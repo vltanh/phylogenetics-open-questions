@@ -1,18 +1,17 @@
 #!/usr/bin/env python3
 """Exact optimizer for the universal degree-four cherry caterpillar.
 
-Input JSON: {"variables": n, "characters": ["001011", ...]}.
+Input JSON has the form {"variables": n, "characters": ["001011", ...]}.
 Each binary string lists L, then A_v0,A_v1,B_v0,B_v1 for v=0,...,n-1,
 then R. The common background is 0 + 0101*n + 1.
 
-The solver accepts the stronger verified promise of at most one active
-variable per character: a variable is active when both its cherries are
-homogeneous. Every radius-three character satisfies this promise. All
-characters have unit weight; repeated strings implement integer weights.
+The solver accepts at most one active variable per character. A variable
+is active when both its cherries are homogeneous. Every radius-three character satisfies this promise. All
+characters have unit weight. Repeated strings implement integer weights.
 
 The proof is OPR/Radius.lean. This independent Python implementation uses
-O((n+1)*(m+1)) time and O((n+1)*m+n) storage including its parsed matrix;
-the cost buckets use O(n) space. Run --self-test against a separate Sankoff
+O((n+1)*(m+1)) time and O((n+1)*m+n) storage including its parsed matrix.
+The cost buckets use O(n) space. Run --self-test against a separate Sankoff
 dynamic program on literal resolved trees.
 """
 
@@ -52,7 +51,7 @@ def character_score(bits, modes):
     return merge((0, 1 << bits[0]), message)[0]
 
 
-def validate(variable_count, characters):
+def validate(variable_count, characters, fixed=frozenset()):
     if type(variable_count) is not int or variable_count < 0:
         raise ValueError('"variables" must be a nonnegative integer')
     if not isinstance(characters, list):
@@ -65,10 +64,10 @@ def validate(variable_count, characters):
             raise ValueError(f"character {index} must contain exactly {width} binary digits")
         bits = tuple(map(int, character))
         active = [v for v in range(variable_count)
-                  if bits[4*v+1] == bits[4*v+2] and bits[4*v+3] == bits[4*v+4]]
+                  if v not in fixed and bits[4*v+1] == bits[4*v+2] and bits[4*v+3] == bits[4*v+4]]
         if len(active) > 1:
-            raise ValueError(f"character {index} has {len(active)} active variables; "
-                             "the verified unary promise is not satisfied")
+            raise ValueError(f"character {index} has {len(active)} free active variables. "
+                             "The unary promise is not satisfied")
         parsed.append(bits)
         owners.append(active[0] if active else None)
         radii.append(sum(a != b for a, b in zip(character, background)))
@@ -86,7 +85,7 @@ def solve(variable_count, characters):
         else:
             for mode in range(3):
                 buckets[owner][mode] += character_score(bits, uniform_modes[mode])
-    # Match Lean's bestMode: positive, then negative, then neutral wins ties.
+    # Ties favor positive, then negative, then neutral.
     modes = [min(range(3), key=lambda mode: costs[mode]) for costs in buckets]
     optimum = constant + sum(costs[mode] for costs, mode in zip(buckets, modes))
     site_scores = [character_score(bits, modes) for bits in parsed]
@@ -106,7 +105,7 @@ def solve(variable_count, characters):
 
 
 def literal_tree(modes):
-    """Postorder adjacency representation; a leaf is ('leaf', input_index)."""
+    """Postorder adjacency representation. A leaf is ('leaf', input_index)."""
     nodes = []
 
     def leaf(index):
@@ -133,7 +132,7 @@ def literal_tree(modes):
 
 
 def sankoff(nodes, bits, witness=False):
-    """Independent state-cost DP. No Fitch states or merge calls are used."""
+    """Independent state-cost dynamic program."""
     infinity = len(nodes) + 1
     costs = []
     for node in nodes:
@@ -204,13 +203,13 @@ def self_test():
         pass
     else:
         raise AssertionError("an out-of-promise character was accepted")
-    print(f"PASS: {checked_characters} characters, {checked_modes} refinement scores, "
+    print(f"PASS {checked_characters} characters, {checked_modes} refinement scores, "
           f"{checked_profiles} profiles, ancestral witnesses, and promise rejection.")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("input", nargs="?", help="JSON file; omitted means stdin")
+    parser.add_argument("input", nargs="?", help="JSON file or standard input")
     parser.add_argument("--output", help="write JSON here instead of stdout")
     parser.add_argument("--witnesses", action="store_true", help="include the resolved tree and optimal ancestral states")
     parser.add_argument("--self-test", action="store_true")

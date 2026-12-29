@@ -1,96 +1,25 @@
-# Palomar submission package
+# Local verification
 
-**Status: Partial. All 13 Lean targets for the raw-deletion theorem are verified.**
-
-This directory follows fischer2025-perfect.3-fixing-taxon-extremum. It contains
-the manuscript, independent Challenge, matching Solution, pinned Lean project,
-Comparator configuration and formalization metadata. It is prepared for
-submission/review; no external submission has been made.
-
-## Download and extract
-
-Download [submission.zip](submission.zip) and its
-[archive checksum](submission.zip.sha256). The archive contains this question
-directory, including the paper, checks, metadata, and the project in `lean/`.
-[SHA256SUMS](SHA256SUMS) lists every payload file except the manifest itself;
-the archive checksum also covers that manifest.
+Use the [pinned Lean toolchain](lean/lean-toolchain), [Lake dependencies](lean/lake-manifest.json) and Python 3 with [the schema dependencies](checks/requirements.txt). Run from the package directory.
 
 ```sh
-sha256sum -c submission.zip.sha256
-python3 -m zipfile -e submission.zip extracted
-cd extracted/vaniersel2018-leafreconstructibility.4-directed-raw-decks
-sha256sum -c SHA256SUMS
-cd lean
+(cd lean && lake build)
+python3 -B checks/comparator.py
+python3 -B checks/check_package.py
+python3 -B checks/check_routes.py
+python3 -B checks/verify.py
 ```
 
-From the original or extracted question directory,
-`python3 checks/build_submission.py` regenerates the archive and both manifests.
-`python3 checks/build_submission.py --check` verifies existing archive artifacts
-without writing. The standard-library builder uses fixed timestamps,
-permissions, and uncompressed ZIP entries; it checks exact payload bytes,
-SHA-256 hashes, and CRCs. The packaging check validates the source artifacts and their hashes.
+The [Challenge](lean/palomar/RawDeck/Challenge.lean) imports shared definitions and contains statement placeholders. The [Solution](lean/palomar/RawDeck/Solution.lean) invokes the library proofs. The [driver](checks/comparator.py) runs the [audit](lean/scripts/Audit.lean) and compares fresh exports in Lean, verified Con-Ron and NanoDa using the [target configuration](lean/palomar/RawDeck/comparator.json). The permitted axioms are `propext`, `Quot.sound` and `Classical.choice`. The route check reads `lean/.lake/route_deps.tsv` from the audit. Package checks validate the [metadata](lean/palomar/RawDeck/formalization.yaml), exported statements and [proof map](docs/theorem-map.tsv).
 
-## Entry points
+The [decoder tests](checks/raw_decks.py) use literal graph deletion, iterative suppression, independent renaming and exact isomorphism search. The [counterexample tests](checks/parity.py) check graph structure, proper restrictions and separation of the full graphs. Run with assertions enabled. Use `tectonic docs/paper.tex` in a separate copy for typesetting.
 
-- Project path: vaniersel2018-leafreconstructibility.4-directed-raw-decks/lean
-- Challenge: palomar/RawDeck/Challenge.lean
-- Solution: palomar/RawDeck/Solution.lean
-- Comparator: palomar/RawDeck/comparator.json
-- Metadata: palomar/RawDeck/formalization.yaml
-- Paper: ../docs/paper.pdf
-- Lean and Mathlib: v4.37.0-rc1
+The catalogue copy includes the [source archive](palomar-source.zip). Verify the outer checksums and archive contents there.
 
-Challenge imports only Mathlib. Its graph definitions are copied verbatim
-from RawDeck/Defs.lean. Solution imports the proof library, never Challenge,
-and proves exactly the same 13 target signatures. Intentional Challenge
-placeholders are outside the proof development.
+```sh
+sha256sum -c MANIFEST.sha256
+sha256sum -c palomar-source.zip.sha256
+python3 -B checks/build_archive.py --check
+```
 
-## Checks already run
-
-From this question directory:
-
-~~~sh
-python3 checks/source_audit.py
-python3 checks/raw_decks.py
-python3 lean/scripts/sync_challenge_defs.py --check
-~~~
-
-Metadata passed the official v0.4 schema. The PDF was rendered and inspected.
-See docs/VERIFICATION.md and the saved JSON check results.
-
-## Compiled Lean checks
-
-~~~sh
-cd lean
-lake exe cache get
-lake build RawDeck Palomar
-lake env lean scripts/Audit.lean
-~~~
-
-The pinned build passed, and the axiom audit of the library and Solution found
-only `propext`, `Classical.choice` and `Quot.sound`. Comparator replayed all 13 targets with both NanoDa and Lean default kernels
-on December 1, 2026. The exhaustive audit also checks every library/Solution
-declaration: all 168 passed. Reproduce the kernel replay with
-`lake env lake comparator --config=palomar/RawDeck/comparator.json`.
-Actual executed evidence hashes are recorded in `checks/kernel-verification.json`.
-
-## Scope to retain in submission text
-
-The theorem concerns **raw** directed deletion with indegree-one labelled
-leaves. Unlabelled sinks, unary roots and parallel arcs are retained. There
-are no internal (1,1) vertices initially. At least four leaves are required.
-A suitable set of at most three cards determines each valid diagram, even
-with multiple roots and arbitrary internal degrees. This is not an
-arbitrary-three-card or three-query result.
-
-The pruned induced-subnet variant is already false by Huber et al. (2015,
-online 2014). The 2018 discussion does not fully specify a directed deletion
-convention. This result resolves the stated raw analogue and must not be
-presented as invalidating those published counterexamples.
-
-## Credits
-
-The-Anh Vu-Le directed the work; OpenAI Codex generated the proof and artifacts
-with parallel source review. The metadata records the compiled checks.
-No independent human review or Palomar acceptance is claimed.
-
+For a clean replay unpack the archive under `vaniersel2018-leafreconstructibility.4-directed-raw-decks` and run the local commands there. The archive omits generated Lake files, the outer manifest and its own checksum.

@@ -1,6 +1,6 @@
-"""Independent all-switching construction review.
+"""Enumerate root-inclusive descendant sets.
 The oracle includes the root cluster, so the compared formula adds one to the
-paper's proper-cluster count. This script is separate from checks/verify.py.
+paper's proper-cluster count.
 """
 from itertools import combinations, product
 from collections import defaultdict, deque
@@ -63,7 +63,6 @@ def formula(n,edges):
     z=sum(2**sum(a[u]!=a[v] for u,v in edges) for a in product((0,1),repeat=n))
     return 2*z+sum(2**sum(i in uv for uv in edges) for i in range(n))+len(edges)+1
 
-cases=0
 for n in range(5):
     possible=list(combinations(range(n),2))
     for bits in product((0,1),repeat=len(possible)):
@@ -71,9 +70,7 @@ for n in range(5):
         actual,vertices=construction(n,edges)
         assert actual==formula(n,edges),(n,edges,actual,formula(n,edges))
         assert vertices==4*n+4*len(edges)+3
-        cases+=1
 for n,edges in [(2,[(0,1)]*3),(3,[(0,1)]*2+[(1,2)]*2),(3,[(0,1)]*2+[(0,2),(1,2)]),(4,[(1,2)]*3)]:
     actual,_=construction(n,edges)
     assert actual==formula(n,edges)
-    cases+=1
-print(f'Independent review: {cases} graph/multigraph constructions agree; binary degrees, tree-child condition, acyclicity and no shortcuts checked.')
+print('Root-inclusive switching count and graph conditions passed.')

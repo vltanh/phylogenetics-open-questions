@@ -1,0 +1,93 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.88in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\hypersetup{hidelinks}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\title{Certified use of full-matrix pairwise arcs\\in StrAl profile merges}
+\author{Formal Phylogenetics}
+\date{December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We combine exact pair alignments from the PMcomp probability-matrix objective with StrAl's condensed-vector match score. Selected pairwise arcs become soft constraints between profile columns. An optimistic endpoint relaxation requires one ordinary affine-gap profile dynamic program and gives explicit upper and lower scores for the objective that rewards intact arcs. A live-arc dynamic program solves this objective exactly when few arcs cross a prefix cut. Identical condensed vectors can conceal a threefold difference in full-matrix optimal score in a synthetic example. Another example changes the unique vector-only alignment and certifies the hybrid optimum without the larger dynamic program.
+\end{abstract}
+
+\section{Question and related methods}
+Dalli, Wilm, Mainz and Steger~\cite[Discussion, p.~1597]{stral} propose using full-matrix pairwise alignments, as in PMmulti's pairwise mode, together with StrAl in the multiple-alignment steps. We implement this combination with evidence from the pairwise traceback itself. Pairwise optimality is measured by the PMcomp objective over the supplied eligible arcs.
+
+Hofacker, Bernhart and Stadler~\cite[Eqs.~(2)--(5)]{pmcomp} describe PMcomp's exact pair scoring and a simpler three-vector alternative. PMmulti's released script has separate flags for thorough pairwise alignment and fast profile merges. It copies pair scores into its guide-tree matrix (lines 71--87), then computes the profile merges by the structure-only fast score (lines 93--115). Dalli et al.'s Eq.~(1) uses a sequence substitution term as well. MARNA and R-Coffee use pairwise structural information with different T-Coffee assembly scores~\cite{marna,rcoffee}. Kruspe and Stadler~\cite{triplets} use condensed structural scores in progressive triplet alignment. Our profile step retains the StrAl match score and scores whether the two ends of a selected full-matrix arc survive the merge.
+
+\section{Full-matrix witnesses and the vector score}
+For an input row $A$, let $P^A_{ij}$ be the supplied base-pairing probability of positions $i<j$. In PMcomp's objective a matched arc $(i,h;k,q)$ adds
+\[
+ \Psi^A_{ih}+\Psi^B_{kq}+\tau(A_i,A_h;B_k,B_q),
+ \qquad \Psi^A_{ih}=\log_2(P^A_{ih}/p_{\min}).
+\]
+A matched position outside selected arcs adds its substitution score $\sigma$, and an unpaired alignment step contributes a per-residue gap score $\gamma$. A chosen set of arcs has distinct endpoints and is noncrossing in both rows. Gaps do not define selected base pairs. The algorithm takes supplied matrices and makes no folding-model assumption beyond the stated alignment objective.
+
+An exact recurrence uses pairs of intervals. At their first positions, either leave one first position in an alignment gap, align both without selecting an arc there, or choose a pair of available arcs beginning at both first positions. In the last case add the arc score and the best scores strictly inside and strictly after its endpoints. These alternatives exhaust every allowed alignment and arc set, by the ordered alignment and noncrossing restrictions. With interval endpoints for both rows and a loop over two possible closing positions the direct time and state bounds are $O(n^6)$ and $O(n^4)$ for length at most $n$. The recurrence uses positive entries of the supplied matrix that meet the minimum loop length. The parameter $p_{\min}$ is the logarithmic reference in the arc score. We retain one optimum trace and its chosen arc set for each supplied pair. The implementation evaluates Hofacker et al.'s mathematical objective in binary-log units with rational additive scores. It is independent of the historical PMcomp code and its numerical normalization conventions.
+
+For rational probabilities with rational substitution and gap terms, let $Q$ clear denominators of all additive non-log scores. Raising $2$ to $Q$ times the score gives the product of $2^{Q\sigma}$, $2^{Q\tau}$, $2^{Q\gamma}$ and factors $(P/p_{\min})^Q$. All factors are positive rationals, and exponentiation is strictly increasing. The proof and checker include the case of tied optimal trace scores. The prototype uses exact arithmetic rather than identifying nearby floating-point scores.
+
+StrAl condenses each supplied matrix to $p_i^+=\sum_{j>i}P_{ij}$, $p_i^-=\sum_{j<i}P_{ji}$, and $p_i^0=1-p_i^+-p_i^-$. Its Eq.~(1) scores an aligned pair by
+\[
+ s(i,k)=\alpha\big(\sqrt{p_i^+p_k^+}+\sqrt{p_i^-p_k^-}\big)
+       +d(A_i,B_k)\sqrt{p_i^0p_k^0}.
+\]
+In §4.1.1, the authors also use $p_i^0=1$ in the sequence term to include sequence information in paired regions. We support both variants. A match of two profile columns sums this score over the cross-profile non-gap residue pairs. Let $S(H)$ be this vector component plus ordinary affine profile-gap terms for a merge path $H$. The results below apply to any gap penalties computed from the current position and the previous move. The reference uses a profile variant with openings scaled by the occupied size of the advancing column and extensions by its profile size, with optional free terminal gaps. Profiles stay fixed during a merge.
+
+\begin{proposition}[Information lost by condensation]
+Two realizable supplied ensembles on the same eight-letter row can have identical StrAl vectors and PMcomp optimal scores $4$ and $12$ against one common reference.
+\end{proposition}
+\begin{proof}
+Use the sequence \texttt{GGAAAACC} and one-based positions. In ensemble $X$ use the two one-arc structures $(1,7)$ and $(2,8)$ with probability $1/2$ each. In ensemble $Y$ use $(1,8)$ and $(2,7)$ with probability $1/2$ each. Each individual structure is noncrossing and uses a G--C arc. The three vectors are identical. Compare each to $Y$ with $p_{\min}=1/16$, $\gamma=-1$, and $\sigma=\tau=0$. A matched arc adds $6$. The $Y$--$Y$ identity alignment realizes both nested arcs and scores $12$. The $X$--$Y$ alignment can select at most one $X$ arc because the two available arcs cross. It cannot select a matched arc with zero gaps, since the zero-gap alignment is the identity and the supports differ. With equal row lengths one nonidentity matching has at least two gap steps. An alignment matching $X$'s $(2,8)$ to $Y$'s $(2,7)$ with exactly two gap steps exists by aligning positions $1$ through $6$ in order, then aligning $X$'s last position to $Y$'s seventh. This yields score $4$.
+\end{proof}
+
+\section{Certified hybrid merge}
+For each pair with one row in each profile use its optimum pair trace. The columns containing the first and last residues of a conserved arc determine match cells $u_a=(i,j)$ and $v_a=(h,k)$, where $i<h$ and $j<k$. Assign a nonnegative weight $w_a$, for example the product of the two input arc probabilities. Arcs from different pair traces are allowed to conflict. When two arcs map to the same two cells their weights add. The paths compatible with each profile remain the ordinary two-profile grid paths.
+
+For a path $H$, let $x_s(H)$ indicate a diagonal move ending at cell $s$. Define the intact arc bonus and endpoint score
+\[
+ B(H)=\sum_a w_a x_{u_a}(H)x_{v_a}(H),\qquad
+ E(H)=\sum_a w_a\big(x_{u_a}(H)+x_{v_a}(H)\big).
+\]
+The hybrid objective is $F(H)=S(H)+\lambda B(H)$ for $\lambda\ge0$. This uses both endpoints before paying any full arc bonus. The retained arcs represent evidence aggregated across pairs. Consensus structure inference is a separate step.
+
+\begin{theorem}[Quadratic certificate]\label{thm:certificate}
+Let $H_e$ maximize the additive objective $S(H)+\lambda E(H)/2$, with value $U$. Let $C(H_e)$ be the sum of weights of arcs having precisely one endpoint on a diagonal in $H_e$. Then
+\[
+       U-\tfrac{\lambda}{2}C(H_e)=F(H_e)
+       \;\le\;\max_H F(H)\;\le\; U.
+\]
+In particular, if $C(H_e)=0$, the additive merge solves the intact-arc objective. The additive error is at most $\lambda\sum_a w_a/2$ in general.
+\end{theorem}
+\begin{proof}
+For a pair of binary indicators $x,y$, the difference $(x+y)/2-xy$ is one half exactly when just one indicator is set and zero otherwise. Multiplication by $\lambda w_a\ge0$ and summation give the pointwise domination and the gap at $H_e$. The additive objective requires only two additions to the StrAl match table per arc. The subsequent affine grid dynamic program takes $O(ab)$ arithmetic operations and states on profiles of $a$ and $b$ columns, after construction of that table. The arc precomputation and audit of $H_e$ take linear work in the number of arc records, the profile input size and the recovered path length.
+\end{proof}
+
+\begin{theorem}[Exact merge at bounded width]\label{thm:width}
+Define $p=\max_t |\{a:i_a\le t<h_a\}|$, where $i_a$ and $h_a$ are the left-profile coordinates of $u_a$ and $v_a$. The intact-arc objective admits a dynamic program with at most $3\cdot 2^p$ states at any grid vertex and $O(ab\,2^p(1+p))$ arithmetic operations after match and arc preprocessing.
+\end{theorem}
+\begin{proof}
+Record the usual previous move for affine gaps and the subset of live arcs whose first cell was selected. Every coordinate prefix $t$ on the left determines the live arc universe $\{a:i_a\le t<h_a\}$. Before $i_a$ nothing has happened, and after $h_a$ the bonus is decided. A left-advancing move starts arcs scheduled to begin there and discards those scheduled to end there. A diagonal start sets a bit exactly when it hits the first cell. A diagonal closing move pays the bonus exactly for arcs whose bit was set and whose closing cell is hit. A right-only advance changes neither the live universe nor the saved bits. Thus the future contribution depends only on the state and the next move, and longest paths through the prefix grid solve the problem. At most $p$ arcs start and at most $p$ end on any left-advancing step. The operations with the saved subsets and the resulting weights take $O(1+p)$ per transition with lists indexed by the start and end coordinates.
+\end{proof}
+
+The bound can also use right-profile cuts by exchanging profile roles. In the progressive wrapper, full pair scores guide agglomeration, and each pair's arcs are used at the merge where its two rows first meet. Previously matched residues stay matched because a later merge only aligns whole columns or inserts gaps. For each merge use the cheap certificate first, then optionally solve exactly when the live width is within a chosen cap. The reported interval is for the fixed current profiles. Each progressive decision has a certificate conditional on its input profiles.
+
+The prototype uses rational arithmetic for the full-matrix stage and exact sums of square roots of rational numbers for the vector stage. We normalize radicals to rational coefficients on distinct squarefree roots. Those roots are linearly independent over the rationals, as they are distinct basis elements of the multiquadratic field generated by their prime factors. A nonzero normalized sum eventually separates from zero under rational interval bounds obtained by integer square roots. The algorithmic counts are arithmetic counts. They omit factorization and the bit cost of exact comparisons, as well as the potentially expensive pairwise stage.
+
+\section{Synthetic checks and scope}
+Give the row \texttt{GAAAC} arc $(1,5)$ and \texttt{GGAACU} arc $(2,6)$, each with probability $1/4$, and use unweighted sequence identity in the vector score. The full pair objective selects the arc and a leading gap in the shorter row. The vector-only merge instead chooses a trailing gap uniquely, under the stated profile gap parameters. With $\lambda=16$ and weight $1/16$, the hybrid selects the leading gap and has exact certified value $5/2$. In a separate three-by-three profile grid the endpoint rule gives $[4,7]$ and the live-arc solver finds the exact value $6$. The checker independently enumerates full-matrix examples and profile merge paths. All examples use synthetic inputs.
+
+The packaged construction gives the requested algorithm for supplying PMcomp pair witnesses to StrAl vector-profile scoring. Integration into the historical program and biological benchmarking remain open. Deniz Dalli, Andreas Wilm, Indra Mainz and Gerhard Steger posed the question. The-Anh Vu-Le directed this research. Lean proves exact pair-score ordering, the endpoint bracket and the suffix-state equivalence.
+
+\begin{thebibliography}{9}\small
+\bibitem{stral} D.~Dalli, A.~Wilm, I.~Mainz and G.~Steger. StrAl: progressive alignment of non-coding RNA using base pairing probability vectors in quadratic time. Bioinformatics 22(13), 1593--1599, 2006. \href{https://doi.org/10.1093/bioinformatics/btl142}{doi:10.1093/bioinformatics/btl142}.
+\bibitem{pmcomp} I.~L.~Hofacker, S.~H.~Bernhart and P.~F.~Stadler. Alignment of RNA base pairing probability matrices. Bioinformatics 20(14), 2222--2227, 2004. \href{https://doi.org/10.1093/bioinformatics/bth229}{doi:10.1093/bioinformatics/bth229}. \href{https://www.tbi.univie.ac.at/RNA/PMcomp/pmmulti.pl}{PMmulti source}.
+\bibitem{marna} S.~Siebert and R.~Backofen. MARNA: multiple alignment and consensus structure prediction of RNAs based on sequence structure comparisons. Bioinformatics 21(16), 3352--3359, 2005. \href{https://doi.org/10.1093/bioinformatics/bti550}{doi:10.1093/bioinformatics/bti550}.
+\bibitem{rcoffee} A.~Wilm, D.~G.~Higgins and C.~Notredame. R-Coffee: a method for multiple alignment of non-coding RNA. Nucleic Acids Res. 36(9), e52, 2008. \href{https://doi.org/10.1093/nar/gkn174}{doi:10.1093/nar/gkn174}.
+\bibitem{triplets} M.~Kruspe and P.~F.~Stadler. Progressive multiple sequence alignments from triplets. BMC Bioinformatics 8, 254, 2007. \href{https://doi.org/10.1186/1471-2105-8-254}{doi:10.1186/1471-2105-8-254}.
+\end{thebibliography}
+\end{document}

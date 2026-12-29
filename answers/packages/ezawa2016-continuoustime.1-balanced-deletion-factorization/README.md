@@ -1,66 +1,21 @@
-# Partial: nonlocal deletions with factorable fixed-ancestor alignments
+# Nonlocal deletion rates with factorable pairwise alignment probabilities for every ancestor
 
-**Question:** `ezawa2016-continuoustime.1` — are Ezawa's sufficient locality conditions also necessary, and can a model violate them while retaining alignment-probability factorization?
+**Proposed resolution** of [ezawa2016-continuoustime.1](../../../questions/ezawa2016-continuoustime.1.json). See [Theorem 6.1](docs/paper.pdf) and the [source](docs/paper.tex).
 
-**Result:** an explicit continuum of counterexamples for one specified ancestral sequence, together with a necessary-and-sufficient characterization of every generator in the finite single-site-deletion family that has the independent-deletion endpoint law. The general question for arbitrary insertion–deletion models, or factorization uniformly over all ancestral states, remains open here.
+A length-dependent deletion model violates rate locality while preserving the exact product of isolated-history factors for every ancestor and duration. Each active region admits alternative deletion lengths. Opposite changes in their rates cancel in the sum over event orders for each alignment. The exit rate drops by one at every event. A separate balance criterion characterizes single-site deletion generators with the independent rate-one law from a fixed full ancestor.
 
-## Main statements
+## Example
 
-For survivor sets `S` among `n` mutable sites separated by immutable anchors, let `w(S,i)` be the rate of deleting surviving site `i`. The full-ancestor forward solution is
+Start with a word of length 11. The left deletion removes one or two sites immediately after the first site. The right deletion removes three or six sites immediately before the last site. Each region acts at most once. A preserved site separates the regions.
 
-\[
-\Phi_t(S)=e^{-nt}(e^t-1)^{n-|S|}
-\]
+The initial rate of each choice is $1/2$. After a right deletion, the corresponding left choice has rate $(1+\epsilon)/2$. In the opposite order, the corresponding right choice has rate $(1-\epsilon)/2$. The other choices have the complementary rates. For $0<|\epsilon|<1$ these are positive and depend on the remote event. Each pair of choices has probability $(1-e^{-t})^2/4$ by time $t$. The remaining length encodes the available events.
 
-if and only if every state has outgoing sum `|S|` and incoming sum `n−|S|`. Two polynomial profiles certify these equations. The characterization holds for arbitrary `n`; its converse is stated for the real-time forward solution, with probabilities interpreted for `t ≥ 0`.
+For conditional pairwise alignment probabilities in Ezawa R6, the conjunction of conditions (i) and (ii) is sufficient but unnecessary. The counterexample violates (i) and retains (ii). The factors are evaluated on each actual ancestor. This does not establish invariance of isolated factors across different ancestors or address marginal likelihoods on trees.
 
-For three sites, every nonnegative balanced rate array belongs to one explicit family `−1 ≤ ε ≤ 1`. Its six pair-to-singleton rates alternate between `1+ε` and `1−ε`; singleton and full-state rates equal one. Nonzero `ε` violates Ezawa's rate-locality condition. Nevertheless, the exit-rate decrement is always `−1`, and
+## Verification
 
-\[
-\Phi_t(S)=e^{-nt}\prod_{i\notin S}
-\frac{\Phi_t([n]\setminus\{i\})}{e^{-nt}}.
-\]
+Lean checks the layout encoding, rate dependence, exit increments, forward equations and uniqueness for every initial layout, positivity of allowed rates, normalization and the isolated-history product for sets of deletion runs, including impossible positions and inert lengths. It also proves the single-site balance criterion and the smaller-ancestor failure formula. The paper interprets the finite states as sequences and uses the finite Markov chain correspondence.
 
-Each quotient is exactly the isolated one-deletion-history factor required by the source. Three sites are minimal **within the characterized family with the independent-deletion law**. The interior parameters give strictly positive allowed rates; the examples are not isolated, although they lie on balance constraints rather than an open set of unrestricted rates.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 
-The fixed ancestor matters. Starting the same model from a suitable two-site state produces a factorization error
-
-\[
-e^{-2t}\varepsilon^2(e^t-1)^2>0
-\qquad(t>0,\;\varepsilon\ne0).
-\]
-
-This is a source-specific exception and its scope boundary, not a claim that endpoint independence implies independent histories.
-
-## Deliverables
-
-| Item | Location |
-|---|---|
-| Five-page paper and source | [docs/paper.pdf](docs/paper.pdf), [docs/paper.tex](docs/paper.tex) |
-| Substantive Lean proof draft | [lean/BalancedDeletion](lean/BalancedDeletion) |
-| Independent Palomar interfaces, 22 targets | [lean/palomar/BalancedDeletion](lean/palomar/BalancedDeletion) |
-| Exact generator certificate and checks | [checks/solver.py](checks/solver.py), [checks/verify.py](checks/verify.py) |
-| Prior-work search and source correspondence | [RESEARCH.md](RESEARCH.md) |
-| Paper–Lean statement map and definitions | [THEOREM_MAP.md](THEOREM_MAP.md) |
-| Verification receipt and limits | [VERIFICATION.md](VERIFICATION.md) |
-| Submission instructions | [SUBMISSION.md](SUBMISSION.md) |
-| Established results and remaining work | [CHECKPOINT.md](CHECKPOINT.md) |
-
-The layout follows `fischer2025-perfect.3-fixing-taxon-extremum`. The Lean project pins Lean `v4.37.0-rc1` and Mathlib commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8` through the copied manifest. The official v0.4 metadata is at `lean/palomar/BalancedDeletion/formalization.yaml`.
-
-## Verification status
-
-**Source-reviewed, uncompiled Lean draft.** No Lean-kernel, Comparator, NanoDa, external Palomar acceptance, or human peer review is claimed. The proof library and Solution contain no admissions or custom axioms; the independent Challenge intentionally has 22 holes. Exact executable checks passed for 153 generators, 12,807 state balances, 64,035 generator-profile entries, 166,491 generator-power entries, 903 independently enumerated history totals, and 8,211 converse-algebra cases.
-
-Run from this directory:
-
-```sh
-python checks/verify.py
-python checks/solver.py
-python lean/scripts/sync_interfaces.py --check
-python checks/audit_package.py
-```
-
-`solver.py` also accepts a complete explicitly listed rational generator in JSON and returns an exact balance certificate or a failure witness. Its cost is `O(n 2^n)` arithmetic operations on the explicit state space. It does not infer a model from sequence data.
-
-The paper and formalization were prepared with AI assistance under the repository maintainer's direction. Mathematical novelty is bounded by the recorded search; no exhaustive publication-priority claim is made.
+See the [theorem map](THEOREM_MAP.md), [source correspondence](RESEARCH.md), [checks](VERIFICATION.md) and [local verification instructions](SUBMISSION.md).

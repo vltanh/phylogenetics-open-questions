@@ -1,105 +1,40 @@
-# Maximum duplication and RF supertrees from complementary triplets
+# Maximizing reconciliation costs and rooted RF distance over species trees
 
-**Question:** `chang2013.1` (Chang, Górecki and Eulenstein, 2013).
+[Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Sources](docs/SOURCE_AUDIT.md) · [Formalization](docs/FORMALIZATION.md) · [Local checks](SUBMISSION.md)
 
-**Status:** partial answer to the catalogue row. This package gives a mathematical
-hardness proof for **maximum LCA-mapping duplication** and **maximum rooted RF
-supertrees**, allowing incomplete input gene trees. The Lean proofs passed the pinned build and both Comparator kernels. The original
-loss, duplication–loss, and deep-coalescence questions remain open here.
+**Claimed** for [chang2013.1](../../../questions/chang2013.1.json). The input is a multiset of rooted binary gene trees. The species tree is rooted and binary with one leaf per species in the input union.
 
-## Result
+| Maximization objective | Decision complexity | Input conditions |
+| --- | --- | --- |
+| Duplication | NP-complete | Even complete single-copy caterpillar genes |
+| Loss, duplication plus loss, deep coalescence | NP-complete | Even complete single-copy caterpillar genes and caterpillar species candidates |
+| Rooted Robinson–Foulds distance | Polynomial | Every gene tree has the same leaf set and uses each taxon once |
+| Any of these costs under the minus method | NP-complete | Three-taxon genes suffice |
 
-For a profile `P` of `m` rooted triplets, replace each triplet by the other two
-resolutions of its three taxa. If `C(S)` is the number of original triplets
-displayed by a binary species tree `S`, the resulting profile satisfies
+Under the minus method, the species tree is pruned separately to the taxa of each gene. These problems are APX-hard even with a common taxon and an optional prescribed caterpillar shape. The same triplet reduction applies to duplication evaluated on the full species tree. A separate dense promise gives NP-hardness with an approximation scheme.
 
-\[
-\operatorname{Dup}(\overline P,S)=m+C(S),\qquad
-\operatorname{RF}(\overline P,S)=2(m+C(S)).
-\]
+## Find a maximum RF tree
 
-The transformation preserves the taxon union and the species-tree witness. It
-has exactly `2m` observations. Duplication is computed from the actual two
-internal gene-tree vertices and their LCA mappings in the full species tree.
-RF uses literal cluster symmetric differences after restriction and suppression.
-
-Together with published MaxRTC hardness, these identities imply:
-
-| Direction | Conclusion |
-| --- | --- |
-| Maximum duplication / rooted RF | NP-complete decision problems, already with three-taxon input trees |
-| General optimization | APX-hard; no PTAS unless P = NP |
-| Common taxon promise | APX-hard even if every input tree contains one common taxon |
-| Caterpillar species trees | APX-hard even if the species-tree shape is a rooted caterpillar and only its leaf labeling varies; can hold together with the common-taxon promise |
-| Dense input promise | NP-complete with exactly two distinct triplets on every three-subset; **no dense APX-hardness claim** |
-| Fixed positive combinations | The same results hold for `a·Dup + b·RF`, for fixed nonnegative coefficients not both zero |
-
-The general L-reduction has constants `(4,1)` for duplication and `(8,1/2)` for
-RF. On the anchored source instances these improve to `(3,1)` and `(6,1/2)`.
-This is a reduction and complexity result, not a polynomial optimization algorithm.
-
-## Deliverables
-
-- [Manuscript source](docs/paper.tex) and `docs/paper.pdf` when rendered.
-- [Definitions](lean/TripletMax/Defs.lean): actual recursive binary trees, leaf
-  sets, LCA addresses, rooted triplets, exact duplication/RF costs, profiles.
-- [Tree bridge](lean/TripletMax/TreeBridge.lean): LCA trichotomy and the concrete
-  reconciliation-to-disagreement proof.
-- [Reduction](lean/TripletMax/Main.lean): exact size/taxon/score identities,
-  decision reductions, common-taxon and species-class preservation, objective
-  ordering, combinations, and approximation arithmetic.
-- [Palomar files](lean/palomar/TripletMax/): independent Challenge with copied
-  definitions, matching Solution, Comparator configuration, and v0.4 metadata.
-- [Independent checker](checks/verify.py): actual node reconciliation and actual
-  pruning/suppression; independent of the mismatch formula under test.
-- [Benchmark translator](checks/reduce.py): emits complementary triplets, Newick
-  strings, and exact decision thresholds from JSON.
-- [Source and boundary audit](docs/SOURCE_AUDIT.md).
-
-The paper's final section maps every numbered new mathematical statement to
-the Lean development. The complexity corollaries use published MaxRTC
-hardness and standard polynomial certificate reasoning; they are not labeled
-as Lean formalizations of NP or APX.
-
-## Checks performed
-
-`python3 checks/verify.py` passed on all **1,068** rooted binary trees with
-three through six leaves, checking **60,039** local LCA/RF identities and
-**22,149** threshold equivalences. These finite checks support the general
-proof; they are not substitutes for it.
-
-The pinned project targets Lean `v4.37.0-rc1` and Mathlib commit
-`31ce06eaadf4a200c0e1407c5f10953cf606b8f8`, matching the reference package.
-The Lean build, axiom audit, and Comparator replay passed. Reproduction commands follow.
+The [solver](checks/maxrf.py) accepts a nonempty JSON list of complete gene trees. Write a nonnegative integer for a leaf and an array of two children for a fork. The [example](checks/complete.json) has maximum RF sum 12. Multiple species trees attain that score.
 
 ```sh
-python3 checks/verify.py
-cd lean
-python3 scripts/sync_challenge_defs.py --check
-python3 scripts/check_statements.py
-lake exe cache get
-lake build
-lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/TripletMax/comparator.json
+python3 -B checks/maxrf.py checks/complete.json
 ```
 
-Only the Challenge intentionally contains proof placeholders. The proof
-library and Solution contain none. The axiom audit found only the standard
-`propext`, `Quot.sound`, and `Classical.choice` axioms.
+The output gives the maximum and a tree attaining it. The algorithm minimizes internal cluster frequency. It stores intermediate states generated by the input clusters and their pairwise unions, intersections and symmetric differences. It uses a path count to skip intermediate clusters of zero price. All arithmetic is integral.
 
-For Palomar the project path is
-`chang2013.1-maximization-hardness/lean`. The package is prepared for submission.
+## Translate a triplet threshold
 
-## Scope still open
+The [translator](checks/reduce.py) takes a list of rooted triplets and an optional nonnegative agreement threshold. Each record specifies the taxon triple and its cherry. A record produces both other resolutions, including a Newick representation for each. Equal records remain separate observations.
 
-The loss, duplication–loss, and deep-coalescence objectives need a different
-argument because full-species-tree paths may affect their costs. The
-complete-taxon promise, a single input gene tree, and broader claims of
-publication novelty are not resolved here. The full Chang publisher PDF was
-unavailable in this audit; its catalogue question and indexed abstract were
-available, and the standard scoring conventions were verified from accessible
-primary papers.
+```sh
+python3 -B checks/reduce.py checks/triplets.json
+```
 
-The-Anh Vu-Le directed the work. OpenAI Codex (GPT-6 Astra Pro) wrote the
-argument, Lean drafts, manuscript, and checks. No human review is claimed.
-License: Apache-2.0.
+For input length $m$ and threshold $k$ the translated bounds are $m+k$ for duplication, $3(m+k)$ for loss, $4(m+k)$ for their sum, $9m+k$ for deep coalescence and $2(m+k)$ for RF. Deep coalescence here sums the edge distances between images of sibling nodes. Lengths on the unpruned species tree need separate reductions.
+
+## Verification
+
+The draft is AI reviewed and Lean verified within the [statement map](docs/FORMALIZATION.md). The tree-level reductions, approximation inequalities and RF optimality proofs use Lean. The cited source hardness theorems, complexity accounting and memoized witness implementation are separate. The [independent tests](checks/test_profiles.py) check scores against direct tree reconciliation, exhaustive optimization and [Lean examples](lean/scripts/RunExamples.lean).
+
+[Challenge](lean/palomar/TripletMax/Challenge.lean) · [Solution](lean/palomar/TripletMax/Solution.lean) · [Comparator](lean/palomar/TripletMax/comparator.json) · [Source archive](palomar-source.zip) · [License](LICENSE)

@@ -1,17 +1,19 @@
-#!/usr/bin/env python3
 """Elementary exact quartet oracle for undirected binary networks.
 
 Only the Python standard library is required. Graphs are adjacency lists on
 0,...,N-1. No branch lengths, rooting, or inheritance probabilities are used.
-The generator table is eager: the all-quartet loop performs no graph searches.
+The generator table is eager. The all-quartet loop performs no graph searches.
 """
+
 from __future__ import annotations
 
 import argparse
-from collections import deque
-from itertools import combinations, permutations, product
 import json
 import sys
+from collections import deque
+from itertools import combinations, pairwise, permutations, product
+
+from navigation import TreeIndex
 
 PERMS = tuple(permutations(range(4)))
 PERM_INDEX = {p: i for i, p in enumerate(PERMS)}
@@ -59,8 +61,11 @@ def subset_witness(g, a, b, c, d):
 
 
 def kernel_mask(g, marks):
-    return sum(1 << i for i, pairing in enumerate(PAIRINGS)
-               if subset_witness(g, *(marks[j] for j in pairing)) is not None)
+    return sum(
+        1 << i
+        for i, pairing in enumerate(PAIRINGS)
+        if subset_witness(g, *(marks[j] for j in pairing)) is not None
+    )
 
 
 def bridges(g):
@@ -99,7 +104,8 @@ def bridges(g):
 
 
 class BlobTable:
-    """The graph is fixed; four marks vary along oriented generator sides."""
+    """Four marks vary along oriented generator sides."""
+
     def __init__(self, vertices, g):
         self.vertices = set(vertices)
         self.local = {u: sorted(g[u] & self.vertices) for u in vertices}
@@ -154,7 +160,7 @@ class BlobTable:
         if b + 2 != 2 * self.rank or len(self.sides) != 3 * self.rank - 3:
             raise AssertionError("Generator count identity failed")
         s = len(self.sides)
-        self.table = [None] * (24 * s ** 4)
+        self.table = [None] * (24 * s**4)
         for assignment in product(range(s), repeat=4):
             for perm in PERMS:
                 # One global permutation gives the within-side orders. Keeping
@@ -162,7 +168,9 @@ class BlobTable:
                 if [assignment[i] for i in perm] != sorted(assignment):
                     continue
                 small = self.make_kernel(assignment, perm)
-                self.table[self.index(assignment, perm)] = kernel_mask(small, range(b, b + 4))
+                self.table[self.index(assignment, perm)] = kernel_mask(
+                    small, range(b, b + 4)
+                )
                 self.entries += 1
                 self.max_kernel = max(self.max_kernel, len(small))
 
@@ -178,7 +186,7 @@ class BlobTable:
         g = [set() for _ in range(b + 4)]
         for side, (u, v) in enumerate(self.sides):
             path = [u] + [b + i for i in perm if assignment[i] == side] + [v]
-            for x, y in zip(path, path[1:]):
+            for x, y in pairwise(path):
                 if x != y:  # Parallel edges and loops do not change connectivity.
                     g[x].add(y)
                     g[y].add(x)
@@ -200,12 +208,18 @@ class BlobTable:
 
 
 class QuartetOracle:
+    table = BlobTable
+
     def __init__(self, g, taxa=None, max_level=None):
         g = [set(neighbors) for neighbors in g]
         for u, neighbors in enumerate(g):
-            if any(not isinstance(v, int) or not 0 <= v < len(g) or v == u or u not in g[v]
-                   for v in neighbors):
-                raise ValueError("Adjacency must describe a simple undirected graph on 0,...,N-1")
+            if any(
+                not isinstance(v, int) or not 0 <= v < len(g) or v == u or u not in g[v]
+                for v in neighbors
+            ):
+                raise ValueError(
+                    "Adjacency must describe a simple undirected graph on 0,...,N-1"
+                )
         self.g = g
         if any(len(neighbors) not in (1, 3) for neighbors in g):
             raise ValueError("Input vertices must have degree one or three")
@@ -229,7 +243,7 @@ class QuartetOracle:
                         component[v] = label
                         part.append(v)
             parts.append(part)
-        tree = [dict() for _ in parts]
+        tree = [{} for _ in parts]
         self.level = 0
         for part in parts:
             partset = set(part)
@@ -273,48 +287,19 @@ class QuartetOracle:
         self.tables = {}
         for i, u in enumerate(old):
             if len(self.tree[i]) >= 4:
-                self.tables[i] = BlobTable(parts[u], g)
-        self.distance, self.first = [[0] * t for _ in old], [[-1] * t for _ in old]
-        for start in range(t):
-            seen, todo = {start}, [start]
-            for u in todo:
-                for v in self.tree[u]:
-                    if v not in seen:
-                        seen.add(v)
-                        self.distance[start][v] = self.distance[start][u] + 1
-                        self.first[start][v] = v if u == start else self.first[start][u]
-                        todo.append(v)
-        self.parent, self.depth = [-1] * t, [0] * t
-        self.parent[0] = 0
-        order = [0]
-        for u in order:
-            for v in self.tree[u]:
-                if self.parent[v] == -1:
-                    self.parent[v], self.depth[v] = u, self.depth[u] + 1
-                    order.append(v)
-        self.lca = [[0] * t for _ in old]
-        for u in order:
-            for v in order:
-                if u == v:
-                    self.lca[u][v] = u
-                elif self.depth[u] >= self.depth[v]:
-                    self.lca[u][v] = self.lca[self.parent[u]][v]
-                else:
-                    self.lca[u][v] = self.lca[u][self.parent[v]]
+                self.tables[i] = self.table(parts[u], g)
+        self.navigation = TreeIndex(self.tree)
 
     def query(self, taxa):
         if len(taxa) != 4 or len(set(taxa)) != 4:
             raise ValueError("A query needs four distinct taxa")
         a, b, c, d = (self.leaf_node[u] for u in taxa)
-        dist = self.distance
-        sums = (dist[a][b] + dist[c][d], dist[a][c] + dist[b][d], dist[a][d] + dist[b][c])
-        if len(set(sums)) != 1:
-            low = min(sums)
-            if sums.count(low) != 1:
-                raise AssertionError("Invalid tree four-point distances")
-            return 1 << sums.index(low)
-        center = max((self.lca[a][b], self.lca[a][c], self.lca[b][c]), key=self.depth.__getitem__)
-        marks = [self.tree[center][self.first[center][x]] for x in (a, b, c, d)]
+        nav = self.navigation
+        split = nav.split(a, b, c, d)
+        if split is not None:
+            return 1 << split
+        center = nav.median(a, b, c)
+        marks = [self.tree[center][nav.hop(center, x)] for x in (a, b, c, d)]
         return self.tables[center].query(marks)
 
     def all_quartets(self):
@@ -325,20 +310,34 @@ class QuartetOracle:
                     yield tuple(taxa[j] for j in pairing)
 
     def stats(self):
-        return {"vertices": len(self.g), "taxa": len(self.taxa), "level": self.level,
-                "reduced_tree_nodes": len(self.tree), "tabulated_blobs": len(self.tables),
-                "signature_entries": sum(t.entries for t in self.tables.values()),
-                "max_kernel_vertices": max((t.max_kernel for t in self.tables.values()), default=0)}
+        return {
+            "vertices": len(self.g),
+            "taxa": len(self.taxa),
+            "level": self.level,
+            "reduced_tree_nodes": len(self.tree),
+            "tabulated_blobs": len(self.tables),
+            "signature_entries": sum(t.entries for t in self.tables.values()),
+            "max_kernel_vertices": max(
+                (t.max_kernel for t in self.tables.values()), default=0
+            ),
+        }
 
 
-def main():
+def main(kind=QuartetOracle):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", help="JSON with n_vertices, edges, and optional taxa")
     parser.add_argument("--max-level", type=int)
     args = parser.parse_args()
-    data = json.load(open(args.input))
-    oracle = QuartetOracle(adjacency(data["n_vertices"], data["edges"]), data.get("taxa"), args.max_level)
-    json.dump({"statistics": oracle.stats(), "quartets": list(oracle.all_quartets())}, sys.stdout, indent=2)
+    with open(args.input) as file:
+        data = json.load(file)
+    oracle = kind(
+        adjacency(data["n_vertices"], data["edges"]), data.get("taxa"), args.max_level
+    )
+    json.dump(
+        {"statistics": oracle.stats(), "quartets": list(oracle.all_quartets())},
+        sys.stdout,
+        indent=2,
+    )
     print()
 
 

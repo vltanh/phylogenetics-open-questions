@@ -2,7 +2,7 @@
 """Independent exact checks for the softwired-cluster counting construction.
 
 Only Python's standard library is used. The graph oracle enumerates actual
-switchings and computes their leaf descendants; it does not use the count formula.
+switchings and computes their leaf descendants directly.
 """
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ class Network:
 
 
 def network_from_multigraph(n: int, edges: list[tuple[int, int]]) -> Network:
-    """Build a simple binary temporal normal network; parallel input edges allowed."""
+    """Build a simple binary temporal normal network from a loopless multigraph."""
     if n < 1 or any(not (0 <= u < n and 0 <= v < n and u != v)
                     for u, v in edges):
         raise ValueError("Require n >= 1 and distinct valid endpoints per edge")
@@ -130,7 +130,7 @@ def verify_network(net: Network, n: int, m: int):
 
 
 def switching_clusters(net: Network, check_suppression=False):
-    """The oracle: distinct nonempty proper clusters in all actual switchings."""
+    """Enumerate distinct nonempty proper clusters over all switchings."""
     topo = topological_order(net)
     parents = net.parents
     retics = [v for v, ps in parents.items() if len(ps) == 2]

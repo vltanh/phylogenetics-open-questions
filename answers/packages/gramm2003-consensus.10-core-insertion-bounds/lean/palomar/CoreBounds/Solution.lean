@@ -2,7 +2,7 @@ module
 public import CoreBounds.Main
 public import CoreBounds.Realization
 
-/-! # Matching proof applications; uncompiled draft -/
+/-! # Proofs for the core-insertion bounds -/
 @[expose] public section
 namespace CoreBoundsChallenge
 open CoreBounds

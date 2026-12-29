@@ -1,9 +1,9 @@
-#!/usr/bin/env python3
-"""Slow, optional literal-graph certificates; not used by the fast oracle.
+"""Optional certificates for literal graph reductions.
 
 Each step corresponds to a proved Lean Reduction constructor (with relabeling
 and quartet symmetries). The Python parser/checker is not extracted from Lean.
 """
+
 from oracle import subset_witness
 
 
@@ -28,8 +28,11 @@ def remove(g, vertices):
 
 
 def snapshot(g, terminals):
-    return {"vertices": sorted(g), "edges": [[u, v] for u in sorted(g) for v in sorted(g[u]) if u < v],
-            "terminals": list(terminals)}
+    return {
+        "vertices": sorted(g),
+        "edges": [[u, v] for u in sorted(g) for v in sorted(g[u]) if u < v],
+        "terminals": list(terminals),
+    }
 
 
 def certify(g, terminals):
@@ -50,9 +53,20 @@ def certify(g, terminals):
                     u, v = v, u
                     indices = [i for i, t in enumerate(terminals) if t in side]
                 if len(indices) == 2:
-                    return {"steps": steps, "end": {"kind": "split", "bridge": [u, v],
-                            "side": sorted(side), "answer": set(indices) in ({0, 1}, {2, 3})}}
-                step = {"kind": "prune" if not indices else "move", "bridge": [u, v], "side": sorted(side)}
+                    return {
+                        "steps": steps,
+                        "end": {
+                            "kind": "split",
+                            "bridge": [u, v],
+                            "side": sorted(side),
+                            "answer": set(indices) in ({0, 1}, {2, 3}),
+                        },
+                    }
+                step = {
+                    "kind": "prune" if not indices else "move",
+                    "bridge": [u, v],
+                    "side": sorted(side),
+                }
                 if indices:
                     step["terminal_index"] = indices[0]
                     terminals[indices[0]] = u
@@ -78,8 +92,15 @@ def certify(g, terminals):
             index = {v: i for i, v in enumerate(ids)}
             small = [{index[v] for v in g[u]} for u in ids]
             witness = subset_witness(small, *(index[v] for v in terminals))
-            return {"steps": steps, "end": {"kind": "kernel", **snapshot(g, terminals),
-                    "witness": None if witness is None else [ids[i] for i in witness], "answer": witness is not None}}
+            return {
+                "steps": steps,
+                "end": {
+                    "kind": "kernel",
+                    **snapshot(g, terminals),
+                    "witness": None if witness is None else [ids[i] for i in witness],
+                    "answer": witness is not None,
+                },
+            }
 
 
 def check_certificate(g, terminals, certificate):
@@ -89,6 +110,8 @@ def check_certificate(g, terminals, certificate):
     if not g or component(g, min(g)) != set(g):
         raise ValueError("Certificates require a connected input graph")
     terminals = list(terminals)
+    if len(terminals) != 4 or any(x not in g for x in terminals):
+        raise ValueError("Every terminal must be an input vertex")
     for step in certificate["steps"]:
         if step["kind"] == "suppress":
             v = step["vertex"]
@@ -132,18 +155,25 @@ def check_certificate(g, terminals, certificate):
         small = [{index[v] for v in g[u]} for u in ids]
         answer = subset_witness(small, *(index[v] for v in terminals)) is not None
         witness = end["witness"]
-        if answer and witness is None:
-            raise ValueError("Missing positive certificate")
+        if answer != (witness is not None):
+            raise ValueError("Provide a witness exactly for a positive answer")
         if answer:
             s = set(witness)
-            if not s <= set(g) or not {terminals[0], terminals[1]} <= s or {terminals[2], terminals[3]} & s:
+            if (
+                not s <= set(g)
+                or not {terminals[0], terminals[1]} <= s
+                or {terminals[2], terminals[3]} & s
+            ):
                 raise ValueError("Incorrect witness terminal colors")
-            for a, b, allowed in ((terminals[0], terminals[1], s), (terminals[2], terminals[3], set(g) - s)):
+            for a, b, allowed in (
+                (terminals[0], terminals[1], s),
+                (terminals[2], terminals[3], set(g) - s),
+            ):
                 induced = {u: g[u] & allowed for u in allowed}
                 if b not in component(induced, a):
                     raise ValueError("Disconnected witness color")
     else:
         raise ValueError("Unknown final certificate")
-    if answer != end["answer"]:
+    if end["answer"] is not answer:
         raise ValueError("Incorrect claimed answer")
     return answer

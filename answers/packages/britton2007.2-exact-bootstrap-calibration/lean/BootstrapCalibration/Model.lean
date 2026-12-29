@@ -19,7 +19,7 @@ theorem quartet_classes (x y : ℝ) :
     pairPattern x y true false false false = singletonBase x := by
   simp [pairPattern, rawPattern, kernel, constantBase, splitBase,
     singletonBase, shift]
-  repeat' constructor <;> ring
+  repeat' constructor <;> first | trivial | ring
 
 theorem class_normalization (x z : ℝ) :
     (constantBase x-z) + (splitBase x+z) + 2*splitBase x +
@@ -82,8 +82,7 @@ theorem likelihood_factorization (b r : ℝ) (i j k : ℕ) :
     likelihood1 b r i j k = b^(i+j+k) * r^j ∧
     likelihood2 b r i j k = b^(i+j+k) * r^k := by
   simp only [likelihood0, likelihood1, likelihood2, mul_pow, pow_add]
-  constructor <;> try ring
-  constructor <;> ring
+  exact ⟨by ring, by ring, by ring⟩
 
 theorem profile_informative {b r R : ℝ} (hb : 0 ≤ b)
     (hr : 0 ≤ r) (hrR : r ≤ R) (i j k : ℕ) :

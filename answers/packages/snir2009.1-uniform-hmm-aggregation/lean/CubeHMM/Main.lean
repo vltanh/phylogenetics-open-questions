@@ -1,5 +1,9 @@
-import CubeHMM.Algebra
-import CubeHMM.Dynamics
+module
+
+public import CubeHMM.Algebra
+public import CubeHMM.Dynamics
+
+@[expose] public section
 
 namespace CubeHMM
 

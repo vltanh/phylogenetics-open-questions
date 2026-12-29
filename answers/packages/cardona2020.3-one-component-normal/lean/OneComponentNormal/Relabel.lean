@@ -96,7 +96,7 @@ theorem Profile.relabel {U : Finset ℕ} {M : Multiset ℕ} {t : Core}
     rw [h.1]
     exact U.nodup
 
-/-- The exact number of normal cores does not depend on the names or order of labels. -/
+/-- `thm:compression` Independent label permutations preserve profile counts. -/
 theorem profileCount_relabel (U : Finset ℕ) (M : Multiset ℕ)
     (σ τ : Equiv.Perm ℕ) :
     profileCount (U.map σ.toEmbedding) (M.map τ) = profileCount U M := by
@@ -186,12 +186,7 @@ theorem count_eq_of_card_eq (U S D U' S' D' : Finset ℕ)
     simpa using congrArg Finset.val hτD
   simpa [hσ, Multiset.map_add, hs, hd] using hh.symm
 
-/-- A representative count indexed only by the three profile cardinalities. -/
-def scalarCount (o s d : ℕ) : ℕ :=
-  count (Finset.range o) (Finset.range s)
-    ((Finset.range d).map ⟨fun x => s + x, fun _ _ h => Nat.add_left_cancel h⟩)
-
-/-- Cardinality compression is exact for every normal one-component profile. -/
+/-- `thm:compression` The role counts determine every disjoint profile count. -/
 theorem count_eq_scalarCount (U S D : Finset ℕ) (hSD : Disjoint S D) :
     count U S D = scalarCount U.card S.card D.card := by
   unfold scalarCount
@@ -206,7 +201,7 @@ theorem count_eq_scalarCount (U S D : Finset ℕ) (hSD : Disjoint S D) :
   · simp
   · simp
 
-/-- Choosing reticulation taxa contributes exactly one binomial factor. -/
+/-- `thm:compression` Each choice of reticulation taxa gives the same count. -/
 theorem networkCount_eq_choose_mul (X : Finset ℕ) (k : ℕ) :
     networkCount X k = X.card.choose k * scalarCount (X.card - k) 0 k := by
   rw [networkCount_eq_sum]

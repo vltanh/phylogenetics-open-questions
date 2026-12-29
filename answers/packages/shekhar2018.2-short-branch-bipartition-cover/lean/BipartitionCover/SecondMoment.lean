@@ -6,7 +6,7 @@ open scoped BigOperators
 
 /-- Cauchy--Schwarz for the exact nonzero-event indicator, by a nonnegative square. -/
 theorem positive_functional_second_moment {X : Type*} (F : PositiveFunctional X)
-    (Y : X → ℝ) (hY : ∀ x, 0 ≤ Y x)
+    (Y : X → ℝ) (_hY : ∀ x, 0 ≤ Y x)
     (hsecond : 0 < F.apply (fun x => Y x ^ 2)) :
     (F.apply Y)^2 ≤
       F.apply (fun x => if Y x = 0 then 0 else 1) * F.apply (fun x => Y x ^ 2) := by
@@ -22,14 +22,15 @@ theorem positive_functional_second_moment {X : Type*} (F : PositiveFunctional X)
       (fun x => c^2 * (Y x)^2 + (-2*c) * Y x +
         (if Y x = 0 then 0 else 1)) := by
     funext x
-    by_cases hx : Y x = 0 <;> simp [hx] <;> ring
+    by_cases hx : Y x = 0 <;> simp [hx]
+    ring
   rw [heq, F.add, F.add, F.smul, F.smul] at hsq
   change 0 ≤ c^2*m₂ + (-2*c)*m₁+p at hsq
   have hz : m₂ ≠ 0 := ne_of_gt hsecond
   have hid : m₂ * (c^2*m₂ + (-2*c)*m₁+p) = m₂*p-m₁^2 := by
     dsimp [c]
     field_simp [hz]
-    <;> ring
+    ring
   have hm := mul_nonneg hsecond.le hsq
   rw [hid] at hm
   change m₁^2 ≤ p*m₂
@@ -67,14 +68,21 @@ theorem relative_second_moment (μ : FiniteLaw Ω) (hits : Ω → Finset I) (k :
       intro j hj
       by_cases hij : i = j
       · subst j
-        simp only [if_pos rfl, joint_missing_diag]
+        simp only [ite_true, joint_missing_diag]
         have hq : 0 ≤ missingMass μ hits i ^ k := pow_nonneg (missing_nonneg μ hits i) k
-        nlinarith [mul_nonneg hB (sq_nonneg (missingMass μ hits i ^ k))]
+        exact le_add_of_nonneg_right (mul_nonneg (mul_nonneg hB hq) hq)
       · simpa [hij] using hpairs i j hij
     _ = _ := by
       simp only [Finset.sum_add_distrib]
-      simp [Finset.sum_ite, Finset.mul_sum, Finset.sum_mul, pow_two]
-      <;> ring
+      simp only [Finset.sum_ite_eq, Finset.mem_univ, ite_true]
+      congr 1
+      let Q (i : I) := missingMass μ hits i ^ k
+      change (∑ i, ∑ j, B * Q i * Q j) = B * (∑ i, Q i)^2
+      calc
+        (∑ i, ∑ j, B * Q i * Q j) = ∑ i, (B * Q i) * (∑ j, Q j) := by
+          simp only [Finset.mul_sum]
+        _ = (∑ i, B * Q i) * (∑ j, Q j) := by rw [Finset.sum_mul]
+        _ = B * (∑ i, Q i)^2 := by rw [← Finset.mul_sum]; ring
 
 /-- Algebraic conversion of a small joint hit probability to multiplicative absence control. -/
 theorem absence_pair_factor {q r z u m : ℝ}
@@ -91,7 +99,14 @@ theorem absence_pair_factor {q r z u m : ℝ}
     exact h
   have hnon := mul_nonneg (sub_nonneg.mpr hq1) (sub_nonneg.mpr hr1)
   have hscale := mul_le_mul_of_nonneg_left hp (show 0 ≤ 8*u/m by positivity)
-  nlinarith
+  have hratio : 2*u/m ≤ (8*u/m)*(q*r) := by
+    calc
+      2*u/m = (8*u/m)*(1/4) := by ring
+      _ ≤ _ := hscale
+  calc
+    z ≤ q*r + 2*u/m := by nlinarith [hjoint, hnon]
+    _ ≤ q*r + (8*u/m)*(q*r) := by gcongr
+    _ = _ := by ring
 
 /-- Exact finite obstruction. Its hypotheses are checked with rational arithmetic in examples. -/
 theorem finite_cover_obstruction (μ : FiniteLaw Ω) (hits : Ω → Finset I) (k : ℕ)
@@ -139,7 +154,7 @@ theorem finite_cover_obstruction (μ : FiniteLaw Ω) (hits : Ω → Finset I) (k
   have hrel' : secondMoment μ hits k ≤
       firstMoment μ hits k + (5/4)*(firstMoment μ hits k)^2 := by
     apply le_trans hrel
-    exact add_le_add_left (mul_le_mul_of_nonneg_right hfactor (sq_nonneg _)) _
+    exact add_le_add_right (mul_le_mul_of_nonneg_right hfactor (sq_nonneg _)) _
   by_contra hfail
   have hlt : failure μ hits k < 2/3 := lt_of_not_ge hfail
   have hpositive : 0 < firstMoment μ hits k + (5/4)*(firstMoment μ hits k)^2 := by

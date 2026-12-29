@@ -55,6 +55,57 @@ def clades : List Event → Finset Block
 def UniqueOutput (d : Matrix) (P : Partition) (H : Finset Block) : Prop :=
   ∀ trace, Run d P trace → clades trace = H
 
+abbrev Column := Finset (ℕ × ℕ)
+
+abbrev Profile := List Column
+
+abbrev Profiles := Block → Profile
+
+abbrev MergeRule := Block → Block → Profile → Profile → Profile → Prop
+
+def keepRows (A : Block) (c : Column) : Column :=
+  c.filter fun x => x.1 ∈ A
+
+def projectRows (A : Block) : Profile → Profile
+  | [] => []
+  | c :: cs =>
+    if keepRows A c = ∅ then projectRows A cs
+    else keepRows A c :: projectRows A cs
+
+def Supported (P : Partition) (f : Profiles) : Prop :=
+  ∀ C ∈ P, projectRows C (f C) = f C
+
+structure Progressive (M : MergeRule) : Prop where
+  total : ∀ A B x y, Disjoint A B → projectRows A x = x → projectRows B y = y →
+    ∃ z, M A B x y z
+  preserve : ∀ A B x y z, M A B x y z →
+    projectRows A z = x ∧ projectRows B z = y ∧ projectRows (A ∪ B) z = z
+
+def storeProfile (f : Profiles) (U : Block) (z : Profile) : Profiles :=
+  fun C => if C = U then z else f C
+
+inductive Reach (d : Matrix) : Partition → Partition → Prop
+  | refl {P} : Reach d P P
+  | step {P Q A B} (hm : Minimum d P A B)
+      (rest : Reach d (join P A B) Q) : Reach d P Q
+
+inductive Aligned (d : Matrix) (M : MergeRule) : Partition → Profiles → List Event → Profile → Prop
+  | done {A f} : Aligned d M {A} f [] (f A)
+  | step {P f A B z y tail} (hm : Minimum d P A B) (hz : M A B (f A) (f B) z)
+      (rest : Aligned d M (join P A B) (storeProfile f (A ∪ B) z) tail y) :
+      Aligned d M P f ((A,B)::tail) y
+
+def LocalAgreement (d : Matrix) (M : MergeRule) (P : Partition) (y : Profile) : Prop :=
+  ∀ Q, Reach d P Q → ∀ A B, Minimum d Q A B →
+    ∀ z, M A B (projectRows A y) (projectRows B y) z → z = projectRows (A ∪ B) y
+
+def StableAlignment (d : Matrix) (M : MergeRule) (P : Partition) (f : Profiles)
+    (y : Profile) : Prop :=
+  ∀ t z, Aligned d M P f t z → z = y
+
+def DifferentGuides (d : Matrix) (M : MergeRule) (P : Partition) (f : Profiles) : Prop :=
+  ∃ s t x y, Aligned d M P f s x ∧ Aligned d M P f t y ∧ clades s ≠ clades t ∧ x ≠ y
+
 def emergentEntry (i j : ℕ) : ℚ :=
   match min i j, max i j with
   | 0, 1 => 4
@@ -181,6 +232,32 @@ theorem emergent_guides :
     clades firstGuide ≠ clades secondGuide:= by
   sorry
 
+theorem project_twice {A B : Block} (hab : A ⊆ B) (y : Profile) :
+    projectRows A (projectRows B y) = projectRows A y:= by
+  sorry
+
+theorem align_trace {d : Matrix} {M : MergeRule} {P : Partition} {f : Profiles}
+    (hM : Progressive M) (hP : WellFormed P) (hne : P.Nonempty) (hf : Supported P f) :
+    ∀ trace, Run d P trace → ∃ y, Aligned d M P f trace y:= by
+  sorry
+
+theorem recover_profile {d : Matrix} {M : MergeRule} {P : Partition} {f : Profiles}
+    {y : Profile} (hM : Progressive M) (hP : WellFormed P) (hf : Supported P f)
+    {t : List Event} (run : Aligned d M P f t y) : ∀ C ∈ P, projectRows C y = f C:= by
+  sorry
+
+theorem alignment_iff_local {d : Matrix} {M : MergeRule} {P : Partition} {f : Profiles}
+    {y : Profile} (hM : Progressive M) (hP : WellFormed P) (hf : Supported P f)
+    {t : List Event} (reference : Aligned d M P f t y) :
+    StableAlignment d M P f y ↔ LocalAgreement d M P y:= by
+  sorry
+
+theorem guide_and_alignment {d : Matrix} {M : MergeRule} {P : Partition} {f : Profiles}
+    {y : Profile} {t : List Event} (hM : Progressive M) (hP : WellFormed P)
+    (hf : Supported P f) (reference : Aligned d M P f t y) :
+    DifferentGuides d M P f ↔ ¬ StrictRun d P t ∧ ¬ LocalAgreement d M P y:= by
+  sorry
+
 end GuideTiesChallenge
 
 namespace GuideTiesChallenge.Witnesses
@@ -268,7 +345,7 @@ def columns (rows : List (List Letter)) : Columns :=
   (List.range (rows.headD []).length).map fun i => rows.map (fun r => r[i]?.getD gap)
 
 def reorder (order : List Nat) (cs : Columns) : Columns :=
-  cs.map fun c => order.map (fun i => c[i]?.getD gap)
+  cs.map fun c => order.map (fun i => List.getD c i gap)
 
 structure Case where
   first : List Letter

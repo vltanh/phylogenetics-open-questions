@@ -1,11 +1,9 @@
-import Mathlib
+module
 
-/-!
-Definitions for the finite B₂ variance problem.  Theorem declarations are absent:
-the marked block is copied verbatim into the independent Challenge.
-All expectations are exact rational finite averages of actual binary trees.
--/
--- BEGIN SHARED DEFINITIONS
+public import Mathlib
+
+@[expose] public section
+
 namespace B2Variance
 
 inductive Tree where
@@ -27,7 +25,7 @@ def leaves : Tree → ℕ
   | .leaf => 1
   | .fork a b => leaves a + leaves b
 
-/-- Base-two B₂; the root decomposition of Shannon entropy. -/
+/-- Base-two B₂ by the root decomposition of Shannon entropy. -/
 def entropy : Tree → ℚ
   | .leaf => 0
   | .fork a b => 1 + (entropy a + entropy b) / 2
@@ -60,12 +58,11 @@ def shapes : ℕ → List Tree
 termination_by n => n
 decreasing_by
   all_goals simp_wf
-  all_goals omega
+  omega
 
 def treeTotal (n : ℕ) (f : Tree → ℚ) : ℚ := total (shapes n) f
 
-/-- Uniform law on plane trees. The independent source PDA law is defined below;
-    PDABridge proves equality after taking a random orientation. -/
+/-- Uniform law on plane binary trees. -/
 def uniform (n : ℕ) (f : Tree → ℚ) : ℚ :=
   treeTotal n f / (catalan n : ℚ)
 
@@ -116,4 +113,3 @@ noncomputable def branchSeries : PowerSeries ℚ := PowerSeries.X * countSeries
 def dSeries : PowerSeries ℚ := PowerSeries.mk dRec
 
 end B2Variance
--- END SHARED DEFINITIONS

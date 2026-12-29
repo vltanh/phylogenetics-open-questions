@@ -3,19 +3,17 @@ public import VisibleObstruction.Defs
 
 @[expose] public section
 
--- BEGIN SHARED ORCHARD DEFINITIONS
 namespace VisibleObstruction
 
 /-!
-Source-reviewed, uncompiled orchard certificate.  The reductions are the binary
-planted-network conventions in Cardona--Ribas--Pons, Generation of Orchard and
-Tree-Child Networks, Sections 2--3 (doi:10.1007/s11538-023-01239-z).
+The orchard certificate uses the binary
+planted-network conventions in Cardona, Ribas and Pons, Generation of Orchard and
+Tree-Child Networks, Sections 2 and 3 (doi:10.1007/s11538-023-01239-z).
 A trivial planted network retains its root-to-leaf edge.
 
-No graph-existence assumptions are encoded; all reductions act on literal edges.
+Each reduction acts on the active edges.
 -/
 
--- BEGIN DEFINITIONS
 
 abbrev OrchardState (n : ℕ) := Edges n × Finset (Fin n)
 
@@ -23,7 +21,7 @@ abbrev OrchardState (n : ℕ) := Edges n × Finset (Fin n)
 def suppressVertex {n : ℕ} (E : Edges n) (v : Fin n) : Edges n :=
   E.filter (fun e => e.1 ≠ v ∧ e.2 ≠ v) ∪ (parents E v).product (children E v)
 
-/-- A literal cherry reduction: delete x and suppress its common parent p. -/
+/-- A cherry reduction deletes x and suppresses the common parent p. -/
 def CherryReduction {n : ℕ} (root : Fin n) (S T : OrchardState n)
     (x y p g : Fin n) : Prop :=
   x ≠ y ∧ x ∈ S.2 ∧ y ∈ S.2 ∧ p ≠ root ∧ p ∉ S.2 ∧
@@ -32,7 +30,7 @@ def CherryReduction {n : ℕ} (root : Fin n) (S T : OrchardState n)
   T.1 = suppressVertex (S.1.erase (p,x)) p ∧ T.2 = S.2.erase x
 
 /-- A literal reticulated cherry reduction, x being the reticulation leaf.
-Delete p→r, then suppress r and p.  q is the other parent of r; g parents p. -/
+Delete p→r, then suppress r and p.  The other parent of r is q, and g parents p. -/
 def ReticCherryReduction {n : ℕ} (root : Fin n) (S T : OrchardState n)
     (x y p r q g : Fin n) : Prop :=
   x ≠ y ∧ x ∈ S.2 ∧ y ∈ S.2 ∧ p ≠ r ∧ p ≠ q ∧
@@ -57,13 +55,12 @@ def OrchardStep {n : ℕ} (root : Fin n) (S T : OrchardState n) : Prop :=
   (∃ x y p g, CherryReduction root S T x y p g) ∨
   (∃ x y p r q g, ReticCherryReduction root S T x y p r q g)
 
-/-- The usual reduction-to-one-leaf definition; the initial graph's binary
-network validity is asserted separately, as it is for the concrete witness. -/
+/-- A sequence of reductions ending at the planted edge to a surviving leaf. -/
 def IsOrchard {n : ℕ} (root : Fin n) (S : OrchardState n) : Prop :=
   ∃ x ∈ S.2,
     Relation.ReflTransGen (OrchardStep root) S ({(root,x)}, {x})
 
-/-- Suppressed vertices no longer belong to the active vertex set. -/
+/-- Active vertices are endpoints of surviving arcs. -/
 def activeVertices {n : ℕ} (E : Edges n) : Finset (Fin n) :=
   E.biUnion (fun e => {e.1,e.2})
 
@@ -115,4 +112,3 @@ def orchard6 : OrchardState 14 := ({(0,13)}, {13})
 
 
 end VisibleObstruction
--- END SHARED ORCHARD DEFINITIONS

@@ -1,6 +1,6 @@
 module
 
-public import IndexSpectra.Bits
+public import IndexSpectra.WeightDefs
 
 @[expose] public section
 
@@ -37,7 +37,7 @@ def Admissible (n k : Nat) : Prop :=
   (n = 1 ∧ k = 0) ∨
   (2 ≤ n ∧ weight n ≤ k+1 ∧ k+2 ≤ n ∧ (k=1 → weight n ≠ 1))
 
-/-- Simultaneous realization, stronger than equality of the two spectra. -/
+/-- A common witness for both index values. -/
 def Realizes (n k : Nat) : Prop :=
   ∃ t : Tree, leaves t = n ∧ rogers t = k ∧ symmetry t = k
 

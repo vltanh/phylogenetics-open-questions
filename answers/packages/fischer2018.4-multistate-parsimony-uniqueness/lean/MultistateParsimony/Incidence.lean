@@ -1,8 +1,10 @@
 import MultistateParsimony.Repair
 
 namespace MultistateParsimony
+
+universe u v w
 open Finset
-variable {α : Type*} [Fintype α] [DecidableEq α]
+variable {α : Type u} [Fintype α] [DecidableEq α]
 
 /-- Every oriented split has at most two preimages over an erasure witness. -/
 theorem erasure_fiber_card_le_two (M : SplitSystem α) (w : α × Finset α) :
@@ -11,10 +13,12 @@ theorem erasure_fiber_card_le_two (M : SplitSystem α) (w : α × Finset α) :
       {w.2,insert w.1 w.2} := by
     intro A hA
     have h := (mem_filter.mp hA).2
-    rcases erase_fiber A w.1 with hA | hA <;> simp [hA,h]
+    rcases erase_fiber A w.1 with hA | hA
+    · exact mem_insert.mpr (Or.inl (hA.trans h))
+    · exact mem_insert.mpr (Or.inr (mem_singleton.mpr (hA.trans (congrArg (insert w.1) h))))
   have hh := card_le_card sub
   have hc : ({w.2,insert w.1 w.2} : Finset (Finset α)).card ≤ 2 := by
-    by_cases h : w.2 = insert w.1 w.2 <;> simp [h]
+    exact card_le_two
   omega
 
 /-- There are at least n−3 distinct erased witnesses above each missing split. -/
@@ -29,7 +33,7 @@ theorem witnesses_above (S U : SplitSystem α) (hS : PairwiseCompatible S)
   have hgood : Fintype.card α - 3 ≤ good.card := by
     have hr := at_most_three_repairs S hS A hi hn
     dsimp [good]
-    rw [card_sdiff (subset_univ _),card_univ]
+    rw [card_sdiff, inter_univ, card_univ]
     omega
   have maps : ∀ x ∈ good,
       (x,A.erase x) ∈ (witnesses S U).filter (fun w => A.erase w.1 = w.2) := by
@@ -44,7 +48,7 @@ theorem witnesses_above (S U : SplitSystem α) (hS : PairwiseCompatible S)
       exact hxr ((repaired_iff hAS x).mp hh)
   have hc := Finset.card_le_card_of_injOn
     (s := good)
-    (t := (witnesses S U).filter (fun w => A.erase w.1 = w.2))
+    (t := (witnesses S U).filter (fun w : α × Finset α => A.erase w.1 = w.2))
     (fun x => (x,A.erase x)) maps
     (by intro x hx y hy h; exact congrArg Prod.fst h)
   omega

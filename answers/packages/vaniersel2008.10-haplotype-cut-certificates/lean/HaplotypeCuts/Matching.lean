@@ -2,7 +2,7 @@ module
 
 public import HaplotypeCuts.Main
 public import Mathlib.Data.Fintype.Prod
-public import Mathlib.Data.Fintype.Sum
+public import HaplotypeCuts.GreedyDefs
 
 @[expose] public section
 
@@ -22,13 +22,6 @@ theorem matching_approximation_arithmetic {q p n r ell : Nat}
   apply Nat.lt_of_le_of_lt (Nat.le_trans hfirst hsecond)
   simp only [Nat.succ_eq_add_one, Nat.mul_add, Nat.add_mul, Nat.mul_one, Nat.one_mul, Nat.mul_assoc]
   omega
-
--- BEGIN SHARED MATCHING DEFINITIONS
-/-- Two actual genotype rows are compatible precisely when a common haplotype
-can participate in resolving both rows. -/
-def RowCompatible {J : Type*} (g₁ g₂ : Genotype J) : Prop :=
-  ∃ u v w : Haplotype J, blend u v = g₁ ∧ blend u w = g₂
--- END SHARED MATCHING DEFINITIONS
 
 def resolutionEnd {E V : Type*} (a b : E → V) (e : E) (s : Bool) : V :=
   if s then b e else a e
@@ -53,8 +46,7 @@ theorem rowCompatible_of_endpoint_eq {E V J : Type*}
   rw [heq]
   exact resolutionEnd_blend res f t
 
-/-- Pairwise incompatible nontrivial rows require two distinct haplotypes each.
-The conclusion counts actual endpoints of an arbitrary resolving family. -/
+/-- `thm:matching` Endpoints of incompatible rows are disjoint. -/
 theorem incompatible_rows_lower_bound {E U V J : Type*} [Fintype U] [Fintype V]
     {g : E → Genotype J} {h : V → Haplotype J} {a b : E → V}
     (res : Resolves g h a b) (nt : Nontrivial g) (row : U → E)
@@ -80,7 +72,7 @@ theorem incompatible_rows_lower_bound {E U V J : Type*} [Fintype U] [Fintype V]
   simpa only [Fintype.card_prod, Fintype.card_bool, Nat.mul_comm] using hc
 
 /-- Rows are indexed by a partition into matched pairs and unmatched rows.
-Each matched pair shares its first resolving endpoint; every output vertex is
+Each matched pair shares its first resolving endpoint. Every output vertex is
 used. These structural properties imply the usual `2*n-p` output bound. -/
 theorem matching_used_haplotypes_bound {P U V : Type*}
     [Fintype P] [Fintype U] [Fintype V]
@@ -109,9 +101,7 @@ theorem matching_used_haplotypes_bound {P U V : Type*}
   simp only [Fintype.card_sum] at hc ⊢
   omega
 
-/-- A matching certificate for actual genotype resolutions yields the strict
-`3*ell/4+1` comparison. This theorem verifies the performance implication of
-the certificate, not an implementation that finds a maximal matching. -/
+/-- `thm:matching` A maximal matching certificate gives the strict factor. -/
 theorem matching_resolution_approximation {P U V W J : Type*}
     [Fintype P] [Fintype U] [Fintype V] [Fintype W]
     [DecidableEq W] [Nonempty W]

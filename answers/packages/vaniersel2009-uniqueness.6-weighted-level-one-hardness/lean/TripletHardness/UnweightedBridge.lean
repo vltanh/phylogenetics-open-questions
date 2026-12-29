@@ -1,5 +1,9 @@
-import TripletHardness.Main
-import TripletHardness.UnweightedDefs
+module
+
+public import TripletHardness.Main
+public import TripletHardness.UnweightedDefs
+
+@[expose] public section
 
 namespace TripletHardness.Unweighted
 
@@ -14,9 +18,9 @@ theorem first_split_unique {ι : Type} (N : GallCode ι) {x y : ι}
   · exact False.elim (he' (hd e h))
 
 lemma local_displays {n m : ℕ} (N : GallCode (Leaf n m)) (e : Fin m)
-    (x y z : Taxon (Fin n)) :
-    Displays (localCode N e) x y z ↔
-      Displays N (localLabel e x) (localLabel e y) (localLabel e z) := Iff.rfl
+    (x y out : Taxon (Fin n)) :
+    Displays (localCode N e) x y out ↔
+      Displays N (localLabel e x) (localLabel e y) (localLabel e out) := Iff.rfl
 
 lemma displays_pair_symm {ι : Type} (N : GallCode ι) (x y z : ι) :
     Displays N x y z ↔ Displays N y x z := by
@@ -55,7 +59,7 @@ theorem observation_proper {n m : ℕ} {A : Arcs n m} (hA : NoLoops A)
     (x : Fin m × Fin 9) : ProperTriplet (observation A x) := by
   rcases x with ⟨e,i⟩
   have h := hA e
-  fin_cases i <;> simp [observation,ProperTriplet,h,Ne.symm h]
+  fin_cases i <;> simp [observation,ProperTriplet,h]
 
 /-- Distinct arc/clause positions give distinct unordered-cherry triplets. -/
 theorem observation_injective {n m : ℕ} {A : Arcs n m} (hA : NoLoops A) :
@@ -81,7 +85,7 @@ lemma block_observation_score {n m : ℕ} (A : Arcs n m)
     (N : GallCode (Leaf n m)) (e : Fin m) :
     (∑ i : Fin 9, bit (TripletDisplayed N (observation A (e,i)))) = blockScore A N e := by
   simp only [Fin.sum_univ_succ,Fin.sum_univ_zero]
-  simp only [observation,tripletDisplayed_pair]
+  simp only [observation,Fin.val_succ,Fin.val_zero,Nat.reduceAdd,tripletDisplayed_pair]
   simp only [blockScore,anchorCount,guardCount,local_displays,localLabel]
   ring
 

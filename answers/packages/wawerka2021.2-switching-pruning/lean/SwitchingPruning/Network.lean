@@ -1,5 +1,8 @@
-import SwitchingPruning.Avoidance
+module
 
+public import SwitchingPruning.Avoidance
+
+@[expose] public section
 namespace SwitchingPruning
 
 variable {n m : ℕ} (G : CubicGraph n m)
@@ -24,8 +27,8 @@ theorem vertexTag_portParent (v : Fin n) (j : Fin 3) :
   split <;> rfl
 
 theorem vertexTag_incidenceParent (e : Fin m) (b : Bool) :
-    vertexTag (incidenceParent G e b) = some (endpoint G e b) :=
-  vertexTag_portParent _ _
+    vertexTag (incidenceParent G e b) = some (endpoint G e b) := by
+  exact vertexTag_portParent _ _
 
 theorem incidenceParents_ne (e : Fin m) :
     incidenceParent G e false ≠ incidenceParent G e true := by
@@ -105,7 +108,7 @@ theorem arc_leaf_parent (u : Node n m) (e : Fin m) :
   cases u <;> simp [Arc]
 
 theorem arc_spine_parent (u : Node n m) (i : Fin (n - 1)) (hi : 0 < i.val) :
-    Arc G u (.spine i) ↔ u = .spine ⟨i.val - 1, by have := i.isLt; omega⟩ := by
+    Arc G u (.spine i) ↔ u = .spine ⟨i.val - 1, Nat.lt_of_le_of_lt (Nat.sub_le _ _) i.isLt⟩ := by
   cases u with
   | spine j =>
     simp only [Arc, Node.spine.injEq, Fin.ext_iff]
@@ -130,11 +133,10 @@ theorem spine_outdegree (hn : 2 ≤ n) (i : Fin (n - 1)) :
     have hset : outNeighbors G (.spine i) =
         {.mark ⟨i.val, by omega⟩, .spine ⟨i.val + 1, hnext⟩} := by
       ext v
-      cases v <;> simp [outNeighbors, Arc, Fin.ext_iff] <;> omega
+      cases v <;> simp [outNeighbors, Arc, Fin.ext_iff]; omega
     rw [hset]
     simp
 
-/-- All source binary degree conditions are proved for the actual incidence graph. -/
 theorem constructed_binary (hn : 2 ≤ n) : BinaryShape G hn := by
   classical
   have hinRoot : inNeighbors G (rootNode hn) = ∅ := by
@@ -188,7 +190,7 @@ theorem constructed_binary (hn : 2 ≤ n) : BinaryShape G hn := by
     exact ⟨by rw [hin]; simp, spine_outdegree G hn i⟩
 
 theorem arc_increases (u v : Node n m) (h : Arc G u v) : nodeRank u < nodeRank v := by
-  cases u <;> cases v <;> simp_all [Arc, nodeRank] <;> omega
+  cases u <;> cases v <;> simp_all [Arc, nodeRank]; omega
 
 theorem incoming_unique_nonretic (hn : 2 ≤ n) (v : Node n m)
     (hv : v ≠ rootNode hn) (hr : ∀ e, v ≠ .retic e) : ∃! u, Arc G u v := by
@@ -217,8 +219,8 @@ theorem tag_portParent (f : Fin m → Bool) (v : Fin n) (j : Fin 3) :
   split <;> rfl
 
 theorem tag_incidenceParent (f : Fin m → Bool) (e : Fin m) (b : Bool) :
-    tag G f (incidenceParent G e b) = some (endpoint G e b) :=
-  tag_portParent G f _ _
+    tag G f (incidenceParent G e b) = some (endpoint G e b) := by
+  exact tag_portParent G f _ _
 
 theorem selected_retic_iff (f : Fin m → Bool) (u : Node n m) (e : Fin m) :
     SelectedArc G f u (.retic e) ↔ u = incidenceParent G e (f e) := by
@@ -247,7 +249,6 @@ theorem selected_is_switching (hn : 2 ≤ n) (f : Fin m → Bool) :
   · have hnret : ∀ e, v ≠ .retic e := by simpa only [not_exists] using hr
     simpa only [selected_nonretic_iff G f _ v hnret] using incoming_unique_nonretic G hn v hv hnret
 
-/-- The Boolean choices enumerate ALL switchings of the literal network. -/
 theorem all_switchings (hn : 2 ≤ n) (E : Node n m → Node n m → Prop) :
     IsSwitching G hn E ↔ ∃ f : Fin m → Bool, E = SelectedArc G f := by
   classical
@@ -257,7 +258,7 @@ theorem all_switchings (hn : 2 ≤ n) (E : Node n m → Node n m → Prop) :
     have picked : ∀ e, E (incidenceParent G e (f e)) (.retic e) := by
       intro e
       by_cases ht : E (incidenceParent G e true) (.retic e)
-      · simpa [f, ht] using ht
+      · simp [f, ht]
       · obtain ⟨u, hu, _⟩ := hE.2.2 (.retic e) (by simp [rootNode])
         obtain he | he := (arc_retic_iff G u e).mp (hE.1 _ _ hu)
         · simpa [f, ht, he] using hu
@@ -311,8 +312,6 @@ theorem constructed_root_connected (hn : 2 ≤ n) (v : Node n m) :
   exact (switching_root_connected G hn (SelectedArc G (fun _ => false))
     (selected_is_switching G hn _) v).mono (fun _ _ h => h.1)
 
-/-- Every reticulation has its own taxon leaf child, proving visibility and
-excluding reticulation stacks directly, without a network-class oracle. -/
 theorem reticulation_leaf_child (e : Fin m) (u : Node n m) :
     Arc G (.retic e) u ↔ u = .leaf e := by
   cases u <;> simp [Arc, eq_comm]

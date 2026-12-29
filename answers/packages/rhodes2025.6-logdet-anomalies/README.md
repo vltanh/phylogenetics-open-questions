@@ -1,70 +1,25 @@
-# Exact inheritance intervals for logDet anomalies
+# Which phylogenetic networks admit logDet anomalies?
 
-**Question:** `rhodes2025.6` — which network structures admit logDet anomalies, and how common can they be?
+[Manuscript](docs/paper.pdf) · [Lean statements](lean/palomar/LogDetAnomalies/Challenge.lean) · [Proof map](docs/FORMALIZATION.md) · [Verification](VERIFICATION.md)
 
-**Status: Partial.** This answers the literal ultrametric binary `3₂` case under Jukes–Cantor, with a specified mixture of common and independent inheritance. The scoped finite-parameter phase diagram is **Claimed**, with a manuscript proof and a matching, source-reviewed Lean draft. **Lean compilation and kernel checking have not been performed.** General topology classification and biological prevalence remain open; see [STATUS.md](STATUS.md).
+On a binary ultrametric network displaying $ab\mid c$ but lacking $ac\mid b$, a population logDet reversal $d_{ab}>d_{ac}$ is attainable exactly when a switching routes $a$ through an edge and a compatible switching routes $c$ but not $b$ through it. The switchings must agree at hybrids with compulsory common inheritance. A cubic test decides the criterion. For a fixed triple, some anomaly has positive probability under every full support joint prior precisely when some eligible comparison passes. Its probability is then strictly below one. On a JC three-cycle the exact conditional inheritance interval can approach unit length.
 
-## Result
+The topology, strictly positive edge lengths, ancestral hazard, common-inheritance probabilities and finite mixture of stationary reversible clocks with a nonzero decay are fixed. Inheritance probabilities and finite positive population hazards vary freely. Full support is on their joint open domain. The distances use expected site frequencies. A numerical prevalence requires a specified prior.
 
-The seven-vertex network displays only `ab | c`. Write `q` for the probability of the donor parent and `α` for the probability of choosing common rather than independent parental routing at its hybrid. All edge times and pair-coalescence rates are finite and strictly positive.
-
-The explicit first-merger formulas give positive endpoint gaps `E₀,E₁` and curvature `K`. A logDet anomaly occurs precisely when
-
-\[
-(1-q)E_0+qE_1-(1-\alpha)Kq(1-q)<0.
-\]
-
-- **Exact phase boundary:** an anomaly interval exists iff `(1−α)K > (√E₀+√E₁)²`.
-- **Complete interval:** with `h=(1−α)K` and `Δ=(h−E₀−E₁)²−4E₀E₁`, its endpoints are `(h+E₀−E₁ ± √Δ)/(2h)` and its length is `√Δ/h`.
-- **Sharp correlation threshold:** `α* = 1−(√E₀+√E₁)²/K`. Increasing common routing only shrinks the anomaly interval; `α=1` has none.
-- **Quantitative coverage at every fixed clock:** for any `α<1` and `0<ε<1/2`, an explicit finite positive choice of just three rates makes every `q∈[ε,1−ε]` anomalous. The shared and ancestral rates and all clock times stay fixed.
-
-The manuscript gives an example with ages `(1,2,3,4)`, JC Laplace decay `1`, rates `(10⁻⁴,10⁻⁴,10⁻⁴,1,1)`, and `α=1/2`. Its interval is approximately `(0.0041037333, 0.9965791406)`, covering **99.2475% of the inheritance coordinate**. This is conditional on the other parameters, not an estimate of prevalence among random biological networks.
-
-## Paper and formal scope
-
-- [Draft paper](docs/paper.pdf) and [LaTeX source](docs/paper.tex).
-- [Exact coverage map](COVERAGE.md), including background process facts and remaining work.
-- [Source and novelty audit](docs/research.md).
-- [Selection and parked investigations](SELECTION.md), and [independent source review](REVIEW.md).
-- `lean/LogDetAnomalies/`: literal graph, hazard integrals, phase theorem, quantitative construction, and network-distance conclusions.
-- `lean/palomar/LogDetAnomalies/`: independent Challenge, matching Solution, Comparator configuration and v0.4 metadata.
-
-The Lean definitions use the actual seven-vertex switching graph and an explicit two-lineage first-merger normal form. Bounded-edge integrals and their estimates are proved; the full stochastic NMSC construction and its sampling-consistency theorem are cited background. The infinite ancestral transform is the standard exponential Laplace transform. No desired anomaly or identifiability conclusion is assumed. The paper and metadata state these boundaries.
-
-Allman, Baños and Rhodes (2022), Proposition 9, already established three-cycle anomalies and the rare-coalescence mechanism. This draft credits that mechanism and its qualitative independent-inheritance implication. Its contribution is the full finite-parameter interval, exact correlated-inheritance threshold, and explicit uniform finite-rate bound. General topology classification and arbitrary GTR mixtures remain open here.
-
-## Reproduce
-
-The evaluator uses Python's standard library:
+## Test a network
 
 ```sh
-python3 checks/evaluate.py checks/example.json
+python3 -B checks/structure.py --search < checks/network.json
+python3 -B checks/structure.py < checks/network.json
+python3 -B checks/evaluate.py checks/example.json
 ```
 
-Supporting independent checks use SciPy and SymPy:
+The [network input](checks/network.json) lists parent to child arcs, distinct vertex names as strings, leaf ages zero, and positive integer internal ages measured in units of $\log 2$. The triple is ordered as $a,b,c$. Entries in `common` give probabilities of a shared choice at each hybrid and default to zero. Use rational strings for exact probabilities.
 
-```sh
-python3 -m pip install -r checks/requirements.txt
-python3 checks/verify_hazards.py
-python3 checks/verify_graph.py
-python3 lean/scripts/sync_package.py --check
-```
+The search follows simultaneous paths in cubic time. Without the flag, the program enumerates switching pairs and returns an exact finite-rate certificate if the test succeeds. Inheritance is the probability of the lexicographically second parent. The [cycle evaluator](checks/evaluate.py) uses floating-point arithmetic and ordinary ages in [its own input format](checks/example.json).
 
-The hazard checker integrates literal first-coalescence paths independently of the evaluator. It reports 720 pair-law comparisons, 96 exact-rational phase cases, and a symbolic contrast identity. The second checker verifies both graph switchings, all seven degrees, 25 exact routing-weight cases, and the literal JC determinant and marginals. Numerical checks do not replace proofs.
+## Scope of verification
 
-For the later formal checking stage, with **Lean / Mathlib v4.37.0-rc1**:
+Lean verifies the cycle law and thresholds, edge bounds, ranked pointer and search recurrences, route criterion, simultaneous positive modes, nonnegative determinant polynomial comparison, open-set probability tests, joint comparison lemmas and JC slices. The manuscript derives the biological pair law and spectral expansion, interprets paths and runtime, and proves the switching-cube argument, prior construction and integration formula.
 
-```sh
-cd lean
-lake exe cache get
-lake build
-lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/LogDetAnomalies/comparator.json
-```
-
-The library and Solution contain no admissions or added axioms. The independent Challenge contains intentional holes. Compilation, executable axiom auditing, Comparator/NanoDa, Palomar submission and human peer review remain pending. The project path for a submission is `rhodes2025.6-logdet-anomalies/lean`.
-
-## Credits
-
-The-Anh Vu-Le directed the work. OpenAI Codex / GPT-6 Astra Pro developed and cross-reviewed the mathematics, Lean draft, independent checks and manuscript. No source-author endorsement is claimed. Apache-2.0, under the repository license.
+Rhodes, Baños, Xu and Ané give the anomaly definition and structural question. Allman, Baños and Rhodes give the population model and the rare-coalescence mechanism on the three-cycle.

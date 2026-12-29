@@ -1,4 +1,8 @@
-import PartitionIE.Defs
+module
+
+public import PartitionIE.Defs
+
+@[expose] public section
 
 open scoped BigOperators
 
@@ -6,7 +10,6 @@ namespace TripletMin
 noncomputable section
 attribute [local instance] Classical.propDecidable
 
--- BEGIN TRIPLET DEFINITIONS
 def ComponentPartition {α : Type*} [DecidableEq α] {c : ℕ}
     (S : Finset α) (blocks : Fin c → Finset α) : Prop :=
   (∀ i, (blocks i).Nonempty) ∧
@@ -59,7 +62,6 @@ def UnorderedPartition {c : ℕ} (Q : Finset (Finset (Fin c))) : Prop :=
 /-- Delete the padding slots and forget the order. -/
 def planBlocks {c r : ℕ} (p : PartitionIE.Plan c r) : Finset (Finset (Fin c)) :=
   (Finset.univ.filter fun i => (p i).Nonempty).image p
--- END TRIPLET DEFINITIONS
 
 end
 end TripletMin

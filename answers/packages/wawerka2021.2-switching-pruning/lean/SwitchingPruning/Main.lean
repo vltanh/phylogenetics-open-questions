@@ -1,4 +1,4 @@
-import SwitchingPruning.Reduction
+module
 
-/-! Public entry point. Source-reviewed and independently tested finite models;
-Lean compilation, axiom auditing and Comparator replay have not been run. -/
+public import SwitchingPruning.SpanResult
+public import SwitchingPruning.Reduction

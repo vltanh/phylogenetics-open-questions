@@ -1,154 +1,260 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
-version: "v0.4"
-
+version: v0.4
 project:
-  name: "A general haplotype lower bound from small cuts"
-  description: >-
-    Generalizes the LB_sha lower bound to every set of distinct nontrivial ternary
-    genotypes, without the compatibility-clique hypothesis. If each input column
-    has at most ell heterozygous entries, every resolving set of q distinct
-    haplotypes for n genotypes satisfies 2*n <= (ell+1)*(q-1). The proof constructs
-    a small-cut basis by finite linear algebra and double-counts edge-cut
-    incidences. It also proves the individual-capacity certificate inequality
-    and a strict ell+1 size comparison for used feasible resolutions. Actual
-    genotype resolutions carrying an explicit matching certificate satisfy the
-    stronger comparison 4*q < (3*ell+4)*r, giving the factor 3*ell/4+1.
-    An executable greedy algorithm is now proved to construct a resolving set
-    and satisfy this comparison without any supplied matching certificate.
-  authors: ["The-Anh Vu-Le"]
-  license: "Apache-2.0"
-  responsible_maintainers: ["The-Anh Vu-Le"]
-
+  name: Small cuts in haplotyping and exact perfect phylogeny inference with two heterozygotes per site
+  description: Coordinate cuts imply the general haplotyping lower bound. Mixed-row greedy parsimony gives
+    a strict factor 3 ell / 4 + 1 for ell at least two. With at most two heterozygotes per site, an exact solver
+    for unrooted minimum perfect phylogeny haplotyping combines pendant projection, parity tests and width-two
+    table elimination.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
 classification:
-  arxiv: ["math.CO", "cs.DS", "q-bio.PE"]
-  msc2020: ["05C35", "05C40", "92D15"]
-
+  arxiv:
+  - math.CO
+  - cs.DS
+  - q-bio.PE
+  msc2020:
+  - 05C35
+  - 05C40
+  - 92D15
 sources:
-  - title: "A general haplotype lower bound from small cuts"
-    authors: ["The-Anh Vu-Le"]
-    type: original-proof
-    location: "https://github.com/vltanh/phylogenetics-open-questions/tree/main/vaniersel2008.10-haplotype-cut-certificates"
-    relationship: other
-    note: "The accompanying docs/paper.pdf. Main theorem, elementary basis proof, counting argument and application follow the Lean development."
-  - title: "Shorelines of islands of tractability: algorithms for parsimony and minimum perfect phylogeny haplotyping problems"
-    authors: ["Leo van Iersel", "Judith Keijsper", "Steven Kelk", "Leen Stougie"]
-    id: "doi:10.1109/TCBB.2007.70232"
-    type: article
-    location: "IEEE/ACM Transactions on Computational Biology and Bioinformatics 5(2) (2008), 301-312"
-    relationship: background
-    author_endorsement: not-contacted
-    note: "Lemma 8 gives LB_sha under a compatibility-clique assumption and the following paragraph asks about general instances. Algorithm PHntM uses a maximal matching; our fourth target verifies the stronger certificate guarantee. The fifth and sixth targets verify an executable canonical greedy version, including construction, correctness and the stronger approximation ratio."
-  - title: "Ein Extremalproblem des Zusammenhangs von Graphen"
-    authors: ["Wolfgang Mader"]
-    id: "doi:10.1007/BF01187240"
-    type: article
-    location: "Mathematische Zeitschrift 131 (1973), 223-231"
-    relationship: background
-    author_endorsement: not-contacted
-    note: "The classical maximum-local-edge-connectivity density theorem already implies the haplotyping bound. It is credited, not assumed as a Lean axiom."
-  - title: "Maxmaxflow and counting subgraphs"
-    authors: ["Bill Jackson", "Alan D. Sokal"]
-    id: "doi:10.37236/371"
-    type: article
-    location: "Electronic Journal of Combinatorics 17 (2010), R99; corrected arXiv:math/0703585v2"
-    relationship: background
-    author_endorsement: not-contacted
-    note: "Records Mader's density theorem and describes cut-space bases and Gomory-Hu trees."
-
+- title: Small cuts in haplotyping and exact perfect phylogeny inference with two heterozygotes per site
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.tex
+  relationship: other
+  note: The integral lower bound and approximation comparisons are over actual resolutions. Perfect phylogeny
+    means the unrooted binary four-gamete condition. The optimizer works on sets of distinct genotypes, with
+    arbitrary choices from nonempty finite sets. Running-time estimates, the explicit tree characterization,
+    the cycle formula and Python tests are outside the Lean statements.
+- title: 'Shorelines of islands of tractability: algorithms for parsimony and minimum perfect phylogeny haplotyping
+    problems'
+  authors:
+  - Leo van Iersel
+  - Judith Keijsper
+  - Steven Kelk
+  - Leen Stougie
+  id: doi:10.1109/TCBB.2007.70232
+  type: article
+  location: IEEE/ACM Transactions on Computational Biology and Bioinformatics 5(2) (2008), 301-312
+  relationship: background
+  author_endorsement: not-contacted
+  note: Lemma 7 gives the clique bound. The paragraph preceding Lemma 8 asks about general instances. Section
+    5 asks for improved PH and MPPH algorithms under column bound two.
+- title: Ein Extremalproblem des Zusammenhangs von Graphen
+  authors:
+  - Wolfgang Mader
+  id: doi:10.1007/BF01187240
+  type: article
+  location: Mathematische Zeitschrift 131 (1973), 223-231
+  relationship: background
+  author_endorsement: not-contacted
+  note: Maximum local edge connectivity implies the density inequality. A self-contained proof uses binary
+    cut functions.
+- title: Maxmaxflow and counting subgraphs
+  authors:
+  - Bill Jackson
+  - Alan D. Sokal
+  id: doi:10.37236/371
+  type: article
+  location: Electronic Journal of Combinatorics 17 (2010), R99
+  relationship: background
+  author_endorsement: not-contacted
+  note: This reference records the graph density inequality and explains its relation to cut-space bases.
 related_formalizations: []
-
 status:
-  scope: >-
-    Actual binary haplotype/ternary genotype resolution, the small-cut spanning
-    and basis-extraction argument, the incidence bound, the unrestricted LB_sha
-    theorem and used-resolution approximation comparison. The matching theorem
-    uses actual genotype resolutions, an explicit row partition, shared
-    endpoints, use of all output haplotypes and pairwise incompatible unmatched
-    rows. The executable greedy implementation is also proved correct for every
-    finite row subset, with pairwise incompatible unmatched rows, exact partition
-    cardinality and the output-size invariant. Its actual output satisfies the
-    stronger approximation guarantee without matching assumptions.
-    The numerical sharp example and an optimal nonclique PH instance are
-    verified in Examples.lean. The Challenge template's six intentional holes
-    are excluded from the solution count.
+  scope: The general LB_sha inequality on distinct nontrivial rows, explicit cut and matching certificates,
+    mixed-input PH and an executable MPPH optimizer for arbitrary finite matrices of column bound two. The
+    ordinary PH approximation scheme question remains open.
   sorry_count: 0
   sorry_in_definitions: 0
-  axioms: ["propext", "Classical.choice", "Quot.sound"]
-
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+  question_status: Claimed
+  result_status: Claimed
+  compiled: true
 automation:
   methods:
-    - method: agent
-      models: ["GPT-6 Astra Pro"]
-      framework: "OpenAI Codex"
-      tool_setup: >-
-        Parallel research agents selected combinatorial questions. One agent
-        found the haplotyping reduction to Mader's density theorem and wrote the
-        counting formalization, haplotype transport, paper, tests and package.
-        The coordinating agent supplied and formalized the elementary small-cut
-        span and basis-existence argument, removing any reliance on an unproved
-        graph-theorem interface. Another agent independently reviewed the source
-        comparison and formalized the matching-certificate approximation theorem.
-        A continuation agent implemented canonical phasings and the recursive
-        greedy algorithm and proved its full correctness and size guarantee.
-      cost:
-        wall_time: "not tracked separately"
-        spend_usd: "not tracked"
-        hardware: "shared workspace"
-      prompting_notes: "Solve a theoretical combinatorial question from the catalogue and provide a matching Lean proof, paper and Palomar package."
-  spend_usd: "not tracked"
-  notes: "The user directed selection and packaging. No external submission or author contact was made."
-
+  - method: agent
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lean and Mathlib, declaration audit, Comparator and independent exact tests.
+    prompting_notes: Compare the source model and the named claims. Verify proofs, dependency routes and model
+      boundaries.
+  notes: Challenge imports shared definitions and pinned external mathematics. Solution imports the proof library.
 fidelity:
-  divergences: >-
-    The graph's unordered edges are represented by two endpoint maps with
-    nonloop and unordered-pair-injectivity proofs; this preserves the exact
-    combinatorial objects. The Lean theorem states the integral inequality
-    2*n <= (ell+1)*(q-1); the paper also writes the equivalent ceiling lower
-    bound. The perfect-phylogeny consequence is by inclusion of feasible sets,
-    and no phylogeny feasibility algorithm is claimed. Theorem 6 uses explicit
-    certificate conditions; Theorem 7 verifies the actual executable greedy
-    implementation without those assumptions. The Python implementation,
-    execution-time bounds and existence of an optimizer are not formalized.
-    A separate executable checker validates output certificates on finite instances.
-
+  divergences: The integral lower bound and approximation comparisons are over actual resolutions. Perfect
+    phylogeny means the unrooted binary four-gamete condition. The optimizer works on sets of distinct genotypes,
+    with arbitrary choices from nonempty finite sets. Running-time estimates, the explicit tree characterization,
+    the cycle formula and Python tests are outside the Lean statements.
 review:
-  status: self-assessed
-  reviewers: ["none"]
-  notes: "Independent agent review; no external mathematical or novelty review. CI run 46281454176 job 141404443291 verifies source commit 7939169b9e22825904d0484f037cbe88f5e157f7: the normal pinned build, strict audit of all 180 library and Solution declarations, exact executable-definition and theorem-signature alignment, independent checks and greedy execution examples pass. The clean sandboxed Comparator accepts all six targets, including the actual constructor and its approximation guarantee, with successful Lean and NanoDa proof checks. Evidence: https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46281454176/job/141404443291. The checker covers 4,638 cut-certificate and 4,638 matching-certificate cases. The complete report is ci-verification.json. No Palomar submission, source-author endorsement or independent human review is claimed."
-
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: The four-gamete criterion and source restrictions match the manuscript. Exact enumeration compares
+    executable outputs with unrestricted families and resolving pairs. The local audit covers proof dependencies
+    and standard axioms.
 alignment:
-  namespace: "HaplotypeCutsChallenge"
+  namespace: HaplotypeCutsChallenge
   statements:
-    - source: "Theorem 1: general LB_sha"
-      lean: "HaplotypeCutsChallenge.general_lbsha"
-      module: "HaplotypeCuts.Solution"
-      status: proved
-      note: "All dimensions; no compatibility-clique or per-row heterozygosity hypothesis."
-    - source: "Corollary 2: strict ell+1 comparison"
-      lean: "HaplotypeCutsChallenge.used_resolution_approximation"
-      module: "HaplotypeCuts.Solution"
-      status: proved
-      note: "Any used resolution compared with any distinct-haplotype resolution, including an optimum."
-    - source: "Theorem 5: individual-capacity certificate"
-      lean: "HaplotypeCutsChallenge.cut_basis_density"
-      module: "HaplotypeCuts.Solution"
-      status: proved
-      note: "2*|E| <= sum of cut capacities + number of cuts; only a spanning cut family is needed."
-    - source: "Theorem 6: strict 3*ell/4+1 matching-certificate comparison"
-      lean: "HaplotypeCutsChallenge.matching_resolution_approximation"
-      module: "HaplotypeCuts.Solution"
-      status: proved
-      note: "Actual resolutions with row indices P+(P+U), shared first endpoint in each matched pair, all output used, and pairwise incompatible unmatched rows. This conditional theorem is complemented by the fully constructive Theorem 7."
-
-    - source: "Theorem 7: executable greedy constructor correctness"
-      lean: "HaplotypeCutsChallenge.greedy_correct"
-      module: "HaplotypeCuts.Solution"
-      status: proved
-      note: "Every finite genotype family and every row subset; verifies resolution, unmatched-set independence and both cardinality invariants. The exact executable definitions are copied into the independent Challenge."
-    - source: "Theorem 7: unconditional greedy approximation guarantee"
-      lean: "HaplotypeCutsChallenge.greedy_resolution_approximation"
-      module: "HaplotypeCuts.Solution"
-      status: proved
-      note: "The actual greedy output satisfies 4*|H| < (3*ell+4)*r against every distinct-haplotype competing resolution. No matching or output certificate is assumed."
-
-acknowledgements: "Lean 4, Mathlib, and the cited prior graph and haplotyping results."
+  - source: lem:basis
+    lean: HaplotypeCutsChallenge.smallCutSpan_eq_top
+    module: HaplotypeCuts.Solution
+    status: formalized
+  - source: lem:basis
+    lean: HaplotypeCutsChallenge.cutCertificate_exists
+    module: HaplotypeCuts.Solution
+    status: formalized
+  - source: lem:density
+    lean: HaplotypeCutsChallenge.cut_basis_density
+    module: HaplotypeCuts.Solution
+    status: formalized
+  - source: lem:density
+    lean: HaplotypeCutsChallenge.certificate_density
+    module: HaplotypeCuts.Solution
+    status: formalized
+  - source: thm:main
+    lean: HaplotypeCutsChallenge.coordinate_small_separation
+    module: HaplotypeCuts.Solution
+    status: formalized
+  - source: thm:main
+    lean: HaplotypeCutsChallenge.general_lbsha
+    module: HaplotypeCuts.Solution
+    status: formalized
+  - source: cor:approx
+    lean: HaplotypeCutsChallenge.used_resolution_approximation
+    module: HaplotypeCuts.Solution
+    status: formalized
+  - source: ex:sharp
+    lean: HaplotypeCutsChallenge.example_valid
+    module: HaplotypeCuts.Solution
+    status: formalized
+  - source: ex:sharp
+    lean: HaplotypeCutsChallenge.example_optimal
+    module: HaplotypeCuts.Solution
+    status: formalized
+  - source: ex:sharp
+    lean: HaplotypeCutsChallenge.square_valid
+    module: HaplotypeCuts.Solution
+    status: formalized
+  - source: ex:sharp
+    lean: HaplotypeCutsChallenge.square_incompatible
+    module: HaplotypeCuts.Solution
+    status: formalized
+  - source: ex:sharp
+    lean: HaplotypeCutsChallenge.square_optimal
+    module: HaplotypeCuts.Solution
+    status: formalized
+  - source: lem:sharing
+    lean: HaplotypeCutsChallenge.alleleCompatible_iff
+    module: HaplotypeCuts.Solution
+    status: formalized
+  - source: thm:matching
+    lean: HaplotypeCutsChallenge.incompatible_rows_lower_bound
+    module: HaplotypeCuts.Solution
+    status: formalized
+  - source: thm:matching
+    lean: HaplotypeCutsChallenge.matching_resolution_approximation
+    module: HaplotypeCuts.Solution
+    status: formalized
+  - source: thm:greedy
+    lean: HaplotypeCutsChallenge.greedy_correct
+    module: HaplotypeCuts.Solution
+    status: formalized
+  - source: thm:greedy
+    lean: HaplotypeCutsChallenge.greedy_resolution_approximation
+    module: HaplotypeCuts.Solution
+    status: formalized
+  - source: thm:mixed
+    lean: HaplotypeCutsChallenge.mixed_resolves
+    module: HaplotypeCuts.Solution
+    status: formalized
+  - source: thm:mixed
+    lean: HaplotypeCutsChallenge.mixed_bound
+    module: HaplotypeCuts.Solution
+    status: formalized
+  - source: thm:mixed
+    lean: HaplotypeCutsChallenge.mixed_approximation
+    module: HaplotypeCuts.Solution
+    status: formalized
+  - source: lem:demand
+    lean: HaplotypeCutsChallenge.mpph_iff
+    module: HaplotypeCuts.Solution
+    status: formalized
+  - source: lem:strip
+    lean: HaplotypeCutsChallenge.strip_iff
+    module: HaplotypeCuts.Solution
+    status: formalized
+  - source: lem:strip
+    lean: HaplotypeCutsChallenge.strip_progress
+    module: HaplotypeCuts.Solution
+    status: formalized
+  - source: lem:phase
+    lean: HaplotypeCutsChallenge.true_phase_passes
+    module: HaplotypeCuts.Solution
+    status: formalized
+  - source: lem:phase
+    lean: HaplotypeCutsChallenge.unique_phase
+    module: HaplotypeCuts.Solution
+    status: formalized
+  - source: thm:forced
+    lean: HaplotypeCutsChallenge.forced_pair
+    module: HaplotypeCuts.Solution
+    status: formalized
+  - source: thm:forced
+    lean: HaplotypeCutsChallenge.support_covers
+    module: HaplotypeCuts.Solution
+    status: formalized
+  - source: thm:forced
+    lean: HaplotypeCutsChallenge.support_subset
+    module: HaplotypeCuts.Solution
+    status: formalized
+  - source: lem:width
+    lean: HaplotypeCutsChallenge.fringe_nonempty
+    module: HaplotypeCuts.Solution
+    status: formalized
+  - source: lem:width
+    lean: HaplotypeCutsChallenge.small_step
+    module: HaplotypeCuts.Solution
+    status: formalized
+  - source: lem:width
+    lean: HaplotypeCutsChallenge.phaseGraph_narrow
+    module: HaplotypeCuts.Solution
+    status: formalized
+  - source: lem:dp
+    lean: HaplotypeCutsChallenge.tabulate_size
+    module: HaplotypeCuts.Solution
+    status: formalized
+  - source: lem:dp
+    lean: HaplotypeCutsChallenge.contract_fits
+    module: HaplotypeCuts.Solution
+    status: formalized
+  - source: lem:dp
+    lean: HaplotypeCutsChallenge.contract_total
+    module: HaplotypeCuts.Solution
+    status: formalized
+  - source: lem:dp
+    lean: HaplotypeCutsChallenge.minimize_correct
+    module: HaplotypeCuts.Solution
+    status: formalized
+  - source: thm:residual
+    lean: HaplotypeCutsChallenge.finish_exact
+    module: HaplotypeCuts.Solution
+    status: formalized
+  - source: thm:exact
+    lean: HaplotypeCutsChallenge.expand_valid
+    module: HaplotypeCuts.Solution
+    status: formalized
+  - source: thm:exact
+    lean: HaplotypeCutsChallenge.solve_exact
+    module: HaplotypeCuts.Solution
+    status: formalized
+  - source: thm:exact
+    lean: HaplotypeCutsChallenge.mpph_optimal
+    module: HaplotypeCuts.Solution
+    status: formalized
+acknowledgements: Lean 4 and Mathlib

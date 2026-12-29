@@ -175,23 +175,25 @@ theorem fork_terminal_valid {d : ℝ} (hd : 0 ≤ d) (hd1 : d ≤ 1) :
   · dsimp [ForkSafe,ForkCone,forkTerminal]
     exact ⟨⟨by norm_num, hd1⟩, hd⟩
 
+set_option maxHeartbeats 3800000 in
 theorem pect_literal_identity (x y z : ℝ) (h : Vec 5) (p : Placement)
     (hp : distinct p) :
     literalDrift (pectRate x y z) (pectLift h) p =
       pectLift (fun i => pectStep x y z h i - h i) p := by
   rcases p with ⟨i,j,k⟩
   fin_cases i <;> fin_cases j <;> fin_cases k <;>
-    norm_num [distinct] at hp ⊢ <;>
+    norm_num [distinct] at hp <;>
     norm_num [literalDrift,pectRate,pectLift,pectStep,jumpValue,replacePos,
       atPos,pairPayoff,Fin.sum_univ_succ] <;> ring
 
+set_option maxHeartbeats 3800000 in
 theorem fork_literal_identity (x y z : ℝ) (h : Vec 2) (p : Placement)
     (hp : distinct p) :
     literalDrift (forkRate x y z) (forkLift h) p =
       forkLift (fun i => forkStep x y z h i - h i) p := by
   rcases p with ⟨i,j,k⟩
   fin_cases i <;> fin_cases j <;> fin_cases k <;>
-    norm_num [distinct] at hp ⊢ <;>
+    norm_num [distinct] at hp <;>
     norm_num [literalDrift,forkRate,forkLift,pectLift,forkStep,jumpValue,replacePos,
       atPos,pairPayoff,Fin.sum_univ_succ] <;> ring
 

@@ -15,7 +15,11 @@ jsonschema.validate(meta,schema)
 assert (ROOT/'lean/lean-toolchain').read_text().strip()=='leanprover/lean4:v4.37.0-rc1'
 manifest=json.loads((ROOT/'lean/lake-manifest.json').read_text())
 assert any(x['name']=='mathlib' and x.get('inputRev')=='v4.37.0-rc1' for x in manifest['packages'])
-result={'source_admission_scan':'passed','independent_targets':22,'metadata_schema':'v0.4 valid',
-        'dependency_pins':'passed','Lean_compiled':False,'axiom_audit_executed':False}
+config=json.loads((ROOT/'lean/palomar/EqualEdgeFitch/comparator.json').read_text())
+targets=config['theorem_names']
+assert targets and len(targets)==len(set(targets))
+assert sorted(entry['lean'] for entry in meta['alignment']['statements'])==sorted(targets)
+result={'source_admission_scan':'passed','independent_targets':len(targets),
+        'metadata_schema':'v0.4 valid','dependency_pins':'passed'}
 print(json.dumps(result,indent=2))
 (ROOT/'checks/source-review-results.json').write_text(json.dumps(result,indent=2)+'\n')

@@ -1,12 +1,12 @@
 """Independent graph-switching audit of the distinct-unweighted reduction.
 
-Scores are read from actual DAG switchings, not from gall-port predicates.
+The checker reads scores from actual DAG switchings.
 The decoder is checked against those scores. Seeded finite checks corroborate
-the arbitrary-size proof; they are not a proof of the reduction.
+the arbitrary-size proof.
 """
 from collections import Counter
 from itertools import permutations, product
-from pathlib import Path
+
 import json
 import random
 
@@ -164,11 +164,11 @@ def verify(seed=20261129):
     return {'status':'passed','seed':seed, **dict(counts),
             'maximum_competing_reticulations':max_retics,
             'score_method':'actual DAG switchings and rooted-tree LCA depths',
-            'scope':'finite corroboration; not an arbitrary-size proof',
-            'lean_compiled':False}
+            'scope':'finite graph instances',
+            }
 
 
 if __name__ == '__main__':
     result = verify()
-    Path(__file__).with_suffix('.json').write_text(json.dumps(result,indent=2)+'\n')
+
     print(json.dumps(result,indent=2))

@@ -1,8 +1,28 @@
-import Mathlib
+module
 
-/-! Canonical, theorem-free definitions for the two-mer quartet signal model.
-Coordinates are four pendant fidelities, resolving-edge defect h=1-u, and
-scaled coalescent population s=8 theta/3. Pair order: 12,13,14,23,24,34. -/
+public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Deriv
+public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
+public import Mathlib.Analysis.Calculus.Deriv.Add
+public import Mathlib.Analysis.Calculus.Deriv.Mul
+public import Mathlib.Analysis.Calculus.Deriv.Inv
+public import Mathlib.Analysis.Calculus.Deriv.Pow
+public import Mathlib.Analysis.Calculus.Deriv.Slope
+public import Mathlib.Analysis.Calculus.FDeriv.Pow
+public import Mathlib.Analysis.Normed.Module.FiniteDimension
+public import Mathlib.Data.Nat.Choose.Cast
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Tactic.FunProp
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.GCongr
+
+@[expose] public section
 
 noncomputable section
 namespace QuartetKmer
@@ -69,3 +89,137 @@ def observationDirection : E := ![0, (-279/625), (-396/625), (-666/625), (-984/6
 def inward14 : E := ![(179392381/13092750), (182519659/7339875), (172150409/4893250), (293395262/6546375), (1421/3663), (3612182/13225)]
 
 end QuartetKmer
+
+end
+
+noncomputable section
+open scoped BigOperators
+namespace QuartetKmer
+
+def merCoefficient (k j : ℕ) : ℝ := (k.choose (j+1) : ℝ) * 3^(j+1)
+
+def merSignal (k : ℕ) (s x : ℝ) : ℝ :=
+  ∑ j ∈ Finset.range k, merCoefficient k j * x^(j+1) / (1 + (j+1 : ℝ)*s)
+
+def merChart12 (k : ℕ) (p : E) : E := fun i => merSignal k (p 5) (path12 p i)
+def merChart14 (k : ℕ) (p : E) : E := fun i => merSignal k (p 5) (path14 p i)
+
+def merNormalizedDistance (k : ℕ) (z : E) : E :=
+  fun i => ((4 : ℝ)^k - 1 - z i) / (4 : ℝ)^k
+
+def starAt (e : ℝ) : E := ![e, 2*e, 3*e, 4*e, 0, 1]
+def starProducts (e : ℝ) : E := ![2*e^2, 3*e^2, 4*e^2, 6*e^2, 8*e^2, 12*e^2]
+
+/-- The x derivative of the signal at population coordinate s=1. -/
+def slopeX (k : ℕ) (x : ℝ) : ℝ :=
+  ∑ j ∈ Finset.range k, (merCoefficient k j * (j+1 : ℝ) / (j+2 : ℝ)) * x^j
+
+/-- The s derivative at s=1 after cancelling its common factor x. -/
+def slopeS (k : ℕ) (x : ℝ) : ℝ :=
+  ∑ j ∈ Finset.range k,
+    (-(merCoefficient k j * (j+1 : ℝ)) / (j+2 : ℝ)^2) * x^j
+
+/-- Removable extension at x=0 of (partial_s F)/(x partial_x F). -/
+def populationRatio (k : ℕ) (x : ℝ) : ℝ := slopeS k x / slopeX k x
+
+def populationVector (k : ℕ) (e : ℝ) : E :=
+  fun i => populationRatio k (starProducts e i)
+
+def quotientA (y : E) : ℝ := y 0 + y 5 - y 1 - y 4
+def quotientB (y : E) : ℝ := y 0 + y 5 - y 2 - y 3
+
+def normalMatrix12 (w : E) : Mat :=
+  ![![1,1,0,0,0,w 0], ![1,0,1,0,-1,w 1], ![1,0,0,1,-1,w 2],
+    ![0,1,1,0,-1,w 3], ![0,1,0,1,-1,w 4], ![0,0,1,1,0,w 5]]
+
+def normalMatrix14 (w : E) : Mat :=
+  ![![1,1,0,0,-1,w 0], ![1,0,1,0,-1,w 1], ![1,0,0,1,0,w 2],
+    ![0,1,1,0,0,w 3], ![0,1,0,1,-1,w 4], ![0,0,1,1,-1,w 5]]
+
+def normal12 (w : E) : E →ₗ[ℝ] E := Matrix.toLin' (normalMatrix12 w)
+def normal14 (w : E) : E →ₗ[ℝ] E := Matrix.toLin' (normalMatrix14 w)
+
+def normalInward : E := ![0,-1,-1,-1,-1,0]
+
+/-- Conversion from fidelity-coordinate tangents to relative pendant tangents. -/
+def relativeScale (e : ℝ) : E →ₗ[ℝ] E :=
+  Matrix.toLin' (Matrix.diagonal ![e⁻¹, (2*e)⁻¹, (3*e)⁻¹, (4*e)⁻¹, 1, 1])
+
+/-- Positive row scaling in the observation Jacobian. -/
+def observationScale (k : ℕ) (e : ℝ) : E →ₗ[ℝ] E :=
+  Matrix.toLin' (Matrix.diagonal (fun i =>
+    starProducts e i * slopeX k (starProducts e i)))
+
+def merJacobian12 (k : ℕ) (e : ℝ) : E →ₗ[ℝ] E :=
+  (observationScale k e).comp ((normal12 (populationVector k e)).comp (relativeScale e))
+
+def merJacobian14 (k : ℕ) (e : ℝ) : E →ₗ[ℝ] E :=
+  (observationScale k e).comp ((normal14 (populationVector k e)).comp (relativeScale e))
+
+def starPoint (s e : ℝ) : E := ![e, 2*e, 3*e, 4*e, 0, s]
+
+/-- The x derivative of the signal at population coordinate s. -/
+def slopeXAt (s : ℝ) (k : ℕ) (x : ℝ) : ℝ :=
+  ∑ j ∈ Finset.range k, (merCoefficient k j * (j+1 : ℝ) / (1 + (j+1 : ℝ)*s)) * x^j
+
+/-- The s derivative at population s after cancelling its common factor x. -/
+def slopeSAt (s : ℝ) (k : ℕ) (x : ℝ) : ℝ :=
+  ∑ j ∈ Finset.range k,
+    (-(merCoefficient k j * (j+1 : ℝ)) / (1 + (j+1 : ℝ)*s)^2) * x^j
+
+/-- Removable extension at x=0 of (partial_s F)/(x partial_x F). -/
+def populationRatioAt (s : ℝ) (k : ℕ) (x : ℝ) : ℝ := slopeSAt s k x / slopeXAt s k x
+
+def populationVectorAt (s : ℝ) (k : ℕ) (e : ℝ) : E :=
+  fun i => populationRatioAt s k (starProducts e i)
+
+/-- Positive row scaling in the observation Jacobian. -/
+def observationScaleAt (s : ℝ) (k : ℕ) (e : ℝ) : E →ₗ[ℝ] E :=
+  Matrix.toLin' (Matrix.diagonal (fun i =>
+    starProducts e i * slopeXAt s k (starProducts e i)))
+
+def merJacobian12At (s : ℝ) (k : ℕ) (e : ℝ) : E →ₗ[ℝ] E :=
+  (observationScaleAt s k e).comp ((normal12 (populationVectorAt s k e)).comp (relativeScale e))
+
+def merJacobian14At (s : ℝ) (k : ℕ) (e : ℝ) : E →ₗ[ℝ] E :=
+  (observationScaleAt s k e).comp ((normal14 (populationVectorAt s k e)).comp (relativeScale e))
+
+/-- Small pendant fidelities and internal defect near the population cut s. -/
+def thinBox (s δ η : ℝ) : Set E :=
+  {p | p 0 < η ∧ p 1 < η ∧ p 2 < η ∧ p 3 < η ∧ p 4 < η ∧ |p 5 - s| < δ}
+
+def narrowDomain (s δ η : ℝ) (up : Bool) : Set E :=
+  {p | p ∈ positiveDomain ∧ p ∈ thinBox s δ η ∧
+    (if up then s < p 5 else p 5 < s)}
+
+def expectedDistance (k m : ℕ) (z : E) : E :=
+  (2 * ((m : ℝ) - k + 1)) • merNormalizedDistance k z
+
+/-- Source coordinates are the five branch fidelities and θ. -/
+def sourceDomain : Set E :=
+  {a | 0 < a 0 ∧ a 0 ≤ 1 ∧ 0 < a 1 ∧ a 1 ≤ 1 ∧
+    0 < a 2 ∧ a 2 ≤ 1 ∧ 0 < a 3 ∧ a 3 ≤ 1 ∧
+    0 < a 4 ∧ a 4 ≤ 1 ∧ 0 < a 5}
+
+def sourcePath12 (a : E) : E :=
+  ![a 0*a 1, a 0*a 2*a 4, a 0*a 3*a 4, a 1*a 2*a 4, a 1*a 3*a 4, a 2*a 3]
+
+def sourcePath14 (a : E) : E :=
+  ![a 0*a 1*a 4, a 0*a 2*a 4, a 0*a 3, a 1*a 2, a 1*a 3*a 4, a 2*a 3*a 4]
+
+def sourceDistances (k m : ℕ) (path : E → E) (a : E) : E :=
+  fun i => 2 * ((m : ℝ) - k + 1) * (1 - 1 / (4 : ℝ)^k *
+    ∑ j ∈ Finset.range (k+1),
+      (k.choose j : ℝ) * 3^j * (path a i)^j / (1 + 8*(j : ℝ)*a 5/3))
+
+def sourceImage (k m : ℕ) (path : E → E) : Set E :=
+  sourceDistances k m path '' sourceDomain
+
+/-- Dimension by coordinate projections with nonempty interior. -/
+def coordinateDimension (X : Set E) : ℕ :=
+  sSup {d : ℕ | ∃ f : Fin d → Fin 6, Function.Injective f ∧
+    (interior ((fun y : E => fun i => y (f i)) '' X)).Nonempty}
+
+end QuartetKmer
+
+end

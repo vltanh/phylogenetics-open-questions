@@ -1,147 +1,27 @@
 module
 
-public import Std
-public import Lean.Elab.Tactic.Omega
+public import TripletPareto.ScoreData
+public import TripletPareto.PackData
+public import TripletPareto.FiveData
+
+set_option autoImplicit false
 
 @[expose] public section
-namespace TripletPareto
 
-abbrev Taxon := Fin 6
-abbrev Triple := Taxon × Taxon × Taxon
-abbrev Mask := Fin 64
-
-def union (A B : Mask) : Mask := ⟨(A.val ||| B.val) % 64, Nat.mod_lt _ (by decide)⟩
-def singleton (a : Taxon) : Mask := ⟨2 ^ a.val % 64, Nat.mod_lt _ (by decide)⟩
-def has (A : Mask) (a : Taxon) : Bool := ((A.val >>> a.val) &&& 1) == 1
-def disjoint (A B : Mask) : Bool := (A.val &&& B.val) == 0
-
-/-- Rooted binary trees. Empty branches are allowed and carry no relationships. -/
-inductive Tree where
-  | empty : Tree
-  | leaf : Taxon → Tree
-  | fork : Tree → Tree → Tree
-  deriving DecidableEq, Repr
-
-@[simp] def leaves : Tree → Mask
-  | .empty => 0
-  | .leaf a => singleton a
-  | .fork l r => union (leaves l) (leaves r)
-
-/-- No taxon appears more than once. -/
-@[simp] def Valid : Tree → Prop
-  | .empty => True
-  | .leaf _ => True
-  | .fork l r => Valid l ∧ Valid r ∧ disjoint (leaves l) (leaves r) = true
-
-def validDecidable : (t : Tree) → Decidable (Valid t)
-  | .empty => isTrue True.intro
-  | .leaf _ => isTrue True.intro
-  | .fork l r => by
-    letI := validDecidable l
-    letI := validDecidable r
-    exact inferInstanceAs (Decidable (Valid l ∧ Valid r ∧ disjoint (leaves l) (leaves r) = true))
-
-instance (t : Tree) : Decidable (Valid t) := validDecidable t
-
-/-- The root displays ab|c when a,b are on one side and c on the other. -/
-def Cross (q : Triple) (A B : Mask) : Prop :=
-  (has A q.1 = true ∧ has A q.2.1 = true ∧ has B q.2.2 = true) ∨
-  (has B q.1 = true ∧ has B q.2.1 = true ∧ has A q.2.2 = true)
-
-instance (q : Triple) (A B : Mask) : Decidable (Cross q A B) :=
-  inferInstanceAs (Decidable ((_ ∧ _ ∧ _) ∨ (_ ∧ _ ∧ _)))
-
-/-- The number of nodes displaying a triple at their root split. -/
-def hits : Tree → Triple → Nat
-  | .empty, _ => 0
-  | .leaf _, _ => 0
-  | .fork l r, q => hits l q + hits r q + if Cross q (leaves l) (leaves r) then 1 else 0
-
-/-- A rooted triple is displayed if some root split separates its pair from its outgroup. -/
-def Displays (t : Tree) (q : Triple) : Prop := 0 < hits t q
-instance (t : Tree) (q : Triple) : Decidable (Displays t q) :=
-  inferInstanceAs (Decidable (0 < hits t q))
-
-def inputA : Tree := (.fork (.fork (.fork (.fork (.leaf 0) (.leaf 5)) (.leaf 4)) (.fork (.leaf 1) (.leaf 3))) (.leaf 2))
-def inputB : Tree := (.fork (.fork (.fork (.fork (.leaf 0) (.leaf 5)) (.leaf 1)) (.fork (.leaf 2) (.leaf 4))) (.leaf 3))
-def inputC : Tree := (.fork (.fork (.leaf 0) (.fork (.leaf 1) (.leaf 3))) (.fork (.fork (.leaf 2) (.leaf 4)) (.leaf 5)))
-def witness : Tree := (.fork (.fork (.fork (.leaf 0) (.leaf 5)) (.fork (.leaf 2) (.leaf 4))) (.fork (.leaf 1) (.leaf 3)))
-
-def profile : List Tree := [inputA, inputB, inputC]
-
-def validTriples : List Triple :=
-  ((List.finRange 6).flatMap fun a => (List.finRange 6).flatMap fun b =>
-    (List.finRange 6).map fun c => (a, b, c)).filter
-      (fun q => decide (q.1 < q.2.1 ∧ q.2.2 ≠ q.1 ∧ q.2.2 ≠ q.2.1))
-
-def support (q : Triple) : Nat :=
-  (profile.map fun t => if Displays t q then 1 else 0).sum
-
-def weights : List (Triple × Nat) :=
-  [((0, 1, 2), 3),
-   ((0, 1, 3), 1),
-   ((0, 1, 4), 2),
-   ((0, 1, 5), 1),
-   ((0, 2, 3), 1),
-   ((0, 3, 2), 2),
-   ((0, 3, 4), 1),
-   ((0, 3, 5), 1),
-   ((0, 4, 1), 1),
-   ((0, 4, 2), 1),
-   ((0, 4, 3), 2),
-   ((0, 5, 1), 2),
-   ((0, 5, 2), 2),
-   ((0, 5, 3), 2),
-   ((0, 5, 4), 2),
-   ((1, 2, 3), 1),
-   ((1, 3, 0), 2),
-   ((1, 3, 2), 2),
-   ((1, 3, 4), 2),
-   ((1, 3, 5), 2),
-   ((1, 4, 2), 1),
-   ((1, 4, 3), 1),
-   ((1, 5, 2), 2),
-   ((1, 5, 3), 1),
-   ((1, 5, 4), 1),
-   ((2, 4, 0), 2),
-   ((2, 4, 1), 2),
-   ((2, 4, 3), 2),
-   ((2, 4, 5), 2),
-   ((2, 5, 0), 1),
-   ((2, 5, 1), 1),
-   ((2, 5, 3), 2),
-   ((3, 4, 2), 1),
-   ((3, 5, 2), 1),
-   ((4, 5, 0), 1),
-   ((4, 5, 1), 2),
-   ((4, 5, 2), 1),
-   ((4, 5, 3), 3)]
-
-def fitScore (t : Tree) : Nat :=
-  (validTriples.map fun q => support q * if Displays t q then 1 else 0).sum
-
-def score (t : Tree) : Nat :=
-  (weights.map fun qw => qw.2 * if Displays t qw.1 then 1 else 0).sum
-
-def crossScore (A B : Mask) : Nat :=
-  (weights.map fun qw => qw.2 * if Cross qw.1 A B then 1 else 0).sum
-
-def rawScore : Tree → Nat
-  | .empty => 0
-  | .leaf _ => 0
-  | .fork l r => rawScore l + rawScore r + crossScore (leaves l) (leaves r)
-
-/-- An explicit certificate indexed by the leaf-set bitmask. -/
-def bounds : List Nat :=
-  [0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 2, 0, 2, 2, 9, 0, 0, 0, 2, 0, 2, 2, 9, 0, 2, 2, 7, 2, 7, 8, 20, 0, 0, 0, 2, 0, 2, 2, 9, 0, 2, 2, 8, 2, 7, 7, 20, 0, 2, 2, 7, 2, 8, 7, 20, 3, 9, 9, 20, 9, 20, 20, 36]
-
-def upper (S : Mask) : Nat := bounds[S.val]?.getD 0
-
-end TripletPareto
-
-@[expose] public section
 namespace TripletParetoChallenge
 open TripletPareto
+open scoped Classical
+
+theorem agreement_profile (t : Tree) : agreement profile t = fitScore t := by
+  sorry
+
+theorem weights_correct :
+    ((validTriples.map fun q => (q, support q)).filter
+      (fun qw => decide (qw.2 ≠ 0))) = weights := by
+  sorry
+
+theorem fitScore_eq_score (t : Tree) : fitScore t = score t := by
+  sorry
 
 theorem fitScore_le_rawScore (t : Tree) : fitScore t ≤ rawScore t := by
   sorry
@@ -175,6 +55,247 @@ theorem pareto_counterexample :
     (∀ t ∈ profile, Displays t (0, 1, 2)) ∧
     (∀ t ∈ profile, ¬ Displays t (0, 2, 1)) ∧
     ¬ Displays witness (0, 1, 2) ∧ Displays witness (0, 2, 1) := by
+  sorry
+
+theorem two_inputs {X : Type} {A B H : Family X}
+    (sites : List (Site X)) (d : ∀ q ∈ sites, Distinct q)
+    (a : Binary A) (l : Laminar H) :
+    pairScore sites A B H ≤ pairScore sites A B A ∧
+    (pairScore sites A B A ≤ pairScore sites A B H → ∀ q ∈ sites, Respects A B H q) := by
+  sorry
+
+theorem force_cluster {X : Type} {H : Family X}
+    (xs : List X) (all : ∀ x, x ∈ xs) (l : Laminar H)
+    {C : Cluster X} (p : Proper C) {x : X} (_cx : C x)
+    (pairs : ∀ y, C y → x ≠ y → ∀ z, ¬C z → Shows H x y z) : H C := by
+  sorry
+
+theorem same_from_triples {X : Type} {H K : Family X}
+    (xs : List X) (all : ∀ x, x ∈ xs) (l : Laminar H) (b : Binary K)
+    (sub : ∀ x y z, x ≠ y → Shows K x y z → Shows H x y z) : SameShape H K := by
+  sorry
+
+theorem six_refinement {X : Type} {H : Family X}
+    (l : Laminar H) (a : Taxon → X) :
+    ∃ t, Valid t ∧ leaves t = 63 ∧ ∀ q, Restricts H a q → Displays t q := by
+  sorry
+
+theorem anchor_certificate : ∀ A B : Mask, disjoint A B = true →
+    anchorUpper A + anchorUpper B + anchorCross A B ≤ anchorUpper (union A B) := by
+  sorry
+
+theorem adjusted_bound (t : Tree) (ht : Valid t) (u : Triple → Bool)
+    (h : ∀ q, u q = true → Displays t q) : adjusted u ≤ anchorUpper (leaves t) := by
+  sorry
+
+theorem projected_bounds {X : Type} {H : Family X}
+    (l : Laminar H) (a : Taxon → X) :
+    gain coreRows (projected H a) + gain pivotRows (projected H a) ≤ 36 ∧
+    11 * gain pivotRows (projected H a) + missing (projected H a) ≤ 220 := by
+  sorry
+
+theorem grown_binary {t : Tree} (ht : t ∈ examples) (r : Nat) : Binary (grown r t) := by
+  sorry
+
+theorem copy_display {r : Nat} {t : Tree}
+    (ht : t ∈ examples) (i : Fin r) (q : Triple)
+    (d : q.1 ≠ q.2.1 ∧ q.1 ≠ q.2.2 ∧ q.2.1 ≠ q.2.2) :
+    Restricts (grown r t) (sectionAt i) q ↔ Displays t q := by
+  sorry
+
+theorem extra_display {t : Tree} (ht : t ∈ examples) (r : Nat) :
+    ∀ q ∈ extra r, recorded (grown r t) q := by
+  sorry
+
+theorem extra_size (r : Nat) : (extra r).length = 5 * pairs r + triples r := by
+  sorry
+
+theorem input_properties {r : Nat} (i : Fin r) : ∀ H ∈ growProfile r,
+    Binary H ∧ keeps H ∧ ¬opposes H := by
+  sorry
+
+theorem profile_distinct {r : Nat} (i : Fin r) : (growProfile r).Nodup := by
+  sorry
+
+theorem score_formula {r : Nat} (i : Fin r) (H : Family (Label r)) :
+    actualScore i H = liftedScore i H := by
+  sorry
+
+theorem listed_nodup {r : Nat} (i : Fin r) : (listed i).Nodup := by
+  sorry
+
+theorem supported_list {r : Nat} (i : Fin r) :
+    ((allRequests r).filter fun q => decide (occurrences q ≠ 0)).Perm
+      ((listed i).filter fun q => decide (occurrences q ≠ 0)) := by
+  sorry
+
+theorem fit_formula {r : Nat} (H : Family (Label r)) (i : Fin r) : tripletFit H = actualScore i H := by
+  sorry
+
+theorem score_bound {r : Nat} {H : Family (Label r)}
+    (l : Laminar H) (i : Fin r) : actualScore i H ≤ optimumValue r := by
+  sorry
+
+theorem witness_attains {r : Nat} (i : Fin r) : actualScore i (grown r witness) = optimumValue r := by
+  sorry
+
+theorem first_attains {r : Nat} (i : Fin r) :
+    actualScore i (grown r inputA) = ceilingWithout r ∧ ¬ opposes (grown r inputA) := by
+  sorry
+
+theorem witness_maximizes {r : Nat} (i : Fin r) : Maximizes i (grown r witness) := by
+  sorry
+
+theorem exclusion_bound {r : Nat} {H : Family (Label r)}
+    (l : Laminar H) (n : ¬ opposes H) (i : Fin r) :
+    actualScore i H ≤ ceilingWithout r := by
+  sorry
+
+theorem exact_loss {r : Nat} (i : Fin r) :
+    ceilingWithout r + (r-1) = optimumValue r ∧
+    keeps (grown r inputA) ∧ actualScore i (grown r inputA) = ceilingWithout r ∧
+    ∀ K, Laminar K → keeps K → actualScore i K ≤ ceilingWithout r := by
+  sorry
+
+theorem robust_reversal {r : Nat} {H : Family (Label r)}
+    (l : Laminar H) (i : Fin r)
+    (a : optimumValue r < actualScore i H + (r-1)) : opposes H ∧ ¬keeps H := by
+  sorry
+
+theorem optimal_pinned {r : Nat} {H : Family (Label r)}
+    (h : 2 ≤ r) (i : Fin r) (m : Maximizes i H) : Pinned H := by
+  sorry
+
+theorem force_front {r : Nat} {H : Family (Label r)}
+    (p : Pinned H) (i : Fin r) : H (front r) := by
+  sorry
+
+theorem force_shape {r : Nat} {H : Family (Label r)}
+    (p : Pinned H) (i : Fin r)
+    (C : Cluster (Label r)) (pr : Proper C) (w : grown r witness C) : H C := by
+  sorry
+
+theorem unique_shape {r : Nat} {H : Family (Label r)}
+    (h : 2 ≤ r) (i : Fin r) (m : Maximizes i H) :
+    SameShape H (grown r witness) := by
+  sorry
+
+theorem shared_shape {r : Nat} (h : 2 ≤ r) (i : Fin r) (P : Family (Label r) → Prop)
+    (one : ∃ K, P K) (all : ∀ K, P K → Maximizes i K) :
+    SameShape (fun C => ∀ K, P K → K C) (grown r witness) := by
+  sorry
+
+theorem star_reversal {r : Nat} (h : 2 ≤ r) (i : Fin r) :
+    opposes (strictConsensus i) ∧ ¬keeps (strictConsensus i) ∧
+    SameShape (strictConsensus i) (grown r witness) := by
+  sorry
+
+theorem family_counterexample {r : Nat} (h : 2 ≤ r) (i : Fin r) :
+    (growProfile r).Nodup ∧
+    (∀ K ∈ growProfile r, Binary K ∧ keeps K ∧ ¬opposes K) ∧
+    Binary (grown r witness) ∧ Maximizes i (grown r witness) ∧
+    actualScore i (grown r witness) = optimumValue r ∧
+    (∀ K, Maximizes i K → SameShape K (grown r witness) ∧ opposes K ∧ ¬keeps K) ∧
+    opposes (strictConsensus i) ∧ ¬keeps (strictConsensus i) ∧
+    SameShape (strictConsensus i) (grown r witness) := by
+  sorry
+
+theorem seven_scores (i : Fin 2) :
+    actualScore i (grown 2 witness) = 71 ∧
+    actualScore i (grown 2 inputA) = 70 ∧
+    (∀ K, Laminar K → ¬opposes K → actualScore i K ≤ 70) ∧
+    opposes (strictConsensus i) := by
+  sorry
+
+theorem triplet_fit_counterexample (r : Nat) (h : 2 ≤ r) :
+    (growProfile r).Nodup ∧
+    (∀ K ∈ growProfile r, Binary K ∧ keeps K ∧ ¬opposes K) ∧
+    Binary (grown r witness) ∧ FitBest (grown r witness) ∧
+    tripletFit (grown r witness) = optimumValue r ∧
+    (∀ K : Family (Label r), FitBest K →
+      SameShape K (grown r witness) ∧ opposes K ∧ ¬keeps K) ∧
+    opposes (tripletStar r) ∧ ¬keeps (tripletStar r) ∧
+    SameShape (tripletStar r) (grown r witness) := by
+  sorry
+
+theorem sharp_deficit (r : Nat) (h : 1 ≤ r) :
+    keeps (grown r inputA) ∧ ¬opposes (grown r inputA) ∧
+    tripletFit (grown r inputA) + (r-1) = optimumValue r ∧
+    (∀ K : Family (Label r), Laminar K → ¬opposes K →
+      tripletFit K ≤ tripletFit (grown r inputA)) := by
+  sorry
+
+theorem pattern_mem (t : Tree) (v : Valid t) : patternOf t ∈ patterns (leaves t) := by
+  sorry
+
+theorem pattern_realized (M : Mask) (w : Nat) (m : w ∈ patterns M) :
+    ∃ t, completeTree M t ∧ patternOf t = w := by
+  sorry
+
+theorem dominating_mixture (M : Mask) (m : M ∈ smallMasks) (t : Tree)
+    (c : completeTree M t) (e : ¬Displays t (0,1,2)) :
+    ∃ L, 0 < mass L ∧ (∀ z ∈ L, z.1 ∈ ballots M) ∧
+      ∀ P, (∀ s ∈ P, preserves M s) →
+        mass L * profilePoints P (patternOf t) + P.length * margin M (patternOf t) ≤
+          blend L (profilePoints P) := by
+  sorry
+
+theorem small_dominance (M : Mask) (m : M ∈ smallMasks) (P : List Tree)
+    (ne : P ≠ []) (p : ∀ s ∈ P, preserves M s) (t : Tree)
+    (c : completeTree M t) (e : ¬Displays t (0,1,2)) :
+    ∃ u, preserves M u ∧ agreement P t + margin M (patternOf t) ≤ agreement P u := by
+  sorry
+
+theorem small_exception (M : Mask) (m : M ∈ smallMasks) (P : List Tree)
+    (ne : P ≠ []) (p : ∀ s ∈ P, preserves M s) (t : Tree)
+    (c : completeTree M t) (e : ¬Displays t (0,1,2))
+    (mx : ∀ u, completeTree M u → agreement P u ≤ agreement P t) :
+    M = 63 ∧ patternOf t ∈ balancedPatterns ∧
+    ∃ u, preserves M u ∧ agreement P t = agreement P u := by
+  sorry
+
+theorem optimal_inputs (M : Mask) (m : M ∈ smallMasks) (P : List Tree)
+    (ne : P ≠ []) (p : ∀ s ∈ P, preserves M s) (t : Tree)
+    (c : completeTree M t) (e : ¬Displays t (0,1,2))
+    (mx : ∀ u, completeTree M u → agreement P u ≤ agreement P t) :
+    ∃ u ∈ P, ∃ v ∈ P, patternOf u ≠ patternOf v ∧
+      agreement P u = agreement P t ∧ agreement P v = agreement P t ∧
+      2 * P.length ≤ 15 * (P.map patternOf).count (patternOf u) ∧
+      2 * P.length ≤ 15 * (P.map patternOf).count (patternOf v) := by
+  sorry
+
+theorem balanced_iff (P : List Tree) (p : ∀ s ∈ P, preserves 63 s) :
+    let G : List Nat := [1027946624326791681,792773172645596685,576547674928398375,
+      1008881110705205283,792773190649921583,54059731405178373]
+    (∀ t, completeTree 63 t → agreement P t ≤ agreement P witness) ↔
+      (∀ s ∈ P, patternOf s ∈ G) ∧ (∀ y ∈ G, profilePoints P y ≤ agreement P witness) := by
+  sorry
+
+theorem unsupported_improves (M : Mask) (m : M ∈ ([7,15] : List Mask)) (P : List Tree)
+    (ne : P ≠ []) (p : ∀ s ∈ P, completeTree M s ∧ ¬Displays s (0,1,2))
+    (t : Tree) (c : completeTree M t) (e : Displays t (0,1,2)) :
+    ∃ u, completeTree M u ∧ ¬Displays u (0,1,2) ∧ agreement P t < agreement P u := by
+  sorry
+
+theorem five_checked : ∀ w ∈ patterns 31,
+    profilePoints fiveInputs w ≤ 18 ∧
+    (profilePoints fiveInputs w = 18 → w = patternOf fiveV) := by
+  sorry
+
+theorem five_bound {H : Family (Fin 5)}
+    (h : Laminar H) :
+    fiveScore H ≤ 18 ∧
+    (fiveScore H = 18 → ∀ q ∈ withoutFive, Displays fiveV q →
+      (∃ s ∈ fiveInputs, Displays s q) → Restricts H wrap q) := by
+  sorry
+
+theorem unsupported_five :
+    fiveInputs.Nodup ∧
+    (∀ t ∈ fiveInputs, Binary (fiveTree t) ∧ ¬Shows (fiveTree t) 0 1 2 ∧
+      (Shows (fiveTree t) 0 2 1 ∨ Shows (fiveTree t) 1 2 0)) ∧
+    Binary (fiveTree fiveV) ∧ winsFive (fiveTree fiveV) ∧ fiveScore (fiveTree fiveV) = 18 ∧
+    (∀ K, winsFive K → SameShape K (fiveTree fiveV) ∧ Shows K 0 1 2) ∧
+    Shows starFive 0 1 2 ∧ SameShape starFive (fiveTree fiveV) := by
   sorry
 
 end TripletParetoChallenge

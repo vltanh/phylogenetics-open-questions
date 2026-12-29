@@ -1,31 +1,19 @@
-# Primary-source audit
+# Question, prior results and proof boundaries
 
-Checked 29 November 2026.
+[Jansson, Lemence and Lingas (2012), Section 6, page 290](https://doi.org/10.1137/100811489) asks for the complexity and polynomial-time approximability of minimizing **additional** triplets consistent with a given compatible set. Section 2 takes the union of the labels as the leaf set. The hardness in the body of that paper concerns the number of internal vertices. Both the [author version](https://www.df.lth.se/~jj/Publications/minimally_resolved_tr8_SICOMP_2012.pdf) and the subsequent article credit Bryant for a small counterexample to optimality.
 
-## Original question
+[Jansson, Rajaby and Sung (2018)](https://doi.org/10.3934/medsci.2018.2.181) define MinIS using the **total** number of displayed triplets. Sections 4 and 6 give an exact exponential-time algorithm and NP-hardness. In local consensus the required triplets are shared by the input trees and the ambient labels are fixed. Section 8 compares BUILD against optimal local consensus trees in experiments. The [definitions in Section 1.1](https://www.df.lth.se/~jj/Publications/local_c_t10_AIMS_Medical_Science_2018.pdf) allow unresolved internal vertices.
 
-Jansson, Lemence, and Lingas, **The Complexity of Inferring a Minimally Resolved Phylogenetic Supertree**, SIAM Journal on Computing 41(1), 272–291 (2012), DOI [10.1137/100811489](https://doi.org/10.1137/100811489).
+[Aho et al. (1981)](https://doi.org/10.1137/0210030) give the recursive consistency algorithm. The [finite definition](../lean/CommonOutgroup/Instances.lean) takes the nonsingleton calls reachable by paths of component steps. The [proof](../lean/CommonOutgroup/Calls.lean) shows that all such steps from compatible nonsingleton calls decrease cardinality.
 
-Author-hosted primary text: <https://www.df.lth.se/~jj/Publications/minimally_resolved_tr8_SICOMP_2012.pdf>.
+## Label Cut
 
-- Section 6, p. 290 asks about the complexity and approximability of a tree consistent with the input and with as few additional rooted triplets as possible.
-- Section 2.1 sets the leaf universe to the union of labels occurring in the input.
-- Section 2.2 specifies BUILD: compute Aho-graph components and recurse with the restricted triplet sets.
-- The paper already credits Bryant's small counterexample. We extend that example and prove a general optimum theorem; we do not claim the first observation that BUILD can fail.
+[Zhang, Tang, Zhao, Cai and Li (2011)](https://doi.org/10.1007/s10878-009-9222-0) prove an approximation hardness theorem for Minimum Label Cut. Lemma 3.3 and Theorem 3.3 in the [author version](https://pages.cs.wisc.edu/~jyc/papers/label-cut.pdf) count distinct labels. The two-terminal gadgets use series and parallel composition of chains. Both operations preserve the connectivity test after deleting a label set if one forgets edge orientations. This supplies hardness in the undirected unit-cost case. The parameter there is encoded input length.
 
-## Subsequent resolution and remaining scope
+The [reduction](../lean/CommonOutgroup/Reduction.lean) compares a discounted display count to the number of crossing labels, with an explicit integer threshold. The [extraction](../lean/CommonOutgroup/Cut.lean) applies to every feasible tree. A distinct marker set for each label makes the lower count disjoint. The [witness](../lean/CommonOutgroup/Witness.lean) keeps every uncut marker with the anchors and exposes all crossing markers. An upper estimate on all remaining displays is proved in [Budget](../lean/CommonOutgroup/Budget.lean). The paper absorbs constant loss and polynomial size growth using strictly separated exponent parameters.
 
-Jansson, Rajaby, and Sung, **Minimal Phylogenetic Supertrees and Local Consensus Trees**, AIMS Medical Science 5(2), 181–203 (2018), DOI [10.3934/medsci.2018.2.181](https://doi.org/10.3934/medsci.2018.2.181).
+## Consensus
 
-Author-hosted primary text: <https://www.df.lth.se/~jj/Publications/local_c_t10_AIMS_Medical_Science_2018.pdf>.
+For the extra objective the discount changes when the input is replaced by its forced closure. Removing mandatory edge labels preserves approximation on the source graph. It supplies a cut avoiding any specified marker label, so the anchor displays used in the lower bound are never forced. The [probe family](../lean/CommonOutgroup/Closure.lean) realizes the closure. This hardness construction permits a variable number of trees. The equality examples for BUILD need only a pair.
 
-- Section 1.1 defines MinIS using total displayed triplets, with a compatible input and the same leaf-union convention. Internal vertices may have any number of children at least two.
-- Sections 4 and 6 give the exact exponential algorithm and general NP-hardness, which this package treats as already known.
-- Section 8 compares BUILD local consensus with exact MinILC optima on sampled inputs.
-- Our two input trees satisfy the source's nonbinary tree definition. Their exact shared input is proved, rather than assumed.
-
-Searches for common-outgroup MinIS and later BUILD approximation results returned these primary papers and related triplet-consistency work, without an identified theorem duplicating the present uniform injection. This is a scoped literature check, not a publication-priority certification.
-
-## Precise boundary
-
-The new claims are an exact algorithm for all common-outgroup inputs, explicit linear-loss BUILD families, and their realization as two-tree local consensus. General MinIS approximation hardness is not established. Total and additional objectives have the same minimizers but different approximation ratios, and are kept separate throughout.
+The [formal scope](FORMALIZATION.md) distinguishes the finite claims from the external hardness input, asymptotic analysis and Python implementation. The bounds do not classify the best achievable polynomial-time factor.

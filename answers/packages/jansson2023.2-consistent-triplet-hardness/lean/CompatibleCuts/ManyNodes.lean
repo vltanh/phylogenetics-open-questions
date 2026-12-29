@@ -1,6 +1,9 @@
-import CompatibleCuts.Hierarchy
-import CompatibleCuts.ColorRefinement
+module
 
+public import CompatibleCuts.Hierarchy
+public import CompatibleCuts.ColorRefinement
+
+@[expose] public section
 namespace CompatibleCuts
 
 open Finset
@@ -22,18 +25,18 @@ theorem root_recolor_inequality {C : Type*} [DecidableEq C]
       simp [indicator, hx, hy, hnotP, hnotQ]
     · by_cases hay : a = y
       · have hby : b ≠ y := fun h => hab (hay.trans h.symm)
-        by_cases hq : Q <;> simp [indicator, hx, hy, hnotP, hay, hby, hq] <;> omega
-      · by_cases hq : Q <;> simp [indicator, hx, hy, hnotP, hay, hq] <;> omega
+        by_cases hq : Q <;> simp [indicator, hx, hy, hnotP, hay, hby, hq]
+      · by_cases hq : Q <;> simp [indicator, hx, hy, hnotP, hay, hq]
   · by_cases hy : y = root
     · have hnotQ : ¬Q := fun h => (hQ h).1 hy
       by_cases hxa : x = a
       · subst a
-        by_cases hp : P <;> simp [indicator, hx, hy, hnotQ, hab, hp] <;> omega
-      · by_cases hp : P <;> simp [indicator, hx, hy, hnotQ, hxa, hp] <;> omega
+        by_cases hp : P <;> simp [indicator, hx, hy, hnotQ, hab, hp]
+      · by_cases hp : P <;> simp [indicator, hx, hy, hnotQ, hxa, hp]
     · by_cases hxy : x = y
       · have hnotP : ¬P := fun h => (hP h).2 hxy
         have hnotQ : ¬Q := fun h => (hQ h).2 hxy.symm
-        simp [indicator, hx, hy, hxy, hnotP, hnotQ]
+        simp [indicator, hy, hxy, hnotP, hnotQ]
       · by_cases hp : P <;> by_cases hq : Q <;>
           simp [indicator, hx, hy, hxy, hp, hq]
 

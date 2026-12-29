@@ -1,90 +1,36 @@
-# A sparse hybrid of clade frequencies and clade invariants
+# When does a sparse clade hybrid outperform greedy consensus?
 
-**Partial — all 33 original targets compiled and accepted by Lean and NanoDa.**
+[Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Source conventions](docs/source-audit.md) · [Proof guide](docs/FORMALIZATION.md) · [Local checks](SUBMISSION.md)
 
-Question [`allman2011-clades.5`](docs/source-question.json) asks for species-tree
-inference that combines frequent clades with clade invariants. This package
-implements that hybrid without enumerating subsets: group the observed clades
-by their intersection with a candidate's complement and compare coordinate
-ranges. It works at arbitrary finite taxon counts and always produces a
-compatible rooted hierarchy.
+**allman2011-clades.5 · Claimed · AI reviewed and Lean verified**
 
-## Results
+The [hybrid estimator](checks/infer.py) accepts high-frequency anchors and tests clade invariants by grouping observed clades according to their intersection with each candidate's complement. It uses at most $K^2 n$ coordinate additions on $K$ observed clades and $n$ taxa. The output is a rooted hierarchy, possibly unresolved.
 
-- Exact equivalence between every original subset-sum invariant and the sparse
-  bucket calculation; at most `K² n` coordinate additions for `K` observed
-  clades on `n` taxa.
-- A conservative conflict rule preserves compatible high-frequency anchors.
-- Exact recovery when true clades are observed, false clades have sufficient
-  invariant separation, and frequency/invariant errors are controlled.
-- Sharp unit ℓ1 perturbation bound; literal per-tree score averaging; finite
-  weighted moment calibration and independent-locus interpretation.
-- An exact positive-branch MSC quartet where greedy returns `ab, cd`, while
-  the hybrid returns the true `ab, abc` at tolerance `1/100`.
+## Accuracy on typical samples
 
-Original STAR already provides statistically consistent clade-frequency
-inference ([Allman–Degnan–Rhodes 2013](https://doi.org/10.1089/cmb.2012.0101)).
-This is not a first-existence claim. The sparse implementation of the authors'
-proposed hybrid and its finite-error contract are the contribution pursued here.
-A general finite-sample accuracy comparison with greedy consensus remains open. This is the source’s explicit finite-data objective; a single favorable example and generic consistency do not prove it. No new empirical benchmark is imposed. Noisy gene trees and correlated loci are further extensions. See [STATUS.md](STATUS.md) and [the audit](docs/RESEARCH.md).
+The comparison measures exact recovery of a rooted binary species tree under the multispecies coalescent. Assume positive internal lengths, one lineage per species and independent, correctly observed gene trees. The hybrid is consistent at every such tree. Consistency is uniform for fixed taxa and a common positive lower bound on internal lengths. For $n\ge4$, the hybrid has **strictly higher average accuracy for all sufficiently large finite sample sizes** under every full-support distribution over binary topologies and positive internal lengths. This includes distributions with atoms. The required sample size may depend on the distribution.
 
-## Run
+Let $\gamma$ be the probability that some false clade is more frequent than every conflicting true clade. The probability that only the hybrid succeeds has lower limit at least $\gamma$, while the probability that only greedy succeeds tends to zero. For $n\ge4$ a robust quartet gives $\gamma>0$ under full support. For any law with $\gamma>0$, the hybrid's share of wins when exactly one method succeeds tends to one.
+
+No estimator can beat greedy on a strict majority of all samples uniformly over these laws. For $\gamma>1/2$ a majority holds eventually. Under almost sure regularity, which holds for absolutely continuous lengths within each topology, the win probability and the greedy error both tend to $\gamma$. For these laws $\gamma<1/2$ makes a majority impossible eventually for any estimator. At equality the limit leaves the finite-sample sign open.
+
+[Lean](lean/SparseClades.lean) proves the sparse identities, aggregation to ordinary STAR distances, separation from strict STAR fit, a uniform accuracy bound, the greedy decision criterion and the mixture comparisons. The paper derives the hypotheses from published MSC results, coalescent rates and exchangeability, and an embedded quartet coupling. The null-set argument establishes the exact greedy limit for absolutely continuous lengths. Sequence-derived gene-tree errors require separate assumptions.
+
+## Run the estimator
+
+Use Python 3.11 or later. A frequency table requires a nonnegative rational tolerance.
 
 ```sh
-python3 checks/infer.py checks/example.json --tolerance 1/100
-python3 checks/verify.py
-python3 lean/scripts/sync_package.py --check
-python3 checks/audit_sources.py
+python3 -B checks/infer.py checks/example.json --tolerance 1/100
+python3 -B checks/verify.py
 ```
 
-The CLI accepts a JSON list of rooted binary gene trees (nested pairs of leaf
-names), or a sparse table of rational clade frequencies. All gene trees must
-contain the same taxon set. Frequencies are parsed as exact fractions. A
-nonnegative tolerance is explicit: it controls both the `1/3 + tolerance`
-anchor cutoff and the invariant acceptance cutoff. The output includes the
-possibly unresolved Newick tree, admitted clades, diagnostic scores and
-conflict removals. The tolerance is not an automatically calibrated confidence
-level; the paper describes the model assumptions needed for calibration.
-
-Example input format:
+Alternatively supply a JSON list of rooted binary gene trees on the declared labels.
 
 ```json
 {"taxa": ["a", "b", "c"], "trees": [[["a", "b"], "c"], [["a", "c"], "b"]]}
 ```
 
-## Paper and formal scope
+For $m$ trees, omitting `--tolerance` selects $1/\lfloor\sqrt{\lfloor\sqrt m\rfloor}\rfloor$. This conservative consistency schedule can leave small samples unresolved. The same tolerance controls invariant acceptance and the anchor threshold $1/3+\tau$. The output includes the retained clades, conflicts, diagnostic scores and a Newick tree.
 
-The manuscript is [docs/paper.tex](docs/paper.tex), with its rendered PDF in
-`docs/paper.pdf`. [COVERAGE.md](COVERAGE.md) maps its six numbered results to
-33 independent Challenge/Solution targets. The main theorem uses population
-invariants on the **full** clade universe; a separate theorem proves that
-empirical evaluation on observed support is identical. Population frequencies
-are never silently truncated.
-
-The source explicitly models finite clade sets, laminar tree hierarchies,
-weighted tree indicators and the actual estimator. The MSC clade identities,
-generic converse and high-frequency theorem are credited background inputs.
-The continuous-time MSC construction, standard Hoeffding/Borel–Cantelli
-application, Python refinement and full machine-cost model are not mechanized.
-
-**The pinned build, target axiom audits and both Comparator kernels pass.** The enforcing whole-library audit checks 208 declarations with only standard axioms. All original theorem signatures, shared definitions and the Challenge are preserved. Proof and Comparator-interface repairs are recorded in [the verification report](docs/VERIFICATION.md). The implementation and Solution have no admitted
-proofs or custom axioms; the Challenge contains the intended 33 holes.
-Finite exact checks do not imply Lean elaboration or publication novelty.
-
-## Palomar handoff
-
-- Project: `allman2011-clades.5-sparse-hybrid/lean`
-- Challenge/Solution: `palomar/SparseClades/`
-- Comparator: `palomar/SparseClades/comparator.json`
-- Metadata: `palomar/SparseClades/formalization.yaml`
-- Pinned toolchain: Lean/Mathlib `v4.37.0-rc1`
-
-To replay verification, run `lake env lean scripts/Audit.lean` and the configured
-Comparator. See [SUBMISSION.md](SUBMISSION.md). This package is prepared for
-validation/submission review; no external submission or acceptance is claimed.
-
-## Submission archive and selection record
-
-- [Submission archive](submission.zip), [payload manifest](submission-manifest.json), and [archive checksum](submission.zip.sha256).
-- [Selection and priority](docs/SELECTION.md), including repository exclusions and literature answers.
-- [Handoff instructions](SUBMISSION.md). Rebuild or verify the archive with `python checks/package_submission.py` or `python checks/package_submission.py --check`.
+The [theorem map](docs/theorem-map.tsv) connects the manuscript to [Challenge](lean/palomar/SparseClades/Challenge.lean), [Solution](lean/palomar/SparseClades/Solution.lean) and [Comparator](lean/palomar/SparseClades/comparator.json).

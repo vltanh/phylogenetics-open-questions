@@ -6,7 +6,6 @@ fresh vertex, then suppresses the old head and renames the fresh vertex. It does
 not call the coordinate checker or its head-move implementation.
 """
 from itertools import product, permutations
-from pathlib import Path
 import json
 import random
 
@@ -128,8 +127,7 @@ def main():
     after = fresh_procedure(before, U, V, P, H, P, A)
     assert not acyclic(after)
     checked['unguarded_swap_counterexample_detected'] = True
-    receipt = {'status': 'passed', 'compiled': False, 'checks': checked}
-    Path(__file__).with_name('literal-results.json').write_text(json.dumps(receipt, indent=2) + '\n')
+    receipt = {'status': 'passed', 'checks': checked}
     print(json.dumps(receipt, indent=2))
 
 

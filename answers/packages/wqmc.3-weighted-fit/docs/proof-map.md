@@ -4,6 +4,7 @@ All names below have prefix `WeightedFit.` in the library. The public Palomar ta
 
 | Paper statement | Lean counterpart | Same argument and domain |
 |---|---|---|
+| Avni–Cohen–Snir, Eq. (1) on additive quartets | `avni_weight_of_additive` (`Basic.lean`) | The two largest four-point sums coincide and the exponential is one |
 | Lemma 1: perfect fit iff identical positive weighted profiles | `weightedFit_one_iff` (`Score.lean`) | Finite nonempty support, positive weights, sum of nonnegative score defects |
 | Theorem 1: maximal positive interval | `fibre_positive_iff` (`Fibre.lean`) | All nine affine edge coordinates, both directions |
 | Theorem 1: complete constant profile | `fibre_profile` | All fifteen actual quartets; no sampled-q hypothesis |
@@ -29,6 +30,6 @@ The standard equivalence between these coordinates and every labeled tree of the
 
 ## Submission boundary
 
-The independent Challenge imports only Mathlib and copies every definition needed by its fifteen target statements. The Solution imports `WeightedFit.Main` and never imports the Challenge. `sync_challenge_defs.py --check` checks exact generated definitions and statement headers. This establishes text synchronization; elaboration and kernel checking remain future verification steps.
+The independent Challenge imports only Mathlib and copies every definition needed by its fifteen target statements. The Solution imports `WeightedFit.Main` and never imports the Challenge. `sync_challenge_defs.py --check` checks exact generated definitions and statement headers. The project axiom audit checks the library and Solution declarations.
 
 The Section 7 reconstruction paragraph is an interpretation of the proved homogeneous equations. There is no numbered complexity theorem, performance guarantee for noisy input, or independently verified reconstruction implementation.

@@ -1,24 +1,29 @@
-import SoftCluster.Exchange
-import SoftCluster.Quotient
-import SoftCluster.GreedyDefs
+module
 
-/-! Global optimality of every minimal-cluster contraction sequence.
-Source-reviewed draft only; no compilation is claimed. -/
+public import SoftCluster.Exchange
+public import SoftCluster.Quotient
+public import SoftCluster.GreedyDefs
+
+@[expose] public section
+
 noncomputable section
 namespace SoftCluster
 universe u
 variable {α : Type u} [DecidableEq α] [Fintype α]
 
+omit [DecidableEq α] in
 theorem stable_univ (F : Finset (Finset α)) : Stable F Finset.univ := by
   intro C _
   exact Or.inr (Or.inl (Finset.subset_univ _))
 
+omit [DecidableEq α] [Fintype α] in
 theorem minimum_is_minimal {F : Finset (Finset α)} {A : Finset α}
     (h : MinimumNontrivial F A) : MinimalNontrivial F A := by
   refine ⟨h.1, h.2.1, ?_⟩
   intro B hB hcard hsub
   exact Finset.eq_of_subset_of_card_le hsub (h.2.2 B hB hcard)
 
+omit [DecidableEq α] in
 theorem minimal_exists (F : Finset (Finset α)) (hcard : 2 ≤ Fintype.card α) :
     ∃ A, MinimalNontrivial F A := by
   classical
@@ -31,6 +36,7 @@ theorem minimal_exists (F : Finset (Finset α)) (hcard : 2 ≤ Fintype.card α) 
   intro B hB hsize
   exact hmin B (by simp [S, hB, hsize])
 
+omit [DecidableEq α] in
 private theorem one_taxon_optimum (F : Finset (Finset α))
     (single : Fintype.card α = 1) :
     MaximumHierarchy F {Finset.univ} ∧
@@ -63,14 +69,13 @@ private theorem one_taxon_optimum (F : Finset (Finset α))
   intro C hC
   apply Finset.mem_singleton.mpr
   apply Finset.eq_of_subset_of_card_le (Finset.subset_univ _)
-  have hn : C.Nonempty := Finset.nonempty_iff_ne_empty.mpr (by
+  have hn : C.Nonempty := Finset.ne_empty_iff_nonempty.mp (by
     intro he; exact hK.2.1 (he ▸ hC))
   have hp := Finset.card_pos.mpr hn
   omega
 
 /-- Every completed greedy run attains the global maximum number of
-nontrivial compatible hierarchy clusters. This includes every tie-breaking
-choice, not just a particular minimum-cardinality implementation. -/
+nontrivial compatible hierarchy clusters. Any inclusion-minimal cluster is eligible. -/
 theorem greedy_run_optimal {F : Finset (Finset α)} {k : ℕ}
     (run : GreedyRun F k) :
     ∃ H, MaximumHierarchy F H ∧ H.card = Fintype.card α + k := by
@@ -94,7 +99,7 @@ theorem greedy_run_optimal {F : Finset (Finset α)} {k : ℕ}
         omega
 
 /-- A completed minimal-cluster sequence exists on every nonempty finite
-taxon set; strict quotient-cardinality decrease supplies termination. -/
+taxon set. Strict quotient-cardinality decrease supplies termination. -/
 theorem greedy_run_exists [Nonempty α] (F : Finset (Finset α)) :
     ∃ k, GreedyRun F k := by
   have go : ∀ n : ℕ, ∀ (β : Type u) [DecidableEq β] [Fintype β],

@@ -83,8 +83,8 @@ theorem run_complete {σ ρ : Type} (step : σ → Step σ ρ)
       obtain ⟨answer, hanswer, hcorrect⟩ := ih t ht.1 hsmall
       exact ⟨answer, by simpa [run, hstep] using hanswer, hcorrect⟩
 
-/-- Executable tournament and search, under explicit geometric and oracle
-contracts: the answer is correct and no more than `fuel` rounds are used. -/
+/-- Under the geometric and oracle contracts, the search returns a correct
+answer within `fuel` rounds. -/
 theorem certified_search {σ β ρ : Type} (I : Interface σ β ρ)
     (Valid : σ → Prop) (Correct : ρ → Prop) (size : σ → Nat)
     (hresponsive : ∀ s, Valid s → ∀ b ∈ I.branches s,

@@ -1,5 +1,18 @@
-import Mathlib
+module
 
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Data.Fintype.Option
+public import Mathlib.Data.Fintype.Sets
+public import Mathlib.Data.Fintype.Prod
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Logic.Relation
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Tactic.Tauto
+public import Mathlib.Tactic.ByContra
+
+@[expose] public section
 namespace SharedClusters.UniformLength
 
 variable {α : Type*}

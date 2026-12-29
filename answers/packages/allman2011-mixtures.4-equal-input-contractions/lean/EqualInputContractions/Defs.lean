@@ -3,6 +3,8 @@ import Mathlib
 /-! Canonical finite polynomial definitions; no project theorems are imported. -/
 
 -- BEGIN SHARED DEFINITIONS
+noncomputable section
+
 namespace EqualInputContractions
 
 @[ext] structure Mass where

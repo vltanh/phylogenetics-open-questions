@@ -1,4 +1,8 @@
-import NetworkFit.Finite
+module
+
+public import NetworkFit.Finite
+
+@[expose] public section
 
 namespace NetworkFit
 

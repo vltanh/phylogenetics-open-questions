@@ -1,33 +1,26 @@
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array}
 \usepackage[colorlinks=true,urlcolor=blue,citecolor=blue,linkcolor=blue]{hyperref}
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
 \newcommand{\bet}{\operatorname{Bet}}
 \newcommand{\Disp}{\operatorname{Disp}}
 \newcommand{\score}{\operatorname{score}}
-\title{Missing anchored four-cycles: a single-cycle normal form,\protect\\
-Betweenness hardness, and a closed incompatible quarnet system}
-\author{The-Anh Vu-Le\\\small Research draft prepared with OpenAI Codex}
-\date{29 November 2026}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\rows}{\operatorname{rows}}
+\newcommand{\cut}[6]{#1#2^{#5}\mid #3#4^{#6}}
+\newcommand{\cy}[4]{(#1,#2,#3,#4)}
+\setlength{\emergencystretch}{1.8em}
+\title{Inference from incomplete quarnets\\and the limits of bounded rules}
+\author{The-Anh Vu-Le}
+\date{Research draft}
 \begin{document}
 \maketitle
 \begin{abstract}
-Huber, Moulton, Semple and Wu asked for inference results for quarnet systems
-with missing data. We consider the restrictive case in which every supplied
-quarnet is an undirected four-cycle and contains one common anchor taxon.
-Every binary level-1 network can be replaced by a single-cycle network on the
-same taxa that preserves all such quarnets. Consequently maximum-weight
-compatibility is exactly Maximum Betweenness, with nonnegative weights.
-Decision compatibility is NP-complete even with at most one supplied quarnet
-on each four-taxon set. A seven-quarnet system on eight taxa is thin, consistent,
-and closed under all three published inference rules, yet incompatible; its
-exact maximum compatible subset has size five. We supply a subset dynamic
-programming solver, independent raw-graph checks, and Lean draft proofs of the
-recursive-cactus normal form and finite obstruction. The graph dictionary and
-complexity consequences are proved in prose. Lean compilation and kernel
-acceptance have not been performed.
+For a partially observed undirected binary level-1 network, which missing quarnets follow from the observations? We give a complete inference procedure for arbitrary missing supports. It joins tests on at most five taxa, returns the intersection of all feasible tables and detects incompatibility. Its cost is polynomial for bounded numbers of shared unknowns at the joins. For any premise bound there are incompatible systems closed under every sound rule inferring one quarnet or a contradiction within that bound. Even the inputs in this obstruction are thin collections of four-cycles sharing an anchor. Compatibility in this class is NP-complete by a single-cycle normal form and Betweenness. We give an exact weighted subset algorithm and a Fano example with optimum five out of seven.
 \end{abstract}
 
 \section{The missing-data question}
@@ -38,60 +31,123 @@ leaves, then suppresses degree-two vertices and parallel edges. In particular,
 a four-cycle is specified by the circular order of its four pendant leaves,
 up to reversal and rotation. No hybrid-edge orientation is part of this data.
 
-Theorem 4 of \cite{HMSW18} gives a closure characterization for minimally dense
-systems. Section 6 asks what can be done when some four-taxon subsets have no
-supplied quarnet. Our contribution concerns a particularly sparse, structured
-part of that question. It does not replace the complete-data theorem or claim
-a result about arbitrary semidirected quarnets.
+Huber et al.\ prove a closure characterization for minimally dense systems. Their Section 6 asks for inference results in the presence of missing data.
+We keep a declared taxon set $X$, $|X|\ge4$, including unobserved taxa.
+The observations $F$ can contain every type of quarnet, also called a qnet.
+A \emph{completion} is the full table of all four-taxon restrictions of a
+single binary level-1 network on $X$ displaying $F$. We seek the quarnets
+common to all completions, and report incompatibility separately when none
+exists. This is a semantic closure in the sense used for ordinary quartets
+by Bryant and Steel \cite{BS95}. Their results on finite rule lists concern
+trees. Here even the negative examples use cycle observations.
+
+\section{Compatibility on overlapping taxon sets}
+A \emph{support} is a four-element subset of $X$. A family is \emph{thin}
+if no support occurs with conflicting values, and \emph{minimally dense}
+if each support occurs with exactly one value. We use the following labels.
+Write $\cy abcd$ for the four-cycle in the indicated order, and
+$\cut abcd st$ for the split $ab\mid cd$ with a Boolean flag on each side.
+Flag one means that the side has a triangle, flag zero that it is a fork.
+Each pair is unordered. The sides may be exchanged together with their flags.
+These forms exhaust the possibilities in Section 3 of \cite{HMSW18}.
+
+Restrictions to a triple have two forms, a star or a triangle with pendant leaves. A four-cycle gives a triangle on every triple. For a cut row the triangle survives precisely when the complete pair in the triple has flag one. Indeed the side with only one retained taxon loses its possible triangle by suppression. Call a family \emph{consistent} when the restrictions on shared triples agree.
+
+Call a family \emph{legal} if it is consistent and closed under CL1, CL2, CL3 of \cite{HMSW18}. In the following notation $a,b,c,d,e$ are distinct, $s,t,u$ are arbitrary flags, and the premises on each line imply its conclusion.
+\[
+\begin{array}{rll}
+ \mathrm{CL1}&\cut abcd st,\ \cut bcde tu &\Rightarrow \cut abce st\\
+ \mathrm{CL2}&\cut abcd 1s,\ R &\Rightarrow \cut aecd 1s\\
+ \mathrm{CL3}&\cy abcd,\ \cy eacd &\Rightarrow \cy abde
+\end{array}
+\]
+Here $R$ is any of $\cy aceb$, $\cy acbe$, $\cy aecb$.
+By \cite[Theorem 4]{HMSW18}, a minimally dense table on at least five taxa is a network table exactly when legal. For four taxa the unique row itself is a network and the conditions are automatic.
+
+For $Y\subseteq X$, $F[Y]$ consists of the rows of $F$ supported entirely in $Y$. Call each $Y$ with $|Y|\le5$ a window.
+
+\begin{lemma}[Locality]\label{lem:windows}
+A family is legal exactly when its restrictions to all windows are legal.
+\end{lemma}
+\begin{proof}
+A rule whose premises lie in a restriction has its conclusion supported there, since the premises together contain all five labels. Consistency is inherited under restriction. Conversely every rule instance is tested in its own window. Two rows sharing a triple have a union of at most five labels, so every consistency test occurs in a window.
+\end{proof}
+
+\begin{lemma}[Domains]\label{lem:choices}
+Each support $p$ has a list of fifteen candidates. Form $D_p$ by keeping only candidates equal to every observation on $p$. An assignment $x$ with $x_p\in D_p$ for every $p$ is exactly a minimally dense table extending the observations, before testing legality. Restricting this table to $Y$ retains exactly the values $x_p$ for $p\subseteq Y$.
+\end{lemma}
+\begin{proof}
+Each pair partition gives four choices of flags on a cut, and each choice of opposite pairs gives a circular order. All these candidates use precisely $p$. Thus the rows on distinct supports cannot coincide, and filtering enforces every observation, even when a conflict empties a domain. The support identity gives the restriction formula.
+\end{proof}
+
+\section{Complete inference by joins}
+We describe the search in terms of finite variables, each with a list of candidate values. A test reads only variables in its declared scope. Arrange tests as leaves of a binary tree. Write $V_t$ for the union of scopes below node $t$. A call at $t$ receives a set $K$ of variables whose values are fixed by its ancestors. Initially $K=\varnothing$.
+
+\begin{lemma}[Enumeration]\label{lem:choose}
+For a repetition-free list of free variables, successively trying their candidate values and accepting if a continuation succeeds tests exactly the assignments from their domains leaving all other values unchanged.
+\end{lemma}
+\begin{proof}
+The empty list evaluates the continuation. At the head, each choice fixes the head value. The remaining list omits the head and enumerates exactly the allowed tail assignments by induction. Every full assignment arises by taking its specified head value.
+\end{proof}
+
+\begin{theorem}[Join recursion]\label{thm:join}
+At a leaf enumerate $V_t\setminus K$ and apply its test. At a join of $l,r$ enumerate
+\[
+ J_t=(V_l\cap V_r)\setminus K
+\]
+and require both children to succeed under the same chosen values, passing $K\cup J_t$. Accept if some choice succeeds. This decides joint satisfiability of the tests under $t$ with the fixed values on $V_t\cap K$ and domains on $V_t\setminus K$. The result depends on the fixed values only through $V_t\cap K$.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:choose} proves the leaf case. Successful children agree on every common variable because it was already fixed or tried at this join. Merge the child witnesses using the left one on $V_l$ and the right one elsewhere. Each test sees the same values as before. Conversely the common values of any witness occur in the enumeration, and the restrictions of that witness satisfy both children. This proves the characterization inductively. Its fixed-value condition uses only the stated intersection.
+\end{proof}
+
+\begin{lemma}[Scopes of window tests]\label{lem:scope}
+Choose windows covering every subset of size at most five by containment. Give the test for $Y$ the support variables in $\binom Y4$, and require legality of its table. Every variable occurs. The tests are local to these scopes, and passing all of them is equivalent to global legality.
+\end{lemma}
+\begin{proof}
+Coverage includes every support. By Lemma~\ref{lem:choices}, a window's rows are exactly those selected in its scope. Legality descends to smaller windows by the restriction argument of Lemma~\ref{lem:windows}, which then gives the global condition.
+\end{proof}
+
+\begin{theorem}[Decision and inference]\label{thm:infer}
+The root call accepts exactly when $F$ has a legal minimally dense completion. For a candidate $q$, removing $q$ from the domains and finding that the root rejects is equivalent to membership of $q$ in every such completion.
+\end{theorem}
+\begin{proof}
+Choose the domains of Lemma~\ref{lem:choices} and the tests of Lemma~\ref{lem:scope}. Theorem~\ref{thm:join} accepts exactly their joint witnesses. With $q$ forbidden the witnesses are exactly the completions omitting $q$.
+\end{proof}
+
+\begin{theorem}[Semantic closure]\label{thm:closure}
+Report failure if the initial call rejects. Otherwise keep precisely the candidates whose exclusion gives rejection. The resulting family $\cl(F)$ is extensive, increasing and idempotent on compatible data, and has the same completions as $F$.
+\end{theorem}
+\begin{proof}
+By Theorem~\ref{thm:infer}, $\cl(F)$ is the intersection of the completions. Every observed row occurs in each completion. Enlarging the observations restricts the set of completions. Every completion contains $\cl(F)$, and any completion of $\cl(F)$ contains $F$. Equality of completion sets gives idempotence.
+\end{proof}
+
+Using the dense characterization, this computes all consequences among undirected level-1 networks, with arbitrary missing supports and triangle flags. For example, observing $(a,b,c,d)$ and $\cut abde 10$ on five taxa fixes the remaining rows $(a,b,c,e)$, $\cut acde 10$ and $\cut bcde 10$. The complete table describes the cycle with a fork for $d,e$ at the fourth port.
+
+\paragraph{Cost of the joins.}
+Ignore singleton domains in counting free coordinates and reject empty domains immediately. At a node set $B_t=V_t\cap K$ and at a leaf set $J_t=V_t\setminus K$. Let $w$ be the maximum number of nonsingleton variables in $B_t\cup J_t$ over the tree. For a fixed input, the variable sets depend only on the plan. Caching the subproblem answers by the values on $B_t$ gives at most $15^w$ combinations of keys and trials per node. Values fixed in ancestor calls always belong to their domains. The candidate deletion tests can use the same plan, with no increase in width. Thus total time is bounded by $15^w$ times a polynomial in $|X|$, the input size and the plan size. A plan of polynomial size always exists by taking every five-set, or the whole set for $|X|=4$.
+
+An alternative evaluation joins windows in order. Retain partial assignments indexed by their values on the supports that occur in future windows. Two partial assignments with the same key extend to exactly the same suffixes. Hence one representative and the intersection of their row sets suffice for each key. On extension, adjoin the same new rows to both summaries. On merging keys, intersect the summaries of forced rows and keep one representative. Induction on the number of processed windows proves this version, implemented in the accompanying Python solver. The executable Lean recursion uses branching and candidate deletion.
+
+One useful bound comes from the graph of missing supports in which two supports are adjacent when they share a triple. The missing supports of any window form a clique. Each window containing an unknown can therefore be assigned to a single connected component. Joining all tests of a component before combining distinct components gives width at most the largest component size, even if the total number of missing supports is large.
+
+\section{Anchored cycle data}
 
 Let $X=U\sqcup\{\rho\}$, $|U|\geq3$, where $\rho$ is a distinguished anchor.
 Write
 \[
  q(a,b,c)=(\rho,a,b,c)
 \]
-for the four-cycle with that circular order; $a,b,c$ are distinct elements of
-$U$. Reversing the order gives $q(c,b,a)=q(a,b,c)$. In a linear ordering $L$ of
-$U$, write $\bet_L(a,b,c)$ if $a$ precedes $b$ precedes $c$, or the reverse.
-Thus $b$ is the designated middle. A system is \emph{thin} when at most one
-quarnet is prescribed on any four-taxon support. We retain the full declared
-taxon universe, including taxa not appearing in constraints.
+for the four-cycle with that circular order. $a,b,c$ are distinct elements of $U$. Reversal identifies $q(a,b,c)$ with $q(c,b,a)$.
+In an order $L$ of $U$, $\bet_L(a,b,c)$ means that the subsequence $(a,b,c)$ or its reversal occurs. We first study data consisting only of the cycles $q(a,b,c)$.
 
-\section{A concrete cactus normal form}
-We use a rooted representation of an undirected binary level-1 network, with
-the anchor on an extra edge at the root port. It has three constructors:
-a labelled leaf; a fork with two children; and a cycle with an ordered list of
-$k\geq2$ children. Such a cycle has $k+1$ vertices: one root port and one port
-for each child. The children attach by cut edges. Each label occurs once.
-The \emph{frontier word} $L(N)$ recursively concatenates the child words; a
-leaf contributes its label. For a cycle, the order starts immediately after
-its root port and follows the chosen orientation around the cycle.
+\subsection{A concrete cactus normal form}
+Anchor the network at $\rho$ and decompose it into labelled leaves, forks with two children and ordered cycles with $k\ge2$ children. A cycle has $k+1$ vertices, one root port and one port for each child. Children attach by cut edges, and each non-anchor label occurs once. Concatenating the children's frontier words gives the frontier $L(N)$, with a leaf contributing its label. On a cycle start just beyond the root port and follow one orientation around it.
 
-\paragraph{Graph dictionary (paper proof).}
-Every binary undirected level-1 graph has this representation. Root at the
-neighbour of $\rho$. If that vertex is outside a cycle, its two remaining
-edges lead to the two fork children. If it lies on a cycle, each other cycle
-vertex has exactly one incident edge leaving the cycle, giving the ordered
-children. Recurse on these components. Binary level-1 cycles are vertex
-disjoint: sharing a vertex would require degree at least four. Hence the
-construction terminates and accounts for every vertex. Conversely, the
-constructors give a connected graph whose leaves have degree one and all
-internal vertices degree three, with vertex-disjoint cycles. This is the
-precise graph class of \cite{HMSW18}, with a harmless choice of cycle orientation.
+\paragraph{Graph interpretation.}
+Every binary undirected level-1 network in \cite{HMSW18} admits this representation. Root at the neighbor of $\rho$. At an off-cycle internal vertex the two remaining edges lead to fork children. A cycle through the current vertex has one edge leaving each other port, giving the ordered children. Distinct cyclic blocks meet in at most one vertex and binary degrees exclude even that intersection. No off-cycle path can reconnect two ports, as that would put more than one cycle in a block. Thus the attached components are disjoint and the recursion exhausts the graph. Conversely the constructors give a connected graph with degree-one leaves, degree-three internal vertices and vertex-disjoint cycles.
 
-To restrict to $\rho,a,b,c$, consider the first constructor where the three
-non-anchor leaves do not all lie in one child. A fork at that point gives a
-nontrivial cut in the restriction, so the quarnet is not a pure four-cycle.
-At a cycle, if two leaves share one child, at most three cycle ports survive;
-there is a three-cycle or a cut structure, not a four-cycle. If the three
-leaves occupy distinct child ports, the root port is the fourth surviving
-port, and the restriction is a four-cycle in their port order. Before this
-first branching point, every cycle has only two occupied ports: its two
-paths suppress to parallel edges, which suppress to one edge. The same holds
-along a child branch with only one selected leaf. These observations prove
-that the recursive \texttt{Displays} predicate in the Lean definitions is
-exactly the raw-graph induced-four-cycle predicate. Lean formalizes the
-recursive predicate and subsequent proofs; the graph-construction and
-suppression dictionary in this paragraph is not separately formalized.
+For the restriction to $\rho,a,b,c$, find the first constructor where the three non-anchor taxa cease to be in one child. A fork gives a nontrivial cut. On a cycle, a shared child for two taxa gives a cut and leaves just three occupied cycle ports. Distinct children give four occupied ports including the parent port. Their order determines the induced four-cycle. Before this branching point, any cycle has just two occupied ports. Its two paths suppress to parallel edges which coalesce. The same holds along branches to lone selected leaves. These are exactly the cases in the recursive display relation.
 
 \begin{theorem}[Single-cycle normal form]\label{thm:normal}
 For a well-formed rooted binary cactus $N$ on non-anchor leaf set $U$, every
@@ -104,7 +160,7 @@ and only if $\bet_L(a,b,c)$. Therefore $C(L(N))$ is a binary level-1 network
 on exactly $X$ that displays every anchored four-cycle displayed by $N$.
 \end{theorem}
 \begin{proof}
-At a fork, a displayed anchored four-cycle comes from one child; its frontier
+At a fork, a displayed anchored four-cycle comes from one child. Its frontier
 word is a subsequence of the concatenated word. The same argument applies
 when a cycle restriction descends into one child. In the remaining case the
 three selected taxa occur in distinct child ports, in forward or reverse
@@ -117,6 +173,13 @@ in their order is precisely taking a three-term subsequence of $L$, with
 reversal allowed. This proves both directions of the second claim. The
 single-cycle construction preserves every leaf and satisfies the binary
 level-1 degree conditions since $|U|\geq3$.
+\end{proof}
+
+\begin{corollary}[Compatibility]\label{cor:bet}
+Anchored cycle data are compatible if and only if the corresponding Betweenness constraints have a common order.
+\end{corollary}
+\begin{proof}
+Use the frontier or the single cycle of Theorem~\ref{thm:normal}.
 \end{proof}
 
 \begin{theorem}[Exact weighted equivalence]\label{thm:weighted}
@@ -144,57 +207,40 @@ maximum exists. These two conversions prove the threshold statement and
 optimum equality.
 \end{proof}
 
-The conversions preserve any additive or multiplicative approximation
-guarantee for nonnegative weights. For thin quarnet data, this is an equivalence
-with the equally restricted Maximum Betweenness problem having one designated
-middle per unordered triple. We do not transfer an approximation-hardness
-constant from unrestricted data to this thin subclass.
+The conversions preserve additive and multiplicative approximation guarantees. On thin data the equivalent Maximum Betweenness instance has at most one designated middle per unordered triple.
 
-\paragraph{Complexity consequence (paper proof).}
-Compatibility is NP-complete even for thin anchored cycle-only input. Reduce
-Betweenness, which is NP-complete by Opatrny~\cite{Opatrny79}, by replacing
-each proper constraint $(a,b,c)$ with $q(a,b,c)$. Reverse endpoint order has
-no effect. If two constraints prescribe different middles on the same
-unordered triple, the source instance is already impossible; output the
-fixed thin incompatible system in Section~\ref{sec:fano}. Otherwise collapse
-duplicate constraints and use the direct translation, which is thin. Isolated
-taxa are retained; instances with fewer than three taxa can be decided
-directly and replaced by fixed instances. The translation has linear size
-after grouping supports. Theorem~\ref{thm:weighted} with unit weights gives
-correctness. A permutation of $U$ is a polynomial-size certificate, checked
-by recording the position of each taxon and testing all triples. This proves
-NP membership as well as hardness. The external NP-completeness theorem and
-Turing-machine complexity classes are not encoded as Lean axioms or targets.
+\paragraph{Complexity.}
+Compatibility is NP-complete even for thin anchored cycle data. Translate Betweenness, an NP-complete problem \cite{Opatrny79}, by sending each proper constraint $(a,b,c)$ to $q(a,b,c)$. Merge repetitions and reversed copies. If distinct middles are prescribed on one unordered triple, the original instance is impossible and we output the fixed thin incompatible system in Section~\ref{sec:fano}. Retain isolated taxa and decide instances with fewer than three variables directly. The polynomial reduction is correct by Corollary~\ref{cor:bet}. The order is a polynomial certificate. Thus the general missing-data decision problem is NP-hard as well. A completed table is a polynomial certificate for general input by the dense characterization.
 
-\section{A practical exact solver}
-The equivalence removes any need to search over cactus topologies. The supplied
-solver accepts the original cyclic orders, with $\rho$ allowed anywhere in
-each four-entry list, and outputs an explicit single-cycle graph, retained
-input indices, and an exact rational score.
-
+\subsection{Weighted subset recurrence}
+Let $F$ consist of triples, combining duplicate observations by summing their weights.
 For a prefix set $S\subseteq U$ and $v\notin S$, define
 \[
  g(v,S)=\sum_{(a,v,c)\in F} w(a,v,c)
        \mathbf1\{\text{exactly one of }a,c\text{ lies in }S\}.
 \]
-When $v$ is appended, a constraint having middle $v$ is satisfied exactly
-when one endpoint precedes it and the other follows it. Every constraint is
-therefore scored exactly once, when its middle is appended. With $D(\varnothing)=0$,
-\[
- D(S\cup\{v\})\gets\max\{D(S\cup\{v\}),D(S)+g(v,S)\}
-\]
-gives the optimum. Induction on prefix length proves the recurrence: the
-last entry of a prefix determines its predecessor, and all gains depend only
-on that predecessor set. Backtracking gives a maximizing order.
+Let the credit of a prefix order be the sum of the weights of constraints $(a,b,c)$ for which $(a,b,c)$ occurs as a subsequence, or $(a,b)$ occurs while $c$ is absent, or either of these conditions holds with $a,c$ exchanged.
 
-Grouping constraints by their middle gives $O((n+m)2^n)$ arithmetic operations
-and $O(2^n+n+m)$ memory for $n=|U|$ and $m=|F|$. Exact rational arithmetic
-adds the usual polynomial bit cost. This is the standard subset dynamic
-programming method for ordering constraints, specialized here using the
-normal form; we do not claim the general dynamic programming technique is
-new. A separate prefix branch-and-bound implementation is included as an
-independent verification route. The dynamic program's execution refinement
-is a paper proof and Python check, not a Lean theorem.
+\begin{lemma}[Increment]\label{lem:gain}
+Appending $v$ to an order on $S$ adds exactly $g(v,S)$ to its credit. At the full set the credit equals the Betweenness score.
+\end{lemma}
+\begin{proof}
+Consider one orientation $(a,b,c)$. If $b$ was already appended, any credit based on $(a,b)$ with $c$ absent is retained if $c$ is added, since this makes a full subsequence. No other append can create that initial pair except appending $b$. When $b$ is appended, credit is earned exactly if $a$ is present and $c$ absent, or vice versa. The conditions are disjoint, and on a full order only complete subsequences contribute.
+\end{proof}
+
+\begin{theorem}[Optimal single cycle]\label{thm:dp}
+With $D(\varnothing)=0$, set
+\[
+ D(S)=\max_{v\in S}\{D(S\setminus\{v\})+g(v,S\setminus\{v\})\}
+ \qquad(S\ne\varnothing).
+\]
+Backtracking produces an order whose single cycle has maximum network score for nonnegative weights. For strictly positive weights full possible score is equivalent to compatibility.
+\end{theorem}
+\begin{proof}
+The empty order has zero credit. Each possible last element gives a smaller prefix, and Lemma~\ref{lem:gain} makes its increment independent of the order of earlier entries. Induction proves both optimality and attainment by appending a maximizing last element to an optimal predecessor. Apply Theorem~\ref{thm:weighted} at the full set. A missed constraint of positive weight costs strictly positive score.
+\end{proof}
+
+Grouping by the middle and storing one predecessor per subset gives $O((n+m)2^n)$ arithmetic operations and $O(2^n+n+m)$ storage for $n=|U|$, $m=|F|$. This counts subset operations on $n$-bit masks at unit cost, with polynomial bit overhead for exact rational arithmetic. A separate unit-weight evaluation decides compatibility if zero weights occur. Equivalently, one may maximize the pair consisting of weight and satisfied count in lexicographic order. The same additive recurrence applies, and a feasible full input wins both objectives.
 
 \section{A closed incompatible system}\label{sec:fano}
 Use $U=\mathbb Z/7\mathbb Z$ and a distinct anchor $\rho$. For each $i\in U$
@@ -202,8 +248,7 @@ include
 \[
  q_i=(\rho,i+1,i,i+3),\qquad\text{indices modulo }7.
 \]
-The seven non-anchor supports are the lines of a Fano plane. Written as
-Betweenness constraints, the input is:
+The seven non-anchor supports are the lines of a Fano plane. Each group below gives a Betweenness triple.
 \begin{center}
 \begin{tabular}{ccc|ccc|ccc}
 \toprule
@@ -216,25 +261,25 @@ left & middle & right & left & middle & right & left & middle & right\\
 \end{tabular}
 \end{center}
 
-\begin{theorem}[Failure of missing-data closure]\label{thm:closed}
-The seven quarnets have distinct supports, and any two supports intersect in
-exactly two taxa. Their family is closed under CL1, CL2 and CL3 of
-\cite{HMSW18}, but no binary level-1 network displays all seven.
+\begin{lemma}[Sparse supports]\label{lem:closed}
+On cycle data, closure under CL1, CL2 and CL3 is equivalent to CL3 closure. If the supports of any two distinct rows meet in at most two taxa, no rule can fire.
+\end{lemma}
+\begin{proof}
+CL1 and CL2 need a cut premise. The distinct CL3 premises have three given taxa in common.
+\end{proof}
+
+\begin{theorem}[Fano obstruction]\label{thm:fano}
+The seven rows are thin, consistent and closed under all the published rules.
 \end{theorem}
 \begin{proof}
-Each pair of distinct Fano triples intersects in one element, so adjoining
-$\rho$ gives intersections of size two. This finite incidence fact is checked
-directly in the Lean proof and in the independent tests. CL1 and CL2 each
-require a qnet with a nontrivial cut edge as a premise, absent here. CL3 has
-premises $(a,b,c,d)$ and $(e,a,c,d)$ on five distinct taxa, whose supports
-intersect in the three taxa $a,c,d$. Hence CL3 cannot apply either. The family
-is already closed. It is thin; consistency of overlapping three-taxon
-restrictions is vacuous because no two inputs share three taxa.
+The ordered differences of distinct elements of $\{0,1,3\}$ run through the nonzero residues modulo seven exactly once. Hence any two distinct translates meet in exactly one element. Adjoining $\rho$ gives overlap two, with no shared triple, and Lemma~\ref{lem:closed} applies.
+\end{proof}
 
-Every $i\in U$ is the middle of its designated constraint. In any linear
-order, its first element cannot lie strictly between two other elements.
-Thus no order satisfies all seven. Theorem~\ref{thm:normal} rules out every
-binary level-1 network, including networks with multiple cycles.
+\begin{lemma}[Extremes]\label{lem:extreme}
+The first and last taxa of an order cannot be middles of satisfied constraints.
+\end{lemma}
+\begin{proof}
+A strictly intermediate label has both a predecessor and a successor.
 \end{proof}
 
 \begin{theorem}[Exact compatible-subset size]\label{thm:five}
@@ -247,73 +292,99 @@ attains five, and therefore gives an explicit maximizing eight-cycle with the
 anchor placed first.
 \end{theorem}
 \begin{proof}
-The first and last elements of any seven-element order are distinct. Each
-fails its own designated-middle constraint, so at most five constraints hold.
-The displayed order satisfies precisely the constraints with middles
-$1,2,3,4,5$. Theorem~\ref{thm:weighted} transfers the exact optimum to networks.
-The Lean upper-bound proof uses the two extremes and a finite-set cardinality
-bound, not an enumeration of all permutations. The witness is checked by
-finite reduction.
+Every label is the prescribed middle once. By Lemma~\ref{lem:extreme}, the distinct first and last labels fail their constraints. By Theorem~\ref{thm:normal} no network can display them all. The displayed order satisfies precisely the constraints with middles $1,2,3,4,5$. Use Theorem~\ref{thm:weighted} with unit weights.
 \end{proof}
 
-The example exposes a concrete limitation of extending the complete-data
-closure characterization: even thin, consistent, already-closed missing-data
-systems may be incompatible. It does not contradict the minimally dense
-hypothesis of \cite{HMSW18}. With only seven observed supports out of
-$\binom84=70$, the issue is missing data, without conflicting observations on
-an individual support.
+\section{No fixed premise bound suffices}
+The preceding example defeats the particular rules CL1, CL2 and CL3.
+Consider an arbitrary sound implication whose premises are observed quarnets and whose conclusion is either another quarnet on the declared taxa or a contradiction. Soundness means truth for every network displaying the premises. We show that even allowing \emph{all} such implications with a given premise bound does not suffice for detecting incompatibility by iterated inference. The conclusion language matters. Search over partial assignments with disjunctions is outside this restriction.
 
-\section{Formal scope and independent checks}
-The Lean library uses actual recursive leaf, fork, and ordered-cycle
-constructors, with minimum cycle arity, a repetition-free frontier, and exact
-leaf-set equality. Its display relation follows the structural restriction
-cases established in the graph dictionary. The frontier theorem is proved
-from those constructors; preservation is not assumed as a hypothesis.
-The full qnet closure definition includes the literal CL1--CL3 rules and all
-triangle-flag choices. It proves that, on cycle-only input, full rule closure
-is equivalent to CL3 closure.
+\subsection{Finite sparse families}
+A reduced color word has letters in $\{0,1,2\}$ and unequal adjacent letters. Fix a bound $k\ge3$. Call a family of involutions $s_0,s_1,s_2$ on a finite nonempty set $U$ safe if no nonempty reduced walk of length at most $2k$ returns to its start. A walk applies the involutions in the order of the letters.
 
-\begin{center}\small
-\begin{tabular}{>{\raggedright\arraybackslash}p{0.33\linewidth}>{\raggedright\arraybackslash}p{0.59\linewidth}}
-\toprule
-Result & Lean declarations or explicit boundary\\
-\midrule
-Theorem~\ref{thm:normal} & \texttt{displayed\_implies\_between},
-\texttt{singleCycle\_displays\_iff}, \texttt{single\_cycle\_normal\_form}\\
-Feasibility equivalence & \texttt{compatibility\_iff\_betweenness}\\
-Theorem~\ref{thm:weighted} & \texttt{networkScore\_le\_frontier},
-\texttt{singleCycle\_score}, \texttt{weighted\_threshold\_equivalence}\\
-Theorem~\ref{thm:closed} & \texttt{fano\_support\_injective},
-\texttt{fano\_support\_intersection}, \texttt{fano\_size},
-\texttt{fano\_all\_rules\_closed}, \texttt{fano\_no\_network}\\
-Theorem~\ref{thm:five} & \texttt{fano\_at\_most\_five},
-\texttt{fano\_witness\_five}, \texttt{fano\_exact\_maximum}, \texttt{fano\_network\_exact\_maximum}\\
-Raw graph dictionary & Paper proof; independently tested on literal graph restrictions\\
-NP-completeness & Paper reduction plus Opatrny's cited hardness theorem\\
-Subset dynamic program & Paper recurrence proof; Python implementation and independent exhaustive checks\\
-\bottomrule
-\end{tabular}
-\end{center}
+\begin{lemma}[Finite construction]\label{lem:girth}
+Safe involutions exist for every bound.
+\end{lemma}
+\begin{proof}
+Let $W$ be the finite set of reduced words of length at most $2k$, including the empty word. For color $i$, the permutation $f_i$ removes an initial $i$ if present. Otherwise it prepends $i$ if there is room, and fixes the word if there is none. These permutations are involutions. On the set $U$ of all permutations of $W$, put $s_i(e)=e\circ f_i$. A walk from $e$ with reduced word $i_1\ldots i_m$ of the allowed length ends at $e\circ f_{i_1}\circ\cdots\circ f_{i_m}$. On the empty word the value is $e(i_1\ldots i_m)$. For $m>0$ this differs from $e$ applied to the empty word.
+\end{proof}
 
-All mathematical statements in the numbered results are represented at the
-recursive-cactus/list level. The graph dictionary is the stated external
-interpretation boundary. No NP-completeness premise, abstract frontier
-oracle, assumed normal-form lemma, or external axiom is inserted into Lean.
-The Palomar Challenge reproduces shared definitions independently; Solution
-provides matching proof headers. Compilation, kernel verification, Comparator,
-and NanoDa have deliberately not been run. The code is a source-reviewed
-draft, not an accepted formal verification.
+Use $U$ both for non-anchor labels and for row indices. For $g\in U$ use
+\[
+ T_g=(s_0g,s_1g,s_2g),\qquad E_g=\{s_0g,s_1g,s_2g\}.
+\]
+The row is $q(T_g)$ and the middle is $s_1g$. Different colors at $g$ give distinct labels, or there would be a reduced return of length two.
+For $S\subseteq U$, a label of a row is private in $S$ if no other row of $S$ contains it.
 
-Independent checks build 240 raw binary cactus graphs and compare 15,120
-induced quarnets with the recursive predicate. They enumerate all 5,040 orders
-of the Fano instance, with 35,280 raw graph restrictions; the maximum is five,
-attained by 154 orders. All 6,720 ordered five-tuples of eight labels fail to
-activate CL3. The exact solver is compared with exhaustive enumeration and an
-independent branch-and-bound solver on 100 weighted instances. These checks
-support the model correspondence and implementation; the uniform arguments
-above are the mathematical proofs.
+\begin{lemma}[An exposed row]\label{lem:escape}
+For safe involutions, every nonempty set $S$ of at most $k$ rows contains a row with at least two private labels.
+\end{lemma}
+\begin{proof}
+Suppose instead that each row has at least two shared labels. Starting at a row $g$, choose a shared color $i$ and another row $h$ with $s_i g=s_j h$. The two colors differ since $s_i$ is injective. Thus the walk with letters $i,j$ takes $g$ to $h$. Continue at $h$ choosing a shared color different from the incoming color $j$. Repeating $|S|$ transitions gives a reduced walk of length $2|S|$ whose $|S|+1$ row visits are all in $S$. A repeated row gives a forbidden subwalk.
+\end{proof}
+
+\begin{lemma}[Private labels]\label{lem:private}
+Distinct rows share at most one non-anchor label. For $1\le |S|\le k$ the number of private labels in $S$ is at least $|S|+2$.
+\end{lemma}
+\begin{proof}
+Apply Lemma~\ref{lem:escape} to a pair for the first assertion. A singleton has three private labels. For larger $S$ remove the row in that lemma and use induction on the remainder. Restoring the row spoils at most one private label and contributes at least two new ones.
+\end{proof}
+
+\subsection{Changing an order while retaining the premises}
+Use distinct rational ranks on all non-anchor taxa. Call the ranks feasible for $S$ if the middle in each $T_g$, $g\in S$, lies strictly between its endpoints.
+
+\begin{lemma}[Ranks]\label{lem:rank}
+Sorting by feasible ranks gives an order satisfying all rows of $S$. For every triple the Betweenness test agrees with the strict rank test.
+\end{lemma}
+\begin{proof}
+The sorted order contains each label once. The restriction to a triple of distinct labels is the unique increasing sequence of those labels, so either orientation with the designated middle is detected by its rank inequalities. Repeated labels satisfy neither test.
+\end{proof}
+
+\begin{lemma}[Repair]\label{lem:repair}
+Every $S$ of size at most $k$ has feasible ranks. More generally, fix a set $Q$ of protected labels and a condition depending only on their ranks. To find feasible ranks satisfying this condition, it suffices to do so for every residual subfamily whose private labels are all in $Q$.
+\end{lemma}
+\begin{proof}
+Remove a row having a private label outside $Q$. Given feasible ranks for the smaller family, change only the private rank. A private middle can be placed strictly between the endpoints. A private endpoint can be placed on the side of the middle opposite the other endpoint. Each required interval contains infinitely many rational values, so avoid the finitely many occupied ones. This preserves every other row and all protected ranks. Induction proves the second assertion. Taking $Q$ empty, Lemma~\ref{lem:private} leaves only the empty residual family, for which arbitrary distinct ranks work.
+\end{proof}
+
+\begin{lemma}[Anchored consequences]\label{lem:anchor}
+If $|S|\le k$, an anchored cycle required in every satisfying linear order is one of the rows of $S$, up to reversal.
+\end{lemma}
+\begin{proof}
+For a proposed new row $q(a,b,c)$ protect $Q=\{a,b,c\}$ with the requirement that $b$ fail its middle test. By Lemmas~\ref{lem:repair} and~\ref{lem:private}, it suffices to handle an empty family or one row on $Q$. With no row place $b$ first. With one row, its prescribed middle must differ from $b$ since the proposed row is new. Take any ranks satisfying that row. Only one label can be strictly intermediate. Convert the repaired ranks to an order by Lemma~\ref{lem:rank}.
+\end{proof}
+
+To test a cycle $(a,b,c,d)$ omitting $\rho$, read the four labels in the circular order of a single cycle. They have the specified order up to reversal and rotation exactly when one of $b,d$ is strictly between $a,c$ in the linear order and the other is outside. Call this condition alternation.
+
+\begin{lemma}[Changing alternation]\label{lem:swap}
+Consider either a row on three protected labels and a free fourth label, or two rows whose private labels are precisely the four protected labels. There are feasible ranks realizing different circular orders of the protected labels, so any prescribed alternation can be avoided.
+\end{lemma}
+\begin{proof}
+In the first case, order the triple correctly and put the free label immediately before or immediately after the last endpoint. In the second, by Lemma~\ref{lem:private} and the private label count, the rows meet in one label $z$ outside the protected set. Put $z$ at rank zero. Write the private pair of the first row as $u,v$ and of the second as $x,y$. When $z$ is not a row's middle, name its private middle first in its pair.
+Assign $u,x$ the ranks $-2,-1$ in either order. If $z$ is the first row's middle give $v$ rank $2$, otherwise rank $-4$. Use $1$ and $-3$ respectively for $y$ in the second row. Both choices for $u,x$ satisfy the rows. In each construction a transposition of two adjacent protected labels changes the partition into opposite pairs, hence changes the circular order. Other labels can take arbitrary distinct unused ranks.
+\end{proof}
+
+\begin{lemma}[Unanchored consequences]\label{lem:unanchored}
+For $|S|\le k$ every proposed four-cycle omitting the anchor fails in some satisfying order.
+\end{lemma}
+\begin{proof}
+Protect the four queried labels with the condition that alternation fails. Lemmas~\ref{lem:repair} and~\ref{lem:private} reduce the problem to at most two rows. For the empty family choose any other circular order. A single remaining row uses only protected labels. With two remaining rows, all four protected labels must be private, and there can be no others. Apply Lemma~\ref{lem:swap} and then Lemma~\ref{lem:rank}.
+\end{proof}
+
+\begin{theorem}[Bounded-rule obstruction]\label{thm:barrier}
+For every $k\ge3$ there is a thin, consistent, incompatible family of anchored cycles on more than $k$ non-anchor labels, with every subfamily of at most $k$ rows compatible and having no quarnet consequences beyond itself. The family is closed under every sound implication of the specified form with at most $k$ premises.
+\end{theorem}
+\begin{proof}
+Use the finite construction in Lemma~\ref{lem:girth}. We must have $|U|>k$, or Lemma~\ref{lem:private} on all rows would give more private labels than labels. Pairwise overlaps including the anchor have size at most two, so supports are distinct, consistency holds and the published rules give nothing by Lemma~\ref{lem:closed}. Every label is the prescribed middle of a row since $s_1$ is an involution. Theorem~\ref{thm:normal} and Lemma~\ref{lem:extreme} therefore rule out a network displaying the full family.
+
+For at most $k$ premises, Lemmas~\ref{lem:repair} and~\ref{lem:rank} supply an order and Theorem~\ref{thm:normal} supplies its single cycle. Such a cycle displays no cut quarnet. By Lemmas~\ref{lem:anchor} and~\ref{lem:unanchored} each additional proposed cycle fails in at least one such order. No sound implication can supply the first new row or a contradiction. Iteration therefore leaves the input unchanged.
+\end{proof}
+
+\paragraph{Scope of the formalization.}
+The dense-table solver, closure identities, cactus normal form, weighted recurrence, Fano obstruction and unbounded family use finite Lean objects. The bridge to arbitrary undirected graphs for the solver uses the published dense characterization. The rooted-cactus interpretation, suppression of unoccupied ports, circular interpretation of alternation, reduction from the published NP-completeness theorem, implementation costs and Python refinements are paper arguments. The supplied tests compare the algorithms with direct graph restrictions and with executable Lean computations.
 
 \begin{thebibliography}{9}
+\raggedright
 \bibitem{HMSW18} K. T. Huber, V. Moulton, C. Semple and T. Wu.
 Quarnet inference rules for level-1 networks.
 \emph{Bulletin of Mathematical Biology} 80 (2018), 2137--2153.
@@ -321,5 +392,9 @@ Quarnet inference rules for level-1 networks.
 \bibitem{Opatrny79} J. Opatrny.
 Total ordering problem. \emph{SIAM Journal on Computing} 8 (1979), 111--114.
 \href{https://doi.org/10.1137/0208008}{doi:10.1137/0208008}.
+\bibitem{BS95} D. Bryant and M. Steel.
+Extension operations on sets of leaf-labeled trees.
+\emph{Advances in Applied Mathematics} 16 (1995), 425--453.
+\href{https://doi.org/10.1006/aama.1995.1020}{doi:10.1006/aama.1995.1020}.
 \end{thebibliography}
 \end{document}

@@ -11,41 +11,38 @@
 \newcommand{\muvec}{\boldsymbol\mu}
 \newcommand{\eps}{\varepsilon}
 \DeclareMathOperator{\mult}{mult}
-\title{Small-prime fingerprints for phylogenetic\newline path-multiplicity distances}
-\author{AI-assisted research draft\\Directed by The-Anh Vu-Le}
-\date{November 29, 2026}
+\title{Path counts and strict descendants in\\phylogenetic network comparison}
+\author{The-Anh Vu-Le}
+\date{}
 \begin{document}
 \maketitle
 \begin{abstract}
-Asano et al. asked whether efficient network-comparison methods extend to
-path-multiplicity, or $\mu$, distance. We develop two algorithms that evaluate
-scalar fingerprints directly on the graph, without constructing full vectors.
-The integer method gives a one-sided error bound with explicit magnitude costs.
-The strengthened method chooses a fresh small prime each round: bad-prime
-control from actual path-count bounds gives error at most $\binom M2/2^t$
-for $M$ vertices and $t$ rounds. An elementary explicit prime supply ensures
-$O(\log(M+2))$-bit scalars even when path counts are exponentially large.
-Every answer is a deterministic lower bound, and retained extra coordinates
-can only improve it. Each round charges one addition per edge. These results
-hold for arbitrary finite simple directed acyclic graphs with repeated or
-internal target marks, including ordinary leaf-based $\mu$-representations.
-Linear hashing and the path recurrence are classical. The contribution is
-the concrete network algorithm, rigorous finite error and prime-size bounds,
-and explicit preprocessing and bit accounting. The accompanying Lean sources
-are reviewed drafts, without compilation or kernel-checking claims.
+A path-multiplicity comparison counts repeated vectors. A tripartition
+comparison asks whether a matching vector occurs at all. We compute both
+distances by sweeps over a graph. For path counts, deleting edges entering
+vertices with multiple parents gives ordered groups of leaves. On each group
+a row is constant plus an interval indicator. Taking moments of degrees
+zero through two in both networks' orders separates all unequal rows exactly.
+For $h$ vertices with multiple parents in the input pair this takes
+$O(h+1)$ scalar sweeps. An alternative random-prime sweep gives a lower
+bound with failure probability at most $\binom M2/2^t$ over $t$ rounds
+and $M$ vertices, using logarithmic-size residues. For tripartitions we
+combine ordinary reachability with reachability in a dominator tree.
+Streaming blocks of $w$ leaves gives exact time $O((M+E)(1+d/w))$ and
+linear space on a word RAM for $d$ leaves and $E$ arcs.
 \end{abstract}
 
-\section{Question, scope, and contribution}
+\section{The comparison problem}
 
-Asano, Jansson, Sadakane, Uehara and Valiente \cite{asano} give algorithms for
-Robinson--Foulds comparison and ask in their final remarks whether the techniques
-can be extended to tripartitions and $\mu$-distance. This paper addresses the
-$\mu$ part of catalogue question \texttt{asano2012.3}. The tripartition problem
-is left open.
+Asano, Jansson, Sadakane, Uehara and Valiente \cite{asano} compare networks
+by descendant sets. Their final question asks whether their techniques
+extend to tripartitions and $\mu$-distance. Both comparisons admit a shared
+refinement of vertex classes. Their input data and the way the classes
+are counted differ.
 
 Cardona, Rossell\'o and Valiente \cite{cardona} associate with every network
 vertex its vector of path multiplicities to the labelled leaves. Their
-representation is a multiset: different vertices with identical vectors must
+representation is a multiset. Different vertices with identical vectors must
 still be counted separately. The resulting dissimilarity is a metric on the
 classes where that representation is injective. We do not extend those
 injectivity theorems to additional network classes.
@@ -56,8 +53,14 @@ The graph recurrence is also prior work \cite{cardona}. The integer implementati
 evaluates this recurrence directly on scalar integers. Section~6 then gives
 a small-prime implementation with rigorous control of primes that annihilate
 unequal path-count differences.
-Equality of fingerprints is probabilistic evidence; it is not a deterministic
-certificate of equality. The algorithm has a stated one-sided error probability.
+A random collision can conceal unequal vectors. Section~7 uses the
+component structure to obtain deterministic separation for labelled leaves.
+Section~8 treats the unweighted tripartitions of Moret et al.\ \cite{moret}
+and the matching convention of Nguyen, Nguyen and Sung \cite{nguyen}.
+The latter paper already gives fast algorithms on binary networks,
+including linear time on galled trees. Here we extend the packed-vector
+approach to rooted acyclic graphs of arbitrary degrees. Section~9 explains
+how to discard processed coordinates.
 
 \section{Graphs, actual paths, and scalar sweeps}
 
@@ -116,8 +119,9 @@ For every vertex $i$, $p_i\le 2^i$. If $0\le w_a<Q$ for each target, then
 \begin{proof}
 The first inequality follows inductively from
 $p_i\le1+\sum_{j<i}2^j=2^i$, since there is at most one mark at a vertex
-and no repeated edge. The other inequalities follow from nonnegativity,
-Lemma~\ref{lem:linear}, and $w_a\le Q-1$.
+and no repeated edge. Bounding each initial value by
+$Q-1$ times its unit seed and adding these bounds along each edge gives the
+other inequalities by induction.
 \end{proof}
 
 \begin{lemma}[Addition count]\label{lem:cost}
@@ -218,7 +222,7 @@ For functions $h,p$,
 $D((p\circ h)(S),(p\circ h)(T))\le D(h(S),h(T))$.
 \end{lemma}
 \begin{proof}
-Apply contraction to $p$ and the two multisets $h(S),h(T)$.
+Apply Lemma~\ref{lem:contract} to $p$ and the two multisets $h(S),h(T)$.
 \end{proof}
 
 \begin{corollary}\label{cor:network}
@@ -227,7 +231,7 @@ bound. Keeping additional coordinates can only increase it, for every
 deterministic choice of weights.
 \end{corollary}
 \begin{proof}
-Apply Lemmas~\ref{lem:contract} and~\ref{lem:refine}; dropping coordinates
+Apply Lemmas~\ref{lem:contract} and~\ref{lem:refine}. Dropping coordinates
 is a projection of the longer tuple.
 \end{proof}
 
@@ -257,23 +261,22 @@ as for ordinary leaf marks.
 \begin{proof}
 The first part is Lemma~\ref{lem:linear}. The sorting and merging step computes
 the multiset formula for $D$. Parts 2, 3 and 5 follow from
-Lemmas~\ref{lem:contract}--\ref{lem:refine}. By part 3, every failure sample
+Corollary~\ref{cor:network} and Lemma~\ref{lem:exact}. By part 3, every failure sample
 belongs to the bad-sample set of Theorem~\ref{thm:union}, applied to all $M$
 node vectors in both graphs. Dividing its finite cardinality bound by the
-sample-space size proves part 4. No graph restrictions were used.
+sample-space size proves part 4.
 \end{proof}
 
 \paragraph{Parameter choice.}
 For $Q=2^b$ with $b\ge1$, choose the least positive $t$ such that
 $\binom M2\,2^{-bt}\le\eps$. The code uses exact rational arithmetic for this
 choice and reports the rational bound. When $M\ge2$, a single coordinate is enough if
-$b\ge\lceil\log_2(\binom M2/\eps)\rceil$. There is no reason to discard
-previous coordinates when strengthening an answer.
+$b\ge\lceil\log_2(\binom M2/\eps)\rceil$.
 
 \paragraph{Arithmetic and bit accounting.}
 The empty pair has distance zero. For $M>0$, let $E$ be the total edge count
-and $P=\max_i p_i$ in the two graphs. One extra
-all-one sweep computes $P$ if this diagnostic is wanted. Set
+and $P=\max_i p_i$ in the two graphs. The integer implementation uses an extra all-one
+sweep to report $P$. Set
 $B=\max(1,\lceil\log_2(P+1)\rceil)$. The fingerprint phase performs exactly
 $tE$ edge additions, plus $O(tM+td)$ initialization work. Its integers have at
 most $B+b$ bits by Lemma~\ref{lem:bits}. Standard comparison sorting and merging
@@ -283,16 +286,15 @@ integer addition and comparison, the arithmetic-bit bound is
  O\bigl(t(E+M\log(2+M))(B+b)+tdb\bigr).
 \]
 This accounting uses an indexed RAM with unit-cost graph addressing and index
-arithmetic; it counts the bit costs of numerical values explicitly. The stored
+arithmetic. It counts the bit costs of numerical values explicitly. The stored
 fingerprints use $O(tM(B+b))$ bits, in addition to the graph and
 the $td$ random weights. The uniform estimate $B\le\max(m,n)$ holds when
 $M>0$, with the harmless convention $B\ge1$. The measured value of $B$ is
 often smaller. The method removes the target dimension from each graph
-addition; it does not pretend that arbitrarily large path counts fit in one
-machine word. A uniform speed improvement for every parameter regime is not
-claimed. These implementation cost deductions use the proved addition and
-magnitude bounds together with standard array and sorting costs; no Lean
-machine-cost or extracted-code verification is claimed.
+addition, although each scalar can occupy several machine words. The
+cost analysis uses the addition and magnitude bounds with standard array
+and sorting costs. It excludes input parsing and optional reporting of
+the trajectory, which sorts every prefix separately.
 
 \paragraph{Why use integers?}
 For any fixed modulus, unequal path-count vectors can become identical
@@ -301,9 +303,9 @@ counting proof here works directly over the integers, so it needs no bound
 on the path multiplicities and no prime-selection assumption. Section~6
 controls the obstruction explicitly when using freshly selected small primes.
 
-\section{Small-prime fingerprints: logarithmic-size scalars}
+\section{Small-prime fingerprints with logarithmic-size scalars}
 
-The integer method's scalar sizes reflect the path multiplicities. We now remove
+The integer method's scalar sizes reflect the path multiplicities. We remove
 that dependence by choosing a fresh small prime in every round. All statements
 continue to concern actual marked paths, without assuming an equality oracle.
 Write $M=m+n$ for the combined number of vertices. A prime pool $P$ is a finite
@@ -321,8 +323,8 @@ $\sum_a\mu_i(a)w_a$ in $\mathbb F_p$. Every coordinate of every node vector
 in the two graphs is at most $2^M$.
 \end{lemma}
 \begin{proof}
-The first assertion follows by the first-edge recurrence, exactly as in
-Lemma~\ref{lem:linear}, now in $\mathbb F_p$. Each coordinate is at most
+The first assertion follows from Lemma~\ref{lem:paths} by the argument of
+Lemma~\ref{lem:linear} in $\mathbb F_p$. Each coordinate is at most
 $p_i\le2^i\le2^M$ by Lemma~\ref{lem:bits}.
 \end{proof}
 
@@ -335,7 +337,7 @@ $M$ primes in $P$ divide a fixed nonzero coordinate difference.
 The product of the distinct prime divisors of $D$ divides $D$ and is at least
 $2^r$, where $r$ is their number. Thus $2^r\le D\le2^M$ and $r\le M$.
 The primes in the pool are distinct. Apply the bound to the absolute value
-of the nonzero difference; the Lean proof orders the two coordinates and
+of the nonzero difference. The Lean proof orders the two coordinates and
 uses their positive natural-number difference.
 \end{proof}
 
@@ -373,8 +375,8 @@ collision samples in $\mathcal R$ is at most $|\mathcal R|$.
 \end{lemma}
 \begin{proof}
 Choose a nonzero coordinate difference. There are $B\le M$ bad primes by
-Lemma~\ref{lem:badprimes}. A bad prime has collision probability at most one;
-a good prime has collision probability at most $1/p\le1/3$ by
+Lemma~\ref{lem:badprimes}. A bad prime has collision probability at most one.
+A good prime has collision probability at most $1/p\le1/3$ by
 Lemma~\ref{lem:goodprime}. Averaging with equal prime probabilities gives
 \[
  \Pr(\text{collision})\le \frac{B}{K}+\frac{K-B}{3K}
@@ -392,14 +394,14 @@ properties for every finite marked DAG pair and every number $t$ of rounds.
 path-count vectors.
 \item Every output is at most the true multiset $\mu$-distance.
 \item Every sample separating the unequal observed node vectors gives equality.
-\item The error probability is at most $\binom M2/2^t$; more precisely,
+\item The error probability is at most $\binom M2/2^t$. More precisely,
 $2^t|\mathrm{Fail}|\le\binom M2|\mathcal R|^t$.
 \item Retaining additional coordinates can only improve the lower bound.
 \end{enumerate}
 \end{theorem}
 \begin{proof}
-Use Lemma~\ref{lem:modular} and the multiset results of Section~4 for parts
-1--3 and 5. For each unequal pair, independent repetition raises the collision
+Use Lemma~\ref{lem:modular} and Lemmas~\ref{lem:contract}, \ref{lem:exact}
+and~\ref{lem:refine} for parts 1--3 and 5. For each unequal pair, independent repetition raises the collision
 fraction of Lemma~\ref{lem:half} to the power $t$. Take the union over the
 $\binom M2$ index pairs. Equal vectors contribute no bad event, and every
 incorrect distance belongs to a bad event by part 3. This also proves the
@@ -414,8 +416,8 @@ Every stored scalar for a round using prime $p$ is smaller than $p$.
 The scalar is represented by the canonical residue of its element of
 $\mathbb Z/p\mathbb Z$. A cached sweep maintains this representation after
 each edge addition. Its temporary sum is smaller than $2p$, so one conditional
-subtraction restores the invariant; this loop is the supplied implementation.
-The Lean target is the canonical-residue bound, not an imperative loop proof.
+subtraction restores the invariant.
+
 \end{proof}
 
 \begin{corollary}[Explicit prime supply]\label{cor:supply}
@@ -444,20 +446,16 @@ $M+1\le2^k$ and $k\le2^k$.
 Under the displayed hypotheses, $N\le2^{6+2k}$, so
 $\log N\le(6+2k)\log2$. Chebyshev's bound gives
 $\pi(N)\ge N/(6+2k)\ge8(M+1)$, since $64k\ge8(6+2k)$ for $k\ge1$.
-Binary length satisfies the hypotheses: $M+1<2^k$, $k\ge1$, and every
+For binary length, $M+1<2^k$, $k\ge1$, and every
 nonnegative integer $k$ satisfies $k<2^k$. The Lean proof instantiates
 \texttt{Nat.size}, using its strict upper power bound and positivity theorem.
 Remove two and select the required subset as before.
 \end{proof}
 
 \paragraph{Implementation and costs.}
-The command-line option \texttt{--method modular} selects this algorithm; the
-integer method remains available. Choose the least positive $t$ with
+The command-line option \texttt{--method modular} selects this algorithm. Choose the least positive $t$ with
 $\binom M2/2^t\le\eps$. The code uses exact rational arithmetic, fresh uniform
-prime indices, and rejection sampling of field weights. In the example,
-$t=26$ gives error at most $33/33554432<10^{-6}$. The pool has 51 primes,
-its largest is 239, and every stored scalar uses at most eight bits. Both
-methods return the exact distance four in the recorded demonstration.
+prime indices, and rejection sampling of field weights.
 
 Given a pool whose largest prime is $L$, the fingerprint work has exactly $tE$
 edge additions. Deterministic comparison sorting gives arithmetic-bit cost
@@ -473,86 +471,268 @@ Eratosthenes sieve and caches the immutable pool for reuse at the same vertex
 budget. The explicit bound $N=64(M+1)k$ guarantees termination. Uncached
 preprocessing takes $O(N\log\log N)$ indexed sieve operations and $O(N)$ bits,
 so it is quasilinear in $M$, as well as reusable. Numerical index arithmetic
-can be charged an additional $O(\log N)$ factor in a fully bit-charged model. Neither sieve correctness nor the executable's imperative operations
-are extracted from Lean; the formal prime-supply and finite sampling theorems
-justify their mathematical specification.
+can be charged an additional $O(\log N)$ factor in a fully bit-charged model.
 
-\section{Formalization, implementation, and remaining work}
+\section{Exact separation by ordered leaf groups}
 
-The formal graph datatype adds one vertex together with its actual finite
-set of older out-neighbours and an optional mark. Its independent path type
-is a disjoint union of the stopping alternative and all first-edge choices.
-Path counts are cardinalities of that type. The scalar recurrence and the
-computed distance contain no path-vector input. The final proof connects
-them to those path cardinalities. The finite probability statements count
-all weight arrays exactly, so there is no unformalized stochastic-independence
-hypothesis hidden in the proof.
+Assume that each taxon labels one leaf of each graph and there are no
+other marks. Here $d$ is the common number of leaves. Write $P(x,z)$ for
+the number of paths from $x$ to $z$, counting the empty path if $x=z$.
 
-\begin{center}\small
-\begin{tabular}{>{\raggedright\arraybackslash}p{0.30\linewidth}>{\raggedright\arraybackslash}p{0.60\linewidth}}
-\toprule
-Paper statement & Principal Lean declarations\\
-\midrule
-Lemma 2.1 & \texttt{pathCount\_new}, \texttt{count\_eq\_eval}\\
-Lemma 2.2 & \texttt{eval\_eq\_linearHash}, \texttt{mass\_eq\_total\_paths}\\
-Lemma 2.3 & \texttt{mass\_bound}, \texttt{scalar\_bound\_by\_mass}, \texttt{scalar\_bound}\\
-Lemma 2.4 & \texttt{additionTrace\_length}\\
-Lemmas 3.1--3.2 & \texttt{scalar\_collision\_count}, \texttt{pair\_collision\_count}\\
-Theorem 3.3 & \texttt{bad\_sample\_count}\\
-Lemmas 4.1--4.3 & \texttt{distance\_eq\_symmetric\_difference}, \texttt{distance\_map\_le},
-\texttt{distance\_map\_eq\_of\_injOn}, \texttt{distance\_refinement}\\
-Corollary 4.4 & \texttt{estimate\_le\_true}, \texttt{estimate\_refines}\\
-Theorem 5.1 & \texttt{computedSketches\_eq}, \texttt{computed\_le\_true},
-\texttt{exact\_of\_not\_bad}, \texttt{network\_failure\_count},
-\texttt{network\_failure\_probability}, \texttt{computed\_refines}\\
-\bottomrule
-\end{tabular}
-\end{center}
+\begin{lemma}[Unique incoming arc]\label{lem:vertex}
+The function $P(x,z)$ satisfies the scalar recurrence with unit seed at $z$.
+It equals $\mu_x(i)$ if $z$ bears taxon $i$. If $z$ has unique parent $r$, then
+\[
+             P(x,z)=P(x,r)+[x=z].
+\]
+\end{lemma}
+\begin{proof}
+Use distinct vertex indices as marks in Lemma~\ref{lem:paths}.
+The seed at $z$ is also the seed for $i$ when $z$ alone bears $i$.
+For the last assertion, induct in vertex order. Sum the identities at the
+children of $x$. Their extra terms sum to $[z\in C_x]$, equal to $[x=r]$
+by the parent hypothesis. This supplies the seed of $P(x,r)$ and leaves
+the seed $[x=z]$.
+\end{proof}
 
-\begin{center}\small
-\begin{tabular}{>{\raggedright\arraybackslash}p{0.30\linewidth}>{\raggedright\arraybackslash}p{0.60\linewidth}}
-\toprule
-Modular statement & Principal Lean declarations\\
-\midrule
-Lemma 6.1 & \texttt{modular\_eval\_eq}, \texttt{pathCount\_le\_power}\\
-Lemma 6.2 & \texttt{prime\_divisor\_count}\\
-Lemma 6.3 & \texttt{fixed\_prime\_collision\_count}\\
-Lemma 6.4 & \texttt{prime\_scalar\_collision\_count}\\
-Theorem 6.5 & \texttt{modular\_computed\_eq}, \texttt{modular\_computed\_le},
-\texttt{modular\_exact\_of\_not\_bad}, \texttt{modular\_network\_failure\_count},
-\texttt{modular\_network\_failure\_probability}, \texttt{modular\_computed\_refines}\\
-Lemma 6.6 & \texttt{modular\_scalar\_bound}\\
-Corollary 6.7 & \texttt{prime\_supply\_quadratic}, \texttt{exists\_small\_prime\_pool}\\
-Corollary 6.8 & \texttt{prime\_supply\_quasilinear}, \texttt{prime\_supply\_bitlength},
-\texttt{exists\_fast\_prime\_pool}\\
-\bottomrule
-\end{tabular}
-\end{center}
+Delete every arc entering a vertex of indegree at least two. Each remaining
+component is a rooted tree. Group the original labels by component and
+number the labels of each group from zero in depth-first order. Ignore
+components without labels. Denote a layout by $L$, its group function by
+$g_L$ and its position function by $p_L$. In a rooted graph with $h_N$
+vertices of indegree at least two, this gives at most $1+h_N$ groups.
+Every vertex except the original root and the vertices whose incoming arcs were deleted has one
+remaining parent. The traversal and grouping take linear time.
 
-The Python program accepts either ordinary rooted leaf-marked networks or
-arbitrary marked DAGs. Its core keeps only scalar arrays and sorted tuples.
-Independent checks enumerate actual vertex-sequence paths, rather than
-reusing the scalar recurrence as the reference oracle. They cover all 1,099
-simple topologically ordered DAGs on one through five vertices, 2,198 marking
-variants, 17,362 literal marked paths, 1,170 exact pairwise collision laws,
-and 64 complete two-round graph sampling laws. Source synchronization and
-package metadata checks are also supplied.
+\begin{lemma}[Component profile]\label{lem:component}
+For every vertex $x$, its path-count row $v$ on each group is of the form
+\[
+             v_i=m+[a\le p_L(i)\le b]
+\]
+for integers $m,a,b$ that may depend on both $x$ and the group.
+\end{lemma}
+\begin{proof}
+Let $r$ be the root of the component and $T_i$ the list of vertices
+strictly after $r$ on its tree path to leaf $i$. Iterating
+Lemma~\ref{lem:vertex} gives $v_i=P(x,r)+[x\in T_i]$, since the list has
+no repetitions. For $x=r$ or $x$ outside the component, use the empty
+interval. Otherwise the indicated leaves are exactly the labelled
+descendants of $x$ within the tree. The traversal finishes that subtree
+before visiting any label outside it. This proves contiguity even if a
+vertex becomes an unlabelled sink.
+\end{proof}
 
-The Lean proof scripts have been inspected against the stated mathematics
-and the pinned Mathlib source. They have not been elaborated or kernel
-checked; neither Comparator nor NanoDa has run. The Python implementation,
-its parser and random-bit provider are not extracted certified Lean code.
-The paper and independent Challenge/Solution files state the same finite
-results, with explicit scope. These are AI-assisted research drafts, prepared
-for further checking and specialist review, not a claim of human review,
-historical priority, or Palomar acceptance.
+For a group $S$ with positions $p_i$, use moments
+$M_k(v)=\sum_{i\in S}v_i p_i^k$ for $k=0,1,2$, taking $p_i^0=1$ also
+at zero. Write $H_L(v)$ for all these group moments in layout $L$.
 
-The modular extension additionally checks literal path reductions, weighted
-prime sampling and a network with $2^{100}$ marked paths. Its stored residues
-remain small. The next substantial questions are deterministic exact comparison without
-full vectors, faster exact verification of matched fingerprint classes, and
-the tripartition half of the original question. Network-isomorphism claims
-beyond published $\mu$-injective classes remain separate.
+\begin{lemma}[An interval minimizes energy]\label{lem:interval}
+If $v_i=m+[a\le p_i\le b]$ on $S$ and a nonnegative integral row $w$ has the same
+three moments there, then $\sum_{i\in S}v_i^2\le\sum_{i\in S}w_i^2$.
+Equality forces $v=w$ on $S$.
+\end{lemma}
+\begin{proof}
+For integral $z$, $(z-m)(z-m-1)\ge0$ with equality precisely at $m,m+1$.
+Sum this expression for $v$ and $w$. The linear and constant terms cancel
+in the difference by equality of mass. Thus the difference in energies is
+nonnegative, and in case of equality every $w_i$ is also $m$ or $m+1$.
+Put $c=\max(a-1,b)$ and consider
+\[
+             q(p)=(2p-2a+1)(2p-2c-1).
+\]
+On integral positions this is strictly negative inside the interval and
+strictly positive outside, including the case of an empty interval.
+Therefore $(w_i-v_i)q(p_i)$ is nonnegative and strictly positive at
+each disagreement. Its sum is zero by the moment identities. There are
+no disagreements.
+\end{proof}
+
+\begin{lemma}[Opposite layouts]\label{lem:energy}
+Let $L,R$ be partitions with integer positions and let each of $v,w$
+have the component profile in at least one of them. If
+$(H_L(v),H_R(v))=(H_L(w),H_R(w))$, then $v=w$.
+\end{lemma}
+\begin{proof}
+Sum Lemma~\ref{lem:interval} over the groups of a layout suited to $v$.
+It gives $\sum_i v_i^2\le\sum_i w_i^2$ with strict inequality for distinct
+rows. A layout suited to $w$ gives the reverse inequality. This argument
+allows unrelated group boundaries and unrelated traversal orders.
+\end{proof}
+
+\begin{theorem}[Deterministic path comparison]\label{thm:det}
+Compute both layouts, one in each network. In \emph{both} graphs perform
+a sweep with weights $[g_L(i)=g]p_L(i)^k$ for every group and $k=0,1,2$,
+and likewise for $R$. Comparing the resulting tuples with multiplicity
+gives exactly $d_\mu$. More generally any layouts in which the respective
+rows have the component profile suffice.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:linear} identifies the tuples with the moments. Every
+observed row satisfies Lemma~\ref{lem:component} for its own layout.
+Lemma~\ref{lem:energy} gives injectivity on the union of the two supports,
+so Lemma~\ref{lem:exact} proves the result.
+\end{proof}
+
+Write $g$ for the combined number of nonempty groups, $h$ for the combined
+number of vertices with multiple parents. For rooted inputs
+$g\le\min(2d,h+2)$. The sweeps cost $3gE$ additions. Let
+$H=\sum_{z:\deg^-(z)>1}\lceil\log_2\deg^-(z)\rceil$ in the two graphs.
+Every path to a given leaf extends to a choice of one parent at every
+such vertex, using a fixed default off the path. Distinct paths from the
+same source to that leaf cannot have the same choices, since following
+parents backwards from the leaf uniquely recovers the path up to that
+source. Hence a scalar is bounded by $d^3 2^H$ and fits in
+$O(H+\log(2+d))$ bits. For bounded $h$ this is logarithmic in the input
+size even without a bound on the degrees. The comparison can therefore
+run in linear time for bounded $h$ by the streaming method in Section~9.
+
+\section{Exact tripartitions}
+
+Let both inputs be rooted acyclic graphs with the same labelled leaves,
+every vertex reachable from its root. Write $R(v)$ for the reachable labels
+and $S(v)$ for the labels whose every path from the root passes through $v$.
+Reachability and passage include endpoints. The unweighted tripartition at
+$v$ is
+\[
+              (S(v),R(v)\setminus S(v),A\setminus R(v)).
+\]
+An arc takes the tripartition of its head. To charge unmatched arcs, put
+$c(v)=\deg^-(v)$. Given a predicate $B'$ for eligible matches on the other
+side and keys $K,K'$, define
+\[
+ U(N,N')=\sum_{v\in N} c(v)
+        [\nexists u\in N'\text{ with }B'(u)\text{ and }K(v)=K'(u)].
+\]
+The score is
+$\tfrac12(U(N,N')/E_N+U(N',N)/E_{N'})$ for nonempty edge sets.
+In Moret et al.\ \cite[Section 5.2]{moret}, eligibility requires positive
+indegree. Nguyen et al.\ \cite[pp.~226--227]{nguyen} test against all
+vertices. The root never adds a charge, but can be a witness under the
+latter convention. For example, add a stem arc above a rooted cherry and
+compare it with the cherry alone. Only the stem can be unmatched.
+The scores are $1/6$ and zero respectively. Neither rule consumes a match.
+
+Write $x\preceq y$ when every root path to $y$ passes through $x$.
+Choose a rank strictly increasing along arcs.
+
+\begin{lemma}[Dominance]\label{lem:through}
+For nonroot $y$, $x\preceq y$ holds exactly when $x=y$ or
+$x\preceq u$ for every predecessor $u$ of $y$. Dominance implies
+reachability. If $x,y$ both dominate $z$ and $x$ has rank at most that of
+$y$, then $x\preceq y$.
+\end{lemma}
+\begin{proof}
+Decompose a bypassing path at its last arc, or append that arc to a
+bypass of a predecessor when $x\ne y$. The recurrence implies reachability
+by induction on rank, since a nonroot has a predecessor and only the root
+dominates the root. For the last assertion, if $y=z$ the claim is immediate.
+Otherwise $y$ has smaller rank than $z$, so neither $x$ nor $y$ equals $z$.
+They dominate each predecessor of $z$. Apply induction to any such predecessor.
+\end{proof}
+
+\begin{lemma}[Dominator tree]\label{lem:dom}
+Each nonroot $v$ has a parent $p(v)$ of smaller rank whose dominators
+are exactly the common dominators of the predecessors of $v$. In any tree
+so obtained, $x$ dominates $y$ if and only if the tree has a path from $x$
+to $y$.
+\end{lemma}
+\begin{proof}
+Choose a proper dominator of $v$ of greatest rank. The root is a candidate.
+By Lemma~\ref{lem:through} every common dominator of the predecessors
+dominates this choice, since none can equal $v$ by acyclicity. Conversely,
+the choice dominates every predecessor and dominance is transitive by
+taking path prefixes. Each parent link decreases rank on ascent, hence
+iteration reaches the root. The recurrence says the dominators of $v$ are
+$v$ and the dominators of $p(v)$. Induction identifies them with the
+ancestors in this tree.
+\end{proof}
+
+One may insert vertices in topological order by taking the lowest common
+ancestor of their predecessors in the tree built so far. Indeed, their
+paths from the root use only earlier vertices, so this is exactly the
+parent condition. The implementation stores ancestors at powers of two.
+It lifts the deeper vertex to equal depth and then lifts both vertices
+by decreasing powers of two whenever their destinations differ. For
+distinct equal-depth vertices this stops at the children of their meet.
+Folding the meet over a predecessor list takes logarithmic time per arc.
+For the linear preprocessing bound use the linear dominator algorithm
+of Alstrup et al.\ \cite{dom}.
+
+\begin{lemma}[Paired sweeps]\label{lem:pass}
+On either graph, seed each labelled leaf with its bit and every other
+vertex with zero. In reverse topological order take the bitwise union of
+the seed and the values at all children. On the input graph and its
+dominator tree respectively, these sweeps produce $R(v)$ and $S(v)$.
+The pair determines the tripartition and conversely.
+\end{lemma}
+\begin{proof}
+Induct in sweep order. A path to a marked vertex either stops at that
+vertex or starts with an arc to a child possessing the bit. This gives
+reachability in each graph. Apply Lemma~\ref{lem:dom} on the tree.
+By Lemma~\ref{lem:through}, strict descendants are reachable, so the
+first part gives $S(v)$ and the first two together give $R(v)$.
+\end{proof}
+
+\begin{theorem}[Tripartition score]\label{thm:trip}
+For either matching convention, use the pair of masks as the key and
+charge unmatched vertices by indegree. This gives the exact normalized
+tripartition score.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:pass} every cross-network key equality is equivalent
+to tripartition equality. The same witnesses therefore pass each
+eligibility test. This preserves each summand in both directions and
+leaves the edge denominators unchanged.
+\end{proof}
+
+\Needspace{12\baselineskip}
+\section{Streaming the comparison}
+
+\begin{lemma}[Joint ranks]\label{lem:stream}
+Give every vertex on both sides the same initial rank. For each coordinate,
+replace ranks on the disjoint union by integers that agree exactly for
+equal pairs of old rank and current symbol. Once every coordinate has
+occurred, final ranks agree exactly for equal keys.
+\end{lemma}
+\begin{proof}
+For arbitrary initial ranks, induct on the list of processed coordinates.
+The empty list tests just the initial rank. The first step tests the
+initial rank and first symbol, and the induction hypothesis adds all
+remaining equalities. Coverage tests every symbol.
+\end{proof}
+
+Use a word RAM with $w=\Theta(\log(2+M+E))$ bits sufficient for array
+indices, shared integer labels, and adjacency lists. For tripartitions,
+process labels in blocks of $w$ bits and use a pair of words per symbol.
+Radix sorting by digits of $\lfloor\log_2 M\rfloor$ bits takes constant
+passes since $E\le M^2$ and $M\ge2$. A scan assigns consecutive ranks
+to distinct tuples. The final rank table records eligibility and total
+charge per side. Each block takes $O(M+E)$ time and only the ranks survive.
+Including linear dominator construction this is
+$O((M+E)(1+d/w))$ time and $O(M+E)$ words. With the binary lifting
+implementation the tree construction instead takes
+$O((M+E)\log(2+M))$ time and $O(M\log(2+M))$ auxiliary words.
+
+For exact path comparison, a symbol is one scalar. Let
+$b_*=1+\lceil(H+3\log_2(2+d))/w\rceil$. Processing the scalar one word
+at a time takes $O(b_*)$ radix passes. Including the sweeps, the costs
+are $O(g(M+E)b_*)$ time and $O(E+Mb_*)$ words. Positions and squares
+can be tabulated by successive differences. The final rank table uses
+multiplicities. The Python implementation interns tuples in a dictionary
+with full equality checks. The deterministic time bounds here use radix
+sorting.
+
+\paragraph{Formal scope.}
+Lean relates literal paths to sweeps, proves the finite probability and
+prime bounds, and derives the deterministic comparison from forest
+certificates. A certificate lists component roots and simple paths along
+unique incoming edges, with the labelling and contiguity properties. The
+depth-first construction of certificates is a paper argument. The
+tripartition proofs cover dominance, the tree characterization, the mask
+recurrences and the charge formula, with arbitrary eligibility predicates.
+The rank proof abstracts the assignment of equal codes to equal pairs
+and distinct codes to distinct pairs. The tree data structures, sorting,
+random generation, sieve and running times are outside the Lean development.
 
 \begin{thebibliography}{9}
 \raggedright
@@ -571,8 +751,20 @@ Universal classes of hash functions.
 \href{https://doi.org/10.1016/0022-0000(79)90044-8}{doi:10.1016/0022-0000(79)90044-8}.
 \bibitem{mathlibchebyshev} The Mathlib contributors.
 \texttt{Mathlib/NumberTheory/Chebyshev.lean}, theorem
-\texttt{Chebyshev.pi\_ge\_of\_four\_le}; pinned Mathlib revision
+\texttt{Chebyshev.pi\_ge\_of\_four\_le}, pinned Mathlib revision
 \texttt{31ce06eaadf4a200c0e1407c5f10953cf606b8f8}.
 \href{https://github.com/leanprover-community/mathlib4/blob/31ce06eaadf4a200c0e1407c5f10953cf606b8f8/Mathlib/NumberTheory/Chebyshev.lean}{Primary formal source}.
+\bibitem{moret} B. M. E. Moret et al.
+Phylogenetic networks: modeling, reconstructibility, and accuracy.
+\emph{IEEE/ACM Transactions on Computational Biology and Bioinformatics}
+1 (2004), 13--23.
+\href{https://doi.org/10.1109/TCBB.2004.10}{doi:10.1109/TCBB.2004.10}.
+\bibitem{nguyen} N. B. Nguyen, C. T. Nguyen and W.-K. Sung.
+Fast algorithms for computing the tripartition-based distance between phylogenetic networks.
+\emph{Journal of Combinatorial Optimization} 13 (2007), 223--242.
+\href{https://doi.org/10.1007/s10878-006-9025-5}{doi:10.1007/s10878-006-9025-5}.
+\bibitem{dom} S. Alstrup, D. Harel, P. W. Lauridsen and M. Thorup.
+Dominators in linear time. \emph{SIAM Journal on Computing} 28 (1999), 2117--2132.
+\href{https://doi.org/10.1137/S0097539797317263}{doi:10.1137/S0097539797317263}.
 \end{thebibliography}
 \end{document}

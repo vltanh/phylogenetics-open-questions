@@ -1,6 +1,10 @@
-import Mathlib
+module
 
-/-! Finite-coordinate definitions; diagonal entries never enter the norm. -/
+public import Mathlib
+
+@[expose] public section
+
+/-! The oscillation uses only off-diagonal coordinates. -/
 namespace StickyStar
 
 abbrev Array (X : Type*) := X → X → ℝ
@@ -77,8 +81,7 @@ abbrev Frame (X : Type*) := Fin 3 ↪ X
 def frameAction {X : Type*} (σ : Equiv.Perm X) (t : Frame X) : Frame X :=
   t.trans σ.toEmbedding
 
-/-- Label permutations act on off-diagonal coordinates; diagonals remain
-irrelevant to every distance and objective in this development. -/
+/-- Relabel the coordinates by the inverse permutation. -/
 def relabel {X : Type*} (σ : Equiv.Perm X) (u : Array X) : Array X :=
   fun a b => u (σ.symm a) (σ.symm b)
 
@@ -90,8 +93,7 @@ noncomputable def orbitObjective {X : Type*} [Fintype X] [DecidableEq X] [Nontri
   (∑ σ : Equiv.Perm X, (distance v (relabel σ u))^2) /
     (Fintype.card (Equiv.Perm X) : ℝ)
 
-/-- Exchangeability is the actual measure-preservation of every coordinate
-relabeling, not an assumed identity of averaged objectives. -/
+/-- Each coordinate relabeling preserves the law. -/
 def Exchangeable {X : Type*} (μ : MeasureTheory.Measure (Array X)) : Prop :=
   ∀ σ : Equiv.Perm X, MeasureTheory.MeasurePreserving (relabel σ) μ μ
 
@@ -101,5 +103,12 @@ noncomputable def populationObjective {X : Type*} [Fintype X] [DecidableEq X] [N
 
 noncomputable def meanRange {X : Type*} [Fintype X] [DecidableEq X] [Nontrivial X]
     (μ : MeasureTheory.Measure (Array X)) : ℝ := ∫ u, oscillation u ∂μ
+
+noncomputable def combHeight {n : ℕ} (r a b x : Fin n) : ℝ :=
+  if x = r then 2 else if x = a ∨ x = b then 1
+  else 1 + ((x.val : ℝ)+1)/((n : ℝ)+1)
+
+noncomputable def combFamily (n : ℕ) : Family (Fin n) :=
+  fun r a b x y => max (combHeight r a b x) (combHeight r a b y)
 
 end StickyStar

@@ -1,4 +1,6 @@
 import JointSummary.Recursion
+open scoped Classical
+
 namespace JointSummary
 open scoped BigOperators
 
@@ -24,7 +26,7 @@ theorem signed_triple (k : ℕ) :
   induction k with
   | zero => rw [signedStats_succ, signedStats_succ, base_stats.1, base_stats.2.1]; rfl
   | succ k ih =>
-      rw [signedStats_succ, signedStats_succ, ih]
+      rw [signedStats_succ, signedStats_succ combFour, ih]
       apply Stats.ext <;> simp [signedStep, triple] <;> ring
 
 theorem comb_invariant (k : ℕ) :

@@ -8,43 +8,38 @@ namespace BinetCounts
 
 variable {α β : Type}
 
-/-- Standard root-component presentation. The first gall side is nonempty;
-for leaf-labelled networks it is chosen to contain the least side taxon.
+/-- Standard root-component presentation. The first gall side is nonempty.
+For leaf-labelled networks it is chosen to contain the least side taxon.
 The canonical orientation and distinct-leaf conditions are in `Valid` below. -/
 inductive Net where
   | leaf (label : ℕ)
   | fork (left right : Net)
   | gall (head : Net) (leftTail right : List Net) (bottom : Net)
-  deriving DecidableEq, Repr
 
 /-- The two ordered lists of side subtrees of a gall, with a nonempty first side. -/
 structure Side where
   head : Net
   leftTail : List Net
   right : List Net
-  deriving DecidableEq, Repr
 
-/-- An ordered rooted binary tree; the leaf-label minimum convention removes
+/-- An ordered rooted binary tree. The leaf-label minimum convention removes
 local left/right symmetry for phylogenetic-tree assemblies. -/
 inductive BTree (α : Type) where
   | leaf (label : α)
   | fork (left right : BTree α)
   deriving DecidableEq, Repr
 
-/-- Binary series bracketing. A terminal left child has a side-forest decoration;
-a terminal right child has an ordinary-network decoration. -/
+/-- Binary series bracketing. A terminal left child has a side-forest decoration.
+A terminal right child has an ordinary-network decoration. -/
 inductive SerialTree (α β : Type) where
   | node (left : α ⊕ SerialTree α β) (right : β ⊕ SerialTree α β)
-  deriving DecidableEq, Repr
 
-/-- Syntactic connected-top atom: a single leaf or gall. Its relation
-connectivity is established in ParallelBridge. -/
+/-- Syntactic connected-top atom: a single leaf or gall. -/
 def Net.ConnectedTop : Net → Prop
   | .fork _ _ => False
   | _ => True
 
-/-- Syntactic ordinary series atom: its root is not a gall. The no-cut
-property under distinct labels is established in ParallelBridge. -/
+/-- Syntactic ordinary series atom: its root is not a gall. -/
 def Net.SeriesAtom : Net → Prop
   | .gall _ _ _ _ => False
   | _ => True
@@ -113,6 +108,11 @@ def decodeHigh : Side ⊕ SerialTree Side Net → Side
   | .inl s => s
   | .inr tree => Side.single tree.decode
 
+private instance decideNetListNil (xs : List Net) : Decidable (xs = []) := by
+  cases xs
+  · exact isTrue rfl
+  · exact isFalse (List.cons_ne_nil _ _)
+
 /-- A singleton connected gall is absorbed into the series bracketing. -/
 def highFrom (head : Net) (leftTail right : List Net)
     (encodedHead : Net ⊕ SerialTree Side Net) : Side ⊕ SerialTree Side Net :=
@@ -130,9 +130,8 @@ def Net.encodeSeries : Net → Net ⊕ SerialTree Side Net
   | .gall h lt rt b =>
       .inr (.node (highFrom h lt rt h.encodeSeries) b.encodeSeries)
 
-/-- Leaf labels in the structural traversal. This is used only to impose that
-labels are distinct and to choose a canonical orientation of unordered forks. -/
 mutual
+  /-- Leaf labels in structural traversal order. -/
   def Net.labels : Net → List ℕ
     | .leaf a => [a]
     | .fork l r => l.labels ++ r.labels

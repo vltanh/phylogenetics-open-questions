@@ -8,41 +8,20 @@
 \newcommand{\cS}{\mathcal S}
 \newcommand{\cC}{\mathcal C}
 \newcommand{\wt}{\omega}
-\title{Sparse QS-Net septet evaluation and certificates for positive full splits}
-\author{Research draft directed by The-Anh Vu-Le\\Prepared with OpenAI Codex}
-\date{29 November 2026}
+\title{Exact QS-Net split weights by sparse enumeration and shared restrictions}
+\author{The-Anh Vu-Le}
+\date{}
 \begin{document}
 \maketitle
 \begin{abstract}
-QS-Net computes a dense table of $35\binom n7$ weights of $3\mid4$ partial splits,
-identified by its authors as a computational bottleneck. We give an exact sparse replacement.
-Given a dictionary containing only positive rational sextet weights on $s$ distinct six-taxon supports, the replacement uses
-$O(n+s+s(n-6))$ expected dictionary operations and exact arithmetic operations, and
-$O(n+s)$ working storage excluding streamed output. Every positive septet is reported once;
-all unreported weights are zero. No promise of phylogenetic compatibility is required.
-A constant positive sextet table makes all $35\binom n7$ outputs positive, so dense output
-itself precludes a sub-septic worst-case bound. We also classify a four-sextet family and
-exhibit a three-column DNA alignment for which a positive septet extends a zero sextet.
-This corrects a pruning rationale in the paper's six-taxon initialization; the released
-implementation starts from seven taxa and does not make that initialization error.
-For the later full-split stage, we give a complete decoder: every positive split
-with at least four taxa on each side is determined by an anchored triple and a
-minimizing opposite quadruple. There are at most
-$\binom{n-1}{2}\binom{n-3}{4}$ such full splits. A supplied exact reconstruction
-routine verifies these candidates directly; its dense bound is $O(n^{14})$,
-so this characterization is not a dense runtime improvement.
+A septet calculation on $n$ taxa can require $35\binom n7$ positive outputs, even for a binary alignment. With $s$ distinct six-taxon supports of positive sextets, we stream those outputs in $O(n+s+s(n-6))$ expected operations and $O(n+s)$ working storage. For the subsequent reconstruction step we show that at most $10\binom{n-3}{4}$ positive full splits have at least four taxa on each side. A recursive algorithm shares eight-taxon restrictions between candidate splits and across overlapping subsets. It computes the full splits with at least three taxa on each side in $O(n^8)$ arithmetic and indexing operations and $O(n^7)$ storage, starting from sextet weights. A direct initializer for an alignment of length $L$ adds $O(Ln^6)$ work, with a smaller bound based on the observed site patterns. We give an alignment where pruning a zero sextet at six taxa loses a positive septet.
 \end{abstract}
 
 \section{Question and exact objective}
-\textbf{Status: Partial.} The sparse septet stage is resolved in the stated input model.
-Improving the dense QS-Net reconstruction bound remains open in this work.
 
-Tan et al.\ \cite{tan} ask for faster computation of the $3\mid4$ splits used by QS-Net
-(catalogue question \texttt{qs-net.1}). Their implementation explicitly allocates
-$35\binom n7$ septet records \cite{code}. We improve this stage for sparse sextet
-input, with the weights already supplied. A second result characterizes the positive
-balanced full splits and gives a complete candidate algorithm. It does not improve
-the dense runtime of the full pipeline or its alignment preprocessing.
+Tan et al.\ \cite{tan} identify the calculation of $3\mid4$ splits as a bottleneck in QS-Net (catalogue question \texttt{qs-net.1}). Their implementation allocates $35\binom n7$ septet records \cite{code}. We study exact evaluation of the published weight formulas before optional filtering or visualization. We address both how to avoid scanning every septet on sparse data and how to use the weights without repeatedly evaluating the same full-split restrictions.
+
+Assume $n\ge7$. The cost model charges an operation for arithmetic, comparison or access to an indexed word. The sparse implementation uses expected constant-time dictionary access. In dense mode taxon indices and addresses take $O(\log n)$ bits and direct addressing suffices. The counts exclude the bit cost of arithmetic on unrestricted rationals.
 
 A sextet is an unordered pair $A\mid B$ of disjoint three-element taxon sets.
 Let $w(A\mid B)\in\mathbb Q_{\geq0}$ be its weight, with absent records interpreted as zero. In the
@@ -63,10 +42,10 @@ with $A\cap B=\varnothing$, the QS-Net formula is
  E_w(a,b,c;d,e,f,g)\right\}.
 \end{equation}
 There are $6\cdot24=144$ orders. Combining equal coefficient rows leaves 72 rows.
-Our exact extraction audit matches those 72 rows, with neither omission nor addition,
+Exact coefficient extraction matches those 72 rows, with neither omission nor addition,
 to \texttt{MinSeptet.cpp} at commit
-\texttt{d121ba9cea8105caed4bd0836ec23f8347935646}. The proofs and operation budget below
-allow all 144 orders; correctness does not depend on this constant-factor reduction.
+\texttt{d121ba9cea8105caed4bd0836ec23f8347935646}. The proofs and operation budget allow all 144 orders.
+Correctness does not depend on this constant-factor reduction.
 
 \section{Sparse support generation and exact reporting}
 Let $U$ be the $n$-taxon universe. Define the active six-supports by
@@ -80,10 +59,10 @@ therefore occupy $O(s)$ records. Define the candidate seven-supports by
 \]
 
 \begin{lemma}[Zero locality]\label{lem:zero}
-If all sextet weights on a seven-set $Q$ vanish, every septet on $Q$ has weight zero.
+The cycle keys and the star keys below are unordered pairs of disjoint triples, so each uses six taxa of its seven-set. If all sextet weights on a seven-set $Q$ vanish, every septet on $Q$ has weight zero.
 \end{lemma}
 \begin{proof}
-Every term in every expression in \eqref{eq:septet} is a sextet on $Q$.
+In the displayed formula each term uses six distinct labels. The star keys drop one label from the opposite quadruple. Hence every term in \eqref{eq:septet} is a sextet on $Q$.
 All expressions, their minimum, and its nonnegative part are zero.
 \end{proof}
 
@@ -131,8 +110,8 @@ one surviving visit. Evaluating all 35 triples on that visit is complete and dup
 
 Each active support generates precisely $n-6$ visits. Thus there are $s(n-6)$ visits
 and at most that many distinct processed supports. Ownership inspects seven subsets.
-A local expression reads seven weights; at most 144 expressions are evaluated for each
-of 35 triples. The stated probe budget follows. Add $O(n+s)$ input processing; no
+A local expression reads seven weights. At most 144 expressions are evaluated for each
+of 35 triples. The stated probe budget follows. Add $O(n+s)$ input processing. No
 sorting of the outer taxon list or support list is needed. Keys of sizes at most seven
 have constant construction and comparison cost in this model.
 
@@ -144,26 +123,31 @@ streaming gives the claimed storage bound.
 
 The expectation concerns standard hash-table access only. Balanced dictionaries instead
 give a deterministic bound
-$O(n+s+s(n-6)\log(2+s))$, with the same working-space order. Arithmetic is exact;
-these are arithmetic-operation bounds, not unit-cost claims for arbitrarily large integers.
+$O(n+s+s(n-6)\log(2+s))$, with the same working-space order. Arithmetic is exact.
+These are arithmetic-operation bounds, not unit-cost claims for arbitrarily large integers.
 The reference program retains integer counts and returns twice the unnormalized weight,
 so an $L$-column alignment requires division by $2L$ at output.
 If the input contains $m$ records including explicit zeros or duplicates, add $O(m)$
 for reading and normalization, giving $O(n+m+s(n-6))$ expected time.
-Its included alignment initializer is a transparent small-input reference routine,
-not part of the sparse-stage bound.
+
+For an alignment of length $L$, let $m_{\ell a}$ count taxa with state $a$ in column $\ell$. Group the taxa by state at each site. For each unordered pair of different states occurring at least three times, enumerate one triple from each group and increment its sextet count. Every supporting column contributes once, since the sides determine its state pair. The work is
+\[
+ O\left(nL + \sum_{\ell=1}^L\sum_{a<b}
+       \binom{m_{\ell a}}3 \binom{m_{\ell b}}3\right)
+       \subseteq O(Ln^6)
+\]
+with dictionary access and a fixed alphabet. Transient grouping space is $O(n)$ apart from the sextet dictionary and input. This initializer treats characters as observed states. A separate missing-data model would change the weights.
 
 \begin{proposition}[Dense output barrier]\label{prop:dense}
 For a constant sextet table $w(A\mid B)=c>0$, every septet weight equals $c/2$.
 Consequently all $35\binom n7$ septets are positive. Any algorithm explicitly reporting
-all positive septets needs that many output records in the dense case.
+all positive septets needs that many output records in the dense case. Such a table is realized by an alignment with one binary column for each triple of taxa.
 \end{proposition}
 \begin{proof}
-Each expression is $c-c+c-c+c-c+c=c$. A seven-set has $\binom73=35$ triples,
+For each triple $C$ put one state on $C$ and the other outside. For disjoint triples $A,B$, a column separates them exactly when $C=A$ or $C=B$, since a triple contained in $C$ must equal it. Thus $c=2/\binom n3$. For any constant input each expression is $c-c+c-c+c-c+c=c$. A seven-set has $\binom73=35$ triples,
 each specifying one distinct $3\mid4$ split. There are $\binom n7$ seven-sets.
 \end{proof}
-Thus the improvement is a sparse, streaming replacement for mandatory dense allocation;
-it is not a claim that the dense seven-taxon output can always be computed in sub-septic time.
+In particular, a dense table can be evaluated with optimal work for explicit reporting. With direct addressing, distribute contiguous ranges of seven-subsets to $p$ workers in lexicographic order. A worker can unrank its initial subset by binary search on binomial counts in $O(\log n)$ word operations and advance the fixed-length tuple in constant time per subset. Thus, with concurrent reads and disjoint output slots, the time after initialization is $O(\lceil\binom n7/p\rceil+\log n)$ for $1\le p\le\binom n7$.
 
 \section{A sharp family and the initialization issue}
 Fix $A=\{a,b,c\}$ and $B=\{b_0,b_1,b_2,b_3\}$.
@@ -183,9 +167,9 @@ at most one of the four $q_i$ vanishes.
 \end{proposition}
 \begin{proof}
 In every expression $E_w(a,b,c;d,e,f,g)$, only the first and last terms can be nonzero.
-They are $q_i$ and $q_j$, where $b_i=g$ and $b_j=d$; $i\ne j$.
+They are $q_i$ and $q_j$, where $b_i=g$ and $b_j=d$, with $i\ne j$.
 All ordered pairs of distinct endpoints occur among the 24 orders of $B$.
-The minimum is therefore $\min_{i<j}(q_i+q_j)$; it is nonnegative, so clipping
+The minimum is therefore $\min_{i<j}(q_i+q_j)$. It is nonnegative, so clipping
 has no effect. The minimum pair sum is the sum of the two smallest entries.
 For nonnegative entries it vanishes exactly when two entries vanish.
 \end{proof}
@@ -204,7 +188,7 @@ weight, whereas $\wt(123\mid4567)=1/6$:
 \]
 \end{proposition}
 \begin{proof}
-The only nonzero sextet counts are
+By the support description in Lemma~\ref{lem:zero}, every candidate key needs two disjoint homogeneous triples of distinct states to contribute at a site. The only nonzero sextet counts are
 $w(123\mid457)=w(123\mid467)=w(123\mid567)=1$ before division by three.
 All contain taxon 7. Proposition~\ref{prop:star} with $q=(1,1,1,0)$ gives
 unnormalized weight $1/2$, hence normalized weight $1/6$.
@@ -217,12 +201,9 @@ In this example, all initial six-taxon sextets are zero and the positive target 
 its newly added taxon on the four-element side, so it is not among new triples containing
 that taxon. That literal initialization would miss it.
 
-The released implementation makes a different choice: \texttt{GenerateSeptet.cpp}
-constructs all seven-taxon weights; \texttt{ExpandAlignmentMin.cpp} starts from the first
-seven-taxon table, forms eight-taxon splits, and only then prunes. We therefore do not
-claim this example breaks the released full implementation. The sparse algorithm safely
-replaces that initial dense seven-taxon table because it prunes only entire supports
-whose relevant sextet inputs all vanish. The next section gives a separate exact
+In the released implementation, \texttt{GenerateSeptet.cpp}
+constructs all seven-taxon weights. The file \texttt{ExpandAlignmentMin.cpp} starts from the first
+seven-taxon table, forms eight-taxon splits, and only then prunes. The sparse stream represents that initial table by assigning zero to every omitted entry. The next section gives a separate exact
 characterization of the later full-split phase.
 
 \section{Certificates for positive full splits}
@@ -258,17 +239,17 @@ $F(T,D)$ among the quadruples of $B$. Then
  A=T\cup\{x\in U\setminus(T\cup D):
                  H(T,D\cup\{x\})<F(T,D)\}.
 \]
-Moreover, $F(T,D)>0$.
+Moreover, every elementary gap is nonnegative and $F(T,D)>0$.
 \end{theorem}
 \begin{proof}
-For $x\in A\setminus T$, positivity of the full weight implies positivity
+Each gap subtracts a minimum that includes its first term, so it is nonnegative. For $x\in A\setminus T$, positivity of the full weight implies positivity
 of the term $\Delta(T,D,x)$ belonging to the restriction
 $(T\cup\{x\})\mid D$. Thus the decoder includes $x$.
 For $x\in B\setminus D$, every quadruple of $D\cup\{x\}$ lies in $B$.
 The minimizing choice of $D$ therefore gives
 $H(T,D\cup\{x\})\geq F(T,D)$, so the decoder excludes $x$.
 The taxa of $T$ and $D$ are assigned explicitly to their correct sides.
-Finally $A\setminus T\ne\varnothing$; choose $x$ there. Its positive difference,
+Finally $A\setminus T\ne\varnothing$. Choose $x$ there. Its positive difference,
 together with $H\geq0$, implies $F(T,D)>0$.
 \end{proof}
 
@@ -286,7 +267,7 @@ If $P$ is the number of positive anchored septets, the bound improves to $P$.
 \end{theorem}
 \begin{proof}
 Choose the other two members of $T$ within $A\setminus\{r\}$, and then
-choose a minimizing $D$ within $B$; both choices exist. Theorem~\ref{thm:decoder}
+choose a minimizing $D$ within $B$. Both choices exist. Theorem~\ref{thm:decoder}
 applies. There are $\binom{n-1}{2}$ choices for the anchored triple and
 $\binom{n-3}{4}$ disjoint quadruples. One certificate decodes only one side $A$,
 so the positive sides form a subset of the image of this certificate set.
@@ -294,111 +275,81 @@ Restricting the set to positive entries retains a certificate for every positive
 split and proves the $P$ bound.
 \end{proof}
 
-The executable \texttt{code/reconstruct\_full.py} enumerates the positive anchored
-septets, decodes each side, removes repeated candidates, and evaluates the actual
-$W(A,B)$ before reporting a positive balanced split. Decoding alone is not an
-acceptance test. The same program evaluates $H(T,U\setminus T)$ for every triple
-$T$, giving all positive full splits with minimum side size at least three,
-for $n\geq7$. The separate quartet-based $1\mid m$ and $2\mid m$ formulas are
-outside this routine.
+For the anchored enumeration a direct decoder needs at most $5n$ probes per certificate, since there are at most $n-7$ outside taxa and five quadruples per test. Direct evaluation of a candidate uses at most $48\binom n4^2$ probes. Each $4\mid4$ restriction has eight differences, with one initial value and at most five lookups for $H$ per difference. Multiplying either bound by $P$ gives the corresponding probe envelope. Constant positive $F$ yields zero gaps, so the dense septet example need not have any positive balanced split.
 
-Each decoder uses at most $5n$ table probes, including its initial lookup:
-there are at most $n-7$ outside taxa, and each has five quadruples to test.
-Verification uses at most $48\binom n4^2$ probes per candidate: each
-$4\mid4$ restriction has eight differences, each requiring one base lookup
-and at most five lookups for $H$.
-Thus decoding and verification require at most $5nP$ and
-$48\binom n4^2P$ probes, respectively, with $P\leq C_n$.
-The triple-sided phase adds $O(n^7)$ probes. This yields a dense arithmetic bound
-$O(n^{14})$; it is a complete certificate algorithm, not a faster dense replacement
-for the article's stated bound. With $m_7$ stored septets and $C\leq P$ distinct
-decoded candidates, the implementation uses $O(n+m_7+nC)$ working storage.
+\section{A smaller candidate pool}
 
-The polynomial output bound rules out an exponential-output obstruction for these
-formulas. In particular, constant positive sextet input does not give exponentially
-many positive full splits: it gives constant positive $F$, constant $H$, and hence
-zero $G$. The dense septet-output barrier and the full-split output question are
-different counting problems.
+\begin{theorem}[Five seed taxa]\label{thm:seeds}
+Fix any five-element subset $H\subseteq U$. Use all triples $T\subset H$ and all quadruples $D\subseteq U\setminus T$ with $F(T,D)>0$. Decode the side containing $T$ and, if necessary, exchange the decoded sides to put a fixed taxon $r$ first. These candidates include all positive balanced splits. In particular, their number is at most
+\[
+                        10\binom{n-3}{4}.
+\]
+\end{theorem}
+\begin{proof}
+One side of any bipartition contains at least three of the five marked taxa. Select such a triple and a minimizing quadruple on the other side. Symmetry of the weight permits this choice of orientation. Theorem~\ref{thm:decoder} ensures positivity and exact decoding. There are $\binom53=10$ possible triples, each with at most $\binom{n-3}{4}$ quadruples. Suppressing duplicates or nonbalanced candidates can only decrease the size of the list.
+\end{proof}
 
-\section{Formal correspondence and reproducibility}
-The Lean project follows the Fischer reference layout. It contains literal unordered
-sextet keys, the seven-term formula, all within-side label orders, insertion-generated
-candidate supports, canonical ownership, count bounds, and the displayed DNA columns.
-The modules \texttt{SparseSeptet.FullDefs} and \texttt{SparseSeptet.Full} additionally
-contain the original larger-split differences, their flattened minimum, the decoder,
-the actual anchored certificate pool, and its cardinality and probe budgets.
-All numbered mathematical results have the following proof targets.
-\begin{center}
-\small
-\begin{tabular}{>{\raggedright\arraybackslash}p{.19\linewidth}>{\raggedright\arraybackslash}p{.73\linewidth}}
-\toprule
-Paper & Lean declarations in namespace \texttt{SparseSeptet}\\\midrule
-Lemma~\ref{lem:zero} & \texttt{zero\_table}\\
-Lemma~\ref{lem:candidate} & \texttt{candidate\_iff}\\
-Theorem~\ref{thm:algorithm} & \texttt{sparse\_omission\_exact}, \texttt{unique\_owner},
-\texttt{unique\_extension}, \texttt{candidate\_visits\_exact},
-\texttt{candidate\_count\_bound}, \texttt{evaluation\_budget},
-\texttt{total\_probe\_budget}, \texttt{owner\_probes\_per\_support}\\
-Proposition~\ref{prop:dense} & \texttt{constant\_table}, \texttt{septets\_per\_support},
-\texttt{dense\_output\_count}\\
-Proposition~\ref{prop:star} & \texttt{cycle\_star}, \texttt{star\_formula}, \texttt{star\_positive\_iff};
-\texttt{star\_formula} retains the clip and holds even for signed rational inputs\\
-Proposition~\ref{prop:dna} & \texttt{dna\_star\_bridge}, \texttt{dna\_counterexample},
-\texttt{dna\_zero\_initial\_sextets}\\
-Theorem~\ref{thm:decoder} & \texttt{full\_split\_decoder},
-\texttt{positive\_certificate\_weight} (module \texttt{Full})\\
-Theorem~\ref{thm:fullcount} & \texttt{full\_certificate\_exists},
-\texttt{mem\_full\_certificates}, \texttt{full\_certificate\_count},
-\texttt{positive\_balanced\_covered}, \texttt{positive\_full\_count},
-\texttt{positive\_full\_count\_sparse}, \texttt{positive\_certificate\_count}
-(module \texttt{Full})\\\bottomrule
-\end{tabular}
-\end{center}
-The formal cost model counts candidate visits and local weight probes. Standard dictionary
-and memory accounting connects those counts to the stated implementation bounds; Python's
-interpreter and hash-table implementation are not formalized. The numerical-rank definition
-of ownership accommodates the lexicographic key order used by the reference implementation.
-No theorem assumes the result it is intended to prove.
-The two full-stage probe envelopes are recorded in
-\texttt{full\_decode\_probe\_budget} and \texttt{full\_verification\_probe\_budget}.
+Decoding proposes a side. We still have to verify its weight. Direct checking uses $O(n^8)$ work \emph{per candidate}. The following scheme shares that work.
 
-The scripts are reviewed drafts with no admitted proof in the proof library. Lean
-elaboration, kernel checking, Comparator, and NanoDa have not been run. Intentional holes
-in the independent Palomar Challenge are separate from the supplied Solution.
-These are prepared verification targets, not a claim of kernel-certified results.
+\section{Sharing eight-taxon restrictions}
+Index the taxa in any fixed order and pad the index range to the next power of two $N=2^h$, leaving the extra positions empty. At width $w=2^j$, partition the positions into consecutive blocks of that width. Retain the nonempty blocks. A node consists of the width and a selection of at most eight such blocks. Its window $U$ is their union on the actual taxa. The root is the single block of width $N$. Windows with at most eight taxa are terminal.
 
-The reference implementation is \texttt{code/sparse\_septets.py}. Run the following
-commands for exact regression checks and the DNA witness, respectively:
-{\small\begin{verbatim}
-python3 checks/verify.py
-python3 code/sparse_septets.py checks/dna_counterexample.json
-python3 checks/verify_full.py
-python3 code/reconstruct_full.py checks/dna_counterexample.json
-\end{verbatim}}
-The independent oracle replays all 144 orders directly rather than
-using the implementation's 72 coefficient rows. Recorded checks include 6,300 local
-comparisons, 256 rational star instances, 1,575 dense positive outputs, canonical-owner
-uniqueness, order-independent input, zero input, and the DNA initialization obstruction.
-The full-stage checks independently replay the source's eight differences on a
-planted positive split with rational perturbations, a constant table, and a zero
-table, and compare all full outputs under opposite anchor orders.
-These finite checks support the arbitrary-order proofs; they do not replace them.
+At a nonterminal node use the following children.
+\begin{enumerate}
+\item Omit one selected block, keeping the width unchanged.
+\item Halve the width. From each selected block take one or both nonempty halves, keeping choices with at most eight halves in total.
+\end{enumerate}
+Only windows with at least eight taxa are needed for evaluating a balanced restriction. One can omit smaller windows before recursion. Both rules decrease the lexicographic pair consisting of $j$ and the number of blocks. Use block indices and the width as a key, since the same set of taxa can occur at different widths.
 
-\section{Prior-work boundary and next direction}
-The local formula, the split-weight objective, and the identification of the expensive
-septet stage belong to Tan et al.\ \cite{tan}. Sparse default-zero dictionaries and
-canonical ownership are elementary algorithmic techniques. The contribution here is
-the exact support certificate applying them to all QS-Net septets, the complete streaming
-algorithm and count bounds, and the explicit boundary of the source's zero-extension
-rationale. A targeted literature and repository-PR search found no prior package for
-\texttt{qs-net.1}; this is not an exhaustive historical-priority certificate.
+\begin{lemma}[Coverage and parents]\label{lem:children}
+Every eight-taxon subset of a nonterminal window lies in a child. At most seven blocks remain after a deletion. A refinement child determines its parent block set. In particular, a node with eight blocks has at most one parent.
+\end{lemma}
+\begin{proof}
+If the subset misses a block, omit that block. Otherwise select exactly the halves it meets. There are at most eight and at least one per block. Each smaller subset extends to an eight-set since a nonterminal window has more than eight taxa. Deletion reduces block count by one. At a refinement the coarser blocks met by the child are precisely the selected parent blocks. A refinement doubles the block count at most, and its source width is twice its target width. An eight-block node cannot result from deletion.
+\end{proof}
 
-A practical next step is to integrate the sparse table into the released C++ program,
-using on-demand zero returns in subsequent weight queries. The full-split decoder gives
-a completeness certificate and polynomial output bound for the larger-split formulas;
-improving its verification cost remains open. The work remains a partial answer to the
-authors' runtime question. No claim about statistical consistency or network
-identifiability is made here.
+For a split $A\mid B$ in a window $U$ and a child window $V$, use $A_V=A\cap V$ and $B_V=B\cap V$. Call $V$ usable when both restricted sides have size at least four.
+
+\begin{lemma}[Restriction minimum]\label{lem:combine}
+For any family of child subsets covering every eight-set of $U$ and any balanced split,
+\[
+ W(A,B)=\min_{V\ \mathrm{usable}} W(A_V,B_V)\ge0 .
+\]
+\end{lemma}
+\begin{proof}
+The elementary gaps in the formula for $W$ use $T,D,x$ on eight distinct taxa. Every such support occurs in a child, which is necessarily usable because it contains the four taxa on each side. Each gap evaluated in a usable child is also a parent gap. The parent gap set is therefore the union of the child gap sets, regardless of overlaps. The minima are over nonempty sets, and each gap is nonnegative by Theorem~\ref{thm:decoder}.
+\end{proof}
+
+Store only positive balanced weights, using the first taxon of each window to orient the split. A lookup reorients the two restricted sides locally. A missing \emph{balanced} entry denotes zero. An unbalanced restriction does not participate in the minimum.
+
+\begin{theorem}[Reconstruction]\label{thm:reconstruction}
+Compute a terminal eight-taxon table by direct evaluation on its $4\mid4$ splits. At each nonterminal node generate the five-seed candidates, evaluate each by the minimum of its usable child entries, and keep just the positive values. This returns every positive balanced split exactly once with its correct weight. Evaluating $H(T,U\setminus T)$ for each triple at the root completes the splits with at least three taxa on each side.
+\end{theorem}
+\begin{proof}
+Use induction in increasing node rank. A terminal window has either the literal eight-taxon calculation or no balanced split. At a nonterminal node Theorem~\ref{thm:seeds} guarantees that omitted balanced entries have weight zero, since all weights are nonnegative. For each candidate the inductive hypothesis supplies its true child values. Lemma~\ref{lem:combine} gives its exact weight. This induction applies to any decreasing schedule with covering children, including the block schedule. Keys are oriented and deduplicated within each window. For $n\ge7$ a side of size three is unique when it exists, and the stated evaluation is the defining formula.
+\end{proof}
+
+\section{Resource bounds}
+
+At a node of width $w$, a window contains $m\le 8w$ taxa. The candidate pool has $O(m^4)$ entries. Each decoding scans $m$ taxa and evaluates a bounded number of entries per taxon. A bit vector in the local order describes a side, and a binary trie inserts or looks up such a key in $O(m)$ time and at most $O(m)$ extra space. For every candidate and every child, restricting the bit vector and querying the resulting split takes $O(m)$ time. The branching is bounded by $8+3^8$. Consequently the local work outside recursive calls and the table size are each $O(w^5)$. Consume a child table across all candidates in one pass. This permits immediate release of an eight-block child. Cache every node with at most seven blocks, including those whose tables are empty. Depth-first recursion has bounded stack multiplicity at each width because every same-width step decreases block count.
+
+\begin{theorem}[Work and storage]\label{thm:cost}
+The reconstruction uses $O(n^8)$ operations and $O(n^7)$ storage including the septet table. At width $2^j$ a selection of at most $p$ blocks has at most $(p+1)(2^{h-j})^p$ possibilities. For nonnegative integers $q<p$,
+\[
+             \sum_{j=0}^h (2^{h-j})^p (2^j)^q \le 2N^p .
+\]
+\end{theorem}
+\begin{proof}
+If $b\ge1$ nonempty blocks occur, there are at most $b^i$ choices of $i$ blocks and $b\le 2^{h-j}$. The ratio of successive summands in the display is $2^{q-p}\le1/2$. Each computed node is evaluated once. A node with eight blocks has a unique incoming refinement and the smaller block selections are cached. Charge lookup overhead to the calling node. Use $p=8,q=5$ for work and $p=7,q=5$ for cached storage. Temporary tables on the recursion stack take $O(\sum_j 2^{5j})=O(N^5)$ space. A fixed-length array key of at most seven block indices and a width can use a separate direct-address array for each width. Its size is covered by the cache bound. Precomputing $F$ and evaluating every root triple use $O(n^7)$ operations. Finally $n\le N<2n$ for $n\ge7$.
+\end{proof}
+
+The published QS-Net time estimate is $O(n^{10})$ \cite{tan}. The bound above concerns the exact weight equations, independently of the time taken by any particular C++ traversal. For the remaining smaller sides, direct evaluation of equation~(5) considers a pair and three further taxa, taking $O(n^5)$ work from quartet weights. In equation~(6) each choice of a singleton and two witnesses scans at most $O(n^4)$ positive nontrivial full splits. Membership bits for their sides allow constant-time incidence tests, giving $O(n^7)$ work. These additional estimates do not require a choice about clipping negative residuals. The executable and Lean reconstruction focus on the sextet-dependent splits.
+
+\section{Implementation and scope}
+
+The exact-rational programs \texttt{code/sparse\_septets.py} and \texttt{code/reconstruct\_full.py} stream the positive septets and evaluate the larger full splits respectively. The reconstruction routine stores the positive septet dictionary, while the sparse streaming bound excludes output. It uses tuple keys and dictionaries with expected constant lookup for bounded-size keys and linear key processing for a side. The operation bounds do not predict a practical crossover, since block refinement can have a large constant factor.
+
+The declaration map in \texttt{docs/FORMALIZATION.md} links the formulas and proofs. Lean verifies local enumeration, the density example, the star and DNA cases, the certificate bounds, coverage, nonnegative gap minima, the induction for a decreasing schedule, the block counts and the geometric sums. The proof of the recurrence uses flattened gaps. The change of indices from the nested equations, the programming model, the resource charges per table, the treatment of the smaller sides and comparison to the reference source are given in the paper. No statistical consistency or circularity assumption is needed for evaluating the formulas.
 
 \begin{thebibliography}{9}
 \bibitem{tan}

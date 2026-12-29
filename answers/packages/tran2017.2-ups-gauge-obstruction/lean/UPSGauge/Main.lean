@@ -1,10 +1,12 @@
-import Mathlib
+module
+public import Mathlib
+
+@[expose] public section
 
 /-!
-Source-reviewed draft; not compiled. The concrete scorer is global additive
-Needleman--Wunsch. Existing padding gaps are erased before each call. Algorithm 7
-uses a separate positive-numerator guard: the nonpositive branch performs no
-quotient. No biological-homology conclusion is encoded.
+The scorer uses global additive Needleman–Wunsch alignment. Existing padding gaps are erased before each call. Algorithm 7
+uses a separate positive-numerator guard. The nonpositive branch performs no
+quotient.
 -/
 namespace UPSGauge
 
@@ -127,7 +129,7 @@ theorem right_step {α : Type} (s : Scoring α) (y : α) (xs ys : List α) :
 theorem score_le_optimum {α : Type} (s : Scoring α) (a : List (Column α)) :
     score s a ≤ optimum s a := by
   induction a with
-  | nil => simp [score, optimum, rowL, rowR, nw]
+  | nil => simp [score, optimum, rowL, rowR, List.filterMap, nw]
   | cons p a ih =>
       rcases p with ⟨x, y⟩
       cases x with
@@ -137,19 +139,19 @@ theorem score_le_optimum {α : Type} (s : Scoring α) (a : List (Column α)) :
           | some y =>
               exact (by
                 simpa [score, colScore, optimum, rowL, rowR] using
-                  (le_trans (add_le_add_left ih (s.right y))
+                  (le_trans (add_le_add_right ih (s.right y))
                     (right_step s y (rowL a) (rowR a))))
       | some x =>
           cases y with
           | none =>
               exact (by
                 simpa [score, colScore, optimum, rowL, rowR] using
-                  (le_trans (add_le_add_left ih (s.left x))
+                  (le_trans (add_le_add_right ih (s.left x))
                     (left_step s x (rowL a) (rowR a))))
           | some y =>
               exact (by
                 simpa [score, colScore, optimum, rowL, rowR] using
-                  (le_trans (add_le_add_left ih (s.sub x y))
+                  (le_trans (add_le_add_right ih (s.sub x y))
                     (diag_step s x y (rowL a) (rowR a))))
 
 /-- NW attains its maximum on a concrete finite column list. -/
@@ -159,7 +161,7 @@ theorem nw_attained {α : Type} (s : Scoring α) (xs ys : List α) :
       ∃ a : List (Column α), rowL a = xs ∧ rowR a = ys ∧ score s a = nw s xs ys := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
         intro xs ys hn
         cases xs with
         | nil =>
@@ -199,12 +201,14 @@ theorem nw_attained {α : Type} (s : Scoring α) (xs ys : List α) :
                   · refine ⟨(some x, none) :: b, ?_, ?_, ?_⟩
                     · simpa [rowL] using congrArg (List.cons x) bl
                     · simpa [rowR] using br
-                    · simp [colScore, hb, nw, max_eq_right hout, max_eq_left hl]
+                    · simp [colScore, hb, nw, max_eq_left hl]
+                      simpa [max_eq_left hl] using hout
                   · refine ⟨(none, some y) :: d, ?_, ?_, ?_⟩
                     · simpa [rowL] using dl
                     · simpa [rowR] using congrArg (List.cons y) dr
-                    · simp [colScore, hd, nw, max_eq_right hout,
+                    · simp [colScore, hd, nw,
                         max_eq_right (le_of_lt (lt_of_not_ge hl))]
+                      simpa [max_eq_right (le_of_lt (lt_of_not_ge hl))] using hout
   exact aux (xs.length + ys.length) xs ys rfl
 
 theorem score_gauge {α : Type} (s : Scoring α) (c : ℚ) (a : List (Column α)) :
@@ -260,7 +264,7 @@ theorem partition_bound {α : Type} (s : Scoring α) (pre rest : List (Column α
     optimum s pre + optimum s [p] + optimum s rest ≤ optimum s (pre ++ p :: rest) := by
   have h1 := optimum_append_le s pre [p]
   have h2 := optimum_append_le s (pre ++ [p]) rest
-  simpa [List.append_assoc] using le_trans (add_le_add_right h1 (optimum s rest)) h2
+  simpa [List.append_assoc] using le_trans (add_le_add_left h1 (optimum s rest)) h2
 
 theorem terms_bound {α : Type} (s : Scoring α) (pre a : List (Column α)) :
     ∀ q ∈ partitionTerms s pre a, q ≤ optimum s (pre ++ a) := by
@@ -291,7 +295,7 @@ theorem partitionTerms_gauge {α : Type} (s : Scoring α) (c : ℚ)
         List.append_assoc, List.singleton_append]
       congr 1
       simp only [mass_append, mass_cons]
-      simp only [mass, List.map_singleton, List.sum_singleton, List.map_nil, List.sum_nil]
+      simp only [mass, List.map_nil, List.sum_nil]
       ring
 
 /-- No quotient is reached when the full optimum is nonpositive. -/
@@ -421,7 +425,7 @@ theorem regret_nonnegative {α : Type} (s : Scoring α) (a : List (Column α)) :
 
 theorem regret_zero_iff {α : Type} (s : Scoring α) (a : List (Column α)) :
     regret s a = 0 ↔ score s a = optimum s a := by
-  simp [regret, sub_eq_zero, eq_comm]
+  rw [regret, sub_eq_zero, eq_comm]
 
 theorem regret_gauge {α : Type} (s : Scoring α) (c : ℚ) (a : List (Column α)) :
     regret (gauge s c) a = regret s a := by
@@ -467,12 +471,12 @@ def singletonScore {α : Type} (s : Scoring α) (a : List (Column α)) : ℚ :=
 theorem singletonScore_le_optimum {α : Type} (s : Scoring α) (a : List (Column α)) :
     singletonScore s a ≤ optimum s a := by
   induction a with
-  | nil => simp [singletonScore, optimum, rowL, rowR, nw]
+  | nil => simp [singletonScore, optimum, rowL, rowR, List.filterMap, nw]
   | cons p a ih =>
       have h := optimum_append_le s [p] a
       simp only [List.singleton_append] at h
       rw [singletonScore_cons]
-      exact le_trans (add_le_add_left ih (optimum s [p])) h
+      exact le_trans (add_le_add_right ih (optimum s [p])) h
 
 theorem terms_lower_singletonScore {α : Type} (s : Scoring α)
     (pre a : List (Column α)) :
@@ -536,7 +540,7 @@ theorem projectedDeficit_bounds {α : Type} (s : Scoring α) (a : List (Column �
       (optimum s (project a) - singletonScore s (project a)) := by
   constructor
   · have h := partition_deficit_lower s [] (project a)
-    simpa [projectedDeficit, optimum, rowL, rowR, nw] using h
+    simpa [projectedDeficit, optimum, rowL, rowR, List.filterMap, nw] using h
   · have h := sum_le_length_mul
         ((partitionTerms s [] (project a)).map (fun q => optimum s (project a) - q))
         (optimum s (project a) - singletonScore s (project a)) (by
@@ -552,13 +556,13 @@ theorem singleton_normal {α : Type} (s : Scoring α)
     optimum s [p] = colScore s p := by
   rcases p with ⟨x, y⟩
   cases x with
-  | none => cases y <;> simp [optimum, rowL, rowR, nw, colScore]
+  | none => cases y <;> simp [optimum, rowL, rowR, List.filterMap, nw, colScore]
   | some x =>
       cases y with
-      | none => simp [optimum, rowL, rowR, nw, colScore]
+      | none => simp [optimum, rowL, rowR, List.filterMap, nw, colScore]
       | some y =>
           simp only [optimum, rowL, rowR, List.filterMap_cons, List.filterMap_nil,
-            Prod.fst, Prod.snd, nw, colScore, add_zero]
+            nw, colScore, add_zero]
           exact max_eq_left (max_le (h x y) (by simpa [add_comm] using h x y))
 
 theorem singletonScore_normal {α : Type} (s : Scoring α)
@@ -599,7 +603,7 @@ theorem projectedDeficit_singleton_zero {α : Type} (s : Scoring α) (p : Column
     projectedDeficit s [p] = 0 := by
   rcases p with ⟨x, y⟩
   cases x <;> cases y <;>
-    simp [projectedDeficit, project, partitionTerms, optimum, rowL, rowR, nw]
+    simp [projectedDeficit, project, partitionTerms, optimum, rowL, rowR, List.filterMap, nw]
 
 /-- Exact scoring-class boundary for the replacement's zero-loss certificate. -/
 theorem projectedDeficit_certifies_iff {α : Type} (s : Scoring α) :
@@ -621,7 +625,7 @@ theorem projectedDeficit_certifies_iff {α : Type} (s : Scoring α) :
 
 theorem projectedDeficit_gauge {α : Type} (s : Scoring α) (c : ℚ)
     (a : List (Column α)) : projectedDeficit (gauge s c) a = projectedDeficit s a := by
-  unfold projectedDeficit
+  dsimp only [projectedDeficit]
   rw [partitionTerms_gauge, optimum_gauge]
   simp only [List.nil_append, List.map_map, Function.comp_def]
   have hc : ∀ q : ℚ, (optimum s (project a) + c * mass (project a)) -
@@ -672,7 +676,7 @@ theorem witness_base_values : optimum unitScores candidateA = 3 ∧
     score unitScores candidateA = 0 ∧ score unitScores candidateB = -3 ∧
     partitionTerms unitScores [] candidateA = [0, 0, 0, 0] ∧
     partitionTerms unitScores [] candidateB = [3, 0, -3, -3, 0] := by
-  norm_num [optimum, score, partitionTerms, candidateA, candidateB, rowL, rowR,
+  norm_num [optimum, score, partitionTerms, candidateA, candidateB, rowL, rowR, List.filterMap,
     nw, colScore, unitScores]
 
 theorem witness_conventional_signs :
@@ -687,7 +691,7 @@ theorem witness_conventional_signs :
 theorem witness_positive_optima :
     optimum (gauge unitScores cMinus) candidateA = 3/10 ∧
     optimum (gauge unitScores cPlus) candidateA = 57/10 := by
-  norm_num [optimum, gauge, unitScores, cMinus, cPlus, candidateA, rowL, rowR, nw]
+  norm_num [optimum, gauge, unitScores, cMinus, cPlus, candidateA, rowL, rowR, List.filterMap, nw]
 
 theorem witness_ups_values :
     ups (gauge unitScores cMinus) candidateA = 0 ∧
@@ -695,9 +699,9 @@ theorem witness_ups_values :
     ups (gauge unitScores cPlus) candidateA = 9/19 ∧
     ups (gauge unitScores cPlus) candidateB = 37/95 := by
   norm_num [ups, guardedRatio, optimum, partitionTerms, candidateA, candidateB,
-    rowL, rowR, nw, gauge, unitScores, cMinus, cPlus]
+    rowL, rowR, List.filterMap, nw, gauge, unitScores, cMinus, cPlus]
 
-/-- Both denominators are positive; signs of all conventional scores are retained. -/
+/-- Both denominators are positive. Signs of all conventional scores are retained. -/
 theorem strict_gauge_reversal :
     ups (gauge unitScores cMinus) candidateA < ups (gauge unitScores cMinus) candidateB ∧
     ups (gauge unitScores cPlus) candidateB < ups (gauge unitScores cPlus) candidateA := by
@@ -707,27 +711,29 @@ theorem strict_gauge_reversal :
 
 theorem witness_true_gap (c : ℚ) :
     score (gauge unitScores c) candidateA - score (gauge unitScores c) candidateB = 3 := by
-  norm_num [score, colScore, candidateA, candidateB, gauge, unitScores] <;> ring
+  norm_num [score, colScore, candidateA, candidateB, gauge, unitScores]
+  ring
 
-/-- The true alignment-score preference never changes under any gauge. -/
+/-- The true alignment-score preference holds for every shift. -/
 theorem witness_true_preference (c : ℚ) :
     score (gauge unitScores c) candidateB < score (gauge unitScores c) candidateA := by
-  norm_num [score, colScore, candidateA, candidateB, gauge, unitScores] <;> linarith
+  norm_num [score, colScore, candidateA, candidateB, gauge, unitScores]
+  linarith
 
 theorem witness_repaired_values (c : ℚ) :
     projectedDeficit (gauge unitScores c) candidateA = 12 ∧
     projectedDeficit (gauge unitScores c) candidateB = 18 := by
   rw [projectedDeficit_gauge, projectedDeficit_gauge]
   norm_num [projectedDeficit, project, optimum, partitionTerms, candidateA, candidateB,
-    rowL, rowR, nw, unitScores]
+    rowL, rowR, List.filterMap, nw, unitScores]
 
 theorem witness_padding_changes_ups :
     ups (gauge unitScores cPlus) (candidateA ++ [(none, none)]) = 11/19 ∧
     ups (gauge unitScores cPlus) candidateA = 9/19 := by
   norm_num [ups, guardedRatio, optimum, partitionTerms, candidateA,
-    rowL, rowR, nw, gauge, unitScores, cPlus]
+    rowL, rowR, List.filterMap, nw, gauge, unitScores, cPlus]
 
-/-- Actual MSA columns and all unordered row pairs, without a fixed-row shortcut. -/
+/-- Actual MSA columns and all unordered row pairs, including repeated rows. -/
 def msaWord {α : Type} {n : ℕ} (a : List (Fin n → Option α)) (i : Fin n) : List α :=
   a.filterMap (fun p => p i)
 
@@ -764,7 +770,7 @@ theorem witness_msa_ups_values :
     msaUPS (gauge unitScores cPlus) (liftThree candidateB) = 169/285 := by
   norm_num [msaUPS, familyUPS, msaPairs_three, pairColumns, liftThree,
     ups, guardedRatio, optimum, partitionTerms, candidateA, candidateB,
-    rowL, rowR, nw, gauge, unitScores, cMinus, cPlus]
+    rowL, rowR, List.filterMap, nw, gauge, unitScores, cMinus, cPlus]
 
 theorem witness_msa_strict_reversal :
     msaUPS (gauge unitScores cMinus) (liftThree candidateA) <
@@ -779,6 +785,148 @@ theorem witness_msa_true_gap (c : ℚ) :
     msaSP (gauge unitScores c) (liftThree candidateA) -
       msaSP (gauge unitScores c) (liftThree candidateB) = 6 := by
   norm_num [msaSP, msaPairs_three, pairColumns, liftThree,
-    score, colScore, candidateA, candidateB, gauge, unitScores] <;> ring
+    score, colScore, candidateA, candidateB, gauge, unitScores]
+  ring
+
+def replicateRows {n : ℕ} (f : Fin n → Bool) (a : List (Column Bool)) :
+    List (Fin n → Option Bool) :=
+  a.map (fun p i => if f i then p.1 else p.2)
+
+def mixedPairs {n : ℕ} (f : Fin n → Bool) : List (Fin n × Fin n) :=
+  (msaPairs n).filter (fun ij => f ij.1 != f ij.2)
+
+theorem replicated_valid {n : ℕ} (f : Fin n → Bool)
+    (ht : ∃ i, f i = true) (hf : ∃ i, f i = false) :
+    (∀ i, msaWord (replicateRows f candidateA) i = [true, true, true]) ∧
+    (∀ i, msaWord (replicateRows f candidateB) i = [true, true, true]) ∧
+    (∀ p ∈ replicateRows f candidateA, ∃ i, p i ≠ none) ∧
+    (∀ p ∈ replicateRows f candidateB, ∃ i, p i ≠ none) := by
+  obtain ⟨i, hi⟩ := ht
+  obtain ⟨j, hj⟩ := hf
+  have cover : ∀ z : Column Bool, z.1 ≠ none ∨ z.2 ≠ none →
+      ∃ k, (if f k then z.1 else z.2) ≠ none := by
+    intro z hz
+    rcases hz with hz | hz
+    · exact ⟨i, by simpa [hi]⟩
+    · exact ⟨j, by simpa [hj]⟩
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · intro k
+    cases h : f k <;> simp [msaWord, replicateRows, candidateA, h]
+  · intro k
+    cases h : f k <;> simp [msaWord, replicateRows, candidateB, h]
+  · intro p hp
+    obtain ⟨z,hz,rfl⟩ := List.mem_map.mp hp
+    exact cover z (by simp [candidateA] at hz; rcases hz with rfl|rfl|rfl <;> simp)
+  · intro p hp
+    obtain ⟨z,hz,rfl⟩ := List.mem_map.mp hp
+    exact cover z (by simp [candidateB] at hz; rcases hz with rfl|rfl|rfl <;> simp)
+
+theorem mixed_pos {n : ℕ} (f : Fin n → Bool)
+    (ht : ∃ i, f i = true) (hf : ∃ i, f i = false) :
+    0 < (mixedPairs f).length ∧ 0 < (msaPairs n).length := by
+  obtain ⟨i, hi⟩ := ht
+  obtain ⟨j, hj⟩ := hf
+  have h : ∃ u v, u < v ∧ f u ≠ f v := by
+    rcases lt_trichotomy i j with lt|eq|gt
+    · exact ⟨i,j,lt,by simp [hi,hj]⟩
+    · exact False.elim (by subst j; simp [hi] at hj)
+    · exact ⟨j,i,gt,by simp [hi,hj]⟩
+  obtain ⟨u,v,hl,hn⟩ := h
+  have hm : (u,v) ∈ msaPairs n := by
+    apply List.mem_flatMap.mpr
+    exact ⟨u, by simp, List.mem_filterMap.mpr ⟨v, by simp, by simp [hl]⟩⟩
+  have hmix : (u,v) ∈ mixedPairs f := List.mem_filter.mpr ⟨hm, by simpa using hn⟩
+  exact ⟨List.length_pos_of_mem hmix, List.length_pos_of_mem hm⟩
+
+def choosePair (u v : Bool) (a : List (Column Bool)) : List (Column Bool) :=
+  a.map (fun p => (if u then p.1 else p.2, if v then p.1 else p.2))
+
+theorem replicated_sum {n : ℕ} (f : Fin n → Bool) (v : List (Column Bool) → ℚ)
+    (k : ℚ) (hk : ∀ a b, v (choosePair a b candidateA) - v (choosePair a b candidateB) =
+      if a != b then k else 0) :
+    ((msaPairs n).map (fun ij => v (pairColumns (replicateRows f candidateA) ij))).sum -
+      ((msaPairs n).map (fun ij => v (pairColumns (replicateRows f candidateB) ij))).sum =
+      (mixedPairs f).length * k := by
+  unfold mixedPairs
+  induction msaPairs n with
+  | nil => simp
+  | cons p l ih =>
+    simp only [List.map_cons, List.sum_cons, List.filter_cons]
+    have hp : v (pairColumns (replicateRows f candidateA) p) -
+        v (pairColumns (replicateRows f candidateB) p) =
+        if f p.1 != f p.2 then k else 0 := by
+      simpa [pairColumns, replicateRows, choosePair, List.map_map, Function.comp_def] using
+        hk (f p.1) (f p.2)
+    split <;> rename_i h <;> simp [h] at hp
+    · simp only [List.length_cons, Nat.cast_add, Nat.cast_one, add_mul, one_mul]
+      linarith
+    · linarith
+
+theorem replicated_values {n : ℕ} (f : Fin n → Bool) (c : ℚ) :
+    msaUPS (gauge unitScores cMinus) (replicateRows f candidateA) -
+      msaUPS (gauge unitScores cMinus) (replicateRows f candidateB) =
+      (mixedPairs f).length * (-1/5 : ℚ) / (msaPairs n).length ∧
+    msaUPS (gauge unitScores cPlus) (replicateRows f candidateA) -
+      msaUPS (gauge unitScores cPlus) (replicateRows f candidateB) =
+      (mixedPairs f).length * (8/95 : ℚ) / (msaPairs n).length ∧
+    msaSP (gauge unitScores c) (replicateRows f candidateA) -
+      msaSP (gauge unitScores c) (replicateRows f candidateB) =
+      (mixedPairs f).length * (3 : ℚ) := by
+  simp only [msaUPS, familyUPS, List.length_map, List.map_map, Function.comp_def,
+    ← sub_div, msaSP]
+  refine ⟨?_, ?_, ?_⟩
+  · congr 1
+    apply replicated_sum
+    intro a b
+    cases a <;> cases b <;>
+      norm_num [choosePair, ups, guardedRatio, optimum, partitionTerms, candidateA, candidateB,
+        rowL, rowR, List.filterMap, nw, gauge, unitScores, cMinus]
+  · congr 1
+    apply replicated_sum
+    intro a b
+    cases a <;> cases b <;>
+      norm_num [choosePair, ups, guardedRatio, optimum, partitionTerms, candidateA, candidateB,
+        rowL, rowR, List.filterMap, nw, gauge, unitScores, cPlus]
+  · apply replicated_sum
+    intro a b
+    cases a <;> cases b <;>
+      norm_num [choosePair, score, colScore, candidateA, candidateB, gauge, unitScores] <;> ring
+
+theorem replicated_reversal {n : ℕ} (f : Fin n → Bool)
+    (ht : ∃ i, f i = true) (hf : ∃ i, f i = false) (c : ℚ) :
+    msaUPS (gauge unitScores cMinus) (replicateRows f candidateA) <
+      msaUPS (gauge unitScores cMinus) (replicateRows f candidateB) ∧
+    msaUPS (gauge unitScores cPlus) (replicateRows f candidateB) <
+      msaUPS (gauge unitScores cPlus) (replicateRows f candidateA) ∧
+    msaSP (gauge unitScores c) (replicateRows f candidateB) <
+      msaSP (gauge unitScores c) (replicateRows f candidateA) := by
+  obtain ⟨hm,hn⟩ := mixed_pos f ht hf
+  obtain ⟨hmn,hpl,hsp⟩ := replicated_values f c
+  constructor
+  · apply sub_neg.mp
+    rw [hmn]
+    exact div_neg_of_neg_of_pos (mul_neg_of_pos_of_neg (by positivity) (by norm_num)) (by positivity)
+  constructor
+  · apply sub_pos.mp
+    rw [hpl]
+    positivity
+  · apply sub_pos.mp
+    rw [hsp]
+    positivity
+
+def msaDeficit {α : Type} {n : ℕ} (s : Scoring α) (a : List (Fin n → Option α)) : ℚ :=
+  ((msaPairs n).map (fun ij => projectedDeficit s (pairColumns a ij))).sum
+
+theorem replicated_deficit {n : ℕ} (f : Fin n → Bool) (c : ℚ) :
+    msaDeficit (gauge unitScores c) (replicateRows f candidateA) -
+      msaDeficit (gauge unitScores c) (replicateRows f candidateB) =
+      (mixedPairs f).length * (-6 : ℚ) := by
+  unfold msaDeficit
+  apply replicated_sum
+  intro a b
+  rw [projectedDeficit_gauge, projectedDeficit_gauge]
+  cases a <;> cases b <;>
+    norm_num [choosePair, projectedDeficit, project, optimum, partitionTerms,
+      candidateA, candidateB, rowL, rowR, List.filterMap, nw, unitScores]
 
 end UPSGauge

@@ -1,4 +1,8 @@
-import StrandFibres.Algebra
+module
+
+public import StrandFibres.Algebra
+
+@[expose] public section
 
 namespace StrandFibres
 
@@ -47,6 +51,7 @@ theorem probability_le_one {p : ι → ℝ} (hp : Probability p) (i : ι) : p i 
 theorem stochastic_le_one {A : Table ι} (hA : Stochastic A) (i j : ι) :
     A i j ≤ 1 := probability_le_one ⟨hA.1 i, hA.2 i⟩ j
 
+omit [Fintype ι] in
 theorem numerator_positive (σ : Equiv.Perm ι) (m t : ℝ)
     (ht : SmallParameter m t) (f : ι → ℝ)
     (hlo : ∀ i, m ≤ f i) (hhi : ∀ i, f i ≤ 1) :
@@ -83,11 +88,12 @@ theorem perturb_right_sum (σ : Equiv.Perm ι) (t : ℝ) (M : Model ι)
   have hnum : (∑ j, numerator σ t (fun r => M.root r * M.right r j) i) =
       numerator σ t M.root i := by
     dsimp [numerator, linMix]
-    simp only [Finset.sum_add_distrib, mul_assoc, ← Finset.mul_sum, hB]
+    simp only [Finset.sum_add_distrib, ← Finset.mul_sum, hB]
     ring
   rw [hnum]
   exact div_self (hn i)
 
+omit [Fintype ι] in
 theorem perturb_left_symmetric (c σ : Equiv.Perm ι)
     (hcomm : ∀ i, σ (c i) = c (σ i)) (t : ℝ) (M : Model ι)
     (hA : SymmetricUnder c M.left) :
@@ -115,8 +121,8 @@ theorem perturb_right_independent (σ : Equiv.Perm ι)
   rw [hright]
   exact h₃
 
-/-- Paper Theorem 2: every certified small perturbation remains in the full
-strictly positive, nonsingular, symmetry-constrained Markov model. -/
+
+/-- `thm:interior` The small interval preserves the interior model and the joint table. -/
 theorem perturb_interior (c σ : Equiv.Perm ι)
     (hσ : Function.Involutive σ) (hcomm : ∀ i, σ (c i) = c (σ i))
     (M : Model ι) (hM : Interior c M) (hcompat : RatioCompatible c σ M.root)
@@ -165,7 +171,8 @@ theorem small_parameter_exists (m η : ℝ) (hm : 0 < m) (hη : 0 < η) :
   have h₃ : t ≤ η / 2 := (min_le_right _ _).trans (min_le_right _ _)
   exact ⟨t, ⟨ht, by linarith, by linarith⟩, by linarith⟩
 
-/-- Every model coordinate converges to its original value as t tends to zero. -/
+omit [Fintype ι] in
+/-- `thm:limit` Each perturbed coordinate converges to its original value. -/
 theorem perturb_tendsto (σ : Equiv.Perm ι) (M : Model ι)
     (hp : ∀ i, M.root i ≠ 0) :
     (∀ i, Filter.Tendsto (fun t : ℝ => (perturb σ t M).root i)

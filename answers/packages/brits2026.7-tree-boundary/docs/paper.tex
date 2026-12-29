@@ -1,0 +1,1368 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,geometry,microtype}
+\usepackage[hidelinks]{hyperref}
+\geometry{margin=1in}
+\hypersetup{pdftitle={Intersections of phylogenetic network models with unit transition eigenvalues},
+  pdfauthor={The-Anh Vu-Le}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\Id}{\mathbf 1}
+\newcommand{\Sig}{\Sigma}
+\newcommand{\Fit}{\operatorname{Fit}}
+\newcommand{\can}[1]{[#1]}
+\title{Intersections of phylogenetic network models\\with unit transition eigenvalues}
+\author{The-Anh Vu-Le}
+\date{December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Unit transition eigenvalues create coincidences between phylogenetic
+networks, even outside all tree models. For JC, K2P and K3P we
+parametrize the entire intersection of a pair of network models and
+identify the points gained by admitting these eigenvalues. The parameters
+range over the internal blocks. A Walsh transform of their log Fourier
+tables reduces the remaining conditions to matching local coefficients
+and independently fitting each free split. This eliminates the free edge
+parameters from the feasibility test. A shared free split only requires
+the model equalities on a ratio of recovered spectra. At fixed cores
+we characterize the greatest common Fourier signal. In continuous time
+every common signal comes from it by unique independent attenuations
+on shared splits. We derive forced
+contractions, including an exact common model containing non-tree points.
+For level-one networks we give a separate cycle test for the tree-valued
+locus. Under JC the locus has a description by displayed trees.
+A Kimura five-sunlet can realize a tree signal that neither displayed tree
+can represent.
+\end{abstract}
+
+\section{Question and scope}
+Brits, Holtgrefe, van Iersel and Martin~\cite{brits}, Section 6, p.~25,
+ask what further intersections occur if the transition parameters in
+their models may reach $1$. Their Theorem 4.9 treats strict parameters
+on level-one networks, with triangle orientations identified for its
+topological conclusion. Their Corollary 4.10 allows inheritance endpoints
+while keeping transition eigenvalues strictly below $1$ at nonzero
+characters. We keep the choice of inheritance convention fixed in each
+comparison. A new point must have no strict-transition explanation on
+at least one of the two networks, even allowing a different choice of
+all its parameters.
+
+The general answer is an explicit union of sets of common signals
+(Theorem~\ref{thm:regions}) with an exact difference test
+(Theorem~\ref{thm:new}). Theorem~\ref{thm:compact} reduces the
+compatibility conditions to block tables and split lists. For bounded
+block size the list of possible coefficient comparisons grows at most
+linearly in the number of blocks. Solving the resulting conditions in
+unknown block parameters can still be expensive. The description applies
+to fixed orientations and arbitrary numbers of reticulations. It uses the
+switching model, without a coalescent or rate mixture across sites.
+Theorems~\ref{thm:classes} and~\ref{thm:faces} give structural
+consequences. The level-one test (Theorem~\ref{thm:criterion}) avoids
+even a full Fourier table for a specified parameter assignment.
+
+\subsection*{Channels and signals}
+Use $G=(\mathbb Z/2)^2$ with labels $0,1,2,3$ standing for
+$(0,0),(1,0),(0,1),(1,1)$. Write $\chi_d(h)=(-1)^{d\cdot h}$.
+A positive normalized spectrum $a$ has $a_0=1$ and $a_h>0$ for all $h$.
+The identity channel has spectrum $\Id$ with all entries one. The
+corresponding real symmetric transition entries are
+$\frac14\sum_h \chi_h(x+y)a_h$. We require $a_h\leq 1$ and
+\begin{equation}\label{eq:law}
+ a_j+a_k\leq 1+a_h
+ \qquad (\{h,j,k\}=\{1,2,3\}).
+\end{equation}
+These are exactly the nonnegativity conditions on off-diagonal entries.
+JC requires the nontrivial entries of the spectrum to agree. K2P requires
+$a_1=a_3$ under the source's $C,T$ convention. K3P adds no equality.
+We call these the \emph{model equalities}. In particular, the extension
+$(0,1]$ permits a Kimura channel with just one nontrivial eigenvalue
+equal to $1$.
+
+A law $D$ specifies the model, whether to impose $a_h\geq a_j a_k$
+in addition to \eqref{eq:law}, and whether to require $a_h<1$ for every
+$h\ne0$. Write $\A_D$ for its admissible spectra, $D_\le$ for the law
+allowing unit eigenvalues and $D_<$ for the strict law. The optional
+product inequalities describe continuous-time group-based channels.
+Indeed for $b_h=-\log a_h$, the nonnegative rates for the three
+nonzero increments are the values $(b_j+b_k-b_h)/4$ indexed by the
+nonzero character $h$ annihilating the increment. The inequalities say
+exactly that these rates are nonnegative. All formulas use strictly
+positive spectra, with no uniform positive lower bound.
+
+Let $X$ be the finite taxon set. A signal is a real function on $G^X$.
+We work with positive normalized signals, meaning $U(g)>0$ and $U(0)=1$.
+The source's equations (3) and (4)~\cite{brits} use Fourier coordinates
+that vanish off the balanced assignments $\sum_x g_x=0$. On a switched
+tree the balanced coordinate is the product of the edge spectra
+evaluated at the sums on one side of each edge. This follows by
+multiplying the characters of independent edge increments and averaging
+over a uniform root. The two sides have the same sum in $G$.
+For an anchor $o\in X$, replace $g_o$ by $\sum_{x\ne o}g_x$ and denote the
+result by $\bar g$. Store the balanced coordinate at $\bar g$ for every
+$g$. This repeats coordinates but loses none. Equal stored signals are
+equivalent to equal leaf-pattern distributions by Fourier inversion.
+Choose the side excluding $o$ for every edge, writing
+$\can{s}=s$ if $o\notin s$ and $\can{s}=X\setminus s$ otherwise. Thus
+$\sum_{x\in\can{s}}g_x=\sum_{x\in s}\bar g_x$.
+
+\subsection*{Background}
+Hadamard conjugation recovers branch parameters from group-based tree
+models. Bryant~\cite{bryant}, Section 3.4, derives this inversion from
+the process on taxon states. We use log Fourier coordinates of a mixture
+itself and retain coefficients that cannot come from independent splits.
+Gross and Long~\cite{gross}, Example 4.10, collapse a four-cycle edge to
+compare network varieties. Sullivant~\cite{sullivant}, Example 4.7,
+uses identity channels for graphical contraction. Those mechanisms give
+sufficient containments. Currie et al.~\cite{currie}, Theorems 3.1 and
+3.2, describe JC triangle models and their orientation intersections for
+positive branch lengths. The split comparisons below apply also to
+non-tree mixtures with partial Kimura degeneracies.
+
+\section{Coordinates of split channels}
+Put $K_r(g)=\prod_x\chi_{r_x}(g_x)$ and $m=4^{|X|}$. For a real
+function $F$ and a positive normalized $U$ define
+\[
+ W(F)_r=m^{-1}\sum_g K_r(g)F(g),\qquad
+ I_U(r)=W(\log U)_r.
+\]
+For a side $s\subseteq X$, let $s[d]$ denote the labeling with value $d$
+on $s$ and zero elsewhere. The recovered spectrum is
+\begin{equation}\label{eq:extract}
+ \Sig_U(s)_h=\exp\!\left(\sum_{d\in G}(\chi_d(h)-1) I_U(s[d])\right).
+\end{equation}
+It is positive and normalized. It need not be stochastic.
+
+\begin{lemma}[Walsh inversion]\label{lem:walsh}
+For any $F$ and $g$, $\sum_r K_r(g)W(F)_r=F(g)$.
+\end{lemma}
+\begin{proof}
+The sum of $\chi_d(h)\chi_e(h)$ over $h\in G$ is four for $d=e$
+and zero otherwise. Multiplication over sites gives
+$\sum_r K_r(g)K_r(g')=m\,\mathbf 1_{g=g'}$. Expand the asserted sum
+and interchange its finite summations.
+\end{proof}
+
+\begin{lemma}[Omitting the constant term]\label{lem:signal}
+Positive normalized signals $U,V$ agree if and only if
+$I_U(r)=I_V(r)$ for all $r\ne0$.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:walsh} at zero, the sum of all coefficients of each
+log signal is zero. Thus the constant coefficients agree as well.
+Inversion at every $g$ followed by exponentiation gives the claim.
+The forward implication follows from the definition.
+\end{proof}
+
+\begin{proposition}[Integer powers]\label{prop:powers}
+Write $P_U(r)=\prod_g U(g)^{K_r(g)}$ with integer exponents $\pm1$.
+For positive normalized $U,V$,
+\[
+ I_U(r)=I_V(r)\ \Longleftrightarrow\ P_U(r)=P_V(r),\qquad
+ \Sig_U(s)_h^m=\prod_d P_U(s[d])^{\chi_d(h)-1}.
+\]
+\end{proposition}
+\begin{proof}
+Exponentiating $m I_U(r)$ gives $P_U(r)$ by the log product rule.
+Use injectivity of the exponential and substitute in
+\eqref{eq:extract}.
+\end{proof}
+
+Let $S$ be a family of distinct nonempty subsets of $X$.
+For an array $a$ of positive normalized spectra indexed by all subsets,
+take $a_s=\Id$ off $S$. Define
+\[
+ E(U,S,a)(g)=U(g)\prod_{s\in S}a_s(g_s),\qquad
+ g_s=\sum_{x\in s}g_x .
+\]
+Here and below $g_x$ refers to one site, while $g_s$ denotes a sum
+when $s$ is a set. A nonzero labeling is \emph{outside} $S$ if it is
+not $s[d]$ for any $s\in S$ and $d\in G$.
+
+\begin{lemma}[Split extraction]\label{lem:extract}
+For every nonempty $s$, including those outside $S$,
+\[
+ \Sig_{E(U,S,a)}(s)=\Sig_U(s)a_s
+\]
+with coordinatewise products.
+\end{lemma}
+\begin{proof}
+Write $\widehat f(d)=\frac14\sum_h\chi_d(h)f(h)$ for a function on $G$.
+Single-site character orthogonality gives
+\[
+ f(g_t)=\sum_d \widehat f(d)K_{t[d]}(g),\qquad
+ \sum_d(\chi_d(h)-1)\widehat f(d)=f(h)-f(0).
+\]
+After taking logs the factor at $t$ has $f=\log a_t$. Orthogonality
+of the product characters shows that a nonzero coefficient at $s[d]$
+receives a contribution only for $t=s$, since $s$ is nonempty and
+$d\ne0$. The contribution is $\widehat{\log a_s}(d)$, zero when $s$
+is missing. The term $d=0$ has multiplier zero in \eqref{eq:extract}.
+The second identity and $a_s(0)=1$ give the formula.
+\end{proof}
+
+Write $U\equiv_S V$ if $I_U=I_V$ at all nonzero labelings outside $S$.
+Define the correction ratio
+\[
+ R_s(U,V)=\Sig_V(s)/\Sig_U(s).
+\]
+This choice of order takes the second core divided by the first.
+
+\begin{theorem}[Split comparison]\label{thm:contrast}
+For positive normalized cores $U,V$ and arrays on $S,T$ as above,
+\[
+ E(U,S,a)=E(V,T,b)
+ \quad\Longleftrightarrow\quad
+ U\equiv_{S\cup T}V\ \text{ and }\
+ a_s=R_s(U,V)b_s\quad(s\in S\cup T).
+\]
+\end{theorem}
+\begin{proof}
+At any nonzero labeling outside the union, expansion of each log
+factor in product characters gives zero contribution. At $s[d]$ with
+$s$ in the union and $d\ne0$, agreement for every such $d$ is equivalent
+to agreement of the two recovered spectra at $s$. Indeed the function
+$h\mapsto\sum_d(\chi_d(h)-1)v_d$ has single-site coefficient $v_d$
+at every nonzero $d$. Lemma~\ref{lem:extract} expresses the spectrum
+equality as the indicated ratio equation. These cases exhaust the
+nonzero coefficients, so Lemma~\ref{lem:signal} finishes the proof.
+\end{proof}
+
+\section{Eliminating independent edges}
+An array is $D$-admissible on $S$ if $a_s\in\A_D$ for $s\in S$
+and $a_s=\Id$ elsewhere. The second condition applies even under a
+strict law. Denote the admissible choices at one side by $A_D(S,s)$.
+Define the slice
+\[
+ \mathcal S_D(U,S)=\{E(U,S,a):a\text{ is $D$-admissible on }S\}.
+\]
+
+\begin{lemma}[Simultaneous scaling]\label{lem:scale}
+For any positive normalized spectrum $r$ there exist $a,b\in\A_D$
+with $a=rb$ if and only if $r$ satisfies the model equalities.
+\end{lemma}
+\begin{proof}
+Division preserves each prescribed equality. Conversely let
+$l=\min_h r_h$ and $u=\max_h r_h$. Take
+$0<\varepsilon\leq\min(1/(2u),l/u^2)$. Set $b_h=\varepsilon$ and
+$a_h=\varepsilon r_h$ for $h\ne0$, with both entries at zero equal to
+one. Since $l\leq1\leq u$, the nontrivial entries are at most $1/2$.
+This gives \eqref{eq:law} and strictness. Also
+$a_ja_k\leq\varepsilon^2u^2\leq\varepsilon l\leq a_h$ for nontrivial
+indices. The corresponding inequality for $b$ follows from
+$\varepsilon\leq1$. The prescribed equalities hold by construction.
+\end{proof}
+
+For $s\in S\cup T$ and a positive normalized ratio $r$, the \emph{local test}
+is the entry of the following table.
+\[
+\begin{array}{l|l}
+ \text{location of }s & \text{condition}\\ \hline
+ S\cap T & r\text{ satisfies the model equalities}\\
+ S\setminus T & r\in\A_D\\
+ T\setminus S & r^{-1}\in\A_D
+\end{array}
+\]
+
+\begin{lemma}[Local feasibility]\label{lem:meet}
+The local test is equivalent to the existence of
+$a\in A_D(S,s)$ and $b\in A_D(T,s)$ with $a=rb$.
+\end{lemma}
+\begin{proof}
+For a common side apply Lemma~\ref{lem:scale}. Otherwise one channel
+equals $\Id$, forcing the other to be $r$ or $r^{-1}$ as listed.
+\end{proof}
+
+Define $\Fit_D(U,S,V,T)$ to mean $U\equiv_{S\cup T} V$ together
+with the local test at each $s\in S\cup T$ for $r=R_s(U,V)$.
+All split families below have nonempty members.
+
+\begin{theorem}[Fixed cores]\label{thm:fit}
+For positive normalized $U,V$,
+\[
+ \mathcal S_D(U,S)\cap\mathcal S_D(V,T)\ne\varnothing
+ \quad\Longleftrightarrow\quad\Fit_D(U,S,V,T).
+\]
+\end{theorem}
+\begin{proof}
+A common signal gives the outside equalities and the required channel
+equations by Theorem~\ref{thm:contrast}. Lemma~\ref{lem:meet} gives the
+tests. Conversely choose the witnesses to that lemma independently at
+each side. Set both spectra to $\Id$ off the union. The comparison
+theorem gives equality of the resulting signals.
+\end{proof}
+
+Write $\mathcal J_D(U,S,V,T)$ for the empty set if the outside equalities
+fail. Otherwise let it contain exactly the signals $E(U,S,a)$ for
+$D$-admissible $a$ on $S$ satisfying
+\[
+ a_s/R_s(U,V)\in A_D(T,s)\quad\text{for each }s\in S\cup T.
+\]
+
+\begin{theorem}[All common signals for fixed cores]\label{thm:slices}
+For positive normalized $U,V$,
+$\mathcal S_D(U,S)\cap\mathcal S_D(V,T)=\mathcal J_D(U,S,V,T)$.
+\end{theorem}
+\begin{proof}
+By Theorem~\ref{thm:contrast} the second array is forced on the union
+to be $b_s=a_s/R_s(U,V)$. Outside the union take $b_s=\Id$.
+The conditions on $a$ specify exactly when this works.
+\end{proof}
+
+\begin{theorem}[One target]\label{thm:bridge}
+For positive normalized $U,Q$, membership $Q\in\mathcal S_D(U,S)$
+is equivalent to
+\[
+ U\equiv_S Q,\qquad R_s(U,Q)\in\A_D\quad(s\in S).
+\]
+\end{theorem}
+\begin{proof}
+Apply Theorem~\ref{thm:contrast} with second core $Q$ and empty
+second family. The entire first array is determined by the ratios on
+$S$ and identities elsewhere.
+\end{proof}
+
+\section{Greatest common signals}
+Order spectra and signals coordinatewise. At a shared split call
+$(a,b)$ a compatible pair for $r$ if both spectra are admissible and
+$a=rb$. Throughout this section the law allows unit eigenvalues.
+We assume $r$ is positive, normalized and satisfies the model equalities.
+The greatest pair, if it exists, simultaneously maximizes every
+coordinate on both sides.
+
+\subsection*{Continuous time}
+For $\{h,j,k\}=\{1,2,3\}$ put
+\[
+ P_h(a)=a_j a_k/a_h,\qquad F_h(t)=\sqrt{t_j t_k}.
+\]
+Set both zero coordinates to one. Define $C(t)_h=\min(1,t_h)$
+and $A(r)=F(C(P(r)))$. In rate coordinates $P_h$ is the exponential
+of minus four times the corresponding rate.
+
+\begin{theorem}[Unique common attenuation]\label{thm:factors}
+Under the continuous-time law, $(A(r),A(r^{-1}))$ is the greatest
+compatible pair. A pair is compatible if and only if there is a unique
+$c\in\A_D$ such that
+\[
+ a=A(r)c,\qquad b=A(r^{-1})c .
+\]
+\end{theorem}
+\begin{proof}
+The maps $P,F$ are inverse multiplicative maps on positive normalized
+spectra. For instance $P_j(a)P_k(a)=a_h^2$. Each map preserves
+the model equalities since $P_h(a)=a_1a_2a_3/a_h^2$ and
+$F_h(t)^2=t_1t_2t_3/t_h$. On this domain the only remaining
+requirement is $P_h(a)\leq1$ at every character. Indeed the inverse
+formula gives $a_j,a_k\leq1$, and
+$a_j+a_k\leq1+a_ja_k\leq1+a_h$.
+
+Write $p=P(r)$. Since $\min(1,p_h)=p_h\min(1,p_h^{-1})$,
+the proposed pair is compatible. For any compatible pair,
+$P_h(a)=p_h P_h(b)\leq\min(1,p_h)$. Thus $c=a/A(r)$
+has $P_h(c)\leq1$ everywhere. It has the required equalities, is
+admissible and equals $b/A(r^{-1})$. Conversely multiplication of
+both spectra by any admissible $c$ preserves admissibility and the
+ratio. Positivity forces uniqueness, and $c\leq\Id$ gives greatestness.
+\end{proof}
+
+\subsection*{Stochastic channels without the product constraint}
+
+\begin{proposition}[JC]\label{prop:jcpeak}
+For JC the greatest pair is $(C(r),C(r^{-1}))$.
+\end{proposition}
+\begin{proof}
+These spectra satisfy the JC equalities and lie in the unit interval,
+which suffices for stochasticity. Their ratio is $r$. For every
+compatible pair $b_h\leq1$ and $r_hb_h\leq1$, giving the stated bound.
+\end{proof}
+
+\begin{proposition}[K2P]\label{prop:k2peak}
+Write the nontrivial entries of $r$ as $(p,q,p)$. Put
+\[
+ y=\min(1,q^{-1}),\qquad
+ x=\min\left(\frac{1+y}{2},\frac{1+qy}{2p}\right).
+\]
+The greatest pair is $(rb,b)$ with nontrivial entries $(x,y,x)$ for $b$.
+\end{proposition}
+\begin{proof}
+A positive normalized spectrum with entries $(x',y',x')$ is
+stochastic precisely when $y'\leq1$ and $2x'\leq1+y'$. For the
+left spectrum the constraints are $qy'\leq1$ and $2px'\leq1+qy'$.
+Thus $y'\leq y$, and both upper bounds on $x'$ increase with $y'$.
+The indicated choice attains the joint maximum.
+\end{proof}
+
+\begin{theorem}[K3P]\label{thm:k3peak}
+For K3P a greatest pair exists exactly when $r$ or $r^{-1}$
+is admissible.
+\end{theorem}
+\begin{proof}
+If one is admissible, use $(r,\Id)$ or $(\Id,r^{-1})$ respectively.
+Conversely let $(a,b)$ be greatest. Fix $h\ne0$ and set
+$t=\min(1,r_h^{-1})$. Form normalized spectra supported on
+$\{0,h\}$ with entries $r_ht,t$ at $h$. They satisfy all stochastic
+inequalities since each entry lies in $[0,1]$. Although they have
+zeros, their coordinatewise averages with $a,b$ respectively are
+positive, stochastic and have ratio $r$. Hence
+$b_h\geq(b_h+t)/2$, forcing $b_h=t$. For each nontrivial $h$
+either $a_h=1$ or $b_h=1$. One spectrum has at least two nontrivial
+entries equal to one. The stochastic inequalities force the third
+to equal one too. The other spectrum is $r$ or $r^{-1}$.
+\end{proof}
+
+For example $(1/2,1,1)$ on the nonzero characters gives no
+greatest stochastic K3P pair. The ratio violates the stochastic
+inequality at character $1$, and its reciprocal exceeds one.
+
+\subsection*{From splits to signals}
+Let $U,V$ be positive normalized cores and $S,T$ their respective
+free sides. Write $I=\mathcal S_D(U,S)\cap\mathcal S_D(V,T)$.
+
+\begin{theorem}[Greatest signal]\label{thm:greatest}
+The set $I$ has a greatest element exactly when $\Fit_D(U,S,V,T)$
+holds and, for stochastic K3P without the product constraint, each
+$R_s(U,V)$ for $s\in S\cap T$ or its reciprocal is admissible.
+\end{theorem}
+\begin{proof}
+By Theorem~\ref{thm:fit} nonemptiness is equivalent to the fit test.
+Theorem~\ref{thm:contrast} identifies the local equations. A greatest
+signal must use greatest pairs on all shared sides. Indeed, replace
+any such pair by any compatible alternative, keeping the remaining
+spectra fixed. The signal stays in $I$. To compare its value at
+character $h$ on this split, assign $h$ to one taxon in the nonempty
+side and zero to all others. All other factors on each model are
+unchanged and positive, so the original entry dominates the
+alternative on both models. Theorem~\ref{thm:k3peak} gives necessity.
+
+Conversely choose the forced spectra on exclusive sides by
+Lemma~\ref{lem:meet}. On shared sides use Theorem~\ref{thm:factors},
+Propositions~\ref{prop:jcpeak} and~\ref{prop:k2peak}, or
+Theorem~\ref{thm:k3peak} as appropriate. These choices give a common
+signal and dominate every alternative since all factors are positive.
+\end{proof}
+
+\begin{theorem}[All continuous-time signals]\label{thm:noise}
+If the continuous-time cores pass the fit test, $I$ has a greatest
+element $Q$ and
+\[
+ W\in I\quad\Longleftrightarrow\quad
+ W=E(Q,S\cap T,c)\text{ for a unique admissible array }c
+ \text{ on }S\cap T.
+\]
+\end{theorem}
+\begin{proof}
+Take $Q$ from Theorem~\ref{thm:greatest}. The replacement argument
+shows that its shared pairs are the greatest ones. By
+Theorem~\ref{thm:contrast} all exclusive spectra are forced.
+Theorem~\ref{thm:factors} gives independent common multipliers on the
+shared sides for any other member. Conversely each multiplier
+preserves both representations by closure under multiplication.
+Lemma~\ref{lem:extract} recovers every multiplier from the extracted
+spectra of $W$ and $Q$. Off the shared family the array is identity.
+\end{proof}
+
+\section{Network intersections}
+A network is specified by a family $S_N$ of \emph{free} sides and a
+list of independent blocks. A free side records an edge with this split
+in every switch, whose spectrum is a separate parameter. All other edge
+parameters remain in the blocks. The following data describe block $i$.
+\begin{itemize}
+\item A port map $P_i:X\to Y_i$ sends each taxon to an attachment.
+Unused ports are allowed. Put $(P_{i*}g)_y=\sum_{P_i(x)=y}g_x$.
+\item Each local event $\ell$ has inheritance probability $\delta_{i\ell}$.
+A switch $w$ chooses a bit at each event. Its weight $\pi_i(w)$ is
+the product of $\delta_{i\ell}$ on true bits and $1-\delta_{i\ell}$
+on false bits.
+\item For each original edge $e$ there is a spectrum $a_{ie}$ and for
+each switch a subset $s_i(w,e)\subseteq Y_i$. A deleted or irrelevant
+edge has empty subset. A retained edge uses the same spectrum in every
+row, even when its subset changes.
+\end{itemize}
+Write $c$ for all block parameters. For inheritance convention $p$ use
+either $(0,1)$ or $[0,1]$ for every probability. All edge spectra must
+belong to $\A_D$. Call the allowed block assignments $\mathcal C_N(D,p)$.
+Set
+\[
+ B_i(h)=\sum_w\pi_i(w)\prod_e a_{ie}\bigl(h_{s_i(w,e)}\bigr),
+ \qquad U_c(g)=\prod_i B_i(P_{i*}g).
+\]
+Each block and the core $U_c$ are positive normalized because the
+weights are nonnegative and sum to one. Define $\M_N(D,p)$ by the
+full mixture over joint switches, including the free factors.
+
+This encoding covers the source model directly. One can always take
+one block with the identity port map, enumerate its switches, and
+enter the anchored side of each retained edge in the corresponding
+row. Keep unsuppressed paths so that parameter sharing across switch
+rows is exact. Extract one independent edge per selected invariant
+split and keep any repeated edges in the block. On a tree of blobs,
+each bridge gives an invariant split. Inside a blob the switched
+edge separates sets of its attachment ports, whose taxon contents
+are fixed by the incident bridges. Choices in other blobs leave
+those contents unchanged. This gives the block representation without
+enumerating joint switches. The cycle construction below makes these
+port maps explicit at level one. A supplied switch table need not arise
+from a graph for the intersection formulas to apply.
+
+\begin{lemma}[Switch expansion]\label{lem:mix}
+For fixed arrays the mixture over all switches equals
+$E(U_c,S_N,a)$, with $a$ the free spectra.
+\end{lemma}
+\begin{proof}
+Distribute the product of the local sums over their choices of $w$.
+Each summand is the product of the local weights times the product
+of the local edge factors. The free factors multiply every summand.
+\end{proof}
+
+Define the block contribution and the total score by
+\[
+ J_i(r)=\sum_{d:Y_i\to G,\ d\circ P_i=r} I_{B_i}(d),
+ \qquad J_{N,c}(r)=\sum_i J_i(r).
+\]
+The dependence of $J_i$ on $c$ is implicit.
+
+\begin{lemma}[Local coefficients]\label{lem:score}
+For valid block assignments, $I_{U_c}(r)=J_{N,c}(r)$.
+\end{lemma}
+\begin{proof}
+Take the log of the defining product. Expand each $\log B_i$ by
+Lemma~\ref{lem:walsh}. Since characters take sums to products,
+$K_d(P_{i*}g)=K_{d\circ P_i}(g)$. Orthogonality leaves precisely
+the listed contributions, including all labelings of unused ports.
+\end{proof}
+
+For a second network $M$ write $T=S_M$, $S=S_N$, and $V_d$ for its
+core. The next formulas hold for either inheritance convention.
+
+\begin{theorem}[Intersection parametrization]\label{thm:regions}
+For any $N,M,D,p$ the whole intersection is
+\[
+ \M_N(D,p)\cap\M_M(D,p)
+ =\bigcup_{\substack{c\in\mathcal C_N(D,p),\ d\in\mathcal C_M(D,p)\\
+              \Fit_D(U_c,S,V_d,T)}} \mathcal J_D(U_c,S,V_d,T).
+\]
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:mix} expresses each model as the union of its slices.
+Distribute the intersection over those unions. By
+Theorem~\ref{thm:fit} discard exactly the empty intersections.
+Theorem~\ref{thm:slices} parametrizes every remaining one.
+\end{proof}
+
+\begin{corollary}[Existence]\label{cor:exists}
+The intersection is nonempty precisely when some admissible core pair
+satisfies $\Fit_D(U_c,S,V_d,T)$.
+\end{corollary}
+\begin{proof}
+One direction follows from Theorem~\ref{thm:regions}. For the reverse,
+Theorem~\ref{thm:fit} gives a nonempty slice intersection and
+Theorem~\ref{thm:slices} identifies it with its union term.
+\end{proof}
+
+For a proposed signal $Q$, write $E_N(D,p,Q)$ for the following predicate.
+Require that $Q$ be positive normalized and that some
+$c\in\mathcal C_N(D,p)$ satisfy
+\[
+ J_{N,c}(r)=I_Q(r)\quad (r\ne0\text{ outside }S_N),
+ \qquad R_s(U_c,Q)\in\A_D\quad(s\in S_N).
+\]
+The test quantifies only over block parameters.
+
+\begin{proposition}[Model membership]\label{prop:membership}
+$Q\in\M_N(D,p)$ if and only if $E_N(D,p,Q)$.
+\end{proposition}
+\begin{proof}
+Every model signal is positive normalized. Use Lemma~\ref{lem:mix} to
+choose a slice, Theorem~\ref{thm:bridge} for the target on that slice,
+and Lemma~\ref{lem:score} to evaluate the outside coefficients.
+\end{proof}
+
+\begin{theorem}[Exactly the additional points]\label{thm:new}
+The difference between the intersection under $D_\le$ and that under
+$D_<$ consists exactly of the signals satisfying
+\[
+ E_N(D_\le,p,Q)\ \land\ E_M(D_\le,p,Q)
+ \ \land\
+ \bigl(\neg E_N(D_<,p,Q)\ \lor\ \neg E_M(D_<,p,Q)\bigr).
+\]
+\end{theorem}
+\begin{proof}
+Apply Proposition~\ref{prop:membership} to each membership statement in
+the set difference. Negation applies to the existence of an admissible
+strict explanation, so it covers every reparametrization.
+\end{proof}
+
+\section{Local tests and forced contractions}
+Say a block \emph{carries} $r$ when $r=d\circ P_i$ for some $d$.
+Let $\mathcal P_N$ consist of labelings carried by some block of $N$.
+
+\begin{lemma}[Size of the comparison list]\label{lem:bound}
+$|\mathcal P_N|\leq\sum_i4^{|Y_i|}$.
+\end{lemma}
+\begin{proof}
+Take the union over blocks of the images of their port labelings
+under composition with the port map.
+\end{proof}
+
+To perform a \emph{local comparison}, evaluate $J_{N,c}$ and $J_{M,d}$
+from the respective block tables. Require equality at the nonzero
+labelings in $\mathcal P_N\cup\mathcal P_M$ outside $S\cup T$. For every
+$s\in S\cup T$, perform the local test with the ratio computed from
+\eqref{eq:extract}, replacing the core coefficients by these scores.
+
+\begin{theorem}[Block calculation]\label{thm:compact}
+For admissible block parameters, this local comparison is equivalent to
+$\Fit_D(U_c,S,V_d,T)$.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:score}, the replacements compute the exact ratios.
+Outside both lists the sums defining both scores vanish. Thus the
+restricted comparison accounts for every required equality.
+\end{proof}
+
+\begin{corollary}[Block criterion]\label{cor:compact}
+A common distribution exists exactly when some admissible assignments
+to the two block lists pass the local comparison.
+\end{corollary}
+\begin{proof}
+Combine Corollary~\ref{cor:exists} with Theorem~\ref{thm:compact}.
+\end{proof}
+
+\paragraph{Effective description.}
+For fixed switch tables all local entries are polynomial functions of
+the parameters. By Proposition~\ref{prop:powers}, score equality can
+be tested by products of integer powers of these entries. For example,
+choose $D_0$ to be the maximum of $1$ and all the $4^{|Y_i|}$ on both
+sides. Then
+\[
+ \exp(D_0 J_{N,c}(r))=
+ \prod_i\ \prod_{d\circ P_i=r}
+         P_{B_i}(d)^{D_0/4^{|Y_i|}}.
+\]
+Compute the $D_0$-th powers of the split spectra by the same signed
+products as for a single table. Every denominator is positive.
+To test the stochastic inequalities one may introduce the unique
+positive roots by polynomial equations. A target table can be included
+by adjoining its size to the maximum. The all-signal parametrization
+and difference predicate therefore yield finite real polynomial
+formulas. Real quantifier elimination gives a parameter-free Boolean
+description in the observed coordinates if required. This effectivity
+claim uses the standard quantifier elimination theorem for real closed
+fields, as distinct from a running-time bound. The executable tests
+take rational inputs and specified block parameters.
+
+\subsection*{Which blocks must match?}
+Call $r$ \emph{diverse} if it takes at least three values, counting
+zero when present. Such a labeling is outside every split family.
+A block system is \emph{separated} if for each pair of distinct blocks
+$i,j$ there exist ports $u,v$ with
+\[
+ \forall x\in X,\qquad P_i(x)=u\quad\text{or}\quad P_j(x)=v .
+\]
+This holds for the ports facing each other along a path of the tree of
+blobs. Use primes for contributions and ports of $M$.
+
+\begin{proposition}[Unique matching carrier]\label{prop:carriers}
+Suppose the systems are separated and an admissible core pair satisfies
+$\Fit_D$. If $r$ is diverse and $J_i(r)\ne0$, exactly one block $j$
+of $M$ carries $r$ and satisfies $J_i(r)=J'_j(r)$.
+\end{proposition}
+\begin{proof}
+If two distinct blocks on one side carried $r$, the separating ports
+would confine all values of $r$ to their two assigned colors. Thus at
+most one block contributes. The outside equality and
+Lemma~\ref{lem:score} transfer the nonzero total to $M$, proving
+existence and equality as well as uniqueness.
+\end{proof}
+
+A labeling is \emph{visible} for a core if it is diverse with nonzero
+total score. Join visible $r,t$ if for every pair of colors $a,b$
+there exists an $x$ with $r_x\ne a$ and $t_x\ne b$.
+
+\begin{theorem}[Connected labelings]\label{thm:classes}
+Under the hypotheses of Proposition~\ref{prop:carriers}, let $r$ be
+visible for the first core. There are blocks $i,j$, one on each side,
+carrying every $t$ connected to $r$ by a path of these joins, including
+$r$ itself. For all such $t$, $0\ne J_i(t)=J'_j(t)$.
+\end{theorem}
+\begin{proof}
+The outside equalities and Lemma~\ref{lem:score} transfer visibility
+along the entire path to the second core. Choose the carriers of $r$.
+Two joined labelings cannot use different carriers in one system.
+Otherwise the colors assigned to the separating ports would contradict
+the join condition. Induct along the path on each side and use
+Proposition~\ref{prop:carriers} at its endpoint.
+\end{proof}
+
+In particular, the common level sets of a connected class constrain the
+port partition in either realization. Two taxa separated by any labeling
+in the class must occupy different ports of its carrier.
+
+\subsection*{Invisible splits}
+Call a side $s$ \emph{invisible} to a block system if in every block
+some $x\in s$ and $y\notin s$ share a port. Different blocks may use
+different witnesses. Write $N\setminus E$ for the system obtained by
+dropping the free factors indexed by $E$ and retaining all block data.
+
+\begin{lemma}[Forced identity]\label{lem:blind}
+For a common signal and $s\in S\setminus T$ invisible to both systems,
+the channel $a_s$ of the first system is necessarily $\Id$.
+\end{lemma}
+\begin{proof}
+For $h\ne0$, neither system carries $s[h]$. By
+Lemma~\ref{lem:score} both core coefficients vanish there, so $R_s=\Id$.
+Expand the common signal using Lemma~\ref{lem:mix} and apply
+Theorem~\ref{thm:contrast}. The second side has no such free channel,
+forcing the first one to be identity.
+\end{proof}
+
+\begin{theorem}[Removing conflicting splits]\label{thm:faces}
+If $E\subseteq S\setminus T$ and $F\subseteq T\setminus S$ are
+invisible to both systems, then
+\[
+ \M_N(D_\le,p)\cap\M_M(D_\le,p)
+ =\M_{N\setminus E}(D_\le,p)\cap\M_{M\setminus F}(D_\le,p).
+\]
+\end{theorem}
+\begin{proof}
+Apply Lemma~\ref{lem:blind} on the appropriate side of each split.
+By Lemma~\ref{lem:mix} dropping the resulting unit factors preserves
+the signal. Conversely every removed factor can be assigned identity
+under the boundary law.
+\end{proof}
+
+\begin{corollary}[A wholly new intersection]\label{cor:newface}
+If even one side in $S\setminus T$ is invisible to both systems, every
+point of the boundary intersection is additional.
+\end{corollary}
+\begin{proof}
+Lemma~\ref{lem:blind} precludes a strict-transition common signal.
+\end{proof}
+
+\section{Trees and their recognition}
+A tree is specified by a family $S$ of nonempty anchored sides.
+It contains $\{x\}$ for each $x\ne o$ and $X\setminus\{o\}$. The family
+is laminar, meaning any two members are nested or disjoint. This is the
+split encoding of a tree with degree-two vertices suppressed. Conversely
+the inclusion tree of the family, with $o$ attached to its largest member,
+realizes the splits. Allow polytomies. A formal weighted tree assigns
+positive normalized spectra, possibly with signed transition entries.
+Extend them by $\Id$ off the family. Its full Fourier table uses zero
+off balanced assignments.
+
+\begin{theorem}[Formal tree uniqueness]\label{thm:unique}
+On a common anchored taxon set, two formal weighted trees have equal
+full Fourier tables if and only if their extended arrays of spectra
+are equal.
+\end{theorem}
+\begin{proof}
+Evaluate the full tables at $\bar g$. This gives their stored signals
+$E(\Id,S,a)$, with $\Id$ here denoting the constant signal one. By
+Lemma~\ref{lem:extract} the recovered spectrum is $a_s$ at every nonempty
+side because the constant core contributes $\Id$. The empty side is
+absent. Conversely the balanced products can be extended over all
+subsets by inserting unit factors. Equality of the extended arrays
+then gives equal full tables.
+\end{proof}
+
+\begin{theorem}[Comparison with a prescribed tree]\label{thm:tree}
+On at least three taxa, a formal weighted tree has the same full
+Fourier table as a tree on prescribed sides $T$ with channels in
+$\A_{D_\le}$ if and only if all its own spectra are admissible and
+every side with spectrum different from $\Id$ belongs to $T$.
+\end{theorem}
+\begin{proof}
+By Theorem~\ref{thm:unique} the extended array is forced. Missing
+sides carry admissible identity channels. Conversely the conditions
+allow the same array on $T$, which gives equality by uniqueness.
+\end{proof}
+
+\begin{corollary}[Arbitrary target on fixed sides]\label{cor:target}
+For a positive normalized signal $Q$ and a tree with sides $T$,
+\[
+ Q\in\mathcal S_D(\Id,T)
+ \quad\Longleftrightarrow\quad
+ I_Q(r)=0\quad(r\ne0\text{ outside }T),\qquad
+ \Sig_Q(s)\in\A_D\quad(s\in T).
+\]
+\end{corollary}
+\begin{proof}
+Apply Theorem~\ref{thm:bridge} with constant core one. Its log
+coefficients vanish and the ratio is the recovered target spectrum.
+\end{proof}
+
+For any such $Q$ put
+$F_Q=\{s\ne\varnothing:\Sig_Q(s)\ne\Id\}$. The single-site inversion
+in \eqref{eq:extract} means that for nonempty $s$,
+$s\notin F_Q$ precisely when all $I_Q(s[d])$ with $d\ne0$ vanish.
+
+\begin{corollary}[Shared splits]\label{cor:shared}
+For trees with sides $S,T$ on a common anchored set,
+\[
+ \mathcal S_{D_\le}(\Id,S)\cap\mathcal S_{D_\le}(\Id,T)
+ =\mathcal S_{D_\le}(\Id,S\cap T).
+\]
+\end{corollary}
+\begin{proof}
+By Lemma~\ref{lem:extract}, $F_Q$ of a common signal lies in both
+families. Its coefficients outside all split labelings vanish by
+Corollary~\ref{cor:target}. Every other nonzero labeling outside the
+intersection has coefficient zero since its side is unsupported.
+The intersection is laminar and contains the terminal sides. The
+target test gives membership there. It also gives the converse by
+assigning $\Id$ to additional sides.
+\end{proof}
+
+\begin{theorem}[Finding a tree]\label{thm:canopy}
+For $|X|\geq2$, a positive normalized signal $Q$ lies in some
+$D_\le$ tree model with anchor $o$ if and only if
+\begin{itemize}
+\item $I_Q(r)=0$ at every nonzero labeling outside all split labelings,
+\item $F_Q$ is laminar, and
+\item every $s\in F_Q$ excludes $o$ and has $\Sig_Q(s)\in\A_{D_\le}$.
+\end{itemize}
+\end{theorem}
+\begin{proof}
+Necessity follows from Corollary~\ref{cor:target} and
+Lemma~\ref{lem:extract}, since the support lies in any realizing
+family. Conversely adjoin the terminal sides to $F_Q$. Each singleton
+is nested in or disjoint from each supported side, and
+$X\setminus\{o\}$ contains them all. Missing spectra are identity.
+Every nonzero labeling outside the constructed family has zero
+coefficient, either by hypothesis or because its side is unsupported.
+Apply the target test.
+\end{proof}
+
+For a label $p$ at taxon $x$, write $x[p]$ for $\{x\}[p]$. The
+following tests use balanced assignments, so the stored value is the
+original Fourier coordinate.
+
+\begin{lemma}[Triple marginal]\label{lem:star}
+For a signal $Q$ of any single tree and taxa $x,y,z$, there are
+positive normalized $L,R,Z$ such that, for $p+q+t=0$,
+\[
+ Q(x[p]+y[q]+z[t])=L_p R_q Z_t .
+\]
+\end{lemma}
+\begin{proof}
+A side either has sum zero or singles out one of the three positions,
+possibly by its complement. In the latter case the sum is the
+corresponding character. Multiply spectra on sides singling out
+each position separately.
+\end{proof}
+
+\begin{lemma}[Quartet product]\label{lem:pair}
+Assign the same character $h$ at four positions. For any tree signal
+the four-character coordinate equals the product of the two pair
+coordinates for at least one pairing of these positions.
+\end{lemma}
+\begin{proof}
+A pairing works if no side separates both of its pairs. Indeed at
+each side one pair then has sum zero, giving the product identity.
+If some side separates both pairs in the first pairing, it puts two
+positions on either side. Pair within these sides instead. Any side
+separating both new pairs would violate laminarity.
+\end{proof}
+
+\section{Active cycles}
+We next give a direct test for tree signals on level-one networks. At
+a cycle the two parents of the reticulation are joined by a path
+avoiding it, the \emph{backbone}. Let $f$ be the coordinatewise
+product of the backbone spectra. With inheritance $\delta\in(0,1)$
+and incoming spectra $d,e$ write $A_t=\delta d_t$ and
+$B_t=(1-\delta)e_t$. The following algebra only needs $f$ positive
+normalized with $f\leq\Id$, both $A,B$ strictly positive and $A_0+B_0=1$.
+
+\subsection*{Local algebra}
+A positive star for $F_{p,q,t}=A_t f_q+B_t f_p$ is a factorization
+$F_{p,q,t}=L_p R_q Z_t$ on $p+q+t=0$ by positive normalized spectra.
+Put
+\[
+\begin{gathered}
+ m_h=A_h+B_h f_h,\qquad n_h=A_h f_h+B_h,\\
+ L_h=\sqrt{f_hm_h/n_h},\quad R_h=\sqrt{f_hn_h/m_h},\quad
+ Z_h=\sqrt{m_hn_h/f_h}.
+\end{gathered}
+\]
+Call the following disjunction the \emph{local criterion}. Either
+$f=\Id$, or for a permutation $s,j,k$ of the nonzero characters,
+\begin{equation}\label{eq:local}
+ f_s=1,\qquad f_j=f_k<1,\qquad A_j B_k=A_k B_j .
+\end{equation}
+
+\begin{lemma}[Three-port criterion]\label{lem:three}
+A positive star for $F$ exists exactly when the local criterion holds.
+\end{lemma}
+\begin{proof}
+Any star has pair products $L_h R_h=f_h$, $L_h Z_h=m_h$ and
+$R_h Z_h=n_h$ by setting one character to zero. These products force
+the indicated positive square roots. Conversely these roots are
+normalized and give those products. For distinct nonzero $j,k,t$,
+a star satisfies
+\[
+ f_j f_k m_t n_t=f_t F_{j,k,t}F_{k,j,t}.
+\]
+Expanding yields
+$A_tB_t(f_j-f_t f_k)(f_k-f_t f_j)=0$.
+If $f\ne\Id$, take $t$ minimizing $f_t$, so $0<f_t<1$. If
+$f_j=f_t f_k$ then $f_j\geq f_t$ forces $f_k=1$ and $f_j=f_t$.
+The other possibility interchanges $j,k$. Relabel to obtain the
+spectral conditions of \eqref{eq:local}.
+
+For these labels write $a=f_j=f_k<1$. The products give
+$L_s=R_s=1$ and $Z_s=A_s+B_s$. From the assignment $(j,k,s)$ it
+follows that $L_j R_k=a=L_k R_k$, hence $L_j=L_k$.
+For the positive roots this is equivalent to $m_j n_k=m_k n_j$.
+Subtracting gives the factor
+$(1-a^2)(A_jB_k-A_kB_j)$, proving the remaining restriction.
+
+Conversely the pair products cover every balanced assignment with a
+zero character. For $f=\Id$ the positive factors are
+$\Id,\Id,A+B$, giving all assignments. In the other case the cross
+equality gives $L_j=L_k$ and then $R_j=R_k$. For a balanced assignment
+with no zero, the characters permute $s,j,k$. If $s$ occurs first,
+the product is $n_t$. If it occurs second, the product is $m_t$.
+If it occurs last, the product is $a(A_s+B_s)$. These equal the
+corresponding values of $F$.
+\end{proof}
+
+\begin{lemma}[Connectors]\label{lem:connectors}
+Under the local criterion the displayed square roots give the unique
+positive star for $F$.
+\end{lemma}
+\begin{proof}
+The pair products determine $L_h^2=f_hm_h/n_h$,
+$R_h^2=f_hn_h/m_h$ and $Z_h^2=m_hn_h/f_h$. Taking positive roots
+recovers all three pair products and gives value one at zero.
+For $f=\Id$ substitution gives $F$. Under \eqref{eq:local} the
+identity $m_j n_k=m_k n_j$ gives $L_j=L_k$ and $R_j=R_k$, while
+$L_s=R_s=1$. Thus the remaining permutations have values $n_t,m_t$
+or $f_j Z_s$ according to the position of $s$, as required.
+\end{proof}
+
+\begin{lemma}[Pendant factors]\label{lem:pendant}
+For any positive normalized $\ell,r,z$, the function
+$F_{p,q,t}\ell_p r_q z_t$ factors on a positive star if and only if
+$F$ does.
+\end{lemma}
+\begin{proof}
+Divide the respective factors by $\ell,r,z$ in one direction and
+multiply them in the other. Positivity and normalization are preserved.
+\end{proof}
+
+\begin{lemma}[Two changing segments]\label{lem:four}
+For $0<a,b<1$ and $A,B>0$ put $q=Ab+Ba$ and
+\[
+ p_1=a(Aab+B),\quad p_2=b(A+Bab),\quad p_3=ab(Aa+Bb).
+\]
+Then $q-p_1=Ab(1-a^2)$, $q-p_2=Ba(1-b^2)$ and
+$q-p_3=Ab(1-a^2)+Ba(1-b^2)$. Each difference is positive.
+\end{lemma}
+\begin{proof}
+Expand the products. Each summand is positive by the bounds on $a,b$.
+\end{proof}
+
+\subsection*{Cycle layouts}
+In a binary semi-directed level-one network the nontrivial blobs
+under consideration are disjoint simple cycles. Each has one
+reticulation. Delete the unchosen parent edge at each deterministic
+event, so all remaining cycles are active. Suppressing degree-two
+vertices multiplies successive spectra. This preserves each law,
+since convolution of stochastic increments is stochastic and the
+product inequalities multiply. Equivalently one may retain the
+vertices and combine repeated edge splits.
+
+Contract the active cycles to obtain base tree sides $S_0$. For each
+cycle $C$ denote by $H_C$ the set of taxa in the attachment at the
+reticulation. Number the backbone edges from the first parent to the
+second. For edge $i$ write $L_i^C$ for the union of the attachment
+sets on its left and
+$R_i^C=X\setminus(H_C\cup L_i^C)$ for those on its right.
+The ports are the classes of taxa agreeing on membership in $H_C$
+and all $L_i^C$. At balanced labels the cycle factor is
+\begin{equation}\label{eq:cycle}
+ B_C(g)=A_{g_{H_C}}\prod_i b_i(g_{R_i^C})
+       +B_{g_{H_C}}\prod_i b_i(g_{L_i^C}),
+ \qquad f=\prod_i b_i ,
+\end{equation}
+where $b_i$ are the backbone spectra. The layout signal is
+\[
+ Q(g)=E(\Id,S_0,a)(g)\prod_C B_C(\bar g)
+\]
+with $a$ the base channels. The same notation $B_C$ designates the
+function in \eqref{eq:cycle} on all assignments when a single factor
+is evaluated.
+
+Here are the precise combinatorial conditions used for a layout.
+They allow the input to be supplied directly as sets.
+\begin{itemize}
+\item Each backbone is nonempty, $L_i^C$ is disjoint from $H_C$,
+and there exist taxa $x,y,z$ with $x$ in all left sets, $y$ in
+all right sets and $z\in H_C$. For $i<j$ some
+$w\in L_j^C\setminus L_i^C$ exists.
+\item $\can{H_C}\in S_0$. For each base side and each $C$, one side
+of its bipartition lies within one port of $C$. For distinct $C,C'$
+there is a port of $C'$ such that all taxa outside it lie within
+one port of $C$.
+\item For any choice $k_C$ of a backbone edge per cycle, there is a
+tree family containing $S_0$ and
+$\can{L^C_{k_C}},\can{R^C_{k_C}}$ for every $C$.
+\end{itemize}
+For a graph these facts follow from the attachment components. Each
+cycle vertex has a cut edge leading to taxa. The intermediate vertex
+after edge $i$ supplies $w$ for $i<j$. A base edge separates the
+components on one side from a cycle on the other, and for two cycles
+one uses the port facing the other cycle on the path between them.
+To see the last condition, replace each contracted cycle vertex by a
+central vertex with the left, right and reticulation groups of
+attachments hanging from it. Suppress degree-two vertices. All named
+splits are present, possibly with repetitions identified.
+
+\begin{proposition}[Separation]\label{prop:separation}
+The cycle port maps of a layout are separated.
+\end{proposition}
+\begin{proof}
+Use the indicated port of the second cycle. All taxa outside it have
+a common first port. If there are no such taxa, choose any first port.
+\end{proof}
+
+\begin{theorem}[Translation to switches]\label{thm:translation}
+With interior inheritance the layout image equals the switch-table
+model with free family $S_0$ and one block per active cycle. In that
+block the true row uses the first parent and the right backbone sides,
+and the false row the second parent and the left backbone sides.
+\end{theorem}
+\begin{proof}
+Number the nonempty classes of the port partition. The block column for the
+retained parent uses $\can{H_C}$, that for the deleted edge the empty
+set. Use the anchored versions of all indicated sides and take their
+images on ports. Membership in each side is constant on ports, so the
+sum over its port image equals the sum over its anchored taxon set.
+This in turn is the sum on the original side at $\bar g$.
+Consequently the block table is exactly \eqref{eq:cycle} evaluated at
+$\bar g$. By Lemma~\ref{lem:mix} multiplication over cycles and free
+factors gives the stated signal. The parameters correspond in both
+directions by reading the switch probability, the two parental spectra
+and the backbone array from their respective entries.
+\end{proof}
+
+A labeling is sparse at $C$ if each port contains at most one taxon
+with nonzero character.
+
+\begin{lemma}[Isolating one cycle]\label{lem:isolate}
+For each active cycle $C$ there are positive normalized spectra $l_x$
+such that on every balanced labeling sparse at $C$,
+\[
+ Q(g)=B_C(g)\prod_{x\in X} l_x(g_x).
+\]
+\end{lemma}
+\begin{proof}
+Consider a positive normalized external factor $U$ whose balanced
+values depend only on the labels on a set $s$ confined to one port
+of $C$. Choose $u\notin s$. For taxon $x$ put
+$l_x(h)=U(u[h]+x[h])$. If $x\notin s$, this equals one.
+For a sparse labeling either all labels on $s$ are zero, or the
+only nonzero one, at $x$, agrees there with $u[g_x]+x[g_x]$.
+In both cases $U(g)=\prod_x l_x(g_x)$.
+
+A base factor has the required property by taking the confined side
+of its bipartition. For another cycle use all taxa outside the port
+facing $C$ and take $u$ in that facing port. Each sum in
+\eqref{eq:cycle} can be computed on the side excluding $u$ since the
+assignment is balanced. That side excludes the entire port of $u$.
+The chosen outside set is confined by the layout conditions.
+Multiply the resulting factorizations over all external factors.
+\end{proof}
+
+\begin{proposition}[Necessary local test]\label{prop:local}
+If the layout signal lies in any single-tree model, every active cycle
+satisfies the local criterion.
+\end{proposition}
+\begin{proof}
+Choose representatives $x,y,z$ of the two parent ports and the hybrid
+port. For labels $p,q,t$ there with $p+q+t=0$,
+\eqref{eq:cycle} reduces to $A_t f_q+B_t f_p$. By
+Lemma~\ref{lem:isolate} the remaining factors are pendant spectra.
+The tree gives a positive star by Lemma~\ref{lem:star}. Cancel the
+pendants using Lemma~\ref{lem:pendant} and apply Lemma~\ref{lem:three}.
+\end{proof}
+
+\begin{corollary}[Strict backbone]\label{cor:strict}
+A layout with an active cycle and strictly subunit nontrivial edge
+eigenvalues cannot give even a boundary tree signal.
+\end{corollary}
+\begin{proof}
+Proposition~\ref{prop:local} would give $f_h=1$ for some nonzero $h$.
+The product on the nonempty backbone is strictly smaller.
+\end{proof}
+
+Say that $k_C$ \emph{reduces} cycle $C$ if the local criterion holds
+and all backbone edges other than $k_C$ have identity channel. If
+all are identity we may choose any edge.
+
+\begin{theorem}[Backbone reduction]\label{thm:reduce}
+Whenever the signal belongs to a single-tree model, a reducing edge
+exists at each active cycle.
+\end{theorem}
+\begin{proof}
+Use Proposition~\ref{prop:local}. If $f=\Id$, each factor is identity
+because every entry is positive and at most one. Otherwise
+\eqref{eq:local} gives $f_s=1$, so each edge preserves $s$.
+On such an edge \eqref{eq:law} implies equality of the other two
+nontrivial entries. Thus every nonidentity edge has entry less than
+one at the same character $j$.
+
+Suppose $i<i'$ are two such edges. Choose $w\in L_{i'}^C\setminus L_i^C$
+and representatives $x,y,z$ as above. They occupy distinct ports.
+Split the backbone into those edges with $w$ outside the left set
+and those with $w$ inside it. The respective products $a,b$ at $j$
+are both strictly between zero and one. Put $A=A_j$ and $B=B_j$.
+After factoring out the pendant spectra given by Lemma~\ref{lem:isolate},
+the all-$j$ coordinate on $x,w,y,z$ equals $Ab+Ba$ by
+\eqref{eq:cycle}. The pair coordinates are
+\[
+\begin{array}{c|rrrrrr}
+ & xw & wy & xy & xz & wz & yz\\ \hline
+ & a & b & ab & A+Bab & Aa+Bb & Aab+B .
+\end{array}
+\]
+For instance, the $j$ sums on a backbone edge see $w$ with the
+right group in the first segment and with the left group in the
+second. These substitutions give the products of
+Lemma~\ref{lem:four}. All three are strictly smaller than the
+four-character coordinate. Each side gains the same positive pendant
+product when the factors are restored. This contradicts
+Lemma~\ref{lem:pair}. Thus at most one backbone edge is nonidentity.
+\end{proof}
+
+\section{The tree-valued locus}
+For reducing choices $k_C$ use the connector spectra $L,R,Z$ of
+each cycle. Insert them respectively on
+$\can{L^C_{k_C}},\can{R^C_{k_C}},\can{H_C}$.
+Define $a^*_s$ as the product of the base spectrum $a_s$ and all
+connectors inserted at $s$, using identity for missing factors.
+
+\begin{lemma}[Cycle replacement]\label{lem:replacement}
+On every balanced assignment, a reduced cycle has the same value as
+the product of its three connector factors.
+\end{lemma}
+\begin{proof}
+Write $p,q,t$ for the character sums on the left, right and hybrid
+sets at the chosen edge. The sets partition $X$, so $p+q+t=0$.
+All other backbone factors equal one in \eqref{eq:cycle}. Its value
+is $F_{p,q,t}$, which equals $L_p R_q Z_t$ by Lemma~\ref{lem:connectors}.
+The calculation permits multiple nonzero labels in each group.
+\end{proof}
+
+\begin{proposition}[Combining cuts]\label{prop:assemble}
+For reducing choices there is a tree family $U$ such that $a^*$
+is positive normalized, equals identity outside $U$, and
+$Q=E(\Id,U,a^*)$.
+\end{proposition}
+\begin{proof}
+Choose a family from the refinement condition on the layout.
+The connectors are positive normalized by Lemma~\ref{lem:connectors}.
+Each contributes only at its named side, all of which lie in $U$.
+For $g$ evaluate the cycle factors at $\bar g$ by
+Lemma~\ref{lem:replacement}. The sums on the anchored sides at $g$
+are the same, so multiplying over cycles and grouping equal sides
+gives the asserted product with the base channels.
+\end{proof}
+
+\begin{theorem}[Cycle test for a specified tree]\label{thm:specified}
+For any target law $D'$ and tree family $T$, the layout signal lies
+in $\mathcal S_{D'}(\Id,T)$ exactly when there are reducing choices
+such that $a^*$ is $D'$-admissible on $T$.
+\end{theorem}
+\begin{proof}
+Necessity of reducing choices follows from Theorem~\ref{thm:reduce}.
+By Proposition~\ref{prop:assemble} these choices give a formal
+tree. Lemma~\ref{lem:extract} identifies its entire extended array
+with the target array, using identity at the empty side. Conversely
+an admissible array on $T$ gives the same signal as the assembled
+tree since all omitted factors on either tree are identity.
+\end{proof}
+
+\begin{theorem}[Cycle test for any tree]\label{thm:criterion}
+For a boundary target law $D'_\le$, the layout signal belongs to a
+single-tree model if and only if reducing choices exist and the
+resulting $a^*_s$ belong to $\A_{D'_\le}$ for all $s$.
+\end{theorem}
+\begin{proof}
+Apply Theorem~\ref{thm:specified} to a realizing tree. The missing
+spectra are admissible identities. In the other direction
+Proposition~\ref{prop:assemble} gives a realizing family with all the
+required channels.
+\end{proof}
+
+The test can be performed on the original graph by a scan of each
+active backbone. Contract its identity edges, replace the remaining
+triangle by its connectors, and multiply along paths through unlabeled
+degree-two vertices. For an identity backbone $L=R=\Id$ and $Z=A+B$.
+Admissibility is tested on the resulting channels. A connector with
+signed entries may become stochastic when multiplied by the adjacent
+bridge and another connector. For rational data, spectra squared
+are rational throughout the construction.
+
+\begin{lemma}[Lifting the base model]\label{lem:lift}
+Every signal of the base tree with law $D_\le$ belongs to the layout
+model under the same law.
+\end{lemma}
+\begin{proof}
+Use its base spectra, assign identity to every cycle edge and take
+inheritance probabilities $1/2$. Each cycle factor is identically one.
+\end{proof}
+
+\begin{corollary}[JC with active cycles]\label{cor:jc}
+For JC with unit eigenvalues allowed, the part of the layout image
+lying in JC tree models is precisely the model of its base tree.
+\end{corollary}
+\begin{proof}
+By Theorem~\ref{thm:criterion}, reducing choices with admissible
+spectra exist for any such signal. The product $f$ obeys the JC
+equalities, which exclude \eqref{eq:local}. Therefore $f=\Id$ and
+only $Z$ can differ from identity. Its side is already a base split.
+Theorem~\ref{thm:specified} gives membership on the base tree, and
+Lemma~\ref{lem:lift} gives the reverse inclusion.
+\end{proof}
+
+\begin{corollary}[JC with deterministic choices]\label{cor:display}
+Let $\mathcal P$ be a family of layouts and $\mathcal F$ a family
+of trees. Assume every base family in $\mathcal P$ is contained in
+the sides of some tree in $\mathcal F$, and each tree in $\mathcal F$
+is a base of a layout in $\mathcal P$. For JC under $D_\le$ the
+tree-valued part of the union of the layout images is
+\[
+ \bigcup_{T\in\mathcal F} \mathcal S_{D_\le}(\Id,T).
+\]
+\end{corollary}
+\begin{proof}
+By Corollary~\ref{cor:jc}, any point in the tree-valued part lies
+in a base model. Corollary~\ref{cor:shared} gives inclusion in any
+refining tree model. Each tree in $\mathcal F$ lifts to a layout by
+Lemma~\ref{lem:lift}.
+\end{proof}
+
+For a binary level-one network with open inheritance the base is the
+tree of blobs. With endpoints allowed, take all partial freezings for
+$\mathcal P$ and all displayed trees for $\mathcal F$. A partial
+freezing assigns deterministic choices at the prescribed cycles.
+Every base edge after active-cycle contraction survives as a split
+upon resolving those cycles by further choices. Wholly frozen choices
+give all displayed trees. In this boundary domain arbitrary suppressed
+path channels can be lifted by assigning the desired spectrum to one
+edge of a path and identity to the others. Deleted edges may be
+assigned identity as well. Hence the hypotheses apply. For two such
+networks, distribute the tree-valued intersection over the two
+families and use Corollary~\ref{cor:shared} for each tree pair.
+
+\section{Boundary examples}
+Use anchor $4$ on taxa $0,1,2,3,4$. In split lists abbreviate
+$\{i,j\}$ by $ij$ and similarly for larger sides. The terminal sides
+are $0,1,2,3,0123$. Write $H=(1/2,1/2,1/2)$ and $K(a,t)=(a,t,a)$
+in nonzero-character order.
+
+\begin{example}[Kimura mimicry beyond both displayed trees]\label{ex:five}
+On a five-sunlet attach the first four leaves in order on the
+backbone and leaf $4$ to the reticulation. Use backbone spectra
+$\Id,K(1/4,1),\Id$, inheritance $1/2$, and $H$ on both parent edges
+and every terminal edge. For K2P and K3P these are admissible,
+including with the continuous-time inequalities. The signal is a
+tree signal with internal spectra $K(1/2,1)$ on $01$ and $23$,
+terminal spectrum $K(5/16,1/4)$ at leaf $4$ and $H$ on the other
+terminal edges. Every other recovered nonempty side is identity.
+Neither displayed tree can realize the signal under any of the laws.
+\end{example}
+\begin{proof}
+Choose the middle edge. The nonunit case of \eqref{eq:local} holds
+since the parental channels agree. Substitution gives
+$L=R=K(1/2,1)$ and $Z=K(5/8,1/2)$. Multiplying $Z$ by $H$ gives
+the claimed terminal spectrum. Each of the input and final Kimura
+spectra has $0<a,t\leq1$ and $a^2\leq t$, which imply the product
+and stochastic inequalities. Theorem~\ref{thm:criterion} gives a tree.
+Proposition~\ref{prop:assemble} and Lemma~\ref{lem:extract} identify
+all recovered spectra. Retaining the left parent gives internal
+sides $123,23$, and retaining the right gives $012,01$. Each misses
+a required side.
+\end{proof}
+
+The final stochastic test has independent content. In a triangle with
+backbone $K(1/16,1)$, both parental spectra $H$ and inheritance $1/2$,
+a hybrid terminal edge of JC spectrum $(3/4,3/4,3/4)$ gives effective
+spectrum $K(51/64,3/8)$. This violates \eqref{eq:law} since
+$102/64>1+3/8$, although every entry is at most one. If that edge
+instead reaches the left connector of the preceding Kimura example,
+the additional factor $K(1/2,1)$ gives $K(51/128,3/8)$, which is
+admissible.
+
+\begin{example}[An entire new intersection with non-tree points]\label{ex:nontree}
+Use a triangle with port groups $012,3,4$, the last at the reticulation.
+Attach the subtree on $012$ to the first parent. In one binary
+resolution its cherry is $01$, in the other $02$. For every law and
+either inheritance convention, the additional intersection of
+these networks equals the whole boundary model with the cherry
+resolution contracted. It includes a point outside all tree models.
+\end{example}
+\begin{proof}
+The free sides in common are the terminal sides and $012$.
+The exclusive sides $01$ and $02$ both separate taxa sharing the
+first port. By Corollary~\ref{cor:newface} the whole intersection is
+additional. Theorem~\ref{thm:faces} deletes precisely the conflicting
+factors, leaving identical triangle models on each side. To get a
+non-tree point take $H$ on all edges of this contracted model and
+inheritance $1/2$. This choice works with either inheritance convention
+and all stated boundary laws. The active layout represents the same
+signal by Theorem~\ref{thm:translation}. Its backbone product is $H$,
+which has no preserved nonzero character, contradicting
+Proposition~\ref{prop:local} for any target tree.
+\end{proof}
+
+\section*{Verification and scope}
+The formal development uses finite switch tables, anchored split
+systems and cycle layouts. The source parameterization supplies the
+interpretation of these inputs for graphs. The correspondence between
+ordinary graph traversals and their input lists is described above.
+The general local test eliminates the free parameters at fixed cores.
+It does not assert that all intersections arise by graph contractions,
+or give a statistical test on finite samples.
+
+The rational routines verify the local formulas and compute split
+ratios by integer products. If a root comparison
+$1+c^{1/d}-a^{1/d}-b^{1/d}$ with rational powers in $(0,1]$ remains
+undecided by direct cancellations, they refine dyadic intervals.
+For a common denominator $B$ of $a,b,c$, the expression multiplied
+by $B$ is an algebraic integer of degree at most $d^3$. Its conjugates
+have absolute value at most $4B$. A nonzero norm is a nonzero integer,
+so the original expression, if nonzero, has magnitude at least
+$1/(B(4B)^{d^3-1})$. This gives an exact stopping rule even at
+equality. The examples are checked also by ordinary-state pruning
+and transforming the resulting pattern probabilities.
+
+\begin{thebibliography}{9}
+\bibitem{brits} J. Brits, N. Holtgrefe, L. van Iersel and S. Martin.
+\emph{On Tree-Network Distinguishability and Full Identifiability of
+Phylogenetic Networks}.
+\href{https://arxiv.org/abs/2607.12919v3}{arXiv:2607.12919v3}, 2026.
+\bibitem{bryant} D. Bryant.
+\emph{Hadamard phylogenetic methods and the $n$-taxon process}.
+Bull. Math. Biol. 71 (2009), 339--351.
+\href{https://arxiv.org/abs/0806.1378}{arXiv:0806.1378}.
+\bibitem{gross} E. Gross and C. Long.
+\emph{Distinguishing phylogenetic networks}.
+SIAM J. Appl. Algebra Geom. 2 (2018), 72--93.
+\href{https://arxiv.org/abs/1706.03060}{arXiv:1706.03060}.
+\bibitem{sullivant} S. Sullivant.
+\emph{Phylogenetic network models as graphical models}.
+\href{https://arxiv.org/abs/2507.23056v2}{arXiv:2507.23056v2}.
+\bibitem{currie} B. Currie et al.
+\emph{Semialgebraic conditions for identifying triangles in phylogenetic
+networks}. \href{https://arxiv.org/abs/2606.26673v1}{arXiv:2606.26673v1}, 2026.
+\end{thebibliography}
+\end{document}

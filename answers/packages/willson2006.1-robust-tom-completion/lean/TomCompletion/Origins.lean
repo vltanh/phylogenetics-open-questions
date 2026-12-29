@@ -1,12 +1,14 @@
-import TomCompletion.Order
-import Mathlib.Order.Atoms
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
+module
 
+public import TomCompletion.Order
+public import Mathlib.Order.Atoms
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+
+@[expose] public section
 namespace TomCompletion
 open scoped BigOperators
-variable {V : Type*} [SemilatticeInf V] [Fintype V]
 
-theorem originDistance_eq (h : V → ℝ) (v w : V) :
+theorem originDistance_eq {V : Type*} [SemilatticeInf V] [Fintype V] (h : V → ℝ) (v w : V) :
     originDistance h v w = distance (depth h) v w := by
   classical
   have hpoint (u : V) :
@@ -18,7 +20,7 @@ theorem originDistance_eq (h : V → ℝ) (v w : V) :
   simp_rw [hpoint, Finset.sum_sub_distrib, Finset.sum_add_distrib]
   ring
 
-theorem depth_bot [OrderBot V] (h : V → ℝ) (h0 : h ⊥ = 0) : depth h ⊥ = 0 := by
+theorem depth_bot {V : Type*} [SemilatticeInf V] [Fintype V] [OrderBot V] (h : V → ℝ) (h0 : h ⊥ = 0) : depth h ⊥ = 0 := by
   classical
   apply Finset.sum_eq_zero
   intro u hu
@@ -28,7 +30,7 @@ theorem depth_bot [OrderBot V] (h : V → ℝ) (h0 : h ⊥ = 0) : depth h ⊥ = 
   · simp [hle]
 
 /-- A zero-weight hybrid is still separated from every strict ancestor. -/
-theorem positive_witness [OrderBot V] {h : V → ℝ} (hT : TomOrigins h)
+theorem positive_witness {V : Type*} [SemilatticeInf V] [Fintype V] [OrderBot V] {h : V → ℝ} (hT : TomOrigins h)
     {u v : V} (huv : u < v) : ∃ w, w ≤ v ∧ ¬ w ≤ u ∧ 0 < h w := by
   have hv : v ≠ ⊥ := ne_bot_of_gt (lt_of_le_of_lt bot_le huv)
   rcases hT.2.2 v hv with ⟨hpos, _⟩ | ⟨p, q, hpq, hp, hq⟩
@@ -42,7 +44,7 @@ theorem positive_witness [OrderBot V] {h : V → ℝ} (hT : TomOrigins h)
       exact ⟨q, hpq.2.2.1.le, hqu, hq⟩
     · exact ⟨p, hpq.2.1.le, hpu, hp⟩
 
-theorem depth_rankGap [OrderBot V] {h : V → ℝ} {δ : ℝ}
+theorem depth_rankGap {V : Type*} [SemilatticeInf V] [Fintype V] [OrderBot V] {h : V → ℝ} {δ : ℝ}
     (hT : TomOrigins h) (hδ : PositiveGap h δ) : RankGap (depth h) δ := by
   classical
   intro u v huv
@@ -63,7 +65,7 @@ theorem depth_rankGap [OrderBot V] {h : V → ℝ} {δ : ℝ}
       _ = depth h v - depth h u := by rw [Finset.sum_sub_distrib]; rfl
   exact (hδ w hwpos).trans hw
 
-theorem one_parent_ancestors {p v : V} (hp : OneParent p v) (u : V) :
+theorem one_parent_ancestors {V : Type*} [SemilatticeInf V] [Fintype V] {p v : V} (hp : OneParent p v) (u : V) :
     u ≤ v ↔ u = v ∨ u ≤ p := by
   constructor
   · intro huv
@@ -75,7 +77,7 @@ theorem one_parent_ancestors {p v : V} (hp : OneParent p v) (u : V) :
     · exact le_rfl
     · exact hup.trans hp.1.le
 
-theorem two_parent_ancestors {p q v : V} (hpq : TwoParents p q v) (u : V) :
+theorem two_parent_ancestors {V : Type*} [SemilatticeInf V] [Fintype V] {p q v : V} (hpq : TwoParents p q v) (u : V) :
     u ≤ v ↔ u = v ∨ u ≤ p ∨ u ≤ q := by
   constructor
   · intro huv
@@ -90,14 +92,14 @@ theorem two_parent_ancestors {p q v : V} (hpq : TwoParents p q v) (u : V) :
     · exact hup.trans hpq.2.1.le
     · exact huq.trans hpq.2.2.1.le
 
-theorem sum_indicator [DecidableEq V] (v : V) (a : ℝ) : (∑ u, if u = v then a else 0) = a := by
+theorem sum_indicator {V : Type*} [SemilatticeInf V] [Fintype V] [DecidableEq V] (v : V) (a : ℝ) : (∑ u, if u = v then a else 0) = a := by
   classical
   rw [Finset.sum_eq_single v]
   · simp
   · intro u hu huv; simp [huv]
   · simp
 
-theorem one_parent_origin (h : V → ℝ) {p v : V} (hp : OneParent p v) :
+theorem one_parent_origin {V : Type*} [SemilatticeInf V] [Fintype V] (h : V → ℝ) {p v : V} (hp : OneParent p v) :
     h v = depth h v - depth h p := by
   classical
   have hpoint (u : V) : (if u ≤ v then h u else 0) =
@@ -116,7 +118,7 @@ theorem one_parent_origin (h : V → ℝ) {p v : V} (hp : OneParent p v) :
     rw [sum_indicator]
   linarith
 
-theorem two_parent_origin (h : V → ℝ) {p q v : V} (hpq : TwoParents p q v) :
+theorem two_parent_origin {V : Type*} [SemilatticeInf V] [Fintype V] (h : V → ℝ) {p q v : V} (hpq : TwoParents p q v) :
     h v = depth h v - depth h p - depth h q + depth h (p ⊓ q) := by
   classical
   have hpoint (u : V) : (if u ≤ v then h u else 0) =
@@ -127,7 +129,7 @@ theorem two_parent_origin (h : V → ℝ) {p q v : V} (hpq : TwoParents p q v) :
       simp [not_le_of_gt hpq.2.1.lt, not_le_of_gt hpq.2.2.1.lt, le_inf_iff]
     · have hc := two_parent_ancestors hpq u
       by_cases hup : u ≤ p <;> by_cases huq : u ≤ q <;>
-        simp_all [le_inf_iff] <;> ring
+        simp_all [le_inf_iff]
   have hs : depth h v = h v + depth h p + depth h q - depth h (p ⊓ q) := by
     unfold depth
     simp_rw [hpoint, Finset.sum_sub_distrib, Finset.sum_add_distrib]
@@ -143,7 +145,7 @@ theorem clipped_error {x y e : ℝ} (hy : 0 ≤ y) (he : |x-y| ≤ e) :
     apply abs_le.mpr
     constructor <;> linarith
 
-theorem one_parent_weight_error {h Hhat : V → ℝ} {η : ℝ}
+theorem one_parent_weight_error {V : Type*} [SemilatticeInf V] [Fintype V] {h Hhat : V → ℝ} {η : ℝ}
     (hH : ∀ v, |Hhat v - depth h v| ≤ η) {p v : V}
     (hp : OneParent p v) (hv : 0 ≤ h v) :
     |clipped (Hhat v - Hhat p) - h v| ≤ 2 * η := by
@@ -154,7 +156,7 @@ theorem one_parent_weight_error {h Hhat : V → ℝ} {η : ℝ}
   apply abs_le.mpr
   constructor <;> linarith
 
-theorem two_parent_weight_error {h Hhat : V → ℝ} {η : ℝ}
+theorem two_parent_weight_error {V : Type*} [SemilatticeInf V] [Fintype V] {h Hhat : V → ℝ} {η : ℝ}
     (hH : ∀ v, |Hhat v - depth h v| ≤ η) {p q v : V}
     (hpq : TwoParents p q v) (hv : 0 ≤ h v) :
     |clipped (Hhat v - Hhat p - Hhat q + Hhat (p ⊓ q)) - h v| ≤ 4 * η := by

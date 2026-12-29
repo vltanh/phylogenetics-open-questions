@@ -1,2 +1,3 @@
-import MultiParent.Sampling
-import MultiParent.Scaffold
+module
+
+public import MultiParent.Clades

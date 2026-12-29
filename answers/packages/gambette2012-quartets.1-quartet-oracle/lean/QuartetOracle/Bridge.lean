@@ -1,4 +1,8 @@
-import QuartetOracle.Reach
+module
+
+public import QuartetOracle.Reach
+
+@[expose] public section
 
 namespace QuartetOracle
 
@@ -119,8 +123,8 @@ theorem quartet_bridge_crossing (a c : V) (b d : W) :
   have hnp := ((reach_glue_iff E F p q (fun x => ¬ P x) _ _).mp h').1.finish
   exact hnp hp
 
-theorem glue_symmetric (hE : Symmetric E) (hF : Symmetric F) :
-    Symmetric (Glue E F p q) := by
+theorem glue_symmetric (hE : Symmetry E) (hF : Symmetry F) :
+    Symmetry (Glue E F p q) := by
   intro x y h
   cases x <;> cases y
   · exact hE h
@@ -128,7 +132,7 @@ theorem glue_symmetric (hE : Symmetric E) (hF : Symmetric F) :
   · exact ⟨h.2, h.1⟩
   · exact hF h
 
-theorem quartet_move_third (hE : Symmetric E) (hFs : Symmetric F)
+theorem quartet_move_third (hE : Symmetry E) (hFs : Symmetry F)
     (hF : Connected F) (a b d : V) (c : W) :
     Quartet (Glue E F p q) (.inl a) (.inl b) (.inr c) (.inl d) ↔
       Quartet E a b p d := by
@@ -143,7 +147,7 @@ theorem quartet_move_second (hF : Connected F) (a c d : V) (b : W) :
     ((quartet_move_bridge E F p q hF c d a b).trans
       (quartet_swap_pairs E c d a p))
 
-theorem quartet_move_first (hE : Symmetric E) (hFs : Symmetric F)
+theorem quartet_move_first (hE : Symmetry E) (hFs : Symmetry F)
     (hF : Connected F) (b c d : V) (a : W) :
     Quartet (Glue E F p q) (.inr a) (.inl b) (.inl c) (.inl d) ↔
       Quartet E p b c d := by
@@ -155,8 +159,8 @@ theorem quartet_move_first (hE : Symmetric E) (hFs : Symmetric F)
 arbitrary symmetric connected graphs, and no distinct-port assumption is used. -/
 theorem quartet_star_four {A B C D : Type}
     (FA : Graph A) (FB : Graph B) (FC : Graph C) (FD : Graph D)
-    (hE : Symmetric E) (hAs : Symmetric FA) (hBs : Symmetric FB)
-    (hCs : Symmetric FC) (hDs : Symmetric FD)
+    (hE : Symmetry E) (hAs : Symmetry FA) (hBs : Symmetry FB)
+    (hCs : Symmetry FC) (_hDs : Symmetry FD)
     (hA : Connected FA) (hB : Connected FB) (hC : Connected FC) (hD : Connected FD)
     (pa pb pc pd : V) (qa a : A) (qb b : B) (qc c : C) (qd d : D) :
     Quartet (StarFour E FA FB FC FD pa pb pc pd qa qb qc qd)
@@ -165,8 +169,8 @@ theorem quartet_star_four {A B C D : Type}
   let E1 := Glue E FA pa qa
   let E2 := Glue E1 FB (.inl pb) qb
   let E3 := Glue E2 FC (.inl (.inl pc)) qc
-  have s1 : Symmetric E1 := glue_symmetric E FA pa qa hE hAs
-  have s2 : Symmetric E2 := glue_symmetric E1 FB (.inl pb) qb s1 hBs
+  have s1 : Symmetry E1 := glue_symmetric E FA pa qa hE hAs
+  have s2 : Symmetry E2 := glue_symmetric E1 FB (.inl pb) qb s1 hBs
   change Quartet (Glue E3 FD (.inl (.inl (.inl pd))) qd)
     (.inl (.inl (.inl (.inr a)))) (.inl (.inl (.inr b))) (.inl (.inr c)) (.inr d) ↔ _
   exact (quartet_move_bridge E3 FD (.inl (.inl (.inl pd))) qd hD

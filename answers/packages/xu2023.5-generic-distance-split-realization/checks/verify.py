@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Independent exact finite checks. This script does not run Lean.
+"""Independent exact finite checks.
 
-Checks the five-taxon separator table and a literal nonplanar binary network,
+Checks the separator table and a nonplanar binary network,
 enumerating all parental switchings, leaf paths and quartet pair sums.
 """
 from fractions import Fraction as F
 from itertools import product, combinations
 import json
+from pathlib import Path
 
 EDGES = [(6,7),(7,2),(7,8),(6,9),(5,10),(9,10),(10,11),(11,0),
          (8,12),(12,3),(11,12),(5,13),(13,6),(14,4),(13,14),(8,15),
@@ -96,7 +97,7 @@ def main():
         assert not (set(path[1:-1]) & (U | V | internal))
         internal.update(path[1:-1])
     assert represented_pairs == set(product(U,V))
-    # Tree-edge lengths 1,2,... in the listed edge order; all hybrid lengths zero.
+    # Tree-edge lengths 1,2,... in the listed edge order. Hybrid lengths are zero.
     lengths = {e:F(i+1) if e[1] not in HYBRIDS else F(0) for i,e in enumerate(EDGES)}
     quartets = list(combinations(range(5),4))
     taxon_pairs = list(combinations(range(5),2))
@@ -179,12 +180,12 @@ def main():
                 if sums[i] < sums[j]:
                     assert estimates[i] < estimates[j]
                 robust_comparisons += 1
-    # Thus no nontrivial split passes all its crossing quartets; DST is the star.
+    # Thus no nontrivial split passes all its crossing quartets. DST is the star.
     for a,b in combinations(range(5),2):
         rest = sorted(set(range(5))-{a,b})
         assert any(len(set(means[tuple(sorted((a,b,c,d)))])) == 3
                    for c,d in combinations(rest,2))
-    # Xu--Ane's published level-2 cancellation formulas, not a new example.
+    # Xu and Ané, Example 1.
     t1=t2=t5=F(1)
     g3=g4=g6=g7=F(1,2)
     u=g3*t1+g4*t2
@@ -194,7 +195,7 @@ def main():
     Sc=g6*(u+2*(g4*t1+t5))+g7*(2*g4*t2+v)
     assert (Sa,Sb,Sc) == (F(5,2),F(7,2),F(7,2))
     return {
-        'status':'passed', 'arithmetic':'exact rational', 'lean_compilation':'not run',
+        'status':'passed', 'arithmetic':'exact rational',
         'colorings':32, 'legal_color_rule_triggers':legal_triggers,
         'deterministic_robustness':{'graph_minimum_nonzero_gap':str(delta),
           'graph_distance_error':str(epsilon),'threshold':str(4*epsilon),
@@ -212,9 +213,14 @@ def main():
         'known_xu_ane_cancellation':{'t1':1,'t2':1,'t5':1,'gamma3':'1/2',
           'gamma7':'1/2','pair_sums_minus_common_pendant_sum':[str(Sa),str(Sb),str(Sc)],
           'common_C_minus_S0':'3/2','pair_sums_minus_C':['1','2','2'],
-          'split':'oa|bc','source':'Xu--Ane (2023), Example 1 and Figure 9'}
+          'split':'oa|bc','source':'Xu and Ané (2023), Example 1 and Figure 9'}
     }
 
 
 if __name__ == '__main__':
-    print(json.dumps(main(),indent=2))
+    from bridge import check
+    computed = main()
+    computed["bridge_obstruction"] = check()
+    expected = Path(__file__).with_name("verification.json")
+    assert json.loads(json.dumps(computed)) == json.loads(expected.read_text())
+    print("PASS exact switchings, splits, cut inequalities, separator table and margin tests")

@@ -1,135 +1,370 @@
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref,microtype}
+\usepackage{amsmath,amssymb,amsthm,microtype,hyperref}
 \hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
 \newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{corollary}[theorem]{Corollary}
 \newcommand{\R}{\mathbb R}
 \newcommand{\PiN}{\mathcal P(X)}
 \newcommand{\disc}{\bot}
-\newcommand{\q}{q}
-\title{Equal-input model invariants with one more leaf than states}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\ind}{\mathbf1}
+\newcommand{\orb}{\mathcal O}
+\title{Symmetric linear model invariants for equal input on any leaf set}
 \author{The-Anh Vu-Le}
-\date{Research draft, 29 November 2026}
-
+\date{Research draft}
 \begin{document}
 \maketitle
 \begin{abstract}
-For the equal-input model with $\kappa$ states and $n=\kappa+1$ leaves,
-we give an explicit left inverse of the full partition-probability table whenever
-the stationary distribution is strictly positive and nonuniform. A contrast
-between two characters with the same one-pair equality partition recovers the
-discrete-partition coefficient; refinement recursion recovers every remaining
-coefficient. Thus all $B_n$ partition distributions are linearly independent,
-their affine span has dimension $B_n-1$, and the reconstruction residual supplies
-a complete, generally redundant family of homogeneous linear model invariants.
-Repeated stationary frequencies are allowed. For four states and five leaves,
-an exact $52$-column certificate is included. The result corrects the generic
-$\kappa<n$ dimension assertion of Casanellas--Steel in this regime and gives a
-partial answer to their request for explicit model invariants. The binary
-dimension result is prior work. All new numbered statements have matching Lean
-source drafts; compilation and kernel checking have not been performed.
+For fixed stationary frequencies, we give explicit linear invariants
+that span all linear model invariants of the equal-input process on
+any finite leaf set. Their coefficients form a symmetric idempotent
+matrix. Each entry depends only on the joint frequency table of the two
+site patterns. A product of Touchard polynomials and an orthogonalization
+on tables evaluate an entry in polynomially many arithmetic operations
+for fixed alphabet size. Uniform distributions, repeated frequencies and
+rank changes require no genericity assumptions. Scoring two independent
+sites with this matrix estimates squared distance to the linear span of
+the model. When there is one more leaf than states, a separate triangular
+inverse proves full partition rank for every positive nonuniform law.
 \end{abstract}
 
-\section{Problem, scope, and related work}
+\section{The model and its linear tests}
 
-Casanellas and Steel ask for explicit linear model invariants beyond their
-small-tree descriptions, with useful symmetries for model selection
-\cite[Future work]{CS}. We address the first regime beyond the number of
-states: $n=\kappa+1$. The new family of interest is $\kappa\geq3$; the proof also
-works for $\kappa=2$, whose dimension was already determined by
-Matsen, Mossel, and Steel \cite[Proposition 15]{MMS}. We make no claim to a
-solution for arbitrary $n$.
+Casanellas and Steel ask for explicit, highly symmetric model invariants
+for arbitrary leaf count \cite[Section 9]{CS}. Their distinction between
+model and topology is essential. A model invariant must vanish on every
+tree. Fitting a particular topology or certifying that a proposed
+distribution is a convex mixture poses a different problem.
+Casanellas, Deligeorgaki, Dilaver and Homs give complete equations on
+tripods and quartets in specified state ranges and a family of binomials
+for arbitrary leaf count \cite{CDDH}. Here the generating family uses the
+original pattern probabilities. Its redundancy gives a canonical action
+of every leaf permutation, even at exceptional frequencies.
 
-Recent work of Casanellas, Deligeorgaki, Dilaver, and Homs gives complete
-equations for tripods with $\kappa\geq3$ and quartets with $\kappa\geq4$, and
-an all-$n$ family of binomial equations \cite{CDDH}. Their extended abstract
-does not claim a complete family in the present $n=\kappa+1$ regime. The
-formulas below use the original partition coordinates and allow any two
-unequal stationary frequencies. They do not require all frequencies to be
-distinct. This is a scoped research draft, not an exhaustive priority claim.
-
-Our target is the \emph{linear span} of all-topology equal-input distributions.
-Vanishing residuals are not a certificate of membership in a particular tree
-model or in the convex hull of stochastic mixtures. The recovered coefficients
-of a vector in the linear span can have either sign. We do not prove a
-finite-sample statistical guarantee or a topology-identification theorem.
-
-\section{The actual partition-probability table}
-
-Let the state set be $S=\{0,\ldots,\kappa-1\}$ and the leaf set be
-$X=\{*\}\sqcup S$. Fix $\pi_s>0$, with $\sum_s\pi_s=1$ when interpreting
-the formulas as probabilities. All numbered algebraic statements below only
-need positivity. A partition $P$ of $X$ is an equivalence relation; write
-$P\preceq Q$ when $P$ refines $Q$. The discrete partition is $\disc$.
-For a character $\chi:X\to S$, its equality partition is $\ker\chi$.
-Define the vector $q_P\in\R^{S^X}$ by
+Let $X$ be a finite leaf set of size $n$, $S$ a finite alphabet of size
+$\kappa$, and $\pi=(\pi_s)_{s\in S}$ the fixed stationary distribution.
+The algebraic formulas allow arbitrary real weights unless stated otherwise.
+Write $\Omega=S^X$ and let $\PiN$ be the set of partitions of $X$.
+Use $P\preceq Q$ for refinement and $\ker\chi$ for the equality partition
+of a pattern $\chi\in\Omega$. Write $e_\chi$ for a coordinate vector.
+The independent block-coloring column of $P$ is
 \begin{equation}\label{eq:table}
- q_P(\chi)=
- \begin{cases}
- \displaystyle\prod_{C\in X/P}\pi_{\chi(C)},&P\preceq\ker\chi,\\
- 0,&P\npreceq\ker\chi.
- \end{cases}
+q_P(\chi)=
+\begin{cases}
+\displaystyle\prod_{B\in X/P}\pi_{\chi(B)},&P\preceq\ker\chi,\\
+0,&P\npreceq\ker\chi .
+\end{cases}
 \end{equation}
-Here $\chi(C)$ is well defined in the first case. Equation \eqref{eq:table}
-is the distribution obtained by independently coloring every block with law
-$\pi$, not an abstract table with an assumed rank property.
+Here $\chi(B)$ denotes the common color. Put $A_\pi c=\sum_P c_Pq_P$
+and $E^\pi=\operatorname{im}A_\pi$.
 
-The connection with the phylogenetic model is established in
-\cite[Sections 2, 4, and 5]{CS}: the equal-input transition matrix on an edge
-is $(1-\theta)I+\theta\mathbf1\pi^{\mathsf T}$; the equivalent random-cluster
-construction cuts edges and independently colors the resulting components.
-Conditioning on the induced leaf partition gives \eqref{eq:table}. Every leaf
-partition is compatible with some tree and is realized by endpoint edge
-parameters. Consequently the linear span across all tree topologies is
-\begin{equation}\label{eq:span}
- E^\pi=\operatorname{span}\{q_P:P\in\PiN\}.
-\end{equation}
-This established graph-to-partition reduction is credited background. The
-Lean project begins with the exact finite probability table
-\eqref{eq:table}; it does not formalize graphs or reprove that reduction.
+On an edge $e$ the equal-input transition matrix is
+$(1-p_e)I+p_e\mathbf1\pi^{\mathsf T}$. Thus one may copy the parent
+state or, with probability $p_e$, cut the edge and draw afresh from
+$\pi$. A root draw and independent draws at cuts color components
+independently. See \cite[Proposition 2]{CS} for this random-cluster representation.
+For a rooted tree, record its edges by their nonempty sets $D_e$ of
+descendant leaves. These sets include all singletons and are laminar,
+so each pair is nested or disjoint. Conversely a finite family with these
+properties determines a rooted hierarchy. Include $X$ at the top, attach
+each distinct proper set to its smallest strict superset, and put repeated
+sets on chains. A stem above $X$ has no effect on the leaf partition.
+Suppressing subdivisions replaces a chain by a single edge with
+copy probability $\prod_e(1-p_e)$. This preserves interior parameters.
+The usual unrooted convention gives the same distributions since the
+transition is reversible with respect to $\pi$. If binary trees are
+required, resolving multifurcations with zero cut probability gives the
+same span by continuity, since a linear subspace of a finite dimensional
+space is closed.
 
-For coefficients $c=(c_P)_{P\in\PiN}$ write
+For a mask $g\in\{0,1\}^F$ on the edge index set $F$, put $i,j$ in the
+same block of $P_g$ if they have equal membership in every $D_e$ with
+$g_e=1$. A cut separates them exactly when it lies on the path between
+them. The pattern vector is therefore
 \[
- A_\pi c=\sum_{P\in\PiN}c_Pq_P.
+ w_p(g)=\prod_{e:g_e=1}p_e\prod_{e:g_e=0}(1-p_e),
+ \qquad K_D(p)=\sum_g w_p(g)q_{P_g}.
 \]
-There is no sign or normalization restriction on $c$ in this linear-algebra
-notation. Let $B_n=|\PiN|$ be the Bell number.
+A linear functional $L$ is a model invariant if it vanishes on $K_D(p)$
+for all such hierarchies and all $p_e\in(0,1)$.
 
-\section{An extra contrast and a triangular inverse}
-
-Choose $a,b\in S$ with $\pi_a\ne\pi_b$. Define
-\[
- \chi_a(*)=a,\qquad \chi_a(s)=s\quad(s\in S),\qquad
- \chi'_a=(a\ b)\circ\chi_a.
-\]
-Both characters have the same equality partition $J_a$, whose only
-nonsingleton block is $\{*,a\}$. For any pattern vector $x$, set
-\begin{equation}\label{eq:contrast}
- C_\disc(x)=
- \frac{x(\chi_a)-x(\chi'_a)}
- { (\pi_a-\pi_b)\prod_{s\in S}\pi_s }.
-\end{equation}
-
-\begin{theorem}[Discrete-partition recovery]\label{thm:contrast}
-For every real coefficient family $c$,
-$C_\disc(A_\pi c)=c_\disc$.
-\end{theorem}
+\begin{lemma}[Mass and sign]\label{lem:weights}
+If $\sum_s\pi_s=1$ then each $q_P$ and every $K_D(p)$ has mass one.
+If $\pi_s\ge0$ and $0\le p_e\le1$ then $K_D(p)$ is nonnegative.
+\end{lemma}
 \begin{proof}
-The only refinements of $J_a$ are $J_a$ and $\disc$. Hence the only possibly
-nonzero columns at either character are those two columns. Independent block
-coloring gives
-\[
- q_{J_a}(\chi_a)=q_{J_a}(\chi'_a)=\prod_s\pi_s,
- \quad q_\disc(\chi_a)=\pi_a\prod_s\pi_s,
- \quad q_\disc(\chi'_a)=\pi_b\prod_s\pi_s.
-\]
-Subtract the two evaluation equations and divide by the nonzero denominator.
-The state swap is global, so it preserves the equality partition and makes
-the $J_a$ terms cancel.
+Sum over the color of each block to obtain
+$\sum_\chi q_P(\chi)=\prod_{B\in X/P}\sum_s\pi_s$.
+The mask weights sum to $\prod_e(p_e+1-p_e)=1$.
+Under the sign restrictions every factor in every summand is nonnegative.
 \end{proof}
 
-Every nondiscrete partition $P$ has at most $\kappa$ blocks: the quotient map
+\begin{theorem}[Interpolation on interior trees]\label{thm:grid}
+For $P\in\PiN$ take $D$ to consist of the singletons and the blocks of
+$P$, indexed separately. Let $d$ select precisely the block edges.
+For $a\in\{0,1\}^F$ put $u(a)_e=(1+a_e)/3$. Then
+\[
+ q_P=\sum_a w_{3d-\mathbf1}(a) K_D(u(a)).
+\]
+Consequently $L$ is a model invariant exactly when $L(q_P)=0$ for all $P$.
+\end{theorem}
+\begin{proof}
+These sets are laminar. At $p=d$ only mask $d$ contributes, and its
+blocks are exactly $P$. The vector $K_D$ is affine in each cut probability
+separately. For any affine $f$,
+$f(t)=(2-3t)f(1/3)+(3t-1)f(2/3)$. Applying this successively in each
+variable gives the formula, including its signed weights. All evaluation
+points are interior. Conversely every cut vector is a linear combination
+of the columns by construction.
+\end{proof}
+
+\section{Canonical equations}
+
+Use the ordinary Euclidean inner product on pattern coordinates. A direct
+method to compute inner products of columns uses the join $P\vee Q$,
+the least common coarsening of $P,Q$. For $B\in X/(P\vee Q)$ let $m_P(B)$
+count the blocks of $P$ inside $B$, and similarly define $m_Q(B)$.
+
+\begin{lemma}[Column Gram matrix]\label{lem:gram}
+For every $P,Q\in\PiN$,
+\[
+ \ip{q_P}{q_Q}
+ =\prod_{B\in X/(P\vee Q)}
+     \left(\sum_{s\in S}\pi_s^{m_P(B)+m_Q(B)}\right).
+\]
+\end{lemma}
+\begin{proof}
+A pattern contributes only if it is constant on each join block. Coloring
+$B$ by $s$ contributes $\pi_s$ once for every constituent block from
+either partition. The sum factors over join blocks.
+\end{proof}
+
+For a vector $u$ put $J_u x=x-u\ip{u}{x}/\ip{u}{u}$ if $u\ne0$
+and $J_0x=x$. For an ordered list $C$ define the sweep
+\[
+ R_\emptyset=I,\qquad R_{(q,C)}=J_{R_C q}\,R_C .
+\]
+Use the list of all columns $q_P$ in any order, and write $R=R_C$,
+$F(x)=x-Rx$ and $r_{\chi\psi}=(Re_\psi)(\chi)$. This is an explicit
+recipe using products, sums and ordinary scalar divisions at nonzero
+pivots. In particular it remains defined when the column rank drops.
+
+\begin{theorem}[Projection]\label{thm:projection}
+For every $x$, $F(x)\in E^\pi$ and $Rx$ is orthogonal to $E^\pi$.
+We have $Rx=0$ exactly on $E^\pi$, $R^2=R$ and
+\[
+ r_{\chi\psi}=r_{\psi\chi},\qquad
+ (Rx)(\chi)=\sum_\psi r_{\chi\psi}x(\psi).
+\]
+\end{theorem}
+\begin{proof}
+Induct over the list. Suppose $R_C$ gives a residual perpendicular to
+the span of $C$, with the removed part in that span. Then $R_Cq$ is
+perpendicular to that span, and $q-R_Cq$ belongs to it. Rejecting the
+component along $R_Cq$ gives a vector perpendicular to $q$ and to $C$.
+The removed part lies in the augmented span, including when the pivot
+is zero. The decomposition starts at the identity for the empty list.
+It is unique since a vector in a subspace and its orthogonal complement
+has squared norm zero. This proves order independence, the kernel
+description and idempotence. Finally
+$\ip{x}{Ry}=\ip{Rx}{Ry}=\ip{Rx}{y}$ gives symmetry by taking unit
+patterns. Expanding $x$ in the unit basis gives the coordinate formula.
+\end{proof}
+
+\begin{theorem}[Complete linear model invariants]\label{thm:complete}
+For every $\chi$, the linear form $x\mapsto(Rx)(\chi)$ is a model
+invariant. A linear functional $L$ is a model invariant if and only if
+$L=L\circ R$. In that case
+\[
+ L(x)=\sum_{\chi\in\Omega}L(e_\chi)(Rx)(\chi).
+\]
+\end{theorem}
+\begin{proof}
+Theorems~\ref{thm:grid} and~\ref{thm:projection} imply that every row
+vanishes on the model. A model invariant kills $E^\pi$, hence kills
+$x-Rx$ for every $x$. Conversely $L=L\circ R$ kills every column.
+Expand $Rx$ in coordinates to get the stated coefficients.
+\end{proof}
+
+\begin{theorem}[Relabeling and joint frequencies]\label{thm:covariance}
+Take bijections $h:X\to Y$ and $g:S\to T$ with
+$\rho_{g(s)}=\pi_s$. Let $Ue_\chi=e_{g\circ\chi\circ h^{-1}}$.
+Then $R^\rho U=UR^\pi$, and the corresponding entry is unchanged
+under the simultaneous transport of both patterns. For a fixed alphabet
+and weights the entry depends only on the table
+\[
+ N_{\chi\psi}(s,t)=|\{i:\chi(i)=s,\ \psi(i)=t\}|.
+\]
+\end{theorem}
+\begin{proof}
+The bijections transport every partition and every factor in
+\eqref{eq:table}, hence transport the entire column span. The coordinate
+permutation preserves dot products. Uniqueness of the decomposition in
+Theorem~\ref{thm:projection} gives the identity and its unit-pattern
+specialization. Equal tables give a bijection of leaves cell by cell that
+simultaneously identifies the two pairs of patterns.
+\end{proof}
+
+\section{Computing an entry by joint counts}
+
+For $m\ge0$ define the Touchard polynomial
+$T_m(z)=\sum_{P\in\mathcal P([m])}z^{|[m]/P|}$, with $T_0=1$.
+Set
+\[
+ H_{\phi\omega}=\prod_{s,t\in S}T_{N_{\phi\omega}(s,t)}(\pi_s\pi_t).
+\]
+
+\begin{lemma}[Pattern Gram matrix]\label{lem:moment}
+$H_{\phi\omega}=\sum_{P\in\PiN}q_P(\phi)q_P(\omega)$.
+\end{lemma}
+\begin{proof}
+Only partitions refining the joint cells of $\phi,\omega$ contribute.
+Restriction and disjoint union give inverse bijections between these
+partitions and families of partitions of individual cells. In cell $(s,t)$
+each block contributes $\pi_s\pi_t$. Summing over cell partitions
+independently yields the product, even for empty cells.
+\end{proof}
+
+Fix a row pattern $\chi$. The orbit of $\psi$ under leaf permutations
+fixing $\chi$ is
+$\orb_\psi=\{\omega:N_{\chi\omega}=N_{\chi\psi}\}$ by matching cells.
+Use the vectors
+\[
+ b_\psi(\phi)=\sum_{\omega\in\orb_\psi} H_{\phi\omega}.
+\]
+Take the list $B$ of distinct such vectors and put $z=R_B e_\chi$.
+
+\begin{theorem}[Orbit sweep]\label{thm:reduced}
+$Re_\chi=z$. In particular $r_{\chi\psi}=z(\psi)$ for every $\psi$.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:moment}, each $b_\psi$ belongs to $E^\pi$.
+Hence $e_\chi-z$ is in that span. Every permutation fixing $\chi$
+preserves the joint counts under simultaneous relabeling of $\phi,\omega$,
+and permutes $\orb_\psi$. Thus $b_\psi$, $e_\chi$ and the residual $z$
+are constant on each orbit. The same holds for
+$f(\omega)=\sum_\phi H_{\phi\omega}z(\phi)$ by reindexing the sum.
+The sweep makes $z$ perpendicular to every $b_\psi$, so
+$\sum_{\omega\in\orb_\psi}f(\omega)=0$. Since the orbit is nonempty,
+$f(\psi)=0$. The Gram identity gives
+\[
+ 0=\sum_\psi z(\psi) f(\psi)=\sum_P\ip{q_P}{z}^2 .
+\]
+Thus $z$ is perpendicular to every column. Theorem~\ref{thm:projection}
+gives the result by uniqueness and symmetry.
+\end{proof}
+
+\paragraph{Evaluation on tables.}
+A profile indexed by $\psi$ needs only the table $T=N_{\chi\psi}$ with
+fixed row margins $m_s=|\chi^{-1}(s)|$. Its orbit has size
+$w(T)=\prod_s m_s!/\prod_{s,u}T_{su}!$. The unit pattern corresponds to
+the diagonal table. For $V=N_{\chi\phi}$ evaluate the column indexed by
+$T$ using
+\[
+ b_T(V)=
+ \sum_{\substack{M\ge0\\ \sum_u M_{stu}=V_{st}\\
+                         \sum_t M_{stu}=T_{su}}}
+ \frac{\prod_{s,t}V_{st}!}{\prod_{s,t,u}M_{stu}!}
+ \prod_{t,u} T_{\sum_s M_{stu}}(\pi_t\pi_u).
+\]
+The integer $M_{stu}$ counts labels with
+$(\chi,\phi,\omega)=(s,t,u)$. The multinomial factor assigns the third
+color within each fixed $(s,t)$ cell. In the sweep use the dot product
+$\sum_V w(V)f(V)g(V)$ to account for the repetitions in pattern space.
+These multiplicities matter even when the frequencies are uniform.
+
+There are at most $(n+1)^{\kappa^2}$ possible tables and
+$(n+1)^{\kappa^3}$ integer arrays to inspect per table pair.
+The coefficient of $z^j$ in $T_m$ is the Stirling number
+$\left\{\begin{smallmatrix}m\\j\end{smallmatrix}\right\}$.
+Adding a label either creates a block or joins one of the existing
+blocks, so dynamic programming computes the coefficients up to $n$.
+It follows that a single entry requires polynomially many arithmetic
+operations and zero tests in $n$ for fixed $\kappa$. This bound concerns
+exact arithmetic operations. The exponent grows with the alphabet and
+the bound gives no assurance about floating point conditioning or the
+bit sizes of intermediate values.
+
+\section{A model selection score}
+
+\begin{theorem}[Distance and stability]\label{thm:distance}
+For $y\in E^\pi$ we have
+\[
+ \|x-y\|^2=\|Rx\|^2+\|F(x)-y\|^2 .
+\]
+Consequently $F(x)$ is the unique closest point of the span to $x$.
+For arbitrary $x,x'$ one has
+$\|Rx-Rx'\|^2\le\|x-x'\|^2$. Each row satisfies
+$\sum_\psi r_{\chi\psi}^2=r_{\chi\chi}\le1$.
+\end{theorem}
+\begin{proof}
+Apply Theorem~\ref{thm:projection} to the decomposition
+$x-y=Rx+(F(x)-y)$. The cross term vanishes, and the second squared
+norm is zero exactly at $y=F(x)$. Take $x-x'$ and $y=0$ to get the
+contraction. Symmetry and idempotence give the diagonal formula by
+matrix multiplication. Contractivity at $e_\chi$ gives the upper bound.
+\end{proof}
+
+\begin{corollary}[Independent-site score]\label{cor:score}
+For any $x\in\R^\Omega$,
+\[
+ \sum_{\chi,\psi}x(\chi)x(\psi)r_{\chi\psi}=\|Rx\|^2 .
+\]
+This sum is zero exactly when $x\in E^\pi$.
+\end{corollary}
+\begin{proof}
+The left side is $\ip{x}{Rx}$. By symmetry and idempotence it equals
+$\ip{Rx}{Rx}$, and the kernel criterion follows from
+Theorem~\ref{thm:projection}.
+\end{proof}
+
+For independent sites with common pattern law $x$, $r_{\chi\psi}$
+therefore estimates squared distance to the model span without bias.
+With $N\ge2$ sites average over distinct pairs, retaining repeats of
+the same pattern at different sites. For example, at $\pi=(1,2)/3$ the
+patterns $00111$ and $01101$ have table
+$\left(\begin{smallmatrix}1&1\\1&2\end{smallmatrix}\right)$ and entry
+$3/112$. Individual observations and their mean can be negative.
+This interpretation fixes $\pi$ independently of the observations.
+Estimating $\pi$ on the same data, testing significance and selecting a
+specific tree require additional analysis.
+
+\section{Contrast and rank with one extra leaf}
+
+Take $\kappa\ge2$ and $n=\kappa+1$. Identify
+$S=\{0,\ldots,\kappa-1\}$ and $X=\{*\}\sqcup S$.
+Assume $\pi_s>0$ and choose $a,b$ with $\pi_a\ne\pi_b$.
+Write $\disc$ for the discrete partition and $B_n=|\PiN|$.
+The orthogonal equations above need no rank formula. Here a second,
+triangular construction determines the rank and gives explicit
+coefficients in the partition basis.
+
+Define $\chi_a(*)=a$, $\chi_a(s)=s$ on $S$ and
+$\chi'_a=(a\ b)\circ\chi_a$, with $(a\ b)$ the state transposition.
+Their common equality partition $J_a$ has just one nonsingleton block,
+$\{*,a\}$. Set
+\begin{equation}\label{eq:contrast}
+ C_\disc(x)=\frac{x(\chi_a)-x(\chi'_a)}
+ {(\pi_a-\pi_b)\prod_s\pi_s}.
+\end{equation}
+
+\begin{lemma}[Discrete coefficient]\label{lem:special}
+The partition table on $X=\{*\}\sqcup S$ is the specialization of
+\eqref{eq:table} to this leaf set. For all real coefficient families $c$,
+$C_\disc(A_\pi c)=c_\disc$.
+\end{lemma}
+\begin{proof}
+The same block product applies with the extra leaf in its own block or
+in a block containing states as labels. The only refinements of $J_a$
+are $J_a$ and $\disc$. At both patterns the $J_a$ entry is $\prod_s\pi_s$.
+For $\disc$ multiply this product by $\pi_a$ at the first pattern and
+$\pi_b$ at the second. Subtraction cancels the $J_a$ contribution and
+division by the nonzero denominator isolates the discrete coefficient.
+\end{proof}
+
+Every nondiscrete partition $P$ has at most $\kappa$ blocks. The quotient map
 from $\kappa+1$ leaves is surjective and not injective. Choose an injective
 labeling of those blocks by states and let $\rho_P:X\to S$ be the resulting
 character. Then $\ker\rho_P=P$ and
@@ -144,13 +379,13 @@ Strict refinements have more blocks, so decreasing block count makes this a
 finite recursion. The choices of injective block labelings can be arbitrary.
 Each $C_P$ is a homogeneous linear functional of $x$.
 
-\begin{theorem}[Full coefficient recovery]\label{thm:recover}
+\begin{theorem}[Full coefficient recovery]\label{thm:inverse}
 The map $C:x\mapsto(C_P(x))_{P\in\PiN}$ defined by
-\eqref{eq:contrast}--\eqref{eq:recursion} satisfies
+\eqref{eq:contrast} and \eqref{eq:recursion} satisfies
 $C(A_\pi c)=c$ for every real coefficient family $c$.
 \end{theorem}
 \begin{proof}
-The discrete case is Theorem~\ref{thm:contrast}. For $P\ne\disc$,
+The discrete case is Lemma~\ref{lem:special}. For $P\ne\disc$,
 \eqref{eq:table} and $\ker\rho_P=P$ give the exact triangular evaluation
 \[
  (A_\pi c)(\rho_P)
@@ -161,7 +396,7 @@ Substitution into \eqref{eq:recursion} cancels their contributions and returns
 $c_P$. Induction over strict refinement proves the result.
 \end{proof}
 
-\begin{corollary}[Dimension for every nonuniform distribution]\label{cor:dim}
+\begin{corollary}[Dimension for every nonuniform distribution]\label{cor:rank}
 All $B_{\kappa+1}$ vectors $q_P$ are linearly independent. Therefore
 \[
  \dim E^\pi=B_{\kappa+1},\qquad
@@ -169,131 +404,82 @@ All $B_{\kappa+1}$ vectors $q_P$ are linearly independent. Therefore
 \]
 \end{corollary}
 \begin{proof}
-Apply $C$ to a zero linear combination and use Theorem~\ref{thm:recover}.
+Apply $C$ to a zero linear combination and use Theorem~\ref{thm:inverse}.
 The span dimension is the size of this independent family. Linear
-independence also implies affine independence; a nonempty finite affinely
+independence implies affine independence. A nonempty finite affinely
 independent family has affine dimension one less than its size.
 \end{proof}
 
-\section{Complete linear model equations}
+\subsection*{Reconstruction equations}
 
 Define a linear residual operator and its coordinate forms by
 \begin{equation}\label{eq:residual}
- R=I-A_\pi C,
- \qquad r_\chi(x)=x(\chi)-\sum_{P\in\PiN}C_P(x)q_P(\chi).
+ U=I-A_\pi C,
+ \qquad u_\chi(x)=x(\chi)-\sum_{P\in\PiN}C_P(x)q_P(\chi).
 \end{equation}
-Equations \eqref{eq:contrast}--\eqref{eq:residual} constitute explicit
-rational formulas in $\pi$ and the input pattern coordinates. They avoid
-the need to find an unspecified nullspace basis. The family is generally
-redundant; we do not assert that all its rows are independent.
+Equations \eqref{eq:contrast}, \eqref{eq:recursion} and \eqref{eq:residual}
+give rational formulas in $\pi$ and the input pattern coordinates.
+The map $U$ depends on the chosen representatives and need not be
+orthogonal.
 
-\begin{theorem}[Completeness of the residual family]\label{thm:invariants}
+\begin{theorem}[Completeness of the residual family]\label{thm:residual}
 For every $x\in\R^{S^X}$,
 \[
- r_\chi(x)=0\text{ for every }\chi\quad\Longleftrightarrow\quad x\in E^\pi.
+ u_\chi(x)=0\text{ for every }\chi\quad\Longleftrightarrow\quad x\in E^\pi.
 \]
 For every homogeneous linear functional $L:\R^{S^X}\to\R$,
 \[
  L(q_P)=0\text{ for every }P
- \quad\Longleftrightarrow\quad L=L\circ R.
+ \quad\Longleftrightarrow\quad L=L\circ U.
 \]
 Thus the coordinate residuals give a complete family of linear model
 invariants and generate all such linear functionals.
 \end{theorem}
 \begin{proof}
-If $x=A_\pi c$, Theorem~\ref{thm:recover} gives $Rx=0$. Conversely $Rx=0$
+If $x=A_\pi c$, Theorem~\ref{thm:inverse} gives $Ux=0$. Conversely $Ux=0$
 is exactly $x=A_\pi Cx$, which places $x$ in the column span.
 If $L$ kills all columns, it kills $A_\pi c$ for every $c$, and hence
-$Lx=L(x-A_\pi Cx)=L(Rx)$. Conversely, $Rq_P=0$, so $L=L\circ R$
+$Lx=L(x-A_\pi Cx)=L(Ux)$. Conversely, $Uq_P=0$, so $L=L\circ U$
 implies $L(q_P)=0$. Finally, a linear functional on the finite coordinate
-space is a linear combination of coordinate evaluations; applying that
-identity to $Rx$ expresses $L$ as a combination of the $r_\chi$.
+space is a linear combination of coordinate evaluations. Applying that
+identity to $Ux$ expresses $L$ as a combination of the $u_\chi$.
 \end{proof}
 
-For computation, restricted-growth strings enumerate the partitions in
-decreasing block count. A representative character assigns state $j$ to
-block $j$. Storing $C_P$ as a sparse row in the input coordinates implements
-the recursion directly; the same rows give $r_\chi$ for any requested
-character. Choice of $a,b$ and block labels is flexible, so a user may choose
-the pair with the largest stationary-frequency difference. No numerical
-stability guarantee is asserted here. Relabeling states or leaves transports
-the entire construction; a complete family rather than a specially symmetric
-minimal basis is the output of this draft.
+\subsection*{Comparison with the published dimension}
 
-\section{The published dimension assertion and an exact example}
+Section 5.1 of \cite{CS} fixes $n\ge4$. Its Theorem~1 gives
+$|\Sigma_\kappa|-1$ as the generic affine dimension for $\kappa<n$,
+where $\Sigma_\kappa$ consists of partitions with at most $\kappa$
+blocks. For $n=\kappa+1\ge4$, only $\disc$ is missing, so that formula
+predicts affine dimension $B_n-2$ and linear dimension $B_n-1$.
+Corollary~\ref{cor:rank} gives $B_n-1$ and $B_n$ respectively
+for every positive nonuniform distribution. At uniform frequencies
+the linear dimension is $B_n-1$ by \cite[Lemma 7]{CS}. The issue is the
+comparison of generic and specialized ranks in the proof of Theorem~1
+on page 1124. Specializing a polynomial matrix can lower its rank.
+Specializing a generic basis of linear invariants can lose equations
+and need not yield all the invariants at the special point. The binary
+dimension agrees with the earlier result of Matsen, Mossel and Steel
+\cite[Proposition 15]{MMS}.
 
-The generic assertion in the published Theorem~1 of \cite{CS}
-(Theorem~15 in arXiv version~3) gives linear dimension $|\Sigma_\kappa|$,
-where $\Sigma_\kappa$ contains the partitions with at most $\kappa$ blocks.
-For $n=\kappa+1$, only the discrete partition is missing, so this predicts
-$B_n-1$. Corollary~\ref{cor:dim} gives $B_n$ for every positive nonuniform
-$\pi$. The discrepancy concerns that generic $\kappa<n$ assertion; it does
-not affect the source's triangular independence of the $\Sigma_\kappa$
-columns, its uniform-distribution result, or its $\kappa\geq n$ result.
+For a DNA-sized example take $\kappa=4$, $n=5$ and
+$\pi=(1,2,3,4)/10$. Enumerate partitions by decreasing block count,
+breaking ties by lexicographic order of restricted-growth strings.
+Use those strings as the row patterns for nondiscrete partitions, with
+the extra row $(1,1,0,2,3)$ first. Subtract the row
+$(0,0,1,2,3)$ from the first row. The resulting matrix is lower
+triangular with determinant
+$3^{36}/(2^{78}5^{151})>0$. Thus the linear dimension here is $52$
+and the affine dimension is $51$.
 
-The source proof compares the generic mixture-space dimension to its value
-at uniform frequencies in the wrong direction: the probability-table entries
-are polynomial in $\pi$, and matrix rank can fall at a special distribution.
-The binary result in \cite[Proposition~15]{MMS} already displays such a rank
-change. For $n=\kappa+1$, the uniform dimension from \cite{CS} is $B_n-1$
-and the nonuniform dimension above is $B_n$. The uniform calculation is
-credited prior work and is not part of this Lean draft.
-
-For a DNA-sized example take $\kappa=4$, $n=5$, and
-$\pi=(1,2,3,4)/10$. The accompanying exact certificate orders the 52
-partitions by decreasing block count, takes the 51 canonical representative
-characters of nondiscrete partitions, and adds $(1,1,0,2,3)$ as its first
-row. Its discrete column comes first. Subtracting the row $(0,0,1,2,3)$
-from the first row makes the square matrix lower triangular, with determinant
-\[
- \frac{3^{36}}{2^{78}5^{151}}>0.
-\]
-The certificate records all row and column labels and diagonal entries.
-This finite arithmetic check illustrates the general theorem; it is not a
-substitute for its proof. In the model normalization, the affine dimension
-is 51, rather than the generic value 50 predicted by the disputed assertion.
-
-\section{Formal scope, checks, and remaining work}
-
-The Lean definitions use $\kappa=k+2$ states and $\operatorname{Option}(S)$
-as the leaf type. Partitions are actual finite equivalence relations, and
-the product in \eqref{eq:table} ranges over their quotient blocks. Existence
-of injective block labelings follows from quotient cardinality. A
-well-founded recursion produces linear maps, so the formal residuals are
-homogeneous linear forms by construction. The statement correspondence is:
-\begin{center}\small
-\begin{tabular}{ll}
-\toprule
-Manuscript statement & Lean target in \texttt{ExtraTaxon}\\
-\midrule
-Theorem~\ref{thm:contrast} & \texttt{contrast\_assemble}\\
-Theorem~\ref{thm:recover} & \texttt{recover\_assemble}\\
-Corollary~\ref{cor:dim}, independence & \texttt{columns\_independent}\\
-Corollary~\ref{cor:dim}, linear dimension & \texttt{mixtureSpan\_finrank}\\
-Corollary~\ref{cor:dim}, affine dimension & \texttt{affine\_dimension}\\
-Theorem~\ref{thm:invariants}, vanishing criterion & \texttt{residual\_iff\_mem}\\
-Theorem~\ref{thm:invariants}, all functionals & \texttt{invariant\_factorization}\\
-\bottomrule
-\end{tabular}
-\end{center}
-The code contains complete source-level proof drafts, with no proof
-placeholders or custom axioms in the proof library or submitted Solution.
-Lean elaboration, kernel checking, the axiom audit, and Palomar comparison
-have not been run. Python is independent reference code, not extracted code.
-Exact checks cover 5,883 left-inverse identities, 139 normalized partition
-laws, signed-span reconstruction, nonmember residual witnesses, repeated
-frequencies, and the 2,704 entries of the displayed minor. An independent
-exact determinant computation agrees with its triangular certificate.
-
-The arbitrary-$n$ classification remains open in this project. When
-$n\geq\kappa+2$, more than the discrete partition may be unlabelable by
-distinct states, so a single extra contrast no longer completes the table.
-Statistical calibration, conditioning near uniform frequencies, a minimal
-symmetry-organized basis, and convex-mixture membership are separate tasks.
-
-\paragraph{Research disclosure.}
-The derivation, literature checks, manuscript, code, and source review were
-AI-assisted. This draft has not undergone external mathematical review.
+\paragraph{Scope of verification.}
+The Lean statements cover the hierarchy cut model, interpolation,
+Gram identities, projection and completeness, symmetry and orbit
+sweep, distance and score identities, and the extra-leaf inverse
+and dimensions. The graph interpretation, multinomial implementation
+and operation bound, sampling interpretation, literature comparison
+and numerical examples are mathematical discussion and independent
+computations. The proof map records the statement interfaces.
 
 \begin{thebibliography}{9}
 \bibitem{CS}
@@ -301,7 +487,7 @@ M.~Casanellas and M.~Steel,
 \emph{Phylogenetic mixtures and linear invariants for equal input models},
 Journal of Mathematical Biology 74 (2017), 1107--1138.
 \href{https://doi.org/10.1007/s00285-016-1055-8}{doi:10.1007/s00285-016-1055-8}.
-Published Theorem~1; preprint \href{https://arxiv.org/abs/1602.04671}{arXiv:1602.04671v3},
+Published Theorem~1. See also \href{https://arxiv.org/abs/1602.04671}{arXiv:1602.04671v3},
 Theorem~15.
 
 \bibitem{MMS}

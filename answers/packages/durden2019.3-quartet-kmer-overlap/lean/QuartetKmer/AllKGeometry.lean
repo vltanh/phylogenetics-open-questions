@@ -1,8 +1,9 @@
-import QuartetKmer.AllKExpansion
+module
 
-/-! Finite quotient geometry. Opposite-pair differences annihilate all four
-pendant columns. Only a two-by-two linear system controls invertibility and
-the resolving-edge coordinate of the competing local inverse. -/
+public import QuartetKmer.AllKExpansion
+public import Mathlib.Tactic.LinearCombination
+
+@[expose] public section
 
 noncomputable section
 namespace QuartetKmer
@@ -138,9 +139,9 @@ theorem relativeScale_apply (e : ℝ) (v : E) : relativeScale e v =
   ext i
   fin_cases i <;> simp [relativeScale, Matrix.toLin'_apply, Matrix.mulVec_diagonal]
 
-theorem observationScale_apply (k : ℕ) (e : ℝ) (v : E) (i : Fin 6) :
-    observationScale k e v i = starProducts e i * slopeX k (starProducts e i) * v i := by
-  simp [observationScale, Matrix.toLin'_apply, Matrix.mulVec_diagonal]
+theorem observationScale_apply (s : ℝ) (k : ℕ) (e : ℝ) (v : E) (i : Fin 6) :
+    observationScaleAt s k e v i = starProducts e i * slopeXAt s k (starProducts e i) * v i := by
+  simp [observationScaleAt, Matrix.toLin'_apply, Matrix.mulVec_diagonal]
 
 theorem relativeScale_injective {e : ℝ} (he : e ≠ 0) :
     Function.Injective (relativeScale e) := by
@@ -152,72 +153,114 @@ theorem relativeScale_injective {e : ℝ} (he : e ≠ 0) :
   apply mul_left_cancel₀ hcoef
   simpa [relativeScale, Matrix.toLin'_apply, Matrix.mulVec_diagonal] using hc
 
-theorem observationScale_injective {k : ℕ} (hk : 0 < k) {e : ℝ} (he : 0 < e) :
-    Function.Injective (observationScale k e) := by
+theorem observationScale_injective {s : ℝ} (hs : 0 < s) {k : ℕ} (hk : 0 < k) {e : ℝ} (he : 0 < e) :
+    Function.Injective (observationScaleAt s k e) := by
   intro u v huv
   ext i
   have hc := congrFun huv i
-  have hrow : starProducts e i * slopeX k (starProducts e i) ≠ 0 :=
+  have hrow : starProducts e i * slopeXAt s k (starProducts e i) ≠ 0 :=
     ne_of_gt (mul_pos (star_products_pos he i)
-      (slopeX_pos hk (le_of_lt (star_products_pos he i))))
+      (slopeX_pos hs hk (le_of_lt (star_products_pos he i))))
   apply mul_left_cancel₀ hrow
   simpa only [observationScale_apply] using hc
 
-theorem merJacobian12_injective {k : ℕ} (hk : 0 < k) {e : ℝ} (he : 0 < e)
-    (hd : quotientB (populationVector k e) - quotientA (populationVector k e) ≠ 0) :
-    Function.Injective (merJacobian12 k e) :=
-  (observationScale_injective hk he).comp
+theorem merJacobian12_injective {s : ℝ} (hs : 0 < s) {k : ℕ} (hk : 0 < k) {e : ℝ} (he : 0 < e)
+    (hd : quotientB (populationVectorAt s k e) - quotientA (populationVectorAt s k e) ≠ 0) :
+    Function.Injective (merJacobian12At s k e) :=
+  (observationScale_injective hs hk he).comp
     ((normal12_injective _ hd).comp (relativeScale_injective he.ne'))
 
-theorem merJacobian14_injective {k : ℕ} (hk : 0 < k) {e : ℝ} (he : 0 < e)
-    (ha : quotientA (populationVector k e) ≠ 0) :
-    Function.Injective (merJacobian14 k e) :=
-  (observationScale_injective hk he).comp
+theorem merJacobian14_injective {s : ℝ} (hs : 0 < s) {k : ℕ} (hk : 0 < k) {e : ℝ} (he : 0 < e)
+    (ha : quotientA (populationVectorAt s k e) ≠ 0) :
+    Function.Injective (merJacobian14At s k e) :=
+  (observationScale_injective hs hk he).comp
     ((normal14_injective _ ha).comp (relativeScale_injective he.ne'))
 
-def merEquiv12 {k : ℕ} (hk : 0 < k) {e : ℝ} (he : 0 < e)
-    (hd : quotientB (populationVector k e) - quotientA (populationVector k e) ≠ 0) :
+def merEquiv12 {s : ℝ} (hs : 0 < s) {k : ℕ} (hk : 0 < k) {e : ℝ} (he : 0 < e)
+    (hd : quotientB (populationVectorAt s k e) - quotientA (populationVectorAt s k e) ≠ 0) :
     E ≃L[ℝ] E :=
-  (LinearEquiv.ofInjectiveEndo (merJacobian12 k e)
-    (merJacobian12_injective hk he hd)).toContinuousLinearEquiv
+  (LinearEquiv.ofInjectiveEndo (merJacobian12At s k e)
+    (merJacobian12_injective hs hk he hd)).toContinuousLinearEquiv
 
-def merEquiv14 {k : ℕ} (hk : 0 < k) {e : ℝ} (he : 0 < e)
-    (ha : quotientA (populationVector k e) ≠ 0) : E ≃L[ℝ] E :=
-  (LinearEquiv.ofInjectiveEndo (merJacobian14 k e)
-    (merJacobian14_injective hk he ha)).toContinuousLinearEquiv
+def merEquiv14 {s : ℝ} (hs : 0 < s) {k : ℕ} (hk : 0 < k) {e : ℝ} (he : 0 < e)
+    (ha : quotientA (populationVectorAt s k e) ≠ 0) : E ≃L[ℝ] E :=
+  (LinearEquiv.ofInjectiveEndo (merJacobian14At s k e)
+    (merJacobian14_injective hs hk he ha)).toContinuousLinearEquiv
 
-@[simp] theorem merEquiv12_apply {k : ℕ} (hk : 0 < k) {e : ℝ} (he : 0 < e)
-    (hd) (v : E) : merEquiv12 hk he hd v = merJacobian12 k e v := rfl
+@[simp] theorem merEquiv12_apply {s : ℝ} (hs : 0 < s) {k : ℕ} (hk : 0 < k) {e : ℝ} (he : 0 < e)
+    (hd) (v : E) : merEquiv12 hs hk he hd v = merJacobian12At s k e v := rfl
 
-@[simp] theorem merEquiv14_apply {k : ℕ} (hk : 0 < k) {e : ℝ} (he : 0 < e)
-    (ha) (v : E) : merEquiv14 hk he ha v = merJacobian14 k e v := rfl
+@[simp] theorem merEquiv14_apply {s : ℝ} (hs : 0 < s) {k : ℕ} (hk : 0 < k) {e : ℝ} (he : 0 < e)
+    (ha) (v : E) : merEquiv14 hs hk he ha v = merJacobian14At s k e v := rfl
 
-theorem mer_inverse12_inward {k : ℕ} (hk : 0 < k) {e : ℝ} (he : 0 < e)
+theorem mer_inverse12_inward {s : ℝ} (hs : 0 < s) {k : ℕ} (hk : 0 < k) {e : ℝ} (he : 0 < e)
     (hd) :
-    ((merEquiv12 hk he hd).symm (observationScale k e normalInward)) 4 = 1 := by
+    ((merEquiv12 hs hk he hd).symm (observationScaleAt s k e normalInward)) 4 = 1 := by
   have hrel : relativeScale e inward12 = inward12 := by
     ext i
     fin_cases i <;> simp [relativeScale_apply, inward12]
-  have hv : merEquiv12 hk he hd inward12 = observationScale k e normalInward := by
-    simp [merJacobian12, hrel, normal12_inward]
+  have hv : merEquiv12 hs hk he hd inward12 = observationScaleAt s k e normalInward := by
+    simp [merJacobian12At, hrel, normal12_inward]
   rw [← hv, ContinuousLinearEquiv.symm_apply_apply]
   norm_num [inward12]
 
-theorem mer_inverse14_inward {k : ℕ} (hk : 0 < k) {e : ℝ} (he : 0 < e)
+theorem mer_inverse14_inward {s : ℝ} (hs : 0 < s) {k : ℕ} (hk : 0 < k) {e : ℝ} (he : 0 < e)
     (ha) :
-    ((merEquiv14 hk he ha).symm (observationScale k e normalInward)) 4 =
-      (quotientB (populationVector k e) - quotientA (populationVector k e)) /
-        quotientA (populationVector k e) := by
-  let z := (merEquiv14 hk he ha).symm (observationScale k e normalInward)
-  have hz : merJacobian14 k e z = observationScale k e normalInward :=
-    (merEquiv14 hk he ha).apply_symm_apply _
-  have hn : normal14 (populationVector k e) (relativeScale e z) = normalInward :=
-    observationScale_injective hk he hz
+    ((merEquiv14 hs hk he ha).symm (observationScaleAt s k e normalInward)) 4 =
+      (quotientB (populationVectorAt s k e) - quotientA (populationVectorAt s k e)) /
+        quotientA (populationVectorAt s k e) := by
+  let z := (merEquiv14 hs hk he ha).symm (observationScaleAt s k e normalInward)
+  have hz : merJacobian14At s k e z = observationScaleAt s k e normalInward :=
+    (merEquiv14 hs hk he ha).apply_symm_apply _
+  have hn : normal14 (populationVectorAt s k e) (relativeScale e z) = normalInward :=
+    observationScale_injective hs hk he hz
   have hrel : relativeScale e z =
-      (normalEquiv14 (populationVector k e) ha).symm normalInward := by
-    apply (normalEquiv14 (populationVector k e) ha).injective
+      (normalEquiv14 (populationVectorAt s k e) ha).symm normalInward := by
+    apply (normalEquiv14 (populationVectorAt s k e) ha).injective
     simpa using hn
   have hcoord := congrFun hrel 4
   simpa [relativeScale_apply, z, normal14_inverse_inward] using hcoord
+
+/-- A common observation velocity with strict and opposite population velocities. -/
+theorem opposite_population_velocities {s : ℝ} (hs : 0 < s) {k : ℕ} (hk : 0 < k)
+    {e : ℝ} (he : 0 < e) (ha : 0 < quotientA (populationVectorAt s k e))
+    (hd : 0 < quotientB (populationVectorAt s k e) - quotientA (populationVectorAt s k e)) :
+    ∃ u v : E, merJacobian12At s k e u = merJacobian14At s k e v ∧
+      0 < u 4 ∧ 0 < v 4 ∧ u 5 < 0 ∧ 0 < v 5 := by
+  let a := quotientA (populationVectorAt s k e)
+  let d : E := ![0,0,0,0,0,1]
+  let z := (merEquiv14 hs hk he ha.ne').symm (observationScaleAt s k e normalInward)
+  have hz : merJacobian14At s k e z = observationScaleAt s k e normalInward :=
+    (merEquiv14 hs hk he ha.ne').apply_symm_apply _
+  have hrel : relativeScale e inward12 = inward12 := by
+    ext i
+    fin_cases i <;> simp [relativeScale_apply, inward12]
+  have hpop : merJacobian12At s k e d = merJacobian14At s k e d := by
+    simp [merJacobian12At, merJacobian14At, relativeScale_apply, d,
+      normal12_apply, normal14_apply]
+  have hn : normal14 (populationVectorAt s k e) (relativeScale e z) = normalInward :=
+    observationScale_injective hs hk he hz
+  have hA := (quotient14 (populationVectorAt s k e) (relativeScale e z)).1
+  rw [hn] at hA
+  have h5 : a * z 5 = 2 := by
+    norm_num [a, relativeScale_apply, quotientA, normalInward] at hA ⊢
+    exact hA.symm
+  have hi : 0 < a⁻¹ := inv_pos.mpr ha
+  refine ⟨inward12 - a⁻¹ • d, z - a⁻¹ • d, ?_, ?_, ?_, ?_, ?_⟩
+  · rw [map_sub, map_sub, map_smul, map_smul, hpop, hz]
+    simp [merJacobian12At, hrel, normal12_inward]
+  · simp [inward12, d]
+  · have hp : 0 < z 4 := by
+      unfold z
+      rw [mer_inverse14_inward]
+      exact div_pos hd ha
+    simpa [d] using hp
+  · simpa [inward12, d] using hi
+  · simp [d]
+    apply (inv_lt_iff_one_lt_mul₀ ha).mpr
+    rw [mul_comm]
+    change 1 < a * z 5
+    rw [h5]
+    norm_num
 
 end QuartetKmer

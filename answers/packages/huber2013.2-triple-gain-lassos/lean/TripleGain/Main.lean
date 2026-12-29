@@ -11,7 +11,7 @@ theorem kernel_propagates (F : Forest S) (z : V → ℝ) (hz : S.Kernel z) :
       z v = F.scale v * z (F.root v) := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
       intro v hv
       by_cases hr : v = F.root v
       · have hs : F.scale v = 1 := by
@@ -45,7 +45,7 @@ theorem kernel_propagates (F : Forest S) (z : V → ℝ) (hz : S.Kernel z) :
 /-- Substitution into any observation leaves precisely one root residual. -/
 theorem eval_lift (F : Forest S) (t : V → ℝ) (e : E) :
     S.eval (F.lift t) e = F.residual e * t (F.root (S.lower e)) := by
-  unfold System.eval Forest.lift Forest.residual
+  unfold Forest.residual System.eval Forest.lift
   rw [← F.edge_root e]
   ring
 

@@ -1,11 +1,5 @@
 #!/usr/bin/env python3
-"""Independent checks using literal pruning, not the Lean triple predicates.
-
-Checks all 10,395 rooted binary trees on seven labelled leaves. It then
-constructs exact rational four-tree distributions for small graph-coloring
-instances and checks every prescribed marginal by pruning actual trees.
-These finite checks supplement, and do not replace, the uniform Lean proofs.
-"""
+"""Check subtree marginals by leaf deletion and unary suppression."""
 
 from fractions import Fraction
 from functools import lru_cache
@@ -90,6 +84,13 @@ def audit_tree_semantics():
     total = separated = 0
     for tree in trees(tuple(range(7))):
         total += 1
+        xs = [displayed(tree, true_block(i)) for i in range(2)]
+        guards = [[displayed(tree, fork(true_block(i), x))
+                   for x in range(7) if x not in leaves(true_block(i))]
+                  for i in range(2)]
+        assert all(not any(gs) or xs[i] for i, gs in enumerate(guards))
+        if all(not xs[i] or all(gs) for i, gs in enumerate(guards)):
+            assert displayed(tree, pair) == all(xs)
         if all(displayed(tree, query) for query in queries):
             separated += 1
             expected = displayed(tree, true_block(0)) and displayed(tree, true_block(1))
@@ -175,6 +176,23 @@ def audit_distributions():
                 assert actual == required, (n, edges, alpha, query, required, actual)
                 assert required >= alpha and len(leaves(query)) in (3, 6)
                 marginal_checks += 1
+            interior = {q: p for q, p in queries.items() if p != 1}
+            for i in range(3*n+1):
+                t = true_block(i)
+                for x in range(9*n+4):
+                    if x not in leaves(t):
+                        guard = fork(t, x)
+                        assert interior.setdefault(guard, interior[t]) == interior[t]
+            assert frozenset().union(*(leaves(q) for q in interior)) == frozenset(range(9*n+4))
+            assert all(displayed(all_true, q) for q in interior)
+            assert len(interior) <= 1+15*n+3*n*n+(3*n+1)*(9*n+1)
+            for q, p in interior.items():
+                assert len(leaves(q)) in (3, 4, 6)
+                assert p in (alpha, (1+2*alpha)/3) and p < 1
+                assert sum(w for w, t in atoms if displayed(t, q)) == p
+                marginal_checks += 1
+            if n:
+                assert len({t for w, t in atoms if w > 0}) == 4
             instances += 1
     # The reverse coloring conditions cannot be met on K4, regardless of weights.
     assert proper_coloring(4, tuple(combinations(range(4), 2))) is None
@@ -182,11 +200,9 @@ def audit_distributions():
 
 
 def main():
-    total, separated = audit_tree_semantics()
-    instances, marginals = audit_distributions()
-    print(f"PASS: {total} literal seven-leaf trees ({separated} separated); "
-          f"{instances} exact-rational four-tree distributions; {marginals} "
-          "marginal checks; simultaneous compatibility and all taxa active; K4 coloring obstruction.")
+    audit_tree_semantics()
+    audit_distributions()
+    print("Pruning, conjunction, interior guards, coverage and exact marginals passed.")
 
 
 if __name__ == "__main__":
