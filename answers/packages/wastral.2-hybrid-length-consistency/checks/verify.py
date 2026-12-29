@@ -3,7 +3,6 @@
 from fractions import Fraction as F
 from functools import lru_cache
 from itertools import combinations, product
-from pathlib import Path
 import json
 
 counts = {}
@@ -118,4 +117,3 @@ report = {'exact_checks': counts, 'total':sum(counts.values()),
           'correlated_support':list(map(str,support)), 'correlated_hybrid':list(map(str,hybrid)),
           'status':'passed', 'proof_status':'finite exact checks supplement the general proof'}
 print(json.dumps(report,indent=2))
-(Path(__file__).with_name('verification.json')).write_text(json.dumps(report,indent=2)+'\n')
