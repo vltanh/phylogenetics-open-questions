@@ -1,6 +1,6 @@
 import CertifiedSelection.Main
 
--- Prospective kernel audit, not executed in this draft.
+
 #print axioms CertifiedSelection.path_mass_monotone
 #print axioms CertifiedSelection.envelope_sound
 #print axioms CertifiedSelection.optimistic_rank_sound
@@ -21,3 +21,6 @@ import CertifiedSelection.Main
 #print axioms CertifiedSelection.early_trace_subset
 #print axioms CertifiedSelection.copies_realize
 #print axioms CertifiedSelection.replicated_tree_failure
+#print axioms CertifiedSelection.search_invariant
+#print axioms CertifiedSelection.search_cost
+#print axioms CertifiedSelection.short_threshold

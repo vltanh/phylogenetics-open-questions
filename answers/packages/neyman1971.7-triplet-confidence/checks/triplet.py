@@ -26,11 +26,13 @@ def check_counts(counts):
 
 
 def retains(counts, states, a, b, outgroup, alpha=Fraction(1, 20)):
-    """Point membership for rational transformed parameters and threshold alpha."""
+    """Point membership in the interior confidence region."""
     if not isinstance(states, int) or states < 2 or not 0 < alpha < 1:
         raise ValueError("provide an integer number of states >=2 and 0 < alpha < 1")
     check_counts(counts)
     p = cells(Fraction(1, states), a, b, outgroup)
+    if not 0 < a < b < 1:
+        return False
     return prod(v**c for v, c in zip(p, counts)) > alpha * predictive(counts)
 
 

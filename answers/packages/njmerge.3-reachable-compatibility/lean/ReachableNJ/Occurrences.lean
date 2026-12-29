@@ -70,7 +70,7 @@ theorem current_separated {m : ℕ} (taxon : ℕ → α) (s : ℕ) (i j : Fin m)
 theorem current_pair_tree {m : ℕ} (taxon : ℕ → α) (s : ℕ) (i j : Fin m)
     (hi : Quartet.Good (sourceProfile taxon i)) (hj : Quartet.Good (sourceProfile taxon j))
     (hs : Quartet.SideSeparated (sourceProfile taxon i) (sourceProfile taxon j)) :
-    ∃ t : Tree (α × Option ℕ), t.WellFormed ∧
+    ∃ t : ReachableNJ.Tree (α × Option ℕ), t.WellFormed ∧
       t.leaves = Quartet.taxa (currentProfile taxon s i) ∪
         Quartet.taxa (currentProfile taxon s j) ∧
       t.Displays (currentProfile taxon s i) ∧ t.Displays (currentProfile taxon s j) := by

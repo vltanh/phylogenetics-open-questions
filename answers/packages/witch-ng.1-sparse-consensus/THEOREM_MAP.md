@@ -1,7 +1,6 @@
-# Paper-to-Lean statement map
+# Paper and Lean statements
 
-All Lean files are uncompiled proof drafts. This table describes intended exact
-statement correspondence, not kernel acceptance. Definitions are shared verbatim
+Definitions are shared verbatim
 between `SparseConsensus/Defs.lean` and the independent Challenge.
 
 | Paper | Lean declaration(s) in `SparseConsensus` | Exact scope |

@@ -1,0 +1,534 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\KL}{\operatorname{KL}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Var}{\operatorname{Var}}
+\title{Aligned sites and matched composition blocks in a Jukes--Cantor quartet}
+\author{Formal Phylogenetics contributors}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We compare a short correct alignment to a
+larger dataset summarized by nucleotide counts
+within known homologous blocks. On two
+stationary Jukes--Cantor quartets approaching
+a common star tree, the exact local crossover
+is 171 composition blocks per 208 aligned sites
+when each block is sufficiently long. Increasing
+the number of sites in a single global
+composition profile has a different effect:
+its limiting statistical error is positive, and
+one fixed finite alignment can beat the profile
+of any sufficiently large genome.
+\end{abstract}
+
+\section{Experiments and prior work}
+Warnow~\cite[\S6.4.1, p.~123]{warnow} asks
+whether an alignment-free approach could
+offset lower accuracy by using substantially
+more genomic data, compared with an accurate
+analysis of a smaller alignment.
+Fan, Legried, and Roch~\cite[Theorem 1]{flr}
+prove a fixed-word-length obstruction for
+global \(k\)-mer counts in the two-state
+model. Daskalakis and Roch~\cite{dr}
+develop statistically consistent block
+count methods under an indel model.
+We give a quantitative comparison within
+the four-state Jukes--Cantor model.
+The two experiments observe the same
+kind of evolving sites and differ only
+in the positional information provided
+and the number sampled.
+
+Let \(T_+(t)=12|34\) and \(T_-(t)=13|24\).
+The four pendant fidelities are all
+\(r=1/2\), and the internal fidelity is
+\(e^{-t}\), with \(t>0\).
+A transition of fidelity \(f\) copies
+the parent state with probability \(f\)
+and draws a uniform independent
+nucleotide otherwise.
+The root is uniform, so edge orientation
+does not change the leaf law.
+Sites evolve independently and there
+are no indels.
+The two hypotheses are fully specified
+except for which topology applies.
+Use an equiprobable prior on them.
+By accuracy we mean the optimal
+probability of correctly choosing a
+hypothesis, which is
+\((1+\TV(P_+,P_-))/2\) for the two
+observation laws.
+
+The alignment experiment observes
+\(m\) true columns.
+The composition experiment observes
+\(B\) independent matched blocks,
+each with \(b\) homologous columns.
+Only the four labelled marginal
+nucleotide count vectors per block
+are reported. Homology between
+blocks is supplied across taxa.
+There are no positions or within-block
+pairings among the reported data.
+Its total raw sequence length per
+taxon is \(Bb\).
+
+\section{Aligned-site information}
+
+At \(t=0\), both hypotheses give a
+common star law \(p_\star\).
+Put \(u=r^2=1/4\).
+The two-leaf probabilities for an
+ordered pair of nucleotides from
+the same side of the internal edge
+are \(P_e=(1+3u)/16\) for equal states
+and \(P_d=(1-u)/16\) otherwise.
+On an internal reset the two sides
+become independent, each with that
+pair law. Therefore the difference
+\(D=p'_+(0)-p'_-(0)\) equals the
+difference of the two products of
+same-side pair probabilities.
+
+Only two types of labelled site pattern
+contribute. For a pattern of two
+pairs of equal states, with the
+pairing given by either candidate
+split, \(|D|=P_e^2-P_d^2=5/512\).
+There are 24 such patterns.
+For a pattern with one duplicated
+state and two distinct singleton
+states, with the duplicate pair
+contained in either split,
+\(|D|=P_eP_d-P_d^2=3/1024\).
+There are 96 such patterns.
+All remaining patterns have \(D=0\).
+For the star, conditioning on its
+ancestral nucleotide gives probabilities
+\(13/4096\) and \(9/4096\) for
+each of the two pattern types,
+respectively.
+For example, with
+\(h=1+3r=5/2\) and \(\ell=1-r=1/2\),
+the numerators before dividing by
+\(4^5\) are
+\(2h^2\ell^2+2\ell^4\) and
+\(h^2\ell^2+2h\ell^3+\ell^4\).
+Thus the local information for
+comparing the two alternatives is
+\[
+     I_{\rm site}=\sum_x \frac{D(x)^2}{p_\star(x)}
+                 = \frac{57}{52}.             \tag{1}
+\]
+This is information for a contrast
+between hypotheses, both of which
+approach the same star, with lengths
+known in the experiment.
+
+\section{The long-block experiment}
+
+For each leaf take indicators for
+three of the four nucleotides,
+and let \(X\in\{0,1\}^{12}\) be the
+concatenated vector at one site.
+Omitting the fourth indicator loses
+no marginal count information.
+Let \(\Gamma\) be the covariance of
+one three-coordinate vector on a
+uniform nucleotide, so
+\(\Gamma=I_3/4-J_3/16\), with \(J_3\)
+the all-ones matrix. The site mean
+is the same under both hypotheses.
+For two taxa whose connecting path
+has fidelity \(f\), the covariance
+of their indicator vectors is
+\(f\Gamma\), by conditioning on one leaf.
+Therefore the centered site vector
+has covariance
+\(\Sigma_\pm(t)\otimes\Gamma\).
+The four-by-four matrix \(\Sigma\) has
+diagonal one and off-diagonal entries
+\(u\) within each split and
+\(ue^{-t}\) across it.
+
+\begin{lemma}\label{lem:jitter}
+For either quartet, uniformly for \(t\)
+in a fixed compact interval \([0,t_0]\),
+the law of the centered, \(\sqrt b\)-scaled
+block count vector and the normal law with
+the same site covariance are asymptotically
+equivalent after independent lattice-cell
+jitter. Their total variation distance is
+\[
+                O\bigl(b^{-1/2}(\log b)^6\bigr)
+                \qquad (b\to\infty).              \tag{2}
+\]
+The count vector is exactly recoverable
+from its jittered version.
+\end{lemma}
+\begin{proof}
+Every nucleotide pattern has uniformly
+positive probability. The support
+in the indicator coordinates contains
+the zero vector and all twelve
+coordinate vectors. The site lattice
+therefore has full span, and the
+covariance matrices are uniformly
+positive definite. Let \(\varphi(s)\)
+be the centered site characteristic
+function. On a fixed small neighborhood
+of zero, uniformly over the two laws
+and the parameter interval,
+\[
+  \log\varphi(s)=-\tfrac12 s^\mathsf{T}Vs+O(|s|^3),
+  \qquad V=\Sigma_\pm(t)\otimes\Gamma.
+\]
+There is a uniform bound strictly
+below one for the absolute characteristic
+function away from that neighborhood
+in \([-\pi,\pi]^{12}\). Indeed, absolute
+value one requires the same phase at zero
+and every coordinate vector.
+Compactness and uniform positivity make
+the strict bound uniform.
+Fourier inversion compares each
+count probability to the Gaussian
+density at its centered and scaled
+lattice point times the cell volume.
+The error is \(O(b^{-13/2})\) uniformly
+over lattice points: near zero the
+integral of the error is bounded by
+a constant times
+\(\int b|s|^3 e^{-c b |s|^2}\,ds\)
+for a fixed \(c>0\), and the other terms
+are exponentially small.
+This is the standard full-span lattice
+local limit argument made uniform here
+by the common bounds.
+
+Add uniform noise on the cube
+\([-1/2,1/2)^{12}\) to the counts before
+centering and scaling.
+The jittered density is constant on
+each cell, and rounding inverts the
+jitter almost surely.
+The Gaussian density has uniformly
+bounded first derivatives as the
+covariances range over the compact
+positive-definite family.
+Within each cell the added error of
+using the Gaussian value at its center
+is \(O(b^{-13/2})\) in integrated mass.
+A region of centered and scaled
+radius \(A\sqrt{\log b}\) meets
+\(O(b^6(\log b)^6)\) cells.
+By taking \(A\) large enough,
+Hoeffding's inequality and the
+Gaussian tail bound make the two
+outside probabilities \(O(b^{-1})\).
+Summing the cell bounds proves (2).
+\end{proof}
+
+Multiplying the three contrast coordinates
+of each leaf by the same
+\(\Gamma^{-1/2}\) leaves the testing
+problem unchanged and gives Gaussian
+covariance \(\Sigma_\pm(t)\otimes I_3\).
+At the star
+\(\Sigma_\star=(1-u)I_4+uJ_4\).
+The difference of its derivatives is
+\(uM\), where \(M\) has symmetric
+off-diagonal entries \(+1\) at pairs
+12 and 34, \(-1\) at pairs 13 and 24,
+and zero elsewhere.
+Every row of \(M\) sums to zero,
+and \(\tr M^2=8\).
+The corresponding Gaussian information
+for a contrast covariance increment
+\(W\) at positive covariance \(V\) is
+\(\tfrac12\tr((V^{-1}W)^2)\).
+For completeness, the derivative of
+the log density in direction \(W\) is
+\((z^\mathsf{T}V^{-1}WV^{-1}z-
+\tr(V^{-1}W))/2\), and its variance
+gives this formula. For three
+contrasts it follows that
+\[
+                I_{\rm block}
+                =12\left(\frac{u}{1-u}\right)^2
+                =\frac43.                       \tag{3}
+\]
+
+\section{Accuracy comparison}
+
+\begin{theorem}\label{thm:cross}
+Fix \(c>0\), let \(t_m=c/\sqrt m\),
+and suppose that \(B_m/m\to\kappa\)
+with \(0\le\kappa<\infty\).
+Take block lengths \(b_m\to\infty\)
+such that
+\[
+             B_m b_m^{-1/2}(\log b_m)^6\to0.
+  \]
+The limiting accuracies in the
+alignment and composition experiments,
+respectively, are
+\[
+    \Phi\left(\frac{c}{2}\sqrt{57/52}\right),
+    \qquad
+    \Phi\left(\frac{c}{2}\sqrt{4\kappa/3}\right),
+\]
+where \(\Phi\) is the standard normal
+distribution function. The composition
+experiment is asymptotically strictly
+better exactly when
+\(\kappa>171/208\), and the alignment
+experiment is strictly better when
+\(\kappa<171/208\).
+\end{theorem}
+\begin{proof}
+For one aligned site, the log-likelihood
+ratio of the two alternatives at \(t\)
+has under the plus law mean
+\(I_{\rm site}t^2/2+O(t^3)\) and
+variance \(I_{\rm site}t^2+O(t^3)\).
+This follows from Taylor expansion
+of the two positive laws about
+their common value. Under the minus
+law the mean has opposite leading sign,
+with the same leading variance.
+The centered third absolute moment
+is \(O(t^3)\) because the site
+alphabet is finite and both models
+have positive probabilities.
+For one Gaussian observation, the
+same expansions hold with
+\(I_{\rm block}\), by the normal
+covariance log density. The centered
+third absolute moment remains
+\(O(t^3)\), since the random part
+of the log ratio is a quadratic form
+with coefficients of order \(t\)
+under a bounded family of Gaussian
+covariances.
+
+If the number of observations is \(q\)
+and \(qt^2\to\tau^2>0\), the
+Lyapunov central limit theorem
+gives log-likelihood ratio limits
+with means \(\pm I\tau^2/2\) and
+variance \(I\tau^2\). The zero
+threshold for equal priors has
+limiting success \(\Phi(\tau\sqrt I/2)\).
+If \(qt^2\to0\), additivity of relative
+entropy and Pinsker's inequality give
+accuracy tending to one half.
+In the count experiment, jitter adds
+no information and has an inverse.
+By (2) and the product total variation
+bound its law differs by \(o(1)\)
+from that of \(B_m\) independent
+Gaussian observations, under either
+hypothesis.
+The alignment experiment has
+\(q=m\), and the Gaussian experiment
+has \(q=B_m\).
+This proves the two limits and the
+comparison by (1)--(3).
+\end{proof}
+
+\section{A direct test on composition counts}
+
+The positive comparison can be
+attained without the growth condition
+in Theorem~\ref{thm:cross}.
+For one block let \(C_i\) be the
+four-coordinate nucleotide counts at
+leaf \(i\). Define
+\[
+ U_b=\frac{16}{9b}
+       (C_1\cdot C_2+C_3\cdot C_4-C_1\cdot C_3-C_2\cdot C_4).
+ \tag{4}
+\]
+Choose the plus hypothesis if the
+sum of these scores over blocks is
+positive. This uses pair composition
+covariances as in Daskalakis and Roch
+\cite[\S5]{dr} with weights for the
+two quartet splits. To compute the moments,
+identify the three whitened
+contrasts at each site with
+\(2(e_{X_i}-\mathbf 1/4)\) in the
+zero-sum subspace of \(\mathbb R^4\).
+Then (4) is the quadratic score
+\(z^\mathsf{T}Kz/2\), with
+\(K=V_\star^{-1} W V_\star^{-1}\)
+for \(V_\star=\Sigma_\star\otimes I_3\)
+and \(W=uM\otimes I_3\), evaluated
+on the centered, normalized block
+composition vector \(z\).
+The score expectation depends only
+on the covariance, which does not
+depend on \(b\). The difference
+of the two covariances is
+\((1-e^{-t})W\); swapping labels
+2 and 3 reverses the score.
+Consequently the two means are
+\(\pm (1-e^{-t}) I_{\rm block}/2\).
+
+At the star, the variance of (4) is exactly
+\[
+             v_b=\frac43+\frac{8}{27b}.
+\]
+For \(b=1\), the 24 patterns of type
+\(2+2\) contributing to (1) have
+scores of magnitude \(32/9\);
+the 96 patterns of type \(2+1+1\)
+have scores of magnitude \(16/9\).
+These give the one-site score variance
+\(44/27\).
+In the fourth moments of the normalized
+sum, terms with all four indices from
+one site have weight \(1/b\).
+Terms with two distinct indices, each
+occurring twice, have weight \(1-1/b\)
+and give the Gaussian fourth moments.
+Both star means are zero, so
+\(v_b=(44/27)/b+(1-1/b)I_{\rm block}\)
+as claimed. The same expansion near
+the star shows that the corresponding
+variance is \(v_b+O(t)\) uniformly in \(b\).
+The scores also have bounded third
+absolute moments uniformly in \(b\),
+by the bounded moments of sums of
+independent centered site indicators
+after normalization.
+
+\begin{proposition}\label{prop:direct}
+In the setting of Theorem~\ref{thm:cross}
+with \(0<\kappa<\infty\), assume
+either \(b_m=b\) is fixed or
+\(b_m\to\infty\).
+The direct composition test (4) has
+limiting accuracy
+\[
+ \Phi\left(\frac{c}{2}\sqrt{\kappa
+                    \frac{4/3}{1+2/(9b)}}\right),
+\]
+where \(1/b=0\) in the diverging-length
+case, irrespective of its growth rate.
+\end{proposition}
+\begin{proof}
+Apply the Lyapunov central limit
+theorem to the score sum using
+the displayed means and variances.
+Since \(t_m=c/\sqrt m\),
+the standardized mean tends to
+\(\pm c\sqrt\kappa\, I_{\rm block}/(2\sqrt{v_b})\).
+This yields the formula.
+\end{proof}
+
+As soon as each block grows, the
+achievable crossover is \(171/208\).
+The rate condition of Theorem~\ref{thm:cross}
+is used to guarantee that the optimal
+count test cannot improve that limit.
+For example, \(b_m=m^3\) satisfies
+the condition and makes the total
+raw length of order \(m^4\) when
+\(B_m\) is of order \(m\).
+Depending on \(B_m/m\), either
+experiment then has strictly greater
+limiting accuracy at the same
+evolutionary parameters.
+
+\begin{theorem}\label{thm:global}
+Fix the two quartet hypotheses at a
+common \(t>0\).
+With a single global four-leaf
+composition profile, as the sequence
+length grows the optimal accuracy
+converges to a value strictly below
+one. There is a finite aligned sample
+size \(m_0\) whose accuracy exceeds
+that of every sufficiently long global
+composition profile for the same
+two hypotheses.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:jitter} at fixed
+\(t\), the two count laws approach
+their respective normal experiments
+in total variation after invertible jitter.
+The two centered normals with
+positive covariance both have
+strictly positive densities everywhere.
+Their overlap is positive, so their
+optimal discrimination success is
+strictly below one.
+The two aligned one-site laws
+are distinct, since some pair
+match probabilities differ. Their
+product laws are consistently
+distinguishable by their empirical
+match frequencies. Choose a finite
+\(m_0\) with accuracy strictly above
+the limiting count accuracy and use
+convergence of the latter.
+\end{proof}
+
+Theorems~\ref{thm:cross}
+and~\ref{thm:global} concern one
+substitution-only quartet family,
+two known parameterized hypotheses,
+and declared composition summaries.
+Empirical alignment-free methods can
+use different statistics or infer
+their own block correspondence.
+Ranking those methods against
+estimated-alignment likelihood
+on mixed histories remains open.
+
+\paragraph{Credits.}
+Tandy Warnow posed the question.
+The-Anh Vu-Le directed the work.
+OpenAI Codex (GPT-6.2) assisted with
+the manuscript, exact checks,
+and Lean draft.
+
+\begin{thebibliography}{9}
+\bibitem{warnow}
+T. Warnow.
+Large-scale multiple sequence alignment and
+phylogeny estimation.
+In C. Chauve, N. El-Mabrouk, and E. Tannier,
+eds., \emph{Models and Algorithms for Genome Evolution},
+85--146, Springer, 2013.
+\href{https://doi.org/10.1007/978-1-4471-5298-9_6}{DOI}.
+\bibitem{flr}
+W.-T. L. Fan, B. Legried, and S. Roch.
+An impossibility result for phylogeny
+reconstruction from \(k\)-mer counts.
+\emph{Annals of Applied Probability}
+32(6), 4893--4913 (2022).
+\href{https://doi.org/10.1214/22-AAP1805}{DOI}.
+\bibitem{dr}
+C. Daskalakis and S. Roch.
+Alignment-free phylogenetic reconstruction:
+sample complexity via a branching process analysis.
+\emph{Annals of Applied Probability}
+23(2), 693--721 (2013).
+\href{https://doi.org/10.1214/12-AAP852}{DOI}.
+\end{thebibliography}
+\end{document}

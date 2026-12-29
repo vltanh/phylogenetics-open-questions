@@ -1,8 +1,12 @@
 # Sparse WITCH-NG consensus with exact dense traceback ties
 
-**Partial — a claimed exact consensus acceleration, pending pipeline validation.**
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 
-Question [`witch-ng.1`](../../questions.tsv) asks for a faster implementation of
+SparseTrace uses positive coordinates and a chain score in a rectangle. Equivalence and uniqueness concern the actual dense diagonal, up and left order. This preserves exact weighted consensus scores and the specified traceback. The runtime depends on supported matches and active columns, so dense inputs need not benefit.
+
+**Partial.** The consensus kernel has a sparse implementation. End-to-end performance depends on the rest of the alignment pipeline.
+
+Question [`witch-ng.1`](../../../questions/witch-ng.1.json) asks for a faster implementation of
 WITCH-NG's consensus dynamic program. This package replaces its compressed dense
 grid with sparse weighted chaining while preserving its diagonal/up/left tie
 policy over exact rational weights. It includes a practical kernel and an
@@ -25,8 +29,8 @@ claim to have invented sparse dynamic programming or a generic prefix tree.
 - [Exact-rational Python kernel](implementation/sparse_consensus.py), a JSON
   example, endpoint certificates, and a single-query insertion renderer.
 - [Upstream Rust replacement](implementation/matching.rs) and
-  [integration instructions](implementation/INTEGRATION.md). Rust is uncompiled.
-- Lean proof drafts, pinned dependencies, independent Challenge/Solution files,
+  [integration instructions](implementation/INTEGRATION.md).
+- Lean proofs, pinned dependencies, independent Challenge/Solution files,
   a Comparator configuration, v0.4 metadata, and [submission instructions](SUBMISSION.md).
 - [Source and novelty audit](SOURCE_AUDIT.md), [research ledger](RESEARCH.md),
   [paper-to-Lean map](THEOREM_MAP.md), and reproducible checks.
@@ -41,7 +45,7 @@ the least optimum row wins, then the greatest column on that row. A prefix tree
 and an exact-column table implement this rule. Repeating it preserves the whole
 matched-pair list.
 
-The Lean draft models finite rational weighted points, strict increasing chains,
+The Lean library models finite rational weighted points, strict increasing chains,
 the actual dense numeric recurrence, the first-endpoint scan, and repeated
 traceback. It proves attainment, optimality, numeric guard bridges, selector
 equivalence, traceback existence, uniqueness, and optimality. Every numbered
@@ -58,29 +62,12 @@ python checks/audit_package.py
 python implementation/sparse_consensus.py implementation/example.json --certificate
 ```
 
-Recorded exact checks: 20,496 exhaustive matrices, 1,500 random rational
-matrices, and 300 HMM-ensemble instances. The exhaustive cases also compare
-against brute-force optimum chains. The independent first-endpoint audit covers
-324,486 prefix rectangles. An additional 1,000 finite binary64 replays match the
-dense oracle; this does not establish general floating-point equivalence.
+The Python checks enumerate small matrices, compare brute-force chains, and exercise generated HMM ensembles. The Rust module includes an independent dense recurrence, exhaustive compressed grids, adversarial rounded sums and an overflow check.
 
 ## Verification boundary
 
-**Lean is an uncompiled, source-reviewed proof draft.** No kernel, Comparator,
-NanoDa, or Palomar acceptance is claimed. Proof libraries and the Solution have
-no intentional admissions or custom axioms; the independent Challenge contains
-its intended holes. No external submission has been made.
-
-The Python kernel is exercised independently. The Rust integration is reviewed
-as source but not compiled. The mathematical guarantee is for fixed aggregated
-weights with exact arithmetic. No complete WITCH-NG pipeline speedup or new
-biological accuracy result has been measured. The original broader engineering
-question therefore remains Partial.
+The standalone release build uses Rust 1.85.1. For aligned finite binary64 inputs, the [direct comparison](checks/REVIEW.md) exercises the pinned upstream code and the sparse kernel. The benchmark uses synthetic sparse maps. It establishes neither complete pipeline speed nor biological accuracy.
 
 ## Submission archive
 
-[palomar-submission.zip](palomar-submission.zip) is the complete prepared source
-package, with [source hashes](MANIFEST.sha256) and an
-[archive hash](PALOMAR.sha256). [REVIEW.md](REVIEW.md) records coordinating and
-independent reviews; [SELECTION.md](SELECTION.md) records the batch-wide
-previous-work audit. No external submission was made.
+[Source archive](palomar-submission.zip), [manifest](MANIFEST.sha256), [checksum](PALOMAR.sha256), [verification](REVIEW.md), [question selection](SELECTION.md).

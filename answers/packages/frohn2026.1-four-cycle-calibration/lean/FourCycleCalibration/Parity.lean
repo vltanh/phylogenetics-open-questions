@@ -1,9 +1,11 @@
 import FourCycleCalibration.ParityDefs
 import FourCycleCalibration.Risk
+import FourCycleCalibration.Model
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
-set_option maxHeartbeats 0
+set_option maxRecDepth 4000
+set_option maxHeartbeats 5000000
+set_option Elab.async false
 
 namespace FourCycleCalibration
 
@@ -15,14 +17,14 @@ theorem fourth_probability_identity (L : Bit → Bit → Bit → Bit → ℝ)
 
 theorem literal_fourth_formula (a b c d g : ℝ) (p : Leaf → ℝ) :
     fourMoment (mixtureLaw a b c d g p) = pendantFactor p*fourthCore a b c d g := by
-  norm_num [fourMoment, siteSign, bitSign, mixtureLaw, tree1Law, tree2Law,
-    cfnKernel, pendantFactor, fourthCore, Fin.sum_univ_succ] <;> ring
+  rw [observe_four_eq, observe_mixture]
+  norm_num [response, bitSign, cfnKernel, pendantFactor, fourthCore, Fin.sum_univ_two] <;> ring
 
 theorem fourth_gap_identities (a b c d g : ℝ) :
     fourthCore a b c d g-X a b c d g = (1-g)*b*d*(1-a^2) ∧
     fourthCore a b c d g-Y a b c d g = g*a*c*(1-b^2) ∧
     fourthCore a b c d g+Z a b c d g = X a b c d g+Y a b c d g := by
-  repeat' constructor <;> unfold fourthCore X Y Z <;> ring
+  refine ⟨?_,?_,?_⟩ <;> simp only [fourthCore, X, Y, Z] <;> ring
 
 theorem ordered_parity_gap {m x y z k : ℝ}
     (hk : 0 ≤ k) (hzx : z ≤ x) (hzy : z ≤ y) (hm : m+z=x+y) :

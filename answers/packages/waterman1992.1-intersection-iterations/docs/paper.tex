@@ -1,0 +1,268 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{Logarithmic iteration bounds for two parametric alignment searches}
+\author{Draft for the Formal Phylogenetics project}
+\date{1 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Waterman, Eggert and Lander's two-parameter alignment algorithm repeatedly
+intersects score planes to find the next vertex on an edge and the next edge
+at that vertex. For their integer model with unit match rewards, a mismatch
+penalty and a per-symbol indel penalty, both intersection searches take
+\(O(\log(2+m+n))\) score queries in the worst case on strings of lengths
+\(m,n\). The corresponding averages satisfy the same upper bound under any
+law on the instances and search calls. We give explicit bounds and identify
+the two searches with the ordinary discrete Newton iteration.
+\end{abstract}
+
+\section{The two search calls}
+
+For two fixed strings, a local alignment is a monotone alignment path
+between two grid vertices. A diagonal step consumes one letter from each
+string. It is a match if the letters agree and a mismatch otherwise.
+A horizontal or vertical step consumes one letter and counts as a
+single-symbol indel. The zero-length alignment is included. A summary
+\((r,s,t)\) counts matches, mismatches and indel letters. It determines
+the affine score
+\[
+ f(\mu,\lambda)=r-s\mu-t\lambda .
+\]
+Let \(\mathcal F\) be the set of these distinct affine forms and put
+\(H=\max_{f\in\mathcal F}f\). Write \(f(z)=r_f+g_f\cdot z\), where
+\(g_f=(-s_f,-t_f)\). All three summary entries lie in
+\([0,m+n]\). A cell for a reference \(f_0\) consists of the points at which
+\(f_0=H\).
+
+Waterman, Eggert and Lander \cite[pp.~6091--6093, Eq.~(4)]{wel} describe
+walking around each two-dimensional cell. The first call follows the line
+of the current edge to the first change of its optimum. The second starts
+with the optimum immediately beyond that vertex on the old line and
+intersects it with the reference plane. One queries next to that trial
+intersection line on the side toward the old edge and repeats with the
+new optimum until the reference is recovered. They use infinitesimals to
+specify a side when optima tie. A query at \(v+\epsilon_1 d+\epsilon_2 e\),
+with \(0<\epsilon_2\ll\epsilon_1\ll1\), maximizes the tuple
+\((f(v),g_f\cdot d,g_f\cdot e)\) lexicographically. The dynamic program for
+their Eq.~(1) implements such a query by additions and comparisons of
+tuples. The score coordinates count a fixed number of operations per grid
+cell. For fixed strings, the quantities \(\eta\) and \(\xi\) in the
+original complexity discussion average the two search counts over the
+calls of the corresponding types. An average over random strings further
+requires a law on the inputs and a convention for weighting the calls.
+
+\section{The integer intersection bound}
+
+For a finite family \(\mathcal G\) of integer affine functions \(b_i x-a_i\)
+including the zero function, set \(F(x)=\max_i(b_i x-a_i)\). When
+\(F(x)>0\) and a maximizing slope is positive, the discrete Newton step at
+\(x\) chooses such a maximizer and moves to its root \(a_i/b_i\). A
+\emph{positive run of length \(q+1\)} consists of \(q+1\) positive
+evaluations \(x_0,\ldots,x_q\), with a positive maximizing slope at each,
+following this step rule. We start at a ratio from the family after
+intersecting the first proposed competitor with the reference.
+
+\begin{lemma}\label{lem:positive}
+Suppose \(|a_i|\le A\) and \(|b_i|\le B\) for integers \(A,B\ge1\).
+Suppose \(x_0\) is a root of a form in \(\mathcal G\) with positive slope.
+Then every positive run of length \(q+1\) satisfies
+\[
+                     4^q\le AB^2(B+1).
+\]
+\end{lemma}
+\begin{proof}
+Write \(F_j=F(x_j)>0\) and \(b_j\) for the chosen slope there. The step
+has \(x_j-x_{j+1}=F_j/b_j>0\). The line chosen at \(x_{j+1}\) is a lower
+bound on the envelope at \(x_j\), so
+\[
+ F_{j+1}+b_{j+1}F_j/b_j\le F_j .
+\]
+In particular \(u=b_{j+1}/b_j\) lies in \((0,1)\).
+Multiplying by \(b_{j+1}\) gives
+\(b_{j+1}F_{j+1}\le u(1-u)b_jF_j\le b_jF_j/4\).
+Since \(|x_0|\le A\), the initial product is at most
+\(AB(B+1)\). Every \(x_j\) is a ratio of integers with a positive
+denominator no larger than \(B\). A positive value of an integer affine
+function at that ratio is at least \(1/B\), and each \(b_j\ge1\).
+Thus \(1/B\le b_qF_q\le AB(B+1)/4^q\).
+\end{proof}
+
+\section{The next vertex on an edge}
+
+Write \(N=1+m+n\). The integer affine forms defining alignment boundaries
+are differences \(f-f_0\), with coefficients bounded by \(N\) in absolute
+value. The coordinate axes have the same property. A finite polygon
+vertex is obtained from two independent such equations. Cramer's rule
+gives its representation \(p=P/Q\), with \(P\in\mathbb Z^2\),
+\(1\le Q\le2N^2\), and \(|P_j|\le2N^2\). The origin also has such a
+representation. An edge can be directed along a primitive integer
+vector \(u\) tangent to its defining line, with \(|u_j|\le N\).
+
+\begin{theorem}\label{thm:ray}
+Let \(p=P/Q\) be a point in the reference cell with the bounds just
+described, and let \(u\) be a nonzero integer direction with
+\(|u_j|\le N\). Given a first competitor whose line intersects \(f_0\)
+on the forward ray \(p+xu\), \(x\ge0\), with positive slope relative to
+\(f_0\), every positive run of length \(q+1\) from that intersection
+satisfies \(4^q\le480N^{15}\). If no such competitor exists, \(f_0\)
+remains optimal along the ray. In particular, when there is an alignment
+change, this search finds the first boundary of validity of \(f_0\)
+using \(O(\log(2+m+n))\) queries.
+\end{theorem}
+\begin{proof}
+On this ray, use the scaled relative forms \(Q(f(p+xu)-f_0(p+xu))\).
+Their coefficients for Lemma~\ref{lem:positive} are
+\[
+ a_f=Q(r_{f_0}-r_f)+(g_{f_0}-g_f)\cdot P,\qquad
+ b_f=Q(g_f-g_{f_0})\cdot u.
+\]
+They satisfy \(0\le a_f\le6N^3\) and \(|b_f|\le4N^4\).
+The reference remains optimal on \([0,\tau]\), where
+\(\tau=\min_{b_f>0}a_f/b_f\), with \(\tau=+\infty\) for the empty
+minimum. In the finite case the initial competitor can be chosen by
+maximizing \(b_f\) at the unbounded end of the line, or by a query at
+any point beyond \(\tau\). The former uses a lexicographic score query
+with the linear coefficient first. Since every ratio from a positive
+slope is at least \(\tau\), all subsequent intersections stay on the
+forward ray until the search stops. At every point with positive
+relative score a maximizing line has positive slope, since \(a_f\ge0\).
+The update and the stopping criterion \(F=0\) are precisely the
+intersection test of \cite[p.~6091]{wel}. When the ray follows a
+shared edge, other forms can agree identically on the line. They have
+zero relative slope and never contribute a positive evaluation.
+Infinitesimal tie breaking selects among exact maximizers, which is
+permitted in Lemma~\ref{lem:positive}.
+Apply the lemma with \(A=6N^3\), \(B=4N^4\). Then
+\(AB^2(B+1)\le480N^{15}\). At termination the test point is at least
+\(\tau\) and has zero relative score, hence it is \(\tau\).
+An artificial endpoint set by the parameter domain clips this ray
+search and can be handled by testing it first.
+\end{proof}
+
+\section{The next edge at a vertex}
+
+\begin{theorem}\label{thm:angle}
+Let \(p\) be a finite vertex on the cell of \(f_0\) where that cell
+has a genuine corner, with incoming boundary ray \(d\) pointing back
+along the old edge and integer coordinates \(|d_j|\le N\).
+Let \(w\) be the signed right-angle rotation of \(d\) into the
+half-plane containing the interior of the cell near the corner.
+In the search for the other boundary ray of this corner, each positive
+run of length \(q+1\) from the first trial line satisfies
+\(4^q\le24N^8\). The search recovers the next edge line with
+\(O(\log(2+m+n))\) queries.
+\end{theorem}
+\begin{proof}
+Only forms tight at \(p\) can win an infinitesimal query there. Set
+\(\mathcal F_p=\{f:f(p)=f_0(p)\}\). Because \(d\) points back along
+a valid edge, \((g_f-g_{f_0})\cdot d\le0\) for \(f\in\mathcal F_p\).
+Directions in the chosen open half-plane have a unique positive
+rescaling of the form \(w-xd\), \(x\in\mathbb R\). Increasing \(x\)
+moves from the old ray \(d\) to the continuation \(-d\) through this
+half-plane. When the cell is traversed counterclockwise, \(w\) is the
+left normal to the incoming direction \(-d\). Thus for \(y>x\) the
+determinant of \(w-xd,w-yd\) is \((x-y)\lVert d\rVert^2<0\), and the
+chart runs clockwise, as required for the inward side query.
+The directional relative forms are
+\[
+ c_f+b_fx,\qquad
+ c_f=(g_f-g_{f_0})\cdot w,\qquad
+ b_f=-(g_f-g_{f_0})\cdot d .
+\]
+Here \(0\le b_f\le 2N^2\) and \(|c_f|\le2N^2\). Every
+\(b_f=0\) has \(c_f\le0\), because \(f_0\) wins just into the
+half-plane from \(d\). At least one form has \(b_f>0\), since a
+genuine corner has angle less than \(\pi\) and \(-d\) is outside its
+tangent cone. Thus \(f_0\) wins precisely for
+\(x\le\tau=\min_{b_f>0}(-c_f)/b_f\) in this chart, and the other
+boundary ray is \(w-\tau d\).
+
+The query just beyond \(p\) along the old line chooses a maximizing
+directional form at \(-d\), which gives a competitor of positive
+slope. Its equality line with \(f_0\) is the trial ray at
+\(x_0=-c_f/b_f\) in the chosen half-plane. In the trace of the cell,
+the source's counterclockwise query next to a trial line probes the
+side toward the incoming ray, or the smaller-\(x\) side in this chart.
+It maximizes the relative form at the exact \(x\) before the side
+perturbation breaks ties. If \(F(x)>0\), the maximizer has positive
+slope and its root supplies the next trial ray. If \(F(x)=0\) at a
+trial point, then \(x=\tau\), and the side perturbation selects the
+reference because it is optimal just inside the cell. Distinct
+score forms agreeing at \(p\) and in both independent directions
+would be identical, and were coalesced. This recovers exactly the
+intersection loop of \cite[p.~6093]{wel} at a genuine alignment corner.
+Lemma~\ref{lem:positive} with \(a_f=-c_f\) and \(A=B=2N^2\) gives
+\(AB^2(B+1)\le24N^8\). A corner forced by the outer boundary of a
+clipped domain has a known clipping line, which can be included in
+the geometric clipping step.
+\end{proof}
+
+\section{Consequences and prior work}
+
+With the reference and old line given, each finite search adds at most
+one initial competitor query and one terminal query to its positive
+evaluations. Thus \(3+\lfloor\log_4(480N^{15})\rfloor\) and
+\(3+\lfloor\log_4(24N^8)\rfloor\) bound the respective counts.
+Every average over a nonempty collection of calls of a given type
+satisfies the same bound, as does an expectation under any sampling law
+on inputs of the prescribed lengths and their calls. With the
+\(O(mn)\) score routine for positive lengths the cost per alignment vertex or next
+edge is \(O(mn\log(2+m+n))\) arithmetic operations.
+
+The generic root iteration is the discrete Newton--Dinkelbach method
+\cite{dinkelbach,radzik}. Dadush et al.\ \cite[\S2]{dadush} distinguish its
+standard and look-ahead variants. The present argument uses the
+standard step and the polynomially bounded integer coefficients of this
+alignment model. Its contribution is the explicit application to the
+two searches of \cite{wel}, including the change of coordinates for the
+angular search. Waterman's follow-up \cite[\S2.2]{waterman94} gives an
+improved starting guess and simulations, and leaves its expected
+complexity to statistical analysis. Pachter and Sturmfels
+\cite[final paragraph]{pachter} give an output-sensitive
+\(O(mnK)\) bound for two-parameter diagram construction, with \(K\)
+the number of regions. That algorithm answers a different complexity
+question, and the number of regions by itself does not bound either
+intersection count by a constant. The logarithmic upper bound here
+leaves open a length-independent estimate, a matching lower bound for
+realizable alignments, and the asymptotic mean under specific input laws.
+
+\paragraph{Credit.}
+Michael S. Waterman, Mark Eggert and Eric S. Lander posed the question.
+OpenAI Codex developed the reduction of the searches to the discrete
+Newton iteration, prepared this manuscript and wrote the draft Lean
+statements and finite checks at the maintainer's direction.
+
+\begin{thebibliography}{9}
+\bibitem{wel}
+M.~S. Waterman, M.~Eggert and E.~Lander,
+Parametric sequence comparisons,
+\emph{Proc. Natl. Acad. Sci. USA} 89 (1992), 6090--6093.
+\href{https://doi.org/10.1073/pnas.89.13.6090}{doi:10.1073/pnas.89.13.6090}.
+\bibitem{dinkelbach}
+W.~Dinkelbach, On nonlinear fractional programming,
+\emph{Management Science} 13 (1967), 492--498.
+\href{https://doi.org/10.1287/mnsc.13.7.492}{doi:10.1287/mnsc.13.7.492}.
+\bibitem{radzik}
+T.~Radzik, Newton's method for fractional combinatorial optimization,
+\emph{FOCS} (1992), 659--669.
+\href{https://doi.org/10.1109/SFCS.1992.267785}{doi:10.1109/SFCS.1992.267785}.
+\bibitem{dadush}
+D.~Dadush, Z.~K. Koh, B.~Natura and L.~A. V\'egh,
+An accelerated Newton--Dinkelbach method and its application to two variables
+per inequality systems, \emph{ESA} (2021), 36:1--36:15.
+\href{https://doi.org/10.4230/LIPIcs.ESA.2021.36}{doi:10.4230/LIPIcs.ESA.2021.36}.
+\bibitem{waterman94}
+M.~S. Waterman, Parametric and ensemble sequence alignment algorithms,
+\emph{Bull. Math. Biol.} 56 (1994), 743--767.
+\href{https://doi.org/10.1007/BF02460719}{doi:10.1007/BF02460719}.
+\bibitem{pachter}
+L.~Pachter and B.~Sturmfels, Parametric inference for biological sequence
+analysis, \emph{Proc. Natl. Acad. Sci. USA} 101 (2004), 16138--16143.
+\href{https://doi.org/10.1073/pnas.0406011101}{doi:10.1073/pnas.0406011101}.
+\end{thebibliography}
+\end{document}

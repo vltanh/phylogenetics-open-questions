@@ -1,0 +1,89 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\mast}{\operatorname{mast}}
+\title{The first universal host for five-taxon agreement has eleven leaves}
+\author{Research draft for \texttt{habib2024.7}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Habib, Roy, Hasan, Rahman and Bayzid ask how many taxa allow one fixed unrooted binary tree to share a $k$-leaf restriction with every opposing tree. We prove $n(5)=11$. Exactly 19 restriction-minimal shapes characterize the five-leaf hosts at every order. A second threshold is 13: every pair of binary trees on 13 common taxa shares a five-leaf subtree, and twelve do not suffice. This gives sharp five-leaf kernel guarantees for peak terraces, including profiles with unequal taxon sets. A complete edge-insertion search and independently checked quartet proofs establish the finite classification. A counting bound and the published caterpillar theorem give quadratic and exponential growth bounds respectively.
+\end{abstract}
+\section{Two quantifier orders}
+All trees here are unrooted binary phylogenetic trees: internal degree three, distinct labels at leaves, and no degree-two vertices. Restriction takes the minimal connecting subtree and suppresses degree-two vertices. Let $T\sim_Y S$ mean that their restrictions to the same label set $Y$ are label-preservingly isomorphic. Write
+\[
+ \mast(T,S)=\max\{|Y|:T\sim_Y S\}.
+\]
+A $k$-universal host is a tree $T$ for which every binary tree $S$ on its label set satisfies $\mast(T,S)\ge k$. The property depends only on the shape of $T$: relabel both trees simultaneously. The question is the minimum order $n(k)$ of such a host \cite[Conclusions, p.~19]{habib}. Habib et al.\ prove $n(4)=6$ in Lemmas~1--2 and deduce a sharp kernel guarantee for complete binary gene trees in Theorems~4--5. Their proof for six leaves chooses a particular three-cherry host. Separately write $N(k)$ for the least order at which \emph{every} host is $k$-universal. Markin \cite[Thm.~2]{markin} proves that the \emph{minimum} agreement over all pairs is $\Theta(\log n)$. This shows $N(k)=2^{\Theta(k)}$ and gives an upper bound for $n(k)$. Its adversarial pair does not by itself give a comparable lower bound against every choice of host. The repository's prior \href{https://github.com/vltanh/phylogenetics-open-questions/pull/349}{PR~349} treats maximum total retention in a specified gene-tree profile, a different optimization problem.
+
+\section{Exact thresholds and minimal hosts}
+\begin{lemma}\label{lem:heredity}
+If $T$ restricts to a $k$-universal host then $T$ is a $k$-universal host. If $T$ is not universal then every restriction of $T$ to at least $k$ leaves is nonuniversal.
+\end{lemma}
+\begin{proof}
+Restrict any opponent to the host witness and apply universality there. Restrictions to nested leaf sets compose. The second statement is the contrapositive.
+\end{proof}
+For orders at least $k$, grow labelled examples by adding one new leaf at a subdivided edge. Every binary tree on the augmented label set arises uniquely after its new leaf is deleted and the resulting degree-two vertex suppressed. To enumerate unlabelled shapes, keep one representative for each canonical string: at an internal root sort the recursively encoded branches, using a single token for leaves, and minimize the resulting delimited string over internal roots. Equal keys are exactly isomorphic unrooted shapes. After the first universal hosts appear, an extension that has a universal one-leaf deletion is automatically universal and nonminimal. Test the remaining frontier. If at any order there are no nonuniversal shapes, Lemma~\ref{lem:heredity} finishes the classification at all higher orders. For any fixed $k$ this procedure terminates by Markin's theorem.
+\begin{theorem}\label{thm:hosts}
+A tree is $5$-universal if and only if a restriction has one of the 19 minimal shapes in the accompanying finite table. Five minimal hosts have eleven taxa, nine have twelve and five have thirteen. In particular $n(5)=11$ and $N(5)=13$.
+\end{theorem}
+\begin{center}
+\begin{tabular}{rrrrr}\toprule
+Taxa & All shapes & Tested frontier & Nonuniversal & New minimal hosts\\\midrule
+10&11&11&11&0\\
+11&18&18&13&5\\
+12&37&18&9&9\\
+13&66&5&0&5\\\bottomrule
+\end{tabular}
+\end{center}
+\begin{proof}
+The certificate file \texttt{checks/cases.json} gives a labelled edge list and shape key for each frontier host. For each of the 33 negative entries it also supplies a labelled opponent, checked on every five-subset. For the 19 positive entries the following independent searches are exhaustive.
+
+First insert opponent leaves in increasing order, starting with the unique three-leaf tree. At a partial tree $S$ remember its four-subsets agreeing with $T$. For an insertion edge $e$ of the next taxon $v$ and each old triple $u=abc$, determine whether the quartet $abcv$ would agree, storing the successful edges as a bit set $E_u$. The four-point test uses the midpoint of $e$: for endpoints $x,y$, its distance to $a$ is $\min(d(a,x),d(a,y))+1/2$. Attaching $v$ there adds the same pendant contribution to each four-point sum. Subdivision with any positive arm lengths yields the same quartet. If $Y$ is an old agreeing quartet, adding $v$ gives an agreeing five-set on $Y\cup\{v\}$ exactly on edges in $\bigcap_{u\in \binom Y3}E_u$. Indeed binary trees on five leaves agree exactly when their five quartets do. Forbid the union of these edge sets over the old agreeing quartets. Recurse on every permitted edge, extending the list of agreeing quartets by the new ones. All old five-agreements would already have been pruned. The branch therefore survives precisely while its current opponent avoids five-agreement. The program visited 303,749 nodes over the 52 reported tests, stopping a negative case at its first witness and exhausting all branches of a positive case.
+
+Second, give each four-subset exactly one of three quartet resolutions. For each five distinct labels impose the saturation clauses
+\[
+ ab|cd\quad\Longrightarrow\quad ax|cd\ \lor\ ab|cx .
+\]
+Huber, Moulton, Semple and Wu \cite[Thm.~1]{quartet} characterize tree quartet systems by thinness and saturation. Completeness yields a binary tree: a vertex of degree at least four would leave some quartet unresolved. For each five-subset add one clause requiring at least one of its five quartets to differ from the host. The formula is satisfiable exactly when an opponent exists. All 19 unsatisfiable instances have separate bundled DRAT proofs; each was replayed with \texttt{drat-trim}. Input hashes and instructions regenerate the exact clauses. The induction on the frontier gives the table. A universal shape on fewer than ten taxa could be extended to a universal ten-leaf shape, excluded by the first row. At 12 taxa a bad host has an explicit avoiding tree. At 13 no such host remains.
+\end{proof}
+For a small example, parentheses delimit the sorted branches at a vertex. One minimum-order witness has code
+\[
+\texttt{(((((xx)(xx))((xx)(xx)))x)xx)} .
+\]
+The complete table includes every other minimum or minimal witness, with labelled edge sets.
+
+\section{Peak terraces with restricted gene trees}
+\begin{corollary}\label{cor:terrace}
+Every finite sequence of complete binary gene trees on a shared label set of size at least 11 admits a peak-terrace kernel retaining at least five taxa in each gene. The bound is sharp for unrestricted numbers of genes. For arbitrary, possibly unequal gene label sets $X_i$, a fixed species tree $T$ guarantees such an agreement with \emph{every} choice of a binary gene tree on each $X_i$ precisely when each $T|X_i$ contains one of the 19 minimal shapes.
+\end{corollary}
+\begin{proof}
+On 11 or more common labels extend a minimal witness and take its agreement set separately for each gene. The chosen restrictions are all displayed by the same species tree, as required in \cite[Definition~5]{habib}. At ten taxa take the profile of all labelled trees. For each possible species tree the negative classification supplies a member of the profile with agreement at most four. For unequal leaf sets apply Theorem~\ref{thm:hosts} to each restriction, choosing an avoiding gene for any failed restriction. In particular, if every $|X_i|\ge13$ then \emph{any} predetermined binary species tree works, even without common labels among all genes. If the entire profile shares 11 labels, a single minimum host on those common labels still works. For groups of 13 or more, select any 13 leaves and compare their 1,287 five-subsets. The certificate can therefore be extracted with linear traversal time in the two input trees and a constant-size search for each gene.
+\end{proof}
+\section{The growth question}
+\begin{proposition}\label{prop:growth}
+For $k\ge4$ a necessary condition for $n$ to support a $k$-universal host is $\binom nk>(2k-5)!!$. Consequently
+\[
+ \liminf_{k\to\infty}\frac{n(k)}{k^2}\ge\frac{2}{e^2},\qquad
+ n(k)\le 8^{k-1}+1 .
+\]
+\end{proposition}
+\begin{proof}
+Fix the labelled host $T$. In a uniformly random labelled binary opponent $S$, each particular labelled $k$-restriction is uniform on $(2k-5)!!$ choices. Indeed, starting from this restriction, successively insert the remaining prescribed leaves; the extension count is the same product of edge counts for every base tree. Hence the expected number of agreeing $k$-subsets is $\binom nk/(2k-5)!!$. This is the familiar first-moment calculation for random agreement trees \cite{bms}, applied conditionally on the host. If $T$ is universal the count is always at least one. For $n>k$ it is greater than one with positive probability, since $S=T$ is possible; $n=k$ cannot be universal for $k\ge4$. This proves the strict inequality. Use $\binom nk\le n^k/k!$ and Stirling's formula on $k!(2k-5)!!$ to obtain the stated coefficient. Martin and Thatte \cite[Prop.~13]{mt} prove that a fixed caterpillar and any opponent have agreement at least $(\log_2 n)/3$. If $n>8^{k-1}$ the integer agreement is at least $k$.
+\end{proof}
+The selective frontier and the quartet formula apply to any $k$, replacing the avoidance clause by the disjunction of disagreements over its $\binom k4$ quartets. For six-leaf agreement all 1,132 unlabelled seventeen-leaf shapes have explicit avoiding opponents. The bundled cherry-deletion encodings reconstruct those opponents; all six-subsets were checked directly. Lemma~\ref{lem:heredity} therefore gives $n(6)\ge18$. The exact threshold for six and larger agreement sizes, and the asymptotic order of $n(k)$ between the bounds of Proposition~\ref{prop:growth}, remain open.
+
+\begin{thebibliography}{10}\small
+\bibitem{habib} M.~Habib, K.~Roy, S.~Hasan, A.~H.~Rahman and M.~S.~Bayzid. Terraces in species tree inference from gene trees. \emph{BMC Ecol. Evol.} 24, 135 (2024). \href{https://doi.org/10.1186/s12862-024-02309-z}{doi:10.1186/s12862-024-02309-z}.
+\bibitem{quartet} K.~T.~Huber, V.~Moulton, C.~Semple and T.~Wu. Quarnet inference rules for level-1 networks. \emph{Bull. Math. Biol.} (2018). \href{https://doi.org/10.1007/s11538-018-0450-2}{doi:10.1007/s11538-018-0450-2}.
+\bibitem{mt} D.~M.~Martin and B.~D.~Thatte. The maximum agreement subtree problem. \href{https://arxiv.org/abs/1201.5168}{arXiv:1201.5168}, Proposition~13.
+\bibitem{markin} A.~Markin. On the extremal maximum agreement subtree problem. \emph{Discrete Applied Mathematics} 285, 612--620 (2020). \href{https://doi.org/10.1016/j.dam.2020.07.007}{doi:10.1016/j.dam.2020.07.007}.
+\bibitem{bms} D.~Bryant, A.~McKenzie and M.~Steel. The size of a maximum agreement subtree for random binary trees. In \emph{Bioconsensus}, DIMACS 61 (2003), 55--65. \href{https://ir.canterbury.ac.nz/items/e501bc42-c73d-457f-9b3b-50695e21f6ac}{Author repository}.
+\end{thebibliography}
+\end{document}

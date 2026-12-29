@@ -1,0 +1,93 @@
+version: v0.4
+project:
+  name: Minimum quartet inconsistency above the quartet-cleaning threshold
+  description: Draft formalization of the parameter split for the published fixed-parameter
+    resolution, conditional on the named linear-cap search theorem.
+  authors:
+  - Formal Phylogenetics research project
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+classification:
+  arxiv:
+  - cs.DS
+  - q-bio.PE
+  msc2020:
+  - 68Q27
+  - 05C05
+sources:
+- title: Algorithms in Moderately Exponential Time
+  authors:
+  - Matthias Mnich
+  type: thesis
+  relationship: formalizes
+  id: doi:10.6100/IR684686
+  location: Section 5.4, printed p. 162, paragraph following Theorem 5.10.
+- title: A polynomial time algorithm for the minimum quartet inconsistency problem
+    with O(n) quartet errors
+  authors:
+  - Gang Wu
+  - Jia-Huai You
+  - Guohui Lin
+  type: article
+  relationship: background
+  id: doi:10.1016/j.ipl.2006.05.013
+  location: Theorem 2.4 and Figure 2, pp. 170–171.
+- title: A fixed-parameter algorithm for minimum quartet inconsistency
+  authors:
+  - Jens Gramm
+  - Rolf Niedermeier
+  type: article
+  relationship: background
+  id: doi:10.1016/S0022-0000(03)00077-1
+  location: Section 8, p. 739.
+related_formalizations: []
+status:
+  scope: Integral half-distance threshold and linear-cap comparison, explicit exhaustive
+    search on finite edge sets, conditional search correctness and arithmetic FPT
+    envelope.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6
+    framework: OpenAI Codex
+    tool_setup: Source and hypothesis comparison, TeX and Lean drafting, static package
+      checks.
+    cost:
+      wall_time: not separately tracked
+      spend_usd: not tracked
+      hardware: shared workspace
+  spend_usd: not tracked
+fidelity:
+  divergences: The published linear-error solver is an explicit hypothesis WuYouLin24.
+    Big-O operation counts come from the sources and manuscript; Lean compares their
+    branch envelopes.
+review:
+  status: source reviewed and kernel verified
+  notes: The pinned build and transitive axiom check passed across 31 declarations. Lean, NanoDa and verified con-ron accepted all four targets.
+alignment:
+  namespace: QuartetThresholdChallenge
+  statements:
+  - source: Linear branch cap
+    lean: QuartetThresholdChallenge.cap_covers
+    module: QuartetThreshold.Solution
+    status: kernel verified
+  - source: Exhaustive witness branch
+    lean: QuartetThresholdChallenge.exhaustive_correct
+    module: QuartetThreshold.Solution
+    status: kernel verified
+  - source: Published resolution, conditional witness search
+    lean: QuartetThresholdChallenge.search_correct
+    module: QuartetThreshold.Solution
+    status: kernel verified
+  - source: Combination of branch operation-count envelopes
+    lean: QuartetThresholdChallenge.fpt_envelope
+    module: QuartetThreshold.Solution
+    status: kernel verified

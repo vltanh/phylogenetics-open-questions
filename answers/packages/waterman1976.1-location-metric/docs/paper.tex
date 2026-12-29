@@ -1,0 +1,244 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\gap}{\varepsilon}
+\title{Edit metrics that charge for the spacing of mutations}
+\author{Formal Phylogenetics research draft}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A one-pass alignment can charge for the number of unchanged letters before
+each edit. We prove that the minimum cost is a metric for arbitrary
+nonnegative nondecreasing spacing charges when insertion and deletion have a
+common price no larger than any substitution price. For general metric
+letter prices we obtain a different sufficient condition on the spacing
+charge. We give exact prefix recurrences, including a quadratic-time
+algorithm for affine spacing charges.
+\end{abstract}
+
+\section{Model}
+Waterman, Smith and Beyer describe the negative logarithm of the operation
+probability as an edit weight in Section~6, pp.~380--381 of
+\cite{waterman76}. They ask how to include the omitted location charge
+from Reichert, Cohen and Wong \cite{reichert73}. The latter separates
+location, operation type and operation detail, and uses a distribution for
+spacing between mutations. The machine description and the exclusion of
+multiple hits motivate scoring an ordered alignment pass here. We specify
+the spacing coordinate and the end convention explicitly. The results
+cover single-letter substitutions and indels with a free trailing match
+run. Block and unequal replacements, other terminal conventions and the
+full historical probability calibration are outside this model.
+
+Let $\Sigma$ be a finite alphabet and $\gap\notin\Sigma$. A column is a
+pair from $\Sigma\cup\{\gap\}$ other than $(\gap,\gap)$. An alignment of
+$x,y\in\Sigma^*$ is a list of columns whose rows, after removing gaps,
+are $x,y$. A match consists of two equal letters and any other column
+is an edit. In particular a deletion and an insertion can be consecutive
+and act on separate letters in the two rows. Let $d$ be a metric on
+$\Sigma\cup\{\gap\}$. For $f:\mathbb N_0\to\mathbb R_{\ge 0}$, the
+alignment cost is
+\begin{equation}\label{eq:cost}
+ C_f(A)=\sum_{e=(a,b)\,\mathrm{edit\ in}\,A}
+              \bigl(d(a,b)+f(r_e)\bigr),
+\end{equation}
+where $r_e$ is the number of consecutive matches before $e$, counting
+from the start or from the previous edit. The final match run is free.
+Write $D_f(x,y)$ for the minimum over alignments. The set of alignments
+is finite since every column consumes at least one letter. It is nonempty
+by deleting one row and inserting the other.
+
+\section{Triangle inequality}
+\begin{theorem}\label{thm:metric}
+Suppose $f$ is nondecreasing. Then $D_f$ is a metric in either of the
+following cases.
+\begin{enumerate}
+\item For all $a,b\ge 0$, $f(a+b+1)\le f(a)+f(b)$.
+\item There is a common $c>0$ with $d(a,\gap)=c$ for all $a\in\Sigma$,
+and $d(a,b)\ge c$ for all distinct $a,b\in\Sigma$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Row exchange preserves costs. Equal words have a match-only alignment,
+and distinct words require an edit with positive $d$-cost. For the
+triangle inequality take alignments of $x,y$ and $y,z$. Glue them into
+three rows by identifying the occurrences of the letters of $y$ in
+order. In each gap between these occurrences, including at the ends,
+interleave the two lists of columns with middle gap while preserving
+their respective orders. The $xy$ and $yz$ projections, with double
+gaps erased, give precisely the original alignments.
+
+Call a triple column a match if all three entries are the same letter.
+Every other column contains an edit in one or both parent projections.
+At each such column let $r$ count the triple matches since the last
+such column, or since the start. Each parent edit at that column is
+preceded by at least $r$ parent matches, so its location charge is at
+least $f(r)$. The sum of parent base charges at a column $(a,b,c')$
+is $d(a,b)+d(b,c')$, with double gaps contributing zero.
+
+For case~1, provisionally charge $d(a,c')+f(r)$ at every triple edit,
+even when $a=c'$. The bound on each parent's location charge and the
+triangle inequality for $d$ bound the total by the two parent costs.
+An edit with $a=c'$ is then removed as an edit. Its projection gives
+one new match if $a=c'\ne\gap$, and no column if $a=c'=\gap$.
+If there is a following edit, runs of lengths $u,v$ before and after
+the removed edit merge into a run of length $u+v+s$ with $s\in\{0,1\}$.
+Monotonicity and case~1 bound the new charge by $f(u)+f(v)$. If there
+is no following edit, the resulting suffix is free. Repeat until
+only actual $xz$ edits are charged, proving the inequality.
+
+For case~2, scan the blocks of $r$ triple matches followed by a triple
+edit. For a projected edit keep its $xz$ column. It costs at most
+the parent charges at the triple edit as long as at most $r$ matches
+have accumulated. A canceled edit projecting to a real match is
+represented instead by the deletion and insertion of that letter.
+Both parents had edits, yielding at least $2c$ toward the base price
+and at least $f(r)+f(0)$ toward the two location charges. A canceled
+edit projecting to a double gap has two parent indels. If $r>0$,
+replace the last preceding triple match in its block by the deletion
+and insertion of that matched letter. This pair costs
+$2c+f(r-1)+f(0)$, within the parents' allowance. If $r=0$, discard the
+double gap. Each block ends with an edit or contributes no match;
+hence the next block begins with no unpaid matches from any earlier
+block. The trailing triple matches supply a free suffix. The
+constructed $xz$ alignment preserves both rows and its cost is at
+most the sum of the parent costs. Taking optimal parent alignments
+gives the triangle inequality in both cases.
+\end{proof}
+
+\begin{corollary}\label{cor:geometric}
+In case~2, any finite mixture of geometric waiting laws for the
+number of matches before an edit gives an admissible charge
+$f(r)=-\log\bigl(\sum_i w_i p_i(1-p_i)^r\bigr)$, where $w_i\ge 0$,
+$\sum_i w_i=1$ and $0<p_i<1$. In case~1 the same conclusion holds
+when all $p_i\le 1/2$.
+\end{corollary}
+
+\begin{proof}
+Write $Q(r)=\sum_i w_i p_i(1-p_i)^r$. It is positive, at most one
+and nonincreasing. For case~1 put mass $w_i p_i/(1-p_i)$ at
+$b_i=1-p_i$ and the remaining mass at zero. The given bound on $p_i$
+ensures a probability distribution. With $B$ distributed this way,
+$Q(r)=\mathbb E[B^{r+1}]$. If $B'$ is an independent copy of $B$,
+the expectation of
+$(B^{a+1}-(B')^{a+1})(B^{b+1}-(B')^{b+1})$ is nonnegative since
+both powers are increasing. Expanding yields
+$Q(a+b+1)\ge Q(a)Q(b)$. Taking negative logarithms gives case~1.
+\end{proof}
+
+\begin{proposition}\label{prop:location}
+For unit base prices and $f(r)=2+r$,
+$D_f(\texttt{AA},\texttt{BA})=3$ and
+$D_f(\texttt{AA},\texttt{AB})=4$. A nonmonotone spacing charge
+can violate the triangle inequality even with unit base prices.
+For $g(0)=2$ and $g(r)=0$ for $r\ge 1$, the distances from the
+empty word to \texttt{AA} and \texttt{A} are six and three,
+respectively, while $D_g(\texttt{A},\texttt{AA})=1$.
+\end{proposition}
+\begin{proof}
+A direct substitution attains the respective bounds. Every alignment
+with at least two edits costs at least six, and the only way to make a
+single edit between equal-length words is to substitute their sole
+mismatch. The second mismatch is preceded by one match. For the nonmonotone
+example, all columns from an empty word are insertions and each costs
+three. From \texttt{A} to \texttt{AA}, matching the first letter and
+inserting the second costs one, and at least one edit is required.
+\end{proof}
+
+\section{Exact algorithm}
+Fix input lengths $m,n$. For grid cell $v=(i,j)$ let $M(v)$ be the
+largest length of a common matching suffix of the two prefixes. It is
+zero on the boundary and on a mismatch, and is one plus its diagonal
+predecessor on a match. Put $v-r=(i-r,j-r)$ and let $E(v)$ be the
+minimum prefix cost when the last column is an edit. Use $E(0,0)=0$
+as an initial sentinel and $+\infty$ for no feasible prefix.
+An edit edge $u\to v$ consumes a single source letter, a single target
+letter, or two unequal letters. Let $d(u,v)$ be its base price.
+
+\begin{theorem}\label{thm:dp}
+For $v\ne(0,0)$,
+\begin{align}
+ E(v)&=\min_{u\to v}
+     \left(d(u,v)+\min_{0\le r\le M(u)}
+                              \{E(u-r)+f(r)\}\right),\label{eq:dp}\\
+ D_f(x,y)&=\min_{0\le r\le M(m,n)}E((m,n)-r).\label{eq:tail}
+\end{align}
+With unit-cost evaluation of the prices this takes
+$O((m+1)(n+1)(1+\min(m,n)))$ operations and
+$O((m+1)(n+1))$ space, including traceback. For $f(r)=a+br$ one
+can compute the two minima in $O((m+1)(n+1))$ time.
+\end{theorem}
+\begin{proof}
+An edit-ending alignment consists of an edit-ending prefix or the
+empty sentinel, a run of $r$ matching letters, and the final edit.
+The run is feasible exactly when $r\le M(u)$, and it contributes
+$f(r)$ when the edit is made. Conversely the corresponding prefix,
+matches and edit concatenate into an alignment giving each finite
+candidate. Removing its terminal matching run from any full
+alignment gives \eqref{eq:tail} by the same reasoning. Each cell has
+at most three incoming edit edges. All dependencies consume at
+least one letter in total, and storing minimizers gives traceback.
+
+In the affine case define
+$H(v)=\min_{0\le r\le M(v)}(E(v-r)+br)$ and
+$F(v)=\min_{0\le r\le M(v)}E(v-r)$. The inner minimum of
+\eqref{eq:dp} is $a+H(u)$. At a nonmatching cell both $H,F$ equal $E$.
+At a matching cell they equal the minima of $E(v)$ and their diagonal
+predecessors, with $b$ added to the predecessor of $H$ only.
+At $(0,0)$ both are zero. These suffix recurrences split off $r=0$
+from $r\ge 1$ and take constant operations per cell.
+\end{proof}
+
+\section{Prior work and remaining scope}
+Theorem~3 of \cite{waterman76}, pp.~375--377, uses the freedom to
+reorder edits in its location-independent block model. It does not
+supply the cancellation argument for a price depending on the
+preceding match run. The finite-state models of Allison, Wallace
+and Yee \cite{allison92}, pp.~78--81, charge for alignment instructions
+using state, including the opening and continuation of indels. Mohri's
+edit-transducer computation \cite{mohri03}, Section~4, is a general
+precedent for shortest-path evaluation of alignment costs. Theorem~1
+of de la Higuera and Mic\'o \cite{hm08} proves metricity for a different
+location-sensitive model in which the edit charge is divided by
+the length of the current intermediate string. None of these
+comparisons supplies the conditions of Theorem~\ref{thm:metric} for
+an ordered pass with the spacing charge \eqref{eq:cost}. A
+formulation and metricity analysis for the exact historical block
+operations, spacing coordinate, and terminal probability convention
+remain to be checked against the cited early papers.
+
+\paragraph{Credits.} The question and background model are due to
+Michael S. Waterman, Temple F. Smith, William A. Beyer, Thomas A.
+Reichert, Donald N. Cohen and Andrew K. C. Wong. The-Anh Vu-Le
+directed the catalogue research. OpenAI Codex developed the results
+and wrote the manuscript, checks and draft formal statements.
+
+\begin{thebibliography}{99}
+\bibitem{waterman76}
+M. S. Waterman, T. F. Smith and W. A. Beyer.
+Some biological sequence metrics.
+\emph{Advances in Mathematics} 20 (1976), 367--387.
+\href{https://doi.org/10.1016/0001-8708(76)90202-4}{DOI}.
+\bibitem{reichert73}
+T. A. Reichert, D. N. Cohen and A. K. C. Wong.
+An application of information theory to genetic mutations and the matching
+of polypeptide sequences. \emph{Journal of Theoretical Biology} 42
+(1973), 245--261. \href{https://doi.org/10.1016/0022-5193(73)90088-X}{DOI}.
+\bibitem{allison92}
+L. Allison, C. S. Wallace and C. N. Yee. Finite-state models in the
+alignment of macromolecules. \emph{Journal of Molecular Evolution} 35
+(1992), 77--89. \href{https://doi.org/10.1007/BF00160262}{DOI}.
+\bibitem{mohri03}
+M. Mohri. Edit-distance of weighted automata: General definitions
+and algorithms. \emph{International Journal of Foundations of
+Computer Science} 14 (2003), 957--982.
+\href{https://cs.nyu.edu/~mohri/pub/edit.pdf}{Author copy}.
+\bibitem{hm08}
+C. de la Higuera and L. Mic\'o. A contextual normalised edit distance.
+\emph{24th IEEE International Conference on Data Engineering Workshop}
+(2008), 354--361. \href{https://doi.org/10.1109/ICDEW.2008.4498345}{DOI}.
+\end{thebibliography}
+\end{document}

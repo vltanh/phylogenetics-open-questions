@@ -1,118 +1,37 @@
 module
-public import DriftDistance.Defs
+public import DriftDistance.Metric
+public import DriftDistance.Radical
+public import DriftDistance.Profile
+public import DriftDistance.Slices
+public import DriftDistance.Six
+public import DriftDistance.Policy
 public noncomputable section
 namespace DriftDistance
-open scoped BigOperators Classical
+open Finset
 
-theorem quadratic_identity (T t xy xz yz : ℝ) (ht : 0<t) (hT : t<T) :
-    scoreC T t xy xz yz=(xy+xz+yz)/(2*(2*T-t/2))+
-        (T-t)/(t*(2*T-t/2))*yz := by
-  unfold scoreC
-  have v : 2*T-t/2≠0 := by linarith
-  field_simp [ht.ne',v]; ring
+theorem true_total (r : Count 14) (v : Obs (Count 14)) :
+    ∑ i,Pr r 2 1 v i = ((∑ i,numPr r 2 1 v i):ℕ)/(unitD 14:ℚ)^5 := by
+  simp only [rationalPr r 2 1 v _ (by decide),←sum_div,Nat.cast_sum]
 
-theorem closest_pair (T t a b S : ℝ) (ht : 0<t) (hT : t<T) :
-    S/(2*(2*T-t/2))+(T-t)/(t*(2*T-t/2))*a≤
-      S/(2*(2*T-t/2))+(T-t)/(t*(2*T-t/2))*b ↔ a≤b := by
-  have v : 0<(T-t)/(t*(2*T-t/2)) := div_pos (sub_pos.mpr hT) (mul_pos ht (by linarith))
-  simp [mul_le_mul_left v]
+theorem score_div (s d a b c f : ℚ) :
+    s/d*a/(3*b) - s/d*c/(3*f) = (s*a/(3*b)-s*c/(3*f))/d := by
+  simp only [div_eq_mul_inv]
+  ring
 
-theorem exact_factor {X : Type*} (p : X → ℝ) (S : X → X → ℝ) (v : Obs X)
-    (hp : ∀ x,0<p x) (i : I) :
-    exact p S v i=p v.x*p v.y*p v.z*pairScore p S (v.left i) (v.right i) := by
-  fin_cases i <;> simp [exact,pairScore,Obs.out,Obs.left,Obs.right]
-  all_goals field_simp [fun x => (hp x).ne'] <;> ring
+theorem contribution_eq (v : Obs (Count 14)) (r : Count 14) :
+    contrast r (fun u => best (profiled u)) true v =
+      contribution v r / (unitD 14:ℚ)^5 := by
+  unfold contribution contrast
+  dsimp only
+  split
+  · rw [zero_div]
+  simp only [entry,↓reduceIte,true_total,profile_best]
+  exact score_div _ _ _ _ _ _
 
-theorem independent_loci {X : Type*} {m : ℕ} (p : Fin m → X → ℝ) (S : Fin m → X → X → ℝ)
-    (v : Fin m → Obs X) (hp : ∀ j x,0<p j x) (i : I) :
-    (∏ j,exact (p j) (S j) (v j) i)=
-      (∏ j,p j (v j).x*p j (v j).y*p j (v j).z)*
-      (∏ j,pairScore (p j) (S j) ((v j).left i) ((v j).right i)) := by
-  simp_rw [exact_factor _ _ _ (hp _) i,Finset.prod_mul_distrib]
-
-theorem offdiag_range {X : Type*} [DecidableEq X] (K : X → X → ℝ) (hk : ∀ i j,0≤K i j)
-    (x y : X) (ne : x≠y) : 1<dist K x y ∧ dist K x y≤2 := by
-  unfold dist; rw [if_neg ne]
-  have h := hk x y
-  constructor
-  · have := inv_pos.mpr (show 0<1+K x y by linarith); linarith
-  · have hi : (1+K x y)⁻¹≤1 := (inv_le_one₀ (by linarith)).mpr (by linarith)
-    linarith
-
-theorem metric_properties {X : Type*} [DecidableEq X] (K : X → X → ℝ) (hk : ∀ i j,0≤K i j)
-    (symm : ∀ i j,K i j=K j i) : proper (dist K) ∧ ∀ x y z,dist K x z≤dist K x y+dist K y z := by
-  constructor
-  · refine ⟨fun x => by simp [dist], fun x y ne => by linarith [(offdiag_range K hk x y ne).1],?_⟩
-    intro x y; by_cases e : x=y
-    · subst y; rfl
-    · simp [dist,e,Ne.symm e,symm x y]
-  · intro x y z
-    by_cases xy : x=y
-    · subst y; simp [dist]
-    by_cases yz : y=z
-    · subst z; simp [dist]
-    obtain ⟨l,_⟩ := offdiag_range K hk x y xy
-    obtain ⟨r,_⟩ := offdiag_range K hk y z yz
-    by_cases xz : x=z
-    · subst z; simp [dist]; linarith
-    · linarith [(offdiag_range K hk x z xz).2]
-
-theorem distinct_winners {X : Type*} [DecidableEq X] (p : X → ℝ) (S : X → X → ℝ)
-    (hp : ∀ x,0<p x) (hS : ∀ i j,0≤S i j) (v : Obs X)
-    (xy : v.x≠v.y) (xz : v.x≠v.z) (yz : v.y≠v.z) :
-    distanceWinners (dist (pairScore p S)) v=likelihoodWinners p S v := by
-  have ne (i : I) : v.left i≠v.right i := by
-    fin_cases i <;> simp [Obs.left,Obs.right,xy,xz,yz]
-  have pos (i : I) : 0<1+pairScore p S (v.left i) (v.right i) :=
-    add_pos_of_pos_of_nonneg (by norm_num) (div_nonneg (hS _ _) (mul_pos (hp _) (hp _)).le)
-  have common : 0<p v.x*p v.y*p v.z := by positivity
-  ext i
-  simp only [distanceWinners,likelihoodWinners,Finset.mem_filter,Finset.mem_univ,true_and,
-    dist,if_neg (ne _),exact_factor p S v hp,add_le_add_iff_left,mul_le_mul_left common]
-  constructor <;> intro h j
-  · have := (inv_le_inv₀ (pos i) (pos j)).mp (h j)
-    linarith
-  · exact (inv_le_inv₀ (pos i) (pos j)).mpr (by linarith [h j])
-
-theorem forced_pair {X : Type*} (d : X → X → ℝ) (hd : proper d) (x y : X) (ne : x≠y) :
-    distanceWinners d ⟨x,y,y⟩={0} := by
-  ext i; fin_cases i <;> simp [distanceWinners,Obs.left,Obs.right,Fin.forall_fin_succ,hd.1,
-    (hd.2.1 x y ne).le,not_le.mpr (hd.2.1 x y ne)]
-
-theorem all_equal {X : Type*} (p : X → ℝ) (S d : X → X → ℝ) (x : X) :
-    distanceWinners d ⟨x,x,x⟩=Finset.univ ∧ likelihoodWinners p S ⟨x,x,x⟩=Finset.univ := by
-  constructor <;> ext i <;> fin_cases i <;> simp [distanceWinners,likelihoodWinners,
-    exact,Obs.out,Obs.left,Obs.right,Fin.forall_fin_succ]
-
-theorem universal_metric_iff {X : Type*} [DecidableEq X] (p : X → ℝ) (S : X → X → ℝ)
-    (hp : ∀ x,0<p x) (hS : ∀ i j,0≤S i j) (symm : ∀ i j,S i j=S j i) :
-    (∃ d : X → X → ℝ,proper d ∧ (∀ x y z,d x z≤d x y+d y z) ∧
-      ∀ v,distanceWinners d v⊆likelihoodWinners p S v) ↔
-      ∀ x y,x≠y → (0:I)∈likelihoodWinners p S ⟨x,y,y⟩ := by
-  constructor
-  · rintro ⟨d,hd,_,wins⟩ x y ne
-    apply wins ⟨x,y,y⟩
-    rw [forced_pair d hd x y ne]; simp
-  · intro repeats
-    let K := pairScore p S
-    have nn (x y : X) : 0≤K x y := div_nonneg (hS x y) (mul_pos (hp x) (hp y)).le
-    have sy (x y : X) : K x y=K y x := by
-      dsimp [K,pairScore]; rw [symm x y,mul_comm]
-    have met := metric_properties K nn sy
-    refine ⟨dist K,met.1,met.2,?_⟩
-    intro v
-    by_cases distinct : v.x≠v.y ∧ v.x≠v.z ∧ v.y≠v.z
-    · exact (distinct_winners p S hp hS v distinct.1 distinct.2.1 distinct.2.2).subset
-    · -- Permute the unique repeated pair to the last two leaves. forced_pair
-      -- and repeats settle it; all_equal handles three copies of one value.
-      sorry
-
-theorem radical_order (A B z : ℤ) (hA : 0≤A) (hB : 0≤B) :
-    0≤radSign A B z ↔ (z:ℝ)≤Real.sqrt A-Real.sqrt B := by
-  -- For z≥0, square sqrt(A) versus sqrt(B)+z. If A-B-z²≥0 then
-  -- the signs are preserved by squaring its comparison with 2z sqrt(B).
-  -- Negative z follows by interchanging A and B and reversing the sign.
-  sorry
+theorem sum_eq (r : Count 14) :
+    contrastSum r (fun u => best (profiled u)) true =
+      (∑ x,slab x r)/(unitD 14:ℚ)^5 := by
+  simp only [contrastSum,contribution_eq,slab,←sum_div]
 
 theorem same_count_obstruction :
     let v : Obs (Count 6) := ⟨1,2,2⟩
@@ -125,10 +44,19 @@ theorem four_reduction (r : Count 6) :
     (success r 2 1 chordOut-success r 2 1 kurOut=fourGap r false) ∧
     (let W := fun v => best (Pr r 2 1 v)
      agreement r 2 1 chordOut W-agreement r 2 1 kurOut W=fourGap r true) := by
-  -- Check pair comparison by integer radical signs on the 35 sorted
-  -- distinct triples. Equal-count triples always agree. Each retained
-  -- signed contribution occurs with six label permutations.
-  sorry
+  let W := fun v => best (Pr r 2 1 v)
+  have h : contrastSum r W false=fourGap r false ∧ contrastSum r W true=fourGap r true := by
+    unfold W
+    fin_cases r
+    · exact check_0
+    · exact check_1
+    · exact check_2
+    · exact check_3
+    · exact check_4
+    · exact check_5
+    · exact check_6
+  rw [contrast_eq,contrast_eq] at h
+  exact h
 
 theorem success_reversal :
     success (1 : Count 6) 2 1 chordOut-success (1 : Count 6) 2 1 kurOut=
@@ -148,14 +76,30 @@ theorem agreement_reversal :
   rw [(four_reduction 1).2,(four_reduction 3).2]
   decide +kernel
 
+theorem profile_total (r : Count 14) (t : Count 14 → ℚ)
+    (agree : ∀ x,slab x r = t x) :
+    agreement r 2 1 chordOut (fun v => best (profiled v)) -
+    agreement r 2 1 kurOut (fun v => best (profiled v)) =
+    (∑ x,t x)/(unitD 14:ℚ)^5 := by
+  have h := sum_eq r
+  rw [contrast_eq] at h
+  exact h.trans (congrArg (fun s : ℚ => s/(unitD 14:ℚ)^5)
+    (sum_congr rfl (fun x _ => agree x)))
+
+theorem transfer_bounds (g : Count 14 → ℚ)
+    (e : ∀ r (t : Count 14 → ℚ), (∀ x,slab x r = t x) → g r = (∑ x,t x)/(unitD 14:ℚ)^5) :
+    (37113/1000000:ℚ)<g 1 ∧ g 1<37114/1000000 ∧
+    (-1611/1000000:ℚ)<g 7 ∧ g 7< -1610/1000000 := by
+  rw [e 1 totals_1 slabs_1,e 7 totals_7 slabs_7]
+  decide +kernel
+
 theorem profiled_reversal :
     let gap := fun r : Count 14 =>
       agreement r 2 1 chordOut (fun v => best (profiled v))-
       agreement r 2 1 kurOut (fun v => best (profiled v))
     (37113/1000000:ℚ)<gap 1 ∧ gap 1<37114/1000000 ∧
     (-1611/1000000:ℚ)<gap 7 ∧ gap 7< -1610/1000000 := by
-  -- For each distinct sorted observation, discard identical decisions.
-  -- Compute reference winners over 45 exact nuisance settings, then sum
-  -- the probabilities under the true common root and ages (2,1).
-  sorry
+  exact transfer_bounds (fun r =>
+    agreement r 2 1 chordOut (fun v => best (profiled v)) -
+    agreement r 2 1 kurOut (fun v => best (profiled v))) profile_total
 end DriftDistance

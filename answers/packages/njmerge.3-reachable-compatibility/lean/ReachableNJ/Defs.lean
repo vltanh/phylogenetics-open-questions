@@ -137,5 +137,28 @@ def absorb (x : α) (p : ℕ) (l : α × Option ℕ) : α × Option ℕ :=
 
 end OccurrenceDefinitions
 
+section Subproblems
+variable {α ι : Type*} [DecidableEq α]
+
+/-- A quartet is required inside a subtree containing at least three of its labels. -/
+def Required (S : Finset α) (q : Quartet α) : Prop :=
+  (q 0 ∈ S ∧ q 1 ∈ S ∧ (q 2 ∈ S ∨ q 3 ∈ S)) ∨
+  (q 2 ∈ S ∧ q 3 ∈ S ∧ (q 0 ∈ S ∨ q 1 ∈ S))
+
+def Feasible (Q : ι → Quartet α) (S : Finset α) : Prop :=
+  ∃ t : Tree α, t.WellFormed ∧ t.leaves = S ∧ ∀ i, Required S (Q i) → t.Displays (Q i)
+
+def SplitOK (Q : ι → Quartet α) (A B : Finset α) : Prop :=
+  ∀ i, Required (A ∪ B) (Q i) →
+    Required A (Q i) ∨ Required B (Q i) ∨ Tree.Separates A (Q i) ∨ Tree.Separates B (Q i)
+
+def identify (x y z : α) := if z = y then x else z
+
+def Allowed (Q : ι → Quartet α) (S : Finset α) (x y : α) : Prop :=
+  ∃ t : Tree α, t.WellFormed ∧ t.leaves = S.erase y ∧
+    ∀ i, t.Displays (Quartet.map (identify x y) (Q i))
+
+end Subproblems
+
 end ReachableNJ
 -- END SHARED DEFINITIONS

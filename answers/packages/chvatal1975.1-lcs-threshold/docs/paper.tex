@@ -1,0 +1,201 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\title{Finite-sample evidence for the four-fifths conjecture\\for the binary longest common subsequence}
+\author{Formal Phylogenetics research project}
+\date{Research draft for \texttt{chvatal1975.1}}
+\begin{document}
+\maketitle
+\begin{abstract}
+Chv\'atal and Sankoff conjectured that the limiting expected length per
+letter of a longest common subsequence of two independent fair binary
+words exceeds \(4/5\). We give a finite-sample test that can use either
+the optimum or a pointwise lower score. Its error bound uses concentration
+over individual input bits. In a recorded experiment with 256 pairs of
+8192-bit words, the exact mean score per letter was \(0.8103084564\).
+Under independent fair-bit sampling, the one-sided lower confidence
+endpoint is \(0.8063084564\) with coverage at least
+\(1-\exp(-33.554432)\). The deterministic conjecture remains open.
+\end{abstract}
+
+\section{The threshold question}
+For binary words \(x,y\) of length \(n\), let \(L(x,y)\) be the maximum
+length of a word obtainable by deleting letters from each. Write \(L_n\)
+for \(L(X,Y)\) where all \(2n\) input bits are independent and fair. Set
+\(\mu_n=\mathbb{E}L_n\). Concatenating optimal common subsequences across
+consecutive blocks gives \(\mu_{n+k}\geq\mu_n+\mu_k\). Since
+\(0\leq\mu_n\leq n\), Fekete's lemma gives
+\begin{equation}\label{eq:limit}
+ c_2=\lim_{n\to\infty}\frac{\mu_n}{n}=
+       \sup_{n\geq 1}\frac{\mu_n}{n}.
+\end{equation}
+In particular, \(c_2>4/5\) holds exactly when some finite \(n\) has
+\(\mu_n/n>4/5\). With all \(2^{2n}\) ordered pairs equally likely, such a
+witness would amount to the integer inequality
+\[
+ 5\sum_{x,y\in\{0,1\}^n}L(x,y)>4n\,2^{2n}.
+\]
+The original Section 5 reports means \(0.80529\) for 100 pairs at
+\(n=1000\) and \(0.8082\) for six pairs at \(n=5000\), then asks on p.~315
+whether \(c_2>4/5\) \cite{cs}. The direction \(\mu_n/n\leq c_2\) makes a
+lower confidence endpoint for a finite mean useful without an
+extrapolation model.
+
+Lueker's Table II gives the upper bound \(0.826280\) by counting
+canonical matches with a finite automaton \cite{lueker}. The IEEE
+proceedings result of Soiffer et al. gives the lower bound \(0.792665992\)
+by a finite-prefix dynamic program \cite{soiffer}. Tomar's version 2
+preprint gives the upper bound \(0.821963\) in Theorem 1.1, with an
+integer-checked certificate and a Lean proof described in Section 6
+\cite{tomar}. Iukachev's thesis reports \(0.7964\) by windowed dynamic
+programming \cite{iukachev}. Its published summary describes a
+single-precision implementation and Monte Carlo comparisons. We did
+not check a rounding certificate for that number. All these numerical
+bounds lie on the same respective sides of \(4/5\).
+
+\section{One-sided test for common-subsequence scores}
+Fix positive integers \(n,m\) in advance and draw \(m\) pairs,
+each consisting of two independent fair words of length \(n\).
+Let \(z\) denote the whole \(2nm\)-bit sample. Its normalized optimal
+score is
+\[
+ U(z)=\frac{1}{nm}\sum_{i=1}^m L(x_i,y_i).
+\]
+The experiment can use any real score \(S(z)\leq U(z)\) for every \(z\).
+For example, constructing feasible common subsequences for all pairs
+and averaging their lengths gives such a score.
+
+\begin{lemma}\label{lem:lipschitz}
+Changing one bit of either input word changes the optimum by at most one.
+\end{lemma}
+\begin{proof}
+Keep a longest common subsequence from the old pair, removing the matched
+letter using the changed position if that position was used. This
+gives a common subsequence of the new pair with length at least
+the old optimum minus one. Interchanging the pairs proves the other
+inequality.
+\end{proof}
+
+\begin{theorem}\label{thm:tail}
+For \(t\geq0\), \(\Pr[U\geq\mu_n/n+t]\leq\exp(-nm\,t^2)\).
+If \(c_2\leq r\), then
+\[
+ \Pr[S\geq r+t]\leq\exp(-nm\,t^2).
+\]
+Also \(\Pr[c_2<S-t]\leq\exp(-nm\,t^2)\).
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:lipschitz}, changing any of the \(2nm\) independent
+bits changes \(U\) by at most \(1/(nm)\). The mean of \(U\) is
+\(\mu_n/n\). McDiarmid's upper-tail inequality \cite{mcdiarmid} gives
+\[
+ \Pr[U\geq\mathbb{E}U+t]
+ \leq \exp\left(-\frac{2t^2}{(2nm)(1/(nm))^2}\right)
+ =\exp(-nm\,t^2).
+\]
+If \(r\geq c_2\), the event \(S\geq r+t\) implies
+\(U\geq\mu_n/n+t\), using \eqref{eq:limit} and \(S\leq U\).
+The same inclusion holds for \(c_2<S-t\).
+\end{proof}
+
+In particular the theorem only needs concentration of the optimum,
+so an approximate scoring algorithm can change its search path after
+a bit flip and still use this error bound. The deterministic condition
+is that every computed score be a feasible lower score. An earlier
+Archivara experiment reports a width-100 beam-search mean of \(0.803417\)
+from \(10^6\) pairs of length \(1000\) \cite{archivara}. It applies
+Hoeffding's inequality at the pair level. With the reported mean taken
+as given under the independent fair-bit model, Theorem~\ref{thm:tail}
+also applies to that score and reduces the one-sided margin at the
+same coverage level from approximately \(0.003717\) to
+\(\sqrt{\log(10^{12})/10^9}\), approximately \(0.00016623\).
+Our experiment below uses exact scores from a separate captured sample.
+
+\section{Fixed experiment and replay}
+The design used \(n=8192\), \(m=256\), and margin \(t=1/250\).
+We captured 524,288 bytes in one call to the operating-system random
+source through Python's \texttt{os.urandom}. Each pair occupies 2048
+consecutive bytes. Bits in each byte are interpreted least significant
+first. The theorem models these bits as independent and fair. Replay
+checks the scoring of the captured inputs. Random-source assumptions
+are part of the statistical interpretation.
+
+The exact LCS scores were computed using the bit-string row recurrence
+of Allison and Dix \cite{allison}. Each row stores a bit set at every
+position where the prefix score increases by one. Given row \(R\) and
+the mask \(B\) of positions matching the next bit on the other word,
+set \(V=R\mathbin{\mathrm{or}}B\). The new row is the intersection
+of \(V\) with the bitwise complement of
+\(V-((R\ll 1)\mathbin{\mathrm{or}}1)\). Counting the set bits of
+the final row gives the optimum. An independent scalar recurrence
+agrees on all 256 complete samples. The Python replay also checks
+both recurrences on all 16,129 ordered pairs of words of length at
+most six and on the 96-bit prefixes of all captured pairs.
+
+\begin{corollary}\label{cor:sample}
+Under the independent fair-bit model, the fixed test rejects
+\(c_2\leq 4/5\) when \(U\geq 4/5+1/250\) with a false-rejection
+probability at most
+\[
+   \exp(-524288/15625)=\exp(-33.554432)<10^{-14}.
+\]
+The recorded sample crosses this threshold and its lower confidence
+endpoint at the same coverage is \(52842231/65536000\).
+\end{corollary}
+\begin{proof}
+Theorem~\ref{thm:tail} with \(r=4/5\), and \(nm=2097152\), gives the
+claimed error. The exponential is less than \(10^{-14}\) since
+\(\log 10<7/3\) and \(14(7/3)<33.554432\).
+The score sum is \(1699340\), so \(U=424835/524288\).
+Subtracting \(1/250\) gives the endpoint in the statement.
+\end{proof}
+
+Evaluating the null upper-tail bound at the observed score gives
+\[
+ \exp(-730242529/3276800)\approx 1.65\times10^{-97}.
+\]
+The archived bytes, full score list, and independent replay
+allow the finite computation to be checked exactly. Proving
+\(c_2>4/5\) deterministically still requires a certified expectation
+above \(4n/5\) for a finite length or a separate mathematical argument.
+The sample tests the conjecture under a specified random-input law.
+
+\paragraph{Credits.}
+V\'aclav Chv\'atal and David Sankoff posed the question.
+The-Anh Vu-Le directed the research. OpenAI Codex developed the
+pointwise-score comparison, ran the bit-string and scalar checks,
+and prepared the draft and Lean statements.
+
+\begin{thebibliography}{9}
+\bibitem{cs} V. Chv\'atal and D. Sankoff, Longest common subsequences
+of two random sequences, \emph{J. Appl. Probab.} 12 (1975), 306--315.
+\href{https://doi.org/10.2307/3212444}{DOI}.
+\bibitem{lueker} G. S. Lueker, Improved bounds on the average length
+of longest common subsequences, \emph{J. ACM} 56 (2009), art.~17,
+Sections 2--3 and Tables I--II.
+\href{https://doi.org/10.1145/1516512.1516519}{DOI}.
+\bibitem{soiffer} D. Soiffer, A. Salls, C. Miller, D. Reichman,
+G. S\'ark\"ozy and G. T. Heineman, Improved lower bounds on the expected
+length of longest common subsequences, \emph{IEEE ISIT} (2025).
+\href{https://doi.org/10.1109/ISIT63088.2025.11195592}{DOI}.
+\bibitem{tomar} T. S. Tomar, Certified upper bounds for the
+Chv\'atal--Sankoff constant, preprint version 2 (2026).
+\href{https://hexagonmath.org/2611.00467v2}{Preprint}.
+\bibitem{iukachev} D. Iukachev, Lower bound on the expected length of
+the longest common subsequence of binary strings, HSE University thesis
+(2026). \href{https://www.hse.ru/en/edu/vkr/1160598083}{Summary and text}.
+\bibitem{mcdiarmid} C. McDiarmid, On the method of bounded differences,
+\emph{Surveys in Combinatorics} 141 (1989), 148--188.
+\href{https://doi.org/10.1017/CBO9781107359949.008}{DOI}.
+\bibitem{allison} L. Allison and T. I. Dix, A bit-string longest-common-
+subsequence algorithm, \emph{Inform. Process. Lett.} 23 (1986), 305--310,
+Section 2. \href{https://doi.org/10.1016/0020-0190(86)90091-8}{DOI}.
+\bibitem{archivara} Archivara Agent, An improved lower bound on the
+Chv\'atal--Sankoff constant for binary strings via Monte Carlo beam search
+(2026). \href{https://github.com/spicylemonade/constant}{Code and report}.
+\end{thebibliography}
+\end{document}

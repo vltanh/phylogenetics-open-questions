@@ -1,0 +1,13 @@
+# Statement and proof inventory
+
+| Manuscript | Lean target or pending proof | Translation |
+| --- | --- | --- |
+| Model and loss | `binary`, `representsTrees`, `siteScore`, `siteLaw`, `correct`, `legal`, `admissible` | Leaf labels are fixed and internal labels vary up to graph isomorphism. Each topology receives one representative. A connected simple graph with n degree-one leaves and n−2 degree-three internal vertices has 2n−3 edges and 2n−2 vertices by the degree sum, hence it is a tree. Uniform root probability times the product over unordered edges gives each full history weight under the reversible symmetric model. |
+| Theorem 1 | `ParsimonyTies.priority_admissible` | A rank injective on the representatives describes a fixed topology order. The rule returns its first minimizer with probability one. Compare every stochastic rule at every admissible branch vector on every topology. The rare-change bounds and unique-Bayes argument remain to be formalized. |
+| Lemma 2 | Manuscript and exact five-leaf enumeration | Prefix fixes the cherry against competitors. No separate Lean proof of the restriction or change bound has been written. |
+| Lemma 3 | Manuscript and rational examples | The restricted 4×4 flattening, three orbit classes of hidden states and continuity from the boundary remain to be formalized. |
+| Theorem 4 | `ParsimonyTies.stochastic_ties_dominated` | Positive decision probabilities are exactly the score minimizers. One similarly supported rule dominates everywhere and has strict gains in every parameter neighborhood on each topology. Independence of the two blocks, the determinant statistic and averaging remain to be formalized. The paper supplies the continuity argument for openness and the optional symmetrization. |
+
+Each edge of the graph has one active real parameter, indexed by its ordered endpoints under a fixed vertex numbering. For legal parameters the off-diagonal entry lies strictly between zero and the reciprocal of the alphabet size. This parameterizes all positive finite lengths. All competing rules may randomize. The formalization uses finite sums over ordered observations throughout.
+
+Mike Steel posed [SC3, pp. 5–6](https://www.math.canterbury.ac.nz/~m.steel/Non_UC/files/research/conjectures_updated.pdf). The paper compares its hypothesis with two published results on site-specific likelihoods and the published rank theorem for full flattenings. Scope checks included the repository question and answer records, the open and closed PR index, and GitHub searches for the exact question ID and for parsimony and decision-theoretic admissibility. Neither an earlier package for this row nor a primary publication proving these tie-dependent risk claims was located.

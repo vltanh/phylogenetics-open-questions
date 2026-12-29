@@ -10,7 +10,7 @@ import all ReachableNJ.Occurrences
 import all ReachableNJ.Main
 import all ReachableNJ.Solution
 
-/-! Run after compilation. This file has been prepared but has not been executed. -/
+/-! Kernel axiom audit. -/
 open Lean Elab Command
 
 elab "audit_reachable_nj" : command => do

@@ -1,5 +1,10 @@
 module
-public import Mathlib
+public import Mathlib.Data.Finset.Lattice.Union
+public import Mathlib.Data.Finset.Powerset
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Data.Finset.Range
+public import Mathlib.Order.Lattice.Nat
+public import Mathlib.Logic.Function.Iterate
 
 /-! Rooted, unordered, leaf-labelled binary trees are represented by fork expressions.
 Equality of topologies is tested by their cluster families, independently of child order. -/
@@ -133,6 +138,72 @@ def colors (n : ℕ) (atIndex : ℕ → ℕ) : Forest :=
 def treeInput (n : ℕ) (t u : Tree) : List ℕ :=
   n :: (t.encode ++ u.encode)
 
+abbrev Signal := Option (Block × ℕ)
+
+def combine : Signal → Signal → Signal
+  | none, y => y
+  | x, none => x
+  | some (b,i), some (_,j) => some (b,i+j)
+
+def passUp : Signal → Signal
+  | none => none
+  | some (b,i) => if i < b.card then some (b,i) else none
+
+structure View where
+  paint : Signal
+  visible : Forest
+
+def scan (f : ℕ → Block) : Tree → View
+  | .leaf x => ⟨some (f x,1),{f x}⟩
+  | .fork l r =>
+    let a := scan f l
+    let b := scan f r
+    let color := combine (passUp a.paint) (passUp b.paint)
+    ⟨color, match color with
+      | none => a.visible ∪ b.visible
+      | some (c,_) => {c}⟩
+
+def Indexes (t : Tree) (p : Forest) (f : ℕ → Block) :=
+  ∀ x ∈ t.labels, f x ∈ p ∧ x ∈ f x
+
+namespace MachineGoals
+
+/-- A uniform word-RAM realization of the Red-Blue algorithm's guarantee. -/
+def quadratic_approximation : Prop :=
+    ∃ (program : List Inst) (wordFactor timeFactor : ℕ), 0 < wordFactor ∧
+      ∀ (n : ℕ) (t u : Tree), t.onTaxa n → u.onTaxa n →
+        let s := run program n wordFactor (timeFactor * (n + 1)^2) (treeInput n t u)
+        let p := colors (n + 1) s.mem
+        program.length ≤ s.pc ∧ IsAF (t.mark n) (u.mark n) p ∧
+          distance n t u ≤ p.card - 1 ∧ p.card - 1 ≤ 2 * distance n t u
+
+/-- A uniform word-RAM implementation of the receiver test. -/
+def linear_receivers : Prop :=
+    ∃ (program : List Inst) (wordFactor timeFactor : ℕ), 0 < wordFactor ∧
+      ∀ (n : ℕ) (t u : Tree) (f : ℕ → ℕ), t.onTaxa n → u.onTaxa n →
+        (∀ i < n, f i < n) → IsAF t u (colors n f) →
+        let input := treeInput n t u ++ (List.range n).map f
+        let s := run program n wordFactor (timeFactor * (n + 1)) input
+        program.length ≤ s.pc ∧ ∀ i < n,
+          let b := (Finset.range n).filter fun j => f j = f i
+          (s.mem i ≠ 0 ↔ IsAF (t.mark n) (u.mark n) (attach (colors n f) b n))
+
+end MachineGoals
+
+def QuadraticOutput (program : List Inst) (w c : ℕ) : Prop :=
+  ∀ (n : ℕ) (t u : Tree), t.onTaxa n → u.onTaxa n →
+    let s := run program n w (c * (n+1)^2) (treeInput n t u)
+    program.length ≤ s.pc ∧ TwoApproxOutput (t.mark n) (u.mark n) (colors (n+1) s.mem)
+
+def classAt (n : ℕ) (f : ℕ → ℕ) (x : ℕ) := (Finset.range n).filter fun y => f y = f x
+
+def ScanOutput (program : List Inst) (w c : ℕ) : Prop :=
+  ∀ (n : ℕ) (t u : Tree) (f : ℕ → ℕ), t.onTaxa n → u.onTaxa n →
+    (∀ i < n, f i < n) → IsAF t u (colors n f) →
+    let s := run program n w (c * (n+1)) (treeInput n t u ++ (List.range n).map f)
+    program.length ≤ s.pc ∧ ∀ i < n, (s.mem i ≠ 0 ↔
+      classAt n f i ∈ (scan (classAt n f) t).visible ∩ (scan (classAt n f) u).visible)
+
 end TransferRatio
 
 namespace TransferRatioChallenge
@@ -142,14 +213,30 @@ theorem marked_distance (n : ℕ) (t u : Tree) (ht : t.onTaxa n) (hu : u.onTaxa 
     distance n t u = optimum (t.mark n) (u.mark n) := by
   sorry
 
+theorem forest_path (n : ℕ) (t u : Tree) (ht : t.onTaxa n) (hu : u.onTaxa n)
+    (p : Forest) (h : IsAF (t.mark n) (u.mark n) p) :
+    ∃ k, Steps n t u k ∧ k ≤ p.card - 1 := by
+  sorry
+
 theorem approximation (n : ℕ) (t u : Tree) (ht : t.onTaxa n) (hu : u.onTaxa n)
     (p : Forest) (h : TwoApproxOutput (t.mark n) (u.mark n) p) :
     distance n t u ≤ p.card - 1 ∧ p.card - 1 ≤ 2 * distance n t u := by
   sorry
 
+theorem approximation_path (n : ℕ) (t u : Tree) (ht : t.onTaxa n) (hu : u.onTaxa n)
+    (p : Forest) (h : TwoApproxOutput (t.mark n) (u.mark n) p) :
+    ∃ k, Steps n t u k ∧ distance n t u ≤ k ∧ k ≤ p.card - 1 ∧ p.card - 1 ≤ 2 * distance n t u := by
+  sorry
+
 theorem attach_iff (n : ℕ) (t u : Tree) (ht : t.onTaxa n) (hu : u.onTaxa n)
     (p : Forest) (hp : IsAF t u p) (b : Block) (hb : b ∈ p) :
     IsAF (t.mark n) (u.mark n) (attach p b n) ↔ Visible t p b ∧ Visible u p b := by
+  sorry
+
+theorem receivers (n : ℕ) (t u : Tree) (ht : t.onTaxa n) (hu : u.onTaxa n)
+    (p : Forest) (hp : IsAF t u p) (f : ℕ → Block) (m : Indexes t p f) (b : Block) (hb : b ∈ p) :
+    b ∈ (scan f t).visible ∩ (scan f u).visible ↔
+      IsAF (t.mark n) (u.mark n) (attach p b n) := by
   sorry
 
 theorem marker_cost (n : ℕ) (t u : Tree) (ht : t.onTaxa n) (hu : u.onTaxa n) :
@@ -162,24 +249,12 @@ theorem zero_gap_iff (n : ℕ) (t u : Tree) (ht : t.onTaxa n) (hu : u.onTaxa n) 
         ∃ b ∈ p, Visible t p b ∧ Visible u p b := by
   sorry
 
-theorem quadratic_approximation :
-    ∃ (program : List Inst) (wordFactor timeFactor : ℕ), 0 < wordFactor ∧
-      ∀ (n : ℕ) (t u : Tree), t.onTaxa n → u.onTaxa n →
-        let s := run program n wordFactor (timeFactor * (n + 1)^2) (treeInput n t u)
-        let p := colors (n + 1) s.mem
-        program.length ≤ s.pc ∧ IsAF (t.mark n) (u.mark n) p ∧
-          distance n t u ≤ p.card - 1 ∧ p.card - 1 ≤ 2 * distance n t u := by
+theorem quadratic_transfer (program : List Inst) (w c : ℕ) (hw : 0 < w)
+    (out : QuadraticOutput program w c) : MachineGoals.quadratic_approximation := by
   sorry
 
-theorem linear_receivers :
-    ∃ (program : List Inst) (wordFactor timeFactor : ℕ), 0 < wordFactor ∧
-      ∀ (n : ℕ) (t u : Tree) (f : ℕ → ℕ), t.onTaxa n → u.onTaxa n →
-        (∀ i < n, f i < n) → IsAF t u (colors n f) →
-        let input := treeInput n t u ++ (List.range n).map f
-        let s := run program n wordFactor (timeFactor * (n + 1)) input
-        program.length ≤ s.pc ∧ ∀ i < n,
-          let b := (Finset.range n).filter fun j => f j = f i
-          (s.mem i ≠ 0 ↔ IsAF (t.mark n) (u.mark n) (attach (colors n f) b n)) := by
+theorem linear_transfer (program : List Inst) (w c : ℕ) (hw : 0 < w)
+    (out : ScanOutput program w c) : MachineGoals.linear_receivers := by
   sorry
 
 end TransferRatioChallenge

@@ -1,0 +1,404 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\TG}{\operatorname{TG}}
+\title{A smallest certified cutoff for threshold-graph phylogenetic decomposition}
+\author{Formal Phylogenetics contributors}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We identify the smallest cutoff at which exact
+threshold-graph clique subtrees determine their
+full phylogeny. It equals the weighted quartet
+depth. For distorted distances, the first
+complete dyadic closure locates this cutoff
+within the distance error without needing
+the error scale. On the recovered topology,
+linear feasibility then constructs a chordal
+completion with certified bounds on the true
+diameter and size of every subproblem.
+\end{abstract}
+
+\section{Thresholds and prior work}
+Warnow asks how to choose the threshold of a
+distance-based disk-covering decomposition
+\cite[\S1.5.3, pp.~1-13--1-14]{warnow}.
+For a dissimilarity \(d\) on taxa \(X\),
+\(\TG(d,q)\) has edge \(xy\) if and only if
+\(d_{xy}\le q\). The method completes it to
+a chordal graph and estimates the subtrees on
+its maximal cliques. Connectivity alone
+gives no guarantee that those subtrees
+determine the full topology. Large cutoffs
+increase the subproblem sizes and diameters.
+We address the diameter--information tradeoff
+for the maximal-clique decomposition.
+
+The dyadic closure algorithm of Erd\H{o}s,
+Steel, Sz\'ekely, and Warnow (ESSW)
+already searches for a successful width
+\cite[Claim 4, Theorems 6--7]{essw1}.
+For a binary tree \(T\) with positive edge
+lengths and additive distance \(D\), let
+\(d_e\) be the minimum diameter of a quartet
+picking one leaf in each of the four branches
+at the ends of an internal edge \(e\).
+Set \(D_* = \max_e d_e\), the weighted depth
+\cite[\S8, Corollary 1]{essw2}.
+ESSW show that representative quartets
+chosen by minimum branch distance, with a global
+tie order, determine \(T\) by dyadic closure.
+Warnow, Moret, and St.~John use correctness
+of representative quartets for triangulated
+cliques, and minimize the largest observed
+length among added edges
+\cite[MaxClique and Lemmas 6.2, 6.5]{absolute}.
+We use these results to give a smallest-cutoff
+guarantee and a polynomial-time completion
+within the recovered topology, with an
+explicit error bound on clique diameter.
+
+\section{Exact cutoff}
+Assume that \(|X|=n\ge4\).
+For \(q\ge0\), a quartet has diameter at most
+\(q\) if and only if its four taxa form a
+clique in \(\TG(D,q)\).
+Moreover, \(\TG(D,q)\) is chordal:
+it is the intersection graph of the closed
+radius-\(q/2\) balls centered at the taxa in
+the geometric tree. These balls are
+subtrees, and intersection graphs of
+subtrees of a tree are chordal \cite{gavril}.
+The finite collection of balls can be
+represented in a finite subdivision of \(T\)
+by making every boundary point a vertex.
+
+\begin{theorem}\label{thm:exact}
+The induced trees on all maximal cliques
+of \(\TG(D,q)\) determine the topology of \(T\)
+among binary trees on \(X\) if and only if
+\(q\ge D_*\). Therefore \(D_*\) is the smallest
+possible maximum true diameter of a family
+of taxon subsets whose induced trees
+determine this particular \(T\).
+\end{theorem}
+
+\begin{proof}
+For each internal edge \(e=uv\), choose a
+nearest leaf to its endpoint in each incident
+branch, using a fixed global order to break
+ties. The six pair distances in a witnessing
+quartet are sums of the corresponding two
+leaf-to-endpoint distances, with the length
+of \(e\) added for opposite sides. Taking the
+nearest leaf independently in the four
+branches minimizes each pair distance.
+Thus the representative quartet for \(e\)
+has diameter \(d_e\). If \(q\ge D_*\), all
+of these quartets are contained in maximal
+cliques. ESSW's weighted Claim 4 and the
+dyadic-closure theorem imply sufficiency.
+
+For necessity, at \(q<D_*\) take an edge
+\(e\) whose witness diameter exceeds \(q\).
+An NNI about \(e\) only changes quartets
+meeting all four branches:
+a quartet missing a branch retains the
+same restriction after pruning that branch.
+Thus the NNI topology agrees on all quartets
+with diameter at most \(q\). Each maximal-clique
+restriction follows from its quartets when its
+size is at least four, and smaller restrictions
+have a unique topology. This proves failure
+of determination. The same NNI argument
+applies to any family of subsets with
+diameter at most \(q\).
+\end{proof}
+
+For a strict quartet \(ab|cd\), give
+\(a,c\) pendant length one, \(b,d\) pendant
+length \(L\ge2\), and the internal edge
+length one. The graph becomes connected at
+\(L+1\), through edges \(ab,ac,cd\),
+but the cutoff for full topology is
+\(D_*=2L+1\).
+Conversely a clock tree can force a full-size
+clique. Give the central edge of a binary
+tree a midpoint equidistant from all leaves,
+with two or more leaves on each side.
+All across-side distances are the full
+diameter, so a quartet witnessing that
+central edge forces the cutoff to be
+the full diameter. These examples separate
+a topology guarantee from a universal
+reduction in subproblem size.
+
+\section{The first complete cutoff with noisy distances}
+
+Let \(d\) be a nonnegative symmetric
+observed dissimilarity on \(X\).
+For \(q\) ranging over its finite observed
+pair distances, form \(Q(q)\) by applying
+the four-point rule to every quartet with
+all six observed distances at most \(q\).
+Include all minimizers when the three
+pairing sums tie. Use the ESSW dyadic
+closure on \(Q(q)\). The closure is
+complete if it gives at least one split
+on every quartet, and conflicting if
+it gives two different splits on one.
+These properties, and their disjunction,
+are monotone in \(q\).
+The ESSW algorithm detects conflict and,
+in the complete conflict-free case,
+constructs the unique binary tree
+\cite[Lemmas 3 and 5, Theorem 6]{essw1}.
+Binary search for the first width at
+which either property holds. Return failure
+if that level is conflicting or absent.
+Otherwise denote the width by \(q_*\)
+and the output tree by \(\widehat T\).
+The search takes \(O(\log n)\) closure calls.
+
+\begin{theorem}\label{thm:noisy}
+Suppose \(\delta\ge0\) is strictly less than
+half the shortest internal edge length of
+\(T\), and
+\[
+ |d_{xy}-D_{xy}|\le\delta
+ \quad\text{whenever}\quad
+ \min(d_{xy},D_{xy})\le D_*+\delta .
+ \tag{1}
+\]
+Then the procedure returns \(\widehat T=T\)
+and
+\[
+                    D_*-\delta \le q_*\le D_*+\delta .
+                    \tag{2}
+\]
+Neither \(\delta\) nor \(D_*\) is an input.
+The error constants in (2) are sharp.
+\end{theorem}
+
+\begin{proof}
+Let \(q_0\) be the largest observed pair
+distance among the representative quartets.
+Their true pair distances are at most
+\(D_*\), so \(q_0\le D_*+\delta\), and
+\(q_0\) is one of the candidate widths.
+Every quartet admitted at any width
+\(q\le q_0\) has all six distance errors
+at most \(\delta\). For a displayed
+quartet the two larger true pairing sums
+exceed the smaller one by twice the length
+of its internal path.
+This path contains at least one
+internal tree edge. Perturbing each
+pair distance by at most \(\delta\)
+can change a difference between
+pairing sums by at most \(4\delta\).
+So each admitted quartet has its
+true unique minimizer. At \(q_0\)
+the closure is complete because it
+contains all representative quartets.
+At earlier widths it cannot conflict.
+Thus the first returned tree is \(T\).
+
+If \(q<D_*-\delta\), all quartets
+admitted at \(q\) have true diameter
+less than \(D_*\). The NNI construction
+in Theorem~\ref{thm:exact} gives a
+second compatible binary tree, which
+rules out complete closure by soundness.
+For sharpness, add \(\delta\) to
+all off-diagonal distances, or subtract it
+with all original pendant lengths greater
+than \(\delta/2\).
+These shifts preserve all four-point
+comparisons and shift every quartet
+width by exactly \(\delta\) or
+\(-\delta\), respectively.
+The exact proof and the ESSW closure
+guarantee then give equality at
+the relevant endpoint of (2).
+\end{proof}
+
+\section{A chordal completion at a certified distance scale}
+
+Use the returned topology \(\widehat T\).
+For each trial observed distance \(t\ge q_*\)
+consider edge lengths \(u_e\) on \(\widehat T\)
+and one real variable \(r\), with constraints
+\[
+\begin{aligned}
+  &u_e\ge1,\
+  &D_u(x,y)\le r &&\text{if }d_{xy}\le q_*,\\
+  &D_u(x,y)\ge r+1 &&\text{if }d_{xy}>t,
+\end{aligned}
+\tag{3}
+\]
+where \(D_u(x,y)\) sums the lengths on
+the path in \(\widehat T\).
+These are linear constraints. The constants
+one represent strict positivity and strict
+separation up to uniform rescaling.
+Feasibility is monotone in \(t\).
+Choose the smallest feasible \(t_*\)
+by binary search and take
+\(H=\TG(D_u,r)\) for any feasible solution.
+This graph is chordal with
+\[
+            \TG(d,q_*)\subseteq H\subseteq \TG(d,t_*).
+            \tag{4}
+\]
+In particular, the cutoff is the minimum
+bottleneck over all threshold graphs on
+positive metrics on \(\widehat T\) completing
+\(\TG(d,q_*)\). For rational data the search
+and solution of (3) take polynomial time.
+Using \(t\) as a width for all edges of
+\(H\) gives the same minimizer as bounding
+only the fill edges, with a lower floor
+of \(q_*\).
+
+\begin{theorem}\label{thm:completion}
+With the assumptions of Theorem~\ref{thm:noisy}
+but the radius in (1) enlarged to
+\(D_*+3\delta\), the chosen completion has
+\(t_*\le q_*+2\delta\).
+Every clique of \(H\) has true
+diameter at most \(D_*+4\delta\), and its
+size is at most the clique number of
+\(\TG(D,D_*+4\delta)\).
+True induced trees on the maximal cliques
+of \(H\) still determine \(T\).
+\end{theorem}
+
+\begin{proof}
+At the oracle radius \(q_*+\delta\) the true
+graph contains \(\TG(d,q_*)\).
+If \(D_{xy}\le q_*+\delta\), then
+\(d_{xy}\le q_*+2\delta\) by (1).
+So the true metric realizes a completion
+with all edges of observed width at most
+\(q_*+2\delta\).
+The width may be replaced by the largest
+observed pair value within this completion.
+Strict gaps at the finitely many excluded
+pairs and positive true edges can be
+scaled to satisfy (3). Consequently
+the minimizing width \(t_*\) is at most
+\(q_*+2\delta\). Any edge of \(H\) has
+observed distance at most this value,
+which is at most \(D_*+3\delta\).
+Applying (1) once more bounds its true
+distance by \(D_*+4\delta\).
+The clique-number assertion follows by
+edge containment. Finally, every quartet
+at the successful width is contained in a
+maximal clique of \(H\) by (4), and those
+quartets determine \(T\).
+\end{proof}
+
+The observed fill-width bound is sharp,
+even among all chordal completions.
+Take internal edges $vu$, $vw$, $wz$
+of lengths 9, 6, 7, respectively.
+Attach leaf $0$ of length 8 at $v$,
+leaves $1,3$ of length 5 at $u$,
+leaf $5$ of length 9 at $w$, and
+leaves $2,4$ of length 9 at $z$.
+Use the following observed distances,
+with error at most one per pair.
+\[
+\begin{array}{c|rrrrr}
+d & 1 & 2 & 3 & 4 & 5\\ \hline
+0 & 21 & 30 & 22 & 29 & 24\\
+1 &    & 37 & 11 & 35 & 29\\
+2 &    &    & 35 & 17 & 24\\
+3 &    &    &    & 37 & 28\\
+4 &    &    &    &    & 26
+\end{array}
+\]
+The exact weighted depth is 36.
+Choose a global tie order with $1$
+before $3$ and $4$ before $2$.
+The three representatives then have
+taxon sets $\{0,1,3,5\}$, $\{0,1,4,5\}$,
+and $\{0,2,4,5\}$, all of observed
+diameter at most 35.
+Theorem~\ref{thm:noisy} gives $q_*=35$.
+The four taxa $1,2,3,4$ induce a
+chordless cycle at that cutoff:
+the two missing chords $12$ and
+$34$ both have observed distance 37.
+Every chordal completion adds one
+of them, so $t_*=q_*+2$.
+The associated true distance of
+either required chord is 36.
+
+The clique bound pays an additive slack
+in diameter. It gives the exact oracle
+clique number as an upper bound when
+no true pair distance lies in
+\((D_*,D_*+4\delta]\).
+The construction already obtains the
+topology from dyadic closure. Its value
+here is to certify the cutoff and
+decomposition, including when the cliques
+are used for downstream input or
+re-estimation. Accuracy of arbitrary base estimates and
+end-to-end running-time gains remain open.
+
+\paragraph{Credits.}
+Tandy Warnow posed the question.
+The-Anh Vu-Le directed this work.
+OpenAI Codex (GPT-6.2) assisted with
+the manuscript, exact checks, and Lean draft.
+
+\begin{thebibliography}{9}
+\bibitem{warnow}
+T. Warnow.
+Large-scale phylogenetic analysis.
+In S. Aluru (ed.), \emph{Handbook of Computational
+Molecular Biology}, CRC Press, 2005.
+\href{https://tandy.cs.illinois.edu/dcm-chapter.pdf\#page=13}{Author PDF}.
+
+\bibitem{essw1}
+P. L. Erd\H{o}s, M. A. Steel, L. A. Sz\'ekely,
+and T. J. Warnow.
+A few logs suffice to build (almost) all trees (I).
+\emph{Random Structures \& Algorithms}
+14(2), 153--184 (1999).
+\href{https://users.renyi.hu/~elp/Short/ErdosSSW-RSA99.pdf}{Author PDF}.
+
+\bibitem{essw2}
+P. L. Erd\H{o}s, M. A. Steel, L. A. Sz\'ekely,
+and T. J. Warnow.
+A few logs suffice to build (almost) all trees (II).
+\emph{Theoretical Computer Science}
+221, 77--118 (1999).
+\href{https://doi.org/10.1016/S0304-3975(99)00028-6}{DOI}.
+
+\bibitem{absolute}
+T. Warnow, B. M. E. Moret, and K. St.~John.
+Absolute convergence: true trees from short sequences.
+\emph{Proceedings of SODA 2001}, 186--195.
+\href{https://stjohn.github.io/research/soda01-theory.pdf}{Author PDF}.
+
+\bibitem{gavril}
+F. Gavril.
+The intersection graphs of subtrees in trees
+are exactly the chordal graphs.
+\emph{Journal of Combinatorial Theory, Series B}
+16(1), 47--56 (1974).
+\href{https://doi.org/10.1016/0095-8956(74)90094-X}{DOI}.
+\end{thebibliography}
+\end{document}

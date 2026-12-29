@@ -4,161 +4,214 @@
   "type": "object",
   "properties": {
     "id": {
-      "type": "string",
-      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
-    },
-    "title": {
-      "type": "string",
-      "minLength": 1
-    },
-    "statement": {
-      "type": "string",
-      "minLength": 1
+      "$ref": "#/$defs/id"
     },
     "source": {
       "oneOf": [
         {
           "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "paper",
+            "location",
+            "part",
+            "quote"
+          ],
           "properties": {
-            "title": {
-              "type": "string",
-              "minLength": 1
-            },
-            "authors": {
-              "type": "string",
-              "minLength": 1
-            },
-            "year": {
-              "type": "string"
-            },
-            "url": {
-              "type": "string"
+            "paper": {
+              "$ref": "#/$defs/id"
             },
             "location": {
-              "type": "string"
+              "$ref": "#/$defs/text"
             },
             "part": {
-              "type": "string"
+              "enum": [
+                "open_problem",
+                "further_work"
+              ]
             },
-            "type": {
-              "const": "literature"
+            "quote": {
+              "$ref": "#/$defs/text"
             }
-          },
-          "required": [
-            "title",
-            "authors",
-            "year",
-            "url",
-            "location",
-            "part"
-          ],
-          "additionalProperties": false
+          }
         },
         {
           "type": "object",
-          "properties": {
-            "type": {
-              "const": "original"
-            },
-            "author_ids": {
-              "type": "array",
-              "items": {
-                "type": "string",
-                "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
-              },
-              "minItems": 1,
-              "uniqueItems": true
-            },
-            "date": {
-              "type": "string",
-              "format": "date"
-            },
-            "context": {
-              "type": "string",
-              "minLength": 1
-            }
-          },
+          "additionalProperties": false,
           "required": [
-            "type",
-            "author_ids",
-            "date",
-            "context"
+            "citation",
+            "location",
+            "part",
+            "quote"
           ],
-          "additionalProperties": false
+          "properties": {
+            "citation": {
+              "$ref": "#/$defs/citation"
+            },
+            "location": {
+              "$ref": "#/$defs/text"
+            },
+            "part": {
+              "enum": [
+                "open_problem",
+                "further_work"
+              ]
+            },
+            "quote": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "original"
+          ],
+          "properties": {
+            "original": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "authors",
+                "date",
+                "context"
+              ],
+              "properties": {
+                "authors": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "minItems": 1
+                },
+                "date": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "context": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            }
+          }
         }
       ]
     },
-    "topics": {
-      "type": "array",
-      "items": {
-        "type": "string",
-        "minLength": 1
-      }
+    "statement": {
+      "$ref": "#/$defs/text"
     },
     "kind": {
-      "type": "string",
-      "minLength": 1
+      "enum": [
+        "theoretical",
+        "experimental"
+      ]
     },
-    "contributors": {
-      "type": "array",
-      "items": {
-        "type": "string",
-        "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
-      },
-      "uniqueItems": true
+    "hub": {
+      "$ref": "#/$defs/id"
+    },
+    "family": {
+      "$ref": "#/$defs/text"
     },
     "related_questions": {
       "type": "array",
       "items": {
-        "type": "string",
-        "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
-      },
-      "uniqueItems": true
-    },
-    "status": {
-      "enum": [
-        "open",
-        "partial",
-        "claimed",
-        "solved"
-      ]
-    },
-    "status_basis": {
-      "type": "object",
-      "properties": {
-        "type": {
-          "enum": [
-            "derived",
-            "legacy_import"
-          ]
-        },
-        "note": {
-          "type": "string",
-          "minLength": 1
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "relation"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "relation": {
+            "enum": [
+              "same_question",
+              "related"
+            ]
+          }
         }
-      },
-      "required": [
-        "type",
-        "note"
-      ],
-      "additionalProperties": false
+      }
     },
-    "legacy": {
-      "type": "object",
-      "additionalProperties": true
+    "known": {
+      "$ref": "#/$defs/text"
+    },
+    "credits": {
+      "$ref": "#/$defs/credits"
     }
   },
   "required": [
     "id",
-    "title",
-    "statement",
     "source",
-    "topics",
+    "statement",
     "kind",
-    "contributors",
     "related_questions",
-    "status",
-    "status_basis"
+    "credits"
   ],
-  "additionalProperties": false
+  "additionalProperties": false,
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "credits": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "contributor",
+          "role"
+        ],
+        "properties": {
+          "contributor": {
+            "$ref": "#/$defs/id"
+          },
+          "role": {
+            "enum": [
+              "author",
+              "director",
+              "formalizer",
+              "claimant",
+              "curator"
+            ]
+          }
+        }
+      }
+    },
+    "citation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "url"
+      ],
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/text"
+        },
+        "authors": {
+          "$ref": "#/$defs/text"
+        },
+        "year": {
+          "type": "integer"
+        },
+        "venue": {
+          "$ref": "#/$defs/text"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        }
+      }
+    }
+  }
 }

@@ -1,0 +1,121 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}[lemma]{Theorem}
+\title{A strict two-cycle in reweighted progressive alignment}
+\author{Formal Phylogenetics research note}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Hogeweg and Hesper asked whether their iterative alignment and tree reconstruction procedure always has and reaches a stable pair. For their optional mutation-based site weights and untransformed group-average similarities, eight sequences give a strict two-cycle. No stable topology exists for the same data, under any choice of ties. Each alignment is identically gapless, so the instability comes from reweighting.
+\end{abstract}
+
+\section{The weighted group-average iteration}
+Hogeweg and Hesper \cite[Secs.~2 and 4, pp.~176--179]{HH} first align each pair and form a guide by agglomerative clustering. They then align progressively along the guide, compute per-column mutation counts, and infer the next guide from similarities on this alignment. We use the binary identity score and untransformed group averaging from Sec.~4.3, and the optional weights from step~6 of Sec.~4.1. The paper reports that character weighting was omitted from its experiments. Its convergence question in Sec.~6, p.~185, distinguishes whether a stable pair exists from whether iteration reaches one.
+
+On a fixed alignment write $x_i$ for the column at position $i$, $N_i$ for the number of different states it uses, and $M_i(T)$ for its unordered unit-cost parsimony score on $T$. The binary match and ancestral backtracking rule gives the minimum mutation count on gapless columns. We compute it with Fitch's intersection/union recurrence \cite{Fitch}: each leaf returns its observed singleton, and at a parent one takes the intersection of the child sets if nonempty, or their union and one extra change otherwise. The initial distances use weight one. The update uses
+\[
+ w_i(T)=\frac{N_i}{M_i(T)+1},\qquad
+ d_T(u,v)=\sum_i w_i(T)\,[x_i(u)\ne x_i(v)].
+\]
+The total weight is independent of the leaf pair, so minimizing the average of $d_T$ over pairs of leaves from distinct clusters maximizes the average untransformed weighted match score. A group-average run always merges a pair with minimum average distance and may choose any minimizer.
+
+\begin{lemma}\label{lem:guard}
+Suppose equal-length input rows have $v\ge1$ variable slots, with more than $v$ consecutive copies of a fresh common separator between successive slots. In global pair alignment with binary match scores and a positive charge for each nonempty gap run, the unique optimum is gapless. The same holds at each progressive comparison using the binary best-match rule for unresolved ancestral states.
+\end{lemma}
+
+\begin{proof}
+At any progressive comparison the diagonal alignment earns one point at every separator and between zero and one at every variable slot. If a competing alignment leaves more than $v$ unpaired positions in either row, it pairs fewer positions than the number of separators. Otherwise every pair has offset at most $v$, since each row has skipped at most $v$ indices before the pair. Distinct variable slots are farther apart. A positive variable match can therefore occur only at a corresponding diagonal slot, and a separator paired with a variable slot earns zero. The diagonal already attains the maximum number of separator matches. Any other alignment pays a positive gap cost. At the next ancestral node separator slots keep the separator, and every variable slot uses only states from that slot. Induction along the guide proves the result for every rooted binary guide. The guard adapts a construction from \cite[Sec.~3]{quartet}.
+\end{proof}
+
+\section{An eight-taxon witness}
+Read the display from left to right, row by row, as successive columns. Each eight-digit word lists the states at leaves $A,B,C,D,E,F,G,H$ in order. The digits $0,1,2,3$ stand for any four distinct amino acid symbols. Insert twenty copies of a fifth symbol between consecutive columns.
+\[
+\begin{array}{rrrrr}
+33331023 &22331311&31032210&22032313&23033013\\
+13200113&02231102&20323303&31212111&33323021\\
+13330233&31013021&11031203&12201301&00302131\\
+30333313&03313111&10230323&30103230&
+\end{array}
+\]
+The guard works with the paper's initial five-unit gap-opening charge and with arbitrary positive opening charges in subsequent rounds, including a zero extension charge. Constant guard columns have weight one and contribute zero to mismatch distances.
+
+\begin{theorem}\label{thm:cycle}
+For the displayed input the initialized weighted group-average iteration alternates between the rooted guides $T_0$ and $T_1$ in Table~\ref{tab:merges}, with a unique choice at every merge. Their unrooted splits differ. For this input no rooted binary guide, even up to unrooted equivalence, can be returned by a group-average run on the weights computed from that guide, regardless of tie choices.
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{cll}
+\toprule
+Step & Outcome $T_0$ & Outcome $T_1$ \\
+\midrule
+1 & $D,H$ & $D,H$ \\
+2 & $B,DH$ & $B,DH$ \\
+3 & $A,E$ & $A,E$ \\
+4 & $C,BDH$ & $C,BDH$ \\
+5 & $F,BCDH$ & $AE,BCDH$ \\
+6 & $AE,BCDFH$ & $F,ABCDEH$ \\
+7 & $G,ABCDEFH$ & $G,ABCDEFH$ \\
+\bottomrule
+\end{tabular}
+\caption{Merge histories. A string of leaves denotes their existing cluster.}
+\label{tab:merges}
+\end{table}
+
+\begin{proof}
+By Lemma~\ref{lem:guard}, all pair and progressive alignments are gapless for every possible guide. It suffices to work on the displayed columns.
+
+The rows below give the differences between the smallest and second-smallest cluster-pair averages at steps 1 through 6, scaled by $4{,}233{,}600$. The final step has one choice.
+\[
+\begin{array}{lrrrrrr}
+\toprule
+\text{Weights} & 1 & 2 & 3 & 4 & 5 & 6 \\
+\midrule
+1
+ &12700800&2116800&7056000&1411200&1058400&846720\\
+w(T_0)
+ &9596160&2610720&6585600&2163840&26460&1411200\\
+w(T_1)
+ &10231200&2610720&6515040&2657760&26460&1136016\\
+\bottomrule
+\end{array}
+\]
+The minimizing pairs give $T_0$, $T_1$, and $T_0$, respectively. Every entry is positive. In $T_0$ the fifth merge gives $BCDFH\mid AEG$. In $T_1$ the sixth merge gives $ABCDEH\mid FG$. Each split is absent from the other tree.
+
+For absence of stable guides, it suffices to enumerate unrooted trees. Rooting on an edge subdivides it and preserves unordered parsimony, since for endpoint states $a,b$ the minimum cost over the inserted state is $[a\ne b]$. For each unrooted tree insert the root on the edge incident to $H$. The other child of the root is any rooted binary tree on the remaining seven leaves. Generate these by splitting each nonsingleton set in every way into two nonempty parts, placing its smallest leaf in the first part, and combining every pair of generated child trees. This lists the $11!!=10{,}395$ candidates once each.
+
+On the distances weighted by a candidate, start with singleton clusters and branch over every minimizing pair at each group-average step. A merged cluster with at least two leaves on each side defines a nontrivial split in any output extending this prefix. Discard the branch if the candidate lacks that split. A completed branch gives all five nontrivial splits of an eight-leaf binary tree, counting the two root-child sides of a split just once, so a candidate survives seven merges precisely when there is an output with its unrooted topology. The counts of candidates with at least one surviving prefix of each length, starting at zero, are
+\[
+    10395,\quad 945,\quad 114,\quad 15,\quad 3,\quad 0,\quad 0,\quad 0.
+\]
+The exact calculation in \texttt{checks/verify.py} reproduces both tables. It scales the site weights by $840$, a multiple of $M_i+1$ for eight leaves, and the cluster means by $5040$, a multiple of every attainable product of cluster sizes. The enumeration allows ties on all candidate trees and checks every minimizing continuation.
+\end{proof}
+
+\section{Scope}
+The example disproves universal existence and convergence for the weighting option in the original outline. The unweighted group-average procedure stabilizes on these data because its alignment never changes. The unweighted convergence question remains open here. Corpet's profile-based scheme uses a different alignment update \cite{Corpet,corpetcase}. The earlier study of Hogeweg and Hesper's parsimony question \cite{quartet} proves invariance of the first merge for fixed quartet alignments under weighting and studies the optimality of converged guides.
+
+\paragraph{Credits.}
+P.~Hogeweg and B.~Hesper posed the question and defined the weighting procedure. The-Anh Vu-Le directed the catalogue research. OpenAI Codex found the witness by exact search, wrote the argument, produced the verification and drafted the Lean statements. A distinct implementation reproduced the calculation. Lean compilation is deferred.
+
+\begin{thebibliography}{9}
+\bibitem{HH}
+P.~Hogeweg and B.~Hesper. The alignment of sets of sequences and the construction of phyletic trees: an integrated method. \emph{J. Mol. Evol.} 20, 175--186 (1984).
+\href{https://doi.org/10.1007/BF02257378}{doi:10.1007/BF02257378}.
+\bibitem{Fitch}
+W.~M.~Fitch. Toward defining the course of evolution: minimum change for a specific tree topology. \emph{Syst. Zool.} 20, 406--416 (1971).
+\href{https://doi.org/10.1093/sysbio/20.4.406}{doi:10.1093/sysbio/20.4.406}.
+\bibitem{Corpet}
+F.~Corpet. Multiple sequence alignment with hierarchical clustering. \emph{Nucleic Acids Res.} 16, 10881--10890 (1988).
+\href{https://doi.org/10.1093/nar/16.22.10881}{doi:10.1093/nar/16.22.10881}.
+\bibitem{quartet}
+Formal Phylogenetics. Parsimony of the Hogeweg--Hesper group-average guide. Draft, \texttt{hogeweg1984.2}; permanent revision
+\href{https://github.com/vltanh/phylogenetics-open-questions/tree/f1297b3bfc2cedddc8c07ef49c1a7b83b43e6ff7/answers/packages/hogeweg1984.2-guide-parsimony}{f1297b3bf}.
+\bibitem{corpetcase}
+Formal Phylogenetics. A robust two-cycle for Corpet's hierarchical alignment. Draft, \texttt{corpet1988.1}; permanent revision
+\href{https://github.com/vltanh/phylogenetics-open-questions/tree/f1297b3bfc2cedddc8c07ef49c1a7b83b43e6ff7/answers/packages/corpet1988.1-robust-two-cycle}{f1297b3bf}.
+\end{thebibliography}
+\end{document}

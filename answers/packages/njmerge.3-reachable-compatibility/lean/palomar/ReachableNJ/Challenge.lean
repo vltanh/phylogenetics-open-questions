@@ -130,6 +130,29 @@ def absorb (x : α) (p : ℕ) (l : α × Option ℕ) : α × Option ℕ :=
 
 end OccurrenceDefinitions
 
+section Subproblems
+variable {α ι : Type*} [DecidableEq α]
+
+/-- A quartet is required inside a subtree containing at least three of its labels. -/
+def Required (S : Finset α) (q : Quartet α) : Prop :=
+  (q 0 ∈ S ∧ q 1 ∈ S ∧ (q 2 ∈ S ∨ q 3 ∈ S)) ∨
+  (q 2 ∈ S ∧ q 3 ∈ S ∧ (q 0 ∈ S ∨ q 1 ∈ S))
+
+def Feasible (Q : ι → Quartet α) (S : Finset α) : Prop :=
+  ∃ t : Tree α, t.WellFormed ∧ t.leaves = S ∧ ∀ i, Required S (Q i) → t.Displays (Q i)
+
+def SplitOK (Q : ι → Quartet α) (A B : Finset α) : Prop :=
+  ∀ i, Required (A ∪ B) (Q i) →
+    Required A (Q i) ∨ Required B (Q i) ∨ Tree.Separates A (Q i) ∨ Tree.Separates B (Q i)
+
+def identify (x y z : α) := if z = y then x else z
+
+def Allowed (Q : ι → Quartet α) (S : Finset α) (x y : α) : Prop :=
+  ∃ t : Tree α, t.WellFormed ∧ t.leaves = S.erase y ∧
+    ∀ i, t.Displays (Quartet.map (identify x y) (Q i))
+
+end Subproblems
+
 end ReachableNJ
 
 namespace ReachableNJChallenge
@@ -166,6 +189,7 @@ section ScheduleTargets
 
 theorem strict_metric_realization {n : ℕ} (s : Schedule n) (hn : 4 ≤ n) :
     ∃ D : Matrix (Fin n), StrictMetric D ∧ Realizes s D ∧
+      (∀ i j, ∃ z : ℤ, D i j = (z : ℚ)) ∧
       (∀ i j, i ≠ j → 2 * (amplitude s : ℚ) + 1 ≤ D i j ∧
         D i j ≤ 4 * (amplitude s : ℚ) + 1) ∧
       amplitude s ≤ (8 * n) ^ steps s ∧ steps s ≤ n - 4 := by
@@ -203,7 +227,7 @@ theorem no_row_contains_both {m : ℕ} (taxon : ℕ → α) (s p : ℕ) (i : Fin
 theorem current_pair_tree {m : ℕ} (taxon : ℕ → α) (s : ℕ) (i j : Fin m)
     (hi : Quartet.Good (sourceProfile taxon i)) (hj : Quartet.Good (sourceProfile taxon j))
     (hs : Quartet.SideSeparated (sourceProfile taxon i) (sourceProfile taxon j)) :
-    ∃ t : Tree (α × Option ℕ), t.WellFormed ∧
+    ∃ t : ReachableNJ.Tree (α × Option ℕ), t.WellFormed ∧
       t.leaves = Quartet.taxa (currentProfile taxon s i) ∪
         Quartet.taxa (currentProfile taxon s j) ∧
       t.Displays (currentProfile taxon s i) ∧ t.Displays (currentProfile taxon s j) := by
@@ -215,5 +239,89 @@ theorem terminal_compatibility_iff {m : ℕ} (taxon : ℕ → α) :
   sorry
 
 end OccurrencesTargets
+
+section MainTargets
+variable {α β ι : Type*} [DecidableEq α] [DecidableEq β]
+
+theorem compatible_preimage [Fintype ι] (Q : ι → Quartet α) (f : α → β)
+    (h : Compatible (fun i => Quartet.map f (Q i))) : Compatible Q := by
+  sorry
+
+end MainTargets
+
+section MainTargets
+variable {α : Type*} [DecidableEq α]
+
+theorem initial_compatible {m : ℕ} (taxon : ℕ → α) (hm : 0 < m) :
+    Compatible (currentProfile (m := m) taxon 0) := by
+  sorry
+
+theorem compatible_prefix {m : ℕ} (taxon : ℕ → α) (s : ℕ)
+    (h : Compatible (sourceProfile (m := m) taxon)) :
+    Compatible (currentProfile (m := m) taxon s) := by
+  sorry
+
+theorem first_bad_update {m : ℕ} (taxon : ℕ → α) (hm : 0 < m) :
+    ¬Compatible (sourceProfile (m := m) taxon) ↔
+    ∃ p < 4 * m, ¬FirstOccurrence taxon p ∧
+      (∀ s ≤ p, Compatible (currentProfile (m := m) taxon s)) ∧
+      ¬Compatible (currentProfile (m := m) taxon (p+1)) := by
+  sorry
+
+end MainTargets
+
+section MainTargets
+variable {α ι : Type*} [DecidableEq α]
+
+theorem feasible_singleton (Q : ι → Quartet α) (h : ∀ i, Quartet.Good (Q i)) (x : α) :
+    Feasible Q {x} := by
+  sorry
+
+theorem feasible_split (Q : ι → Quartet α) (S : Finset α) (hs : 2 ≤ S.card) :
+    Feasible Q S ↔ ∃ A B : Finset α, A.Nonempty ∧ B.Nonempty ∧ Disjoint A B ∧
+      A ∪ B = S ∧ SplitOK Q A B ∧ Feasible Q A ∧ Feasible Q B := by
+  sorry
+
+theorem private_reduction (Q : ι → Quartet α) (S : Finset α) (q : Quartet α)
+    (hgood : Quartet.Good q) (hq : ∀ j, q j ∈ S)
+    (hrest : ∀ i j, Q i j ∈ S.erase (q 0)) :
+    (∃ t : ReachableNJ.Tree α, t.WellFormed ∧ t.leaves = S ∧ t.Displays q ∧ ∀ i, t.Displays (Q i)) ↔
+      Feasible Q (S.erase (q 0)) := by
+  sorry
+
+theorem exact_progress (Q : ι → Quartet α) (S : Finset α)
+    (hg : ∀ i, Quartet.Good (Q i)) (hm : ∀ i j, Q i j ∈ S)
+    (hn : 2 ≤ S.card) (hf : Feasible Q S) :
+    ∃ x ∈ S, ∃ y ∈ S, x ≠ y ∧ Allowed Q S x y := by
+  sorry
+
+theorem exact_lift (Q : ι → Quartet α) (S : Finset α) (x y : α)
+    (hx : x ∈ S) (hne : x ≠ y) (hm : ∀ i j, Q i j ∈ S)
+    (ha : Allowed Q S x y) : Feasible Q S := by
+  sorry
+
+end MainTargets
+
+section MainTargets
+variable {α ι : Type*} [DecidableEq α]
+
+theorem compatible_feasible [Fintype ι] (Q : ι → Quartet α) :
+    Compatible Q ↔ Feasible Q (profileTaxa Q) := by
+  sorry
+
+end MainTargets
+
+section MainTargets
+variable {α : Type*} [DecidableEq α]
+
+theorem collapsed_side (t : ReachableNJ.Tree α) (q : Quartet α) (h : q 0 = q 1)
+    (hm : q 0 ∈ t.leaves) (h2 : q 2 ≠ q 0) (h3 : q 3 ≠ q 0) : t.Displays q := by
+  sorry
+
+theorem collapsed_conflict (t : ReachableNJ.Tree α) (q : Quartet α) (h : q 0 = q 2) :
+    ¬ t.Displays q := by
+  sorry
+
+end MainTargets
 
 end ReachableNJChallenge

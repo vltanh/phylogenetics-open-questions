@@ -77,6 +77,6 @@ theorem jc_gap_comparisons (x y z : ℝ) :
   obtain ⟨hL,hU⟩ := jc_gap_scaling x y z
   rw [hL,hU]
   have h : (0 : ℝ) < 3/2 := by norm_num
-  exact ⟨mul_lt_mul_left h, mul_lt_mul_left h, mul_left_cancel_iff_of_pos h⟩
+  exact ⟨mul_lt_mul_iff_right₀ h, mul_lt_mul_iff_right₀ h, mul_left_cancel_iff_of_pos h⟩
 
 end FourCycleCalibration

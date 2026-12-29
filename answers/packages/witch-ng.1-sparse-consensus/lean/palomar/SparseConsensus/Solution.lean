@@ -1,6 +1,8 @@
 import SparseConsensus.Main
 
-/-! Uncompiled proof draft for the independent Challenge statements. -/
+/-! Proofs of the independent Challenge statements. -/
+
+open scoped Classical
 
 namespace SparseConsensusChallenge
 

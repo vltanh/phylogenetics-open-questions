@@ -21,6 +21,8 @@ TARGETS = [
     'bestMerge_exact', 'bestMerge_canonical', 'profileMerge_exact',
     'within_left_events', 'within_right_events',
 ]
+# These lemmas justify the indices in the shared pair embeddings.
+MODEL_LEMMAS = {'castAddPairOrder', 'natAddPairOrder'}
 # These construction helpers are not part of any target's statement and may
 # depend on proved helper lemmas; the independent Challenge does not expose them.
 OMIT_DEFS = {'optimalMemory', 'pairSigmaEquiv'}
@@ -48,7 +50,7 @@ def generated():
     defs=[]
     for module,text in texts.items():
         for kind,name,block in declarations(text):
-            if kind=='theorem':
+            if kind=='theorem' and name not in MODEL_LEMMAS:
                 found[name]=block
             elif name not in OMIT_DEFS:
                 defs.append(block)

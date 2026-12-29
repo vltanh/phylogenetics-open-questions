@@ -1,8 +1,7 @@
 import CertifiedSelection.Defs
 
 /-!
-Mathematically audited Lean draft. No compilation is claimed. The independent
-Challenge repeats all definitions and every exported statement word for word.
+Envelope bounds, nested training and the best-first selection rule.
 -/
 
 namespace CertifiedSelection
@@ -27,14 +26,14 @@ private theorem path_mono {E : Type*} (f g : E → ℝ)
 
 -- BEGIN EXPORTED THEOREMS
 
-/-- Paper Theorem 1: every nonnegative finite path sum is coefficient-monotone. -/
+/-- Paper Theorem 1, every nonnegative finite path sum is coefficient-monotone. -/
 theorem path_mass_monotone :
     ∀ {E : Type*} (paths : Finset (List E)) (f g : E → ℝ),
       (∀ e, 0 ≤ f e) → (∀ e, f e ≤ g e) → pathMass paths f ≤ pathMass paths g := by
   intro E paths f g hf hfg
   exact Finset.sum_le_sum (fun p _ => path_mono f g hf hfg p)
 
-/-- Paper Theorem 2(a): an envelope dominates every candidate below it. -/
+/-- Paper Theorem 2(a), an envelope dominates every candidate below it. -/
 theorem envelope_sound :
     ∀ {E : Type*} (paths : Finset (List E)) (f : ℕ → E → ℝ)
       (tree : IndexTree) (h : ℕ),
@@ -60,7 +59,7 @@ theorem envelope_sound :
         · exact le_trans (ihb j hb) (le_max_right _ _)
   exact helper tree h hm
 
-/-- Paper Theorem 2(b): optimistic score/identifier bounds preserve exact tie order. -/
+/-- Paper Theorem 2(b), optimistic score/identifier bounds preserve exact tie order. -/
 theorem optimistic_rank_sound :
     ∀ (s : ℕ → ℝ) (i j least : ℕ) (upper : ℝ),
       s j ≤ upper → least ≤ j → BeforeBound (s i) upper i least → RankedBefore s i j := by
@@ -71,7 +70,7 @@ theorem optimistic_rank_sound :
     · exact Or.inl (by simpa [heq] using hstrict)
     · exact Or.inr ⟨hequal.trans heq, le_trans hi hid⟩
 
-/-- Paper Theorem 2(b): the stored minimum identifier is a valid descendant bound. -/
+/-- Paper Theorem 2(b), the stored minimum identifier is a valid descendant bound. -/
 theorem minimum_id_lower :
     ∀ (tree : IndexTree) (h : ℕ), h ∈ members tree → minimumId tree ≤ h := by
   intro tree
@@ -88,21 +87,21 @@ theorem minimum_id_lower :
       · exact le_trans (min_le_left _ _) (iha h ha)
       · exact le_trans (min_le_right _ _) (ihb h hb)
 
-/-- Paper Theorem 2(c): a certified frontier suffices for exact top-k selection. -/
+/-- Paper Theorem 2(c), a certified frontier suffices for exact top-k selection. -/
 theorem top_k_certificate :
-    ∀ (universe selected : Finset ℕ) (s : ℕ → ℝ) (k : ℕ)
+    ∀ (candidates selected : Finset ℕ) (s : ℕ → ℝ) (k : ℕ)
       (upper : ℕ → ℝ) (least : ℕ → ℕ),
-      selected ⊆ universe → selected.card = k →
-      (∀ j ∈ universe, j ∉ selected → s j ≤ upper j ∧ least j ≤ j) →
-      (∀ i ∈ selected, ∀ j ∈ universe, j ∉ selected →
-        BeforeBound (s i) (upper j) i (least j)) → TopK universe selected s k := by
-  intro universe selected s k upper least hsub hcard hbound hcut
+      selected ⊆ candidates → selected.card = k →
+      (∀ j ∈ candidates, j ∉ selected → s j ≤ upper j ∧ least j ≤ j) →
+      (∀ i ∈ selected, ∀ j ∈ candidates, j ∉ selected →
+        BeforeBound (s i) (upper j) i (least j)) → TopK candidates selected s k := by
+  intro candidates selected s k upper least hsub hcard hbound hcut
   refine ⟨hsub, hcard, ?_⟩
   intro i hi j hj hnot
   exact optimistic_rank_sound s i j (least j) (upper j)
     (hbound j hj hnot).1 (hbound j hj hnot).2 (hcut i hi j hj hnot)
 
-/-- Paper Theorem 3: the ensemble normalization does not change consensus rankings. -/
+/-- Paper Theorem 3, the ensemble normalization does not change consensus rankings. -/
 theorem normalization_cancels :
     ∀ {E : Type*} (selected : Finset ℕ) (mass : ℕ → ℝ)
       (count : ℕ → E → ℝ) (Z : ℝ) (A B : Finset E),
@@ -113,7 +112,7 @@ theorem normalization_cancels :
   simp only [normalizedObjective, consensusObjective, ← Finset.sum_div]
   exact div_le_div_iff_of_pos_right hZ
 
-/-- Paper Lemma 4: actual two-site training rows yield the displayed counts. -/
+/-- Paper Lemma 4, actual two-site training rows yield the displayed counts. -/
 theorem training_counts :
     motifCounts rowsA1 = ⟨20, 15, 15⟩ ∧
     motifCounts rowsA2 = ⟨20, 9, 1⟩ ∧
@@ -123,7 +122,7 @@ theorem training_counts :
     motifCounts rowsRoot = ⟨80, 42, 38⟩ := by
   decide
 
-/-- Paper Lemma 5: the seven scores include their actual training-set size factors. -/
+/-- Paper Lemma 5, the seven scores include their actual training-set size factors. -/
 theorem training_score_formulas :
     ∀ t : ℕ,
       trainedScore (motifCounts rowsRoot) t = rootScore t ∧
@@ -169,7 +168,7 @@ private theorem scaled_power_strict {n m a b : ℝ} (t : ℕ)
 
 -- BEGIN EXPORTED THEOREMS
 
-/-- Paper Lemma 6(a): every visible nonhidden score is smaller than the root. -/
+/-- Paper Lemma 6(a), every visible nonhidden score is smaller than the root. -/
 theorem root_dominates_visible :
     ∀ t : ℕ, leftScore t < rootScore t ∧ rightScore t < rootScore t ∧
       rightLeafScore t < rootScore t ∧ otherLeftScore t < rootScore t := by
@@ -186,14 +185,14 @@ theorem root_dominates_visible :
   · exact scaled_power_strict t (by norm_num) (by norm_num) (by norm_num)
       (by norm_num) (by norm_num)
 
-/-- Paper Lemma 6(b): the wrong branch has a strictly larger adjusted score. -/
+/-- Paper Lemma 6(b), the wrong branch has a strictly larger adjusted score. -/
 theorem right_branch_preferred :
     ∀ t : ℕ, 0 < t → leftScore t < rightScore t := by
   intro t ht
   exact mul_lt_mul_of_pos_left (power_strict (by norm_num : 0 ≤ (425 / 1936 : ℝ))
     (by norm_num : (425 / 1936 : ℝ) < 437 / 1936) t ht) (by norm_num)
 
-/-- Paper Lemma 6(c): the hidden profile beats the root for t≥3. -/
+/-- Paper Lemma 6(c), the hidden profile beats the root for t≥3. -/
 theorem hidden_beats_root :
     ∀ t : ℕ, 3 ≤ t → rootScore t < hiddenScore t := by
   have h : ∀ d : ℕ, rootScore (3 + d) < hiddenScore (3 + d) := by
@@ -217,7 +216,7 @@ theorem hidden_beats_root :
   obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le ht
   exact h d
 
-/-- Paper Theorem 7: both stated greedy rules return the strictly suboptimal root. -/
+/-- Paper Theorem 7, both stated greedy rules return the strictly suboptimal root. -/
 theorem strict_greedy_failure :
     ∀ t : ℕ, 3 ≤ t →
       earlyStopScore t = rootScore t ∧ hierarchicalScore t = rootScore t ∧
@@ -246,7 +245,7 @@ theorem greedy_ratio :
         rw [mul_pow]
         ring
 
-/-- Paper Lemma 8: replication preserves the strict first decision. -/
+/-- Paper Lemma 8, replication preserves the strict first decision. -/
 theorem replicated_branch_preferred :
     ∀ k t : ℕ, 0 < k → 0 < t →
       (40 * (k : ℝ)) * replicatedLeftBase k ^ t <
@@ -261,7 +260,7 @@ theorem replicated_branch_preferred :
   have ha : 0 ≤ replicatedLeftBase k := by dsimp [replicatedLeftBase]; positivity
   exact mul_lt_mul_of_pos_left (power_strict ha hbase t ht) (by positivity)
 
-/-- Paper Lemma 9: a balanced pair of query probabilities has product at most 1/4. -/
+/-- Paper Lemma 9, a balanced pair of query probabilities has product at most 1/4. -/
 theorem pair_probability_bound :
     ∀ p q : ℝ, 0 ≤ p → 0 ≤ q → p + q ≤ 1 → p * q ≤ 1 / 4 := by
   intro p q hp hq hsum
@@ -270,7 +269,7 @@ theorem pair_probability_bound :
     nlinarith [mul_nonneg hs0 (sub_nonneg.mpr hsum)]
   nlinarith [sq_nonneg (p - q)]
 
-/-- Paper Lemma 10: all visible models in the replicated family obey this bound. -/
+/-- Paper Lemma 10, all visible models in the replicated family obey this bound. -/
 theorem visible_score_bound :
     ∀ (k t : ℕ) (n p q : ℝ), 0 ≤ n → n ≤ 80 * (k : ℝ) →
       0 ≤ p → 0 ≤ q → p + q ≤ 1 →
@@ -285,33 +284,15 @@ theorem visible_score_bound :
 
 -- END EXPORTED THEOREMS
 
-private theorem growth_bound (t : ℕ) :
-    1 + (7 / 9 : ℝ) * (t : ℝ) ≤ (16 / 9 : ℝ) ^ t := by
-  induction t with
-  | zero => norm_num
-  | succ t ih =>
-      rw [pow_succ]
-      have ht : 0 ≤ (t : ℝ) := Nat.cast_nonneg t
-      have hmul := mul_le_mul_of_nonneg_right ih (by norm_num : 0 ≤ (16 / 9 : ℝ))
-      push_cast
-      nlinarith
-
 -- BEGIN EXPORTED THEOREMS
 
-/-- Paper Theorem 11: the scalar length bound used in the concrete family theorem.
-The required visible-score bound is established for the actual recursive search
-trace in Theorem 13(b), rather than assumed there. -/
+/-- Paper Theorem 11, the exact scalar comparison for the visible envelope. -/
 theorem fixed_k_loss_bound :
-    ∀ (k R t : ℕ) (visible : ℝ), 0 < k → 0 < R → 6 * k * R ≤ t →
+    ∀ (k R t : ℕ) (visible : ℝ), 0 < R → 4 * (k : ℝ) * R < (16 / 9 : ℝ) ^ t →
       visible ≤ 80 * (k : ℝ) * (1 / 4 : ℝ) ^ t →
       (R : ℝ) * visible < hiddenScore t := by
-  intro k R t visible hk hR ht hv
-  have hkR : 0 < (k : ℝ) := by exact_mod_cast hk
+  intro k R t visible hR hlarge hv
   have hRR : 0 < (R : ℝ) := by exact_mod_cast hR
-  have htR : 6 * (k : ℝ) * (R : ℝ) ≤ (t : ℝ) := by exact_mod_cast ht
-  have hgrowth := growth_bound t
-  have hkr : 0 < (k : ℝ) * (R : ℝ) := mul_pos hkR hRR
-  have hlarge : 4 * (k : ℝ) * (R : ℝ) < (16 / 9 : ℝ) ^ t := by nlinarith
   have hquarter : 0 < (1 / 4 : ℝ) ^ t := by positivity
   have hscaled := mul_lt_mul_of_pos_right hlarge hquarter
   have hprod : (16 / 9 : ℝ) ^ t * (1 / 4 : ℝ) ^ t = (4 / 9 : ℝ) ^ t := by
@@ -409,9 +390,9 @@ private theorem right_balanced_bounded (shape : CopyShape) :
   · subst c
     rw [(family_aggregates shape).2.1]
     constructor <;> dsimp [balancedCounts] <;> omega
-  · rcases copied_balanced_bounded ⟨20, 9, 11⟩ (by decide) shape c hm with ⟨hb, hs⟩
+  · rcases copied_balanced_bounded ⟨20, 9, 11⟩ (by norm_num [balancedCounts]) shape c hm with ⟨hb, hs⟩
     exact ⟨hb, by dsimp at hs; omega⟩
-  · rcases copied_balanced_bounded ⟨20, 9, 11⟩ (by decide) shape c hm with ⟨hb, hs⟩
+  · rcases copied_balanced_bounded ⟨20, 9, 11⟩ (by norm_num [balancedCounts]) shape c hm with ⟨hb, hs⟩
     exact ⟨hb, by dsimp at hs; omega⟩
 
 private theorem family_child_scores (shape : CopyShape) (t : ℕ) :
@@ -443,7 +424,7 @@ private theorem family_visible_counts (shape : CopyShape) (t : ℕ) (ht : 0 < t)
           trainedScore (aggregate (replicatedRight shape)) t
         then greedyVisited t (replicatedRight shape)
         else greedyVisited t (replicatedLeft shape))) at hm
-  rw [if_pos hchoose] at hm
+  rw [ite_eq_left hchoose] at hm
   rcases List.mem_append.mp hm with hhead | htail
   · have hcases : c = aggregate (replicatedFamily shape) ∨
         c = aggregate (replicatedLeft shape) ∨ c = aggregate (replicatedRight shape) := by
@@ -494,7 +475,7 @@ private theorem copied_leaf_eq (base : Counts) (shape : CopyShape) :
 
 -- BEGIN EXPORTED THEOREMS
 
-/-- Paper Lemma 12: EarlyStop can only remove comparisons from the full greedy trace. -/
+/-- Paper Lemma 12, EarlyStop can only remove comparisons from the full greedy trace. -/
 theorem early_trace_subset :
     ∀ (tree : TrainingTree) (t : ℕ) (incumbent : ℝ) (c : Counts),
       c ∈ earlyVisited t incumbent tree → c ∈ greedyVisited t tree := by
@@ -509,7 +490,7 @@ theorem early_trace_subset :
           or_false] at hc ⊢ <;>
         aesop
 
-/-- Paper Theorem 13(a): every positive copy count has a binary-tree realization. -/
+/-- Paper Theorem 13(a), every positive copy count has a binary-tree realization. -/
 theorem copies_realize :
     ∀ k : ℕ, 0 < k → ∃ shape : CopyShape, copies shape = k := by
   intro k
@@ -524,25 +505,31 @@ theorem copies_realize :
         refine ⟨.fork .leaf shape, ?_⟩
         simp [copies, hs, Nat.add_comm]
 
-/-- Paper Theorem 13(b): concrete recursive training trees defeat every fixed k.
+/-- Paper Theorem 13(b), concrete recursive training trees defeat every fixed k.
 The hidden list has k distinct leaf occurrences in the A1 subtree. Every such
 occurrence is a fitted model on its own twenty-row subset. Its count vector and
 score agree with A1, although the row identities are separate. -/
 theorem replicated_tree_failure :
-    ∀ (shape : CopyShape) (R t : ℕ), 0 < R → 6 * copies shape * R ≤ t →
+    ∀ (shape : CopyShape) (R t : ℕ), 0 < R →
+      4 * (copies shape : ℝ) * R < (16 / 9 : ℝ) ^ t →
       (leafModels (copiedBlock ⟨20, 15, 15⟩ shape)).length = copies shape ∧
       (∀ c ∈ leafModels (copiedBlock ⟨20, 15, 15⟩ shape), trainedScore c t = hiddenScore t) ∧
       (∀ c ∈ greedyVisited t (replicatedFamily shape), (R : ℝ) * trainedScore c t < hiddenScore t) ∧
       (∀ c ∈ earlyVisited t 0 (replicatedFamily shape), (R : ℝ) * trainedScore c t < hiddenScore t) := by
   intro shape R t hR ht
   have hk := copies_pos shape
-  have htpos : 0 < t := lt_of_lt_of_le
-    (Nat.mul_pos (Nat.mul_pos (by decide : 0 < 6) hk) hR) ht
+  have htpos : 0 < t := by
+    by_contra! h
+    have hz : t = 0 := by omega
+    rw [hz,pow_zero] at ht
+    have hk' : (1 : ℝ) ≤ copies shape := by exact_mod_cast hk
+    have hR' : (1 : ℝ) ≤ R := by exact_mod_cast hR
+    nlinarith
   have hgreedy : ∀ c ∈ greedyVisited t (replicatedFamily shape),
       (R : ℝ) * trainedScore c t < hiddenScore t := by
     intro c hc
     rcases family_visible_counts shape t htpos c hc with ⟨hb, hs⟩
-    exact fixed_k_loss_bound (copies shape) R t (trainedScore c t) hk hR ht
+    exact fixed_k_loss_bound (copies shape) R t (trainedScore c t) hR ht
       (balanced_trained_bound (copies shape) t c hb hs)
   refine ⟨copied_leaf_count ⟨20, 15, 15⟩ shape, ?_, hgreedy, ?_⟩
   · intro c hc
@@ -552,5 +539,86 @@ theorem replicated_tree_failure :
     exact hgreedy c (early_trace_subset (replicatedFamily shape) t 0 c hc)
 
 -- END EXPORTED THEOREMS
+
+private theorem member_length (a : IndexTree) : 0 < (members a).length := by
+  induction a with
+  | leaf i => simp [members]
+  | fork l r hl hr => simp only [members, List.length_append]; omega
+
+private theorem covered_cons (j : ℕ) (a : IndexTree) (q : List IndexTree) :
+    Covered j (a :: q) ↔ j ∈ members a ∨ Covered j q := by
+  simp [Covered]
+
+theorem search_invariant :
+    ∀ {E : Type*} (paths : Finset (List E)) (f : ℕ → E → ℝ) (root : IndexTree)
+      (q : List IndexTree) (S : Finset ℕ) (n b : ℕ),
+      (∀ i e, 0 ≤ f i e) → Search paths f root q S n b →
+      TopK (members root).toFinset S (fun i => pathMass paths (f i)) n ∧
+      (∀ j, j ∈ members root ↔ j ∈ S ∨ Covered j q) ∧
+      b + remainingForks q = (members root).length - 1 := by
+  intro E paths f root q S n b hf h
+  induction h with
+  | start =>
+    simp [TopK, Covered, remainingForks]
+  | @permute q r S n b h hp ih =>
+    refine ⟨ih.1, fun j => ?_, ?_⟩
+    · rw [ih.2.1 j]
+      simp only [Covered,hp.mem_iff]
+    · unfold remainingForks at *
+      rw [← (hp.map (fun a => (members a).length - 1)).sum_eq]
+      exact ih.2.2
+  | @expand a c q S n b h ih =>
+    refine ⟨ih.1, fun j => ?_, ?_⟩
+    · rw [ih.2.1 j]
+      simp only [covered_cons, members, List.mem_append, or_assoc]
+    · have ha := member_length a
+      have hc := member_length c
+      have he := ih.2.2
+      simp only [remainingForks,List.map_cons,List.sum_cons,members,List.length_append] at he ⊢
+      omega
+  | @emit i q S n b h hn hbest ih =>
+    obtain ⟨⟨hs,hcard,hrank⟩,hc,he⟩ := ih
+    have hcov (j) : j ∈ members root ↔ j ∈ S ∨ j = i ∨ Covered j q := by
+      simpa only [covered_cons,members,List.mem_singleton] using hc j
+    have hi : i ∈ (members root).toFinset := List.mem_toFinset.mpr
+      ((hcov i).mpr (Or.inr (Or.inl rfl)))
+    refine ⟨⟨Finset.insert_subset hi hs, by rw [Finset.card_insert_of_notMem hn, hcard], ?_⟩,
+      ?_, ?_⟩
+    · intro u hu j hj ho
+      have hjs : j ∉ S := fun hj' => ho (Finset.mem_insert_of_mem hj')
+      have hji : j ≠ i := fun heq => ho (Finset.mem_insert.mpr (Or.inl heq))
+      rcases Finset.mem_insert.mp hu with rfl | hu
+      · obtain ⟨a,ha,hm⟩ := ((hcov j).mp (List.mem_toFinset.mp hj)).resolve_left hjs
+          |>.resolve_left hji
+        exact optimistic_rank_sound _ _ _ _ _ (envelope_sound paths f a j hf hm)
+          (minimum_id_lower a j hm) (hbest a ha)
+      · exact hrank _ hu j hj hjs
+    · intro j
+      rw [hcov j, Finset.mem_insert]
+      tauto
+    · simpa [remainingForks,members] using he
+
+theorem search_cost :
+    ∀ {E : Type*} (paths : Finset (List E)) (f : ℕ → E → ℝ) (root : IndexTree)
+      (q : List IndexTree) (S : Finset ℕ) (n b : ℕ),
+      (∀ i e, 0 ≤ f i e) → Search paths f root q S n b →
+      1 + 2*b ≤ 2 * (members root).length - 1 := by
+  intro E paths f root q S n b hf h
+  have he := (search_invariant paths f root q S n b hf h).2.2
+  have hp := member_length root
+  omega
+
+theorem short_threshold :
+    ∀ (k R t : ℕ), 2 * (Nat.log 2 (4*k*R) + 1) ≤ t →
+      4 * (k : ℝ) * R < (16 / 9 : ℝ) ^ t := by
+  intro k R t ht
+  have h : 4*k*R < 2 ^ (Nat.log 2 (4*k*R) + 1) := Nat.lt_pow_succ_log_self (by decide) _
+  calc
+    _ < (2 : ℝ) ^ (Nat.log 2 (4*k*R) + 1) := by exact_mod_cast h
+    _ ≤ ((16 / 9 : ℝ) ^ 2) ^ (Nat.log 2 (4*k*R) + 1) :=
+      pow_le_pow_left₀ (by norm_num) (by norm_num) _
+    _ ≤ _ := by
+      rw [← pow_mul]
+      exact pow_le_pow_right₀ (by norm_num) ht
 
 end CertifiedSelection

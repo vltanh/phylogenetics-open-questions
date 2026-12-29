@@ -2,7 +2,7 @@ import Mathlib
 
 /-!
 Concrete unit-fragment alignment model for the DIALIGN anchor reduction.
-Source-reviewed draft; this project has deliberately not been compiled.
+
 The graph, residues, actual sequence lists, and acceptance scans are all defined here.
 There are no custom axioms.  `noncomputable` supplies classical decisions and finite enumeration.
 -/
@@ -61,7 +61,7 @@ def vertexFragment {G : Graph V} (v : V) : Fragment G := (.left v, .right v)
 def Anchors (G : Graph V) : Set (Fragment G) :=
   {f | ∃ e, f = anchorLeft e ∨ f = anchorRight e}
 
-/-- The mandatory prefix anchors together with the vertex candidates indexed by S. -/
+/-- The mandatory pre anchors together with the vertex candidates indexed by S. -/
 def closed {G : Graph V} (S : Set V) : Set (Fragment G) :=
   {f | f ∈ Anchors G ∨ ∃ v, v ∈ S ∧ f = vertexFragment v}
 
@@ -111,7 +111,7 @@ noncomputable def independentScan (G : Graph V) : List V → Set V → Set V
   | [], S => S
   | v :: vs, S => independentScan G vs (independentStep G S v)
 
-/-- A finite, explicitly enumerated prefix, with both copying anchors per incidence. -/
+/-- A finite, explicitly enumerated pre, with both copying anchors per incidence. -/
 def anchorsOf {G : Graph V} : List (Incidence G) → List (Fragment G)
   | [] => []
   | e :: es => anchorLeft e :: anchorRight e :: anchorsOf es

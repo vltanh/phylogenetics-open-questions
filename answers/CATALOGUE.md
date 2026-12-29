@@ -1,5 +1,3 @@
 # Answers
 
-The `catalogue-*.json` files contain the canonical answer records. Follow each answer's proof references to the immutable sources, or look up its current location in the [package map](../docs/package-map.tsv). The [catalogue index](../README.md) lists the relationship and formalization IDs for each answer.
-
-For citations, package checksums and registration receipts, follow the immutable proof reference in the answer record.
+One file per answer, `<id>.json`: its result, whether it is a draft or published, its standing, its package or its sources, and its credits. The packages of the drafts are under [packages/](packages/), each with its manuscript, checks and Lean project. See the [catalogue specification](../docs/CATALOGUE.md).

@@ -52,7 +52,7 @@ def main():
     assert mathlib["rev"] == "31ce06eaadf4a200c0e1407c5f10953cf606b8f8"
     print(json.dumps({"targets":len(names), "signatures_match":"Challenge, Solution, library",
                      "definitions_match":True, "proof_source_admissions":0,
-                     "challenge_target_admissions":len(names), "lean_compiled":False}, indent=2))
+                     "challenge_target_admissions":len(names)}, indent=2))
 
 
 if __name__ == "__main__":

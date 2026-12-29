@@ -1,0 +1,77 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[margin=1.05in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\MP}{\mathrm{MP}}
+\newcommand{\pr}{\mathbb{P}}
+\title{Tie breaking changes the admissibility of maximum parsimony}
+\author{Formal Phylogenetics research draft\\\small Mathematical argument and manuscript prepared with OpenAI Codex}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Two customary ways to return one most-parsimonious tree have opposite decision-theoretic behavior. In the stationary symmetric Poisson model, any fixed priority order on topologies yields an admissible rule for every finite experiment. Every rule giving positive probability to each minimizer, including uniform random selection, is inadmissible for every alphabet of at least two states, every taxon set of size at least five and every alignment length of at least sixteen. A signed statistic supported on parsimony ties transfers decision probability between two trees. Its expected value is the square of a determinant of restricted site probabilities, times a positive factor.
+\end{abstract}
+
+\section{Experiment and question}
+Steel's problem [SC3, pp.~5--6] asks whether another tree reconstruction method can weakly increase the probability of recovering the true topology at every fully resolved tree and every vector of strictly positive finite branch lengths, with strict gain somewhere \cite{steel}. Take the trees to be unrooted, binary and leaf-labelled. For fixed $n\ge3$, $k\ge1$, and alphabet size $r\ge2$, the experiment draws $k$ independent sites on the same parameter $(T,\lambda)$. The root is uniform and the off-diagonal transition probability on edge $e$ is $p_e\in(0,1/r)$, with stay probability $1-(r-1)p_e$. The symmetric Poisson process has $p_e=(1-\exp(-c_r\lambda_e))/r$ for a positive rate constant $c_r$, so this is exactly the stated length domain for the symmetric binary and Jukes--Cantor models. The expected correctness of a randomized decision rule $D$ is $\sum_x P_{T,\lambda}(x)D(T\mid x)$.
+
+The parsimony score $s_T(x)$ sums, over sites, the minimum number of changed edges in any extension to the internal vertices. Steel does not specify how the method returns a single tree when several minimize this score. We treat fixed priority and uniform random selection separately, allowing randomized competitors in both cases. Our second result also supplies a dominating method when experiment size may vary: use it on the sizes below and use the original rule elsewhere. For a separately fixed smaller experiment it gives no classification.
+
+\section{A priority order}
+\begin{theorem}\label{th:prior}
+Fix a total priority order on the unrooted binary trees on $n$ labelled leaves. The rule that returns the first minimum-score tree is admissible for every $n,k,r$ in the domain above.
+\end{theorem}
+\begin{proof}
+Write $E=2n-3$. When all off-diagonal probabilities equal $p<1/(2r)$, there are constants $a,b>0$ depending only on $(n,k,r)$ with
+\[
+ a p^{s_T(x)}\ \le\ P_{T,p}(x)\ \le\ b p^{s_T(x)} .
+\]
+Indeed, a fixed optimal extension of each site contributes at least $r^{-k}2^{-kE}p^{s_T(x)}$ to the product likelihood. At most $r^{(n-2)k}$ extensions contribute, each at most $r^{-k}p^{s_T(x)}$. These bounds use one common branch vector shared across sites. Choose prior weights $w_1,\ldots,w_m>0$ in priority order with each adjacent ratio $w_i/w_{i+1}>b/a$. Choose $p>0$ small enough that $p<1/(2r)$ and $w_1 b p < w_m a$. The strict posterior maximizer of $w_i P_{T_i,p}(x)$ is the first score minimizer, for every $x$. After normalizing the weights, this is a prior on permitted parameter points. Any rule differing at even one alignment puts positive probability on a strictly worse action there and has strictly smaller integrated correctness. A rule weakly better everywhere would have at least the same integrated correctness. Hence it must agree at every alignment.
+\end{proof}
+
+\section{A transfer on tied alignments}
+Choose a recipient topology $A$. Every unrooted binary tree on at least five leaves has a cherry $H=(a,b)$: otherwise the $n$ leaves have distinct neighbors among just $n-2$ internal vertices. The neighbor $u$ of the cherry ancestor outside $H$ cannot have two leaf children because $n\ge5$. Choose a nonpendant edge $uv$ away from $H$. The other branch at $u$ leads to a clade $C$; the two branches at $v$ lead to clades $D,E$. Thus $A$ has skeleton $HC\mid DE$. Interchanging $C$ and $D$ yields the donor $B$ with skeleton $HD\mid CE$. Clades may be single leaves. On a special column indexed by a row $(h,j)$ and column $(i,l)$ from $\{0,1\}^2$, put states $(h,1-h,i,j,l)$ on $(a,b,C,D,E)$, constant throughout each clade. The anchor character has state $1$ on $a,b$ and $0$ elsewhere.
+
+\begin{lemma}\label{lem:mp}
+After $k-8\ge8$ anchor characters followed by eight arbitrary special columns, both $A$ and $B$ are most parsimonious.
+\end{lemma}
+\begin{proof}
+On a cherry-displaying five-leaf tree, one change inside $H$ is necessary for every special column. Conditional on the state at the vertex where $H$ attaches, the cherry and its attachment edge cost exactly one when that state is binary: give the cherry ancestor the attachment state. The three remaining observed states can be joined with zero changes if constant and one otherwise, by extending on their three-leaf subtree, assigning intermediate vertices on subdivided edges without additional cost. Conversely this three-leaf subtree and the two pendant cherry edges give disjoint lower bounds. For $A$ and $B$, extend an optimal five-leaf assignment by giving every vertex of each attached clade its representative's state; this adds no change. Conversely, restricting any full-tree assignment to representative leaves and contracting degree-two paths cannot increase its score. Thus replacing the representatives by homogeneous clades preserves the optimum of one or two changes. Every competitor displaying the full $a,b$ cherry has at least this score by restriction to $a,b$ and one representative from each of $C,D,E$ (contracting paths cannot increase a minimum change count). All cherry-displaying trees incur exactly one change per anchor. A competitor without the cherry incurs at least two per anchor, since a one-change extension would display the split $ab\mid\mathrm{rest}$. It can save at most one per special column, since each contains both states. The eight or more anchors cover the possible saving.
+\end{proof}
+
+For a single site on a parameter point, let $M_{(h,j),(i,l)}$ be the joint probability of this exact special column, without conditioning. Use lexicographic ordering of the two bits on each side.
+\begin{lemma}\label{lem:det}
+$\det M$ vanishes for every branch vector on $B$. It is nonzero at some strictly positive finite branch vector on $A$.
+\end{lemma}
+\begin{proof}
+On $B$ root at the endpoint of the central split on the $Hd$ side. Conditional on the root state $s$, row and column observations have independent likelihoods. Consequently $M$ is a weighted sum of outer products $u_s v_s^\top$. All states except $0,1$ give the same conditional row vector and the same conditional column vector: a permutation interchanging two unused states preserves every observed entry and every transition probability. At most three distinct outer products remain, so the rank is at most three; for $r=2$ there are only two.
+
+On $A$, evaluate at a boundary point first. Set all transitions to the identity except the central edge, whose off-diagonal probability is any $t\in(0,1/r)$, and the pendant edge to $b$, whose output is uniform independent of its input. The state at $a$ agrees with every state in $C$, and all states in $D$ and $E$ agree. The four diagonal entries of $M$ are $r^{-2}P_t(h,j)>0$, and the off-diagonal entries vanish. The determinant is a polynomial in the edge probabilities, so parameters strictly inside the permissible intervals, arbitrarily close to this boundary point, still have nonzero determinant.
+\end{proof}
+
+\begin{theorem}\label{th:unif}
+For each $r\ge2$, $n\ge5$ and $k\ge16$, any rule supported on the most-parsimonious trees and giving each minimizer positive probability is inadmissible. One competitor weakly improves correctness everywhere and improves it strictly on an open dense set of branch vectors for each topology.
+\end{theorem}
+\begin{proof}
+In a block of four consecutive sites define $Z$ as follows. List the four rows of $M$ in order. If the four observed columns are the entries of these four rows with column indices forming a permutation $\sigma$, let $Z=\mathrm{sgn}(\sigma)$. Otherwise let $Z=0$. Distinct entries of $M$ represent distinct observations, so this is a function on the data. By independence and the Leibniz formula, $\mathbb{E}Z=\det M$. Set $Y$ equal to the product of $Z$ on the last two disjoint blocks of four sites if all preceding sites are anchors, and zero otherwise. Thus
+\[
+ |Y|\le1,\qquad \mathbb E_{T,\lambda}Y
+   =P_{T,\lambda}(\text{anchor})^{k-8}(\det M)^2 .
+\]
+Let $\eta>0$ be half the smallest positive decision probability, which exists by finiteness. At every data set add $\eta Y$ to the probability of returning $A$ and subtract the same quantity from that of returning $B$. On the support of $Y$, both original probabilities are at least $2\eta$ by Lemma~\ref{lem:mp}. The adjusted vector remains a probability distribution, supported on parsimony minimizers. At $T=B$, the change in correctness is zero by Lemma~\ref{lem:det}. At $T=A$ it is nonnegative, and strictly positive at the interior witness since every column has positive probability. At every other topology it is zero. Construct this adjustment for each recipient $A$ in turn and average the resulting rules. Each summand has nonnegative gain everywhere. For each true tree the summand targeting it has positive gain wherever its determinant is nonzero. By Lemma~\ref{lem:det} this determinant is a nonzero real polynomial on the open parameter box, so its nonzero set is open dense. For uniform MP one may also average over permutations of leaves, sites and alphabet states; the baseline and model are invariant under these relabelings and the identity summand retains strict improvement.
+\end{proof}
+
+\paragraph{Prior results and scope.}
+Tuffley and Steel, Theorem~3 and Section~6.1 \cite{ts}, compare MP with maximized likelihood when branch parameters may vary by site. Fischer and Thatte, Proposition~3.4 and Theorem~3.5 \cite{ft}, bound the profiled small-change likelihood and its ordering in that model. Theorem~\ref{th:prior} uses a single fixed small positive probability on every edge and a prior that breaks every score tie in the prescribed order. Edge flattening rank bounds under Markov models are classical (e.g. Snyman, Fox and Bryant, Theorem~8 \cite{sfb}). Lemma~\ref{lem:det} proves the rank statements for the particular submatrix on tied data; a rank bound for a full flattening alone does not identify a working minor there. The signed two-block decision adjustment uses zero--one topology loss. The bound sixteen is sufficient. The paper does not classify smaller uniform-tie experiments, all other tie rules, or the separate maximum likelihood question in [SC3].
+
+\begin{thebibliography}{9}
+\bibitem{steel} M. Steel, \emph{Phylogenetics: Challenges and Conjectures}, problem [SC3], pp.~5--6. \href{https://www.math.canterbury.ac.nz/~m.steel/Non_UC/files/research/conjectures_updated.pdf}{Author's updated problem list}.
+\bibitem{ts} C. Tuffley and M. Steel, Links between maximum likelihood and maximum parsimony under a simple model of site substitution. \emph{Bull. Math. Biol.} 59 (1997), 581--607. \href{https://pubmed.ncbi.nlm.nih.gov/9172826/}{Publication}.
+\bibitem{ft} M. Fischer and B. Thatte, Revisiting an equivalence between maximum parsimony and maximum likelihood methods in phylogenetics. \href{https://arxiv.org/abs/0808.3609}{arXiv:0808.3609}, Prop.~3.4, Thm.~3.5.
+\bibitem{sfb} J. Snyman, C. Fox and D. Bryant, Parsimony and the rank of a flattening matrix. \emph{J. Math. Biol.} 86 (2023), 44. \href{https://doi.org/10.1007/s00285-023-01875-y}{Article}.
+\end{thebibliography}
+\end{document}

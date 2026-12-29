@@ -51,7 +51,7 @@ cd docs
 latexmk -pdf -interaction=nonstopmode -halt-on-error paper.tex
 ```
 
-Lean and Mathlib are pinned to `v4.37.0-rc1`. The comparator requires a host supporting bubblewrap and a compatible `nanoda_bin` on `PATH`. The [CI workflow](../../../.github/workflows/placement-theory.yml) supplies reproducible setup, pinning NanoDa to `8de7e0c4ed3052745a7f8725164efd9e76d84c56`, the revision selected by the Lean toolchain. The only `sorry` declarations are the unanswered Challenge targets; the Solution imports the proved library rather than the Challenge. No submission to Palomar has been made.
+Lean and Mathlib are pinned to `v4.37.0-rc1`. The comparator requires a host supporting bubblewrap and a compatible `nanoda_bin` on `PATH`. The [CI workflow](https://github.com/vltanh/phylogenetics-open-questions/blob/2b251263fd852bebe337fac1150d232635b4c5f3/.github/workflows/placement-theory.yml) supplies reproducible setup, pinning NanoDa to `8de7e0c4ed3052745a7f8725164efd9e76d84c56`, the revision selected by the Lean toolchain. The only `sorry` declarations are the unanswered Challenge targets; the Solution imports the proved library rather than the Challenge. No submission to Palomar has been made.
 
 The audit checked all 90 declarations from the proof-library and Solution modules and fails if any depends on an axiom other than `propext`, `Classical.choice`, or `Quot.sound`. It also requires all principal manuscript results to be present. The independent Challenge's deliberate holes are excluded from the proof dependency graph.
 

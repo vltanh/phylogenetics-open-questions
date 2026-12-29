@@ -1,4 +1,8 @@
-import NetworkMoments.Graph
+module
+
+public import NetworkMoments.Graph
+
+@[expose] public section
 
 namespace NetworkMomentsChallenge
 open Finset NetworkMoments
@@ -7,14 +11,14 @@ noncomputable section
 section
 variable {α κ : Type*}
 
-theorem colour_preserving_card [Fintype α] [Fintype κ] [DecidableEq κ]
+theorem colour_preserving_card [Fintype α] [DecidableEq α] [Fintype κ] [DecidableEq κ]
     (f g : α → κ) :
     Fintype.card (colourPreserving f g) =
       if colourProfile f = colourProfile g then
         ∏ c, (colourProfile g c).factorial else 0 := by
   exact NetworkMoments.colour_preserving_card f g
 
-theorem average_colour_match [Fintype α] [Fintype κ] [DecidableEq κ]
+theorem average_colour_match [Fintype α] [DecidableEq α] [Fintype κ] [DecidableEq κ]
     (f g : α → κ) :
     average (fun e : Equiv.Perm α => if (∀ a, f (e a) = g a) then 1 else 0) =
       colourProbability f g := by

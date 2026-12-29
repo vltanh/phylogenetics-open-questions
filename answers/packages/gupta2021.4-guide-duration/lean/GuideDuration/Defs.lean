@@ -1,0 +1,91 @@
+module
+
+public import Mathlib
+
+@[expose] public section
+
+-- BEGIN SHARED DEFINITIONS
+namespace GuideDuration
+
+open scoped BigOperators
+
+inductive Choice where
+  | worst | guide | best
+  deriving DecidableEq, Fintype
+
+abbrev Law := Choice → ℚ
+
+def IsLaw (p : Law) : Prop :=
+  (∀ i, 0 ≤ p i) ∧ ∑ i, p i = 1
+
+def exampleLaw : Law
+  | .worst => 1 / 10
+  | .guide => 3 / 10
+  | .best => 3 / 5
+
+/-- A same-column residue pair is either one of the fixed common pairs or the
+unique pair selected in one ambiguity block. -/
+inductive Pair where
+  | common (index : ℕ)
+  | localPair (block : ℕ) (choice : Choice)
+  deriving DecidableEq
+
+abbrev Alignment (blocks : ℕ) := Fin blocks → Choice
+
+def pairs (common : ℕ) {blocks : ℕ} (alignment : Alignment blocks) : Finset Pair :=
+  (Finset.range common).image Pair.common ∪
+    Finset.univ.image (fun block => Pair.localPair block.val (alignment block))
+
+def loss (predicted truth : Finset Pair) : ℚ :=
+  (((truth \ predicted).card : ℚ) / truth.card +
+   ((predicted \ truth).card : ℚ) / predicted.card) / 2
+
+def uniformAlignment (blocks : ℕ) (choice : Choice) : Alignment blocks :=
+  fun _ => choice
+
+/-- A path through the block selects one two-residue column and two bare singletons. -/
+def scoreBlock (f : Law) (i : Choice) : ℚ :=
+  2 * f i + ∑ j ∈ (Finset.univ.erase i), (1 - f j)
+
+def benchmarkDifference (a b c : ℚ) : ℚ :=
+  (430 * a + 78 * b - 33 * c) / 1000
+
+def riskDifference (common blocks : ℕ) (p d : Law) : ℚ :=
+  let risk := fun i =>
+    ∑ truth, p truth * loss (pairs common (uniformAlignment blocks i))
+      (pairs common (uniformAlignment blocks truth))
+  (∑ i, d i * risk i) - risk .guide
+
+def kernel (p : Law) (r : ℚ) (i j : Choice) : ℚ :=
+  (if i = j then 1 - r else 0) + r * p j
+
+def historyWeight (p : Law) (r : ℚ) {steps : ℕ} (path : Fin steps → Choice) : ℚ :=
+  ∏ i : Fin steps, kernel p r
+    (if i.val = 0 then .worst
+     else path ⟨i.val - 1, lt_of_le_of_lt (Nat.sub_le _ _) i.isLt⟩) (path i)
+
+abbrev Decoder (burn samples blocks : ℕ) :=
+  (Fin (burn + samples) → Choice) → Alignment blocks
+
+def frequency {burn samples : ℕ} (path : Fin (burn + samples) → Choice)
+    (choice : Choice) : ℕ :=
+  (Finset.univ.filter fun (j : Fin samples) =>
+    path ⟨burn + j.val, Nat.add_lt_add_left j.isLt burn⟩ = choice).card
+
+def ModalDecoder {burn samples blocks : ℕ} (decode : Decoder burn samples blocks) : Prop :=
+  ∀ path j i, frequency (burn := burn) (samples := samples) path i ≤
+    frequency (burn := burn) (samples := samples) path (decode path j)
+
+def FullRisk (common burn samples blocks : ℕ) (p : Law) (r : ℚ)
+    (decode : Decoder burn samples blocks) : ℚ :=
+  ∑ path : Fin (burn + samples) → Choice,
+    historyWeight p r path * ∑ choice, p choice *
+      loss (pairs common (decode path)) (pairs common (uniformAlignment blocks choice))
+
+def GuidedRisk (common blocks : ℕ) (p : Law) : ℚ :=
+  ∑ choice, p choice *
+    loss (pairs common (uniformAlignment blocks .guide))
+      (pairs common (uniformAlignment blocks choice))
+
+end GuideDuration
+-- END SHARED DEFINITIONS

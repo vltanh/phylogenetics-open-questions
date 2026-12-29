@@ -61,7 +61,8 @@ def endpoint {m : ℕ} (r : Ranking m) : Gall m where
     intro a b
     refine Fin.cases ?_ (fun a => ?_) a <;> refine Fin.cases ?_ (fun b => ?_) b
     · intro _; rfl
-    · simp
+    · intro h
+      exact ((Fin.succ_ne_zero _) h.symm).elim
     · simp
     · intro h
       exact congrArg Fin.succ (r.injective (Fin.succ_injective m h))
@@ -99,7 +100,8 @@ theorem repaired_loss_le {m : ℕ} (g : Gall m) (r : Ranking m) :
 
 theorem endpoint_anchorScore {m : ℕ} (r : Ranking m) (profile : List (Ranking m)) :
     anchorScore (endpoint r) profile = kendallScore r profile := by
-  simp [anchorScore, kendallScore, endpoint_anchorLoss]
+  unfold anchorScore kendallScore
+  rw [show anchorLoss (endpoint r) = kendallLoss r from funext (endpoint_anchorLoss r)]
 
 theorem repaired_score_le {m : ℕ} (g : Gall m) (profile : List (Ranking m)) :
     kendallScore (repaired g) profile ≤ anchorScore g profile := by

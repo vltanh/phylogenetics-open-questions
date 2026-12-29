@@ -26,16 +26,16 @@ noncomputable def rankTwoLeading (lam eps x : ℝ) : ℝ :=
 noncomputable def rankTwoTail (mu : Measure (ℝ × ℝ)) (lam eps x : ℝ) : ℝ :=
   mu.real {z | x ≤ lam * z.1 ^ 2 + lam * (1 - eps) * z.2 ^ 2}
 
-def centering : Matrix (Fin 3) (Fin 3) ℝ :=
+noncomputable def centering : Matrix (Fin 3) (Fin 3) ℝ :=
   !![2/3, -1/3, -1/3; -1/3, 2/3, -1/3; -1/3, -1/3, 2/3]
 
-def starDepths (lam eps : ℝ) : Fin 3 → ℝ :=
+noncomputable def starDepths (lam eps : ℝ) : Fin 3 → ℝ :=
   ![lam * (1 + eps / 2), lam * (1 - eps), lam * (1 - eps)]
 
-def centeredStar (lam eps : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
+noncomputable def centeredStar (lam eps : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   centering * Matrix.diagonal (starDepths lam eps) * centering
 
-def starMatrix (lam eps : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
+noncomputable def starMatrix (lam eps : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   !![2*lam/3, -lam/3, -lam/3;
      -lam/3, 2*lam/3-lam*eps/2, -lam/3+lam*eps/2;
      -lam/3, -lam/3+lam*eps/2, 2*lam/3-lam*eps/2]

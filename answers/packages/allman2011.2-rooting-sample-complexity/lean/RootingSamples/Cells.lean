@@ -60,7 +60,7 @@ theorem left_distribution {X Y r : ℝ} (h : Valid X Y r) :
   have ha : 0 ≤ High X Y r := hc.trans hhigh
   refine ⟨?_, law_sum X Y r⟩
   intro i
-  fin_cases i <;> simp only [leftLaw, Matrix.cons_val_zero, Matrix.cons_val_succ]
+  fin_cases i <;> norm_num [leftLaw]
   all_goals linarith
 
 theorem right_distribution {X Y r : ℝ} (h : Valid X Y r) :
@@ -161,7 +161,7 @@ theorem deficit_bounds {X Y r : ℝ} (h : Valid X Y r) :
   have hupper : X * Y * (ga + 2 * gc) ≤ X * Y * (Signal X Y r / 24) := by
     nlinarith [hga'.1, hgc'.1]
   constructor
-  · exact (mul_le_mul_left hk).mp hlower
-  · exact (mul_le_mul_left hk).mp hupper
+  · exact (mul_le_mul_iff_right₀ hk).mp hlower
+  · exact (mul_le_mul_iff_right₀ hk).mp hupper
 
 end RootingSamples

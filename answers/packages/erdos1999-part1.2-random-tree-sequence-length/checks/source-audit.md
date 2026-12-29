@@ -1,0 +1,14 @@
+# Source and prior work
+
+| Source | Exact scope |
+| --- | --- |
+| [Erdős, Steel, Székely and Warnow, Part I](https://users.renyi.hu/~elp/Short/ErdosSSW-RSA99.pdf), §§6.2–6.3, pp. 176–181, Eq. (44) and closing paragraph | Uses corrected Neyman two-state distances for both algorithms. Defines the uniform distribution on labelled topologies and the rooted leaf-splitting Yule–Harding distribution, later suppressing its root. Asks about actual performance beyond sufficient conditions. |
+| [Part II](https://doi.org/10.1016/S0304-3975(99)00028-6), Lemma 1, Eq. (1), §6.3, Eq. (37), Theorem 13 and Table 1 | Gives the path parity law, correction, sufficient lengths for the two methods and coarse random-topology diameter estimates. Theorem 13(ii)'s proof bounds the unrooted diameter between the rooted height and twice that height. |
+| [Agarwala et al.](https://doi.org/10.1137/S0097539795296334), Definition 2.1, Lemmas 3.4–3.5 and Theorem 3.6 | Guarantees a factor-three approximation. The upper event proved here ensures a strict metric even if the implementation demands the triangle inequality. |
+| [Lacey and Chang](https://doi.org/10.1016/j.mbs.2005.11.003), §§2.3 and 3–4, Theorem 1 | Studies NJ with corrected JC distances on deterministic caterpillars. Those examples do not control convergence integrated over the two topology laws here. |
+| [Le Gall](https://doi.org/10.1214/154957805100000140), Theorem 1.15 and pp. 267, 269 | The contour scaling also applies to uniform full binary plane shapes conditioned on odd vertex count. The variance is one. |
+| [Wang](https://doi.org/10.1214/ECP.v20-4193), Eq. (2), Remark 1 and Theorem 1 | The Brownian-tree diameter has a density. His excursion normalization is a fixed scaling of the standard excursion. |
+| [Biggins](https://doi.org/10.2307/1426138), Theorem 4, and [Branching out](https://arxiv.org/abs/1003.4715), Theorem 3.1 and §4 | Gives the rightmost displacement speed for the integer-time skeleton of the weighted Yule process. The proof verifies its supercriticality, survival and positive exponential moment. |
+| [Devroye](https://doi.org/10.1145/5925.5930), §§1–2 | Identifies the homogeneous height constant, which agrees with the minimization for constant increments in this draft. |
+
+The all-state GitHub search for the stable ID and random-tree neighbor-joining comparisons found [PR #963](https://github.com/vltanh/phylogenetics-open-questions/pull/963), which this revision updates in place. Its single-pair lower bound was retained. The new proof uses arbitrarily many long pairs, controls their dependence from the common sites and converts vanishing conditional success into the exact joint limits. A completion rule for the saturated entries can alter the algorithm's working matrix. The saturation lower bound does not decide that procedure's accuracy.

@@ -133,7 +133,7 @@ is claimed.
   [doi:10.1214/aoms/1177730497](https://doi.org/10.1214/aoms/1177730497).
 
 The-Anh Vu-Le directed the work. OpenAI Codex prepared the research draft,
-prototype and Lean sources. Apache-2.0, as in the repository [license](../../../../docs/LICENSE).
+prototype and Lean sources. Apache-2.0, as in the repository [license](LICENSE).
 
 ## Submission archive
 

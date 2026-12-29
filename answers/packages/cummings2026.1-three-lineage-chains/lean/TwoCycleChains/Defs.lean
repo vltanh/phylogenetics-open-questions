@@ -244,6 +244,36 @@ def middleWeightRat (i : Fin 6) : ℚ :=
   | 2 | 4 => 1
   | _ => 0
 
+abbrev ManyInput (k : ℕ) := (Fin (k+1) → Fin 3 → ℝ) × (Fin k → ℝ)
+
+def positiveMany {k : ℕ} (p : ManyInput k) : Prop :=
+  (∀ i j, 0 < p.1 i j ∧ p.1 i j < 1) ∧
+  (∀ i, 0 < p.2 i ∧ p.2 i < 1)
+
+def manyA {k : ℕ} (p : ManyInput k) : ℝ :=
+  (∏ i, survive2 (p.1 i 0) (p.1 i 1) (p.1 i 2)) * ∏ i, p.2 i
+
+def manyB {k : ℕ} (p : ManyInput k) : ℝ :=
+  (∏ i, survive3 (p.1 i 0) (p.1 i 1) (p.1 i 2)) * (∏ i, p.2 i)^3
+
+/-- Commutation permits listing the cycle factors before their spacers. -/
+def manyPairs {k : ℕ} (p : ManyInput k) : List (ℝ × ℝ) :=
+  List.ofFn (fun i => (survive2 (p.1 i 0) (p.1 i 1) (p.1 i 2),
+    survive3 (p.1 i 0) (p.1 i 1) (p.1 i 2))) ++
+  List.ofFn (fun i => (p.2 i, (p.2 i)^3))
+
+def manyKernel {k : ℕ} (p : ManyInput k) : Kernel 7 := chain3 (manyPairs p)
+
+def manyRegion (k : ℕ) : Set (ManyInput k) :=
+  {p | positiveMany p ∧ HalfInterior (manyA p) (manyB p)}
+
+/-- At epsilon=0 the first cycle is an asymmetric positive tree mimic;
+the other cycles and all spacers are identity transitions. Positive epsilon
+moves every padded factor into the positive finite parameter domain. -/
+def paddedMany (k : ℕ) (epsilon : ℝ) : ManyInput k :=
+  (Fin.cases ![1/2, 131/155, 119/155]
+    (fun _ => ![1/2, 1-epsilon, 1-epsilon]), fun _ => 1-epsilon)
+
 end
 end TwoCycleChains
 -- END SHARED DEFINITIONS

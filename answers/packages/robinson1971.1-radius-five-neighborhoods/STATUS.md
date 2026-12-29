@@ -1,15 +1,5 @@
-# Status
+# Radius five neighborhoods
 
-**Partial** for the full catalogue programme and full graph-model formalization.
-**Claimed** for exact radii 0–5, for all n and every binary source tree.
+The catalogue question remains open at unrestricted radius. The radius, ball and exact sphere results for split systems take a three-split small-scaffold condition as a hypothesis. The graph interpretation of compatible splits, cutting and gluing common scaffolds, completeness of the tree insertion procedure, shape orbits and Prüfer enumeration are paper arguments.
 
-The mathematical argument proves the radius-five common-split result, a linear arithmetic source algorithm and a 19-profile exact ordered-pair formula. Thus the specifically suggested radius-four extension is completed and strengthened to radius five.
-
-Still open or unfinished here:
-
-1. Exact arbitrary-radius enumeration and an unrestricted efficient algorithm.
-2. Formal transport between actual phylogenetic graph trees and the compatible-split/scaffold interfaces.
-3. Formal insertion completeness, shape relabelling/orbit identification, Prüfer enumeration, and refinement of the Python implementation.
-4. Lean elaboration, compilation, kernel checking, Comparator/NanoDa execution, independent human review, and final historical-priority review.
-
-All supplied proof-library and Solution targets are admission-free source drafts. Challenge holes are intentional. The five numbered mathematical core statements match their stated formal interfaces; the broader tree applications in the manuscript are explicitly unformalized applications. No whole-paper formal verification claim is made.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.

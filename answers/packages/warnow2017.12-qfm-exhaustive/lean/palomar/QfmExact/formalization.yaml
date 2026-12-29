@@ -1,0 +1,93 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Exact quartet recovery by QFM on small trees"
+  description: >-
+    A finite all-ties pass analysis and product-multiplicity contraction invariant
+    establish correctness of the published Quartet Fiduccia–Mattheyses algorithm
+    on complete quartet data through seventeen taxa. A six-taxon caterpillar demonstrates the need
+    for a full pass even on compatible data.
+  authors: ["OpenAI Codex"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["The-Anh Vu-Le"]
+
+classification:
+  arxiv: ["math.CO", "q-bio.PE"]
+  msc2020: ["05C05", "92D15"]
+
+sources:
+  - title: "Computational Phylogenetics"
+    authors: ["Tandy Warnow"]
+    id: "doi:10.1017/9781316882313.012"
+    type: book
+    location: "Chapter 10, Section 10.5.3, p. 251"
+    relationship: background
+    note: "Asks whether QFM recovers a tree from the tree's complete quartet set."
+    author_endorsement: not-contacted
+  - title: "Accurate Phylogenetic Tree Reconstruction from Quartets: A Heuristic Approach"
+    authors: ["Rezwana Reaz", "Md. Shamsuzzoha Bayzid", "M. Sohel Rahman"]
+    id: "doi:10.1371/journal.pone.0104008"
+    type: article
+    location: "PLOS ONE 9 (2014), e104008, pp. 8–12 and supplementary Table S4"
+    relationship: background
+    note: "Defines QFM initialization, moves, rollback, contraction and assembly."
+    author_endorsement: not-contacted
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Lean draft of the bounded pass check, the quartet-multiplicity restriction lemma,
+    bounded recursive recovery and the six-leaf example. Exhaustive checking used
+    external integer code. Lean compilation, proof replay and Comparator are deferred.
+  sorry_count: 4
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6.2"]
+      framework: "OpenAI Codex"
+      tool_setup: "One Codex research agent derived the argument, ran the integer checks and drafted the paper and Lean source."
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "local machine"
+      prompting_notes: "Continue research on Warnow questions with one package per PR, with Lean compilation deferred."
+  spend_usd: "not tracked"
+  notes: "The-Anh Vu-Le directed the work. See docs/CREDITS.md in the answer package."
+
+fidelity:
+  divergences: >-
+    Split systems represent tree topologies. The initial cut is allowed to be any
+    feasible cut for five or more leaves because the pass theorem is uniform over
+    these cuts. On four leaves, admissibility requires the initial cut to satisfy
+    the unique quartet. A pass with no improving prefix returns its starting cut.
+
+review:
+  status: self-assessed
+  notes: "Definitions and statements were compared by their author. Lean elaboration and kernel verification remain untested."
+
+alignment:
+  namespace: "QfmExactChallenge"
+  statements:
+    - source: "Lemma 1"
+      lean: "QfmExactChallenge.every_weighted_pass_improves"
+      module: "QfmExact.Solution"
+      status: stated
+    - source: "Lemma 2"
+      lean: "QfmExactChallenge.restriction_has_product_multiplicities"
+      module: "QfmExact.Solution"
+      status: stated
+    - source: "Theorem 3"
+      lean: "QfmExactChallenge.bounded_qfm_recovers"
+      module: "QfmExact.Solution"
+      status: stated
+    - source: "Example 4"
+      lean: "QfmExactChallenge.caterpillar_pass_escapes"
+      module: "QfmExact.Solution"
+      status: stated
+
+acknowledgements: "Lean 4 and Mathlib. Tandy Warnow posed the question, and Reaz, Bayzid and Rahman authored QFM."

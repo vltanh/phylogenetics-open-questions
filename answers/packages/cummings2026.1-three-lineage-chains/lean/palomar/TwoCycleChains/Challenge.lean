@@ -240,13 +240,6 @@ def middleWeightRat (i : Fin 6) : ℚ :=
   | 2 | 4 => 1
   | _ => 0
 
-end
-end TwoCycleChains
-
-namespace TwoCycleChains
-noncomputable section
-open scoped BigOperators
-
 abbrev ManyInput (k : ℕ) := (Fin (k+1) → Fin 3 → ℝ) × (Fin k → ℝ)
 
 def positiveMany {k : ℕ} (p : ManyInput k) : Prop :=

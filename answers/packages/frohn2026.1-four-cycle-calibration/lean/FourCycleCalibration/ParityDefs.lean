@@ -1,5 +1,7 @@
 import FourCycleCalibration.DNADefs
 
+noncomputable section
+
 set_option autoImplicit false
 
 namespace FourCycleCalibration

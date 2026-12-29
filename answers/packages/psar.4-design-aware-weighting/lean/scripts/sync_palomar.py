@@ -13,7 +13,7 @@ headers=[]
 for m in re.finditer(r'^theorem (\w+)',proofbody,re.M):
     cut=proofbody.index(' := by',m.start())
     headers.append((m.group(1),proofbody[m.start():cut]))
-head='import Mathlib\n\nopen scoped BigOperators\n\nnamespace PsarWeightsChallenge\nnoncomputable section\n\n'
+head='import Mathlib\n\nopen scoped BigOperators\nopen Classical\n\nnamespace PsarWeightsChallenge\nnoncomputable section\n\n'
 tail='\nend\nend PsarWeightsChallenge\n'
 out=ROOT/'palomar/PsarWeights'
 (out/'Challenge.lean').write_text(head+defbody+'\n\n'+'\n\n'.join(h+' := by\n  sorry' for _,h in headers)+tail)

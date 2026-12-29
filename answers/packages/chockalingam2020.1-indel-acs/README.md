@@ -1,12 +1,6 @@
 # A tight interval representation for indel-aware ACS heuristics
 
-**Question:** `chockalingam2020.1`
-
-**Status: Partial.** The scoped exact interval theorem is **Claimed**.
-
-**Date:** November 29, 2026.
-
-**Proof status:** Complete, independently source-reviewed Lean draft. Lean compilation, kernel verification, Comparator and NanoDa have not been run.
+**Partial answer to `chockalingam2020.1`.** The selected-anchor interval theorem is AI reviewed and Lean verified.
 
 Chockalingam et al. asked for an insertion/deletion extension of their bidirectional Average Common Substring (ACS) heuristic, highlighting the difficulty of unequal matched lengths. This package supplies that extension and proves a tight characterization of the intervals it represents. It does not establish improved phylogenetic accuracy, evolutionary-distance calibration, or global edit-ACS completeness for sparse anchors.
 
@@ -43,16 +37,16 @@ The FASTA command requires exactly two records. JSON contains both directed prof
 
 | Path | Purpose |
 |---|---|
-| `docs/paper.tex`, `docs/paper.pdf` | Draft paper with five numbered results and an exact formal-coverage table |
+| `docs/paper.tex`, `docs/paper.pdf` | Paper and correspondence with the Lean statements |
 | `src/indel_acs.py` | Bidirectional edit extension, suffix-array/LCE index, anchor selection and score sweep |
 | `lean/IndelACS/Defs.lean` | Literal edit columns, actual substrings, anchors, semantic reaches and profiles |
 | `lean/IndelACS/Edit.lean` | Transcript concatenation, source-coordinate cuts and length bounds |
 | `lean/IndelACS/Compression.lean` | Attainment, candidate feasibility, exact closure and family equality |
 | `lean/IndelACS/Sweep.lean` | Prefix sweep, state count and mismatch inclusion |
 | `lean/IndelACS/Sharp.lean` | Infinite sharp family and universal interval lower bound |
-| `lean/palomar/IndelACS/` | Independent Challenge, Solution, 20-target Comparator configuration and v0.4 metadata |
+| `lean/palomar/IndelACS/` | Independent Challenge, Solution, Comparator configuration and v0.4 metadata |
 | `checks/results.json` | Exhaustive independent oracle comparison counts |
-| `checks/benchmark_results.json` | Six deterministic synthetic-indel runs; no tree-accuracy claim |
+| `checks/benchmark_results.json` | Synthetic-indel benchmarks |
 | `docs/SOURCE_AUDIT.md` | Source scope, prior algorithms and question-selection audit |
 | `docs/VERIFICATION.md` | Completed checks and explicit unverified scope |
 | `docs/SUBMISSION.md` | Palomar preparation and verification steps |
@@ -60,24 +54,34 @@ The FASTA command requires exactly two records. JSON contains both directed prof
 
 ## Verification and formal correspondence
 
-The exhaustive verifier uses independent Wagner--Fischer matrices, not the frontier implementation, to enumerate both source and target endpoints. Its recorded run covers 961 string pairs, 22,815 legal anchors, 91,260 anchor/budget profiles, 317,080 profile entries, 14,384 frontier states, and 3,844 complete heuristic profiles. It includes empty strings, empty anchors, unequal lengths, budgets zero through three, 13 sharp families and five longer asymmetric boundary cases. All comparisons pass.
+The interval theorem applies to the source-subinterval closure of alignments through a supplied anchor family. The frontier engine, suffix index, Python refinement and tree accuracy lie outside the Lean proof.
 
-All five numbered paper statements have complete source proof bodies, with 20 registered targets. Their definitions use literal edit scripts over actual finite strings; extension maxima are proved attained, not assumed correct. The Challenge imports only Mathlib and contains the same definitions and statement headers. Its 20 deliberate `sorry` placeholders are absent from the proof library and Solution. The Solution imports the proof library and does not import the Challenge. `sync_challenge.py --check` checks exact source agreement, not Lean elaboration.
+The finite verifier compares the frontier against Wagner–Fischer matrices, enumerates anchor endpoints and compares the entire per-start profile. It tests empty inputs, empty anchors, asymmetric overhangs, sharpness and equality at zero budget. The source synchronization check compares the shared definitions and theorem headers. The `frontier_state_count` theorem counts diagonal states.
 
-The classical diagonal frontier engine, suffix-array construction and Python-to-Lean refinement are **outside the formal proof scope**. `frontier_state_count` proves the arithmetic number of possible states; it is not a proof of the frontier recurrence. These components are credited to prior work and checked independently. Lean 4 and Mathlib are pinned to `v4.37.0-rc1` using the committed manifest. To perform the not-yet-run mechanical verification:
+The library and Solution build with Lean and Mathlib pinned to `v4.37.0-rc1`. The axiom audit permits only `propext`, `Quot.sound` and `Classical.choice`. The Challenge imports Mathlib and contains the deliberate proof placeholders. The Solution imports the proof library independently.
 
-```bash
+Start in the package directory.
+
+```sh
+python3 checks/verify.py
+python3 lean/scripts/sync_challenge.py --check
 cd lean
 lake exe cache get
 lake build
+lake env lean scripts/AuditAll.lean
 lake env lean scripts/Audit.lean
+```
+
+The first audit rejects unexpected dependencies throughout the library and Solution. The second lists the axioms of the registered implementation theorems.
+
+Comparator and NanoDa require separate execution with their sandbox prerequisites. From `lean/`, run the following command.
+
+```sh
 lake env lake comparator --config=palomar/IndelACS/comparator.json
 ```
 
-The last command requires Lean Comparator and its sandbox prerequisites to be installed. Its configuration enables NanoDa and permits only `propext`, `Quot.sound` and `Classical.choice`. This is an intended policy, not a reported kernel axiom audit. Resolve any elaboration issues before describing the development as kernel verified.
-
 ## Prior work and remaining question
 
-The original question is in [Chockalingam et al. (2020)](https://doi.org/10.1186/s12859-020-03738-5). [Thankachan et al. (RECOMB 2018)](https://doi.org/10.1007/978-3-319-89929-9_14) already give exact bounded-edit ACS, and the furthest-reaching diagonal method is classical Landau--Vishkin. This package claims a tight bidirectional interval representation for the selected-anchor heuristic, not either older algorithm. Global anchored-edit chaining uses a different cost model, as detailed in the source audit.
+The original question is in [Chockalingam et al. (2020)](https://doi.org/10.1186/s12859-020-03738-5). [Thankachan et al. (RECOMB 2018)](https://doi.org/10.1007/978-3-319-89929-9_14) already give exact bounded-edit ACS, and the furthest-reaching diagonal method is classical Landau–Vishkin. This package claims a tight bidirectional interval representation for the selected-anchor heuristic, not either older algorithm. Global anchored-edit chaining uses a different cost model, as detailed in the source audit.
 
 The indel/varying-length computational adaptation is supplied. Whether these scores improve gene-tree reconstruction remains open. This package reports no multiplicative approximation guarantee, no new exact global edit-ACS algorithm, and no Palomar submission or acceptance.

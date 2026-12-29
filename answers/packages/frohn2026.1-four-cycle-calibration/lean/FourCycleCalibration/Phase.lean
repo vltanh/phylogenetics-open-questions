@@ -85,7 +85,7 @@ theorem sorted_distance_sums {x y z : ℝ}
   have hy : 0 < y := lt_of_lt_of_le hz hzy
   have hm : 0 < min x y := lt_min hx hy
   have hM : 0 < max x y := lt_of_lt_of_le hx (le_max_left _ _)
-  have h₁ := (Real.log_le_log_iff hm hM).mpr (min_le_max x y)
+  have h₁ := (Real.log_le_log_iff hm hM).mpr min_le_max
   have h₂ := (Real.log_le_log_iff hz hm).mpr (le_min hzx hzy)
   constructor <;> linarith
 
@@ -96,11 +96,11 @@ theorem scale_invariant_region {x y z k : ℝ} (hk : 0 < k) :
   have hx : (k*y)*(k*z) < (k*x)^2 ↔ y*z < x^2 := by
     have hi : (k*y)*(k*z) = k^2*(y*z) := by ring
     have hj : (k*x)^2 = k^2*x^2 := by ring
-    rw [hi,hj,mul_lt_mul_left hk2]
+    rw [hi,hj,mul_lt_mul_iff_right₀ hk2]
   have hy : (k*x)*(k*z) < (k*y)^2 ↔ x*z < y^2 := by
     have hi : (k*x)*(k*z) = k^2*(x*z) := by ring
     have hj : (k*y)^2 = k^2*y^2 := by ring
-    rw [hi,hj,mul_lt_mul_left hk2]
+    rw [hi,hj,mul_lt_mul_iff_right₀ hk2]
   exact and_congr hx hy
 
 theorem symmetric_identities (q r g : ℝ) :
@@ -110,7 +110,7 @@ theorem symmetric_identities (q r g : ℝ) :
     (X q q r r g)^2-Y q q r r g*Z q q r r g =
       (q*r)^2*(1-q^2)*symmetricBoundary q g ∧
     Y q q r r g-X q q r r g = q*r*(1-2*g)*(1-q^2) := by
-  repeat' constructor <;> unfold X Y Z symmetricBoundary <;> ring
+  refine ⟨?_,?_,?_,?_,?_⟩ <;> simp only [X, Y, Z, symmetricBoundary] <;> ring
 
 theorem symmetric_phase {q r g : ℝ}
     (hq : 0 < q) (hq' : q < 1) (hr : 0 < r)
@@ -143,7 +143,7 @@ theorem symmetric_phase {q r g : ℝ}
       have hp' : (q*r)^2*(1-q^2)*0 <
           (q*r)^2*(1-q^2)*symmetricBoundary q g := by
         simpa only [mul_zero] using hp
-      exact (mul_lt_mul_left hfac).mp hp'
+      exact (mul_lt_mul_iff_right₀ hfac).mp hp'
     · intro hh
       have hp := mul_pos hfac hh
       linarith
@@ -153,7 +153,7 @@ theorem symmetric_phase {q r g : ℝ}
       have hp : (q*r)^2*(1-q^2)*symmetricBoundary q g < 0 := by linarith
       have hp' : (q*r)^2*(1-q^2)*symmetricBoundary q g <
           (q*r)^2*(1-q^2)*0 := by simpa only [mul_zero] using hp
-      exact (mul_lt_mul_left hfac).mp hp'
+      exact (mul_lt_mul_iff_right₀ hfac).mp hp'
     · intro hh
       have hp := mul_neg_of_pos_of_neg hfac hh
       linarith
@@ -194,7 +194,7 @@ theorem exact_wrong_tree_witness :
       lowerGap (13/160) (37/160) (10/160) := by
   norm_num [X,Y,Z]
   exact (gap_comparisons (by norm_num : 0 < (13/160 : ℝ))
-    (by norm_num : 0 < (37/160 : ℝ)) (by norm_num : 0 < (10/160 : ℝ))).2.1.mpr
+    (by norm_num : 0 < (37/160 : ℝ)) (by norm_num : 0 < (1/16 : ℝ))).2.1.mpr
       (by norm_num)
 
 

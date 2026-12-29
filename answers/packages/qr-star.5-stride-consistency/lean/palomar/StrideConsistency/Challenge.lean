@@ -2,8 +2,8 @@ module
 public import Mathlib
 
 @[expose] public section
-open Filter MeasureTheory ProbabilityTheory
-open scoped BigOperators Topology ProbabilityTheory
+open Classical Filter MeasureTheory ProbabilityTheory
+open scoped BigOperators Topology ProbabilityTheory ENNReal
 
 -- BEGIN SHARED DEFINITIONS
 namespace StrideConsistency
@@ -139,7 +139,11 @@ def BlocksCover (blocks : Finset (Finset α)) (U : Finset α) (s : Tree α) : Pr
 /-- The duplicated block intersects both sides of the proposed root edge. -/
 def Straddles (U R C : Finset α) : Prop := ¬C ⊆ R ∧ ¬C ⊆ U \ R
 
-noncomputable def score (U R : Finset α) : List (Finset α) → ℕ
+instance (U R C : Finset α) : Decidable (Straddles U R C) := by
+  unfold Straddles
+  infer_instance
+
+def score (U R : Finset α) : List (Finset α) → ℕ
   | [] => 0
   | C :: cs => (if Straddles U R C then 1 else 0) + score U R cs
 
@@ -154,19 +158,19 @@ def RootWitnesses (A B : Finset α) (calls : List (Finset α)) : Prop :=
   (1 < A.card → A ∈ calls) ∧ (1 < B.card → B ∈ calls)
 
 /-- A compact description of the scalar quantities in the positive-loss bound. -/
-def secondMomentBound (n Λ H : ℝ) : ℝ := n^2 * (2 * Real.exp (2*Λ*H) - Real.exp (Λ*H))
+noncomputable def secondMomentBound (n Λ H : ℝ) : ℝ := n^2 * (2 * Real.exp (2*Λ*H) - Real.exp (Λ*H))
 
 def countConstant (n : ℝ) : ℝ := 12*n
 
-def witnessBound (b Λ ρ L : ℝ) : ℝ := b * Real.exp (-2*(Λ+ρ)*L)
+noncomputable def witnessBound (b Λ ρ L : ℝ) : ℝ := b * Real.exp (-2*(Λ+ρ)*L)
 
-def lossBudget (n Λ ρ H : ℝ) : ℝ :=
+noncomputable def lossBudget (n Λ ρ H : ℝ) : ℝ :=
   countConstant n * ρ * H * secondMomentBound n Λ H
 
-def margin (n b Λ ρ H L : ℝ) : ℝ :=
+noncomputable def margin (n b Λ ρ H L : ℝ) : ℝ :=
   witnessBound b Λ ρ L - lossBudget n Λ ρ H
 
-def lossRadius (n b Λ H L : ℝ) : ℝ :=
+noncomputable def lossRadius (n b Λ H L : ℝ) : ℝ :=
   min Λ (b * Real.exp (-4*Λ*L) /
     (2 * countConstant n * H * secondMomentBound n Λ H))
 
@@ -178,29 +182,29 @@ open StrideConsistency
 variable {α : Type*} [DecidableEq α]
 
 /-- Lemma 1. Independent proof target. -/
-theorem noLoss_detected_clade {s g : Tree α} (valid : s.Valid)
+theorem noLoss_detected_clade {s g : StrideConsistency.Tree α} (valid : s.Valid)
     (history : NoLoss s g) {B : Finset α}
     (call : Detected s.blocks s.taxa ∅ g B) : B ∈ s.clades := by
   sorry
 
 /-- Lemma 1, list form. Independent proof target. -/
-theorem noLoss_sound_calls {s g : Tree α} (valid : s.Valid) (history : NoLoss s g)
+theorem noLoss_sound_calls {s g : StrideConsistency.Tree α} (valid : s.Valid) (history : NoLoss s g)
     (calls : List (Finset α))
     (actual : ∀ C ∈ calls, Detected s.blocks s.taxa ∅ g C) : SoundCalls s calls := by
   sorry
 
 /-- Lemma 2. Independent proof target. -/
-theorem isolated_duplication_strong {a b : Tree α}
-    (valid : (Tree.fork a b).Valid) (ha : 1 < a.taxa.card) :
-    StrongPairCall (Tree.fork a b).blocks (Tree.fork a b).taxa a a a := by
+theorem isolated_duplication_strong {a b : StrideConsistency.Tree α}
+    (valid : (StrideConsistency.Tree.fork a b).Valid) (ha : 1 < a.taxa.card) :
+    StrongPairCall (StrideConsistency.Tree.fork a b).blocks (StrideConsistency.Tree.fork a b).taxa a a a := by
   sorry
 
 /-- Theorem 3. Independent proof target. -/
-theorem root_certificate_edges_iff {a b : Tree α} (valid : (Tree.fork a b).Valid)
+theorem root_certificate_edges_iff {a b : StrideConsistency.Tree α} (valid : (StrideConsistency.Tree.fork a b).Valid)
     {calls : List (Finset α)} (sound : SoundCalls (.fork a b) calls) :
     RootWitnesses a.taxa b.taxa calls ↔
-      ∀ R ∈ (Tree.fork a b).blocks, RootSplit (Tree.fork a b).taxa R →
-        (score (Tree.fork a b).taxa R calls = 0 ↔ R = a.taxa ∨ R = b.taxa) := by
+      ∀ R ∈ (StrideConsistency.Tree.fork a b).blocks, RootSplit (StrideConsistency.Tree.fork a b).taxa R →
+        (score (StrideConsistency.Tree.fork a b).taxa R calls = 0 ↔ R = a.taxa ∨ R = b.taxa) := by
   sorry
 
 /-- Lemma 4. Independent proof target. -/
@@ -211,7 +215,7 @@ theorem robust_batch {U A R : Finset α} {good bad : List (Finset α)} {W E : �
   sorry
 
 /-- Lemma 5(a). Independent proof target. -/
-theorem detector_count_bound {s g : Tree α} (valid : s.Valid)
+theorem detector_count_bound {s g : StrideConsistency.Tree α} (valid : s.Valid)
     (accepted : Finset (Fin g.innerNodes × Fin 3 × {B // B ∈ s.blocks})) :
     accepted.card ≤ 12*s.taxa.card*g.tips := by
   sorry
@@ -247,15 +251,15 @@ theorem integrated_loss_budget {Ω : Type*} [MeasurableSpace Ω]
   sorry
 
 /-- Lemma 8(a). Independent proof target. -/
-theorem pointwise_score_gap {α : Type*} [DecidableEq α] {a b : Tree α}
-    (valid : (Tree.fork a b).Valid) (calls : List (Finset α))
+theorem pointwise_score_gap {α : Type*} [DecidableEq α] {a b : StrideConsistency.Tree α}
+    (valid : (StrideConsistency.Tree.fork a b).Valid) (calls : List (Finset α))
     (R : Finset α) (loss witness : Prop) {E : ℝ}
     (loss_free : ¬loss → SoundCalls (.fork a b) calls)
     (witness_good : witness → ¬loss)
-    (witness_call : witness → ∃ C ∈ calls, Straddles (Tree.fork a b).taxa R C)
-    (budget : (score (Tree.fork a b).taxa a.taxa calls:ℝ) ≤ E) :
+    (witness_call : witness → ∃ C ∈ calls, Straddles (StrideConsistency.Tree.fork a b).taxa R C)
+    (budget : (score (StrideConsistency.Tree.fork a b).taxa a.taxa calls:ℝ) ≤ E) :
     (if witness then (1:ℝ) else 0) - (if loss then E else 0) ≤
-      (score (Tree.fork a b).taxa R calls:ℝ) - score (Tree.fork a b).taxa a.taxa calls := by
+      (score (StrideConsistency.Tree.fork a b).taxa R calls:ℝ) - score (StrideConsistency.Tree.fork a b).taxa a.taxa calls := by
   sorry
 
 /-- Lemma 8(b). Independent proof target. -/

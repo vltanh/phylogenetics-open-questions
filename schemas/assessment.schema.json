@@ -4,8 +4,7 @@
   "type": "object",
   "properties": {
     "id": {
-      "type": "string",
-      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+      "$ref": "#/$defs/id"
     },
     "type": {
       "enum": [
@@ -19,15 +18,18 @@
       ]
     },
     "target_id": {
-      "type": "string",
-      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+      "$ref": "#/$defs/id"
     },
     "verifier_id": {
-      "type": "string",
-      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+      "$ref": "#/$defs/id"
     },
     "revision": {
       "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "target_sha256",
+        "source_commit"
+      ],
       "properties": {
         "target_sha256": {
           "type": "string",
@@ -37,12 +39,7 @@
           "type": "string",
           "pattern": "^[0-9a-f]{40}$"
         }
-      },
-      "required": [
-        "target_sha256",
-        "source_commit"
-      ],
-      "additionalProperties": false
+      }
     },
     "outcome": {
       "enum": [
@@ -57,19 +54,14 @@
       "format": "date"
     },
     "note": {
-      "type": "string",
-      "minLength": 1
+      "$ref": "#/$defs/text"
     },
     "evidence": {
       "type": "array",
       "items": {
-        "type": "string",
-        "minLength": 1
+        "$ref": "#/$defs/text"
       },
       "minItems": 1
-    },
-    "independent": {
-      "type": "boolean"
     }
   },
   "required": [
@@ -81,8 +73,17 @@
     "outcome",
     "date",
     "note",
-    "evidence",
-    "independent"
+    "evidence"
   ],
-  "additionalProperties": false
+  "additionalProperties": false,
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
 }

@@ -1,0 +1,97 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "When a longer joint alignment run loses to a fixed guide"
+  description: >-
+    A finite alignment model exhibits both orderings of expected sum-of-pairs
+    error between a fixed guide and an unconstrained posterior sample. The
+    posterior and initialization are held fixed while the refresh rate changes.
+    The weighted column decoder and the benchmark loss match the stated
+    BAli-Phy scoring rules.
+  authors: ["OpenAI Codex"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["The-Anh Vu-Le"]
+
+classification:
+  arxiv: ["math.PR", "q-bio.PE"]
+  msc2020: ["60J10", "92D15"]
+
+sources:
+  - title: "Accurate large-scale phylogeny-aware alignment using BAli-Phy"
+    authors: ["Maya Gupta", "Paul Zaharias", "Tandy Warnow"]
+    id: "doi:10.1093/bioinformatics/btab555"
+    type: article
+    location: "Bioinformatics 37 (2021), pp. 4677–4683, Table 1 and Section 5."
+    relationship: background
+    note: "Defines the alignment loss and reports the finite-time comparison on three representative cases."
+    author_endorsement: not-contacted
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Draft statements for the reported score boundary and rounding band,
+    the ambiguity-block objective and loss, and the finite reversible
+    sampling comparison. Lean elaboration, proofs and Comparator are pending.
+  sorry_count: 7
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6.2"]
+      framework: "OpenAI Codex"
+      tool_setup: "One research agent derived the proof, wrote integer and rational checks and drafted the Lean statements."
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "local machine"
+      prompting_notes: "Prioritize theory bearing on a BAli-Phy empirical question and defer Lean compilation."
+  spend_usd: "not tracked"
+  notes: "The-Anh Vu-Le directed the research. See docs/CREDITS.md in the answer package."
+
+fidelity:
+  divergences: >-
+    Alignments in the Lean core are represented by pair keys in fixed ambiguity
+    blocks. The theorem about finite sample risk takes the decoder's modal
+    choice property, derived via the emitted path argument in Lemma 1.
+
+review:
+  status: self-assessed
+  notes: "The draft signatures were compared with the manuscript by the author. Kernel acceptance and statement elaboration remain untested."
+
+alignment:
+  namespace: "GuideDurationChallenge"
+  statements:
+    - source: "Section 1, benchmark boundary"
+      lean: "GuideDurationChallenge.benchmark_boundary"
+      module: "GuideDuration.Solution"
+      status: stated
+    - source: "Section 1, rounding band"
+      lean: "GuideDurationChallenge.benchmark_rounding_certificates"
+      module: "GuideDuration.Solution"
+      status: stated
+    - source: "Lemma 1, block score"
+      lean: "GuideDurationChallenge.weighted_decoder_block_score"
+      module: "GuideDuration.Solution"
+      status: stated
+    - source: "Lemma 1, loss identity"
+      lean: "GuideDurationChallenge.sp_loss_eq_block_disagreements"
+      module: "GuideDuration.Solution"
+      status: stated
+    - source: "Theorem 2"
+      lean: "GuideDurationChallenge.comparison_formula"
+      module: "GuideDuration.Solution"
+      status: stated
+    - source: "Theorem 3, invariant law"
+      lean: "GuideDurationChallenge.refresh_reversible"
+      module: "GuideDuration.Solution"
+      status: stated
+    - source: "Theorem 3, finite risk reversal"
+      lean: "GuideDurationChallenge.opposite_finite_run_orderings"
+      module: "GuideDuration.Solution"
+      status: stated
+
+acknowledgements: "Lean 4 and Mathlib. Gupta, Zaharias and Warnow posed the comparison."

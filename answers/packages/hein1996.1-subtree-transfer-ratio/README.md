@@ -1,11 +1,35 @@
-# Rooted subtree transfer and the missing root label
+# Root-marker placement and paths from rooted agreement forests
 
-Olver et al. answer the rooted binary version of `hein1996.1` with a factor-two approximation in quadratic time. This also resolves the ratio request in `shi2016.1`. The original paper's unrooted qualification leaves a substantive gap, described in the [source review](docs/REPORT.md). The package adds a fixed-forest test that identifies every component eligible to carry the root marker in linear time. We claim no priority for the additive bound between the optimum forest sizes.
+[The paper](docs/paper.pdf) treats [the rooted transfer question](../../../questions/hein1996.1.json). The [published factor-two guarantee](../../../answers/literature--hein1996.1--olver-rooted-factor-two.json) uses a fresh shared leaf above the ordinary root. The unrooted approximation questions remain outside the result.
 
-- [Research note (PDF)](docs/paper.pdf) and [TeX](docs/paper.tex)
-- [Linear visibility routine](checks/marker.py) and [exhaustive comparison](checks/verify.py)
-- [Draft Lean project](lean/) and [standalone Palomar source archive](submission.zip)
+In a feasible unmarked agreement forest of rooted binary trees, a block can receive the fresh root marker precisely when its rootward paths avoid every other span in both trees. A linear traversal lists all eligible blocks. The optimal cost rises by at most one and stays equal precisely when some optimum admits such a block. A marked forest with $k$ cuts yields at most $k$ rooted transfers in $O(n(k+1))$ time.
 
-From this directory, `python -B checks/verify.py` checks every feasible partition on every unordered pair of rooted binary labelled trees through five leaves. To rebuild the note, run `pdflatex paper.tex` twice in `docs/`. The archive places the Lake project at its root. Its README gives the deferred Lean and Comparator commands.
+## Using a forest
 
-Formal Phylogenetics supplied the question catalogue. The mathematical authors of the published results are credited in the paper. The-Anh Vu-Le directed the catalogue research. OpenAI Codex performed the source comparison, derived the visibility test, prepared the manuscript and Lean draft, and ran the checks listed in the report. This contribution has received no independent mathematical or formalization assessment.
+[Marker placement](checks/marker.py) takes a binary tree in postorder, with each node represented by its child indices, and a map from leaf indices to block indices. Supply the same block indices in both trees. `common_receivers` returns precisely the blocks that can take the marker at no extra cost.
+
+[Path construction](checks/moves.py) takes ordinary trees as nested pairs of integer labels, a feasible marked partition and the fresh marker label. Each output gives the detached labels, their new sibling labels and the resulting ordinary tree. Run this example in `checks/`.
+
+```python
+from moves import transfers
+
+source = (0, (1, (2, (3, 4))))
+target = ((0, 3), ((1, 2), 4))
+path = list(transfers(source, target, [{1}, {3}, {0, 2, 4, 5}], 5))
+assert [(b, host) for b, host, tree in path] == [({1}, {2}), ({3}, {0})]
+```
+
+The path moves leaf 1 next to leaf 2 and leaf 3 next to leaf 0. Child order is immaterial. The algorithms take a feasible forest as input. The Red-Blue construction of an approximate forest is a published ingredient.
+
+## Verification
+
+Lean proves the rooted distance identity on binary trees, path existence from a marked forest, the visibility test and its recursive traversal, the additive optimum comparison and the equality criterion. The approximation bounds assume a feasible forest of cost at most twice optimum. The word-RAM transfer theorems require programs satisfying output contracts. The implementation costs and the Red-Blue algorithm are outside the kernel proof.
+
+See the [formal targets](lean/palomar/TransferRatio/Solution.lean), [proof map](lean/README.md), [verification scope](docs/REPORT.md), [manuscript source](docs/paper.tex) and [credits](docs/CREDITS.md).
+
+```sh
+python3 -B checks/verify.py
+cd lean
+lake build
+lake env lean scripts/Audit.lean
+```

@@ -69,7 +69,7 @@ theorem forces_expand (E : Matrix (Option α)) (B : ℚ)
     Forces (expand E (8 * ((Fintype.card α : ℚ) + 2) * B)) := by
   let k : ℚ := Fintype.card α
   let M : ℚ := 8 * (k + 2) * B
-  have hkq : (3 : ℚ) ≤ k := by exact_mod_cast hk
+  have hkq : (3 : ℚ) ≤ k := by unfold k; exact_mod_cast hk
   have hB0 : 0 ≤ B := by linarith
   have hr := sum_bounds (fun i : α => E none (some i)) B (fun i => hb none (some i))
   have hm := forcing_magnitude k B hkq hB

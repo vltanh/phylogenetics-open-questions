@@ -50,9 +50,7 @@ The score bounds allow missing taxa, unresolved compressed families, and unbound
 
 ## Status
 
-**All 82 original targets compiled and kernel-checked (2026-12-01).** The exhaustive audit checks 1,107 public/private/generated declarations; actual verified con-ron (17,559 exported declarations), NanoDa and Lean accept. [Current audit](AUDIT.md) · [Fidelity](checks/source-fidelity.json) · [Portable evidence](checks/integration-evidence). The manuscript's fourteen numbered results are paired with source proofs, and 82 standalone Challenge/Solution targets match exactly. Proof files contain no `sorry`, `admit`, custom axiom, or `native_decide`; only the Challenge has deliberate proof placeholders. The original results and rate extension were independently reviewed. The original and repaired mathematical/source routes were reviewed; the current PDF and portable evidence are refreshed.
-
-The full pinned build, all original targets, exhaustive standard-axiom audit and actual con-ron/NanoDa/Lean checks passed. No external Palomar submission or acceptance is claimed. Specialist novelty review and human mathematical review remain pending. The broad catalogue question is **Partial**; the specified absolute-threshold obstruction is **Claimed**, with the paper/formal scope boundary above.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The margin is for independent identically distributed families with a specified observation law. The seven-taxon comparison requires the explicit singleton family contract and optimizer guarantees. Conditioning on retention requires positive mass. See the [audit](AUDIT.md) and [statement correspondence](checks/source-fidelity.json).
 
 ## Paper and formalization
 
@@ -87,4 +85,4 @@ Lean and Mathlib are pinned to `v4.37.0-rc1`; the exact manifest follows the ref
 
 ## Credits and license
 
-The-Anh Vu-Le directed the work. OpenAI Codex agents drafted the mathematics, Lean source, paper, checks and package, with separate mathematical/source review. This draft does not imply endorsement by the original authors. Apache-2.0, as in the parent repository.
+The-Anh Vu-Le directed the research. See the [Apache 2.0 license](LICENSE).

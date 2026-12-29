@@ -1,0 +1,105 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{Exact likelihood maximization on a fixed number of taxa}
+\author{The-Anh Vu-Le \\ Draft prepared with OpenAI Codex}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For every fixed leaf count and alphabet size, independent-site symmetric substitution likelihood on a prescribed tree can be maximized exactly in polynomial bit time, even when pattern counts are given in binary. The computation uses a polynomial system of bounded degree on each face of the branch-parameter cube, followed by exact comparisons of products of powers of algebraic numbers. It returns an algebraic maximizing parameter vector and decides whether the supremum is attained at finite branch lengths. This gives a polynomial-time answer in the motivating four-leaf Jukes--Cantor case of Linder and Warnow's question.
+\end{abstract}
+
+\section{Model and target}
+Linder and Warnow \cite{lw}, Section 1.4.2, p.~1-23, ask for the complexity of maximizing likelihood over the edge parameters of a given tree. They single out the possibility that even a four-leaf tree is NP-hard and cite Steel's multiplicity result \cite{steel}. We use the free-edge Jukes--Cantor model and its symmetric $r$-state generalization with uniform root and independent sites. An explicit alignment can be counted in one pass. Our more compressed input lists patterns and nonnegative integer counts in binary.
+
+Let $T$ be a prescribed tree with $n\ge 2$ labeled leaves and no internal degree-two vertices. Orient its edges from any chosen vertex. An edge has attenuation $x_e\in[0,1]$ and transition probability
+\[
+ K_e(a,b)=\frac{1-x_e}{r}+x_e\mathbf 1\{a=b\},\qquad r\ge 2.
+\]
+For a conventional continuous-time edge with length $t_e\ge0$ and fixed positive scale $\kappa$, $x_e=\exp(-\kappa t_e)$. The endpoint $x_e=0$ is the limit at infinite length. Allowing redundant degree-two vertices gives the same model after multiplying the attenuations on each suppressed path, by $K(x)K(y)=K(xy)$. Any resulting attenuation can be split between the edges using identity transitions. A path attenuation in $(0,1)$ can instead be split using equal positive lengths if every edge must have strictly positive finite length.
+
+For a pattern $s$, let $P_s(x)$ be the sum over its compatible vertex labelings, each with weight $r^{-1}\prod_{e=(u,v)}K_e(a_u,a_v)$. It is a rational polynomial of degree at most $d=|E(T)|$. Write $O$ for the positive-count patterns and $c_s$ for their counts. The likelihood of the input alignment, up to ordering of the columns, is
+\[
+ L(x)=\prod_{s\in O}P_s(x)^{c_s}.
+\]
+The count-frequency likelihood would multiply this by a parameter-independent multinomial coefficient. In this paper a rational threshold refers to $L$ itself. Simultaneous state relabeling leaves $P_s$ invariant, so counts from any such orbit may be added. In a JC quartet there are $15$ state-equality patterns, one for each partition of four leaf indices. Each observed column contributes its original pattern probability with its original multiplicity.
+
+\section{Complete stationary sampling}
+Fix a face $F$ by partitioning edges into coordinates pinned at zero, pinned at one, and free coordinates $i$ with $0<x_i<1$. Restrict each $P_s$ to that relative interior by substitution. The empty sample has score one everywhere. Otherwise on the positive-probability part define
+\[
+ \ell=\sum_{s\in O} c_s\log P_s,\qquad
+ G_i=\sum_{s\in O} c_s(\partial_i P_s)\prod_{q\in O\setminus\{s\}}P_q,
+ \qquad
+ \partial_i\ell = G_i/\prod_{s\in O}P_s.                       \tag{1}
+\]
+Let $S_F$ be the set where all the restricted $P_s>0$ and $G_i=0$ for every free coordinate, with the strict coordinate bounds above. A vertex face has no derivative equations.
+
+\begin{lemma}
+The score is constant on each connected component of $S_F$. Every global maximizer on the closed cube belongs to some $S_F$.
+\end{lemma}
+\begin{proof}
+At zero attenuation on every edge the leaf joint distribution is uniform, so the maximum of the continuous product on the compact cube is positive. Its maximizer belongs to a unique relative interior, where all observed factors are positive and the first-order conditions apply to each free coordinate. For the component claim, connected semialgebraic sets are semialgebraically path-connected. Each coordinate of such a path is piecewise continuously differentiable after a finite subdivision of its parameter interval. Along each differentiable segment in $S_F$, (1) and the chain rule give derivative zero for the restricted log likelihood. Continuity at the subdivision points makes the log likelihood constant along the whole path.
+\end{proof}
+
+All $S_F$ are rational semialgebraic sets whose descriptions have bounded degree and size at fixed $n,r$. Their polynomial coefficient bit lengths grow linearly with the bit length of the counts when $n,r$ are fixed. Equation (1) has degree at most $d|O|-1$ when there are free coordinates. For a resolved JC quartet this is at most $74$. To sample $S_F$ one may use the exact semialgebraic component algorithm of Basu, Pollack and Roy \cite{bpr}, as stated in the roadmap theorem and its one-point-per-component consequence \cite[Theorem 3.6]{basu}. The algebraic set used by that theorem can be defined by $Q=\sum_i G_i^2$, and the sign restrictions are the positive probabilities and free-coordinate bounds. For a face on which all derivatives vanish identically, use the ambient affine space as the algebraic set. Clearing rational denominators preserves the stated signs and zero sets. The algorithm supplies algebraic point descriptions of bounded degree and polynomial bit length at fixed input dimension, polynomial degree and polynomial count. Its number of samples is bounded in those same parameters. A positive optimum has a sample on its face with the same score, even when the stationary set is singular or positive-dimensional.
+
+\section{Exact likelihood comparisons}
+\begin{lemma}
+Fix the number of positive real algebraic numbers in a list and a bound on their degrees. Given an isolating representation of each of them and a list of binary-encoded signed integer exponents, the sign of the associated linear form in their real logarithms is computable in polynomial bit time.
+\end{lemma}
+\begin{proof}
+Discard entries with zero coefficients or algebraic number one. A remaining one-term form can be compared directly by comparing its base with one. With two or more terms, the number field generated by their bases $\alpha_j$ is real and has degree at most the product of the individual degrees. A primitive integer minimal polynomial can be computed in polynomial time from the isolating representation. Its coefficient length bounds the logarithmic height $h(\alpha_j)$ up to a constant at bounded degree. Cauchy bounds applied to this polynomial and its reciprocal bound $|\log\alpha_j|$ by a polynomial in the input length.
+
+Write $\Lambda=\sum_{j=1}^m b_j\log\alpha_j$ and let $D$ be the field degree. Matveev's Corollary 2.3 \cite{mat} gives an effective lower bound of the form
+\[
+ \log|\Lambda|>
+ -C(m)D^2\log(eD)\log(eB)\prod_{j=1}^m A_j
+ \quad \text{when }\Lambda\ne0 ,
+\]
+where $B\ge\max_j|b_j|$ and $A_j\ge\max\{D h(\alpha_j),|\log\alpha_j|,0.16\}$. Any explicit upper bound on $D$ increases the magnitude of the bound and is sufficient. The corollary applies even with dependent logarithms. Consequently an effective separating gap $2^{-M}$ can be computed with $M$ polynomial in the input bit length. Use rational enclosures for the algebraic numbers and for their logarithms to enclose $\Lambda$ in a rational interval of width less than $2^{-M}$, allowing the extra precision needed to multiply by the $b_j$. For the polynomial cost, isolate each positive algebraic number to adequate relative accuracy using root bounds and bisection. For rational endpoints use powers of two to scale into $[1,2]$ and the series
+\[
+ \log v=2\sum_{j\ge0}\frac{z^{2j+1}}{2j+1},\qquad z=(v-1)/(v+1)\in[0,1/3].
+\]
+The geometric remainder and the same series for $\log 2$ give certified rational bounds using polynomially many operations at polynomial bit lengths. If zero is outside the interval, its sign is determined. If zero belongs to the interval, the separation bound forces $\Lambda=0$.
+\end{proof}
+
+\begin{theorem}
+For every fixed $n,r$, there is a deterministic polynomial-bit-time algorithm which takes a prescribed $n$-leaf tree and binary pattern counts in the symmetric $r$-state model and returns a maximizing algebraic attenuation vector on the closed cube and the optimum value as a product of algebraic powers. It decides any rational likelihood threshold. It also decides whether a maximizing vector can have all edge lengths finite, or all edge lengths finite and strictly positive, and returns such a vector when one exists.
+\end{theorem}
+\begin{proof}
+Collect the samples of $S_F$ for every one of the at most $3^d$ faces. Use the second lemma to compare pairs by taking logarithms of their likelihood ratio. There are at most $2|O|$ bases, each a polynomial of bounded degree evaluated at a bounded-degree algebraic sample with polynomial-length description. They therefore have the required degree and height bounds. The best sample gives the global maximum by the first lemma. Comparing to a positive rational threshold requires one additional logarithm with coefficient $-1$. A nonpositive threshold is automatically met. Return the winning pattern probabilities and binary exponents in factored form. The expanded exact score can have exponentially many bits.
+
+By continuity and density of $(0,1]^d$ in the cube, the maximum computed is also the finite-length supremum. There is a finite-length optimizer exactly when some best sample is on a face with no coordinate pinned at zero. If one exists it is selected by retaining ties in the exact comparison. Requiring every edge to have strictly positive finite length uses only the completely free face for the same attainment test. Attenuation is the algebraic quantity returned, and its edge length is recovered using $-\log(x_e)/\kappa$ whenever $x_e>0$.
+\end{proof}
+
+\section{When the number of taxa grows}
+\begin{theorem}
+For fixed $r$ and arbitrarily many taxa, the rational-threshold decision problem for a prescribed tree is in $\exists\mathbb R$, for either explicit alignments or lists of patterns and binary counts. This holds both on the closed cube and for the question of whether some finite-length vector attains the specified threshold.
+\end{theorem}
+\begin{proof}
+For any listed pattern, the rooted tree sum can be evaluated by the usual pruning recurrence. A leaf initializes one indicator per state. Each parent state multiplies, over children, the sum over the child states of the edge transition times the child's likelihood. Finally average over root states. This is a polynomial-size arithmetic circuit for fixed $r$. Repeated squaring computes each binary-count power with a number of multiplications linear in the bit length of its exponent. Multiply these powers and test the final output against the rational threshold. Quantify one real variable for each internal gate and use its defining degree-at-most-two equality, the bounds on each attenuation, and the final comparison. All coefficient and formula lengths are polynomial in the input length. The gate equalities enforce the computation for any feasible vector. For finite lengths replace $x_e\ge0$ by $x_e>0$.
+\end{proof}
+
+\section{Checks and relation to earlier work}
+On the quartet $12\mid34$ set every pendant attenuation to one and leave only the interior edge attenuation $x$ free. A constant column has probability $(1+3x)/16$, and a column with each cherry constant in a different state has probability $(1-x)/16$. With positive counts $a,b$ respectively, the maximizing value of $x$ on this closed face is $\max\{0,(3a-b)/(3(a+b))\}$. The one free equation gives the same root when $3a>b$, with a boundary maximum when $3a\le b$. The exact checks also evaluate tree probabilities and (1) at rational interior and boundary points, check normalization, and use counts greater than $2^{200}$ without expanding the likelihood.
+
+For a second boundary example, take every labeled quartet pattern once. The product of their probabilities is maximized only at the uniform distribution, by the arithmetic--geometric mean inequality. The all-zero attenuation vector realizes this uniform distribution. For each pair of leaves, the probability they agree is $1/r+(1-1/r)\prod_{e\text{ on path}}x_e$, by the channel composition identity. If all attenuations are positive, this probability is strictly larger than $1/r$. Thus the finite-length supremum is unattained in this example.
+
+Steel's four-leaf Cavender--Farris example \cite[Eq.~(1) and pp.~562--564]{steel} has two distinct maximizing points. Sainudiin and Yoshida \cite[Sections 20.3--20.4]{sy} give rigorous interval enclosures on supplied branch-length boxes. Sainudiin \cite[Section 5.3 and Table 2]{s} certifies the winning topology among three resolved JC69 quartet trees and a star over the bounded boxes in the report. Chor, Hendy and Snir \cite{chs} solve polynomial score equations for JC triplets under a clock. Hosten, Khetan and Sturmfels \cite{hks} study algebraic likelihood critical points more generally. These results provide the context for exact bounded-degree stationary sampling over all faces and bit complexity for compressed counts. A recent preprint \cite[Theorem 2 and Corollary 9]{fg} gives a randomized consequence of fully polynomial approximation for growing-taxon CFN and a PTAS for the symmetric alphabet model. The growing-taxon exact complexity for the fully observed JC model remains open in this draft. Practical performance of the stationary algorithm remains to be tested.
+
+\begin{thebibliography}{99}
+\bibitem{lw} C. R. Linder and T. Warnow. An overview of phylogeny reconstruction. In \emph{Handbook of Computational Molecular Biology}, 2005. \href{https://www.cs.rice.edu/~nakhleh/COMP571/Fall05/Phylogenetics/LinderWarnowTutorial.pdf}{Chapter}.
+\bibitem{steel} M. Steel. The maximum likelihood point for a phylogenetic tree is not unique. \emph{Systematic Biology} 43 (1994), 560--564. \href{https://doi.org/10.1093/sysbio/43.4.560}{DOI}.
+\bibitem{bpr} S. Basu, R. Pollack and M.-F. Roy. \emph{Algorithms in Real Algebraic Geometry}. 2nd ed., Springer, 2006. Chapters 13 and 16. \href{https://doi.org/10.1007/3-540-33099-2}{DOI}.
+\bibitem{basu} S. Basu. Algorithms in real algebraic geometry: a survey. \emph{Panoramas et Syntheses} 51 (2017), 107--153. \href{https://arxiv.org/abs/1409.1534}{Author's version}.
+\bibitem{mat} E. M. Matveev. An explicit lower bound for a homogeneous rational linear form in the logarithms of algebraic numbers II. \emph{Izvestiya: Mathematics} 64 (2000), 1217--1269. \href{https://doi.org/10.1070/IM2000v064n06ABEH000314}{DOI}.
+\bibitem{sy} R. Sainudiin and R. Yoshida. Applications of interval methods to phylogenetics. In \emph{Algebraic Statistics for Computational Biology}, 2005, pp.~359--374. \href{https://doi.org/10.1017/CBO9780511610684.024}{DOI}.
+\bibitem{s} R. Sainudiin. Enclosing the maximum likelihood of the simplest DNA model evolving on fixed topologies. Cornell Biometrics Unit Technical Report BU-1653-M, 2004. \href{https://hdl.handle.net/1813/32255}{Report}.
+\bibitem{chs} B. Chor, M. D. Hendy and S. Snir. Maximum likelihood Jukes--Cantor triplets: analytic solutions. \emph{Molecular Biology and Evolution} 23 (2006), 626--632. \href{https://doi.org/10.1093/molbev/msj069}{DOI}.
+\bibitem{hks} S. Ho\c{s}ten, A. Khetan and B. Sturmfels. Solving the likelihood equations. \emph{Foundations of Computational Mathematics} 5 (2005), 389--407. \href{https://arxiv.org/abs/math/0408270}{Author's version}.
+\bibitem{fg} M.-H. Foroughmand-Araabi and S. Goliaei. Small maximum likelihood on fixed Cavender--Farris--Neyman trees: an approximation scheme and limits to fully polynomial approximation. Preprint, 2026. \href{https://arxiv.org/abs/2611.15784v1}{arXiv}.
+\end{thebibliography}
+\end{document}

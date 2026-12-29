@@ -138,7 +138,11 @@ def BlocksCover (blocks : Finset (Finset α)) (U : Finset α) (s : Tree α) : Pr
 /-- The duplicated block intersects both sides of the proposed root edge. -/
 def Straddles (U R C : Finset α) : Prop := ¬C ⊆ R ∧ ¬C ⊆ U \ R
 
-noncomputable def score (U R : Finset α) : List (Finset α) → ℕ
+instance (U R C : Finset α) : Decidable (Straddles U R C) := by
+  unfold Straddles
+  infer_instance
+
+def score (U R : Finset α) : List (Finset α) → ℕ
   | [] => 0
   | C :: cs => (if Straddles U R C then 1 else 0) + score U R cs
 
@@ -153,19 +157,19 @@ def RootWitnesses (A B : Finset α) (calls : List (Finset α)) : Prop :=
   (1 < A.card → A ∈ calls) ∧ (1 < B.card → B ∈ calls)
 
 /-- A compact description of the scalar quantities in the positive-loss bound. -/
-def secondMomentBound (n Λ H : ℝ) : ℝ := n^2 * (2 * Real.exp (2*Λ*H) - Real.exp (Λ*H))
+noncomputable def secondMomentBound (n Λ H : ℝ) : ℝ := n^2 * (2 * Real.exp (2*Λ*H) - Real.exp (Λ*H))
 
 def countConstant (n : ℝ) : ℝ := 12*n
 
-def witnessBound (b Λ ρ L : ℝ) : ℝ := b * Real.exp (-2*(Λ+ρ)*L)
+noncomputable def witnessBound (b Λ ρ L : ℝ) : ℝ := b * Real.exp (-2*(Λ+ρ)*L)
 
-def lossBudget (n Λ ρ H : ℝ) : ℝ :=
+noncomputable def lossBudget (n Λ ρ H : ℝ) : ℝ :=
   countConstant n * ρ * H * secondMomentBound n Λ H
 
-def margin (n b Λ ρ H L : ℝ) : ℝ :=
+noncomputable def margin (n b Λ ρ H L : ℝ) : ℝ :=
   witnessBound b Λ ρ L - lossBudget n Λ ρ H
 
-def lossRadius (n b Λ H L : ℝ) : ℝ :=
+noncomputable def lossRadius (n b Λ H L : ℝ) : ℝ :=
   min Λ (b * Real.exp (-4*Λ*L) /
     (2 * countConstant n * H * secondMomentBound n Λ H))
 

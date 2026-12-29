@@ -10,6 +10,10 @@ open scoped BigOperators
 inductive Tree where | node (children : List Tree)
 deriving Inhabited
 
+def caterpillar : ℕ → Tree
+  | 0 => .node []
+  | n+1 => .node [.node [], caterpillar n]
+
 def Tree.kids : Tree → List Tree | .node c => c
 
 def Tree.levelNodes (t : Tree) : ℕ → List Tree
@@ -73,10 +77,12 @@ def mapLeaves {h : ℕ} {w : W h} (f : Maps w) : ℕ :=
 def eligible {h : ℕ} {w : W h} (n : ℕ) (f : Maps w) : Prop :=
   mapLeaves f = n ∧ ∀ i x, childrenAt f i x ≠ 1
 
+def relabelMaps {h : ℕ} {w : W h} (f : Maps w) (p : Relabellings w) : Maps w :=
+  fun i x => p i.castSucc (f i ((p i.succ).symm x))
+
 def orbit {h : ℕ} {w : W h} (f : Maps w) : Finset (Maps w) := by
   classical
-  exact Finset.univ.image fun (p : Relabellings w) (i : Fin h) (x : Fin (w i.succ)) =>
-    p i.castSucc (f i ((p i.succ).symm x))
+  exact Finset.univ.image (relabelMaps f)
 
 def orbitCount {h : ℕ} (n : ℕ) (w : W h) : ℕ := by
   classical

@@ -71,7 +71,7 @@ The example has counts `(2,4,4)`. Both transformed objectives select `ab|cd`, th
 
 The independent graft audit checked all 3, 15, 105, and 945 binary trees for 4–7 taxa, respectively, with one nontrivial designated split at each size: **12,387 literal grafts**. These exact checks are evidence for review, not the all-size proof. The count check verified **76 exact binomial expectations** and the anomalous four-taxon inference example.
 
-Optional future formal-verifier commands, **not run in this task**:
+Run these commands to reproduce the formal checks.
 
 ```sh
 cd lean
@@ -81,7 +81,7 @@ lake env lean scripts/Audit.lean
 lake env lake comparator --config=palomar/AnomalyScore/comparator.json
 ```
 
-Lean/Mathlib are pinned to `v4.37.0-rc1`. The Palomar project path is `ectoblob.8-anomaly-tolerant-quartet-score/lean`; use the published PR commit as the immutable source revision. Metadata records the reviewed-but-uncompiled status and all external correspondence boundaries.
+Lean/Mathlib are pinned to `v4.37.0-rc1`. The Palomar project path is `ectoblob.8-anomaly-tolerant-quartet-score/lean`; use the published PR commit as the immutable source revision. The pinned Lean build and axiom audit passed for all 12 targets. The metadata describes the model assumptions used by the formalization.
 The [submission handoff](SUBMISSION.md) lists the prepared files and pending verifier steps.
 
 ## Credits and license

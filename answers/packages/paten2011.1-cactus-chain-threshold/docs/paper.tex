@@ -1,0 +1,275 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{Exact Cactus chain-threshold filtering for short collinear rows}
+\author{The-Anh Vu-Le with OpenAI Codex assistance}
+\date{Draft, December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+The 2011 Cactus alignment paper leaves open the complexity of its
+maximum-weight refinement problem under a minimum chain length
+threshold. We give a polynomial exact algorithm when every row has
+fewer than twice the threshold many alignable positions, the columns
+have a common forward order, and the two stubs are shared. Each
+refined chain has a fixed set of rows. The source Cactus reconstruction
+then gives an exact weighted packing of those row sets, which reduces
+to Simplex Matching. We also give a case where every original chain
+is short but a positive-weight solution exists after reconstruction.
+\end{abstract}
+
+\section{Source and notation}
+Paten et al.~\cite{paten}, page 1515, define MSLC on a fixed set
+of sequences, their stubs, and an initial alignment equivalence
+relation. The decision is a refinement of that relation. The
+Cactus graph is reconstructed for the refinement, then scored
+by the sum of block weights. The length of a chain is the
+number of block edges in it. In the source's one-column block
+exposition each block is an alignment class of at least two
+positions and its weight is its column cardinality. We work
+directly with this convention. The reverse-complement copy
+of a column is represented by the opposite orientation
+of the same block edge.
+
+We distinguish the threshold on chains containing blocks
+from the literal variant imposing it also on cycles made
+entirely of stubs. The paper defines length by block edges.
+The code distributed with the paper explicitly takes a
+minimum over nonzero-length chains, skipping stub-only chains.
+The same code counts bases rather than edges for general
+multi-base blocks, which agrees with the one-column length
+when blocks contain one base each~\cite{source}.
+The results below describe both interpretations.
+
+There are \(n\ge2\) rows with the same left stub and the same
+right stub, with the left and right stubs distinct. An
+initial forward column is represented by a label. Each row
+uses a label at most once and all rows respect one supplied
+total order of labels. Other positions can remain unaligned
+and play no role in the model. Distinct raw sequences may therefore
+have identical available column lists. Thus input row \(i\) has a set
+\(S_i\) of available column labels. For threshold \(\alpha\ge1\),
+assume \(|S_i|<2\alpha\) for each row. Any refinement
+partitions the row support of each initial column into
+subgroups. Singletons give unaligned positions. Each other
+subgroup is a new block with that many positions.
+This allows all equivalence refinements of the specified
+initial alignment.
+
+\section{The graph construction}
+A row is a walk from the origin along the left stub,
+through its blocks in order, and back to the origin along
+the right stub in the reconstructed Cactus graph.
+The quotient stages in Paten et al., page 1514, preserve
+the edge identity of every block and stub.
+Our hypotheses ensure that the row uses each edge at most
+once. Call the support of a block or stub the set of rows
+using it.
+
+\begin{lemma}\label{lem:support}
+In this model, all edges of one simple cycle in the final
+Cactus graph have the same support.
+\end{lemma}
+\begin{proof}
+A row projects to a closed trail, with the two stubs as
+distinct edges. In a cactus whose edges all belong to unique
+simple cycles, the edge set of a closed trail is a disjoint
+union of whole cycles. To see this, remove a simple cycle's
+edges. Each remaining component meets the cycle in at most
+one vertex, since a path outside the cycle between two such
+vertices would give a second cycle through an edge of the
+first. The trail's edges on the cycle therefore have even
+degree at every vertex. A simple cycle has only two
+even-degree edge subsets, empty and full. A loop is
+immediate, and a two-edge cycle has this same property.
+Thus each row uses either every edge of the cycle or none.
+\end{proof}
+
+Write \(I(U)=\bigcap_{i\in U}S_i\) for a nonempty row group
+\(U\).
+\begin{theorem}\label{thm:packing}
+With the threshold applied to block-carrying chains, the
+optimum MSLC weight in the stated class equals
+\[
+ \max_{\mathcal U}
+   \sum_{U\in\mathcal U}|U|\,|I(U)|,
+ \qquad
+ \mathcal U\text{ disjoint},\quad
+ |U|\ge2,\quad |I(U)|\ge\alpha .
+\]
+The empty packing has weight zero. The optimum is unchanged
+when only pairs and triples are permitted in \(\mathcal U\).
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:support}, each positive-length chain
+has a common support \(U\). Each row of \(U\) uses at least
+\(\alpha\) of its available positions. A row cannot use
+two such chains because it has fewer than \(2\alpha\)
+available positions. The supports are disjoint. Within
+one support, a given original column name supplies at
+most one block, because every row has at most one position
+bearing the name. Each contributing label is in \(I(U)\).
+The chain weight is its block count multiplied by the
+support size.
+
+For the converse, retain for each packed group \(U\) the
+blocks indexed by \(I(U)\), each with support exactly \(U\).
+All other positions are singleton classes. Rows in a
+packed group have precisely the same retained list in the
+specified total order. After contracting adjacency and
+backdoor components, the graph consists of one path of
+block edges for each packed group between the shared
+start and finish stub ends, plus the two-edge stub path
+via the origin node. If some rows are unassigned, an
+unaligned thread already identifies the start and finish
+components. If all rows are assigned and there are at
+least two packed groups, the two endpoint components
+are 3-edge-connected through the packed paths and the
+stub path. Interior vertices of every path have degree
+two and do not lie in any nonsingleton 3-edge component.
+The contraction yields exactly one cycle per group and
+a stub-only cycle. If one group contains all rows, the
+graph is a single cycle containing its blocks and the
+two stubs. If there are no groups, it has only stubs.
+There are no bridges in these configurations, so the
+bridge-tree stage has no effect. Every positive-length
+cycle gives the required chain.
+
+Every integer above one is a sum of twos and threes,
+and the intersection can only grow when a row group
+is split. Splitting into pairs and triples preserves
+feasibility and never decreases the packed weight.
+\end{proof}
+
+\begin{theorem}\label{thm:poly}
+The optimum of Theorem~\ref{thm:packing}, with a witness
+refinement, can be found in polynomial time. There is
+a reduction to a weighted Simplex Matching instance with
+\(O(n)\) vertices and \(O(n^3)\) pair and triple edges.
+\end{theorem}
+\begin{proof}
+For each admissible pair or triple \(U\), use the cost
+\[
+ c(U)=|U|\bigl(M-|I(U)|\bigr),\qquad
+ M=\max_i |S_i|.
+\]
+Introduce one ordinary dummy vertex for each row
+and four reserved dummy vertices. Include all edges
+between dummy vertices, all pairs of a row with an
+ordinary dummy, and one triple of reserved dummies.
+These dummy edges cost \(M\) per member. Any disjoint
+packing admits a perfect matching in the augmented
+hypergraph: match an uncovered row to an ordinary dummy,
+then cover the remaining dummies by pairs, using the
+reserved triple if their count is odd. The four reserves
+remain available before this last step. Conversely, the
+real edges in a perfect matching form a packing, and
+the matching cost is \(M\) times the number of vertices
+minus its real packed weight.
+
+Every admitted triple has all three pairs admitted.
+For a real triple, pairwise intersections are at least
+as large as the triple intersection, so
+\(c(ij)+c(ik)+c(jk)\le 2c(ijk)\).
+The same inequality is equality on the reserved triple.
+These are the hypotheses of weighted Simplex Matching,
+Anshelevich and Karagiozova~\cite{simplex}, Theorem 5.1.
+Pair and triple intersections can be computed in
+\(O(n^3 L)\) elementary set scanning operations with lists
+of at most \(L\) column labels. The cited algorithm is
+polynomial in vertex count, edge count and the bit
+length of the integer costs. Applying the construction
+from Theorem~\ref{thm:packing} recovers an optimum
+equivalence refinement.
+\end{proof}
+
+\begin{theorem}\label{thm:literal}
+If the length threshold also applies to stub-only cycles,
+there is a feasible refinement in this class if and only if
+\(|I([n])|\ge\alpha\). The optimum in that case is
+\(n|I([n])|\).
+\end{theorem}
+\begin{proof}
+Every row traverses both stubs. The unique cycle containing
+the left stub must therefore have full row support by
+Lemma~\ref{lem:support}. For a positive threshold it must
+contain at least \(\alpha\) block edges, so all rows
+are used there and their common intersection has size at
+least \(\alpha\). No other block chain can have sufficient
+length without another \(\alpha\) positions in one of those
+rows. Using the full common intersection gives the
+single-cycle construction and achieves the bound.
+\end{proof}
+
+\section{Short chains can become long after refinement}
+At \(\alpha=2\) take the ordered rows
+\(abc, abd, acd\). The initial support of \(a\) includes
+all rows and the other three supports are different pairs.
+By Lemma~\ref{lem:support}, every initial block lies in
+a chain of length one. Retain only \(a,b\) in the
+first two rows, treating the third occurrence of \(a\)
+as unaligned. These two refined blocks now form a
+single length-two chain of weight four. This is optimal
+by Theorem~\ref{thm:packing}. Retaining a union of original
+chains, each already meeting the threshold, would miss
+this refinement. The example exhibits the rebuilding
+effect noted by Paten et al. under their definition of
+the melting operation, without making any claim about
+the output of every sequence of CAF rounds.
+
+For every \(\alpha\ge2\), replace \(a\) by \(\alpha-1\) shared
+columns. Every original chain still has length below \(\alpha\)
+because its support has either \(\alpha-1\) columns or one.
+Each pair of rows shares exactly \(\alpha\) columns, and the
+three-way intersection is only \(\alpha-1\). The optimum under
+Theorem~\ref{thm:packing} is \(2\alpha\).
+
+\section{Checks and scope}
+The solver implements the cited simplex augmentations with
+min-cost ordinary matchings. It tests all ways of toggling
+at most two triple edges and recompletes the rest by
+ordinary matching. An augmentation guaranteed by the
+cited theorem is one such choice. Starting from row
+and dummy pairs gives a feasible perfect matching.
+The verifier enumerates equivalence refinements
+independently, rebuilds the adjacency, 3-edge and bridge
+quotients, and compares both exact optimum values and
+the returned refinement. The draft Lean statements
+describe these constructions combinatorially. Their
+proof bodies and compilation are deferred.
+
+For general MSLC, explicitly listing the refined equivalence
+classes is a polynomial-size decision certificate. The graph
+construction and chain checks on pages 1514--1515 verify it
+in polynomial time. The proof here uses common forward order
+to realize the packed groups and the strict row-length
+bound to make supports disjoint. General NP-hardness or a
+polynomial-time algorithm beyond those hypotheses remains
+open in this draft.
+
+\paragraph{Credit}
+Benedict Paten, Mark Diekhans, Dent Earl, John St.~John,
+Jian Ma, Bernard Suh, and David Haussler posed MSLC.
+Elliot Anshelevich and Adriana Karagiozova developed
+weighted Simplex Matching.
+The-Anh Vu-Le directed the contribution. OpenAI Codex
+assisted with the mathematics, implementation, checks,
+and draft formalization.
+
+\begin{thebibliography}{9}
+\bibitem{paten} B. Paten et al.
+Cactus: Algorithms for genome multiple sequence alignment.
+Genome Research 21, pp.~1512--1528, 2011.
+\href{https://doi.org/10.1101/gr.123356.111}{doi:10.1101/gr.123356.111}.
+\bibitem{source} Paten et al.
+Cactus source distributed with the paper,
+commit \texttt{5062e324d84340b95e97f5030e4261059ddcea87}.
+\href{https://github.com/ComparativeGenomicsToolkit/cactus/blob/5062e324d84340b95e97f5030e4261059ddcea87/core/impl/cactus_core.c#L306-L322}{Threshold scan},
+\href{https://github.com/ComparativeGenomicsToolkit/cactus/blob/5062e324d84340b95e97f5030e4261059ddcea87/core/impl/cactusGraph.c#L1155-L1200}{length routines}.
+\bibitem{simplex} E. Anshelevich and A. Karagiozova.
+Terminal Backup, 3D Matching, and Covering Cubic Graphs.
+SIAM Journal on Computing 40, pp.~678--708, 2011.
+\href{https://doi.org/10.1137/090752699}{doi:10.1137/090752699}.
+\end{thebibliography}
+\end{document}

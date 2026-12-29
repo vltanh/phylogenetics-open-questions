@@ -1,0 +1,129 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{Exact compartmentalization and its limits under maximum parsimony}
+\author{Formal Phylogenetics contributors}
+\date{Research draft, December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We examine the compartmentalization strategy singled out by Warnow for large-scale phylogenetics. For a fixed pendant subtree, a finite metric-cost table preserves all exterior parsimony comparisons, and we give the exact criterion for when a single terminal with a set of allowed ancestral states suffices. The criterion always holds for unordered unit-cost characters. Selecting one allowed state can reverse a strict quartet preference on five original taxa and three sites. If the inner topology is optimized jointly with the exterior, even set-valued terminals can fail on three inner taxa and two sites. On $6k$ compartment taxa and $3k$ fully observed binary sites, there are instances in which keeping fewer than all $3^k$ legal inner topologies loses an exact exterior score.
+\end{abstract}
+
+\section{Source and scope}
+The final paragraph of Warnow's chapter proposes investigating Compartmentalization \cite[Sec.~1.8, author p.~1-21]{warnow}. Mishler \cite{mishler} proposes summarizing well-supported monophyletic groups as hypothetical ancestors for a deeper analysis. His detailed description \cite[pp.~63--64, Fig.~4.2]{logic} distinguishes the hypothetical-ancestor approach from retaining the lower topology as a constraint. It also allows locally available characters and different global character sets. We study the score-preservation question on the same aligned characters, with specified monophyletic groups each attached by one edge. The outside can have arbitrary topology and characters. Within each group we either fix a rooted topology or allow a stated finite set of rooted binary topologies. The source's comparison of empirical accuracy and speed across reconstruction strategies remains a separate question.
+
+\section{Fixed inner topologies}
+Consider a column with states in a finite nonempty alphabet $A$. Each inside leaf may allow a nonempty subset of $A$. Let $d$ be the metric giving the cost of the edge connecting the compartment's root to the outside neighbor. Inside changes may have their own finite costs. Write $F(r)$ for the minimum cost strictly inside the compartment conditional on root state $r$, where the root is internal, so these values are finite. The exact cost presented to the outside neighbor in state $p$ is
+\begin{equation}\label{message}
+ G(p)=\min_{r\in A}\{F(r)+d(p,r)\}.
+\end{equation}
+This is the ordinary Sankoff update \cite[Sec.~2]{sankoff}. Replacing the compartment by the unary cost $G$ at its neighbor preserves every outer score: for fixed exterior states the inside labelings can be optimized independently, then the outside labels can be minimized. In particular this applies to simultaneous replacement of several disjoint pendant subtrees and to iterating a nested fixed-topology decomposition. One can reconstruct internal labels by recording minimizing states in the update.
+
+Let $m=\min F$ and $S=\{r:F(r)=m\}$. A terminal that permits states from a nonempty set $B$ and keeps the same joining edge contributes $d(p,B)=\min_{b\in B} d(p,b)$. It may also carry an additive offset independent of the outside state.
+
+\begin{theorem}[When an ordinary terminal suffices]\label{metric}
+The message in \eqref{message} is equal to $a+d(p,B)$ at all $p$ exactly when $a=m$, $B=S$, and
+\[
+       F(r)-m\ \ge\ d(r,S)\qquad (r\in A).
+\]
+Consequently, for unordered cost $\lambda>0$ for each change on the joining edge, an ordinary terminal suffices exactly when every nonminimizing root state has internal penalty at least $\lambda$. Under ordinary unit-cost parsimony, site by site, this condition is automatic.
+\end{theorem}
+\begin{proof}
+Metric positivity shows that $G$ has minimum $m$ and minimizer set $S$. Thus $a=m$ and $B=S$ are necessary. Evaluating $G$ at $r$ yields $G(r)\le F(r)$, which gives the inequality. Conversely the triangle inequality gives
+\[
+ F(r)+d(p,r)\ \ge\ m+d(r,S)+d(p,r)\ \ge\ m+d(p,S)
+\]
+for every $r$. A closest member of $S$ attains the bound. In the unit case the penalties are integer-valued, so every positive one is at least $1$.
+\end{proof}
+
+For each character on a fixed ordinary parsimony compartment, the exact placeholder is thus the Fitch root set together with the internal optimal score. An outside tree can use this reduced alignment under the same unit cost function. Character weights simply multiply both contributions. If the local algorithm breaks ties and codes one optimal root state, score comparison can change.
+
+\begin{proposition}[A fixed two-leaf compartment can reverse the result]\label{single}
+There are five taxa and three fully observed binary columns with one fixed two-leaf compartment such that exact parsimony uniquely selects one exterior quartet, while replacing each ambiguous ancestral state by a chosen single optimal state uniquely selects another. For any rule selecting the single state using only the two-leaf compartment, one can choose the exterior data to obtain the reversal.
+\end{proposition}
+\begin{proof}
+Take the two inner leaves' rows to be $001$ and $111$, so their first two columns have root set $\{0,1\}$, and their last has root set $\{1\}$. Name the placeholder $P$, and the exterior leaves $a,b,c$. For each of the first two columns, let $z$ be the state chosen by the rule. Give $a$ state $z$ and both $b,c$ state $1-z$. For the last column give $a,b,c$ the states $0,1,0$ respectively.
+
+After the internal constants are removed, the first two exact columns each have score $1$ on every quartet. Single-state coding makes each of them cost $1$ on $Pa\mid bc$ and $2$ on the other two. The last column has score $1$ on $Pb\mid ac$ and $2$ on the other two under either coding. Exact scores in the order $(Pa\mid bc,Pb\mid ac,Pc\mid ab)$ are therefore $(4,3,4)$ and the single-state scores are $(4,5,6)$. The two omitted internal constants are common to all three quartets.
+\end{proof}
+
+\section{Optimizing the inside and outside jointly}
+Let $J$ index the sites. For each permitted inner topology $T$, its cost exposed to the changing exterior sequence $x=(x_j)_{j\in J}$ is
+\[
+        H_T(x)=\sum_{j\in J} G_{T,j}(x_j).
+\]
+Then the exact cost when the inner topology is free is
+\[
+        V(x)=\min_T H_T(x).
+\]
+For each compartment, the topology is chosen once for all characters. Independent compartments can choose their topologies separately conditional on the exterior assignment. Thus the sum of these tables and ordinary outside costs gives an exact algorithm. Pareto pruning can remove any $H_T$ that is everywhere at least another profile, or everywhere at least the envelope of a retained subset.
+
+Each metric-cost message is 1-Lipschitz in its attachment metric, by applying the triangle inequality to a minimizing root. The functions $H_T$ and $V$ are consequently 1-Lipschitz on strings with the sum of the site attachment metrics. Attach the compartment and two outside leaves both bearing sequence $x$ to a common degree-three vertex. Choose the two outside edge costs to match the attachment metric site by site. An exterior state $y\ne x$ incurs $2d_{\rm sum}(x,y)$ from those two leaves alone and can save at most $d_{\rm sum}(x,y)$ on the compartment. Thus the total optimum is exactly $V(x)$. In particular any scheme giving the same scores, up to a common additive offset, for all exteriors of this form must reproduce the function $V$ up to that offset.
+
+\begin{lemma}[Coordinate relaxation and its sharp bound]\label{relax}
+Let $g_j(p)=\min_T G_{T,j}(p)$. Then $V(x)\ge\sum_j g_j(x_j)$, with equality precisely when some single admissible topology simultaneously attains all the indicated minima. For unit unordered sites, every $g_j$ is an offset plus the cost of a single set-valued terminal. Fixing an inner topology $\hat T$ that minimizes the sum of its internal root minima increases the profile by at most $|J|$ at every exterior assignment. This bound is sharp.
+\end{lemma}
+\begin{proof}
+The first statements follow from taking the same $T$ in all terms. For the unit claim, set $m_j=\min_{T,p}G_{T,j}(p)$. The topologies attaining $m_j$ somewhere contribute value $m_j$ on the union of their root minimizers and $m_j+1$ elsewhere. All other topologies have integer minimum at least $m_j+1$. This gives $g_j$. For the fixed topology, its profile lies between its internal minimum $m_*$ and $m_*+|J|$, while all topologies cost at least $m_*$. For sharpness, give three inside leaves a repeated pattern $001$ at every site. Either rooted topology has the same local minimum, but the topology pairing the two zero leaves has root minimum also at state 1. A topology pairing a zero with the one has root minimum only at state 0. Exterior sequence all ones distinguishes the two by one step per site.
+\end{proof}
+
+\begin{theorem}[Exact criterion for a set-valued terminal]\label{boxes}
+Under unit unordered costs, let $S^T_j$ be the root minimizer set and let $b_T$ be the sum of $T$'s internal minima minus the smallest such sum $m_*$. Put $B_j=\bigcup_{T:\,b_T=0} S^T_j$ and $k_T=|\{j:S^T_j\setminus B_j\ne\varnothing\}|$. The only possible set-valued placeholder for $V$ has offset $m_*$ and states $B_j$ in column $j$. It is exact if and only if $b_T\ge k_T$ for all $T$ and the following boxes, over the topologies satisfying $b_T=k_T$, cover all exterior strings:
+\[
+  \prod_j C^T_j,\qquad
+  C^T_j=\begin{cases}
+    S^T_j\setminus B_j, & S^T_j\setminus B_j\ne\varnothing,\\
+    S^T_j\cup(A\setminus B_j), & S^T_j\subseteq B_j .
+  \end{cases}
+\]
+When the topologies have equal internal minima, the condition is equivalent to $\bigcup_T \prod_j S^T_j = \prod_j B_j$.
+\end{theorem}
+\begin{proof}
+The minimum of $V$ is $m_*$. Its minimizing assignments are $\bigcup_{T:b_T=0}\prod_j S^T_j$, and any set-valued placeholder with the same minimum must have coordinate projections $B_j$. Let $P(x)=m_*+\sum_j\mathbf 1\{x_j\notin B_j\}$. The minimum of $H_T(x)-P(x)$ is $b_T-k_T$, since each summand of the difference is minimized independently. Its minimizing assignments are exactly the product of the indicated $C^T_j$. Thus $V\ge P$ holds everywhere if and only if the inequalities hold. Under those inequalities $V=P$ everywhere precisely when the boxes for the tight topologies cover the exterior assignments. When all $b_T=0$, each $S^T_j$ is contained in $B_j$. Covering assignments in $\prod_j B_j$ then requires the equality of products stated. For an assignment with coordinates outside $B_j$, replace each outside coordinate by an arbitrary member of $B_j$, take a box covering that replacement, and restore the outside coordinates, which are allowed throughout those boxes.
+\end{proof}
+
+\begin{proposition}[Two sites make an exact single placeholder impossible]\label{two}
+Three inner taxa with columns $001$ and $010$, and all rooted binary resolutions allowed, have exact profile
+\[
+ V(00)=V(01)=V(10)=2,\qquad V(11)=3.
+\]
+No sum of per-site costs, even arbitrary real unary costs up to an additive constant, represents this profile. For fully observed binary data, three inside taxa and two sites are minimal for this type of failure.
+\end{proposition}
+\begin{proof}
+Pairing the first with the second leaf gives first-column root set $\{0,1\}$ and second-column set $\{0\}$. Pairing the first with the third gives the other way round. The remaining topology has root set $\{0\}$ at both sites. The inside minimum is $2$ in every topology, which yields the four displayed numbers. A separable function on two binary arguments obeys $V(00)+V(11)=V(01)+V(10)$, which fails here. One column trivially has a unary profile. With at most two inner leaves there is only one ordinary rooted binary topology, including the degenerate single observed leaf.
+\end{proof}
+
+\begin{theorem}[Exponential worst case for lists of topology profiles]\label{many}
+For every $k\ge1$ there is a compartment with $6k$ taxa, $3k$ fully observed binary columns and exactly $3^k$ legal rooted topologies specified by clade constraints and a prescribed rooted backbone. If one keeps a subset of the individual legal topology profiles and takes its pointwise minimum, all $3^k$ are required to reproduce exact scores for every exterior.
+\end{theorem}
+\begin{proof}
+Construct $k$ disjoint six-leaf blocks plugged into a fixed rooted binary backbone. Each block has three required two-leaf cherries, and allows any of the three associations of these cherries as a rooted binary triple. Thus the legal topology is a tuple of $k$ independent ternary choices.
+
+Give a block three private columns. On them its three cherries have homogeneous states prescribed respectively by the patterns $001,010,100$ across the three cherries. In every other block, each cherry has one zero and one one in all three columns. A homogeneous cherry contributes exactly the cost of an observed terminal with its state. A heterogeneous cherry contributes a constant $1$. Thus for a private column, the inactive subtrees have cost equal to the number of their cherries, regardless of their topology and their parent state. Along the unique path connecting the active block to the exterior, each remaining branch can take its parent state without extra cost. The path is effectively a single unit edge, because its minimal cost is $0$ for equal endpoints and $1$ for different endpoints.
+
+In each private column the rooted association of the two zero cherries is the unique one for which both states minimize the internal cost. The other two root sets are $\{0\}$. For a desired association in each block, set the exterior sequence to 1 in the private column for that association and 0 in the other two. Each desired association then saves exactly one step over either of the alternatives in its block. Therefore the corresponding tuple is a unique optimizer for the exterior profile. The two repeated exterior leaves described above realize that sequence in an ordinary tree. Omitting any tuple raises the score for its corresponding exterior.
+\end{proof}
+
+Theorem~\ref{many} concerns explicit lists of individually contracted topologies. Its own construction has a compact factorized description because the blocks are independent. For fixed inner topologies, contraction reduces a search on $n$ original taxa to the number of exterior taxa plus the number of pendant compartments, and a Fitch update needs linear time to construct each site profile. For uncertain inner topologies, the exact envelope or a factorization preserves the information that ordinary placeholders discard. The bound in Lemma~\ref{relax} controls the score loss from committing to one optimal local topology, while Proposition~\ref{single} shows why retaining the exact set of states is necessary even in a much smaller setting. Neither score calibration implies topological recovery when proposed compartments are incorrect.
+
+\section{Earlier work and open cases}
+Fitch \cite{fitch} and Sankoff \cite{sankoff} provide the local recurrences. Maddison, Donoghue and Maddison \cite[p.~93 and Appendix 3]{maddison} prove that retaining all states from their outgroup algorithm at a fixed outgroup node preserves the full set of parsimony-optimal ingroup topologies. Their pp.~94--95 also document errors from premature commitments about the ingroup state or topology. Mishler \cite{mishler,logic} proposes the hierarchical biological procedure, and Wiens \cite{wiens} compares higher-taxon coding procedures by simulation. Soltis et al.\ \cite[p.~1781]{soltis} report a constrained-compartment analysis of 18S plant phylogeny. The local update itself is classical. The results here concern the metric criterion for compressing it into an ordinary terminal, explicit strict reversals, and the product constraints and list complexity caused by unknown inner topologies under exact global optimization. They leave open selection of compartments from data, practical comparisons with disk covering, and inference with local characters that lack aligned counterparts in the exterior.
+
+We credit Warnow for the research question, Mishler for the strategy, and the authors above for the background methods. The research was directed by The-Anh Vu-Le with mathematical drafting, computational checking and formalization assistance from OpenAI Codex. The Lean and standalone Palomar sources are drafts and compilation was deferred.
+
+\begin{thebibliography}{9}
+\bibitem{warnow} T. Warnow. Large-scale phylogenetic analysis. In \emph{Handbook of Computational Molecular Biology}, 2005. \href{https://tandy.cs.illinois.edu/dcm-chapter.pdf}{Author manuscript}.
+\bibitem{mishler} B. D. Mishler. Cladistic analysis of molecular and morphological data. \emph{American Journal of Physical Anthropology} 94, 143--156 (1994). \href{https://doi.org/10.1002/ajpa.1330940111}{doi:10.1002/ajpa.1330940111}.
+\bibitem{logic} B. D. Mishler. The logic of the data matrix in phylogenetic analysis. In V. A. Albert, ed., \emph{Parsimony, Phylogeny, and Genomics}, pp.~57--70.
+\href{https://doi.org/10.1093/acprof:oso/9780199297306.003.0004}{doi:10.1093/acprof:oso/9780199297306.003.0004}.
+\bibitem{fitch} W. M. Fitch. Toward defining the course of evolution: Minimum change for a specific tree topology. \emph{Systematic Zoology} 20, 406--416 (1971). \href{https://doi.org/10.2307/2412116}{doi:10.2307/2412116}.
+\bibitem{sankoff} D. Sankoff. Minimal mutation trees of sequences. \emph{SIAM Journal on Applied Mathematics} 28, 35--42 (1975). \href{https://doi.org/10.1137/0128004}{doi:10.1137/0128004}.
+\bibitem{maddison} W. P. Maddison, M. J. Donoghue and D. R. Maddison. Outgroup analysis and parsimony. \emph{Systematic Zoology} 33, 83--103 (1984). \href{https://doi.org/10.2307/2413134}{doi:10.2307/2413134}.
+\bibitem{wiens} J. J. Wiens. The accuracy of methods for coding and sampling higher-level taxa for phylogenetic analysis: A simulation study. \emph{Systematic Biology} 47, 397--413 (1998). \href{https://doi.org/10.1080/106351598260789}{doi:10.1080/106351598260789}.
+\bibitem{soltis} P. S. Soltis et al. The phylogeny of land plants inferred from 18S rDNA sequences: Pushing the limits of rDNA signal? \emph{Molecular Biology and Evolution} 16, 1774--1784 (1999). \href{https://doi.org/10.1093/oxfordjournals.molbev.a026089}{doi:10.1093/oxfordjournals.molbev.a026089}.
+\end{thebibliography}
+\end{document}

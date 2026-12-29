@@ -1,0 +1,211 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\title{When a BAli-Phy alignment can be accurate before the chain mixes}
+\author{OpenAI Codex (draft)\\Research direction by The-Anh Vu-Le}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Gupta, Zaharias and Warnow report small alignment errors in BAli-Phy
+runs with low effective sample sizes. We give trace-based bounds on
+the pair errors of the weighted posterior decoder used in their study.
+The bounds use frequencies of whole columns and make no independence
+or stationarity assumption on the trace. A reversible two-mode example
+has arbitrarily low scalar effective sample size, a poorly mixed
+alignment marginal, and exact decoding with probability tending to one.
+\end{abstract}
+
+\section{The question and the decoder}
+Gupta, Zaharias and Warnow~\cite[Sections 3, 5--6 and Supplementary
+Tables S3--S4]{gupta} used BAli-Phy v3.5.0, summarized the post-burn-in
+samples using \texttt{bp-analyze}, and evaluated the decoded leaf
+alignment by the average of sum-of-pairs false-negative and false-positive
+rates (SPFN and SPFP). Section 5 suggests that effective sample size
+(ESS) could reflect slow numeric parameters. Section 6 asks why accuracy
+is high in spite of low ESS.
+
+The pinned v3.5.0 code~\cite{source} passes the leaf alignments to
+\texttt{alignment-max} with its default \texttt{wsum} analysis.
+Each row has fixed ordered residue indices, so a \emph{bare column} $c$
+is the set of its nongap residue indices, with their row labels.
+An \emph{emitted column} additionally records the row-wise prefix counts
+after emitting $c$. Two emitted columns can be adjacent in a path when
+the prefix after the first equals the prefix before the second. The
+directed acyclic graph is built from all observed emitted columns, with
+the empty and full prefixes as endpoints. Every retained sample is a
+path, and paths may join columns from different samples. If $m\ge1$
+alignments are retained by the scorer, put
+\[
+ p_c=\frac{1}{m}\sum_{j=1}^m \mathbf 1_{c\in A_j}.
+\]
+The output maximizes $S(A)=\sum_{c\in A}|c|p_c$ over complete paths in
+this graph, in exact arithmetic. The final output may reorder independent
+columns, which preserves bare columns and all pair errors. The default
+weights each whole-column
+frequency by its number of residues. The benchmark counts pairs within
+columns. The scalar diagnostic is computed separately by
+\texttt{statreport} on numeric trace variables, including parameters
+and logged summary quantities. The wrapper handles topological
+diagnostics separately. Whole-column ESS is absent from that report.
+
+Herman et al.~\cite[Equations (9)--(10) and Table 9]{herman} give
+column-frequency estimates and expected-loss
+decoding on alignment graphs, and report that such marginals can predict
+true columns. Redelings and Suchard~\cite[pp.~410--411]{redelings}
+use alignment-column probabilities to report uncertainty.
+ESS is specific to the quantity whose mean is estimated
+\cite[Section 3.2]{vehtari}. The bounds below connect the
+version-specific decoding objective to Gupta et al.'s benchmark errors,
+including when the reference path is missing from the observed graph.
+
+\section{A deterministic trace bound}
+Let there be $N$ rows and $L$ residues in all. Write $c_A(r)$ for the
+bare column of residue $r$ in $A$, and let $D(A,B)$ count residues with
+$c_A(r)\ne c_B(r)$. For an arbitrary candidate $A$ define its average
+trace discrepancy $R(A)=m^{-1}\sum_j D(A,A_j)$. Define
+\[
+ M=\sum_r\max_{c\ni r}p_c,\qquad G(A)=M-S(A).
+\]
+Here the maxima can be taken over the observed columns containing each
+residue. For $0<\gamma\le1/2$, call a reference residue supported if its
+full column has frequency at least $1/2+\gamma$. Let $u_\gamma(B)$
+count the other residues. Let $P(A)$ be the set of unordered
+residue pairs aligned in $A$.
+
+\begin{theorem}\label{thm:cert}
+For every weighted posterior decoding maximizer $\widehat A$ on the
+observed graph and every reference alignment $B$ of the same sequences,
+\[
+ D(\widehat A,B)\le
+ \min\!\left(3R(B),\ u_\gamma(B)+\frac{G(\widehat A)}{2\gamma}\right).
+\]
+If $B$ is a complete path in the observed graph, the first term can be
+replaced by $2R(B)$. The missing-pair count $|P(B)\setminus P(\widehat A)|$
+and the extra-pair count $|P(\widehat A)\setminus P(B)|$ are each at most
+$(N-1)D(\widehat A,B)/2$. Dividing the two bounds by $|P(B)|$ and
+$|P(\widehat A)|$, respectively, bounds SPFN and SPFP when the respective
+denominators are positive.
+\end{theorem}
+\begin{proof}
+The score can be written as $\sum_r p_{c_A(r)}=L-R(A)$. Mismatches of
+column identity satisfy the triangle inequality residue by residue.
+Since each sample is a feasible path, $R(\widehat A)\le m^{-2}
+\sum_{i,j}D(A_i,A_j)\le 2R(B)$. Thus
+$D(\widehat A,B)\le R(\widehat A)+R(B)\le3R(B)$. Feasibility of $B$
+improves the first bound to $R(\widehat A)\le R(B)$.
+
+The possible columns containing a fixed residue are disjoint events
+in each sample. If a supported residue has a different column in the
+output, the output column frequency is at most $1/2-\gamma$, losing at
+least $2\gamma$ against its most frequent column. Thus each such mistake
+costs at least $2\gamma$ of $G(\widehat A)$, which is a sum of
+nonnegative residue-wise deficits. The rest of the mistakes occur among
+the $u_\gamma(B)$ unsupported residues.
+
+For either kind of incorrect pair both residues have changed columns.
+On each side each residue is incident to at most $N-1$ pairs, because
+a column contains at most one residue from each row. Counting incidences
+and dividing by two proves the pair bounds.
+\end{proof}
+
+\section{Low ESS and exact decoding can coexist}
+Fix $b\ge1$ and two rows, with residues $x_i,y_i$ in block $i$ for
+$i=1,\dots,b$. Write $B$ for the alignment with matched columns
+$\{x_i,y_i\}$. A sample either matches the residues of each block or
+emits $\{x_i\}$ followed by $\{y_i\}$. Each block boundary has prefix
+$(i,i)$ in all samples. A numeric bit $Z_t$ switches symmetrically
+with probability $0<\delta<1/2$ at each step. Given the whole trajectory
+of $Z$, draw all choices independently, with match probability $9/10$
+in mode $0$ and $3/5$ in mode $1$. The joint chain on bit and alignment
+is reversible. The stationary mass at $(z,A)$ is
+$\frac12\nu_z(A)$ where $\nu_z$ is the block product law. The joint
+stationary transition weight to $(z',A')$ is
+$\frac12\nu_z(A)P(z,z')\nu_{z'}(A')$, symmetric in the endpoints.
+
+\begin{theorem}\label{thm:separation}
+For the first $m\ge1$ emitted alignments, from either initial mode,
+every weighted posterior decoding maximizer has the matched columns of
+$B$ with probability at least $1-b\exp(-m/50)$.
+In stationarity the integrated autocorrelation time of the scalar bit is
+$(1-\delta)/\delta$, with conventional asymptotic ESS value
+$m\delta/(1-\delta)$. If the chain starts in mode $0$, its alignment
+marginal at time $m$ is at total variation distance at least
+\[
+ \frac{(1-2\delta)^m}{2}\bigl(1-2\exp(-9b/200)\bigr)
+\]
+from its stationary alignment marginal.
+\end{theorem}
+\begin{proof}
+Condition on the mode trajectory. In every block the expected sample
+fraction of matches is at least $3/5$. Hoeffding's bounded-variable
+inequality~\cite[Theorem 2]{hoeffding} gives probability at most
+$\exp(-m/50)$ that the fraction is at most $1/2$. If all fractions
+exceed $1/2$, each matched column is observed at its correct prefix,
+so the graph contains the full matched path. This path uniquely
+maximizes the score in column identity because it uses the unique
+most frequent column for every residue. A union bound proves the claim.
+
+The symmetric mode chain has lag-$k$ stationary autocorrelation
+$(1-2\delta)^k$ for the bit. Summing the geometric series gives its
+integrated autocorrelation time and ESS. From mode $0$, its probability
+of mode $0$ at time $m$ is $\frac12+\frac12(1-2\delta)^m$.
+The alignment marginal and its stationary version are mixtures of
+$\nu_0$ and $\nu_1$ with these and equal weights, respectively. Hence
+their total variation distance is $\frac12(1-2\delta)^m$ times the
+distance between $\nu_0$ and $\nu_1$. The event that the fraction of
+matched blocks is at least $3/4$ has probability at least
+$1-\exp(-9b/200)$ under $\nu_0$ and at most $\exp(-9b/200)$ under
+$\nu_1$, again by Hoeffding. This gives the stated lower bound.
+\end{proof}
+
+For instance, $\delta$ of order $m^{-2}$ and $b=m$ put the asymptotic
+ESS value near zero and the distance lower bound near $1/2$, while
+the decoding failure bound tends to zero. This is an example on valid
+alignment paths. Its ESS is a stationary autocorrelation calculation.
+A reported ESS is a finite-trace estimate and can behave differently.
+The entire alignment marginal can still be far from stationary when
+the decoded pair errors are both zero.
+
+The original experiments could distinguish this mechanism by computing
+whole-column traces and the bound in Theorem~\ref{thm:cert} on each
+retained block using the known true alignment, comparing them with the
+numeric ESS and the SP curves. We located the deposited study
+archive~\cite{data}. Its listed results archive is 29.3 GB and the download
+endpoint did not provide access from this workspace. The retained traces
+were therefore unavailable for this analysis. It remains open how much of the observed performance
+is due to stable high-frequency true columns, early visits to good
+regions, or the effect of the fixed guide tree.
+
+\begin{thebibliography}{9}
+\bibitem{gupta} M. Gupta, P. Zaharias and T. Warnow, Accurate
+large-scale phylogeny-aware alignment using BAli-Phy, \emph{Bioinformatics}
+37 (2021), 4677--4683. \href{https://doi.org/10.1093/bioinformatics/btab555}{DOI}.
+\bibitem{source} B. Redelings and contributors, \emph{BAli-Phy 3.5.0},
+revision \texttt{6e653866b86f388be2609fe5d6be0425f27e6dcd}.
+\href{https://github.com/bredelings/BAli-Phy/blob/6e653866b86f388be2609fe5d6be0425f27e6dcd/src/tools/alignment-max.cc}{Decoder source}
+and \href{https://github.com/bredelings/BAli-Phy/blob/6e653866b86f388be2609fe5d6be0425f27e6dcd/scripts/bp-analyze.pl}{analysis wrapper}. See also \href{https://github.com/bredelings/BAli-Phy/blob/6e653866b86f388be2609fe5d6be0425f27e6dcd/src/tools/statreport.cc#L488-L515}{scalar ESS source}.
+\bibitem{herman} J. L. Herman, \'{A}. Nov\'{a}k, R. Lyngs\o{},
+A. Szab\'{o}, I. Mikl\'{o}s and J. Hein, Efficient representation of
+uncertainty in multiple sequence alignments using directed acyclic
+graphs, \emph{BMC Bioinformatics} 16 (2015), 108.
+\href{https://doi.org/10.1186/s12859-015-0516-1}{DOI}.
+\bibitem{redelings} B. D. Redelings and M. A. Suchard, Joint Bayesian
+estimation of alignment and phylogeny, \emph{Syst. Biol.} 54 (2005),
+401--418. \href{https://doi.org/10.1080/10635150590947041}{DOI}.
+\bibitem{vehtari} A. Vehtari, A. Gelman, D. Simpson, B. Carpenter
+and P.-C. B\"urkner, Rank-normalization, folding, and localization:
+an improved $\widehat R$ for assessing convergence of MCMC,
+\emph{Bayesian Anal.} 16 (2021), 667--718.
+\href{https://doi.org/10.1214/20-BA1221}{DOI}.
+\bibitem{hoeffding} W. Hoeffding, Probability inequalities for sums of
+bounded random variables, \emph{J. Amer. Statist. Assoc.} 58 (1963),
+13--30. \href{https://doi.org/10.1080/01621459.1963.10500830}{DOI}.
+\bibitem{data} M. Gupta, P. Zaharias and T. Warnow, \emph{Data from:
+Accurate Large-scale Phylogeny-Aware Alignment using BAli-Phy},
+Illinois Data Bank, 2021.
+\href{https://databank.illinois.edu/datasets/IDB-7863273}{Dataset}.
+\end{thebibliography}
+\end{document}

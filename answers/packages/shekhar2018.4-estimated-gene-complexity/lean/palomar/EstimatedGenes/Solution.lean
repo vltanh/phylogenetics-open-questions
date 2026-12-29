@@ -1,7 +1,7 @@
 import EstimatedGenes.Main
 
-/-! Exact statements of the Challenge, proved from the source-reviewed library.
-No compilation or kernel validation has been run for this draft. -/
+/-! Proofs of the Challenge statements.
+-/
 
 namespace EstimatedGenesChallenge
 
@@ -94,5 +94,16 @@ theorem locus_budget (M δ m Δ error : ℝ) (hM : 0 < M) (hδ : 0 < δ)
     (herror : error ≤ M * Real.exp (-(m * Δ ^ 2 / 8))) :
     error ≤ δ := by
   exact EstimatedGenes.locus_budget M δ m Δ error hM hδ hbudget herror
+
+theorem cap_union (D y : ℝ) (hd : 1 ≤ Real.log D) :
+    min 1 (D * Real.exp (-y)) ≤ Real.exp 1 * Real.exp (-y / Real.log D) := by
+  exact EstimatedGenes.cap_union D y hd
+
+theorem edge_clock_bound (s T R W d k : ℝ)
+    (hs : 0 ≤ s) (hw : 0 ≤ W) (hk : 1 ≤ k)
+    (hT : T ≤ R + W) (hd : W ≤ k * d) :
+    clippedClock s W * Real.exp (-s * R) ≤
+      k * (min d 1 * Real.exp (-s * T)) := by
+  exact EstimatedGenes.edge_clock_bound s T R W d k hs hw hk hT hd
 
 end EstimatedGenesChallenge

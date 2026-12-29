@@ -4,16 +4,13 @@
   "type": "object",
   "properties": {
     "id": {
-      "type": "string",
-      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+      "$ref": "#/$defs/id"
     },
     "question_id": {
-      "type": "string",
-      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+      "$ref": "#/$defs/id"
     },
     "answer_id": {
-      "type": "string",
-      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+      "$ref": "#/$defs/id"
     },
     "type": {
       "enum": [
@@ -21,17 +18,14 @@
         "partial_answer",
         "extension",
         "alternative_proof",
-        "correction",
-        "unclassified"
+        "correction"
       ]
     },
     "scope": {
-      "type": "string",
-      "minLength": 1
+      "$ref": "#/$defs/text"
     },
-    "legacy": {
-      "type": "object",
-      "additionalProperties": true
+    "credits": {
+      "$ref": "#/$defs/credits"
     }
   },
   "required": [
@@ -39,7 +33,44 @@
     "question_id",
     "answer_id",
     "type",
-    "scope"
+    "scope",
+    "credits"
   ],
-  "additionalProperties": false
+  "additionalProperties": false,
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "credits": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "contributor",
+          "role"
+        ],
+        "properties": {
+          "contributor": {
+            "$ref": "#/$defs/id"
+          },
+          "role": {
+            "enum": [
+              "author",
+              "director",
+              "formalizer",
+              "claimant",
+              "curator"
+            ]
+          }
+        }
+      }
+    }
+  }
 }

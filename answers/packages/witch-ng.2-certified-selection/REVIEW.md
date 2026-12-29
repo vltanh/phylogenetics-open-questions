@@ -1,40 +1,15 @@
-# Coordinating and independent review
+# Verification
 
-Review date: 2026-11-29 (America/Chicago). Status: **Partial**.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
-The coordinating agent checked the actual motif counts, all six score formulas,
-strict branch comparison, seven-node ratio, and the replicated fixed-k family.
-The decisive invariant is that every visited count record has odd-A plus
-even-C count equal to its row count. This bounds its pair probability by one
-quarter; the hidden A1 leaves have pair probability four ninths. The recursive
-Lean construction derives the visited-record bound and hidden leaf count; it
-does not assume the missing-model conclusion. Every positive k has a formal
-binary-shape realization.
+## Scope
 
-An independent cross-question agent reviewed the coefficient-envelope argument,
-score/identifier order, normalization, fitted counterexample, fixed-k bridge,
-and Python queue semantics. Small draft issues identified in source review
-were corrected before packaging, including the quantified envelope induction,
-reflexive size bound, and positive-k realization. The coordinating agent read
-the completed manuscript and exact statement map. The independent reviewer
-also checked all thirteen numbered results against the twenty final targets
-and found no blocking semantic mismatch or overclaim.
+Lean covers finite path sums, the frontier invariant at every legal emission, the evaluation bound, normalization for fixed selected models, literal motif counts, replicated greedy traces and the logarithmic sufficient length. Copies are occurrences with equal counts. The Python heap, Forward loop, timings and production pipeline are outside the formal definitions. The failure applies to ungapped profiles fitted by add-one smoothing on a prescribed training tree. The exact algorithm and synthetic benchmarks concern finite Forward sums. Ranking corrected HMMER scores and measuring end-to-end speed and alignment accuracy in WITCH-NG remain open.
 
-All twenty public targets have identical declarations in the proof library,
-independent Challenge, and Solution. Shared definitions are byte-identical.
-The static audit and v0.4 metadata-schema validation passed. The exact-rational
-checks were rerun independently; their counts and synthetic examples are
-recorded in checks/results.json.
+## Argument
 
-The source audit credits SPIRAL's prior exact HMM model search and top-k
-extension. The coordinating agent inspected the primary author manuscript
-and the pinned HMMER pipeline, including corrected sequence scores and the
-domain-reconstruction replacement. The latter is an explicit remaining
-production-score boundary. The paper uses positive-emission ungapped profiles,
-not a claim about default HMMER training or biological homology errors.
+Monotonicity of products yields an upper bound for each subtree. Induction over frontier permutations, expansions and emissions proves coverage, prefix optimality and the remaining expansion budget. Division by the same positive denominator preserves consensus comparisons. The count identities force the greedy branch and bound every visited pair probability by one quarter. Trace containment transfers the bound to EarlyStop. Since (16/9) squared exceeds two, the bit length of 4kR gives a sufficient motif count.
 
-All pages of the final PDF were rendered and visually inspected. The prepared
-archive and SHA-256 manifests were checked against the final sources. Lean
-was not compiled, and the Python heap/Forward loop is not formally refined
-by these targets. No human, kernel, Comparator, NanoDa, or Palomar review is
-claimed.
+## Implementation checks
+
+The B parent has the larger pair probability, yet only the A side contains the hidden leaves. Every visited score is at most 80k(1/4)^t, giving the strict factor R when (16/9)^t exceeds 4kR. The condition suffices at logarithmic query length. For the exact search, the minimum identifier of each subtree resolves optimistic ties. The sum of remaining internal nodes decreases by one per expansion. Synthetic tests compare scores with path enumeration and selection with exhaustive sorting.

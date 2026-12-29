@@ -1,0 +1,7 @@
+# Review scope
+
+Nipperess and Matsen's Discussion on p. 571 concerns the conditional moments of rarefaction from a fixed marked tree. Chao et al.'s rooted tip-abundance method places expected PD on the estimated expected-coverage axis and uses a bootstrap over reference samples. The draft models exact fixed-reference conditional moments and a randomized depth between distinct adjacent points.
+
+The Lean library starts with a finite set of marks, a finite set of segments and a list of required mark subsets per segment. It proves the signed avoidance recurrence, the exact first and second moments and variance, the held-out binomial formula indexed by individual marks, and the coverage and variance identities for mixtures. The manuscript establishes the tree path interpretation of the required sets. The reference endpoint convention, coverage-axis monotonicity, plateau lookup and the relation to multinomial population coverage are treated in the manuscript. The executable derives segment requirements for an explicitly subdivided tree and handles exact rational lengths and interpolated moments.
+
+The executable check enumerates subsamples and computes PD by the union of connecting paths. It independently enumerates held-out draws, checks repeated and interior marks and distinct depths on a coverage plateau, and evaluates a weighted list of subsample outcomes for interpolation. The standalone archive has the exact reference and separate Challenge and Solution modules.

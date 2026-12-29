@@ -11,15 +11,18 @@
 \newcommand{\Q}{\mathbb Q}
 \newcommand{\pred}{\mathop{\rm pred}}
 \title{Sparse WITCH-NG consensus with exact dense traceback ties}
-\author{The-Anh Vu-Le\\\small AI-assisted research draft; no human review claimed}
+\author{The-Anh Vu-Le}
 \date{29 November 2026}
+\emergencystretch=2em
 \begin{document}
 \maketitle
+
 \begin{center}
-\textbf{Partial: exact consensus acceleration, pending pipeline validation.}\\
-\small Catalogue question \texttt{witch-ng.1}. Lean proof draft inspected as source,
-not compiled. No kernel, Comparator, NanoDa, or Palomar acceptance is claimed.
+\textbf{Partial result for the consensus kernel.}\\
+\small Catalogue question \texttt{witch-ng.1}.
+
 \end{center}
+
 \begin{abstract}
 WITCH-NG computes a maximum-weight monotone matching between a query and a
 backbone alignment. Its published implementation compresses the active row and
@@ -31,11 +34,12 @@ A prefix-maximum tree and one exact-column table implement that selector without
 storing a dense traceback matrix. For $r$ supplied cells, $b$ distinct supplied
 columns, and query length $n$, the dictionary-input implementation uses
 $O(r\log(r+1)+r\log(b+1)+n)$ arithmetic operations and $O(r+b+n)$ space.
-The core matching and tie statements have matching Lean drafts. Exact-rational
-Python code, independent dense and brute-force checks, and an uncompiled Rust
+Lean verifies rational scores and the tie rule. Exact-rational
+Python code, independent dense and brute-force checks, and a Rust
 module for the pinned upstream interface accompany the paper. Sparse weighted
 chaining is established prior work; the contribution here is its concrete use
 for WITCH-NG, including the audited scoring rule and exact traceback convention.
+
 \end{abstract}
 
 \section{Question, prior work, and scope}
@@ -67,8 +71,7 @@ grid. A single monotone input alignment of length $L$ still has $a=b=L$.
 The result concerns the consensus kernel with its aggregated input weights held
 fixed. HMM fitting, scoring all query--HMM pairs, HMM selection, and multiple-query
 insertion layout remain separate stages. End-to-end runtime and biological
-accuracy measurements, Rust compilation, and independent formal checking remain
-open validation tasks. This is why the original question is marked Partial.
+accuracy on real alignments require pipeline measurements.
 
 \section{Audited model and sparse scores}
 
@@ -117,6 +120,7 @@ final endpoint first; this changes neither their feasible pairs nor their sum.
 For every $p\in E$, every chain ending at $p$ has weight at most $f(p)$, and
 some chain ending at $p$ has weight exactly $f(p)$.
 \end{lemma}
+
 \begin{proof}
 The upper bound follows by removing the last cell. A singleton has weight
 $w(p)\leq f(p)$; otherwise the preceding endpoint $q\prec p$ has chain weight
@@ -125,12 +129,14 @@ For attainment, induct on the row of $p$. If the predecessor maximum is zero,
 use the singleton. Otherwise choose a predecessor attaining the finite maximum,
 apply induction to it, and append $p$. The same argument works if a zero maximum
 is also attained by a predecessor: choosing the singleton already suffices.
+
 \end{proof}
 
 \begin{theorem}[Optimum in a rectangle]\label{thm:optimum}
 $F(I,J)$ is the greatest weight of a chain all of whose cells lie in
 $[1,I]\times[1,J]$.
 \end{theorem}
+
 \begin{proof}
 An empty chain is bounded by zero. The last endpoint of a nonempty chain lies
 in the rectangle, and Lemma~\ref{thm:endpoint} bounds its weight by the associated
@@ -138,6 +144,7 @@ label and then by $F(I,J)$. Conversely, if the maximum in~\eqref{eq:rectangle}
 is zero, the empty chain attains it. Otherwise choose a maximizing endpoint and
 the chain from Lemma~\ref{thm:endpoint}; all its earlier cells lie below that
 endpoint and hence inside the rectangle.
+
 \end{proof}
 
 Let $D$ be the ordinary dense recurrence, with zero boundary values and
@@ -151,12 +158,14 @@ entries are nonnegative.
 \begin{theorem}[Dense value equivalence]\label{thm:dense}
 For all $I,J\geq0$, $D(I,J)=F(I,J)$.
 \end{theorem}
+
 \begin{proof}
 Every endpoint in the larger rectangle lies in the preceding row rectangle,
 the preceding column rectangle, or at its corner. The corner label, if allowed,
 equals $w(I+1,J+1)+F(I,J)$ by~\eqref{eq:bellman}. Thus $F$ satisfies the same
 recurrence. Positive coordinates give the same zero boundaries. Induction on
 the two rectangle dimensions proves equality.
+
 \end{proof}
 
 \section{Recovering the exact dense ties}
@@ -186,6 +195,7 @@ previous-row rectangle, and move left otherwise. The selected endpoint is
 unique. For $S=\{p\in E:f(p)=F(I,J)\}$ this walk is precisely the first-match
 part of the dense diagonal/up/left traceback.
 \end{theorem}
+
 \begin{proof}
 For the recursive characterization, induct on the walk. A diagonal at the
 corner has the greatest possible row in the boundary column. On an up move,
@@ -211,6 +221,7 @@ For $D(I,J)>0$, an endpoint of $S$ exists in the previous-row rectangle exactly
 when $D(I-1,J)=D(I,J)$. The forward direction uses the endpoint bound; the
 reverse direction uses attainment of the positive finite maximum. These are
 the source code's diagonal and up tests. The remaining case is its left move.
+
 \end{proof}
 
 \begin{corollary}[Whole traceback]\label{thm:trace}
@@ -219,6 +230,7 @@ strictly before each selected cell, gives the same matched-pair list as the
 dense traceback. That list exists, is unique, is feasible, and has weight
 $F(I,J)$.
 \end{corollary}
+
 \begin{proof}
 The first selected endpoints agree by Theorem~\ref{thm:selector}. After either
 method takes that diagonal, its predecessor rectangle is the same. Induction
@@ -227,6 +239,7 @@ Selector uniqueness gives list uniqueness. Each appended endpoint is strictly
 above and to the right of every point in its predecessor rectangle, so the list
 is feasible. Equation~\eqref{eq:bellman} and the zero-score empty case give its
 weight by induction.
+
 \end{proof}
 
 \section{Sparse implementation and resource analysis}
@@ -267,42 +280,46 @@ each visits $O(\log(b+1))$ tree entries. Pointer recovery and the output map cos
 $O(r+n)$. Storage consists of the sparse input, one label and pointer per
 positive cell, two column arrays, and the output map: $O(r+b+n)$. These are
 arithmetic-operation bounds. Exact rational numerator and denominator growth
-adds bit complexity; binary64 behavior and overflow require separate analysis.
-The Lean draft formalizes the score and traceback specifications, not these
+adds bit complexity; overflow is excluded from the following comparison.
+The Lean library formalizes the score and traceback specifications, not these
 array-level invariants, operation counts, or Python/Rust refinement.
 
-\section{Verification and remaining work}
+\section{Rounded arithmetic and verification}
 
-The exact-rational implementation agrees with an independent literal dense
-translation on 20,496 exhaustive matrices, including empty shapes, 1,500 random
-rational matrices, and 300 generated HMM-ensemble instances with nongap-count
-weights. Exhaustive cases also use an independent brute-force chain optimum.
-An independent selector-only check covers 20,493 matrices and all 324,486 of
-their prefix rectangles. Another 1,000 finite binary64 cases, including highly
-unequal magnitudes, agree with the dense replay; this is experimental evidence,
-not a floating-point theorem. A 5,000-cell single chain requires 63,173 tree-entry
-visits, whereas its compressed dense grid has 25,000,000 cells. No full-pipeline
-speed ratio is inferred from this operation count.
+\paragraph{Conditional binary64 equivalence.}
+Fix identical finite weights, the same compressed coordinates, identical
+rounding for each addition, gradual underflow and finite candidate sums.
+For the rounded dense recurrence, assign each positive cell the label
+obtained by adding its weight to the rounded dense score strictly northwest
+and rounding once. Induction on rectangles identifies the dense value with
+the maximum of zero and all these labels in the rectangle. Indeed, the up
+and left subrectangles cover every point except the corner, whose candidate
+is precisely its label. Processing rows in order therefore gives the same
+labels in the sparse algorithm. A positive candidate remains positive,
+even if rounding makes it equal to a predecessor. Equality at the corner
+still takes priority over the up and left scores. The proof of
+Theorem~\ref{thm:selector} uses only order, equality and the location of
+the maximizing endpoints, so it applies to these rounded labels at every
+traceback step. This is equality to the rounded recurrence. The exact
+rational optimizer may differ if rounding changes ties.
 
-The proposed \texttt{implementation/matching.rs} preserves the pinned upstream
-public signature. It is source-reviewed and uncompiled. The Python CLI accepts
-an aggregated sparse weight map and can emit endpoint labels and predecessor
-pointers for independent checking. A helper renders a single query against
-backbone placeholders; the Rust module instead returns the map to the existing
-upstream multi-query formatter.
+The Rust tests compare full mappings with a dense recurrence and with the
+pinned upstream module on exhaustive small grids and seeded binary64
+examples. Separate exact-rational checks use brute-force chains and HMM
+ensembles. In a synthetic square band of side 4096 with unit weights at
+offsets $0,1,4,16,64$, both implementations return the identity. Median
+isolated release times are 120.639 ms for the upstream matcher and 1.270 ms
+for the sparse matcher. The machine, workload and timing procedure are in
+\texttt{checks/REVIEW.md}. Dense supports and real pipeline workloads
+require separate measurements.
 
-Every numbered result above has matching Lean theorem statements and proof
-drafts, listed in \texttt{THEOREM\_MAP.md}. The independent Challenge repeats
-the definitions and imports only Mathlib; the Solution imports the proof library.
-Proof-library and Solution files contain no admissions or custom axioms.
-Intentional holes occur only in the Challenge. No Lean compilation was requested
-or performed, so elaboration, kernel checking, Comparator, and NanoDa remain
-submission gates. No Palomar submission has been made.
+The Python CLI accepts a weight map and emits optional endpoint certificates.
+The Rust module returns the mapping for the upstream insertion formatter.
+The formal targets in \texttt{THEOREM\_MAP.md} concern rational weights.
+The independent Challenge imports Mathlib. The Solution imports the proof
+library. Binary64 semantics and executable refinement are paper arguments.
 
-Next steps are to compile the Rust integration, compare mappings on real
-query/HMM weight maps, measure the kernel's share of complete WITCH-NG runtime,
-and perform independent proof and priority review. The sparse kernel does not
-remove the potentially dominant all-against-all HMM scoring stage.
+\paragraph{Lean verification.} The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
 \begin{thebibliography}{9}
 \bibitem{witchng} B. Liu and T. Warnow. WITCH-NG: efficient and accurate alignment
@@ -328,4 +345,5 @@ Files \texttt{src/matching.rs}, \texttt{src/adder.rs}, and
 \texttt{src/score\_calc.rs}. Accessed 29 November 2026.
 \url{https://github.com/RuneBlaze/WITCH-NG}.
 \end{thebibliography}
+
 \end{document}

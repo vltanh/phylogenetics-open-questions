@@ -1,0 +1,369 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1.05in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\title{Gene tree uncertainty in biological duplication--loss parsimony}
+\author{Formal Phylogenetics}
+\date{Research draft}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We optimize expected duplication--loss parsimony with
+uncertainty about the input gene trees. For both
+gene-birth conventions of Bayzid and Warnow, marginal
+gene clade split counts determine every expected
+species-branch event count, the expected species-tree
+objective, and pairwise posterior orthology. We give an
+exact constrained dynamic program and an unrestricted
+\(O(n3^n+M)\) arithmetic algorithm for \(n\) species and
+\(M\) compact input records. Conditional clade
+amalgamation preserves the expected scores and
+orthology probabilities of its underlying sample even
+when it changes the posterior law of the total cost.
+A six-copy example and an exact cost distribution
+recurrence distinguish these two forms of uncertainty.
+\end{abstract}
+
+\section{Question and model}
+
+Bayzid and Warnow~\cite[Conclusion, p.~11]{bw} ask how
+gene-tree uncertainty can be propagated through
+duplication--loss reconciliation and gene tree parsimony
+(GTP), beyond the use of uncertain nodes in methods
+such as NOTUNG and ProfileNJ. Their Theorem~3 and
+Lemma~8 count losses on the actual species tree when
+species are absent from a gene family through biological
+loss. We retain those conventions.
+
+We consider arbitrary weighted distributions on rooted
+binary gene trees, with labeled copies mapped to species.
+A family distribution is supplied and held fixed across
+candidate species trees. The model has a known set of
+extant copies for each family. Mixtures over such sets
+are allowed by stratifying the distribution. It does
+not infer whether a missing gene is a biological absence
+or an unobserved copy. Expectations add over families,
+even if their tree uncertainties are dependent.
+
+Weighted GTP inputs were already supported by iGTP
+\cite[Results]{igtp}, which uses species-tree restriction
+for its loss counts, and by DupLoss-2~\cite[Methods]{duploss},
+which also implements improved full-tree loss counting.
+Listing each posterior draw with its weight is therefore
+an existing route to a weighted objective. Larget's
+conditional clade distribution (CCD) equation (5)
+\cite[p.~503]{larget} models split choices by their
+conditional frequencies, and Berling et al.
+\cite[Methods, CCD1 and Results, Fig.~5]{berling}
+explicitly note agreement between CCD1 clade
+probabilities and the underlying sample. ALE
+\cite[Methods]{ale} and parsimonious amalgamation
+\cite[Methods]{amalgamate} use related summaries in
+probabilistic likelihood and cost-minimizing
+reconstruction, respectively. We use the local
+marginals to obtain exact expected biological-loss
+scores and localized events, and to characterize
+which posterior information this retains.
+
+\section{Local statistics on the species tree}
+
+For a gene-tree vertex \(v\), let \(C(v)\) be the set
+of species represented below it. Map it to
+\(m(v)=\operatorname{LCA}_S(C(v))\) in the rooted binary
+species tree \(S\). An internal gene vertex whose map
+equals a child map is a duplication, and all other
+internal gene vertices are speciations. With \(D_g\)
+duplications, \(N_g\) internal gene vertices, and
+\(Q_g=N_g-D_g\) speciations, Bayzid and Warnow's
+loss count is
+\[
+ L_{\rm bd}=\sum_{(v,u)\in E(g)}
+     d_S(m(v),m(u))-2Q_g,
+ \qquad
+ L^*_{\rm bd}=L_{\rm bd}+d_S(r_S,m(r_g)).
+\]
+Here \(v\) is the parent of \(u\), \(d_S\) counts edges
+of an ancestor path, and \(L^*_{\rm bd}\) assumes
+presence at the species root. The added path has
+one loss on each off-path sister branch and hence
+equals the number of upper maximal missing clades
+in Bayzid and Warnow's Theorem~3.
+
+Sum the following expected counts across families,
+with their optional nonnegative weights:
+\begin{itemize}
+\item \(\ell(X)\) counts gene leaves whose species
+  lies in \(X\), with copy multiplicity.
+\item \(i(X)\) counts internal gene nodes with
+  \(C(v)\subseteq X\). Put \(N=i(\mathcal X)\) for
+  the whole species set \(\mathcal X\).
+\item \(r(X)\) counts gene roots with \(C(r_g)\subseteq X\).
+\item \(t(A,B)\) counts internal gene splits with child
+  species sets \(A,B\), considered as unordered pairs.
+  These child sets may overlap for duplicated copies.
+\end{itemize}
+The quantity \(Q(X,Y)\) for disjoint nonempty \(X,Y\)
+sums the weights \(t(A,B)\) with \(A\subseteq X\) and
+\(B\subseteq Y\), or with \(A,B\) reversed. Let
+\[
+ E(X) = \ell(X)-i(X)-r(X)
+ \quad\text{or}\quad
+ E^*(X) = \ell(X)-i(X),
+\]
+for the unrestricted-birth and root-present models,
+respectively. Write \(E_\eta\) for the chosen one.
+
+\begin{theorem}\label{thm:local}
+At an internal species vertex with children \(X,Y\),
+the expected number of speciations is \(Q(X,Y)\),
+the expected number of duplications is
+\[
+ i(X\cup Y)-i(X)-i(Y)-Q(X,Y),
+\]
+and the expected losses on the edges into \(X,Y\)
+are \(E_\eta(Y)-Q(X,Y)\) and \(E_\eta(X)-Q(X,Y)\),
+respectively. At a species leaf \(x\) the expected
+number of duplications is \(i(\{x\})\).
+For duplication and loss costs \(\delta,\lambda\ge0\),
+the total expected cost is
+\[
+ \delta N
+ + \lambda \sum_{X\text{ proper clade of }S} E_\eta(X)
+ - (\delta+2\lambda)\sum_{(X,Y)\text{ split of }S}Q(X,Y).
+ \tag{1}
+\]
+\end{theorem}
+
+\begin{proof}
+A gene vertex maps to the species vertex split
+\(X\mid Y\) iff its species set lies within \(X\cup Y\)
+and is contained in neither child. It is a
+speciation iff its two child sets lie on opposite
+sides. This gives the two local event counts.
+
+For any nonroot species clade \(X\), a gene edge
+crosses into it exactly when its child species
+set is contained in \(X\) and its parent species
+set is not. Parent containment implies child
+containment, so the crossing indicator is the
+difference of the two indicators. Summing over
+gene edges leaves coefficient \(+1\) at each
+gene leaf, \(-1\) at each internal node, and an
+additional \(-1\) at the gene root. The same
+identity applies when the gene tree has one leaf.
+If the gene was present at the species root, the
+ancestral line crosses into \(X\) exactly when
+\(C(r_g)\subseteq X\). This cancels the root term.
+
+A crossing into \(Y\) implies loss of one copy on
+the edge into its sister \(X\) except when that
+crossing is the child branch of a gene speciation
+at their common species vertex. Each such
+speciation accounts for one crossing into each
+child. Subtract \(Q(X,Y)\) accordingly. Averaging
+these identities gives the local counts, and
+summing them gives (1).
+\end{proof}
+
+\section{Expected gene tree parsimony}
+
+\begin{theorem}\label{thm:dp}
+Equation (1) can be minimized over a specified set of
+admissible species splits by subtree dynamic programming.
+From \(M\) compact records of the local count distributions,
+an unrestricted optimum on \(n\) species can be computed
+in \(O(M+n3^n)\) arithmetic operations and \(O(3^n)\)
+additional table space, using subset encodings.
+\end{theorem}
+
+\begin{proof}
+Set \(F(\{x\})=0\). For a species set \(C\) of size
+at least two, set
+\[
+ F(C)=\min_{X\sqcup Y=C}
+ \big\{ F(X)+F(Y)+\lambda(E_\eta(X)+E_\eta(Y))
+       -(\delta+2\lambda)Q(X,Y) \big\},
+\]
+taking the minimum over admissible splits. An
+infeasible child has cost \(+\infty\). The recurrence
+charges the two child edges and the speciation term
+at the split, so induction gives the minimum subtree
+contribution. Add \(\delta N\) once and recover the
+species tree by backtracking. This is the same
+species split restriction as in Bayzid and Warnow,
+with expected weights.
+
+For the unrestricted case, compute all subset sums
+for exposures by the binary zeta transform.
+For \(Q\), represent a pair of disjoint sets by one
+of three states per species, outside, left or right.
+Initialize the \(3^n\) array by assigning each
+\(t(A,B)\) with disjoint children to both orientations.
+Overlapping children are still counted in \(i\) and
+never speciate. In the coordinate for species \(x\),
+add each state with \(x\) outside to the two
+corresponding states with \(x\) on the left and on
+the right. Perform this operation for every
+coordinate. The resulting value for \(X,Y\) sums
+exactly over the subpairs \(A\subseteq X,B\subseteq Y\).
+Since \(X,Y\) are disjoint, only one orientation of
+any contributing input record is included. This
+costs \(O(n3^n)\) arithmetic operations and the
+subsequent recurrence visits \(O(3^n)\) pairs.
+Building the initial arrays costs \(O(M)\) after
+the subset indices are available. Subset encodings
+and membership operations contribute their
+implementation-dependent bit costs.
+\end{proof}
+
+\section{What conditional clade amalgamation preserves}
+
+For one family with fixed labeled copies \(L\), keep
+copy clades, before projecting to species. Let
+\(p(C)\) be the probability that \(C\subseteq L\)
+occurs as a clade and \(p(A,B)\) that \(A,B\) occur
+as the two children of a common vertex. Within
+\(C=A\sqcup B\) with \(p(C)>0\), conditional
+amalgamation expands \(C\) by choosing the split
+with probability \(p(A,B)/p(C)\) and expanding the
+two children independently. It starts with \(L\).
+
+\begin{theorem}\label{thm:ccd}
+The clade and split marginals in the amalgamated
+law equal those in the supplied distribution.
+Consequently all expected local reconciliation
+counts in Theorem~\ref{thm:local}, and the exact
+expected GTP score and minimizers in
+Theorem~\ref{thm:dp}, agree for the two laws.
+For any two labeled copies and any supplied species
+tree, their LCA-reconciliation orthology
+probability also agrees.
+\end{theorem}
+
+\begin{proof}
+For \(C\ne L\), its possible immediate parent splits
+form disjoint events in a rooted tree with labeled
+copies. In the original law their masses sum to
+\(p(C)\). In the amalgamated law the root clade
+has mass one. In decreasing order of size,
+the immediate parent clades of \(C\) have already
+been shown to have their original masses. Each
+parent mass times its conditional split probability
+is its original split mass. Summing gives the
+original mass for \(C\), hence also for each
+of its own splits.
+
+Projecting copy-clade splits to species sets
+therefore gives the same expected counts.
+For orthology of copies \(x,y\), the possible splits
+separating them at their gene LCA form disjoint
+events. On each the LCA is a speciation iff its
+child species sets fall on opposite sides of
+their species LCA. Sum the corresponding split
+masses. This last calculation uses copy-level
+splits, since species-set counts alone can
+forget individual copy identities.
+\end{proof}
+
+\section{The full reconciliation cost distribution}
+
+For one family's CCD on a fixed species tree, let
+\(d(A,B)\) and \(\ell(A,B)\) be the duplication and
+loss contributions at the gene node with the indicated
+copy split, computed on species-projected LCAs.
+A bivariate probability generating function gives
+the law of the two total event counts:
+\[
+ F_C(z,w)=\sum_{A\sqcup B=C}
+  \frac{p(A,B)}{p(C)}\,
+       z^{d(A,B)}w^{\ell(A,B)} F_A(z,w) F_B(z,w).
+\]
+For a singleton use \(F_C=1\). This follows by
+conditioning on the first split and multiplying
+the independent child distributions. For root-present
+birth multiply the final result by \(w\) raised
+to the deterministic stem loss count. The
+polynomials can be kept as coefficient tables or
+evaluated at selected arguments. Coefficient tables
+give the distribution under the CCD; higher
+moments of the original law need richer summaries.
+
+\begin{theorem}\label{thm:var}
+Two sample laws with the same clade and split
+marginals can have duplication-plus-loss cost
+variances \(16\) and \(0\) on the same species tree.
+Their common amalgamated law has variance \(8\).
+All three means equal \(4\).
+\end{theorem}
+
+\begin{proof}
+Take species tree \((((a,b),c),((d,e),f))\),
+with one gene copy at each of the six leaves.
+Every gene tree splits the same two three-taxon
+clades at the gene root. In the left clade
+allow either the correct resolution \(((a,b),c)\)
+or the wrong one \(((a,c),b)\). On the right
+allow the correct \(((d,e),f)\) or the wrong
+\(((d,f),e)\). Each wrong resolution has one
+duplication and three losses by the LCA formula,
+and each correct one has cost zero. The upper
+split is a speciation without additional losses.
+
+Give weights \(1/2,1/2\) to the both-correct
+and both-wrong trees for the first sample.
+Give the same weights to the two trees with
+exactly one wrong resolution for the second.
+Every local split has the same mass in both
+samples, but their total costs are \(0,8\) and
+\(4,4\), respectively. The CCD samples the
+two resolutions independently and gives
+\(0,4,8\) with weights \(1/4,1/2,1/4\).
+\end{proof}
+
+The expected scores depend on the supplied family
+distributions and the assumption that extant
+absence is biological. Calibrating those distributions,
+handling missing copies from observation error, and
+measuring the resulting biological accuracy remain
+open.
+
+\paragraph{Credits.}
+Md Shamsuzzoha Bayzid and Tandy Warnow posed the question.
+The-Anh Vu-Le directed the research. OpenAI Codex developed
+the formulas, algorithms, exact checks and Lean draft.
+
+\begin{thebibliography}{9}
+\bibitem{bw} M.~S.~Bayzid and T.~Warnow.
+Gene tree parsimony for incomplete gene trees: addressing
+true biological loss. \emph{Algorithms for Molecular Biology}
+13, 1, 2018.
+\href{https://doi.org/10.1186/s13015-017-0120-1}{DOI}.
+\bibitem{igtp} R.~Chaudhary, M.~S.~Bansal, A.~Wehe, D.~Fern\'andez-Baca,
+and O.~Eulenstein. iGTP: a software package for large-scale gene
+tree parsimony analysis. \emph{BMC Bioinformatics} 11, 574, 2010.
+\href{https://doi.org/10.1186/1471-2105-11-574}{DOI}.
+\bibitem{duploss} R.~A.~Parsons and M.~S.~Bansal.
+DupLoss-2: improved phylogenomic species tree inference under gene
+duplication and loss. \emph{Systematic Biology} 75(3), 605--614, 2026.
+\href{https://doi.org/10.1093/sysbio/syaf073}{DOI}.
+\bibitem{larget} B.~Larget. The estimation of tree posterior
+probabilities using conditional clade probability distributions.
+\emph{Systematic Biology} 62(4), 501--511, 2013.
+\href{https://doi.org/10.1093/sysbio/syt014}{DOI}.
+\bibitem{berling} J.~Berling et al. Accurate Bayesian phylogenetic
+point estimation using a tree distribution parameterized by clade
+probabilities. \emph{PLoS Computational Biology}, 2025.
+\href{https://doi.org/10.1371/journal.pcbi.1012789}{DOI}.
+\bibitem{ale} G.~J.~Sz\"oll\H{o}si et al. Efficient exploration of the
+space of reconciled gene trees. \emph{Systematic Biology}
+62(6), 901--912, 2013.
+\href{https://doi.org/10.1093/sysbio/syt054}{DOI}.
+\bibitem{amalgamate} C.~Scornavacca, E.~Jacox, and G.~J.~Sz\"oll\H{o}si.
+Joint amalgamation of most parsimonious reconciled gene trees.
+\emph{Bioinformatics} 31(6), 841--848, 2015.
+\href{https://doi.org/10.1093/bioinformatics/btu728}{DOI}.
+\end{thebibliography}
+\end{document}
