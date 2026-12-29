@@ -33,7 +33,7 @@ These are uniform/data-conditional statements. The witness alignments need not
 be typical under a fixed generating tree. A fixed-truth asymptotic statement
 where both supports tend to one remains separate.
 
-## Paper and formal draft
+## Paper and formalization
 
 - [Complete submission archive](submission.zip), including the manuscript, pinned project, and checks.
 - [Manuscript](docs/paper.pdf) and [LaTeX](docs/paper.tex).
@@ -42,13 +42,9 @@ where both supports tend to one remains separate.
   [matching Solution](lean/palomar/BootstrapCalibration/Solution.lean),
   [Comparator configuration](lean/palomar/BootstrapCalibration/comparator.json),
   and [submission metadata](lean/palomar/BootstrapCalibration/formalization.yaml).
-- [Theorem map](docs/theorem-map.md), [literature audit](docs/literature.md), and
-  [verification record](docs/verification.md).
+- [Theorem map](docs/theorem-map.md).
 
-**Verification status: source-reviewed, uncompiled Lean draft.** No compilation,
-kernel axiom audit, Comparator, NanoDa execution, external submission, or human
-peer review is claimed. The implementation and Solution contain explicit proofs
-without holes; only the independent Challenge contains intentional placeholders.
+Lean, NanoDa and verified con-ron accepted all 31 original targets.
 
 Every numbered mathematical result has a source correspondence. The CFN pruning
 formula is concrete, all eight complement-pair classes are checked, and the
@@ -70,19 +66,14 @@ The five counts are the constant complement-pair, the three informative splits
 The output provides exact rational and decimal values of the internal profile
 shifts, normalized profiles, and theoretical bootstrap supports.
 
-Optional later compilation and submission checks:
+Build and replay the Lean proofs with the pinned toolchain.
 
 ```sh
 cd lean
 lake exe cache get
 lake build
-lake env lean scripts/Audit.lean
 lake env lake comparator --config=palomar/BootstrapCalibration/comparator.json
 ```
-
-These commands are recorded for future validation and were not run in this task.
-The project path for submission is
-`britton2007.2-exact-bootstrap-calibration/lean`.
 
 ## Remaining scope and attribution
 

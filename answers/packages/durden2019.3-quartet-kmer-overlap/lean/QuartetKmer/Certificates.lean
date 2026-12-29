@@ -1,7 +1,8 @@
-import QuartetKmer.Defs
+module
 
-/-! Exact rational certificates. No computation outside Lean is trusted here.
-The Python/SymPy calculation independently reproduces the matrices. -/
+public import QuartetKmer.Defs
+
+@[expose] public section
 
 noncomputable section
 namespace QuartetKmer

@@ -1,217 +1,362 @@
 \documentclass[11pt]{article}
-\usepackage[utf8]{inputenc}
-\usepackage{amsmath,amssymb,amsthm,booktabs,longtable,array}
 \usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
 \usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
-\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
 \newcommand{\CF}{\operatorname{CF}}
 \newcommand{\ToB}{\operatorname{ToB}}
-\newcommand{\Real}{\mathbb R}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\T}{\mathcal T}
+\newcommand{\D}{\mathcal D}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\Exp}{\mathbb E}
+\newcommand{\alt}{\operatorname{alt}}
+\newcommand{\cut}{\operatorname{cut}}
 \newcommand{\code}[1]{\texttt{\detokenize{#1}}}
-\title{Generic tree-of-blobs identifiability\newline under correlated inheritance}
-\author{The-Anh Vu-Le\\\small Research draft prepared with OpenAI Codex / GPT-6 Astra Pro}
-\date{29 November 2026\quad---\quad source-reviewed, uncompiled Lean draft}
+\title{Inferring the tree of blobs under correlated inheritance\\
+\large Quartet separation and TINNiK consistency at fixed branch lengths}
+\author{The-Anh Vu-Le}
+\date{}
 \begin{document}
 \maketitle
-\begin{center}\small No human review or source-author endorsement is claimed.\end{center}
 \begin{abstract}
-We extend the usual generic quartet characterization of the reduced unrooted tree of blobs to a fixed arbitrary vector of Dirichlet inheritance correlations, including mixed independent/common endpoints, and to any fixed finite mixture of such vectors. The correlations need not be known for reconstruction. The proof makes the published lowest-hybrid deletion argument uniform in correlation: a long-edge specialization produces two different strict-cut concordance vectors whose excesses lie in $[5/8,1]$, and mixing them with weight $1/3$ gives all three pairwise gaps at least $1/12$. Explicit finite routing and first-merger programs show that quartet concordance factors are polynomials in edge survival and inheritance parameters for each fixed correlation law. The accompanying Lean source proves the finite routing, polynomial-program, and separation-certificate statements. The network interpretation and its use of published graph and reconstruction results are explicitly paper-only; neither Lean compilation nor kernel or Palomar verification has been performed.
+At a hybrid vertex, several lineages of one locus may follow the same parent more often than independent inheritance predicts. A different degree of dependence at each vertex, possibly drawn jointly across vertices at each locus, still permits generic recovery of the reduced unrooted tree of blobs. On binary networks of arbitrary level the conclusion holds for every positive vector of branch lengths and almost every choice of inheritance probabilities. A moment argument transfers linear identities from independent to correlated routing. A single choice of inheritance probabilities separates the concordance factors of a given unresolved induced quartet uniformly over the correlation law. For independent loci the likelihood ratio version of TINNiK is consistent, including with predetermined missing taxa and in the displayed tree model. The proof handles deterministic quartet counts explicitly.
 \end{abstract}
 
-\section{Question, contribution, and scope}
+\section{Which features of inheritance affect reconstruction?}
 
-A tree of blobs contracts each nontrivial biconnected component of a phylogenetic network to a vertex; suppressing degree-two vertices gives its reduced form. It records the network's tree-like relationships without resolving the reticulations inside a blob. The catalogue question \code{tinnik.6} asks whether tree-of-blobs inference extends to other inheritance models. Allman et al.\ established the generic quartet characterization and a combinatorial closure method under independent inheritance \cite{allman2023}; TINNiK develops the inference method \cite{tinnik2024}. Proposition~5.1 of Allman et al.\ already extends generic tree-of-blobs identification to displayed trees and the common-inheritance coalescent \cite{allman2025}. We do not count those endpoint results as new.
+In a species network, a blob groups vertices joined without crossing a bridge. Contract the blobs, forget the root and suppress unlabelled vertices of degree two. The resulting tree $\ToB(N)$ describes the relationships between reticulate regions. It can be represented by the distinct nonempty proper taxon sides of the cut edges of $N$. We seek this tree from unrooted gene quartet frequencies. The question in the discussion of TINNiK \cite{tinnik2024} concerns models beyond independent coalescent inheritance, in particular displayed trees and coalescence inside a single displayed tree.
 
-Fogg, Allman, and An\'e introduced a Dirichlet model between independent and common inheritance \cite{fogg2023}. An\'e et al.\ give a recursive algorithm for its quartet concordance factors on arbitrary-level networks \cite[Algorithm~1]{ane2024}. Our evaluator is an exact rational reference implementation supporting the proof; it is not a new claim of the first algorithm for these probabilities. The contribution here is generic tree-of-blobs identification for \emph{each fixed} correlation vector and fixed finite mixture, with a correlation-independent graph witness and an explicit gap. No assertion of genericity simultaneously for all correlation vectors is made.
+Allman et al.\ \cite{allman2023} established generic identifiability under independent inheritance. Proposition~5.1 of \cite{allman2025} includes the displayed tree and common inheritance models. The results below give fixed-length genericity and statistical consistency for these cases and for vertex-specific Dirichlet inheritance in the sense of \cite{fogg2023,ane2024}. The locus may carry a random vector of correlations with an arbitrary fixed joint distribution. The inference procedure does not need that distribution. Correlation between lineages within a locus is compatible with this conclusion. Independence of the sampled loci is a separate sampling assumption.
 
-All networks below are finite rooted binary phylogenetic networks, with one sampled lineage at each selected leaf. Edge lengths are in coalescent units and are free positive parameters. A blob may have arbitrary level. Parallel hybrid edges are allowed. The recoverable object is the reduced \emph{unrooted} tree of blobs; the root, suppressed degree-two blobs, and reticulation structure inside blobs are outside the claim.
+Let $N$ be a finite rooted acyclic directed multigraph with vertex set $V$, edge set $E$ and bijectively labelled leaves $X$. All vertices are reachable from the root, whose indegree is zero. Leaves have indegree one. In a binary network the root has outdegree two and each other internal vertex has total degree three. Parallel edges are allowed. Write $\theta=(\ell,\gamma)$ for the edge lengths and incoming inheritance probabilities. Tree edges have positive lengths and inheritance probability one. Hybrid edges have nonnegative lengths, with positive probabilities summing to one at their target. Setting some probabilities to zero gives boundary parameters. A \emph{switching} $c$ retains one incoming edge at each nonroot vertex. In the displayed tree model (DT), switchings have product probabilities and determine the observed trees directly.
 
-\section{Fixed correlated inheritance laws}
+The coalescent model takes one lineage from each leaf, runs independent Kingman processes on the edges, and completes coalescence above the root. At hybrid $v$, conditional on a vector $\rho\in[0,1]^V$, parent assignments follow the urn below with parameter $\rho_v$. The random mechanisms at distinct vertices are conditionally independent. A \emph{mode} is DT or one such vector with coalescence. Zero and unit correlation give independent and common inheritance, respectively. Common inheritance retains coalescent variation on a switched tree.
 
-At hybrid vertex $v$, let $\gamma_v\in(0,1)$ be the inheritance probability of its second parent. Fix $\rho_v\in[0,1]$. Conditional on the past parental assignments of the lineages currently passing through this vertex, write $c_0,c_1$ for the numbers sent to parents $0,1$ and $j=c_0+c_1$. Put $g_0=1-\gamma_v$ and $g_1=\gamma_v$. The next assignment has probability
-\begin{equation}\label{eq:draw}
- d_b(\gamma,\rho;c_0,c_1)=
- \begin{cases}
- g_b,&j=0,\\[2pt]
- \displaystyle\frac{(1-\rho)g_b+\rho c_b}{1+(j-1)\rho},&j>0.
+\section{Routing and finite computations}
+
+For a binary parent pair let $g_0=1-\gamma$, $g_1=\gamma$. Given previous counts $c_0,c_1$ with $j=c_0+c_1$, put
+\[
+ d_b=\begin{cases}
+ g_b & j=0,\\[2pt]
+ \displaystyle\frac{(1-\rho)g_b+\rho c_b}{1+(j-1)\rho} & j>0 .
  \end{cases}
-\end{equation}
-For $0<\rho<1$ this is the P\'olya predictive rule for concentration $\alpha=(1-\rho)/\rho$. The continuous endpoint rules are independent inheritance at $\rho=0$ and common inheritance at $\rho=1$. For a fixed vector $(\rho_v)_v$, the latent parental proportions at distinct hybrid vertices are independent. Gene loci are independent replicates. Coalescent processes have the usual Kingman law within each edge, conditionally independent of these proportions.
+\]
+For $0<\rho<1$ this is the Dirichlet predictive rule with concentration $(1-\rho)/\rho$ \cite{fogg2023,ane2024}. Multiplying the successive probabilities defines the weight of a labelled word.
 
-We also allow a finite latent mixture. Choose a component $s\in\{1,\ldots,m\}$ once per locus with fixed weights $w_s\geq0$, $\sum_s w_s=1$. Conditional on $s$, use a fixed correlation vector $(\rho_{s,v})_v$ and the model just described. Every component shares the same edge lengths and base inheritance parameters $\gamma_v$. Thus the component can couple different vertices at a locus. Neither the mixture weights nor the correlations are variable coordinates in the genericity statement.
-
-\begin{lemma}[Concrete routing laws]\label{lem:routing}
-Fix $\rho\in[0,1]$. The rule \eqref{eq:draw} has the following properties.
-\begin{enumerate}
-\item For $\gamma,\rho\in[0,1]$ and all nonnegative integer counts, its two probabilities are nonnegative and sum to one.
-\item Fix $\rho\in[0,1]$, any real $\gamma$, and any initial counts. The product of sequential probabilities for a finite word of parental assignments is unchanged by permuting that word. Summing the weights of all continuations of a fixed length gives one.
-\item Starting from counts $(c_0,c_1)=(0,0)$, at $\gamma=0$ the word law is concentrated on the all-zero word; at $\gamma=1$ it is concentrated on the all-one word. A single lineage has probabilities $1-\gamma,\gamma$ independently of $\rho$.
-\item For $\rho=0$, every draw has probabilities $1-\gamma,\gamma$. For $\rho=1$, after a positive number of identical assignments the next assignment is the same parent with probability one.
-\end{enumerate}
+\begin{lemma}[Binary routing]\label{lem:routing}
+For $\gamma,\rho\in[0,1]$ each draw is stochastic. Permuting a continuation word preserves its weight, and continuations of any given length have total mass one. A deterministic incoming probability forces the corresponding pure word when starting with no draws. One fresh draw has probabilities $g_b$. At $\rho=0$ every draw uses $g_b$, and at $\rho=1$ a pure nonempty history forces the next draw to use the same parent.
 \end{lemma}
 \begin{proof}
-If $j>0$ the denominator is positive. The numerators are nonnegative and sum to $1-\rho+\rho j=1+(j-1)\rho$. For exchangeability it suffices to interchange adjacent different letters. Their two products agree:
-\[
- d_0(\gamma,\rho;c_0,c_1)d_1(\gamma,\rho;c_0+1,c_1)
- =d_1(\gamma,\rho;c_0,c_1)d_0(\gamma,\rho;c_0,c_1+1).
-\]
-For $j=0$ both sides equal $(1-\rho)\gamma(1-\gamma)$; otherwise the numerators are the same two factors and the denominators depend only on $j$. Induction over adjacent transpositions gives the word identity. The continuation sum is one by induction on its length using the sum of the two next-draw probabilities. At a vertex of the inheritance interval a first contrary assignment has zero probability, and induction gives the asserted word law. The remaining identities follow directly from \eqref{eq:draw}.
+At positive $j$ the denominator is positive and equals the sum of the numerators. At $j=0$ the claim follows from the base law. Interchanging unequal adjacent choices preserves their product since each choice leaves the other count unchanged. At the first pair both orders have weight $(1-\rho)g_0g_1$. Subsequent counts agree. Induction on word length gives total mass, and substitution gives the endpoint laws. The permutation and mass identities only require $\rho\in[0,1]$.
 \end{proof}
 
-Exchangeability together with continuation normalization gives deletion consistency: sum over deleted letters after permuting them to the end. This is the paper-level interpretation of the two literal finite identities in Lemma~\ref{lem:routing}. Combined with sampling consistency of the Kingman coalescent, it allows quartet probabilities to be computed after restricting to four sampled taxa. The identities hold conditional on a mixture component, and therefore after averaging over components. They also justify swapping two currently exchangeable lineage labels, even when other lineages have already traversed other vertices.
+A finite quartet program has real leaves, binary routing nodes, coalescence nodes and finite weighted sums. A routing node uses $d_b$ with a specified history and a parameter for $\gamma$. A coalescence node with $k$ lineages and $h=\binom{k}{2}$ uses an edge parameter $x=e^{-\ell}$. Its continuation has weight $x^h$ and each possible first pair has weight $(1-x^h)/h$ for $h>0$. When $h=0$ only the continuation occurs. A valid program uses leaves and correlations in $[0,1]$ and nonnegative mixture weights summing to one.
 
-\section{Finite polynomial programs}
-
-Set $x_e=e^{-t_e}$ for every edge. Before the first coalescence, label the four original lineages $0,1,2,3$. If $k$ of them enter an edge of survival parameter $x$, the probability of no coalescence on that edge is $x^{\binom{k}{2}}$. The probability that a specified unordered pair is its first coalescence is
-\begin{equation}\label{eq:coal}
- \frac{1-x^{\binom{k}{2}}}{\binom{k}{2}} \qquad(k\geq2).
-\end{equation}
-The pair $01$ or $23$ determines quartet $01|23$; the other complementary pairs determine $02|13$ and $03|12$. Coalescence within an edge can therefore be absorbed as soon as the first merger is processed.
-
-For precision the Lean definition \code{Program} is a finite expression with four constructors. A leaf carries a real value. A routing node uses the two explicit coefficients in \eqref{eq:draw} and two subprograms. An edge node uses $x^{\binom{k}{2}}$ for its survival branch and \eqref{eq:coal} for each of its $\binom{k}{2}$ pair branches; for $k\leq1$ it has only the survival value. A mixture node is a fixed weighted sum of finitely many subprograms. Leaves $0,1$ indicate the resulting quartet, and a leaf $1/3$ completes an exchangeable four-lineage population above the root. A valid program has leaf values and correlations in $[0,1]$ and nonnegative mixture weights summing to one.
-
-\begin{proposition}[Finite-program algebra]\label{prop:program}
-Let $P$ be a finite program and $\theta$ an assignment of real values to its parameter labels.
-\begin{enumerate}
-\item The explicitly constructed multivariate polynomial $\operatorname{poly}(P)$ evaluates to the recursively defined value of $P$ at every $\theta$. This holds without probability-domain hypotheses.
-\item If $P$ is valid and all coordinates of $\theta$ lie in $[0,1]$, its value lies in $[0,1]$. An edge operation has total branch mass one for every real $x$ and every $k$.
-\item A routing node with initial counts zero has value $(1-\gamma)V_0+\gamma V_1$, independent of its fixed correlation.
-\item If $a,b,c,d$ are distinct elements of $\{0,1,2,3\}$, the pairs $ab$ and $cd$ determine the same quartet.
-\end{enumerate}
-\end{proposition}
-\begin{proof}
-Construct the polynomial recursively, replacing each parameter by a polynomial variable. Every denominator in \eqref{eq:draw} is a fixed real constant because the correlation is fixed; division is multiplication by its inverse. The denominators in \eqref{eq:coal} are positive integers when used. This gives an explicit polynomial even for arbitrary real correlation coefficients under the total real-field convention used by Lean. Polynomial evaluation commutes with all four constructors, proving (1) by structural induction. The probabilistic statement uses only correlations in $[0,1]$, where no routing denominator vanishes.
-
-Routing nodes are convex combinations by Lemma~\ref{lem:routing}. For an edge node the average of the merger-branch values lies in $[0,1]$, so the node is a convex combination of this average and the survival value. A mixture node is again a convex combination. These observations give (2) by induction; total edge mass is the identity $x^n+(1-x^n)n/n=1$ for $n=\binom{k}{2}>0$ and is one when $n=0$. The zero-count clause of \eqref{eq:draw} proves (3). Finally the three partitions of four labels into two pairs prove (4), also checked by the finite cases in the Lean proof.
-\end{proof}
-
-\paragraph{Network-to-program correspondence (paper-only).}
-The finite directed acyclic graph supplies a children-before-parents order. Process lineages at a vertex only after its descendant edges have been processed; split the lineages at a hybrid by successive draws \eqref{eq:draw}, and process its parent edges using \eqref{eq:coal}. Each branch either absorbs a pair merger or moves still-unmerged original labels upward. Each edge is traversed at most once by each of four labels, so unrolling the finite possibilities gives a finite program. For a mixture prepend its finite mixture node.
-
-This order need not be chronological. Its validity does not require the first \emph{processed} merger to be the earliest in time. Before absorption, there are four original labels. Any earlier merger in a not-yet-processed region either involves the complementary disjoint pair, which yields the same quartet by Proposition~\ref{prop:program}(4), or would share a label with the processed pair. The latter cannot be earlier: the unprocessed occurrences of a label lie ancestrally above its current position, whereas all descendant edges have already been processed. Thus absorption gives the actual unrooted quartet. If no merger occurs below the root, the four remaining labels are exchangeable in the ancestral population, giving each quartet probability $1/3$.
-
-This argument constructs three valid programs for every quartet. It proves that each CF is a polynomial in the original $x_e$ and $\gamma_v$, with coefficients depending on the fixed mixture law. It also explains the exact reference implementation in \code{checks/cf.py}. It is not a Lean formalization of network DAGs, stochastic processes, or the graph-to-program construction. An\'e et al.'s published recursive CF algorithm offers a separate established description of the same correlated model \cite[Algorithm~1]{ane2024}.
-
-\section{Explicit noncut certificates}
-
-A CF vector is \emph{cut} if at least two entries agree and \emph{noncut} if all three entries are distinct. A strictly cut vector has exactly one equal pair. Two different strict cuts have, after reordering, the forms
-\[
- U=(q+a,q,q),\qquad V=(r,r+b,r),\qquad a,b\ne0.
-\]
-For arbitrary real $a,b,q,r,t$ write $M(t)=tU+(1-t)V$.
-
-\begin{lemma}[Mixing two different strict cuts]\label{lem:mix}
-If $a,b\ne0$, at most one $t\in(0,1)$ makes $M(t)$ cut. More quantitatively, if $\delta\geq0$, $|a|\geq\delta$, and $|b|\geq\delta$, then for at least one $t\in\{1/3,2/3\}$ all three pairwise gaps of $M(t)$ are at least $\delta/3$.
+\begin{lemma}[First merger programs]\label{lem:program}
+Replacing each parameter by its indeterminate, with correlations held fixed, gives a polynomial whose evaluation is the program value. A valid program maps the unit cube to $[0,1]$. The coalescence weights sum to one. A routing node at zero initial counts has value $(1-\gamma)L+\gamma R$ for continuation values $L,R$. Disjoint merger pairs among four distinct labels give the same unrooted quartet.
 \end{lemma}
 \begin{proof}
-The three differences are
-\begin{equation}\label{eq:gaps}
- M_0-M_1=ta-(1-t)b,\quad M_0-M_2=ta,\quad M_1-M_2=(1-t)b.
-\end{equation}
-The last two do not vanish in the interior. If two interior values $s,t$ make the first difference zero, then $(a+b)(s-t)=0$. If $a+b=0$, the first equality would imply $b=0$, a contradiction; hence $s=t$.
-
-If $|a-2b|\geq\delta$, choose $t=1/3$. Otherwise $|2a-b|\geq\delta$: if both were less than $\delta$, the identity $3a=2(2a-b)-(a-2b)$ and the triangle inequality would give $|a|<\delta$. Choose $t=2/3$ in this second case. Equation~\eqref{eq:gaps} now gives the three stated bounds, with the two remaining gaps bounded using $|a|,|b|\geq\delta$.
+Induct over the program. The draw is affine in its base parameter by its formula. Its denominator is constant in that parameter. Lemma~\ref{lem:routing} supplies the weights of a convex combination and the fresh draw identity. At a coalescence node the $h$ equal pair weights add to $1-x^h$ when $h>0$. These operations and the weighted sums commute with polynomial evaluation. A partition of four labels into two pairs is unchanged by choosing its other part.
 \end{proof}
 
-\begin{lemma}[Uniform long-cut certificate]\label{lem:bounded}
-If $p+2q=1$, $p\geq3/4$, and $p\leq1$, then $5/8\leq p-q\leq1$. If both $a$ and $b$ lie in $[5/8,1]$, every pairwise gap of $M(1/3)$ is at least $1/12$.
+For a quartet computation in the style of An\'e et al.\ \cite[Algorithm~1]{ane2024}, process children before parents. Before the first merger each state records the positions of the four original lineages. On a processed edge the Kingman waiting rate is $h$, and all pairs are equally likely conditional on a merger. When a merger occurs its pair determines the unrooted topology. Any earlier merger on a branch processed later must involve the complementary pair. If all labels reach the root unmerged, exchangeability gives probability $1/3$ to each resolution. Unrolling the resulting recursion gives a finite program. For deciding a specified topology, use a zero or one at a merger and $1/3$ at the unmerged root. To apply this calculation inside a larger network, erase the unselected labels. The urn is consistent under this erasure. On an edge each pair of surviving selected ancestral lineages still merges at rate one, and mergers with unselected lineages alone do not change the selected partition. Thus the quartet calculation has a polynomial description in survival and inheritance parameters. For a fixed finite mixture one may express exceptional equalities by setting the corresponding difference polynomials to zero. The network proofs below use the full rooted genealogy law and analytic coordinates directly.
+
+Consider the interpolation
+\[
+ M(t)=t(q+a,q,q)+(1-t)(r,r+b,r).
+\]
+Write $\Delta(v)=\min_{i<j}|v_i-v_j|$. A noncut vector has $\Delta(v)>0$.
+
+\begin{lemma}[Separation of cut vectors]\label{lem:mix}
+For nonzero $a,b$ at most one interior weight produces a repeated entry. If $|a|,|b|\ge d\ge0$, one of $t=1/3,2/3$ gives $\Delta(M(t))\ge d/3$. If a cut vector has matching probability $p\in[3/4,1]$ with $p+2q=1$, its excess $p-q$ lies in $[5/8,1]$. For $a,b$ in that interval, $\Delta(M(1/3))\ge1/12$.
 \end{lemma}
 \begin{proof}
-The excess is $p-q=(3p-1)/2$. For the mixture, the absolute first difference is $(2b-a)/3\geq(2\cdot5/8-1)/3=1/12$. The other two gaps are $a/3\geq5/24$ and $2b/3\geq5/12$.
+The signed differences are $ta-(1-t)b$, $ta$ and $(1-t)b$. Only the first can vanish at an interior weight when $ab\ne0$, and its equation has at most one solution. If both $|a-2b|$ and $|2a-b|$ were less than $d$, then $3|a|=|2(2a-b)-(a-2b)|<3d$. The cut excess is $(3p-1)/2$. In the last case $(2b-a)/3\ge1/12$, $a/3\ge5/24$ and $2b/3\ge5/12$.
 \end{proof}
 
-\begin{theorem}[Finite polynomial separation certificates]\label{thm:certificate}
-Let $P_0,P_1,P_2$ be finite programs and put
-\[
- D=(\operatorname{poly}(P_0)-\operatorname{poly}(P_1))
-   (\operatorname{poly}(P_0)-\operatorname{poly}(P_2))
-   (\operatorname{poly}(P_1)-\operatorname{poly}(P_2)).
-\]
-Either of the following explicit hypotheses implies $D\ne0$ as a multivariate polynomial.
-\begin{enumerate}
-\item For some $\delta>0$, $|a|,|b|\geq\delta$, and assignments $\theta_1,\theta_2$, the three program values at $\theta_1$ equal $M(1/3)$ and those at $\theta_2$ equal $M(2/3)$.
-\item For some $a,b\in[5/8,1]$ and an assignment $\theta$, the three program values at $\theta$ equal $M(1/3)$.
-\end{enumerate}
-There is no restriction on the real offsets $q,r$ or on the parameter assignments; boundary assignments are permitted.
+\begin{theorem}[Polynomial certificates]\label{thm:certificates}
+For program polynomials $P_0,P_1,P_2$, the product $\prod_{i<j}(P_i-P_j)$ is nonzero if their values realize both $M(1/3)$ and $M(2/3)$ for some fixed $q,r$ and $|a|,|b|\ge d>0$. A single realization of $M(1/3)$ suffices for $a,b\in[5/8,1]$.
 \end{theorem}
 \begin{proof}
-Proposition~\ref{prop:program}(1) equates polynomial evaluations with program values. Lemma~\ref{lem:mix} or Lemma~\ref{lem:bounded}, respectively, supplies an assignment at which all three factors of $D$ are nonzero. Evaluation of the zero polynomial would be zero, giving a contradiction.
+Lemmas~\ref{lem:program} and~\ref{lem:mix} give an evaluation at which each factor is nonzero, including when the evaluation uses boundary parameters.
 \end{proof}
 
-\section{Application to the network model}
+\section{A criterion for generic detection}
 
-\begin{theorem}[Paper-only network application]\label{thm:network}
-Fix a rooted binary phylogenetic network $N$ on at least four taxa. Fix any finite mixture of correlation vectors as in Section~2, including a single arbitrary vector and any mixture of independent and common endpoints. There is a proper real algebraic subset $Z$ of the original $(x_e,\gamma_v)$ parameter space such that, for every point of $(0,1)^{|E|+|H|}\setminus Z$:
+Let $\T(Q)$ consist of the resolutions of the four-taxon set $Q$. The alternatives $\alt(s)$ are the other resolutions on the taxa of $s$. A quartet concordance factor $p_\theta(s)$ is the probability of observing $s$. A cut of the induced network means a bridge in the ancestral subgraph of $Q$ separating the two pairs of $s$. Call $Q$ \emph{treelike} if it has such a cut and \emph{unresolved} otherwise. Detectability means that on every treelike $Q$ the alternative factors agree and differ from the matching factor, and on every unresolved $Q$ the factors are pairwise distinct. The matching factor need not be largest.
+
+At each hybrid omit one incoming probability, recovering it as one minus the sum of the others. This gives a coordinate map $\Theta_d(\ell,g)$ for choices $d$ of omitted edges and free probabilities $g$. Tree probabilities are fixed at one. Unused entries of $g$ may be retained as dummy coordinates. Call a family of functions $p_\theta(s)$ \emph{admissible for detection} when
 \begin{enumerate}
-\item Every four-taxon induced network with a nontrivial cut split has a strictly cut CF vector whose equal entries are the two alternatives to that split.
-\item Every four-taxon induced network with a four-blob has a noncut CF vector.
-\item The collection of CFs determines the reduced unrooted tree of blobs of $N$ by the published B-quartet closure and tree reconstruction.
+\item every coordinate expression $p_{\Theta_d(\ell,g)}(s)$ extends real analytically over all real coordinates,
+\item on every induced cut the alternatives have equal values at valid parameters,
+\item at the deterministic probabilities of any switching, with all lengths positive, a displayed resolution has strictly larger value than either alternative.
 \end{enumerate}
-The set $Z$ has Lebesgue measure zero and empty interior. It may depend on the fixed correlation mixture. The reconstruction uses neither its correlations nor its mixture weights and does not assume that the matching entry of a cut vector is largest.
-\end{theorem}
+For the analytic condition the formal definition allows $d$ to omit no edge at a vertex, retaining all its incoming probabilities as free variables.
 
+\begin{lemma}[Scalar coalescence and averaging]\label{lem:scalar}
+A common fixed value $\rho\in[0,1]$ of the correlation at all hybrids gives an admissible family. A finite convex combination of admissible families is admissible.
+\end{lemma}
 \begin{proof}
-We separate the probability argument, the graph witness, and the reconstruction dependencies.
-
-\emph{Cut equalities.} Suppose an induced quartet has cut split $ab|cd$. Orient a cut edge with its descendant side containing two taxa, say $a,b$. If their lineages coalesce before passing this cut, the resulting unrooted quartet is $ab|cd$. Otherwise they enter the ancestral side at the same point as exchangeable labels. Swapping $a,b$ exchanges the two discordant quartet events. Lemma~\ref{lem:routing} and the label symmetry of the Kingman process therefore give $\CF_{ac|bd}=\CF_{ad|bc}$. This holds conditional on each mixture component, so also for their mixture. It permits the matching entry to be either larger or smaller than the common entry.
-
-\emph{Strictness witness for a cut.} Give a cut edge length at least $T=\log4$. Either its two descendant lineages have already coalesced, yielding the matching quartet, or both enter the edge and coalesce there with probability at least $1-e^{-T}=3/4$. Hence the matching CF is at least $3/4$, for every fixed correlation component and therefore for the mixture. The common alternative entry is at most $1/8$, and the excess is at least $5/8$. Because each CF is a polynomial, its matching-minus-alternative polynomial is not identically zero. If a degree-two path represents the cut edge of a suppressed induced network, take at least one of its original edges to length $T$; the same argument applies to that path. The witness can thus be evaluated in the original network parameter coordinates.
-
-\emph{Published graph reduction for a four-blob.} We use the graph argument in the proof of Theorem~1(b) of Allman et al.\ \cite[pp.~14--15]{allman2023}. Work on the four-taxon induced semidirected network. Portions above its lowest stable ancestor do not affect quartet CFs: when four unmerged original labels enter a common ancestral region, their exchangeability makes its three quartet probabilities equal; any already established pair fixes the quartet. Remove such irrelevant portions. While a four-blob remains, every other non-leaf blob is a two-blob by Lemma~1 of that paper. Such two-blobs lie on pendant paths to individual taxa. Set their edge lengths to zero, thereby allowing no coalescence during their traversal. Their output rejoins at the same upper boundary, so they can be suppressed for quartet CFs independently of correlation.
-
-Choose a lowest hybrid and delete one parent if the resulting network still has a four-blob. Set that parent's inheritance probability to zero. Lemma~\ref{lem:routing}(3) makes this deletion valid for every correlation. Repeat the removal of pendant two-blobs and such parent deletions. The hybrid count decreases, so this procedure terminates with a four-blob whose lowest hybrid $v$ loses the four-blob upon deletion of either parent. The descendant tree below $v$ has exactly one sampled leaf, say $a$. The two resulting parent-deletion networks $N_1,N_2$ have different resolved reduced trees of blobs.
-
-For clarity, this last assertion is the published graph argument, not a claim that the reduction leaves a level-one sunlet. If both reduced trees had split $ab|cd$, delete $a$ to obtain their common three-taxon subnetwork. Its cut edge toward $b$ would force both attachments of $a$ into its $b$-component. That edge would then already be a cut edge in the pre-deletion network, contrary to its four-blob. Relabel so that $N_1$ has cut $ab|cd$ and $N_2$ has cut $ac|bd$.
-
-\emph{A single witness uniform in correlation.} Keep every edge previously zeroed during pendant two-blob suppression at length zero. Assign length $T=\log4$ to every other surviving original edge. Choose an actual $2|2$ bridge in each unsuppressed final network $N_i$, before suppressing its degree-two vertices. Such a bridge is a surviving original edge. It cannot be an edge previously zeroed inside a pendant two-blob: that subgraph had only one sampled taxon on its pendant side, and further edge deletions that retain all four taxa in a connected network cannot add a sampled taxon to that side. Any bridge created inside that pendant subgraph therefore has at most one taxon on its pendant side. The chosen $2|2$ bridge consequently retains length $T$. In each $N_i$, the two descendant lineages either have already coalesced or traverse this edge of length $T$. Thus its matching CF is at least $3/4$ in every correlation component. Its excess lies in $[5/8,1]$ by Lemma~\ref{lem:bounded}.
-
-Only one lineage traverses $v$, so its parental choice has probabilities $t,1-t$ independently of the component. Conditional on the component, that choice is independent of the other vertices' parental proportions. Conditioning on this choice therefore leaves the mixture weights unchanged. Consequently, for the same edge parameters in every component and after averaging the fixed mixture,
-\[
- \CF(N)=t\CF(N_1)+(1-t)\CF(N_2).
-\]
-Use $t=1/3$. The component-averaged vectors have forms $U,V$ with excesses $a,b\in[5/8,1]$. Lemma~\ref{lem:bounded} gives three pairwise gaps at least $1/12$. All assignments to removed edges and deterministic hybrids are boundary assignments in the original finite polynomial programs. Theorem~\ref{thm:certificate}(2) therefore certifies that the product of the three CF-difference polynomials for this quartet is nonzero. The same witness works for every fixed correlation vector and every fixed finite mixture, although the polynomial's coefficients and zero set depend on that choice.
-
-\emph{Exceptional sets and reconstruction.} For each cut quartet choose its nonzero matching-minus-alternative polynomial. For each four-blob quartet choose the nonzero three-difference product just obtained. Their finite product is nonzero because a real polynomial ring is an integral domain. Take $Z$ to be its zero set. A nonzero real polynomial has a null zero set with empty interior: induction on the number of variables writes it as a univariate polynomial with polynomial coefficients; away from the null set where all coefficients vanish there are finitely many roots, and Fubini's theorem finishes the induction. This standard real-analysis step is not formalized here. Nonzero boundary evaluation also ensures that the polynomial cannot vanish on the whole open stochastic cube.
-
-Outside $Z$, cut and noncut CFs provide exactly the initial quartet information of Allman et al.\ \cite[Corollary~1 and Theorems~2--4]{allman2023}. Their graph-theoretic B-rule supplies the additional four-taxon sets lying in a common blob but whose induced networks conceal this fact. Its closure, followed by their tree reconstruction, recovers the reduced tree of blobs. These purely combinatorial results do not depend on the inheritance probabilities. This proves all three conclusions.
+The finite history sum uses analytic Kingman transitions and products of allocation weights polynomial in incoming probabilities. For a cut separating $ab$ from $cd$, orient the edge toward the pair below it, say $a,b$. If they merge below the cut the quartet agrees with the cut. Otherwise they are exchangeable upon entering the ancestral region together. Their swap exchanges the alternatives. These are the analytic and cut symmetry properties of the scalar coalescent in the network library \cite{lean}.
+At a deterministic switching the law is the coalescent on the retained tree. An edge of length $L>0$ on its quartet middle path gives a matching excess of at least $1-e^{-L}$ over either alternative. Indeed, the relevant pair either merged already, merges on this edge, or continues with exchangeable labels. Finite sums preserve analyticity and equality, and at least one positive weight preserves strictness when every component has it.
 \end{proof}
 
-\paragraph{Quantifiers and statistical interpretation.}
-The theorem gives a full-measure set of edge and inheritance parameters \emph{for each fixed mixture law}. It does not assert that one common full-measure set works for an uncountable family of laws. The correlation-independent witness is stronger than joint genericity in correlation and branch parameters, but does not justify swapping those quantifiers. The theorem concerns exact population CFs and the combinatorial reconstruction. It does not by itself establish the finite-sample calibration of TINNiK's hypothesis tests under the mixture model. In particular, loci with dependent mixture draws across genes or arbitrary shared latent inheritance probabilities are not included.
+\begin{lemma}[Displayed trees]\label{lem:display}
+In a binary network every switching resolves each quartet uniquely. Suppose a deletion set $D$ consists of edges of probability zero at normalized parameters, and an edge forces a split $s$ after deletion. Then DT has matching factor one and alternative factors zero. The DT family is admissible.
+\end{lemma}
+\begin{proof}
+After a switching, each nonroot vertex has one parent and remains reachable. The degree bound excludes a star with four incident branches. Tree split compatibility gives uniqueness. More generally a nonzero switching weight forces the deletion of all edges of $D$. The separation persists in any such switching. The switching weights sum to one by successive summation over the parent choices. Hence the factors on the forced split have the stated values. Taking $D$ empty gives cut symmetry. The switching weights are monomials, and deterministic probabilities concentrate on the selected switching.
+\end{proof}
 
-\section{Lean scope and reproducible computations}
+\begin{lemma}[One comparison at a time]\label{lem:witness}
+On a binary network take any comparison required to be unequal for detection. For every fixed vector of positive lengths an admissible family separates that pair at some normalized inheritance parameters.
+\end{lemma}
+\begin{proof}
+For an induced cut take a switching displaying it. For an unresolved quartet use the graph reduction of \cite[Theorem~1(b)]{allman2023}, in the form \code{exists_reduction} of \cite{lean}. It gives deletions retaining paths to all vertices and a pair of incoming edges such that deleting one or the other forces distinct resolutions. Completing each deletion to a switching gives two different displayed resolutions. Any pair among the three resolutions meets this pair. Use the deterministic parameters for a switching displaying that member. The strict corner condition separates it from the other member of the comparison. The lengths are untouched.
+\end{proof}
 
-All new numbered finite results above have literal Lean statements with the same hypotheses. The network application is labeled paper-only because it depends on the explicit model correspondence, graph witness, real-algebraic null-set step, and published reconstruction. None is hidden inside a definition or introduced as a new Lean axiom. The displayed hypotheses in Theorem~\ref{thm:certificate} are concrete program evaluations, not genericity or network-identifiability assumptions.
+\begin{theorem}[Generic detection]\label{thm:detection}
+For every admissible family on a binary network, failure of detection at valid parameters is Lebesgue null jointly in lengths and free inheritance probabilities. At \emph{every} fixed positive length vector it is null in the inheritance coordinates alone.
+\end{theorem}
+\begin{proof}
+Each required difference is analytic. Lemma~\ref{lem:witness} gives a nonzero evaluation, also on each fixed positive length slice. A deterministic assignment is a valid evaluation of the analytic extension in every chart, since its incoming probabilities sum to one. A nonzero real analytic function on Euclidean space has a null zero set. Take a finite union over comparisons. On cuts, the prescribed equalities already hold. Dummy coordinates only take products with Euclidean spaces. The exceptional set in the physical open parameter region has empty interior as well.
+\end{proof}
 
-\begin{center}
-\small
-\begin{tabular}{p{0.28\textwidth}p{0.62\textwidth}}
-\toprule
-Paper statement & Lean declarations (namespace \code{CorrelatedToB})\\
-\midrule
-Lemma~\ref{lem:routing}(1) & \code{draw_stochastic}\\
-Lemma~\ref{lem:routing}(2) & \code{route_permutation}, \code{routing_completion_mass}\\
-Lemma~\ref{lem:routing}(3) & \code{routing_vertices}, \code{single_lineage}\\
-Lemma~\ref{lem:routing}(4) & \code{independent_draw}, \code{common_pure_draw}\\
-Proposition~\ref{prop:program}(1) & \code{program_polynomial}\\
-Proposition~\ref{prop:program}(2) & \code{program_unitInterval}, \code{first_merger_mass}\\
-Proposition~\ref{prop:program}(3--4) & \code{one_lineage_program}, \code{complementary_mergers}\\
-Lemma~\ref{lem:mix} & \code{unique_bad_mixing}, \code{two_choice_gap}\\
-Lemma~\ref{lem:bounded} & \code{long_cut_excess}, \code{bounded_gap}\\
-Theorem~\ref{thm:certificate} & \code{finite_noncut_certificate}, \code{uniform_noncut_certificate}\\
-Theorem~\ref{thm:network} & Paper-only application with named published dependencies\\
-\bottomrule
-\end{tabular}
-\end{center}
+For reconstruction use the population steps of TINNiK. Mark noncut sets as initial B-quartets and record the matching resolutions of the strictly cut sets. Apply B-quartet closure, retaining the recorded resolutions on the remaining sets. A B-quartet in this step refers to the full tree of blobs. An induced network can conceal this status. In particular, when two B-quartets overlap in three taxa, the inference rule of \cite[Theorem~2]{tinnik2024} tests for a witness among the other quartets on their union. A B-quartet or a resolved witness separating the two unshared taxa forces the remaining sets to be B-quartets.
 
-The project follows the catalogue's \code{fischer2025-perfect.3-fixing-taxon-extremum} layout: proof modules, synchronized Challenge definitions, Solution wrappers, Comparator targets, formalization metadata, and an axiom-audit script. The Lean and Mathlib versions are pinned to the same reference version. The 18 Challenge placeholders are intentional; the proof modules and Solution contain no admissions or added axioms. Source checks compare shared definitions and theorem headers. \emph{Lean, Lake, Comparator, NanoDa, and the axiom audit have not been executed.} Accordingly this package is a reviewed draft prepared for subsequent Palomar validation, not a claim of completed machine verification.
+For $x\ne y$, the quartet distance is $2|X|-4$ plus twice the number of sets containing $x,y$ which are B-quartets or whose recorded resolution separates $x,y$. An exact builder on a positive tree metric returns its splits with their weights and may refine by additional edges of nonpositive weight. Retain internal edges only if their weights are positive and at least $\delta$.
 
-The exact Python evaluator uses only the standard library and rational inputs. Its supplied four-sunlet example has CFs $(1/6,1/3,1/2)$ under a mixture of correlations $0,2/5,1$. The check suite verifies 125 routing parameter/word-length cases including both correlation endpoints, 36 signed two-mixture gap cases, 150 randomly generated four-taxon networks against an independent displayed-tree calculation at common inheritance, 450 parent-edge processing-order comparisons, and 150 finite-mixture comparisons. These checks passed exactly. They support the implementation and expose order or endpoint mistakes; they neither establish the network theorem nor replace Lean validation.
+\begin{theorem}[Population reconstruction]\label{thm:reconstruction}
+With $|X|\ge4$, detection implies that this reconstruction gives $\ToB(N)$ for any exact builder and $\delta<2$. Thus an admissible family on a binary network gives recovery both generically and for almost every inheritance vector at every fixed positive length vector.
+\end{theorem}
+\begin{proof}
+At detection the initial B-quartets are exactly the sets without an induced cut, and every recorded resolution is the corresponding induced cut. These data satisfy the reconstruction hypotheses of the B-quartet inference and quartet distance results \cite{allman2023,tinnik2024}. In particular the closure recovers the full B-quartets, and true internal edges in the quartet metric have weight at least two. This deterministic implication is the relaxed input reconstruction result of \cite{lean}. Apply Theorem~\ref{thm:detection} to obtain the measure claims.
+\end{proof}
 
-\paragraph{Remaining work.}
-The mathematical draft should receive independent human review, particularly of the transfer of the published deletion witness and the topological processing argument. Formal completion requires constructing programs from network DAGs, formalizing the quartet restriction and model correspondence, and importing or reproving the graph closure and real-algebraic facts. Statistical extensions should study estimation and testing under heterogeneous correlated loci. Extending to nonbinary hybrid vertices or arbitrary continuous mixtures may be possible, but is not asserted in this package.
+\section{A separate correlation at every vertex}
+
+Let $A_{\rho,\gamma}(a)$ be the weight of an assignment $a$ sending a finite set of lineages to parents. The joint law at a vertex is the product of the predictive probabilities in any order. Its consistency under removal of lineages follows by summing out the last draws in such an order \cite{lean}. In a full history specify a forest at the bottom and top of every edge. The forest arriving at a vertex is the union of the child forests and any singleton taxon at the vertex. The local allocation factor sums assignment weights over assignments sending the arriving roots into the specified bottom forests. The history weight is the product of these factors at nonroot vertices and of the Kingman transitions along edges. Sum the products of history weight and root absorption probability to obtain the rooted gene tree law $P_{\theta,\rho}(G)$.
+
+\begin{lemma}[An urn moment functional]\label{lem:moment}
+Distinguish one of two parents $e$. Let $L$ be the linear functional on $\R[z]$ taking $z^k$ to the probability that all $k$ lineages choose $e$ under the urn with base $\gamma$ and correlation $\rho$. For every assignment $a$,
+\[
+ L\!\left(z^{\#a^{-1}(e)}(1-z)^{\#\{i:a(i)\ne e\}}\right)
+ = A_{\rho,\gamma}(a).
+\]
+\end{lemma}
+\begin{proof}
+If every lineage chooses $e$, use the definition, including $L(1)=1$ for the empty assignment. Otherwise choose a lineage going to the other parent. The assignment with that lineage removed has two extensions. The independent probability polynomial of the original assignment is the polynomial of the restriction minus the polynomial of the extension sending the chosen lineage to $e$. The urn probabilities satisfy the same identity by marginal consistency. Both terms on the right have fewer choices away from $e$, proving the claim by induction.
+\end{proof}
+
+\begin{lemma}[One varying vertex]\label{lem:variation}
+In a binary network vary a hybrid pair to $(z,1-z)$ with independent routing at that vertex. This preserves metric admissibility for $0<z<1$. With every other parameter fixed, each history weight is a polynomial in $z$. Applying $L$ with the desired base and correlation gives its weight at the desired parameters.
+\end{lemma}
+\begin{proof}
+The two incoming probabilities remain positive and sum to one. Only the corresponding allocation factor changes. In that factor apply Lemma~\ref{lem:moment} to each allowed assignment. All other factors multiply the polynomial by constants. At a vertex of indegree one the allocation factor is independent of correlation.
+\end{proof}
+
+\begin{theorem}[Linear transfer]\label{thm:transfer}
+Fix a binary network and real coefficients $b_G,d$. If
+\[
+ \sum_G b_G P_{\theta,0}(G)=d
+\]
+at every valid $\theta$, then the identity holds at every valid $\theta$ for every correlation vector $\rho\in[0,1]^V$.
+\end{theorem}
+\begin{proof}
+Induct on the set of vertices at which nonzero correlations are allowed. To introduce a further hybrid use Lemma~\ref{lem:variation}. At zero correlation there, the weighted sum is a polynomial in $z$ equal to $d$ throughout $(0,1)$ by the induction hypothesis. Hence the polynomial is constant. Applying the functional term by term commutes with all finite sums and the fixed root absorption factors, and preserves $d$. Changing the correlation at a tree vertex or at the root has no effect.
+\end{proof}
+
+\begin{corollary}[Vector coalescence]\label{cor:vector}
+If the taxon set is nonempty the rooted weights sum to one. On an induced cut the two alternative factors agree. At any switching corner, the law gives the same quartet factors as independent inheritance. For each fixed correlation vector on a binary network, the quartet family is admissible.
+\end{corollary}
+\begin{proof}
+For the mass identity use $b_G=1$ in Theorem~\ref{thm:transfer}. For cut symmetry use the difference of the two alternative indicators, with the independent case from Lemma~\ref{lem:scalar}. At a deterministic switching each allocation factor tests whether every lineage follows the selected edge. Thus the history law there is independent of correlation. The same scalar lemma gives strict comparison. Analyticity follows by the finite history formula with the corresponding fixed correlation at each vertex.
+\end{proof}
+
+\begin{lemma}[Support]\label{lem:law}
+At valid parameters with nonempty $X$ the rooted weights form a probability distribution positive on every binary rooted tree. Every outcome of positive probability displays a unique resolution of each quartet. All quartet factors are positive.
+\end{lemma}
+\begin{proof}
+Allocation factors and edge transitions are nonnegative. Every nonzero history remains possible under independent routing, since all the allowed parents have positive base probability. Hence its root forest is valid and absorption terms are nonnegative. Corollary~\ref{cor:vector} gives normalization. A positive history can send all lineages together along one parent at every vertex and avoid coalescence on every finite edge. Kingman absorption above the root can then give any binary rooted tree, and in particular a tree displaying any specified quartet. Finally, a tree failing unique quartet resolution has mass zero under independent routing at every parameter. Theorem~\ref{thm:transfer} applied to its indicator gives zero mass at arbitrary correlations.
+\end{proof}
+
+\section{Continuous mixtures}
+
+Let $K$ be compact with measurable open sets and probability measure $\nu$. Given $k\in K$, let $\rho_v(k)\in[0,1]$ depend continuously on $k$ for each $v$. The integrated law is
+\[
+ \overline P_\theta(G)=\int_K P_{\theta,\rho(k)}(G)\,\mathrm d\nu(k).
+\]
+Taking the cube $[0,1]^V$ with its coordinate projections permits any Borel probability law of the correlation vector. No independence between coordinates is required.
+
+\begin{lemma}[Integrating a finite expansion]\label{lem:expansion}
+If $f(x,k)$ is a finite sum of products $a_i(x)b_i(k)$, with $a_i$ real analytic in the Euclidean parameter $x$ and $b_i$ continuous, its integral over $k$ is real analytic in $x$.
+\end{lemma}
+\begin{proof}
+Each $b_i$ is bounded and integrable. Integration replaces $b_i$ by the constant $\int b_i\,\mathrm d\nu$, giving a finite linear combination of analytic functions.
+\end{proof}
+
+\begin{lemma}[Expansion of the history law]\label{lem:kernel}
+For each $G$, $P_{\theta(x),\rho(k)}(G)$ has such a finite expansion whenever the edge lengths and incoming probabilities are analytic in $x$.
+\end{lemma}
+\begin{proof}
+An assignment weight is a product of initial base probabilities, factors $1-\rho_v$ for new parents after the first, and linear factors of the form $(1-\rho_v)\gamma_e+j\rho_v$, divided by products of $(1-\rho_v)+i\rho_v$ for $i\ge1$. The latter are at least one. Thus reciprocal denominators are continuous in the latent draw even at the endpoints. Each factor is a finite sum of products of the stated form. Such sums are closed under multiplication by distributivity. The edge transition matrices are analytic in the lengths and the final absorption terms constant in both arguments. Sum over histories.
+\end{proof}
+
+\begin{lemma}[Integrated coalescent]\label{lem:integral}
+The quartet factors of the integrated law are integrals of the conditional factors. The integrated family on a binary network is admissible. At valid parameters with nonempty $X$ it is a probability law resolving every quartet on its support with strictly positive quartet factors.
+\end{lemma}
+\begin{proof}
+Lemmas~\ref{lem:kernel} and~\ref{lem:expansion} give integrability, interchange with finite sums and analyticity. Corollary~\ref{cor:vector} transfers cut equality and gives the same values at a corner for all draws. These corner values have strict ordering by Lemma~\ref{lem:scalar}. Nonnegativity, normalization, unique resolution on the support and positivity follow from Lemma~\ref{lem:law} by integration. In particular a positive integrable function everywhere on a probability space has positive integral.
+\end{proof}
+
+\section{A common quantitative witness}
+
+The comparison witnesses for generic detection may differ from pair to pair. On a given unresolved quartet one boundary assignment in fact gives a common ordering of all the factors under every mode. Here the inheritance probabilities at other hybrids can be deterministic, while all lengths keep their prescribed values.
+
+\begin{lemma}[Interpolation at a single hybrid]\label{lem:affine}
+Let $D$ be a deletion set contained in the edges discarded by a switching. Suppose two remaining edges $k,j$ enter a hybrid $v$, with no other remaining edge entering it. Fix the switching elsewhere. Varying this pair to $(z,1-z)$ at $v$ gives switching corners at the endpoints. In the coalescent only $\rho_v$ can affect the factors. If paths avoiding $D$ from $v$ reach at most one member of $Q$, then every quartet factor on $Q$ in every mode is
+\[
+ p_z(s)=z p_1(s)+(1-z)p_0(s).
+\]
+\end{lemma}
+\begin{proof}
+Changing the switching at $v$ to retain $k$ or $j$ leaves $D$ deleted. With $(z,1-z)$ at this pair, all other vertices have deterministic allocation factors. The vector model therefore has the scalar law with correlation $\rho_v$. The scalar quartet restriction and single-lineage mixture identity \code{nmscCF_withPair} of \cite{lean} apply. In the restricted calculation at most one lineage reaches $v$, so the only variable draw is affine. For DT each switching product has only one variable factor, giving the same interpolation.
+\end{proof}
+
+\begin{lemma}[Excess on a switching]\label{lem:gain}
+Suppose all lengths are at least $l>0$. If a switching displays $s$, coalescence on its tree gives equal alternative factors and a matching excess in $[1-e^{-l},1]$. If a split is forced by a deletion respected by the switching, the same assertion holds at its corner in every mode.
+\end{lemma}
+\begin{proof}
+The middle path contains a retained original edge of length at least $l$. The tree comparison bound of \cite{lean} gives the lower limit, and the alternative factors agree by cut symmetry on the tree. Probabilities bound the excess by one. A forced split persists in the switching. Corollary~\ref{cor:vector} identifies the coalescent corner law with the switched tree law. Lemma~\ref{lem:display} gives DT excess one.
+\end{proof}
+
+\begin{lemma}[Balancing the two gaps]\label{lem:balance}
+Let $p$ and $q$ favor distinct resolutions $s,t$ with equal alternatives and excesses in $[g,1]$, where $0<g\le1$. Write $u$ for the remaining resolution. For
+\[
+ z=\frac{g}{1+2g},\qquad d=\frac{g^2}{1+2g},\qquad f=zp+(1-z)q,
+\]
+both $f(s)-f(u)$ and $f(t)-f(s)$ are at least $d$. This is the largest common lower bound obtained from the excess interval alone in this order.
+\end{lemma}
+\begin{proof}
+With excesses $a,b$, the differences are $za$ and $(1-z)b-za$. Their worst values at a given $z\in[0,1]$ are $zg$ and $(1-z)g-z$, respectively. A bound $d'$ below both therefore satisfies $(1+2g)d'\le g^2$ by multiplying these inequalities by $1+g$ and $g$ and adding. The chosen $z$ equalizes the bounds.
+\end{proof}
+
+\begin{theorem}[Uniform separation at fixed lengths]\label{thm:uniform}
+Fix an unresolved induced quartet of a binary network and any lengths bounded below by $l>0$. Put $g=1-e^{-l}$. There are normalized nonnegative inheritance probabilities and an ordering $u,s,t$ of the resolutions such that in every mode
+\[
+ p(s)-p(u)\ \ge\ \frac{g^2}{1+2g},\qquad
+ p(t)-p(s)\ \ge\ \frac{g^2}{1+2g}.
+\]
+The same ordering and gaps hold for every finite mixture of modes and every integrated coalescent law.
+\end{theorem}
+\begin{proof}
+Use the reduction of \cite[Theorem~1(b)]{allman2023} in its deletion form \cite{lean}. It gives $D$ and a hybrid pair as in Lemma~\ref{lem:affine}. Only one selected taxon is reachable below this vertex after deletion of $D$. Deleting one or the other edge forces distinct splits $s$ and $t$. Complete the deletion to a switching and fix it away from the pair. At the endpoints Lemma~\ref{lem:gain} gives the required excess interval. Interpolation and Lemma~\ref{lem:balance} give the result with the stated common weight. All other probabilities remain unchanged. The inequalities are linear in the factors and hence survive averaging. For the integral, use the integrability from Lemma~\ref{lem:kernel} and the factor identity of Lemma~\ref{lem:integral}, which applies to boundary values as well.
+\end{proof}
+
+For $l=\log 4$, the weight is $3/10$ and the guaranteed gap is $9/40$. As $l$ grows the gap tends to $1/3$, the largest possible minimum adjacent gap of three ordered nonnegative probabilities summing to one. The witness is specific to the selected quartet. The exceptional null set for detection may depend on the fixed mixing law.
+
+\section{Consistency of the quartet tests}
+
+Take independent identically distributed draws from any law on a finite set of observations resolving every quartet on their support. An observation specifies which quartets are displayed. At sample size $m$ fix a set of retained taxa for each locus in advance. Write $n_Q(m)$ for the number covering all of $Q$, and assume $n_Q(m)\to\infty$ for every $Q$. Counts for one quartet then have the law of counts from $n_Q(m)$ independent draws. Dependence between different quartets on the same gene tree is allowed.
+
+Use the likelihood ratio star and cut tests in the mathematical TINNiK algorithm \cite{tinnik2024,lean}. For counts $c=(c_s)$ of total $n$, with $0\log 0=0$, put
+\[
+ S=2\left(\sum_s c_s\log c_s-n\log(n/3)\right),\qquad
+ L_s=2\left(\sum_{i\ne s}c_i\log c_i-b_s\log b_s+b_s\log2\right),
+ \quad b_s=n-c_s .
+\]
+The star p-value is $e^{-S/2}$. On the closed simplex a maximum likelihood selection chooses any minimizer of $L_s$. The cut statistic is $\min_i L_i$. At a candidate $s$ the cut p-value is the strict upper tail at this statistic of
+\[
+ \min\left\{Z^2,(\sin(a)Z+\cos(a)Y)^2,(\sin(a)Z-\cos(a)Y)^2\right\},
+\]
+where $Z,Y$ are independent unit variance normals of means $0,\mu$ and
+\[
+ \phi=\frac{3b_s}{2n},\qquad
+ a=\arctan\frac{1}{\sqrt{3(3-2\phi)}},\qquad
+ \mu=\frac{\sqrt{2n}(1-\phi)}{\sqrt{\phi(3-2\phi)}} .
+\]
+The formulas use zero for division by zero. The pure-count case below is independent of the particular finite mean at that boundary. Software procedures for small counts may use a different rule.
+
+\begin{lemma}[Deterministic observations]\label{lem:point}
+The Gaussian tail above equals one at every nonpositive threshold. When $c_s>0$ and all other counts vanish, $s$ is the unique selected topology and its cut p-value is one.
+\end{lemma}
+\begin{proof}
+The cosine is positive for every finite argument of the arctangent. The event $Z=0$ has probability zero. For any fixed nonzero $Z$, the two linear forms exclude only two values of $Y$ for strict positivity of the minimum. Integrate over $Z$. In pure counts $L_s=0$ and $L_i=2c_s\log2>0$ for $i\ne s$.
+\end{proof}
+
+Call the law \emph{supported on cuts} if the matching probability at every induced cut is positive. This permits both alternatives to have zero probability. A vector strictly cut at $s$ has equal alternative probabilities different from $p(s)$.
+
+\begin{lemma}[Supported cut null]\label{lem:null}
+For a vector strictly cut at $s$ with $p(s)>0$, as the sample size tends to infinity, the probability that $L_s$ is strictly least and its cut p-value is at least $\alpha_n$ tends to one for every $\alpha_n\to0$.
+\end{lemma}
+\begin{proof}
+When all entries are positive, the interior cut test limit for a finite observation law \cite{lean} gives this event. Its hypotheses require a strictly cut vector and positive entries. Otherwise both alternatives have zero mass by equality. Every positive mass outcome then displays $s$, since it resolves the quartet uniquely. Lemma~\ref{lem:point} gives the event for every positive sample size once $\alpha_n\le1$.
+\end{proof}
+
+Use levels $\alpha_m>0$ with $\alpha_m\to0$ and $\log\alpha_m/n_Q(m)\to0$ for each $Q$. Take a fixed $\beta>0$. The algorithm marks a set as B if the star p-value is at least $\beta$ or the cut p-value at the selected resolution is below $\alpha_m$. On other sets it records that resolution, then applies the same closure and metric reconstruction.
+
+\begin{lemma}[Levels from the coverage design]\label{lem:levels}
+The sequence
+\[
+ \alpha_m=e^{-\sqrt m}+\sum_{Q\subseteq X,\ |Q|=4} e^{-\sqrt{n_Q(m)}}
+\]
+meets these conditions.
+\end{lemma}
+\begin{proof}
+The sum is finite, positive and tends to zero. Eventually $\alpha_m\le1$ and $n_Q(m)>0$. The term for $Q$ bounds the log ratio below by $-1/\sqrt{n_Q(m)}$ and the upper bound is zero.
+\end{proof}
+
+\begin{lemma}[Correct quartet decisions]\label{lem:tests}
+At a supported detectable finite law the following event on each fixed $Q$ has probability tending to one. The star test rejects. On an induced cut, the selected resolution matches the cut and the cut test accepts. On an unresolved induced quartet the cut test rejects at every candidate.
+\end{lemma}
+\begin{proof}
+Detectability rules out the centroid on every $Q$. The likelihood ratio star test therefore rejects with probability tending to one \cite{lean}. On a cut apply Lemma~\ref{lem:null}. The missing taxa restriction for a level depending on $m$ follows by the covered-sample limit \cite{lean}. Equivalently, if the conclusion failed along a subsequence, refine it to strictly increasing covered counts and interpolate those levels by a sequence tending to zero indexed by covered count.
+
+For a noncut vector the cut test alternative limit \cite{lean} gives a $b>0$ such that all candidate p-values are below the upper $\chi^2_1$ tail at $bn_Q(m)$ with probability tending to one. The upper $\chi^2_2$ tail bounds that tail by $e^{-bn_Q(m)/2}$, eventually below $\alpha_m$ by the rate condition. A correct event for each test yields their conjunction by the union bound.
+\end{proof}
+
+\begin{theorem}[Consistency for a finite observation law]\label{thm:iid}
+Let $|X|\ge4$. At a supported detectable law under the stated sampling and level conditions, TINNiK returns $\ToB(N)$ with probability tending to one, for every maximum likelihood selection, every exact builder and every $\delta<2$.
+\end{theorem}
+\begin{proof}
+There are finitely many quartets. Lemma~\ref{lem:tests} and the union bound give simultaneous correctness with probability tending to one. On this event the deterministic TINNiK reconstruction result for correct decisions \cite{lean} gives the required tree. No independence across quartets enters this argument.
+\end{proof}
+
+\section{Inference under the inheritance laws}
+
+A finite mixture first samples a mode with probabilities $w_i$ and then an observation in that mode. A DT observation is represented by its switching, and a coalescent observation by its rooted cluster tree. The tests use only the unrooted quartet resolutions. The component label is unnecessary. The lengths and base inheritance probabilities are shared across components.
+
+\begin{lemma}[Finite mixtures of modes]\label{lem:panel}
+On a binary network with $|X|\ge4$, the observation law is normalized, has unique resolutions on its support and is supported on cuts. Its factors are the weighted averages of component factors and form an admissible family.
+\end{lemma}
+\begin{proof}
+The products of incoming probabilities sum to one over switchings. Lemma~\ref{lem:display} gives unique resolutions and mass one on induced cuts. For a vector component apply Lemma~\ref{lem:law}. A positive mass observation has positive mass in some component. Finite summation gives the weighted factors, with a positive contribution at every cut. Admissibility follows from Corollary~\ref{cor:vector} and Lemmas~\ref{lem:display} and~\ref{lem:scalar}.
+\end{proof}
+
+\begin{theorem}[Consistency for DT and finite mixtures]\label{thm:panel}
+Fix a binary network with at least four taxa and a finite mixture of modes, possibly concentrated on one mode. Under the stated sampling, level and reconstruction conditions, TINNiK is consistent at every detectable parameter. Failure of consistency is null jointly in lengths and inheritance probabilities, and null in inheritance coordinates for every given vector of strictly positive lengths.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:panel} verifies the observation hypotheses of Theorem~\ref{thm:iid} at detection. The same family satisfies Theorem~\ref{thm:detection}, giving both null sets.
+\end{proof}
+
+\begin{theorem}[Consistency for a latent correlation law]\label{thm:latent}
+For the integrated coalescent law on a binary network with at least four taxa, redraw the latent variable independently at each locus. Under the stated sampling, level and reconstruction conditions, TINNiK is consistent at every detectable parameter, jointly generically, and for almost every inheritance vector at each fixed positive length vector.
+\end{theorem}
+\begin{proof}
+Although the latent variable can have continuous support, the observed rooted tree takes values in a finite set. Lemma~\ref{lem:integral} gives the required law and admissibility. Apply Theorem~\ref{thm:iid} for consistency at detectable parameters and Theorem~\ref{thm:detection} for the measure claims.
+\end{proof}
+
+\section{Scope and computation}
+
+Theorems~\ref{thm:reconstruction}, \ref{thm:panel} and~\ref{thm:latent} keep the mixing law fixed while varying biological parameters. They require neither genericity in the correlations nor estimates of those correlations. They give pointwise asymptotic consistency. A fixed positive vector of lengths may be arbitrarily small. A vector with zero hybrid lengths is covered by the pointwise statement at detection, without a fixed-slice assertion. Dependence across loci, data-dependent missingness, gene tree estimation error and reconstruction within a blob require separate analysis.
+
+The Lean development uses rooted histories and the quartet indicators of their unrooted trees. The finite programs and separation certificates are separate algebraic results. The correspondence of the first merger evaluator with an implementation on a directed graph is an algorithmic interpretation. The network and sampling proofs are independent of this implementation. The accompanying exact computations compare it to an enumeration retaining all rooted genealogies. For example, when a shared hybrid lies above a cherry with base probability $1/3$ and every edge has survival $1/2$ as in \code{checks/cherry.json}, the matching factors at correlations $0,1/2,1$ are $19/27,83/108,5/6$, respectively. In \code{checks/sunlet.json} only one lineage descends from the hybrid, and the factors are $(1/6,1/3,1/2)$ under the supplied mixture.
 
 \begin{thebibliography}{9}
 \bibitem{allman2023}
@@ -223,7 +368,7 @@ The tree of blobs of a species network: identifiability under the coalescent.
 \bibitem{fogg2023}
 J. Fogg, E.~S. Allman, and C. An\'e.
 PhyloCoalSimulations: A simulator for network multispecies coalescent models, including a new extension for the inheritance of gene flow.
-\emph{Systematic Biology} 72 (2023), 1171--1179.
+\emph{Systematic Biology} 72 (2023), 1171–1179.
 \href{https://doi.org/10.1093/sysbio/syad030}{doi:10.1093/sysbio/syad030}.
 
 \bibitem{ane2024}
@@ -243,5 +388,9 @@ E.~S. Allman, C. An\'e, H. Ba\~nos, and J.~A. Rhodes.
 Beyond level-1: Identifiability of a class of galled tree-child networks.
 \emph{Bulletin of Mathematical Biology} 87 (2025), 166.
 \href{https://doi.org/10.1007/s11538-025-01545-8}{doi:10.1007/s11538-025-01545-8}.
+
+\bibitem{lean}
+Formal Phylogenetics.
+\emph{TINNiK in Lean}, revision \href{https://github.com/formal-phylogenetics/lean4-tinnik/tree/cee2f603aaceb5abacdd70a1fab7920520254e4b}{\code{cee2f603}} and the network, tree of blobs, quartet test and Allman et al.\ libraries pinned in its Lake manifest.
 \end{thebibliography}
 \end{document}

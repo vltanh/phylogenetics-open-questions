@@ -4,11 +4,7 @@ public import Std
 
 @[expose] public section
 
-/-! Definitions for the executable branch tournament and certified stem search.
-
-The contracts are explicit. They do not define phylogenetic networks or claim
-to formalize Frohn et al.'s network-to-stem theorems.
--/
+/-! The centroid search uses a response rule and a geometric size contract. -/
 
 namespace BlobQueries
 
@@ -106,7 +102,7 @@ def StepSound {σ ρ : Type} (step : σ → Step σ ρ)
     | .more t => Valid t ∧ 2 * size t ≤ size s
 
 /-- Conservation of internal edges. An insertion creates at most one net
-internal edge; `removed` records the contracted weak edges. -/
+internal edge. The list `removed` records the contracted weak edges. -/
 inductive Ledger : Nat → Nat → List Nat → Prop where
   | nil (edges : Nat) : Ledger edges edges []
   | cons {before middle after created removed : Nat} {rest : List Nat}

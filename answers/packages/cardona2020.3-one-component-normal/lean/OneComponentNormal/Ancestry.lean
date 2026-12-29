@@ -1,21 +1,13 @@
 module
 
+public import OneComponentNormal.CountingDefs
 public import OneComponentNormal.Basic
 
 @[expose] public section
 
 namespace OneComponentNormal.Core
 
-/-- There are a marked vertex labelled `r` and a strict descendant marked vertex
-labelled `s` in the rooted core. -/
-inductive Above : Core → ℕ → ℕ → Prop
-  | top (r s : ℕ) (t : Core) (hs : s ∈ t.marks) : Above (mark r t) r s
-  | downMark (x : ℕ) {r s : ℕ} {t : Core} : Above t r s → Above (mark x t) r s
-  | left {r s : ℕ} {t u : Core} : Above t r s → Above (fork t u) r s
-  | right {r s : ℕ} {t u : Core} : Above u r s → Above (fork t u) r s
-
-/-- The local normality test is exactly the global incomparability condition on
-the parents of every reticulation, for all core sizes and label multiplicities. -/
+/-- `lem:normal` Normality excludes all comparable equal marks. -/
 theorem normal_iff_no_comparable_equal_marks (t : Core) :
     t.Normal ↔ ∀ r, ¬ Above t r r := by
   induction t with

@@ -1,17 +1,16 @@
-#!/usr/bin/env python3
 """Independent literal-tree audit for the common soft-cluster reduction.
 
 Enumerates actual rooted trees, derives allowed subsets from their hard
 clusters, checks the child-incidence graph algorithm, and compares every
 minimal-step execution with an unrestricted longest contraction sequence.
-This program does not compile or validate Lean.
 """
+
 from __future__ import annotations
 
-from functools import lru_cache
-from itertools import combinations, product
 import json
 import random
+from functools import lru_cache
+from itertools import combinations, product
 
 
 @lru_cache(None)
@@ -54,8 +53,9 @@ def child_sets(hierarchy: frozenset[int], n: int) -> dict[int, tuple[int, ...]]:
     result = {}
     for parent in hierarchy:
         below = [x for x in all_nodes if x != parent and x & parent == x]
-        children = tuple(x for x in below if not any(
-            x != y and x & y == x for y in below))
+        children = tuple(
+            x for x in below if not any(x != y and x & y == x for y in below)
+        )
         assert sum(x.bit_count() for x in children) == parent.bit_count()
         result[parent] = children
     return result
@@ -64,9 +64,11 @@ def child_sets(hierarchy: frozenset[int], n: int) -> dict[int, tuple[int, ...]]:
 def incidence_family(left, right) -> set[int]:
     """All unions obtained from valid components of literal child intersections."""
     answer = set()
-    for lparent, ls in left.items():
-        for rparent, rs in right.items():
-            vertices = [(0, i) for i in range(len(ls))] + [(1, j) for j in range(len(rs))]
+    for ls in left.values():
+        for rs in right.values():
+            vertices = [(0, i) for i in range(len(ls))] + [
+                (1, j) for j in range(len(rs))
+            ]
             adj = {v: set() for v in vertices}
             for i, a in enumerate(ls):
                 for j, b in enumerate(rs):
@@ -123,8 +125,9 @@ def contraction_audit(allowed: frozenset[int], n: int) -> dict[str, int]:
     @lru_cache(None)
     def minimal(state):
         cs = choices(state)
-        return tuple(c for c in cs if not any(
-            d[0] != c[0] and d[0] & c[0] == d[0] for d in cs))
+        return tuple(
+            c for c in cs if not any(d[0] != c[0] and d[0] & c[0] == d[0] for d in cs)
+        )
 
     @lru_cache(None)
     def longest(state):
@@ -157,28 +160,46 @@ def contraction_audit(allowed: frozenset[int], n: int) -> dict[str, int]:
     initial = tuple(1 << i for i in range(n))
     length = longest(initial)
     assert length <= n - 1
-    return {"states": states, "minimal_choices": minimal_steps,
-            "diamonds": diamonds, "longest_length": length}
+    return {
+        "states": states,
+        "minimal_choices": minimal_steps,
+        "diamonds": diamonds,
+        "longest_length": length,
+    }
 
 
 def main() -> None:
     rng = random.Random(20261129)
-    totals = {"tree_pairs": 0, "distinct_common_families": 0,
-              "partition_states": 0, "minimal_choices": 0, "diamonds": 0}
+    totals = {
+        "tree_pairs": 0,
+        "distinct_common_families": 0,
+        "partition_states": 0,
+        "minimal_choices": 0,
+        "diamonds": 0,
+    }
     sizes = []
     for n in range(2, 7):
         full = (1 << n) - 1
         ts = trees(full)
         children = [child_sets(t, n) for t in ts]
-        pairs = list(combinations(range(len(ts)), 2)) + [(i, i) for i in range(len(ts))] if n <= 5 else [
-            (rng.randrange(len(ts)), rng.randrange(len(ts))) for _ in range(1000)]
+        pairs = (
+            list(combinations(range(len(ts)), 2)) + [(i, i) for i in range(len(ts))]
+            if n <= 5
+            else [(rng.randrange(len(ts)), rng.randrange(len(ts))) for _ in range(1000)]
+        )
         families = set()
-        counts = {"tree_pairs": 0, "distinct_common_families": 0,
-                  "partition_states": 0, "minimal_choices": 0, "diamonds": 0}
+        counts = {
+            "tree_pairs": 0,
+            "distinct_common_families": 0,
+            "partition_states": 0,
+            "minimal_choices": 0,
+            "diamonds": 0,
+        }
         for i, j in pairs:
             hard = ts[i] | ts[j]
-            allowed = frozenset(a for a in range(1, full + 1)
-                                if all(compatible(a, b) for b in hard))
+            allowed = frozenset(
+                a for a in range(1, full + 1) if all(compatible(a, b) for b in hard)
+            )
             nontrivial = {a for a in allowed if a.bit_count() >= 2}
             assert incidence_family(children[i], children[j]) == nontrivial
             families.add(allowed)
@@ -191,11 +212,17 @@ def main() -> None:
             counts["diamonds"] += checked["diamonds"]
         for key in totals:
             totals[key] += counts[key]
-        sizes.append({"leaves": n, "literal_rooted_trees": len(ts),
-                      "sampling": "all unordered pairs with repetition" if n <= 5 else "1000 seeded pairs",
-                      **counts})
-    print(json.dumps({"status": "passed", "totals": totals,
-                      "sizes": sizes, "Lean_compilation": "not run"}, indent=2))
+        sizes.append(
+            {
+                "leaves": n,
+                "literal_rooted_trees": len(ts),
+                "sampling": "all unordered pairs with repetition"
+                if n <= 5
+                else "1000 seeded pairs",
+                **counts,
+            }
+        )
+    print(json.dumps({"status": "passed", "totals": totals, "sizes": sizes}, indent=2))
 
 
 if __name__ == "__main__":

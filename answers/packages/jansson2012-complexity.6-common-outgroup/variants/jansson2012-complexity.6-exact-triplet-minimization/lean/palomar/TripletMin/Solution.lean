@@ -1,4 +1,8 @@
-import TripletMin.Main
+module
+
+public import TripletMin
+
+@[expose] public section
 
 open scoped BigOperators
 open PartitionIE TripletMin
@@ -149,6 +153,101 @@ theorem additional_equality_iff (required a b : ℕ)
     (ha : required ≤ a) (hb : required ≤ b) :
     a - required = b - required ↔ a = b := by
   exact TripletMin.additional_equality_iff required a b ha hb
+
+open Finset
+variable {α : Type*} [DecidableEq α] {S A B : Finset α} {R T : Profile α}
+variable {c' : ℕ} {C : Fin c' → Finset α}
+
+theorem tree_legal (ht : Tree S T) : ∀ t ∈ T, IsTriple S t := by
+  exact TripletMin.tree_legal ht
+
+theorem root_count {K : Finset (Finset α)} {f : Finset α → Profile α}
+    (sp : Split S K) (sub : ∀ A ∈ K, Tree A (f A)) :
+    (display S K f).card = ∑ A ∈ K, fee S (fun A => (f A).card) A := by
+  exact TripletMin.root_count sp sub
+
+theorem triple_unique (ht : Tree S T) :
+    Set.InjOn (fun t : Finset α × α => insert t.2 t.1) (T : Set (Finset α × α)) := by
+  exact TripletMin.triple_unique ht
+
+theorem resolution_bound (ht : Tree S T) : T.card ≤ S.card.choose 3 := by
+  exact TripletMin.resolution_bound ht
+
+theorem root_feasible {K : Finset (Finset α)} {f : Finset α → Profile α}
+    (sp : Split S K) (sub : ∀ A ∈ K, Tree A (f A)) :
+    onSet R S ⊆ display S K f ↔
+      ∀ A ∈ K, Unsplittable R S A ∧ onSet R A ⊆ f A := by
+  exact TripletMin.root_feasible sp sub
+
+theorem enumeration (R : Profile α) (S : Finset α) :
+    Components R S (enumCells R S) := by
+  exact TripletMin.enumeration R S
+
+theorem closed_iff (h : Components R S C) (a : A ⊆ S) :
+    Unsplittable R S A ↔ ∃ U, mergeBlocks C U = A := by
+  exact TripletMin.closed_iff h a
+
+theorem merge_split (h : Components R S C) {Q : Finset (Finset (Fin c'))}
+    (hq : UnorderedPartition Q) (ht : 2 ≤ Q.card) :
+    Split S (Q.image (mergeBlocks C)) ∧
+      ∀ A ∈ Q.image (mergeBlocks C), Unsplittable R S A := by
+  exact TripletMin.merge_split h hq ht
+
+theorem split_lift (h : Components R S C) (hs : 2 ≤ S.card) {K : Finset (Finset α)}
+    (sp : Split S K) (closed : ∀ A ∈ K, Unsplittable R S A) :
+    ∃ Q, UnorderedPartition Q ∧ 2 ≤ Q.card ∧ Q.image (mergeBlocks C) = K := by
+  exact TripletMin.split_lift h hs sp closed
+
+theorem entry_le {cap q : ℕ} {opt : Finset α → ℕ} (hs : 2 ≤ S.card)
+    (zero : opt ∅ = 0) (hq : q ≤ cap) :
+    entry R cap S opt ≤ q ↔
+      ∃ K : Finset (Finset α), Split S K ∧ (∀ A ∈ K, Unsplittable R S A) ∧
+        (∑ A ∈ K, fee S opt A) ≤ q := by
+  exact TripletMin.entry_le hs zero hq
+
+theorem decision_split {cap q : ℕ} {opt : Finset α → ℕ} (hs : 2 ≤ S.card)
+    (ih : ∀ A ⊂ S, A.Nonempty → ∀ b ≤ cap, opt A ≤ b ↔ decision R A b)
+    (hq : q ≤ cap) (zero : opt ∅ = 0) :
+    entry R cap S opt ≤ q ↔ decision R S q := by
+  exact TripletMin.decision_split hs ih hq zero
+
+theorem table_correct {cap k q : ℕ} (hne : S.Nonempty) (hk : S.card ≤ k)
+    (hq : q ≤ cap) :
+    table R cap k S ≤ q ↔ decision R S q := by
+  exact TripletMin.table_correct hne hk hq
+
+theorem optimum {cap : ℕ} (hne : S.Nonempty) (hc : S.card.choose 3 ≤ cap)
+    (hr : ∀ t ∈ R, IsTriple S t) :
+    let v := table R cap S.card S
+    (v ≤ cap ↔ ∃ T, Tree S T ∧ R ⊆ T) ∧
+      (v ≤ cap → ∃ T, Tree S T ∧ R ⊆ T ∧ T.card = v ∧
+        ∀ U, Tree S U → R ⊆ U → v - R.card ≤ U.card - R.card) := by
+  exact TripletMin.optimum hne hc hr
+
+theorem local_work (R : Profile α) (S : Finset α) :
+    componentWork S (fun Z => (cells R Z).card) ≤ 3 ^ S.card := by
+  exact TripletMin.local_work R S
+
+theorem cells_union (R : Profile α) (A B : Finset α) :
+    (cells R (A ∪ B)).card ≤ (cells R A).card + (cells R B).card := by
+  exact TripletMin.cells_union R A B
+
+theorem work_union (R : Profile α) (A B : Finset α) :
+    componentWork (A ∪ B) (fun Z => (cells R Z).card) ≤
+      componentWork A (fun Z => (cells R Z).card) *
+      componentWork B (fun Z => (cells R Z).card) := by
+  exact TripletMin.work_union R A B
+
+theorem work_triple {t : Finset α × α} (ht : t ∈ R) (h : IsTriple S t)
+    (hs : S.card = 3) : componentWork S (fun Z => (cells R Z).card) ≤ 23 := by
+  exact TripletMin.work_triple ht h hs
+
+theorem packing_bound {P : Finset (Finset α)}
+    (hp : ∀ Z ∈ P, Z ⊆ S ∧ Z.card = 3 ∧ ∃ t ∈ R, IsTriple Z t)
+    (hd : (P : Set (Finset α)).PairwiseDisjoint id) :
+    componentWork S (fun Z => (cells R Z).card) ≤
+      (23 : ℝ) ^ P.card * 3 ^ (S.card - 3 * P.card) := by
+  exact TripletMin.packing_bound hp hd
 
 end
 end TripletMinChallenge

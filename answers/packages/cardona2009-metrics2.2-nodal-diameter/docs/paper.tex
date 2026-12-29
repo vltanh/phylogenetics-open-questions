@@ -1,0 +1,238 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\nodal}{d_\ell}
+\title{The diameter of the split nodal distance on binary phylogenetic trees}
+\author{Formal Phylogenetics research draft}
+\date{2 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For rooted binary phylogenetic trees on a fixed set of \(n\) leaves, the
+ordered split nodal distance of Cardona, Llabr\'es, Rossell\'o, and Valiente
+has diameter \((n^3-7n+6)/3\). For \(n\ge 2\), a pair attains this distance
+exactly when its two trees are rooted caterpillars whose leaf orders can
+be chosen to be reverses of each other. The upper bound combines the
+terminal Wiener index of the unrooted tree with an overlap bound across
+the root split.
+\end{abstract}
+
+\section{The metric and the result}
+
+Let \(X\) be a set of \(n\ge 1\) taxa. Trees are rooted, have unit edge
+lengths, and have exactly two children at each internal vertex. Their
+leaves are bijectively labelled by \(X\). Child order is irrelevant and
+isomorphisms preserve the root and the leaf labels. Write
+\[
+ L_T(i,j)=d_T(\operatorname{lca}_T(i,j),i),
+ \qquad
+ \nodal(T,U)=\sum_{i\ne j}|L_T(i,j)-L_U(i,j)|.
+\]
+The sum is over ordered pairs. On trees the least common semistrict
+ancestor in \cite[Sec.~4, pp.~459--460]{part2} is the lowest common
+ancestor, with a unique downward path to each leaf. Hence \(\nodal\)
+is exactly the metric of Corollary~2 in that paper. The diameter
+question immediately precedes Proposition~4. Remark~3 also discusses
+a symmetric leaf-path encoding, which gives a different distance
+after taking its Manhattan norm.
+
+For an ordering \(x=(x_1,\ldots,x_n)\) of \(X\), write \(C(x)\)
+for the rooted caterpillar obtained by successively making \(x_1\)
+through \(x_{n-2}\) singleton children along the internal path
+from the root. The two remaining leaves form the terminal cherry.
+For \(n=2\), \(C(x)\) is just this cherry. Its two orders define the
+same tree.
+
+\begin{theorem}\label{thm:main}
+The diameter of \(\nodal\) on rooted binary phylogenetic trees
+with a fixed set of \(n\ge1\) labels is
+\[
+ D_n=\frac{n^3-7n+6}{3}.
+\]
+For \(n\ge2\), a pair \(T,U\) attains \(D_n\) if and only if some
+order \(x\) of the labels satisfies \(T=C(x)\) and
+\(U=C(x_n,\ldots,x_1)\).
+\end{theorem}
+
+\section{A bound from unrooted splits}
+
+For a trivalent unrooted tree \(R\) on \(X\), let \(W(R)\) be the sum
+of the distances over unordered leaf pairs. Deleting an edge \(e\)
+gives split sizes \(s_e\) and \(n-s_e\), where \(s_e\) is the smaller
+size. Every separated pair uses that edge, so \(W(R)=\sum_e s_e(n-s_e)\).
+
+\begin{lemma}\label{lem:wiener}
+For \(n\ge3\), the maximum of \(W(R)\) among trivalent unrooted
+trees on \(n\) leaves is
+\[
+ W_* = n(n-1)+\sum_{k=2}^{n-2}k(n-k).
+\]
+Every trivalent unrooted caterpillar attains it.
+\end{lemma}
+
+\begin{proof}
+Schmuck, Wagner, and Wang's fixed-degree-sequence maximum
+\cite[Sec.~4, Lemma~4.1]{wiener} implies the caterpillar bound because
+all our trees have the same degree sequence. The value follows from a direct split count. For \(2\le k\le \lfloor n/2\rfloor\),
+let \(R_k\) be the subgraph consisting of the edges with \(s_e\ge k\)
+and their incident vertices. Any edge connecting two such edges has
+at least \(k\) leaves on either side, as each side contains a distal
+side of one of the two edges. Therefore \(R_k\) is empty or a tree.
+
+In the nonempty case let \(l\) and \(i\) be its counts of
+degree-one and degree-two vertices. There are \(l-2\) vertices of
+degree three, so \(R_k\) has \(2l+i-3\) edges. Each endpoint accounts
+for at least \(k\) leaves of \(R\) on the outward side of its unique
+edge in \(R_k\). Each degree-two vertex accounts for at least one
+leaf from its third branch in \(R\). These sets are disjoint
+because the branches attach to \(R_k\) at distinct vertices.
+Consequently \(kl+i\le n\). Since \(l\ge2\), the edge count
+is at most \(n-(k-2)l-3\le n-2k+1\). The same bound holds when
+\(R_k\) is empty.
+
+All trivalent trees have \(n\) pendant edges and \(n-3\) internal
+edges. On a caterpillar, the internal edges have side sizes
+\(2,3,\ldots,n-2\) when read from a fixed end of the spine, so
+\(n-2k+1\) edges have smaller size at least \(k\) throughout the
+indicated range. The numbers of edges with \(s_e\ge1\) are also
+the same for all trees. Weight \(s(n-s)\) is increasing for
+integer \(1\le s\le\lfloor n/2\rfloor\). Expressing
+\(\sum_e s_e(n-s_e)\) as the sum of the threshold counts with
+the corresponding nonnegative successive weight increments proves
+the bound. Summing the weights on the caterpillar gives the formula.
+\end{proof}
+
+For a rooted binary \(T\) on \(n\ge3\) leaves, let
+\(S(T)=\sum_{i\ne j}L_T(i,j)\). This is the sum of unordered
+leaf-to-leaf distances, since the two downward paths concatenate
+to the leaf-to-leaf path. Suppress the root to form the trivalent
+tree \(T^\circ\). If its two root branches had \(a_T\) and \(b_T\)
+leaves, then each of the \(a_T b_T\) pairs across these branches
+uses one fewer edge after suppression. Set
+\[
+ S_*=W_*+(n-1),\qquad \Delta_T=a_Tb_T-(n-1).
+\]
+Lemma~\ref{lem:wiener} implies \(S(T)\le S_*+\Delta_T\).
+Also \(\Delta_T=(a_T-1)(b_T-1)\ge0\). It is zero
+precisely when one root child is a leaf. Every rooted caterpillar
+has this root split, and its suppression is an unrooted caterpillar,
+so its sum is \(S_*\).
+
+\section{Proof of Theorem~\ref{thm:main}}
+
+For \(n=1,2\) there is one tree up to isomorphism and its distance
+from itself is zero. For \(n=2\) this tree is a caterpillar
+represented by either order. Assume \(n\ge3\).
+Every \(L_T(i,j)\) and \(L_U(i,j)\) for \(i\ne j\) is at least one.
+Write
+\[
+ I(T,U)=\sum_{i\ne j}\min\{L_T(i,j)-1,L_U(i,j)-1\}.
+\]
+Then \(|p-q|=(p-1)+(q-1)-2\min\{p-1,q-1\}\) for
+integers \(p,q\ge1\), so
+\begin{equation}\label{eq:overlap}
+ \nodal(T,U)=S(T)+S(U)-2n(n-1)-2I(T,U).
+\end{equation}
+
+Suppose \(\Delta_T>0\). Every pair \(\{i,j\}\) across the root
+split has both \(L_T(i,j)\) and \(L_T(j,i)\) at least two.
+Unless \(\{i,j\}\) is a cherry of \(U\), at least one of
+\(L_U(i,j),L_U(j,i)\) is also at least two, contributing at
+least one to \(I(T,U)\). The cherries of a binary tree are disjoint,
+so there are at most \(\lfloor n/2\rfloor<n-1\) of them. Thus
+\(I(T,U)\ge a_Tb_T-\lfloor n/2\rfloor>\Delta_T\).
+When \(\Delta_T=0\), we have \(I(T,U)\ge\Delta_T\) by
+nonnegativity. The same conclusions apply to \(\Delta_U\)
+by symmetry. In particular \(2I(T,U)\ge\Delta_T+\Delta_U\),
+strictly if either split has two internal children. Combining
+this with \eqref{eq:overlap} gives
+\[
+ \nodal(T,U)\le 2S_*-2n(n-1)
+   =2\left(n-1+\sum_{k=2}^{n-2}k(n-k)\right)
+   =D_n.
+\]
+The last identity follows by subtracting the \(k=1,n-1\)
+terms from \(\sum_{k=1}^{n-1} k(n-k)=n(n^2-1)/6\).
+
+For the pair \(C(x),C(x_n,\ldots,x_1)\), both sums are \(S_*\).
+For each ordered pair \((i,j)\) the leaf \(i\) is earlier than
+\(j\) in one of the orders, so in that tree \(L(i,j)=1\).
+This holds also when the earlier leaf is one of the terminal
+cherry leaves. Hence \(I=0\), proving attainment.
+
+Conversely, equality requires \(\Delta_T=\Delta_U=0\).
+With these values the upper bound and \eqref{eq:overlap} also
+force \(I=0\). If any vertex of \(T\) has two internal children,
+choose a leaf \(i\) below one child and two distinct leaves \(j,k\)
+below the other. In \(T\) the two directions of each of
+\(\{i,j\}\) and \(\{i,k\}\) have distances at least two.
+Since \(I=0\), both pairs must be cherries of \(U\), which is
+impossible because they share \(i\). The same argument for \(U\)
+shows both trees are rooted caterpillars.
+
+Each rooted caterpillar has a forced leaf order with a tie at its
+terminal cherry. For any pair of leaves strictly ordered in both
+trees, agreement about the earlier leaf would make the later leaf's
+directed distance from the common ancestor at least two in both.
+Thus the two strict comparisons are opposite. The terminal cherries
+cannot coincide, because a third leaf would be strictly earlier than
+both cherry leaves in both trees. For the pair tied in \(T\), break
+its tie in the direction opposite to the strict order in \(U\).
+For the distinct pair tied in \(U\), do the symmetric operation.
+The resulting orders are reversed for every pair of leaves, so one
+is the reverse of the other.
+
+\section{Published bounds and finite distributions}
+
+Cardona et al.\ give a cubic upper bound for the larger space of
+tree-child time-consistent networks
+\cite[Sec.~4, Proposition~4]{part2}. Cardona et al.\ subsequently
+study the ordered split metric on a broader class of rooted trees
+with possible internal labels and leave its diameter open
+\cite[Sec.~6 of the preprint]{nodal}. The terminal Wiener maximum used in
+Lemma~\ref{lem:wiener} concerns one unrooted tree at a time.
+It does not bound the overlap in \eqref{eq:overlap}.
+
+The exhaustive distributions accompanying Alberich et al.\
+include split nodal distances for the larger class of rooted
+leaf-labelled trees through seven taxa
+\cite[online supplement]{algebraic}. The largest entries match the
+distances of the opposite binary caterpillars on that range.
+
+\paragraph{Credits.}
+Cardona, Llabr\'es, Rossell\'o, and Valiente posed the question.
+The-Anh Vu-Le directed the study.
+
+\begin{thebibliography}{9}
+\bibitem{part2}
+G.~Cardona, M.~Llabr\'es, F.~Rossell\'o, and G.~Valiente.
+Metrics for phylogenetic networks II: Nodal and triplets metrics.
+\emph{IEEE/ACM Trans.\ Comput.\ Biol.\ Bioinform.}, 6(3):454--469,
+2009. \href{https://doi.org/10.1109/TCBB.2008.127}{doi:10.1109/TCBB.2008.127}.
+
+\bibitem{nodal}
+G.~Cardona, M.~Llabr\'es, F.~Rossell\'o, and G.~Valiente.
+Nodal distances for rooted phylogenetic trees.
+\emph{J. Math. Biol.}, 61(2):253--276, 2010.
+\href{https://doi.org/10.1007/s00285-009-0295-2}{doi:10.1007/s00285-009-0295-2}. \href{https://arxiv.org/abs/0806.2035}{Preprint}.
+
+\bibitem{wiener}
+N.~S. Schmuck, S.~G. Wagner, and H.~Wang.
+Greedy trees, caterpillars, and Wiener-type graph invariants.
+\emph{MATCH Commun. Math. Comput. Chem.}, 68:273--292, 2012.
+\href{https://match.pmf.kg.ac.rs/electronic_versions/Match68/n1/match68n1_273-292.pdf}{Full text}.
+
+\bibitem{algebraic}
+R.~Alberich, G.~Cardona, F.~Rossell\'o, and G.~Valiente.
+An algebraic metric for phylogenetic trees.
+\emph{Appl. Math. Lett.}, 22(9):1320--1324, 2009.
+\href{https://doi.org/10.1016/j.aml.2009.03.003}{doi:10.1016/j.aml.2009.03.003}.
+\href{https://bioinfo.uib.es/~recerca/phylotrees/transdist/}{Supplementary distributions}.
+
+\end{thebibliography}
+\end{document}

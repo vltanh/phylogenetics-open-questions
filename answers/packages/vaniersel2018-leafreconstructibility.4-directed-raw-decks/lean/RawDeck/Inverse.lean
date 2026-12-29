@@ -1,4 +1,8 @@
-import RawDeck.Isomorphism
+module
+
+public import RawDeck.Isomorphism
+
+@[expose] public section
 
 namespace RawDeck
 
@@ -95,11 +99,11 @@ theorem card_sink_only (G : Diagram) (hG : Valid G) {x v : ℕ}
     have hd := outdegree_nonsuppress G hx hs v
     have hp := hG.no_sink v hmem
     by_cases heq : G.leafParent x = v
-    · simp only [if_pos heq] at hd
+    · simp only [ite_eq_left heq] at hd
       refine ⟨hs,heq.symm,?_⟩
       rw [heq]
       omega
-    · simp only [if_neg heq] at hd
+    · simp only [ite_eq_right heq] at hd
       omega
 
 theorem one_card_determines (G : Diagram) (hG : Valid G) {x : ℕ}
@@ -126,4 +130,3 @@ theorem one_card_determines (G : Diagram) (hG : Valid G) {x : ℕ}
   exact ⟨e,lift_retained hG hH hl hsg hsh he hmap⟩
 
 end RawDeck
-

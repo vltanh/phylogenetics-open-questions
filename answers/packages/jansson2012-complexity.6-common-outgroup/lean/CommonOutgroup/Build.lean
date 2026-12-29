@@ -1,5 +1,8 @@
-import CommonOutgroup.Blocks
+module
 
+public import CommonOutgroup.Blocks
+
+@[expose] public section
 namespace CommonOutgroup
 
 open Finset
@@ -105,12 +108,12 @@ theorem build_eq_separated (hs : 1 ≤ s) (G : SimpleGraph (TwoBlocks s))
   simp only [buildHierarchy, himage, separated]
 
 theorem dense_build (hs : 2 ≤ s) :
-    buildHierarchy (denseGraph s) = separated s :=
-  build_eq_separated (by omega) _ (dense_reach_iff (by omega))
+    buildHierarchy (denseGraph s) = separated s := by
+  exact build_eq_separated (by omega) _ (dense_reach_iff (by omega))
 
 theorem sparse_build (hs : 2 ≤ s) :
-    buildHierarchy (sparseGraph s) = separated s :=
-  build_eq_separated (by omega) _ (sparse_reach_iff (by omega))
+    buildHierarchy (sparseGraph s) = separated s := by
+  exact build_eq_separated (by omega) _ (sparse_reach_iff (by omega))
 
 theorem dense_build_score (hs : 2 ≤ s) :
     IsTree (buildHierarchy (denseGraph s)) ∧

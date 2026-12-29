@@ -1,4 +1,7 @@
-import NetworkFit.Profile
-import NetworkFit.Predictive
-import NetworkFit.TreeRay
-import NetworkFit.FourCycle
+module
+
+public import NetworkFit.Profile
+public import NetworkFit.Predictive
+public import NetworkFit.TreeRay
+public import NetworkFit.FourCycle
+public import NetworkFit.Shared

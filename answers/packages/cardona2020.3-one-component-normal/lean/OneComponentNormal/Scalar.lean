@@ -10,15 +10,6 @@ namespace OneComponentNormal.Core
 
 open scoped BigOperators
 
-/-- A cardinality-only arithmetic step, with one binomial factor for each label split. -/
-def scalarStep (F : ℕ → ℕ → ℕ → ℕ) (o s d : ℕ) : ℕ :=
-  (if o = 1 ∧ s = 0 ∧ d = 0 then 1 else 0) + s * F o (s - 1) d +
-    ∑ a ∈ Finset.Ico 1 o, (o - 1).choose (a - 1) *
-      (∑ b ∈ Finset.range (s + 1), s.choose b *
-        (∑ l ∈ Finset.range (d + 1), d.choose l *
-          (∑ r ∈ Finset.range (d - l + 1), (d - l).choose r *
-            (F a (b + (d - l - r)) l * F (o - a) (s - b + (d - l - r)) r))))
-
 @[simp] theorem scalarCount_zero (s d : ℕ) : scalarCount 0 s d = 0 := by
   unfold scalarCount
   rw [count_eq_profileCount]
@@ -99,7 +90,7 @@ theorem count_eq_scalarStep (U S D : Finset ℕ) (hSD : Disjoint S D) :
   rw [count_eq_profileCount, profileCount_recurrence, sum_singleMarks_scalar U S D hSD, hfork]
   simp only [scalarStep, profile_marks_eq_zero, f]
 
-/-- The complete three-parameter binomial recurrence for every nonnegative profile size. -/
+/-- `thm:scalar` The scalar recurrence holds for every nonnegative profile. -/
 theorem scalarCount_recurrence (o s d : ℕ) :
     scalarCount o s d = scalarStep scalarCount o s d := by
   change count (Finset.range o) (Finset.range s)

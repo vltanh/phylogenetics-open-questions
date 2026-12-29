@@ -17,18 +17,18 @@ theorem histories_complete {xs ys : List Bool} (h : PairHistory xs ys) :
 private theorem nodup_map_injective {α β : Type*} (f : α→β)
     (hf : Function.Injective f) {l : List α} (h : l.Nodup) : (l.map f).Nodup := by
   apply List.pairwise_map.mpr
-  exact h.imp (fun _ _ hne he => hne (hf he))
+  exact h.imp (fun hne he => hne (hf he))
 
 /-- No history is enumerated twice; summary multiplicities count distinct paths. -/
 theorem histories_nodup : (xs ys : List Bool) → (histories xs ys).Nodup
   | [], [] => by simp [histories]
   | a::xs, [] => by
       rw [histories]
-      exact nodup_map_injective (.delete a)
+      exact nodup_map_injective (PairHistory.delete a)
         (by intro u v he; injection he) (histories_nodup xs [])
   | [], b::ys => by
       rw [histories]
-      exact nodup_map_injective (.insert b)
+      exact nodup_map_injective (PairHistory.insert b)
         (by intro u v he; injection he) (histories_nodup [] ys)
   | a::xs, b::ys => by
       rw [histories]
@@ -38,8 +38,8 @@ theorem histories_nodup : (xs ys : List Bool) → (histories xs ys).Nodup
         (by intro u v he; injection he) (histories_nodup (a::xs) ys)
       have hp := nodup_map_injective (PairHistory.pair a b)
         (by intro u v he; injection he) (histories_nodup xs ys)
-      have hdi : ((histories xs (b::ys)).map (.delete a) ++
-          (histories (a::xs) ys).map (.insert b)).Nodup := by
+      have hdi : ((histories xs (b::ys)).map (PairHistory.delete a) ++
+          (histories (a::xs) ys).map (PairHistory.insert b)).Nodup := by
         apply List.nodup_append.mpr
         refine ⟨hd,hi,?_⟩
         intro u hu v hv he
@@ -56,7 +56,7 @@ theorem histories_nodup : (xs ys : List Bool) → (histories xs ys).Nodup
       · obtain ⟨u',_,rfl⟩ := List.mem_map.mp hu
         cases he
 termination_by xs ys => xs.length+ys.length
-decreasing_by all_goals simp_wf; omega
+decreasing_by all_goals (simp_wf <;> omega)
 
 /-- All computed summaries are summaries of genuine pairwise alignments. -/
 theorem summaries_sound (xs ys : List Bool) (s : Summary)

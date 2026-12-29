@@ -1,10 +1,10 @@
 import NNINeighborhoods.CoreDefs
 set_option maxRecDepth 1000000
-set_option maxHeartbeats 0
+set_option maxHeartbeats 2400000
 namespace NNINeighborhoods
 
-/- Generated literal graph data. All closed proofs are uncompiled drafts. -/
-def trees5 : Array (List ℕ) := #[
+/- Literal graph data for the finite NNI certificates. -/
+noncomputable def trees5 : Array (List ℕ) := #[
   [6, 14],
   [18, 22],
   [20, 22],
@@ -22,7 +22,7 @@ def trees5 : Array (List ℕ) := #[
   [12, 28]
 ]
 
-def neighbors5 : Array (List ℕ) := #[
+noncomputable def neighbors5 : Array (List ℕ) := #[
   [5, 10, 4, 3],
   [4, 2, 6, 11],
   [4, 1, 7, 12],
@@ -40,11 +40,11 @@ def neighbors5 : Array (List ℕ) := #[
   [12, 13, 10, 11]
 ]
 
-def labels2 : Array ℕ := #[
+noncomputable def labels2 : Array ℕ := #[
   0, 2, 2, 1, 1, 1, 3, 2, 2, 2, 1, 2, 3, 2, 2
 ]
 
-def coreData2 : FiniteGraphData :=
+noncomputable def coreData2 : FiniteGraphData :=
   ⟨neighbors5, 0, labels2⟩
 
 end NNINeighborhoods

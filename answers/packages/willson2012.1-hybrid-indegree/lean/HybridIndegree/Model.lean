@@ -16,9 +16,9 @@ coalescence, add the weight of the incoming normal arc and move both walks.
 Strictly decreasing topological indices make this a finite polynomial. -/
 noncomputable def kernel (N : Network n) (A : ParentLaw N)
     (w : Vertex n → ℝ) (i j : Vertex n) : ℝ :=
-  if hij : i = j then
+  if _hij : i = j then
     w i + ∑ p : N.parents i, A.probability i p * kernel N A w p p
-  else if hlt : i < j then
+  else if _hlt : i < j then
     ∑ p : N.parents j, A.probability j p * kernel N A w i p
   else
     ∑ p : N.parents i, A.probability i p * kernel N A w p j
@@ -28,13 +28,13 @@ decreasing_by
     change max p.val.val p.val.val < max i.val j.val
     simpa only [max_self] using lt_of_lt_of_le hp (le_max_left i.val j.val)
   · have hp : p.val.val < j.val := N.earlier _ _ p.property
-    have hi : i.val < j.val := hlt
+    have hi : i.val < j.val := _hlt
     change max i.val p.val.val < max i.val j.val
     exact lt_of_lt_of_le (max_lt hi hp) (le_max_right i.val j.val)
   · have hp : p.val.val < i.val := N.earlier _ _ p.property
-    have hneq : i.val ≠ j.val := fun h => hij (Fin.ext h)
+    have hneq : i.val ≠ j.val := fun h => _hij (Fin.ext h)
     have hji : j.val < i.val := by
-      exact lt_of_le_of_ne (Nat.le_of_not_gt hlt) (Ne.symm hneq)
+      exact lt_of_le_of_ne (Nat.le_of_not_gt _hlt) (Ne.symm hneq)
     change max p.val.val j.val < max i.val j.val
     exact lt_of_lt_of_le (max_lt hp hji) (le_max_left i.val j.val)
 
@@ -50,7 +50,7 @@ lemma kernel_symmetric (N : Network n) (A : ParentLaw N) (w : Vertex n → ℝ)
     · have hji : ¬j < i := not_lt_of_ge (le_of_lt hlt)
       conv_lhs => rw [kernel]
       conv_rhs => rw [kernel]
-      simp only [dif_neg hij, dif_neg (Ne.symm hij), dif_pos hlt, dif_neg hji]
+      simp only [dite_eq_right hij, dite_eq_right (Ne.symm hij), dite_eq_left hlt, dite_eq_right hji]
       apply Finset.sum_congr rfl
       intro p hp
       congr 1
@@ -62,7 +62,7 @@ lemma kernel_symmetric (N : Network n) (A : ParentLaw N) (w : Vertex n → ℝ)
     · have hji : j < i := lt_of_le_of_ne (le_of_not_gt hlt) (Ne.symm hij)
       conv_lhs => rw [kernel]
       conv_rhs => rw [kernel]
-      simp only [dif_neg hij, dif_neg (Ne.symm hij), dif_neg hlt, dif_pos hji]
+      simp only [dite_eq_right hij, dite_eq_right (Ne.symm hij), dite_eq_right hlt, dite_eq_left hji]
       apply Finset.sum_congr rfl
       intro p hp
       congr 1
@@ -76,7 +76,7 @@ lemma kernel_diagonal (N : Network n) (A : ParentLaw N) (w : Vertex n → ℝ)
     (v : Vertex n) : kernel N A w v v =
       w v + ∑ p ∈ N.parents v, A.probability v p * kernel N A w p p := by
   conv_lhs => rw [kernel]
-  rw [dif_pos (rfl : v = v)]
+  rw [dite_eq_left (rfl : v = v)]
   congr 1
   exact Finset.sum_coe_sort (N.parents v)
     (fun p => A.probability v p * kernel N A w p p)
@@ -85,7 +85,7 @@ lemma kernel_earlier (N : Network n) (A : ParentLaw N) (w : Vertex n → ℝ)
     {u v : Vertex n} (huv : u < v) : kernel N A w u v =
       ∑ p ∈ N.parents v, A.probability v p * kernel N A w u p := by
   conv_lhs => rw [kernel]
-  rw [dif_neg (ne_of_lt huv), dif_pos huv]
+  rw [dite_eq_right (ne_of_lt huv), dite_eq_left huv]
   exact Finset.sum_coe_sort (N.parents v)
     (fun p => A.probability v p * kernel N A w u p)
 

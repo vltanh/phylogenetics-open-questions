@@ -1,5 +1,8 @@
-import GeneratorGrowth.Defs
+module
 
+public import GeneratorGrowth.Defs
+
+@[expose] public section
 noncomputable section
 
 namespace GeneratorGrowth
@@ -34,6 +37,7 @@ theorem Walk.reverse {A : Type*} {R : A → A → Prop}
   | refl => exact .refl _
   | append _ hedge ih => exact ((Walk.refl _).append (hsym _ _ hedge)).trans ih
 
+omit [Fintype V] [DecidableEq V] in
 theorem away_symmetric (G : Raw V) (c u v : V) :
     AwayEdge G c u v → AwayEdge G c v u := by
   rintro ⟨hu, hv, h⟩
@@ -44,7 +48,7 @@ theorem sum_one_support (f : V → ℕ) (h : ∑ v, f v = 1) :
   classical
   have hp : ∃ p, 0 < f p := by
     by_contra hn
-    push_neg at hn
+    push Not at hn
     have hz : ∀ p, f p = 0 := fun p => Nat.eq_zero_of_le_zero (hn p)
     simp [hz] at h
   obtain ⟨p, hp⟩ := hp
@@ -58,10 +62,11 @@ theorem sum_one_support (f : V → ℕ) (h : ∑ v, f v = 1) :
     single_le_sum (fun _ _ => Nat.zero_le _) (mem_erase.mpr ⟨hv, mem_univ v⟩)
   omega
 
+omit [DecidableEq V] in
 theorem positive_sum_witness (f : V → ℕ) (h : 0 < ∑ v, f v) :
     ∃ v, 0 < f v := by
   by_contra hn
-  push_neg at hn
+  push Not at hn
   have hz : ∀ v, f v = 0 := fun v => Nat.eq_zero_of_le_zero (hn v)
   simp [hz] at h
 
@@ -86,6 +91,7 @@ theorem root_reaches {G : Raw V} {r : V}
       obtain ⟨u, hu⟩ := positive_sum_witness (fun u => (G u v).val) hin
       exact (ih (rank u) (by have := horder u v hu; omega) u rfl).append hu
 
+omit [Fintype V] [DecidableEq V] in
 theorem ranked_no_loop {G : Raw V} (h : Ranked G) (v : V) : (G v v).val = 0 := by
   obtain ⟨rank, h⟩ := h
   by_contra hn
@@ -163,6 +169,7 @@ theorem vertexKind_degrees {k : ℕ} {G : Raw V} (h : SourceGood k G) (v : V) :
         simp [vertexKind, hh.1, ho', Kind.input, Kind.output]
     · exact False.elim (no_ordinary_leaf h v hl)
 
+omit [DecidableEq V] in
 theorem degree_balance (G : Raw V) : ∑ v, indegree G v = ∑ v, outdegree G v := by
   simp only [indegree, outdegree]
   exact sum_comm
@@ -233,6 +240,7 @@ theorem source_dimensions {k : ℕ} {G : Raw V} (h : SourceGood k G) :
   · omega
   · omega
 
+omit [DecidableEq V] [DecidableEq W] in
 theorem iso_degrees {G : Raw V} {H : Raw W} (e : V ≃ W)
     (he : ∀ u v, G u v = H (e u) (e v)) (v : V) :
     indegree G v = indegree H (e v) ∧ outdegree G v = outdegree H (e v) := by
@@ -242,6 +250,7 @@ theorem iso_degrees {G : Raw V} {H : Raw W} (e : V ≃ W)
   · simp only [outdegree, he]
     exact Equiv.sum_comp e (fun w => (H (e v) w).val)
 
+omit [DecidableEq V] in
 theorem sourceGood_iso {k : ℕ} {G : Raw V} {H : Raw W}
     (hG : SourceGood k G) (e : V ≃ W) (he : ∀ u v, G u v = H (e u) (e v)) :
     SourceGood k H := by

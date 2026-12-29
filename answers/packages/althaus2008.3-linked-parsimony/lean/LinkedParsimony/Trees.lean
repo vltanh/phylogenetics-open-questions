@@ -1,4 +1,10 @@
-import LinkedParsimony.Minimum
+module
+
+public import LinkedParsimony.Minimum
+
+set_option autoImplicit false
+
+@[expose] public section
 
 namespace LinkedParsimony
 

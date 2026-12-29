@@ -1,5 +1,9 @@
-import B2Variance.Shapes
-import B2Variance.Yule
+module
+
+public import B2Variance.Shapes
+public import B2Variance.Yule
+
+@[expose] public section
 
 namespace B2Variance
 open PowerSeries
@@ -21,7 +25,7 @@ theorem fork_first_total (xs ys : List Tree) :
     total xs (fun a => total ys (fun b => entropy (.fork a b))) =
       (xs.length : ℚ) * ys.length +
         (total xs entropy * ys.length + xs.length * total ys entropy) / 2 := by
-  simp only [entropy, total_add, total_div, total_const, total_mul, total_mul_right]
+  simp only [entropy, total_add, total_div, total_const, total_mul]
   ring
 
 theorem fork_square_total (xs ys : List Tree) :
@@ -43,9 +47,9 @@ theorem count_series_equation :
     countSeries = 1 + X * countSeries ^ 2 := by
   ext n
   cases n with
-  | zero => simp [countSeries, treeSeries, treeTotal, shapes, total]
+  | zero => simp [countSeries, treeSeries, treeTotal, shapes]
   | succ n =>
-    simp only [map_add, coeff_one, Nat.succ_ne_zero, if_false, zero_add,
+    simp only [map_add, coeff_one, Nat.succ_ne_zero, ite_false, zero_add,
       coeff_succ_X_mul, pow_two]
     simp only [countSeries, coeff_treeSeries]
     rw [count_eq_catalan, coeff_treeSeries_mul, catalan_succ]

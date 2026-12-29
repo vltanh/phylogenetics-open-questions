@@ -68,7 +68,7 @@ theorem lower_contrast_reset_reversal (theta eta : ℝ)
   simpa [channelGap, channelSlope, channelIntercept] using mul_pos (sq_pos_of_pos ha0) ht
 
 /-- Exact characterization of weights which preserve every support-consistent reset channel. -/
-theorem reset_preservation_iff (theta eta : ℝ) (ht0 : 0 < theta)
+theorem reset_preservation_iff (theta eta : ℝ) (_ht0 : 0 < theta)
     (ht1 : theta < 1) (he0 : 0 ≤ eta) :
     ResetPreservation theta eta ↔ theta ≤ eta := by
   constructor

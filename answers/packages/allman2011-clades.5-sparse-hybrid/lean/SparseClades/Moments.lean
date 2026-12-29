@@ -1,13 +1,15 @@
-import SparseClades.Recovery
+module
 
+public import SparseClades.Recovery
+
+public section
+noncomputable section
 namespace SparseClades
+open SparseCladesChallenge
 
 open Finset
 
--- Match the Challenge's ambient universe reservation; no theorem gains this variable.
-variable {α : Type*} [DecidableEq α]
-
-/-- Finite weighted union bound for simultaneous errors, without distributional shortcuts. -/
+/-- Weighted union bound for simultaneous errors. -/
 theorem simultaneous_second_moment_bound {Ω J : Type*} [Fintype Ω] [Fintype J]
     (w : Ω → ℝ) (err : Ω → J → ℝ) (τ : ℝ)
     (hw : ∀ ω, 0 ≤ w ω) (hτ : 0 ≤ τ) :
@@ -22,7 +24,7 @@ theorem simultaneous_second_moment_bound {Ω J : Type*} [Fintype Ω] [Fintype J]
       apply Finset.sum_le_sum
       intro ω hω
       by_cases hb : ∃ j, τ < |err ω j|
-      · simp only [hb, if_true]
+      · simp only [hb, ite_true]
         obtain ⟨j, hj⟩ := hb
         have hs : τ ^ 2 ≤ (err ω j) ^ 2 := by
           have h := pow_le_pow_left₀ hτ (le_of_lt hj) 2
@@ -33,7 +35,7 @@ theorem simultaneous_second_moment_bound {Ω J : Type*} [Fintype Ω] [Fintype J]
           _ ≤ ∑ j, w ω * (err ω j) ^ 2 := by
             exact Finset.single_le_sum (fun j _ => mul_nonneg (hw ω) (sq_nonneg _))
               (Finset.mem_univ j)
-      · simp only [hb, if_false, mul_zero]
+      · simp only [hb, ite_false, mul_zero]
         exact Finset.sum_nonneg (fun j _ => mul_nonneg (hw ω) (sq_nonneg _))
     _ = ∑ j, ∑ ω, w ω * (err ω j) ^ 2 := Finset.sum_comm
 
@@ -101,7 +103,6 @@ theorem uncorrelated_average_bound {Ω ι : Type*} [Fintype Ω] [Fintype ι]
       div_le_div_of_nonneg_right (uncorrelated_sum_bound w x B hcross hdiag) (sq_nonneg _)
     _ = B ^ 2 / (Fintype.card ι : ℝ) := by
       field_simp [ne_of_gt hm]
-      <;> ring
 
 /-- Exact moment budgets allow arbitrary dependence between different tests. -/
 theorem simultaneous_budget_bound {Ω J : Type*} [Fintype Ω] [Fintype J]

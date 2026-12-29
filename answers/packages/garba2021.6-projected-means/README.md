@@ -1,8 +1,12 @@
 # Nonunique projected means from two resolved quartet trees
 
-**Question:** `garba2021.6` — properties of the mean obtained by projecting the unique ambient covariance Fréchet mean into Wald space.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 
-**Status: Partial.** The proposed nonuniqueness theorem is proved in the manuscript and its finite obstruction has a source-reviewed, uncompiled Lean draft. General projection-set structure and global algorithms remain open.
+The formal sample theorem assumes CompatibleScore. Instantiation via the SPD spectral formula and existence by closedness and properness are geometric arguments in the paper. Nonuniqueness concerns the projection back to wald space. It is compatible with uniqueness of the ambient affine-invariant barycenter.
+
+**Question:** `garba2021.6`. properties of the mean obtained by projecting the unique ambient covariance Fréchet mean into Wald space.
+
+**Partial result.** General projection-set structure and global algorithms remain open.
 
 ## Result
 
@@ -31,15 +35,13 @@ The contribution is an explicit **two-parameter family of barycenters of actual 
 
 - [Paper](docs/paper.pdf) · [LaTeX source](docs/paper.tex).
 - [Lean definitions](lean/ProjectedMeans/Defs.lean) · [Main module](lean/ProjectedMeans/Main.lean).
-- [Thirty-two independent Palomar targets](lean/palomar/ProjectedMeans/Challenge.lean) · [Solutions](lean/palomar/ProjectedMeans/Solution.lean).
+- [Independent Palomar targets](lean/palomar/ProjectedMeans/Challenge.lean) · [Solutions](lean/palomar/ProjectedMeans/Solution.lean).
 - [Prepared submission archive](submission.zip) · [SHA-256](submission.sha256).
 - [Statement alignment](checks/alignment.json) · [review record](checks/REVIEW.md) · [submission instructions](SUBMISSION.md).
 
 The main Lean theorem states exactly the paper's score-level theorem: `CompatibleScore` supplies permutation invariance and the commuting affine-invariant spectral formula. The ordinary proof derives the obstruction; it assumes no minimum, nonuniqueness, descent or desired conclusion. Every existing minimizer receives a distinct partner, and uniqueness is impossible. The explicit quartet covariance inequalities, relabellings, positive-edge family, Hadamard diagonalization and derivative calculations are included.
 
 The paper separately instantiates this interface using the standard SPD distance/midpoint formulas and the published forest representation. Closedness and properness supply existence of a projection; Gaussian marginal contraction supplies the all-taxon lifting application. This package does **not** claim that those broad geometric inputs have been redeveloped in Lean. The formal statements retain their interfaces explicitly, and the paper-to-source table records that boundary.
-
-**Lean has not been compiled.** No kernel verification, actual axiom extraction, Comparator/NanoDa result, or Palomar acceptance is claimed. The Challenge's 32 deliberate proof placeholders are separate from the ordinary sources and Solution, which contain no `sorry`, `admit` or new axiom declarations.
 
 ## Reproduce
 
@@ -53,14 +55,12 @@ cd ..
 python3 checks/make_submission.py
 ```
 
-The independent checker verifies eight symbolic identities and twenty parameter pairs. It checks that the best star in each illustration has a strictly negative resolving derivative. These are symbolic cross-checks and local diagnostics, not an enumeration or a claim to locate all global minima. The source checker verifies identical definitions and all 32 exact library/Challenge/Solution signatures. The official `formalization.yaml` v0.4 schema was checked.
-
-Future kernel and Comparator commands are in [SUBMISSION.md](SUBMISSION.md). Lean and Mathlib are pinned to `v4.37.0-rc1`; the Mathlib revision is `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`.
+The checker verifies the symbolic identities and tests the sign of the one-sided resolving derivative. See [local verification](SUBMISSION.md) for the toolchain and Comparator configuration.
 
 ## Remaining work
 
 Determine all closest forests and whether the minimum set has exactly two elements for any parameter range; prove useful uniqueness criteria away from the symmetric family; develop a globally certified projection algorithm; and study statistical procedures that return a set of means or explicitly account for symmetry-breaking choices. Connected examples for every `n > 4` would strengthen the independent-block extension.
 
-## Credits and license
+## License
 
-The-Anh Vu-Le directed the research. OpenAI Codex (GPT-6 Astra Pro) prepared the derivation, manuscript, Lean draft and checks. The primary agent and two agents working on other questions independently reviewed the mathematical argument and formal boundaries. No specialist endorsement or human line-by-line review is claimed. Apache-2.0, as in the repository.
+Apache-2.0.

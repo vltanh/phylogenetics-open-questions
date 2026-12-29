@@ -1,309 +1,691 @@
 \documentclass[11pt]{article}
-\usepackage[letterpaper,margin=1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm,booktabs,array,microtype}
+\usepackage[hmargin=1in,vmargin=0.9in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype}
 \usepackage[hidelinks]{hyperref}
-\hypersetup{pdftitle={A rare reference taxon does not make quartet compatibility tractable},pdfauthor={The-Anh Vu-Le},pdfsubject={Research draft: a verified padding reduction}}
-\newtheorem{theorem}{Theorem}
-\newtheorem{lemma}[theorem]{Lemma}
-\newcommand{\occ}{\operatorname{occ}}
+\hypersetup{pdftitle={Reference frequencies in bi-rooted quartet consistency},pdfauthor={The-Anh Vu-Le}}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}[lemma]{Theorem}
 \newcommand{\Cons}{\operatorname{Cons}}
-\title{A rare reference taxon does not make\\quartet compatibility tractable}
-\author{Research draft for The-Anh Vu-Le}
-\date{November 29, 2026}
+\newcommand{\BET}{\operatorname{Bet}}
+\newcommand{\NAE}{\operatorname{NAE}}
+\newcommand{\poly}{\operatorname{poly}}
+\title{Reference frequencies in bi-rooted\\quartet consistency}
+\author{The-Anh Vu-Le}
+\date{}
 \begin{document}
 \maketitle
 \begin{abstract}
-A bi-rooted quartet instance has two reference taxa $x,y$, and every input
-quartet contains at least one of them. Ng, Steel, and Wormald (2000) observed
-that both references occur linearly often in their hardness construction and
-suggested that restrictions avoiding this might be tractable. We give a
-precise limitation on this suggestion. For every fixed integer $d\geq1$,
-compatibility remains NP-complete when $y$ occurs in at most $n^{1/d}$ input
-quartets, where $n$ is the number of active taxa. The reduction adds fresh
-cherries through quartets $xa\mid b_i c_i$, preserving the number of
-occurrences of $y$ exactly. Every new taxon occurs in an input quartet; the
-new ordinary taxa attach to an existing ordinary taxon in the incidence
-graph. This is an elementary padding consequence of published hardness,
-not a new source reduction. Lean 4 verifies the exact binary-tree reduction,
-its polynomial size, its incidence properties, and its preservation of
-compatibility. The external NP-completeness theorem and standard complexity
-class arguments are explicitly separated from this formalized result.
+Let $x,y$ cover a set of quartets on $n$ active taxa. Write $R$ for
+the larger reference frequency. The inequality $6R\ge n-2$ precludes
+simultaneous sublinear frequencies. Every instance with $6R\le n$
+is consistent, yet inconsistent examples exist at $6R=n+1$.
+The slack $\Delta=6R+2-n$ gives an equivalent problem on at most
+$\Delta+2$ taxa and a $3^\Delta\poly(n+m)$ algorithm for $m$ records.
+For every fixed positive integer $d$, consistency remains NP-complete
+under $\Delta^d\le n$. A bound of the same form on just one
+reference permits hardness even when all ordinary taxa co-occur
+pairwise and have quadratic frequency. If the denominator counts
+unused taxa, even $R^d\le n$ permits hardness. Under the Exponential
+Time Hypothesis the logarithmic algorithmic regimes have matching
+lower bounds for uniformly superlogarithmic allowances.
 \end{abstract}
 
-\section{The question and the scope of the answer}
-A quartet $ab\mid cd$ prescribes a resolved split on four distinct taxa.
-A collection is compatible if an unrooted binary phylogenetic tree displays
-every prescribed quartet. When all quartets contain a common taxon $x$,
-rooting at the edge incident with $x$ gives rooted triple constraints, whose
-compatibility is polynomial-time decidable by the classical algorithm of
-Aho, Sagiv, Szymanski, and Ullman~\cite{Aho}.
+\section{Which labels count?}
 
-Ng, Steel, and Wormald~\cite{NSW} proved that allowing a two-taxon cover
-$\{x,y\}$ already makes compatibility NP-complete. Their discussion in
-Section~2 observes that the two reference labels each occur at least a
-constant times the number of taxa in their reduction and asks about
-restrictions that avoid this behavior. In their notation the reference
-set is $L_0=\{x,y\}$. The catalogue entry \texttt{ng2000.2} records this
-question; its reference to $L'$ should be read as the distinguished
-reference set, not the ordinary taxa.
+A quartet $ab\mid cd$ on distinct labels prescribes the split
+separating $a,b$ from $c,d$. A tree displays the quartet if its
+restriction to these leaves, after suppression of degree-two vertices,
+has this split. Equivalently some edge separates the prescribed
+pairs. Consistency asks for a single unrooted phylogenetic tree
+displaying every quartet. A binary tree suffices since resolving
+any multifurcation preserves existing edge splits.
 
-The present result rules out a polynomial algorithm based solely on a bound
-$\occ_y\leq n^\varepsilon$ for any fixed $\varepsilon>0$, unless P$=$NP.
-It does not classify every low-frequency promise. The original paper
-already gives a $5^k\operatorname{poly}(n+m)$ algorithm when at most $k$
-quartets fail to contain a common reference, where $m$ is the number of
-input quartets. In a bi-rooted instance, $k\leq\occ_y$; therefore
-$\occ_y=O(\log(n+m))$ is a polynomial-time regime. The interval between
-logarithmic and fixed positive-power bounds is not settled here.
+Let $L$ be the list of distinct labels, $n=|L|$, and $Q$ the
+collection of $m$ quartets. The distinct reference labels $x,y\in L$
+are specified, and each quartet contains at least one of them.
+All other labels are \emph{ordinary}. Write $r_v$ for the number
+of quartets using $v$, and set $R=\max(r_x,r_y)$ and
+$r=\min(r_x,r_y)$. The decision problem uses a set of quartets.
+When working with lists, take one representative of each resolution
+up to swapping the entries of either pair and interchanging the
+pairs. Distinct resolutions on the same support are allowed.
 
-\paragraph{Contribution and priority.}
-The new deliverable is a fully checked padding lemma with exact tree
-semantics and quantitative bounds. The NP-hardness implication is a short
-consequence of the 2000 theorem. We do not claim a new foundational
-hardness construction, an optimal frequency threshold, or a tractability
-dichotomy. A search for later work did not establish a separate published
-statement of this padding observation; absence from that search is not a
-claim of priority.
-
-\section{Binary trees, quartet display, and restriction}
-Our finite representation is a full rooted binary tree: a leaf carrying a
-label, or a fork of two such trees. No label appears twice. Suppressing
-the degree-two root produces an ordinary unrooted binary phylogenetic
-tree whenever there are at least three leaves. Conversely, subdividing
-an edge of an unrooted binary tree and using that new vertex as root gives
-this representation. Child order is immaterial to the predicates below.
-
-A clade is the leaf set below a vertex. The tree displays $ab\mid cd$ if
-all four labels are present and some clade contains $a,b$ and excludes
-$c,d$, or contains $c,d$ and excludes $a,b$. This is the standard
-edge-separation definition of quartet display. Including the full leaf
-set among clades does not change display: a full-tree clade cannot exclude
-two leaves that are required to be present. Thus this definition does not
-replace tree compatibility by an assumed abstract relation.
-
-For the implementation, old labels are tagged $\mathrm{old}(v)$ and
-fresh labels are tagged $\mathrm{new}(i,b)$, with $b\in\{0,1\}$.
-The tags ensure disjointness without assumptions about names.
-
-\begin{lemma}[Restriction]\label{lem:restrict}
-Delete every fresh leaf from a binary tree and suppress each vertex with
-only one surviving child. Every old label survives exactly when it was
-present before deletion. For any four old labels, the old-pair separating
-clade predicate is preserved. If at least one old label was present, the
-result is a binary tree; it has no repeated label if the original tree
-had none. In particular, every displayed quartet on old labels remains
-displayed.
-\end{lemma}
-\begin{proof}
-Use structural induction. An old leaf becomes the same leaf; a fresh leaf
-becomes empty. At a fork, join the two recursively restricted children,
-discarding an empty child and returning empty if both are empty.
-Membership in the result is the disjunction of membership in the two
-restricted children, hence agrees with membership of the old label in the
-original tree. A separating clade is either the whole fork's leaf set or
-a separating clade of one child. The whole-fork membership tests are
-unchanged for old labels. When one child is deleted, the whole surviving
-child already supplies the former whole-fork clade. When both children
-are deleted, no pair can lie in a surviving clade. This proves preservation
-of the clade predicate. Uniqueness follows from uniqueness inside each
-child and disjointness of their old leaf sets. An old label prevents an
-empty final result. Applying the membership and clade equivalences gives
-the quartet assertion.
-\end{proof}
-
-\section{An exact padding reduction}
-Let $L$ be a list of distinct old taxa, let $Q$ be a list of quartet
-records, and choose $x,a\in L$. For the bi-rooted application, $x,y,a$
-are pairwise distinct, and $a$ is an ordinary taxon. For an integer $p\geq0$
-introduce $2p$ fresh taxa $b_i,c_i$, $0\leq i<p$, and set
-\[
- L_p=L\mathbin{\dot\cup}\{b_i,c_i:0\leq i<p\},\qquad
- Q_p=Q\cup\{xa\mid b_i c_i:0\leq i<p\}.
-\]
-The union is implemented by concatenation, with old records renamed by
-the old-label tag. Fresh labels make every added record distinct from
-all old records and from every other added record.
-
-\begin{theorem}[Padding]\label{thm:padding}
-For every $p\geq0$, $Q_p$ is compatible on $L_p$ if and only if $Q$ is
-compatible on $L$. Moreover:
-\begin{enumerate}
-\item $|L_p|=|L|+2p$ and $|Q_p|=|Q|+p$.
-\item If $y\notin\{x,a\}$, then $\occ_y(Q_p)=\occ_y(Q)$;
-      $\occ_x(Q_p)=\occ_x(Q)+p$.
-\item Distinct taxon lists and distinct quartet records remain distinct;
-      valid quartet records remain valid if $x\ne a$.
-\item A two-reference cover remains a two-reference cover. If each old
-      quartet contains exactly one of $x,y$, the same is true after padding.
-\item If every old taxon occurs in an old input quartet, then every taxon
-      of $L_p$ occurs in an input quartet of $Q_p$.
-\end{enumerate}
-\end{theorem}
-\begin{proof}
-Given a displaying binary tree $T$ on $L$, rename its leaves with old tags.
-For $i=0,\ldots,p-1$, replace the current tree $T_i$ by the fork of $T_i$
-and the two-leaf cherry $(b_i,c_i)$. Old separating clades persist inside
-$T_i$. The new cherry is a clade containing $b_i,c_i$ and excluding $x,a$,
-so the new quartet is displayed. Earlier added quartets persist for the
-same reason. The construction has exactly the old leaves and the fresh
-pairs, each once. This proves forward compatibility.
-
-Conversely, apply Lemma~\ref{lem:restrict} to a displaying tree on $L_p$.
-The taxon $x$ ensures the restricted tree is nonempty. Its leaf set is
-exactly $L$, and it displays every old quartet. This proves the reverse
-implication without assuming that a compatible tree has the particular
-shape used in the forward construction.
-
-Each iteration adds two labels and one record. Its new record contains
-$x,a,b_i,c_i$, proving the occurrence formulas and the two-reference
-properties. The tags, distinct pair indices, and distinct bits give the
-validity and distinctness assertions. Old activity persists, and each
-fresh label belongs to its added quartet.
-\end{proof}
-
-\paragraph{Ordinary-label incidence.}
-Remove $x,y$ from the taxon set and join two remaining taxa when some
-quartet contains both. Every old incidence edge persists. If $a\ne x,y$,
-each new $b_i$ and $c_i$ is adjacent to $a$ through its added quartet.
-Consequently, if the old ordinary-label incidence graph is connected,
-the padded graph is connected. This conditional preservation is formally
-proved. We do not infer a separate connected-input NP-completeness theorem
-without a corresponding restriction on the published hardness source.
-The padding therefore does not exploit unused taxa or a newly detached
-ordinary-label component.
-
-\section{Polynomial-root frequency bounds}
-Write $n=|L|$, $m=|Q|$, and $r=\occ_y(Q)$.
-
-\begin{theorem}[Quantified sparse reduction]\label{thm:power}
-For every integer $d\geq0$, choose $p=r^d$. Then
-\[
- \Cons(L_p,Q_p)\ \Longleftrightarrow\ \Cons(L,Q),\quad
- \occ_y(Q_p)=r,\quad
- r^d\leq |L_p|,
-\]
-and the exact output sizes and polynomial upper bounds are
-\[
- |L_p|=n+2r^d\leq n+2m^d,\qquad
- |Q_p|=m+r^d\leq m+m^d.
-\]
-\end{theorem}
-\begin{proof}
-Theorem~\ref{thm:padding} gives the equivalence, occurrence count, and
-exact sizes. Since $r^d\leq n+2r^d$, it gives the frequency inequality.
-Each occurrence counts a record, so $r\leq m$. Induction on $d$, using
-monotonicity of multiplication on natural numbers, proves $r^d\leq m^d$;
-substitution gives the size bounds.
-\end{proof}
-
-\paragraph{Complexity consequence from the published source.}
-Fix $d\geq1$. The construction is an explicit polynomial-time many-one
-reduction from bi-rooted quartet compatibility to the same problem with
-$\occ_y^d\leq n$. The output list can be emitted in time linear in its
-number of records, apart from label bit operations; fresh labels use
-$O(\log(p+1))$ bits. The input has $r\leq m$, and $d$ is fixed, so the
-stated size bounds are polynomial. Ng, Steel, and Wormald's Theorem~1
-supplies NP-hardness~\cite{NSW}; their observation following that theorem
-also allows the source instances to have exactly one reference per
-quartet. The reduction preserves that property. Source instances can
-use their active taxon set, and activity is preserved by Theorem~\ref{thm:padding}.
-Membership in NP follows from the ordinary binary-tree certificate and
-polynomial checking of its leaf labels and displayed quartets. Thus the
-promised problem is NP-complete. For every fixed $\varepsilon>0$, choose
-a fixed integer $d$ with $1/d\leq\varepsilon$; the same reduction satisfies
-$\occ_y\leq n^\varepsilon$.
-
-This implication invokes the established source theorem; the Lean package
-does not formalize complexity classes, Cook--Levin, or the original
-Betweenness reduction. It verifies the concrete map, its semantic
-correctness on all finite binary trees, and the exact polynomial size
-bounds used in the implication. In particular, it does not assume the
-compatibility equivalence as a hypothesis.
-
-\section{Relation to the known algorithm and remaining questions}
-At the end of their Section~3, Ng, Steel, and Wormald give the following
-algorithm~\cite{NSW}. If $k$ quartets miss a common reference $x$, attach
-$x$ to one of the five edges of each exceptional quartet and enumerate
-the $5^k$ choices. Each chosen set of five-leaf trees can be rooted at
-$x$ and checked by rooted-tree compatibility~\cite{Aho}. Their algorithm
-is thus fixed-parameter tractable in $k$, and polynomial for
-$k=O(\log(n+m))$. This is prior work, not a new algorithm of this note.
-
-A frequency bound concerns the whole instance; polynomial padding can
-make the denominator much larger while retaining an unchanged hard
-core. A useful next question should therefore control the size or
-structure of this core. Examples include the precise growth between
-logarithmic and polynomial-root frequency bounds, and promises that
-forbid padding via private cherries. We neither claim those promises
-are tractable nor impose them silently on the original question.
-
-\section{Formal verification and reproduction}
-The project uses Lean \texttt{v4.37.0-rc1} and the Lean standard
-distribution. It has no Mathlib dependency. All new mathematical
-results in Sections~2--4, including connectedness preservation, have
-matching Lean proofs. The correspondence is as follows.
+Ng, Steel and Wormald~\cite[Section 2, p.~229]{nsw} observed that
+both reference frequencies in their reduction are at least linear
+in $|L|$. They suggested investigating restrictions avoiding
+this property. The answer depends on the quantifiers and the
+denominator. In the \emph{active} convention every label occurs.
+In the \emph{ambient} convention $L$ is an explicit label list
+that can include unobserved taxa. The paper's formulation of the
+problem allows labels from a set $L$. The active convention measures
+the labels used by the data. When one reference is absent, a common
+reference suffices and the usual rooted algorithm applies.
 
 \begin{center}
 \small
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.29\textwidth}>{\raggedright\arraybackslash}p{0.65\textwidth}@{}}
+\begin{tabular}{@{}lll@{}}
 \toprule
-Paper statement & Lean declarations (namespace \texttt{SparseBirooted})\\
+Convention and parameter & Polynomial time & NP-complete restriction\\
 \midrule
-Lemma~\ref{lem:restrict} & \texttt{mem\_erase}, \texttt{clade\_erase}, \texttt{unique\_erase}, \texttt{displays\_erase}\\[3pt]
-Theorem~\ref{thm:padding}, equivalence & \texttt{padding\_iff}, with \texttt{display\_old}, \texttt{display\_new}, \texttt{unique\_padTree}\\[3pt]
-Sizes and occurrences & \texttt{padTaxa\_length}, \texttt{padInput\_length}, \texttt{rare\_occurrences}, \texttt{common\_occurrences}\\[3pt]
-Validity and activity & \texttt{nodup\_padTaxa}, \texttt{nodup\_padInput}, \texttt{all\_valid}, \texttt{preserves\_exactly\_one\_root}, \texttt{active\_padding}\\[3pt]
-Incidence paragraph & \texttt{fresh\_adjacent}, \texttt{old\_adjacency}, \texttt{connected\_padding}\\[3pt]
-Theorem~\ref{thm:power} & \texttt{polynomial\_padding}, \texttt{polynomial\_size}\\
+Active, $\Delta=6R+2-n$ & $\Delta=O(\log n)$ & $\Delta^d\le n$\\
+Active, $r$ & $r=O(\log n)$ & $r^d\le n$\\
+Ambient, $R$ & $R=O(\log n)$ & $R^d\le n$\\
 \bottomrule
 \end{tabular}
 \end{center}
+Here $d\ge1$ is any fixed integer. The hardness statements hold
+even with exactly one reference per quartet. In the active convention
+there is no unbounded family with $R=o(n)$. If instead the requirement
+is that at least one frequency be sublinear, a fixed positive power
+strictly below one already permits NP-completeness. The table concerns
+upper bounds alone. Additional structure can make a subclass easier.
 
-The independent Palomar Challenge copies the definitions verbatim and
-states the main results. The Solution imports the proved library.
-The comparator is configured to check that the supplied proof establishes
-the Challenge's statements. In this workspace, its sandboxed clean-copy
-run was blocked before challenge compilation by a host restriction on
-network-namespace socket creation; comparator and external-kernel acceptance
-are therefore not claimed. Ordinary Lake compilation, the audit of all
-294 library/Solution declarations, definition synchronization, and the
-independent graph checks passed.
-The Challenge has intentional theorem holes; the Solution and proof
-library have none. Independent Python checks use ordinary adjacency-list
-trees and path separation, not the Lean clade predicate.
+The numbered results give the finite mathematical arguments.
+The complexity deductions use published results and explicit
+algorithms. The final section specifies the verification boundary.
 
-From the project directory, the reproduction commands are:
-{\small
-\begin{verbatim}
-cd lean
-lake build
-lake env lean scripts/Audit.lean
-python3 scripts/sync_challenge_defs.py --check
-lake env lake comparator \
-  --config=palomar/SparseBirooted/comparator.json
-cd ..
-python3 checks/verify.py
-\end{verbatim}
-}
+\section{Binary trees and private labels}
 
-\paragraph{Credits.}
-The-Anh Vu-Le directed the project. OpenAI ChatGPT selected this
-question, developed the padding formalization, wrote the proofs and checks,
-and drafted this manuscript. Independent human review and confirmation
-of publication priority remain pending.
+Represent a nonempty binary tree by a leaf or a fork of disjoint
+binary trees, with each leaf label used once. Subdividing any edge
+of an unrooted binary tree produces such a root. Suppressing the
+root returns the unrooted tree when at least three leaves are
+present. A clade is the leaf set below a vertex, including the
+root. A quartet with all four labels present is displayed exactly
+when some clade contains one pair and excludes the other. The full
+leaf set cannot witness that separation. Use $\Cons(L,Q)$ for
+existence of this binary witness on precisely the labels in $L$.
+Intermediate problems may have fewer than four labels.
+
+\begin{lemma}[Restriction]\label{lem:restrict}
+Tag the input labels by one summand of a disjoint union and fresh
+labels by the other. Erasing the fresh labels preserves membership
+of input labels, uniqueness and the clade separation relation on
+input labels. Each displayed input quartet survives. Tagging alone
+preserves and reflects consistency and preserves active coverage.
+\end{lemma}
+\begin{proof}
+Erase fresh leaves, joining the two recursively obtained trees if
+both survive and returning the survivor if just one does. If neither
+survives, return the empty result. Membership follows by induction.
+At a fork the possible separating clades are those in either child
+and the full cluster of the fork. When one child disappears, the
+full cluster on surviving labels equals the cluster of the other
+child, so the induction preserves separation in both directions.
+The empty result contains no labels and witnesses no clade.
+Disjoint child label sets stay disjoint. A displayed input quartet
+forces a nonempty result and still has its separating clade.
+Mapping input leaves to their tags transports a witness forward,
+and erasure gives the converse for a nonempty input set. Membership
+of each label in its quartets is unaffected by tagging, which gives
+the coverage assertion.
+\end{proof}
+
+\begin{lemma}[Leaf operations]\label{lem:surgery}
+Pruning a taxon preserves display on the other taxa. Grafting a
+fresh leaf beside its mate forms a cherry and preserves all
+previous displays. A quartet containing a taxon absent from every
+other quartet can be dropped without changing consistency on $L$.
+Unused taxa can be removed or added provided the retained label
+set is nonempty.
+\end{lemma}
+\begin{proof}
+Prune by removing the chosen leaf and suppressing unary vertices.
+In an induction on the tree the full cluster and child clusters
+restrict to their surviving labels. The union at a fork with one
+survivor agrees with that child's root cluster. Thus for labels
+different from the pruned one, membership and the clade predicate
+are preserved, and uniqueness is inherited. Grafting replaces
+the leaf carrying a mate $u$ by a fork with leaves $u,v$. If $v$
+is fresh, each old cluster either survives unchanged or acquires
+only $v$, and $\{u,v\}$ is a clade.
+
+Given a witness after dropping a quartet, prune its private label
+$v$ and graft it beside its prescribed mate. The mate survives
+because the quartet is valid and all its labels are listed.
+Both operations preserve every other quartet, and the cherry
+displays the dropped one. Forgetting a constraint gives the
+reverse direction. An unused taxon can be pruned, or attached by
+placing the current tree and the new leaf below a fresh root.
+Iteration proves the filtering assertion.
+\end{proof}
+
+\section{Joint frequency and reduction}
+
+Use the active convention. Let $b$ count quartets containing both
+references and let
+\[
+ E=\sum_{v\in L\setminus\{x,y\}}(r_v-1)
+\]
+measure the ordinary incidences beyond the first per taxon.
+
+\begin{lemma}[Incidence identity]\label{lem:incidence}
+The joint frequency satisfies
+\[
+ n+E+4b+3(R-r)=6R+2.
+\]
+In particular $n\le6R+2$ and $E+4b\le\Delta$.
+\end{lemma}
+\begin{proof}
+The sum of incidences is $4m$. The references contribute
+$r_x+r_y=m+b$, counting one per record and an extra one on each
+overlap. Ordinary labels contribute $n-2+E$ by activity. Thus
+$n-2+E=3(r_x+r_y)-4b$, giving the identity.
+\end{proof}
+
+An ordinary taxon is private if it occurs once. Compute all
+frequencies in the input. Retain $x,y$ and the ordinary labels of
+frequency at least two in $U$. Retain in $K$ exactly the quartets
+with all labels in $U$. This is a single pass of deletion based on
+the input frequencies. Some retained labels can become unused.
+
+\begin{theorem}[Reduced instance]\label{thm:core}
+The equivalence $\Cons(L,Q)\iff\Cons(U,K)$ holds, and
+\[
+ |U|\le E+2\le\Delta+2,\qquad
+ 3|K|\le 2E+b\le 2\Delta.
+\]
+\end{theorem}
+\begin{proof}
+Every omitted record contains an ordinary label occurring only
+there. Remove such records one by one and then discard unused
+labels outside $U$, applying Lemma~\ref{lem:surgery} at each step.
+The references remain in $U$. In the reverse direction first
+restore all missing labels and then the records, using a private
+taxon for each. No other record uses that taxon.
+
+Each retained ordinary label contributes at least one to $E$.
+For its frequency $t\ge2$, at most $t\le2(t-1)$ of its occurrences
+survive. Hence $K$ has at most $2E$ ordinary incidences. Its
+quartets each have three ordinary incidences except for those
+with both references, which have two. At most $b$ exceptions
+survive. This proves the bounds involving $E,b$.
+Lemma~\ref{lem:incidence} gives the bounds involving $\Delta$.
+\end{proof}
+
+\section{Deciding a reduced instance}
+
+Bryant and Steel~\cite[Section 2.3]{bs} use decomposition tables
+to optimize quartet weights. Their local objective considers
+quartets meeting a cluster in at least three labels. Here a
+Boolean recurrence checks consistency on all subsets of the
+reduced label set, with the same cutoff.
+
+On any subset $S$ of the labels, call a quartet \emph{trivial}
+if at most two of its labels belong to $S$. Equivalently one
+pair is entirely absent or neither pair is fully present.
+A binary tree on $S$ \emph{partially displays} a quartet if the
+quartet is trivial there or a clade contains one pair and excludes
+the other. With exactly three labels present the required clade
+contains the intact pair and excludes the third label.
+
+Call $S$ feasible for a list $K$ of valid quartets if some such
+tree partially displays every record. For a partition
+$S=A\mathbin{\dot\cup}B$, the split test requires for every
+nontrivial quartet on $S$ that at least one of its prescribed pairs
+be contained in a part.
+
+\begin{lemma}[Split recurrence]\label{lem:split}
+A fork with children on $A,B$ partially displays a quartet exactly
+when both children partially display it and the split test holds.
+Feasible subsets are precisely singletons and sets admitting a
+split into nonempty feasible parts passing the test. When all
+labels of every quartet are present, feasibility is consistency.
+\end{lemma}
+\begin{proof}
+Triviality passes to subsets. For a nontrivial quartet a witnessing
+clade cannot be the full root cluster. It lies inside one child,
+so that child contains a pair and has the witness, while the other
+child is missing the whole pair. Conversely suppose a nontrivial
+quartet passes the split test. Select a child containing a pair.
+If the quartet is trivial on that child, its entire root cluster
+separates this pair from the missing pair. Otherwise its partial
+display supplies a witnessing clade. The witness in either case
+persists in the fork.
+
+A singleton tree meets every partial condition. Every larger
+witness splits at its root, and conversely witnesses on disjoint
+nonempty parts passing the test can be joined. There is no tree on
+the empty set. With all labels present, a partial display is
+precisely a display.
+\end{proof}
+
+\begin{theorem}[Subset table]\label{thm:table}
+Start with an empty table of feasible sets. At stage $j\ge1$ insert
+the subsets $S\subseteq U$ of size $j$ passing the singleton or
+split recurrence using the preceding table. After this stage the
+entries are exactly the feasible sets of size at most $j$ in $U$.
+The final test for membership of $U$ decides consistency. A
+recursive version with depth $|U|$ has the same answer.
+
+The table contains at most $2^{E+2}$ sets. Counting every subset
+and every possible left part, even the empty choices, gives
+\[
+ \sum_{S\subseteq U}2^{|S|}=3^{|U|}\le3^{E+2}\le3^{\Delta+2}.
+\]
+\end{theorem}
+\begin{proof}
+Induct on $j$. At zero the empty set is infeasible. A nonempty
+proper split at stage $j$ has two parts of size less than $j$.
+Lemma~\ref{lem:split} therefore gives exactly the new feasible
+sets, preserving smaller ones. The same induction on a depth
+budget at least the size of the current set proves the recursive
+test. Every label in $K$ belongs to $U$, so full feasibility there
+is consistency. Apply Theorem~\ref{thm:core} for the input.
+
+There are at most $2^{|U|}$ subsets. In a choice of a subset and
+a left part, each label is outside the subset, inside the left
+part or inside its complement in the subset. The sum is therefore
+$3^{|U|}$, equivalently the binomial expansion of $(1+2)^{|U|}$.
+Use the label bounds of Theorem~\ref{thm:core}.
+\end{proof}
+
+With bit masks for subsets and an array indexed by mask, a split
+needs polynomial work to check the quartets and the stored
+entries. Increasing mask order suffices because proper submasks
+have smaller indices. The running time is $3^E\poly(n+m)$ and
+space is $2^E\poly(n+m)$. These bounds include the regime
+$\Delta=O(\log n)$. Storing a passing split per feasible set
+recovers a tree. For every removed record choose a private
+label. Attach all other missing labels freely, then graft each
+chosen label at its mate. A mate cannot have been chosen for
+another record.
+
+\section{The sharp joint bound}
+
+\begin{theorem}[Balanced expansion]\label{thm:balanced}
+In each of $p\ge0$ rounds append $x a\mid bc$ and $y u\mid vw$
+with six fresh ordinary labels, disjoint across rounds. The
+output is active, preserves consistency in both directions and
+preserves distinctness of records and the one-reference condition
+when present. Its sizes and frequencies are
+\[
+ N=n+6p,\qquad M=m+2p,\qquad r'_x=r_x+p,\qquad r'_y=r_y+p.
+\]
+Consequently $\Delta'=\Delta$. For any positive integer $d$ the
+choice $p=\Delta^d$ gives
+\[
+ (\Delta')^d\le N,\quad N\le n+6(6m+2)^d,\quad M\le m+2(6m+2)^d.
+\]
+\end{theorem}
+\begin{proof}
+Tag input labels separately as in Lemma~\ref{lem:restrict}.
+Each added record contains its own private taxa. By
+Lemma~\ref{lem:surgery} its deletion followed by deletion of its
+private labels preserves consistency. Freshness ensures activity,
+validity and distinctness, and each added record uses only the
+indicated reference. Counting yields the formulas. In
+$6(R+p)+2-(n+6p)$ the terms in $p$ cancel. The power bounds use
+$\Delta\le6m+2$.
+\end{proof}
+
+\begin{theorem}[The first possible obstruction]\label{thm:floor}
+Every active instance satisfying $6R\le n$ is consistent.
+For every $p\ge0$ there is an inconsistent active instance on
+$n=11+6p$ labels with $6R=n+1$, distinct quartets and one
+reference per record.
+\end{theorem}
+\begin{proof}
+The upper bound on $R$ gives $\Delta\le2$.
+By Theorem~\ref{thm:core}, $3|K|\le4$, so at most one quartet
+survives. A single quartet can be removed using any of its labels
+as a private taxon. An empty constraint list is satisfiable on
+every nonempty label set by starting with a leaf and adding unused
+taxa. Both steps follow from Lemma~\ref{lem:surgery}.
+
+For the obstruction take $x=0,y=1$ and
+\[
+ 02\mid34,\qquad 03\mid24,\qquad 15\mid67,\qquad 18\mid9\,10
+\]
+on the labels $0,\ldots,10$. The first two prescribe different
+resolutions on identical leaves. To see the conflict directly,
+any two witnessing clades would share one of these leaves and
+each exclude one contained in the other. Clades in a tree are
+nested or disjoint, as follows by descending to the child
+containing the shared leaf until one clade is the full cluster.
+The frequencies are both two. Theorem~\ref{thm:balanced}
+extends the obstruction to the claimed sizes.
+\end{proof}
+
+The lower bound $6R\ge n-2$ itself is attained, for example by
+taking $p\ge1$ disjoint rounds of the balanced construction with
+only the references in common. For any fixed rational
+$c\le1/6$, every active instance with $R\le cn$ is consistent.
+For any fixed rational $c>1/6$ the same restriction is
+NP-complete, as shown below.
+
+\section{One rare reference}
+
+Designate $y$ as the reference whose frequency is to remain small.
+The ordinary incidence graph has one vertex per ordinary taxon,
+with an edge between distinct taxa appearing in a common quartet.
+
+\begin{theorem}[Anchored cherries]\label{thm:anchor}
+Fix an ordinary label $a$. For $0\le i<p$ add $xa\mid b_i c_i$,
+using a fresh pair for each $i$. Consistency is preserved and
+reflected. The output has
+\[
+ N=n+2p,\qquad M=m+p,\qquad r'_x=r_x+p,\qquad r'_y=r_y.
+\]
+The operation preserves validity, coverage, activity, distinctness
+of labels and records, and the one-reference condition whenever
+present. Every fresh taxon is adjacent to $a$, and reachability
+from $a$ of all ordinary taxa is preserved. Taking $p=r_y^d$ gives
+$(r'_y)^d\le N$, $N\le n+2m^d$ and $M\le m+m^d$.
+\end{theorem}
+\begin{proof}
+Given a displaying tree, tag its leaves and repeatedly join the
+current tree and a fresh cherry below a new root. All previous
+witnessing clades persist and the cherry displays its own record.
+The leaf sets of the joined trees are disjoint. In the reverse
+direction erase all fresh labels by Lemma~\ref{lem:restrict}.
+The counts follow by inspecting the added quartets. Each uses
+$x,a$ and two new labels, ensuring the stated incidence and
+distinctness properties. Tagged paths between input labels remain
+paths and each new taxon has an edge to the anchor. The size
+bounds follow from $r_y\le m$.
+\end{proof}
+
+The next construction excludes the possibility that the only
+source of hardness with a rare reference is a collection of
+private labels. Assume $n\ge4$, as holds for every active input.
+Write $O=L\setminus\{x,y\}$.
+
+\begin{lemma}[A block of constraints]\label{lem:block}
+Add a single fresh taxon $z$ and the block
+\[
+ \{\,xz\mid uv : \{u,v\}\subseteq O,\ u\ne v\,\},
+\]
+using each unordered pair once. The block has
+$\binom{n-2}{2}$ distinct records and preserves consistency in
+both directions. The ordinary incidence graph becomes complete.
+Each prior ordinary label gains $n-3$ incidences, $z$ occurs
+in the entire block and $y$ gains none. If $n\ge i+4$ and
+each prior ordinary label has frequency at least $\binom{i}{2}$,
+each ordinary label after the step has frequency at least
+$\binom{i+1}{2}$.
+\end{lemma}
+\begin{proof}
+Use the list order of $O$ to pair every label with its successors.
+Removing the two references leaves $n-2$ distinct labels. Thus
+every pair occurs once, and each label has $n-3$ partners.
+Every record includes $z$, so none duplicates an input record.
+The block is nonempty and covers every prior ordinary label.
+It supplies all ordinary edges, including those to $z$.
+
+Graft $z$ beside $x$ to display the whole block. Prune it for the
+reverse direction, using Lemma~\ref{lem:surgery} in both cases.
+For prior labels the increment is at least $i$, giving
+$\binom{i}{2}+i=\binom{i+1}{2}$. For $z$ use $n-2\ge i+1$.
+\end{proof}
+
+\begin{theorem}[Dense expansion]\label{thm:dense}
+Iterate the block construction $p$ times using all current
+ordinary taxa at each step. The result is active and equivalent
+to the input. Distinctness and exactly one reference per record
+are preserved if present. The ordinary incidence graph is complete
+for $p>0$, and
+\[
+ N=n+p,\qquad M=m+\binom{N-2}{3}-\binom{n-2}{3},\qquad r'_y=r_y.
+\]
+Every ordinary frequency is at least $\binom p2$. For $p\ge n$
+each is at least $N^2/16$. In particular $p=n+r_y^d$ gives
+\[
+ (r'_y)^d\le N,\qquad N\le 2n+m^d,\qquad M\le m+N^3 .
+\]
+\end{theorem}
+\begin{proof}
+Start with the tagged input of Lemma~\ref{lem:restrict}.
+At round $i+1$ the current size is $n+i\ge4+i$.
+Lemma~\ref{lem:block} applies inductively starting with the
+zero frequency bound. The newest label distinguishes each block
+from all earlier records. Each added quartet uses $x$ and avoids
+$y$. Adding $\binom{n+i-2}{2}$ records per round gives the
+displayed difference by Pascal's identity. If $p\ge n$ then
+$N\le2p$ and $p\ge4$, whence
+$N^2\le4p^2\le16\binom p2$. For the indicated choice of $p$,
+use $r_y\le m$ and $\binom{N-2}{3}\le N^3$.
+\end{proof}
+
+For this choice of $p$, no ordinary label is private. The
+deletion rule leaves all records in place. In particular the
+one-sided hardness result applies even to instances surviving
+the reduction unchanged.
+
+\section{The ambient convention}
+
+\begin{theorem}[Padding by unused taxa]\label{thm:ambient}
+Adding $2p$ unused taxa leaves consistency and all input
+frequencies unchanged. With $p=R^d$ the ambient size $N$ satisfies
+$(R')^d\le N\le n+2m^d$ with $M=m$.
+\end{theorem}
+\begin{proof}
+Use the same disjoint label pairs as in
+Theorem~\ref{thm:anchor}, and tag just the original records
+as in Lemma~\ref{lem:restrict}. All added labels are unused,
+so Lemma~\ref{lem:surgery} permits removing them while retaining
+$x$. The record list is merely relabelled, $N=n+2p$ and $R\le m$.
+\end{proof}
+
+\section{Complexity consequences}
+
+\paragraph{The source instances.}
+Ng, Steel and Wormald~\cite[Theorem 1 and Comment 1, pp.~230--231]{nsw}
+proved NP-completeness by reduction from Betweenness. A betweenness
+triple $\BET(a,b,c)$ requires $b$ to lie strictly between $a$ and
+$c$ in a total order. The construction uses the same label for an
+element across its occurrences, and for each triple introduces
+fresh auxiliary names $\theta,\phi$ in the constraints
+\[
+ x\theta\mid by,\qquad xb\mid\phi y,\qquad
+ xa\mid c\theta,\qquad yc\mid a\phi .
+\]
+Unused ordering elements may be discarded.
+The source proves equivalence by reading a caterpillar order and
+extending an ordering to a tree.
+
+The source's one-reference version replaces each $xu\mid vy$
+by $xu\mid vz$ and $vu\mid zy$, with a fresh $z$ for each
+replacement. Indeed the second quartet puts $z,y$ on one side
+of a split separating them from $v,u$. Relative to the path
+from $v$ to $u$, the two labels therefore attach at the same
+vertex. In the first quartet, $x$ attaches strictly closer to
+$u$ than $z$ does. Substituting $y$ for $z$ preserves that
+inequality. Conversely grafting $z$ beside $y$ works for any
+witness of $xu\mid vy$. Successive grafts preserve earlier
+displays. This gives active instances with distinct records and
+exactly one reference per record, using a bounded number of
+labels and records per triple in addition to the shared labels.
+The ordinary graph is connected whenever the ordering elements
+are connected by co-occurrence in triples, since within each
+gadget those elements and the auxiliaries are connected.
+
+\paragraph{Polynomial reductions.}
+Use these instances with Theorem~\ref{thm:balanced} for the
+active restriction $\Delta^d\le n$, Theorem~\ref{thm:dense}
+for $r_y^d\le n$ (and hence $r^d\le n$), and
+Theorem~\ref{thm:ambient} for $R^d\le n$ with unused labels.
+In each case the output has the required promise and is
+equivalent to its source. The constructions enumerate at most
+polynomially many explicit labels and records for fixed $d$.
+Labelling by consecutive integers keeps the bit cost polynomial.
+The bounds hold also for the one-reference source. Checking
+the restrictions uses incidence counts and, where required, all
+ordinary pairs. A certificate consists of a binary tree of linear
+size in the explicit label count. Testing all quartets on it
+takes polynomial time, proving NP-completeness in each case.
+Theorem~\ref{thm:anchor} yields a smaller alternative for a
+single rare reference when private taxa are allowed.
+
+For the active bound $R\le cn$ with fixed rational $c>1/6$,
+take balanced padding with $p=\Delta^2+C$ for a constant
+$C$ large enough that $1/\sqrt N\le 6c-1$. Then
+$6R'=N-2+\Delta\le N+\sqrt N\le6cN$.
+More generally, for any fixed $\varepsilon>0$ choose $d$
+with $1/d\le\varepsilon$. The corresponding power restriction
+supplies hard instances for an allowance $n^\varepsilon$.
+
+\paragraph{Small exceptional sets.}
+There are $k=m-R=r-b$ quartets missing the more frequent
+reference. In the algorithm of Ng, Steel and
+Wormald~\cite[Section 3, p.~233]{nsw}, add that reference to
+each exceptional quartet on one of its five edges. For each
+of the $5^k$ choices root the resulting trees and the other
+quartets at the common reference and apply rooted compatibility
+\cite{aho}. A binary witness determines one of these choices by
+restriction. Conversely a compatible rooted tree can be refined
+and supplied with the reference leaf to realize the input.
+This takes $5^k\poly(n+m)$ time. In particular, logarithmic
+$r$ suffices, as does logarithmic $R$ in the ambient convention.
+
+\section{A lower bound above logarithmic allowances}
+
+For a quantitative reduction, write $\NAE(s,t,u)$ when the
+three Boolean arguments are not all equal. A clause with literal
+values $a,b,c$ has private variable $t$ and uses a common variable
+$F$ representing false. Form the rows
+\[
+ (a,b,t),\qquad(\neg t,c,F).
+\]
+The two rows must satisfy $\NAE$. With $F$ false, this is possible
+exactly for a satisfied clause. If $a=b=c$ are false the first
+row forces $t$ true and the second fails. Otherwise
+$t=\neg(a\lor b)$ works.
+
+\begin{lemma}[Linear encoding into Betweenness]\label{lem:orders}
+For a formula of $s$ clauses of three signed literals, possibly
+repeated, the construction below gives a list of $14s$ strict
+betweenness constraints, each on distinct points. Satisfiability
+is equivalent to existence of an injective integer ranking of
+the points used in the list that satisfies those constraints.
+\end{lemma}
+\begin{proof}
+Introduce an origin $o$ and a pair of anchors $v^+,v^-$ per
+variable, including auxiliary variables and $F$. A signed literal
+has its corresponding anchor. For a row of literals with values
+$x,y,z$, choose private points $A,B,C$ and impose $\BET(A,B,C)$.
+For each position require $\BET(v^+,o,v^-)$ for its variable.
+Require the point at that position to lie strictly between
+$o$ and the anchor of the literal, using the \emph{negated}
+literal for the middle position. This gives seven triples per
+row. Fresh points are distinct from the anchors and the origin.
+Repeating a triple causes no difficulty.
+
+Given a ranking, first read a variable as true when its positive
+anchor is to the right of $o$. The signs of $A,B,C$ relative
+to $o$ then represent $x,\neg y,z$. If $x=y=z$, the two
+outer points are on the same side and the middle point on the
+opposite side, which contradicts betweenness. Thus each row is
+mixed. If $F$ is true, complement all variables. This complements
+every literal, preserving the mixed condition. The clause
+observation with $F$ false gives a satisfying assignment.
+
+Conversely choose $F$ false and the auxiliary values as above.
+Set $o=0$ and assign the anchors coordinates $\pm4$ according
+to truth, positive for true. Give $A,B,C$ signs $x,\neg y,z$
+and absolute values $(1,2,3)$ if $x=z$, or $(3,2,3)$ otherwise.
+In the first case the row being mixed puts all three points on
+one side in the specified order or its reverse. In the other
+case $B$ lies strictly between opposite outer points. All
+constraints are strict. To break ties let $h$ be the length of
+the list of point occurrences. Multiply each coordinate by
+$h+1$ and add its point's first index in that list. This preserves
+all strict inequalities and separates every pair of used points.
+\end{proof}
+
+\paragraph{Conditional threshold.}
+Let $f$ be nonnegative and integer valued, with $f(N)$ computable
+in time polynomial in $N$, and suppose
+$f(N)/\log N\to\infty$. Under the Exponential Time Hypothesis
+(ETH), no polynomial-time decision algorithm works on all
+inputs with parameter at most $f(N)$ in any row of the table.
+In the one-rare-reference row this holds even with the dense
+incidence guarantees of Theorem~\ref{thm:dense}.
+
+Indeed the sparsification lemma~\cite{ipz} implies under ETH
+that 3-SAT has no $2^{o(s)}$ algorithm on formulas with $s$
+clauses and unused variables removed. Such an algorithm, applied
+to the sparse formulas with a linear number of clauses for each
+fixed sparsification tolerance, would give arbitrarily small
+exponential rates in the variable count. Short nonempty clauses
+may repeat literals to fill three positions, and an empty clause
+can be handled directly.
+
+By Lemma~\ref{lem:orders}, removing duplicate triples if needed,
+and the published linear conversion above, the input sizes and
+all the parameters at issue are $O(s)$. Use the appropriate
+expansion with a variable number $p$ of rounds. Balanced expansion
+keeps $\Delta$ fixed. Dense expansion keeps $r_y$ fixed, and
+ambient expansion keeps $R$ fixed. In each case call this invariant
+$H$, so $H=O(s)$. Scan integers $p\ge n$ in increasing order
+until $f(N)\ge H$, with $N=n+6p$, $n+p$ or $n+2p$, respectively.
+Only the size formula is needed for each trial. For every fixed
+$\eta>0$, by $p=\lceil 2^{\eta s}\rceil$ the ratio $f(N)/\log N$
+is large enough for this test to pass for all sufficiently large
+$s$. Thus the first successful $p$ is $2^{o(s)}$, without any
+monotonicity assumption. The scan, construction and a putative
+polynomial algorithm on the output all take $2^{o(s)}$ time,
+contradicting ETH.
+
+The logarithmic upper bounds and this conditional lower bound
+address $O(\log N)$ and $\omega(\log N)$ allowances. Functions
+oscillating between these regimes require a separate analysis.
+
+\section{Verification scope}
+
+The Lean model uses ordered forks and lists. Display is invariant
+under pair symmetries by its clade definition. The input
+hypotheses specify distinct listed taxa, valid records, coverage
+and, for the active bounds, use of every label. The proofs for
+lists allow repeated records and count occurrences with
+multiplicity. Distinctness results in Lean use equality of ordered
+records. In the set model the constructions cannot introduce
+duplicates up to symmetry, since each new block contains its
+newest label and uses each partner pair once, and each other
+added record has its own private label.
+
+The numbered statements correspond to the declarations in the
+formalization map. Both depth-limited recursion and the
+cardinality-layer table have executable decision functions.
+The table bounds count candidate splits and stored sets. The
+running times use indexed storage as in the accompanying
+bit-mask implementation. They do not bound the cost of Lean's
+finite-set membership operations.
+
+The paper supplies the interpretation in terms of unrooted
+trees and the deductions about time and complexity classes.
+The published reduction, rooted compatibility algorithm and
+sparsification lemma are external results. Independent programs
+use disjoint paths in unrooted trees to check the source gadgets,
+tree witnesses and decision outputs. These programs are outside
+the formal proof.
 
 \begin{thebibliography}{9}
-\bibitem{Aho}
-A.~V.~Aho, Y.~Sagiv, T.~G.~Szymanski, and J.~D.~Ullman.
-Inferring a tree from lowest common ancestors with an application to the
-optimization of relational expressions.
-\emph{SIAM Journal on Computing} 10(3):405--421, 1981.
+\bibitem{aho}
+A.~V. Aho, Y.~Sagiv, T.~G. Szymanski and J.~D. Ullman.
+Inferring a tree from lowest common ancestors with an application
+to the optimization of relational expressions.
+\emph{SIAM Journal on Computing} 10 (1981), 405--421.
 \href{https://doi.org/10.1137/0210030}{doi:10.1137/0210030}.
-\bibitem{NSW}
-M.~P.~Ng, M.~Steel, and N.~C.~Wormald.
-The difficulty of constructing a leaf-labelled tree including or avoiding
-given subtrees.
-\emph{Discrete Applied Mathematics} 98:227--235, 2000.
+
+\bibitem{bs}
+D.~Bryant and M.~Steel.
+Constructing optimal trees from quartets.
+\emph{Journal of Algorithms} 38 (2001), 237--259.
+\href{https://doi.org/10.1006/jagm.2000.1133}{doi:10.1006/jagm.2000.1133}.
+
+\bibitem{ipz}
+R.~Impagliazzo, R.~Paturi and F.~Zane.
+Which problems have strongly exponential complexity?
+\emph{Journal of Computer and System Sciences} 63 (2001), 512--530.
+\href{https://doi.org/10.1006/jcss.2001.1774}{doi:10.1006/jcss.2001.1774}.
+
+\bibitem{nsw}
+M.~P. Ng, M.~Steel and N.~C. Wormald.
+The difficulty of constructing a leaf-labelled tree including or
+avoiding given subtrees.
+\emph{Discrete Applied Mathematics} 98 (2000), 227--235.
 \href{https://doi.org/10.1016/S0166-218X(99)00160-2}{doi:10.1016/S0166-218X(99)00160-2}.
 \end{thebibliography}
 \end{document}

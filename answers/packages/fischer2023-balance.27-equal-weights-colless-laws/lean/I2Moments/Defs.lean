@@ -3,7 +3,7 @@ module
 at 69ca9b02c30a9b7a2593288020e178e18f3c72f2 (Apache-2.0). -/
 public import Mathlib
 
-public noncomputable section
+@[expose] public noncomputable section
 namespace I2Moments
 open scoped BigOperators
 inductive Model where | uniform | yule
@@ -72,13 +72,40 @@ def uncond (k : ℕ) : ℝ := (cath k : ℝ) / (2*4^k)
 def alpha : Model → ℝ
   | .yule => 2*Real.log 2/3
   | .uniform => ∑' a : ℕ, ∑' b : ℕ, uncond a * uncond b * (|(a : ℝ)-b| / (a+b : ℕ))
-def yuleSigmaSq : ℝ := ∑' k : ℕ, if 2≤k then 2*rootVariance .yule k/(k*(k+1) : ℕ) else 0
+def error (M : Model) (n : ℕ) : ℝ :=
+  average M n (fun t =>
+    if @decide (t.index ≤ 1/((2 : ℕ) : ℝ)) (Classical.propDecidable _) = decide (M = .yule) then 0 else 1)
 
-def normalCDF (x : ℝ) : ℝ := ∫ t in Set.Iic x, Real.exp (-t^2/2)/Real.sqrt (2*Real.pi)
-def scaledCDF (M : Model) (n : ℕ) (x : ℝ) : ℝ := by
-  classical
-  exact average M n (fun t => if Real.sqrt n * (t.index-alpha M)≤x then 1 else 0)
-def error (M : Model) (n : ℕ) : ℝ := by
-  classical
-  exact average M n (fun t => if decide (t.index≤1/2) = decide (M = .yule) then 0 else 1)
+/- Adapted from the companion symmetric split toll formalization, PR #616
+   (Apache-2.0), preserving the original finite probability model. -/
+def thresholdGap (M : Model) (n : ℕ) (gap : ℝ) : Prop :=
+  match M with
+  | .yule => mean M n + gap ≤ 1/2
+  | .uniform => 1/2 + gap ≤ mean M n
+
+def limitVarianceFloor : Model → ℝ
+  | .yule => 4/45
+  | .uniform => 1/20
+
+abbrev Toll := ℕ → ℕ → ℝ
+
+def Tree.additiveScore (t : Toll) : Tree → ℝ
+  | .leaf => 0
+  | .fork l r => l.additiveScore t + r.additiveScore t + t l.size r.size
+
+def additiveMean (M : Model) (t : Toll) (n : ℕ) := average M n (Tree.additiveScore t)
+def additiveVariance (M : Model) (t : Toll) (n : ℕ) :=
+  average M n (fun x => (x.additiveScore t - additiveMean M t n)^2)
+
+def splitValue (M : Model) (t : Toll) (n i : ℕ) : ℝ :=
+  t i (n-i) + additiveMean M t i + additiveMean M t (n-i)
+
+def additiveRootMean (M : Model) (t : Toll) (k : ℕ) : ℝ :=
+  ∑ i ∈ Finset.Ico 1 k, prob M k i * t i (k-i)
+
+def additiveRootVariance (M : Model) (t : Toll) (k : ℕ) : ℝ :=
+  ∑ i ∈ Finset.Ico 1 k, prob M k i * (splitValue M t k i - additiveMean M t k)^2
+
+def Symmetric (t : Toll) : Prop := ∀ i j, t i j = t j i
+
 end I2Moments

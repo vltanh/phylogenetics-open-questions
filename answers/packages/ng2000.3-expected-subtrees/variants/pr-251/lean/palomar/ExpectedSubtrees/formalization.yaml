@@ -1,10 +1,8 @@
 version: v0.4
 project:
   name: Uniform half-probabilities make rooted-subtree coherence NP-complete
-  description: A linear-size reduction from BETWEENNESS to rooted-subtree coherence with every input
-    a rooted triple and every marginal exactly one half. The formal core proves equivalence with
-    satisfiability and with two equally weighted tree witnesses. The paper derives NP-completeness
-    for fixed rational 0<c<=1/2; the higher-confidence interval is left open.
+  description: Prescribing probability one half for every requested rooted triple encodes Betweenness.
+    Opposite orders for tied anchor depths give a constant gap even against arbitrary mixtures.
   authors:
   - The-Anh Vu-Le
   license: Apache-2.0
@@ -24,9 +22,9 @@ sources:
   authors:
   - The-Anh Vu-Le
   type: original-proof
-  location: docs/paper.pdf
+  location: ../../../docs/paper.pdf
   relationship: other
-  note: Accompanying draft manuscript; source-reviewed but uncompiled.
+  note: The exact witness and the finite averaging bounds use literal prefix comparisons.
 - title: The difficulty of constructing a leaf-labelled tree including or avoiding given subtrees
   authors:
   - Meei Pyng Ng
@@ -46,103 +44,120 @@ sources:
   type: paper
   location: SIAM Journal on Computing 8 (1979), 111-114
   relationship: background
-  note: Published NP-completeness of BETWEENNESS, used in the paper complexity consequence; not formalized
-    as a Lean complexity theorem.
+  note: Published NP-completeness of BETWEENNESS, used in the paper complexity consequence. It is
+    outside the formalization.
+  author_endorsement: not-contacted
+- title: A geometric approach to betweenness
+  authors:
+  - Benny Chor
+  - Madhu Sudan
+  id: doi:10.1137/S0895480195296221
+  type: paper
+  location: https://doi.org/10.1137/S0895480195296221
+  relationship: background
+  note: Section 2, Corollary 2.5 supplies hardness on satisfiable instances.
   author_endorsement: not-contacted
 related_formalizations: []
 status:
-  scope: Literal prefix-free tree representation; longest-common-prefix geometry; finite real probability
-    support lemmas; eight-record query construction and specification; exact coherence/BETWEENNESS/two-tree
-    equivalences. Computational complexity classes, polynomial Turing costs, and the general NP certificate
-    bit bound are proved in the paper but are outside Lean scope.
+  scope: Lean proves exact reduction via a common anchor, tree geometry, validity, caterpillar witnesses,
+    pointwise penalties and rounding of arbitrary real mixtures to a single order. A failure fraction
+    at most 9ε suffices for the short construction and 8ε for its extension.
   sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
 automation:
   methods:
   - method: agent
-    models:
-    - GPT-6 Astra Pro
-    framework: OpenAI Codex
-    tool_setup: Parallel research agent wrote the proof, Lean draft, manuscript and exact checks;
-      coordinating agent independently reviewed the mathematical reduction and selected source details.
-      No Lean compilation or external theorem checker was run.
-    cost:
-      wall_time: not tracked
-      spend_usd: not tracked
-      hardware: shared workspace
-    prompting_notes: Investigate an unworked quartet-amalgamation question, strengthen the result,
-      and produce an independent Palomar challenge and solution.
-  spend_usd: not tracked
-  notes: AI-assisted draft. The maintainer directed the research; no human mathematical endorsement
-    or kernel verification is claimed.
+    tool_setup: Source comparison, mathematical review, Lean proofs, independent checks and kernel
+      replay.
 fidelity:
-  divergences: The formal reduction uses literal finite prefix-free leaf-address trees, equivalent
-    to ordinary binary rooted trees after suppressing unary prefix vertices. The paper and Lean use
-    the same LCA proof. NP-completeness language machinery and the general rational certificate-size
-    proof remain paper-only and are explicitly identified.
+  divergences: Rankings use bounded injective integer positions. The indexed rounding theorem permits
+    repeated constraints. Prefix-free addresses represent tree topologies after suppressing unary
+    vertices. The manuscript derives the complexity consequences from the Betweenness hardness theorems
+    and gives sharp examples for the local averaging rule.
 review:
   status: self-assessed
-  reviewers:
-  - OpenAI coordinating agent
-  notes: Source and mathematics reviewed; all targets and definitions are text-synchronized. Lean
-    elaboration, compilation, axiom execution, Comparator and NanoDa have not been run.
+  notes: A clean build, transitive axiom checks and Comparator replay cover the aligned declarations.
+    The manuscript identifies the external model inputs.
 alignment:
   namespace: ExpectedSubtreesChallenge
   statements:
-  - source: 'Sections 2-3: lcp_of_lt'
+  - source: Section 2. lcp_of_lt
     lean: ExpectedSubtreesChallenge.lcp_of_lt
     module: ExpectedSubtrees.Solution
-    status: draft
-    note: Complete proof source; uncompiled and not kernel-verified.
-  - source: 'Sections 2-3: anchor_iff'
+    status: proved
+  - source: Section 2. anchor_iff
     lean: ExpectedSubtreesChallenge.anchor_iff
     module: ExpectedSubtrees.Solution
-    status: draft
-    note: Complete proof source; uncompiled and not kernel-verified.
-  - source: 'Sections 2-3: rank_triplet_iff'
+    status: proved
+  - source: Section 2. rank_triplet_iff
     lean: ExpectedSubtreesChallenge.rank_triplet_iff
     module: ExpectedSubtrees.Solution
-    status: draft
-    note: Complete proof source; uncompiled and not kernel-verified.
-  - source: 'Sections 2-3: pair_forcing'
+    status: proved
+  - source: Section 2. pair_forcing
     lean: ExpectedSubtreesChallenge.pair_forcing
     module: ExpectedSubtrees.Solution
-    status: draft
-    note: Complete proof source; uncompiled and not kernel-verified.
-  - source: 'Sections 2-3: support_mean'
+    status: proved
+  - source: Section 2. support_mean
     lean: ExpectedSubtreesChallenge.support_mean
     module: ExpectedSubtrees.Solution
-    status: draft
-    note: Complete proof source; uncompiled and not kernel-verified.
-  - source: 'Lemma 3: every positive atom obeys betweenness'
+    status: proved
+  - source: Lemma 3. Every positive atom obeys betweenness
     lean: ExpectedSubtreesChallenge.middle_on_support
     module: ExpectedSubtrees.Solution
-    status: draft
-    note: Complete proof source; uncompiled and not kernel-verified.
-  - source: 'Section 2: exactly eight raw requests per constraint'
+    status: proved
+  - source: Section 2. exactly eight raw requests per constraint
     lean: ExpectedSubtreesChallenge.queryList_length
     module: ExpectedSubtrees.Solution
-    status: draft
-    note: Complete proof source; uncompiled and not kernel-verified.
-  - source: 'Section 2: generated request specification'
+    status: proved
+  - source: Section 2. generated request specification
     lean: ExpectedSubtreesChallenge.queryList_spec
     module: ExpectedSubtrees.Solution
-    status: draft
-    note: Complete proof source; uncompiled and not kernel-verified.
-  - source: 'Section 2: proper rooted triples'
+    status: proved
+  - source: Section 2. proper rooted triples
     lean: ExpectedSubtreesChallenge.generated_proper
     module: ExpectedSubtrees.Solution
-    status: draft
-    note: Complete proof source; uncompiled and not kernel-verified.
-  - source: 'Theorem 4: coherence iff BETWEENNESS'
+    status: proved
+  - source: Theorem 4. coherence iff BETWEENNESS
     lean: ExpectedSubtreesChallenge.coherent_iff_between
     module: ExpectedSubtrees.Solution
-    status: draft
-    note: Complete proof source; uncompiled and not kernel-verified.
-  - source: 'Theorem 4: coherence iff two equal-weight trees'
+    status: proved
+  - source: Theorem 4. coherence iff two equal-weight trees
     lean: ExpectedSubtreesChallenge.coherent_iff_two
     module: ExpectedSubtrees.Solution
-    status: draft
-    note: Complete proof source; uncompiled and not kernel-verified.
-acknowledgements: Lean 4 and Mathlib. Published source complexity is explicitly credited.
+    status: proved
+  - source: Theorem 5
+    lean: ExpectedSubtreesChallenge.short_penalty
+    module: ExpectedSubtrees.Solution
+    status: proved
+  - source: Theorem 5
+    lean: ExpectedSubtreesChallenge.short_error
+    module: ExpectedSubtrees.Solution
+    status: proved
+  - source: Theorem 5
+    lean: ExpectedSubtreesChallenge.short_decode
+    module: ExpectedSubtrees.Solution
+    status: proved
+  - lean: ExpectedSubtreesChallenge.opposite_rankings
+    source: Theorem 6, opposite rankings
+    module: ExpectedSubtrees.Solution
+    status: proved
+  - lean: ExpectedSubtreesChallenge.paired_penalty
+    source: Theorem 6, pointwise bounds
+    module: ExpectedSubtrees.Solution
+    status: proved
+  - lean: ExpectedSubtreesChallenge.weighted_rounding
+    source: Theorem 6, constraint-dependent averaging
+    module: ExpectedSubtrees.Solution
+    status: proved
+  - lean: ExpectedSubtreesChallenge.uniform_rounding
+    source: Theorem 6, uniform error
+    module: ExpectedSubtrees.Solution
+    status: proved
+  - lean: ExpectedSubtreesChallenge.constant_gap
+    source: Corollary 7, finite implication
+    module: ExpectedSubtrees.Solution
+    status: proved

@@ -1,4 +1,8 @@
-import B2Variance.Defs
+module
+
+public import B2Variance.Defs
+
+@[expose] public section
 
 namespace B2Variance
 
@@ -70,12 +74,12 @@ theorem total_div {α : Type*} (xs : List α) (f : α → ℚ) (c : ℚ) :
     total (xs.product ys) f = total xs (fun x => total ys (fun y => f (x, y))) := by
   induction xs with
   | nil => rfl
-  | cons x xs ih => simp [List.product, total, ih]
+  | cons x xs ih => simp [List.product, total]
 
 theorem total_range (n : ℕ) (f : ℕ → ℚ) :
     total (List.range n) f = ∑ i ∈ Finset.range n, f i := by
   induction n with
-  | zero => simp [total]
+  | zero => simp
   | succ n ih => rw [List.range_succ, total_append, ih, Finset.sum_range_succ]; simp [total]
 
 theorem total_eq_sum_map {α : Type*} (xs : List α) (f : α → ℚ) :

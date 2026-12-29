@@ -1,20 +1,39 @@
 #!/usr/bin/env python3
-"""Static submission checks. These do not claim Lean kernel verification."""
+"""Compare the exported statements and rerun the exact finite certificates."""
 from pathlib import Path
-import re,json
-p=Path(__file__).resolve().parents[1]
-lib=(p/'lean/ThreeBlob/Defs.lean').read_text()
-c=(p/'lean/palomar/ThreeBlob/Challenge.lean').read_text()
-s=(p/'lean/palomar/ThreeBlob/Solution.lean').read_text()
-assert c.startswith(lib), 'Challenge definition copy drifted'
-head=lambda x: {m.group(1):re.sub(r'\s+',' ',m.group(0).rsplit(':= by',1)[0]).strip() for m in re.finditer(r'theorem\s+(\w+)[\s\S]*?:= by',x)}
-ch=head(c[len(lib):]); sh=head(s)
-assert ch==sh, 'Challenge and Solution statement headers differ'
-config=json.loads((p/'lean/palomar/ThreeBlob/comparator.json').read_text())
-assert config['theorem_names']==['ThreeBlobChallenge.'+n for n in ch]
-for f in (p/'lean').rglob('*.lean'):
-    if f.name=='Challenge.lean': continue
-    body=f.read_text()
-    assert not re.search(r'\bsorry\b|\badmit\b|^\s*axiom\s',body,re.M), f
-assert c[len(lib):].count('  sorry')==len(ch)
-print(json.dumps({'status':'passed','targets':len(ch),'definition_copy':'identical','statement_headers':'identical','proof_holes_outside_challenge':0,'kernel_verification':'not run'},indent=2))
+import json
+import subprocess
+import sys
+
+
+root = Path(__file__).resolve().parents[1]
+checks = root / "checks"
+pal = root / "lean/palomar/ThreeBlob"
+
+
+def read(path):
+    return json.loads(path.read_text())
+
+
+def run(path, *args, capture=False):
+    return subprocess.run([sys.executable, "-B", str(path), *args], cwd=root, text=True,
+                          check=True, capture_output=capture).stdout
+
+
+if __name__ == "__main__":
+    schema = ["--schema"] if "--schema" in sys.argv else []
+    run(checks / "catalogue.py", *schema)
+    run(root / "lean/scripts/check_package.py")
+    config = read(pal / "comparator.json")
+    summary = {
+        "status": "passed",
+        "targets": len(config["theorem_names"]),
+        "definitions": "shared imports",
+        "statement_headers": "identical",
+        "proof_holes_outside_challenge": 0,
+        "permitted_axioms": config["permitted_axioms"],
+    }
+    assert summary == read(checks / "package_check.json")
+    report = json.loads(run(checks / "verify.py", capture=True))
+    assert report == read(checks / "verification.json")
+    print("PASS comparison targets and exact graph, quartet and covariance certificates")

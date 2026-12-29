@@ -1,6 +1,7 @@
 module
 
 public import IndexSpectra.Defs
+public import IndexSpectra.Bits
 
 @[expose] public section
 

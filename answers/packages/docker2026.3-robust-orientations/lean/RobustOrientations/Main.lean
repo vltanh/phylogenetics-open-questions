@@ -1,7 +1,11 @@
-import RobustOrientations.Rank
-import RobustOrientations.Bipolar
-import RobustOrientations.Semantics
-import RobustOrientations.Size
+module
+
+public import RobustOrientations.Rank
+public import RobustOrientations.Bipolar
+public import RobustOrientations.Semantics
+public import RobustOrientations.Size
+
+@[expose] public section
 
 namespace RobustOrientations
 
@@ -80,7 +84,7 @@ theorem exists_robust_subdivision_iff (s t : V) (k K : ℕ)
     exact ⟨lift d n, (st_lift_iff G n d s t).mpr hST,
       (robust_lift_iff G n d k K hlo hhi).mpr hrobust⟩
 
-/-- Exact solution of Döcker--Linz Q3's reduction: one reversal in the original graph
+/-- Exact solution of Döcker and Linz Q3's reduction: one reversal in the original graph
 corresponds to exactly all `n+1` edges of one replacement path. -/
 theorem exists_exactly_subdivision_iff (s t : V) :
     (∃ b : SubEdge E n → Bool,

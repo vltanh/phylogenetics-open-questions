@@ -1,0 +1,28 @@
+# Proof map
+
+[Manuscript](paper.pdf) · [TeX](paper.tex) · [Statement table](theorem-map.tsv) · [Proof citations](paper_routes.tsv) · [Scope](REPORT.md) · [Checks](VERIFICATION.md)
+
+The [statement table](theorem-map.tsv) pairs theorem labels, Lean declarations and independent Challenge names. The [declaration audit](../lean/scripts/Audit.lean) follows constants through intermediate lemmas to the cited results. All the declarations below are in `TemporalRefinement`.
+
+## Graphs and moves
+
+- [Defs](../lean/TemporalRefinement/Defs.lean) specifies literal graphs, row families, switchings, rank, donor covers and budgeted plays. [Statements](../lean/TemporalRefinement/Statements.lean) introduces moving tip names, event attachment, explicit plans and reverse assembly. [Rows](../lean/TemporalRefinement/Rows.lean) proves restriction and cost monotonicity.
+- [Shape](../lean/TemporalRefinement/Shape.lean) and [Rim](../lean/TemporalRefinement/Rim.lean) give the rooted graph and tip invariants. [Latest](../lean/TemporalRefinement/Latest.lean) finds a last temporal event. [Detach](../lean/TemporalRefinement/Detach.lean) and [Peel](../lean/TemporalRefinement/Peel.lean) turn its parents into tips. [Splice](../lean/TemporalRefinement/Splice.lean) and [Choices](../lean/TemporalRefinement/Choices.lean) identify switching choices before and after that deletion. [Recovery](../lean/TemporalRefinement/Recovery.lean) proves the displayed-row equivalence for one event. [Necessity](../lean/TemporalRefinement/Necessity.lean) uses it to extract a play from any valid graph.
+- [Fresh](../lean/TemporalRefinement/Fresh.lean) allocates internal names. [Attach](../lean/TemporalRefinement/Attach.lean) validates growth and synchronized donor times. [Construction](../lean/TemporalRefinement/Construction.lean) proves `temporal_iff` and `written_witness`. [Projection](../lean/TemporalRefinement/Projection.lean) projects plays along a surjection, used by `shared_safe` for a shared sibling pair.
+
+## Paths and donor choices
+
+- [Lanes](../lean/TemporalRefinement/Lanes.lean) defines the label order, links, interval condition and charts. [Routes](../lean/TemporalRefinement/Routes.lean) and [Strips](../lean/TemporalRefinement/Strips.lean) prove path and restriction facts. [Anchors](../lean/TemporalRefinement/Anchors.lean) finds the witness links and proves the single-cut and interval properties. [Skeleton](../lean/TemporalRefinement/Skeleton.lean) bounds the sinks by five times the rank.
+- [Observed](../lean/TemporalRefinement/Observed.lean) computes the poset covers and chart. [Crossings](../lean/TemporalRefinement/Crossings.lean) bounds covers outside the witness paths. [Forced](../lean/TemporalRefinement/Forced.lean) charges lost links at the covers. [Clashes](../lean/TemporalRefinement/Clashes.lean) and [Impurity](../lean/TemporalRefinement/Impurity.lean) justify the deletion loops. [Chart](../lean/TemporalRefinement/Chart.lean) proves the chart invariant and size bound.
+- [Endpoint](../lean/TemporalRefinement/Endpoint.lean) moves a feasible first deletion near a side end. [Donors](../lean/TemporalRefinement/Donors.lean) specifies the sweep, finite menus of pieces and cheapest-cover choice. [Pieces](../lean/TemporalRefinement/Pieces.lean) proves the endpoint replacement and unique rise in an uncovered row. [Sweep](../lean/TemporalRefinement/Sweep.lean) proves success against a dominating assignment. [Patterns](../lean/TemporalRefinement/Patterns.lean) bounds trials and establishes a feasible continuation among the retained moves.
+
+## Search, optimality and charges
+
+- [Algorithm](../lean/TemporalRefinement/Algorithm.lean) defines all returned plans, iterative deepening, nodes and sweep fuel. [Search](../lean/TemporalRefinement/Search.lean) proves `rank_search` and `optimal_network`. [Cost](../lean/TemporalRefinement/Cost.lean) combines these in `rank_construction` and proves `total_le`.
+- [Exponent](../lean/TemporalRefinement/Exponent.lean) gives `total_power` for nodes plus fuel and `factor_power` for a polynomial overhead. [Resources](../lean/TemporalRefinement/Resources.lean) proves primitive recursiveness of the bounds and the bit-length estimate. Its one-tape corollaries use the explicit `Compiles` premise of [Tape](../lean/TemporalRefinement/Tape.lean).
+
+## Additional structure
+
+- [Switchings](../lean/TemporalRefinement/Switchings.lean) bounds actual switchings. [Clusters](../lean/TemporalRefinement/Clusters.lean) gives the laminar row size bound and rank-zero resolution of one row. [Certificates](../lean/TemporalRefinement/Certificates.lean) gives the finite list argument. [Binary](../lean/TemporalRefinement/Binary.lean) proves that each switching is fully resolved and specializes the negative-subprofile theorem to the full resolution lists.
+- [Markers](../lean/TemporalRefinement/Markers.lean) constructs common and per-row marker sets. [Search](../lean/TemporalRefinement/Search.lean) derives the bottom count and [Results](../lean/TemporalRefinement/Results.lean) bounds multifurcations by bottom count times path depth. [Fans](../lean/TemporalRefinement/Fans.lean) and [Arity](../lean/TemporalRefinement/Arity.lean) control fan sizes. [Locality](../lean/TemporalRefinement/Locality.lean) locates a first move close to small clusters. [Bounds](../lean/TemporalRefinement/Bounds.lean) and [Radius](../lean/TemporalRefinement/Radius.lean) control the union of possible siblings and bound this alternative branching rule.
+- [Star](../lean/TemporalRefinement/Star.lean) counts donor requirements in the abstract star family. [Hub](../lean/TemporalRefinement/Hub.lean) proves `star_optimum` and `star_binary_obstruction` on the concrete profile of single-cluster rows.

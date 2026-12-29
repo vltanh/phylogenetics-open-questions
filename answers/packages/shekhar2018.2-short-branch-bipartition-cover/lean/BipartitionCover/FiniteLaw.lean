@@ -5,6 +5,7 @@ namespace BipartitionCover
 open scoped BigOperators
 variable {Ω I : Type*} [Fintype Ω] [Fintype I] [DecidableEq I]
 
+omit [Fintype I] in
 lemma run_add (μ : FiniteLaw Ω) (hits : Ω → Finset I) (k : ℕ)
     (f g : Finset I → ℝ) (S : Finset I) :
     run μ hits k (fun R => f R + g R) S = run μ hits k f S + run μ hits k g S := by
@@ -12,6 +13,7 @@ lemma run_add (μ : FiniteLaw Ω) (hits : Ω → Finset I) (k : ℕ)
   | zero => rfl
   | succ k ih => simp only [run, ih, mul_add, Finset.sum_add_distrib]
 
+omit [Fintype I] in
 lemma run_smul (μ : FiniteLaw Ω) (hits : Ω → Finset I) (k : ℕ)
     (c : ℝ) (f : Finset I → ℝ) (S : Finset I) :
     run μ hits k (fun R => c * f R) S = c * run μ hits k f S := by
@@ -24,6 +26,7 @@ lemma run_smul (μ : FiniteLaw Ω) (hits : Ω → Finset I) (k : ℕ)
       intro x hx
       ring
 
+omit [Fintype I] in
 lemma run_nonneg (μ : FiniteLaw Ω) (hits : Ω → Finset I) (k : ℕ)
     (f : Finset I → ℝ) (hf : ∀ S, 0 ≤ f S) (S : Finset I) :
     0 ≤ run μ hits k f S := by
@@ -31,6 +34,7 @@ lemma run_nonneg (μ : FiniteLaw Ω) (hits : Ω → Finset I) (k : ℕ)
   | zero => exact hf S
   | succ k ih => exact Finset.sum_nonneg fun x _ => mul_nonneg (μ.nonneg x) (ih _)
 
+omit [Fintype I] in
 lemma run_mono (μ : FiniteLaw Ω) (hits : Ω → Finset I) (k : ℕ)
     (f g : Finset I → ℝ) (h : ∀ S, f S ≤ g S) (S : Finset I) :
     run μ hits k f S ≤ run μ hits k g S := by
@@ -39,6 +43,7 @@ lemma run_mono (μ : FiniteLaw Ω) (hits : Ω → Finset I) (k : ℕ)
   | succ k ih => exact Finset.sum_le_sum fun x _ =>
       mul_le_mul_of_nonneg_left (ih _) (μ.nonneg x)
 
+omit [Fintype I] in
 lemma run_sum {J : Type*} (μ : FiniteLaw Ω) (hits : Ω → Finset I) (k : ℕ)
     (T : Finset J) (f : J → Finset I → ℝ) (S : Finset I) :
     run μ hits k (fun R => ∑ j ∈ T, f j R) S = ∑ j ∈ T, run μ hits k (f j) S := by
@@ -49,6 +54,7 @@ lemma run_sum {J : Type*} (μ : FiniteLaw Ω) (hits : Ω → Finset I) (k : ℕ)
       simpa using this
   | @insert j T hj ih => simp only [Finset.sum_insert hj, run_add, ih]
 
+omit [Fintype I] in
 lemma run_mark (μ : FiniteLaw Ω) (hits : Ω → Finset I) (k : ℕ)
     (i : I) (S : Finset I) :
     run μ hits k (mark i) S = mark i S * (missingMass μ hits i)^k := by
@@ -59,16 +65,16 @@ lemma run_mark (μ : FiniteLaw Ω) (hits : Ω → Finset I) (k : ℕ)
       by_cases hi : i ∈ S
       · have hm : ∀ x, mark i (S \ hits x) = if i ∉ hits x then 1 else 0 := by
           intro x; simp [mark, Finset.mem_sdiff, hi]
-        simp only [hm, mark, if_pos hi, one_mul, pow_succ]
+        have hmark : mark i S = 1 := by simp [mark, hi]
+        simp only [hm, hmark, one_mul, pow_succ]
         unfold missingMass
         rw [Finset.mul_sum]
         apply Finset.sum_congr rfl
         intro x hx
         ring
-      · have hm : ∀ x, mark i (S \ hits x) = 0 := by
-          intro x; simp [mark, Finset.mem_sdiff, hi]
-        simp [hm, mark, hi]
+      · simp [mark, hi]
 
+omit [Fintype I] in
 lemma run_pair_mark (μ : FiniteLaw Ω) (hits : Ω → Finset I) (k : ℕ)
     (i j : I) (S : Finset I) :
     run μ hits k (fun R => mark i R * mark j R) S =
@@ -83,7 +89,9 @@ lemma run_pair_mark (μ : FiniteLaw Ω) (hits : Ω → Finset I) (k : ℕ)
           intro x
           by_cases hix : i ∈ hits x <;> by_cases hjx : j ∈ hits x <;>
             simp [mark, Finset.mem_sdiff, hi, hj, hix, hjx]
-        simp only [hm, mark, if_pos hi, if_pos hj, one_mul, pow_succ]
+        have hmarkI : mark i S = 1 := by simp [mark, hi]
+        have hmarkJ : mark j S = 1 := by simp [mark, hj]
+        simp only [hm, hmarkI, hmarkJ, one_mul, pow_succ]
         unfold jointMissingMass
         rw [Finset.mul_sum]
         apply Finset.sum_congr rfl
@@ -93,7 +101,7 @@ lemma run_pair_mark (μ : FiniteLaw Ω) (hits : Ω → Finset I) (k : ℕ)
 
 lemma card_eq_sum_mark (S : Finset I) : (S.card:ℝ) = ∑ i, mark i S := by
   classical
-  simp [mark, Finset.sum_ite]
+  simp [mark]
 
 /-- Exact first moment, with arbitrary dependence among targets within one locus. -/
 theorem first_moment_formula (μ : FiniteLaw Ω) (hits : Ω → Finset I) (k : ℕ) :
@@ -114,18 +122,24 @@ theorem second_moment_formula (μ : FiniteLaw Ω) (hits : Ω → Finset I) (k : 
   apply Finset.sum_congr rfl
   intro i hi
   rw [run_sum]
-  simp [run_pair_mark, mark]
+  apply Finset.sum_congr rfl
+  intro j hj
+  rw [run_pair_mark]
+  simp [mark]
 
+omit [Fintype I] in
 lemma missing_nonneg (μ : FiniteLaw Ω) (hits : Ω → Finset I) (i : I) :
     0 ≤ missingMass μ hits i := by
   unfold missingMass
   exact Finset.sum_nonneg fun x _ => mul_nonneg (μ.nonneg x) (by split <;> norm_num)
 
+omit [Fintype I] in
 lemma joint_missing_nonneg (μ : FiniteLaw Ω) (hits : Ω → Finset I) (i j : I) :
     0 ≤ jointMissingMass μ hits i j := by
   unfold jointMissingMass
   exact Finset.sum_nonneg fun x _ => mul_nonneg (μ.nonneg x) (by split <;> norm_num)
 
+omit [Fintype I] in
 lemma joint_missing_diag (μ : FiniteLaw Ω) (hits : Ω → Finset I) (i : I) :
     jointMissingMass μ hits i i = missingMass μ hits i := by
   simp [jointMissingMass, missingMass]
@@ -139,13 +153,11 @@ theorem cover_union_bound (μ : FiniteLaw Ω) (hits : Ω → Finset I) (k : ℕ)
   intro S
   by_cases hS : S = ∅
   · simp [failurePayoff, hS]
-  · have hc : 1 ≤ S.card := Finset.one_le_card.mpr (Finset.nonempty_iff_ne_empty.mpr hS)
-    simp only [failurePayoff, if_neg hS]
-    exact_mod_cast hc
+  · simp [failurePayoff, hS, Finset.ne_empty_iff_nonempty.mp hS]
 
 /-- Branch-length-independent cap once a per-target probability floor is supplied. -/
 theorem cover_uniform_bound (μ : FiniteLaw Ω) (hits : Ω → Finset I) (k : ℕ)
-    (ρ : ℝ) (hρ : 0 ≤ 1-ρ)
+    (ρ : ℝ) (_hρ : 0 ≤ 1-ρ)
     (hfloor : ∀ i, missingMass μ hits i ≤ 1-ρ) :
     failure μ hits k ≤ (Fintype.card I:ℝ) * (1-ρ)^k := by
   apply le_trans (cover_union_bound μ hits k)

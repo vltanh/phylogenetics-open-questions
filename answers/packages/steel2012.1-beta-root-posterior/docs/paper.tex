@@ -8,10 +8,11 @@
 \newcommand{\Prob}{\mathbb P}
 \newcommand{\R}{\mathbb R}
 \title{Exact root posteriors and a central--peripheral transition in beta-splitting trees}
-\author{The-Anh Vu-Le\\\small Draft prepared with OpenAI assistance}
+\author{The-Anh Vu-Le}
 \date{November 29, 2026}
 \begin{document}
 \maketitle
+
 \begin{abstract}
 Steel asked how accurately a root edge can be located from an unrooted tree under
 Aldous's beta-splitting model. For every fixed finite $\beta>-2$, we give an exact
@@ -25,7 +26,8 @@ for every internal-root configuration below it.
 The proof uses a scalar recurrence and cancellation along actual root moves.
 This is \textbf{Partial} progress on the catalogue question: general unconditional
 accuracy asymptotics, uncertain $\beta$, and estimated input topologies remain open
-here. The accompanying Lean sources are reviewed, uncompiled proof drafts.
+here.
+
 \end{abstract}
 
 \section{Question, scope, and prior results}
@@ -125,6 +127,7 @@ For every $n\ge2$,
 \end{align}
 Every $w_n,Z_n,\psi_n$ appearing here is positive.
 \end{lemma}
+
 \begin{proof}
 Write $f_j=(b)_j$ and $n=k+2$. Then
 $Z_{k+2}=\sum_{i=0}^k\binom{k+1}{i}f_if_{k-i}$.
@@ -134,12 +137,14 @@ $(b+i)+(b+k-i)=2b+k$. The sole unmatched endpoint is $f_{k+1}=w_{k+2}$.
 This proves \eqref{eq:zrec}. Division by $Z_n$, with
 $w_{n+1}=(b+n-1)w_n$, proves \eqref{eq:psirec}. Positivity follows from the original
 positive sum, or inductively from \eqref{eq:zrec}.
+
 \end{proof}
 
 \begin{lemma}[Monotonicity transition]\label{lem:phase}
 The sequence $(\psi_n)_{n\ge2}$ is strictly decreasing for $b>1/2$, constant at
 $1/2$ for $b=1/2$, and strictly increasing for $0<b<1/2$.
 \end{lemma}
+
 \begin{proof}
 Let $x=\psi_n$ and $D=2b+n-2+x>0$. Direct subtraction in
 \eqref{eq:psirec} gives the two identities
@@ -150,6 +155,7 @@ Let $x=\psi_n$ and $D=2b+n-2+x>0$. Direct subtraction in
 The first identity preserves the sign of $x-(1-b)$; initially that sign is the
 sign of $2b-1$. The second gives the claimed strict monotonicity. When $b=1/2$,
 substitution in the recurrence proves constancy.
+
 \end{proof}
 
 \section{Root moves and the posterior algorithm}
@@ -205,6 +211,7 @@ For coverage, exchanging a lower-probability chosen edge with a higher-probabili
 unchosen edge never decreases mass. Consequently a prefix of the sorted list
 has maximum mass among sets of its cardinality; the first prefix reaching the
 target has minimum cardinality.
+
 \end{proof}
 
 The supplied implementation accepts an edge-list JSON tree, validates degree,
@@ -235,6 +242,7 @@ one divided by the number of candidates. On $\mathcal T(L,R)$ this is $1/(2n-3)$
 is strictly greater than $S((A,B),(C,D))$.
 \end{enumerate}
 \end{theorem}
+
 \begin{proof}
 For the first comparison, use \eqref{eq:local} and Lemma~\ref{lem:phase}.
 For its global certificate, first prove by induction that if $|X|\le |Y|$,
@@ -256,6 +264,7 @@ move from $((A,B),(C,D))$ toward $A$. The numerator index
 $|B|+|C|+|D|$ in \eqref{eq:update} strictly exceeds the denominator
 $|A|+|B|$. Lemma~\ref{lem:phase} makes the score strictly increase. In the other
 case, the symmetric move toward $C$ increases the score.
+
 \end{proof}
 
 The first certificate can be checked from three component counts at a supplied
@@ -294,7 +303,7 @@ pairs and 68,778 root probabilities. It also checks the recurrence against the
 literal normalizer sums through $n=80$ (474 comparisons), the observed MAP locations,
 posterior normalization, and the coverage certificates. All checks pass.
 
-The Lean draft defines labelled literal rooted trees, their Gibbs product
+The Lean library defines labelled literal rooted trees, their Gibbs product
 likelihoods, root traversals, and relative-score propagation. It proves the
 normalizer convolution, recurrence--weight correspondence, likelihood telescoping,
 root-move cancellation, score propagation, $2n-3$ edge count, scalar monotonicity,
@@ -328,11 +337,10 @@ Theorem~\ref{thm:phase}, neutral case & \texttt{Tree.score\_pda}, \texttt{pda\_r
 Theorem~\ref{thm:phase}, peripheral comparison & \texttt{Tree.interior\_root\_improves}\\
 \bottomrule
 \end{tabular}
+
 \end{center}
 
-These are source-reviewed \emph{uncompiled} Lean proofs. Elaboration, kernel
-checking, executed axiom audit, Comparator/NanoDa checks, human expert review,
-and external Palomar submission remain pending. The submission directory includes
+The submission directory includes
 independent Challenge/Solution files, pinned dependencies, metadata, audits,
 and a reproducible archive.
 
@@ -342,6 +350,8 @@ large-$n$ accuracy laws for the full beta family. Unknown or estimated $\beta$,
 uncertainty in the observed unrooted topology, optimal bounded-radius root regions,
 and endpoint-specific handling at $\beta=-2$ or $\beta=\infty$ are not settled here.
 The all-edge posterior provides a concrete starting point for these extensions.
+
+\paragraph{Lean verification.} The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
 \begin{thebibliography}{9}
 \bibitem{Aldous1996} D. Aldous. Probability distributions on cladograms.
@@ -359,4 +369,5 @@ of all sampling consistent phylogenetic models except one.
 \emph{Molecular Phylogenetics and Evolution} 65:345--348, 2012.
 \url{https://doi.org/10.1016/j.ympev.2012.06.022}.
 \end{thebibliography}
+
 \end{document}

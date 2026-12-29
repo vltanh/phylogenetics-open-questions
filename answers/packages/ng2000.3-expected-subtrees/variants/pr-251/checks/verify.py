@@ -1,10 +1,5 @@
 #!/usr/bin/env python3
-"""Exact checks using ordinary nested binary trees, independently of Lean leaf words.
-
-No LP tolerance, random sampling, or theorem is used as a feasibility oracle.
-The finite-family check compares actual tree rank witnesses with all linear orders;
-it does not claim to enumerate all probability distributions.
-"""
+"""Check the reductions by literal tree restriction and exact rational arithmetic."""
 from functools import lru_cache
 from itertools import combinations, permutations
 from fractions import Fraction
@@ -95,7 +90,30 @@ def between(position, t):
     return position[i] < position[j] < position[k] or position[k] < position[j] < position[i]
 
 
+def tight_examples():
+    queries = [(0, 1, 3), (1, 0, 3), (1, 2, 3), (0, 1, 2), (2, 0, 1), (2, 1, 3)]
+    patterns = {}
+    for tree in trees(tuple(range(4))):
+        a = addresses(tree)
+        depths = tuple(lcp(a[x], a[3]) for x in range(3))
+        patterns[depths] = tree
+    for size, scale, sample in [
+        (5, 9, [(0, 0, 1), (0, 1, 2), (1, 0, 0), (1, 0, 0),
+                (1, 0, 1), (1, 2, 0), (1, 2, 0)]),
+        (6, 8, [(0, 0, 1), (0, 2, 1), (1, 0, 0), (1, 0, 1), (1, 2, 0)])
+    ]:
+        # Ranks record the order of divergence down the anchor path.
+        atoms = [patterns[p] for p in sample]
+        prob = [Fraction(sum(displays(t, q) for t in atoms), len(atoms)) for q in queries[:size]]
+        eps = Fraction(1, 2) - min(prob)
+        failed = sum(not between([(r[x], sign*x) for x in range(3)], (0, 1, 2))
+                     for r in sample for sign in (-1, 1))
+        assert Fraction(failed, 2*len(atoms)) == scale*eps
+        assert eps == Fraction(1, 2*len(atoms))
+
+
 def verify():
+    tight_examples()
     report = {"tree_counts": {}, "triple_restrictions": 0, "local_support_checks": 0}
     for size in range(3, 7):
         ts = trees(tuple(range(size)))
@@ -114,6 +132,15 @@ def verify():
                 assert displays(tree, (a, b, anchor)) == (rank[a] < rank[b])
             for t in permutations(range(anchor), 3):
                 i, j, k = t
+                queries = [(i, j, anchor), (j, i, anchor), (j, k, anchor), (i, j, k), (k, i, j)]
+                weighted = sum(w * displays(tree, q) for q, w in zip(queries, [2, 3, 2, 2, 3]))
+                assert weighted + int(not between(rank, t)) <= 6
+                a, b, c, e, f = [int(displays(tree, q)) for q in queries]
+                d = int(displays(tree, (k, j, anchor)))
+                errors = sum(not between({v: (rank[v], sign*v) for v in rank}, t)
+                             for sign in (-1, 1))
+                assert errors + 2*a + 4*b + 3*c + 4*e + 5*f <= 9
+                assert errors + a + 3*b + 3*c + d + 4*e + 4*f <= 8
                 if len({rank[i], rank[j], rank[k]}) != 3:
                     continue
                 first = int(displays(tree, (i, j, k)))
@@ -161,9 +188,9 @@ def verify():
             exact_pairs += 1
     report.update({"constraint_families": 4096, "satisfiable_families": yes,
                    "exact_two_tree_witnesses": exact_pairs, "arithmetic": "exact integers and fractions",
-                   "verification_boundary": "finite witness and local-inequality checks; no Lean compilation or LP claim"})
+                   "verification_boundary": "finite witness checks and local inequalities including tied depths"})
     print(json.dumps(report, indent=2))
-    Path(__file__).with_name("results.json").write_text(json.dumps(report, indent=2) + "\n")
+    assert json.loads(Path(__file__).with_name("results.json").read_text()) == json.loads(json.dumps(report))
 
 
 if __name__ == "__main__":

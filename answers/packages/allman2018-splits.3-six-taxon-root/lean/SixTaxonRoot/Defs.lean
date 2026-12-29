@@ -1,6 +1,6 @@
 module
 
-public import Mathlib.Data.Real.Basic
+public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.List.Range
 public import Mathlib.Data.List.Basic
 public import Mathlib.Algebra.BigOperators.Group.List.Basic
@@ -9,7 +9,7 @@ public import Mathlib.Algebra.BigOperators.Group.List.Basic
 `(((a,b):tx,(c,d):ty):tw,(e,f):tz)`. Taxon sets are the six-bit
 masks 1, 2, 4, 8, 16, 32. A state is the list of extant disjoint
 lineages. Each unordered pair merges with equal probability.
-No split-probability formula is assumed by these definitions. -/
+-/
 @[expose] public section
 
 namespace SixTaxonRoot

@@ -1,11 +1,11 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/v0.4.schema.json
 version: v0.4
 project:
-  name: Exact sequential quartet tests under within-locus dependence
-  description: 'Constructive partial answer to catalogue nanuq.3: three predictable pair-equality betting
-    processes yield a minimum cut-model e-value, exact bounded-stopping FDR under e-BH, and finite-horizon
-    familywise crossing control. Includes the concrete beta-count process and a one-locus obstruction.
-    All 22 targets passed the pinned build and sandboxed Lean and NanoDa replay.'
+  name: Simultaneous quartet tests under within-locus dependence
+  description: Directional tests give simultaneous confidence sets for the star and tree-like quartet models
+    under arbitrary dependence within loci. A nonnegative predictable bet controls false comparisons over
+    time. A fixed stake b and conditional frequency gap of at least 3b give miss probability at most (1−b²)ⁿ/δ
+    after n observations for 0 < b ≤ 1/2 and budget δ. Separate cut-model tests control the false discovery
+    rate at a common bounded stopping time and the familywise error of false non-cut seeds over repeated looks.
   authors:
   - The-Anh Vu-Le
   license: Apache-2.0
@@ -20,14 +20,16 @@ classification:
   - 62L10
   - 92D15
 sources:
-- title: Exact sequential quartet tests under within-locus dependence
+- title: Simultaneous quartet tests under within-locus dependence
   authors:
   - The-Anh Vu-Le
   type: original-proof
-  location: docs/paper.pdf
+  location: docs/paper.tex
   relationship: other
-  note: Accompanying finite specialization and proof draft; general betting and e-BH are established prior
-    art.
+  note: Lean proves conditional capital inequalities, finite stopping and crossing bounds, star and tree-ray
+    classification from strict comparisons, finite power by reciprocal wealth, exact cut counts and false
+    discovery control. The unlimited horizon limit, scale schedule, sorting implementation, numerical examples
+    and interpretation of gene-tree pruning are given in the paper.
 - title: 'NANUQ: a method for inferring species networks from gene trees under the coalescent model'
   authors:
   - Elizabeth S. Allman
@@ -38,7 +40,7 @@ sources:
   location: Algorithms for Molecular Biology 14 (2019), 24
   relationship: background
   author_endorsement: not-contacted
-  note: Original dependence question, page 18; catalogue nanuq.3.
+  note: Dependence question and the star and tree-like null models.
 - title: Assessing the fit of the multi-species network coalescent to multi-locus data
   authors:
   - Ruoyi Cai
@@ -48,7 +50,7 @@ sources:
   location: Bioinformatics 37 (2021), 634–641
   relationship: background
   author_endorsement: not-contacted
-  note: Earlier dependence correction for candidate-network goodness-of-fit, using simulation and approximation.
+  note: Candidate-network goodness-of-fit tests.
 - title: False discovery rate control with e-values
   authors:
   - Ruodu Wang
@@ -58,8 +60,7 @@ sources:
   location: JRSS B 84 (2022), 822–852
   relationship: background
   author_endorsement: not-contacted
-  note: The e-BH rule and arbitrary-dependence FDR principle are prior art, reproduced here as finite
-    proofs.
+  note: False discovery control for e-values under arbitrary dependence.
 - title: Test martingales, Bayes factors and p-values
   authors:
   - Glenn Shafer
@@ -71,7 +72,7 @@ sources:
   location: Statistical Science 26 (2011), 84–101
   relationship: background
   author_endorsement: not-contacted
-  note: Prior general theory of betting evidence and maximal probability bounds.
+  note: Betting evidence and maximal bounds.
 - title: Anytime-valid FDR control with the stopped e-BH procedure
   authors:
   - Hongjian Wang
@@ -82,12 +83,13 @@ sources:
   location: Statistics & Probability Letters 226 (2025), 110512
   relationship: background
   author_endorsement: not-contacted
-  note: Stopped e-BH and the common global filtration condition.
+  note: Stopped e-BH and the shared filtration.
 related_formalizations: []
 status:
-  scope: All numbered finite results of docs/paper.tex, using explicit finite whole-locus laws, finite
-    histories, and bounded stopping. Quartet labels are given as finite maps.
-    All 22 targets passed sandboxed default Lean and NanoDa replay.
+  scope: The tests use a fixed family of quartet label maps and histories of completed loci. False directions
+    must be conditional inequalities at every history. Independent loci with fixed quartet marginals meet
+    this assumption, and dependence between quartets within a locus is unrestricted. The guarantee concerns
+    testing. Network reconstruction and gene-tree estimation require additional model assumptions.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -183,123 +185,181 @@ status:
     file: lean/palomar/QuartetEvidence/Solution.lean
     sorry_count: 0
     comparator_config: lean/palomar/QuartetEvidence/comparator.json
+  - declaration: QuartetEvidenceChallenge.sign_coverage
+    file: lean/palomar/QuartetEvidence/Solution.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/QuartetEvidence/comparator.json
+  - declaration: QuartetEvidenceChallenge.sign_exact
+    file: lean/palomar/QuartetEvidence/Solution.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/QuartetEvidence/comparator.json
+  - declaration: QuartetEvidenceChallenge.directed_step
+    file: lean/palomar/QuartetEvidence/Solution.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/QuartetEvidence/comparator.json
+  - declaration: QuartetEvidenceChallenge.sign_family
+    file: lean/palomar/QuartetEvidence/Solution.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/QuartetEvidence/comparator.json
+  - declaration: QuartetEvidenceChallenge.inverse_factor
+    file: lean/palomar/QuartetEvidence/Solution.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/QuartetEvidence/comparator.json
+  - declaration: QuartetEvidenceChallenge.inverse_mean
+    file: lean/palomar/QuartetEvidence/Solution.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/QuartetEvidence/comparator.json
+  - declaration: QuartetEvidenceChallenge.inverse_decay
+    file: lean/palomar/QuartetEvidence/Solution.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/QuartetEvidence/comparator.json
+  - declaration: QuartetEvidenceChallenge.directed_power
+    file: lean/palomar/QuartetEvidence/Solution.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/QuartetEvidence/comparator.json
+  question_status: Claimed
+  result_status: Claimed
+  compiled: true
 automation:
   methods:
   - method: agent
-    models:
-    - GPT-6 Astra Pro
-    framework: OpenAI Codex
-    tool_setup: Parallel research agent; exact Python enumeration and rational recursion; Lean-source
-      and mathematical review; no Lean/Lake execution.
-    cost:
-      wall_time: not tracked
-      spend_usd: not tracked
-      hardware: local workspace
-    prompting_notes: Select tractable tree-of-blobs questions, strengthen soundly, match paper and Lean,
-      and prepare one question directory per PR.
-  notes: Agent-written draft with source review, followed by pinned builds,
-    enforcing dependency audit and sandboxed kernel replay.
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lean and Mathlib, declaration axiom audit, Comparator and independent tests.
+    prompting_notes: Separate the star, tree-like and cut models and check simultaneous false comparisons
+      and finite power.
+  notes: Challenge imports shared definitions. Solution imports the proof library.
 fidelity:
-  divergences: All numbered paper claims are represented by exact finite statements. Algorithmic sorting
-    is represented by its explicit self-consistency certificate and feasible threshold theorem. Standard
-    biological interpretation, implementation complexity, asymptotic power, and full network reconstruction
-    are outside the claims.
+  divergences: Lean proves conditional capital inequalities, finite stopping and crossing bounds, star and
+    tree-ray classification from strict comparisons, finite power by reciprocal wealth, exact cut counts and
+    false discovery control. The unlimited horizon limit, scale schedule, sorting implementation, numerical
+    examples and interpretation of gene-tree pruning are given in the paper.
 review:
-  status: agent-reviewed
+  status: AI reviewed and Lean verified
   reviewers:
-  - authoring agent
-  - root agent
-  notes: The dependency audit checked 151 local declarations. The sandboxed
-    Comparator accepted all 22 targets with the default Lean kernel and NanoDa.
+  - Automated mathematical review
+  notes: Exact enumeration tests simultaneous star errors on shared labels, reciprocal power and stopped e-BH.
+    The proof dependencies and target signatures match the manuscript statements.
 alignment:
   namespace: QuartetEvidenceChallenge
   statements:
-  - source: Proposition 2.1
+  - source: prop:factor
     lean: QuartetEvidenceChallenge.multiplier_average
     module: QuartetEvidence.Solution
-    status: verified
-  - source: Proposition 2.1
+    status: formalized
+  - source: prop:factor
     lean: QuartetEvidenceChallenge.multiplier_nonneg
     module: QuartetEvidence.Solution
-    status: verified
-  - source: Proposition 2.1
+    status: formalized
+  - source: prop:factor
     lean: QuartetEvidenceChallenge.beta_bet_bounds
     module: QuartetEvidence.Solution
-    status: verified
-  - source: Proposition 2.1
+    status: formalized
+  - source: prop:factor
     lean: QuartetEvidenceChallenge.beta_predictive_factors
     module: QuartetEvidence.Solution
-    status: verified
-  - source: Proposition 2.1
+    status: formalized
+  - source: prop:factor
     lean: QuartetEvidenceChallenge.pair_capital_zero
     module: QuartetEvidence.Solution
-    status: verified
-  - source: Proposition 2.1
+    status: formalized
+  - source: prop:factor
     lean: QuartetEvidenceChallenge.pair_capital_left
     module: QuartetEvidence.Solution
-    status: verified
-  - source: Proposition 2.1
+    status: formalized
+  - source: prop:factor
     lean: QuartetEvidenceChallenge.pair_capital_right
     module: QuartetEvidence.Solution
-    status: verified
-  - source: Proposition 2.1
+    status: formalized
+  - source: prop:factor
     lean: QuartetEvidenceChallenge.beta_strategy_bounds
     module: QuartetEvidence.Solution
-    status: verified
-  - source: Proposition 2.1
+    status: formalized
+  - source: prop:factor
     lean: QuartetEvidenceChallenge.beta_wealth_counts
     module: QuartetEvidence.Solution
-    status: verified
-  - source: Lemma 2.2
+    status: formalized
+  - source: lem:stop
     lean: QuartetEvidenceChallenge.stopped_capital_le
     module: QuartetEvidence.Solution
-    status: verified
-  - source: Theorem 2.3
+    status: formalized
+  - source: thm:evalue
     lean: QuartetEvidenceChallenge.axis_step
     module: QuartetEvidence.Solution
-    status: verified
-  - source: Theorem 2.3
+    status: formalized
+  - source: thm:evalue
     lean: QuartetEvidenceChallenge.cut_nonneg
     module: QuartetEvidence.Solution
-    status: verified
-  - source: Theorem 2.3
+    status: formalized
+  - source: thm:evalue
     lean: QuartetEvidenceChallenge.stopped_cut_evalue
     module: QuartetEvidence.Solution
-    status: verified
-  - source: Lemma 3.3
+    status: formalized
+  - source: lem:hit
     lean: QuartetEvidenceChallenge.hit_capital_bound
     module: QuartetEvidence.Solution
-    status: verified
-  - source: Theorem 3.4 (single quartet)
+    status: formalized
+  - source: thm:fwer
     lean: QuartetEvidenceChallenge.cut_crossing_bound
     module: QuartetEvidence.Solution
-    status: verified
-  - source: Theorem 3.4
+    status: formalized
+  - source: thm:fwer
     lean: QuartetEvidenceChallenge.familywise_crossing_bound
     module: QuartetEvidence.Solution
-    status: verified
-  - source: Proposition 3.1
+    status: formalized
+  - source: prop:sc
     lean: QuartetEvidenceChallenge.fdp_bound
     module: QuartetEvidence.Solution
-    status: verified
-  - source: Proposition 3.1
+    status: formalized
+  - source: prop:sc
     lean: QuartetEvidenceChallenge.threshold_selfconsistent
     module: QuartetEvidence.Solution
-    status: verified
-  - source: Theorem 3.2
+    status: formalized
+  - source: thm:fdr
     lean: QuartetEvidenceChallenge.stopped_fdr
     module: QuartetEvidence.Solution
-    status: verified
-  - source: Theorem 3.2
+    status: formalized
+  - source: thm:fdr
     lean: QuartetEvidenceChallenge.stopped_fdr_level
     module: QuartetEvidence.Solution
-    status: verified
-  - source: Proposition 4.1
+    status: formalized
+  - source: prop:one
     lean: QuartetEvidenceChallenge.universal_one_locus_iff
     module: QuartetEvidence.Solution
-    status: verified
-  - source: Proposition 4.2
+    status: formalized
+  - source: prop:bias
     lean: QuartetEvidenceChallenge.current_locus_selection_bias
     module: QuartetEvidence.Solution
-    status: verified
-acknowledgements: Lean 4, Mathlib, and the cited authors of the established statistical tools.
+    status: formalized
+  - source: thm:signs
+    lean: QuartetEvidenceChallenge.sign_coverage
+    module: QuartetEvidence.Solution
+    status: formalized
+  - source: thm:signs
+    lean: QuartetEvidenceChallenge.sign_exact
+    module: QuartetEvidence.Solution
+    status: formalized
+  - source: thm:directions
+    lean: QuartetEvidenceChallenge.directed_step
+    module: QuartetEvidence.Solution
+    status: formalized
+  - source: thm:directions
+    lean: QuartetEvidenceChallenge.sign_family
+    module: QuartetEvidence.Solution
+    status: formalized
+  - source: thm:power
+    lean: QuartetEvidenceChallenge.inverse_factor
+    module: QuartetEvidence.Solution
+    status: formalized
+  - source: thm:power
+    lean: QuartetEvidenceChallenge.inverse_mean
+    module: QuartetEvidence.Solution
+    status: formalized
+  - source: thm:power
+    lean: QuartetEvidenceChallenge.inverse_decay
+    module: QuartetEvidence.Solution
+    status: formalized
+  - source: thm:power
+    lean: QuartetEvidenceChallenge.directed_power
+    module: QuartetEvidence.Solution
+    status: formalized
+acknowledgements: Lean 4 and Mathlib

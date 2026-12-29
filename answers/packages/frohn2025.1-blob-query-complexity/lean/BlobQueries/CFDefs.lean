@@ -27,8 +27,8 @@ def exactCF (p : ConcordanceFactors) : Answer :=
   decodeEqualities (decide (p 0 = p 1)) (decide (p 0 = p 2))
     (decide (p 1 = p 2))
 
-/-- A conservative threshold decoder: precisely one close pair identifies the
-remaining split; ambiguous and fully separated patterns are unresolved. -/
+/-- The threshold decoder selects the remaining split when precisely one pair
+is close. It leaves ambiguous and fully separated patterns unresolved. -/
 def thresholdCF (threshold : ℝ) (p : ConcordanceFactors) : Answer :=
   decodeEqualities (decide (|p 0 - p 1| ≤ threshold))
     (decide (|p 0 - p 2| ≤ threshold))
@@ -39,7 +39,7 @@ def CFSeparated (margin : ℝ) (p : ConcordanceFactors) : Prop :=
   ∀ i j, p i ≠ p j → margin ≤ |p i - p j|
 
 /-- Event mass for a finite sample space. Normalized nonnegative weights give
-probabilities; the union bounds need only nonnegativity. -/
+probabilities. The union bounds need only nonnegativity. -/
 def eventMass {Ω : Type} [Fintype Ω] (weight : Ω → ℝ) (event : Ω → Bool) : ℝ :=
   ∑ ω, if event ω then weight ω else 0
 

@@ -1,11 +1,9 @@
-import Mathlib
+module
 
-/-!
-Definitions for the exact fixed-port compatibility problem motivated by SPRTA.
-`Walk` permits length zero. `Acyclic R` excludes an edge followed by a walk back,
-so it excludes precisely nonempty closed directed walks. No ranking assumption
-or assumed graph correspondence is used.
--/
+public import Mathlib.Algebra.Order.Ring.Rat
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+
+@[expose] public section
 
 namespace SprtaAugmentation
 

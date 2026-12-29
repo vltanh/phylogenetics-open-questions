@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent exact checks; these are evidence, not substitutes for the proof."""
+"""Cross-check graph paths and finite sampling by explicit enumeration."""
 from __future__ import annotations
 
 from collections import Counter

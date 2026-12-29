@@ -18,7 +18,8 @@ theorem hasDerivAt_gammaDistance {β x : ℝ} {L M₁ : ℝ → ℝ}
     HasDerivAt (gammaDistance β L) (gammaSlope β L M₁ x) x := by
   have he := ((h.log (ne_of_gt hL)).neg.div_const β).exp
   convert (he.sub_const 1).const_mul β using 1 <;>
-    simp only [gammaDistance, gammaSlope] <;>
+    first | rfl | simp only [gammaDistance, gammaSlope, Pi.neg_apply, Pi.mul_apply, Pi.add_apply, id_eq]
+  all_goals
     field_simp [hβ, ne_of_gt hL] <;> ring
 
 theorem hasDerivAt_gammaSlope {β x : ℝ} {L M₁ M₂ : ℝ → ℝ}
@@ -27,7 +28,8 @@ theorem hasDerivAt_gammaSlope {β x : ℝ} {L M₁ M₂ : ℝ → ℝ}
     HasDerivAt (gammaSlope β L M₁) (gammaCurvature β L M₁ M₂ x) x := by
   have he := ((h₀.log (ne_of_gt hL)).neg.div_const β).exp
   convert (he.mul h₁).div h₀ (ne_of_gt hL) using 1 <;>
-    simp only [gammaSlope, gammaCurvature] <;>
+    first | rfl | simp only [gammaSlope, gammaCurvature, Pi.neg_apply, Pi.mul_apply, Pi.add_apply, id_eq]
+  all_goals
     field_simp [hβ, ne_of_gt hL] <;> ring
 
 theorem gamma_second_derivative {β : ℝ} {L M₁ M₂ : ℝ → ℝ}
@@ -51,14 +53,16 @@ theorem twoLaplace_derivative (p a b t : ℝ) :
   have ha := (((hasDerivAt_id t).const_mul (-a)).exp).const_mul p
   have hb := (((hasDerivAt_id t).const_mul (-b)).exp).const_mul (1 - p)
   convert ha.add hb using 1 <;>
-    simp only [twoLaplace, twoMoment₁, slowMass, fastMass] <;> ring
+    first | rfl | simp only [twoLaplace, twoMoment₁, slowMass, fastMass, Pi.neg_apply, Pi.mul_apply, Pi.add_apply, id_eq]
+  all_goals ring
 
 theorem twoMoment₁_derivative (p a b t : ℝ) :
     HasDerivAt (twoMoment₁ p a b) (-twoMoment₂ p a b t) t := by
   have ha := ((((hasDerivAt_id t).const_mul (-a)).exp).const_mul p).const_mul a
   have hb := ((((hasDerivAt_id t).const_mul (-b)).exp).const_mul (1 - p)).const_mul b
   convert ha.add hb using 1 <;>
-    simp only [twoMoment₁, twoMoment₂, slowMass, fastMass] <;> ring
+    first | rfl | simp only [twoMoment₁, twoMoment₂, slowMass, fastMass, Pi.neg_apply, Pi.mul_apply, Pi.add_apply, id_eq]
+  all_goals ring
 
 theorem two_rate_numerator (a b β U V : ℝ) (hU : U ≠ 0) :
     (β + 1) * (a * U + b * V) ^ 2 - β * (U + V) * (a ^ 2 * U + b ^ 2 * V) =
@@ -101,7 +105,6 @@ theorem mass_ratio_eq_odds {p : ℝ} (hp : p ≠ 0) (a b t : ℝ) :
   have he := Real.exp_ne_zero (-a * t)
   rw [show -(b - a) * t = -b * t - (-a * t) by ring, Real.exp_sub]
   field_simp [hp, he]
-  ring
 
 theorem odds_pos {z₀ : ℝ} (hz : 0 < z₀) (δ t : ℝ) : 0 < odds z₀ δ t := by
   unfold odds
@@ -118,7 +121,7 @@ theorem odds_at_crossing {z₀ δ z : ℝ} (h₀ : 0 < z₀) (hδ : δ ≠ 0) (h
     odds z₀ δ (crossingTime z₀ δ z) = z := by
   unfold odds crossingTime
   have hr : 0 < z₀ / z := div_pos h₀ hz
-  rw [show -δ * (Real.log (z₀ / z) / δ) = -Real.log (z₀ / z) by field_simp [hδ]; ring]
+  rw [show -δ * (Real.log (z₀ / z) / δ) = -Real.log (z₀ / z) by field_simp [hδ]]
   rw [Real.exp_neg, Real.exp_log hr]
   field_simp [ne_of_gt h₀, ne_of_gt hz]
 

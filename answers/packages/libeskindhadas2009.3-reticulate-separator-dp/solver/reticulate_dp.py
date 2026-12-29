@@ -51,6 +51,9 @@ class Instance:
             raise ValueError('four nonnegative integer costs are required')
         if any(type(t) is not int or t < 1 for t in self.htime.values()):
             raise ValueError('host times must be positive integers')
+        for vertex, (lo, hi) in data.get('host_windows', {}).items():
+            if vertex not in self.htime or not lo <= self.htime[vertex] <= hi:
+                raise ValueError('host date outside its window')
         if len(set(self.edges)) != len(self.edges):
             raise ValueError('parallel duplicate host arcs are not supported')
         self.out = {v: [] for v in self.hnodes}
@@ -362,9 +365,6 @@ def improve_host_dates(data: dict[str, Any], steps: int) -> dict[str, Any]:
         for a, b in zip(movable, movable[1:]):
             candidate = json.loads(json.dumps(data))
             candidate['host_times'][a], candidate['host_times'][b] = inst.htime[b], inst.htime[a]
-            windows = candidate.get('host_windows', {})
-            if any(not lo <= candidate['host_times'][v] <= hi for v, (lo, hi) in windows.items()):
-                continue
             try:
                 result = evaluate(candidate)
             except ValueError:

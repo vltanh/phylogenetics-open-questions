@@ -1,11 +1,16 @@
-import CorrelatedToB.Routing
+module
+
+public import CorrelatedToB.Routing
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Tactic.FieldSimp
+
+@[expose] public noncomputable section
 
 namespace CorrelatedToB
 
 variable {σ : Type*}
 
-/-- Disjoint mergers of the four original labels determine the same unrooted
-quartet, the finite combinatorial fact used in the processing-order proof. -/
+/-- `lem:program` Disjoint pairs give the same quartet. -/
 theorem complementary_mergers (a b c d : Fin 4) (h : Distinct4 a b c d) :
     pairTopology a b = pairTopology c d := by
   fin_cases a <;> fin_cases b <;> fin_cases c <;> fin_cases d <;>
@@ -15,13 +20,10 @@ theorem eval_drawPoly (θ : σ → ℝ) (a : σ) (ρ : ℝ) (c₀ c₁ : ℕ)
     (b : Bool) :
     MvPolynomial.eval θ (drawPoly a ρ c₀ c₁ b) = draw (θ a) ρ c₀ c₁ b := by
   by_cases hc : c₀ = 0 ∧ c₁ = 0
-  · have hz : c₀ + c₁ = 0 := by omega
-    cases b <;> simp [drawPoly, draw, base, hc, hz]
-  · have hz : c₀ + c₁ ≠ 0 := by omega
-    cases b <;> simp [drawPoly, draw, base, hc, hz, div_eq_mul_inv, mul_comm, mul_left_comm, mul_assoc]
+  · cases b <;> simp [drawPoly, draw, base, hc]
+  · cases b <;> simp [drawPoly, draw, base, hc, div_eq_mul_inv, mul_comm]
 
-/-- Every finite routing/first-merger program has its explicitly constructed
-polynomial, with arbitrary fixed real correlations as coefficients. -/
+/-- `lem:program` Evaluating the constructed polynomial computes the program value. -/
 theorem program_polynomial (P : Program σ) (θ : σ → ℝ) :
     MvPolynomial.eval θ (polynomial P) = value θ P := by
   induction P with
@@ -44,8 +46,7 @@ theorem convex_unit (p x y : ℝ) (hp : UnitInterval p)
   · nlinarith [mul_nonneg hp.1 (sub_nonneg.mpr hx.2),
       mul_nonneg (sub_nonneg.mpr hp.2) (sub_nonneg.mpr hy.2)]
 
-/-- Normalization and nonnegativity are consequences of the concrete local
-operations; an unrolled program cannot manufacture probabilities outside [0,1]. -/
+/-- `lem:program` Valid programs map stochastic parameters to the unit interval. -/
 theorem program_unitInterval (P : Program σ) (hP : Valid P)
     (θ : σ → ℝ) (hθ : ∀ a, UnitInterval (θ a)) : UnitInterval (value θ P) := by
   revert hP
@@ -64,7 +65,7 @@ theorem program_unitInterval (P : Program σ) (hP : Valid P)
       intro hP
       obtain ⟨hS, hM⟩ := hP
       by_cases hk : k.choose 2 = 0
-      · simpa only [value, hk, if_true] using ihS hS
+      · simpa only [value, hk, ↓reduceIte] using ihS hS
       · have hn : (0 : ℝ) < (k.choose 2 : ℝ) := by
           exact_mod_cast Nat.pos_of_ne_zero hk
         have hp : UnitInterval ((θ a) ^ (k.choose 2)) :=
@@ -82,7 +83,7 @@ theorem program_unitInterval (P : Program σ) (hP : Valid P)
           · exact (div_le_one hn).mpr hs1
         have hconv := convex_unit ((θ a) ^ (k.choose 2)) (value θ survive)
           ((∑ j, value θ (merge j)) / (k.choose 2 : ℝ)) hp (ihS hS) ha
-        simpa only [value, hk, if_false, div_eq_mul_inv, mul_assoc,
+        simpa only [value, hk, ↓reduceIte, div_eq_mul_inv, mul_assoc,
           mul_left_comm, mul_comm] using hconv
   | mixture m weight branch ih =>
       intro hP
@@ -95,14 +96,13 @@ theorem program_unitInterval (P : Program σ) (hP : Valid P)
             (fun j _ => mul_le_mul_of_nonneg_left (ih j (hb j)).2 (hw j))
           _ = 1 := by simpa using hs
 
-/-- With a single routing lineage the correlation disappears from the program. -/
+/-- `lem:program` A fresh single draw gives an affine interpolation. -/
 theorem one_lineage_program (a : σ) (ρ : ℝ) (L R : Program σ) (θ : σ → ℝ) :
     value θ (.route a ρ 0 0 L R) =
       (1 - θ a) * value θ L + θ a * value θ R := by
   simp [value, draw, base]
 
-/-- The absorbing first-merger operation has total mass one. This identity
-also applies with 0 or 1 lineages, for which there are no merger branches. -/
+/-- `lem:program` The first merger and survival alternatives sum to one. -/
 theorem first_merger_mass (x : ℝ) (k : ℕ) :
     (if k.choose 2 = 0 then 1 else
       x ^ (k.choose 2) + (1 - x ^ (k.choose 2)) / (k.choose 2 : ℝ) *
@@ -110,7 +110,7 @@ theorem first_merger_mass (x : ℝ) (k : ℕ) :
   by_cases hk : k.choose 2 = 0
   · simp [hk]
   · have hr : (k.choose 2 : ℝ) ≠ 0 := by exact_mod_cast hk
-    simp only [hk, if_false]
+    simp only [hk, ↓reduceIte]
     simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin,
       nsmul_eq_mul, mul_one]
     field_simp [hr]

@@ -1,21 +1,11 @@
-import StarVariance.SeriesDefs
+module
 
+public import StarVariance.SeriesDefs
+
+@[expose] public section
 namespace StarVariance
 
-/-!
-Conditional analytic certificate for the paper's Gaussian bridge.
-
-Klaassen and Wellner (1997), Section 6, equations (6.84), (6.88), and
-(6.93), give the Hermite normalization and covariance expansion:
-https://sites.stat.washington.edu/jaw/JAW-papers/jaw-klaassen-97Berntxt.pdf
-
-The Gaussian-to-Hermite identification is an explicit `HasSum` assumption below;
-it is not an axiom, and no covariance monotonicity is assumed. For a radial tail
-at threshold c, the analytic coefficient calculation is
-  E[1_{X^2+Y^2>c} (X^2-1)] = (c/2) exp(-c/2).
-That calculation is likewise displayed as a coefficient hypothesis in the final
-certificate, rather than claimed as a formalized Gaussian integral.
--/
+/-! Comparison of convergent Hermite expansions in the normalization of Klaassen and Wellner (1997), Section 6. -/
 
 theorem hermiteTerm_nonneg (a : ℕ → ℝ) (rho : ℝ) (hrho : 0 ≤ rho) (k : ℕ) :
     0 ≤ hermiteTerm a rho k := by
@@ -60,9 +50,7 @@ theorem hermite_series_strict (a : ℕ → ℝ) {s r Cs Cr : ℝ}
   have hgap := hermite_series_gap a hs hsr.le hS hR
   linarith
 
-/-- Conditional radial-tail certificate. The hypotheses expose both the standard
-    Hermite expansion and the elementary Gaussian coefficient evaluation.
-    There is no assumed monotonicity, comparison conclusion, or new axiom. -/
+/-- The first coefficient gives a strict quantitative gap for the specified radial expansions. -/
 theorem radial_tail_certificate (a : ℕ → ℝ) {c s r Cs Cr : ℝ}
     (hc : 0 < c) (hs : 0 ≤ s) (hsr : s < r)
     (ha : a 0 = (c / 2) * Real.exp (-c / 2))

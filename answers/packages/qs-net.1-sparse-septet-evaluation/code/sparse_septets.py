@@ -17,7 +17,7 @@ import sys
 
 
 def key(left, right):
-    """Unordered split with increasing sides; each side has three taxa."""
+    """Unordered split with increasing sides. Each side has three taxa."""
     a, b = tuple(sorted(left)), tuple(sorted(right))
     if len(a) != 3 or len(b) != 3 or len(set(a + b)) != 6:
         raise ValueError("a sextet needs six distinct taxa in two triples")
@@ -77,7 +77,7 @@ def sparse_septets(taxa, weights):
     Each active seven-set is processed exactly once, owned by its
     lexicographically least nonzero six-taxon support. No seven-set table
     or global candidate set is stored. Dictionary operations are expected
-    O(1); each sextet/septet key has bounded length.
+    O(1). Each sextet/septet key has bounded length.
     """
     taxa = tuple(taxa)
     if len(set(taxa)) != len(taxa):
@@ -109,24 +109,22 @@ def sparse_septets(taxa, weights):
 
 
 def alignment_sextets(sequences):
-    """Literal integer 3|3 site counts; small-input reference initializer."""
-    taxa = tuple(sorted(sequences))
+    """Integer site counts by pairs of distinct states in each column."""
+    taxa = tuple(sequences)
     lengths = {len(sequences[t]) for t in taxa}
-    if len(lengths) != 1 or not lengths or next(iter(lengths)) == 0:
+    if len(lengths) != 1 or next(iter(lengths)) == 0:
         raise ValueError("nonempty equal-length sequences required")
-    result = {}
-    for six in combinations(taxa, 6):
-        for left in combinations(six, 3):
-            if six[0] not in left:
-                continue
-            right = tuple(t for t in six if t not in left)
-            count = sum(len({sequences[t][j] for t in left}) == 1
-                        and len({sequences[t][j] for t in right}) == 1
-                        and sequences[left[0]][j] != sequences[right[0]][j]
-                        for j in range(next(iter(lengths))))
-            if count:
-                result[key(left, right)] = count
-    return result
+    counts = Counter()
+    for j in range(next(iter(lengths))):
+        groups = {}
+        for t in taxa:
+            groups.setdefault(sequences[t][j], []).append(t)
+        large = [group for group in groups.values() if len(group) >= 3]
+        for first, second in combinations(large, 2):
+            for a in combinations(first, 3):
+                for b in combinations(second, 3):
+                    counts[key(a, b)] += 1
+    return dict(counts)
 
 
 def main():

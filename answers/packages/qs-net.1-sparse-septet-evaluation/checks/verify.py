@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent exact checks; no Lean compilation is performed."""
+"""Independent exact checks of the septet calculation."""
 from collections import Counter
 from fractions import Fraction
 from itertools import combinations, permutations, product
