@@ -1,0 +1,4 @@
+module
+public import CompartmentProfiles.BlockDefs
+public import CompartmentProfiles.ReferenceDefs
+public import CompartmentProfiles.FitchDefs

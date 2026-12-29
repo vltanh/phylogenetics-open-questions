@@ -1,0 +1,390 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=27mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable,hyperref,microtype}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\B}{B_2}
+\title{Exact finite-size variances of the $B_2$ index\\under the Yule and uniform models}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give finite-size formulas for the variance of Shao and Sokal's $B_2$ index
+under both standard random binary phylogenetic tree models. For the Yule model,
+the answer is $2-2\binom{2n-2}{n-1}/4^{n-1}-H_{n-1}^{(2)}$.
+A direct leaf-growth argument obtains this expression by tracking the sum of
+squared root-to-leaf probabilities. For the uniform, or PDA, model, we give a
+single finite Catalan sum and a first-order recurrence requiring a constant number
+of rational registers. This addresses the finite-variance question recorded in
+Chapter 11 of Fischer et al.'s survey. Both variances increase strictly from three leaves onward. Yule has the
+larger variance on four and five leaves. The uniform labelled-tree law
+has the larger variance at every size from six leaves onward.
+The accompanying Lean proofs start from finite tree distributions.
+\end{abstract}
+
+\section{Problem, prior work, and formulas}
+
+For a rooted binary tree $T$, let $d(\ell)$ be the depth of a leaf $\ell$ and put
+$p_\ell=2^{-d(\ell)}$. We use logarithms to base two and write
+\[
+ \B(T)=-\sum_{\ell}p_\ell\log_2p_\ell
+       =\sum_{\ell}d(\ell)2^{-d(\ell)}.
+\]
+Thus $\B$ is zero on the one-leaf tree and satisfies
+\begin{equation}\label{eq:entropy}
+ \B((T_1,T_2))=1+\frac{\B(T_1)+\B(T_2)}2.
+\end{equation}
+The statistic was introduced by Shao and Sokal~\cite{shao}. Bienvenu, Cardona,
+and Scornavacca~\cite{bienvenu} studied it for trees and networks, proved the
+means below, and obtained the limiting variances $2-\pi^2/6$ and $4/9$.
+Their Theorem 3.4 gives general Markov-branching moment recursions. The
+first-order recurrence in the proof of their Theorem 3.7
+gives a finite weighted sum for the Yule variance. In the notation
+$p_n=(2n-1)!!/(2n)!!$, divide the recurrence
+$w_{n+1}=(p_n/p_{n-1})w_n+\beta_n$ by $p_n$ and telescope from
+$w_2=0$. This gives $w_n=p_{n-1}\sum_{k=2}^{n-1}\beta_k/p_k$.
+The central-binomial formula below simplifies the Yule calculation.
+The PDA expression and comparison address the finite-variance question
+in Fischer et al.~\cite[Chapter 11]{survey}.
+
+Let
+\[
+ H_m^{(r)}=\sum_{j=1}^m j^{-r},\qquad
+ c_m=4^{-m}\binom{2m}{m},\qquad
+ C_m=\frac1{m+1}\binom{2m}{m}.
+\]
+Empty sums are zero. The Yule model starts with a single leaf and repeatedly
+chooses a leaf uniformly and replaces it by a cherry. The PDA model is the
+uniform law on rooted binary trees with a fixed set of $n$ distinct leaf labels.
+We use its equivalent uniform plane-tree representation in Section 3.
+
+\begin{theorem}[Yule variance]\label{thm:yule}
+For a Yule tree $T_n$ with $n\geq1$ leaves,
+\begin{equation}\label{eq:yule}
+ \Var\B(T_n)=2-2c_{n-1}-H_{n-1}^{(2)}.
+\end{equation}
+The associated mean is $\E\B(T_n)=H_{n-1}^{(1)}$.
+\end{theorem}
+
+Define the nonrecursive Catalan sum
+\begin{equation}\label{eq:D}
+ D_n=\left(-\frac12\right)^n+
+       \sum_{j=1}^n\left(-\frac12\right)^{n-j}C_{j-1}
+       \qquad(n\geq0).
+\end{equation}
+In particular $D_0=1$ and $D_n=C_{n-1}-D_{n-1}/2$ for $n\geq1$.
+
+\begin{theorem}[PDA variance]\label{thm:pda}
+For a PDA tree $U_n$ with $n\geq1$ leaves,
+\begin{equation}\label{eq:pda}
+ \Var\B(U_n)=
+ \frac{2(2n-1)(n^2+3n+8)}{(n+1)^2(n+2)}
+       -\frac{4D_n}{C_{n-1}}.
+\end{equation}
+The associated mean is $\E\B(U_n)=3(n-1)/(n+1)$.
+\end{theorem}
+
+\begin{corollary}[Scalar recurrence]\label{cor:rec}
+Writing $v_n=\Var\B(U_n)$, we have $v_1=0$ and, for every $n\geq2$,
+\begin{equation}\label{eq:scalar}
+ v_n=\frac{(n-3)(n-2)^2(n-1)}{2n(n+1)^2(n+2)}
+      -\frac{n}{4(2n-3)}v_{n-1}.
+\end{equation}
+\end{corollary}
+\begin{proof}
+Divide the recurrence for $D_n$ by $C_{n-1}$ and use
+$C_{n-1}/C_{n-2}=2(2n-3)/n$. Substituting Equation~\eqref{eq:pda} at $n$ and
+$n-1$ and simplifying gives Equation~\eqref{eq:scalar}. The formula at $n=1$
+gives zero. It also gives zero at $n=2,3$, as required because all binary trees
+with those numbers of leaves have the same $B_2$ value.
+\end{proof}
+
+\section{Leaf growth and the Yule formula}
+
+For a deterministic binary tree, put $Q(T)=\sum_\ell p_\ell^2$.
+If a cherry is grafted at leaf $\ell$, its mass $p=p_\ell$ is replaced by
+two masses $p/2$. Consequently
+\[
+ \Delta\B=p,\qquad \Delta Q=-p^2/2.
+\]
+The following summed version is what the Lean proof establishes directly by
+structural induction on the tree. It retains multiplicities when distinct leaf
+choices produce identical plane shapes.
+
+\begin{lemma}[One-step tree identities]\label{lem:growth}
+Let $\mathcal G(T)$ be the list of trees obtained by grafting a cherry at each
+of the $n$ leaves of $T$, once per leaf. Writing $h=\B(T)$ and $q=Q(T)$,
+\begin{align*}
+ |\mathcal G(T)|&=n,\\
+ \sum_{S\in\mathcal G(T)}\B(S)&=nh+1,\\
+ \sum_{S\in\mathcal G(T)}Q(S)&=(n-\tfrac12)q,\\
+ \sum_{S\in\mathcal G(T)}\B(S)^2&=nh^2+2h+q.
+\end{align*}
+Every member of the list has $n+1$ leaves.
+\end{lemma}
+\begin{proof}
+Use $\sum_\ell p_\ell=1$, the two increment identities, and
+$(h+p_\ell)^2=h^2+2hp_\ell+p_\ell^2$.
+Equivalently, the leaf case is immediate and the fork case follows from
+Equation~\eqref{eq:entropy} and $Q((A,B))=(Q(A)+Q(B))/4$.
+The latter is the structural proof used in Lean.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:yule}]
+Let $q_n=\E Q(T_n)$, $\mu_n=\E\B(T_n)$, and $w_n=\Var\B(T_n)$.
+Divide the three sums of Lemma~\ref{lem:growth} by $n$ and take expectations.
+The resulting identities are
+\begin{align*}
+ \mu_{n+1}&=\mu_n+1/n,\\
+ q_{n+1}&=(1-1/(2n))q_n,\\
+ w_{n+1}&=w_n+q_n/n-1/n^2.
+\end{align*}
+For the last identity, subtract $(\mu_n+1/n)^2$ from the second raw moment.
+The mixed term cancels. Since $\mu_1=w_1=0$ and $q_1=1$, the central-binomial
+recurrence gives $q_n=c_{n-1}$. Finally,
+\[
+ \frac{c_{n-1}}n=2(c_{n-1}-c_n),
+\]
+so the variance increments telescope to Equation~\eqref{eq:yule}.
+The mean recursion gives the harmonic sum for the mean.
+\end{proof}
+
+\section{Plane trees and the PDA formula}
+
+Let $\mathcal P_m$ be the plane rooted binary trees with $m$ internal vertices
+and hence $m+1$ leaves. The leaf forms $\mathcal P_0$, and the root decomposition
+for $m+1$ internal vertices is the disjoint union
+\[
+ \mathcal P_{m+1}=\coprod_{i=0}^m \mathcal P_i\times\mathcal P_{m-i}.
+\]
+Here the pair is sent to its ordered fork.
+
+\begin{lemma}[Enumeration and source-model bridge]\label{lem:plane}
+The root-decomposition list enumerates each member of $\mathcal P_m$ exactly
+once and has cardinality $C_m$. Under its uniform law, the split into $i$ and
+$m-i$ internal vertices has probability $C_iC_{m-i}/C_{m+1}$, and, conditional
+on that split, the two branches are independent uniform plane trees.
+\end{lemma}
+\begin{proof}
+Every non-leaf has a unique ordered pair of child trees and a unique number of
+internal vertices in its left branch. Induction proves completeness and the
+absence of repetitions. The same decomposition gives the Catalan recurrence
+$C_0=1$, $C_{m+1}=\sum_{i=0}^mC_iC_{m-i}$. Uniform counting gives the stated
+product law. \end{proof}
+
+The split kernel for the PDA law in leaf notation is
+\[
+ \frac{C_{k-1}C_{n-k-1}}{C_{n-1}}
+ =\frac12\binom nk
+   \frac{(2k-3)!!(2(n-k)-3)!!}{(2n-3)!!},\qquad 1\leq k<n,
+\]
+by the factorial formulas for Catalan numbers and double factorials, with
+$(-1)!!=1$. The right side is Definition 3.8 of~\cite{bienvenu}.
+Assign the distinct leaf labels uniformly to a uniform plane tree. Each unordered labelled tree has exactly $2^{n-1}$ planar orientations.
+Forgetting orientation therefore gives the uniform labelled law. Equation
+\eqref{eq:entropy} is invariant under exchanging the children.
+
+Use formal power series over $\mathbb Q$ and define
+\begin{align*}
+ C(z)&=\sum_{m\geq0}C_mz^m,& B(z)&=zC(z),\\
+ A(z)&=\sum_{m\geq0}\sum_{T\in\mathcal P_m}\B(T)z^m,&
+ S(z)&=\sum_{m\geq0}\sum_{T\in\mathcal P_m}\B(T)^2z^m,\\
+ D(z)&=\sum_{m\geq0}D_mz^m.
+\end{align*}
+
+\begin{proposition}[Exact moment generating series]\label{prop:series}
+These series satisfy
+\begin{align}
+ C&=1+zC^2, & (1-B)C&=1,\label{eq:cseries}\\
+ A&=C^2-C,\label{eq:aseries}\\
+ (2-B)D&=2,& (2+z)D&=2+2B,\label{eq:dseries}\\
+ zS&=B+4-C+C^2-4D.\label{eq:sseries}
+\end{align}
+Consequently, for every $m\geq0$,
+\begin{align*}
+ \sum_{T\in\mathcal P_m}\B(T)&=C_{m+1}-C_m,\\
+ \sum_{T\in\mathcal P_m}\B(T)^2
+   &=C_m-C_{m+1}+C_{m+2}-4D_{m+1}.
+\end{align*}
+\end{proposition}
+\begin{proof}
+Lemma~\ref{lem:plane} and the root entropy formula give
+\[
+ A=z(C^2+CA),\qquad
+ S=z\bigl(C^2+2CA+(CS+A^2)/2\bigr).
+\]
+The square formula comes from expanding
+$(1+(h_1+h_2)/2)^2$ before summing over the two branches.
+
+The Catalan equation gives $(1-B)C=1$ and $z=B-B^2$. Multiplying the first-moment
+equation by $C$ yields $A=C^2-C$. The recurrence following Equation~\eqref{eq:D}
+gives $(2+z)D=2+2B$. Since $2+z=(2-B)(1+B)$ and $1+B$ has constant coefficient
+one, this implies $(2-B)D=2$.
+
+For an explicit check of the second-moment simplification, put
+$E=B+4-C+C^2-4D$. After substituting $A=C^2-C$, the raw second-moment equation
+becomes
+\[
+ (2-B)zS=B^2(C^2+2C-1).
+\]
+Its difference from $(2-B)E$ vanishes by the identity
+\[
+ (BC+2B+2C)((1-B)C-1)-4((2-B)D-2)=0.
+\]
+Cancel $2-B$, whose constant coefficient is two. This proves
+Equation~\eqref{eq:sseries}. Extracting coefficients and using
+$[z^m]C^2=C_{m+1}$ proves both displayed sums. The recurrence for $D_m$
+unrolls to Equation~\eqref{eq:D}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:pda}]
+Set $m=n-1$ in Proposition~\ref{prop:series}, divide by $C_{n-1}$, and subtract
+the square of the mean. The ratio
+\[
+ \frac{C_{r+1}}{C_r}=\frac{2(2r+1)}{r+2}
+\]
+first gives $\E\B(U_n)=C_n/C_{n-1}-1=3(n-1)/(n+1)$ and then gives
+\[
+ \Var\B(U_n)=1-\frac{C_n}{C_{n-1}}+\frac{C_{n+1}}{C_{n-1}}
+      -\frac{4D_n}{C_{n-1}}-\frac{9(n-1)^2}{(n+1)^2}.
+\]
+Combining the rational terms yields Equation~\eqref{eq:pda}.
+\end{proof}
+
+\section{Which model has larger variance?}
+
+\begin{theorem}\label{thm:compare}
+Write $w_n$ and $v_n$ for the Yule and PDA variances on $n$ leaves.
+They vanish for $n\le3$. Both increase strictly from $n=3$ onward.
+The inequalities are $v_n<w_n$ for $n=4,5$ and $w_n<v_n$ for every
+$n\ge6$.
+\end{theorem}
+\begin{proof}
+Write Equation~\eqref{eq:scalar} as $v_n=a_n-b_nv_{n-1}$, where
+\[
+ a_n=\frac{(n-3)(n-2)^2(n-1)}{2n(n+1)^2(n+2)},\qquad
+ b_n=\frac{n}{4(2n-3)} .
+\]
+The recurrence gives $0\le v_n\le a_n<1/2$ for $n\ge3$.
+Indeed $v_3=a_3=0$, and $a_n-b_na_{n-1}>0$ for $n\ge4$.
+For this inequality, set $n=k+4$ and multiply by the positive
+denominator $8(k+3)(k+5)^2(k+6)(2k+5)$. The numerator is
+$(k+1)(k+2)(7k^3+44k^2+111k+90)$.
+
+\paragraph{Crossing.}
+For $n\ge6$ we have
+\[
+ c_{n-1}\ge \frac{63}{256}\frac{11}{n+5},\qquad
+ H_{n-1}^{(2)}\ge \frac{5269}{3600}+\frac16-\frac1n .
+\]
+Both bounds start with equality. For the first, use
+$c_n/c_{n-1}=1-1/(2n)\ge(n+5)/(n+6)$. For the second, sum
+$1/j^2\ge1/j-1/(j+1)$ from $6$ to $n-1$.
+Substituting in Equation~\eqref{eq:yule} gives an upper bound $u_n$
+on $w_n$. The lower bound $a_n-b_na_{n-1}$ on $v_n$ exceeds $u_n$.
+In fact for $k=n-6$, multiplying the difference by
+$28800(k+5)(k+6)(k+7)^2(k+8)(k+11)(2k+9)$ gives
+\begin{align*}
+ &3904k^7+135794k^6+1808551k^5+12727847k^4\\
+ &\quad+53406403k^3+134807423k^2+176975886k+68975280>0 .
+\end{align*}
+The initial comparisons follow from the values in the table below.
+
+\paragraph{Strict increase.}
+For $n\ge3$, $c_{n-1}>1/n$ by induction from $c_2=3/8$, using
+$1-1/(2n)>n/(n+1)$. Thus $w_{n+1}-w_n=c_{n-1}/n-1/n^2>0$.
+Put $d_n=v_n-v_{n-1}$ and $e_n=a_n-a_{n-1}+(b_{n-1}-b_n)/2$.
+We show $0<d_n\le e_n$ by induction from $d_4=1/100$.
+Subtracting successive recurrences gives
+\[
+ d_{n+1}=a_{n+1}-a_n-b_{n+1}d_n+(b_n-b_{n+1})v_{n-1}.
+\]
+Since $b_n$ decreases and $0\le v_{n-1}<1/2$, the upper bound follows.
+For the lower bound, $a_{n+1}-a_n-b_{n+1}e_n>0$.
+With $k=n-4$ its denominator is
+$32(k+3)(k+4)^2(k+5)^2(k+6)^2(k+7)(2k+3)(2k+5)(2k+7)$.
+The coefficients of the numerator divided by nine, in descending
+order, are
+\begin{gather*}
+149,\ 4017,\ 47302,\ 320170,\ 1374813,\ 3880449,\\
+7166760,\ 8270564,\ 5311776,\ 1391040 .
+\end{gather*}
+This proves strict increase.
+\end{proof}
+
+\section{Computation and verification}
+
+For the Yule formula, update $c_m=c_{m-1}(1-1/(2m))$ and the second harmonic
+sum. For the PDA formula, Equation~\eqref{eq:scalar} directly updates the
+variance. In either model, all answers through $n$ need $O(n)$ rational arithmetic
+operations and a constant number of rational registers. Numerator and denominator bit lengths grow with $n$.
+The multiplier of the previous PDA variance has absolute value
+$n/(4(2n-3))\leq1/2$ for $n\geq2$, so errors in a previous value are contracted
+by an exact subsequent update.
+
+\begin{center}
+\begin{tabular}{rcc}
+\toprule
+$n$ & Yule variance & PDA variance\\
+\midrule
+1, 2, 3 & $0$ & $0$\\
+4 & $1/72$ & $1/100$\\
+5 & $17/576$ & $3/112$\\
+6 & $1273/28800$ & $73/1568$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The independent program uses exact rational arithmetic to compare
+the formulas and their ordering with the root-split laws. For small trees
+it computes the statistic from leaf depths and checks the leaf-growth
+identities and the moments of the growing-tree law.
+
+The Lean source uses $m=n-1$ internal vertices. Rational identities
+transfer to real values under the canonical embedding. The program
+defines PDA by the binomial and double-factorial kernel, proves its
+equivalence with the Catalan law on oriented shapes and proves
+invariance under arbitrary child exchanges. The counting interpretation
+of distinct labels is the argument in Section~3. The power-series
+identities hold coefficient by coefficient.
+\begin{center}\small
+\begin{tabular}{ll}
+\toprule
+Paper result & Lean declarations in namespace \texttt{B2Variance}\\
+\midrule
+Theorem 1 & \texttt{yule\_mean}, \texttt{yule\_variance}\\
+Theorem 2 & \texttt{pda\_mean}, \texttt{pda\_variance}\\
+Corollary 3 & \texttt{pda\_variance\_step}\\
+Lemma 4 & \texttt{grow\_length}, \texttt{grow\_nodes}, \texttt{growth\_moments}\\
+Lemma 5 & \texttt{mem\_shapes}, \texttt{shapes\_nodup}, \texttt{count\_eq\_catalan},\\
+ & \texttt{uniform\_root\_split}, \texttt{pdaSplit\_catalan},\\
+ & \texttt{pda\_eq\_uniform}, \texttt{entropy\_iso}\\
+Proposition 6 & \texttt{count\_series\_equation}, \texttt{mean\_series\_closed},\\
+ & \texttt{d\_series\_linear}, \texttt{d\_series\_reciprocal},\\
+ & \texttt{square\_series\_closed}, \texttt{dRec\_eq\_closed},\\
+ & \texttt{treeTotal\_entropy}, \texttt{treeTotal\_square}\\
+Theorem 7 & \texttt{variance\_crossing}, \texttt{pda\_exceeds\_yule},\\
+ & \texttt{yule\_strict}, \texttt{pda\_strict}\\
+\bottomrule
+\end{tabular}\end{center}
+
+\begin{thebibliography}{9}
+\bibitem{shao} K.-T. Shao and R. R. Sokal. Tree balance.
+\emph{Systematic Zoology} 39(3), 266--276 (1990).
+\href{https://doi.org/10.2307/2992186}{doi:10.2307/2992186}.
+\bibitem{bienvenu} F. Bienvenu, G. Cardona, and C. Scornavacca.
+Revisiting Shao and Sokal's $B_2$ index of phylogenetic balance.
+\emph{Journal of Mathematical Biology} 83, 52 (2021).
+\href{https://doi.org/10.1007/s00285-021-01662-7}{doi:10.1007/s00285-021-01662-7}.
+\url{https://www.normalesup.org/~bienvenu/articles/BienvenuJOMB2021.pdf}.
+\bibitem{survey} M. Fischer, L. Herbst, S. Kersting, A. L. K\"uhn, and K. Wicke.
+\emph{Tree Balance Indices: A Comprehensive Survey}. Springer (2023), Chapter 11.
+\href{https://doi.org/10.1007/978-3-031-39800-1}{doi:10.1007/978-3-031-39800-1}.
+\end{thebibliography}
+\end{document}
