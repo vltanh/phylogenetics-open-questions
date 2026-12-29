@@ -1,7 +1,8 @@
-import QuartetKmer.AllKDefs
+module
 
-/-! The two lowest coefficients suffice for the uniform all-k argument.
-All finite sums remain the exact binomial source model. -/
+public import QuartetKmer.Defs
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators
@@ -46,71 +47,75 @@ theorem merCoefficient_nonneg (k j : ℕ) : 0 ≤ merCoefficient k j := by
   unfold merCoefficient
   positivity
 
-theorem slopeX_zero {k : ℕ} (hk : 0 < k) : slopeX k 0 = 3*(k : ℝ)/2 := by
-  rw [slopeX, polynomial_sum_zero k _ hk, merCoefficient_zero]
-  norm_num
-
-theorem slopeS_zero {k : ℕ} (hk : 0 < k) : slopeS k 0 = -(3*(k : ℝ))/4 := by
-  rw [slopeS, polynomial_sum_zero k _ hk, merCoefficient_zero]
-  norm_num
-
-theorem slopeX_hasDerivAt_zero {k : ℕ} (hk : 2 ≤ k) :
-    HasDerivAt (slopeX k) (3*(k : ℝ)*((k : ℝ)-1)) 0 := by
-  have h := polynomial_sum_deriv_zero k
-    (fun j => merCoefficient k j * (j+1 : ℝ) / (j+2 : ℝ)) (by omega)
-  have hc : merCoefficient k 1 * (1+1 : ℝ) / (1+2 : ℝ) =
-      3*(k : ℝ)*((k : ℝ)-1) := by rw [merCoefficient_one]; ring
-  unfold slopeX
-  simpa only [Nat.cast_one, hc] using h
-
-theorem slopeS_hasDerivAt_zero {k : ℕ} (hk : 2 ≤ k) :
-    HasDerivAt (slopeS k) (-(k : ℝ)*((k : ℝ)-1)) 0 := by
-  have h := polynomial_sum_deriv_zero k
-    (fun j => -(merCoefficient k j * (j+1 : ℝ)) / (j+2 : ℝ)^2) (by omega)
-  have hc : -(merCoefficient k 1 * (1+1 : ℝ)) / (1+2 : ℝ)^2 =
-      -(k : ℝ)*((k : ℝ)-1) := by rw [merCoefficient_one]; ring
-  unfold slopeS
-  simpa only [Nat.cast_one, hc] using h
-
-theorem slopeX_pos {k : ℕ} (hk : 0 < k) {x : ℝ} (hx : 0 ≤ x) :
-    0 < slopeX k x := by
+theorem slopeX_pos {s : ℝ} (hs : 0 < s) {k : ℕ} (hk : 0 < k) {x : ℝ} (hx : 0 ≤ x) :
+    0 < slopeXAt s k x := by
   have hterm : ∀ j ∈ Finset.range k,
-      0 ≤ (merCoefficient k j * (j+1 : ℝ) / (j+2 : ℝ)) * x^j := by
+      0 ≤ (merCoefficient k j * (j+1 : ℝ) / (1+(j+1 : ℝ)*s)) * x^j := by
     intro j _
     exact mul_nonneg
       (div_nonneg (mul_nonneg (merCoefficient_nonneg k j) (by positivity))
         (by positivity)) (pow_nonneg hx j)
   have hle := Finset.single_le_sum hterm (Finset.mem_range.mpr hk)
   have hcast : (0 : ℝ) < k := by exact_mod_cast hk
-  have hfirst : 0 < (merCoefficient k 0 * (0+1 : ℝ) / (0+2 : ℝ)) * x^0 := by
+  have hfirst : 0 < (merCoefficient k 0 * (0+1 : ℝ) / (1+(0+1 : ℝ)*s)) * x^0 := by
     rw [merCoefficient_zero]
     positivity
+  simp only [Nat.cast_zero] at hle
   exact hfirst.trans_le hle
 
-/-- The removable population tangent has positive first derivative for every k≥2. -/
+
+theorem population_tangent (s : ℝ) (hs : 0 < s) (k : ℕ) (hk : 2 ≤ k) :
+    HasDerivAt (populationRatioAt s k) (3*((k : ℝ)-1)*s/(1+2*s)^2) 0 := by
+  let a := fun j : ℕ => merCoefficient k j * (j+1 : ℝ) / (1+(j+1 : ℝ)*s)
+  let b := fun j : ℕ => -(merCoefficient k j * (j+1 : ℝ)) / (1+(j+1 : ℝ)*s)^2
+  have hA : HasDerivAt (slopeXAt s k) (a 1) 0 :=
+    polynomial_sum_deriv_zero k a (by omega)
+  have hB : HasDerivAt (slopeSAt s k) (b 1) 0 :=
+    polynomial_sum_deriv_zero k b (by omega)
+  have eqA : slopeXAt s k 0 = a 0 := polynomial_sum_zero k a (by omega)
+  have eqB : slopeSAt s k 0 = b 0 := polynomial_sum_zero k b (by omega)
+  have hA0 : slopeXAt s k 0 ≠ 0 := (slopeX_pos hs (by omega : 0 < k) le_rfl).ne'
+  have hk0 : (k : ℝ) ≠ 0 := by exact_mod_cast (by omega : k ≠ 0)
+  unfold populationRatioAt
+  convert hB.div hA hA0 using 1
+  rw [eqA,eqB]
+  norm_num [a,b,merCoefficient_one,merCoefficient_zero]
+  field_simp
+  ring
+
+theorem population_tangent_pos (s : ℝ) (hs : 0 < s) (k : ℕ) (hk : 2 ≤ k) :
+    0 < 3*((k : ℝ)-1)*s/(1+2*s)^2 := by
+  have h : (1 : ℝ) < k := by exact_mod_cast (by omega : 1 < k)
+  have := sub_pos.mpr h
+  positivity
+
+theorem unit_slopes (k : ℕ) (x : ℝ) :
+    slopeXAt 1 k x = slopeX k x ∧ slopeSAt 1 k x = slopeS k x := by
+  have h (j : ℕ) : 1 + (j + 1 : ℝ) * 1 = j + 2 := by ring
+  simp only [slopeXAt,slopeSAt,slopeX,slopeS,h,and_self]
+
+theorem unit_ratio (k : ℕ) : populationRatioAt 1 k = populationRatio k := by
+  funext x
+  simp [populationRatioAt,populationRatio,(unit_slopes k x).1,(unit_slopes k x).2]
+
 theorem populationRatio_hasDerivAt {k : ℕ} (hk : 2 ≤ k) :
     HasDerivAt (populationRatio k) (((k : ℝ)-1)/3) 0 := by
-  have hk0 : 0 < k := by omega
-  have ha : slopeX k 0 ≠ 0 := ne_of_gt (slopeX_pos hk0 (by norm_num))
-  have h := (slopeS_hasDerivAt_zero hk).div (slopeX_hasDerivAt_zero hk) ha
-  have hkR : (k : ℝ) ≠ 0 := by exact_mod_cast (ne_of_gt hk0)
-  change HasDerivAt (fun x => slopeS k x / slopeX k x) (((k : ℝ)-1)/3) 0
+  have h := population_tangent 1 (by norm_num) k hk
+  rw [unit_ratio] at h
   convert h using 1
-  rw [slopeX_zero hk0, slopeS_zero hk0]
-  field_simp [hkR]
-  <;> ring
+  ring
 
-theorem populationRatio_derivative_pos {k : ℕ} (hk : 2 ≤ k) :
-    0 < ((k : ℝ)-1)/3 := by
-  have hkR : (2 : ℝ) ≤ k := by exact_mod_cast hk
-  linarith
-
-theorem populationRatio_zero {k : ℕ} (hk : 0 < k) :
-    populationRatio k 0 = -(1/2 : ℝ) := by
-  rw [populationRatio, slopeS_zero hk, slopeX_zero hk]
-  have hkR : (k : ℝ) ≠ 0 := by exact_mod_cast (ne_of_gt hk)
-  field_simp [hkR]
-  <;> ring
+theorem unit_jacobians (k : ℕ) (e : ℝ) :
+    starPoint 1 e = starAt e ∧ merJacobian12At 1 k e = merJacobian12 k e ∧
+    merJacobian14At 1 k e = merJacobian14 k e := by
+  have h : observationScaleAt 1 k e = observationScale k e := by
+    unfold observationScaleAt observationScale
+    simp_rw [fun x => (unit_slopes k x).1]
+  have hv : populationVectorAt 1 k e = populationVector k e := by
+    unfold populationVectorAt populationVector
+    rw [unit_ratio]
+  simp [starPoint,starAt,merJacobian12At,merJacobian14At,
+    merJacobian12,merJacobian14,h,hv]
 
 theorem merSignal_two (s x : ℝ) : merSignal 2 s x = signal s x := by
   norm_num [merSignal, merCoefficient, Finset.sum_range_succ, signal]
