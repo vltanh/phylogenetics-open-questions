@@ -1,0 +1,186 @@
+version: v0.4
+project:
+  name: Tree-based network summaries of SPRTA placements
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  description: A linear-size rooted binary network displays a maximum-likelihood backbone, every legal individual
+    SPRTA placement and compatible simultaneous regrafts. For direct proposals at fixed ports an exact solver
+    maximizes retained weight.
+  responsible_maintainers:
+  - The-Anh Vu-Le
+sources:
+- title: Tree-based network summaries of SPRTA placements
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.tex
+  relationship: other
+  note: Lean checks acyclicity and incidence multisets of the gate list, the compositional switching semantics,
+    ordered tree equalities, graph reductions, the sink recurrence and optimality from component tables. The
+    gate-to-circuit interpretation, suppression of markers, binary scaffold, complexity and runtime arguments
+    are in the paper. MAPLE parsing and Python execution are tested separately. Conditional placement scores
+    do not specify joint tree probabilities.
+- title: Assessing phylogenetic confidence at pandemic scales
+  authors:
+  - Nicola De Maio
+  - Nhan Ly-Trong
+  - Samuel Martin
+  - Bui Quang Minh
+  - Nick Goldman
+  id: doi:10.1038/s41586-025-09567-x
+  type: article
+  relationship: background
+  author_endorsement: not-contacted
+  note: Discussion, page 478, and Methods on alternative placements of a rooted clade.
+- title: Which phylogenetic networks are merely trees with additional arcs?
+  authors:
+  - Andrew R. Francis
+  - Mike Steel
+  id: doi:10.1093/sysbio/syv037
+  type: article
+  relationship: background
+  author_endorsement: not-contacted
+  note: Support-tree representation of tree-based phylogenetic networks.
+- title: Reducibility among combinatorial problems
+  authors:
+  - Richard M. Karp
+  id: doi:10.1007/978-1-4684-2001-2_9
+  relationship: background
+  note: Feedback arc set supplies the classical complexity premise.
+  type: book chapter
+  author_endorsement: not-contacted
+- title: MAPLE
+  type: software
+  id: https://github.com/NicolaDM/MAPLE/blob/main/MAPLEv0.7.6.py
+  location: defineSupportedNodes and tsvForNode
+  relationship: background
+  note: The strain row lists movable clades on the incoming branch in supportTo.
+classification:
+  arxiv:
+  - math.CO
+  - cs.DS
+  - q-bio.PE
+  msc2020:
+  - 05C20
+  - 05C85
+  - 92D15
+related_formalizations: []
+status:
+  scope: Rooted binary topology and scored branch records. The network has a spanning support tree. Its designated
+    switchings include every retained single SPR. A separate interaction criterion governs direct arcs with
+    prescribed endpoints.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+  question_status: Claimed
+  result_status: Claimed
+  compiled: true
+automation:
+  methods:
+  - method: agent
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lean and Mathlib, declaration audit, Comparator and independent exact tests.
+    prompting_notes: Compare the source model and the named claims. Verify proofs, dependency routes and model
+      boundaries.
+  notes: Challenge imports shared definitions and pinned external mathematics. Solution imports the proof library.
+fidelity:
+  divergences: Lean checks acyclicity and incidence multisets of the gate list, the compositional switching
+    semantics, ordered tree equalities, graph reductions, the sink recurrence and optimality from component
+    tables. The gate-to-circuit interpretation, suppression of markers, binary scaffold, complexity and runtime
+    arguments are in the paper. MAPLE parsing and Python execution are tested separately. Conditional placement
+    scores do not specify joint tree probabilities.
+review:
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: The source model uses rooted subtree placements. Exhaustive small examples compare network switchings
+    with direct tree surgery and the optimizer with subset enumeration. Lean gate records and topology outputs
+    agree with the MAPLE fixture. The audit checks declarations, standard axioms and paper dependencies.
+alignment:
+  namespace: SprtaAugmentationChallenge
+  statements:
+  - source: thm:network
+    lean: SprtaAugmentationChallenge.network_acyclic
+    module: SprtaAugmentation.Solution
+    status: formalized
+  - source: thm:network
+    lean: SprtaAugmentationChallenge.network_arities
+    module: SprtaAugmentation.Solution
+    status: formalized
+  - source: thm:network
+    lean: SprtaAugmentationChallenge.network_size
+    module: SprtaAugmentation.Solution
+    status: formalized
+  - source: lem:route
+    lean: SprtaAugmentationChallenge.merge_chain
+    module: SprtaAugmentation.Solution
+    status: formalized
+  - source: lem:route
+    lean: SprtaAugmentationChallenge.routing_rule
+    module: SprtaAugmentation.Solution
+    status: formalized
+  - source: thm:display
+    lean: SprtaAugmentationChallenge.compatible_display
+    module: SprtaAugmentation.Solution
+    status: formalized
+  - source: thm:display
+    lean: SprtaAugmentationChallenge.backbone_display
+    module: SprtaAugmentation.Solution
+    status: formalized
+  - source: thm:display
+    lean: SprtaAugmentationChallenge.single_display
+    module: SprtaAugmentation.Solution
+    status: formalized
+  - source: cor:blocks
+    lean: SprtaAugmentationChallenge.independent_moves
+    module: SprtaAugmentation.Solution
+    status: formalized
+  - source: thm:interaction
+    lean: SprtaAugmentationChallenge.interaction_criterion
+    module: SprtaAugmentation.Solution
+    status: formalized
+  - source: thm:ports
+    lean: SprtaAugmentationChallenge.port_reduction
+    module: SprtaAugmentation.Solution
+    status: formalized
+  - source: cor:threshold
+    lean: SprtaAugmentationChallenge.weighted_threshold_reduction
+    module: SprtaAugmentation.Solution
+    status: formalized
+  - source: thm:pendant
+    lean: SprtaAugmentationChallenge.free_pendant_ports_acyclic
+    module: SprtaAugmentation.Solution
+    status: formalized
+  - source: lem:sink
+    lean: SprtaAugmentationChallenge.sink_rule
+    module: SprtaAugmentation.Solution
+    status: formalized
+  - source: lem:sink
+    lean: SprtaAugmentationChallenge.table_exact
+    module: SprtaAugmentation.Solution
+    status: formalized
+  - source: lem:sink
+    lean: SprtaAugmentationChallenge.mass_step
+    module: SprtaAugmentation.Solution
+    status: formalized
+  - source: thm:optimum
+    lean: SprtaAugmentationChallenge.best_exists
+    module: SprtaAugmentation.Solution
+    status: formalized
+  - source: thm:optimum
+    lean: SprtaAugmentationChallenge.component_cycles
+    module: SprtaAugmentation.Solution
+    status: formalized
+  - source: thm:optimum
+    lean: SprtaAugmentationChallenge.optimum_union
+    module: SprtaAugmentation.Solution
+    status: formalized
+  - source: thm:optimum
+    lean: SprtaAugmentationChallenge.optimal_retention
+    module: SprtaAugmentation.Solution
+    status: formalized
+acknowledgements: Lean 4 and Mathlib

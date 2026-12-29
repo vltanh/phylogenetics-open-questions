@@ -1,0 +1,77 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\title{A boundary-only local alignment ablation for ProbCons}
+\author{A draft for the phylogenetics open-question catalogue\\The-Anh Vu-Le (research direction), with OpenAI Codex}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We isolate the effect of permitting local pair alignment in ProbCons while holding its core state model and downstream alignment pipeline fixed. An exact forward--backward recurrence supplies the native posterior matrix with the same quadratic grid under fixed and free boundaries. We compare the variants on all 49 BAliBASE 3.0 RV40 reference families with large terminal extensions, holding core emissions and transitions fixed separately in the single- and double-insertion-state-pair models. Permitting flanks improves mean SP and TC in both strata, with losses on individual families. The original paper evaluated the earlier BAliBASE 2.01 Reference 4 collection.
+\end{abstract}
+
+\section{Question and existing evidence}
+
+Do et al.~\cite[Results, p.~333]{probcons} ask whether a local probabilistic pair model would improve ProbCons on homologous protein sequences with long amino- or carboxy-terminal extensions. Table~1 reports results for 12 BAliBASE 2.01 Reference~4 alignments. Global ProbCons scores 90.1 in sum-of-pairs (SP) and 72.3 in column score (CS). ProbCons-ext, with another pair of insertion states for long or terminal gaps, scores 93.8 and 81.0. The extra states occur inside the core model too. The paper's Table~2 rank tests compare programs over the entire benchmark and do not provide a Reference~4-only test. The later 1.12 code uses two insertion-state pairs by default~\cite{source}; it retains global endpoints.
+
+Roshan and Livesay~\cite[Table~2 and \S3.3]{probalign} report 92.2/60.3 SP/TC for Probalign on BAliBASE 3.0 RV40, and 90.3/53.2 for ProbCons v1.1. They also simulate unrelated extensions. Probalign changes the score-based partition function, scoring matrix and gap settings that supply the posterior matrices, while keeping the default consistency and refinement iteration counts. Their Gonnet retraining check on ProbCons does not isolate a boundary rule. Sahraeian and Yoon~\cite[Table~1 and Fig.~3]{picxaa} study local similarities by changing how posterior information is transformed and the multiple alignment is assembled. Katoh et al.~\cite[Table~1]{mafft} give a closer boundary-related comparison on BAliBASE v3: in Ref4, MAFFT v5.63 L-INS-i with local pair alignments scores 91.91/59.47 SP/TC and G-INS-i with global pair alignments scores 88.31/51.31. Their pairwise stage uses scored alignments, whereas we change only the pair-posterior model inside ProbCons.
+
+\section{A local wrapper with the same core model}
+
+Fix two words $x,y$ of lengths $n,m\ge1$ and a finite pair model with a match state $M$ and insertion states. State $k$ consumes $e_k=(d^x_k,d^y_k)$ equal to $(1,1)$ for a match, $(1,0)$ for an insertion in $x$, or $(0,1)$ for an insertion in $y$. Let $A_{hk}\ge0$ be its core transition weights and $a_k,z_k\ge0$ its start and terminal weights. The pinned ProbCons source uses the same vector for $a,z$. Let $g(t)>0$ be its insertion/background weight for letter $t$, the same for each insertion state. Let $Q(t,u)$ be the match emission weight. These are fixed in a within-model comparison.
+
+A history comprises a grid point $u$ at which the core starts, a nonempty sequence of core states $k_1,\ldots,k_L$, and the successive visited points obtained by adding their displacements $e_{k_\ell}$. Its final grid point is $v$. Grid points count letters consumed, and $u,v$ can be any positions inside $[0,n]\times[0,m]$ compatible with the history. All letters before $u$ or after $v$ have independent background weight $g$. This defines one core interval per word, with no homology assigned to their flanks. Distinct states and boundaries are latent histories even if their displayed match relations coincide. In particular, the local model allows a core consisting solely of insertions, which asserts no matches. Each permitted history has probability proportional to its product of all emission, transition, start and terminal weights. We condition on the observed words. All weights are nonnegative and the sum over possible histories is finite.
+
+The global boundary mask allows only $u=(0,0)$ and $v=(n,m)$. The local mask allows every in-grid $u,v$, with the same $a,z,A,Q,g$. Factoring $\left(\prod_i g(x_i)\right)\left(\prod_j g(y_j)\right)$ out of every weight leaves relative emission $E_M(i,j)=Q(x_i,y_j)/(g(x_i)g(y_j))$ for a match consuming the letters ending at $(i,j)$ and leaves $E_k(i,j)=1$ for an insertion. This factoring uses the same background in the flanks and insertion states.
+
+Choose binary start and stop masks $s,t$ reflecting the global or local boundary rule. Use zero for quantities indexed outside the grid. In the sums below, an emission requiring letters outside the grid is prohibited. The two recurrences for a legal emission ending at grid point $p$ are
+\begin{align}
+ F_k(p)&=E_k(p)\left[a_ks(p-e_k)+\sum_h F_h(p-e_k)A_{hk}\right],\label{eq:f}\\
+ B_k(p)&=z_kt(p)+\sum_h A_{kh}E_h(p+e_h)B_h(p+e_h). \label{eq:b}
+\end{align}
+The backward recurrence also defines suffix weights at points where the current state may have no legal history, which are unused in the final product.
+
+\begin{theorem}[Exact boundary posterior]\label{thm:posterior}
+Let $Z=\sum_{p,k}F_k(p)z_kt(p)>0$. The conditional probability of $x_i$ and $y_j$ matching is $F_M(i,j)B_M(i,j)/Z$. The two recurrences and the posterior table take $O((n+1)(m+1)K^2)$ arithmetic operations and $O((n+1)(m+1)K)$ space for $K$ core states. With the global masks they give the same conditional weights and probabilities as the weighted full-length core. Every such full-length history has the same relative weight under the local masks.
+\end{theorem}
+\begin{proof}
+At a forward cell the last state either starts the core there from its preceding grid point or follows a prior state. These alternatives are disjoint and give \eqref{eq:f}. A suffix after state $k$ ends there or takes its next emission in some state $h$, giving \eqref{eq:b}. Splitting a history at its last state gives the displayed $Z$. Every history containing a match ending at $(i,j)$ splits uniquely at that state because each step increases the sum of the consumed lengths. The prefix contains that emission, the suffix does not, and the weights therefore multiply once for each matching history. Fixed and free masks change only the admissible endpoints of otherwise identical histories. The stated work and space bounds follow by increasing and decreasing consumed grid coordinates.
+\end{proof}
+
+In particular, admitting more histories supplies no entrywise order on normalized match probabilities. A one-letter pair with the ProbCons topology must match in its only full-length history. The local model can admit positive-weight, match-free cores, so that match posterior decreases. Conversely, consider two length-two words with all match ratios one and positive $M\to M$. If $a_X,a_Y,z_X,z_Y$ tend to zero and the match endpoint weights remain positive, the global probability of the off-diagonal match $(1,2)$ goes to zero. The sole possible global state pattern with that match is $Y,M,X$. Under the local model the single match core at $(1,2)$ has positive limiting weight, and its normalized probability has positive limit because the number of paths is fixed and all weights are bounded. This supplies opposite strict effects for suitable positive parameters.
+
+\section{Paired benchmark}
+
+The source archive is ProbCons~1.12~\cite{source}, and the input data and scorer are from the BAliBASE 3.0 distribution~\cite{balibase}. We align each of the 49 official RV40 unaligned \texttt{.tfa} inputs. Within each stratum, both modes use the same compiled core initialization, transition and emission defaults. The two modes share the recurrence kernel and differ only in where starts and stops are permitted; the substitution emissions, insertion topology, guide-tree rule, consistency rule, objective, and default initial random-generator state are held fixed. Both arms use the same approximate log-space arithmetic from the native code. In the fixed-endpoint version, checking the factored posterior against the native implementation for all 3,844 word pairs with binary word lengths one through five gave maximal absolute discrepancies of $0.00063$ and $0.00135$ in the three- and five-state cases, rounded up. This is a small-input check, not a uniform floating-point error bound. The program performs two consistency and 100 refinement rounds. The guide tree and later decisions can change in response to its new posteriors. The supplied \texttt{bali\_score} 3.01 calculates SP and TC on the XML reference core blocks after converting the outputs to MSF and verifying the input residue streams. We average reported per-family scores without family-size weights. The score units displayed below are percentages; the source scorer rounds each family score to $0.001$ before aggregation.
+
+All 196 fits and scores completed. The local boundary mode increased both mean scores in each stratum:
+\begin{center}
+\begin{tabular}{llrrrr}
+Core & Metric & Global & Local & Median gain & Win/tie/loss \\
+\hline
+One insertion pair & SP & 88.31 & 91.87 & 0.60 & $34/5/10$ \\
+One insertion pair & TC & 49.10 & 60.69 & 1.00 & $27/15/7$ \\
+Two insertion pairs & SP & 89.89 & 91.59 & 0.10 & $26/5/18$ \\
+Two insertion pairs & TC & 53.16 & 58.22 & 0.00 & $16/22/11$ \\
+\end{tabular}
+\end{center}
+The mean SP and TC gains are $3.56$ and $11.59$ percentage points with one insertion pair, and $1.70$ and $5.06$ points with two. Win/tie/loss counts compare the reported scores within each family. Losses occur in both strata. These figures are descriptive results for the 49 families, with no inference to a sampling population.
+
+No score from the original 12-alignment BAliBASE 2.01 Reference~4 collection has been recomputed. These results isolate this particular free-boundary rule and the supplied 1.12 defaults on a documented later collection. They leave other local models, retraining, and performance beyond the benchmark open.
+
+\paragraph{Credits.}
+Chuong B.~Do, Mahathi S.~P.~Mahabhashyam, Michael Brudno and Serafim Batzoglou posed the question. The-Anh Vu-Le directed the research, with OpenAI Codex assistance in the derivation, benchmark, checks and draft Lean statements.
+
+\begin{thebibliography}{9}
+\bibitem{probcons} C.~B. Do et al. ProbCons: Probabilistic consistency-based multiple sequence alignment. \emph{Genome Research} 15(2), 330--340, 2005. \href{https://doi.org/10.1101/gr.2821705}{DOI}.
+\bibitem{source} C.~B. Do and M.~Brudno. ProbCons~1.12 public source release. \href{https://deb.debian.org/debian/pool/main/p/probcons/probcons_1.12.orig.tar.gz}{Pinned source archive}.
+\bibitem{probalign} U. Roshan and D.~R. Livesay. Probalign: multiple sequence alignment using partition function posterior probabilities. \emph{Bioinformatics} 22(22), 2715--2721, 2006. \href{https://doi.org/10.1093/bioinformatics/btl472}{DOI}.
+\bibitem{picxaa} S.~M.~E. Sahraeian and B.-J. Yoon. PicXAA: greedy probabilistic construction of maximum expected accuracy alignment of multiple sequences. \emph{Nucleic Acids Research} 38(15), 4917--4928, 2010. \href{https://doi.org/10.1093/nar/gkq255}{DOI}.
+\bibitem{mafft} K. Katoh, K.-i. Kuma, T. Miyata and H. Toh. Improvement in the accuracy of multiple sequence alignment program MAFFT. \emph{Genome Informatics} 16(1), 22--33, 2005. \href{https://doi.org/10.11234/gi1990.16.22}{DOI}.
+\bibitem{balibase} J.~D. Thompson, P. Koehl, R. Ripp and O. Poch. BAliBASE 3.0: latest developments of the multiple sequence alignment benchmark. \emph{Proteins} 61(1), 127--136, 2005. \href{https://doi.org/10.1002/prot.20527}{DOI}. \href{https://bigest-icube.fr/balibase/BalibaseDownload/BAliBASE_R1-5.tar.gz}{Benchmark archive}.
+\end{thebibliography}
+\end{document}

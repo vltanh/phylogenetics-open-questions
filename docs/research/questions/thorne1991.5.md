@@ -1,0 +1,7 @@
+# Confidence sets for whole pairwise alignments
+
+Thorne, Kishino and Felsenstein ask for a concise representation of a set containing the whole true alignment with specified confidence. At a known parameter, a prefix graph can sum the conditional path mass by distance from a center. The first radius reaching the target mass describes a ball of whole alignments. [Thorne et al., Eq. (16) and Future Directions](https://pages.stat.wisc.edu/~larget/phylogeny/Thorne-Kishino-Felsenstein-JME-1991.pdf) · [Exact local-alignment distance distributions](https://doi.org/10.1089/cmb.2008.0137)
+
+When the parameters are unknown, compatible emitting paths with the same labelled arc counts have equal weight. Retaining the required rounded-up fraction in each such class gives conditional coverage for every parameter with positive probability of the observed pair. A prefix graph with arc-count and distance indices gives exact class quotas and tests lexical boundary membership. Projection onto the reported alignments preserves coverage. [Construction and executable](../../../answers/packages/thorne1991.5-alignment-confidence/README.md)
+
+Lean proves the equal-weight class identity, quota bounds, coverage and preservation under projection. The finite emitting-model reduction and augmented graph algorithm are mathematical arguments exercised by exact enumeration. [Lean statements](../../../answers/packages/thorne1991.5-alignment-confidence/lean/PathConfidence/Main.lean)

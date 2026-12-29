@@ -1,0 +1,375 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\Var}{\operatorname{Var}}
+\title{When integrating holding times improves trajectory Metropolis--Hastings}
+\author{Formal Phylogenetics}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For a continuous-time Markov chain, we compare Metropolis--Hastings
+on untimed jump paths with an auxiliary sampler using the same path
+proposal and uniform proposed holding times. We bound the auxiliary
+sampler's asymptotic variance between those of the collapsed sampler
+and a path sampler with explicitly thinned transitions. These bounds
+remain valid when discarding holding times from the augmented chain
+does not give a Markov chain. A three-state example gives arbitrarily
+large gains from collapsing. For the positive holding-time series
+used in the associated local-alignment draft, we give a streaming
+implementation and bound the expected number of terms in a certified
+acceptance decision by the range of exit rates on the proposed paths
+times the observation horizon.
+\end{abstract}
+
+\section{Trajectory target and proposal}
+
+Mikl\'os, Lunter and Holmes \cite[p.~537 and Appendix A]{mlh}
+propose integrating jump times in general discrete-state CTMC MCMC
+to improve sampling. Consider a nonexplosive homogeneous CTMC on
+a countable state space, with finite exit rates \(\lambda(s)\),
+run for fixed time \(T>0\). Its untimed path \(x=(s_0,\ldots,s_n)\)
+specifies the sequence of visited states including the terminal
+state without repeating the same state at an actual jump.
+The \(n+1\) holding intervals \(u=(u_0,\ldots,u_n)\) are
+nonnegative and sum to \(T\). Write \(G_x\) for uniform
+probability on this simplex, in coordinates \(u_0,\ldots,u_{n-1}\).
+For \(n=0\) this is a point mass.
+
+Let the observations supply a nonnegative factor depending on \(x\)
+alone, such as an endpoint constraint or a restriction on the
+untimed labels. Define the posterior target on untimed paths as
+\(\pi(x)\), assumed to be a probability distribution after
+normalization. Its unnormalized weight is
+\[
+ w_x=C_x\,\E_{G_x}\exp\left(-\sum_{i=0}^n\lambda(s_i)u_i\right),       \tag{1}
+\]
+where \(C_x\) contains the prior of the initial state, the observation
+factor, the product of jump rates, and the simplex volume \(T^n/n!\).
+Appendix A of the source gives an exact integrated expression for
+this quantity. Conditional on the path \(x\), let \(R_x\) be the
+law of times with density proportional to the exponential in (1)
+with respect to \(G_x\). Finite observed-time state constraints
+can be handled by formulating the paths on successive observation
+intervals and using a product of such time laws. The theorem below
+first treats one interval.
+
+Use the same path proposal \(q(x,y)\) throughout. In the collapsed
+kernel \(P\) accept by the usual marginal Metropolis--Hastings
+rule. In the augmented kernel \(\widetilde P\) on \((x,u)\),
+propose \(y\) from \(q(x,\cdot)\) independent of \(u\), propose
+\(v\) independently from \(G_y\), and accept jointly by
+Metropolis--Hastings. Their stationary laws are \(\pi\) and
+\(\widetilde\pi(x,du)=\pi(x)R_x(du)\). The augmented chain
+keeps both coordinates on rejection. We consider stationary
+asymptotic variances, including the value \(+\infty\).
+
+\section{A two-sided efficiency bound}
+
+For \(x\ne y\) write
+\[
+ A=\pi(x)q(x,y),\qquad B=\pi(y)q(y,x),\qquad a_{xy}=A\wedge B .
+\]
+The collapsed stationary flow between paths \(x,y\) is \(a_{xy}\).
+For \(x\) with positive mass let
+\[
+ m_x=\mathop{\rm ess\,inf}_{G_x}\frac{dG_x}{dR_x}
+     =\E_{G_x}\exp\left(
+       -\sum_i(\lambda(s_i)-\min_j\lambda(s_j))u_i\right).
+\]
+The equality follows because the displayed exponential tilting
+has minimum unnormalized negative log-weight \(T\min_i\lambda(s_i)\).
+Jensen's inequality and the uniform simplex mean give
+\[
+ m_x\ge \exp\left(-T\left[\frac{1}{n+1}\sum_i
+                                     \lambda(s_i)-\min_i\lambda(s_i)\right]\right).
+ \tag{2}
+\]
+Set \(\epsilon_{xy}=m_x\wedge m_y\) and let \(P_\epsilon\) be
+the reversible path kernel whose off-diagonal transition is
+\(\epsilon_{xy}P(x,y)\), with its remaining mass assigned to the
+diagonal. Its diagonal is nonnegative since \(0<m_x\le1\).
+
+\begin{theorem}[Variance bracket]\label{thm:bracket}
+For every centered, square-integrable function \(f\) of the untimed
+path, write \(V_K\) for its asymptotic variance under a specified
+stationary kernel. Then
+\[
+ V_P(f)\ \le\ V_{\widetilde P}(f)\ \le\ V_{P_\epsilon}(f).               \tag{3}
+\]
+If \(m_x\ge e^{-D}\) for all paths of positive mass, then
+\[
+ V_{\widetilde P}(f)+\Var_\pi(f)
+   \ \le\ e^D\bigl(V_P(f)+\Var_\pi(f)\bigr).
+ \tag{4}
+\]
+In particular one can use a common bound \(D\) on the exponents
+in (2).
+\end{theorem}
+\begin{proof}
+Write the joint accepted flow between fibers \(x,y\) as the
+pointwise minimum of the measures \(A R_x\otimes G_y\) and
+\(B G_x\otimes R_y\), expressed using a common reference
+measure. Its total mass is at most \(a_{xy}\). Conversely, using
+\(R_x\otimes R_y\) as reference, it is bounded below by
+\(\epsilon_{xy}a_{xy}R_x\otimes R_y\). The first inequality
+uses the smaller total mass of the two proposed flows. The
+second uses \(dG_i/dR_i\ge m_i\) for each path \(i\).
+
+Let \(\mathcal E_K\) be the stationary Dirichlet form
+of a reversible kernel \(K\), and write \(\overline h(x)\)
+for the conditional mean of \(h(x,u)\) under \(R_x\).
+On functions of the path alone, the upper flow bound gives
+\(\mathcal E_{\widetilde P}(h)\le\mathcal E_P(h)\).
+For general square-integrable \(h\), the lower flow bound
+and Jensen's inequality give
+\[
+ \mathcal E_{\widetilde P}(h)\ge
+ \tfrac12\sum_{x\ne y}\epsilon_{xy}a_{xy}
+ \E_{R_x\otimes R_y}[(h(x,u)-h(y,v))^2]
+ \ge\mathcal E_{P_\epsilon}(\overline h).
+\]
+Moves inside the same fiber add a nonnegative term.
+For the centered observable \(f\), let
+\[
+ R_K(f)=\sup_h\{2\langle f,h\rangle-\mathcal E_K(h)\}
+        =\tfrac12\bigl(V_K(f)+\Var(f)\bigr),
+\]
+with the corresponding stationary law in the inner product.
+The equality is the spectral variational formula for stationary
+reversible chains, valid with an infinite right-resolvent
+form \cite{av}. In the augmented expression,
+\(\langle f,h\rangle=\langle f,\overline h\rangle\).
+Restricting the augmented test functions to the ones depending
+on the path gives the lower bound in (3). The lower form bound
+for general \(h\) gives its upper bound. Finally
+\(\mathcal E_{P_\epsilon}\ge e^{-D}\mathcal E_P\) yields (4)
+after rescaling the test functions in the supremum.
+\end{proof}
+
+An edge comparison can also be exact. If \(\widetilde a_{xy}\)
+is the augmented accepted flow mass between fibers, then
+\[
+ a_{xy}-\widetilde a_{xy}
+ =\tfrac12\left(\|A R_x\otimes G_y-B G_x\otimes R_y\|_1-|A-B|\right).
+ \tag{5}
+\]
+Here \(\|\cdot\|_1\) is the variation norm of a signed
+measure. This follows from the pointwise formula for the minimum
+of two densities. A strict loss occurs precisely when the two
+densities are ordered one way on a positive-measure set and
+the other way on another. For equal positive \(A,B\), the
+fractional loss is
+\(\mathrm{TV}(R_x\otimes G_y,G_x\otimes R_y)\).
+For independent holding-time refreshment from the exact
+\(R_y\) instead of \(G_y\), the common time factors cancel
+in the joint rule and the path transition is exactly \(P\).
+That proposal uses the conditional law that the uniform
+augmentation was intended to avoid evaluating.
+
+\begin{corollary}[Unbounded gain in a three-state CTMC]\label{cor:gap}
+There are homogeneous three-state CTMCs with endpoint data for
+which \(V_P(f)=1\), but \(V_{\widetilde P}(f)\) can be arbitrarily
+large for the same path observable and proposal.
+\end{corollary}
+\begin{proof}
+Use states \(0,1,b\) and transitions to the absorbing state
+\(b\) at rates \(\delta>1\) and \(1\) from \(0,1\) respectively.
+Take \(T=1\), observe \(X(T)=b\), and tune the initial masses of
+\(0,1\) in inverse proportion to the two probabilities of reaching
+\(b\) by time 1. Both untimed paths then have posterior mass \(1/2\).
+The path proposal flips with probability \(1/2\) and holds
+otherwise. Every proposed flip is accepted after collapsing.
+The path sequence is iid with \(V_P(f)=1\) for \(f=1,-1\).
+
+On the two paths the conditional jump-time densities with respect
+to the uniform law on \([0,1]\) are
+\(w_r(t)=r e^{-rt}/(1-e^{-r})\) for \(r=\delta,1\).
+The stationary conditional acceptance for a proposed flip is
+\(I_\delta=\int_0^1\int_0^1\min(w_\delta(u),w_1(v))\,du\,dv\).
+Splitting the \(u\) integral at \((\log\delta)/\delta\) shows
+\[
+ I_\delta\le
+ \frac{\log\delta}{\delta}+
+ \frac{1}{\delta(1-e^{-\delta})},
+\]
+by using \(w_1(v)\) on the first part and \(w_\delta(u)\)
+on the second. The augmented Dirichlet form at \(f\) is
+\(I_\delta\), since a sign change has squared size \(4\)
+and occurs with probability \(I_\delta/2\).
+Using a scalar multiple of \(f\) in the variational formula
+gives \(V_{\widetilde P}(f)\ge 2/I_\delta-1\), which
+diverges with \(\delta\). The likelihoods in this example
+are two explicit one-jump integrals, so the comparison does
+not require a growing numerical integration budget per proposal
+in a real arithmetic model with exponential evaluations.
+\end{proof}
+
+\section{Work for a certified collapsed decision}
+
+The path-local positive series used in the local-alignment draft
+\cite{local} can be updated in a single scan per new term.
+Let \(b_x=\max_i\lambda(s_i)\),
+\(d_i=T(b_x-\lambda(s_i))\),
+and \(\Delta_x=\max_i d_i\).
+The normalized integral in (1), after removal of \(e^{-Tb_x}\),
+is
+\[
+ S_x=\sum_{k\ge0}\frac{n!}{(n+k)!}h_k(d_0,\ldots,d_n)
+\]
+where \(h_k\) is the complete homogeneous polynomial.
+Indeed the uniform-simplex moment for a monomial of exponents
+\(\alpha\) in \(u_i/T\), with \(\sum_i\alpha_i=k\), is
+\(n!\prod_i\alpha_i!/(n+k)!\). The factorials cancel the
+multinomial coefficients in the exponential series. The same
+identity is the power series for an exponential divided difference
+\cite{ziv}. The sum starts with \(1\). Its remaining tail after
+degree \(k\) is nonnegative and bounded by
+\(E_k(\Delta_x)=\sum_{j>k}\Delta_x^j/j!\), by counting the
+monomials of each degree and bounding each variable by \(\Delta_x\).
+For \(k+2>\Delta_x\), a more convenient rational envelope is
+\[
+ E_k(\Delta_x)\le
+ \frac{\Delta_x^{k+1}}{(k+1)!}
+ \frac{1}{1-\Delta_x/(k+2)} .                               \tag{6}
+\]
+Before that test is met one can use the bound \(S_x\le e^{\Delta_x}\).
+The recurrence
+\[
+ h_k(d_0,\ldots,d_i)=h_k(d_0,\ldots,d_{i-1})
+                         +d_i h_{k-1}(d_0,\ldots,d_i)
+\]
+takes one in-place scan of the previous-degree array, retaining
+one entry per prefix. With cached factorial ratios it costs
+\(O(n+1)\) arithmetic per added degree, rather than rebuilding
+all coefficients at a larger degree.
+
+\begin{proposition}[Expected refinement]\label{prop:work}
+Use the two series to enclose the collapsed acceptance probability
+for a given comparison \(x,y\). Draw one uniform threshold and
+increase the degree until the threshold is separated from the
+enclosure. This implements exact collapsed Metropolis--Hastings.
+With the positive prefactors treated exactly and
+\(\Delta=\max(\Delta_x,\Delta_y)\), the expected largest degree
+required is at most \(\lceil2e\Delta\rceil+4\) using (6), and
+is zero for \(\Delta=0\).
+The expected arithmetic work is
+\(O((n_x+n_y+2)(1+\Delta))\) and the storage is linear in the
+two path lengths.
+\end{proposition}
+\begin{proof}
+Let a positive factor have current enclosure
+\([L,L(1+\eta)]\). The width multiplier for a ratio of two
+such factors is at most \((1+\eta_x)(1+\eta_y)\), and
+truncating its endpoints at \(1\) gives interval width at
+most \(1-1/[(1+\eta_x)(1+\eta_y)]\le\eta_x+\eta_y\).
+This follows by checking separately an upper endpoint below
+\(1\) and an upper endpoint at least \(1\). The series
+lower endpoints are at least \(1\), so relative enclosure
+errors are bounded by the corresponding tail envelopes.
+The threshold has probability zero of equaling the true
+acceptance boundary. The enclosures converge, even if
+earlier enclosures are not nested, proving exact termination
+almost surely. For \(k\ge k_0=\lceil2e\Delta\rceil\) with
+\(\Delta>0\), use \(j!\ge(j/e)^j\) to bound the first
+omitted term by \(2^{-k-1}\). In (6) the denominator correction
+is at most \(2\). The probability that degree \(k\) is
+insufficient is then at most \(\min(1,2^{1-k})\).
+Summing these tail probabilities gives the claimed
+expected bound. Each update uses two linear scans.
+\end{proof}
+
+The complexity bound counts real arithmetic once the positive
+prefactors, including elementary exponential evaluations, are
+available. For computable inputs one can also refine prefactor
+enclosures, for example with positive exponential series and
+(6), and use the same uniform bits. Extra arithmetic or bit
+precision for those enclosures is separate from
+Proposition~\ref{prop:work}. The method does not choose the path
+proposal or bound mixing for it.
+
+\section{Published comparisons}
+
+Rao and Teh \cite[Sect.~3.2]{rt} give exact MCMC using
+the real and virtual times of a uniformized process and
+a forward-filtering backward-sampling path update.
+Their move uses a different proposal and is outside (3).
+Titsias and Papaspiliopoulos \cite[Proposition~1]{tp} show
+that marginal MH dominates a matched auxiliary sampler.
+Their qualitative direction applies if one refreshes the current
+holding times before each proposal: use a common auxiliary
+array with one coordinate for every path, draw the current
+coordinate from \(R_x\) and all other coordinates from their
+\(G\) laws, then keep the array fixed for the proposed
+path update. The auxiliary density ratio at \(x,y\)
+is the same ratio of two holding-time densities that appears
+in the refreshed comparison above. The unrefreshed chain is also exactly a pseudo-marginal sampler:
+a single draw from \(G_x\) gives the unbiased estimate
+\(C_x\exp(-\sum_i\lambda(s_i)u_i)\) of \(w_x\).
+Its normalized weight is \(dR_x/dG_x\), and the augmented
+acceptance depends on the times only through those weights.
+Thus Andrieu and Vihola \cite[Theorem~7]{av} already imply
+the lower bound in (3). Their Corollary~11 gives the global
+uniform-weight comparison in (4) when the marginal kernel
+has a right spectral gap. The upper bound in (3) instead uses
+each state pair's own weight bounds, even when their supremum
+over paths is infinite. Equations (2) and (5) and the three-state
+example give CTMC-specific upper and lower comparisons. Retrospective exact
+threshold decisions with successively refined probability
+enclosures precede the present work \cite{pr,chan}.
+Here the cost bound depends only on the two path-local exit-rate
+ranges and the number of jump states, conditional on a
+proposal. Time-dependent data likelihoods and timed proposals
+that preserve old holding times require a different analysis.
+
+\section*{Attribution}
+Istv\'an Mikl\'os, Gerton Lunter and Ian Holmes posed the
+question and supplied the integrated trajectory likelihood.
+The-Anh Vu-Le directed this work for Formal Phylogenetics.
+OpenAI Codex developed the bounds and checks and prepared
+the manuscript and draft Lean. Lean and Comparator execution
+were deferred.
+
+\begin{thebibliography}{9}
+\bibitem{mlh} I. Mikl\'os, G. Lunter and I. Holmes.
+A Long Indel model for evolutionary sequence alignment.
+\emph{Mol. Biol. Evol.} 21 (2004), 529--540.
+\href{https://doi.org/10.1093/molbev/msh043}{doi:10.1093/molbev/msh043}.
+\bibitem{local} Formal Phylogenetics. Construct exact local MCMC
+for long-indel multiple alignment.
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/1386}{Draft PR \#1386}. The positive series was checked at
+\href{https://github.com/vltanh/phylogenetics-open-questions/tree/a85dab4124c8e7c7d2101cdee933522410205a9e}{commit a85dab4}.
+\bibitem{av} C. Andrieu and M. Vihola.
+Convergence properties of pseudo-marginal Markov chain Monte Carlo algorithms.
+\emph{Ann. Appl. Probab.} 25 (2015), 1030--1077.
+\href{https://doi.org/10.1214/14-AAP1022}{doi:10.1214/14-AAP1022}.
+\bibitem{rt} V. Rao and Y. W. Teh. Fast MCMC sampling for
+Markov jump processes and extensions.
+\emph{J. Mach. Learn. Res.} 14 (2013), 3295--3320.
+\href{https://www.jmlr.org/papers/v14/rao13a.html}{Journal article}.
+\bibitem{tp} M. K. Titsias and O. Papaspiliopoulos.
+Auxiliary gradient-based sampling algorithms.
+\emph{J. R. Stat. Soc. B} 80 (2018), 749--767.
+\href{https://doi.org/10.1111/rssb.12269}{doi:10.1111/rssb.12269}.
+\bibitem{ziv} F. Zivcovich. Fast and accurate computation of
+divided differences for analytic functions, with an application to
+the exponential function. \emph{Dolomites Res. Notes Approx.}
+12 (2019), 28--42.
+\href{https://www.maths.tcd.ie/EMIS/journals/DRNA/pdf/zivcovich_2019_fac.pdf}{Journal article}.
+\bibitem{pr} O. Papaspiliopoulos and G. O. Roberts.
+Retrospective Markov chain Monte Carlo methods for Dirichlet process
+hierarchical models. \emph{Biometrika} 95 (2008), 169--186.
+\href{https://doi.org/10.1093/biomet/asm086}{doi:10.1093/biomet/asm086}.
+\bibitem{chan} C. Chanialidis, L. Evers, T. Neocleous and A. Nobile.
+Retrospective sampling in MCMC with an application to COM-Poisson regression.
+\emph{Stat} 3 (2014), 273--290.
+\href{https://doi.org/10.1002/sta4.61}{doi:10.1002/sta4.61}.
+\end{thebibliography}
+\end{document}

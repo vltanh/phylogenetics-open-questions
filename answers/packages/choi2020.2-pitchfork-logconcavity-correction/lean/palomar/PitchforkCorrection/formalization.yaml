@@ -1,0 +1,141 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/v0.4.schema.json
+version: "v0.4"
+
+project:
+  name: "A six-leaf correction to the pitchfork log-concavity conjecture"
+  description: >-
+    Eight compiled Lean targets for a source-answered correction to
+    choi2020.2. Literal edge subdivision recovers the six-leaf unrooted YHK and PDA
+    pitchfork laws already published by Choi, Thompson and Wu (2020), equation (2).
+    Their missing middle cell refutes lattice log-concavity. All convex mixtures
+    fail as well. No novel probability law is claimed; rooted cases and the
+    modified unrooted conjecture for n at least 7 remain unresolved here.
+  authors: ["The-Anh Vu-Le"]
+  responsible_maintainers: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+
+repository:
+  role: substantive-development
+
+classification:
+  arxiv: ["math.PR", "q-bio.PE"]
+  msc2020: ["60C05", "05C05", "92D15"]
+
+sources:
+  - title: "On cherry and pitchfork distributions of random rooted and unrooted phylogenetic trees"
+    authors: ["K. P. Choi", "A. Thompson", "T. Wu"]
+    id: "doi:10.1016/j.tpb.2020.02.001"
+    type: article
+    location: "https://ueaeprints.uea.ac.uk/id/eprint/74353/2/unrooted_TPB_Rev_20200120.pdf"
+    relationship: adapts
+    note: >-
+      Equation (2) already gives both six-leaf laws. Section 2.2 includes n=6;
+      Section 2.4 gives lattice log-concavity; Section 6 conjectures log-concavity
+      without an n>=7 exception. This package records the resulting correction,
+      reproduces the laws from finite graph choices, and makes no novelty claim.
+    author_endorsement: not-contacted
+  - title: "A six-leaf correction to the pitchfork log-concavity conjecture"
+    authors: ["The-Anh Vu-Le"]
+    type: note
+    location: "https://github.com/vltanh/phylogenetics-open-questions/tree/research/random-choi2020-2-logconcavity-20261129/choi2020.2-pitchfork-logconcavity-correction"
+    relationship: formalizes
+    note: "The accompanying paper docs/paper.pdf. Each of its eight numbered result components matches one target below."
+  - title: "On joint subtree distributions under two evolutionary models"
+    authors: ["T. Wu", "K. P. Choi"]
+    id: "doi:10.1016/j.tpb.2015.11.004"
+    type: article
+    relationship: background
+    author_endorsement: not-contacted
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Claimed, source-answered correction. Eight finite-model targets: seven edge
+    counts, two laws, a generic missing-middle lemma, two failures, exact defects,
+    and all convex mixtures. Implementation and Solution contain no admissions
+    by static inspection; the independent Challenge has eight intentional holes.
+    The pinned build and axiom audit passed. Comparator and NanoDa remain pending.
+  axioms: [propext, Classical.choice, Quot.sound]
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6 Astra Pro"]
+      framework: "OpenAI Codex"
+      tool_setup: >-
+        Parallel research agents audited primary literature and repository history.
+        One agent prepared the literal graph proof, manuscript, matching Lean
+        draft, exact independent graph enumeration and package. Static checks
+        synchronize the Challenge and Solution definitions and theorem headers. The
+        integration ran the pinned build and Solution axiom audit.
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "API agents and shared Linux workspace"
+      prompting_notes: >-
+        Select untouched theoretical Random phylogenies questions, credit prior
+        literature, strengthen feasible results, and prepare separate paper,
+        Lean draft and Palomar package per question. Compilation was not required.
+  notes: >-
+    The user directed the task. AI agents wrote the package; no person has checked
+    the proofs line by line. The source laws were published in 2020.
+
+fidelity:
+  divergences: >-
+    All eight numbered paper result components use the same concrete finite graph
+    and algebra as the Lean targets. General equivalence of the local-neighbour
+    pitchfork count with edge-cut components, uniqueness of the five-leaf shape,
+    and the full YHK/PDA random-tree construction are background interpretations,
+    not formalized general theorems. Equation (2) of the primary source separately
+    identifies the concrete finite laws with the distributions in the conjecture.
+    Independent edge-cut enumeration checks all six-leaf cases. The n<=100
+    recurrence experiment is finite evidence only and has no Lean theorem target.
+
+review:
+  status: "agent-reviewed"
+  reviewers: ["OpenAI Codex research and coordinating agents"]
+  notes: >-
+    Statements, source values, finite graph model and paper alignment were reviewed.
+    Exact rational computational checks and static metadata/source audits passed.
+    The pinned build and transitive axiom audit passed for all eight Solution targets. Comparator and NanoDa remain pending.
+
+alignment:
+  namespace: PitchforkCorrectionChallenge
+  statements:
+    - source: "Lemma 1"
+      lean: PitchforkCorrectionChallenge.seven_edge_counts
+      module: PitchforkCorrection.Solution
+      status: proved
+    - source: "Proposition 2, YHK"
+      lean: PitchforkCorrectionChallenge.yhk_six_law
+      module: PitchforkCorrection.Solution
+      status: proved
+    - source: "Proposition 2, PDA"
+      lean: PitchforkCorrectionChallenge.pda_six_law
+      module: PitchforkCorrection.Solution
+      status: proved
+    - source: "Lemma 3"
+      lean: PitchforkCorrectionChallenge.two_point_not_logconcave
+      module: PitchforkCorrection.Solution
+      status: proved
+    - source: "Theorem 4, YHK"
+      lean: PitchforkCorrectionChallenge.yhk_not_logconcave
+      module: PitchforkCorrection.Solution
+      status: proved
+    - source: "Theorem 4, PDA"
+      lean: PitchforkCorrectionChallenge.pda_not_logconcave
+      module: PitchforkCorrection.Solution
+      status: proved
+    - source: "Proposition 5"
+      lean: PitchforkCorrectionChallenge.exact_defects
+      module: PitchforkCorrection.Solution
+      status: proved
+    - source: "Corollary 6"
+      lean: PitchforkCorrectionChallenge.mixture_not_logconcave
+      module: PitchforkCorrection.Solution
+      status: proved
+
+acknowledgements: "Choi, Thompson and Wu for the published six-leaf laws; Lean 4 and Mathlib."

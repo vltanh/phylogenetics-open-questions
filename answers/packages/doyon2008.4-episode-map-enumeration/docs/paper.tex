@@ -1,0 +1,219 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}[lemma]{Theorem}
+\newtheorem{corollary}[lemma]{Corollary}
+\newtheorem{proposition}[lemma]{Proposition}
+\newcommand{\lo}{\ell}
+\newcommand{\up}{u}
+\newcommand{\LH}{L}
+\newcommand{\UH}{U}
+\newcommand{\Good}{\mathcal G}
+\newcommand{\ME}{\operatorname{ME}}
+\newcommand{\Feas}{\operatorname{Feas}}
+\title{Enumerating constrained minimum-episode location maps\newline by interval normalization}
+\author{The-Anh Vu-Le\thanks{Research draft prepared with AI assistance. The pinned Lean build and sandboxed Comparator with NanoDa verified all eighteen targets.}}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A minimum-episode optimizer returns one assignment of fixed duplication events to a species tree. To enumerate all optimal or budget-bounded assignments by prefix search, the optimizer must also handle arbitrary fixed coordinates. Such restrictions can destroy the monotone-endpoint hypothesis of interval algorithms. We prove that upward closure of lower bounds and downward closure of upper bounds restore that hypothesis without changing any feasible map or its score. An exact feasibility oracle then yields a complete, duplicate-free prefix search. Applying the published discrete interval minimum-episode optimizer gives polynomial delay and polynomial space for arbitrary finite rooted species trees and duplication forests. The application concerns location maps for fixed events; the broader multiple-duplication question remains open. The formal core is precisely an order-theoretic normalization theorem and an explicitly oracle-relative enumeration theorem. We also show that optimal location supports can have gaps and that the number of optimum maps is already exponential for independent events.
+\end{abstract}
+
+\section{Question and model boundary}
+Doyon, Chauve and Hamel ask how to extend reconciliation-space exploration to multiple gene duplications~\cite[Section 6]{DCH08,DCH09}. The catalogue records this as \texttt{doyon2008.4} and \texttt{doyon2009.4}. Bansal and Eulenstein~\cite{BE08}, Luo et al.~\cite{Luo11}, and Paszek and G\'orecki~\cite{PG18} give algorithms for finding a minimum-episode solution.
+
+Our output is a \emph{location map}: every fixed duplication vertex receives one species-tree vertex. Different partitions of the same vertices into episodes are not different outputs. The number of gene families and the sizes and degrees of both trees are unrestricted. Event designations, gene roots, and the species tree are fixed. Optional speciation-to-duplication changes, the distinct GD clustering rule of Fellows et al.~\cite{FHS98}, joint species-tree inference, weighted losses, continuous episode times, and uniform sampling are outside the result.
+
+The construction combines standard order closure and prefix self-reduction. Its model-specific point is that fixing coordinates does not invalidate the input class of the known interval optimizer after normalization. Thus the result is a partial algorithmic extension of the catalogue question, not a claim to settle all multiple-duplication models.
+
+\section{Normalization in an order}
+Let $D$ be a preorder and $S$ a complete lattice. For the species-tree application, $d\leq a$ means that $d$ is a descendant of $a$. Given maps $\lo,\up:D\to S$, define
+\[
+ \Feas(\lo,\up,f)\quad\Longleftrightarrow\quad
+ f\text{ is monotone and }\lo(v)\leq f(v)\leq\up(v)\text{ for every }v.
+\]
+Set
+\[
+ \LH\lo(v)=\bigvee_{w\leq v}\lo(w),\qquad
+ \UH\up(v)=\bigwedge_{v\leq w}\up(w).
+\]
+The indexing sets include $v$.
+
+\begin{lemma}[Envelope properties]\label{lem:envelopes}
+For all $\lo,\up:D\to S$:
+(a) $\lo(v)\leq\LH\lo(v)$ and $\UH\up(v)\leq\up(v)$;
+(b) both $\LH\lo$ and $\UH\up$ are monotone;
+(c) if $f$ is monotone and $\lo\leq f$, then $\LH\lo\leq f$, while if $f\leq\up$, then $f\leq\UH\up$.
+\end{lemma}
+\begin{proof}
+Part (a) uses the term indexed by $v$. If $v\leq z$, the lower-bound indexing set at $v$ is contained in the one at $z$, while the upper-bound indexing set at $z$ is contained in the one at $v$; this proves (b). For (c), $w\leq v$ implies $\lo(w)\leq f(w)\leq f(v)$, so taking a supremum gives the first claim. The second follows by taking an infimum in $f(v)\leq f(w)\leq\up(w)$ for $v\leq w$.
+\end{proof}
+
+\begin{theorem}[Exact normalization]\label{thm:normalize}
+For every $f:D\to S$,
+\[
+ \Feas(\LH\lo,\UH\up,f)\quad\Longleftrightarrow\quad\Feas(\lo,\up,f).
+\]
+\end{theorem}
+\begin{proof}
+The forward implication follows from Lemma~\ref{lem:envelopes}(a). For the reverse implication apply part (c) to the feasible map $f$. Its monotonicity is unchanged.
+\end{proof}
+
+\begin{theorem}[Feasibility and an obstruction]\label{thm:feasibility}
+The following are equivalent:
+\[
+ \exists f\;\Feas(\lo,\up,f),\qquad
+ \forall d\leq a\;\lo(d)\leq\up(a),\qquad
+ \forall v\;\LH\lo(v)\leq\UH\up(v).
+\]
+Whenever these conditions hold, $f=\LH\lo$ is feasible. In particular, an infeasible instance has two comparable indices $d\leq a$ whose lower and upper bounds violate $\lo(d)\leq\up(a)$.
+\end{theorem}
+\begin{proof}
+A feasible $f$ gives $\lo(d)\leq f(d)\leq f(a)\leq\up(a)$. Conversely, the pairwise inequalities imply $\LH\lo(v)\leq\up(v)$, and Lemma~\ref{lem:envelopes} supplies the remaining requirements for $\LH\lo$. A feasible $f$ lies between both envelopes by Theorem~\ref{thm:normalize}, giving the third condition. If the third holds, $\lo(v)\leq\LH\lo(v)\leq\UH\up(v)\leq\up(v)$ proves feasibility of $\LH\lo$ directly.
+\end{proof}
+
+\section{Partial assignments and budgets}
+Let $P\subseteq D$ be a finite set of pinned indices, with assigned values $a(v)$ satisfying $\lo(v)\leq a(v)\leq\up(v)$ for $v\in P$. Replace both endpoints by $a(v)$ at each pin, leaving them unchanged elsewhere; write the resulting maps as $\lo_P,\up_P$.
+
+\begin{lemma}[Exact pinning]\label{lem:pins}
+A map is feasible for $(\lo_P,\up_P)$ if and only if it is feasible for $(\lo,\up)$ and satisfies $f(v)=a(v)$ for every $v\in P$.
+\end{lemma}
+\begin{proof}
+At a pin the two inequalities are $a(v)\leq f(v)\leq a(v)$, which are equivalent to equality by antisymmetry. Outside $P$, the bounds are unchanged. The assumed original bounds on the pin values give the reverse transfer to the original instance.
+\end{proof}
+
+\begin{theorem}[Budget-preserving constrained interface]\label{thm:budget}
+Let $c$ be any natural-valued function of the complete map and let $B\in\mathbb N$. Then, for every $f$,
+\[
+\begin{split}
+&\Feas(\LH\lo_P,\UH\up_P,f)\ \land\ c(f)\leq B\\
+&\qquad\Longleftrightarrow\quad
+\Feas(\lo,\up,f)\ \land\ (\forall v\in P,
+ f(v)=a(v))\ \land\ c(f)\leq B.
+\end{split}
+\]
+\end{theorem}
+\begin{proof}
+Compose Theorem~\ref{thm:normalize} and Lemma~\ref{lem:pins}, retaining the same map $f$ and hence the same value of $c(f)$.
+\end{proof}
+This statement includes minimum episodes without any assumption that its objective is additive, convex, or monotone in the endpoint data.
+
+\section{The oracle-relative enumeration theorem}
+Let $A$ be a finite alphabet of possible locations. A complete assignment is a word, and $\Good(w)$ is an arbitrary predicate on words. An \emph{exact feasibility oracle} $O(p,r)$ returns true exactly when there exists a suffix $s$ of length $r$ such that $\Good(ps)$ holds. This is a hypothesis, not an axiom or an asserted implementation.
+
+Define $E_O(p,0)=\{p\}$ when $O(p,0)$ is true and the empty set otherwise. For $r\geq0$, define
+\[
+ E_O(p,r+1)=
+ \begin{cases}
+ \displaystyle\bigcup_{a\in A}E_O(pa,r),&O(p,r+1)=\mathrm{true},\\
+ \varnothing,&\text{otherwise.}
+ \end{cases}
+\]
+
+\begin{theorem}[Exact search semantics]\label{thm:search}
+If $O$ is exact, then
+\[
+ w\in E_O(p,r)\quad\Longleftrightarrow\quad
+ \exists s\;(|s|=r\ \land\ w=ps\ \land\ \Good(w)).
+\]
+\end{theorem}
+\begin{proof}
+Induct on $r$. For $r=0$ the only possible suffix is empty, and exactness says that $O(p,0)$ tests $\Good(p)$. At a positive depth, membership in the union selects the first letter $a$ of the suffix, after which the induction hypothesis applies. Conversely any nonempty suffix has a unique first letter. If the oracle rejects the current prefix, exactness rules out every good suffix, so the empty branch is correct.
+\end{proof}
+
+\begin{corollary}[Full assignments]\label{cor:root}
+For an exact $O$, $w\in E_O(\varnothing,m)$ if and only if $|w|=m$ and $\Good(w)$.
+\end{corollary}
+\begin{proof}
+Apply Theorem~\ref{thm:search} with the empty prefix.
+\end{proof}
+
+\begin{theorem}[Disjoint branches]\label{thm:disjoint}
+For an exact oracle and distinct $a,b\in A$, the sets $E_O(pa,r)$ and $E_O(pb,r)$ are disjoint.
+\end{theorem}
+\begin{proof}
+Membership in both would give $pas=pbt$ by Theorem~\ref{thm:search}. Cancel the common prefix $p$ and compare the first letters to obtain $a=b$, a contradiction. At each node the iterator visits each alphabet value once; induction therefore gives a duplicate-free iterator without storing the output set.
+\end{proof}
+
+\section{Application to discrete minimum episodes}
+Here we specialize the proved interface and use a cited optimizer. The following model facts and resource analysis are paper-level arguments, separate from the Lean theorems above.
+
+Let $S$ be a finite rooted species tree and let $D$ be the forest formed by fixed duplication vertices, with edges to their nearest duplication ancestors. Each vertex has a nonempty vertical species interval $[\lo(d),\up(d)]$. For a monotone location map $f$, let $h_s(f)$ be the greatest number of vertices in an ancestor chain mapped to $s$, or zero when there are none. The discrete ME score is
+\[
+ \ME(f)=\sum_{s\in V(S)}h_s(f).
+\]
+For a fixed map, each such chain requires different episodes. Assigning each event its same-location subtree height meets this bound, since comparable events at a site have distinct heights. This identifies the score used by the discrete interval model; it does not specify all possible episode partitions.
+
+\paragraph{The finite lattice interface.}
+The ancestor order on $V(S)$ usually lacks a bottom. Adjoin a fresh element $\bot$ below all vertices. This finite ordered set is a complete lattice: the join of two real vertices is their LCA; their meet is the lower one when comparable and $\bot$ otherwise. Empty joins and meets use $\bot$ and the species root. Because every original lower endpoint is a real vertex, no feasible map can take value $\bot$. Thus the normalization theorems apply without introducing new biological locations. This concrete tree completion is explained here; a Lean construction of its lattice instance is not part of the package.
+
+\paragraph{Normalization and the existing optimizer.}
+On the duplication forest, compute normalized lower bounds in postorder by taking LCAs of a vertex's bound and its children's normalized bounds. Compute normalized upper bounds in preorder by taking the lower of the original upper bound and its parent's normalized upper bound; incomparable bounds reject the instance. Reject also any lower bound not below its normalized upper bound. Theorems~\ref{thm:normalize}--\ref{thm:budget} justify each restriction and give monotone endpoints.
+
+Czabarka, Sz\'ekely and Vision's discrete min--max theorem and greedy algorithm~\cite[Theorem 3.1 and Section 4]{CSV12} optimize the resulting monotone interval instance. Their hypotheses allow nonbinary trees. We use that established result as the optimizer's correctness interface. The supplied implementation follows its discrete greedy rule; no new optimum algorithm or formal proof of that published theorem is claimed.
+
+\paragraph{Enumeration and delay.}
+Compute the original optimum $b$ once. For each prefix, pin its coordinates, normalize, compute the constrained optimum, and accept exactly when that optimum is at most $B$. Taking $B=b$ enumerates all optimal maps; any $B\geq b$ enumerates the bounded-score family. Theorem~\ref{thm:budget} makes this an exact oracle, so Theorems~\ref{thm:search} and~\ref{thm:disjoint} apply.
+
+Write $m=|D|$, $n=|V(S)|$ and let $T(m,n)$ bound one constrained optimizer call, including normalization. A depth-first iterator uses at most $1+2mn$ such calls before its first output, between consecutive outputs, or before reporting completion: between consecutive leaves it ascends at most $m$ levels and descends at most $m$, trying at most $n$ children per level. Every accepted prefix has a full output below it, so no accepted branch creates an output-free detour. The delay is therefore $O((1+mn)T(m,n)+m)$, including writing the map. The direct implementation has $T(m,n)=O((m+n)^3)$ and polynomial workspace. Faster cited optimizers may replace this implementation once their exact interval interface is checked. The RAM bound and Python refinement are not Lean-certified resource theorems.
+
+\paragraph{Exact supports.}
+For each event and candidate location, pin that one coordinate and ask the same budget oracle. At most $mn$ calls identify all locations that occur in any bounded-score map, without enumerating those maps. Singleton support identifies a forced placement. These are possibility supports, not posterior probabilities or counts.
+
+\section{Output size and nonconvex supports}
+\begin{proposition}[Independent events with anchors]\label{prop:anchors}
+Let $A$ be a finite set of $k$ sites and introduce one anchored independent event at each site, together with $q$ independent unpinned events allowed at all sites. A location map is a function $f:A\sqcup\{1,\ldots,q\}\to A$ satisfying $f(a)=a$ on anchors. Then (a) every such map is surjective; (b) there are exactly $k^q$ such maps; and (c) its number of occupied sites is $k$.
+\end{proposition}
+\begin{proof}
+Each site is attained by its anchor. Restriction to the free events is a bijection with the $q$-tuples of sites, with inverse given by adjoining the fixed anchors. This proves the count. The image is all of $A$, proving (c).
+\end{proof}
+For $k\geq1$, this is a feasible independent-event ME instance: with no ancestor relations between distinct events, each occupied site contributes exactly one episode, so every map has optimum score $k$. The allowed-site condition is a vertical interval when the species tree is a path. In particular, already two sites yield $2^q$ optimum maps.
+
+\begin{proposition}[A gap in optimal support]\label{prop:gap}
+On the three-site chain $0,1,2$, take independent anchored events at $0$ and $2$, and one event allowed anywhere on the chain. Its score at $x$ is $|\{0,2,x\}|$, and
+\[
+ |\{0,2,x\}|\leq2\quad\Longleftrightarrow\quad x=0\text{ or }x=2.
+\]
+\end{proposition}
+\begin{proof}
+For $x=0$ or $2$ the set has two members. For $x=1$ it has three. These are all cases.
+\end{proof}
+Thus the optimum is two and the free event's possible locations do not form an interval. Support endpoints alone cannot replace the exact prefix oracle.
+
+\section{Proof alignment, validation, and remaining work}
+The paper's ten numbered results have eighteen Lean targets. They use the same definitions and proofs, with \texttt{OracleCorrect} an explicit hypothesis in every search statement. The complete-lattice proof is deliberately broader than the tree application. The concrete tree-completion instance, published greedy optimum theorem, implementation refinement, and resource accounting are outside the formal scope. The pinned build and sandboxed Comparator verified all eighteen targets with NanoDa and Lean’s default kernel.
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.20\linewidth}p{0.72\linewidth}@{}}
+\toprule
+Paper & Lean declarations (namespace \texttt{EpisodeMaps})\\
+\midrule
+Lemma 1 & \texttt{self\_le\_lowerHull}, \texttt{upperHull\_le\_self}, \texttt{lowerHull\_monotone}, \texttt{upperHull\_monotone}, \texttt{lowerHull\_le\_of\_monotone}, \texttt{le\_upperHull\_of\_monotone}\\
+Theorems 2--3 & \texttt{feasible\_normalize\_iff}, \texttt{feasible\_iff\_pairwise}, \texttt{feasible\_iff\_hulls}\\
+Lemma 4; Theorem 5 & \texttt{feasible\_pinned\_iff}, \texttt{normalized\_pinned\_budget\_iff}\\
+Theorems 6--8 & \texttt{mem\_search\_iff}, \texttt{mem\_search\_root\_iff}, \texttt{search\_branches\_disjoint}\\
+Propositions 9--10 & \texttt{anchored\_surjective}, \texttt{anchored\_map\_count}, \texttt{anchored\_occupied\_count}, \texttt{optimal\_support\_gap}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The independent Python checker exhaustively compares all maps within each of 972 small interval instances, including 142 infeasible ones. It checks normalization, the published greedy implementation, 1,660 budgeted output lists, 3,660 event-support sets, 1,488 pinned prefixes, and observed oracle-call delays. It also checks the exponential family through $q=8$. The finite checks compare the Python implementation with independently enumerated maps.
+
+Exact counting and uniform sampling over all optimum location maps are not supplied by polynomial-delay enumeration. Nor is the full Doyon multiple-duplication question closed. The next formal step is to instantiate the finite tree lattice and verify the cited optimizer interface; the next algorithmic step is to study exact counts and the additional event-choice models.
+
+\begin{thebibliography}{9}\small
+\bibitem{DCH08} J.-P. Doyon, C. Chauve and S. Hamel. Algorithms for exploring the space of gene tree/species tree reconciliations. RECOMB-CG, 2008. \href{https://doi.org/10.1007/978-3-540-87989-3_1}{doi:10.1007/978-3-540-87989-3\_1}.
+\bibitem{DCH09} J.-P. Doyon, C. Chauve and S. Hamel. Space of gene/species trees reconciliations and parsimonious models. \emph{Journal of Computational Biology} 16:1399--1418, 2009. \href{https://doi.org/10.1089/cmb.2009.0095}{doi:10.1089/cmb.2009.0095}.
+\bibitem{BE08} M. S. Bansal and O. Eulenstein. The multiple gene duplication problem revisited. \emph{Bioinformatics} 24:i132--i138, 2008. \href{https://doi.org/10.1093/bioinformatics/btn150}{doi:10.1093/bioinformatics/btn150}.
+\bibitem{Luo11} C.-W. Luo et al. Linear-time algorithms for the multiple gene duplication problems. \emph{IEEE/ACM TCBB} 8:260--265, 2011. \href{https://doi.org/10.1109/TCBB.2009.52}{doi:10.1109/TCBB.2009.52}.
+\bibitem{CSV12} E. Czabarka, L. A. Sz\'ekely and T. J. Vision. Minimizing the number of episodes and Gallai's theorem on intervals. \href{https://arxiv.org/abs/1209.5699}{arXiv:1209.5699}, 2012; Theorem 3.1, Section 4.
+\bibitem{PG18} J. Paszek and P. G\'orecki. Efficient algorithms for genomic duplication models. \emph{IEEE/ACM TCBB} 15:1515--1524, 2018; online 2017. \href{https://doi.org/10.1109/TCBB.2017.2706679}{doi:10.1109/TCBB.2017.2706679}.
+\bibitem{FHS98} M. Fellows, M. Hallett and U. Stege. On the multiple gene duplication problem. ISAAC, LNCS 1533:347--356, 1998. \href{https://doi.org/10.1007/3-540-49381-6_37}{doi:10.1007/3-540-49381-6\_37}.
+\end{thebibliography}
+\end{document}

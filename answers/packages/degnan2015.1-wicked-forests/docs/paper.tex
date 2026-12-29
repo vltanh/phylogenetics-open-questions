@@ -1,0 +1,561 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx,tikz}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\,#1}}
+
+\title{Anomalous gene trees and the size of a wicked forest}
+\author{The-Anh Vu-Le}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For a fixed species-tree topology, which gene topologies can be more probable than the matching topology under the multispecies coalescent? We give a finite integer test of these comparisons, including simultaneous comparisons at a single branch-length assignment. It yields a finite sum for the largest wicked forest on any given taxon set. Each member of such a forest generates every other member's topology more frequently than its own. The rooted maxima on six, seven and eight taxa are $3,7,15$, respectively. On eight taxa the maximum among trees covered by cherries is $12$, with a unique maximizing set up to relabelling. The unrestricted eight-taxon upper bound uses exhaustive enumeration and weighted inequalities on population histories. A factorial construction and an upper bound using one marked leaf per cherry give $\log M(n)=\tfrac12 n\log n+O(n)$ for both rooted and unrooted observations. For rooted trees with cherry density tending to $\alpha$, the corresponding leading constant is $\alpha$. In the construction, empirical cherry frequencies recover the generating topology. For regularly spaced coalescence probabilities on $k$ cherries the minimax locus complexity is $\Theta(k^2\log(k/\delta))$ for error probability $0<\delta\le1/4$.
+\end{abstract}
+
+\section{Introduction and prior work}
+Suppose a set of loci yields many independent genealogies for the same species. A direct estimator takes the species tree to be the most frequently observed gene tree. Incomplete lineage sorting can make this rule converge to an incorrect topology even when every genealogy is observed perfectly. An especially severe failure occurs when the truth ranks last among an entire collection of candidate species trees, whichever candidate generated the data. How large can such a collection be, and how much information about the species tree survives in the same observations?
+
+\paragraph{Origins of the question.}
+Kingman's coalescent gives equal merger rates to each pair of lineages in one population \cite{kingman}. Pamilo and Nei studied how species divergences affect the probability of gene-tree agreement \cite{pamilo}. Degnan and Salter gave a general coalescent-history calculation for labelled, bifurcating species trees \cite{salter}. Degnan and Rosenberg then proved that every species-tree topology on at least five taxa admits branch lengths making a discordant gene tree more likely than the matching one. They introduced the term \emph{wicked forest}, gave a six-taxon pair, and reported examples with at least three trees \cite{dr06}. The assertion about every topology allows the rival and the branch lengths to depend on that topology. A wicked forest adds a simultaneous requirement on all rivals in each row.
+
+Rosenberg and Tao exhaustively analysed the five-taxon anomaly zones, establishing that five is the smallest taxon set admitting a wicked forest and that two is the largest forest there \cite{tao}. Rosenberg later gave a shape criterion for the existence of an anomalous gene tree \cite{ros}. Degnan and Rhodes proved that a rooted caterpillar cannot be an anomalous gene tree, using counts conditioned on the numbers of mergers in the populations \cite{rhodes}. They exhibited an eight-taxon forest of three trees and explicitly left open the maximum for more than five taxa. We use the population-history factorization from \cite{rhodes}. Our finite upper bounds test weighted combinations of rival topologies against one generating tree. Our growing examples use combs whose blocks are cherries. The resulting full trees have multiple cherries and hence fall outside the caterpillar exclusion.
+
+\paragraph{Species-tree inference.}
+The multispecies coalescent gives several alternatives to voting on complete gene-tree topologies. Degnan, DeGiorgio, Bryant and Rosenberg proved consistency of rooted-triple consensus and analysed the different behavior of majority and greedy consensus \cite{consensus}. Allman, Degnan and Rhodes proved identifiability results from unrooted gene topologies and from clade probabilities \cite{unrooted,clades}. ASTRAL uses quartet frequencies to estimate the unrooted species tree \cite{astral}. Shekhar, Roch and Mirarab related its locus complexity to the number of species and the shortest internal branch \cite{sr}. Our estimator uses only rooted two-leaf clades on a specified, ordered family. Its resolution comes from the spacing of cherry probabilities even as all lengths along the connecting backbone tend to zero. This ordering assumption is substantive. Releasing it at a collapsed backbone allows the same distribution to accompany different backbone orders.
+
+\paragraph{Topology tests and scope.}
+For a prescribed species topology, Degnan and Rhodes ask which gene topologies can be anomalous \cite[Section~5]{rhodes}. Section~\ref{sec:classification} characterizes them using strict signs at finitely many rational points. A bound on the grid spacing is essential. Evaluating at increasingly fine grids until a witness appears would have no stopping rule for a negative instance. The test depends only on the labelled topologies, and a passing point supplies positive lengths. Its size makes it primarily a theoretical device. For the numerical extrema we instead use smaller certificates that exclude simultaneous anomalies, followed by direct evaluation of the lower witnesses.
+
+Throughout, a locus yields an unranked, error-free gene topology, with one lineage per species. The finite extrema, the classification and the estimator use rooted observations. The unrooted comparison sums probabilities over possible gene-root placements.
+
+\section{Model and main results}
+Each finite internal edge of a rooted binary species tree $S$ has length $t_e>0$ in coalescent units. Going backward in time, each unordered pair in the same population merges at rate one. Populations evolve independently before they join. The ancestral population above the root continues until a single lineage remains. Write $P_S(G)$ for the probability of a labelled rooted, unranked gene-tree topology and $T_S$ for the topology of $S$. A family of distinct topologies with one branch-length assignment per topology is wicked if
+\[
+                 P_{S_i}(T_{S_j})>P_{S_i}(T_{S_i})\quad(i\ne j).
+\]
+Let $M(n)$ be its maximum size, using zero when no family of at least two exists.
+
+A topology $G$ beating $T_S$ in this comparison is an \emph{anomalous gene tree}. In particular, an anomaly need not maximize probability among all gene trees. Theorem~\ref{thm:criterion} tests individual anomalies and whole families. Theorem~\ref{thm:sum} gives an integer formula for $M(n)$.
+
+\begin{theorem}\label{thm:finite}
+The rooted extrema are $M(6)=3$, $M(7)=7$ and $M(8)=15$. For eight taxa with every leaf in a cherry in each generating tree the maximum is $12$. The maximizing set of topologies in this restricted class is unique up to relabelling.
+\end{theorem}
+\begin{proof}
+The upper certificates in Section~\ref{sec:finite} use Lemma~\ref{lem:block} to exclude every family larger than the indicated size, by taking subsets of size one above the proposed maximum. In the fully paired class the same test leaves a single orbit of possible maximizers. The explicit witnesses there give strictly positive probability margins in all cases, using Lemma~\ref{lem:transition}. The unrestricted eight-taxon exclusion is computer assisted. Table~\ref{tab:coverage} records the exhaustive search and its independent checks.
+\end{proof}
+
+\begin{theorem}\label{thm:growth}
+For $k\ge2$, $M(2k+1)\ge k!$. For $k\ge3$, $M(2k)\ge k!/2$. The witnesses may have every internal edge shorter than any prescribed positive constant. In particular
+\[
+ \log M(n)=\tfrac12 n\log n+O(n).
+\]
+\end{theorem}
+\begin{proof}
+The construction in Section~\ref{sec:factorial} uses Lemma~\ref{lem:exchange} at zero backbone length. The strict comparisons survive perturbations bounded by half the minimum gap in \eqref{eq:gap}. The upper estimate follows by packing marked taxa in Theorem~\ref{thm:packing}, whose lower estimate uses just this construction.
+\end{proof}
+
+At five, six, seven and eight taxa the rooted maxima are thus $2,3,7,15$. For seven and eight taxa the extremal families use more topologies than the factorial construction provides.
+
+\section{A factorial family of mutually anomalous species trees}\label{sec:factorial}
+
+A \emph{cherry} is a pair of leaves with a common parent. Fix $k$ disjoint labelled pairs. On $2k+1$ taxa start with the extra singleton and successively attach cherries $1,\ldots,k$, each time joining the previous tree and a new cherry at a new root. On $2k$ taxa start with the first cherry and attach the others. Slots are numbered from the innermost to the outermost. Permuting the named cherries yields $k!$ different trees in the odd case. In the even case the first two cherries are exchangeable at the bottom fork and give exactly $k!/2$ trees. Choose $0<p_1<\cdots<p_k<1$ and give the edge above the cherry in slot $i$ length $-\log(1-p_i)$, independent of the names on that tree. In the even case choose a fixed labelling convention for the two innermost slots. A separate length is assigned to each remaining finite internal edge, called a backbone edge.
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=0.92cm,y=0.62cm,line width=.7pt,every node/.style={font=\small}]
+\draw (0,0)--(1,0)--(1,2)--(2.5,2)--(2.5,3.5)--(4.5,3.5)--(4.5,4.8);
+\draw (1,0)--(1,-.45) (1,-.45)--(.6,-1) (1,-.45)--(1.4,-1);
+\draw (2.5,2)--(3,2)--(3,.5) (3,.5)--(2.6,-.1) (3,.5)--(3.4,-.1);
+\draw (4.5,3.5)--(5.2,3.5)--(5.2,1.4) (5.2,1.4)--(4.8,.8) (5.2,1.4)--(5.6,.8);
+\node[anchor=east] at (0,0) {$s$};
+\node[below] at (1,-1) {pair 1};
+\node[below] at (3,-.1) {pair 2};
+\node[below] at (5.2,.8) {pair 3};
+\node[anchor=west] at (4.5,4.7) {root population};
+\end{tikzpicture}
+\caption{The odd construction with seven leaves. The three named pairs may occupy the three slots in any order. The probability of an early merger increases from slot 1 to slot 3. Branch lengths are schematic.}
+\end{figure}
+
+\paragraph{The exchange identity.}
+First set backbone lengths to zero. On the cherry edges independent Bernoulli trials of probabilities $p_i$ determine which pairs coalesce early. All remaining lineages then enter a common ancestral population. With $s$ lineages, any specified sequence of pairs has probability $1/D_s$, where $D_s=\prod_{j=2}^s\binom j2$, $D_1=1$. If the proposed gene topology retains the pairs, contracting the early pairs reduces its probability calculation to counting rankings of the contracted candidate. When a subtree on $a$ current lineages receives an uncontracted cherry, the new cherry event can be inserted in $a$ positions among the $a-1$ existing events, before the final joining event. A contracted cherry is a singleton and introduces only the final joining event. Thus with terminal weight $f(s)=1/D_s$, the operator for attaching a possible cherry of success probability $p$ is
+\[
+ (L_pf)(a)=p f(a+1)+(1-p)a f(a+2).
+\]
+For an odd comb the candidate probability is $(L_{q_1}\cdots L_{q_k}f)(1)$, where $q_i$ is the probability on the named pair occupying slot $i$ of the candidate, read from the generating tree. For an even comb replace the first operator and evaluation at one by $B_{q_1}g=q_1g(1)+(1-q_1)g(2)$.
+
+\begin{lemma}\label{lem:exchange}
+For $0<p<q<1$ and any positive function $g$,
+\[
+ (L_qL_pg-L_pL_qg)(a)=(q-p)g(a+3)>0.
+\]
+Also $B_pL_qg=B_qL_pg$. Consequently, for distinct probabilities in $(0,1)$, increasing order minimizes the odd score uniquely and the even score uniquely up to transposition of its bottom two slots.
+\end{lemma}
+\begin{proof}
+Expand the two products. The terms for two early mergers and for two surviving cherries agree. For exactly one early merger, the coefficients of $g(a+3)$ differ by
+$q(1-p)(a+1)+(1-q)pa-p(1-q)(a+1)-(1-p)qa=q-p$.
+At the bottom even fork either single contraction leaves three lineages with the same ranking count, which gives the second identity.
+
+Every prefix of operators preserves strict pointwise inequalities because its success coefficients are positive. Sorting the probabilities into increasing order therefore minimizes the full topology probability. An inverted adjacent pair gives a strict decrease upon sorting, apart from the first two even slots. A permutation requiring only the latter transposition represents the same topology. The unique minimizing topology is exactly the generating topology. The argument applies to real probabilities. For rational data, clearing a common denominator in the slots and multiplying the terminal values by a common positive integer gives the natural-number recursion of the formal proof.
+\end{proof}
+
+\paragraph{A uniform positive branch-length region.}
+Write $d=\min_i(p_{i+1}-p_i)$ and choose $p_i\le\eta<1$. In a strict adjacent exchange condition on all other $k-2$ pairs surviving their cherry edges, an event of probability at least $(1-\eta)^{k-2}$. With exactly one of the exchanged pairs contracted there are $n-1$ root lineages. The ranking counts for the two single contractions differ by at least one, by the insertion calculation above. For any other realization of those $k-2$ indicators the same insertion argument gives a nonnegative contribution. Thus the limiting probability gap between any different candidate and the generating topology is at least
+\begin{equation}\label{eq:gap}
+       \gamma=\frac{d(1-\eta)^{k-2}}{D_{n-1}} .
+\end{equation}
+To couple this boundary model to the positive-length model, use the same cherry outcomes, run the added backbone populations, and use identical root pair choices whenever no backbone merger occurred. At most $n$ lineages coexist on any edge. The probability of any such merger is at most $\epsilon=\binom n2\sum_{e\,\rm backbone}t_e$. Each single-event probability therefore changes by at most $\epsilon$. Choosing $2\epsilon<\gamma$ preserves all strict comparisons simultaneously. Choosing $\eta$ small also bounds every cherry length. Strict inequalities and continuity yield an open parameter region for each member.
+
+\section{Population histories and finite comparisons}\label{sec:classification}
+
+Fix a species topology $T$. A population history $y$ records the numbers of mergers on all internal edges, including the root population. Traverse the populations in postorder. A leaf sends one lineage upward. At a fork, add the exit counts from the children to obtain the entering count $a$. The exit count $b$ may be any value from $1$ to $a$ on a finite edge, and must be $1$ at the root. Record $a-b$ copies of the population's leaf set. This generates every possible $y$ exactly once, since the counts determine the exits recursively.
+
+Write $H_y(G)$ for the number of ordered choices of merging pairs \emph{within each population} that give $G$. The postorder fixes a convenient concatenation of their sequences. It introduces no factor for interleavings between contemporaneous populations. Equivalently, recursively interleave the event lists from the two children of $G$, preserving both internal orders, then place their parent event last. Retain a list precisely when each event's clade is contained in its assigned population in the concatenation for $y$. These lists are counted by $H_y(G)$. Indeed, the descendants of any event must have merged first. When the event is reached its children are still available. Containment, laminarity and postorder place their lineages below or within this population, and no earlier event can consume them. The sequence therefore forces the exact pair choices. Conversely those pair choices specify one such list. This is the population-history calculation of Degnan and Rhodes \cite{rhodes}.
+
+\begin{lemma}[Edge and history probabilities]\label{lem:transition}
+Let $\lambda_j=\binom j2$. On a finite edge of length $t>0$ the probability of a particular sequence of pair choices taking $a$ lineages to $b$ is the strictly positive value
+\[
+ W_{ab}(e^{-t})=\sum_{j=b}^a
+ \frac{e^{-\lambda_jt}}{\prod_{i=b,\,i\ne j}^{a}(\lambda_i-\lambda_j)}
+ \qquad (1\le b\le a).
+\]
+With the factor $1/D_a$ in the ancestral population and $w_y$ the product of the factors for the specified counts, the gene probability satisfies
+\begin{equation}\label{eq:history}
+           P_S(G)=\sum_y w_y H_y(G).
+\end{equation}
+\end{lemma}
+\begin{proof}
+For a finite set $A$ of distinct nonnegative rates put
+\[
+ K_A(t)=\sum_{r\in A} c_{A,r} e^{-rt},
+ \qquad c_{A,r}=\left(\prod_{u\in A\setminus\{r\}}(u-r)\right)^{-1}.
+\]
+For $\lambda\in A$, cancellation gives
+$K_{A\setminus\{\lambda\}}(t)=\sum_{r\in A}(\lambda-r)c_{A,r}e^{-rt}$.
+Thus $K'_A=K_{A\setminus\{\lambda\}}-\lambda K_A$. For a singleton, $K_A(0)=1$. For $|A|>1$, deleting either of two distinct rates gives the same value at zero by induction. Subtract the two cancellation identities to obtain $K_A(0)=0$. The derivative of $e^{\lambda t}K_A(t)$ equals $e^{\lambda t}K_{A\setminus\{\lambda\}}(t)$, which by induction is strictly positive for $t>0$ when $|A|>1$.
+
+For $A=\{\lambda_b,\ldots,\lambda_a\}$ these rates are distinct. With $a=b$ the expression is just survival. Otherwise use $\lambda=\lambda_a$ and integrate the derivative identity. The result is the convolution of $e^{-\lambda_a s}$ with the remaining sequence probability at $t-s$. The first factor is the density of the first merger being a \emph{specified} pair at time $s$, since this pair has rate one. The convolution therefore gives precisely the required probability \cite{tavare,salter}. Above the root, multiply the conditional pair probabilities $1/\lambda_j$ until one lineage remains. Each sequence at $y$ has the same product of conditional factors. Summing over the disjoint sequences proves \eqref{eq:history}.
+\end{proof}
+
+For finite edges set $x_e=e^{-t_e}$. The map $t_e\mapsto x_e$ is a bijection from positive lengths to $(0,1)$, with inverse $-\log x_e$. Each difference $P_S(G)-P_S(T)$ is therefore a polynomial in $x$ with rational coefficients. Clear denominators by multiplication with positive integers. For a list $\mathcal R$ of rival topologies let $\mathcal P(T,\mathcal R)$ contain the resulting integer polynomials. The entire row must be strictly positive at a common $x$.
+
+\subsection{A grid with an explicit stopping bound}
+
+Quantitative bounds on nonzero polynomial extrema on semialgebraic sets are available in much greater generality \cite{jpt}. The following direct argument for open cubes uses integer interpolation and a small linear perturbation. The grid may be very large.
+
+For integer polynomial expressions in $k$ variables use constants, variables, sums and products. The degree bound $d$ is the syntactic degree, taking the maximum for sums and adding for products. Define
+\[
+ W(c)=|c|+1,\qquad W(x_i)=1,\qquad
+ W(p+q)=W(p)+W(q),\qquad W(pq)=2W(p)W(q).
+\]
+Given a finite list $\mathcal P$, append the walls $x_i,1-x_i$ for every $i$, forming $\mathcal P^+$. Let $F$ be the product of this list, including a terminal factor $1$. Write $d$ for its degree bound, and put
+\[
+ B=((k+1)d+1)^k+1,\quad E=(k+1)Bd,\quad N=B^{k+1},\quad T_0=(E+1)^k .
+\]
+Index an integer matrix by $e\in\{0,\ldots,B-1\}^{k+1}$ and $g\in\{0,\ldots,E\}^k$. With $F_i=\partial_i F$, set
+\[
+ A_{eg}=F(g)^{e_0}\prod_{i=1}^k F_i(g)^{e_i},\qquad
+ L=\left(2\sum_{e,g}|A_{eg}|+1\right)^{T_0},\qquad H=NL .
+\]
+
+\begin{theorem}[Finite strict-sign test]\label{thm:grid}
+The list $\mathcal P$ is strictly positive at some point of $(0,1)^k$ if and only if every member of $\mathcal P^+$ is strictly positive at a common point of
+\[
+ \{0,1/D,\ldots,1\}^k,\qquad D=4H W(F).
+\]
+Only integer signs need be tested.
+\end{theorem}
+\begin{proof}
+First $T_0<N$, since $E+1\le ((k+1)d+1)B$. Write $S_0=\sum|A_{eg}|$. As $v$ ranges over $\{0,\ldots,L\}^N$, each coordinate of $vA$ lies in $[-LS_0,LS_0]$. The number of possible images is at most
+\[
+ (2LS_0+1)^{T_0}\le L^{T_0+1}<(L+1)^N .
+\]
+Subtract a colliding pair to obtain nonzero integral coefficients $c=(c_e)$ with $|c_e|\le L$ and $cA=0$. The polynomial
+\[
+ \sum_e c_e F(x)^{e_0}\prod_{i=1}^k F_i(x)^{e_i}
+\]
+vanishes identically. It has degree at most $E$ in each variable, and it vanishes on the entire interpolation grid of $E+1$ points per axis. Free the coordinates one at a time by univariate interpolation.
+
+Suppose $x_0$ is strictly feasible, and put $a=F(x_0)/2>0$. Choose positive integers $w_i=B^{i-1}$, so the digits $e_1,\ldots,e_k$ are recoverable from $r(e)=\sum_i w_i e_i$. Choose $0<t\le1$ with $kt\le a$ and $2Ht\le a^B$. Maximize
+\[
+                    F(x)-\sum_i t^{w_i}x_i
+\]
+over the compact set where every member of $\mathcal P^+$ is nonnegative. At a maximizer $x_*$, $y=F(x_*)\ge a$ by comparison with $x_0$. All factors are therefore strictly positive. The maximizer is interior, so $F_i(x_*)=t^{w_i}$. The identity just proved gives
+\[
+                    \sum_e c_e y^{e_0} t^{r(e)}=0 .
+\]
+
+If $2Hy<1$, take the lexicographically first pair $(r,m)=(r(e),e_0)$ with $c_e\ne0$. This index is unique. Its term has absolute value at least $z=y^m t^r$. Each other nonzero term has absolute value at most $z/(2N)$. Indeed, at equal rank its extra factor is at most $Ly$, and at larger rank it is at most $Lt/y^m$ because $0<y<1$. Both are bounded by $1/(2N)$ since $2Ht\le a^B\le y^B\le y^m$. These terms cannot cancel the first. Consequently $F(x_*)\ge1/(2H)$.
+
+The recursion for $W$ bounds both absolute value and the Lipschitz constant in the supremum norm on the closed unit cube. For products use
+$p(x)q(x)-p(u)q(u)=(p(x)-p(u))q(x)+p(u)(q(x)-q(u))$.
+Round the coordinates of $x_*$ down to the indicated grid. If any factor $p$ becomes nonpositive, then $p(x_*)\le W(p)/D$. Bounding the other factors by their weights gives $F(x_*)\le W(F)/D=1/(4H)$, a contradiction.
+
+Conversely the walls make any passing grid point interior. To evaluate at $v/D$, start constants as $(c,1)$ and variables as $(v_i,D)$. For a product multiply numerators and denominators. For a sum use $(a,b)+(c,d)=(ad+bc,bd)$. All denominators are positive, so the numerator alone determines the sign.
+\end{proof}
+
+\subsection{Classifying anomalies and evaluating the extremum}
+
+Write $J(T,\mathcal R)$ for the integer test of Theorem~\ref{thm:grid} applied to $\mathcal P(T,\mathcal R)$. Each row has its own grid. To generate the topology list $\mathcal B_n$, identify the taxon set with the set bits of the mask $2^n-1$. For a singleton mask return its leaf. Otherwise split the mask into two disjoint nonempty submasks whose union is the given mask, with the numerically smaller mask first. For each such split join every pair of recursively generated trees. The strictly decreasing masks give a recursion bound $2^n$. Canonical child order makes the list independent of choices of plane presentation. An unordered topology is identified by its set of internal clades, encoded by setting the bit indexed by each clade mask.
+
+\begin{theorem}[Topology criterion]\label{thm:criterion}
+A specified collection $\mathcal R$ of gene topologies can simultaneously beat the matching topology for some positive lengths on $T$ if and only if $J(T,\mathcal R)$ passes. In particular,
+\[
+ \{G:\ G\text{ can be anomalous for }T\}
+    =\{G\in\mathcal B_n:\ J(T,\{G\})\text{ passes}\}.
+\]
+A sublist $A$ of $\mathcal B_n$ of size at least two forms a wicked forest precisely when $J(T,A\setminus\{T\})$ passes for each $T\in A$. The largest passing size, with default zero, equals $M(n)$.
+\end{theorem}
+\begin{proof}
+The survival substitution and clearing of positive denominators preserve strict signs in both directions. Apply Theorem~\ref{thm:grid}. Any passing point supplies the length assignment $t_e=-\log(v_e/D)$ for the entire row. Singleton rows thus answer the individual question, and the branch lengths for different sources in a forest can be chosen independently. The root split of any binary tree is unique and has two smaller masks. By induction the recursion enumerates precisely the canonical presentations, without duplication. Internal clades determine the topology by inclusion, with singletons adjoined. Every family can therefore be put in sublist order, and every positive largest passing size is attained.
+\end{proof}
+
+An explicit arithmetic formula dispenses with maximization. For each source $T$ and list $\mathcal R$, let $R(T,\mathcal R)$ be the number of points on its finite grid where the integer numerators, including those for the walls, are all positive. For $q\ge1$ put
+\[
+ A_n(q)=
+ \sum_{\substack{A\subseteq\mathcal B_n\\ |A|\ge\max(2,q)}}
+           \prod_{T\in A}\mathbf 1\{R(T,A\setminus\{T\})>0\}.
+\]
+Each count is finite. For example, $R(T,\mathcal R)\le (D+1)^k$ with $D$ constructed from its row, and $A_n(q)\le 2^{|\mathcal B_n|}$.
+
+\begin{theorem}[Finite sum]\label{thm:sum}
+For rooted observations,
+\[
+                  M(n)=\sum_{q=1}^{|\mathcal B_n|}\min\{1,A_n(q)\}.
+\]
+\end{theorem}
+\begin{proof}
+A positive $R$ is exactly a passing row. By Theorem~\ref{thm:criterion}, $A_n(q)>0$ precisely for $1\le q\le M(n)$. If there is no wicked forest the sum is zero, including the $q=1$ term. Otherwise the summands equal one up to the attained maximum and zero thereafter.
+\end{proof}
+
+This formula uses only finite list operations, integer arithmetic and comparisons. A single pair of topologies needs only the singleton test, without generating the other topologies. Working on the grid directly has poor computational complexity. The next section uses necessary conditions for an entire row to reduce the search before any lengths are selected.
+
+\section{Small extrema by integer histories}\label{sec:finite}
+
+\begin{lemma}[Weighted obstruction]\label{lem:block}
+For a source $T$ and proposed rivals $G_i$, set
+$P_i(y)=H_y(G_i)-H_y(T)$.
+A rival that beats $T$ needs a positive entry. If nonnegative integer weights $m_i$, not all zero, satisfy
+\[
+                    \sum_i m_i P_i(y)\le0\qquad\text{for every }y,
+\]
+the rivals cannot all beat $T$ at any common assignment of lengths.
+\end{lemma}
+\begin{proof}
+Multiply by the nonnegative $w_y$ of Lemma~\ref{lem:transition} and sum over $y$. The result is a nonpositive weighted sum of probability differences, impossible if every difference is positive. A single rival with coefficient one gives the first assertion.
+\end{proof}
+
+\subsection{Single-rival graph and exact witnesses}
+
+Use labelled rooted binary topologies as vertices. Join $T,G$ when the positive-entry condition holds in both directions, each direction using its own source's history table. Every wicked forest is a clique. For six taxa it suffices to test for a four-clique. For seven taxa enumerate the eight-cliques and seek a source and two rivals satisfying Lemma~\ref{lem:block} with equal unit coefficients. The fully paired class on eight taxa uses the same test.
+
+The implementations count histories by complementary procedures. One lists the linear extensions giving each $G$ and filters them by population containment, as in Section~\ref{sec:classification}. The other generates pair sequences directly. In species postorder, combine the exiting lineages of the children. Take an unordered pair of current lineages for each prescribed merger and replace them by their union, recording that clade. At the root keep only histories ending in a single lineage. Each within-population sequence is generated once, since its first pair and its sequence of subsequent pairs identify its recursion path. Conversely, restricting a history to the two children and the population above their join recovers the unique input to that recursion.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Taxa & Trees & Shapes & Edges & Size & Clique checks & Unexcluded\\
+\midrule
+6 & 945 & 6 & 6,885 & 4 & 0 & 0\\
+7 & 10,395 & 11 & 1,467,585 & 8 & 1,072 & 0\\
+8, paired & 1,575 & 2 & 55,125 & 13 & 182 & 0\\
+8, paired & 1,575 & 2 & 55,125 & 12 & 728 & 1\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The checks run through one distinguished representative of each shape and can repeat families up to relabelling. At seven taxa the nonzero counts are $128,712,224,8$. Every one of these checks is blocked by two rivals with unit coefficients.
+
+To see completeness, take any member of a proposed forest and send it by a leaf permutation to its shape representative. The same permutation on every other member preserves all history inequalities. The search maintains the common neighbors of the selected members, partitioned greedily into independent color classes. A prefix using $c$ colors can add at most $c$ vertices. Process vertices in reverse color order. For each vertex recurse on its neighbors in the remaining prefix, then exclude that vertex from subsequent branches. A clique has a unique last vertex in this order, so every extension is covered once through the fixed representative. The kernel calculation checks the suggested obstruction triples by recomputing the integer columns, then requires each excluded clique to contain a verified triple.
+
+\paragraph{Attaining the bounds.}
+Denote a clade by the sum of its singleton leaf bits. In the six-leaf witness use the pairs with masks $3,12,48$. For each choice of outer pair $c$ let $a,b$ be the others. The topology is $((a,b),c)$, where the entries denote the cherries. At proper clades $(a,b,a+b,c)$ use $h=(50,50,1,270)$, with $t=-\log(1-h/1000)$. Every margin exceeds $17/10000$. Table~\ref{tab:cert} specifies the seven-leaf witness. Concatenation denotes pairing and the same scale $1000$ applies to the displayed parameters in left-to-right postorder.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}cllr@{}}
+\toprule
+ & Rooted topology & $h$ in postorder & Min. gap $\times10^5$\\
+\midrule
+1 & $((((CD)(BE))F)(AG))$ & $50,50,1,1,1$ & 3.2599\\
+2 & $((((CD)A)G)((BE)F))$ & $1,1,55,270,1$ & 4.7999\\
+3 & $((((BE)A)G)((CD)F))$ & $1,1,55,270,1$ & 4.7999\\
+4 & $((((CD)F)(AG))(BE))$ & $1,1,32,1,990$ & 16.5676\\
+5 & $((((AG)F)(CD))(BE))$ & $76,6,248,20,990$ & 64.3575\\
+6 & $((((BE)F)(AG))(CD))$ & $1,1,32,1,990$ & 16.5676\\
+7 & $((((AG)F)(BE))(CD))$ & $76,6,248,20,990$ & 64.3575\\
+\bottomrule
+\end{tabular}
+\caption{A seven-member wicked forest. The last column rounds down the smallest of the six off-diagonal probability differences in each row.}\label{tab:cert}
+\end{table}
+
+The minimum seven-taxon margin exceeds $3/100000$. These checks use Lemma~\ref{lem:transition} at rational survival probabilities. An integer version uses $s=1000$ or $10^4$ and $x=(s-h)/s$. Put $N_0=\binom n2$. Clear each finite-edge factor by $N_0!\,s^{N_0}$. For a rate $r$ the absolute product of differences from lower rates divides $r!$ and that from higher rates divides $(N_0-r)!$, so the divisions are exact. At the root the multiplier $N_0!$ suffices since every factor of $D_a$ is a distinct positive integer at most $N_0$. Normalization follows computationally by summing each sequence weight times its number of pair choices. With $a$ entering and $b$ exiting this multiplicity is $\prod_{j=b+1}^a\lambda_j$, independently of the entering labels.
+
+\paragraph{Fully paired eight-taxon trees.}
+An eight-leaf tree has four cherries exactly when every internal clade has even size. Indeed a leaf whose sibling is internal would have a parent of odd size if all internal clades were even. Conversely, every internal clade of a fully paired tree is a union of cherries. The four cherries can form any of $7!!=105$ matchings. Contracting them leaves one of $15$ rooted four-leaf topologies. When generating histories one may discard any merger producing an odd internal clade in the candidate gene topology. The surviving twelve-clique in the table implies at most one maximizing orbit, since every orbit has at least one representative in these checks.
+
+For existence, permute the masks $(3,12,48,192)$ as $(a,b,c,d)$ with $a<b$. Use
+\[
+ \begin{array}{c|rrrrrr}
+ \text{clade} & a&b&a+b&c&a+b+c&d\\
+ \hline
+ h&500&1000&1&3000&1&6000
+ \end{array}
+ \qquad t=-\log(1-h/10^4).
+\]
+These are the twelve comb arrangements of one common matching. Every probability margin exceeds $3/100000$. Thus the maximizing topology set is unique up to relabelling. The branch lengths need not be unique.
+
+\paragraph{An unrestricted eight-taxon witness.}
+Table~\ref{tab:eight} specifies $15$ species trees. Label the leaves by bits $1,2,4,\ldots,128$. Each row lists its six proper internal clades and the corresponding values $h=10^4(1-e^{-t})$ in the same order. The common root clade has mask $255$. The minimum gap exceeds $6\times10^{-9}$ over all $15\cdot14$ ordered comparisons. It suffices to count histories in which every merger appears in the union of the clade lists together with the root. A discarded merger persists in the final gene tree and cannot contribute to any target probability.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}rll@{}}\toprule
+ & Proper internal clade masks & Edge parameters $h$\\
+\midrule
+1 & 12, 76, 48, 124, 3, 131 & 10, 10, 150, 10, 20, 50\\
+2 & 48, 192, 240, 12, 252, 3 & 4100, 1400, 100, 5900, 100, 9900\\
+3 & 12, 192, 204, 48, 252, 3 & 4000, 1400, 100, 5900, 100, 9900\\
+4 & 12, 48, 60, 192, 252, 3 & 300, 300, 100, 500, 800, 9900\\
+5 & 48, 192, 240, 3, 243, 12 & 4100, 1400, 100, 5900, 100, 9900\\
+6 & 3, 192, 195, 48, 243, 12 & 4100, 1400, 100, 5900, 100, 9900\\
+7 & 3, 48, 51, 192, 243, 12 & 300, 300, 100, 500, 800, 9900\\
+8 & 12, 192, 204, 3, 207, 48 & 4000, 1400, 100, 5900, 100, 9900\\
+9 & 3, 192, 195, 12, 207, 48 & 4100, 1400, 100, 5900, 100, 9900\\
+10 & 3, 12, 15, 192, 207, 48 & 200, 200, 100, 500, 800, 9900\\
+11 & 48, 176, 12, 188, 3, 67 & 10, 10, 150, 10, 20, 50\\
+12 & 12, 76, 3, 79, 48, 176 & 1, 1, 312, 1, 1, 59\\
+13 & 3, 67, 12, 79, 48, 176 & 1, 1, 312, 1, 1, 59\\
+14 & 48, 176, 3, 179, 12, 76 & 1, 1, 312, 1, 1, 59\\
+15 & 3, 131, 48, 179, 12, 76 & 1, 1, 312, 1, 1, 59\\
+\bottomrule\end{tabular}
+\caption{Positive-length witness for $M(8)\ge15$. The numbers in the final column apply to all six finite internal edges.}\label{tab:eight}
+\end{table}
+
+\subsection{The unrestricted eight-taxon upper bound}
+
+We exclude every family of size $16$. A stronger pair test reduces the search. At a source $T$, let $P,Q$ denote the gain vectors of two rivals, each containing at least one positive entry. Seek $\lambda>0$ such that $P+\lambda Q\le0$ componentwise. If either gain is positive where the other is nonnegative, this test gives no exclusion. Otherwise form the positive ratios
+\[
+ \frac{x}{u}=\max_{P(y)>0}\frac{P(y)}{-Q(y)},\qquad
+ \frac{z}{v}=\max_{Q(y)>0}\frac{Q(y)}{-P(y)}.
+\]
+The desired multiplier must satisfy $x/u\le\lambda\le v/z$, and every such multiplier works. Hence $xz\le uv$ permits exclusion by Lemma~\ref{lem:block} with integer weights $u,x$. Equality excludes the rivals because the required probability inequalities are strict.
+
+\paragraph{Choosing the distinguished shape.}
+The history with all events in the root population gives the ranking count $\rho(G)$ of $G$, independent of the source. It equals the product of the child ranking counts times $\binom{a+b-2}{a-1}$ for child sizes $a,b$, starting with one at a leaf. Let $h$ be the zero-based shape index. Generate shapes by increasing smaller child size, with nested recursive loops over left and right shape, keeping for equal child sizes the orientations whose left postorder list of internal subtree sizes is lexicographically at most the right list. These lists determine the chosen shape recursively. Except at a cherry, the penultimate entry gives the size of the right subtree, since the larger child is on the right. The child sizes determine how to split the remaining list.
+
+Every hypothetical family has a member maximizing $(\rho,h)$ in lexicographic order. Relabel it to the representative of that shape with consecutive leaf bits from left to right. Keep as possible neighbors those trees with no larger $(\rho,h)$ that pass the mutual positive-entry test against the center. This reduction retains at least one relabelling of every family, including ties.
+
+\paragraph{Searching the neighborhood.}
+Join two possible neighbors if they pass the mutual positive-entry test and if the multiplier test gives no exclusion with any member of the triple consisting of them and the center as source. Search for cliques of size $15$ in this local graph by the independent-color recursion. On selecting a new vertex $v$, delete each remaining candidate $w$ for which some earlier selection $u$ makes the triple $\{u,v,w\}$ fail the multiplier test at any source. This deletes no acceptable family. Conversely, every triple that avoids the center is tested by the time its second member has been selected. All orientations are computed by applying an inverse leaf permutation that identifies the current source with its representative.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$h$ & $\rho$ & Neighbors & Local edges & Weighted checks\\
+\midrule
+0 & 1 & 0 & 0 & 0\\
+1 & 2 & 0 & 0 & 0\\
+2 & 3 & 24 & 0 & 0\\
+3 & 4 & 508 & 0 & 0\\
+4 & 8 & 3,000 & 428,020 & 0\\
+5 & 6 & 2,520 & 54,756 & 0\\
+6 & 5 & 1,410 & 10,768 & 0\\
+7 & 10 & 2,580 & 424,588 & 0\\
+8 & 15 & 3,050 & 575,378 & 0\\
+9 & 10 & 2,780 & 304,820 & 0\\
+10 & 20 & 4,546 & 393,979 & 0\\
+11 & 6 & 5,316 & 353,088 & 0\\
+12 & 12 & 5,454 & 623,372 & 0\\
+13 & 18 & 6,042 & 1,134,710 & 0\\
+14 & 24 & 5,700 & 1,559,064 & 0\\
+15 & 48 & 4,311 & 604,885 & 411,568\\
+16 & 36 & 2,862 & 548,076 & 0\\
+17 & 15 & 3,858 & 313,270 & 0\\
+18 & 30 & 3,127 & 308,150 & 0\\
+19 & 45 & 2,571 & 185,309 & 0\\
+20 & 20 & 3,792 & 436,372 & 0\\
+21 & 40 & 2,324 & 145,654 & 0\\
+22 & 80 & 638 & 8,495 & 0\\
+\bottomrule
+\end{tabular}
+\caption{Enumeration through a distinguished representative at eight taxa. The last column counts sixteen-member candidates left by the triple tests. All are excluded by integer mixtures.}\label{tab:coverage}
+\end{table}
+
+\paragraph{Excluding the survivors.}
+Table~\ref{tab:coverage} gives the results on the $135{,}135$ labelled rooted binary trees. Only shape $15$ reaches the final test. For a fixed source, two proposed rivals with identical columns $(H_y(G))_y$ are interchangeable in Lemma~\ref{lem:block}. Store each valid integer mixture as the set of columns needed for its inequality, with coefficients added if a column occurs repeatedly. A family is excluded as soon as some member has all the required rival columns for any one mixture. This uses equality of entire integer columns.
+
+For example, the representative of shape $15$ has proper clades
+$\{3,12,48,192,240,252\}$. One exclusion has the following weights and clade lists.
+\[
+\begin{array}{r|rrrrrr}
+18&3&12&48&192&240&243\\
+2 &3&12&48&51&192&243\\
+5 &3&12&48&76&176&252\\
+11&12&48&49&192&194&206
+\end{array}
+\]
+The weighted sum of these columns is at most $36$ times the matching column in every row. The full coefficient list is \texttt{mixtures} in \texttt{WickedForests/Defs.lean}. An entry names a source shape and a list of pairs $(m,j)$ of weight and rival index. Divide $j$ by $8!$ to recover the rival shape and the permutation rank. On $r$ leaves a rank $d(r-1)!+b$ inserts label $r-1$ at position $d$ in the permutation of rank $b$ on $r-1$ leaves, starting positions at zero. For each entry the verifiers rebuild the indicated columns and check the weighted inequalities. The search compares the listed columns with the actual rival columns at the candidate sources.
+
+For every representative source, the C++ checker independently rebuilds every column by listing the linear extensions of the proposed gene tree. At each step an event is available exactly when all its proper subclades have occurred. Intersect the sets of population profiles permitting each event at its assigned position and increment the count for each surviving profile. These counts agree entry by entry with direct pair enumeration. The compiled Lean and C++ searches agree row for row. Both report $411{,}568$ final checks and no uncovered family. The calculation is exact, using integer comparisons throughout. Combined with Table~\ref{tab:eight} this proves $M(8)=15$.
+
+\section{An upper bound from one marked leaf per cherry}
+Fix an unlabelled rooted binary shape $U$ and two labellings of it, $T$ and $G$. An alignment is a shape isomorphism between them. In this section all species populations are the edges of the generating tree $T$, with the unbounded ancestral population included. Identify a population with the species clade below it. A merger at gene node $v$ can occur in population $P$ only if all its descendants belong to $P$.
+
+\begin{lemma}[History transfer]\label{lem:anchor}
+Suppose there is an alignment in which each cherry of $U$ has at least one common taxon in its two copies. For every population history $y$ of $T$, $H_y(G)\le H_y(T)$. For different labelled topologies and positive internal lengths, writing $S$ for the generating species tree,
+\[
+        P_S(T)-P_S(G)\ \ge\ \prod_{e\ {\rm finite\ internal}}(1-e^{-t_e})>0 .
+\]
+\end{lemma}
+\begin{proof}
+For an internal event position $v$ let $A$ and $B$ be its descendant label sets in $T$ and $G$. They have equal cardinalities. Every internal subtree contains a cherry, so $A\cap B$ is nonempty. If an occurrence of the rival event is assigned to population $P$, then $B\subseteq P$. The species clades $A$ and $P$ intersect, and species clades are laminar. The possibility $P\subsetneq A$ contradicts $|B|=|A|$. Thus $A\subseteq P$.
+
+Encode a ranked history by its event positions, their populations, and their ordering within each population. Retain this entire record and change the labels from $G$ to $T$. Every event remains legal by the inclusion just proved. The record retains all ancestor and ordering constraints, and its population counts are identical. This is an injection at every $y$. In the history with one event on each internal population, starting at the cherries and moving toward the root forces the matching topology. Conditional on success below an edge, precisely two lineages enter it. The probability of this matching-only history is the product displayed in the statement, by independent exponential holding times. Equation~\eqref{eq:history} gives the gap.
+\end{proof}
+
+\paragraph{Packing the marked labels.}
+Fix one template for $U$, a designated leaf position in each of its $k$ cherries, and an ordering of these positions. For each labelled tree of shape $U$, read the ordered tuple of marked labels under \emph{every} isomorphism from the template. The resulting list has exactly $|\operatorname{Aut}(U)|$ distinct tuples. Indeed, an automorphism fixing all designated leaves fixes every internal vertex, since every internal vertex lies on a path from a designated leaf to the root and has a fixed depth. It fixes the remaining leaves as well, since a parent with two leaf children already has one fixed. If two trees yield the same tuple, composing the corresponding isomorphisms aligns them as in Lemma~\ref{lem:anchor}. Their simultaneous membership in a wicked forest is impossible. Writing $(n)_k=n!/(n-k)!$, the contribution of shape $U$ to any forest is therefore at most
+\begin{equation}\label{eq:shape}
+                  \left\lfloor\frac{(n)_k}{|\operatorname{Aut}(U)|}\right\rfloor .
+\end{equation}
+
+\begin{theorem}[Cherry-count bound]\label{thm:packing}
+Let $M_k(n)$ denote the largest wicked forest in which every member has exactly $k$ cherries. The members may pair different species. For $1\le k\le m=\lfloor n/2\rfloor$, the number of $k$-cherry members even in a mixed forest is at most
+\[
+ U_{n,k}=\frac{(n)_k(n-2)!}{2^{2k-1}k!(k-1)!(n-2k)!}.
+\]
+For $n\ge5$,
+\[
+ \frac{m!}{2}\ \le\ M(n)\ \le\ \sum_{k=1}^m U_{n,k}
+ \ \le\ (n)_m e^{2\sqrt m}.
+\]
+Consequently $\log M(n)=\tfrac12 n\log n+O(n)$.
+\end{theorem}
+\begin{proof}
+The cherry-count statistic has been studied for several distributions on phylogenetic trees \cite{ms}. For the enumeration needed here, order both children at each vertex. The number of plane presentations of shape $U$ is $2^{n-1}/|\operatorname{Aut}(U)|$. Delete all original leaves. The resulting plane tree has $k$ terminal vertices, $k-1$ two-child vertices and $n-2k$ one-child vertices. Suppressing the one-child vertices gives a plane binary tree on $k$ leaves. There are $C_{k-1}$ choices, where $C_j=\binom{2j}{j}/(j+1)$. Redistribute the one-child vertices along its $2k-2$ edges and the position above its root. Restore the original left/right direction for each lone surviving child. The number of plane presentations is
+\[
+       C_{k-1}\binom{n-2}{2k-2}2^{n-2k}.
+\]
+Dividing by $2^{n-1}$ and multiplying by $(n)_k$ gives $U_{n,k}$ by~\eqref{eq:shape}.
+
+For $n=2m+r$ with $r\in\{0,1\}$ and $0\le j<m$, factorial cancellation gives
+\[
+ \frac{U_{n,m-j}}{U_{n,m}}=
+ \frac{(n-m)!}{(n-m+j)!}\,4^j (m)_j(m-1)_j\frac{r!}{(2j+r)!}
+ \le \frac{(4m)^j}{(2j)!}.
+\]
+Moreover $U_{n,m}\le(n)_m$, directly from the formula and $\binom{2h}{h}\le 2^{2h}$ (or its odd analogue). The sum of the ratios is bounded by $e^{2\sqrt m}$. The factorial construction supplies the lower bound, and Stirling's formula on the two ends gives the logarithmic asymptotic.
+\end{proof}
+
+\paragraph{Which shapes can attain that scale?}
+For $2k<n$ the odd comb on $2k+1$ labelled leaves extends to $n$ leaves with $k$ cherries and $k!$ members. Attach each extra singleton above the preceding root in the same order for every member. At zero backbone length each added singleton appends one forced ancestral event, so the previous proof uses the positive terminal weight $f(a)=1/D_{a+n-2k-1}$ in place of $1/D_a$. Strict comparisons persist at positive lengths. For $n=2k$ use the even construction.
+
+\begin{corollary}\label{cor:scale}
+For $n\ge5$ and $2\le k\le\lfloor n/2\rfloor$,
+\[
+ k\log n-2n\le\log M_k(n)\le k\log n+n\log 4.
+\]
+In particular, for any sequence with $k/n\to\alpha\in[0,1/2]$ we have
+$\log M_k(n)/(n\log n)\to\alpha$.
+\end{corollary}
+\begin{proof}
+The extended construction gives $M_k(n)\ge k!/2$. The number of shapes is at most $4^n$ by the plane binary count, so \eqref{eq:shape} gives $M_k(n)\le4^n n^k$. More generally $k!/2\le m\le b^n n^k$ for an integer $b\ge1$ implies
+$k\log n-2n\le\log m\le k\log n+n\log b$.
+Indeed $n^k/k!\le e^n$ by the exponential series, and $n+\log 2\le 2n$. Divide by $n\log n$ and squeeze.
+\end{proof}
+
+Thus restricting the class to at most $(1/2-\xi)n$ cherries, for fixed $\xi>0$, strictly reduces the leading growth rate. Even with mixed cherry counts, the upper bound sums over at most $n$ choices of $k$.
+
+\section{When the observed gene trees are unrooted}
+Let $M^{\rm u}(n)$ use rooted generating species trees as before, with each probability summed over all root placements of the observed unrooted gene topology. Distinct members necessarily have distinct unrooted topologies. Degnan characterized the species shapes that admit an anomalous unrooted gene topology \cite{unrootedagt}, and Degnan and Rhodes gave an unrooted wicked forest \cite{rhodes}. Ignoring the gene root changes the comparison because a single unrooted split can contribute its two different sides as rooted clades.
+
+\begin{theorem}\label{thm:unrooted}
+For $n\ge6$,
+\[
+ M(n-1)\le M^{\rm u}(n)\le n^2\sum_{k=1}^{\lfloor n/2\rfloor}U_{n,k},
+ \qquad \log M^{\rm u}(n)=\tfrac12 n\log n+O(n).
+\]
+\end{theorem}
+\begin{proof}
+Attach one common outgroup to each member of a rooted forest on $n-1$ taxa. Give the edge above the original root length $L$. Couple the process to an independent continuation of the original ingroup coalescent. Its time to complete is almost surely finite. If it completes below the outgroup junction, the unrooted output encodes the original rooted ingroup genealogy by rooting at the outgroup. The probability of failure tends to zero as $L\to\infty$, uniformly over the finite family. Since the original comparisons are strict, one finite $L$ preserves them all.
+
+For the upper bound use a rooted shape template with the previous cherry marks. On each of the two root sides also protect each of its two child subtrees by a fixed marked leaf. If the side is a singleton, protect that singleton instead. At most one additional mark is needed on each side. Every non-singleton child subtree already contains a marked cherry. If both child subtrees are singletons, they form a cherry and one is already marked.
+
+Align two species trees with the same enlarged signature. Take any rooted version of the rival unrooted topology and transport its root edge to the corresponding edge in the matching unrooted topology. Every proper internal event set in the rerooted matching tree is a side of an original edge split. If this set is a species clade, its aligned rival set overlaps it by a cherry mark and the proof of Lemma~\ref{lem:anchor} applies. Otherwise it is the complement of a proper clade lying strictly inside one root side. The complement contains the entire opposite root side and at least one whole child subtree of the first side. Consequently the aligned rival set contains fixed leaves in both root sides and can coalesce only in the ancestral root population. The matching event is legal there. The event set of all leaves is automatic.
+
+The same injection on event records works at every rooted version. Relabelling gives a bijection of root edges, so summing the inequalities yields dominance for unrooted probabilities as well. With $h\le2$ additional marks, the signature packing for a rooted shape has at most $(n)_{k+h}\le n^2(n)_k$ tuples, with the same automorphism factor. Sum over the rooted shapes of the generating species trees and apply Theorem~\ref{thm:packing}.
+\end{proof}
+
+\section{Recovering the species tree from cherries}
+Write $C(a,b)$ for the probability that two leaves are a rooted gene-tree cherry. Observing a gene cherry uses the same gene topologies as a whole-tree vote. It pools evidence across many more outcomes. The following estimator assumes the odd or even comb model and the specified direction of branch ordering. It requires neither the actual probabilities nor the designated pairs as input.
+
+\begin{theorem}\label{thm:recovery}
+Consider the ordered comb model with $n\ge5$. Put
+$\Delta=\min\{p_1,2d/3\}-2\epsilon$, with $d$ and $\epsilon$ as above. If $\Delta>0$, rank every leaf's potential partners by empirical gene-cherry frequency. Take mutually unique best partners as pairs, then attach the pairs in increasing order of their empirical frequencies, starting from the remaining singleton if present. On $m$ independent loci this recovers the rooted labelled species topology with probability at least
+\[
+                  1-[n(n-2)+k-1]\exp(-m\Delta^2/2).
+\]
+The two deepest slots of an even comb form one unordered fork, so a tie between them is immaterial. Other unresolved ties may be reported as failures.
+\end{theorem}
+\begin{proof}
+At zero backbone length, let $a,a'$ be a designated pair with probability $p_i$, and let $b$ be any other leaf. On an early merger of $a,a'$, their gene-cherry indicator is one and the indicator for $a,b$ is zero. Otherwise, if $b$ has coalesced early with its own mate then $a,b$ is impossible. In all other cases $a,a',b$ are singletons entering the root and their labels are exchangeable. Thus $C(a,a')-C(a,b)\ge p_i$. Each paired leaf has its unique true partner at the population level. A lone singleton cannot form a mutual best pair with a paired leaf.
+
+For two designated pairs, condition on all other cherry outcomes. If both pairs coalesce early, their indicators agree. If neither does, their expected indicators agree by exchangeability. If exactly one does, its indicator is one. The other pair can form a cherry only if its two lineages group together in the rooted triple with the already merged lineage of the first pair. Each of the triple resolutions is equally probable by exchangeability. The conditional probability $c$ of a cherry for the unmerged pair is therefore at most $1/3$ and is the same whichever pair merged early. The difference in cherry probabilities, higher slot minus lower, is at least $(p_j-p_i)(1-c)\ge 2(p_j-p_i)/3$. Averaging this conditional bound proves the marginal comparison.
+
+Coupling to positive backbone lengths changes either comparison of expectations by at most $2\epsilon$. At each locus a difference of two cherry indicators lies in $[-1,1]$. Hoeffding's inequality \cite{hoeffding} bounds the probability that any comparison of margin at least $\Delta$ is tied or reversed by $\exp(-m\Delta^2/2)$. There are at most $n(n-2)$ required partner comparisons and $k-1$ adjacent order comparisons. A union bound proves the assertion. In particular, for $A=n(n-2)+k-1$ and $0<\delta<1$, taking $m\ge2\log(A/\delta)/\Delta^2$ bounds the failure probability by $\delta$.
+\end{proof}
+
+\begin{theorem}\label{thm:minimax}
+Fix $p_i=i/[2(k+1)]$. Over relabellings and assignments of positive backbone lengths with
+$\epsilon<\min\{\gamma/4,d/6\}$, the minimax number of loci needed for exact topology recovery with error at most $\delta$ is $\Theta(k^2\log(k/\delta))$ as $k\to\infty$, uniformly in $0<\delta\le1/4$. The lower bound holds even given the correct pair partition and all slot probabilities.
+\end{theorem}
+\begin{proof}
+Here $p_1=d$ and $\Delta\ge d/3$, so Theorem~\ref{thm:recovery} gives the upper bound. For the lower bound fix the pair names and a base order. Include the base hypothesis and the orders obtained from it by one adjacent swap in the middle half of the slots, omitting the symmetric bottom pair. The number $N$ of hypotheses is of order $k$. For all sufficiently large $k$ the swapped success probabilities stay in $[1/10,9/10]$.
+
+At zero backbone length one may give the estimator all labelled Bernoulli cherry outcomes. Conditional on those outcomes, the root genealogy is simulated by a common Kingman kernel, independent of the hidden order. Data processing bounds the single-locus divergence of each alternative to the base by the divergence of the two Bernoulli product laws. The two altered coordinates contribute
+\[
+       D(\mathrm{Ber}(p)\|\mathrm{Ber}(q))
+       +D(\mathrm{Ber}(q)\|\mathrm{Ber}(p))\le 24d^2.
+\]
+Indeed $\log x\le x-1$ bounds the first divergence by $(p-q)^2/[q(1-q)]\le12d^2$, and similarly for the second. For a uniform hypothesis, mutual information from $m$ loci is at most the average divergence to the base product law and hence at most $24md^2$. Fano's inequality \cite{cover} bounds the average topology-error probability below by $1-(24md^2+\log 2)/\log N$. For $4\log 2\le\log N$ and $24md^2\le(\log N)/4$ this lower bound is at least $1/2$. The latter condition holds for $m\le c k^2\log k$ with a sufficiently small absolute $c$.
+
+For every such $m$, choose the same positive backbone lengths by position across hypotheses, short enough that also $m\epsilon<1/8$. The $m$-locus laws are within total variation $m\epsilon$ of their boundary laws by independent coupling. Thus even on this positive-length subfamily the maximum error exceeds $1/4$. For the dependence on confidence, keep only the base order and one middle swap. A rule with uniform error $\delta$ on the positive models, applied to the two boundary distributions using lengths with $m\epsilon\le\delta$, has both errors at most $2\delta$. Data processing to the event of selecting the base bounds $24md^2$ from below by $(1-4\delta)\log((1-2\delta)/(2\delta))$ for $\delta<1/4$. For $\delta\le1/8$, $(1-2\delta)^2\ge4\delta$ and $1-4\delta\ge1/2$, so the lower bound is at least $\log(1/\delta)/4$. This gives $\Omega(k^2\log(1/\delta))$. The fixed-confidence bound covers the remaining interval. Together the lower bounds match the upper bound uniformly. This argument uses arbitrarily short positive backbones in the stated worst-case class.
+\end{proof}
+
+\section{Verification and remaining questions}
+The Lean library defines the coalescent law by the population-history sum. Its proofs cover the edge initial conditions, derivative and positivity, the strict-sign grid theorem, the topology criterion and the integer sum for the exact extremum. It checks finite equalities for six and seven taxa and the fully paired eight-taxon class, including the count of surviving twelve-cliques. It checks the lower witnesses and each weighted inequality used at eight taxa. These proofs use the Lean kernel. The relation of the ordered histories to continuous-time sampling and the completeness arguments for the graph encodings are given in the text.
+
+The exhaustive unrestricted eight-taxon search in Table~\ref{tab:coverage} runs as compiled Lean and C++ programs. The coverage conclusion depends on those executions. The kernel verifies the obstruction calculations used to exclude the remaining columns. The Python checks use exact rational arithmetic, independent pair-sequence enumeration, and the clade masks in the printed tables. Instructions and a statement-by-statement map accompany the source.
+
+For the growth and inference results, the library treats the comb operators, the transfer of aligned histories, signature packing, the root-spanning condition, the logarithmic estimates, deterministic cherry comparisons and the numerical inequalities in the sample-size bounds. The combinatorial enumeration and probabilistic arguments connecting these results appear in the proofs above. In particular, the coupling, concentration and information inequalities are used in the manuscript.
+
+The finite sum applies to every $n$. Numerical evaluation beyond eight taxa, a simpler structural test for individual anomalies and the linear correction in $\log M(n)$ remain directions for further work. The asymptotic bounds leave a factor of at most $2^{n+o(n)}$ between the upper and lower estimates. It is also natural to ask how much of the branch ordering is needed for recovery from low-order clade frequencies.
+
+\begin{thebibliography}{99}\small\raggedright
+\bibitem{kingman} J. F. C. Kingman (1982). The coalescent. \emph{Stochastic Processes and their Applications} 13, 235--248. \doi{10.1016/0304-4149(82)90011-4}.
+\bibitem{pamilo} P. Pamilo and M. Nei (1988). Relationships between gene trees and species trees. \emph{Molecular Biology and Evolution} 5, 568--583. \doi{10.1093/oxfordjournals.molbev.a040517}.
+\bibitem{tavare} S. Tavar\'e (1984). Line-of-descent and genealogical processes, and their applications in population genetics models. \emph{Theoretical Population Biology} 26, 119--164. \doi{10.1016/0040-5809(84)90027-3}.
+\bibitem{salter} J. H. Degnan and L. A. Salter (2005). Gene tree distributions under the coalescent process. \emph{Evolution} 59, 24--37. \doi{10.1111/j.0014-3820.2005.tb00891.x}.
+\bibitem{dr06} J. H. Degnan and N. A. Rosenberg (2006). Discordance of species trees with their most likely gene trees. \emph{PLoS Genetics} 2, e68. \doi{10.1371/journal.pgen.0020068}.
+\bibitem{tao} N. A. Rosenberg and R. Tao (2008). Discordance of species trees with their most likely gene trees: the case of five taxa. \emph{Systematic Biology} 57, 131--140. \doi{10.1080/10635150801905535}.
+\bibitem{ros} N. A. Rosenberg (2013). Discordance of species trees with their most likely gene trees: a unifying principle. \emph{Molecular Biology and Evolution} 30, 2709--2713. \doi{10.1093/molbev/mst160}.
+\bibitem{jpt} G. Jeronimo, D. Perrucci and E. Tsigaridas (2011). On the minimum of a polynomial function on a basic closed semialgebraic set and applications. \href{https://arxiv.org/abs/1112.0544}{arXiv:1112.0544}.
+\bibitem{ms} A. McKenzie and M. Steel (2000). Distributions of cherries for two models of trees. \emph{Mathematical Biosciences} 164, 81--92. \doi{10.1016/S0025-5564(99)00060-7}.
+\bibitem{unrootedagt} J. H. Degnan (2013). Anomalous unrooted gene trees. \emph{Systematic Biology} 62, 574--590. \doi{10.1093/sysbio/syt023}.
+\bibitem{rhodes} J. H. Degnan and J. A. Rhodes (2015). There are no caterpillars in a wicked forest. \emph{Theoretical Population Biology} 105, 17--23. \doi{10.1016/j.tpb.2015.08.007}.
+\bibitem{consensus} J. H. Degnan, M. DeGiorgio, D. Bryant and N. A. Rosenberg (2009). Properties of consensus methods for inferring species trees from gene trees. \emph{Systematic Biology} 58, 35--54. \doi{10.1093/sysbio/syp008}.
+\bibitem{unrooted} E. S. Allman, J. H. Degnan and J. A. Rhodes (2011). Identifying the rooted species tree from the distribution of unrooted gene trees under the coalescent. \emph{Journal of Mathematical Biology} 62, 833--862. \doi{10.1007/s00285-010-0355-7}.
+\bibitem{clades} E. S. Allman, J. H. Degnan and J. A. Rhodes (2011). Determining species tree topologies from clade probabilities under the coalescent. \emph{Journal of Theoretical Biology} 289, 96--106. \doi{10.1016/j.jtbi.2011.08.006}.
+\bibitem{astral} S. Mirarab, R. Reaz, M. S. Bayzid, T. Zimmermann, M. S. Swenson and T. Warnow (2014). ASTRAL: genome-scale coalescent-based species tree estimation. \emph{Bioinformatics} 30, i541--i548. \doi{10.1093/bioinformatics/btu462}.
+\bibitem{sr} S. Shekhar, S. Roch and S. Mirarab (2018). Species tree estimation using ASTRAL: how many genes are enough? \emph{IEEE/ACM Transactions on Computational Biology and Bioinformatics} 15, 1738--1747. \doi{10.1109/TCBB.2017.2757930}.
+\bibitem{hoeffding} W. Hoeffding (1963). Probability inequalities for sums of bounded random variables. \emph{Journal of the American Statistical Association} 58, 13--30. \doi{10.1080/01621459.1963.10500830}.
+\bibitem{cover} T. M. Cover and J. A. Thomas (2006). \emph{Elements of Information Theory}, 2nd ed. Wiley. Chapter 2.
+\end{thebibliography}
+\end{document}
