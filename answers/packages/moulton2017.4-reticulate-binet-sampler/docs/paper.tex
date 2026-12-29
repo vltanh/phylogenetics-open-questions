@@ -1,0 +1,65 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\newtheorem{theorem}{Theorem}
+\title{Exact sampling of level-one phylogenetic networks with a prescribed binet count}
+\author{Formal Phylogenetics project}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Moulton, Oldman and Wu asked how to generate level-one networks with a prescribed law, in particular the uniform law on networks with fixed leaf labels. Stufler's uniform decorated-tree sampler answers the latter question. We give an integer recurrence and sampler conditioned jointly on the number of reticulations and the number of leaf pairs that display a reticulate binet. A single reticulation with $d$ descendant leaves in a head on $m$ leaves contributes exactly $d(m-d)$ new reticulate pairs. This gives a polynomial method for sampling any specified rational mixture of the joint strata. An implementation expands each sample into a labelled directed graph and admits every cycle length used in the original question.
+\end{abstract}
+
+\section{The original model and published answer}
+Moulton, Oldman and Wu \cite[\S6, p.~40]{mow} pose their generation question after comparing the trinet and Robinson--Foulds distances using two network generators. Their objects are simple rooted binary acyclic digraphs with a fixed set of distinct leaf labels, tree vertices of outdegree two and reticulations of indegree two and outdegree one. The root branches and has no artificial stem. Undirected cycles are pairwise vertex-disjoint, and the class includes trees. Internal vertices carry no labels or ordering. A root-to-reticulation cycle of length three gives a valid asymmetric two-taxon binet (\cite[\S2, Fig.~3]{mow}). No distinguished outgroup occurs. Two networks are the same when a rooted digraph isomorphism preserves each leaf label. A singleton leaf serves as a recursive base case.
+
+Stufler \cite[Lemma 2.1, Eq.~(2.2), Proposition 2.2]{stuf} gives an exact uniform generator on labelled level-$k$ networks for every fixed $k$. He samples an offspring-weighted plane tree with $n$ leaves, chooses local heads independently and uniformly, labels all leaves uniformly and forgets sibling order. At $k=1$ his condition of two bridge sources in each nontrivial block holds automatically in the original class. One exit lies below the reticulation and another leaves a lateral vertex; in a simple digraph at least one of the two paths from the split to the reticulation has a lateral vertex. Thus this is a published solution of the uniform case in precisely the desired space. Bouvel, Gambette and Mansouri \cite[\S5.1, Fig.~3, Proposition 7]{bgm} specify the same rooted class and count it, including triangles. Their refinement tracks the number of cycles and the size of the cycles. Our second statistic counts restrictions of the whole labelled network.
+
+\section{Counting pair restrictions}
+For a network $G$, let $r(G)$ count its reticulations and let $b(G)$ count unordered leaf pairs whose restricted network is reticulate. To restrict, take all paths from the lowest stable ancestor of the pair to either leaf, suppress unary vertices and replace parallel arcs by a single arc, repeating as necessary \cite[\S2]{mow}. A reticulate binet has a directed orientation specifying which leaf is below the reticulation. Either orientation counts once toward $b$.
+
+The root is a leaf, a fork over an unordered pair of child networks, or the split vertex of a gall. A gall has one bottom child below the reticulation, and an unordered pair of sequences of lateral child networks along its two directed paths, in order from the split down. At least one lateral child is present. Both sequences may have arbitrary lengths subject to this last condition. This is the published root decomposition \cite[Fig.~3]{bgm}.
+
+At a fork the two statistics add across children. At a gall the reticulation count increases by one. For the binet count, a pair in a single child has its restriction there. A pair in distinct lateral children uses at most the two portions of the sides that lead to those exits; the reticulation lies below both exits and disappears. A pair in the bottom and in a lateral child uses both paths to the reticulation and a lateral exit. Its reduced network is the reticulate binet. Accordingly, if the bottom child contains $d$ leaves and the gall heads $n$ leaves, its new contribution is $d(n-d)$. Equivalently, an ordered pair $(x,y)$ counts when a gall with split $t$ and bottom reticulation $h$ has $y$ below $h$ and $x$ below $t$ outside the descendants of $h$. Each unordered pair is counted in at most one orientation, at the head where its two labels first lie in distinct children.
+
+Write $A_n(u,v)=\sum_G u^{r(G)}v^{b(G)}$ for networks on a particular $n$-element label set. Let $S_n,Q_n$ be the analogous polynomials for one ordered sequence of disjoint nonempty network children covering the labels, and an ordered pair of such sequences. Their statistics sum over elements. An empty sequence has weight one. The polynomials count label-preserving isomorphism classes.
+
+\begin{theorem}\label{count}
+Set $A_0=0$, $A_1=S_0=Q_0=1$. The joint enumerators are uniquely determined by
+\begin{align*}
+ 2 A_n &= \sum_{d=1}^{n-1}\binom nd
+       \left(A_d A_{n-d}+u v^{d(n-d)} A_d Q_{n-d}\right) && (n\ge2),\\
+ S_n &=\sum_{d=1}^n \binom nd A_d S_{n-d},\qquad
+ Q_n=\sum_{d=0}^n\binom nd S_d S_{n-d} && (n\ge1).
+\end{align*}
+\end{theorem}
+\begin{proof}
+Order the two fork children, or order the two gall sides and distinguish their bottom child. Each unordered head has exactly two presentations. The labelled fork children are nonempty and disjoint. At a gall, exchanging the sides changes the presentation: some label belongs to a lateral child and therefore moves to the other side. This also covers an empty side. The binomial factor selects the first fork child or the bottom gall child. The remaining choices then give precisely the two terms in the first row, using the pair contribution just proved. For a sequence choose its first element and then the remaining sequence. For a pair of sequences assign the first sequence its labels and form the second on the complement. Increasing $n$ in the order $A,S,Q$ proves uniqueness. The counting interpretation gives integral coefficients even after dividing the first row by two.
+\end{proof}
+
+For example, on four labels, the row for networks with exactly one reticulation has counts $36,60,108,24$ at $b=1,2,3,4$, respectively. Thus fixing $r$ alone still allows radically different amounts of visible reticulation in two-leaf restrictions. The unconditional total over all strata is $723$.
+
+\begin{theorem}\label{sampling}
+For any nonempty stratum $(n,r,b)$ one can sample uniformly from it in polynomial time with fair random bits (expected polynomial bit cost). For any specified positive integer masses $m_{r,b}$ on a nonempty set of feasible strata, one can sample each network in a supported stratum with probability
+\[
+ \frac{m_{r,b}}{\sum_{i,j}m_{i,j}}\frac{1}{[u^rv^b]A_n(u,v)} .
+\]
+This realizes every rational distribution on feasible statistic pairs with conditional uniformity.
+\end{theorem}
+\begin{proof}
+Compute coefficients and recurse on an object kind, a label set and a target pair of exponents. Pick a term of the corresponding recurrence, including its child exponent splits, with probability proportional to its integer coefficient. Choose the indicated subset of labels uniformly and recurse on the two factors. For $A_n$ use the undivided total $2[u^rv^b]A_n$ and discard the root orientation. Given a production with $\binom nd xy$ presentations, where $x,y$ are the child counts in their strata, the probability of a particular one is its production probability times $1/\binom nd$, $1/x$ and $1/y$. This is the reciprocal of the total number of presentations. Every network has exactly two root presentations, and every sequence or ordered sequence pair has one. Induction on $n$ and kind proves the uniform law. A first integer-weighted draw among the strata gives the displayed formula. Arbitrary nonnegative rational masses of positive total are handled by deleting zero-mass states and clearing denominators. For uniformity on all networks set the stratum mass to its count. Without the refinement, setting $u=v=1$ also allows a scalar sampler.
+
+The head tree has at most $n-1$ internal nodes, hence $r\le n-1$ and $b\le\binom n2$. Storing the three tables through $n$ needs $O(n^4)$ integers. The direct polynomial convolutions take $O(n^8)$ integer arithmetic operations, using $O(n^2)$ size splits and at most $O(n^6)$ pairs of coefficient cells per split. A scalar preprocessing table takes $O(n^2)$ operations and $O(n)$ integers. A graph on $n$ leaves with $r$ reticulations has $2n+2r-1$ vertices by the degree sum. Class counts, including sequences and their label choices, have $O(n\log(n+1))$ bits: each of $O(n)$ numbered vertices specifies at most two children, and one can encode the ordered forest and delimiters with the same order of bits. Descending through all chosen heads and lists needs $O(n)$ recursive productions because the total number of children across heads is $O(n)$. Each choice scans a polynomial number of table entries. Rejection from a bit range rounded up to the next power of two has expected fewer than two trials; generating the label subsets by uniform shuffling is also polynomial. Mixture integer lengths contribute their input bit cost.
+\end{proof}
+\section{Implementation and scope}
+The standalone Python implementation uses integer counts, samples the production masses by integer range draws and outputs root, arcs and the leaf map. Its default randomness comes from the system generator; a seed is available for exact replay. An independent checker grows DAGs by pendant-leaf subdivision and by attaching triangles on bridges or above the root; relabelling permits every possible last insertion. Completeness follows by taking a deepest head: undo a fork, remove a side attachment when at least two lateral children remain before removal, or undo a triangle. Every child at a deepest head is a single leaf. The checker compares graph isomorphism keys and obtains the pair type by pruning a DAG and repeatedly suppressing unary vertices and parallel arcs. The canonical key recursively records all descendant child keys and leaf labels, checking that no two vertices of each candidate have the same key; this ensures that the full adjacency relation can be recovered from its root key.
+
+All independent joint counts agreed through four taxa (1, 3, 36 and 723 labelled graphs). Samples from every one of the 425 occupied size-and-statistic triples through nine leaves had their requested two statistics after graph decoding. The scalar sampler also generated a 50-taxon network. The output probability proof uses the count identities. Frequencies in these tests test neither the uniformity of the system random source nor asymptotic mixing. The law is exchangeable over leaf labels; nonexchangeable taxon-specific weights would require a different sufficient statistic. Lean proves the constant-fiber uniformity theorem, the trace probability and the positive-count stratum mass. The graph decomposition and the coefficient interpretation are given in the manuscript.
+\begin{thebibliography}{9}
+\bibitem{mow} V. Moulton, J. Oldman and T. Wu, A cubic-time algorithm for computing the trinet distance between level-1 networks, Information Processing Letters (2017). \href{https://doi.org/10.1016/j.ipl.2017.03.002}{doi:10.1016/j.ipl.2017.03.002}.
+\bibitem{stuf} B. Stufler, A branching process approach to level-$k$ phylogenetic networks, Random Structures and Algorithms 61 (2022), 397--421. \href{https://doi.org/10.1002/rsa.21065}{Journal}; \href{https://arxiv.org/abs/2102.10329}{preprint}, Lemma 2.1 and Proposition 2.2.
+\bibitem{bgm} M. Bouvel, P. Gambette and M. Mansouri, Counting phylogenetic networks of level 1 and 2, Journal of Mathematical Biology 81 (2020), 1357--1395. \href{https://arxiv.org/abs/1909.10460}{Authors' manuscript}, \S5.
+\end{thebibliography}
+\end{document}

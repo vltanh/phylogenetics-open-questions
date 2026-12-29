@@ -1,0 +1,169 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\OPT}{\mathrm{OPT}}
+\newcommand{\rankcost}{\mathrm{rank}}
+\newcommand{\treecost}{\mathrm{tree}}
+\newcommand{\Lean}[1]{\texttt{\small #1}}
+\title{Every positive rational unresolved-quartet penalty makes exact consensus NP-complete}
+\author{Formal Phylogenetics Catalogue Project}
+\date{November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Given binary unrooted trees on the same taxa, how hard is it to find a consensus tree when leaving a quartet unresolved costs $p$ and resolving it incorrectly costs one?
+For every fixed positive rational $p$, the threshold decision problem is NP-complete. At $p=0$ the star is optimal. The input consists of complete binary tree observations, and the output may have multifurcations of arbitrary degree. Two pendant subtrees encode comparisons along a path and bound the contribution of all remaining quartets. For $p\geq 1/2$ this construction preserves the number of input rankings, giving hardness for three trees using recent three-voter Kemeny hardness results. For $0<p<1/2$ we construct strict ballots whose optimum weak ranking recovers an optimum strict Kemeny ranking. The proof gives an explicit resolution of the general-penalty question posed by Lafond and Scornavacca.
+\end{abstract}
+
+\section{Introduction}
+A consensus tree summarizes conflicting evolutionary relationships inferred on the same taxa. A quartet restricts an unrooted tree to four leaves. Its three binary resolutions distinguish pairs of disjoint paths, while its fourth possible shape is the star. A multifurcating consensus can express a lack of support for any single resolution. The cost assigned to that decision determines how often a criterion rewards collapsing an edge.
+
+Let $T_1,\ldots,T_V$ be unrooted phylogenetic trees on a common finite leaf set. Internal vertices have degree at least three, and all input trees here are binary. Each input votes on every four-set. For an output $T$, write $D_p(T)$ for the sum over inputs and four-sets of zero for a matching resolution, one for a different binary resolution, and $p$ for an unresolved output. The input to the decision problem also specifies a rational threshold $L$. The question is whether $D_p(T)\leq L$ for some such tree. Repeated observations are allowed in a profile. Section~\ref{sec:distinct} gives a version with distinct input topologies.
+
+\begin{theorem}\label{th:dichotomy}
+For each fixed rational $p>0$, the unresolved-output quartet consensus decision problem on complete binary input profiles is NP-complete. For $p=0$ its optimum is zero. For $p\geq1/2$, hardness holds already with four input trees, and with three by the three-voter hardness results of Peters and Madarasi. With at most two inputs an optimum is computable in polynomial time throughout this interval.
+\end{theorem}
+
+The classification includes every rational $p\in[0,1]$ in the parametric quartet distance. The ability to abstain at arbitrarily small cost therefore does not make exact optimization polynomial unless $\mathrm{P}=\mathrm{NP}$. A penalty of one half has a separate interpretation. If one represents a tree by its set of resolved quartets, half the size of a symmetric difference charges one for a conflicting binary resolution and one half for losing a resolution. This is the quartet median criterion used by the greedy add-and-prune procedure in \emph{ConsTree} \cite{constree}.
+
+\paragraph{Previous work.}
+Bansal, Dong and Fern\'andez-Baca introduced parametric distances between partially resolved phylogenies and studied costs of computing and aggregating them \cite{bdf}. In their convention an unresolved--unresolved comparison costs zero. Their binary-median theorem gives a binary optimal summary of binary inputs at $p\geq2/3$. They also exhibited binary profiles whose medians are unresolved below that threshold. The metric threshold and the binary-median threshold concern different properties. The metric range begins at $p=1/2$ in the original interval.
+
+Lafond and Scornavacca \cite{cpm,wqc} proved NP-hardness of binary-output Weighted Quartet Consensus (WQC). They use clusters of taxa on the ends of a common spine to amplify a reduction, an idea we retain. In the conclusion of their CPM paper they state that their construction extends to sufficiently high unresolved penalties and leave the general case open \cite{cpm}. Their subsequent PTAS concerns maximizing quartet agreement in the binary-output formulation \cite{wqc}. A hardness result for arbitrary weighted quartet tables alone would not answer the consensus question. Such tables may specify local preferences that no proposed collection of complete input trees induces with the stated weights.
+
+Our source problem is Kemeny aggregation of complete strict orders. Dwork, Kumar, Naor and Sivakumar proved NP-completeness already for four voters \cite{kemeny}. Peters and, independently, Madarasi recently obtained the corresponding three-voter theorem \cite{peters,madarasi}. Generalized Kendall distance assigns a variable cost when one order ties a pair ranked strictly by the other. Akbari and Escobedo develop exact and heuristic methods under a parameterized-penalty model with ties \cite{omega}. When all input ballots are strict, a tie penalty at least one half admits a strict optimal completion by averaging opposite tie-breakers. Below one half the same argument fails even for a two-item tied election. We give a polynomial reduction for this latter regime using McGarvey's two-ballot construction for specifying pairwise margins \cite{mcgarvey}. The reduction uses one private slot per candidate and rank position to allow every strict output, while keeping ties from improving the encoded optimum.
+
+\section{From rankings to complete quartet profiles}
+Let $N$ ordinary taxa stand for the items in a ranking instance. A weak ranking is an ordered partition into nonempty buckets. A weak ranking pays $p$ for a tied pair on each strict ballot, one for a reversed pair and zero for an agreeing pair. Denote its total cost by $K_p$. For $p\geq1/2$ one can take a strict optimum. We write $k$ for the optimum of weak rankings when $p<1/2$ and of strict rankings when $p\geq1/2$.
+
+\begin{theorem}\label{th:transfer}
+From any profile of $V$ complete strict rankings on $N$ items and any $H\geq1$, one can construct $V$ binary trees on $N+2H$ leaves such that
+\[
+ H^2 k\ \leq\ \min_T D_p(T)\ \leq\ H^2 k+R,\qquad
+ R=V\max(1,p)\left(2H\binom N3+\binom N4\right)
+\]
+for every rational $p\geq0$. The minimum covers all phylogenetic trees on these leaves.
+\end{theorem}
+\begin{proof}
+Use disjoint sets $W,Z$ of $H$ leaves each, with a fixed binary pendant subtree on each set. If $H=1$, use a leaf. For each strict ballot, attach the ordinary taxa in its order along the path from the $W$ end to the $Z$ end. For an output weak ranking, construct the same tree with one spine vertex per bucket, attaching every leaf of the bucket directly to its vertex. A nonempty bucket yields an internal vertex of degree at least three.
+
+Consider an arbitrary output tree, and fix $w\in W,z\in Z$. Let the rank of $x$ be the position of the attachment point of the branch to $x$ on the $w$--$z$ path. The comparison $x<y$ gives the resolution $wx\mid yz$, and $y<x$ gives $wy\mid xz$. At equal positions the quartet is unresolved or it displays $wz\mid xy$. The latter disagrees with every input. For $p<1/2$ the projected weak ranking therefore costs no more than the slice of all four-sets $\{w,z,x,y\}$. For $p\geq1/2$, break every projected tie by a fixed ordering of labels and then by its reverse. The two strict completions incur a total of one mistake per ballot on each tied pair. Each original tied-position quartet costs at least $1/2$, whether it is unresolved or displays the third resolution. On untied pairs the completions retain the slice comparison. One strict completion has total cost at most the slice cost. The argument applies independently to each $(w,z)$, giving the lower bound after summation.
+
+For the upper bound, use the spine tree of an optimum ranking. Every one of the $H^2$ slices has cost $k$, including ties, where no edge separates the ordinary leaves together from the anchors. A four-set with at least two leaves of $W$ or at least two of $Z$ has exactly the same binary restriction in every constructed tree. Two leaves in one end and two outside are separated by the pendant edge. With three or four in one end, the common rooted end fixes the restriction. The remaining four-sets have either three ordinary leaves and one anchor or four ordinary leaves. Counting them and bounding each input loss by $\max(1,p)$ proves the claim.
+\end{proof}
+
+For a weak-ranking threshold $K$ on the $1/D$ grid, with $p$ of denominator $D$, every feasible ranking cost lies on the same grid. Use $D=1$ for strict rankings. For example
+\[
+ H=1+\left\lceil 4D V\max(1,p)(N+1)^4\right\rceil
+\]
+gives $R<H^2/D$. The machine-checked construction uses the smaller explicit choice
+\[
+ H=1+\left\lceil D V\max(1,p)\left(\binom N4+2\binom N3\right)\right\rceil.
+\]
+Indeed $H\geq1$ absorbs the four-ordinary term into $H V\max(1,p)\binom N4$. Thus there exists a ranking of cost at most $K$ if and only if some tree has cost at most $H^2K+R$. This choice is polynomial for each fixed $p$. The reduction transfers strict Kemeny hardness immediately for $p\geq1/2$. For any prescribed $V\geq3$, a hard three- or four-ranking instance of the same parity can be padded to $V$. A strict ballot and its reverse contribute exactly one mistake per pair for every strict candidate order. The resulting profile is then converted into trees. The three-tree threshold is sharp. Given two binary trees, any quartet where the inputs disagree costs at least $\min(1,2p)=1$, and every other quartet costs at least zero. Returning either input attains the sum of these lower bounds. The argument uses special input profiles, so it is compatible with the existence of strictly unresolved medians for other profiles when $1/2\leq p<2/3$.
+
+\section{Strict inputs and weak outputs below one half}
+Throughout this section $0<p<1/2$ is fixed and rational. Let $m$ strict source ballots on $n\geq2$ items be given. Index items $v=0,\ldots,n-1$. For $x<y$, let $d_{xy}$ be the number of ballots ranking $x$ ahead of $y$ minus the number ranking $y$ ahead of $x$. Introduce $s=n^2$ ordered slot types numbered $0,\ldots,s-1$. Type $j$ belongs to candidate $j\bmod n$. We construct a second profile that imposes this slot order while allowing a strict permutation $\pi$ of candidates to place $v$ at slot $n\pi(v)+v$.
+
+\paragraph{Setting pairwise prices by strict inputs.}
+With $2F$ strict ballots, a pair of half-margin $d$ costs $F-d$ in the positive direction, $F+d$ in the negative direction and $2pF$ for a tie. For every candidate $v$, define
+\[
+ f_v(j)={\bf1}_{j\bmod n\ne v},\quad d_{v,0}=0,\quad
+ d_{v,j+1}=f_v(j+1)-f_v(j)-d_{v,j}.
+\]
+Here $d_{v,j}$ is the desired half-margin for \emph{candidate before slot}. The recurrence gives $|d_{v,j}|\leq j$ by induction. Put the desired half-margin $d_{xy}$ on each candidate pair, and $d_{v,j}$ on each candidate--slot pair. Use the following gadget once per unit of absolute desired half-margin. To favor $a<b$, put $a,b$ before all remaining types on one ballot; on the other put the remaining types in reverse order, followed by $a,b$. This adds two to the signed margin for $a,b$ and zero to every other pair. Reverse $a,b$ for the opposite sign.
+
+Let $T$ be the number of such ballot pairs. Add $B$ copies of a pair of base orders, the first placing all slots in ascending order and then all candidates in ascending order, the second placing candidates in descending order and then all slots in ascending order. With $F=B+T$, this gives slot--slot half-margin $B$ and leaves all prescribed half-margins unchanged. The choice
+\[
+ B=\max\left\{1,m,\left\lceil\frac{T+1}{2p}\right\rceil,
+                         \left\lceil\frac{s+1}{1-2p}\right\rceil\right\}
+\]
+ensures $2pF-T\geq1$, $2B\geq1$, $F-2pF\geq s+1$ and $F\geq m,s$. In particular, putting slots out of order costs at least one extra unit for the offending pair.
+
+\paragraph{Replicating slot types.}
+Replace every slot type by $M$ labelled clones, where
+\[
+ M=1+2F\left(ns+\binom n2\right).
+\]
+For every one of the $2F$ ballots produce two strict ballots, with each slot replaced by its clones as a contiguous block in opposite internal orders. This gives $4F$ strict ballots on $N=sM+n$ items. In the following proof divide total costs by two. Between distinct types one recovers the prices specified above for each physical pair. Within one slot type the normalized cost is $F$ for either strict orientation and $2pF$ for a tie.
+
+\begin{lemma}\label{lem:group}
+An optimal weak ranking exists in which all clones of each slot type have equal rank.
+\end{lemma}
+\begin{proof}
+For each type select one representative clone uniformly and independently. Move all its clones to the representative's bucket. Dropping empty buckets preserves all comparisons. Between distinct types, the expected total cost equals the original total, since all cross pairs have identical ballot preferences; the same calculation holds for comparisons of candidates with clones. Every within-type pair now attains its minimum at a tie, since $2pF<F$. Some choice of representatives gives a total no greater than before.
+\end{proof}
+
+Write $a_j$ for the common rank of slot type $j$ and $r_v$ for the rank of candidate $v$. The normalized cost becomes
+\[
+ C_{\rm in}+M^2 A(a)+M\sum_v U_v(a,r_v)+C(r),\qquad
+ C_{\rm in}=s\binom M2 2pF.
+\]
+Here $A$ uses one pair per pair of slot types, $U_v$ uses one comparison to every slot, and $C$ sums the candidate pair prices. Each price lies in $[0,2F]$. If the slots are strictly increasing, then $A=A_0=\binom{s}{2}T$. Otherwise $A\geq A_0+1$. Compared with any competitor with sorted slots, the increase $M^2$ is greater than $2FMns+2F\binom n2$. Thus every grouped optimum has strictly increasing slots.
+
+\begin{lemma}\label{lem:menu}
+With these increasing slots, each candidate has a constant $c_v$ such that the minimum of $U_v$ is $c_v$. It is attained exactly at slots belonging to $v$. Every other placement costs at least $c_v+1$.
+\end{lemma}
+\begin{proof}
+When $v$ ties slot $j$, its cost is
+\[
+ u_v(j)=\sum_{i<j}(F+d_{v,i})+2pF+\sum_{i>j}(F-d_{v,i}).
+\]
+Its increment at the next slot is $d_{v,j}+d_{v,j+1}=f_v(j+1)-f_v(j)$. Hence $u_v(j)=c_v+f_v(j)$ with $c_v=u_v(0)-f_v(0)$. Each owner occurs. In a gap just before slot $j$, its cost exceeds $u_v(j)$ by $F-d_{v,j}-2pF$. After the last slot the corresponding excess is $F+d_{v,s-1}-2pF$. Both are at least one.
+\end{proof}
+
+\begin{theorem}\label{th:low}
+For every fixed rational $0<p<1/2$, finding a weak ranking of total cost at most a specified threshold against complete strict ballots is NP-complete. On the constructed profile, the optimum is exactly
+\[
+ 2\left(C_{\rm in}+M^2 A_0 + M\sum_v c_v
+                +\binom n2(F-m)+2\,\OPT_{\rm Kemeny}\right).
+\]
+\end{theorem}
+\begin{proof}
+A grouped assignment with a candidate outside its private slots pays at least $M$ more on the unary terms than a placement of every candidate at a private slot. The most it can save on candidate comparisons is $2F\binom n2<M$. In a private-slot placement, candidates have distinct ranks since each slot has a unique owner. Every permutation $\pi$ is realized by using $n\pi(v)+v$. For a strictly oriented candidate pair with $k_{xy}$ mistakes on the original $m$ source ballots, its price in the new half-profile is $F-m+2k_{xy}$. Summing gives the formula, with the outer factor two restoring the doubled ballots.
+
+The constants, the source margins, and the target threshold are computable from the instance. There are $T\leq m\binom n2+ns^2$ correction pairs. For fixed $p$, the magnitudes of $B,F,M$ and the length $4F(sM+n)$ of the explicit list of ballots are polynomial in the source length. A weak-ranking certificate lists one integer bucket per item, using at most the number of items in distinct ranks. Its score is polynomial-time computable.
+\end{proof}
+
+Combining Theorems~\ref{th:transfer} and~\ref{th:low} supplies the remaining hardness interval in Theorem~\ref{th:dichotomy}. Each target input has a polynomial number of taxa and votes, even when written out in full. A tree certificate needs $O(N+2H)$ vertices; its topology and every quartet restriction are verifiable in polynomial time. At zero penalty the star scores zero on every input. When a nonnegative rational $p$ is supplied in binary as part of the input, the joint decision problem also lies in NP. Multiply the wrong and unresolved counts by the appropriate numerator and denominator and compare integers. Any fixed positive rational case supplies NP-hardness.
+
+\subsection{Profiles without repeated topologies}\label{sec:distinct}
+If one requires a set of distinct input trees, as opposed to an indexed profile, the reduction can distinguish coincident ballots without changing the rank gap. Add one pendant group $P$ between the left anchor and the first ordinary item, before the same ordinary order in every ballot. Give each indexed input a distinct rooted binary topology on $P$, using $O(V+1)$ leaves, for example distinct leaf orders on rooted caterpillars. In the output witness use any one such shape in the same position. Keep the original protected classes with at least two leaves of $W$ or $Z$. The original comparison slices $\{w,z,x,y\}$ on two ordinary items still bound the optimum below. Four-sets $\{w,z,a,x\}$ with $a\in P$ and ordinary $x$ agree in every constructed tree, since $a$ is first. Four-sets $\{w,z,a,b\}$ with $a,b\in P$ agree by the pendant split $ab\mid wz$. The remaining possible loss is bounded by the same expression $R$ with $N+|P|$ in place of $N$. Choosing $H$ with this larger value retains the threshold gap. This optional modification applies on both sides of $p=1/2$.
+
+\section{Verification and scope}
+The accompanying Lean development uses exact rational costs, finite labelled taxa and integer-valued ranks. Laminar clade families realize edge displays in actual trees; singleton and full clades complete the parent-edge representation. The binary constructions use specific pendant subtrees with unambiguous quartet restrictions. The table gives the correspondence to the proof.
+\begin{center}\small
+\begin{tabular}{@{}p{.34\linewidth}p{.61\linewidth}@{}}
+\toprule
+Statement & Main Lean declarations\\ \midrule
+Quartet projection, realization, binary inputs &
+\Lean{path\_projection}, \Lean{caterpillar\_outcome}, \Lean{strict\_spine}, \Lean{anchor\_unchanged}\\
+Signed margins from literal strict ballots &
+\Lean{calibrated\_margin}, \Lean{profile\_price}, \Lean{physical\_score\_eq}\\
+All clones, slot positions and source permutations &
+\Lean{expanded\_normalize}, \Lean{menu\_lower}, \Lean{grouped\_normalize}, \Lean{strict\_to\_weak}\\
+Quartet slices and threshold gap &
+\Lean{slice\_lower\_weak}, \Lean{slice\_lower\_strict}, \Lean{slice\_realized}, \Lean{quartet\_partition}, \Lean{full\_lower}, \Lean{full\_upper}, \Lean{amplified\_threshold}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The end-to-end declarations \Lean{low\_kemeny\_tree} and \Lean{high\_kemeny\_tree} take any finite profile of strict source permutations, a natural mistake threshold, and the stated rational penalty. Each constructs the profile and threshold from those inputs, proves all its input trees resolve every four-set, and proves the decision equivalence over arbitrary laminar output families. In the low interval, \Lean{low\_target\_integral} shows directly that the threshold is on the $1/D$ grid. In the high interval the construction uses the integer grid. The usual identifications of unrooted trees with compatible edge splits and of binary trees with resolution of every quartet connect this form to the graph-theoretic decision problem. The formal scope and exact hypotheses of the build targets are listed in the accompanying README. Kemeny hardness is used as a published complexity theorem. The encoding-size analysis, NP membership, and the distinct-topology extension are paper proofs. A separate standard-library Python checker constructs the actual strict ballot gadgets and compares their scores with the half-margin calculation. It examines 18,732 arbitrary weak placements of the two-candidate gadget across four low penalties, and checks the path projection and optimum bounds on 3,014 labelled unrooted trees allowing every internal degree at least three. It uses edge splits and unique leaf insertion, independent of the Lean hierarchy representation.
+
+\begin{thebibliography}{9}
+\bibitem{bdf} M.~S. Bansal, J.~Dong and D.~Fern\'andez-Baca. Comparing and aggregating partially resolved trees. \emph{Theoretical Computer Science} 412, 6634--6652 (2011). \href{https://doi.org/10.1016/j.tcs.2011.08.027}{doi:10.1016/j.tcs.2011.08.027}.
+\bibitem{cpm} M.~Lafond and C.~Scornavacca. On the Weighted Quartet Consensus Problem. \emph{CPM}, LIPIcs 78, 28:1--28:18 (2017). \href{https://doi.org/10.4230/LIPIcs.CPM.2017.28}{doi:10.4230/LIPIcs.CPM.2017.28}.
+\bibitem{wqc} M.~Lafond and C.~Scornavacca. On the Weighted Quartet Consensus problem. \emph{Theoretical Computer Science} 769, 1--17 (2019). \href{https://doi.org/10.1016/j.tcs.2018.10.005}{doi:10.1016/j.tcs.2018.10.005}.
+\bibitem{kemeny} C.~Dwork, R.~Kumar, M.~Naor and D.~Sivakumar. Rank aggregation methods for the Web. \emph{WWW}, 613--622 (2001). \href{https://www.wisdom.weizmann.ac.il/~naor/PAPERS/rank_www10.html}{Author's version}.
+\bibitem{madarasi} P.~Madarasi. The complexity of Kemeny aggregation with three rankings. Preprint (2026). \href{https://arxiv.org/abs/2607.28588}{arXiv:2607.28588}.
+\bibitem{peters} D.~Peters. Kemeny rank aggregation is NP-hard for three voters. Preprint (2026). \href{https://arxiv.org/abs/2607.25540}{arXiv:2607.25540}.
+\bibitem{omega} S.~Akbari and A.~R. Escobedo. Beyond Kemeny rank aggregation: a parameterizable-penalty framework for robust ranking aggregation with ties. \emph{Omega} 119, 102893 (2023). \href{https://doi.org/10.1016/j.omega.2023.102893}{doi:10.1016/j.omega.2023.102893}.
+\bibitem{constree} M.~R. Smith. \emph{ConsTree: Fast Algorithms for Phylogenetic Consensus Trees}. Documentation of the quartet median implementation and its relation to the approach of Takazawa, Takeda, Hayamizu and Gascuel (2026). \href{https://cran.r-project.org/web/packages/ConsTree/ConsTree.pdf}{Package manual}.
+\bibitem{mcgarvey} D.~C. McGarvey. A theorem on the construction of voting paradoxes. \emph{Econometrica} 21, 608--610 (1953). \href{https://doi.org/10.2307/1907926}{doi:10.2307/1907926}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,190 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.92in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[hidelinks,pdftitle={Internal symmetry in random phylogenetic networks of fixed level}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\Var}{Var}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\NN}{\mathcal N}
+\title{Internal symmetry in random phylogenetic networks of fixed level}
+\author{Research note on catalogue question vaniersel2026-metropolishastings.5}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A binary phylogenetic network can have internal symmetries even when each named leaf is fixed. We determine the frequency and size of these symmetries under the uniform law on the finite class of rooted level-at-most-\(L\) networks on \(n\) labelled leaves in which each nontrivial block has at least two exits. For every fixed \(L\ge2\), the probability of rigidity is asymptotic to \(C_L q_L^n\) with \(0<q_L<1\). The base-two logarithm of the automorphism order has a positive linear mean, a positive linear variance, a Gaussian limit, and exponentially small probabilities of fixed fractional deviations. At level two the group is an elementary abelian group whose rank counts crossed cherries. We obtain \(q_2=0.9587446820\ldots\) and a mean rank of \(0.0414882118\ldots\,n+O(1)\). These laws complement Batle's sparse-reticulation asymptotic, where nontrivial symmetry has vanishing probability. The unrestricted case with a fixed leaf set and increasing reticulation number remains open.
+\end{abstract}
+
+\section{Which network is sampled?}
+A sampler can distinguish two internal-vertex labellings of the same evolutionary network. For fixed numbers of vertices of each type, the number of distinct labellings of a topology is inversely proportional to the order of its leaf-fixing automorphism group. A topology with a large group can therefore receive a smaller share of samples. Van Iersel, Janssen, Jones, Murakami and Reichling developed a Metropolis--Hastings correction and asked how often the group is nontrivial as the numbers of leaves and reticulations change \cite[\S4.1]{sampler}. Two of their conjectures concern unrestricted binary networks. They expect rapid decay in the sparse-reticulation regime, and probability tending to one with the number of leaves fixed and the number of reticulations tending to infinity.
+
+The class matters even at fixed leaf count. Write \(n\) for the number of individually named leaves, \(r\) for the total number of reticulations, and \(L\) for the maximum number in any single nontrivial block. In the unrestricted model, one fixes both \(n\) and \(r\) and gives each isomorphism class equal weight. Yu and Zhang showed that tree-child networks account for an asymptotic proportion one if \(r=o(\sqrt n)\) \cite{yu}. Tree-child and, more generally, orchard networks are rigid \cite[Theorem~4]{sampler}. Batle's subsequent preprint identifies the leading term for uniform unrestricted topologies \cite[Theorem~6.13]{batle}:
+\[
+  \PP(\Aut\ne 1)=\frac{r(r-1)}{4n^3}
+  \bigl(1+O(n^{-1/2}+r^6/n)\bigr),\qquad 2\le r\le n^{1/100}.
+\]
+This includes every fixed \(r\ge2\) eventually. For \(r=0,1\) every topology is rigid. Batle also quantifies the non-tree-child excess for \(r=o(\sqrt n)\) \cite[Theorem~6.8]{batle}. These results concern uniform topologies. The probability of symmetry and the difference between the topology count and the reciprocal-group-order sum have different leading constants.
+
+We instead bound the concentration of reticulations inside any one block and let their total vary. We use Stufler's finite model \cite{stufler}. A network is a finite simple acyclic directed graph with root of indegree zero and outdegree two. Other vertices have indegree/outdegree \(1/2\), \(2/1\), or \(1/0\), and the last type carries distinct labels from \([n]\). The one-leaf network is also admitted. A nontrivial block is a maximal biconnected component of the underlying undirected graph with at least three vertices. Each such block has at most \(L\) reticulations and at least two distinct vertices that are sources of outgoing bridges. The exit condition ensures a finite number of networks at each \(n\). We sample uniformly among those topologies and call the result \(N_n\). Adding a planted root with a single outgoing arc preserves the automorphism group. In this model the typical total number of reticulations grows linearly with \(n\).
+
+Bouvel, Gambette and Mansouri counted leaf-labelled networks of levels one and two and marked their numbers of blocks and internal arcs \cite{bgm}. Stufler encoded the entire fixed-level class as decorated trees, derived its leaf-count asymptotics and constructed a conditioned Galton--Watson representation \cite{stufler}. Bienvenu and Steel showed that every fixed admissible network occurs as a pattern with probability tending to one \cite[Corollary~14]{pattern}. Applied to a pendant crossed cherry, this already yields qualitative prevalence of symmetry. Their example using a stack gives a corresponding statement about failure of the tree-child property. Here the statistic is the order of the \emph{entire} automorphism group. We use the decorated-tree encoding to compute a rigidity rate, a fluctuation law, and, at level two, the finite distribution of the group.
+
+\section{The local contribution to symmetry}
+Let \(\HH_{L,d}\) be the finite set of heads on the labelled ports \([d]\). A head is the tree cherry or a simple network consisting of a single nontrivial block with its outgoing port leaves. The canonical decomposition attaches a smaller network to each port and recursively produces a rooted tree in which every internal vertex has at least two children \cite[\S2]{stufler}. Write \(g(H)=|\Aut(H;[d])|\) for the order of the group fixing each of these ports, and \(b(H)=\log_2 g(H)\).
+
+\begin{lemma}\label{product}
+For a network with heads \(H_v\), \(\Aut(N)\) is isomorphic to the direct product of the port-fixing groups \(\Aut(H_v;[d_v])\). For each head \(b(H)\) is an integer with \(0\le b(H)\le r(H)\le L\).
+\end{lemma}
+\begin{proof}
+The canonical decomposition is preserved by isomorphisms. The children of a decomposition vertex carry disjoint nonempty sets of leaf names. Since the automorphism fixes every name, it fixes every child of the root, and recursively every vertex of the decomposition tree. Restricting to the heads yields the displayed product. Conversely, any choice of port-fixing maps extends by gluing, since a shared root or port is fixed by both maps. Restriction and extension are inverse homomorphisms.
+
+Within one head, independently order the two parents of each reticulation. The group acts freely on these \(2^{r(H)}\) choices. Indeed a map preserving all parent orders fixes the parents of every fixed vertex by going one position at a time. Starting at the fixed leaves and working upwards reaches every vertex. Consequently \(g(H)\) divides \(2^{r(H)}\). This argument also supplies the local bound needed for analytic marking. Batle proves the two-group property for all binary networks by a different argument \cite[Lemma~3.3]{batle}.
+\end{proof}
+
+A two-port head \(D\) has root \(p\), two tree children \(v,w\), two reticulations \(a,b\) that both have parents \(v,w\), and an arc from each reticulation to its own labelled leaf. Swapping \(v,w\) fixes both labels. Each reticulation is fixed by its leaf, so these two maps exhaust the group. There is one isomorphism class of this head on \([2]\): interchanging port assignments yields an isomorphic labelled head by interchanging the two reticulations in the isomorphism. Thus \(D\) contributes \(y^2/2\) to the head series at every \(L\ge2\). The tree cherry on the same ports has group order one. At level zero and one every head is rigid by the classification for at most one reticulation \cite[Proposition~3.7]{batle}, so Lemma~\ref{product} gives rigidity for all such networks.
+
+\section{The fixed-level laws}
+Write \(u^0=1\), including at \(u=0\). For \(u\ge0\) define
+\[
+ H(y,u)=\sum_{d\ge2}\frac{y^d}{d!}\sum_{J\in\HH_{L,d}}u^{b(J)},\qquad
+ A(z,u)=\sum_{n\ge1}\frac{z^n}{n!}\sum_{N\in\NN_L[n]}u^{\log_2|\Aut(N)|}.
+\]
+The decomposition and Lemma~\ref{product} give
+\begin{equation}\label{spec}
+ A(z,u)=z+H(A(z,u),u).
+\end{equation}
+At \(u=0\) this counts precisely the rigid networks. At \(u=1\) it recovers Stufler's head equation. For every \(u\ge0\), let \(\tau_u\in(0,1)\) solve \(H_y(\tau_u,u)=1\), and put
+\[
+ \rho_u=\tau_u-H(\tau_u,u),\qquad
+ K_u=\sqrt{\rho_u/(2\pi H_{yy}(\tau_u,u))}.
+\]
+
+\begin{theorem}\label{rigid}
+For every fixed \(L\ge2\) and every fixed \(u\ge0\),
+\[
+ [z^n]A(z,u)\sim K_u n^{-3/2}\rho_u^{-n}.
+\]
+In particular
+\[
+ \PP(\Aut(N_n)=1)\sim \frac{K_0}{K_1}
+      \left(\frac{\rho_1}{\rho_0}\right)^n,\qquad
+ 0<\rho_1/\rho_0\le\frac{\rho_1}{\rho_1+\tau_1^2/2}<1.
+\]
+\end{theorem}
+\begin{proof}
+Stufler proves \(H(y,1)\) has radius one, is analytic for \(|y|<1\), and has derivative tending to infinity at \(y=1\) \cite[(3.1)--(3.3)]{stufler}. For fixed \(u\), the head weights are at most \(\max(1,u^L)\). The rigid level-one heads are included for every \(u\ge0\). They alone have divergent derivative at one by the same level-one result. Positivity and the cherry term imply \(H_y(0,u)=0\) and \(H_{yy}(y,u)>0\) on \([0,1)\). The critical point is therefore unique. The function \(y-H(y,u)\) is strictly concave and is positive at its interior maximum \(\rho_u\).
+
+For clarity, put \(\phi_u(y)=(1-H(y,u)/y)^{-1}\), extended at zero. Then \(A=z\phi_u(A)\). At \(\tau_u\), \(H(\tau_u,u)/\tau_u<1\); hence \(\phi_u\) has a nonnegative expansion analytic beyond \(\tau_u\) and the characteristic point is strictly inside its analytic domain. The cherry gives positive network coefficients at every \(n\), ensuring aperiodicity. The smooth implicit-function schema yields a square-root singularity with coefficient \(\sqrt{2\rho_u/H_{yy}(\tau_u,u)}\) in \(\tau_u-A(z,u)\). Transfer gives the claimed prefactor \cite[Theorem~VII.3]{fs}. Finally, evaluating the rigid maximization at \(\tau_1\) removes at least the term of \(D\). Thus \(\rho_0\ge\tau_1-H(\tau_1,0)\ge\rho_1+\tau_1^2/2\).
+\end{proof}
+
+\begin{theorem}\label{gauss}
+Fix \(L\ge2\). Write \(S_n=\log_2|\Aut(N_n)|\) and
+\[
+ \Lambda(s)=\log(\rho_1/\rho_{e^s}),\qquad
+ \lambda_L=\Lambda'(0)=
+ \frac1{\rho_1}\sum_{d\ge2}\frac{\tau_1^d}{d!}\sum_{J\in\HH_{L,d}} b(J),
+ \qquad v_L=\Lambda''(0).
+\]
+Then \(\lambda_L>0\), \(v_L>0\), and
+\[
+ \E S_n=\lambda_L n+O(1),\qquad \Var S_n=v_L n+O(1),\qquad
+ \frac{S_n-\lambda_L n}{\sqrt{v_L n}}\ \Longrightarrow\ \mathcal N(0,1).
+\]
+For every \(\epsilon>0\) there exist \(c,C>0\) such that
+\(\PP(|S_n-\lambda_Ln|\ge\epsilon n)\le C e^{-cn}\). In particular the typical group order is \(2^{(\lambda_L+o_{\PP}(1))n}\).
+\end{theorem}
+\begin{proof}
+The series \(H(y,u)\) is polynomial in \(u\) of degree at most \(L\), with coefficients analytic in \(|y|<1\). At \((\tau_1,1)\) we have \(H_{yy}>0\), so the implicit function theorem continues \(\tau_u,\rho_u,K_u\) analytically near \(u=1\). The aperiodic smooth implicit-function schema with an analytic parameter applies to \(A=z\phi_u(A)\) as in Theorem~\ref{rigid}. In particular its square-root coefficient estimate holds with relative error \(O(n^{-1})\) uniformly for complex \(u\) in a neighbourhood of 1. This is the singularity-perturbation form of the schema in \cite[Chs.~VII, IX]{fs}, also used for fixed-level network statistics in \cite[\S\S3.2,7.4]{bgm}. Consequently,
+\[
+  \E e^{sS_n}=\frac{K_{e^s}}{K_1}\exp\{n\Lambda(s)\}
+                  (1+O(n^{-1}))
+\]
+uniformly near zero. Differentiation of the log moment-generating function gives the mean and variance estimates. Differentiating \(\rho_{e^s}=\tau_{e^s}-H(\tau_{e^s},e^s)\) cancels all terms involving \(\tau'_{e^s}\), since \(H_y=1\). This gives the formula for \(\lambda_L\), at least \(\tau_1^2/(2\rho_1)>0\).
+
+For strict variance, condition on Stufler's plane decomposition tree. Heads on its ordered children are sampled independently and uniformly at each arity \cite[Proposition~2.2]{stufler}. On a binary vertex the conditional variance \(v_2^*\) of the local exponent is positive because the tree cherry and \(D\) have different exponents. If \(B_n\) is the number of binary vertices, the conditional variance formula gives \(\Var S_n\ge v_2^*\E B_n\). Marking every binary vertex, with term \((u-1)|\HH_{L,2}|y^2/2\), gives by the same first-derivative calculation \(\E B_n=n|\HH_{L,2}|\tau_1^2/(2\rho_1)+O(1)\). Thus \(v_L>0\). The quasi-powers theorem now gives the Gaussian limit \cite[Theorem~IX.8]{fs}. Finally, for small \(s>0\), \(\Lambda(s)<s(\lambda_L+\epsilon)\), and for small \(s<0\), \(\Lambda(s)<s(\lambda_L-\epsilon)\). Exponential Markov bounds at those two tilts give the stated tails.
+\end{proof}
+
+Marking \(r(J)\) in place of \(b(J)\) shows in the same way that \(r(N_n)/n\) concentrates exponentially around \(\rho_1^{-1}\sum_{d,J}r(J)\tau_1^d/d!>0\). Thus even when the complexity of each block is bounded, linear accumulation of reticulations across blocks permits exponentially large groups. A further consequence of Theorem~\ref{rigid} is
+\[
+ \E\,|\Aut(N_n)|^{-1}\sim (K_{1/2}/K_1)(\rho_1/\rho_{1/2})^n .
+\]
+Its base is strictly below one since the crossed-cherry term loses half its weight. This gives the normalization of the inverse-order tilt of the uniform topology law. A sampler that changes the reticulation count can also change the number of available internal labels, a separate factor in the multiplicity of representatives.
+
+\begin{corollary}\label{exactlevel}
+For each fixed \(L\ge2\), conditioning on maximum level \emph{exactly} \(L\) preserves the leading equivalent for rigidity, the mean and variance slopes, the Gaussian limit and exponential concentration.
+\end{corollary}
+\begin{proof}
+There is a rigid head at exact level \(L\). From the root start two directed paths \(u_1,\ldots,u_L\) and \(v_1,\ldots,v_L\), each ending in its own additional port leaf. For every \(i\), give \(u_i,v_i\) a common reticulation child \(r_i\) with its own port. The first rung and root form an undirected cycle. Each succeeding rung extends the block by a path from \(u_i\) to \(v_i\) whose internal vertices are new. Thus all \(L\) reticulations belong to the same block. Fixing the two terminal port leaves and tracing the unique parents along both paths fixes every tree vertex, and the other ports fix the reticulations.
+
+At \(u=1\) and \(u=0\), lowering the level bound from \(L\) to \(L-1\) deletes the strictly positive term of this head. Evaluating the lower-level maximum at the higher-level critical argument strictly increases its radius, exactly as in Theorem~\ref{rigid}. Lower-level topologies are therefore exponentially scarce among both all networks and rigid networks. Subtracting their counts leaves the same leading rigidity equivalent. The total variation change of the uniform law under conditioning is exponentially small. Since \(0\le S_n\le L(n-1)\), the changes in each of its first two moments are exponentially small as well. The Gaussian limit and tail estimates follow.
+\end{proof}
+
+\section{An explicit law for level two}
+\begin{theorem}\label{two}
+Let \(L=2\) and let \(M_n\) count crossed-cherry heads \(D\). Then \(\Aut(N_n)\cong (C_2)^{M_n}\). Conditional on Stufler's plane decomposition tree with \(j\) binary vertices, \(M_n\) has the \(\operatorname{Binomial}(j,1/18)\) distribution. If \(H_2(y)=H(y,1)\), then
+\[
+ H(y,u)=H_2(y)+(u-1)y^2/2,\qquad
+ H_2(y)=\frac{y^2(36-102y+159y^2-148y^3+81y^4-24y^5+3y^6)}{4(1-y)^6}.
+\]
+In particular the exact counts of networks with group order \(2^j\) are
+\[
+ \left|\{N\in\NN_2[n]:|\Aut N|=2^j\}\right|
+    =(n-1)!\,[y^{n-1}u^j]
+      \left(1-\frac{H_2(y)+(u-1)y^2/2}{y}\right)^{-n}.
+\]
+\end{theorem}
+\begin{proof}
+Apply Batle's classification to a single simple head after adding a planted root. Any nonrigid network with at most two reticulations has exactly two, consists of a tree with one internal tree node expanded into \(D\), and has group order two \cite[Proposition~3.7 and proof of Theorem~3.8]{batle}. All tree edges outside the expanded node are bridges. A simple head has just its root block and port leaves, so the only possible nonrigid head is \(D\) itself. Lemma~\ref{product} gives the group. The unmarked rational form is Bouvel, Gambette and Mansouri's Theorem~7.1, rewritten as a head series \cite{bgm}; its quadratic coefficient is 9. This gives 18 two-port heads, one of which is \(D\). Independence and uniformity of the head choices, given the plane tree, give the binomial law. Equation~\eqref{spec} now gives the marking. Ordinary Lagrange inversion on \(A=z\phi_u(A)\) yields the coefficient formula, including the factor \(n!\) for leaf labels.
+\end{proof}
+
+At level two put \(\tau=\tau_1\), \(\rho=\rho_1\). The mean and variance slopes take the form
+\[
+ \lambda_2=\frac{\tau^2}{2\rho},\qquad
+ v_2=\lambda_2+\lambda_2^2-\frac{\tau^2}{\rho H_2''(\tau)}.
+\]
+Indeed, differentiating \(H_2'(\tau_{e^s})+(e^s-1)\tau_{e^s}=1\) at zero gives \(\frac{d}{ds}\tau_{e^s}|_0=-\tau/H_2''(\tau)\). Differentiating the critical value gives \(\frac{d}{ds}\rho_{e^s}=-e^s\tau_{e^s}^2/2\), which yields both slopes. Exact rational bisection and endpoint bounds enclose each quantity strictly between the displayed adjacent decimals:
+\[
+\begin{array}{rcl}
+0.9587446820 &<\rho_1/\rho_0<&0.9587446821,\\
+0.0414882118 &<\lambda_2<&0.0414882119,\\
+0.0402189920 &<v_2<&0.0402189921.
+\end{array}
+\]
+For scale, the finite probabilities below come from integer counts.
+\begin{center}
+\begin{tabular}{rrrrrrr}
+\toprule
+Leaves \(n\) & 2&3&5&10&15&20\\
+\midrule
+\(\PP(|\Aut|>1)\) & 0.05556 & 0.09186 & 0.16485 & 0.32332 & 0.45182 & 0.55593\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Verification and remaining regimes}
+The accompanying Lean project verifies the two maps of the crossed cherry directly on its seven vertices, the multiplicative head recurrence, the resulting additive exponent, and the exact conditional enumeration of the binary heads. It proves the critical-radius gap, the passage from counting-series transfer limits to the exact probability ratio, and two-sided exponential concentration for finite weighted ensembles from a differentiable normalized moment-generating estimate. It also checks the level-two first-derivative identity. The cited graph decomposition, Batle's classification, the rational head enumeration, the analytic transfer theorem and the Gaussian limit are mathematical inputs or arguments in the text. The accompanying exact-arithmetic program computes the whole level-two exponent distribution through twenty leaves, recovers the published first six topology counts, checks the highest-rank class independently via the count of binary trees, and certifies the displayed numerical intervals. Direct enumeration of label-preserving maps on the 18 two-leaf DOT graphs accompanying \cite{bgm} identifies graph 18 as the sole symmetric head.
+
+These results use a fixed level bound together with the exit condition. Removing that condition allows arbitrarily many single-exit blocks at fixed leaf count. In the unrestricted model the established sparse-regime result and the fixed-level result leave a gap between conditioning on a small total number of reticulations and allowing a typical linear total. In particular, no limit for an unrestricted uniform topology with fixed \(n\) and \(r\to\infty\) follows from the arguments here.
+
+\begin{thebibliography}{9}
+\bibitem{sampler} L. van Iersel, R. Janssen, M. Jones, Y. Murakami and C. Reichling.
+Metropolis-Hastings sampling of phylogenetic networks: correcting for symmetries.
+Preprint (2026). \href{https://arxiv.org/abs/2608.12430}{arXiv:2608.12430}.
+\bibitem{yu} H. Yu and L. Zhang. Asymptotic counting of binary phylogenetic networks.
+Preprint (2026). \href{https://arxiv.org/abs/2605.23126}{arXiv:2605.23126}.
+\bibitem{batle} J. Batle. Exact and asymptotic enumeration of unrestricted binary phylogenetic networks through automorphism weights. Preprint (2026).
+\href{https://arxiv.org/abs/2610.03856}{arXiv:2610.03856}.
+\bibitem{bgm} M. Bouvel, P. Gambette and M. Mansouri. Counting phylogenetic networks of level 1 and 2. \emph{Journal of Mathematical Biology} 81 (2020), 1357--1395.
+\href{https://arxiv.org/abs/1909.10460v3}{Author version}.
+\bibitem{stufler} B. Stufler. A branching process approach to level-\(k\) phylogenetic networks. \emph{Random Structures \& Algorithms} 61 (2022), 397--421.
+\href{https://doi.org/10.1002/rsa.21065}{doi:10.1002/rsa.21065}.
+\bibitem{pattern} F. Bienvenu and M. Steel. 0--1 laws for pattern occurrences in phylogenetic trees and networks. \emph{Bulletin of Mathematical Biology} 86 (2024), 94.
+\href{https://doi.org/10.1007/s11538-024-01316-x}{doi:10.1007/s11538-024-01316-x}.
+\bibitem{fs} P. Flajolet and R. Sedgewick. \emph{Analytic Combinatorics}. Cambridge University Press (2009). \href{https://ac.cs.princeton.edu/home/}{Authors' book website}.
+\end{thebibliography}
+\end{document}

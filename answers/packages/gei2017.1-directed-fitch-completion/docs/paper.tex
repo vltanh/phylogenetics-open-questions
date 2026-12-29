@@ -1,0 +1,422 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Arc addition and deletion for directed Fitch graphs},
+  pdfauthor={The-Anh Vu-Le}}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}[lemma]{Theorem}
+\newtheorem{corollary}[lemma]{Corollary}
+\newcommand{\pref}{\preceq}
+\newcommand{\miss}{\mathrel{\not\to}}
+\newcommand{\opt}{\operatorname{OPT}}
+\title{Arc addition and deletion for directed Fitch graphs}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A marked transfer on a gene lineage can make a pair xenologous in just one
+direction. How many observations must be added or discarded to explain a
+digraph by a marked tree? Arc addition is NP-complete on tournaments.
+The reduction transfers approximation ratios from tournament feedback
+vertex set with arbitrarily small fixed loss and linear vertex growth.
+Arc deletion on oriented graphs has a unique largest feasible subgraph,
+computable by reachability. On semicomplete digraphs, deletion is
+NP-complete even when every missing off-diagonal arc runs from one part
+to the other. The reduction gives the cost of a minimum linear arrangement
+up to an explicit additive constant. A binary search on forced nonarcs
+takes $O(2^k N^3)$ time for deletion budget $k$ and $N$ vertices.
+\end{abstract}
+
+\section{Marked lineages}
+
+Gei\ss{} et al.~\cite[Section 6, Problem 1]{geiss} ask about modification
+with bounds on vertices removed, arcs removed and arcs inserted.
+Here the leaf set is fixed. For a finite loopless digraph $G$ we seek
+a Fitch supergraph at cost $|H\setminus G|$ or a Fitch subgraph at
+cost $|G\setminus H|$, identifying a graph with its ordered arc set.
+The companion paper~\cite{editing} treats editing with both operations.
+Filling unspecified pairs while respecting fixed entries and optimizing
+confidence weights~\cite{weighted} have different input conventions.
+
+Write $P_x$ for the word of child indices on the path to leaf $x$.
+These words are prefix-free. Mark a nonempty prefix when its entering
+edge is labelled one. Then
+\[
+ x\to y\quad\Longleftrightarrow\quad x\ne y
+ \text{ and some mark }p\pref P_y\text{ satisfies }p\not\pref P_x .
+\]
+Exactly these edges lie on the $y$ side below the least common ancestor.
+A graph explained this way is a directed Fitch graph. Conversely, take
+the trie of any finite prefix-free addresses, ignoring empty marks
+and marks off all paths. Suppress unary vertices by taking the disjunction
+of the labels along each contracted path. The initial common segment
+can be dropped, since no pair tests it. This gives a phylogenetic
+tree for at least two leaves. Empty and singleton sets have the trivial
+loopless relation. Binary refinement with zero-labelled connecting
+edges preserves every observation.
+
+\begin{lemma}\label{lem:mark}
+For each $y$ let $q_y$ be its longest marked prefix, or the empty
+word if there is none. Then $x\miss y$ iff $q_y\pref P_x$.
+The nonarcs, including the diagonal, are transitive. For any anchor
+$a$, every arc $x\to y$ between vertices missed by $a$ satisfies
+$|q_x|<|q_y|$.
+\end{lemma}
+\begin{proof}
+The marked prefixes of $P_y$ are nested. The longest contains all
+the rest, so its absence from $P_x$ decides the arc. If $x$ misses
+$y$ and $y$ misses $z$, every marked prefix of $P_z$ extends to $P_y$
+and hence to $P_x$. For the last assertion $q_x,q_y$ are both prefixes
+of $P_a$. The opposite length inequality would put $q_y$ on $P_x$.
+\end{proof}
+
+\begin{lemma}\label{lem:spine}
+Assign nonnegative integers $r_x$ to a finite set and designate each
+vertex as either a spine vertex or a private tip. There is a marked tree
+in which, for $x\ne y$, the arc $x\to y$ occurs exactly when $y$ is
+private or $r_x<r_y$.
+\end{lemma}
+\begin{proof}
+Use $P_x=0^{r_x}t_x$ with distinct positive symbols $t_x$. A private
+tip has its full address marked, a spine vertex the prefix $0^{r_x}$.
+The final symbols ensure prefix freedom. A private tip's own mark
+separates it from every other leaf. A spine vertex has no private
+mark on its path and all its marks have length at most $r_x$.
+Its designated prefix separates it from exactly the leaves of
+smaller rank.
+\end{proof}
+
+\section{Arc addition on tournaments}
+
+Let $G$ be a tournament on $n$ vertices. A subset $S$ is ranked if
+some natural-number ranks strictly increase along every arc of $G[S]$.
+This is equivalent to acyclicity by topological sorting. Thus deleting
+$d=n-|S|$ vertices leaves a transitive tournament. Write $p$ for the
+minimum such $d$. Form $A_M$ by adjoining $M$ anchors in increasing
+order, with all original vertices pointing to all anchors.
+
+\begin{lemma}\label{lem:amplify}
+$A_M$ is a tournament on $n+M$ vertices. Concatenating the tagged
+lists of originals and anchors visits every vertex exactly once.
+\end{lemma}
+\begin{proof}
+Within each list the tournament condition holds by construction.
+Across lists there is only the direction towards the anchor. Each
+index occurs once in its own list and the tags have disjoint images.
+\end{proof}
+
+\begin{lemma}\label{lem:forward}
+A ranked subset of deficit $d$ gives a Fitch completion of $A_M$ at
+cost at most $Md+\min\{n^2,2nd\}$.
+\end{lemma}
+\begin{proof}
+Give each selected vertex its rank increased by one. Give the anchors
+successive ranks above all selected vertices and set the remaining
+ranks to zero. Use addresses consisting of that many zeros and a
+distinct positive final symbol. Mark the zero prefix of each selected
+vertex and anchor, and mark the full address of each omitted vertex.
+An omitted vertex receives every incoming arc from a different
+vertex. Between the others the target's zero prefix first separates
+it from all strictly lower ranks. In particular, every original points
+to each anchor and the anchors retain their order. Both directions
+are present on a pair touching an omitted vertex. The ranked subset
+retains precisely its tournament arcs. Thus all input arcs survive
+and there are $Md$ additions from anchors. At most $n^2$ ordered pairs
+are internal to the source. Each internal addition touches an omitted
+vertex, so charging $n$ possible incoming and $n$ possible outgoing
+arcs per omitted vertex gives the other bound.
+\end{proof}
+
+\begin{lemma}\label{lem:extract}
+If $M>0$, every Fitch completion of cost $C$ yields a ranked subset
+with $Md\le C$.
+\end{lemma}
+\begin{proof}
+Choose an anchor sending the fewest arcs to original vertices.
+The sum of these outgoing counts over the anchors is at most $C$.
+The chosen anchor therefore sends at most $C/M$ such arcs.
+The remaining original vertices are missed by this anchor.
+Lemma~\ref{lem:mark} ranks them on all retained arcs and thus on
+their input arcs. This extraction only needs the completed graph.
+\end{proof}
+
+\begin{theorem}\label{thm:add}
+For $0\le k\le n$ and $M>n^2$, $G$ has a transitive subset of
+size at least $k$ iff $A_M$ admits a completion of cost at most
+$M(n-k)+n^2$. In particular $M=n^2+1$ suffices.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:forward} gives the budget when $d\le n-k$.
+In reverse, Lemma~\ref{lem:extract} gives $Md\le M(n-k)+n^2$,
+so integrality forces $d\le n-k$.
+\end{proof}
+
+By Lemma~\ref{lem:amplify} the reduction is polynomial and preserves
+tournament inputs. Tournament feedback vertex set is NP-complete
+\cite{speckenmeyer,mnich}. A candidate graph and its cost can be checked
+in polynomial time by Fitch recognition~\cite[Theorem 3]{geiss}.
+Thus the addition decision problem is NP-complete.
+
+\begin{corollary}\label{cor:scale}
+Let a completion have cost $C$, let $M>0$ and take nonnegative
+integers $a,q,t,p$. For the extracted deficit $d$,
+\begin{align*}
+ qC\le a(Mp+n^2),\ M\ge tn^2
+       &\ \Longrightarrow\ tq d\le a(tp+1),\\
+ qC\le a(M+2n)p,\ M\ge 2tn
+       &\ \Longrightarrow\ tq d\le a(t+1)p .
+\end{align*}
+The first conclusion implies the second bound for $p\ge1$.
+\end{corollary}
+\begin{proof}
+By Lemma~\ref{lem:extract}, $Mtqd\le tqC$. Substitute each
+hypothesis and use $tn^2\le M$ or $2tn\le M$, respectively,
+before cancelling $M$. For $p\ge1$ use $tp+1\le(t+1)p$.
+\end{proof}
+
+Take $p$ to be the source optimum, $t,q>0$ and $M=2tn+1$.
+By Lemma~\ref{lem:forward}, an $a/q$ approximation satisfies
+the second cost hypothesis. Its extraction has ratio at most
+$(1+1/t)a/q$, with zero cost forced when $p=0$. For a requested
+accuracy $\epsilon>0$, take $1/t\le\sqrt{1+\epsilon}-1$ and target
+ratio at most $\sqrt{1+\epsilon}$. This gives a PTAS reduction with
+linear vertex growth for fixed accuracy. The source APX-hardness
+and the Unique Games barrier below two~\cite{mnich} transfer to
+addition. For any fixed ratio below two take $t$ large enough that
+the product stays below two.
+
+\section{Arc deletion by nonarc closure}
+
+Write $\overline H$ for the complement in $V^2$, including the diagonal
+for loopless $H$. Let $P$ be the reflexive transitive closure of
+$\overline G$. Call it total if $xPy$ or $yPx$ for each pair.
+
+\begin{lemma}\label{lem:closure}
+Every Fitch subgraph of $G$ lies in $\overline P$. If $P$ is total,
+$\overline P$ is itself a Fitch graph.
+\end{lemma}
+\begin{proof}
+The nonarcs of a feasible graph include $\overline G$ and are
+reflexive and transitive by Lemma~\ref{lem:mark}, so include $P$.
+Let $r_x$ count the $P$-successors of $x$. If $xPy$, the successors
+of $y$ form a subset of those of $x$, giving $r_y\le r_x$.
+If $xPy$ fails, totality gives $yPx$ and the reverse inclusion is
+strict because of $y$. Thus $\overline P$ is exactly the strict
+rank comparison, realized by Lemma~\ref{lem:spine} with every
+vertex on the spine.
+\end{proof}
+
+\begin{theorem}\label{thm:oriented}
+When $P$ is total, the unique largest Fitch subgraph is
+$\overline P$. Budget $k$ suffices exactly when $|G\cap P|\le k$.
+This applies to every oriented input, including tournaments.
+\end{theorem}
+\begin{proof}
+Since $P$ includes $\overline G$, its complement lies in $G$.
+Apply Lemma~\ref{lem:closure} and count lost arcs. With no opposite
+arc pair, at least one direction is missing on each pair to start with.
+\end{proof}
+
+Reachability takes $O(N^3)$ time on an $N$-vertex matrix. A more
+general criterion gives a branching algorithm even without totality.
+
+\begin{lemma}\label{lem:forest}
+A digraph $H$ is Fitch iff $R=\overline H$ is a preorder such that
+\[
+ xRy,\ xRz\quad\Longrightarrow\quad yRz\ \text{or}\ zRy .
+\]
+\end{lemma}
+\begin{proof}
+For necessity use Lemma~\ref{lem:mark}. If $x$ misses $y,z$, their
+longest marked prefixes both lie on $P_x$. The shorter is a prefix of
+the longer, yielding the required nonarc.
+
+Conversely, set $A_x=\{y:xRy\}$. Give $x$ the word $w_x$ with
+positions $0,\ldots,|A_x|$. Its symbol at position $i$ is an
+injective encoding of
+$\{u\in A_x:|A_u|=i\}$. We claim $w_y\pref w_x$ iff $xRy$.
+If $xRy$ then $A_y\subseteq A_x$. A member $u$ of $A_x$ with
+$|A_u|\le|A_y|$ must belong to $A_y$. Indeed, either $yRu$ or
+$uRy$. In the latter case $A_y\subseteq A_u$ and the sizes force
+equality, so reflexivity gives $u\in A_y$. Thus the symbols agree
+through position $|A_y|$. Conversely, the final symbol of $w_y$
+encodes a set containing $y$. The same symbol in $w_x$ forces $xRy$.
+
+Append to each word a distinct final symbol outside the encoding
+alphabet. This makes the addresses prefix-free without changing
+which words occur as prefixes. Mark all $w_y$. If $xRy$, every
+mark on $y$ is on $x$ by transitivity. Otherwise $w_y$ itself
+separates $y$ from $x$.
+\end{proof}
+
+Let $R$ record forced nonarcs and let $D(R)=|G\cap R|$.
+A state accepts if there is a Fitch subgraph within budget missing
+every pair in $R$. Write $R[b,c]$ for the reflexive transitive
+closure after forcing $bRc$.
+
+\begin{lemma}\label{lem:branch}
+Suppose $\overline G\subseteq R$. For $aRb,aRc$ the state accepts
+iff $R[b,c]$ or $R[c,b]$ accepts. Forcing a missing relation entry
+strictly increases $D$. When $R$ satisfies the criterion of
+Lemma~\ref{lem:forest}, acceptance is equivalent to $D(R)\le k$.
+\end{lemma}
+\begin{proof}
+Each witness must miss $b\to c$ or $c\to b$ by
+Lemma~\ref{lem:forest}. Its nonarcs contain the corresponding
+closure by Lemma~\ref{lem:mark}. Either child includes the parent
+constraints. A fresh entry is an input arc and thus adds a deletion
+to the lower bound. At a terminal state $\overline R$ attains this
+bound by Lemma~\ref{lem:forest}.
+\end{proof}
+
+\begin{theorem}\label{thm:search}
+Starting from $P$, reject if $D(R)>k$, accept if no row contains an
+incomparable pair, and otherwise branch in both directions on any
+such pair. With at most $k+1$ state inspections on each path, this
+decides deletion within budget.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:closure} justifies the initial constraints. At a
+closed state the absence of an incomparable pair gives the preorder
+criterion. Apply Lemma~\ref{lem:branch} at every state. More precisely,
+with $t$ inspections left and $k<t+D(R)$, exhaustion of the allowance
+forces rejection. A branch reduces $t$ by one and increases $D$ by
+at least one, preserving the strict inequality. Induction on $t$
+proves correctness with $t=k+1$ initially.
+\end{proof}
+
+There are $O(2^k)$ inspected nodes. Closure and the search for a
+conflict each take $O(N^3)$ time per node. The bound refines the
+general forbidden-subgraph branching approach of~\cite{geiss} for
+deletion alone.
+
+\section{Linear arrangement and the hardness of deletion}
+
+Let $B$ be a loopless Boolean demand matrix on $n$ originals and
+let $p$ permute their positions $0,\ldots,n-1$. Put
+\[
+ \delta_{ij}=B_{ij}\max(0,p_j-p_i),\qquad L_B(p)=\sum_{i,j}\delta_{ij}.
+\]
+Construct $G_B$ with an anchor $a$ and a helper $h_{ij}$ for every
+ordered pair, including $i=j$. Begin with every off-diagonal arc.
+Remove the arcs from $a$ to all originals. Each $h_{ij}$ misses $i$
+and, if $B_{ij}=1$, also $j$. All other arcs remain.
+
+Set $r_i=p_i$, $r_a=n$, and $r_{h_{ij}}=p_i+\delta_{ij}$.
+Define $H_p$ to retain all off-diagonal arcs into auxiliaries
+(the anchor and helpers), with $x\to j$ for an original target
+$j$ exactly when $r_x<p_j$.
+
+\begin{lemma}\label{lem:input}
+$G_B$ is loopless and semicomplete. For every layout, $H_p$ is
+a Fitch subgraph of $G_B$.
+\end{lemma}
+\begin{proof}
+All missing off-diagonal arcs point from auxiliaries to originals,
+so every pair has at least one direction. The anchor has larger
+rank than all originals. Each helper has rank at least the position
+of each original it must miss. No forbidden arc is retained.
+Apply Lemma~\ref{lem:spine} with the auxiliaries private.
+\end{proof}
+
+\begin{lemma}\label{lem:dominance}
+Every Fitch subgraph $H$ of $G_B$ is contained in some $H_p$.
+\end{lemma}
+\begin{proof}
+The anchor misses all originals. By Lemma~\ref{lem:mark} the
+retained original arcs increase in a rank $s_i$. Break ties by
+sorting $ns_i+i$ and set $p_i$ to the number of smaller keys.
+These distinct positions give a permutation preserving every
+original arc. In particular, original $i$ misses every original
+at position at most $p_i$. A helper missing $i$ must miss all
+of them by nonarc transitivity. If it must miss $j$ as well,
+it misses every position through $\max(p_i,p_j)$. The resulting
+upper bounds on helper rows are exactly the rows of $H_p$.
+The anchor and all columns of auxiliary targets meet the claimed
+inclusion immediately.
+\end{proof}
+
+\begin{lemma}\label{lem:sum}
+Let $T=\sum_{i=0}^{n-1}i$ and $C_B=(n+1)T-\sum_{i,j}B_{ij}$.
+Then
+\[
+ |G_B\setminus H_p|=C_B+L_B(p).
+\]
+For symmetric $B$, $L_B(p)=\sum_{i<j}B_{ij}|p_i-p_j|$.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:input} it suffices to subtract retained row
+sizes. Each original loses $p_i$ arcs and the anchor loses none.
+Helper $h_{ij}$ has $n-1-B_{ij}$ input arcs to originals since
+$B$ is loopless. It retains $n-1-p_i-\delta_{ij}$ of them,
+losing $p_i+\delta_{ij}-B_{ij}$. Sum over pairs and use
+$\sum_i p_i=T$. The constant is nonnegative since
+$\sum B_{ij}\le n(n-1)=2T$. For symmetric input, opposite positive
+parts sum to the absolute difference for each undirected edge.
+\end{proof}
+
+\begin{theorem}\label{thm:delete}
+For every nonnegative integer $k$, deletion in $G_B$ within
+$C_B+k$ is feasible iff $L_B(p)\le k$ for some layout. For a
+simple undirected graph this is the unit linear arrangement threshold.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:input} supplies a feasible graph for each layout.
+Conversely, Lemma~\ref{lem:dominance} enlarges any feasible
+subgraph to a layout graph without further deletions. Apply
+Lemma~\ref{lem:sum} in each direction.
+\end{proof}
+
+Simple Optimal Linear Arrangement is NP-complete
+\cite[Theorem 1.5]{gjs}. Shifting all positions by one
+preserves all lengths. With $n^2+n+1$ vertices, a polynomial-size
+matrix and a polynomially bounded offset, the construction is
+a polynomial reduction. Recognition and direct cost counting
+give membership in NP. Deletion is therefore NP-complete even
+on the stated semicomplete inputs. In particular the tractability
+of tournaments for deletion does not extend to semicomplete graphs.
+
+\section{Verification scope}
+
+The Lean development proves the labelled statements for finite
+address trees and digraphs. Its search is a proposition with finite
+recursion and choice of a conflict. Complexity estimates, trie
+suppression, standard order and feedback-set equivalences, the
+external hardness premises and the algorithmic interpretation of
+the approximation inequalities are mathematical arguments outside
+the kernel. Independent checks evaluate marked binary trees by
+walking from each least common ancestor and compare deletion
+thresholds and layout costs with the graph constructions.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{geiss}
+M. Gei\ss{}, J. Anders, P. F. Stadler, N. Wieseke and M. Hellmuth.
+\emph{Reconstructing gene trees from Fitch's xenology relation}.
+Journal of Mathematical Biology 77:1459--1491, 2018.
+\url{https://doi.org/10.1007/s00285-018-1260-8}.
+\bibitem{weighted}
+M. Hellmuth, P. F. Stadler and S. Thekkumpadan Puthiyaveedu.
+\emph{Fitch Graph Completion}. \url{https://arxiv.org/abs/2306.06878}.
+\bibitem{speckenmeyer}
+E. Speckenmeyer.
+\emph{On feedback problems in digraphs}.
+WG 1989, Lecture Notes in Computer Science 411, pp. 218--231, 1990.
+\bibitem{mnich}
+M. Mnich, V. Vassilevska Williams and L. A. V\'egh.
+\emph{A 7/3-Approximation for Feedback Vertex Sets in Tournaments}.
+ESA 2016. \url{https://theory.stanford.edu/~virgi/fvsapprox.pdf}.
+\bibitem{gjs}
+M. R. Garey, D. S. Johnson and L. Stockmeyer.
+\emph{Some simplified NP-complete graph problems}.
+Theoretical Computer Science 1:237--267, 1976.
+\url{https://doi.org/10.1016/0304-3975(76)90059-1}.
+\bibitem{editing}
+T.-A. Vu-Le. \emph{Editing directed Fitch graphs on tournaments}.
+Companion manuscript, \path{tournament-editing/docs/paper.pdf}.
+\end{thebibliography}
+
+\end{document}
