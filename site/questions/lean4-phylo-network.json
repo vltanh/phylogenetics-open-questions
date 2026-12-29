@@ -21012,29 +21012,24 @@
    "text": "Improve the $O(n^5(1 + \\alpha(n,n)))$ algorithm computing all quartets consistent with an unrooted level-$k$ network, by suitable preprocessing, to an optimal $O(n^4)$ bound.",
    "kind": "theoretical",
    "tag": "direction",
-   "state": "partial",
+   "state": "claimed",
    "at": "Section 8 (Open Problems), p. 20",
-   "answer": "The draft obtains constant-time queries after preprocessing and output-optimal enumeration at every fixed level cap. The bound has exponential dependence on $k$.",
+   "answer": "For a binary unrooted phylogenetic network of input size N on n taxa, a linear-time, linear-space index answers quartet queries in constant time. Explicit enumeration takes O(N + n⁴) time uniformly in the level. The input term is necessary even at level two. The deterministic word RAM bound includes reading the graph. The index gives the requested fourth-order listing time after preprocessing. The reference implementation uses slower cut searches and navigation tables.",
    "by": [
     {
-     "relation": "partial_answer",
-     "scope": "At fixed $k$, the running time is $O(N+n^4)$ and matches explicit output size in the worst case. The construction is an elementary table-based algorithm. Its exponential dependence on $k$ leaves open a uniform fourth-power bound for growing level.",
+     "relation": "resolution",
+     "scope": "The deterministic word RAM bound includes reading the graph. The index gives the requested fourth-order listing time after preprocessing. The reference implementation uses slower cut searches and navigation tables.",
      "publication": "draft",
      "check": "checked",
      "works": [
       {
-       "title": "An elementary quartet oracle for networks of bounded level",
+       "title": "A linear-space quartet oracle for unrooted phylogenetic networks",
        "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/gambette2012-quartets.1-quartet-oracle",
-       "shows": "The draft preprocesses an unrooted network of bounded level for constant-time displayed-quartet queries. All displayed quartets can then be enumerated in $O(N+n^2+(1+k)^5 4^k n+n^4)$ operations for $N$ vertices, $n$ taxa and level cap $k$.",
+       "shows": "For a binary unrooted phylogenetic network of input size N on n taxa, a linear-time, linear-space index answers quartet queries in constant time. Explicit enumeration takes O(N + n⁴) time uniformly in the level. The input term is necessary even at level two.",
        "draft": true
       }
      ],
      "credits": [
-      {
-       "name": "OpenAI Codex",
-       "role": "by",
-       "type": "ai"
-      },
       {
        "name": "The-Anh Vu-Le",
        "role": "directed by",
@@ -21047,11 +21042,6 @@
        "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/gambette2012-quartets.1-quartet-oracle/lean",
        "credits": [
         {
-         "name": "OpenAI Codex",
-         "role": "by",
-         "type": "ai"
-        },
-        {
          "name": "The-Anh Vu-Le",
          "role": "directed by",
          "type": "human"
@@ -21063,14 +21053,34 @@
           "outcome": "passed",
           "by": "OpenAI Codex",
           "type": "ai",
+          "date": "2026-12-28",
+          "note": "Lean covers the disjoint walk predicate, cut reductions, projection hypotheses, lookup identities and deterministic probes. The graph decomposition, web theorem, topological arguments and RAM implementation costs are paper arguments. The executable uses a slower preprocessing scheme.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/51", "https://github.com/vltanh/phylogenetics-open-questions/blob/4acada95bbef78110a26b803f9462690d4ff133c/answers/packages/gambette2012-quartets.1-quartet-oracle/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/4acada95bbef78110a26b803f9462690d4ff133c/answers/packages/gambette2012-quartets.1-quartet-oracle/COVERAGE.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/4acada95bbef78110a26b803f9462690d4ff133c/answers/packages/gambette2012-quartets.1-quartet-oracle/lean/QuartetOracle/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/4acada95bbef78110a26b803f9462690d4ff133c/answers/packages/gambette2012-quartets.1-quartet-oracle/lean/QuartetOracle/CubicDefs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/4acada95bbef78110a26b803f9462690d4ff133c/answers/packages/gambette2012-quartets.1-quartet-oracle/lean/QuartetOracle/ProjectionDefs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/4acada95bbef78110a26b803f9462690d4ff133c/answers/packages/gambette2012-quartets.1-quartet-oracle/lean/palomar/QuartetOracle/Challenge.lean"],
+          "independent": false,
+          "earlier": false
+         },
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
           "date": "2026-12-13",
           "note": "Display requires vertex disjoint paths in the undirected network. The kernel estimate uses at most four marked ports, rank at most k and a size bound by degree three vertices plus marks.",
           "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/51", "https://github.com/vltanh/phylogenetics-open-questions/blob/01e66ba7dd7119a740cb8634cb61e912116195e0/answers/packages/gambette2012-quartets.1-quartet-oracle/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/01e66ba7dd7119a740cb8634cb61e912116195e0/answers/packages/gambette2012-quartets.1-quartet-oracle/checks/verify.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/01e66ba7dd7119a740cb8634cb61e912116195e0/answers/packages/gambette2012-quartets.1-quartet-oracle/lean/palomar/QuartetOracle/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/01e66ba7dd7119a740cb8634cb61e912116195e0/answers/packages/gambette2012-quartets.1-quartet-oracle/lean/palomar/QuartetOracle/Challenge.lean"],
-          "independent": false,
-          "earlier": false
+          "independent": true,
+          "earlier": true
          }
         ],
         "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-28",
+          "note": "A fresh build of the extracted archive with the pinned Lean toolchain and dependency revisions passed. The library and Solution pass collectAxioms with only propext, Classical.choice and Quot.sound permitted. Comparator accepted the local exports with Lean, NanoDa and verified con-ron. Only the separate Challenge contains placeholders. Archive SHA-256 72cb4db7edbcfd3677b6a11fdd7cf06f85d690c03e5929e213449ba968de11e6.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/51", "https://github.com/vltanh/phylogenetics-open-questions/blob/4acada95bbef78110a26b803f9462690d4ff133c/answers/packages/gambette2012-quartets.1-quartet-oracle/lean/lean-toolchain", "https://github.com/vltanh/phylogenetics-open-questions/blob/4acada95bbef78110a26b803f9462690d4ff133c/answers/packages/gambette2012-quartets.1-quartet-oracle/lean/lake-manifest.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/4acada95bbef78110a26b803f9462690d4ff133c/answers/packages/gambette2012-quartets.1-quartet-oracle/lean/scripts/Audit.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/4acada95bbef78110a26b803f9462690d4ff133c/answers/packages/gambette2012-quartets.1-quartet-oracle/lean/palomar/QuartetOracle/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/4acada95bbef78110a26b803f9462690d4ff133c/answers/packages/gambette2012-quartets.1-quartet-oracle/lean/palomar/QuartetOracle/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/4acada95bbef78110a26b803f9462690d4ff133c/answers/packages/gambette2012-quartets.1-quartet-oracle/checks/comparator.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/4acada95bbef78110a26b803f9462690d4ff133c/answers/packages/gambette2012-quartets.1-quartet-oracle/palomar-source.zip.sha256"],
+          "independent": true,
+          "earlier": false
+         },
          {
           "outcome": "passed",
           "by": "Lean CI",
@@ -21079,7 +21089,7 @@
           "note": "Lake built the pinned project. A separate Lean audit checked that the registered targets exist and the library and Solution use only propext, Classical.choice and Quot.sound. Local Comparator accepted the Solution against the Challenge with Lean, NanoDa and verified Con-Ron.",
           "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/51", "https://github.com/vltanh/phylogenetics-open-questions/blob/01e66ba7dd7119a740cb8634cb61e912116195e0/answers/packages/gambette2012-quartets.1-quartet-oracle/lean/lake-manifest.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/01e66ba7dd7119a740cb8634cb61e912116195e0/answers/packages/gambette2012-quartets.1-quartet-oracle/lean/palomar/QuartetOracle/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/01e66ba7dd7119a740cb8634cb61e912116195e0/answers/packages/gambette2012-quartets.1-quartet-oracle/lean/palomar/QuartetOracle/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/01e66ba7dd7119a740cb8634cb61e912116195e0/answers/packages/gambette2012-quartets.1-quartet-oracle/lean/palomar/QuartetOracle/Challenge.lean"],
           "independent": true,
-          "earlier": false
+          "earlier": true
          },
          {
           "outcome": "passed",
@@ -21089,7 +21099,7 @@
           "note": "The pinned build and standard-axiom audit passed for 162 declarations including 15 Solution targets. The finite checks also passed.",
           "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/tree/4065b571b81c64e8b854ea3178dc7deb24bbbc5f/answers/packages/gambette2012-quartets.1-quartet-oracle/lean"],
           "independent": true,
-          "earlier": false
+          "earlier": true
          }
         ],
         "proof": [
@@ -21097,11 +21107,21 @@
           "outcome": "passed",
           "by": "OpenAI Codex",
           "type": "ai",
+          "date": "2026-12-28",
+          "note": "Walk transformations prove the local rules. Through connections compose by products and prefix counts. The guarded cut criterion bounds terminal-free sets in a maximal failure. Lookup and probe lemmas support the complexity arguments.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/51", "https://github.com/vltanh/phylogenetics-open-questions/blob/4acada95bbef78110a26b803f9462690d4ff133c/answers/packages/gambette2012-quartets.1-quartet-oracle/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/4acada95bbef78110a26b803f9462690d4ff133c/answers/packages/gambette2012-quartets.1-quartet-oracle/COVERAGE.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/4acada95bbef78110a26b803f9462690d4ff133c/answers/packages/gambette2012-quartets.1-quartet-oracle/lean/QuartetOracle/Crossings.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/4acada95bbef78110a26b803f9462690d4ff133c/answers/packages/gambette2012-quartets.1-quartet-oracle/lean/QuartetOracle/Prefix.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/4acada95bbef78110a26b803f9462690d4ff133c/answers/packages/gambette2012-quartets.1-quartet-oracle/lean/QuartetOracle/Saturation.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/4acada95bbef78110a26b803f9462690d4ff133c/answers/packages/gambette2012-quartets.1-quartet-oracle/lean/QuartetOracle/Projection.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/4acada95bbef78110a26b803f9462690d4ff133c/answers/packages/gambette2012-quartets.1-quartet-oracle/lean/QuartetOracle/Obstructions.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/4acada95bbef78110a26b803f9462690d4ff133c/answers/packages/gambette2012-quartets.1-quartet-oracle/lean/QuartetOracle/Probes.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/4acada95bbef78110a26b803f9462690d4ff133c/answers/packages/gambette2012-quartets.1-quartet-oracle/lean/palomar/QuartetOracle/Solution.lean"],
+          "independent": false,
+          "earlier": false
+         },
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
           "date": "2026-12-13",
           "note": "A bridge separates the paired paths. Subdivision and suppression preserve the required witnesses. Tracing the reductions in both directions justifies exhaustive testing on the reduced graph. Degree counting bounds the kernel by 2k+2 under the stated constraints. The preprocessing cost uses the manuscript.",
           "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/51", "https://github.com/vltanh/phylogenetics-open-questions/blob/01e66ba7dd7119a740cb8634cb61e912116195e0/answers/packages/gambette2012-quartets.1-quartet-oracle/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/01e66ba7dd7119a740cb8634cb61e912116195e0/answers/packages/gambette2012-quartets.1-quartet-oracle/checks/verify.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/01e66ba7dd7119a740cb8634cb61e912116195e0/answers/packages/gambette2012-quartets.1-quartet-oracle/lean/palomar/QuartetOracle/Solution.lean"],
-          "independent": false,
-          "earlier": false
+          "independent": true,
+          "earlier": true
          }
         ]
        }
@@ -21113,21 +21133,9 @@
         "outcome": "passed",
         "by": "OpenAI Codex",
         "type": "ai",
-        "date": "2026-12-02",
-        "note": "Checked bridge, restriction, suppression and trace lemmas against the source's vertex-disjoint paths. The manuscript proves the fixed-level parameter bound for the oracle and its topology table.",
-        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/tree/e50ea8208e3fc111dbd3d0e82224837210e700cc/answers/packages/gambette2012-quartets.1-quartet-oracle", "https://github.com/vltanh/phylogenetics-open-questions/pull/51"],
-        "independent": false,
-        "earlier": false
-       }
-      ],
-      "fit": [
-       {
-        "outcome": "passed",
-        "by": "OpenAI Codex",
-        "type": "ai",
-        "date": "2026-12-02",
-        "note": "Compared the cited result with the source question. At fixed $k$, the running time is $O(N+n^4)$ and matches explicit output size in the worst case. The construction is an elementary table-based algorithm. Its exponential dependence on $k$ leaves open a uniform fourth-power bound for growing level.",
-        "evidence": ["https://doi.org/10.1142/s0219720012500047", "https://github.com/vltanh/phylogenetics-open-questions/blob/bac5c61815308467c210fa1786231e6fe2d3c154/answers/packages/gambette2012-quartets.1-quartet-oracle/docs/paper.tex", "https://doi.org/10.1142/S0219720012500047", "https://igm.univ-mlv.fr/~gambette/2010GambetteBerryPaul.pdf"],
+        "date": "2026-12-28",
+        "note": "The quotient cactus separates routing along a path from tests in a single cubic torso. Minimal projection and the boundary criterion restrict maximal failures to planar drawings. The vertex incident with every loaded edge reduces to the triple bond. The diamond chains require disjoint row changes. Independent path enumeration and perturbation tests agree with the oracle.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/51", "https://doi.org/10.1142/S0219720012500047", "https://github.com/vltanh/phylogenetics-open-questions/blob/4acada95bbef78110a26b803f9462690d4ff133c/answers/packages/gambette2012-quartets.1-quartet-oracle/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/4acada95bbef78110a26b803f9462690d4ff133c/answers/packages/gambette2012-quartets.1-quartet-oracle/checks/verify.py"],
         "independent": false,
         "earlier": false
        },
@@ -21136,10 +21144,42 @@
         "by": "OpenAI Codex",
         "type": "ai",
         "date": "2026-12-02",
-        "note": "At fixed $k$, the running time is $O(N+n^4)$ and matches explicit output size in the worst case. The construction is an elementary table-based algorithm. Its exponential dependence on $k$ leaves open a uniform fourth-power bound for growing level.",
+        "note": "Checked bridge, restriction, suppression and trace lemmas against the source's vertex-disjoint paths. The manuscript proves the fixed-level parameter bound for the oracle and its topology table.",
         "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/tree/e50ea8208e3fc111dbd3d0e82224837210e700cc/answers/packages/gambette2012-quartets.1-quartet-oracle", "https://github.com/vltanh/phylogenetics-open-questions/pull/51"],
+        "independent": true,
+        "earlier": true
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-28",
+        "note": "The enumeration bound separates reading the graph from listing quartets on the taxa. It applies with no fixed cap on the level, including networks with long chains of blobs. The output lower bound follows by restricting a spanning tree.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/51", "https://doi.org/10.1142/S0219720012500047", "https://github.com/vltanh/phylogenetics-open-questions/blob/4acada95bbef78110a26b803f9462690d4ff133c/answers/packages/gambette2012-quartets.1-quartet-oracle/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/4acada95bbef78110a26b803f9462690d4ff133c/answers/packages/gambette2012-quartets.1-quartet-oracle/COVERAGE.md"],
         "independent": false,
         "earlier": false
+       },
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. At fixed $k$, the running time is $O(N+n^4)$ and matches explicit output size in the worst case. The construction is an elementary table-based algorithm. Its exponential dependence on $k$ leaves open a uniform fourth-power bound for growing level.",
+        "evidence": ["https://doi.org/10.1142/s0219720012500047", "https://github.com/vltanh/phylogenetics-open-questions/blob/bac5c61815308467c210fa1786231e6fe2d3c154/answers/packages/gambette2012-quartets.1-quartet-oracle/docs/paper.tex", "https://doi.org/10.1142/S0219720012500047", "https://igm.univ-mlv.fr/~gambette/2010GambetteBerryPaul.pdf"],
+        "independent": true,
+        "earlier": true
+       },
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "At fixed $k$, the running time is $O(N+n^4)$ and matches explicit output size in the worst case. The construction is an elementary table-based algorithm. Its exponential dependence on $k$ leaves open a uniform fourth-power bound for growing level.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/tree/e50ea8208e3fc111dbd3d0e82224837210e700cc/answers/packages/gambette2012-quartets.1-quartet-oracle", "https://github.com/vltanh/phylogenetics-open-questions/pull/51"],
+        "independent": true,
+        "earlier": true
        }
       ]
      }
