@@ -1,0 +1,57 @@
+# Palomar submission package
+
+Lean, NanoDa and verified Con-Ron accepted all 18 original targets.
+
+| Field | Value |
+| --- | --- |
+| Catalogue question | `eriksson2004.6` |
+| Project path | `eriksson2004.6-subdivision-closure/lean` |
+| Challenge module | `SubdivisionClosure.Challenge` |
+| Solution module | `SubdivisionClosure.Solution` |
+| Target namespace | `SubdivisionClosureChallenge` |
+| Targets | 18; see [targets.json](targets.json) |
+| Comparator config | `palomar/SubdivisionClosure/comparator.json` |
+| Metadata | `palomar/SubdivisionClosure/formalization.yaml` |
+| Lean | `leanprover/lean4:v4.37.0-rc1` |
+| Mathlib revision | `31ce06eaadf4a200c0e1407c5f10953cf606b8f8` |
+| License | Apache-2.0 |
+
+The Challenge imports only Mathlib. It repeats the definitions of kernels,
+uniform approximation, the three spectral classes, literal path sums, trees,
+joint laws, and marginal events verbatim from `Defs.lean`. Its 18 deliberate
+proof placeholders declare the targets. The Solution has the same theorem
+headers and uses the substantive proof library without admissions or added
+axioms. Every main paper claim has a declaration map.
+
+The ZIP contains the complete question directory, including the manuscript,
+PDF, proof sources, dependency pins, executable checks, metadata, Comparator configuration, offline schema and license. Build
+intermediates are excluded. Fixed ZIP timestamps reproduce the archive from
+unchanged payload bytes; recompiling the PDF can change PDF metadata bytes.
+
+## Package checks
+
+From the question directory:
+
+```sh
+python3 checks/check_package.py
+python3 checks/package.py
+python3 checks/check_package.py --archive
+```
+
+`MANIFEST.sha256` records every payload file. `archive.sha256` records the ZIP
+hash. The checker compares the manifest with both the working files and ZIP,
+detecting missing, surplus, duplicate, and changed entries. It also validates
+statement headers, shared definitions, source admission scans, dependency
+pins and root manifest name, and v0.4 metadata.
+
+## Build the proof project
+
+From the extracted Lean project:
+
+```sh
+lake exe cache get
+lake build
+```
+
+The Challenge and Solution use the target names in
+[`comparator.json`](../lean/palomar/SubdivisionClosure/comparator.json).

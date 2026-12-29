@@ -1,0 +1,522 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage{xcolor}
+\definecolor{ink}{RGB}{19,63,93}
+\usepackage[colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink]{hyperref}
+\setlength{\emergencystretch}{1.5em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prb}{\mathbb{P}}
+\newcommand{\nil}{\bot}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\vloc}{\mathcal V}
+\newcommand{\Real}{\mathbb R}
+\title{Species tree inference with linked sequences, gene flow and changing copy number}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A locus can disagree with the species tree because sampled lineages
+fail to coalesce, a population has mixed ancestry, or a gene has moved,
+duplicated or disappeared. We give a finite generation model in which
+all these mechanisms can act on the same locus. The likelihood sums
+over shared ancestry within each sequence alignment and can use several
+samples per species. A recursion for pairs of copies yields a second
+estimator that does not require fitting the event probabilities.
+If each pair of marker copies retains a specified fraction of its vertical
+parent law, the probability of a wrong rooted cluster decays exponentially
+with the number of independent loci. The condition concerns pair
+marginals, so changes elsewhere in a gene family need not be rare.
+\end{abstract}
+
+\section{The inference problem}
+
+Edwards, Liu and Pearl \cite{edwards} ask for a model combining
+multisampling with hybridization, gene flow and lateral transfer.
+Liu and colleagues \cite{liu} ask how to use species tree inference
+when transfer, hybridization, duplication and loss contribute to
+discordance. The underlying estimation target here is a rooted
+branching history of species. Other ancestry events can have positive
+probability on top of that history. A topology is a parameter in the
+likelihood and can be inferred without first assigning each family
+a tree.
+
+The network coalescent of Zhang et al.\ \cite{zhang} includes hybrid
+inheritance and multiple alleles. Hey et al.\ \cite{hey} infer
+branching histories in the presence of migration. The MLMSC of
+Li et al.\ \cite{li} combines within-locus coalescence with changes
+in locus ancestry. SpeciesRax \cite{rax} uses reconciliation under
+duplication, transfer and loss. Hill, Legried and Roch \cite{hill}
+give sample bounds from gene trees in a duplication and loss model.
+We use a different population process. Time advances in generations
+and sequences evolve on finite arrays of potential copies.
+The recovery proof works with observed binary characters and copy
+absence, without estimated gene trees.
+
+\section{Sampling a family}
+
+Use a fixed grid of $H$ generations. Give each potential individual
+an index in a finite set $I$, recording its population at each
+generation. A candidate includes the species tree and a schedule
+of the populations at each depth. Padding lets the active populations
+use different subsets of $I$. Each individual has slots in a finite
+set $C$, so a potential gene copy has address $s=(i,k)\in S=I\times C$.
+The limit on simultaneous copy number is an explicit model parameter.
+Copy labels describe separate loci within a family. A readout may
+erase the labels, retain an unordered multiset, or keep a specified
+marker in syntenic position.
+
+At the oldest generation draw a configuration of absent copies and
+present words in $\{0,1\}^A$ for a finite set of sites $A$.
+For each younger generation independently draw a random map
+$U:S\to S\cup\{\nil\}$ to the preceding generation. A common
+map is used at all sites of this family. A convenient way to
+generate it starts with a vertical parent $v_i$ chosen from the
+ancestral population prescribed by the species tree. Choices
+can coincide. At an episode of hybridization select an alternative
+parent in the second ancestral population with an inheritance
+probability. At generations with gene flow allow a migrant parent
+from a coexisting population. A migrant choice takes priority over a
+hybrid choice. Denote the resulting parent of $i$ by $b_i$.
+An event at each slot gives
+\[
+\begin{array}{c|l}
+\text{event at }(i,k)& U(i,k)\\\hline
+\text{vertical or population inheritance}& (b_i,k)\\
+\text{loss}& \nil\\
+\text{copy from slot }j & (b_i,j)\\
+\text{transfer from a donor }a & (a,j).
+\end{array}
+\]
+In a duplication the original is inherited too. An extra slot then
+carries a descendant of that copy. Transfer can replace a homolog or
+supply another slot. A donor for lateral transfer can come from a
+different contemporaneous population without changing the parent
+of the individual. Only the designated events can change the
+genealogy of a slot. The distribution of all the choices in one
+generation may be joint, and the event probabilities may depend on
+the vertical draws. They are independent of the realized parental
+sequences and occupancy. Copying from an unoccupied slot yields
+absence. Thus the model describes attempted transfers and duplications
+without conditioning donor choice on successful transmission.
+
+For each generation draw a mutation mask $B\in\{0,1\}^{A\times S}$
+independently of the maps and of all older draws. Use the same mask
+law in each generation. Copy each present ancestral word and add
+the mask of the child slot modulo two. If $U(s)=\nil$ the copy
+is absent. A lineage is followed at a single address after meeting
+another lineage there. In particular the copies of a locus sampled
+in the same species need not be monophyletic. Families at independent
+loci use independent draws of the process. Within a family there is
+no recombination.
+
+\begin{lemma}[Finite observation law]\label{lem:prob}
+For a distribution $p$ on a finite set and a stochastic kernel $K$,
+let $(pK)(y)=\sum_x p(x)K(x,y)$. This defines a probability law
+and $\E_{pK} f=\E_p[\E_{K(x,\cdot)}f]$. If a readout $F$ of the
+last generation is observed, the probability of $y$ is the sum of
+the last configuration probabilities on $F^{-1}(y)$.
+\end{lemma}
+\begin{proof}
+All summands are nonnegative. Sum first over $y$ for normalization.
+For the expectation interchange the finite sums after multiplying by
+$f(y)$. The readout kernel has rows $\ind_{\{F(x)=y\}}$.
+\end{proof}
+
+Write $p_0$ for the ancestral law and $K_t$ for the transition
+averaging the deterministic copying and mutation rule at depth $t$,
+where $t=1$ is the most recent step. The likelihood of an observation
+is obtained by applying $K_H,\ldots,K_1$ in that order followed
+by the readout kernel. Explicitly summing finite arrays is enough
+to evaluate it, even with correlated event choices. A binary site
+can be a coding of a class of bases. A finite alphabet can instead
+use a random substitution function in place of the bit mask in this
+likelihood. The quantitative recovery results use the binary model.
+
+\begin{theorem}[Marginal of a linked alignment]\label{thm:linked}
+Suppose we extract one site at every present slot and preserve
+absence. Its joint law is obtained by the single-site recursion with
+the projected ancestral law, the original map laws and the corresponding
+mask marginal.
+\end{theorem}
+\begin{proof}
+For a missing parent or word both orders of extraction give absence.
+At a present word both orders give the same bit plus its mask.
+Take expectations of arbitrary functions of the extracted configuration.
+Lemma~\ref{lem:prob} moves each extraction through the generation
+kernel. Induction on the list of maps gives equality of expectations,
+in particular for indicators.
+\end{proof}
+
+\section{Inference from full observations}
+
+\begin{theorem}[Likelihood comparison]\label{thm:likelihood}
+For a finite set of candidates $t$ let $p_t$ denote the observation
+law and $a_t$ a prior probability. Given independent identically
+distributed families $y_1,\ldots,y_n$, normalizing
+$a_t\prod_i p_t(y_i)$ gives a posterior law if their sum is positive.
+Suppose the true law is $p$ with weight $a>0$. The probability that
+a rival law $r$ with weight $b\ge0$ ties or beats it is at most
+\[
+ \sqrt{b/a}\;\mathcal A(p,r)^n,\qquad
+ \mathcal A(p,r)=\sum_y\sqrt{p(y)r(y)}.
+\]
+The affinity belongs to $[0,1)$ whenever $p\ne r$.
+\end{theorem}
+\begin{proof}
+Sum the weights after division and cancel the denominator.
+Independence gives product probabilities $u,v$ under $p,r$.
+On $au\le bv$, $u^2\le (b/a)uv$, so the mass of the error
+event is bounded by summing $\sqrt{b/a}\sqrt{uv}$ over all data.
+The finite product sum factors into the stated power. Finally
+$2-2\mathcal A=\sum_y(\sqrt{p(y)}-\sqrt{r(y)})^2$, strictly
+positive if any masses differ.
+\end{proof}
+
+For example, one can put a finite grid on event probabilities,
+ancestral configurations, demographic parameters and dated trees.
+Calculate the family likelihood for each row, accumulate the
+weighted products and either maximize the joint score or sum
+posterior mass by tree. For the tree of the joint maximizer,
+a union bound over rows with another topology suffices. This gives
+consistency if the truth is included with positive mass and all
+wrong topologies have different observation laws. It permits
+observational equivalence between parameter values of the same tree.
+A hybrid pulse and a one-generation migration event can give exactly
+the same map distribution. They then have identical likelihoods
+for every sample size. No universal separation assumption on
+mechanisms is warranted.
+
+\section{A recursion on pairs}
+
+Write a present bit as a sign and an absent copy as zero. Let $X_i$
+be the sign at slot $i\in S$, so the diagonal of
+$M_{ij}=\E(X_iX_j)$ is the probability of presence. Extend a matrix
+by zero at the null address and denote it by $\widetilde M$. Let
+$\epsilon_i=(-1)^{B_i}$ be the multiplier for the selected bit.
+Assume $\E(\epsilon_i\epsilon_j)=q$ for $i\ne j$, $0\le q\le1$.
+Independent flips of probability $\mu$ give $q=(1-2\mu)^2$.
+Write $q_{ii}=1$ and $q_{ij}=q$ otherwise.
+
+\begin{theorem}[Exact moments]\label{thm:moments}
+For one generation with map law $P$, the moment update is
+\[
+  \mathcal U_P(M)_{ij}
+    =q_{ij}\sum_{a,b} P(U(i)=a,U(j)=b)\,\widetilde M_{ab}.
+\]
+Iterating the updates in chronological order gives the terminal
+moments. Matrices with entries in $[0,1]$ stay in that interval.
+\end{theorem}
+\begin{proof}
+With the convention $X_\nil=0$, transmission is
+$X'_i=\epsilon_i X_{U(i)}$. Multiply the equations at $i,j$ and
+average first over the independent mask. By Lemma~\ref{lem:prob}
+the remaining finite averages over map and old configuration can
+be interchanged. Grouping by the two parental addresses gives the
+formula. Induction composes it. The bound follows by taking a
+weighted average and multiplying by a number in $[0,1]$.
+\end{proof}
+
+Given the pair marginal tables, dense evaluation uses
+$O(H|S|^4)$ arithmetic operations and $O(|S|^2)$ working storage
+if the input rows are streamed. This excludes constructing the
+tables. For a map distribution given as a list, one pass through
+the list per step suffices, using $O(|S|^2)$ arithmetic per map.
+Full configuration likelihoods can be exponentially larger. The
+moment recursion requires no independence between the two parents
+and uses no division by the probability of survival.
+
+\section{A tree signal with simultaneous events}
+
+Consider a vertical reference process. Fix a marked set $\vloc$ of
+slots whose vertical parents always remain in $\vloc$. One example
+is a designated homolog $k$ of every individual, with vertical map
+$(i,k)\mapsto(v_i,k)$. For any reference pair of distinct marked
+slots let $d$ be the number of generations of delay before the first
+chance of meeting. With $n$ steps remaining their meeting probability
+at the next step is $w_d=\rho\ind_{\{d=0\}}$. If they do not meet,
+each supported pair of distinct parents has delay $(d-1)_+$ at the
+next depth. At zero remaining steps only distinctness is required.
+This recursive condition is called the meeting schedule.
+
+For example, choose vertical parents independently and uniformly
+from the prescribed parental population of constant size $N$.
+The population paths of two samples first have a common pool
+$d+1$ steps back. Until then the pools are disjoint. Thereafter
+they are the same and the parents coincide with probability
+$\rho=1/N$. If the individuals are distinct after a draw, the
+same reasoning applies from their new positions. A finite internal
+branch permits the two lineages to remain distinct when $N>1$,
+so a nonsister lineage can meet one of them first.
+
+Write $P$ for a reference map law and $Q$ for the actual map law
+in one generation. Require that for all $i,j\in\vloc$, including
+$i=j$, and every pair of addresses $(a,b)$,
+\begin{equation}\label{eq:cover}
+ Q(U(i)=a,U(j)=b)\ \ge\ c\,P(U(i)=a,U(j)=b),\qquad 0\le c\le1 .
+\end{equation}
+The same lower bound is used in each generation.
+
+\begin{lemma}[From events to pair laws]\label{lem:events}
+The vertical map on a fixed homolog preserves its marked set and
+lifts the individual meeting schedule to the slot schedule.
+Conditionally on each draw of the vertical parents, suppose the
+probability of leaving both marked slots untouched is at least $c$
+for each specified pair. Then \eqref{eq:cover} holds.
+\end{lemma}
+\begin{proof}
+Equality of marked parents is precisely equality of their individual
+indices. For any vertical map of positive probability there is
+a supporting individual map, so the statement for the next pair
+follows inductively. The probability of a meeting is the expectation
+of the same indicator on individual maps by Lemma~\ref{lem:prob}.
+If neither slot is affected by a hybrid or migrant parent or by a
+copy change, both addresses equal the vertical choices. The conditional
+probability of any specified output pair therefore dominates $c$
+times its vertical indicator. Average over the individual maps.
+\end{proof}
+
+In particular a conditional bound $\eta$ on the probability that
+a specified marker is touched gives $c=\max(0,1-2\eta)$ by a union
+bound. Global vertical transmission may be extremely unlikely.
+For example other slots can change in every generation.
+
+Suppose the founding moment matrix has entries in $[0,1]$ everywhere
+and is the identity on $\vloc$. Independent fair founder signs on
+the markers and absent extra copies are an example.
+
+\begin{lemma}[Vertical separation]\label{lem:reference}
+For $0\le\rho\le1$, vertical marker diagonals stay one and a
+scheduled pair with $n$ steps and delay $d$ has moment
+\[
+ C(0,d)=0,\qquad C(n+1,d)=q[w_d+(1-w_d)C(n,(d-1)_+)] .
+\]
+It satisfies $0\le C(n,d)\le q$ and, for $d<n$ and $d<e$,
+\[
+ C(n,d)-C(n,e)\ \ge\ q^{d+1}\rho(1-q).
+\]
+\end{lemma}
+\begin{proof}
+The marked diagonal satisfies the same survival identity at every
+step, because it follows one marked parent. For distinct markers
+split the parental average on coincidence, giving a diagonal value
+one, and noncoincidence, giving the continuation by induction.
+The recursion is $q$ times a convex combination of numbers in
+$[0,1]$. For the difference use induction on $n$. When $d=0<e$
+the later continuation for $e$ is at most $C(n-1,0)$ by induction
+or equality at the initial step. The difference is therefore at
+least $q\rho(1-C(n-1,0))\ge q\rho(1-q)$. For $d>0$ multiply
+the inductive bound for delays $d-1,e-1$ by $q$.
+\end{proof}
+
+\begin{theorem}[Robust separation]\label{thm:perturb}
+Use the same founding moments for both processes. After $H$
+generations let $R,M$ denote the reference and actual matrices.
+For all marked pairs
+\[
+ c^H R_{ij}\le M_{ij}\le c^H R_{ij}+1-c^H .
+\]
+Consequently if $xy$ has delay $d<H$ and $xz$ has delay $e>d$,
+\begin{equation}\label{eq:gap}
+ M_{xy}-M_{xz}\ge
+ \Delta_d:= c^H q^{d+1}\rho(1-q)-(1-c^H).
+\end{equation}
+\end{theorem}
+\begin{proof}
+By \eqref{eq:cover} and Lemma~\ref{lem:prob}, the actual expected
+value of any nonnegative function of the two parental slots dominates
+$c$ times its vertical expectation. Use induction starting at the
+founders. If the current lower factor is $b$, apply this observation
+to $\widetilde M$. In the reference expectation the parents are
+marked, so the lower bound becomes $cb$ times the updated vertical
+moment after multiplying by $q_{ij}$.
+For the upper bound apply the observation to $1-\widetilde M$,
+nonnegative by Theorem~\ref{thm:moments}. The inductive hypothesis
+on the reference support gives
+\[
+ 1-\E_Q\widetilde M\ \ge\ c(1-\E_P\widetilde M)
+ \ \ge\ cb(1-\E_P\widetilde R).
+\]
+After multiplying the moment by $q_{ij}$ the additive error is at
+most $q_{ij}(1-cb)\le 1-cb$. This proves both bounds.
+Subtract and use Lemma~\ref{lem:reference} to obtain \eqref{eq:gap}.
+\end{proof}
+
+\section{Recovering the rooted clusters}
+
+For each species choose one sampled marker slot. Use independent
+families with the same distribution for these markers, and take
+one site per family. The statistic for an ordered comparison is
+$D=X_x X_y-X_x X_z$. Zero for absence is retained in the sample.
+
+\begin{lemma}[Finite sample comparison]\label{lem:sample}
+If $\E D\ge\delta>0$ and $\delta\le2$, then for $n$ independent
+replicates
+\[
+ \Prb\Big(\sum_i D_i\le0\Big)\le \exp(-n\delta^2/16).
+\]
+For a finite collection of comparisons with the same lower bound,
+the probability of at least one such failure is at most the displayed
+bound times the size of the collection.
+\end{lemma}
+\begin{proof}
+The contrast lies in $[-2,2]$ and its expectation is the difference
+of the pair moments. Put $t=\delta/8$. For $|z|\le1$,
+$e^z\le 1+z+z^2$ by the exponential series. Hence
+\[
+ \E e^{-t D}\le 1-t\delta+4t^2=1-\delta^2/16
+ \le e^{-\delta^2/16}.
+\]
+The exponential of the negative scaled sum is at least one on
+failure. Its expectation factors into the product of expectations
+by the finite product law. Bound the union indicator by the sum
+of the indicators. Comparisons within a family may be dependent.
+\end{proof}
+
+For leaves $x,y$ let $L(x,y)$ be the smallest common cluster, the
+descendants of their most recent common ancestor. For a resolved
+rooted tree, whenever $x,y,z$ are distinct and $z\in L(x,y)$,
+either $y\notin L(x,z)$ or $x\notin L(y,z)$ by the split at that
+ancestor. A singleton is its own cluster.
+Write $s(x,y)=\sum_i X_{ix} X_{iy}$, using the designated sample
+of each species. For distinct $x,y$, start $\widehat L(x,y)$
+with all leaves, and remove each $z\notin\{x,y\}$ satisfying
+\[
+ s(x,y)>s(x,z)\quad\text{and}\quad s(x,y)>s(y,z).
+\]
+Use the singleton for $\widehat L(x,x)$. If the output is
+incompatible one can report a failure to resolve the tree.
+
+\begin{theorem}[Species tree recovery]\label{thm:recover}
+For a rooted binary species tree assume the meeting schedules
+of distinct samples have delays $d(x,y)<H$ with
+$d(x,y)<d(x,z)$ whenever $z\notin L(x,y)$ and $x\ne y$.
+Suppose \eqref{eq:cover} holds and
+$0<\delta\le 2$ is a common lower bound for all $\Delta_{d(x,y)}$.
+For $J=\{(x,y,z):x\ne y,\ z\notin L(x,y)\}$,
+\[
+ \Prb(\widehat L\ne L)\le |J|\exp(-n\delta^2/16).
+\]
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:perturb} and Lemma~\ref{lem:sample} bound the
+probability that $s(x,y)\le s(x,z)$ anywhere in $J$. On the
+complement every outsider is removed by testing both orders of
+$x,y$. No third leaf inside the cluster can be removed, since
+one of its closer pairs wins by the split property. Thus the
+entire cluster map is correct.
+\end{proof}
+
+Every nonsingleton cluster occurs as $L(x,y)$ by taking leaves
+on opposite sides of its split. Inclusion determines the parent
+relation by taking minimal strict supersets. This gives consistent
+tree recovery for a fixed species set, without knowing the vertical
+rates or the event probabilities in the decoder. For uniform
+population size and at least one generation between successive
+splits, a sufficient condition for a positive uniform gap is
+\[
+ c^H\bigl(1+q^H(1-q)/N\bigr)>1 .
+\]
+The decoder can be used with each choice of sample representatives
+and a union bound. Treating different sites or different sampled
+copies of the same family as independent replicates would require
+additional assumptions.
+
+\section{An exact calculation}
+
+Consider cherries $AB,AC,BC$ with equal prior mass. Within each
+candidate, individuals $0,1$ are sampled from $A$, $2,3$ from $B$
+and $4,5$ from $C$. Each individual has a marker and an extra slot.
+In the preceding generation the sister species share a pool of
+individuals $0,1$ and the third species uses $2,3$. One step further
+back all choose from founders $0,1$. Vertical choices are independent
+uniform draws in the indicated pools. The founders have independent
+fair marker bits at each site and no extra copies. Each transmitted
+bit flips with probability $1/8$ independently.
+
+For each step independently, sample the row below after the vertical
+draw. Switching pools retains the offset within the pool. The indicated
+recipient is a child index. A cross-pool instruction is inactive in
+the step with a common pool.
+\begin{center}
+\begin{tabular}{@{}llr@{}}
+\toprule
+Event & Instruction & Probability\\
+\midrule
+Vertical & Keep the vertical choices & $994/1000$\\
+Hybrid & Switch the parent pool for individual 0 & $1/1000$\\
+Migration & Switch the parent pool for individual 1 & $1/1000$\\
+Loss & Delete the marker of individual 2 & $1/1000$\\
+Duplication & Copy its parental marker to the extra slot of 2 & $1/1000$\\
+Transfer & Fill the extra slot of 3 from the other pool's marker & $1/1000$\\
+Joint & Apply all indicated changes & $1/1000$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The two slots in the joint loss and copy event use the parental
+configuration, so one may observe the extra copy alone. Recurring
+migration is obtained by scheduling migration whenever distinct
+populations coexist over several generations.
+
+Here $H=2$, $q=9/16$, $\rho=1/2$ and $c=994/1000$ suffice.
+Even the smaller of the bounds for $d=0,1$ exceeds $0.056$.
+For one family observe the word $11$ at each sampled marker of $A,B$
+and $00$ at each sampled marker of $C$, leaving extra slots unobserved.
+The posterior of $AB$ is
+\[
+ \frac{3709844258774563065}{4587764511873827243}\simeq0.80864 .
+\]
+The calculation enumerates the maps and prunes each selected ancestry
+forest by summing over parental bits. For an observed copy with
+a missing ancestor the conditional likelihood is zero. At a present
+parent with state $b$, a child's likelihood vector $L$ contributes
+$(7L_b+L_{1-b})/8$. Multiply independent child factors, average root
+states and multiply the site likelihoods before averaging the maps.
+Integrating over the maps separately at each site gives a different
+answer.
+
+The configuration model has finite population and time horizons
+and a finite number of slots. The likelihood and cluster statements
+do not require a continuous-time limit. Pairwise separation can fail
+even when the full sequence law distinguishes histories. Detectability
+of a particular horizontal event and unconstrained recovery of all
+nuisance parameters are separate questions.
+
+\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{1.5pt}
+\raggedright
+\bibitem{edwards} S. V. Edwards, L. Liu and D. K. Pearl.
+High-resolution species trees without concatenation.
+\emph{PNAS} 104 (2007), 5936--5941.
+\href{https://doi.org/10.1073/pnas.0607004104}{doi:10.1073/pnas.0607004104}.
+\bibitem{liu} L. Liu, D. K. Pearl, R. T. Brumfield and S. V. Edwards.
+Estimating species trees using multiple-allele DNA sequence data.
+\emph{Evolution} 62 (2008), 2080--2091.
+\href{https://doi.org/10.1111/j.1558-5646.2008.00414.x}{doi:10.1111/j.1558-5646.2008.00414.x}.
+\bibitem{zhang} C. Zhang, H. A. Ogilvie, A. J. Drummond and T. Stadler.
+Bayesian inference of species networks from multilocus sequence data.
+\emph{Molecular Biology and Evolution} 35 (2018), 504--517.
+\href{https://doi.org/10.1093/molbev/msx307}{doi:10.1093/molbev/msx307}.
+\bibitem{hey} J. Hey et al.
+Phylogeny estimation by integration over isolation with migration models.
+\emph{Molecular Biology and Evolution} 35 (2018), 2805--2818.
+\href{https://doi.org/10.1093/molbev/msy162}{doi:10.1093/molbev/msy162}.
+\bibitem{li} Q. Li, C. Scornavacca, N. Galtier and Y.-B. Chan.
+The multilocus multispecies coalescent.
+\emph{Systematic Biology} 70 (2021), 822--837.
+\href{https://doi.org/10.1093/sysbio/syaa084}{doi:10.1093/sysbio/syaa084}.
+\bibitem{rax} B. Morel et al.
+SpeciesRax.
+\emph{Molecular Biology and Evolution} 39 (2022), msab365.
+\href{https://doi.org/10.1093/molbev/msab365}{doi:10.1093/molbev/msab365}.
+\bibitem{hill} M. Hill, B. Legried and S. Roch.
+Species tree estimation under joint modeling of coalescence and duplication.
+\emph{Annals of Applied Probability} 32 (2022), 4681--4705.
+\href{https://doi.org/10.1214/22-AAP1799}{doi:10.1214/22-AAP1799}.
+\end{thebibliography}
+\end{document}

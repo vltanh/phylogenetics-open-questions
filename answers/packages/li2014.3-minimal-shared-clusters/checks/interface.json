@@ -1,0 +1,98 @@
+{
+  "common_iff_component_union": [
+    " (P : PartialPartition X I) (Q : PartialPartition X J) (S : Finset X) :\n    Common P Q S ↔ ∃ R : Finset X, (∀ x ∈ R, Safe P Q x) ∧ S = R.biUnion (atom P Q)",
+    "S"
+  ],
+  "candidate_iff_inclusion_minimal": [
+    " (P : PartialPartition X I) (Q : PartialPartition X J) (S : Finset X) :\n    Candidate P Q S ↔ Common P Q S ∧ 2 ≤ S.card ∧\n      ∀ R : Finset X, Common P Q R → 2 ≤ R.card → R ⊆ S → R = S",
+    "S"
+  ],
+  "local_budget_iff": [
+    " (P : PartialPartition X I) (Q : PartialPartition X J) (w : X → ℕ) (k : ℕ) :\n    (∃ S : Finset X, Common P Q S ∧ 2 ≤ S.card ∧ weight w S ≤ k) ↔\n      ∃ C ∈ localCandidates P Q, weight w C ≤ k",
+    "w k"
+  ],
+  "siblingUnion_iff_selected": [
+    " (T : PhyloTree X) (u S : Finset X) :\n    SiblingUnion T u S ↔ ∃ A : Set (Finset X),\n      ∀ x, x ∈ S ↔ Selected (childMap T u) A x",
+    "T u S"
+  ],
+  "global_budget_iff": [
+    " (T U : PhyloTree X) (w : X → ℕ) (k : ℕ) :\n    (∃ S : Finset X, Shared T U S ∧ 2 ≤ S.card ∧ weight w S ≤ k) ↔\n      ∃ C ∈ globalCandidates T U, weight w C ≤ k",
+    "T U w k"
+  ],
+  "minimum_candidate_iff": [
+    " (T U : PhyloTree X) (w : X → ℕ) (S : Finset X)\n    (hS : S ∈ globalCandidates T U) :\n    MinimumCandidate T U w S ↔ MinimumShared T U w S",
+    "T U w S hS"
+  ],
+  "minimum_shared_exists": [
+    " (T U : PhyloTree X) (w : X → ℕ)\n    (h : ∃ S : Finset X, Shared T U S ∧ 2 ≤ S.card) :\n    ∃ S ∈ globalCandidates T U, MinimumShared T U w S",
+    "T U w h"
+  ],
+  "shared_iff_soft": [
+    " (T U : PhyloTree X) {S : Finset X} (hc : 2 ≤ S.card) :\n    Shared T U S ↔ Soft (T.clades ∪ U.clades) S",
+    "T U hc"
+  ],
+  "quotient_tree_exists": [
+    " {H P : Finset (Finset X)} (T : PhyloTree X) (hP : BlockPartition H P) :\n    ∃ V : PhyloTree (CurrentLeaf P), V.clades = quotientClades T P",
+    "T hP"
+  ],
+  "literal_quotient_shared_iff": [
+    " (T U : PhyloTree X) {P : Finset (Finset X)}\n    (hP : BlockPartition (T.clades ∪ U.clades) P)\n    (V W : PhyloTree (CurrentLeaf P))\n    (hV : V.clades = quotientClades T P) (hW : W.clades = quotientClades U P)\n    (A : Finset (CurrentLeaf P)) (hc : 2 ≤ A.card) :\n    Shared V W A ↔ Legal (T.clades ∪ U.clades) P (currentBlocks P A)",
+    "T U hP V W hV hW A hc"
+  ],
+  "merge_partition": [
+    " {H P A : Finset (Finset X)} (hP : BlockPartition H P) (hA : Legal H P A) :\n    BlockPartition H (mergeBlocks P A)",
+    "hP hA"
+  ],
+  "merge_decreases": [
+    " {H P A : Finset (Finset X)} (hP : BlockPartition H P) (hA : Legal H P A) :\n    (mergeBlocks P A).card < P.card",
+    "hP hA"
+  ],
+  "minimal_overlap_pairs": [
+    " {H P A B : Finset (Finset X)} (hP : BlockPartition H P)\n    (hA : Minimal H P A) (hB : Minimal H P B) (hne : A ≠ B)\n    (hmeet : (A ∩ B).Nonempty) :\n    A.card = 2 ∧ B.card = 2 ∧ (A \\ B).card = 1 ∧ (B \\ A).card = 1",
+    "hP hA hB hne hmeet"
+  ],
+  "minimal_step_diamond": [
+    " {H P Q R : Finset (Finset X)} (hP : BlockPartition H P)\n    (hQ : MinimalStep H P Q) (hR : MinimalStep H P R) :\n    Q = R ∨ ∃ S, MinimalStep H Q S ∧ MinimalStep H R S",
+    "hP hQ hR"
+  ],
+  "minimal_run_exists": [
+    " {H : Finset (Finset X)} (P : PartitionState H) :\n    ∃ n, TerminalRun (MinimalMove H) P n",
+    "P"
+  ],
+  "minimal_run_length_unique": [
+    " {H : Finset (Finset X)} (P : PartitionState H) {n m : ℕ}\n    (hn : TerminalRun (MinimalMove H) P n) (hm : TerminalRun (MinimalMove H) P m) : n = m",
+    "P hn hm"
+  ],
+  "legal_move_refines": [
+    " {H : Finset (Finset X)} {P Q : PartitionState H} (h : LegalMove H P Q) :\n    ∃ k, 0 < k ∧ Steps (MinimalMove H) P Q k",
+    "h"
+  ],
+  "minimal_run_is_longest": [
+    " {H : Finset (Finset X)} (P : PartitionState H) {n m : ℕ}\n    (hn : TerminalRun (LegalMove H) P n) (hm : TerminalRun (MinimalMove H) P m) : n ≤ m",
+    "P hn hm"
+  ],
+  "minimum_card_run_exists": [
+    " {H : Finset (Finset X)} (P : PartitionState H) :\n    ∃ n, TerminalRun (MinimumCardMove H) P n",
+    "P"
+  ],
+  "minimum_card_run_is_longest": [
+    " {H : Finset (Finset X)} (P : PartitionState H) {n m : ℕ}\n    (hn : TerminalRun (LegalMove H) P n) (hm : TerminalRun (MinimumCardMove H) P m) : n ≤ m",
+    "P hn hm"
+  ],
+  "weighted_cardinality_tie_is_minimal": [
+    " {H P A : Finset (Finset X)} (w : Finset X → ℕ) (hA : Legal H P A)\n    (hweight : ∀ B, Legal H P B → weight w A ≤ weight w B)\n    (htie : ∀ B, Legal H P B → weight w A = weight w B → A.card ≤ B.card) : Minimal H P A",
+    "w hA hweight htie"
+  ],
+  "initial_partition": [
+    " (H : Finset (Finset X)) :\n    BlockPartition H (Finset.univ.image (fun x : X => ({x} : Finset X)))",
+    "H"
+  ],
+  "terminal_iff_small": [
+    " {H : Finset (Finset X)} (P : PartitionState H) :\n    Terminal (MinimalMove H) P ↔ P.1.card ≤ 1",
+    "P"
+  ],
+  "two_minima_pair_weight": [
+    " (w : X → ℕ) (K : Finset X) {x y a b : X}\n    (hxy : x ≠ y) (hab : a ≠ b) (ha : a ∈ K) (hb : b ∈ K)\n    (hfirst : ∀ z ∈ K, w x ≤ w z)\n    (hsecond : ∀ z ∈ K, z ≠ x → w y ≤ w z) :\n    weight w {x, y} ≤ weight w {a, b}",
+    "w K hxy hab ha hb hfirst hsecond"
+  ]
+}

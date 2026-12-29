@@ -1,9 +1,0 @@
-module
-import Acquisition.Solution
-#print axioms AcquisitionChallenge.exact_correspondence
-#print axioms AcquisitionChallenge.complete_pairs
-#print axioms AcquisitionChallenge.budget_equivalent
-#print axioms AcquisitionChallenge.missing_partitions
-#print axioms AcquisitionChallenge.unrestricted
-#print axioms Acquisition.UnitCost.canonical_fresh
-#print axioms Acquisition.UnitCost.unrestricted_pairwise_initial

@@ -1,0 +1,74 @@
+# Correspondence between the paper and Lean
+
+The [paper](paper.tex) and the [formalization manifest](../lean/palomar/QuartetCalibration/formalization.yaml) identify results by theorem label. The [Challenge](../lean/palomar/QuartetCalibration/Challenge.lean) imports definitions and the [Solution](../lean/palomar/QuartetCalibration/Solution.lean) applies the declarations below. The [reference check](../checks/check_routes.py) uses the direct dependencies of these proofs.
+
+| Paper result | Proof source | Declaration |
+| --- | --- | --- |
+| `lem:private` | [Geometry](../lean/QuartetCalibration/Geometry.lean) | `displays_corner_iff` |
+| `lem:private` | [Geometry](../lean/QuartetCalibration/Geometry.lean) | `support_corner` |
+| `lem:private` | [Geometry](../lean/QuartetCalibration/Geometry.lean) | `profile_corner` |
+| `lem:private` | [Geometry](../lean/QuartetCalibration/Geometry.lean) | `profile_spike` |
+| `lem:private` | [Geometry](../lean/QuartetCalibration/Geometry.lean) | `profile_add` |
+| `lem:private` | [Geometry](../lean/QuartetCalibration/Geometry.lean) | `profile_mul` |
+| `lem:private` | [Geometry](../lean/QuartetCalibration/Geometry.lean) | `profile_zero_of_inactive` |
+| `thm:extract` | [Cuts](../lean/QuartetCalibration/Cuts.lean) | `missing_resolution` |
+| `thm:extract` | [Cuts](../lean/QuartetCalibration/Cuts.lean) | `cut_identity` |
+| `thm:extract` | [Cuts](../lean/QuartetCalibration/Cuts.lean) | `path_identity` |
+| `thm:extract` | [Cuts](../lean/QuartetCalibration/Cuts.lean) | `zero_alternative` |
+| `thm:extract` | [Cuts](../lean/QuartetCalibration/Cuts.lean) | `nonneg_internal` |
+| `thm:extract` | [Cuts](../lean/QuartetCalibration/Cuts.lean) | `recover_internal` |
+| `thm:extract` | [Cuts](../lean/QuartetCalibration/Cuts.lean) | `recover_profile` |
+| `thm:extract` | [Cuts](../lean/QuartetCalibration/Cuts.lean) | `extract_lipschitz` |
+| `thm:extract` | [Cuts](../lean/QuartetCalibration/Cuts.lean) | `uniform_quartet` |
+| `cor:split` | [Minimum](../lean/QuartetCalibration/Minimum.lean) | `split_minimum` |
+| `cor:split` | [Minimum](../lean/QuartetCalibration/Minimum.lean) | `split_stability` |
+| `cor:split` | [Minimum](../lean/QuartetCalibration/Minimum.lean) | `gap_row` |
+| `cor:split` | [Minimum](../lean/QuartetCalibration/Minimum.lean) | `gap_upper` |
+| `prop:pool` | [Cuts](../lean/QuartetCalibration/Cuts.lean) | `pooled_gap` |
+| `prop:likelihood` | [Comparison](../lean/QuartetCalibration/Comparison.lean) | `persistent_gap` |
+| `prop:likelihood` | [Comparison](../lean/QuartetCalibration/Comparison.lean) | `posterior_bound` |
+| `prop:likelihood` | [Comparison](../lean/QuartetCalibration/Comparison.lean) | `lost_weight` |
+| `lem:block` | [Block](../lean/QuartetCalibration/Block.lean) | `productMass_total` |
+| `lem:block` | [Block](../lean/QuartetCalibration/Block.lean) | `productLaw` |
+| `lem:block` | [Block](../lean/QuartetCalibration/Block.lean) | `partial_product` |
+| `lem:block` | [Block](../lean/QuartetCalibration/Block.lean) | `block_mean` |
+| `lem:block` | [Block](../lean/QuartetCalibration/Block.lean) | `centered_second_moment` |
+| `lem:block` | [Block](../lean/QuartetCalibration/Block.lean) | `block_variance` |
+| `lem:block` | [Block](../lean/QuartetCalibration/Block.lean) | `block_moment` |
+| `lem:series` | [Series](../lean/QuartetCalibration/Series.lean) | `sample_mean` |
+| `lem:series` | [Series](../lean/QuartetCalibration/Series.lean) | `sample_bias` |
+| `lem:series` | [Series](../lean/QuartetCalibration/Series.lean) | `sample_second` |
+| `thm:locus` | [Risk](../lean/QuartetCalibration/Risk.lean) | `mixture_sum` |
+| `thm:locus` | [Risk](../lean/QuartetCalibration/Risk.lean) | `mixture_estimate` |
+| `thm:locus` | [Risk](../lean/QuartetCalibration/Risk.lean) | `locus_guarantee` |
+| `lem:robust` | [Risk](../lean/QuartetCalibration/Risk.lean) | `group_error` |
+| `lem:robust` | [Risk](../lean/QuartetCalibration/Risk.lean) | `median_error` |
+| `lem:parity` | [Aliasing](../lean/QuartetCalibration/Aliasing.lean) | `signed_difference` |
+| `lem:parity` | [Aliasing](../lean/QuartetCalibration/Aliasing.lean) | `moment_match` |
+| `lem:parity` | [Aliasing](../lean/QuartetCalibration/Aliasing.lean) | `side_masses` |
+| `lem:parity` | [Aliasing](../lean/QuartetCalibration/Aliasing.lean) | `word_match` |
+| `thm:alias` | [Aliasing](../lean/QuartetCalibration/Aliasing.lean) | `power_difference_nonneg` |
+| `thm:alias` | [Aliasing](../lean/QuartetCalibration/Aliasing.lean) | `series_differences` |
+| `thm:alias` | [Aliasing](../lean/QuartetCalibration/Aliasing.lean) | `alias_gap` |
+| `thm:alias` | [Aliasing](../lean/QuartetCalibration/Aliasing.lean) | `unavoidable_error` |
+| `lem:paths` | [Geometry](../lean/QuartetCalibration/Geometry.lean) | `overlap_base` |
+| `lem:paths` | [Geometry](../lean/QuartetCalibration/Geometry.lean) | `overlap_to_base` |
+| `lem:paths` | [Geometry](../lean/QuartetCalibration/Geometry.lean) | `base_ne_wrap` |
+| `lem:paths` | [Geometry](../lean/QuartetCalibration/Geometry.lean) | `shared_displays` |
+| `lem:identity` | [Main](../lean/QuartetCalibration/Main.lean) | `preservation_identity` |
+| `lem:identity` | [Main](../lean/QuartetCalibration/Main.lean) | `calibration_on_split` |
+| `thm:main` | [Main](../lean/QuartetCalibration/Main.lean) | `common_corner` |
+| `thm:main` | [Main](../lean/QuartetCalibration/Main.lean) | `common_active` |
+| `thm:main` | [Main](../lean/QuartetCalibration/Main.lean) | `common_additive` |
+| `thm:main` | [Main](../lean/QuartetCalibration/Main.lean) | `nnreal_additive_linear` |
+| `thm:main` | [Main](../lean/QuartetCalibration/Main.lean) | `calibration_rigidity` |
+| `cor:diag` | [Main](../lean/QuartetCalibration/Main.lean) | `diagonal_rigidity` |
+| `prop:four` | [Geometry](../lean/QuartetCalibration/Geometry.lean) | `four_support_sparse` |
+| `prop:four` | [Main](../lean/QuartetCalibration/Main.lean) | `uniform_preserves_four` |
+| `prop:examples` | [Main](../lean/QuartetCalibration/Main.lean) | `square_fails` |
+| `prop:examples` | [Main](../lean/QuartetCalibration/Main.lean) | `saturation_fails` |
+| `thm:loss` | [Main](../lean/QuartetCalibration/Main.lean) | `weighted_loss_identifies` |
+| `thm:loss` | [Main](../lean/QuartetCalibration/Main.lean) | `loss_nonneg` |
+| `thm:loss` | [Main](../lean/QuartetCalibration/Main.lean) | `weighted_loss_minimizer` |
+
+Lean proves extraction, stability, split witnesses, pooled score inequalities, the block moments, mixture bias and median bounds, affine word matching, the log gap and the calibration classification. The paper derives the site and cut laws, the likelihood limit assumptions, the simultaneous bound, rate deductions and the test with observed lengths. The implementation is tested separately.

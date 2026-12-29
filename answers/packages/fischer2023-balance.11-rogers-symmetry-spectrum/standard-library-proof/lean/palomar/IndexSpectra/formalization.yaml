@@ -1,0 +1,236 @@
+version: v0.4
+project:
+  name: Common witnesses for Rogers' J and the symmetry nodes index
+  description: For n leaves with n at least two, the indices and every integer statistic between them have
+    the same spectrum from w(n) minus one through n minus two, omitting one at powers of two greater than
+    two. Here w(n) counts the one bits of n. The size is n minus w(n), less one for the omitted value. A single
+    tree attains every given admissible value simultaneously for all these statistics.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - math.CO
+  - q-bio.PE
+  msc2020:
+  - 05C05
+  - 92D15
+sources:
+- title: Common witnesses for Rogers' J and the symmetry nodes index
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.tex
+  relationship: other
+  note: Lean verifies the shape comparison under cherry expansion, structural bounds, exact construction,
+    rejection criterion, intermediate spectra and value count. The implementation uses the standard library
+    and represents unordered trees by allowing swaps at every fork.
+- title: 'Tree Balance Indices: A Comprehensive Survey'
+  authors:
+  - Mareike Fischer
+  - Lina Herbst
+  - Sophie Kersting
+  - Luise Kühn
+  - Kristina Wicke
+  id: doi:10.1007/978-3-031-39800-1
+  type: book
+  location: Springer, 2023, Section 26.3.3, page 359
+  relationship: background
+  note: Section 26.3.3 asks why the numbers of distinct attainable values agree.
+  author_endorsement: not-contacted
+- title: Measuring tree balance using symmetry nodes, A new balance index and its extremal properties
+  authors:
+  - Sophie J. Kersting
+  - Mareike Fischer
+  id: doi:10.1016/j.mbs.2021.108690
+  type: article
+  location: Mathematical Biosciences 341 (2021), 108690
+  relationship: background
+  note: Defines the symmetry nodes index and proves the common extremal results.
+  author_endorsement: not-contacted
+- title: Central moments and probability distributions of three measures of phylogenetic tree imbalance
+  authors:
+  - James S. Rogers
+  id: doi:10.1093/sysbio/45.1.99
+  type: article
+  location: Systematic Biology 45 (1996), 99–110
+  relationship: background
+  note: Introduces the index J.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: A standard-library Lean constructor returns a realizing tree or rejects the input exactly when the
+    value is impossible. The cardinality formula covers all leaf counts, with the empty and singleton cases
+    separate.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+  question_status: Claimed
+  result_status: Claimed
+  compiled: true
+automation:
+  methods:
+  - method: agent
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lean standard library, axiom audit, Comparator, tree enumeration and executable witness
+      tests.
+    prompting_notes: Check strong induction, dyadic exceptions, rejection and the exact cardinality for intermediate
+      statistics.
+  notes: Challenge imports shared definitions. Solution imports the proof library.
+fidelity:
+  divergences: Lean verifies the shape comparison under cherry expansion, structural bounds, exact construction,
+    rejection criterion, intermediate spectra and value count. The implementation uses the standard library
+    and represents unordered trees by allowing swaps at every fork.
+review:
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: The independent checker enumerates unordered shapes. A separate test scores trees produced by the
+    Lean executable and checks rejections and counts.
+alignment:
+  namespace: IndexSpectraChallenge
+  statements:
+  - source: thm:attain
+    lean: IndexSpectraChallenge.admissible_realized
+    module: IndexSpectra.Solution
+    status: formalized
+  - source: thm:main
+    lean: IndexSpectraChallenge.rogers_spectrum
+    module: IndexSpectra.Solution
+    status: formalized
+  - source: thm:main
+    lean: IndexSpectraChallenge.symmetry_spectrum
+    module: IndexSpectra.Solution
+    status: formalized
+  - source: cor:equal
+    lean: IndexSpectraChallenge.spectra_equal
+    module: IndexSpectra.Solution
+    status: formalized
+  - source: cor:equal
+    lean: IndexSpectraChallenge.spectrum_card_equal
+    module: IndexSpectra.Solution
+    status: formalized
+  - source: cor:intermediate
+    lean: IndexSpectraChallenge.intermediate_spectrum
+    module: IndexSpectra.Solution
+    status: formalized
+  - source: lem:bits
+    lean: IndexSpectraChallenge.weight_even
+    module: IndexSpectra.Solution
+    status: formalized
+  - source: lem:bits
+    lean: IndexSpectraChallenge.weight_odd
+    module: IndexSpectra.Solution
+    status: formalized
+  - source: lem:bits
+    lean: IndexSpectraChallenge.weight_add_le
+    module: IndexSpectra.Solution
+    status: formalized
+  - source: lem:bits
+    lean: IndexSpectraChallenge.weight_pos
+    module: IndexSpectra.Solution
+    status: formalized
+  - source: lem:bits
+    lean: IndexSpectraChallenge.weight_le
+    module: IndexSpectra.Solution
+    status: formalized
+  - source: lem:bits
+    lean: IndexSpectraChallenge.weight_lt
+    module: IndexSpectra.Solution
+    status: formalized
+  - source: lem:bits
+    lean: IndexSpectraChallenge.weight_pow_two
+    module: IndexSpectra.Solution
+    status: formalized
+  - source: lem:bits
+    lean: IndexSpectraChallenge.weight_two_powers
+    module: IndexSpectra.Solution
+    status: formalized
+  - source: lem:bounds
+    lean: IndexSpectraChallenge.rogers_le_symmetry
+    module: IndexSpectra.Solution
+    status: formalized
+  - source: lem:bounds
+    lean: IndexSpectraChallenge.weight_rogers
+    module: IndexSpectra.Solution
+    status: formalized
+  - source: lem:bounds
+    lean: IndexSpectraChallenge.symmetry_upper
+    module: IndexSpectra.Solution
+    status: formalized
+  - source: lem:bounds
+    lean: IndexSpectraChallenge.zero_power
+    module: IndexSpectra.Solution
+    status: formalized
+  - source: lem:bounds
+    lean: IndexSpectraChallenge.zeros_same_shape
+    module: IndexSpectra.Solution
+    status: formalized
+  - source: lem:bounds
+    lean: IndexSpectraChallenge.zero_symmetry
+    module: IndexSpectra.Solution
+    status: formalized
+  - source: lem:one
+    lean: IndexSpectraChallenge.one_weight_two
+    module: IndexSpectra.Solution
+    status: formalized
+  - source: lem:one
+    lean: IndexSpectraChallenge.one_symmetry_weight_two
+    module: IndexSpectra.Solution
+    status: formalized
+  - source: lem:admissible
+    lean: IndexSpectraChallenge.rogers_admissible
+    module: IndexSpectra.Solution
+    status: formalized
+  - source: lem:admissible
+    lean: IndexSpectraChallenge.symmetry_admissible
+    module: IndexSpectra.Solution
+    status: formalized
+  - source: lem:moves
+    lean: IndexSpectraChallenge.shape_inflate
+    module: IndexSpectra.Solution
+    status: formalized
+  - source: lem:moves
+    lean: IndexSpectraChallenge.double_fits
+    module: IndexSpectra.Solution
+    status: formalized
+  - source: lem:moves
+    lean: IndexSpectraChallenge.join_fits
+    module: IndexSpectra.Solution
+    status: formalized
+  - source: lem:moves
+    lean: IndexSpectraChallenge.attach_fits
+    module: IndexSpectra.Solution
+    status: formalized
+  - source: thm:build
+    lean: IndexSpectraChallenge.build_correct
+    module: IndexSpectra.Solution
+    status: formalized
+  - source: cor:witness
+    lean: IndexSpectraChallenge.witness_iff
+    module: IndexSpectra.Solution
+    status: formalized
+  - source: cor:witness
+    lean: IndexSpectraChallenge.reject_iff
+    module: IndexSpectra.Solution
+    status: formalized
+  - source: lem:prefix
+    lean: IndexSpectraChallenge.prefix_length
+    module: IndexSpectra.Solution
+    status: formalized
+  - source: thm:count
+    lean: IndexSpectraChallenge.spectrum_count
+    module: IndexSpectra.Solution
+    status: formalized
+  coverage: For n leaves with n at least two, the indices and every integer statistic between them have the
+    same spectrum from w(n) minus one through n minus two, omitting one at powers of two greater than two.
+    Here w(n) counts the one bits of n. The size is n minus w(n), less one for the omitted value. A single
+    tree attains every given admissible value simultaneously for all these statistics.
+acknowledgements: Lean 4 and Mathlib
+repository:
+  role: substantive-development

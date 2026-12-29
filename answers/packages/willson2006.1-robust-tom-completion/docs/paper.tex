@@ -1,0 +1,697 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[left=1in,right=1in,top=.93in,bottom=.93in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,hyperref,tikz}
+\hypersetup{colorlinks=true,allcolors=blue}
+\setlength{\emergencystretch}{1.5em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\meet}{\wedge}
+\newcommand{\down}{\mathord{\downarrow}}
+\newcommand{\clip}[1]{\max\{0,#1\}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\est}{\widehat H}
+\newcommand{\vtx}{\nu}
+\title{Sharp noise bounds for reconstructing tree-like originating networks}
+\author{The-Anh Vu-Le}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For a TOM network with observed root, leaves and vertices of outdegree
+one, let $\lambda$ bound the positive originating weights from below. Distance errors bounded by $\eps$
+allow exact labelled reconstruction whenever $4\eps<\lambda$.
+At equality even the number of vertices of a rooted tree can be ambiguous.
+The method compares rooted overlaps that share an observation.
+It estimates originating weights to within $2\eps$ at regular vertices
+and $3\eps$ at hybrids. Both constants are optimal. Detecting zero
+hybrid weights has the distinct sharp threshold $6\eps<\lambda$.
+Under the base assumption of Willson (2006) the largest network on
+$m$ observations has $1+\binom m2$ vertices. The reconstruction uses
+$O(m^3)$ arithmetic operations and $O(m^2)$ space.
+\end{abstract}
+
+\section{Which information survives a perturbation?}
+
+Willson~\cite{willson} asks on p.~923 for a procedure that tolerates
+errors in the distances used by his exact reconstruction theorem.
+A single noisy array can correspond to several exact weight assignments.
+The questions of recovering the graph, estimating the weights and
+deciding which of them vanish therefore need separate answers.
+Table~\ref{tab:answers} summarizes the guarantees. The graph here includes
+the placement of observed labels, which may be internal vertices.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lll}
+\toprule
+Target & Separation & Uniform conclusion\\
+\midrule
+Vertices, order and arcs & $4\eps<\lambda$ & Exact\\
+Depth & $4\eps<\lambda$ & Error at most $3\eps/2$\\
+Regular originating weight & $4\eps<\lambda$ & Error at most $2\eps$\\
+Hybrid originating weight & $4\eps<\lambda$ & Error at most $3\eps$\\
+Positive weight support & $6\eps<\lambda$ & Exact\\
+\bottomrule
+\end{tabular}
+\caption{The input consists of the root label, the array and $\eps$.
+The separation is a condition on the source. The algorithm does not use $\lambda$.}
+\label{tab:answers}
+\end{table}
+
+\paragraph{Model.}
+The finite directed acyclic graph of a tree-like originating
+most recent common ancestor network (TOM network) has a root $r$.
+Write $u\le v$ for ancestry including equality.
+The root is the least element. The arcs are precisely the covers
+$u\prec v$, meaning $u<v$ with no element strictly between them.
+Indeed a cover must be an arc by reachability, and properness rules
+out any extra arc. Conversely, taking covers of a finite order recovers
+that order by reachability, by subdividing each non-cover interval.
+The most recent common ancestor of $a,b$ is their meet $a\meet b$.
+Finite nonempty meets follow by iteration. The tree-like property is
+\begin{equation}\label{eq:breadth}
+ a\meet b\meet c\in\{a\meet b,\ a\meet c,\ b\meet c\}.
+\end{equation}
+
+The nonnegative originating weights $h$ have $h(r)=0$.
+Each nonroot vertex is either regular, with a single parent and
+positive weight, or hybrid, with two distinct parents of positive
+weight. A hybrid's own weight may vanish. Fix $\lambda>0$ with
+$h(v)\ge\lambda$ whenever $h(v)>0$.
+Write $\down v=\{u:u\le v\}$. The source distance and depth are
+\[
+ d(v,w)=\sum_{u\in(\down v)\mathbin{\triangle}(\down w)}h(u),
+ \qquad H(v)=\sum_{u\le v}h(u).
+\]
+Thus all ancestors contribute, irrespective of how many paths there are.
+
+A base $X$ of size $m$ observes the root, every leaf and every vertex with
+one child. It may contain additional vertices. We know which label is $r$
+and have an array $D$ with $|D_{ab}-d(a,b)|\le\eps$ on $X^2$, where
+$\eps\ge0$. Entries may be asymmetric and diagonal errors are allowed.
+The model and observation regime are those of Section~5
+of~\cite{willson}. This formulation concerns bounded errors in
+distances. It does not select characters to discard from sequence data.
+
+\begin{lemma}[Pair coverage]\label{lem:cover}
+The map $\vtx:X^2\to V$ defined by $\vtx(a,b)=a\meet b$ is onto.
+The meet of any four vertices equals a pairwise meet of those vertices.
+\end{lemma}
+\begin{proof}
+Apply \eqref{eq:breadth} to $a\meet b,c,d$, then to $a,b,c$ or $a,b,d$
+as needed. This gives the assertion about four vertices.
+For surjectivity use induction from descendants to ancestors.
+Each observed $v$ is $\vtx(v,v)$. An unobserved $v$ has distinct children
+$p,q$. Their meet is $v$, since any larger common ancestor would have to
+equal both children by the cover property. Express $p$ and $q$ by
+observed pairs using induction and apply the four-vertex assertion.
+\end{proof}
+
+\begin{lemma}[Depth and separation]\label{lem:depth}
+We have $H(r)=0$ and
+\[
+ d(v,w)=H(v)+H(w)-2H(v\meet w),\qquad
+ u<v\ \Longrightarrow\ H(v)-H(u)\ge\lambda.
+\]
+A nonnegative lower bound for all strict increments implies monotonicity,
+and a positive one implies strict monotonicity.
+\end{lemma}
+\begin{proof}
+Only $r$ contributes to $H(r)$. The shared terms of $H(v)$ and $H(w)$
+are exactly those indexed by $\down(v\meet w)$, proving the identity.
+For $u<v$, the new terms have nonnegative weights. If $h(v)>0$,
+one is at least $\lambda$. Otherwise $v$ is hybrid and its positive
+parents cannot both lie below $u$. Each such parent below $u$ would
+equal $u$ by the cover property. Thus a positive parent contributes.
+The order assertions follow by applying the increment bound to distinct
+comparable vertices.
+\end{proof}
+
+
+\section{Two ways to compare pairs}
+
+The rooted overlap is
+\begin{equation}\label{eq:G}
+ G_{ab}=\frac{D_{ra}+D_{rb}-D_{ab}}2 .
+\end{equation}
+For exact input it equals $H(a\meet b)$. First consider the more general
+problem in which a kernel $K$ estimates the latter quantity to within
+$\eta$ but might be unrelated to \eqref{eq:G}. This clarifies which
+part of the error can cancel when distances are available.
+
+\begin{lemma}[Kernel completion]\label{lem:min}
+Let $P=(a,b)$ and $Q=(c,d)$, and set $v=\vtx(P),w=\vtx(Q)$.
+If $H$ is monotone and $|K_{ij}-H(i\meet j)|\le\eta$, define
+\[
+ M=\min\{K_{ab},K_{ac},K_{ad},K_{bc},K_{bd},K_{cd}\},\quad
+ E=K_{ab}+K_{cd}-2M,\quad S=2(K_{ab}-M).
+\]
+Then $M$ estimates $H(v\meet w)$ with error at most $\eta$.
+The errors of $E$ and $S$ relative to $H(v)+H(w)-2H(v\meet w)$
+and $2(H(v)-H(v\meet w))$, respectively, are at most $4\eta$.
+For root depth zero and distances of the stated depth form,
+\eqref{eq:G} gives a kernel with $\eta=3\eps/2$.
+\end{lemma}
+\begin{proof}
+The fourfold meet lies below all six pairwise meets and is one of them
+by Lemma~\ref{lem:cover}. Hence for exact inputs the minimum is exact.
+A binary minimum moves by at most the maximum change of either input,
+and iteration proves the same for the displayed minimum. Add the
+absolute errors with the indicated multiplicities for $E$ and $S$.
+Finally $r\meet a=r$ gives the exact overlap identity. Each of the
+three terms in the numerator changes by at most $\eps$.
+\end{proof}
+
+\begin{theorem}[Classification from a kernel]\label{thm:kernel}
+Suppose every strict depth increment is at least $\lambda>4\eta$
+and the kernel error is at most $\eta\ge0$. Then
+\[
+ v=w\ \Longleftrightarrow\
+ |K_{ab}-K_{cd}|\le2\eta\ \text{ and }\ E\le4\eta,
+ \qquad
+ v\le w\ \Longleftrightarrow\ S\le4\eta .
+\]
+Covers on the resulting classes recover the arcs.
+Each $a$ labels the class of $(a,a)$. These rules apply to $G$ under
+$6\eps<\lambda$.
+\end{theorem}
+\begin{proof}
+The gap gives monotonicity as in Lemma~\ref{lem:depth}.
+If $v\le w$, the exact slack is zero. Otherwise $v\meet w<v$,
+since equality would imply $v\le w$. Thus the exact slack is at least
+$2\lambda$. Lemma~\ref{lem:min} separates these cases at $4\eta$.
+
+Equal vertices pass both equality tests. Distinct comparable vertices
+have heights differing by at least $\lambda$, hence estimates differing
+by more than $2\eta$. For incomparable vertices, each lies strictly
+above the meet. Their exact distance is at least $2\lambda$, giving
+$E>4\eta$. By Lemma~\ref{lem:cover}, every intermediate vertex
+has a representative, so excluding intervening classes tests exactly
+for a cover. Idempotence gives the label assertion. The source identity,
+gap and rooted overlap bound yield the last conclusion.
+\end{proof}
+
+\subsection{A smaller error from a shared observation}
+
+For $P=(a,b)$ use the test
+\begin{equation}\label{eq:test}
+ T(P,c)\ \Longleftrightarrow\
+ G_{ab}-G_{ac}\le2\eps\quad\text{and}\quad G_{ab}-G_{bc}\le2\eps .
+\end{equation}
+Call the truth values over $c\in X$ the signature of $P$.
+Define $P\preceq Q$ by requiring $T(P,c)$ and $T(P,d)$ for $Q=(c,d)$.
+
+\begin{lemma}[Shared contrasts]\label{lem:contrast}
+For distances of the depth form with $H(r)=0$ and $x\in\{a,b\}$,
+\[
+ \left|G_{ab}-G_{xc}-\big(H(a\meet b)-H(x\meet c)\big)\right|\le2\eps.
+\]
+If strict depth increments have lower bound $\lambda>4\eps$, then
+\[
+ T(P,c)\iff \vtx(P)\le c,\qquad
+ P\preceq Q\iff \vtx(P)\le\vtx(Q).
+\]
+Signatures coincide exactly when the represented vertices coincide.
+\end{lemma}
+\begin{proof}
+Subtract the rooted identities from Lemma~\ref{lem:min}. For $x=a$ the
+numerator is $D_{rb}-D_{rc}-D_{ab}+D_{ac}$, and for $x=b$ it is
+$D_{ra}-D_{rc}-D_{ab}+D_{bc}$. Each difference of overlaps therefore
+has error at most $4\eps/2$. This cancellation uses the same ordered
+entry in both overlaps.
+
+Write $v=a\meet b$. For $v\le c$ both exact differences are nonpositive
+by the monotonicity of Lemma~\ref{lem:depth}. Otherwise $v\meet c<v$
+as in Theorem~\ref{thm:kernel}. By \eqref{eq:breadth} this smaller meet
+is $a\meet c$ or $b\meet c$. One exact difference is at least $\lambda$,
+and the observed difference exceeds $2\eps$. This proves the test for $c$.
+Testing both endpoints of $Q$ gives the comparison with their meet.
+Equal vertices have identical signatures. Identical signatures imply
+comparability in both directions by testing the endpoints of both pairs.
+\end{proof}
+
+\begin{theorem}[Reconstruction below the quarter gap]\label{thm:radius}
+For a TOM network with $4\eps<\lambda$, group all ordered pairs by
+signature. The resulting classes are in bijection with $V$. The diagonal
+pair for $a$ identifies its labelled vertex. The order $\preceq$
+and its covers recover exactly the ancestry relation and arcs.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:depth} supplies the depth form and gap.
+Lemma~\ref{lem:contrast} identifies precisely the fibres of $\vtx$
+and their order. Lemma~\ref{lem:cover} supplies surjectivity, so a strict
+comparison has no intervening class exactly when it is a cover.
+For a label $a$ use $a\meet a=a$.
+\end{proof}
+
+\begin{lemma}[Uniqueness of a labelled realization]\label{lem:iso}
+Let $f:I\to V$ and $g:I\to W$ be surjections to partially ordered sets
+inducing the same comparison relation on $I$. There is a unique order
+isomorphism $e:V\to W$ with $e(f(i))=g(i)$ for all $i$.
+\end{lemma}
+\begin{proof}
+Choose $s(v)$ with $f(s(v))=v$. Then $e(v)=g(s(v))$ preserves and
+reflects order. Equality $f(s(f(i)))=f(i)$ gives both comparisons
+between $g(s(f(i)))$ and $g(i)$ and hence equality. This proves
+surjectivity of $e$ via $g$, and injectivity follows from order
+reflection. Surjectivity of $f$ forces uniqueness.
+\end{proof}
+
+Apply the lemma to the common index set of labelled pairs. If two
+sources fit the same array within the separation promise, the resulting
+isomorphism carries each observed vertex to the vertex with the
+same label.
+
+
+\section{Finding parents and estimating weights}
+
+\begin{lemma}[Origin formulas]\label{lem:formula}
+If $v$ has sole parent $p$, then $h(v)=H(v)-H(p)$. With parents
+$p,q$, it satisfies
+\begin{equation}\label{eq:origin}
+ h(v)=H(v)-H(p)-H(q)+H(p\meet q).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Every strict ancestor of $v$ is below a parent by finiteness.
+Thus $\down v$ consists of $\{v\}$ and the downset of $p$ or the
+union of both parent downsets. Summing the singleton contributes $h(v)$,
+and the parent intersection contributes $H(p\meet q)$ in
+inclusion-exclusion.
+\end{proof}
+
+Fix a representative $(a,b)$ of each recovered $v$ and use
+$\est(v)=G_{ab}$. The root's originating weight is assigned zero.
+For other vertices write $[z]_+=\max\{0,z\}$.
+
+\begin{lemma}[Errors with arbitrary representatives]\label{lem:arbitrary}
+Each representative estimates its depth to within $3\eps/2$.
+For arbitrary depth estimates of uniform error $\eta$,
+plugging them into the origin formulas and clipping at zero
+gives errors at most $2\eta$ and $4\eta$ for regular and hybrid vertices,
+respectively. Thus arbitrary representatives give bounds $3\eps$ and
+$6\eps$ and preserve positive weights if $6\eps<\lambda$.
+\end{lemma}
+\begin{proof}
+Apply Lemmas~\ref{lem:depth} and~\ref{lem:min} to the chosen pairs.
+Sum the absolute errors with the coefficients of Lemma~\ref{lem:formula}.
+For a nonnegative target $h(v)$, replacing a negative estimate by zero
+cannot increase the error. Subtracting $6\eps<\lambda$ from a positive
+weight leaves a positive number.
+\end{proof}
+
+\begin{lemma}[Height scans]\label{lem:scans}
+With depth error at most $\eta$ and strict depth increments at least
+$\lambda>2\eta$, estimated heights strictly increase along ancestry.
+A strict ancestor of $v$ of largest estimated height is a parent.
+With parents $p,q$, the largest estimate among strict ancestors
+outside $\down p$ occurs only at $q$.
+\end{lemma}
+\begin{proof}
+Each estimated increment is at least $\lambda-2\eta>0$.
+An intermediate vertex between a maximizer and $v$ would have
+larger height. The parents are incomparable by the cover property.
+By the downset decomposition in Lemma~\ref{lem:formula},
+each strict ancestor outside $\down p$ lies below $q$, which itself
+lies outside $\down p$.
+\end{proof}
+
+For $v=a\meet b$ it suffices to inspect the list
+\begin{equation}\label{eq:list}
+ L(v)=\{x\meet c:x\in\{a,b\},\ c\in X,\ x\meet c<v\}.
+\end{equation}
+We retain the pair $(x,c)$ for each entry. Repetitions are harmless.
+
+\begin{lemma}[A short list of ancestors]\label{lem:short}
+Every parent $p$ of $v$ equals $v\meet c$ for some $c\in X$
+and occurs on $L(v)$. The height scans work on this list.
+\end{lemma}
+\begin{proof}
+If $p$ is observed take $c=p$. Otherwise $p$ has a child $w\ne v$
+and $p=v\meet w$. Write $w=c\meet d$ by Lemma~\ref{lem:cover}.
+Apply \eqref{eq:breadth} to $v,c,d$. Since $p\ne w$, one of
+$v\meet c,v\meet d$ equals $p$. Relabel this observation as $c$.
+Applying \eqref{eq:breadth} to $a,b,c$ then expresses $p<v$ as
+$a\meet c$ or $b\meet c$.
+
+Every strict ancestor lies below a parent on the list. For an ancestor
+outside the downset of a chosen parent, its dominating parent is outside
+that downset as well. Consequently a maximum on either restricted list
+is a maximum in the corresponding full scan of Lemma~\ref{lem:scans}.
+\end{proof}
+
+\begin{lemma}[Intersection of the parent witnesses]\label{lem:witness}
+Let the parents of $v=a\meet b$ occur as $p=x\meet c$ and
+$q=y\meet d$ on \eqref{eq:list}. Then
+$p=v\meet c$, $q=v\meet d$ and $p\meet q=c\meet d$.
+For any $x,y\in\{a,b\}$ the error of
+\[
+ G_{ab}-G_{xc}-G_{yd}+G_{cd}
+\]
+relative to the corresponding expression in exact meet depths is at most
+$3\eps$.
+\end{lemma}
+\begin{proof}
+We have $p\le v\le x$ and $p\le c$, hence $p=v\meet c$.
+The other identity follows in the same way. The meet of $v,c,d$
+is $p\meet q$ and differs from $p$ and $q$ by incomparability.
+Thus \eqref{eq:breadth} forces $p\meet q=c\meet d$.
+Use the overlap identity from Lemma~\ref{lem:min}. Twice the displayed
+estimate equals
+\[
+ D_{ra}+D_{rb}-D_{rx}-D_{ry}-D_{ab}+D_{xc}+D_{yd}-D_{cd}.
+\]
+The root terms cancel entirely for opposite choices $x=a,y=b$ or
+$x=b,y=a$. Otherwise their sum is a difference of two entries.
+At most six errors remain, each bounded by $\eps$.
+\end{proof}
+
+\begin{theorem}[Weight and support recovery]\label{thm:error}
+Suppose $4\eps<\lambda$. For each chosen pair $(a,b)$ representing $v$,
+use the list entries $(x,c)$ and, when needed, $(y,d)$ selected for its
+parents. The following estimates have the stated uniform errors:
+\[
+\begin{array}{lll}
+ \text{Regular} & [G_{ab}-G_{xc}]_+ & 2\eps\\
+ \text{Hybrid} & [G_{ab}-G_{xc}-G_{yd}+G_{cd}]_+ & 3\eps .
+\end{array}
+\]
+Every positive weight has a positive estimate. If $6\eps<\lambda$,
+the estimate exceeds $3\eps$ exactly at positive weights.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:depth} the source distances have the required depth
+form with root depth zero. The expressions before clipping are estimates
+of the identities in Lemma~\ref{lem:formula}. Lemma~\ref{lem:contrast}
+bounds the regular contrast. Lemma~\ref{lem:witness} identifies the
+intersection term and bounds the hybrid contrast. Use clipping as in
+Lemma~\ref{lem:arbitrary}. A positive weight has estimate at least
+$\lambda-3\eps>0$. Under the stronger separation this lower bound exceeds
+$3\eps$, and a zero weight always has estimate at most $3\eps$.
+\end{proof}
+
+The estimates therefore preserve the defining positivity restrictions,
+including those on parents of hybrids. The errors concern the local
+weights. Summing them over many ancestors need not preserve the error
+bound of the direct depth estimates.
+
+
+\section{Sharpness}
+
+The lower bounds use exact pairs of sources. In each construction the
+same labelled array lies in both closed error balls. Scale the examples
+by any $t>0$ and take $\eps=t$.
+
+\begin{lemma}[Scaled finite examples]\label{lem:scale}
+For a finite order, scaling a nonnegative integer weight table by $t$
+scales each depth and each symmetric-difference distance by $t$.
+Suppose labels embed injectively into a base with the specified root,
+the order obeys \eqref{eq:breadth}, and the integer table satisfies the
+origin restrictions with positive weights at least $k$. If a common
+integer data table differs by at most one from each exact entry,
+the scaled model fits its scaled table with error at most $t$ and
+positive gap $kt$.
+\end{lemma}
+\begin{proof}
+Distribute $t$ through both finite sums. Positivity of $t$ preserves
+the zero and positive weights and scales the lower bound. Multiplying
+each of the two inequalities on an observed entry by $t$ gives the
+two sides of the error bound.
+\end{proof}
+
+\begin{theorem}[Topology obstruction]\label{thm:lower}
+At $\lambda=4\eps$ even the number of vertices cannot be recovered
+uniformly. This holds for trees and symmetric observed data with zero
+diagonal.
+\end{theorem}
+\begin{proof}
+Use labels $r,a,b,c$. In the first tree the root has a child of weight
+$5$ whose children $a,b,c$ have weight $8$ each. In the second, the root
+has a child of weight $4$, with children $c$ and a vertex of weight $4$
+parenting $a,b$. All leaves in the second tree have weight $7$.
+Both root weights are zero. All unobserved vertices branch. These rooted
+trees satisfy \eqref{eq:breadth} and the origin restrictions.
+They disagree on $a\meet b\le c$ and have different sizes.
+Their distances, and the midpoint, are as follows.
+\[
+\begin{array}{c|rrrrrr}
+ &ra&rb&rc&ab&ac&bc\\ \hline
+ \text{Star below the stem}&13&13&13&16&16&16\\
+ \text{Resolved below the stem}&15&15&11&14&18&18\\
+ \text{Observed}&14&14&12&15&17&17
+\end{array}
+\]
+Apply Lemma~\ref{lem:scale} with $k=4$. Any proposed answer on this
+single scaled input must fail for at least one source.
+\end{proof}
+
+\begin{figure}[!htb]
+\centering
+\begin{minipage}{.56\linewidth}
+\centering
+\begin{tikzpicture}[scale=.86, every node/.style={circle,draw,inner sep=0pt,minimum size=17pt},
+obs/.style={fill=blue!12,draw=blue!70!black}]
+\node[obs] (r) at (0,6) {$r$};
+\node (z) at (0,5) {$z$};
+\node (p) at (-1,4) {$p$};
+\node (q) at (1,4) {$q$};
+\node[obs] (c) at (-2.5,3) {$c$};
+\node[obs] (d) at (2.5,3) {$d$};
+\node (v) at (0,3) {$v$};
+\node (s) at (-1,2) {$s$};
+\node (t) at (1,2) {$t_0$};
+\node[obs] (j) at (0,1) {$j$};
+\node (i) at (-2,1) {$i$};
+\node[obs] (k) at (-2,-.8) {$k$};
+\node[obs] (y) at (-1,0) {$y$};
+\node[obs] (u) at (1,0) {$u$};
+\foreach \a/\b in {r/z,z/p,z/q,p/c,q/d,p/v,q/v,v/s,v/t,s/j,t/j,s/i,c/i,i/k,i/y,j/y,t/u}
+\draw[->] (\a) -- (\b);
+\draw[->,rounded corners=8pt] (d) -- (2.5,-.8) -- (k);
+\end{tikzpicture}
+\end{minipage}
+\begin{minipage}{.40\linewidth}
+\centering
+\begin{tabular}{crr}
+\toprule
+Vertex & $h_0$ & $h_1$\\
+\midrule
+$r$ &0&0\\
+$z$ &12&13\\
+$p,q$ &12&9\\
+$c,d$ &12&14\\
+$v$ &0&6\\
+$s$ &12&11\\
+$t_0$ &12&8\\
+$j$ &12&14\\
+$i$ &12&10\\
+$k,y$ &12&12\\
+$u$ &12&13\\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\caption{The same topology and observed vertices (shaded) admit
+weight tables with distinct supports. The bent edge runs from $d$ to $k$.
+The vertices tested for the sharp errors are $t_0=j\meet u$ and
+$v=k\meet u$.}
+\label{fig:hybrid}
+\end{figure}
+
+\begin{theorem}[Weight and support obstructions]\label{thm:weights}
+Over the class with $4\eps<\lambda$, no smaller uniform constants than
+$3/2,2,3$ are possible for depth, regular weight and hybrid weight errors
+in units of $\eps$. At $\lambda=6\eps$ even the support cannot be recovered
+uniformly, including when the topology is supplied.
+\end{theorem}
+\begin{proof}
+Take the network in \autoref{fig:hybrid}. The downsets give a direct check of
+the order. With $Z=\{z\}$ and
+$A_x=(\down x)\setminus\{r\}$, start with
+\[
+ A_z=Z,\quad A_p=Z\cup\{p\},\quad A_q=Z\cup\{q\},\quad
+ A_c=A_p\cup\{c\},\quad A_d=A_q\cup\{d\}.
+\]
+Set $B=Z\cup\{p,q,v\}$. The remaining downsets are
+\[
+\begin{array}{lll}
+ A_v=B, & A_s=B\cup\{s\}, & A_{t_0}=B\cup\{t_0\},\\
+ A_j=B\cup\{s,t_0,j\}, & A_i=B\cup\{s,c,i\}, & A_u=B\cup\{t_0,u\},\\
+ A_k=A_i\cup\{d,k\}, & A_y=A_i\cup A_j\cup\{y\}. &
+\end{array}
+\]
+Intersecting the listed sets (including $A_r=\varnothing$) gives a listed
+set for each pair. For each triple the intersection equals one of its
+pair intersections. These finite tests, the cover tests and both weight
+tables are checked by enumeration in the proof. In particular
+$v$ has parents $p,q$ and is itself the sole parent of $t_0$. Its zero
+weight under $h_0$ is allowed because its children are regular.
+Each unobserved vertex branches.
+
+In label order $r,c,d,j,k,y,u$ the symmetric common array has upper triangle
+\[
+\begin{array}{c|rrrrrr}
+ &c&d&j&k&y&u\\ \hline
+ r&36&36&71&97&107&59\\
+ c&&47&61&61&71&49\\
+ d&&&61&61&97&49\\
+ j&&&&72&36&37\\
+ k&&&&&60&83\\
+ y&&&&&&73
+\end{array}
+\]
+and zero diagonal. Summing the weights in the symmetric differences
+gives this midpoint to within one for each source.
+Lemma~\ref{lem:scale} applies with $k=6$. The two unscaled depths
+of $t_0$ are $48$ and $45$, its weights are $12$ and $8$, and the
+weights of $v$ are $0$ and $6$. At a single input any estimate of a
+quantity must have error at least half the separation of its two
+possible values for one of the sources, by the triangle inequality.
+The scaled separations give all claimed lower bounds. The input also
+leaves the support of $v$ undecided.
+\end{proof}
+
+
+\section{How large can the unobserved network be?}
+
+The number of vertices affects the implementation. Lemma~5.11
+of~\cite{willson} gives a linear bound in the size of the base.
+Under the hypotheses listed in Section~5 of that paper the sharp
+bound is quadratic. This issue concerns the size estimate, independently
+of the exact reconstruction claim.
+
+\begin{lemma}[Upper bound by unordered pairs]\label{lem:count}
+A base of size $m$ gives $|V|\le 1+\binom m2$.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:cover}, every nonroot vertex is a meet of observed
+vertices, neither of which can be the root. The $m-1$ nonroot labels
+give $\binom m2$ unordered pairs allowing repetitions. Adjoin a separate
+symbol for the root. The resulting map onto $V$ gives the bound.
+\end{proof}
+
+\begin{lemma}[Interval order]\label{lem:segments}
+Take all nonempty integer intervals $[i,j]$ in $\{0,\ldots,n-1\}$
+in reverse inclusion order, and adjoin a new least element $r$.
+The resulting meet-semilattice satisfies \eqref{eq:breadth}. It has
+$1+\binom{n+1}2$ vertices. The set consisting of $r$ and all singleton
+intervals has size $n+1$.
+\end{lemma}
+\begin{proof}
+An interval is determined by its endpoints. Sending it to the unordered
+pair of endpoints is a bijection, inverted by sorting.
+The singleton labels are distinct and different from $r$.
+For intervals the meet is the interval hull, with left endpoint the
+minimum of the left endpoints and right endpoint the maximum of the
+right endpoints. The extrema of any triple are attained by at most two
+members, which gives \eqref{eq:breadth}. A triple containing $r$
+has meet $r$, as does any of its pairs containing $r$.
+\end{proof}
+
+\begin{lemma}[Interval covers and origins]\label{lem:hull}
+In the interval order, weight one at every interval and zero at $r$
+satisfies the TOM origin restrictions with gap one. The root and
+singleton intervals form a base.
+\end{lemma}
+\begin{proof}
+By the endpoint order of Lemma~\ref{lem:segments},
+a cover between intervals deletes one point from the left or right
+end. Indeed if more points are missing one can undo a single deletion
+to obtain an intermediate interval. Thus every nonsingleton has two
+children. The full interval, when present, has sole parent $r$.
+Each other interval can be extended by one point on one or both sides.
+These extensions are exactly its parents and have weight one.
+The empty chain leaves just the root.
+\end{proof}
+
+\begin{theorem}[Sharp size and failure of the linear estimate]\label{thm:sharp}
+For every $m\ge1$ a TOM network attains $1+\binom m2$ vertices.
+In particular, for $m=7$ a TOM network with $22$ vertices exceeds
+$3m-2=19$.
+\end{theorem}
+\begin{proof}
+Lemmas~\ref{lem:segments} and~\ref{lem:hull} give a qualifying example
+at the upper bound with $n=m-1$. For $n=6$ the displayed values
+follow by substitution.
+\end{proof}
+
+The suppression step in subcase (2a) of the proof of Lemma~5.11
+of~\cite{willson} illustrates the difficulty. In the example on
+$\{0,\ldots,5\}$ delete $[3,3]$ and its parents $[2,3],[3,4]$.
+Redirecting each incoming arc of $[2,3]$ to its surviving child creates
+an arc $[1,3]\to[2,2]$ while $[1,3]\to[1,2]\to[2,2]$ survives.
+That arc violates properness.
+
+\section{Implementation}
+
+A class can be represented by a dense integer index. Start with all pairs
+in a single class. Scan one observed column $c$ at a time, assigning
+a distinct new number to each distinct combination of the old number
+and the bit $T(P,c)$.
+
+\begin{lemma}[Signature refinement]\label{lem:codes}
+If class numbers encode equality of signatures restricted to $S$,
+then one such update encodes equality on $S\cup\{c\}$. On completion
+they encode signature equality.
+\end{lemma}
+\begin{proof}
+Updated numbers agree exactly when the previous numbers and the
+new bits both agree. This is equality of all bits in the enlarged set.
+For the full label set the condition is the definition of signature
+equality.
+\end{proof}
+
+\paragraph{Reconstruction procedure.}
+Compute \eqref{eq:G}. Use the refinement above and retain the
+first pair in each class as its representative. Read the observed
+vertices from diagonal classes. For each nonroot class with representative
+$(a,b)$ consider the pairs $(x,c)$ of \eqref{eq:list}. Class numbers
+test identity, and \eqref{eq:test} on the two endpoints of another
+representative tests ancestry. Keep only strict ancestors.
+Select a class of maximum representative height, exclude all its
+ancestors including itself, then select a maximum of the remainder
+if it is nonempty. Output arcs from the selected parents. Use their
+witness pairs to estimate weights by Theorem~\ref{thm:error}.
+
+Under the promise, Theorem~\ref{thm:radius} makes all class and order
+comparisons exact. Lemmas~\ref{lem:arbitrary}, \ref{lem:scans}
+and~\ref{lem:short} justify the selections because $3\eps<\lambda$.
+For a regular vertex the second list is empty. For a hybrid it contains
+the other parent and no strict ancestor outside that parent's downset.
+
+\paragraph{Cost.}
+Each of $m$ columns visits $m^2$ ordered pairs. A direct array
+indexed by twice the previous number plus the bit uses at most
+$2m^2$ slots and can be reused for each column.
+There are $O(m^2)$ classes by Lemma~\ref{lem:count}, each with
+at most $2m$ list entries and a constant number of linear scans.
+The operation count is $O(m^3)$ and storage is $O(m^2)$ in a model
+with unit arithmetic, comparisons and indexed access. An order entry
+is available on demand in constant time. Explicitly printing the
+entire order matrix would require quadratic space in $|V|$.
+Exact rational bit costs and the cost of serializing labels are separate.
+
+\paragraph{Formal scope.}
+The Lean library expresses TOM networks as finite ancestry orders.
+It proves the numbered results, including the finite counterexamples,
+the comparison rules and the parent selection arguments.
+The correspondence of the graphical presentation to this order model,
+the operation count and the Python implementation are separate from
+the Lean statements. The reference implementation uses rational arithmetic.
+It assumes a valid base and an error bound. For arbitrary noisy data
+it may reject an inconsistency or produce an uncertified graph.
+An unobserved root, missing base vertices and fitting the nearest
+admissible network are outside this guarantee.
+
+\begin{thebibliography}{9}
+\bibitem{willson}
+S.~J.~Willson.
+Unique reconstruction of tree-like phylogenetic networks from distances
+between leaves.
+\emph{Bulletin of Mathematical Biology} 68 (2006), 919--944.
+\href{https://doi.org/10.1007/s11538-005-9044-x}{doi:10.1007/s11538-005-9044-x}.
+\end{thebibliography}
+\end{document}

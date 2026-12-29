@@ -1,0 +1,29 @@
+import MSTCertificates
+
+#print axioms MSTCertificates.Tree.open_walk
+#print axioms MSTCertificates.mst_endpoint_bound
+#print axioms MSTCertificates.mst_diameter_bound
+#print axioms MSTCertificates.mst_star_upper
+#print axioms MSTCertificates.certified_ratio
+#print axioms MSTCertificates.ratio_improves_prior
+#print axioms MSTCertificates.ratio_strict_iff
+#print axioms MSTCertificates.mst_is_optimal_of_diameter
+#print axioms MSTCertificates.endpoint_path_certificate
+#print axioms MSTCertificates.star_distance_law
+#print axioms MSTCertificates.sharp_star_diameter
+#print axioms MSTCertificates.sharp_star_mst
+#print axioms MSTCertificates.sharp_star_optimum
+#print axioms MSTCertificates.sharp_parameters
+#print axioms MSTCertificates.mst_isometric_image
+#print axioms MSTCertificates.diameter_isometric_image
+#print axioms MSTCertificates.edit_distance_law
+#print axioms MSTCertificates.editNat_empty
+#print axioms MSTCertificates.homopolymer_distance
+#print axioms MSTCertificates.homopolymer_isometry
+#print axioms MSTCertificates.homopolymer_mst
+#print axioms MSTCertificates.homopolymer_diameter
+#print axioms MSTCertificates.homopolymer_optimum
+#print axioms MSTCertificates.split_certificate_bound
+#print axioms MSTCertificates.split_diameter_certificate
+#print axioms MSTCertificates.exact_cut_lower_bound
+#print axioms MSTCertificates.exact_cut_realization

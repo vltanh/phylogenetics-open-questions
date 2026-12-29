@@ -1,0 +1,336 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,geometry}
+\usepackage[hidelinks]{hyperref}
+\geometry{margin=1in}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\title{Probabilistic parameterization of BLAST-style local scores\\
+Exact normalization for ordered affine hits}
+\author{Formal Phylogenetics research draft}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Eddy's 2008 discussion proposes applying BLAST heuristics to profile
+HMMs and adding probabilistic transitions to Smith--Waterman-style
+search. We identify the published profile-HMM implementation and give
+a generative construction for the reverse direction. With specified
+independent geometric lengths and independent residue backgrounds,
+we find a sharp criterion for when affine local scores are path
+log-likelihood ratios up to one global additive constant. The
+construction handles one local hit or any number of marked,
+ordered, nonoverlapping hits, with one additional parameter per hit.
+At fixed lengths, a finite normalization works for every positive
+affine weighting and uses the same quadratic-time recursion as
+the alignment scores.
+\end{abstract}
+
+\section{What the published software implements}
+
+The discussion on p.~11 of Eddy~\cite{eddy08} proposes using BLAST's
+acceleration ideas in profile-HMM search, and adding transition
+parameters to traditional aligners so they can work with a generative
+local model. The model in Fig.~1B includes background emissions
+before, between and after aligned regions, and the Methods describe
+a separate null model. We study when a probabilistic parameterization
+also preserves all marked path scores up to one additive constant.
+
+Johnson, Eddy and Portugaly~\cite{johnson} implemented the first
+direction. In Methods, subsection \emph{HMMERHEAD}, they derive
+high-scoring four-residue words from profile match emission log
+odds and locate their instances with a deterministic finite
+automaton. They use ungapped extension until a fixed drop from
+the best score, require two qualifying extended hits, run gapped
+Viterbi in a candidate region and then apply full Viterbi or Forward.
+This adapts the seed, ungapped extension and gapped extension
+steps described in the BLAST paper~\cite{blast}. The two-hit rules
+themselves differ. Their benchmark reports sixfold and twentyfold
+speedups over HMMER 2.5.1 Viterbi and Forward, respectively, with
+reduced sensitivity on that benchmark. Earlier work by Sun and
+Buhler~\cite{patterns} designed sequence patterns directly from a
+profile HMM for use as pre-filters. The later HMMER3 method in
+Eddy~\cite{eddy11}, Fig.~1 and its following text, computes an
+analogous multi-segment ungapped score by dynamic programming and
+explicitly bypasses the word-hit and hit-extension steps. HMMER3
+also implements \emph{phmmer} and \emph{jackhmmer} for protein
+searches like \emph{blastp} and \emph{psiblast}, building a
+single-sequence profile from a substitution matrix and gap
+probabilities (Discussion).
+
+The reverse direction has substantial prior work. Rivas and
+Eddy~\cite{rivas}, in \emph{A time-dependent parameterization for
+BLAST}, give reversible evolutionary gap parameters and describe
+their mapping to context-independent BLAST gaps as approximate.
+Frith~\cite{frith}, Secs.~5--6, relates local affine scores to
+generative models for a single segment and distinguishes topologies
+that agree in Viterbi scoring and differ in Forward scoring.
+Section~7.5 distinguishes the reported probability ratio from
+a likelihood ratio using an independent unrelated-sequences model.
+Frith and Kawaguchi~\cite{last}, Appendices A--B, use a cost per
+segment in a split-alignment score. They permit more general
+rearrangements and discuss a generative model for segment sets on
+one sequence. Frith~\cite{frith}, Sec.~7.3, describes the general
+set-of-alignments approach as having no clear generative
+correspondence. Our statements specify a paired background law
+in advance and address ordered, collinear hits on both strings.
+BLAST's gapped E-values and composition-dependent
+adjustments~\cite{blast,composition} involve distinct statistical
+calculations.
+
+\section{Scores and a prescribed null}
+
+Fix finite alphabets, strictly positive residue probability
+vectors $p,q$, and length continuations $\alpha,\eta\in(0,1)$.
+Under the null, draw two independent words $x,y$, each with iid
+letters and independently geometric length on $\{0,1,\ldots\}$:
+\begin{equation}
+ R(x,y)=(1-\alpha)(1-\eta)
+ \prod_{a\in x}\alpha p_a\prod_{b\in y}\eta q_b .
+ \label{eq:null}
+\end{equation}
+With odds base $u>1$, a match emitting $(a,b)$ has weight
+$w_{ab}=u^{s_{ab}}>0$. A gap run emitting $k\geq1$ residues of
+one word has weight $o_X e_X^{k-1}$, or $o_Y e_Y^{k-1}$ for
+the other. Thus $o_X$ includes the first extension if using a
+gap cost of the form opening plus $k$ times extension. We require
+all four gap weights positive. Ordinary nonnegative gap costs
+give $e_X,e_Y\leq1$, though the results allow larger weights
+when the relevant series converge.
+
+A core is a marked gapped local alignment whose first and last
+operations are matches. Between successive matches there is
+either no gap, one $X$ run, or one $Y$ run. An optional canonical
+topology also permits one $X$ run followed by one $Y$ run. These
+choices specify the possible paths for summing weights.
+Each core consumes a contiguous part of each word. A configuration
+$h$ is an ordered list of cores with marked starts and operation
+lists, advancing without overlaps in both words. The two modes
+allow at most one core or arbitrarily many cores. Background
+spacers before, between or after cores contain any number of
+residues of each word. Adjacent cores are allowed, and their
+boundary is part of $h$. There is one annotation with zero cores.
+
+Put $W(x,y,h)=\theta^{|h|}$ times the product of the match and gap
+weights in all cores, with $\theta>0$. Its logarithm to base $u$
+is an affine local score with an additional score $\log_u\theta$
+per core. For example $\theta=1$ and at most one core gives the
+Smith--Waterman score over this path topology, including score
+zero when no positive core exists. A score-preserving
+parameterization for this null is a normalized joint law $H(x,y,h)$
+such that, for one finite constant $Z>0$,
+\begin{equation}
+ \frac{H(x,y,h)}{R(x,y)}=\frac{W(x,y,h)}{Z}.
+ \label{eq:odds}
+\end{equation}
+This equality specifies both the Viterbi path score and the
+Forward score. The Forward ratio has expectation one under the
+specified null, since $H$ is normalized.
+
+\section{When one global score offset suffices}
+
+Set $B=1/[(1-\alpha)(1-\eta)]$, the unnormalized mass of a
+background spacer. For the core define the weighted one-match
+mass $r=\alpha\eta\sum_{a,b}p_aq_bw_{ab}$ and weighted extension
+factors $b_X=\alpha e_X$, $b_Y=\eta e_Y$. When $b_X,b_Y<1$ the
+masses of positive gap runs are
+\[
+ g_X=\frac{\alpha o_X}{1-b_X},\qquad
+ g_Y=\frac{\eta o_Y}{1-b_Y}.
+\]
+Let $D=1+g_X+g_Y$ in the topology without switching, and
+$D=(1+g_X)(1+g_Y)$ in the canonical ordered topology.
+
+\begin{theorem}\label{thm:global}
+For zero or one core, \eqref{eq:odds} holds for a normalized
+generative pair model exactly when $b_X,b_Y<1$ and $rD<1$.
+Put $K=r/(1-rD)$ and $v=\theta B K$. Then $Z=1+v$.
+With any number of cores the additional necessary and
+sufficient condition is $v<1$, and $Z=1/(1-v)$.
+\end{theorem}
+\begin{proof}
+Consider the mass of each marked alignment before including the
+factor $B^{-1}$ in \eqref{eq:null}. Its background spacers have
+mass $B$ each. A positive gap run series diverges if its extension
+factor is at least one, and this run can occur between two
+positive-mass matches. If both run series converge, the mass of
+a core with $m\geq1$ matches is $r(rD)^{m-1}$. This gives $K$ for
+$rD<1$ and diverges otherwise. The decomposition is unique, since
+each pair of consecutive matches determines the included gap block.
+Likewise the starting positions and endpoints of all cores determine
+the $k+1$ spacers before, between and after $k$ cores. The
+sum of marked masses for any $k\geq0$ is
+$B^{-1} B^{k+1}K^k\theta^k=v^k$. Summing $k=0,1$ or over all
+nonnegative integers gives the normalizers. Divergence of any
+relevant series prevents normalization by a finite positive
+constant in Eq.~\eqref{eq:odds}.
+
+To generate the model when the mass is finite, draw the count
+$k$ with probability $v^k/Z$ over the permitted counts.
+For arbitrarily many hits this is a geometric law. Independently
+draw $k+1$ background spacers from $R$ and $k$ cores from the
+normalized core law. A core starts with a match drawn with
+probabilities $\alpha\eta p_aq_bw_{ab}/r$. After each match
+terminate the core with probability $1-rD$. The other choices
+are to emit the next match directly, after an $X$ or $Y$ run,
+or after both runs if allowed. The probabilities of these choices
+are $r$, $rg_X$, $rg_Y$, and $rg_Xg_Y$ in the ordered topology.
+Each chosen gap run length independently has the shifted geometric
+law with continuation $b_X$ or $b_Y$, and its residues are iid
+from its background. Draw the next match from the same emission
+law. With probability one all lengths, core sizes and counts
+are finite. The generator can use finitely many pair-HMM states,
+since it needs to remember only the spacer or core phase and,
+in single-hit mode, whether the core has been used. Multiplication
+of the component probabilities gives \eqref{eq:odds} on every
+pair of words and every marked path.
+\end{proof}
+
+\begin{corollary}\label{cor:correction}
+Fix a null, a base $u>1$ and finite gap masses.
+Subtracting $c$ from every substitution score makes the
+single-core parameterization possible exactly for
+$c>\log_u(rD)$. The multi-core parameterization is possible
+exactly for $c>\log_u(r(D+\theta B))$.
+\end{corollary}
+\begin{proof}
+The shift replaces $r$ by $r'=ru^{-c}$. The single-core condition
+is $r'D<1$. In the multi-core case the conditions of
+Theorem~\ref{thm:global} are equivalent to
+$r'D+\theta B r'<1$.
+\end{proof}
+
+Suppose the ungapped odds are normalized with
+$\sum p_aq_bw_{ab}=1$. If the gap weights are fixed and positive,
+then $rD>1$ or a gap series diverges for $\alpha,\eta$ sufficiently
+close to one. Thus treating the raw match and gap scores as
+likelihood ratios for a prescribed long-length background can fail,
+even with normalized ungapped weights. With the same weights
+and sufficiently small $\alpha,\eta>0$, both models exist.
+The core-count condition can be strictly stronger than the
+single-core condition. Take all match and gap weights equal to
+$1$ and $\alpha=\eta=1/2$. Without gap switching,
+$r=1/4$, $D=3$, $K=1$ and $B=4$. A single core is
+normalizable for every $\theta>0$, whereas unrestricted core
+count requires $\theta<1/4$.
+
+\section{Exact rescoring by finite dynamic programming}
+
+For fixed words $x,y$, index residues from $1$. Let $M_{ij}$
+be the total weight of annotated configurations ending at a
+match in the current core, omitting the factor $\theta$ for that
+core. Let $X_{ij},Y_{ij}$ have the same meaning with current
+last operation a gap, and put $P_{ij}=\sum_{k\leq i,l\leq j}M_{kl}$.
+Boundary entries on the axes are zero. In multi-core mode,
+\begin{align*}
+ M_{ij}&=w_{x_i y_j}
+ (1+\theta P_{i-1,j-1}+M_{i-1,j-1}+X_{i-1,j-1}+Y_{i-1,j-1}),\\
+ X_{ij}&=o_X M_{i-1,j}+e_X X_{i-1,j},\\
+ Y_{ij}&=o_Y M_{i,j-1}+e_Y Y_{i,j-1}
+      +\mathbf{1}_{\rm ordered}\,o_Y X_{i,j-1}.
+\end{align*}
+For single-core mode remove the term $\theta P_{i-1,j-1}$.
+The total $F(x,y)=\sum_h W(x,y,h)$ is $1+\theta P_{|x|,|y|}$.
+To obtain $V(x,y)=\max_h W(x,y,h)$, replace each disjoint sum
+by a maximum, and replace the rectangular cumulative sum by
+a rectangular cumulative maximum. The additive score corresponding
+to $V$ is the max-plus recurrence. The rectangular cumulative sum
+uses two adjacent entries minus their intersection. Both algorithms
+cost $O((|x|+1)(|y|+1))$ arithmetic operations and can use
+$O(|y|+1)$ working space.
+
+The recurrence follows from the last step. For a match starting
+a subsequent core the preceding annotated configuration can end
+at any matched position in its strict lower-left rectangle,
+as both positions of the new match must be unused. The
+rectangle counts all previous annotations that can be joined,
+each with the proper last-core factor. A match extending a core
+starts immediately after the preceding operation in that core.
+Gaps can only follow the start of a core. This implements the
+specified operation restrictions and each core starts and ends
+at a match.
+
+\begin{theorem}\label{thm:fixed}
+For any strictly positive scoring weights, fixed query $x$,
+and fixed target length $n$, let $Y$ have iid residues from $q$.
+There is a normalized conditional law for $Y$ and its annotation
+with path likelihood ratio $W(x,Y,h)/Z_{x,n}$ against the iid null,
+where $Z_{x,n}=\E[F(x,Y)]$. The normalizer is computed by the
+sum-product recursion with $w_{x_i y_j}$ replaced by
+$\sum_b q_b w_{x_i b}$. For fixed lengths of both words and iid
+residues from $p,q$, replace each match weight by
+$\sum_{a,b}p_aq_bw_{ab}$. In each case the best path score
+and the Forward likelihood ratio use the same normalizer.
+\end{theorem}
+\begin{proof}
+There are finitely many words and annotations at the prescribed
+lengths, and the zero-core term has weight one. Dividing the
+path weight times the null probability by its sum defines a
+probability law. In each marked path no target residue occurs
+in more than one match, even with multiple cores. The expectation
+of a product of match weights is thus the product of their
+expectations, while gap and core weights are constant. The same
+argument applies when both words are random. A generator
+conditioned on these lengths can use backward masses on the
+finite alignment graph: choose each outgoing edge with
+probability proportional to its mass times the suffix mass
+at its destination. The product telescopes to the normalized path
+mass.
+\end{proof}
+
+The finite construction applies even when the geometric
+normalizer diverges. It preserves optimal-alignment rankings
+within a group of targets of the same length and the same query.
+Ratios across different lengths require their own normalizers.
+A search can retain word hits and extensions to generate
+candidates and apply this score to the candidates. The reference
+program rescores subject IDs from BLAST tabular output using
+a user-supplied substitution matrix and background. The Forward
+ratio has mean one under the specified unscreened null, including
+at fixed query and target length. Conditioning on selection as a
+candidate changes the null and can change that mean. Native BLAST
+integration, seed sensitivity and E-value calibration for a
+screened database remain separate questions. The paired model
+advances both words on every core. Eddy's profile architecture
+can reuse the same query match states on successive domains of
+one target.
+
+\section*{Credit}
+Sean R. Eddy posed the two directions and developed the original
+local profile model. The-Anh Vu-Le directed the catalogue work.
+\begin{thebibliography}{99}
+\bibitem{eddy08} S. R. Eddy. A probabilistic model of local sequence
+alignment that simplifies statistical significance estimation.
+\emph{PLoS Comput. Biol.} 4 (2008), e1000069.
+\href{https://doi.org/10.1371/journal.pcbi.1000069}{DOI}.
+\bibitem{johnson} L. S. Johnson, S. R. Eddy, and E. Portugaly.
+Hidden Markov model speed heuristic and iterative HMM search procedure.
+\emph{BMC Bioinformatics} 11 (2010), 431.
+\href{https://doi.org/10.1186/1471-2105-11-431}{DOI}.
+\bibitem{blast} S. F. Altschul et al. Gapped BLAST and PSI-BLAST.
+\emph{Nucleic Acids Res.} 25 (1997), 3389--3402.
+\href{https://doi.org/10.1093/nar/25.17.3389}{DOI}.
+\bibitem{patterns} Y. Sun and J. Buhler. Designing patterns for
+profile HMM search. \emph{Bioinformatics} 23 (2007), e36--e43.
+\href{https://doi.org/10.1093/bioinformatics/btl323}{DOI}.
+\bibitem{eddy11} S. R. Eddy. Accelerated profile HMM searches.
+\emph{PLoS Comput. Biol.} 7 (2011), e1002195.
+\href{https://doi.org/10.1371/journal.pcbi.1002195}{DOI}.
+\bibitem{rivas} E. Rivas and S. R. Eddy. Parameterizing sequence
+alignment with an explicit evolutionary model.
+\emph{BMC Bioinformatics} 16 (2015), 406.
+\href{https://doi.org/10.1186/s12859-015-0832-5}{DOI}.
+\bibitem{frith} M. C. Frith. How sequence alignment scores
+correspond to probability models. \emph{Bioinformatics} 36 (2020),
+408--415. \href{https://doi.org/10.1093/bioinformatics/btz576}{DOI}.
+\bibitem{last} M. C. Frith and R. Kawaguchi. Split-alignment of
+genomes finds orthologies more accurately. \emph{Genome Biol.}
+16 (2015), 106. \href{https://doi.org/10.1186/s13059-015-0670-9}{DOI}.
+\bibitem{composition} A. A. Sch\"affer et al. Improving the accuracy
+of PSI-BLAST protein database searches with composition-based
+statistics and other refinements. \emph{Nucleic Acids Res.} 29
+(2001), 2994--3005. \href{https://doi.org/10.1093/nar/29.14.2994}{DOI}.
+\end{thebibliography}
+\end{document}
