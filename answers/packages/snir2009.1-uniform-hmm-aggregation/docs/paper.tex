@@ -1,0 +1,731 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,hmargin=24mm,vmargin=23mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype,tikz,needspace}
+\usetikzlibrary{arrows.meta,positioning}
+\setlength{\emergencystretch}{1.5em}
+\definecolor{ink}{RGB}{26,66,98}
+\definecolor{rust}{RGB}{158,70,32}
+\definecolor{teal}{RGB}{0,112,109}
+\usepackage[colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\Ess}{\operatorname{Ess}}
+\newcommand{\Per}{\operatorname{Per}}
+\newcommand{\mass}[1]{\left|#1\right|_1}
+\newcommand{\beam}[1]{B_{#1}}
+\newcommand{\Jukes}{Jukes\textendash{}Cantor}
+\title{Certified beam search and exact state aggregation for NET-HMMs}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Repeated likelihood evaluations make horizontal gene transfer models expensive to fit.
+We keep a beam of hidden states and charge each discarded prefix mass against
+bounds on the remaining column likelihoods. This gives a deterministic interval
+for a network's full sequence likelihood, a test for accepting a parameter move,
+a bound on posterior errors and a certificate for the most likely path.
+With width $b$ and $r$ transfer bits the beam visits at most $b(r+1)$ destinations
+per site under single-bit transitions. A temporal network example exhibits a
+certified transition update and path without visiting every state.
+For exact compression throughout fitting we classify the partitions
+compatible with independently variable switching rates and give a label-pairing
+algorithm for the coarsest symmetric quotient. A stacked reticulation
+shows why equality of displayed trees alone can fail.
+\end{abstract}
+
+\section{The computational question}
+
+Snir and Tuller~\cite[pp.~629\textendash{}633, 637, 641]{ST} ask for more
+efficient optimization heuristics for their network hidden Markov model
+(NET-HMM). Their algorithm alternates transition fitting with hill climbing
+over network parameters and considers adding transfer edges. Each proposed
+change can require repeated forward and backward passes.
+The catalogue separates this design question (\texttt{snir2009.1}) from the
+empirical study of transfer lengths on large data sets (\texttt{snir2009.2}).
+
+Let $X$ be a finite hidden state space. A state specifies a weighted tree for
+emitting an alignment column. The tree inherits edge lengths from the network,
+with instantaneous transfers and lengths added on suppressing unary vertices.
+Write $p$ for an initial probability law, $T_i$ for a row-stochastic
+transition and $e_i(y)$ for the likelihood of the observed column in state $y$.
+The sequence likelihood for $n\geq1$ is
+\begin{equation}\label{eq:source}
+ L=\sum_{x_1,\ldots,x_n}p(x_1)e_1(x_1)
+         \prod_{i=2}^n T_i(x_{i-1},x_i)e_i(x_i).
+\end{equation}
+The first emission, absent from the printed product in~\cite[Eq.~(2)]{ST},
+is required by the column model and the forward calculation in Eq.~(3).
+For one column the formula reduces to a mixture of emissions.
+Maximizing a single summand instead gives the decoding objective.
+
+With $r$ binary choices there can be $2^r$ states. The dense pass quoted
+in~\cite[p.~637]{ST} costs $O(n4^r)$. Their Fig.~3(b) already suggests
+sparsity, since only staying and single-bit changes are allowed there.
+Enumerating those successors costs $O(n(r+1)2^r)$ updates on the full cube,
+before calculating emissions.
+Our heuristic limits the number of \emph{sources} expanded at each step.
+It handles general sparse rows, including rates fitted separately for each
+source and chains specified directly on a collection of distinct trees.
+
+Pruning and bounds for HMM search have a large literature. For instance,
+SPIRAL~\cite{FSK} screens models for a maximum-path objective.
+Here we keep sums over paths ending at each retained state and bound
+the likelihood lost at the first discarded prefix. This supports comparisons
+of fitted models under the path \emph{sum}. The same cuts can accelerate
+decoding. Exact reduction uses HMM lumping~\cite{WMB}, with product
+symmetries related to~\cite{DD}. We distinguish a partition valid through a
+rate fit from one valid only for a particular matrix.
+
+\section{A likelihood interval from a sparse forward pass}
+
+A site $a$ consists of $T_a,e_a$, a set $A_a$ of retained \emph{sources}
+and constants $0\leq l_a\leq e_a(y)\leq u_a$ for all $y$. The state law,
+emissions and bounds can be real. Taking $T_1$ to be the identity implements
+\eqref{eq:source}. The formal recurrence allows a transition before every
+emission. For a nonnegative vector $p$ put
+\[
+ \mass p=\sum_x p(x),\qquad
+ (F_ap)(y)=e_a(y)\sum_x p(x)T_a(x,y).
+\]
+Let $R$ be the remaining list of sites. Write $aR$ for prepending $a$,
+$C_c(R)=\prod_{a\in R}c_a$ for a product over occurrences, and define
+$L(\emptyset,p)=\mass p$, $L(aR,p)=L(R,F_ap)$.
+
+\begin{lemma}[Suffix envelope]\label{lem:suffix}
+The total after one step lies between $\mass p\,l_a$ and $\mass p\,u_a$.
+The score is additive in its starting vector and
+\[
+ \mass p\,C_l(R)\leq L(R,p)\leq\mass p\,C_u(R).
+\]
+\end{lemma}
+\begin{proof}
+Summing $\sum_x p(x)T_a(x,y)$ over $y$ gives $\mass p$.
+Multiplying by the lower or upper emission bound yields the one-step
+inequalities. The new vector is nonnegative, so induction gives the
+suffix bounds. Additivity follows by induction from linearity of $F_a$.
+\end{proof}
+
+Restrict $p$ to $A_a$, setting the other entries to zero, and denote
+the result by $p_A$. The discarded mass is $d=\mass p-\mass{p_A}$.
+Use the same masks for all envelope choices and define
+\begin{equation}\label{eq:estimate}
+ \beam c(\emptyset,p)=\mass p,\qquad
+ \beam c(aR,p)=d\,C_c(aR)+\beam c(R,F_ap_A).
+\end{equation}
+Compute $C_l,C_u$ backwards once. The forward pass starts with the
+known total mass and the selected initial entries. Each later cut uses
+a vector supported on the previous frontier. Keep its $b$ largest entries,
+breaking ties by a fixed state order. Any choice of sets gives the guarantee,
+including masks determined by the observed data. The discarded term includes
+the current site's emission because the cut precedes its transition.
+
+\begin{theorem}[Likelihood certificate]\label{thm:interval}
+Put $D=\beam l(R,p)$ and $U=\beam u(R,p)$. Then $D\leq L(R,p)\leq U$.
+If every mask is $X$, then $\beam c(R,p)=L(R,p)$ for every $c$.
+\end{theorem}
+\begin{proof}
+At a cut decompose $p=(p-p_A)+p_A$. Lemma~\ref{lem:suffix} splits the
+exact score into the scores from these vectors and bounds the first by
+$d\,C_l(aR)$ and $d\,C_u(aR)$. Apply induction to the second after advancing
+$p_A$. At the empty list the inequalities are equalities.
+Full masks give $d=0$ and reproduce the exact recursion.
+\end{proof}
+
+\begin{theorem}[Comparing fitted candidates]\label{thm:search}
+A candidate $j$ with $D_j>U_i$ strictly improves on $i$.
+Given a finite nonempty menu of fitted candidates, possibly on different
+hidden spaces, a maximizer $w$ of $D$ exists and for every candidate $j$
+\[
+ L_j-L_w\leq U_j-D_w\leq U_j-D_j .
+\]
+\end{theorem}
+\begin{proof}
+By Theorem~\ref{thm:interval}, $L_i\leq U_i<D_j\leq L_j$ in the strict test.
+Choose a maximum in the finite lower-score list. Subtract the lower
+bound for $w$ from the upper bound for $j$, then use $D_w\geq D_j$.
+\end{proof}
+
+\paragraph{Search rule.}
+Compare the incumbent with fitted proposals for transition rows, edge
+lengths, transfer locations or new edges. Choose $w$ by the preceding theorem
+and return the additive regret bound
+$\max(\{0\}\cup\{U_j-D_w:j\ne w\})$. Zero certifies a maximizer,
+allowing ties. If the bound is too large, double the width for each
+unresolved candidate whose upper score reaches $D_w$ and whose width
+is below its state count. Recompute the winner and test all bounds again.
+A width cap permits early termination with a quantified gap.
+Without a cap, unresolved passes increase some width until the menu
+is settled, since a full pass is exact. This requires access to the
+entire law at full width. A larger beam can choose different prefixes,
+so monotonicity of successive estimates is unnecessary.
+
+\begin{proposition}[Sparse frontier]\label{prop:sparse}
+Let $N(x)$ contain every nonzero successor of $x$, with $|N(x)|\leq d$ on $A$.
+Then
+\[
+ (F_ap_A)(y)=e_a(y)\sum_{x\in A}p(x)T_a(x,y),\qquad
+ \operatorname{supp}(F_ap_A)\subseteq\bigcup_{x\in A}N(x).
+\]
+The union has size at most $|A|d$. For the single-bit cube one may take
+$d=r+1$.
+\end{proposition}
+\begin{proof}
+Every term outside $A$ vanishes, as does every retained term for a
+destination outside the union. Sum the neighborhood sizes. The image of
+the $r$ bits under the flip map has at most $r$ elements, to which we add
+the source itself.
+\end{proof}
+
+\paragraph{Cost model.}
+With sparse successor lists, unit-cost state operations and a seed of
+at most $b$ initial masses, a pass expands $O(nbd)$ arcs and requests at
+most $nbd$ site-state emissions. The reference code uses dictionaries and
+sorts frontiers to choose the next beam, adding $O(nbd\log(2+bd))$
+comparisons with expected constant-time dictionary access.
+Scores alone can stream the forward vectors. Saved layers for decoding
+and posterior counts take $O(nbd)$ entries.
+These bounds separate the costs of constructing proposals, seeding, providing
+valid envelopes, computing an emission, and exact arithmetic. Reading an
+explicit exponential parameter table can itself be expensive. An implicit
+prior can supply any $b$ entries, since its total is one. With diffuse laws
+and loose envelopes the gap may be large. The heuristic trades width for
+information and can require a full pass for an exact decision.
+
+\section{Decoding and posterior transition updates}
+
+A path consists of the source before the first transition and a destination
+for each site. Its weight is the initial source mass times the product
+of the transition and emission factors. For an identity first transition
+one can suppress the repeated initial state. Call a path retained if every
+source lies in the corresponding mask. Let $K=\beam 0(R,p)$, using zero
+at each site.
+
+\begin{proposition}[Path sums]\label{prop:paths}
+The lists of destinations have length $|R|$. Summing path weights over all
+sources and such lists gives $L$. Summing over the retained paths gives $K$.
+\end{proposition}
+\begin{proof}
+Generate lists by prepending a state to each shorter list, starting at
+the empty list. Different first entries give disjoint families and the
+construction generates exactly the desired length. For a fixed first
+destination $y$, group the weights by initial source $x$.
+The remaining product is common to the group, so summing over $x$ uses
+$F_ap$ as the next starting vector. For retained paths it uses $F_ap_A$
+instead. Induct on the remaining list, observing that the zero charge
+in~\eqref{eq:estimate} vanishes at each cut.
+\end{proof}
+
+\begin{theorem}[Decoding certificate]\label{thm:decode}
+We have $K\leq L$. Each discarded path has weight at most $L-K$.
+If a heaviest retained path has weight at least $U-K$, it maximizes
+the weight over all paths.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:suffix} the exact score splits at the first cut as
+a nonnegative discarded contribution and the score advanced from $p_A$.
+Induction gives $K\leq L$. Any single path costs at most the exact score
+from its starting vector, since each chosen predecessor term is bounded
+by the whole forward sum and suffix weights are monotone in that vector.
+If the initial source is discarded, the path therefore costs at most
+the discarded contribution. Otherwise its first step is bounded by
+$F_ap_A$ and induction bounds the rejected suffix by the remaining loss.
+Thus each excluded weight is at most $L-K$, hence at most $U-K$ by
+Theorem~\ref{thm:interval}. Compare with the retained maximum.
+\end{proof}
+
+Use ordinary Viterbi maxima and backpointers on the saved allowed arcs.
+The masks here come from forward sums. A maximum-path beam choosing its
+own masks would require certificates for those masks.
+
+\begin{theorem}[Posterior certificate]\label{thm:posterior}
+Let $g$ on paths take values in $[0,1]$. Write $A$ and $B$ for the sums
+of weight times $g$ on retained and all paths, respectively. Then
+$0\leq A\leq K$, $0\leq B-A\leq L-K$, and for $K>0$,
+\[
+ \left|\frac{B}{L}-\frac{A}{K}\right|\leq\frac{U-K}{U}.
+\]
+\end{theorem}
+\begin{proof}
+By Proposition~\ref{prop:paths} the first inequalities follow termwise
+by separating retained and discarded paths. Theorem~\ref{thm:decode}
+and Theorem~\ref{thm:interval} give $0<K\leq L\leq U$.
+In $B/L-A/K=(B-A)/L-A(L-K)/(LK)$ both terms being subtracted
+lie in $[0,(L-K)/L]$. Their difference has magnitude at most
+$(L-K)/L\leq(U-K)/U$.
+\end{proof}
+
+\paragraph{Transition proposal.}
+Save each retained forward source mass $p_i(x)$ and arc weight
+$k_i(x,y)=T_i(x,y)e_i(y)$. Start suffixes at one after the last site.
+Compute $\beta_i(x)=\sum_y k_i(x,y)\beta_{i+1}(y)$ on retained sources
+and put zero elsewhere. For $K>0$ and a homogeneous transition fit,
+the restricted posterior count of $x\to y$ is
+\[
+ \widehat N_{xy}=\frac{1}{K}
+  \sum_{i=2}^n p_i(x)k_i(x,y)\beta_{i+1}(y)
+\]
+with zero contribution from absent arcs. This is the path sum split at the
+arc. For $n>1$, dividing each count by $n-1$ gives the posterior mean of
+a bounded statistic, covered by Theorem~\ref{thm:posterior}.
+For a current row $T(x,\cdot)$, normalize
+$\widehat N_{xy}+\lambda T(x,y)$ across allowed destinations with
+$\lambda>0$. Untouched rows persist. Score the proposed parameters afresh
+and apply Theorem~\ref{thm:search} to accept a certified gain.
+There is no division by an unobserved row count and no assumption that an
+approximate expectation step automatically increases the full likelihood.
+
+\section{Emission bounds for transfer networks}
+
+A normalized column probability always lies in $[0,1]$. Smaller envelopes
+are particularly useful when the retained likelihood is small.
+
+\begin{proposition}[Conditional factors]\label{prop:mixture}
+Suppose $e=\sum_z w_z\prod_j f_j(z)$ with nonnegative weights of sum
+one and $0\leq l_j\leq f_j(z)\leq u_j$. Then
+$\prod_j l_j\leq e\leq\prod_j u_j$.
+\end{proposition}
+\begin{proof}
+Multiply the bounds one factor at a time, then average with weights $w_z$.
+\end{proof}
+
+For a weighted display, condition on the internal letters. With a normalized
+root distribution the internal assignments have total probability one.
+Each terminal segment of a \Jukes{} tree with fidelity $\rho$ has a
+conditional entry between $(1-\rho)/4$ and $(1+3\rho)/4$. A common upper
+bound on the fidelity of a terminal segment across displays thus gives
+both bounds. We can condition at the parent of an unsuppressed segment.
+Combining longer segments is unnecessary.
+
+\paragraph{Local transfer components.}
+Consider a binary backbone with a local subtree at each tip $j$.
+The conditional emission there is $m_j(b,s)\geq0$ given the tip state $s$
+and the local choice $b\in\{0,1\}$. Fixed tips use identical options.
+For arbitrary tip messages $f$ let $P_f(T,s)$ at a tip equal $f_j(s)$
+and at a join with child trees $H,J$ and nonnegative channels $A,B$ equal
+\[
+ \Big(\sum_t A(s,t)P_f(H,t)\Big)
+ \Big(\sum_t B(s,t)P_f(J,t)\Big).
+\]
+Set $R_T(f)=\sum_s w_s P_f(T,s)$ for root weights $w_s\geq0$.
+
+\begin{theorem}[Backbone envelope]\label{thm:backbone}
+If $0\leq f\leq g$ pointwise, then $0\leq P_f(T,s)\leq P_g(T,s)$.
+Let $m^-,m^+$ take componentwise minima and maxima over the local
+choice and put $m^x_j(s)=m_j(x_j,s)$. Then for every switching $x$,
+\[
+ R_T(m^-)\leq R_T(m^x)\leq R_T(m^+).
+\]
+\end{theorem}
+\begin{proof}
+Induct from the tip inequalities. Each channel preserves nonnegativity and
+order by summation. The product of the resulting nonnegative terms preserves
+order as well. Average at the root, applying this argument first to
+$m^-\leq m^x$ and then to $m^x\leq m^+$.
+\end{proof}
+
+The minimizing choices at different ancestral letters can disagree.
+Thus the envelopes need not be attainable. Computing them takes ordinary
+tree pruning on the backbone with the extremal local messages.
+No independence of transfer choices in the hidden chain is required.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=.70cm,thick,draw=ink,
+  vertex/.style={circle,fill=ink,inner sep=1.6pt},every node/.style={font=\small}]
+ \begin{scope}
+  \coordinate (r) at (0,0);
+  \coordinate (a) at (1,-1);
+  \coordinate (d) at (-1,-2);
+  \coordinate (h) at (.4,-2);
+  \draw (r)--(d)--(-1,-4) node[below] {$x$};
+  \draw (r)--(a)--(h)--(.4,-4) node[below] {$z$};
+  \draw (a)--(1.7,-4) node[below] {$y$};
+  \draw[rust,very thick,-{Stealth}] (d)--(h);
+  \foreach \p in {r,a,d,h}{\node[vertex] at (\p) {};}
+  \node[above] at (r) {Local transfer};
+  \node[left] at (d) {$t$};
+  \node[right] at (a) {$1$};
+ \end{scope}
+ \begin{scope}[xshift=4.4cm]
+  \draw (0,0)--(-1,-4) node[below] {$x$};
+  \draw (0,0)--(.8,-1)--(.1,-4) node[below] {$z$};
+  \draw (.8,-1)--(1.5,-4) node[below] {$y$};
+  \node[vertex] at (0,0) {};
+  \node[vertex] at (.8,-1) {};
+  \node[above] at (0,0) {Bit zero};
+ \end{scope}
+ \begin{scope}[xshift=8.8cm]
+  \draw (0,0)--(-.6,-2)--(-1.3,-4) node[below] {$x$};
+  \draw (-.6,-2)--(.1,-4) node[below] {$z$};
+  \draw (0,0)--(1.4,-4) node[below] {$y$};
+  \node[vertex] at (0,0) {};
+  \node[vertex] at (-.6,-2) {};
+  \node[above] at (0,0) {Bit one};
+ \end{scope}
+\end{tikzpicture}
+\caption{The local tree has root time zero, a branch at time one and
+leaves at time four. The horizontal arc joins contemporary points at
+$t\in\{2,3\}$. The drawings use $t=2$.}
+\end{figure}
+
+\paragraph{Reproducible optimization example.}
+The script \texttt{checks/mosaic.py} uses a backbone on twelve ordered
+triples of leaves $(x,y,z)$. Join adjacent roots with unit edges in rounds,
+carrying an odd final root through a unit edge and suppressing unary nodes.
+Attach the local networks in the figure, initially allowing a transfer in
+every triple except the last. Each active bit gives distinct topologies.
+The root is uniform and a duration $k$ has \Jukes{} fidelity $f^k$ with
+$f=4/5$. Each row of the substitution channel has diagonal entry
+$(1+3f^k)/4$ and off-diagonal entries $(1-f^k)/4$. Initially $t=2$.
+Take three columns with \texttt{ACC} at all triples, followed by six
+columns changing just the first triple to \texttt{ACA}.
+The prior places mass $1-10^{-4}$ at the zero code plus $10^{-4}$ times
+the uniform law. From code $x$ the probability of flipping bit $j$ is
+$(1+x_j)/(200r)$ and all remaining mass stays.
+
+Use a beam of width two seeded by the first codes in numeric order.
+Compare the incumbent with changing $f$ to $2/5$, moving the transfer
+points to time three, inserting the last transfer, and the transition
+proposal with $\lambda=1/100$. The insertion uses the same prior and
+rate formulas at its own dimension. Exact rational evaluation certifies
+the transition proposal as a maximizer over this menu. It certifies the
+path of zero codes followed by codes with just the first bit set, with
+the change at the first \texttt{ACA}. The bound on errors of posterior
+event probabilities is below $0.008$. The script reports site-state
+requests and the size of a full uncached emission table. These are
+synthetic calculations, without a wall-clock or biological accuracy claim.
+
+\section{Which exact reductions survive transition fitting?}
+
+The beam works without an exact partition. An exact quotient can precede it
+when the hidden process permits aggregation. Let $F_j:X\to X$ be deterministic
+events indexed by a finite set $J$ and let $q:X\to Q$ be a block map.
+Discard unattained labels. For rational $w$ write
+\[
+ M_w(x,c)=\left(1-\sum_j w_j\right)\ind_{q(x)=c}
+           +\sum_jw_j\ind_{q(F_j(x))=c}.
+\]
+A probe has $w_j\geq0$ and $\sum_j w_j\leq1/4$.
+Call $q$ uniformly lumpable if $M_w(x,c)=M_w(y,c)$ for every probe and
+block $c$ whenever $q(x)=q(y)$. Event compatibility means
+$q(F_j(x))=q(F_j(y))$ for every such pair and every $j$.
+
+On $X=\{0,1\}^I$ with finite $I$, addition $\oplus$ is bitwise XOR.
+Let $f_i$ flip bit $i$, $u_{i,b}$ set it to $b$, and $s_{z,i}$ flip it
+only at source $z$, acting as the identity elsewhere. Giving each
+$f_i$ its own rate yields symmetric coordinate moves. Giving each
+$u_{i,b}$ its own rate yields direction-specific moves, since a reset
+to the current value leaves the state fixed. The events $s_{z,i}$
+give source-specific moves.
+
+\begin{proposition}[Independent probes]\label{prop:diagnostic}
+For finite $Q$ the block masses sum to one and are nonnegative for probes.
+Uniform lumpability is equivalent to event compatibility. Strictly positive
+probes with sum strictly below $1/4$ already suffice. Compatibility gives
+mass equality for all rational weights. For source-specific events,
+\[
+ M_w(x,c)=\left(1-\sum_iw_{x,i}\right)\ind_{q(x)=c}
+                +\sum_i w_{x,i}\ind_{q(f_i(x))=c}.
+\]
+\end{proposition}
+\begin{proof}
+Sum each indicator over the labels. The stay coefficient is nonnegative
+on probes. Compatibility identifies all terms separately. In the other
+direction give a single event weight $1/4$ and all others zero. For
+equal-block sources the indicator at its destination block must agree.
+For the interior test start with every weight $1/(8(|J|+1))$, then
+increase one by $1/8$. The difference of block masses is $1/8$ times
+the destination indicator minus $1/8$ times the initial indicator.
+Comparing equal-block sources proves the same conclusion.
+Finally every event at a different source contributes its weight back
+to the initial block, yielding the displayed cancellation.
+\end{proof}
+
+Thus the per-row condition $\sum_i w_{x,i}\leq1$ with nonnegative
+source rates is sufficient for stochasticity, even if the sum over all
+sources exceeds one. The probe bound merely provides a diagnostic.
+For a map $E$ out of the cube define
+\[
+ \Per(E)=\{h:\ \forall x,\ E(x\oplus h)=E(x)\},\qquad
+ \Ess(E)=\{i:\ \exists x,\ E(f_i(x))\ne E(x)\}.
+\]
+
+\begin{theorem}[Uniform switching partitions]\label{thm:trichotomy}
+Uniformly lumpable maps are exactly those described in the corresponding row.
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+Rates & Condition\\
+\midrule
+Symmetric & $q(x)=q(y)\ \Leftrightarrow\ x\oplus y\in\Per(q)$\\
+Direction-specific & $q(x)=q(y)\ \Leftrightarrow\ x_i=y_i$ for all $i\in\Ess(q)$\\
+Source-specific & $q$ injective or constant\\
+\bottomrule
+\end{tabular}
+\end{center}
+The period set contains zero and is closed under XOR. The symmetric
+blocks are therefore cosets of a binary subspace.
+\end{theorem}
+\begin{proof}
+Use Proposition~\ref{prop:diagnostic}. Flip compatibility extends to every
+translation by composition. Given $q(x)=q(y)$, translate by $x\oplus z$
+to see that $x\oplus y$ is a period. A period applied at $x$ proves
+the reverse implication. A partition defined by this equivalence is
+flip-compatible because simultaneous flips preserve differences.
+Zero is a period and composing translations adds periods.
+
+If reset-compatible equal-block states differ at $i$, reset all
+other coordinates in both states to any common context. The resulting
+equality makes $i$ inessential everywhere. Agreement on the essential
+coordinates conversely suffices by flipping the remaining differences
+one at a time. Equality on any fixed coordinate set survives resets.
+
+Finally, suppose a source-compatible block has distinct members.
+For each member $z$ choose another member and apply $s_{z,i}$ to both.
+The block contains $f_i(z)$ for every $i$. Connectivity by flips makes
+it the whole cube. Injective and constant maps are compatible directly.
+\end{proof}
+
+A fixed common flip probability allows extra partitions. At Hamming weight
+$k$ there are $k$ flips down and $|I|-k$ flips up, so Hamming weight
+lumps the chain. Independent rate changes can break this property.
+
+\section{Emission signatures and likelihood preservation}
+
+Let $E$ encode the emissions that must agree within a block. One can use
+the vector of observed column probabilities at the current network
+parameters. Recheck equality whenever the relevant parameters change.
+
+\begin{theorem}[Coarsest symmetric quotient]\label{thm:symminimal}
+The translation profile $P_E(x)(z)=E(x\oplus z)$ is flip-compatible
+and preserves emissions. Its equality classes satisfy
+$P_E(x)=P_E(y)$ exactly when $x\oplus y\in\Per(E)$.
+Every flip-compatible emission-preserving partition refines it.
+\end{theorem}
+\begin{proof}
+Flipping both arguments changes the profile index by a translation.
+Evaluation at zero recovers $E$. Put $z=x\oplus t$ in profile equality to
+obtain the period condition for every $t$, and substitute back to recover
+the equality. For any competing partition, simultaneous translations by
+$z$ preserve block equality by repeated flips. Apply emission equality
+at every translate.
+\end{proof}
+
+\begin{proposition}[Pairing labels]\label{prop:compiler}
+Start with equality labels for $E$. Visit every coordinate, replacing each
+state's label simultaneously by the ordered pair consisting of its label
+and its flipped neighbor's label. Relabel identical pairs identically and
+different pairs distinctly. Final equality is exactly profile equality.
+\end{proposition}
+\begin{proof}
+If the profiles agree then the initial emissions agree, and the profiles of
+every corresponding flipped pair agree by Theorem~\ref{thm:symminimal}.
+Induct over the pairing rounds. Conversely equality after any rounds
+implies equality of emissions at all simultaneous translations supported
+on the visited coordinates. For the last coordinate, use equality of
+the first components when its translation bit is zero and the second
+components when it is one, reducing to the previous rounds. After full
+coverage every translation is available.
+\end{proof}
+
+With integer labels and expected constant-time interning of a pair, the
+pairing phase uses $O(r2^r)$ expected dictionary operations and $O(2^r)$
+working labels. It does not have to enumerate every possible period at
+each state.
+
+\begin{theorem}[Coarsest directed quotient]\label{thm:dirminimal}
+Projection onto $\Ess(E)$ is reset-compatible and preserves emissions.
+Every reset-compatible emission-preserving partition refines it.
+\end{theorem}
+\begin{proof}
+Resets preserve agreement on the chosen coordinates. Flipping inessential
+coordinates leaves $E$ unchanged. If two states of a competing block
+differ at $i$, reset their other coordinates to any common context.
+Emission equality in those blocks makes $i$ inessential, as required.
+\end{proof}
+
+The essential coordinates can be computed by $O(r2^r)$ signature comparisons.
+In the freely source-specific case a nonconstant $E$ forces the discrete
+partition by Theorem~\ref{thm:trichotomy}. Constant emissions permit a
+single block. These conclusions concern strong deterministic aggregation
+uniformly over the specified rate families.
+
+\begin{theorem}[Event likelihood]\label{thm:likelihood}
+Assume event compatibility. Representatives $r_c$ yield block events
+$G_j(c)=q(F_j(r_c))$ with $qF_j=G_jq$.
+For arbitrary such events and site-dependent rational weights and block
+emissions, let $V_R$ be the backward value with empty-list value one and
+\[
+ V_{aR}(x)=\left(1-\sum_jw^a_j\right)e_a(q(x))V_R(x)
+     +\sum_j w^a_j e_a(q(F_j(x)))V_R(F_j(x)).
+\]
+Writing $\overline V$ for the corresponding block recurrence,
+$V_R(x)=\overline V_R(q(x))$. For finite state and block sets,
+\[
+ \sum_x p(x)V_R(x)=\sum_c\Big(\sum_{q(x)=c}p(x)\Big)\overline V_R(c)
+\]
+for any rational initial mass.
+\end{theorem}
+\begin{proof}
+Apply compatibility to $x$ and its block representative. For the
+backward identity induct on the list, replacing the suffix value at
+the source and each destination by its block value. Intertwining the
+events gives exactly the block recurrence. Regroup the initial sum.
+\end{proof}
+
+\begin{proposition}[Real forward quotient]\label{prop:real}
+Write $q_*p(c)=\sum_{q(x)=c}p(x)$. Under $qF_j=G_jq$, pushing a real
+event row through $q$ gives the block event row with the same weights.
+For any paired real sites satisfying
+\[
+ e_a(x)=\bar e_a(q(x)),\qquad q_*T_a(x,\cdot)=\bar T_a(q(x),\cdot),
+\]
+we have $q_*F_a p=\bar F_a q_*p$ for their forward operators.
+Consequently the full likelihoods agree from $p$ and $q_*p$ whenever
+all sites are so paired.
+\end{proposition}
+\begin{proof}
+Pushing forward a point mass puts its weight at its block. Apply
+linearity to the stay and event masses using the event identity.
+For arbitrary compatible sites sum the forward update over the
+destination block. Take out its common emission, use the row identity,
+then regroup over source blocks. Iterate this equality and observe that
+pushing forward preserves total mass.
+\end{proof}
+
+Setting first-site event weights to zero reproduces the usual initial
+emission. The quotient preserves sequence likelihood. Aggregation by sums
+need not preserve an individual maximizing path.
+
+\section{A temporal obstruction to merging displays}
+
+Take an organismal tree $(((1,4),2),3)$ and add contemporary transfers
+as on the left below. At reticulation $h_1$ bit $x_0$ selects $a$ or
+$b$, at $h_2$ bit $x_1$ selects $h_1$ or $c$, in that order.
+Times at $r,s,a$ are $0,1,2$, at $b,h_1$ both $3$, at $c,h_2$ both $4$,
+and at the leaves $5$. These are legal edge subdivisions and
+instantaneous transfers in the model of~\cite[pp.~628\textendash{}629]{ST}.
+
+\begin{center}
+\begin{minipage}[c]{.39\linewidth}
+\centering
+\begin{tikzpicture}[x=1cm,y=.67cm,thick,draw=ink,
+  point/.style={circle,inner sep=1.55pt,fill=ink},every node/.style={font=\small}]
+ \coordinate (r) at (2.4,0);
+ \coordinate (s) at (1.25,-1);
+ \coordinate (a) at (.55,-2);
+ \coordinate (b) at (2.35,-3);
+ \coordinate (h1) at (1.2,-3);
+ \coordinate (h2) at (1.2,-4);
+ \coordinate (c) at (3.8,-4);
+ \draw (r)--(s)--(a)--(0,-5) node[below] {$1$};
+ \draw (s)--(b)--(2.35,-5) node[below] {$2$};
+ \draw (r)--(c)--(3.8,-5) node[below] {$3$};
+ \draw (a)--(h1)--(h2)--(1.2,-5) node[below] {$4$};
+ \draw[rust,very thick,-{Stealth}] (b)--(h1);
+ \draw[rust,very thick,-{Stealth},preaction={draw=white,line width=4pt}] (c)--(h2);
+ \foreach \p in {r,s,a,b,c,h1,h2}{\node[point] at (\p) {};}
+ \node[above] at (r) {$r$};
+ \node[above left] at (s) {$s$};
+ \node[above left] at (a) {$a$};
+ \node[right] at (b) {$b$};
+ \node[right] at (c) {$c$};
+ \node[left] at (h1) {$h_1$};
+ \node[left] at (h2) {$h_2$};
+\end{tikzpicture}
+\end{minipage}
+\begin{minipage}[c]{.59\linewidth}
+\centering\small
+\begin{tabular}{cll}
+\toprule
+$(x_0,x_1)$ & Tree & Proper clades\\
+\midrule
+$(0,0)$ & $(((1,4),2),3)$ & $14,124$\\
+$(1,0)$ & $((1,(2,4)),3)$ & $24,124$\\
+$(0,1)$ & $((1,2),(3,4))$ & $12,34$\\
+$(1,1)$ & $((1,2),(3,4))$ & $12,34$\\
+\bottomrule
+\end{tabular}
+
+\smallskip
+Singletons omitted. The notation $14$ means $\{1,4\}$.
+\end{minipage}
+\end{center}
+
+\begin{proposition}[Equal displays can fail]\label{prop:stack}
+Deleting unused arcs, pruning unlabelled dead ends and suppressing unary
+vertices gives the trees and proper nontrivial clades in the table.
+Swapping children anywhere leaves leaf and clade sets invariant.
+Neither the displayed tree partition nor the clade partition is uniformly
+lumpable for symmetric flips. With strictly positive stochastic flip
+weights, the last two states have probabilities $w_1$ and zero of reaching
+the first clade block.
+\end{proposition}
+\begin{proof}
+The subtree at $h_2$ is leaf $4$. It survives below $h_1$ only if
+$x_1=0$, in which case $x_0$ attaches it to $a$ or $b$. Otherwise it
+attaches to $c$. Joining surviving children upwards gives the table.
+Leaf sets at joins are unions, and the clade set is the union of the two
+child clade sets with the new root clade. Induct over exchanges, their
+inverses, compositions and subtree contexts. In the last two rows,
+flipping bit $1$ gives different cherries. Thus compatibility fails for
+both partitions, and Proposition~\ref{prop:diagnostic} applies.
+Only the third row can reach the first by a single flip of bit $1$,
+and neither a stay nor a bit $0$ flip reaches it from the last two rows.
+\end{proof}
+
+The unused branch at $h_1$ also removes any dependence of the final
+weighted display on $x_0$ when $x_1=1$. This example concerns the
+quotient of a specified switching process. A model defined directly
+on distinct weighted displays chooses its own transition matrix.
+
+\section{Scope and reproducibility}
+
+The design question asks for a more efficient heuristic. The width bound,
+the proposal and comparison rules, and the temporal example give such a
+procedure even where no nontrivial exact quotient exists. No conclusion
+about a global maximum over continuous parameters or all topologies
+follows from a finite-menu certificate. Population performance and the
+empirical distribution of transfer lengths require separate studies.
+
+The Lean statements use real forward weights, rational probes and a
+rational backward recurrence. They include the path sums, likelihood
+and posterior bounds, decoding implication, menu comparisons, frontier
+cardinality, pruning envelopes and uniform aggregation results.
+The explicit display computation uses taxa numbered from zero.
+Operation counts, model interpretation, the numerical illustration and the
+implementation of proposals are separate arguments and executable tests.
+The file \texttt{docs/theorem-map.tsv} links the numbered results to the
+corresponding statements. Run \texttt{python3 -B checks/verify.py} for
+exhaustive small partitions, literal paths and independent conditional
+likelihood checks.
+
+\begin{thebibliography}{9}
+\bibitem{ST}
+S. Snir and T. Tuller.
+\href{https://doi.org/10.1142/S021972000900428X}{The NET-HMM approach: phylogenetic
+network inference by combining maximum likelihood and hidden Markov models}.
+\emph{Journal of Bioinformatics and Computational Biology} 7 (2009),
+625\textendash{}644.
+\bibitem{FSK}
+Y. Fujiwara, Y. Sakurai and M. Kitsuregawa.
+\href{https://doi.org/10.1145/1631162.1631166}{Fast likelihood search for
+hidden Markov models}.
+\emph{ACM Transactions on Knowledge Discovery from Data} 3 (2009).
+\bibitem{WMB}
+L. B. White, R. Mahony and G. D. Brushe.
+\href{https://doi.org/10.1109/9.895565}{Lumpable hidden Markov models.
+Model reduction and reduced complexity filtering}.
+\emph{IEEE Transactions on Automatic Control} 45 (2000), 2297\textendash{}2306.
+\bibitem{DD}
+D. D'Angeli and A. Donno.
+\href{https://doi.org/10.1016/j.aam.2013.04.007}{The lumpability property for
+a family of Markov chains on poset block structures}.
+\emph{Advances in Applied Mathematics} 51 (2013), 367\textendash{}391.
+\end{thebibliography}
+\end{document}

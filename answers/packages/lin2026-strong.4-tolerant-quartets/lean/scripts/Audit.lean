@@ -1,0 +1,5 @@
+import TolerantQuartets.Solution
+
+#print axioms TolerantQuartetsChallenge.collision_from_group_cap
+#print axioms TolerantQuartetsChallenge.template_agreement_loss
+#print axioms TolerantQuartetsChallenge.two_noise_level_information

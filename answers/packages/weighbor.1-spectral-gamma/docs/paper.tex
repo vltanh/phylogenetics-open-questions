@@ -1,0 +1,134 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=27mm]{geometry}
+\usepackage{hyperref}
+\newtheorem{theorem}{Theorem}
+\title{A sharp scalar calibration for Weighbor's additivity score}
+\author{The Phylogenetics Open Questions contributors}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Bruno, Socci, and Halpern multiply Weighbor's additivity score by $1/(N-3)$ to control the effects of correlated distance errors. For a prespecified true cherry among the original leaves under independent Jukes--Cantor sites, we give the limiting distribution of their score and the largest scalar for which it has a conservative chi-square upper tail at every cutoff. For a specific tree this scalar can be estimated from sitewise mismatch contrasts. The original factor is sharp uniformly over positive binary tree lengths for this calibration criterion.
+\end{abstract}
+
+\section{The score}
+
+At Weighbor's first iteration, fix a true cherry $i,j$ with join vertex $P$ and limb lengths $a,b>0$. There are $m=N-2\ge2$ remaining leaves. Assume independent aligned JC69 sites on a fixed tree with positive finite lengths. Write $s_k=d(P,k)$, and let $s_{kl}$ be the length shared by the paths from $P$ to $k$ and $l$, including $s_{kk}=s_k$. Let $L$ be the number of sites and define
+\[
+X_k=\widehat d_{ik}-\widehat d_{jk},\qquad
+g(x)=\frac{3}{16}\bigl(e^{8x/3}+2e^{4x/3}-3\bigr).
+\]
+The mean contrast in the population is $a-b$. The JC69 delta-method variance of a corrected distance of length $x$ is $g(x)/L$, as in Eq.~(1) of \cite{weighbor}.
+
+In Eq.~(3) and Appendix 1 of \cite{weighbor}, Weighbor fits a weighted mean to the $X_k$ and divides the squared residuals by the nonadditive variances of Eq.~(4). With population coefficients, twice its additivity score is
+\begin{equation}
+2\,\mathrm{Add}(i,j)=
+    L\sum_{k=1}^m \frac{(X_k-\overline X)^2}{v_k},
+\qquad
+\overline X=\frac{\sum_k X_k/v_k}{\sum_k 1/v_k},
+\label{eq:add}
+\end{equation}
+where
+\[
+v_k=g(a+s_k)+g(b+s_k)-g(a)-g(b)-2g(s_k).
+\]
+The plug-in versions of the three branch lengths in Appendix 1 converge to their population values under the stated assumptions. The positivity term is separate in Eq.~(2). Appendix 2 multiplies Add by $\gamma_0=1/(N-3)$ and asks whether other choices improve how the two criteria are weighted.
+
+\section{Covariance on the original leaves}
+
+For two leaf-to-leaf paths with shared length $h$ the limiting covariance of the two $\sqrt{L}$-scaled corrected distance errors is $g(h)$. This is the equal-base-frequency form of Bulmer's shared-path formula \cite[Eqs.~(10)--(12)]{bulmer}. To see it directly for JC69, identify the states with the four elements of $\mathbb Z_2^2$. The JC69 edge increment is independent of the others and has expected value $\theta_e=e^{-4d_e/3}$ under each of the three nontrivial characters. Represent a pair-equality indicator by one quarter of the sum of the four characters of its path increment. If the two path fidelities are $f_1,f_2$ and their common fidelity is $f_h$, the covariance of the equality indicators is
+\[
+\frac{3}{16}\left(\frac{f_1 f_2}{f_h^2}
+   +2\frac{f_1 f_2}{f_h}-3 f_1 f_2\right).
+\]
+The same covariance applies to mismatches. Equal nontrivial characters cancel on the common path, and distinct ones retain a nontrivial character there. Multiplying by the two distance derivatives $1/f_1$ and $1/f_2$ gives $g(h)$.
+
+The limiting normal law for $\sqrt L(X-(a-b){\bf1})$ has covariance
+\[
+C_{kl}=g(a+s_{kl})+g(b+s_{kl})-2g(s_{kl}).
+\]
+Define $K_{kl}=K(s_{kl})$ by subtracting $g(a)+g(b)$ from this expression. The subtracted term gives the matrix $(g(a)+g(b)){\bf1}{\bf1}^{\mathsf T}$, which vanishes when a fitted weighted intercept is removed. The function $K$ has the explicit form
+\begin{align*}
+K(h)=\tfrac{3}{16}\big[&
+ (e^{8a/3}+e^{8b/3}-2)(e^{8h/3}-1)\\
+ &+2(e^{4a/3}+e^{4b/3}-2)(e^{4h/3}-1)\big].
+\end{align*}
+It is increasing, with $K(0)=0$. Thus $K$ is a tree covariance: a branch of the remaining tree at depths $u<v$ contributes variance $K(v)-K(u)$ in each pair of its descendant rows. The remaining terminal branches contribute strictly positive individual variances, so $K$ is positive definite. In particular, $K_{kk}=v_k$. Under the cherry hypothesis the denominators used in Add are exactly the diagonal entries of this residual covariance after removing the common twig variance.
+
+\section{The scalar and its sharp uniform bound}
+
+Put $V=\operatorname{diag}(v_1,\ldots,v_m)$ and $R=V^{-1/2}KV^{-1/2}$. Let $u=V^{-1/2}{\bf1}$ and let $\Pi=I-uu^{\mathsf T}/(u^{\mathsf T}u)$ be the orthogonal projection onto $u^\perp$. The matrix $R$ has diagonal one and entries in $[0,1]$. Denote the $m-1$ positive eigenvalues of $\Pi R\Pi$ on $u^\perp$ by $\lambda_1,\ldots,\lambda_{m-1}$ and their largest by $\lambda_*$.
+
+\begin{theorem}
+For the prespecified true cherry, with Appendix 1's consistent weights, $2\,\mathrm{Add}(i,j)$ converges in distribution to $\sum_{\ell=1}^{m-1}\lambda_\ell Z_\ell^2$ for independent standard normals $Z_\ell$. The upper tails of the corresponding limit of $2\gamma\,\mathrm{Add}(i,j)$ are at most those of $\chi^2_{m-1}$ at all cutoffs exactly when $0\le\gamma\le1/\lambda_*$ among nonnegative scalars. Furthermore,
+\[
+\lambda_*\le m-1,
+\]
+and the supremum of $\lambda_*$ over strictly positive binary tree lengths at fixed $N$ is $m-1$. Thus the original $\gamma_0=1/(m-1)$ is the largest uniform scalar with this property.
+\end{theorem}
+
+\begin{proof}
+The multivariate central limit theorem and the delta method give the normal limit with covariance $C$. In Eq.~\eqref{eq:add}, centering is exactly the projection $\Pi$ after standardization. The rank-one term disappears, and the population mean vector also disappears. When the variance weights are estimated, their convergence suffices by Slutsky's theorem because the fitted intercept removes any constant for every choice of weights. The squared norm of the projected normal has the asserted weighted chi-square law.
+
+For $\gamma\lambda_*\le1$, use the same independent normals in the two sums. Each scaled summand is at most the corresponding summand of $\chi^2_{m-1}$. For $\gamma\lambda_*>1$, the upper tail of the scaled score is at least the tail of $\gamma\lambda_*Z^2$. The latter decays with exponential rate $1/(2\gamma\lambda_*)<1/2$, while the $\chi^2_{m-1}$ tail has rate $1/2$. Thus the upper-tail inequality fails at sufficiently large cutoffs.
+
+For any nonzero $z\perp u$, both the positive and negative parts of $z$ are nonempty because $u$ is strictly positive. Let their supports have sizes $n_+$ and $n_-$. Since $0\le R_{kl}\le1$,
+\[
+z^{\mathsf T}Rz
+ \le \left(\sum_{z_k>0}|z_k|\right)^2+
+     \left(\sum_{z_k<0}|z_k|\right)^2
+ \le (m-1)\|z\|^2 .
+\]
+Each support has size at most $m-1$, so the last inequality is Cauchy--Schwarz. This bounds the largest eigenvalue on $u^\perp$.
+
+For sharpness fix $a,b>0$ and a positive length $t$. Let the first edge from $P$ into the rest of the tree have length $\varepsilon^3$, then branch into a singleton with limb length $\varepsilon$ and a cluster of $m-1$ leaves whose common edge has length $t$. If the cluster has more than one leaf, resolve it into any binary tree with all further edges of length $\varepsilon^3$. In the limit $\varepsilon\downarrow0$, the normalized correlations within the cluster tend to one. Those between the singleton and cluster tend to zero, because their shared depth is $\varepsilon^3$ and the singleton variance is of order $\varepsilon$. The normalized intercept direction $u/\|u\|$ tends to the singleton coordinate. It follows that $\Pi R\Pi$ tends to the all-ones matrix on the remaining $m-1$ coordinates, with top eigenvalue $m-1$.
+\end{proof}
+
+At a star the limiting spectrum on the contrast space is all ones. Near a star, $\gamma_* =1/\lambda_*$ is close to one. At a given non-star tree any increase from $\gamma_0$ up to $\gamma_*$ makes an Add-only test reject on at least as many data sets at a fixed chi-square cutoff, while preserving the limiting null upper-tail bound. If the score is only to be downweighted, use $\min(1,\gamma_*)$. Matching the entire chi-square distribution with a scalar requires all the positive eigenvalues to agree. This follows by equating both the mean and the variance and applying the equality case of Cauchy--Schwarz. The full weighted sum can instead be used for a tail calculation \cite{imhof}.
+
+\section{Estimation and computational check}
+
+The scale is estimable without specifying the rest of the tree. On a site, form the vector with component
+\[
+Y_k = \frac{\mathbf1\{i\ne k\}-\widehat p_{ik}}{1-4\widehat p_{ik}/3}
+       -\frac{\mathbf1\{j\ne k\}-\widehat p_{jk}}{1-4\widehat p_{jk}/3}.
+\]
+Here the inequalities compare the nucleotide states at that site. Compute the empirical site covariance $\widehat C$ of these vectors. This is the contrast form of Bulmer's empirical delta-method covariance from Eq.~(10). Its probability limit is $C$. Use the same $V$ and $\Pi$ as in the plug-in Add expression to compute the eigenvalues of $\Pi V^{-1/2}\widehat C V^{-1/2}\Pi$. The fitted intercept removes the common twig covariance without having to estimate or subtract it separately. With $N$ fixed, the strong law and continuity of the largest eigenvalue give consistency for the tree-specific scalar. The confidence comparison in Theorem~1 concerns the limiting null distribution. Saturated distances and nonpositive fitted variances are outside the exact plug-in calculation at finite sample sizes.
+
+The check independently enumerates the JC69 increment states for 36 exact path covariances. It also simulates 200,000 Gaussian limit draws for each of three six-taxon cherry examples. At the 95th percentile of $\chi^2_3$, the rejection frequencies for the default, clipped tree-specific, and unscaled scores were:
+\[
+\begin{array}{lrrrr}
+ &\lambda_* & \gamma_0 & \min(1,1/\lambda_*) & 1\\
+\text{near star} & 0.99999 & 0.000040 & 0.050205 & 0.050205\\
+\text{clustered} & 2.94552 & 0.004895 & 0.005295 & 0.102225\\
+\text{moderate} & 1.99906 & 0.000815 & 0.006025 & 0.055130
+\end{array}
+\]
+A separate 80,000-site simulated JC69 alignment on the moderate tree gave a plug-in largest eigenvalue of $2.05221$. A sequence of binary trees in the sharpness family gave largest eigenvalues $2.75036,2.97246,2.99722$.
+
+These results concern the original Add quadratic for a prespecified true cherry and ordinary JC69 leaf distances. The combined $\gamma\,\mathrm{Add}+\mathrm{Pos}$ ranking, repeated adaptive selection of pairs, and reduced internal-node distances after joining require their own analyses. Bulmer \cite{bulmer} and Susko \cite{susko} use the full covariance for fixed-topology GLS. The calculation here keeps Weighbor's diagonal-weight score and evaluates its scalar correction.
+
+\paragraph{Attribution.}
+Bruno, Socci, and Halpern posed the question and supplied the score. Bulmer and the work he cites give the shared-path and empirical covariance formulas. OpenAI Codex derived and documented the cherry-specific calibration under The-Anh Vu-Le's direction.
+
+\begin{thebibliography}{9}
+\bibitem{weighbor} W.\ J.\ Bruno, N.\ D.\ Socci, and A.\ L.\ Halpern,
+\emph{Weighted Neighbor Joining: A Likelihood-Based Approach to Distance-Based Phylogeny Reconstruction},
+Mol.\ Biol.\ Evol.\ 17 (2000), 189--197.
+\href{https://doi.org/10.1093/oxfordjournals.molbev.a026231}{DOI: 10.1093/oxfordjournals.molbev.a026231}.
+\bibitem{bulmer} M.\ Bulmer,
+\emph{Use of the Method of Generalized Least Squares in Reconstructing Phylogenies from Sequence Data},
+Mol.\ Biol.\ Evol.\ 8 (1991), 868--883.
+\href{https://doi.org/10.1093/oxfordjournals.molbev.a040696}{DOI: 10.1093/oxfordjournals.molbev.a040696}.
+\bibitem{imhof} J.\ P.\ Imhof,
+\emph{Computing the distribution of quadratic forms in normal variables},
+Biometrika 48 (1961), 419--426.
+\href{https://doi.org/10.1093/biomet/48.3-4.419}{DOI: 10.1093/biomet/48.3-4.419}.
+\bibitem{susko} E.\ Susko,
+\emph{Confidence Regions and Hypothesis Tests for Topologies Using Generalized Least Squares},
+Mol.\ Biol.\ Evol.\ 20 (2003), 862--868.
+\href{https://doi.org/10.1093/molbev/msg093}{DOI: 10.1093/molbev/msg093}.
+\end{thebibliography}
+\end{document}

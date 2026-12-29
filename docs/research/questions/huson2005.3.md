@@ -1,0 +1,7 @@
+# Tree compatibility tests for alignments and split scores
+
+A quartet product test on independent sites controls size under the minimum-tie null and has finite power guarantees for separated alternatives. With at least 600 sites on four taxa it has size at most 5% and power at least 98% for the specified equal DNA mixture of conflicting trees. On binary patterns its sample size has optimal order in the gap, taxon count and error levels. For split scores with supplied additive noise, the worst null rejection probability is the largest outside exceedance probability over maximal compatible supports. Independent noise on a complete circle admits exact calibration by a triangulation recurrence.
+
+Independent, identically distributed finite sites with bounded scores and nonnegative means. The null includes compatible equal-input cuts. Power requires a strictly separated quartet. The matching binary lower bound uses d = 4m taxa, gap at most 1/128 and errors at most 1/4. The split-score experiment assumes a fixed incompatibility graph, thresholds and additive noise law. Circle calibration uses all internal diagonals of a fixed order and independent errors. Arbitrary fitted NeighborNet weights require separate justification.
+
+[Paper](../../../answers/packages/huson2005.3-exact-incompatibility-tests/docs/paper.pdf) · [Proof map](../../../answers/packages/huson2005.3-exact-incompatibility-tests/docs/FORMALIZATION.md)
