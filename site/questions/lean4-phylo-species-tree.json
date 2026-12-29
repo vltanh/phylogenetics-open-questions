@@ -19609,10 +19609,108 @@
    "text": "Incorporate gene flow between populations, which the dynamic programming algorithm of SNAPP excludes, possibly through diffusion-based approaches whose runtime grows exponentially in the number of populations unless approximated.",
    "kind": "theoretical",
    "tag": "direction",
-   "state": "partial",
+   "state": "claimed",
    "at": "Discussion, p. 1930",
-   "answer": "MCMC_BiMarkers and SnappNet extend SNAPP's biallelic-marker likelihood and Bayesian inference to species networks with instantaneous gene-flow events. momi3 fits continuous migration within a specified demographic model from a joint site-frequency spectrum. Efficient SNAPP-style inference with continuous migration among many populations remains open in these sources.",
+   "answer": "MCMC_BiMarkers and SnappNet handle instantaneous gene flow in a network marker likelihood. The momi3 spectrum method allows continuing migration. A draft gives a joint finite-sites likelihood for piecewise constant continuous migration and pulses. Its ancestral population graph may retain migration if every population can reach a positive mutation rate. It gives rational error bounds, but the count table can be large when both sample size and population count grow.",
    "by": [
+    {
+     "relation": "resolution",
+     "scope": "The neutral structured coalescent has a finite set of populations, finite samples, asymmetric recurrent mutation and piecewise constant rates. In the final constant epoch every population must have a migration path, possibly empty, to positive total mutation. Samples are exchangeable within each population. The joint table can be expensive for large samples from many populations. The result is a likelihood algorithm with a reference implementation, independent of BEAST.",
+     "publication": "draft",
+     "check": "checked",
+     "works": [
+      {
+       "title": "Biallelic marker likelihoods under continuous migration",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/snapp.6-continuous-migration",
+       "shows": "A joint count recursion computes the finite-sites likelihood of unlinked biallelic markers under piecewise constant continuous migration, independent admixture pulses and population joins. The ancestral epoch may retain migration. A drift test and Poisson bounds give rational intervals of arbitrarily small width for rational parameters. The count law is normalized and yields likelihoods for variable sites and posterior bounds for a finite set of models.",
+       "draft": true
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "lean": [
+      {
+       "name": "MigrationCounts",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/snapp.6-continuous-migration/lean",
+       "credits": [
+        {
+         "name": "The-Anh Vu-Le",
+         "role": "directed by",
+         "type": "human"
+        }
+       ],
+       "stages": {
+        "statement": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-28",
+          "note": "The signatures use nonnegative reset and jump rates, within-population pair hazards, independent parental assignments and clocks bounding the full hazard. A weighted drift inequality is explicit at the ancestral boundary. Consistency links the reduced kernel to the substitution operator. SNAPP branch entries, join factors, normalization and the clipping and denominator assumptions in the interval results agree with the paper. The interpretation of the continuous-time process, the path test for the weights and costs are paper arguments.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1198", "https://github.com/vltanh/phylogenetics-open-questions/blob/3fc63d9c949493e2c974753022eaea8979b1dfd9/answers/packages/snapp.6-continuous-migration/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/3fc63d9c949493e2c974753022eaea8979b1dfd9/answers/packages/snapp.6-continuous-migration/docs/FORMALIZATION.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/3fc63d9c949493e2c974753022eaea8979b1dfd9/answers/packages/snapp.6-continuous-migration/lean/MigrationCounts/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/3fc63d9c949493e2c974753022eaea8979b1dfd9/answers/packages/snapp.6-continuous-migration/lean/MigrationCounts/RootDefs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/3fc63d9c949493e2c974753022eaea8979b1dfd9/answers/packages/snapp.6-continuous-migration/lean/MigrationCounts/MutationDefs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/3fc63d9c949493e2c974753022eaea8979b1dfd9/answers/packages/snapp.6-continuous-migration/lean/MigrationCounts/SnappDefs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/3fc63d9c949493e2c974753022eaea8979b1dfd9/answers/packages/snapp.6-continuous-migration/lean/palomar/MigrationCounts/Challenge.lean"],
+          "independent": false,
+          "earlier": false
+         }
+        ],
+        "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-28",
+          "note": "A fresh build of the extracted archive with the pinned Lean toolchain and dependency revisions passed. The library and Solution pass collectAxioms with only propext, Classical.choice and Quot.sound permitted. Comparator accepted the local exports with Lean, NanoDa and verified con-ron. Only the separate Challenge contains placeholders. Archive SHA-256 fc281543c6491ca2cce1a5890504cfea8a5ebdcd6fb5ba86da57610ac97d2482.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1198", "https://github.com/vltanh/phylogenetics-open-questions/blob/3fc63d9c949493e2c974753022eaea8979b1dfd9/answers/packages/snapp.6-continuous-migration/lean/lean-toolchain", "https://github.com/vltanh/phylogenetics-open-questions/blob/3fc63d9c949493e2c974753022eaea8979b1dfd9/answers/packages/snapp.6-continuous-migration/lean/lake-manifest.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/3fc63d9c949493e2c974753022eaea8979b1dfd9/answers/packages/snapp.6-continuous-migration/lean/scripts/Audit.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/3fc63d9c949493e2c974753022eaea8979b1dfd9/answers/packages/snapp.6-continuous-migration/lean/palomar/MigrationCounts/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/3fc63d9c949493e2c974753022eaea8979b1dfd9/answers/packages/snapp.6-continuous-migration/lean/palomar/MigrationCounts/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/3fc63d9c949493e2c974753022eaea8979b1dfd9/answers/packages/snapp.6-continuous-migration/checks/comparator.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/3fc63d9c949493e2c974753022eaea8979b1dfd9/answers/packages/snapp.6-continuous-migration/palomar-source.zip.sha256"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-28",
+          "note": "The label proof counts slots and ordered partners. Positivity and drift squeeze iterates to the unique boundary. Marginalizing an extra sample cancels its additional merger terms. The flip identity and binomial recurrences recover the SNAPP operator. Series comparison and the complementary payoff control both tails through every epoch. The observed profile proof uses a bijection with choices of red labels in each population. Numbered proof references match direct Lean dependencies through the library helpers.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1198", "https://github.com/vltanh/phylogenetics-open-questions/blob/3fc63d9c949493e2c974753022eaea8979b1dfd9/answers/packages/snapp.6-continuous-migration/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/3fc63d9c949493e2c974753022eaea8979b1dfd9/answers/packages/snapp.6-continuous-migration/docs/FORMALIZATION.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/3fc63d9c949493e2c974753022eaea8979b1dfd9/answers/packages/snapp.6-continuous-migration/lean/MigrationCounts/Labels.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/3fc63d9c949493e2c974753022eaea8979b1dfd9/answers/packages/snapp.6-continuous-migration/lean/MigrationCounts/Root.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/3fc63d9c949493e2c974753022eaea8979b1dfd9/answers/packages/snapp.6-continuous-migration/lean/MigrationCounts/Consistency.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/3fc63d9c949493e2c974753022eaea8979b1dfd9/answers/packages/snapp.6-continuous-migration/lean/MigrationCounts/Allocation.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/3fc63d9c949493e2c974753022eaea8979b1dfd9/answers/packages/snapp.6-continuous-migration/lean/MigrationCounts/Schedule.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/3fc63d9c949493e2c974753022eaea8979b1dfd9/answers/packages/snapp.6-continuous-migration/lean/MigrationCounts/Readout.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/3fc63d9c949493e2c974753022eaea8979b1dfd9/answers/packages/snapp.6-continuous-migration/lean/palomar/MigrationCounts/Solution.lean"],
+          "independent": false,
+          "earlier": false
+         }
+        ]
+       }
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-28",
+        "note": "In a labelled pair the two orientations have half the unordered rate. A conflicting merger or reset removes its full probability from the row. An independent enumeration agrees with the count recursion, including asymmetric rates. The lifetime equation gives positive weights when every deme has a path to positive reset. The bound covers unjoined ancestral populations. Separate moment equations, a high precision tree calculation and an analytic migration example check the implementation.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1198", "https://github.com/vltanh/phylogenetics-open-questions/blob/3fc63d9c949493e2c974753022eaea8979b1dfd9/answers/packages/snapp.6-continuous-migration/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/3fc63d9c949493e2c974753022eaea8979b1dfd9/answers/packages/snapp.6-continuous-migration/checks/verify.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/3fc63d9c949493e2c974753022eaea8979b1dfd9/answers/packages/snapp.6-continuous-migration/checks/likelihood.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/3fc63d9c949493e2c974753022eaea8979b1dfd9/answers/packages/snapp.6-continuous-migration/checks/example.json"],
+        "independent": false,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-28",
+        "note": "The question asks for gene flow in the unlinked finite-sites likelihood. Backward migration couples the count tables throughout each finite epoch. Independent pulses and deterministic joins use distinct boundary operations. In the isolated limit binomial weighting gives the branch coefficients and the hypergeometric join of Bryant et al. The resulting theoretical algorithm permits many populations but has a large joint state space. It does not claim a BEAST implementation or a uniform speed guarantee.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1198", "https://doi.org/10.1093/molbev/mss086", "https://github.com/vltanh/phylogenetics-open-questions/blob/3fc63d9c949493e2c974753022eaea8979b1dfd9/answers/packages/snapp.6-continuous-migration/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/3fc63d9c949493e2c974753022eaea8979b1dfd9/answers/packages/snapp.6-continuous-migration/docs/FORMALIZATION.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/3fc63d9c949493e2c974753022eaea8979b1dfd9/answers/packages/snapp.6-continuous-migration/README.md"],
+        "independent": false,
+        "earlier": false
+       }
+      ]
+     }
+    },
     {
      "relation": "partial_answer",
      "scope": "At a species-network reticulation, lineages can independently choose between two parent populations according to an inheritance probability. Tracking the joint ancestral counts lets the finite-sites biallelic likelihood account for these pulses while integrating out gene genealogies. The continuous migration calculation in momi3 uses a different likelihood based on the joint site-frequency spectrum for a specified demographic model. The sources leave open an efficient way to fit general histories with ongoing migration among many populations using the original SNAPP marker likelihood.",
