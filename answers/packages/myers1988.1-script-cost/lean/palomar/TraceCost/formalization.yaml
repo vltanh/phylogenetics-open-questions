@@ -1,0 +1,196 @@
+version: v0.4
+project:
+  name: The cost of returning an alignment as an integer script
+  description: With lengths supplied and one integer per replacement as in Myers and Miller, a constant-time affine
+    score can require a linear-length optimal script. A packed binary example separates the bounds even at positive
+    mismatch cost and positive optimum. For arbitrary fixed nonnegative integer affine costs, a midpoint algorithm
+    streams a script in $O(mn+m+n+1)$ time and $O(1+\min(m,n))$ working words including the stack.
+  authors:
+  - Formal Phylogenetics research project
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+classification:
+  arxiv:
+  - q-bio.PE
+  - cs.DS
+  msc2020:
+  - 92D20
+  - 68W32
+  - 68Q25
+sources:
+- title: The cost of returning an alignment as an integer script
+  type: original-proof
+  relationship: formalizes
+  location: ../../../docs/paper.pdf
+  note: Lean proves the scalar optima over arbitrary scripts, the forced output lengths, the prefix and suffix
+    test, and explicit inequalities separating output from both score budgets. It checks a changed-letter lemma,
+    a profile recurrence, area and stack bounds under the split and pending task invariants, and the cut and wavefront
+    lemmas. The RAM cost interpretation and the connection of the algorithms to the invariants are in the manuscript.
+    The Python programs are tested separately.
+- title: Optimal alignments in linear space
+  type: article
+  relationship: background
+  location: https://doi.org/10.1093/bioinformatics/4.1.11
+- title: A versatile divide and conquer technique for optimal string alignment
+  type: article
+  relationship: background
+  location: https://allisons.org/ll/Publications/1999IPL/paper.pdf
+- title: Linear-Space Subquadratic-Time String Alignment Algorithm for Arbitrary Scoring Matrices
+  type: article
+  relationship: background
+  location: https://doi.org/10.4230/LIPIcs.WABI.2025.21
+- title: Optimal gap-affine alignment in O(s) space
+  type: article
+  relationship: background
+  location: https://doi.org/10.1093/bioinformatics/btad074
+related_formalizations: []
+status:
+  scope: Lean proves the scalar optima over arbitrary scripts, the forced output lengths, the prefix and suffix
+    test, and explicit inequalities separating output from both score budgets. It checks a changed-letter lemma,
+    a profile recurrence, area and stack bounds under the split and pending task invariants, and the cut and wavefront
+    lemmas. The RAM cost interpretation and the connection of the algorithms to the invariants are in the manuscript.
+    The Python programs are tested separately.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+automation:
+  methods:
+  - method: agent
+    tool_setup: Mathematical review, pinned Lake build, Lean axiom audit and local Comparator with NanoDa and
+      verified Con-Ron.
+    prompting_notes: Prove the script cost formulas, output separation and resource inequalities under the cut
+      and stack invariants.
+  notes: The library and Solution use only propositional extensionality, classical choice and quotient soundness.
+fidelity:
+  divergences: Lean proves the scalar optima over arbitrary scripts, the forced output lengths, the prefix and
+    suffix test, and explicit inequalities separating output from both score budgets. It checks a changed-letter
+    lemma, a profile recurrence, area and stack bounds under the split and pending task invariants, and the cut
+    and wavefront lemmas. The RAM cost interpretation and the connection of the algorithms to the invariants are
+    in the manuscript. The Python programs are tested separately.
+review:
+  status: agent-reviewed
+  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the
+    Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+alignment:
+  status: lean-verified
+  statements:
+  - lean: TraceCostChallenge.lower
+    module: TraceCost.Solution
+    status: lean-verified
+    source: Section 2, flat replacement table
+  - lean: TraceCostChallenge.attain
+    module: TraceCost.Solution
+    status: lean-verified
+    source: Section 2, flat replacement table
+  - lean: TraceCostChallenge.optimum
+    module: TraceCost.Solution
+    status: lean-verified
+    source: Section 2, flat replacement table
+  - lean: TraceCostChallenge.forced
+    module: TraceCost.Solution
+    status: lean-verified
+    source: Section 2, flat replacement table
+  - lean: TraceCostChallenge.obstruction
+    module: TraceCost.Solution
+    status: lean-verified
+    source: Section 2, flat replacement table
+  - lean: TraceCostChallenge.no_constant
+    module: TraceCost.Solution
+    status: lean-verified
+    source: Section 2, flat replacement table
+  - lean: TraceCostChallenge.same
+    module: TraceCost.Solution
+    status: lean-verified
+    source: Section 3, unit-cost gaps
+  - lean: TraceCostChallenge.zero_iff
+    module: TraceCost.Solution
+    status: lean-verified
+    source: Section 3, unit-cost gaps
+  - lean: TraceCostChallenge.one_gap
+    module: TraceCost.Solution
+    status: lean-verified
+    source: Section 3, unit-cost gaps
+  - lean: TraceCostChallenge.prepend
+    module: TraceCost.Solution
+    status: lean-verified
+    source: Section 3, unit-cost gaps
+  - lean: TraceCostChallenge.deliver
+    module: TraceCost.Solution
+    status: lean-verified
+    source: Section 3, unit-cost gaps
+  - lean: TraceCostChallenge.classified
+    module: TraceCost.Solution
+    status: lean-verified
+    source: Section 3, unit-cost gaps
+  - lean: TraceCostChallenge.shorter
+    module: TraceCost.Solution
+    status: lean-verified
+    source: Section 3, prefix and suffix criterion
+  - lean: TraceCostChallenge.test
+    module: TraceCost.Solution
+    status: lean-verified
+    source: Section 3, prefix and suffix criterion
+  - lean: TraceCostChallenge.scan
+    module: TraceCost.Solution
+    status: lean-verified
+    source: Section 3, prefix and suffix criterion
+  - lean: TraceCostChallenge.overhead
+    module: TraceCost.Solution
+    status: lean-verified
+    source: Section 3, packed separation
+  - lean: TraceCostChallenge.separation
+    module: TraceCost.Solution
+    status: lean-verified
+    source: Section 3, packed separation
+  - lean: TraceCostChallenge.positiveScore
+    module: TraceCost.Solution
+    status: lean-verified
+    source: Section 3, packed separation
+  - lean: TraceCostChallenge.packed
+    module: TraceCost.Solution
+    status: lean-verified
+    source: Section 3, packed separation
+  - lean: TraceCostChallenge.half
+    module: TraceCost.Solution
+    status: lean-verified
+    source: Section 5, split area and stack
+  - lean: TraceCostChallenge.area
+    module: TraceCost.Solution
+    status: lean-verified
+    source: Section 5, split area and stack
+  - lean: TraceCostChallenge.work
+    module: TraceCost.Solution
+    status: lean-verified
+    source: Section 5, split area and stack
+  - lean: TraceCostChallenge.frontier
+    module: TraceCost.Solution
+    status: lean-verified
+    source: Section 5, split area and stack
+  - lean: TraceCostChallenge.space
+    module: TraceCost.Solution
+    status: lean-verified
+    source: Section 5, split area and stack
+  - lean: TraceCostChallenge.vertex
+    module: TraceCost.Solution
+    status: lean-verified
+    source: Section 6, sufficient cut condition
+  - lean: TraceCostChallenge.wave
+    module: TraceCost.Solution
+    status: lean-verified
+    source: Section 6, score recurrence
+  - lean: TraceCostChallenge.balance
+    module: TraceCost.Solution
+    status: lean-verified
+    source: Section 6, opening surcharge
+  - lean: TraceCostChallenge.profiles
+    module: TraceCost.Solution
+    status: lean-verified
+    source: Section 4, profile lower bound
+  - lean: TraceCostChallenge.positive
+    module: TraceCost.Solution
+    status: lean-verified
+    source: Section 4, single-letter change

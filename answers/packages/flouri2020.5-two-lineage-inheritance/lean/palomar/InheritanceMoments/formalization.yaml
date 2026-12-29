@@ -1,0 +1,835 @@
+version: v0.4
+project:
+  name: Locus-specific introgression in the multispecies coalescent
+  description: On a specified finite network with pulse introgression, a locus draws a shared vector of inheritance
+    probabilities. Finite mixtures of products of beta laws and point masses allow dependence across pulses
+    and heterogeneity by genomic stratum. A reference implementation integrates complete DNA blocks, continuous
+    genealogy times and local inheritance effects, and computes posterior model probabilities and local moments.
+    A known-demography design separates power moments up to any prescribed finite degree.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - q-bio.PE
+  - math.ST
+  msc2020:
+  - 92D15
+  - 62E10
+  - 60B05
+sources:
+- title: Locus-specific introgression in the multispecies coalescent
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.tex
+  relationship: other
+  note: Lean proves the routing and continuous-history reductions, beta and mixture moments, character calculation
+    on a fixed genealogy, first-merger integrals, finite layer composition, equality of direct nucleotide
+    and compiled likelihoods including posterior numerators, posterior identities, scalar enclosure rules,
+    positive quadrature and sequence-contrast recovery under separated arms.
+- title: A Bayesian Implementation of the Multispecies Coalescent Model with Introgression for Phylogenomic
+    Analysis
+  authors:
+  - Tomáš Flouri
+  - Xiyun Jiao
+  - Bruce Rannala
+  - Ziheng Yang
+  id: doi:10.1093/molbev/msz296
+  type: article
+  location: Molecular Biology and Evolution 37 (2020), 1211–1223
+  relationship: background
+  note: The MSci model and equation (1) give the genealogy factorization. The discussion on p. 1218 asks for
+    introgression probabilities that vary among loci.
+  author_endorsement: not-contacted
+- title: Inferring the Direction of Introgression Using Genomic Sequence Data
+  authors:
+  - Yuttapong Thawornwattana
+  - Jun Huang
+  - Tomáš Flouri
+  - James Mallet
+  - Ziheng Yang
+  id: doi:10.1093/molbev/msad178
+  type: article
+  location: Molecular Biology and Evolution 40 (2023), msad178
+  relationship: background
+  note: Independent lineage routing and coalescence events that reveal parent choices.
+  author_endorsement: not-contacted
+- title: On Identifiability in Capture–Recapture Models
+  authors:
+  - Hajo Holzmann
+  - Axel Munk
+  - Walter Zucchini
+  id: doi:10.1111/j.1541-0420.2006.00637_1.x
+  type: article
+  location: Biometrics 62 (2006), 934–936
+  relationship: background
+  note: The classical binomial mixture moment criterion underlies the count characterization.
+  author_endorsement: not-contacted
+- title: Scaling up Bayesian population phylogenomics through virtual dimension reduction
+  authors:
+  - Tomáš Flouri
+  - Xiyun Jiao
+  - Jun Huang
+  - Bruce Rannala
+  - Ziheng Yang
+  id: doi:10.1038/s41467-026-71057-z
+  type: article
+  location: Nature Communications 17 (2026), 4982
+  relationship: background
+  note: The paper uses beta conjugacy for a shared introgression parameter.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: The reference implementation for flouri2020.5 uses contemporaneous samples, one genealogy per locus,
+    conditional independence across loci, finite epochs with pair hazard 2/θ, and a Jukes–Cantor clock. It
+    treats demography and strata as supplied inputs. The information bound concerns arbitrary inheritance
+    laws and the recovery theorem uses explicit lag and survival hypotheses.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+  question_status: Claimed
+  result_status: Claimed
+  compiled: true
+automation:
+  methods:
+  - method: agent
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lean and Mathlib, declaration axiom audit, Comparator and independent tests.
+    prompting_notes: Check locus-level sampling, continuous merger integrals, Fourier signs, joint inheritance
+      moments, explicit sequence design and independent likelihood comparisons.
+  notes: Challenge imports shared definitions. Solution imports the proof library.
+fidelity:
+  divergences: The manuscript applies these identities to MSci by conditioning on a continuous Kingman genealogy.
+    Lean starts with the conditional recurrences. The nucleotide theorem derives the conditional Fourier coordinates
+    from those recurrences. It requires losses to decrease at mergers in finite epochs and to be positive
+    at active root states. The design assumes nonnegative measurable lags, separated arms, fast independent
+    exponential waits and positive survival. Construction of the underlying network process, Python state
+    enumeration, adaptive precision loop and experimental checks lie outside the Lean proofs.
+review:
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: An axiom audit covers the library and Solution. Independent computations use nucleotide-space Poisson
+    uniformization, a root jump chain, exact count identities and analytic donor-pair posteriors.
+alignment:
+  namespace: InheritanceMomentsChallenge
+  statements:
+  - source: thm:counts
+    lean: InheritanceMomentsChallenge.integrable_continuous
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: thm:counts
+    lean: InheritanceMomentsChallenge.moment_zero
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: thm:counts
+    lean: InheritanceMomentsChallenge.mixedMoment_zero_right
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: thm:counts
+    lean: InheritanceMomentsChallenge.mixedMoment_step
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: thm:counts
+    lean: InheritanceMomentsChallenge.mixedMoment_eq_of_sameMoments
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: thm:counts
+    lean: InheritanceMomentsChallenge.sameMoments_of_exact_mixed
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: thm:counts
+    lean: InheritanceMomentsChallenge.countMass_eq
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: thm:counts
+    lean: InheritanceMomentsChallenge.counts_iff_moments
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: thm:counts
+    lean: InheritanceMomentsChallenge.countProbability_nonneg
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: thm:counts
+    lean: InheritanceMomentsChallenge.countProbability_total
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: thm:counts
+    lean: InheritanceMomentsChallenge.countMass_nonneg
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: thm:counts
+    lean: InheritanceMomentsChallenge.countMass_total
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:flags
+    lean: InheritanceMomentsChallenge.flag_size
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:flags
+    lean: InheritanceMomentsChallenge.flag_probability
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:flags
+    lean: InheritanceMomentsChallenge.flag_total
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:flags
+    lean: InheritanceMomentsChallenge.flag_average
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: thm:bridge
+    lean: InheritanceMomentsChallenge.routingAverage_eq
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: thm:bridge
+    lean: InheritanceMomentsChallenge.routingAverage_eq_of_sameMoments
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: thm:bridge
+    lean: InheritanceMomentsChallenge.genealogyAverage_eq
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: thm:bridge
+    lean: InheritanceMomentsChallenge.genealogyAverage_eq_of_sameMoments
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:joint
+    lean: InheritanceMomentsChallenge.monomial_nonneg
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:joint
+    lean: InheritanceMomentsChallenge.monomial_add
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:joint
+    lean: InheritanceMomentsChallenge.monomial_continuous
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:joint
+    lean: InheritanceMomentsChallenge.monomial_integrable
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:joint
+    lean: InheritanceMomentsChallenge.joint_nonneg
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:joint
+    lean: InheritanceMomentsChallenge.joint_independent
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:joint
+    lean: InheritanceMomentsChallenge.average_expansion
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:joint
+    lean: InheritanceMomentsChallenge.product_expansion
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:joint
+    lean: InheritanceMomentsChallenge.independent_equivalence
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:beta
+    lean: InheritanceMomentsChallenge.beta_density
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:beta
+    lean: InheritanceMomentsChallenge.beta_integral
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:beta
+    lean: InheritanceMomentsChallenge.beta_shift
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:beta
+    lean: InheritanceMomentsChallenge.beta_mixed
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:beta
+    lean: InheritanceMomentsChallenge.beta_left
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:beta
+    lean: InheritanceMomentsChallenge.beta_right
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:beta
+    lean: InheritanceMomentsChallenge.beta_recurrence
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:beta
+    lean: InheritanceMomentsChallenge.fixed_mixed
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:mixture
+    lean: InheritanceMomentsChallenge.mixture_probability
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:mixture
+    lean: InheritanceMomentsChallenge.mixture_moment
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:sites
+    lean: InheritanceMomentsChallenge.sign_product
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:sites
+    lean: InheritanceMomentsChallenge.character_product
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:sites
+    lean: InheritanceMomentsChallenge.character_identity
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:sites
+    lean: InheritanceMomentsChallenge.character_sum
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:sites
+    lean: InheritanceMomentsChallenge.character_orthogonal
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:sites
+    lean: InheritanceMomentsChallenge.substitution_split
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:sites
+    lean: InheritanceMomentsChallenge.substitution_stochastic
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:sites
+    lean: InheritanceMomentsChallenge.substitution_eigen
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:sites
+    lean: InheritanceMomentsChallenge.active_subadditive
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:blocks
+    lean: InheritanceMomentsChallenge.block_product
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:blocks
+    lean: InheritanceMomentsChallenge.block_loss
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:blocks
+    lean: InheritanceMomentsChallenge.block_eigen
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:blocks
+    lean: InheritanceMomentsChallenge.uniform_root
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:blocks
+    lean: InheritanceMomentsChallenge.block_orthogonal
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:blocks
+    lean: InheritanceMomentsChallenge.inversion
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:blocks
+    lean: InheritanceMomentsChallenge.root_character
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:blocks
+    lean: InheritanceMomentsChallenge.forced_mode
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: thm:tree
+    lean: InheritanceMomentsChallenge.tree_eigen
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: thm:tree
+    lean: InheritanceMomentsChallenge.tree_character
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:profile
+    lean: InheritanceMomentsChallenge.profile_sum
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:profile
+    lean: InheritanceMomentsChallenge.profile_convolution
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:drop
+    lean: InheritanceMomentsChallenge.one_merge_drop
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:drop
+    lean: InheritanceMomentsChallenge.merger_loss
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:wait
+    lean: InheritanceMomentsChallenge.wait_mode
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:wait
+    lean: InheritanceMomentsChallenge.root_mode
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:wait
+    lean: InheritanceMomentsChallenge.evaluate_append
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:wait
+    lean: InheritanceMomentsChallenge.evaluate_cons
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:wait
+    lean: InheritanceMomentsChallenge.evaluate_continuous
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:wait
+    lean: InheritanceMomentsChallenge.evaluate_flat
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:wait
+    lean: InheritanceMomentsChallenge.wait_add
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:wait
+    lean: InheritanceMomentsChallenge.lift_modes
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: thm:epoch
+    lean: InheritanceMomentsChallenge.spectral_bound
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: thm:epoch
+    lean: InheritanceMomentsChallenge.spectrum_exact
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:layers
+    lean: InheritanceMomentsChallenge.atom_product
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:layers
+    lean: InheritanceMomentsChallenge.route_action
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:layers
+    lean: InheritanceMomentsChallenge.read_merge
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:layers
+    lean: InheritanceMomentsChallenge.read_waves
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:layers
+    lean: InheritanceMomentsChallenge.time_action
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:layers
+    lean: InheritanceMomentsChallenge.extend_value
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:layers
+    lean: InheritanceMomentsChallenge.run_exact
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:layers
+    lean: InheritanceMomentsChallenge.layer_expansion
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: thm:msci
+    lean: InheritanceMomentsChallenge.msci_average
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: thm:msci
+    lean: InheritanceMomentsChallenge.mixture_layers
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: thm:msci
+    lean: InheritanceMomentsChallenge.layers_continuous
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: thm:msci
+    lean: InheritanceMomentsChallenge.msci_dna
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:shift
+    lean: InheritanceMomentsChallenge.folded_label
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:shift
+    lean: InheritanceMomentsChallenge.grouped_label
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:shift
+    lean: InheritanceMomentsChallenge.character_shift
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:shift
+    lean: InheritanceMomentsChallenge.translate_character
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:shift
+    lean: InheritanceMomentsChallenge.shift_involution
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:shift
+    lean: InheritanceMomentsChallenge.substitution_increment
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:shift
+    lean: InheritanceMomentsChallenge.transform_shift
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:shift
+    lean: InheritanceMomentsChallenge.branch_transform
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:shift
+    lean: InheritanceMomentsChallenge.ancestral_transform
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:shift
+    lean: InheritanceMomentsChallenge.branch_at_mode
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:exchange
+    lean: InheritanceMomentsChallenge.transform_add
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:exchange
+    lean: InheritanceMomentsChallenge.transform_list
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:exchange
+    lean: InheritanceMomentsChallenge.transform_continuous_iff
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:exchange
+    lean: InheritanceMomentsChallenge.transform_interval
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:exchange
+    lean: InheritanceMomentsChallenge.transform_integral
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:epochs
+    lean: InheritanceMomentsChallenge.positive_root
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:epochs
+    lean: InheritanceMomentsChallenge.root_transform
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:epochs
+    lean: InheritanceMomentsChallenge.merger_continuous
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:epochs
+    lean: InheritanceMomentsChallenge.epoch_transform
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: thm:direct
+    lean: InheritanceMomentsChallenge.stage_transform
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: thm:direct
+    lean: InheritanceMomentsChallenge.population_transform
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: thm:direct
+    lean: InheritanceMomentsChallenge.msci_nucleotides
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:posterior
+    lean: InheritanceMomentsChallenge.posterior_total
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:posterior
+    lean: InheritanceMomentsChallenge.outside_eq
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:posterior
+    lean: InheritanceMomentsChallenge.posterior_moment
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:bands
+    lean: InheritanceMomentsChallenge.taylor_enclosure
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:bands
+    lean: InheritanceMomentsChallenge.outward_enclosure
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:bands
+    lean: InheritanceMomentsChallenge.signed_enclosure
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:bands
+    lean: InheritanceMomentsChallenge.product_enclosure
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:bands
+    lean: InheritanceMomentsChallenge.double_enclosure
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:bands
+    lean: InheritanceMomentsChallenge.quotient_enclosure
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:bands
+    lean: InheritanceMomentsChallenge.sum_enclosure
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:bands
+    lean: InheritanceMomentsChallenge.variance_enclosure
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:moment
+    lean: InheritanceMomentsChallenge.integral_quadratic
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:moment
+    lean: InheritanceMomentsChallenge.moment_nonneg
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:moment
+    lean: InheritanceMomentsChallenge.mean_le_one
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:moment
+    lean: InheritanceMomentsChallenge.second_le_mean
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:moment
+    lean: InheritanceMomentsChallenge.variance_eq_integral
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:moment
+    lean: InheritanceMomentsChallenge.variance_nonneg
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:moment
+    lean: InheritanceMomentsChallenge.mean_sq_le_second
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:pulse
+    lean: InheritanceMomentsChallenge.sum_history
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:pulse
+    lean: InheritanceMomentsChallenge.historyWeight_total
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:pulse
+    lean: InheritanceMomentsChallenge.historyWeight_nonneg
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:pulse
+    lean: InheritanceMomentsChallenge.pulseLikelihood_nonneg
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:pulse
+    lean: InheritanceMomentsChallenge.pulseLikelihood_total
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:pulse
+    lean: InheritanceMomentsChallenge.historyWeight_quadratic
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:pulse
+    lean: InheritanceMomentsChallenge.continuous_historyWeight
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:pulse
+    lean: InheritanceMomentsChallenge.historyAverage_eq
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:pulse
+    lean: InheritanceMomentsChallenge.pulseAverage_eq
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:pulse
+    lean: InheritanceMomentsChallenge.pulseAverage_eq_of_moments
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:pulse
+    lean: InheritanceMomentsChallenge.oneAverage_eq
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:pulse
+    lean: InheritanceMomentsChallenge.multilocus_equivalence
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: thm:quadrature
+    lean: InheritanceMomentsChallenge.second_zero_of_mean_zero
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: thm:quadrature
+    lean: InheritanceMomentsChallenge.second_pos_of_mean_ne_zero
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: thm:quadrature
+    lean: InheritanceMomentsChallenge.supportPoint_nonneg
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: thm:quadrature
+    lean: InheritanceMomentsChallenge.supportPoint_le_one
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: thm:quadrature
+    lean: InheritanceMomentsChallenge.supportWeight_nonneg
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: thm:quadrature
+    lean: InheritanceMomentsChallenge.supportWeight_le_one
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: thm:quadrature
+    lean: InheritanceMomentsChallenge.compressed_mean
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: thm:quadrature
+    lean: InheritanceMomentsChallenge.compressed_second
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: thm:quadrature
+    lean: InheritanceMomentsChallenge.twoPoint_moment
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: thm:quadrature
+    lean: InheritanceMomentsChallenge.project_support
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: thm:quadrature
+    lean: InheritanceMomentsChallenge.compressed_sameMoments
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: thm:quadrature
+    lean: InheritanceMomentsChallenge.two_atom_representation
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: thm:quadrature
+    lean: InheritanceMomentsChallenge.two_call_reduction
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: thm:quadrature
+    lean: InheritanceMomentsChallenge.zero_variance_single_call
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: thm:interior
+    lean: InheritanceMomentsChallenge.interior_bounds
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: thm:interior
+    lean: InheritanceMomentsChallenge.interior_moments
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: thm:interior
+    lean: InheritanceMomentsChallenge.twoNode_moment
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: thm:interior
+    lean: InheritanceMomentsChallenge.interior_two_call_reduction
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: thm:observations
+    lean: InheritanceMomentsChallenge.withinProbability_from_history
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: thm:observations
+    lean: InheritanceMomentsChallenge.crossProbability_from_route
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: thm:observations
+    lean: InheritanceMomentsChallenge.crossAverage_eq
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: thm:observations
+    lean: InheritanceMomentsChallenge.withinAverage_eq
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: thm:observations
+    lean: InheritanceMomentsChallenge.variance_effect
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: thm:observations
+    lean: InheritanceMomentsChallenge.variance_detectable
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: thm:observations
+    lean: InheritanceMomentsChallenge.recover_moments
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: thm:observations
+    lean: InheritanceMomentsChallenge.observables_iff_moments
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:example
+    lean: InheritanceMomentsChallenge.examples_sameMoments
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:example
+    lean: InheritanceMomentsChallenge.examples_distinct
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:example
+    lean: InheritanceMomentsChallenge.example_atoms_interior
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:example
+    lean: InheritanceMomentsChallenge.distinct_indistinguishable_laws
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:response
+    lean: InheritanceMomentsChallenge.pair_contrast
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:response
+    lean: InheritanceMomentsChallenge.response_eq
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:lag
+    lean: InheritanceMomentsChallenge.wait_event
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:lag
+    lean: InheritanceMomentsChallenge.lag_integrable
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:lag
+    lean: InheritanceMomentsChallenge.lag_lower
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:lag
+    lean: InheritanceMomentsChallenge.lag_upper
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:positive
+    lean: InheritanceMomentsChallenge.contrast_positive
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:positive
+    lean: InheritanceMomentsChallenge.response_positive
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:top
+    lean: InheritanceMomentsChallenge.mixed_top
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:top
+    lean: InheritanceMomentsChallenge.routing_top
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: lem:top
+    lean: InheritanceMomentsChallenge.score_top
+    module: InheritanceMoments.Solution
+    status: formalized
+  - source: thm:design
+    lean: InheritanceMomentsChallenge.design_iff
+    module: InheritanceMoments.Solution
+    status: formalized
+acknowledgements: Lean 4 and Mathlib.

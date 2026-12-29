@@ -1,0 +1,80 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{Every quartet median refines the strict consensus}
+\author{Formal Phylogenetics project research draft}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Every optimal tree for Weighted Quartet Consensus contains every split shared by the input. Each multifurcation of the strict consensus then gives an independent optimization on its incident branches. A dynamic program returns an optimal tree, its score and the number of distinct optimal trees in time polynomial in the input size times $3^d d^4$, where $d$ is the largest degree of the strict consensus. The included solver operates on unrestricted complete binary input trees.
+\end{abstract}
+
+\section{Averaging across one split}
+Let $P=(T_1,\ldots,T_k)$ be a nonempty list of unrooted binary trees on the same $n\ge4$ taxa. Trees are identified up to label-preserving isomorphism. For a four-set $Q$, write $r_T(Q)$ for its resolution in $T$, and let $f(Q,r)$ count inputs giving resolution $r$. A quartet median maximizes
+\[
+s(T)=\sum_Q f(Q,r_T(Q)).
+\]
+Lafond and Scornavacca give parameterized algorithms using counts of ambiguous four-sets and discarded quartets, then ask for a structural property specific to consensus that gives an exact algorithm \cite[Sections 6--7]{lafond}. A single quartet shared by every input may occur in no optimum \cite[Appendix B.2, Theorem 14]{cpm}.
+
+\begin{theorem}\label{split}
+Every quartet median displays every split common to the inputs. In fact, if a candidate $T$ misses $m$ of the two-by-two quartets $aa'|bb'$ across a common split $A|B$, a tree displaying the split has score at least $s(T)+km$.
+\end{theorem}
+\begin{proof}
+Trivial splits occur in every tree, so suppose both sides have at least two elements. Take independent uniform $a\in A$, $b\in B$. Remove the proxy leaf $b$ from $T|(A\cup\{b\})$, and $a$ from $T|(B\cup\{a\})$. Retain their former neighbors as attachment vertices and join them by an edge. Call the binary result $T_{a,b}$.
+
+Quartets contained on one side keep their original score. Every two-by-two quartet now extracts the input-unanimous resolution and contributes $k$, giving exactly $km$ additional points in total. For a fixed triple $i,j,l\in A$, the vector of input counts on $\{i,j,l,x\}$, indexed by the pair from $i,j,l$, is independent of $x\in B$: in each input the common edge supplies the attachment to the entire opposite side. In $T_{a,b}$ the pair chosen is the one that $T$ chose using $b$ in the outside position, for every $x\in B$. Summing over $x$ and averaging over $b$ gives precisely the old total for this triple. The same holds for triples in $B$. Hence $\mathbb E s(T_{a,b})=s(T)+km$.
+
+If $T$ fails to display the split, some $aa'|bb'$ is missing. Indeed, all these quartets hold precisely when every path joining two $A$ leaves is disjoint from every path joining two $B$ leaves. Their unions, the two spanning subtrees, are then disjoint and an edge on the path between them separates the two leaf sets. In a binary tree an interleaved or alternative pairing prevents this disjointness. Thus at least one proxy choice strictly improves any candidate missing the split.
+\end{proof}
+
+\section{Independent refinements}
+The strict consensus $S$ is the contraction of any input tree obtained by retaining exactly the splits common to all inputs. At internal vertex $v$, the incident branches partition the leaves into $d_v$ nonempty sets $P_{v,1},\dots,P_{v,d_v}$, of sizes $m_{v,i}$. A refinement at $v$ is a binary tree on these labelled ports. Replacing each vertex by such a tree and gluing along corresponding ports gives a bijection from the product of local topologies to the complete binary refinements of $S$. Contracting all edges added inside the replacements reverses the gluing. This includes degree three, with one possible local topology.
+
+A four-set either displays a resolved quartet in $S$, or induces a star whose center is a unique internal vertex of $S$. In the latter case the leaves occur in four distinct incident branches. Indeed, the minimal connecting subtree has either two distinct branching vertices of degree three or one of degree four after suppressing subdivisions. Thus a star is attached to exactly one $v$, and each four-tuple of distinct ports there contributes $m_{v,i}m_{v,j}m_{v,l}m_{v,t}$ leaf four-sets. Their resolutions in every refinement, inputs included, depend only on its local tree, so representatives can be chosen once per port.
+
+Let $R$ count the resolved four-sets of $S$. At $v$, for each four-port set $I$ and each resolution $r$ give weight
+\[
+ w_v(I,r)=\left(\prod_{i\in I}m_{v,i}\right)
+   \#\{a : T_a\text{ displays }r\text{ on representatives of }I\}.
+\]
+Write $s_v(L)=\sum_I w_v(I,r_L(I))$ for the local score.
+\begin{theorem}\label{product}
+The unrestricted optimum is $kR+\sum_v\max_L s_v(L)$. The full set of its labelled topologies is the product of the local maximizer sets under gluing. In particular the number of optima is the product of their cardinalities.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{split} restricts all optima to refinements. The four-set partition just proved gives the score of every refinement as $kR+\sum_v s_v(L_v)$. Each local topology can be chosen independently. Therefore a maximizer must be optimal at each vertex and every such tuple maximizes the sum.
+\end{proof}
+
+\section{Exact dynamic programming}
+The local score routine uses split-based dynamic programming and the tripartition score of ASTRAL \cite{bryant,astral,astral2}. Each local search allows every division of its port set.
+
+At a $d_v$-port vertex, fix an outgroup port $o$. For three nonempty disjoint port blocks $A,B,C$ covering all ports let $g(A,B,C)$ sum the weights of the two-plus-one-plus-one quartets in which the two ports from the same block form one of the displayed pairs. For $\emptyset\ne U\subseteq[d_v]\setminus\{o\}$ set $D(\{i\})=0$ and
+\[
+ D(U)=\max_{A\mathbin{\dot\cup}B=U}
+  [D(A)+D(B)+g(A,B,[d_v]\setminus U)],
+\]
+using nonempty unordered parts. Each internal vertex of the local tree contributes once. A quartet $ab|cd$ contributes at exactly the two branch vertices on the paths connecting its four leaves, where the parts have respective patterns $1+1+2$ and $2+1+1$. The selected pair must agree at these vertices. Other tripartitions have a different occupancy pattern. Thus $D([d_v]\setminus\{o\})/2$ is the optimum. Trace back any maximizing split to recover an optimal tree. For the count initialize singletons to 1, multiply the child counts for a maximizing split, and sum over maximizing splits. Using unordered parts counts each rooted-at-$o$ topology once.
+
+\begin{theorem}\label{alg}
+With $d=\max_v d_v$, one can compute an unrestricted optimum, its score and the exact number of optima in
+\[
+O(kn^3+ n^3 + \textstyle\sum_v (k+3^{d_v})d_v^4)
+\]
+arithmetic operations on integers of polynomial bit length, using polynomial input storage plus $O(2^d)$ local DP states and $O(d^4)$ local quartet weights. In particular this is fixed-parameter tractable in $d$.
+\end{theorem}
+\begin{proof}
+Fix a root leaf and orient each edge split by taking the side excluding that leaf. Intersect these families and connect each cluster to its minimal strict superset to construct $S$. In an elementary implementation split masks and parent searches take polynomial time within the first two terms (bit operations on polynomial-length integers are charged as one arithmetic operation). Input pair distances can be obtained in $O(kn^3)$ by counting separating splits. On arbitrary representatives the four-point test takes constant time per input per four-port set. There are $O(3^{d_v})$ subset splits, and scanning all four-port weights costs $O(d_v^4)$ per trial. Counters fit in $O(n\log n)$ bits since at most $(2n-5)!!$ binary topologies occur. Backtracking and joining the selected local trees take polynomial time. The number of DP states includes one traceback and a count per nonempty subset. Storing a traceback as two child references shares its subtrees.
+\end{proof}
+Two trees can share four large pendant groups and disagree only on their central four-port resolution. When the group sizes are equal, $\Theta(n^4)$ four-sets tie at maximum support, while the strict consensus degree is four. Hence degree captures structure that a count of ambiguous four-sets may miss. Conversely, when the strict consensus is a star, the algorithm runs the unrestricted local search on all taxa. The input-split restriction used by default in early ASTRAL versions serves a different purpose: a local median may use splits absent from the input, and the present search allows all of them.
+
+\begin{thebibliography}{9}
+\bibitem{lafond} M. Lafond and C. Scornavacca. On the Weighted Quartet Consensus problem. \emph{Theoret. Comput. Sci.} 769 (2019), 1--17. \href{https://doi.org/10.1016/j.tcs.2018.10.005}{Journal article}.
+\bibitem{cpm} M. Lafond and C. Scornavacca. On the Weighted Quartet Consensus Problem. CPM 2017, art. 28, Sections 6--7 and Appendix B.2. \href{https://doi.org/10.4230/LIPIcs.CPM.2017.28}{Open conference version}.
+\bibitem{bryant} D. Bryant and M. Steel. Constructing optimal trees from quartets. \emph{J. Algorithms} 38 (2001), 237--259. \href{https://doi.org/10.1006/jagm.2000.1133}{Journal article}.
+\bibitem{astral} S. Mirarab et al. ASTRAL: genome-scale coalescent-based species tree estimation. \emph{Bioinformatics} 30 (2014), i541--i548. \href{https://doi.org/10.1093/bioinformatics/btu462}{Journal article}, Section 2.
+\bibitem{astral2} S. Mirarab and T. Warnow. ASTRAL-II: coalescent-based species tree estimation with many hundreds of taxa and thousands of genes. \emph{Bioinformatics} 31 (2015), i44--i52. \href{https://doi.org/10.1093/bioinformatics/btv234}{Journal article}, Section 2.1.
+\end{thebibliography}
+\end{document}

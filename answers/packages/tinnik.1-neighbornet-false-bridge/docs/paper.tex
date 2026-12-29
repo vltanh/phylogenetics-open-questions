@@ -1,0 +1,703 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array,microtype,float}
+\usepackage[margin=1in]{geometry}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage{xurl}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\CF}{\operatorname{CF}}
+\newcommand{\NN}{\operatorname{NN}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\ToB}{\operatorname{ToB}}
+\newcommand{\splitof}[2]{#1\mid #2}
+\title{Recovering bridges from NANUQ distances\\and a false bridge at level 3}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+On a positive-parameter binary level-3 species network, the categorical
+NANUQ distance under independent inheritance is noncircular even though
+every quartet is nonanomalous. The 2007 Neighbor-Net recurrence with
+a specified lexicographic tie rule and exact nonnegative least squares
+produces an extra bridge of weight $1/4$. The failure persists on an
+open parameter neighborhood. Yet the distance matrix determines every
+split supported unanimously by its balanced quartets. A cut identity
+and a polynomial search recover these splits without the original
+quartet table. Whenever the classifications faithfully encode bridge
+splits, the search gives the reduced unrooted tree of blobs and tests
+any fitted contraction for both false and missing bridges.
+\end{abstract}
+
+\section{Question and scope}
+
+TINNiK asks about the behavior of estimating the tree of blobs by
+contracting the blobs of the NANUQ splits graph beyond level 1
+\cite{tinnik}. This is catalogue question \texttt{tinnik.1}. NANUQ
+combines quartet classification, a pairwise distance, Neighbor-Net
+and a circular splits graph \cite{nanuq}. Theorem~\ref{thm:failure}
+shows how an erroneous bridge arises from actual coalescent
+probabilities. Theorem~\ref{thm:recovery} and Corollary~\ref{cor:audit}
+distinguish information present in the distance from information
+preserved by the fit.
+
+Holtgrefe et al.\ prove circularity of a displayed-quartet distance for
+outer-labeled planar, galled level-2 bloblets \cite{holtgrefe}. A public
+draft concerns all-level support in the outer-labeled planar galled class
+\cite{prior}. Our graph is nongalled since hybrid vertex 15 is a parent
+of hybrid vertex 13. We use the independent-inheritance coalescent and
+the NANUQ classifications of its concordance factors.
+
+The recurrence below is the one analyzed by Bryant, Moulton and Spillner
+\cite{bms}. Modern Neighbor-Net algorithms can change the ordering step
+\cite{modern}. Section~\ref{sec:ties} exhibits the effect of different
+tie choices. The numerical conclusion concerns the specified recurrence
+and makes no prediction for other software implementations.
+
+\section{A literal positive-parameter network}
+
+Let taxa $a,b,c,d,e,f$ be numbered $0,1,2,3,4,5$. The root is 10 and
+the hybrid vertices are $11,13,15$. The complete forward arc list is
+\begin{align*}
+E=\{&(10,8),(10,9),(8,6),(8,7),(6,0),(6,1),(7,12),(12,2),\\
+     &(9,11),(12,11),(11,14),(14,4),(13,5),(14,13),\\
+     &(7,16),(16,3),(9,15),(15,13),(16,15)\}.
+\end{align*}
+Assign ages
+\[
+(t_0,\ldots,t_{16})=(0,0,0,0,0,0,1,5,6,5,7,3,4,1,2,2,4).
+\]
+Every arc strictly decreases age. Going backward, each lineage chooses the
+first of the following two parents with the displayed probability.
+\[
+\begin{array}{c|ccc}
+\text{hybrid}&11&13&15\\ \hline
+\text{ordered parents}&(9,12)&(14,15)&(9,16)\\
+\text{first-parent probability}&1/4&1/3&1/2.
+\end{array}
+\]
+Different lineages choose independently. Write $y_{vp}=\exp(-\ell_{vp})$
+for the no-coalescence probability of two lineages on the backward edge
+from child $v$ to parent $p$. Set every $y_{vp}=1/2$, except
+\begin{equation}\label{eq:survival}
+y_{7,8}=1/4,\qquad y_{12,7}=y_{14,11}=7/8.
+\end{equation}
+These are ordinary finite positive branch lengths. With the stated clock,
+the coalescent rate on $(p,v)$ is
+$-\log(y_{vp})/(t_p-t_v)>0$. All edge lengths lie in
+$[\log(8/7),\log 4]$, and every inheritance probability is at least $1/4$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.25cm,y=.69cm,>=Latex,
+ v/.style={circle,draw,fill=white,inner sep=1.8pt,font=\small},
+ h/.style={rectangle,draw=blue!65!black,fill=blue!7,inner sep=2pt,font=\small},
+ leaf/.style={font=\small}]
+\node[v] (10) at (0,7) {10};
+\node[v] (8) at (-2,6) {8}; \node[v] (9) at (2.5,5) {9};
+\node[v] (7) at (-.9,5) {7}; \node[v] (6) at (-3,1) {6};
+\node[v] (12) at (-1.6,4) {12}; \node[v] (16) at (.6,4) {16};
+\node[h] (11) at (1.15,3) {11};
+\node[v] (14) at (.1,2) {14}; \node[h] (15) at (2.2,2) {15};
+\node[h] (13) at (1.3,1) {13};
+\node[leaf] (0) at (-3.5,0) {$a$}; \node[leaf] (1) at (-2.6,0) {$b$};
+\node[leaf] (2) at (-1.6,0) {$c$}; \node[leaf] (3) at (-.65,0) {$d$};
+\node[leaf] (4) at (.2,0) {$e$}; \node[leaf] (5) at (1.3,0) {$f$};
+\foreach \p/\c in {10/8,10/9,8/7,6/0,6/1,7/12,12/2,11/14,14/4,13/5,7/16}
+  \draw[->] (\p)--(\c);
+\draw[->] (16) to[bend right=18] (3);
+\draw[->,very thick] (8)--(6);
+\foreach \p/\c in {9/11,12/11,14/13,9/15,15/13,16/15}
+  \draw[->,blue!65!black] (\p)--(\c);
+\end{tikzpicture}
+\caption{The actual network. Squares mark hybrids. The heavy arc induces
+the only internal bridge $ab\mid cdef$. Crossings without a node are not
+vertices. Vertical coordinates give the integer ages.}
+\label{fig:network}
+\end{figure}
+
+\paragraph{Exact computation of quartet laws.}
+For a sorted quartet $(i,j,k,l)$, coordinates $0,1,2$ correspond to
+$ij\mid kl,ik\mid jl,il\mid jk$. A finite calculation follows four
+unmerged labelled lineages backward. At a hybrid, enumerate all independent
+parent choices. If an edge receives $k$ of the lineages, let
+$K=\binom{k}{2}$. For $K>0$, unresolved mass $m$ contributes
+\begin{equation}\label{eq:kernel}
+m y^K\quad\text{to no merger},\qquad
+\frac{m(1-y^K)}{K}\quad\text{to each possible first pair}.
+\end{equation}
+The pair identifies one unrooted quartet split, so its mass is absorbed.
+For $K=0$, all mass passes through unchanged. Any unresolved mass above the
+root contributes equally to the three splits.
+
+This calculation is the first-merger form of the Kingman edge kernel. It can process entire edges in
+a reverse topological order. To see why, consider two edges incomparable
+in the ancestral partial order. Their active lineage groups are disjoint.
+If both groups can coalesce before the first recorded merger, four sampled
+lineages force the groups to be complementary pairs. Both possible first
+mergers then determine the same unrooted split. Thus exchanging their
+processing order cannot change the answer. Edges on a common ancestral path
+retain their prescribed order. This proves equivalence with chronological
+first-merger processing, including the independent hybrid choices.
+
+\begin{theorem}[Graph and exact coalescent certificate]\label{thm:model}
+The graph above is rooted binary and level 3. Its only nontrivial bridge
+split is $ab\mid cdef$. Its quartet laws are exactly Table~\ref{tab:cf}.
+Each law is a strictly positive probability vector. All 15 quartets are
+nonanomalous in the displayed-quartet sense. In each of the nine rows
+without both $a,b$, the gap between the smallest and next smallest
+coordinate is at least $33/2048>1/64$, with equality in the lower bound for $adef$.
+\end{theorem}
+
+\begin{proof}
+The listed degrees and strictly decreasing clock certify a rooted binary
+acyclic graph. The core induced by vertices $7,\ldots,16$ is connected,
+has ten vertices and twelve edges, and no bridge. It contains the three
+hybrids. Removing each of the 19 edges shows that only $(8,6)$ separates
+at least two taxa on each side, proving the stated tree of blobs and level.
+Evaluate \eqref{eq:kernel} in the order
+\[
+0,1,2,3,4,5,6,13,14,15,11,12,16,7,9,8,
+\]
+leaving the root last. All factors are rational. The resulting vectors are
+Table~\ref{tab:cf}. The source package supplies both this finite kernel and
+an independently written exact checker.
+
+There are eight full parent switchings. Their quartet supports are also
+shown in the table. Every switching gives a unique quartet split, checked
+both by graph restriction and the tree four-point sums. In a row with
+an absent coordinate, direct comparison shows that every absent coordinate
+is strictly below every displayed coordinate. This is the negation of
+the quartet anomaly condition used in \cite{anomalies}. Rows displaying
+all three topologies have no absent topology. The same rational table
+gives normalization, positivity and the minimum gap. No floating-point
+inequality is used.
+\end{proof}
+
+\begin{table}[H]
+\centering\small\renewcommand{\arraystretch}{1.45}
+\caption{Exact concordance factors. Coordinates use the sorted quartet
+order. $S$ is the displayed support. $T$ denotes a tree-like row and
+$B_m$ a row whose unique minimum has index $m$.}
+\label{tab:cf}
+\begin{tabular}{lrrrcl}
+\toprule
+Quartet & $\CF_0$ & $\CF_1$ & $\CF_2$ & $S$ & Class\\
+\midrule
+abcd & $\frac{11}{12}$ & $\frac{1}{24}$ & $\frac{1}{24}$ & $\{0\}$ & $T$\\
+abce & $\frac{331}{384}$ & $\frac{53}{768}$ & $\frac{53}{768}$ & $\{0\}$ & $T$\\
+abcf & $\frac{313}{384}$ & $\frac{71}{768}$ & $\frac{71}{768}$ & $\{0\}$ & $T$\\
+abde & $\frac{41}{48}$ & $\frac{7}{96}$ & $\frac{7}{96}$ & $\{0\}$ & $T$\\
+abdf & $\frac{119}{144}$ & $\frac{25}{288}$ & $\frac{25}{288}$ & $\{0\}$ & $T$\\
+abef & $\frac{20101}{24576}$ & $\frac{4475}{49152}$ & $\frac{4475}{49152}$ & $\{0\}$ & $T$\\
+acde & $\frac{23}{96}$ & $\frac{1}{3}$ & $\frac{41}{96}$ & $\{1,2\}$ & $B_{0}$\\
+acdf & $\frac{95}{288}$ & $\frac{7}{36}$ & $\frac{137}{288}$ & $\{0,1,2\}$ & $B_{1}$\\
+acef & $\frac{703}{2048}$ & $\frac{1009}{4096}$ & $\frac{1681}{4096}$ & $\{0,1,2\}$ & $B_{1}$\\
+adef & $\frac{2941}{9216}$ & $\frac{6371}{18432}$ & $\frac{6179}{18432}$ & $\{0,1,2\}$ & $B_{0}$\\
+bcde & $\frac{23}{96}$ & $\frac{1}{3}$ & $\frac{41}{96}$ & $\{1,2\}$ & $B_{0}$\\
+bcdf & $\frac{95}{288}$ & $\frac{7}{36}$ & $\frac{137}{288}$ & $\{0,1,2\}$ & $B_{1}$\\
+bcef & $\frac{703}{2048}$ & $\frac{1009}{4096}$ & $\frac{1681}{4096}$ & $\{0,1,2\}$ & $B_{1}$\\
+bdef & $\frac{2941}{9216}$ & $\frac{6371}{18432}$ & $\frac{6179}{18432}$ & $\{0,1,2\}$ & $B_{0}$\\
+cdef & $\frac{7445}{18432}$ & $\frac{14923}{36864}$ & $\frac{7051}{36864}$ & $\{0,1\}$ & $B_{2}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{The actual categorical NANUQ distance}
+
+For a tree-like row with preferred split $s$, set the pair score to 0 on
+the two same-side pairs and 2 on the four other pairs. For a non-tree-like row with
+unique minimum split $m$, set the score to 2 on the two pairs of $m$ and
+1 on the other four pairs. These scores are $2\rho$ in the NANUQ distance
+convention \cite{nanuq}. For $x\ne y$, set
+\begin{equation}\label{eq:distance}
+D_{xy}=8+\sum_{Q\supset\{x,y\}}\operatorname{score}_Q(x,y),\qquad D_{xx}=0.
+\end{equation}
+The six rows containing both $a,b$ are tree-like, with preferred split
+$ab\mid xy$. The other nine rows have the minima recorded in the table.
+Consequently,
+\begin{equation}\label{eq:D}
+D=\begin{pmatrix}
+0&8&18&19&18&17\\
+8&0&18&19&18&17\\
+18&18&0&13&13&18\\
+19&19&13&0&16&13\\
+18&18&13&16&0&15\\
+17&17&18&13&15&0
+\end{pmatrix}.
+\end{equation}
+This is the population distance after quartet classification.
+
+\paragraph{Circularity obstruction.}
+For a circular order $o_0,\ldots,o_5$, the circular-metric inequalities are,
+for $i<j<k<l$,
+\[
+D_{o_i o_j}+D_{o_k o_l}\le D_{o_i o_k}+D_{o_j o_l},\qquad
+D_{o_i o_l}+D_{o_j o_k}\le D_{o_i o_k}+D_{o_j o_l}.
+\]
+These are the Kalmanson conditions \cite{bms}. The exact certificate
+enumerates all $6!$ permutations and finds a violated inequality in each.
+Equivalently, the independent checker excludes all 60 orders modulo
+rotation and reversal. Hence $D$ is not circular. This is also forced by
+the nonzero residual below and Neighbor-Net's known consistency on
+circular metrics, but the finite certificate does not rely on that theorem.
+
+\section{Specified ordering and exact projection}\label{sec:pipeline}
+
+\subsection{A deterministic version of the 2007 recurrence}
+
+Clusters are ordered lists of active nodes. At each call sort the cluster
+lists lexicographically. With more than three active nodes and all $m$ clusters of size at most two, use
+the cluster averages $\bar d(A,B)$ and select the pair minimizing
+\[
+Q(A,B)=(m-2)\bar d(A,B)-\sum_{C\ne A}\bar d(A,C)-\sum_{C\ne B}\bar d(B,C).
+\]
+Break ties by the ordered pair of cluster indices. For the selected
+clusters $A,B$, set
+\[
+R(x)=\sum_{C\ne A,B}\bar d(\{x\},C)
+       +\sum_{z\in(A\cup B)\setminus\{x\}}d(x,z),\qquad
+\widehat m=m+|A|+|B|-2.
+\]
+Choose $(x,y)\in A\times B$ minimizing
+$(\widehat m-2)d(x,y)-R(x)-R(y)$, breaking ties by the numerical pair
+$(x,y)$. Orient $A$ to end at $x$ and $B$ to begin at $y$, and concatenate.
+
+With more than three active nodes, if a cluster has size at least three, reduce its first three nodes
+$x,y,z$ to new labels $u,v$ larger than all active labels. Use
+\begin{equation}\label{eq:reduce}
+d'(u,t)=\frac{2d(x,t)+d(y,t)}3,\quad
+d'(v,t)=\frac{d(y,t)+2d(z,t)}3,\quad
+d'(u,v)=\frac{d(x,y)+d(x,z)+d(y,z)}3.
+\end{equation}
+Replace $x,y,z$ by $u,v$, preserving the rest of the cluster. When at most three active nodes remain, concatenate the sorted clusters. Reverse the reduction
+stack, replacing adjacent $u,v$ by $x,y,z$ and $v,u$ by $z,y,x$.
+These are the equal-parameter equations of \cite{bms}. The tie and orientation
+conventions above make the computation fully deterministic.
+
+The successive selected cluster pairs are
+\[
+(a,b),\quad(c,e),\quad((a,b),(c,e)),\quad(d,f),\quad((d,f),(8,9)),
+\]
+where 8 and 9 in the last expression are fresh ordering labels, unrelated
+to the network vertex labels. Cluster minima are
+$-128,-85,-67,-416/9,-299/9$. The final endpoint minimum is $-187/3$.
+The reductions are $(1,0,2)\to(6,7)$, $(6,7,4)\to(8,9)$,
+and $(5,3,9)\to(10,11)$. Starting from $[10,11,8]$, expansion gives
+\[
+[5,3,9,8],\quad[5,3,4,7,6],\quad[5,3,4,2,0,1].
+\]
+The canonical dihedral representative is therefore
+\begin{equation}\label{eq:order}
+o=(a,b,f,d,e,c)=(0,1,5,3,4,2).
+\end{equation}
+The exact reference implementation in \texttt{algorithm/neighbor\_net.py}
+reproduces the scores in \texttt{checks/ordering\_trace.json} from
+\texttt{examples/witness.json}.
+
+\subsection{An exact real nonnegative least-squares certificate}
+
+For each boundary pair $0\le i<j<6$, let $S_{ij}$ be the interval
+$\{o_{i+1},\ldots,o_j\}$, identified with its complement as a split.
+Enumerate these 15 pairs lexicographically. Rows of $M$ are the 15 taxon
+pairs $(x,y)$, also in lexicographic order, and
+$M_{xy,ij}=1$ if $S_{ij}$ separates $x,y$, and 0 otherwise.
+Write $d=(D_{xy})_{x<y}$. The proposed fit minimizes
+\[
+F(x)=\|Mx-d\|_2^2\quad\text{over }x\in\R_{\ge0}^{15}.
+\]
+
+\begin{theorem}[False bridge in the exact fit]\label{thm:failure}
+For the network of Theorem~\ref{thm:model}, the distance is
+\eqref{eq:D}, it has no circular order, and the specified recurrence returns
+\eqref{eq:order}. The unique real nonnegative least-squares optimum is
+\begin{equation}\label{eq:weights}
+w=(4,0,0,0,4,11/2,9/4,0,21/4,11/2,0,2,13/2,1/4,13/2).
+\end{equation}
+Its squared residual is 9. The only internal positive splits compatible
+with all positive splits are $ab\mid cdef$ and $ce\mid abdf$.
+Consequently, contracting the blobs in a frontier-minimal splits graph
+of this fit gives an incorrect tree of blobs, with the extra $ce\mid abdf$
+bridge of weight $1/4$.
+\end{theorem}
+
+\begin{proof}
+Equation~\eqref{eq:distance} and the quartet table give every entry of $D$.
+The circularity and ordering calculations were specified above and are
+finite exact certificates. For the fit, direct multiplication gives
+\[
+r=Mw-d=(0,0,0,0,0,0,0,0,0,3/2,0,-3/2,-3/2,0,3/2),
+\]
+and $M^\top r=3e_{10}$, where indices start at 0. Thus $w\ge0$,
+$M^\top r\ge0$, and $w^\top M^\top r=0$. More explicitly, for every
+real vector $x$,
+\begin{equation}\label{eq:sos}
+F(x)-9=\|M(x-w)\|_2^2+6x_{10}.
+\end{equation}
+This proves global optimality for $x\ge0$. The package provides an exact
+rational left inverse of $M$. In fact $\det M=1024$. If $F(x)=9$ and
+$x\ge0$, \eqref{eq:sos} forces $M(x-w)=0$, and the left inverse gives
+$x=w$. This proves uniqueness over the real field.
+
+The positive interval sides are shown in Table~\ref{tab:splits}. Two split
+sides $A,B$ are compatible precisely when one of
+$A\cap B,A\setminus B,B\setminus A,X\setminus(A\cup B)$ is empty.
+Checking this condition among the positive intervals leaves exactly the
+two stated internal compatible splits, at indices 8 and 13. For a
+frontier-minimal circular splits graph, such globally compatible positive
+splits correspond to cut edges \cite[Proposition 30]{nanuq}.
+The network itself has only the first split by Theorem~\ref{thm:model}.
+The second therefore survives blob contraction as a false bridge.
+\end{proof}
+
+\begin{table}[H]
+\centering\small
+\caption{All positive weights of the unique fit. The other five coordinates
+are zero. Indices refer to lexicographic boundary pairs in order
+$(a,b,f,d,e,c)$. A star marks an internal bridge.}
+\label{tab:splits}
+\begin{tabular}{crrl}
+\toprule
+Index & Interval side & Weight & Type\\
+\midrule
+0 & $b$ & $4$ & pendant\\
+4 & $bcdef$ & $4$ & pendant\\
+5 & $f$ & $11/2$ & pendant\\
+6 & $df$ & $9/4$ & incompatible with some support\\
+8 & $cdef$ & $21/4$ & true bridge $\star$\\
+9 & $d$ & $11/2$ & pendant\\
+11 & $cde$ & $2$ & incompatible with some support\\
+12 & $e$ & $13/2$ & pendant\\
+13 & $ce$ & $1/4$ & false bridge $\star$\\
+14 & $c$ & $13/2$ & pendant\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Robustness and what tie choices change}\label{sec:ties}
+
+\begin{proposition}[An explicit decision margin]\label{prop:stable}
+Let $p_Q$ be real triples with
+$|p_{Q,j}-\CF_{Q,j}|<1/128$ for every quartet and coordinate. Suppose
+the six rows containing both $a,b$ retain equality of their two minor
+coordinates. Then their preferred tree split is unchanged, and the
+unique minimum of every other row is unchanged. Thus these population
+decisions produce exactly the same categorical distance and exact pipeline
+output as above.
+\end{proposition}
+
+\begin{proof}
+By Theorem~\ref{thm:model}, every relevant difference exceeds $1/64$ in the table, including the
+major-minus-minor differences in the six tree-like rows. Two coordinate
+perturbations of size less than $1/128$ cannot reverse its sign. The given
+equalities preserve the tree-like classification. The distance and all
+later steps depend only on these categorical decisions.
+\end{proof}
+
+\paragraph{Open model neighborhood and sampling interpretation.}
+The finite kernel \eqref{eq:kernel} is a polynomial in the edge survivals
+and inheritance probabilities, with fixed rational denominators. Thus all
+quartet laws are continuous in these parameters. For the six rows
+containing $a,b$, exchangeability of the two lineages after their shared
+parent 6 makes the two minor probabilities equal throughout this fixed
+network model. Every anomaly exclusion inequality at the stated point
+is strict. Continuity and Proposition~\ref{prop:stable} therefore give an
+open neighborhood within the fixed-topology positive-parameter model in
+which all quartets remain nonanomalous and the specified pipeline still
+adds the false bridge. This does not require numerical ties between
+distinct rows. The ordering ties arise in a categorical
+matrix that remains exactly constant on this neighborhood.
+
+For independent loci and quartet classification procedures that converge
+to these population decisions, the probability of returning the incorrect
+tree tends to one. There are only 15 classifications, so joint convergence
+follows from a finite union bound. This statement assumes consistent
+classification, including a suitable shrinking significance regime for
+the tree-like null. A fixed significance level need not have this property.
+
+\paragraph{Exhaustive ordering diagnostic.}
+The companion exact program branches over every minimizing cluster and
+endpoint pair and both admissible orientations of a reducible long
+cluster. Modulo circular reversal and rotation,
+its complete output is
+\[
+\begin{array}{c|c|l}
+\text{order}&\text{squared NNLS residual}&\text{internal bridges}\\\hline
+(a,b,c,e,d,f)&9&ab\mid cdef,\ ce\mid abdf\\
+(a,b,e,c,d,f)&3&ab\mid cdef\\
+(a,b,f,d,c,e)&3&ab\mid cdef\\
+(a,b,f,d,e,c)&9&ab\mid cdef,\ ce\mid abdf.
+\end{array}
+\]
+Each row has an exact nonnegative KKT certificate in
+\texttt{checks/all\_orders.json}.
+The reference implementation enumerates these orders under the specified
+admissible choices. The Lean ordering proof covers the deterministic trace.
+
+\paragraph{A conflict in the original table.}
+The fitted split $ce\mid abdf$ divides $acde$ two against two,
+although that quartet is of type $B$. Requiring every balanced quartet
+to be tree-like removes the false bridge and retains $ab\mid cdef$.
+Lean checks this finite filter. The next argument also checks the
+preferred matching and works without access to the original rows.
+
+\section{Recovering bridges before the circular fit}
+
+Let $X$ have $n\ge4$ taxa, and let $b=2(n-2)$. For each quartet $Q$ give its
+three perfect matchings nonnegative rational weights $p_Q(t)$ summing to
+one. For a pair $xy\subset Q$ write $t_Q(xy)$ for the matching containing it.
+In the off-diagonal distance
+\[
+ D_{xy}=b+\sum_{Q\supset xy}2\bigl(1-p_Q(t_Q(xy))\bigr)
+\]
+a tree row places unit mass on the preferred matching. A row of type $B_m$
+places zero mass on $m$ and half on each alternative. The $p_Q$ encode
+classifications, not coalescent probabilities. Arbitrary fractional weights
+will be useful even when the data come from categorical rows.
+
+For a split $A\mid B$ put $a=|A|$, $c=|B|$ and define
+\begin{align*}
+ C_D(A)&=\sum_{x\in A,y\in B}D_{xy},\\
+ M(a,c)&=bac+4\left[a\binom{c}{3}+c\binom{a}{3}\right]
+                +8\binom{a}{2}\binom{c}{2}.
+\end{align*}
+A quartet with two taxa on each side is called balanced for this split.
+For such a quartet let $t_A(Q)$ pair the taxa on each side.
+
+\begin{theorem}[Cut characterization]\label{thm:cut}
+The deficit is
+\[
+ M(a,c)-C_D(A)=4\sum_{Q\ \mathrm{balanced}}\bigl(1-p_Q(t_A(Q))\bigr).
+\]
+In particular, $C_D(A)\le M(a,c)$. Equality holds exactly when every
+balanced quartet places unit mass on the matching induced by the split.
+All representations of $D$ give the same set of splits attaining equality,
+called saturated splits.
+\end{theorem}
+\begin{proof}
+Sum across the cut one quartet at a time. A quartet on one side contributes
+zero. With one taxon on a side there is one crossing pair per matching,
+so the sum is $2(3-1)=4$. On a balanced quartet each matching except
+$t_A(Q)$ supplies two crossing pairs. The contribution is
+$4(1+p_Q(t_A(Q)))$. Counting subsets of each type and including the
+constant $b$ per crossing pair gives the identity. Every summand in the
+deficit is nonnegative, and its left hand side depends only on $D$.
+\end{proof}
+
+\begin{proposition}[Cut margin]\label{prop:gap}
+Suppose each matching weight is $1$ or at most $1-\delta$ for a
+$\delta>0$. A cut estimate $s$ with $|s-C_D(A)|<2\delta$ identifies
+saturation by the strict test $s>M(a,c)-2\delta$.
+\end{proposition}
+\begin{proof}
+By Theorem~\ref{thm:cut}, one offending row costs at least $4\delta$. For a saturated split the
+deficit vanishes. The error intervals lie on opposite sides of the threshold.
+For categorical data one can take $\delta=1/2$, so total absolute error
+less than one across the cut suffices. Alternatively, entry errors strictly
+below $1/2$ allow rounding the entire integer matrix before recovery.
+\end{proof}
+
+\subsection{A polynomial search from the matrix}
+
+Testing a proposed split is easy, but there are exponentially many
+candidates. Choose an anchor $r$ and put $U=X\setminus\{r\}$. Orient each
+split by its side $A\subseteq U$. Given any feasible representation of $D$,
+define $P(x,y,z)$ for distinct $x,y,z\in U$ by
+\[
+ p_{\{x,y,z,r\}}(xy\mid zr)=1.
+\]
+Call $A$ closed when $P(x,y,z)$ holds whenever $x,y$ are distinct members
+of $A$ and $z\in U\setminus A$. To close a seed, repeatedly add all such
+$z$ for which some $x,y$ violate the condition. Denote the closure of the
+seed $\{x,y\}$ by $H(x,y)$.
+
+\begin{lemma}[Pair generation]\label{lem:laminar}
+For any relation satisfying $P(x,y,z)\Rightarrow\neg P(x,z,y)$ on
+distinct triples, closure gives the least closed superset in at most
+$|U|$ rounds. Intersecting closed sets are nested. For any closed $A$
+of size at least two and any $x\in A$, some $y\in A\setminus\{x\}$
+satisfies $A=H(x,y)$.
+\end{lemma}
+\begin{proof}
+Every closed superset must contain each added element. Each round before
+stabilization strictly increases cardinality. If closed sets overlap
+without nesting, take $x$ in the intersection and $y,z$ in the respective
+differences. Closure would imply both $P(x,y,z)$ and $P(x,z,y)$.
+For fixed $x$ maximize $|H(x,y)|$ over the stated choices. These closures
+lie in $A$ and contain $x$. By nesting the largest contains the others,
+whose union with it is $A$.
+\end{proof}
+
+\begin{theorem}[Recovery from distances]\label{thm:recovery}
+From a rational matrix $D$ admitting a representation as above one can
+recover every nontrivial saturated split in polynomial time. For any
+feasible representation, enumerate the distinct $H(x,y)$ with
+$2\le |H(x,y)|\le n-2$ and retain precisely those passing the cut equality.
+\end{theorem}
+\begin{proof}
+Solve one rational linear feasibility problem. Use the simplex constraints
+on each quartet and impose for each unordered pair
+\[
+ \sum_{Q\supset xy}p_Q(t_Q(xy))=\binom{n-2}{2}-(D_{xy}-b)/2 .
+\]
+There are $3\binom n4$ variables and polynomially many coefficients of
+polynomial bit size. Rational linear programming gives a feasible point of
+polynomial encoding length in polynomial time \cite{lp}. Its rows need
+not agree with the generating rows. Theorem~\ref{thm:cut} preserves
+saturation. Unit mass is exclusive among the matchings, and a saturated
+side must be closed by the balanced quartets containing $r$. Thus
+Lemma~\ref{lem:laminar} supplies a generating pair. The final equality
+test excludes every spurious candidate. Direct scans use $O(n^6)$
+arithmetic operations after feasibility, by testing at most $O(n^3)$
+triples per round for $O(n^2)$ seeds. A cut test takes $O(n^2)$ operations.
+\end{proof}
+
+The reference program \texttt{algorithm/recover.py} solves the feasibility
+problem by exact phase I simplex with Bland's rule and verifies the
+resulting matrix. The polynomial bound uses a polynomial-time LP solver.
+The closure algorithm works with either solver.
+
+\subsection{When does contraction give the right tree?}
+
+A quartet table is \emph{faithful for bridges} if an internal split is a
+bridge split of the network exactly when all its balanced quartets give
+unit mass to its matching. This is a condition on the network and the
+input classification, independent of any fit. A sufficient biological
+setting is as follows.
+\begin{itemize}
+\item The network has a semi-directed representation to which
+\cite[Lemma 1]{frohn} applies. Its full splits and its four-taxon
+restriction splits agree with those of the reduced unrooted trees of
+blobs of the full and induced networks, respectively.
+\item On every induced quartet, a resolved split produces the pure row
+for that split, and an unresolved quartet produces a non-pure row.
+\end{itemize}
+Indeed a network split induces the indicated split on every balanced
+quartet. Conversely, the balanced quartets include those with any fixed
+taxon on either side, so the anchored test of \cite{frohn} implies the
+network split. The restriction here is performed on the network before
+contracting blobs.
+
+For the network multispecies coalescent on metric rooted binary networks
+with generic parameters, \cite[Theorem 1 and Corollary 1]{tob} identify
+a resolved induced split by two equal concordance factors and one distinct
+coordinate for the indicated split. An unresolved quartet has three
+distinct coordinates. Thus, under the graph hypothesis above, ordinary
+categorical NANUQ satisfies the second condition when the distinct
+coordinate of each resolved row is larger. This includes the case where
+each absent topology is less probable than each displayed topology,
+since a quartet bridge fixes the split in every switching. For a distinct
+\emph{smaller} coordinate the same argument applies to a modified
+classification assigning the pure row to the distinct coordinate of
+either sign. That modification is separate from ordinary NANUQ.
+
+\begin{corollary}[Contraction test]\label{cor:audit}
+Under faithfulness, for any circular ordering and any nonnegative split
+fit, the tree obtained by contracting the blobs of a frontier-minimal
+splits graph has the correct internal splits if and only if
+\begin{enumerate}
+\item every positive internal split compatible with the entire positive
+support attains the cut maximum in the input matrix, and
+\item every nontrivial split returned by Theorem~\ref{thm:recovery}
+is such a positive compatible split.
+\end{enumerate}
+For \eqref{eq:D}, the cut sums of $ab$ and $ce$ are respectively $144$
+and $134$, both with maximum $144$. Among all internal splits only
+$ab\mid cdef$ attains its maximum.
+\end{corollary}
+\begin{proof}
+By \cite[Proposition 30]{nanuq} the globally compatible positive splits
+are precisely the bridges of this splits graph. Theorem~\ref{thm:cut}
+and faithfulness characterize the network bridges. The two tests give
+the two set inclusions. The numerical sums follow directly from
+\eqref{eq:D}. The cut maxima are $144$ for a pair against four and
+$168$ for a triple against three. For this example faithfulness follows from the table itself.
+The split $ab\mid cdef$ passes. If $a,b$ are separated, choosing an
+additional taxon on each side yields a mismatched tree row. If they
+are together with another taxon, choose that taxon, $a$, and two taxa
+on the other side. This yields a balanced $B$ row. These exhaust the
+other internal splits.
+\end{proof}
+
+Thus the matrix in this example retains the true bridge information.
+The ordering and fit can add a compatible split contradicted by that
+matrix. The test can also detect a missing bridge, even if its side is
+not an interval in the chosen order. With fixed taxon set and consistent
+classification, the recovered tree under faithfulness is consistent by
+the same finite union bound as in Section~\ref{sec:ties}.
+
+\section{Formal scope}
+
+Lean specifies the graph, its switchings, the four-lineage experiment,
+the categorical distance, the deterministic ordering and the split design.
+It checks the graph and probability tables, the real identity
+\eqref{eq:sos}, optimality, uniqueness, the fitted bridges and the
+decision margins. The literal example culminates in
+\texttt{FalseBridge.finite\_failure} and \texttt{example\_cut\_audit}.
+
+The general proofs use rational rows. Lean sums the per-row maxima
+without the off-diagonal baseline. This is $M(a,c)-bac$ for a complete
+table. The formal search permits indexed rows and requires the ordered
+anchor triples to occur. For that interface one can repeat each row in
+all $24$ orders, transporting its matching probabilities. Both the
+centered matrix and its cut bound scale by $24$, and every anchored
+query has the same answer in every copy. Lean proves the cut test,
+its error margin, invariance under a change of representation, pair
+generation, exact recovery given a representation and the equivalence
+of the tests under faithfulness. The proof of the cut bound checks the
+row cases directly. The counting formula, LP complexity, graph
+interpretations, chronological coalescent argument, continuity and
+sampling implications are mathematical arguments in the paper. The
+exhaustive tie search and the LP implementation are checked separately
+with rational arithmetic.
+
+\begin{thebibliography}{99}
+\bibitem{tob} E. S. Allman, H. Ba\~nos, J. D. Mitchell and J. A. Rhodes.
+The tree of blobs of a species network: identifiability under the coalescent.
+\emph{Journal of Mathematical Biology} 86, 10 (2023).
+\href{https://doi.org/10.1007/s00285-022-01838-9}{doi:10.1007/s00285-022-01838-9}.
+\bibitem{lp} A. Nemirovski.
+\href{https://www2.isye.gatech.edu/~nemirovs/OPTITR2024.pdf\#page=464}{From
+Ellipsoid Method to Polynomial Time Solvability of Linear Programming}.
+Lecture notes, Georgia Institute of Technology.
+\bibitem{tinnik} E. S. Allman, H. Ba\~nos, J. D. Mitchell and J. A. Rhodes.
+TINNiK: inference of the tree of blobs of a species network under the
+coalescent model. \emph{Algorithms for Molecular Biology} 19, 23 (2024).
+\href{https://doi.org/10.1186/s13015-024-00266-2}{doi:10.1186/s13015-024-00266-2}.
+\bibitem{nanuq} E. S. Allman, H. Ba\~nos and J. A. Rhodes.
+NANUQ: a method for inferring species networks from gene trees under the
+coalescent model. \emph{Algorithms for Molecular Biology} 14, 24 (2019).
+\href{https://doi.org/10.1186/s13015-019-0159-2}{doi:10.1186/s13015-019-0159-2}.
+\bibitem{bms} D. Bryant, V. Moulton and A. Spillner.
+Consistency of the Neighbor-Net Algorithm.
+\emph{Algorithms for Molecular Biology} 2, 8 (2007).
+\href{https://doi.org/10.1186/1748-7188-2-8}{doi:10.1186/1748-7188-2-8}.
+\bibitem{holtgrefe} N. Holtgrefe, E. S. Allman, H. Ba\~nos, L. van Iersel,
+V. Moulton, J. A. Rhodes and K. Wicke.
+Distinguishing Phylogenetic Level-2 Networks with Quartets and Inter-Taxon
+Quartet Distances. \emph{Bulletin of Mathematical Biology} 87, 168 (2025).
+\href{https://doi.org/10.1007/s11538-025-01549-4}{doi:10.1007/s11538-025-01549-4}.
+\bibitem{anomalies} C. An\'e, J. Fogg, E. S. Allman, H. Ba\~nos and J. A. Rhodes.
+Anomalous networks under the multispecies coalescent: theory and prevalence.
+\emph{Journal of Mathematical Biology} 88, 29 (2024).
+\href{https://doi.org/10.1007/s00285-024-02050-7}{doi:10.1007/s00285-024-02050-7}.
+\bibitem{modern} D. Bryant and D. H. Huson.
+NeighborNet: improved algorithms and implementation.
+\emph{Frontiers in Bioinformatics} 3, 1178600 (2023).
+\href{https://doi.org/10.3389/fbinf.2023.1178600}{doi:10.3389/fbinf.2023.1178600}.
+\bibitem{frohn} M. Frohn, N. Holtgrefe, L. van Iersel, M. Jones and S. Kelk.
+Reconstructing semi-directed level-1 networks using few quarnets.
+\emph{Journal of Computer and System Sciences} 152, 103655 (2025).
+\href{https://doi.org/10.1016/j.jcss.2025.103655}{doi:10.1016/j.jcss.2025.103655}.
+\bibitem{prior} Public repository research draft, dated September 29, 2026.
+All-level NANUQ circularity and exact displayed-split support.
+Repository \texttt{Sodelin/Work-on-Samuel-Alexander-Research-}.
+\href{https://github.com/Sodelin/Work-on-Samuel-Alexander-Research-/tree/cba23504ec7c63936ab60e5c3beb65d296c2e9c5/research/nanuq-all-level-2026-09-29}{Archived research directory}, pinned commit \texttt{cba23504ec7c}.
+\end{thebibliography}
+\end{document}

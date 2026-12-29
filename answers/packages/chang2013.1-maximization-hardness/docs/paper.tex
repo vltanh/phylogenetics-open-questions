@@ -1,0 +1,713 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\DC}{\mathrm{DC}}
+\newcommand{\DL}{\mathrm{DL}}
+\newcommand{\RF}{\mathrm{RF}}
+\newcommand{\Cl}{\mathcal{C}}
+\newcommand{\I}{\mathbf{1}}
+\newcommand{\cut}{\operatorname{cut}}
+\newcommand{\lca}{\operatorname{lca}}
+\newcommand{\pos}{\operatorname{pos}}
+\setlength{\emergencystretch}{1.4em}
+\title{Maximizing reconciliation costs and rooted RF distance\\over species trees}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Which species tree is farthest from a given collection of gene trees?
+For duplication, loss, duplication plus loss and deep coalescence, the
+threshold problems are NP-complete even for complete single-copy
+caterpillar gene trees. The reductions encode a graph cut at the species
+root or a minimum sum vertex cover along a species caterpillar.
+For Robinson--Foulds distance, the coverage convention decides the answer.
+On a common leaf set a polynomial algorithm minimizes the total frequency
+of the selected clusters. Rotations confine the necessary branching states
+to a quadratic family in the input support. If each score instead uses
+the restriction of the species tree to the observed taxa, complementary
+rooted triplets give NP-completeness and APX-hardness for every objective.
+\end{abstract}
+
+\section{Species trees and scores}
+
+Chang, G\'orecki and Eulenstein ask whether the maximization versions of
+gene tree parsimony and RF supertrees are NP-hard~\cite[Section~5]{chang}.
+The distinction between their score conventions matters even for binary
+trees. The table gives the decision complexity of reaching a specified
+lower bound on a sum of costs. A complete input tree contains every species
+exactly once. The minus method first restricts the species tree to the taxa
+of each observation.
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Cost & Complete inputs & Minus method on subsets\\
+\midrule
+Duplication $D$ & NP-complete & NP-complete\\
+Loss $L$, combined $\DL$, coalescence $\DC$ & NP-complete & NP-complete\\
+Rooted $\RF$ & Polynomial & NP-complete\\
+\bottomrule
+\end{tabular}
+\end{center}
+Hardness for complete inputs extends to the unrestricted reconciliation
+problems. The polynomial result covers optimal score and recovery of an
+optimal species tree. It excludes NP-hardness of complete RF under
+polynomial reductions unless $\mathrm{P}=\mathrm{NP}$. The question here
+concerns optimization. Counting all optimal trees is a separate problem.
+
+\paragraph{Model.}
+The profile $P$ is a list of rooted binary gene trees. Multiplicity
+contributes to the sum. Each leaf bears a species name. A candidate
+$T$ is a rooted binary tree with exactly one leaf for each name in the
+nonempty union $X$. Left and right choices supply addresses and have no
+effect on the score. For a vertex $v$ the cluster below it is the set of
+names on its descendant leaves. Write $\Cl(T)$ for all clusters including
+the root and singleton clusters. For nonempty $A\subseteq X$, let $M(A)$
+be its least common ancestor in $T$ and $d(A)$ the depth of that vertex,
+in edges. For a gene vertex use its cluster as the argument of $M$ or $d$.
+This is the recursive LCA mapping, since the LCA of a union is the LCA
+of the two images.
+
+\begin{lemma}\label{lem:addresses}
+The depth $d(A)$ equals the number of clusters containing $A$, less one.
+For $A\subseteq B\subseteq X$ the images differ exactly when a cluster
+contains $A$ and omits part of $B$. If $A$ has distinct members $a,b$,
+its image differs from the leaf $a$. Of the pairs in a triple of distinct
+labels, precisely one maps strictly below the triple image. The other
+pairs map to that image.
+\end{lemma}
+\begin{proof}
+Clusters containing $A$ are exactly those along the root path to $M(A)$,
+with distinct clusters at successive steps. Paths for nested sets agree
+until the first split of the larger set. A singleton leaf cannot contain a
+second label. At the first split of a triple, one child contains a pair
+and the other the remaining label. This identifies all three pair images.
+\end{proof}
+
+The costs follow Section~2 of~\cite{chang}. At a gene fork with child
+clusters $A,B$, let $D_v$ indicate equality of $M(A\cup B)$ to at least
+one child image~\cite{bonizzoni,gorecki}. The deep coalescence charge
+is the edge length between the child images,
+\[
+  c_v=d(A)+d(B)-2d(A\cup B).
+\]
+Thus $D=\sum D_v$ and $\DC=\sum c_v$. This choice retains the additive
+constant in the source's deep coalescence score. A gene with $f$ forks has
+$2f+1$ vertices, so $L=\DC+2D-2f$ and $\DL=L+D$.
+Gene labels may repeat in these reconciliation costs.
+For single-copy inputs on $X$, $\RF(G,T)=|\Cl(G)\mathbin{\triangle}\Cl(T)|$.
+Under the minus method~\cite[Section~3.3, p.~1342005-9]{chang}, each
+cost uses the species tree restricted to the corresponding gene's names.
+In particular RF compares single-copy trees on that common subset,
+as in~\cite{bansal}. Restriction keeps the induced subtree, suppresses
+unary vertices and takes the LCA of the retained leaves as root.
+
+\begin{lemma}\label{lem:cost}
+Write $F$ for the total number of gene forks, and use each cost symbol
+for the profile sum. For $D,\DC,L,\DL$, respectively, adding a debit of
+$0,0,2F,2F$ gives the utility $a\DC+bD$ with
+$(a,b)=(0,1),(1,0),(1,2),(1,3)$. All unshifted costs are nonnegative.
+The RF total is the sum of the cluster distances.
+\end{lemma}
+\begin{proof}
+If neither child maps to the parent, each child path up to it contains
+at least one edge. Thus $c_v+2D_v\ge 2$ at every fork. Subtraction of
+$2f$ in the loss formula is exact over the natural numbers. Summing the
+score definitions gives the identities, including the RF sum.
+\end{proof}
+
+All thresholds below give polynomial decision reductions. A comparison
+$B\le \mathrm{score}+q$ with known $q$ uses the ordinary lower bound
+$\max(0,B-q)$. A binary tree on $n$ labels has $2n-1$ vertices and
+supplies a certificate. Checking labels, computing clusters and ancestor
+paths, pruning if required and adding the costs take polynomial time.
+Hardness of a decision threshold implies hardness of both value
+optimization and tree recovery, since a returned tree can be scored.
+
+\section{Rooted triplets and the minus method}
+
+Write $ab\mid c$ for the gene tree with cherry $a,b$ and outgroup $c$.
+On these taxa $T$ displays the resolution whose cherry maps below the
+triple image. Let $e$ be the indicator of disagreement with the gene.
+
+\begin{lemma}\label{lem:triplet}
+The restricted species tree has the displayed resolution. Its scores
+against the gene are
+\[
+\begin{array}{c|ccccc}
+ &D& L&\DL&\DC&\RF\\ \hline
+ \text{cost}& e&3e&4e&4+e&2e .
+\end{array}
+\]
+The full species tree gives the same $D$.
+\end{lemma}
+\begin{proof}
+Pruning intersects each cluster with the retained taxa. Discarding the
+empty set and taking distinct clusters suppresses unary paths.
+By Lemma~\ref{lem:addresses} precisely the displayed pair occurs as a
+two-label intersection. The remaining clusters are the root and the
+singletons. A different cherry therefore changes the RF distance by two.
+In either species tree the gene cherry cannot duplicate. Its parent
+cannot map to the outgroup leaf, so duplication occurs exactly if the
+cherry maps to the triple image. For agreement the child paths in the
+restricted tree have lengths two and two at the successive forks.
+For disagreement the cherry spans three edges and the remaining leaf
+is two edges below the root. Substitution of $f=2$ gives the table.
+\end{proof}
+
+MaxRTC asks for the maximum number $C(T)$ of displayed observations of a
+triplet profile $P$ of length $m$. Replace each observation by the other
+two resolutions of its own labels, obtaining $\overline P$. Fix a score
+$j$ and write the corresponding entry of the table as $a_j+s_j e$.
+Set
+\[
+  H_j(m,k)=2ma_j+s_j(m+k).
+\]
+
+\begin{lemma}\label{lem:profile}
+Complementation gives $2m$ observations on the same union, doubles the
+multiplicity of each unordered taxon triple and preserves and reflects
+every universal predicate on these triples, including presence of a common
+taxon. For every feasible $T$, the minus score of $\overline P$ is
+$H_j(m,C(T))$. In particular $D=m+C(T)$ also in the full tree, and
+$\RF=2(m+C(T))$ after restriction.
+\end{lemma}
+\begin{proof}
+Each output block has two distinct resolutions with the same leaf set as
+its source. When $T$ displays the source it disagrees with both alternatives.
+Otherwise it disagrees with exactly one. The sum of the disagreement bits
+is therefore $m+C(T)$. Lemma~\ref{lem:triplet} gives the restricted totals,
+and the duplication utility in Lemma~\ref{lem:cost} sums these same events
+in the full tree without a debit.
+\end{proof}
+
+\begin{theorem}\label{thm:minus}
+For any candidate condition $K$ the threshold $C(T)\ge k$ on $P$ is
+equivalent to reaching $H_j(m,k)$ on $\overline P$ subject to the same
+$K$. This includes the unrestricted and shape-restricted duplication and
+RF thresholds $m+k$ and $2(m+k)$.
+\end{theorem}
+\begin{proof}
+The feasible trees coincide by Lemma~\ref{lem:profile}. Every slope is
+strictly positive. Apply the score identity to the same witness in both
+directions.
+\end{proof}
+
+\begin{corollary}\label{cor:mixtures}
+The order, including ties, of the candidates by duplication is their
+order by agreement. The duplication gap is exactly the agreement gap.
+For nonnegative integral weights $w_j$, the mixed minus score is
+\[
+  \sum_j w_j H_j(m,0) + C(T)\sum_j w_j s_j .
+\]
+In particular $uD+v\RF=(u+2v)(m+C(T))$. Every nonzero such mixture
+preserves the order.
+\end{corollary}
+\begin{proof}
+Expand the totals from Lemma~\ref{lem:profile}. Subtraction cancels the
+constant terms, and the slope of any nonzero mixture is positive.
+\end{proof}
+
+\begin{lemma}\label{lem:errors}
+Let $C$ be optimal agreement, $c$ the agreement of a returned tree and
+$m\le dC$. The optimal target value is bounded by
+$[2da_j+s_j(d+1)]C$ and its gap is $s_j(C-c)$. For duplication these
+are $(d+1)C$ and $C-c$. For an objective $2ma+s(m+c)$ with $a,s\ge0$,
+relative error $\varepsilon$ gives
+\[
+   \bigl(s-[2da+s(d+1)]\varepsilon\bigr)C\le sc.
+\]
+In particular duplication gives $c\ge (1-(d+1)\varepsilon)C$, hence $c\ge(1-4\varepsilon)C$
+when $d=3$.
+\end{lemma}
+\begin{proof}
+Substitute the hypothesis in $H_j(m,C)$ and subtract $H_j(m,c)$
+to compute the gap. Relative error gives
+$s(C-c)\le\varepsilon[2ma+s(m+C)]$. Using $m\le dC$ and
+$\varepsilon\ge0$ gives the bound. For duplication take $a=0,s=1$.
+\end{proof}
+
+\paragraph{Complexity consequences.}
+The transformation has linear output size. Uniform random labelling of
+any fixed binary shape gives expected agreement $m/3$ by symmetry.
+Thus $d=3$ suffices for unrestricted or fixed-shape optimization.
+Theorem~\ref{thm:minus} and Lemma~\ref{lem:errors} give an L-reduction
+with constants $2da_j+s_j(d+1)$ and $1/s_j$. Their product is $4$ for
+$D,L,\DL,\RF$ and $28$ for $\DC$.
+The same argument uses the weighted intercept and slope for every fixed
+nonzero nonnegative mixture, including rational coefficients by clearing
+denominators.
+
+The APX-hard MaxRTC instances of~\cite[Observation~1 and appendix]{byrka-hard}
+use $ux\mid v$ for the directed arcs $(u,v)$ of a graph and a common new
+label $x$. A displayed arc puts $\lca(u,x)$ strictly below $\lca(v,x)$,
+so the displayed arcs are acyclic. Conversely a topological order for
+a set of acyclic arcs labels a caterpillar from bottom to top, with $x$
+in the bottom cherry, displaying that set. Isolated vertices may be
+discarded. Here $d=2$ suffices by Corollary~\ref{cor:anchored} below. The respective error
+factors become $3$ and $19$. The complementary observations retain $x$,
+though its position in the triplet may change. This proves APX-hardness
+and decision NP-completeness with a common taxon. This holds for unrestricted
+candidates and for a prescribed rooted caterpillar shape. These claims include the
+unpruned duplication score.
+
+There is a separate dense promise. The minimally dense MaxRTC problem has
+one observation per triple and is NP-hard~\cite[Theorem~5]{byrka}. Its
+images have precisely two distinct observations per triple. Conversely
+such a block determines the missing source resolution. The target
+decisions remain NP-complete there, while the dense MaxRTC approximation
+scheme~\cite[Section~2]{byrka} transfers by the nonnegative intercept
+and positive slope.
+
+\section{Reconciliation in the full species tree}
+
+Paths lost during restriction can carry a coalescence charge. The following
+reductions work with actual path lengths. In all graph constructions let
+$V$ be a finite set of vertex labels and $E$ a list of $m$ edges with
+distinct endpoints in $V$. Write $v=|V|$ and $\cut(A)$ for the number of
+edges having exactly one endpoint in $A$. Simple graphs suffice for
+hardness~\cite{cut}. When a tree $t$ is extended by labels, attach each
+new label as a sister of the current root, creating a new root each time.
+
+\begin{theorem}\label{thm:pairs}
+Take one cherry gene per edge. Add $d=2m+vm+1$ new species and a singleton
+gene for every species in the enlarged set. For $\DC,L,\DL$, a species
+tree reaches shifted score $dk$ exactly when some cut has size at least
+$k$, where $1\le k\le m$. Here and below, reaching a threshold allows
+equality.
+\end{theorem}
+\begin{proof}
+The singleton genes ensure the stated union and have zero cost. Each
+cherry has no duplication. The path between its leaves uses the edge above
+a proper cluster precisely when the cluster separates them, equivalently
+by the containing-cluster counts in Lemma~\ref{lem:addresses}.
+Singleton clusters together contribute $2m$ and the root contributes
+zero. The shifted score in Lemma~\ref{lem:cost} is therefore
+\[
+       2m+\sum_{A\ \mathrm{internal\ in}\ T}\cut(A).
+\]
+If every cut has size at most $k-1$, the score is at most
+$2m+(v+d)(k-1)<dk$, using $k\le m$ and the choice of $d$.
+Otherwise take a cut $A\subset V$ of size at least $k$. Both sides
+are nonempty. Extend any tree on $A$ by the $d$ new labels and join it
+to any tree on $V\setminus A$. The $d$ added internal clusters each
+contribute at least $k$.
+\end{proof}
+
+The profile and threshold have polynomial size. This proves the
+unpruned hardness result even when informative genes are pairs, in the
+model allowing singleton genes. Complete profiles below avoid any need
+for singleton inputs.
+
+\subsection{Complete single-copy genes}
+
+Let $n=|X|$ and $S(T)=\sum_{x\in X}d(\{x\})$. Complete a partial
+single-copy gene by extending it with all missing labels in a fixed
+order. Denote the completed cherry $(u,v)$ by $P_{uv}$ and the
+completed triple $((u,v),z)$ by $Q_{uvz}$, with distinct indicated labels.
+Every input produced this way is a rooted caterpillar, meaning that each
+fork has a leaf child. Write $d_{uv}=d(\{u,v\})$.
+
+\begin{lemma}\label{lem:complete}
+Every complete single-copy gene $G$ satisfies
+\[
+       \DC(G,T)+\sum_{A\ \mathrm{internal\ in}\ G}d(A)=S(T).
+\]
+For $P_{uv}$ we have $D\le n-2$ and $\DC+d_{uv}\le S(T)$, with both
+equalities when $d_{uv}=0$. For $Q_{uvz}$,
+\[
+    D\le n-3+\I[d_{uv}=0],\qquad \DC+d_{uv}\le S(T).
+\]
+Both equalities hold when the triple spans the species root.
+\end{lemma}
+\begin{proof}
+Sum the expressions for $c_v$. Every nonroot depth occurs once as a
+child depth. Every internal depth occurs twice with negative sign.
+The gene root maps to depth zero. This gives the identity and the bounds
+on $\DC$ because the cherry belongs to each gene. If the initial pair or
+triple spans the root, every enclosing cluster maps there, giving equality.
+
+A cherry never duplicates. An extension contributes at most one duplication.
+By Lemma~\ref{lem:addresses}, the enlarged cluster cannot map to the
+new leaf, so duplication at an extension requires the old and new
+clusters to have the same image. If the initial subtree spans the root,
+every extension duplicates. Conversely if every extension duplicates,
+the initial subtree has the same image as the complete gene root.
+For a triple the fork above the cherry duplicates exactly when the cherry
+and triple images agree. Hence a score above $n-3$ forces all extensions
+and that fork to duplicate, requiring $d_{uv}=0$. If the triple spans
+the root, its upper fork contributes exactly $\I[d_{uv}=0]$.
+\end{proof}
+
+\begin{theorem}\label{thm:dup}
+For nonempty $E$, give each edge $e=(u,v)$ a fresh private label $z_e$.
+Take $X=V\cup\{z_e:e\in E\}$ and one $Q_{uvz_e}$ per edge. Then
+\[
+   \max_T D=m(n-3)+\max_{A\subseteq V}\cut(A).
+\]
+In particular complete single-copy caterpillar genes give an NP-complete
+duplication decision problem.
+\end{theorem}
+\begin{proof}
+Each gene uses all the labels and its forks have leaf children. A pair
+has depth zero exactly when it crosses the root split. Summing
+Lemma~\ref{lem:complete} bounds the score by $m(n-3)$ plus the size
+of the root cut on $V$. To realize a cut, place $z_e$ opposite $u$
+for every edge $e=(u,v)$, reusing that choice for repeated copies of an
+edge. Both sides are nonempty since there is an edge. Any binary
+refinements on the two sides give a tree in which every indicated triple
+spans the root. Equality follows, and the construction has polynomial
+size. Apply Simple Max Cut~\cite{cut}.
+\end{proof}
+
+\subsection{External path length and orders}
+
+The sum $S(T)$ is the external path length. Put
+$M_n=n(n+1)/2-1$ for $n\ge1$. An order below is a permutation of the
+labels and positions start at one.
+
+\begin{lemma}\label{lem:order}
+We have $S(T)\le M_n$, with equality exactly on caterpillars.
+At equality there is an order $\pi$ with
+\[
+   d_{uv}=\min(\pos_\pi(u),\pos_\pi(v))-1
+   \quad (u\ne v).
+\]
+Every order is realized at equality.
+\end{lemma}
+\begin{proof}
+For child sizes $p,q$ the external path length adds the child sums and
+$p+q$. The difference
+\[
+    M_{p+q}-(M_p+M_q+p+q)=(p-1)(q-1)
+\]
+is nonnegative and vanishes just when some child is a leaf.
+Induct from $M_1=0$. At each such split list the leaf first, then
+the order of the other child. Pairs containing that leaf have depth
+zero, and all other depths increase by one. Either order of the final
+cherry works. Reversing this construction realizes each permutation.
+\end{proof}
+
+The same order description gives the stronger agreement bound used for
+the sparse triplet instances.
+
+\begin{corollary}\label{cor:anchored}
+If every source cherry in a nonempty triplet profile contains $x$, some
+caterpillar displays at least half the profile.
+\end{corollary}
+\begin{proof}
+Take any order of the other labels and its reversal, appending $x$ last
+in each case. Realize both by Lemma~\ref{lem:order}. For any $ux\mid v$,
+one of the orders has $v$ before $u$, so $d_{ux}>d_{vx}$.
+By Lemma~\ref{lem:addresses} the cherry image lies strictly below the
+triple image. Hence that tree displays the observation by the criterion
+in Lemma~\ref{lem:triplet}. Sum over the profile and take the better tree.
+\end{proof}
+
+\subsection{A guarded profile}
+
+In minimum sum vertex cover the objective of an order $\pi$ of $V$ is
+\[
+   J(\pi)=\sum_{uv\in E}\min(\pos_\pi(u),\pos_\pi(v)).
+\]
+This problem is NP-hard~\cite[Theorem~14]{msvc}. Assume $v\ge2$, fix
+distinct $x,y\in V$, and use a marker $z\notin V$. Set $X=V\cup\{z\}$
+and $n=v+1$. For $b\ge0$ integral use the utility $U=\DC+bD$.
+Define
+\[
+\begin{aligned}
+    A&=M_n+b(n-3), & B&=M_n+b(n-2),\\
+    R&=m(n+b)+1,    & W&=mA+2RB.
+\end{aligned}
+\]
+Take one $Q_{uvz}$ per edge and $R$ copies each of the guard genes
+$P_{zx}$ and $P_{zy}$.
+
+\begin{lemma}\label{lem:guard}
+For $0\le k\le mn$, any tree satisfying $W\le U+k$ has $S(T)=M_n$
+and admits an order starting with $z$. For a tree of maximum external path length
+with order $(z,\pi)$ we have $U+J(\pi)=W$.
+\end{lemma}
+\begin{proof}
+By Lemmas~\ref{lem:complete} and~\ref{lem:order}, each edge gene
+contributes at most $A+b$, and each guard contributes at most $B$.
+If either type of guard falls short, the total is at most
+$W+mb-R<W-k$. Equality at a guard requires both $S(T)=M_n$ and
+zero depth of its marked pair, since its coalescence cost is at most
+$S(T)$ minus that depth. Thus $d_{zx}=d_{zy}=0$. In an order for
+$T$ the first label lies in both pairs, and hence is $z$.
+
+Conversely, for an order $(z,\pi)$ all guards attain $B$ and every
+indicated triple spans the root. Here $d_{uv}$ is the earlier endpoint
+position in $\pi$, which is positive. The edge gene contributes exactly
+$A-d_{uv}$. Summing proves the identity.
+\end{proof}
+
+\begin{theorem}\label{thm:cover}
+For $\DC,L,\DL$, choose $b=0,2,3$ respectively. Passing the shifted
+threshold $W-k$ on the guarded complete caterpillar genes is equivalent
+to an order with $J(\pi)\le k$. The decisions are NP-complete even if
+the species tree must itself be a caterpillar.
+\end{theorem}
+\begin{proof}
+The shift in Lemma~\ref{lem:cost} gives precisely $U$. By
+Lemma~\ref{lem:guard}, a passing tree yields an order of $V$ meeting
+the bound. Conversely prepend $z$ to a passing order and realize it
+by Lemma~\ref{lem:order}. The utility identity gives the required score.
+Every passing tree is a caterpillar by equality in the external path length
+bound. Every input is complete and has a leaf child at each fork.
+The interesting source thresholds lie in $[0,mn]$, since all positions
+are at most $v$. For the stated fixed coefficients the profile occupies
+$O(n(m+R))$ labelled vertices. The decision reduction follows
+from~\cite{msvc}.
+\end{proof}
+
+Earlier extremal work on deep coalescence considers varying a
+tree against one fixed tree~\cite{than}. Here the shared species tree
+must score well against a whole profile.
+
+\section{Maximum RF on a common leaf set}
+
+Let $X$ have size $n\ge1$ and let the profile comprise $p$ binary
+trees on $X$, with each species occurring once per tree. Define
+$w(A)$ to be the number of input trees containing cluster $A$.
+For any nonnegative integer price function $w$ write
+$P_w(T)=\sum_{A\ \mathrm{internal\ in}\ T}w(A)$.
+
+\begin{lemma}\label{lem:price}
+For the frequency prices, the total RF distance satisfies
+\[
+  \sum_{G\in P}\RF(G,T)+2P_w(T)=2p(n-1).
+\]
+\end{lemma}
+\begin{proof}
+Each tree has $2n-1$ distinct clusters. In a symmetric difference the
+shared clusters are subtracted twice. All $n$ singleton clusters are
+shared. Summing the remaining intersections over genes counts each
+internal cluster of $T$ with its frequency, including the root when
+$n>1$.
+\end{proof}
+
+We minimize $P_w$ for arbitrary nonnegative integer prices specified
+by their finite support $H=\{A:w(A)>0\}$. Work with subsets of $X$.
+Single leaves have cost zero irrespective of their prices. A unit path
+from $B$ to $A\supseteq B$ adds one new label at a time. Let $N(B,A)$
+count paths whose strict interior states have zero price. The endpoints
+are unrestricted. The empty path counts once.
+
+\begin{lemma}\label{lem:paths}
+Writing $q(B,A)=|A\setminus B|!$, we have
+\[
+ q(B,A)=N(B,A)+
+   \sum_{\substack{C\in H\\ B\subsetneq C\subsetneq A}} q(B,C)N(C,A).
+\]
+Consequently the counts at a fixed destination are determined by
+descending start size, with recursive depth at most $|A|-|B|$.
+\end{lemma}
+\begin{proof}
+Paths correspond to permutations of the new labels. A path with a
+positive interior state has a unique last such state $C$, an arbitrary
+prefix to $C$ and a suffix with zero interior prices. This partitions
+the paths as claimed. Equivalently one can expand by the last label
+$x$, counting the predecessor $A\setminus\{x\}$ only if it equals
+$B$ or has zero price. The partition then follows by induction on the
+destination size, separating a positive predecessor as the last
+obstruction. Subtraction is exact and every suffix problem has smaller
+width.
+\end{proof}
+
+Use the state family $\mathcal V$ containing $X$, singletons, $H$,
+and, for every $P,Q\in H$, the sets
+\[
+      P\cup Q,\qquad P\cap Q,\qquad
+      (P\cup Q)\setminus(P\cap Q).
+\]
+Ignore the empty state. For $A\in\mathcal V$ compute $f(A)$ in
+increasing cardinality, setting $f(\{x\})=0$. At larger $A$ take
+the minimum of the following offers over represented nonempty
+$B\subsetneq A$.
+\[
+\begin{array}{ll}
+   f(B)+w(A) & \text{if }N(B,A)>0,\\[2pt]
+   f(B)+f(A\setminus B)+w(A) & \text{if }A\setminus B\in\mathcal V .
+\end{array}
+\]
+The first grows a tree one leaf at a time. The second joins two
+represented subtrees.
+
+\begin{lemma}\label{lem:table}
+If $h=|H|$, there are at most $1+n+h+3h^2$ states. Every represented
+nonempty state receives an offer and its table value is attained by
+a binary tree on that state.
+\end{lemma}
+\begin{proof}
+The size bound counts the listed generators. For nonsingleton $A$,
+choose an arbitrary unit path from a singleton to $A$. Take $B$ to be
+its last represented proper state. Unrepresented states have zero price,
+giving a positive path count, computed by Lemma~\ref{lem:paths}.
+All dependencies are smaller, so filling by size realizes the recurrence.
+Induct on the size for attainment. A singleton uses its leaf. For the
+first offer extend the realizing tree on $B$ along a counted path,
+paying only $w(A)$ at the end. For the second join realizing trees
+on the disjoint children.
+\end{proof}
+
+A lower bound for every tree requires more than a check of the listed
+splits. A tree may branch at many clusters outside $\mathcal V$.
+The following argument controls those branches by rotating a fork.
+
+\begin{lemma}\label{lem:rotation}
+For any binary tree $t$ on a nonempty $A\subseteq X$ there is a
+represented nonempty $B\subseteq A$ with
+\[
+      f(B)\le P_w(t),\qquad N(B,A)>0.
+\]
+When $A$ is represented we may take $B=A$.
+\end{lemma}
+\begin{proof}
+Induct on $|A|$ and, for a fork, secondarily on the size of its right
+subtree. The leaf case uses its singleton. If the right child is a leaf,
+use the induction hypothesis on the left. Its path extends by the new
+leaf, since a positive-price left root is represented and hence was the
+path start. The path count is the one in Lemma~\ref{lem:paths}.
+For unrepresented $A$, retain $B$. For represented $A$ the extension
+offer bounds $f(A)$ by $f(B)+w(A)\le P_w(t)$ and the empty path
+suffices.
+
+Otherwise write the tree as $(l,(r,s))$ on disjoint nonempty child
+sets $I,J,K$ for $l,r,s$. If $w(I\cup J)=0$, rotate to $((l,r),s)$.
+The only exchanged internal cluster replaces $J\cup K$ by $I\cup J$,
+so the price cannot increase. The right subtree shrinks and induction
+applies. If $w(I\cup K)=0$, exchange $r,s$ before rotating.
+In the remaining case, $P=I\cup J$ and $Q=I\cup K$ are both in $H$.
+Then
+\[
+     A=P\cup Q,\quad I=P\cap Q,\quad
+     J\cup K=(P\cup Q)\setminus(P\cap Q)
+\]
+are represented. Apply the induction bounds to the two original
+children, taking their roots as path starts. The split offer gives
+$f(A)\le P_w(t)$, as required.
+\end{proof}
+
+\begin{theorem}\label{thm:rf}
+The minimum internal price equals $f(X)$. For frequency prices, the
+maximum complete RF score is
+\[
+                      2p(n-1)-2f(X).
+\]
+An optimal species tree and the threshold decision can be obtained in
+polynomial time.
+\end{theorem}
+\begin{proof}
+At $X$ the lower bound of Lemma~\ref{lem:rotation} uses the whole
+root. Lemma~\ref{lem:table} supplies a tree attaining the bound.
+Lemma~\ref{lem:price} converts this minimum to the asserted maximum,
+so comparison with the threshold is exact.
+
+Here $h\le p(2n-1)$. Write $s=|\mathcal V|$. At each destination
+compute the extension counts by descending size for its represented
+subsets. Each of $O(s^2)$ ordered pairs needs at most $h$ intermediate
+tests and products. A scan of candidate starts gives all offers, using
+bit sets and a dictionary for represented complements. The counts and
+partial sums are at most $n!$, using $O(n\log(n+1))$ bits.
+Frequency prices sum to at most $p(n-1)$ on internal clusters. For
+general nonnegative prices the analogous bound is $(n-1)\max w$.
+
+Store a minimizing offer at each state. At a split recurse on its
+children. For an extension from $B$ to $A$, choose a last leaf
+$x\in A\setminus B$ such that $C=A\setminus\{x\}$ equals $B$ or
+has zero price, and $N(B,C)>0$. Such a choice exists by the last-step
+description. For each trial destination $C$ the same recurrence needs
+only $B$ and the support sets strictly between $B$ and $C$ as starts,
+even if $C$ is unrepresented. There are at most $n$ trials per leaf
+and at most $n-1$ additions or joins in the output. This proves the
+polynomial witness bound.
+\end{proof}
+
+For example, price every three-label cluster on four labels at one
+and all other clusters at zero. Every caterpillar pays one, whereas
+a balanced tree pays zero. Extension paths alone would miss the optimum.
+This example concerns general prices. For frequency prices the algorithm
+includes the same split offers without selecting a species shape in
+advance.
+
+\section{Examples and scope of formal verification}
+
+\paragraph{A complete profile.}
+Take two copies of $((0,1),(2,3))$ and one copy of
+$(3,(1,(0,2)))$. The input clusters of sizes two or three are
+$\{0,1\},\{2,3\},\{0,2\},\{0,1,2\}$. The species tree
+$((0,3),(1,2))$ avoids them all. Its only priced internal cluster
+is the root, of price three. The RF score is $2\cdot 3\cdot 3-2\cdot 3=12$,
+the upper bound because the root cannot be avoided.
+
+\paragraph{A guarded profile.}
+For the triangle on $0,1,2$ take $z=3$ and guards on $(3,0)$ and $(3,1)$.
+For $\DC$ we have $n=4$, $M_n=9$, $R=13$ and $W=261$.
+Every order covers two edges at its first position and the last edge at
+its second. The best score is $261-4=257$. It is attained for example
+by $(3,(1,(0,2)))$.
+
+\paragraph{Formal scope.}
+
+The Lean library uses binary trees, natural-number species labels,
+Boolean LCA addresses and finite cluster sets. The formal results
+include the pruning identity on triplets, score and threshold
+equivalences, the complete caterpillar input promises, the path-count
+partition, the state bound, attainment and optimality of the RF
+recurrence. The arithmetic transfer statements take an agreement
+bound as a hypothesis, and the common-cherry case has an explicit
+caterpillar bound. The complexity classifications use the cited
+source theorems, the reductions' encoding sizes, polynomial certificate
+checks and the tabulated implementation argument above. The recursive
+Lean score definitions specify table values. The memoization strategy,
+the procedure for reconstructing an optimal witness and the independent
+Python programs are outside the kernel proofs. The declaration map is
+in \texttt{docs/FORMALIZATION.md}.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{chang} W.-C. Chang, P. G\'orecki, and O. Eulenstein.
+Exact solutions for species tree inference from discordant gene trees.
+\emph{Journal of Bioinformatics and Computational Biology} 11(5), 1342005, 2013.
+\href{https://doi.org/10.1142/S0219720013420055}{doi:10.1142/S0219720013420055}.
+\bibitem{byrka-hard} J. Byrka, P. Gawrychowski, K. T. Huber, and S. Kelk.
+Worst-case optimal approximation algorithms for maximizing triplet consistency
+within phylogenetic networks. \emph{Journal of Discrete Algorithms} 8(1),
+65--75, 2010. \href{https://doi.org/10.1016/j.jda.2009.01.004}{doi:10.1016/j.jda.2009.01.004}.
+Preprint at \url{https://arxiv.org/abs/0710.3258}.
+\bibitem{byrka} J. Byrka, S. Guillemot, and J. Jansson.
+New results on optimizing rooted triplets consistency.
+\emph{Discrete Applied Mathematics} 158(11), 1136--1147, 2010.
+\href{https://doi.org/10.1016/j.dam.2010.03.004}{doi:10.1016/j.dam.2010.03.004}.
+\bibitem{bansal} M. S. Bansal, J. G. Burleigh, O. Eulenstein, and D. Fern\'andez-Baca.
+Robinson--Foulds supertrees. \emph{Algorithms for Molecular Biology} 5, 18, 2010.
+\href{https://doi.org/10.1186/1748-7188-5-18}{doi:10.1186/1748-7188-5-18}.
+\bibitem{bonizzoni} P. Bonizzoni, G. Della Vedova, and R. Dondi.
+Reconciling a gene tree to a species tree under the duplication cost model.
+\emph{Theoretical Computer Science} 347, 36--53, 2005.
+\href{https://doi.org/10.1016/j.tcs.2005.05.016}{doi:10.1016/j.tcs.2005.05.016}.
+\bibitem{gorecki} P. G\'orecki and O. Eulenstein.
+Algorithms: simultaneous error-correction and rooting for gene tree
+reconciliation and the gene duplication problem.
+\emph{BMC Bioinformatics} 13(Suppl 10), S14, 2012.
+\href{https://doi.org/10.1186/1471-2105-13-S10-S14}{doi:10.1186/1471-2105-13-S10-S14}.
+\bibitem{cut} M. R. Garey, D. S. Johnson, and L. Stockmeyer.
+Some simplified NP-complete graph problems.
+\emph{Theoretical Computer Science} 1(3), 237--267, 1976.
+\href{https://doi.org/10.1016/0304-3975(76)90059-1}{doi:10.1016/0304-3975(76)90059-1}.
+\bibitem{msvc} U. Feige, L. Lov\'asz, and P. Tetali.
+Approximating min sum set cover. \emph{Algorithmica} 40(4), 219--234, 2004.
+\href{https://doi.org/10.1007/s00453-004-1110-5}{doi:10.1007/s00453-004-1110-5}.
+\bibitem{than} C. V. Than and N. A. Rosenberg.
+Mathematical properties of the deep coalescence cost.
+\emph{IEEE/ACM Transactions on Computational Biology and Bioinformatics}, 2013.
+\href{https://doi.org/10.1109/TCBB.2012.133}{doi:10.1109/TCBB.2012.133}.
+\end{thebibliography}
+\end{document}

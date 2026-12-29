@@ -1,0 +1,362 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\tip}{\bullet}
+\newcommand{\join}{\mathbin{\oplus}}
+\newcommand{\sz}[1]{\lvert #1\rvert}
+\newcommand{\htree}{\operatorname{ht}}
+\title{Minimum height in universal rooted phylogenetic tree shapes}
+\author{Computational phylogenetics notes}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A rooted binary tree shape is $n$-universal if its leaf restrictions realize
+every rooted binary shape on $n$ leaves. We determine the minimum number
+of leaves at $n=12$. It is 28, and every minimizing host has height 11. Nineteen of the 451 target shapes already force the
+lower bound. Every proper subfamily of those nineteen fits in at most
+27 leaves. At order 13 the minimum is 30, attained at height 12. For arbitrary $n$ we construct
+$n$-universal trees of height exactly $n-1$ with at most
+$3(n+1)^2/16+1/3$ leaves, obtain their exact size, and prove that a
+specified larger host remains universal after truncation. Whether minimum leaf number and minimum
+height can be attained simultaneously at every order remains open.
+\end{abstract}
+
+\section{The two costs of a universal tree}
+Deleting unsampled taxa changes the topology visible to a phylogenetic analysis.
+For a rooted binary tree, the resulting shape is obtained by joining the sampled
+leaves at their lowest common ancestor and suppressing vertices with only one
+surviving child. Forgetting taxon names and daughter order gives a rooted
+phylogenetic tree shape. A single host may therefore display many different
+shapes on a fixed number of sampled taxa. A universal host realizes them all.
+The number of leaves measures the size of the original taxon sample, while
+height counts the maximum number of successive branching events on a lineage.
+
+Write $u(n)$ for the smallest number of leaves of an $n$-universal host.
+Every such host has height at least $n-1$, since its restrictions must include
+the $n$-leaf caterpillar. Clifton, Czabarka, Liu, Loeb, Okur, Székely and Wicke
+asked whether this height is attained by a host with exactly $u(n)$ leaves
+\cite[Problem~28]{universal}. Their classification answers the question
+affirmatively for $n\leq11$. At order 12 they gave $u(12)\leq28$. In the
+subsequent study of tree decks, Clifton and coauthors identified the same
+upper bound by exhibiting a particular host
+\cite[Table~4 and Appendix~B]{decks}. These results leave two tasks at the
+next order: rule out a smaller host at every height and exhibit a host of height
+11 attaining the unrestricted minimum. We carry out both tasks, prove that every minimizer at order 12 has the required height, and determine the next minimum $u(13)=30$.
+
+The same leaf restriction supports a different extremal question in phylogenetics.
+Czabarka, Székely and Wagner defined the inducibility of a target shape
+through the fraction of leaf subsets that display it. They proved that every
+binary shape has positive inducibility and that caterpillars alone have
+inducibility one \cite{induce}. For universality, the relevant event is the
+simultaneous presence of an entire family in one finite host.
+At order twelve, deleting any one member of our nineteen-shape obstruction
+allows the other eighteen to share a smaller host.
+
+Universality also arises in the analysis of nearest-common-ancestor labeling.
+Gawrychowski and Łopuszański construct minor-universal trees by mapping a
+distinguished path of a target to a path in a host, with recursively chosen
+side branches \cite{nca}. Hrubeš,
+Wigderson and Yehudayoff had constructed a polynomial-size universal host
+for ordered binary trees in their study of arithmetic circuits without
+associativity \cite{relationless}. Order distinguishes the two children of
+each target node. In the unordered setting a heavy child may be followed on
+either side. Gawrychowski and Łopuszański use a parameter to
+balance the sizes of the recursive pieces \cite[Sections~1.2 and~3]{nca}.
+For unrestricted binary phylogenetic hosts, Clifton and coauthors deduce
+$u(n)=O(n^{1.894})$ and $u(n)=\Omega(n^{1.728})$
+\cite[Corollary~4.15]{decks}. The depth of an optimal embedding matters here
+as well as its existence. For the general construction below we allocate
+side branches along a recursively bisected spine and account for the number
+of edges used before each target split. This gives a bound at the minimum
+possible height. The unrestricted subquadratic bound remains the stronger
+size estimate when height can vary.
+
+\section{Twenty-eight leaves at order twelve}
+Write $A\join B$ for a root with daughters $A$ and $B$, and $S\preceq H$ for
+display. A nonleaf target $P\join Q$ occurs in $A\join B$ precisely when it
+is displayed in $A$ or in $B$, or its daughters can be assigned one to each
+of $A,B$ so that both are displayed. The three possibilities correspond to
+how the selected leaves meet the host root split. A single leaf occurs in
+every host. This recursion identifies display with membership in the
+leaf-induced deck and gives a test that never constructs a leaf subset.
+
+\begin{theorem}\label{thm:twelve}
+$u(12)=28$. Every 28-leaf 12-universal host has height 11.
+\end{theorem}
+\begin{proof}
+For a positive certificate, put $a=\tip$, $b=a\join a$, $c=a\join b$,
+$d=b\join b$, $e=c\join c$, and $f=a\join d$. The host is
+\[
+ a\join\bigl(b\join\bigl(f\join
+ (a\join ((a\join(b\join e))\join
+           (a\join(c\join(a\join f)))))\bigr)\bigr).
+\]
+It has 28 leaves and height 11. To test universality, generate target layers by
+splitting the leaf count $k$ into $i+(k-i)$ with $1\leq i\leq k/2$ and joining
+all possible daughters. At a tie retain one orientation of each pair. Induction
+on the root split gives a representative for every tree. There are 451
+representatives at $k=12$. The display recursion succeeds on each one for the
+host above. The formal calculation checks all 451 in the Lean kernel.
+
+For the lower bound, number all shapes of orders 1 through 12, beginning with
+the single leaf at 0. Within each layer, order pairs first by the smaller
+daughter size and then lexicographically by the daughter ranks, using
+nondecreasing ranks at equal size. Consider the following set $D$ of 12-leaf
+patterns, given by their ranks:
+\[
+\begin{gathered}
+399,457,555,621,667,672,724,743,772,778,\
+783,784,787,789,790,792,829,847,849.
+\end{gathered}
+\]
+Close $D$ under taking daughters, giving a set $K$ of 59 patterns. For any host
+$T$ let $P(T)=\{p\in K:p\preceq T\}$. For $X\subseteq K$, let $L(X)$
+and $R(X)$ consist of the nonleaf patterns whose first or second daughter belongs
+to $X$, respectively. The display recursion gives the exact profile of a join:
+\[
+ J(X,Y)=X\cup Y\cup\bigl(L(X)\cap R(Y)\bigr)
+                    \cup\bigl(R(X)\cap L(Y)\bigr).
+\]
+All four terms are monotone. Let $F_m$ be the inclusion-maximal profiles at
+exactly $m$ leaves. Starting with $F_1=\{\{\tip\}\}$, form every
+$J(X,Y)$ with $X\in F_i$, $Y\in F_{m-i}$, $1\leq i\leq m/2$, and retain the
+inclusion-maximal results. Induction proves that every host profile is contained
+in an entry and every retained entry is realized. The recurrence gives the
+following final rows.
+\begin{center}
+\begin{tabular}{r*{9}{r}}
+\toprule
+$m$&19&20&21&22&23&24&25&26&27\\
+$|F_m|$&1773&2180&2245&1911&1354&750&326&104&19\\
+\bottomrule
+\end{tabular}
+\end{center}
+None of the nineteen entries of $F_{27}$ contains $D$. A smaller host could
+be extended by pendant leaves without losing any pattern, so it too must
+miss at least one member of $D$. This proves the lower bound.
+
+For the height claim append the twelve-leaf pattern of rank 793 and the
+thirteen-leaf caterpillar (rank 850) to $D$ and repeat the profile test at
+28 leaves. The closure now contains 61 patterns. Its last row has eight
+maximal profiles and none covers all demands. If the height were at least
+12, a length-12 path with one sampled leaf off each branching vertex would
+display the thirteen-leaf caterpillar. All other demands are twelve-leaf
+shapes and must already occur. This contradiction gives the upper bound on
+height. Display of the twelve-leaf caterpillar gives the lower bound.
+\end{proof}
+\begin{theorem}\label{thm:irred}
+For each $s\in D$ there is a host with at most 27 leaves displaying all
+members of $D\setminus\{s\}$.
+\end{theorem}
+\begin{proof}
+Store an attaining pair of daughter profiles whenever a new maximal profile
+is retained. Running the same recurrence with one demand deleted reconstructs
+nineteen explicit hosts. For the first demand the host has 25 leaves.
+The accompanying Lean module stores all nineteen hosts and verifies their
+leaf counts and each of the $19\cdot18$ required display relations.
+\end{proof}
+
+An independent enumeration avoids profile domination and also counts hosts.
+If $A\join B$ is $q$-universal, the target $\tip\join S$ with $|S|=q-1$
+forces $S$ into one of its daughters. Therefore $|A|<q-1$ forces $B$ to
+be $(q-1)$-universal. Sort the daughters by size. When the smaller daughter
+has fewer than $q-1$ leaves, recurse on the larger daughter. Otherwise both
+daughter sizes are at most $m-q+1$ for a host on $m$ leaves. The difference
+$m-q$ cannot increase during recursion. For $(q,m)=(12,27)$ it therefore
+suffices to prepare unrestricted daughter shapes through 16 leaves. Direct
+deck tests on the resulting joins return zero unrestricted universal hosts.
+For $(12,28)$ impose height at most 11 at the root and decrease the budget
+by one at each descent. The same calculation returns 535 unordered host
+shapes. These are all the minimizing shapes, by Theorem~\ref{thm:twelve}. This
+multiplicity is a result of the stand-alone C++ enumeration.
+
+\begin{theorem}\label{thm:thirteen}
+$u(13)=30$. A 30-leaf 13-universal tree has height 12.
+\end{theorem}
+\begin{proof}
+The host encoded in \texttt{witness13.nwk} has 30 leaves and height 12.
+The procedure of Theorem~\ref{thm:twelve} gives 983 target representatives
+and verifies all their display relations. For the reverse inequality use the
+fifteen thirteen-leaf demands
+\[
+\begin{gathered}
+850,1123,1194,1223,1280,1298,1300,1380,\\
+1414,1432,1460,1468,1569,1685,1690 .
+\end{gathered}
+\]
+Their daughter closure contains 52 shapes. At 29 leaves there are 16 maximal
+profiles and none contains all fifteen demands. This excludes smaller hosts
+by padding and proves the result.
+
+The daughter enumeration gives a second check. For a putative 29-leaf host,
+a daughter of size at most 11 forces the other to be 12-universal. By
+Theorem~\ref{thm:twelve}, the sizes must then be 1 and 28. Test all 535
+qualifying 28-leaf daughters. Each misses some thirteen-leaf shape with two
+nonleaf daughters, which cannot be supplied by a pendant attachment. In the
+only remaining unordered splits, $12+17$, $13+16$, and $14+15$, the union
+of the two daughters' twelve-leaf decks must contain every twelve-leaf
+shape. The prepared daughter lists have no such pair.
+\end{proof}
+
+\section{Universality at a prescribed depth}
+Truncation at depth $d$, written $H|_d$, replaces every subtree rooted at
+depth $d$ by a single leaf. It can destroy universality even at the caterpillar
+height. For example, let $B$ be the balanced four-leaf tree and take
+$H=\tip\join(\tip\join B)$. Its four-leaf deck contains the caterpillar and
+$B$, whereas $H|_3$ is itself a four-leaf caterpillar. A general size bound for
+minimum-height hosts consequently requires control over where the sampled
+branchings can occur.
+
+\begin{theorem}\label{thm:height}
+For every $N\geq1$ there is an $N$-universal host $V_N$ of height exactly
+$N-1$. Put $h=\lfloor\log_2(N+1)\rfloor$ and $M=2^h$. Its leaf count is
+\[
+ C(N)=\frac{M^2+2}{6}+(N+1-M)\frac M2.
+\]
+In particular
+\[
+ \frac{(N+1)^2+2}{6}\ \leq\ C(N)\ \leq\
+ \frac{3(N+1)^2}{16}+\frac13 .
+\]
+For each $1\leq n\leq N$, the truncation $V_N|_{n-1}$ is $n$-universal.
+\end{theorem}
+\begin{proof}
+Start with $V_1=\tip$. Give $V_N$ a spine of $N-1$ successive branching
+vertices, numbered $1,\ldots,N-1$ from the root. Attach $V_{c(N,i)}$ at
+position $i$, where
+\[
+ r(i)=2^{1+v_2(i)}-1,\qquad c(N,i)=\min\{r(i),N-i\}.
+\]
+Here $v_2(i)$ counts factors of two in $i$. The spine terminates in a leaf.
+Each attached host has smaller index than $N$, and its height is at most
+$N-i-1$ by induction. A leaf reached through this side therefore lies at
+depth at most $N-1$. The terminal spine leaf attains that depth.
+
+Consider the tail after position $p$. We show that any $t$-leaf shape fits
+in its first $t-1$ levels if $p+t\leq N$. The one-leaf case is immediate.
+For an internal target take the smaller daughter of size $a$ and the larger
+of size $b$, so $t=a+b$. The interval $\{p+1,\ldots,p+a\}$ contains a
+multiple $i$ of $2^{\lfloor\log_2 a\rfloor}$. Thus $r(i)\geq a$, while
+$N-i\geq b\geq a$. By induction on $N$, the smaller daughter embeds within
+the first $a-1$ levels of $V_{c(N,i)}$. By induction on the target size,
+the larger daughter fits within $b-1$ levels of the tail after $i$. From the
+start of the tail at $p$, reaching either attached piece costs $i-p$ edges.
+The resulting depth is at most $(i-p)+(b-1)\leq a+b-1$. Both embeddings
+are constructed inside the truncated host, where a boundary leaf stands for
+its removed descendants. Taking $p=0$ gives the truncation statement.
+
+The root construction gives $C(1)=1$ and
+\[
+ C(m)=1+\sum_{i=1}^{m-1} C(c(m,i)).
+\]
+Write $D_m=C(m)-C(m-1)$ for $m\geq2$. The new slot at $i=m-1$ contributes
+one leaf. Earlier slots increase their contribution by $D_j$ precisely when
+$j=m-i$ satisfies $j\leq r(i)$. Consequently
+\[
+ D_m=1+\sum_{\substack{2\leq j<m\\ j<2^{1+v_2(m-j)}}}D_j .
+\]
+For a given $k\geq1$ and $2^k\leq j<2^{k+1}$, the summand condition is
+$j\equiv m\pmod{2^k}$. The unique residue representative in this interval is
+$2^k+(m\bmod 2^k)$. It is less than $m$ exactly when
+$k<\lfloor\log_2 m\rfloor$. Induction therefore gives
+$D_m=2^{\lfloor\log_2m\rfloor-1}$: each lower band contributes one
+increment $2^{k-1}$ and the initial one completes the geometric sum.
+Summing equal increments within bands gives $6C(M-1)=M^2+2$ at the
+dyadic endpoints, and then the claimed formula throughout the band.
+
+Set $z=(N+1)/M\in[1,2]$. After subtracting $1/3$ and dividing by $M^2$,
+the formula is $z/2-1/3$. Its difference from $z^2/6$ is
+$(z-1)(2-z)/6$, and the difference between $3z^2/16$ and the formula
+is $(3z-4)^2/48$. These identities give both bounds.
+The lower and upper limits of $C(N)/N^2$ are $1/6$ and $3/16$,
+respectively. Use $N=M-1$ for the lower limit. For the upper limit choose
+$N+1$ within one unit of $4M/3$ in each band; then $z\to4/3$ and the
+squared difference above tends to zero after normalization.
+\end{proof}
+For example the construction gives 31 leaves at order 12 and 35 at order 13.
+The lower values of the explicit hosts above illustrate the remaining
+optimization problem. The depth argument ensures that universality survives
+clipping these particular hosts. Problem~28 asks whether the leaf budget at
+that depth can always be reduced all the way to $u(N)$.
+
+\section{A height cost for three prescribed shapes}
+The existential question for full decks has a negative counterpart for
+arbitrary collections of targets. Let $K_a$ be the $a$-leaf caterpillar and
+let $L^s(T)$ add $s$ successive pendant tips above the root of $T$.
+\begin{theorem}\label{thm:gap}
+For $a\geq3$, consider the three $3a$-leaf targets
+\[
+ K_{3a},\quad L^a(K_a\join K_a),\quad K_a\join K_{2a}.
+\]
+Their smallest common host has $4a$ leaves. At height $3a-1$ their smallest
+common host has $5a-2$ leaves.
+\end{theorem}
+\begin{proof}
+Mark each vertex at which both child subtrees have height at least $a-1$.
+For any host $T$ with $s$ marked vertices, induction at the root gives
+$|T|\geq1+\htree(T)+(a-1)s$. In fact adding the two child inequalities
+leaves enough for a new mark whenever the shorter daughter has height at
+least $a-1$. A host displaying $K_{3a}$ has height at least $3a-1$.
+With fewer than $5a-2$ leaves it can therefore have at most one mark.
+The second target forces a mark at depth at least $a$. The third forces
+a mark subtending at least $3a$ leaves with remaining height at least $2a$.
+These marks must coincide, giving $|T|\geq4a$ and $\htree(T)\geq3a$.
+If the leaf budget is at least $5a-2$, the unrestricted lower bound follows
+directly since $a\geq3$.
+
+The unrestricted bound is attained by $L^a(K_a\join K_{2a})$.
+For the height-constrained host start with $K_{3a}$ and replace the side leaves
+at the spine vertices of depths $a-1$ and $a$ by copies of $K_a$. The first
+modified split displays $K_a\join K_{2a}$; at the second split one can
+display $K_a\join K_a$ below the required $a$ successive pendant tips.
+The original caterpillar persists, the height stays $3a-1$, and the two
+replacements add exactly $2(a-1)$ leaves.
+\end{proof}
+Thus any proof of Problem~28 via size-preserving depth reduction must use
+more than the common leaf count of the targets. Requiring all target shapes at
+that order is a substantive additional hypothesis.
+
+\section{Reproducibility}
+The companion source supplies Newick witnesses, the two enumeration programs
+and a Lean 4 formalization. The kernel checks all five theorems, the two actual
+target counts (451 and 983), all nineteen deletion witnesses, and the upper
+and lower limits of the all-orders construction. In the finite lower-bound
+certificates, small-budget masks bound the profiles of all possible smaller
+daughters. For each larger budget a list of forbidden demands records which
+patterns would have to occur together in the other daughter. Induction on the
+host root proves soundness of every table. This compressed calculation checks
+the impossibility results without trusting the Python or C++ enumerators.
+The full-profile row sizes and the multiplicity 535 are independently
+reproducible numerical outputs; the multiplicity was computed by the C++
+enumerator. The README gives the declarations, their quantifiers and the
+scope of each finite calculation.
+
+\begin{thebibliography}{9}
+\bibitem{universal}
+A.~Clifton, É.~Czabarka, K.~Liu, S.~Loeb, U.~Okur, L.~Székely and K.~Wicke.
+\emph{Universal rooted phylogenetic tree shapes and universal tanglegrams}.
+2023. \href{https://arxiv.org/abs/2308.06580}{arXiv:2308.06580}.
+\bibitem{decks}
+A.~Clifton, É.~Czabarka, A.~Dossou-Olory, K.~Liu, S.~Loeb, U.~Okur,
+L.~Székely and K.~Wicke. Decks of rooted binary trees.
+\emph{European Journal of Combinatorics} 124 (2025), 104076.
+\href{https://doi.org/10.1016/j.ejc.2024.104076}{doi:10.1016/j.ejc.2024.104076}.
+\bibitem{nca}
+P.~Gawrychowski and J.~Łopuszański. Labeling schemes for nearest common
+ancestors through minor-universal trees. In \emph{Proceedings of SODA 2018},
+2604--2619. \href{https://doi.org/10.1137/1.9781611975031.166}{doi:10.1137/1.9781611975031.166}.
+\bibitem{relationless}
+P.~Hrubeš, A.~Wigderson and A.~Yehudayoff. Relationless completeness and
+separations. \emph{Electronic Colloquium on Computational Complexity},
+Report TR10-040, 2010.
+\href{https://eccc.weizmann.ac.il/report/2010/040/}{ECCC TR10-040}.
+\bibitem{induce}
+É.~Czabarka, L.~A.~Székely and S.~Wagner. Inducibility in binary trees and
+crossings in random tanglegrams. \emph{SIAM Journal on Discrete Mathematics},
+2017. \href{https://doi.org/10.1137/16M1060741}{doi:10.1137/16M1060741}.
+\end{thebibliography}
+\end{document}

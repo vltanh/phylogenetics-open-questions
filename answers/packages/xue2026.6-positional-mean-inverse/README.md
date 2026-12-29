@@ -1,0 +1,7 @@
+# Certified positional-mean inverse
+
+Question `xue2026.6` asks for more stable and scalable root reconstruction in the binary word process of Xue, Legried and Fan. The [manuscript](docs/paper.pdf) derives a positional-mean transform, an inverse Fourier reconstruction with per-symbol error bounds, and a perturbation bound for estimated rate parameters. The sample guarantee is polynomial in a weak-indel regime. At fixed rates a second decoder uses polynomial-size linear feasibility problems and subexponentially many traces. [Source audit](docs/RESEARCH.md)
+
+The dependency-free Python reference provides signed trace means, the Fourier inverse, the rational forward mean map, and a prefix decoder that accepts a certified feasibility callback. The Fourier result certifies a symbol when the supplied error bounds justify rounding. The checks use synthetic binary words and data only. Run `python -B checks/verify.py` for 120 perturbed inversions through length 512, 24 independent family-law checks and 24 prefix decodings with exact small linear programs. [Reference implementation](src/positional_inverse.py)
+
+The measurement model uses independent traces at a common time and a known root length and refresh probability. An empirical comparison on large phylogenies and uniformly small sample requirements at fixed rates remain open. Four Lean proofs remain unfinished. Lean, Comparator and NanoDa were deferred. [Standalone archive](SUBMISSION.md)

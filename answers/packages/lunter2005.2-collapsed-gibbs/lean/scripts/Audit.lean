@@ -1,0 +1,10 @@
+import CollapsedHomology.Main
+
+#print axioms CollapsedHomology.exact_lock_criterion
+#print axioms CollapsedHomology.canonical_projection
+#print axioms CollapsedHomology.silent_closure
+#print axioms CollapsedHomology.normalize_next_batches
+#print axioms CollapsedHomology.batch_probability
+#print axioms CollapsedHomology.heat_bath_balance
+#print axioms CollapsedHomology.prefix_record_injective
+#print axioms CollapsedHomology.local_window_connectivity

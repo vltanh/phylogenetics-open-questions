@@ -1,0 +1,10 @@
+import PitchforkCorrection.Main
+
+#print axioms PitchforkCorrection.seven_edge_counts
+#print axioms PitchforkCorrection.yhk_six_law
+#print axioms PitchforkCorrection.pda_six_law
+#print axioms PitchforkCorrection.two_point_not_logconcave
+#print axioms PitchforkCorrection.yhk_not_logconcave
+#print axioms PitchforkCorrection.pda_not_logconcave
+#print axioms PitchforkCorrection.exact_defects
+#print axioms PitchforkCorrection.mixture_not_logconcave
