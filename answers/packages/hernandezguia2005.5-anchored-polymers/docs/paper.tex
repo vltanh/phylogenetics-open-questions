@@ -1,0 +1,324 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\title{Hard residue constraints in polymer alignment\\
+Communicating classes and exact constrained search}
+\author{OpenAI Codex\\Research direction by The-Anh Vu-Le}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We incorporate hard position constraints into the directed-polymer model
+for multiple-sequence alignment. Under a
+specified singleton extension of their moves, mandatory residue matches
+partition the feasible space precisely by the ordered columns of anchored
+bundles. The number of components can grow factorially. Splitting and
+merging whole bundles and swapping adjacent columns restore connectivity,
+even for mixed strict and weak ordering rules and forbidden co-alignments.
+A dynamic program counts and samples feasible paths, or exactly minimizes
+the sum-of-pairs score with isolated-gap charges. Universal anchors give
+exponentially smaller feasible spaces in an explicit two-row family.
+\end{abstract}
+
+\section{Alignment and the original question}
+
+Hern\'andez-Gu\'ia et al.~\cite{polymer}, \S III, p.~031915-4, identify
+fixed residues and a phylogenetic tree as information their algorithm
+omits. Their final paragraph in \S V, p.~031915-8, asks to introduce
+relevant biological information to reduce the possible alignments.
+We take fixed residue positions as input, as one can do with externally
+curated structural correspondences. We also allow fixed-position order
+rules and explicitly forbidden co-alignments.
+
+Rows have lengths $n_1,\dots,n_D$. A residue is a position in a particular
+row, even if the same letter appears elsewhere. An alignment is an ordered
+partition of the $N=\sum_i n_i$ residues into nonempty columns, with strictly
+increasing column indices along each row. The empty input has the empty
+alignment. Write $t(x)$ for the column of residue $x$. The occupied rows of
+a column give the corresponding directed polymer step.
+We impose any finite list of constraints of the forms
+$t(x)=t(y)$, $t(x)\leq t(y)$, $t(x)<t(y)$ and $t(x)\ne t(y)$.
+No condition is imposed on the letters of an unspecified pair.
+
+In Fig.~3 and \S III, the source specifies its three move types for two
+rows and describes the higher-dimensional extension briefly. We use the
+singleton convention of the related tempering draft~\cite{tempering}.
+A split separates one residue from a column, with either resulting order.
+The inverse merge joins consecutive columns with disjoint row masks when
+one column is a singleton. A slide transfers one residue to an adjacent
+column while leaving both columns nonempty. All edits must produce valid
+alignments, and a constrained edit must preserve all input constraints.
+The results about these moves are for this explicit higher-dimensional
+convention.
+
+\section{Compiling fixed-position constraints}
+
+Make a directed graph on residues. A weak edge encodes $t(x)\leq t(y)$
+and a strict edge encodes $t(x)<t(y)$. Use both weak directions for an
+equality and include a strict edge between successive residues in each
+row. Keep separately the unordered pairs forbidden to co-align. Let
+$C$ count the explicit input constraints. Call each strongly connected
+component of the directed graph an atom.
+
+\begin{proposition}[Feasibility]\label{p:feasible}
+There is a feasible alignment if and only if no strict edge and no
+forbidden pair has both endpoints in the same atom. In the feasible
+case the atoms are precisely the sets forced into single columns:
+two residues are forced to co-align if and only if they are in the
+same atom. Feasibility and one feasible alignment take $O(N+C)$ time
+and space given integer residue indices.
+\end{proposition}
+
+\begin{proof}
+Every directed edge is at least a weak inequality, so paths in both
+directions force equal column indices. This gives both obstructions.
+If neither occurs, contract the atoms. Any two distinct positions in one
+row in the same atom would put every edge of the intervening row path
+on a directed closed walk. That would make a strict edge internal.
+Thus each atom is row-disjoint internally. The contracted digraph is a
+DAG. Any topological order, with a separate column for each atom, gives
+a feasible alignment and distinguishes every pair of atoms. The graph
+contains $O(N+C)$ vertices and edges, and strongly connected components,
+the internal-edge and pair scans, and topological ordering all take
+linear time and space.
+\end{proof}
+
+The statement without forbidden pairs is Myers, Selznick, Zhang and
+Miller~\cite{myers}, Theorem~1 and the algorithm following it
+(author PDF pp.~4--6). Their implicit strict row order and explicit
+weak and strict position constraints have the same semantics. The
+extra forbidden-pair scan works because a topological order can separate
+all distinct atoms simultaneously. We use compilation to analyze the
+polymer move graph.
+
+\section{Exactly what the singleton moves preserve}
+
+In this section the explicit constraints are positive equalities only.
+For feasible inputs, the atoms are then the equivalence classes generated
+by the equalities. Indeed, equality classes are strongly connected, and
+a directed path between distinct equality classes must use a strict row
+edge. Call an atom \emph{anchored} when it has at least two residues. The
+\emph{skeleton} of an alignment is the ordered list obtained by deleting
+singleton atoms from every column and discarding the resulting empty
+columns. In particular, it records which distinct anchored atoms share a
+column.
+
+\begin{theorem}[Singleton-move classes]\label{t:classes}
+Two feasible alignments communicate by feasible singleton splits,
+merges and slides if and only if their skeletons agree.
+\end{theorem}
+
+\begin{proof}
+A feasible split or slide cannot move just one member of an anchored
+atom away from the rest. Moving a singleton atom leaves all anchored
+atoms in their old order and preserves their ties. A feasible singleton
+merge never joins two columns that both contain anchored atoms.
+The skeleton is therefore invariant.
+
+Now fix an attained skeleton. Starting in any alignment with that
+skeleton, split off free residues until every free residue has its own
+column. Each split is feasible because the chosen residue is in no
+mandatory match and its row appears at most once in the original
+column. The flattened alignments have one item for each free residue
+and one item for each entire skeleton column. Put a directed ordering
+edge between items containing successive residues of a row, and order
+the skeleton-column items by their prescribed order. This is acyclic
+because any flattened alignment gives a topological order. Conversely
+every topological order, expanded item by item, satisfies row order,
+the positive equalities and the required skeleton.
+
+Given two topological orders, move the first target item to the front
+of the current order by adjacent swaps, then match the rest of the target
+order in the same way. Each swapped pair is incomparable. Otherwise
+either the current order or the target order would violate a precedence.
+Since skeleton-column items form a chain, one swapped item is a free
+residue. Incomparable items have disjoint row masks, because items sharing
+a row are ordered by that row. Joining the two columns and splitting
+off the free residue on the opposite side implements that swap. The
+intermediate merge preserves the skeleton and the constraints. Finally
+reverse the flattening splits of the target alignment.
+\end{proof}
+
+Four one-residue rows with the required matches $a=b$ and $c=d$
+give three singleton-move classes. The two anchored pairs may appear in
+either order or in one column. All three alignments are isolated.
+With $a$ required pairs on $2a$ one-residue rows, every ordered grouping
+of the pairs gives a distinct singleton-move class, and these are
+all feasible paths. Even restricting to separated pairs gives $a!$
+components. Thus resampling a feasible initialization or rejecting
+infeasible edits cannot by itself make an individual singleton chain
+explore the entire feasible state space.
+
+\section{A connected move set on the feasible space}
+
+Return to the mixed constraint language. A feasible alignment is a
+sequence of columns of atoms. Use these feasible edits:
+\begin{enumerate}
+\item Split one atom off a column into its own column, to either side.
+\item Invert a split by joining two neighboring columns when one of the
+columns consists of one atom.
+\item Swap two neighboring columns as a single edit.
+\end{enumerate}
+A direct swap is allowed without requiring a feasible intermediate
+merge. This matters, for example, for two unconstrained one-residue
+rows forbidden to match each other.
+
+\begin{theorem}[Atomic connectivity]\label{t:atomic}
+If the mixed instance is feasible and has $K$ atoms, the atomic move
+graph is connected, with diameter at most $2K+\binom K2$. A state
+with $L$ columns has at most $2K+2\max(L-1,0)$ distinct neighbors.
+\end{theorem}
+
+\begin{proof}
+Topologically sort the induced quotient DAG on the atoms in any one
+column. Split them off in that order, placing each split atom to the
+left of the rest of its column. Every weak edge inside the old column
+still holds. No strict edge or forbidden pair had both endpoints in the
+old column, and consecutive subdivisions of a column preserve all
+constraints between it and other columns. In at most $K-L$ splits
+the path is flattened into a topological order of the full quotient DAG.
+Any two such orders are connected by at most $\binom K2$ adjacent
+incomparable swaps, by the target-order argument in
+Theorem~\ref{t:classes}. Distinct atoms remain separated throughout the
+swaps, so the forbidden pairs still hold. Reverse the flattening of the
+target to get the diameter bound. There are at most two splits per
+atom, at most one merge per boundary and at most one swap per boundary.
+\end{proof}
+
+For nonempty feasible space and finite inverse temperature $\beta$,
+one may hold with probability $1/2$ and otherwise propose uniformly
+among the $d(A)$ distinct feasible neighbors of $A$. At an isolated
+state hold. For a proposed $A\to B$, accept with probability
+\[
+ \min\left\{1,e^{-\beta(E(B)-E(A))}\frac{d(A)}{d(B)}\right\}.
+\]
+The unnormalized flow across an edge in either direction equals
+\[
+ \tfrac12 \min\{e^{-\beta E(A)}/d(A),e^{-\beta E(B)}/d(B)\}.
+\]
+This yields a reversible, irreducible, aperiodic finite chain with
+the unique constrained Gibbs distribution at fixed temperature.
+No annealing schedule or mixing time follows from this argument.
+
+\section{Exact counting, sampling and energy minimization}
+
+Retain weak and strict edge labels on the quotient DAG and write $P$
+for its reachability poset with labels forgotten. The set $I$ of atoms
+already used in a column prefix is an order ideal in $P$. A next column
+$S$ is a nonempty set of unused atoms satisfying the following rules:
+every strict predecessor of an atom in $S$ along a strict edge is in $I$;
+every weak in-neighbor is in $I\cup S$; and $S$ contains no forbidden
+pair. The implicit row edges are included. These checks exactly enforce
+the constraints involving the new column, and the new used set is
+$I\cup S$. Every such ideal can be serialized in a topological order
+and extended by a topological order of its complement.
+
+Write $\mathcal{A}$ for the full atom set, and
+let $\mathcal{S}(I)$ be the set of legal next columns. Define
+\[
+ F(\mathcal{A})=1,\qquad F(I)=\sum_{S\in\mathcal{S}(I)} F(I\cup S)
+ \quad (I\subsetneq \mathcal{A}).
+\]
+Every feasible suffix selects a unique first column. This proves
+by backward induction that $F(\varnothing)$ is the exact count.
+Selecting a next column with probability $F(I\cup S)/F(I)$, and then
+repeating, gives an exactly uniform feasible alignment.
+
+The number $B$ of ideals is at most $\prod_i(n_i+1)$, because any ideal
+identifies a prefix in every row, and those prefixes determine the set of
+atoms. A supplied chain partition of $P$ of lengths $h_j$ also gives
+$B\leq\prod_j(h_j+1)$. An atom eligible after checking its incoming
+strict edges uses only the next unconsumed residue in each of its rows.
+Consequently at most $D$ eligible atoms can generate the candidate
+nonempty subsets. When all quotient edges are strict, the eligible
+atoms form an antichain and their number is additionally bounded by
+the width of $P$. With scans of the input-size edge and pair lists,
+counting requires $O(B2^D(N+C+D+1))$ arithmetic operations, with
+$O(B)$ stored counts in addition to the input and search bookkeeping.
+Exact integer arithmetic has a bit cost depending on the counts.
+
+For the score in Eqs.~(1)--(2) of \cite{polymer}, use the same convention
+as \cite{tempering}: project each alignment onto a pair of rows by
+deleting double gaps. Charge substitutions, a constant $\gamma$
+per gap and $\delta$ per gap run of length one, including terminal runs.
+In the dynamic program keep, for every pair, one of five states:
+no open gap run, or either gapped row with run length one or at least
+two. A double-gap column leaves that pair's state unchanged and adds
+zero cost. A substitution closes any open run. A gap in the same row
+extends its run, and a gap in the other row closes the old run and starts
+a new one. Charge $\gamma$ on a gap and $\delta$ when a run of length
+one closes, including at the end. Every pair cost is then charged
+exactly once. Minimize over next columns instead of summing, carrying
+the updated pair states and the transition cost. Backtracking gives
+an optimum for the specified constrained energy. The state count
+increases by at most $5^{\binom D2}$ and a transition takes a further
+$O(D^2)$ operations once the occupied residues of its rows are known.
+This is an exact algorithm for small row counts or strongly restricted
+prefix spaces.
+
+A constraint tying one residue from every row forces an entire column.
+A sequence of such universal anchors divides the path into successive
+intervals. When there are no other explicit constraints, the feasible
+count is the product of the unconstrained counts in the open intervals;
+decomposing at the anchors establishes the bijection. For example, take
+two rows of length $2m+1$ and require positions $2,4,\ldots,2m$ in
+one-based indexing to align to their counterparts. There are $m+1$
+intervals with one residue in each row, giving exactly $3^{m+1}$ paths.
+Before imposing anchors the gap-only interleavings alone number
+$\binom{4m+2}{2m+1}\geq 2^{4m+2}/(4m+3)$, so the reduction factor
+grows exponentially in $m$.
+
+\section{Relation to prior constrained alignment}
+
+Myers et al.~\cite{myers} give a progressive aligner under position
+constraints after their consistency test. Pecan~\cite{pecan}
+uses consistent residue-order constraints to guide a probabilistic
+alignment program. Lu and Huang~\cite{luhuang} concern ordered motifs
+whose occurrences can be located during alignment. Chung, Lu and
+Tang~\cite{chung} distinguish this pattern-occurrence problem from known
+positions in their introduction, and study algorithms and hardness for
+ordered or unordered candidate patterns.
+These algorithms establish biological uses of constraints and
+computational approaches for different alignment searches. The result
+here concerns the graph of feasible polymer edits, its disconnected
+singleton classes and the bundle edits that connect it. In particular it
+leaves the inference of reliable anchors and the incorporation of
+phylogenetic tree information as separate parts of the original outlook.
+The executable check enumerates small paths independently of the
+constraint compiler, and compares counts, optimal energies and
+connected components.
+
+\begin{thebibliography}{9}
+\bibitem{polymer}
+M. Hern\'andez-Gu\'ia, R. Mulet and S. Rodr\'iguez-P\'erez.
+Simulated annealing algorithm for the multiple sequence alignment
+problem. \emph{Physical Review E} 72, 031915, 2005.
+\href{https://doi.org/10.1103/PhysRevE.72.031915}{doi:10.1103/PhysRevE.72.031915}.
+\bibitem{myers}
+G. Myers, S. Selznick, Z. Zhang and W. Miller.
+Progressive multiple alignment with constraints.
+\emph{Journal of Computational Biology} 3(4), 563--572, 1996.
+\href{https://doi.org/10.1089/cmb.1996.3.563}{doi:10.1089/cmb.1996.3.563}.
+\bibitem{pecan}
+B. Paten, J. Herrero, K. Beal, S. Fitzgerald and E. Birney.
+Enredo and Pecan: genome-wide mammalian consistency-based multiple alignment with paralogs.
+\emph{Genome Research} 18(11), 1814--1828, 2008.
+\href{https://doi.org/10.1101/gr.076554.108}{doi:10.1101/gr.076554.108}.
+\bibitem{luhuang}
+C.-L. Lu and Y.-P. Huang.
+A memory-efficient algorithm for multiple sequence alignment with constraints.
+\emph{Bioinformatics} 21(1), 20--30, 2005.
+\href{https://doi.org/10.1093/bioinformatics/bth468}{doi:10.1093/bioinformatics/bth468}.
+\bibitem{chung}
+Y.-S. Chung, C. L. Lu and C. Y. Tang.
+Constrained sequence alignment: A general model and the hardness results.
+\emph{Discrete Applied Mathematics} 155(18), 2471--2486, 2007.
+\href{https://doi.org/10.1016/j.dam.2007.06.016}{doi:10.1016/j.dam.2007.06.016}.
+\bibitem{tempering}
+OpenAI Codex, with research direction by The-Anh Vu-Le.
+Replica exchange for polymer multiple alignment, draft.
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/1398}{Repository PR 1398}.
+\end{thebibliography}
+\end{document}

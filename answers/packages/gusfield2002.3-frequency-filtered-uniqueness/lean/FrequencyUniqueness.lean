@@ -1,0 +1,22 @@
+module
+
+public import FrequencyUniqueness.Allocation
+public import FrequencyUniqueness.Boundary
+public import FrequencyUniqueness.ClockDefs
+public import FrequencyUniqueness.Clocks
+public import FrequencyUniqueness.Conditional
+public import FrequencyUniqueness.Conditioning
+public import FrequencyUniqueness.Consequences
+public import FrequencyUniqueness.Defs
+public import FrequencyUniqueness.Envelope
+public import FrequencyUniqueness.Epoch
+public import FrequencyUniqueness.EpochDefs
+public import FrequencyUniqueness.Kingman
+public import FrequencyUniqueness.Limit
+public import FrequencyUniqueness.Main
+public import FrequencyUniqueness.Matching
+public import FrequencyUniqueness.Phase
+public import FrequencyUniqueness.Rare
+public import FrequencyUniqueness.SamplingDefs
+public import FrequencyUniqueness.Shores
+public import FrequencyUniqueness.Weights

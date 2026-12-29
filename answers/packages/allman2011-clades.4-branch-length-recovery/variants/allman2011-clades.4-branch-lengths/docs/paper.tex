@@ -1,0 +1,290 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\N}[1]{\lVert #1\rVert_\infty}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\E}{\mathcal E}
+\newcommand{\Hh}{\mathcal H}
+\title{Recovering long species-tree branches\\from gene-tree clade probabilities}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+For every rooted binary species-tree topology there is a long-branch
+region on which gene-tree clade probabilities determine the topology
+and all internal coalescent lengths. We assume one sampled lineage
+per species. Competing species trees can have arbitrary positive
+lengths and unresolved nodes. When the maximum probability error
+on the true internal clades is less than $1/3$, the topology agrees
+and the maximum error in the exponentials of the negative lengths
+is at most three times the clade error. The proof computes a derivative
+at the complete-sorting boundary. A bound from rooted triples then
+excludes distant competitors. The size of the region is existential.
+\end{abstract}
+
+\section{What the observations tell us}
+
+Under the multispecies coalescent (MSC), let $p_C(\sigma)$ denote the
+probability that the rooted gene tree on the full taxon set $X$
+contains clade $C$. Allman, Degnan and Rhodes~\cite[Section~7]{clades}
+ask whether these marginals determine species-tree branch lengths.
+The full rooted gene-tree distribution determines rooted-triple
+probabilities, and these determine internal lengths~\cite{trees}.
+Clade marginals give less direct access to triples. For instance, the
+uniform distributions on the two rows
+\[
+\begin{array}{lll}
+(a,((b,d),c))&((a,(b,c)),d)&(((a,b),d),c)\\
+(a,((b,c),d))&(((a,b),c),d)&((a,(b,d)),c)
+\end{array}
+\]
+have the same clade marginals. The probability of $ab|c$ is $1/3$
+in the first row and $2/3$ in the second. This example concerns
+unrestricted distributions on trees. Our argument uses the MSC to
+relate the two kinds of events on a particular boundary.
+
+Let $\Hh$ denote the hierarchy of a binary rooted species tree, including
+singletons and $X$, and put
+\[
+  \E=\{C\in\Hh: |C|\ge 2,\ C\ne X\},\qquad
+  x_C=\exp(-\ell_C),\qquad P_\Hh(\sigma)=(p_C(\sigma))_{C\in\E}.
+\]
+Here $\ell_C$ is the length above $C$ in coalescent units. Lengths
+below the root are positive and finite. One lineage is sampled per
+taxon, so pendant lengths do not enter the target. A competitor
+$\tau$ on $X$ can have any hierarchy. Its observed vector
+$P_\Hh(\tau)$ uses the same sets $C$, whether or not they belong to
+its species tree. Theorem~\ref{thm:recovery} states the recovery bound.
+The larger question of identifiability at all positive lengths and
+for multiple samples per species remains open here.
+
+\section{One finite edge}
+
+Write $K_t$ for Kingman's transition on forests of clusters~\cite{kingman}.
+Each pair of current lineages merges at rate one. A merger adds their
+union to the forest, retaining all earlier clusters. Let $K_\infty$
+run to absorption. For a population $A$, choose a forest $f_B$ from
+each child $B$ of $A$. Form $I(f)$ from their union and the singleton
+samples at $A$. The probability of leaving $A$ with forest $G$ is
+\[
+ D_A(G)=\sum_f\left(\prod_{B\text{ child of } A} D_B(f_B)\right)
+                   K_{\ell_A}(I(f),G),
+\]
+using absorption above $X$. At a fixed nonroot edge $e$ use $K_t$
+and at every other population use $K_\infty$. Denote this recursion
+by $D_A^{e,t}$ and its root clade probabilities by $Q_C(e,t)$.
+
+\begin{lemma}[Limit and support]\label{lem:limit}
+Fix $t>0$. As every other nonroot length tends to infinity, the
+finite-length forest laws converge coordinatewise to $D_A^{e,t}$.
+This limit is a probability law. Every forest of nonzero mass contains
+each species cluster below or equal to $A$, with the possible exception
+of $e$. In particular $p_C$ converges to $Q_C(e,t)$.
+\end{lemma}
+\begin{proof}
+Induct on $|A|$. In the finite recursion the product of child masses
+converges by induction. If the entering forest is valid, the last
+factor is fixed at $e$ and at the root. Elsewhere the Kingman
+transition converges to absorption on that forest. If the entering
+forest is invalid, the child masses cannot all be nonzero, since
+supported child forests cover disjoint sets of lineages and their
+union with the samples is a forest. Thus the product vanishes at
+every finite length and in the limit. Finite summation proves the
+claim, including convergence of the clade sums. Nonnegativity and
+normalization pass to the limit.
+
+For support, a nonzero summand supplies supported child forests.
+Each transition retains existing clusters and the same set of
+sampled lineages. Absorption leaves a single root spanning the
+nonempty set $A$, so $A$ is present unless the population uses the
+finite transition. Every proper species subcluster lies in a child,
+where the induction applies.
+\end{proof}
+
+\begin{lemma}[A triple and a global upper bound]\label{lem:triple}
+For $e\in\E$ there are distinct $a,b\in e$ and $c\notin e$ such that
+in any laminar forest containing $\Hh\setminus\{e\}$, the only
+possible cluster containing $a,b$ and excluding $c$ is $e$.
+For all positive finite lengths,
+\[
+ p_e(\sigma)\ \le\ 1-\tfrac23 x_e .
+\]
+\end{lemma}
+\begin{proof}
+Let $A,B$ be the children of $e$ and let $S$ be its sibling.
+Choose $a,b,c$ from $A,B,S$, respectively. A witnessing cluster
+$D$ meets $A$ and $B$ and is contained in neither, so it contains
+$A\cup B=e$. The parent $e\cup S$ meets $D$ and contains $c$.
+Thus $D\subseteq e\cup S$. It cannot contain or be contained in
+$S$, so it is disjoint from $S$. This forces $D=e$.
+
+Apply the same argument in the species hierarchy itself. The length
+of the resolved triple is exactly $\ell_e$. By the rooted-triple
+formula~\cite{trees}, the probability of $ab|c$ is $1-2x_e/3$.
+The event $e\in G$ implies $ab|c$ even in a gene tree missing some
+other species clades. This inclusion gives the upper bound.
+\end{proof}
+
+\begin{theorem}[Exact axis probabilities]\label{thm:axis}
+For $e\in\E$, $t>0$ and $C\in\Hh$,
+\[
+ Q_C(e,t)=
+ \begin{cases}
+  1-\frac23\exp(-t),&C=e,\\
+  1,&C\ne e.
+ \end{cases}
+\]
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:limit} settles every coordinate except $e$. On the
+limiting support, the witness in Lemma~\ref{lem:triple} makes
+$e\in G$ equivalent to $ab|c$. With length $t$ on $e$ and a common
+finite length $u>0$ elsewhere, the triple probability is always
+$1-2\exp(-t)/3$. Pass to the limit $u\to\infty$ in its finite sum.
+\end{proof}
+
+\section{Inverse stability}
+
+\begin{lemma}[Smooth extension]\label{lem:extension}
+For a fixed hierarchy $\Hh$, there is a $C^1$ map
+$F:\mathbb R^\E\to\mathbb R^\E$ such that $F(x)=P_\Hh(\sigma)$
+for all positive lengths on that hierarchy.
+\end{lemma}
+\begin{proof}
+The finite coalescent history expansion gives each rooted topology
+probability as a rational-coefficient polynomial in the edge
+exponentials~\cite{trees}. Indeed, conditional on lineage counts, the
+pair choices have rational weights. The pure death transition
+probabilities are finite sums of exponentials with distinct integer
+rates $\binom{k}{2}$ and rational coefficients. This is the library
+identity \texttt{model\_section3\_polynomial}.
+Assign length one to noninternal entries in the length vector.
+The forest distribution is unchanged, since a pendant population
+has a single lineage and the root runs to absorption. Evaluating the
+polynomials at the corresponding fixed values and summing over
+gene trees containing each requested cluster gives $F$.
+\end{proof}
+
+\begin{theorem}[Derivative at complete sorting]\label{thm:derivative}
+Every such smooth extension satisfies
+\[
+ F(0)=\one,\qquad DF(0)=-\tfrac23 I .
+\]
+\end{theorem}
+\begin{proof}
+Let $v_e$ denote the unit coordinate vector. For $0<z<1$ choose
+$t=-\log z$. Taking all other lengths to infinity in Lemma~\ref{lem:limit}
+and using Theorem~\ref{thm:axis} and continuity gives
+$F(zv_e)=\one-(2/3)zv_e$. Let $z$ decrease to zero, then differentiate
+from the right at zero. The derivative is linear, and the vectors
+$v_e$ form a basis. If $\E$ is empty the codomain is a singleton
+and both formulas hold. Continuous differentiability gives strict
+differentiability, hence the same first-order approximation for
+differences of two points approaching zero.
+\end{proof}
+
+\begin{theorem}[Stability against unrestricted lengths]\label{thm:stability}
+For each binary $\Hh$ there exists $\varepsilon>0$ such that if
+$x$ satisfies
+\[
+ \N{x}<\varepsilon \quad\text{or}\quad \N{F(x)-\one}<\varepsilon ,
+\]
+then $\N{F(x)-\one}<1/3$ and, for every positive-length competitor
+on $\Hh$ with exponential vector $y$,
+\[
+ \N{x-y}\le 3\N{F(x)-F(y)}.
+\]
+Both $x$ and $y$ arise from actual species trees.
+\end{theorem}
+\begin{proof}
+Use the extension of Lemma~\ref{lem:extension}. By
+Theorem~\ref{thm:derivative} there is $r>0$ such that for
+$\N{x},\N{y}<r$,
+\[
+ \N{F(x)-F(y)+\tfrac23(x-y)}\le\tfrac13\N{x-y}.
+\]
+The triangle inequality yields
+\[
+ \tfrac13\N{x-y}\le\N{F(x)-F(y)}\le\N{x-y}.
+\]
+For every valid parameter vector $w$, Lemma~\ref{lem:triple} gives
+$\N{w}\le(3/2)\N{F(w)-\one}$ without a smallness assumption.
+Take $\varepsilon=\min(r/6,1/3)$. Either hypothesis implies
+$\N{x}<r/4$. Applying the upper local bound with the origin gives
+$\N{F(x)-\one}\le\N{x}$, and the asserted strict bound on the data
+follows under either hypothesis.
+
+For $\N{y}<r$ use the local lower bound. Otherwise $\N{y}\ge4\N{x}$.
+The global bound and the triangle inequality give
+\[
+ 3\N{F(x)-F(y)}
+ \ \ge\ 2\N{y}-3\N{x}
+ \ \ge\ \N{y}+\N{x}
+ \ \ge\ \N{x-y}.
+\]
+\end{proof}
+
+\begin{theorem}[Recovery without a prescribed competing topology]\label{thm:recovery}
+For each binary $\Hh$ choose $\varepsilon$ as in the stability theorem.
+Let $\sigma$ on $\Hh$ satisfy $\N{x}<\varepsilon$ or
+$\N{P_\Hh(\sigma)-\one}<\varepsilon$. For any species tree $\tau$
+on $X$ with positive finite lengths, let
+$D=\N{P_\Hh(\sigma)-P_\Hh(\tau)}$.
+If $D<1/3$, then $\tau$ has hierarchy $\Hh$ and
+\[
+  \max_{e\in\E}|\exp(-\ell_e(\sigma))-\exp(-\ell_e(\tau))|\le 3D,
+\]
+where the error on an empty index set is zero. In particular, equal
+data imply equal topology and internal lengths.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:stability} puts every true internal clade above
+probability $2/3$. Thus each has probability greater than $1/3$ in
+$\tau$. For any two distinct leaves inside such a clade and a third
+outside it, the corresponding rooted triple is at least as probable
+as the clade. A triple above $1/3$ is resolved that way by the species
+tree, including for nonbinary species trees~\cite{trees}. The
+rooted-triple characterization of clusters therefore puts the whole
+clade in $\tau$. The other clusters of $\Hh$ are singletons and $X$.
+A binary hierarchy is maximal by laminarity. Indeed a proper cluster
+inside a binary split must lie in one child, and descending gives
+membership in the hierarchy. Thus the topologies agree. Apply the
+same stability bound to their lengths. Injectivity of the exponential
+gives exact length recovery when $D=0$.
+\end{proof}
+
+\section{Interpretation}
+In the stated region the nontrivial clades above $1/3$ are exactly
+the internal species clades~\cite{clades}. Thus the index set of the
+comparison is observable from the full marginal vector. The stability
+constant controls exponential coordinates. Taking negative logarithms
+need not preserve a uniform error bound near zero. The argument gives
+neither an explicit numerical value for $\varepsilon$ nor a finite
+sample guarantee.
+
+The proof uses the forest recursion, the coalescent transition limit,
+the history polynomial and the rooted-triple laws in the pinned Lean
+libraries. The example of arbitrary distributions and the numerical
+checks are supplementary.
+
+\begin{thebibliography}{9}
+\bibitem{clades}
+E.~S. Allman, J.~H. Degnan and J.~A. Rhodes.
+Determining species tree topologies from clade probabilities under the coalescent.
+\emph{Journal of Theoretical Biology} 289 (2011), 96--106.
+\href{https://doi.org/10.1016/j.jtbi.2011.08.006}{doi:10.1016/j.jtbi.2011.08.006}.
+\bibitem{trees}
+E.~S. Allman, J.~H. Degnan and J.~A. Rhodes.
+Identifying the rooted species tree from the distribution of unrooted gene trees under the coalescent.
+\emph{Journal of Mathematical Biology} 62 (2011), 833--862.
+\href{https://doi.org/10.1007/s00285-010-0355-7}{doi:10.1007/s00285-010-0355-7}.
+\bibitem{kingman}
+J.~F.~C. Kingman. On the genealogy of large populations.
+\emph{Journal of Applied Probability} 19A (1982), 27--43.
+\href{https://doi.org/10.2307/3213548}{doi:10.2307/3213548}.
+\end{thebibliography}
+\end{document}

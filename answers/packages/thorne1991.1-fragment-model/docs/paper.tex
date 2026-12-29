@@ -1,0 +1,197 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\rev}{\mathcal R}
+\newcommand{\pair}{\mathcal F}
+\newcommand{\wt}{\pi^*}
+\title{A fragment likelihood with inversions and evolving sequence context}
+\author{}
+\date{Draft}
+\begin{document}
+\maketitle
+\begin{abstract}
+An indivisible fragment can carry a changing string and reverse its orientation before deletion. We give a reversible extension of the Thorne, Kishino and Felsenstein fragment model. The substitution rate at a letter may depend on the current letters in a bounded neighborhood and on the rate class of the fragment. A nonnegative recursion sums the stationary pair likelihood over hidden boundaries, classes, orientations and link histories. Given fixed local transition tables, it takes $O((n+1)(m+1)(1+\min(n,m)))$ arithmetic operations for lengths $n,m$. A cutoff on the length of surviving fragments gives a certified additive likelihood interval and near-quadratic work at fixed conditional accuracy.
+\end{abstract}
+
+\section{Scope and link process}
+Thorne, Kishino and Felsenstein \cite[pp.~115,124]{tkf91} ask for longer insertions and deletions, inversions, regional rate variation and dependence on the current sequence. Their fragment model \cite[\S\S2.1,2.3,3.1 and Appendix]{tkf92} permits multiletter indels and rate classes. The discussion on p.~15 leaves inversions and local context open. The construction below treats these effects while retaining the restriction that an indel acts on a whole fragment. It does not support partially overlapping deletions of an ancestral fragment, the obstruction in Figure~2 of \cite{tkf92}. Mikl\'os, Lunter and Holmes \cite{mlh} allow overlapping long indels. Hwang and Green \cite{hg} model regional and neighbor effects on aligned data. Large and Holmes \cite[\S6]{lh} discuss a different coupling of sites using a random partition in TKF92.
+
+At equilibrium let the fragment count have mass $(1-\rho)\rho^k$ on $k\ge0$, where $\rho=\lambda/\mu$ and $0<\lambda<\mu$. Independently for each fragment draw its length from
+\[
+ h_\ell=(1-r)r^{\ell-1},\quad \ell\ge1,\quad 0\le r<1,
+\]
+a persistent class $c$ from a finite distribution $(p_c)$ and its word $x$ from $\wt(x)=\prod_i\pi(x_i)$ on a finite alphabet with positive probabilities. Length, class and letters are independent at birth. A link at the left boundary and one after each fragment give births to the right at rate $\lambda$ each. Each mortal link and its fragment disappear at rate $\mu$. Fragments evolve independently of each other and the clocks for births and deaths. Their length stays fixed. Within each length and class use a reversible continuous-time kernel $P_{\ell c}(t)$ stationary for $\wt$.
+
+This is a Markov process on lists of marked fragments. The visible concatenation can hide information relevant to future rates. The link count is nonexplosive by domination of births by a linear pure birth process. On every compact time interval only finitely many finite words are involved almost surely. Each has a finite state space at its own length. Inserting a specific marked fragment at a given boundary multiplies the equilibrium weight by $\rho h_\ell p_c\wt(x)$. Multiplying by the reverse death rate gives the matching birth rate. Each internal generator satisfies detailed balance. Summing matched fluxes, or reversing finite jump paths, gives reversibility. Setting $r=0$ with no inversions, a common class and the original letter generator gives the single-base model.
+
+For time $t\ge0$ set
+\[
+ d=\mu\,\frac{1-\exp((\lambda-\mu)t)}{\mu-\lambda\exp((\lambda-\mu)t)},\quad
+ u=\rho d,\quad s=e^{-\mu t},\quad \gamma=1-s-d.
+\]
+Use the link family law in \cite[eqs.~(1),(2)]{tkf92}. The immortal link gives $j\ge0$ new fragments with probability $(1-u)u^j$. Each initial mortal link has the following independent outcomes, with all new fragments distributed as at birth.
+\begin{itemize}
+\item It leaves no descendant with probability $d$.
+\item With probability $s(1-u)u^j$ the original survives, followed by $j\ge0$ new fragments.
+\item With probability $\gamma(1-u)u^j$ it dies and leaves $j+1$ new fragments, $j\ge0$.
+\end{itemize}
+The linking rule preserves family order. The scalar law applies because the internal processes do not change the birth and death rates. A new surviving word is at equilibrium even conditional on its age.
+
+\section{A nonnegative pair likelihood}
+For observed words $x,y$ of lengths $n,m$ index matrices by the grid of prefix lengths $(i,j)$. A matrix entry goes from the shorter prefixes to the longer ones. Define the following append matrices, with all unspecified entries zero.
+\begin{itemize}
+\item $X$ appends a nonempty block $a$ on the first tape with weight $h_{|a|}\wt(a)$. The matrix $Y$ appends $b$ on the second tape with weight $h_{|b|}\wt(b)$.
+\item $Z$ appends $a,b$ of common length $\ell\ge1$ with weight
+\[
+ h_\ell\sum_c p_c\wt(a) P_{\ell c}(t)(a,b).
+\]
+\end{itemize}
+Only substrings at the specified positions are appended. Thus $XY=YX$. A match is symmetric by detailed balance and has the correct first marginal upon summing over all possible second blocks. Set
+\[
+ C=(1-\rho)(1-u),\qquad b=\rho s(1-u),\qquad w=\rho\gamma(1-u).
+\]
+Let $N=n+m+1$ and write $T^*=\sum_{k=0}^{N-1}T^k$ for each matrix $T$ that strictly increases $i+j$. Set $H=(uY)^*$.
+
+\begin{theorem}[Summing link histories]\label{pairlaw}
+The entry of $\pair$ from $(0,0)$ to $(n,m)$ is the stationary pair probability, where
+\begin{align}
+ \pair &= CH+\pair(uX+bZH+wXYH),\label{links}\\
+ \pair &= G+u\pair X,\qquad
+ G=CI+uGY+b\pair Z+w\pair XY.\label{positive}
+\end{align}
+Either specification determines the same unique matrix. Exchanging the observed words preserves the probability.
+\end{theorem}
+\begin{proof}
+The initial run from the immortal link contributes $(1-u)H$, and the initial count contributes $1-\rho$ and a factor $\rho$ per mortal link. The terms in parentheses in \eqref{links} represent the final mortal link, including its initial weight. The $w$ term consumes a first-tape fragment and at least one new second-tape fragment, with no homology between them. Repeated expansion gives every family history contributing to these observations. Every step increases the grid rank, so there are no missing terms beyond the finite expansion.
+
+For any rank-increasing matrix $T$, a nonzero entry of $T^k$ requires a rank increase of at least $k$. Hence $T^N=0$ and $T^*$ is the two-sided inverse of $I-T$. Right multiplication of \eqref{links} by $I-uY$ gives
+\[
+ \pair=CI+\pair J,\qquad
+ J=uX+uY+bZ+(w-u^2)XY .
+\]
+Multiplying back by $H$ proves equivalence. Substituting $G=\pair-u\pair X$ yields \eqref{positive}. Since $J$ increases rank, $\pair=CJ^*$. Reindexing the grid by exchanging coordinates interchanges $X,Y$ and carries $Z$ to its counterpart for exchanged words. The commutation of $X,Y$ gives the result. As a check, $2u+b+w-u^2=1-C$. The term $w-u^2$ can be negative. Use \eqref{positive} for computation.
+\end{proof}
+
+Only the row starting at $(0,0)$ is needed. Store the row entries as grids, writing e.g.\ $(FX)_{ij}$ for an append sum from a grid $F$. Geometric lengths give
+\[
+ (FX)_{ij}=\pi(x_i)\big((1-r)F_{i-1,j}+r(FX)_{i-1,j}\big)
+\]
+for $i\ge1$, with value zero at $i=0$. Use the corresponding second-tape formula for $GY$ and $(\pair X)Y$. In the published independent-letter case, let $f_j$ denote the single-site joint emission in the chosen class at offset $j$ from the right end of a match, and $a_k$ the prefix weight before a match of length $k+1$. Splitting off its last site yields
+\[
+ \sum_{k=0}^{l} h_{k+1}a_k\prod_{j=0}^k f_j
+ =f_0\left((1-r)a_0+r\sum_{k=0}^{l-1} h_{k+1}a_{k+1}
+                   \prod_{j=0}^k f_{j+1}\right).
+\]
+The tail is the preceding diagonal entry for the same class. Mix only after calculating each class contribution. This is the distinction between a persistent fragment class and an independent choice at every site. The fast and slow cases implement the surviving-fragment terms of the appendix on p.~16 of \cite{tkf92}.
+
+\section{Reversals and local interaction}
+Let $\rev$ reverse a word and apply a fixed involution to each letter, preserving $\pi$. This includes ordinary reversal and, under complement-symmetric frequencies, reverse complementation. Take a fixed integer $a\ge2$. Split a fragment into tiles by removing $a$ letters from each end repeatedly while its remaining length is at least $2a$. The remaining middle, if nonempty, is one tile. Thus the tile lengths read the same in either direction.
+
+For each class and each tile length less than $2a$ use a continuous-time generator on words of that length. Its off-diagonal rate for a single-letter change from $v$ to $v'$ is
+\[
+ \sigma_c g(v,v')\wt(v'),\qquad \sigma_c>0 ,
+\]
+with other changes at rate zero. Here $g$ is nonnegative, symmetric in the endpoints and invariant under applying $\rev$ to both. Choose the diagonal for row sums zero. For example, divide a symmetric multiplier by the product weight of the unchanged positions. This gives a rate proportional to the new letter frequency. The multiplier may be larger if either endpoint contains a tandem repeat or an ordinary palindrome meeting the changed position. Take the union with the reflected test to impose the required invariance. These tests use the current word at every jump. Different $\sigma_c$ give regional variation even for equal contexts.
+
+\begin{theorem}[Inversion kernel]\label{inv}
+Let $K_t$ be the product of the tile transition kernels for a fixed length and class, and add an independent whole-fragment inversion clock of rate $\nu_c$. The resulting transition kernel is
+\begin{equation}\label{flip}
+ P_t(v,z)=(1-p)K_t(v,z)+pK_t(v,\rev z),\qquad
+ p=(1-e^{-2\nu_c t})/2.
+\end{equation}
+It preserves the equilibrium law, satisfies detailed balance and obeys the semigroup law. For $0<r<1$ and positive inversion rates, insertions, deletions and inversions have support on all positive fragment lengths.
+\end{theorem}
+\begin{proof}
+The tile rates balance with their product law and commute with reflection, so their matrix exponentials do as well. The product kernel has row mass one by separate summation. Detailed balance follows by multiplying the tile equalities. Reversing the tile order exchanges the outside factors, so an induction adding the outer tiles proves simultaneous reflection invariance.
+
+Reflection commutes with $K_t$. Conditional on the inversion times, move all reflections to the end and use composition of the intervening tile transitions. The probability of an odd Poisson count is $p$, giving \eqref{flip}. A reflected column permutation preserves row mass. Moreover,
+\[
+ \wt(v)K_t(v,\rev z)=\wt(\rev z)K_t(\rev z,v)=\wt(z)K_t(z,\rev v).
+\]
+Thus both components balance. Composing two mixtures of reflection probabilities $p,q$ gives reflection probability $p(1-q)+(1-p)q$, the value for the combined time. A reflection that preserves the visible string is harmless in this calculation.
+
+The length mass $h_\ell$ is positive for every $\ell$. Each fragment has positive rates for deletion and inversion, and any given nonempty interval can be a fragment in a suitable segmentation. Events spanning a proper part of a fixed fragment and another fragment remain excluded. Context does not cross tile boundaries.
+\end{proof}
+
+\begin{corollary}[Work per grid]\label{time}
+Given the transition tables for the bounded tiles, with fixed tile bound, alphabet and classes, the full joint likelihood takes
+$O((n+1)(m+1)(1+\min(n,m)))$ arithmetic operations. Keeping only matches of length at most $L$ replaces $\min(n,m)$ by $\min(n,m,L)$. Both use $O((n+1)(m+1))$ storage.
+\end{corollary}
+\begin{proof}
+For a candidate match ending at $i,j$ of length $\ell$, store the products $K_t(v,z)$ and $K_t(v,\rev z)$ separately for each class. Below length $2a$ use the table, with the empty product equal to one. Otherwise read the corresponding products for length $\ell-2a$ ending at $i-a,j-a$. Multiply by the outside tile factors. For the reflected product match the left tile against the reflected right tile and conversely. This takes constant work per candidate. Weight the products by \eqref{flip}, the class probabilities and $h_\ell\wt(v)$. The last factor can be extended by one letter per length. Multiply by $\pair_{i-\ell,j-\ell}$ and sum. All other terms of \eqref{positive} take constant work per grid point. Only the last $a+1$ rows of tile products are needed. Their storage is $O((m+1)(1+\min(n,m)))$.
+\end{proof}
+
+\section{A certificate for skipping long matches}
+Let $P(x,y)$ denote the pair probability of Theorem~\ref{pairlaw}. Obtain $P_L$ by discarding only the terms of $Z$ of length exceeding $L$, with no renormalization. Inserted and deleted fragments can have any length. Write
+\[
+ Q=r+\rho(1-r),\qquad \alpha=\rho(1-r)/Q.
+\]
+For an empty word let $p(x)=1-\rho$. For a word of length $n>0$ set $p(x)=(1-\rho)\rho(1-r)Q^{n-1}\wt(x)$.
+
+\begin{theorem}[Conditional error]\label{bound}
+The stationary marginal is $p(x)$. For integer $L\ge0$ define
+\[
+ E(n,L)=\begin{cases}
+ 0 & n\le L,\\
+ s(1-\alpha)^L(1+\alpha(n-L-1)) & n>L .
+ \end{cases}
+\]
+Then
+\[
+ 0\le\sum_y\big(P(x,y)-P_L(x,y)\big)\le p(x) E(n,L).
+\]
+For a single pair the error is at most $\min(p(x)E(n,L),p(y)E(m,L))$.
+\end{theorem}
+
+\begin{proof}
+Given a nonempty word of length $n$, consider any segmentation with $k$ internal boundaries. Its unconditioned weight apart from $\wt(x)$ is
+\[
+ (1-\rho)\rho^{k+1}(1-r)^{k+1}r^{n-1-k}
+ =(1-\rho)\rho(1-r)Q^{n-1}\alpha^k(1-\alpha)^{n-1-k}.
+\]
+Summing over subsets of the internal gaps gives the marginal. Conditional on the word, the internal boundaries are independent Bernoulli choices with probability $\alpha$.
+
+The lost paths are precisely those with a surviving initial fragment of length greater than $L$. Independently mark every position with probability $s$, using its mark for survival if it starts a fragment. For each possible start $i\le n-L$, require a start, a mark and no start in the next $L$ positions. The probability is $q_i s(1-\alpha)^L$, with $q_1=1$ and $q_i=\alpha$ for $i>1$. Summing gives the bound. No independence between the resulting long-fragment events is needed. The truncation preserves the symmetry proof of Theorem~\ref{pairlaw}, giving the second endpoint bound.
+\end{proof}
+
+For $0<\varepsilon<1$ and $n\ge1$, take $L=\min(n,\lceil\log(n/\varepsilon)/\alpha\rceil)$. Since $1-\alpha\le e^{-\alpha}$, the conditional error is at most $\varepsilon$. At fixed model parameters the extra work factor in Corollary~\ref{time} is at most logarithmic in $n/\varepsilon$. The guarantee is additive. A small conditional probability can have a large relative error. Numerical evaluation of the input transition tables and roundoff require separate control.
+
+\section{An exact binary example}\label{example}
+Use $\lambda=1$, $\mu=2$, $t=\log 2$, $r=1/3$ and uniform binary letters. This gives $d=2/3$, $s=1/4$, $u=1/3$, $w-u^2=-1/12$ and $\alpha=1/2$. Use ordinary reversal, $\nu_c=1$, tile width $a=2$ and class speeds $1,2$ with probabilities $1/3,2/3$, respectively. For a tile of length two use the speed times the following generator in the order $00,01,10,11$.
+\[
+ Q_2=\begin{pmatrix}
+ -4&2&2&0\\2&-7&0&5\\2&0&-7&5\\0&5&5&-10
+ \end{pmatrix},\qquad
+ V=\begin{pmatrix}
+ 1&4&0&1\\1&-1&1&-3\\1&-1&-1&-3\\1&-2&0&5
+ \end{pmatrix}.
+\]
+The rate of flipping the right bit is $2$ or $5$ at unit speed according to the current left bit. Other nonempty tiles use independent flips at the class speed. For $D=\operatorname{diag}(0,-5,-7,-16)$ and $M=\operatorname{diag}(4,22,2,44)$, direct multiplication gives $Q_2V=VD$ and $VM^{-1}V^\top=I$. The transition matrix at speed $c$ is $V2^{cD}M^{-1}V^\top$, where the diagonal entries in the middle factor are powers of two. Thus all entries are rational. The probability of odd inversion parity is $3/8$. For example,
+\[
+ P(01,10)=\frac{5779015303411}{4959553355513856},\qquad
+ P_1(01,10)=\frac{20939}{26873856}.
+\]
+The difference is about $0.0003861$ and the additive error bound is $1/288$.
+
+The reference calculation enumerates initial and final segmentations and consecutive descendant families, using polynomial interpolation on $Q_2$ to obtain the pair kernel independently. It sums the exact link probabilities, including the case of death with descendants. The checks compare the full grid and the cutoff grid with this calculation.
+
+Lean verifies the finite path sum, the equivalences of the link and grid equations, exchange symmetry, geometric extension, rate and kernel identities, the segmentation weight and marginal length law, the independent-mark bound and the binary diagonalization. The continuous-time interpretation and link law, the representation of prefix appends and their rank and commutation properties, the mapping of lost histories to marks and the arithmetic complexity are manuscript arguments.
+
+\begin{thebibliography}{9}
+\bibitem{tkf91} J. L. Thorne, H. Kishino and J. Felsenstein (1991).
+\href{https://doi.org/10.1007/BF02193625}{An evolutionary model for maximum likelihood alignment of DNA sequences}. \emph{Journal of Molecular Evolution} 33, 114--124.
+\bibitem{tkf92} J. L. Thorne, H. Kishino and J. Felsenstein (1992).
+\href{https://doi.org/10.1007/BF00163848}{Inching toward reality: An improved likelihood model of sequence evolution}. \emph{Journal of Molecular Evolution} 34, 3--16.
+\bibitem{mlh} I. Mikl\'os, G. A. Lunter and I. Holmes (2004).
+\href{https://doi.org/10.1093/molbev/msh043}{A long indel model for evolutionary sequence alignment}. \emph{Molecular Biology and Evolution} 21, 529--540.
+\bibitem{hg} D. G. Hwang and P. Green (2004).
+\href{https://doi.org/10.1073/pnas.0404142101}{Bayesian Markov chain Monte Carlo sequence analysis reveals varying neutral substitution patterns in mammalian evolution}. \emph{PNAS} 101, 13994--14001.
+\bibitem{lh} A. Large and I. Holmes (2026).
+\href{https://pmc.ncbi.nlm.nih.gov/articles/PMC13228302/}{Variational inference in coupled models of amino acid substitution}. Preprint.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,172 @@
+version: v0.4
+project:
+  name: Rooting the three-cherry species tree from split probabilities
+  description: Linear scores of split probabilities identify the root-adjacent cherry for every positive finite
+    resolving length in the six-taxon three-cherry case. Pooling over within-cherry exchanges gives a sharp
+    contrast bound of 3/2 and a finite error guarantee for independent gene trees. Together with the published
+    generic reduction this gives generic rooted identification from five taxa onward. Quartet rootings can
+    agree on every split probability.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - q-bio.PE
+  - math.PR
+  msc2020:
+  - 92D15
+  - 60J90
+  - 62P10
+sources:
+- title: Rooting the three-cherry species tree from split probabilities
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.tex
+  relationship: other
+  note: Lean checks the finite Kingman history experiment, the linear contrasts, margins, symmetry of split
+    probabilities, pooled sampling bounds and quartet ambiguity. The continuous-time interpretation, all-taxon
+    reduction, level rule and software are outside Lean.
+- title: Split probabilities and species tree inference under the multispecies coalescent model
+  authors: &id001
+  - Elizabeth S. Allman
+  - James H. Degnan
+  - John A. Rhodes
+  id: doi:10.1007/s11538-017-0363-5
+  type: article
+  location: Bulletin of Mathematical Biology 80 (2018), 64-103
+  relationship: background
+  note: Corollary 4, case 5, and Theorem 3 isolate the exceptional shape used here.
+  author_endorsement: not-contacted
+- title: On the genealogy of large populations
+  authors:
+  - J. F. C. Kingman
+  id: doi:10.2307/3213548
+  type: article
+  location: Journal of Applied Probability 19A (1982), 27-43
+  relationship: background
+  note: Kingman’s pair-merger process gives the transition rates and uniform choices.
+  author_endorsement: not-contacted
+- title: Species Tree Inference from Gene Splits by Unrooted STAR Methods
+  authors: *id001
+  id: doi:10.1109/TCBB.2016.2604812
+  type: article
+  location: Section 5
+  relationship: background
+  note: Question on recovering the root from split marginals.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: The six-taxon calculation assumes the three cherries are known, one sampled lineage per taxon, finite
+    nonnegative cherry stems and a positive finite resolving edge in the multispecies coalescent. The sample
+    bound assumes independent, identically distributed true gene trees. The all-taxon conclusion is generic
+    for rooted binary species trees and invokes Allman, Degnan and Rhodes, Theorem 3 and Corollary 4.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+  question_status: Claimed
+  result_status: Claimed
+  compiled: true
+automation:
+  methods:
+  - method: agent
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lean and Mathlib, declaration axiom audit, Comparator and independent tests.
+    prompting_notes: Check the history fractions, both score gaps, relabeling, compatibility bound, finite
+      sampling inequalities and quartet calculation.
+  notes: Challenge imports shared definitions. Solution imports the proof library.
+fidelity:
+  divergences: Lean checks the finite Kingman history experiment, the linear contrasts, margins, symmetry
+    of split probabilities, pooled sampling bounds and quartet ambiguity. The continuous-time interpretation,
+    all-taxon reduction, level rule and software are outside Lean.
+review:
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: The audit checks the library and exports. Exact computations use the backward recursion and enumeration
+    of binary gene trees.
+alignment:
+  namespace: SixTaxonRootChallenge
+  statements:
+  - source: prop:gaps
+    lean: SixTaxonRootChallenge.score_gap_left
+    module: SixTaxonRoot.Solution
+    status: formalized
+  - source: prop:gaps
+    lean: SixTaxonRootChallenge.score_gap_right
+    module: SixTaxonRoot.Solution
+    status: formalized
+  - source: thm:margin
+    lean: SixTaxonRootChallenge.root_score_margin
+    module: SixTaxonRoot.Solution
+    status: formalized
+  - source: thm:margin
+    lean: SixTaxonRootChallenge.central_root_tie
+    module: SixTaxonRoot.Solution
+    status: formalized
+  - source: thm:margin
+    lean: SixTaxonRootChallenge.margin_sharp_at_boundary
+    module: SixTaxonRoot.Solution
+    status: formalized
+  - source: thm:margin
+    lean: SixTaxonRootChallenge.rooted_data_margin
+    module: SixTaxonRoot.Solution
+    status: formalized
+  - source: thm:root
+    lean: SixTaxonRootChallenge.root_score_unique
+    module: SixTaxonRoot.Solution
+    status: formalized
+  - source: thm:root
+    lean: SixTaxonRootChallenge.rooted_data_unique
+    module: SixTaxonRoot.Solution
+    status: formalized
+  - source: thm:root
+    lean: SixTaxonRootChallenge.root_identifiable
+    module: SixTaxonRoot.Solution
+    status: formalized
+  - source: thm:robust
+    lean: SixTaxonRootChallenge.dataScore_lipschitz
+    module: SixTaxonRoot.Solution
+    status: formalized
+  - source: thm:robust
+    lean: SixTaxonRootChallenge.root_score_robust
+    module: SixTaxonRoot.Solution
+    status: formalized
+  - source: thm:robust
+    lean: SixTaxonRootChallenge.empirical_winner_certified
+    module: SixTaxonRoot.Solution
+    status: formalized
+  - source: lem:pool
+    lean: SixTaxonRootChallenge.pooled_probabilities
+    module: SixTaxonRoot.Solution
+    status: formalized
+  - source: lem:pool
+    lean: SixTaxonRootChallenge.pooled_range
+    module: SixTaxonRoot.Solution
+    status: formalized
+  - source: lem:pool
+    lean: SixTaxonRootChallenge.pooled_extreme
+    module: SixTaxonRoot.Solution
+    status: formalized
+  - source: lem:pool
+    lean: SixTaxonRootChallenge.pooled_mean
+    module: SixTaxonRoot.Solution
+    status: formalized
+  - source: thm:sample
+    lean: SixTaxonRootChallenge.contrast_tail
+    module: SixTaxonRoot.Solution
+    status: formalized
+  - source: thm:sample
+    lean: SixTaxonRootChallenge.pooled_root_error
+    module: SixTaxonRoot.Solution
+    status: formalized
+  - source: thm:small
+    lean: SixTaxonRootChallenge.quartet_ambiguity
+    module: SixTaxonRoot.Solution
+    status: formalized
+acknowledgements: Lean 4 and Mathlib

@@ -1,0 +1,268 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\fit}{\mathcal T}
+\title{Local tree embeddings without an aspect ratio bound}
+\author{}
+\date{Mathematical note}
+\begin{document}
+\maketitle
+
+\section{Distortion and the size of the space}
+For a finite metric $(S,d)$, write $\fit(S,L)$ if a single weighted
+tree, with Steiner vertices allowed, has distances $a$ on $S$ satisfying
+\[
+                  d(x,y)\le a(x,y)\le Ld(x,y).
+\]
+This is equivalent to distortion at most $L$. Divide the distances
+in any witness by the minimum off-diagonal ratio $a(x,y)/d(x,y)$.
+Singletons admit any positive stretch. The four-point characterization
+\cite{buneman,abraham} allows us to work entirely with distance tables.
+A symmetric zero-diagonal table satisfies the tree condition if
+\begin{equation}\label{four}
+ a(x,y)+a(u,v)\le\max\{a(x,u)+a(y,v),a(x,v)+a(y,u)\}
+\end{equation}
+for all ordered quadruples. Repetitions give the triangle inequality.
+Intermediate tables can identify points. Our final lower bound separates
+all distinct labels.
+
+Abraham et al.\ \cite[Section 1.3]{abraham} ask whether the hypothesis
+below implies stretch $(1+\eps)^{O(\log_k n)}$ with an absolute constant.
+Their Theorem 3.4 gives a lower bound of this order. Their Theorem 1.1
+uses a stronger relative four-point assumption. The distinction matters
+even on the cycle of edge lengths $\lambda,1,1,1$ in their Section 1.1. As $\lambda$ tends to zero
+its tree distortion tends to one, but their relative condition still
+requires parameter one.
+The ultrametric result of Arora et al.\ \cite{arora} requires local
+ultrametrics. The target in Charikar et al.\ \cite{charikar} is $\ell_1$.
+
+\begin{theorem}\label{main}
+Let $|S|=n$, $4\le k\le n$, $\eps\ge0$. Suppose every $k$-point
+subset $U$ satisfies $\fit(U,1+\eps)$, with arbitrary witnesses for
+different subsets. Let $b=k-2$, choose an integer $h$ with $b^h\ge n$,
+and put $\beta=3h\eps$. For any $R>2$,
+\begin{equation}\label{general}
+ \fit\left(S,\frac{R}{R-2}\bigl(1+\beta(R+1)^{n-2}\bigr)\right).
+\end{equation}
+If $0<x<1/3$ and $\beta\le x^{n-1}$, then
+\begin{equation}\label{rate}
+                    \fit\left(S,\frac{1-x^2}{1-3x}\right).
+\end{equation}
+When $\eps=0$, $\fit(S,1)$ holds.
+\end{theorem}
+
+For fixed $n,k$, the choice $x=(3h\eps)^{1/(n-1)}$ works for
+sufficiently small positive $\eps$. When $x\le1/6$ the stretch
+in \eqref{rate} is at most $1+6x$. This gives uniform convergence to
+one over all aspect ratios at fixed size. Even at fixed $n$ the resulting
+error bound is weaker than linear in $\eps$. The proposed exponent
+for arbitrary metrics remains open.
+
+\section{A one-sided additive estimate}
+The chain argument in \cite[Section 4]{abraham} gives the additive
+local-to-global estimate of their Theorem 4.3. We give the constants
+for normalized multiplicative witnesses, since the reduction below
+uses the estimate on every subset.
+
+\begin{lemma}\label{additive}
+Under the assumptions of Theorem~\ref{main}, for every $V\subseteq S$
+of diameter at most $D\ge0$ there is a tree table $a$ on $V$ with
+$d\le a\le d+\beta D$.
+\end{lemma}
+\begin{proof}
+Any subset of size at most $k$ extends to a $k$-set, so restriction
+gives the same stretch. For nonempty $V$ choose $z\in V$ and put
+$G_d(u,v)=d(z,u)+d(z,v)-d(u,v)$. For a tree table $t$, \eqref{four}
+says $G_t(u,v)\ge\min\{G_t(u,w),G_t(w,v)\}$. Along a chain of $b$
+edges the vertices and $z$ use at most $k$ labels. Choose a local
+tree $t$ on them. Since $0\le t-d\le\eps D$ there,
+\[
+            G_d-\eps D\le G_t\le G_d+2\eps D .
+\]
+If every edge has $G_d$ at least $c$, the endpoints have $G_d$ at
+least $c-3\eps D$. Compressing successive blocks of $b$ edges and
+iterating proves an endpoint bound $c-\beta D$ for $b^h$ edges.
+
+Let $q(u,v)$ be the largest threshold reachable by a positive-length
+chain from $u$ to $v$, using $G_d$ as the edge score. Loops are allowed.
+The direct edge is available and only finitely many scores occur.
+Reversal gives symmetry and concatenation gives
+$q(u,v)\ge\min\{q(u,w),q(w,v)\}$. A shortest chain attaining the
+threshold has no repetition among the vertices before its last vertex.
+It has at most $|V|$ edges. Repeat the last vertex up to $b^h$ edges.
+This preserves the threshold because $G_d(v,v)\ge G_d(w,v)$ for every predecessor $w$ by the
+triangle inequality. Thus
+\[
+               G_d(u,v)\le q(u,v)\le G_d(u,v)+\beta D.
+\]
+In particular $q(u,u)=2d(z,u)$ since no first edge can score higher.
+
+Put $a_0(u,v)=d(z,u)+d(z,v)-q(u,v)$. To see \eqref{four}, write
+$A=q(x,y)$, $B=q(u,v)$ and form the matrix
+\[
+ \begin{pmatrix}q(x,u)&q(x,v)\\q(y,u)&q(y,v)\end{pmatrix}.
+\]
+Each column has an entry at most $A$ and each row has one at most $B$.
+If both diagonal sums exceeded $A+B$, the corner
+opposite any entry at most $A$ would exceed $B$.
+Choose an entry at most $A$ in each column. They cannot be in the
+same row, since both entries in the opposite row would then exceed
+$B$. Thus they form a diagonal. Its sum exceeds $A+B$ only if $A>B$.
+The same reasoning with rows and columns exchanged gives $B>A$,
+a contradiction. Cancelling the root distances gives \eqref{four} for $a_0$.
+
+The bounds give $d-\beta D\le a_0\le d$. Add $\beta D$ off the
+diagonal, equivalently attaching a pendant edge of length $\beta D/2$
+at each label. With distinct labels every matching gains the same
+amount. For a repetition across the pairs on the left of \eqref{four},
+one matching on the right gives equality. Other repetitions can
+only reduce the increase on the left. The empty set is immediate.
+\end{proof}
+
+\section{Choosing well-separated representatives}
+\begin{lemma}\label{pack}
+Let $V$ have size $m\ge2$ and diameter $D$. For $R\ge1$ and
+$\delta>0$ with $\delta(R+1)^{m-2}\le D$ there is a retraction
+$f:V\to T\subseteq V$, $|T|\ge2$, and a number $r\ge0$ such that
+distinct representatives have distance at least $\max\{\delta,Rr\}$,
+and
+\begin{equation}\label{cov}
+          f(x)\ne f(y)\ \Longrightarrow\
+          d(x,f(x))+d(y,f(y))\le r .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Begin with the identity and $r=0$. Stop if the points are
+$\delta$-separated. Otherwise redirect a representative $i$ to a
+different representative $j$ at distance less than $\delta$, deleting
+$i$ from the image, and set $r=\delta$. Within each fibre all distances
+are strictly less than $r$, and \eqref{cov} holds strictly for distinct
+fibres.
+
+While two representatives $i,j$ are at distance less than $Rr$,
+redirect the whole fibre of $i$ to $j$ and replace $r$ by $(R+1)r$.
+For a pair in different fibres after the operation, at most one
+endpoint changes representative. Its displacement rises by at most
+$d(i,j)$. For a pair newly in the same fibre, the old displacement sum
+plus $d(i,j)$ bounds its distance. Thus both strict inequalities persist.
+Retained representatives stay fixed. If the process reached a single
+fibre, the final bound would be $r=\delta(R+1)^{m-2}\le D$, contradicting
+the distance of a diameter pair. Hence it stops with the required
+separation, since $Rr\ge\delta$ after the first deletion.
+\end{proof}
+
+\section{Gluing and the distortion budget}
+For a retraction $f:V\to T$, let $u$ be a tree table on $T$, and
+$a_i$ a tree table on each fibre $V_i=f^{-1}(i)$. Identify each
+representative in the first tree with its copy in the corresponding
+fibre tree. Use $a_i$ within a fibre, and across fibres use
+\begin{equation}\label{join}
+        a(x,y)=a_i(x,i)+u(i,j)+a_j(y,j),
+        \qquad i=f(x),\quad j=f(y).
+\end{equation}
+This is a tree since each attachment is at a single vertex. Directly
+in \eqref{four}, if the right-hand pairs all cross fibres, use the
+triangle inequality through a representative to bound any within-fibre
+term on the left. The four attachment costs cancel and \eqref{four}
+for $u$ applies. If a right-hand pair shares a fibre, relabel it as
+$x,u'$ in the quadruple $(x,y,u',v)$. When neither other label is in
+that fibre the other right-hand matching gives equality. When just
+one is there, replace the external point by the common representative
+and cancel its external cost. This leaves \eqref{four} in the fibre,
+as when all labels belong to it.
+
+Suppose $u$ has stretch $B$ and every $a_i$ has stretch $L$, with
+all witnesses normalized. Across different fibres put
+\[
+  A=d(x,i)+d(y,j),\qquad U=d(i,j),\qquad W=d(x,y).
+\]
+Then $W\le a(x,y)\le LA+BU$. For an exact one-point union
+$W=A+U$, so a common upper bound $L\ge B$ suffices.
+
+\begin{theorem}\label{reduction}
+Let $|S|=n$, $R>2$, $P=(R+1)^{n-2}$. If every subset of $S$ of aspect ratio
+at most $P$ has stretch at most $B\ge1$, then $\fit(S,L)$ whenever
+$L\ge B$ and $BR\le L(R-2)$. The aspect ratio of a nonsingleton set
+is its diameter divided by its minimum nonzero distance.
+\end{theorem}
+\begin{proof}
+Induct on the size of $V\subseteq S$, with the empty set and
+singletons immediate. For larger $V$ apply Lemma~\ref{pack} at
+$\delta=\operatorname{diam}(V)/P$. Its hypothesis holds since
+$|V|\le n$. The representatives have aspect ratio at most $P$ and
+each fibre is a proper subset of $V$. Use their respective bounds
+$B$ and $L$ in \eqref{join}. For a cross pair, $A\le r$,
+$U\ge Rr$ and $W\ge U-A$. Consequently
+\[
+ LW-(LA+BU)\ge(L-B)U-2LA
+             \ge \bigl((L-B)R-2L\bigr)r\ge0 .
+\]
+This closes the induction at the same $L$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+For any subset of aspect ratio at most $P$, Lemma~\ref{additive}
+gives stretch at most $B=1+\beta P$ by division by the minimum distance.
+Theorem~\ref{reduction} with $L=BR/(R-2)$ gives \eqref{general}.
+For \eqref{rate} take $R=1/x-1$. Then $\beta P\le x$ and
+$BR/(R-2)\le(1+x)(1-x)/(1-3x)$. Zero error follows directly
+from Lemma~\ref{additive}.
+\end{proof}
+
+\begin{corollary}\label{piece}
+In an iterated one-point union of isometric pieces the maximum of
+their stretch bounds suffices. Pieces of size at most $k$ use
+$1+\eps$. A larger piece of size $m$ and aspect ratio $A$ can use
+$1+3\eps A\lceil\log_{k-2}m\rceil$ or \eqref{general} at size $m$.
+\end{corollary}
+\begin{proof}
+For a single join retract the attached piece to the common vertex
+and leave the other piece fixed. Distances across the join add through
+that vertex, so the exact case of \eqref{join} applies. Iterate.
+The small-piece bound follows by restriction and the spread bound
+by Lemma~\ref{additive} on the piece.
+\end{proof}
+
+For example, a graph shortest-path metric with positive edge lengths
+admits this argument on the blocks of its block-cut tree, including
+bridges. A path leaving a block and returning to it must repeat an
+articulation vertex, so it cannot shorten a distance inside the block.
+For $k\ge4$ we have $k-2\ge\sqrt{k}$. Thus the ceiling in the
+corollary is $O(\log_k n)$. For $0\le\eps\le1$ and a fixed upper
+bound on the aspect ratios of the larger pieces, the desired order
+follows from $\log(1+\eps)\ge\eps/2$.
+
+\section{Formal scope}
+The Lean statements use $k=b+2$ and the integer condition $n\le b^h$.
+They quantify over finite sets in an arbitrary metric carried by a
+type. The tree witnesses are distance tables satisfying \eqref{four}.
+The proofs include the additive construction, the separation lemma,
+the gluing inequality, the reduction, \eqref{general}, \eqref{rate},
+the zero-error case and the exact join step. The interpretation via
+weighted graphs uses Buneman's theorem. Rescaling, the block-cut
+interpretation and the logarithmic comparisons are arguments in the
+text. The question is recorded in the Formal Phylogenetics catalogue
+as \texttt{abraham2007.1}.
+
+\begin{thebibliography}{9}
+\bibitem{abraham} I. Abraham, M. Balakrishnan, F. Kuhn, D. Malkhi,
+V. Ramasubramanian and K. Talwar.
+\href{https://doi.org/10.1145/1281100.1281110}{Reconstructing approximate tree metrics}.
+PODC, 2007.
+\bibitem{arora} S. Arora, L. Lov\'asz, I. Newman, Y. Rabani,
+Y. Rabinovich and S. Vempala.
+\href{https://doi.org/10.1137/090780304}{Local versus global properties of metric spaces}.
+SIAM Journal on Computing, 2012.
+\bibitem{buneman} P. Buneman.
+\href{https://doi.org/10.1016/0095-8956(74)90047-1}{A note on the metric properties of trees}.
+Journal of Combinatorial Theory B, 1974.
+\bibitem{charikar} M. Charikar, K. Makarychev and Y. Makarychev.
+\href{https://doi.org/10.1137/070712080}{Local global tradeoffs in metric embeddings}.
+SIAM Journal on Computing, 2010.
+\end{thebibliography}
+\end{document}
