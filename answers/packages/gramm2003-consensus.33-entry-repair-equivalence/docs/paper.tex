@@ -1,0 +1,325 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,hmargin=24mm,vmargin=22mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype,xcolor}
+\setlength{\emergencystretch}{1.5em}
+\definecolor{ink}{RGB}{26,66,98}
+\definecolor{rust}{RGB}{158,70,32}
+\definecolor{teal}{RGB}{0,112,109}
+\usepackage[colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\missing}{\bot}
+\newcommand{\MER}{\operatorname{MER}}
+\newcommand{\MEC}{\operatorname{MEC}}
+\newcommand{\oct}{\operatorname{OCT}}
+\title{Removal budgets and internal gaps in haplotype assembly}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Erasing observations and correcting observations admit the same budgets
+for any allele alphabet, ploidy and nonnegative integral cell weights.
+For binary diploid matrices we give budget-preserving reductions from
+fragment, SNP and entry removal to ordinary Odd Cycle Transversal.
+The published fixed-parameter algorithm for that graph problem therefore
+applies to each removal budget, with unrestricted missing data. In contrast,
+the published hardness of gapless error correction applies to entry
+removal even if every fragment must have exactly one internal missing
+position. A padding construction enforces this restriction without changing
+the optimum. Lean verifies the transformations and reductions.
+\end{abstract}
+
+\section{Gramm's parameters}
+Gramm \cite[Section 10.1.2, pp.~170--173]{gramm} asks about the cost of
+removing whole fragments (rows), SNP positions (columns) or individual
+entries so that the remaining fragments are consistent with two
+haplotypes. These are the removal budgets in catalogue question
+\texttt{gramm2003-consensus.32}. Question \texttt{gramm2003-consensus.33}
+singles out entry removal and asks also about the gap parameter.
+The gap size of a row counts the missing positions strictly between its
+first and last observation. Empty rows have gap size zero. The input
+parameter is the maximum over rows, with value zero on an empty matrix.
+
+The positive answers draw on the Odd Cycle Transversal algorithm of
+Reed, Smith and Vetta \cite{reed}. For entries, Theorem~6(2) of
+Bonizzoni et al.\ \cite{bonizzoni} gives a separate route by minimum
+error correction. The gap obstruction comes from Cilibrasi et al.\
+\cite{cilibrasi}. These published complexity results are external to the
+formal proof. The reductions below explain exactly which budgets transfer.
+
+\section{What an edit costs}
+
+Let $R,C$ be finite sets of rows and columns, let $A$ be a nonempty
+allele alphabet, and let $P$ index the available haplotypes. The matrix
+$M:R\times C\to A\cup\{\missing\}$ records $\missing$ for missing cells.
+A row assignment $s:R\to P$ and a family $h:P\times C\to A$ \emph{fit}
+if $M(r,c)=h(s(r),c)$ at every observed cell. Groups may be empty and
+haplotypes need not be distinct or complementary.
+
+For a list $L$ of coordinates and nonnegative integer weights, put
+\[
+ d_w(M,N)=\sum_{(r,c)\in L}w_{rc}\,[M(r,c)\ne N(r,c)].
+\]
+The usual objective lists each coordinate once. Allowing repetitions
+gives a statement that also covers repeated charges.
+Minimum Entry Removal (MER) chooses a mask $D$ and erases the selected
+cells to $\missing$, giving $E_D(M)$. Minimum Error Correction (MEC)
+chooses a matrix $N$ with exactly the same observed support as $M$.
+Both seek a fitting result at minimum cost. A budget $k$ means
+cost \emph{at most} $k$.
+
+\begin{theorem}[Weighted budget equivalence]\label{thm:equivalence}
+For every $M,L,w,P,k$, erasure and correction have the same feasibility
+at budget $k$. From a fitting erasure one obtains a correction of no
+greater cost. From a fitting correction one obtains an erasure of equal
+cost. Both maps keep the assignment and haplotypes. In particular the
+optima agree whenever feasible.
+\end{theorem}
+\begin{proof}
+Given $(s,h)$, set $N(r,c)=h(s(r),c)$ at observed cells and leave
+missing cells missing. This preserves support and makes $(s,h)$ fit.
+If the same assembly fits $E_D(M)$ then every changed cell of $N$
+was actually erased, since retained observations agree with $h$.
+Nonnegative weights give the inequality term by term.
+
+Conversely erase every coordinate at which $M$ differs from $N$.
+All retained observations agree with $N$, so the fitting assembly
+survives. Under equal support each difference occurred at an observed
+coordinate. The changed coordinates of the erasure are exactly those
+of $N$, giving equal cost by summation.
+\end{proof}
+
+\begin{lemma}[Partition criterion]\label{thm:partition}
+For fixed $s$, a fitting family of haplotypes exists exactly when
+rows assigned to the same group agree wherever both are observed.
+\end{lemma}
+\begin{proof}
+Necessity follows by comparison with the common haplotype. Conversely
+choose an observed allele at each group and column where one exists.
+All observations there agree. Fill remaining places with a fixed default.
+\end{proof}
+
+\section{Binary diploid graphs}
+In this section $P=A=\{0,1\}$. A protected vertex must remain in the
+graph. A deletion can equivalently isolate a selected vertex on a fixed
+universe, since an isolated vertex may be colored arbitrarily.
+The fragment graph of Fouilhoux and Mahjoub \cite{fouilhoux}, used in
+\cite[Section 3]{bonizzoni}, has a protected anchor $a_r$ for every
+row and a vertex $e_{rc}$ for each entry. Join $a_r$ to every observed
+entry in its row. Join two observed cells in one column if their
+alleles differ. Missing cells are isolated.
+
+\begin{theorem}[Induced deletion]\label{thm:induced}
+The fragment graph is simple and undirected. Two vertices are adjacent
+after an erasure exactly when they were adjacent before and neither is
+a cell selected for erasure. All anchors survive.
+\end{theorem}
+\begin{proof}
+The anchor rule is symmetric and joins different kinds of vertices.
+The conflict rule is symmetric and requires distinct alleles, precluding
+loops. An anchor edge survives exactly when its observed endpoint
+survives. A conflict edge survives exactly when both endpoints do,
+since retained alleles are unchanged. Neither rule creates new edges.
+\end{proof}
+
+\begin{theorem}[Coloring and assembly]\label{thm:graph}
+The fragment graph is two-colorable exactly when there is a consistent
+partition of the rows. In particular an erased matrix admits a fitting
+assembly exactly when its graph is two-colorable. An entry-removal
+budget is feasible precisely if there exists a mask of actual erasure
+cost within budget giving a two-colorable graph.
+\end{theorem}
+\begin{proof}
+A consistent assignment colors $a_r$ by $s(r)$ and the cell vertices
+of row $r$ by $1-s(r)$. Each conflict joins different groups.
+Conversely read off the colors of the anchors. Observed cells of
+equally colored rows have the same color, so cannot conflict.
+Lemma~\ref{thm:partition} gives the haplotypes. Apply this equivalence
+to each erasure and keep the same cost test.
+\end{proof}
+
+\subsection{Removing protection}
+For a graph $G$ write $\oct(G,k)$ if deleting at most $k$ vertices
+makes it bipartite. Suppose $U$ is protected and $V$ deletable. Replace
+each $u\in U$ by $k+1$ independent copies and each vertex of $V$ by
+itself. Expand each original edge to all edges between its two sets
+of representatives. Denote the resulting graph by $G^{(k)}$.
+
+\begin{theorem}[Protected vertices]\label{thm:copies}
+Deleting at most $k$ vertices of $V$ suffices to make $G$ bipartite
+if and only if $\oct(G^{(k)},k)$. The enumeration of $V$ for counting
+deletions lists each element exactly once.
+\end{theorem}
+\begin{proof}
+A coloring after allowed deletions lifts by giving all copies the
+original color. Conversely, from a deletion list of length at most $k$
+choose an index in $\{0,\ldots,k\}$ unused by any deleted copy.
+This is possible even if the deletion list contains repetitions.
+The protected vertices in that layer and the surviving vertices of
+$V$ induce the desired graph. Restrict the coloring and delete only
+the listed vertices in $V$. The number of distinct such vertices is
+bounded by the length of the list.
+\end{proof}
+
+For the unit-cost models below, always enumerate the possible deletion
+objects once. Removing rows or columns can be represented by making
+all their entries missing. An erased row can be assigned arbitrarily
+and a missing column imposes no restriction.
+
+\begin{theorem}[Fragment removal]\label{thm:fragments}
+On the rows form $F$ by joining any pair conflicting at an observed
+column. For every row mask, a fitting assembly after the removal
+exists exactly when the remaining graph is two-colorable.
+Thus budget $k$ is feasible exactly when $\oct(F^{(k)},k)$, with no
+protected vertices.
+\end{theorem}
+\begin{proof}
+Surviving rows can share a color exactly subject to the agreement
+condition in Lemma~\ref{thm:partition}. This gives the equivalence
+for every mask. Apply Theorem~\ref{thm:copies} with $U$ empty.
+\end{proof}
+
+\begin{theorem}[SNP removal]\label{thm:columns}
+Make a protected adjacent pair $r_0,r_1$ for every row, and a deletable
+vertex for every column. Call a column mixed if it contains both alleles.
+Only for mixed columns $c$ join $c$ to $r_b$ whenever $M(r,c)=b$.
+Write $S$ for this graph. For every column mask, coloring the remaining
+graph is equivalent to fitting the remaining columns. Hence SNP removal
+at budget $k$ is equivalent to $\oct(S^{(k)},k)$.
+\end{theorem}
+\begin{proof}
+In a proper coloring let $s(r)$ be the color of $r_0$, so $r_b$ has
+color $s(r)\mathbin{\oplus} b$. All neighbors of a surviving column
+have the same color. Two rows with opposite observations in it must
+therefore have distinct assignments. Nonmixed columns introduce no
+conflicts. Lemma~\ref{thm:partition} supplies a fitting family.
+
+Conversely take a fitting assignment. In a surviving mixed column
+choose rows $u,v$ with observations $0,1$ respectively. Each row
+observing $0$ differs in group from $v$, hence shares the group of
+$u$. Every row observing $1$ differs in group from $u$. Coloring
+$r_b$ by $s(r)\mathbin{\oplus} b$ therefore gives all neighbors of the
+column the color $s(u)$. Give the column the opposite color.
+Isolated columns take any color. The budget conclusion follows from
+Theorem~\ref{thm:copies}.
+\end{proof}
+
+The restriction to mixed columns matters. In a matrix with rows
+$(0,0)$ and $(0,1)$ the second column forces different assignments.
+Imposing equal colors for the first column's observations would make
+a valid unedited matrix infeasible.
+
+\begin{theorem}[Entry removal]\label{thm:entries}
+Let $G$ be the fragment graph, with its row anchors protected.
+Unit-cost entry removal at budget $k$ is equivalent to
+$\oct(G^{(k)},k)$. A mask is charged exactly for selected observed
+cells, and the graph after deleting its selected cell vertices has the
+same two-colorability as the graph of the erased matrix.
+\end{theorem}
+\begin{proof}
+For each cell the unit charge is one precisely when it was observed
+and selected. Summing proves the cost formula. Theorem~\ref{thm:induced}
+identifies the retained edges. By Theorem~\ref{thm:graph}, an erasure
+within budget gives a coloring. Drop any selections of missing cells
+from its mask without changing the matrix, leaving at most $k$ actual
+vertex deletions. In the reverse direction a vertex deletion list pays
+for every observed cell it selects, so the erasure fits within budget.
+Apply Theorem~\ref{thm:copies}.
+\end{proof}
+
+\section{A gap in every row}
+A gapless row has interval support. An empty row imposes no constraints
+and can be discarded. Write the nonempty supports as $[\ell_r,u_r)$
+using zero-based column indices. Replace column $c$ by positions
+$3c,3c+1,3c+2$. A missing original cell gives three missing cells.
+For an observed allele $b$ use
+\[
+  (0,\missing,b)\ \text{if }c=\ell_r,\qquad
+  (0,0,b)\ \text{otherwise}.
+\]
+Denote this matrix by $T(M)$. Even the row with a single observation
+gets a strictly internal gap.
+
+\begin{theorem}[One internal missing position]\label{thm:gap}
+On a nonempty gapless row $r$ the padded support is
+$[3\ell_r,3u_r)\setminus\{3\ell_r+1\}$, with the missing position
+strictly between the first and last observations. For every unit budget,
+$T(M)$ is feasible for entry removal exactly when $M$ is feasible.
+The budget equivalence holds even with arbitrary original supports and
+any choices of the indices $\ell_r$.
+\end{theorem}
+\begin{proof}
+Each block of an observed cell has its first and last positions present.
+Only the block at $\ell_r$ lacks its middle position. Since
+$\ell_r<u_r$, we have $3\ell_r<3\ell_r+1<3u_r-1$.
+For a fitting erasure of $M$, erase just the corresponding last positions
+of the blocks and extend both haplotypes by zero at the auxiliary
+positions. The cost is unchanged. Conversely restrict the mask and
+haplotypes to the last positions of all blocks. These fit the original
+observations that remain, and dropping auxiliary charges cannot increase
+cost. This argument uses no interval hypothesis.
+\end{proof}
+
+\section{Complexity consequences and verification boundary}
+For binary diploid input, Theorems~\ref{thm:fragments},
+\ref{thm:columns} and~\ref{thm:entries} take the respective removal
+budgets to ordinary Odd Cycle Transversal with parameter exactly $k$.
+The base graphs have polynomial size. With $v$ vertices and $e$ edges
+they expand to at most $(k+1)v$ vertices and $(k+1)^2e$ edges.
+Larger budgets than the number of objects are trivial. By the
+fixed-parameter algorithm of Reed, Smith and Vetta \cite{reed}, each
+removal problem is fixed-parameter tractable in its own budget,
+including for arbitrary missing patterns. Alternatively
+Theorem~\ref{thm:equivalence} transfers the correction-budget result of
+Bonizzoni et al.\ \cite[Theorem 6(2)]{bonizzoni} directly to entry removal.
+
+Gapless MEC is NP-hard \cite{cilibrasi}, so by
+Theorem~\ref{thm:equivalence} the same is true for gapless MER.
+Theorem~\ref{thm:gap} extends hardness to the restriction in which
+\emph{every row} has exactly one internal missing position.
+The transformation triples the width and leaves the budget unchanged.
+Thus even an algorithm polynomial for each fixed gap size would imply
+$\mathrm P=\mathrm{NP}$. This applies both to the maximum number of
+internal missing positions per row and to the maximum length of a
+single internal gap. The total fragment length is a different parameter.
+
+Lean uses a finite coordinate list for costs and masks for deletions.
+Column padding uses pairs $(c,t)$ with $t\in\{0,1,2\}$ and index
+$3c+t$. The numbered results cover the transformations and the graph
+and padding reductions. The external algorithms, hardness proofs, size
+accounting and executable checks are outside the Lean statements.
+The complexity conclusions here concern the unit-cost binary diploid
+model. The weighted equivalence has the wider scope stated in
+Theorem~\ref{thm:equivalence}.
+
+\small
+\begin{thebibliography}{9}
+\bibitem{gramm} J.~Gramm.
+\emph{Fixed-Parameter Algorithms for the Consensus Analysis of Genomic Data}.
+PhD thesis, University of T\"ubingen, 2003.
+\url{https://d-nb.info/973911271/34}.
+
+\bibitem{bonizzoni} P.~Bonizzoni, R.~Dondi, G.~W.~Klau, Y.~Pirola,
+N.~Pisanti, and S.~Zaccaria.
+On the fixed parameter tractability and approximability of the minimum error
+correction problem. \emph{CPM 2015}, LNCS 9133, pp.~100--113.
+\href{https://doi.org/10.1007/978-3-319-19929-0_9}{doi:10.1007/978-3-319-19929-0\_9}.
+
+\bibitem{cilibrasi} R.~Cilibrasi, L.~van Iersel, S.~Kelk, and J.~Tromp.
+The complexity of the single individual SNP haplotyping problem.
+\emph{Algorithmica} 49 (2007), 13--36.
+\href{https://doi.org/10.1007/s00453-007-0029-z}{doi:10.1007/s00453-007-0029-z}.
+
+\bibitem{fouilhoux} P.~Fouilhoux and A.~R.~Mahjoub.
+Solving VLSI design and DNA sequencing problems using bipartization of graphs.
+\emph{Computational Optimization and Applications} 51 (2012), 749--781.
+\href{https://doi.org/10.1007/s10589-010-9355-1}{doi:10.1007/s10589-010-9355-1}.
+\bibitem{reed} B.~Reed, K.~Smith and A.~Vetta.
+Finding odd cycle transversals.
+\emph{Operations Research Letters} 32 (2004), 299--301.
+\url{https://doi.org/10.1016/j.orl.2003.10.009}.
+\end{thebibliography}
+\end{document}

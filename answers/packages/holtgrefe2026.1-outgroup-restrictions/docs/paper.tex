@@ -1,0 +1,1068 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=25mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\rd}[2]{#1\!\downarrow #2}
+\newcommand{\norm}[1]{\mathcal{D}(#1)}
+\newcommand{\anc}[1]{A_o(#1)}
+\newcommand{\mix}[2]{#1|_{#2}}
+\title{From rooted restrictions to semi-directed encoding at every bounded level}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For every $k\ge2$ we reduce semi-directed encoding on $k+2$
+leaves to ordinary rooted encoding on $k+1$ leaves. A single
+outgroup query can erase rooted blocks. The marked family
+recovers them jointly by reading the ordered chains of blocks
+in two-leaf restrictions. For simple pieces without an eligible
+outgroup, the indegree bound controls the permutations of the
+reticulations. Aligning their orbits and then comparing pairs
+of labels recovers all side orders. The same method proves the
+ordinary rooted bound on simple pieces, giving the semi-directed
+bound without any classification of generators. Both arities
+are sharp at levels two and three.
+\end{abstract}
+
+\section{The question and the reduction}
+
+Holtgrefe, Huber, van Iersel and Moulton
+\cite[Section~5, p.~15]{question} ask for a reduction explaining
+the extra leaf in semi-directed encodings. Put $q=k+1$ for $k\ge2$.
+The input to the reduction is the following rooted assertion.
+\begin{quote}
+Simple binary recoverable rooted networks of level at most $k$ are
+determined within this class by their ordinary rooted $q$-leaf
+restrictions.
+\end{quote}
+Van Iersel and Moulton \cite[Corollary~2]{trinets} for $k=2$ and
+Nipius \cite[Corollary~6.5]{nipius} for $k=3$ give this assertion.
+For these levels Theorem~\ref{thm:transfer} deduces semi-directed
+encoding by $(q+1)$-nets. The argument uses the tree-of-blobs,
+crucial-set and level-detection results of \cite[Section~3]{question}.
+It avoids the classification of the level-three generators and the
+semi-directed encoding theorems in Section~4 of that paper.
+
+There are two issues with adjoining a leaf $o$ at the root. Even when
+the full marked network determines the original rooted network, an
+individual marked net can discard information needed by the ordinary
+rooted theorem. Also a semi-directed network may have no leaf suitable
+for $o$. Theorem~\ref{thm:marked} resolves the first issue by using
+the marked nets jointly. Theorem~\ref{thm:unmarked} deals with the
+second on the simple pieces after cutting along bridges.
+For arbitrary $k$, Theorems~\ref{thm:decks} and~\ref{thm:general}
+handle the loss of any number of blocks. Lemma~\ref{lem:sides}
+aligns generators and gives the unmarked case in
+Theorem~\ref{thm:alltransfer}. Theorem~\ref{thm:alllevels} supplies
+the rooted input and the resulting bounds for all $k\ge2$.
+
+\paragraph{Conventions.}
+All graphs are finite and all isomorphisms preserve leaf labels.
+We use Definitions~2.1--2.3 of \cite{question}. A rooted network is a
+binary acyclic digraph, with root of outdegree two, leaves of indegree
+one, and other vertices of indegree and outdegree $(1,2)$ or $(2,1)$.
+The latter are reticulations. A stable ancestor of a set of leaves
+lies on every root path to each of its members. The root must be the
+lowest stable ancestor (LSA) of the full leaf set. This is the
+recoverability condition. Throughout, sets used for restriction have
+at least two labels. An arity above the number of available labels is
+clipped to that number.
+
+A bridge is a cut-edge of the underlying graph. A blob is a maximal
+connected subgraph without cut-edges, possibly a single vertex.
+Its attachments are the incident bridges. Level at most $k$ means at
+most $k$ reticulations per blob. A simple network has only pendant
+bridges. In the rooted case a nontrivial blob with just one outgoing
+bridge is called redundant. In a recoverable network such a blob has
+one incoming and one outgoing bridge. Let $\norm P$ denote the result
+of replacing every redundant blob of $P$ and its boundary arcs by
+a single arc between the outside endpoints. Call $P$ reduced when
+it has no redundant blob.
+
+The ordinary rooted restriction $\rd P Y$ keeps all paths from the
+LSA of $Y$ to the leaves of $Y$, suppresses unary subdivisions and
+coalesces parallel arcs exhaustively \cite[Section~2]{trinets},
+\cite[Definition~6.2]{nipius}. Write
+\[
+                   P[Y]=\norm{\rd P Y}.
+\]
+Van Iersel and Moulton \cite[Section~6]{trinets} discuss this
+suppression of all redundant blobs for trinets.
+Semi-direction forgets the orientation of arcs except those entering
+reticulations, then exhaustively identifies parallel edges, suppresses
+degree-two subdivisions and suppresses blobs with two attachments.
+Semi-directed networks are normalized in this sense.
+An up-down path is a simple path that can be traversed from some
+vertex on it to both ends respecting all directed edges.
+The mixed restriction $\mix N Y$ normalizes the union of all up-down
+paths between pairs of leaves of $Y$. A $j$-net uses $j$ leaves.
+
+\section{What marking preserves}
+
+For a fresh label $o$ let $\anc P$ be the semi-direction of the
+rooted network with a new root whose children are $o$ and the root
+of $P$. Call an existing leaf $o$ of a semi-directed network
+\emph{eligible} if inserting a root on its pendant edge permits a
+binary rooting giving back that network by forgetting non-reticulation
+orientations and suppressing just the inserted root. Write $B_o$
+for removing $o$ and the inserted root from this rooting.
+
+\begin{theorem}\label{thm:commute}
+For every binary recoverable $P$ and every $Y$ with $|Y|\ge2$,
+\[
+ \mix{\anc P}{Y\cup\{o\}}\cong \anc{\rd P Y},
+ \qquad
+ B_o\bigl(\mix{\anc P}{Y\cup\{o\}}\bigr)\cong P[Y].
+\]
+The pendant rooting is unique. Its inverse recovers the ordinary
+rooted restriction exactly when that restriction is reduced,
+since each redundant blob suppression removes vertices.
+The operations $A_o,B_o$ are inverse
+on reduced rooted networks and networks with eligible mark $o$ and
+at least two other leaves. They preserve the level on these classes.
+\end{theorem}
+\begin{proof}
+In the augmented graph every root path to a leaf of $Y$ starts on
+the old-root side. The new root is the LSA of $Y\cup\{o\}$.
+The compatibility of semi-direction and induced restriction
+\cite[Section~2, before Definition~2]{frohn} permits restriction
+before semi-direction. Above the LSA of $Y$ in $P$, the retained
+original paths have a single entry and a single exit. There are
+no retained side branches. Indeed, every path to a retained leaf
+passes through that LSA. In the tree of blobs this region is a path
+from the entry to the exit, so normalization replaces it by one
+connection. The paths below the LSA give precisely $\rd P Y$ before
+the remaining blob suppressions. A redundant blob below the LSA
+can equally well be suppressed in the rooted graph, as in
+\cite[proof of Lemma~3.1, case BLS]{huber}. Adjoining the mark puts
+a third edge at the old root, so that a root blob with two outgoing
+bridges is retained. These facts give the first identity.
+
+The undirected components are trees. There is one source component
+without a reticulation, and each other component has a unique
+reticulation. The source component contains $o$. By the rooting
+characterization of \cite[Theorems~2 and~4]{rootability}, the
+undirected edges in it orient away from the inserted root and in
+each other tree away from its reticulation. This rooting is forced.
+For example, along a path starting at a component root, the
+preceding edge already supplies the unique incoming edge at each
+subsequent vertex. Equivalently each edge points from smaller
+to larger tree depth. Removing $o$ and the inserted root gives
+the second identity.
+
+Conversely, root a normalized network at an eligible mark and remove
+the mark and inserted root. The remaining root has two children.
+A lower vertex common to every remaining root path would put the
+region above it on a two-attachment chain between $o$ and the rest,
+contrary to normalization. A redundant blob below the root would
+also have two attachments. The rooted network is thus recoverable
+and reduced. Reattaching the mark reverses the operation, and the
+blobs and reticulations correspond.
+\end{proof}
+
+\begin{lemma}\label{lem:nested}
+Ordinary rooted, reduced rooted and mixed restrictions are nested.
+For families of isomorphism classes, equality of fixed-arity
+restrictions implies equality of all smaller legal restrictions.
+\end{lemma}
+\begin{proof}
+For ordinary rooted restriction to $T\subseteq Y$, the LSA of $T$
+is at or below the LSA of $Y$. Above that first retained region no
+vertex is needed. Within it every path to $T$ remains available.
+Suppressing a unary subdivision shortens paths and cannot remove
+the LSA of $T$, since its child would be a lower stable ancestor.
+Coalescing parallel arcs has the same effect on vertex paths.
+A subdivision used on a surviving path still shortens that path,
+and otherwise it disappears with the unused paths. Thus ordinary
+restriction in stages gives the direct result. Choose a rooted realization of a mixed network. By the
+compatibility in \cite[Section~2]{frohn}, its mixed restrictions
+are the semi-directions of the corresponding ordinary rooted
+restrictions. Applying this twice proves mixed nesting.
+Theorem~\ref{thm:commute} gives nesting for reduced rooted restrictions
+by retaining the same mark. For the last assertion extend any smaller
+label set to the specified size and restrict again. In particular,
+ordinary single-leaf deletions determine all ordinary $q$-leaf
+restrictions when there are more than $q$ leaves.
+\end{proof}
+
+\begin{proposition}\label{prop:loss}
+Even on reduced inputs of level at most two, a single marked quarnet
+does not always determine the ordinary rooted trinet.
+On unrestricted recoverable rooted inputs, even the full marked
+network can fail to determine its preimage.
+\end{proposition}
+\begin{proof}
+Use ingroup labels $a,b,c,z$ and let the rooted arcs be
+\[
+\begin{gathered}
+ \rho\to a,\quad \rho\to s,\quad s\to w,\quad s\to u,\quad
+ w\to p,\quad w\to z,\\
+ p\to u,\quad p\to v,\quad u\to v,\quad
+ v\to t,\quad t\to b,\quad t\to c .
+\end{gathered}
+\]
+The reticulate blob has the incoming bridge and exits to $z$ and $t$.
+Compare the tree with arcs $\rho\to a,\rho\to w,w\to z,w\to t,
+t\to b,t\to c$. Both inputs are reduced.
+Deleting $z$ suppresses $w$ and leaves, in the first network,
+a block with internal arcs
+\[
+                 s\to p,\quad s\to u,\quad p\to u,\quad
+                 p\to v,\quad u\to v .
+\]
+This \emph{diamond} has two reticulations, no unary vertex and
+no parallel arcs. Its only attachments are $\rho\to s$ and
+$v\to t$. The ordinary trinet keeps it. Replacing it by
+$\rho\to t$ gives the ordinary tree trinet of the second input.
+By Theorem~\ref{thm:commute} both marked quarnets are the tree
+$oa\mid bc$. Taking the two ordinary trinets themselves as inputs
+proves the assertion about the full marked network. Replacing $b$
+by a larger rooted tree and keeping all its leaves gives the
+single-query obstruction at every larger arity.
+\end{proof}
+
+\section{Testing a mark}
+
+\begin{theorem}\label{thm:exists}
+Every normalized binary network of level at most one has at least
+two eligible leaves. A level-two network on four leaves can have
+none, and a simple level-three network on three leaves can have none.
+\end{theorem}
+\begin{proof}
+The rooting characterization in \cite[Theorem~4]{rootability}
+makes a leaf eligible exactly when it belongs to the source
+component. At level at most one, an internal vertex of that tree
+cannot send two arcs to reticulations. Their heads would be distinct
+because there are no parallel arcs. Every reticulation arc is on a
+cycle, by following paths into its head through its two parents.
+The two cycles through the given tail share an edge since its total
+degree is three. Their heads would be in the same blob. Thus every
+internal vertex of the source tree has undirected degree at least
+two. The degree sum of a nonempty tree gives at least two original
+leaves.
+
+For the level-two example, on each side $i\in\{L,R\}$ take a path
+$p_i,s_i,q_i$, two reticulations $u_i,v_i$, and all four arcs
+from $p_i,q_i$ to $u_i,v_i$. Give each reticulation its own
+pendant leaf. Join the halves by $s_Ls_R$. Rooting on the joining
+edge gives a binary rooted DAG. Each reticulate blob has three
+attachments. The source tree contains no leaf of the network.
+
+For the simple example use a path $p_0,p_1,p_2,p_3$. Give two
+reticulations the parent pair $(p_0,p_3)$ and a third the pair
+$(p_1,p_2)$. Each has its own pendant leaf. Rooting on $p_1p_2$
+gives the required graph. The single reticulate blob has three
+attachments. Again every leaf lies below a reticulation.
+\end{proof}
+
+\begin{theorem}\label{thm:local}
+For a normalized binary network on $X$ of level at most $k$, a leaf
+$o$ is eligible exactly when it is eligible in all restrictions
+containing $o$ of size $\min\{|X|,\max(3,k+1)\}$.
+\end{theorem}
+\begin{proof}
+The claim is immediate for $|X|\le 3$. Theorem~\ref{thm:commute}
+shows that eligibility persists under restriction retaining the mark
+and at least two other labels.
+
+Suppose $o$ belongs to the undirected component of a reticulation
+$r$. Let $B$ be its blob. Keep one representative per incident
+branch of $B$, choosing $o$ in its branch, to obtain a set $R$.
+The resulting network is the simple piece of $B$, as in the
+representative construction of \cite[proof of Theorem~4.5]{question}.
+Indeed every external branch contracts to a pendant representative.
+The undirected path from $r$ to $o$ retains its portion in $B$
+and continues to $o$ along the pendant edge.
+
+A crucial set contains a label on each reticulation side of the
+generator and at least one on each pair of parallel edge sides.
+Choose one such $C\subseteq R$ of size at most $k$
+\cite[Observation~2.7]{question}. Every subset of $R$ containing
+$C\cup\{o\}$ and of size at least three preserves the generator
+by \cite[Lemma~3.2]{question}. The deletions in that lemma only
+suppress subdivisions on the retained sides, preserving the
+undirected connection of $r$ to $o$. Consequently $o$ is ineligible
+on a subset of size $\max(3,|C\cup\{o\}|)$. Pad that subset in $X$
+to the stated size. Eligibility after padding would imply
+eligibility before padding, a contradiction.
+\end{proof}
+
+\section{Recovering rooted restrictions jointly}
+
+We first work with rooted networks. A \emph{card} here means the
+ordinary restriction obtained by deleting a single leaf, with the
+deleted label known. Its \emph{view} is the corresponding reduced
+restriction. We will use the ordinary rooted encoding assertion only
+on simple pieces.
+
+\begin{lemma}\label{lem:cuts}
+The reduced rooted restrictions on triples determine all proper
+clusters of leaves below cut-arcs. For a reduced network and a
+nontrivial such cluster $A\subsetneq X$, the restrictions to
+$A$ and to $(X\setminus A)\cup\{a\}$ for any $a\in A$ determine
+the network.
+\end{lemma}
+\begin{proof}
+By \cite[Theorem~1]{trinets}, a proper $A$ with $|A|\ge2$
+is a cut-arc cluster exactly when for all distinct $a,b\in A$
+and $c\notin A$, the ordinary trinet on $\{a,b,c\}$ has
+cut-arc cluster $\{a,b\}$. Suppressing a redundant blob merges
+two cut-arcs with the same cluster into one. It preserves the
+set of clusters, so the test works on views. In a reduced
+network the cluster specifies a unique cut-arc. Its lower part
+is precisely the reduced restriction to $A$. Retaining just $a$
+there reduces this part to a pendant label in the upper network.
+Grafting the lower part in place of that label gives the inverse.
+\end{proof}
+
+\begin{lemma}\label{lem:diamond}
+Let $P$ be simple, with $n\ge4$ ingroup leaves and level at most
+three. Every card has one of the following forms.
+\begin{enumerate}
+\item It coincides with its view.
+\item Its view is a rooted tree. On exactly one edge of that tree
+the card has the diamond of Proposition~\ref{prop:loss}.
+This case requires level three in $P$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Write $r$ for the total number of reticulations of $P$. Simplicity
+gives $r\le3$. If the deleted leaf has a reticulation parent,
+pruning loses at least that reticulation. Otherwise its parent
+is a tree vertex other than the root, since a leaf child of the
+root would give a non-pendant bridge on the other side. Suppressing
+the parent after deletion preserves the bridgeless internal graph
+unless a parallel pair is identified. Indeed it just shortens a
+subdivided edge on the internal cycles. Coalescing a parallel
+pair loses a reticulation. In the case with all cycles retained
+the root still lies in the internal blob, with at least three
+pendant exits, and there is no redundant blob. Thus any card
+with a redundant blob has at most $r-1\le2$ reticulations.
+
+In such a blob let $t,h$ count its tree vertices and reticulations.
+The entry and exit bridges balance, so $t=h$. The internal source
+has two distinct successors, hence $t+h\ge3$ and $h\ge2$.
+Therefore $r=3$, $t=h=2$, and there are no other reticulations in
+the card. Its internal topological order has four vertices, the
+first and last of internal degree two and the others of degree
+three. The middle vertices must each be adjacent to all others.
+This forces exactly the directed diamond. Its suppression leaves
+a rooted tree. The tree edge is specified uniquely by the
+nonempty proper set of leaves below it.
+\end{proof}
+
+In particular a one-reticulation blob cannot survive as a redundant
+blob in any ordinary binary restriction. Thus at level at most one
+the inverse in Theorem~\ref{thm:commute} always gives the ordinary
+rooted restriction.
+
+\begin{lemma}\label{lem:protected}
+Let $k\in\{2,3\}$ and let $P$ be simple and reduced with $n\ge k+2$
+leaves, of level at most $k$. At least two of its card views have a
+reticulation.
+\end{lemma}
+\begin{proof}
+A simple network of this size has a reticulation, since a rooted
+binary tree with more than two leaves has a non-pendant bridge.
+The marked $\anc P$ is simple with the same reticulations.
+Choose a crucial set of size at most $k$ there by
+\cite[Observation~2.7]{question}. At least two ingroup labels
+lie outside it. Deleting either keeps the generator by
+\cite[Lemma~3.2]{question}. Removing the mark preserves the
+reticulations by Theorem~\ref{thm:commute}.
+\end{proof}
+
+\begin{lemma}\label{lem:traces}
+Let $S$ have at least three labels and $A\subsetneq S$, possibly
+empty. Define the trace at $y\in S$ by
+\[
+       D_y(A)=\{(u,v): u\in A,\ v\in S\setminus A,\ u,v\ne y\}.
+\]
+The traces at any distinct $y,z\in S$ determine $A$.
+\end{lemma}
+\begin{proof}
+Choose $t\in S\setminus\{y,z\}$ and put $D=D_y(A)\cup D_z(A)$.
+The row and column at $t$ in the full relation $A\times(S\setminus A)$
+are present in $D$. If the row is nonempty, then $t\in A$ and
+$A=S\setminus\{v:(t,v)\in D\}$. Otherwise $t\notin A$, since
+$A$ is proper, and $A=\{u:(u,t)\in D\}$. One trace alone could
+not distinguish $A=\varnothing$ from $A=\{y\}$.
+\end{proof}
+
+\begin{theorem}\label{thm:lift}
+For a simple reduced binary rooted network of level at most
+$k\in\{2,3\}$ on at least $k+2$ labels, the indexed family
+of card views determines every ordinary card.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:diamond}, a view containing a reticulation
+already equals its card. Choose distinct such deletions $y,z$
+by Lemma~\ref{lem:protected}. Consider a tree view, say for the
+deletion of $x$, and put $S=X\setminus\{x\}$. Code its ordinary
+card by the set $A\subsetneq S$ below the lost diamond, or by
+$\varnothing$ if there was no loss.
+
+Delete $x$ in the known ordinary card for $y$, using ordinary
+restriction. By Lemma~\ref{lem:nested} this is exactly the ordinary
+restriction of the unknown card for $x$ after deleting $y$.
+If both sides of the diamond are represented, it persists with
+descendant set $A\setminus\{y\}$. The LSA is above it, its
+internal degrees do not change, and all its arcs remain. If no
+leaf below it remains it is pruned. If no leaf outside it remains,
+the LSA moves below it. Thus the ordered pairs separated by the
+diamond in this double deletion give exactly $D_y(A)$, empty if
+the graph is a tree. Repeating with $z$ gives $D_z(A)$.
+Lemma~\ref{lem:traces} recovers $A$, and hence the ordinary card.
+\end{proof}
+
+This loss can occur even on a simple level-three piece. Start with
+a rooted tree on four labels with cherries $a,b$ and $c,d$.
+Insert a diamond on the edge above $a,b$. Subdivide the pendant
+edges of $a,d$ and use the subdivision vertices as parents of a
+new reticulation with child $x$. The cycle through these parents
+crosses the diamond and covers every former internal bridge, giving
+a simple network. Deleting $x$ restores the diamond, which vanishes
+from the view. Choose $y=a,z=d,t=b$ in the decoder. The $b$-row
+of the combined relation has entries $c,d$, recovering the cluster
+$\{a,b\}$. This is the input in
+\texttt{examples/diamond-cards.json}.
+
+\begin{theorem}\label{thm:marked}
+For $k=2,3$, ordinary rooted encoding on simple networks by
+$q=k+1$ leaves implies encoding of all reduced binary rooted
+networks of level at most $k$ by their reduced $q$-leaf
+restrictions. Equivalently, for networks of level at most $k$
+with a common eligible mark $o$, the $(q+1)$-nets containing
+$o$ suffice.
+\end{theorem}
+\begin{proof}
+Compare two networks with equal reduced $q$-leaf restrictions.
+Proceed by induction on the number $n$ of leaves. For $n\le q$
+the full network is observed. Otherwise the reduced restrictions
+agree on all smaller label sets by Lemma~\ref{lem:nested} and
+induction. Lemma~\ref{lem:cuts} gives the same cut-arc clusters
+from triples. If there is a nontrivial proper cluster, grafting
+the corresponding smaller restrictions proves equality.
+
+The remaining case consists of simple networks. Their single
+deletion views agree, so by Theorem~\ref{thm:lift} their ordinary
+cards agree. These determine all ordinary $q$-leaf restrictions
+by Lemma~\ref{lem:nested}. Apply the input rooted encoding
+theorem. The marked formulation follows by Theorem~\ref{thm:commute}.
+\end{proof}
+
+In particular the whole marked family recovers all the ordinary
+rooted restrictions of a reduced input, even when an individual
+marked net loses information. The conclusion concerns reduced
+inputs. Proposition~\ref{prop:loss} explains the need for this
+qualification.
+
+\section{Simple pieces with no eligible leaf}
+
+An undirected component downstream of the source has a unique
+reticulation. Call that reticulation the origin of each directed
+arc leaving the component. The components, joined by directed
+arcs, form an acyclic digraph. Indeed the tree in each nonsource
+component is oriented away from its reticulation in a rooting,
+so a directed component cycle would lift to a directed cycle.
+
+\begin{lemma}\label{lem:ports}
+Let $N$ be simple of level at most three, with at least five
+labels and no eligible leaf. It has three reticulations. The
+digraph on the reticulations obtained by keeping only the arcs
+with nonsource origin, directed from origin to head, is one of
+the following.
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Arcs & Terminal reticulations & Sides carrying other leaves\\
+\midrule
+$r\to s$ & $s,t$ & the path from $r$ to $s$\\
+$r\to s,\ s\to t$ & $t$ & the two paths in this chain\\
+$r\to s,\ r\to t$ & $s,t$ & the stem and the branches to $s,t$\\
+$r\to t,\ s\to t$ & $t$ & the paths from $r,s$ to $t$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Each terminal reticulation has a single pendant leaf. Keeping
+all these terminal labels and at least three labels in total
+preserves the internal graph up to shortening the listed sides.
+\end{lemma}
+\begin{proof}
+The source tree has $v\ge2$ vertices. In fact the earliest
+reticulation in a component order has two distinct parents there.
+No source vertex is a leaf of the network. Let $p$ count arcs
+leaving the source tree and $d$ count the other directed arcs.
+For $r_0$ reticulations we have
+\[
+                 p=3v-2(v-1)=v+2\ge4,\qquad p+d=2r_0\le6.
+\]
+A nonsource component without outgoing arcs consists of its
+reticulation and a leaf. Otherwise the unique edge below that
+reticulation is a non-pendant bridge. Thus $d=0$ permits at most
+three leaves. It follows that $r_0=3$ and $d\in\{1,2\}$.
+
+Two arcs cannot have both the same origin $r$ and the same head
+$t$. They would use all the nonsource arcs, so the subtree
+below $r$ together with $t$ and its pendant leaf would be separated
+by the edge below $r$. This would be a non-pendant bridge, since
+the two arcs have distinct tails and the remaining reticulation
+also has a pendant leaf. The acyclic simple digraph with one or
+two arcs on three vertices has precisely the forms in the table.
+
+In each component, follow the paths from its reticulation to the
+tails of its outgoing arcs. Every branch off these paths must be
+a single pendant leaf, again by simplicity. With two outgoing
+arcs to different heads there is just one branching point,
+allowing an outgoing arc to start there. The three sides then
+run to that point and from it to the two heads. Keeping the
+terminal leaves preserves all of these paths up to suppression
+of subdivisions. More explicitly, after pendant leaves are removed
+to form the generator there are no parallel sides. Source tails
+are unchanged, arcs from distinct origins keep distinct tails,
+and the fork has distinct heads. Hence the terminal labels form
+a crucial set, and the assertion follows by the deletion argument
+in \cite[Lemma~3.2]{question}.
+\end{proof}
+
+\begin{lemma}\label{lem:orders}
+The frame consisting of the generator with its terminal labels
+determines the roles of the listed directed paths, except for a
+possible exchange of the arms in the last row. The orders of
+the remaining labels on these paths are determined, up to the
+same exchange, by retaining the terminal labels and probing all
+pairs of remaining labels.
+\end{lemma}
+\begin{proof}
+The terminal labels fix the terminal reticulations. In the first
+row the nonterminal reticulation is unique. In the chain the
+distance to the terminal distinguishes the other two reticulations,
+and in the fork the two heads are individually fixed.
+In the last row $r,s$ both have the two source vertices as
+parents, so exchanging them really is a symmetry. The paths
+are directed in any rooting from the origin to the head.
+They can contain undirected edges in the mixed graph.
+
+There are at most two terminal labels, so a pair and the terminals
+fit on four leaves. Pad from the same piece if necessary.
+A fixed path is recovered from membership and pair comparisons
+in its directed order. For the exchangeable paths choose any
+remaining label $x$ and call its path the first. Comparing $x$
+with each other label fixes the partition into paths. Pair
+comparisons within each part then give the orders. Empty paths
+cause no ambiguity. Thus allowing each query its own exchange
+does not lose information beyond a common exchange.
+\end{proof}
+
+\begin{theorem}\label{thm:unmarked}
+Within the class of Lemma~\ref{lem:ports}, the reticulation counts
+of all single deletions and the four-leaf restrictions determine
+the network.
+\end{theorem}
+\begin{proof}
+The labels whose deletion drops the reticulation count below
+three are precisely the terminal labels. Each such deletion
+loses the parent reticulation. Every other deletion preserves
+all reticulations by Lemma~\ref{lem:ports}. Any four-leaf
+restriction retaining the terminal labels therefore reveals
+the common frame, and Lemma~\ref{lem:orders} restores the orders
+on its sides. Subdividing those sides and attaching the labels
+recovers the network.
+\end{proof}
+
+\section{The transfer and its sharpness}
+
+\begin{theorem}\label{thm:transfer}
+Let $k\in\{2,3\}$. If ordinary rooted $(k+1)$-leaf restrictions
+encode simple binary recoverable rooted networks of level at most
+$k$ within that class, then $(k+2)$-nets encode every binary
+semi-directed network of level at most $k$, even against
+competitors of unrestricted level.
+\end{theorem}
+\begin{proof}
+Suppose $N,N'$ have the same $(k+2)$-nets, with $N$ of level
+at most $k$. A competitor of higher level has a restriction on
+at most $k+1$ leaves of level greater than $k$
+\cite[Proposition~3.11]{question}, taking $k'=k+1$ there.
+This contradicts Lemma~\ref{lem:nested}, since restriction
+does not increase the level. Indeed only existing cycles can
+survive, and suppressions cannot fuse distinct reticulate blobs.
+
+Proceed by induction on the number $n$ of labels, with equality
+immediate if $n\le k+2$. Otherwise all proper restrictions agree
+by induction and nesting. The two networks have the same
+tree-of-blobs, by the quarnet result \cite[Corollary~5.6]{huber},
+also stated as \cite[Proposition~3.1]{question}.
+If there is a bridge with at least two labels on either side,
+write the split as $A\mid B$ and choose $a\in A,b\in B$.
+The restrictions to $A\cup\{b\}$ and $B\cup\{a\}$ retain the
+respective sides, since the opposite side contracts to one
+pendant representative. Removing these representatives and
+joining their neighbours recovers the original network. The
+bridge is undirected since each reticulation arc lies on a cycle.
+Both restrictions are proper, so this proves equality.
+
+The two networks left to compare are simple. Their eligible
+labels agree by Theorem~\ref{thm:local} and nesting. If there is
+one, choose it as $o$. The marked formulation of
+Theorem~\ref{thm:marked} identifies the networks from the nets
+containing $o$. If there is no eligible leaf,
+Theorem~\ref{thm:unmarked} applies, since $n\ge k+3\ge5$ and
+the proper restrictions agree.
+\end{proof}
+
+\begin{proposition}\label{prop:sharp}
+At level at most two the least sufficient arities in the ordinary
+rooted and semi-directed settings are three and four, respectively.
+At level at most three they are four and five.
+\end{proposition}
+\begin{proof}
+The rooted upper bounds are \cite[Corollary~2]{trinets} and
+\cite[Corollary~6.5]{nipius}, giving the mixed bounds by
+Theorem~\ref{thm:transfer}. Distinct rooted trees on three
+leaves agree on every pair. Adding a mark gives distinct
+unrooted trees on four leaves with identical three-leaf
+restrictions.
+
+For the level-three obstruction take the two-top-label instance
+of \cite[Figure~7]{question}. Its source path is
+\[
+                     L',\ L,\ o^*,\ a^*,\ R,\ R'.
+\]
+Attach leaves $o,a$ at the starred vertices. The other network
+interchanges their positions. The bottom leaves $b_1,b_2,b_3$
+have distinct reticulation parents whose parent pairs in both
+networks are, in order,
+\[
+                        (L,R'),\quad(L',R'),\quad(L',R).
+\]
+Root by removing $o$ and making its neighbour the root. These
+rootings are binary recoverable and simple. Each bottom leaf is
+reachable from either root branch, and the arcs to the bottom
+reticulations close cycles through the source path.
+The distance from the root to $b_1$ is three in the first graph
+and four in the second, even ignoring directions. This also
+distinguishes the marked graphs using distance from $o$.
+
+Deleting $a$ leaves the root between $L$ and $R$ in both rooted
+graphs. Deleting $b_i$ removes its reticulation and suppresses
+the two former parents of that reticulation. The remaining
+parent ports are $(L',R)$, $(L,R)$ or $(L,R')$, respectively
+for $i=1,2,3$. Each surviving reticulation has both ports as
+parents. Exchanging the two ports matches the rooted graphs,
+so their ordinary trinets agree. This gives the rooted
+obstruction underlying the marked one. By
+Theorem~\ref{thm:commute}, all quarnets containing $o$ agree.
+On deleting $o$ the unrooted source path has just one top
+label, so that quarnet agrees as well.
+\end{proof}
+
+\section{Marked restrictions at arbitrary level}
+
+There is a second way to recover the ordinary deletions. It handles
+arbitrarily many redundant blocks, including consecutive nonisomorphic
+blocks on the same edge. It only needs the two-leaf ordinary
+restrictions in addition to the views of the deletions.
+
+\begin{lemma}\label{lem:words}
+An ordinary binary recoverable rooted network $D$ is determined by
+its reduction $V=\norm D$ and its ordinary two-leaf restrictions.
+\end{lemma}
+\begin{proof}
+The cut-arcs of $V$ have distinct nonempty proper descendant clusters.
+These clusters are laminar, since in the tree of blobs of $V$ every
+internal node has at least two children. At the arc for cluster $C$,
+let $W_C$ be the word of redundant blocks suppressed there, in
+downward order. A symbol is the directed isomorphism type of a block
+with its entry and exit distinguished. Inserting the words on their
+arcs recovers $D$. Take the empty word off the cut clusters.
+
+Fix distinct leaves $u,v$. In $\rd D{\{u,v\}}$ read the word of
+redundant blocks on the branch to $u$ below the divergence of the
+two labels in the tree of blobs. There is a template for this word
+obtained from $V$. Its literal symbols are the redundant blocks on the $u$ branch
+of the ordinary two-leaf restriction of $V$. A single original
+blob can split into several such blocks. Its slots, each occurring
+once, are the cut clusters $C$ with $u\in C$ and $v\notin C$.
+A slot receives the entire word $W_C$.
+
+To see the substitution rule, keep the identity of each cut-arc
+when restricting $V$. A cut with both leaves below it is above
+their LSA. One with neither below it is pruned. A cut separating
+the leaves survives on the corresponding branch, possibly as a
+segment of a longer suppressed chain. Every path across it in
+$D$ traverses the entry and exit of the inserted chain, and
+all its internal arcs lie on such paths. Operations inside a blob
+of $V$ depend only on the exits leading to retained leaves.
+Parallel coalescence cannot cross a cut. Shortening a unary
+vertex concatenates the records on its consecutive arcs in order.
+Equivalently, perform the reductions in each retained original
+blob first, keeping the connecting cut segments until the end.
+This gives the claimed template, even if several slots lie on the
+same final arc. It depends only on $V,u,v$, since a
+label-preserving isomorphism fixes each original cut cluster.
+
+Recover the words in order of increasing inclusion. For $C$ choose
+$u\in C$ and $v$ in its smallest strict supercluster outside $C$,
+allowing the full label set as a supercluster. Every other slot on
+the $u$ branch is strictly below $C$. Indeed the clusters containing
+$u$ form a chain and any larger one contains $v$. Thus the words
+before and after $W_C$ are known. Cancel that prefix and suffix
+in the observed word. This determines $W_C$ without a bound on
+its length or its alphabet.
+\end{proof}
+
+\begin{lemma}\label{lem:charges}
+Let $P$ be simple binary rooted with $r$ reticulations on $n\ge4$
+leaves. At most $r$ single deletions have a view with fewer than
+$r$ reticulations. If any ordinary deletion contains a redundant
+block, at most $r-1$ do.
+\end{lemma}
+\begin{proof}
+Charge a deleted leaf to its parent if this is a reticulation.
+Otherwise its parent $t$ is a tree vertex other than the root,
+since a root with a leaf child contradicts simplicity at this size.
+Deleting the leaf and suppressing $t$ just shortens an edge of
+the bridgeless internal graph. All remaining internal edges still
+lie on cycles, counting a parallel pair as a cycle at this stage.
+Consequently the root is still the LSA and there is no redundant
+block if no parallel arcs arise. In the exceptional case the
+parent $b$ of $t$ and its remaining child $h$ satisfy
+$b\to h$, so charge the deletion to the reticulation $h$.
+Coalescing loses $h$. This accounts for every rank drop.
+
+Two charges of the second kind cannot hit the same $h$. Its two
+parents are specified, and acyclicity specifies which is $t$.
+Charges of the two kinds cannot meet either. Otherwise the
+triangle $b,t,h$ has only the two pendant exits and is separated
+above $b$ by a bridge, or constitutes the entire network if $b$
+is the root. Both alternatives are excluded.
+
+Consider any surviving reticulation of a redundant block in a
+card. If it was charged by the second rule, the leaf at $t$ is
+still present, since deleting it loses $h$. Both incoming paths
+of $h$ survive, so the triangle is intact. Its exit to that
+leaf and a path continuing below $h$ preclude redundancy. In
+detail, $t$ has no other parent and the leaf cannot be below $h$,
+so its pendant bridge and an exit on the path below $h$ are
+distinct. Among reticulations charged by the first rule at most
+one can belong to the block, since each surviving one has its
+own pendant exit. Every redundant block has at least two
+reticulations by the degree balance and distinct-successor
+argument of Lemma~\ref{lem:diamond}, independently of the level.
+Thus some reticulation is uncharged.
+\end{proof}
+
+\begin{theorem}\label{thm:decks}
+For $k\ge2$, all ordinary single deletions of a simple binary
+rooted network on $n\ge k+2$ labels of level at most $k$ can be
+recovered from their indexed views.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:charges}, the largest visible count is the
+original count $r$. Each view attaining it equals its ordinary
+card, since a redundant block would have removed reticulations.
+If fewer than three views attain it, no ordinary card contains a
+redundant block, by the strict bound of that lemma and $r\le k$.
+Otherwise, for any two labels some such card contains both.
+It gives the ordinary restriction to the pair by
+Lemma~\ref{lem:nested}. Every card retaining the pair has that
+same ordinary restriction. Lemma~\ref{lem:words} applies to each
+card with its given view.
+\end{proof}
+
+\begin{theorem}\label{thm:general}
+Let $q\ge k+1$ and $k\ge2$. Ordinary rooted encoding on simple
+binary networks of level at most $k$ at arity $q$ implies encoding
+of all reduced binary rooted networks of level at most $k$ by its reduced
+$q$-leaf restrictions. Thus the marked $(q+1)$-nets suffice on
+networks with a common eligible leaf.
+\end{theorem}
+\begin{proof}
+Induct on the label set, the full query settling sizes at most $q$.
+Nesting gives agreement on smaller queries, so induction identifies
+the reduced proper restrictions. At any nontrivial cut use
+Lemma~\ref{lem:cuts} to graft. Otherwise the two inputs are simple
+and their single-deletion views agree. Theorem~\ref{thm:decks}
+recovers the ordinary cards. By Lemma~\ref{lem:nested} these
+determine the ordinary $q$-leaf restrictions. The input hypothesis
+then identifies the two simple networks. The final assertion uses
+Theorem~\ref{thm:commute}.
+\end{proof}
+
+\section{Aligning a generator by its reticulations}
+
+We give a level-independent argument for simple pieces without
+an eligible leaf. It also applies to ordinary rooted networks.
+In both cases every edge side that carries an additional label has
+a preferred order. In a rooted generator this is the direction of
+the arc. In the mixed case without an eligible leaf, a label cannot
+subdivide a side in the source component or an arc leaving it.
+Otherwise it would belong to that component. Below the source,
+orient each tree away from its unique reticulation.
+
+\begin{lemma}\label{lem:frame}
+Consider simple binary networks on at least three labels, either
+rooted or semi-directed without an eligible leaf. Suppose they agree on restrictions of
+size at most $q$, where $q\ge r+1$ and $r\ge 2$ is the larger of
+their reticulation counts. There is a common generator with
+a common set $C$ of $c\le r$ labels marking the terminal
+reticulations and one side of each parallel pair. Every restriction
+retaining $C$ and at least three leaves displays the same generator
+with the retained labels in their original positions and orders,
+up to isomorphism.
+\end{lemma}
+\begin{proof}
+Use the generator of the input of rank $r$. Delete leaves and
+suppress subdivisions, retaining the root in the rooted case.
+A terminal reticulation is one with no outgoing arc or edge in
+the generator. Protect its leaf and choose a leaf on a side of
+each parallel pair. Each pair enters a reticulation. These heads
+are distinct from the terminal reticulations, since a parallel
+pair going to a terminal would give a non-pendant bridge at
+its common tail, or in the rooted case of a root tail it would
+give rank one. The simple graph before removal of the leaves
+ensures there is a choice on each pair. Thus $c\le r$.
+
+In the mixed case these are the crucial leaves of
+\cite[Observation~2.7 and Lemma~3.2]{question}. In the rooted case
+the same argument applies directly. Deletions preserving these
+markers shorten subdivided sides without erasing any terminal
+or coalescing any parallel pair. The internal graph stays
+bridgeless and the root remains the LSA. Omitting a terminal leaf
+or omitting all labels on a parallel pair loses a reticulation.
+Pad $C$ to size at least three and at most $q$ if necessary.
+The second input therefore has rank $r$ too, since its restriction
+has rank $r$. It has preserved its entire generator. An isomorphism
+of the restrictions identifies the marked sides, so $C$ itself
+protects the same features in the second input. This reasoning
+also covers the mixed case with an initially lower-rank competitor,
+since restricting cannot raise rank.
+\end{proof}
+
+\begin{lemma}\label{lem:pin}
+Let a finite group $P$ act on a set of positions. For each label
+prescribe an initial and a target position. If $|P|\le 2^b$ and the
+conditions on any $b+1$ or fewer labels can be met simultaneously,
+then all can be met.
+\end{lemma}
+\begin{proof}
+Keep the permutations meeting the conditions chosen so far.
+If some further condition excludes a surviving permutation,
+add it. The new set, if nonempty, has at most half the size of
+the old one. Indeed, if $g$ satisfies the new condition and $h$
+fails it, both satisfying the earlier conditions, left composition
+by $hg^{-1}$ injects those satisfying it into those failing it.
+After $b$ strict steps at most one remains, and the local hypothesis
+rules out a further exclusion. This works for a group acting
+nonfaithfully as well, counting group elements.
+\end{proof}
+
+\begin{lemma}\label{lem:sides}
+In the setting of Lemma~\ref{lem:frame}, put $m=r-c$.
+Assume $q\ge c+\max(2,m)$, or that $m=0$ and trinets
+supply the same-copy and order comparisons.
+Then the networks are isomorphic.
+\end{lemma}
+\begin{proof}
+Identify the marked generators by one isomorphism. In their common
+automorphism group fixing the markers, let $P$ be the image on
+reticulations and $K$ the kernel. The marked terminal reticulations
+and heads of marked parallel pairs are individually fixed.
+There are $m$ remaining reticulations. Write $b=\max(0,m-1)$.
+Then
+\[
+                             |P|\le 2^b .
+\]
+Indeed each nonterminal reticulation reaches a terminal in the
+acyclic digraph of origins and heads, using the root tree as
+source in the directed case. List unmarked reticulations in
+reverse topological order. For each, choose one arc originating
+there and ending at an already listed or fixed reticulation.
+Having specified the image of that head, there are at most two
+possibilities for the image of the origin, by indegree two.
+The last unassigned image is forced by bijectivity. This supplies
+a binary code of length $b$ for $P$.
+
+Consider the $K$-orbits on all edge sides, including empty sides.
+An element of $P$ acts on the orbits, since two lifts differ by an
+element of $K$. A condition on label $x$ says to send the orbit
+of its side to that of its target side. Any $b+1$ such conditions
+hold simultaneously for some element of $P$. Indeed add the
+labels to $C$ and pad to three if necessary. The resulting
+restriction is available and Lemma~\ref{lem:frame} gives a
+marked generator isomorphism. Lemma~\ref{lem:pin} selects one
+element meeting all the conditions. Align by a lift. Every label
+is on its required side up to $K$.
+
+Here is the precise freedom left by $K$. In each rooted component
+replace each outgoing arc to a reticulation by a stub coloured by
+that head, remembering any parallel marker on its stub. This is a
+rooted tree with coloured tips. The starting root or reticulation
+is fixed. A colour occurs at most twice across all trees, by
+indegree two. In the mixed case the source tree carries no labels
+to align. In every other tree, interchangeable sibling subtrees
+must be identical coloured copies. Each copy has pairwise distinct
+colours, so it is rigid and cannot itself have a further exchange.
+These sibling pairs are therefore disjoint. Each can be exchanged
+independently, since corresponding stubs lead to the same heads
+and the markers are preserved. Conversely any movement has a
+first branching vertex at which such children are exchanged.
+Each downstream exchange in the mixed case extends by the
+identity on the source tree. Thus in the rooted component trees
+every nontrivial side orbit consists of corresponding sides in a
+pair of copies, including the edges entering the copies.
+
+For any two labels in one such pair of copies, the fact that they
+are in the same copy is preserved by every isomorphism matching
+them. To be precise, the identified target sides lie in that same
+pair. An isomorphism need not fix the reticulations individually,
+but it transports the exchangeable pairs to exchangeable pairs,
+since it conjugates the kernel to itself. These pairs are disjoint,
+so matching even one of these labels fixes the pair setwise.
+Use the restriction on $C$ and both labels, padded if necessary.
+It follows that the required choices of exchange agree for all
+labels in a given pair. Make these exchanges independently.
+The same pair queries fix the order of any two labels on one
+side, because the sides carrying labels have a preferred order.
+This includes comparisons with markers. All words agree, which
+gives the isomorphism. The same conclusion holds with $q=c+1$
+and $m=0$ if the same-copy and order comparisons are available
+from trinets. In that case only the single-label orbit conditions
+need to be queried alongside $C$.
+\end{proof}
+
+\begin{theorem}\label{thm:alltransfer}
+For $k\ge2$ and $q\ge k+1$, ordinary rooted encoding of simple
+binary networks of level at most $k$ at arity $q$ implies that
+$(q+1)$-nets encode all binary semi-directed networks of level at
+most $k$, even against competitors of unrestricted level.
+\end{theorem}
+\begin{proof}
+By the small witness of \cite[Proposition~3.11]{question} and
+Lemma~\ref{lem:nested}, higher-level competitors are excluded.
+Induct on the label set, using the full query for $n\le q+1$.
+Nesting and induction give agreement of proper restrictions.
+The quarnets identify the splits by \cite[Corollary~5.6]{huber}.
+At a nontrivial bridge retain each side in turn with one leaf
+from the other side. Joining the neighbours of the two
+representatives reconstructs the network. On the remaining
+simple pieces, Theorem~\ref{thm:local} identifies a common eligible
+mark if one exists. Apply Theorem~\ref{thm:general} at that mark. If no mark exists, both pieces
+have rank at least two by Theorem~\ref{thm:exists}. Apply
+Lemma~\ref{lem:sides}, since $q+1\ge r+2$.
+\end{proof}
+
+\begin{theorem}\label{thm:alllevels}
+For every $k\ge2$, ordinary rooted restrictions of size $k+1$
+encode simple binary recoverable networks of level at most $k$
+within that class. Reduced rooted restrictions of that size encode
+all reduced rooted inputs of level at most $k$. Semi-directed
+$(k+2)$-nets encode binary semi-directed inputs of level at most
+$k$ against binary competitors of any level.
+\end{theorem}
+\begin{proof}
+Consider the rooted assertion on simple pieces. For maximum rank
+$r\le2$ use \cite[Corollary~2]{trinets} and Lemma~\ref{lem:nested}. For $r\ge3$
+apply Lemma~\ref{lem:frame} with $q=k+1$. Lemma~\ref{lem:sides}
+suffices unless $c=r=k$. In that case every reticulation is
+individually fixed by the markers. The single extra label allowed
+alongside $C$ suffices to place each label up to the independent
+exchanges described in the proof of Lemma~\ref{lem:sides}.
+We verify their consistency without requiring $C$ and two extra
+labels in one query.
+
+Every pair of interchangeable sibling subtrees ends only at stubs
+for terminal reticulations. Indeed a nonterminal head is the head
+of a parallel pair with a marked side. Its incoming stubs have
+the same tail and are distinguished by that marker, so they
+cannot occur in corresponding positions in the two copies.
+Each terminal reached by a copy has both incoming stubs in this
+pair of copies. Take two labels $x,y$ needing a choice between
+these copies and any terminal leaf $w$ represented there.
+The ordinary trinet on $x,y,w$ has its root at the split between
+the copies. Both paths to the parent of $w$ survive. If $x,y$
+are in different copies, each of these paths has an intervening
+branch to a retained leaf. If they are in the same copy, the
+path through the unused copy shortens to a direct arc to the
+parent of $w$. At least one path has an internal branch to a
+retained label, so the two paths do not coalesce. The alternatives
+are distinguishable even if $x,y$ project onto a common branch. This fixes the exchanges.
+
+Finally, for labels $x,y$ on the same side, choose a descendant
+leaf $w$ below its lower endpoint. Such a leaf exists and differs
+from $x,y$. It works in both networks, since after the exchanges
+the placements agree up to order within each side. In the ordinary trinet on $x,y,w$, the parents of
+$x,y$ remain distinct branching vertices in their original
+ancestor order, since the path continuing to $w$ is retained.
+This identifies their order without retaining $C$. Hence the
+rooted inputs are isomorphic. The other assertions follow from
+Theorems~\ref{thm:general} and~\ref{thm:alltransfer}.
+\end{proof}
+
+The higher-level bounds are sufficient arities. Proposition~\ref{prop:sharp}
+settles optimality only at levels two and three.
+
+\paragraph{Formal scope.}
+The Lean proofs concern restriction families on isomorphism
+classes. The theorem \texttt{semi\_transfer} proves the reduction
+using the diamond and terminal-path hypotheses at low levels.
+The theorem \texttt{general\_transfer} works with the words of
+blocks and placement of labels on a marked generator.
+It takes the ordinary rooted arity as a premise.
+The theorem \texttt{all\_levels} derives that premise from
+low-rank trinet encoding, ordinary nesting and the generator
+readout laws. Higher-level exclusion uses the small-witness
+hypothesis separately. The structural hypotheses include the
+cut tests and grafts, the inverse and eligibility of a mark,
+the charging and substitution rules, and the descriptions of
+side orbits and trinet comparisons. Their graph justifications
+are in the preceding proofs and cited results. The declaration
+map is in \texttt{docs/FORMALIZATION.md}.
+
+The executable checks compare ordinary LSA restrictions with mixed
+up-down path restrictions. For a simple rooted generator with $r$
+reticulations and $s$ terminal reticulations, the number of branching
+vertices including the root is $r+s-1$, by degree balance.
+The check \texttt{checks/generators.py} grows all such topological
+orders with $1\le r\le3$, allowing parallel arcs, and tests for bridges
+by removing each arc in turn. It distributes the remaining labels
+on the edge sides of each generator at $n=\max(4,r+2)$, rejecting
+unresolved parallel pairs. Labels along each side have a fixed order,
+which suffices up to relabelling. For each input it compares the
+lifted cards with ordinary restrictions computed directly on the
+original graph. The test \texttt{checks/placements.py} enumerates
+acyclic origin digraphs through rank five and checks the parent
+codes and orbit filtering. It tests the rooted trinet comparison
+on symmetric balanced and unbalanced component trees through
+rank six, with both labels on all ordered pairs of sides.
+\begin{thebibliography}{9}
+\bibitem{question} N.~Holtgrefe, K.~T.~Huber, L.~van Iersel and V.~Moulton.
+Encoding level-3 semi-directed networks by quarnets and quinnets.
+\href{https://arxiv.org/abs/2610.07855v1}{arXiv:2610.07855v1}, 2026.
+\bibitem{rootability} N.~Holtgrefe, K.~T.~Huber, L.~van Iersel, M.~Jones
+and V.~Moulton. Characterizing semi-directed phylogenetic networks and
+their multi-rootable variants. \emph{Theory in Biosciences} 145:4, 2026.
+\href{https://doi.org/10.1007/s12064-025-00453-8}{doi:10.1007/s12064-025-00453-8}.
+\bibitem{huber} K.~T.~Huber, L.~van Iersel, M.~Jones, V.~Moulton and
+L.~Veenema-Nipius. When are Quarnets Sufficient to Reconstruct Semi-directed
+Phylogenetic Networks? \emph{Bulletin of Mathematical Biology} 87:136, 2025.
+\href{https://doi.org/10.1007/s11538-025-01510-5}{doi:10.1007/s11538-025-01510-5}.
+\bibitem{frohn} M.~Frohn, N.~Holtgrefe, L.~van Iersel, M.~Jones and S.~Kelk.
+Reconstructing semi-directed level-1 networks using few quarnets.
+\emph{Journal of Computer and System Sciences} 152:103655, 2025.
+\href{https://doi.org/10.1016/j.jcss.2025.103655}{doi:10.1016/j.jcss.2025.103655}.
+\bibitem{trinets} L.~van Iersel and V.~Moulton.
+Trinets encode tree-child and level-2 phylogenetic networks.
+\emph{Journal of Mathematical Biology} 68:1707--1729, 2014.
+\href{https://doi.org/10.1007/s00285-013-0683-5}{doi:10.1007/s00285-013-0683-5}.
+\bibitem{nipius} L.~Nipius. Rooted binary level-3 phylogenetic networks
+are encoded by quarnets. TU Delft bachelor's thesis, 2020.
+\href{https://repository.tudelft.nl/file/File_7d7a36c2-10ed-4d74-a194-7e8d547c39e3}{TU Delft Repository}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,11 @@
+import CutTreeAlignment.Main
+
+#print axioms CutTreeAlignmentChallenge.split_decreases
+#print axioms CutTreeAlignmentChallenge.dca_terminates
+#print axioms CutTreeAlignmentChallenge.block_optimum_attained
+#print axioms CutTreeAlignmentChallenge.empty_prefix_score
+#print axioms CutTreeAlignmentChallenge.prefix_score_recurrence
+#print axioms CutTreeAlignmentChallenge.exact_block_decomposition
+#print axioms CutTreeAlignmentChallenge.pair_packing_bound
+#print axioms CutTreeAlignmentChallenge.descent_stopping
+#print axioms CutTreeAlignmentChallenge.quartet_alignments
