@@ -1,4 +1,11 @@
-import MissingSeparators.Defs
+module
+
+public import MissingSeparators.Defs
+public import Mathlib.Tactic.Tauto
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Tactic.Push
+
+@[expose] public section
 
 namespace MissingSeparators
 
@@ -36,6 +43,7 @@ theorem exists_row (P : Row n → Prop) :
   · simp [matrix, h]
   · simp [matrix, h]
 
+/-- `lem:matrix` Both states occur in each column. -/
 theorem both_states_observed (c : Column n) (b : Bool) :
     ∃ r : Row n, matrix r c = some b := by
   cases b with
@@ -56,6 +64,7 @@ private theorem mem_observedColumns (r : Row n) (c : Column n) :
   · intro h
     exact Finset.mem_filter.mpr ⟨Finset.mem_univ c, h⟩
 
+/-- `lem:matrix` Each row observes precisely two columns. -/
 theorem row_support_two (r : Row n) : (observedColumns r).card = 2 := by
   classical
   cases r with
@@ -100,7 +109,7 @@ private theorem finish_eq (i : Fin n) (c : Column n) (b : Bool) :
     matrix (Row.finish i) c = some b ↔ b = false ∧ (c = Column.right i ∨ c = Column.target) := by
   by_cases h : c = Column.right i ∨ c = Column.target <;> cases b <;> simp [matrix, h]
 
-/-- The graph is derived from the matrix, not assumed as a representation axiom. -/
+/-- `lem:graph` The observed co-occurrences give parallel paths with pendant vertices. -/
 theorem piAdj_iff (u v : Vertex n) : piAdj u v ↔ expandedAdj u v := by
   rcases u with ⟨u, b⟩
   rcases v with ⟨v, d⟩
@@ -121,7 +130,7 @@ theorem piAdj_iff (u v : Vertex n) : piAdj u v ↔ expandedAdj u v := by
         simp_all [expandedAdj, skeleton]
     | witness c =>
       cases b <;> cases d <;>
-        simp only [Prod.fst, Prod.snd, witness_false, witness_true, expandedAdj] at * <;>
+        simp only [witness_false, witness_true, expandedAdj] at * <;>
         subst_vars <;> tauto
   · intro h
     cases b <;> cases d
@@ -197,8 +206,7 @@ theorem branch_walk (S : Set (Vertex n)) (i : Fin n)
     ((piAdj_iff _ _).mpr (by simp [expandedAdj, skeleton]))
   exact Avoid.here ht
 
-/-- An exact disconnection criterion for arbitrary deleted sets, including
-sets which contain pendant vertices. -/
+/-- `lem:hit` Separation of the zero endpoints is equivalent to hitting every branch. -/
 theorem separation_iff (S : Set (Vertex n))
     (hs : (Column.source, false) ∉ S) (ht : (Column.target, false) ∉ S) :
     ¬Avoid piAdj S (Column.source, false) (Column.target, false) ↔
@@ -206,11 +214,11 @@ theorem separation_iff (S : Set (Vertex n))
   constructor
   · intro h i
     by_contra hi
-    push_neg at hi
+    push Not at hi
     exact h (branch_walk S i hs ht hi.1 hi.2)
   · intro hit h
     have he := h.invariant side (side_preserved S hit)
-    simpa [side, baseSide] using he
+    simp [side, baseSide] at he
 
 @[simp] theorem mem_cut_left (f : Fin n → Bool) (i : Fin n) :
     (Column.left i, false) ∈ cut f ↔ f i = false := by
@@ -222,7 +230,7 @@ theorem separation_iff (S : Set (Vertex n))
 
 theorem cut_legal (f : Fin n → Bool) : Legal (cut f) := by
   rintro ⟨u, b⟩ hu ⟨v, d⟩ hv he
-  simp only [cut, Set.mem_setOf_eq] at hu hv
+  simp only [cut, Set.mem_ofPred_eq] at hu hv
   exact Prod.ext he (hu.1.trans hv.1.symm)
 
 theorem cut_minimal (f : Fin n → Bool) :
@@ -254,8 +262,7 @@ theorem cut_minimal (f : Fin n → Bool) :
         have := (mem_cut_left f i).mp (hsub h)
         simp [hf] at this
 
-/-- Every minimal separator of the distinguished pair makes exactly one choice
-on each branch; in particular it contains no one-state vertex. -/
+/-- `thm:paths` The minimal separators are exactly the branch choices. -/
 theorem minimal_iff_choice (S : Set (Vertex n)) :
     MinimalSeparator piAdj S (Column.source, false) (Column.target, false) ↔
       ∃ f : Fin n → Bool, S = cut f := by
@@ -269,8 +276,8 @@ theorem minimal_iff_choice (S : Set (Vertex n)) :
       have hb : b = false := hv.1
       subst b
       cases v with
-      | source => exfalso; simpa [cut, chosen] using hv
-      | target => exfalso; simpa [cut, chosen] using hv
+      | source => exfalso; simp [cut, chosen] at hv
+      | target => exfalso; simp [cut, chosen] at hv
       | left i =>
           have hf := (mem_cut_left f i).mp hv
           simpa [f] using hf
@@ -286,6 +293,7 @@ theorem minimal_iff_choice (S : Set (Vertex n)) :
   · rintro ⟨f, rfl⟩
     exact cut_minimal f
 
+/-- `thm:paths` The separator determines the choices. -/
 theorem cut_injective : Function.Injective (cut (n := n)) := by
   intro f g h
   funext i
@@ -306,11 +314,13 @@ theorem cutFin_injective : Function.Injective (cutFin (n := n)) := by
   have he := congrArg (fun s : Finset (Vertex n) => v ∈ s) h
   simpa using he
 
+/-- `thm:paths` The branch selections give an exponential family. -/
 theorem separator_family_card (n : ℕ) : (separatorFamily n).card = 2 ^ n := by
   classical
   rw [separatorFamily, Finset.card_image_of_injective _ cutFin_injective]
   simp
 
+/-- `thm:paths` Every member is legal and minimal. -/
 theorem family_sound (S : Finset (Vertex n)) (hS : S ∈ separatorFamily n) :
     Legal (S : Set (Vertex n)) ∧
       MinimalSeparator piAdj (S : Set (Vertex n))
@@ -341,6 +351,7 @@ theorem completion_extends (r : Row n) (c : Column n) (b : Bool)
     (h : matrix r c = some b) : completion r c = b := by
   simp [completion, h]
 
+/-- `lem:star` Filling missing entries by zero gives connected state fibres. -/
 theorem convex_star_completion (n : ℕ) : ConvexStarCompletion n := by
   constructor
   · exact completion_extends
@@ -370,6 +381,7 @@ theorem convex_star_completion (n : ℕ) : ConvexStarCompletion n := by
         subst v
         exact .here (by simpa using hu)
 
+/-- `lem:matrix` Number of columns of the binary matrix. -/
 theorem column_card (n : ℕ) : Fintype.card (Column n) = 2 * n + 2 := by
   let e : Column n ≃ (Bool ⊕ (Fin n × Bool)) :=
     { toFun := fun c => match c with
@@ -384,6 +396,7 @@ theorem column_card (n : ℕ) : Fintype.card (Column n) = 2 * n + 2 := by
   simp
   omega
 
+/-- `lem:matrix` Number of rows of the binary matrix. -/
 theorem row_card (n : ℕ) : Fintype.card (Row n) = 5 * n + 2 := by
   let e : Row n ≃ (((Fin n ⊕ Fin n) ⊕ Fin n) ⊕ Column n) :=
     { toFun := fun r => match r with
