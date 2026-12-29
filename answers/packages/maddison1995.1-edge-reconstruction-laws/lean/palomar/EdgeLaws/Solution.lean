@@ -5,6 +5,8 @@ namespace EdgeLawsChallenge
 open scoped BigOperators
 noncomputable section
 
+universe u
+
 def minimum {I : Type*} [Fintype I] [Nonempty I] (f : I → ℕ) : ℕ :=
   (Finset.univ.image f).min' (Finset.univ_nonempty.image f)
 
@@ -37,20 +39,20 @@ inductive Tree (K : Type*) where
       (costL : K → K → ℕ) (left : Tree K)
       (transitionR : K → K → ℝ) (costR : K → K → ℕ) (right : Tree K)
 
-def Data {K : Type*} : Tree K → Type _
+abbrev Data {K : Type*} : Tree K → Type _
   | .tip _ => K
   | .unary _ _ _ t => Data t
   | .fork _ _ _ l _ _ r => Data l × Data r
 
-def Tail {K : Type*} : Tree K → Type _
-  | .tip _ => Unit
+abbrev Tail {K : Type u} : Tree K → Type u
+  | .tip _ => PUnit
   | .unary _ _ _ t => K × Tail t
   | .fork _ _ _ l _ _ r => (K × Tail l) × (K × Tail r)
 
 abbrev Assignment {K : Type*} (t : Tree K) := K × Tail t
 
-instance tailFintype {K : Type*} [Fintype K] : (t : Tree K) → Fintype (Tail t)
-  | .tip _ => inferInstanceAs (Fintype Unit)
+instance tailFintype {K : Type u} [Fintype K] : (t : Tree K) → Fintype (Tail t)
+  | .tip _ => inferInstanceAs (Fintype (PUnit : Type u))
   | .unary _ _ _ t => by
       letI := tailFintype t
       exact inferInstanceAs (Fintype (K × Tail t))
@@ -59,8 +61,8 @@ instance tailFintype {K : Type*} [Fintype K] : (t : Tree K) → Fintype (Tail t)
       letI := tailFintype r
       exact inferInstanceAs (Fintype ((K × Tail l) × (K × Tail r)))
 
-instance tailNonempty {K : Type*} [Nonempty K] : (t : Tree K) → Nonempty (Tail t)
-  | .tip _ => inferInstanceAs (Nonempty Unit)
+instance tailNonempty {K : Type u} [Nonempty K] : (t : Tree K) → Nonempty (Tail t)
+  | .tip _ => inferInstanceAs (Nonempty (PUnit : Type u))
   | .unary _ _ _ t => by
       letI := tailNonempty t
       exact inferInstanceAs (Nonempty (K × Tail t))
@@ -77,20 +79,20 @@ def observations {K : Type*} : (t : Tree K) → Assignment t → Data t
 
 def rawCost {K : Type*} [DecidableEq K] (B : ℕ) :
     (t : Tree K) → Data t → Assignment t → ℕ
-  | .tip _, d, h => if h.1 = d then 0 else B + 1
+  | .tip _, d, h => if h.1 = (show K from d) then 0 else B + 1
   | .unary _ _ c t, d, h => rawCost B t d h.2 + c h.1 h.2.1
   | .fork _ _ c l _ d r, obs, h =>
       (rawCost B l obs.1 h.2.1 + c h.1 h.2.1.1) +
       (rawCost B r obs.2 h.2.2 + d h.1 h.2.2.1)
 
 def repair {K : Type*} : (t : Tree K) → Data t → Assignment t → Assignment t
-  | .tip _, d, _ => (d, ())
+  | .tip _, d, _ => (d, PUnit.unit)
   | .unary _ _ _ t, d, h => (h.1, repair t d h.2)
   | .fork _ _ _ l _ _ r, d, h =>
       (h.1, (repair l d.1 h.2.1, repair r d.2 h.2.2))
 
 def errors {K : Type*} [DecidableEq K] : (t : Tree K) → Data t → Assignment t → ℕ
-  | .tip _, d, h => if h.1 = d then 0 else 1
+  | .tip _, d, h => if h.1 = (show K from d) then 0 else 1
   | .unary _ _ _ t, d, h => errors t d h.2
   | .fork _ _ _ l _ _ r, d, h => errors l d.1 h.2.1 + errors r d.2 h.2.2
 
@@ -108,8 +110,9 @@ def hardMinimum {K : Type*} [DecidableEq K] [Fintype K] [Nonempty K]
     globalCost B l r d e c (repair l d h.1, repair r e h.2))
 
 def hardOptimalPairs {K : Type*} [DecidableEq K] [Fintype K] [Nonempty K]
-    (B : ℕ) (l r : Tree K) (d : Data l) (e : Data r) (c : K → K → ℕ) : Finset (K × K) :=
-  Finset.univ.filter (fun p => ∃ h : Assignment l × Assignment r,
+    (B : ℕ) (l r : Tree K) (d : Data l) (e : Data r) (c : K → K → ℕ) : Finset (K × K) := by
+  classical
+  exact Finset.univ.filter (fun p => ∃ h : Assignment l × Assignment r,
     (h.1.1, h.2.1) = p ∧ observations l h.1 = d ∧ observations r h.2 = e ∧
       globalCost B l r d e c h = hardMinimum B l r d e c)
 
@@ -126,7 +129,7 @@ def Bounded {K : Type*} (B : ℕ) : Tree K → Prop
 
 def compute {K : Type*} [DecidableEq K] [Fintype K] [Nonempty K]
     (B : ℕ) : (t : Tree K) → Data t → Signature K
-  | .tip _, d => normalize B (fun a => if a = d then 0 else B + 1)
+  | .tip _, d => normalize B (fun a => if a = (show K from d) then 0 else B + 1)
   | .unary _ _ c t, d => mergeUnary B c (compute B t d)
   | .fork _ _ c l _ d r, obs =>
       mergeBinary B c d (compute B l obs.1) (compute B r obs.2)
@@ -138,7 +141,7 @@ def combine {I J S : Type*} (f : I → J → S) (p : Dist I) (q : Dist J) : Dist
 
 def histories {K : Type*} [Fintype K] :
     (t : Tree K) → K → Dist (Assignment t)
-  | .tip f, a => Finsupp.single (a, ()) (f a)
+  | .tip f, a => Finsupp.single (a, PUnit.unit) (f a)
   | .unary f P _ t, a =>
       ∑ b, (f a * P a b) •
         (histories t b).mapDomain (fun h => (a, h))
@@ -319,7 +322,7 @@ theorem message_normalize (B : ℕ) (v : K → ℕ) (c : K → K → ℕ)
 
 theorem costVector_tip (B : ℕ) (f : K → ℝ) (d a : K) :
     costVector B (.tip f) d a = if a = d then 0 else B + 1 := by
-  exact minimum_const _
+  exact minimum_const (I := Tail (.tip f)) _
 
 theorem minimum_assignment (B : ℕ) (t : Tree K) (d : Data t)
     (c : K → K → ℕ) (a : K) :
@@ -343,7 +346,10 @@ theorem costVector_fork (B : ℕ) (f : K → ℝ) (P Q : K → K → ℝ)
   change minimum (fun p : Assignment l × Assignment r =>
     (rawCost B l obs.1 p.1 + c a p.1.1) +
     (rawCost B r obs.2 p.2 + d a p.2.1)) = _
-  rw [minimum_prod_add, minimum_assignment, minimum_assignment]
+  rw [minimum_prod_add
+    (fun x : Assignment l => rawCost B l obs.1 x + c a x.1)
+    (fun y : Assignment r => rawCost B r obs.2 y + d a y.1),
+    minimum_assignment, minimum_assignment]
 
 /-- The bounded signature algorithm equals exhaustive ancestral assignment
 minimization, for every observed pattern on every finite unary/binary tree. -/
@@ -439,9 +445,13 @@ theorem normalized_edge_exact (B : ℕ) (v w : K → ℕ) (c : K → K → ℕ)
     rw [hcap, hmin]
   · apply Finset.ext
     intro p
-    simp only [edgeSummary, normalize, pairSet, Finset.mem_filter, Finset.mem_univ, true_and]
-    change pairCost c (fun a => min (B + 1) (l a))
-      (fun b => min (B + 1) (r b)) p = _ ↔ _
+    change p ∈ pairSet c (normalize B v).2 (normalize B w).2 ↔
+      p ∈ pairSet c v w
+    simp only [pairSet, Finset.mem_filter, Finset.mem_univ, true_and]
+    let clipped := pairCost c (fun a => min (B + 1) (l a))
+      (fun b => min (B + 1) (r b))
+    change clipped p = minimum clipped ↔ pairCost c v w p = minimum (pairCost c v w)
+    change minimum clipped = _ at hcap
     rw [hcap, hmin, hcost]
     simp only [Nat.add_left_cancel_iff]
     exact cap_pair_iff B (l p.1) (r p.2) (c p.1 p.2) _ hm
@@ -475,11 +485,15 @@ theorem repair_fixed (t : Tree K) (d : Data t) (h : Assignment t)
 theorem errors_zero (t : Tree K) (d : Data t) (h : Assignment t) :
     errors t d h = 0 ↔ observations t h = d := by
   induction t with
-  | tip f => simp [errors, observations]
+  | tip f =>
+      change K at d
+      simp [errors, observations]
   | unary f P c t ih => exact ih d h.2
   | fork f P c l Q e r ihl ihr =>
+      change Data l × Data r at d
+      obtain ⟨dl, dr⟩ := d
       simp only [errors, observations, Nat.add_eq_zero_iff,
-        ihl d.1 h.2.1, ihr d.2 h.2.2, Prod.mk.injEq]
+        ihl dl h.2.1, ihr dr h.2.2, Prod.mk.injEq]
 
 theorem repair_edge_bound (B : ℕ) (c : K → K → ℕ) (hc : ∀ a b, c a b ≤ B)
     (a : K) (t : Tree K) (d : Data t) (h : Assignment t) :
@@ -499,6 +513,7 @@ theorem repair_cost_bound (B : ℕ) (t : Tree K) (ht : Bounded B t)
       rawCost B t d h := by
   induction t with
   | tip f =>
+      change K at d
       by_cases he : h.1 = d
       · simp [rawCost, repair, errors, rootChanged, he]
       · have he' : d ≠ h.1 := Ne.symm he
@@ -507,7 +522,7 @@ theorem repair_cost_bound (B : ℕ) (t : Tree K) (ht : Bounded B t)
       rcases ht with ⟨hc, ht⟩
       have h1 := ih ht d h.2
       have h2 := repair_edge_bound B c hc h.1 t d h.2
-      simp only [rawCost, repair, errors, rootChanged, if_pos rfl,
+      simp only [rawCost, repair, errors, rootChanged, if_pos rfl, ite_true,
         Nat.mul_zero, Nat.add_zero]
       omega
   | fork f P c l Q e r ihl ihr =>
@@ -516,7 +531,7 @@ theorem repair_cost_bound (B : ℕ) (t : Tree K) (ht : Bounded B t)
       have h2 := ihr hr d.2 h.2.2
       have h3 := repair_edge_bound B c hc h.1 l d.1 h.2.1
       have h4 := repair_edge_bound B e he h.1 r d.2 h.2.2
-      simp only [rawCost, repair, errors, rootChanged, if_pos rfl,
+      simp only [rawCost, repair, errors, rootChanged, if_pos rfl, ite_true,
         Nat.mul_zero, Nat.add_zero]
       omega
 

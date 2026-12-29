@@ -21,7 +21,7 @@ Fischer, Hamann and Wicke \cite{height} settle extremal questions about this ind
 Work with ordered representatives. Under Yule, each of the $(n-1)!$ ranked plane histories has the same mass. On a split into $k,l=n-k$ leaves, a pair of child histories has $w_{nk}=\binom{n-2}{k-1}$ possible interleavings after the root. Under PDA (uniform on binary, unordered trees with distinct leaf labels), orienting each internal split by fair coins and forgetting labels gives the uniform plane Catalan law. Each ordered shape has $n!$ labellings and each labelled unordered tree has $2^{n-1}$ orientations. Here $w_{nk}=1$ and the total number of representations is $C_{n-1}$, with $C_j=\binom{2j}{j}/(j+1)$. Conditioning on child sizes in either law gives independent subtrees of the corresponding sizes.
 
 \section{Finite leaves}
-Use a common integer scale $L=\operatorname{lcm}(1,\ldots,N-1)$, with $L=1$ when $N=1$. For a weighted list of scores use the triple of count, score sum and sum of squares. Its product (sum of two independent scores) and translation are
+Use a common integer scale $L=\operatorname{lcm}(1,\ldots,N-1)$, with $L=1$ when $N=1$. For a weighted list of scores use the triple of count, score sum and sum of squares. The product for two scores and the translation by a fixed score are
 \[
  (a,b,c)\star(d,e,f)=(ad,bd+ae,cd+2be+af),\quad
  U_t(a,b,c)=(a,b+ta,c+2tb+t^2a).
@@ -40,7 +40,7 @@ All four moments through $N$ are computed using $O(N^3)$ integer arithmetic oper
 \begin{proof}
 The parent falls below the height cutoff exactly when both children do so at $h-1$. Its proper-fringe score is the sum of the two root-included child scores. Multiplication of their weighted triples and interleaving yields the first recurrence. Taking a difference isolates exact height $h$, on which the omitted root score is the constant $L/h$. Translating and adding the previous layer yields the second recurrence. Dividing raw moments by their sample count proves the formulas. Sweep the layers by $h$, keeping the previous and current triples for each size. There are $\sum_{n=2}^N(n-1)^2$ split visits per law. The interleaving count updates from $k$ to $k+1$ by multiplication by $(n-1-k)/k$ with exact division. The scale can be precomputed by successive gcds within the same arithmetic bound. The largest counts are bounded by $\max((N-1)!,4^{N-1})$ and scaled second moments by that bound times $(NL)^2$, so the integers have $O(N\log(N+1))$ bits.
 \end{proof}
-At six leaves the exact $(\E\B,\Var\B)$ are $(257/90,2257/16200)$ under Yule and $(109/42,80/441)$ under PDA. The accompanying program checks all sizes through ten against explicit plane shapes and successive uniform leaf growth.
+At six leaves the exact $(\E\B,\Var\B)$ are $(257/90,2257/16200)$ under Yule and $(109/42,80/441)$ under PDA. The accompanying program implements the scaled recurrence using integers and recovers exact rational moments.
 
 \section{Fringe means and fluctuations}
 For each law let $\tau_k=\E q(T_k)$, available directly from the height masses in Theorem~\ref{alg}.
@@ -57,7 +57,7 @@ $(1-\sum_{k=2}^K\pi_k)/\lceil\log_2(K+1)\rceil$.
 In particular $0.5318<c_Y<0.5385$ and $0.4040<c_P<0.4307$.
 \end{theorem}
 \begin{proof}
-$d_{nk}$ counts size-$k$ fringe roots in expectation. In the Yule case it is $0$ for $n<k$, equals $1$ at $n=k$, and for $n>k$ obeys $d_{nk}=2\sum_{j<n}d_{jk}/(n-1)$ by uniform root splitting. Substitution gives the formula. Given a size-$k$ occurrence, its internal tree has its size-$k$ law by the splitting property. Under PDA, contracting a marked fringe leaves a Catalan tree with $n-k+1$ leaves, one distinguished for grafting, and an arbitrary plane $k$-tree. Multiplying by the mean toll proves the exact expression. For fixed $k$, $d_{nk}/n\to\pi_k$ by the Catalan quotient. The two limiting mass sums are one, by telescoping or $\sum_{j\ge0} C_j/4^j=2$. The total mass of the finite proper internal counts is $(n-2)/n$ for $n\ge2$. Thus the mass cannot escape to arbitrarily large $k$ and the finite sums converge. A $k$-leaf tree has height at least $\lceil\log_2 k\rceil$. This gives the stated constant bound, evaluated at $K=50$ by rational arithmetic. Under Yule the same tail estimate gives $0\le n c_Y-\E\B(T_n)\le 2/\lceil\log_2 n\rceil$ for $n\ge2$.
+$d_{nk}$ counts size-$k$ fringe roots in expectation. In the Yule case it is $0$ for $n<k$, equals $1$ at $n=k$, and for $n>k$ obeys $d_{nk}=2\sum_{j<n}d_{jk}/(n-1)$ by uniform root splitting. Substitution gives the formula. Given a size-$k$ occurrence, its internal tree has its size-$k$ law by the splitting property. Under PDA, contracting a marked fringe leaves a Catalan tree with $n-k+1$ leaves, one distinguished for grafting, and an arbitrary plane $k$-tree. Multiplying by the mean toll proves the exact expression. For fixed $k$, $d_{nk}/n\to\pi_k$ by the Catalan quotient. The two limiting mass sums are one, by telescoping or $\sum_{j\ge0} C_j/4^j=2$. The total mass of the finite proper internal counts is $(n-2)/n$ for $n\ge2$. Thus the mass cannot escape to arbitrarily large $k$ and the finite sums converge. A $k$-leaf tree has height at least $\lceil\log_2 k\rceil$. This gives the stated constant bound. With $K=50$, summing the differences of consecutive height counts times their reciprocal heights gives certified intervals contained in $(0.53187450,0.53841046)$ and $(0.40409246,0.43062222)$, respectively. Under Yule the same tail estimate gives $0\le n c_Y-\E\B(T_n)\le 2/\lceil\log_2 n\rceil$ for $n\ge2$.
 \end{proof}
 
 \begin{theorem}\label{clt}
@@ -66,11 +66,11 @@ $(\B(T_n)-\E\B(T_n))/\sqrt n\ \Rightarrow\ N(0,v)$.
 One has $v_Y\ge1/2940$ and $v_P\ge1/8192$. Consequently the rule that calls a tree Yule precisely when $\B(T_n)/n>0.48$ has error $O(n^{-1})$ under either model.
 \end{theorem}
 \begin{proof}
-Deleting leaves from a Yule plane tree gives a binary search tree with $n-1$ keys; restoring external leaves recovers the toll. It is bounded by one, so Holmgren and Janson's published Corollary 1.15 \cite{hj} gives the variance limit and normal limit for the additive $F$.
+Deleting leaves from a Yule plane tree gives a binary search tree with $n-1$ keys; restoring external leaves recovers the toll. It is bounded by one, so Holmgren and Janson's bounded-toll result \cite{hj} gives the variance limit and normal limit for the additive $F$.
 
 A PDA plane tree is a critical Galton--Watson tree with offspring $0,2$ equally likely conditioned on $m=2n-1$ vertices. Write $W$ for its maximum level width. Addario-Berry, Devroye and Janson's width bound \cite{width} gives $\E W^2=O(m)$. For an internal root $m\le (H+1)W\le2HW$, hence $\E q^2=O(m^{-1})$. In particular $\E q^2\to0$ and $\sum_m (\E q^2)^{1/2}/m<\infty$ over admissible sizes. Janson's Theorem 1.5(ii) \cite{jan} applies, giving both limits for $F$ on the vertex scale. Returning to leaves multiplies the variance coefficient by two. For either law, omitting the bounded root toll changes the centered variable by at most two and the standard deviation by at most one. Both limiting conclusions pass to $\B$.
 
-For positivity expose the skeleton outside all six-leaf fringe subtrees, which are disjoint. Their conditional interiors are independent six-leaf trees by recursive splitting. Reveal each interior completely unless it is one of the following two particular ordered trees. Writing $o$ for a leaf and $D=(o,o)$, use
+For positivity expose the skeleton outside all six-leaf fringe subtrees, which are disjoint. The weights of all the exposed splits depend only on the leaf counts. For a fixed skeleton their factors are constant, and the remaining weight factors are the product of the weights of the six-leaf interiors. Normalization therefore gives independent interiors with the six-leaf law. Reveal each interior completely unless it is one of the following two particular ordered trees. Writing $o$ for a leaf and $D=(o,o)$, use
 \[
  A=(D,(D,D)),\qquad B=((o,D),(o,D)).
 \]
@@ -84,7 +84,7 @@ The oriented probabilities are $8/120,6/120$ for Yule and $1/42,1/42$ for PDA. T
 \bibitem{ss} K. Shao and R. Sokal. Tree balance. \href{https://doi.org/10.2307/2992186}{Systematic Zoology}, 1990.
 \bibitem{survey} M. Fischer et al. \emph{Tree Balance Indices: A Comprehensive Survey}, Chapter 10, p.~109. \href{https://doi.org/10.1007/978-3-031-39800-1_10}{Springer}, 2023.
 \bibitem{site} Fischer et al. \href{https://treebalance.wordpress.com/b\%E2\%82\%81-index/}{Tree Balance, $B_1$ fact sheet}.
-\bibitem{height} M. Fischer, T. N. Hamann and K. Wicke. A height-based metaconcept for rooted tree balance and its implications for the $B_1$ index. \href{https://doi.org/10.1016/j.aam.2026.103158}{Advances in Applied Mathematics}, 2026.
+\bibitem{height} M. Fischer, T. N. Hamann and K. Wicke. A height-based metaconcept for rooted tree balance and its implications for the $B_1$ index. \href{https://doi.org/10.1016/j.aam.2026.103158}{Advances in Applied Mathematics} 182 (2027), 103158.
 \bibitem{fuchs} M. Fuchs. Shape parameters of evolutionary trees in theoretical computer science. \href{https://doi.org/10.1098/rstb.2023.0304}{Philosophical Transactions B}, 2025.
 \bibitem{hj} C. Holmgren and S. Janson. Limit laws for functions of fringe trees for binary search trees and random recursive trees. \href{https://doi.org/10.1214/EJP.v20-3627}{Electronic Journal of Probability}, 2015.
 \bibitem{jan} S. Janson. Asymptotic normality of fringe subtrees and additive functionals in conditioned Galton--Watson trees. \href{https://doi.org/10.1002/rsa.20568}{Random Structures \& Algorithms}, 2016.

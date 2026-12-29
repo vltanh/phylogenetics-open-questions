@@ -1,0 +1,58 @@
+\documentclass[10pt]{article}
+\usepackage[margin=.87in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\DeclareFontShape{OMX}{cmex}{m}{n}{<->cmex10}{}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{Straight-line network drawings with prescribed Euclidean arc lengths}
+\author{Research draft for Moulton and Wu, Section 6}
+\date{}
+\begin{document}\maketitle
+\begin{abstract}
+Deciding ordinary planar straight-line realizability with prescribed lengths is NP-hard even for a topologically planar phylogenetic network on two taxa with every arc weight one. For networks with one undirected cycle the strict polygon inequality is necessary and sufficient for ordinary plane realization. Multiple triangular galls can present a global obstruction: even equal weights need not admit a plane drawing in binary tree-child networks of level one.
+\end{abstract}
+Moulton and Wu [1, Sec.~6, p.~1296] ask how their planarity results change when straight-line arc lengths must be proportional to given weights. Their Section~3 defines a network as a finite DAG with a unique source, sinks identified with the taxon set, and no vertex of indegree and outdegree both one. In particular the definition used in their question permits a sink of indegree greater than one. Consider positive rational lengths $\ell_e$. The common proportionality factor can be removed by rescaling the entire drawing. A realization places distinct vertices in $\mathbb R^2$, draws arcs as segments of lengths $\ell_e$, forbids nonincident vertices on segments, and permits edges to meet only at common endpoints. Ordinary planarity imposes no monotonicity on arc direction. Upward realizability additionally requires strict increase in the vertical coordinate along every arc.
+\begin{theorem}\label{hard}
+Ordinary prescribed-length planar realizability on the networks of [1] is NP-hard, even with two taxa, underlying graph planar and 3-connected, and every length equal to one.
+\end{theorem}
+\begin{proof}
+Cabello, Demaine and Rote [2, Thm.~2] prove NP-hardness for undirected planar 3-connected graphs with unit edge lengths, without a directed network as input. The only complete planar 3-connected simple graph is $K_4$, which has no planar unit-length drawing. Map this exceptional input to the noncomplete planar 3-connected graph formed by stacking a vertex in a face of $K_4$ and joining it to all three face vertices. That graph also has no unit-length drawing since it contains $K_4$. In any remaining instance $G$, choose nonadjacent vertices $u,t$. Deleting $u$ leaves a 2-connected graph. Choose a neighbour $s$ of $t$ and an $st$-numbering of $G-u$: $s$ is first, $t$ is last, and every other vertex has a neighbour on each side of it. Such a numbering is available in linear time [3]. Append $u$ and orient every edge toward its later endpoint. Every vertex except $s$ has an incoming arc. Every vertex except $t,u$ has an outgoing arc, while $t$ keeps its sink status since it is nonadjacent to $u$. Since $G$ has minimum degree at least three, no vertex has indegree and outdegree both one. Label the two sinks as the taxa.
+
+The orientation changes neither endpoints nor length requirements. An ordinary plane drawing realizes $G$ if and only if it realizes the resulting network. This is a polynomial many-one reduction. The promise of topological planarity concerns the underlying graph. If one allows a single sink taxon instead, an $st$-numbering of $G$ itself with adjacent $s,t$ gives the same reduction with a topologically upward-planar network: embed the $st$ edge on the outer face, obtaining a planar $st$-graph [1, Sec.~2]. The metric decision in both reductions is ordinary planar realizability.
+\end{proof}
+
+\begin{theorem}\label{upper}
+For arbitrary networks and positive rational weights, ordinary and upward straight-line realizability belong to $\exists\mathbb R$.
+\end{theorem}
+\begin{proof}
+Introduce two real coordinates per vertex, strict squared-distance inequalities for distinct vertices, and the equations $\|p_v-p_u\|^2=\ell_{uv}^2$. Require disjoint nonincident segments: for each pair introduce a linear functional and threshold for which both endpoints of one segment lie strictly on one side and both endpoints of the other strictly on the other side. Two compact disjoint segments admit this separation. Add the same point-versus-segment test for each nonincident vertex. For two segments sharing a vertex, their nonzero outgoing vectors $a,b$ overlap on a nondegenerate segment exactly when $\det(a,b)=0$ and $a\cdot b>0$; exclude this case. For the upward version add $y_v>y_u$ on each arc. All constraints form a polynomial-size existential semialgebraic formula, with polynomial encoding length after clearing rational denominators. This upper bound and Theorem~\ref{hard} make no NP-membership claim.
+\end{proof}
+
+\begin{theorem}\label{uni}
+All positive edge lengths on a rooted tree admit an upward plane straight-line realization. On a connected simple graph with exactly one undirected cycle, a prescribed ordinary plane drawing exists precisely when the largest cycle weight is strictly less than the sum of the other cycle weights. Whenever this holds the drawing can be taken outerplanar. In particular one pass around the cycle decides feasibility after pruning tree branches.
+\end{theorem}
+\begin{proof}
+A weighted rooted tree can be grown inside any open convex angular sector of angle less than $\pi$ based at its root. Partition it into pairwise disjoint narrow subcones, direct each child edge along a subcone's bisector with its prescribed length, and recursively use a narrower translate of that same cone at the child. All the child's descendants lie strictly farther along the bisector's projection than the child, so they avoid the parent segment. A sector contained in the open upper half-plane yields upwardness.
+
+For a simple polygon the polygon inequality is necessary; equality would put the complementary chain along the longest segment and produce overlapping edges. Conversely the strict inequalities give a strictly convex cyclic polygon having the specified sides in their prescribed cyclic order [4, Thm.~1]. Choose an interior point $o$. Around the rays from $o$ through the cycle vertices take disjoint narrow angular sectors; the rays are distinct by convexity. At each cycle vertex $v$, a sufficiently narrow cone based at $v$ directed along $v-o$ is within its sector and outside a supporting line of the polygon. Draw the attached tree inside that cone using the first construction. This graph has no other cyclic blocks, so all vertices are on the unbounded face. The criterion uses no conditions on pendant lengths.
+\end{proof}
+
+\begin{theorem}\label{packing}
+There exist binary tree-child, level-one phylogenetic networks admitting no ordinary plane straight-line realization with unit weights, although every cycle satisfies the strict polygon inequalities. For a unit-length network with $r$ vertex-disjoint triangular cycles and a vertex from which all their vertices have undirected graph distance at most $D$, any plane realization satisfies
+\[
+ r\sqrt{3}/4\le\pi D^2.
+\]
+\end{theorem}
+\begin{proof}
+Every unit triangle is equilateral of the same positive area. The polygonal boundaries of the vertex-disjoint cycles are disjoint in a planar realization, so their interiors are disjoint or one contains the other. Equal area precludes strict containment of two distinct triangles. Their vertices and hence interiors lie in the Euclidean disk of radius $D$ centered at the chosen vertex. Summing their areas proves the bound.
+
+Start at height zero with a leaf. At height $h$ take a triangle with arcs $s\to v,s\to r,v\to r$, and add one bridge from $v$ and one from $r$ to the roots of disjoint copies of the height-$(h-1)$ gadget. This is binary, and every nonleaf has a child of indegree one: at $s$ use $v$, and at $v,r$ use the bridges. The triangle blocks are disjoint, each with one reticulation, so the network is level one. Its $2^h-1$ triangles all lie within graph distance $2h$ of the global root. At $h=13$, $8191(2/5)>(22/7)26^2$, whereas $\sqrt 3/4>2/5$ and $\pi<22/7$. This violates the necessary bound. Moulton and Wu show all level-one networks are topologically outerplanar [1, Thm.~4.1]; prescribing metric data can therefore destroy even ordinary planarity.
+\end{proof}
+Upwardness adds a separate obstruction even with one reticulation: take a direct $s\to t$ edge and a second directed path $s\to a\to b\to t$, all of unit length. Use one pendant leaf at each of $a,b$ and a leaf below $t$ to give a binary network. A simple quadrilateral with four equal sides is a rhombus. In the path $s,a,b,t$ its first and last edge vectors are opposite and hence cannot both increase vertically. Theorem~\ref{uni} gives an ordinary realization. These examples concern the actual lengths of segments; bending an edge changes the geometric problem.
+\begin{thebibliography}{9}\small
+\bibitem{m} V. Moulton and T. Wu, \href{https://doi.org/10.1109/TCBB.2022.3185670}{Planar rooted phylogenetic networks}, IEEE/ACM TCBB (2023).
+\bibitem{c} S. Cabello, E. D. Demaine and G. Rote, \href{https://jgaa.info/index.php/jgaa/article/view/paper145}{Planar embeddings of graphs with specified edge lengths}, JGAA 11 (2007), 259--276.
+\bibitem{s} S. Even and R. E. Tarjan, \href{https://doi.org/10.1016/0304-3975(76)90086-4}{Computing an $st$-numbering}, TCS 2 (1976), 339--344.
+\bibitem{p} I. Pinelis, \href{https://doi.org/10.1007/s00022-005-1752-8}{Cyclic polygons with given edge lengths: existence and uniqueness}, J. Geom. 82 (2005), 156--171.
+\end{thebibliography}
+\end{document}

@@ -10,61 +10,59 @@
 \newcommand{\Mass}{\operatorname{Mass}}
 \newcommand{\N}{\mathbb N}
 \newcommand{\R}{\mathbb R}
-\title{Greedy profile selection can fail:\\explicit nested-training examples and certified top-$k$ selection}
-\author{Research draft for question \texttt{witch-ng.2}}
-\date{29 November 2026 \qquad Status: \textbf{Partial}}
+\title{Budgeted profile search in WITCH-NG and the cost of missed hits}
+\author{}
+\date{}
 \begin{document}
 \maketitle
+
 \begin{abstract}
-WITCH-NG proposes reducing query--HMM comparisons using an approach such as
-UPP2's hierarchical search. We construct seven profiles fitted from explicit
-nested DNA training sets for which both Hierarchical and EarlyStop return a
-strictly suboptimal model. All emissions are positive. The adjusted-score
-ratio is exactly $4(1677/3136)^t$ on a query of length $2t$. A recursive
-replication strengthens the example to every fixed $k$: there are $k$
-unvisited models that each beat every visited model by an arbitrarily large
-factor. We also give a sufficient top-$k$ certificate for finite nonnegative
-Forward path sums, an exact rational prototype, and the normalization
-identity needed by the WITCH consensus objective. Exact HMM model search is
-already established by SPIRAL; generic optimistic pruning is not claimed as
-new. This is a partial result because the certificate does not yet cover
-HMMER's final sequence bit score, and no production WITCH-NG speedup or
-biological accuracy improvement is established. Twenty matching Lean proof
-targets accompany the paper. Their source was reviewed, but not compiled.
+WITCH-NG can search fewer profiles by routing a query to the subsets
+with the largest shared-word counts. With a budget of 12 out of 63
+profiles at query substitution probability $0.15$, the median speedup
+on generated fragments is $2.81\times$ and query-pair F1 falls from
+$0.81536$ to $0.81306$. Searching all profiles on weak matches gives
+$2.26\times$ and F1 of $0.81518$. We prove the comparison count and
+a sharp bound on loss of consensus score in terms of missed mass.
+The shortlist can lose high-scoring hits. For smoothed ungapped profiles,
+greedy descent can miss
+$k$ models each better than every visited score by a factor exceeding
+$R$ at query length $O(\log(kR+1))$. A separate envelope search gives
+exact selection for finite nonnegative Forward sums.
 \end{abstract}
 
 \section{Question, prior work, and contribution}
 
-Question \texttt{witch-ng.2} asks for fewer query--HMM comparisons in
+Question \texttt{witch-ng.2} asks for fewer comparisons between queries and HMMs in
 WITCH-NG and an evaluation of the resulting speed benefit. The original
-discussion points to UPP2 \cite{witch,upp}. We examine the correctness
-obligation behind that proposal. The counterexample is fitted from actual
-rows, retains the training-set size multiplier, and extends beyond a top-1
-failure to every prescribed number of retained models.
+discussion points to UPP2 \cite{witch,upp}. We use a word index to shortlist profiles, run the
+production scoring and alignment code on the resulting batches, and
+measure both wall time and the quality of the final alignments.
+Theorems 14 to 16 give the comparison count, a condition for preserving
+the selected models and a sharp loss bound when membership changes.
+The distinction between speed and exactness matters. Even on a prescribed
+training tree, greedy descent can miss every top model. We first give a
+sufficient condition for exact pruning and analyze this failure.
 
-This is not the first exact HMM search method. SPIRAL already performs exact
-best-state-path model search using optimistic estimates and refinement;
-its extended paper also discusses highest-$k$ queries \cite{spiral,spiralext}.
-Our finite Forward-sum envelope is a transparent sufficient certificate
-and executable specialization of that general strategy. BanditUPP is later
-alignment acceleration using a k-mer proxy \cite{bandit}; it does not supply
-an exact certificate for WITCH-NG's original final HMMER score.
+SPIRAL uses optimistic estimates and refinement for exact best-state-path
+model search, including highest-$k$ queries \cite{spiral,spiralext}.
+We specialize optimistic pruning to Forward sums. BanditUPP uses a
+$k$-mer proxy to accelerate alignment \cite{bandit}.
 
-The inspected WITCH-NG implementation computes unnormalized masses
-$m_h=n_h2^{b_h}$ and a common normalization $Z=\sum_hm_h$, where $n_h$ is
-the subset size and $b_h$ the reported sequence bit score. It retains ten
-models by default. Each supported query--backbone pair receives normalized
+For each reported hit in WITCH-NG, let $n_h$ be the subset size and $b_h$
+the sequence bit score. Set $m_h=n_h2^{b_h}$ and $Z=\sum_h m_h$ over reported hits.
+The code takes the reciprocal of a sum of relative masses, equal to
+$m_h/Z$ in exact arithmetic. It retains up to ten models by decreasing
+weight with smaller identifiers preferred at a tie. Output order within
+the selected set is immaterial here. Each supported residue pair receives
 mass times its subset-column nongap count \cite{witchcode}. These details
 motivate the size factor and normalization result below.
 
 \paragraph{Scope.}
-Our constructed models have positive emissions on all four DNA letters,
-but are ungapped single-path profiles with add-one smoothing. Their training
-procedure is explicit and is not default \texttt{hmmbuild}. The tree records
-nested subsets; no assertion is made about which tree an inference program
-would recover. The score gap establishes selection failure, not biological
-alignment error. The positive algorithm applies to the stated path-sum
-scorer, not automatically to HMMER's final reported score.
+In the counterexample the training tree prescribes the nested subsets. We fit ungapped
+single-path profiles by add-one smoothing on all four DNA letters.
+Guide-tree inference, default \texttt{hmmbuild} training and biological
+alignment quality lie outside this model.
 
 \section{A sufficient certificate for exact selection}
 
@@ -74,28 +72,30 @@ a set $E$. For a nonnegative coefficient function $f:E\to\R$, define
  W_f(p)=\prod_{e\in p}f(e),\qquad
  \Mass_P(f)=\sum_{p\in P}W_f(p).
 \]
-Repeated labels in a path are multiplied repeatedly. An empty path has
-weight one. For a fixed query, a finite-state Forward computation without
-silent transitions has this form: a path records its start, transition,
-emission and terminal coefficients. A positive prior or subset-size
-multiplier can be absorbed in the start coefficients. All candidate models
-must share a padded path space, with zero coefficients for absent paths.
-The formal result also applies to any other explicitly finite path sum.
+An empty path has weight one. Repeated labels contribute repeated factors.
+For a fixed word, each path without silent transitions records the start
+state, each transition with its endpoints and emitted symbol, and the
+terminal state. Distinct state paths thus have distinct label lists,
+even when their weights coincide. Combine parallel arcs with the same
+endpoints and symbol by summing their weights. The start coefficients
+can include a positive prior or subset-size multiplier. Pad each model
+to the same state range with zero start, transition and terminal weights.
+Each added path has weight zero.
 
 \begin{theorem}[Coefficient monotonicity]
 If $0\le f(e)\le g(e)$ for every $e$, then
 $\Mass_P(f)\le\Mass_P(g)$.
 \end{theorem}
+
 \begin{proof}
 Induction on path length proves that every $W_f(p)$ is nonnegative and
 $W_f(p)\le W_g(p)$. Summing the inequalities over the finite path set gives
 the result.
 \end{proof}
 
-Place candidate identifiers at the leaves of a binary index tree. This
-index is separate from the original training hierarchy: every original
-profile, including profiles fitted at its internal nodes, is a candidate
-leaf in the index. For an index node $v$, recursively take the maximum of
+A binary index has a leaf for each candidate identifier. Profiles fitted
+at internal nodes of the training tree are candidates too. For an index
+node $v$, recursively take the maximum of
 its children's coefficients to obtain $f_v$, and let $\ell_v$ be the
 minimum descendant identifier. Write $U_v=\Mass_P(f_v)$. An envelope need
 not be a stochastic model. Its purpose is to dominate candidate scores.
@@ -118,36 +118,56 @@ omitted $j\in\mathcal H\setminus S$, suppose
 $s_j\le U_j$ and $\ell_j\le j$. If each selected exact pair precedes
 each of these optimistic pairs, then $S$ is an exact top-$k$ set under the
 stated tie rule.
+\item[(d)] Start with the root alone in a queue $Q$ and an empty selected
+set $S$. Permute the queue freely, expand a fork into its children, or
+remove a leaf $i\notin S$ and insert $i$ into $S$ if its exact pair
+precedes every remaining queue bound. Let $L(v)$ count leaves below $v$
+including $v$ itself when it is a leaf, and put $H=L(\mathrm{root})$.
+After $n$ emissions and $b$ expansions, $S$ is an exact top-$n$ set
+among root identifiers. An identifier occurs at the root precisely if
+it belongs to $S$ or occurs below some queued node. Moreover,
+\[
+ b+\sum_{v\in Q}(L(v)-1)=H-1,\qquad 1+2b\le 2H-1 .
+\]
+The queue sum counts occurrences. Evaluating the root once and the
+children of each expanded fork once costs $1+2b$ evaluations.
 \end{enumerate}
 \end{theorem}
+
 \begin{proof}
 For (a), induction up the index tree gives $f_h(e)\le f_v(e)$, and
 Theorem 1 applies. The recursive minimum proves the first assertion of
-(b). If $s_i>U$, then $s_i>s_j$. Otherwise $s_i=U$: either $s_j<U$,
+(b). If $s_i>U$, then $s_i>s_j$. When $s_i=U$, either $s_j<U$
 or $s_j=s_i$ and $i\le\ell\le j$. Applying this comparison to every
 selected and omitted pair proves (c).
+
+For (d), induct on the operations. The root gives the initial identities.
+A permutation preserves every assertion. Expanding a node preserves
+coverage and selection, and the children contribute $L(v)-2$ to the
+sum in place of $L(v)-1$. A leaf contributes zero. At emission, transferring
+its fresh identifier to $S$ preserves coverage and increases the cardinality
+by one. Every still omitted identifier occurs under some remaining node.
+By (a) and (b) the emitted leaf precedes it. The earlier selections still
+precede every such identifier by induction. Nonnegativity of the queue sum
+bounds $b$ by $H-1$.
 \end{proof}
 
 \paragraph{Executable algorithm.}
-The prototype stores frontier nodes in a priority queue, ordering by
-decreasing $U_v$ and then increasing $\ell_v$. Pop the best node. If it is
-internal, replace it by both children with evaluated bounds. If it is a
-leaf, emit its candidate, whose bound is now exact. Stop after $k$ leaves.
-At every step the frontier partitions the remaining candidate leaves.
-Because a popped leaf precedes every frontier bound, Theorem
-\ref{thm:certificate} justifies its emission. Repeating gives exact top-$k$.
-This queue argument is mathematical documentation and is checked by
-exhaustive comparisons; the Lean targets prove the certificate, not a
-refinement theorem for the Python heap implementation.
+The heap orders nodes by decreasing $U_v$, then increasing $\ell_v$.
+Pop the first node and expand it if internal, or emit its identifier
+if a leaf. The leaf bound is exact. Distinct input identifiers ensure
+the frontier partitions the unseen leaves. Thus each emission is legal
+in Theorem~\ref{thm:certificate}(d). While fewer than $k\le H$ leaves
+have been emitted the heap is nonempty. Each pop emits or expands and
+at most $H-1$ expansions are possible, so the algorithm reaches $k$.
 
-For $H$ candidates with $C$ coefficients stored at fixed common indices,
-the binary envelopes use
-$O(HC)$ preprocessing work and storage. If a bound evaluation costs
-$D(x)$ arithmetic operations and $Q$ nodes are evaluated for query $x$,
-selection uses $O(QD(x)+Q\log H)$ operations. Here $Q\le2H-1$; loose bounds
-can attain the full tree, so a universal speed improvement is not promised.
-These are arithmetic-operation bounds; exact-rational bit lengths are not
-treated as constant in an implementation-level complexity claim.
+For $C$ common coefficient indices, a dense implementation uses $O(HC)$
+preprocessing work and storage. The prototype sorts sparse edge keys
+when building envelopes, giving $O(HC\log(C+1))$ expected preprocessing
+work under constant expected dictionary access. If $D(x)$ bounds the
+cost of one evaluation on word $x$, the query costs
+$O((1+2b)(D(x)+\log(H+1)))$ operations. These estimates charge unit
+cost for arithmetic and comparisons. Rational bit lengths affect actual timings.
 
 \subsection{Removing the common normalization}
 
@@ -158,13 +178,14 @@ when model $h$ supports pair $e$, and zero otherwise. Put
  F(A)=\sum_{e\in A}w(e),\qquad
  F_Z(A)=\sum_{e\in A}\frac{w(e)}Z.
 \]
-An admissible consensus can be represented by its finite pair set $A$;
-the following identity does not require a particular admissibility rule.
+An admissible consensus has a finite pair set $A$. The following
+identity holds for any admissibility rule.
 
 \begin{theorem}[Normalization cancellation]
 For $Z>0$ and any two finite pair sets $A,B$,
 $F_Z(A)\le F_Z(B)$ if and only if $F(A)\le F(B)$.
 \end{theorem}
+
 \begin{proof}
 Finite-sum distributivity gives $F_Z(A)=F(A)/Z$ and the corresponding
 identity for $B$. Division by a common positive number preserves order.
@@ -179,7 +200,7 @@ claim bitwise equivalence of floating-point evaluation orders.
 
 The training hierarchy has root $O$, children $A,B$, and four leaves
 $A_1,A_2,B_1,B_2$. Each leaf has twenty rows. The two-letter motifs below
-are repeated $t$ times in every row; the query is $x=(AC)^t$. Separate
+are repeated $t$ times in every row. The query is $x=(AC)^t$. Separate
 occurrences of an identical row are separate training rows. Internal
 training sets are unions of their children.
 \[
@@ -206,10 +227,9 @@ The counts of $A_1,A_2,B_1$ (and $B_2$), $A,B,O$ are respectively
 (20,15,15),\ (20,9,1),\ (20,9,11),\ (40,24,16),\ (40,18,22),\ (80,42,38).
 \]
 \end{lemma}
+
 \begin{proof}
 Count each displayed motif's two query letters and add child counts.
-The Lean statement evaluates the literal finite row lists, not just an
-assumed table of scores.
 \end{proof}
 
 \begin{lemma}[Fitted score formulas]
@@ -222,6 +242,7 @@ A_2&20(5/144)^t&B_1,B_2&20(5/24)^t
 \end{array}
 \]
 \end{lemma}
+
 \begin{proof}
 Substitute Lemma 4 into $n((a+1)(d+1)/(n+4)^2)^t$ and reduce the
 rational constants. In particular, the size multipliers remain present.
@@ -235,6 +256,7 @@ either $B$ leaf.
 \item[(c)] For $t\ge3$, $s(O,t)<s(A_1,t)$.
 \end{enumerate}
 \end{lemma}
+
 \begin{proof}
 For (a), each listed model has both a smaller positive size factor and a
 smaller pair-probability base than $O$. Part (b) follows from
@@ -247,7 +269,8 @@ Hierarchical scores the current node and its children, descends through
 the higher-scoring child, and returns the best encountered score. EarlyStop
 carries the best score so far and can stop when both children are lower
 than that incumbent. Our deterministic convention takes the left child at
-a tie; the erroneous first decision is strict.
+a tie. UPP2 may break ties at random \cite{upp}. The erroneous first
+decision is strict and the bound holds throughout the chosen subtree.
 
 \begin{theorem}[Seven-node greedy failure]
 For $t\ge3$, both rules return $O$, although $s(O,t)<s(A_1,t)$. Moreover,
@@ -256,17 +279,17 @@ for every $t\in\N$,
  \frac{s(O,t)}{s(A_1,t)}=4\left(\frac{1677}{3136}\right)^t.
 \]
 \end{theorem}
+
 \begin{proof}
 EarlyStop stops at $O$ by Lemma 6(a). Hierarchical chooses $B$ by
-Lemma 6(b); neither $B$ child beats $O$. Its best encountered score is
+Lemma 6(b). Neither $B$ child beats $O$. Its best encountered score is
 therefore also the root score. Lemma 6(c) proves strict suboptimality.
 The ratio follows by dividing the formulas in Lemma 5. Together, the
 comparisons also make $A_1$ the unique global maximizer.
 \end{proof}
 
-For example, the ratios at query lengths $6,12,24$ are approximately
-$0.61169,0.093541,0.00218748$. These values are exact-rational evaluations
-of the displayed identity, not measurements of alignment accuracy.
+At lengths $6$, $12$ and $24$, the respective score ratios are about
+$0.61169$, $0.093541$ and $0.00218748$.
 
 \section{The obstruction persists for every fixed \texorpdfstring{$k$}{k}}
 
@@ -275,8 +298,8 @@ twenty-row leaf group by $k$ separate copies, refined according to that
 shape. At every internal node fit the union of its descendant rows.
 Each of the four copy blocks has $20k$ rows, $A$ and $B$ have $40k$,
 and the root has $80k$. Distinct occurrences of the same count vector
-are distinct models. In Lean they are represented by list occurrences;
-row identity labels are immaterial to fitting and are not encoded.
+are distinct models. In Lean they are represented by list occurrences.
+Row identity labels are immaterial to fitting and are not encoded.
 
 \begin{lemma}[The replicated first decision]
 For positive $k,t$, the replicated $B$ parent has strictly greater adjusted
@@ -286,6 +309,7 @@ score than the $A$ parent. Their pair-probability bases are
  q_B(k)=\frac{(18k+1)(22k+1)}{(40k+4)^2}.
 \]
 \end{lemma}
+
 \begin{proof}
 The two numerators differ by $12k^2>0$. Their common denominator and
 common size multiplier $40k$ are positive, so taking a positive power and
@@ -295,6 +319,7 @@ multiplying preserves the strict inequality.
 \begin{lemma}[A balanced pair bound]
 If $p,q\ge0$ and $p+q\le1$, then $pq\le1/4$.
 \end{lemma}
+
 \begin{proof}
 The identities $(p-q)^2\ge0$ and $(p+q)^2\le1$ give $4pq\le1$.
 \end{proof}
@@ -305,38 +330,40 @@ If $0\le n\le80k$, $p,q\ge0$, and $p+q\le1$, then for every $t\in\N$,
  n(pq)^t\le80k(1/4)^t.
 \]
 \end{lemma}
+
 \begin{proof}
 Raise Lemma 9 to a nonnegative integer power, multiply by $n\ge0$,
 and then use the upper bound on $n$.
 \end{proof}
 
 \begin{theorem}[Quantitative scalar gap]
-For positive integers $k,R$, if $t\ge6kR$ and
+For $k,t\in\N$ and a positive integer $R$, if $(16/9)^t>4kR$ and
 $v\le80k(1/4)^t$, then
 \[
  Rv<20(4/9)^t.
 \]
+For $k,R\ge1$, a sufficient length condition is
+$t\ge2(\lfloor\log_2(4kR)\rfloor+1)$.
 \end{theorem}
-\begin{proof}
-Induction gives $(16/9)^t\ge1+(7/9)t$. Hence
-$(16/9)^t>4kR$ under the length assumption. Multiplication by
-$20(1/4)^t>0$ gives the desired strict upper bound on $Rv$.
-\end{proof}
 
-The preceding theorem is deliberately a scalar implication. The concrete
-trace result below supplies its upper-bound hypothesis from actual
-training counts and search decisions.
+\begin{proof}
+Multiplying the strict inequality by $20(1/4)^t$ gives
+$80kR(1/4)^t<20(4/9)^t$. Use $R>0$ and the bound on $v$.
+For $d=\lfloor\log_2(4kR)\rfloor+1$, we have $4kR<2^d$.
+Since $(16/9)^2>2$, every $t\ge2d$ suffices.
+\end{proof}
 
 \begin{lemma}[EarlyStop trace containment]
 For any finite training tree, query parameter and initial incumbent,
 every count record evaluated by EarlyStop occurs in the full Hierarchical
 trace on the same tree and query.
 \end{lemma}
+
 \begin{proof}
 Induct on the tree. Both rules score the current node and its two
 children. EarlyStop either stops there or recurses into exactly the same
 child selected by the full rule. Apply the induction hypothesis in the
-latter case. This is containment of evaluated records; a trace may repeat
+latter case. This is containment of evaluated records. A trace may repeat
 a record when entering an already scored child.
 \end{proof}
 
@@ -346,15 +373,16 @@ a record when entering an already scored child.
 \item[(a)] Every positive integer $k$ is the leaf count of a binary copy
 shape.
 \item[(b)] Let a copy shape have $k$ leaves, let $R$ be a positive integer,
-and let $t\ge6kR$. In the replicated training family, the $A_1$ block has
+and let $(16/9)^t>4kR$. In the replicated training family, the $A_1$ block has
 exactly $k$ leaf occurrences, each of score $20(4/9)^t$. Every model
 evaluated by Hierarchical, and every model evaluated by EarlyStop started
 with incumbent zero, has score $v$ satisfying
 $Rv<20(4/9)^t$.
 \end{enumerate}
 \end{theorem}
+
 \begin{proof}
-For (a), one leaf realizes $k=1$; adjoining a leaf above a shape with $k$
+For (a), one leaf realizes $k=1$. Adjoining a leaf above a shape with $k$
 leaves realizes $k+1$.
 
 For (b), the root, $A$, and $B$ have respective counts
@@ -363,7 +391,8 @@ For (b), the root, $A$, and $B$ have respective counts
 \]
 All satisfy $a+d=n$. Every node of a $B$ copy block is a union of
 copies of $(20,9,11)$, so it also satisfies this identity and has at most
-$40k$ rows. Lemma 8 makes the full search choose $B$ at the first decision.
+$40k$ rows. Since $4kR\ge4$, the hypothesis forces $t>0$.
+Lemma 8 makes the full search choose $B$ at the first decision.
 Consequently every evaluated record is either one of the three displayed
 parents or a record in the $B$ subtree. Each has at most $80k$ rows and
 \[
@@ -373,28 +402,289 @@ Lemma 10 therefore bounds every actual evaluated score by $80k(1/4)^t$.
 Theorem 11 supplies the strict gap. Lemma 12 transfers it to EarlyStop.
 Finally, induction on the copy shape gives exactly $k$ occurrences of the
 unchanged $A_1$ twenty-row counts, whose score is the claimed value by
-Lemma 5. These are the count, fitting and visitation bridges implemented
-in the Lean draft.
+Lemma 5.
 \end{proof}
 
 Taking $R=1$ shows that $k$ unvisited models all outrank every evaluated
 model. Hence none of the evaluated models belongs to a true top-$k$ set.
-The hidden models need not themselves be the global top-$k$; the strict
-separation is sufficient. For the default choice $k=10$, the explicit
-construction has $79$ candidate models and may use $t=60$, a
-$120$-nucleotide query. Larger $R$ supplies an arbitrarily large gap.
+The proof needs no comparison between unvisited models. At $k=10$
+the construction has $79$ candidates. The choice $t=7$ suffices for
+$R=1$ because $16^7>40\cdot9^7$. This query has only $14$ nucleotides.
+For $R=100$, $t=15$ suffices since $16^{15}>4000\cdot9^{15}$.
+These are sufficient lengths for the bound on visited scores.
 
-\section{Executable evidence, formal scope, and remaining work}
+\section{Choosing profiles before running HMMER}
+
+For a query let $X$ be its set of words. Row $j$ of the ordered backbone
+has word set $Y_j$. The model identifiers form a finite set $M\subset\N$
+of size $H$. Model $i$ uses a set $D_i$ of row indices. In the implementation
+these sets are intervals. For each word $w$, store the rows containing $w$.
+For each $w\in X$ give a vote to every row in this list. Let $v_j$ be the
+votes for row $j$ and $s_i=\max_{j\in D_i}v_j$, with empty maximum zero.
+The shortlist of budget $b$ takes the first $b$ identifiers, or all if
+fewer, by decreasing $s_i$ and then increasing $i$. The adaptive rule
+uses all of $M$ if $s_0<d$, and the shortlist otherwise.
+
+\begin{theorem}[Work and coverage]
+\label{thm:route}
+\begin{enumerate}
+\item[(a)] $s_i=\max_{j\in D_i}|X\cap Y_j|$. For any score vector
+the shortlist is the top $\min(b,H)$ set under the stated rule.
+\item[(b)] For $Q$ queries the fixed rule sends $Q\min(b,H)$ pairs
+to the scorer. With $h$ queries below the threshold the adaptive rule sends
+\[
+ hH+(Q-h)\min(b,H).
+\]
+\item[(c)] If $i\in M$, $i\le j$ and $D_j\subseteq D_i$, then
+shortlisting $j$ entails shortlisting $i$. If $0\in M$, $D_0$
+contains every model's rows and $b>0$, both rules include $0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Every common word contributes once to $v_j$, so taking maxima gives (a)'s
+formula. The score and identifier define a total order. Sorting a list of the
+distinct identifiers preserves its members without repetitions. Its prefix
+has the stated length and precedes the remaining suffix. Summing that
+length, with $H$ substituted on the weak queries, gives (b). In (c),
+$s_i\ge s_j$ by inclusion and $i$ wins any tie between distinct identifiers.
+The root thus ranks first and belongs to the full fallback as well.
+\end{proof}
+
+These are counts of query and model pairs. Building the word lists and
+scanning the ranges still cost time. For one query the voting work after
+word extraction is proportional to the row count plus $|X|$ plus the
+total length of its posting lists, assuming expected constant hash lookup.
+A direct scan of the ranges reads $\sum_i |D_i|$ votes. This can be
+expensive when the same rows occur in many models. The root can also
+use a slot at the expense of a more specific profile.
+
+\subsection{How much can the consensus lose?}
+
+Fix a universe of reported identifiers $R$, unnormalized masses $m_i$
+and a route $S$. Let $T$ be the first $\min(k,|R|)$ identifiers by
+mass and identifier, and $U$ the first $\min(k,|R\cap S|)$ on $R\cap S$.
+This comparison assumes the same scores on surviving hits.
+
+\begin{theorem}[Retained hits]
+$T\cap U=T\cap S$, and $U=T$ if and only if $T\subseteq S$.
+\end{theorem}
+\begin{proof}
+Every routed member of $T$ still has fewer than $k$ predecessors, so
+it belongs to $U$. Conversely $U\subseteq S$. If all members of $T$
+are routed, inclusion and $|U|\le |T|$ give equality. Equality implies
+the inclusion since $U\subseteq S$.
+\end{proof}
+
+Write $F_T$ for the unnormalized objective of Theorem 3 with selected
+set $T$ and let $L(T,U)=\sum_{i\in T\setminus U}m_i$. Take nonnegative
+masses. Hold the support counts $c_{i,e}$ fixed across selections.
+For the pair sets $A,B$ being compared suppose
+$0\le\sum_{e\in P}c_{i,e}\le C$ for every model and $P=A,B$.
+For example, if each query residue can occur in at most one pair,
+the query length times the largest subset size suffices.
+
+\begin{theorem}[Stability and sharp loss bound]
+\label{thm:loss}
+\begin{enumerate}
+\item[(a)] For arbitrary finite selections $T,U$, if
+\[
+ F_T(A)-F_T(B)>C\bigl(L(T,U)+L(U,T)\bigr),
+\]
+then $F_U(A)>F_U(B)$.
+\item[(b)] If $T$ is a top set on $R$ and $U\subseteq R$ has at most
+$|T|$ members, then $L(U,T)\le L(T,U)$. In particular for $C\ge0$,
+\[
+ F_U(B)\ge F_U(A)\quad\Longrightarrow\quad
+ F_T(A)-F_T(B)\le 2C L(T,U).
+\]
+\item[(c)] Equality is possible for abstract support counts, even if
+$U$ is a restricted top set.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Interchange the finite sums defining $F_T(P)$. The common terms cancel
+when comparing sets. The terms removed for $P=A$ total at most
+$CL(T,U)$ and those added for $P=B$ total at most $CL(U,T)$.
+All other changes favor $A$, proving (a).
+There are at most as many additions as removals. Pair each added model
+with a distinct removed model. Its mass cannot exceed that of its partner,
+by the full ranking. Summing and using nonnegativity proves (b) by (a).
+
+For (c), assign unit masses to $0,1,2$ and use $k=2$ and route $\{0,2\}$.
+Then $T=\{0,1\}$ and $U=\{0,2\}$. Let $A,B$ be distinct singleton
+alternatives. Models $0,1$ give one unit of support each to $A$ alone,
+and $2$ gives one to $B$ alone. Thus $C=1$, $L(T,U)=1$, and the reduced
+objectives tie while the full gap is two.
+\end{proof}
+
+Take $A$ optimal for $T$ and $B$ optimal for $U$ on the same feasible
+family. Theorem~\ref{thm:loss}(b) then bounds the loss under the full
+objective. Theorem 3 allows each optimization to use its own positive
+normalizer. To express this loss on the full normalized scale, divide
+the bound by the full denominator. The estimate is retrospective unless
+there is an independent bound on missed mass. It does not bound pairwise
+alignment error. The example in (c) concerns abstract supports and makes
+no assertion about which alignments a trained HMM can generate.
+
+\section{Timing WITCH-NG with restricted search}
+
+\paragraph{Implementation.}
+The patch targets WITCH-NG revision \texttt{301643d} \cite{witchcode}.
+Use distinct length-eight substrings after removing gaps and converting
+letters to uppercase, splitting at nonletters. Pack each word into a
+64-bit integer. Read the reordered root alignment and the model intervals
+from the trained ensemble. Accumulate votes by row and select the prefix
+by partition at rank $b$ on the keys $(-s_i,i)$. Since identifiers are
+unique, partition and sorting have the same prefix set.
+
+For each original query chunk, send each model only its selected queries
+in their original order. Skip empty batches. Keep \texttt{hmmsearch}
+in maximum sensitivity mode and set \texttt{-Z} to the original chunk
+length for sequence E-values \cite{hmmer}. Use the printed sequence bit
+scores and the upstream adjustment, selection, \texttt{hmmalign}, consensus
+and output code. An absent budget or $b\ge H$ runs the upstream search.
+The adaptive rule uses $b=12,d=8$, falling back when even the best
+backbone row has fewer than eight shared words. This threshold is a
+heuristic. A query with repeated words may have little distinct evidence.
+
+\paragraph{Inputs.}
+Sample a uniform DNA string of length 240. Form a group template for
+every block of 16 backbone rows by independently replacing letters with
+probability $0.27$. Replacements choose uniformly among the other letters.
+Copy each template with substitution probability $0.055$ and replace
+sites by gaps with probability $0.04$. Split the ordered backbone at
+midpoints recursively to give a binary guide tree. For each query choose
+a uniform template, substitute at rate $p$, choose a uniform integer
+length in $[65,240]$ and choose a uniform valid start. At each site
+independently insert a uniform letter before it with probability $0.04$
+and delete the site with probability $0.08$. Insertions have no homologues.
+
+Use seeds 20261 through 20263 at each $p$ for $256$ rows and $128$
+queries. At $p=0.15$ use seed 20264 for $512$ rows and $192$ queries
+and seed 20265 for $128$ rows and $416$ queries. The last input crosses
+the chunk boundary at 400 queries. Seeds recur across rates, and timing
+repetitions share inputs. These workloads test fragment placement with
+a known alignment and guide tree. They do not model a biological sample.
+
+\paragraph{Protocol.}
+Compile matched release binaries under Rust 1.85.1 with the same lockfile
+and manifest syntax correction. Use HMMER 3.4 and two workers pinned
+by process affinity to logical CPUs 6 and 8 of an AMD Ryzen 9 9955HX3D.
+Run three repetitions per input with order shuffled within each
+repetition. Measure wall time from process start through exit of
+\texttt{witch-ng add}, given the aligned backbone and tree as in
+\cite[Section 4.1]{witch}. Include model construction, indexing,
+routing, scoring, alignment and output. Exclude input generation,
+validation and quality evaluation. Speed is the median of the exhaustive
+time divided by the method time within the same input and repetition.
+
+For each output form the set of unordered residue pairs sharing a column
+with at least one query residue. Treat lowercase insertions as singletons.
+For true and called sets $G,P$ report $2|G\cap P|/(|G|+|P|)$, pooling
+counts across inputs within a panel. This query-specific F1 excludes
+unchanged backbone pairs. Liu and Warnow report false negative and false
+positive rates on full alignments and their average \cite{witch}.
+For that measure let $B$ count pairs internal to the supplied backbone.
+The program preserves each such pair. We compute
+\[
+ \mathrm{SPFN}=1-\frac{|G\cap P|+B}{|G|+B},\qquad
+ \mathrm{SPFP}=1-\frac{|G\cap P|+B}{|P|+B}
+\]
+and average their arithmetic mean over inputs, giving each input
+equal weight.
+
+\paragraph{Checks outside the timed region.}
+Trace the model lists and selected identifiers in separate runs.
+Check routes against direct set intersections, the work identity and
+the hit intersection of Theorem 15. Compare the exhaustive executable
+with the patch at full budget. Each timed output has the same SHA-256
+digest as its own audit output. Count each input once for hit recovery
+and F1. Replay every audit batch with HMMER's tabular output and compare
+the report sets and printed bit scores with the corresponding restriction
+of the full run. Recompute masses directly and check selected weights
+and maximality to relative tolerance $10^{-12}$. These checks pass on
+the benchmark. They do not guarantee invariance on other inputs.
+
+\begin{center}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Method & Pairs & Sec. & Speed & Range & Recall & Loss & F1 & Error\\
+\midrule
+\multicolumn{9}{l}{$N=256,\ Q=128,\ H=63,\ p=0.05$}\\
+Full & 63.00 & 2.500 & 1.00 &  & 1.0000 & 0 & 0.85577 & 0.06068\\
+$b=4$ & 4.00 & 0.655 & 3.80 & \(3.47\) to \(3.97\) & 0.3990 & 0.9930 & 0.81833 & 0.07603\\
+$b=12$ & 12.00 & 0.952 & 2.61 & \(2.47\) to \(2.80\) & 0.8464 & $<10^{-4}$ & 0.85576 & 0.06069\\
+$b=16$ & 16.00 & 1.078 & 2.28 & \(2.18\) to \(2.53\) & 0.9036 & $<10^{-4}$ & 0.85575 & 0.06069\\
+Adaptive & 12.53 & 0.999 & 2.55 & \(2.33\) to \(2.70\) & 0.8482 & $<10^{-4}$ & 0.85576 & 0.06069\\
+\midrule
+\multicolumn{9}{l}{$N=256,\ Q=128,\ H=63,\ p=0.15$}\\
+Full & 63.00 & 2.532 & 1.00 &  & 1.0000 & 0 & 0.81536 & 0.07652\\
+$b=4$ & 4.00 & 0.628 & 4.03 & \(3.72\) to \(4.12\) & 0.3922 & 0.9865 & 0.74660 & 0.10306\\
+$b=12$ & 12.00 & 0.898 & 2.81 & \(2.52\) to \(2.90\) & 0.8229 & 0.0412 & 0.81306 & 0.07739\\
+$b=16$ & 16.00 & 1.003 & 2.52 & \(2.07\) to \(2.56\) & 0.8852 & 0.0261 & 0.81453 & 0.07682\\
+Adaptive & 18.77 & 1.110 & 2.26 & \(2.06\) to \(2.51\) & 0.8607 & 0.0034 & 0.81518 & 0.07657\\
+\midrule
+\multicolumn{9}{l}{$N=256,\ Q=128,\ H=63,\ p=0.30$}\\
+Full & 63.00 & 2.939 & 1.00 &  & 1.0000 & 0 & 0.68397 & 0.12726\\
+$b=4$ & 4.00 & 0.725 & 4.29 & \(3.84\) to \(4.49\) & 0.3237 & 0.9217 & 0.50784 & 0.17365\\
+$b=12$ & 12.00 & 1.018 & 2.89 & \(2.56\) to \(3.00\) & 0.6612 & 0.3429 & 0.62700 & 0.14446\\
+$b=16$ & 16.00 & 1.194 & 2.54 & \(2.38\) to \(2.69\) & 0.7479 & 0.2677 & 0.64423 & 0.13963\\
+Adaptive & 45.73 & 2.180 & 1.34 & \(1.25\) to \(1.51\) & 0.9266 & 0.0249 & 0.68025 & 0.12847\\
+\midrule
+\multicolumn{9}{l}{$N=512,\ Q=192,\ H=127,\ p=0.15$}\\
+Full & 127.00 & 7.486 & 1.00 &  & 1.0000 & 0 & 0.82861 & 0.05814\\
+$b=4$ & 4.00 & 1.316 & 5.68 & \(5.25\) to \(5.76\) & 0.3823 & 0.9952 & 0.73316 & 0.08746\\
+$b=12$ & 12.00 & 1.781 & 4.20 & \(4.11\) to \(4.30\) & 0.8542 & 0.0590 & 0.82301 & 0.05984\\
+$b=16$ & 16.00 & 1.960 & 3.83 & \(3.77\) to \(3.90\) & 0.8958 & 0.0427 & 0.82612 & 0.05885\\
+Adaptive & 27.57 & 2.617 & 2.86 & \(2.79\) to \(2.96\) & 0.8964 & 0.0101 & 0.82851 & 0.05816\\
+\midrule
+\multicolumn{9}{l}{$N=128,\ Q=416,\ H=31,\ p=0.15$}\\
+Full & 31.00 & 3.516 & 1.00 &  & 1.0000 & 0 & 0.77200 & 0.20454\\
+$b=4$ & 4.00 & 0.666 & 5.36 & \(5.21\) to \(5.57\) & 0.3983 & 0.4802 & 0.76947 & 0.20666\\
+$b=12$ & 12.00 & 1.506 & 2.28 & \(2.25\) to \(2.46\) & 0.8416 & 0.0074 & 0.77187 & 0.20466\\
+$b=16$ & 16.00 & 1.856 & 1.92 & \(1.74\) to \(2.00\) & 0.9120 & 0.0035 & 0.77193 & 0.20461\\
+Adaptive & 14.01 & 1.678 & 2.11 & \(1.97\) to \(2.21\) & 0.8620 & $<10^{-4}$ & 0.77198 & 0.20456\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent
+$N$ counts backbone rows. Pairs gives mean comparisons per query.
+Seconds are median wall times. Range gives the observed minimum and
+maximum paired speed ratios. Recall is the pooled fraction of full
+selected identifiers recovered for their queries. Loss is the mean
+$L(T,U)/Z$ with $Z$ taken over all full reports for the query.
+Error averages the full-alignment error rates across inputs.
+
+
+\paragraph{Interpretation.}
+At $p=0.05$ and $H=63$, budget 12 retains only about $85\%$ of selected
+identifiers yet loses less than $4\cdot 10^{-7}$ of normalized mass on
+average. At $p=0.30$ it loses about $0.343$ and F1 falls by $0.057$.
+Fallback lowers this mean loss to $0.025$ at the cost of scoring about
+$46$ profiles per query. Even with fallback, some queries lose more than
+$99\%$ of normalized mass. At $p=0.15$ with $H=63$ the average full-alignment error is $0.07652$
+for exhaustive scoring and $0.07657$ with fallback. The unchanged backbone
+pairs dilute the effect of changes in query placement.
+The fallback can approach exhaustive work
+and still pay the cost of routing. Narrower budgets can also save time
+in downstream alignment by retaining fewer hits. Results depend on
+the generator, word length, subset sizes, hardware and thread count.
+A comparison on biological inputs or against other aligners would
+address a different question.
+
+\section{Exact prototype and limits of verification}
 
 \paragraph{Executable checks.}
 The Python prototype uses exact rational arithmetic and a fixed random
 seed, 20261129. Independent path enumeration checks its Forward calculation.
 Exhaustive sorting checks the selector, including equal-score ID ties,
-zero paths and empty words. Literal row fitting checks the score table;
-recursive searches check the fixed-$k$ construction. The recorded run has
-120 Forward comparisons, 232 top-$k$ cases, 322 envelope checks, 91 fitted
-formula checks, 26 seven-node searches, ten replicated searches, and 208
-normalization comparisons, all passing.
+zero paths, unequal state counts and empty words. Literal row fitting
+checks the score table. Recursive searches test the strict gap at the
+least $t$ satisfying the scalar condition for each tested $k,R$.
 
 \begin{center}
 \begin{tabular}{lrrr}
@@ -406,46 +696,40 @@ Same collection & 1,024 & 10 & 93\\
 Loose-envelope construction & 16 & 1 & 31\\
 \bottomrule
 \end{tabular}
+
 \end{center}
 Exhaustive evaluation uses one Forward computation per model. The first
 collection uses distinct ten-letter A/C codewords, preferred emission
 probability $0.7$ and probability $0.1$ for each other letter. Its envelope
-index is built once and reused; preprocessing is additional work, not
-included in the displayed query counts. The last example has mutually
-different mismatch sites, making internal envelopes overly optimistic.
-Its $31=2H-1$ evaluations exhibit the worst-case overhead. These controlled
-examples establish possible savings and possible overhead in the prototype,
-not a measured production speedup.
+index serves each query after separate preprocessing. The last example
+has distinct mismatch sites, so every internal envelope is overly
+optimistic and evaluation reaches the bound $2H-1$. The median times
+in \texttt{checks/results.json} separate index construction from queries.
+The prebuilt index beats exhaustive sorting on the separated profiles
+and takes longer on the loose example.
 
-\paragraph{Proof artifact.}
-The twenty exported Lean declarations match all numbered statements above;
-\texttt{THEOREM\_MAP.md} identifies each correspondence. Shared definitions
-include literal motif rows, recursive training trees, copy counts and the
-two evaluated-model traces. The code contains complete draft proof terms
-without proof admissions or newly declared axioms. It has undergone
-mathematical review and static interface checks. Per the task instruction,
-Lean was not compiled: kernel acceptance is not claimed. The mathematical
-certificate, Python implementation and production Rust program have
-different verification scopes, stated explicitly in the map.
+\paragraph{Formal scope.}
+\texttt{THEOREM\_MAP.md} pairs the numbered results with Lean declarations.
+The queue proof concerns abstract search traces. The Python heap and
+Forward calculation are tested against enumeration.
 
 \paragraph{Production HMMER boundary.}
 WITCH-NG invokes \texttt{hmmsearch} with \texttt{--max} and reads the final
 sequence bit score \cite{witchcode}. HMMER's pipeline applies null-model
 corrections and can replace a whole-sequence score by a domain-reconstruction
-score \cite{eddy,hmmer}. Therefore a raw Forward envelope alone has not
-been shown to upper-bound the reported score. Disabling acceleration filters
-does not establish that missing domination statement. The counterexample
-also does not claim to reproduce HMMER's weighting, smoothing or effective
-sequence-count choices.
+score \cite{eddy,hmmer}. The envelope certificate for raw path
+sums supplies no bound on this final score or on reporting. Restricted
+search is a heuristic. Theorem 15 needs the reports on the restricted
+run to equal the routed subset of full reports, with the same rank keys.
+Theorem 16 compares fixed masses and supports. Floating-point effects,
+external tools, running times and measured alignment quality lie outside
+the formal model. The ungapped counterexample uses a common coordinate
+map, so a ranking error alone establishes no homology error.
 
-To complete the original question, one needs admissible bounds for the
-exact production score, a useful shared representation for differently
-shaped profiles, and end-to-end tests against exhaustive WITCH-NG, UPP2
-and later acceleration methods. Biological accuracy must be evaluated
-separately: the constructed ungapped profiles share their coordinate map,
-so a large score-ranking error alone establishes no homology error.
+\paragraph{Lean verification.} The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
 \begin{thebibliography}{9}
+\raggedright
 \bibitem{witch} B. Liu and T. Warnow.
 WITCH-NG: Efficient and Accurate Alignment of Datasets with Sequence Length
 Heterogeneity. \emph{Bioinformatics Advances}, 2023.
@@ -458,22 +742,23 @@ SPIRAL: Efficient and Exact Model Identification for Hidden Markov Models.
 \href{https://doi.org/10.1145/1401890.1401924}{doi:10.1145/1401890.1401924}.
 \bibitem{spiralext} Y. Fujiwara, Y. Sakurai and M. Kitsuregawa.
 Fast Likelihood Search for Hidden Markov Models. \emph{ACM TKDD}, 2009.
-\href{https://www.tkl.iis.u-tokyo.ac.jp/new/uploads/publication_file/file/342/Fujiwara_TKDD200909.pdf}{Extended author manuscript};
+\href{https://www.tkl.iis.u-tokyo.ac.jp/new/uploads/publication_file/file/342/Fujiwara_TKDD200909.pdf}{Extended author manuscript},
 \href{https://www.kecl.ntt.co.jp/icl/ls/publication-2009.html}{author-institution publication record}.
 \bibitem{bandit} K. Mazooji and I. Shomorony.
 Fast multiple sequence alignment via multi-armed bandits.
 \emph{Bioinformatics}, 2024.
 \href{https://doi.org/10.1093/bioinformatics/btae225}{doi:10.1093/bioinformatics/btae225}.
-\bibitem{witchcode} WITCH-NG source:
+\bibitem{witchcode} WITCH-NG source.
 \href{https://github.com/RuneBlaze/WITCH-NG/blob/301643d86d5eca66d294ac8a2dc2dd119fa3ef42/src/score_calc.rs}{\texttt{score\_calc.rs}},
 \href{https://github.com/RuneBlaze/WITCH-NG/blob/301643d86d5eca66d294ac8a2dc2dd119fa3ef42/src/adder.rs}{\texttt{adder.rs}},
 \href{https://github.com/RuneBlaze/WITCH-NG/blob/301643d86d5eca66d294ac8a2dc2dd119fa3ef42/src/external.rs}{\texttt{external.rs}}.
-Inspected 29 November 2026.
+
 \bibitem{eddy} S. R. Eddy. Accelerated Profile HMM Searches.
 \emph{PLoS Computational Biology}, 2011.
 \href{https://doi.org/10.1371/journal.pcbi.1002195}{doi:10.1371/journal.pcbi.1002195}.
 \bibitem{hmmer} HMMER project.
-\href{https://eddylab.org/software/hmmer/CURRENT/Userguide.pdf}{User guide};
+\href{https://eddylab.org/software/hmmer/CURRENT/Userguide.pdf}{User guide},
 \href{https://github.com/EddyRivasLab/hmmer/blob/9acd8b6758a0ca5d21db6d167e0277484341929b/src/p7_pipeline.c}{\texttt{p7\_pipeline.c}}.
 \end{thebibliography}
+
 \end{document}

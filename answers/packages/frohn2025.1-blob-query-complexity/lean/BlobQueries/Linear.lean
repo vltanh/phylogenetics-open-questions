@@ -8,8 +8,7 @@ public import BlobQueries.Amortization
 
 namespace BlobQueries
 
-/-- The same local algorithm is sound for compressed, leaf-weighted states.
-Only the contraction guarantee differs from uncompressed centroid search. -/
+/-- `thm:linear` The branch contracts certify a local search step. -/
 theorem compressed_localStep_sound {σ β ρ : Type} (I : Interface σ β ρ)
     (Valid : σ → Prop) (Correct : ρ → Prop) (size : σ → Nat)
     (hresponsive : ∀ s, Valid s → ∀ b ∈ I.branches s,
@@ -59,8 +58,7 @@ theorem compressed_run_complete {σ ρ : Type} (step : σ → Step σ ρ)
       obtain ⟨answer, hanswer, hcorrect⟩ := ih t ht.1 hsmall
       exact ⟨answer, by simpa [run, hstep] using hanswer, hcorrect⟩
 
-/-- A linear potential, rather than a per-level uniform charge, removes
-the logarithm: `3 size + 12 nextSize ≤ 12 size`. -/
+/-- The linear potential satisfies `3 size + 12 nextSize ≤ 12 size`. -/
 theorem compressed_runCost {σ ρ : Type} (step : σ → Step σ ρ) (cost : σ → Nat)
     (Valid : σ → Prop) (Correct : ρ → Prop) (size : σ → Nat)
     (hsound : LinearStepSound step Valid Correct size)
@@ -80,8 +78,7 @@ theorem compressed_runCost {σ ρ : Type} (step : σ → Step σ ρ) (cost : σ 
       simp only [runCost, he]
       omega
 
-/-- Correct search with at most `12 * size s` quarnet calls, from the
-explicit compressed-oracle contracts. -/
+/-- `thm:linear` The geometric size potential bounds the branch search. -/
 theorem linear_search {σ β ρ : Type} (I : Interface σ β ρ)
     (Valid : σ → Prop) (Correct : ρ → Prop) (size : σ → Nat)
     (hsound : LinearStepSound (localStep I) Valid Correct size)
@@ -125,8 +122,7 @@ theorem stage_accounting (n : Nat) (stages : List Stage)
       totalBudget] at hr ⊢
     omega
 
-/-- Total calls of every insertion sequence satisfying the verified search
-bound, the one-sided expansion bound, and internal-edge conservation. -/
+/-- `thm:accounting` The search and expansion budgets sum to a quadratic bound on a balanced ledger. -/
 theorem quadratic_reconstruction_budget (n after : Nat) (stages : List Stage)
     (hstage : ∀ s ∈ stages, StageBound n s)
     (hledger : Ledger 0 after (removedEdges stages))

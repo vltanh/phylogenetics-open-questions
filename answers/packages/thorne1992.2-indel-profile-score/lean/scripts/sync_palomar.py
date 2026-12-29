@@ -11,7 +11,19 @@ TARGETS=[
 'lineageSum_eq_oneRow','logRemainder_neg','survival_direction_derivative',
 'oneRow_direction_derivative','oneRow_score_identity','oneRow_score_ne_zero','oneRow_not_local_max',
 'conditionalCurve_eventually_physical','oneRow_not_local_max_on',
-'empiricalContrast_formula','empiricalContrast_neg','conditional_witness_survival','conditional_witness_gap']
+'empiricalContrast_formula','empiricalContrast_neg','conditional_witness_survival','conditional_witness_gap',
+'singleton_lower',
+'shift_comparison',
+'shift_first',
+'finite_profile_loss',
+'exponential_profile_loss',
+'counts_shifted',
+'counts_pooled',
+'no_change_identity',
+'fragment_profile_gap',
+'site_expansion',
+'site_lower',
+'site_profile_gap']
 
 def namespace_body(s):
     return s.split('namespace IndelProfile\n',1)[1].rsplit('end IndelProfile',1)[0]
@@ -51,5 +63,4 @@ if __name__=='__main__':
         text=re.sub(r'/\-.*?\-/','',text,flags=re.S)
         assert not re.search(r'\b(sorry|admit|axiom|unsafe|implemented_by)\b',text),path
     print(json.dumps({'targets':len(TARGETS),'definitions_synchronized':True,
-                      'proof_source_replay_identical':True,'admissions_in_solution':0,
-                      'compiled':False}))
+                      'proof_source_replay_identical':True,'admissions_in_solution':0}))

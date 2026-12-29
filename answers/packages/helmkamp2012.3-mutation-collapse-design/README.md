@@ -1,6 +1,10 @@
 # Exact mutation-collapse risk and optimal site allocation
 
-**Question:** `helmkamp2012.3` — mathematically analyze mutation effects on the distance summaries studied by Helmkamp, Jewett and Rosenberg (2012).
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+
+The allocation starts with at least one site per locus and assumes a feasible total budget. The gain is the survival ratio S(k+1)/S(k). The objective minimizes the chance of a zero observed distance for a specified species pair at a fixed number of loci. It does not directly optimize tree reconstruction or resolve uncertainty in parameters.
+
+**Question:** `helmkamp2012.3`. mathematically analyze mutation effects on the distance summaries studied by Helmkamp, Jewett and Rosenberg (2012).
 
 **Status: Partial.** The result concerns the probability that a minimum pairwise distance becomes zero because an input locus has no mismatches. The broad question about all summary methods and species-tree accuracy remains open.
 
@@ -38,20 +42,17 @@ The allocation loop uses `O(m + (N-m) log m)` rational arithmetic/comparison ste
 
 - [Manuscript](docs/paper.pdf) and [LaTeX source](docs/paper.tex).
 - [Scope and verification status](STATUS.md), [paper-to-Lean map](docs/COVERAGE.md), and [prior-work audit](docs/RESEARCH.md).
-- A concrete Lean library, independent Mathlib-only Challenge/Solution, 27 targets and 15 shared definitions, pinned dependencies, Comparator and v0.4 metadata.
+- A concrete Lean library, independent Mathlib-only Challenge/Solution, shared declarations, pinned dependencies, Comparator and v0.4 metadata.
 - Exact solver and independent verification against binomial sums, literal polynomial integrals, full allocation dynamic programming, and finite outcome enumeration.
-- A submission archive prepared for Palomar validation; no external submission has been made.
 
 ```sh
 python checks/verify.py
 python lean/scripts/sync.py
 ```
 
-Exact checks pass: 1,476 recurrence values; 405 literal integrals; 1,476 kernel bounds; 1,386 independent allocation-DP comparisons; 2,898 enumerated competitors; 475 balanced designs; seven complete Boolean laws; 50 rejected nonoptimal certificates.
+Independent checks compare the recurrence with explicit integrals and the allocation rule with dynamic programming and exhaustive competitors.
 
-**Lean is a source-reviewed, uncompiled draft.** No elaboration, kernel check, executed axiom audit, Comparator or NanoDa success is claimed. Proof libraries and Solution have no admitted proofs or custom axioms. Only Challenge contains intentional theorem placeholders.
-
-Future machine-check commands, not run here:
+Local verification commands
 
 ```sh
 cd lean
@@ -61,7 +62,7 @@ lake env lean scripts/Audit.lean
 lake env lake comparator --config=palomar/MutationCollapse/comparator.json
 ```
 
-The Palomar project is `helmkamp2012.3-mutation-collapse-design/lean`. Scientific novelty and independent human review remain outstanding.
+The Palomar project is `helmkamp2012.3-mutation-collapse-design/lean`.
 
 ## Submission archive and selection record
 

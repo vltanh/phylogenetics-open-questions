@@ -28,6 +28,9 @@ def main():
     for text in (challenge, solution):
         got = text.split('namespace QuartetDesignChallenge\n', 1)[1].split('\ntheorem', 1)[0].strip()
         assert got == body, 'independent definitions differ'
+    assert config['definition_names'] == []
+    fixed = re.findall(r'^(?:noncomputable )?(?:def|abbrev)\s+(\w+)\b', body, re.M)
+    assert fixed and len(fixed) == len(set(fixed))
     prod = '\n'.join(p.read_text() for p in sorted((ROOT/'lean/QuartetDesign').glob('*.lean')))
     for name in targets:
         assert head(prod, name) == head(challenge, name) == head(solution, name), name
@@ -58,9 +61,9 @@ def main():
                 assert z.read(ROOT.name+'/'+name) == data, name
         expected = (ROOT/'submission.zip.sha256').read_text().split()[0]
         assert hashlib.sha256((ROOT/'submission.zip').read_bytes()).hexdigest() == expected
-    print(json.dumps({'targets': len(targets), 'independent_definitions': len(config['definition_names']),
+    print(json.dumps({'targets': len(targets), 'independent_definitions': len(fixed),
                       'metadata': 'official v0.4 schema valid', 'source_admissions': 0,
-                      'archive_members_checked': len(files), 'Lean': 'not compiled'}, indent=2))
+                      'archive_members_checked': len(files), 'scope': 'source and archive'}, indent=2))
 
 
 if __name__ == '__main__':

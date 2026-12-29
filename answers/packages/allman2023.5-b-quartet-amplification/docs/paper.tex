@@ -1,6 +1,7 @@
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array}
 \usepackage[colorlinks=true,urlcolor=blue,citecolor=blue,linkcolor=blue]{hyperref}
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
@@ -8,30 +9,19 @@
 \newcommand{\Cl}{\operatorname{cl}}
 \newcommand{\B}{\mathcal B}
 \newcommand{\Q}{\mathcal Q}
-\title{Sharp seed bounds and sparse kernels for B-quartet inference}
-\author{The-Anh Vu-Le\\\small Research draft prepared with OpenAI Codex}
-\date{29 November 2026}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\one}{\mathbf 1}
+\setlength{\emergencystretch}{1.5em}
+\title{Sharp seed bounds and packed algorithms\\for B-quartet inference}
+\author{The-Anh Vu-Le}
+\date{Research draft}
 \begin{document}
 \maketitle
 \begin{abstract}
-The B-quartet inference rule propagates information about multifurcations in a
-network's tree of blobs.  For an arbitrary, possibly incompatible quartet table
-with $s$ initially labelled B-quartets, we prove that its least closure contains
-at most $\binom{s+3}{4}$ quartets.  The bound is sharp for every positive $s$.
-In particular, complete collapse of an $n$-taxon table requires at least $n-3$
-initial B-quartets, and exactly $n-3$ false B labels suffice on an otherwise
-correct binary-caterpillar table.  With pre-existing correct B labels, however,
-one erroneous $2+2$ label saturates a tree of blobs with two unresolved groups.
-We also prove that closure is supported on at
-most $4s$ taxa.  A support-restricted worklist therefore uses at most
-$16s\binom{s+3}{4}$ replacement-neighbour scans, with no compatibility promise.
-These are refinements of the published $O(n^5)$ closure algorithm, whose general
-worst-case bound is unchanged.  The accompanying Lean development supplies
-reviewed draft proofs of the finite combinatorial statements; compilation and
-kernel acceptance have not been performed in this work.
+How far can B-quartet inference propagate a sparse set of initial labels? On every fixed table of quartet splits on $n$ taxa, even an incompatible table, the largest closure of $s$ seeds has size $\binom{\min(n,s+3)}4$. Starting with all quartets on $k\ge3$ taxa reduces the extra seeds needed for complete collapse to $n-k$. The seeds can share any prescribed pair from the starting block. In contrast, one erroneous label can destroy every quartet supporting an edge between two multifurcations. We give an exact error probability in a two-group model. For computation, a packed worklist scans blocks of replacement taxa at once. A separate algorithm uses Boolean matrix products and simulates each synchronous round in at most two passes.
 \end{abstract}
 
-\section{Motivation and results}
+\section{B-quartets and inference}
 Contracting the blobs of a phylogenetic network produces its tree of blobs.
 Quartets that remain unresolved in this tree are called B-quartets.  A quartet
 can be tree-like on its induced four-taxon network while being a B-quartet in the
@@ -40,203 +30,149 @@ inference rule to recover the missing B-quartets and proved generic
 identifiability under the network multispecies coalescent \cite{ABMR23}.
 Their subsequent TINNiK paper gives a worklist implementation taking
 $O(n^5)$ time even when empirical quartet labels are incompatible
-\cite{ABMR24}.  Thus the $O(n^5)$ objective in catalogue question
-\texttt{allman2023.5} already has a published implementation.
+\cite{ABMR24}.
 
-The remaining computational question addressed here is how much closure can
-grow from a sparse set of initial B labels.  This also quantifies an important
-form of error amplification: treating an erroneous resolved quartet as a
-B-quartet can initiate further changes.  All counts below distinguish the
-\emph{total initial B count} from the number of erroneous labels.
+The question in \texttt{allman2023.5} concerns the repeated inference step. We analyze that step on a table after the initial classifications. Estimating quartet counts and testing for an initial classification are separate costs. The table need not arise from a common tree or network.
 
-\begin{theorem}[Sharp output bound]\label{thm:main}
-Let $U$ have $n$ taxa, let $T$ be any table of quartet cherries, and let
-$S\subseteq\binom{U}{4}$ have $s$ members.  Its B-rule closure satisfies
+For a set $U$ of $n$ taxa write $\Q(U)=\binom U4$. Let $T(q)$ record the cherries of a quartet $q$. For a split $ab\mid cd$ they are $\{a,b\},\{c,d\}$. Some results allow arbitrary sets $T(q)$. Others require only the \emph{matching condition} that no taxon has two different partners in the same row. B rows take precedence over their stored cherries. Call the initial B rows \emph{seeds}, denoted $S\subseteq\Q(U)$, and put $s=|S|$.
+
+Write $F_i=F\setminus\{i\}$ for a five-set $F\subseteq U$. If $F_a,F_b$ are B for distinct $a,b\in F$, declare all of $\Q(F)$ B provided
+\begin{equation}\label{eq:rule}
+ \text{some }c\in F\setminus\{a,b\}\text{ satisfies }
+ F_c\text{ is B}\quad\text{or}\quad\{a,b\}\notin T(F_c).
+\end{equation}
+This is the operational rule in step 3 of the B-quartet algorithm in \cite{ABMR24}. The underlying network theorem uses an induced four-taxon witness \cite[Theorem 2]{ABMR23}. Here a B witness may be any row already declared B, including an inferred row. A family is closed if it contains all conclusions of this rule for premises it contains. Define $\Cl_T(S)$ as the intersection of all closed extensions of $S$ in $\Q(U)$.
+
+\begin{lemma}[Least closure]\label{lem:least}
+$\Cl_T(S)$ is the least closed family containing $S$. The operator is increasing in $S$ and idempotent.
+\end{lemma}
+\begin{proof}
+The universe $\Q(U)$ is closed. Premises in an intersection hold in every family in it. A B witness belongs to each family, and the other alternative in (\ref{eq:rule}) uses a fixed table. The conclusion holds in each family. Taking intersections gives leastness, enlarging the seed family restricts the extensions, and a closed family is its own least extension.
+\end{proof}
+
+\section{Bounds for arbitrary tables}
+A weighted block is a set $V$ with positive integral weight $w$. Start from one block $(q,1)$ per seed. Merge blocks $(V,w),(W,z)$ whenever $|V\cap W|\ge3$, replacing them by $(V\cup W,w+z)$. Identical weighted blocks may be identified. Call the result stable if no merger is possible.
+
+\begin{lemma}[Envelope]\label{lem:envelope}
+Merging terminates. The final blocks cover the seeds, have total weight at most $s$ and satisfy $|V|\le w+3$.
+\end{lemma}
+\begin{proof}
+A merger reduces the number of blocks, preserves coverage and cannot increase the total weight. The initial size bound is equality and
 \[
- |\Cl_T(S)|\leq
- \min\left\{\binom n4,\binom{s+3}{4}\right\}.
+ |V\cup W|\le (w+3)+(z+3)-3=w+z+3.
 \]
-For every $s\geq1$, the second bound is attained on $n=s+3$ taxa by the quartet
-table of a binary caterpillar.  For every $n\geq4$, the least number of initial
-B-quartets needed to make the entire table B is exactly $n-3$, when minimizing
-over seed sets on that caterpillar table.  The lower bound holds for every
-quartet table.
+\end{proof}
+
+\begin{lemma}[The shell]\label{lem:shell}
+The shell $E=\bigcup_{(V,w)}\Q(V)$ of a stable family is closed under every table. If $|V|\le w+3$, the shell size is at most $f(\sum w)$ for $f(t)=\binom{t+3}4$. This function is strictly increasing and superadditive on nonnegative integers.
+\end{lemma}
+\begin{proof}
+Premises $F_a,F_b$ meet in three taxa. Any blocks containing them must coincide by stability, so a block contains $F$ and hence every conclusion. Pascal's identity gives $f(0)=0$ and $f(t+1)-f(t)=\binom{t+3}3>0$. Since these differences are nondecreasing, summing them gives $f(u+v)-f(u)\ge f(v)$. Thus $|E|\le\sum\binom{|V|}4\le\sum f(w)\le f(\sum w)$.
+\end{proof}
+
+\begin{theorem}[Output and support]\label{thm:bound}
+Put $A=\bigcup_{q\in S}q$ and $a=|A|$. Then
+\[
+ \Cl_T(S)\subseteq\Q(A),\qquad a\le\min(n,4s),\qquad
+ |\Cl_T(S)|\le\min\bigg\{\binom n4,\binom{s+3}4\bigg\}.
+\]
+For $n\ge4$ complete collapse $\Cl_T(S)=\Q(U)$ requires $s\ge n-3$.
 \end{theorem}
+\begin{proof}
+Apply Lemmas~\ref{lem:envelope} and~\ref{lem:shell}, then leastness from Lemma~\ref{lem:least}. The single block $A$ gives support containment by the same shell argument. Summing the seed sizes gives $4s$. The universe bound is immediate and complete collapse implies $f(n-3)\le f(s)$.
+\end{proof}
 
-On binary-tree truth every initial B label is false.  The sharp construction
-changes just $n-3$ of the $\binom n4$ correct labels, a fraction
-$24/(n(n-1)(n-2))$, and closure makes all labels B.  This threshold concerns
-\emph{total seeds}.  It is not a lower bound on the number of false labels in a
-network already having many correct B-quartets.
+\section{Fans and caterpillars}
 
-\begin{theorem}[Support kernel and scan bound]\label{thm:kernel}
-Let $A=\bigcup_{q\in S}q$, so $a=|A|\leq\min(n,4s)$.  No B-rule derivation
-from $S$ produces a quartet outside $\binom A4$.  The ordinary no-repeat
-worklist can consequently be restricted to $A$.  If its final closure has $b$
-quartets, it scans at most $4ab$ replacement neighbours.  In particular,
-\[
- 4ab\leq16s\binom{s+3}{4}.
-\]
-With random access to the quartet table this is $O(s^5)$ time in the sparse-seed
-parameter, up to constant-time table access and constant-size set operations.
+\begin{lemma}[Matching tables]\label{lem:valid}
+The matching condition holds for any table whose cherries on each row are among the parts of a single split. It holds for the ordered table on integers in which a pair is a cherry precisely if its elements are the two lowest or two highest elements of the row.
+\end{lemma}
+\begin{proof}
+Distinct cherries of a split are disjoint. In the ordered table, competing lower pairs or competing upper pairs would give opposite strict inequalities between the partners. A lower and an upper pair sharing one element would put that element on both sides of the remaining taxon in the strict order.
+\end{proof}
+
+Fix an anchor triple $H=\{a,b,c\}\subseteq U$. Its fan consists of $H\cup\{x\}$ for $x\in U\setminus H$. Write $L_m$ for layers of quartet families such that $L_{m+1}$ contains all rule conclusions from $L_m$.
+
+\begin{lemma}[Witnessed fan]\label{lem:fan}
+Suppose $L_0$ contains the fan. For every distinct $x,y\notin H$ in $U$ assume that $p=\{a,c,x,y\}$ belongs to $L_0$ or that $\{x,y\}\notin T(p)$. Then every quartet $q$ lies in $L_{k-1}$ for $k=|q\setminus H|$. In particular any closed family with these properties is complete.
+\end{lemma}
+\begin{proof}
+One outside taxon gives a seed. For two outside taxa $x,y$, use the two fan rows on $H\cup\{x,y\}$. Deleting $b$ gives the specified witness, so every quartet there is in $L_1$. This step needs only those two rows and their witness. For $k\ge3$, add a missing anchor to $q$. Deleting each of three outside taxa gives a quartet with $k-1$ outside taxa, hence a member of $L_{k-2}$ by induction. They supply two premises and a B witness. For a closed family use constant layers.
+\end{proof}
+
+A binary caterpillar with taxa $0,\ldots,n-1$ ordered along its spine has the ordered table. On four increasing taxa $i<j<k<\ell$, the middle spine segment separates $ij$ from $k\ell$.
+
+\begin{theorem}[Caterpillar attainment]\label{thm:fan}
+For $n\ge4$ the fan on $\{0,1,n-1\}$ closes to all quartets of the ordered table. Its size $n-3$ is minimal. Every $s>0$ attains the shifted binomial bound at $n=s+3$.
 \end{theorem}
-
-If the complete input table is read first, $O(n^4)$ input cost remains.  Obtaining
-quartet counts from gene trees is a separate cost.  The kernel is useful when
-the total initial B count is small; a correctly detected large blob may already
-give a dense seed family.  Neither a general $O(n^4)$ closure algorithm nor a
-statistical noise guarantee is asserted here.
-
-\section{The rule and its least closure}
-For a resolved quartet $q$, $T(q)$ contains its two cherries, each a two-element
-subset of $q$.  The proof also permits an arbitrary set-valued $T$: no tree,
-network, or consistency assumption is used in the upper bound.
-
-Let $F\subseteq U$ have five taxa.  If $a,b\in F$ are distinct and
-$F\setminus\{a\},F\setminus\{b\}$ are known B-quartets, the rule activates
-all four-subsets of $F$ whenever some $c\in F\setminus\{a,b\}$ satisfies
-\[
- F\setminus\{c\}\text{ is B},\qquad\text{or}\qquad
- \{a,b\}\notin T(F\setminus\{c\}).                 \tag{1}
-\]
-This is the B-quartet rule of \cite[Theorem 2]{ABMR23}, in the form implemented
-in \cite[Theorem 2 and B-quartet Inference Algorithm]{ABMR24}.  Once a quartet
-is B, its old resolved label is irrelevant.
-
-A family is closed when it contains every output of (1).  The intersection of
-all closed families containing $S$, restricted to $\binom U4$, is
-$\Cl_T(S)$.  Intersections are closed: if the premises belong to the
-intersection, they belong to every family in it; the cut-table alternative in
-(1) is fixed.  Thus this definition is the least closed extension.  Equivalently,
-repeated legal applications terminate at this family, independently of their
-order, because there are only $\binom n4$ possible additions.  This is a closure
-of the inference rule, not a claim that arbitrary empirical labels have an
-underlying phylogenetic network.
-
-\section{A finite envelope for all derivations}
-A weighted block is a pair $(V,w)$ with $V\subseteq U$ and $w\geq1$.
-Initially use one block $(q,1)$ for each seed $q\in S$.  Whenever two blocks
-$(V,w)$ and $(W,z)$ have $|V\cap W|\geq3$, replace them by
-$(V\cup W,w+z)$.  Stop when distinct blocks intersect in at most two taxa.
-This construction deliberately permits more mergers than the B-rule itself.
-
-\begin{lemma}\label{lem:envelope}
-The merger process terminates.  Every terminal block satisfies
-$|V|\leq w+3$; the sum of block weights is at most $s$; and every seed is
-contained in a terminal block.
-\end{lemma}
 \begin{proof}
-A merge reduces the number of blocks.  Initially $|q|=4=1+3$.
-The invariant follows from
-\[
- |V\cup W|=|V|+|W|-|V\cap W|
- \leq(w+3)+(z+3)-3=w+z+3.
-\]
-The weights add and support only grows.  The Lean representation uses a finite
-set of weighted blocks; if two identical weighted blocks coincide, one copy is
-retained.  This can only reduce total weight and does not affect coverage.
-Termination and coverage are proved for this representation, rather than
-assumed as a certificate.
+The endpoints $0,n-1$ flank the outside taxa $x,y$. Hence $xy$ is never a cherry in the quartet on those endpoints and $x,y$. Apply Lemma~\ref{lem:fan} to the closed extension of Lemma~\ref{lem:least}. Different outside taxa give different seeds, and Theorem~\ref{thm:bound} gives minimality. Substituting $n=s+3$ proves attainment.
 \end{proof}
 
-For a terminal family $\mathcal V$, put
-$E=\bigcup_{(V,w)\in\mathcal V}\binom V4$.
+\section{Optimal seeds for a fixed resolution table}
 
-\begin{lemma}\label{lem:domination}
-The envelope $E$ is closed under every B-rule table $T$.
+Let $X\subseteq U$ have at least three taxa. Suppose $\Q(X)$ is already B. Fix distinct $a,c,d\in X$ and take $y\in U\setminus X$. The following selection uses the matching condition and only rows involving $y$.
+
+On $V=X\setminus\{a\}$ put an arc $u\to v$ for $u\ne v$ when $\{y,v\}\notin T(\{a,y,u,v\})$. Each unordered pair has at least one orientation. Starting at $c$, compare the current taxon $u$ with each rival $v$ once in a list beginning with $d$. Keep $u$ if $u\to v$ and replace it by $v$ otherwise. Denote the final taxon by $b$.
+
+\begin{lemma}[Selection]\label{lem:pick}
+The selected taxon is in the list including its start. If a property propagates along the arcs and holds at $b$, then it holds at every taxon compared and at $c$.
 \end{lemma}
 \begin{proof}
-The two B-premises in (1) intersect in three taxa.  If they lie in terminal
-blocks $V,W$, then $|V\cap W|\geq3$.  Terminality forces $V=W$.
-Their union is the entire five-set $F$, so $F\subseteq V$.  Every output is
-therefore in $\binom V4$.  The witness in (1) is unnecessary for this upper
-envelope argument.  Since every seed is covered, leastness gives
-$\Cl_T(S)\subseteq E$.
+At every comparison the retained taxon reaches both participants. In particular, if $u$ is replaced, then $yv$ is a cherry and $yu$ cannot be one, giving $v\to u$. Ties with the same taxon have no effect. Trace the choices backwards to propagate the property.
 \end{proof}
 
-\begin{lemma}\label{lem:superadd}
-For $f(t)=\binom{t+3}{4}$ and integers $s,t\geq0$,
-$f(s)+f(t)\leq f(s+t)$.  Also $f(t+1)>f(t)$.
+\begin{lemma}[Extending a full block]\label{lem:attach}
+One seed is sufficient to force $\Q(X\cup\{y\})$ in a closed extension of $\Q(X)$. Use $yacb$ if $b\ne c$ and $yacd$ otherwise, writing a string of taxa for their unordered quartet.
 \end{lemma}
 \begin{proof}
-We have $f(0)=0$ and
-$f(t+1)-f(t)=\binom{t+3}{3}>0$ by Pascal's identity.  Induction on $t$ proves
-superadditivity, since
-$\binom{t+3}{3}\leq\binom{s+t+3}{3}$.
+Write $P(u)$ for $u=c$ or $yacu$ is B. The seed gives $P(b)$ and a starting partner $z\ne c$ with $yacz$ B. Suppose $P(u)$ and $u\to v$. If $u=c$, take $k=z$, otherwise take $k=c$. We have $yaku$ B. If $v=c$ or $v=k$ we already have $P(v)$. Otherwise $vaku$ is B from the old block. Apply the two-row step in Lemma~\ref{lem:fan} to $yaku,vaku$, witnessed by $yauv$ in which $yv$ is not a cherry. This gives $yacv$. Lemma~\ref{lem:pick} therefore yields $P(v)$ on all of $V$. The fan on $\{a,y,c\}$ has every required witness in $\Q(X)$. It forces all quartets by Lemma~\ref{lem:fan}.
 \end{proof}
 
-For terminal weights $w_1,\ldots,w_r$, the preceding lemmas give
+\begin{lemma}[Seed construction]\label{lem:basis}
+For a full starting block $X$, distinct $a,c,d\in X$ and a list of distinct outside taxa, successive selection produces at most one new seed per added taxon. Each seed contains the prescribed pair $a,c$, and these seeds force every quartet on the enlarged set for any matching table.
+\end{lemma}
+\begin{proof}
+Use $c$ as the start and $d$ as the first rival at every stage. Keep the previous taxa in the comparison list. By Lemma~\ref{lem:pick} the winner is among them, so the seed is valid and contains both anchors. Apply Lemma~\ref{lem:attach} and induct on the remaining list.
+\end{proof}
+
+Designing the seeds starting at $k=|X|$ and ending at $n$ uses $\sum_{j=k}^{n-1}(j-2)$ table queries. With a three-taxon start this is $\binom{n-2}{2}$. This cost concerns the construction of a seed family, independently of computing its closure.
+
+\begin{theorem}[Additional seeds]\label{thm:extra}
+For arbitrary $T$, $k=|X|\ge3$ and any $m$ extra seeds $S$,
 \[
- |\Cl_T(S)|\leq |E|
- \leq\sum_i\binom{|V_i|}{4}
- \leq\sum_i f(w_i)
- \leq f\left(\sum_iw_i\right)\leq f(s).
+ |\Cl_T(\Q(X)\cup S)|\le \binom{k+m}4 .
 \]
-The universe bound $|\Cl_T(S)|\leq\binom n4$ is immediate.  If the entire
-table becomes B and $n\geq4$, then $f(n-3)\leq f(s)$, so strict increase yields
-$s\geq n-3$.  This proves the upper and lower parts of Theorem~\ref{thm:main}.
-
-\section{Sharpness on an ordinary binary tree}
-Label the leaves of a binary caterpillar $0,1,\ldots,n-1$ in their order along
-its spine; the two leaves at each end form the end cherries.  On any four
-ordered leaves $i<j<k<\ell$ its displayed quartet is $ij\mid k\ell$.
-This ordered quartet table is the concrete encoding used in Lean.  Every entry
-is resolved, so its true B set is empty.
-
-Set $A=\{0,1,n-1\}$ and seed precisely
-\[
- S=\{A\cup\{x\}:x\in\{2,\ldots,n-2\}\}.         \tag{2}
-\]
-These are $n-3$ distinct quartets.  All remaining entries retain their correct
-caterpillar resolutions.
-
-\begin{lemma}[Fan saturation]\label{lem:fan}
-The seed family (2) closes to $\binom{\{0,\ldots,n-1\}}4$.
-\end{lemma}
+Complete collapse requires $m\ge n-k$.
+\end{theorem}
 \begin{proof}
-For different $x,y\notin A$, the quartet $\{0,n-1,x,y\}$ does not have
-cherry $xy$: its two extreme leaves are on opposite sides.  On
-$F=A\cup\{x,y\}$ the two seeds obtained by deleting $x$ and $y$ therefore
-fire rule (1), using the quartet obtained by deleting $1$ as witness.  Thus
-every quartet with at most two taxa outside $A$ is B.
-
-Take a quartet $q$ with three taxa outside $A$ and add a missing anchor
-$a\in A\setminus q$.  The resulting five-set has three B-quartets obtained
-by deleting one of the three non-anchor taxa.  Two are premises and the third
-is a B witness in (1), so $q$ is inferred.  Finally, for a quartet with four
-taxa outside $A$, add any anchor.  Deleting a non-anchor now gives a B-quartet
-from the preceding case; three such deletions suffice.  Every quartet is B.
+For $k=3$ use Theorem~\ref{thm:bound} since the initial block contains no quartet. For $k>3$ add $(X,k-3)$ to the unit blocks of $S$. The merger argument in Lemma~\ref{lem:envelope} applies because the size invariant holds initially. Lemmas~\ref{lem:shell} and~\ref{lem:least} bound the closure by $f(k-3+m)$. For $m<n-k$ this is strictly less than $\binom n4$.
 \end{proof}
 
-This proof uses at most three synchronous inference rounds after initialization.
-The Lean proof organizes the same cases by induction on $|q\setminus A|$;
-the round count is an immediate reading of these cases, rather than a separate
-formal theorem about an execution trace.  It proves the exact least seed count
-and supplies attainment of the output bound with $n=s+3$ for every $s>0$.
+\begin{theorem}[Minimum at fixed table]\label{thm:min}
+For every matching table the minimum additional seed count is $n-k$, even when all extra seeds must contain the same prescribed pair in $X$. In particular the minimum total count is $n-3$ when $n\ge3$.
+\end{theorem}
+\begin{proof}
+Choose any third taxon of $X$ and list all outside taxa. Lemma~\ref{lem:basis} gives an extension with at most $n-k$ seeds. They force the least closure of Lemma~\ref{lem:least}. Theorem~\ref{thm:extra} gives the reverse bound. Take $k=3$ for the final assertion.
+\end{proof}
 
-\section{The sparse worklist and practical limits}
-Let $A$ be the initial taxon support.  Both B-premises of a rule lie within $A$,
-and their union is its five-set, so every output also lies within $A$.
-This proves support locality directly; it also follows by using the single
-block $A$ in Lemma~\ref{lem:domination}.  Since each initial quartet has four
-taxa, $|A|\leq4s$.
+\begin{theorem}[Sharp amplification at every budget]\label{thm:max}
+For every matching table and $0\le m\le|\Q(U)\setminus\Q(X)|$,
+\[
+ \max_{\substack{S\subseteq\Q(U)\setminus\Q(X)\\ |S|=m}}
+    |\Cl_T(\Q(X)\cup S)|=\binom{\min(n,k+m)}4 .
+\]
+For any $n$ and $0\le s\le\binom n4$ the maximum closure of $s$ total seeds is $\binom{\min(n,s+3)}4$.
+\end{theorem}
+\begin{proof}
+Use Theorem~\ref{thm:extra} and the universe bound in Theorem~\ref{thm:bound}. Choose $Y\supseteq X$ of size $\min(n,k+m)$. The restricted table is matching, so Theorem~\ref{thm:min} gives at most $m$ additional seeds that fill $Y$. Pad them to size $m$ with unused rows. The restriction of the global closure to $Y$ obeys every rule there. By Lemma~\ref{lem:least} it contains all of $\Q(Y)$. For the total-seed result use $k=3$, or the empty quartet universe if $n<3$.
+\end{proof}
 
-The supplied Python implementation queues each newly inserted B-quartet once.
-For a dequeued quartet $q$, it considers its neighbours
-$(q\setminus\{x\})\cup\{y\}$ for $x\in q$ and $y\in A\setminus q$.
-If a neighbour is B, it inspects the other three quartets on their five-set
-and applies (1).  Every eligible B pair is inspected when the later member is
-processed.  Termination therefore gives the least closure.  There are at most
-$4a$ scans for each of the $b$ queue entries, proving Theorem~\ref{thm:kernel}.
-At most three quartet-table lookups are needed per inspected pair; the
-implementation caches them.  Space for B labels is $O(b)$, with at most
-$\binom a4$ cached quartet rows.
+On a binary tree the true B family is empty. For $n\ge4$ the least fraction of false B labels forcing complete collapse is therefore $24/(n(n-1)(n-2))$. Correct B labels can change this conclusion.
 
-The number $s$ includes correct seeds.  The following uniform result shows why
-no comparable lower bound on \emph{false} seeds follows for a network with
-existing correct B-quartets.
+\section{Error propagation across a cut edge}
 
-\begin{theorem}[One false seed with two unresolved groups]\label{thm:oneerror}
+\begin{theorem}[One false seed with two unresolved groups]\label{thm:one}
 Let $U=L\sqcup R$ with $|L|=\ell\geq2$ and $|R|=r\geq2$.  Let $S_0$ be the
 true B set of the tree with two internal vertices joined by an edge, with
 leaf sets $L,R$ attached to the respective vertices.  Thus
@@ -248,86 +184,170 @@ For any quartet table $T$ and any quartet $q_0$ with two taxa in each part,
  q_0\notin S_0,\qquad \Cl_T(S_0\cup\{q_0\})=\tbinom U4.
 \]
 The total number of false output labels is
-$\binom\ell2\binom r2$, including the initial erroneous label; the number
+$\binom\ell2\binom r2$, including the initial erroneous label. The number
 newly inferred is one less.
 \end{theorem}
 \begin{proof}
+Work in the closure of Lemma~\ref{lem:least}.
 Fix a right pair $\{d,e\}\subseteq R$ and suppose
 $\{a,b,d,e\}$ is B.  For a distinct third left taxon $c$, the five-set
 $\{a,b,c,d,e\}$ has two true B-quartets obtained by deleting $d$ or $e$.
 The known quartet obtained by deleting $c$ is a third B witness.  Rule (1)
-therefore infers $\{a,c,d,e\}$.  This replaces one member of the left pair;
-if the replacement leaves the pair unchanged, no rule application is needed.
+therefore infers $\{a,c,d,e\}$.  This replaces one member of the left pair. If the replacement leaves the pair unchanged, no rule application is needed.
 Any two pairs in $L$ are connected by at most two such replacements.  Hence
 all left pairs become B with the original right pair.  The symmetric argument
 then replaces the right pair arbitrarily.  This reasoning also covers groups
-of size two, whose sole pair needs no change.  All $2+2$ quartets are now B,
-and every other quartet was already in $S_0$.  Choosing a left pair and a right
+of size two, whose sole pair needs no change.  All $2+2$ quartets are B,
+and every other quartet belongs to $S_0$.  Choosing a left pair and a right
 pair is a bijection onto the false quartets, giving the stated count.
 \end{proof}
 
-For $\ell,r\geq3$ both internal vertices are multifurcations, so this is a
-warning about error propagation in the presence of true unresolved structure.
-For example $\ell=r=3,4,5,6$ gives $9,36,100,225$ total false labels; the
-newly inferred counts are $8,35,99,224$.  The independent checks cover every
-pair of sizes $2\leq\ell,r\leq6$.  The uniform proof uses only the third-B
-alternative of the rule and is independent of resolved quartet labels.
+For $E=\Q(U)\setminus S_0$ suppose the table gives the split of the edge on each row of $E$. Include all true B labels and independently declare each $q\in E$ to be B in error with probability $p_q$.
 
-\section{Formal scope, checks, and reproducibility}
-The definitions use finite taxon sets, arbitrary fixed cherry tables, and the
-literal five-taxon rule.  The library constructs a terminal envelope by
-induction on its number of blocks.  No network-realizability, probabilistic,
-or algorithm-correctness hypothesis is imported into the cardinal bounds.
-The caterpillar is encoded by its ordered quartet table, not by a separately
-formalized graph-to-quartet extraction routine.  This table is the standard
-quartet description of the binary caterpillar given in Section~4.
+\begin{theorem}[Exact collapse probability]\label{thm:noise}
+The true family $S_0$ is closed, and complete collapse occurs exactly when at least one row of $E$ is declared B. The probability is
+\[
+ 1-\prod_{q\in E}(1-p_q),
+ \qquad\text{or}\qquad 1-(1-p)^{\binom{\ell}2\binom r2}
+\]
+for common error probability $p$ in the second expression.
+\end{theorem}
+\begin{proof}
+A five-set containing a resolved row has a $3+2$ division. The only B rows of $S_0$ on it are obtained by deleting a taxon on the smaller side. Those two taxa remain a cherry in every other row, so the rule cannot add a resolved row. Lemma~\ref{lem:least} gives no change without errors. With an error apply Theorem~\ref{thm:one} and monotonicity. For $S\subseteq E$ the error pattern weight is $\prod_{q\in S}p_q\prod_{q\in E\setminus S}(1-p_q)$. Expanding $\prod_{q\in E}(p_q+1-p_q)$ shows normalization. Subtract the weight of the empty pattern and use the resolved count.
+\end{proof}
 
-\begin{center}\small
-\begin{tabular}{>{\raggedright\arraybackslash}p{0.31\linewidth}>{\raggedright\arraybackslash}p{0.61\linewidth}}
-\toprule
-Statement & Lean declarations in \texttt{BlobAmplification} \\
-\midrule
-Least rule closure & \texttt{closure\_closed}, \texttt{closure\_least},
- \texttt{closure\_idempotent} \\
-Lemma~\ref{lem:envelope} & \texttt{mergeAt\_good}, \texttt{mergeAt\_mass\_le},
- \texttt{mergeAt\_card\_lt}, \texttt{stable\_envelope\_exists} \\
-Lemmas~\ref{lem:domination}--\ref{lem:superadd} &
- \texttt{stable\_shell\_closed}, \texttt{amplification\_superadd},
- \texttt{amplification\_lt\_succ}, \texttt{shell\_card\_bound} \\
-Theorem~\ref{thm:main} & \texttt{closure\_card\_bound},
- \texttt{complete\_collapse\_requires\_seeds},
- \texttt{caterpillar\_minimum}, \texttt{output\_bound\_attained} \\
-Lemma~\ref{lem:fan} & \texttt{fan\_two}, \texttt{fan\_forces},
- \texttt{ordered\_endpoints\_separate}, \texttt{caterpillar\_fan\_full} \\
-Theorem~\ref{thm:oneerror} & \texttt{replace\_left}, \texttt{all\_left\_pairs},
- \texttt{two\_two\_not\_seed}, \texttt{one\_false\_seed\_collapse} \\
-Theorem~\ref{thm:kernel} & \texttt{support\_locality},
- \texttt{activeTaxa\_card\_bound}, \texttt{sparse\_scan\_bound} \\
-\bottomrule
-\end{tabular}
-\end{center}
-The formal scan bound applies to a non-repeating set of processed closure
-quartets.  The queue implementation's correspondence to that set is proved in
-the preceding paragraph and checked independently; the Python program is not
-compiled from Lean.  The three-round execution bound is not a separate Lean
-theorem.  Theorem~\ref{thm:oneerror} has a uniform formal saturation proof;
-its elementary $2+2$ counting corollary is not separately formalized.
+The model treats the error indicators as independent and the true B labels as known. A sample of shared gene trees can create dependence between test decisions. The deterministic event criterion still applies under the stated label assumptions.
 
-Lean and Mathlib are pinned to \texttt{v4.37.0-rc1}.  The eight independent
-Palomar statement pairs use identical shared definitions.  The
-proof library and Solution contain no admissions; the Challenge has eight
-intentional placeholders.  \emph{These are reviewed draft proof sources:
-no Lean build, kernel check, Comparator run, or NanoDa check was performed.}
-The bundle includes commands for those future checks.  No external submission
-or human endorsement is claimed.
+\paragraph{Multiple branches at each endpoint.}
+Consider an edge of the tree of blobs. Partition the taxa into its disjoint sides $L,R$, and within each side use a label $g$ to distinguish the incident branches other than the edge itself. For example, taxa reached through the same branch at the left endpoint have the same left label. Write
+\[
+ P_X=\{\{a,b\}\subseteq X:g(a)\ne g(b)\},\qquad
+ E_g=\{p\cup q:p\in P_L,\ q\in P_R\}.
+\]
+The rows of $E_g$ have the two endpoints of the edge as their branching vertices. Rows with three taxa in different branches on one side and the fourth on the other side are unresolved at that endpoint.
 
-The standard-library Python checks passed all $4^5=1,024$ five-taxon labelled
-tables, all $2^{15}=32,768$ seed families on the six-taxon caterpillar, 360
-arbitrary tables on seven to nine taxa, and the sharp constructions for
-$4\leq n\leq16$.  They compare an independent simultaneous five-set algorithm
-with the support-restricted queue and check the envelope and cardinal bounds.
-These finite checks support the implementations; the uniform result rests on
-the proofs above.
+\begin{theorem}[Loss of a bridge]\label{thm:edge}
+Suppose each side meets at least three branches. Any closed family containing the indicated unresolved rows and one row of $E_g$ contains all of $E_g$. Thus adding such a row to seeds that include the indicated unresolved rows and exclude $E_g$ gives at least $|P_L|\,|P_R|$ output rows outside the initial family, including the error. The table is arbitrary.
+\end{theorem}
+\begin{proof}
+Start from $abde$ across the edge. With $a,b,c$ in distinct left branches, the rows $abcd,abce$ are available. The two-row argument in Lemma~\ref{lem:fan} with B witness $abde$ gives $acde$. To substitute a different representative in the same branch as $b$, first substitute a representative of a third branch and then the desired one. For a target pair $x,y$, keep one original representative in a different branch from $x$ while introducing $x$. Then keep $x$ and introduce $y$. Repeat on the right. Apply this to the least closure of Lemma~\ref{lem:least}. Intersecting a crossing row with $L,R$ recovers its defining pairs, so the number of distinct rows is the product.
+\end{proof}
+
+\section{A worklist with packed replacement tests}
+
+Take blocks $C\subseteq A$ with union $A$, and write $h$ for their number.
+In a family $B$ of known rows, process a row $q\in B$ by trying replacements
+\[
+ q_v(y)=(q\setminus\{v\})\cup\{y\},\qquad v\in q,\qquad y\in C\setminus q.
+\]
+A probe chooses $x\in q$ and a block $C$. It checks all its slots $y$ in parallel.
+The intended premises are $q$ and $q_x(y)$.
+Use a live mask $J$ for the slots of $C\setminus q$ and bits
+\[
+ R_v[y]=\one\{q_v(y)\in B\},\qquad
+ K_v[y]=\one\{\{x,y\}\notin T(q_v(y))\}.
+\]
+
+\begin{lemma}[Word test]\label{lem:word}
+For $z\in q\setminus\{x\}$ the mask
+\[
+ J\ \land\ R_x\ \land\
+ \bigg(\bigvee_{v\in q\setminus\{x\}}(R_v\lor K_v)\bigg)
+ \ \land\ \neg R_z
+\]
+reports precisely the live slots $y$ for which the intended premises and a witness hold and the output $q_z(y)$ is missing.
+\end{lemma}
+\begin{proof}
+Extract the bit at $y$. The second factor tests the other premise. The disjunction tests the B and cherry alternatives at each possible witness. The last factor excludes known outputs. The live factor masks the old taxa and padding.
+\end{proof}
+
+Use the same snapshot of $B$ throughout the scan of $q$. Collect the reported rows, take their union with $B$ and mark $q$ processed.
+
+\begin{lemma}[Effect of a scan]\label{lem:scan}
+Every reported row is new to $B$ and is forced in every closed extension of $B$. Suppose $B\subseteq\Q(A)$ and a rule already applies with $q$ as one of the two premises. All its conclusions are known at the end of the scan.
+\end{lemma}
+\begin{proof}
+The report for $y,x,z$ excludes membership in $B$ and supplies the rule on $q\cup\{y\}$, so any closed extension contains $q_z(y)$. Conversely write the five-set as $F$ and the two premises as $q=F_y,F_x$. Since $y\in F_x$, some block contains $y$. Every missing row on $F$ equals $q_z(y)$ for some $z\in q\setminus\{x\}$ and satisfies the report conditions in that block.
+\end{proof}
+
+Start with $S$ known and no processed rows. Choose any known unprocessed row at each step until none remains. Count reports separately for each $x,z$, taking the union over blocks for fixed $x,z$. For disjoint blocks this is the number of set output bits, since $y$ can be recovered from the output and $q$.
+
+\begin{theorem}[Worklist traces]\label{thm:trace}
+Every completed trace yields $\Cl_T(S)$, with every row processed. For $b=|\Cl_T(S)|$ the trace uses $4hb$ probes and at most $12(b-s)$ reports.
+\end{theorem}
+\begin{proof}
+By Lemmas~\ref{lem:least} and~\ref{lem:scan}, the known family stays between $S$ and the closure, so it lies in $\Q(A)$ by Theorem~\ref{thm:bound}. Whenever all B rows used by a rule are processed, its conclusions are known. Indeed, the last of the required B rows to be processed can serve as a premise in Lemma~\ref{lem:scan}. If that last row served as a B witness, exchange it with a premise. The other required B rows are already known. Thus at exhaustion the known family is closed, giving equality by leastness. Each step processes a distinct row and spends $4h$ probes. Each reported row joins the known family at that step and can be charged at most once per ordered choice $x,z$, hence at most twelve times. Summing gives the bounds.
+\end{proof}
+
+\begin{theorem}[Finite scheduler]\label{thm:solve}
+Fix a list covering $\Q(A)$. The algorithm that chooses the first pending row on this list and stops on exhaustion or after $\binom a4$ steps computes $\Cl_T(S)$. It uses
+\[
+ 4hb\ \le\ 4h\min\left\{\binom n4,\binom{s+3}4\right\}
+\]
+probes. With singleton blocks the count is at most $16s\binom{s+3}4$. This last bound applies to scanning any subfamily of the closure once on all active taxa.
+\end{theorem}
+\begin{proof}
+Each step adds one processed row. Lemma~\ref{lem:scan} preserves containment in the least closed extension of Lemma~\ref{lem:least}, which lies in $\Q(A)$ by Theorem~\ref{thm:bound}. Thus the list covers all pending rows and the step limit suffices. The invariant that all rules with processed B inputs have known conclusions holds initially and is preserved by the last-premise argument using Lemma~\ref{lem:scan}. At termination this gives closedness and hence equality. Each processed row costs $4h$ probes. Apply Theorem~\ref{thm:bound} to $b$ and to $a$ when $h=a$.
+\end{proof}
+
+\paragraph{Running time.}
+Consider a word RAM with $w=\Theta(\log n)$ bits per word, large enough for quartet addresses, and constant-time bit operations including locating a set bit. Given a seed list, active indices and random access to the table, partition $A$ into $h=\lceil a/w\rceil$ blocks. Index the dynamic masks $R_v$ by the remaining triple and the static masks $K_v$ by that triple with a distinguished member $x$. Only $v\ne x$ needs a static mask. Each quartet sets a constant number of bits in these arrays. Initialization takes $O(a^4)$ time and space. The live mask can be obtained by clearing positions of $q$ in a block mask.
+
+Use a queue of known unprocessed rows. Each probe takes constant time plus the number of reported bits. Record reports until the scan finishes, then insert distinct new rows, updating their four incidences. A membership bit per quartet suffices to suppress duplicates during insertion. The trace bound gives
+\[
+ O\big(a^4+b\lceil a/w\rceil\big)
+   = O\big(s^4+s^5/w\big)
+\]
+time for nonempty seeds under this input convention. Empty seeds have empty closure.
+Reading a full table and assigning indices costs $O(n^4)$ time. The overall bound is $O(n^4+n^5/w)$, which is $o(n^5)$ in this model.
+
+\section{Closure by common neighbors}
+
+Let $R(B)$ be $B$ together with the conclusions of every rule whose premises and witness hold in $B$, evaluated simultaneously.
+
+\begin{lemma}[Ordinary rounds]\label{lem:round}
+The fixed points of $R$ are the closed families. For every $m$,
+$S\subseteq R^m(S)\subseteq\Cl_T(S)$, with equality on the right by $m=b-s$.
+\end{lemma}
+\begin{proof}
+The fixed point condition is exactly closure under the rule. A round is extensive and monotone. Use Lemma~\ref{lem:least} to bound each iterate by the closure. Until equality, every round adds at least one row, since a fixed point containing $S$ contains the closure.
+\end{proof}
+
+For each unordered pair $P$ of taxa define a zero-one matrix $G_P$ on $U$ with entry $G_P[i,j]=1$ precisely when $i,j$ are distinct, outside $P$ and $P\cup\{i,j\}\in B$.
+
+\begin{lemma}[Product test]\label{lem:product}
+For $q=P\cup\{i,j\}\in\Q(U)$, the integer product entry
+$(G_PG_P^{\mathsf T})_{ij}$ is positive exactly when some $z\in U\setminus q$ has both $q_i(z)$ and $q_j(z)$ in $B$.
+\end{lemma}
+\begin{proof}
+The entry sums nonnegative products $G_P[i,z]G_P[j,z]$. A term is positive precisely at a common neighbor. This excludes $P,i,j$ and tests membership of the two indicated rows.
+\end{proof}
+
+Let $D(B)$ retain $B$ and add each $q$ with a pair $i,j$ such that $\{i,j\}\notin T(q)$ and the product entry for $P=q\setminus\{i,j\}$ is positive.
+
+\begin{theorem}[Simulating simultaneous inference]\label{thm:square}
+For every table, $D(B)\subseteq R(B)$. For a matching table,
+\[
+ D^m(S)\subseteq R^m(S)\subseteq D^{2m}(S).
+\]
+In this case a single product pass tests closedness by $D(B)=B$. If $m$ ordinary rounds suffice for closure, $2m$ product passes suffice.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:product} supplies the two premises of the rule, with the target row itself witnessing a missing cherry. Conversely suppose the rule uses $F_i,F_j$ with witness $F_k$. If $F_k$ is missing, the cherry $ij$ is absent there, so the product test adds $F_k$ using common neighbor $k$. Thus all three rows are present after one pass. For any other $F_z$ the pairs $ij,ik$ cannot both be cherries by matching. Apply Lemma~\ref{lem:product} with common neighbor $z$ and the pair that is absent to add $F_z$ on the next pass. This proves $R(B)\subseteq D^2(B)$. Both maps are monotone, so the inclusions iterate. Lemma~\ref{lem:round} gives the fixed point and termination claims.
+\end{proof}
+
+\begin{corollary}[Depth of a fan]\label{cor:depth}
+A fan with $\{x,y\}\notin T(\{a,c,x,y\})$ for each distinct pair outside its anchors closes in at most three ordinary rounds. For the endpoint fan of the ordered caterpillar, at most six product passes suffice.
+\end{corollary}
+\begin{proof}
+Apply Lemma~\ref{lem:fan} to ordinary rounds. Since $k\le4$, monotonic growth in Lemma~\ref{lem:round} gives the first assertion. The endpoint separation in Theorem~\ref{thm:fan} applies to the caterpillar, whose table is matching by Lemma~\ref{lem:valid}. Use Theorem~\ref{thm:square}.
+\end{proof}
+
+\paragraph{Product cost.}
+Restricting to $A$ suffices since every rule uses two known premises whose union is the five-set. If $M(a)$ bounds the cost of an $a$ by $a$ matrix product, a pass takes $O(a^2M(a)+a^4)$ time. For example, Strassen's algorithm \cite{Strassen} uses seven products on half-size matrices and quadratic additional ring operations. Pad to a power of two and work modulo $2^w>a$, with constant-time word arithmetic. The final entries count at most $a$ neighbors, so reduction preserves each entry. This gives $O(a^{2+\log_2 7})$ time per pass, strictly subquintic for testing closure or for a bounded number of rounds. The round bound $b-s$ alone need not give a fast algorithm for computing closure.
+
+\paragraph{Formal scope.}
+The Lean objects are finite tables, families of rows and scan states. The proofs count probes and reports, verify the word predicate and the finite scheduler, and relate common neighbors to matrix entries and simultaneous inference. The graph interpretations and word RAM costs use the representations described here. The Python implementations illustrate the algorithms using integer masks and sets. They do not implement Strassen's algorithm.
 
 \begin{thebibliography}{9}
 \bibitem{ABMR23}
@@ -341,5 +361,10 @@ E. S. Allman, H. Ba\~nos, J. D. Mitchell and J. A. Rhodes.
 TINNiK: inference of the tree of blobs of a species network under the coalescent
 model. \emph{Algorithms for Molecular Biology} 19 (2024), 23.
 \href{https://doi.org/10.1186/s13015-024-00266-2}{doi:10.1186/s13015-024-00266-2}.
+
+\bibitem{Strassen}
+V. Strassen. Gaussian elimination is not optimal.
+\emph{Numerische Mathematik} 13 (1969), 354--356.
+\href{https://doi.org/10.1007/BF02165411}{doi:10.1007/BF02165411}.
 \end{thebibliography}
 \end{document}

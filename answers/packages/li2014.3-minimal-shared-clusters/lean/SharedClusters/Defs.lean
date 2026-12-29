@@ -1,11 +1,18 @@
-import Mathlib
+module
 
-/-!
-Canonical theorem-free definitions. The local input is a pair of actual partial
-leaf-to-child maps. The tree model is the usual finite hierarchy, with its literal
-parent/child cover relation; no cluster oracle or optimality property is assumed.
--/
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Data.Fintype.Option
+public import Mathlib.Data.Fintype.Sets
+public import Mathlib.Data.Fintype.Prod
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Logic.Relation
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Tactic.Tauto
+public import Mathlib.Tactic.ByContra
 
+@[expose] public section
 namespace SharedClusters
 
 open Finset
@@ -57,7 +64,6 @@ def Compatible (A B : Finset X) : Prop := A ⊆ B ∨ B ⊆ A ∨ Disjoint A B
 def Overlap (A B : Finset X) : Prop :=
   (A ∩ B).Nonempty ∧ (A \ B).Nonempty ∧ (B \ A).Nonempty
 
-/-- A soft cluster is specified by the actual hard clades that it must respect. -/
 def Soft (H : Finset (Finset X)) (S : Finset X) : Prop :=
   ∀ C ∈ H, Compatible S C
 
@@ -101,7 +107,6 @@ def MinimumCandidate (T U : PhyloTree X) (w : X → ℕ) (S : Finset X) : Prop :
   S ∈ globalCandidates T U ∧
     ∀ R ∈ globalCandidates T U, weight w S ≤ weight w R
 
-/-- Current leaves are nonempty disjoint blocks of original taxa. -/
 def BlockPartition (H : Finset (Finset X)) (P : Finset (Finset X)) : Prop :=
   (∀ B ∈ P, B.Nonempty) ∧
   (∀ B ∈ P, ∀ C ∈ P, B ≠ C → Disjoint B C) ∧

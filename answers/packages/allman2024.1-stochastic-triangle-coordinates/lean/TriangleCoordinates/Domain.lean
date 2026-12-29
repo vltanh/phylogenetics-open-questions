@@ -1,6 +1,30 @@
-import TriangleCoordinates.Algebra
+module
 
+public import TriangleCoordinates.Algebra
+
+@[expose] public section
 namespace TriangleCoordinates
+
+theorem positive_of_stochastic (p : Parameters) (hp : Stochastic p) : Positive p := by
+  rcases hp with ⟨a,b,c,d,e,_,f,_,g,_,h,i,j,k⟩
+  exact ⟨a,b,c,d,e,f,g,h,i,j,k⟩
+
+theorem regular_of_basic (o : Coordinates) (ho : Basic o) : Regular o := by
+  rcases ho with ⟨a,_,b,_,c,d⟩
+  exact ⟨a,b,c,d⟩
+
+theorem allowed_of_feasible (o : Coordinates) (r : ℝ) (hr : Feasible o r) :
+    Allowed o r := by
+  rcases hr with ⟨a,_,_,b,_,c,d,e,f⟩
+  exact ⟨a,b,c,d,e,f⟩
+
+theorem observe_regular (p : Parameters) (hp : Positive p) : Regular (observe p) := by
+  rcases hp with ⟨hg0,hg1,hx0,hx1,hl10,hl20,hl30,hh10,hh11,hh20,hh21⟩
+  have hq := sub_pos.mpr hg1
+  have hz := sub_pos.mpr hx1
+  rw [Regular, delta_observe]
+  simp only [observe]
+  exact ⟨by positivity, by positivity, by positivity, by positivity⟩
 
 theorem observe_basic (p : Parameters) (hp : Stochastic p) : Basic (observe p) := by
   rcases hp with ⟨hg0,hg1,hx0,hx1,hl10,hl11,hl20,hl21,hl30,hl31,hh10,hh11,hh20,hh21⟩
@@ -20,22 +44,22 @@ theorem observe_basic (p : Parameters) (hp : Stochastic p) : Basic (observe p) :
   · rw [delta_observe]
     positivity
 
-theorem radius_pos (p : Parameters) (hp : Stochastic p) : 0 < radius p := by
-  rcases hp with ⟨hg0,hg1,hx0,hx1,hl10,hl11,hl20,hl21,hl30,hl31,hh10,hh11,hh20,hh21⟩
+theorem radius_positive (p : Parameters) (hp : Positive p) : 0 < radius p := by
   rw [radius_eq]
-  exact mul_pos (mul_pos hl30 hg0) (sub_pos.mpr hx1)
+  exact mul_pos (mul_pos hp.2.2.2.2.2.2.1 hp.1) (sub_pos.mpr hp.2.2.2.1)
 
-theorem observe_feasible (p : Parameters) (hp : Stochastic p) :
-    Feasible (observe p) (radius p) := by
-  have hD := (observe_basic p hp).2.2.2.2.2
-  have hr := radius_pos p hp
-  rcases hp with ⟨hg0,hg1,hx0,hx1,hl10,hl11,hl20,hl21,hl30,hl31,hh10,hh11,hh20,hh21⟩
-  unfold Feasible
+theorem radius_pos (p : Parameters) (hp : Stochastic p) : 0 < radius p := by
+  exact radius_positive p (positive_of_stochastic p hp)
+
+theorem observe_allowed (p : Parameters) (hp : Positive p) :
+    Allowed (observe p) (radius p) := by
+  have hD := (observe_regular p hp).2.2.2
+  have hr := radius_positive p hp
+  rcases hp with ⟨hg0,hg1,hx0,hx1,hl10,hl20,hl30,hh10,hh11,hh20,hh21⟩
+  unfold Allowed
   simp only [U_observe, V_observe, P_observe, H₁_observe, H₂_observe]
-  refine ⟨hr, ?_, hl31, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · nlinarith [mul_pos (sub_pos.mpr hl21) hr]
+  refine ⟨hr, ?_, ?_, ?_, ?_, ?_⟩
   · positivity
-  · nlinarith [mul_pos (mul_pos hr hD) (sub_pos.mpr hl11)]
   · positivity
   · calc
       delta (observe p)*(p.l₁*p.l₂*p.h₁*radius p^3) =
@@ -51,10 +75,22 @@ theorem observe_feasible (p : Parameters) (hp : Stochastic p) :
         mul_le_mul_of_nonneg_left hh21 (by positivity)
       _ = _ := by ring
 
-theorem recover_stochastic (o : Coordinates) (r : ℝ) (ho : Basic o)
-    (hr : Feasible o r) : Stochastic (recover o r) := by
-  rcases ho with ⟨hc0,hc1,hd0,hd1,hf0,hD⟩
-  rcases hr with ⟨hr0,hUr,hV1,hP0,hPrD,hH10,hH1up,hH20,hH2up⟩
+theorem observe_feasible (p : Parameters) (hp : Stochastic p) :
+    Feasible (observe p) (radius p) := by
+  obtain ⟨hr,hP,h₁,h₁',h₂,h₂'⟩ := observe_allowed p (positive_of_stochastic p hp)
+  have hD := (observe_basic p hp).2.2.2.2.2
+  rcases hp with ⟨_,_,_,_,_,hl₁,_,hl₂,_,hl₃,_⟩
+  refine ⟨hr, ?_, ?_, hP, ?_, h₁, h₁', h₂, h₂'⟩
+  · rw [U_observe]
+    nlinarith [mul_pos (sub_pos.mpr hl₂) hr]
+  · rwa [V_observe]
+  · rw [P_observe]
+    nlinarith [mul_pos (mul_pos hr hD) (sub_pos.mpr hl₁)]
+
+theorem recover_positive (o : Coordinates) (r : ℝ) (ho : Regular o)
+    (hr : Allowed o r) : Positive (recover o r) := by
+  rcases ho with ⟨hc0,hd0,hf0,hD⟩
+  rcases hr with ⟨hr0,hP0,hH10,hH1up,hH20,hH2up⟩
   have hU : 0 < U o r := by unfold U; positivity
   have hV : 0 < V o r := by unfold V; positivity
   have hW : 0 < W o r := by rw [W_split]; positivity
@@ -64,13 +100,22 @@ theorem recover_stochastic (o : Coordinates) (r : ℝ) (ho : Basic o)
   have hx1 : o.f*r < U o r*V o r := by
     unfold W at hW
     linarith
-  unfold Stochastic recover
+  unfold Positive recover
   exact ⟨div_pos (mul_pos hU hr0) hW, (div_lt_one hW).2 hg1,
     div_pos (mul_pos hf0 hr0) (mul_pos hU hV), (div_lt_one (mul_pos hU hV)).2 hx1,
-    div_pos hP0 (mul_pos hr0 hD), (div_lt_one (mul_pos hr0 hD)).2 hPrD,
-    div_pos hU hr0, (div_lt_one hr0).2 hUr, hV, hV1,
+    div_pos hP0 (mul_pos hr0 hD),
+    div_pos hU hr0, hV,
     div_pos (mul_pos hD hH10) (by positivity), (div_le_one (by positivity)).2 hH1up,
     div_pos (mul_pos hr0 hH20) (by positivity), (div_le_one (by positivity)).2 hH2up⟩
+
+theorem recover_stochastic (o : Coordinates) (r : ℝ) (ho : Basic o)
+    (hr : Feasible o r) : Stochastic (recover o r) := by
+  obtain ⟨a,b,c,d,e,f,g,h,i,j,k⟩ :=
+    recover_positive o r (regular_of_basic o ho) (allowed_of_feasible o r hr)
+  have hd := ho.2.2.2.2.2
+  refine ⟨a,b,c,d,e,?_,f,?_,g,hr.2.2.1,h,i,j,k⟩
+  · exact (div_lt_one (mul_pos hr.1 hd)).2 hr.2.2.2.2.1
+  · exact (div_lt_one hr.1).2 hr.2.1
 
 /-- The certificate's admissible search interval is explicitly bounded by data. -/
 theorem feasible_interval (o : Coordinates) (r : ℝ) (ho : Basic o)

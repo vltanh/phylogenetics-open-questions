@@ -1,12 +1,17 @@
-import StarGuide.Defs
+module
 
+public import StarGuide.Defs
+
+@[expose] public section
 namespace StarGuide
 
 lemma missing_nonneg {t r : ℕ} (G : Graph t r) (x y : Node t r) : 0 ≤ missing G x y := by
-  cases x <;> cases y <;> simp [missing] <;> split_ifs <;> norm_num
+  cases x <;> cases y <;> simp [missing]
+  split_ifs <;> norm_num
 
 lemma missing_le_one {t r : ℕ} (G : Graph t r) (x y : Node t r) : missing G x y ≤ 1 := by
-  cases x <;> cases y <;> simp [missing] <;> split_ifs <;> norm_num
+  cases x <;> cases y <;> simp [missing]
+  split_ifs <;> norm_num
 
 lemma missing_symm {t r : ℕ} (G : Graph t r) (x y : Node t r) :
     missing G x y = missing G y x := by
@@ -30,7 +35,7 @@ lemma letter_symm {t r : ℕ} (D : ℤ) (G : Graph t r) (x y : Node t r) :
   · subst y
     rfl
   have hrev : y ≠ x := Ne.symm heq
-  simp only [letterDistance, if_neg heq, if_neg hrev, missing_symm G x y]
+  simp only [letterDistance, ite_eq_right heq, ite_eq_right hrev, missing_symm G x y]
   by_cases hx : x = none <;> by_cases hy : y = none <;> simp [hx, hy]
 
 lemma letter_bounds {t r : ℕ} (D : ℤ) (G : Graph t r) {x y : Node t r} (hne : x ≠ y) :
@@ -38,9 +43,9 @@ lemma letter_bounds {t r : ℕ} (D : ℤ) (G : Graph t r) {x y : Node t r} (hne 
   have hl := missing_nonneg G x y
   have hu := missing_le_one G x y
   by_cases hh : x = none ∨ y = none
-  · simp only [letterDistance, if_neg hne, if_pos hh]
+  · simp only [letterDistance, ite_eq_right hne, ite_eq_left hh]
     omega
-  · simp only [letterDistance, if_neg hne, if_neg hh]
+  · simp only [letterDistance, ite_eq_right hne, ite_eq_right hh]
     omega
 
 lemma letter_le_twice {t r : ℕ} {D : ℤ} (G : Graph t r) (hD : 2 ≤ D)
@@ -99,8 +104,6 @@ theorem scoring_is_metric {t r : ℕ} {D : ℤ} (G : Graph t r) (hD : 2 ≤ D) :
     · have h₃ := (symbol_bounds D G hxz).2
       omega
 
-/- Taking D=2q+3 gives a positive-distance ratio at most 1+1/q.
-   q and D are fixed independently of the graph size. -/
 theorem near_uniform {t r : ℕ} (G : Graph t r) (q : ℕ) (hq : 1 ≤ q)
     (x y u v : Symbol t r) (hxy : x ≠ y) (huv : u ≠ v) :
     (q : ℤ) * symbolDistance (2 * (q : ℤ) + 3) G x y ≤

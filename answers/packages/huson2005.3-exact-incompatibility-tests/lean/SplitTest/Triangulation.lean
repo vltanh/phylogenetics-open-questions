@@ -51,7 +51,6 @@ theorem bellman_product_attains (q D : ℕ → ℕ → ℝ)
           by simp only [Triangulation.product, hL, hR]; exact hval.symm⟩
   exact aux (j - i) i j rfl hij
 
-/-- Theorem 5: the product Bellman recurrence has precisely the optimal triangulation value. Formal part of `thm:bellman`. -/
 theorem bellman_exact (q D : ℕ → ℕ → ℝ)
     (hq : ∀ i j, 0 ≤ q i j) (hD : ∀ i j, 0 ≤ D i j)
     (hupper : BellmanUpper q D) (hattains : BellmanAttains q D)

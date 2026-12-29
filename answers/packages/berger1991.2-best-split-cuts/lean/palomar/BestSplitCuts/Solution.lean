@@ -94,9 +94,9 @@ def liftedModel (u v : E → V) : PairModel (LiftVertex V E) (E × Fin 3) :=
   labelledModel (liftFirst u v) (liftSecond u v) (fun _ => 1) colour
 
 def liftCutValue (u v : E → V) (x : LiftVertex V E → Bool) : ℚ :=
-  ∑ e, cutBit (x (.original (u e))) (x (.left e)) +
+  ∑ e, (cutBit (x (.original (u e))) (x (.left e)) +
     cutBit (x (.left e)) (x (.right e)) +
-    cutBit (x (.right e)) (x (.original (v e)))
+    cutBit (x (.right e)) (x (.original (v e))))
 
 end Defs
 
@@ -190,7 +190,11 @@ theorem positive_gain_proper (M : PairModel V E) (x : V → Bool)
     intro a b
     by_contra hn
     exact hp ⟨a, b, hn⟩
-  have hz : cutGain M x = 0 := by simp [cutGain, cutBit, heq]
+  have hz : cutGain M x = 0 := by
+    unfold cutGain
+    apply Finset.sum_eq_zero
+    intro e _
+    simp [cutBit, heq (M.first e) (M.second e)]
   linarith
 
 /-- Positive one-step improvements are exactly positive weighted cuts, with a
@@ -270,7 +274,7 @@ theorem binary_proper_optimum [Nontrivial V]
     have htriangle : ∀ e, (labelledModel u v w label).substitution e ≤
         2 * (labelledModel u v w label).gap := by
       intro e
-      simp [labelledModel, uniformCost, heq]
+      norm_num [labelledModel, uniformCost, heq (u e) (v e)]
     have hall : ∀ y, splitCost (labelledModel u v w label) y =
         baseline (labelledModel u v w label) := fun y =>
       gap_triangle_no_improvement _ y hw (fun e _ => htriangle e)
@@ -287,10 +291,14 @@ section Reduction
 open scoped BigOperators
 
 private theorem path_bound : ∀ a b c d : Bool,
-    cutBit a b + cutBit b c + cutBit c d ≤ 2 + cutBit a d := by decide
+    cutBit a b + cutBit b c + cutBit c d ≤ 2 + cutBit a d := by
+  intro a b c d
+  cases a <;> cases b <;> cases c <;> cases d <;> norm_num [cutBit]
 
 private theorem path_attained : ∀ a d : Bool,
-    cutBit a (!a) + cutBit (!a) (!d) + cutBit (!d) d = 2 + cutBit a d := by decide
+    cutBit a (!a) + cutBit (!a) (!d) + cutBit (!d) d = 2 + cutBit a d := by
+  intro a d
+  cases a <;> cases d <;> norm_num [cutBit]
 
 variable {V E : Type*} [Fintype E]
 
@@ -341,7 +349,7 @@ theorem cut_threshold [Nonempty E] (u v : E → V) (k : ℚ) :
 theorem lifted_colours (u v : E → V) (q : E × Fin 3) :
     colour (liftFirst u v q) ≠ colour (liftSecond u v q) := by
   rcases q with ⟨e, j⟩
-  fin_cases j <;> decide
+  fin_cases j <;> norm_num [colour, liftFirst, liftSecond]
 
 /-- The sparse SP construction has no self-pairs. -/
 theorem lifted_no_loops (u v : E → V) (q : E × Fin 3) :
@@ -447,7 +455,10 @@ theorem graphMetric_positive {V : Type*} [DecidableEq V]
 theorem graphMetric_symmetric {V : Type*} [DecidableEq V]
     (adj : V → V → Bool) (hs : ∀ a b, adj a b = adj b a) (a b : V) :
     graphMetric adj a b = graphMetric adj b a := by
-  simp [graphMetric, eq_comm, hs a b]
+  by_cases h : a = b
+  · subst b
+    simp [graphMetric]
+  · simp [graphMetric, h, Ne.symm h, hs a b]
 
 theorem graphMetric_triangle {V : Type*} [DecidableEq V]
     (adj : V → V → Bool) (a b c : V) :
@@ -553,7 +564,7 @@ theorem guard_metric :
     (∀ a : Fin 4, guardDistance a a = 0) ∧
     (∀ a b : Fin 4, a ≠ b → 0 < guardDistance a b) ∧
     (∀ a b : Fin 4, guardDistance a b = guardDistance b a) ∧
-    (∀ a b c : Fin 4, guardDistance a c ≤ guardDistance a b + guardDistance b c) := by decide
+    (∀ a b c : Fin 4, guardDistance a c ≤ guardDistance a b + guardDistance b c) := by decide +kernel
 
 /-- Complete enumeration for two profile columns with opposite adjacent gaps forbidden. -/
 theorem guard_legal_words (p : List Move) :
@@ -577,7 +588,7 @@ theorem guard_legal_words (p : List Move) :
                     | nil => cases a <;> cases b <;> cases c <;> cases d <;>
                         simp_all [consumed, allowed]
                     | cons e p => simp only [List.length_cons] at hl; omega
-  · rintro (rfl | rfl | rfl) <;> decide
+  · rintro (rfl | rfl | rfl) <;> simp [GuardLegal, consumed, allowed]
 
 /-- Exhaustive literal evaluation of every data-letter pair and side assignment. -/
 theorem guard_pair_values : ∀ a b : Fin 3, ∀ sa sb : Bool,
@@ -585,7 +596,7 @@ theorem guard_pair_values : ∀ a b : Fin 3, ∀ sa sb : Bool,
     guardPairCost a b sa sb 0 0 [.H, .D, .V] =
       guardInitial a b - (guardInitial a b - 5) * cutBit sa sb ∧
     guardPairCost a b sa sb 0 0 [.V, .D, .H] =
-      guardInitial a b - (guardInitial a b - 5) * cutBit sa sb := by decide
+      guardInitial a b - (guardInitial a b - 5) * cutBit sa sb := by decide +kernel
 
 theorem guard_path_costs (u v : E → V) (w : E → ℚ) (label : V → Fin 3)
     (x : V → Bool) :
@@ -621,9 +632,9 @@ theorem guardBest_exact (u v : E → V) (w : E → ℚ) (label : V → Fin 3)
     · rw [hc.2.1]; exact min_le_right _ _
     · rw [hc.2.2]; exact min_le_right _ _
   · by_cases h : guardBase u v w label ≤ guardBase u v w label - guardGain u v w label x
-    · refine ⟨[.D, .D], by decide, ?_⟩
+    · refine ⟨[.D, .D], by simp [GuardLegal, consumed, allowed], ?_⟩
       rw [hc.1, guardBest, min_eq_left h]
-    · refine ⟨[.H, .D, .V], by decide, ?_⟩
+    · refine ⟨[.H, .D, .V], by simp [GuardLegal, consumed, allowed], ?_⟩
       rw [hc.2.1, guardBest, min_eq_right (le_of_not_ge h)]
 
 theorem guarded_lift_baseline (u v : E → V) :
@@ -746,7 +757,11 @@ theorem extended_metric {V : Type*} [DecidableEq V] (adj : V → V → Bool)
     | some a =>
         cases b with
         | none => rfl
-        | some b => simp [extendedDistance, dataDistance, eq_comm, hs a b]
+        | some b =>
+            by_cases h : a = b
+            · subst b
+              simp [extendedDistance, dataDistance]
+            · simp [extendedDistance, dataDistance, h, Ne.symm h, hs a b]
   · intro a b c
     cases a with
     | none =>
@@ -764,7 +779,10 @@ theorem extended_metric {V : Type*} [DecidableEq V] (adj : V → V → Bool)
         | none =>
             cases c with
             | none => norm_num [extendedDistance]
-            | some c => simpa [extendedDistance] using (data_bounds adj a c).2
+            | some c =>
+                have h := (data_bounds adj a c).2
+                simp only [extendedDistance]
+                linarith
         | some b =>
             cases c with
             | none =>
@@ -873,9 +891,9 @@ theorem unweighted_guard_transfer (n : ℕ) (adj : Fin n → Fin n → Bool)
   constructor
   · rintro ⟨p, hp, hv⟩
     rcases (legal_words p).mp hp with rfl | rfl | rfl
-    · exact ⟨[.D,.D], by decide, by simpa only [hc.1] using hv⟩
-    · exact ⟨[.H,.D,.V], by decide, by simpa only [hc.2.1] using hv⟩
-    · exact ⟨[.V,.D,.H], by decide, by simpa only [hc.2.2] using hv⟩
+    · exact ⟨[.D,.D], by simp [GuardLegal, consumed, allowed], by simpa only [hc.1] using hv⟩
+    · exact ⟨[.H,.D,.V], by simp [GuardLegal, consumed, allowed], by simpa only [hc.2.1] using hv⟩
+    · exact ⟨[.V,.D,.H], by simp [GuardLegal, consumed, allowed], by simpa only [hc.2.2] using hv⟩
   · rintro ⟨p, hp, hv⟩
     rcases (guard_legal_words p).mp hp with rfl | rfl | rfl
     · exact ⟨[.D], rfl, by simpa only [hc.1] using hv⟩

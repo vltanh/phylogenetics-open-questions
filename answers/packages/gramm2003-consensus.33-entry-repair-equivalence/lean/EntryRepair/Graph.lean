@@ -10,9 +10,6 @@ namespace EntryRepair
 
 variable {R C A P : Type}
 
-def ConsistentPartition (M : Matrix R C A) (side : R → P) : Prop :=
-  ∀ r s c a b, M r c = some a → M s c = some b → side r = side s → a = b
-
 theorem fits_consistent (M : Matrix R C A) (side : R → P) (hap : P → C → A)
     (fits : Fits M side hap) : ConsistentPartition M side := by
   intro r s c a b ha hb hs
@@ -39,26 +36,7 @@ theorem consistent_iff_fits [Inhabited A] (M : Matrix R C A) (side : R → P) :
   · rintro ⟨hap, fits⟩
     exact fits_consistent M side hap fits
 
-abbrev Vertex (R C : Type) := Sum R (R × C)
-
-/-- A simple undirected graph: row anchors join their observed entries, and
-opposite alleles in a column join each other. Missing-cell vertices are isolated. -/
-def GraphAdj (M : Matrix R C Bool) : Vertex R C → Vertex R C → Prop
-  | .inl _, .inl _ => False
-  | .inl r, .inr (s,c) => r = s ∧ (M s c).isSome = true
-  | .inr (r,c), .inl s => r = s ∧ (M r c).isSome = true
-  | .inr (r,c), .inr (s,d) =>
-      c = d ∧ ∃ a b, M r c = some a ∧ M s c = some b ∧ a ≠ b
-
-def TwoColorable (M : Matrix R C Bool) : Prop :=
-  ∃ color : Vertex R C → Bool, ∀ u v, GraphAdj M u v → color u ≠ color v
-
-def Survives (mask : R → C → Bool) : Vertex R C → Prop
-  | .inl _ => True
-  | .inr (r,c) => mask r c = false
-
-/-- Erasing cells performs exactly the advertised induced-graph operation;
-all row anchors survive, and deleted cell vertices become isolated. -/
+/-- Erasure retains the row anchors and isolates the selected cell vertices. -/
 theorem erase_graph_induced (M : Matrix R C Bool) (mask : R → C → Bool)
     (u v : Vertex R C) :
     GraphAdj (erase M mask) u v ↔
@@ -161,8 +139,8 @@ theorem twoColorable_iff_partition (M : Matrix R C Bool) :
         simpa [color] using sides
 
 /-- Exact correctness of the cell-deletion graph reduction. The graph of the
-erased matrix is the original graph with selected cell vertices isolated;
-anchors are protected. Isolated vertices do not affect two-colorability. -/
+erased matrix is the original graph with selected cell vertices isolated.
+The anchors are protected. Isolated vertices do not affect two-colorability. -/
 theorem erased_graph_iff_assembly (M : Matrix R C Bool) (mask : R → C → Bool) :
     TwoColorable (erase M mask) ↔
       ∃ side : R → Bool, ∃ hap : Bool → C → Bool, Fits (erase M mask) side hap := by

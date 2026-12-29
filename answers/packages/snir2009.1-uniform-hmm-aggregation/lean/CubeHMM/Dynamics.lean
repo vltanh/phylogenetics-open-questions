@@ -1,4 +1,8 @@
-import CubeHMM.Defs
+module
+
+public import CubeHMM.Defs
+
+@[expose] public section
 
 namespace CubeHMM
 

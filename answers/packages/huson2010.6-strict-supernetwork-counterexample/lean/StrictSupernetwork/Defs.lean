@@ -1,9 +1,10 @@
-import Mathlib
+module
 
-/-! Canonical theorem-free definitions for the strict-supernetwork counterexample.
-    The orientation of a split is immaterial; `SameSplit` identifies its two orders.
-    This file and the Challenge are proof-free apart from decidability instances.
--/
+public import Mathlib
+
+@[expose] public section
+
+/-! A split is an oriented pair. `SameSplit` identifies reversed orientations. -/
 namespace StrictSupernetwork
 
 abbrev Split (α : Type*) := Finset α × Finset α
@@ -38,10 +39,13 @@ def zSecond (p q : Split α) : Split α := (p.1 ∪ q.1, q.2)
 def pendantSplits (U : Finset α) : Finset (Split α) :=
   U.image (fun x => ({x}, U.erase x))
 
-structure InputTree (α : Type*) where
+structure InputTree (α : Type*) [DecidableEq α] where
   taxa : Finset α
   splits : Finset (Split α)
-  deriving DecidableEq
+
+instance : DecidableEq (InputTree α) := by
+  rintro ⟨u, s⟩ ⟨v, t⟩
+  exact decidable_of_iff (u = v ∧ s = t) (by simp)
 
 def Occurs (T : InputTree α) (p : Split α) : Prop :=
   ∃ q ∈ T.splits, SameSplit p q
@@ -56,13 +60,13 @@ def Unanimous (profile : List (InputTree α)) (p : Split α) : Prop :=
   ∀ T ∈ profile, Supported T p
 
 /-- A split encoding of an unrooted tree. Buneman's classical equivalence supplies
-    the graph interpretation; for `quartet` below the graph is explicit. -/
+    the graph interpretation. -/
 def TreeEncoding (T : InputTree α) : Prop :=
   (∀ p ∈ T.splits, ValidSplit p ∧ FullOn T.taxa p) ∧
   (∀ p ∈ T.splits, ∀ q ∈ T.splits, Compatible p q) ∧
   (∀ x ∈ T.taxa, Occurs T ({x}, T.taxa.erase x))
 
-/-- The five edge splits of the quartet `ab|cd`, including all pendant edges. -/
+/-- The edge splits of the quartet `ab|cd`, including all pendant edges. -/
 def quartet (a b c d : α) : InputTree α :=
   let U : Finset α := {a, b, c, d}
   ⟨U, insert ({a, b}, {c, d}) (pendantSplits U)⟩
@@ -183,8 +187,8 @@ def liftSet (f : α → β) (A : Finset β) : Finset α :=
 def liftSplit (f : α → β) (p : Split β) : Split α :=
   (liftSet f p.1, liftSet f p.2)
 
-/-- Substitute a star of new leaves for each old leaf. Internal block edges are
-    the lifted old pendant edges; the union adds the new pendant edges. -/
+/-- Substitute a star of new leaves for each old leaf. The lifted
+    pendant edges separate whole blocks. The union provides individual pendants. -/
 def inflateTree (f : α → β) (T : InputTree β) : InputTree α :=
   ⟨liftSet f T.taxa,
     T.splits.image (liftSplit f) ∪ pendantSplits (liftSet f T.taxa)⟩

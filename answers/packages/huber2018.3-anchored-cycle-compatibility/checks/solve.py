@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Exact weighted common-anchor four-cycle compatibility.
 
-Input: taxa, anchor, and constraints with a cyclic four-taxon `order` and an
-optional nonnegative rational `weight`. Output: an explicit single-cycle
+Input fields include taxa, anchor, and constraints with a cyclic four-taxon `order` and an
+optional nonnegative rational `weight`. The solver returns an explicit single-cycle
 network, exact maximum score, and the retained input indices. Subset dynamic
-programming uses O((n+m)2^n) time and O(2^n+n+m) memory, where n excludes
+programming uses O((n+m)2^n) arithmetic operations and O(2^n+n+m) memory, where n excludes
 the anchor. Intended for small missing-data blocks.
 """
 from fractions import Fraction
@@ -39,7 +39,7 @@ def normalize(data):
         support_mid[key] = b
         constraints.append((a, b, c, weight, index))
     if data.get("require_thin", True) and not thin:
-        raise ValueError("Different cycle orders share a four-taxon support; set require_thin=false to optimize conflicting data")
+        raise ValueError("Different cycle orders share a four-taxon support. Set require_thin=false to optimize conflicting data")
     return variables, constraints, thin
 
 
@@ -82,18 +82,22 @@ def cycle_graph(anchor, order):
 
 def solve_branch_bound(data):
     variables, constraints, thin = normalize(data)
+    total = sum((row[3] for row in constraints), Fraction(0))
     best_order = variables
     best_score = score(variables, constraints)
+    best_count = sum(satisfied(variables, c) for c in constraints)
+    unit = [(a, b, c, Fraction(1), i) for a, b, c, _, i in constraints]
     visited = 0
 
     def visit(prefix, remaining):
-        nonlocal best_order, best_score, visited
+        nonlocal best_order, best_score, best_count, visited
         visited += 1
         bound = upper_bound(prefix, constraints)
-        if bound <= best_score:
+        count_bound = upper_bound(prefix, unit)
+        if (bound, count_bound) <= (best_score, best_count):
             return
         if not remaining:
-            best_score, best_order = bound, prefix
+            best_score, best_count, best_order = bound, count_bound, prefix
             return
         candidates = [(upper_bound(prefix + (x,), constraints), i, x)
                       for i, x in enumerate(remaining)]
@@ -101,10 +105,9 @@ def solve_branch_bound(data):
             visit(prefix + (x,), remaining[:i] + remaining[i+1:])
 
     visit((), variables)
-    total = sum((row[3] for row in constraints), Fraction(0))
     return {
         "status": "optimal", "thin": thin,
-        "compatible": best_score == total,
+        "compatible": best_count == len(constraints),
         "retained_weight": str(best_score), "total_weight": str(total),
         "circular_order": [data["anchor"], *best_order],
         "satisfied_constraints": [row[4] for row in constraints if satisfied(best_order, row)],
@@ -124,15 +127,20 @@ def solve(data):
     size = 1 << n
     dp = [None] * size
     predecessor = [None] * size
-    dp[0] = Fraction(0)
+    dp[0] = (Fraction(0), 0)
     transitions = 0
     for mask in range(size):
         for v in range(n):
             bit = 1 << v
             if mask & bit: continue
-            gain = sum((w for a,c,w in by_middle[v] if bool(mask & a) != bool(mask & c)),Fraction(0))
+            gain = Fraction(0)
+            kept = 0
+            for a,c,w in by_middle[v]:
+                if bool(mask & a) != bool(mask & c):
+                    gain += w
+                    kept += 1
             nxt = mask | bit
-            value = dp[mask] + gain
+            value = (dp[mask][0] + gain, dp[mask][1] + kept)
             if dp[nxt] is None or value > dp[nxt]:
                 dp[nxt] = value
                 predecessor[nxt] = (mask,v)
@@ -144,9 +152,9 @@ def solve(data):
         order.append(variables[v])
     order.reverse()
     total = sum((row[3] for row in constraints),Fraction(0))
-    value = dp[-1]
+    value, kept = dp[-1]
     return {
-        "status":"optimal", "thin":thin, "compatible":value==total,
+        "status":"optimal", "thin":thin, "compatible":kept==len(constraints),
         "retained_weight":str(value), "total_weight":str(total),
         "circular_order":[data["anchor"],*order],
         "satisfied_constraints":[row[4] for row in constraints if satisfied(order,row)],
@@ -164,7 +172,8 @@ def main():
     result = solve(json.loads(args.input.read_text()))
     content = json.dumps(result, indent=2) + "\n"
     if args.output:
-        args.output.write_text(content)
+        with args.output.open("x") as stream:
+            stream.write(content)
     else:
         print(content, end="")
 

@@ -1,4 +1,8 @@
-import TripletHardness.UnweightedOccurrences
+module
+
+public import TripletHardness.UnweightedOccurrences
+
+@[expose] public section
 
 namespace TripletHardness.Unweighted
 
@@ -9,7 +13,7 @@ lemma sourceMaskScore_rank {n m : ℕ} (A : Arcs n m) (r : Fin n → ℕ) :
 lemma sourceScore_le_opt {n m : ℕ} (A : Arcs n m) (r : Fin n → ℕ) :
     sourceScore A r ≤ sourceOpt A := by
   have h := Finset.le_sup' (sourceMaskScore A) (rankMask_mem r)
-  simpa [sourceOpt,sourceMaskScore_rank] using h
+  simpa only [sourceOpt,sourceMaskScore_rank] using h
 
 lemma sourceOpt_attained {n m : ℕ} (A : Arcs n m) :
     ∃ r : Fin n → ℕ, sourceScore A r = sourceOpt A := by
@@ -40,7 +44,10 @@ theorem input_repair {n m : ℕ} {A : Arcs n m} (hA : NoLoops A)
   rcases repair A N with ⟨r,hr⟩
   rw [← inputScore_eq hA N] at hr
   exact ⟨refineRank r,refineRank_injective r,
-    hr.trans (add_le_add_left (sourceScore_refine A r) _)⟩
+    hr.trans (add_le_add_right (sourceScore_refine A r) _)⟩
+
+local instance localCanonicalHeightNeZero {n m : ℕ} (r : Fin n → ℕ) (e : Fin m) :
+    NeZero (localCode (canonicalCode r) e).height := ⟨by simp [localCode,canonicalCode]⟩
 
 lemma canonical_before {n m : ℕ} (r : Fin n → ℕ) (e : Fin m)
     (x y : Taxon (Fin n)) : Before (localCode (canonicalCode r) e) 0 x y := by
@@ -48,12 +55,12 @@ lemma canonical_before {n m : ℕ} (r : Fin n → ℕ) (e : Fin m)
   exact False.elim (not_lt_of_ge (Fin.zero_le d) hd)
 
 lemma canonical_display_of_port {n m : ℕ} (r : Fin n → ℕ) (e : Fin m)
-    (x y z : Taxon (Fin n))
+    (x y out : Taxon (Fin n))
     (h : portTriplet ((localCode (canonicalCode r) e).address x 0)
       ((localCode (canonicalCode r) e).address y 0)
-      ((localCode (canonicalCode r) e).address z 0)) :
-    Displays (localCode (canonicalCode r) e) x y z :=
-  ⟨0,canonical_before r e x y,canonical_before r e x z,h⟩
+      ((localCode (canonicalCode r) e).address out 0)) :
+    Displays (localCode (canonicalCode r) e) x y out :=
+  ⟨0,canonical_before r e x y,canonical_before r e x out,h⟩
 
 lemma canonical_scaffold {n m : ℕ} (r : Fin n → ℕ) (e : Fin m) :
     Scaffold (localCode (canonicalCode r) e) := by
@@ -62,7 +69,7 @@ lemma canonical_scaffold {n m : ℕ} (r : Fin n → ℕ) (e : Fin m) :
   refine ⟨?_,?_,?_,?_⟩
   all_goals apply canonical_display_of_port
   all_goals simp [localCode,localLabel,canonicalCode,portTriplet,Prod.mk.injEq]
-  all_goals omega
+  omega
 
 lemma canonical_good {n m : ℕ} (r : Fin n → ℕ) (e : Fin m) (v : Fin n) :
     Good (localCode (canonicalCode r) e) v := by
@@ -95,7 +102,7 @@ theorem canonical_score {n m : ℕ} {A : Arcs n m} (hA : NoLoops A)
     have ha := anchorCount_eq (canonical_scaffold r e)
     have hu := good_guardCount (canonical_good r e (A.tail e))
     have hv := good_guardCount (canonical_good r e (A.head e))
-    simp [blockScore,ha,hu,hv,canonical_data]
+    norm_num [blockScore,ha,hu,hv,canonical_data]
   simp [targetScore,he,sourceScore,Finset.sum_add_distrib,mul_comm]
 
 /-- All source and private leaves have different addresses, including tied ranks. -/
@@ -105,12 +112,7 @@ theorem canonical_injective {n m : ℕ} (r : Fin n → ℕ) :
   have h0 := congrFun h (0 : Fin 2)
   have h1 := congrFun h (1 : Fin 2)
   cases x <;> cases y <;> simp_all [canonicalCode,Prod.mk.injEq]
-  all_goals first
-    | (apply Fin.ext; omega)
-    | (rename_i v e; have hv : r v ≤ Finset.univ.sup r :=
-        Finset.le_sup (Finset.mem_univ v); omega)
-    | (rename_i e v; have hv : r v ≤ Finset.univ.sup r :=
-        Finset.le_sup (Finset.mem_univ v); omega)
+  all_goals omega
 
 lemma reversal_sum {n m : ℕ} {A : Arcs n m} (hA : NoLoops A) :
     sourceScore A (fun v => v.val) + sourceScore A (fun v => n - 1 - v.val) = (m : ℚ) := by
@@ -160,7 +162,7 @@ theorem exact_optimum {n m : ℕ} {A : Arcs n m} (hA : NoLoops A) :
     rw [canonical_score hA,hr]
   · rintro q ⟨N,rfl⟩
     rcases input_repair hA N with ⟨r,_,hr⟩
-    exact hr.trans (add_le_add_left (sourceScore_le_opt A r) _)
+    exact hr.trans (add_le_add_right (sourceScore_le_opt A r) _)
 
 theorem reduction_bounds {n m : ℕ} {A : Arcs n m} (hA : NoLoops A)
     (N : GallCode (Leaf n m)) :

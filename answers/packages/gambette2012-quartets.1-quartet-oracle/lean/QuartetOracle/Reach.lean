@@ -1,4 +1,8 @@
-import QuartetOracle.Defs
+module
+
+public import QuartetOracle.Defs
+
+@[expose] public section
 
 namespace QuartetOracle
 
@@ -35,19 +39,19 @@ theorem Reach.map (h : Reach E P a b) (f : V → W) (T : W → Prop)
   | refl h => exact .refl (hP _ h)
   | tail _ he hp ih => exact .tail ih (hE _ _ he) (hP _ hp)
 
-theorem Reach.reverse (h : Reach E P a b) (hE : Symmetric E) : Reach E P b a := by
+theorem Reach.reverse (h : Reach E P a b) (hE : Symmetry E) : Reach E P b a := by
   induction h with
   | refl h => exact .refl h
   | @tail y z h he hp ih =>
       exact (Reach.edge hp (hE he) h.finish).trans ih
 
-theorem quartet_flip_first (hE : Symmetric E) (a b c d : V) :
+theorem quartet_flip_first (hE : Symmetry E) (a b c d : V) :
     Quartet E a b c d ↔ Quartet E b a c d := by
   constructor <;> rintro ⟨P, h, h'⟩
   · exact ⟨P, h.reverse hE, h'⟩
   · exact ⟨P, h.reverse hE, h'⟩
 
-theorem quartet_flip_second (hE : Symmetric E) (a b c d : V) :
+theorem quartet_flip_second (hE : Symmetry E) (a b c d : V) :
     Quartet E a b c d ↔ Quartet E a b d c := by
   constructor <;> rintro ⟨P, h, h'⟩
   · exact ⟨P, h, h'.reverse hE⟩

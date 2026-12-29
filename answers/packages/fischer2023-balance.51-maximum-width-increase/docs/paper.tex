@@ -100,7 +100,9 @@ level each parent represents a distinguished position; processing equal
 part sizes successively merges states while keeping their split
 multiplicities. The ordered sum therefore counts every admissible
 history. Each split reduces \(\sum(s-1)\) over pending and emitted
-parents by one, so recursion terminates. Each of \(P',Q\) is a partition
+parents by one. A level uses two extra transitions and contains at
+least one split, so \(3n+2\) units of fuel suffice, including the
+terminal state. Each of \(P',Q\) is a partition
 of an integer at most \(n\). The integer partition bound
 \(p(n)=\exp(O(\sqrt n))\) absorbs the polynomial factors for caps,
 original lengths, transitions and sorting. This proves the second bound.
@@ -160,19 +162,27 @@ lower scale for large \(n\). Markov's inequality with \(p>4b\) and the
 first estimate proves the uniform error bound.
 \end{proof}
 
-\paragraph{Exact checks.}
-Independent profile enumeration for all uniform plane trees and growth
-by individual leaf splits for Yule trees recover the complete
-distributions at every size from 2 through 14. At four leaves,
-\((\E G,\Var G)\) is \((6/5,4/25)\) in the uniform model and
-\((4/3,2/9)\) under Yule growth. At 100 uniform leaves the moments
-round to \(4.829000434894\) and \(1.856621100511\). At 32 Yule leaves
-they round to \(4.584867078660\) and \(1.694722430326\).
-The asymptotic upper and lower estimates need not be sharp to separate
-the laws; the finite computation gives the exact variance under both.
+\paragraph{Four leaves.}
+The balanced shape has increase two and the other four plane shapes have
+increase one. The two outcomes have masses one and four under uniform
+sampling, and two and four under ranked Yule sampling. Dividing by the
+total masses and using Theorem~\ref{thm:finite} gives
+\((\E G,\Var G)=(6/5,4/25)\) and \((4/3,2/9)\), respectively.
+
+\section{Lean formalization}
+Lean proves the signed-statistic identity, parity and support, the two
+normalizers, and the exact moment equations from cumulative counts. At
+four leaves it checks the uniform transfer. It also proves the frontier cap
+rejection rule. The deterministic telescoping
+and breadth-first block bounds are also formalized. The general
+transfer equalities, the arithmetic complexity and the asymptotic
+probability estimates are established in the manuscript.
+
+The-Anh Vu-Le directed the work. OpenAI Codex contributed the
+mathematical arguments, implementation and Lean formalization.
 
 \begin{thebibliography}{9}
-\bibitem{survey} M.~Fischer et al. \emph{Tree Balance Indices} (2023),
+\bibitem{survey} M.~Fischer, L.~Herbst, S.~Kersting, A.~L.~K\"uhn and K.~Wicke. \emph{Tree Balance Indices} (2023),
 \href{https://doi.org/10.1007/978-3-031-39800-1_23}{Section 23.6}.
 \bibitem{basis} D.~J.~Bauman and N.~A.~Rosenberg. Basis statistics for
 phylogenetic tree shape (2026).

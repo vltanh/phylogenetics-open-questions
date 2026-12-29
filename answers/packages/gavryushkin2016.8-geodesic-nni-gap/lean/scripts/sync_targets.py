@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Source-only replay/signature comparison; this does not elaborate Lean."""
+"""Compare the proof library against the independent Challenge and Solution."""
 from pathlib import Path
 import argparse,json,re
 ROOT=Path(__file__).resolve().parents[1]
@@ -13,7 +13,8 @@ def canonical():
         text=re.sub(r'(?m)^import .*\n','',text)
         text=re.sub(r'(?m)^noncomputable section\n','',text)
         text=re.sub(r'(?m)^(?:namespace|end) GeodesicNNIGap\n','',text)
-        pieces.append(f'/- Canonical module: {name}.lean -/\n'+text.strip()+'\n')
+        text=text.replace("open GeodesicNNIGap.Tree",f"open {NAMESPACE}.Tree")
+        pieces.append(f'/- Module {name}.lean -/\n'+text.strip()+'\n')
     return 'import Mathlib\n\nnoncomputable section\n\nnamespace '+NAMESPACE+'\n\n'+'\n'.join(pieces)+'\nend '+NAMESPACE+'\n'
 
 def targets(source):
@@ -49,5 +50,5 @@ def main():
     assert challenge.count('  sorry')==len(entries)
     assert not re.search(r'\b(sorry|admit)\b',solution)
     assert not re.search(r'(?m)^\s*axiom\s',solution)
-    print(f'{len(entries)} independent target signatures and full Solution replay synchronized; no Lean run')
+    print(f'{len(entries)} independent target signatures and full Solution replay synchronized')
 if __name__=='__main__':main()

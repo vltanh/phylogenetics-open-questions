@@ -6,24 +6,24 @@
 \newtheorem{corollary}[theorem]{Corollary}
 \newtheorem{proposition}[theorem]{Proposition}
 \newcommand{\lev}{\operatorname{lev}}
-\title{Dominating representatives for dense rooted triplet reconstruction}
-\author{Formal Phylogenetics project\\\small AI-assisted research draft}
-\date{December 1, 2026}
+\title{Dominating representatives and ordered chains in dense triplet reconstruction}
+\author{}
+\date{}
 \begin{document}
 \maketitle
 \begin{abstract}
-A dense positive table specifies one or more required rooted trees on every three taxa. We give a polynomial preprocessing algorithm that reduces minimum-level reconstruction to induced tables on representatives. A single taxon in each contracted block may impose strictly more requirements on outside pairs than other members. The largest local table order $w$ is observable from the input. Reconstruction is fixed-parameter tractable in $w$, and a failing restriction on at most $w$ original taxa certifies infeasibility at a prescribed level. A level-one family has unbounded $w$. The accompanying code constructs optimal networks directly for $w\le3$.
+A dense positive table specifies one or more required rooted trees on every three taxa. A block can be contracted to one taxon when its members always pair against outsiders and the chosen taxon carries every external requirement of every member. Both resulting tables are restrictions. Recomputing the blocks and representatives after each split gives an adaptive width $d$. Every exhaustive sequence of splits attains the minimum possible width, irrespective of the blocks selected or the ties between representatives. The width obtained by marking once can exceed $d$ by an arbitrary factor. An exact constructor takes $n^{O(1)}+n2^{O(d\log d)}$ time and every negative instance has a failing restriction on at most $d$ taxa. A second algorithm for a prescribed level $k$ compresses ordered chains of singleton exits. Its running time is $2^{O((k+b)\log(k+b+2))}n^{O(1)}$, where $b$ counts chains and exceptional taxa in the worst terminal factor. This gives a fixed-parameter algorithm under a promise on the support of omitted displays. Both $d$ and $b$ are unbounded at level one. The unrestricted question with parameter $k$ remains open.
 \end{abstract}
 
 \section{Question and published bounds}
-Dagstuhl Seminar 19443, problem 4 of the independent list in \S5.1, p.~150 \cite{dag}, asks whether constructing a level-at-most-$k$ network displaying a dense positive triplet set is FPT in $k$. Steel's NC1 update of May 2010, p.~1 \cite{steel}, asks the decision version and also asks for a practical algorithm. The original fixed-$k$ polynomial question in NC1 has already been answered. Habib and To \cite[Theorem 2 in the preprint]{ht} construct a consistent network with the fewest reticulations subject to the cap in $O(|T|^{k+1}n^{\lfloor4k/3\rfloor+1})$ time for each fixed $k$. Van Iersel and Kelk \cite[Corollary 4]{war} obtain NP- and APX-hardness of minimum level already on unions of the triplets of two binary trees on the same labels. An exponent depending on $k$ and hardness for unbounded $k$ leave FPT in $k$ undecided.
+Dagstuhl Seminar 19443, problem 4 of the list in \S5.1, p.~150 \cite{dag}, asks whether constructing a level-at-most-$k$ network displaying a dense positive triplet set is FPT in $k$. Steel's NC1 update of May 2010, p.~1 \cite{steel}, asks the decision version and also asks for a practical algorithm. Habib and To \cite[Theorem 2 in the preprint]{ht} construct a consistent network with the fewest reticulations subject to the cap in $O(|T|^{k+1}n^{\lfloor4k/3\rfloor+1})$ time for each fixed $k$. Van Iersel and Kelk \cite[Corollary 4]{war} obtain NP- and APX-hardness of minimum level already on unions of the triplets of two binary trees on the same labels. An exponent depending on $k$ and hardness for unbounded $k$ leave FPT in $k$ undecided.
 
-We work with rooted binary acyclic networks with one root, ordinary branching vertices of indegree one and outdegree two, reticulations of indegree two and outdegree one, and bijectively labelled leaves. The root has outdegree two. Each nontrivial undirected biconnected component contains at most $k$ reticulations in a level-at-most-$k$ network. A triplet $ab|c$ is displayed if some choice of one incoming arc at every reticulation yields a rooted tree with a clade containing $a,b$ and omitting $c$ (delete unlabelled dead ends and suppress unary vertices). Switchings may differ between observations. A network fits a table if it displays every requirement. For $X$ of size at least two write $\ell(T)$ for the least feasible level, and assign zero to the singleton. The three-exit convention for nontrivial blobs has the same optimum here: a blob with at most two exits can be replaced by a tree on its exits while preserving every triplet \cite[\S2]{vkm}.
+We work with rooted binary acyclic networks with one root, ordinary branching vertices of indegree one and outdegree two, reticulations of indegree two and outdegree one, and bijectively labelled leaves. The root has outdegree two. Each nontrivial undirected biconnected component contains at most $k$ reticulations in a level-at-most-$k$ network. A triplet $ab|c$ is displayed if some choice of one incoming arc at every reticulation yields a rooted tree with a clade containing $a,b$ and omitting $c$ (delete unlabelled dead ends and suppress unary vertices). Switchings may differ between observations. This is the internally disjoint path convention of NC1. In the switched tree use the lowest common ancestors of the pair and of the triple as branching points. Conversely, select the incoming arcs of a displayed subdivision and complete the choices arbitrarily. Acyclicity and the unique source give a spanning tree. A network fits a table if it displays every requirement. For $X$ of size at least two write $\ell(T)$ for the least feasible level, and assign zero to the singleton. The three-exit convention for nontrivial blobs has the same optimum here. A blob with at most two exits can be replaced by a tree on its exits while preserving every triplet \cite[\S2]{vkm}.
 
 \section{Induced factors}
 For distinct $a,b,c$, a cell records a nonempty subset of its three possible outgroups. A nonempty set $C\subseteq X$ is an SN-set when every observed triplet on two of its members and one outsider pairs the two members. For $x\in C$ and outsiders $u,v$ define the external cell of $x$ at $u,v$ by renaming $x$ to a common symbol $*$ and retaining the ordered roles of $*,u,v$. Call $r\in C$ a \emph{dominating representative} if at every such pair the cell of every $x\in C$ is contained in the cell of $r$. Mark every SN-set with a dominating representative, choosing any such representative $r_C$. Marked sets include singletons and $X$. Two overlapping nonnested SN-sets would give three taxa, one in each difference and one in the intersection. Each set forces a different unique triplet in that cell, contrary to density. Thus the marked sets form a rooted inclusion tree. The children of an internal node $U$ partition $U$. Write $Y_U$ for the set of their representatives. Our width $w=\max_U |Y_U|$ depends only on which sets admit some representative.
 
-\begin{theorem}\label{fac}
+\begin{theorem}[Induced factors]\label{fac}
 For a dense positive table on $n\ge2$ taxa and any choices of dominating representatives,
 \[
   \ell(T)=\max_{U\text{ internal}}\ell(T|Y_U).
@@ -31,44 +31,250 @@ For a dense positive table on $n\ge2$ taxa and any choices of dominating represe
 Local feasible networks at a common cap can be grafted to obtain a network at that cap for $T$.
 \end{theorem}
 \begin{proof}
-A feasible network restricted to a subset of its taxa still displays every required triplet on those labels. Delete the other leaves and resulting dead ends, suppress unary vertices and a unary root, remove duplicated arcs and tidy again. A displayed triplet has a three-leaf subdivision whose branches survive, possibly shortened. Suppression is a subdivision reversal, and deletion can only split an existing block. Identifying parallel arcs and suppressing newly unary vertices introduces no additional reticulation in a block. Thus level cannot increase. The same operation and preservation of triplets are described in \cite[\S2]{vkm}. Each $Y_U$ is a subset of original taxa, giving the lower bound.
+To prove the restriction bound, number vertices in topological order. Color the vertices below a switched clade root $s$ red and the rest blue. In the original network every red vertex except $s$ has a red parent, and every blue vertex except the root has a blue parent. For $ab|c$ we require $a,b$ red and $c$ blue. Conversely such a coloring forces the root blue and $s$ red by tracing parents backwards. Select a parent of the same color wherever required and any parent at $s$. Exactly the red vertices descend from $s$.
 
-In the reverse direction process internal nodes from smallest to largest. At $U$, take the network on $Y_U$. Replace its representative leaves by the already constructed networks on the corresponding children (retain singleton leaves). Incoming leaf arcs become bridges, so the level is the maximum of the levels of the pieces. A triplet contained in one child is displayed by its local witness. A triplet using two members of one child and one outsider must pair the two members by the SN condition, and every switching of the graft displays it. For three distinct children, replace each observed taxon by its child's representative in turn. At each step the other two labels lie outside the current child. Domination preserves the observation, even if their identities have already changed. The resulting observation lies in $T|Y_U$. A switching of the quotient that displays it extends by arbitrary switchings of the children and displays the original triplet. Induction to $X$ proves the result.
+Retain the desired labels, leaving the other sinks unmarked. During pruning allow unmarked sinks and unary vertices, indegree and outdegree at most two and total degree at most three. The marked sinks have indegree at most one. Delete an unmarked sink, or remove an unmarked vertex $x$ with one child and at most one parent, shortcutting through $x$ if it has a parent. Keep one copy of coincident arcs. If $x$ was the root, its only child becomes root. Indeed this child cannot have another parent because every path from the root to such a parent would pass through the child. Each coloring restricts to a valid coloring. A same-color parent at $x$ can be bypassed using its own same-color parent. If the deleted vertex founded the red class, any surviving red flow must pass through its unique child, which becomes the founder. A blue outgroup forces a blue root throughout.
+
+No surviving indegree or outdegree increases. Each biconnected set of at least three vertices in the reduced graph lifts to one in the original. If it uses the shortcut $uv$ add $x$ on the path $u,x,v$. After deleting any old vertex the remaining paths lift and $x$ still has an endpoint. Deleting $x$ leaves connectivity since in the reduced set $u$ and $v$ can be joined through a third vertex, using a path avoiding $v$ and a path avoiding $u$. Thus no new block exceeds the cap. The reductions terminate at a binary network for two or more retained labels. The singleton is feasible by convention. This proves the lower bound since every $Y_U$ consists of original taxa.
+
+In the reverse direction process internal nodes from smallest to largest. At $U$, take the network on $Y_U$. Replace its representative leaves by the networks on the corresponding children (retain singleton leaves). Incoming leaf arcs become bridges, so the level is the maximum of the levels of the pieces. A triplet contained in one child is displayed by its local witness. A triplet using two members of one child and one outsider must pair the two members by the SN condition, and every switching of the graft displays it. For three distinct children, replace each observed taxon by its child's representative in turn. At each step the other two labels lie outside the current child. Domination preserves the observation, even if their identities have already changed. The resulting observation lies in $T|Y_U$. A switching of the quotient that displays it extends by arbitrary switchings of the children and displays the original triplet. Induction to $X$ proves the result.
 \end{proof}
 
 Habib and To's decomposition lemma \cite[Lemma 1]{ht} takes the partition below the highest cut-arcs of a witness and uses the union of the cross-part requirements. Theorem~\ref{fac} finds sufficient partitions directly from the input, regardless of the cut-arcs of an initially supplied witness. Each local table is an actual restriction, making its feasibility necessary. The representative need only dominate. For example the four cells $ab|u,ab|v,au|v$ and $bu|v,bv|u$ form a dense input on $a,b,u,v$ with two observations in the last cell. The SN-set $\{a,b\}$ has representative $b$ and its two external cells differ.
 
-\begin{corollary}\label{alg}
-The minimum-level network can be constructed in $n^{O(1)}+nF(w)$ time for a computable function $F$. If no network meets cap $k$, one of the restrictions $T|Y_U$ on at most $w$ original taxa also fails it.
+\begin{corollary}[A bounded negative restriction]\label{alg}
+If no network meets cap $k$, one of the restrictions $T|Y_U$ on at most $w$ original taxa also fails it.
 \end{corollary}
 \begin{proof}
-For each pair $a,b$ compute the smallest SN-set containing it: start at $\{a,b\}$ and repeatedly add any outside $z$ for which a cell with two current members fails the SN condition. Every addition is forced in any SN-set containing the current members, and termination yields an SN-set. Every nonsingleton SN-set is the closure of a pair: in the tree of all SN-sets choose leaves from two distinct maximal proper children. Their closure lies in the set and in no proper child. Thus $O(n^2)$ closures, at most $n$ scans of $O(n^3)$ cells each, recover all sets in $O(n^6)$ elementary operations on indexed tables. Testing all candidate representatives takes $O(n^5)$ operations over the $O(n)$ distinct laminar sets. Inclusion gives the marked tree, with at most $n-1$ internal nodes.
-
-A table of order $s\ge3$ fits the universal network of level $s-1$ \cite[Proposition 1]{vkm}. Run the fixed-cap constructor \cite[Theorem 2]{ht} on a local table for caps $0,\ldots,s-1$ (at zero use the standard rooted tree consistency test). Keep the first successful witness. The input order and all caps in these calls are bounded by $w$; the cited algorithm is uniform, giving a computable $F(w)$. For two labels use a cherry. Combine the witnesses by Theorem~\ref{fac}. Its lower bound and converse prove the certificate assertion, with no need to exhibit a universal network for a negative instance.
+If every such restriction were feasible, Theorem~\ref{fac} would give a witness at cap $k$. Every restriction in the maximum has order at most $w$.
 \end{proof}
 
-\begin{proposition}\label{bar}
+\paragraph{Computing the factors.}
+For each pair $a,b$ compute the smallest SN-set containing it. Start at $\{a,b\}$ and repeatedly add any outside $z$ for which a cell with two current members fails the SN condition. Every addition is forced in any SN-set containing the current members, and termination yields an SN-set. Every nonsingleton SN-set is the closure of a pair. In the tree of all SN-sets choose leaves from two distinct maximal proper children. Their closure lies in the set and in no proper child. Thus $O(n^2)$ closures, at most $n$ scans of $O(n^3)$ cells each, recover all sets in $O(n^6)$ elementary operations on indexed tables. Testing all candidate representatives takes $O(n^5)$ operations over the $O(n)$ distinct laminar sets. Inclusion gives the marked tree, with at most $n-1$ internal nodes.
+
+A table of order $s\ge3$ fits the universal network of level $s-1$ \cite[Proposition 1]{vkm}. Run the fixed-cap constructor \cite[Theorem 2]{ht} on a local table for caps $0,\ldots,s-1$ (at zero use the standard rooted tree consistency test). Keep the first successful witness. The input order and all caps in these calls are bounded by $w$. The cited algorithm is uniform, giving a computable time bound $F(w)$ per local problem. For two labels use a cherry. Combine the witnesses by Theorem~\ref{fac}. This takes $n^{O(1)}+nF(w)$ time.
+
+
+\begin{proposition}[A cycle with no proper nonsingleton SN-set]\label{bar}
 For every $n\ge3$ a dense table of minimum level one has $w=n$.
 \end{proposition}
 \begin{proof}
-Use a root with one direct arc to a reticulation whose child is $r$, and a second root--reticulation path with pendants $x_1,\dots,x_{n-1}$ in that order. Take the displayed triplets. For $i<j$ both $x_ix_j|r$ and $x_jr|x_i$ occur. A pair of these three labels forces the third into its SN-closure: the two observed resolutions prevent every candidate pair from being the unique pair against its outsider. Any pair therefore forces $r$ and an ordinary label, then every other ordinary label. Only singletons and the whole set are SN-sets. A tree gives one resolution per cell, so level one is necessary and the displayed network attains it.
+Use a root with one direct arc to a reticulation whose child is $r$, and a second path from the root to the reticulation with pendants $x_1,\dots,x_{n-1}$ in that order. Take the displayed triplets. For $i<j$ both $x_ix_j|r$ and $x_jr|x_i$ occur. A pair of these three labels forces the third into its SN-closure. The two observed resolutions prevent every candidate pair from being the unique pair against its outsider. Any pair therefore forces $r$ and an ordinary label, then every other ordinary label. Only singletons and the whole set are SN-sets. The bound in Proposition~\ref{small} on any such triple rules out level zero by restriction. The displayed network attains level one.
 \end{proof}
 
-\begin{proposition}\label{small}
-On three taxa with $m$ distinct required outgroups the minimum level is $m-1$. For width at most three an optimal network can be obtained from cherries and explicit three-taxon pieces.
+\begin{proposition}[The optimum on three taxa]\label{small}
+On three taxa with $m$ distinct required outgroups the minimum level is $m-1$.
 \end{proposition}
 \begin{proof}
-A single triplet has a tree witness. Two distinct resolutions have a common taxon in their paired sides. Put that taxon below the reticulation of a diamond, with each other taxon on a different arm. Either switching gives one of the desired pairs. For all three resolutions, subdivide both pendant arcs to the arm taxa $b,c$ and add an arc from the subdivision on $b$'s arc to the subdivision on $c$'s arc. Keeping the original parent at the second reticulation preserves the original two resolutions. Choosing its new parent makes $bc$ a cherry. The full three-taxon table requires level two \cite[Proposition 2]{vkm}. Graft these gadgets using Theorem~\ref{fac}.
+A single triplet has a tree witness. Two distinct resolutions have a common taxon in their paired sides. Put that taxon below the reticulation of a diamond, with each other taxon on a different arm. Either switching gives one of the desired pairs. For all three resolutions, subdivide both pendant arcs to the arm taxa $b,c$ and add an arc from the subdivision on $b$'s arc to the subdivision on $c$'s arc. Keeping the original parent at the second reticulation preserves the original two resolutions. Choosing its new parent makes $bc$ a cherry.
+
+For the lower bound, compare \cite[Proposition 2]{vkm}. We give a direct argument to cover networks with arbitrary intervening blocks. Suppose $m\ge2$. In the original graph choose a smallest vertex set admitting a source reaching every vertex within the set and three marks, one for each label, such that the coloring condition above holds internally for every required outgroup. Marks may be internal. The whole network qualifies. The marks are distinct because at least one of each pair is a required outgroup and its coloring separates the pair.
+
+If deletion of $v$ disconnects this set, choose a component $W$ avoiding the source, taking any component when $v$ is the source. Paths from outside enter $W$ through $v$, and no arc goes from $W$ to $v$ by acyclicity. If all marks lie in $W\cup\{v\}$, retain this smaller set with source $v$. In every required coloring the outgroup traces a blue path back through $v$ or lies there. Hence $v$ is blue and the red founder is inside $W$.
+
+Otherwise fix a mark $a$ outside $W\cup\{v\}$. Every required coloring has a red mark outside $W$. The only doubtful case has $a$ blue and both other marks in $W$. Another required resolution then makes $a$ red and separates those two marks. This is impossible. Whenever a red mark lies outside $W$, its red founder is outside $W$ and both colors in $W$ must be inherited through $v$. Thus all of $W$ has the color of $v$. Delete $W$ and move its marks to $v$, retaining all required colorings. Both alternatives contradict minimality.
+
+The minimal set is therefore biconnected and contains at most $k$ original reticulations. For $k=0,1$ there are at most $2^k=k+1$ internal parent choices for the whole set. Each coloring is compatible with such a choice and the clades of one tree cannot realize different paired subsets of the same marks. Thus $m\le k+1$, which holds trivially for $k\ge2$.
 \end{proof}
 
-\section{Scope and computational checks}
-The code emits every induced table and, at width at most three, a binary arc-list witness at optimum level. At larger width it leaves the local reconstruction to a separate exact solver. For four labels all $7^4=2401$ dense tables were checked at caps zero and one against tree and root-gall enumeration. Respectively 15 and 549 passed. For all 199 inputs whose decomposition has width at most three the constructed digraphs were decoded by enumerating their switchings. There were 144 occurrences of two-taxon factors with genuinely unequal external cells in these inputs. Further tests cover the width barrier through 14 labels and nested width-three examples through 11 labels. No large empirical benchmark is claimed. The dependence on $k$ alone remains open. Minimum total reticulation count under a cap is a separate optimization problem: the maximum argument controls only level. An independent review of the proofs and the four unfinished Lean proof targets remain outstanding.
+Grafting the three-taxon pieces and cherries by Theorem~\ref{fac} gives an optimal network whenever $w\le3$.
+
+\section{Choosing blocks on the current table}
+At a set $S$ recompute the SN and domination tests using only $T|S$. A split at a marked $C$ with representative $c$ produces the sets
+\[
+ C,\qquad Q_S(C,c)=(S\setminus C)\cup\{c\}.
+\]
+Call it useful if $1<|C|<|S|$. A decomposition is a finite tree of splits in which any node may be left terminal. Write $W_h(S)$ for the existence of a decomposition whose terminal orders are at most $h$. The adaptive width $d$ is the least such $h$ at $X$. Trivial splits may be discarded since one child equals the parent.
+
+\begin{theorem}[Level and width at any valid split]\label{choice}
+For every valid split, writing $Q=Q_S(C,c)$, one has
+\[
+ \ell(T|S)=\max\{\ell(T|C),\ell(T|Q)\},
+ \qquad W_h(S)\ \Longleftrightarrow\ W_h(C)\land W_h(Q).
+\]
+Consequently any sequence of useful splits continued until none applies attains $d$.
+\end{theorem}
+\begin{proof}
+Restrict any network to the two parts of the split. Conversely graft the network on $C$ at the leaf $c$ of the network on $Q$. The joining arc is a bridge. A cross observation with one member of $C$ transfers by domination, and two members always pair. Combining decompositions gives the reverse width implication.
+
+For the forward implication induct on a decomposition witnessing $W_h(S)$. At a terminal node both subsets have order at most $h$. Otherwise denote the first split of the given tree by $(A,a)$ and write $S'=Q_S(A,a)$. The desired split is $(C,c)$. A marked block remains marked with the same representative on every restriction containing the block. Moreover any two dominating representatives of one block have identical external cells up to renaming, by mutual inclusion. Hence they give isomorphic quotient tables. A relabelling transports the tests, split trees and orders.
+
+\emph{Disjoint blocks.} Project $(C,c)$ by induction through the decomposition of $S'$. This bounds the width of $C$ and of the double quotient. Contracting disjoint blocks in either order leaves the same labels. Attach the given decomposition of $A$ to the double quotient to bound $Q$.
+
+\emph{Nested blocks.} For $A\subseteq C$ the image
+$C'=(C\setminus A)\cup\{a\}$ is an SN-set in $S'$ since its outside labels are exactly $S\setminus C$. Use $c'=a$ if $c\in A$, and $c'=c$ otherwise. This label dominates all of $C$ on outside pairs. Indeed when $c\in A$ the cells of $a$ contain those of $c$ on these pairs. Thus $(C',c')$ is valid in $S'$. By induction we have the bound on $C'$ and on its quotient $Q_S(C,c')$. Attach $A$ to $C'$ to obtain $C$ and exchange $c'$ for $c$ in the quotient.
+
+For $C\subsetneq A$, project $(C,c)$ within $A$ by induction. This bounds $C$ and $A'=(A\setminus C)\cup\{c\}$. In $Q$ the image $A'$ can be contracted with representative $a'=c$ if $a\in C$ and $a'=a$ otherwise, by the same nested argument. Its quotient is $Q_S(A,a')$, whose bound follows by exchange from the bound on $S'$. Reattach $A'$. Laminarity exhausts the cases.
+
+Both orders decrease at each useful split. At a set admitting none, $W_h$ holds exactly when the order is at most $h$. Applying the equivalence from the root down for each $h$ proves optimality.
+\end{proof}
+
+\begin{corollary}[Adaptive width and obstructions]\label{adaptive}
+One has $d\le w$. A failure at cap $k$ occurs already on an induced table of order at most $d$. If the only SN-sets are singletons and the full set then $d=n$.
+\end{corollary}
+\begin{proof}
+The static tree can be implemented by binary splits. At a node contract each nonsingleton child in turn and recurse inside it. Other children retain their representatives under restriction. The remaining set is $Y_U$, so the terminal orders are at most $w$. Theorem~\ref{choice} passes a failure down to a terminal restriction. If every proper SN-set is a singleton, no useful split exists.
+\end{proof}
+
+The quantity $|S|-1$ is additive across a split. Thus there are at most $n-1$ terminal nodes for useful splits, and recomputing the closure and domination tests at every node takes $O(n^7)$ operations. The cycle family in Proposition~\ref{bar} has $d=n$.
+
+\paragraph{An unbounded gap.}
+For $m\ge2$ take $B=\{x_1,\ldots,x_m,b\}$ in that order and two outsiders $u,v$. Within $B$ require the last member in each triple as sole outgroup. Two members of $B$ always pair against either outsider. With $u,v$ require outgroup $u$ for $x_1$, outgroup $v$ for $x_i$ with $i\ge2$, and both $u,v$ for $b$. The block $B$ is marked via $b$. Inside $B$ every proper nonsingleton SN-set is a prefix, since a missing earlier member would contradict the cell on it, the last included member and another included member. Each such prefix contains $x_1,x_2$ and lacks $b$, so no member dominates globally. Laminarity and the conflicting cell on $b,u,v$ exclude all other proper nonsingleton SN-sets except $B$ and these prefixes. Thus $w=m+1$. Splitting at $B$ leaves its caterpillar, which splits into cherries, and the irreducible restriction on $b,u,v$. Therefore $d=3$ and the optimum is one.
+
+\section{Exact construction}
+Start from the terminal restrictions of Theorem~\ref{choice}. An irreducible table on more than two labels cannot fit a tree. A cherry would be a proper SN-set with identical external cells, since density forces the whole triplet table of that tree. Hence a level-one witness for such a table is optimal.
+
+\paragraph{Testing level one.}
+Use the maximal proper SN-sets recursively, taking unions of observations on distinct parts. Inside an SN-set its SN-subsets are precisely the SN-sets for the restricted table, since every pair already pairs against outsiders. The maximal-set theorem for level one of Jansson, Nguyen and Sung and Jansson and Sung, as stated in \cite[p.~5]{ht}, allows the maximal proper sets as parts under the highest cut-arcs. With two parts take a cherry. Otherwise the top network consists of a single cycle with ordinary leaves along two paths from the root to a reticulation and a leaf $r$ below it. Indeed suppressing the leaf attachments leaves the two directed paths, as there is only one indegree-two vertex and no internal bridge.
+
+Try each possible $r$. Deleting $r$ leaves a tree on the other labels, so all their cells must be unique. When both paths carry leaves the root split of this tree determines the two sides. Join two labels when they are paired in some observed triplet among the remaining labels. The connected components are the root children, since two labels on the same side pair against any label on the opposite side, and no cross pair occurs. Test also a single occupied side. Each side must have caterpillar order, recovered by the same split test restricted to that side, peeling a singleton until at most two labels remain. Try both final orders. These polynomially many candidates include any fitting cycle. Check the full projected table by both switchings, then graft. This gives a polynomial test for level one.
+
+
+\paragraph{General cap.}
+Fix a cap $k$ and one terminal table. Memoize the following recurrence on its SN-sets, including the whole terminal table. A singleton is a leaf. For each larger set $S$ carry out the following steps on $T|S$.
+\begin{enumerate}
+\item Enumerate partitions of $S$ into proper SN-sets. Choose the part containing the least uncovered label at each step. Require recursive success on every part.
+\item Form the union table on the $m$ parts. Each observation on three distinct parts requires its projected triplet. With two parts take a cherry. Otherwise seek a single top block with one exit leaf per part and at most $k$ reticulations, fitting this union table.
+\item Return the first successful graft. Fail if all partitions fail.
+\end{enumerate}
+Soundness follows from the SN property and the bridge argument of Theorem~\ref{fac}. For completeness apply the highest cut-arc decomposition \cite[Lemma 1]{ht}. A root component with just one exit can be discarded. The parts below the highest cut-arcs are SN-sets. The root fork or top block with its exits turned into leaves has at most $k$ reticulations in total. Every switching witnessing a cross observation induces a switching on top. The recurrence considers this partition. For $k=0$ only the fork is needed.
+
+If $k\ge m-1$ and $m\ge3$, the top search can use a universal witness \cite[Proposition 1]{vkm}. Place a caterpillar on all labels and another on all except the first below a common root. For each repeated label identify its two occurrences as a reticulation with one new leaf below. Choose the paired labels on the side opposite the outgroup while respecting the fixed side of the first label. The total reticulation count is $m-1$.
+
+\section{Singleton exits and omissions}
+For any current table on $S$ write $U$ for the union of its proper nonsingleton SN-sets. Call the taxa in $U$ exceptional and the others ordinary. Every ordinary label is a singleton in every partition used by the recurrence. The definition depends on the observations alone.
+
+Given a network fitting the table, call a label \emph{clean} if every displayed resolution involving it is observed. Call the remaining labels dirty. Even though the table is positive, the clean labels carry enough information to bound the exceptional set.
+
+\begin{proposition}[Representatives at clean labels]\label{clean}
+Each clean label dominates every SN-set containing it. In a terminal table every exceptional label is dirty.
+\end{proposition}
+\begin{proof}
+Take a clean $a$ and another member $b$ of an SN-set $C$, with $u,v$ outside. If $bu|v$ is observed, a witnessing switched clade containing $b,u$ and omitting $v$ must contain $a$. Otherwise it witnesses $bu|a$, a forbidden observation by cleanliness and the SN condition. Hence $au|v$ is displayed and observed. If $uv|b$ is observed, its witnessing clade must omit $a$, since otherwise $au|b$ would be observed. This gives $uv|a$. Exchanging $u$ and $v$ covers the remaining orientation. A terminal table admits no marked proper nonsingleton SN-set, so no such set can contain a clean label.
+\end{proof}
+
+\paragraph{Directed chains.}
+For distinct ordinary labels $x,y$ put $x\to y$ when both tests hold.
+\begin{enumerate}
+\item There is no $z$ with $xz|y$ observed.
+\item For every pair outside $\{x,y\}$ the external cells of $x$ and $y$ agree after renaming.
+\end{enumerate}
+Use this rule for $|S|\ge4$ and take singleton chains on the ordinary labels otherwise.
+
+\begin{proposition}[Local consequences of the tests]\label{chains}
+For distinct $a,b,c$, the tests on $a\to b\to c$ force $bc|a$ as the only resolution of their cell. If two edges have the same origin or the same end, their three labels form an SN-set.
+\end{proposition}
+\begin{proof}
+The successive guards exclude outgroups $b$ and $c$, so density forces $a$. For a common origin $a$, let $z$ be outside the three labels. Neither $az|b$ nor $az|c$ is observed. Substitution of $c$ for $a$ in the first cell and $b$ for $a$ in the second excludes $cz|b$ and $bz|c$. Substitution in the outgroup position then excludes $cz|a$ and $bz|a$. For a common end $a$ start with the exclusions of $bz|a$ and $cz|a$. Substitute for the outgroup to exclude $bz|c$ and $cz|b$, then substitute in the pair to exclude $az|c$ and $az|b$. This is the SN condition.
+\end{proof}
+
+With at least four labels, Proposition~\ref{chains} excludes branching among ordinary labels. Opposite edges on one pair would make the pair an SN-set. Along a simple directed path $x_1,\ldots,x_j$, the sole outgroup on any $x_i,x_h,x_l$ with $i<h<l$ is $x_i$. Indeed move the first member along the path up to $x_{h-1}$ and the last back to $x_{h+1}$, using the external equalities. The result follows from the consecutive case. Closing a cycle would forbid this very outgroup for the first and last members together with an intermediate one. The graph therefore consists of directed paths, including isolated vertices.
+
+A cell with one path member and two outsiders is independent of that member up to renaming. On two path members and an outsider, move the earlier member to the start and then the later to the end. The cell depends only on their relative order, and the later member cannot be the outgroup by comparison with an adjacent pair. Together with the internal cells, this proves that any two subsequences of equal length induce isomorphic tables fixing every outsider. These properties persist in the union table on parts. The path members are singleton exits, and taking unions over the same outside parts preserves each equality and exclusion.
+
+Let $H=|U|$ and let $q$ count these paths, including singletons. For a fixed exhaustive adaptive decomposition set
+\[
+ b=\max_{\text{terminal } S} (H(S)+q(S)).
+\]
+The input determines $b$ once a split rule is specified. The minimum-width assertion about $d$ does not require invariance of $b$ under different rules. Pairwise external tests take polynomial time.
+
+\section{Choosing and decorating the top block}
+\paragraph{Generators.}
+For $m\ge3$ strip the exit leaves from a top block and suppress vertices of indegree and outdegree one. A vertex with two children outside the block would have only one incident block arc, which is impossible in a nontrivial block. Thus the root remains and the only sinks left are reticulations. The generator is a rooted acyclic directed multigraph with no undirected bridge. Let $r$ be its number of reticulations and $h$ the number of sinks, where $1\le h\le r\le k$. The remaining $r-h$ reticulations have one child. Equating total indegree and outdegree gives $r+h-1$ branching vertices including the root and $3r+h-2$ arcs. The sides are the arcs and the sinks, so
+\[
+ s=3r+2h-2\le 5r-2.
+\]
+An arc side takes an ordered word of labels from tail to head, attaching each by a pendant arc at a subdivision point. A sink takes exactly one label below it. No parallel pair may have both words empty. These conditions recover a binary network with $r$ reticulations. Subdivision preserves the absence of bridges in the core, which has maximum degree three and hence has no cut vertex. Indeed a cut vertex would require at least two incident edges into each component.
+
+Enumerate generators in topological order with an available slot for each unused child of a numbered vertex. Insert a branching vertex using one slot, or a reticulation using two, and add the slots of the new vertex. End with the required counts and all slots filled. Test for bridges with separate identities on parallel arcs. For the ordering used in the implementation, assign each eligible next vertex the lexicographic key consisting of its largest parent number, its sorted parent tuple and its type. In a fixed generator, always choosing a least eligible key gives nondecreasing keys. Newly eligible vertices have a larger parent than any vertex previously eligible. The enumeration can therefore require this ordering without losing a generator. Breadth-first encodings minimized over sibling orders identify isomorphic copies. Equal encodings give an isomorphism by the corresponding discovery numbers.
+
+\paragraph{A table of possible side triples.}
+Number arc sides by topological order of their tails, breaking ties arbitrarily, and put sink sides last. Display for any three labels under a fixed switching depends only on the sides they occupy and their relative orders within sides. In fact pruning every other pendant and suppressing the resulting unary vertices on each subdivided arc leaves the same three-label configuration. If the switching discards the end of an arc into a reticulation, it leaves the same initial portion carrying the selected labels. The incoming choices on parallel arcs are distinguished by the arcs themselves. Thus one may tabulate all orders with three dummy labels on each arc and one on each sink, trying the $2^r$ switchings. In any switching test for a descendant set containing the pair and omitting the outgroup.
+
+For a request $xy|z$, if $z$ shares a side with a paired label it must precede that label. Otherwise every clade containing the paired labels contains $z$. With this requirement met there is only one relevant order for each side tuple, up to exchanging the two paired labels on a shared side. Write $M(i,j,l)$ for permission from the table when the sides of $x,y,z$ are $i,j,l$ in that order of arguments. Complete impossible tuples involving repeated sink labels by false, except for the harmless true diagonal. Then
+\[
+ M(i,j,l)\ \Longleftrightarrow\ M(j,i,l),\qquad
+ M(i,i,i),\qquad M(i,j,i)\ \Longrightarrow\ i\le j.
+\]
+The diagonal follows by putting the outgroup first. For the last assertion with distinct sides, a switched clade containing $x,y$ but omitting $z$ must branch below the attachment of $z$ on the shared arc. To reach $y$ on a different side it must go through the head of that arc. The side of $y$ therefore comes later.
+
+Call any relation satisfying these conditions a template. A placement assigns each label $x$ a side $\sigma(x)$ and a position $o(x)$, injective on each side. It fits the template and table if every request satisfies the permission and precedence conditions. For a generator, apply the sink and parallel occupancy conditions separately.
+
+\begin{proposition}[Bottom labels determine a placement]\label{anchor}
+In a fitting placement of a dense table, let $f(i)$ denote the last label on each occupied side $i$. For a nonlast label $x$ call $y$ a candidate when no $xz|y$ is observed. Then $f(\sigma(x))$ is a candidate and every candidate lies on side $\sigma(x)$ or later. For two distinct nonlast labels $x,y$ on side $i$,
+\[
+ o(x)<o(y) \quad\Longleftrightarrow\quad yf(i)|x\text{ is observed}.
+\]
+\end{proposition}
+\begin{proof}
+Put $a=f(\sigma(x))$. The precedence condition excludes $xz|a$ for every $z$. For a label $y$ on an earlier side, $xy|a$ is excluded in the same way and $ay|x$ violates the last template condition. Density forces $xa|y$, so $y$ is not a candidate. Finally, on one side only the first of three labels can be the outgroup.
+\end{proof}
+
+On a fixed set of $j$ labels there are at most $(j+1)^s$ fitting words. Record the last label or the empty marker on each side. Each unrecorded label belongs to the first side whose recorded label is a candidate, and Proposition~\ref{anchor} orders the labels within their side. To search, insert labels in any fixed sequence and try each side and position. Check a request as soon as all its labels have positions. The accepted prefixes fit their restricted dense tables, so the bound applies at every depth. A final placement has a unique history by deletion in reverse insertion order. A prefix lacking enough remaining labels to fill mandatory sides can be dropped. When both parallel sides are empty, the first label on either can be placed on a prescribed one by symmetry.
+
+\paragraph{One insertion.}
+Consider an ordered chain with the cell properties above. Take consecutive members $a,t$ and any later member $b$. Removing $t$ gives the old table. Inserting $t$ keeps old observations, and observations using $t$ but not $a$ transfer to $a$ in the old table. With both labels present the required rules are
+\[
+ at|z\ \Longrightarrow\ ab|z,\qquad
+ tz|a\ \Longrightarrow\ (z=b\text{ or }bz|a),\qquad
+ az|t\text{ is absent}.
+\]
+For an outsider these follow from ordered-pair invariance and the guard. Within the chain the first outgroup rule gives them directly, since $z$ is either earlier than $a$ or later than $t$. These implications, the transfer and preservation of old observations are the insertion conditions.
+
+\begin{proposition}[Deletion, collision and insertion]\label{restore}
+Deleting a label from a side containing another preserves fit on the restriction and leaves the set of occupied sides unchanged. In a fitting placement, if a chain has more members before its last label than there are occupied sides, some two such members $a,b$ in chain order lie in that order on a common side. Given a pair in that order on a common side and a dense augmented table satisfying the insertion conditions, placing $t$ immediately after $a$ preserves fit and the occupied sides.
+\end{proposition}
+\begin{proof}
+Deletion only removes tests, and a label remains on that side. For the collision, two labels $a,b$ before the last label $z$ share a side by the pigeonhole principle. The request $bz|a$ forces their order.
+
+For insertion double all positions and give $t$ position $2o(a)+1$ on the side of $a$. No collision occurs and every precedence between old labels is unchanged. A row using $t$ but not $a$ passes by substitution since the order of $t$ relative to every other old label agrees with that of $a$. For $at|z$ the permission follows from $ab|z$ and a same-side $z$ must already precede $a$. For $tz|a$ with $z\ne b$, use $bz|a$, which forces a same-side $z$ to follow $a$. The new $t$ follows $a$ as required. For $tb|a$ use the diagonal permission and the physical order of the pair. The remaining orientation is excluded by the insertion conditions.
+\end{proof}
+
+\paragraph{Truncating a chain.}
+For a generator of rank $r$ retain the first $5r$ labels of every longer chain. Given a full placement, select one chain member from each side it occupies, then fill the selection up to $5r$. Deleting the other members preserves occupied sides by Proposition~\ref{restore}. Relabel the selection in chain order to obtain a solution on the prefix, using the isomorphism of equal-length subsequences.
+
+Conversely, among the first $5r-1$ members of the prefix two must share a side, since $5r-1>s$. Proposition~\ref{restore} gives an ordered pair $a,b$ there. It is an arc side because a sink takes one label. Relabel the suffix after $a$ to leave a gap of the desired length in chain order. Fill the gap immediately after $a$ on its arc, inserting from right to left so that $b$ remains later. At each step the current subsequence has the same cell properties. The insertion conditions and Proposition~\ref{restore} give fit. No sink occupancy or parallel constraint changes. Apply this argument to the chains successively, treating all other labels as outsiders.
+
+\section{Running time and the level parameter}
+\paragraph{Construction at a prescribed cap.}
+For level $k$ the algorithm decides feasibility and constructs a minimum-level witness on success in
+\[
+ 2^{O((k+b)\log(k+b+2))}n^{O(1)}
+\]
+time. Here are the bounds. In a terminal table each ordinary label is a forced singleton, so a partition is specified by a partition of the $H$ exceptional labels. Even the search over partial partitions takes at most $(H+1)^{O(H)}$ times a polynomial. Only choices involving exceptional labels can branch, each such step has $O(H+1)$ choices by laminarity, and there are at most $H$ such steps along any branch. Every proper recursive subproblem on more than one label is contained in $U$ and has size at most $H$. The same partition bound applies there. Memoization uses only SN-sets, whose number is linear by laminarity.
+
+The generator has $O(k)$ vertices with $O(k^2)$ choices at each step. Enumeration, sibling orderings and the switching tables together cost $2^{O(k\log(k+2))}$ times a polynomial. At the top, truncation leaves at most $H+5kq$ labels. In a proper recursive subproblem at most $H$ labels are needed. The bound on fitting prefixes gives at most $(H+5kq+1)^{5k}$ placements at each depth, with polynomial work for attempted insertions and tests. Combining these bounds gives the displayed time. To minimize the level try increasing caps through $\min(k,|S|-1)$ on each terminal factor. Grafting realizes the maximum of the local optima. Without a prescribed cap we may use $d-1$, and $b\le d$. All work within a terminal factor then depends on at most $d$ labels. Reindexing labels locally and counting the factors gives
+\[
+ n^{O(1)}+n\,2^{O(d\log d)}.
+\]
+The objective is level. Minimizing a maximum over pieces need not minimize the sum of their reticulation counts.
+
+\paragraph{A promise on omissions.}
+Suppose the input has a witness of level at most $k$ in which at most $p$ labels are dirty. The same bound holds in each terminal restriction. To see this, the pruning used in Theorem~\ref{fac} allows every reduced switching to lift on retained labels. Reverse deletion of a dead sink by selecting any incoming parent if needed. Reverse suppression by expanding a selected shortcut to its path, or restoring an unused unary vertex with its parent if the shortcut was unselected. When there was a parallel direct arc, a selected shortcut can use either preimage. Restore a suppressed unary root above its child. These steps preserve the switched tree on retained labels after pruning. Thus no omitted display involving a previously clean retained label can arise.
+
+On a terminal table Proposition~\ref{clean} gives $H\le p$. Each clean label is a singleton exit in the highest partition. In the root fork case there are at most two clean labels. In the block case, consider consecutive clean singleton exits on an arc with no intervening exit. Under each switching, deleting either of them gives the same external cells up to renaming, since their attachment vertices are consecutive on the arc. The lower label cannot be outgroup against the upper and a third label. Cleanliness makes the external equalities valid for the observed table, so the directed edge is present whenever the table has at least four labels. Each exit other than a clean singleton contains a dirty label. These disjoint exits can break the clean runs on the $s$ sides at most $p$ times, giving at most $s+p$ runs including clean sinks. The ordinary dirty labels add at most $p$ paths. Thus in all cases, including small tables,
+\[
+ b\le \max(3,5k)+3p.
+\]
+Suppose the input is promised either to fail cap $k$ or to admit such a witness. Compute $b$ and reject if the bound fails. Otherwise run the exact algorithm. Its running time on this promise is
+\[
+ 2^{O((k+p)\log(k+p+2))}n^{O(1)}.
+\]
+This solves the promised positive decision and construction problem without knowing which labels are dirty. The returned network need only display the observations at the required level. Testing the existence of a witness subject to the additional omission bound is a different problem. The unconditional constructor uses no promise rejection.
+
+\paragraph{Separation.}
+For the cycle in Proposition~\ref{bar} with $m\ge4$ ordinary arm labels $x_1,\ldots,x_m$ and reticulation child $r$, the full display table has $d=m+1$ and $b=2$. The arm labels form one chain and $r$ is distinguished from any arm label by a pair of other arm labels. Keep all cells on the arm. For $i<j$ require $x_ix_j|r$ and require $x_jr|x_i$ only when $j=i+1$. The same cycle fits and a tree still fails. Adjacent arm labels force $r$ into their SN-closure. Nonadjacent $x_i,x_j$ force $x_{i+1}$ by $x_{i+1}x_j|x_i$. A pair consisting of $r$ and any arm label forces its neighbors by the conflicting cells. Hence there are no proper nonsingleton SN-sets. Any two arm labels have an outside arm label adjacent to exactly one of them in the linear order, since a path on $m\ge4$ vertices has no pair with identical neighborhoods outside the pair. Together with $r$ this label distinguishes the external cells by their cardinalities. For $r$ and any arm label choose an adjacent pair avoiding that label, which again distinguishes their cells. The resulting table has $b=d=m+1$. Thus even at level one arbitrary omissions can destroy all the chains. This example limits the parameter bound and gives no lower bound against other algorithms.
+
+\section{Verification and scope}
+The Lean model uses finite vertex sets, topological numbers, one-parent switchings and biconnected vertex sets. The graph results in Theorem~\ref{fac} through Corollary~\ref{adaptive} use cap feasibility and width thresholds. The proofs include restriction, grafting, the cycle and three-taxon networks, and the projection of decompositions through arbitrary valid splits. Proposition~\ref{clean} is stated directly on the network model. Proposition~\ref{chains} treats the local tests. Propositions~\ref{anchor} and~\ref{restore} use the abstract template. For insertion Lean derives the row conditions from the chain hypotheses and proves the placement step. The global chain construction, translation between generators and templates, highest partition algorithm, omission bound, running times and separation examples are manuscript arguments. The Python implementation is tested separately.
+
+The checks on all $7^4$ dense four-label tables decode the output switchings and compute level by undirected block extraction. Root forks and cycles provide an independent oracle at levels zero and one. At cap two a proper nonsingleton SN-set suffices on four labels, by grafting on at most three parts with the union table. Otherwise the highest partition is discrete and a witness can be sought among networks with at most two reticulations in total. For the case of exactly two, the checker grows the internal vertices from the root and assigns labels last. The tests compare the greedy width against enumeration of every useful split and representative. Further examples exercise nested grafts, the width gap, the single-cycle obstruction and the general search. Long chains on rank-two generators test truncation, relabelling and reconstruction by decoding the returned graphs. The dependence on level alone in \cite{dag,steel} remains unresolved.
 
 \begin{thebibliography}{9}
 \bibitem{dag} M. Bordewich, B. Dorn, S. Linz and R. Niedermeier (eds.), \emph{Algorithms and Complexity in Phylogenetics}, Dagstuhl Reports 9(10), 134--151 \href{https://doi.org/10.4230/DagRep.9.10.134}{doi:10.4230/DagRep.9.10.134}, \S5.1, p.~150, item 4.
 \bibitem{steel} M. Steel (maintainer), \emph{Phylogenetics: Challenges and Conjectures}, Isaac Newton Institute 2007 programme, July 2018 version, \href{https://www.math.canterbury.ac.nz/~m.steel/Non_UC/files/research/conjectures_updated.pdf}{NC1, May 2010 update}, p.~1.
-\bibitem{ht} M. Habib and T.-H. To, \emph{Constructing a minimum phylogenetic network from a dense triplet set}, J. Bioinform. Comput. Biol. 10 (2012), 1250013. \href{https://doi.org/10.1142/S0219720012500138}{Journal}; \href{https://arxiv.org/abs/1103.2266}{preprint}, Lemma 1, Theorem 2 and \S6.
-\bibitem{war} L. van Iersel and S. Kelk, \emph{When two trees go to war}, J. Theor. Biol. 269 (2011), 245--255. \href{https://doi.org/10.1016/j.jtbi.2010.10.032}{Journal}; \href{https://arxiv.org/abs/1004.5332}{preprint}, Corollary 4.
+\bibitem{ht} M. Habib and T.-H. To, \emph{Constructing a minimum phylogenetic network from a dense triplet set}, J. Bioinform. Comput. Biol. 10 (2012), 1250013. \href{https://doi.org/10.1142/S0219720012500138}{Journal}. \href{https://arxiv.org/abs/1103.2266}{preprint}, Lemma 1, Theorem 2 and \S6.
+\bibitem{war} L. van Iersel and S. Kelk, \emph{When two trees go to war}, J. Theor. Biol. 269 (2011), 245--255. \href{https://doi.org/10.1016/j.jtbi.2010.10.032}{Journal}. \href{https://arxiv.org/abs/1004.5332}{preprint}, Corollary 4.
 \bibitem{vkm} L. van Iersel, S. Kelk and M. Mnich, \emph{Uniqueness, intractability and exact algorithms: reflections on level-$k$ phylogenetic networks}. \href{https://arxiv.org/abs/0712.2932}{Preprint}, \S\S2--3, Propositions 1--2.
 \end{thebibliography}
 \end{document}

@@ -4,7 +4,6 @@ public import Mathlib.Tactic
 
 @[expose] public section
 
--- BEGIN SHARED DEFINITIONS
 namespace QuartetLog
 
 /-- Relation of the first item to the second in a weak order. -/
@@ -121,10 +120,13 @@ noncomputable def rootCost {n : Nat} (q : RootTable n) (X : Labels n) (t : LTree
   classical
   exact ((X.powersetCard 3).filter (fun s => ¬ rootAgreement t s (q s))).card
 
-noncomputable def quartetCost {n : Nat} (q : QuartetTable n) (X : Labels n)
-    (t : LTree n) : Nat := by
+noncomputable def quartetErrors {n : Nat} (q : QuartetTable n) (X : Labels n)
+    (t : LTree n) : Finset (Labels n) := by
   classical
-  exact ((X.powersetCard 4).filter (fun s => ¬ quartetAgreement t s (q s))).card
+  exact (X.powersetCard 4).filter (fun s => ¬ quartetAgreement t s (q s))
+
+noncomputable def quartetCost {n : Nat} (q : QuartetTable n) (X : Labels n) (t : LTree n) : Nat :=
+  (quartetErrors q X t).card
 
 def observed {n : Nat} (q : RootTable n) (r x y : Fin n) : Rel :=
   if q {r,x,y} = r then .tied else if q {r,x,y} = y then .before else .after
@@ -223,12 +225,14 @@ def comb {n : Nat} (spare : Fin n) : List (Fin n) → LTree n
 def assemble {n : Nat} (r : Fin n) (subs : List (LTree n)) : LTree n :=
   subs.foldl LTree.fork (.leaf r)
 
+def keepLowerScore {α : Type} (score : α → Nat) (winner : Option α) (x : α) : Option α :=
+  match winner with
+  | none => some x
+  | some w => if score x < score w then some x else some w
+
 /-- Minimize the advertised observed score, taking the first encountered tie. -/
 def pickMin {α : Type} (xs : List α) (score : α → Nat) : Option α :=
-  xs.foldl (fun winner x =>
-    match winner with
-    | none => some x
-    | some w => if score x < score w then some x else some w) none
+  xs.foldl (keepLowerScore score) none
 
 noncomputable def forcedCost {n : Nat} (q : RootTable n) (X : Labels n)
     (r : Fin n) (b : Blocks n) : Nat := by
@@ -268,4 +272,3 @@ def levelLimit (m : Nat) : Nat :=
   1 + ((List.range (7*m+1)).find? (fun d => decide (m*7^d ≤ 8^d))).getD (7*m)
 
 end QuartetLog
--- END SHARED DEFINITIONS

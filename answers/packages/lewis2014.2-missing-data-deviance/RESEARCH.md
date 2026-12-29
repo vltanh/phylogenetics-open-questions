@@ -1,10 +1,8 @@
 # Selection, repository audit, and literature audit
 
-Audit date: 29 November 2026 (user-facing date). The execution environment crossed into 30 November UTC. Base: `0960bcc7ac47dc7e28b8be676aaefecac5665507` (`origin/main`).
-
 ## Status and exact target
 
-**Overall: Partial. Scoped theorems: Claimed. Lean: source-reviewed, uncompiled draft.**
+This answers the data augmentation question under the specified score. The site recursion needs conditional independence and averaging over the posterior after computing each conditional law.
 
 Target `lewis2014.2`, Lewis, Xie, Chen, Fan, Kuo (2014), *Posterior Predictive Bayesian Phylogenetic Model Selection*, *Systematic Biology* 63:309–321, [DOI 10.1093/sysbio/syt068](https://doi.org/10.1093/sysbio/syt068). The Discussion at p. 318 proposes fractional placement of incomplete sites among compatible bins or augmentation of missing nucleotides.
 

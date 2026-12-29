@@ -1,11 +1,10 @@
-import Mathlib
+module
 
-/-!
-The exact two-side representation of a single-reticulation blob.  Lists start at
-the reticulation end of a side.  A side reversal is a choice of coordinates, not
-a paid head move.  No result is asserted here about extracting these coordinates
-from an arbitrary graph; that separate boundary is documented in GraphBridge.md.
--/
+public import Mathlib
+
+@[expose] public section
+
+/-! A cycle has two sides, listed from the reticulation upward. Interchanging the sides costs no move. -/
 
 namespace HeadComponents
 

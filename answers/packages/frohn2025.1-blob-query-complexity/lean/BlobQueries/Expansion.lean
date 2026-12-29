@@ -25,8 +25,7 @@ theorem programExpansion_load_cost {ε κ : Type} (oracle : κ → Answer)
         evalOracle, List.append_nil, List.length_append, List.length_cons,
         expansionLoad, Nat.mul_add, Nat.mul_one] <;> omega
 
-/-- The weak expansion makes at most `n(s+1)` actual requests when it returns
-`s` weak edges. Each visited vertex has a list budget of at most `n`. -/
+/-- `lem:expansion` A failed expansion test pays for the child visit. -/
 theorem programExpansion_budget {ε κ : Type} (oracle : κ → Answer)
     (plan : ExpansionPlan ε κ) (n : Nat)
     (hroot : expansionLoad plan ≤ n) (hloads : ExpansionLoads n plan) :
@@ -76,9 +75,7 @@ theorem programInsertion_budget {σ β ρ κ ε γ : Type}
   simp only [List.length_append]
   omega
 
-/-- The internal-edge potential is evaluated on the actually returned states.
-The insertion bound is supplied by `programInsertion_budget`; the other two
-contracts are validity preservation and the geometric edge balance. -/
+/-- `thm:accounting` A linear edge potential bounds the adaptive trace on the actual returned states. -/
 theorem reconstruction_potential {γ ι κ : Type}
     (insert : γ → ι → OracleProgram κ (InsertionResult γ)) (oracle : κ → Answer)
     (Valid : List ι → γ → Prop) (edges : γ → Nat) (n : Nat)
@@ -104,8 +101,7 @@ theorem reconstruction_potential {γ ι κ : Type}
     exact ⟨hr.1, by omega⟩
 
 /-- At most `n` actual adaptive insertions starting with no internal edges make
-at most `14 n²` primitive oracle requests. This is a bound on the full execution
-trace, not a list of externally assigned stage costs. -/
+at most `14 n²` primitive oracle requests. The count includes the full execution trace. -/
 theorem counted_reconstruction_budget {γ ι κ : Type}
     (insert : γ → ι → OracleProgram κ (InsertionResult γ)) (oracle : κ → Answer)
     (Valid : List ι → γ → Prop) (edges : γ → Nat) (n : Nat)
@@ -123,10 +119,7 @@ theorem counted_reconstruction_budget {γ ι κ : Type}
   simp only [hinitial, Nat.mul_zero, Nat.add_zero] at h
   exact ⟨h.1, by omega⟩
 
-/-- Composed query bound for the actual reconstruction protocol. Every local
-query bound is derived from counted search and the explicit expansion plan.
-The remaining hypotheses are geometric correctness and edge conservation,
-with structural bounds on branches and fixed-side request lists. -/
+/-- `thm:accounting` Counted search, weak expansion and edge balance give the full centroid budget. -/
 theorem concrete_reconstruction_budget {σ β ρ κ ε γ ι : Type}
     (I : QueryInterface σ β ρ κ) (oracle : κ → Answer)
     (size : σ → Nat) (prepare : γ → ι → σ)

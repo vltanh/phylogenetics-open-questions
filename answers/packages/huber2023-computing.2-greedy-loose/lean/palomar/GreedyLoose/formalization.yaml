@@ -1,8 +1,8 @@
 version: v0.4
 project:
   name: Greedy and loose consensus for compressed 1-nested networks
-  description: Obstruction hypergraph for greedy and loose network consensus, exact
-    bounded-loss search, and restricted support-maximization hardness.
+  description: The companion-closure obstruction theorem, universal loose consensus,
+    lexicographic greedy optimum and compatibility of the default thresholds.
   authors:
   - Formal Phylogenetics research project
   responsible_maintainers:
@@ -10,90 +10,59 @@ project:
   license: Apache-2.0
 classification:
   arxiv:
-  - cs.DS
   - math.CO
+  - q-bio.PE
   msc2020:
-  - 05C85
-  - 68Q25
+  - 05C05
+  - 92D15
 sources:
 - title: Greedy and loose consensus for compressed 1-nested networks
-  type: original-proof
-  location: docs/paper.pdf
-  relationship: other
-  note: Theorems 1 through 3.
+  location: ../../../docs/paper.pdf
 - title: Computing consensus networks for collections of 1-nested phylogenetic networks
-  type: article
-  id: doi:10.7155/jgaa.00633
-  relationship: background
-  author_endorsement: not-contacted
-  note: Definition 10, Theorem 12, default Lemma 20, Theorem 22 and discussion p.
-    560.
-- title: Improved Algorithms for Constructing Consensus Trees
-  type: article
-  id: doi:10.1145/2925985
-  relationship: background
-  author_endorsement: not-contacted
-  note: Classical tree consensus definitions and algorithms.
-- title: 'Building trees, hunting for trees, and comparing trees: theory and methods
-    in phylogenetic analysis'
-  type: other
-  location: https://ir.canterbury.ac.nz/server/api/core/bitstreams/9384ad0c-f1fd-4724-9266-4d93fcb4b95b/content
-  relationship: background
-  author_endorsement: not-contacted
-  note: Bryant, Theorem 6.4, computational complexity of maximum compatible consensus
-    for trees.
+  url: https://doi.org/10.7155/jgaa.00633
 related_formalizations: []
 status:
-  scope: Seven uncompiled targets, each with an unfinished library proof.
-  sorry_count: 7
+  scope: The companion-closure obstruction theorem, universal loose consensus, lexicographic
+    greedy optimum and compatibility of the default thresholds.
+  sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
 automation:
   methods:
   - method: agent
-    models:
-    - GPT-6 family
-    framework: OpenAI Codex
-    tool_setup: A research agent derived the algorithms, checked the literature and
-      implemented the finite model and tests.
+    tool_setup: Pinned Lean, Mathlib, exact checks and Comparator.
 fidelity:
-  divergences: Theorems operate on the equivalent set-pair encoding of compressed
-    networks. The branch recursion and explicit reduction are given; the time and
-    storage bounds are analyzed in the manuscript. The protected seed is any valid
-    observed encoding.
+  divergences: The declarations use the finite set-pair encoding. Graph decoding,
+    complexity, weighted search and restricted support hardness are manuscript results.
 review:
   status: agent-reviewed
-  notes: Exhaustive feasible alternatives on 101 profiles, graph-to-network and network-to-graph
-    round trips, all 64 graphs of order four for the reduction, and static checks.
-    Lean deferred.
+  notes: The exact checker compares graph encodings and consensus selections against
+    exhaustive feasible closed systems.
 alignment:
-  namespace: GreedyLooseChallenge
+  namespace: GreedyLoose
   statements:
-  - source: Theorem 1, size of a minimal obstruction
-    lean: GreedyLooseChallenge.obstruction_card
-    module: GreedyLoose.Solution
-    status: draft-uncompiled
-  - source: Theorem 1, feasibility characterization
-    lean: GreedyLooseChallenge.obstruction_test
-    module: GreedyLoose.Solution
-    status: draft-uncompiled
-  - source: Theorem 2, loose consensus
-    lean: GreedyLooseChallenge.universal_loose
-    module: GreedyLoose.Solution
-    status: draft-uncompiled
-  - source: Huber, Moulton and Spillner Lemma 20, default majority consensus
-    lean: GreedyLooseChallenge.default_protection
-    module: GreedyLoose.Solution
-    status: draft-uncompiled
-  - source: Theorem 2, priority-greedy consensus
-    lean: GreedyLooseChallenge.greedy_optimal
-    module: GreedyLoose.Solution
-    status: draft-uncompiled
-  - source: Theorem 3, complete bounded-loss search
-    lean: GreedyLooseChallenge.bounded_loss
-    module: GreedyLoose.Solution
-    status: draft-uncompiled
-  - source: Theorem 3, explicit three-tree reduction
-    lean: GreedyLooseChallenge.three_tree_reduction
-    module: GreedyLoose.Solution
-    status: draft-uncompiled
+  - source: obstruction test
+    lean: GreedyLoose.obstruction_test
+    module: GreedyLoose.Main
+    status: verified
+  - source: obstruction card
+    lean: GreedyLoose.obstruction_card
+    module: GreedyLoose.Main
+    status: verified
+  - source: universal loose
+    lean: GreedyLoose.universal_loose
+    module: GreedyLoose.Main
+    status: verified
+  - source: greedy optimal
+    lean: GreedyLoose.greedy_optimal
+    module: GreedyLoose.Main
+    status: verified
+  - source: default protection
+    lean: GreedyLoose.default_protection
+    module: GreedyLoose.Main
+    status: verified
+repository:
+  role: substantive-development

@@ -120,8 +120,8 @@ lemma present_alignment {k n q : ℕ} (A : Alignment k n q) (i : Fin k) :
     constructor
     · intro hc
       obtain ⟨p, hp⟩ := A.no_extra i c hc
-      exact ⟨p, mem_univ p, hp⟩
-    · rintro ⟨p, _, rfl⟩
+      exact ⟨p, hp⟩
+    · rintro ⟨p, rfl⟩
       rw [A.on_residue]
       simp
   unfold present
@@ -137,9 +137,13 @@ lemma word_countC {k n q : ℕ} (i : Fin k) :
   have he : (univ.filter fun p : Fin (wordLength k n q) =>
       word k n q i p = .c) =
       univ.filter (fun p => 0 ≤ p.val ∧ p.val < n + q * i.val) := by
-    ext p
-    simp only [mem_filter, mem_univ, true_and, word]
-    split_ifs <;> simp_all
+    apply Finset.ext
+    intro p
+    rw [Finset.mem_filter, Finset.mem_filter]
+    simp only [Finset.mem_univ, true_and, Nat.zero_le]
+    by_cases h : p.val < n + q * i.val
+    · simp [word, h]
+    · simp [word, h]
   rw [he, interval_card _ _ _ (by omega) (by unfold wordLength; omega)]
   omega
 

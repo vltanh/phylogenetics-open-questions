@@ -4,6 +4,8 @@ public import HDPermutation.Dynamic
 
 @[expose] public section
 
+open scoped Classical
+
 namespace HDPermutation
 
 open scoped BigOperators

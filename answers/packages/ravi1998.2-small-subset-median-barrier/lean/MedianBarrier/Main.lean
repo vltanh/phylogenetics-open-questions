@@ -1,9 +1,11 @@
-import MedianBarrier.Ratio
-import MedianBarrier.UpperBound
+module
 
+public import MedianBarrier.Ratio
+public import MedianBarrier.UpperBound
+
+@[expose] public section
 namespace MedianBarrier
 
-/- The displayed original size-three obstruction, at every n≥8. -/
 theorem triple_star_obstruction (n : ℕ) (hn : 8 ≤ n) :
     starCost n ([.hub] : List (Letter n 3)) = n ^ 2 ∧
     (∀ w : List (Letter n 3), n ^ 2 ≤ starCost n w ∧

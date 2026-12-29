@@ -4,18 +4,18 @@
 JSON stdin: {"source": ["-AC", "GGC"], "target": ["A-C", "GGC"],
              "p": 1, "d": 2}
 Run with --demo for the manuscript's equal-total example.
-This is an operator replacement, not a complete PSO optimizer.
 """
 from __future__ import annotations
 
 from fractions import Fraction
+from itertools import combinations
 import argparse
 import json
 import sys
 
 
 def source_morph(m: int, n: int, r: Fraction) -> int:
-    """Literal Algorithm 9; random draws must lie in [0,1)."""
+    """Literal Algorithm 9. Random draws must lie in [0,1)."""
     if not (m >= 0 and n >= 0 and 0 <= r < 1):
         raise ValueError("sourceMorph requires nonnegative counts and 0 <= r < 1")
     amount = ((abs(n - m) + 1) * r.numerator) // r.denominator
@@ -89,10 +89,10 @@ def events(a: list[tuple[int, int]], b: list[tuple[int, int]]):
 
 def interpolate_sparse(a: list[tuple[int, int]], b: list[tuple[int, int]],
                        p: int, d: int) -> list[tuple[int, int]]:
-    if not (d > 0 and 0 <= p <= d):
+    if type(p) is not int or type(d) is not int or not (d > 0 and 0 <= p <= d):
         raise ValueError("d > 0 and 0 <= p <= d required")
     for rows in (a, b):
-        if any(slot < 0 or mass <= 0 for slot, mass in rows):
+        if any(type(slot) is not int or type(mass) is not int or slot < 0 or mass <= 0 for slot, mass in rows):
             raise ValueError("nonnegative slots and positive masses required")
         if any(rows[i][0] >= rows[i + 1][0] for i in range(len(rows) - 1)):
             raise ValueError("slots must be strictly increasing")
@@ -121,6 +121,8 @@ def render_row(word: str, gaps: list[tuple[int, int]]) -> str:
 def interpolate_alignment(source: list[str], target: list[str], p: int, d: int) -> list[str]:
     if not source or len(source) != len(target):
         raise ValueError("source and target need the same positive number of rows")
+    if not all(isinstance(x, str) for x in (*source, *target)):
+        raise ValueError("expected string rows")
     if len({len(x) for x in source}) != 1 or len({len(x) for x in target}) != 1:
         raise ValueError("each input alignment must have equal-width rows")
     result = []
@@ -134,6 +136,93 @@ def interpolate_alignment(source: list[str], target: list[str], p: int, d: int) 
     if any(len(row) != expected for row in result):
         raise AssertionError("common-width invariant failed")
     return result
+
+
+def layouts(words, width):
+    """Iterate placements in lexicographic order of occupied columns."""
+    if type(width) is not int or width < 0 or any("-" in x for x in words):
+        raise ValueError("require nonnegative width and ungapped words")
+    if any(len(x) > width for x in words):
+        return
+    # Keep a single path in the product of row choices.
+    depth = 0
+    path = [None] * len(words)
+    stack = []
+    while depth >= 0:
+        if depth == len(words):
+            yield tuple(path)
+            depth -= 1
+            continue
+        word = words[depth]
+        if len(stack) == depth:
+            stack.append(combinations(range(width), len(word)))
+        positions = next(stack[-1], None)
+        if positions is None:
+            stack.pop()
+            depth -= 1
+            continue
+        row = ["-"] * width
+        for i, letter in zip(positions, word):
+            row[i] = letter
+        path[depth] = "".join(row)
+        depth += 1
+
+
+def sweep(words, cap):
+    """Probe each width and raw alignment within the cap exactly once."""
+    words = tuple(words)
+    if type(cap) is not int or cap < 0 or any("-" in x for x in words):
+        raise ValueError("require nonnegative cap and ungapped words")
+    for width in range(max(map(len, words), default=0), cap + 1):
+        for rows in layouts(words, width):
+            yield width, rows
+
+
+def block_best(rows, indices, score):
+    """Maximize a total ordered score while fixing the complementary rows."""
+    rows, indices = tuple(rows), tuple(indices)
+    if not rows or len(set(map(len, rows))) != 1:
+        raise ValueError("require a nonempty rectangular alignment")
+    if any(type(i) is not int or not 0 <= i < len(rows) for i in indices) or len(set(indices)) != len(indices):
+        raise ValueError("select distinct row indices")
+    words = [rows[i].replace("-", "") for i in indices]
+    winner, value = rows, score(rows)
+    trial = list(rows)
+    for proposal in layouts(words, len(rows[0])):
+        for i, row in zip(indices, proposal):
+            trial[i] = row
+        candidate = tuple(trial)
+        here = score(candidate)
+        if here > value:
+            winner, value = candidate, here
+    return winner
+
+
+def search(particles, cap, score, draws):
+    """Yield the archive after each swarm iteration and a fresh probe.
+
+    Each iteration uses one (personal, social, blend) triple of rational
+    pairs from draws. The caller can stop early by truncating the iterator.
+    """
+    current = [tuple(rows) for rows in particles]
+    if not current or not current[0] or type(cap) is not int or cap < 0:
+        raise ValueError("provide a swarm, a nonempty row family and a cap")
+    words = tuple(x.replace("-", "") for x in current[0])
+    for rows in current:
+        if (tuple(x.replace("-", "") for x in rows) != words or
+                len(set(map(len, rows))) != 1 or len(rows[0]) > cap):
+            raise ValueError("incompatible starting alignment")
+    personal = current.copy()
+    winner = max(personal, key=score)
+    for (_, probe), (rp, rg, blend) in zip(sweep(words, cap), draws):
+        for i, rows in enumerate(current):
+            a = interpolate_alignment(rows, personal[i], *rp)
+            b = interpolate_alignment(rows, winner, *rg)
+            current[i] = tuple(interpolate_alignment(a, b, *blend))
+            if score(current[i]) > score(personal[i]):
+                personal[i] = current[i]
+        winner = max((winner, *personal, probe), key=score)
+        yield winner
 
 
 def main() -> None:

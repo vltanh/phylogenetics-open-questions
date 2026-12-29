@@ -27,25 +27,25 @@ def Leaf : Shape → Type
   | .fork l r => Leaf l ⊕ Leaf r
 
 instance vertexFintype : (t : Shape) → Fintype (Vertex t)
-  | .leaf => inferInstance
+  | .leaf => inferInstanceAs (Fintype Unit)
   | .fork l r => by
     letI := vertexFintype l
     letI := vertexFintype r
-    exact inferInstance
+    exact inferInstanceAs (Fintype (Unit ⊕ (Vertex l ⊕ Vertex r)))
 
 instance edgeFintype : (t : Shape) → Fintype (Edge t)
-  | .leaf => inferInstance
+  | .leaf => inferInstanceAs (Fintype PEmpty)
   | .fork l r => by
     letI := edgeFintype l
     letI := edgeFintype r
-    exact inferInstance
+    exact inferInstanceAs (Fintype ((Unit ⊕ Edge l) ⊕ (Unit ⊕ Edge r)))
 
 instance leafFintype : (t : Shape) → Fintype (Leaf t)
-  | .leaf => inferInstance
+  | .leaf => inferInstanceAs (Fintype Unit)
   | .fork l r => by
     letI := leafFintype l
     letI := leafFintype r
-    exact inferInstance
+    exact inferInstanceAs (Fintype (Leaf l ⊕ Leaf r))
 
 instance vertexDecidableEq (t : Shape) : DecidableEq (Vertex t) := Classical.decEq _
 instance edgeDecidableEq (t : Shape) : DecidableEq (Edge t) := Classical.decEq _
@@ -80,14 +80,17 @@ theorem root_edge_product (t : Shape) {κ : Type*} (π : κ → ℝ)
     π (z (root t)) * ∏ e : Edge t, π (z (target t e)) =
       ∏ v : Vertex t, π (z v) := by
   induction t with
-  | leaf => simp [Vertex, Edge, root, target]
+  | leaf =>
+    change π (z ()) * (∏ e : PEmpty, π (z e.elim)) = ∏ v : Unit, π (z v)
+    simp
   | fork l r hl hr =>
     have hleft := hl (fun v => z (Sum.inr (Sum.inl v)))
     have hright := hr (fun v => z (Sum.inr (Sum.inr v)))
-    simp only [Edge, Vertex, root, target, Fintype.prod_sum_type,
-      Fintype.prod_unique] at *
+    change π (z (Sum.inl ())) * (∏ e : (Unit ⊕ Edge l) ⊕ (Unit ⊕ Edge r),
+      π (z (target (.fork l r) e))) =
+      ∏ v : Unit ⊕ (Vertex l ⊕ Vertex r), π (z v)
+    simp only [Fintype.prod_sum_type, Fintype.prod_unique, target]
     rw [← hleft, ← hright]
-    ring
 
 end Shape
 
@@ -122,7 +125,7 @@ theorem treeLawML_apply (π : κ → ℝ) (t : Shape) (M : Shape.Edge t → Kern
     treeLawML π t M = treeLaw π t M := by
   ext x
   simp [treeLawML, treeLaw, kernelEntry, MultilinearMap.pi_apply,
-    MultilinearMap.compLinearMap_apply]
+    MultilinearMap.compLinearMap_apply] <;> rfl
 
 def GoodTreeKernels (π : κ → ℝ) (t : Shape) (M : Shape.Edge t → Kernel κ) : Prop :=
   (∀ e a b, 0 < M e a b) ∧
@@ -186,10 +189,10 @@ theorem tree_projection_expansion (π : κ → ℝ) (f : J → κ → ℝ)
         (∏ e, choiceCoeff f (mode e) (b e)) •
           treeLaw π t (fun e => choiceKernel π f (mode e) (b e)) := by
   simp_rw [← treeLawML_apply]
-  conv_lhs =>
-    arg 1
-    ext e
-    rw [projection_as_choices]
+  have hm : (fun e => projection π f (mode e)) =
+      fun e => ∑ b : Bool, choiceCoeff f (mode e) b • choiceKernel π f (mode e) b :=
+    funext fun e => projection_as_choices π f (mode e)
+  rw [hm]
   rw [MultilinearMap.map_sum]
   apply Finset.sum_congr rfl
   intro b _

@@ -1,54 +1,18 @@
-# NANUQ.2 — Frontier minimality and quadrangular split graphs
+# Frontier minima and edge minima in circular split graphs
 
-**Catalogue question: Partial. Scoped explicit counterexamples and fixed-boundary classifications: Claimed.**
+**Claimed. AI reviewed and Lean verified.** [NANUQ, discussion after Corollary 31](https://doi.org/10.1186/s13015-019-0159-2) asks whether frontier minimality is equivalent to minimizing the total number of edges among split graphs with parallelogram faces, and how unique a frontier minimum can be.
 
-This directory addresses the 2019 open question after Definition 29 and Proposition 30 of Allman–Baños–Rhodes, *NANUQ* (doi:10.1186/s13015-019-0159-2): is a frontier-minimal outer-labelled splits graph necessarily edge-minimal in the Circular Network Algorithm's class of graphs with parallelogram bounded faces, and how unique is it?
+A level-one five-cycle gives a counterexample within the quadrangular class. With $a$ below the hybrid, the cycle has split sides $ab$, $abc$, $bc$ and $bcd$. The [drawings](docs/paper.pdf) have frontier size 13, the minimum. Their total sizes are 15, 17, 19 and 21. A new parallelogram on two compatible colours replaces two frontier edges by two others. Each construction preserves the split distances between **all** vertices.
 
-## Main result: a genuine level-1 five-taxon cycle
+On $6k$ taxa the hexagon construction gives at least $3^k$ distinct labelled frontier minima. At least $2^k$ of them also minimize total edges in the quadrangular class. This family concerns general circular systems. The separation on five taxa uses a level-one network.
 
-For components a,b,c,d,e in cyclic order, with a below the hybrid node, Lemma 32 of NANUQ gives the cycle splits
-`A1=ab|cde`, `A2=abc|de`, `B2=bc|ade`, `B3=bcd|ae`. Add the five singleton splits.
+## Proofs and checks
 
-The exact 13-edge frontier bound is attained by **two different split graphs**:
-* **H_oct**: eight boundary core edges and five pendant taxon edges, **13 total edges**, one octagonal bounded face.
-* **H_square**: the same edges plus diagonals `v1-v4` (A1) and `v4-v7` (B3), **15 total edges**, three bounded split-colour rhombi.
+- [Paper](docs/paper.pdf), [TeX](docs/paper.tex) and [proof map](docs/FORMALIZATION.md)
+- [Split graphs](lean/SplitHexagon/Patches.lean), [shortest walks](lean/SplitHexagon/Geodesic.lean), [repeated blocks](lean/SplitHexagon/Bouquet.lean) and [minimum bounds](lean/SplitHexagon/Criteria.lean)
+- [Independent face walks and distances](checks/strict.py) and [verification commands](VERIFICATION.md)
+- [Challenge](lean/palomar/SplitHexagon/Challenge.lean), [Solution](lean/palomar/SplitHexagon/Solution.lean) and [Comparator](lean/palomar/SplitHexagon/comparator.json)
 
-Every colour-cut has exactly two connected components with the specified taxon partition. The drawings are planar with no proper edge crossings. Thus the frontier and quadrangular edge-minimality notions are not equivalent **even for a genuine level-1 source split system**, using the connected-colour-cut definition of a splits graph stated in NANUQ.
+The formal bounds use [lean4-nanuq](https://github.com/formal-phylogenetics/lean4-nanuq/tree/77547226704aebc0654c8eb269e627c98b71276f). Lean checks finite certificates for the drawings and proves shortest-path and counting statements. The geometric interpretation of the certificates, including the placement of the blocks in the plane, is in the paper.
 
-For the fixed eight-corner boundary and simple split-coordinate quadrangular completions, Euler's formula gives a minimum of 15 total edges; exactly these two diagonals are legal, so **H_square is the unique edge-minimal quadrangular completion of that fixed boundary**.
-
-The bare five-cycle octagon need not be globally cube-isometric on every pair of *unlabelled* interior vertices, an extra condition absent from the connected-cut definition. Its taxon-to-taxon distances equal the split metric, checked independently.
-
-## A separate six-taxon uniqueness counterexample
-
-Use the circular splits `A=bcd|aef`, `B=cde|abf`, `C=def|abc` plus six singleton splits. Three graphs share the **12-edge minimum frontier** and all nine colour-cuts: a bare 12-total-edge hexagon, and **two distinct minimum-edge 15-total-edge three-rhombus fillings**, with complementary centres 010 and 101. Euler's formula plus cube bit adjacency proves these exhaust minimum quadrangular completions **of the fixed boundary**. This general circular split system is **not claimed to be level-1-derived**. The elementary three-rhombus flip is classical; we credit it.
-
-## Full reproducibility package
-
-The checkers and Lean project are tracked directly. The original PR source bundle is preserved in `core_sources.tar.xz`.
-- [`docs/paper.md`](docs/paper.md): readable mathematical manuscript with full explicit counterexamples and arguments; the independently rendered six-page LaTeX/PDF manuscript is supplied in the separate complete-package download accompanying the research response;
-- `checks/verify_five.py` and `checks/verify.py`: exact Python graph-cut, face, planarity and split-system audits;
-- `lean/SplitHexagon/{Defs,Main}.lean`: **27 kernel-checked finite targets**, 11 five-taxon and 16 six-taxon;
-- `lean/palomar/SplitHexagon/{Challenge,Solution}.lean`, Comparator JSON and official-form YAML v0.4;
-- pinned Lean/Mathlib version, axiom-audit script, paper bibliography, and detailed submission instructions.
-
-From this directory, run:
-```sh
-python3 checks/verify_five.py
-python3 checks/verify.py
-python3 checks/generate_palomar.py --check
-python3 checks/check_package.py
-cd lean
-lake exe cache get
-lake build
-lake env lean scripts/Audit.lean
-```
-
-The exact Python checks, pinned Lean build and axiom audit passed. Lean checks the finite graph certificates. The general Euler lower bound and published NANUQ frontier bound are addressed in the manuscript. Comparator, NanoDa, specialist review and Palomar submission remain pending. The user-facing conversation also supplies the already-rendered complete manuscript PDF and a directly downloadable ZIP.
-
-**Open boundary:** The universal equivalence and general uniqueness questions are answered negatively. A positive classification of all circular split systems with unique frontier-minimal or edge-minimal quadrangular realizations remains open; other definitions imposing global cube-isometric embeddings require separate analysis.
-
-## Prior literature
-Allman, Baños & Rhodes (2019), doi:10.1186/s13015-019-0159-2; Dress & Huson (2004), *Constructing splits graphs*, doi:10.1109/TCBB.2004.27. Hexagon-rhombus flips are classical and not claimed new.
-
-**GitHub artifact format:** The 13-file Lean/checker archive is committed in XZ form with verified Git SHA `a75d876b4f383b6ac9bf0ea59fb29083c1545cba`. The extended manuscript is readable directly as `docs/paper.md`. The final rendered six-page PDF and its full LaTeX source are distributed in a separate downloadable complete-package ZIP, not falsely represented as included in the GitHub archive.
+The-Anh Vu-Le directed the work. The three-rhombus flip is classical.

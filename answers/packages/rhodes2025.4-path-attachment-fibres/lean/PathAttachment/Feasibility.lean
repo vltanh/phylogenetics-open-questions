@@ -1,4 +1,8 @@
-import PathAttachment.Decoder
+module
+
+public import PathAttachment.Decoder
+
+@[expose] public section
 
 noncomputable section
 

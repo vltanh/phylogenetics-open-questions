@@ -1,6 +1,13 @@
 module
 
 public import DistanceSplit.Defs
+public import Mathlib.Algebra.MvPolynomial.Basic
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.Push
+public import Mathlib.Tactic.SplitIfs
 
 @[expose] public section
 
@@ -10,21 +17,20 @@ open scoped BigOperators
 
 namespace DistanceSplit
 
-/-- Lemma 1: all 32 colorings of the five taxa, with all legal witnesses. -/
+/-- `lem:table` The finite color table excludes crossing faces under the inference premises. -/
 theorem five_taxon_separator_table :
     ∀ c : Fin 5 → Bool, ¬ LocalCrossing c 0 → ¬ LocalCrossing c 4 →
       ∀ k : Fin 5, k ≠ 0 → k ≠ 4 →
         (¬ LocalCrossing c k ∨ c 0 ≠ c 4) → ∀ i : Fin 5, ¬ LocalCrossing c i := by
   decide
 
+/-- `lem:table` Deleting a taxon transports crossing to the local color table. -/
 theorem crossing_face {α : Type*} [DecidableEq α] (c : α → Bool)
     (x : Fin 5 ↪ α) (i : Fin 5) :
     Crossing c (face x i) ↔ LocalCrossing (fun j => c (x j)) i := by
-  simp only [Crossing, face, LocalCrossing, ← Finset.map_erase, Finset.filter_map, Finset.card_map, Function.comp_apply]
+  simp only [Crossing, face, LocalCrossing, Finset.filter_map, Finset.card_map, Function.comp_apply]
 
-/-- Theorem 2: separator exclusion is invariant under the actual inference constructors.
-The separated-data hypothesis is only about a crossing witness face; it follows when
-that local quartet has the topology joining its same-colored taxa. -/
+/-- `thm:closure` Closure preserves the proposed color separator. -/
 theorem closure_preserves_separator {α : Type*} [DecidableEq α]
     (seed : Finset α → Prop) (separated : (Fin 5 ↪ α) → Fin 5 → Prop)
     (c : α → Bool)
@@ -55,8 +61,7 @@ theorem closure_preserves_separator {α : Type*} [DecidableEq α]
       rw [crossing_face]
       exact five_taxon_separator_table _ h₀' h₄' k hk₀ hk₄ ht i
 
-/-- Lemma 3(a): the exact quartet pair sums equal a common term minus twice
-the expected internal length contributed by the matching topology. -/
+/-- `lem:mixture` Each pair sum is the common base less twice the expected matching middle length. -/
 theorem mean_pair_formula {S : Type*} [Fintype S]
     (w p t : S → ℝ) (top : S → Fin 3) (i : Fin 3) :
     meanPair w p t top i = commonBase w p t - 2 * internalContribution w t top i := by
@@ -64,8 +69,10 @@ theorem mean_pair_formula {S : Type*} [Fintype S]
   rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
   apply Finset.sum_congr rfl
   intro s hs
-  by_cases h : top s = i <;> simp [h] <;> ring
+  by_cases h : top s = i <;> simp [h]
+  ring
 
+/-- `lem:mixture` A displayed topology has positive weighted middle length. -/
 theorem contribution_positive {S : Type*} [Fintype S]
     (w t : S → ℝ) (top : S → Fin 3) (i : Fin 3)
     (hw : ∀ s, 0 < w s) (ht : ∀ s, 0 < t s)
@@ -82,12 +89,13 @@ theorem contribution_positive {S : Type*} [Fintype S]
   unfold internalContribution
   exact lt_of_lt_of_le (by simpa [hs] using mul_pos (hw s) (ht s)) hle
 
+/-- `lem:mixture` An absent topology contributes zero. -/
 theorem contribution_zero {S : Type*} [Fintype S]
     (w t : S → ℝ) (top : S → Fin 3) (i : Fin 3)
     (hi : ∀ s, top s ≠ i) : internalContribution w t top i = 0 := by
   simp [internalContribution, hi]
 
-/-- Lemma 3(b): a single displayed topology gives its strict four-point pattern. -/
+/-- `lem:mixture` One displayed topology gives its strict four-point orientation. -/
 theorem one_topology_four_point {S : Type*} [Fintype S] [Nonempty S]
     (w p t : S → ℝ) (top : S → Fin 3) (i j k : Fin 3)
     (hw : ∀ s, 0 < w s) (ht : ∀ s, 0 < t s)
@@ -101,8 +109,7 @@ theorem one_topology_four_point {S : Type*} [Fintype S] [Nonempty S]
   simp only [mean_pair_formula, hj, hk]
   exact ⟨by linarith, trivial⟩
 
-/-- Lemma 3(c): two topologies have a unique largest pair sum, for every
-strictly positive finite mixture; no algebraic genericity is required. -/
+/-- `lem:mixture` A missing topology has larger pair sum than either displayed one. -/
 theorem two_topology_unique_max {S : Type*} [Fintype S]
     (w p t : S → ℝ) (top : S → Fin 3) (i j k : Fin 3)
     (hw : ∀ s, 0 < w s) (ht : ∀ s, 0 < t s)
@@ -116,7 +123,7 @@ theorem two_topology_unique_max {S : Type*} [Fintype S]
   simp only [mean_pair_formula, hk']
   constructor <;> linarith
 
-/-- Lemma 4(a): interior inheritance gives positive weight to every switching. -/
+/-- `lem:weights` All interior switching weights are positive. -/
 theorem switching_weight_positive {H : Type*} [Fintype H]
     (g : H → ℝ) (hg₀ : ∀ h, 0 < g h) (hg₁ : ∀ h, g h < 1) (s : H → Bool) :
     0 < switchingWeight g s := by
@@ -127,32 +134,33 @@ theorem switching_weight_positive {H : Type*} [Fintype H]
   · simpa [hs] using sub_pos.mpr (hg₁ h)
   · simpa [hs] using hg₀ h
 
-/-- Lemma 4(b): a boundary choice selects exactly one complete parental switching. -/
+/-- `lem:weights` A corner selects exactly one switching. -/
 theorem switching_weight_boundary {H : Type*} [Fintype H] [DecidableEq H]
     (s t : H → Bool) : switchingWeight (boundary s) t = if t = s then 1 else 0 := by
   classical
   by_cases hts : t = s
-  · rw [if_pos hts, hts]
+  · rw [ite_eq_left hts, hts]
     unfold switchingWeight
     apply Finset.prod_eq_one
     intro h hh
     cases hs : s h <;> simp [boundary, hs]
-  · rw [if_neg hts]
+  · rw [ite_eq_right hts]
     obtain ⟨h, hh⟩ : ∃ h, t h ≠ s h := by
       by_contra hn
-      push_neg at hn
+      push Not at hn
       exact hts (funext hn)
     unfold switchingWeight
     apply Finset.prod_eq_zero (Finset.mem_univ h)
     cases hs : s h <;> cases ht : t h <;> simp_all [boundary]
 
+/-- `lem:weights` A mean at a corner is the selected value. -/
 theorem boundary_mean {H : Type*} [Fintype H] [DecidableEq H]
     (s : H → Bool) (f : (H → Bool) → ℝ) :
     (∑ t : H → Bool, switchingWeight (boundary s) t * f t) = f s := by
   classical
   simp [switching_weight_boundary, ite_mul]
 
-/-- Lemma 5(a): the polynomial evaluates to the actual finite quartet pair sum. -/
+/-- `lem:witness` Pair polynomials evaluate to the finite switching means. -/
 theorem pair_poly_evaluation {H E : Type*} [Fintype H] [DecidableEq H] [Fintype E]
     (p t : (H → Bool) → E → ℝ) (top : (H → Bool) → Fin 3)
     (g : H → ℝ) (l : E → ℝ) (i : Fin 3) :
@@ -161,6 +169,7 @@ theorem pair_poly_evaluation {H E : Type*} [Fintype H] [DecidableEq H] [Fintype 
   simp [pairPoly, switchingWeightPoly, pathPoly, meanPair, statePair,
     switchingWeight, pathLength, apply_ite]
 
+/-- `lem:witness` At a corner the polynomial difference is the selected state difference. -/
 theorem difference_at_boundary {H E : Type*} [Fintype H] [DecidableEq H] [Fintype E]
     (p t : (H → Bool) → E → ℝ) (top : (H → Bool) → Fin 3)
     (l : E → ℝ) (s : H → Bool) (i j : Fin 3) :
@@ -170,8 +179,7 @@ theorem difference_at_boundary {H E : Type*} [Fintype H] [DecidableEq H] [Fintyp
   simp only [differencePoly, map_sub, pair_poly_evaluation, meanPair]
   rw [boundary_mean, boundary_mean]
 
-/-- Lemma 5(b): a literal switching with one of two specified topologies is a
-nonzero-polynomial witness, including when E consists only of tree edges. -/
+/-- `lem:witness` A switching matching either index witnesses a nonzero difference. -/
 theorem difference_poly_nonzero_witness {H E : Type*}
     [Fintype H] [DecidableEq H] [Fintype E]
     (p t : (H → Bool) → E → ℝ) (top : (H → Bool) → Fin 3)
@@ -188,11 +196,12 @@ theorem difference_poly_nonzero_witness {H E : Type*}
   · simp [statePair, hs, Ne.symm hij] at he
     linarith
 
+/-- `lem:mixed` Two distinct resolutions meet any stated pair of indices. -/
 theorem two_topologies_hit_pair : ∀ i j u v : Fin 3, i ≠ j → u ≠ v →
-    u = i ∨ u = j ∨ v = i ∨ v = j := by decide
+    u = i ∨ u = j ∨ v = i ∨ v = j := by
+  decide
 
-/-- Lemma 6: two displayed topologies suffice to make each of the three
-pair-sum difference polynomials nonzero. This does not assume that conclusion. -/
+/-- `lem:mixed` Each mixed quartet has nonzero pair-difference polynomials. -/
 theorem mixed_difference_nonzero {H E : Type*}
     [Fintype H] [DecidableEq H] [Fintype E]
     (p t : (H → Bool) → E → ℝ) (top : (H → Bool) → Fin 3)
@@ -206,12 +215,16 @@ theorem mixed_difference_nonzero {H E : Type*}
   · exact difference_poly_nonzero_witness p t top l v i j hij (Or.inl h) (ht v)
   · exact difference_poly_nonzero_witness p t top l v i j hij (Or.inr h) (ht v)
 
-theorem pair_indices_distinct : ∀ k : Fin 3, pairLeft k ≠ pairRight k := by decide
+/-- `thm:poly` The product uses distinct indices. -/
+theorem pair_indices_distinct : ∀ k : Fin 3, pairLeft k ≠ pairRight k := by
+  decide
 
+/-- `thm:poly` Every unordered comparison occurs in the product. -/
 theorem pair_indices_complete : ∀ i j : Fin 3, i ≠ j → ∃ k : Fin 3,
-    (i = pairLeft k ∧ j = pairRight k) ∨ (i = pairRight k ∧ j = pairLeft k) := by decide
+    (i = pairLeft k ∧ j = pairRight k) ∨ (i = pairRight k ∧ j = pairLeft k) := by
+  decide
 
-/-- Theorem 7(a): the explicit finite product is a nonzero polynomial. -/
+/-- `thm:poly` The joint exception polynomial is nonzero. -/
 theorem exception_polynomial_nonzero {Q H E : Type*}
     [Fintype Q] [Fintype H] [DecidableEq H] [Fintype E]
     (p t : Q → (H → Bool) → E → ℝ) (top : Q → (H → Bool) → Fin 3)
@@ -226,8 +239,7 @@ theorem exception_polynomial_nonzero {Q H E : Type*}
   exact mixed_difference_nonzero (p q) (t q) (top q) l (ht q) (hm q)
     (pairLeft k) (pairRight k) (pair_indices_distinct k)
 
-/-- Theorem 7(b): outside that one algebraic exception, all three pair sums
-of every indexed mixed quartet are different. -/
+/-- `thm:poly` A nonzero evaluation forces pairwise distinct mixed-quartet sums. -/
 theorem off_exception_pairwise {Q H E : Type*}
     [Fintype Q] [Fintype H] [DecidableEq H] [Fintype E]
     (p t : Q → (H → Bool) → E → ℝ) (top : Q → (H → Bool) → Fin 3)
@@ -246,15 +258,15 @@ theorem off_exception_pairwise {Q H E : Type*}
   · exact hf
   · exact Ne.symm hf
 
-/-- Lemma 8: distinct pair sums rule out every four-point orientation. -/
+/-- `lem:pattern` Pairwise distinct sums exclude every four-point orientation. -/
 theorem distinct_pair_sums_reject_four_point (S : Fin 3 → ℝ)
     (hS : ∀ i j, i ≠ j → S i ≠ S j) (i j k : Fin 3) (hjk : j ≠ k) :
     ¬ FourPointAt S i j k := by
   intro h
   exact hS j k hjk h.2
 
-/-- Lemma 9(a): two distance errors add to at most twice the error budget. -/
-theorem pair_sum_error (a b A B ε : ℝ) (hε : 0 ≤ ε)
+/-- `lem:robust` Two distance errors add to at most twice the budget. -/
+theorem pair_sum_error (a b A B ε : ℝ) (_hε : 0 ≤ ε)
     (ha : |a - A| ≤ ε) (hb : |b - B| ≤ ε) :
     |(a + b) - (A + B)| ≤ 2 * ε := by
   have ha' := abs_le.mp ha
@@ -262,10 +274,9 @@ theorem pair_sum_error (a b A B ε : ℝ) (hε : 0 ≤ ε)
   apply abs_le.mpr
   constructor <;> linarith
 
-/-- Lemma 9(b): a deterministic gap bound makes the threshold recover exactly
-the equality pattern. The hypothesis is a lower bound on nonzero true gaps. -/
+/-- `lem:robust` Thresholding recovers the exact equality pattern under the margin. -/
 theorem stable_pair_equality {I : Type*} (S R : I → ℝ) (ε δ : ℝ)
-    (hε : 0 ≤ ε) (herr : ∀ i, |R i - S i| ≤ 2 * ε)
+    (_hε : 0 ≤ ε) (herr : ∀ i, |R i - S i| ≤ 2 * ε)
     (hgap : ∀ i j, S i ≠ S j → δ ≤ |S i - S j|)
     (hmargin : 8 * ε < δ) (i j : I) :
     |R i - R j| ≤ 4 * ε ↔ S i = S j := by
@@ -284,9 +295,9 @@ theorem stable_pair_equality {I : Type*} (S R : I → ℝ) (ε δ : ℝ)
     apply abs_le.mpr
     constructor <;> linarith
 
-/-- Lemma 9(c): the same margin also preserves every strict pair-sum order. -/
+/-- `lem:robust` The same margin preserves strict comparisons. -/
 theorem stable_pair_order {I : Type*} (S R : I → ℝ) (ε δ : ℝ)
-    (hε : 0 ≤ ε) (herr : ∀ i, |R i - S i| ≤ 2 * ε)
+    (_hε : 0 ≤ ε) (herr : ∀ i, |R i - S i| ≤ 2 * ε)
     (hgap : ∀ i j, S i ≠ S j → δ ≤ |S i - S j|)
     (hmargin : 8 * ε < δ) (i j : I) (hij : S i < S j) : R i < R j := by
   have hi := abs_le.mp (herr i)

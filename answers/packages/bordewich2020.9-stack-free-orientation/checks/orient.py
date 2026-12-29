@@ -136,3 +136,69 @@ def minimum_stacks(edges, decomposition=None):
             if best[0] == 0:
                 break
     return best
+
+
+def sat_network(clauses, assignment=None, *, allow_stacks=False):
+    """Build the bridge construction and, given satisfying bits, a rooted witness.
+
+    Set allow_stacks to accept a nonsatisfying assignment and return an
+    ordinary binary orientation. Each failed clause creates one stack per copy.
+    Variables are positive integers. Negative literals are represented by negation
+    of the variable number. Repeated occurrences have distinct ports.
+    """
+    if not clauses or any(len(c) != 3 or any(type(x) is not int or not x for x in c)
+                          for c in clauses):
+        raise ValueError("expected a nonempty list of triples of nonzero integers")
+    values = {} if assignment is None else assignment
+    literals = [x for row in clauses for x in row]
+    bits = [bool(values.get(abs(x), False)) != (x < 0) for x in literals]
+    groups = {}
+    for i, x in enumerate(literals):
+        groups.setdefault(abs(x), []).append(i)
+    edges = []
+    roots = []
+    labels = {}
+
+    def v(*index):
+        return labels.setdefault((side, *index), len(labels))
+
+    for side in (0, 1):
+        previous = None
+        for i, x in enumerate(literals):
+            a, b, c, d = [v('ring', i, j) for j in range(4)]
+            for j, target in enumerate((a, b)):
+                start, feed, stop = [v('supply', i, j, t) for t in range(3)]
+                if previous is None:
+                    roots.append(start)
+                else:
+                    edges.append((previous, start))
+                edges.extend(((start, feed), (start, stop), (feed, stop), (feed, target)))
+                previous = stop
+            port, other = (c, d) if x > 0 else (d, c)
+            edges.extend(((port, v('clause', i//3, i%3)), (other, v('dummy', i))))
+            edges.append((b, c))
+            if values.get(abs(x), False):
+                edges.extend(((a, b), (c, d)))
+            else:
+                edges.extend(((b, a), (d, c)))
+        edges.append((previous, v('end')))
+        for group in groups.values():
+            for i, j in zip(group, group[1:] + group[:1]):
+                edges.append((v('ring', j, 0), v('ring', i, 3)))
+        for j in range(len(clauses)):
+            a, b, c, u, z = [v('clause', j, k) for k in range(5)]
+            # u separates a and z. The other two ports meet z directly.
+            if bits[3*j]:
+                edges.extend(((z, u), (u, a), (b, z), (c, z)))
+            elif bits[3*j+1]:
+                edges.extend(((a, u), (z, u), (z, b), (c, z)))
+            elif bits[3*j+2]:
+                edges.extend(((a, u), (z, u), (b, z), (z, c)))
+            elif assignment is not None and not allow_stacks:
+                raise ValueError("the assignment must satisfy every clause")
+            else:
+                edges.extend(((a, u), (z, u), (b, z), (z, c)))
+            edges.extend((y, v('leaf', j, k)) for k, y in enumerate((a, b, c, u)))
+    root = len(labels)
+    witness = frozenset(edges + [(root, x) for x in roots]) if assignment is not None else None
+    return [tuple(sorted(e)) for e in edges + [tuple(roots)]], tuple(roots), witness

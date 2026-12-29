@@ -1,13 +1,17 @@
-import Mathlib.Basic.Real.Basic
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ext
+module
+
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ext
+
+@[expose] public section
 
 /-! Six scaled quartet coordinates for a central three-cycle.
-The forward map is Proposition 36(a) of Allman--Baños--Garrote-Lopez--Rhodes
+The forward map is Proposition 36(a) of Allman, Baños, Garrote-Lopez and Rhodes
 (2024), with each of α, β, η, δ, ε, ζ multiplied by three. -/
 
 namespace TriangleCoordinates
@@ -81,6 +85,24 @@ def recover (o : Coordinates) (r : ℝ) : Parameters where
   l₃ := V o r
   h₁ := delta o*H₁ o r/(r*P o r*U o r)
   h₂ := r*H₂ o r/(P o r*V o r*delta o)
+
+/-- The algebraic chart permits arbitrary positive scales on the cut edges.
+A stochastic edge product is imposed separately when joining cycles. -/
+def Positive (p : Parameters) : Prop :=
+  0 < p.g ∧ p.g < 1 ∧ 0 < p.x ∧ p.x < 1 ∧
+  0 < p.l₁ ∧ 0 < p.l₂ ∧ 0 < p.l₃ ∧ 0 < p.h₁ ∧ p.h₁ ≤ 1 ∧ 0 < p.h₂ ∧ p.h₂ ≤ 1
+
+def Regular (o : Coordinates) : Prop :=
+  0 < o.c ∧ 0 < o.d ∧ 0 < o.f ∧ 0 < delta o
+
+def Allowed (o : Coordinates) (r : ℝ) : Prop :=
+  0 < r ∧ 0 < P o r ∧
+  0 < H₁ o r ∧ delta o*H₁ o r ≤ r*P o r*U o r ∧
+  0 < H₂ o r ∧ r*H₂ o r ≤ P o r*V o r*delta o
+
+def weight₁ (p : Parameters) : ℝ := p.l₁*p.g^2*p.h₁
+def weight₂ (p : Parameters) : ℝ := p.l₁*(1-p.g)^2*p.h₂
+def crossWeight (p : Parameters) : ℝ := p.l₁*p.g*(1-p.g)
 
 end
 

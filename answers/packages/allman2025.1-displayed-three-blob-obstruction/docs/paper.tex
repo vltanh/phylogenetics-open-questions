@@ -1,6 +1,7 @@
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm,booktabs,longtable,hyperref,tikz}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,tikz,hyperref}
 \usetikzlibrary{arrows.meta}
 \hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
 \newtheorem{theorem}{Theorem}
@@ -8,25 +9,27 @@
 \newtheorem{corollary}[theorem]{Corollary}
 \newcommand{\E}{\mathbb E}
 \newcommand{\Cov}{\operatorname{Cov}}
-\title{Three-blob identifiability under displayed trees:\\a topological obstruction and a metric covariance test}
+\newcommand{\Star}{\mathsf{Star}}
+\newcommand{\Desc}{\operatorname{Desc}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\supp}{\operatorname{supp}}
+\setlength{\emergencystretch}{2em}
+\title{Detecting three-blobs under displayed trees\\from quartet frequencies and metric tripods}
 \author{The-Anh Vu-Le}
-\date{November 29, 2026}
+\date{Research draft}
 \begin{document}
 \maketitle
 \begin{abstract}
-We distinguish two versions of the three-blob identifiability question. An explicit binary network with six sampled leaves has two displayed-tree switchings that reduce to the same rooted tree, for every interior inheritance probability. Arbitrary grafting and finite mixtures preserve this equality. Quartet concordance factors, and even the complete topological tree distribution, therefore cannot universally detect an internal triangle. For metric gene trees, the recovered lengths of the two non-hybrid tripod arms have covariance $-\gamma(1-\gamma)t^2$, where $t>0$ is the triangle's tree-edge length. Independent pendant decorations preserve this signal. Combining the covariance polynomial with the published three-sunlet subnetwork lemma gives generic detection of nontrivial three-blobs of arbitrary level from metric displayed trees. Published reconstruction reductions then extend metric-DT identifiability from binary $\mathfrak C_5$ to $\mathfrak C_4$ networks: semidirected topology and internal tree-edge lengths inside blobs are identifiable. The package includes graph, finite-law and polynomial Lean drafts, independent Challenge/Solution files, and exact rational checks.
+A triangle and its contraction give the same distribution of rooted displayed topologies, even with arbitrarily many pendant samples. Quartet concordance factors therefore cannot in general detect a nontrivial three-blob. Metric trees give a different answer. At a trivial center each pair of tripod arm lengths has Cartesian support. At a nontrivial center a tree edge changes arms between switchings, and generically the support omits a pair of values. The test works at arbitrary level, for any fixed hybrid lengths and simultaneously for all switching laws of full support. Missing observations yield finite-sample error bounds. Under independent inheritance the arm covariances give a second generic test, with an exact negative signal on the triangle. Published reconstruction results then give a metric consequence for binary networks in $\mathfrak C_4$.
 \end{abstract}
 
-\noindent\textbf{Draft status.} Prepared with OpenAI Codex assistance. Lean proof scripts were source-reviewed but not compiled. No external peer review or source-author endorsement is claimed.
+\section{Question and observations}
+A blob is a maximal connected subgraph with no cut edges. A three-blob has three incident cut edges and is trivial when it has one vertex. The tree of blobs is identifiable from quartet concordance factors under the network multispecies coalescent \cite{abmr2023}. TINNiK supplies a consistent inference method \cite{abmr2024}.
 
-\section{Question, model, and prior work}
-A blob is a maximal connected subgraph with no cut edges. A three-blob has three incident cut edges and is trivial when it has one vertex. The tree of blobs is identifiable from quartet concordance factors under the network multispecies coalescent \cite{abmr2023}; TINNiK supplies a consistent inference method \cite{abmr2024}.
+On three taxa consider an extended bloblet, a central three-blob with possible two-blobs on the pendant paths. Assumption A-3blob of Allman, An\'e, Ba\~nos and Rhodes \cite[Sections 4 and 5.6]{aabr2025} asks whether the data distinguish a trivial center from a nontrivial one. Their quartet tests for coalescent models can vanish under the displayed-tree (DT) model, as anticipated for level one by \cite[Remark 1]{abgr2024}. Catalogue question \texttt{allman2025.1} asks about quartet concordance factors (CFs). For a quartet $ab\mid cd$ the CF is the probability that a random displayed topology separates $a,b$ from $c,d$.
 
-Allman, An\'e, Ba\~nos and Rhodes \cite{aabr2025} formulate assumption A-3blob: the data determine whether the internal three-blob of an extended bloblet is trivial. Section 5.6 proves it for two coalescent models, observes that the relevant polynomial tests fail under the displayed-tree (DT) model, and leaves open whether other approaches work. Catalogue question \texttt{allman2025.1} specifically asks about quartet concordance factors (CFs). We answer that CF version negatively and give a positive result with metric data. The data types must be distinguished.
-
-DT selects one parental edge per reticulation per locus, independently across reticulations, then prunes and suppresses the displayed tree. This is the global displayed-tree choice of \cite[Definition 8]{aabr2025}. Multiple copies attached below a pendant species branch stay together. It is not independent-lineage inheritance. In the metric model, edge lengths are fixed across loci; parental choices are random.
-
-The vanishing of particular CF invariants without incomplete lineage sorting was already noted in \cite[Remark 1]{abgr2024}. Our obstruction concerns the whole topological law, so changing the invariant cannot repair it. The positive argument uses joint fluctuations of metric distances across loci; it does not infer three-blobs from average distances alone, whose identifiability is a different problem \cite{xa2023}. The elementary disappearance of a three-port tree under suppression is not claimed as a new graph theorem.
+Under DT each hybrid chooses one incoming arc per locus, independently of other hybrids. All copies on a pendant branch share these choices. We prune parts without samples, suppress unary vertices and, for unrooted observations, forget the root and suppress degree-two vertices. In metric DT each arc has a fixed length in substitutions per site \cite[Definition 8]{aabr2025}. Tree lengths are positive and hybrid lengths may be zero. Suppression adds lengths. We use distances jointly at a locus. Identifiability from their averages is a separate question \cite{xa2023}.
 
 \section{A literal network and its full topological law}
 Take vertices $0,\ldots,12$, root $0$, hybrid $3$, and sampled leaves $7,\ldots,12$. The directed edges are
@@ -54,7 +57,7 @@ Vertices $4,5,6$ carry cherries $A=(7,8)$, $B=(9,10)$, and $C=(11,12)$.
 This is a rooted binary phylogenetic network. Vertices $1,2,3$ form a nontrivial three-blob, with boundary edges $(0,1),(2,5),(3,4)$.
 \end{lemma}
 \begin{proof}
-The root has degrees $(0,2)$, the hybrid $(2,1)$, leaves $(1,0)$, and other vertices $(1,2)$. Every edge increases its vertex index, so the graph is acyclic. Its unique indegree-zero vertex is the root; following parents shows root reachability. The triangle edges lie on a cycle. The cuts with sides $\{0,6,11,12\}$, $\{5,9,10\}$, and $\{4,7,8\}$ contain respectively the single edges $(0,1),(2,5),(3,4)$. These are all edges leaving the triangle, so it is a maximal component with no cut edge. Lean checks the literal degrees, topological order, boundary, and three cut-side certificates.
+The root has degrees $(0,2)$, the hybrid $(2,1)$, the leaves $(1,0)$, and the remaining vertices $(1,2)$. Every edge increases its vertex index, so the graph is acyclic. Following parents reaches the unique source. The triangle edges lie on a cycle. The cuts with sides $\{0,6,11,12\}$, $\{5,9,10\}$ and $\{4,7,8\}$ contain respectively the single edges $(0,1),(2,5),(3,4)$. These are all edges leaving the triangle.
 \end{proof}
 
 Write $T=((A,B),C)$. Give the parental choice through vertex $2$ probability $\gamma$, and that through vertex $1$ probability $1-\gamma$.
@@ -62,26 +65,19 @@ Write $T=((A,B),C)$. Give the parental choice through vertex $2$ probability $\g
 Deleting $(2,3)$ or deleting $(1,3)$ gives a rooted tree before unary suppression. Both reduce to $T$.
 \end{lemma}
 \begin{proof}
-In the first switching, vertex $1$ branches into the paths through $3$ to $A$ and through $2$ to $B$. In the second, $1$ is unary and $2$ branches into the path through $3$ to $A$ and the branch to $B$. Both reduce to $(A,B)$, sister to $C$. The formal proof compares the edge set of each explicit raw tree with the indicated deletion from $E$ before reducing it.
+Deleting $(2,3)$ leaves unary vertices $3$ and $2$ leading from $1$ to $A$ and $B$. The second leaves $1$ unary above $2$, which branches to $A$ through $3$ and directly to $B$. Both raw trees contain the edge from $0$ to $6$, with $C$ below it. These paths and the cherries exhaust the indicated edge sets.
 \end{proof}
 
-Let $f$ replace each of the six leaves by an arbitrary rooted binary tree. For phylogenetic use the replacements have disjoint sets of distinct labels; the formal identity needs no such restriction.
+Let $f$ replace each sampled leaf by a rooted binary tree, with pairwise disjoint sets of distinct labels.
 \begin{theorem}[Full-law collapse]\label{thm:law}
 For every $f$ and $0<\gamma<1$, the DT law of the grafted network is $\delta_{T[f]}$. For any finite exterior state set $I$, probabilities $w_i$, graftings $f_i$, and conditional inheritance probabilities $\gamma_i$, its mixture law is
 \[
 \sum_{i\in I}w_i\delta_{T[f_i]}.
 \]
-There is no bound on the number of samples or exterior states.
+Thus a decision using only the topology law takes equal values on the network and its contraction.
 \end{theorem}
 \begin{proof}
-Leaf substitution preserves Lemma~\ref{lem:switch}. The two atom weights add to one. Apply this conditional identity to each exterior state and sum. Independent exterior reticulations are included by conditioning on their switching state. The root in this explicit family is outside the triangle.
-\end{proof}
-
-\begin{corollary}[Negative answer for quartet CFs]\label{cor:negative}
-No statistic of the full topological DT law always distinguishes a nontrivial internal three-blob from a trivial one. This holds in particular for all quartet CFs, even after adding arbitrarily many pendant sampled copies.
-\end{corollary}
-\begin{proof}
-The network and its contracted tree have equal laws but different three-blob status. Any decision function has equal values on equal inputs. Unrooting and taking quartet restrictions are deterministic maps. The equality holds for all interior $\gamma$ and all positive edge lengths, rather than only at exceptional parameter values.
+Substitution into the common tree in Lemma~\ref{lem:switch} gives $T[f]$ in either state. The weights add to one. Apply the identity conditionally on each exterior state and sum. Every function agrees on equal laws.
 \end{proof}
 
 \section{The general three-port mechanism}
@@ -93,129 +89,268 @@ For any collection $\mathcal C$ of cuts $[S]$ with $\varnothing\ne S\ne P$, one 
 A proper nonempty subset of three ports has size one or has a singleton complement. Its unordered cut is already in $\mathcal D$. Union and image preserve this equality.
 \end{proof}
 
-Here is the graph interpretation. Fix parental choices outside a three-blob. The minimal subtree connecting its three boundary ports inside any displayed tree stays inside the blob: an excursion outside would cross a cut edge twice. After pruning portions with no port and suppressing degree-two vertices, it is the unique unrooted tripod. Each local edge induces only a proper port cut, hence a cut already induced at a boundary. Replacing the blob by a vertex preserves the complete unrooted displayed-tree topology conditional on the outside choices; summing inside switching weights preserves its law. This argument allows arbitrary blob level and pendant components. When the root is trapped inside the blob, rooted topologies can differ; the general assertion is only unrooted.
+To interpret the identity, fix the exterior parental choices. Within the central blob a switching connects the boundary ports by a tree. A path between ports cannot leave the blob and return, since that would cross a cut edge twice. Prune branches with no port and suppress degree-two vertices. The resulting unrooted tripod contributes only the splits already present at the boundary. Thus contraction preserves the unrooted topology conditional on the exterior whenever the pendant components stay attached. If a component has no sample in the restriction the same argument uses the smaller connecting tree. A root inside the blob can carry extra rooted information. The explicit example avoids that issue.
 
-Lean proves the finite cut-absorption result and the explicit graph family. The preceding arbitrary-graph pruning and split interpretation is a paper argument, not a claimed formalization of all graph operations. The explicit family already proves the negative answer.
+\section{When a tree arc changes arms}
+Consider a finite rooted acyclic directed graph $N=(V,E)$ with distinct named arcs, possibly parallel. The leaves are exactly the distinct tips labelled by $P$. Every nonroot vertex has one or two incoming arcs. At a branching vertex there are exactly two outgoing arcs and at most one incoming arc. Unary vertices are allowed. Call an arc a \emph{tree arc} if it is the unique incoming arc at its head. The model includes unsuppressed restrictions of binary networks.
 
-\section{A metric tripod signal}
-For three observed leaves $A,B,H$, let $D_{AB},D_{AH},D_{BH}$ be their metric-tree distances.
-\begin{lemma}[Observable arms]\label{lem:arms}
-The tripod arms satisfy
+A switching $s\colon V\to\{0,1\}$ selects an incoming arc at each nonroot vertex. Use both bit values for the sole arc at a vertex with one parent and ignore the root bit. Parent tracing terminates at the root by acyclicity. Write $P_s(x)$ for the selected root path to $x$, identifying paths with their arc sets and tips with their labels. An arc belongs to arm $i$ if its membership in $P_s(i)$ differs from its membership in each of the other tip paths. Write $A_i(s)$ for this set of arcs.
+
+Write $\Desc(v)$ for the vertices reachable from $v$, including $v$. Call $v$ \emph{closed} if every arc entering $\Desc(v)$ from outside has head $v$. A \emph{fork} for $i,j$ reaches distinct tips $i,j$, and every strict descendant reaches just one tip. Write $\Star(N)$ if some fork is closed.
+
+\begin{lemma}[Forks and cut edges]\label{lem:fork}
+A fork exists. A fork is closed if and only if it lies on every selected root path to each of its descendant tips. Equivalently, $\Star(N)$ holds if and only if some fork has all its incident arcs bridges.
+\end{lemma}
+\begin{proof}
+Take a vertex $v$ of maximal topological rank among those reaching distinct tips. The root qualifies for the search. At $v$ the first arcs toward $i,j$ must be distinct, and their lower regions cannot intersect since each strict descendant reaches a tip. These arcs exhaust the outgoing arcs. Thus $v$ misses the third tip and has a unique incoming arc.
+
+Closure forces every path into the region to pass through $v$. Conversely, if $x\to y$ enters from outside below $v$, select it. At each strict descendant of $y$ choose a parent in $\Desc(y)$. Induction on rank gives selected paths from $y$ to all tips below it. Their paths avoid $v$ since the path to $x$ avoids $v$.
+
+An arc with head $z$ is a bridge precisely when it is the only arc entering $\Desc(z)$ from outside. Indeed the two sides are connected, one via $z$ and the other via the root. The criterion at the incoming arc of $v$ is exactly closure. Under closure each child region receives no other arc, since the two regions are disjoint and $v$ has no other outgoing arc. This proves the bridge criterion.
+\end{proof}
+
+In a binary extended bloblet this is exactly a trivial central blob. The bridges at a closed fork separate the two child taxa and the third taxon on the root side. Conversely a trivial center has three incident bridges, one toward each taxon. It cannot be a hybrid since distinct incoming arcs at a hybrid lie on an undirected cycle. In a rooted binary partner its two child components each contain just one taxon, giving the required fork. Suppressing subdivisions of bridges does not change this criterion.
+
+\begin{theorem}[Changing arms]\label{thm:move}
+The arms in any switching are pairwise disjoint. If $\Star(N)$ fails, there are a tree arc $e$, distinct $j,k$ and switchings $s,u$ with $e\in A_k(s)\cap A_j(u)$.
+\end{theorem}
+\begin{proof}
+Among three bits at most one differs from both others. Take a fork $v$ for $i,j$ from Lemma~\ref{lem:fork}. The arc $e$ entering $v$ is a tree arc. Choose parents inside $\Desc(v)$ at every strict descendant. In this switching $s$ both $i$ and $j$ use $e$, while the remaining tip $k$ does not. Thus $e\in A_k(s)$.
+
+The fork is not closed. By the same lemma, after interchanging $i,j$ if needed, a switching $t$ has $i$ outside the selected descendants of $v$. Use $t$ except at strict descendants of $v$ reaching $j$, where we use $s$. The resulting switching $u$ preserves the selected segment from $v$ to $j$. Any selected path from $v$ to $i$ would use the choices of $t$ throughout since no strict descendant reaches both tips. Such a path is impossible. Thus only $j$ uses $e$.
+\end{proof}
+
+\begin{lemma}[Locality]\label{lem:local}
+If $\Star(N)$ holds, the choice coordinates partition into regions $R_i$ such that $A_i(s)$ depends only on $s|_{R_i}$. Given one switching per arm, a common switching realizes all the prescribed arm sets.
+\end{lemma}
+\begin{proof}
+At a closed fork $v$ for $i,j$, color the strict descendants reaching $i$ by $i$ and those reaching $j$ by $j$. Give every other vertex color $k$, the remaining tip. Trace the chosen parent paths from $i,j$ back to $v$. They cannot leave the corresponding regions before arriving at $v$, by closure. Their segments below $v$ are disjoint and are precisely arms $i,j$. The remaining arm is the symmetric difference of $P_s(k)$ and $P_s(v)$, both determined by color $k$. Use each prescribed switching on its own color.
+\end{proof}
+
+\section{The obstruction on species networks}
+Take the core of the diagram ending at tips $4,5,6$, labelled $0,1,2$, respectively. Index the core arcs $e_0,\ldots,e_6$ in the order listed in $E$. The contracted tree has arcs $(0,1),(0,4),(1,2),(1,3)$ and tips $2,3,4$ in label order.
+
+\begin{lemma}[Opposite central status]\label{lem:core}
+The core fails $\Star$ and the contracted tree satisfies it. Their selected edge sets give raw trees reducing to $((0,1),2)$ on labels in either state.
+\end{lemma}
+\begin{proof}
+The core selects all arcs except $e_4$ in state zero and all except $e_3$ in state one, according to the bit at vertex $3$. Hence $e_2$ lies on arm $1$ in state zero and arm $2$ in state one. At a closed fork Lemma~\ref{lem:local} would combine these assignments in one switching, contradicting disjointness in Theorem~\ref{thm:move}. In the contraction the unique parents preclude any change of arm, so that theorem forces $\Star$. Reading the listed arcs gives the fork joining labels $0,1$ at vertex $1$ or $2$ on the core and $1$ on the contraction, below the root split from label $2$.
+\end{proof}
+
+\begin{corollary}[Negative answer for quartet CFs]\label{cor:negative}
+No classifier of the complete quartet CF table always determines whether the central three-blob is trivial, even with arbitrary pendant sampling.
+\end{corollary}
+\begin{proof}
+Substitute the same pendant trees at the species labels in Lemma~\ref{lem:core}. A quartet $ab\mid cd$ is displayed when a rooted cluster contains $a,b$ and excludes $c,d$, or conversely. The indicator is identical on both reduced trees. Its expectation is that same indicator for every inheritance probability, simultaneously for all quartets. A classifier would have to give opposite answers on identical inputs. This holds for all positive tree lengths and all interior inheritance probabilities.
+\end{proof}
+
+\section{Observable metric signals}
+Give each arc $e$ a length $\ell_e$. Set $U_i(s)=\sum_{e\in A_i(s)}\ell_e$. Let $D_{ij}(s)$ be the length of the symmetric difference of $P_s(i)$ and $P_s(j)$, the unrooted gene-tree path. Write $d(s)=(D_{01},D_{02},D_{12})$.
+
+\begin{lemma}[Arm recovery]\label{lem:arms}
+For distinct $i,j,k$,
 \[
- U_A=(D_{AB}+D_{AH}-D_{BH})/2,
-\quad U_B=(D_{AB}+D_{BH}-D_{AH})/2,
-\quad U_H=(D_{AH}+D_{BH}-D_{AB})/2.
+ D_{ij}=U_i+U_j,\qquad U_i=(D_{ij}+D_{ik}-D_{jk})/2.
 \]
 \end{lemma}
 \begin{proof}
-Substitute $D_{AB}=U_A+U_B$ and the analogous identities.
+For an arc distinguishing paths $i,j$, the path to $k$ agrees with exactly one of them at that arc. The arc contributes to the arm of the other endpoint. Every other arc contributes to neither of these arms. Summation proves the first identity and substitution the second.
 \end{proof}
 
-In this section $A,B$ name the two \emph{non-hybrid} ports and $H$ the hybrid port. They correspond respectively to $B,C,A$ in the diagram of Section 2. Let the tree edge between the parent vertices have length $t>0$. Selecting the hybrid parent and suppressing degree-two vertices assigns this edge to exactly one non-hybrid arm. With a suitable Bernoulli label,
-\begin{equation}\label{eq:arms}
- U_A=a+tZ,\qquad U_B=b+t(1-Z),\qquad \Pr(Z=1)=\gamma.
-\end{equation}
-No condition is imposed on the hybrid arm, which may also change. Lengths along a suppressed path add; choosing positive path lengths makes its effective $t$ positive.
-
-\begin{theorem}[Exact signal and sensitivity]\label{thm:cov}
-For \eqref{eq:arms},
+\begin{theorem}[The two-state signal]\label{thm:signal}
+Let $Z$ be Bernoulli with $\Pr(Z=1)=\gamma$. For a finite random pair $(X,Y)$ independent of $Z$,
 \[
-\Cov(U_A,U_B)=-\gamma(1-\gamma)t^2.
-\]
-This is strictly negative for $0<\gamma<1$ and $t>0$, and is zero exactly when $\gamma=0$, $\gamma=1$, or $t=0$. More generally, for a finite random pair $(X,Y)$ independent of $Z$,
-\begin{equation}\label{eq:noise}
 \Cov(X+tZ,Y+t(1-Z))=\Cov(X,Y)-\gamma(1-\gamma)t^2.
-\end{equation}
+\]
+For constant decorations $X,Y$ the covariance is strictly negative when $0<\gamma<1$ and $t>0$. It vanishes exactly when $\gamma=0$, $\gamma=1$ or $t=0$.
 \end{theorem}
 \begin{proof}
-A two-state pair with values $(x_0,y_0),(x_1,y_1)$ has covariance $\gamma(1-\gamma)(x_1-x_0)(y_1-y_0)$, by expansion. Substitution proves the first claim, sign and degeneracies. For the second claim the means are $\E X+\gamma t$ and $\E Y+(1-\gamma)t$, and the cross moment is $\E(XY)+t((1-\gamma)\E X+\gamma\E Y)$. Subtract their product. Lean follows this finite-sum calculation, requiring only normalized weights for the identity.
+For any two-state pair $(x_z,y_z)$, expansion gives covariance $\gamma(1-\gamma)(x_1-x_0)(y_1-y_0)$. Taking increments $t,-t$ proves the constant case. In general the cross moment equals
+$\E(XY)+t((1-\gamma)\E X+\gamma\E Y)$.
+Subtract $(\E X+\gamma t)(\E Y+(1-\gamma)t)$.
 \end{proof}
 
-\begin{theorem}[Independent pendant decorations]\label{thm:indep}
-Independent finite decorations of the non-hybrid arms preserve $-\gamma(1-\gamma)t^2$. This includes any finite collection of independent pendant two-blobs under DT. For a trivial central three-blob, all off-diagonal arm covariances are zero under independent pendant decorations.
-\end{theorem}
-\begin{proof}
-For a product law $w_i v_j$, the sum of $w_i v_jx_iy_j$ factors into the product of the two means. Hence $\Cov(X,Y)=0$ and \eqref{eq:noise} applies. Different pendant components use disjoint independent parental choices and contribute additive path lengths to separate arms. With a trivial central blob there is no shared central choice, so the same factorization gives zero for every pair.
-\end{proof}
-
-\begin{corollary}[Correlated-noise boundary]\label{cor:boundary}
-The covariance in \eqref{eq:noise} is negative exactly when
-\[\Cov(X,Y)<\gamma(1-\gamma)t^2.\]
+\begin{corollary}[Pendant decorations]\label{cor:decorations}
+Independent finite decorations preserve the signal. In general the decorated covariance is negative precisely when $\Cov(X,Y)<\gamma(1-\gamma)t^2$.
 \end{corollary}
 \begin{proof}
-Rearrange \eqref{eq:noise}.
+Under a product law the finite sum for $\E(XY)$ factors as $\E X\,\E Y$. Both assertions follow from Theorem~\ref{thm:signal}.
 \end{proof}
 
-Locus-wide random rate factors or correlated estimation errors can introduce covariance even for a trivial blob. No interpretation under those additional models is asserted.
-
-\section{The arbitrary-level metric consequence}
-Let $H$ index binary reticulations, $E$ index edges, and $s:H\to\{0,1\}$ be a switching. Its weight is
+Let $w_s>0$ be switching probabilities. This allows dependence among parental choices. Define
 \[
-w_s(\boldsymbol\gamma)=\prod_{h\in H}\gamma_h^{s(h)}(1-\gamma_h)^{1-s(h)}.
+p_d=\sum_{s:\ d(s)=d}w_s,\qquad \mathcal D_w=\{d:p_d>0\}.
 \]
-For fixed $s$, each recovered arm has form $u_A(s)=\sum_e c_A(s,e)\ell_e$: write the three path distances in terms of edge lengths and apply Lemma~\ref{lem:arms}.
-\begin{lemma}[Polynomial realization]\label{lem:poly}
-The arm covariance is the evaluation of the polynomial
+For a distance triple $d$, let $u_i(d)$ be the half-sum formula above. Say that a set $D$ of triples is \emph{rectangular} if for every $i\ne j$
 \[
-P_{AB}=\sum_sw_su_A(s)u_B(s)-\left(\sum_sw_su_A(s)\right)\left(\sum_sw_su_B(s)\right).
+ \{(u_i(d),u_j(d)):d\in D\}
+   =\{u_i(d):d\in D\}\times\{u_j(d):d\in D\}.
+\]
+This condition tests pairwise support only. It does not require the probabilities to factor.
+
+\begin{lemma}[Observable support]\label{lem:support}
+For every switching $u_i(d(s))=U_i(s)$, and $\mathcal D_w=\{d(s):s\text{ a switching}\}$.
+\end{lemma}
+\begin{proof}
+The first assertion is Lemma~\ref{lem:arms}. A sum of positive weights is positive exactly when its index set is nonempty.
+\end{proof}
+
+\begin{theorem}[Pointwise detection on the triangle]\label{thm:literal}
+In the species core write $\ell_r$ for the length of $e_r$ and $t=\ell_2$. Then
+\[
+\begin{array}{c|cc|cc}
+s(3)& A_1 & A_2 & U_1 & U_2\\ \midrule
+0 & \{e_2,e_5\} & \{e_0,e_1\} & \ell_5+t & \ell_0+\ell_1\\
+1 & \{e_5\} & \{e_0,e_1,e_2\} & \ell_5 & \ell_0+\ell_1+t
+\end{array}
+\]
+For $t>0$ the support is never rectangular. The covariance of these arms is $-\gamma(1-\gamma)t^2$ when state one has probability $\gamma$.
+\end{theorem}
+\begin{proof}
+Trace paths from tips $4,5,6$ to $0$. The path to $4$ uses $e_6$ followed backwards by $e_3$ or $e_4$. The paths from $5,6$ use respectively $e_5,e_2,e_0$ and $e_1$. Membership gives the table, regardless of either hybrid length. By Lemma~\ref{lem:support} both larger values occur, yet no observation pairs them. Apply Theorem~\ref{thm:signal} with the arms ordered $2,1$.
+\end{proof}
+
+\section{Detection at arbitrary level}
+Call the lengths \emph{separating} if $U_i(s)=U_i(t)$ implies that $A_i(s)$ and $A_i(t)$ contain the same tree arcs. Hybrid arc membership need not agree.
+
+\begin{theorem}[Support test]\label{thm:detect}
+For separating lengths and positive switching weights,
+\[
+ \mathcal D_w\ \text{is rectangular}\quad\Longleftrightarrow\quad \Star(N).
+\]
+At a trivial center rectangularity holds for all lengths.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:support} we can work with switchings and arm sums. At a closed fork, combine the desired arm sets by Lemma~\ref{lem:local}. If there is no closed fork, Theorem~\ref{thm:move} supplies $e\in A_i(s)\cap A_j(t)$ for $i\ne j$. A switching realizing the values $U_i(s),U_j(t)$ together would, by separation, put $e$ on both arms. Disjointness forbids this.
+\end{proof}
+
+Fix arbitrary values for hybrid lengths, including zero. Genericity here means Lebesgue almost everywhere in the tree lengths. Results in the full real coordinate space apply in particular on the positive orthant.
+
+\begin{lemma}[Parallel sections]\label{lem:section}
+Let $f\colon\R^B\to\R$ be continuous for finite $B$. If for a fixed direction $h$ and every $x$ the equation $f(x+th)=0$ has finitely many real solutions $t$, then $f\ne0$ almost everywhere. Increasing one tree length by $t$ changes an arm sum by $t$ times the indicator of membership of that arc.
+\end{lemma}
+\begin{proof}
+The section condition gives $f(x+th)\ne0$ for almost every $t$ for each $x$. This is measurable by continuity. Fubini gives some $t$ for which it holds for almost every $x$, and translation preserves Lebesgue measure. The variation of the arm sum follows by isolating the one summand.
+\end{proof}
+
+\begin{theorem}[Generic lengths, simultaneous laws]\label{thm:generic}
+For almost every choice of tree lengths, separation holds and the support test identifies central status simultaneously for all positive switching laws. One may take the lengths from any injective assignment of the tree arcs to coordinates in a finite ambient space.
+\end{theorem}
+\begin{proof}
+Fix a pair of switchings whose $i$ arms differ at a tree arc $e$. Their arm sums are affine functions, and the difference has slope $1$ or $-1$ in the coordinate of $e$. Injectivity leaves all other lengths fixed in that direction. The tie set is null by Lemma~\ref{lem:section}. Exclude the finite union of such hyperplanes and apply Theorem~\ref{thm:detect}. The excluded sets do not depend on the weights.
+\end{proof}
+
+\begin{corollary}[Metric DT]\label{cor:dt}
+For almost all tree lengths the joint law of the metric tripod distances determines whether the center is trivial, simultaneously for every choice of interior inheritance probabilities.
+\end{corollary}
+\begin{proof}
+With $0<g_v<1$, set
+\[
+ w_s(g)=\prod_{v\in V} g_v^{s(v)}(1-g_v)^{1-s(v)}.
+\]
+Each factor is positive and summing over all bits gives $\prod_v(g_v+1-g_v)=1$. Dummy bits therefore have no effect. Apply Theorem~\ref{thm:generic}.
+\end{proof}
+
+\section{A covariance test}
+\begin{lemma}[Zero covariance at a trivial center]\label{lem:starcov}
+Under the product switching law, functions depending on disjoint sets of choice coordinates have zero covariance. In particular $\Star(N)$ implies $\Cov(U_i,U_j)=0$ for $i\ne j$ at all lengths.
+\end{lemma}
+\begin{proof}
+Take two independent copies of the switching. Swap the coordinates used by the second function between copies, leaving those used by the first unchanged. This is a weight-preserving involution on pairs. By normalization in Corollary~\ref{cor:dt} it equates the joint moment on one copy with the product of the means. Use the regions in Lemma~\ref{lem:local}.
+\end{proof}
+
+\begin{lemma}[Quadratic variation]\label{lem:quadratic}
+For real variables on a finite probability space with $AB=0$ pointwise,
+\[
+\begin{split}
+ \Cov(X+tA,Y+tB)
+  ={}&\Cov(X,Y)+t\big(\Cov(X,B)+\Cov(A,Y)\big)\\
+    &-t^2\,\E A\,\E B.
+\end{split}
+\]
+If $\E A\,\E B\ne0$ this expression has finitely many real zeros.
+\end{lemma}
+\begin{proof}
+Expand and use $\E(AB)=0$. If $x$ is a root of $at^2+bt+c$ with $a\ne0$, then every root $y$ satisfies $(y-x)(a(y+x)+b)=0$.
+\end{proof}
+
+\begin{theorem}[Generic covariance detection]\label{thm:cov}
+Fix the hybrid lengths and a positive switching law. At a nontrivial center some distinct pair of arms has nonzero covariance for almost all tree lengths. For fixed interior independent inheritance, vanishing of every off-diagonal covariance is generically equivalent to $\Star(N)$.
+\end{theorem}
+\begin{proof}
+Choose the moving tree arc $e$ and distinct arms $i,j$ from Theorem~\ref{thm:move}. The indicators $A,B$ that $e$ belongs to each of these arms have positive means by full support, and their product vanishes by disjointness. Vary the length of $e$ by $t$. Lemmas~\ref{lem:section} and~\ref{lem:quadratic} show that the covariance vanishes only finitely often on each such line. It is continuous by the finite sums defining it, so its zero set is null. For independent inheritance use positivity from Corollary~\ref{cor:dt} and the vanishing in Lemma~\ref{lem:starcov}.
+\end{proof}
+
+The exceptional set for this second test can depend on the switching law. At a trivial center correlated choices or a common random rate factor can introduce arm covariance.
+
+\begin{lemma}[Covariance polynomial]\label{lem:poly}
+With finite switch and arc indices and fixed real coefficients $c_i(s,e)$, put $L_i(s)=\sum_e c_i(s,e)\ell_e$. Under product switching the covariance is the evaluation of the polynomial
+\[
+ P_{ij}=\sum_s w_s L_i(s)L_j(s)
+       -\Big(\sum_s w_s L_i(s)\Big)\Big(\sum_s w_s L_j(s)\Big).
+\]
+A specialization to $-\gamma(1-\gamma)t^2$ for one pair, with $0<\gamma<1$ and $t>0$, certifies that the common zero set is proper. For the actual arm incidence coefficients of any nontrivial center some off-diagonal $P_{ij}$ is nonzero.
+\end{lemma}
+\begin{proof}
+Evaluation commutes with finite products and sums. Taking $c_i(s,e)=\one_{\{e\in A_i(s)\}}$ yields the actual arm sums. A strictly negative evaluation precludes the zero polynomial and excludes that point from the common zero set. For the general network take the changing arc of Theorem~\ref{thm:move}. Set every bit probability to $1/2$, admissible by Corollary~\ref{cor:dt}, and hybrid lengths to zero. Theorem~\ref{thm:cov} supplies a nonzero evaluation on the corresponding pair.
+\end{proof}
+
+\section{Finite samples and an exact test}
+Observe $m$ independent loci with the same positive switching law. Let $\widehat D_m$ be the set of distinct observed distance triples. Declare the center trivial exactly when $\widehat D_m$ is rectangular. Denote the error probability by $q_m$.
+
+\begin{lemma}[Missing observations]\label{lem:sample}
+Under separation,
+\[
+ q_m\le \sum_{d\in\mathcal D_w}(1-p_d)^m.
+\]
+At a nontrivial center, for any tree arc $e$ and distinct $i,j$,
+\[
+ q_m\le(1-\mu_i)^m+(1-\mu_j)^m,\qquad
+ \mu_a=\Pr(e\in A_a(s)).
 \]
 \end{lemma}
 \begin{proof}
-Switching weights are finite products of linear polynomials and arms are linear. Polynomial evaluation commutes with the displayed sums, products and subtraction. Lean proves these identities for arbitrary finite sets of reticulations and edges.
+The probability of missing an event of mass $p$ is $(1-p)^m$, by factoring the finite product sum. Seeing all the distinct triples of Lemma~\ref{lem:support} suffices by Theorem~\ref{thm:detect}. Take the union bound over missing triples. For the other bound suppose the sample includes a switching using $e$ on arm $i$ and one using it on arm $j$. Their two arm values cannot coexist in any observation, by separation and disjointness in Theorem~\ref{thm:move}. Thus the empirical support fails rectangularity. Error requires missing at least one of the usage events.
 \end{proof}
 
-\begin{theorem}[Specialization certificate]\label{thm:poly}
-If covariance polynomials $P_0,P_1,P_2$ have a specialization $\theta_0$ with
-$P_i(\theta_0)=-\gamma(1-\gamma)t^2$, $0<\gamma<1$, $t>0$, then $P_i\ne0$ and
-\[
-\mathcal Z=\{\theta:P_0(\theta)=P_1(\theta)=P_2(\theta)=0\}
-\]
-is a proper algebraic set.
+\begin{theorem}[Consistency and simultaneous restrictions]\label{thm:sample}
+Under separation $q_m\to0$. For each fixed network and hybrid lengths, one full-measure set of tree lengths gives identification, the finite bound and consistency for every positive switching law. For a finite family of networks, each using an injective assignment of its tree arcs to a common finite coordinate set, a single full-measure set works for every member.
 \end{theorem}
 \begin{proof}
-The displayed value is negative. A zero polynomial could not have that value, and $\theta_0$ does not belong to the common zero set.
+By Lemma~\ref{lem:support} each attainable triple has mass in $(0,1]$. The finite sum in Lemma~\ref{lem:sample} tends to zero term by term. Combine the identification of Theorem~\ref{thm:detect} with the projected generic sets of Theorem~\ref{thm:generic}, taking a finite intersection for the family.
 \end{proof}
 
-\paragraph{Application using published graph reduction.}
-Consider a binary extended three-bloblet under the fixed-edge-length DT model. If its central blob is trivial, Theorem~\ref{thm:indep} gives zero off-diagonal arm covariances for every choice of its independent pendant two-blob parameters.
+The length set is uniform over switching laws, whereas the error bounds depend on the masses. In particular the bound using a moving edge has two positive usage probabilities, even when the complete support would require many loci to observe.
 
-If it is nontrivial, \cite[Lemma 2.3]{aabr2025} supplies a three-sunlet subnetwork. Fix unused parental choices by specializing their inheritance probabilities to zero or one. The retained subnetwork reduces to that sunlet after pruning and suppression. Pendant two-blobs can be fixed in the same way or left as independent decorations. Give the retained hybrid an interior probability and choose positive edge lengths. Then the triangle's effective tree-edge path has positive total length, and Theorem~\ref{thm:cov} gives a nonzero covariance. Theorem~\ref{thm:poly} makes the original network's common-zero exception proper, regardless of its level.
-
-Boundary inheritance values here are only witnesses to polynomial nonvanishing. The generic conclusion is about interior parameter points: a nonzero real polynomial cannot vanish on an open parameter set. Outside the explicit proper algebraic exception, a nontrivial central three-blob is therefore distinguished from every trivial central blob with independent pendant two-blob extensions by a nonzero off-diagonal covariance. This yields A-3blob for \emph{metric} DT data generically. It does not identify arbitrary three-blob interiors or guarantee detection at exceptional parameters. The source's graph-reduction lemma is cited background; its formal proof is not supplied here.
-
-\begin{corollary}[Metric DT reconstruction on $\mathfrak C_4$; published reductions]\label{cor:c4}
-Let $N$ be a binary semidirected network in the class $\mathfrak C_4$ of \cite[Definition 7]{aabr2025}. Under the fixed-edge-length DT model, the full law of metric unrooted gene trees with one sample per taxon generically identifies the semidirected topology of $N$ and the lengths, in substitutions per site, of its internal tree edges lying inside blobs.
+\begin{corollary}[Exact rational test]\label{cor:program}
+Given a finite list of rational distance triples, for each $i\ne j$ and each ordered pair of rows $a,b$, search for a row $c$ with
+\[
+ 2u_i(c)=2u_i(a),\qquad 2u_j(c)=2u_j(b).
+\]
+Returning true if every search succeeds decides rectangularity of the set of rows. On a full support at separating lengths this returns true exactly at a trivial center.
 \end{corollary}
 \begin{proof}
-The metric law determines quartet CFs, so \cite[Propositions 5.1--5.2]{aabr2025} provide A-ToB and A-4circ. It also supplies the metric trees required by \cite[Proposition 5.3]{aabr2025}, giving A-4len. The preceding covariance argument gives A-3blob. Thus \cite[Lemma 4.2]{aabr2025} gives A-hyb for extended $\mathfrak C_4$ bloblets, and \cite[Theorem 4.5]{aabr2025} yields the assertion by reconstructing individual blobs. For fixed $N$ only finitely many induced-subnetwork tests are needed. Their covariance polynomials can be written in the original switch and edge parameters; fixing unused switches and summing positive path lengths lifts the sunlet witness to these parameters. Exclude their finite union of proper algebraic exceptions together with the source results' generic exceptions.
+Twice an arm is a signed sum of the three distances. Equality in the rationals is equivalent to equality after embedding in the reals and dividing by two. The searches therefore express the definition of rectangularity, irrespective of duplicate rows. Apply Theorem~\ref{thm:detect}.
 \end{proof}
 
-This is an extension of the DT $\mathfrak C_5$ conclusion in \cite[Theorem 5.7]{aabr2025}. It concerns the full metric law, not CFs alone. No claim is made for cut-edge or hybrid-edge lengths, or for separating coalescent lengths from mutation-rate and population-size factors. The cited class definition is essential; arbitrary networks are not covered. Corollary~\ref{cor:c4} uses published reconstruction theorems and is a paper-only consequence, not an additional Lean target.
+\section{Consequence for metric reconstruction}
 
-\paragraph{Population procedure.}
-Choose a representative leaf from each port component, recover the three metric arms for every locus, and compute their covariance matrix. A nonzero off-diagonal entry rejects a trivial central blob at the population level under this model; a triangle has a negative pair. Empirical covariances give an estimator, but no calibrated finite-sample test or gene-tree-estimation-error guarantee is claimed in this package.
+\paragraph{Passing to induced triples.}
+For a fixed binary network and three selected taxa, retain the ancestral subgraph between their least stable ancestor $r$ and their tips, without suppressing unary vertices. Each retained nonroot vertex keeps all its original incoming arcs. Otherwise a path from the original root to that vertex avoiding $r$ would extend to a selected tip avoiding $r$. Thus the tree arcs simply inherit distinct coordinates of the original network, and every switching of the restriction extends. Prefixes above $r$ cancel from all pair paths.
 
-\section{Formal correspondence and validation}
-Lean uses literal finite edge sets and raw trees for the counterexample, finite weighted laws for its distribution, three-port split sets for the contraction calculation, and multivariate polynomials for the specialization certificate. The finite results follow the paper's proofs. The arbitrary-level application additionally invokes the cited subnetwork lemma and the usual interpretation of a proper real algebraic exception. Corollary~\ref{cor:c4} additionally invokes the published reconstruction reductions and is not formalized here.
+To see the relation to the up-down paths of \cite[Section 2.2]{aabr2025}, attach a sink at the three tips. There is no single vertex other than $r$ and the sink separating them, by least stability. The directed vertex form of Menger's theorem gives paths from $r$ to distinct tips disjoint except at $r$. For any retained arc, take a path from $r$ to a tip through it. On the suffix starting at its head, at the first intersection with either disjoint path follow that path to its tip. The other path avoids this suffix and ends at a different tip. If there is no intersection, use either disjoint path as the other path. Starting at the last shared vertex of the resulting pair gives an up-down path containing the arc. Conversely all up-down paths between selected tips stay below $r$, since two branches from above it would have to meet again there. This identifies the induced graph before reduction. Forgetting tree directions and suppressing subdivisions and the binary root preserves the central bridge criterion. Theorem~\ref{thm:sample} applies to these unsuppressed triple graphs jointly in the original length coordinates.
 
-\begin{longtable}{p{.27\textwidth}p{.65\textwidth}}
-\toprule Paper result & Lean declarations in \texttt{ThreeBlob.Main} \\\midrule
-Lemma 1 & \texttt{concrete\_binary\_network},\newline \texttt{concrete\_three\_blob} \\
-Lemma 2 & \texttt{actual\_switching\_edges},\newline \texttt{switching\_reduction} \\
-Theorem 3; Corollary 4 & \texttt{triangle\_law\_eq\_atom},\newline \texttt{mixture\_contraction},\newline \texttt{no\_topological\_detector} \\
-Lemma 5 & \texttt{three\_port\_cut\_absorption},\newline \texttt{lifted\_three\_port\_absorption} \\
-Lemma 6 & \texttt{tripod\_arm\_recovery} \\
-Theorem 7 & \texttt{metric\_covariance\_formula},\newline \texttt{metric\_covariance\_negative},\newline \texttt{metric\_covariance\_zero\_iff},\newline \texttt{decorated\_covariance\_formula} \\
-Theorem 8; Corollary 9 & \texttt{independent\_noise\_covariance\_zero},\newline \texttt{decorated\_independent\_covariance},\newline \texttt{decorated\_covariance\_negative\_iff} \\
-Lemma 10; Theorem 11 & \texttt{switching\_covariance\_polynomial},\newline \texttt{polynomial\_exception\_proper} \\\bottomrule
-\end{longtable}
+\paragraph{Binary $\mathfrak C_4$ networks.}
+Let $N$ be a binary semidirected network in the class of \cite[Definition 7]{aabr2025}. With one sample per taxon, the law of metric unrooted DT gene trees generically identifies its semidirected topology and the lengths in substitutions per site of its internal tree edges lying inside blobs. Indeed that law determines quartet CFs and supplies metric trees of each displayed topology. Thus \cite[Propositions 5.1 to 5.3]{aabr2025} give A-ToB, A-4circ and A-4len. Corollary~\ref{cor:dt} gives A-3blob for the required restrictions. Combining \cite[Lemma 4.2 and Theorem 4.5]{aabr2025} yields the conclusion, with the generic exceptions of the cited results and those for the finitely many restrictions excluded. This gives the metric DT conclusion of \cite[Theorem 5.7]{aabr2025} on $\mathfrak C_4$. It does not assert recovery of hybrid lengths or decomposition of substitution lengths into rates and times.
 
-Seventeen independent Challenge statements have Solution proofs. Copied definitions and statement headers were checked statically; no proof holes occur outside intentional Challenge placeholders. Lean, Comparator and NanoDa were not run, as the requested deliverable is a reviewed draft without compilation. Independent Python checks traverse both switching graphs, compare all 15 six-sample quartet restrictions, check all six proper port cuts, and verify 36 exact-rational metric graph cases and 36 independently decorated cases.
+\paragraph{Scope.}
+The numbered statements concern the explicit graph and topology laws, port splits, rooted arc model, metric statistics, sampling and rational test. The graph interpretations for suppression and arbitrary exterior components, the identification with induced semidirected triples and the $\mathfrak C_4$ application use the paper arguments above. The observations are exact. The tests have no allowance for gene-tree estimation error.
 
-\begin{thebibliography}{9}
+\footnotesize\raggedright
+\begin{thebibliography}{9}\setlength{\itemsep}{1pt}
 \bibitem{abmr2023} E. S. Allman, H. Ba\~nos, J. D. Mitchell, J. A. Rhodes. The tree of blobs of a species network: identifiability under the coalescent. \emph{J. Math. Biol.} 86 (2023), 10. \href{https://doi.org/10.1007/s00285-022-01838-9}{doi:10.1007/s00285-022-01838-9}.
 \bibitem{abmr2024} E. S. Allman, H. Ba\~nos, J. D. Mitchell, J. A. Rhodes. TINNiK: inference of the tree of blobs of a species network under the coalescent model. \emph{Algorithms Mol. Biol.} 19 (2024), 23. \href{https://doi.org/10.1186/s13015-024-00266-2}{doi:10.1186/s13015-024-00266-2}.
-\bibitem{abgr2024} E. S. Allman, H. Ba\~nos, M. Garrote-Lopez, J. A. Rhodes. Identifiability of Level-1 Species Networks from Gene Tree Quartets. \emph{Bull. Math. Biol.} 86 (2024), 110. \href{https://doi.org/10.1007/s11538-024-01339-4}{doi:10.1007/s11538-024-01339-4}.
+\bibitem{abgr2024} E. S. Allman, H. Ba\~nos, M. Garrote-L\'opez, J. A. Rhodes. Identifiability of Level-1 Species Networks from Gene Tree Quartets. \emph{Bull. Math. Biol.} 86 (2024), 110. \href{https://doi.org/10.1007/s11538-024-01339-4}{doi:10.1007/s11538-024-01339-4}.
 \bibitem{aabr2025} E. S. Allman, C. An\'e, H. Ba\~nos, J. A. Rhodes. Beyond Level-1: Identifiability of a Class of Galled Tree-Child Networks. \emph{Bull. Math. Biol.} 87 (2025), 166. \href{https://doi.org/10.1007/s11538-025-01545-8}{doi:10.1007/s11538-025-01545-8}.
 \bibitem{xa2023} J. Xu, C. An\'e. Identifiability of local and global features of phylogenetic networks from average distances. \emph{J. Math. Biol.} 86 (2023), 12. \href{https://doi.org/10.1007/s00285-022-01847-8}{doi:10.1007/s00285-022-01847-8}.
 \end{thebibliography}

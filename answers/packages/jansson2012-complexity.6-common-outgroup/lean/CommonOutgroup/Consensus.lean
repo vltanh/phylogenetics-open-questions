@@ -1,6 +1,9 @@
-import CommonOutgroup.Counts
-import CommonOutgroup.Parity
+module
 
+public import CommonOutgroup.Counts
+public import CommonOutgroup.Parity
+
+@[expose] public section
 namespace CommonOutgroup
 
 variable {s : ℕ}

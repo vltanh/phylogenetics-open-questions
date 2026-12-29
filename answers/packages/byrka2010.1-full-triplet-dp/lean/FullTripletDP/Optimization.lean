@@ -1,4 +1,8 @@
-import FullTripletDP.Counting
+module
+
+public import FullTripletDP.Counting
+
+@[expose] public section
 
 namespace FullTripletDP
 
@@ -155,8 +159,8 @@ theorem independent_sides (d : ℕ) (E : ℕ → ℕ) (S B : Fin d → ℕ) (K :
     intro i _
     exact (he i).symm
 
-/-- Order is irrelevant to the number of supported full-set triplets;
-individual labelled triplets can of course change under a reordering. -/
+/-- Order is irrelevant to the number of supported full-set triplets.
+Individual labelled triplets can change under a reordering. -/
 theorem side_order_invariant (E : ℕ → ℕ) (B : ℕ) (xs ys : List ℕ)
     (perm : xs.Perm ys) : sideScore E B xs = sideScore E B ys := by
   have hs : xs.sum = ys.sum := perm.sum_eq
@@ -169,8 +173,7 @@ theorem side_order_invariant (E : ℕ → ℕ) (B : ℕ) (xs ys : List ℕ)
     omega
   rw [side_score_moment, side_score_moment, hg, hp]
 
-/-- The recursively defined optimum satisfies the ordinary Bellman equation:
-values at sizes at least n never influence its computation at n. -/
+/-- The recursively defined optimum satisfies the ordinary Bellman equation. Values at sizes at least n never influence its computation at n. -/
 theorem optimum_bellman (F : RecipeFamily) (n : ℕ) :
     optimum F n = bellman F (optimum F) n := by
   classical
@@ -178,14 +181,14 @@ theorem optimum_bellman (F : RecipeFamily) (n : ℕ) :
   split_ifs with small
   · rfl
   · have hv : ∀ r ∈ F.recipes n,
-        recipeValue (fun a => if h : a < n then optimum F a else 0) r =
+        recipeValue (fun a => if _h : a < n then optimum F a else 0) r =
           recipeValue (optimum F) r := by
         intro r hr
         unfold recipeValue
         congr 1
         apply Finset.sum_congr rfl
         intro i _
-        simp only [dif_pos (F.smaller n r hr i)]
+        simp only [dite_eq_left (F.smaller n r hr i)]
     apply le_antisymm
     · apply Finset.sup_le
       intro r hr
@@ -208,7 +211,7 @@ private theorem derives_upper (F : RecipeFamily) (n g : ℕ) (h : Derives F n g)
         intro i _
         exact ih i
       apply hc.trans
-      rw [optimum_bellman, bellman, if_neg (by omega)]
+      rw [optimum_bellman, bellman, ite_eq_right (by omega)]
       exact Finset.le_sup member
 
 private theorem derives_attains (F : RecipeFamily) (n : ℕ) :
@@ -216,7 +219,7 @@ private theorem derives_attains (F : RecipeFamily) (n : ℕ) :
   induction n using Nat.strong_induction_on with
   | ind n ih =>
       by_cases small : n ≤ 1
-      · rw [optimum_bellman, bellman, if_pos small]
+      · rw [optimum_bellman, bellman, ite_eq_left small]
         exact Derives.base small
       · have large : 2 ≤ n := by omega
         obtain ⟨r, hr, he⟩ := finite_sup_attained (F.recipes n) (F.nonempty n large)
@@ -226,7 +229,7 @@ private theorem derives_attains (F : RecipeFamily) (n : ℕ) :
           exact ih _ (F.smaller n r hr i)
         have hd := Derives.step large r hr (fun i => optimum F (r.size i)) children
         have hv : optimum F n = r.bonus + ∑ i, optimum F (r.size i) := by
-          rw [optimum_bellman, bellman, if_neg small]
+          rw [optimum_bellman, bellman, ite_eq_right small]
           exact he
         rw [← hv] at hd
         exact hd

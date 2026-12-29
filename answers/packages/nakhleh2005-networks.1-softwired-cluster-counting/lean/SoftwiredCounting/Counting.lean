@@ -1,4 +1,8 @@
-import SoftwiredCounting.Paths
+module
+
+public import SoftwiredCounting.Paths
+
+@[expose] public section
 
 namespace SoftwiredCounting
 
@@ -92,10 +96,10 @@ theorem encode_ne_univ (c : ClusterCode G) : encode G c ≠ Finset.univ := by
   | inl c =>
       rcases c with ⟨b, a, t⟩
       have hh : Label.anchor (!b) ∈ encode G (.inl (b, ⟨a, t⟩)) := by rw [h]; simp
-      cases b <;> simpa [Encoded] using hh
+      cases b <;> simp [Encoded] at hh
   | inr c =>
       have hh : Label.anchor false ∈ encode G (.inr c) := by rw [h]; simp
-      cases c <;> simpa [Encoded] using hh
+      cases c <;> simp [Encoded] at hh
 
 /-- A complete record of marker bits and coherent edge bits produces a main code. -/
 def codeFromBits (A : Fin n → Bool) (Y : Fin m → Bool) : MainCode G :=
@@ -199,7 +203,7 @@ theorem main_code_realized (b : Bool) (c : MainCode G) :
   ext l
   cases l with
   | anchor d => simp [Encoded, Desc]
-  | marker i => simp [Encoded, Desc, a, side_choice_iff]
+  | marker i => simp [Encoded, Desc, a]
   | edge e =>
       simp only [mem_encode, mem_cluster, Encoded, Desc, Fin.val_zero,
         Nat.zero_le, true_and]
@@ -220,7 +224,7 @@ theorem localSelection_spec (c : LocalCode G) (e : Fin m) :
   · by_cases hr : G.right e = c.1
     · cases hy : localEdge G c e <;> simp [selected, localSelection, hl, hr, hy]
     · have hn : e ∉ incident G c.1 := by simp [hl, hr]
-      simp [selected, localSelection, hl, hr, localEdge, hn]
+      simp [selected, localSelection, hl, localEdge, hn]
 
 theorem local_code_realized (c : LocalCode G) :
     ∃ a q v, encode G (.inr (.inl c)) = cluster G a q v := by
@@ -264,12 +268,12 @@ theorem properClusters_eq_image :
 
 theorem main_code_card : Fintype.card (MainCode G) = partitionFunction G := by
   classical
-  simp [MainCode, partitionFunction, Fintype.card_sigma, Fintype.card_fun]
+  simp only [MainCode, partitionFunction, Fintype.card_sigma, Fintype.card_fun, Fintype.card_bool, Fintype.card_coe]
 
 theorem local_code_card :
     Fintype.card (LocalCode G) = ∑ i : Fin n, 2 ^ (incident G i).card := by
   classical
-  simp [LocalCode, Fintype.card_sigma, Fintype.card_fun]
+  simp only [LocalCode, Fintype.card_sigma, Fintype.card_fun, Fintype.card_bool, Fintype.card_coe]
 
 /-- The original paper's proper edge-cluster convention. -/
 theorem exact_cluster_count :

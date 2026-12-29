@@ -49,7 +49,7 @@ theorem collapseCoeff_product (n : ℕ) :
   induction n with
   | zero => norm_num [CollapseCoeff]
   | succ n ih =>
-    rw [Finset.prod_range_succ, ih, mul_div_assoc]
+    rw [Finset.prod_range_succ, ih, ← mul_div_assoc]
     apply (div_eq_iff (ne_of_gt (sub_pos.mpr (collapseRate_gt_one n)))).mpr
     nlinarith [collapseCoeff_rec n]
 
@@ -141,7 +141,7 @@ theorem collapse_tail_bound {f : ℕ → ℝ → ℝ} (h : CollapseRecurrence f)
         h.step n t ht
       _ ≤ Real.exp (-(CollapseRate n * t)) +
           ∫ s in 0..t, CollapseRate n * Real.exp (-(CollapseRate n * s)) *
-            (CollapseCoeff n * Real.exp (-(t - s))) := add_le_add_left hmono _
+            (CollapseCoeff n * Real.exp (-(t - s))) := add_le_add_right hmono _
       _ = CollapseCoeff (n + 1) * Real.exp (-t) +
           (1 - CollapseCoeff (n + 1)) * Real.exp (-(CollapseRate n * t)) :=
         exponential_convolution _ _ _ _ (collapseCoeff_rec n)
