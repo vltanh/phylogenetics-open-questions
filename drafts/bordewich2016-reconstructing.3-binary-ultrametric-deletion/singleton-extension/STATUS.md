@@ -1,1 +1,0 @@
-The mathematical supplement claims the singleton-distance characterization, the exact 3-Hitting Set equivalence, and a fixed-parameter algorithm. Three finite hypergraph targets passed the pinned Lean build and local axiom audit. The manuscript gives the network-to-tree and algorithm proofs. The general multivalued question remains open.

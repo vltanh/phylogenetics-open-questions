@@ -1,0 +1,9 @@
+# Problem and sources
+
+[Zhijiang Li's thesis](https://hdl.handle.net/10222/53976) defines the rooted tree and its stem in Section 2.1. The [university PDF](https://dalspaceb.library.dal.ca/server/api/core/bitstreams/fe7f80da-348a-4971-8193-d08e4fba8475/content) gives the sibling-set definition and contraction rule in Section 7.1, printed pages 83 to 84. Chapter 8, page 96, asks for a minimum shared leaf set and an optimal sequence of such reductions. The proof uses the same soft-polytomy interpretation. It makes no assumption on pairs of binary refinements.
+
+The cluster family of a tree is laminar. The adjoint of the union of the input families consists of all sets compatible with each input. [Dress, Moulton, Steel and Wu, Proposition 4.2](https://arxiv.org/pdf/1202.2460) gives saturation of the adjoint, the background for the intersection and crossing-difference argument. The proof here allows the empty set in the adjoint and excludes it from admissible hierarchies.
+
+[Li and Zeh, Section 3.4](https://doi.org/10.4230/LIPIcs.ESA.2017.56) use clusters of shared nodes in their agreement-forest partition. A union of some children of a multifurcation can have no corresponding node in any input. The [related catalogue manuscript](https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/li2014.3-minimal-shared-clusters) uses components of a leaf overlap graph for a pair of parents. The pair-implication approach works with arbitrary finite input families, and compresses the graph for complete tree profiles. These approaches address the same question.
+
+The implementation uses the linear strongly connected component algorithm described by [Sharir](https://doi.org/10.1016/0898-1221(81)90008-0). It computes components once, then updates labels and prunes sinks of the resulting acyclic graph as blocks merge.

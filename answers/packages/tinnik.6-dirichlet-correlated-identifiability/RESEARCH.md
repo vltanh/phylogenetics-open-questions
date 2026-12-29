@@ -1,0 +1,9 @@
+# Research context
+
+[Allman et al. (2023)](https://doi.org/10.1007/s00285-022-01838-9) establish tree of blobs identifiability under independent inheritance. [TINNiK](https://doi.org/10.1186/s13015-024-00266-2) develops the testing and reconstruction algorithm. [Allman et al. (2025), Proposition 5.1](https://doi.org/10.1007/s11538-025-01545-8) gives generic population identifiability for the displayed tree, common inheritance and independent inheritance cases. [Fogg, Allman and Ané (2023)](https://doi.org/10.1093/sysbio/syad030) introduce the Dirichlet model. [Ané et al. (2024)](https://doi.org/10.1007/s00285-024-02050-7) give a recursive quartet calculation.
+
+The linear transfer argument acts on each binary inheritance coordinate. It takes an independent assignment polynomial to the corresponding exchangeable urn probability. This transports normalization and cut symmetry to vertex-specific correlations. Strict comparisons use deterministic switchings at the original lengths. If the minimum branch length is $l>0$, set $g=1-e^{-l}$. For a given unresolved induced quartet, one inheritance assignment gives successive ordered gaps of at least $g^2/(1+2g)$ under every mode. At $l=\log 4$ the guaranteed gap is $9/40$.
+
+The compact mixture argument permits dependence among the correlations at different vertices of the same locus. Mixing independently across loci leaves a finite observed tree law. The null exceptional set may depend on the fixed mixing law. No uniform finite-sample guarantee across laws follows from this result.
+
+The interpreter aggregates unmerged histories by the positions of the selected labels, so a stage has at most $|V|^4$ position tuples. A separate complexity analysis would need operation costs and bounds for the size of exact rational numbers. The formal program algebra does not certify the Python implementation or its running time.

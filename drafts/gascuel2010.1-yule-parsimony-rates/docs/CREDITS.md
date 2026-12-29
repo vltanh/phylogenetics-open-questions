@@ -1,7 +1,0 @@
-# Credits and provenance
-
-The submitted mathematical manuscript and sixteen-target interface come from PR 581, raw head `345b306ac5fb48b362082ebbe4ff826aa369b17d`, authored under the Formal Phylogenetics research project with The-Anh Vu-Le as responsible maintainer. Gascuel and Steel supply the original stochastic model and historical question. Heyang Li’s 2011 subcritical monotonicity result is credited explicitly; it is not claimed as new here.
-
-The ongoing repository integration used OpenAI Codex, GPT-6 family, with a coordinating agent and this research/proof agent. The formalize-math-paper skill guided original-statement preservation, source and proof-route review, exact pinned compilation, whole-library axiom audit, independent Challenge/Solution comparison, actual kernel replay and artifact packaging. Phase timing, token costs and dollar spend were not tracked; no measured cost is claimed.
-
-This integration completed the five original analytic admissions without changing any original target header, equation, probability assumption or pin. It expanded the manuscript’s first-contact, integrating-factor and asymptotic arguments. The equivalent critical log-R compensator and the necessary `L-1` constant translation were explicitly reviewed by the coordinator. The original manuscript theorem and proof environments remain byte-identical. Mathlib supplies proved background analysis. No author endorsement or external review is implied.

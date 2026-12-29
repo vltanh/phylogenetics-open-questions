@@ -1,2 +1,0 @@
-import TrivialAlignment.Optimality
-import TrivialAlignment.Existence

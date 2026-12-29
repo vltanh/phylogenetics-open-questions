@@ -1,0 +1,84 @@
+version: v0.4
+project:
+  name: Minimally resolved unrooted parent trees
+  description: Private splits, accepted frame soundness, a single-split count and exact state trace recurrence.
+  authors:
+    - Formal Phylogenetics Project
+  responsible_maintainers:
+    - The-Anh Vu-Le
+  license: Apache-2.0
+classification:
+  arxiv: [cs.DS, math.CO, q-bio.PE]
+  msc2020: [05C05, 05C85, 92D15]
+sources:
+  - title: Describing every minimally resolved unrooted parent tree
+    type: original-proof
+    location: ../../../docs/paper.pdf
+    relationship: other
+  - title: Simple but Fundamental Limitations on Supertree and Consensus Tree Methods
+    authors: [Mike Steel, Andreas Dress, Sebastian Böcker]
+    type: article
+    id: doi:10.1093/sysbio/49.2.363
+    location: Option (3), pp. 365–366
+    relationship: background
+related_formalizations: []
+status:
+  scope: Private split criterion, single-split exact count, sound frame decoding, and state trace counting.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Quot.sound, Classical.choice]
+automation:
+  methods:
+    - method: agent
+fidelity:
+  divergences: The manuscript gives the full inverse and uniqueness, the relation of the terminal state to the geometric hull condition, and the complexity and sampling bounds.
+review:
+  status: agent-reviewed
+  notes: Private input witnesses make decoded frames minimal. Prefixing different locations gives disjoint sets of completion traces.
+alignment:
+  namespace: MinimalParents
+  statements:
+    - source: Contraction minimality is equivalent to a private witness for every split
+      lean: MinimalParents.privateCriterion
+      module: MinimalParents.Solution
+      status: proved
+    - source: The internal edge count is bounded by the number of partial input splits
+      lean: MinimalParents.edgeBound
+      module: MinimalParents.Solution
+      status: proved
+    - source: The minimal parents of one partial split assign every free taxon to either side
+      lean: MinimalParents.oneSplit_minimal_iff
+      module: MinimalParents.Solution
+      status: proved
+    - source: The one-split family has a power of two parents
+      lean: MinimalParents.oneSplit_count
+      module: MinimalParents.Solution
+      status: proved
+    - source: The finite accepted set contains exactly the allowed state traces
+      lean: MinimalParents.acceptedLists_iff
+      module: MinimalParents.Solution
+      status: proved
+    - source: The suffix recurrence counts the accepting paths in a frame
+      lean: MinimalParents.completions_card
+      module: MinimalParents.Solution
+      status: proved
+    - source: Summing over valid frames gives the count of accepting frame traces
+      lean: MinimalParents.frame_trace_sum
+      module: MinimalParents.Solution
+      status: proved
+    - source: The input split extends exactly along the chosen path
+      lean: MinimalParents.accepted_edge_extends_iff
+      module: MinimalParents.Solution
+      status: proved
+    - source: A valid frame has an edge on each required path
+      lean: MinimalParents.goodFrame_paths_nonempty
+      module: MinimalParents.Solution
+      status: proved
+    - source: Decoding an accepted frame gives a contraction-minimal parent
+      lean: MinimalParents.accepted_decode_minimal
+      module: MinimalParents.Solution
+      status: proved
+    - source: Distinct accepted frame edges give distinct full splits
+      lean: MinimalParents.accepted_splitSide_injOn
+      module: MinimalParents.Solution
+      status: proved

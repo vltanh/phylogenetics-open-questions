@@ -1,0 +1,7 @@
+import ClockStretch.Solution
+
+#print axioms ClockStretchSolution.stretch_stability
+#print axioms ClockStretchSolution.signal_to_log_budget
+#print axioms ClockStretchSolution.bounded_rate_log_stretch
+#print axioms ClockStretchSolution.preserve_grid_moments_locally
+#print axioms ClockStretchSolution.jc_star_matching_law

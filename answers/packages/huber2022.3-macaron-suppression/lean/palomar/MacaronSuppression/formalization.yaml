@@ -1,0 +1,100 @@
+version: "v0.4"
+project:
+  name: "Recovering serial two-attachment blobs from shortest inter-taxon distances"
+  description: >-
+    A serial string of two-attachment level-two blobs, called macarons, lengthens
+    a bridge by three per blob. For a finite incidence-chart representation of
+    a network, the formalization recovers the rooted bridge splits, all run
+    lengths, and the suppressed distance matrix from the observed shortest
+    matrix. The choice of taxon representatives depends only on the splits
+    measured from that matrix. The assumptions specify the true-edge split
+    inequalities, isolated-node split test and local arm geometry, rather than
+    the output of the decoder. Projection to the core gives a bijection of
+    realization fibres even among competitors with different split families.
+    A reduced uniqueness criterion consequently transfers to all nonnegative
+    decorations. For binary phylogenetic graphs the accompanying paper applies
+    the reduced alt-path characterization of Huber et al. The graph-to-chart
+    identification and this published characterization are outside the three
+    compared theorems.
+  authors: ["The-Anh Vu-Le"]
+  responsible_maintainers: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+classification:
+  arxiv: ["math.CO", "q-bio.PE"]
+  msc2020: ["05C12", "92D15"]
+sources:
+  - title: "Recovering two-attachment blobs from shortest inter-taxon distances in level-two networks"
+    type: original-proof
+    authors: ["Formal Phylogenetics Catalogue Project"]
+    location: "https://github.com/vltanh/phylogenetics-open-questions/blob/main/huber2022.3-macaron-suppression/paper.pdf"
+    relationship: other
+    note: "Original solution of the published conjecture. The scope compared by the registry is the incidence-chart theorem."
+  - title: "Level-2 networks from shortest and longest distances"
+    authors: ["Katharina T. Huber", "Leo van Iersel", "Remie Janssen", "Mark Jones", "Vincent Moulton", "Yukihiro Murakami"]
+    type: article
+    id: "doi:10.1016/j.dam.2021.09.026"
+    location: "Discrete Applied Mathematics 306 (2022), 138–165"
+    relationship: background
+    author_endorsement: not-contacted
+    note: "Theorem 2 supplies the isolated-node split criterion on genuine bipartitions. Corollary 3 and Theorem 4 give the reduced alt-path uniqueness criterion. Section 6 poses Conjecture 1 for unrestricted macaron counts."
+related_formalizations: []
+status:
+  scope: >-
+    The three compared results recover the normal form under finite split and
+    endpoint incidence geometry, construct the fibre equivalence for varying
+    rooted split families, and transfer the named reduced uniqueness
+    characterization. No enumeration of a count oracle is assumed. For the graph
+    application the paper derives the charts from binary level-two graphs and
+    treats cores as labelled isomorphism classes. The reduction to charts and
+    the cited reduced obstruction theorem are not proved in Lean. The related
+    outer graph project independently checks simple paths under literal diamond
+    insertion and geometric theta port witnesses.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6"]
+      framework: "OpenAI Codex"
+      tool_setup: "Codex with a shared repository, Lean 4.37.0-rc1 and Mathlib; local kernel builds, a deterministic Python verifier, sandboxed Comparator and NanoDa."
+      cost:
+        wall_time: "not tracked across the original research and packaging sessions"
+        spend_usd: "not tracked"
+        hardware: "local x86-64 workstation"
+      prompting_notes: "Solve a catalogue question and give a per-question paper, Lean proofs and Palomar package."
+  spend_usd: "not tracked"
+  notes: "AI-assisted proof development, implementation, statement auditing and manuscript preparation. The review record below describes the level of human involvement."
+fidelity:
+  divergences: >-
+    The compared conjecture transfer quantifies over finite incidence charts and
+    decorated cores. Its hypotheses give the isolated-node split property,
+    branch geometry and reduced obstruction criterion. The literal graph
+    decomposition and its correspondence with labelled isomorphism classes are
+    arguments of the paper. In Lean a root orients the shores, off-family
+    coordinates are zero, and the definitional split filter enumerates all
+    finite shores. The implementation uses a polynomial candidate search with
+    the same acceptance predicate. Complexity is analyzed in the paper.
+review:
+  status: self-assessed
+  reviewers: ["none"]
+  notes: "Statements and formal hypotheses were audited against the paper and the source conjecture during packaging. No human peer review or registry review is claimed."
+alignment:
+  namespace: "MacaronChallenge"
+  statements:
+    - source: "Lemma 1 and Theorem 3, combined as the chart normalization statement in the section on formal correspondence"
+      lean: "MacaronChallenge.normalize_from_distances"
+      module: "MacaronSuppression.Solution"
+      status: proved
+      note: "Recovers all three parts of the normal form from the raw split test and three-point minima."
+    - source: "Corollary 4, isomorphism-class fibre statement, represented by core classes and count functions"
+      lean: "MacaronChallenge.suppression_bijection"
+      module: "MacaronSuppression.Solution"
+      status: proved
+      note: "Forward map returns the core. Inverse map retains every original run count."
+    - source: "Corollary 4, conditional transfer of the published reduced alt-path characterization"
+      lean: "MacaronChallenge.reduced_obstruction_transfer"
+      module: "MacaronSuppression.Solution"
+      status: proved
+      note: "The predicate is abstract, and its reduced equivalence is an explicit theorem hypothesis."
+acknowledgements: "Lean 4, Mathlib, and the authors of the source conjecture."

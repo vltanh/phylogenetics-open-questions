@@ -1,0 +1,7 @@
+# Data-driven weights in Constrained Voting Consensus
+
+On a chain of cliques, a weighted constrained vote ranks full voters by agreement with a partially covering reference on the observed bridges. Under the specified independent bridge law, its per-bridge accuracy tends to $0.9$ versus $0.771$ for inclusive majority. Its exact community recovery probability exceeds majority precisely for $N \ge 5$ bridges and is asymptotic to $0.9^N$. Oriented moments identify posterior edge weights for symmetric conditionally independent votes. In a separate held-out block model, the smallest fragment share and singleton coverage determine a sharp WCC recovery boundary.
+
+The chain construction answers the theoretical existence question. It uses actual clusterings, learns voter weights from unlabeled votes on the same graph, reduces expected edge errors for long chains and strictly improves component recovery. The finite comparison depends on the accuracies, coverage and tie rule. Both exact recovery probabilities vanish. The WCC boundary concerns unweighted strict voting on a held-out graph. Performance for dependent clustering methods and the published Leiden-CPM pipeline remains open.
+
+[Question source](https://doi.org/10.1007/s41109-026-00809-z) · [Paper](../../../answers/packages/vule2026-cvc.1-weighted-abstention/docs/paper.pdf) · [Proof map](../../../answers/packages/vule2026-cvc.1-weighted-abstention/docs/REPORT.md)
