@@ -1,6 +1,10 @@
-import RobustOrientations.Defs
-import Mathlib.Logic.Relation
-import Mathlib.Algebra.Order.Ring.Unbundled.Rat
+module
+
+public import RobustOrientations.Defs
+public import Mathlib.Logic.Relation
+public import Mathlib.Algebra.Order.Ring.Unbundled.Rat
+
+@[expose] public section
 
 namespace RobustOrientations
 
@@ -20,7 +24,7 @@ theorem ranked_acyclic (G : Graph V E) (d : E → Bool) (h : Ranked G d) : Acycl
   intro v hv
   exact (lt_irrefl (r v)) (hpath v v hv)
 
-/-- The finite-graph bridge: counting strict ancestors gives a topological numbering. -/
+/-- Counting strict ancestors gives a topological numbering on finite graphs. -/
 theorem acyclic_ranked [Fintype V] (G : Graph V E) (d : E → Bool) (h : Acyclic G d) :
     Ranked G d := by
   classical
