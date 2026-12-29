@@ -1,0 +1,90 @@
+version: v0.4
+project:
+  name: Gaussian probabilities of neighbor-joining histories
+  description: Linear NJ comparisons, exact finite history probabilities, and Gaussian null ties.
+  authors:
+    - Formal Phylogenetics Project
+  responsible_maintainers:
+    - The-Anh Vu-Le
+  license: Apache-2.0
+classification:
+  arxiv: [math.PR, q-bio.PE]
+  msc2020: [60D05, 92D15]
+sources:
+  - title: Gaussian probabilities of neighbor-joining histories
+    type: original-proof
+    location: ../../../README.md
+    relationship: other
+  - title: The Geometry of the Neighbor-Joining Algorithm for Small Trees
+    authors: [Kord Eickmeyer, Ruriko Yoshida]
+    type: article
+    id: doi:10.1007/978-3-540-85101-1_7
+    location: Section 6, Question 1
+    relationship: background
+  - title: Stochastic safety radius on Neighbor-Joining method and Balanced Minimal Evolution on small trees
+    authors: [Jing Xi, Jin Xie, Ruriko Yoshida, Stefan Forcey]
+    type: article
+    location: https://vbn.aau.dk/ws/portalfiles/portal/871078881/Proceedings.pdf
+    relationship: background
+    note: Sections 4.1 to 4.3 give the five-taxon inequalities and Gaussian probability calculation.
+related_formalizations: []
+status:
+  scope: Linear NJ stages, finite measurable history cells and probabilities, and positive-definite Gaussian null ties.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Quot.sound, Classical.choice]
+automation:
+  methods:
+    - method: agent
+fidelity:
+  divergences: The finite decision tree takes score forms pulled back to the input space. The manuscript obtains these forms from each NJ history by composing reductions. The published example performs numerical integration.
+review:
+  status: agent-reviewed
+  notes: Distinct score forms differ by a Gaussian linear statistic with positive variance. Permanent ties are handled by the strict priority inequalities.
+alignment:
+  namespace: GaussianNJ
+  statements:
+    - source: NJ linear score from the distances and row sums
+      lean: GaussianNJ.qScore_apply
+      module: GaussianNJ.Solution
+      status: proved
+    - source: Linear reduction after joining a pair
+      lean: GaussianNJ.reduce_apply
+      module: GaussianNJ.Solution
+      status: proved
+    - source: Permanent tie between complementary pairs at four taxa
+      lean: GaussianNJ.four_taxon_complement_tie
+      module: GaussianNJ.Solution
+      status: proved
+    - source: A unique selection under the weak and strict comparisons
+      lean: GaussianNJ.choiceCell_exists_unique
+      module: GaussianNJ.Solution
+      status: proved
+    - source: Cells for distinct choices are disjoint
+      lean: GaussianNJ.choiceCell_pairwiseDisjoint
+      module: GaussianNJ.Solution
+      status: proved
+    - source: Each choice cell is measurable
+      lean: GaussianNJ.choiceCell_measurable
+      module: GaussianNJ.Solution
+      status: proved
+    - source: Each decision-tree output event is measurable
+      lean: GaussianNJ.event_measurable
+      module: GaussianNJ.Solution
+      status: proved
+    - source: The output events partition the input space
+      lean: GaussianNJ.event_exists_unique
+      module: GaussianNJ.Solution
+      status: proved
+    - source: The probability of an output sums the terminal history masses
+      lean: GaussianNJ.history_probability
+      module: GaussianNJ.Solution
+      status: proved
+    - source: A tie between distinct linear forms has Gaussian probability zero
+      lean: GaussianNJ.gaussian_distinct_score_tie_null
+      module: GaussianNJ.Solution
+      status: proved
+    - source: Permitted weakening preserves Gaussian history mass
+      lean: GaussianNJ.gaussian_strict_to_weak
+      module: GaussianNJ.Solution
+      status: proved

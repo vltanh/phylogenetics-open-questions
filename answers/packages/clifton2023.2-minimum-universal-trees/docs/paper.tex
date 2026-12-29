@@ -1,0 +1,128 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype,hyperref}
+\usepackage[margin=1in]{geometry}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\DeclareMathOperator{\slots}{slots}
+\DeclareMathOperator{\cost}{cost}
+\DeclareMathOperator{\profile}{profile}
+\title{Constructing minimum universal rooted phylogenetic tree shapes}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A rooted binary tree shape is $n$-universal when every $n$-leaf shape occurs as a leaf-induced restriction. We construct a minimum host at every order by searching only inclusion-maximal display profiles of the daughter closure of the demands. The proof permits arbitrary demands and explains how a missing demand can be added by restricting the set of tracked profiles. We also give an explicit leaf-budget construction whose size is at most $n^{947/500}$ at every positive order. The construction adapts the heavy-spine method for rooted minor universality directly to leaf-induced restrictions and permits order-dependent thresholds and substitutions of smaller universal hosts. It gives hosts of 34 and 36 leaves at orders 14 and 15. A certificate using fifteen target shapes establishes that 34 leaves are necessary at order 14. Lean verifies the exact optimizer, the power bound, and the finite results.
+\end{abstract}
+
+\section{Universal hosts for leaf-induced tree shapes}
+In a fully resolved rooted phylogeny the restriction to a leaf sample suppresses every branching event that separates the sample from no other sampled lineage. The range of restriction shapes available from a single host topology therefore measures how much topological variety one shape can encode at a prescribed sample size. If every topology on $n$ leaves is available, the host is called $n$-universal. The least possible number of leaves in such a host is denoted $u(n)$. A construction realizing $u(n)$ would quantify the smallest single topology capable of encoding an arbitrary $n$-taxon branching pattern.
+
+Clifton et~al. proved an $\Omega(n\log n)$ lower bound and an $O(n^2)$ upper bound and asked for a general construction of a minimum universal shape \cite{clifton}. Their computations determined all minimum hosts through order eleven. A companion calculation gives $u(12)=28$ and $u(13)=30$ \cite{height}. Clifton et~al. subsequently studied the same problem as an extremal question about decks, the sets of shapes obtainable by restriction \cite{decks}. The count of target shapes grows exponentially, so direct exhaustive search over substantially larger candidate hosts is expensive. The root recurrence for leaf-induced copies also appears in work on tree inducibility \cite{induce}. Our recurrence keeps Boolean supports restricted to selected demands and uses them to eliminate hosts before extending them.
+
+Universal tree problems depend on the containment relation. Goldberg and Lifshitz studied rooted universal trees under rooted subtree containment \cite{goldberg}. Defant, Kravitz, and Sah considered supertrees for ordered plane tree families \cite{defant}. Gawrychowski et~al. gave subquadratic constructions for rooted binary minor universality in a nearest-common-ancestor labeling problem \cite{gawl}. Their heavy-path argument gives an exponent of $1.894$ in that model, with vertices as the size parameter. A binary host for topological containment also gives a leaf-induced host once its edges respect the root order. An image of each target leaf can be extended to a host leaf within its own descendant subtree, and the branches on the image of the target remain in distinct daughter subtrees. We work directly in the full binary model using leaf counts. This produces an exact integer recurrence, no multiplicative constant in the bound, and flexibility to substitute verified smaller hosts.
+
+We call a tree a rooted full binary tree with unlabelled leaves and unordered daughters. To induce a shape from a nonempty set of leaves of $H$, root the connecting subtree at their least common ancestor and suppress its unary vertices. Write $S\preceq H$ if $S$ appears by this operation. We may represent either tree with arbitrary daughter orders. The relation allows each local interchange. For an internal target $(A,B)$ and internal host $(C,D)$ it holds exactly when
+\[
+(A,B)\preceq C \quad\text{or}\quad (A,B)\preceq D
+\quad\text{or}\quad (A\preceq C\text{ and }B\preceq D)
+\quad\text{or}\quad (B\preceq C\text{ and }A\preceq D).
+\]
+A leaf is displayed by every host, and a leaf host only displays a leaf. These statements follow by inspecting whether the chosen sample occupies one host daughter or both. The nesting of induced restrictions gives transitivity. Asking for all $n$-leaf targets is equivalent to asking for all targets with at most $n$ leaves. Every smaller tree can be extended to size $n$ by adjoining successive pendant leaves above its root, and restricting the result recovers the original shape.
+
+\section{Exact construction by profiles}
+For any finite family of demands, take its closure $P$ under passing to both daughters. The profile of a host $H$ is
+\[
+  \profile_P(H)=\{T\in P:T\preceq H\}.
+\]
+A row is a finite list of actual host shapes of one size, represented with ordered constructors if desired. Starting with the single leaf, form the row of size $m$ from every pair of retained hosts at sizes $a,m-a$ over $1\leq a<m$. Keep one representative per inclusion-maximal profile. The pruning may be carried out incrementally. Discard an incoming host when a retained profile contains its profile. In the other case, insert it and remove the retained hosts whose profiles it contains.
+
+The optimization algorithm takes $P$ to be the daughter closure of the $n$-leaf demands. It scans the rows in increasing size through the leaf count of the explicit host in Section~\ref{sec:explicit} and returns a host at the first feasible row. All finite families in this procedure can be generated by increasing tree size. Equal unordered shapes may be collapsed by sorting the two daughters canonically.
+
+\begin{theorem}[Exact construction]\label{thm:exact}
+For every nonnegative order $n$, for every choice of thresholds in the explicit host construction, the search returns an $n$-universal host of size $u(n)$.
+\end{theorem}
+\begin{proof}
+If the profile of $C$ contains that of $A$, and the profile of $D$ contains that of $B$, then the profile of $(C,D)$ contains that of $(A,B)$. Apply the four alternatives of the root recurrence to a displayed pattern in $P$. A placement wholly in a daughter stays possible. A placement through the root uses two daughters of a pattern in $P$, and each daughter belongs to $P$. Both placements remain possible in their corresponding hosts. This is why taking the daughter closure suffices.
+
+Every discarded candidate has a dominating retained witness. Pruning preserves this property even when an earlier witness is removed, by transitivity of inclusion. Induction on the host shows that at size $m$, every actual host of size $m$ has a dominating witness in the retained row. At a branching vertex apply the induction hypothesis to its two daughters, combine the dominating witnesses, and prune. Conversely each retained profile belongs to an actual host of size $m$ by construction. So a row contains a witness for the full demands if and only if some host of that size displays them. The explicit upper bound guarantees at least one feasible row, and the ascending scan gives the exact minimum.
+\end{proof}
+
+The test also applies to a changing demand family. For a prescribed budget cap, solve first for a subset of the targets. An unsuccessful search for the subset rules out the full demand. If it succeeds, compare its witness with the full target layer. A missing shape supplies a new demand. Each successful iteration either returns a minimum or increases the demand family by a previously absent shape. With finitely many shapes the search terminates. This optimization can reduce the number of large profiles in memory. The recurrence offers no polynomial bound on their number.
+
+\section{An explicit subquadratic host}\label{sec:explicit}
+Let $slots(0)$ be empty. For $b>0$ define
+\[
+ slots(b)=slots(\lfloor b/2\rfloor)\, (b)\,
+           slots(\lfloor b/2\rfloor).
+\]
+A sequence $c_1,\ldots,c_k$ is dominated by a slot list if it is bounded term by term by an ordered subsequence of that list. Every sequence of positive integers with sum at most $b$ is dominated by $slots(b)$. Induct on $b$. A sequence of sum at most $\lfloor b/2\rfloor$ embeds in the first copy. Otherwise take the first term that pushes the cumulative sum above $\lfloor b/2\rfloor$. Its preceding sequence has sum at most $\lfloor b/2\rfloor$, its value is at most $b$, and its following sequence has sum at most $b-\lfloor b/2\rfloor-1\leq\lfloor b/2\rfloor$.
+
+Fix $2\leq r\leq n$. Starting at the root of a target with $n$ leaves, descend whenever some daughter has at least $r$ leaves. If either daughter qualifies one can choose it. Let $A,B$ be the daughters at the stopping vertex, with $|B|\leq |A|$. The stopping subtree has at least $r$ leaves, so the side trees discarded on the downward path have total size at most $n-r$. Both terminal daughters are smaller than $r$, and the smaller is at most $\lfloor n/2\rfloor$.
+
+For each entry $k$ of $slots(n-r)$, attach a $k$-universal host on a successive spine branch. Terminate the spine in a fork with an $(r-1)$-universal host and a $\lfloor n/2\rfloor$-universal host as daughters. The side-tree sequence of the target fits in the slot list. At each of its positions use the fact that a $k$-universal host displays every shape with at most $k$ leaves. The two terminal target daughters fit in their respective hosts. Extra spine branches are suppressed. Thus the constructed host is $n$-universal. For every threshold policy with $2\leq r_n\leq n$, we obtain a family $H_n$, starting with a single leaf at order one. Its exact leaf counts obey
+\begin{equation}\label{eq:cost}
+ |H_n|=|H_{r_n-1}|+|H_{\lfloor n/2\rfloor}|
+             +\sum_{k\in\slots(n-r_n)}|H_k|.
+\end{equation}
+Repeated slots are counted with their multiplicities. This recurrence also permits replacing any component with another verified universal host of the appropriate order.
+
+\begin{theorem}[Power bound]\label{thm:power}
+For every positive integer $n$ there is a universal host of size at most $n^{947/500}$. In particular $u(n)\leq n^{947/500}$.
+\end{theorem}
+\begin{proof}
+Write $p=947/500$ and take $r_n=\lceil 704n/1000\rceil$ for $n\geq 2$. The three capacities $r_n-1,\lfloor n/2\rfloor,n-r_n$ are bounded above by $0.704n,0.5n,0.296n$, respectively. Direct rational arithmetic after raising to the five-hundredth power gives
+\[
+ (0.704)^p\leq0.5145,\qquad (0.5)^p\leq0.2691,
+ \qquad (0.296)^p\leq0.0997.
+\]
+Induction on $b$ in the slot recurrence bounds $\sum_{k\in\slots(b)}k^p$ above by $b^p/(1-2\cdot0.2691)$. All recursive capacities in~\eqref{eq:cost} are positive and less than $n$. With base $H_1$ a leaf, the induction on host size follows from
+\[
+ 0.5145 + 0.2691 + \frac{0.0997}{1-2\cdot0.2691}<1.
+\]
+The comparison is strict, and the asserted weak bound includes the base case.
+\end{proof}
+
+For practical sizes one can choose $r_n$ by minimizing the right side of~\eqref{eq:cost} over all $2\leq r_n\leq n$, using already constructed smaller hosts. This gives the smallest size attainable by that recurrence with the given seed menu. It also admits the fixed policy used in Theorem~\ref{thm:power}. It can give a sharper initial budget for the exact construction.
+
+\section{Bounds at orders fourteen and fifteen}
+\begin{theorem}\label{thm:finite}
+The minimum size of a $14$-universal host is 34. There is a $15$-universal host with 36 leaves.
+\end{theorem}
+\begin{proof}
+Use thresholds 11 and 12, respectively. In each case the side-slot sequence is $\slots(3)=(1,3,1)$, requiring five leaves in total. The smaller terminal target requires a $7$-universal host, for which the threshold construction gives ten leaves with $r_7=6$. The larger terminal host requires orders ten and eleven, respectively. We use explicit witnesses of sizes 19 and 21, the published values of the two smaller minima \cite{clifton,decks}. The witnesses were obtained by exact profile search. For each witness, enumerate the targets in increasing daughter size, allowing both orders at an equal split, and verify the Boolean root recurrence for every target. The resulting sums are $5+10+19=34$ and $5+10+21=36$.
+
+
+For the lower bound fix the fifteen order-14 target shapes listed by increasing daughter ranks in Table~\ref{tab:demands}. Give the leaf rank zero. For each subsequent size, enumerate root splits by smaller daughter size, then by the ranks of the left and right daughters. At equal sizes take the lesser rank first. The daughter closure of the demands has 48 distinct shapes. Their indices specify a bit mask for each profile on this closure. The certificate contains upper profiles for host sizes at most 16 and forbidden requirement masks for budgets at most 33.
+
+An upper profile covers an actual host if it contains every closure pattern displayed by the host. The leaf has one bit. The certificate checks every possible pair of listed upper profiles at the two daughter sizes and shows that its join is contained in a listed upper profile at the parent size. These checks suffice for all upper profiles through size 16 by induction. This is the same root argument used in Theorem~\ref{thm:exact}. At each of these sizes, a forbidden mask is contained in none of the listed upper profiles.
+
+For a larger host with at most 33 leaves the smaller daughter still has at most 16. For each candidate upper profile of the smaller daughter, use the following implications for an individual forbidden requirement \(t=(a,b)\) at the parent. If the profile includes \(t\), impose no new condition. If it includes neither \(a\) nor \(b\) and excludes \(t\), the larger daughter must display \(t\). If it includes only \(a\) and excludes \(t\), the larger daughter must display \(b\). If it includes only \(b\) and excludes \(t\), the larger daughter must display \(a\). If it includes both daughters and excludes \(t\), the larger daughter must display at least one of \(a,b\). The same implications hold when a pattern is falsely present in the upper profile. The checker enumerates one choice from each last alternative. For every resulting requirement mask it finds a previously forbidden submask at the size of the larger daughter. This proves by induction that the certified masks are forbidden. The mask of all fifteen demands is certified forbidden on 33 leaves. A smaller universal host could be padded to 33 leaves while retaining every displayed shape. Hence the lower bound applies to every host.
+\end{proof}
+
+The two constructed hosts have heights 13 and 14, respectively, counting edges from the root. The committed examples list them in Newick notation. An independent computation collapses daughter swaps into canonical representatives and checks every one of the 2,179 fourteen-leaf and 4,850 fifteen-leaf shapes against the displayed examples. The 33-leaf layer has 18,632,325,319 unordered host shapes. When tracked only on the 48 closure patterns, its profile front has 15 entries. The formal order-15 result here is an upper bound. A simple explicit formula for $u(n)$ at arbitrary orders remains open.
+
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{rrrrr}
+1833 & 3115 & 3189 & 3426 & 3455\\
+3553 & 3558 & 3569 & 3640 & 3703\\
+3754 & 3802 & 3946 & 3984 & 4011
+\end{tabular}
+\caption{The zero-based ranks of the fifteen order-14 targets that exclude 33-leaf hosts.}
+\label{tab:demands}
+\end{table}
+
+\bibliographystyle{plain}
+\begin{thebibliography}{9}
+\bibitem{clifton} A. Clifton, \'{E}. Czabarka, K. Liu, S. Loeb, U. Okur, L. A. Sz\'{e}kely, and K. Wicke. Universal rooted phylogenetic tree shapes and universal tanglegrams. \emph{arXiv:2308.06580}, 2023. \url{https://arxiv.org/abs/2308.06580}.
+\bibitem{decks} A. Clifton, \'{E} Czabarka, A. Dossou-Olory, K. Liu, S. Loeb, U. Okur, L. A. Sz\'{e}kely, and K. Wicke. Decks of rooted binary trees. \emph{European Journal of Combinatorics}, 124:104076, 2025. \url{https://doi.org/10.1016/j.ejc.2024.104076}.
+\bibitem{height} T.-A. Vu-Le. The height of a smallest universal tree shape. Working manuscript and proof files, \url{https://github.com/vltanh/phylogenetics-open-questions/tree/main/clifton2023.1-universal-tree-height}.
+\bibitem{induce} \'{E} Czabarka, L. A. Sz\'{e}kely, and S. Wagner. Inducibility in binary trees and crossings in random tanglegrams. \emph{SIAM Journal on Discrete Mathematics}, 31(3):1732--1750, 2017. \url{https://doi.org/10.1137/16M1060741}.
+\bibitem{defant} C. Defant, N. Kravitz, and A. Sah. Supertrees. \emph{Electronic Journal of Combinatorics}, 27(2):P2.7, 2020. \url{https://doi.org/10.37236/8971}.
+\bibitem{goldberg} M. Goldberg and E. Lifshitz. On minimal universal trees. \emph{Matematicheskie Zametki}, 4(3):371--378, 1968.
+\bibitem{gawl} P. Gawrychowski, F. Kuhn, J. \L opusza\'{n}ski, K. Panagiotou, and P. Su. Labeling schemes for nearest common ancestors through minor-universal trees. In \emph{Proceedings of the Twenty-Ninth Annual ACM-SIAM Symposium on Discrete Algorithms}, pages 2604--2619, 2018. \url{https://doi.org/10.1137/1.9781611975031.166}.
+\end{thebibliography}
+\end{document}
