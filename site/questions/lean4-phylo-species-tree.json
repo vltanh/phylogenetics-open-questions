@@ -2788,29 +2788,24 @@
    "text": "Prove that wASTRAL-h (weighting by both support and branch length) is statistically consistent, under assumptions like those of Theorem 1 for topology and support and Theorem 2 for branch length.",
    "kind": "theoretical",
    "tag": "problem",
-   "state": "partial",
+   "state": "claimed",
    "at": "Discussion, Limits and Future Work, p. 12; conjectured in Remark 1, Material and Methods (Optimization Algorithm), p. 17",
-   "answer": "A draft derives when the combination of quartet support and length weighting is consistent under calibrated reset channels, including the original exponential weight under specified topology-blind length errors. More general dependence and a larger-taxon observation model remain open here. Each weighting alone is consistent under its model: the Lean formalization lean4-wastral proves that weighting by support is consistent on any number of taxa when the bound of Proposition 1 for wASTRAL-s is strictly positive on every quartet (Theorem 1), and that weighting by length with true gene tree topologies is consistent on any number of taxa under the naive and the variable-rate models, with no bound on the variation of the rates (Remark 1). The bound on the rates in the assumptions of Theorem 2 serves only its comparison of sample complexity, and Theorem 2 holds with the bound of the proof of Proposition 3, not with the printed one (lean4-wastral.1). The support model draws estimated topologies with their support and the length models keep the true topologies, so the hybrid weighting needs a joint model of support, topology error and branch length. The paper's Introduction states that wASTRAL-h is superior to unweighted ASTRAL in its theoretical guarantees under the MSC; the paper proves guarantees for wASTRAL-s and wASTRAL-bl and conjectures them for wASTRAL-h.",
+   "answer": "For the hybrid quartet score a draft proves almost sure consistency under a joint model. The reporting class is independent of the coalescent and the mutation field, and each observed quartet has a common nonincreasing conditional length weight. Rates may vary across populations and time. A separate whole-tree theorem allows exchangeable resets and bounded contamination. If quality and rate are dependent, the strict support criterion and arbitrarily small rate variance can coexist with a wrong hybrid winner. The result concerns consistency. The rate bound in the source length theorem serves a sample complexity comparison (lean4-wastral.1).",
    "by": [
     {
-     "relation": "partial_answer",
-     "scope": "This proves a quartet-level consistency result for stated support and length observation models. It leaves arbitrary dependence and a coherent larger-taxon observation law outside the proof.",
+     "relation": "resolution",
+     "scope": "The strict support margin implies hybrid consistency on any fixed taxon set under independent calibrated reporting and a common nonincreasing conditional length weight. A joint tree model allows exchangeable errors and bounded contamination. The separate marginal requirements alone allow an inconsistent hybrid even with arbitrarily small rate variance.",
      "publication": "draft",
-     "check": "independently_checked",
+     "check": "checked",
      "works": [
       {
-       "title": "Monotone length weighting for quartet species trees",
+       "title": "Hybrid quartet consistency under population-specific mutation rates",
        "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/wastral.2-hybrid-length-consistency",
-       "shows": "The draft computes quartet-topology and pendant-length laws for both rooted species-quartet shapes under the multispecies coalescent. It characterizes which length weights preserve all support-consistent calibrated reset channels. The exponential hybrid remains consistent for the specified topology-blind length errors when their expected weight decreases with true length.",
+       "shows": "With population-specific rates independent of the coalescent and calibrated reporting independent of both, nonincreasing common length weights preserve positive support margins. Whole-tree observations give eventual almost sure recovery. Correlated quality and rate can reverse the hybrid winner at arbitrarily small rate variance.",
        "draft": true
       }
      ],
      "credits": [
-      {
-       "name": "OpenAI ChatGPT",
-       "role": "by",
-       "type": "ai"
-      },
       {
        "name": "The-Anh Vu-Le",
        "role": "directed by",
@@ -2823,11 +2818,6 @@
        "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/wastral.2-hybrid-length-consistency/lean",
        "credits": [
         {
-         "name": "OpenAI ChatGPT",
-         "role": "by",
-         "type": "ai"
-        },
-        {
          "name": "The-Anh Vu-Le",
          "role": "directed by",
          "type": "human"
@@ -2839,14 +2829,34 @@
           "outcome": "passed",
           "by": "OpenAI Codex",
           "type": "ai",
+          "date": "2026-12-28",
+          "note": "The manuscript supplies coalescent history integration, restriction to a quartet, coupling construction and conditional expectation. The formal proofs start from the specified histories, cumulative rates and measure interfaces. The strong law takes coordinate integrability, independence and the identically distributed condition. Injectivity of the quartet map is explicit.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/155", "https://github.com/vltanh/phylogenetics-open-questions/blob/08675235332e37840ed9281cc0bbe633dab6e780/answers/packages/wastral.2-hybrid-length-consistency/docs/FORMALIZATION.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/08675235332e37840ed9281cc0bbe633dab6e780/answers/packages/wastral.2-hybrid-length-consistency/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/08675235332e37840ed9281cc0bbe633dab6e780/answers/packages/wastral.2-hybrid-length-consistency/lean/HybridConsistency/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/08675235332e37840ed9281cc0bbe633dab6e780/answers/packages/wastral.2-hybrid-length-consistency/lean/HybridConsistency/Fields.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/08675235332e37840ed9281cc0bbe633dab6e780/answers/packages/wastral.2-hybrid-length-consistency/lean/palomar/HybridConsistency/Challenge.lean"],
+          "independent": false,
+          "earlier": false
+         },
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
           "date": "2026-12-03",
           "note": "All 53 original statements cover the explicit history identities, density algebra, probability integrals, exact score comparisons and sharp channel converse. The MSC probability-space construction, density identification, conditional-expectation reduction and strong-law step are manuscript bridges. The formal preservation theorem takes the mean-contrast identity as a premise.",
           "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/tree/8da908d14aaa9466af6d5368e6ab0d0a1d16b295/answers/packages/wastral.2-hybrid-length-consistency", "https://github.com/vltanh/phylogenetics-open-questions/tree/8da908d14aaa9466af6d5368e6ab0d0a1d16b295/answers/packages/wastral.2-hybrid-length-consistency/lean"],
           "independent": true,
-          "earlier": false
+          "earlier": true
          }
         ],
         "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-28",
+          "note": "A fresh build of the extracted archive with the pinned Lean toolchain and dependency revisions passed. The library and Solution pass collectAxioms with only propext, Classical.choice and Quot.sound permitted. Comparator accepted the local exports with Lean, NanoDa and verified con-ron. Only the separate Challenge contains placeholders. Archive SHA-256 aa61145e6755b38869102d9abe908019c8cdc3eb5c4ab070e7972d494b490f50.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/155", "https://github.com/vltanh/phylogenetics-open-questions/blob/08675235332e37840ed9281cc0bbe633dab6e780/answers/packages/wastral.2-hybrid-length-consistency/lean/lean-toolchain", "https://github.com/vltanh/phylogenetics-open-questions/blob/08675235332e37840ed9281cc0bbe633dab6e780/answers/packages/wastral.2-hybrid-length-consistency/lean/lake-manifest.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/08675235332e37840ed9281cc0bbe633dab6e780/answers/packages/wastral.2-hybrid-length-consistency/lean/scripts/Audit.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/08675235332e37840ed9281cc0bbe633dab6e780/answers/packages/wastral.2-hybrid-length-consistency/lean/palomar/HybridConsistency/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/08675235332e37840ed9281cc0bbe633dab6e780/answers/packages/wastral.2-hybrid-length-consistency/lean/palomar/HybridConsistency/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/08675235332e37840ed9281cc0bbe633dab6e780/answers/packages/wastral.2-hybrid-length-consistency/checks/comparator.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/08675235332e37840ed9281cc0bbe633dab6e780/answers/packages/wastral.2-hybrid-length-consistency/palomar-source.zip.sha256"],
+          "independent": true,
+          "earlier": false
+         },
          {
           "outcome": "passed",
           "by": "Lean CI",
@@ -2855,7 +2865,7 @@
           "note": "Lake built the pinned project. A separate Lean audit checked that the registered targets exist and the library and Solution use only propext, Classical.choice and Quot.sound. Local Comparator accepted the Solution against the Challenge with Lean, NanoDa and verified Con-Ron.",
           "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/155", "https://github.com/vltanh/phylogenetics-open-questions/blob/d80e0c76c8f8c78c704d513b76c875e47eb9188b/answers/packages/wastral.2-hybrid-length-consistency/lean/lake-manifest.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/d80e0c76c8f8c78c704d513b76c875e47eb9188b/answers/packages/wastral.2-hybrid-length-consistency/lean/palomar/HybridConsistency/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/d80e0c76c8f8c78c704d513b76c875e47eb9188b/answers/packages/wastral.2-hybrid-length-consistency/lean/palomar/HybridConsistency/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/d80e0c76c8f8c78c704d513b76c875e47eb9188b/answers/packages/wastral.2-hybrid-length-consistency/lean/palomar/HybridConsistency/Challenge.lean"],
           "independent": true,
-          "earlier": false
+          "earlier": true
          },
          {
           "outcome": "passed",
@@ -2865,10 +2875,20 @@
           "note": "The pinned build and standard-axiom audit passed for 222 local declarations. Comparator accepted all 53 original targets with Lean, NanoDa and verified con-ron. The exact rational, symbolic and independent 25-state CTMC checks also passed.",
           "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/tree/8da908d14aaa9466af6d5368e6ab0d0a1d16b295/answers/packages/wastral.2-hybrid-length-consistency/lean"],
           "independent": true,
-          "earlier": false
+          "earlier": true
          }
         ],
         "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-28",
+          "note": "The library proves mass and channel identities, integrated bounds, both rooted path comparisons and the variable-rate margin. For correlated rates the class moments, both score comparisons and the strict inequalities use the same calibration. Relabeling invariance gives equal means, and the coordinate strong law yields eventual strict tree optimality.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/155", "https://github.com/vltanh/phylogenetics-open-questions/blob/08675235332e37840ed9281cc0bbe633dab6e780/answers/packages/wastral.2-hybrid-length-consistency/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/08675235332e37840ed9281cc0bbe633dab6e780/answers/packages/wastral.2-hybrid-length-consistency/docs/FORMALIZATION.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/08675235332e37840ed9281cc0bbe633dab6e780/answers/packages/wastral.2-hybrid-length-consistency/lean/HybridConsistency/Fields.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/08675235332e37840ed9281cc0bbe633dab6e780/answers/packages/wastral.2-hybrid-length-consistency/lean/HybridConsistency/Global.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/08675235332e37840ed9281cc0bbe633dab6e780/answers/packages/wastral.2-hybrid-length-consistency/lean/HybridConsistency/Channel.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/08675235332e37840ed9281cc0bbe633dab6e780/answers/packages/wastral.2-hybrid-length-consistency/lean/HybridConsistency/WeightRegion.lean"],
+          "independent": false,
+          "earlier": false
+         },
          {
           "outcome": "passed",
           "by": "OpenAI Codex",
@@ -2877,7 +2897,7 @@
           "note": "The finite history integrals reduce the comparison to a signed contrast. Monotonicity controls weighting under the specified channel, and the strict reversal example gives necessity at the reset threshold. The rate model is part of the hypothesis.",
           "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/155", "https://github.com/vltanh/phylogenetics-open-questions/blob/d80e0c76c8f8c78c704d513b76c875e47eb9188b/answers/packages/wastral.2-hybrid-length-consistency/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/d80e0c76c8f8c78c704d513b76c875e47eb9188b/answers/packages/wastral.2-hybrid-length-consistency/checks/verify.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/d80e0c76c8f8c78c704d513b76c875e47eb9188b/answers/packages/wastral.2-hybrid-length-consistency/lean/palomar/HybridConsistency/Solution.lean"],
           "independent": true,
-          "earlier": false
+          "earlier": true
          }
         ]
        }
@@ -2889,14 +2909,34 @@
         "outcome": "passed",
         "by": "OpenAI Codex",
         "type": "ai",
+        "date": "2026-12-28",
+        "note": "On a failed exclusive branch the first pair is uniform and the additional time for the complementary pair has unit hazard. Coupling that time orders pendant sums on both rooted shapes even for nonconstant rates. The normalized contrast increases under this ordering. Relabeling cancels symmetric errors. The reversal has mean rate one, variance below half the internal length and a strict support advantage.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/155", "https://github.com/vltanh/phylogenetics-open-questions/blob/08675235332e37840ed9281cc0bbe633dab6e780/answers/packages/wastral.2-hybrid-length-consistency/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/08675235332e37840ed9281cc0bbe633dab6e780/answers/packages/wastral.2-hybrid-length-consistency/checks/fields.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/08675235332e37840ed9281cc0bbe633dab6e780/answers/packages/wastral.2-hybrid-length-consistency/checks/independent_ctmc.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/08675235332e37840ed9281cc0bbe633dab6e780/answers/packages/wastral.2-hybrid-length-consistency/checks/verify_weighting.py"],
+        "independent": false,
+        "earlier": false
+       },
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
         "date": "2026-12-03",
         "note": "Checked both rooted MSC history shapes, the resulting contrast, and the sharp reset-channel threshold with a valid strict witness. The noisy-model reduction uses the same conditional expected exponential weight across true topology, reported topology and channel class. The manuscript leaves arbitrary dependence and coherent larger-taxon observation models open.",
         "evidence": ["https://doi.org/10.1093/molbev/msac215", "https://github.com/vltanh/phylogenetics-open-questions/tree/8da908d14aaa9466af6d5368e6ab0d0a1d16b295/answers/packages/wastral.2-hybrid-length-consistency"],
         "independent": true,
-        "earlier": false
+        "earlier": true
        }
       ],
       "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-28",
+        "note": "Remark 1 asks for consistency under a joint set of assumptions resembling the marginal models. The strict Proposition 1 criterion suffices under independent calibrated reporting and the common conditional weight condition. A coherent decorated-tree construction permits biased contamination. No claim about sample complexity or arbitrary candidate restrictions is needed.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/155", "https://doi.org/10.1093/molbev/msac215", "https://github.com/vltanh/phylogenetics-open-questions/blob/08675235332e37840ed9281cc0bbe633dab6e780/answers/packages/wastral.2-hybrid-length-consistency/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/08675235332e37840ed9281cc0bbe633dab6e780/answers/packages/wastral.2-hybrid-length-consistency/docs/FORMALIZATION.md"],
+        "independent": false,
+        "earlier": false
+       },
        {
         "outcome": "passed",
         "by": "OpenAI Codex",
@@ -2905,7 +2945,7 @@
         "note": "This proves a quartet-level consistency result for stated support and length observation models. It leaves arbitrary dependence and a coherent larger-taxon observation law outside the proof.",
         "evidence": ["https://doi.org/10.1093/molbev/msac215", "https://github.com/vltanh/phylogenetics-open-questions/tree/8da908d14aaa9466af6d5368e6ab0d0a1d16b295/answers/packages/wastral.2-hybrid-length-consistency"],
         "independent": true,
-        "earlier": false
+        "earlier": true
        },
        {
         "outcome": "passed",
@@ -2915,7 +2955,7 @@
         "note": "Compared the cited result with the source question. This proves a quartet-level consistency result for stated support and length observation models. It leaves arbitrary dependence and a coherent larger-taxon observation law outside the proof.",
         "evidence": ["https://doi.org/10.1093/molbev/msac215", "https://github.com/vltanh/phylogenetics-open-questions/blob/b35087202fbca935a47e7ef6b026361fea5192dc/answers/packages/wastral.2-hybrid-length-consistency/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/b35087202fbca935a47e7ef6b026361fea5192dc/answers/packages/wastral.2-hybrid-length-consistency/checks/verify.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/b35087202fbca935a47e7ef6b026361fea5192dc/answers/packages/wastral.2-hybrid-length-consistency/checks/verify_weighting.py"],
         "independent": true,
-        "earlier": false
+        "earlier": true
        }
       ]
      }
