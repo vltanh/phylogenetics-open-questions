@@ -1,0 +1,188 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Var}{\operatorname{Var}}
+\title{Adjacent swaps and the variance of a longest common subsequence}
+\author{Formal Phylogenetics research project}
+\date{Draft}
+\setlength{\emergencystretch}{2em}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For two independent fair binary words of length \(n\ge2\), the variance
+of the longest common subsequence length is at most \(37n/160\).
+The factor \(1/4\) in the complement symmetry bound is attained at
+length one. At larger lengths, swapping adjacent letters restricts the
+quadratic Fourier coefficients. A sixth moment estimate converts this
+restriction into a uniform saving in the linear bound. The conjectured
+\(o(n^{2/3})\) rate remains open.
+\end{abstract}
+
+\section{The score and the role of adjacency}
+
+Write \(I=\{0,1\}\times\{1,\ldots,n\}\) for the letter positions, with
+the first coordinate selecting a word. Give every point \(x\) of the sign
+cube on \(I\) mass \(2^{-2n}\). An ordered matching consists of pairs of
+indices with equal letters and strictly increasing coordinates in both
+words. Write \(f(x)=L_n(x)\) for its maximum size. This is the uniform
+ordered-pair model of Chv\'atal and Sankoff \cite{cs}, who asked whether
+\(\Var L_n=o(n^{2/3})\). Deslandes and Houdr\'e \cite[Sec.~4.1]{dh}
+obtain \(\Var L_n\le n/4\) by simultaneous complementation.
+
+\begin{theorem}
+For every \(n\ge2\),
+\[
+                       \Var L_n\le \frac{37}{160}n .
+\]
+At \(n=1,2\) the variances are \(1/4\) and \(23/64\), respectively.
+\end{theorem}
+
+Call \(i,j\) neighbors when they are consecutive in the same word.
+Let \(x^i\) flip position \(i\). Complementing all letters preserves
+every matching. Flipping one letter can destroy at most one pair of
+a maximizing matching, so \(|f(x)-f(x^i)|\le1\). A swap of neighbors
+also changes \(f\) by at most one. Indeed, drop the match at the first
+position if present, and move any match at the second position to the
+first. No intermediate position can interfere. Apply this argument in
+both directions.
+
+Put \(g_i(x)=x_i(f(x)-f(x^i))\). This derivative takes values
+in \(\{-1,0,1\}\) and ignores \(x_i\). When \(x_i=x_j\) at neighbors,
+\(x^i,x^j\) are related by a swap. Thus \(|g_i-g_j|\le1\).
+If the derivatives differ, exactly one derivative vanishes. Hence
+\begin{equation}\label{local}
+ |g_i-g_j|\le (1-g_i^2)+(1-g_j^2)\qquad(x_i=x_j).
+\end{equation}
+
+\section{Two contributions to a variance saving}
+
+For each \(i\), let \(a_{ik}=\E[g_i x_k]\), \(v_i=\sum_k a_{ik}^2\)
+and define
+\[
+             d_i=1-\E g_i^2,\qquad u_i=1-v_i .
+\]
+Here \(d_i\) is the probability of a score tie under a flip. Orthogonal
+projection of \(g_i\) on the coordinate signs gives
+\(v_i\le\E g_i^2\le1\). The goal is to bound \(d_i+u_i\) from below
+on average.
+
+Let \(\chi_A=\prod_{j\in A}x_j\) and \(\widehat f(A)=\E[f\chi_A]\).
+The inversion formula follows by expanding
+\(\prod_j(1+x_jy_j)=2^{|I|}\mathbf1_{\{x=y\}}\) and averaging against
+\(f(y)\). Multiplication by \(f(x)\) and averaging gives Parseval.
+The empty coefficient is the mean. Complementation kills all odd levels.
+Flipping \(i\) reverses the characters containing \(i\), so
+\[
+ \E g_i^2=4\sum_{A\ni i}\widehat f(A)^2,\qquad
+ a_{ii}=0,\qquad a_{ik}=2\widehat f(\{i,k\})\quad(k\ne i).
+\]
+In particular the matrix \(a\) is symmetric. Summing over \(i\),
+each squared coefficient of degree two occurs with weight eight in
+\(\sum_i\E g_i^2\) and eight in \(\sum_i v_i\). Degree \(m\ge4\)
+already has weight \(4m\) in the first sum. Consequently
+\begin{equation}\label{spectral}
+       16\Var f\le 4n-\sum_i(d_i+u_i).
+\end{equation}
+This recovers the published bound even without any swap information.
+
+\section{Controlling the coefficients by ties}
+
+For neighbors \(i,j\) and \(k\notin\{i,j\}\),
+\[
+ |a_{ik}-a_{jk}|\le d_i+d_j,\qquad
+ |a_{ik}+a_{jk}|\le1.
+\]
+Indeed, expectations of functions ignoring either \(x_i\) or \(x_j\)
+are unchanged by conditioning on \(x_i=x_j\). Apply this separately
+to \(g_i x_k,g_j x_k,1-g_i^2,1-g_j^2\), then use \eqref{local}.
+For the sum use symmetry and
+\(|\E[g_k(x_i+x_j)]|\le\E|x_i+x_j|=1\). It follows that
+\(2|a_{ik}|\le1+d_i+d_j\).
+
+Let \(B_i\) consist of positions in the same word at distance at most
+two from \(i\), including \(i\), and set \(D_i=\sum_{j\in B_i}d_j\).
+For \(n\ge3\) this gives
+\begin{equation}\label{max}
+                    2|a_{ik}|\le 1+D_i\quad\text{for every }k .
+\end{equation}
+The diagonal is zero. For \(k\ne i\) use any neighbor \(j\ne k\)
+of \(i\) if available. If \(k\) is the only neighbor of \(i\),
+use \(a_{ki}\) and a neighbor of \(k\) other than \(i\).
+Both positions charged in the latter argument belong to \(B_i\).
+
+\section{A moment inequality and the bound}
+
+Fix \(i\), write \(a_k=a_{ik}\), \(v=v_i\), \(u=u_i\), \(D=D_i\)
+and put \(S=\sum_k a_k x_k\), \(q=\sum_k a_k^4\), \(r=\sum_k a_k^6\).
+Then \(\E[g_i S]=v\) and
+\[
+ \E S^2=v,\quad \E S^4=3v^2-2q,\quad
+ \E S^6=15v^3-30vq+16r .
+\]
+For example, pair \(x\) with \(x^k\) and use
+\(S(x^k)=S(x)-2a_kx_k\). Expanding the paired powers gives
+\(\E[x_k S]=a_k\), \(\E[x_k S^3]=3a_k\E S^2-2a_k^3\) and
+\(\E[x_k S^5]=5a_k\E S^4-20a_k^3\E S^2+16a_k^5\).
+Multiply each by \(a_k\) and sum.
+
+For real \(s\) and \(|g|\le1\),
+\[
+ (10-s^2)(s^2-1)^2\le54(1+s^2-2gs).
+\]
+In fact for \(t=|s|\), \(54-(10-t^2)(t+1)^2=(t-2)^2((t+3)^2+2)\).
+Multiply by \((t-1)^2\) and use \(gs\le t\). Taking expectations
+at \(s=S,g=g_i\) gives
+\begin{equation}\label{moment}
+ 10-6u-9u^2+15u^3+(6-30u)q-16r\le54u .
+\end{equation}
+
+Since \(|a_k|\le1\), \eqref{max} gives
+\(4a_k^2-1=(2|a_k|-1)(2|a_k|+1)\le3D\).
+Thus \(4q\le(1+3D)v\le1+3D\) and \(4r\le(1+3D)q\).
+We claim
+\[
+                              20u+4D\ge3 .
+\]
+Otherwise \(u<3/20,\ D<3/4,\ q\le13/16\), and
+\[
+ (6-30u)q-16r\ge(2-30u-12D)q
+ \ge-(5/2+6D)q\ge-5/8-(27/4)D .
+\]
+The last inequality uses \(q\le(1+3D)/4\) on the constant
+term and \(q\le13/16\) on the term containing \(D\).
+The left side of \eqref{moment} is at least
+\(10-6(3/20)-9(3/20)^2-5/8-(27/4)D\),
+which exceeds \(54(3-4D)/20>54u\). This is a contradiction.
+
+Each position belongs to at most five of the sets \(B_i\), so summing
+the claim gives \(6n\le20\sum_i(u_i+d_i)\).
+Substitution in \eqref{spectral} proves the bound for \(n\ge3\).
+
+\section{Short words and scope}
+
+At length one the score is the equality indicator of independent fair
+bits. At length two, equality of the words gives score two and disjoint
+letter sets give score zero. The remaining pairs have score one.
+The probabilities in ascending score order are \(1/8,5/8,1/4\), giving
+mean \(9/8\) and variance \(23/64\). This proves the short cases and
+completes the theorem.
+
+The saving has linear order. The estimate does not decide whether
+\(\Var L_n/n^{2/3}\) vanishes. A lower bound on the average sensitivity
+to resampling one letter, such as \cite[Theorem~4.5]{dh}, alone does
+not determine how the Fourier mass is distributed across degrees.
+
+\begin{thebibliography}{9}
+\bibitem{cs} V. Chv\'atal and D. Sankoff.
+\href{https://doi.org/10.2307/3212444}{Longest common subsequences of two random sequences}.
+J. Appl. Probab. 12 (1975), 306 to 315.
+\bibitem{dh} C. Deslandes and C. Houdr\'e.
+\href{https://doi.org/10.1007/978-3-032-06057-0_5}{Variance bounds, some old and some new}.
+High Dimensional Probability X (2026), 101 to 147.
+Section numbers refer to \href{https://arxiv.org/abs/2401.03063v2}{the author manuscript}.
+\end{thebibliography}
+\end{document}

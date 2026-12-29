@@ -1,0 +1,657 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage[margin=1in]{geometry}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\lean}[1]{\mbox{\nolinkurl{#1}}}
+\title[Certified network-CF fit]{Certified goodness of fit for network concordance-factor models}
+\author{The-Anh Vu-Le}
+\date{December 27, 2026}
+\subjclass[2020]{Primary 62G10; Secondary 62F03, 92D15}
+\keywords{phylogenetic network, concordance factors, goodness of fit, universal inference, e-value}
+\setlength{\emergencystretch}{1.5em}
+\begin{document}
+\begin{abstract}
+A fitted network can explain each quartet individually yet fail to
+explain their joint pattern of concordance factors. For a finite
+experiment we bound the probability of rejecting a correctly specified
+family. We average marginal likelihood ratios across dependent rows and
+minimize over one common network. An interior grid of transformed branch
+lengths and inheritance probabilities gives a computable bracket for
+the continuous infimum. Both endpoints converge, and the lower endpoint
+remains valid if the precision is chosen from the observed data.
+The method applies to a finite list of network topologies, including
+all simple binary networks up to a hybridization cap, with independent
+parental choices by lineages. Exact tree-ray and ordered four-cycle
+envelopes give cheaper tests. An example separates fitting a common
+topology from fitting the rows independently.
+\end{abstract}
+\maketitle
+
+\section{Testing a shared network}
+
+Sol\'is-Lemus and An\'e \cite[Discussion]{SNaQ} ask whether a proposed
+number of hybridizations gives an adequate fit to observed quartet
+concordance factors (CFs). Cai and An\'e \cite{CA} assess the fit of
+a proposed network using quartet outlier tests and account for
+dependence among quartets. Here the hypothesis can range over
+all topologies under a cap and their continuous numerical parameters.
+A test of one fitted network alone cannot exclude this entire family.
+
+The construction uses universal inference \cite{WRB}, its extensions
+to marginal and conditional composite likelihoods \cite{N,NBJ} and
+arithmetic merging of dependent e-values \cite{VW}. The marginal
+ratios use the full data for each row. The optimization must preserve
+the sharing of branch lengths and inheritance probabilities across
+rows. A feasible fitted point supplies an upper bound on the
+minimum evidence. Rejection requires a lower bound. We obtain both
+bounds using positive likelihood circuits \cite{whole}.
+
+The local calculations use the stochastic image of a four-cycle
+described by Ba\~nos \cite[Figs.~20 and 22]{Banos} and pooling under
+multinomial order restrictions \cite{Robertson}. An individual
+cut-quartet test \cite{Repo} has a different null from a shared
+network fit. The experiment here has a fixed sampling horizon.
+
+\section{A finite statistical model}
+
+Let $\Omega$ be a finite space of whole data sets, with law $\mu$. There is a
+fixed finite set $Q$ of quartet rows. Row $q$ observes $g_q(X)$ in a finite space
+$Y_q$. Write
+\[
+ p_q(y)=\sum_{x:g_q(x)=y}\mu(x).
+\]
+No independence between different $g_q(X)$ is assumed. A network parameter
+$\theta$ specifies a strictly positive row mass function $p_{\theta q}$.
+Membership in the null $H$ means that, for some $\theta_0\in H$, all true row
+marginals equal $p_{\theta_0q}$. The parameter may include topology, branch
+lengths, inheritance probabilities, and other specified model components.
+
+For independent identically distributed whole gene trees, take $\Omega$ to be
+the space of ordered gene-tree samples and $g_q$ to be quartet restriction at
+the selected loci. The ordinary CF model then gives
+\begin{equation}\label{eq:likelihood}
+ p_{\theta q}(y)=\prod_{j=0}^2 p_{\theta qj}^{n_{qj}(y)}.
+\end{equation}
+These are probabilities of \emph{ordered words}. No multinomial coefficient is
+needed in the ratio. Different rows may use different fixed subsets of independent
+loci. Selection can also be based on independent training loci. Informative
+missingness or erroneous gene-tree estimates requires its own observation model.
+
+Positive null masses make every ratio finite. A likelihood envelope may reach its maximum on the closure, since it serves as an upper bound.
+
+For each row choose a nonnegative normalized mass function $a_q$ on $Y_q$, fixed
+before the test data are examined. It may be a predictive or mixture distribution.
+Choose $w_q\ge0$ with $\sum_qw_q=1$. Define
+\begin{equation}\label{eq:evidence}
+ E_\theta(x)=\sum_q w_q\frac{a_q(g_q(x))}{p_{\theta q}(g_q(x))},
+ \qquad E_H(x)=\inf_{\theta\in H}E_\theta(x).
+\end{equation}
+The whole accumulated row ratios are averaged. Multiplying dependent row ratios
+does not have the guarantee below.
+
+\begin{proposition}[Finite marginal identity]\label{prop:mean}
+Under a null parameter $\theta_0$, $E_{\theta_0}\ge0$ and
+$\E_\mu E_{\theta_0}=1$. For any nonnegative $f$ with $\E_\mu f\le1$ and
+$\alpha>0$, $\Pp_\mu\{f\ge1/\alpha\}\le\alpha$.
+\end{proposition}
+\begin{proof}
+For each row, grouping the finite sum by $y=g_q(x)$ gives
+\[
+ \sum_x\mu(x)\frac{a_q(g_q(x))}{p_{\theta_0q}(g_q(x))}
+ =\sum_y p_{\theta_0q}(y)\frac{a_q(y)}{p_{\theta_0q}(y)}
+ =\sum_y a_q(y)=1.
+\]
+Linearity and the normalized weights prove the first assertion, without factoring
+any joint quartet law. For the second, the indicator of $f\ge1/\alpha$ is at most
+$\alpha f$. Multiply by $\mu(x)$ and sum.
+\end{proof}
+
+\begin{theorem}[Full-model fitting and certificates]\label{thm:profile}
+Fix $\alpha>0$. Let $H$ be nonempty, with positive candidate row masses. If $\theta_0\in H$ is
+the true null parameter, then $E_H\ge0$ and
+\[
+ \Pp_{\theta_0}\{E_H\ge1/\alpha\}\le\alpha.
+\]
+More generally, the same conclusion holds for any nonnegative $C(x)$ such that
+$C(x)\le E_\theta(x)$ for every $\theta\in H$ and every $x$.
+If $H\subseteq K$, then $E_K\le E_H$. Any selected point
+$\widehat\theta(x)\in H$ instead gives $E_H(x)\le E_{\widehat\theta(x)}(x)$.
+\end{theorem}
+\begin{proof}
+All $E_\theta$ are nonnegative, so their infimum is nonnegative and is at most
+$E_{\theta_0}$. The same domination holds for $C$. Proposition~\ref{prop:mean}
+therefore applies. Enlarging the set over which an infimum is taken decreases
+it. The fitted-point inequality follows by selecting that member of the set.
+\end{proof}
+
+A solver may stop once it has a \emph{lower} bound $C\ge1/\alpha$ on the
+global minimum. A local minimum or any ordinary feasible fit supplies an upper
+bound. An uncorrected grid minimum covers just that grid. A uniform
+rounding bound will extend it to a continuous null.
+
+\begin{proposition}[Independent training]\label{prop:training}
+Suppose a finite training outcome $Z$ has law $\nu$. Conditional on $Z=z$, let
+the test-data law be $\mu_z$, and suppose the chosen procedure has conditional
+rejection probability at most $\alpha$ for every $z$. Then the unconditional
+rejection probability is at most $\alpha$.
+\end{proposition}
+\begin{proof}
+It is $\sum_z\nu(z)\Pp_{\mu_z}\{\text{reject}\}\le
+\alpha\sum_z\nu(z)=\alpha$. Independent training permits selection of row
+projections, weights, and normalized numerators while retaining their correct
+test-data marginals. The theorem does not justify selection using the same test
+loci without an additional argument.
+\end{proof}
+
+\section{Exact word probabilities and continuous local profiles}
+
+For a three-category word with counts $c=(c_0,c_1,c_2)$ and $n=\sum_jc_j$, use
+the established uniform-Dirichlet predictive mass
+\begin{equation}\label{eq:polya}
+ A(c)=\frac{2c_0!c_1!c_2!}{(n+2)!}.
+\end{equation}
+These counts give the probability of an individual ordered word under a fixed predictive law.
+
+\begin{proposition}[Predictive normalization and count identities]\label{prop:polya}
+Starting from any count vector $c$, the next-category probabilities
+$(c_j+1)/(\sum_i c_i+3)$ sum to one and are positive. Their products over all
+length-$n$ continuations form a normalized positive word distribution. The product
+for a continuation ending at counts $d$ is $A(d)/A(c)$. In particular, from
+$c=0$ it equals \eqref{eq:polya}. An iid word has probability
+$\prod_jp_j^{c_j}$, and projecting independent whole loci gives the corresponding
+iid quartet-word law.
+\end{proposition}
+\begin{proof}
+Sum the three numerators to obtain their common denominator. Induct on word
+length and sum over its first symbol to prove normalization. The factorial
+identity $A(c+e_j)=A(c)(c_j+1)/(\sum_i c_i+3)$ proves the product formula by
+induction, starting with $A(0)=1$. Grouping the identical factors proves the iid count formula.
+For the projection statement, the one-step marginal is obtained by summing over
+the fibre of the restriction map. Independence of the next whole locus factors
+this fibre sum from the remaining-word probability, giving the induction step.
+\end{proof}
+
+The tree-quartet CF ray with major category $j$ is
+\[
+ p_j=s,\qquad p_i=(1-s)/2\quad(i\ne j),\qquad 1/3\le s\le1.
+\]
+For $k$ observations in category $j$ and $l$ in the other two categories, put
+\[
+ L_{k,l}(s)=s^k((1-s)/2)^l,\qquad
+ s_* = \max\{1/3,k/(k+l)\},
+\]
+where $0/0=0$ and $0^0=1$. Thus an empty row has likelihood one.
+
+\begin{theorem}[Exact tree-ray profile]\label{thm:ray}
+For every pair of nonnegative integer counts, $s_*\in[1/3,1]$ and
+\[
+ U_j(c)=L_{k,l}(s_*)=\max_{1/3\le s\le1}L_{k,l}(s)>0.
+\]
+Consequently $U_{\rm tree}(c)=\max_{j=0,1,2}U_j(c)$ is an exact likelihood
+envelope for the union of the three tree rays. The formula gives one maximizing
+parameter on each ray. An empty row is constant on the entire ray.
+\end{theorem}
+\begin{proof}
+The cases $k=l=0$ and $l=0$ are immediate. Otherwise $s_*<1$.
+For $b,s\in(0,1)$, the elementary inequality $\log u\le u-1$ gives
+\[
+ \log\frac{s^k(1-s)^l}{b^k(1-b)^l}
+ \le \frac{(s-b)(k-(k+l)b)}{b(1-b)}.
+\]
+At $b=k/(k+l)\ge1/3$ the right side is zero. If that proportion is below
+$1/3$, take $b=1/3$. Both $s-b\ge0$ and $k-(k+l)b\le0$ hold. In either
+case $L_{k,l}(s)\le L_{k,l}(b)$. The endpoint $s=1$ has likelihood zero
+when $l>0$. Positivity at the maximizer and maximization over the three possible
+major categories finish the proof. Equal maximizing categories are retained.
+\end{proof}
+
+\begin{theorem}[Row envelopes]\label{thm:envelope}
+Every nonnegative certificate bounded by each null score lies
+below $E_H$ pointwise. In particular, suppose positive $U_q(y)$ satisfy
+$p_{\theta q}(y)\le U_q(y)$ for every $\theta\in H$. Then
+\begin{equation}\label{eq:relaxation}
+ C_H(x)=\sum_qw_q\frac{a_q(g_q(x))}{U_q(g_q(x))}\le E_H(x),
+\end{equation}
+and $C_H$ has the error bound of Theorem~\ref{thm:profile}.
+The choice $U_q=U_{\rm tree}$ yields a computable test of the full species-tree
+CF model, without fitting a shared topology or its branch lengths. If the tree
+topology is fixed in advance, its prespecified major category may be used instead.
+\end{theorem}
+\begin{proof}
+Any common lower bound is bounded by the infimum. Every positive denominator $U_q$ is at least the corresponding null likelihood,
+so each nonnegative ratio with denominator $U_q$ is smaller. Sum with the fixed
+nonnegative weights and take the infimum. Nonnegativity follows as in
+Proposition~\ref{prop:mean}.
+\end{proof}
+
+For a species tree, each row lies on its tree ray, so
+Theorem~\ref{thm:ray} supplies the required envelope. The
+rowwise relaxation discards shared topology and length constraints.
+The local calculation takes the tree-ray formula as a population
+assumption.
+
+\subsection{A complete specified-order four-cycle profile}
+
+Fix a four-taxon cycle order before the test loci, and label its nondisplayed
+quartet category $0$. The other two categories are $1,2$. The published
+four-cycle NMSC formula \cite{Banos} is a mixture of two tree rays. With
+$0<\gamma,x,y<1$, where $x,y$ are exponentiated negative internal lengths, set
+\[
+ A=(1-\gamma)(1-x),\qquad B=\gamma(1-y),\qquad q=(1-A-B)/3.
+\]
+Then $p=(q,q+A,q+B)$. Equivalently,
+\[
+ p=\bigl(((1-\gamma)x+\gamma y)/3,\quad
+ (1-\gamma)(1-2x/3)+\gamma y/3,\quad
+ (1-\gamma)x/3+\gamma(1-2y/3)\bigr).
+\]
+The stochastic image geometry below is known from Ba\~nos. We give the image
+with its full inverse fibre to justify optimization over probabilities.
+
+\begin{theorem}[Known four-cycle image and explicit fibre]\label{thm:cycleimage}
+The image is exactly
+\[
+ W^\circ=\{p:\ p_0>0,\ p_1>p_0,\ p_2>p_0,\ p_0+p_1+p_2=1\}.
+\]
+For $p\in W^\circ$, put $A=p_1-p_0$ and $B=p_2-p_0$. Every positive finite
+parameter realization, and only such a realization, has
+\[
+ B<\gamma<1-A,\qquad x=1-A/(1-\gamma),\qquad y=1-B/\gamma.
+\]
+In particular, the midpoint of the inheritance interval supplies a realization.
+\end{theorem}
+\begin{proof}
+Both contrasts are positive and $A+B<1$, since
+$1-A-B=(1-\gamma)x+\gamma y>0$. Conversely, normalization and $p_0>0$ give
+$A+B=1-3p_0<1$, so $(B,1-A)$ is nonempty. For every inheritance value in
+that interval the displayed inverse formulas lie strictly between zero and one,
+and substitution recovers $p$. Conversely, any original realization satisfies
+$\gamma-B=\gamma y>0$ and $1-A-\gamma=(1-\gamma)x>0$. Rearranging its two
+contrast identities gives the stated inverse. These equations describe the CF
+parameters. Pendant lengths and hybrid-edge lengths are absent from the map.
+\end{proof}
+
+Write $W=\{p\ge0:\sum_jp_j=1,\ p_0\le p_1,p_2\}$ for the closed wedge.
+For the calculation only, permute categories $1,2$ so their counts satisfy
+$b\le c$, while $a$ is the count in the prespecified nondisplayed category.
+Sorting the two displayed counts does not select or change the cycle order.
+
+\begin{theorem}[Complete continuous four-cycle profile]\label{thm:cycleprofile}
+For $N=a+b+c>0$ and $b\le c$, define
+\[
+ p_*=
+ \begin{cases}
+ (a,b,c)/N, & a\le b,\\
+ ((a+b)/(2N),(a+b)/(2N),c/N), & a>b,\ a+b\le2c,\\
+ (1/3,1/3,1/3), & a>b,\ a+b>2c.
+ \end{cases}
+\]
+For $N=0$ use the uniform vector. This vector belongs to $W$, and
+\[
+ U_{\rm cycle}(a,b,c)=p_{*0}^{a}p_{*1}^{b}p_{*2}^{c}
+ =\max_{p\in W}p_0^ap_1^bp_2^c
+ =\sup_{0<\gamma,x,y<1}L(\gamma,x,y)>0.
+\]
+Thus it is an exact likelihood envelope over all continuous numerical parameters
+of the specified-order four-taxon cycle. If several rows use these envelopes,
+Theorem~\ref{thm:envelope} gives a conservative test for any shared model whose
+quartet marginals satisfy those prescribed orders.
+\end{theorem}
+\begin{proof}
+Feasibility follows directly from the branch inequalities. A zero probability
+in a positive-count cell makes its likelihood zero. Otherwise, for any candidate
+$v$ positive in its positive-count cells, $\log u\le u-1$ gives
+\[
+ \log\frac{p_0^ap_1^bp_2^c}{v_0^av_1^bv_2^c}
+ \le D_v(p):=\sum_{i=0}^2 n_i(p_i/v_i-1),
+\]
+where every zero-count term is zero. In the empirical case each positive-count
+term $n_ip_i/v_i=Np_i$, so $D_v(p)\le0$. In the pair-pooling case algebra and
+$\sum p_i=1$ give
+\[
+ D_v(p)=\frac{N(a-b)(p_0-p_1)}{a+b}\le0.
+\]
+In the final case $N\ge3c\ge3b$ and
+\[
+ D_v(p)=(3b-N)(p_1-p_0)+(3c-N)(p_2-p_0)\le0.
+\]
+This proves global optimality, including zero-count cells. The uniform feasible
+point has positive likelihood, so the maximum is positive.
+
+For every $p\in W$ and $0<t\le1$, the perturbation
+\[
+ p^{(t)}=(1-t)p+t(1/6,5/12,5/12)
+\]
+lies in $W^\circ$ and has a positive finite realization by
+Theorem~\ref{thm:cycleimage}. Its polynomial likelihood converges to $L(p)$ as
+$t\downarrow0$. Hence every upper bound on the positive-parameter image also
+bounds the entire closed wedge. Apply this at $p_*$ to obtain the exact supremum.
+The maximum need not itself be attained at strictly positive finite parameters.
+\end{proof}
+
+\begin{proposition}[Free order saturates the quartet relaxation]\label{prop:cycleunion}
+The union of the three closed wedges, one for each choice of nondisplayed
+category, is the full CF simplex. Therefore leaving each quartet cycle order free
+independently gives the saturated row relaxation. With the implementation's
+envelope $U=\max\{L_{\rm unrestricted\ MLE},A\}$, its evidence is at most one.
+\end{proposition}
+\begin{proof}
+Every three-vector has a smallest coordinate, so every simplex point belongs to
+at least one closed wedge. The reverse inclusion is part of their definition.
+The last assertion follows from $A/U\le1$ and the normalized row weights.
+\end{proof}
+
+A shared network imposes further constraints across quartets.
+These are the subject of the joint optimization below.
+
+\section{Nested model sizes and exact limitations}
+
+Let $H_h$ be a nested family of CF models, such as models allowing at most $h$
+hybridizations, and use the same data, numerators, and weights for all $h$.
+One may take exact profiles or nonnegative valid certificates $C_h$.
+
+\begin{proposition}[Lower confidence bound on model size]\label{prop:size}
+If the data-generating parameter belongs to $H_{h_0}$, the probability that
+\emph{all} model sizes $h\le h_0$ are rejected at threshold $1/\alpha$ is at
+most $\alpha$. Thus the smallest nonrejected size, with $+\infty$ if none is
+accepted, exceeds $h_0$ with probability at most $\alpha$. For exact profiles,
+the scores are nonincreasing in $h$.
+\end{proposition}
+\begin{proof}
+The event of rejecting every $h\le h_0$ is contained in the
+rejection event at $h_0$, whose probability is bounded by the
+individual test guarantee. For the last claim, enlarging an
+infimum's domain can only decrease its value.
+\end{proof}
+
+This is a lower confidence bound for a correctly specified CF-model size. It does
+not identify the historical number of hybridizations when different networks have
+the same CFs. Model misspecification, including systematic gene-tree error, may
+reject every size. No unrestricted identifiability or reticulation-count estimator
+is obtained from this proposition alone.
+
+\begin{proposition}[Product and relaxation limitations]\label{prop:limits}
+For $0<r<1$, let two identical random factors equal $1/r$ with probability $r$
+and zero otherwise. Each has mean one, whereas their product has mean $1/r>1$.
+Moreover, two candidate score rows $(1,M)$ and $(M,1)$, with equal weights and
+$M\ge1$, have exact common-candidate profile $(1+M)/2$ but sum of rowwise
+minima equal to one. The gap is unbounded as $M$ increases.
+Finally, if $a_q(y)\le U_q(y)$ in every row, the score in
+\eqref{eq:relaxation} is at most one and cannot reject at any $0<\alpha<1$.
+Any fixed finite mixture of likelihood components is below an envelope for all
+of those components.
+\end{proposition}
+\begin{proof}
+The first assertion is $r(1/r)=1$ and $r(1/r)^2=1/r$. For the second, evaluate
+the two averages and the two independent minima. For the third, each ratio is
+at most one and the weights sum to one. A finite mixture is a convex combination
+of components, each bounded by the envelope. These are statements about evidence
+and score tables. A phylogenetic realization of the abstract gap would require additional constraints.
+\end{proof}
+
+When each projected null fills the CF simplex, an independently
+optimized envelope can therefore discard all power. The saturated
+calculation uses $\max\{L_{\rm unrestricted\ MLE},A\}$ to exhibit
+this bound directly.
+
+\section{Joint optimization over a network family}
+
+Index a nonempty finite list of directed population networks by $i$.
+In network $i$ each nonroot vertex has either one parent or two
+distinct parents. Number vertices so that parents come later, with
+the root last. Each of the $v_i$ nonroot vertices sends its entering
+lineages back along its parent edges. Each lineage reaching a hybrid
+chooses independently between its parents with probabilities
+$\gamma,1-\gamma$. In a population every unordered pair coalesces
+at rate one in coalescent units. Use coordinates $z$ for the
+transformed lengths $e^{-t}$ and the inheritance probabilities.
+The coordinate list is finite and may include repeated uses of a
+parameter. Pad the designs to a common dimension if necessary.
+
+A row word $y$ specifies a list of loci. At a locus with $m$ samples
+we specify the vertex of each sample and a nonempty list of alternative
+rooted binary gene trees. Multiply their mean probability at each
+locus over the loci, then multiply by a known positive factor
+$b_{iqy}$. Write the result as $p_{izq}(y)$. For a quartet call
+$ab|cd$, the alternatives are the rooted trees obtained by rooting
+on each edge of the unrooted quartet. The balanced rooting is
+$((a,b),(c,d))$. Rooting on a pendant edge singles out its incident
+leaf and leaves the pair on the opposite side as a cherry. The
+rootings are disjoint and exhaust the call, so a word of length
+$L$ uses $b_{iqy}=5^L$ to turn the product of means into the product
+of sums. The interpretation as a quartet marginal invokes sampling
+consistency of the coalescent. Tracking a subset of lineages gives
+each pair the same merger rate, and merging with an untracked
+lineage leaves one tracked lineage with the same future routing law.
+
+Let $H$ contain every interior coordinate vector for each listed
+topology. Allow further settings in the unit cube with positive
+length coordinates, still imposing the positive row-mass assumption.
+For finite times a positive probability of no mergers below the
+root and a positive probability of every binary resolution above it
+give this positivity for quartet words. The statistical hypothesis
+is the specified equality of the true marginals to a common member
+of $H$. Arbitrary clock constraints tying different durations by
+nonlinear equations need a separate approximation argument.
+
+For a nonnegative integer $k$ put
+\[
+ \rho_k=\frac{k+1}{k+2},\qquad
+ \mathcal G_k=\left\{\frac{j+1}{k+2}:0\le j\le k,\ j\in\mathbb Z\right\}.
+\]
+Write $d_{iqy}=\sum_\ell v_i\bigl(\binom{m_\ell}{2}+m_\ell\bigr)$,
+where the sum uses the loci in the word and $m_\ell$ counts their
+sampled lineages.
+
+\begin{lemma}[Simultaneous rounding]\label{lem:gridrows}
+For each admissible $(i,z)$ one grid vector $z'$ with coordinates in
+$\mathcal G_k$ satisfies, for every row $q$, word $y$ and integer
+$d\ge d_{iqy}$,
+\[
+  p_{iz'q}(y)\ge \rho_k^d p_{izq}(y).
+\]
+\end{lemma}
+\begin{proof}
+For each coordinate $u$ choose $0\le j\le k$ with
+$j\le (k+1)u\le j+1$. This includes $j=k$ at $u=1$.
+The rounded value $u'=(j+1)/(k+2)$ satisfies
+$u'\ge\rho_k u$ and $1-u'\ge\rho_k(1-u)$.
+This choice uses no row information.
+
+The positive integration and depth results of \cite{whole} represent
+the product of means by constants, sums, products, division by
+positive integers and gates $uA+(1-u)B$. A term contains at most
+$d_{iqy}$ draws. Indeed a finite branch with $r$ entering lineages
+has Bernstein degree $\binom r2$ in its transformed length. For
+two parent branches the two pair counts sum to at most
+$\binom{m_\ell}2$ and routing uses at most $m_\ell$ further draws.
+Ancestral averages require none. Each term therefore retains at
+least a fraction $\rho_k^d$ of its value. Nonnegative sums and the
+multiplier $b_{iqy}$ preserve this inequality.
+\end{proof}
+
+For data $x$, take any integer $D(x)\ge d_{iq,g_q(x)}$ for all
+listed topologies and rows. Define
+\[
+ G_k(x)=\min_i\min_{z'\in\mathcal G_k^{\,p}} E_{i,z'}(x),
+ \qquad C_k(x)=\rho_k^{D(x)}G_k(x),
+\]
+where $p$ is the number of coordinates. The topology is common to
+the whole sum.
+
+\begin{theorem}[Continuous fit from a finite search]\label{thm:grid}
+The grid minimum is attained, and $0\le C_k(x)\le E_H(x)\le G_k(x)$.
+For any precision rule $k=k(x)$, the probability under the null of
+$C_{k(x)}(x)\ge1/\alpha$ is at most $\alpha$.
+\end{theorem}
+\begin{proof}
+Nonnegativity follows from Proposition~\ref{prop:mean} by the sign
+of each summand. The grid is nonempty and finite, and each of its
+points is admissible. Thus its minimum exists and bounds $E_H$ above
+by Theorem~\ref{thm:profile}. For any admissible $(i,z)$ apply
+Lemma~\ref{lem:gridrows} with $d=D(x)$ for the observed words.
+Positivity permits taking reciprocals. Multiplying by each nonnegative
+weighted numerator and summing gives
+\[
+ \rho_k^{D(x)}G_k(x)\le \rho_k^{D(x)}E_{i,z'}(x)\le E_{i,z}(x).
+\]
+The lower certificate is pointwise, including when the grid precision
+depends on the fixed data. By the common lower bound property of
+Theorem~\ref{thm:envelope}, the certificate therefore lies below the infimum.
+The certificate inequality in Theorem~\ref{thm:profile} gives the
+error bound, under the normalization and marginal hypotheses there.
+\end{proof}
+
+\begin{theorem}[Convergence]\label{thm:converge}
+For each fixed data set $x$, both $C_k(x)$ and $G_k(x)$ converge to
+$E_H(x)$ as $k$ tends to infinity.
+\end{theorem}
+\begin{proof}
+By Theorem~\ref{thm:grid}, writing $r=\rho_k^{D(x)}$ gives
+$rE_H(x)\le C_k(x)\le E_H(x)\le G_k(x)\le E_H(x)/r$.
+Since $r$ is positive and tends to one, squeeze both sequences.
+\end{proof}
+
+If the infimum differs from the threshold, a fine enough grid
+certifies which side it lies on. Equality can remain undecided.
+Refining a numerical computation on fixed observations leaves the
+sample size unchanged. A rule that collects more loci while
+monitoring the evidence requires a separate stopping argument.
+
+\paragraph{Testing a hybridization cap.}
+For $n$ labelled taxa, a simple rooted binary network with $r$
+hybrids has $v=2n+2r-2$ nonroot vertices by the degree sum. List
+$r=0,\ldots,h$. Place the leaves first, choose which internal
+nonroot positions are hybrids and select distinct later parents at
+each vertex. Use child capacities two at the root and tree vertices
+and one at hybrids. Accept only exact capacities. Every accepted
+list gives a simple acyclic network with a unique root, since every
+other vertex has a path to a later parent. Conversely a reverse
+topological ordering with leaves first encodes any network in the
+family. Repetitions leave the minimum unchanged. The bound
+$D(x)=10(2n+2h-2)\max_q L_q(x)$ suffices for quartet words of lengths
+$L_q(x)$. This argument uses unconstrained coalescent lengths per
+edge and independent lineage choices. The grid costs $(k+1)^p$
+points per topology before eliminating unused coordinates.
+
+\paragraph{A topology constraint visible across rows.}
+For trees, one can strengthen a coarse numerical lower bound by
+applying the row envelopes with the split prescribed by each topology.
+Minimize that bound over the trees and take the larger of the two
+lower certificates. In the lexicographic order of quartets on
+$0,1,2,3,4$, pair the first taxon with the second, third, fourth,
+third and second taxon, respectively. At each quartet observe eight
+copies of this split in its own block of independent loci. With
+equal weights the independent tree-ray score is $1/45$. A binary
+unrooted tree on five leaves has a middle leaf and a pairing of the
+others into cherries. Checking each middle leaf and pairing, at most
+two requested splits agree and two are attainable. At a mismatch
+the maximum occurs at the uniform vector. The common-topology lower
+bound is $(2+3\cdot3^8)/(5\cdot45)=3937/45$, enough to reject at
+$\alpha=1/20$. This is an arithmetic example, with separate blocks
+so the words need not all be restrictions of the same gene trees.
+
+\section{Implementation and formal scope}
+
+The executable \texttt{checks/network\_fit.py} takes integer counts
+and rational weights. The \texttt{network\_grid} mode uses the
+network construction above and reports both endpoints. It certifies
+rejection when the lower endpoint reaches the threshold. If the
+upper endpoint is below the threshold the exact score cannot reject.
+Other cases are unresolved at this precision. The independent tree
+check enumerates cherries and middle leaves. A balanced quartet with
+transformed internal lengths $x,y$ has discordant probabilities $xy/3$,
+giving a separate exact check on grid values.
+
+The \texttt{finite\_models} mode minimizes over explicitly supplied
+numerical CF tables. The \texttt{tree\_rays} and \texttt{four\_cycles}
+modes use the row maxima. A four-cycle row requires the nondisplayed
+category in advance or from independent training. The
+\texttt{saturated} mode illustrates the no-power bound.
+Exact rational costs grow with the input size and grid precision.
+
+Lean proves the numbered statements on finite laws and the network
+first-event equations. The network proof uses the likelihood compiler
+and draw bounds of \cite{whole}. It takes positive row masses,
+the true marginal equalities, the supplied family and its locus
+designs as hypotheses. Sampling consistency, the interpretation of
+rootings, the coverage of the binary topology enumeration, Python
+execution and the arithmetic examples are external to the Lean
+proof. The local CF formulas use the coalescent analysis in the
+literature as their probabilistic input.
+
+
+\clearpage
+\begin{table}[!ht]
+\caption{Numbered results and representative Lean declarations.}
+\small
+\begin{tabular}{p{0.19\textwidth}>{\raggedright\arraybackslash}p{0.74\textwidth}}
+\toprule
+Result & Declarations in \texttt{NetworkFit} \\
+\midrule
+Proposition~\ref{prop:mean} & \lean{evidence_nonneg}, \lean{evidence_mean}, \lean{finite_markov} \\
+Theorem~\ref{thm:profile} & \lean{profile_lower}, \lean{profile_valid}, \lean{certificate_valid}, \lean{profile_antitone}, \lean{fitted_point_upper} \\
+Proposition~\ref{prop:training} & \lean{training_valid} \\
+Proposition~\ref{prop:polya} & \lean{predictive_positive}, \lean{predictive_normalized}, \lean{polya_positive}, \lean{polya_normalized}, \lean{polya_closed}, \lean{universal_mass}, \lean{iid_count_likelihood}, \lean{iid_projection} \\
+Theorem~\ref{thm:ray} & \lean{rayFit_bounds}, \lean{ray_maximum}, \lean{rayEnvelope_positive}, \lean{tree_ray_envelope} \\
+Theorem~\ref{thm:envelope} & \lean{envelope_certificate}, \lean{lower_le_profile}, \lean{certificate_valid} \\
+Theorem~\ref{thm:cycleimage} & \lean{cycle_formula}, \lean{cycle_image}, \lean{cycle_fibre} \\
+Theorem~\ref{thm:cycleprofile} & \lean{cycle_fit_feasible}, \lean{cycle_fit_maximum}, \lean{cycleEnvelope_positive}, \lean{cycle_supremum} \\
+Proposition~\ref{prop:cycleunion} & \lean{cycle_order_union}, \lean{saturated_no_power} \\
+Proposition~\ref{prop:size} & \lean{nested_size_valid}, \lean{profile_antitone} \\
+Proposition~\ref{prop:limits} & \lean{product_invalid}, \lean{relaxation_gap}, \lean{saturated_no_power}, \lean{mixture_dominated} \\
+Lemma~\ref{lem:gridrows} & \lean{grid_rows} \\
+Theorem~\ref{thm:grid} & \lean{grid_minimum}, \lean{grid_certificate}, \lean{grid_bracket}, \lean{grid_validity} \\
+Theorem~\ref{thm:converge} & \lean{grid_convergence} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{10}\raggedright
+\bibitem{SNaQ} C.~Sol\'is-Lemus and C.~An\'e,
+Inferring phylogenetic networks with maximum pseudolikelihood under incomplete
+lineage sorting, \emph{PLoS Genetics} \textbf{12} (2016), e1005896.
+\url{https://doi.org/10.1371/journal.pgen.1005896}.
+\bibitem{CA} R.~Cai and C.~An\'e,
+Assessing the fit of the multi-species network coalescent to multi-locus data,
+\emph{Bioinformatics} \textbf{37} (2021), 634--641.
+\url{https://doi.org/10.1093/bioinformatics/btaa863}.
+\bibitem{Banos} H.~Ba\~nos,
+Identifying species network features from gene tree quartets under the coalescent
+model, \emph{Bulletin of Mathematical Biology} \textbf{81} (2019), 494--534.
+\url{https://doi.org/10.1007/s11538-018-0485-4}.
+\bibitem{Robertson} T.~Robertson,
+Testing for and against an order restriction on multinomial parameters,
+\emph{Journal of the American Statistical Association} \textbf{73} (1978).
+\url{https://doi.org/10.1080/01621459.1978.10480028}.
+\bibitem{WRB} L.~Wasserman, A.~Ramdas, and S.~Balakrishnan,
+Universal inference, \emph{PNAS} \textbf{117} (2020), 16880--16890.
+\url{https://arxiv.org/abs/1912.11436}.
+\bibitem{N} H.~D.~Nguyen,
+Universal inference with composite likelihoods, 2020.
+\url{https://arxiv.org/abs/2009.00848}.
+\bibitem{NBJ} H.~D.~Nguyen, J.~Bagnall-Guerreiro, and A.~T.~Jones,
+Universal inference with composite likelihoods, 2021.
+\url{https://arxiv.org/abs/2106.14399}.
+\bibitem{VW} V.~Vovk and R.~Wang,
+E-values: calibration, combination, and applications,
+\emph{Annals of Statistics} \textbf{49} (2021), 1736--1754.
+\url{https://arxiv.org/abs/1912.06116}.
+\bibitem{Repo} The-Anh Vu-Le,
+Exact sequential quartet tests under within-locus dependence.
+\url{https://github.com/vltanh/phylogenetics-open-questions/tree/18e911ed61f080e9a5c7076a983106d99ea195f0/answers/packages/nanuq.3-dependent-quartet-evidence}.
+\bibitem{whole} The-Anh Vu-Le,
+Fitting whole gene trees on species networks with positive likelihood circuits.
+\url{https://github.com/vltanh/phylogenetics-open-questions/tree/18e911ed61f080e9a5c7076a983106d99ea195f0/answers/packages/yu2014.1-whole-gene-likelihood}.
+\end{thebibliography}
+\end{document}

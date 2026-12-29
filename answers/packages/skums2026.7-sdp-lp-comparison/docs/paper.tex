@@ -1,0 +1,111 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=28mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{Comparing balanced minimum evolution LP and SDP bounds on quartets and splits}
+\author{The-Anh Vu-Le (project direction)\\OpenAI Codex (AI-assisted research and drafting)}
+\date{December 4, 2026. Research draft}
+\begin{document}
+\maketitle
+\begin{abstract}
+We compare the native Skums SDP with the linear relaxation of Catanzaro et al.'s facet-strengthened unrooted BME formulation. At four taxa and the default cap, the LP is exact and the SDP projection is a strictly larger simplex. We give both objective values for every input and a sharp factor-four-thirds separation. At the perfectly balanced cap \(n=2^K\), we compute the native SDP and exact capped-tree values for every split objective. These formulas give worst-case metric gaps of order \(K\) in both rooted and unrooted versions at that cap, with sharp leading constants for the split family. The unrestricted facet LP has value one on each split in the same normalization. For comparison, at the default cap the LP--SDP separation can instead grow exponentially on additive metrics.
+\end{abstract}
+
+\section{The two relaxations}
+Skums \cite{skums}, Section~4, asks for a comparison with LP relaxations derived from facets of the BME polytope and cites Catanzaro et al.~\cite{cat}. We use the unrooted LP obtained by relaxing integrality in their Formulation~2, with all its valid inequalities present. In their author manuscript, Section~7, the lifted generalized Kraft inequalities (45) include
+\[
+ \sum_{i\in S,\,j\notin S}w_{ij}\ge \frac12,qquad
+ w_{ij}=\sum_{\ell=2}^{n-1}2^{-\ell}x_{ij}^{\ell}.
+\]
+Here \(x_{ij}^{\ell}\) selects or, in the LP, mixes the allowed path lengths \(\ell\). We use their ordered-pair objective \(\sum_{ij}D_{ij}w_{ij}\). The usual Kraft equalities give off-diagonal row sum \(1/2\). We compare optimal relaxation values, independently of the order and tolerances used for cut separation in an implementation. The LP permits all unrooted topologies. An SDP with a smaller height cap restricts the underlying exact tree problem; we report that distinction separately.
+
+In Skums's formulation, journal equations (9)--(32), \(P_{i,d}\) are depth distributions with first and second dyadic moments \(z_i=\sum_d 2^{-d}P_{i,d}\) and \(s_i=\sum_d4^{-d}P_{i,d}\), with \(\sum_i z_i=1\). The tail moments \(z_i^{(k)},s_i^{(k)},q_i^{(k)}\) restrict the same sums to depths at least \(k\), with \(q\) the tail probability. Take \(Y^{(0)}=Z\). The matrices are nonnegative, PSD, entrywise nested and have row sums \(2^{-k}z_i^{(k)}\) and diagonals \(s_i^{(k)}\). The constraints also include the two Shor lift inequalities and the McCormick envelope with \(z_i\in[L,1/2]\), \(L=2^{-K}\). In particular,
+\[
+ Z_{ij}\ge L(z_i+z_j)-L^2\quad(i\ne j).
+\]
+The objective uses the unrooted or rooted aggregate \(W=\sum_{k=0}^K\beta_kY^{(k)}\). The coefficient pair at levels 0 and 1 is \((2,2)\) unrooted and \((1,3)\) rooted. Later coefficients are \(\beta_k=3\cdot4^{k-1}\). At an integral point \(W_{ij}=2^{-d_T(i,j)}\) off the diagonal. Summing the diagonal and row equations gives diagonal one and off-diagonal row sums \(1/2\) unrooted and \((1-z_i)/2\) rooted, by the geometric sums \(\sum_{k=0}^d\beta_k=4^d\) and \(\sum_{k=0}^d\beta_k 2^{-k}=3\cdot 2^{d-1}\) unrooted, with the latter lower by \(1/2\) rooted. For any nonnegative additive tree metric the unrooted LP is exact. Indeed, write the metric as the nonnegative sum of its displayed split pseudometrics. The cut inequality gives objective at least the sum of the generating edge lengths, achieved by the generating tree via the compatible-tour identity \cite{tours,fiorini}. The companion gap draft \cite{gap} constructs positive additive metrics with native SDP value \(O(2^{-K})\) and generating total edge length at least one, giving a ratio \(\Omega(2^K)\) between the two relaxations under the common default cap \(K=n-1\).
+
+\section{The complete quartet comparison}
+\begin{theorem}\label{thm:quartet}
+On four taxa at \(K=3\), project onto the three opposite edge weights \((a,b,c)=(w_{12},w_{13},w_{14})\). The LP projects to the simplex \(a+b+c=1/2\), \(a,b,c\ge1/8\). The native unrooted SDP projects to the simplex with the same sum and \(a,b,c\ge3/32\). If \(U_1=D_{12}+D_{34}\), \(U_2=D_{13}+D_{24}\), \(U_3=D_{14}+D_{23}\), \(U=U_1+U_2+U_3\), and \(u=\min_i U_i\), their respective values are
+\[
+ \operatorname{LP}(D)=(U+u)/4,\qquad
+ \operatorname{SDP}(D)=(3U+7u)/16.
+\]
+The largest ratio \(\operatorname{LP}(D)/\operatorname{SDP}(D)\) on nonzero nonnegative inputs is \(4/3\), also the supremum over positive metrics.
+\end{theorem}
+\begin{proof}
+Symmetry and the four off-diagonal row sums imply equality of the weights on opposite edges. The LP's two allowed path lengths are 2 and 3, so all its weights are at least \(1/8\). The three resulting simplex vertices come from the three quartet trees. Thus all are feasible, and the projection is exactly their convex hull.
+
+For the SDP take opposite pairs \(ij,kl\). Their aggregate weights are equal, and \(W\ge2Z\) entrywise. The two McCormick lower bounds and \(\sum_i z_i=1\) give
+\[
+ 2W_{ij}=W_{ij}+W_{kl}\ge2(Z_{ij}+Z_{kl})\ge2L-4L^2.
+\]
+Since \(L=1/8\), each weight is at least \(3/32\).
+
+For a vertex of this larger simplex, partition the leaves into the two prescribed pairs. Use the common depth law \((1/4,1/4,1/2)\) and set the diagonal, within-pair and cross-pair entries at the four levels to
+\[
+ \frac1{128}\begin{array}{c|rrr}
+   k&\text{diagonal}&\text{within}&\text{cross}\\\hline
+   0&11&9&6\\
+   1&11&5&0\\
+   2&3&1&0\\
+   3&1&0&0
+ \end{array}.
+\]
+The moment and row equations hold by direct substitution. The within-pair contrast eigenvalues are nonnegative because the diagonal dominates the within entry. On pair constants the two eigenvalues are the diagonal plus the within entry, plus or minus twice the cross entry, also nonnegative. The Shor bound for \(Z\) follows from its PSD, row sum \(1/4\), and total sum one. The moment Shor bounds follow from Cauchy--Schwarz. The rows are nested entrywise, \(Z\) dominates every level, its entries are at most \(1/4\), and its off-diagonal entries lie between the McCormick bounds \(3/64\) and \(3/32\). Thus the lift is feasible. Its aggregate has weight \(5/16\) on the prescribed pair positions and \(3/32\) elsewhere. Relabel to attain all three vertices.
+
+Minimizing the objectives over each simplex gives the displayed formulas. Since \(u\ge0\), the ratio is at most \(4/3\), with equality at a split pseudometric. Adding a small positive common off-diagonal term to that pseudometric gives positive metrics tending to the same ratio.
+\end{proof}
+
+\section{Exact split values at the perfectly balanced cap}
+Let \(n=2^K\), \(K\ge2\), and consider a split pseudometric with smaller side of size \(p\), \(1\le p\le n/2\). The unrestricted LP's value is one by its cut inequality and the inclusion of a tree displaying the split. That model uses no height cap.
+
+\begin{theorem}\label{thm:balanced}
+Put \(a_k=2^{K-k}\), \(t_k=p\bmod a_k\), \(\ell=\lfloor\log_2(n/p)\rfloor\) and \(x=p2^\ell/n\). The unrooted native SDP value is \(3x-2x^2\) and the height-\(K\) exact unrooted value is
+\[
+ \frac{2}{n^2}\sum_{k=0}^K\beta_k t_k(a_k-t_k).
+\]
+The two respective rooted values are obtained by subtracting \(p/n\). All values are computable in \(O(K)\) arithmetic operations. For example with \(n=8\) and \(p=3\) the unrestricted facet LP, unrooted native SDP, and height-capped unrooted tree values are \(1,9/8,3/2\), respectively.
+\end{theorem}
+\begin{proof}
+Kraft and the cap force \(P_{i,K}=1\) at every leaf. Hence the scaled matrices \(n^2Y^{(k)}\) have diagonal one and row sum \(a_k\). PSD bounds all entries above by one, implying that the cross sum \(\sum_{i\in S,j\notin S}n^2Y^{(k)}_{ij}\) is at least \(p\max(a_k-p,0)\). The weighted sum of these bounds is \(3x-2x^2\) in the ordered-pair normalization, using the geometric sums of Section~1.
+
+For simultaneous attainment let \(q=n-p\), and fix one level with row sum \(a=a_k\). Use diagonal one and cross entry \(c=\max(a-p,0)/q\). If \(a>p\), use within-small-side entry one. If \(a\le p\) and \(p>1\), use \((a-1)/(p-1)\). There is no within off-diagonal entry on a singleton. On the large side use \((a-1-pc)/(q-1)\). These entries lie in \([0,1]\) and decrease with the level since \(a\) decreases and \(q\ge p\). All moments, diagonal and row constraints hold, with \(n^2Z\) equal to the all-ones matrix at \(k=0\). The Shor and McCormick inequalities hold at its deterministic moments. For PSD, contrasts inside each group are nonnegative. When \(a\le p\), the two blocks are separate and their constant eigenvalues are \(a\). When \(a>p\), the determinant on normalized group constants is
+\[
+ p(a-pc)-pq c^2=pa(1-c)\ge0.
+\]
+Both diagonal entries of this two-dimensional form are positive. The construction attains the claimed optimum in both objectives.
+
+Each capped binary tree is perfectly balanced. At level \(k\) there are clades of size \(a_k\), and a clade containing \(d\) of the \(p\) selected taxa contributes \(d(a_k-d)\) to the cut count. With the total \(p\) fixed, that concave sum is minimized by full clades, empty clades and at most one partially filled clade. Moving one selected taxon from a smaller partially filled clade to a larger one reduces the sum until this form is reached. Its value is \(t_k(a_k-t_k)\). Ordering the leaves along the perfect binary tree and selecting its first \(p\) positions attains all these minima simultaneously. This proves the exact tree formula. Finally both formulations change only at levels 0 and 1 on passing to the rooted weights. Since \(p\le n/2\), the two optimal cut masses at those levels are \(p(n-p)\) and \(p(n/2-p)\) in both constructions. The net change is \(-p/n\) for the two scores.
+\end{proof}
+
+\begin{theorem}\label{thm:loggap}
+At the perfectly balanced cap, the worst metric gap is \(\Theta(K)\) for both native SDP objectives. Over split objectives the maximum ratio of the height-capped tree value to the native SDP value is \(K/3+o(K)\) unrooted and \(2K/3+o(K)\) rooted.
+\end{theorem}
+\begin{proof}
+For general metric inputs the unrooted SDP contains only matrices satisfying all cut inequalities, by Theorem~\ref{thm:balanced}'s lower bound \(3x-2x^2\ge1\) for every split. Equivalently \(4W_{ij}\) across any cut has mass at least two. At each distance threshold, summing this inequality over the components of the graph of shorter edges bounds the total mass on longer edges below by the number of components minus one. Integrating these lower bounds as in Kruskal's algorithm yields \(\operatorname{SDP}(D)\ge\mathrm{MST}(D)/2\). The rooted native value is at least half the unrooted value because each rooted coefficient is at least half of the corresponding unrooted coefficient, and the feasible sets agree.
+
+For an upper bound on the capped tree optimum, double a minimum spanning tree and shortcut by the metric to a circular tour of length at most \(2\mathrm{MST}(D)\). Order the leaves by that tour in a perfectly balanced tree. At each depth, its clades are consecutive disjoint intervals in this order. In a size-\(a\) clade, pairs with lowest common ancestor at that clade root have total ordered coefficient \(1/2\) rooted, or \(1/2\) unrooted except for coefficient one at the top. Their distances are at most the tour path length inside the interval. Within each depth the sum of interval path lengths is at most the tour length. Summing over the \(K\) depths yields tree score at most \((K+1)\mathrm{MST}(D)\) unrooted and \(K\mathrm{MST}(D)\) rooted. Division proves the general \(O(K)\) bounds.
+
+For sharp split growth, let \(g(t)=t(1-t)\) on \([0,1]\) and \(T(t)=2t\bmod 1\). All contributions at levels \(k\ge2\) in the exact tree objective are \((3/2)g(T^k(p/n))\). For all \(t\),
+\[
+ \tfrac23 g(t)+\tfrac13 g(Tt)\le\tfrac29.
+\]
+On \([0,1/2]\) the left side is \(4t/3-2t^2\), maximized at \(1/3\), and the other half follows by reflection. Summation gives height-capped objective at most \(K/3+O(1)\). The native SDP denominators are at least one unrooted and \(1/2\) rooted.
+
+For the unrooted lower bound choose dyadic \(p/n\) with binary prefix \(0.01\) followed by \(\lfloor\sqrt K\rfloor\) zeroes and then an alternating tail. The split fraction tends to \(1/4\) from above, so the unrooted native value tends to one. For the rooted lower bound use prefix \(0.0\) followed by \(\lfloor\sqrt K\rfloor\) ones and an alternating tail. The fraction tends to \(1/2\) from below, so the rooted native value tends to \(1/2\). After the prefixes, the doubling path follows the cycle \(1/3,2/3\) for \(K-o(K)\) levels, up to binary truncation errors with bounded sum. The exact numerators are therefore \(K/3+o(K)\), giving both leading constants. These lower examples extend to positive metric inputs by adding a vanishing positive common off-diagonal term, which shifts both optima by the same quantity for either objective.
+\end{proof}
+
+The numerical checks verify the quartet lift and the balanced two-block lifts, and exhaustively compare the capped integer formula with leaf assignments through 16 taxa. The quartet comparison covers every objective on that taxon set. The balanced-cap reversal relative to the unrestricted LP comes from the tree space restriction. A projection inclusion at the common default cap for all larger taxon sets remains open.
+
+\begin{thebibliography}{9}
+\bibitem{skums} P. Skums, Phylogenetic inference under the balanced minimum evolution criterion via semidefinite programming, \emph{Bioinformatics} 42(8), btag591 (2026), Sections~2.2 and 4. \href{https://doi.org/10.1093/bioinformatics/btag591}{doi:10.1093/bioinformatics/btag591}.
+\bibitem{cat} D. Catanzaro, R. Pesenti, A. Sapucaia, and L. Wolsey, Optimizing over path-length matrices of unrooted binary trees, \emph{Mathematical Programming} 215, 453--505 (2026). \href{https://doi.org/10.1007/s10107-025-02226-z}{doi:10.1007/s10107-025-02226-z}. \href{https://research.dial.uclouvain.be/entities/publication/49c45306-9d37-4e71-87ee-50f7124fbf01}{Author manuscript}, Section~7, Formulation~2 and (45).
+\bibitem{tours} C. Semple and M. Steel, Cyclic permutations and evolutionary trees, \emph{Advances in Applied Mathematics} 32, 669--680 (2004), Theorem~3.2 and Lemma~4.1. \href{https://doi.org/10.1016/S0196-8858(03)00098-8}{doi:10.1016/S0196-8858(03)00098-8}.
+\bibitem{fiorini} S. Fiorini and G. Joret, Approximating the balanced minimum evolution problem, \emph{Operations Research Letters} 40, 31--35 (2012), Lemma~2.1 and Section~4.2. \href{https://arxiv.org/abs/1104.1080}{arXiv:1104.1080}.
+\bibitem{gap} The-Anh Vu-Le and OpenAI Codex, An exponential metric integrality gap for the balanced minimum evolution SDP, draft (2026), Theorem~2. \href{https://github.com/vltanh/phylogenetics-open-questions/pull/1872}{Catalogue PR \#1872}.
+\end{thebibliography}
+\end{document}

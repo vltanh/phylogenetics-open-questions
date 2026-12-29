@@ -1,0 +1,9 @@
+import TemporalAugmentation.Solution
+
+#print axioms TemporalAugmentation.score_one_projection
+#print axioms TemporalAugmentation.site_positive
+#print axioms TemporalAugmentation.cover_from_augmentation
+#print axioms TemporalAugmentation.augmentation_from_cover
+#print axioms TemporalAugmentation.decision_reduction
+#print axioms TemporalAugmentation.transfer_optimum
+#print axioms TemporalAugmentation.transfer_approximation_bounds

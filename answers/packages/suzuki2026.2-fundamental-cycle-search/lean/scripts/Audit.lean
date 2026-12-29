@@ -1,0 +1,7 @@
+import SupportCycleSearch.Solution
+
+#print axioms SupportCycleSearch.fits_iff_forbids_connected_sets
+#print axioms SupportCycleSearch.fits_one_iff_pairwise_disjoint
+#print axioms SupportCycleSearch.level_mono_under_arc_deletion
+#print axioms SupportCycleSearch.selected_deficiencies_form_support
+#print axioms SupportCycleSearch.binary_block_rank_arc_budget

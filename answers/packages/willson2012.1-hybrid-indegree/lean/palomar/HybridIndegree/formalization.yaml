@@ -1,0 +1,133 @@
+version: v0.4
+project:
+  name: A three-parent obstruction to recovery from tree-average distances
+  description: The single-side criterion fails at indegree three even with strictly positive normal lengths.
+    On a normal network with an observed root and a hybrid of outdegree one, a fork separates one parent from
+    both others. The entire positive fiber of a distance matrix is parametrized by an inheritance probability
+    t in (1/8, 3/8). The law and the arc lengths both vary. Specified positive inheritance determines lengths
+    at arbitrary degree. Unknown laws can be recovered at hybrids satisfying an observable determinant condition,
+    in particular with exclusive positive private forks.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - q-bio.PE
+  - math.CO
+  msc2020:
+  - 92D15
+  - 05C20
+  - 62B10
+sources:
+- title: A three-parent obstruction to recovery from tree-average distances
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.tex
+  relationship: other
+  note: Lean constructs the normal graph and proves the full positive interval fiber using the independent
+    displayed-tree expectation. The other graph theorems cover specified, mixed and unknown inheritance, including
+    the private-fork criterion. The auxiliary star fiber theorem uses its explicit algebraic distance map.
+    Its graph interpretation and the implementations are outside Lean.
+- title: Tree-average distances on certain phylogenetic networks have their weights uniquely determined
+  authors:
+  - Stephen J. Willson
+  id: doi:10.1186/1748-7188-7-13
+  type: article
+  location: Algorithms for Molecular Biology 7 (2012), 13
+  relationship: background
+  note: Theorem 4.1 gives the semibinary hypotheses. Section 6 asks about larger indegrees. The example tests
+    the condition requiring a side witness at one parent.
+  author_endorsement: not-contacted
+- title: Identifiability of local and global features of phylogenetic networks from average distances
+  authors:
+  - Jingcheng Xu
+  - Cécile Ané
+  id: doi:10.1007/s00285-022-01847-8
+  type: article
+  location: Journal of Mathematical Biology 86 (2023), 12
+  relationship: background
+  note: Study of identifiability from average distances with a different observation convention.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: The directed graph and root are known. The root is observed, incoming hybrid arcs have length zero,
+    and parental choices are independent. The counterexample keeps Willson’s requirement of a side witness
+    for at least one parent, excluding every remaining parent from the fork’s descendants. Stronger witness
+    requirements are separate conditions. The positive results allow nonnegative normal lengths except where
+    strict positivity is stated.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+  question_status: Claimed
+  result_status: Claimed
+  compiled: true
+automation:
+  methods:
+  - method: agent
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lean and Mathlib, declaration axiom audit, Comparator and independent tests.
+    prompting_notes: Verify the finite displayed-tree law and graph conditions. Check both directions of the
+      interval description and compare the covariance recurrence with independent enumeration.
+  notes: Challenge imports shared definitions. Solution imports the proof library.
+fidelity:
+  divergences: Lean constructs the normal graph and proves the full positive interval fiber using the independent
+    displayed-tree expectation. The other graph theorems cover specified, mixed and unknown inheritance, including
+    the private-fork criterion. The auxiliary star fiber theorem uses its explicit algebraic distance map.
+    Its graph interpretation and the implementations are outside Lean.
+review:
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: The proof audit compares declarations to the numbered results. Exact rational tests cover interval
+    endpoints, interacting hybrids, supplied probabilities, unknown probabilities, mixed assignments and deficient
+    rank.
+alignment:
+  namespace: HybridIndegreeChallenge
+  statements:
+  - source: thm:main
+    lean: HybridIndegreeChallenge.normal_network_tree_average_identifiable
+    module: HybridIndegree.Solution
+    status: formalized
+  - source: thm:rank
+    lean: HybridIndegreeChallenge.external_rows_recover_inheritance
+    module: HybridIndegree.Solution
+    status: formalized
+  - source: thm:rank
+    lean: HybridIndegreeChallenge.unknown_inheritance_from_observed_rank
+    module: HybridIndegree.Solution
+    status: formalized
+  - source: thm:rank
+    lean: HybridIndegreeChallenge.mixed_inheritance
+    module: HybridIndegree.Solution
+    status: formalized
+  - source: thm:forks
+    lean: HybridIndegreeChallenge.unknown_inheritance_from_private_forks
+    module: HybridIndegree.Solution
+    status: formalized
+  - source: thm:interval
+    lean: HybridIndegreeChallenge.one_side_interval
+    module: HybridIndegree.Solution
+    status: formalized
+  - source: thm:fibers
+    lean: HybridIndegreeChallenge.star_observations_iff
+    module: HybridIndegree.Solution
+    status: formalized
+  - source: thm:fibers
+    lean: HybridIndegreeChallenge.star_fiber_reweight
+    module: HybridIndegree.Solution
+    status: formalized
+  - source: thm:fibers
+    lean: HybridIndegreeChallenge.star_reweight_observations
+    module: HybridIndegree.Solution
+    status: formalized
+  - source: thm:fibers
+    lean: HybridIndegreeChallenge.star_positive_reweight_iff
+    module: HybridIndegree.Solution
+    status: formalized
+acknowledgements: Lean 4 and Mathlib

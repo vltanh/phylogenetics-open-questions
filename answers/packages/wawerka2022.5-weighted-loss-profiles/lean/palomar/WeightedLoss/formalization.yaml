@@ -1,0 +1,268 @@
+version: v0.4
+project:
+  name: Conflict resolution for duplication and loss in tree-child networks
+  description: Conflict resolution computes the exact Pareto frontier of duplication and loss scores over
+    displayed trees of a rooted binary tree-child network. A relaxed score table stores minimum loss at each
+    duplication count. A disagreement between parental choices determines a branch. The search takes at most
+    $2^{r+1}-1$ calls for $r$ reticulations and returns an optimum for any nonnegative linear combination
+    of the costs.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - math.CO
+  - q-bio.PE
+  msc2020:
+  - 05C85
+  - 92D15
+sources:
+- title: Conflict resolution for duplication and loss in tree-child networks
+  authors:
+  - The-Anh Vu-Le
+  type: paper
+  location: docs/paper.tex
+  relationship: other
+  note: The proof map uses theorem labels. The companion implementation notes describe evaluation on a shared
+    graph.
+- title: Embedding gene trees into phylogenetic networks by conflict resolution algorithms
+  authors:
+  - Marcin Wawerka
+  - Dawid Dąbkowski
+  - Natalia Rutecka
+  - Agnieszka Mykowiecka
+  - Paweł Górecki
+  id: doi:10.1186/s13015-022-00218-8
+  type: paper
+  location: https://doi.org/10.1186/s13015-022-00218-8
+  relationship: adapts
+  author_endorsement: not-contacted
+  note: Problem definition and duplication-only conflict search.
+- title: Efficient algorithms for reconciling gene trees and species networks via duplication and loss events
+  authors:
+  - Thu-Hien To
+  - Celine Scornavacca
+  id: doi:10.1186/1471-2164-16-S10-S6
+  type: paper
+  location: https://doi.org/10.1186/1471-2164-16-S10-S6
+  relationship: background
+  author_endorsement: not-contacted
+  note: Exact optimization of combined duplication and loss on networks.
+- title: Pareto-optimal phylogenetic tree reconciliation
+  authors:
+  - Ran Libeskind-Hadas
+  - Yi-Chieh Wu
+  - Mukul S. Bansal
+  - Manolis Kellis
+  id: doi:10.1093/bioinformatics/btu289
+  type: paper
+  location: https://doi.org/10.1093/bioinformatics/btu289
+  relationship: background
+  author_endorsement: not-contacted
+  note: Prior reconciliation Pareto profiles and event-cost sensitivity.
+related_formalizations: []
+status:
+  scope: Conflict resolution computes the exact Pareto frontier of duplication and loss scores over displayed
+    trees of a rooted binary tree-child network. A relaxed score table stores minimum loss at each duplication
+    count. A disagreement between parental choices determines a branch. The search takes at most $2^{r+1}-1$
+    calls for $r$ reticulations and returns an optimum for any nonnegative linear combination of the costs.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+  axiom_audit: The library and Solution use only propositional extensionality, classical choice and quotient
+    soundness.
+  question_status: Claimed
+  result_status: Claimed
+  compiled: true
+automation:
+  methods:
+  - method: agent
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lean and Mathlib, declaration axiom audit, Comparator, literal unfolding and switching
+      oracles.
+    prompting_notes: Check direct and bypass requirements, profile convolution, root access, conflict selection,
+      coverage under partial assignment and the number of calls.
+  notes: Challenge imports shared definitions. Solution imports the proof library.
+fidelity:
+  divergences: The paper identifies pruned unfoldings with ordinary displayed trees and analyzes memoization
+    and costs. Lean covers the ranked graph, tagged unfolding and search relation. The Python implementation
+    and hand-derived examples are separate.
+review:
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: The audit covers the library and Solution. Independent checks compare switched-tree LCA scores and
+    literal assignments to root paths against the solver.
+alignment:
+  namespace: WeightedLossChallenge
+  statements:
+  - source: lem:event
+    lean: WeightedLossChallenge.event_sum_loss_identity
+    module: WeightedLoss.Solution
+    status: formalized
+  - source: lem:root
+    lean: WeightedLossChallenge.root_survival
+    module: WeightedLoss.Solution
+    status: formalized
+  - source: thm:regular
+    lean: WeightedLossChallenge.regular_at
+    module: WeightedLoss.Solution
+    status: formalized
+  - source: thm:regular
+    lean: WeightedLossChallenge.regular_down
+    module: WeightedLoss.Solution
+    status: formalized
+  - source: thm:regular
+    lean: WeightedLossChallenge.regular_weighted_at
+    module: WeightedLoss.Solution
+    status: formalized
+  - source: thm:lift
+    lean: WeightedLossChallenge.switching_lower_bound
+    module: WeightedLoss.Solution
+    status: formalized
+  - source: thm:lift
+    lean: WeightedLossChallenge.weighted_lower_bound
+    module: WeightedLoss.Solution
+    status: formalized
+  - source: prop:recurrence
+    lean: WeightedLossChallenge.at_branch_scores
+    module: WeightedLoss.Solution
+    status: formalized
+  - source: prop:recurrence
+    lean: WeightedLossChallenge.down_branch_scores
+    module: WeightedLoss.Solution
+    status: formalized
+  - source: prop:recurrence
+    lean: WeightedLossChallenge.down_unary_scores
+    module: WeightedLoss.Solution
+    status: formalized
+  - source: thm:profiles
+    lean: WeightedLossChallenge.profile_covers
+    module: WeightedLoss.Solution
+    status: formalized
+  - source: thm:profiles
+    lean: WeightedLossChallenge.profile_convolution
+    module: WeightedLoss.Solution
+    status: formalized
+  - source: thm:profiles
+    lean: WeightedLossChallenge.profile_union
+    module: WeightedLoss.Solution
+    status: formalized
+  - source: thm:profiles
+    lean: WeightedLossChallenge.weighted_profile_representative
+    module: WeightedLoss.Solution
+    status: formalized
+  - source: thm:profiles
+    lean: WeightedLossChallenge.finite_profile_card
+    module: WeightedLoss.Solution
+    status: formalized
+  - source: thm:work
+    lean: WeightedLossChallenge.convolution_work_identity
+    module: WeightedLoss.Solution
+    status: formalized
+  - source: thm:work
+    lean: WeightedLossChallenge.profile_scan_work
+    module: WeightedLoss.Solution
+    status: formalized
+  - source: thm:work
+    lean: WeightedLossChallenge.branching_call_count
+    module: WeightedLoss.Solution
+    status: formalized
+  - source: lem:event
+    lean: WeightedLossChallenge.event_weighted_identity
+    module: WeightedLoss.Solution
+    status: formalized
+  - source: thm:assign
+    lean: WeightedLossChallenge.assign_prune
+    module: WeightedLoss.Solution
+    status: formalized
+  - source: thm:assign
+    lean: WeightedLossChallenge.assign_vars
+    module: WeightedLoss.Solution
+    status: formalized
+  - source: thm:assign
+    lean: WeightedLossChallenge.displayed_split
+    module: WeightedLoss.Solution
+    status: formalized
+  - source: thm:survive
+    lean: WeightedLossChallenge.access_survives
+    module: WeightedLoss.Solution
+    status: formalized
+  - source: thm:survive
+    lean: WeightedLossChallenge.displayed_bound
+    module: WeightedLoss.Solution
+    status: formalized
+  - source: thm:survive
+    lean: WeightedLossChallenge.supports_realized
+    module: WeightedLoss.Solution
+    status: formalized
+  - source: thm:dispute
+    lean: WeightedLossChallenge.consistent_iff
+    module: WeightedLoss.Solution
+    status: formalized
+  - source: thm:dispute
+    lean: WeightedLossChallenge.dispute_active
+    module: WeightedLoss.Solution
+    status: formalized
+  - source: thm:dispute
+    lean: WeightedLossChallenge.pivot_exists
+    module: WeightedLoss.Solution
+    status: formalized
+  - source: thm:pareto
+    lean: WeightedLossChallenge.pareto_below
+    module: WeightedLoss.Solution
+    status: formalized
+  - source: thm:pareto
+    lean: WeightedLossChallenge.frontier_union
+    module: WeightedLoss.Solution
+    status: formalized
+  - source: thm:pareto
+    lean: WeightedLossChallenge.frontier_profile
+    module: WeightedLoss.Solution
+    status: formalized
+  - source: thm:pareto
+    lean: WeightedLossChallenge.ready_exact
+    module: WeightedLoss.Solution
+    status: formalized
+  - source: thm:search
+    lean: WeightedLossChallenge.search_terminates
+    module: WeightedLoss.Solution
+    status: formalized
+  - source: thm:search
+    lean: WeightedLossChallenge.search_exact
+    module: WeightedLoss.Solution
+    status: formalized
+  - source: thm:search
+    lean: WeightedLossChallenge.search_calls
+    module: WeightedLoss.Solution
+    status: formalized
+  - source: thm:search
+    lean: WeightedLossChallenge.search_weighted
+    module: WeightedLoss.Solution
+    status: formalized
+  - source: thm:covered
+    lean: WeightedLossChallenge.network_covered
+    module: WeightedLoss.Solution
+    status: formalized
+  - source: thm:restrict
+    lean: WeightedLossChallenge.assign_covered
+    module: WeightedLoss.Solution
+    status: formalized
+  - source: thm:local
+    lean: WeightedLossChallenge.local_termination
+    module: WeightedLoss.Solution
+    status: formalized
+  - source: thm:local
+    lean: WeightedLossChallenge.local_refinement
+    module: WeightedLoss.Solution
+    status: formalized
+  - source: thm:local
+    lean: WeightedLossChallenge.network_search
+    module: WeightedLoss.Solution
+    status: formalized
+acknowledgements: Lean 4, Mathlib, and the cited source authors.

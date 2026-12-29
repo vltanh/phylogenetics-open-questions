@@ -1,0 +1,330 @@
+version: v0.4
+project:
+  name: Exact QS-Net split weights by sparse enumeration and shared restrictions
+  description: Given nonnegative sextet weights on n taxa, QS-Net's positive 3|4 weights can be streamed in
+    O(n+s+s(n−6)) expected operations and O(n+s) working space for s active six-taxon supports. A binary alignment
+    can force every septet weight to be positive. The positive full splits with both sides of size at least
+    four are bounded by ten times the number of quadruples on n−3 taxa. Sharing restrictions to eight taxa
+    computes the full weights with both sides of size at least three in O(n⁸) arithmetic and indexing operations
+    and O(n⁷) space.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - q-bio.PE
+  - cs.DS
+  msc2020:
+  - 92D15
+  - 68W05
+sources:
+- title: Exact QS-Net split weights by sparse enumeration and shared restrictions
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.tex
+  relationship: other
+  note: Lean proves locality, ownership, probe counts, the dense column construction, the DNA obstruction,
+    the full-split decoder, the seed bounds, child coverage, the restriction minimum, induction on a decreasing
+    schedule and the geometric work and cache sums. The manuscript connects the nested formulas to the flattened
+    gaps and accounts for the dyadic schedule, arrays, tries, alignment scans and smaller sides. The Python
+    implementation and the C++ comparison are checked separately.
+- title: 'QS-Net: Reconstructing Phylogenetic Networks Based on Quartet and Sextet'
+  authors:
+  - M. Tan
+  - H. Long
+  - B. Liao
+  - Z. Cao
+  - D. Yuan
+  - G. Tian
+  - J. Zhuang
+  - J. Yang
+  id: doi:10.3389/fgene.2019.00607
+  type: article
+  location: Frontiers in Genetics 10 (2019), 607
+  relationship: background
+  note: The article gives the weight formulas and identifies the septet stage as a bottleneck.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: The algorithms evaluate the published weight formulas before filtering. Alignment initialization
+    of length L costs at most O(Ln⁶) additional work. The sparse bound uses dictionaries. The dense bound
+    uses indexed weights and unit arithmetic, with separate accounting in the paper for the smaller sides.
+    The results concern exact evaluation and asymptotic resources. They do not establish a practical crossover
+    or statistical consistency.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+  question_status: Claimed
+  result_status: Claimed
+  compiled: true
+automation:
+  methods:
+  - method: agent
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lean and Mathlib, declaration axiom audit, Comparator and independent tests.
+    prompting_notes: Check the local keys, orientation symmetry, dense alignment, anchored and five-seed bounds,
+      missed supports, cache and dyadic minimum proof.
+  notes: Challenge imports shared definitions. Solution imports the proof library.
+fidelity:
+  divergences: Lean proves locality, ownership, probe counts, the dense column construction, the DNA obstruction,
+    the full-split decoder, the seed bounds, child coverage, the restriction minimum, induction on a decreasing
+    schedule and the geometric work and cache sums. The manuscript connects the nested formulas to the flattened
+    gaps and accounts for the dyadic schedule, arrays, tries, alignment scans and smaller sides. The Python
+    implementation and the C++ comparison are checked separately.
+review:
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: Paper references agree with Lean dependencies. Checks compare literal permutation sums, exhaustive
+    full-split enumeration, paired state grouping, exact rational perturbations, block coverage and table
+    reuse.
+alignment:
+  namespace: SparseSeptetChallenge
+  statements:
+  - source: lem:zero
+    lean: SparseSeptetChallenge.all_sextet_supports_six
+    module: SparseSeptet.Solution
+    status: formalized
+  - source: lem:zero
+    lean: SparseSeptetChallenge.row_keys_valid
+    module: SparseSeptet.Solution
+    status: formalized
+  - source: lem:zero
+    lean: SparseSeptetChallenge.star_keys_valid
+    module: SparseSeptet.Solution
+    status: formalized
+  - source: lem:zero
+    lean: SparseSeptetChallenge.map_key_support
+    module: SparseSeptet.Solution
+    status: formalized
+  - source: lem:zero
+    lean: SparseSeptetChallenge.mapped_support_six
+    module: SparseSeptet.Solution
+    status: formalized
+  - source: lem:zero
+    lean: SparseSeptetChallenge.mapped_support_subset
+    module: SparseSeptet.Solution
+    status: formalized
+  - source: lem:zero
+    lean: SparseSeptetChallenge.cycle_zero
+    module: SparseSeptet.Solution
+    status: formalized
+  - source: lem:zero
+    lean: SparseSeptetChallenge.zero_table
+    module: SparseSeptet.Solution
+    status: formalized
+  - source: lem:candidate
+    lean: SparseSeptetChallenge.candidate_iff
+    module: SparseSeptet.Solution
+    status: formalized
+  - source: thm:algorithm
+    lean: SparseSeptetChallenge.sparse_omission_exact
+    module: SparseSeptet.Solution
+    status: formalized
+  - source: thm:algorithm
+    lean: SparseSeptetChallenge.unique_owner
+    module: SparseSeptet.Solution
+    status: formalized
+  - source: thm:algorithm
+    lean: SparseSeptetChallenge.unique_extension
+    module: SparseSeptet.Solution
+    status: formalized
+  - source: thm:algorithm
+    lean: SparseSeptetChallenge.candidate_visits_exact
+    module: SparseSeptet.Solution
+    status: formalized
+  - source: thm:algorithm
+    lean: SparseSeptetChallenge.candidate_count_bound
+    module: SparseSeptet.Solution
+    status: formalized
+  - source: thm:algorithm
+    lean: SparseSeptetChallenge.evaluation_budget
+    module: SparseSeptet.Solution
+    status: formalized
+  - source: thm:algorithm
+    lean: SparseSeptetChallenge.total_probe_budget
+    module: SparseSeptet.Solution
+    status: formalized
+  - source: thm:algorithm
+    lean: SparseSeptetChallenge.owner_probes_per_support
+    module: SparseSeptet.Solution
+    status: formalized
+  - source: prop:dense
+    lean: SparseSeptetChallenge.constant_table
+    module: SparseSeptet.Solution
+    status: formalized
+  - source: prop:dense
+    lean: SparseSeptetChallenge.septets_per_support
+    module: SparseSeptet.Solution
+    status: formalized
+  - source: prop:dense
+    lean: SparseSeptetChallenge.dense_output_count
+    module: SparseSeptet.Solution
+    status: formalized
+  - source: prop:dense
+    lean: SparseSeptetChallenge.dense_alignment
+    module: SparseSeptet.Solution
+    status: formalized
+  - source: prop:star
+    lean: SparseSeptetChallenge.cycle_star
+    module: SparseSeptet.Solution
+    status: formalized
+  - source: prop:star
+    lean: SparseSeptetChallenge.star_formula
+    module: SparseSeptet.Solution
+    status: formalized
+  - source: prop:star
+    lean: SparseSeptetChallenge.star_positive_iff
+    module: SparseSeptet.Solution
+    status: formalized
+  - source: prop:dna
+    lean: SparseSeptetChallenge.dna_star_bridge
+    module: SparseSeptet.Solution
+    status: formalized
+  - source: prop:dna
+    lean: SparseSeptetChallenge.dna_counterexample
+    module: SparseSeptet.Solution
+    status: formalized
+  - source: prop:dna
+    lean: SparseSeptetChallenge.dna_zero_initial_sextets
+    module: SparseSeptet.Solution
+    status: formalized
+  - source: thm:decoder
+    lean: SparseSeptetChallenge.finite_min_mem
+    module: SparseSeptet.Solution
+    status: formalized
+  - source: thm:decoder
+    lean: SparseSeptetChallenge.finite_min_le
+    module: SparseSeptet.Solution
+    status: formalized
+  - source: thm:decoder
+    lean: SparseSeptetChallenge.right_minimum_le
+    module: SparseSeptet.Solution
+    status: formalized
+  - source: thm:decoder
+    lean: SparseSeptetChallenge.right_minimum_witness
+    module: SparseSeptet.Solution
+    status: formalized
+  - source: thm:decoder
+    lean: SparseSeptetChallenge.right_minimum_nonnegative
+    module: SparseSeptet.Solution
+    status: formalized
+  - source: thm:decoder
+    lean: SparseSeptetChallenge.extension_gap_nonnegative
+    module: SparseSeptet.Solution
+    status: formalized
+  - source: thm:decoder
+    lean: SparseSeptetChallenge.gap_mem_full
+    module: SparseSeptet.Solution
+    status: formalized
+  - source: thm:decoder
+    lean: SparseSeptetChallenge.positive_full_gap
+    module: SparseSeptet.Solution
+    status: formalized
+  - source: thm:decoder
+    lean: SparseSeptetChallenge.positive_certificate_weight
+    module: SparseSeptet.Solution
+    status: formalized
+  - source: thm:decoder
+    lean: SparseSeptetChallenge.full_split_decoder
+    module: SparseSeptet.Solution
+    status: formalized
+  - source: thm:fullcount
+    lean: SparseSeptetChallenge.mem_full_certificates
+    module: SparseSeptet.Solution
+    status: formalized
+  - source: thm:fullcount
+    lean: SparseSeptetChallenge.full_certificate_exists
+    module: SparseSeptet.Solution
+    status: formalized
+  - source: thm:fullcount
+    lean: SparseSeptetChallenge.full_certificate_count
+    module: SparseSeptet.Solution
+    status: formalized
+  - source: thm:fullcount
+    lean: SparseSeptetChallenge.positive_balanced_covered
+    module: SparseSeptet.Solution
+    status: formalized
+  - source: thm:fullcount
+    lean: SparseSeptetChallenge.positive_full_count_sparse
+    module: SparseSeptet.Solution
+    status: formalized
+  - source: thm:fullcount
+    lean: SparseSeptetChallenge.positive_full_count
+    module: SparseSeptet.Solution
+    status: formalized
+  - source: thm:fullcount
+    lean: SparseSeptetChallenge.positive_certificate_count
+    module: SparseSeptet.Solution
+    status: formalized
+  - source: thm:fullcount
+    lean: SparseSeptetChallenge.full_decode_probe_budget
+    module: SparseSeptet.Solution
+    status: formalized
+  - source: thm:fullcount
+    lean: SparseSeptetChallenge.full_verification_probe_budget
+    module: SparseSeptet.Solution
+    status: formalized
+  - source: thm:seeds
+    lean: SparseSeptetChallenge.seed_coverage
+    module: SparseSeptet.Solution
+    status: formalized
+  - source: thm:seeds
+    lean: SparseSeptetChallenge.seed_count
+    module: SparseSeptet.Solution
+    status: formalized
+  - source: thm:seeds
+    lean: SparseSeptetChallenge.improved_count
+    module: SparseSeptet.Solution
+    status: formalized
+  - source: lem:children
+    lean: SparseSeptetChallenge.children_cover
+    module: SparseSeptet.Solution
+    status: formalized
+  - source: lem:children
+    lean: SparseSeptetChallenge.drop_card
+    module: SparseSeptet.Solution
+    status: formalized
+  - source: lem:children
+    lean: SparseSeptetChallenge.unique_parent
+    module: SparseSeptet.Solution
+    status: formalized
+  - source: lem:combine
+    lean: SparseSeptetChallenge.restricted_gaps
+    module: SparseSeptet.Solution
+    status: formalized
+  - source: lem:combine
+    lean: SparseSeptetChallenge.combine_exact
+    module: SparseSeptet.Solution
+    status: formalized
+  - source: lem:combine
+    lean: SparseSeptetChallenge.nonnegative_gaps
+    module: SparseSeptet.Solution
+    status: formalized
+  - source: thm:reconstruction
+    lean: SparseSeptetChallenge.local_query
+    module: SparseSeptet.Solution
+    status: formalized
+  - source: thm:reconstruction
+    lean: SparseSeptetChallenge.reconstruction
+    module: SparseSeptet.Solution
+    status: formalized
+  - source: thm:cost
+    lean: SparseSeptetChallenge.block_count
+    module: SparseSeptet.Solution
+    status: formalized
+  - source: thm:cost
+    lean: SparseSeptetChallenge.level_bound
+    module: SparseSeptet.Solution
+    status: formalized
+  - source: thm:cost
+    lean: SparseSeptetChallenge.work_space
+    module: SparseSeptet.Solution
+    status: formalized
+acknowledgements: Lean 4 and Mathlib
