@@ -1,0 +1,12 @@
+import PurvisConsensus.Weights
+
+#print axioms PurvisConsensus.parsimony_is_minimum
+#print axioms PurvisConsensus.exact_optimizer
+#print axioms PurvisConsensus.strict_gap
+#print axioms PurvisConsensus.strict_consensus_exact
+#print axioms PurvisConsensus.five_failures
+#print axioms PurvisConsensus.unanimous_relations_incompatible
+#print axioms PurvisConsensus.exact_weight_cone
+#print axioms PurvisConsensus.exact_unique_weight_cone_nonnegative
+#print axioms PurvisConsensus.exact_unique_weight_cone
+#print axioms PurvisConsensus.central_weight_interval
