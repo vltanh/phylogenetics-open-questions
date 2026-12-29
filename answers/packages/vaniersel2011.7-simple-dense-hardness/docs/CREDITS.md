@@ -1,5 +1,3 @@
 # Credits
 
-Leo van Iersel and Steven Kelk posed the optimization question and gave the two-tree equivalences and additive hardness transfer. The-Anh Vu-Le directs the catalogue contribution.
-
-The [source PR](https://github.com/vltanh/phylogenetics-open-questions/pull/671) preserves the original manuscript, executable checks, and formalization draft.
+Leo van Iersel and Steven Kelk posed the simple optimization question and established the two-tree equivalences and additive hardness transfer. M. Baroni, Charles Semple and Mike Steel established the common clade formula. The-Anh Vu-Le directs the catalogue contribution.
