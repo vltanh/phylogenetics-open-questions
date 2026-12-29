@@ -1,0 +1,27 @@
+import CrossBlock.Solution
+
+#print axioms CrossBlockChallenge.mem_crossPairs
+#print axioms CrossBlockChallenge.card_crossPairs
+#print axioms CrossBlockChallenge.cross_has_no_within
+#print axioms CrossBlockChallenge.crossMean_congr
+#print axioms CrossBlockChallenge.crossMean_constant
+#print axioms CrossBlockChallenge.binaryMedian_formula
+#print axioms CrossBlockChallenge.binaryMedian_negative_iff
+#print axioms CrossBlockChallenge.imbalance_identity
+#print axioms CrossBlockChallenge.global_mean_negative_iff
+#print axioms CrossBlockChallenge.global_median_negative_iff
+#print axioms CrossBlockChallenge.one_vs_many_not_flagged
+#print axioms CrossBlockChallenge.imbalance_example
+#print axioms CrossBlockChallenge.replication_cell_forced
+#print axioms CrossBlockChallenge.constant_matrix_sums
+#print axioms CrossBlockChallenge.constant_class_mean
+#print axioms CrossBlockChallenge.duplication_stable_iff_constant
+#print axioms CrossBlockChallenge.double_count_positive
+#print axioms CrossBlockChallenge.cast_double_count
+#print axioms CrossBlockChallenge.double_weight_sum
+#print axioms CrossBlockChallenge.duplicate_sum_formulas
+#print axioms CrossBlockChallenge.clone_test_means
+#print axioms CrossBlockChallenge.constant_raw_clone_mean
+#print axioms CrossBlockChallenge.all_clone_invariant_iff_constant
+#print axioms CrossBlockChallenge.inverse_clone_sum_eq
+#print axioms CrossBlockChallenge.inverse_clone_mean_eq

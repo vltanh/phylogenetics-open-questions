@@ -1,0 +1,362 @@
+version: v0.4
+project:
+  name: Quadratic reconstruction of the tree of blobs from quarnet splits
+  description: An adaptive algorithm reconstructs the bridge splits of a rooted network or the common splits
+    of a tree family. The algorithm uses at most floor((n-3)(3n-7)/4) quarnet-split queries for n at least
+    four. A pair-indexed network family forces at least ceil(n(n-1)/12) queries. A guarded estimator permits
+    shared gene trees and gives finite-sample bounds.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - math.CO
+  - cs.DS
+  - q-bio.PE
+  msc2020:
+  - 05C85
+  - 68Q25
+  - 92D15
+sources:
+- title: Quadratic reconstruction of the tree of blobs from quarnet splits
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.tex
+  relationship: other
+  note: Lean proves the raw rooted graph bridge criterion, exact reconstruction, validity and query complexity,
+    graphical lower bound, adaptive sampling estimates and consistency. The paper treats semi-directed normalization,
+    adjacency running time and the sample-size rearrangement. Local CF identification uses the cited generic
+    model result. The centroid method uses explicit geometry and update contracts.
+- title: Reconstructing semi-directed level-1 networks using few quarnets
+  authors:
+  - Martin Frohn
+  - Niels Holtgrefe
+  - Leo van Iersel
+  - Mark Jones
+  - Steven Kelk
+  id: doi:10.1016/j.jcss.2025.103655
+  type: paper
+  location: Journal of Computer and System Sciences 152 (2025), 103655
+  relationship: background
+  note: Theorem 2 and Lemma 3 concern side tests and insertion stems. Theorem 5 and Proposition 6 give query
+    bounds and motivate the complexity question.
+  author_endorsement: not-contacted
+- title: When are quarnets sufficient to reconstruct semi-directed phylogenetic networks?
+  authors:
+  - Katharina T. Huber
+  - Leo van Iersel
+  - Mark Jones
+  - Vincent Moulton
+  - Leonie Veenema-Nipius
+  id: doi:10.1007/s11538-025-01510-5
+  type: paper
+  location: Bulletin of Mathematical Biology 87 (2025), 136
+  relationship: background
+  note: Theorem 5.1 and Section 7 concern determination and quadratic reconstruction of the blob tree.
+  author_endorsement: not-contacted
+- title: 'The tree of blobs of a species network: identifiability under the coalescent'
+  authors:
+  - Elizabeth S. Allman
+  - Hector Baños
+  - Jonathan D. Mitchell
+  - John A. Rhodes
+  id: doi:10.1007/s00285-022-01838-9
+  type: paper
+  location: Journal of Mathematical Biology 86 (2023), 10
+  relationship: background
+  note: The B-quartet table is computed for exact compatible CFs. Closure of arbitrary labels is a separate
+    question.
+  author_endorsement: not-contacted
+- title: 'TINNiK: inference of the tree of blobs of a species network under the coalescent model'
+  authors:
+  - Elizabeth S. Allman
+  - Hector Baños
+  - Jonathan D. Mitchell
+  - John A. Rhodes
+  id: doi:10.1186/s13015-024-00266-2
+  type: paper
+  location: Algorithms for Molecular Biology 19 (2024), 23
+  relationship: background
+  note: Definition 6 and Theorem 1 identify local splits by strictly cut CFs under generic standard NMSC parameters.
+  author_endorsement: not-contacted
+- title: Identifying circular orders for blobs in phylogenetic networks
+  authors:
+  - John A. Rhodes
+  - Hector Baños
+  - Jingcheng Xu
+  - Cécile Ané
+  id: doi:10.1016/j.aam.2024.102804
+  type: paper
+  location: Advances in Applied Mathematics 163 (2025), 102804
+  relationship: background
+  note: Section 5 and Lemma 5.1 treat the restriction to a subset of taxa.
+  author_endorsement: not-contacted
+- title: Probability inequalities for sums of bounded random variables
+  authors:
+  - Wassily Hoeffding
+  id: doi:10.1080/01621459.1963.10500830
+  type: paper
+  location: Journal of the American Statistical Association 58 (1963), 13–30
+  relationship: background
+  note: The sub-Gaussian estimate for bounded observations is derived using Mathlib.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: Rooted acyclic labelled networks with binary branching at arbitrary level, induced by keeping active
+    ancestors. Exact deterministic split queries. Strict equality patterns for identified CFs, bounded observations
+    independent across loci per queried coordinate.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+  question_status: Claimed
+  result_status: Claimed
+  compiled: true
+automation:
+  methods:
+  - method: agent
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lean and Mathlib, declaration audit, Comparator and independent exact tests.
+    prompting_notes: Compare the source model and the named claims. Verify proofs, dependency routes and model
+      boundaries.
+  notes: Challenge imports shared definitions. Solution imports the proof library.
+fidelity:
+  divergences: Lean proves the raw rooted graph bridge criterion, exact reconstruction, validity and query
+    complexity, graphical lower bound, adaptive sampling estimates and consistency. The paper treats semi-directed
+    normalization, adjacency running time and the sample-size rearrangement. Local CF identification uses the
+    cited generic model result. The centroid method uses explicit geometry and update contracts.
+review:
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: All library declarations and the Solution are audited. Network checks compare arc deletions, switchings,
+    pair witnesses, native Lean executions, branch updates and B entries.
+alignment:
+  namespace: BlobQueriesChallenge
+  statements:
+  - source: lem:barrier
+    lean: BlobQueriesChallenge.barrier_of_meet
+    module: BlobQueries.Solution
+    status: formalized
+  - source: lem:splice
+    lean: BlobQueriesChallenge.arms_meet
+    module: BlobQueries.Solution
+    status: formalized
+  - source: lem:control
+    lean: BlobQueriesChallenge.common_controls
+    module: BlobQueries.Solution
+    status: formalized
+  - source: lem:entry
+    lean: BlobQueriesChallenge.controls_split
+    module: BlobQueries.Solution
+    status: formalized
+  - source: thm:bridge
+    lean: BlobQueriesChallenge.split_iff_common
+    module: BlobQueries.Solution
+    status: formalized
+  - source: lem:anchors
+    lean: BlobQueriesChallenge.cut_iff_anchors
+    module: BlobQueries.Solution
+    status: formalized
+  - source: lem:hierarchy
+    lean: BlobQueriesChallenge.branches_fan
+    module: BlobQueries.Solution
+    status: formalized
+  - source: lem:hierarchy
+    lean: BlobQueriesChallenge.cut_as_branch
+    module: BlobQueries.Solution
+    status: formalized
+  - source: lem:hierarchy
+    lean: BlobQueriesChallenge.degree_budget
+    module: BlobQueries.Solution
+    status: formalized
+  - source: lem:probe
+    lean: BlobQueriesChallenge.fan_test_iff
+    module: BlobQueries.Solution
+    status: formalized
+  - source: lem:vote
+    lean: BlobQueriesChallenge.winner_spec
+    module: BlobQueries.Solution
+    status: formalized
+  - source: lem:assemble
+    lean: BlobQueriesChallenge.addLeaf_spec
+    module: BlobQueries.Solution
+    status: formalized
+  - source: thm:family
+    lean: BlobQueriesChallenge.reconstruct_spec
+    module: BlobQueries.Solution
+    status: formalized
+  - source: thm:network
+    lean: BlobQueriesChallenge.recover_network
+    module: BlobQueries.Solution
+    status: formalized
+  - source: thm:network
+    lean: BlobQueriesChallenge.network_queries
+    module: BlobQueries.Solution
+    status: formalized
+  - source: lem:update
+    lean: BlobQueriesChallenge.other_branch_stays
+    module: BlobQueries.Solution
+    status: formalized
+  - source: lem:replay
+    lean: BlobQueriesChallenge.evalOracle_replay
+    module: BlobQueries.Solution
+    status: formalized
+  - source: lem:replay
+    lean: BlobQueriesChallenge.oracle_failure_mass_le_product
+    module: BlobQueries.Solution
+    status: formalized
+  - source: lem:cover
+    lean: BlobQueriesChallenge.pair_cover_bound
+    module: BlobQueries.Solution
+    status: formalized
+  - source: thm:lower
+    lean: BlobQueriesChallenge.lower_network
+    module: BlobQueries.Solution
+    status: formalized
+  - source: lem:tournament
+    lean: BlobQueriesChallenge.tournament_certificate
+    module: BlobQueries.Solution
+    status: formalized
+  - source: lem:tournament
+    lean: BlobQueriesChallenge.responsive_of_cut
+    module: BlobQueries.Solution
+    status: formalized
+  - source: lem:tournament
+    lean: BlobQueriesChallenge.programTournament_execution
+    module: BlobQueries.Solution
+    status: formalized
+  - source: lem:compression
+    lean: BlobQueriesChallenge.compressed_test_iff
+    module: BlobQueries.Solution
+    status: formalized
+  - source: lem:compression
+    lean: BlobQueriesChallenge.quartetSideTests_length
+    module: BlobQueries.Solution
+    status: formalized
+  - source: lem:compression
+    lean: BlobQueriesChallenge.quartetSideTests_valid
+    module: BlobQueries.Solution
+    status: formalized
+  - source: lem:contraction
+    lean: BlobQueriesChallenge.compressed_size_contraction
+    module: BlobQueries.Solution
+    status: formalized
+  - source: thm:linear
+    lean: BlobQueriesChallenge.compressed_localStep_sound
+    module: BlobQueries.Solution
+    status: formalized
+  - source: thm:linear
+    lean: BlobQueriesChallenge.linear_search
+    module: BlobQueries.Solution
+    status: formalized
+  - source: thm:linear
+    lean: BlobQueriesChallenge.counted_linear_search
+    module: BlobQueries.Solution
+    status: formalized
+  - source: lem:expansion
+    lean: BlobQueriesChallenge.programExpansion_budget
+    module: BlobQueries.Solution
+    status: formalized
+  - source: lem:ledger
+    lean: BlobQueriesChallenge.ledger_conservation
+    module: BlobQueries.Solution
+    status: formalized
+  - source: thm:accounting
+    lean: BlobQueriesChallenge.quadratic_reconstruction_budget
+    module: BlobQueries.Solution
+    status: formalized
+  - source: thm:accounting
+    lean: BlobQueriesChallenge.reconstruction_potential
+    module: BlobQueries.Solution
+    status: formalized
+  - source: thm:accounting
+    lean: BlobQueriesChallenge.concrete_reconstruction_budget
+    module: BlobQueries.Solution
+    status: formalized
+  - source: lem:pattern
+    lean: BlobQueriesChallenge.pattern
+    module: BlobQueries.Solution
+    status: formalized
+  - source: lem:point
+    lean: BlobQueriesChallenge.four_point
+    module: BlobQueries.Solution
+    status: formalized
+  - source: cor:cf
+    lean: BlobQueriesChallenge.exact_table
+    module: BlobQueries.Solution
+    status: formalized
+  - source: lem:margin
+    lean: BlobQueriesChallenge.thresholdCF_quarter_margin
+    module: BlobQueries.Solution
+    status: formalized
+  - source: lem:margin
+    lean: BlobQueriesChallenge.cf_program_replay
+    module: BlobQueries.Solution
+    status: formalized
+  - source: lem:cap
+    lean: BlobQueriesChallenge.limitProgram_queries
+    module: BlobQueries.Solution
+    status: formalized
+  - source: lem:cap
+    lean: BlobQueriesChallenge.limitProgram_exact
+    module: BlobQueries.Solution
+    status: formalized
+  - source: lem:cap
+    lean: BlobQueriesChallenge.limitProgram_error_on_reference_trace
+    module: BlobQueries.Solution
+    status: formalized
+  - source: lem:cap
+    lean: BlobQueriesChallenge.guard_bounds
+    module: BlobQueries.Solution
+    status: formalized
+  - source: lem:cap
+    lean: BlobQueriesChallenge.guard_exact
+    module: BlobQueries.Solution
+    status: formalized
+  - source: lem:cap
+    lean: BlobQueriesChallenge.exactCF_tree
+    module: BlobQueries.Solution
+    status: formalized
+  - source: lem:tail
+    lean: BlobQueriesChallenge.bounded_average_two_sided
+    module: BlobQueries.Solution
+    status: formalized
+  - source: lem:tail
+    lean: BlobQueriesChallenge.cf_uniform_concentration
+    module: BlobQueries.Solution
+    status: formalized
+  - source: thm:generic
+    lean: BlobQueriesChallenge.cf_reconstruction_failure_bound
+    module: BlobQueries.Solution
+    status: formalized
+  - source: thm:generic
+    lean: BlobQueriesChallenge.cf_reconstruction_quadratic_failure_bound
+    module: BlobQueries.Solution
+    status: formalized
+  - source: thm:generic
+    lean: BlobQueriesChallenge.cf_capped_reconstruction_bound
+    module: BlobQueries.Solution
+    status: formalized
+  - source: thm:statistics
+    lean: BlobQueriesChallenge.sample_bound
+    module: BlobQueries.Solution
+    status: formalized
+  - source: thm:statistics
+    lean: BlobQueriesChallenge.empirical_tree
+    module: BlobQueries.Solution
+    status: formalized
+  - source: thm:statistics
+    lean: BlobQueriesChallenge.empirical_network
+    module: BlobQueries.Solution
+    status: formalized
+  - source: cor:consistent
+    lean: BlobQueriesChallenge.consistent
+    module: BlobQueries.Solution
+    status: formalized
+acknowledgements: Lean 4 and Mathlib

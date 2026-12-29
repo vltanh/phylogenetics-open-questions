@@ -1,0 +1,7 @@
+# Sources and related work
+
+- [Dagstuhl Report 19443](https://doi.org/10.4230/DagRep.9.10.134), edited by Bordewich, Dorn, Linz and Niedermeier, gives the question in §5.1, problem 8, p. 150. The working group in §4.3, pp. 148–149, explains the obstacles of unbounded input degree and tree count.
+- [Kelk and Scornavacca](https://arxiv.org/abs/1207.7034) discuss the unbounded case and possible parameterized hardness. [Van Iersel, Kelk and Scornavacca](https://arxiv.org/abs/1311.4045) use contraction display on equal leaf sets, justify binary output in Observation 1 and give the tree-count and degree kernels and XP algorithm in Theorems 1 through 3.
+- [Kelk and Scornavacca on softwired clusters](https://arxiv.org/abs/1108.3653), extended Lemma 7 and Theorem 3, provide the individual-cluster search used to obtain a marked host. Their total reticulation bound applies to the network as a whole.
+- [Aho, Sagiv, Szymanski and Ullman](https://doi.org/10.1137/0210030) give the rooted-triple algorithm BUILD. The component criterion uses its recursive cuts. [Courcelle](https://doi.org/10.1016/0890-5401(90)90043-H) and [Bodlaender](https://doi.org/10.1137/S0097539793251219) supply the bounded-treewidth tools in the running-time argument.
+- The [companion manuscript on overlapping leaf sets](https://github.com/vltanh/phylogenetics-open-questions/pull/620) uses compatible local trees for resolved inputs. The finite checks adapt its local BUILD, assembly and DAG enumeration routines.

@@ -1,0 +1,308 @@
+version: v0.4
+project:
+  name: Source selection and least-cut obstructions for maximum weight trace
+  description: On pairwise trace inputs the minimum-loss heuristic has no constant factor. Full order fails
+    on three rows even when each step may choose either direction. With immediate succession even arbitrary
+    choices restricted to sources can lose every cross edge on unit-weight instances with rows of length at
+    most three.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - cs.DS
+  - q-bio.QM
+  msc2020:
+  - 68R15
+  - 68W25
+  - 92D20
+sources:
+- title: Source selection and least-cut obstructions for maximum weight trace
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.tex
+  relationship: other
+  note: The proofs include exact attained optima, literal cut values, structural certificates, rank-based
+    walks from either end, a residual budget for bounded lookahead and a source restriction defined by frontier
+    connectivity and directed reachability.
+- title: The maximum weight trace problem in multiple sequence alignment
+  authors:
+  - John Kececioglu
+  id: doi:10.1007/BFb0029800
+  type: article
+  location: Combinatorial Pattern Matching, LNCS 684 (1993), 106–119
+  relationship: background
+  note: Pages 108–109 define traces. Sections 4.1 and 4.2 describe source selection and the cut rule. Section
+    6 poses the approximation question.
+  author_endorsement: not-contacted
+- title: Ein metaheuristischer Lösungsansatz für das Multiple Sequence Alignment Problem
+  authors:
+  - Janosch Fauster
+  type: other
+  location: https://ac.tuwien.ac.at/files/pub/fauster_03.pdf
+  relationship: background
+  note: Section 4.1, pp. 35–37, describes precedence to the right and contraction of future neighbors to a
+    sink.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: Partial for kececioglu1993.5. These counterexamples apply to the source policies and lookahead rules
+    in the paper. The question includes other simple variants. They give no inapproximability bound on the
+    optimum itself.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  question_status: Partial
+  result_status: Partial
+  compiled: true
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+automation:
+  methods:
+  - method: agent
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lean and Mathlib, declaration axiom audit, Comparator and independent tests.
+    prompting_notes: Compare rank assignments, literal cuts, source eligibility, reversal, residual windows,
+      budget and approximation inequalities.
+  notes: Challenge imports shared definitions. Solution imports the proof library.
+fidelity:
+  divergences: The three-row model uses explicit frontier components and column tables. The manuscript identifies
+    them with the source construction, assembles the spacer steps and relates the lookahead objective to the
+    budget hypotheses. The short-row model defines the source condition on actual exposed vertices. Mixed
+    extraction times relax the condition that an output must form a legal alignment. The manuscript explains
+    why a scan from either end satisfies this relaxation. Finite tests and literature interpretation are outside
+    Lean.
+review:
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: The library and Solution pass axiom and dependency audits. Comparator checks statements with the
+    Lean kernel, verified Con-Ron and NanoDa. The literal graph checker compares dynamic programming with
+    the exact optima and explores source, direction and planning choices.
+alignment:
+  namespace: TraceCutChallenge
+  statements:
+  - source: prop:structure
+    lean: TraceCutChallenge.structural_certificate
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: thm:opt
+    lean: TraceCutChallenge.score_upper_bound
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: thm:opt
+    lean: TraceCutChallenge.greedy_score
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: thm:opt
+    lean: TraceCutChallenge.left_witness_score
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: thm:opt
+    lean: TraceCutChallenge.right_witness_score
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: thm:opt
+    lean: TraceCutChallenge.optimum_exact
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: lem:cuts
+    lean: TraceCutChallenge.immediate_component_graph_empty
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: lem:cuts
+    lean: TraceCutChallenge.full_order_left_to_anchors
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: lem:cuts
+    lean: TraceCutChallenge.full_order_anchors_to_left
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: lem:cuts
+    lean: TraceCutChallenge.cut_left
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: lem:cuts
+    lean: TraceCutChallenge.cut_right
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: lem:cuts
+    lean: TraceCutChallenge.cut_bridge
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: lem:cuts
+    lean: TraceCutChallenge.cut_rightBridge
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: lem:cuts
+    lean: TraceCutChallenge.minimum_column_unique
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: lem:cuts
+    lean: TraceCutChallenge.choose_column_is_minimum
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: thm:policy
+    lean: TraceCutChallenge.burn_prefix_all_left
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: thm:policy
+    lean: TraceCutChallenge.anchor_minimum_unique
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: thm:policy
+    lean: TraceCutChallenge.greedy_certificate
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: cor:no-factor
+    lean: TraceCutChallenge.unit_total
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: cor:no-factor
+    lean: TraceCutChallenge.unit_optimum
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: cor:no-factor
+    lean: TraceCutChallenge.unit_greedy_score
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: cor:no-factor
+    lean: TraceCutChallenge.no_constant_factor
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: cor:no-factor
+    lean: TraceCutChallenge.unit_goods_small
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: cor:reverse
+    lean: TraceCutChallenge.forward_reverse_scores
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: cor:reverse
+    lean: TraceCutChallenge.no_constant_factor_bidirectional
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: cor:reverse
+    lean: TraceCutChallenge.reversed_weights_small
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: thm:walk
+    lean: TraceCutChallenge.canonical_step
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: thm:walk
+    lean: TraceCutChallenge.canonical_walk
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: thm:walk
+    lean: TraceCutChallenge.walk_separates
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: thm:walk
+    lean: TraceCutChallenge.walk_bound
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: thm:walk
+    lean: TraceCutChallenge.adaptive_anchor_cost
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: thm:walk
+    lean: TraceCutChallenge.adaptive_anchor_gap
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: thm:horizon
+    lean: TraceCutChallenge.horizon_candidate
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: thm:horizon
+    lean: TraceCutChallenge.horizon_bound
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: thm:horizon
+    lean: TraceCutChallenge.horizon_run
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: thm:horizon
+    lean: TraceCutChallenge.horizon_cost
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: thm:horizon
+    lean: TraceCutChallenge.horizon_gap
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: prop:pair
+    lean: TraceCutChallenge.grid_pairwise
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: prop:pair
+    lean: TraceCutChallenge.grid_reverse
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: thm:grid
+    lean: TraceCutChallenge.grid_pair_bound
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: thm:grid
+    lean: TraceCutChallenge.grid_totals
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: thm:grid
+    lean: TraceCutChallenge.schedule_scores
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: thm:grid
+    lean: TraceCutChallenge.alternative_scores
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: thm:grid
+    lean: TraceCutChallenge.grid_optimal
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: lem:source
+    lean: TraceCutChallenge.lead_unreachable
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: lem:source
+    lean: TraceCutChallenge.grid_sources
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: thm:source
+    lean: TraceCutChallenge.forced_prefix
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: thm:source
+    lean: TraceCutChallenge.forced_score
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: thm:source
+    lean: TraceCutChallenge.grid_attain
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: thm:source
+    lean: TraceCutChallenge.grid_cost
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: thm:flexible
+    lean: TraceCutChallenge.guard_barrier
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: thm:flexible
+    lean: TraceCutChallenge.adaptive_separation
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: thm:flexible
+    lean: TraceCutChallenge.adaptive_cost
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: cor:gap
+    lean: TraceCutChallenge.unity_gap
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: cor:gap
+    lean: TraceCutChallenge.fixed_size_gap
+    module: TraceCut.Solution
+    status: kernel-verified

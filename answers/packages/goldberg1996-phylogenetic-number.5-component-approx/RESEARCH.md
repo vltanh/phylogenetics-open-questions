@@ -1,0 +1,9 @@
+# Source and prior work
+
+Goldberg, Goldberg, Phillips, Sweedyk and Warnow ask for the component bound achievable in polynomial time when the input admits a perfect phylogeny. Their definitions allow ancestral labels and measure the maximum of the component counts across character-state classes. The statement is catalogued as `goldberg1996.5`. [Goldberg et al., pp. 112–114 and Section 7](https://doi.org/10.1016/S0166-218X(96)00060-1) · [Author copy](https://www.cs.ox.ac.uk/people/paul.goldberg/papers/ggpsw-dam.pdf)
+
+Cryan, Goldberg and Phillips optimize ancestral labels on a supplied tree. Goldberg et al. count changes across edges in Remark 2 and use an MST in Theorem 7 to test perfection with labels restricted to input vectors. The construction here chooses the terminal tree under simultaneous bounds for all state cuts. [Fixed-topology approximation](https://doi.org/10.1007/PL00008280) · [Goldberg et al., Sections 2 and 4](https://doi.org/10.1016/S0166-218X(96)00060-1)
+
+Kannan and Warnow give an exact tree construction with singly exponential dependence on the number of states. The logarithmic-arity regime gives polynomial time for each fixed tolerance. The compact LP uses per-root orientation variables, and the rounding uses swap concavity and the scalar upper-tail pessimistic estimator. [Kannan and Warnow](https://doi.org/10.1137/S0097539794279067) · [Fernández-Baca and Lagergren, Section 3 and Figure 2](https://doi.org/10.1137/S0097539799350839) · [Martin](https://doi.org/10.1016/0167-6377(91)90028-N) · [Harvey and Olver, Theorem 3.2 and Section 3.2](https://arxiv.org/abs/1307.2274)
+
+Lean proves the finite shortcut, the numerical consequence of a quotient and doubled traversal, and the scalar rounding inequalities. The unrestricted topology and runtime arguments are in the manuscript. Independent checks reconstruct components by connectivity and verify exact rational swap endpoints against all terminal subset constraints.
