@@ -1,17 +1,17 @@
-# yaml-language-server: $schema=../../../checks/formalization-v0.4.schema.json
 version: v0.4
 project:
-  name: A sparse hybrid of clade frequencies and clade invariants
-  description: 'Partial progress on allman2011-clades.5: exact sparse evaluation of the original clade invariants,
-    conservative hybrid inference, finite-error recovery, concrete tree-score identities, and finite moment
-    calibration. Original STAR already established consistent inference from clade frequencies. The contribution
-    is a sparse implementation of the proposed hybrid and its explicit error contract, not a first-existence
-    claim or typical-data superiority.'
+  name: When does a sparse clade hybrid outperform greedy consensus?
+  description: A sparse hybrid of clade frequencies and clade invariants. Under the multispecies coalescent
+    the hybrid is consistent on every binary species tree with positive internal lengths. For n ≥ 4 it has higher
+    average exact recovery than greedy consensus for all sufficiently large finite samples under any full-support
+    law, including laws with atoms.
   authors:
   - The-Anh Vu-Le
   license: Apache-2.0
   responsible_maintainers:
   - The-Anh Vu-Le
+repository:
+  role: substantive-development
 classification:
   arxiv:
   - q-bio.PE
@@ -21,14 +21,14 @@ classification:
   - 62F12
   - 68W05
 sources:
-- title: A sparse hybrid of clade frequencies and clade invariants
+- title: When does a sparse clade hybrid outperform greedy consensus?
   authors:
   - The-Anh Vu-Le
   type: original-proof
-  location: ../../../docs/paper.pdf
+  location: docs/paper.tex
   relationship: other
-  note: The mathematical answer remains Partial; the 33-target formal core has passed the pinned build, target
-    audits, NanoDa and Lean.
+  note: Sparse evaluation, invariant aggregation to STAR, quantitative separation, uniform error bounds, greedy
+    decisions and prior-averaged exact topology accuracy.
 - title: Determining species tree topologies from clade probabilities under the coalescent
   authors:
   - Elizabeth S. Allman
@@ -38,8 +38,9 @@ sources:
   type: article
   location: Journal of Theoretical Biology 289 (2011), 96-106
   relationship: background
-  note: Theorems 6 and 11 provide invariance and generic converse; the high-frequency theorem and hybrid proposal
-    are credited background.
+  note: Corollary 4 and Theorem 6 give the frequency threshold and invariants. Section 7 proposes the hybrid
+    and Table A1 gives quartet probabilities. Polynomial dependence on survivals supplies a null-set argument
+    for greedy ties.
   author_endorsement: not-contacted
 - title: Species tree inference by the STAR method and its generalizations
   authors:
@@ -50,92 +51,848 @@ sources:
   type: article
   location: Journal of Computational Biology 20 (2013), 50-61
   relationship: background
-  note: Already answers existence of statistically consistent inference based on clade frequencies.
+  note: Theorem 3.2 gives strict STAR fit on positive-length binary species trees. Proposition 5.1 expresses
+    the mean ordinary STAR distance through clade probabilities.
   author_endorsement: not-contacted
+- title: Properties of consensus methods for inferring species trees from gene trees
+  authors:
+  - James H. Degnan
+  - Michael DeGiorgio
+  - David Bryant
+  - Noah A. Rosenberg
+  id: doi:10.1093/sysbio/syp008
+  type: article
+  location: Systematic Biology 58 (2009), 35–54
+  relationship: background
+  note: Inconsistency of greedy consensus under the multispecies coalescent.
 related_formalizations: []
 status:
-  scope: All 33 unchanged original targets pass the pinned build, target axiom audits and Lean, NanoDa and
-    verified Con-Ron; the whole-library audit checks 208 declarations. All 22 explicit definitions and three
-    CladeTree projections are copied literally and statically synchronized. They are fixed definitions, not
-    Comparator definition holes. The standalone Solution replays all four canonical modules. The full MSC and
-    independent-sampling interpretation remain explicit paper-level bridges.
+  scope: Answer to allman2011-clades.5 with typical data interpreted by average exact topology accuracy. For
+    rooted binary MSC trees with positive finite internal lengths, one lineage per species and independent correctly
+    observed gene trees, the hybrid is consistent everywhere and uniformly for lengths bounded away from zero
+    at fixed n. For n ≥ 4, every full-support law gives strictly higher average accuracy than greedy consensus
+    for all sufficiently large finite samples. The lower limit of the strict win probability is at least the
+    greedy anomaly mass γ. Under almost sure regularity the win probability tends to γ and at γ = 1/2 the finite
+    sign is undetermined by this limit. No strict majority holds uniformly.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
   - propext
-  - Classical.choice
   - Quot.sound
+  - Classical.choice
+  axiom_audit_status: The project declaration audit accepts only the listed axioms. Lean, verified Con-Ron and
+    NanoDa accept the solution exports.
+  main_results:
+  - declaration: SparseCladesChallenge.source_term_iff
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: &id001 []
+  - declaration: SparseCladesChallenge.coefficient_abs_le_one
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.grouped_identity
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.support_reduction
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.missing_bucket_zero
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.pass_iff_sparse
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.invariant_sub
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.invariant_error_bound
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.bucket_count_bound
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.coordinate_update_bound
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.empirical_score
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.tree_score_bound
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.range_bound_iff
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.sharp_single_clade
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.profile_support_bound
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.compatible_symm
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.conflict_filter_laminar
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.conflict_filter_eq
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.hybrid_laminar
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.anchors_retained
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.threshold_sound
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.positive_observed
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.zero_passes
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.gap_rejects
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.preliminary_exact
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.hybrid_exact
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.pass_support_iff
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.hybrid_support_eq
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.simultaneous_second_moment_bound
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.sum_second_moment_identity
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.uncorrelated_sum_bound
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.uncorrelated_average_bound
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.simultaneous_budget_bound
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.mean_star
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.context_card
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.aggregate_bucket
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.aggregate_invariant
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.residual_lower
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.crossing_triple
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.star_separation
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.star_characterization
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.star_signal
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.tree_pair_gap
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.early_margin
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.branch_signal
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.uniform_consistency
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.uniform_bound
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.scan_greedy
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.anomaly_failure
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.protected_exact
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.side_stable
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.l1_coordinate
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.hybrid_recovery
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.joint_recovery
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.signal_eventually
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.untied_regular
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.regular_eventually
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.sample_nonneg
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.sample_unit
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.independent_product
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.centered_cross
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.total_frequency
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.frequency_variance
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.table_second_moment
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.rate_range
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.finite_hybrid
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.finite_comparison
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.independent_limit
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.star_consistency
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.comparison_limit
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.average_range
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.mixture_consistency
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.star_average
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.anomaly_floor
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.mixture_gain
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.mixture_improvement
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.integrated_limit
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.predictive_comparison
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.strict_improvement
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.majority_criterion
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.rational_schedule
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.quartet_gap
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.only_conflict
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.embedded_anomaly
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.zone_lower_bound
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.average_bound
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  - declaration: SparseCladesChallenge.finite_improvement
+    file: palomar/SparseClades/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SparseClades/comparator.json
+    literature_dependencies: *id001
+  question_status: Claimed
+  result_status: Claimed
+  compiled: true
 automation:
   methods:
   - method: agent
-    models:
-    - GPT-6 Astra Pro
-    framework: OpenAI Codex
-    tool_setup: Parallel research agent; primary-paper and repository audit, exact Python checks, source-level
-      Lean review.
-    prompting_notes: Investigate untouched theoretical Other summary methods questions and prepare one question
-      per PR.
-  notes: Lean, NanoDa and verified Con-Ron accepted all 33 original targets.
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lake dependencies, declaration audit, Comparator with Lean, NanoDa and verified Con-Ron,
+      proof dependency comparison and exact sampling checks.
+    prompting_notes: Separate sparse support from population frequencies. Check greedy decisions for arbitrary
+      ties and distinguish average gain from strict wins on a majority of samples.
+  notes: Challenge imports definition modules. Solution imports the proof library.
 fidelity:
-  divergences: The six numbered mathematical results have matching source statements. The published MSC model
-    theorems are explicit hypotheses of recovery, not mechanized continuous-time constructions. The standard
-    independent sampling interpretation, fixed-test-family count, Hoeffding and asymptotic consistency application
-    are not mechanized. The resource theorem counts coordinate additions; full Python refinement and machine
-    cost are outside scope. Exact MSC examples are checked separately in Python.
+  divergences: Lean uses finite clade families and literal product sampling. Hybrid consistency uses strict
+    STAR fit and clade hypotheses. Exact joint limits require almost sure regularity, while the lower bound
+    uses measurable mixtures allowing unresolved ties. The MSC identities, coalescent rates and exchangeability,
+    the polynomial null-set argument for greedy ties and the embedded quartet coupling are mathematical inputs
+    on paper. The Python implementation, numerical examples and dictionary costs are outside Lean.
 review:
-  status: source reviewed and kernel verified
-  notes: Lean, NanoDa and verified Con-Ron accepted all 33 original targets. The independent exact reference
-    checks passed.
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: Numbered results and proof dependencies correspond to Lean targets. Independent checks compare literal
+    subset sums, STAR distances from vertex depths, branch bounds, strict hybrid separation at greedy ties,
+    exact sample moments and finite gains on quartet laws.
 alignment:
   namespace: SparseCladesChallenge
   statements:
-  - source: 'Theorem 1: original subset terms and sparse buckets'
+  - source: thm:sparse
     lean: SparseCladesChallenge.source_term_iff
     module: SparseClades.Solution
-    status: proved
-    note: Complete source proof, compiled and accepted by Lean, NanoDa and verified Con-Ron.
-  - source: 'Theorem 1: grouped evaluation'
+    status: formalized
+  - source: lem:error
+    lean: SparseCladesChallenge.coefficient_abs_le_one
+    module: SparseClades.Solution
+    status: formalized
+  - source: thm:sparse
     lean: SparseCladesChallenge.grouped_identity
     module: SparseClades.Solution
-    status: proved
-  - source: 'Theorem 1: sparse checks cover all admissible invariants'
+    status: formalized
+  - source: thm:sparse
+    lean: SparseCladesChallenge.support_reduction
+    module: SparseClades.Solution
+    status: formalized
+  - source: thm:sparse
+    lean: SparseCladesChallenge.missing_bucket_zero
+    module: SparseClades.Solution
+    status: formalized
+  - source: thm:sparse
     lean: SparseCladesChallenge.pass_iff_sparse
     module: SparseClades.Solution
-    status: proved
-  - source: 'Theorem 1: coordinate ranges'
-    lean: SparseCladesChallenge.range_bound_iff
+    status: formalized
+  - source: lem:error
+    lean: SparseCladesChallenge.invariant_sub
     module: SparseClades.Solution
-    status: proved
-  - source: 'Theorem 1: update count'
-    lean: SparseCladesChallenge.coordinate_update_bound
-    module: SparseClades.Solution
-    status: proved
-  - source: 'Lemma 2: perturbation'
+    status: formalized
+  - source: lem:error
     lean: SparseCladesChallenge.invariant_error_bound
     module: SparseClades.Solution
-    status: proved
-  - source: 'Lemma 2: actual tree scores'
+    status: formalized
+  - source: thm:sparse
+    lean: SparseCladesChallenge.bucket_count_bound
+    module: SparseClades.Solution
+    status: formalized
+  - source: thm:sparse
+    lean: SparseCladesChallenge.coordinate_update_bound
+    module: SparseClades.Solution
+    status: formalized
+  - source: lem:error
     lean: SparseCladesChallenge.empirical_score
     module: SparseClades.Solution
-    status: proved
-  - source: 'Theorem 3: hierarchy and anchor retention'
+    status: formalized
+  - source: lem:error
+    lean: SparseCladesChallenge.tree_score_bound
+    module: SparseClades.Solution
+    status: formalized
+  - source: thm:sparse
+    lean: SparseCladesChallenge.range_bound_iff
+    module: SparseClades.Solution
+    status: formalized
+  - source: lem:error
+    lean: SparseCladesChallenge.sharp_single_clade
+    module: SparseClades.Solution
+    status: formalized
+  - source: thm:sparse
+    lean: SparseCladesChallenge.profile_support_bound
+    module: SparseClades.Solution
+    status: formalized
+  - source: thm:hierarchy
+    lean: SparseCladesChallenge.compatible_symm
+    module: SparseClades.Solution
+    status: formalized
+  - source: thm:hierarchy
+    lean: SparseCladesChallenge.conflict_filter_laminar
+    module: SparseClades.Solution
+    status: formalized
+  - source: thm:hierarchy
+    lean: SparseCladesChallenge.conflict_filter_eq
+    module: SparseClades.Solution
+    status: formalized
+  - source: thm:hierarchy
+    lean: SparseCladesChallenge.hybrid_laminar
+    module: SparseClades.Solution
+    status: formalized
+  - source: thm:hierarchy
     lean: SparseCladesChallenge.anchors_retained
     module: SparseClades.Solution
-    status: proved
-  - source: 'Theorem 4: exact recovery'
+    status: formalized
+  - source: thm:recovery
+    lean: SparseCladesChallenge.threshold_sound
+    module: SparseClades.Solution
+    status: formalized
+  - source: thm:recovery
+    lean: SparseCladesChallenge.positive_observed
+    module: SparseClades.Solution
+    status: formalized
+  - source: thm:recovery
+    lean: SparseCladesChallenge.zero_passes
+    module: SparseClades.Solution
+    status: formalized
+  - source: thm:recovery
+    lean: SparseCladesChallenge.gap_rejects
+    module: SparseClades.Solution
+    status: formalized
+  - source: thm:recovery
+    lean: SparseCladesChallenge.preliminary_exact
+    module: SparseClades.Solution
+    status: formalized
+  - source: thm:recovery
     lean: SparseCladesChallenge.hybrid_exact
     module: SparseClades.Solution
-    status: proved
-  - source: 'Theorem 4: sparse execution agrees with the dense estimator'
+    status: formalized
+  - source: cor:support
+    lean: SparseCladesChallenge.pass_support_iff
+    module: SparseClades.Solution
+    status: formalized
+  - source: cor:support
     lean: SparseCladesChallenge.hybrid_support_eq
     module: SparseClades.Solution
-    status: proved
-  - source: 'Theorem 5: finite weighted calibration'
-    lean: SparseCladesChallenge.simultaneous_budget_bound
+    status: formalized
+  - source: thm:moment
+    lean: SparseCladesChallenge.simultaneous_second_moment_bound
     module: SparseClades.Solution
-    status: proved
-  - source: 'Theorem 6: averaging uncorrelated locus scores'
+    status: formalized
+  - source: thm:average
+    lean: SparseCladesChallenge.sum_second_moment_identity
+    module: SparseClades.Solution
+    status: formalized
+  - source: thm:average
+    lean: SparseCladesChallenge.uncorrelated_sum_bound
+    module: SparseClades.Solution
+    status: formalized
+  - source: thm:average
     lean: SparseCladesChallenge.uncorrelated_average_bound
     module: SparseClades.Solution
-    status: proved
-acknowledgements: Lean 4, Mathlib, and the primary source authors.
+    status: formalized
+  - source: thm:moment
+    lean: SparseCladesChallenge.simultaneous_budget_bound
+    module: SparseClades.Solution
+    status: formalized
+  - source: lem:star
+    lean: SparseCladesChallenge.mean_star
+    module: SparseClades.Solution
+    status: formalized
+  - source: lem:aggregate
+    lean: SparseCladesChallenge.context_card
+    module: SparseClades.Solution
+    status: formalized
+  - source: lem:aggregate
+    lean: SparseCladesChallenge.aggregate_bucket
+    module: SparseClades.Solution
+    status: formalized
+  - source: lem:aggregate
+    lean: SparseCladesChallenge.aggregate_invariant
+    module: SparseClades.Solution
+    status: formalized
+  - source: lem:aggregate
+    lean: SparseCladesChallenge.residual_lower
+    module: SparseClades.Solution
+    status: formalized
+  - source: thm:separation
+    lean: SparseCladesChallenge.crossing_triple
+    module: SparseClades.Solution
+    status: formalized
+  - source: thm:separation
+    lean: SparseCladesChallenge.star_separation
+    module: SparseClades.Solution
+    status: formalized
+  - source: thm:separation
+    lean: SparseCladesChallenge.star_characterization
+    module: SparseClades.Solution
+    status: formalized
+  - source: thm:separation
+    lean: SparseCladesChallenge.star_signal
+    module: SparseClades.Solution
+    status: formalized
+  - source: lem:early
+    lean: SparseCladesChallenge.tree_pair_gap
+    module: SparseClades.Solution
+    status: formalized
+  - source: lem:early
+    lean: SparseCladesChallenge.early_margin
+    module: SparseClades.Solution
+    status: formalized
+  - source: thm:floor
+    lean: SparseCladesChallenge.branch_signal
+    module: SparseClades.Solution
+    status: formalized
+  - source: thm:uniform
+    lean: SparseCladesChallenge.uniform_consistency
+    module: SparseClades.Solution
+    status: formalized
+  - source: thm:uniform
+    lean: SparseCladesChallenge.uniform_bound
+    module: SparseClades.Solution
+    status: formalized
+  - source: lem:greedy
+    lean: SparseCladesChallenge.scan_greedy
+    module: SparseClades.Solution
+    status: formalized
+  - source: thm:side
+    lean: SparseCladesChallenge.anomaly_failure
+    module: SparseClades.Solution
+    status: formalized
+  - source: thm:side
+    lean: SparseCladesChallenge.protected_exact
+    module: SparseClades.Solution
+    status: formalized
+  - source: thm:side
+    lean: SparseCladesChallenge.side_stable
+    module: SparseClades.Solution
+    status: formalized
+  - source: lem:joint
+    lean: SparseCladesChallenge.l1_coordinate
+    module: SparseClades.Solution
+    status: formalized
+  - source: lem:joint
+    lean: SparseCladesChallenge.hybrid_recovery
+    module: SparseClades.Solution
+    status: formalized
+  - source: lem:joint
+    lean: SparseCladesChallenge.joint_recovery
+    module: SparseClades.Solution
+    status: formalized
+  - source: lem:regular
+    lean: SparseCladesChallenge.signal_eventually
+    module: SparseClades.Solution
+    status: formalized
+  - source: lem:regular
+    lean: SparseCladesChallenge.untied_regular
+    module: SparseClades.Solution
+    status: formalized
+  - source: lem:regular
+    lean: SparseCladesChallenge.regular_eventually
+    module: SparseClades.Solution
+    status: formalized
+  - source: lem:product
+    lean: SparseCladesChallenge.sample_nonneg
+    module: SparseClades.Solution
+    status: formalized
+  - source: lem:product
+    lean: SparseCladesChallenge.sample_unit
+    module: SparseClades.Solution
+    status: formalized
+  - source: lem:product
+    lean: SparseCladesChallenge.independent_product
+    module: SparseClades.Solution
+    status: formalized
+  - source: lem:product
+    lean: SparseCladesChallenge.centered_cross
+    module: SparseClades.Solution
+    status: formalized
+  - source: thm:table
+    lean: SparseCladesChallenge.total_frequency
+    module: SparseClades.Solution
+    status: formalized
+  - source: thm:table
+    lean: SparseCladesChallenge.frequency_variance
+    module: SparseClades.Solution
+    status: formalized
+  - source: thm:table
+    lean: SparseCladesChallenge.table_second_moment
+    module: SparseClades.Solution
+    status: formalized
+  - source: thm:finite
+    lean: SparseCladesChallenge.rate_range
+    module: SparseClades.Solution
+    status: formalized
+  - source: thm:finite
+    lean: SparseCladesChallenge.finite_hybrid
+    module: SparseClades.Solution
+    status: formalized
+  - source: thm:finite
+    lean: SparseCladesChallenge.finite_comparison
+    module: SparseClades.Solution
+    status: formalized
+  - source: thm:limit
+    lean: SparseCladesChallenge.independent_limit
+    module: SparseClades.Solution
+    status: formalized
+  - source: thm:limit
+    lean: SparseCladesChallenge.star_consistency
+    module: SparseClades.Solution
+    status: formalized
+  - source: thm:limit
+    lean: SparseCladesChallenge.comparison_limit
+    module: SparseClades.Solution
+    status: formalized
+  - source: thm:mix
+    lean: SparseCladesChallenge.average_range
+    module: SparseClades.Solution
+    status: formalized
+  - source: thm:mix
+    lean: SparseCladesChallenge.mixture_consistency
+    module: SparseClades.Solution
+    status: formalized
+  - source: thm:mix
+    lean: SparseCladesChallenge.star_average
+    module: SparseClades.Solution
+    status: formalized
+  - source: thm:mass
+    lean: SparseCladesChallenge.anomaly_floor
+    module: SparseClades.Solution
+    status: formalized
+  - source: thm:mass
+    lean: SparseCladesChallenge.mixture_gain
+    module: SparseClades.Solution
+    status: formalized
+  - source: thm:mass
+    lean: SparseCladesChallenge.mixture_improvement
+    module: SparseClades.Solution
+    status: formalized
+  - source: thm:prior
+    lean: SparseCladesChallenge.integrated_limit
+    module: SparseClades.Solution
+    status: formalized
+  - source: thm:prior
+    lean: SparseCladesChallenge.predictive_comparison
+    module: SparseClades.Solution
+    status: formalized
+  - source: thm:prior
+    lean: SparseCladesChallenge.strict_improvement
+    module: SparseClades.Solution
+    status: formalized
+  - source: thm:prior
+    lean: SparseCladesChallenge.majority_criterion
+    module: SparseClades.Solution
+    status: formalized
+  - source: cor:schedule
+    lean: SparseCladesChallenge.rational_schedule
+    module: SparseClades.Solution
+    status: formalized
+  - source: lem:quartet
+    lean: SparseCladesChallenge.quartet_gap
+    module: SparseClades.Solution
+    status: formalized
+  - source: lem:quartet
+    lean: SparseCladesChallenge.only_conflict
+    module: SparseClades.Solution
+    status: formalized
+  - source: lem:quartet
+    lean: SparseCladesChallenge.embedded_anomaly
+    module: SparseClades.Solution
+    status: formalized
+  - source: cor:positive
+    lean: SparseCladesChallenge.zone_lower_bound
+    module: SparseClades.Solution
+    status: formalized
+  - source: thm:predictive
+    lean: SparseCladesChallenge.average_bound
+    module: SparseClades.Solution
+    status: formalized
+  - source: thm:predictive
+    lean: SparseCladesChallenge.finite_improvement
+    module: SparseClades.Solution
+    status: formalized
+  verification_status: Lean verified
+acknowledgements: Lean 4 and Mathlib.
