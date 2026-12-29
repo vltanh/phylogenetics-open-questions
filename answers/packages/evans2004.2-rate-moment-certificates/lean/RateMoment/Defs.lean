@@ -1,16 +1,21 @@
-import Mathlib
+module
 
-/-! Canonical definitions for the finite-rate, single-correlation problem.
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
 
-The rate law has arbitrary finite support, nonnegative rates, and mean one.  The
-mean normalization fixes the otherwise confounded scale of rate and time.  Nothing
-in these definitions assumes a Laplace envelope or an identifiability conclusion.
--/
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators
 
--- BEGIN SHARED DEFINITIONS
 namespace RateMoment
 
 structure RateLaw (ι : Type*) [Fintype ι] where
@@ -31,14 +36,14 @@ def correlation (μ : RateLaw ι) (t : ℝ) : ℝ :=
 def tiltedSlope (μ : RateLaw ι) (t : ℝ) : ℝ :=
   ∑ i, μ.weight i * μ.rate i * Real.exp (-t * μ.rate i)
 
-/-- Zero-weight categories do not count as part of the support. -/
+/-- Every active category has a positive rate. -/
 def Positive (μ : RateLaw ι) : Prop :=
   ∀ i, 0 < μ.weight i → 0 < μ.rate i
 
 def upperEnvelope (M t : ℝ) : ℝ :=
   1 - 1 / M + Real.exp (-M * t) / M
 
-/-- A finite rate law of any number of categories can realize this correlation. -/
+/-- Feasibility with a nonnegative finite rate law. -/
 def Attainable (M t c : ℝ) : Prop :=
   0 ≤ t ∧ ∃ (n : ℕ) (μ : RateLaw (Fin n)),
     secondMoment μ ≤ M ∧ correlation μ t = c
@@ -57,4 +62,3 @@ def sameProbability (μ : RateLaw ι) (t : ℝ) : ℝ := (1 + correlation μ t) 
 def differentProbability (μ : RateLaw ι) (t : ℝ) : ℝ := (1 - correlation μ t) / 2
 
 end RateMoment
--- END SHARED DEFINITIONS
