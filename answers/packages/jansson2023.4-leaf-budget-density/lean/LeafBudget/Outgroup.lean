@@ -1,5 +1,8 @@
-import LeafBudget.Main
+module
 
+public import LeafBudget.Main
+
+@[expose] public section
 namespace LeafBudget
 
 theorem mem_lift_succ (V : Finset ℕ) (v : ℕ) : v + 1 ∈ lift V ↔ v ∈ V := by
@@ -18,7 +21,7 @@ theorem pair_proper {p : ℕ × ℕ} (hp : p.1 ≠ p.2) : Proper (PairTriplet p)
 theorem pair_support_lift (p : ℕ × ℕ) (V : Finset ℕ) :
     support (PairTriplet p) ⊆ lift V ↔ p.1 ∈ V ∧ p.2 ∈ V := by
   simp [support, PairTriplet, Finset.insert_subset_iff,
-    Finset.singleton_subset_iff, mem_lift_succ, lift]
+    Finset.singleton_subset_iff, lift]
 
 theorem outgroup_mass (E : Finset (ℕ × ℕ)) (w : (ℕ × ℕ) → ℚ)
     (V : Finset ℕ) : mass E PairTriplet w (lift V) = edgeMass E w V := by

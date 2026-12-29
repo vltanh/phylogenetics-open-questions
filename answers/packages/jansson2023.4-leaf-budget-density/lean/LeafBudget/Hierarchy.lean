@@ -1,5 +1,8 @@
-import LeafBudget.Defs
+module
 
+public import LeafBudget.Defs
+
+@[expose] public section
 namespace LeafBudget
 
 theorem restriction_tree {U S : Finset ℕ} {H : Finset (Finset ℕ)}

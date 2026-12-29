@@ -8,31 +8,28 @@
 \newtheorem{corollary}[theorem]{Corollary}
 \newcommand{\OPT}{\operatorname{OPT}}
 \newcommand{\supp}{\operatorname{supp}}
-\title{Leaf-budget triplet optimization on compatible inputs\\
-is densest subhypergraph selection}
+\title{Optimal rooted triplet trees with a leaf budget}
 \author{The-Anh Vu-Le}
-\date{29 November 2026}
+\date{}
 \begin{document}
 \maketitle
 
 \begin{abstract}
-Jansson, Mampentzidis and Sandhya ask for a tree on a prescribed number of
-leaves that displays as many input rooted triplets as possible. We characterize
-the entire compatible-input case: for every retained taxon set, its optimum is
-exactly the weight of input triplets supported on that set. Conversely, every
-nonnegative weighted 3-uniform hypergraph is realized by distinct triplets
-displayed by one explicitly supplied caterpillar. These transformations preserve
-each subset's value, the leaf budget, and approximation guarantees. The
-compatible-input problem is therefore exactly weighted densest
-$k$-subhypergraph selection. A more restrictive common-outgroup construction is
-exactly densest $k$-subgraph, with budget $k+1$, even with a height-two
-compatibility witness. Consequently the decision problem is NP-complete and
-W[1]-hard in the leaf budget. These are scoped reductions, not a new solution
-to densest-subgraph approximation or to unrestricted triplet optimization.
-
+Given weighted rooted triplets, choose exactly $k$ labels and a tree on
+them maximizing the displayed weight. We give an exact algorithm for
+arbitrary input, including incompatible observations. On a tree
+decomposition of the graph of co-occurring labels it suffices to remember
+the retained labels in a bag, their restricted hierarchy, and a leaf
+count. The algorithm is fixed-parameter tractable in the width.
+A second algorithm enumerates binary root splits on subsets of size at
+most $k$. Compatible inputs encode densest $k$-subhypergraph exactly,
+and even a single common outgroup gives W[1]-hardness in $k$.
+For conflicting observations a support approximation loses at most a
+factor of three in conversion to a tree.
 \end{abstract}
 
-\section{Problem, scope, and prior work}
+\section{Choosing the leaf set}
+
 
 Write $ab\mid c$ for the rooted triplet with cherry $\{a,b\}$ and outgroup $c$.
 Its support is $\{a,b,c\}$. Let $X$ be a finite taxon set, let $R$ be a finite
@@ -50,28 +47,15 @@ No bound is imposed on the number of internal vertices.
 
 A compatible input has a tree $T_0$ on $X$ displaying every triplet in $R$.
 Such a witness can be supplied or found by classical BUILD \cite{Aho}.
-We use the standard finite hierarchy representation of rooted trees:
+We use the standard finite hierarchy representation of rooted trees. In this representation
 the nonempty clusters include $X$ and every singleton, and any two clusters
 are nested or disjoint. A triplet $ab\mid c$ on the leaf set is displayed
-exactly when some cluster contains $a,b$ and excludes $c$. This representation
-is also the definition of a tree in the Lean library; the usual graph/hierarchy
-correspondence is background.
+exactly when some cluster contains $a,b$ and excludes $c$. The formalization uses these hierarchies directly.
 
 The densest $k$-subhypergraph problem chooses $k$ vertices maximizing the
 weight of hyperedges contained in them. Its 3-uniform version was studied by
 Chlamt\'a\v{c} et al.\ \cite{CDKKR}. The graph case is densest $k$-subgraph
-\cite{BGLMP}. We do not claim these problems, their algorithms, or their
-hardness results as new. Our contribution is the exact correspondence with
-the leaf-budget question, including a supplied simple compatibility witness
-and recovery of feasible solutions in both directions.
-
-The repository audit covered the 77 theoretical questions in the supertree
-family, every fetched branch, and 286 pull requests. Existing work on
-$q$-MAXRTC bounds the number of \emph{internal vertices}; this note instead
-bounds the number of \emph{retained taxa}. No prior approach to this exact
-catalogue question was found. The literature search included the original
-2019/2023 source, its MAXRTC references, and densest-subhypergraph work.
-The absence of a located result is not a publication-priority certification.
+\cite{BGLMP}. Our leaf budget is independent of the internal-vertex budget in $q$-MAXRTC~\cite{JMS}.
 
 \section{Exact objective on every retained subset}
 
@@ -95,10 +79,9 @@ Intersections remain nested or disjoint. The intersection of $X$ with $S$
 is $S$, and the original singleton for each element of $S$ survives.
 If a witnessing cluster contains the ingroup pair and excludes the outgroup,
 its intersection retains these properties. Conversely a witnessing
-intersection comes from an original cluster; because the outgroup belongs
+intersection comes from an original cluster. Because the outgroup belongs
 to $S$, its exclusion from the intersection implies exclusion from the
 original cluster.
-
 \end{proof}
 
 \begin{theorem}[Compatible-input identity]\label{thm:identity}
@@ -122,12 +105,7 @@ support is contained in $S$, so the upper bound is attained. Maximizing
 over $k$-subsets proves the second identity. The construction preserves
 the selected set and its score, so it preserves relative approximation
 guarantees too.
-
 \end{proof}
-
-This is stronger than a one-way hardness reduction. The choices of topology
-and of taxa separate exactly on compatible input, but the taxon choice
-can still encode an unrestricted hypergraph problem.
 
 \section{Every 3-uniform hypergraph occurs}
 
@@ -138,7 +116,7 @@ the triplet $bc\mid a$, with the same weight. All resulting triplets are
 displayed by one explicitly supplied rooted caterpillar. For every
 $S\subseteq X$, their induced-support weight is exactly the hyperedge weight
 contained in $S$. The transformation preserves $|X|$, $k$, the number of
-hyperedges, and all weights; distinct hyperedges give distinct triplets.
+hyperedges, and all weights. Distinct hyperedges give distinct triplets.
 
 Conversely, replacing compatible triplets by their supports, adding weights
 when supports repeat, preserves every $k$-subset's optimal score. Thus
@@ -149,34 +127,23 @@ preserve optimum values and approximation factors.
 
 \begin{proof}
 Use the hierarchy containing $X$, every singleton, and every nonempty suffix
-$\{x\in X:j\leq x\}$ for $j\in X$. Suffixes are nested, so this is a tree;
-its proper nonsingleton clusters form a chain, giving a caterpillar.
+$\{x\in X:j\leq x\}$ for $j\in X$. Suffixes are nested, so this is a tree.
+Its proper nonsingleton clusters form a chain, giving a caterpillar.
 For $a<b<c$, the suffix starting at $b$ contains $b,c$ and excludes $a$.
 The support of $bc\mid a$ is precisely $\{a,b,c\}$, proving the subset-by-subset
-identity. Distinct supports imply distinct triplets. The converse follows
-from Theorem \ref{thm:identity}. Sorting the labels in each hyperedge and
-forming the suffix tree are polynomial operations; no optimization is
-performed in either transformation.
-
+identity. Distinct supports imply distinct triplets. Sorting each support and forming the suffix tree take polynomial time. For the converse, a common witness attains the support bound on every retained set by restriction.
 \end{proof}
 
-The statement covers arbitrary taxon counts and arbitrary leaf budgets.
-The compatible inputs can be sparse subsets of a tree's displayed triplets;
-requiring \emph{all} displayed triplets would be a different restriction.
-For the original convention $X=\bigcup_{r\in R}\supp(r)$, take hypergraphs
-without isolated vertices. Isolated vertices in an explicitly supplied
-ambient universe are harmless: if fewer than $k$ active vertices remain,
-all hyperedges can be retained; otherwise an optimum can avoid isolated
-vertices.
 
-As a credited consequence, the published 3-uniform approximation algorithm
-of \cite{CDKKR} gives its $O(n^{\,4(4-\sqrt3)/13+\varepsilon})$ guarantee for
-the unweighted compatible-input problem. This cites an available bound,
-not a claim that it is the best current bound. Future improvements in
-either problem transfer with the same factor.
+If the taxon set is required to be the union of the supports, use
+hypergraphs without isolates. In an explicitly supplied universe isolated
+vertices can fill the budget when fewer than $k$ vertices occur. Otherwise
+replacing an isolate by an unused active vertex never decreases a
+nonnegative objective.
+
+
 
 \section{Hardness with a common outgroup}
-
 \begin{theorem}[Graph reduction]\label{thm:graph}
 Let $G=(V,E)$ be a simple graph with nonnegative edge weights and introduce
 a new taxon $z$. Form
@@ -204,11 +171,10 @@ sets are nonempty, so the equality also covers an optimum of zero.
 For $b>0$, a feasible positive-score tree must contain $z$, leaving
 exactly $k$ graph vertices. The witness restricted to any such choice
 gives the reverse construction.
-
 \end{proof}
 
 \paragraph{Complexity consequences.}
-The decision problem is in NP: a binary refinement on at most $|X|$ leaves
+The decision problem is in NP. A binary refinement on at most $|X|$ leaves
 is a polynomial certificate and all triplets can be checked directly.
 The graph reduction is polynomial and increases the budget by one.
 For unit weights, a $k$-vertex graph has $\binom{k}{2}$ edges precisely when
@@ -220,77 +186,261 @@ triplets with the supplied height-two witness, and with no isolated source
 vertices after preprocessing. The cases $k<2$ are trivial and are unnecessary
 for the hardness reduction.
 
-No constant-factor inapproximability under $P\neq NP$ is asserted.
-For any positive relative approximation guarantee on positive-optimum
-instances, deleting $z$ preserves the guarantee in the graph reduction.
-If the optimum is zero, any $k$ vertices are optimal. Existing densest-graph
-hardness and approximation assumptions consequently transfer with their
-original hypotheses.
+
+\section{Optimizing arbitrary triplets by root splits}
+
+Write $F(S)$ for the best score on the given nonempty $S$.
+For disjoint nonempty $A,B$ write $P(A,B)$ for the total weight of
+observations supported on $A\cup B$ whose close pair lies entirely on
+one side and whose outgroup lies on the other.
+
+\begin{lemma}[Scoring a split]\label{lem:fork}
+Joining trees on $A,B$ under a new root gives a tree of score equal to
+their scores plus $P(A,B)$. Every hierarchy on $S$ with $|S|\ge2$
+is contained in a hierarchy obtained by such a join.
+\end{lemma}
+\begin{proof}
+The union of the hierarchies with their new root is laminar.
+The root cannot witness a displayed triplet on this union. A witnessing
+cluster on either side gives a child display or a contribution to
+$P(A,B)$. Conversely the entire child cluster witnesses every indicated
+crossing. These alternatives are disjoint. For the containment assertion
+take a largest proper cluster $A$ and put $B=S\setminus A$.
+Every other proper cluster is contained in $A$ or disjoint from it by
+maximality and laminarity. It therefore survives in one restriction.
+Adding clusters retains every existing display.
+\end{proof}
+
+\begin{theorem}[Subset recurrence]\label{thm:binary}
+For nonnegative weights, $F(\{x\})=0$ and
+\[
+ F(S)=\max_{\varnothing\ne A\subsetneq S}
+     \big(F(A)+F(S\setminus A)+P(A,S\setminus A)\big)
+       \quad (|S|\ge2).
+\]
+\end{theorem}
+\begin{proof}
+The hierarchy used in Theorem~\ref{thm:hypergraph} supplies a tree even
+on a singleton, where no proper triplet is supported. Joining optimal
+children realizes each candidate by Lemma~\ref{lem:fork}. In reverse,
+restrict an optimum as in Lemma~\ref{lem:restriction} to the two parts
+specified by the split lemma. Nonnegative weights ensure that retaining
+all its clusters cannot reduce its score. Replacing each restricted
+tree by an optimal child can only increase the candidate.
+\end{proof}
+
+Compute entries in increasing size through $k$. A best entry of size
+$k$ and the maximizing splits give the desired tree. The number of
+subset and submask pairs is bounded by
+$\sum_{s=0}^{k}\binom ns 2^s\le3^n$, where $n=|X|$. Scanning the
+triplets per split costs a polynomial factor. The table needs a
+polynomial amount of data per subset. This specializes Wu's subset recurrence~\cite{Wu} to a shared table across all candidate leaf sets.
+
+
+\section{A dynamic program on the graph of co-occurrences}
+
+Make a graph on $X$ by joining labels that occur together in an input
+triplet. A tree decomposition is a tree of bags covering every vertex
+and edge, in which the bags containing each label form a connected
+subtree. Every triplet support is contained in a bag. Indeed the three
+subtrees intersect pairwise, and the median of three pairwise
+intersection points belongs to all three. Assign each observation to
+one such bag.
+
+Pad every hierarchy with $\varnothing$, and allow
+$\{\varnothing\}$ on the empty leaf set. For a padded hierarchy $H$
+write $H[C]=\{D\cap C:D\in H\}$. Intersecting twice with nested
+sets gives the smaller restriction. Empty clusters never witness a
+triplet.
+
+\begin{lemma}[Exact amalgamation]\label{lem:glue}
+Let $H,K$ be padded hierarchies on $U,V$ and let $C=U\cap V$.
+There is a padded hierarchy $F$ on $U\cup V$ with $F[U]=H$ and $F[V]=K$
+exactly when $H[C]=K[C]$.
+\end{lemma}
+\begin{proof}
+Necessity follows by intersection. Assume the traces agree.
+For each nonempty common trace $D$, the clusters of $H$ meeting $C$
+in $D$ form a chain, since they intersect. The same holds for $K$.
+Pair $A\in H$ and $B\in K$ of trace $D$ when $A$ is the largest in
+its chain or $B$ is the smallest in its chain. For empty trace, pair
+each cluster with the empty cluster on the other side.
+Every cluster occurs in a pair. Each $A\cup B$ restricts back to $A,B$.
+
+For laminarity, compare pairs $(A,B)$ and $(X,Y)$. Inclusions in
+the same direction give nested unions. If $A\subseteq X$ and
+$Y\subseteq B$, the traces agree. For a nonempty trace, either $A=X$
+by maximality or $B=Y$ by minimality for the first pair.
+For empty trace, strict inclusions on both sides require $A=Y=\varnothing$,
+and the unions are disjoint. The reverse case interchanges the pairs.
+If $A\subseteq X$ and $B,Y$ are disjoint, the first trace must be empty,
+so $A$ or $B$ is empty. The first union is then disjoint from or
+contained in the second. This argument applies with the roles of
+the sides exchanged. Disjointness on both sides implies disjointness
+of the unions, by their exact restrictions.
+Adjoin the root, singletons and empty cluster. These preserve
+laminarity and project to clusters already present. This proves
+sufficiency, including disjoint domains and empty trees.
+\end{proof}
+
+For a processed region let $U$ be its label domain, $B\subseteq U$ its
+exposed bag and $I$ its assigned observations. A row $(A,G,n',q)$
+asserts existence of $S\subseteq U$ and a padded hierarchy $H$ on $S$
+such that
+\[
+ S\cap B=A,\qquad H[A]=G,\qquad |S|=n',\qquad
+ \text{score}_I(S,H)\ge q.
+\]
+In computation store only the highest $q$ at each feasible key.
+The threshold formulation lets Lean express the recurrence without
+a special value for an absent key.
+
+\begin{lemma}[Bag operations]\label{lem:join}
+A region consisting of its bag starts with all $A\subseteq B$ and
+all padded hierarchies $G$ on $A$, of size $n'=|A|$ and score
+$\text{score}_I(A,G)$. Exposing just $D\subseteq B$ projects a key to
+$(A\cap D,G[A\cap D],n')$.
+To attach a region on $U$ to one on $V$ exposed at $B$, require that
+$D=U\cap V\subseteq B$ is the exposed bag on the left and that the
+assigned observation sets are disjoint. For each right key $(A,G,j)$
+combine it with left keys $(T,G[T],i)$ where $T=A\cap D$.
+Add their scores. The output key is $(A,G,i+j-|T|)$.
+Taking the maximum at coinciding keys is exact.
+\end{lemma}
+\begin{proof}
+The start and projection follow by intersecting clusters.
+Restrict a parent solution to the retained labels in each domain.
+It induces the indicated keys and counts. A local triplet has its
+entire support in its own domain, so restriction preserves its display
+status. The scores therefore add.
+Conversely the selected sets of matched rows intersect in exactly $T$.
+The two restrictions to $T$ coincide. Lemma~\ref{lem:glue} constructs
+a hierarchy restricting to the given children, hence realizing the same
+sum and exposing precisely $G$. No other data of one child are needed
+to test a match with the other. The best score at a key dominates all
+smaller ones.
+\end{proof}
+
+\begin{theorem}[Budget optimization]\label{thm:table}
+Start a region at each bag, project each processed child to its
+intersection with the parent, and attach the children successively.
+The highest root score at retained size $k$ equals $\OPT_k(R)$,
+and the maximizing choices yield a witnessing tree. The row
+characterization holds for signed rational weights as well.
+\end{theorem}
+\begin{proof}
+The connected occurrence condition implies that the intersection of a
+child domain with the region assembled at the parent is precisely the
+adjacent bag intersection. Induction using Lemma~\ref{lem:join}
+establishes the stated meaning of every table. The retained count never
+decreases at an attachment, so values above $k$ can be discarded. At the
+root, a tree of size $k$ exists by the caterpillar construction of
+Theorem~\ref{thm:hypergraph}. There are finitely many subsets and
+hierarchies, so a maximum exists. Follow maximizing rows back to the
+bags and use Lemma~\ref{lem:glue} at each attachment. Removing the
+padding yields a tree, since $k>0$, and preserves its score.
+\end{proof}
+
+For maximum bag size $b$, the number of selected subsets and hierarchies
+in a bag is $2^{O(b\log(b+1))}$. A hierarchy on $s>0$ labels has a
+rooted tree with at most $2s-1$ vertices, so even parent lists with
+numbered vertices give this bound. One may enumerate recursively by
+root partitions. Store back pointers and a best score for each key.
+For each right key the left trace is determined, leaving only the
+left count to scan. With $m$ observations and $a$ bags this takes
+\[
+ 2^{O(b\log(b+1))}\big(a(k+1)^2+m\big)
+\]
+arithmetic and table operations, allowing polynomial factors in $b$
+for trace encodings and indexing by tries. Sorting or renumbering labels
+can be done separately. Rational arithmetic costs polynomially many
+bits because scores sum disjoint subcollections of input terms.
+The tree construction takes additional polynomial time. This gives
+fixed-parameter tractability in the supplied decomposition width $b-1$.
+A single bag always suffices. The implementation also builds bags
+by eliminating a minimum-degree vertex and completing its remaining
+neighbors to a clique. Its bag attaches to the first eliminated
+remaining neighbor, whose bag contains the entire separator. Bags
+without a remaining neighbor attach to an empty root. This construction
+does not require an optimal decomposition.
+
+
+\section{Approximation through the selected supports}
+For a fixed label set the classical absolute one-third bound is due
+to G\k{a}sieniec et al.~\cite{GJLO}. The following weighted rule
+makes the conversion from a chosen subset explicit.
+
+\begin{lemma}[Greedy outgroups]\label{lem:peel}
+On any nonempty selected set $S$ a caterpillar can attain at least
+$M_R(S)/3$ in polynomial time.
+\end{lemma}
+\begin{proof}
+For each $x\in S$ let $g_x$ be the supported weight with outgroup $x$,
+and $d_x=M_R(S)-M_R(S\setminus\{x\})$. Each supported observation
+contributes once to $\sum g_x$ and three times to $\sum d_x$.
+Choose a label maximizing $3g_x-d_x$, which is nonnegative.
+For a singleton the score and mass vanish. Otherwise peel off $x$,
+recurse, and place $x$ as sister to the remaining tree. By
+Lemma~\ref{lem:fork} the gain is at least $g_x$, compensating for at
+least one third of the removed weight.
+\end{proof}
+
+\begin{theorem}[Approximation transfer]\label{thm:approx}
+For nonnegative weights, take either the total weight on each support
+or the weight of its heaviest orientation after merging duplicates.
+If a chosen $k$-set attains at least a fraction $\rho\in[0,1]$ of
+the maximum induced support weight for the chosen convention, a
+caterpillar on this set attains at least $\rho\,\OPT_k(R)/3$.
+\end{theorem}
+\begin{proof}
+The total-weight upper bound in Theorem~\ref{thm:identity} holds for
+every input. For the other convention, orient each pair by increasing
+label. Distinct displays on the same support would use different
+outgroups. Their witnessing clusters intersect in a common close-pair
+label, and each contains the outgroup excluded by the other. This
+contradicts laminarity. Map each displayed observation to a heaviest
+representative of its support. The map is injective on distinct
+displays and does not decrease weight. This bounds every feasible score
+by the representative mass. Either convention is at most the total mass
+on the selected set, so Lemma~\ref{lem:peel} gives the claim.
+\end{proof}
+
+For a set of unweighted triplets the representative convention gives
+a simple unweighted hypergraph, even if several orientations occur.
+The result of Chlamt\'a\v{c} et al.~\cite{CDKKR} therefore gives an
+$O(n^{4(4-\sqrt3)/13+\varepsilon})$ approximation for every fixed
+$\varepsilon>0$. The compatible construction gives the reverse reduction
+with no loss.
 
 \section{Implementation and formal scope}
+The dense solver stores child choices. The decomposition solver keeps a
+representative hierarchy with each best row for direct inspection. Both
+use exact rational arithmetic. Literal ancestor paths in independently
+enumerated trees check the objective. Further tests check the glued
+hierarchies under projection, including empty overlap, nested chains,
+repeated observations and unused labels.
 
-The reference solver first runs BUILD and then enumerates all $k$-subsets.
-It maximizes the rational number $M_R(S)$ and prunes the BUILD witness to
-the selected set. This is an exact exponential reference implementation;
-the reduction also permits any external densest-subhypergraph solver to be
-used instead. Incompatible inputs are rejected explicitly.
-
-The Lean development uses actual finite cluster families, not an oracle
-assumed to satisfy the target identity. It proves restriction validity and
-display equivalence, the nonnegative score upper bound, equality on a
-restricted compatibility witness, exact threshold equivalence, the
-caterpillar realization, and the common-outgroup construction and extraction.
-The following table describes the principal correspondence.
-
-\begin{center}\small
-\begin{tabular}{@{}p{0.27\linewidth}p{0.65\linewidth}@{}}
-\toprule
-Manuscript result & Lean declarations in \texttt{LeafBudget}\\
-\midrule
-Lemma \ref{lem:restriction} &
-\texttt{restriction\_tree}, \texttt{restriction\_display}\\
-Theorem \ref{thm:identity} &
-\texttt{score\_le\_mass}, \texttt{compatible\_restriction\_score},
-\texttt{compatible\_budget\_threshold}, \texttt{compatible\_optimizer}\\
-Theorem \ref{thm:hypergraph}, finite construction &
-\texttt{caterpillar\_tree}, \texttt{hypergraph\_realization},
-\texttt{oriented\_support}, \texttt{orientation\_mass},
-\texttt{support\_unique}\\
-Theorem \ref{thm:graph}, finite reduction &
-\texttt{outgroup\_compatible}, \texttt{outgroup\_mass},
-\texttt{absent\_outgroup\_zero}, \texttt{lift\_unlift},
-\texttt{unlift\_card}, \texttt{outgroup\_positive\_threshold}\\
-\bottomrule
-\end{tabular}
-
-\end{center}
-
-Complexity classes, the classical source hardness theorems, BUILD, the
-graph/hierarchy representation theorem, and machine-level runtime accounting
-are cited background or ordinary paper-level consequences. They are not
-added as Lean axioms. The finite threshold reductions are the formal targets;
-the code does not claim an end-to-end kernel-verified NP-completeness theorem.
-The independent Palomar Challenge repeats the definitions and target
-statements; its intentional placeholders are absent from the Solution.
-
-Independent checks enumerated all 20 hypergraph instances through four taxa
-and 258 retained-subset optima, checked 5,404 graph/budget cases, and verified
-150 rationally weighted instances with 818 restriction comparisons. Literal
-ancestor-path comparisons were used independently of the solver's cluster
-test. The binary-tree generator yields all 1,070 labelled binary rooted trees
-through six taxa. These checks detect errors but do not establish the
-unbounded theorem.
-
-Optimal approximation ratios and efficient algorithms for general incompatible inputs remain open.
-
-\paragraph{Lean verification.} The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
+Lean verifies the hierarchy identities, reductions, exact threshold
+recurrences, gluing construction, table optimum and weighted approximation
+transfer. The table proof is by induction over bag operations. The graph
+interpretation, construction of a decomposition, running times, classical
+hardness implications, external approximation theorem and Python code
+are outside these proof targets.
 
 \begin{thebibliography}{9}\small
+\bibitem{Wu} B.~Y. Wu.
+Constructing the maximum consensus tree from rooted triples.
+\emph{Journal of Combinatorial Optimization} 8 (2004), 29--39.
+\href{https://doi.org/10.1023/B:JOCO.0000021936.04215.68}{doi:10.1023/B:JOCO.0000021936.04215.68}.
+\bibitem{GJLO} L.~G\k{a}sieniec, J.~Jansson, A.~Lingas and A.~\"Ostlin.
+On the complexity of constructing evolutionary trees.
+\emph{Journal of Combinatorial Optimization} 3 (1999), 183--197.
+\href{https://doi.org/10.1023/A:1009833626004}{doi:10.1023/A:1009833626004}.
 \bibitem{JMS} J. Jansson, K. Mampentzidis and T. P. Sandhya.
 Building a small and informative phylogenetic supertree.
 \emph{Information and Computation} 294 (2023), 105082.
 \href{https://doi.org/10.1016/j.ic.2023.105082}{doi:10.1016/j.ic.2023.105082}.
-Preliminary version: WABI 2019.
+The preliminary version appeared at WABI 2019.
 \bibitem{Aho} A. V. Aho, Y. Sagiv, T. G. Szymanski and J. D. Ullman.
 Inferring a tree from lowest common ancestors with an application to the
 optimization of relational expressions.
@@ -300,7 +450,7 @@ optimization of relational expressions.
 The densest $k$-subhypergraph problem.
 \emph{SIAM Journal on Discrete Mathematics} 32 (2018), 1458--1477.
 \href{https://doi.org/10.1137/16M1096402}{doi:10.1137/16M1096402}.
-Open conference version:
+The conference version is available at
 \href{https://doi.org/10.4230/LIPIcs.APPROX-RANDOM.2016.6}{APPROX/RANDOM 2016, 6}.
 \bibitem{BGLMP} N. Bourgeois, A. Giannakos, G. Lucarelli, I. Milis and V. Th. Paschos.
 Exact and superpolynomial approximation algorithms for the densest
