@@ -1,81 +1,182 @@
-#!/usr/bin/env python3
-"""Copy the shared definitions of a library module into the Challenge, or check the copy.
-
-Comparator requires every constant that a Challenge statement uses to be the same in the
-Challenge and in the Solution's environment. When the statements need definitions too large to
-restate inline, keep them in one module of the library, `PaperName/Defs.lean`, between the two
-marker lines below, and let this script copy that block verbatim into the Challenge,
-`palomar/PaperName/Challenge.lean`, which may not import the project.
-The Solution imports the library, so both environments then contain the same definitions.
-
-Run from the repository root:
-
-    python3 scripts/sync_challenge_defs.py           # rewrite the block in the Challenge
-    python3 scripts/sync_challenge_defs.py --check   # exit 1 if the copy differs (for CI)
-
-Configure the block below for the project. A repository with several papers lists one
-`(definitions module, Challenge)` pair per paper in `PAIRS` (references/multi-paper.md); every
-pair is copied, or checked, in turn.
-"""
-
-import sys
+"""Rebuild the independent Challenge, Solution, Comparator list and proof audit."""
+import argparse
+import json
 from pathlib import Path
+import re
 
-# ---- configuration -------------------------------------------------------------------------
-# The library module that holds the shared definitions, and the Challenge file.
-DEFS = 'TripletMax/Defs.lean'
-CHALLENGE = 'palomar/TripletMax/Challenge.lean'
-# With several papers, one (definitions module, Challenge) pair per paper, e.g.
-#   PAIRS = [('ProjectName/PaperA/Defs.lean', 'palomar/PaperA/Challenge.lean'),
-#            ('ProjectName/PaperB/Defs.lean', 'palomar/PaperB/Challenge.lean')]
-# When PAIRS is empty, the single pair (DEFS, CHALLENGE) is used.
-PAIRS = []
-# The marker lines around the shared block, in both files.
-BEGIN = '-- BEGIN SHARED DEFINITIONS\n'
-END = '-- END SHARED DEFINITIONS\n'
-# ---------------------------------------------------------------------------------------------
+ROOT = Path(__file__).resolve().parents[1]
+LIBRARY = "TripletMax"
+PAL = ROOT / "palomar" / LIBRARY
+NAMESPACE = LIBRARY + "Challenge"
 
-ROOT = Path(__file__).resolve().parent.parent
+# Each target gives the source module, qualified name and section variables.
+TARGETS = {
+    "lca_nontrivial_ne_leaf": ("TreeBridge", "lca_nontrivial_ne_leaf", ""),
+    "lca_trichotomy": ("TreeBridge", "lca_trichotomy", ""),
+    "depth_count": ("Costs", "depth_count", "{A : Clade} {t : Tree}"),
+    "separated_iff": ("Costs", "separated_iff", "{A B : Clade} {t : Tree}"),
+    "reconciliation_identity": ("Costs", "reconciliation_identity", ""),
+    "rf_family": ("Minus", "rf_family", ""),
+    "dup_eq_mismatch": ("TreeBridge", "dup_eq_mismatch", ""),
+    "tinyRF_eq": ("TreeBridge", "tinyRF_eq", ""),
+    "rf_eq_twice_dup": ("TreeBridge", "rf_eq_twice_dup", ""),
+    "pruned_triplet": ("Triples", "pruned_triplet", ""),
+    "local_table": ("Triples", "local_table", ""),
+    "complement_length": ("Main", "complement_length", ""),
+    "complement_usedTaxa": ("Main", "complement_usedTaxa", ""),
+    "complement_taxa_predicate": ("Main", "complement_taxa_predicate", ""),
+    "common_taxon_preserved": ("Main", "common_taxon_preserved", ""),
+    "complement_block_count": ("Main", "complement_block_count", ""),
+    "complement_dup_score": ("Main", "complement_dup_score", ""),
+    "complement_rf_score": ("Main", "complement_rf_score", ""),
+    "genes_union": ("Minus", "genes_union", ""),
+    "direct_dup": ("Minus", "direct_dup", ""),
+    "minus_score": ("Minus", "minus_score", ""),
+    "dup_decision_reduction": ("Main", "dup_decision_reduction", ""),
+    "rf_decision_reduction": ("Main", "rf_decision_reduction", ""),
+    "restricted_dup_decision_reduction": ("Main", "restricted_dup_decision_reduction", ""),
+    "restricted_rf_decision_reduction": ("Main", "restricted_rf_decision_reduction", ""),
+    "minus_decision": ("Minus", "minus_decision", ""),
+    "dup_order_iff": ("Main", "dup_order_iff", ""),
+    "exact_dup_gap": ("Main", "exact_dup_gap", ""),
+    "combined_score": ("Main", "combined_score", ""),
+    "combined_order_iff": ("Main", "combined_order_iff", ""),
+    "mixed_minus": ("Minus", "mixed_minus", ""),
+    "l_reduction_bounds_general": ("Main", "l_reduction_bounds_general", ""),
+    "approximation_transfer_general": ("Main", "approximation_transfer_general", ""),
+    "l_reduction_bounds": ("Main", "l_reduction_bounds", ""),
+    "approximation_transfer": ("Main", "approximation_transfer", ""),
+    "minus_scaled": ("Minus", "minus_scaled", ""),
+    "minus_gap": ("Minus", "minus_gap", ""),
+    "affine_error": ("Minus", "affine_error", ""),
+    "cut_identity": ("CutPrice", "cut_identity", "{t : Tree} {E : Edges}"),
+    "input_union": ("Cuts", "input_union", "{V : Clade} {E : Edges}"),
+    "cut_threshold": ("Cuts", "cut_threshold", "{V : Clade} {E : Edges}"),
+    "complete_coal": ("Fill", "complete_coal", "{t g : Tree} {X : Clade}"),
+    "branch_bound": ("Branches", "branch_bound", "{t : Tree} {X : Clade} {e : ℕ × ℕ} {z : ℕ}"),
+    "branch_equal": ("Branches", "branch_equal", "{t : Tree} {X : Clade} {e : ℕ × ℕ} {z : ℕ}"),
+    "pair_bound": ("Branches", "pair_bound", "{t : Tree} {X : Clade}"),
+    "pair_equal": ("Branches", "pair_equal", "{t : Tree} {X : Clade}"),
+    "duplicate_combs": ("Comb", "duplicate_combs", ""),
+    "complete_dup_decision": ("DupFull", "complete_dup_decision", ""),
+    "depth_order": ("Order", "depth_order", "{t : Tree}"),
+    "optimal_comb": ("Comb", "optimal_comb", "{t : Tree}"),
+    "order_exists": ("Order", "order_exists", "{X : Clade} {L : List ℕ}"),
+    "anchored_half": ("Common", "anchored_half", ""),
+    "require_order": ("Guard", "require_order", "{t : Tree} {V : Clade} {z : ℕ} {E : Edges} {x y : ℕ}"),
+    "fixed_profile": ("Guard", "fixed_profile", "{t : Tree} {V : Clade} {z : ℕ} {E : Edges} {L : List ℕ} {x y : ℕ}"),
+    "guarded_combs": ("Comb", "guarded_combs", "{V : Clade} {z : ℕ} {E : Edges} {x y : ℕ}"),
+    "complete_decision": ("Guard", "complete_decision", ""),
+    "comb_decision": ("Comb", "comb_decision", ""),
+    "full_rf_price": ("Clades", "full_rf_price", ""),
+    "path_partition": ("Paths", "path_partition", "{w : Price} {H : Finset Clade}"),
+    "clear_count": ("Sparse", "clear_count", "{w : Price} {H : Finset Clade} {A B : Clade}"),
+    "state_bound": ("Sparse", "state_bound", ""),
+    "costs_exact": ("Sparse", "costs_exact", "{w : Price} {H : Finset Clade}"),
+    "table_realized": ("Optimal", "table_realized", "{w f : Price} {H V : Finset Clade} {X : Clade}"),
+    "split_states": ("Optimal", "split_states", "{w : Price} {H : Finset Clade} {A B C : Clade}"),
+    "anchor_every": ("Optimal", "anchor_every", "{w f : Price} {H : Finset Clade} {X : Clade}"),
+    "sparse_minimum": ("Optimal", "sparse_minimum", "{w : Price} {H : Finset Clade}"),
+    "maxrf_exact": ("Optimal", "maxrf_exact", ""),
+    "maxrf_threshold": ("Optimal", "maxrf_threshold", ""),
+}
+
+CONFIG = {
+    "challenge_module": LIBRARY + ".Challenge",
+    "solution_module": LIBRARY + ".Solution",
+    "theorem_names": [NAMESPACE + "." + n for n in TARGETS],
+    "definition_names": [],
+    "enable_nanoda": True,
+    "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+}
 
 
-def block(text: str, name: str) -> tuple[int, int]:
-    """The span of the shared block in `text`, markers included."""
-    i, j = text.find(BEGIN), text.find(END)
-    if i < 0 or j < i or text.count(BEGIN) != 1 or text.count(END) != 1:
-        sys.exit(f'{name}: expected exactly one pair of markers')
-    return i, j + len(END)
+def arguments(body):
+    """Read positional arguments from the result's outer binders."""
+    s = body.strip()
+    names = []
+    while s[0] in "({[":
+        closing = {"(": ")", "{": "}", "[": "]"}[s[0]]
+        depth = 1
+        for end in range(1, len(s)):
+            depth += (s[end] == s[0]) - (s[end] == closing)
+            if not depth:
+                break
+        if s[0] == "(":
+            names.extend(s[1:end].split(":")[0].split())
+        s = s[end+1:].strip()
+    assert s.startswith(":"), s
+    return " ".join(names)
 
 
-def sync(defs_name: str, chal_name: str, check: bool) -> bool:
-    """Copy (or, with `check`, compare) the shared block of one pair; return whether it was current."""
-    defs_path, chal_path = ROOT / defs_name, ROOT / chal_name
-    defs, chal = defs_path.read_text(), chal_path.read_text()
-    di, dj = block(defs, defs_name)
-    ci, cj = block(chal, chal_name)
-    shared = defs[di:dj]
-    if check:
-        if chal[ci:cj] != shared:
-            print(f'{chal_name}: the shared definitions differ from {defs_name}; '
-                  f'run python3 scripts/sync_challenge_defs.py')
-            return False
-        print(f'{chal_name}: the shared definitions match {defs_name}')
-        return True
-    chal_path.write_text(chal[:ci] + shared + chal[cj:])
-    print(f'{chal_name}: shared definitions copied from {defs_name}')
-    return True
+def read_targets():
+    """Take each signature from its labelled declaration."""
+    files = sorted((ROOT / LIBRARY).glob("*.lean"))
+    sources = {p.stem: p.read_text() for p in files}
+    for module, source in sources.items():
+        assert not re.search(r"^\s*(axiom|constant)\b|\b(sorry|admit|native_decide)\b", source, re.M)
+        if module.endswith("Defs"):
+            assert not re.search(r"\b(?:theorem|lemma)\b", source)
+            for imp in re.findall(r"^(?:public )?import (\S+)", source, re.M):
+                assert imp.startswith(("Mathlib.", "Lean.")) or imp.endswith("Defs"), imp
+    heads = {}
+    for key, (module, reference, section) in TARGETS.items():
+        name = reference.rsplit(".", 1)[1] if "." in reference else reference
+        pattern = (r"^/-- [\x60]([\w:]+)[\x60] [^\n]*? -/\ntheorem " +
+                   re.escape(name) + r"\b([\s\S]*?)(?: := by| :=| where)\n")
+        ((label, body),) = re.findall(pattern, sources[module], re.M)
+        assert "\ntheorem " not in body, name
+        if section:
+            body = " " + section + "\n    " + body.strip()
+        heads[key] = (label, body)
+    return files, heads
 
 
-def main() -> None:
-    args = sys.argv[1:]
-    if args and args[0] in ('-h', '--help') or any(a != '--check' for a in args):
-        print(__doc__.strip())
-        sys.exit(0 if args and args[0] in ('-h', '--help') else 2)
-    check = '--check' in args
-    pairs = PAIRS or [(DEFS, CHALLENGE)]
-    current = [sync(d, c, check) for d, c in pairs]
-    if not all(current):
-        sys.exit(1)
+def wrappers(heads, challenge):
+    imports = ["SparseDefs", "CombDefs"] if challenge else ["Optimal", "Common"]
+    out = ["module", ""]
+    out += ["public import " + LIBRARY + "." + m for m in imports]
+    out += ["", "set_option autoImplicit false", "", "@[expose] public section",
+            "noncomputable section", "", "namespace " + NAMESPACE,
+            "open TripletMax",
+            "open Finset", "open scoped Classical", ""]
+    for name, (_, body) in heads.items():
+        _, reference, _ = TARGETS[name]
+        proof = "sorry" if challenge else f"exact {LIBRARY}.{reference} {arguments(body)}".rstrip()
+        theorem = "theorem " + name + body + " := by\n  " + proof
+        out.extend([theorem, ""])
+    return "\n".join(out) + "\nend " + NAMESPACE + "\n"
 
 
-if __name__ == '__main__':
+def audit(files):
+    text = (ROOT / "scripts" / "Audit.template.txt").read_text()
+    imports = ["import all " + LIBRARY + "." + p.stem for p in files]
+    imports.append("import all " + CONFIG["solution_module"])
+    text = text.replace("__IMPORTS__", "\n".join(imports))
+    text = text.replace("__PAPER_RESULTS__", "  [" + ",\n   ".join(
+        '("' + n + '", ' + chr(96)*2 + LIBRARY + "." + ref + ")"
+        for n, (_, ref, _) in TARGETS.items()) + "]")
+    text = text.replace("__SOLUTION_RESULTS__", "  [" + ",\n   ".join(
+        chr(96)*2 + n for n in CONFIG["theorem_names"]) + "]")
+    return text
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true")
+    opts = parser.parse_args()
+    files, heads = read_targets()
+    for path, content in {
+        PAL / "Challenge.lean": wrappers(heads, True),
+        PAL / "Solution.lean": wrappers(heads, False),
+        PAL / "comparator.json": json.dumps(CONFIG, indent=2) + "\n",
+        ROOT / "scripts" / "Audit.lean": audit(files),
+    }.items():
+        if opts.check:
+            assert path.read_text() == content, path
+        else:
+            path.write_text(content)
+
+
+if __name__ == "__main__":
     main()
