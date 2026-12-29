@@ -1,7 +1,7 @@
-# Unsupported triplets in strict consensus
+# How many votes force an unsupported rooted triple?
 
-Co-Pareto and sub-Pareto fail for triplet fit and its strict consensus version. On five taxa a unique optimum can display a triple contradicted by every binary input. On seven or more taxa all three inputs can agree on the contrary resolution. A separate six-taxon example attains 40 votes.
+A strict triplet-fit consensus can display a resolution contradicted by every input. Three equally weighted binary voters are necessary and sufficient. For three voters the sharp taxon count is six. The weighted family has an exact score and stability threshold. Further profiles cover all input sizes at least three.
 
-Binary inputs on five taxa force an unsupported and incompatible rooted triple in a unique maximizing topology and hence in strict consensus. With at least seven taxa three inputs can even agree on the same contrary resolution. This refutes ordinary and starred co-Pareto and sub-Pareto.
+Negative answer to wilkinson2007.6. Binary rooted input trees on a common leaf set, one vote per tree occurrence. The unique topology can contain an unsupported triple on six taxa for every profile size at least three, allowing all contractions in optimization. For three voters, no such strict-consensus failure is possible below six taxa. For a fixed three-tree family, the exact violation criterion, weighted optimum and integer bonus threshold hold for arbitrary multiplicities. A separate four-tree example has maximum 40 and every proper contraction of its optimum scores at most 38.
 
-[Paper](../../../answers/packages/wilkinson2007.3-triplet-pareto/docs/paper.pdf) · [Proof map](../../../answers/packages/wilkinson2007.3-triplet-pareto/docs/FORMALIZATION.md)
+[Paper](../../../answers/packages/wilkinson2007.6-triplet-strict-consensus/docs/paper.pdf) · [Proof map](../../../answers/packages/wilkinson2007.6-triplet-strict-consensus/docs/FORMALIZATION.md)
