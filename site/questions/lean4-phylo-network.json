@@ -38248,27 +38248,22 @@
    "tag": "problem",
    "state": "claimed",
    "at": "Chapter 8 (Conclusions and Future Work), p. 96",
-   "answer": "Two drafts on GitHub give polynomial algorithms for the longest sequence of minimal shared sibling-union reductions. One finds minimum unions through the leaf-overlap graph for two trees. The other intersects hierarchy constraints by closing taxon pairs, and extends to any number of input trees. In each case a completed greedy sequence of inclusion-minimal contractions is longest.",
+   "answer": "Every longest sequence of common sibling-union contractions makes the same nonbinary mergers. Its length is $n-1-\\sum (a-2)$, where $a$ ranges over the arities of the forced nonbinary mergers. A sparse graph on clades gives an initial minimum and a longest sequence minimizing current cardinality at each step in linear time on a pair of indexed trees. An independent pair-closure proof bounds the loss of nonminimal choices.",
    "by": [
     {
      "relation": "resolution",
-     "scope": "The overlap-graph algorithm solves the two-tree task without a degree bound. It treats the source's soft-polytomy model, where a cluster is a union of siblings at a node, and gives a constructive length-optimal sequence.",
+     "scope": "For complete rooted trees on common labels, an optimal sequence consists exactly of inclusion-minimal contractions. The final contraction counts. The time and space bound for compact output is O(m² n) for m indexed trees on n taxa, with weight arithmetic charged separately.",
      "publication": "draft",
      "check": "checked",
      "works": [
       {
-       "title": "Minimum shared sibling unions and longest cluster sequences",
+       "title": "Minimum shared sibling unions and longest cluster sequences in linear time",
        "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/li2014.3-minimal-shared-clusters",
-       "shows": "For two rooted multifurcating trees, the draft characterizes shared sibling unions at a pair of parents using components of their leaf-overlap graph. It finds a smallest nontrivial union in $O(n^3)$ arithmetic operations and obtains a longest minimal-contraction sequence in $O(n^4)$. It proves that every completed sequence using inclusion-minimal reductions has maximum possible length.",
+       "shows": "For rooted multifurcating trees, every longest sequence has the same nonbinary contractions. The paper gives the exact optimum length, a weighted minimum and a schedule minimizing current cardinality at every step, with linear time for a fixed number of indexed trees.",
        "draft": true
       }
      ],
      "credits": [
-      {
-       "name": "OpenAI Codex",
-       "role": "by",
-       "type": "ai"
-      },
       {
        "name": "The-Anh Vu-Le",
        "role": "directed by",
@@ -38281,11 +38276,6 @@
        "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/li2014.3-minimal-shared-clusters/lean",
        "credits": [
         {
-         "name": "OpenAI Codex",
-         "role": "by",
-         "type": "ai"
-        },
-        {
          "name": "The-Anh Vu-Le",
          "role": "directed by",
          "type": "human"
@@ -38297,14 +38287,34 @@
           "outcome": "passed",
           "by": "OpenAI Codex",
           "type": "ai",
+          "date": "2026-12-28",
+          "note": "Lean represents the hierarchy, arbitrary soft sets, literal contraction with fresh labels, legal traces, branching supports, component reachability, parents and regions. The operation counts assume indexed input, compact output and separate weight arithmetic. The RAM implementation is outside Lean.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/52", "https://github.com/vltanh/phylogenetics-open-questions/blob/db4093a2a8f99f4e9f76c3bb52366ca774d073f4/answers/packages/li2014.3-minimal-shared-clusters/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/db4093a2a8f99f4e9f76c3bb52366ca774d073f4/answers/packages/li2014.3-minimal-shared-clusters/docs/FORMALIZATION.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/db4093a2a8f99f4e9f76c3bb52366ca774d073f4/answers/packages/li2014.3-minimal-shared-clusters/lean/SharedClusters/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/db4093a2a8f99f4e9f76c3bb52366ca774d073f4/answers/packages/li2014.3-minimal-shared-clusters/lean/SharedClusters/RunDefs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/db4093a2a8f99f4e9f76c3bb52366ca774d073f4/answers/packages/li2014.3-minimal-shared-clusters/lean/palomar/SharedClusters/Challenge.lean"],
+          "independent": false,
+          "earlier": false
+         },
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
           "date": "2026-12-13",
           "note": "The input consists of rooted trees with arbitrary branching. The length claim concerns a completed sequence of inclusion minima. A weight minimum alone can include redundant components when some weights vanish.",
           "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/52", "https://github.com/vltanh/phylogenetics-open-questions/blob/01e66ba7dd7119a740cb8634cb61e912116195e0/answers/packages/li2014.3-minimal-shared-clusters/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/01e66ba7dd7119a740cb8634cb61e912116195e0/answers/packages/li2014.3-minimal-shared-clusters/checks/check_minimum.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/01e66ba7dd7119a740cb8634cb61e912116195e0/answers/packages/li2014.3-minimal-shared-clusters/checks/independent_sequences.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/01e66ba7dd7119a740cb8634cb61e912116195e0/answers/packages/li2014.3-minimal-shared-clusters/lean/palomar/SharedClusters/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/01e66ba7dd7119a740cb8634cb61e912116195e0/answers/packages/li2014.3-minimal-shared-clusters/lean/palomar/SharedClusters/Challenge.lean"],
-          "independent": false,
-          "earlier": false
+          "independent": true,
+          "earlier": true
          }
         ],
         "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-28",
+          "note": "A fresh build of the extracted archive with the pinned Lean toolchain and dependency revisions passed. The library and Solution pass collectAxioms with only propext, Classical.choice and Quot.sound permitted. Comparator accepted the local exports with Lean, NanoDa and verified con-ron. Only the separate Challenge contains placeholders. Archive SHA-256 a30ba0ae2cae4f13b1413baaeb1331505eecd72836376c8d343894a05c0edab9.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/52", "https://github.com/vltanh/phylogenetics-open-questions/blob/db4093a2a8f99f4e9f76c3bb52366ca774d073f4/answers/packages/li2014.3-minimal-shared-clusters/lean/lean-toolchain", "https://github.com/vltanh/phylogenetics-open-questions/blob/db4093a2a8f99f4e9f76c3bb52366ca774d073f4/answers/packages/li2014.3-minimal-shared-clusters/lean/lake-manifest.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/db4093a2a8f99f4e9f76c3bb52366ca774d073f4/answers/packages/li2014.3-minimal-shared-clusters/lean/scripts/Audit.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/db4093a2a8f99f4e9f76c3bb52366ca774d073f4/answers/packages/li2014.3-minimal-shared-clusters/lean/palomar/SharedClusters/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/db4093a2a8f99f4e9f76c3bb52366ca774d073f4/answers/packages/li2014.3-minimal-shared-clusters/lean/palomar/SharedClusters/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/db4093a2a8f99f4e9f76c3bb52366ca774d073f4/answers/packages/li2014.3-minimal-shared-clusters/checks/comparator.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/db4093a2a8f99f4e9f76c3bb52366ca774d073f4/answers/packages/li2014.3-minimal-shared-clusters/palomar-source.zip.sha256"],
+          "independent": true,
+          "earlier": false
+         },
          {
           "outcome": "passed",
           "by": "Lean CI",
@@ -38313,7 +38323,7 @@
           "note": "Lake built the pinned project. A separate Lean audit checked that the registered targets exist and the library and Solution use only propext, Classical.choice and Quot.sound. Local Comparator accepted the Solution against the Challenge with Lean, NanoDa and verified Con-Ron.",
           "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/52", "https://github.com/vltanh/phylogenetics-open-questions/blob/01e66ba7dd7119a740cb8634cb61e912116195e0/answers/packages/li2014.3-minimal-shared-clusters/lean/lake-manifest.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/01e66ba7dd7119a740cb8634cb61e912116195e0/answers/packages/li2014.3-minimal-shared-clusters/lean/palomar/SharedClusters/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/01e66ba7dd7119a740cb8634cb61e912116195e0/answers/packages/li2014.3-minimal-shared-clusters/lean/palomar/SharedClusters/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/01e66ba7dd7119a740cb8634cb61e912116195e0/answers/packages/li2014.3-minimal-shared-clusters/lean/palomar/SharedClusters/Challenge.lean"],
           "independent": true,
-          "earlier": false
+          "earlier": true
          },
          {
           "outcome": "passed",
@@ -38323,7 +38333,7 @@
           "note": "The pinned build and standard-axiom audit passed for 302 declarations including 24 Solution targets. The finite checks also passed.",
           "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/tree/4065b571b81c64e8b854ea3178dc7deb24bbbc5f/answers/packages/li2014.3-minimal-shared-clusters/lean"],
           "independent": true,
-          "earlier": false
+          "earlier": true
          }
         ],
         "proof": [
@@ -38331,11 +38341,21 @@
           "outcome": "passed",
           "by": "OpenAI Codex",
           "type": "ai",
+          "date": "2026-12-28",
+          "note": "Overlap components characterize the candidate sibling sets. The minimal-step diamond and refinement force optimality. The branching potential records the exact arities. Sparse reachability, parent selection and nearest ancestor profiles give the decomposition for the compact algorithm.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/52", "https://github.com/vltanh/phylogenetics-open-questions/blob/db4093a2a8f99f4e9f76c3bb52366ca774d073f4/answers/packages/li2014.3-minimal-shared-clusters/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/db4093a2a8f99f4e9f76c3bb52366ca774d073f4/answers/packages/li2014.3-minimal-shared-clusters/docs/FORMALIZATION.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/db4093a2a8f99f4e9f76c3bb52366ca774d073f4/answers/packages/li2014.3-minimal-shared-clusters/lean/SharedClusters/Candidates.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/db4093a2a8f99f4e9f76c3bb52366ca774d073f4/answers/packages/li2014.3-minimal-shared-clusters/lean/SharedClusters/Diamonds.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/db4093a2a8f99f4e9f76c3bb52366ca774d073f4/answers/packages/li2014.3-minimal-shared-clusters/lean/SharedClusters/UniformLength.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/db4093a2a8f99f4e9f76c3bb52366ca774d073f4/answers/packages/li2014.3-minimal-shared-clusters/lean/SharedClusters/Parents.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/db4093a2a8f99f4e9f76c3bb52366ca774d073f4/answers/packages/li2014.3-minimal-shared-clusters/lean/SharedClusters/Ports.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/db4093a2a8f99f4e9f76c3bb52366ca774d073f4/answers/packages/li2014.3-minimal-shared-clusters/lean/palomar/SharedClusters/Solution.lean"],
+          "independent": false,
+          "earlier": false
+         },
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
           "date": "2026-12-13",
           "note": "Safe overlap components give exactly the sibling unions at the selected parents. Refinement and the contraction diamond transport sequences, so every minimal run has maximum length. Cardinality breaks weight ties in favor of an inclusion minimum.",
           "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/52", "https://github.com/vltanh/phylogenetics-open-questions/blob/01e66ba7dd7119a740cb8634cb61e912116195e0/answers/packages/li2014.3-minimal-shared-clusters/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/01e66ba7dd7119a740cb8634cb61e912116195e0/answers/packages/li2014.3-minimal-shared-clusters/checks/check_minimum.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/01e66ba7dd7119a740cb8634cb61e912116195e0/answers/packages/li2014.3-minimal-shared-clusters/checks/independent_sequences.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/01e66ba7dd7119a740cb8634cb61e912116195e0/answers/packages/li2014.3-minimal-shared-clusters/lean/palomar/SharedClusters/Solution.lean"],
-          "independent": false,
-          "earlier": false
+          "independent": true,
+          "earlier": true
          }
         ]
        }
@@ -38347,21 +38367,9 @@
         "outcome": "passed",
         "by": "OpenAI Codex",
         "type": "ai",
-        "date": "2026-12-02",
-        "note": "Checked safe incidence components, the literal quotient, the contraction diamond and refinement, and the maximum-length interpretation. With zero weights, weight ties can have different candidate counts.",
-        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/tree/e50ea8208e3fc111dbd3d0e82224837210e700cc/answers/packages/li2014.3-minimal-shared-clusters", "https://github.com/vltanh/phylogenetics-open-questions/pull/52"],
-        "independent": false,
-        "earlier": false
-       }
-      ],
-      "fit": [
-       {
-        "outcome": "passed",
-        "by": "OpenAI Codex",
-        "type": "ai",
-        "date": "2026-12-02",
-        "note": "Compared the cited result with the source question. The overlap-graph algorithm solves the two-tree task without a degree bound. It treats the source's soft-polytomy model, where a cluster is a union of siblings at a node, and gives a constructive length-optimal sequence.",
-        "evidence": ["https://www.semanticscholar.org/paper/a25db09a8961cb37e1d9aa5c3f2d4b11383fdf62", "https://github.com/vltanh/phylogenetics-open-questions/blob/3cfd7f924c75f92835f9486e654709e75a96fcf8/answers/packages/li2014.3-minimal-shared-clusters/docs/paper.tex", "https://dalspaceb.library.dal.ca/server/api/core/bitstreams/fe7f80da-348a-4971-8193-d08e4fba8475/content"],
+        "date": "2026-12-28",
+        "note": "The block potential accounts for each unresolved branching support once. A nonminimal legal step admits a longer refinement to the same endpoint. Grouping child components by nearest ancestors separates free choices from forced mergers. The minimum-cardinality schedule handles cascades of newly ready nodes. Exhaustive tree-pair tests agree with the forced length and choices.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/52", "https://dalspaceb.library.dal.ca/server/api/core/bitstreams/fe7f80da-348a-4971-8193-d08e4fba8475/content", "https://github.com/vltanh/phylogenetics-open-questions/blob/db4093a2a8f99f4e9f76c3bb52366ca774d073f4/answers/packages/li2014.3-minimal-shared-clusters/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/db4093a2a8f99f4e9f76c3bb52366ca774d073f4/answers/packages/li2014.3-minimal-shared-clusters/checks/check_minimum.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/db4093a2a8f99f4e9f76c3bb52366ca774d073f4/answers/packages/li2014.3-minimal-shared-clusters/checks/independent_sequences.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/db4093a2a8f99f4e9f76c3bb52366ca774d073f4/answers/packages/li2014.3-minimal-shared-clusters/checks/verify.py"],
         "independent": false,
         "earlier": false
        },
@@ -38370,10 +38378,42 @@
         "by": "OpenAI Codex",
         "type": "ai",
         "date": "2026-12-02",
-        "note": "The overlap-graph algorithm solves the two-tree task without a degree bound. It treats the source's soft-polytomy model, where a cluster is a union of siblings at a node, and gives a constructive length-optimal sequence.",
+        "note": "Checked safe incidence components, the literal quotient, the contraction diamond and refinement, and the maximum-length interpretation. With zero weights, weight ties can have different candidate counts.",
         "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/tree/e50ea8208e3fc111dbd3d0e82224837210e700cc/answers/packages/li2014.3-minimal-shared-clusters", "https://github.com/vltanh/phylogenetics-open-questions/pull/52"],
+        "independent": true,
+        "earlier": true
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-28",
+        "note": "The thesis minimizes the shared descendant set of sibling groups under soft polytomies. A nontrivial union may use all current leaves. Counting the last contraction changes the length convention by a fixed amount for nontrivial inputs. The answer concerns preprocessing, separate from the hybridization number.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/52", "https://dalspaceb.library.dal.ca/server/api/core/bitstreams/fe7f80da-348a-4971-8193-d08e4fba8475/content", "https://github.com/vltanh/phylogenetics-open-questions/blob/db4093a2a8f99f4e9f76c3bb52366ca774d073f4/answers/packages/li2014.3-minimal-shared-clusters/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/db4093a2a8f99f4e9f76c3bb52366ca774d073f4/answers/packages/li2014.3-minimal-shared-clusters/docs/FORMALIZATION.md"],
         "independent": false,
         "earlier": false
+       },
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The overlap-graph algorithm solves the two-tree task without a degree bound. It treats the source's soft-polytomy model, where a cluster is a union of siblings at a node, and gives a constructive length-optimal sequence.",
+        "evidence": ["https://www.semanticscholar.org/paper/a25db09a8961cb37e1d9aa5c3f2d4b11383fdf62", "https://github.com/vltanh/phylogenetics-open-questions/blob/3cfd7f924c75f92835f9486e654709e75a96fcf8/answers/packages/li2014.3-minimal-shared-clusters/docs/paper.tex", "https://dalspaceb.library.dal.ca/server/api/core/bitstreams/fe7f80da-348a-4971-8193-d08e4fba8475/content"],
+        "independent": true,
+        "earlier": true
+       },
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "The overlap-graph algorithm solves the two-tree task without a degree bound. It treats the source's soft-polytomy model, where a cluster is a union of siblings at a node, and gives a constructive length-optimal sequence.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/tree/e50ea8208e3fc111dbd3d0e82224837210e700cc/answers/packages/li2014.3-minimal-shared-clusters", "https://github.com/vltanh/phylogenetics-open-questions/pull/52"],
+        "independent": true,
+        "earlier": true
        }
       ]
      }
