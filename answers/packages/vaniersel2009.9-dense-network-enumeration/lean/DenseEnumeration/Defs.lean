@@ -100,8 +100,7 @@ noncomputable def homeChoices (P : Profile) (r : Nat) : Taxa → Finset (List Ta
 def retics (N : Network) (B : Taxa) : Taxa :=
   B.filter (fun v => (parents N.arcs v).card = 2)
 
--- Retain routes through pendant subnetworks; only arrivals at top-blob
--- reticulations are cut when determining where an exit label lives.
+/-- A home retains pendant subnetworks and cuts arcs entering a reticulation of the root blob. -/
 noncomputable def home (N : Network) (X B : Taxa) (v : Nat) : Taxa := by
   classical
   exact X.filter (fun x => Relation.ReflTransGen
@@ -115,8 +114,7 @@ def reverseOrder (N : Network) (B : Taxa) (order : List Nat) : Prop :=
   order.Nodup ∧ order.toFinset = retics N B ∧
     ∀ u ∈ order, ∀ v ∈ order, u ≠ v → reachable N.arcs u v → order.idxOf v < order.idxOf u
 
--- A finite Boolean circuit decoding a rank into a labelled adjacency matrix.
--- The taxon x has vertex x. The next two groups of pins mark vertices and root.
+/-- The circuit uses the taxon labels as vertex indices. Pin blocks encode membership, the root and the adjacency matrix. -/
 inductive Gate where
   | input (i : Nat)
   | constant (b : Bool)

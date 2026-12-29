@@ -1,5 +1,5 @@
 module
-public import DenseEnumeration.Defs
+public import DenseEnumeration.Clusters
 import all DenseEnumeration.Defs
 public section
 
@@ -148,7 +148,8 @@ theorem sn_count (A : Taxa) (P : Profile) (hd : dense A P) (hn : A.Nonempty) :
     (sn P A).card ≤ 2*A.card :=
   sn_count_of_covers A P hd.2 hn
 
-private theorem sn_count_total (A : Taxa) (P : Profile) (hd : Covers A P) :
+theorem sn_count_total (A : Taxa) (P : Profile)
+    (hd : ∀ q ∈ A.powersetCard 3, ∃ x ∈ q, (q,x) ∈ P) :
     (sn P A).card ≤ 2 * A.card + 1 := by
   classical
   by_cases hn : A.Nonempty
@@ -199,25 +200,38 @@ theorem side_candidates (A : Taxa) (P : Profile) (hd : dense A P) :
     _ = ((sn P A).card)^2 := by simp [pow_two]
     _ ≤ (2*A.card+1)^2 := Nat.pow_le_pow_left (sn_count_total A P hd.2) 2
 
-theorem home_localization (X B : Taxa) (P Q : Profile) (N : Network) (k : Nat)
-    (hw : Witness k X P Q N) (hd : dense X P) (hr : Reduced N)
-    (hb : N.blob B ∧ N.root ∈ B) (order : List Nat) (ho : reverseOrder N B order) :
-    order.map (home N X B) ++ [home N X B N.root] ∈ homeChoices P order.length X := by
-  sorry
 
-theorem side_localization (X B : Taxa) (P Q : Profile) (N : Network) (k : Nat)
-    (hw : Witness k X P Q N) (hd : dense X P) (hr : Reduced N)
-    (hb : N.blob B ∧ N.root ∈ B) (v u w : Nat) (hv : v = N.root ∨ v ∈ retics N B)
-    (hu : u ∈ B) (he : w ∈ B) (huw : reachable N.arcs u w) :
-    let H := home N X B v
-    descendants N H u \ descendants N H w ∈ differences P H := by
-  sorry
-
-theorem polynomial_rank_access :
-    ∃ d : Nat, ∀ k : Nat, ∃ c : Nat, ∀ (n : Nat) (P Q : Profile),
-      2 ≤ n → dense (Finset.range n) P → WellFormed (Finset.range n) Q →
-      ∃ (m : Nat) (C : Circuit), representation k n P Q C m ∧
-        C.size ≤ c*(n+P.card+Q.card+2)^(d*(k+1)) := by
-  sorry
+theorem generating_pair (A : Taxa) (P : Profile) (hd : dense A P)
+    (C : Taxa) (hc : C ∈ sn P A) (hn : 1 < C.card) :
+    ∃ x ∈ C, ∃ y ∈ C, x ≠ y ∧ ∀ D ∈ sn P A, x ∈ D → y ∈ D → C ⊆ D := by
+  obtain ⟨x,hx⟩ := card_pos.mp (show 0 < C.card from by omega)
+  let R := (sn P A).filter (fun D => x ∈ D ∧ D ⊂ C)
+  have s : {x} ∈ sn P A := by
+    apply sn_mem.mpr
+    refine ⟨singleton_subset_iff.mpr ((sn_mem.mp hc).1 hx), ?_⟩
+    intro t _ _ eq
+    have le := card_le_card (inter_subset_right (s₁ := t.1) (s₂ := {x}))
+    rw [card_singleton] at le
+    omega
+  have r : R.Nonempty := by
+    refine ⟨{x}, mem_filter.mpr ⟨s,mem_singleton_self _,singleton_subset_iff.mpr hx,?_⟩⟩
+    intro h
+    have le := card_le_card h
+    rw [card_singleton] at le
+    omega
+  obtain ⟨B,b,mx⟩ := exists_max_image R card r
+  obtain ⟨hb,xb,sub⟩ := mem_filter.mp b
+  obtain ⟨y,hy,yb⟩ := not_subset.mp sub.2
+  refine ⟨x,hx,y,hy,fun e => yb (e ▸ xb),?_⟩
+  intro D hd' xd yd
+  rcases laminar A P hd C D hc hd' with h | h | h
+  · exact (disjoint_left.mp h hx xd).elim
+  · exact h
+  by_contra ne
+  have md := mx D (mem_filter.mpr ⟨hd',xd,h,ne⟩)
+  rcases laminar A P hd B D hb hd' with h | h | h
+  · exact disjoint_left.mp h xb xd
+  · exact (not_le.mpr (card_lt_card (show B ⊂ D from ⟨h,fun j => yb (j yd)⟩))) md
+  exact yb (h yd)
 
 end DenseEnumeration
