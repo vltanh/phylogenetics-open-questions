@@ -1,6 +1,6 @@
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm,booktabs,longtable,hyperref,microtype}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,longtable,hyperref,microtype}
 \hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -10,7 +10,7 @@
 \newcommand{\E}{\mathbb E}
 \title{Uniform half-probabilities make rooted-subtree coherence NP-complete}
 \author{The-Anh Vu-Le}
-\date{November 29, 2026}
+\date{}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -19,11 +19,15 @@ probabilities, all at least a fixed positive confidence, to a distribution on
 rooted phylogenetic trees. We prove NP-completeness for every fixed rational
 $0<c\leq 1/2$. Hardness already holds when every requested subtree is a rooted
 triple and every prescribed probability is exactly $1/2$. A linear-size
-reduction from \textsc{Betweenness} uses one additional taxon and at most eight
+reduction from \textsc{Betweenness} uses one additional taxon and at most five
 triple requests per constraint. Every feasible reduced instance has a witness
 consisting of two equally weighted caterpillars. Conversely, each tree with
 positive mass in any feasible distribution yields a satisfying ordering by
-sorting its lowest-common-ancestor depths relative to the extra taxon. The construction requires $c\leq1/2$.
+sorting its lowest-common-ancestor depths relative to the extra taxon.
+With one-sided error $\varepsilon$, sorting with opposite tie orders
+gives an order failing at most a $9\varepsilon$ fraction. One
+additional request improves this to $8\varepsilon$. This gives constant
+gaps for approximate feasibility.
 \end{abstract}
 
 \section{Problem and result}
@@ -47,15 +51,13 @@ compatibility, and posed the positive-confidence problem~\cite{nsw}.
 For every fixed rational $0<c\leq1/2$, $c$-\textsc{Expected Subtrees} is
 NP-complete. Hardness holds with rooted triples only and $f(s)=1/2$ for every
 request. A \textsc{Betweenness} instance with $n$ labels and $m$ constraints
-maps to $n+1$ labels and at most $8m$ distinct requests. On this family,
+maps to $n+1$ labels and at most $5m$ distinct requests. On this family,
 coherence is equivalent to coherence by two trees of weight $1/2$ each.
 \end{theorem}
 
-The theorem concerns exact marginal probabilities. It does not replace them
-by lower bounds. In particular, saying that two incompatible triples each
-occur with probability $1/2$ forces their union to have probability one.
-The proof gives an explicit many-one reduction, not an optimization-to-
-separation argument. No complexity classification for $1/2<c<1$ is claimed.
+The input specifies exact probabilities. The first construction uses
+eight requests per constraint to expose the constraints on individual
+trees. Theorem~\ref{thm:short} gives the five-request construction.
 
 \section{A linear-size reduction}
 An instance of \textsc{Betweenness} consists of a finite set $A$ and a set $I$
@@ -129,7 +131,7 @@ gives $\E G=1$. Nonnegative weighted sums then force $G(T)=1$ on every
 positive-probability tree. It follows that $j$ is not the maximum either,
 so it is strictly between the endpoints.
 
-For completeness, the elementary support argument is this: if weights
+In detail, if weights
 $p_s\geq0$ sum to one, $g_s\geq b$ whenever $p_s>0$, and
 $\sum_s p_s g_s=b$, then
 $\sum_s p_s(g_s-b)=0$. Every summand is nonnegative, so $g_s=b$ for
@@ -137,10 +139,10 @@ each $p_s>0$. This argument also justifies the two exhaustion steps above.
 \end{proof}
 
 \begin{theorem}\label{thm:reduction}
-For the constructed instance, the following are equivalent:
+The following conditions are equivalent for the constructed instance.
 \begin{enumerate}
-\item the original \textsc{Betweenness} instance is satisfiable;
-\item the prescribed half-probabilities are coherent;
+\item the original \textsc{Betweenness} instance is satisfiable.
+\item the prescribed half-probabilities are coherent.
 \item two equally weighted rooted binary trees realize them.
 \end{enumerate}
 Moreover, every positive-probability tree in any coherent distribution
@@ -174,7 +176,7 @@ distribution, completing the equivalence.
 
 \section{A robust reduction with five requests}
 \begin{theorem}\label{thm:short}
-Keep only the following queries for each $(i,j,k)$, in this order:
+For each $(i,j,k)$ keep only the ordered list of queries
 \[
  i\mid jz,\quad j\mid iz,\quad j\mid kz,\quad i\mid jk,\quad k\mid ij .
 \]
@@ -213,19 +215,102 @@ uniform half-probabilities. The original confidence restriction concerns
 the prescribed values. It does not relax the equality requirement.
 
 
+\section{Opposite tie orders and a constant gap}
+
+\begin{theorem}\label{thm:round}
+Index the constraints by $1,\ldots,m$, allowing repetitions. Suppose that
+every request in Theorem~\ref{thm:short} has display probability at least
+$1/2-\varepsilon$. Some order fails at most $9m\varepsilon$ constraints.
+If $k\mid jz$ is requested as well for each $(i,j,k)$ and satisfies the same
+bound, the conclusion holds with $8m\varepsilon$.
+\end{theorem}
+\begin{proof}
+For each tree, sort the labels by increasing anchor depth. Break ties
+first by increasing label and then, in a separate order, by decreasing
+label. Write $M$ for the number of these orders that fail the given
+constraint, $D$ for the indicator of $k\mid jz$, and keep the notation
+$A,B,C,E,F$ from Theorem~\ref{thm:short}. We claim
+\begin{align}
+ M+2A+4B+3C+4E+5F&\le 9,\label{eq:five}\\
+ M+A+3B+3C+D+4E+4F&\le 8.\label{eq:six}
+\end{align}
+Indeed, $M=0$ when $y$ is strictly between $x$ and $w$. When it ties
+exactly one of them, the two orders disagree on that comparison and
+agree on the other, so $M=1$. Otherwise $M\le2$.
+Substitute $A=[x<y]$, $B=[y<x]$, $C=[y<w]$ and $D=[w<y]$.
+The table gives upper bounds on the entire left sides, using $E+F\le1$.
+When $x<y<w$ use $E=1$. When $y<x$ and $y<w$ use $E=F=0$.
+When $y<x$ and $y=w$ use $F=0$, as in Theorem~\ref{thm:short}.
+\begin{center}
+\begin{tabular}{c ccc}
+\toprule
+ & $y<w$ & $y=w$ & $y>w$ \\
+\midrule
+$x<y$ & $(9,8)$ & $(8,6)$ & $(9,8)$ \\
+$x=y$ & $(9,8)$ & $(7,6)$ & $(6,6)$ \\
+$x>y$ & $(9,8)$ & $(9,8)$ & $(9,8)$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Take expectations and divide by two. The weights of the indicators
+sum to $18$ and $16$, respectively, so the average failure probability
+over the two orders is at most $9\varepsilon$ or $8\varepsilon$.
+Sum over constraint occurrences and choose an order with failure count
+at most this mean. More generally, use the smaller of the available
+right sides after moving the weighted probabilities across and dividing
+by two, separately for each constraint. This accommodates different
+marginal errors without any independence hypothesis.
+\end{proof}
+
+\paragraph{Sharp local constants.}
+For a single constraint, the expected failure of the random tree and
+uniform tie order attains both bounds. Write a depth pattern as $xyw$.
+Along the path to $z$, attach the labels at their prescribed depths,
+joining tied labels as a cherry. Take the uniform law on the list
+\[
+ 001,\ 012,\ 100,\ 100,\ 101,\ 120,\ 120 .
+\]
+The minimum of the five probabilities is $3/7$, and the failure
+probability is $9/14$. For the list $001,021,100,101,120$ the minimum
+over the six requests is $2/5$, with failure probability $4/5$.
+Mix either law with the exact caterpillar witness to attain the same
+ratio at arbitrarily small positive error. This concerns the averaging
+rule. A single constraint always admits a satisfying order.
+
+\begin{corollary}\label{cor:gap}
+Fix $0<\varepsilon<1/432$. It is NP-hard to distinguish exact
+half-probabilities realizable by two equally weighted caterpillars from
+instances in which every mixture has a request of probability strictly
+less than $1/2-\varepsilon$. Using the extra request, the assertion holds
+for $0<\varepsilon<1/384$.
+\end{corollary}
+\begin{proof}
+Put $b=9$ or $8$ respectively. Fix a rational $\delta$ with
+$b\varepsilon<\delta<1/48$. The gap reduction of Chor and Sudan
+\cite[Section~2, Corollary~2.5]{chor} separates satisfiable
+\textsc{Betweenness} instances from instances in which every order
+violates at least a $\delta$ fraction. The reduction has six constraints
+per clause and converts an ordering failing a fraction $u$ to an
+assignment failing at most $6u$. For a nonempty instance the order and
+reversal construction realizes the yes case. In the no case a mixture
+meeting all the lower bounds would give an order failing at most a
+$b\varepsilon$ fraction by Theorem~\ref{thm:round}, a contradiction.
+Repeated requests still give just one marginal equation.
+\end{proof}
+
 \section{Complexity and limitations}
 The reduction above and the NP-completeness of \textsc{Betweenness} give the
 hardness part of Theorem~\ref{thm:complexity}. They also show hardness of
-deciding whether two equally likely trees suffice: the number of mixture
-components is already fixed at two on the hard family. No assumption that
-the two trees are supplied as part of the input is made.
+deciding whether two equally likely trees suffice when the input
+specifies only the requests and their probabilities.
 
 Here is the certificate-size argument for membership in NP, including the
 case of arbitrary rational input marginals. Form the zero-one incidence
 matrix whose columns are rooted binary trees and whose rows record the
 requested subtree displays, with one additional all-one row for normalization.
 Any feasible nonnegative solution can be chosen with linearly independent
-positive columns: a dependence permits a weight perturbation preserving all
+positive columns. A dependence permits a weight perturbation preserving all
 equations until one positive weight vanishes. Thus at most $m+1$ columns are
 needed. Choose as many independent equations as there are positive columns.
 Their nonsingular zero-one matrix determines these weights rationally.
@@ -241,21 +326,20 @@ This proves membership in NP without enumerating all trees.
 
 Since all reduced marginals are $1/2$, the same instances establish hardness
 for every fixed rational $c\leq1/2$. The original authors' all-one endpoint
-remains polynomial~\cite{nsw}. The interval $1/2<c<1$ is not resolved by
-this argument: its paired incompatible events would be infeasible if both
-probabilities exceeded $1/2$. This obstruction is a limitation of this
-reduction, not a tractability theorem for that interval.
+remains polynomial~\cite{nsw}. Above $1/2$ the paired
+requests in this construction would be infeasible, since they represent
+disjoint events.
 
 \section{Lean formalization and finite checks}
 The Lean formalization uses finite prefix-free binary leaf addresses. A prefix tree with unary
 vertices suppressed gives the ordinary rooted binary tree, and every such
 tree has this representation. The LCA comparison is proved from a recursive
-longest-common-prefix function. Mixtures have finitely many real weights;
-this includes every distribution on the finite set of labelled binary
+longest-common-prefix function. Mixtures have finitely many real weights.
+This includes every distribution on the finite set of labelled binary
 tree topologies. The formal conclusion is the exact mathematical reduction.
 
 \begin{center}\small
-\begin{tabular}{p{0.34\linewidth}p{0.58\linewidth}}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.34\linewidth}>{\raggedright\arraybackslash}p{0.58\linewidth}}
 \toprule
 Paper statement & Lean declarations \\
 \midrule
@@ -265,20 +349,22 @@ Lemma~\ref{lem:support} & \texttt{pair\_forcing}, \texttt{support\_mean}, \textt
 Theorem~\ref{thm:reduction} & \texttt{coherent\_iff\_between}, \texttt{coherent\_iff\_two}, \texttt{order\_two\_witnesses} \\
 Tie-breaking and concrete witnesses & \texttt{tieBreak\_injective}, \texttt{tieBreak\_lt}, \texttt{caterpillar\_rank} \\
 Theorem~\ref{thm:short}, local bound and exact decoding & \texttt{short\_penalty}, \texttt{short\_error}, \texttt{short\_decode} \\
+Theorem~\ref{thm:round}, pointwise & \texttt{opposite\_rankings}, \texttt{paired\_penalty} \\
+Theorem~\ref{thm:round}, averaging & \texttt{weighted\_rounding}, \texttt{uniform\_rounding} \\
+Corollary~\ref{cor:gap}, finite bound & \texttt{constant\_gap} \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-The NP language definitions, polynomial Turing-machine costs, the published
-NP-hardness of \textsc{Betweenness}, and the general rational certificate-size
-argument are mathematical arguments in the paper, not Lean complexity
-theorems. The general bound on the number of failed constraints follows
-by averaging. Lean proves the local inequalities and the strict condition
-for exact decoding.
+The NP language definitions, polynomial Turing-machine costs, the hardness
+results for \textsc{Betweenness}, the sharpness examples and the rational
+certificate-size argument are external to the formal proofs. Lean proves
+the pointwise inequalities and averaging over an indexed family of
+constraints. It gives the strict $1/48$ implication when $m>0$.
 
 The Python checks compare literal restrictions with the LCA encoding on
 ordinary rooted binary trees through six leaves. They test the weighted
-inequality including ties and the order and reversal witnesses on every
+inequalities including ties, the sharpness examples and the order and reversal witnesses on every
 constraint family on four labels.
 
 The pinned Lean library and Solution build. Comparator checks the
@@ -286,6 +372,7 @@ Challenge's statements and verifies the Solution through Lean, NanoDa and
 verified Con-Ron. The project-wide audit permits only the standard axioms.
 
 \begin{thebibliography}{9}
+\raggedright
 \bibitem{nsw} M. P. Ng, M. Steel and N. C. Wormald.
 The difficulty of constructing a leaf-labelled tree including or avoiding
 given subtrees. \emph{Discrete Applied Mathematics} 98 (2000), 227--235.
@@ -294,5 +381,8 @@ Section 4, positive-confidence open problem.
 \bibitem{opatrny} J. Opatrn\'y. Total ordering problem.
 \emph{SIAM Journal on Computing} 8 (1979), 111--114.
 \href{https://doi.org/10.1137/0208008}{doi:10.1137/0208008}.
+\bibitem{chor} B. Chor and M. Sudan. A geometric approach to betweenness.
+\emph{SIAM Journal on Discrete Mathematics} 11 (1998), 511--523.
+\href{https://doi.org/10.1137/S0895480195296221}{doi:10.1137/S0895480195296221}.
 \end{thebibliography}
 \end{document}

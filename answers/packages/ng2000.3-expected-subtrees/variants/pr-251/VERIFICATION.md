@@ -1,13 +1,15 @@
 # Verification
 
-## Mathematics
+Use the [Lean toolchain](lean/lean-toolchain) and [dependency revisions](lean/lake-manifest.json) in this package. Run the commands from the package root.
 
-The reduction targets the exact-probability problem in Section 4 of Ng, Steel and Wormald and uses Opatrný's NP-completeness theorem for Betweenness. The anchor taxon translates rooted-triple constraints into depth comparisons. Disjoint half-probability events exhaust the positive support. The expectation of the sum of the two endpoint indicators is one, which forces exactly one endpoint to precede the middle at each positive atom. A satisfying order and its reversal supply the two caterpillars. The manuscript proves the rational certificate bound by restricting to linearly independent incidence columns and applying Cramer's rule.
+```sh
+python3 -B checks/verify.py
+(cd lean && lake exe cache get && lake build && lake env lean scripts/Audit.lean)
+python3 -B checks/comparator.py
+python3 -B checks/build_archive.py --check
+sha256sum -c MANIFEST.sha256
+```
 
-The exact Python checks use nested binary trees and literal induced restrictions. They test the LCA comparison and support inequalities on rooted binary trees through six leaves and check every betweenness family on four labels. They also test the caterpillar witnesses with rational probabilities.
+The [formal scope](docs/FORMALIZATION.md) distinguishes the model assumptions from the verified declarations. The [audit](lean/scripts/Audit.lean) inspects transitive dependencies of the library and Solution. It permits only `propext`, `Classical.choice` and `Quot.sound`. The separate Challenge contains the statement placeholders. Comparator uses fresh exports for the [pinned interface](lean/palomar/ExpectedSubtrees/comparator.json) and checks them with Lean, NanoDa and verified Con-Ron.
 
-## Lean
-
-The pinned Lean project builds. Comparator accepts the Solution against the Challenge with Lean, NanoDa and verified Con-Ron. The axiom audit covers the library and Solution and permits `propext`, `Classical.choice` and `Quot.sound`. The static source checker matches the Challenge and Solution signatures and the shared definitions.
-
-Lean verifies the prefix-address geometry, exact eight-query equivalence, weighted five-query inequality, per-constraint failure bound and extraction of a satisfying order for $12m\varepsilon<1$. The general averaging statement, polynomial bit bounds and complexity consequences are manuscript arguments.
+The [archive](palomar-source.zip) includes the manuscript, Lean sources, pinned package metadata and executable checks. Its [checksum](palomar-source.zip.sha256) and the package manifest are external to the archive. Run `python3 -B checks/build_archive.py` to reproduce it.

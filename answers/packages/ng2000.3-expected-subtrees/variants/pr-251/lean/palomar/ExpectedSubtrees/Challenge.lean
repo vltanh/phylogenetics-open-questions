@@ -208,4 +208,65 @@ theorem short_decode {n k : ℕ} (μ : Mixture n k) (I : Finset (BetweenConstrai
     Satisfiable I := by
   sorry
 
+theorem opposite_rankings {n : ℕ} (T : LeafTree n) :
+    ∃ r s : Ranking n, (∀ a b, rank T a < rank T b →
+      r.position a < r.position b ∧ s.position a < s.position b) ∧
+    ∀ a b, a ≠ b → rank T a = rank T b →
+      (r.position a < r.position b ↔ s.position b < s.position a) := by
+  sorry
+
+theorem paired_penalty {n : ℕ} (T : LeafTree n) (t : BetweenConstraint n)
+    (r s : Ranking n) (hlt : ∀ a b, rank T a < rank T b →
+      r.position a < r.position b ∧ s.position a < s.position b)
+    (heq : ∀ a b, a ≠ b → rank T a = rank T b →
+      (r.position a < r.position b ↔ s.position b < s.position a)) :
+    let A := bit (Displays T (anchorQuery t.first t.middle))
+    let B := bit (Displays T (anchorQuery t.middle t.first))
+    let C := bit (Displays T (anchorQuery t.middle t.last))
+    let D := bit (Displays T (anchorQuery t.last t.middle))
+    let E := bit (Displays T (firstQuery t))
+    let F := bit (Displays T (lastQuery t))
+    let misses := bit (¬ Between r t) + bit (¬ Between s t)
+    misses ≤ 9 - (2*A + 4*B + 3*C + 4*E + 5*F) ∧
+    misses ≤ 8 - (A + 3*B + 3*C + D + 4*E + 4*F) := by
+  sorry
+
+theorem weighted_rounding {n k m : ℕ} (μ : Mixture n k)
+    (f : Fin m → BetweenConstraint n) (L : Fin m → ℝ)
+    (h : ∀ j, let t := f j
+              let A := mass μ (anchorQuery t.first t.middle)
+              let B := mass μ (anchorQuery t.middle t.first)
+              let C := mass μ (anchorQuery t.middle t.last)
+              let D := mass μ (anchorQuery t.last t.middle)
+              let E := mass μ (firstQuery t)
+              let F := mass μ (lastQuery t)
+              9 - (2*A + 4*B + 3*C + 4*E + 5*F) ≤ 2 * L j ∨
+              8 - (A + 3*B + 3*C + D + 4*E + 4*F) ≤ 2 * L j) :
+    ∃ r : Ranking n, ∑ j, bit (¬ Between r (f j)) ≤ ∑ j, L j := by
+  sorry
+
+theorem uniform_rounding {n k m : ℕ} (μ : Mixture n k)
+    (f : Fin m → BetweenConstraint n) (ε c : ℝ)
+    (h : ∀ j, let t := f j
+              1/2 - ε ≤ mass μ (anchorQuery t.first t.middle) ∧
+              1/2 - ε ≤ mass μ (anchorQuery t.middle t.first) ∧
+              1/2 - ε ≤ mass μ (anchorQuery t.middle t.last) ∧
+              1/2 - ε ≤ mass μ (firstQuery t) ∧
+              1/2 - ε ≤ mass μ (lastQuery t))
+    (hc : c = 9 ∨ (c = 8 ∧ ∀ j, 1/2 - ε ≤ mass μ (anchorQuery (f j).last (f j).middle))) :
+    ∃ r : Ranking n, ∑ j, bit (¬ Between r (f j)) ≤ (m : ℝ) * (c * ε) := by
+  sorry
+
+theorem constant_gap {n k m : ℕ} (μ : Mixture n k) (f : Fin m → BetweenConstraint n)
+    (hm : 0 < m) (ε c : ℝ) (hε : c * ε < 1/48)
+    (h : ∀ j, let t := f j
+              1/2 - ε ≤ mass μ (anchorQuery t.first t.middle) ∧
+              1/2 - ε ≤ mass μ (anchorQuery t.middle t.first) ∧
+              1/2 - ε ≤ mass μ (anchorQuery t.middle t.last) ∧
+              1/2 - ε ≤ mass μ (firstQuery t) ∧
+              1/2 - ε ≤ mass μ (lastQuery t))
+    (hc : c = 9 ∨ (c = 8 ∧ ∀ j, 1/2 - ε ≤ mass μ (anchorQuery (f j).last (f j).middle))) :
+    ∃ r : Ranking n, ∑ j, bit (¬ Between r (f j)) < (m : ℝ) / 48 := by
+  sorry
+
 end ExpectedSubtreesChallenge
