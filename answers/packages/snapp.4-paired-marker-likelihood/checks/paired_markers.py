@@ -7,7 +7,6 @@ from itertools import combinations_with_replacement, product
 from math import ceil, exp
 from typing import NamedTuple
 
-
 TYPES = ((0, None), (1, None), (None, 0), (None, 1), *product(range(2), repeat=2))
 INDEX = {kind: i for i, kind in enumerate(TYPES)}
 
@@ -68,7 +67,9 @@ def transition_rates(state, rates):
         if not pairs:
             continue
         left, right = TYPES[i], TYPES[j]
-        conflict = any(a is not None and b is not None and a != b for a, b in zip(left, right))
+        conflict = any(
+            a is not None and b is not None and a != b for a, b in zip(left, right)
+        )
         target = None
         if not conflict:
             merged = tuple(a if a is not None else b for a, b in zip(left, right))
@@ -86,7 +87,9 @@ def reachable(initial, rates, terminal=lambda state: False):
             continue
         moves = {} if terminal(state) else transition_rates(state, rates)
         rows[state] = moves
-        pending.extend(target for target in moves if target is not None and target not in rows)
+        pending.extend(
+            target for target in moves if target is not None and target not in rows
+        )
     return rows
 
 
@@ -107,7 +110,9 @@ def edge_action(message, duration, rates, terms=18):
     for _ in range(steps):
         vector = message
         coefficient = exp(-mean)
-        output = Counter({state: value * coefficient for state, value in vector.items()})
+        output = Counter(
+            {state: value * coefficient for state, value in vector.items()}
+        )
         for degree in range(1, terms + 1):
             following = Counter()
             for state, mass in vector.items():
@@ -152,7 +157,10 @@ def solve_linear(matrix):
         for i, row in enumerate(matrix):
             if i != column and row[column]:
                 factor = row[column]
-                matrix[i] = [value - factor * reference for value, reference in zip(row, pivot_row)]
+                matrix[i] = [
+                    value - factor * reference
+                    for value, reference in zip(row, pivot_row)
+                ]
     return [row[-1] for row in matrix]
 
 

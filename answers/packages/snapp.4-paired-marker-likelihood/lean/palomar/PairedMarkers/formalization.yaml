@@ -1,79 +1,811 @@
 version: v0.4
 project:
-  name: A paired-marker likelihood on a population tree
-  description: Draft finite-state likelihood calculation for paired linked phased
-    biallelic markers under the multispecies coalescent with recombination.
-  authors: [The-Anh Vu-Le]
-  responsible_maintainers: [The-Anh Vu-Le]
+  name: A linked block likelihood for SNAPP
+  description: A species tree likelihood for arbitrary finite blocks of ordered biallelic markers under the
+    multispecies coalescent with recombination. A killed backward process uses stationary scaling for asymmetric
+    mutation, partial haplotype counts and convolution at population joins.
+  authors:
+  - The-Anh Vu-Le
+  responsible_maintainers:
+  - The-Anh Vu-Le
   license: Apache-2.0
+repository:
+  role: substantive-development
 classification:
-  arxiv: [q-bio.PE, math.PR]
-  msc2020: [92D15, 60J27]
+  arxiv:
+  - q-bio.PE
+  - math.PR
+  msc2020:
+  - 92D15
+  - 60J27
 sources:
-  - title: A paired-marker likelihood on a population tree
-    authors: [The-Anh Vu-Le]
-    type: original-proof
-    relationship: other
-    location: docs/paper.tex
-    note: The paper gives the likelihood proof and the accompanying draft is uncompiled.
-    author_endorsement: n/a
-  - title: Inferring species trees directly from biallelic genetic markers
-    authors: [David Bryant, Remco Bouckaert, Joseph Felsenstein, Noah A. Rosenberg, Arindam RoyChoudhury]
-    id: doi:10.1093/molbev/mss086
-    type: article
-    relationship: background
-    location: Discussion, p. 1930
-    author_endorsement: not-contacted
-  - title: Importance sampling and the two-locus model with subdivided population structure
-    authors: [Robert C. Griffiths, Paul A. Jenkins, Yun S. Song]
-    id: doi:10.1239/aap/1214950213
-    type: article
-    relationship: background
-    location: Sections 2.2 and 4.2
-    author_endorsement: not-contacted
+- title: A linked block likelihood for SNAPP
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  relationship: other
+  location: docs/paper.tex
+  note: Derivation of the joint block likelihood, stationary scaling, population count observations, joint ascertainment
+    and agreement covariance.
+  author_endorsement: n/a
+- title: Inferring species trees directly from biallelic genetic markers
+  authors:
+  - David Bryant
+  - Remco Bouckaert
+  - Joseph Felsenstein
+  - Noah A. Rosenberg
+  - Arindam RoyChoudhury
+  id: doi:10.1093/molbev/mss086
+  type: article
+  relationship: background
+  location: Discussion, p. 1930
+  author_endorsement: not-contacted
+  note: The Discussion asks how to account for linkage. The model specifies red and green alleles, forward mutation
+    rates u and v and the unlinked population likelihood.
+- title: Importance sampling and the two-locus model with subdivided population structure
+  authors:
+  - Robert C. Griffiths
+  - Paul A. Jenkins
+  - Yun S. Song
+  id: doi:10.1239/aap/1214950213
+  type: article
+  relationship: background
+  location: Sections 2.2 and 4.2
+  author_endorsement: not-contacted
+  note: Coalescence and recombination with partial haplotypes and population structure.
+- title: Closed-form asymptotic sampling distributions under the coalescent with recombination for an arbitrary
+    number of loci
+  authors:
+  - Anand Bhaskar
+  - Yun S. Song
+  id: doi:10.1239/aap/1339878717
+  type: article
+  location: Advances in Applied Probability 44 (2012), 391–407
+  relationship: background
+  note: Multilocus partial haplotypes and sampling recursion.
+  author_endorsement: not-contacted
+- title: Two-locus likelihoods under variable population size and fine-scale recombination rate estimation
+  authors:
+  - J. A. Kamm
+  - Jeffrey P. Spence
+  - Jeffrey Chan
+  - Yun S. Song
+  id: doi:10.1534/genetics.115.184820
+  type: article
+  location: Genetics 203 (2016), 1381–1399
+  relationship: background
+  note: Two-site sampling probabilities under demographic change.
+  author_endorsement: not-contacted
+- title: The concordance of gene trees and species trees at two linked loci
+  authors:
+  - Montgomery Slatkin
+  - Joshua L. Pollack
+  id: doi:10.1534/genetics.105.049593
+  type: article
+  location: Genetics 172 (2006), 1979–1984
+  relationship: background
+  note: Linked genealogies on a species tree.
+  author_endorsement: not-contacted
+- title: A Markov chain model of coalescence with recombination
+  authors:
+  - K. L. Simonsen
+  - G. A. Churchill
+  id: doi:10.1006/tpbi.1997.1307
+  type: article
+  location: Theoretical Population Biology 52 (1997), 43–59
+  relationship: background
+  note: Joint ancestral process for a pair of chromosomes at linked loci.
+  author_endorsement: not-contacted
 related_formalizations: []
 status:
-  scope: Draft finite count generator and root and tree algebra, including conditional
-    symmetric mutation weights and the positive covariance expression. Embedded
-    continuous-time ancestral-process law, probabilistic interpretation of absorption,
-    and ascertainment proof are manuscript-level. Lean and Comparator execution deferred.
-  sorry_count: 6
+  scope: Theoretical answer to snapp.4 for arbitrary finite ordered biallelic blocks. The species tree has no
+    migration and rates are constant on each population branch. Stationary weights are shared across populations.
+    Phased data, per-population counts and positive-mass joint ascertainment use the same likelihood. Independence
+    is required between blocks when multiplying likelihoods. The reference program evaluates small instances
+    and a finite prior grid. Native BEAST integration and practical genome-scale inference are outside this
+    claim.
+  sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+  axiom_audit_status: The project declaration audit accepts only the listed axioms. Lean, verified Con-Ron and
+    NanoDa accept the solution exports.
+  main_results:
+  - declaration: PairedMarkers.segment_count
+    file: palomar/PairedMarkers/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PairedMarkers/comparator.json
+    literature_dependencies: &id001 []
+  - declaration: PairedMarkers.block_state_count
+    file: palomar/PairedMarkers/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PairedMarkers/comparator.json
+    literature_dependencies: *id001
+  - declaration: PairedMarkers.state_count_bound
+    file: palomar/PairedMarkers/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PairedMarkers/comparator.json
+    literature_dependencies: *id001
+  - declaration: PairedMarkers.combine_specification
+    file: palomar/PairedMarkers/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PairedMarkers/comparator.json
+    literature_dependencies: *id001
+  - declaration: PairedMarkers.weight_positive
+    file: palomar/PairedMarkers/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PairedMarkers/comparator.json
+    literature_dependencies: *id001
+  - declaration: PairedMarkers.norm_positive
+    file: palomar/PairedMarkers/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PairedMarkers/comparator.json
+    literature_dependencies: *id001
+  - declaration: PairedMarkers.survival_bounds
+    file: palomar/PairedMarkers/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PairedMarkers/comparator.json
+    literature_dependencies: *id001
+  - declaration: PairedMarkers.survival_symm
+    file: palomar/PairedMarkers/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PairedMarkers/comparator.json
+    literature_dependencies: *id001
+  - declaration: PairedMarkers.block_valid
+    file: palomar/PairedMarkers/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PairedMarkers/comparator.json
+    literature_dependencies: *id001
+  - declaration: PairedMarkers.snapp_valid
+    file: palomar/PairedMarkers/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PairedMarkers/comparator.json
+    literature_dependencies: *id001
+  - declaration: PairedMarkers.snapp_mutation
+    file: palomar/PairedMarkers/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PairedMarkers/comparator.json
+    literature_dependencies: *id001
+  - declaration: PairedMarkers.transition_stochastic
+    file: palomar/PairedMarkers/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PairedMarkers/comparator.json
+    literature_dependencies: *id001
+  - declaration: PairedMarkers.transition_balance
+    file: palomar/PairedMarkers/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PairedMarkers/comparator.json
+    literature_dependencies: *id001
+  - declaration: PairedMarkers.edge_balance
+    file: palomar/PairedMarkers/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PairedMarkers/comparator.json
+    literature_dependencies: *id001
+  - declaration: PairedMarkers.merge_balance
+    file: palomar/PairedMarkers/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PairedMarkers/comparator.json
+    literature_dependencies: *id001
+  - declaration: PairedMarkers.cut_balance
+    file: palomar/PairedMarkers/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PairedMarkers/comparator.json
+    literature_dependencies: *id001
+  - declaration: PairedMarkers.marking_balance
+    file: palomar/PairedMarkers/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PairedMarkers/comparator.json
+    literature_dependencies: *id001
+  - declaration: PairedMarkers.terminal_factor
+    file: palomar/PairedMarkers/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PairedMarkers/comparator.json
+    literature_dependencies: *id001
+  - declaration: PairedMarkers.conditional_likelihood
+    file: palomar/PairedMarkers/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PairedMarkers/comparator.json
+    literature_dependencies: *id001
+  - declaration: PairedMarkers.integrated_likelihood
+    file: palomar/PairedMarkers/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PairedMarkers/comparator.json
+    literature_dependencies: *id001
+  - declaration: PairedMarkers.reversed_assignment_weights
+    file: palomar/PairedMarkers/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PairedMarkers/comparator.json
+    literature_dependencies: *id001
+  - declaration: PairedMarkers.type_sum
+    file: palomar/PairedMarkers/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PairedMarkers/comparator.json
+    literature_dependencies: *id001
+  - declaration: PairedMarkers.pair_sum
+    file: palomar/PairedMarkers/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PairedMarkers/comparator.json
+    literature_dependencies: *id001
+  - declaration: PairedMarkers.collision_symm
+    file: palomar/PairedMarkers/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PairedMarkers/comparator.json
+    literature_dependencies: *id001
+  - declaration: PairedMarkers.count_identity
+    file: palomar/PairedMarkers/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PairedMarkers/comparator.json
+    literature_dependencies: *id001
+  - declaration: PairedMarkers.paired_valid
+    file: palomar/PairedMarkers/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PairedMarkers/comparator.json
+    literature_dependencies: *id001
+  - declaration: PairedMarkers.paired_collision
+    file: palomar/PairedMarkers/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PairedMarkers/comparator.json
+    literature_dependencies: *id001
+  - declaration: PairedMarkers.paired_intensity
+    file: palomar/PairedMarkers/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PairedMarkers/comparator.json
+    literature_dependencies: *id001
+  - declaration: PairedMarkers.count_generator_agrees
+    file: palomar/PairedMarkers/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PairedMarkers/comparator.json
+    literature_dependencies: *id001
+  - declaration: PairedMarkers.available_pair
+    file: palomar/PairedMarkers/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PairedMarkers/comparator.json
+    literature_dependencies: *id001
+  - declaration: PairedMarkers.merger_target
+    file: palomar/PairedMarkers/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PairedMarkers/comparator.json
+    literature_dependencies: *id001
+  - declaration: PairedMarkers.transport
+    file: palomar/PairedMarkers/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PairedMarkers/comparator.json
+    literature_dependencies: *id001
+  - declaration: PairedMarkers.block_closure
+    file: palomar/PairedMarkers/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PairedMarkers/comparator.json
+    literature_dependencies: *id001
+  - declaration: PairedMarkers.intensity_nonneg
+    file: palomar/PairedMarkers/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PairedMarkers/comparator.json
+    literature_dependencies: *id001
+  - declaration: PairedMarkers.root_progress
+    file: palomar/PairedMarkers/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PairedMarkers/comparator.json
+    literature_dependencies: *id001
+  - declaration: PairedMarkers.row_deficit
+    file: palomar/PairedMarkers/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PairedMarkers/comparator.json
+    literature_dependencies: *id001
+  - declaration: PairedMarkers.subrate_matrix
+    file: palomar/PairedMarkers/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PairedMarkers/comparator.json
+    literature_dependencies: *id001
+  - declaration: PairedMarkers.maximum_principle
+    file: palomar/PairedMarkers/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PairedMarkers/comparator.json
+    literature_dependencies: *id001
+  - declaration: PairedMarkers.dirichlet
+    file: palomar/PairedMarkers/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PairedMarkers/comparator.json
+    literature_dependencies: *id001
+  - declaration: PairedMarkers.unique_harmonic
+    file: palomar/PairedMarkers/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PairedMarkers/comparator.json
+    literature_dependencies: *id001
+  - declaration: PairedMarkers.paired_system
+    file: palomar/PairedMarkers/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PairedMarkers/comparator.json
+    literature_dependencies: *id001
+  - declaration: PairedMarkers.unique_root_solution
+    file: palomar/PairedMarkers/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PairedMarkers/comparator.json
+    literature_dependencies: *id001
+  - declaration: PairedMarkers.root_bounds
+    file: palomar/PairedMarkers/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PairedMarkers/comparator.json
+    literature_dependencies: *id001
+  - declaration: PairedMarkers.block_solution
+    file: palomar/PairedMarkers/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PairedMarkers/comparator.json
+    literature_dependencies: *id001
+  - declaration: PairedMarkers.poisson_sum
+    file: palomar/PairedMarkers/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PairedMarkers/comparator.json
+    literature_dependencies: *id001
+  - declaration: PairedMarkers.uniformization
+    file: palomar/PairedMarkers/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PairedMarkers/comparator.json
+    literature_dependencies: *id001
+  - declaration: PairedMarkers.entry_series
+    file: palomar/PairedMarkers/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PairedMarkers/comparator.json
+    literature_dependencies: *id001
+  - declaration: PairedMarkers.step_subprob
+    file: palomar/PairedMarkers/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PairedMarkers/comparator.json
+    literature_dependencies: *id001
+  - declaration: PairedMarkers.subprob_powers
+    file: palomar/PairedMarkers/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PairedMarkers/comparator.json
+    literature_dependencies: *id001
+  - declaration: PairedMarkers.kernel_subprob
+    file: palomar/PairedMarkers/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PairedMarkers/comparator.json
+    literature_dependencies: *id001
+  - declaration: PairedMarkers.propagation_subprob
+    file: palomar/PairedMarkers/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PairedMarkers/comparator.json
+    literature_dependencies: *id001
+  - declaration: PairedMarkers.edge_subprob
+    file: palomar/PairedMarkers/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PairedMarkers/comparator.json
+    literature_dependencies: *id001
+  - declaration: PairedMarkers.lump_step
+    file: palomar/PairedMarkers/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PairedMarkers/comparator.json
+    literature_dependencies: *id001
+  - declaration: PairedMarkers.lump_exponential
+    file: palomar/PairedMarkers/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PairedMarkers/comparator.json
+    literature_dependencies: *id001
+  - declaration: PairedMarkers.hit_increases
+    file: palomar/PairedMarkers/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PairedMarkers/comparator.json
+    literature_dependencies: *id001
+  - declaration: PairedMarkers.hit_limit
+    file: palomar/PairedMarkers/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PairedMarkers/comparator.json
+    literature_dependencies: *id001
+  - declaration: PairedMarkers.root_convergence
+    file: palomar/PairedMarkers/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PairedMarkers/comparator.json
+    literature_dependencies: *id001
+  - declaration: PairedMarkers.convolution
+    file: palomar/PairedMarkers/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PairedMarkers/comparator.json
+    literature_dependencies: *id001
+  - declaration: PairedMarkers.joined_message
+    file: palomar/PairedMarkers/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PairedMarkers/comparator.json
+    literature_dependencies: *id001
+  - declaration: PairedMarkers.expanded_join
+    file: palomar/PairedMarkers/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PairedMarkers/comparator.json
+    literature_dependencies: *id001
+  - declaration: PairedMarkers.pruning_identity
+    file: palomar/PairedMarkers/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PairedMarkers/comparator.json
+    literature_dependencies: *id001
+  - declaration: PairedMarkers.joint_sum
+    file: palomar/PairedMarkers/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PairedMarkers/comparator.json
+    literature_dependencies: *id001
+  - declaration: PairedMarkers.joint_likelihood
+    file: palomar/PairedMarkers/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PairedMarkers/comparator.json
+    literature_dependencies: *id001
+  - declaration: PairedMarkers.count_weight
+    file: palomar/PairedMarkers/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PairedMarkers/comparator.json
+    literature_dependencies: *id001
+  - declaration: PairedMarkers.count_message
+    file: palomar/PairedMarkers/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PairedMarkers/comparator.json
+    literature_dependencies: *id001
+  - declaration: PairedMarkers.frontier_positive
+    file: palomar/PairedMarkers/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PairedMarkers/comparator.json
+    literature_dependencies: *id001
+  - declaration: PairedMarkers.pruning_nonneg
+    file: palomar/PairedMarkers/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PairedMarkers/comparator.json
+    literature_dependencies: *id001
+  - declaration: PairedMarkers.joint_nonneg
+    file: palomar/PairedMarkers/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PairedMarkers/comparator.json
+    literature_dependencies: *id001
+  - declaration: PairedMarkers.ascertainment
+    file: palomar/PairedMarkers/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PairedMarkers/comparator.json
+    literature_dependencies: *id001
+  - declaration: PairedMarkers.two_chromosome_covariance_positive
+    file: palomar/PairedMarkers/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PairedMarkers/comparator.json
+    literature_dependencies: *id001
+  - declaration: PairedMarkers.linked_identity
+    file: palomar/PairedMarkers/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PairedMarkers/comparator.json
+    literature_dependencies: *id001
+  - declaration: PairedMarkers.linked_positive
+    file: palomar/PairedMarkers/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PairedMarkers/comparator.json
+    literature_dependencies: *id001
+  - declaration: PairedMarkers.linked_decreases
+    file: palomar/PairedMarkers/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PairedMarkers/comparator.json
+    literature_dependencies: *id001
+  - declaration: PairedMarkers.linked_limit
+    file: palomar/PairedMarkers/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/PairedMarkers/comparator.json
+    literature_dependencies: *id001
+  question_status: Claimed
+  result_status: Claimed
+  compiled: true
 automation:
   methods:
-    - method: agent
-      models: [GPT-6.2]
-      framework: OpenAI Codex
-      tool_setup: Primary literature, direct TeX proof, executable finite checks
-        and pinned standalone draft with matching mathematical declarations.
-      cost:
-        wall_time: not tracked
-        spend_usd: not tracked
-        hardware: local CPU
-  notes: The coordinating agent reviewed the paper proof. The code remains uncompiled.
+  - method: agent
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lake dependencies, declaration audit, Comparator with Lean, NanoDa and verified Con-Ron,
+      proof dependency comparison and exact sampling checks.
+    prompting_notes: Check asymmetric mutation scaling against SNAPP parameters. Identify the conditions for
+      a probability interpretation separately from the algebra of the finite state sums.
+  notes: Challenge imports definition modules. Solution imports the proof library.
 fidelity:
-  divergences: The unmarked ARG is used through finite marginal edge families for the
-    mutation weight identity. The Lean count generator includes an explicit rate to
-    failure with no retained failure column. The continuous ancestral process and
-    numerical semigroup implementation are outside the formal scope.
+  divergences: Lean proves the numbered finite model statements, including integration over supplied finite
+    markings with integrable total reverse weight. Projection assumes the generator row identity. The agreement
+    formula solves the supplied first-step equations. Construction of the continuous-time ancestral law, its
+    connection to the finite markings, the derivation of the first-step equations from exponential clocks, numerical
+    error analysis and the executable implementation are on paper or in the checks.
 review:
-  status: self-assessed
-  reviewers: []
-  notes: Internal mathematical review of the paper and separate static source checks.
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: The dependency audit compares paper proofs with Lean. Independent checks cover labelled events, single-site
+    beta-binomial sampling, shared genealogies, disjoint mergers, missing observations, sums over phases, selection
+    probabilities, agreement covariance and an example posterior.
 alignment:
   namespace: PairedMarkers
   statements:
-    - source: Lemma 1, symmetric mutation weight identity
-      lean: PairedMarkers.reversed_assignment_weights
-      module: PairedMarkers.Solution
-      status: draft
-    - source: Theorem 2, finite rate aggregation and likelihood recurrence
-      lean: PairedMarkers.count_generator_agrees
-      module: PairedMarkers.Solution
-      status: draft
-      additional: [state_count_bound, unique_root_solution, joined_message]
-    - source: Corollary 3, positive covariance expression
-      lean: PairedMarkers.two_chromosome_covariance_positive
-      module: PairedMarkers.Solution
-      status: draft
+  - source: thm:state
+    lean: PairedMarkers.segment_count
+    module: PairedMarkers.Solution
+    status: formalized
+  - source: thm:state
+    lean: PairedMarkers.block_state_count
+    module: PairedMarkers.Solution
+    status: formalized
+  - source: thm:state
+    lean: PairedMarkers.state_count_bound
+    module: PairedMarkers.Solution
+    status: formalized
+  - source: lem:valid
+    lean: PairedMarkers.combine_specification
+    module: PairedMarkers.Solution
+    status: formalized
+  - source: lem:valid
+    lean: PairedMarkers.weight_positive
+    module: PairedMarkers.Solution
+    status: formalized
+  - source: lem:valid
+    lean: PairedMarkers.norm_positive
+    module: PairedMarkers.Solution
+    status: formalized
+  - source: lem:valid
+    lean: PairedMarkers.survival_bounds
+    module: PairedMarkers.Solution
+    status: formalized
+  - source: lem:valid
+    lean: PairedMarkers.survival_symm
+    module: PairedMarkers.Solution
+    status: formalized
+  - source: lem:valid
+    lean: PairedMarkers.block_valid
+    module: PairedMarkers.Solution
+    status: formalized
+  - source: lem:source
+    lean: PairedMarkers.snapp_valid
+    module: PairedMarkers.Solution
+    status: formalized
+  - source: lem:source
+    lean: PairedMarkers.snapp_mutation
+    module: PairedMarkers.Solution
+    status: formalized
+  - source: lem:balance
+    lean: PairedMarkers.transition_stochastic
+    module: PairedMarkers.Solution
+    status: formalized
+  - source: lem:balance
+    lean: PairedMarkers.transition_balance
+    module: PairedMarkers.Solution
+    status: formalized
+  - source: lem:balance
+    lean: PairedMarkers.edge_balance
+    module: PairedMarkers.Solution
+    status: formalized
+  - source: lem:balance
+    lean: PairedMarkers.merge_balance
+    module: PairedMarkers.Solution
+    status: formalized
+  - source: lem:balance
+    lean: PairedMarkers.cut_balance
+    module: PairedMarkers.Solution
+    status: formalized
+  - source: thm:conditional
+    lean: PairedMarkers.marking_balance
+    module: PairedMarkers.Solution
+    status: formalized
+  - source: thm:conditional
+    lean: PairedMarkers.terminal_factor
+    module: PairedMarkers.Solution
+    status: formalized
+  - source: thm:conditional
+    lean: PairedMarkers.conditional_likelihood
+    module: PairedMarkers.Solution
+    status: formalized
+  - source: thm:conditional
+    lean: PairedMarkers.integrated_likelihood
+    module: PairedMarkers.Solution
+    status: formalized
+  - source: lem:symmetric
+    lean: PairedMarkers.reversed_assignment_weights
+    module: PairedMarkers.Solution
+    status: formalized
+  - source: lem:types
+    lean: PairedMarkers.type_sum
+    module: PairedMarkers.Solution
+    status: formalized
+  - source: lem:types
+    lean: PairedMarkers.pair_sum
+    module: PairedMarkers.Solution
+    status: formalized
+  - source: thm:lump
+    lean: PairedMarkers.collision_symm
+    module: PairedMarkers.Solution
+    status: formalized
+  - source: thm:lump
+    lean: PairedMarkers.count_identity
+    module: PairedMarkers.Solution
+    status: formalized
+  - source: thm:lump
+    lean: PairedMarkers.paired_valid
+    module: PairedMarkers.Solution
+    status: formalized
+  - source: thm:lump
+    lean: PairedMarkers.paired_collision
+    module: PairedMarkers.Solution
+    status: formalized
+  - source: thm:lump
+    lean: PairedMarkers.paired_intensity
+    module: PairedMarkers.Solution
+    status: formalized
+  - source: thm:lump
+    lean: PairedMarkers.count_generator_agrees
+    module: PairedMarkers.Solution
+    status: formalized
+  - source: lem:progress
+    lean: PairedMarkers.available_pair
+    module: PairedMarkers.Solution
+    status: formalized
+  - source: lem:progress
+    lean: PairedMarkers.merger_target
+    module: PairedMarkers.Solution
+    status: formalized
+  - source: thm:closure
+    lean: PairedMarkers.transport
+    module: PairedMarkers.Solution
+    status: formalized
+  - source: thm:closure
+    lean: PairedMarkers.block_closure
+    module: PairedMarkers.Solution
+    status: formalized
+  - source: lem:matrix
+    lean: PairedMarkers.intensity_nonneg
+    module: PairedMarkers.Solution
+    status: formalized
+  - source: lem:matrix
+    lean: PairedMarkers.root_progress
+    module: PairedMarkers.Solution
+    status: formalized
+  - source: lem:matrix
+    lean: PairedMarkers.row_deficit
+    module: PairedMarkers.Solution
+    status: formalized
+  - source: lem:matrix
+    lean: PairedMarkers.subrate_matrix
+    module: PairedMarkers.Solution
+    status: formalized
+  - source: lem:max
+    lean: PairedMarkers.maximum_principle
+    module: PairedMarkers.Solution
+    status: formalized
+  - source: lem:max
+    lean: PairedMarkers.dirichlet
+    module: PairedMarkers.Solution
+    status: formalized
+  - source: thm:root
+    lean: PairedMarkers.unique_harmonic
+    module: PairedMarkers.Solution
+    status: formalized
+  - source: thm:root
+    lean: PairedMarkers.paired_system
+    module: PairedMarkers.Solution
+    status: formalized
+  - source: thm:root
+    lean: PairedMarkers.unique_root_solution
+    module: PairedMarkers.Solution
+    status: formalized
+  - source: thm:root
+    lean: PairedMarkers.root_bounds
+    module: PairedMarkers.Solution
+    status: formalized
+  - source: thm:root
+    lean: PairedMarkers.block_solution
+    module: PairedMarkers.Solution
+    status: formalized
+  - source: thm:kernel
+    lean: PairedMarkers.poisson_sum
+    module: PairedMarkers.Solution
+    status: formalized
+  - source: thm:kernel
+    lean: PairedMarkers.uniformization
+    module: PairedMarkers.Solution
+    status: formalized
+  - source: thm:kernel
+    lean: PairedMarkers.entry_series
+    module: PairedMarkers.Solution
+    status: formalized
+  - source: thm:kernel
+    lean: PairedMarkers.step_subprob
+    module: PairedMarkers.Solution
+    status: formalized
+  - source: thm:kernel
+    lean: PairedMarkers.subprob_powers
+    module: PairedMarkers.Solution
+    status: formalized
+  - source: thm:kernel
+    lean: PairedMarkers.kernel_subprob
+    module: PairedMarkers.Solution
+    status: formalized
+  - source: thm:kernel
+    lean: PairedMarkers.propagation_subprob
+    module: PairedMarkers.Solution
+    status: formalized
+  - source: thm:kernel
+    lean: PairedMarkers.edge_subprob
+    module: PairedMarkers.Solution
+    status: formalized
+  - source: cor:project
+    lean: PairedMarkers.lump_step
+    module: PairedMarkers.Solution
+    status: formalized
+  - source: cor:project
+    lean: PairedMarkers.lump_exponential
+    module: PairedMarkers.Solution
+    status: formalized
+  - source: thm:hit
+    lean: PairedMarkers.hit_increases
+    module: PairedMarkers.Solution
+    status: formalized
+  - source: thm:hit
+    lean: PairedMarkers.hit_limit
+    module: PairedMarkers.Solution
+    status: formalized
+  - source: thm:hit
+    lean: PairedMarkers.root_convergence
+    module: PairedMarkers.Solution
+    status: formalized
+  - source: lem:join
+    lean: PairedMarkers.convolution
+    module: PairedMarkers.Solution
+    status: formalized
+  - source: lem:join
+    lean: PairedMarkers.joined_message
+    module: PairedMarkers.Solution
+    status: formalized
+  - source: lem:join
+    lean: PairedMarkers.expanded_join
+    module: PairedMarkers.Solution
+    status: formalized
+  - source: thm:joint
+    lean: PairedMarkers.pruning_identity
+    module: PairedMarkers.Solution
+    status: formalized
+  - source: thm:joint
+    lean: PairedMarkers.joint_sum
+    module: PairedMarkers.Solution
+    status: formalized
+  - source: thm:joint
+    lean: PairedMarkers.joint_likelihood
+    module: PairedMarkers.Solution
+    status: formalized
+  - source: thm:counts
+    lean: PairedMarkers.count_weight
+    module: PairedMarkers.Solution
+    status: formalized
+  - source: thm:counts
+    lean: PairedMarkers.count_message
+    module: PairedMarkers.Solution
+    status: formalized
+  - source: lem:positive
+    lean: PairedMarkers.frontier_positive
+    module: PairedMarkers.Solution
+    status: formalized
+  - source: lem:positive
+    lean: PairedMarkers.pruning_nonneg
+    module: PairedMarkers.Solution
+    status: formalized
+  - source: lem:positive
+    lean: PairedMarkers.joint_nonneg
+    module: PairedMarkers.Solution
+    status: formalized
+  - source: cor:readout
+    lean: PairedMarkers.ascertainment
+    module: PairedMarkers.Solution
+    status: formalized
+  - source: thm:covariance
+    lean: PairedMarkers.two_chromosome_covariance_positive
+    module: PairedMarkers.Solution
+    status: formalized
+  - source: thm:covariance
+    lean: PairedMarkers.linked_identity
+    module: PairedMarkers.Solution
+    status: formalized
+  - source: thm:covariance
+    lean: PairedMarkers.linked_positive
+    module: PairedMarkers.Solution
+    status: formalized
+  - source: thm:covariance
+    lean: PairedMarkers.linked_decreases
+    module: PairedMarkers.Solution
+    status: formalized
+  - source: thm:covariance
+    lean: PairedMarkers.linked_limit
+    module: PairedMarkers.Solution
+    status: formalized
+  verification_status: Lean verified
+acknowledgements: Lean 4 and Mathlib.
