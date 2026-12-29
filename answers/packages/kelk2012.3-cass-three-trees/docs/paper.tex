@@ -1,227 +1,412 @@
 \documentclass[11pt]{article}
-\usepackage{amsmath,amssymb,amsthm,array,hyperref}
-\newtheorem{theorem}{Theorem}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,array,booktabs,tikz,hyperref}
+\definecolor{deep}{RGB}{20,61,72}
+\definecolor{rust}{RGB}{141,54,26}
+\hypersetup{colorlinks=true,linkcolor=deep,citecolor=deep,urlcolor=deep}
+\newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\C}{\mathcal C}
+\newcommand{\G}{G_3}
+\newcommand{\Hh}{G_4}
+\newcommand{\DC}{\textnormal{CASS}$_{\rm DC}$}
+\newcommand{\cass}{\textnormal{CASS}}
+\newcommand{\st}{\mathrm{ST}}
+\newcommand{\rank}{\rho}
+\tikzset{fork/.style={draw=deep,circle,fill=white,minimum size=4.8mm,
+  font=\scriptsize\rmfamily,text=deep,inner sep=.3pt},
+  joiner/.style={fork,draw=rust,text=white,fill=rust},
+  taxon/.style={font=\rmfamily\bfseries,inner sep=1pt},
+  arc/.style={draw=deep,line width=.55pt,->}}
 \title{A three-tree counterexample to level optimality of CASS}
 \author{The-Anh Vu-Le}
 \date{}
 \begin{document}
 \maketitle
 \begin{abstract}
-Kelk, Scornavacca and van Iersel asked whether CASS
-minimizes level for the softwired cluster set of exactly
-three rooted binary trees. We give three trees on eight
-taxa whose cluster set has level three and for which
-CASS first succeeds at level four. The same gap holds
-for the decomposed algorithm CASS\textsubscript{DC}.
-The three-tree union differs from the authors' four-tree
-counterexample by just one cluster.
+On eight taxa, the union of the clusters of three rooted binary trees has minimum level three, but the first successful budget of \cass{} and \DC{} is four. This answers a question of Kelk, Scornavacca and van Iersel. Removing a single cluster from their four-tree example permits a three-tree expression and preserves the obstruction. The failure persists under both definitions of maximal ST-sets and with extra choices for dummy leaves. One specific relaxation exposes the cause of the failure. Leaving a cherry uncollapsed for an extra step recovers the published level-three witness.
 \end{abstract}
 
-\section{The instance}
-Kelk, Scornavacca and van Iersel~\cite{elusive}, Sections 7.2,
-7.3 and 8, exhibit a counterexample from four binary trees,
-prove optimality for two trees, and ask about three binary
-trees on a common taxon set. We use their softwired
-criterion: different clusters of one input tree may be
-witnessed by different switchings. A switching retains one
-incoming edge at every reticulation. The level is the
-maximum reticulation number of a biconnected component,
-where a node of indegree \(d\) contributes \(d-1\).
+\section{The input and its origin}
+A phylogenetic network is a finite rooted directed acyclic graph whose leaves are labelled bijectively by the taxa. A switching keeps one incoming edge per nonroot vertex. A cluster is represented if its taxa are precisely the labelled descendants of an edge in some switching. The switching can vary from cluster to cluster. This is the softwired cluster problem. Requiring a single switching for an entire input tree would be a different problem.
 
-The three distinct rooted binary trees have the following Newick forms.
+Kelk, Scornavacca and van Iersel \cite[\S\S7.2, 7.3 and 8]{elusive} prove level optimality of \cass{} for the clusters of two trees, give a counterexample from four trees and ask about exactly three binary trees. Take $X=\{1,\ldots,8\}$. Our trees in Newick notation are
 \begin{verbatim}
 (((1,2),(3,4)),((5,8),(6,7)));
 ((2,(5,(4,(1,3)))),(8,(6,7)));
 ((8,(1,(7,(5,6)))),(2,(3,4)));
 \end{verbatim}
-The six nontrivial proper clusters of each tree are
-shown below, with \(135\) denoting \(\{1,3,5\}\), for example.
+We omit singletons and the full set. Concatenated digits denote a subset of $X$. The remaining clusters are
 \[
 \begin{array}{c|llllll}
- &\multicolumn{6}{c}{\text{nontrivial proper clusters}}\\ \hline
  T_1&12&1234&34&5678&58&67\\
  T_2&12345&13&134&1345&67&678\\
- T_3&1567&15678&234&34&56&567
+ T_3&1567&15678&234&34&56&567 .
 \end{array}
 \]
-Let \(C\) be their union. It has 16 nontrivial clusters.
-Compared with the published four-tree input, the cluster
-\(15\) is absent and every other nontrivial cluster is
-retained. The family lists nontrivial proper clusters. Singletons are
-present in each input tree and do not change the constraints.
-The full taxon set is outside the proper-cluster convention.
+Write $\C$ for the union. Two sets are compatible if they are nested or disjoint. The incompatibility graph joins incompatible members of $\C$. A family is separating if every proper subset of $X$ with at least two members is incompatible with a member of the family.
 
-\section{The optimum level}
-\begin{theorem}\label{thm:opt}
-The minimum network level representing \(C\) is three.
-\end{theorem}
+\begin{proposition}[Input]\label{prop:input}
+The trees are distinct and binary. The family $\C$ consists of 16 proper nonsingleton clusters. The corresponding family in Figure~9 of \cite{elusive} is $\C\cup\{15\}$, where $15\notin\C$.
+\end{proposition}
 \begin{proof}
-Use the level-three network in Figure 10(a) of
-Kelk et al.~\cite{elusive}. It represents their four-tree
-union and hence \(C\). The finite witness in the package
-transcribes its edge set and checks every switching.
-The outgoing sets below specify the network. Its
-reticulations are \(H,P_1,P_5\).
+Taking the descendants of each fork of the displayed trees gives the rows above. The clusters $58,13,56$ distinguish their respective rows. In order from upper left to lower right the published rows are
 \[
-\begin{array}{c|l@{\qquad}c|l}
- r&A,B&A&P,L_1\\
- B&Q,U_1&P&8,P_5\\
- Q&2,P_1&L_1&7,L_2\\
- L_2&6,H&U_1&4,U_2\\
- U_2&3,H&H&F\\
- F&P_5,P_1&P_5&5\\
- P_1&1&&
+\begin{array}{llllll}
+34&234&67&15&1567&15678\\
+13&134&1234&67&58&5678\\
+67&678&34&15&1345&12345\\
+56&567&5678&34&12&1234 .
 \end{array}
 \]
-
-The family \(C\) is separating: every proper taxon subset
-of size at least two is incompatible with a member.
-This is a finite check over \(2^8-8-2=246\) subsets.
-The construction in Lemma 1 of Kelk et al. replaces any
-representing network for a separating family by a simple one
-of no greater level, with no reticulation of outdegree greater
-than one. For a deepest reticulation, its sole outgoing edge
-then leads into a strict subtree. A cluster represented by
-any switching is compatible with the leaf set of that subtree.
-Separation forces this set to be a singleton or all the leaves.
-In the latter case all represented nontrivial proper clusters
-come from the strict subtree and form a laminar family,
-contradicting the incompatible triples. Deleting the singleton
-and tidying removes the deepest reticulation, lowering the
-reticulation number by at least one. For a simple network,
-the reticulation number equals the level.
-
-A network of reticulation number at most one has at most
-two switchings and cannot represent three pairwise
-incompatible clusters. After deletion of any one
-taxon \(x\), the restricted family \(C\setminus x\)
-contains such a triple:
-\[
-\begin{array}{c|lll}
- x&\multicolumn{3}{c}{\text{incompatible clusters in } C\setminus x}\\ \hline
- 1&345&56&58\\
- 2&1345&56&58\\
- 3&12&14&24\\
- 4&12&13&23\\
- 5,6,7,8&12&13&234
-\end{array}
-\]
-Deletion and tidying preserve representation of the
-restricted clusters, because each original switching
-can be restricted to the retained taxa. These triples
-contradict every possible simple level-two witness.
-Level zero and one are also excluded by three mutually
-incompatible clusters already present in \(C\).
+Taking unions gives the claim. The network $\G$ shown below is a renumbering of Figure~10(a) of \cite{elusive}. Its switchings cover the published union.
 \end{proof}
 
-\section{What CASS returns}
-\begin{theorem}\label{thm:cass}
-The first successful budget for CASS on \(C\) is four.
-CASS\textsubscript{DC} has the same first successful
-level on \(C\).
-\end{theorem}
+\begin{lemma}[One component]\label{lem:connected}
+The family $\C$ covers $X$, is separating and has a connected incompatibility graph.
+\end{lemma}
 \begin{proof}
-Algorithm 1 of van Iersel et al.~\cite{cass} removes
-an active taxon, collapses maximal ST-sets and recurses.
-An ST-set is an unseparated taxon set on which the
-restricted family is laminar. The original convention
-requires a proper subset of the active taxa. The definition
-in Kelk et al.~\cite[Sec.~4.1]{elusive} also permits the
-whole active set. The certificate checks both conventions.
-A sole active atom is kept as it is, and the stated dummy
-deletion skips collapse.
-
-At budget zero the algorithm builds the unique exact
-tree when the family is laminar and adds a dummy root.
-The outward step expands each collapsed atom into its
-unique strict subtree and tries every edge pair for the
-new reticulation. It retains precisely those candidates
-that represent the current family. The certificate also
-tries attachments at two positions on one edge. Both
-positive traces use distinct edges at every step.
-
-Three pairwise incompatible clusters rule out a recursive
-state with remaining budget one, since one reticulation
-insertion creates at most two switchings. The deletion
-table in Theorem~\ref{thm:opt} therefore also rules out
-budget two. At budget three, allowing the whole active
-set produces the six inward sequences in Appendix A.2 of
-Kelk et al. after pruning. With only proper ST-sets, the
-same literal deletion sequences survive, along with deleting
-either of the two collapsed atoms \(234\) and \(678\) instead
-of the dummy after the initial pairs \((1,5)\) and \((5,1)\).
-
-The exhaustive outward counts below include memoized
-recursive subproblems. Every switching chooses one
-parent at each reticulation and computes descendant
-clusters in reverse topological order.
+Use the rows in Proposition~\ref{prop:input}. Starting at $12$, the successive layers of the incompatibility graph are
 \[
-\begin{array}{r|rr|rr}
- &\multicolumn{2}{c|}{\text{proper ST-sets}}
- &\multicolumn{2}{c}{\text{full set permitted}}\\
- \text{remaining budget}&\text{edge pairs}&\text{accepted}
- &\text{edge pairs}&\text{accepted}\\ \hline
- 1&64&10&57&3\\
- 2&1938&24&576&24\\
- 3&4560&0&4560&0
-\end{array}
+ \{13,134,1345,1567,15678,234\},\quad
+ \{1234,12345,34,56,567,5678,58,678\},\quad
+ \{67\}.
 \]
-Neither convention produces a budget-three candidate
-before cleanup and the simplicity test.
-
-Both positive traces for budget four remove \((1,2,8,5)\)
-from outside to inside. With proper ST-sets the zero-based
-attachment indices in the verifier's edge-list order are
-\((17,20),(1,2),(0,7),(0,3)\). With the full set permitted
-they are \((17,20),(0,2),(0,8),(1,2)\).
-Each trace satisfies the cluster tests on the way back and
-yields a simple level-four network after tidying. The source
-algorithm returns any qualifying simple network at the first
-successful budget. The traces establish that such a network
-exists, and the exhaustive failures rule out an earlier
-budget for every candidate order. A separate replay of the
-pinned PhyloCass implementation returns level four in softwired
-mode with no time limit or candidate cap.
-
-Finally the incompatibility graph of \(C\) is connected
-and its component spans all eight taxa, as checked
-on the explicit cluster list. Since \(C\) is separating,
-the decomposition of CASS\textsubscript{DC} leaves
-exactly this one nontrivial problem for CASS.
+For separation, encode taxon $i$ by $2^{i-1}$ and take bitwise union on sets. For each $0\le a<256$ other than $0,255$ and the powers of two, scanning $\C$ finds a mask $b$ with $a\mathbin{\&}b\notin\{0,a,b\}$. This finite test is the declaration \texttt{separating\_input}. The union mask is 255.
 \end{proof}
 
-\section{Scope and verification}
-The upper witness is the published level-three network.
-The contribution is the three-tree expression of the
-smaller cluster family and its exact failure certificate.
-The assertion concerns minimizing level for softwired
-clusters. Displaying each whole tree in a single
-switching imposes a different condition.
+\begin{lemma}[Deletion obstruction]\label{lem:triple}
+After deleting any taxon from every member of $\C$, a pairwise incompatible triple survives.
+\end{lemma}
+\begin{proof}
+Check the intersections in each row of the table. The entries are clusters after restriction, so a cluster can be smaller than its original witness.
+\[
+\begin{array}{c|ccc}
+\text{deleted}&\multicolumn{3}{c}{\text{triple}}\\
+\hline
+1&345&56&58\\
+2&1345&56&58\\
+3&12&14&24\\
+4&12&13&23\\
+5,6,7\text{ or }8&12&13&234
+\end{array}
+\]
+\end{proof}
 
-The executable uses integer masks, set partitions and exact
-reachability. The Lean proof checks the finite input, deletion
-obstructions and concrete network certificates. The exhaustive
-CASS recursion and the general network argument for the lower
-bound are checked by the executable and the manuscript proof,
-respectively.
+\section{The true optimum}
+For a connected induced subgraph on $S$ write
+$\rank(S)=|E(S)|-|S|+1$, ignoring directions for connectivity. Level is the maximum of this number over biconnected components. In a rooted network each such component has a unique entry vertex. Indeed, a path outside a maximal block joining distinct block vertices would enlarge it. Root paths must therefore enter at the same vertex and stay inside until their destination. Thus $\rank$ on a block equals the sum of its internal indegree excesses. Adding edges or extending a connected graph to a larger connected graph cannot decrease cycle rank.
 
-\paragraph{Credit}
-Steven Kelk, Celine Scornavacca, and Leo van Iersel
-posed the question and supplied the four-tree example
-and level-three witness. Leo van Iersel, Steven Kelk,
-Regula Rupp, and Daniel H. Huson developed CASS.
-The-Anh Vu-Le directed the contribution.
+For the lower bound, order vertices topologically. On a set $S$ with least vertex $r$, allow each label $i$ to occupy any vertex $L(i)\in S$, even an internal or shared one. A switching chooses a parent $f(v)<v$ in $S$ for each $v\ne r$. A clade at $u\in S$ consists of labels whose parent paths pass through $u$, including equality. Say that $S$ represents $\C$ if all its clusters occur as such clades, allowing different switchings. Every representing network gives this representation on its full vertex set. These conventions also apply when restricting to one side of a cut.
+
+\begin{lemma}[Reduction to a block]\label{lem:block}
+Every representing vertex set contains an induced set with no cut vertex that represents $\C$ for some label map.
+\end{lemma}
+\begin{proof}
+Choose a representing subset $S$ of minimum size. Its switching connects it. At a cut vertex $z$, put a nonempty side $B$ away from $r$, leaving at least one vertex outside $B\cup\{z\}$. If $r=z$, either side can be chosen. There are no edges between the sides away from $z$. In every switching each path up from $B$ passes through $z$. The vertices in $B$ therefore come after $z$, and paths up from outside $B$ cannot enter it.
+
+The labels $D$ in $B$ are compatible with every represented cluster. A witnessing vertex inside $B$ sees only labels of $D$. An outside witness sees all of $D$ if it lies on the parent path up from $z$, and none otherwise. By Lemma~\ref{lem:connected}, either $D=X$ or $|D|\le1$. In the first case restrict to $B\cup\{z\}$ with root $z$. A proper nonempty cluster has its witness in $B$. In the second case put the labels of $D$ at $z$ and restrict to $S\setminus B$. No witness for a cluster of size at least two can be in $B$. The size conditions hold by Proposition~\ref{prop:input}. In both restrictions the selected parents of retained nonroot vertices stay inside, and every required clade is unchanged. This contradicts minimality.
+\end{proof}
+
+\begin{lemma}[Indegree excess]\label{lem:excess}
+Every representing set $S$ has $\rank(S)\ge3$.
+\end{lemma}
+\begin{proof}
+A single switching has nested or disjoint clades. The incompatible clusters $12$ and $13$ therefore force a vertex with at least two possible parents. Let $b$ be the last such vertex in topological order. Whether a label's path reaches $b$ is independent of all choices, since all parent choices strictly beyond $b$ are forced. Hence the descendant set $D$ of $b$ is compatible with every member of $\C$. By Lemma~\ref{lem:connected}, either $D\subseteq\{x\}$ for some taxon $x$, or $D=X$. In the latter case choose any $x$.
+
+Choose witnesses for preimages of the triple in Lemma~\ref{lem:triple} after deleting $x$. Two of these switchings cannot agree everywhere except possibly at $b$. If $D\subseteq\{x\}$, all retained paths avoid $b$. If $D=X$, every witness of a proper nonempty cluster must be strictly beyond $b$. Otherwise a common parent path through the witness and $b$ would put all labels below the witness. Both cases preserve the restricted clade of the first witness under the second switching, contradicting incompatibility. Here properness and nonemptiness follow from Proposition~\ref{prop:input}.
+
+Consequently there are at least three different patterns of parent choices away from $b$. Those vertices contribute at least two units of indegree excess, since one unit allows at most a single binary choice. The vertex $b$ contributes at least one more. Summing indegrees over nonroot vertices proves the bound.
+\end{proof}
+
+\begin{theorem}[Minimum level]\label{thm:level}
+The minimum level for $\C$ is three.
+\end{theorem}
+\begin{proof}
+Lemmas~\ref{lem:block} and~\ref{lem:excess} force a biconnected subgraph of cycle rank at least three. Conversely $\G$ has three binary reticulations. Its total indegree excess bounds the rank of every induced connected subgraph, and its internal vertices form a block. The left half of the switching table below witnesses all required clusters.
+\end{proof}
+
+\begin{figure}[p]
+\centering
+\begin{tikzpicture}[scale=.98, baseline=(current bounding box.north)]
+\node[fork] (fig0) at (3.48,6.7) {0};
+\node[fork] (fig1) at (1.9,5.85) {1};
+\node[fork] (fig2) at (5.06,5.85) {2};
+\node[fork] (fig3) at (0.68,4.9) {3};
+\node[fork] (fig4) at (2.68,4.9) {4};
+\node[fork] (fig5) at (6.28,4.9) {5};
+\node[fork] (fig6) at (4.28,4.9) {6};
+\node[taxon] (fig7) at (0,4) {8};
+\node[taxon] (fig8) at (1.65,4.03) {7};
+\node[fork] (fig9) at (2.68,3.6) {9};
+\node[taxon] (fig10) at (6.96,4) {2};
+\node[taxon] (fig11) at (5.3,4.05) {4};
+\node[fork] (fig12) at (4.28,3.6) {12};
+\node[taxon] (fig13) at (1.95,2.9) {6};
+\node[taxon] (fig14) at (5.01,2.9) {3};
+\node[joiner] (fig15) at (3.48,2.75) {15};
+\node[fork] (fig16) at (3.48,1.95) {16};
+\node[joiner] (fig17) at (1.2,1.1) {17};
+\node[joiner] (fig18) at (5.76,1.1) {18};
+\node[taxon] (fig19) at (1.2,0.3) {5};
+\node[taxon] (fig20) at (5.76,0.3) {1};
+\draw[arc] (fig0) -- (fig1);
+\draw[arc] (fig0) -- (fig2);
+\draw[arc] (fig1) -- (fig3);
+\draw[arc] (fig1) -- (fig4);
+\draw[arc] (fig2) -- (fig5);
+\draw[arc] (fig2) -- (fig6);
+\draw[arc] (fig3) -- (fig7);
+\draw[arc] (fig3) -- (fig17);
+\draw[arc] (fig4) -- (fig8);
+\draw[arc] (fig4) -- (fig9);
+\draw[arc] (fig5) -- (fig10);
+\draw[arc] (fig5) -- (fig18);
+\draw[arc] (fig6) -- (fig11);
+\draw[arc] (fig6) -- (fig12);
+\draw[arc] (fig9) -- (fig13);
+\draw[arc] (fig9) -- (fig15);
+\draw[arc] (fig12) -- (fig14);
+\draw[arc] (fig12) -- (fig15);
+\draw[arc] (fig15) -- (fig16);
+\draw[arc] (fig16) -- (fig17);
+\draw[arc] (fig16) -- (fig18);
+\draw[arc] (fig17) -- (fig19);
+\draw[arc] (fig18) -- (fig20);
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[scale=.98, baseline=(current bounding box.north)]
+\node[fork] (out0) at (3.48,6.7) {0};
+\node[fork] (out1) at (1.6,5.9) {1};
+\node[fork] (out2) at (5.36,5.9) {2};
+\node[fork] (out3) at (2.85,5.1) {3};
+\node[fork] (out4) at (0.9,5.05) {4};
+\node[fork] (out5) at (3.93,4.38) {5};
+\node[fork] (out6) at (6.06,5.05) {6};
+\node[taxon] (out7) at (2.25,4.45) {6};
+\node[fork] (out8) at (0.55,3.5) {8};
+\node[joiner] (out9) at (3.2,3.8) {9};
+\node[joiner] (out10) at (1.95,2.64) {10};
+\node[fork] (out11) at (5.3,3.72) {11};
+\node[taxon] (out12) at (0,2.72) {7};
+\node[fork] (out13) at (0.9,1.65) {13};
+\node[taxon] (out14) at (3.2,3.12) {5};
+\node[taxon] (out15) at (2.16,1.98) {8};
+\node[taxon] (out16) at (4.5,3.2) {4};
+\node[fork] (out17) at (4.95,2.45) {17};
+\node[joiner] (out18) at (5.95,-0.06) {18};
+\node[taxon] (out19) at (5.76,2) {3};
+\node[joiner] (out20) at (3.5,1.25) {20};
+\node[taxon] (out21) at (5.95,-0.78) {2};
+\node[taxon] (out22) at (3.5,0.56) {1};
+\draw[arc] (out0) -- (out1);
+\draw[arc] (out0) -- (out2);
+\draw[arc] (out1) -- (out3);
+\draw[arc] (out1) -- (out4);
+\draw[arc] (out2) -- (out5);
+\draw[arc] (out2) -- (out6);
+\draw[arc] (out3) -- (out7);
+\draw[arc] (out3) -- (out9);
+\draw[arc] (out4) -- (out10);
+\draw[arc] (out4) -- (out8);
+\draw[arc] (out5) -- (out9);
+\draw[arc,rounded corners=3pt] (out5) -- (4.12,2.78) -- (3.76,2.7) -- (out10);
+\draw[arc] (out6) -- (out11);
+\draw[arc] (out6) -- (out18);
+\draw[arc] (out8) -- (out12);
+\draw[arc] (out8) -- (out13);
+\draw[arc] (out9) -- (out14);
+\draw[arc] (out10) -- (out15);
+\draw[arc] (out11) -- (out16);
+\draw[arc] (out11) -- (out17);
+\draw[arc,rounded corners=3pt] (out13) -- (.89,.2) -- (1.19,.04) -- (out18);
+\draw[arc] (out13) -- (out20);
+\draw[arc] (out17) -- (out19);
+\draw[arc] (out17) -- (out20);
+\draw[arc] (out18) -- (out21);
+\draw[arc] (out20) -- (out22);
+\end{tikzpicture}
+\caption{An optimum $\G$ (left) and a \cass{} output $\Hh$ (right). Circles show internal vertex indices. Filled circles have two parents. Bold leaves carry taxon labels. The drawing of $\G$ uses the edges of Figure~10(a) in \cite{elusive}.}
+\label{networks}
+\end{figure}
+\begin{table}[p]
+\centering
+\begin{tabular}{c rr rr}
+\toprule
+ &\multicolumn{2}{c}{$\G$}&\multicolumn{2}{c}{$\Hh$}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Cluster & switch & vertex & switch & vertex\\
+\midrule
+12&000&5&0010&13\\
+1234&000&2&0001&2\\
+34&000&6&0000&11\\
+5678&000&1&0001&1\\
+58&000&3&1100&5\\
+67&000&4&1101&1\\
+12345&110&2&1001&2\\
+13&101&12&0001&17\\
+134&101&6&0001&11\\
+1345&111&6&1011&2\\
+678&110&1&1001&1\\
+1567&011&4&0100&1\\
+15678&001&1&0000&1\\
+234&001&2&0000&2\\
+56&010&9&0000&3\\
+567&010&4&0101&1\\
+\bottomrule
+\end{tabular}
+\caption{Witnesses for the graphs of Figure~\ref{networks}. Read bits from left to right in increasing order of reticulation index. A zero chooses the parent of smaller index. The vertex is the head of the edge witnessing the listed cluster.}
+\label{switchtable}
+\end{table}
+\clearpage
+
+\section{A precise search space}
+
+We follow Algorithm~1 and the dummy conventions of \cite[\S4]{cass}, together with the description of the inward and outward phases in \cite[\S7.1]{elusive}. For the worked dummy example see \cite[Appendix A.2, Figure~13]{long}. The search uses the union of required clusters, so cluster witnesses need not agree on parent choices.
+
+\paragraph{Inward phase.}
+A state consists of a partition $P$ into active blocks and a family $F$ of nonempty unions of blocks. Begin with singleton blocks and $F=\C$. Choose a block $x$ to remove, intersect the clusters with the remaining ground set and discard empty intersections and duplicates. Keep the block set nonempty, since an empty tree has no edge for an attachment. A dummy choice $x=\varnothing$ uses one unit of budget without deleting any taxon.
+
+A nonempty union $D$ of remaining blocks is an ST-set if it is compatible with every remaining cluster and the intersections of those clusters with $D$ are laminar. Use all inclusion-maximal ST-sets, either requiring $D$ to be proper as in \cite{cass} or permitting the full set as in \cite[\S4.1]{long}. Collapse them to new blocks. In mask notation the compressed family drops clusters strictly inside new blocks. A cluster confined to a single new block would only impose a singleton requirement there. Singletons are implicit. Before undoing the deletion, replace each new block by the exact tree of its restricted clusters.
+
+\paragraph{Dummies and the last step.}
+The dummy choice can leave the partition unchanged. We also allow the preceding real deletion to defer its collapse, in which case the next choice must be a dummy. In this case we allow either leaving the partition alone or performing the pending collapse at that dummy step. This includes the instruction in \cite[\S4]{cass} to skip the preceding collapse. Figure~13 of \cite{long} keeps the earlier block $34$ intact before padding the sequence $(1,5)$ with a dummy. The negative test takes the union of these choices and even permits a fresh ST-set convention each time. At the final deletion the exact tree is immediately expanded on return. We can test and build the uncompressed hierarchy directly.
+
+\begin{lemma}[Hierarchy check]\label{lem:shape}
+For all inward paths of budget at most three the active blocks partition their support and the required clusters are unions of blocks. The local trees exist, and the compressed hierarchy is laminar exactly when its preimage is laminar. In that case expanding the quotient tree recovers the full preimage hierarchy.
+\end{lemma}
+\begin{proof}
+The finite check \texttt{hierarchyChecks} recurses on the remaining budget. At each state it checks nonzero distinct disjoint blocks, containment of each cluster in the support, and containment of each intersected block in that cluster. At a transition it tests equality of supports and containment of every residual block in a quotient block. It checks the local families for laminarity. For a laminar family on $m$ blocks the exact hierarchy, including all blocks and the full support, has $2m-1$ elements on these paths. Its inclusion tree is binary. The test compares laminarity before and after compression and, in the laminar case, checks both inclusions between the preimage hierarchy and the union of the local and quotient hierarchies. At the final step this test is applied to both possible compressions even though the search builds the preimage tree directly. The empty budget checks the state alone. Enumerating the unions of blocks by inclusion or omission of each block and evaluating these tests gives true for every starting budget $0,1,2,3$.
+\end{proof}
+
+\paragraph{Outward phase.}
+At budget zero require a laminar family. Take its inclusion tree, adding the active blocks and full support and placing a stem edge above the root. To undo a deletion, first expand the blocks it collapsed. Select two edges, subdivide each once, join the subdivision vertices to a new reticulation and add its pendant leaf labelled $x$. For a repeated edge we allow successive subdivisions on it. This extra choice can only enlarge the negative search. Keep a candidate precisely when it represents the family at the current state. The test includes the stem, so a full-support requirement is automatic.
+
+\paragraph{Rows of edge records.}
+Number edges from zero. Each switching supplies a row with a record $(P_e,C_e)$ for every physical edge $e$, even one whose head chose another parent. Here $P_e$ is the set of retained edges on the path to the tail of $e$. The record $C_e$ is the descendant cluster at the head if the edge is retained, and $\varnothing$ otherwise. The stem is included. In the seed hierarchy the path consists of strict superclusters. A graft keeps the old edge entering the block, appends the strict subclusters, and prefixes their local paths by the path through that old edge. The old descendant sets stay unchanged because the new leaves partition the block.
+
+\begin{lemma}[Testing an attachment]\label{lem:row}
+For an old row $R$ and a chosen edge $i$, set
+\[
+ M_i(R,x)=\{\varnothing,x,C_i\cup x\}\ \cup\
+ \{C_e\cup (x\text{ if } e\in P_i\text{ else }\varnothing):e\text{ an old edge}\}.
+\]
+On attaching at $i,j$ the displayed clusters, with the empty set included, are the union over all old rows of $M_i(R,x)\cup M_j(R,x)$. Hence the coverage test for a pair is exactly inclusion in this union.
+\end{lemma}
+\begin{proof}
+Fix the old choices and select the arm from $i$. Every old edge keeps its index on its lower piece. The new label travels through exactly the old path $P_i$, so precisely those records gain $x$. The upper piece at $i$ displays $C_i\cup x$. At a distinct $j$ the upper piece duplicates its lower piece. If $i=j$, the uppermost piece gains $x$ regardless of which subdivision is chosen. The other piece duplicates a lower clade or $C_i\cup x$. The two incoming arms contribute $x$ and $\varnothing$ and the pendant contributes $x$. This includes an attachment on a discarded edge, where the new upper piece is still retained. Interchanging the chosen arm gives the other term.
+
+For path records, insert the index of each new upper piece into every path that contained its old edge, and into the path to that edge's lower piece. The path to a new backbone vertex comes from its old tail and its new upper edge. For two subdivisions of one edge, the second path traverses the first subdivision. The path to the pendant follows the selected arm. These updates give exactly the root paths in each switched graph. Every new switching consists of an old row and a choice of arm. In Lean, \texttt{row\_consistency} identifies the mask of the updated row with $M_i$ or $M_j$, and \texttt{allowed\_rows} checks the union criterion.
+\end{proof}
+
+\begin{lemma}[Enumeration]\label{lem:recursion}
+At every stage the edge indices in the diagram, the terminal labels and all row lengths agree. A profile occurs in the mask search exactly when some diagram with that profile occurs in the recursion testing the updated rows.
+\end{lemma}
+\begin{proof}
+Each edge of a seed or graft supplies one record per row. Every attachment keeps the lower slots, then appends the upper pieces in order, the incoming arms in order and the pendant. The terminal tags stay with the lower pieces. Thus the slots agree by induction. The empty budget has exactly the seed when it passes the base test. For a positive budget take a recursive profile and expand the indicated groups. The enumeration uses every $0\le i\le j<m$ for $m$ slots. Lemma~\ref{lem:row} identifies the mask test with coverage on the attached rows. The induction hypothesis supplies a diagram for every recursive profile, and conversely the same choices put the profile of each returned diagram in the enumeration.
+\end{proof}
+
+\section{Exhaustion and the positive trace}
+\begin{lemma}[Exhaustion]\label{lem:negative}
+No raw candidate passes the search through budget three, even in the enlarged search space.
+\end{lemma}
+\begin{proof}
+Let $A(k,s)$ be the list of profiles for budget $k$ in state $s$. The base list is empty or the singleton seed according to the exact-tree test. For $k>0$ concatenate the following lists, with $d$ running over the allowed deletions and $q$ over $A(k-1,s_d)$.
+\[
+ \bigl[\operatorname{attach}(q',x_d,i,j):
+ 0\le i\le j<m(q'),\
+ F_s\subseteq M_i(q',x_d)\cup M_j(q',x_d)\bigr].
+\]
+Here $q'$ expands $q$ at the blocks collapsed by $d$, and $M_i(q',x_d)$ is the union over its rows. The base and the concatenations for budgets one and two evaluate to the empty list. At budget three the first deletion is a dummy, a singleton, or a singleton with deferred collapse. Only $1$ and $5$ can defer a nontrivial collapse. The kernel checks the full list of first branches and the empty concatenation for each. For $1$ and $5$ the calculation splits further by second deletion and by consecutive slices of the intermediate profile lists. Concatenating these slices and the empty suffix exhausts each list. This is the proof of \texttt{flexible\_exhaustion} in the accompanying source. Every fixed policy has its transitions in the enlarged list, so no fixed policy produces a raw candidate either.
+\end{proof}
+
+An independent graph calculation checks the same exclusion by direct edge subdivision and enumeration of incoming parents. It caches by remaining budget, active blocks, required family and whether the next step must remove a dummy. With starting budget three it gives the following reproducible arithmetic. The pair counts include repeats and no pruning by incompatible triples.
+\[
+\begin{array}{c|rr}
+\text{budget at attachment}&\text{pairs tested}&\text{candidates retained}\\\hline
+1&781&101\\
+2&11598&30\\
+3&5946&0
+\end{array}
+\]
+
+\begin{lemma}[Budget four]\label{lem:trace}
+The inward sequence $(1,2,8,5)$ admits the simple level-four output $\Hh$ for either ST-set convention. It uses distinct edges at every attachment and no dummy leaf.
+\end{lemma}
+\begin{proof}
+The successive active blocks before the final deletion, in the order used to index the computation, are
+\[
+ (8,7,6,5,34,2),\quad (34,5,6,7,8),\quad (7,6,34,5).
+\]
+Here only $34$ is a new nonsingleton block. Deleting $5$ gives the exact tree with clades $7,6,34,67,3467$, indexed in that order. The stem enters the last clade. Number the slots by their head clades, starting at zero. In the outward direction subdivide the following slots, keeping old indices on the lower pieces and appending the upper, incoming and pendant edges in that order.
+\[
+\begin{array}{c|r|r|r}
+\text{taxon restored}&\text{slots before attachment}&i&j\\\hline
+5&5&1&2\\
+8&10&0&8\\
+2&15&0&2\\
+1&22&17&20
+\end{array}
+\]
+Immediately before restoring $1$, expand $34$ by appending its edges to $3$ and $4$ in that order. Direct switching tests at each step cover the current family. Drop the stem and number the surviving vertices in the order
+\[
+ (4,3,7,6,10,11,15,1,14,8,12,2,0,20,9,13,19,21,16,18,22,17,23).
+\]
+The graph is $\Hh$. Its internal vertices remain connected after deleting any one of them. All four reticulations have indegree two and no two are adjacent. Hence this block has rank four and the whole graph has indegree excess four. The right half of the switching table witnesses coverage directly. The separate proper-ST trace graph \texttt{properTraceNetwork} in the source passes the same degree, coverage, internal deletion and excess tests.
+\end{proof}
+
+\begin{theorem}[First successful budget]\label{thm:gap}
+For every policy above, four is the least budget admitting a qualifying return.
+\end{theorem}
+\begin{proof}
+By Lemmas~\ref{lem:recursion} and~\ref{lem:negative} no diagram survives the coverage tests through budget three. Lemma~\ref{lem:trace} supplies an accepted diagram and its cleaned simple network at budget four.
+\end{proof}
+
+\begin{proposition}[A single omitted collapse]\label{prop:relax}
+If the collapse of $34$ immediately after deleting $1$ can be skipped even when the next deletion is real, the sequence $(1,5,\varnothing)$ can recover $\G$.
+\end{proposition}
+\begin{proof}
+Keeping $3$ and $4$ separate makes a subdivision of the edge entering $3$ possible before the final restoration. This choice is outside all the stated policies, which require a dummy next if they defer this collapse. Defer the collapse after $5$ as permitted immediately before the dummy. The base slots enter the clades
+\[
+ 2,3,4,6,7,8,234,34,678,67,234678 .
+\]
+Attach the dummy at $(1,3)$, then $5$ at $(5,15)$, then $1$ at $(0,15)$. The first pair puts the reticulation below the edges entering $3$ and $6$. By Lemmas~\ref{lem:row} and~\ref{lem:recursion} the coverage tests on these slots give valid attachments. The last pair uses the edge entering $2$ and the lower piece of the original dummy pendant edge. Delete the dummy leaf $15$, suppress its parent $21$ and drop the stem vertex $11$. The remaining vertices in order
+\[
+ (10,8,6,16,9,20,7,5,4,13,0,2,12,3,1,14,17,18,22,19,23)
+\]
+give exactly the children and leaf labels of $\G$. Thus the skipped first collapse, together with the ordinary pre-dummy exception, suffices for this instance.
+\end{proof}
+
+\begin{theorem}[Answer to the three-tree question]\label{thm:answer}
+Neither \cass{} nor \DC{} always minimizes level for the softwired clusters of exactly three rooted binary trees.
+\end{theorem}
+\begin{proof}
+Proposition~\ref{prop:input} supplies the trees. By Theorem~\ref{thm:level} their cluster union has minimum level three. Lemma~\ref{lem:shape} justifies the exact hierarchy operations in the negative search, and Theorem~\ref{thm:gap} gives first success at four. Algorithm~1 permits any qualifying simple level-$k$ network at the successful budget. Its definition of simple level-$k$ requires reticulation number exactly $k$ \cite[\S\S2 and 4]{cass}. The level-four trace qualifies without depending on the treatment of repeated edge pairs. By Lemma~\ref{lem:connected} there is only one incompatibility component on all taxa, and the only proper nonempty unseparated sets are singletons. The decomposition in \cite[\S3]{cass} therefore passes the same instance to the simple-network search and returns its graph.
+\end{proof}
+
+\clearpage
+\section{Verification and scope}
+The Lean theorem \texttt{CassThreeTrees.three\_tree\_gap} combines the explicit labelled hierarchies, component and hierarchy checks, graph optimum, exclusion through three and the level-four return. \texttt{one\_skip} records the relaxed trace. The lower bound quantifies over arbitrary finite vertex sets in topological order. The CASS recursion uses the edge records defined above. The interpretation of those records as root paths, the choice of topological numbering for an arbitrary input network and the application of the published decomposition are mathematical arguments in the text.
+
+The independent executable constructs edges directly and checks all switchings without stored paths. It verifies the published example, both ST-set conventions and the relaxed trace. The optional PhyloCass replay \cite{implementation} in softwired mode fails at budget three and returns level four on this input. No assumption about the order of candidates in that implementation enters the exclusion proof.
 
 \begin{thebibliography}{9}
-\bibitem{elusive} S. Kelk, C. Scornavacca, and L. van Iersel.
-On the Elusiveness of Clusters. IEEE/ACM TCBB 9,
-pp.~517--534, 2012.
+\raggedright
+\bibitem{elusive} S. Kelk, C. Scornavacca and L. van Iersel.
+On the Elusiveness of Clusters.
+\emph{IEEE/ACM Transactions on Computational Biology and Bioinformatics} 9 (2012), 517--534.
 \href{https://doi.org/10.1109/TCBB.2011.128}{doi:10.1109/TCBB.2011.128}.
-\href{https://arxiv.org/abs/1103.1834}{Author version with Appendix A.2}.
-\bibitem{cass} L. van Iersel, S. Kelk, R. Rupp, and D. H. Huson.
-Phylogenetic networks do not need to be complex.
-Bioinformatics 26, pp.~i124--i131, 2010.
+\bibitem{long} S. Kelk, C. Scornavacca and L. van Iersel.
+On the elusiveness of clusters. Author manuscript with Appendix A.2.
+\href{https://arxiv.org/abs/1103.1834}{arXiv:1103.1834}.
+\bibitem{cass} L. van Iersel, S. Kelk, R. Rupp and D. H. Huson.
+Phylogenetic networks do not need to be complex. Using fewer reticulations to represent conflicting clusters.
+\emph{Bioinformatics} 26 (2010), i124--i131.
 \href{https://doi.org/10.1093/bioinformatics/btq202}{doi:10.1093/bioinformatics/btq202}.
+\href{https://arxiv.org/abs/0910.3082}{Algorithm 1 and Section 4}.
+\bibitem{implementation} L. van Iersel.
+\href{https://github.com/leovaniersel/PhyloCass/tree/9adde9de121d663c02e5ed1e55811bcd60789ed0}{PhyloCass}, revision \texttt{9adde9d}.
 \end{thebibliography}
 \end{document}

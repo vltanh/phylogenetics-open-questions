@@ -1,25 +1,21 @@
-# Review and Lean coverage
+# Source conventions and evidence
 
-[Manuscript](paper.pdf) · [Witness data](../checks/witness.json) · [Exhaustive verifier](../checks/verify.py) · [Lean development](../lean/CassThreeTrees/Verified.lean)
+[Paper](paper.pdf) · [Formal scope](FORMALIZATION.md) · [Witness data](../checks/witness.json) · [Checks](../VERIFICATION.md)
 
-## Sources and algorithm
+## Question
 
-Kelk, Scornavacca and van Iersel ask about minimizing level for the softwired cluster union of three binary trees. Figure 9 gives their four-tree input and Figure 10(a) gives a level-three network representing it. The four-tree cluster sets are transcribed in the witness data. Their union differs from the three-tree union only by `{1,5}`. Lemma 1 reduces level minimization for a separating family to simple networks. [Journal article, Lemma 1, Section 7.2 and Section 8](https://doi.org/10.1109/TCBB.2011.128)
+[Kelk, Scornavacca and van Iersel](https://doi.org/10.1109/TCBB.2011.128) ask in Sections 7.3 and 8, pp. 529 and 533, whether CASS minimizes level for the softwired clusters of exactly three binary trees. Different clusters of an input tree can be witnessed by different switchings. Figure 9 on p. 526 supplies the four-tree instance. Figure 10(a) on p. 529 supplies the optimum network used in the construction. The cluster union here differs precisely by omission of `{1,5}`.
 
-The original CASS Algorithm 1 uses proper ST-sets, a dummy root and a dummy taxon whose deletion skips collapse. Kelk et al. also permit the active taxon set itself as an ST-set. The verifier checks both definitions, and their level-four traces use different attachment indices. It suppresses no valid candidate by allowing two attachments on one edge for the negative search. Each positive trace uses only distinct edges. The source choice is any qualifying simple network at the first successful budget. The trace witnesses success, and exhaustive failure through budget three makes the first successful budget independent of candidate order. The uncapped PhyloCass replay checks the result for a specific implementation. [Original CASS, Algorithm 1 and Section 4](https://arxiv.org/abs/0910.3082) [Kelk et al., Sections 4.1 and 7.1 and Appendix A.2](https://arxiv.org/abs/1103.1834) [Pinned native implementation](https://github.com/leovaniersel/PhyloCass/tree/9adde9de121d663c02e5ed1e55811bcd60789ed0)
+## Algorithm
 
-## Formal coverage
+[Van Iersel, Kelk, Rupp and Huson](https://arxiv.org/abs/0910.3082) define a simple level-$k$ network in Section 2 by requiring reticulation number exactly $k$ and only pendant cut edges. Section 3 describes the component decomposition. The input has connected incompatibility graph, covers every taxon and has no unseparated proper nonsingleton. Hence its simple-network subproblem is the full instance.
 
-| Verified fact | Lean declaration |
-| --- | --- |
-| Sizes, distinctness, and laminarity of the input cluster hierarchies | `three_binary_inputs` |
-| Separating property of the input | `separating_input` |
-| Cluster support and reachability in the incompatibility graph | `connected_input`, `incompatibility_paths` |
-| An incompatible cluster triple after deleting each taxon | `leaf_deletion_triple` |
-| Degree conditions, clusters from switchings, internal connectivity after any vertex deletion, and the reticulation numbers of the explicit networks | `representing_level_three_witness`, `representing_level_four_witness` |
+Section 4 and Algorithm 1 use proper ST-sets. The text specifies a stem above the root and omits collapse in the step before removing a dummy. [Kelk et al., author manuscript](https://arxiv.org/abs/1103.1834) allow the entire active set as an ST-set. Appendix A.2 keeps the block `34` on the base tree for the sequence `(1,5,dummy)`. A dummy is a budget-consuming step with no taxon loss.
 
-The level-four graph in Lean is the cleaned proper-ST-set trace graph. The exhaustive recursive CASS transition search and the trace replay are checked in Python. The manuscript proves why the separation and deletion certificates rule out all networks of smaller level. The lower-bound proof invokes Kelk et al.'s general separating-family reduction.
+The search for exclusion permits either ST-set definition at each step, a dummy that leaves the blocks unchanged, and a real deletion that defers its collapse with the next step forced to be a dummy. In the deferred case the dummy can also perform the pending collapse. The final exact tree is tested before the immediately reversed compression. The search includes a double subdivision on one edge. The successful budget-four trace uses distinct edges and no dummy, so the negative result does not require the extra freedom to attach twice on one edge.
 
-## Reproducibility
+## Independent checks
 
-The frozen [PR source](https://github.com/vltanh/phylogenetics-open-questions/tree/7a3832c35a44b8d587c6e6b9415cf8f6070f2e3c/answers/packages/kelk2012.3-cass-three-trees) passes the Python replay under its ST-set convention and the archived-file hash. Its Lean build stops at the reserved `local` binder and its proof files contain holes. The pinned package builds with warnings treated as errors and its axiom audit allows `propext`, `Classical.choice`, and `Quot.sound`.
+The [graph search](../checks/independent.py) uses explicit arcs, a fresh topological traversal and an incoming-parent choice at each reticulation. At starting budget three it checks the unpruned pair totals against the manuscript. The [slot check](../checks/wiring.py) follows both positive constructions, compares every row update with the paths and clades obtained from the physical edges and tests fresh attachments on those diagrams. The [input checker](../checks/inputs.py) reads the manuscript diagrams and switching table, parses the Newick trees, and compares the level-three and proper-trace graphs against the arrays in Lean.
+
+The [implementation replay](../checks/native_replay.py) calls [PhyloCass](https://github.com/leovaniersel/PhyloCass/tree/9adde9de121d663c02e5ed1e55811bcd60789ed0) in softwired mode without a time or network cap. The published input and the three-tree input fail at budget three. On the three-tree input the routine returns a representing level-four network at budget four. This is an implementation check independent of the mask search.

@@ -1,12 +1,11 @@
 """Audit the three-tree instance using both published ST-set conventions."""
 
+import json
 from collections import Counter
 from dataclasses import dataclass
 from functools import cache
 from itertools import combinations, combinations_with_replacement, product
-import json
 from pathlib import Path
-
 
 HERE = Path(__file__).resolve().parent
 TAXA = tuple(1 << index for index in range(8))
@@ -30,20 +29,31 @@ def laminar(clusters):
 
 
 def subsets(blocks):
-    return (sum(chosen) for k in range(1, len(blocks) + 1)
-            for chosen in combinations(blocks, k))
+    return (
+        sum(chosen)
+        for k in range(1, len(blocks) + 1)
+        for chosen in combinations(blocks, k)
+    )
 
 
 def maximal_st_sets(clusters, blocks, proper_only):
     if len(blocks) <= 1:
         return blocks
     full = sum(blocks)
-    possible = {block for block in subsets(blocks)
-                if (not proper_only or block != full)
-                and all(compatible(block, c) for c in clusters)
-                and laminar({block & c for c in clusters})}
-    return tuple(sorted(block for block in possible
-                        if all(block == other or block & other != block for other in possible)))
+    possible = {
+        block
+        for block in subsets(blocks)
+        if (not proper_only or block != full)
+        and all(compatible(block, c) for c in clusters)
+        and laminar({block & c for c in clusters})
+    }
+    return tuple(
+        sorted(
+            block
+            for block in possible
+            if all(block == other or block & other != block for other in possible)
+        )
+    )
 
 
 def restrict(clusters, keep):
@@ -54,14 +64,21 @@ def collapse(clusters, blocks, proper_only):
     groups = maximal_st_sets(clusters, blocks, proper_only)
     assert sum(groups) == sum(blocks)
     assert all(not (a & b) for a, b in combinations(groups, 2))
-    quotiented = frozenset(c for c in clusters
-                           if all(c == group or c & group != c for group in groups))
+    quotiented = frozenset(
+        c for c in clusters if all(c == group or c & group != c for group in groups)
+    )
     return quotiented, groups
 
 
 def incompatible_triple(clusters):
-    return next((triple for triple in combinations(sorted(clusters), 3)
-                 if all(not compatible(a, b) for a, b in combinations(triple, 2))), None)
+    return next(
+        (
+            triple
+            for triple in combinations(sorted(clusters), 3)
+            if all(not compatible(a, b) for a, b in combinations(triple, 2))
+        ),
+        None,
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -127,8 +144,11 @@ def build_tree(clusters, blocks, artificial_root):
             arcs.append((where[parent], where[clade]))
     if artificial_root:
         arcs.append((len(clades), where[full]))
-    return Network(len(clades) + artificial_root, tuple(arcs),
-                   tuple((where[block], block) for block in blocks))
+    return Network(
+        len(clades) + artificial_root,
+        tuple(arcs),
+        tuple((where[block], block) for block in blocks),
+    )
 
 
 def expand(net, clusters, original, groups):
@@ -143,7 +163,7 @@ def expand(net, clusters, original, groups):
         tree = build_tree(restrict(clusters, group), local, False)
         assert tree is not None
         parentless = set(range(tree.size)) - {child for _, child in tree.arcs}
-        root, = parentless
+        (root,) = parentless
         rename = {root: v}
         for u in range(tree.size):
             if u != root:
@@ -197,7 +217,9 @@ def replay_sequence(required, active, steps, proper_only):
         assert tree is not None
         return tree
     (removed, i, j), *tail = steps
-    choice, = (step for step in branches(required, active, proper_only) if step[0] == removed)
+    (choice,) = (
+        step for step in branches(required, active, proper_only) if step[0] == removed
+    )
     removed, before, keep, after, groups = choice
     tree = replay_sequence(after, groups, tail, proper_only)
     raw = hang(expand(tree, before, keep, groups), i, j, removed)
@@ -219,17 +241,23 @@ def clean(net):
                 active.remove(v)
                 break
             if len(incoming) >= 2 and len(outgoing) == 1:
-                child, = outgoing
+                (child,) = outgoing
                 if sum(y == child for _, y in arcs) >= 2:
-                    arcs = {(child if x == v else x, child if y == v else y)
-                            for x, y in arcs if (x, y) != (v, child)}
+                    arcs = {
+                        (child if x == v else x, child if y == v else y)
+                        for x, y in arcs
+                        if (x, y) != (v, child)
+                    }
                     active.remove(v)
                     break
         else:
             break
     dense = {v: index for index, v in enumerate(sorted(active))}
-    return Network(len(dense), tuple(sorted((dense[u], dense[v]) for u, v in arcs)),
-                   tuple(sorted((dense[v], m) for v, m in named.items())))
+    return Network(
+        len(dense),
+        tuple(sorted((dense[u], dense[v]) for u, v in arcs)),
+        tuple(sorted((dense[v], m) for v, m in named.items())),
+    )
 
 
 def enumerate_cass(clusters, blocks, budget, proper_only):
@@ -245,7 +273,9 @@ def enumerate_cass(clusters, blocks, budget, proper_only):
             stats[remaining, "switching bound"] += 1
             return ()
         result = []
-        for removed, before, keep, after, groups in branches(required, active, proper_only):
+        for removed, before, keep, after, groups in branches(
+            required, active, proper_only
+        ):
             for subnetwork in solve(after, groups, remaining - 1):
                 base = expand(subnetwork, before, keep, groups)
                 for i, j in combinations_with_replacement(range(len(base.arcs)), 2):
@@ -262,19 +292,27 @@ def enumerate_cass(clusters, blocks, budget, proper_only):
 def network_from_names(raw):
     vertices = sorted({v for edge in raw for v in edge}, key=repr)
     loc = {v: i for i, v in enumerate(vertices)}
-    return Network(len(vertices), tuple((loc[u], loc[v]) for u, v in raw),
-                   tuple((loc[v], TAXA[v - 1]) for v in vertices if isinstance(v, int)))
+    return Network(
+        len(vertices),
+        tuple((loc[u], loc[v]) for u, v in raw),
+        tuple((loc[v], TAXA[v - 1]) for v in vertices if isinstance(v, int)),
+    )
 
 
 def separating(required):
-    return all(any(not compatible(group, c) for c in required)
-               for group in range(1, FULL) if group.bit_count() > 1)
+    return all(
+        any(not compatible(group, c) for c in required)
+        for group in range(1, FULL)
+        if group.bit_count() > 1
+    )
 
 
 def incompat_connected(required):
     attained = {next(iter(required))}
     while True:
-        expanded = attained | {c for c in required if any(not compatible(c, a) for a in attained)}
+        expanded = attained | {
+            c for c in required if any(not compatible(c, a) for a in attained)
+        }
         if expanded == attained:
             return expanded == required
         attained = expanded
@@ -289,14 +327,17 @@ def simple_level(net):
     assert len(children[root]) == 2
     for v in order[1:]:
         assert (len(parents[v]), len(children[v])) in (
-            {(1, 0)} if v in leaves else {(1, 2), (2, 1), (3, 1), (4, 1)})
+            {(1, 0)} if v in leaves else {(1, 2), (2, 1), (3, 1), (4, 1)}
+        )
     internal = set(range(net.size)) - set(leaves)
     assert len(internal) >= 3
     for removed in internal:
         available = internal - {removed}
         seen = {next(iter(available))}
         while seen != available:
-            more = {v for w in seen for v in (*children[w], *parents[w]) if v in available}
+            more = {
+                v for w in seen for v in (*children[w], *parents[w]) if v in available
+            }
             assert more - seen
             seen |= more
     return reticulation_number
@@ -319,7 +360,9 @@ def main():
     published_required = frozenset().union(*published)
     assert published_required == required | {mask((1, 5))}
     assert separating(required) and incompat_connected(required)
-    assert frozenset().union(*(set(labels(c)) for c in required)) == frozenset(range(1, 9))
+    assert frozenset().union(*(set(labels(c)) for c in required)) == frozenset(
+        range(1, 9)
+    )
     witness = network_from_names(data["edges"])
     assert simple_level(witness) == 3 and represents(witness, published_required)
     for taxon in TAXA:
@@ -327,12 +370,21 @@ def main():
         assert triple is not None
         print("deletion obstruction", labels(taxon), tuple(map(labels, triple)))
     for proper_only, key in ((True, "cass4_proper_trace"), (False, "cass4_trace")):
-        convention = "proper ST-sets" if proper_only else "ST-sets may include the full set"
+        convention = (
+            "proper ST-sets" if proper_only else "ST-sets may include the full set"
+        )
         print(convention)
         for budget in range(4):
             outcomes, counts = enumerate_cass(required, TAXA, budget, proper_only)
             assert not outcomes
-            print("budget", budget, "raw outcomes", len(outcomes), "search", sorted(counts.items()))
+            print(
+                "budget",
+                budget,
+                "raw outcomes",
+                len(outcomes),
+                "search",
+                sorted(counts.items()),
+            )
         sequences = tuple(sequence_census(required, TAXA, 3, proper_only))
         print("surviving downward sequences", sequences)
         trace = tuple((mask(removed), i, j) for removed, i, j in data[key])
@@ -342,4 +394,11 @@ def main():
 
 
 if __name__ == "__main__":
+    import independent
+    import inputs
+    import wiring
+
     main()
+    independent.main()
+    wiring.main()
+    inputs.main()
