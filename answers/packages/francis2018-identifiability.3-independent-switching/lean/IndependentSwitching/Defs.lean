@@ -1,16 +1,27 @@
-import Mathlib
+module
 
-/-! Canonical definitions only. Proofs are in the other modules.
-This block is copied verbatim into the independent Palomar Challenge. -/
+public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
+public import Mathlib.LinearAlgebra.Dimension.Constructions
+public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
+public import Mathlib.LinearAlgebra.Matrix.ToLin
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Ring
 
--- BEGIN SHARED DEFINITIONS
+@[expose] public section
+
 noncomputable section
 open scoped BigOperators
 open Matrix Kronecker
 
 namespace IndependentSwitching
 
-/-- A finite, symmetric, stationary hidden Markov model, with uniform initial law.
+/-- A finite symmetric hidden Markov model with stationary uniform initial law.
 The emission distribution belongs to the state at the current site. -/
 structure Model (S A : Type*) [Fintype S] [Fintype A] where
   transition : Matrix S S ℝ
@@ -40,11 +51,11 @@ def feature {S A : Type*} [Fintype S] [Fintype A]
     (M : Model S A) (w : List A) : S → ℝ :=
   M.transition *ᵥ wordVector M w
 
-/-- Nonsingularity is a checkable property of the transition matrix, not an identifiability axiom. -/
+/-- The transition matrix acts injectively on state functions. -/
 def Nonsingular {S A : Type*} [Fintype S] [Fintype A] (M : Model S A) : Prop :=
   Function.Injective M.transition.mulVec
 
-/-- The individual state distributions are pairwise distinct; linear independence is not required. -/
+/-- The individual state distributions are pairwise distinct. -/
 def Separated {S A : Type*} [Fintype S] [Fintype A] (M : Model S A) : Prop :=
   Function.Injective M.emission
 
@@ -142,7 +153,7 @@ def binaryModel (p a b : ℝ)
     split_ifs <;> linarith [hp.1, hp.2]
   transition_sum := by
     intro i
-    cases i <;> simp [bitKernel, Fintype.sum_bool] <;> ring
+    cases i <;> simp [bitKernel]
   transition_symm := by
     ext i j
     simp [bitKernel, eq_comm]
@@ -151,7 +162,7 @@ def binaryModel (p a b : ℝ)
     cases i <;> cases j <;> simp [binaryEmission] <;> linarith [ha.1, ha.2, hb.1, hb.2]
   emission_sum := by
     intro i
-    cases i <;> simp [binaryEmission, Fintype.sum_bool] <;> ring
+    cases i <;> simp [binaryEmission]
 
 def fairExample₁ : Model Bool Bool :=
   binaryModel (1/2) (1/4) (3/4) (by norm_num) (by norm_num) (by norm_num)
@@ -160,4 +171,3 @@ def fairExample₂ : Model Bool Bool :=
   binaryModel (1/2) (1/3) (2/3) (by norm_num) (by norm_num) (by norm_num)
 
 end IndependentSwitching
--- END SHARED DEFINITIONS
