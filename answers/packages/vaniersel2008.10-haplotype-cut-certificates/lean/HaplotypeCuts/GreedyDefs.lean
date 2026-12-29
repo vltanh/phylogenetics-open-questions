@@ -1,20 +1,19 @@
 module
 
-public import HaplotypeCuts.ChallengeDefs
+public import HaplotypeCuts.Defs
 public import Mathlib.Data.Finset.Max
+public import Mathlib.Data.Fintype.Sum
 
 @[expose] public section
 
-/-
-Keep the executable definitions in a separate independent module. Lean caches
-extracted auxiliary proofs only within a module; matching the library boundary
-keeps the elaborated Fin 3 numeral proofs identical for strict Comparator checks.
-No proof-library module is imported here.
--/
-
 namespace HaplotypeCuts
 
--- BEGIN SHARED GREEDY DEFINITIONS
+/-- Two actual genotype rows are compatible precisely when a common haplotype
+can participate in resolving both rows. -/
+def RowCompatible {J : Type*} (g₁ g₂ : Genotype J) : Prop :=
+  ∃ u v w : Haplotype J, blend u v = g₁ ∧ blend u w = g₂
+
+
 /-- Coordinate test for a shared resolving haplotype. -/
 def AlleleCompatible {J : Type*} (g f : Genotype J) : Prop :=
   ∀ j, g j = 2 ∨ f j = 2 ∨ g j = f j
@@ -25,9 +24,6 @@ instance {J : Type*} [Fintype J] (g f : Genotype J) :
 
 def firstHaplotype {J : Type*} (g : Genotype J) : Haplotype J :=
   fun j => decide (g j = 1)
-
-def otherHaplotype {J : Type*} (g : Genotype J) (h : Haplotype J) : Haplotype J :=
-  fun j => if g j = 2 then !h j else h j
 
 def commonHaplotype {J : Type*} (g f : Genotype J) : Haplotype J :=
   fun j => decide (g j = 1 ∨ f j = 1)
@@ -62,8 +58,7 @@ def GreedyCorrect {E J : Type*} (g : E → Genotype J) (S : Finset E)
   z.haplotypes.card + z.pairs ≤ 2 * S.card
 
 /-- Greedy matching with canonical, explicit phasings. The smallest remaining
-row is matched to the smallest compatible remaining partner, when one exists.
-No search over the space of haplotypes is performed. -/
+row is matched to the smallest compatible remaining partner, when one exists. -/
 def greedy {E J : Type*} [LinearOrder E] [Fintype J]
     (g : E → Genotype J) (S : Finset E) : GreedyOutput E J :=
   if hs : S.Nonempty then
@@ -83,7 +78,5 @@ decreasing_by
   · exact lt_of_le_of_lt Finset.card_erase_le
       (Finset.card_erase_lt_of_mem (S.min'_mem hs))
   · exact Finset.card_erase_lt_of_mem (S.min'_mem hs)
-
--- END SHARED GREEDY DEFINITIONS
 
 end HaplotypeCuts
