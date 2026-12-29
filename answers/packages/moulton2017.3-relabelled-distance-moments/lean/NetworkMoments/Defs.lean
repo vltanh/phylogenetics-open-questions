@@ -4,7 +4,7 @@ public import Mathlib
 
 @[expose] public section
 
-/-! Exact finite averages; no probability model or network invariant is assumed. -/
+/-! Finite averages, threshold features and graph clusters. -/
 namespace NetworkMoments
 
 open Finset
@@ -41,7 +41,7 @@ def pairColour {α : Type*} [DecidableEq α]
     (A B : Finset α) (a : α) : Bool × Bool :=
   (membershipColour A a, membershipColour B a)
 
-/-- A threshold copy of a cluster: `(A,k)` is present for `0 ≤ k < multiplicity A`. -/
+/-- A threshold copy `(A,k)` is present for `0 ≤ k < multiplicity A`. -/
 abbrev Feature (α : Type*) := Finset α × ℕ
 
 def featureFamily {α : Type*} [Fintype α] [DecidableEq α]

@@ -42,7 +42,7 @@ theorem fibre_card [Fintype α] [DecidableEq κ] (f : α → κ) (c : κ) :
     Fintype.card {a // f a = c} = colourProfile f c := by
   simp [colourProfile, Fintype.card_subtype]
 
-/-- The factorial count is derived by an explicit equivalence, not supplied as an assumption. -/
+/-- The fibre equivalence gives the factorial count. -/
 theorem colour_preserving_card [Fintype α] [DecidableEq α] [Fintype κ] [DecidableEq κ]
     (f g : α → κ) :
     Fintype.card (colourPreserving f g) =

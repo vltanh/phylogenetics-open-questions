@@ -76,7 +76,7 @@ theorem abs_sub_nat (a b : ℕ) :
     rw [Nat.min_eq_right h, abs_of_nonneg (sub_nonneg.mpr hq)]
     ring
 
-/-- Literal multiset symmetric difference; every repeated cluster contributes its multiplicity. -/
+/-- Every cluster contributes its multiplicity to the multiset symmetric difference. -/
 theorem distance_is_multiset_RF (c d : Finset α → ℕ) (e : Equiv.Perm α) :
     distance (featureFamily c) (featureFamily d) e =
       ∑ A, |(c A : ℚ) - d (A.map e.symm.toEmbedding)| := by

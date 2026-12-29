@@ -1,12 +1,10 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: v0.4
 project:
-  name: Exact conditional RF moments for phylogenetic networks
-  description: Partial answer to moulton2017.3. Exact full multiset-RF mean and variance
-    under uniform relative taxon relabelling, conditional on arbitrary network shapes.
-    Actual finite permutation fibres, threshold multiplicities, separately reusable
-    pair histograms, and literal graph reachability are formalized in Lean.
-    Topology-changing laws and trinet moments remain open.
+  name: Trinet and cluster distance moments for random phylogenetic networks
+  description: Separate histograms give exact means and variances of the trinet distance, full multiset Robinson–Foulds
+    distance and combined binet and trinet distance. The formulas apply to a uniform relative leaf permutation
+    and to random shape pairs with this conditional label law. They include independent uniform labelled binary
+    level-1 networks. The trinet pair histogram takes cubic work in the number of taxa given the display tables.
   authors:
   - The-Anh Vu-Le
   license: Apache-2.0
@@ -21,15 +19,17 @@ classification:
   - 60C05
   - 92D15
 sources:
-- title: Exact conditional RF moments for phylogenetic networks
+- title: Trinet and cluster distance moments for random phylogenetic networks
   authors:
   - The-Anh Vu-Le
   type: original-proof
-  location: ../../../docs/paper.pdf
+  location: docs/paper.tex
   relationship: other
-  note: The proof map aligns the finite mathematical statements with Lean.
-- title: A cubic-time algorithm for computing the trinet distance between level-1
-    networks
+  note: Lean verifies the permutation counts, multiset identity, reachability under relabelling, row and pair
+    histograms, marked restrictions, tagged symmetric difference, coincidence inversion and finite mixtures.
+    The paper supplies the graph interpretation of restriction codes, the root decomposition for uniform sampling
+    and the operation bounds.
+- title: A cubic-time algorithm for computing the trinet distance between level-1 networks
   authors:
   - Vincent Moulton
   - James Oldman
@@ -38,8 +38,7 @@ sources:
   type: article
   location: Information Processing Letters 123 (2017), 36-41
   relationship: background
-  note: Section 5 defines the raw multiset RF convention; Section 6 asks for analytical
-    moments.
+  note: Defines the network distances and asks for analytical moments.
   author_endorsement: not-contacted
 - title: Distributions of tree comparison metrics, some new results
   authors:
@@ -49,96 +48,172 @@ sources:
   type: article
   location: Systematic Biology 42 (1993), 126-141
   relationship: background
-  note: Tree-metric distribution background.
+  note: Distributional results for tree metrics.
   author_endorsement: not-contacted
 related_formalizations: []
 status:
-  scope: Exact finite permutation and histogram identities, multiset-RF means and
-    variances, and literal graph reachability. The manuscript gives the implementation
-    and operation-cost analysis.
+  scope: The law of the shapes is explicit. For uniform labelled networks, shape masses are proportional to
+    reciprocal automorphism orders. The uniform evaluation enumerates shapes and has no polynomial size guarantee.
+    No particular distribution is inferred for the empirical datasets.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
   - propext
   - Quot.sound
   - Classical.choice
+  question_status: Claimed
+  result_status: Claimed
+  compiled: true
 automation:
   methods:
   - method: agent
-    models:
-    - GPT-6.2
-    framework: OpenAI Codex
-    tool_setup: Independent mathematical review, exact Python permutation replay, and DFS graph checks.
-    cost:
-      wall_time: not tracked
-      spend_usd: not tracked
-      hardware: shared executor
-    prompting_notes: Compare the finite formalization with the source model and proof arguments.
-  spend_usd: not tracked
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lean and Mathlib, declaration axiom audit, Comparator and independent tests.
+    prompting_notes: Compare the root and cluster conventions, position frequencies, simultaneous relabelling,
+      mixed moments and the uniform labelled law.
+  notes: Challenge imports shared definitions. Solution imports the proof library.
 fidelity:
-  divergences: The finite theorems use colour-profile functions for the membership
-    and ordered-pair histogram keys. The executable uses their equivalent size and
-    intersection keys. The source question asks for broader topology-generating laws.
+  divergences: Lean verifies the permutation counts, multiset identity, reachability under relabelling, row
+    and pair histograms, marked restrictions, tagged symmetric difference, coincidence inversion and finite
+    mixtures. The paper supplies the graph interpretation of restriction codes, the root decomposition for
+    uniform sampling and the operation bounds.
 review:
-  status: agent-reviewed
-  notes: Independent source and mathematical review, pinned Lean compilation,
-    project-wide standard-axiom audit, and Comparator replay in Lean, NanoDa and
-    verified Con-Ron.
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: The source and archive checks cover ordered pairs including diagonals. Direct relabellings, path
+    restrictions, projected masks and labelled networks on three taxa supply independent examples.
 alignment:
   namespace: NetworkMomentsChallenge
   statements:
-  - source: 'Lemma 4: exact factorial count for colour-preserving permutations'
+  - source: lem:fibres
     lean: NetworkMomentsChallenge.colour_preserving_card
     module: NetworkMoments.Solution
-    status: comparator-verified
-  - source: 'Lemma 4: uniform permutation probability obtained by dividing the derived
-      count'
+    status: formalized
+  - source: lem:fibres
     lean: NetworkMomentsChallenge.average_colour_match
     module: NetworkMoments.Solution
-    status: comparator-verified
-  - source: 'Lemma 3: threshold feature cardinality equals total multiplicity'
+    status: formalized
+  - source: lem:threshold
     lean: NetworkMomentsChallenge.card_features
     module: NetworkMoments.Solution
-    status: comparator-verified
-  - source: 'Lemma 3: overlap equals sum of minimum multiplicities'
+    status: formalized
+  - source: lem:threshold
     lean: NetworkMomentsChallenge.overlap_features
     module: NetworkMoments.Solution
-    status: comparator-verified
-  - source: 'Lemma 3: literal multiset RF equals affine feature overlap'
+    status: formalized
+  - source: lem:threshold
     lean: NetworkMomentsChallenge.distance_is_multiset_RF
     module: NetworkMoments.Solution
-    status: comparator-verified
-  - source: 'Lemma 5: finite matching-kernel histogram contraction'
+    status: formalized
+  - source: lem:dot
     lean: NetworkMomentsChallenge.histogram_contraction
     module: NetworkMoments.Solution
-    status: comparator-verified
-  - source: 'Theorem 1: separately built single-feature histograms'
+    status: formalized
+  - source: lem:hist
     lean: NetworkMomentsChallenge.firstMoment_histogram
     module: NetworkMoments.Solution
-    status: comparator-verified
-  - source: 'Theorem 1: separately built ordered-pair histograms'
+    status: formalized
+  - source: lem:hist
     lean: NetworkMomentsChallenge.secondMoment_histogram
     module: NetworkMoments.Solution
-    status: comparator-verified
-  - source: 'Lemma 5: at most M^2 occupied ordered-pair keys'
+    status: formalized
+  - source: lem:hist
     lean: NetworkMomentsChallenge.pair_histogram_support_bound
     module: NetworkMoments.Solution
-    status: comparator-verified
-  - source: 'Theorem 1: exact raw multiset-RF mean under uniform leaf permutation'
+    status: formalized
+  - source: thm:main
     lean: NetworkMomentsChallenge.multiset_RF_mean
     module: NetworkMoments.Solution
-    status: comparator-verified
-  - source: 'Theorem 1: exact raw multiset-RF variance under uniform leaf permutation'
+    status: formalized
+  - source: thm:main
     lean: NetworkMomentsChallenge.multiset_RF_variance
     module: NetworkMoments.Solution
-    status: comparator-verified
-  - source: 'Lemma 2: actual reachability cluster under relabelling'
+    status: formalized
+  - source: lem:graph
     lean: NetworkMomentsChallenge.graphCluster_relabel
     module: NetworkMoments.Solution
-    status: comparator-verified
-  - source: 'Lemma 2: actual vertex-cluster multiplicity under relabelling'
+    status: formalized
+  - source: lem:graph
     lean: NetworkMomentsChallenge.graphMultiplicity_relabel
     module: NetworkMoments.Solution
-    status: comparator-verified
-acknowledgements: Lean 4 and Mathlib; classical finite permutation counting and the
-  second-moment method.
+    status: formalized
+  - source: thm:tally
+    lean: NetworkMomentsChallenge.average_tally
+    module: NetworkMoments.Solution
+    status: formalized
+  - source: lem:joint
+    lean: NetworkMomentsChallenge.joint_tally
+    module: NetworkMoments.Solution
+    status: formalized
+  - source: thm:second
+    lean: NetworkMomentsChallenge.variance_tally
+    module: NetworkMoments.Solution
+    status: formalized
+  - source: lem:marks
+    lean: NetworkMomentsChallenge.marks_match
+    module: NetworkMoments.Solution
+    status: formalized
+  - source: lem:local
+    lean: NetworkMomentsChallenge.local_affine
+    module: NetworkMoments.Solution
+    status: formalized
+  - source: thm:local
+    lean: NetworkMomentsChallenge.local_mean
+    module: NetworkMoments.Solution
+    status: formalized
+  - source: thm:local
+    lean: NetworkMomentsChallenge.local_variance
+    module: NetworkMoments.Solution
+    status: formalized
+  - source: lem:tags
+    lean: NetworkMomentsChallenge.tag_difference
+    module: NetworkMoments.Solution
+    status: formalized
+  - source: thm:trinet
+    lean: NetworkMomentsChallenge.trinet_identity
+    module: NetworkMoments.Solution
+    status: formalized
+  - source: lem:free
+    lean: NetworkMomentsChallenge.free_weight
+    module: NetworkMoments.Solution
+    status: formalized
+  - source: lem:factor
+    lean: NetworkMomentsChallenge.marks_weight
+    module: NetworkMoments.Solution
+    status: formalized
+  - source: lem:factor
+    lean: NetworkMomentsChallenge.paired_weight
+    module: NetworkMoments.Solution
+    status: formalized
+  - source: lem:extend
+    lean: NetworkMomentsChallenge.extend_pattern
+    module: NetworkMoments.Solution
+    status: formalized
+  - source: thm:mask
+    lean: NetworkMomentsChallenge.mask_iff
+    module: NetworkMoments.Solution
+    status: formalized
+  - source: lem:marginal
+    lean: NetworkMomentsChallenge.marginal_dot
+    module: NetworkMoments.Solution
+    status: formalized
+  - source: thm:invert
+    lean: NetworkMomentsChallenge.exact_coincidences
+    module: NetworkMoments.Solution
+    status: formalized
+  - source: lem:shift
+    lean: NetworkMomentsChallenge.average_shift
+    module: NetworkMoments.Solution
+    status: formalized
+  - source: thm:shape
+    lean: NetworkMomentsChallenge.shape_moments
+    module: NetworkMoments.Solution
+    status: formalized
+  coverage: Separate histograms give exact means and variances of the trinet distance, full multiset Robinson–Foulds
+    distance and combined binet and trinet distance. The formulas apply to a uniform relative leaf permutation
+    and to random shape pairs with this conditional label law. They include independent uniform labelled binary
+    level-1 networks. The trinet pair histogram takes cubic work in the number of taxa given the display tables.
+acknowledgements: Lean 4 and Mathlib
+repository:
+  role: substantive-development

@@ -1,125 +1,8 @@
 module
 
-public import Mathlib
+public import NetworkMoments.RowDefs
 
 @[expose] public section
-
--- BEGIN SHARED DEFINITIONS
-namespace NetworkMoments
-
-open Finset
-
-noncomputable section
-
-def average {Ω : Type*} [Fintype Ω] (f : Ω → ℚ) : ℚ :=
-  (∑ ω, f ω) / Fintype.card Ω
-
-def variance {Ω : Type*} [Fintype Ω] (f : Ω → ℚ) : ℚ :=
-  average (fun ω => (f ω - average f) ^ 2)
-
-def colourProfile {α κ : Type*} [Fintype α] [DecidableEq κ]
-    (f : α → κ) (c : κ) : ℕ :=
-  (Finset.univ.filter (fun a => f a = c)).card
-
-def colourPreserving {α κ : Type*} (f g : α → κ) :=
-  {e : Equiv.Perm α // ∀ a, f (e a) = g a}
-
-instance {α κ : Type*} [Fintype α] [DecidableEq α] [DecidableEq κ] (f g : α → κ) :
-    Fintype (colourPreserving f g) :=
-  inferInstanceAs (Fintype {e : Equiv.Perm α // ∀ a, f (e a) = g a})
-
-def colourProbability {α κ : Type*} [Fintype α] [Fintype κ] [DecidableEq κ]
-    (f g : α → κ) : ℚ :=
-  if colourProfile f = colourProfile g then
-    ((∏ c, (colourProfile g c).factorial : ℕ) : ℚ) / (Fintype.card α).factorial
-  else 0
-
-def membershipColour {α : Type*} [DecidableEq α] (A : Finset α) (a : α) : Bool :=
-  decide (a ∈ A)
-
-def pairColour {α : Type*} [DecidableEq α]
-    (A B : Finset α) (a : α) : Bool × Bool :=
-  (membershipColour A a, membershipColour B a)
-
-/-- A threshold copy of a cluster: `(A,k)` is present for `0 ≤ k < multiplicity A`. -/
-abbrev Feature (α : Type*) := Finset α × ℕ
-
-def featureFamily {α : Type*} [Fintype α] [DecidableEq α]
-    (c : Finset α → ℕ) : Finset (Feature α) :=
-  Finset.univ.biUnion (fun A => (Finset.range (c A)).image (fun k => (A,k)))
-
-def matching {α : Type*} [DecidableEq α] (e : Equiv.Perm α)
-    (x y : Feature α) : Prop :=
-  x.2 = y.2 ∧ x.1 = y.1.map e.toEmbedding
-
-instance {α : Type*} [DecidableEq α] (e : Equiv.Perm α) (x y : Feature α) :
-    Decidable (matching e x y) :=
-  inferInstanceAs (Decidable (x.2 = y.2 ∧ x.1 = y.1.map e.toEmbedding))
-
-def overlap {α : Type*} [DecidableEq α]
-    (F G : Finset (Feature α)) (e : Equiv.Perm α) : ℚ :=
-  ∑ x ∈ F, ∑ y ∈ G, if matching e x y then 1 else 0
-
-def distance {α : Type*} [DecidableEq α]
-    (F G : Finset (Feature α)) (e : Equiv.Perm α) : ℚ :=
-  F.card + G.card - 2 * overlap F G e
-
-def firstKernel {α : Type*} [Fintype α] [DecidableEq α]
-    (x y : Feature α) : ℚ :=
-  if x.2 = y.2 then colourProbability (membershipColour x.1) (membershipColour y.1)
-  else 0
-
-def secondKernel {α : Type*} [Fintype α] [DecidableEq α]
-    (x x' y y' : Feature α) : ℚ :=
-  if x.2 = y.2 ∧ x'.2 = y'.2 then
-    colourProbability (pairColour x.1 x'.1) (pairColour y.1 y'.1)
-  else 0
-
-def firstMoment {α : Type*} [Fintype α] [DecidableEq α]
-    (F G : Finset (Feature α)) : ℚ :=
-  ∑ x ∈ F, ∑ y ∈ G, firstKernel x y
-
-def secondMoment {α : Type*} [Fintype α] [DecidableEq α]
-    (F G : Finset (Feature α)) : ℚ :=
-  ∑ x ∈ F, ∑ x' ∈ F, ∑ y ∈ G, ∑ y' ∈ G, secondKernel x x' y y'
-
-def histogram {ι κ : Type*} [DecidableEq κ]
-    (s : Finset ι) (key : ι → κ) (k : κ) : ℕ :=
-  (s.filter (fun x => key x = k)).card
-
-section FeatureKeys
-variable {α : Type*} [Fintype α] [DecidableEq α]
-
-def firstKey (x : Feature α) : ℕ × (Bool → ℕ) :=
-  (x.2, colourProfile (membershipColour x.1))
-
-def pairKey (x : Feature α × Feature α) : (ℕ × ℕ) × ((Bool × Bool) → ℕ) :=
-  ((x.1.2,x.2.2), colourProfile (pairColour x.1.1 x.2.1))
-
-def profileWeight {κ : Type*} [Fintype κ] (n : ℕ) (p : κ → ℕ) : ℚ :=
-  ((∏ c, (p c).factorial : ℕ) : ℚ) / n.factorial
-
-end FeatureKeys
-
-section GraphDefinitions
-variable {V α : Type*} [Fintype V] [Fintype α] [DecidableEq α]
-
-/-- Actual reachable leaf labels of a vertex in a finite directed graph. -/
-def graphCluster (E : V → V → Prop) (leaf : α → V) (v : V) : Finset α := by
-  classical
-  exact Finset.univ.filter (fun x => Relation.ReflTransGen E v (leaf x))
-
-/-- Counts every vertex, including vertices inducing identical clusters. -/
-def graphMultiplicity (E : V → V → Prop) (leaf : α → V) (A : Finset α) : ℕ := by
-  classical
-  exact (Finset.univ.filter (fun v => graphCluster E leaf v = A)).card
-
-end GraphDefinitions
-
-end
-end NetworkMoments
-
--- END SHARED DEFINITIONS
 
 namespace NetworkMomentsChallenge
 open Finset NetworkMoments
@@ -218,6 +101,7 @@ end
 section
 variable {V α : Type*} [Fintype V] [Fintype α] [DecidableEq α]
 
+omit [Fintype V] [DecidableEq α] in
 theorem graphCluster_relabel (E : V → V → Prop) (leaf : α → V)
     (e : Equiv.Perm α) (v : V) :
     graphCluster E (fun x => leaf (e.symm x)) v =
@@ -233,4 +117,171 @@ theorem graphMultiplicity_relabel (E : V → V → Prop) (leaf : α → V)
 end
 
 end
+
+open scoped symmDiff
+
+section
+variable {α κ τ ι ι' : Type*} [Fintype α] [DecidableEq α]
+    [Fintype κ] [DecidableEq κ] [DecidableEq τ]
+theorem average_tally (s : Finset ι) (t : Finset ι') (A : ι → Row α κ τ)
+    (B : ι' → Row α κ τ) : average (tally s t A B) = contract s t A B := by
+  sorry
+end
+
+section
+variable {α κ τ ι ι' : Type*} [Fintype α] [DecidableEq α]
+    [Fintype κ] [DecidableEq κ] [DecidableEq τ]
+omit [DecidableEq α] [Fintype κ] in
+theorem joint_tally (s : Finset ι) (t : Finset ι') (A : ι → Row α κ τ)
+    (B : ι' → Row α κ τ) (e : Equiv.Perm α) :
+    (tally s t A B e)^2 = tally (s ×ˢ s) (t ×ˢ t) (joint A) (joint B) e := by
+  sorry
+end
+
+section
+variable {α κ τ ι ι' : Type*} [Fintype α] [DecidableEq α]
+    [Fintype κ] [DecidableEq κ] [DecidableEq τ]
+theorem variance_tally (s : Finset ι) (t : Finset ι') (A : ι → Row α κ τ)
+    (B : ι' → Row α κ τ) :
+    variance (tally s t A B) = jointContract s t A B - (contract s t A B)^2 := by
+  sorry
+end
+
+section
+variable {α I τ : Type*} [Fintype I] [DecidableEq I] [DecidableEq α]
+omit [DecidableEq I] in
+theorem marks_match (u v : I → α) (e : Equiv.Perm α) :
+    (∀ a, marks u (e a) = marks v a) ↔ v = e.symm ∘ u := by
+  sorry
+end
+
+section
+variable {α I τ : Type*} [Fintype I] [DecidableEq I] [DecidableEq α]
+variable [Fintype α] [DecidableEq τ]
+theorem local_affine (s : Finset (I → α)) (A B : (I → α) → τ) (e : Equiv.Perm α) :
+    localDistance s A B e =
+      2 * s.card + (-2) * tally s univ (displayRow A) (displayRow B) e := by
+  sorry
+end
+
+section
+variable {α I τ : Type*} [Fintype I] [DecidableEq I] [DecidableEq α]
+variable [Fintype α] [DecidableEq τ]
+theorem local_mean (s : Finset (I → α)) (A B : (I → α) → τ) :
+    average (localDistance s A B) =
+      2 * s.card - 2 * contract s univ (displayRow A) (displayRow B) := by
+  sorry
+end
+
+section
+variable {α I τ : Type*} [Fintype I] [DecidableEq I] [DecidableEq α]
+variable [Fintype α] [DecidableEq τ]
+theorem local_variance (s : Finset (I → α)) (A B : (I → α) → τ) :
+    variance (localDistance s A B) =
+      4 * (jointContract s univ (displayRow A) (displayRow B) -
+        (contract s univ (displayRow A) (displayRow B))^2) := by
+  sorry
+end
+
+section
+
+theorem tag_difference {ι τ : Type*} [DecidableEq ι] [DecidableEq τ]
+    (s : Finset ι) (A B : ι → τ) :
+    (s.image (fun i => (i, A i)) \ s.image (fun i => (i, B i))).card =
+      (s.filter (fun i => A i ≠ B i)).card := by
+  sorry
+end
+
+section
+
+theorem trinet_identity {α τ : Type*} [DecidableEq α] [DecidableEq τ]
+    (s : Finset (Fin 3 → α)) (A B : (Fin 3 → α) → τ) (e : Equiv.Perm α) :
+    ((s.image (fun u => (u, A u)) ∆
+      s.image (fun u => (u, B (e.symm ∘ u)))).card : ℚ) = localDistance s A B e := by
+  sorry
+end
+
+section
+
+theorem free_weight {α κ : Type*} [Fintype α] [Fintype κ] [DecidableEq κ]
+    (f : α → κ) (b : κ) (h : ∀ x y, f x = f y → f x ≠ b → x = y) :
+    profileWeight (Fintype.card α) (colourProfile f) =
+      ((colourProfile f b).factorial : ℚ) / (Fintype.card α).factorial := by
+  sorry
+end
+
+section
+variable {α I : Type*} [Fintype I] [DecidableEq I] [DecidableEq α]
+variable [Fintype α]
+theorem marks_weight (u : I → α) :
+    profileWeight (Fintype.card α) (colourProfile (marks u)) =
+      ((colourProfile (marks u) ∅).factorial : ℚ) / (Fintype.card α).factorial := by
+  sorry
+end
+
+section
+variable {α I : Type*} [Fintype I] [DecidableEq I] [DecidableEq α]
+variable [Fintype α]
+theorem paired_weight (u v : I → α) :
+    profileWeight (Fintype.card α) (colourProfile (fun x => (marks u x, marks v x))) =
+      ((colourProfile (fun x => (marks u x, marks v x)) (∅,∅)).factorial : ℚ) /
+        (Fintype.card α).factorial := by
+  sorry
+end
+
+section
+
+theorem extend_pattern {α J : Type*} [Finite J] (f g : J → α)
+    (h : ∀ i j, f i = f j ↔ g i = g j) :
+    ∃ e : Equiv.Perm α, ∀ i, e (f i) = g i := by
+  sorry
+end
+
+section
+
+theorem mask_iff {α I : Type*} [Fintype I] [DecidableEq α]
+    (u v w z : I → α) (hu : Function.Injective u) (hv : Function.Injective v)
+    (hw : Function.Injective w) (hz : Function.Injective z) :
+    coincidence (u,v) = coincidence (w,z) ↔
+      ∃ e : Equiv.Perm α, (∀ i, e (u i) = w i) ∧ (∀ j, e (v j) = z j) := by
+  sorry
+end
+
+section
+variable {I α : Type*} [Fintype I] [DecidableEq I] [DecidableEq α]
+theorem marginal_dot (s t : Finset (I → α)) (P : Finset (I × I)) :
+    (∑ d ∈ s.image (leftAxis P), (histogram s (leftAxis P) d : ℚ) *
+      histogram t (rightAxis P) d) =
+    ∑ z ∈ s ×ˢ t, if P ⊆ coincidence z then (1 : ℚ) else 0 := by
+  sorry
+end
+
+section
+variable {I α : Type*} [Fintype I] [DecidableEq I] [DecidableEq α]
+theorem exact_coincidences (s t : Finset (I → α)) (P : Finset (I × I)) :
+    (histogram (s ×ˢ t) coincidence P : ℚ) =
+    (∑ d ∈ s.image (leftAxis P), (histogram s (leftAxis P) d : ℚ) *
+      histogram t (rightAxis P) d) -
+    ∑ Q ∈ ((s ×ˢ t).image coincidence).filter (fun Q => P ⊂ Q),
+      (histogram (s ×ˢ t) coincidence Q : ℚ) := by
+  sorry
+end
+
+section
+
+theorem average_shift {Ω : Type*} [Fintype Ω] [Nonempty Ω] (f : Ω → ℚ) (c : ℚ) :
+    average (fun w => (f w - c)^2) = variance f + (average f - c)^2 := by
+  sorry
+end
+
+section
+
+theorem shape_moments {S Ω : Type*} [Fintype S] [Fintype Ω] [Nonempty Ω]
+    (p : S → ℚ) (f : S → Ω → ℚ) (m v : S → ℚ)
+    (hm : ∀ i, average (f i) = m i) (hv : ∀ i, variance (f i) = v i) :
+    mixedMean p f = ∑ i, p i * m i ∧
+    mixedVariance p f = ∑ i, p i * (v i + (m i - ∑ j, p j * m j)^2) := by
+  sorry
+end
+
 end NetworkMomentsChallenge

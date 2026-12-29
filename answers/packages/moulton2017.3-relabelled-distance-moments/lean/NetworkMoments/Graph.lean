@@ -10,7 +10,7 @@ open Finset
 noncomputable section
 variable {V α : Type*} [Fintype V] [Fintype α] [DecidableEq α]
 
-omit [Fintype V] in
+omit [Fintype V] [DecidableEq α] in
 theorem graphCluster_relabel (E : V → V → Prop) (leaf : α → V)
     (e : Equiv.Perm α) (v : V) :
     graphCluster E (fun x => leaf (e.symm x)) v =
