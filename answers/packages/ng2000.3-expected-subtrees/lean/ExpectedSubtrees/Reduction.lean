@@ -1,20 +1,15 @@
-import ExpectedSubtrees.Trees
-import ExpectedSubtrees.Coloring
+module
 
-set_option linter.unusedSectionVars false
+public import ExpectedSubtrees.Trees
+public import ExpectedSubtrees.Coloring
+
+@[expose] public section
 
 namespace ExpectedSubtrees
 
 variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 noncomputable section
 attribute [local instance] Classical.propDecidable
-
-abbrev TargetTree (n : Nat) := BTree (Label (3*n+1))
-
-def gateIndex (n : Nat) : Fin (3*n+1) := ⟨0,by omega⟩
-
-def variableIndex {n : Nat} (v : Fin n) (c : Fin 3) : Fin (3*n+1) :=
-  ⟨3*v.val+c.val+1,by omega⟩
 
 theorem variable_ne_gate {n : Nat} (v : Fin n) (c : Fin 3) :
     variableIndex v c ≠ gateIndex n := by
@@ -33,9 +28,6 @@ theorem variableIndex_injective {n : Nat} (u v : Fin n) (c d : Fin 3)
   have hd := d.isLt
   constructor <;> apply Fin.ext <;> omega
 
-def sepTree {m : Nat} (i j : Fin m) (p q r : Fin 3) : BTree (Label m) :=
-  .fork (.fork (.leaf (lab i p)) (.leaf (lab i q))) (.leaf (lab j r))
-
 theorem display_sep {m : Nat} (T : BTree (Label m)) (i j : Fin m)
     (hij : i ≠ j) (p q r : Fin 3) (hpq : p ≠ q) :
     T.Displays (sepTree i j p q r) ↔ T.Trip (lab i p) (lab i q) (lab j r) := by
@@ -44,41 +36,9 @@ theorem display_sep {m : Nat} (T : BTree (Label m)) (i j : Fin m)
   · simp [lab,hij]
   · simp [lab,hij]
 
-def anchorTree (n : Nat) : TargetTree n :=
-  .fork (.fork (.leaf (lab (gateIndex n) 0)) (.leaf (lab (gateIndex n) 1))) (.leaf none)
-
 theorem display_anchor {n : Nat} (T : TargetTree n) :
     T.Displays (anchorTree n) ↔ T.Trip (lab (gateIndex n) 0) (lab (gateIndex n) 1) none := by
   apply BTree.displays_triple <;> simp [lab]
-
-/-- The explicitly indexed finite family of input subtree/probability records.
-All indices are finite. Repeated records encode the same marginal equation. -/
-inductive Query {n : Nat} (E : Fin n → Fin n → Prop) (a : K) : TargetTree n → K → Prop where
-  | separation (i j : Fin (3*n+1)) (hij : i ≠ j) (p q r : Fin 3) (hpq : p ≠ q) :
-      Query E a (sepTree i j p q r) 1
-  | anchor : Query E a (anchorTree n) 1
-  | gate : Query E a (trueTree (gateIndex n)) a
-  | single (v : Fin n) (c : Fin 3) : Query E a (trueTree (variableIndex v c)) (beta a)
-  | gatePair (v : Fin n) (c : Fin 3) :
-      Query E a (pairTree (gateIndex n) (variableIndex v c)) a
-  | vertexPair (v : Fin n) (c d : Fin 3) (hcd : c ≠ d) :
-      Query E a (pairTree (variableIndex v c) (variableIndex v d)) a
-  | edgePair (u v : Fin n) (huv : E u v) (c : Fin 3) :
-      Query E a (pairTree (variableIndex u c) (variableIndex v c)) a
-
-def ValidTree {n : Nat} (T : TargetTree n) : Prop :=
-  T.Unique ∧ ∀ x : Label (3*n+1), T.Mem x
-
-/-- A literal finite distribution on complete rooted binary trees, satisfying
-every generated exact marginal equality. -/
-def IsLift {n : Nat} (E : Fin n → Fin n → Prop) (a : K)
-    (xs : Atoms K (TargetTree n)) : Prop :=
-  Probability xs ∧
-  (∀ z ∈ xs, ValidTree z.2) ∧
-  ∀ q p, Query E a q p → mass xs (fun T => T.Displays q) = p
-
-def ExpectedFeasible {n : Nat} (E : Fin n → Fin n → Prop) (a : K) : Prop :=
-  ∃ xs : Atoms K (TargetTree n), IsLift E a xs
 
 theorem lift_separated {n : Nat} (E : Fin n → Fin n → Prop) (a : K)
     (xs : Atoms K (TargetTree n)) (h : IsLift E a xs) :
@@ -124,15 +84,6 @@ theorem lift_colorable {n : Nat} (E : Fin n → Fin n → Prop)
     rw [lift_pair_mass E a xs h _ _ hij]
     exact h.2.2 _ _ (Query.edgePair u v huv c)
 
-/-- Bits assigned to the tree blocks in each of the four explicit outcomes. -/
-def witnessBits {n : Nat} (color : Fin n → Fin 3) (r : Fin 4)
-    (i : Fin (3*n+1)) : Bool :=
-  if hi : i.val = 0 then decide (gateState r)
-  else
-    let v : Fin n := ⟨(i.val-1)/3,by have hn := i.isLt; omega⟩
-    let c : Fin 3 := ⟨(i.val-1)%3,Nat.mod_lt _ (by decide)⟩
-    decide (witnessState color r v c)
-
 @[simp] theorem witnessBits_gate {n : Nat} (color : Fin n → Fin 3) (r : Fin 4) :
     witnessBits color r (gateIndex n) = true ↔ gateState r := by
   simp [witnessBits,gateIndex]
@@ -155,12 +106,6 @@ def witnessBits {n : Nat} (color : Fin n → Fin 3) (r : Fin 4)
   have heV : (⟨((variableIndex v c).val-1)/3,by omega⟩ : Fin n) = v := Fin.ext hv
   have heC : (⟨((variableIndex v c).val-1)%3,Nat.mod_lt _ (by decide)⟩ : Fin 3) = c := Fin.ext hc
   rw [heV,heC]
-
-def witnessTree {n : Nat} (color : Fin n → Fin 3) (r : Fin 4) : TargetTree n :=
-  canonical (witnessBits color r)
-
-def witnessLaw {n : Nat} (a : K) (color : Fin n → Fin 3) : Atoms K (TargetTree n) :=
-  mapAtoms (witnessTree color) (fourAtoms a)
 
 @[simp] theorem witness_truth_gate {n : Nat} (color : Fin n → Fin 3) (r : Fin 4) :
     truth (witnessTree color r) (gateIndex n) ↔ gateState r := by

@@ -1,30 +1,14 @@
-import ExpectedSubtrees.Probability
+module
 
-set_option linter.unusedSectionVars false
+public import ExpectedSubtrees.Probability
+
+@[expose] public section
 
 namespace ExpectedSubtrees
 
 variable {K Ω V : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 noncomputable section
 attribute [local instance] Classical.propDecidable
-
-/-- A graph is supplied by its adjacency relation. The application uses a finite
-simple undirected graph, but the reduction itself needs neither symmetry nor
-irreflexivity as assumptions. -/
-def ThreeColorable (E : V → V → Prop) : Prop :=
-  ∃ color : V → Fin 3, ∀ u v, E u v → color u ≠ color v
-
-/-- The second nontrivial prescribed confidence. -/
-def beta (a : K) : K := a + (1 - a) / 3
-
-/-- High-confidence Boolean moments used by the reduction. -/
-def GateMarginals (xs : Atoms K Ω) (E : V → V → Prop) (a : K)
-    (G : Ω → Prop) (X : Ω → V → Fin 3 → Prop) : Prop :=
-  mass xs G = a ∧
-  (∀ v c, mass xs (fun x => X x v c) = beta a) ∧
-  (∀ v c, mass xs (fun x => G x ∧ X x v c) = a) ∧
-  (∀ v c d, c ≠ d → mass xs (fun x => X x v c ∧ X x v d) = a) ∧
-  (∀ u v, E u v → ∀ c, mass xs (fun x => X x u c ∧ X x v c) = a)
 
 theorem fin3_cases (c : Fin 3) : c = 0 ∨ c = 1 ∨ c = 2 := by
   by_cases h0 : c = 0
@@ -113,15 +97,6 @@ theorem gate_marginals_colorable (xs : Atoms K Ω) (hp : Probability xs)
   intro u v huv he
   exact hYE u v huv (color u) b hb hw ⟨hcolor u, he ▸ hcolor v⟩
 
-def gateState (r : Fin 4) : Prop := r = 0
-
-/-- The all-ones outcome followed by the three cyclic colorings. -/
-def fourAtoms (a : K) : Atoms K (Fin 4) :=
-  [(a,⟨0,by decide⟩),((1-a)/3,⟨1,by decide⟩),((1-a)/3,⟨2,by decide⟩),((1-a)/3,⟨3,by decide⟩)]
-
-def witnessState (color : V → Fin 3) (r : Fin 4) (v : V) (c : Fin 3) : Prop :=
-  r = 0 ∨ c.val = ((color v).val + r.val - 1) % 3
-
 theorem fourAtoms_probability (a : K) (ha0 : 0 ≤ a) (ha1 : a ≤ 1) :
     Probability (fourAtoms a) := by
   constructor
@@ -134,9 +109,11 @@ theorem fourAtoms_probability (a : K) (ha0 : 0 ≤ a) (ha1 : a ≤ 1) :
     have hd := div_mul_cancel₀ (1-a) h3
     linarith
 
+omit [LinearOrder K] [IsStrictOrderedRing K] in
 theorem fourAtoms_gate (a : K) : mass (fourAtoms a) gateState = a := by
   simp [fourAtoms,mass,gateState]
 
+omit [LinearOrder K] [IsStrictOrderedRing K] in
 theorem fourAtoms_single (a : K) (color : V → Fin 3) (v : V) (c : Fin 3) :
     mass (fourAtoms a) (fun r => witnessState color r v c) = beta a := by
   have hf3 : ((3 : Fin 4) : Nat) = 3 := rfl
@@ -144,10 +121,12 @@ theorem fourAtoms_single (a : K) (color : V → Fin 3) (v : V) (c : Fin 3) :
   rcases fin3_cases c with rfl | rfl | rfl <;>
   norm_num [fourAtoms,mass,witnessState,beta,h,hf3,Fin.val_ofNat]
 
+omit [LinearOrder K] [IsStrictOrderedRing K] in
 theorem fourAtoms_gate_pair (a : K) (color : V → Fin 3) (v : V) (c : Fin 3) :
     mass (fourAtoms a) (fun r => gateState r ∧ witnessState color r v c) = a := by
   simp [fourAtoms,mass,gateState,witnessState]
 
+omit [LinearOrder K] [IsStrictOrderedRing K] in
 theorem fourAtoms_same_vertex (a : K) (color : V → Fin 3) (v : V)
     (c d : Fin 3) (hcd : c ≠ d) :
     mass (fourAtoms a) (fun r => witnessState color r v c ∧ witnessState color r v d) = a := by
@@ -167,6 +146,7 @@ theorem fourAtoms_same_vertex (a : K) (color : V → Fin 3) (v : V)
         exact ⟨Or.inl h,Or.inl h⟩
     _ = a := fourAtoms_gate a
 
+omit [LinearOrder K] [IsStrictOrderedRing K] in
 theorem fourAtoms_edge (a : K) (color : V → Fin 3) (u v : V)
     (huv : color u ≠ color v) (c : Fin 3) :
     mass (fourAtoms a) (fun r => witnessState color r u c ∧ witnessState color r v c) = a := by
@@ -193,6 +173,7 @@ theorem fourAtoms_edge (a : K) (color : V → Fin 3) (u v : V)
         exact ⟨Or.inl h,Or.inl h⟩
     _ = a := fourAtoms_gate a
 
+omit [LinearOrder K] [IsStrictOrderedRing K] in
 theorem coloring_gate_marginals (E : V → V → Prop) (a : K)
     (color : V → Fin 3) (hc : ∀ u v, E u v → color u ≠ color v) :
     GateMarginals (fourAtoms a) E a gateState (witnessState color) := by
