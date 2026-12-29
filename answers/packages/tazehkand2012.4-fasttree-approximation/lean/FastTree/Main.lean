@@ -1,12 +1,16 @@
-import FastTree.Reflective
+module
+
+public import FastTree.Small
+
+@[expose] public section
 
 namespace FastTree
 
 theorem input_distinct (n : ℕ) (x y z : Taxon n) (h : input n x y z) :
     x ≠ y ∧ x ≠ z ∧ y ≠ z := by
   rcases x with _ | (i | d) <;> rcases y with _ | (j | e) <;>
-    rcases z with _ | (k | f) <;> simp only [input] at h
-  all_goals first | contradiction | skip
+    rcases z with _ | (k | f) <;> simp [input] at h
+
   · simp
   · simp
   · refine ⟨?_, ?_, ?_⟩
@@ -58,7 +62,7 @@ theorem leaf_union (n : ℕ) (hn : 3 ≤ n) (v : Taxon n) :
     omega
   · refine ⟨anchor n, main i₀, witness d, ?_, Or.inr (Or.inr rfl)⟩
     change d.val < 2*n-0
-    simpa using d.isLt
+    simp
 
 /-- Exact optimum, achieved by the explicit caterpillar hierarchy. -/
 theorem compatible_optimum (n : ℕ) :
