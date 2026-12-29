@@ -1,0 +1,242 @@
+version: v0.4
+project:
+  name: Compatible rooted-triplet compression with bounded taxon occurrences
+  description: Compatible q-MAXRTC has an NP-complete decision problem and an APX-complete optimization problem
+    for every fixed q ≥ 2. Hardness persists with a height-two consistency witness and a taxon occurrence
+    bound depending only on q. For q = 2 or 3 at most five occurrences per taxon suffice.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - cs.CC
+  - q-bio.PE
+  msc2020:
+  - 68Q25
+  - 05C05
+  - 92D15
+sources:
+- title: Compatible rooted-triplet compression with bounded taxon occurrences
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.tex
+  relationship: other
+  note: Lean verifies the finite hierarchy model, tagged triplets, upper bounds for arbitrary trees, cut constructions,
+    optimal scores and palette block inequalities. The graph interpretation of block indices, degree and size
+    estimates, classical complexity results and approximation class implications are in the paper.
+- title: Building a small and informative phylogenetic supertree
+  authors:
+  - Jesper Jansson
+  - Konstantinos Mampentzidis
+  - T. P. Sandhya
+  id: doi:10.1016/j.ic.2023.105082
+  type: article
+  location: Information and Computation 294 (2023), 105082, Section 6
+  relationship: background
+  note: Section 6 asks about compatible input. Section 3 gives the constant approximation for general input.
+  author_endorsement: not-contacted
+- title: Some APX-completeness results for cubic graphs
+  authors:
+  - Paola Alimonti
+  - Viggo Kann
+  id: doi:10.1016/S0304-3975(98)00158-3
+  type: article
+  location: Theoretical Computer Science 237 (2000), 123-134
+  relationship: background
+  note: MAXCUT is APX-complete on cubic graphs.
+  author_endorsement: not-contacted
+- title: On the hardness of approximating Max k-Cut and its dual
+  authors:
+  - Viggo Kann
+  - Sanjeev Khanna
+  - Jens Lagergren
+  - Alessandro Panconesi
+  type: article
+  location: Chicago Journal of Theoretical Computer Science 1997, Article 2
+  relationship: background
+  note: Approximation hardness for fixed palettes.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: The output has exactly q internal vertices, including the root. The triplets form a set. The private-pair
+    construction permits arbitrary outgroup choices within the opposite pair. Compatibility allows sparse
+    inputs, so the complete triplet set of a binary tree remains a separate case.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  question_status: Claimed
+  result_status: Claimed
+  compiled: true
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+automation:
+  methods:
+  - method: agent
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lean and Mathlib, declaration axiom audit, Comparator and independent tests.
+    prompting_notes: Check all legal output trees, pair ancestor extraction, outgroup selection, guard edges
+      and palette decoding.
+  notes: Challenge imports shared definitions. Solution imports the proof library.
+fidelity:
+  divergences: Lean verifies the finite hierarchy model, tagged triplets, upper bounds for arbitrary trees,
+    cut constructions, optimal scores and palette block inequalities. The graph interpretation of block indices,
+    degree and size estimates, classical complexity results and approximation class implications are in the
+    paper.
+review:
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: The library and Solution pass a declaration axiom audit and comparator replay. Independent child
+    paths and graph edges test the reductions.
+alignment:
+  namespace: CompatibleCutsChallenge
+  verification_status: Lean verified
+  statements:
+  - source: prop:input
+    lean: CompatibleCutsChallenge.inputTriplets_card
+    module: CompatibleCuts.Solution
+    status: formalized
+  - source: prop:input
+    lean: CompatibleCutsChallenge.inputScore_eq_score
+    module: CompatibleCuts.Solution
+    status: formalized
+  - source: prop:input
+    lean: CompatibleCutsChallenge.compatible_input
+    module: CompatibleCuts.Solution
+    status: formalized
+  - source: prop:input
+    lean: CompatibleCutsChallenge.occurrences_exact
+    module: CompatibleCuts.Solution
+    status: formalized
+  - source: prop:input
+    lean: CompatibleCutsChallenge.bounded_occurrences
+    module: CompatibleCuts.Solution
+    status: formalized
+  - source: lem:colors
+    lean: CompatibleCutsChallenge.exists_surjective_refinement
+    module: CompatibleCuts.Solution
+    status: formalized
+  - source: lem:two
+    lean: CompatibleCutsChallenge.two_node_extract
+    module: CompatibleCuts.Solution
+    status: formalized
+  - source: lem:two
+    lean: CompatibleCutsChallenge.two_node_construct
+    module: CompatibleCuts.Solution
+    status: formalized
+  - source: lem:many
+    lean: CompatibleCutsChallenge.many_node_extract
+    module: CompatibleCuts.Solution
+    status: formalized
+  - source: lem:many
+    lean: CompatibleCutsChallenge.many_node_construct
+    module: CompatibleCuts.Solution
+    status: formalized
+  - source: thm:main
+    lean: CompatibleCutsChallenge.two_node_threshold
+    module: CompatibleCuts.Solution
+    status: formalized
+  - source: thm:main
+    lean: CompatibleCutsChallenge.many_node_threshold
+    module: CompatibleCuts.Solution
+    status: formalized
+  - source: thm:main
+    lean: CompatibleCutsChallenge.one_node_optimum
+    module: CompatibleCuts.Solution
+    status: formalized
+  - source: thm:main
+    lean: CompatibleCutsChallenge.two_node_optimum
+    module: CompatibleCuts.Solution
+    status: formalized
+  - source: thm:main
+    lean: CompatibleCutsChallenge.many_node_optimum
+    module: CompatibleCuts.Solution
+    status: formalized
+  - source: lem:lca
+    lean: CompatibleCutsChallenge.pair_minimum_exists
+    module: CompatibleCuts.Solution
+    status: formalized
+  - source: lem:lca
+    lean: CompatibleCutsChallenge.displayed_pair_separates
+    module: CompatibleCuts.Solution
+    status: formalized
+  - source: lem:tags
+    lean: CompatibleCutsChallenge.destination_card
+    module: CompatibleCuts.Solution
+    status: formalized
+  - source: lem:tags
+    lean: CompatibleCutsChallenge.tag_load
+    module: CompatibleCuts.Solution
+    status: formalized
+  - source: lem:tags
+    lean: CompatibleCutsChallenge.balanced_tags
+    module: CompatibleCuts.Solution
+    status: formalized
+  - source: lem:ports
+    lean: CompatibleCutsChallenge.tag_separates
+    module: CompatibleCuts.Solution
+    status: formalized
+  - source: lem:ports
+    lean: CompatibleCutsChallenge.tags_on_blocks
+    module: CompatibleCuts.Solution
+    status: formalized
+  - source: lem:ports
+    lean: CompatibleCutsChallenge.tag_blocks_score
+    module: CompatibleCuts.Solution
+    status: formalized
+  - source: lem:ports
+    lean: CompatibleCutsChallenge.tagged_compatible
+    module: CompatibleCuts.Solution
+    status: formalized
+  - source: thm:balanced
+    lean: CompatibleCutsChallenge.tagged_two_extract
+    module: CompatibleCuts.Solution
+    status: formalized
+  - source: thm:balanced
+    lean: CompatibleCutsChallenge.tagged_many_extract
+    module: CompatibleCuts.Solution
+    status: formalized
+  - source: thm:balanced
+    lean: CompatibleCutsChallenge.tagged_two_optimum
+    module: CompatibleCuts.Solution
+    status: formalized
+  - source: thm:balanced
+    lean: CompatibleCutsChallenge.tagged_many_optimum
+    module: CompatibleCuts.Solution
+    status: formalized
+  - source: lem:palette
+    lean: CompatibleCutsChallenge.palette_decode
+    module: CompatibleCuts.Solution
+    status: formalized
+  - source: lem:palette
+    lean: CompatibleCutsChallenge.edge_upper
+    module: CompatibleCuts.Solution
+    status: formalized
+  - source: lem:palette
+    lean: CompatibleCutsChallenge.edge_paint
+    module: CompatibleCuts.Solution
+    status: formalized
+  - source: thm:bounded
+    lean: CompatibleCutsChallenge.palette_extract
+    module: CompatibleCuts.Solution
+    status: formalized
+  - source: thm:bounded
+    lean: CompatibleCutsChallenge.palette_construct
+    module: CompatibleCuts.Solution
+    status: formalized
+  - source: thm:bounded
+    lean: CompatibleCutsChallenge.palette_optimum
+    module: CompatibleCuts.Solution
+    status: formalized
+  - source: lem:ports
+    lean: CompatibleCutsChallenge.tagged_inputs
+    module: CompatibleCuts.Solution
+    status: formalized
+  coverage: Compatible q-MAXRTC has an NP-complete decision problem and an APX-complete optimization problem
+    for every fixed q ≥ 2. Hardness persists with a height-two consistency witness and a taxon occurrence
+    bound depending only on q. For q = 2 or 3 at most five occurrences per taxon suffice.
+acknowledgements: Lean 4 and Mathlib

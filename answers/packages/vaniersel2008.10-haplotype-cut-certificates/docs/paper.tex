@@ -1,0 +1,653 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=27mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[hidelinks]{hyperref}
+\lefthyphenmin=3
+\righthyphenmin=3
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\sha}{LB_{\rm sha}}
+\newcommand{\xor}{\mathbin{\oplus}}
+\title{Small cuts in haplotyping and exact perfect phylogeny inference with two heterozygotes per site}
+\author{The-Anh Vu-Le}
+\date{Research draft}
+\begin{document}
+\maketitle
+\begin{abstract}
+A set of $n>0$ distinct nontrivial genotypes with at most $\ell$
+heterozygotes per site requires at least $\lceil 2n/(\ell+1)\rceil+1$
+haplotypes. We derive this unrestricted form of $\sha$ from the coordinate
+cuts of a resolution graph. A greedy algorithm for ordinary parsimony
+haplotyping achieves a strict factor $3\ell/4+1$, including trivial rows
+when $\ell\ge2$. For minimum perfect phylogeny haplotyping with
+$\ell=2$ we give an exact polynomial algorithm. Removing a column
+with a single ambiguous row and constant entries elsewhere transfers the
+objective to endpoint demands on a smaller instance. The remaining
+unordered pairs are forced by missing binary patterns and parity.
+Small cuts then permit exact minimization by eliminating vertices of
+degree at most two. Lean proves the finite inequalities and the correctness
+of the executable algorithms, including rejection of infeasible instances.
+\end{abstract}
+
+\section{Model and questions}
+At a biallelic site a genotype entry $0$ or $1$ specifies that allele on
+both chromosomes. The entry $2$ specifies one of each. Thus a pair of
+binary haplotypes $u,v$ resolves the ternary row $g$ if their coordinatewise
+blend is $g$. At sites where they agree the blend takes the common bit,
+and elsewhere it takes the value $2$. A row is \emph{nontrivial} if
+some entry is $2$. A trivial row requires just its binary haplotype,
+used twice. A set resolves a genotype matrix if it contains a resolving
+pair for every row. Removing duplicate rows preserves all resolving sets.
+
+Parsimony haplotyping (PH) minimizes the number of distinct haplotypes.
+Minimum perfect phylogeny haplotyping (MPPH) imposes the unrooted binary
+four-gamete condition of van Iersel, Keijsper, Kelk and Stougie
+\cite[p.~302]{shorelines}. For every two columns of the haplotype matrix,
+at least one of $00,01,10,11$ must be missing. We call such a family
+\emph{perfect}. This condition is hereditary under deletion of haplotypes.
+No ancestral haplotype is prescribed. The notation $(*,\ell)$ leaves
+the row length and the number of ambiguous entries per row unrestricted
+and bounds the number of $2$s in each column by $\ell$.
+
+The question preceding Lemma~8 of \cite[p.~308]{shorelines} asks if
+the clique bound of their Lemma~7 extends to arbitrary compatibility
+graphs. Their conclusion asks for improved approximations and polynomial
+approximation schemes when $\ell=2$. We prove the general bound, give
+a strict $5/2$ guarantee for PH$(*,2)$, and solve MPPH$(*,2)$ exactly.
+The exact algorithm in particular gives an approximation scheme for MPPH.
+The existence of a PH$(*,2)$ approximation scheme remains open here.
+
+\paragraph{Prior work.}
+The general lower bound follows from Mader's density theorem
+\cite{mader,jackson}. A simple graph with $q$ vertices and more than
+$k(q-1)/2$ edges has a pair of vertices joined by $k$ edge-disjoint paths.
+The application uses $k=\ell+1$ and the site cuts below.
+We give a self-contained proof using finite binary linear algebra.
+Jackson and Sokal \cite{jackson} discuss the relation to cut bases
+and the trees of Gomory and Hu \cite{gomoryhu}.
+
+The source paper \cite[Theorem~6]{shorelines} solves MPPH$(*,2)$ for
+a clique compatibility graph. Cicalese and Milani\v c \cite{cm} and
+Keijsper and Oosterwijk \cite{ko} study PH$(*,2)$ under restrictions on
+the compatibility graph. Parity methods and fast algorithms for perfect
+phylogeny \emph{feasibility} are classical \cite{bafna,ding}. A related
+catalogue draft \cite{private} proves phase uniqueness in the absence of
+singly heterozygous sites. The algorithm here removes only sites whose fixed
+entries are constant, keeps the cost of the lost endpoints, and allows
+singly heterozygous sites with both fixed alleles in the remaining instance.
+
+\section{The lower bound}
+Write $V$ for a finite vertex set, $q=|V|$ and $d(c)$ for the number
+of edges crossing a cut with indicator $c:V\to\F$. The functions
+$c$ and $1+c$ describe the same cut. Call a cut \emph{small} if $d(c)\le\ell$.
+
+\begin{lemma}[Small separating cuts]\label{lem:basis}
+If small cuts separate every two distinct vertices, their indicators
+span $\F^V$. For $q>0$ there is a family $C$ of at most $q-1$ small
+cuts such that $C\cup\{1\}$ spans $\F^V$.
+\end{lemma}
+\begin{proof}
+Let $W$ be the span of all small cuts. It contains the constant one.
+For two small cuts $s,t$, submodularity gives
+\[
+ d(st)+d(s+t+st)\le d(s)+d(t)\le 2\ell .
+\]
+The left side counts crossings of the intersection and union. The
+inequality follows edge by edge, since counting crossings of the original
+sets gives two extra crossings for an edge joining their exclusive parts
+and equality otherwise. At least one of the intersection or union is small.
+In either case $st\in W$, using $st=s+t+(s+t+st)$ if the union is small.
+Bilinearity makes $W$ closed under products.
+
+For fixed $v$, choose for every $w\ne v$ a small cut taking values
+$1$ at $v$ and $0$ at $w$, complementing when needed. Their product is
+the indicator of $v$. These indicators span the full function space.
+For $q>0$ extend the constant one to a basis using small cuts. Omitting
+that constant leaves $q-1$ indicators.
+\end{proof}
+
+\begin{lemma}[Incidence certificate]\label{lem:density}
+Let $E$ be a set of distinct unordered pairs of different vertices.
+If $C\cup\{1\}$ spans $\F^V$, then
+\[
+  2|E|\le \sum_{c\in C} d(c)+|C|.
+\]
+If $|C|\le q-1$ and its cuts are small, then
+$2|E|\le(\ell+1)(q-1)$.
+\end{lemma}
+\begin{proof}
+Each edge $uv$ defines the linear functional $c\mapsto c(u)+c(v)$.
+It vanishes on the constant one and takes value one on the indicator of
+$u$. Its restriction to $C$ is therefore nonzero. Two edges inducing
+the same restriction give equal functionals. Testing the vertex
+indicators recovers the endpoints, so the edges coincide.
+At most $|C|$ restrictions have weight one. All others have weight
+at least two. Sum their weights by cuts to obtain the first inequality.
+Bounding each summand by $\ell$ gives the second.
+\end{proof}
+
+\begin{theorem}[General haplotype bound]\label{thm:main}
+If $n>0$ distinct nontrivial genotypes have at most $\ell$
+heterozygous entries per column, every resolving set of $q$ haplotypes
+satisfies
+\[
+ 2n\le(\ell+1)(q-1),\qquad
+ q\ge\sha(n,\ell)=\left\lceil\frac{2n}{\ell+1}\right\rceil+1.
+\]
+\end{theorem}
+\begin{proof}
+Take one resolving pair per row as the edges of a graph on the
+haplotypes. Nontriviality excludes loops. The blend is symmetric and
+unique, so distinct rows exclude parallel edges. Each coordinate
+partitions the vertices by their allele at that site. An edge crosses
+that cut exactly when the genotype entry is $2$, giving cut size at
+most $\ell$. Distinct haplotypes differ at some coordinate, so these cuts
+separate all vertices. Apply Lemmas~\ref{lem:basis} and~\ref{lem:density}.
+\end{proof}
+
+The coordinate cuts themselves need not form the spanning family.
+The span argument uses \emph{all} cuts of capacity at most $\ell$.
+To see the importance of counting only nontrivial rows, a single
+binary row has optimum one. In a mixed instance the bound applies to
+the subfamily of distinct nontrivial rows.
+
+\begin{corollary}[Used haplotypes]\label{cor:approx}
+On the inputs of Theorem~\ref{thm:main}, if every output haplotype
+occurs in a selected pair, the output size $q$ satisfies
+$q<(\ell+1)r$ for every competing resolution of size $r$.
+\end{corollary}
+\begin{proof}
+Each row uses at most two endpoints. Theorem~\ref{thm:main} applied
+to the competitor gives $q\le 2n\le(\ell+1)(r-1)$.
+\end{proof}
+
+The comparison holds for PH and for feasible MPPH outputs.
+For $\ell>1$ the factor is smaller than
+$\ell(\ell+3)/(\ell+1)$ in \cite[Corollary~1]{shorelines}.
+
+\begin{example}[Sharpness and a nonclique input]\label{ex:sharp}
+The rows $2000,0200,2200,0020,0002,0022$ have PH optimum five.
+The square $02,12,20,21$ has PH optimum four and its compatibility
+graph is not a clique.
+\end{example}
+\begin{proof}
+Take the triangle on $0000,1000,0100$ and the triangle on
+$0000,0010,0001$. Their edges give the indicated rows. For the
+square take the four binary vectors of length two, with edges joining
+vectors differing at one coordinate. The rows $02,12$ require
+opposite first bits, excluding any shared haplotype. In each example
+$\ell=2$ and Theorem~\ref{thm:main} gives the displayed optimum.
+\end{proof}
+
+\section{Ordinary parsimony with mixed rows}
+
+\begin{lemma}[Shared endpoints]\label{lem:sharing}
+Rows $g,f$ can share a resolving haplotype if and only if at each site
+$j$ one has $g_j=2$, $f_j=2$, or $g_j=f_j$.
+\end{lemma}
+\begin{proof}
+A shared endpoint must carry each fixed allele, so opposite fixed
+alleles are impossible. Conversely, choose a bit equal to one precisely
+where at least one row has fixed entry one. Wherever a row is fixed,
+this choice agrees with it. Complementing the chosen vector on that
+row's heterozygous sites gives its mate.
+\end{proof}
+
+A matching certificate partitions the row indices into $p$ pairs and
+$u$ unmatched indices. In each pair the rows use a shared endpoint.
+Every output haplotype occurs in the selected resolutions, and the
+unmatched rows are pairwise incompatible. This is the maximal matching
+construction of \cite[Algorithm PHntM]{shorelines}.
+
+\begin{theorem}[Matching comparison]\label{thm:matching}
+Under the hypotheses of Theorem~\ref{thm:main}, suppose an output
+resolution of size $q$ carries a matching certificate. For every
+competing resolution of size $r$ one has $4q<(3\ell+4)r$.
+\end{theorem}
+\begin{proof}
+A paired block uses at most three endpoints and a single row at most two,
+so $q\le3p+2u$. Each unmatched row needs different endpoints and
+incompatibility prevents sharing between these rows, hence $2u\le r$.
+Use $2p+u=n$ and Theorem~\ref{thm:main} to obtain
+\[
+  4q\le6n+2u\le3(\ell+1)(r-1)+r<(3\ell+4)r.
+\]
+\end{proof}
+
+Order the row indices. Repeatedly take the least remaining row and its
+least compatible remaining partner if one exists. Resolve a pair by
+the common endpoint in Lemma~\ref{lem:sharing} and the respective mates.
+If the row has no partner, record it as unmatched and use the same
+construction on the row paired with itself. Insert all selected
+haplotypes into a set. Delete the processed indices.
+
+\begin{theorem}[Greedy pairing]\label{thm:greedy}
+On every finite family of $n$ rows, the algorithm terminates and returns
+a resolving set of size $q$, pair count $p$ and an unmatched set of size
+$u$ with pairwise incompatible rows. It satisfies
+$2p+u=n$ and $q+p\le 2n$. For distinct nontrivial rows with column
+bound $\ell$ and a competing resolution of size $r>0$ it gives
+$4q<(3\ell+4)r$.
+\end{theorem}
+\begin{proof}
+Induct on the number of remaining indices, starting with the empty
+output for the empty family. Each step decreases this number.
+Lemma~\ref{lem:sharing} verifies both the test and the selected pairs.
+A paired step inserts at most three haplotypes and increments $p$.
+An unmatched step inserts at most two, increments $u$, and the removed
+row is incompatible with every remaining row. This proves the
+invariants. Apply the disjointness argument in
+Theorem~\ref{thm:matching}, then Theorem~\ref{thm:main} and the
+same arithmetic.
+\end{proof}
+
+For mixed inputs take the set $T$ of haplotypes forced by trivial rows,
+and let $t=|T|$. For each nontrivial row that can be resolved with a
+member of $T$, choose such a member and insert its mate. Use greedy
+pairing only on the remaining rows $C$. Return the union of $T$,
+the inserted mates and the greedy output.
+
+\begin{theorem}[Mixed inputs]\label{thm:mixed}
+The mixed procedure resolves every finite input. Suppose its rows are
+distinct and $\ell\ge2$ bounds the number of heterozygotes in a column.
+For every resolving set of size $r>0$, the output size $q$ satisfies
+\[
+ 4q+(\ell-2)t+2(\ell+1)\le (3\ell+4)r.
+\]
+In particular $q<(3\ell/4+1)r$.
+\end{theorem}
+\begin{proof}
+The construction resolves the trivial rows and the rows using $T$.
+Theorem~\ref{thm:greedy} covers the remainder. Let $n$ count nontrivial
+rows, $c=|C|$, and $p,u$ be the pair and unmatched counts on $C$.
+A competing resolution contains $T$, and its other $s=r-t$ haplotypes
+must resolve $C$, since no member of $T$ is usable there.
+Theorem~\ref{thm:main} on all nontrivial rows and on $C$ gives
+\[
+   2n\le(\ell+1)(r-1),\qquad 2c\le(\ell+1)s.
+\]
+The empty subfamilies satisfy these inequalities directly. The
+incompatibility argument of Theorem~\ref{thm:matching} gives $2u\le s$.
+The greedy part uses at most $2c-p$ haplotypes with $2p+u=c$. Thus
+\begin{align*}
+ 4q&\le 4t+4(n-c)+4(2c-p)=4t+4n+2c+2u\\
+   &\le 4t+2(\ell+1)(r-1)+(\ell+2)(r-t)\\
+   &=(3\ell+4)r-(\ell-2)t-2(\ell+1).
+\end{align*}
+\end{proof}
+
+For $N$ tabulated rows and $m$ sites, direct scans for duplicates,
+compatible partners and forced haplotypes take $O(N^2(m+1))$ elementary
+operations. The bounds in \cite[Theorems~7 and~8]{shorelines} are
+$3\ell/4+7/4-3/(2(\ell+1))$ for nontrivial rows and
+$3\ell/2+1/2$ for mixed rows. Both exceed $3\ell/4+1$ for $\ell\ge2$.
+
+\section{Perfect families with endpoint demands}
+Use a set $S$ of genotype rows. A plan consists of a perfect pool $P$
+and a paid set $H$. For every $g\in S$, there must exist an ordered
+resolving pair $(u,v)$ in $P$ with $u\in H$. If the demand $d(g)$ is
+\emph{full}, require $v\in H$ as well. Otherwise call the demand
+\emph{single}. Order permits choosing either endpoint for a single demand.
+The cost is $|H|$. In particular, unpaid endpoints still participate in
+the four-gamete test. Write $A(S,d,p)$ for the existence of a plan of
+cost at most the nonnegative integer $p$.
+
+\begin{lemma}[Full demands]\label{lem:demand}
+With all demands full, $A(S,d,p)$ holds exactly when there is a perfect
+resolution of size at most $p$.
+\end{lemma}
+\begin{proof}
+Use a perfect resolution as both pool and paid set. In the other
+direction $P\cap H$ contains every selected pair and inherits perfection.
+\end{proof}
+
+Call column $i$ \emph{pendant} if it has exactly one ambiguous row $g$
+and all other rows have the same fixed allele $c$ there. Either bit works
+in the absence of other rows. Project by resetting site $i$ to $c$,
+keeping the column for indexing. Write $f$ for the projection of $g$
+and $T=S\setminus\{g\}$. Set
+\[
+ S'=T\cup\{f\},\qquad
+ d'(x)\text{ full}\ \Longleftrightarrow\ x\in T
+      \text{ and } d(x)\text{ full}.
+\]
+Thus, when $f$ is already present, its demand is unchanged. Set
+$\delta=1$ for full $d(g)$ and $\delta=0$ otherwise.
+
+\begin{lemma}[Pendant projection]\label{lem:strip}
+Projection preserves any column bound and strictly decreases the number
+of columns containing a $2$. The budget satisfies
+\[
+ A(S,d,p)\quad\Longleftrightarrow\quad
+ \delta\le p\ \text{ and }\ A(S',d',p-\delta).
+\]
+\end{lemma}
+\begin{proof}
+Only one ambiguous entry is reset, and collapsing duplicates cannot add
+an ambiguity. Project the entire pool. Column $i$ becomes constant and
+the other columns acquire no patterns. For full $d(g)$ discard from $H$
+all haplotypes carrying $1-c$ at $i$. At least the endpoint of $g$ on
+that side is discarded. The mate on side $c$ remains paid, and both
+endpoints for every other row were on that side. For single $d(g)$
+project all paid haplotypes. This keeps a paid endpoint of $f$ without
+increasing the cost. If $f\in T$ use its preexisting pair and demand.
+This proves the forward implication, including $\delta\le p$.
+
+Conversely choose in the projected plan a pair $(a,b)$ resolving $f$,
+with $a$ paid, taking both paid if $d'(f)$ is full. All rows of $S'$
+are fixed to $c$ at $i$, so restrict the pool to that side. Adjoin the
+copy $w$ of $b$ with bit $i$ changed to $1-c$. Then $(a,w)$ resolves
+$g$. The restriction retains all pairs for $T$, including the pair for $f$
+if $f\in T$. Pay for $w$ only if $d(g)$ is full. The cost increases by
+at most $\delta$. Away from $i$, $w$ repeats the pattern of $b$.
+In a pair of sites involving $i$, the side $1-c$ occurs on just one
+haplotype, so at least one gamete is missing. This remains true when
+$a=b$.
+\end{proof}
+
+Repeat until no column is pendant, calling the resulting matrix
+\emph{reduced}. Store the choices for expansion in reverse order.
+A singly heterozygous column whose fixed entries include both alleles
+survives this rule. The demand is essential because a private endpoint
+removed at one step need not cost anything at a later projection of the
+same row.
+
+\section{Forced phases on the reduced instance}
+Fix a pair of sites $i,j$ at which a row is ambiguous. Its endpoints
+give complementary two-bit patterns. The phase bit is zero for equal
+bits and one for different bits on an endpoint. Write $\xor$ for XOR.
+
+Define $L(i,j,r)$ to hold if there is a candidate missing gamete $(a,b)$
+such that $r=1$ exactly when $a=b$ and, for every $h\in S$,
+\[
+ h_i=a\ \Longrightarrow\ h_j=1-b,
+ \qquad
+ h_j=b\ \Longrightarrow\ h_i=1-a.
+\]
+Here equality with a bit requires a fixed genotype entry. Say $r$
+\emph{passes} at $(i,j)$ if $L(i,j,r)$ holds and the following test
+succeeds. For every row $h$ ambiguous at both sites and every $k$ with
+$h_k=2$, there are bits $s,t$ satisfying
+\[
+ L(i,k,s),\qquad L(j,k,t),\qquad s\xor t=r .
+\]
+The sites may coincide. In particular, diagonal comparisons use
+the same tests.
+
+\begin{lemma}[Parity test]\label{lem:phase}
+Every resolving pair in a perfect resolution has a passing phase
+at any two of its ambiguous sites. If the reduced input has a perfect
+resolution and column bound two, at most one phase passes there.
+\end{lemma}
+\begin{proof}
+A missing gamete $(a,b)$ forces the two implications defining $L$,
+since both chromosomes of a row fixed at $a$ must avoid $b$ at the second
+site, and symmetrically. Of the complementary pattern pairs
+$\{00,11\}$ and $\{01,10\}$, only one avoids $(a,b)$. Its disagreement
+bit is one exactly when $a=b$. Every doubly ambiguous row must use
+that same phase. In a row ambiguous also at $k$, the two disagreements
+with the bit at $k$ have XOR equal to the disagreement between $i,j$.
+This proves necessity.
+
+Suppose opposite bits both satisfy $L(i,j,\cdot)$, and let $g$
+be ambiguous at $i,j$. The candidate missing gametes for opposite
+bits agree at precisely one coordinate. Interchanging the sites if
+necessary, write them as $(a,b),(1-a,b)$. Every row fixed at $i$
+must be fixed to $1-b$ at $j$. No row can be fixed to $b$ at $j$,
+since then it would have to be fixed to opposite bits at $i$.
+Consequently every row is fixed to $1-b$ at $j$ or ambiguous at
+both sites. Reduction rules out $g$ as the only ambiguous row at $j$.
+There is a different row $f$ ambiguous at $i,j$.
+
+Distinct rows $g,f$ differ at some site $k$. They cannot be fixed to
+opposite alleles there, since together with site $i$ that would display
+all four gametes. Thus exactly one of the rows, say $g$, is ambiguous at
+$k$. For the pair $i,k$, two bits satisfying $L$ would require a second
+row ambiguous at both, by the preceding argument. Only $f$ could be
+this row, by the column bound at $i$, and $f$ is fixed at $k$.
+Hence at most one bit satisfies $L$ at $i,k$. The same holds at $j,k$.
+The test on the triangle in $g$ forces a unique XOR, precluding two
+passing bits at $i,j$.
+\end{proof}
+
+For a nontrivial row $g$, choose its least ambiguous site $i$.
+At each ambiguous $j$ take one exactly when bit one passes for $i,j$.
+At each fixed site copy the specified bit. Call the resulting haplotype
+$x_g$. For a trivial row use its own binary vector. Let $y_g$ be the mate
+obtained by complementing $x_g$ on the ambiguous sites of $g$. Put
+$e_g=\{x_g,y_g\}$ and $V=\bigcup_{g\in S}e_g$.
+
+\begin{theorem}[Canonical pairs]\label{thm:forced}
+The computed pairs resolve every row. On a reduced instance of column
+bound two, every resolving pair for $g$ in any perfect resolution is
+$\{x_g,y_g\}$ up to ordering. Perfect feasibility is equivalent to
+perfection of $V$.
+\end{theorem}
+\begin{proof}
+The blend is correct by construction. In a perfect resolution orient
+a nontrivial row's pair so that the first endpoint has zero at its
+least ambiguous site $i$. At any ambiguous $j$ its bit is the phase
+between $i$ and $j$, uniquely determined by Lemma~\ref{lem:phase}.
+This includes $i=j$, forcing zero at the reference site. The other
+endpoint must be the mate. A trivial row has its unique pair directly.
+It follows that every perfect resolution contains $V$. The four-gamete
+condition passes to subsets, and $V$ itself resolves the input.
+\end{proof}
+
+\section{Minimizing the number of paid endpoints}
+The canonical graph has vertex set $V$ and edge set $E$ consisting
+of the $e_g$ of cardinality two. Singleton sets are retained as
+constraints. We use simple undirected graphs on sets of binary vectors.
+
+\begin{lemma}[Elimination width]\label{lem:width}
+Every site cut crosses at most two edges in the canonical graph for
+column bound two. Any nonempty simple graph on binary vectors with this
+cut bound has a vertex $v$ of degree at most two. Delete $v$ and, if it
+has two neighbors, join them unless they are already adjacent. The
+remaining graph obeys the same cut bound.
+\end{lemma}
+\begin{proof}
+Each crossing canonical edge arises from a genotype ambiguous at that
+site. For a general graph as stated, distinct vertices are separated by
+the site cuts. Lemmas~\ref{lem:basis} and~\ref{lem:density} give
+$2|E|\le3(|V|-1)<3|V|$. Summing degrees gives a vertex of degree at
+most two. Its neighbor set $B$ has size at most two. If an inserted
+edge crosses a site cut, its endpoints differ there, so at least one
+deleted edge incident to $v$ crossed the cut. Thus no cut size increases.
+\end{proof}
+
+Represent a cost function on subsets $X\subseteq V$ by a multiset of
+tables. A table on scope $B$ contributes its entry indexed by $X\cap B$.
+Assume each scope is contained in $V$ and is empty, a singleton, or an
+edge. The total $F(X)$ is the sum of the contributions.
+
+\begin{lemma}[Table elimination]\label{lem:dp}
+Under the cut bound of Lemma~\ref{lem:width}, repeated low-degree
+elimination and reverse reconstruction return a subset minimizing $F$.
+Each contracted table has at most four entries.
+\end{lemma}
+\begin{proof}
+Choose $v$ by Lemma~\ref{lem:width}. Let $U$ be the sum of tables
+whose scopes contain $v$. Each such scope lies in $\{v\}\cup B$,
+where $B$ is the neighbor set. Replace those tables by one table on
+$B$, with entry at $Y\subseteq B$ equal to
+\[
+  \min\{U(Y),U(Y\cup\{v\})\}.
+\]
+There are at most $2^2$ entries. The new scope fits the filled graph.
+All other tables are independent of $v$, so the new total at $X$ is
+\[
+ F'(X)=\min\{F(X\setminus\{v\}),F(X\cup\{v\})\}.
+\]
+The cut bound persists. At the empty vertex set return the empty set,
+as every table is constant. Inductively minimize $F'$ on the smaller
+graph and choose the cheaper of the two extensions in the displayed
+identity. Its value is no larger than the value of any competitor,
+as the competitor restricts to an assignment on the smaller graph.
+\end{proof}
+
+Use one unary table of price one for selecting each vertex, with price
+zero for omitting it. For each genotype $g$ install a table on $e_g$.
+A subset of that scope is sufficient if it is nonempty and contains
+all of $e_g$ when $d(g)$ is full. Charge zero for a sufficient subset
+and $|V|+1$ otherwise.
+
+\begin{theorem}[Residual optimizer]\label{thm:residual}
+On a reduced input of column bound two, reject if $V$ fails the
+four-gamete test. Otherwise use the table minimizer as paid set and $V$
+as pool. Rejection is exact and the returned plan minimizes paid size.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:forced} makes rejection sound. When $V$ is perfect,
+paying for all of it is feasible. The scopes fit the graph of
+Lemma~\ref{lem:width}. Apply Lemma~\ref{lem:dp}. The resulting cost
+is at most $|V|$, so no penalty is paid. For each row orient the pair
+with a paid endpoint first. This gives a valid plan whose cost is the
+minimum table value. Conversely, in every valid plan the canonical pairs
+are forced. Intersecting its paid set with $V$ gives a sufficient subset
+on every scope, with total table price at most the plan's cost.
+\end{proof}
+
+\begin{theorem}[Exact MPPH]\label{thm:exact}
+For an arbitrary finite genotype set with at most two heterozygotes per
+column, the algorithm returns a minimum perfect resolution or correctly
+reports infeasibility. The same recursion solves the endpoint demand
+problem for every initial choice of demands.
+\end{theorem}
+\begin{proof}
+Induct on the number of active columns, those containing a $2$.
+If none is pendant, Theorem~\ref{thm:residual} applies. Otherwise
+Lemma~\ref{lem:strip} allows one projection. If the recursive instance is
+infeasible, any original plan would project to a contradiction. Otherwise
+let its optimal cost be $b$. To expand, search its pool for a paid $a$
+whose mate for the projected row is in the pool. Existence follows from
+validity. The lift in Lemma~\ref{lem:strip} costs at most $b+\delta$,
+while projection shows that every competitor costs at least $b+\delta$.
+This proves exactness, including the case of an empty matrix.
+Start with full demands and return the intersection of paid set and
+pool by Lemma~\ref{lem:demand}.
+\end{proof}
+
+\paragraph{Running time.}
+Consider an explicit matrix with $N$ rows and $m$ columns and use
+tabulated vectors, integer identifiers and deterministic scans to break
+ties. Put $D=N+m+1$. In at most $m$ projections, even testing every
+row, site and candidate bit by comparing against all rows costs
+$O(D^5)$ word operations in total. A projection stores the affected
+row and site, its demand and the fixed bit. Tabulating $L$ takes
+$O(D^3)$ operations. With those entries available, trying all row
+and site triples in the triangle checks takes $O(D^4)$ operations.
+Computing the pairs, deduplicating endpoints and testing perfection
+also take polynomial time by direct scans.
+
+There are at most $2N$ canonical haplotypes and at most $N$ row
+tables. Elimination runs for at most $2N$ steps. The graph uses
+$O(D^2)$ adjacency entries. A step scans the graph and the current
+tables, adds at most one edge and replaces incident tables with
+a table of at most four entries. Each table represents a sum over
+a disjoint group of original terms minimized over some variables.
+All costs are bounded by $2N+N(2N+1)$, so logarithmic word size
+suffices. Storing each intermediate system allows reconstruction by
+direct evaluation. Each projection in reverse adds at most one new
+haplotype. Searching a pool of size at most $2N+m$ for a suitable
+resolving pair takes $O(D^3)$ time per projection. Thus $O(D^5)$ word
+operations suffice for this elementary implementation. The complexity
+estimate is for tabulated data and does not prescribe the running time
+of a particular proof assistant's evaluator.
+
+\paragraph{A cycle of single demands.}
+For $k\ge3$ label the first $k$ columns cyclically. Row $i$ has a $2$
+at sites $i,i+1$ and a private site $k+i$, with zeros elsewhere.
+Removing the private sites costs $k$ and leaves a cycle of single
+demands between the unit vectors. Indeed these vectors form a perfect
+resolution of the reduced input, so Theorem~\ref{thm:forced} applies.
+Each vertex covers at most two edges and alternating vertices suffice,
+with one extra vertex when $k$ is odd. The optimum is therefore
+$k+\lceil k/2\rceil$. This family exercises projections, fill edges
+and reconstruction with both cycle parities.
+
+\section{Formalization and checks}
+Lean represents haplotypes by Boolean functions and input rows by
+functions with values in \texttt{Fin 3}. The lower bound is the integral
+inequality. The approximation statements compare actual resolutions,
+so the ceiling and optimum formulations follow by integer arithmetic.
+The MPPH objective uses the four-gamete characterization directly.
+The implementation stores table entries at all subsets of a scope,
+uses a recursive solver with fuel equal to the number of active columns,
+and accepts arbitrary selectors from nonempty finite sets.
+Theorem~\ref{thm:exact} concerns the returned haplotypes, including
+perfection, coverage and comparison with every feasible budget. Complexity
+estimates, the equivalence with an explicit tree representation and the
+illustrative cycle formula are outside the Lean statements.
+
+The declaration map in \texttt{docs/FORMALIZATION.md} links the numbered
+results to the source and the independent proof targets. The finite
+checks compare outputs of the Lean algorithms with enumeration of binary
+families and independent enumeration of resolving pairs. They include
+trivial rows, column collisions under projection, incompatible instances
+and cycles. A separate certificate checker tests the rank and capacities
+of supplied cuts and the endpoint and matching conditions.
+The package README gives commands for these checks and for kernel replay.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{shorelines}
+L. van Iersel, J. Keijsper, S. Kelk and L. Stougie.
+\href{https://doi.org/10.1109/TCBB.2007.70232}{Shorelines of islands of
+tractability: algorithms for parsimony and minimum perfect phylogeny
+haplotyping problems}. \emph{IEEE/ACM Transactions on Computational
+Biology and Bioinformatics} 5 (2008), 301--312.
+\href{https://pure.tue.nl/ws/files/2364804/625103.pdf}{Author report}.
+
+\bibitem{mader}
+W. Mader. \href{https://doi.org/10.1007/BF01187240}{Ein Extremalproblem
+des Zusammenhangs von Graphen}. \emph{Mathematische Zeitschrift} 131
+(1973), 223--231.
+
+\bibitem{jackson}
+B. Jackson and A. D. Sokal.
+\href{https://doi.org/10.37236/371}{Maxmaxflow and counting subgraphs}.
+\emph{Electronic Journal of Combinatorics} 17 (2010), R99.
+\href{https://arxiv.org/abs/math/0703585}{Corrected text}.
+
+\bibitem{gomoryhu}
+R. E. Gomory and T. C. Hu.
+\href{https://doi.org/10.1137/0109047}{Multi-terminal network flows}.
+\emph{Journal of the Society for Industrial and Applied Mathematics}
+9 (1961), 551--570.
+
+\bibitem{cm}
+F. Cicalese and M. Milani\v c.
+\href{https://noah.nrw/ubbihs/download/pdf/5122895}{On parsimony
+haplotyping}. Bielefeld report, Theorem~2.
+
+\bibitem{ko}
+J. Keijsper and T. Oosterwijk.
+\href{https://doi.org/10.1109/TCBB.2014.2352031}{Tractable cases of
+$(*,2)$-bounded parsimony haplotyping}. \emph{IEEE/ACM Transactions on
+Computational Biology and Bioinformatics} 12 (2015), 234--247.
+
+\bibitem{bafna}
+V. Bafna, D. Gusfield, G. Lancia and S. Yooseph.
+\href{https://csiflabs.cs.ucdavis.edu/~gusfield/pp.pdf}{Haplotyping as
+perfect phylogeny: a direct approach}. UC Davis report CSE-2002-21.
+
+\bibitem{ding}
+Z. Ding, V. Filkov and D. Gusfield.
+\href{https://doi.org/10.1089/cmb.2006.13.522}{A linear-time algorithm
+for the perfect phylogeny haplotyping (PPH) problem}.
+\emph{Journal of Computational Biology} 13 (2006).
+
+\bibitem{private}
+T.-A. Vu-Le.
+\href{https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/vaniersel2008.3-private-site-phasing}{Exact perfect phylogeny haplotyping with few singly heterozygous sites}.
+Catalogue research draft.
+\end{thebibliography}
+\end{document}

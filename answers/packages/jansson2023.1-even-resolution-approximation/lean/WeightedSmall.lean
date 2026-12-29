@@ -1,0 +1,1 @@
+import WeightedSmall.Hierarchy

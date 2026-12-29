@@ -1,0 +1,30 @@
+module
+
+public import CladeTriplets.Arithmetic
+public import CladeTriplets.Batch
+public import CladeTriplets.BatchDefs
+public import CladeTriplets.Boxes
+public import CladeTriplets.Cells
+public import CladeTriplets.Comb
+public import CladeTriplets.Covers
+public import CladeTriplets.Defs
+public import CladeTriplets.Dense
+public import CladeTriplets.Estimate
+public import CladeTriplets.FanDefs
+public import CladeTriplets.Intervals
+public import CladeTriplets.Inversions
+public import CladeTriplets.Moments
+public import CladeTriplets.Overlay
+public import CladeTriplets.Paths
+public import CladeTriplets.Patterns
+public import CladeTriplets.Profile
+public import CladeTriplets.Readout
+public import CladeTriplets.Results
+public import CladeTriplets.Reverse
+public import CladeTriplets.Sort
+public import CladeTriplets.Sparse
+public import CladeTriplets.Stops
+public import CladeTriplets.Sweep
+public import CladeTriplets.Telescoping
+public import CladeTriplets.Vote
+public import CladeTriplets.Work

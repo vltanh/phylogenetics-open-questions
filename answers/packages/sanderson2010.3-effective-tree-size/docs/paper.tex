@@ -1,0 +1,108 @@
+\documentclass[10pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{The complexity of effective tree size under incomplete taxon coverage}
+\author{The-Anh Vu-Le}
+\date{November 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Sanderson, McMahon and Steel asked how large a subset of taxa can be when its coverage guarantees a unique unrooted tree. We show that computing or approximating this effective tree size is hard even when every locus contains exactly four taxa and every taxon pair occurs together. For every nonempty graph $G$ we construct a coverage pattern whose effective size is exactly $\omega(G)+3$, where $\omega(G)$ is the clique number. For subsets of size at least five, decisiveness is equivalent to the retained original taxa forming a clique. All largest decisive subsets are obtained from maximum cliques when $\omega(G)\ge2$. The construction also encodes the graph in polynomially many quartet queries. It yields a recognizable subclass on which the decision problem is NP-complete, and transfers the $N^{1-\epsilon}$ approximation lower bound to effective tree size in terms of the number $N$ of taxa.
+\end{abstract}
+
+\section{Taxon coverage and effective tree size}
+Differences in taxon coverage across genomic loci can leave a supertree unresolved even when each locus tree is known exactly. A coverage pattern is \emph{decisive} on a taxon set $S$ when the restrictions to the sampled subsets determine every unrooted binary tree on $S$. Sanderson, McMahon and Steel introduced the effective-tree-size question in their study of missing taxon coverage \cite{sms}. It asks for the largest $S$ on which the inherited coverage is decisive. Unlike a question about one designated tree, it asks for a guarantee that is uniform over all branching topologies.
+
+Steel and Sanderson gave the four-way partition characterization \cite{ss}. The coverage on $S$ is decisive if every partition of $S$ into four nonempty blocks has a transversal appearing together in some locus. Thus the combinatorial input can be represented by a four-uniform hypergraph whose edges are the observed four-taxon sets. For a subset $S$ it suffices to retain the edges contained in $S$. An obstruction is a surjective four-colouring without a rainbow edge. Parvini, Braught and Fern\'andez-Baca used this representation to prove that checking decisiveness of a fixed set is coNP-complete, and developed algorithms for particular coverage regimes \cite{pbf}. Fischer and Pott explored efficiently recognizable sufficient conditions and refined quantitative bounds for decisive collections \cite{fp}. These results address whether a prescribed set is decisive, and how much coverage suffices on that set. Here we allow the set itself to be selected.
+
+A pairwise complete collection samples every distinct taxon pair at least once. Such a condition removes the simplest obstruction, a pair that never co-occurs. The reduction below shows that coverage at that level can coexist with very hard selection problems. The reduction concerns exact locus coverage, without uncertainty about the locus trees or the sampled taxa.
+
+\section{A coverage construction that retains the clique number}
+Let $G=(V,E)$ be a nonempty finite simple graph. Take the disjoint union
+\[
+                         X=V\sqcup\{a,b,c\}.
+\]
+The added taxa $a,b,c$ are called anchors. Two distinct taxa are compatible if either is an anchor or if they form an edge of $G$. A four-set is covered if all its pairs are compatible, or if it has the form $\{x,y,a,b\}$ for distinct $x,y\in V$. The latter rule is applied to every pair and supplies the missing co-occurrences. Denote the collection by $\mathcal L_G$. Every locus contains exactly four taxa. Write $e(\mathcal L_G)$ for the effective tree size, and $\omega(G)$ for the maximum cardinality of a clique in $G$.
+
+\begin{theorem}\label{thm:main}
+Every pair of distinct taxa in $X$ occurs in a locus of $\mathcal L_G$. If $S\subseteq X$ has at least five taxa, then $S$ is decisive exactly when $S\cap V$ is a clique of $G$. In particular,
+\[
+                             e(\mathcal L_G)=\omega(G)+3.
+\]
+If $\omega(G)\ge2$, the largest decisive subsets are precisely $C\sqcup\{a,b,c\}$ for maximum cliques $C$ of $G$. At size four a set is decisive exactly when it is itself covered.
+\end{theorem}
+
+\begin{proof}
+For a pair in $V$ use the corresponding locus with anchors $a,b$. For a mixed pair use the locus consisting of its original vertex and all three anchors. The same construction with any vertex witnesses a pair of anchors.
+
+If $S\cap V$ is a clique, all four-sets in $S$ are covered. Every four-way partition of $S$ has a transversal, so $S$ is decisive. This argument also applies to subsets smaller than five.
+
+Now let $S$ contain a nonedge $xy$, and let $|S|\ge5$. Choose
+\[
+                         z\in S\setminus\{x,y,a,b\}.
+\]
+The four blocks are the singletons $\{x\},\{y\},\{z\}$ and the remaining vertices. The remaining block is nonempty. Every transversal contains the nonedge $xy$, and therefore fails pairwise compatibility. Every exceptional locus contains both $a$ and $b$. If either anchor is absent from $S$ such a locus cannot occur. If both are present they lie together in the last block, so an exceptional locus cannot be a transversal either. This proves nondecisiveness.
+
+Extending a maximum clique by all the anchors gives a decisive set of size $\omega(G)+3$. A decisive set of size at least five contains at most $\omega(G)$ original vertices, and all smaller sets have size at most four. Since $G$ is nonempty, four is at most $\omega(G)+3$. Equality at size at least five requires exactly $\omega(G)$ original vertices and all three anchors. Finally a four-set has partitions into four singleton blocks, for which its only possible transversal is itself.
+\end{proof}
+
+\begin{theorem}\label{thm:read}
+For distinct $x,y\in V$, the quartet $\{x,y,b,c\}$ is covered exactly when $xy\in E$. From any decisive subset $S$, one can recover a clique $C$ with
+\[
+                         |S|\le |C|+3\qquad\text{and}\qquad |S|\le4|C|.
+\]
+For $|S|\ge5$ take $C=S\cap V$. In the remaining cases take any singleton.
+\end{theorem}
+
+\begin{proof}
+The quartet for the edge query lacks $a$, so only the pairwise rule applies. In that rule the only pair that can fail is $xy$. For the recovery bound, Theorem~\ref{thm:main} gives the clique projection when $|S|\ge5$, with at most three anchors removed. The projected clique has at least two vertices, so $|C|+3\le4|C|$. For all smaller sets a singleton satisfies both inequalities.
+\end{proof}
+
+\section{Computational consequences}
+The reduction enumerates the $\binom{|V|+3}{4}$ possible loci and tests at most six pairs per locus. It takes $O(|V|^4)$ operations with an adjacency table and an explicit list of covered quartets. For every integer $k\ge0$, $G$ has a clique of size at least $k$ exactly when $\mathcal L_G$ has a decisive subset of size at least $k+3$. Karp's NP-completeness of Clique therefore gives NP-hardness, even for pairwise complete four-taxon loci \cite{karp}.
+
+The image of the construction with specified anchors is recognizable in polynomial time. Recover the graph using Theorem~\ref{thm:read}, regenerate all covered quartets, and compare the resulting families. Membership in NP for the decision problem on this recognizable subclass follows from the clique certificate. The subclass remains recognizable without named anchors by trying all ordered triples. The complexity of the verification of an arbitrary candidate in an arbitrary coverage pattern is governed by its four-way partitions.
+
+For general coverage with four-taxon loci, the size-at-least-threshold problem belongs to $\Sigma_2^P$. The existential choice is the taxon subset. The universally quantified object is its four-colouring. A deterministic polynomial-time predicate checks whether the colouring is nonsurjective or has a rainbow locus contained in the chosen subset. The general problem is also coNP-hard, since the threshold equal to the full taxon count gives the fixed-set decisiveness problem \cite{pbf,fp}. This last reduction can still require pairwise coverage. At order at least four, a missing pair obstructs fixed-set decisiveness by isolating its two members as singleton blocks and splitting the remaining taxa into two nonempty blocks. In that case output the fixed negative five-taxon instance obtained from two isolated graph vertices, which has all pairs covered by Theorem~\ref{thm:main}. Inputs of smaller order can be evaluated directly and replaced by fixed positive or negative pairwise complete instances.
+
+Finally, suppose there were a polynomial-time approximation algorithm returning a decisive subset of size at least $e(\mathcal L)/N^{1-\epsilon}$ on every pairwise complete instance of order $N$, for some fixed $0<\epsilon<1$. Apply it to $\mathcal L_G$ for a graph on $n$ vertices, and project as in Theorem~\ref{thm:read}. The resulting clique has size at least
+\[
+                              \frac{\omega(G)}{4(n+3)^{1-\epsilon}} .
+\]
+For sufficiently large $n$, the denominator is at most $n^{1-\epsilon/2}$. The finitely many smaller orders can be solved exactly. This contradicts Zuckerman's deterministic maximum clique inapproximability theorem unless $\mathrm P=\mathrm{NP}$ \cite{zuck}. Thus approximating within $N^{1-\epsilon}$ is NP-hard, in terms of taxon count, even under complete pair coverage. The case $\epsilon=1$ is already implied by exact NP-hardness.
+
+\section{Proof artifacts}
+The Lean proofs use the four-way characterization as the definition of decisiveness. A colour function is surjective on the proposed subset exactly when each of its four blocks is inhabited there. The existence of a covered transversal is stated with one representative of each colour. The code proves the colour obstruction for a nonedge, the exact optimal value and maximizer correspondence, complete pair coverage, reconstruction of each edge by a quartet query, and the finite extraction bound used for approximation. The paper applies the published tree characterization and complexity theorems to those statements. The complexity class consequences use their usual encoding and computation model.
+
+The independent program enumerates every simple graph through five vertices and 64 seeded graphs on six vertices. For each graph it enumerates every taxon subset and its four-way partitions. It checks the claimed decisiveness classification, every pair, every edge query, the optimum and the largest subsets. The verification covers 1,163 instances.
+
+\begin{thebibliography}{9}
+\bibitem{sms} M.~J. Sanderson, M.~M. McMahon and M. Steel.
+Phylogenomics with incomplete taxon coverage: the limits to inference.
+\emph{BMC Evolutionary Biology} 10 (2010), 155.
+\href{https://doi.org/10.1186/1471-2148-10-155}{doi:10.1186/1471-2148-10-155}.
+\bibitem{ss} M. Steel and M.~J. Sanderson.
+Characterizing phylogenetically decisive taxon coverage.
+\emph{Applied Mathematics Letters} 23 (2010), 82--86.
+\href{https://doi.org/10.1016/j.aml.2009.08.009}{doi:10.1016/j.aml.2009.08.009}.
+\bibitem{pbf} G. Parvini, K. Braught and D. Fern\'andez-Baca.
+Checking phylogenetic decisiveness in theory and in practice.
+\href{https://arxiv.org/abs/2002.09722}{arXiv:2002.09722}, revised 2022.
+\bibitem{fp} M. Fischer and J. Pott.
+Perfect taxon sampling and fixing taxon traceability: introducing a class of phylogenetically decisive collections of taxon sets.
+\emph{Bulletin of Mathematical Biology} 87 (2025), 94.
+\href{https://doi.org/10.1007/s11538-025-01457-7}{doi:10.1007/s11538-025-01457-7}.
+\bibitem{karp} R.~M. Karp. Reducibility among combinatorial problems.
+In \emph{Complexity of Computer Computations}, Springer, 1972, pp.~85--103.
+\href{https://doi.org/10.1007/978-1-4684-2001-2_9}{doi:10.1007/978-1-4684-2001-2\_9}.
+\bibitem{zuck} D. Zuckerman.
+Linear degree extractors and the inapproximability of Max Clique and Chromatic Number.
+\emph{Theory of Computing} 3 (2007), 103--128.
+\href{https://doi.org/10.4086/toc.2007.v003a006}{doi:10.4086/toc.2007.v003a006}.
+\end{thebibliography}
+\end{document}

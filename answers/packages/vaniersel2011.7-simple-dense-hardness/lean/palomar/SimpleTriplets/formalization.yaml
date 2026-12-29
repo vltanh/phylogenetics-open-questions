@@ -1,0 +1,191 @@
+version: v0.4
+project:
+  name: Reconstructing hidden tree pairs and optimizing simple networks from triplets
+  description: A pair of rooted binary trees with hybridization number h on n leaves gives a prime dense triplet
+    table on n + 2 leaves of minimum simple level exactly h + 1. Unordered explanations by a pair of binary
+    trees can be recovered and counted in O(n⁴) time. For a prime pair the explanation is unique, d disputed
+    triples satisfy d ≥ (n − 1)(n − 2)/2 sharply, and an optimum simple network can be constructed in time
+    2^{√(2d)} poly(n).
+  authors:
+  - The-Anh Vu-Le
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+classification:
+  arxiv:
+  - cs.DS
+  - q-bio.PE
+  msc2020:
+  - 05C85
+  - 68Q25
+sources:
+- title: Reconstructing hidden tree pairs and optimizing simple networks from triplets
+  type: original-proof
+  relationship: other
+  location: docs/paper.tex
+  note: Lean proves the SN-set criterion, simplicity of every reduced witness, the local quartet mask calculation,
+    the ambiguity bound and propagation of a common flip. The stacking, exact cost and threshold arguments
+    use CostLaws and Optima for restricted hybridization, common clades, leaf insertion and the equality of
+    minima. Section 2 justifies these hypotheses on paper. The recognition algorithm, runtime and sharpness
+    family are paper results with executable tests.
+- title: Constructing the simplest possible phylogenetic network from triplets
+  type: article
+  relationship: background
+  id: doi:10.1007/s00453-009-9333-0
+  note: Section 6 poses the simple optimization problem.
+  location: https://doi.org/10.1007/s00453-009-9333-0
+- title: When two trees go to war
+  type: article
+  relationship: background
+  id: doi:10.1016/j.jtbi.2010.10.032
+  note: Equality of binary tree and triplet minima, insertion and hardness transfer.
+  location: https://doi.org/10.1016/j.jtbi.2010.10.032
+- title: Computing the minimum number of hybridization events
+  type: article
+  relationship: background
+  id: doi:10.1016/j.dam.2006.08.008
+  note: Decision hardness for minimum hybridization.
+  location: https://doi.org/10.1016/j.dam.2006.08.008
+- title: Hybrids in real time
+  type: article
+  relationship: background
+  id: doi:10.1080/10635150500431197
+  note: Common clade additivity.
+  location: https://doi.org/10.1080/10635150500431197
+- title: Uniqueness, intractability and exact algorithms
+  type: article
+  relationship: background
+  id: doi:10.1142/S0219720009004308
+  note: Full triplet network bound.
+  location: https://doi.org/10.1142/S0219720009004308
+- title: Inferring a tree from lowest common ancestors
+  type: article
+  relationship: background
+  id: doi:10.1137/0210030
+  note: Compatibility of rooted triples.
+  location: https://doi.org/10.1137/0210030
+related_formalizations: []
+status:
+  scope: An extension of the published hardness results for dense positive triplets. The threshold construction
+    and optimization use binary tree pairs and reduced binary witnesses. The recognition algorithm accepts
+    arbitrary dense tables and counts unordered pairs, allowing repetition. The distance and uniqueness conclusions
+    assume that the trees share no proper nonsingleton clade.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+  question_status: Solved
+  result_status: Claimed
+  compiled: true
+automation:
+  methods:
+  - method: agent
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lean and Mathlib, declaration axiom audit, Comparator and independent tests.
+    prompting_notes: Check switchings, minimal cut sides, marked grafts, free deletions, quartet masks, disputed
+      triple counts and propagation.
+  notes: Challenge imports shared definitions. Solution imports the proof library.
+fidelity:
+  divergences: Lean proves the SN-set criterion, simplicity of every reduced witness, the local quartet mask
+    calculation, the ambiguity bound and propagation of a common flip. The stacking, exact cost and threshold
+    arguments use CostLaws and Optima for restricted hybridization, common clades, leaf insertion and the
+    equality of minima. Section 2 justifies these hypotheses on paper. The recognition algorithm, runtime
+    and sharpness family are paper results with executable tests.
+review:
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: The declaration audit and Comparator cover the graph, counting and conditional reduction statements.
+    Independent computations use agreement forests, hidden pairs and explicit binary networks.
+alignment:
+  namespace: SimpleTripletsChallenge
+  verification_status: Lean verified
+  statements:
+  - source: lem:clades
+    lean: SimpleTripletsChallenge.common_clade_test
+    module: SimpleTriplets.Solution
+    status: formalized
+  - source: lem:clades
+    lean: SimpleTripletsChallenge.prime_sn_trivial
+    module: SimpleTriplets.Solution
+    status: formalized
+  - source: thm:simple
+    lean: SimpleTripletsChallenge.data_well_formed
+    module: SimpleTriplets.Solution
+    status: formalized
+  - source: thm:simple
+    lean: SimpleTripletsChallenge.simple_from_sn
+    module: SimpleTriplets.Solution
+    status: formalized
+  - source: thm:simple
+    lean: SimpleTripletsChallenge.every_witness_simple
+    module: SimpleTriplets.Solution
+    status: formalized
+  - source: lem:stack
+    lean: SimpleTripletsChallenge.stacked
+    module: SimpleTriplets.Solution
+    status: formalized
+  - source: lem:out
+    lean: SimpleTripletsChallenge.separated_outgroups
+    module: SimpleTriplets.Solution
+    status: formalized
+  - source: lem:mark
+    lean: SimpleTripletsChallenge.wrap_prime
+    module: SimpleTriplets.Solution
+    status: formalized
+  - source: lem:mark
+    lean: SimpleTripletsChallenge.wrap_cost
+    module: SimpleTriplets.Solution
+    status: formalized
+  - source: lem:mark
+    lean: SimpleTripletsChallenge.exact_wrap
+    module: SimpleTriplets.Solution
+    status: formalized
+  - source: thm:reduce
+    lean: SimpleTripletsChallenge.prime_opt
+    module: SimpleTriplets.Solution
+    status: formalized
+  - source: thm:reduce
+    lean: SimpleTripletsChallenge.bounded_overhead
+    module: SimpleTriplets.Solution
+    status: formalized
+  - source: thm:reduce
+    lean: SimpleTripletsChallenge.exact_reduction
+    module: SimpleTriplets.Solution
+    status: formalized
+  - source: cor:threshold
+    lean: SimpleTripletsChallenge.threshold_of_double_bounds
+    module: SimpleTriplets.Solution
+    status: formalized
+  - source: cor:threshold
+    lean: SimpleTripletsChallenge.simultaneous_thresholds
+    module: SimpleTriplets.Solution
+    status: formalized
+  - source: lem:local
+    lean: SimpleTripletsChallenge.local_unique
+    module: SimpleTriplets.Solution
+    status: formalized
+  - source: thm:distance
+    lean: SimpleTripletsChallenge.internal_cost
+    module: SimpleTriplets.Solution
+    status: formalized
+  - source: thm:distance
+    lean: SimpleTripletsChallenge.prime_distance
+    module: SimpleTriplets.Solution
+    status: formalized
+  - source: thm:connected
+    lean: SimpleTripletsChallenge.prime_connected
+    module: SimpleTriplets.Solution
+    status: formalized
+  - source: thm:connected
+    lean: SimpleTripletsChallenge.common_flip
+    module: SimpleTriplets.Solution
+    status: formalized
+  coverage: Lean proves the SN-set criterion, simplicity of every reduced witness, the local quartet mask
+    calculation, the ambiguity bound and propagation of a common flip. The stacking, exact cost and threshold
+    arguments use CostLaws and Optima for restricted hybridization, common clades, leaf insertion and the
+    equality of minima. Section 2 justifies these hypotheses on paper. The recognition algorithm, runtime
+    and sharpness family are paper results with executable tests.
+acknowledgements: Lean 4 and Mathlib
