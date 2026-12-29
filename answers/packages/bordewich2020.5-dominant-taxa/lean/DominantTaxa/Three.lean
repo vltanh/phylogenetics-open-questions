@@ -14,7 +14,7 @@ theorem feasible.mono {l : ℕ} (g : feasible k P X) (e : k ≤ l) : feasible l 
 
 theorem three_taxa {P : Table} {X : Finset ℕ} {k : ℕ}
     (hx : X.card = 3) (hd : Dense P X) :
-    feasible k P X ↔ (outgroups P X).card ≤ k+1 := by
+    feasible k P X ↔ (outgroups P X).card ≤ k + 1 := by
   refine ⟨outgroup_bound hx hd,?_⟩
   intro h
   obtain ⟨x,y,z,e,m,n,o,g,l⟩ := arrange hx (filter_subset _ _) h
