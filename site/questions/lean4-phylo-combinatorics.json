@@ -15667,29 +15667,24 @@
    "text": "Conjecture: for data generated at random under the coalescent model, when the number of individuals exceeds m log m (m the number of sites), the PPH solution is unique with high probability.",
    "kind": "theoretical",
    "tag": "problem",
-   "state": "partial",
+   "state": "claimed",
    "at": "Section 4 (Future work), p. 172",
-   "answer": "A draft on GitHub proves high-probability uniqueness for frequency-filtered compatible haplotypes with uniform random pairing. It leaves the original unfiltered coalescent sample-size conjecture open.",
+   "answer": "A draft disproves convergence to unique phase above m log m in the unfiltered constant-size Kingman model, even with a known zero ancestor. With m sites placed independently by branch length, uniqueness tends to zero for log n = o(m). With Poisson mutations conditioned on m, ambiguity has lower limit at least 1/36 along n = m² for even m. A fixed minor allele floor gives an exponential uniqueness guarantee under independent uniform pairing.",
    "by": [
     {
-     "relation": "partial_answer",
-     "scope": "The bound is conditional on frequency filtering and uniform random pairing of compatible haplotypes. It is uniform in site count. The unfiltered coalescent conjecture remains open.",
+     "relation": "resolution",
+     "scope": "Negative answer to gusfield2002.3 in the unfiltered Kingman model. On n = m² with even m, fixed-site uniqueness tends to zero and conditioned Poisson ambiguity has lower limit at least 1/36. The Lean results use measurable rooted lengths with specified clock and pair laws or rooted matrix laws with projected merger probabilities. Under a fixed allele floor uniform pairing gives exponential decay of ambiguity.",
      "publication": "draft",
      "check": "checked",
      "works": [
       {
-       "title": "A site-count-independent uniqueness bound for frequency-filtered perfect-phylogeny haplotyping",
+       "title": "When is perfect phylogeny haplotyping unique under the coalescent?",
        "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/gusfield2002.3-frequency-filtered-uniqueness",
-       "shows": "For compatible binary haplotypes paired uniformly into $n$ individuals, a minimum allele count $s>0$ gives the nonuniqueness upper bound $\\lfloor2n/s\\rfloor\\exp[-s(s-1)/(2(2n-1))]$. The estimate falls exponentially for a fixed positive minimum allele fraction.",
+       "shows": "Failure of high-probability haplotype uniqueness in unfiltered Kingman samples above the proposed m log m scale. Independent placement and conditioned Poisson mutations give distinct bounds. A fixed minor allele frequency gives exponential convergence to uniqueness under uniform pairing.",
        "draft": true
       }
      ],
      "credits": [
-      {
-       "name": "OpenAI Codex",
-       "role": "by",
-       "type": "ai"
-      },
       {
        "name": "The-Anh Vu-Le",
        "role": "directed by",
@@ -15702,11 +15697,6 @@
        "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/gusfield2002.3-frequency-filtered-uniqueness/lean",
        "credits": [
         {
-         "name": "OpenAI Codex",
-         "role": "by",
-         "type": "ai"
-        },
-        {
          "name": "The-Anh Vu-Le",
          "role": "directed by",
          "type": "human"
@@ -15718,14 +15708,34 @@
           "outcome": "passed",
           "by": "OpenAI Codex",
           "type": "ai",
+          "date": "2026-12-28",
+          "note": "The Lean targets compare unordered whole rows for each person. They quantify over measurable rooted lengths and clock laws for fixed placements and conditional matrix laws with projected merger traces for Poisson sampling. The manuscript supplies the derivation of these hypotheses from Kingman histories and the tree interpretation of the matrix predicates.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/50", "https://github.com/vltanh/phylogenetics-open-questions/blob/8f01b911f614abc107ff2aa95d795aee5e62de06/answers/packages/gusfield2002.3-frequency-filtered-uniqueness/docs/FORMALIZATION.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/8f01b911f614abc107ff2aa95d795aee5e62de06/answers/packages/gusfield2002.3-frequency-filtered-uniqueness/lean/FrequencyUniqueness/SamplingDefs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/8f01b911f614abc107ff2aa95d795aee5e62de06/answers/packages/gusfield2002.3-frequency-filtered-uniqueness/lean/FrequencyUniqueness/ClockDefs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/8f01b911f614abc107ff2aa95d795aee5e62de06/answers/packages/gusfield2002.3-frequency-filtered-uniqueness/lean/palomar/FrequencyUniqueness/Challenge.lean"],
+          "independent": false,
+          "earlier": false
+         },
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
           "date": "2026-12-13",
           "note": "The probability bound assumes compatible haplotypes, a uniform pairing and positive minimum allele count. Exponential decay at fixed frequency relies on that lower bound growing with sample size.",
           "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/50", "https://github.com/vltanh/phylogenetics-open-questions/blob/faa09f84b7687794b6725cafdc55e075a1247993/answers/packages/gusfield2002.3-frequency-filtered-uniqueness/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/faa09f84b7687794b6725cafdc55e075a1247993/answers/packages/gusfield2002.3-frequency-filtered-uniqueness/checks/verify.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/faa09f84b7687794b6725cafdc55e075a1247993/answers/packages/gusfield2002.3-frequency-filtered-uniqueness/lean/palomar/FrequencyUniqueness/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/faa09f84b7687794b6725cafdc55e075a1247993/answers/packages/gusfield2002.3-frequency-filtered-uniqueness/lean/palomar/FrequencyUniqueness/Challenge.lean"],
-          "independent": false,
-          "earlier": false
+          "independent": true,
+          "earlier": true
          }
         ],
         "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-28",
+          "note": "A fresh build of the extracted archive with the pinned Lean toolchain and dependency revisions passed. The library and Solution pass collectAxioms with only propext, Classical.choice and Quot.sound permitted. Comparator accepted the local exports with Lean, NanoDa and verified con-ron. Only the separate Challenge contains placeholders. Archive SHA-256 44610771e4b2f549afed6eaf3eb09f3a589ca6ee853411ab69bcf42de0ba33f7.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/50", "https://github.com/vltanh/phylogenetics-open-questions/blob/8f01b911f614abc107ff2aa95d795aee5e62de06/answers/packages/gusfield2002.3-frequency-filtered-uniqueness/lean/lean-toolchain", "https://github.com/vltanh/phylogenetics-open-questions/blob/8f01b911f614abc107ff2aa95d795aee5e62de06/answers/packages/gusfield2002.3-frequency-filtered-uniqueness/lean/lake-manifest.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/8f01b911f614abc107ff2aa95d795aee5e62de06/answers/packages/gusfield2002.3-frequency-filtered-uniqueness/lean/scripts/Audit.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/8f01b911f614abc107ff2aa95d795aee5e62de06/answers/packages/gusfield2002.3-frequency-filtered-uniqueness/lean/palomar/FrequencyUniqueness/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/8f01b911f614abc107ff2aa95d795aee5e62de06/answers/packages/gusfield2002.3-frequency-filtered-uniqueness/lean/palomar/FrequencyUniqueness/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/8f01b911f614abc107ff2aa95d795aee5e62de06/answers/packages/gusfield2002.3-frequency-filtered-uniqueness/checks/comparator.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/8f01b911f614abc107ff2aa95d795aee5e62de06/answers/packages/gusfield2002.3-frequency-filtered-uniqueness/palomar-source.zip.sha256"],
+          "independent": true,
+          "earlier": false
+         },
          {
           "outcome": "passed",
           "by": "Lean CI",
@@ -15734,7 +15744,7 @@
           "note": "Lake built the pinned project. A separate Lean audit checked that the registered targets exist and the library and Solution use only propext, Classical.choice and Quot.sound. Local Comparator accepted the Solution against the Challenge with Lean, NanoDa and verified Con-Ron.",
           "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/50", "https://github.com/vltanh/phylogenetics-open-questions/blob/faa09f84b7687794b6725cafdc55e075a1247993/answers/packages/gusfield2002.3-frequency-filtered-uniqueness/lean/lake-manifest.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/faa09f84b7687794b6725cafdc55e075a1247993/answers/packages/gusfield2002.3-frequency-filtered-uniqueness/lean/palomar/FrequencyUniqueness/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/faa09f84b7687794b6725cafdc55e075a1247993/answers/packages/gusfield2002.3-frequency-filtered-uniqueness/lean/palomar/FrequencyUniqueness/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/faa09f84b7687794b6725cafdc55e075a1247993/answers/packages/gusfield2002.3-frequency-filtered-uniqueness/lean/palomar/FrequencyUniqueness/Challenge.lean"],
           "independent": true,
-          "earlier": false
+          "earlier": true
          },
          {
           "outcome": "passed",
@@ -15744,7 +15754,7 @@
           "note": "The pinned Lean build, standard-axiom audit of 127 declarations including 12 Solution targets, and independent finite checks passed.",
           "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/tree/97d000c08078a928c9cc8051ad8916525914471e/answers/packages/gusfield2002.3-frequency-filtered-uniqueness/lean"],
           "independent": true,
-          "earlier": false
+          "earlier": true
          }
         ],
         "proof": [
@@ -15752,11 +15762,21 @@
           "outcome": "passed",
           "by": "OpenAI Codex",
           "type": "ai",
+          "date": "2026-12-28",
+          "note": "The proof follows the private-column obstruction, two independent blocks, clock integration and the square root bound. For conditioned counts it integrates the Poisson likelihood, weights each allocation and sums disjoint private-site events. The filtered argument counts pair-avoiding permutations of minimal shores.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/50", "https://github.com/vltanh/phylogenetics-open-questions/blob/8f01b911f614abc107ff2aa95d795aee5e62de06/answers/packages/gusfield2002.3-frequency-filtered-uniqueness/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/8f01b911f614abc107ff2aa95d795aee5e62de06/answers/packages/gusfield2002.3-frequency-filtered-uniqueness/docs/FORMALIZATION.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/8f01b911f614abc107ff2aa95d795aee5e62de06/answers/packages/gusfield2002.3-frequency-filtered-uniqueness/lean/FrequencyUniqueness/Rare.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/8f01b911f614abc107ff2aa95d795aee5e62de06/answers/packages/gusfield2002.3-frequency-filtered-uniqueness/lean/FrequencyUniqueness/Clocks.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/8f01b911f614abc107ff2aa95d795aee5e62de06/answers/packages/gusfield2002.3-frequency-filtered-uniqueness/lean/FrequencyUniqueness/Limit.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/8f01b911f614abc107ff2aa95d795aee5e62de06/answers/packages/gusfield2002.3-frequency-filtered-uniqueness/lean/FrequencyUniqueness/Conditioning.lean"],
+          "independent": false,
+          "earlier": false
+         },
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
           "date": "2026-12-13",
           "note": "Minimal allele shores are disjoint, so their sizes control how many witness events enter the union bound. Uniform pairing gives the exact no hit product for a fixed shore. Its exponential bound gives the frequency estimate. A private mutation illustrates the obstruction when frequencies vanish.",
           "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/50", "https://github.com/vltanh/phylogenetics-open-questions/blob/faa09f84b7687794b6725cafdc55e075a1247993/answers/packages/gusfield2002.3-frequency-filtered-uniqueness/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/faa09f84b7687794b6725cafdc55e075a1247993/answers/packages/gusfield2002.3-frequency-filtered-uniqueness/checks/verify.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/faa09f84b7687794b6725cafdc55e075a1247993/answers/packages/gusfield2002.3-frequency-filtered-uniqueness/lean/palomar/FrequencyUniqueness/Solution.lean"],
-          "independent": false,
-          "earlier": false
+          "independent": true,
+          "earlier": true
          }
         ]
        }
@@ -15768,21 +15788,9 @@
         "outcome": "passed",
         "by": "OpenAI Codex",
         "type": "ai",
-        "date": "2026-12-02",
-        "note": "Checked compatible minimal allele-shore disjointness, exact uniform pairing and binomial bounds, and the private-mutation counterexample. The bounds apply under the stated filtered model.",
-        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/tree/737b1596c8834e0a4121ebb21d89bcc9d0ec8775/answers/packages/gusfield2002.3-frequency-filtered-uniqueness", "https://github.com/vltanh/phylogenetics-open-questions/pull/50"],
-        "independent": false,
-        "earlier": false
-       }
-      ],
-      "fit": [
-       {
-        "outcome": "passed",
-        "by": "OpenAI Codex",
-        "type": "ai",
-        "date": "2026-12-02",
-        "note": "Compared the cited result with the source question. The bound is conditional on frequency filtering and uniform random pairing of compatible haplotypes. It is uniform in site count. The unfiltered coalescent conjecture remains open.",
-        "evidence": ["https://doi.org/10.1145/565196.565218", "https://github.com/vltanh/phylogenetics-open-questions/blob/edf3363d95af1d57e2e0f1b1aabbda814c8b2f3b/answers/packages/gusfield2002.3-frequency-filtered-uniqueness/docs/paper.tex"],
+        "date": "2026-12-28",
+        "note": "Moving a private column preserves laminarity and dosage. A second heterozygous site keeps the row pair distinct even after a swap. The independent site blocks and the count-conditioned experiment require different tree laws. The projected singleton and separation factors telescope, and the eligible allocation estimate gives the stated probability bound. Exact checks enumerate pairings, phases and merger histories.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/50", "https://github.com/vltanh/phylogenetics-open-questions/blob/8f01b911f614abc107ff2aa95d795aee5e62de06/answers/packages/gusfield2002.3-frequency-filtered-uniqueness/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/8f01b911f614abc107ff2aa95d795aee5e62de06/answers/packages/gusfield2002.3-frequency-filtered-uniqueness/checks/verify.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/8f01b911f614abc107ff2aa95d795aee5e62de06/answers/packages/gusfield2002.3-frequency-filtered-uniqueness/checks/coalescent_checks.py"],
         "independent": false,
         "earlier": false
        },
@@ -15791,10 +15799,42 @@
         "by": "OpenAI Codex",
         "type": "ai",
         "date": "2026-12-02",
-        "note": "The bound is conditional on frequency filtering and uniform random pairing of compatible haplotypes. It is uniform in site count. The unfiltered coalescent conjecture remains open.",
+        "note": "Checked compatible minimal allele-shore disjointness, exact uniform pairing and binomial bounds, and the private-mutation counterexample. The bounds apply under the stated filtered model.",
         "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/tree/737b1596c8834e0a4121ebb21d89bcc9d0ec8775/answers/packages/gusfield2002.3-frequency-filtered-uniqueness", "https://github.com/vltanh/phylogenetics-open-questions/pull/50"],
+        "independent": true,
+        "earlier": true
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-28",
+        "note": "Gusfield specifies the known ancestral state and gives no minor allele floor. Taking high probability to mean convergence to one, the even sequence with n = m² exceeds m log m and refutes the conjecture in each stated sampling experiment. The frequency restriction belongs only to the sufficient condition.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/50", "https://www.cs.columbia.edu/4761/papers/gusfield-hap.pdf", "https://github.com/vltanh/phylogenetics-open-questions/blob/8f01b911f614abc107ff2aa95d795aee5e62de06/answers/packages/gusfield2002.3-frequency-filtered-uniqueness/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/8f01b911f614abc107ff2aa95d795aee5e62de06/answers/packages/gusfield2002.3-frequency-filtered-uniqueness/docs/source-audit.md"],
         "independent": false,
         "earlier": false
+       },
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "Compared the cited result with the source question. The bound is conditional on frequency filtering and uniform random pairing of compatible haplotypes. It is uniform in site count. The unfiltered coalescent conjecture remains open.",
+        "evidence": ["https://doi.org/10.1145/565196.565218", "https://github.com/vltanh/phylogenetics-open-questions/blob/edf3363d95af1d57e2e0f1b1aabbda814c8b2f3b/answers/packages/gusfield2002.3-frequency-filtered-uniqueness/docs/paper.tex"],
+        "independent": true,
+        "earlier": true
+       },
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-02",
+        "note": "The bound is conditional on frequency filtering and uniform random pairing of compatible haplotypes. It is uniform in site count. The unfiltered coalescent conjecture remains open.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/tree/737b1596c8834e0a4121ebb21d89bcc9d0ec8775/answers/packages/gusfield2002.3-frequency-filtered-uniqueness", "https://github.com/vltanh/phylogenetics-open-questions/pull/50"],
+        "independent": true,
+        "earlier": true
        }
       ]
      }
