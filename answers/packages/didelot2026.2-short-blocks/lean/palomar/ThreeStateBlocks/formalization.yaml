@@ -1,82 +1,418 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
-version: "v0.4"
+version: v0.4
 project:
-  name: "A stationary three-state extension with identifiable binary emission regimes"
-  description: "A nested binary HMM, a sharp four-symbol order test and a five-symbol moment inverse."
-  authors: ["The-Anh Vu-Le"]
-  license: "Apache-2.0"
-  responsible_maintainers: ["The-Anh Vu-Le"]
-classification:
-  arxiv: ["math.ST", "stat.ME"]
-  msc2020: ["62M05", "60J10", "92D15"]
+  name: Separating import classes in a stationary branch model
+  description: An equal-exit split of the imported state preserves the effective branch law. The four-symbol
+    rank test and five-symbol identification bound are sharp. A calibrated origin tag gives an identifiable
+    entry fraction, with sharp bounds under interval calibration.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
 sources:
-  - title: "A stationary three-state extension with identifiable binary emission regimes"
-    authors: ["The-Anh Vu-Le"]
-    type: original-proof
-    relationship: other
-    location: "docs/paper.pdf"
-    note: "Draft manuscript in the standalone source archive."
-  - title: "Bayesian phylogenetic inference accounting for recombination in whole bacterial genomes"
-    authors: ["Xavier Didelot", "Daniel Falush", "Daniel J. Wilson"]
-    type: preprint
-    id: "doi:10.64898/2026.11.04.764181"
-    location: "https://doi.org/10.64898/2026.11.04.764181"
-    relationship: background
-    note: "Equations (1)–(6) give the stationary two-state HMM. Discussion pp. 15–16 proposes a third emission regime."
-    author_endorsement: not-contacted
+- title: Separating import classes in a stationary branch model
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  relationship: other
+  location: docs/paper.tex
+  note: Theorems concern exact laws with fixed endpoint rows. The tagged model assumes a class assignment at
+    entry and identical emissions within a class. Literature interpretation, executable code, numerical conditioning,
+    inference from samples and empirical calibration lie outside Lean.
+- title: Bayesian phylogenetic inference accounting for recombination in whole bacterial genomes
+  authors:
+  - Xavier Didelot
+  - Daniel Falush
+  - Daniel J. Wilson
+  type: preprint
+  id: doi:10.64898/2026.11.04.764181
+  location: https://doi.org/10.64898/2026.11.04.764181
+  relationship: background
+  note: Discussion, page 16, proposes a split of the imported state into classes with different divergence
+    parameters.
+  author_endorsement: not-contacted
+- title: ClonalFrame2
+  authors:
+  - Xavier Didelot
+  type: software
+  location: https://github.com/xavierdidelot/ClonalFrame2/blob/5bfa6027291203369264b1a1cf726ca3580c554e/src/Tree.cpp#L455-L524
+  relationship: background
+  author_endorsement: not-contacted
+  note: Fixed endpoint branch likelihood and match run update.
+- title: 'ClonalFrameML: Efficient Inference of Recombination in Whole Bacterial Genomes'
+  authors:
+  - Xavier Didelot
+  - Daniel J. Wilson
+  id: doi:10.1371/journal.pcbi.1004041
+  type: article
+  location: https://doi.org/10.1371/journal.pcbi.1004041
+  relationship: background
+  author_endorsement: not-contacted
+  note: Two-state branch model.
+- title: Identifiability of parameters in latent structure models with many observed variables
+  authors:
+  - Elizabeth S. Allman
+  - Catherine Matias
+  - John A. Rhodes
+  id: doi:10.1214/09-AOS689
+  type: article
+  location: https://doi.org/10.1214/09-AOS689
+  relationship: background
+  author_endorsement: not-contacted
+  note: Theorem 6 gives generic identifiability of hidden Markov models.
+- title: Nonparametric identification and maximum likelihood estimation for hidden Markov models
+  authors:
+  - Grigory Alexandrovich
+  - Hajo Holzmann
+  - Anna Leister
+  id: doi:10.1093/biomet/asw001
+  type: article
+  location: https://doi.org/10.1093/biomet/asw001
+  relationship: background
+  author_endorsement: not-contacted
+  note: Theorem 1 treats distinct emission distributions and full-rank transitions.
+- title: Generic Identification of Binary-Valued Hidden Markov Processes
+  authors:
+  - Alexander Schönhuth
+  type: article
+  id: arXiv:1101.3712
+  location: https://arxiv.org/abs/1101.3712
+  relationship: background
+  author_endorsement: not-contacted
+  note: Theorem 7.1 gives generic binary reconstruction.
+classification:
+  arxiv:
+  - math.ST
+  - stat.ME
+  msc2020:
+  - 62M05
+  - 60J10
+  - 92D15
 related_formalizations: []
 status:
-  scope: >-
-    The targets concern the finite rational kernel, stationarity,
-    lumping, two-symbol conditional rank, order separation, a sharpness
-    witness and identifiability from the five-symbol law.
-  sorry_count: 4
+  scope: Stationarity, exact endpoint likelihoods and finite prior ratios, source inversion, persistent origin
+    tags, sharp calibration bounds, conditional-pair rank, binary reductions and moment inverses for a stationary
+    fork, including real sharpness witnesses.
+  sorry_count: 0
   sorry_in_definitions: 0
-  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+  question_status: Claimed
+  result_status: Claimed
+  compiled: true
 automation:
   methods:
-    - method: agent
-      tool_setup: "Rational forward likelihoods, rank checks and Lean proofs."
+  - method: agent
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lean and Mathlib, declaration audit, Comparator and exact rational checks.
+    prompting_notes: Check the branch parametrization and endpoint scale, both order directions, tied means,
+      singular transitions, sharp witnesses and the dependence on origin calibration.
+  notes: Challenge imports shared definitions. Solution imports the proof library.
 fidelity:
-  divergences: >-
-    The draft uses rational weights and abstract binary observations.
-    The paper treats real model parameters, explains the source
-    emission correspondence, gives a continuity proof for ordered
-    three-symbol mimics, and supplies the explicit moment inverse.
-    Computational runtime and inference from actual samples are
-    outside the Lean source.
+  divergences: Theorems concern exact laws with fixed endpoint rows. The tagged model assumes a class assignment
+    at entry and identical emissions within a class. Literature interpretation, executable code, numerical
+    conditioning, inference from samples and empirical calibration lie outside Lean.
 review:
-  status: agent-reviewed
-  notes: "Order separation requires positive stationary mass on every state. The inverse requires a nonzero first eigenmode and the center anchor."
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: The review covers the scope of the fixed-branch model, observable products, parameter domains, calibrated
+    entry fractions and exact examples.
 alignment:
-  namespace: "ThreeStateBlocksDraft"
+  namespace: ThreeStateBlocksDraft
   statements:
-    - source: "Lemma 1, stationarity, detailed balance and transition lumping"
-      lean: "ThreeStateBlocksDraft.stationary_and_lumping"
-      module: "ThreeStateBlocks.Solution"
-      status: proved
-    - source: "Lemma 1, word likelihood under coincident satellite emissions"
-      lean: "ThreeStateBlocksDraft.collapse_equal_emissions"
-      module: "ThreeStateBlocks.Solution"
-      status: proved
-    - source: "Lemma 2, conditional two-symbol moment rank"
-      lean: "ThreeStateBlocksDraft.conditional_block_full_rank"
-      module: "ThreeStateBlocks.Solution"
-      status: stated
-    - source: "Theorem 1, four-symbol rank distinguishes hidden order"
-      lean: "ThreeStateBlocksDraft.four_symbols_detect_order"
-      module: "ThreeStateBlocks.Solution"
-      status: stated
-    - source: "Theorem 1, explicit three-symbol equality witness"
-      lean: "ThreeStateBlocksDraft.three_symbols_sharp"
-      module: "ThreeStateBlocks.Solution"
-      status: proved
-    - source: "Theorem 2, two covariance modes"
-      lean: "ThreeStateBlocksDraft.two_covariance_modes"
-      module: "ThreeStateBlocks.Solution"
-      status: stated
-    - source: "Theorem 2, five-symbol identification with center anchor"
-      lean: "ThreeStateBlocksDraft.five_symbols_identify"
-      module: "ThreeStateBlocks.Solution"
-      status: stated
-acknowledgements: "Didelot, Falush and Wilson posed the question. The-Anh Vu-Le directed the research."
+  - source: thm:stationary
+    lean: ThreeStateBlocksDraft.forkRows
+    module: ThreeStateBlocks.Solution
+    status: formalized
+  - source: thm:stationary
+    lean: ThreeStateBlocksDraft.forkDet
+    module: ThreeStateBlocks.Solution
+    status: formalized
+  - source: thm:stationary
+    lean: ThreeStateBlocksDraft.stationaryFork
+    module: ThreeStateBlocks.Solution
+    status: formalized
+  - source: thm:stationary
+    lean: ThreeStateBlocksDraft.stationary_and_lumping
+    module: ThreeStateBlocks.Solution
+    status: formalized
+  - source: thm:projection
+    lean: ThreeStateBlocksDraft.projectWord
+    module: ThreeStateBlocks.Solution
+    status: formalized
+  - source: thm:projection
+    lean: ThreeStateBlocksDraft.equalEmissions
+    module: ThreeStateBlocks.Solution
+    status: formalized
+  - source: thm:projection
+    lean: ThreeStateBlocksDraft.collapse_equal_emissions
+    module: ThreeStateBlocks.Solution
+    status: formalized
+  - source: lem:source
+    lean: ThreeStateBlocksDraft.increasing
+    module: ThreeStateBlocks.Solution
+    status: formalized
+  - source: lem:source
+    lean: ThreeStateBlocksDraft.sourceValidity
+    module: ThreeStateBlocks.Solution
+    status: formalized
+  - source: thm:realize
+    lean: ThreeStateBlocksDraft.decodeSource
+    module: ThreeStateBlocks.Solution
+    status: formalized
+  - source: thm:realize
+    lean: ThreeStateBlocksDraft.realize
+    module: ThreeStateBlocks.Solution
+    status: formalized
+  - source: thm:letter
+    lean: ThreeStateBlocksDraft.runKernel
+    module: ThreeStateBlocks.Solution
+    status: formalized
+  - source: thm:letter
+    lean: ThreeStateBlocksDraft.letterProbability
+    module: ThreeStateBlocks.Solution
+    status: formalized
+  - source: thm:letter
+    lean: ThreeStateBlocksDraft.nestedSource
+    module: ThreeStateBlocks.Solution
+    status: formalized
+  - source: thm:letter
+    lean: ThreeStateBlocksDraft.priorRatio
+    module: ThreeStateBlocks.Solution
+    status: formalized
+  - source: thm:tag
+    lean: ThreeStateBlocksDraft.tagStationary
+    module: ThreeStateBlocks.Solution
+    status: formalized
+  - source: thm:tag
+    lean: ThreeStateBlocksDraft.mergeTags
+    module: ThreeStateBlocks.Solution
+    status: formalized
+  - source: thm:tag
+    lean: ThreeStateBlocksDraft.tagLikelihood
+    module: ThreeStateBlocks.Solution
+    status: formalized
+  - source: thm:bounds
+    lean: ThreeStateBlocksDraft.calibratedRate
+    module: ThreeStateBlocks.Solution
+    status: formalized
+  - source: thm:bounds
+    lean: ThreeStateBlocksDraft.anyFraction
+    module: ThreeStateBlocks.Solution
+    status: formalized
+  - source: thm:bounds
+    lean: ThreeStateBlocksDraft.calibrationBands
+    module: ThreeStateBlocks.Solution
+    status: formalized
+  - source: thm:bounds
+    lean: ThreeStateBlocksDraft.originBounds
+    module: ThreeStateBlocks.Solution
+    status: formalized
+  - source: thm:entry
+    lean: ThreeStateBlocksDraft.posteriorContrast
+    module: ThreeStateBlocks.Solution
+    status: formalized
+  - source: lem:interpolate
+    lean: ThreeStateBlocksDraft.independentMoments
+    module: ThreeStateBlocks.Solution
+    status: formalized
+  - source: lem:interpolate
+    lean: ThreeStateBlocksDraft.independentDistinct
+    module: ThreeStateBlocks.Solution
+    status: formalized
+  - source: lem:interpolate
+    lean: ThreeStateBlocksDraft.conditional_block_full_rank
+    module: ThreeStateBlocks.Solution
+    status: formalized
+  - source: lem:interpolate
+    lean: ThreeStateBlocksDraft.independentPairs
+    module: ThreeStateBlocks.Solution
+    status: formalized
+  - source: lem:interpolate
+    lean: ThreeStateBlocksDraft.futurePairs
+    module: ThreeStateBlocks.Solution
+    status: formalized
+  - source: lem:split
+    lean: ThreeStateBlocksDraft.splitBlock
+    module: ThreeStateBlocks.Solution
+    status: formalized
+  - source: lem:split
+    lean: ThreeStateBlocksDraft.rankBound
+    module: ThreeStateBlocks.Solution
+    status: formalized
+  - source: lem:factor
+    lean: ThreeStateBlocksDraft.reverseKernel
+    module: ThreeStateBlocks.Solution
+    status: formalized
+  - source: lem:factor
+    lean: ThreeStateBlocksDraft.stationaryBlock
+    module: ThreeStateBlocks.Solution
+    status: formalized
+  - source: thm:rank
+    lean: ThreeStateBlocksDraft.rankCriterion
+    module: ThreeStateBlocks.Solution
+    status: formalized
+  - source: thm:rank
+    lean: ThreeStateBlocksDraft.rankDistinct
+    module: ThreeStateBlocks.Solution
+    status: formalized
+  - source: thm:rank
+    lean: ThreeStateBlocksDraft.four_symbols_detect_order
+    module: ThreeStateBlocks.Solution
+    status: formalized
+  - source: cor:fork
+    lean: ThreeStateBlocksDraft.rankFork
+    module: ThreeStateBlocks.Solution
+    status: formalized
+  - source: lem:observe
+    lean: ThreeStateBlocksDraft.observable
+    module: ThreeStateBlocks.Solution
+    status: formalized
+  - source: lem:observe
+    lean: ThreeStateBlocksDraft.fromProbes
+    module: ThreeStateBlocks.Solution
+    status: formalized
+  - source: lem:frame
+    lean: ThreeStateBlocksDraft.transitionFrame
+    module: ThreeStateBlocks.Solution
+    status: formalized
+  - source: lem:frame
+    lean: ThreeStateBlocksDraft.productFrame
+    module: ThreeStateBlocks.Solution
+    status: formalized
+  - source: thm:covariance
+    lean: ThreeStateBlocksDraft.covarianceModes
+    module: ThreeStateBlocks.Solution
+    status: formalized
+  - source: thm:covariance
+    lean: ThreeStateBlocksDraft.two_covariance_modes
+    module: ThreeStateBlocks.Solution
+    status: formalized
+  - source: thm:covariance
+    lean: ThreeStateBlocksDraft.pairedMoment
+    module: ThreeStateBlocks.Solution
+    status: formalized
+  - source: thm:covariance
+    lean: ThreeStateBlocksDraft.tripleMoment
+    module: ThreeStateBlocks.Solution
+    status: formalized
+  - source: thm:covariance
+    lean: ThreeStateBlocksDraft.fourthMoment
+    module: ThreeStateBlocks.Solution
+    status: formalized
+  - source: lem:stats
+    lean: ThreeStateBlocksDraft.statsFour
+    module: ThreeStateBlocks.Solution
+    status: formalized
+  - source: lem:stats
+    lean: ThreeStateBlocksDraft.statsFive
+    module: ThreeStateBlocks.Solution
+    status: formalized
+  - source: thm:order
+    lean: ThreeStateBlocksDraft.singularProjection
+    module: ThreeStateBlocks.Solution
+    status: formalized
+  - source: thm:order
+    lean: ThreeStateBlocksDraft.singularBinary
+    module: ThreeStateBlocks.Solution
+    status: formalized
+  - source: thm:order
+    lean: ThreeStateBlocksDraft.orderExact
+    module: ThreeStateBlocks.Solution
+    status: formalized
+  - source: cor:alias
+    lean: ThreeStateBlocksDraft.singularAlias
+    module: ThreeStateBlocks.Solution
+    status: formalized
+  - source: thm:mimic
+    lean: ThreeStateBlocksDraft.reproduceTriple
+    module: ThreeStateBlocks.Solution
+    status: formalized
+  - source: thm:mimic
+    lean: ThreeStateBlocksDraft.tripleRange
+    module: ThreeStateBlocks.Solution
+    status: formalized
+  - source: thm:mimic
+    lean: ThreeStateBlocksDraft.tripleMimic
+    module: ThreeStateBlocks.Solution
+    status: formalized
+  - source: thm:mimic
+    lean: ThreeStateBlocksDraft.positiveMimic
+    module: ThreeStateBlocks.Solution
+    status: formalized
+  - source: cor:sharpfour
+    lean: ThreeStateBlocksDraft.three_symbols_sharp
+    module: ThreeStateBlocks.Solution
+    status: formalized
+  - source: cor:sharpfour
+    lean: ThreeStateBlocksDraft.orderedSharp
+    module: ThreeStateBlocks.Solution
+    status: formalized
+  - source: lem:modes
+    lean: ThreeStateBlocksDraft.zeroContrast
+    module: ThreeStateBlocks.Solution
+    status: formalized
+  - source: lem:modes
+    lean: ThreeStateBlocksDraft.identifyModes
+    module: ThreeStateBlocks.Solution
+    status: formalized
+  - source: lem:flat
+    lean: ThreeStateBlocksDraft.identifyBalanced
+    module: ThreeStateBlocks.Solution
+    status: formalized
+  - source: lem:inverse
+    lean: ThreeStateBlocksDraft.identifyParams
+    module: ThreeStateBlocks.Solution
+    status: formalized
+  - source: thm:five
+    lean: ThreeStateBlocksDraft.balancedFour
+    module: ThreeStateBlocks.Solution
+    status: formalized
+  - source: thm:five
+    lean: ThreeStateBlocksDraft.fiveIdentify
+    module: ThreeStateBlocks.Solution
+    status: formalized
+  - source: thm:five
+    lean: ThreeStateBlocksDraft.five_symbols_identify
+    module: ThreeStateBlocks.Solution
+    status: formalized
+  - source: thm:five
+    lean: ThreeStateBlocksDraft.fiveOrdered
+    module: ThreeStateBlocks.Solution
+    status: formalized
+  - source: thm:sharp
+    lean: ThreeStateBlocksDraft.fiveSharp
+    module: ThreeStateBlocks.Solution
+    status: formalized
+  - source: thm:known
+    lean: ThreeStateBlocksDraft.centerIdentity
+    module: ThreeStateBlocks.Solution
+    status: formalized
+  - source: thm:known
+    lean: ThreeStateBlocksDraft.knownCenter
+    module: ThreeStateBlocks.Solution
+    status: formalized
+  - source: cor:fixed
+    lean: ThreeStateBlocksDraft.knownSharp
+    module: ThreeStateBlocks.Solution
+    status: formalized
+  - source: cor:branch
+    lean: ThreeStateBlocksDraft.branchFive
+    module: ThreeStateBlocks.Solution
+    status: formalized
+  - source: cor:branch
+    lean: ThreeStateBlocksDraft.branchFour
+    module: ThreeStateBlocks.Solution
+    status: formalized
+  - source: thm:calibrated
+    lean: ThreeStateBlocksDraft.calibratedFive
+    module: ThreeStateBlocks.Solution
+    status: formalized
+  - source: thm:calibrated
+    lean: ThreeStateBlocksDraft.sourceOrigins
+    module: ThreeStateBlocks.Solution
+    status: formalized
+acknowledgements: Lean 4 and Mathlib
