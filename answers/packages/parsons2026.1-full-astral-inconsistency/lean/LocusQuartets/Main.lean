@@ -1,7 +1,10 @@
 module
 
-public import LocusQuartets.Recovery
-public import LocusQuartets.Joint
+public import LocusQuartets.Sharp
+public import LocusQuartets.PopulationTrial
+public import LocusQuartets.FocalObservation
+public import LocusQuartets.FamilyProjection
+public import LocusQuartets.GrowthEvent
 public import LocusQuartets.Species
 public import LocusQuartets.RootBirthSymmetry
 public import LocusQuartets.KingmanFair

@@ -8,13 +8,6 @@ namespace LocusQuartets.Rates
 
 open Filter Topology
 
-/-- The response for the true split against the cherry grouping.
-The reference length leaves a rapid initial radiation at each t. -/
-def Calibrated (p : Rates) (agg : Bool) (g : Curve) :=
-  p.Extends agg g ∧ ∀ t, 0 < t → ∃ d, ∀ k f,
-    p.mass t (2*t^3) k * (g t (2*t^3) k).run f =
-      p.stratum t agg (.transversal ⟨true,false,true,false⟩ .xy) d f k
-
 variable {p : Rates} {agg : Bool} {g : Curve}
 
 theorem Calibrated.start (h : p.Calibrated agg g) (hp : p.u = 0) :

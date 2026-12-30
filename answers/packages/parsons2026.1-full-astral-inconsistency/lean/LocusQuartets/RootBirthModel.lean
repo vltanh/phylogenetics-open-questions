@@ -8,24 +8,6 @@ namespace LocusQuartets.Root
 
 namespace Birth
 
-/-- The mother of focal species i enters in slot i. Slot 4 contains all
-copies of the daughter, including a mark exactly for the species in S. -/
-def carriers (S i : ℕ) := 2^i ||| if S.testBit i then 16 else 0
-
-def conflict (S a b : ℕ) := a.testBit 4 && b &&& S != 0
-
-def maternal (S : ℕ) : Pattern := ⟨1,2,4,8,conflict S⟩
-
-end Birth
-
-/-- One daughter lineage enters above the duplicated subtree S, together
-with one mother lineage per species. Other mothers may be unmarked. -/
-def birth (S : ℕ) : Pattern :=
-  ⟨Birth.carriers S 0, Birth.carriers S 1, Birth.carriers S 2, Birth.carriers S 3,
-    Birth.conflict S⟩
-
-namespace Birth
-
 variable {a b i m S : ℕ}
 
 theorem mem_carriers : i ∈ lineages (carriers S a) ↔

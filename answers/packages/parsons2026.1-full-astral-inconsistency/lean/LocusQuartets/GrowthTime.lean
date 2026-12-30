@@ -12,10 +12,6 @@ def wedge : Filter Extension := comap Extension.t (𝓝[>] 0)
 
 namespace Extension
 
-theorem before (u : Extension) : u.a ≤ u.t := by linarith [u.short,u.longer]
-
-theorem after (u : Extension) : 0 < u.a+u.d := add_pos_of_nonneg_of_pos u.start u.longer
-
 theorem time_limit : Tendsto Extension.t wedge (𝓝 0) :=
   small_time.comp (tendsto_comap (f:=Extension.t))
 
@@ -41,18 +37,6 @@ theorem total_limit :
     Tendsto (fun u => Rates.span u.t (u.a+u.d)) wedge (𝓝 0) := by
   simpa [Rates.span] using
     ((before_limit.add step_limit).add time_limit).add (time_limit.pow 3)
-
-theorem span_pos (u : Extension) : 0 < Rates.span u.t u.a := by
-  have := u.time
-  have := u.start
-  unfold Rates.span
-  positivity
-
-theorem total_pos (u : Extension) : 0 < Rates.span u.t (u.a + u.d) := by
-  have := u.time
-  have := u.after
-  unfold Rates.span
-  positivity
 
 end Extension
 

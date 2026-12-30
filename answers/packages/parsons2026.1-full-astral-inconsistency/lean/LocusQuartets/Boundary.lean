@@ -8,12 +8,6 @@ namespace LocusQuartets
 
 open Filter Topology Set
 
-/-- Exact sign classification on the interval of central branch lengths. -/
-def Crossing (F : ℝ → ℝ → ℝ) (q : ℝ → ℝ) (t : ℝ) : Prop :=
-  0 < q t ∧ q t < t ∧ F t (q t) = 0 ∧
-    (∀ s, 0 ≤ s → s < q t → F t s < 0) ∧
-    (∀ s, q t < s → s ≤ t → 0 < F t s)
-
 namespace Secants
 
 variable {F : ℝ → ℝ → ℝ} {a b : ℝ}

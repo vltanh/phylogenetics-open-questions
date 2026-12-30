@@ -7,9 +7,6 @@ public import Mathlib.Combinatorics.Colex
 
 namespace LocusQuartets.Root
 
-/-- A bijective interpretation of the masks as finite sets of lineage indices. -/
-abbrev lineages : ℕ ≃ Finset ℕ := Finset.equivBitIndices
-
 theorem mem_lineages (i m : ℕ) : i ∈ lineages m ↔ m.testBit i = true := by
   simp [lineages]
 

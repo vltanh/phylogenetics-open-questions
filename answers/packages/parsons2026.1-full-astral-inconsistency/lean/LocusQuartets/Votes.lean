@@ -12,23 +12,12 @@ open scoped Classical
 
 variable {B T : Tree} {Ω : Type*} {W : ℕ → Ω → Weights Taxon}
 
-def vote (W : ℕ → Ω → Weights Taxon) (B T : Tree) (i : ℕ) (ω : Ω) :=
-  ∑ f ∈ disagreements B T, difference W f i ω
-
 theorem vote_mean (B T : Tree) (ω : Ω) (W : ℕ → Ω → Weights Taxon) (n : ℕ) :
     scores W ω n B - scores W ω n T = 2 * sampleMean (vote W B T) ω n := by
   simp only [scores_sub,sampleMean,vote,← Finset.sum_div]
   rw [Finset.sum_comm]
 
 variable [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
-
-/-- Only the joint comparison on the two tied trees needs full
-independence. The last condition is witnessed by a family whose gene
-genealogy displays every true quartet. -/
-def Joint (μ : Measure Ω) (W : ℕ → Ω → Weights Taxon) (B T : Tree) :=
-  iIndepFun (vote W B T) μ ∧
-    (∀ i, IdentDistrib (vote W B T i) (vote W B T 0) μ μ) ∧
-    0 < μ {ω | ∀ f ∈ disagreements B T, difference W f 0 ω = 1}
 
 omit [IsProbabilityMeasure μ] in
 theorem Joint.nonzero (h : Joint μ W B T) (hne : T ≠ B) :
@@ -40,11 +29,6 @@ theorem Joint.nonzero (h : Joint μ W B T) (hne : T ≠ B) :
   intro ω hω
   exact (Finset.sum_pos (fun i hi => (hω i hi).symm ▸ zero_lt_one)
     ⟨f,mem_disagreements.mpr ⟨hf,hg⟩⟩ : 0 < vote W B T 0 ω).ne'
-
-def Marginals (μ : Measure Ω) (W : ℕ → Ω → Weights Taxon)
-    (B : Tree) (b : Frame Taxon → Family) (z : ℝ) :=
-  (∀ i A C, Measurable (fun ω => W i ω A C)) ∧
-  ∀ f : Frame Taxon, f.Shows B → Replicates μ (difference W f) ((b f).events z)
 
 variable {b : Frame Taxon → Family} {z F J : ℝ}
 

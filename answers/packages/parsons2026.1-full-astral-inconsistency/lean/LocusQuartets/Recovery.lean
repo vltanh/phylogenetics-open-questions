@@ -9,30 +9,6 @@ namespace LocusQuartets.Six
 open LocusQuartets.Frame Filter Topology MeasureTheory Rates
 open scoped Classical
 
-/-- At a central length of zero, exchanging b and d interchanges the
-two mixed topologies. -/
-def Other (p : Rates) (agg : Bool) (j : Curve) :=
-  p.Extends agg j ∧ ∀ t, 0 < t → ∀ k f,
-    (j t 0 k).run f = (j t 0 k).run (fun x => f (-x))
-
-/-- Project the score observations to true-versus-alternative frames.
-The resolving branches for a quartet containing sisters have length at
-least t. All other frames use the two transversal contrasts. -/
-def Experiment (p : Rates) (agg : Bool) (g j : Curve) (B T : Tree)
-    (t s : ℝ) {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
-    (W : ℕ → Ω → Weights Taxon) :=
-  ∃ b, Marginals μ W B b (p.rate * span t s) ∧
-    ∀ f, f.Shows B → if pairs.Whole f then Short agg (p.clock * span t s) (p.coal*t) (b f)
-      else b f = if (cross f).Shows T then g t s else j t s
-
-/-- The exact outcome at every positive central length in the given range. -/
-def Phase (p : Rates) (agg : Bool) (g j : Curve) (B T : Tree) (q : ℝ → ℝ) (t : ℝ) :=
-  ∀ s, 0 < s → s ≤ t → ∀ (Ω : Type) [MeasurableSpace Ω] (μ : Measure Ω)
-    [IsProbabilityMeasure μ] (W : ℕ → Ω → Weights Taxon), Experiment p agg g j B T t s μ W →
-      (s < q t → Selects μ W (fun U => U = T)) ∧
-      (q t < s → Selects μ W (fun U => U = B)) ∧
-      (s = q t → Joint μ W B T → Selects μ W (fun U => U = B ∨ U = T) ∧ Half μ W B ∧ Half μ W T)
-
 variable {p : Rates} {agg : Bool} {B T : Tree} {t s : ℝ} {g j : Curve}
 
 def Small (p : Rates) (t s : ℝ) :=

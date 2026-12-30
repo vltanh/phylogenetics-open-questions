@@ -3,23 +3,22 @@ module
 public import Mathlib
 
 /-!
-# Quartet selection in a rapid radiation
+# ASTRAL-Pro with correct tags
 
-The input is the projected family experiment. A uniformized birth and loss
-process supplies the proposal count and the times of its points. Each
-revealed branch uses a Kingman genealogy or a forced split. Menus give
-the laws of the unexposed branches. Profiles record which focal species
-have an unselected sister. The flag `agg` selects one vote per anchor for
-true and one per accepted copy choice for false.
+Ranked ancestral trees give the counts with two unchosen sisters. The
+Boolean flag selects per-locus classes for true and individual accepted
+choices for false. Probability laws refer to single-family score
+differences under the proposal experiment. Arbitrary continuations on
+unexposed events are allowed. The library derives the projected kernels
+from slot, pair and genealogy calculations. Applying them to a complete
+continuous DLCoal history uses the argument of the paper.
 
-The root calculation checks the lineage masks with both sister mothers.
-Normalization and the score limits apply to arbitrary continuation laws.
-The six species are a, a', c, c', b, d in that order. A false central
-edge groups the cherries. The threshold statements distinguish the two
-scoring rules. For general block sets, grouping concerns all maximizers.
-Observations specify the marginal event probabilities of the score
-differences. The identification of these marginals in the full continuous
-genealogy process is a separate step in the paper.
+The score limits force the wrong optimum on six species. An explicit
+coupling realizes all marginal laws. The single-birth sign and the
+quadratic bound give recovery on short trees. For the critical lengths,
+the hypotheses describe reuse of histories on root extensions, singleton
+exchange and the joint family law at equality. The conclusions identify
+the crossings, their order, the optima and the limiting tie behavior.
 -/
 
 set_option autoImplicit false
@@ -154,6 +153,47 @@ def central : Pattern :=
   ⟨3,5,8,16, fun a b => a &&& 1 != 0 && b &&& 32 != 0⟩
 
 def centralMask (extra : Bool) : ℕ := if extra then 63 else 31
+
+/-- A bijective interpretation of the masks as finite sets of lineage indices. -/
+abbrev lineages : ℕ ≃ Finset ℕ := Finset.equivBitIndices
+
+namespace Birth
+
+/-- The mother of focal species i enters in slot i. Slot 4 contains all
+copies of the daughter, including a mark exactly for the species in S. -/
+def carriers (S i : ℕ) := 2^i ||| if S.testBit i then 16 else 0
+
+def conflict (S a b : ℕ) := a.testBit 4 && b &&& S != 0
+
+def maternal (S : ℕ) : Pattern := ⟨1,2,4,8,conflict S⟩
+
+end Birth
+
+/-- One daughter lineage enters above the duplicated subtree S, together
+with one mother lineage per species. Other mothers may be unmarked. -/
+def birth (S : ℕ) : Pattern :=
+  ⟨Birth.carriers S 0, Birth.carriers S 1, Birth.carriers S 2, Birth.carriers S 3,
+    Birth.conflict S⟩
+
+namespace Birth
+
+/-- The external sibling clades meeting the daughter path at speciation
+forks contribute one mark per represented species. -/
+def external (S : ℕ) : Tree → ℕ
+  | .leaf _ => 0
+  | .join l r =>
+    if 4 ∈ lineages l.mask then
+      external S l + if spec (birth S) l.mask r.mask then colors (birth S) r.mask else 0
+    else if 4 ∈ lineages r.mask then
+      external S r + if spec (birth S) l.mask r.mask then colors (birth S) l.mask else 0
+    else 0
+
+/-- A daughter anchor is eligible when at least three marks are in the
+daughter and the speciation siblings provide every missing mark. -/
+def eligible (S : ℕ) (t : Tree) : Bool :=
+  decide (3 ≤ colors (birth S) 16 ∧ colors (birth S) 16 + external S t = 4)
+
+end Birth
 
 end LocusQuartets.Root
 
@@ -586,6 +626,12 @@ variable {α ι Ω : Type*} [Finite α]
 def average (W : ℕ → Ω → Weights α) (ω : Ω) (m : ℕ) : Weights α :=
   fun A B => (∑ i ∈ Finset.range m, W i ω A B) / (m:ℝ)
 
+open scoped Classical
+
+/-- Each frame compares one pair of incompatible species splits. -/
+def disagreements (T U : Geometry.Topology α) : Finset (Frame α) :=
+  Finset.univ.filter fun f => f.Shows T ∧ (cross f).Shows U
+
 def scores (W : ℕ → Ω → Weights α) (ω : Ω) (m : ℕ) :=
   objective (average W ω m)
 
@@ -599,6 +645,11 @@ def Wins (G : Geometry.Topology α → Prop) (L : Geometry.Topology α → ℝ) 
   ∀ U, Optimal L U → G U
 
 variable [MeasurableSpace Ω]
+
+/-- Expected score of one family, in the ordered frame convention of
+`objective`. -/
+def population (μ : Measure Ω) (Y : Ω → Weights α) (T : Geometry.Topology α) :=
+  ∫ ω, objective (Y ω) T ∂μ
 
 /-- Every optimal topology has the specified property almost surely from
 some sample size on, and the success probability tends to one. -/
@@ -618,6 +669,140 @@ def Observations (t : ℝ) (μ : Measure Ω) (W : ℕ → Ω → Weights α) :=
     (p.events agg (e.view B f) d t)
 
 end Rates
+
+end LocusQuartets
+
+namespace LocusQuartets
+
+open MeasureTheory
+
+/-- Score reports conditioned on the number of locus proposals. -/
+abbrev Family := (k : ℕ) → Menu k
+
+namespace Family
+
+def events (b : Family) (z : ℝ) (A : Set ℝ) :=
+  ∑' k, proposals z k * (b k).run (A.indicator 1)
+
+def mean (b : Family) (z : ℝ) :=
+  ∑' k, proposals z k * (b k).run id
+
+end Family
+
+open Root MeasureTheory
+
+section
+variable {Ω α : Type*} [MeasurableSpace Ω]
+
+/-- The marginal law of the number of proposals in one family. -/
+def ProposalCounts (μ : Measure Ω) (K : Ω → ℕ) (z : ℝ) : Prop :=
+  Measurable K ∧ ∀ k, μ.real {ω | K ω = k} = proposals z k
+
+/-- At most k+1 copies per species give at most (k+1)⁴ choices of a
+quartet. The proposal count and the weights can be dependent. -/
+def CopyBound (μ : Measure Ω) (Y : Ω → Weights α) (z : ℝ) : Prop :=
+  ∃ K, ProposalCounts μ K z ∧
+    ∀ f : Frame α, ∀ᵐ ω ∂μ, |f.weight (Y ω)| ≤ ((K ω:ℝ)+1)^4
+end
+
+/-- A quiet proposal leaves either three unrestricted marks, or a
+single completed daughter in slot 4. In the latter case q is the
+conditional probability of a resolving pair merger before the first
+meeting of three marks within that daughter. -/
+inductive Input
+  | symmetric (a : Menu 1)
+  | common (m S : ℕ) (slots : lineages 31 ⊆ lineages m)
+      (x : 0 ∈ lineages S) (y : 1 ∈ lineages S) (u : Split) (alt : u ≠ .xy)
+      (q : Set.Icc (0:ℝ) 1)
+
+def Input.atRoot (S : ℕ) (u : Split) (q : ℝ) (agg : Bool) (f : ℝ → ℝ) (t : Tree) :=
+  let y := (score (birth S) agg .xy t 0 1 : ℝ) - score (birth S) agg u t 0 1
+  if Birth.eligible S t then q * f (y+1) + (1-q) * fair (fun x => f (y+x)) else f y
+
+def Input.run (agg : Bool) (f : ℝ → ℝ) : Input → ℝ
+  | .symmetric a => a.cycle f
+  | .common m S _ _ _ u _ q =>
+    ((histories (size m - 1) m).map (fun h =>
+      (h.1:ℝ) * Input.atRoot S u q agg f h.2)).sum / count m
+
+/-- With a single proposal the ordinary clock is independent of the
+proposal and the bounded daughter process. The mixing variable includes
+the birth location and unmarked arrivals. -/
+def OneProposal (agg : Bool) (m : ℝ) (b : Menu 1) : Prop :=
+  ∃ (ν : Measure ℝ) (_ : IsProbabilityMeasure ν) (q : ℝ → Input) (d : Menu 1),
+    ∀ f, Integrable (fun x => (q x).run agg f) ν ∧
+      b.run f = guardClock 1 m (∫ x, (q x).run agg f ∂ν) (d.run f)
+
+/-- In coalescent units, x is a lower bound on the internal length.
+The clock load m covers all ordinary pair events with one proposal. -/
+def Reduced (agg : Bool) (m x : ℝ) (b : Family) :=
+  (∃ L, x ≤ L ∧ ∀ f, (b 0).run f = guardClock 1 L (fair f) (f 1)) ∧ OneProposal agg m (b 1)
+
+/-- A central interval added above the two subtrees. The before and after
+lengths are a and a+d. -/
+structure Extension where
+  t : ℝ
+  a : ℝ
+  d : ℝ
+  time : 0 < t
+  start : 0 ≤ a
+  longer : 0 < d
+  short : a + d ≤ t
+
+abbrev Curve := ℝ → ℝ → (k : ℕ) → Menu k
+
+namespace Rates
+
+variable (p : Rates)
+
+/-- Each side has a long segment and a terminal fringe of length t³. -/
+def span (t s : ℝ) := s + t + t^3
+
+def mass (t s : ℝ) (k : ℕ) := proposals (p.rate * span t s) k
+
+def response (g : Curve) (t s : ℝ) : ℝ :=
+  ∑' k, p.mass t s k * (g t s k).run id
+
+def carried (u : Extension) (k : ℕ) :=
+  Real.exp (-p.rate*u.d) * p.mass u.t u.a k
+
+def fresh (u : Extension) (k : ℕ) :=
+  p.mass u.t (u.a + u.d) k - p.carried u k
+
+def pairClock (k : ℕ) := ((k+1 : ℝ)*p.n)^2 * p.coal
+
+def additional (u : Extension) (agg : Bool) (silent clock : Menu 1)
+    (f : ℝ → ℝ) :=
+  guardClock p.clock (span u.t (u.a+u.d))
+    (2*p.hit * shared agg true .xy f + (1-2*p.hit) * silent.cycle f) (clock.run f)
+
+/-- A fresh interval with no locus proposal leaves the genealogy unchanged
+until an ordinary pair clock rings. A sole proposal in the fresh interval
+can hit either side. All other fresh-proposal outcomes may vary freely. -/
+def Extends (agg : Bool) (g : Curve) : Prop :=
+  (∀ t s, 0 < t → 0 ≤ s → s ≤ t → ∀ f, (g t s 0).run f =
+    guardClock (2*p.coal) s (fair f) (f 1)) ∧
+  ∀ (u : Extension) (k : ℕ), 1 ≤ k →
+    ∃ (merge new : Menu k) (silent clock : Menu 1), ∀ f,
+      p.mass u.t (u.a + u.d) k * (g u.t (u.a + u.d) k).run f =
+        p.carried u k * guardClock (p.pairClock k) u.d
+          ((g u.t u.a k).run f) (merge.run f) +
+        p.fresh u k * (if k = 1 then p.additional u agg silent clock f else new.run f)
+
+/-- The response for the true split against the cherry grouping.
+The reference length leaves a rapid initial radiation at each t. -/
+def Calibrated (p : Rates) (agg : Bool) (g : Curve) :=
+  p.Extends agg g ∧ ∀ t, 0 < t → ∃ d, ∀ k f,
+    p.mass t (2*t^3) k * (g t (2*t^3) k).run f =
+      p.stratum t agg (.transversal ⟨true,false,true,false⟩ .xy) d f k
+
+end Rates
+
+/-- Exact sign classification on the interval of central branch lengths. -/
+def Crossing (F : ℝ → ℝ → ℝ) (q : ℝ → ℝ) (t : ℝ) : Prop :=
+  0 < q t ∧ q t < t ∧ F t (q t) = 0 ∧
+    (∀ s, 0 ≤ s → s < q t → F t s < 0) ∧
+    (∀ s, q t < s → s ≤ t → 0 < F t s)
 
 end LocusQuartets
 
@@ -643,6 +828,78 @@ def Predicts (p : Rates) (agg : Bool) (B T : Tree) :=
   ∀ᶠ t in 𝓝[>] 0, ∀ (Ω : Type) [MeasurableSpace Ω]
     (μ : Measure Ω) [IsProbabilityMeasure μ] (W : ℕ → Ω → Weights Taxon),
       p.Observations agg pairs B t μ W → Selects μ W (fun U => U = T)
+
+/-- A population prediction compares the expectations of the scores
+themselves. The sample conclusions use the same range of positive times. -/
+def PopulationPredicts (p : Rates) (agg : Bool) (B T : Tree) :=
+  ∀ᶠ t in 𝓝[>] 0, ∀ (Ω : Type) [MeasurableSpace Ω] (μ : Measure Ω)
+    [IsProbabilityMeasure μ] (W : ℕ → Ω → Weights Taxon),
+    p.Observations agg pairs B t μ W → CopyBound μ (W 0) (p.load t) →
+    (∀ U, Integrable (fun ω => objective (W 0 ω) U) μ) ∧
+    (∀ U, Optimal (population μ (W 0)) U ↔ U = T) ∧ Selects μ W (fun U => U = T)
+
+open ProbabilityTheory Rates LocusQuartets.Frame
+open scoped Classical
+
+variable {Ω : Type*}
+
+def vote (W : ℕ → Ω → Weights Taxon) (B T : Tree) (i : ℕ) (ω : Ω) :=
+  ∑ f ∈ disagreements B T, difference W f i ω
+
+variable [MeasurableSpace Ω]
+
+/-- At a tie use joint i.i.d. family comparisons. A gene tree displaying
+all true quartets witnesses the last event. -/
+def Joint (μ : Measure Ω) (W : ℕ → Ω → Weights Taxon) (B T : Tree) :=
+  iIndepFun (vote W B T) μ ∧
+    (∀ i, IdentDistrib (vote W B T i) (vote W B T 0) μ μ) ∧
+    0 < μ {ω | ∀ f ∈ disagreements B T, difference W f 0 ω = 1}
+
+def Marginals (μ : Measure Ω) (W : ℕ → Ω → Weights Taxon)
+    (B : Tree) (b : Frame Taxon → Family) (z : ℝ) :=
+  (∀ i A C, Measurable (fun ω => W i ω A C)) ∧
+  ∀ f : Frame Taxon, f.Shows B → Replicates μ (difference W f) ((b f).events z)
+
+/-- Limiting probability of being the unique maximizer. -/
+def Half (μ : Measure Ω) (W : ℕ → Ω → Weights Taxon) (B : Tree) :=
+  Tendsto (fun n => μ.real {ω | Wins (fun U => U = B) (scores W ω n)}) atTop (𝓝 (1/2))
+
+/-- At a central length of zero, exchanging b and d interchanges the
+two mixed topologies. -/
+def Other (p : Rates) (agg : Bool) (j : Curve) :=
+  p.Extends agg j ∧ ∀ t, 0 < t → ∀ k f,
+    (j t 0 k).run f = (j t 0 k).run (fun x => f (-x))
+
+/-- Project the score observations to true-versus-alternative frames.
+The resolving branches for a quartet containing sisters have length at
+least t. All other frames use the two transversal contrasts. -/
+def Experiment (p : Rates) (agg : Bool) (g j : Curve) (B T : Tree)
+    (t s : ℝ) {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
+    (W : ℕ → Ω → Weights Taxon) :=
+  ∃ b, Marginals μ W B b (p.rate * span t s) ∧
+    ∀ f, f.Shows B → if pairs.Whole f then Reduced agg (p.clock * span t s) (p.coal*t) (b f)
+      else b f = if (cross f).Shows T then g t s else j t s
+
+/-- The exact outcome at every positive central length in the given range. -/
+def Phase (p : Rates) (agg : Bool) (g j : Curve) (B T : Tree) (q : ℝ → ℝ) (t : ℝ) :=
+  ∀ s, 0 < s → s ≤ t → ∀ (Ω : Type) [MeasurableSpace Ω] (μ : Measure Ω)
+    [IsProbabilityMeasure μ] (W : ℕ → Ω → Weights Taxon), Experiment p agg g j B T t s μ W →
+      (s < q t → Selects μ W (fun U => U = T)) ∧
+      (q t < s → Selects μ W (fun U => U = B)) ∧
+      (s = q t → Joint μ W B T → Selects μ W (fun U => U = B ∨ U = T) ∧ Half μ W B ∧ Half μ W T)
+
+/-- All optimizers of the expected objective at every allowed central
+length. At equality the empirical optimizers eventually lie among them. -/
+def PopulationPhase (p : Rates) (agg : Bool) (g j : Curve) (B T : Tree)
+    (q : ℝ → ℝ) (t : ℝ) :=
+  ∀ s, 0 < s → s ≤ t → ∀ (Ω : Type) [MeasurableSpace Ω] (μ : Measure Ω)
+    [IsProbabilityMeasure μ] (W : ℕ → Ω → Weights Taxon), Experiment p agg g j B T t s μ W →
+      CopyBound μ (W 0) (p.rate * span t s) →
+      (∀ U, Integrable (fun ω => objective (W 0 ω) U) μ) ∧
+      (s < q t → ∀ U, Optimal (population μ (W 0)) U ↔ U = T) ∧
+      (q t < s → ∀ U, Optimal (population μ (W 0)) U ↔ U = B) ∧
+      (s = q t → (∀ U, Optimal (population μ (W 0)) U ↔ U = B ∨ U = T) ∧
+        Selects μ W (fun U => U = B ∨ U = T))
 
 end LocusQuartets.Six
 
@@ -675,33 +932,60 @@ theorem sisters (p : Rates) (agg two : Bool) (d : ℝ → Continuation) :
   sorry
 
 theorem wrong_optimum (p : Rates) (h : p.u = 0) :
-    ∃ B T : Tree, TrueTree B ∧ FalseTree T ∧ T ≠ B ∧ ∀ r, Predicts p r B T := by
+    ∃ B T : Tree, TrueTree B ∧ FalseTree T ∧ T ≠ B ∧ ∀ r, PopulationPredicts p r B T := by
   sorry
 
-theorem below_threshold (p : Rates) (agg : Bool) (B T : Tree) (ht : FalseTree T)
-    (h : p.u < p.threshold agg) : Predicts p agg B T := by
+theorem simultaneous (p : Rates) (agg : Bool) (h : p.u = 0) :
+    ∃ B T : Tree, TrueTree B ∧ FalseTree T ∧ T ≠ B ∧
+      ∀ᶠ t in 𝓝[>] 0, ∃ (Ω : Type) (_ : MeasurableSpace Ω)
+        (μ : Measure Ω) (_ : IsProbabilityMeasure μ) (W : ℕ → Ω → Weights Taxon),
+        p.Observations agg pairs B t μ W ∧ (∀ i ω A C, W i ω A C = W i ω C A) ∧
+        (∀ i, CopyBound μ (W i) (p.load t)) ∧
+        (∀ U, Integrable (fun ω => objective (W 0 ω) U) μ) ∧
+        (∀ U, Optimal (population μ (W 0)) U ↔ U = T) ∧ Selects μ W (fun U => U = T) := by
   sorry
 
-theorem above_threshold (p : Rates) (agg : Bool) (B : Tree) (hb : TrueTree B)
-    (h : p.threshold agg < p.u) : Predicts p agg B B := by
+theorem single_birth (m S : ℕ) (hm : Root.lineages 31 ⊆ Root.lineages m)
+    (hx : 0 ∈ Root.lineages S) (hy : 1 ∈ Root.lineages S) (agg : Bool) (s : Root.Split) :
+    0 ≤ rootTest (Root.birth S) m agg .xy s id := by
+  sorry
+
+theorem one_proposal (a : Input) (agg : Bool) : 0 ≤ a.run agg id := by
+  sorry
+
+theorem quadratic_bound (agg : Bool) (b : Family) (z m x : ℝ) (h : Reduced agg m x b)
+    (hz : 0 ≤ z) (hs : z ≤ 1/32) (hm : 0 ≤ m) (hx : 0 < x) (hu : x ≤ 1) :
+    x/4 - (16*z*m + 97*z^2) < b.mean z := by
+  sorry
+
+theorem recovery {α Ω : Type*} [Finite α] [MeasurableSpace Ω]
+    (μ : Measure Ω) [IsProbabilityMeasure μ] (W : ℕ → Ω → Weights α)
+    (B : LocusQuartets.Geometry.Topology α) (agg : Bool) (z m x : ℝ)
+    (hz : 0 ≤ z) (hs : z ≤ 1/32) (hm : 0 ≤ m) (hx : 0 < x) (hu : x ≤ 1)
+    (hl : 4*(16*z*m + 97*z^2) ≤ x) (hw : ∀ i A C, Measurable (fun ω => W i ω A C))
+    (hc : CopyBound μ (W 0) z)
+    (ho : ∀ f : Frame α, f.Shows B → ∃ b, Reduced agg m x b ∧
+      Replicates μ (difference W f) (b.events z)) :
+    (∀ U, Integrable (fun ω => objective (W 0 ω) U) μ) ∧
+    (∀ f : Frame α, f.Shows B → 0 < ∫ ω, difference W f 0 ω ∂μ) ∧
+    (∀ U, Optimal (population μ (W 0)) U ↔ U = B) ∧ Selects μ W (fun U => U = B) := by
+  sorry
+
+theorem transition (p : Rates) (agg : Bool) (B T : Tree) (g j : Curve)
+    (hp : p.u = 0) (hb : TrueTree B) (ht : FalseTree T)
+    (hg : p.Calibrated agg g) (hj : Other p agg j) :
+    ∃ q, Leading 2 q (p.threshold agg) ∧ ∀ᶠ t in 𝓝[>] 0,
+      Crossing (p.response g) q t ∧ PopulationPhase p agg g j B T q t ∧
+      Phase p agg g j B T q t := by
   sorry
 
 theorem thresholds (p : Rates) : 0 < p.threshold true ∧ p.threshold true < p.threshold false := by
   sorry
 
-theorem separation (b m c : ℝ) (hb : 0 < b) (hm : 0 ≤ m) (hc : 0 < c) :
-    ∃ u : ℝ, ∃ hu : 0 ≤ u,
-      let r : Rates := ⟨6,b,m,c,u,le_rfl,hb,hm,hc,hu,.inr rfl⟩
-      r.threshold true < u ∧ u < r.threshold false ∧
-        ∃ B T : Tree, TrueTree B ∧ FalseTree T ∧ T ≠ B ∧
-          Predicts r true B B ∧ Predicts r false B T := by
-  sorry
-
-theorem forced_grouping {α ι Ω : Type*} [Finite α] [MeasurableSpace Ω]
-    (p : Rates) (agg : Bool) (e : Pairs ι α) (B : LocusQuartets.Geometry.Topology α)
-    (h : p.u = 0) (ha : (Set.range e).Nonempty) (hb : (Set.range e)ᶜ.Nonempty) :
-    ∀ᶠ t in 𝓝[>] 0, ∀ (μ : Measure Ω) [IsProbabilityMeasure μ]
-      (W : ℕ → Ω → Weights α), p.Observations agg e B t μ W → Selects μ W e.Groups := by
+theorem ordered (p : Rates) (g f : Curve)
+    (hl : p.Calibrated true g) (hr : p.Calibrated false f) (hp : p.u = 0) :
+    ∃ q r : ℝ → ℝ, Leading 2 q (p.threshold true) ∧ Leading 2 r (p.threshold false) ∧
+      ∀ᶠ t in 𝓝[>] 0, q t < r t ∧ Crossing (p.response g) q t ∧ Crossing (p.response f) r t := by
   sorry
 
 end LocusQuartetsChallenge

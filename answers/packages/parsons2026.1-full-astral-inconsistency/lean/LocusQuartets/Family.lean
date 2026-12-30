@@ -8,18 +8,9 @@ namespace LocusQuartets
 
 open Filter Topology MeasureTheory ProbabilityTheory
 
-/-- Score reports conditioned on the number of locus proposals. -/
-abbrev Family := (k : ℕ) → Menu k
-
 namespace Family
 
 variable (b : Family) {z : ℝ}
-
-def events (b : Family) (z : ℝ) (A : Set ℝ) :=
-  ∑' k, proposals z k * (b k).run (A.indicator 1)
-
-def mean (b : Family) (z : ℝ) :=
-  ∑' k, proposals z k * (b k).run id
 
 theorem law (hz : 0 ≤ z) (k : ℕ) :
     FiniteLaw (fun f => proposals z k * (b k).run f) :=

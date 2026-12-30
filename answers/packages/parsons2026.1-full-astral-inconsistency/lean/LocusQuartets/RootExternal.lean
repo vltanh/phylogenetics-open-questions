@@ -51,11 +51,6 @@ theorem expand_score (hm : lineages 31 ⊆ lineages m) (hx : 0 ∈ lineages S)
         · rw [Nat.add_zero,Nat.add_assoc]
       · simp only [h₁,h₂,ite_false,false_or,Nat.add_zero]
 
-/-- A daughter anchor is eligible when at least three marks are in the
-daughter and the speciation siblings provide every missing mark. -/
-def eligible (S : ℕ) (t : Tree) : Bool :=
-  decide (3 ≤ colors (birth S) 16 ∧ colors (birth S) 16 + external S t = 4)
-
 theorem split_score (hm : lineages 31 ⊆ lineages m) (hx : 0 ∈ lineages S)
     (hd : d.On (daughterMask m S)) (ht : t.On m) (agg : Bool) (s : Split) :
     score (physical S) agg s (expand m S d t) 0 1 =

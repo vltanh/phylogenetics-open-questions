@@ -15,26 +15,32 @@ def Short (agg : Bool) (m x : ℝ) (b : Family) :=
     (b 0).run f = conditional consecutive .unbounded a .xz f) ∧
   Single agg m (b 1)
 
-namespace Short
+theorem Short.reduced {agg : Bool} {m x : ℝ} {b : Family} (h : Short agg m x b) :
+    Reduced agg m x b := by
+  obtain ⟨⟨a,ha,h₀⟩,h₁⟩ := h
+  refine ⟨⟨a.internal,ha,fun f => ?_⟩,h₁.reduced⟩
+  rw [h₀,conditional_law _ _ _ (by decide : Split.xz ≠ .xy),
+    ordinary_signal _ _ (by decide : Split.xz ≠ .xy),guardClock,neg_one_mul]
+  ring
+
+namespace Reduced
 
 variable {b : Family} {agg : Bool} {z m x : ℝ}
 
-theorem clear (h : Short agg m x b) (hs : z ≤ 1/32) (hx : 0 < x) (hu : x ≤ 1) :
+theorem clear (h : Reduced agg m x b) (hs : z ≤ 1/32) (hx : 0 < x) (hu : x ≤ 1) :
     x/4 < proposals z 0 * (b 0).run id := by
   obtain ⟨a,ha,hb⟩ := h.1
-  rw [hb,conditional_law _ _ _ (by decide : Split.xz ≠ .xy),fair_id,id_eq,
-    mul_zero,add_zero,mul_one,ordinary_signal _ _ (by decide : Split.xz ≠ .xy),
-    proposals,pow_zero,mul_one]
+  rw [hb,guardClock,neg_one_mul,fair_id,mul_zero,zero_add,id_eq,mul_one,proposals,pow_zero,mul_one]
   have h₀ : 1/2 < Real.exp (-z) := by linarith [Real.add_one_le_exp (-z)]
   have h₁ : x/2 ≤ 1 - Real.exp (-x) := by
     rw [Real.exp_neg, le_sub_comm, inv_le_iff_one_le_mul₀' (Real.exp_pos _)]
     nlinarith [mul_le_mul_of_nonneg_left (Real.add_one_le_exp x)
       (show 0 ≤ 1-x/2 by linarith)]
-  have h₂ : x/2 ≤ 1 - Real.exp (-a.internal) :=
+  have h₂ : x/2 ≤ 1 - Real.exp (-a) :=
     h₁.trans (sub_le_sub_left (Real.exp_le_exp.mpr (neg_le_neg ha)) _)
   nlinarith [mul_le_mul_of_nonneg_left h₂ (Real.exp_nonneg (-z))]
 
-theorem one (h : Short agg m x b) (hz : 0 ≤ z) (hm : 0 ≤ m) :
+theorem one (h : Reduced agg m x b) (hz : 0 ≤ z) (hm : 0 ≤ m) :
     -(16*z*m) ≤ proposals z 1 * (b 1).run id := by
   have he : proposals z 1 ≤ z := by simpa using proposals_le_pow hz 1
   linarith [mul_le_mul_of_nonneg_left (h.2.lower hm) (proposals_nonneg hz 1),
@@ -42,7 +48,7 @@ theorem one (h : Short agg m x b) (hz : 0 ≤ z) (hm : 0 ≤ m) :
 
 /-- The tail includes all ordinary mergers on histories with multiple
 proposals and all outcomes of the bounded daughter coalescents. -/
-theorem bound (h : Short agg m x b) (hz : 0 ≤ z) (hs : z ≤ 1/32)
+theorem bound (h : Reduced agg m x b) (hz : 0 ≤ z) (hs : z ≤ 1/32)
     (hm : 0 ≤ m) (hx : 0 < x) (hu : x ≤ 1) :
     x/4 - (16*z*m + 97*z^2) < b.mean z := by
   have ht := (abs_le.mp (proposal_tail hz hs (fun k => (b k).run id)
@@ -54,12 +60,18 @@ theorem bound (h : Short agg m x b) (hz : 0 ≤ z) (hs : z ≤ 1/32)
   linarith [h.clear hs hx hu,h.one hz hm,proposals_le_pow hz 2,
     mul_le_mul_of_nonneg_right hs (sq_nonneg z)]
 
-theorem positive (h : Short agg m x b) (hz : 0 ≤ z) (hs : z ≤ 1/32)
+theorem positive (h : Reduced agg m x b) (hz : 0 ≤ z) (hs : z ≤ 1/32)
     (hm : 0 ≤ m) (hx : 0 < x) (hu : x ≤ 1)
     (hl : 4*(16*z*m + 97*z^2) ≤ x) : 0 < b.mean z :=
   lt_of_le_of_lt (by linarith) (h.bound hz hs hm hx hu)
 
-end Short
+end Reduced
+
+theorem Short.positive {b : Family} {agg : Bool} {z m x : ℝ}
+    (h : Short agg m x b) (hz : 0 ≤ z) (hs : z ≤ 1/32)
+    (hm : 0 ≤ m) (hx : 0 < x) (hu : x ≤ 1)
+    (hl : 4*(16*z*m + 97*z^2) ≤ x) : 0 < b.mean z :=
+  h.reduced.positive hz hs hm hx hu hl
 
 /-- Strict empirical victories for each true split imply unique recovery
 of the species topology. -/
@@ -87,6 +99,19 @@ theorem unanimous {α Ω : Type*} [Finite α] [MeasurableSpace Ω] {μ : Measure
       ⟨f,mem_disagreements.mpr ⟨hf,hg⟩⟩)
   exact (not_lt.mpr (ht B)) (sub_pos.mp hpos)
 
+theorem reduced_recovery {α Ω : Type*} [Finite α] [MeasurableSpace Ω] {μ : Measure Ω}
+    [IsProbabilityMeasure μ] {W : ℕ → Ω → Weights α} {B : Geometry.Topology α}
+    {agg : Bool} {z m x : ℝ} (hz : 0 ≤ z) (hs : z ≤ 1/32) (hm : 0 ≤ m)
+    (hx : 0 < x) (hu : x ≤ 1) (hl : 4*(16*z*m + 97*z^2) ≤ x)
+    (hw : ∀ i A C, Measurable (fun ω => W i ω A C))
+    (ho : ∀ f : Frame α, f.Shows B → ∃ b, Reduced agg m x b ∧
+      Replicates μ (difference W f) (b.events z)) : Selects μ W (fun T => T = B) := by
+  apply unanimous hw
+  intro f hf
+  obtain ⟨b,hb,he⟩ := ho f hf
+  filter_upwards [b.sample_limit hz hs he] with ω hω
+  exact (tendsto_order.mp hω).1 0 (hb.positive hz hs hm hx hu hl)
+
 theorem quadratic_recovery {α Ω : Type*} [Finite α] [MeasurableSpace Ω] {μ : Measure Ω}
     [IsProbabilityMeasure μ] {W : ℕ → Ω → Weights α} {B : Geometry.Topology α}
     {agg : Bool} {z m x : ℝ} (hz : 0 ≤ z) (hs : z ≤ 1/32) (hm : 0 ≤ m)
@@ -94,10 +119,9 @@ theorem quadratic_recovery {α Ω : Type*} [Finite α] [MeasurableSpace Ω] {μ 
     (hw : ∀ i A C, Measurable (fun ω => W i ω A C))
     (ho : ∀ f : Frame α, f.Shows B → ∃ b, Short agg m x b ∧
       Replicates μ (difference W f) (b.events z)) : Selects μ W (fun T => T = B) := by
-  apply unanimous hw
+  refine reduced_recovery (agg := agg) hz hs hm hx hu hl hw ?_
   intro f hf
-  obtain ⟨b,hb,he⟩ := ho f hf
-  filter_upwards [b.sample_limit hz hs he] with ω hω
-  exact (tendsto_order.mp hω).1 0 (hb.positive hz hs hm hx hu hl)
+  obtain ⟨b,hb,hr⟩ := ho f hf
+  exact ⟨b,hb.reduced,hr⟩
 
 end LocusQuartets

@@ -37,10 +37,6 @@ namespace Six
 
 variable {B T : Tree} {W : ℕ → Ω → Weights Taxon} {b : Frame Taxon → Family} {z J : ℝ}
 
-/-- Limiting probability of being the unique maximizer. -/
-def Half (μ : Measure Ω) (W : ℕ → Ω → Weights Taxon) (B : Tree) :=
-  Tendsto (fun n => μ.real {ω | Wins (fun U => U = B) (scores W ω n)}) atTop (𝓝 (1/2))
-
 theorem winner_iff (L : Tree → ℝ) (h : T ≠ B) (ho : ∀ U, U ≠ B → U ≠ T → L U < L B) :
     (Wins (fun U => U = B) L ↔ L T < L B) ∧ (Wins (fun U => U = T) L ↔ L B < L T) := by
   constructor

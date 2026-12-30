@@ -31,33 +31,60 @@ theorem sisters (p : Rates) (agg two : Bool) (d : ℝ → Continuation) :
   exact p.sisters_leading agg d two
 
 theorem wrong_optimum (p : Rates) (h : p.u = 0) :
-    ∃ B T : Tree, TrueTree B ∧ FalseTree T ∧ T ≠ B ∧ ∀ r, Predicts p r B T := by
-  exact Six.counterexample p h
+    ∃ B T : Tree, TrueTree B ∧ FalseTree T ∧ T ≠ B ∧ ∀ r, PopulationPredicts p r B T := by
+  exact Six.population_counterexample p h
 
-theorem below_threshold (p : Rates) (agg : Bool) (B T : Tree) (ht : FalseTree T)
-    (h : p.u < p.threshold agg) : Predicts p agg B T := by
-  exact Six.threshold_low p agg ht h
+theorem simultaneous (p : Rates) (agg : Bool) (h : p.u = 0) :
+    ∃ B T : Tree, TrueTree B ∧ FalseTree T ∧ T ≠ B ∧
+      ∀ᶠ t in 𝓝[>] 0, ∃ (Ω : Type) (_ : MeasurableSpace Ω)
+        (μ : Measure Ω) (_ : IsProbabilityMeasure μ) (W : ℕ → Ω → Weights Taxon),
+        p.Observations agg pairs B t μ W ∧ (∀ i ω A C, W i ω A C = W i ω C A) ∧
+        (∀ i, CopyBound μ (W i) (p.load t)) ∧
+        (∀ U, Integrable (fun ω => objective (W 0 ω) U) μ) ∧
+        (∀ U, Optimal (population μ (W 0)) U ↔ U = T) ∧ Selects μ W (fun U => U = T) := by
+  exact Coupling.wrong_population p agg h
 
-theorem above_threshold (p : Rates) (agg : Bool) (B : Tree) (hb : TrueTree B)
-    (h : p.threshold agg < p.u) : Predicts p agg B B := by
-  exact Six.threshold_high p agg hb h
+theorem single_birth (m S : ℕ) (hm : Root.lineages 31 ⊆ Root.lineages m)
+    (hx : 0 ∈ Root.lineages S) (hy : 1 ∈ Root.lineages S) (agg : Bool) (s : Root.Split) :
+    0 ≤ rootTest (Root.birth S) m agg .xy s id := by
+  exact Root.birth_nonneg hm hx hy agg s
+
+theorem one_proposal (a : Input) (agg : Bool) : 0 ≤ a.run agg id := by
+  exact a.nonneg agg
+
+theorem quadratic_bound (agg : Bool) (b : Family) (z m x : ℝ) (h : Reduced agg m x b)
+    (hz : 0 ≤ z) (hs : z ≤ 1/32) (hm : 0 ≤ m) (hx : 0 < x) (hu : x ≤ 1) :
+    x/4 - (16*z*m + 97*z^2) < b.mean z := by
+  exact h.bound hz hs hm hx hu
+
+theorem recovery {α Ω : Type*} [Finite α] [MeasurableSpace Ω]
+    (μ : Measure Ω) [IsProbabilityMeasure μ] (W : ℕ → Ω → Weights α)
+    (B : LocusQuartets.Geometry.Topology α) (agg : Bool) (z m x : ℝ)
+    (hz : 0 ≤ z) (hs : z ≤ 1/32) (hm : 0 ≤ m) (hx : 0 < x) (hu : x ≤ 1)
+    (hl : 4*(16*z*m + 97*z^2) ≤ x) (hw : ∀ i A C, Measurable (fun ω => W i ω A C))
+    (hc : CopyBound μ (W 0) z)
+    (ho : ∀ f : Frame α, f.Shows B → ∃ b, Reduced agg m x b ∧
+      Replicates μ (difference W f) (b.events z)) :
+    (∀ U, Integrable (fun ω => objective (W 0 ω) U) μ) ∧
+    (∀ f : Frame α, f.Shows B → 0 < ∫ ω, difference W f 0 ω ∂μ) ∧
+    (∀ U, Optimal (population μ (W 0)) U ↔ U = B) ∧ Selects μ W (fun U => U = B) := by
+  exact quadratic_population hz hs hm hx hu hl hw hc ho
+
+theorem transition (p : Rates) (agg : Bool) (B T : Tree) (g j : Curve)
+    (hp : p.u = 0) (hb : TrueTree B) (ht : FalseTree T)
+    (hg : p.Calibrated agg g) (hj : Other p agg j) :
+    ∃ q, Leading 2 q (p.threshold agg) ∧ ∀ᶠ t in 𝓝[>] 0,
+      Crossing (p.response g) q t ∧ PopulationPhase p agg g j B T q t ∧
+      Phase p agg g j B T q t := by
+  exact exact_population_transition hp hb ht hg hj
 
 theorem thresholds (p : Rates) : 0 < p.threshold true ∧ p.threshold true < p.threshold false := by
   exact ⟨p.threshold_pos true, p.threshold_order⟩
 
-theorem separation (b m c : ℝ) (hb : 0 < b) (hm : 0 ≤ m) (hc : 0 < c) :
-    ∃ u : ℝ, ∃ hu : 0 ≤ u,
-      let r : Rates := ⟨6,b,m,c,u,le_rfl,hb,hm,hc,hu,.inr rfl⟩
-      r.threshold true < u ∧ u < r.threshold false ∧
-        ∃ B T : Tree, TrueTree B ∧ FalseTree T ∧ T ≠ B ∧
-          Predicts r true B B ∧ Predicts r false B T := by
-  exact Six.separation_exists b m c hb hm hc
-
-theorem forced_grouping {α ι Ω : Type*} [Finite α] [MeasurableSpace Ω]
-    (p : Rates) (agg : Bool) (e : Pairs ι α) (B : LocusQuartets.Geometry.Topology α)
-    (h : p.u = 0) (ha : (Set.range e).Nonempty) (hb : (Set.range e)ᶜ.Nonempty) :
-    ∀ᶠ t in 𝓝[>] 0, ∀ (μ : Measure Ω) [IsProbabilityMeasure μ]
-      (W : ℕ → Ω → Weights α), p.Observations agg e B t μ W → Selects μ W e.Groups := by
-  exact p.grouping agg e B h ha hb
+theorem ordered (p : Rates) (g f : Curve)
+    (hl : p.Calibrated true g) (hr : p.Calibrated false f) (hp : p.u = 0) :
+    ∃ q r : ℝ → ℝ, Leading 2 q (p.threshold true) ∧ Leading 2 r (p.threshold false) ∧
+      ∀ᶠ t in 𝓝[>] 0, q t < r t ∧ Crossing (p.response g) q t ∧ Crossing (p.response f) r t := by
+  exact hl.ordered hr hp
 
 end LocusQuartetsChallenge

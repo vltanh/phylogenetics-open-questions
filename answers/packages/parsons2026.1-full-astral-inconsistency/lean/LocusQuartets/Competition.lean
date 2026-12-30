@@ -13,10 +13,6 @@ open scoped Classical
 
 variable {α ι Ω : Type*} [Finite α]
 
-/-- Each frame compares one pair of incompatible species splits. -/
-def disagreements (T U : Geometry.Topology α) : Finset (Frame α) :=
-  Finset.univ.filter fun f => f.Shows T ∧ (cross f).Shows U
-
 theorem mem_disagreements {T U : Geometry.Topology α} {f : Frame α} :
     f ∈ disagreements T U ↔ f.Shows T ∧ (cross f).Shows U := by simp [disagreements]
 

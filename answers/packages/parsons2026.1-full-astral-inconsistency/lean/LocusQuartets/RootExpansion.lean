@@ -63,17 +63,6 @@ theorem expand_mask (hd : d.On (daughterMask m S)) (ht : t.On k) :
     (expand m S d t).mask = expandMask m S t.mask := by
   rw [(expand_on hd ht).mask_eq,ht.mask_eq]
 
-/-- The external sibling clades meeting the daughter path at speciation
-forks contribute one mark per represented species. -/
-def external (S : ℕ) : Tree → ℕ
-  | .leaf _ => 0
-  | .join l r =>
-    if 4 ∈ lineages l.mask then
-      external S l + if spec (birth S) l.mask r.mask then colors (birth S) r.mask else 0
-    else if 4 ∈ lineages r.mask then
-      external S r + if spec (birth S) l.mask r.mask then colors (birth S) l.mask else 0
-    else 0
-
 theorem external_bound (S : ℕ) (ht : t.On k) (h : 4 ∈ lineages t.mask) :
     colors (birth S) 16 + external S t ≤ colors (birth S) t.mask := by
   induction ht with
