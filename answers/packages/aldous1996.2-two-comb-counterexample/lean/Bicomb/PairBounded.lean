@@ -24,9 +24,6 @@ theorem pair_logarithmic (hp : ProbabilityLaw p) (he : Exchangeable p)
     have hy : y.card = D^k := Finset.card_range _
     have hyne := Finset.card_pos.mp (by omega : 0 < y.card)
     have hx : 8 ≤ x.card := hd.trans ((Nat.le_mul_of_pos_right D hn').trans hn)
-    have hmul : 3 * y.card ≤ x.card := by
-      rw [hy]
-      exact (Nat.mul_le_mul_right _ (by omega : 3 ≤ D)).trans hn
     have hscale : 4 * (y.card:ℝ) ≤ x.card * p fiveLabels giraffe := by
       rw [hy]
       calc
@@ -35,7 +32,7 @@ theorem pair_logarithmic (hp : ProbabilityLaw p) (he : Exchangeable p)
         _ = (↑(D * D^k) : ℝ) * p fiveLabels giraffe := by push_cast; ring
         _ ≤ _ := mul_le_mul_of_nonneg_right (by exact_mod_cast hn) hgir.le
     push_cast
-    linarith [ih hy.ge, pair_growth_step hp he hs hg hgir hyne hx hmul hscale]
+    linarith [ih hy.ge, pair_growth_step hp he hs hg hgir hyne hx hscale]
 
 theorem pair_bounded_iff (hp : ProbabilityLaw p) (he : Exchangeable p)
     (hs : SamplingConsistent p) (hg : PairElimination p) : BoundedMean p ↔ BicombSupport p := by

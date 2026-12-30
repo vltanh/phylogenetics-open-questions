@@ -1,6 +1,7 @@
 module
 
 public import Bicomb.LeastSplitTree
+public import Bicomb.Singleton
 
 @[expose] public noncomputable section
 
@@ -40,8 +41,8 @@ theorem least_split_sum (hp : ProbabilityLaw p) (hx : x.Nonempty)
 
 /-- Group elimination is preserved when the two child label sets of the deleted clade
 are prescribed. No Markov branching property is imposed. -/
-theorem split_factor (hp : ProbabilityLaw p) (hsam : SamplingConsistent p)
-    (hg : AllElimination p) (hcx : c ⊂ x) (ha : a.Nonempty) (hac : a ⊂ c)
+theorem split_factor (hp : ProbabilityLaw p) (hg : AllElimination p)
+    (hcx : c ⊂ x) (ha : a.Nonempty) (hac : a ⊂ c)
     (f : Hierarchy → Prop) :
     mass p x (fun h => (c ∈ h ∧ a ∈ h ∧ c \ a ∈ h) ∧ f (restrictTree h (x \ c))) =
       mass p x (fun h => c ∈ h ∧ a ∈ h ∧ c \ a ∈ h) * mass p (x \ c) f := by
@@ -52,7 +53,7 @@ theorem split_factor (hp : ProbabilityLaw p) (hsam : SamplingConsistent p)
     have unc := least_split_sum hp hx ha hac (fun _ => True)
     simp only [and_true] at unc
     have eq := least_split_sum hp hx ha hac (fun h => f (restrictTree h (x \ c)))
-    rw [eliminate_event (hg _ _ hc hcx) f, least_factor hp hsam hg ha hcx f,
+    rw [eliminate_event (hg _ _ hc hcx) f, least_factor hp (all_sampling hp hg) hg ha hcx f,
       ← sub_mul, unc, Finset.sum_mul] at eq
     have hm : a ∈ Finset.Ico a c := Finset.left_mem_Ico.mpr hac
     rw [← Finset.sum_erase_add _ _ hm,

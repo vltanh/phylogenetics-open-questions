@@ -73,14 +73,30 @@ theorem all_iff_even (hp : ProbabilityLaw p) (he : Exchangeable p) (hs : Samplin
   refine ⟨fun hg x c hc _ => hg x c hc, fun hg _ _ hc hcx => ?_⟩
   exact elimination_from_even_subsets hp he hs hc hcx fun y _ a _ => hg y a
 
-theorem pair_implies_triple (hp : ProbabilityLaw p) (he : Exchangeable p)
-    (hs : SamplingConsistent p) (hg : PairElimination p) (x c : Labels)
+theorem pair_prefix_triple (hp : ProbabilityLaw p) (he : Exchangeable p)
+    (hs : SamplingConsistent p) (N : ℕ) (hg : PairsThrough p N) (x c : Labels)
+    (hx : x.card ≤ N)
     (hn : c.card = 3) (hcx : c ⊂ x) : Eliminate p x c := by
   refine elimination_from_even_subsets hp he hs (Finset.card_pos.mp (by omega)) hcx ?_
-  intro y _ a hac ha hev
+  intro y hy a hac ha hev
   have hlu := Finset.card_le_card hac
   have hpos := Finset.card_pos.mpr ha
   obtain ⟨k,hk⟩ := hev
-  exact hg y a (by omega)
+  exact hg y a ((Finset.card_le_card hy).trans hx) (by omega)
+
+theorem pair_implies_triple (hp : ProbabilityLaw p) (he : Exchangeable p)
+    (hs : SamplingConsistent p) (hg : PairElimination p) (x c : Labels)
+    (hn : c.card = 3) (hcx : c ⊂ x) : Eliminate p x c := by
+  exact pair_prefix_triple hp he hs x.card (fun y a _ => hg y a) x c le_rfl hn hcx
+
+theorem even_prefix_iff (hp : ProbabilityLaw p) (he : Exchangeable p)
+    (hs : SamplingConsistent p) (N : ℕ) :
+    GroupsThrough p N ↔
+      ∀ x c : Labels, x.card ≤ N → c.Nonempty → Even c.card → c ⊂ x → Eliminate p x c := by
+  constructor
+  · exact fun h x c hx hc _ => h x c hx hc
+  · intro ht x c hx hc hcx
+    exact elimination_from_even_subsets hp he hs hc hcx fun y hy a _ =>
+      ht y a ((Finset.card_le_card hy).trans hx)
 
 end Bicomb

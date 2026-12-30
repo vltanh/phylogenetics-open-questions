@@ -47,7 +47,7 @@ theorem Kernel.extension (hk : Kernel p W) (hp : ProbabilityLaw p)
 theorem HasChildren.scalar (hv : HasChildren p q v) (hp : ProbabilityLaw p)
     (hq : ProbabilityLaw q) (hk : Kernel q W) (hc : c.Nonempty)
     (hd : Disjoint s c) (hg : Eliminate p (s ∪ c) c)
-    (hf : ∀ a : Labels, a.Nonempty → a ⊆ s → Eliminate q (a ∪ c) c)
+    (hf : ∀ a : Labels, a.Nonempty → a ⊆ s → a.card < s.card → Eliminate q (a ∪ c) c)
     {i j : ℕ} (hi : 0 < i) (hj : 0 < j) (hn : s.card = i+j) :
     v (i+c.card) j * clade W c.card i + v i (j+c.card) * clade W c.card j +
       v c.card (i+j) * split W i j = mass p (s ∪ c) (fun h => c ∈ h) * v i j := by
@@ -63,8 +63,8 @@ theorem HasChildren.scalar (hv : HasChildren p q v) (hp : ProbabilityLaw p)
   obtain ⟨hda,hdb⟩ := Finset.disjoint_union_left.mp hd
   have e := hv.joint hp hq h₁ h₃ hab hc hd
   rw [extension_elim hd hg,hv h₁ h₃ hab,hk h₁ h₃ hab,
-    hk.extension hq hc hda (hf a ia Finset.subset_union_left),
-    hk.extension hq hc hdb (hf b ib Finset.subset_union_right),ha',hb'] at e
+    hk.extension hq hc hda (hf a ia Finset.subset_union_left (by omega)),
+    hk.extension hq hc hdb (hf b ib Finset.subset_union_right (by omega)),ha',hb'] at e
   apply mul_right_cancel₀ h₂.ne'
   apply mul_right_cancel₀ h₄.ne'
   linear_combination -e
@@ -77,15 +77,18 @@ theorem fresh_sets (s c : ℕ) :
 
 theorem HasChildren.rule (hv : HasChildren p q v) (hp : ProbabilityLaw p)
     (hq : ProbabilityLaw q) (hk : Kernel q W) (hs : SamplingConsistent p)
-    (hg : PairElimination p) (hf : PairElimination q) : ChildRule W v := by
-  refine ⟨hv.base hp hq,hv.nonneg hp hq,hv.symm hq,hv.down hk hp hq hs (hk.sampling hq),?_⟩
-  intro n hn
+    {N : ℕ} (hg : PairsThrough p N) (hf : PairsThrough q (N-1)) : ChildRule W v N := by
+  refine ⟨hv.base hp hq,hv.nonneg hp hq,hv.symm hq,
+    fun i j hi hj _ => hv.down hk hp hq hs (hk.sampling hq) i j hi hj,?_⟩
+  intro n hn hN
   obtain ⟨s,c,hd,ha,hb⟩ := fresh_sets n 2
   have hcx := clade_proper (s := s) (Finset.card_pos.mp (by omega)) hd
   refine ⟨mass p (s ∪ c) (fun h => c ∈ h), ?_⟩
   intro i j hi hj hij
-  have e := hv.scalar hp hq hk (Finset.card_pos.mp (by omega)) hd (hg _ _ hb hcx)
-    (fun a h₁ h₂ => hf _ _ hb (clade_proper h₁ (Finset.disjoint_of_subset_left h₂ hd)))
+  have e := hv.scalar hp hq hk (Finset.card_pos.mp (by omega)) hd
+    (hg _ _ (by rw [Finset.card_union_of_disjoint hd]; omega) hb hcx)
+    (fun a h₁ h₂ h₃ => hf _ _ (by have := Finset.card_union_le a c; omega) hb
+      (clade_proper h₁ (Finset.disjoint_of_subset_left h₂ hd)))
     hi hj (by omega)
   rwa [hb] at e
 

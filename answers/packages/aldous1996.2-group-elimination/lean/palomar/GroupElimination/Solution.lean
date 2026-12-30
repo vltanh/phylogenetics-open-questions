@@ -80,8 +80,9 @@ theorem pair_prefix_elimination_iff (W : Weights) (n : ℕ) (hn : 6 ≤ n) :
   GroupElimination.pair_prefix_elimination_iff W n hn
 
 theorem pair_seven_leaf_obstruction : ∃ W : Weights,
+    (∀ i j, 0 < W.q i j) ∧
     (∀ c t, 0<c → c+leaves t ≤ 7 → joint W c t = clade W c (leaves t) * mass W t) ∧
-    (split W 2 2 ≠ 0 ∧ split W 2 2 ≠ 1/15 ∧ split W 2 2 ≠ 1/9) ∧
+    1/12 < split W 2 2 ∧ split W 2 2 < 1/9 ∧
     ¬ (∀ t, leaves t ≤ 6 → joint W 2 t = clade W 2 (leaves t) * mass W t) :=
   GroupElimination.pair_seven_leaf_obstruction
 

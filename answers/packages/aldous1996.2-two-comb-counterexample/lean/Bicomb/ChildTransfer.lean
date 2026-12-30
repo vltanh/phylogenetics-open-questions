@@ -52,16 +52,21 @@ theorem HasChildren.transfer (hv : HasChildren p q v) (hw : HasChildren q q w)
   rw [div_mul_eq_mul_div,eq_div_iff hz.ne']
   linear_combination -e
 
-theorem HasChildren.transfer_pair (hv : HasChildren p q v) (hw : HasChildren q q w)
+theorem HasChildren.transfer_pair_through (hv : HasChildren p q v) (hw : HasChildren q q w)
     (hp : ProbabilityLaw p) (hq : ProbabilityLaw q)
     (hep : Exchangeable p) (heq : Exchangeable q)
     (hsp : SamplingConsistent p) (hsq : SamplingConsistent q)
-    (hg : PairElimination p) : PairElimination q := by
-  intro x c hc hcx
+    {N : ℕ} (hg : PairsThrough p N) : PairsThrough q (N-1) := by
+  intro x c hn hc hcx
   have hs := Finset.sdiff_nonempty.mpr hcx.2
   obtain ⟨i,hi⟩ := ((x \ c) ∪ c).exists_notMem
   have e := hv.transfer hw hp hq hep heq hsp hsq hs (Finset.card_pos.mp (by omega : 0 < c.card))
-    Finset.sdiff_disjoint hi (hg _ _ hc (clade_proper (hs.mono Finset.subset_union_left)
+    Finset.sdiff_disjoint hi (hg _ _ (by
+      rw [Finset.union_right_comm,Finset.sdiff_union_of_subset hcx.1]
+      have := Finset.card_union_le x {i}
+      rw [Finset.card_singleton] at this
+      have := Finset.card_lt_card hcx
+      omega) hc (clade_proper (hs.mono Finset.subset_union_left)
       (Finset.disjoint_union_left.mpr ⟨Finset.sdiff_disjoint,
         Finset.disjoint_singleton_left.mpr fun h => hi (Finset.mem_union_right _ h)⟩)))
   rwa [Finset.sdiff_union_of_subset hcx.1] at e

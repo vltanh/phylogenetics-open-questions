@@ -98,10 +98,14 @@ theorem ample_variance (hp : ProbabilityLaw p) (he : Exchangeable p)
 theorem pair_growth_step (hp : ProbabilityLaw p) (he : Exchangeable p)
     (hs : SamplingConsistent p) (hg : PairElimination p)
     (hgir : 0 < p fiveLabels giraffe) (hy : y.Nonempty) (hx : 8 ≤ x.card)
-    (hn : 3*y.card ≤ x.card) (hm : 4 * (y.card:ℝ) ≤ x.card * p fiveLabels giraffe) :
+    (hm : 4 * (y.card:ℝ) ≤ x.card * p fiveLabels giraffe) :
     meanCherries p y + p fiveLabels giraffe / 28 ≤ meanCherries p x := by
   let z := Finset.range x.card
   have hz : z.card = x.card := Finset.card_range _
+  have bound := (mass_bounds hp (show fiveLabels.Nonempty by decide) (fun h => h = giraffe)).2
+  rw [hp.mass_at (show fiveLabels.Nonempty by decide)] at bound
+  have h : 4 * (y.card:ℝ) ≤ x.card := hm.trans (mul_le_of_le_one_right (by positivity) bound)
+  have hn : 4 * y.card ≤ x.card := by exact_mod_cast h
   have hq : quartetLabels ⊆ z :=
     Finset.Subset.trans (show quartetLabels ⊆ Finset.range 8 by decide) (Finset.range_mono hx)
   have h := ample_probability hp he hs hq y.card (by omega) hgir (by rwa [hz])

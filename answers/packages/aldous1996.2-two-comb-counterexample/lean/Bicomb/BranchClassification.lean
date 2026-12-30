@@ -89,13 +89,38 @@ theorem markov_group_iff (hp : ProbabilityLaw p) (he : Exchangeable p)
     · exact same_all h pda_elimination
     · exact same_all h yule_elimination
 
+theorem Kernel.full_support (hk : Kernel p W) (hp : ProbabilityLaw p)
+    (hpos : ∀ i j, 0 < W.q i j) : FullSupport p := by
+  intro x h hb
+  induction hb with
+  | leaf i => rw [leaf_mass hp]; exact zero_lt_one
+  | @node a b t u ht hu hd iha ihb =>
+    rw [hk ht hu hd]
+    exact mul_pos (mul_pos (div_pos (hpos _ _) (GroupElimination.scale_pos W _)) iha) ihb
+
+theorem Kernel.balanced_mass (hk : Kernel p W) (hp : ProbabilityLaw p) :
+    p quartetLabels balanced = split W 2 2 := by
+  have pair (i j : ℕ) (h : i ≠ j) :
+      p ({i} ∪ {j}) (fork {i} {j} {{i}} {{j}}) = 1 := by
+    rw [hk (Binary.leaf i) (Binary.leaf j) (by simp [h]),Finset.card_singleton,
+      Finset.card_singleton,HasChildren.base hk hp hp,leaf_mass hp,leaf_mass hp,mul_one,mul_one]
+  have hl := Binary.node (Binary.leaf 0) (Binary.leaf 1) (by decide)
+  have hr := Binary.node (Binary.leaf 2) (Binary.leaf 3) (by decide)
+  have e := hk hl hr (by decide)
+  rw [pair 0 1 (by decide),pair 2 3 (by decide),mul_one,mul_one] at e
+  convert e using 2 <;> decide
+
 theorem markov_sharp_threshold :
     ∃ p : Law, ProbabilityLaw p ∧ Exchangeable p ∧ SamplingConsistent p ∧ MarkovBranching p ∧
-      GroupsThrough p 7 ∧ ¬ PairsThrough p 8 := by
-  obtain ⟨W,h₇,_,h₈⟩ := GroupElimination.pair_seven_leaf_obstruction
+      FullSupport p ∧ GroupsThrough p 7 ∧
+      1/12 < p quartetLabels balanced ∧ p quartetLabels balanced < 1/9 ∧ ¬ PairsThrough p 8 := by
+  obtain ⟨W,hpos,h₇,lo,hi,h₈⟩ := GroupElimination.pair_seven_leaf_obstruction
   obtain ⟨p,hg,hk⟩ := kernel_exists W
   have hp := kernel_probability hg hk
-  exact ⟨p,hp,hk.exchangeable hp,hk.sampling hp,HasChildren.markov hk hp,
-    (hk.groups_iff hp 7).mpr h₇,fun he => h₈ ((hk.test_iff hp (m := 6) (by decide : 0 < 2)).mp he)⟩
+  refine ⟨p,hp,hk.exchangeable hp,hk.sampling hp,HasChildren.markov hk hp,
+    hk.full_support hp hpos,(hk.groups_iff hp 7).mpr h₇,?_,?_,fun he =>
+      h₈ ((hk.test_iff hp (m := 6) (by decide : 0 < 2)).mp he)⟩
+  · rwa [hk.balanced_mass hp]
+  · rwa [hk.balanced_mass hp]
 
 end Bicomb

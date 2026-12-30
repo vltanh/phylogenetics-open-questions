@@ -54,7 +54,7 @@ theorem upper_concentration (hp : ProbabilityLaw p) (hs : SamplingConsistent p)
 /-- Lower tail relative to the mean. -/
 theorem lower_concentration (hp : ProbabilityLaw p) (hs : SamplingConsistent p)
     (hg : PairElimination p) (hx : 3 ≤ x.card) {a j : ℕ}
-    {θ : ℝ} (hθ : 0 ≤ θ) (hm : 0 < meanCherries p x)
+    {θ : ℝ} (hθ : 0 ≤ θ)
     (hb : (a : ℝ) + j ≤ θ * meanCherries p x) :
     belowMass p x a ≤ θ^j := by
   have hne : x.Nonempty := Finset.card_pos.mp (by omega)
@@ -64,6 +64,8 @@ theorem lower_concentration (hp : ProbabilityLaw p) (hs : SamplingConsistent p)
     push_cast at hb
     have e : (a : ℝ) + 1 ≤ θ * meanCherries p x := by linarith
     have f := ih (a := a+1) (by push_cast; linarith)
+    have hm : 0 < meanCherries p x := pos_of_mul_pos_right
+      (show 0 < θ * meanCherries p x by linarith [Nat.cast_nonneg (α := ℝ) a]) hθ
     apply le_of_mul_le_mul_left _ hm
     calc
       _ ≤ _ := below_recursion hp hs hg hx a

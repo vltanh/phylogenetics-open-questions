@@ -139,21 +139,22 @@ theorem pair_classification (W : Weights) :
     · rw [eq_of_table (V := yule) hy]
       exact yule_elimination 2 (by decide)
 
-/-- An infinite splitting rule passes all group tests through seven leaves and fails
+/-- A strictly positive splitting rule passes all group tests through seven leaves and fails
 a pair test on eight leaves, with a noncanonical quartet probability. -/
 theorem pair_seven_leaf_obstruction : ∃ W : Weights,
+    (∀ i j, 0 < W.q i j) ∧
     (∀ c t, 0<c → c+leaves t ≤ 7 → joint W c t = clade W c (leaves t) * mass W t) ∧
-    (split W 2 2 ≠ 0 ∧ split W 2 2 ≠ 1/15 ∧ split W 2 2 ≠ 1/9) ∧
+    1/12 < split W 2 2 ∧ split W 2 2 < 1/9 ∧
     ¬ (∀ t, leaves t ≤ 6 → joint W 2 t = clade W 2 (leaves t) * mass W t) := by
   obtain ⟨u,lo,hi,cubic⟩ := threshold_parameters
-  obtain ⟨W,first,second⟩ := threshold_weights lo hi
+  obtain ⟨W,hpos,first,second⟩ := threshold_weights lo hi
   have data : ThresholdMoments W u := ⟨cubic,first,second⟩
-  have h : split W 2 2 ≠ 0 ∧ split W 2 2 ≠ 1/15 ∧ split W 2 2 ≠ 1/9 := by
-    rw [quartet_probability, first]
-    have nz : 2-u ≠ 0 := by linarith
-    refine ⟨?_,?_,?_⟩ <;> intro eq <;> field_simp [nz] at eq <;> linarith
-  refine ⟨W,(bounded_elimination_iff W 7).mpr (fun _ _ _ => threshold_seven_tests data),
-    h,fun eight => ?_⟩
-  exact (pair_quartet W eight).elim h.1 (fun e => e.elim h.2.1 h.2.2)
+  have h : 1/12 < split W 2 2 ∧ split W 2 2 < 1/9 := by
+    have hd : 0 < 2-u := by linarith
+    rw [quartet_probability, first, lt_div_iff₀ hd, div_lt_iff₀ hd]
+    constructor <;> linarith
+  refine ⟨W,hpos,(bounded_elimination_iff W 7).mpr (fun _ _ _ => threshold_seven_tests data),
+    h.1,h.2,fun eight => ?_⟩
+  rcases pair_quartet W eight with e|e|e <;> linarith [h.1,h.2]
 
 end GroupElimination

@@ -142,8 +142,44 @@ theorem markov_group_iff {p : Law} (hp : ProbabilityLaw p) (he : Exchangeable p)
 
 theorem markov_sharp_threshold :
     ∃ p : Law, ProbabilityLaw p ∧ Exchangeable p ∧ SamplingConsistent p ∧ MarkovBranching p ∧
-      GroupsThrough p 7 ∧ ¬ PairsThrough p 8 :=
+      FullSupport p ∧ GroupsThrough p 7 ∧
+      1/12 < p quartetLabels balanced ∧ p quartetLabels balanced < 1/9 ∧ ¬ PairsThrough p 8 :=
   Bicomb.markov_sharp_threshold
+
+theorem root_determination {p : Law} (hp : ProbabilityLaw p) (hs : SamplingConsistent p)
+    (hr : RootOnly p) (N : ℕ) (hn : 7 ≤ N) :
+    PairsThrough p N ↔ SameThrough p pdaLaw N ∨ SameThrough p productLaw N :=
+  Bicomb.root_determination hp hs hr N hn
+
+theorem bicomb_determination {p : Law} (hp : ProbabilityLaw p) (he : Exchangeable p)
+    (hs : SamplingConsistent p) (hg : p fiveLabels giraffe = 0)
+    (N : ℕ) (hn : 7 ≤ N) :
+    (∀ n, 6 ≤ n → n ≤ N → RootPairTest p (Finset.range n)) ↔
+      SameThrough p combLaw N ∨ SameThrough p markedLaw N :=
+  Bicomb.bicomb_determination hp he hs hg N hn
+
+theorem markov_determination {p : Law} (hp : ProbabilityLaw p) (he : Exchangeable p)
+    (hs : SamplingConsistent p) (hm : MarkovBranching p) (N : ℕ) (hn : 8 ≤ N) :
+    PairsThrough p N ↔ SameThrough p combLaw N ∨ SameThrough p pdaLaw N ∨
+      SameThrough p yuleLaw N :=
+  Bicomb.markov_determination hp he hs hm N hn
+
+theorem child_prefix {p : Law} (hp : ProbabilityLaw p) (he : Exchangeable p)
+    (hs : SamplingConsistent p) (hc : CommonChildren p) (N : ℕ) (hn : 8 ≤ N) :
+    PairsThrough p N ↔ SameThrough p combLaw N ∨ SameThrough p markedLaw N ∨
+      SameThrough p pdaLaw N ∨ SameThrough p productLaw N ∨ SameThrough p yuleLaw N :=
+  Bicomb.child_prefix hp he hs hc N hn
+
+theorem child_tests_iff {p : Law} (hp : ProbabilityLaw p) (he : Exchangeable p)
+    (hs : SamplingConsistent p) (hc : CommonChildren p) (N : ℕ) (hn : 8 ≤ N) :
+    PairsThrough p N ↔ GroupsThrough p N :=
+  Bicomb.child_tests_iff hp he hs hc N hn
+
+theorem child_sharp_threshold :
+    ∃ p : Law, ProbabilityLaw p ∧ Exchangeable p ∧ SamplingConsistent p ∧ CommonChildren p ∧
+      FullSupport p ∧ GroupsThrough p 7 ∧
+      1/12 < p quartetLabels balanced ∧ p quartetLabels balanced < 1/9 ∧ ¬ PairsThrough p 8 :=
+  Bicomb.child_sharp_threshold
 
 theorem child_classification {p : Law} (hp : ProbabilityLaw p) (he : Exchangeable p)
     (hs : SamplingConsistent p) (hc : CommonChildren p) :
@@ -164,21 +200,43 @@ theorem mixture_iff {a b d e f : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hd : 0 ≤ 
     AllElimination (mixture a b d e f) ↔ a=1 ∨ b=1 ∨ d=1 ∨ e=1 ∨ f=1 :=
   Bicomb.mixture_iff ha hb hd he hf hs
 
+theorem mixture_determination {a b d e f : ℝ}
+    (ha : 0 ≤ a) (hb : 0 ≤ b) (hd : 0 ≤ d) (he : 0 ≤ e) (hf : 0 ≤ f)
+    (hs : a+b+d+e+f = 1) :
+    PairsThrough (mixture a b d e f) 7 ↔ a=1 ∨ b=1 ∨ d=1 ∨ e=1 ∨ f=1 :=
+  Bicomb.mixture_determination ha hb hd he hf hs
+
+theorem mixture_through_six {b d : ℝ} (hb : 0 ≤ b) (hd : 0 ≤ d) (hs : b+d=1) :
+    GroupsThrough (mixture 0 b d 0 0) 6 :=
+  Bicomb.mixture_through_six hb hd hs
+
+theorem even_prefix_iff {p : Law} (hp : ProbabilityLaw p) (he : Exchangeable p)
+    (hs : SamplingConsistent p) (N : ℕ) :
+    GroupsThrough p N ↔
+      ∀ x c : Labels, x.card ≤ N → c.Nonempty → Even c.card → c ⊂ x → Eliminate p x c :=
+  Bicomb.even_prefix_iff hp he hs N
+
 theorem all_iff_even {p : Law} (hp : ProbabilityLaw p) (he : Exchangeable p) (hs : SamplingConsistent p) :
     AllElimination p ↔ EvenElimination p :=
   Bicomb.all_iff_even hp he hs
+
+theorem pair_prefix_triple {p : Law} (hp : ProbabilityLaw p) (he : Exchangeable p)
+    (hs : SamplingConsistent p) (N : ℕ) (hg : PairsThrough p N) (x c : Labels)
+    (hx : x.card ≤ N)
+    (hn : c.card = 3) (hcx : c ⊂ x) : Eliminate p x c :=
+  Bicomb.pair_prefix_triple hp he hs N hg x c hx hn hcx
 
 theorem pair_implies_triple {p : Law} (hp : ProbabilityLaw p) (he : Exchangeable p)
     (hs : SamplingConsistent p) (hg : PairElimination p) (x c : Labels)
     (hn : c.card = 3) (hcx : c ⊂ x) : Eliminate p x c :=
   Bicomb.pair_implies_triple hp he hs hg x c hn hcx
 
-theorem split_factor {p : Law} {x a c : Labels} (hp : ProbabilityLaw p) (hsam : SamplingConsistent p)
-    (hg : AllElimination p) (hcx : c ⊂ x) (ha : a.Nonempty) (hac : a ⊂ c)
+theorem split_factor {p : Law} {x a c : Labels} (hp : ProbabilityLaw p) (hg : AllElimination p)
+    (hcx : c ⊂ x) (ha : a.Nonempty) (hac : a ⊂ c)
     (f : Hierarchy → Prop) :
     mass p x (fun h => (c ∈ h ∧ a ∈ h ∧ c \ a ∈ h) ∧ f (restrictTree h (x \ c))) =
       mass p x (fun h => c ∈ h ∧ a ∈ h ∧ c \ a ∈ h) * mass p (x \ c) f :=
-  Bicomb.split_factor hp hsam hg hcx ha hac f
+  Bicomb.split_factor hp hg hcx ha hac f
 
 theorem support_growth {p : Law} (hp : ProbabilityLaw p) (he : Exchangeable p)
     (hs : SamplingConsistent p) (hg : AllElimination p)
@@ -194,10 +252,10 @@ theorem upper_concentration {p : Law} {x : Labels} (hp : ProbabilityLaw p) (hs :
 
 theorem lower_concentration {p : Law} {x : Labels} (hp : ProbabilityLaw p) (hs : SamplingConsistent p)
     (hg : PairElimination p) (hx : 3 ≤ x.card) {a j : ℕ}
-    {θ : ℝ} (hθ : 0 ≤ θ) (hm : 0 < meanCherries p x)
+    {θ : ℝ} (hθ : 0 ≤ θ)
     (hb : (a : ℝ) + j ≤ θ * meanCherries p x) :
     belowMass p x a ≤ θ^j :=
-  Bicomb.lower_concentration hp hs hg hx hθ hm hb
+  Bicomb.lower_concentration hp hs hg hx hθ hb
 
 theorem logarithmic_growth {p : Law} {x : Labels} (hp : ProbabilityLaw p) (he : Exchangeable p)
     (hs : SamplingConsistent p) (hg : AllElimination p)
@@ -222,9 +280,9 @@ theorem variance_bound {p : Law} {x y : Labels} (hp : ProbabilityLaw p) (he : Ex
 theorem pair_growth_step {p : Law} {x y : Labels} (hp : ProbabilityLaw p) (he : Exchangeable p)
     (hs : SamplingConsistent p) (hg : PairElimination p)
     (hgir : 0 < p fiveLabels giraffe) (hy : y.Nonempty) (hx : 8 ≤ x.card)
-    (hn : 3*y.card ≤ x.card) (hm : 4 * (y.card:ℝ) ≤ x.card * p fiveLabels giraffe) :
+    (hm : 4 * (y.card:ℝ) ≤ x.card * p fiveLabels giraffe) :
     meanCherries p y + p fiveLabels giraffe / 28 ≤ meanCherries p x :=
-  Bicomb.pair_growth_step hp he hs hg hgir hy hx hn hm
+  Bicomb.pair_growth_step hp he hs hg hgir hy hx hm
 
 theorem pair_logarithmic {p : Law} {x : Labels} (hp : ProbabilityLaw p) (he : Exchangeable p)
     (hs : SamplingConsistent p) (hg : PairElimination p)

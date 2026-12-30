@@ -24,7 +24,8 @@ theorem Kernel.root_test (hk : Kernel p W) (hp : ProbabilityLaw p)
     have hd' := Finset.disjoint_of_subset_left hle hd
     exact h _ _ (by rw [Finset.card_union_of_disjoint hd']; have := Finset.card_le_card hle; omega)
       hb (clade_proper hn hd')
-  have e := HasChildren.scalar hk hp hp hk hc hd (ht s hs (Finset.Subset.refl _)) ht hi hj ha
+  have e := HasChildren.scalar hk hp hp hk hc hd (ht s hs (Finset.Subset.refl _))
+    (fun a h₁ h₂ _ => ht a h₁ h₂) hi hj ha
   rw [kernel_clade hp hk hc Finset.subset_union_right,Finset.union_sdiff_right,
     Finset.sdiff_eq_self_of_disjoint hd,ha,hb,Nat.add_comm i k,Nat.add_comm j k] at e
   unfold RootTest
