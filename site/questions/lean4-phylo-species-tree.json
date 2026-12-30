@@ -3615,45 +3615,37 @@
    "text": "Extend ASTRAL-X to multi-copy gene family trees, so that it accounts for paralogous sequences and gene duplication and loss.",
    "kind": "theoretical",
    "tag": "direction",
-   "state": "partial",
+   "state": "claimed",
    "at": "Section 4 (Discussion), p. 40",
-   "answer": "A draft scores tagged multicopy families in linear time per candidate tripartition and optimizes the exact objective over given species-cluster transitions. It reads tagged ASTER output. Native ASTRAL-X integration and large-scale performance remain open.",
+   "answer": "Rooted multicopy families with fixed tags can be scored by correcting repeated species at adjacent-copy least common ancestors and propagating eligible exterior species. Complete guides from potentially incomplete families supply the ASTRAL-X CPU search graph. Exact local optimality holds over that graph. The method accepts ASTER tags. Biological tag accuracy and GPU scalability remain separate questions.",
    "by": [
     {
-     "relation": "partial_answer",
-     "scope": "Provides static exact tagged multicopy scoring and a reference candidate-constrained optimizer with ASTER tag-only input. Native ASTRAL-X integration, genome-scale performance and tag-error behavior remain open.",
+     "relation": "resolution",
+     "scope": "The CPU implementation uses rooted binary families with valid fixed speciation and duplication tags, including duplication followed by loss. It optimizes the ASTRAL-Pro score over the represented species trees. An unrestricted optimum requires an adequate graph. The recovery bounds assume the stated margins and witnesses. Neither biological tag accuracy nor GPU performance follows from the analysis.",
      "publication": "draft",
      "check": "checked",
      "works": [
       {
-       "title": "Compact tagged multicopy quartet scoring for ASTRAL-X",
-       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/astral-x.3-multicopy-scoring",
-       "shows": "Signed events at adjacent-copy LCAs recover distinct descendant species counts, and the eligible exterior is an additive union along speciation ancestors. These give exact ASTRAL-Pro tripartition weights in $O(L)$ time and space after $O(L\\alpha(L))$ preprocessing, and support exact optimization over supplied ASTRAL-X species-cluster transitions.",
-       "draft": true
+       "title": "ASTRAL-X: Scaling Coalescent-Based Species Tree Inference to 300,000 Taxa",
+       "url": "https://doi.org/10.64898/2026.07.31.742122",
+       "authors": "Saha, Bayzid",
+       "year": "2026",
+       "shows": "Proposes accommodating multicopy families, paralogy, duplication and loss in ASTRAL-X."
       }
      ],
      "credits": [
-      {
-       "name": "OpenAI Codex",
-       "role": "by",
-       "type": "ai"
-      },
       {
        "name": "The-Anh Vu-Le",
        "role": "directed by",
        "type": "human"
       }
      ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/astral-x.3-multicopy-scoring",
      "lean": [
       {
        "name": "MulticopyScoring",
        "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/astral-x.3-multicopy-scoring/lean",
        "credits": [
-        {
-         "name": "OpenAI Codex",
-         "role": "by",
-         "type": "ai"
-        },
         {
          "name": "The-Anh Vu-Le",
          "role": "directed by",
@@ -3661,7 +3653,29 @@
         }
        ],
        "stages": {
+        "statement": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-29",
+          "note": "Lean verifies the event counts, eligible exterior, combinatorial slots, guide splits, optimum within a search expression, doubled score and finite witness bounds. The geometric interpretation of quartet classes uses ASTRAL-Pro. The software bridge, preprocessing costs, tag accuracy and statistical interpretation are outside the Lean statements.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1905", "https://github.com/vltanh/phylogenetics-open-questions/blob/24af12e15ed746088a474406b17a28f504fef3cf/answers/packages/astral-x.3-multicopy-scoring/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/24af12e15ed746088a474406b17a28f504fef3cf/answers/packages/astral-x.3-multicopy-scoring/docs/FORMALIZATION.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/24af12e15ed746088a474406b17a28f504fef3cf/answers/packages/astral-x.3-multicopy-scoring/lean/MulticopyScoring/Model.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/24af12e15ed746088a474406b17a28f504fef3cf/answers/packages/astral-x.3-multicopy-scoring/lean/MulticopyScoring/TreeDefs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/24af12e15ed746088a474406b17a28f504fef3cf/answers/packages/astral-x.3-multicopy-scoring/lean/MulticopyScoring/GuideDefs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/24af12e15ed746088a474406b17a28f504fef3cf/answers/packages/astral-x.3-multicopy-scoring/lean/MulticopyScoring/SearchDefs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/24af12e15ed746088a474406b17a28f504fef3cf/answers/packages/astral-x.3-multicopy-scoring/lean/palomar/MulticopyScoring/Challenge.lean"],
+          "independent": false,
+          "earlier": false
+         }
+        ],
         "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-29",
+          "note": "A fresh build of the extracted archive with the pinned Lean toolchain and dependency revisions passed. The library and Solution pass collectAxioms with only propext, Classical.choice and Quot.sound permitted. Comparator accepted the local exports with Lean, NanoDa and verified con-ron. Only the separate Challenge contains placeholders. Archive SHA-256 f6dc0cd09d246ce76ea9946e0060545f680135bbbdc476af5a2fcd6c770edf38.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1905", "https://github.com/vltanh/phylogenetics-open-questions/blob/24af12e15ed746088a474406b17a28f504fef3cf/answers/packages/astral-x.3-multicopy-scoring/lean/lean-toolchain", "https://github.com/vltanh/phylogenetics-open-questions/blob/24af12e15ed746088a474406b17a28f504fef3cf/answers/packages/astral-x.3-multicopy-scoring/lean/lake-manifest.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/24af12e15ed746088a474406b17a28f504fef3cf/answers/packages/astral-x.3-multicopy-scoring/lean/scripts/Audit.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/24af12e15ed746088a474406b17a28f504fef3cf/answers/packages/astral-x.3-multicopy-scoring/lean/palomar/MulticopyScoring/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/24af12e15ed746088a474406b17a28f504fef3cf/answers/packages/astral-x.3-multicopy-scoring/lean/palomar/MulticopyScoring/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/24af12e15ed746088a474406b17a28f504fef3cf/answers/packages/astral-x.3-multicopy-scoring/checks/comparator.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/24af12e15ed746088a474406b17a28f504fef3cf/answers/packages/astral-x.3-multicopy-scoring/palomar-source.zip.sha256"],
+          "independent": true,
+          "earlier": false
+         },
          {
           "outcome": "failed",
           "by": "Lean CI",
@@ -3670,6 +3684,18 @@
           "note": "The declaration `interior_adjacent_occurrences` in palomar/MulticopyScoring/Solution.lean at line 8 uses `sorry` according to Lean. The admission introduces `sorryAx`, which is outside the permitted axioms.",
           "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1905", "https://github.com/vltanh/phylogenetics-open-questions/blob/1151851c0ca585aa89b3b8e35663aed92dadd631/answers/packages/astral-x.3-multicopy-scoring/lean/palomar/MulticopyScoring/Solution.lean#L8", "https://github.com/vltanh/phylogenetics-open-questions/blob/1151851c0ca585aa89b3b8e35663aed92dadd631/answers/packages/astral-x.3-multicopy-scoring/lean/palomar/MulticopyScoring/Solution.lean#L13", "https://github.com/vltanh/phylogenetics-open-questions/blob/1151851c0ca585aa89b3b8e35663aed92dadd631/answers/packages/astral-x.3-multicopy-scoring/lean/palomar/MulticopyScoring/Solution.lean#L17"],
           "independent": true,
+          "earlier": true
+         }
+        ],
+        "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-29",
+          "note": "The adjacent occurrence identity telescopes over child subtrees. Propagation and the slot count give the packed weight and its invariance under color permutations. Pruning retains the speciation split under completion. A structural recurrence realizes a feasible maximum and its score scales exactly by two. Witness events and the class margin imply recovery within the stated model.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1905", "https://github.com/vltanh/phylogenetics-open-questions/blob/24af12e15ed746088a474406b17a28f504fef3cf/answers/packages/astral-x.3-multicopy-scoring/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/24af12e15ed746088a474406b17a28f504fef3cf/answers/packages/astral-x.3-multicopy-scoring/docs/FORMALIZATION.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/24af12e15ed746088a474406b17a28f504fef3cf/answers/packages/astral-x.3-multicopy-scoring/lean/MulticopyScoring/Adjacent.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/24af12e15ed746088a474406b17a28f504fef3cf/answers/packages/astral-x.3-multicopy-scoring/lean/MulticopyScoring/Events.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/24af12e15ed746088a474406b17a28f504fef3cf/answers/packages/astral-x.3-multicopy-scoring/lean/MulticopyScoring/Exterior.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/24af12e15ed746088a474406b17a28f504fef3cf/answers/packages/astral-x.3-multicopy-scoring/lean/MulticopyScoring/Classes.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/24af12e15ed746088a474406b17a28f504fef3cf/answers/packages/astral-x.3-multicopy-scoring/lean/MulticopyScoring/Guides.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/24af12e15ed746088a474406b17a28f504fef3cf/answers/packages/astral-x.3-multicopy-scoring/lean/MulticopyScoring/Search.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/24af12e15ed746088a474406b17a28f504fef3cf/answers/packages/astral-x.3-multicopy-scoring/lean/MulticopyScoring/Coverage.lean"],
+          "independent": false,
           "earlier": false
          }
         ]
@@ -3682,11 +3708,21 @@
         "outcome": "passed",
         "by": "OpenAI Codex",
         "type": "ai",
+        "date": "2026-12-29",
+        "note": "Within any subtree, k positive occurrences of a species induce k−1 adjacent corrections if k is positive. Disjoint children at a speciation permit the exterior union. A duplication passes the exterior unchanged. A balanced class uses a designated left pair, so the opposite pair must not be counted again. Exact small tree enumeration, upstream local searches, tag import, integer overflow rejection and traceback checks test the resulting scores.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1905", "https://github.com/vltanh/phylogenetics-open-questions/blob/24af12e15ed746088a474406b17a28f504fef3cf/answers/packages/astral-x.3-multicopy-scoring/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/24af12e15ed746088a474406b17a28f504fef3cf/answers/packages/astral-x.3-multicopy-scoring/checks/verify.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/24af12e15ed746088a474406b17a28f504fef3cf/answers/packages/astral-x.3-multicopy-scoring/checks/verify_local.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/24af12e15ed746088a474406b17a28f504fef3cf/answers/packages/astral-x.3-multicopy-scoring/checks/verify_native.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/24af12e15ed746088a474406b17a28f504fef3cf/answers/packages/astral-x.3-multicopy-scoring/checks/upstream.json"],
+        "independent": false,
+        "earlier": false
+       },
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
         "date": "2026-12-12",
         "note": "A subtree intersects each species occurrence list in a contiguous block. Internal adjacent-copy LCAs therefore subtract exactly one fewer event than the positive count for a present species. Disjointness at a speciation separates the sibling from all lower eligible siblings. Balanced classes use a designated gene child and unordered opposite singletons, while unbalanced classes use both possible pair sources. A correct complete family supplies every true quartet and every required cluster.",
         "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1905", "https://doi.org/10.64898/2026.07.31.742122", "https://github.com/vltanh/phylogenetics-open-questions/blob/1151851c0ca585aa89b3b8e35663aed92dadd631/answers/packages/astral-x.3-multicopy-scoring/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/1151851c0ca585aa89b3b8e35663aed92dadd631/answers/packages/astral-x.3-multicopy-scoring/lean/MulticopyScoring/Model.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/1151851c0ca585aa89b3b8e35663aed92dadd631/answers/packages/astral-x.3-multicopy-scoring/lean/palomar/MulticopyScoring/Solution.lean"],
-        "independent": false,
-        "earlier": false
+        "independent": true,
+        "earlier": true
        }
       ],
       "fit": [
@@ -3694,11 +3730,21 @@
         "outcome": "passed",
         "by": "OpenAI Codex",
         "type": "ai",
+        "date": "2026-12-29",
+        "note": "The discussion asks for a multicopy extension. A rooted tagged family supplies a complete guide at each speciation and per-locus tripartition weights. Native ASTRAL-X DPTable and Inference run the constrained search. The input can come from ASTER. Fixed tags and the represented graph limit the guarantee.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1905", "https://doi.org/10.64898/2026.07.31.742122", "https://github.com/vltanh/phylogenetics-open-questions/blob/24af12e15ed746088a474406b17a28f504fef3cf/answers/packages/astral-x.3-multicopy-scoring/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/24af12e15ed746088a474406b17a28f504fef3cf/answers/packages/astral-x.3-multicopy-scoring/docs/FORMALIZATION.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/24af12e15ed746088a474406b17a28f504fef3cf/answers/packages/astral-x.3-multicopy-scoring/code/infer.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/24af12e15ed746088a474406b17a28f504fef3cf/answers/packages/astral-x.3-multicopy-scoring/code/MulticopyBridge.java", "https://github.com/vltanh/phylogenetics-open-questions/blob/24af12e15ed746088a474406b17a28f504fef3cf/answers/packages/astral-x.3-multicopy-scoring/checks/upstream.json"],
+        "independent": false,
+        "earlier": false
+       },
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
         "date": "2026-12-12",
         "note": "This gives exact static scoring and constrained optimization with supplied roots and tags. Recovery assumes pure duplication and loss with positive probability of an intact family. Estimated tag quality, native integration and genome-scale costs remain open.",
         "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1905", "https://doi.org/10.64898/2026.07.31.742122", "https://github.com/vltanh/phylogenetics-open-questions/blob/1151851c0ca585aa89b3b8e35663aed92dadd631/answers/packages/astral-x.3-multicopy-scoring/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/1151851c0ca585aa89b3b8e35663aed92dadd631/answers/packages/astral-x.3-multicopy-scoring/lean/MulticopyScoring/Model.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/1151851c0ca585aa89b3b8e35663aed92dadd631/answers/packages/astral-x.3-multicopy-scoring/lean/palomar/MulticopyScoring/Solution.lean"],
-        "independent": false,
-        "earlier": false
+        "independent": true,
+        "earlier": true
        }
       ]
      }
