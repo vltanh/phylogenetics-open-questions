@@ -1,6 +1,6 @@
 # Inconsistency of ASTRAL-Pro with correct rooting and tagging
 
-[Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Proof guide](CLAIM_MAP.md) · [Sources and priority](SOURCE_AUDIT.md) · [Credits](docs/CREDITS.md)
+[Hexagon preprint](https://hexagonmath.org/abs/2612.12525v1) · [Preprint source and Lean proofs](https://hexagonmath.org/src/2612.12525v1) · [Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Proof guide](CLAIM_MAP.md) · [Sources and priority](SOURCE_AUDIT.md) · [Credits](docs/CREDITS.md)
 
 [Conjecture 1 of Parsons, Liu, Dua, Markin and Molloy](https://www.biorxiv.org/content/10.64898/2026.01.20.700722v2) concerns exact maximization of the ASTRAL-Pro objective under DLCoal. The conjecture fails even with a common population size, contemporaneous tips and the true roots and tags. The result applies to the per-locus score of [Zhang et al.](https://doi.org/10.1093/molbev/msaa139) and to counting every accepted copy choice separately. The behavior of a search or rooting heuristic is a separate question.
 
@@ -16,7 +16,7 @@ At fixed rates and number of species, a binary species tree of sufficiently smal
 
 ## Formal statements
 
-[Definitions](lean/LocusQuartets/Defs.lean) · [Challenge](lean/palomar/LocusQuartets/Challenge.lean) · [Solution](lean/palomar/LocusQuartets/Solution.lean) · [Comparator](lean/palomar/LocusQuartets/comparator.json) · [Metadata](lean/palomar/LocusQuartets/formalization.yaml)
+[Definitions](lean/LocusQuartets/Defs.lean) · [Challenge](lean/palomar/LocusQuartets/Challenge.lean) · [Solution](lean/palomar/LocusQuartets/Solution.lean) · [Comparator](lean/palomar/LocusQuartets/comparator.json) · [Metadata](lean/palomar/LocusQuartets/formalization.yaml) · [Standalone project](https://github.com/vltanh/phylogenetics-open-questions/tree/1b28ee626e0efdc051f0d2a0beaa891ded322bf7)
 
 The principal comparisons in `LocusQuartetsChallenge` are `wrong_optimum`, `recovery` and `transition`. The [proof guide](CLAIM_MAP.md) describes their probability hypotheses, the library statements for tagged trees, and the link to DLCoal established in the paper. The [Lean archive](submission.zip) is self-contained apart from pinned dependencies. The [source archive](palomar-source.zip) includes the paper, proofs, documentation and tests.
 
