@@ -480,6 +480,26 @@ theorem pair_implies_triple {p : Law} (hp : ProbabilityLaw p) (he : Exchangeable
     (hn : c.card = 3) (hcx : c ⊂ x) : Eliminate p x c := by
   sorry
 
+theorem yule_perturbation (n : ℕ) (hn : 0 < n) (r : Law) (he : Exchangeable r)
+    (hb : ∀ x : Labels, x.card = n → ∀ t, ¬ Binary x t → r x t = 0)
+    (hz : ∀ x : Labels, x.card = n → mass r x (fun _ => True) = 0) :
+    ∃ δ : ℝ, 0 < δ ∧ ∀ z : ℝ, |z| < δ → ∃ p : Law,
+      ProbabilityLaw p ∧ Exchangeable p ∧ SamplingConsistent p ∧ FullSupport p ∧
+        ∀ x : Labels, x.card = n → ∀ t, p x t = yuleLaw x t + z * r x t := by
+  sorry
+
+theorem early_pairs_iff {p : Law} (hp : ProbabilityLaw p) (he : Exchangeable p)
+    (hs : SamplingConsistent p) (n : ℕ) (hn : n ≤ 7) :
+    PairsThrough p n ↔ GroupsThrough p n := by
+  sorry
+
+theorem finite_pair_separation :
+    ∃ p : Law, ProbabilityLaw p ∧ Exchangeable p ∧ SamplingConsistent p ∧ FullSupport p ∧
+      SameThrough p yuleLaw 7 ∧ PairsThrough p 8 ∧
+      (∃ x c : Labels, x.card = 8 ∧ c.card = 4 ∧ c ⊂ x ∧ ¬ Eliminate p x c) ∧
+      ¬ GroupsThrough p 8 := by
+  sorry
+
 theorem split_factor {p : Law} {x a c : Labels} (hp : ProbabilityLaw p) (hg : AllElimination p)
     (hcx : c ⊂ x) (ha : a.Nonempty) (hac : a ⊂ c)
     (f : Hierarchy → Prop) :

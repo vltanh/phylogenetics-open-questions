@@ -37,6 +37,7 @@ import all Bicomb.Classification
 import all Bicomb.Concentration
 import all Bicomb.Determination
 import all Bicomb.DiscreteVariance
+import all Bicomb.FiniteSeparation
 import all Bicomb.Geometry
 import all Bicomb.Graft
 import all Bicomb.GraftInsertion
@@ -55,6 +56,8 @@ import all Bicomb.LeastFactor
 import all Bicomb.LeastSplit
 import all Bicomb.LeastSplitTree
 import all Bicomb.LeastWitness
+import all Bicomb.LiftInterior
+import all Bicomb.LiftOrbit
 import all Bicomb.LossBlocks
 import all Bicomb.Lower
 import all Bicomb.Main
@@ -77,6 +80,7 @@ import all Bicomb.PairBounded
 import all Bicomb.PairGrowth
 import all Bicomb.Parity
 import all Bicomb.ParityTree
+import all Bicomb.PascalLift
 import all Bicomb.PdaCount
 import all Bicomb.PdaDefs
 import all Bicomb.PdaFiber
@@ -88,6 +92,7 @@ import all Bicomb.ProductLaw
 import all Bicomb.ProductWitness
 import all Bicomb.Profile
 import all Bicomb.Projection
+import all Bicomb.QuartetDirection
 import all Bicomb.Realize
 import all Bicomb.RealizeComb
 import all Bicomb.RealizeWeights
@@ -105,12 +110,18 @@ import all Bicomb.RootThreshold
 import all Bicomb.Separation
 import all Bicomb.Shape
 import all Bicomb.ShapeCongr
+import all Bicomb.ShapeDirection
 import all Bicomb.ShapeLaw
+import all Bicomb.ShapeLift
 import all Bicomb.ShapeObstruction
 import all Bicomb.ShapeOrbit
+import all Bicomb.ShapePrune
 import all Bicomb.ShapeQuartet
 import all Bicomb.ShapeRestriction
 import all Bicomb.ShapeSupport
+import all Bicomb.SignedJoin
+import all Bicomb.SignedLaw
+import all Bicomb.SignedRoute
 import all Bicomb.Singleton
 import all Bicomb.Solution
 import all Bicomb.Stability
@@ -208,6 +219,9 @@ end Audit
 #print axioms BicombChallenge.all_iff_even
 #print axioms BicombChallenge.pair_prefix_triple
 #print axioms BicombChallenge.pair_implies_triple
+#print axioms BicombChallenge.yule_perturbation
+#print axioms BicombChallenge.early_pairs_iff
+#print axioms BicombChallenge.finite_pair_separation
 #print axioms BicombChallenge.split_factor
 #print axioms BicombChallenge.support_growth
 #print axioms BicombChallenge.upper_concentration

@@ -53,7 +53,7 @@ private theorem point_zero_of_sum {α : Type} {s : Finset α} {t : α} (ht : t �
 
 /-- On at most four survivors, the scalar root equation implies the labelled law. -/
 theorem eliminate_of_root (hp : ProbabilityLaw p) (he : Exchangeable p)
-    (hs : SamplingConsistent p) (hb : BicombSupport p) (hc : c ⊂ x)
+    (hs : SamplingConsistent p) (hc : c ⊂ x)
     (hn : (x \ c).card ≤ 4) (hpos : 0 < mass p x (fun h => c ∈ h))
     (hz : rootError p x c = 0) : Eliminate p x c := by
   refine ⟨hpos, fun t => sub_eq_zero.mp ?_⟩
@@ -61,12 +61,12 @@ theorem eliminate_of_root (hp : ProbabilityLaw p) (he : Exchangeable p)
   by_cases ht : p (x \ c) t = 0
   · exact zero_of_null hp hs hc ht
   have hne := Finset.sdiff_nonempty.mpr hc.2
-  obtain ⟨_, _, ht'⟩ := (history_iff_represents _ _).mp (hb _ hne t ht)
+  obtain ⟨_, _, ht'⟩ := (history_iff_represents _ _).mp (small_shape hp hne hn ht)
   have hsum := sum_orbit hp hc hz t
   have e := point_zero_of_sum ht'.subset _ hsum (by
     intro u
     by_cases hu : branching (x \ c) u ↔ branching (x \ c) t
-    · simpa only [ite_eq_left hu, iff_self, ite_true] using point_orbit hp he hs hb hc hn ht hu
+    · simpa only [ite_eq_left hu, iff_self, ite_true] using point_orbit hp he hs hc hn ht hu
     · left
       rw [ite_eq_right hu])
   simpa using e

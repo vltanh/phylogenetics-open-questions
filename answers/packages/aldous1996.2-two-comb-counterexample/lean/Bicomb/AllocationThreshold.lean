@@ -44,7 +44,7 @@ theorem through_six_iff (hp : ProbabilityLaw p) (he : Exchangeable p)
     · exact hp.singleton_elimination hs h₁ hlt
     have hcard := Finset.card_pos.mpr hc
     have hsize := Finset.card_sdiff_of_subset hlt.1
-    apply Allocation.eliminate_of_root hp he hs hb hlt (by omega)
+    apply Allocation.eliminate_of_root hp he hs hlt (by omega)
       (clade_positive hp he hs hc hlt.1)
     by_cases h : (x \ c).card < 4
     · exact rootError_small p h
