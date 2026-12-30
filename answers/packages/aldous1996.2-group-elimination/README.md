@@ -1,40 +1,40 @@
-# Group elimination for Markov branching cladograms
+# Pair elimination for Markov branching cladograms
 
-**Partial · aldous1996.2.** The only exchangeable, sampling-consistent binary Markov branching families with group elimination are the comb, uniform (PDA), and Yule families. Four tests through eight leaves restrict the probability of a balanced quartet to zero, one fifth, or one third. Group elimination at larger sizes determines every root split from that probability. An explicit infinite branching rule passes every test through seven leaves and has a different quartet probability. [Draft paper](docs/paper.pdf) · [Manuscript source](docs/paper.tex)
+[Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Proof guide](CLAIM_MAP.md) · [Credits](docs/CREDITS.md)
 
-Aldous allowed arbitrary exchangeable families in Conjecture 2. Markov branching requires the two subtrees to evolve independently given the root split. The unrestricted conjecture remains open. For mixtures that choose one of the three families once per tree, a six-leaf calculation excludes every nontrivial mixture, including any such mixture outside the Markov branching class.
+For an exchangeable, sampling-consistent Markov branching family, conditioning a specified pair to be a cherry preserves the survivor law at every size exactly for the comb, uniform and Yule families. For every $N\ge 8$, the tests through $N$ force agreement through $N$ with a member of this list. A strictly positive splitting rule passes every group test through seven leaves but disagrees with the list on four leaves and fails a pair test at eight.
 
-## Prior work
+Aldous's [Conjecture 2](https://www.stat.berkeley.edu/~aldous/Papers/me69.pdf#page=9) allows dependencies beyond Markov branching. The [labelled tree formalization](https://github.com/vltanh/phylogenetics-open-questions/blob/main/answers/packages/aldous1996.2-two-comb-counterexample/README.md) gives counterexamples, constructs tree laws from splitting weights, and connects the pattern identities to conditional distributions on actual trees. Section 6 of the paper proves the classification here. Section 7 allows a different common law for the children.
 
-Aldous gave the three examples, the unrestricted conjecture, and a six-leaf calculation against infinite-parameter beta splitting. McKenzie's thesis proves group elimination for the named examples. McCullagh, Pitman and Winkel give the consistent root-split recursion in Proposition 1 and identify the binary Gibbs product-form class with beta splitting in Theorem 2. The classification here requires no Gibbs product form. The repository catalogue, drafts, historical PR titles and bodies, and primary literature searches for the conjecture, deletion of a clade, and group elimination did not yield this classification or its eight-leaf threshold. [Aldous, §§3–4](https://www.stat.berkeley.edu/~aldous/Papers/me69.pdf) · [McKenzie, 2000](https://doi.org/10.26021/1542) · [McCullagh, Pitman and Winkel, 2008](https://arxiv.org/pdf/0704.0945) · [Steel's 2012 statement of the conjecture](https://www.lirmm.fr/mceb2012/slides/Steel.pdf#page=9)
+## Formal statements
 
-## Manuscript and Lean
+[Definitions](lean/GroupElimination/Defs.lean) · [Challenge](lean/palomar/GroupElimination/Challenge.lean) · [Solution](lean/palomar/GroupElimination/Solution.lean) · [Comparator](lean/palomar/GroupElimination/comparator.json) · [Metadata](lean/palomar/GroupElimination/formalization.yaml)
 
-| Manuscript | Compared declarations |
-| --- | --- |
-| Theorem 1, the two presentations of a sampling-consistent splitting rule | `normalized_representation`, `pascal_representation` |
-| Theorem 2, elimination on every specified survivor pattern | `elimination_iff_root` |
-| Theorem 3, quartet equation | `quartet_equation` |
-| Theorem 4, uniqueness from a prescribed quartet split | `determined_by_four` |
-| Theorem 5, four explicit finite tests | `four_tests_trichotomy` |
-| Theorem 6, existence and classification at every size | `model_examples`, `classification` |
-| Theorem 7, fixed mixtures | `mixture_classification` |
-| Theorem 8, sharp seven-to-eight-leaf obstruction | `seven_leaf_obstruction` |
-
-The Lean table indices are one smaller than the corresponding leaf counts in the manuscript. The function `split` uses ordinary leaf counts. In particular `split W 2 2` denotes one specified balanced bipartition. Three choices of that bipartition give the probability of the balanced shape. [Shared model](lean/GroupElimination/Defs.lean) · [Challenge](lean/palomar/GroupElimination/Challenge.lean) · [Solution](lean/palomar/GroupElimination/Solution.lean)
+The splitting probabilities describe a prescribed unordered partition. In particular `split W 2 2` is the probability of a single labelled balanced quartet, which is a third of the probability of the balanced shape. The Pascal table records `W.q i j` at child sizes $i+1,j+1$.
 
 ## Reproduction
 
-The independent Python check enumerates rooted shapes, deletes each possible clade by traversal, and compares the exact rational joint law with its prescribed marginal product. It checks 600 combinations of sizes, clade sizes, survivor shapes and models through ten leaves, plus the six-leaf trie counterexample. The axiom audit checks all 946 declarations of the libraries and solution. The only placeholders are the ten independent Challenge goals.
+Use Python 3.11 or later. The finite checks traverse tree shapes and verify polynomial identities by exact arithmetic. The [standalone Lean project](submission.zip) includes the library, statement templates, proofs and comparator. From this package, run the following commands on Linux.
 
 ```sh
-python3 checks/verify.py
-(cd docs && latexmk -pdf paper.tex)
-cd lean
-lake build
-python3 scripts/sync_challenge_defs.py --check
-lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/GroupElimination/comparator.json
+python3 -m pip install -r checks/requirements.txt
+python3 -B checks/verify.py
+python3 -B checks/moments.py
+python3 -B checks/package.py --check
+sha256sum -c MANIFEST.sha256
+sha256sum -c submission.zip.sha256
+mkdir -p "$HOME/.local/state/agent-scratch"
+work=$(mktemp -d -p "$HOME/.local/state/agent-scratch" splitting.XXXXXXXX)
+unzip -q submission.zip -d "$work"
+(
+  cd "$work"
+  lake exe cache get
+  lake build
+  lake env lean scripts/Audit.lean
+  lake env lake comparator --config=palomar/GroupElimination/comparator.json
+  lake env leanchecker --verbose GroupElimination
+)
+python3 -B checks/replay.py "$work"
 ```
 
-The standalone package contains a root Apache 2.0 license and uses project path `lean`. The repository-relative configuration is `lean/palomar/GroupElimination/comparator.json` and metadata is `lean/palomar/GroupElimination/formalization.yaml`. [Metadata](lean/palomar/GroupElimination/formalization.yaml) · [License](LICENSE) · [Credits](docs/CREDITS.md)
+The sandboxed comparator uses bubblewrap. The replay script uses the Lean kernel, Nanoda and Con-Ron in verified mode on fresh exports. It accepts `--con-ron PATH` and checks the binary digest. The project pins Lean and Mathlib in `lean-toolchain` and `lake-manifest.json`. For typesetting see the [paper build instructions](https://github.com/vltanh/phylogenetics-open-questions/blob/main/answers/packages/aldous1996.2-two-comb-counterexample/README.md#reproduction).

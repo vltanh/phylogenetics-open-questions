@@ -1,5 +1,7 @@
-# Attribution
+# Credits
 
-David Aldous posed Conjecture 2. Andy McKenzie established group elimination for the named examples. Benjamin Hollering and Seth Sullivant defined bicombs and studied their restrictions. The Formal Phylogenetics project supplied the question catalogue and the Markov-branching classification. [Aldous](https://www.stat.berkeley.edu/~aldous/Papers/me69.pdf) · [McKenzie](https://doi.org/10.26021/1542) · [Hollering and Sullivant](https://doi.org/10.1017/jpr.2021.28) · [Markov-branching draft](../../aldous1996.2-group-elimination/README.md)
+Formal Phylogenetics is the manuscript byline. The-Anh Vu-Le directed the research, selected the problem and set the publication requirements.
 
-OpenAI Codex using GPT-6 developed the marked-order counterexample and bicomb classification, the manuscript, the Lean model and the finite checks. An independent review examined the insertion counts and the mixing-measure proof.
+David Aldous posed Conjecture 2 in *Probability distributions on cladograms*. His work on the Brownian continuum random tree supplies a sampling interpretation of the root weights. Andy McKenzie verified the group-elimination examples. Sha Zhu, James Degnan and Mike Steel give the labelled-complement formulation. Benjamin Hollering and Seth Sullivant studied multinomial models, the bicomb support criterion and extendibility. The splitting recursions appear in work by Daniel Ford and in work by Peter McCullagh, Jim Pitman and Matthias Winkel. The bibliography identifies the sources for each result.
+
+OpenAI Codex using GPT-6 carried out literature searches, mathematical development, writing, Lean formalization and computational checks. Separate automated reviews examined the source statement, mathematical arguments, finite calculations and correspondence with Lean. Lean, Nanoda and verified Con-Ron checked formal proofs. No human verification of the proofs is claimed.

@@ -1,71 +1,1687 @@
-\documentclass[11pt]{article}
-\usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm,microtype}
-\usepackage[hidelinks]{hyperref}
-\newtheorem{theorem}{Theorem}
-\newcommand{\Ex}{\mathbb E}
-\title{Group elimination on random bicombs disproves Aldous's cladogram conjecture}
-\author{Formal Phylogenetics research project}
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb}
+\usepackage[expansion=false]{microtype}
+\usepackage[letterpaper,textwidth=6.22in,textheight=8.8in,
+            headheight=14pt,headsep=18pt]{geometry}
+\usepackage[unicode,hidelinks,bookmarksnumbered=true,
+            bookmarksopen=true,bookmarksopenlevel=1]{hyperref}
+\setlength{\emergencystretch}{1.5em}
+\allowdisplaybreaks[1]
+\raggedbottom
+\setcounter{secnumdepth}{3}
+
+\newtheorem*{mainanswer}{Main theorem}
+\newtheorem{extension}{Theorem}
+\renewcommand{\theextension}{\Alph{extension}}
+\newtheorem{lemma}{Lemma}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\calT}{\mathcal T}
+\newcommand{\cl}{\mathcal C}
+\newcommand{\co}{\mathsf C}
+\newcommand{\mk}{\mathsf M}
+\newcommand{\un}{\mathsf U}
+\newcommand{\prl}{\mathsf P}
+\newcommand{\yu}{\mathsf Y}
+\newcommand{\res}[2]{#1\vert_{#2}}
+\hypersetup{
+  pdftitle={Counterexamples to Aldous's group-elimination conjecture},
+  pdfauthor={Formal Phylogenetics},
+  pdfsubject={Exchangeability and deletion of clades in random rooted binary trees},
+  pdfkeywords={Cladogram, group elimination, sampling consistency, Markov branching, cherries}
+}
+
+\title[Group elimination for random cladograms]{Counterexamples to Aldous's\\group-elimination conjecture}
+\author{Formal Phylogenetics}
+\subjclass[2020]{Primary 60C05. Secondary 05C05, 92D15}
+\keywords{Random cladogram, group elimination, exchangeability, sampling consistency,
+Markov branching, cherry}
 \date{}
+
 \begin{document}
-\maketitle
 \begin{abstract}
-A uniform permutation of taxon labels and one extra symbol defines an exchangeable family of rooted binary trees. A prescribed group with $c\ge2$ leaves forms a clade exactly when its labels occupy the first or last $c$ positions. Deleting such a clade leaves the original law on the remaining labels. This family differs from the comb, Yule and uniform laws, answering Conjecture~2 of Aldous (1996) in the negative. We also classify all exchangeable sampling-consistent families supported on bicombs that satisfy elimination for a prescribed pair. Their laws are exactly the comb and the uniform marked-order construction.
+Aldous conjectured in 1996 that only the Yule, uniform and comb
+families of exchangeable random cladograms preserve the law on
+the remaining leaves when a prescribed clade is deleted.
+We disprove the conjecture even with full support. Give each
+labelled tree on $n\ge2$ leaves with root split sizes $a,b$
+probability $8ab/(2^n n!)$. Summing over the sites where the
+deleted clade can be grafted back leaves the same weighting on
+the smaller tree. A uniform order with a marker gives another
+counterexample. Among exchangeable, sampling-consistent families,
+testing only pairs characterizes the classical laws under Markov
+branching. If instead the root children, given their label sets,
+are independent draws from a common sampling-consistent family,
+the possibilities are exactly the classical laws and our
+counterexamples. In each classification the sharp cutoff for finite
+prefixes is eight leaves. Without the structural hypotheses the
+tests separate at that size. A perturbation of the Yule law
+passes the pair tests and fails a four-leaf deletion test.
+If every pair test holds at every size, the expected number of
+cherries grows at least logarithmically except for the comb and
+marked-order laws.
 \end{abstract}
-\section{A marked order}
-Aldous considers rooted, leaf-labelled, non-plane binary cladograms without lengths or ranks. Exchangeability means that relabelling preserves the law. For disjoint nonempty $C,S$, group elimination requires that, conditional on $C$ being a clade in $T_{S\cup C}$, the induced tree on $S$ has law $T_S$ \cite[\S3, pp.~8--9]{aldous}. Singletons are trivial clades, giving ordinary sampling consistency. Steel's lecture \cite[PDF p.~9]{steel} restates the question. Zhu, Degnan and Steel \cite[pp.~221--222]{zhu} specify the law of the outside subtree. McKenzie \cite{mckenzie} verified elimination for the three named laws. The project draft classifies binary Markov branching families \cite[Thm.~6]{partial}. Aldous introduces that additional property separately, in \S4.
+\maketitle
 
-Write a uniform random permutation of the $n$ labels and a marker $*$. On the left, build a comb starting at the leftmost leaf, attaching each subsequent leaf as a sibling of the current tree. On the right, do the same in reverse order starting at the rightmost leaf. Join the two combs at a new root, omitting an empty side and suppressing its unary root. Erase the orders. Denote the law by $M_X$ for label set $X$. Hollering and Sullivant call a join of two combs a \emph{bicomb} and study its five-leaf restrictions \cite[Def.~5.3 and Lem.~5.4, preprint]{hs}.
+\section{Introduction}\label{sec:intro}
 
-\begin{theorem}\label{counter}
-The family $M$ is exchangeable and obeys group elimination. For $s=|S|\ge1$, $c=|C|\ge2$, the chance that $C$ forms a clade conditional on any given survivor marked order is $2/\binom{s+c+1}{c}$. The family differs from each of the three laws in Conjecture~2.
-\end{theorem}
+\subsection{The question}
+
+Suppose a phylogenetic tree contains a clade consisting of
+precisely the species in a given list. Set those species aside.
+Does knowing that they formed a clade tell us anything about
+the relationships among the remaining species?
+
+A \emph{cladogram} on a finite nonempty set $X$ is a rooted
+binary tree with leaves labelled bijectively by $X$. Its children
+are unordered, and it has neither edge lengths nor ranks on
+internal vertices. Write $\calT_X$ for the set of such trees.
+Each vertex determines a \emph{clade}, the set of leaves below
+it. Write $\cl(t)$ for the family of clades, including $X$ and the
+singletons. These sets determine $t$, since the children of each
+nonsingleton clade are its maximal proper subclades.
+For $\varnothing\ne S\subseteq X$ the restriction $\res{t}{S}$
+keeps the leaves in $S$ and suppresses vertices with just one
+remaining child. Its clades are the distinct nonempty intersections
+of clades of $t$ with $S$.
+
+Let $T_X$ have law $p_X$ on $\calT_X$. A family $p$ is
+\emph{exchangeable} if a bijection of label sets carries one law
+to the other. It is \emph{sampling consistent} if $\res{T_X}{S}$
+has law $p_S$ for every nonempty $S\subseteq X$.
+For a prescribed $\varnothing\ne C\subsetneq X$, write $S=X\setminus C$.
+The \emph{group-elimination} condition is
+\begin{equation}\label{eq:ge}
+ \Pp\{\res{T_X}{S}=t\mid C\in\cl(T_X)\}=p_S(t)
+ \qquad(t\in\calT_S),
+\end{equation}
+with positive conditioning probability. The list $C$ is fixed
+before the tree is drawn. Selecting a clade from the observed tree
+can give a different experiment.
+
+Aldous~\cite[\S3, pp.~8--9, Conjecture~2]{A96} asked whether
+exchangeability and \eqref{eq:ge} characterize the Yule, uniform
+and comb families. He formulates the condition for a final
+segment of the labels, equivalent by exchangeability to any
+prescribed set of that size. He describes groups by internal
+vertices while allowing the deletion of a single label. We include
+the singleton case, which by iteration gives sampling consistency,
+and take the one-leaf tree to be deterministic. Both counterexamples
+satisfy this convention and every test for nonsingleton groups.
+The recursive assumption of Markov branching enters in the
+following section of Aldous's chapter.
+
+\subsection{The answer}
+
+The root splits the leaves into sets of sizes $a$ and $b$.
+There are $ab$ unordered pairs of leaves whose most recent
+common ancestor is the root. Weight a uniform tree by this number.
+
+\begin{mainanswer}\label{thm:main}
+For $n=|X|\ge2$ and $t\in\calT_X$ with root sizes $a,b$, put
+\begin{equation}\label{eq:product}
+             \prl_X(t)=\frac{8ab}{2^n n!}.
+\end{equation}
+This gives an exchangeable, sampling-consistent family with
+group elimination. It assigns positive probability to every
+cladogram, differs from each family in Aldous's list and fails
+Markov branching.
+\end{mainanswer}
+
+The difference is visible on four leaves. Write $(A,B)$ for
+the tree formed by joining $A$ and $B$ at a new root, and use a
+label to denote its one-leaf tree. The probability of
+$((1,2),(3,4))$ under \eqref{eq:product} is $1/12$.
+Under the comb, uniform and Yule laws it is respectively
+$0$, $1/15$ and $1/9$. Thus \eqref{eq:ge} admits a family
+outside the proposed list even if one rules out explanations
+based on missing tree shapes.
+
+\subsection{What the deletion rule determines}
+
+A pair of leaves with the same parent is a \emph{cherry}.
+Call \eqref{eq:ge} for $|C|=2$ \emph{pair elimination}.
+Throughout the classification results that use this weaker
+condition we assume sampling consistency separately.
+
+The second construction, $\mk$, joins combs read from the ends
+of a uniform random order towards a marker
+(Theorem~\ref{thm:marked}). Write $\co,\un,\yu$ for the comb,
+uniform and Yule laws. The following table gives the possibilities
+under pair elimination. A cutoff $N_0$ means that, for every
+$N\ge N_0$, tests up to $N$ leaves force agreement with a listed
+law through $N$ leaves. An infinite consistent family shows that
+each stated cutoff is sharp.
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lll@{}}
+\hline
+Class of exchangeable families & Possibilities & Cutoff\\
+\hline
+Tree mass depends only on root sizes & $\un,\prl$ & $7$\\
+Root children are combs & $\co,\mk$ & $7$\\
+Markov branching & $\co,\un,\yu$ & $8$\\
+Independent children with a common consistent law
+  & $\co,\mk,\un,\prl,\yu$ & $8$\\
+Bounded mean number of cherries & $\co,\mk$ & \\
+\hline
+\end{tabular}
+\end{center}
+
+In Markov branching the children, given their label sets, are
+independent with the family's own laws. Letting them use a
+different common law explains the counterexamples. The children
+of $\prl$ are uniform, and those of $\mk$ are combs.
+Choosing one of the listed families at random for the whole
+tree produces no further solutions.
+
+Under exchangeability and sampling consistency it suffices to
+test even group sizes.
+One can also prescribe how a clade splits at its root without
+biasing the tree outside. But pair tests through eight leaves
+alone can miss a bias from deleting a four-leaf clade. Eight
+is the first sample size at which this happens. The example
+uses the freedom to perturb a fixed Yule marginal in every
+exchangeable direction while preserving consistency at all sizes.
+
+For pair elimination at every size we obtain a variance bound for the number of cherries. It gives a gap
+between bounded and at least logarithmic growth of the mean.
+In the growing case every possible cherry count occurs with
+positive probability.
+
+\subsection{Prior work}
+
+Aldous identified the classical examples and exhibited a failure
+of group elimination for the symmetric binary trie
+\cite[\S\S3--4]{A96}. McKenzie~\cite{McK} proved the positive
+cases. Zhu, Degnan and Steel~\cite[\S\S3 and~7]{ZDS} used the
+complement formulation in their study of clade probabilities and
+discussed the conjecture. The distinction between the interior
+and the exterior of the clade matters here. In our main example
+the conditional interior is uniform, whereas the exterior retains
+the root weighting.
+
+Several ingredients have independent origins. The decomposition
+of the Brownian continuum random tree in
+\cite{A91,A94} gives a continuous realization of \eqref{eq:product}.
+Fuchs and Steel~\cite{FS} study the probability that a sample's
+most recent common ancestor is the root. Hollering and
+Sullivant~\cite[\S3.2, Definition~5.3 and proof of Lemma~5.4]{HS}
+give the multinomial tree model, the bicomb terminology and the
+forbidden restriction used below. The marked order mixes a
+special case of their model over a uniform allocation parameter.
+Our results here concern elimination and the resulting rigidity
+of these laws.
+
+Ford~\cite[Proposition~41]{Ford} and McCullagh, Pitman and
+Winkel~\cite[Proposition~1]{MPW} give equivalent recursions
+for consistent splitting rules. The latter authors
+\cite[Theorem~2]{MPW} classify
+binary Markov models subject to a Gibbs product form. Our Markov
+classification imposes a deletion test and allows arbitrary
+consistent splitting rules. McKenzie and Steel~\cite{MS} give
+cherry distributions for the uniform and Yule models. Our
+variance estimate uses only exchangeability, sampling consistency
+and the effect of deleting a prescribed cherry.
+
+\subsection{Proof strategy}
+
+Fix a tree on the surviving leaves. Every way of putting back
+the deleted clade chooses a vertex of this tree and an interior
+tree for the clade. For \eqref{eq:product} the sum over vertices
+collapses to a multiple of the original root product
+(Section~\ref{sec:main}). For a marked order the same
+factorization follows by inserting a block at an end
+(Section~\ref{sec:marked}).
+
+For the classifications in Sections~\ref{sec:root}--\ref{sec:children},
+deleting a single leaf relates successive sample sizes. Pair
+elimination gives a second relation two sizes apart. Small trees
+restrict the initial data and the recursions propagate the choice.
+Section~\ref{sec:mix} uses the small trees directly for mixtures.
+Sections~\ref{sec:projection} and~\ref{sec:growth} use the least
+clade containing a set of leaves. Its complement provides a
+smaller sample whose law can be determined even when the root
+subtrees are dependent. Section~\ref{sec:finite} separates the
+finite tests by extending a signed mass on tree shapes to a
+family dominated by a constant multiple of the Yule law.
+
+\section{Proof of the main theorem}\label{sec:main}
+
+\subsection{Counting extensions}
+
+Put $D_0=1$ and $D_k=1\cdot3\cdots(2k-1)$ for $k\ge1$.
+Fix a tree $t$ on $S$ and a tree $h$ on $C$, where $S,C$ are
+disjoint and nonempty. Put $s=|S|$, $c=|C|$ and $n=s+c$.
+
+\begin{lemma}\label{lem:graft}
+The trees on $S\cup C$ in which $C$ is a clade and the
+restrictions to $S,C$ are respectively $t,h$ correspond
+bijectively to the $2s-1$ vertices of $t$.
+\end{lemma}
+
 \begin{proof}
-Restricting a comb to a nonempty subset gives the comb of its ordered subsequence. If an entire side disappears the root is suppressed. Restricting the full tree therefore amounts to erasing the omitted symbols before constructing the tree. The restricted order on $S\cup\{*\}$ is uniform. Relabelling commutes with all steps.
-
-Every proper nonsingleton clade lies within one comb. Each such clade is exactly a prefix of the bottom-first order on its side, including the entire side when both sides are occupied. Thus $C$ is a clade just when it fills the first $c$ or last $c$ positions of the permutation. For a fixed survivor order, there are $\binom{s+c+1}{c}c!$ insertions, of which $2c!$ realize the event. The two choices are disjoint since the marker and a survivor remain. The conditional survivor order is therefore uniform, giving $M_S$. For $c=1$ ordinary restriction suffices.
-
-A four-leaf tree is balanced exactly when two labels lie on each side. This happens with probability $1/5$, giving $1/15$ for each prescribed balanced labelling. The comb gives zero. On five leaves the tree whose root has a singleton child and a balanced quartet child (the \emph{giraffe}) cannot occur: every root child is a comb. PDA gives a prescribed labelled giraffe probability $1/105$. Under Yule its probability is $1/90$ (in the labelled Yule mass formula the internal subtree factors are $4,3,1,1$); positivity also follows by growing this topology with successive pendant-edge splits. These witnesses distinguish all three laws. Conditional on a prescribed $2+4$ root split, the four-leaf child is always a comb despite $M_4$ assigning positive mass to a balanced tree. Hence $M$ lies outside the Markov branching classification.
+At a chosen vertex, replace the subtree there by its join with
+$h$. Choosing the root makes a new root. In the inverse direction
+the parent of the clade $C$ has a unique other child. Removing
+$h$ and suppressing the parent leaves this child as the chosen
+vertex. A binary tree on $s$ leaves has $s-1$ internal vertices.
 \end{proof}
 
-\section{Which bicomb laws permit pair elimination?}
-In the law $B_x$, fix the marker at $x\in[0,1]$, sample the labels independently and uniformly on the unit interval and construct the tree from their marked order. Reflection gives $B_x=B_{1-x}$. Integrating against uniform $x$ gives $M$. The endpoints give the comb.
+Taking $c=1$ gives $|\calT_X|=D_{n-1}$ by induction.
+In particular the uniform law $\un$, also called PDA, gives mass
+$1/D_{n-1}$ to every tree. The lemma gives group elimination for
+$\un$ directly, since the number of extensions of $t$ with $C$
+a clade is $(2s-1)D_{c-1}$.
 
-\begin{theorem}\label{class}
-Among exchangeable, sampling-consistent families of rooted binary cladograms supported on bicombs (including combs), elimination of every prescribed two-leaf group is equivalent to membership in $\{\text{comb},M\}$. The support assumption is equivalent to zero probability for the five-leaf giraffe. Both listed families satisfy full group elimination.
-\end{theorem}
+\subsection{Summing the root products}
+
+Consider the weights \eqref{eq:product}, with weight one for a
+singleton. For $s\ge2$ let $i,j$ be the root sizes of $t$.
+The vertices of the $i$-leaf child give $2i-1$ sites for $h$,
+each producing root product $(i+c)j$. Similarly there are
+$2j-1$ sites with product $i(j+c)$. The remaining site gives
+product $sc$. Thus the sum is
+\begin{equation}\label{eq:graftsum}
+ (2i-1)(i+c)j+(2j-1)i(j+c)+sc=2(s+2c-1)ij.
+\end{equation}
+The last term on the left cancels the part of the first two
+terms that would depend on the split other than through $ij$.
+
+Consequently, for each fixed $h,t$, the sum of weights in
+Lemma~\ref{lem:graft} is
+\begin{equation}\label{eq:factor}
+ \frac{(s+2c-1)s!}{2^{c-1}(s+c)!}\,\prl_S(t).
+\end{equation}
+When $s=1$ the sole extension has root product $c$, giving
+the same formula. For $c=1$ the prefactor is one. Summing over
+$t$ and inducting from the one-leaf tree proves normalization,
+and the same identity gives sampling consistency. The weights
+are positive and invariant under relabelling.
+
+Summing \eqref{eq:factor} over $h,t$ gives
+\begin{equation}\label{eq:rate}
+ \Pp_{\prl}\{C\in\cl(T_X)\}
+   =\frac{D_{c-1}(s+2c-1)s!}{2^{c-1}(s+c)!}.
+\end{equation}
+Dividing \eqref{eq:factor} by \eqref{eq:rate} gives the
+conditional joint law $\un_C\otimes\prl_S$ of the interior and
+the exterior. In particular the latter has law $\prl_S$, as
+required by \eqref{eq:ge}.
+
+\subsection{Distinguishing the laws}
+
+A \emph{comb} is a tree in which every internal vertex has a
+leaf child. The law $\co_X$ is uniform on labelled combs.
+The Yule law $\yu$ has independent Yule children given their
+label sets. The probability of a particular unordered root
+partition into sets of sizes $i,j$ is
+\begin{equation}\label{eq:Y}
+        Y(i,j)=\frac{2}{(i+j-1)\binom{i+j}{i}}.
+\end{equation}
+Equivalently, orient the children randomly, choose the size of
+the first uniformly from $1,\ldots,i+j-1$ and its labels
+uniformly given its size, and then forget the orientation.
+
+For the prescribed balanced quartet $((1,2),(3,4))$, the comb
+probability vanishes, the uniform probability is $1/D_3$ and
+the Yule probability is $Y(2,2)$. Equation~\eqref{eq:product}
+gives $1/12$, distinct from each. Given any root partition
+under $\prl$, all pairs of subtrees have equal weight, so the
+children are independent and uniform. At a split of sizes $1,4$
+the larger child therefore differs in law from $\prl$ on four
+leaves. This proves the main theorem.
+
+\subsection{A sampling interpretation}
+
+Take a uniform tree and independently mark a uniform unordered
+pair of distinct leaves. Keep the tree if the pair has the root
+as its most recent common ancestor, and erase the marks. The
+retention probability given the tree is $ab/\binom n2$. Since
+\[
+  \frac{1}{D_{n-1}}\frac{ab}{\binom n2}
+     =\frac{2^{n-2}(n-2)!}{D_{n-1}}\prl_X(t),
+\]
+the conditional tree law is $\prl_X$ and the prefactor is the
+unconditional retention probability. For the probability that the
+sample ancestor is the root in beta-splitting models see \cite[Theorem~1]{FS}.
+It is important here that a fresh pair is used and its identity
+is forgotten. Conditioning on the separation of a given pair
+and retaining the labels would distinguish those leaves.
+
+
+\section{Combs joined at a marker}\label{sec:marked}
+
+Read a list of distinct labels from left to right. Start with
+the first leaf and successively join the next leaf above the
+current root. This gives a comb. A uniform list gives $\co$,
+since each comb with at least two leaves has exactly the two
+readings obtained by interchanging its bottom leaves.
+Restriction erases labels from the list. A prescribed proper
+nonsingleton clade is exactly an initial block, so its deletion
+leaves a uniform order on the other leaves.
+
+For the law $\mk_X$, take a uniform permutation of $X$ and one
+marker $*$. Read from each end towards the marker and join the
+resulting combs. If one side is empty, use just the other comb.
+For example,
+\[
+   1\,2\,3\,{*}\,4\,5\,6\,7
+   \quad\longmapsto\quad
+   \bigl(((1,2),3),(((7,6),5),4)\bigr).
+\]
+Call a tree whose root children are combs a \emph{bicomb},
+including combs and the one-leaf tree by convention.
+
+\begin{extension}\label{thm:marked}
+The family $\mk$ is exchangeable, sampling consistent and
+satisfies group elimination. For $2\le c<n$, a prescribed
+$c$-set is a clade with probability $2/\binom{n+1}{c}$.
+Given this event, the interior and exterior are independent
+with laws $\co_C$ and $\mk_S$. The family is distinct from
+$\co,\un,\yu,\prl$ and fails Markov branching.
+\end{extension}
+
 \begin{proof}
-First represent any such sampling-consistent family by $\int B_x\,d\mu(x)$ for a symmetric probability measure on $[0,1]$. Orient the root children of a random $N$-leaf tree by a fair coin and let $X_N$ be the proportion on the left. The laws are symmetric; compactness gives a weakly convergent subsequence with limit $\mu$. Draw $n$ distinct positions from the $N$ tips in uniform order and assign the labels accordingly. This restriction has the given $n$-leaf law by consistency and exchangeability. Sampling with replacement instead changes its distribution by at most $\binom n2/N$, coupling the two samples until a position repeats. For the with-replacement sample, rank positions along each comb, breaking ties by independent uniform priorities and choosing either order for the bottom cherry. Given the side allocations, all orders within each side are uniform and independent by exchangeability of the independent draws. Thus the with-replacement experiment has law $B_{X_N}$ conditional on the oriented sizes. On distinct positions it produces exactly the restricted tree. For fixed $n$ and labelled tree $H$, $B_x(H)$ is a polynomial by summing over the finite side allocations. Passing to the subsequence limit proves the representation for every $n$.
+Restriction again erases labels, this time preserving the marker.
+This gives exchangeability and sampling consistency. Fix the
+entire surviving marked order. Each of the $c!\binom{n+1}{c}$
+extensions is equally likely. For $C$ to be a clade it must
+fill the first $c$ or the last $c$ positions. Indeed, a proper
+nonsingleton clade lies on one arm and is an initial block as
+read from that end. The same description holds when the marker
+is at an end. These alternatives are disjoint and each permits
+$c!$ orders, giving the claimed conditional probability for
+every surviving order. Reading the block from its own end gives
+a uniform comb independently of the surviving order.
 
-A nonbicomb has a noncomb root child. Every noncomb contains a balanced quartet: choose two leaves from each of two nonsingleton children at some branching vertex. Add a leaf from the opposite root child to obtain a giraffe restriction. Conversely restrictions of bicombs are bicombs. Since there are only finitely many five-leaf subsets at each size, consistency and exchangeability give the asserted equivalence of supports.
-
-Put $q=\int x(1-x)\,d\mu(x)$. If $q=0$, the measure is supported at the endpoints and gives the comb. Suppose $q>0$. For a prescribed pair to be a clade, both points must be on one arm, and all other sampled points must avoid the segment from that arm's outer end to the more rootward member of the pair. Write $d$ for this segment's length. The pair has unnormalized density $2d\,dd$ on that arm for $d$ less than the arm length, by taking the maximum of its two end distances. Set $t=1-d$ and let $x$ be the length of the opposite arm. Either choice of arm gives $x$ marginal law $\mu$, by symmetry, and $x<t$. The chance that all $s+r$ survivors avoid the segment is $t^{s+r}$. Conditional on avoidance they are independent uniform positions on the remaining interval. Its normalized opposite arm has mass $x/t$.
-
-Write $p_s(H)=\int B_x(H)\,d\mu(x)$ for a tree $H$ on $s$ prescribed survivors. Condition on the pair being a clade among $s+r+2$ labels. Pair elimination gives the entire $(s+r)$-leaf law; ordinary restriction then gives $p_s(H)$ on the first $s$ survivors. Equating the joint probability with this value times the clade probability, and cancelling the common constant from the two arms and the density, yields for every integer $r\ge0$
-\[
- \int_0^1(1-t)t^{s+r}
- \int_{[0,t)}[B_{x/t}(H)-p_s(H)]\,d\mu(x)\,dt=0.
-\]
-Polynomials are dense in continuous functions on $[0,1]$, so the inner integral vanishes almost everywhere in $(0,1)$. Intersect these full-measure sets over countably many $s,H$. Thus the normalized arm obtained by $x\mapsto x/t$ on $[0,t)$ induces the same finite tree laws, up to their mass $\mu[0,t)$. The identity remains valid if this mass is zero.
-
-For a tree on $s\ge2$ leaves, let $i,j$ be its root-child sizes. In $B_z$ the bounded statistic $ij/s^2$ converges almost surely to $z(1-z)$: when $0<z<1$ the empirical fractions converge to the two arm masses, both eventually occupied. When $z=0,1$ the comb gives $(s-1)/s^2\to0$. Thus the unordered root sizes recover the symmetric statistic needed here, including the one-arm cases. Dominated convergence in the preceding equal tree laws gives, almost everywhere,
-\[
- qt^2F(t)=\int_{[0,t]}x(t-x)\,d\mu(x)=\int_0^t(2x-t)F(x)\,dx,\qquad F(t)=\mu[0,t].
-\]
-Changing the upper endpoint from open to closed affects the left side at only countably many $t$. Integration by parts gives the last equality, also for measures with atoms. Right continuity extends the identity to all $0<t<1$. Dividing the first integral by $t^2$ bounds it by $\mu(0,t]/4$, so $F(0)=0$. Symmetry excludes an atom at one. The rightmost expression forces continuity and then differentiability of $F$ on $(0,1)$. Differentiating twice, first using $q(t^2 F)'=tF-\int_0^t F(x)\,dx$, gives
-\[
- qt^2 F''+(4q-1)tF'+2qF=0.
-\]
-Solutions extend analytically through $1$: the substitution $u=\log t$ gives a constant-coefficient linear equation whose solutions are entire in $u$. Continuity and symmetry give $F(t)=1-F(1-t)$, so $F$ extends analytically across $0$ too. The Taylor coefficient of degree $j$ must vanish unless $q(j+1)(j+2)=j$. There is a positive integer degree with nonzero coefficient, since $F(0)=0$ and $F(1)=1$. The two quadratic roots have product two, so the only possible distinct positive integer pair is $1,2$. This Taylor argument also covers repeated or complex roots without introducing any additional solutions. Analyticity on $(0,1)$ gives either a monomial $F(t)=t^j$ or a polynomial in degrees $1,2$. Symmetry forces equal endpoint derivatives. The monomial must have $j=1$, and a quadratic must have zero quadratic coefficient. Thus $F(t)=t$ and the law is $M$. Theorem~\ref{counter} proves the converse for $M$. On a single comb a nonsingleton proper clade is a bottom block, whose deletion leaves the remaining order uniform.
+The probability of the specified balanced quartet is
+$2(2!)^2/5!=1/15$. This separates $\mk$ from $\co,\yu,\prl$.
+The tree
+\begin{equation}\label{eq:giraffe}
+             (5,((1,2),(3,4)))
+\end{equation}
+is impossible for a bicomb and has probability $1/105$ under
+$\un$. A specified root split of sizes $1,4$ has positive
+probability under $\mk$ but its larger child is necessarily a
+comb. Thus it cannot have law $\mk$.
 \end{proof}
 
-\paragraph{Scope.} Theorem~\ref{counter} answers the original uniqueness conjecture. Theorem~\ref{class} classifies exchangeable, sampling-consistent families with pair elimination and zero mass on the giraffe. A classification allowing arbitrary tree shapes remains a further question. The Lean claim map identifies the finite hierarchy, counting and coefficient results and their relation to the manuscript.
-\begin{thebibliography}{9}
-\bibitem{aldous} D.~Aldous. Probability distributions on cladograms. In \emph{Random Discrete Structures}, 1--18, 1996. \href{https://www.stat.berkeley.edu/~aldous/Papers/me69.pdf}{Author's manuscript}, \S3, pp.~8--9.
-\bibitem{steel} M.~Steel. Montpellier MCEB lecture, 2012, slide on group elimination. \href{https://www.lirmm.fr/mceb2012/slides/Steel.pdf\#page=9}{PDF p.~9}.
-\bibitem{zhu} S.~Zhu, J.~H.~Degnan and M.~Steel. Clades, clans, and reciprocal monophyly under neutral evolutionary models. \emph{Theor. Popul. Biol.} 79 (2011), 220--227. \href{https://www.math.canterbury.ac.nz/~m.steel/Non_UC/files/research/clans.pdf}{Author copy}.
-\bibitem{mckenzie} A.~McKenzie. \emph{Stochastic speciation models for evolutionary trees}. University of Canterbury, 2000. \href{https://doi.org/10.26021/1542}{Thesis}.
-\bibitem{hs} B.~Hollering and S.~Sullivant. Exchangeable and sampling-consistent distributions on rooted binary trees. \emph{J. Appl. Probab.} 59 (2022). \href{https://arxiv.org/abs/1902.03321}{Definition~5.3 and Lemma~5.4 in the preprint}.
-\bibitem{partial} Formal Phylogenetics project. Group elimination characterizes three Markov branching laws on cladograms. \href{https://github.com/vltanh/phylogenetics-open-questions/pull/534}{Research draft, PR~534}, Theorem~6.
+For later use, write $V_{\co}(i,j)$ for the probability of a
+prescribed root partition under $\co$. It is one for $i=j=1$,
+is $1/(i+j)$ when $\min(i,j)=1<i+j-1$, and vanishes otherwise.
+For $\mk$ the corresponding probability is
+\begin{equation}\label{eq:markedroot}
+ V_{\mk}(i,j)=\frac{2i!j!+2(i+j)!\,V_{\co}(i,j)}{(i+j+1)!}.
+\end{equation}
+The first term counts orders with the marker between the parts.
+The second counts orders with the marker at an end. In either
+case the subtrees given the partition are independent uniform
+combs.
+
+One can generate the order by sorting independent uniform points
+in $[0,1]$, including a point for the marker. Conditional on the
+marker position $x$, the labels choose the arms independently
+with probabilities $x,1-x$ and are uniformly ordered within arms.
+This identifies $\mk$ as the uniform mixture over $x$ of the
+two-arm construction in \cite[\S3.2]{HS}.
+
+
+\section{Laws weighted by the root sizes}\label{sec:root}
+
+In all classification results the family is defined on all
+finite nonempty label sets. Agreement or testing \emph{through
+$N$} refers only to the sizes at most $N$. A conclusion for
+successive $N$ gives the corresponding conclusion on the
+whole family, since the possibilities differ on small trees.
+
+A positivity observation will be useful. For every exchangeable
+sampling-consistent family, each specified comb has positive
+probability. Indeed every tree on at least $2^{m-1}$ leaves
+contains a restriction to an $m$-leaf comb. Retain one leaf in
+a smaller child and find an $(m-1)$-leaf comb in the larger
+child by induction. Apply this to a tree of positive mass and
+use consistency and exchangeability. In particular each prescribed
+nonempty subset has positive probability of being a clade, by
+placing its leaves first in a comb order.
+
+\begin{extension}\label{thm:root}
+Suppose the mass of each tree depends only on its root sizes
+and the family is sampling consistent. For $N\ge7$, pair
+elimination through $N$ forces agreement through $N$ with
+$\un$ or $\prl$. Hence on this class pair elimination and group
+elimination are equivalent. The cutoff is sharp even with full
+support and with all group sizes tested.
+\end{extension}
+
+\subsection{Equations for tree masses}
+
+Let $F(i,j)$ denote the mass of a single labelled tree, so that
+$F(i,j)=F(j,i)$ and $F(1,1)=1$. Put $s=i+j$ and
+\[
+ J_c(i,j)=(2i-1)F(i+c,j)+(2j-1)F(i,j+c)+F(c,s).
+\]
+By Lemma~\ref{lem:graft} this sums the masses of extensions for
+a fixed interior tree on $c$ leaves. Thus
+\begin{equation}\label{eq:rootdown}
+  F(i,j)=J_1(i,j).
+\end{equation}
+For $c=2$ there is just one interior tree. Pair elimination makes
+$J_2(i,j)$ proportional to $F(i,j)$ along each row $i+j=s$.
+We use only
+\begin{equation}\label{eq:rootcontrast}
+  H_s=J_2(2,s-2)F(1,s-1)-J_2(1,s-1)F(2,s-2)=0
+  \quad(4\le s\le N-2).
+\end{equation}
+
+\subsection{Determination of the initial rows}
+
+Put $u=F(2,2)$ and $z=F(1,5)$. To reproduce the elimination,
+start each row $n$ with a variable $f_1$ and successively form
+$f_i=F(i,n-i)$ by
+\[
+  (2i-1)f_{i+1}=F(i,n-1-i)-(2n-3-2i)f_i-f_1.
+\]
+Stop at the middle, imposing symmetry. For example,
+$F(1,2)=1/3$, $F(1,3)=(1-3u)/12$,
+$F(1,4)=(1-5u)/70$ and $F(2,3)=(75u-1)/420$.
+Continuing to row seven gives
+\begin{align*}
+ 2520 H_4 &=45u^2+10080uz-142u-11760z+21,\\
+ 436590 H_5 &=765u^2+90720uz-573u-39312z+70.
+\end{align*}
+Both right sides are linear in $z$. Their resultant in $z$ is
+\[
+             336(12u-1)(15u-1)(60u+7).
+\]
+Since $u\ge0$, it agrees with the value for $\prl$ or $\un$.
+The displayed initial entries give agreement through size five.
+
+\subsection{Propagation}
+
+Compare with the selected model $F'$ and suppose there is agreement
+below size $n$, where $6\le n\le N$. Write $d_i=F(i,n-i)-F'(i,n-i)$.
+Subtracting the row recursions gives
+\[
+ d_2=-(2n-4)d_1,\qquad
+ d_3=\frac{(2n-7)(2n-4)-1}{3}d_1,\qquad
+ d_4=-\frac{d_1+(2n-9)d_3}{5}.
+\]
+If $d_1>0$, the differences of $J_2$ at $(1,n-3)$ and $(2,n-4)$
+are, respectively,
+\[
+           d_3-3d_1>0,\qquad (2n-8)d_2+3d_4<0.
+\]
+This contradicts \eqref{eq:rootcontrast} for the two families,
+since the factors from row $n-2$ agree and are strictly positive.
+Changing signs rules out $d_1<0$. Hence $d_1=0$, and the row
+recursion gives agreement everywhere.
+
+\subsection{Sharpness and a continuous representation}
+
+Give each leaf an independent choice of side with probabilities
+$x,1-x$. Draw independent uniform trees on the occupied sides
+and join them if both are present. The resulting family is
+consistent by restriction. Its tree mass at $a+b=n$ is
+\begin{equation}\label{eq:Fx}
+ F_x(a,b)=\frac{x^a(1-x)^b+x^b(1-x)^a}{D_{a-1}D_{b-1}}
+          +\frac{x^n+(1-x)^n}{D_{n-1}}.
+\end{equation}
+Choose $x=5/16$ with probability $31744/99935$ and $x=0$
+otherwise. Substitution in \eqref{eq:Fx} gives $u=63/790$ and
+$H_4=0$. This full-support law differs from both candidates.
+For at most three survivors the conditional distribution is
+forced by exchangeability. For four survivors the labelled trees
+fall into just the comb and balanced orbits. Consequently $H_4=0$
+suffices for the sole remaining nonsingleton test through six
+leaves. The classification forces a failed pair test at seven.
+This proves Theorem~\ref{thm:root}.
+
+A different mixing law explains the connection to the Brownian
+continuum random tree. If $x$ has the beta distribution with
+parameters $1/2,1/2$, then
+$\E[x^a(1-x)^b]=D_aD_b/(2^n n!)$.
+Integrating \eqref{eq:Fx} gives
+\[
+       \frac{2\big((2a-1)(2b-1)+2n-1\big)}{2^n n!}
+       =\frac{8ab}{2^n n!}.
+\]
+In Aldous's decomposition at the common ancestor of two sampled
+leaves \cite[Theorem~2 and Corollary~3]{A94}, discard the
+component towards the root. The Dirichlet branch masses give
+precisely this beta law for the normalized proportion on one
+remaining side. The rescaled subtrees are independent Brownian
+trees, and fresh samples within them give uniform cladograms
+\cite[p.~34, equation~(13)]{A91}. This yields $\prl$ by sampling
+from the retained mass.
+
+
+\section{Laws supported on bicombs}\label{sec:bicombs}
+
+Call a root \emph{branching} if both its children have at least
+two leaves. For a tree on $n$ leaves write $B_n$ for this event,
+and put $b_n=\Pp(B_n)$. Let $g$ be the probability of the
+particular labelled tree \eqref{eq:giraffe}, called a giraffe
+in \cite{HS}.
+
+\begin{lemma}[{\cite[proof of Lemma~5.4]{HS}}]\label{lem:giraffe}
+An exchangeable sampling-consistent family is supported on
+bicombs if and only if $g=0$.
+\end{lemma}
+
+\begin{proof}
+Restrictions of bicombs are bicombs. Conversely, a tree outside
+this class has a root child that is not a comb. Inside that child
+some vertex has two nonsingleton children. Retain two leaves
+from each of those and one leaf on the other side of the original
+root. This gives a giraffe. Consistency and exchangeability give
+$g>0$ if the original tree has positive mass.
+\end{proof}
+
+For a fixed pair $C$, let $B_{n-2}'$ be the event that the
+restriction off $C$ has a branching root. Consider the error
+\[
+  e_n=\Pp\{C\in\cl(T_X), B_{n-2}'\}
+       -\Pp\{C\in\cl(T_X)\}\,b_{n-2},
+  \qquad D'_n=\binom n2 e_n .
+\]
+By exchangeability this is independent of the particular pair.
+
+\begin{extension}\label{thm:bicomb}
+Suppose an exchangeable sampling-consistent family has $g=0$.
+For $N\ge7$, the equations $e_n=0$ for $6\le n\le N$ force
+agreement through $N$ with $\co$ or $\mk$. Thus even this single
+root event at each size characterizes group elimination on
+bicombs. The cutoff is sharp even for tests of all group sizes.
+\end{extension}
+
+\begin{extension}\label{thm:stable}
+Under the same support and consistency assumptions, if
+$|15e_6|,|21e_7|\le\varepsilon$, then
+\[
+        \min\{b_4,|b_4-1/5|\}\le9\varepsilon.
+\]
+\end{extension}
+
+\subsection{Sampling the root sizes}
+
+Let $u_{n,i}$ be the expected number of root children of size
+$i$ on $B_n$, counting zero off $B_n$ and both children in a tie.
+Thus $u_{n,i}=u_{n,n-i}$ for $2\le i\le n-2$ and
+$\sum_i u_{n,i}=2b_n$. These data determine the law. On $B_n$
+a split size determines the unlabelled shape, and off $B_n$ the
+tree is a comb. Exchangeability fixes the law within each shape.
+
+Deleting a uniform leaf gives the identities
+\begin{align}
+ n(b_n-b_{n-1})&=2u_{n,2} &&(n\ge4),\label{eq:loss}\\
+ n u_{n-1,i}&=(i+1)u_{n,i+1}+(n-i)u_{n,i}
+      &&(2\le i\le n-3).\label{eq:side}
+\end{align}
+A branching root ceases to branch precisely when a leaf is
+removed from a side of size two. In \eqref{eq:side} the removed
+leaf is either in the child being counted or in its sibling.
+
+For $n\ge6$ the mean number of cherries is $1+b_n$. On $B_n$
+deleting a cherry leaves a branching root exactly when the
+side containing it has at least four leaves. A comb never gives
+such a survivor. Summing over possible pairs therefore gives
+\begin{equation}\label{eq:residual}
+        D'_n=2b_n-u_{n,2}-u_{n,3}-(1+b_n)b_{n-2}.
+\end{equation}
+
+\subsection{The quartet and its error bound}
+
+Write $x=b_4$, $a=u_{6,2}$. Equations \eqref{eq:loss} and
+\eqref{eq:side} give
+\[
+ u_{4,2}=2x,\quad b_5=u_{5,2}=5x/3,\quad
+ b_6=(5x+a)/3,\quad b_7=7(4a+5x)/30.
+\]
+Use $3u_{6,3}=6u_{5,2}-4a$ and
+$u_{7,2}+u_{7,3}=b_7$ in \eqref{eq:residual} to obtain
+\begin{align*}
+  3D'_6&=(3-x)a-5x^2-3x,\\
+ 90D'_7&=28(3-5x)a-175x^2-45x.
+\end{align*}
+Eliminating $a$ gives
+\begin{equation}\label{eq:biidentity}
+ x(5x-1)(35x+39)=28(3-5x)D'_6-30(3-x)D'_7.
+\end{equation}
+For exact tests $x=0$ or $1/5$, the respective values for $\co$
+and $\mk$. Under the hypotheses of Theorem~\ref{thm:stable},
+$0\le x\le1$ gives $195x|x-1/5|\le174\varepsilon$.
+At least one of $x,|x-1/5|$ is at least $1/10$, proving the bound.
+
+\subsection{Recovering the laws}
+
+Eliminate $u_{n,2}$ and $u_{n,3}$ from \eqref{eq:residual}
+using \eqref{eq:loss} and \eqref{eq:side}. For $n\ge6$ this gives
+\begin{align*}
+  \bigl(12-6b_{n-2}+n(n-5)\bigr)b_n
+   &=6D'_n+6b_{n-2}+n(n-5)b_{n-1}\\
+   &\hspace{2em}+2n u_{n-1,2}.
+\end{align*}
+The coefficient on the left is positive. Thus the quartet
+probability and the errors determine $b_n$ successively.
+Equation~\eqref{eq:loss} recovers $u_{n,2}$ and
+\eqref{eq:side} the rest of the row. For zero errors the family
+must agree with the corresponding example.
+
+\subsection{A consistent family at the cutoff}
+
+With probability $8/25$ give the leaves independent fair choices
+of arm and use uniform combs on the occupied arms. Otherwise
+use a single uniform comb. The resulting family is consistent.
+The binomial distribution of arm sizes gives $x=3/25$,
+$b_6=1/4$ and $a=3/20$. Hence $D'_6=0$ and $D'_7=3/125$.
+Through six leaves the only nonsingleton test with more than
+three survivors is the pair test with four survivors. There
+$B'_4$ distinguishes the two shape orbits, so $e_6=0$ suffices
+for the whole conditional law. At seven leaves
+$e_7=1/875$. This proves sharpness in Theorem~\ref{thm:bicomb}.
+
+
+\section{Markov branching}\label{sec:markov}
+
+Throughout this section the Markov branching family is exchangeable
+and sampling consistent. Write $V_{ij}$ for the probability
+of a particular unordered partition of the labels at the root,
+with parts of sizes $i,j$. For trees $t_I,t_J$ on these parts
+the probability of their join is $V_{ij}p_I(t_I)p_J(t_J)$.
+This equation includes partitions of probability zero.
+
+\begin{extension}\label{thm:markov}
+For an exchangeable sampling-consistent Markov branching family
+and $N\ge8$, pair elimination through $N$ is equivalent to
+agreement through $N$ with $\co$, $\un$ or $\yu$. The cutoff is
+sharp even with full support. An infinite family in this class
+assigns positive mass to every tree, satisfies group elimination
+through seven leaves and fails pair elimination at eight.
+\end{extension}
+
+\subsection{Consistent splitting probabilities}
+
+The sampling equation of McCullagh, Pitman and Winkel
+\cite[Proposition~1]{MPW} is
+\[
+        V_{i+1,j}+V_{i,j+1}=(1-V_{1,i+j})V_{ij}.
+\]
+Indeed the extra leaf goes on either side of the observed split
+or forms a root child by itself. Conversely the equation implies
+consistency by induction on the surviving tree.
+
+It is useful to remove the factor on the right. Put $Z_2=1$,
+$Z_n=Z_{n-1}/(1-V_{1,n-1})$ for $n>2$ and
+$Q_{ij}=Z_{i+j}V_{ij}$. The denominators are positive since
+the $n$ possible singleton splits are disjoint for $n>2$. Thus
+\begin{equation}\label{eq:pascal}
+ Q_{11}=1,\qquad Q_{ij}=Q_{ji}\ge0,\qquad
+ Q_{ij}=Q_{i+1,j}+Q_{i,j+1},\qquad
+ Z_n=\sum_{k=1}^{n-1}Q_{1k}.
+\end{equation}
+Conversely, any such array defines a consistent Markov branching
+family. The sum of weights over root partitions is
+$\sum_{i=1}^{n-1}\binom{n-1}{i-1}Q_{i,n-i}$, counting the side
+containing a fixed leaf. By Pascal's identity its increment from
+$n$ to $n+1$ is $Q_{1n}$. It therefore equals $Z_n$, and dividing
+by $Z_n$ gives normalized probabilities satisfying the sampling
+equation. Recursion on tree size constructs the law.
+
+\subsection{A test at the surviving root}
+
+Write $R_s(c)$ for the probability that $c$ prescribed leaves form
+a clade in the presence of $s$ other leaves. By splitting at the
+root and counting the $h$ other leaves on the side of the clade,
+\begin{equation}\label{eq:R}
+ R_0(c)=1,\qquad
+ R_s(c)=\sum_{h=0}^{s-1}\binom sh V_{c+h,s-h}R_h(c).
+\end{equation}
+
+\begin{lemma}\label{lem:roottest}
+For fixed $c$, elimination of $c$-sets through $N$ is equivalent
+to the identities, for $s=i+j$ and $c+s\le N$,
+\begin{equation}\label{eq:E}
+  V_{c,s}V_{ij}+V_{c+i,j}R_i(c)+V_{i,c+j}R_j(c)
+             =R_s(c)V_{ij}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Require the survivor to have a particular root partition.
+The prescribed clade is a root child, lies on the first side
+of this partition or lies on the second. These give respectively
+the terms on the left. Conversely prescribe the entire surviving
+tree. For one survivor the assertion is automatic. Otherwise
+induct on $s$. In either case where the clade lies within a
+side, use the induction hypothesis there. All terms then acquire
+the same factor, the product of the probabilities of the prescribed
+subtrees. This proves the full joint probability identity.
+Positivity follows from Section~\ref{sec:root}.
+\end{proof}
+
+For $\yu$ the clade probability is
+\begin{equation}\label{eq:yrate}
+        R_s^{\yu}(c)=\frac{2(s+c)}{c(c+1)\binom{s+c}c}
+             \qquad(s\ge1).
+\end{equation}
+For a direct verification, at $s=1$ this is $Y(c,1)$. With
+$n=s+c$, substitution into the left of \eqref{eq:E} and division
+by its proposed right side gives
+\[
+       \frac{c(c+1)+(c+i)(s-1)+(c+j)(s-1)}{n(n-1)}=1.
+\]
+Summing over survivor splits identifies the proposed rate by
+\eqref{eq:R}, inductively. This proves group elimination for
+$\yu$, including consistency at $c=1$. The laws $\co,\un$ are
+Markov branching by their constructions and satisfy elimination
+by Sections~\ref{sec:main} and~\ref{sec:marked}.
+
+\subsection{Restricting the quartet}
+
+Abbreviate $R_i=R_i(2)$. For $s=i+j$ put
+\[
+   A_{ij}=Q_{i+2,j}R_i+Q_{i,j+2}R_j,\qquad
+   T_{ij}=A_{ij}Q_{1,s-1}-A_{1,s-1}Q_{ij}.
+\]
+By \eqref{eq:E} with $c=2$, $A_{ij}$ is a common multiple of
+$Q_{ij}$ along a row. Hence $T_{ij}=0$. Write
+\[
+                  u=Q_{22},\qquad v=Q_{33},\qquad w=Q_{44}.
+\]
+These and $Q_{11}$ determine all entries through size eight.
+Indeed, $Q_{i,i+1}=Q_{ii}/2$, and for $j>i+1$ use
+$Q_{ij}=Q_{i,j-1}-Q_{i+1,j-1}$. In particular
+$Q_{14}=(1-3u)/2$, so $0\le u\le1/3$, and $V_{22}=u/(2-u)$.
+
+Here are details of the finite elimination. The recursion
+\eqref{eq:R} gives $R_1=1/3$, $R_2=(1+u)/(3(2-u))$ and
+$R_3=(1+2u-5u^2)/(5(2-u)(1-u))$. From $T_{22}=0$ one obtains
+\begin{equation}\label{eq:vv}
+          v=\frac{u-2u^2+17u^3-25u^4}{5+3u-14u^2}.
+\end{equation}
+Substitution into $T_{23}$ using \eqref{eq:R} for $R_4$ gives
+\begin{equation}\label{eq:cubic}
+ T_{23}=\frac{u(2u-1)(5u-1)(8u-1)C(u)}
+ {20(u-2)(u-1)(7u-5)(10u^2-2u-3)},\qquad
+ C(u)=10u^3-15u^2+8u-1.
+\end{equation}
+All displayed denominators are nonzero on $[0,1/3]$.
+The remaining issue is whether the cubic can give another law.
+
+\begin{lemma}\label{lem:exception}
+If $C(u)=0$ and \eqref{eq:vv} holds, then $T_{24}$ and $T_{33}$
+cannot both vanish.
+\end{lemma}
+
+\begin{proof}
+The rational root test shows $C$ is irreducible. In the number
+field defined by $C(u)=0$, \eqref{eq:vv} reduces to
+\[
+                      v=(175u^2+22u-3)/176.
+\]
+The tests $T_{24},T_{33}$ are affine in $w$ since all the
+$R_i$ they use have $i\le5$. It suffices to show that the
+determinant of their coefficient rows is nonzero.
+
+For a short arithmetic check, reduce modulo $37$ at $u=27$,
+a root of $C$ in this field. This gives $v=29$.
+The recursions \eqref{eq:pascal} and \eqref{eq:R} give
+\begin{align*}
+ (Z_2,\ldots,Z_7)&=(1,-17,12,9,3,-10),\\
+ (R_1,\ldots,R_5)&=(-12,9,-6,9,-14),\\
+ (Q_{17},Q_{26},Q_{35},Q_{44})&=(13-w,11+w,-4-w,w).
+\end{align*}
+In particular all denominators used are invertible in the
+residue field. The two tests reduce to $-w-7$ and $9-12w$,
+whose coefficient determinant is $18$ modulo $37$. If the determinant vanished, clearing denominators would give
+an integer numerator divisible by the primitive polynomial $C$
+over $\mathbb Z$, by Gauss's lemma. It would vanish at $27$
+modulo $37$. This proves the claim.
+\end{proof}
+
+Thus the only possibilities are $u=0,1/8,1/5$, giving precisely
+$V_{22}=0,1/15,1/9$ as in $\co,\un,\yu$.
+
+\subsection{One comparison per even size}
+
+The value of $u$ determines all rows through size five. Compare
+with the corresponding classical model. If there is agreement
+below size $n\ge6$, the differences in row $n$ alternate
+$\delta,-\delta,\delta,\ldots$ by \eqref{eq:pascal}. Symmetry
+gives $\delta=0$ at odd sizes. At even sizes put $s=n-2$.
+Subtracting the equations $T_{2,s-2}=0$ yields
+\[
+ \delta\bigl((R_2+R_{s-2})Q_{1,s-1}
+            +(R_1+R_{s-1})Q_{2,s-2}\bigr)=0.
+\]
+Here all factors other than $\delta$ come from smaller sizes.
+The first summand is positive by positivity of prescribed
+clades and singleton splits. Hence the row agrees in this case
+as well. This proves the classification through $N$.
+
+\subsection{Realizing the obstruction at seven leaves}
+
+The cubic is negative at $176/1000$ and positive at $177/1000$.
+Choose a root in that interval and take $v=(175u^2+22u-3)/176$.
+Directly $0<u^2<v<u/4$. Give $H$ the value $v/u$ with probability
+$u^2/v$ and zero otherwise. Conditional on $H$, let $L$ be
+uniform on the solutions in $[0,1]$ of $L(1-L)=H$. Then
+\[
+             Q_{ij}=\E[L^{i-1}(1-L)^{j-1}]
+\]
+satisfies \eqref{eq:pascal} with $Q_{22}=u$, $Q_{33}=v$.
+The event $0<L<1$ has positive probability, so every weight
+is positive. Products of the corresponding split probabilities
+give full support at every size. Moreover
+\[
+              \frac1{12}<V_{22}=\frac{u}{2-u}<\frac19.
+\]
+The law therefore disagrees with every listed family already
+on four leaves.
+
+For pairs through size seven the only survivor sizes with more
+than one unordered split size are four and five. The comparisons
+$T_{22}=T_{23}=0$ suffice, since summing over partitions fixes
+the constant of proportionality in \eqref{eq:E}. For triples
+the only remaining comparison uses four survivors. Replacing
+$2$ by $3$ in the increments and rates defining $A$, the
+corresponding $T_{22}$ at this value of $v$ is
+\[
+ \frac{-3C(u)(85u^3-799u^2+277u+45)}
+      {1760(u-2)(u-1)(5u^2-22u+15)}=0.
+\]
+All larger deletions leave at most three leaves. Thus
+Lemma~\ref{lem:roottest} gives every test through seven leaves,
+whereas Lemma~\ref{lem:exception} forbids pair elimination at
+eight. This finishes the proof of Theorem~\ref{thm:markov}.
+
+
+\section{Independent children with a common law}\label{sec:children}
+
+Suppose there is a sampling-consistent family $q$ such that,
+given the partition at the root of a $p$-tree, the subtrees
+are independent $q$-trees on their label sets. We allow $p$
+and $q$ to differ. Write $v_{ij}$ for the probability under
+$p$ of a specified partition into sets $I,J$ of sizes $i,j$.
+For $t$ on $I$ and $r$ on $J$ the assumption reads
+\begin{equation}\label{eq:children}
+             p_{I\cup J}((t,r))=v_{ij}q_I(t)q_J(r).
+\end{equation}
+
+\begin{extension}\label{thm:children}
+Suppose $p$ is exchangeable and sampling consistent and satisfies
+\eqref{eq:children} with a sampling-consistent $q$. For $N\ge8$
+the following are equivalent.
+\begin{enumerate}
+\item The family $p$ satisfies pair elimination through $N$.
+\item The family $p$ satisfies group elimination through $N$.
+\item The family $p$ agrees through $N$ with one of
+$\co,\mk,\un,\prl,\yu$.
+\end{enumerate}
+The equivalence holds also for the entire family. Each listed
+law admits such a representation. The cutoff is sharp even with
+full support.
+\end{extension}
+
+The difficulty in passing to a finite cutoff is that a test on a
+child requires an extra leaf in the parent. At $N=8$ this gives
+only the seven-leaf information on $q$, leaving the cubic
+possibility of Section~\ref{sec:markov}. We show that even a
+different splitting rule at the root cannot accommodate that
+possibility.
+
+\subsection{Transferring the test to the children}
+
+First $v_{1,s}>0$ by the comb argument in Section~\ref{sec:root}.
+Insert a new leaf into $(t,r)$ and marginalize its position.
+Consistency of $p$ and $q$ gives, with $s=i+j$,
+\begin{equation}\label{eq:childdown}
+ v_{1,s}q_{I\cup J}((t,r))
+   =(v_{ij}-v_{i+1,j}-v_{i,j+1})q_I(t)q_J(r).
+\end{equation}
+The term on the left is the case where the leaf was a root child.
+Dividing by $v_{1,s}$ and summing over $t,r$ identifies a splitting
+probability $W_{ij}$ for $q$. Thus $q$ is Markov branching and
+is exchangeable by recursion from the one-leaf law.
+
+Suppose $p$ passes the pair test through $N$. Let $C$ be the
+prescribed pair and denote by $J_q(t)$ the joint probability
+under $q$ on $I\cup C$ that $C$ is a clade and the restriction
+to $I$ is $t$. Write $R_i$ for its sum over $t$, and similarly
+$R_s^p$ for the clade probability under $p$ with $s$ survivors.
+Require the survivor under $p$ to be $(t,r)$, where $r$ is one
+additional leaf. For $i+3\le N$ the root alternatives give
+\[
+ v_{i+2,1}J_q(t)+v_{i,3}q_I(t)R_1+v_{2,i+1}W_{i1}q_I(t)
+                   =R_{i+1}^p v_{i1}q_I(t).
+\]
+All terms except the first are fixed multiples of $q_I(t)$ and
+$v_{i+2,1}>0$. Hence $J_q(t)=R_i q_I(t)$ by summation.
+This proves pair elimination for $q$ through $N-1$.
+
+For the parent we therefore have
+\begin{align}
+ v_{ij}&=v_{i+1,j}+v_{i,j+1}+v_{1,s}W_{ij}
+             &&(s<N),\label{eq:vdown}\\
+ J_{ij}&=v_{i+2,j}R_i+v_{i,j+2}R_j+v_{2,s}W_{ij}
+         =R_s^p v_{ij} &&(s+2\le N).\label{eq:vjoint}
+\end{align}
+The first equation follows from \eqref{eq:childdown} and the
+second by the same alternatives as in \eqref{eq:E}. Only child
+laws through $N-1$ occur.
+
+\subsection{One parent quartet suffices}
+
+\begin{lemma}\label{lem:parent}
+For fixed $W$ through $N-1$, the equations \eqref{eq:vdown}
+and \eqref{eq:vjoint} determine the parent rule through $N$
+from $v_{22}$.
+\end{lemma}
+
+\begin{proof}
+For the child rule, $W_{1j}\le1/4$ for $j\ge3$ and
+$W_{2j}\le1/5$ for $j\ge2$. Indeed split probabilities decrease
+weakly in either argument by \eqref{eq:pascal}. Use
+$W_{13}=(1/2-u)/(2-u)$ and $W_{22}=u/(2-u)$ for
+$0\le u\le1/3$. Also $R_1=1/3$.
+
+Suppose two rules agree below $n$, and let $d_i$ be the difference
+at $(i,n-i)$. Then
+\[
+              d_{i+1}+d_i=-W_{i,n-1-i}d_1 .
+\]
+Agreement through four leaves follows from symmetry, normalization
+and the given $v_{22}$. If $d_1>0$ for $n\ge5$ then
+$d_2\le-d_1$ and $d_3=-d_2-W_{2,n-3}d_1>0$.
+At $n=5$ this contradicts symmetry. For $n\ge6$ one has
+$d_4<0$. At $(1,n-3)$ the difference in $J$ is
+\[
+  d_3/3+d_1R_{n-3}+d_2 W_{1,n-3}
+       \ \ge\ -d_2/12-d_1/15+d_1R_{n-3}>0.
+\]
+At $(2,n-4)$ it is
+$d_4R_2+d_2R_{n-4}+d_2W_{2,n-4}<0$.
+These opposite signs contradict \eqref{eq:vjoint}, since the
+common row $n-2$ is nonnegative and its singleton entry positive.
+Interchanging the rules excludes $d_1<0$, so the rows agree.
+\end{proof}
+
+\subsection{The possible parent quartets}
+
+Let $Q$ be the Pascal weights of $q$. Through seven leaves,
+Section~\ref{sec:markov} allows the classical values of $u=Q_{22}$ and
+the exceptional root of $C$. In each
+classical case the propagation argument there gives agreement of
+$q$ with the corresponding classical family through $N-1$.
+Write $x=v_{22}$, $y=v_{33}$ and $z=v_{44}$, and put
+\[
+ K_{ij}=J_{ij}v_{1,i+j-1}-J_{1,i+j-1}v_{ij},\qquad
+ (A,B,F,G)=(K_{22},K_{23},K_{24},K_{33}).
+\]
+All must vanish.
+
+For clarity, the following is the row calculation used for both
+the classical and exceptional cases. Start with $v_{11}=1$.
+At total size $n$ start $f_1=v_{1,n-1}$ as an unknown and form
+\[
+      f_{i+1}=v_{i,n-1-i}-f_i-W_{i,n-1-i}f_1,\qquad
+      f_i=v_{i,n-i}.
+\]
+At $n=2k$ fix $f_k$ at its specified value $x,y$ or $z$.
+At $n=2k+1$ impose $f_{k+1}=f_k$. This solves a linear equation
+for $f_1$ at each step. Substitute in \eqref{eq:vjoint}, using
+\eqref{eq:R} for $R_i$. The expressions $A,B$ are affine in $y$.
+The table gives their resultant in $y$, up to a nonzero constant.
+\[
+\begin{array}{c|l|l}
+ \text{Child law}&\operatorname{Res}_y(A,B)&
+     \text{Admissible }x\\ \hline
+ \co & x(15x-1)(35x+13)&0,\ 1/15\\
+ \un &(12x-1)(15x-1)(60x+7)&1/12,\ 1/15\\
+ \yu &(9x-1)^2(45x-1)&1/9
+\end{array}
+\]
+For instance, for Yule children $R_i=2/(3(i+1))$ and
+\begin{align*}
+ -1512A&=162x^2-180xy-99x+220y+5,\\
+ -100800B&=5265x^2-9000xy-2322x+5000y+113 .
+\end{align*}
+Here $x=1/45$ would force $y=-1/75$.
+Each admissible value occurs in a known example. In table order
+the parent laws are $\co,\mk$ for comb children, $\prl,\un$ for
+uniform children, and $\yu$ for Yule children. Lemma~\ref{lem:parent}
+identifies each parent through $N$.
+
+\subsection{Ruling out an exceptional child}
+
+Work in the cubic field of Lemma~\ref{lem:exception}. We give
+a short certificate that the equations $A=B=F=G=0$ have no
+simultaneous solution. Each expression has total degree at most
+two in $x,y,z$. The polynomials $F,G$ are affine in $z$.
+Write $A=A_1y+A_0$, $B=B_1y+B_0$ and
+$F=F_1z+F_0$, $G=G_1z+G_0$. Form
+\[
+ E=A_1 B_0-B_1 A_0,\qquad H=F_1 G_0-G_1 F_0,\qquad
+ K=\sum_{i=0}^3 [y^i]H\,(-A_0)^i A_1^{3-i},
+\]
+where $[y^i]H$ is the coefficient of $y^i$.
+At a simultaneous solution $E=H=K=0$, including when $A_1=0$,
+since $-A_0=A_1y$. Thus $E,K$ must have a common root in $x$.
+
+Reduce the calculation at $u=27$ modulo $37$ as before.
+The successive child split rows, stopping at the middle, are
+\[
+ (1),\quad(-12),\quad(-13,-7),\quad(12,-17),\quad
+ (-2,1,-15),\quad(5,3,-7).
+\]
+Using these rows and the $R_i$ in Lemma~\ref{lem:exception}
+in the row calculation gives
+\begin{align*}
+ A&=16x^2+16xy-18x+17y-4,\\
+ B&=-5x^2-7xy-11x-4y-8,\\
+ F&=-11x^2+9xy+15xz+5x-7y^2-13y-3z+1,\\
+ G&=8x^2-11xy-15xz+11x-18y^2-3yz-17y-5z+11 .
+\end{align*}
+For $n=3,\ldots,8$ the coefficients of $f_1$ in the middle
+equations are $-3,11,-17,-7,-18,4$ respectively, using
+$f_{k+1}-f_k$ at odd sizes. Thus every division in the
+row calculation is valid in this reduction. We obtain
+\begin{align*}
+ E&=-5x^3+10x^2-8x-4,\\
+ K&=-5x^6+5x^5+x^4+17x^3-15x^2-18x+1.
+\end{align*}
+Dividing $K$ by $E$ and continuing the Euclidean algorithm gives
+remainders $15x^2-16x+9$, $8-14x$, $4$. Hence the resultant
+is nonzero in the residue field. The degrees three and six are
+the respective upper bounds before reduction, so the resultant
+in the cubic field is nonzero too. This excludes the exceptional
+case.
+
+Agreement through $N$ with any listed example implies all group
+tests through $N$. If the pair tests hold at every size, a single
+example agrees at all sizes, since the list is finite.
+The full-support witness in Theorem~\ref{thm:markov} uses its own
+law for the children and proves sharpness. This completes the
+proof of Theorem~\ref{thm:children}.
+
+
+\section{Choosing a law at random}\label{sec:mix}
+
+\begin{extension}\label{thm:mixture}
+Choose a law from $\co,\mk,\un,\prl,\yu$ with fixed mixing
+probabilities and draw the entire tree from that law. The
+mixture satisfies pair elimination through seven leaves if
+and only if one mixing probability is one. In that case it
+satisfies group elimination.
+\end{extension}
+
+\begin{proof}
+For each component let $r$ be the probability of a fixed cherry
+in a six-leaf tree and $b$ the probability of a specified
+balanced quartet on the remaining labels. The formulas above
+give
+\[
+\begin{array}{c|ccccc}
+ &\co&\mk&\un&\prl&\yu\\ \hline
+ r&1/15&2/21&1/9&7/60&2/15\\
+ b&0&1/15&1/15&1/12&1/9 .
+\end{array}
+\]
+Since each component satisfies elimination, the joint probability
+under the mixture is $\E[rb]$, with expectation over the component.
+The test requires $\Cov(r,b)=0$. For an independent copy $(r',b')$,
+\[
+       2\Cov(r,b)=\E[(r-r')(b-b')].
+\]
+Each product is nonnegative. Distinct components give a strictly
+positive product except for $\mk,\un$. Thus the only possible
+nontrivial mixture uses these two laws.
+
+At seven leaves the cherry probabilities for $\mk,\un$ are
+$1/14,1/11$, respectively. Use the labelled giraffe on the
+remaining leaves. Its probabilities are $0,1/105$, giving a
+strictly positive covariance for every nontrivial mixture.
+The converse follows from the component laws.
+\end{proof}
+
+The last test is needed. The laws $\mk,\un$ agree on every tree
+through four leaves by exchangeability and the balanced quartet
+probability. A nonsingleton deletion through size six leaves at
+most four survivors, and singleton deletion follows by consistency.
+Thus every mixture of these laws passes all tests through size six.
+
+
+\section{What can be observed inside the deleted clade?}\label{sec:projection}
+
+The next results require no branching assumption. For nonempty
+$A\subseteq X$ write $L(A)$ for the least clade of $T_X$ containing
+$A$. This is the descendant set of the most recent common ancestor
+of $A$.
+
+\begin{lemma}\label{lem:project}
+Suppose $p$ is sampling consistent and $A$ passes the elimination
+test on every subset of $X$ properly containing $A$. If
+$A\subseteq C\subsetneq X$ and $\varnothing\ne S\subseteq X\setminus C$,
+then for every event $F$ on $\calT_S$,
+\[
+  \Pp\{L(A)=C,\ \res{T_X}{S}\in F\}=\Pp\{L(A)=C\}p_S(F).
+\]
+\end{lemma}
+
+\begin{proof}
+For $A\subseteq D\subseteq C$, the event $L(A)\subseteq D$
+is the event that $A$ is a clade after restriction to
+$A\cup(X\setminus D)$. This follows directly by taking the
+nonempty intersections defining restriction. On that sample
+elimination of $A$ and further restriction to $S$ give the
+factorization for $L(A)\subseteq D$. Subtract the corresponding
+identities for exact values of $L(A)$ properly contained in $D$,
+inducting from $D=A$ to $D=C$.
+\end{proof}
+
+\begin{extension}\label{thm:split}
+Under group elimination, prescribing both child sets of the
+deleted clade leaves the law on the complement unchanged whenever
+the conditioning event has positive probability.
+\end{extension}
+
+\begin{proof}
+Fix $C\subsetneq X$. For $\varnothing\ne U\subsetneq C$ let
+$E_U$ denote the event that $C$ is a clade with children
+$U,C\setminus U$. For each $\varnothing\ne A\subsetneq C$,
+\[
+  \one_{\{C\in\cl(T_X)\}}-\one_{\{L(A)=C\}}
+       =\sum_{A\subseteq U\subsetneq C}\one_{E_U}.
+\]
+Indeed if $A$ fails to span the clade it lies in a unique child.
+By elimination and Lemma~\ref{lem:project}, the expectation of
+the left side times any exterior event indicator factors as the
+product of expectations. Descending induction on $|A|$ isolates
+$E_A$ on the right and proves the same factorization for it.
+\end{proof}
+
+\begin{extension}\label{thm:even}
+For exchangeable sampling-consistent families, group elimination
+is equivalent to elimination of all even-sized clades. In
+particular pair elimination implies elimination of triples.
+These implications hold through any fixed sample size.
+\end{extension}
+
+\begin{proof}
+Induct on $|C|$. Singletons follow by consistency. For odd
+$|C|\ge3$, consider the identity
+\begin{equation}\label{eq:odd}
+ \sum_{\varnothing\ne A\subsetneq C}
+       (-1)^{|A|}\one_{\{L(A)=C\}}=2\one_{\{C\in\cl(T_X)\}}.
+\end{equation}
+If $C$ is a clade, the sets spanning it meet both children.
+Allowing $A=C$ gives the product of the alternating sums over
+nonempty subsets of the two children, namely $(-1)(-1)=1$.
+Removing $C$ adds one. If $C$ is absent both sides vanish.
+By induction Lemma~\ref{lem:project} applies to each term on
+the left, with $S=X\setminus C$. This proves the requisite
+factorization on the right. Positivity follows from the comb
+argument. For triples only the singleton and pair tests enter.
+\end{proof}
+
+
+\section{Where the finite tests separate}\label{sec:finite}
+
+The equivalence of pair and group tests in
+Theorem~\ref{thm:children} depends on the structural hypothesis.
+In the unrestricted class the first possible discrepancy occurs
+on the same sample size as that theorem's cutoff.
+
+\begin{extension}\label{thm:finite}
+For exchangeable sampling-consistent laws, pair and group
+elimination through $N$ are equivalent when $N\le7$.
+There exists an exchangeable sampling-consistent family with
+full support which agrees with $\yu$ through seven leaves,
+passes pair elimination through eight and fails elimination of
+a prescribed four-leaf clade on eight leaves.
+\end{extension}
+
+The first assertion follows from Theorem~\ref{thm:even}. Groups
+of size at least four leave at most three survivors. On such a
+set there is only one unlabelled shape, so exchangeability forces
+the conditional law by invariance under permutations of the
+survivors. Positivity holds by Section~\ref{sec:root}.
+
+To construct the example, we perturb the shape distribution at
+size eight. The key issue is whether a perturbation at a fixed
+size extends to a law at all sizes. Hollering and Sullivant
+\cite[\S\S3.2 and~6]{HS} describe the convex set of extendible
+distributions using limits of multinomial models. We use a
+local property at the Yule distribution.
+
+\begin{extension}\label{thm:interior}
+Let $m\ge1$. For every exchangeable signed mass $h$ of total
+zero on $m$-leaf cladograms and every sufficiently small
+$|\epsilon|$, the law $\yu_m+\epsilon h$ extends to an
+exchangeable sampling-consistent family with full support.
+\end{extension}
+
+\subsection{A signed allocation}
+
+\begin{proof}
+A signed family will satisfy the restriction identities of
+sampling consistency, and its total mass will be independent of
+the sample size. We extend the uniform labelling of each $m$-leaf
+shape $T$ to a signed family $F^T$ of mass one with
+\[
+                 |F^T_X(t)|\le K_T\yu_X(t)
+\]
+for a constant independent of $X$. This suffices. Every
+exchangeable signed mass $h$ is a linear combination of these
+uniform labellings. The corresponding combination $H$ of the
+extensions has total zero and $|H_X(t)|\le K\yu_X(t)$. Hence
+$\yu+\epsilon H$ works whenever $|\epsilon|K<1$.
+
+For one leaf take the Yule family. For a fork choose an order
+of the children and let $a,b$ be their sizes. Assign a particular
+ordered partition of a sample into parts of sizes $i,j$ signed
+mass $w_{ij}$, allowing empty parts. We require
+\begin{align*}
+ w_{ij}&=w_{i+1,j}+w_{i,j+1},&
+ |w_{ij}|&\le M u_{ij},\qquad u_{ij}=\frac{i!j!}{(i+j+1)!},\\
+ w_{i,m-i}&=\one_{\{i=a\}}/\tbinom ma,& m&=a+b.
+\end{align*}
+The first equation gives consistency. Summing over partitions
+at size $m$ gives $w_{00}=1$.
+
+For existence, each shifted array $u_{i+d,j}$, $d\ge0$, satisfies
+the recursion and is bounded by $u_{ij}$. On the row $i+j=m$,
+\[
+          (m+d+2)u_{i+d+1,j}=(i+d+1)u_{i+d,j}.
+\]
+Thus the ratios $u_{i+d,j}/u_{ij}$ for $0\le d\le m$ are
+polynomials of successive degrees with nonzero leading
+coefficients. Interpolation at $i=0,\ldots,m$ gives a linear
+combination of the shifted arrays with the prescribed row.
+
+Given a partition, put the signed extensions for the child
+shapes on their respective parts, taking the product of the
+masses. The empty part has mass one. Join the trees, suppressing
+the root if a part is empty.
+Restriction commutes with this construction, since a child
+disappearing under restriction contributes total mass one.
+At size $m$ only the prescribed sizes occur. The choice of the
+first part is uniform, giving a uniform labelling of the shape.
+
+It remains to check domination. With $u$ in place of $w$ and
+Yule families for the children, the construction gives $\yu$.
+Indeed, when $n=i+j\ge2$ the probability of an empty part is
+$2/(n+1)$, and for $i,j>0$,
+\[
+        2u_{ij}=\left(1-\frac2{n+1}\right)Y(i,j).
+\]
+This is precisely the Yule splitting rule~\eqref{eq:Y}. Termwise absolute values therefore
+give the desired bound with $K_T=M K_{\rm left}K_{\rm right}$,
+taking child constants at least one.
+\end{proof}
+
+\subsection{A direction invisible to cherry deletion}
+
+Identify each unlabelled shape with its uniform labelling.
+Let $\mathcal D_k$ send a shape to the sum of the surviving shapes over
+its $k$-leaf proper clades, counted with multiplicities. For a
+specified group of size $k$ the joint mass of the clade and the
+surviving shape is $\mathcal D_k/\binom nk$, by uniform labelling. For a
+fork $(A,B)$ compute linearly by
+\[
+ \mathcal D_k(A,B)=(\mathcal D_k A,B)+(A,\mathcal D_k B)
+           +\one_{\{|A|=k\}}B+\one_{\{|B|=k\}}A ,
+\]
+where $|A|$ is the number of leaves. The deletion operator is
+zero on a leaf.
+
+Write $C_i$ for the $i$-leaf comb, $B=(C_2,C_2)$ and
+$LT=(C_1,T)$, $MT=(C_2,T)$, $NT=(C_3,T)$. Take the signed mass
+\begin{align*}
+ h={}&2L^4B-4LMLB-2LM^2C_3+4LNB-4MC_6+2MLMC_3\\
+    &{}+10M^2C_4-M^2B-8MNC_3+4NMC_3-2(C_4,B)-(B,B).
+\end{align*}
+Its coefficients sum to zero. The fork recursion gives
+\[
+                  \mathcal D_1h=0,\qquad \mathcal D_2h=0,\qquad \mathcal D_4h=B .
+\]
+For example $\mathcal D_4(L^4B)=C_4$, $\mathcal D_4(M^2B)=B$ and
+$\mathcal D_4(B,B)=2B$. The $C_4$ coefficient is $2-4+4-2=0$
+and the $B$ coefficient is $-4+10-1-2-2=1$.
+
+Apply Theorem~\ref{thm:interior} at $m=8$ with $\epsilon>0$
+sufficiently small. The first identity fixes the seven-leaf law
+and hence all smaller laws. The second leaves the entire joint
+mass for any specified cherry unchanged. The last adds
+$\epsilon/\binom84$ to the probability of the specified clade,
+all of it on survivors of balanced shape. Under $\yu_4$ the
+probability of this shape is $1/3$, so the conditional survivor
+law changes. This proves Theorem~\ref{thm:finite}.
+
+
+\section{Growth and fluctuations of the number of cherries}\label{sec:growth}
+
+Throughout this section assume exchangeability, sampling consistency
+and pair elimination. Write $X_n$ for the number of cherries in
+an $n$-leaf tree and $\mu_n=\E X_n$. For a fixed tree $t$ write
+$X(t)$ for its cherry count. The probability $g$ refers to the
+specified labelled giraffe \eqref{eq:giraffe}.
+
+\begin{extension}\label{thm:tails}
+For $n\ge3$, nonnegative integers $a,j$ and $\theta\ge0$,
+\begin{align*}
+ \Pp\{X_n\ge a+j\}&\le\theta^j
+       &&\text{if }a\ge1,\ \mu_n\le\theta a,\\
+ \Pp\{X_n\le a\}&\le\theta^j
+       &&\text{if }a+j\le\theta\mu_n.
+\end{align*}
+\end{extension}
+
+\begin{extension}\label{thm:variance}
+For $1\le m$ and $3m\le n$,
+\[
+                 \Var X_n\le6(\mu_n-\mu_m).
+\]
+\end{extension}
+
+\begin{extension}\label{thm:growth}
+If $g>0$, $n\ge8$, $m\ge1$ and $4m\le ng$, then
+\[
+                    \mu_n\ge\mu_m+g/28.
+\]
+Thus for any integer $D\ge8$ with $Dg\ge4$,
+$\mu_n\ge (g/28)\lfloor\log_D n\rfloor$.
+The sequence $(\mu_n)$ is bounded if and only if the family is
+$\co$ or $\mk$.
+\end{extension}
+
+\begin{extension}\label{thm:range}
+If $g>0$, then for every $n\ge2$ the support of $X_n$ is exactly
+$\{1,\ldots,\lfloor n/2\rfloor\}$.
+\end{extension}
+
+\subsection{The effect of deleting a cherry}
+
+In a fixed $n$-leaf tree $t$, let $\mathcal H(t)$ be its set of
+cherries and let $t-C$ denote restriction off $C$.
+Deleting a leaf cannot increase the number of cherries. Indeed
+it either breaks a cherry or leaves all cherries intact, and a
+new cherry can appear only in the former case, when the remaining
+leaf acquires a leaf sibling. The change is at most one. Thus
+$\mu_n$ is nondecreasing. Deleting a proper clade loses the
+cherries in that clade and can create at most one new cherry,
+since only the parent of the deleted clade is suppressed. In
+particular, for $C\in\mathcal H(t)$ and $n\ge3$,
+\[
+                  \delta_C=X(t)-X(t-C)\in\{0,1\}.
+\]
+
+Pair elimination gives the useful identity, for every function $f$,
+\begin{equation}\label{eq:sumcherry}
+  \E\sum_{C\in\mathcal H(T_X)} f(X(T_X-C))
+                      =\mu_n\E f(X_{n-2}).
+\end{equation}
+Indeed, expand the left side over all prescribed pairs, each with
+its own clade indicator. There is no division by the random
+number of cherries.
+
+Write $U_n(k)=\Pp\{X_n\ge k\}$ and $L_n(k)=\Pp\{X_n\le k\}$.
+If $X_n\ge k+1$ every cherry deletion leaves at least $k$
+cherries. Conversely a remainder with at most $k$ implies at
+most $k+1$ originally. From \eqref{eq:sumcherry} and monotonicity
+under restriction,
+\begin{align*}
+ (k+1)U_n(k+1)&\le\mu_n U_{n-2}(k)\le\mu_n U_n(k),\\
+ \mu_n L_n(k)&\le\mu_n L_{n-2}(k)\le(k+1)L_n(k+1).
+\end{align*}
+Since $\mu_n\ge1$ for $n\ge3$, iteration from $a$ to $a+j$ proves Theorem~\ref{thm:tails}.
+
+\subsection{Bounding the loss by disjoint samples}
+
+Taking $f(x)=x$ in \eqref{eq:sumcherry} gives
+\begin{equation}\label{eq:varloss}
+ \E\sum_{C\in\mathcal H(T_X)}\delta_C
+        =\E X_n^2-\mu_n\mu_{n-2}\ge\Var X_n.
+\end{equation}
+We bound the loss in a fixed tree by comparison with restrictions.
+
+\begin{lemma}\label{lem:loss}
+For every nonempty sample $S$ from a tree $t$ on at least
+three leaves,
+\[
+ \sum_{\substack{C\in\mathcal H(t)\\C\cap S=\varnothing}}
+       \delta_C\le2\bigl(X(t)-X(\res tS)\bigr).
+\]
+\end{lemma}
+
+\begin{proof}
+Give each original cherry weight two, reduced by $\delta_C$ if
+it misses $S$. For each cherry of the restriction take the least
+original clade containing its two leaves. Its intersection with
+$S$ consists of just those leaves. These clades are disjoint
+since any two intersecting clades would be nested.
+
+Each selected clade contains original cherries of total weight
+at least two. This is immediate if it contains at least two
+cherries or a cherry meeting $S$. In the remaining case its
+only cherry $C$ misses $S$. Deleting $C$ leaves both sampled
+leaves there, so the surviving subtree has a cherry. All cherries
+outside that clade persist. Hence $\delta_C=0$. Summing the
+weights over the disjoint clades proves the inequality.
+\end{proof}
+
+Take three disjoint samples of size $m$. Every cherry misses
+at least one sample. Add Lemma~\ref{lem:loss} over the samples
+and take expectations. The right side has mean
+$6(\mu_n-\mu_m)$, proving Theorem~\ref{thm:variance} by
+\eqref{eq:varloss}.
+
+\subsection{A least clade with room outside}
+
+Fix the labels $1,2,3,4$ in the $n$-leaf sample and put
+$C=L(\{1,3\})$. Let $B$ be the event that at least $m$ leaves
+lie outside $C$, and let $A\subseteq B$ require in addition
+that both children of $C$ be nonsingletons.
+
+Count the labels $y$ outside the fixed quartet for which the
+restriction to the quartet and $y$ is $(y,((1,2),(3,4)))$.
+The mean count is $(n-4)g$. Each such $y$ lies outside $C$,
+and the two children of $C$ separate the pairs $\{1,2\}$ and
+$\{3,4\}$. Hence the count is at most $m+n\one_A$.
+For $n\ge8$ and $4m\le ng$ this implies
+\begin{equation}\label{eq:ample}
+                    \Pp(A)\ge g/4.
+\end{equation}
+
+On $B$, restricting off $C$ loses at least one cherry if $A$
+occurs, since each child then contains a cherry and suppression
+can create at most one. Thus
+$X_n\ge X(T_X-C)+\one_A$ on $B$.
+By Lemma~\ref{lem:project} for the pair $\{1,3\}$, given the
+value of $C$ on $B$ the mean exterior count is $\mu_{n-|C|}$,
+which is at least $\mu_m$. We use this conditional law on $B$
+without conditioning further on the shape inside $C$. Therefore
+\begin{equation}\label{eq:cov}
+ \Pp(A)\le\E[\one_B(X_n-\mu_m)]
+     =\Cov(\one_B,X_n)+\Pp(B)(\mu_n-\mu_m).
+\end{equation}
+For an integer-valued variable $Z$ and an indicator $I$,
+$\Cov(I,Z)\le\Var Z$. Indeed, with an independent copy $(I',Z')$,
+$(I-I')(Z-Z')\le(Z-Z')^2$ pointwise. Apply this to
+\eqref{eq:cov} and use Theorem~\ref{thm:variance}, noting that
+$4m\le ng$ implies $3m\le n$. We obtain
+\[
+           g/4\le\Pp(A)\le7(\mu_n-\mu_m).
+\]
+Iteration along the powers of $D$ gives the logarithmic bound.
+If the means are bounded then $g=0$, so Lemma~\ref{lem:giraffe}
+and Theorem~\ref{thm:bicomb} give $\co$ or $\mk$. Both have at
+most two cherries. This proves Theorem~\ref{thm:growth}.
+
+\subsection{Every feasible count}
+
+Assume $g>0$ and $1\le k\le\lfloor n/2\rfloor$. By unboundedness
+of the mean, some tree of positive probability on at least
+$2^{n-1}$ leaves has at least $k$ cherries. It contains an
+$n$-leaf comb restriction and an $n$-leaf restriction retaining
+both leaves of each of $k$ cherries. Pass from the first sample
+to the second by exchanging one label at a time. Consecutive
+samples have a common restriction of size $n-1$, and adding a
+leaf increases the count by zero or one. Thus some sample has
+exactly $k$ cherries. By consistency and exchangeability this
+count has positive probability on any $n$ labels. Every binary
+tree with at least two leaves has a cherry, and distinct cherries
+are disjoint. These are the required converse bounds, proving
+Theorem~\ref{thm:range}.
+
+
+\section{Discussion}\label{sec:discussion}
+
+\subsection{Does the enlarged list exhaust the solutions?}
+
+Aldous's conjecture fails even when every labelled tree has
+positive mass. Theorem~\ref{thm:children} suggests asking whether
+the laws $\co,\mk,\un,\prl,\yu$ exhaust the exchangeable families
+with group elimination. An additional example would have to
+depart from the common consistent child law in
+\eqref{eq:children}. It would have unbounded mean cherry count,
+and Theorem~\ref{thm:mixture} rules out obtaining it by randomizing
+over the list.
+
+One route to a classification would be to decide how much more
+of the interior can be exposed in Theorem~\ref{thm:split}.
+In each example the entire interior, given the clade, is
+independent of the exterior. The split theorem alone gives no
+independence statement for the subtrees below that split.
+
+Does pair elimination at every size imply group elimination?
+Theorem~\ref{thm:finite} rules out a proof that uses only
+samples up to the size of the desired conclusion.
+The extra information from larger samples could be decisive.
+Equation~\eqref{eq:odd} explains an obstacle at even sizes.
+For even $|C|$ the proper-subset sum vanishes identically, so the
+argument recovering triples gives no corresponding test for
+four-leaf clades.
+
+\subsection{Rates of growth}
+
+Does every solution with $g>0$ have mean cherry count of order
+$n$? This holds for the examples with $g>0$ by multiplying their
+pair clade probabilities by $\binom n2$. Theorem~\ref{thm:growth}
+leaves a gap between logarithmic and linear growth.
+Theorem~\ref{thm:variance} ties the fluctuations at one size to
+the increase of the mean over a fixed scale factor. A lower
+bound on these fluctuations could sharpen the growth conclusion.
+
+\subsection{AI use}
+
+Generative AI was used extensively for the literature search,
+mathematical development, proof checking, writing, Lean proofs
+and computational tests. This included the construction of the
+counterexamples and the classification and growth arguments.
+No human verification of the arguments is claimed.
+
+\subsection{Lean formalization}
+
+The Lean~4 library \texttt{Bicomb}~\cite{leanB} represents a
+cladogram by its descendant sets on a finite set of natural
+numbers. It defines restriction by intersection, exchangeability
+by relabelling and elimination by a joint probability identity
+with positive clade probability. The declaration
+\texttt{product\_counterexample} proves the main theorem.
+The library covers the marked order, the classification and
+sharpness statements, the projection identities, the signed
+extension and finite separation arguments, and the cherry
+bounds, including the finite inequality for $D^k\le n$ in
+Theorem~\ref{thm:growth}.
+
+The library \texttt{GroupElimination}~\cite{leanG} treats the
+splitting recursion and finite algebra of Section~\ref{sec:markov}. The tree library proves
+that these tests apply to the labelled tree laws and constructs
+the laws from the splitting weights. The formal calculations
+excluding the cubic use polynomial identities with rational
+coefficients. The modular certificates, continuous interpretations
+and the translation of the bound on powers into logarithms are
+arguments in the text. Kernel checks address the formal statements.
+The source archive contains the Lean code, a guide matching
+the results to declarations and instructions in \texttt{anc/README.md}.
+
+\begin{thebibliography}{99}
+\raggedright
+
+\bibitem{A91}
+D. Aldous, \emph{The continuum random tree II: an overview},
+in \emph{Stochastic Analysis}, London Math. Soc. Lecture Note
+Ser. \textbf{167}, Cambridge University Press, 1991, 23--70.
+\doi{10.1017/CBO9780511662980.003}.
+
+\bibitem{A94}
+D. Aldous, \emph{Recursive self-similarity for random trees,
+random triangulations and Brownian excursion},
+Ann. Probab. \textbf{22} (1994), 527--545.
+\doi{10.1214/aop/1176988720}.
+
+\bibitem{A96}
+D. Aldous, \emph{Probability distributions on cladograms},
+in \emph{Random Discrete Structures}, IMA Vol. Math. Appl.
+\textbf{76}, Springer, 1996, 1--18.
+\doi{10.1007/978-1-4612-0719-1_1}.
+\href{https://www.stat.berkeley.edu/~aldous/Papers/me69.pdf}{Author's copy}.
+
+\bibitem{Ford}
+D. J. Ford, \emph{Probabilities on cladograms: introduction to the
+alpha model}, preprint (2005).
+\href{https://arxiv.org/abs/math/0511246}{arXiv:math/0511246}.
+
+\bibitem{FS}
+M. Fuchs and M. Steel, \emph{Predicting the depth of the most recent
+common ancestor of a random sample of $k$ species: the impact of
+phylogenetic tree shape}, J. Math. Biol. \textbf{92} (2026), article~24.
+\doi{10.1007/s00285-025-02337-3}.
+
+\bibitem{HS}
+B. Hollering and S. Sullivant,
+\emph{Exchangeable and sampling-consistent distributions on rooted
+binary trees}, J. Appl. Probab. \textbf{59} (2022), 60--80.
+\doi{10.1017/jpr.2021.28}.
+
+\bibitem{MPW}
+P. McCullagh, J. Pitman and M. Winkel,
+\emph{Gibbs fragmentation trees}, Bernoulli \textbf{14} (2008),
+988--1002. \doi{10.3150/08-BEJ134}.
+
+\bibitem{McK}
+A. McKenzie, \emph{Stochastic speciation models for evolutionary
+trees}, Ph.D. thesis, University of Canterbury, 2000.
+\doi{10.26021/1542}.
+
+\bibitem{MS}
+A. McKenzie and M. Steel, \emph{Distributions of cherries for two
+models of trees}, Math. Biosci. \textbf{164} (2000), 81--92.
+\doi{10.1016/S0025-5564(99)00060-7}.
+
+\bibitem{leanB}
+T.-A. Vu-Le, \emph{Bicomb}, Lean~4 formalization of group elimination
+for labelled cladograms (2026).
+\href{https://github.com/vltanh/phylogenetics-open-questions/tree/88c621d7dd23d9cfbc7522f2fde6d40b084019b5/answers/packages/aldous1996.2-two-comb-counterexample/lean}{GitHub, commit \texttt{88c621d7d}}.
+
+\bibitem{leanG}
+T.-A. Vu-Le, \emph{GroupElimination}, Lean~4 formalization of
+consistent splitting rules and elimination tests (2026).
+\href{https://github.com/vltanh/phylogenetics-open-questions/tree/88c621d7dd23d9cfbc7522f2fde6d40b084019b5/answers/packages/aldous1996.2-group-elimination/lean}{GitHub, commit \texttt{88c621d7d}}.
+
+\bibitem{ZDS}
+S. Zhu, J. H. Degnan and M. Steel,
+\emph{Clades, clans, and reciprocal monophyly under neutral
+evolutionary models}, Theor. Popul. Biol. \textbf{79} (2011), 220--227.
+\doi{10.1016/j.tpb.2011.03.002}.
+
 \end{thebibliography}
+
 \end{document}
