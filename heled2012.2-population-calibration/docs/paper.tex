@@ -1,0 +1,301 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref,microtype}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\title{Population-size calibration of sequence dissimilarity\newline depends on mutation rate and sampling}
+\author{The-Anh Vu-Le}
+\date{Research draft, 29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Question \texttt{heled2012.2} asks whether a geometric average of variable branch
+population sizes approximates the constant size producing the same average
+sequence dissimilarity. We study a specified extension of the two-species
+coalescent: positive branch sizes are independent draws from any finite law,
+and the split age is independent and exponential. We give exact calibration
+formulas and a positive sum-of-squares identity. A nonconstant branch law
+admits no single constant size matching both within-species and between-species
+dissimilarity, even at one fixed mutation rate. The between-species calibration
+strictly decreases with the mutation rate. For an equally weighted two-point
+law it equals the geometric mean at exactly one mutation scale; at a fixed
+scale, its ratio to that mean, or the reciprocal ratio, can be arbitrarily
+large. Two finite transforms give an exact linear-arithmetic-time calculation.
+These are model-qualified results, not a claim to settle every reading of the
+original qualitative approximation. All numbered algebraic statements have
+matching Lean source proofs; these drafts have not been compiled.
+\end{abstract}
+
+\section{Question, model, and scope}
+
+Heled derived average sequence dissimilarity (ASD) for a constant-size
+multispecies coalescent with a Yule species tree and Jukes--Cantor (JC)
+substitutions \cite{heled,preprint}. The catalogue records a subsequent
+question about replacing variable branch sizes by an average in log space.
+The available four-page preprint supplies the constant-size model and its
+formulas but does not include the final paper's Section 2.2. We therefore
+state every added assumption explicitly, and do not attribute an unverified
+simulation convention or a quantitative meaning of ``close'' to that section.
+
+Let $I$ be a finite nonempty index set, $p_i>0$ with $\sum_i p_i=1$, and
+$N_i>0$. Each branch population size is independently sampled from this law.
+For two species let $D\sim\operatorname{Exp}(r)$ be the split age, independent
+of the sizes. Coalescence of a pair on a branch of size $N$ has rate $1/N$.
+Above the root, its population size is held constant. The mutation rate
+is constant, and $s=8\mu/3>0$ is the JC Laplace scale. In Heled's cited
+uniform-stem-origin Yule convention, conditioning on two extant species
+gives $r=2\lambda$, not $\lambda$; keeping $r$ explicit also accommodates
+other exponential split-age conventions.
+
+We use the standard elementary exponential-race kernels
+\[
+ u_s(N)=\frac1{1+sN},\qquad
+ h_{s,r}(N)=\frac{rN}{1+(s+r)N}.
+\]
+The first is the Laplace transform of an exponential waiting time with mean
+$N$. The second is $\E[e^{-(s+1/N)D}]$. Conditional on the terminal size $a$
+and ancestral size $b$, the within-species transform is
+\begin{equation}
+ (1-h_{s,r}(a))u_s(a)+h_{s,r}(a)u_s(b).                 \label{eq:race}
+\end{equation}
+This follows by integrating coalescence before $D$ and survival to $D$.
+For one sample from each species the transform is
+$\E[e^{-sD}]\E[u_s(N)]=rR_s/(r+s)$, where
+\[
+ R_s=\sum_i p_i u_s(N_i),\quad
+ V_s=\sum_i p_iN_i u_s(N_i),\quad M_s=V_s/R_s,
+\]
+\[
+ W_{s,r}=\sum_i p_i\bigl[(1-h_{s,r}(N_i))u_s(N_i)
+                  +h_{s,r}(N_i)R_s\bigr].
+\]
+Thus within-species ASD is $3(1-W_{s,r})/4$ and between-species ASD is
+$3(1-rR_s/(r+s))/4$. Below, the named finite expressions, rather than an
+implicit probability-space construction, are the exact mathematical objects
+formalized in Lean. The exponential-race and JC interpretations are elementary
+background inputs. Heterogeneous deterministic-population calculations and
+their implementation already exist \cite{stcov}; the contribution here is
+the calibration of random branch-size laws and its sharp failure boundaries.
+
+\section{Exact calibration and the sampling obstruction}
+
+\begin{proposition}[Finite-law calibration]\label{prop:calibration}
+For $s\geq0$, $R_s>0$, $R_s+sV_s=1$, and
+\[
+                    u_s(M_s)=R_s.
+\]
+In particular, for $s>0$, $M_s$ matches between-species ASD under the same
+split-age law. At $s=0$, $M_0=\sum_i p_iN_i$.
+\end{proposition}
+\begin{proof}
+Each summand of $R_s$ is positive. The pointwise identity
+$u_s(N)+sNu_s(N)=1$ gives $R_s+sV_s=1$. Division by $R_s$ gives
+$1+sM_s=1/R_s$ and hence the calibration. At zero, all $u_0(N)$ equal one.
+\end{proof}
+
+For positive $s,r,a,b$, put
+\[
+ G_{s,r}(a,b)=\frac{rs(a-b)^2}
+ {(1+(s+r)a)(1+(s+r)b)(1+sa)(1+sb)}.
+\]
+
+\begin{theorem}[Strict obstruction to a common calibration]\label{thm:obstruction}
+For $s,r>0$,
+\begin{equation}
+ W_{s,r}-R_s=\frac12\sum_{i,j}p_ip_jG_{s,r}(N_i,N_j).    \label{eq:gap}
+\end{equation}
+This difference is nonnegative. It is zero if and only if all $N_i$ are
+equal. If the law is nonconstant, there is no real $z$ for which both
+\[
+ W_{s,r}=u_s(z),\qquad
+ \frac{rR_s}{r+s}=\frac r{r+s}u_s(z)
+\]
+hold. Consequently a constant-population replacement cannot simultaneously
+match the two ASD sampling schemes.
+\end{theorem}
+\begin{proof}
+Write $u_i=u_s(N_i)$ and $h_i=h_{s,r}(N_i)$. Expanding $W$ gives
+$W-R_s=\E[h]\E[u]-\E[hu]$. For normalized finite weights,
+\[
+2\{\E[h]\E[u]-\E[hu]\}
+ =\sum_{i,j}p_ip_j(h_i-h_j)(u_j-u_i).
+\]
+Direct subtraction of the rational kernels gives
+$(h(a)-h(b))(u(b)-u(a))=G_{s,r}(a,b)$.
+All terms are nonnegative, and a pair of distinct sizes contributes strictly
+positively. This proves both the identity and its equality classification.
+For the final assertion, cancel the nonzero factor $r/(r+s)$ in the second
+displayed equality; it would force $R_s=u_s(z)=W_{s,r}$.
+\end{proof}
+
+\begin{proposition}[Two-transform computation]\label{prop:fast}
+For $s\geq0$ and $r>0$,
+\begin{equation}
+ W_{s,r}=R_{s+r}+\frac r{s+r}(1-R_{s+r})R_s.             \label{eq:fast}
+\end{equation}
+\end{proposition}
+\begin{proof}
+Pointwise, $(1-h_{s,r}(N))u_s(N)=u_{s+r}(N)$ and
+$h_{s,r}(N)=\frac r{s+r}(1-u_{s+r}(N))$. Substitute into the definition of
+$W$ and use $\sum_i p_i=1$.
+\end{proof}
+Computing $R_s$, $V_s$ and $R_{s+r}$ requires three sums of $|I|$ terms,
+so the displayed formulas give both ASDs and the between-species calibrated
+size in $O(|I|)$ arithmetic operations. This is an arithmetic-operation
+statement; growing rational bit lengths are not treated as unit-cost in a
+bit-complexity claim. The exact-rational accompanying program also reports
+$(1/W_{s,r}-1)/s$, the within-species calibrated size. For a nonconstant law
+this is strictly smaller than $M_s$, as Theorem~\ref{thm:obstruction} shows.
+
+\section{Mutation dependence}
+
+\begin{theorem}[Exact change with mutation scale]\label{thm:rate}
+For $s,t\geq0$,
+\begin{equation}
+ M_s-M_t=\frac{t-s}{2R_sR_t}
+ \sum_{i,j}\frac{p_ip_j(N_i-N_j)^2}
+ {(1+sN_i)(1+sN_j)(1+tN_i)(1+tN_j)}.                  \label{eq:rate}
+\end{equation}
+If the law is nonconstant and $s<t$, then $M_t<M_s$.
+\end{theorem}
+\begin{proof}
+The numerator of $M_s-M_t$ is $V_sR_t-V_tR_s$.
+Expand it as a double sum and average its $(i,j)$ and $(j,i)$ terms.
+For $a=N_i,b=N_j$, the resulting pointwise numerator is
+\begin{align*}
+ &a u_s(a)u_t(b)-a u_t(a)u_s(b)\\
+ &\qquad+b u_s(b)u_t(a)-b u_t(b)u_s(a)\\
+ &\hspace{12mm}=\frac{(t-s)(a-b)^2}
+ {(1+sa)(1+sb)(1+ta)(1+tb)}.
+\end{align*}
+Division by $2R_sR_t$ proves the identity. All denominators are positive;
+a pair of different sizes makes the sum strictly positive.
+\end{proof}
+This is a finite-difference result, so it requires no differentiation under
+an integral. It also shows why no mutation-independent mean can be an exact
+calibration for a nonconstant finite law. The transform $M_s$ is a shifted
+harmonic-mean transform; the elementary averaging mechanism itself is not
+claimed as a new general theorem about means.
+
+\section{Geometric calibration and its limits}
+
+\begin{proposition}[Two-point crossover]\label{prop:two}
+For equal weights on positive sizes $a,b$, the calibrated size is
+\[
+ M_s=\frac{a+b+2sab}{2+s(a+b)}.
+\]
+If $g>0$, $g^2=ab$, then
+\begin{equation}
+ M_s-g=\frac{(a+b-2g)(1-sg)}{2+s(a+b)}.                \label{eq:geometric}
+\end{equation}
+For $a\ne b$ and $s\geq0$, $M_s=g$ holds exactly when $sg=1$.
+\end{proposition}
+\begin{proof}
+Substitute $V_s=(au_s(a)+bu_s(b))/2$ and
+$R_s=(u_s(a)+u_s(b))/2$ in $M_s=V_s/R_s$ and simplify.
+Substitution also verifies $u_s(M_s)=(u_s(a)+u_s(b))/2$.
+Subtract $g$ and substitute $g^2=ab$ to obtain the identity.
+The denominator is positive. Also $a+b-2g>0$: otherwise multiplying this
+nonpositive quantity by $a+b+2g>0$ would contradict
+$(a+b)^2-4g^2=(a-b)^2>0$. The final equivalence follows.
+\end{proof}
+
+\begin{theorem}[No uniform geometric approximation, even at fixed scale]\label{thm:unbounded}
+Fix $s=1$ and let $x\geq1$. For the equally weighted laws
+$(x^{-2},1)$ and $(1,x^2)$, respectively, define
+\[
+ L_x=\frac{x^2+3}{3x^2+1},\qquad
+ H_x=\frac{1+3x^2}{3+x^2}.
+\]
+These are their calibrated sizes, their geometric means are $x^{-1}$ and
+$x$, and
+\[
+ L_x\geq\frac13,\qquad H_x\leq3,\qquad
+ \frac{L_x}{x^{-1}}\geq\frac x3,\qquad
+ \frac{x}{H_x}\geq\frac x3.
+\]
+Thus neither multiplicative approximation direction admits a uniform
+constant over positive two-point laws: for every real $B$, some $x\geq1$
+makes both displayed ratios greater than $B$.
+\end{theorem}
+\begin{proof}
+Substitute the two laws in Proposition~\ref{prop:two} and clear positive
+denominators. The first two inequalities follow immediately. Multiply the
+first by $x$, and divide $x$ by the positive second quantity for the ratio
+bounds. Given a proposed factor $B$, choose $x=3(|B|+1)$.
+\end{proof}
+The theorem does not deny that a geometric average is accurate for a
+particular small-variance law or a specific parameter range. It proves that
+such an approximation needs a stated range and error criterion. Similarly,
+small ASD error near JC saturation need not imply small relative error in
+its calibrated population size.
+
+\section{Reproduction, formal scope, and remaining work}
+
+The directory follows the Fischer reference layout. The file
+\texttt{checks/verify.py} evaluates all formulas using rational arithmetic,
+including independent enumeration over terminal/root size pairs. It is also
+a command-line calculator. The theorem correspondence is:
+\begin{center}\small
+\begin{tabular}{ll}
+\toprule
+Paper & Lean declarations in \texttt{PopulationCalibration.Main}\\
+\midrule
+Proposition~\ref{prop:calibration} & \texttt{response\_pos}, \texttt{response\_identity},\\
+ & \texttt{effective\_calibrates}, \texttt{effective\_zero}\\
+Theorem~\ref{thm:obstruction} & \texttt{within\_gap}, \texttt{within\_ge\_response},\\
+ & \texttt{within\_eq\_iff\_constant}, \texttt{no\_common\_calibration}\\
+Proposition~\ref{prop:fast} & \texttt{within\_fast}\\
+Theorem~\ref{thm:rate} & \texttt{effective\_difference}, \texttt{effective\_strict\_decrease}\\
+Proposition~\ref{prop:two} & \texttt{two\_point\_effective}, \texttt{two\_point\_calibration},\\
+ & \texttt{two\_point\_geometric\_identity},\\
+ & \texttt{two\_point\_geometric\_iff}\\
+Theorem~\ref{thm:unbounded} & \texttt{fixed\_rate\_families}, \texttt{geometric\_ratios\_unbounded},\\
+ & \texttt{geometric\_family\_means}, \texttt{no\_uniform\_geometric\_factor}\\
+\bottomrule
+\end{tabular}
+\end{center}
+All new numbered claims are statements about the explicit finite kernels.
+The Lean files include complete source proofs without theorem holes; the
+independent Challenge intentionally leaves theorem goals unproved. Source
+and mathematical auditing do not constitute Lean kernel verification. No
+Lean build, Comparator run, NanoDa run, or Palomar submission has occurred.
+The standard stochastic construction, exponential integration and JC
+interpretation have not been formalized here. The counterexamples vary a
+finite distribution independently across branches; other dependence
+conventions are outside their stated scope.
+
+The final Section 2.2 and its simulation convention still need to be checked
+against an accessible copy. Quantitative approximation guarantees for
+specified continuous laws, nonindependent branch sizes, and general Yule
+trees with more than two species remain open in this package. A complete
+all-taxon calibration characterization is not inferred from the two-species
+obstruction. Existing piecewise-demographic calculations \cite{stcov} are
+background, not reintroduced as a new algorithm. The catalogue question
+should therefore remain \emph{partial}.
+
+\paragraph{Provenance.} An OpenAI Codex agent wrote this research draft,
+its Lean source, and its checks; other agents reviewed the claims and their
+scope. No human line-by-line review is claimed. Novelty remains subject to
+specialist review.
+
+\begin{thebibliography}{9}
+\bibitem{heled} J. Heled. Sequence diversity under the multispecies coalescent
+with Yule process and constant population size. \emph{Theoretical Population
+Biology} 81 (2012), 97--101.
+\href{https://doi.org/10.1016/j.tpb.2011.12.007}{doi:10.1016/j.tpb.2011.12.007}.
+\bibitem{preprint} J. Heled. Average sequence dissimilarity under simple
+multi-species coalescent. \href{https://arxiv.org/abs/1104.0727}{arXiv:1104.0727v1}
+(2011), equations (1)--(9). Inspected source for the constant-size model.
+\bibitem{stcov} G. Guerra and R. Nielsen. Covariance of pairwise
+differences on a multi-species coalescent tree and implications for
+$F_{ST}$. \emph{Philosophical Transactions of the Royal Society B} 377
+(2022), 20200415.
+\href{https://doi.org/10.1098/rstb.2020.0415}{doi:10.1098/rstb.2020.0415}.
+\end{thebibliography}
+\end{document}
