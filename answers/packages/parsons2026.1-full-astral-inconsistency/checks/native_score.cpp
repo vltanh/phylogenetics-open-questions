@@ -1,4 +1,4 @@
-// Test-only harness for the pinned ASTER objective classes, with oracle rooting.
+// Test-only harness for the pinned ASTER objective classes, with true roots and tags.
 #include <algorithm>
 #include <array>
 #include <bitset>
@@ -9,35 +9,56 @@
 using score_t = long long;
 #include "multitree.hpp"
 
-using Labels = std::bitset<4>;
+using Labels = std::bitset<6>;
 
-std::pair<int, Labels> read_tree(TripartitionInitializer& init) {
+struct Tree {
+    Labels labels;
+    int token;
+    int small = -1, large = -1;
+};
+
+int read_tree(std::vector<Tree>& trees) {
     int token;
     if (!(std::cin >> token)) throw std::runtime_error("incomplete rooted tree");
+    if (0 <= token && token < 6) {
+        trees.push_back({Labels(1U << token), token});
+    } else {
+        if (token != -1 && token != -2) throw std::runtime_error("invalid tree token");
+        int i = read_tree(trees);
+        int j = read_tree(trees);
+        if (trees[i].labels.count() > trees[j].labels.count()) std::swap(i, j);
+        trees.push_back({trees[i].labels | trees[j].labels, token, i, j});
+    }
+    return int(trees.size())-1;
+}
+
+// ASTER's buildTree inserts all small-child leaves before the large child.
+// This also determines the order of the per-species update lists.
+int build(TripartitionInitializer& init, const std::vector<Tree>& trees, int i) {
+    const Tree& t = trees[i];
     int u = init.nodes[0].size();
     init.nodes[0].emplace_back();
-    if (0 <= token && token < 4) {
-        init.leafParent[0][token].push_back(u);
-        return {u, Labels(1U << token)};
+    if (t.token >= 0) {
+        init.leafParent[0][t.token].push_back(u);
+        return u;
     }
-    if (token != -1) throw std::runtime_error("invalid tree token");
-    auto left = read_tree(init);
-    auto right = read_tree(init);
-    if (left.second.count() > right.second.count()) std::swap(left, right);
+    int left = build(init, trees, t.small);
+    int right = build(init, trees, t.large);
     auto& node = init.nodes[0][u];
-    node.small = left.first;
-    node.large = right.first;
-    init.nodes[0][left.first].up = u;
-    init.nodes[0][right.first].up = u;
-    node.dup = (left.second & right.second).any();
-    Labels together = left.second | right.second;
+    node.small = left;
+    node.large = right;
+    init.nodes[0][left].up = u;
+    init.nodes[0][right].up = u;
+    node.dup = (t.token == -2);
+    if (!node.dup && (trees[t.small].labels & trees[t.large].labels).any())
+        throw std::runtime_error("repeated species at speciation");
     if (node.dup) {
-        const Labels extra = together & ~right.second;
-        for (int s = 0; s < 4; ++s) {
+        const Labels extra = t.labels & ~trees[t.large].labels;
+        for (int s = 0; s < 6; ++s) {
             if (extra[s]) init.leafParent[0][s].push_back(u);
         }
     }
-    return {u, together};
+    return u;
 }
 
 int main() {
@@ -50,8 +71,12 @@ int main() {
     for (int i = 0; i < n; ++i) {
         TripartitionInitializer init;
         init.nodes.resize(1);
-        init.leafParent = {{{}, {}, {}, {}}};
-        read_tree(init);
+        init.leafParent.resize(1);
+        init.leafParent[0].resize(6);
+        std::vector<Tree> trees;
+        int root = read_tree(trees);
+        build(init, trees, root);
+        // Only the focal species receive colors. The other leaves affect the tags.
         Quadrupartition quad(init);
         for (int species = 0; species < 4; ++species) quad.update(species, species);
         auto support = quad.score();
