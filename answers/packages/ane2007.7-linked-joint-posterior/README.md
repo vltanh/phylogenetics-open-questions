@@ -1,11 +1,13 @@
 # Joint inference for species trees and finite linked genealogies
 
-Question `ane2007.7` asks for joint coalescent inference of a gene-to-tree map and a species tree with more realistic genetic linkage. A finite ancestral-material process supplies a joint likelihood and posterior over a menu of dated species trees and rooted gene-to-tree maps. The model assumes a single genealogy within each known locus, recombination between loci, and conditionally independent binary symmetric columns. The computation integrates the continuous coalescence times. The state and Fourier sums can be large.
+[Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Source context](docs/SOURCES.md) · [Formalization map](docs/FORMALIZATION.md) · [Verification](checks/VERIFICATION.md) · [Local checks](SUBMISSION.md)
 
-- [Paper](docs/paper.pdf) and [TeX](docs/paper.tex)
-- [Primary-source audit](docs/SOURCES.md)
-- [Lean statement map and unfinished work](docs/FORMALIZATION.md)
-- [Synthetic linked-trio checks](checks/verify.py), using Python 3.10+ and the standard library
-- [Standalone Palomar source](submission/palomar-source.zip) and [SHA-256](submission/palomar-source.sha256)
+**Claimed** for [ane2007.7](../../../questions/ane2007.7.json). A finite coalescent with recombination gives a joint posterior on the divergent population tree and the gene-to-tree map. Chromosomes carry labelled descendant sets at each locus. The transitions record each local merger so that the posterior retains the dependence between adjacent gene trees.
 
-Run `python -B checks/verify.py` from this directory. The numerical check uses floating-point arithmetic. The paper proves truncation bounds for interval evaluation. The Lean and Comparator runs were deferred.
+The prior may cover every ranked species topology. Fixed divergence ages give matrix exponentials. Independent exponential intervals between population mergers give linear systems for both the joint likelihood and the posterior Laplace transform of the ages. Rational rates and rational prior weights allow exact evaluation in the exponential case. Summing over rooted gene assignments gives posterior unrooted assignments and concordance factors.
+
+The model takes one contemporaneous sample per species, known ordered loci without internal recombination, no migration and symmetric binary sites with independent ancestral signs. A pair of bits per site can use simultaneous toggles. The homogeneous-clock identification result concerns population moments at a fixed dated tree. The finite inference method can be expensive for large alignments.
+
+For a linked trio, the [fixed-age calculation](checks/verify.py) and [continuous-age calculation](checks/exact.py) compare posterior support with analytic one-locus predictions. With exponential age increments, the species cherry most supported by the data has posterior mass about 0.4851, while the expected fraction of genes carrying it is about 0.5550.
+
+The [standalone archive](palomar-source.zip) contains the proof sources, manuscript and checks. The public proof targets are AI reviewed and Lean verified. The comparison uses Lean, verified Con-Ron and NanoDa.
