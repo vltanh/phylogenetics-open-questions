@@ -1,0 +1,18 @@
+# Sources and earlier attempts
+
+## Formulation
+
+In §5.3, manuscript pp. 29–30, Tandy Warnow attributes to Mike Steel the observation that branch swapping from an arbitrarily selected tree may fail to yield a global optimum or may take more than polynomial time. The preceding §5.1 assumes a consistent criterion and efficient evaluation on a fixed leaf-labelled topology. The draft treats these as separate requirements on the optimizer, the score, and its runtime. [Original chapter bibliographic record](https://experts.illinois.edu/en/publications/some-combinatorial-optimization-problems-in-phylogenetics/), [catalogue wording](../../../../questions/warnow1999.5.json)
+
+## Primary literature
+
+- Bordewich, Gascuel, Huber and Moulton, §5, Theorem 5.2 and Corollary 5.3, prove that every incorrect tree has an improving SPR move for the BME tree-length score when the maximum distance error is less than one third of the smallest true edge. Their proof quantifies the score improvement. The draft uses that bound to control the number of steepest steps and separately treats weighted least-squares residuals. [Published article](https://doi.org/10.1109/TCBB.2008.37), [author preprint](https://api.newton.ac.uk/website/v0/events/preprints/NI07081#page=10)
+- Štefankovič and Vigoda, §1.3, Theorem 1.1 and §§2.3–2.4, prove rapid mixing for a heat-bath SPR chain weighted by likelihood optimized over branch lengths and a common reversible rate matrix. In their iid short-branch regime the proof also gives an improving SPR move from every wrong topology. The topology mixing bound counts transitions with profiled scores. [Published article](https://faculty.cc.gatech.edu/~vigoda/079055.pdf)
+- Urheim, Ford and St. John, Theorems 2–3, show unique optimality under SPR and local optima under strict-improvement NNI for some exactly compatible binary parsimony inputs. Their NNI examples can involve ties. The draft instead gives a strict trap for each of NNI, SPR and TBR under weighted residual fitting. [Published article](https://doi.org/10.1007/s11538-016-0174-0), [author manuscript](https://stjohn.github.io/research/hillClimbing.pdf)
+- Allen and Steel, §2, define unrooted NNI, SPR, and TBR. The latter permits choosing the attachment location in both components. [Published article](https://doi.org/10.1007/s00026-001-8006-8)
+- Bordewich, Gascuel and Huber, Theorems 3.1–3.2 and Corollary 3.3, certify long edges after GreedyBME initialization. That result establishes guarantees from a specific initial tree. [Published article](https://pubmed.ncbi.nlm.nih.gov/24091392/)
+- Pardi, Guillemot and Gascuel establish the one-half safety radius for the globally optimized BME criterion. The radius concerns the global minimum and does not imply the same radius for arbitrary-start SPR descent. [Published article](https://pubmed.ncbi.nlm.nih.gov/20449671/)
+
+## Catalogue and pull requests
+
+Searches of catalogue records and open and closed pulls found no previous answer for the exact question ID. The exact BNNI consistency question is separately catalogued as [bordewich2009.1](../../../../questions/bordewich2009.1.json). The starting-tree guarantees for [desper2004.1](../../../../questions/desper2004.1.json) and [bordewich2009.2](../../../../questions/bordewich2009.2.json) apply to GreedyBME and the long-edge preservation analysis. The open and closed pull search also surfaced empirical likelihood heuristics and an exact likelihood search rather than arbitrary-start hill-climbing guarantees. [PhyML PR #1121](https://github.com/vltanh/phylogenetics-open-questions/pull/1121), [PhyML PR #1166](https://github.com/vltanh/phylogenetics-open-questions/pull/1166), [likelihood PR #993](https://github.com/vltanh/phylogenetics-open-questions/pull/993)

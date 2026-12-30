@@ -1,8 +1,10 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: v0.4
 project:
   name: Counting trees of minimum leaf-depth variance
-  description: Exact binary tree-shape multiplicities, arbitrary outdegree count and eventual fixed-deficit
-    polynomiality.
+  description: Literal binary Kraft and pairwise variance identities, the perfect-tree zero case, exact affine
+    candidate intervals and retention of ties, unordered daughter-pair counts, and the profile and marking
+    computations at 184 leaves.
   authors:
   - The-Anh Vu-Le
   license: Apache-2.0
@@ -17,83 +19,131 @@ classification:
   - 05C05
 sources:
 - title: Counting trees of minimum leaf-depth variance
-  type: other
-  relationship: other
-  location: ../../../docs/paper.pdf
+  type: original-proof
+  relationship: formalizes
+  location: docs/paper.pdf
 - title: Tree Balance Indices, Chapter 7
   type: book
   relationship: background
   id: doi:10.1007/978-3-031-39800-1_7
-- title: 'On Sackin''s original proposal: the variance of the leaves'' depths as a phylogenetic balance
-    index'
+- title: 'On Sackin''s original proposal: the variance of the leaves'' depths as a phylogenetic balance index'
   type: article
   relationship: adapts
   id: doi:10.1186/s12859-020-3405-1
-- title: Three conjectures on minimum leaf-depth variance in binary trees, independent preprint, edition
-    1
+  note: Theorem 2, Definition 3, Lemmas 1 and 2, and Figure 2 establish the source profile model.
+- title: Three conjectures on minimum leaf-depth variance in binary trees, independent preprint, edition 1
   type: other
   relationship: adapts
   location: https://research.luminaryoddities.org/three-conjectures-on-minimum-leaf-depth-variance-in-binary-trees/v/1
+  note: Version 1 Theorems 5 and 9 supply the pruning and stabilization results in the manuscript.
 - title: OEIS A120803, Adams-Watters (2006)
   type: other
   relationship: background
   location: https://oeis.org/A120803
 related_formalizations: []
 status:
-  scope: 8 uncompiled compared statements, with 8 explicit holes in implementation proofs.
-  sorry_count: 8
+  scope: Literal binary Kraft and pairwise variance identities, the perfect-tree zero case, exact affine candidate
+    intervals and retention of ties, unordered daughter-pair counts, and the profile and marking computations
+    at 184 leaves.
+  sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
 automation:
   methods:
   - method: agent
-    models:
-    - GPT-6
     framework: OpenAI Codex
-    tool_setup: Original sources, mathematical derivation, exact arithmetic, TeX rendering, and static
-      source inspection.
-  notes: The maintainer requested this project. Contribution and review details appear in docs/CREDITS.md.
 fidelity:
-  divergences: Sorted canonical tree codes enumerate unordered nonunary trees and their sorted depth
-    multisets. The typed affine interval test, the value, the separate counts and eventual rational polynomial
-    are represented.
+  divergences: The manuscript derives the complete structural characterization from Coronado et al., proves
+    the unrestricted-degree Euler recurrence and establishes eventual polynomiality using Schubr’s Theorem
+    9. Lean checks the finite scope listed above.
 review:
-  status: agent-reviewed
+  status: source reviewed and kernel verified
   reviewers:
-  - OpenAI Codex coordinating agent
-  notes: Source inspection, mathematical review and executable checks are recorded in docs/REPORT.md.
+  - OpenAI Codex
+  notes: Lean, NanoDa and verified Con-Ron accepted twenty scoped targets.
 alignment:
-  namespace: DepthMinChallenge
+  namespace: DepthMin
   statements:
-  - source: Theorem 1, necessary and sufficient binary shape criterion with tied types.
-    lean: DepthMinChallenge.profileCriterion
+  - lean: DepthMin.leaves_positive
+    source: Section 1, nonempty binary leaf profile
     module: DepthMin.Solution
-    status: stated
-  - source: Theorem 1, explicit piecewise value and existence of active types.
-    lean: DepthMinChallenge.explicitMinimum
+    status: proved
+  - lean: DepthMin.kraft_mass
+    source: Theorem 1, exact binary Kraft mass
     module: DepthMin.Solution
-    status: stated
-  - source: Section 1, perfect tree at every power of two.
-    lean: DepthMinChallenge.binaryPower
+    status: proved
+  - lean: DepthMin.common_depth_iff_perfect
+    source: Section 1, uniform binary leaf depth
     module: DepthMin.Solution
-    status: stated
-  - source: Theorem 2, binary shape count for each depth profile.
-    lean: DepthMinChallenge.countRecursion
+    status: proved
+  - lean: DepthMin.perfect_leaves
+    source: Section 1, leaf count of the perfect binary tree
     module: DepthMin.Solution
-    status: stated
-  - source: Theorem 2, count over every active profile.
-    lean: DepthMinChallenge.binaryCount
+    status: proved
+  - lean: DepthMin.variance_pairwise
+    source: Section 1, pairwise depth variance identity
     module: DepthMin.Solution
-    status: stated
-  - source: Theorem 2, unrestricted-degree count via the published height Euler transform.
-    lean: DepthMinChallenge.arbitraryCount
+    status: proved
+  - lean: DepthMin.zero_dispersion_iff
+    source: Section 1, characterization of zero variance
     module: DepthMin.Solution
-    status: stated
-  - source: Section 2, exact number and objective at the exceptional 184-leaf order.
-    lean: DepthMinChallenge.firstNonbalancedExample
+    status: proved
+  - lean: DepthMin.zero_variance_at_power
+    source: Section 1, uniqueness at powers of two
     module: DepthMin.Solution
-    status: stated
-  - source: Theorem 3, eventual rational polynomial at every fixed deficit.
-    lean: DepthMinChallenge.fixedDeficit
+    status: proved
+  - lean: DepthMin.remaining_multiplicities
+    source: Theorem 1, Kraft and leaf-count reconstruction
     module: DepthMin.Solution
-    status: stated
+    status: proved
+  - lean: DepthMin.feasibility_interval
+    source: Theorem 1, integer endpoints of the feasibility interval
+    module: DepthMin.Solution
+    status: proved
+  - lean: DepthMin.affine_score
+    source: Theorem 1, expansion of the score in the leaf count
+    module: DepthMin.Solution
+    status: proved
+  - lean: DepthMin.strict_competitor
+    source: Theorem 1, strict exclusion of worse types
+    module: DepthMin.Solution
+    status: proved
+  - lean: DepthMin.competitor_halfline
+    source: Theorem 1, integer half-lines of strict improvement
+    module: DepthMin.Solution
+    status: proved
+  - lean: DepthMin.active_types_spec
+    source: Theorem 1, minimizing feasible types
+    module: DepthMin.Solution
+    status: proved
+  - lean: DepthMin.least_type_exists
+    source: Theorem 1, attaining a minimum among feasible types
+    module: DepthMin.Solution
+    status: proved
+  - lean: DepthMin.active_types_tie
+    source: Theorem 1, retention of all tied types
+    module: DepthMin.Solution
+    status: proved
+  - lean: DepthMin.minimum_184_active
+    source: Section 2, the 184-leaf profile and variance numerator
+    module: DepthMin.Solution
+    status: proved
+  - lean: DepthMin.marks_at_root
+    source: Section 2, addition of daughter mark counts
+    module: DepthMin.Solution
+    status: proved
+  - lean: DepthMin.equal_profile_root_count
+    source: Theorem 2, equal daughter profiles
+    module: DepthMin.Solution
+    status: proved
+  - lean: DepthMin.distinct_profile_root_count
+    source: Theorem 2, distinct daughter profiles
+    module: DepthMin.Solution
+    status: proved
+  - lean: DepthMin.marking_example_184
+    source: Section 2, the 184-leaf marking recurrence value
+    module: DepthMin.Solution
+    status: proved

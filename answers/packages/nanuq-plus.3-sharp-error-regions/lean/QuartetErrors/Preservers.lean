@@ -1,4 +1,8 @@
-import QuartetErrors.FourCycle
+module
+
+public import QuartetErrors.FourCycle
+
+@[expose] public section
 
 namespace QuartetErrors
 
@@ -469,7 +473,7 @@ lemma scaled_moved_diagonal (a : ℝ) (s : Fin 6) (hs : s ≠ 0) :
 
 /-- Paper Corollary 11a: below the sharp 2/3 error cutoff, only symmetric channels preserve T. -/
 theorem tree_preserver_small_error_iff {M : Channel} {e : ℝ}
-    (hM : Stochastic M) (he : 0 ≤ e) (he2 : e < 2 / 3) (hb : ErrorBound e M) :
+    (hM : Stochastic M) (_he : 0 ≤ e) (he2 : e < 2 / 3) (hb : ErrorBound e M) :
     TreePreserving M ↔ ∃ a, 1 - 3 * e / 2 ≤ a ∧ a ≤ 1 ∧ M = scaledPerm a 0 := by
   constructor
   · intro h
@@ -495,7 +499,7 @@ theorem tree_preserver_small_error_iff {M : Channel} {e : ℝ}
 
 /-- Paper Corollary 11b: below the sharp 1/2 cutoff, only symmetric channels preserve C. -/
 theorem cut_preserver_small_error_iff {M : Channel} {e : ℝ}
-    (hM : Stochastic M) (he : 0 ≤ e) (he2 : e < 1 / 2) (hb : ErrorBound e M) :
+    (hM : Stochastic M) (_he : 0 ≤ e) (he2 : e < 1 / 2) (hb : ErrorBound e M) :
     CutPreserving M ↔ ∃ a, 1 - 3 * e / 2 ≤ a ∧ a ≤ 1 ∧ M = scaledPerm a 0 := by
   constructor
   · intro h

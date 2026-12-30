@@ -1,7 +1,8 @@
-import MissingSeparators.Main
+module
 
-/-! Remaining finite statements in the manuscript: row distinctness,
-separator sizes, and actual connectivity. Source-reviewed, not compiled. -/
+public import MissingSeparators.Main
+
+@[expose] public section
 
 namespace MissingSeparators
 
@@ -28,8 +29,8 @@ theorem cutFin_eq_image (f : Fin n → Bool) :
     have hb : b = false := hcut.1
     subst b
     cases c with
-    | source => exfalso; simpa [cut, chosen] using hcut
-    | target => exfalso; simpa [cut, chosen] using hcut
+    | source => exfalso; simp [cut, chosen] at hcut
+    | target => exfalso; simp [cut, chosen] at hcut
     | left i =>
         have hi := (mem_cut_left f i).mp hcut
         exact Finset.mem_image.mpr ⟨i, Finset.mem_univ _, by simp [selectedVertex, hi]⟩
@@ -41,6 +42,7 @@ theorem cutFin_eq_image (f : Fin n → Bool) :
     rw [mem_cutFin]
     cases hi : f i <;> simp [selectedVertex, hi]
 
+/-- `thm:paths` Each choice has one vertex per branch. -/
 theorem cutFin_card (f : Fin n → Bool) : (cutFin f).card = n := by
   classical
   rw [cutFin_eq_image, Finset.card_image_of_injective _ (selectedVertex_injective f)]
@@ -54,7 +56,7 @@ theorem observed_true_iff_witness (r : Row n) (c : Column n) :
   · rintro rfl
     simp [matrix]
 
-/-- No two different taxon rows are the same literal partial-character row. -/
+/-- `lem:matrix` Different taxa have distinct partial rows. -/
 theorem matrix_injective : Function.Injective (matrix (n := n)) := by
   intro r s h
   cases r with
@@ -166,7 +168,7 @@ theorem vertex_to_source (hn : 0 < n) (u : Vertex n) :
       exact Avoid.step (v := (parent c, false)) (by simp)
         ((piAdj_iff _ _).mpr (by simp [expandedAdj])) (zero_to_source hn (parent c))
 
-/-- Actual walk connectivity of the matrix-derived graph, for every positive n. -/
+/-- `lem:graph` The graph is connected when a branch is present. -/
 theorem piAdj_connected (hn : 1 ≤ n) (u v : Vertex n) :
     Avoid piAdj (∅ : Set (Vertex n)) u v := by
   have hn' : 0 < n := by omega

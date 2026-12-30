@@ -1,12 +1,12 @@
-import Fragmentation.Histories
+module
 
-open scoped BigOperators
+public import Fragmentation.Histories
 
-/-!
-Finite weighted compression. The statements are algebraic over arbitrary real
-branch coefficients; no stochastic limit, matrix exponential, or likelihood
-identity is assumed. `Shape.hist_next` is the combinatorial input.
--/
+@[expose] public section
+
+noncomputable section
+open Finset
+
 namespace Fragmentation
 
 @[simp] theorem sumR_nil {α : Type*} (f : α → ℝ) : sumR [] f = 0 := rfl
@@ -41,7 +41,7 @@ theorem sumR_congr {α : Type*} (xs : List α) (f g : α → ℝ)
 
 @[simp] theorem sumR_mul_right {α : Type*} (xs : List α) (a : ℝ) (f : α → ℝ) :
     sumR xs (fun x => f x * a) = sumR xs f * a := by
-  simpa [mul_comm] using sumR_mul_left xs a f
+  simp [mul_comm]
 
 @[simp] theorem sumR_natCast {α : Type*} (xs : List α) (f : α → ℕ) :
     sumR xs (fun x => (f x : ℝ)) = ((xs.map f).sum : ℝ) := by
@@ -69,7 +69,7 @@ theorem component_step (t : Shape) (r : Counts) (a : ℝ) (f : Counts → ℝ) :
         intro he
         exact ht ((Shape.size_eq_one_iff t).mp he)
       omega
-    rw [if_pos hs]
+    rw [ite_eq_left hs]
     calc
       _ = sumR t.next (fun u =>
           (u.hist : ℝ) * (a * f ((t.size - 1) :: r))) := by
@@ -104,7 +104,7 @@ theorem fineStep_lift (f : Counts → ℝ) (F : Forest) :
         sumR_append, sumR_map]
       split_ifs <;> simp only [sumR_cons, sumR_nil, add_zero, zero_add] <;> ring
 
-/-- Paper Theorem 2: all finite ordered-history transfers commute with compression. -/
+/-- `thm:finite` Weighting intertwines ordered contractions with unit decrements. -/
 theorem finite_history_transfer (d : ℕ) (f : Counts → ℝ) :
     fineIter d (lift f) = lift (coarseIter d f) := by
   induction d with
@@ -114,7 +114,7 @@ theorem finite_history_transfer (d : ℕ) (f : Counts → ℝ) :
       funext F
       exact fineStep_lift _ F
 
-/-- Paper Theorem 3: finite-time branch transfer for arbitrary scalar history weights. -/
+/-- `thm:branch` Linear combinations of history operators commute with the lift. -/
 theorem branch_transfer (N : ℕ) (c : Counts → ℕ → ℝ) (f : Counts → ℝ) :
     fineBranch N c (lift f) = lift (coarseBranch N c f) := by
   funext F
@@ -125,8 +125,7 @@ theorem branch_transfer (N : ℕ) (c : Counts → ℕ → ℝ) (f : Counts → �
   simp only [lift]
   ring
 
-/-- Paper Proposition 8: the completion-history weighting is forced by unit
-    compatible-decrement transfer and normalization at a completed component. -/
+/-- `prop:unique` The normalized recurrence forces the history count. -/
 theorem history_weight_unique (w : Shape → ℝ) (hbase : w .tip = 1)
     (hstep : ∀ t : Shape, t ≠ .tip → sumR t.next w = w t) (t : Shape) :
     w t = (t.hist : ℝ) := by

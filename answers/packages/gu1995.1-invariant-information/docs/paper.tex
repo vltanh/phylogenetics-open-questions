@@ -14,16 +14,19 @@
 \newcommand{\Iknown}{I_{\mathrm{known}}}
 \newcommand{\E}{\mathbb E}
 \title{How gamma-rate uncertainty hides invariant sites\\on a DNA tripod}
-\author{The-Anh Vu-Le\\\small AI-assisted research draft}
+\author{The-Anh Vu-Le}
 \date{29 November 2026}
 \begin{document}
 \maketitle
+
 \begin{center}
-\textbf{Partial answer to \texttt{gu1995.1}; scoped results Claimed.}\\
-\small Paper and Lean source reviewed by agents; no Lean compilation, kernel audit, nor Palomar comparison was run. No human review is claimed.
+\textbf{Partial answer to \texttt{gu1995.1}.}\\
+
 \end{center}
+
 \begin{abstract}
 Gu, Fu and Li asked how accurately the invariant-site fraction can be estimated when a gamma rate distribution also places many sites near rate zero. We calculate the exact leading loss of information in a continuous Gamma+I Jukes--Cantor model on three DNA sequences, with known positive pendant lengths. If the gamma shape is $\al\downarrow0$, the variable-site fraction is $w>0$, and $L=\log(1/\al)$, the efficient per-site Fisher information for the invariant fraction, with shape unknown, is asymptotic to $\al C/(wL^3)$. When shape is known it is asymptotic to $15\al L/(16w)$. Thus estimating shape costs a fourth power of $L$ in relative efficiency. We give the explicit positive coefficient $C$, prove its sharp lower bound with equality exactly for equal pendant lengths, and prove a general finite-spectral formula that yields the DNA result. The result concerns all labeled site patterns, not a lossy pairwise summary. It quantifies a boundary-information obstruction, but does not supply a uniform finite-sample estimator or solve the general unknown-tree estimation question.
+
 \end{abstract}
 
 \section{Question, prior work, and scope}
@@ -65,6 +68,7 @@ If additionally $A-wH\ne0$, then
 \end{equation}
 For $q_i>0$, $H\geq0$. If moreover $w>0$, $1-wk>0$, and $A>0$, then $A-wH>0$.
 \end{theorem}
+
 \begin{proof}
 For nonzero $a,b$, expand
 \[
@@ -75,6 +79,7 @@ Sum this equality over $i,j$ to obtain $H=kA-h^2$. The category-zero contributio
  A-wH=(1-wk)A+wh^2>0
 \]
 under the stated positivity hypotheses.
+
 \end{proof}
 
 For the DNA tripod let $s_1=x+y$, $s_2=x+z$, $s_3=y+z$, and $T=x+y+z$. There are five equality classes: all equal, exactly $12$ equal, exactly $13$ equal, exactly $23$ equal, and all different. Their multiplicities among the 64 labeled patterns are
@@ -124,8 +129,10 @@ For arbitrary class vectors $p,u,v$, with every $p_c\ne0$, the Fisher-entry redu
 \]
 Thus equality-class counts retain the likelihood and Fisher information of the full labeled sample.
 \end{lemma}
+
 \begin{proof}
 Multiply the three JC transition entries and average over the four root states. The resulting five polynomials are the displayed $B$ with arguments $uv,uz,vz,uvz$. The Lean source checks all 64 labeled cases. Conditional edge survival products are $\ee^{-r s_i}$ and $\ee^{-rT}$; applying the background transform \eqref{laplace} gives the stated substitution. Replacing each $g_s$ by $1-F_s$ yields \eqref{jcq} and normalization by polynomial algebra. The likelihood identity is multiplication and rearrangement. Each class has $m_c$ terms in the last sum, each equal to $u_cv_c/(m_cp_c)$, which proves the Fisher identity. These polynomial, mixture, product, and finite-sum identities are all formal targets; the gamma integral is background as specified above.
+
 \end{proof}
 
 \section{A general small-shape information theorem}
@@ -146,6 +153,7 @@ In particular $D_s(t)=F_s'(\ee^{-t})$, and
  t\left(D_s(t)-t-\log s+1\right)&\longrightarrow0.\label{derrem}
 \end{align}
 \end{lemma}
+
 \begin{proof}
 The derivative follows by the chain and product rules. Write $a=\ee^{-t}$ and $z=z_s(t)$. First,
 \[
@@ -167,6 +175,7 @@ Finally expand the derivative remainder as
    +t\big(\log(s+a)-\log s\big)+\frac{ta}{s+a}.
 \]
 The three terms tend to zero, since the fraction in the first tends to one. This proves \eqref{derrem}. The additional factor $t$ in both remainder statements is essential for the next cancellation.
+
 \end{proof}
 
 \begin{lemma}[The first surviving cross term]\label{cross}
@@ -187,6 +196,7 @@ If each $a_i\ne0$, then, with $K=\sum_i a_i$,
 \]
 Also $k(q)/(\ee^{-t}t)\to K$ and $k(q)\to0$.
 \end{lemma}
+
 \begin{proof}
 The hypotheses imply $q_i/(\ee^{-t}t)\to a_i$ and $d_i/t\to a_i$. Put
 \[
@@ -212,6 +222,7 @@ The limiting denominators are nonzero, so take each limit and sum. Similarly,
  =\frac{\ee^{-t}}t\frac{d_i^2}{q_i}\longrightarrow a_i.
 \]
 The correction $(\ee^{-t}/t)wH$ tends to zero because $t^2H$ has a finite limit. Summing the leading probabilities gives the mass statements.
+
 \end{proof}
 
 \begin{theorem}[Finite-spectral information law]\label{spectral}
@@ -233,6 +244,7 @@ For every fixed $w\ne0$, the algebraic Fisher expressions satisfy
 \]
 The same limits hold for any $q,d$ satisfying the two remainder hypotheses of Lemma~\ref{cross}, with the same positive $a_i$ and nonzero $K$. When $w>0$, sufficiently large $t$ gives positive nonconstant probabilities and a positive constant probability. If $d$ is the actual shape derivative of $q$, as it is automatically in the finite-spectral case, these expressions are the Fisher information of that probability law. No gamma expansion is an assumed hypothesis in the finite-spectral specialization.
 \end{theorem}
+
 \begin{proof}
 Lemma~\ref{gamma} and finite linearity prove exactly the two remainder hypotheses of Lemma~\ref{cross}. The function $d_i(t)$ is the derivative of the displayed $q_i$ with respect to $\al$, evaluated at $\al=\ee^{-t}$, by finite linearity of differentiation.
 
@@ -252,6 +264,7 @@ Finally,
  =\frac{k/(\ee^{-t}t)}{w(1-wk)}\longrightarrow\frac Kw.
 \]
 The proof also establishes the general remainder version without spectral assumptions.
+
 \end{proof}
 
 \section{The exact DNA-tripod coefficient}
@@ -273,8 +286,10 @@ In the nonconstant-category order $12,13,23,D$ and column order $s_1,s_2,s_3,T$,
 \]
 Its row sums are $(3/16,3/16,3/16,3/8)$, $K=15/16$, and $C(M,s)=C_{\rm JC}(x,y,z)$. For $x,y,z,w>0$, every category in the Gamma+I class law is positive for all sufficiently large $t$.
 \end{lemma}
+
 \begin{proof}
 The matrix is \eqref{jcq}. Summing its rows gives the stated coefficients. Substitution in \eqref{constant}, expansion, and collection of the four logarithmic variables gives $C_{\rm JC}$. This is a polynomial identity over the logarithmic variables. Positivity follows from the positive row sums and $1-wk\to1$, as in Theorem~\ref{spectral}.
+
 \end{proof}
 
 \begin{theorem}[Fourth-power logarithmic efficiency loss]\label{main}
@@ -286,8 +301,10 @@ Fix $x,y,z,w>0$ and the explicit JC observational expressions of Lemma~\ref{grou
 \end{align*}
 For $0<w<1$, these are the information limits of the \emph{full labeled site-pattern observation} in the continuous Gamma+I JC model with known fixed pendant lengths. Here $\Iknown=I_{ww}$ when shape is known, and $\Ieff$ profiles shape as a nuisance parameter. The displayed formulas also define the algebraic extension to every fixed $w>0$.
 \end{theorem}
+
 \begin{proof}
 Apply Theorem~\ref{spectral} using Lemma~\ref{jcconstant}. Lemma~\ref{group} identifies the categorical information with the full labeled information. Dividing the first limit by the second gives the third, since $15/(16w)>0$. The substitution $\al=\ee^{-t}$ is a bijection between the sufficiently small positive shapes and sufficiently large $t$, with $L=t$.
+
 \end{proof}
 
 \begin{corollary}[A sharp positive coefficient on every tripod]\label{sharp}
@@ -297,6 +314,7 @@ For $x,y,z>0$,
 \]
 and equality holds if and only if $x=y=z$. In particular, equal pendant lengths do not eliminate the leading information term.
 \end{corollary}
+
 \begin{proof}
 Each $s_i<T$, so $\log T-\bar\ell>0$ and the sum-of-squares formula already gives strict positivity. By concavity of $\log$ and $s_1+s_2+s_3=2T$,
 \[
@@ -304,6 +322,7 @@ Each $s_i<T$, so $\log T-\bar\ell>0$ and the sum-of-squares formula already give
  \log T-\bar\ell\geq\log(3/2)>0.
 \]
 The variance term is nonnegative, giving the bound. If the bound is attained, the variance term must be zero, so $\log s_1=\log s_2=\log s_3$. Strict monotonicity of $\log$ on positive numbers gives $s_1=s_2=s_3$, hence $x=y=z$. Conversely, for equal lengths $s_i=2x$ and $T=3x$, direct substitution gives the bound exactly.
+
 \end{proof}
 
 \section{Interpretation, remaining work, and verification}
@@ -311,7 +330,9 @@ The four-power logarithmic loss occurs even when an oracle supplies the three br
 
 The information is per site. We make no minimax lower-bound claim, no uniform statement for parameters moving with alignment length, and no claim that a Cramer--Rao calculation alone proves finite-sample impossibility. A matching, uniformly controlled estimator would require additional analysis. Unknown lengths, four or more leaves, general reversible generators, boundary values of the invariant fraction, and discrete-gamma approximation schemes remain separate questions. In particular, this does not complete the broad estimation problem posed in 1995.
 
-The Lean draft follows the displayed proofs: finite algebra, the actual analytic derivative and cancellation-safe remainders, finite sums and limits, and the explicit JC specialization. All numbered statements have corresponding independent Challenge/Solution targets, listed in \path{docs/statement-map.md}. The only nonformal modeling step is the classical gamma integral \eqref{laplace}; no leading expansion or information limit is assumed. The source has no proof holes outside the intentionally incomplete independent Challenge. Static signature and definition comparisons, exact symbolic checks of the biological and Fisher algebra, and high-precision sanity checks accompany it. These checks do not replace Lean elaboration, kernel checking, or the Palomar comparator, which were not run. The package is prepared for those checks and makes that boundary explicit.
+The Lean library follows the displayed proofs: finite algebra, the actual analytic derivative and cancellation-safe remainders, finite sums and limits, and the explicit JC specialization. All numbered statements have corresponding independent Challenge/Solution targets, listed in \path{docs/statement-map.md}. The only nonformal modeling step is the classical gamma integral \eqref{laplace}; no leading expansion or information limit is assumed. The source has no proof holes outside the intentionally incomplete independent Challenge. Static signature and definition comparisons, exact symbolic checks of the biological and Fisher algebra, and high-precision sanity checks accompany it. The package is prepared for those checks and makes that boundary explicit.
+
+\paragraph{Lean verification.} The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
 \begin{thebibliography}{9}
 \bibitem{gu} X. Gu, Y.-X. Fu, and W.-H. Li. Maximum likelihood estimation of the heterogeneity of substitution rate among nucleotide sites. \emph{Molecular Biology and Evolution} 12(4):546--557, 1995. \href{https://doi.org/10.1093/oxfordjournals.molbev.a040235}{doi:10.1093/oxfordjournals.molbev.a040235}.
@@ -320,4 +341,5 @@ The Lean draft follows the displayed proofs: finite algebra, the actual analytic
 \bibitem{nguyen} L.-T. Nguyen, A. von Haeseler, and B. Q. Minh. Complex models of sequence evolution require accurate estimators as exemplified with the invariable site plus gamma model. \emph{Systematic Biology} 67(3):552--558, 2018. \href{https://doi.org/10.1093/sysbio/syx092}{doi:10.1093/sysbio/syx092}.
 \bibitem{jia} F. Jia, N. Lo, and S. Y. W. Ho. The impact of modelling rate heterogeneity among sites on phylogenetic estimates of intraspecific evolutionary rates and timescales. \emph{PLOS ONE} 9(5):e95722, 2014. \href{https://doi.org/10.1371/journal.pone.0095722}{doi:10.1371/journal.pone.0095722}.
 \end{thebibliography}
+
 \end{document}

@@ -1,4 +1,8 @@
-import HeadComponents.Defs
+module
+
+public import HeadComponents.Defs
+
+@[expose] public section
 
 namespace HeadComponents
 

@@ -1,4 +1,5 @@
-"""Independent exact finite Kingman calculation; rational exp(-branch length)."""
+"""Kingman calculation for rational branch survival probabilities."""
+
 from collections import defaultdict
 from fractions import Fraction as Q
 from functools import lru_cache
@@ -33,8 +34,10 @@ def clades(t, root=True):
 def one_step(forest):
     out = defaultdict(Q)
     for i, j in combinations(range(len(forest)), 2):
-        dest = canonical([t for k, t in enumerate(forest) if k not in (i, j)] +
-                         [join(forest[i], forest[j])])
+        dest = canonical(
+            [t for k, t in enumerate(forest) if k not in (i, j)]
+            + [join(forest[i], forest[j])]
+        )
         out[dest] += Q(1, comb(len(forest), 2))
     return dict(out)
 
@@ -83,9 +86,12 @@ def species_distribution(tree, survivals):
             raw[canonical(a + b)] += pa * pb
         out = defaultdict(Q)
         for forest, probability in raw.items():
-            for dest, w in branch(forest, Q(0) if root else survivals[leaves(t)]).items():
+            for dest, w in branch(
+                forest, Q(0) if root else survivals[leaves(t)]
+            ).items():
                 out[dest] += probability * w
         return dict(out)
+
     return {f[0]: p for f, p in below(tree, True).items() if p}
 
 

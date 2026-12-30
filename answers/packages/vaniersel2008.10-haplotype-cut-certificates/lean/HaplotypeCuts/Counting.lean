@@ -162,7 +162,7 @@ theorem incidence_count {E V : Type*} [Fintype E] (a b : E → V) (C : Finset (C
   simp only [separatingCuts, cutSize, card_eq_sum_ones, sum_filter]
   rw [sum_comm]
 
-/-- The cut-basis density theorem, with the individual capacities retained. -/
+/-- `lem:density` The edge incidence inequality retains each cut capacity. -/
 theorem cut_basis_density {E V : Type*} [Fintype E] [DecidableEq V]
     (a b : E → V) {C : Finset (Cut V)} (hc : SpanningCuts C)
     (hn : ∀ e, a e ≠ b e)
@@ -183,6 +183,7 @@ theorem cut_basis_density {E V : Type*} [Fintype E] [DecidableEq V]
   have hb := single_edge_count a b hc hn hi
   omega
 
+/-- `lem:density` Uniform capacities bound the number of edges. -/
 theorem certificate_density {E V : Type*} [Fintype E] [Fintype V] [DecidableEq V]
     (a b : E → V) {ℓ : ℕ} (cert : CutCertificate a b ℓ)
     (hn : ∀ e, a e ≠ b e)

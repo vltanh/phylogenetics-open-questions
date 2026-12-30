@@ -1,24 +1,22 @@
-import SpectralRecovery.History
-import SpectralRecovery.Hybrid
+module
 
-/-! Finite jet detection and assembly of leaf-wise reconstructed geometry. -/
+public import SpectralRecovery.History
+public import SpectralRecovery.Hybrid
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators
 namespace SpectralRecovery
 
-/-- Amplitudes depend on the sampled leaf; graph gluing uses only this geometry. -/
-abbrev EdgeGeometry := ℝ × ℝ × Option ℝ
-
-def ExpEdge.geometry (e : ExpEdge) : EdgeGeometry := (e.rate, e.birth, e.death)
-
+/-- `cor:jets` Distinct incident rates force a mismatch by the second derivative. -/
 theorem at_most_three_rate_jump_detected {n : ℕ} (hn : n ≤ 3)
     (rates c : Fin n → ℝ) (hRates : Function.Injective rates) (hc : c ≠ 0) :
     (∑ i : Fin n, c i) ≠ 0 ∨
     (∑ i : Fin n, c i * rates i) ≠ 0 ∨
     (∑ i : Fin n, c i * rates i ^ 2) ≠ 0 := by
   by_contra h
-  push_neg at h
+  push Not at h
   apply hc
   apply finite_power_coefficients_unique rates c hRates
   intro j
@@ -29,11 +27,7 @@ theorem at_most_three_rate_jump_detected {n : ℕ} (hn : n ≤ 3)
   · simpa [h1] using h.2.1
   · simpa [h2] using h.2.2
 
-/-- Leaf-wise reconstruction assembles into a unique global edge matching.
-`a` and `b` record which leaf ancestral subgraphs contain each edge. Covers are
-the ordinary phylogenetic condition that every edge has a sampled descendant.
-Different leaves may give different amplitudes on the same edge; amplitudes
-are deliberately absent from `EdgeGeometry`. -/
+/-- `cor:assembly` Leaf-labelled restrictions identify the union of population edge geometries. -/
 theorem leafwise_geometry_assembly {H E F : Type*}
     (A : E → EdgeGeometry) (B : F → EdgeGeometry)
     (a : H → E → Prop) (b : H → F → Prop)

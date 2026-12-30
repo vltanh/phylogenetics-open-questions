@@ -1,6 +1,7 @@
 import Mathlib
 
 open scoped BigOperators
+open Classical
 
 namespace PsarWeightsChallenge
 noncomputable section

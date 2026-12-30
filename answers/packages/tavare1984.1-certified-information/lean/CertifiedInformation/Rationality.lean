@@ -68,13 +68,14 @@ theorem fieldJet_jointF {F : Subfield ℝ} {θ : ℝ} (hθ : θ ∈ F)
                   · exact ih _ _ _ _
                 have hm := fieldJet_mul (fieldJet_rates hθ (d+1)).1
                   (fieldJet_mix he hl (ih (d+1) r s k))
-                simpa only [jointF, if_pos hv] using fieldJet_add hc hm
+                have hh := fieldJet_add hc hm
+                cases k <;> simpa only [jointF, if_pos hv] using! hh
           · simpa only [jointF, if_neg hv] using fieldJet_zero F
 
 theorem fieldJet_sites {F : Subfield ℝ} {θ : ℝ} (hθ : θ ∈ F) (d s : ℕ) :
     FieldJet F (sites θ d s) := by
   have he : jointF θ (d+s) d 0 s 0 = sites θ d s := by
-    simpa only [jetSum, sum_range_one, Prod.eta] using
+    simpa only [jetSum, Nat.zero_add, sum_range_one, Prod.eta] using!
       jointF_marginal θ (d+s) d 0 s (by omega)
   rw [← he]
   exact fieldJet_jointF hθ _ _ _ _ _

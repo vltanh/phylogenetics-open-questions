@@ -1,0 +1,1243 @@
+\documentclass[11pt]{article}
+\usepackage[margin=25mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tikz}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\opt}{\operatorname{opt}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\rk}{\operatorname{rk}}
+\newcommand{\cost}{\operatorname{cost}}
+\newcommand{\changes}{\operatorname{var}}
+\newcommand{\diff}[2]{[#1\ne #2]}
+\newcommand{\bits}{\{0,1\}^2}
+\title{Verifying minimum-face realizations of circular split metrics}
+\author{The-Anh Vu-Le}
+\date{}
+\hypersetup{pdftitle={Verifying minimum-face realizations of circular split metrics},
+pdfauthor={The-Anh Vu-Le}}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Phipps and Bereg ask how to check that a given planar phylogenetic
+network has as few bounded faces as possible. For a rational circular
+split metric in a prescribed order, the check takes
+\(2^{O(F\log(F+2))}\operatorname{poly}(L)\) time, where \(F\) is the
+number of faces of the supplied network and \(L\) is input bit length.
+In the disk dual, a positive split can send its whole weight along one
+path. The same paths work for arbitrary reweightings of the support.
+This gives short rational certificates, integral after a common
+scaling, and puts verification in coNP.
+Bipartiteness of a graph on crossing events characterizes
+the instances needing at most two faces.
+A polynomial reduction keeps only \(O(F^2)\) unit-weight splits.
+The key step expands a path into ordered copies without adding
+any interior vertices to the dual. For a concrete
+nine-taxon metric, disjoint geodesic fans certify the exact optimum
+of three faces even against competitors without an embedding.
+\end{abstract}
+
+\section{The verification problem}
+
+Fix the cyclic order \(t_0,\ldots,t_{n-1}\) of the taxa. A COOP
+realization in the sense of Phipps and Bereg~\cite[\S1]{phipps} is
+a connected weighted plane graph whose leaves are precisely the taxa
+on the exterior face in this order, and whose shortest terminal
+distances are the prescribed metric \(d\). Only bounded faces count.
+By Euler's formula the cost is the cycle rank
+\(\rk(G)=|E(G)|-|V(G)|+1\). Write \(\opt(d)\) for the least cost.
+Lengths are nonnegative. A label at a vertex in an exterior corner
+stands for a zero-length pendant in that corner. The strictly
+positive convention is treated below.
+
+The question in~\cite[\S6, p.~546]{phipps} concerns a \emph{supplied}
+realization. For a rational graph with its rotation system, check
+connectivity, the face walks, the Euler characteristic of the sphere,
+the ordered leaves and all terminal distances first. A valid graph
+of cost zero is optimal. For cost \(F>0\), test existence with cap
+\(F-1\). We give an algorithm with the cap as its sole parameter.
+All counts in the time bounds use binary input length, including
+the candidate where one is supplied.
+
+Gap \(i\) follows \(t_i\). Indices are cyclic. A circular split with
+distinct gaps \(i,j\) has one side \(t_{i+1},\ldots,t_j\).
+Let \(w_{ij}\) denote its total weight, aggregating duplicates.
+For each positive split \(s\), choose a side indicator \(s(x)\).
+The input has the form
+\[
+ d(x,y)=\sum_s w_s \diff{s(x)}{s(y)} .
+\]
+The reductions may give distinct labels distance zero. Results
+on routing allow this. We may assume \(n\ge 3\), since at most two
+labels require no cycle.
+
+\begin{lemma}\label{lem:weights}
+The weight on a pair of gaps and the singleton coefficient
+\(\lambda_i=w_{i-1,i}\) are recovered by
+\begin{align*}
+ 2w_{ij}&=d(t_i,t_j)+d(t_{i+1},t_{j+1})
+             -d(t_i,t_{j+1})-d(t_{i+1},t_j),\\
+ 2\lambda_i&=d(t_i,t_{i-1})+d(t_i,t_{i+1})-d(t_{i-1},t_{i+1}).
+\end{align*}
+\end{lemma}
+\begin{proof}
+For a split to contribute to the first difference, the indicator
+must change across both gaps. A cyclic interval has nonalternating
+values on the displayed cyclic quadruple. The contribution in this
+case is twice the weight. This includes adjacent gaps with a repeated
+taxon. In the second identity a split contributes twice its weight
+precisely if it separates \(t_i\) from both neighbors, which isolates
+that taxon.
+\end{proof}
+
+Consequently, a matrix input can be checked by recovery, testing
+nonnegativity and summing the recovered splits. The rational bit
+lengths of all restrictions are polynomial. Restriction just drops
+empty sides and aggregates weights of equal restricted splits.
+
+\section{Routes in the disk dual}
+
+Embed a realization \(G\) in a disk with only the ends of the
+terminal leaves on the boundary. Split the exterior dual vertex
+into the regions touching the open gaps. These are distinct, since
+a simple path joining terminals on opposite arcs separates any
+two chosen gaps. Denote the disk dual by \(H\). Its vertices are
+the gaps and the bounded faces. Each primal edge supplies a dual
+edge across it, with capacity equal to its length. Loops and
+parallel edges cause no difficulty.
+
+Color the gap vertices by bits. A cut is an extension \(c\) of
+those bits to every vertex of \(H\), with cost the sum of capacities
+on bichromatic edges. A terminal pair \(x,y\) prescribes the
+\emph{interval} coloring having ones on the gaps clockwise from
+\(x\) to \(y\), and zeros elsewhere. The minimum cost of such a
+cut equals the shortest \(x,y\) distance. A simple primal path
+separates the disk and gives a cut of its length. Conversely,
+around any internal primal vertex the colors change an even
+number of times. The cut edges in the primal therefore have
+odd-degree set \(\{x,y\}\) and contain an \(x,y\) path.
+
+\begin{lemma}\label{lem:flow}
+For each split of positive weight put a demand of that weight
+between its two gaps in \(H\). If \(G\) realizes \(d\), the demands
+admit a simultaneous fractional routing within the capacities.
+\end{lemma}
+\begin{proof}
+Consider any cut of \(H\). The crossed primal edges decompose
+into closed trails and open trails pairing the terminals where
+the gap colors change. This follows by pairing incident half-edges
+at every even-degree vertex. If a demand crosses the cut, there
+are an odd number of these terminals between its two gaps. At
+least one trail pair is therefore separated by its split.
+The sum of the prescribed distances of the trail pairs pays for
+every crossing demand and is at most the cut capacity. This is
+the cut condition for all subsets of vertices. The fractional
+Okamura--Seymour theorem~\cite{os} applies, since all demand
+ends are on one face. Loops can be deleted and parallel
+capacities summed, distributing any resulting flow back over
+the parallel edges.
+\end{proof}
+
+For a path \(P\), let \(\changes_c(P)\) count changes of color,
+with multiplicity. It is at least the discrepancy of its endpoint
+bits. A family of dual paths \(P_s\), one for each split, is
+\emph{tight} if for every interval coloring some common extension
+meets this lower bound on every path.
+
+\begin{theorem}\label{thm:route}
+Suppose a capacitated graph admits a fractional routing of positive
+demands. For each of a family of boundary colorings assume the
+minimum extension cost equals the total separated demand.
+From each commodity choose any one path of positive flow. The
+chosen paths are tight for all these colorings. Giving them
+arbitrary nonnegative weights and taking edge loads as capacities
+preserves all the corresponding equalities with the new demands.
+Integer weights give integer loads.
+\end{theorem}
+\begin{proof}
+Decompose flows into simple paths and discard circulations.
+For a fixed coloring choose a minimum extension \(c\).
+If \(m_{sP}\) is the flow of commodity \(s\) along \(P\) and
+\(a_s,b_s\) are its prescribed end colors, then
+\[
+ \sum_s w_s\diff{a_s}{b_s}
+ \ \le\ \sum_{s,P}m_{sP}\changes_c(P)
+ \ \le\ \cost(c)
+ \ =\ \sum_s w_s\diff{a_s}{b_s}.
+\]
+All pathwise slacks are nonnegative. Hence every positive-flow
+path attains equality for this same extension. The argument works
+for each coloring, independently of which paths are retained.
+For new weights \(w'_s\), the capacity of edge \(e\) is
+\(\sum_s w'_s\,\#_e(P_s)\), with \(\#_e\) the traversal count.
+Any cut costs at least the new separated demand and the same
+extension attains it. The formula implies integrality.
+\end{proof}
+
+\paragraph{Consequences for the primal.}
+By Lemma~\ref{lem:flow} and the disk cut identity,
+Theorem~\ref{thm:route} applies to all terminal intervals
+simultaneously. Conversely, any tight family gives a realization
+by taking the dual loads as primal lengths. Thus on a fixed
+embedded topology the attainable supports are closed under
+taking subsets and the weights on a feasible support are free.
+The optimum depends only on support. The assertion concerns
+existence of a weighting. The particular numbers on a graph
+submitted for verification still have to be checked.
+
+Removing singleton demands preserves the optimum. They can
+always be restored by adding their weights to the corresponding
+pendants. Equivalently, their routes are single dual edges
+between consecutive gaps. A pendant of length \(p\) at \(x\)
+satisfies
+\[
+ d(a,b)+2p\le d(x,a)+d(x,b)\qquad(a,b\ne x).
+\]
+Strip that edge from shortest paths to \(a,b\) and concatenate
+the remainders. In particular \(p\le\lambda_x\). Thus after
+singleton removal every pendant has length zero, and no
+positive-flow route uses its dual edge.
+
+For \(n\ge3\), a positive-length realization requires all
+\(\lambda_i>0\). If these inequalities hold, take a realization
+of the stripped instance, restore the positive pendants, then
+contract zero edges, discard loops, prune unlabelled leaves
+and keep a cheapest representative of each parallel class.
+The labels remain separate at the ends of their positive
+pendants and their boundary order is preserved. Rank does
+not increase. This gives the same optimum under the positive
+convention whenever a positive candidate exists.
+
+\section{Lower bounds and decomposition}
+
+Call \((s,t)\) and \((u,v)\) \emph{repelling}~\cite{chen} if
+\[
+ d(s,t)+d(u,v)<\max\{d(s,u)+d(t,v),d(s,v)+d(t,u)\}.
+\]
+Repeated endpoints within a pair are allowed. A geodesic from
+a vertex to itself may be the trivial path.
+
+\begin{theorem}\label{thm:fan}
+Repelling pairs have disjoint geodesics. Suppose \(k\ge1\) pairs
+\((s_i,t_i)\) repel one another, and there are hubs \(u,v\)
+such that \((u,s_i)\) repels \((v,t_j)\) for every \(i,j\).
+Every connected weighted graph realizing these distances has
+cycle rank at least \(k-1\).
+\end{theorem}
+\begin{proof}
+If two geodesics meet, switching at a common vertex gives walks
+for either other pairing with unchanged total length. Both sums
+of distances are at most that total. This proves disjointness.
+
+Take the fans of geodesics from \(u\) to the \(s_i\) and from
+\(v\) to the \(t_j\). Their vertex sets are nonempty, connected
+and disjoint. For any connected vertex set \(A\), its internal
+edges number at least \(|A|-1\). Grow from a singleton along
+crossing edges within \(A\) to see this. Grow the two fans to
+a partition, adding an unassigned vertex along an edge from
+either part while possible. Connectivity ensures that the
+parts cover the graph. Each addition preserves the internal
+edge bound. Each connector geodesic from \(s_i\) to \(t_i\)
+crosses between the parts. Its crossing edge is different
+from all the others by disjointness. Thus
+\(|E|\ge |V|-2+k\). The argument needs neither planarity
+nor strictly positive lengths.
+\end{proof}
+
+\begin{lemma}\label{lem:sum}
+Suppose the order is \(x,A,B\) with \(A,B\) nonempty blocks and
+\[
+ d(a,b)=d(a,x)+d(x,b)\quad(a\in A,\ b\in B).
+\]
+Then \(\opt(d)=\opt(d|_{x,A})+\opt(d|_{x,B})\).
+The sum formula holds as well for the order \(x,A,x',B\)
+with \(d(x,x')=0\), using \(x'\) in the second restriction.
+\end{lemma}
+\begin{proof}
+For the second case, each positive split puts \(x,x'\) on one
+side. Its other side is contained in just one of the open arcs
+between them. Hence the same distance equality holds. In
+either case glue realizations of the restrictions at the
+vertices for the shared taxon, including any pendant edges
+leading to them. A plane wedge in the two outer corners keeps
+the blocks in order. Place the label on a zero pendant at
+their junction, or place both labels there in the two
+intervening corners. Cross distances add and the ranks add.
+
+For the lower bound contract zero edges, recording coincident
+labels at their exterior corners. One can keep separate formal
+leaves at those corners during contractions. In the resulting
+positive graph keep for side \(A\) a geodesic from each \(a\)
+to \(x\), and geodesics for the pairs \(a,a'\) satisfying
+\(d(a,a')<d(a,x)+d(x,a')\). These suffice, since the remaining
+pairs are realized via \(x\). Do the same for \(B\).
+A strict pair on one side repels every selected pair on the
+other, including its spokes, by the displayed equality.
+Theorem~\ref{thm:fan} excludes any common vertex in that case.
+If two opposite spokes meet at \(z\), their tails from \(z\)
+to \(x\) must both have length zero, since skipping them
+cannot improve the cross distance. Thus \(z=x\).
+The retained graphs meet only at \(x\) and share no edge,
+using simple geodesics. They inherit the terminal orders.
+Their ranks add and the sum is at most the ambient rank.
+Indeed, extend their connected union to all vertices by
+adding an edge per new vertex, then include the remaining edges.
+\end{proof}
+
+\paragraph{Reduction.}
+Remove singletons. Adjacent zero-distance labels can be
+identified and restored with zero pendants in their given
+order. Split at a nonadjacent zero pair, or at any single
+label satisfying Lemma~\ref{lem:sum}. Recurse on restrictions,
+recomputing their singleton coefficients. At most three
+taxa require only a tree. For larger instances each split
+strictly decreases the sum of \(\max(0,n'-2)\) over outstanding
+pieces of respective sizes \(n'\). Thus the reduction tree
+has linear size. In a remaining piece all distances between
+different labels are positive, all singleton coefficients
+vanish, and there is no such single-label decomposition.
+Only these pieces enter the search. Their minimum costs add.
+For an explicit test of the additive condition, number positions
+starting at \(x\). A split at gaps \(i<j\) puts positions
+\(i+1,\ldots,j\) opposite \(x\). It violates additivity
+for some pair across gap \(g\) exactly when \(i<g<j\).
+This follows by inspecting its nonnegative contribution to
+\(d(a,x)+d(x,b)-d(a,b)\). Scan \(1\le g\le n-2\) while
+maintaining the largest \(j\) with \(i<g\).
+
+\begin{lemma}\label{lem:core}
+For a connected graph of rank \(f\) with degrees one or at
+least three and at most \(h\) leaves,
+\[
+ |V|+2\le 2f+2h,\qquad |E|+3\le 3f+2h .
+\]
+A remaining piece of rank \(f\) can be carried by a cycle or
+a plane multigraph of minimum degree three with at most \(2f-2\)
+vertices and \(3f-3\) edges, allowing a decrease of rank.
+The labels may all be placed on subdivisions of exterior
+nonbridge edges.
+\end{lemma}
+\begin{proof}
+The degree sum gives \(2|E|\ge3|V|-2h\). Substitute the
+rank identity. To obtain the structural assertion, contract
+zero lengths, retaining boundary label positions. Restrict to
+a union of simple terminal geodesics. This keeps the metric
+and the embedding order and can only lower the rank. There
+are no unlabelled leaves. A labelled leaf would have positive
+pendant length, contrary to the singleton bound.
+Suppress all degree-two vertices, recording their positions.
+An all-degree-two graph is a cycle. Otherwise use \(h=0\)
+in the degree bound.
+
+Every retained bridge has a label on each side. A degree-two
+label on a bridge path would split the other labels into two
+nonempty consecutive blocks with additive cross distances
+through the label. This is excluded by reduction. At a
+labelled branch vertex, consider the two edge sides bounding
+its chosen exterior corner. If both are bridges, the component
+beyond the outgoing one begins the remaining label order.
+It contains a nonempty initial block, and the component
+behind the incoming bridge supplies a nonempty remainder.
+The same additive decomposition follows. The two sides
+cannot be of the same bridge at a vertex of degree at least
+three. Thus an incident exterior nonbridge is available.
+Subdivide it next to the vertex, give the short segment
+length zero and move the label to that subdivision in
+the chosen corner. This preserves both rank and distances.
+All positions can consequently be recorded as ordered blocks
+in exterior nonbridge edges.
+\end{proof}
+
+Without the last reduction, a bridge can carry degree-two
+labels on both occurrences of the exterior walk. The
+following order criterion applies in that setting.
+
+\begin{lemma}\label{lem:bridge}
+Let \(v_0,\ldots,v_m\) be distinct vertices, \(m\ge1\),
+joined successively by positive bridges with all internal
+degrees two. Distances from a vertex off the chain, when
+finite, are strictly increasing along the chain or strictly
+decreasing.
+\end{lemma}
+\begin{proof}
+Adjacent distances cannot agree. A geodesic to either
+endpoint would then avoid the positive bridge, since
+reaching one endpoint before crossing already costs the
+common distance. The endpoints would be connected without
+the bridge. If the distances rise from \(x\) to \(y\),
+a smaller distance at the next vertex \(z\) is impossible.
+A geodesic to \(z\) would avoid the bridge \(xy\), since
+traversing it in either direction costs at least the
+distance to \(y\) including the prefix. A geodesic to \(x\)
+also avoids it. Together with \(zy\) this contradicts
+separation. If distances fall from \(x\) to \(y\), the last
+step of a simple geodesic to \(y\) must come from \(z\).
+Thus the distance to \(z\) is smaller. Propagating the
+first strict comparison proves the assertion.
+\end{proof}
+
+\paragraph{Shorter certificates.}
+A valid candidate of rank \(F\) is nonoptimal exactly when
+a smaller realization exists. Normalize any such witness by
+pruning unlabelled leaves and suppressing unlabelled
+degree-two vertices. With \(h=n\), the degree calculation
+gives size \(O(n+F)\). For a topology realizing the metric
+with real lengths, the routing construction gives lengths
+which are sums of subsets of the input split weights, since
+the selected paths are simple. These have polynomial bit
+length. Strict positivity, when required, follows by
+singleton restoration and contraction as above. Checking
+the graph, its embedding and its rational distances is
+polynomial. Verification of optimality is therefore in coNP.
+Under polynomial many-one reductions, NP-hardness of this
+verification language would imply \(\mathrm{NP}=\mathrm{coNP}\).
+
+\section{A bipartiteness criterion through two faces}
+
+Draw each positive split as a chord between its two gap
+points in a strictly convex polygon. Two chords \emph{cross}
+if their ends alternate strictly. Call them \emph{incident}
+if they cross or share an endpoint, allowing equality.
+An event is a crossing pair. Form a graph \(J\) on the
+events by joining two events whenever their union contains
+two nonincident chords. Give the empty graph with no
+vertices chromatic number zero.
+
+\begin{lemma}\label{lem:paint}
+A \(k\)-coloring of \(J\) is equivalent to a cover of the
+events by \(k\) incident cliques, each event having both
+its chords in one clique. Every realization of rank \(f\)
+gives such a cover with \(k=f\).
+\end{lemma}
+\begin{proof}
+The union of the events of one color is an incident
+clique. Conversely assign each event a covering clique.
+For the lower bound take tight dual paths. A path cannot
+use a third gap internally, since the coloring isolating
+that gap would cost it extra changes. Two nonincident
+chords cannot have paths sharing a vertex. Some interval
+makes both ends of one chord zero and both ends of the
+other one. For a crossing pair the paths must meet by
+alternation, hence at a bounded-face vertex. The chords
+using each bounded face consequently form the desired
+clique cover.
+\end{proof}
+
+\begin{lemma}\label{lem:gate}
+Suppose maximal incident cliques \(A,B\) cover all
+events in a family of chords. Put
+\(X=A\setminus B,\ Y=B\setminus A,\ Z=A\cap B\).
+If \(X,Y\) are nonempty, the
+circle is covered by two closed consecutive arcs, sharing just
+their ends, with the endpoints of \(X\) in the first
+arc and those of \(Y\) in the second. Each chord of
+\(Z\) has one end in each arc.
+\end{lemma}
+\begin{proof}
+By maximality choose nonincident \(x\in X,\ y\in Y\).
+Write their ends \(a,b,c,d\) in cyclic order with
+\(x=ab,\ y=cd\). There is no crossing between \(X\) and
+\(Y\), since such an event would be uncovered. Every
+chord in \(X\) has an end in \([a,b]\) by incidence
+with \(x\) and none in \((c,d)\) because it cannot
+cross \(y\). Interchange the roles for \(Y\). Each chord
+in \(Z\) has an end in each of \([a,b]\) and \([c,d]\).
+
+In the closed corridor \([b,c]\) all ends of \(X\)
+precede all ends of \(Y\), permitting equality. Otherwise
+take \(pr\in X,\ lq\in Y\) with
+\[
+ a\le p\le b\le l<r\le c\le q\le d .
+\]
+These chords cross unless \(p=l=b\) or \(r=q=c\).
+In the first exceptional case, any chord of \(A\)
+contains \(b\) or has ends in \([a,b)\) and \((b,r]\),
+since it meets both \(ab\) and \(br\). In either case
+it meets \(bq\), contradicting maximality of \(A\).
+In the second case use \(B\) and the chords \(lc,cd\)
+to reach the symmetric contradiction. The same ordering
+holds with exchanged roles along \([d,a]\). Place an
+arc boundary in each corridor between the two sets of
+ends, using their common position in case of equality.
+\end{proof}
+
+\begin{theorem}\label{thm:hubs}
+A COOP realization of rank at most two exists if and
+only if \(J\) is bipartite. In that case
+\(\opt(d)=\chi(J)\).
+\end{theorem}
+\begin{proof}
+Use Lemma~\ref{lem:paint} for necessity. For sufficiency
+consider the connected components of the crossing graph
+on chords. Draw the chords in each component with an
+event in its own convex hull. These hulls have disjoint
+interiors. Indeed the union of the open straight chords
+of such a component is connected. Any two of its
+endpoints can be joined through the union, internally
+off the boundary. If another component
+has an endpoint strictly between consecutive hull vertices,
+use a path joining those vertices. It forces that component's
+connected union to approach the boundary only in the
+closure of this same gap. If all its endpoints are hull
+vertices, choose four of them in order. A path through
+the first component between the first and third separates
+the second and fourth, a contradiction. A chord with no
+crossings lies outside all hull interiors. Otherwise there
+would be hull vertices strictly on either side of it,
+forcing a crossing along a connecting path. Moreover events in distinct
+components conflict. In the second component's closed
+gap, a chord incident with both chords of a first-component
+event would have to join the two gap ends. Both chords of
+a second event cannot be that same chord. Thus the
+color budgets of the components add.
+
+Within a component, if one incident clique suffices,
+use a hub in the hull with a spoke to each endpoint.
+In any interval coloring all monochromatic chords of
+this clique have the same color, since chords of
+opposite monochromatic colors are nonincident. Give
+the hub that color, or either color if there is no
+constraint. All routes through it are tight.
+
+For a component needing two cliques, enlarge both
+to maximal incident cliques within the component.
+Every chord in it belongs to an event. Use the arcs
+of Lemma~\ref{lem:gate}, cutting the hull into left
+and right sectors. A boundary between distinct positions
+can be taken in the intervening side of the hull.
+The separating segment can be chosen through the hull
+interior. Otherwise both boundary points would be shared endpoint
+positions and one arc would contain only these positions.
+A chord of \(X\) or \(Y\) in that arc would join them
+and could not belong to an event.
+
+Place hubs \(U,V\) on opposite sides close to the
+middle of the separating segment. Join them and draw a
+star on each side, allowing a shared boundary point to
+have a spoke to either or both hubs. Route chords of
+\(X\) through \(U\), those of \(Y\) through \(V\).
+For a chord in \(Z\) with both ends available on one
+side use just that hub. The others have ends strictly
+in opposite sectors and use both hubs in order. The
+stars and the joining edge can be drawn inside the hull
+without crossings. For instance use a short perpendicular
+joining segment and straight spokes within each closed
+sector.
+
+For an interval coloring force \(U\) by monochromatic
+chords of \(A\) and \(V\) by those of \(B\). Each
+prescription is consistent. Use a common color unless
+opposite colors are forced. Common colors give tight
+routes immediately. In the opposite case there are
+monochromatic witnesses \(l\in X\) and \(r\in Y\)
+of the respective colors. A chord using both hubs
+meets both witnesses. Its strict left end must lie
+between the ends of \(l\) in the left arc, and similarly
+on the right for \(r\). The left end must have the
+color of \(l\), since otherwise the ends of \(l\),
+that point and an endpoint of \(r\) would alternate
+in color. Likewise the right end has the color of
+\(r\). Its route changes color exactly once.
+Single-hub routes are tight by the prescriptions.
+
+The component extensions coexist, since only gap bits
+are shared. This gives a disk graph with one interior
+vertex per hub and tight paths for every split. To
+return to the primal, include the boundary rim, place
+one vertex in each disk region and dualize each
+interior edge with its load as length. The dual of
+each rim edge is a zero pendant for its taxon.
+The graph is connected, since the regions communicate
+across interior edges. Euler's formula gives rank equal
+to the number of hubs, since the rim reaches every
+component. The interval cut identity gives the required
+distances. Prune any unlabelled leaves. This proves
+the upper bound, including the case with no events.
+\end{proof}
+
+\paragraph{Component bounds.}
+The argument gives a polynomial exact test for arbitrary
+rank whenever every crossing component has bipartite
+event graph. Sum the individual chromatic numbers.
+One may include components with complete event graph
+as well. A component with \(q\) events always admits
+a realization using at most \(q\) hubs. Draw its chords
+as straight segments with no triple interior intersections,
+perturbing the boundary points in order, and use one hub
+at each crossing. A straight line separating the two
+arcs of any interval coloring, chosen off the hubs,
+changes side along each chord exactly as required.
+Completeness gives the matching lower bound \(q\).
+
+The test through two faces is polynomial. Construct \(J\) from the
+positive gap pairs and apply breadth-first search.
+No events gives a tree, and an edgeless nonempty \(J\)
+is precisely the incident clique case of Phipps and
+Bereg~\cite[Theorem~1]{phipps}. An odd cycle of conflicts
+certifies the need for at least three faces.
+
+\section{An exact search with the face cap as parameter}
+
+Fix a remaining piece, and a trial rank \(1\le f\le F\).
+Enumerate the plane maps from Lemma~\ref{lem:core} by pairing
+darts and choosing cyclic vertex rotations. Keep connected maps
+of the given rank and Euler characteristic two, with a choice
+of exterior walk. For the cycle use a single loop with an
+artificial vertex. Suppression permits loops and parallel edges.
+If a simple graph is desired, subdivision eliminates them
+without changing rank or distances.
+
+An exterior nonbridge occurs once in the exterior walk.
+For each one choose no labels, one label, or at least two
+labels in order on its subdivisions. Call an occupied edge
+an arm. Let \(b\) be the number of arms, so
+\(1\le b\le\max(1,3f-3)\). Restore the labels as zero
+pendants at the subdivisions. The gap after the last label
+of each arm is \emph{exceptional}. The remaining gaps of
+an arm are \emph{regular}, forming one nonempty group
+if that arm has several labels. Each exceptional gap forms
+its own group. These choices prescribe a cyclic list of
+\(r\le2b\) groups. A placement assigns a positive number of
+gaps to each group in order, exactly one for each exceptional
+group. The issue is to avoid trying \(n^{\Theta(f)}\) sizes.
+
+\subsection{The small dual and its prices}
+
+Delete the duals of the zero pendants. Each regular gap is
+a leaf of the resulting dual, adjacent to the bounded face
+on the other side of its arm. Delete these leaves too,
+calling the resulting graph \(K\). Its vertices are the
+\(f\) bounded faces and the \(b\) exceptional gaps.
+Its edges are independent of group sizes. Each occupied
+edge contributes its two end segments, each other core
+edge one segment. Exterior bridge sides use the exceptional
+gaps of their respective occurrences. Parallel dual edges
+can be represented by a single edge for routing, assigning
+its load to one representative. Loops are unnecessary.
+The graph \(K\) has \(O(f)\) vertices and edges.
+
+The \emph{base} of a regular gap is its unique neighbor
+in \(K\). An exceptional gap is its own base. For a split
+with gap bits \(a,b'\) and bases \(u,v\), a path \(P\) in
+\(K\) must, for each interval, satisfy
+\begin{equation}\label{eq:check}
+ \diff{a}{c(u)}+\changes_c(P)+\diff{c(v)}{b'}
+       =\diff{a}{b'}.
+\end{equation}
+Here \(c\) extends the prescribed bits on the exceptional
+gaps. The outer terms account for the removed leaf edges
+and vanish for endpoints already in \(K\). A path between
+equal bases can be trivial. Tight routing is exactly the
+existence of such paths, fixed across all intervals, with
+one simultaneous extension per interval. This follows by
+removing or restoring the regular leaves. Keep exceptional gaps as possible path ends.
+The interval isolating such a gap rules out using it
+internally on a tight path.
+
+\begin{lemma}\label{lem:prices}
+Consider \(B\) tests of the form \eqref{eq:check}, each
+specifying endpoint colors for all demands and a condition
+on \(c\). If paths satisfying the tests exist, there are
+integer edge prices from \(0\) to \(B\) on \(K\) such
+that \emph{any} choice of shortest paths for the prescribed
+bases satisfies the tests.
+\end{lemma}
+\begin{proof}
+Choose successful paths and one witnessing extension \(c_i\)
+for each test. Give each edge the number of extensions
+in which its ends differ as price. For any path from \(u\)
+to \(v\), price equals \(\sum_i\changes_{c_i}(P)\), at least
+\(\sum_i\diff{c_i(u)}{c_i(v)}\). In each successful path
+the middle term in \eqref{eq:check} attains its individual
+lower bound. Otherwise the triangle inequality on the bits
+would give a strict excess. Hence the path attains the
+price lower bound, and so does every cheapest path.
+All terms of the sum then attain equality individually.
+Replacing the path keeps all end terms unchanged.
+\end{proof}
+
+One may thus use one deterministic path per pair of bases,
+reversing it if needed. The same conclusion follows without
+prices by observing that any successful path between given
+bases changes color minimally under every chosen extension.
+The price bound will matter once the number of tests is small.
+
+\subsection{Matching the split endpoints}
+
+Make a \emph{port} for each end of each positive split. In
+one gap order its ports by the clockwise order of their
+other gaps, measured forward from that gap. The ports on
+the circle form a perfect matching. Every gap has a port,
+since its neighboring labels have positive distance, and no
+split joins consecutive gaps, since all singletons vanish.
+Rotate the order so a chosen group begins at gap zero, trying
+each rotation. Write \(N\) for the number of ports numbered
+\(0,\ldots,N-1\), \(m(i)\) for the mate of \(i\), and
+\[
+ p(i)=
+ \begin{cases}m(i)&i<m(i),\\m(i)+N&i>m(i).\end{cases}
+\]
+Call a transition bad if \(p\) fails to rise strictly,
+using \(p(0)+N\) at the wrap.
+
+\begin{lemma}\label{lem:runs}
+A feasible placement has at most \(r\) bad transitions.
+Cut the linear list at the bad internal transitions into
+\(q\le r+1\) increasing runs. The matching decomposes into
+at most \(q^2\) pairs of contiguous port blocks, each
+matched in increasing order.
+\end{lemma}
+\begin{proof}
+In a single gap, \(p\) increases by construction. Consider
+consecutive gaps within one regular group. Their demands
+have the same first base when directed out of these gaps.
+For equal other gaps the two mates occur in increasing
+order there. For different other gaps, a descent would
+give cyclic endpoint order \(g,g',h',h\) for the splits
+\(gh,g'h'\). Neither other gap coincides with \(g,g'\).
+An interval makes both ends of \(gh\) zero and both ends
+of \(g'h'\) one. Equation~\eqref{eq:check} forces the shared
+base to have both colors. Thus every bad transition is a
+group boundary.
+
+Write \(z(i)\) for the run of \(i\). Give each port the key
+\[
+                 \big(z(i),z(m(i)),[i<m(i)]\big).
+\]
+Within a run, the forward mates \(p(i)\) increase, so the
+key classes are intervals. Indeed the last bit specifies
+which copy of the port list contains \(p(i)\), and the
+second coordinate specifies an interval in that copy.
+The mates of a class are exactly the class with run indices
+exchanged and last bit reversed, in the same order. The
+classes with last bit one give at most \(q^2\) matched
+blocks. This includes matches within a single run.
+\end{proof}
+
+Call each pair of matched blocks a ladder.
+
+\subsection{A quadratic reduction of the support}
+
+The following reduction acts on the input itself. It does not
+need a guess for the plane map. A useful feature of the disk
+description is the freedom to duplicate a route. We prove the
+coloring step first.
+
+\begin{lemma}\label{lem:copies}
+Let \(L_i,R_i\) be boundary positions in nondecreasing order on
+each of two blocks, all the \(L_i\) before all the \(R_i\).
+Allow equalities. For an interval coloring \(c\), put
+\(a_i=c(L_i)\), \(b_i=c(R_i)\). For a nonempty list there are
+indices \(i,j\), possibly different, such that for all bits \(u,v\)
+and integers \(d\ge0\),
+\[
+ \diff{a_i}u+d+\diff{v}{b_j}=\diff{a_i}{b_j}
+ \quad\Longrightarrow\quad
+ \diff{a_k}u+d+\diff{v}{b_k}=\diff{a_k}{b_k}
+ \quad\text{for every }k.
+\]
+\end{lemma}
+\begin{proof}
+All monochromatic pairs have the same color, since opposite
+monochromatic pairs would give alternating boundary colors.
+If such a pair occurs, select it. Otherwise select a common
+color from the two blocks whenever possible. In either case
+the left equality forces \(d=0\) and both internal bits to be
+the selected color. This works for every pair, including
+bichromatic ones. If there is no common color, each block is
+constant and every pair has the same ordered colors.
+\end{proof}
+
+Here is the corresponding operation in the disk. Work with
+the union of selected simple tight paths and the rim. Every
+edge outside that union can be discarded. A boundary point
+used by a unique demand then has no other route at it,
+since an internal visit to a third gap is forbidden by the
+interval isolating that gap. Suppose both ends of a demand
+are unique and its route has an interior vertex. Replace
+each end by a consecutive block of new points. Join the
+new points to the same first or last interior vertex, drawing
+spokes in a narrow neighborhood of the original end edge.
+Match the blocks in the same order on the circle, using
+the original interior path for each match. The number of
+interior vertices is unchanged. For a demand with just one
+unique end one can expand that end alone, keeping the other
+fixed, even when the route is a direct edge. In the direct
+case use a fan of edges to the fixed end.
+
+To check tightness of the new family, restrict an interval
+coloring to one representative per expanded block. This
+is an interval coloring or a constant one. Use the
+representatives from Lemma~\ref{lem:copies}, with the
+unexpanded end constant if applicable. Extend on the old
+disk, using a constant extension in the constant case.
+Take \(u,v\) to be the colors of the first and last internal
+vertices, and \(d\) the changes between them. The lemma
+gives tightness on every copy, and all other demands retain
+their colors and paths. Direct edges are tight automatically.
+The construction of the primal from the disk gives the
+same face budget. Conversely one can always drop demands
+by reweighting. Empty boundary gaps can be removed by
+identifying consecutive labels at distance zero, and
+restored by adding zero pendants. Merging consecutive
+gaps is another operation that cannot increase the
+optimum, since it just forgets the intervening terminal
+and prunes any unlabelled leaves.
+
+\begin{lemma}\label{lem:fans}
+In a nonempty ladder whose columns have nondecreasing
+endpoints \(a_i,b_i\), either a column is strictly between
+the first and last in both coordinates, or the ladder
+splits into at most two consecutive blocks, each constant
+in one coordinate.
+\end{lemma}
+\begin{proof}
+Start the second block at the first column exceeding the
+initial column in both coordinates, if one exists.
+In the prefix every column agrees with the initial column
+in at least one coordinate. By monotonicity one such
+coordinate is constant throughout the prefix. If the
+second block starts, either its first column is strictly
+interior as required, or it has attained the final value
+in a coordinate, which then stays constant.
+\end{proof}
+
+Apply Lemma~\ref{lem:fans} to the ladders given by
+Lemma~\ref{lem:runs}. All ports in either side block of a
+ladder are consecutive, even within a gap. In the first
+case retain the first and last columns and one strictly
+interior column. Its endpoints are unique in the retained
+system. Its chord crosses the first chord, so its dual
+path has an interior vertex. Indeed, a direct edge
+would separate the ends of the first chord, whose
+route cannot pass through a third gap. Expand the
+interior column into as many ordered copies as the
+original number of intermediate columns. Merge
+consecutive gaps on each side to recover exactly the
+original equality pattern, including ties to either
+end column. This can only decrease the optimum. The
+opposite inequality follows by dropping the omitted
+demands from the original input.
+
+In the second case treat each constant-side block
+separately. Its variable ends are distinct, since
+duplicate demands have been aggregated. Retain the
+extremes and one interior column if present. The retained
+interior end on the variable side is unique. Expand that
+end to restore the block. These arguments work in the
+presence of the other ladders because only end gaps
+of a side block can have ports outside it. Thus at most
+six columns suffice per ladder. The reductions preserve
+the optimum even when used successively.
+
+\begin{theorem}\label{thm:compact}
+For the decision problem with face cap \(F\), polynomial
+preprocessing either certifies infeasibility or produces
+unit-weight circular split instances with additive
+optima, preserving the original optimum. Their total
+support size is at most \(216F^2\), with at most \(432F^2\)
+gap positions.
+\end{theorem}
+\begin{proof}
+Use the additive reduction above. Each remaining
+piece needs positive rank, since a positive tree with
+no unlabelled leaves would force a positive singleton.
+For piece \(i\) compute the least integer \(f_i\ge1\)
+for which the number of bad transitions is at most
+\(2\max(1,3f_i-3)\). The group bound and run argument
+give this lower bound on its rank. Reject if
+\(\sum_i f_i>F\). Otherwise there are at most
+\(q_i\le 2\max(1,3f_i-3)+1\le6f_i\) linear runs.
+Each piece reduces to at most \(6q_i^2\) positive
+demands by the column reduction. Hence
+\[
+ \sum_i 6q_i^2\le6\Big(\sum_i q_i\Big)^2\le216F^2.
+\]
+Remove empty gaps and give all retained demands unit
+weight. Each has two ends. The reductions use restrictions,
+sorting and scans on the input supports.
+\end{proof}
+
+For a single decision instance, glue the pieces at one
+chosen label in each by the additive construction, identifying
+these labels. Extend each split by putting all other pieces
+on the side of the common label. The resulting splits are
+circular, the cross distances add at that label, and the
+size bound is unchanged. An empty list has optimum zero.
+An encoding of the nonempty output by its ordered gap pairs
+uses \(O(F^2\log(F+2))\) bits.
+
+This reduction gives a short route to the time bound.
+Reduce the output again at any zero distances or additive
+separators and use the plane maps and arm groups above.
+With \(O(F^2)\) positions and \(O(F)\) groups, direct
+enumeration of placements takes \(2^{O(F\log(F+2))}\)
+trials per map. There are at most \(O(F^4)\) interval
+tests, so bounded prices on \(O(F)\) edges suffice
+within the same time bound. The following profile method
+also applies to the unshortened ladders and recovers an
+actual placement on the original support.
+
+\subsection{Compressing a cell}
+
+Split a ladder
+before a matched pair whenever the group changes on either
+of its sides. Each resulting \emph{cell} consists of a
+nonempty sequence of matches with constant groups on
+both sides. There are at most \(r-1\) subdivisions across
+all ladders, because each uses a distinct internal group
+boundary. Consequently the number \(M\) of cells is
+\(O((f+1)^2)\).
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.04cm,y=.78cm]
+ \foreach \i in {0,...,6}{
+   \draw[gray] (\i,0) to (\i,1.85);
+   \fill (\i,0) circle (2pt);
+   \fill (\i,1.85) circle (2pt);}
+ \foreach \x/\y/\t in {0/1/a,2/2/b,3/4/c,5/5/d,6/6/e}{
+   \draw[blue!70!black] (\x-.22,2.08) to (\y+.22,2.08);
+   \node[above] at ({.5*(\x+\y)},2.08) {\(\t\)};}
+ \foreach \x/\y/\t in {0/0/u,1/2/v,3/3/w,4/5/x,6/6/y}{
+   \draw[blue!70!black] (\x-.22,-.23) to (\y+.22,-.23);
+   \node[below] at ({.5*(\x+\y)},-.23) {\(\t\)};}
+ \foreach \i/\m in {0/01,1/10,2/11,3/01,4/10,5/11}
+   \node[fill=white,inner sep=1pt,font=\small] at (\i+.5,.95) {\(\m\)};
+ \draw[dotted,very thick] (2.5,-.85) to (2.5,.58);
+ \draw[dotted,very thick] (2.5,1.32) to (2.5,2.7);
+\end{tikzpicture}
+\caption{A ladder read left to right on each side. A letter
+denotes a gap. Bits mark where the gap changes on the upper
+and lower sides. A group boundary at the dotted line makes
+cells with internal words \(01,10\) and \(01,10,11\).
+The intervening mask \(11\) belongs to the seam.}
+\end{figure}
+
+Between consecutive matches in a cell, record a two-bit
+mask indicating the sides where the gap changes. The
+masks form the cell's word. A coloring of its ports
+starts at a state in \(\bits\). At each step one may
+flip any subset of the enabled bits. A flip mask other
+than \(00\) is an event. Its effort is its number of
+ones. For a word \(w\), its profile \(\Pi(w)\) is the
+set of possible event lists of total effort at most
+two, omitting idle steps. Both sides of a ladder are
+read in their linear list order.
+
+\begin{lemma}\label{lem:profiles}
+Profiles take a constant number of values. Replacing any
+cell words by words of equal profiles preserves every
+test of the following form. For every simultaneous
+reading with effort at most two per cell, apply a joining
+condition to the summaries and require an extension when
+that condition holds. A cell summary consists of its
+initial and final colors, the set of visited color pairs
+and the effort.
+\end{lemma}
+\begin{proof}
+Each event costs at least one unit, so each list has
+length at most two over the alphabet \(01,10,11\).
+Start with the empty list at the empty word. On prepending
+a mask retain the suffix profile and add lists obtained
+by prepending one enabled event within budget.
+Deleting idle steps preserves the final state, the visited
+states including the initial state, and the total effort.
+Given a reading, realize the same event list in each
+replacement word and keep the initial states. All
+summaries agree. The converse is identical.
+\end{proof}
+
+At the seams between consecutive side blocks in the
+boundary list, retain the bit saying whether this is a
+change of gap. Require matching colors if it is not.
+Count changes at seams and add all internal efforts.
+Exactly two changes around the circle describe a proper
+nonempty interval, up to complementary coloring. Thus the
+joining condition admits precisely the required readings.
+A singleton exceptional group pins its base to its single
+color. In a cell the path for the two bases is fixed, so
+checking \eqref{eq:check} for each visited pair of colors
+is necessary and sufficient. These are exactly extension
+conditions on the summaries.
+
+Only \(O((M+1)^2)\) different joined summaries are needed.
+Choose the locations of the two changes among the seams
+and cell sides. Changes on both sides of the same cell
+may be aligned or occur in either order, subject to the
+profile. Two changes on the same side must have distinct
+positions. The starting bit on the circle then determines
+all other colors and visited sets. This enumerates a
+finite sample of all joined summaries. Repeating a summary
+does not change the test.
+
+\begin{theorem}\label{thm:search}
+Fix a dual \(K\), the ordered sides of the cells, their bases,
+the seam data and the rules for joining and pinning. Let two
+realizations of this information have equal profiles cell by
+cell. Let \(B\) index a finite list covering exactly the joined
+summaries of the second realization. Tight routes for the first
+exist if and only if the requested bases are connected in
+pairs and there are prices in \(\{0,\ldots,|B|\}\) such that
+arbitrary shortest paths between those bases pass the tests
+of the second.
+\end{theorem}
+\begin{proof}
+Use Lemma~\ref{lem:profiles} for a fixed choice of paths
+per cell. The joining predicate includes all seam conditions
+and the effort budget. The extension predicate requires pinned
+colors and the displayed discrepancy equality at every
+visited state. To apply Lemma~\ref{lem:prices}, index
+requests by a cell and a potential color pair. On a given
+test, an unvisited pair can repeat the initial color pair
+of that cell. Thus the same bases are requested on every
+test, with a common extension per test. The price lemma
+gives a single shortest path per base pair working throughout.
+Conversely, choose shortest paths under successful prices.
+The resulting paths pass all joined summaries, and the
+profile equivalence transfers the tests to the first
+realization.
+\end{proof}
+
+\subsection{Enumeration and running time}
+
+Here is how to obtain the placement information required
+by Theorem~\ref{thm:search} without enumerating all group
+sizes. For each trial order and choice of occupied arms,
+reject if the bad-transition bound of Lemma~\ref{lem:runs}
+fails. Otherwise do the following.
+\begin{enumerate}
+\item Choose the ladders to subdivide and their numbers of
+subdivisions, with total at most \(r-1\). Unsplit ladders
+have a fixed profile. In a subdivided ladder enumerate
+sequences of nonempty cell profiles and intervening masks
+which can actually occur. Scan the matching columns from
+left to right. At the next mask, either append it to the
+current cell word, updating its profile, or close the cell
+and record the mask as a seam before a fresh cell.
+Keep one witness partition per resulting sequence. The
+profile update for appending uses the event recurrence in
+forward order. A future update depends only on the
+sequence stored so far.
+\item Place the \(r-1\) internal group boundaries among
+the seams in the ordered port list. Require changes of
+gap at group boundaries and a group change on at least
+one side of every subdivision. Check that exceptional
+groups contain only one gap. This last check depends only
+on the seam bits and profiles. Within a side a change of
+gap is possible exactly when the corresponding single-bit
+event occurs in the profile. Thus a witness partition
+cannot lose a placement because of an exceptional group.
+The groups are nonempty and every gap occurs, so the
+witness specifies actual arm sizes.
+\item On the resulting dual test the finite prices of
+Theorem~\ref{thm:search}. For each joined summary, try the
+\(2^f\) colorings of the bounded faces, since exceptional
+bits are prescribed. One successful extension per summary
+is enough.
+\end{enumerate}
+
+Every successful trial supplies tight paths for a concrete
+placement and hence realizing lengths. Conversely, take a
+realization of minimum rank within the cap. The reduction,
+core and dual descriptions give one of the trials. Its
+ladder partition and group boundaries survive the scan,
+possibly with another witness having the same profile.
+The search theorem transfers feasibility, so the trial
+succeeds. For replay, one may generate all interval colorings
+on the chosen witness partition and merge identical lists of
+pinning and route conditions. These lists depend only on a
+joined summary, so this costs a polynomial factor in input
+length and does not enlarge the price bound.
+
+For the time bound, maps of \(O(f)\) edges admit
+\(2^{O(f\log(f+2))}\) dart descriptions. Their arm choices
+are singly exponential. There are \(O((f+1)^2)\) ladders
+and at most \(O(f)\) subdivisions. Hence choosing the
+ladders and allocating the subdivisions takes at most
+\(2^{O(f\log(f+2))}\) trials. Only \(O(f)\) cells belong
+to subdivided ladders, giving \(2^{O(f)}\) possible
+profile and seam sequences there. The scanning work per
+sequence is polynomial. Choosing \(r-1\) group seams has
+the same \(2^{O(f\log(f+2))}\) bound. The number of tests
+is \(O((f+1)^4)\). There are \(O(f)\) edges to price, giving
+at most \(2^{O(f\log(f+2))}\) price vectors.
+
+\paragraph{Verification bound.}
+Try ranks in increasing order on each remaining piece,
+subtracting the attained minimum from the available cap.
+The rotations, restrictions, profile scans and the final
+addition cost only a polynomial factor. The decision
+algorithm and optimality check therefore take
+\[
+              2^{O(F\log(F+2))}\operatorname{poly}(L)
+\]
+time, regardless of the number of positive singleton
+coefficients. The construction also recovers a realizing
+graph on a successful trial. Search on an explicit
+candidate can stop at the first strictly better cost.
+
+\section{A minimum certificate without planarity}
+
+The following instance is the circular split metric used
+in the A2 example of~\cite{facegap}. Its positive split
+weights are
+\[
+\begin{array}{c|rrrrrr}
+ (i,j)&(0,5)&(0,7)&(1,3)&(1,4)&(1,5)&(2,4)\\
+ w_{ij}&3&11&11&1&6&5\\ \hline
+ (i,j)&(2,5)&(2,6)&(3,6)&(3,7)&(5,7)&(5,8)\\
+ w_{ij}&6&1&5&6&1&6
+\end{array}
+\]
+with terminal numbers starting at zero. Summing their weighted split indicators gives
+the matrix below. The open vertex in the drawing is
+unlabelled. The other vertices carry the indicated taxa.
+Zero pendants are implicit.
+\begin{center}
+\begin{minipage}{.52\linewidth}
+\centering
+\setlength{\arraycolsep}{3pt}
+\(\begin{array}{c|rrrrrrrrr}
+ &0&1&2&3&4&5&6&7&8\\\hline
+0&0&14&32&44&44&38&30&24&6\\
+1&&0&18&30&30&24&22&16&20\\
+2&&&0&12&34&30&40&34&38\\
+3&&&&0&22&28&50&46&50\\
+4&&&&&0&6&28&34&50\\
+5&&&&&&0&22&28&44\\
+6&&&&&&&0&6&24\\
+7&&&&&&&&0&18\\
+8&&&&&&&&&0
+\end{array}\)
+\end{minipage}\hfill
+\begin{minipage}{.46\linewidth}
+\centering
+\begin{tikzpicture}[scale=1.02]
+\foreach \i in {0,...,9}
+   \coordinate (p\i) at ({90-36*\i}:2.35);
+\foreach \i/\j/\w in {0/1/14,1/2/6,2/3/12,3/4/12,4/5/22,5/6/6,
+  6/7/22,7/8/6,8/9/18,9/0/6,1/8/16,2/6/18}
+   \draw[blue!55!black] (p\i) to
+    node[midway,fill=white,inner sep=1.5pt,font=\footnotesize]{\w} (p\j);
+\foreach \i/\t in {0/0,1/1,3/2,4/3,5/4,6/5,7/6,8/7,9/8}{
+   \fill (p\i) circle (2.3pt);
+   \node at ({90-36*\i}:2.72){\(\t\)};}
+\draw[fill=white] (p2) circle (2.5pt);
+\end{tikzpicture}
+\end{minipage}
+\end{center}
+
+\begin{theorem}\label{thm:example}
+This metric has a COOP realization of rank three. Every connected
+graph realizing it has rank at least three.
+\end{theorem}
+\begin{proof}
+In the drawing, number the cycle vertices \(y_0,\ldots,y_9\)
+clockwise from the top. The chords are \(y_1y_8\) and
+\(y_2y_6\). The rank is \(12-10+1=3\). To check the
+distances, for each source use the corresponding row of the
+matrix, extended at \(y_2\) by the respective values
+\[
+                    20,6,12,24,24,18,28,22,26.
+\]
+Absolute differences across each edge are at most its
+length. Each vertex other than the source has a neighbor
+whose potential is lower by the full edge length.
+Following such steps gives an attaining path, while
+summing edge inequalities bounds all walks from below.
+The split table can be checked by direct summation.
+
+For the lower bound take
+\[
+ u=0,\qquad v=6,\qquad
+ (s_i,t_i)=(0,8),(1,6),(2,5),(3,4)
+\]
+where \(t_i\) in the pair notation denotes the right-hand
+endpoint. The repulsion margins, right side minus left
+side of the strict inequality, are respectively
+\[
+ \begin{pmatrix}
+ 0&22&40&66\\22&0&12&36\\40&12&0&10\\66&36&10&0
+ \end{pmatrix}
+ \qquad
+ \begin{pmatrix}
+ 12&60&46&46\\12&38&24&24\\12&38&24&24\\12&36&22&22
+ \end{pmatrix}
+\]
+for connector against connector and left spoke against
+right spoke. The first needs positivity only off the
+diagonal. The second allows trivial spokes at the hubs.
+Theorem~\ref{thm:fan} gives rank at least three.
+For a planar certificate the events
+\[
+ \{(0,5),(2,6)\},\quad \{(0,7),(5,8)\},\quad
+ \{(1,3),(2,4)\}
+\]
+form a triangle in the conflict graph.
+\end{proof}
+
+\begin{proposition}\label{prop:selection}
+There is no selection of paths disjoint on all repelling
+pairs on the ordered nine-cycle, a subdivision of it with
+a chord joining two attachment positions, or an ordered
+figure eight whose common vertex may carry a label.
+\end{proposition}
+\begin{proof}
+Use the same four connector pairs. Put labels \(0,1,2,3\)
+on the source side and \(4,\ldots,8\) on the other.
+On the cycle, deleting \(0,3\) separates all surviving
+sources from their sinks. For a chord include subdivisions
+in the gaps following \(0,1,2\) on the source side and add
+one chord endpoint to the deletion set. For a figure eight
+add the common vertex instead. Deleting it leaves subpaths
+of the cyclic order. Every connector must therefore
+meet a set of at most three vertices. Their pairwise
+positive margins make the required disjointness impossible.
+\end{proof}
+
+\section{Scope}
+
+Phipps and Bereg's incident graph criterion~\cite[Theorem~1]{phipps}
+decides the one-face case. The minimum-edge problem of
+Chen, Pylyavskyy and Tan~\cite{chen} has a different objective,
+since the vertex count also varies here. The verification
+bound uses only the classical fractional flow theorem as
+a routing existence result. The parameter dependence
+leaves open both unrestricted polynomial-time verification
+and coNP-hardness.
+
+The Lean development proves the finite route and profile
+criteria, the sector and hub coloring lemmas, the copying rule,
+the ladder dichotomy, the size bound, the graph
+inequalities and the concrete minimum.
+Its flow argument takes the fractional routing as input,
+its coloring proof takes sector coordinates, and its
+placement test takes aligned runs and a covering sample of joined summaries. The planar reductions, including the disk surgery for copies, the
+fractional flow theorem and the running-time analysis are
+mathematical arguments outside that formalization.
+The accompanying verifier uses rational arithmetic and
+tests the embedded graph as well as the existence of a
+strictly smaller realization.
+
+\begin{thebibliography}{9}
+\bibitem{phipps} P. Phipps and S. Bereg.
+Optimizing phylogenetic networks for circular split systems.
+\emph{IEEE/ACM Trans.\ Comput.\ Biol.\ Bioinform.}
+9(2), 535--547, 2012.
+\href{https://doi.org/10.1109/TCBB.2011.109}{doi:10.1109/TCBB.2011.109}.
+\bibitem{os} H. Okamura and P. D. Seymour.
+Multicommodity flows in planar graphs.
+\emph{J.\ Combin.\ Theory Ser.\ B} 31(1), 75--81, 1981.
+\href{https://doi.org/10.1016/S0095-8956(81)80012-3}{doi:10.1016/S0095-8956(81)80012-3}.
+\bibitem{chen} Y. Chen, P. Pylyavskyy and Z. Tan.
+Paths and intersections: repelling pairs.
+\href{https://arxiv.org/abs/2607.02883v2}{arXiv:2607.02883v2}, 2026.
+\bibitem{facegap} The-Anh Vu-Le.
+Algorithm A2 can realize a circular split metric with excess faces.
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/1908}
+{Draft, catalogue question phipps2012.3}, 2026.
+\end{thebibliography}
+\end{document}

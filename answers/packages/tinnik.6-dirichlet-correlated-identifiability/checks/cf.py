@@ -2,7 +2,7 @@
 """Exact quartet CFs under fixed or finitely mixed Dirichlet correlations.
 
 Reference implementation of a first-merger computation, crediting the
-correlated quartet recursion of Ane et al. (2024). Standard library only.
+correlated quartet recursion of Ané et al. (2024). Standard library only.
 Inputs use x=exp(-edge_length), represented as rational numbers or strings.
 No gene-tree inference, parameter estimation, or topology search is performed.
 """
@@ -21,7 +21,7 @@ def fraction(x):
 
 
 def route_word(gamma, rho, word):
-    """Probability of one labelled word, not its binomial multiplicity."""
+    """Probability of the specified labelled word."""
     n = ones = 0
     weight = F(1)
     for b in word:
@@ -43,7 +43,6 @@ def topology(i, j):
 
 
 def validate(data):
-    edges = []
     parents, children = defaultdict(list), defaultdict(list)
     nodes = set()
     for i, raw in enumerate(data['edges']):
@@ -52,7 +51,6 @@ def validate(data):
         if u == v or not 0 <= x <= 1:
             raise ValueError('Edges must have different endpoints and 0 <= x <= 1')
         edge = (u, v, x, i)
-        edges.append(edge)
         parents[v].append(edge)
         children[u].append(edge)
         nodes.update((u, v))
@@ -84,9 +82,12 @@ def validate(data):
     if len(taxa) != 4 or len(set(taxa)) != 4 or not set(taxa) <= leaves:
         raise ValueError('taxa must name four distinct leaves in the stated output order')
     hybrids = {}
+    supplied = data.get("hybrids", {})
+    if set(supplied) != {v for v in nodes if len(parents[v]) == 2}:
+        raise ValueError("Supply inheritance parameters for exactly the hybrid vertices")
     for v in nodes:
         if len(parents[v]) == 2:
-            row = data['hybrids'][v]
+            row = supplied[v]
             gamma = fraction(row['gamma'])
             if not 0 <= gamma <= 1:
                 raise ValueError('Inheritance gamma must lie in [0,1]')
@@ -96,6 +97,11 @@ def validate(data):
 
 def component_cf(data, correlations, reverse_parent_order=False):
     parents, order, root, taxa, hybrids = validate(data)
+    if not set(correlations).issubset(hybrids):
+        raise ValueError("Each correlation must refer to a hybrid vertex")
+    rates = {v: fraction(correlations.get(v, 0)) for v in hybrids}
+    if any(not 0 <= rho <= 1 for rho in rates.values()):
+        raise ValueError("Correlation must lie in [0,1]")
     active = {taxa: F(1)}
     cf = [F(0), F(0), F(0)]
     maximum_states = 1
@@ -126,9 +132,7 @@ def component_cf(data, correlations, reverse_parent_order=False):
                 updated[pos] += w
             else:
                 gamma = hybrids[v]
-                rho = fraction(correlations.get(v, 0))
-                if not 0 <= rho <= 1:
-                    raise ValueError('Correlation must lie in [0,1]')
+                rho = rates[v]
                 for word in product((0, 1), repeat=len(tokens)):
                     w = weight * route_word(gamma, rho, word)
                     if not w:
@@ -151,6 +155,8 @@ def component_cf(data, correlations, reverse_parent_order=False):
 
 
 def solve(data):
+    if 'rho' in data and 'mixture' in data:
+        raise ValueError("Choose one of rho or mixture")
     components = data.get('mixture', [{'weight': 1, 'rho': data.get('rho', {})}])
     weights = [fraction(row['weight']) for row in components]
     if min(weights, default=F(-1)) < 0 or sum(weights) != 1:
@@ -164,7 +170,7 @@ def solve(data):
     return {'taxa': data['taxa'], 'CF': list(map(str, cf)),
             'noncut': len(set(cf)) == 3,
             'max_active_states': states,
-            'scope': 'Exact CF calculation for supplied rational parameters; no identifiability certificate at a specific nongeneric input is implied.'}
+            'scope': 'Exact quartet factors at the given rational survival and inheritance parameters.'}
 
 
 def main():

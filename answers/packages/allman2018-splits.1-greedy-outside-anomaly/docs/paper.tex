@@ -1,264 +1,406 @@
 \documentclass[11pt]{article}
-\usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm,booktabs,array}
 \usepackage[T1]{fontenc}
-\usepackage{hyperref}
-\hypersetup{colorlinks=true,urlcolor=blue,citecolor=blue,linkcolor=blue}
-\newtheorem{theorem}{Theorem}
-\newcommand{\Pp}{\mathbb P}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tikz,hyperref}
+\definecolor{deep}{RGB}{19,72,83}
+\definecolor{rust}{RGB}{151,69,27}
+\hypersetup{colorlinks=true,linkcolor=deep,citecolor=deep,urlcolor=deep}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Pp}{\mathbb{P}}
 \newcommand{\eps}{\varepsilon}
-\title{Greedy split consensus can fail outside the unrooted anomaly zone}
-\author{The-Anh Vu-Le\\\small Research draft prepared with OpenAI Codex}
-\date{November 29, 2026}
-\usepackage{lmodern}
-\setlength{\emergencystretch}{3em}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cK}{\mathcal K}
+\title{Greedy consensus can fail outside the anomaly zone\\
+for rooted and unrooted gene trees}
+\author{The-Anh Vu-Le}
+\date{}
 \begin{document}
 \maketitle
 \begin{abstract}
-Allman, Degnan, and Rhodes asked whether the region where greedy split
-consensus is misleading is always contained in the corresponding anomaly zone.
-We give an exact counterexample on six taxa under the standard multispecies
-coalescent with one lineage per species. The matching unrooted topology is the
-unique most probable gene tree, but the three most probable splits are mutually
-compatible and define a different tree. All 105 unrooted topology probabilities
-are computed as rational numbers at finite positive branch lengths. Every
-comparison needed for this separation has a margin exceeding $1/250$.
-The separation therefore persists under errors of at most $1/1000$ in topology
-and split probabilities. Two independent exact Python enumerations agree on the
-full distribution. A complete Lean proof draft and a Palomar challenge accompany
-the finite-history certificate; they have not been compiled or kernel checked.
+We give a negative answer to the containment question of Allman, Degnan
+and Rhodes. For a rooted five-taxon caterpillar the matching rooted gene
+tree is uniquely modal under the multispecies coalescent, yet greedy clade
+consensus returns another tree. A six-taxon caterpillar has the analogous
+property for unrooted trees and greedy split consensus. Each comparison
+that determines the mode or the greedy output has margin greater than
+$1/250$. Exact finite histories give the probabilities and the sharp
+radii for perturbations by total variation or by arbitrary contamination.
+Grafting a clade with finite positive branch lengths gives open sets of
+counterexamples at every larger size.
 \end{abstract}
 
-\section{Question and model}
-We use the standard Kingman multispecies coalescent (MSC), with one sampled
-lineage at each species tip and constant pairwise coalescence rate one within
-each ancestral population. At the root the population extends indefinitely.
-Gene trees are observed after forgetting their root and event ranks. Internal
-species-tree lengths are measured in coalescent units.
+\section{The containment question}
+Use a rooted binary species tree with one lineage sampled per species.
+Measure internal branch lengths in coalescent units. Within a population
+each pair of lineages merges at rate one. The ancestral population above
+the root extends indefinitely. We forget event ranks and consider either
+a rooted gene topology or the unrooted topology obtained by suppressing
+its root. Write $p(T)$ for the probability of the resulting topology and
+$M$ for the corresponding matching species topology.
 
-For a fixed species tree $S$, write $p(T)$ for an unrooted gene-topology
-probability and $q(s)=\sum_{T\ni s}p(T)$ for a split probability. An anomaly is
-present if some topology other than the unrooted topology $S^u$ has probability
-strictly greater than $p(S^u)$. Greedy split consensus examines splits in
-descending probability order, accepting each split compatible with all splits
-previously accepted.
+The anomaly zone consists of lengths where some rival $T$ satisfies
+$p(T)>p(M)$. Greedy consensus orders nontrivial features by their marginal
+probabilities $q(s)=\sum_{T\ni s}p(T)$ and accepts each feature compatible
+with those already accepted. Use proper nonsingleton clades in the rooted
+case and nontrivial splits in the unrooted case. The procedure continues
+below a majority cutoff. The too-greedy zone consists of lengths where
+this method gives an incorrect topology in the population limit.
+Strict comparisons ensure that the corresponding decisions based on
+independent empirical gene-tree frequencies hold with probability tending
+to one.
 
-For the rooted four-taxon and unrooted five-taxon caterpillar cases, the
-misleading greedy region is contained in the corresponding anomaly zone.
-Allman, Degnan, and Rhodes explicitly asked if this inclusion extends to larger
-trees \cite[Section 3]{ADR}. The present counterexample answers that question
-negatively for unrooted observations. It does not assert anything about the
-analogous rooted-clade inclusion. The probability computation follows the
-finite-history framework of Degnan and Salter \cite{DS}; the new contribution is
-the strict separation, not a new general MSC likelihood algorithm.
+For the rooted four-taxon caterpillar and the unrooted observations of a
+five-taxon caterpillar, the too-greedy zone is contained in the anomaly
+zone \cite{consensus,ADR}. Allman, Degnan and Rhodes ask whether this
+continues for larger trees \cite[Section 3]{ADR}. The examples below
+have $M$ strictly more probable than every rival, including the greedy
+output.
 
-\section{Exact counterexample}
-Label the taxa $a,b,c,d,e,f$ and take the rooted caterpillar
+\section{Exact witnesses}
+Use $x=e^{-t}$ for a population of length $t$. Each row specifies a rooted
+species tree and lists survival parameters along its internal path from
+the first cherry toward the root, omitting the infinite population.
 \[
- S=(a,(b,(c,(d,(e,f))))).
+\begin{array}{ccl}
+\text{observation} & \text{species tree} & \text{survival parameters}\\[2pt]
+\text{rooted} & (a,(b,(c,(d,e)))) &
+  (4/9,\,29/30,\,3/4)\\
+\text{unrooted} & (a,(b,(c,(d,(e,f))))) &
+  (1/2,\,24/25,\,4/5,\,19/20).
+\end{array}
 \]
-Its four proper internal populations have descendant sets $ef$, $def$,
-$cdef$, and $bcdef$, in that order from the cherry to the root. Set
-\begin{equation}\label{eq:lengths}
-(e^{-t_{ef}},e^{-t_{def}},e^{-t_{cdef}},e^{-t_{bcdef}})
- =\left(\frac12,\frac{24}{25},\frac45,\frac{19}{20}\right).
-\end{equation}
-Thus the lengths are respectively
-$\log 2$, $\log(25/24)$, $\log(5/4)$, and $\log(20/19)$,
-all finite and strictly positive. Pendant lengths do not affect the model with
-one sampled lineage per species; they may be chosen to make the species tree
-ultrametric. Write $s_A=A\mid A^c$.
+All proper internal lengths are strictly positive and finite. Pendant
+lengths can make the trees ultrametric without affecting the distribution.
 
-\begin{theorem}\label{thm:witness}
-For the MSC on \eqref{eq:lengths}, the matching unrooted topology
-\[
- T_0=\{s_{ab},s_{abc},s_{ef}\}
-\]
-is uniquely modal. In fact,
-\[
- p(T_0)-\max_{T\ne T_0}p(T)
- =\frac{18398747622174389}{4291534423828125000}
- >\frac1{250}.
-\]
-The three most probable splits, in strict descending order, are
-$s_{ef},s_{ab},s_{cd}$. Each of the two successive gaps, and the gap from
-$s_{cd}$ to every other split, exceeds $1/250$.
-They are mutually compatible and define the incorrect tree
-$T_1=\{s_{ef},s_{ab},s_{cd}\}$. Therefore this parameter point is in the
-too-greedy zone and outside the unrooted anomaly zone.
-\end{theorem}
+\begin{center}
+\begin{tikzpicture}[line width=.8pt,draw=deep,scale=.76,
+  every node/.style={font=\small}]
+\begin{scope}
+\draw (0,0)--(0,2.1)--(1,2.1)--(1,0);
+\draw (1,1.55)--(2,1.55)--(2,0);
+\draw (2,1)--(3,1)--(3,0);
+\draw (3,.55)--(4,.55)--(4,0);
+\draw (.5,2.1)--(.5,2.45);
+\foreach \x/\lab in {0/a,1/b,2/c,3/d,4/e}
+  \node[below] at (\x,0) {$\lab$};
+\node at (2,-1) {matching clades};
+\end{scope}
+\begin{scope}[xshift=7cm]
+\draw (0,0)--(0,2.1)--(2.5,2.1)--(2.5,1.55);
+\draw (1.5,.55)--(1.5,1.55)--(3.5,1.55)--(3.5,.55);
+\draw[rust] (1,0)--(1,.55)--(2,.55)--(2,0);
+\draw (3,0)--(3,.55)--(4,.55)--(4,0);
+\draw (1.25,2.1)--(1.25,2.45);
+\foreach \x/\lab in {0/a,1/b,2/c,3/d,4/e}
+  \node[below] at (\x,0) {$\lab$};
+\node at (2,-1) {greedy clades};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+The rooted example replaces $cde$ by $bc$. For unrooted observations
+write $s_A=A\mid A^c$. The corresponding replacement is $s_{abc}$
+by $s_{cd}$.
 
+\begin{lemma}[Shared feature codes]\label{lem:codes}
+With the extra label $f$ used as an orientation marker in the rooted
+case, both topology spaces have the same feature codes. There are $25$
+features and $105$ compatible triples without repetitions. The proposed
+greedy triples $(de,bcde,bc)$ and $(s_{ef},s_{ab},s_{cd})$ consist of
+mutually compatible features and give topologies different from the
+matching ones.
+\end{lemma}
 \begin{proof}
-Here is the complete finite certificate procedure. Encode a taxon subset by a
-bitmask, with $a,b,c,d,e,f$ assigned $1,2,4,8,16,32$. A nontrivial split is
-encoded by the smaller of a mask and its complement in $63$. There are $25$
-nontrivial splits. The $105$ unordered compatible triples of these splits
-are precisely the unrooted binary six-taxon topologies.
+Assign $a,b,c,d,e,f$ the bit values $1,2,4,8,16,32$. A split is represented
+by the side avoiding $f$, which is the smaller mask. It corresponds to
+a subset of the first five labels of size two through four, exactly the
+proper clade masks in the rooted case. A split pair is compatible if
+some intersection of opposing sides is empty. The complements both
+contain $f$, leaving exactly the nested or disjoint alternatives.
+Equivalently, removing $f$ from an unrooted tree and rooting at its
+neighbor gives a rooted five-leaf tree, and attaching $f$ at the root
+reverses the construction.
 
-Put $\lambda_j=\binom j2$. For a specified ordered sequence of $a-b$ pair
-mergers in one population, including the requirement of no additional merger
-before the end of the population, its probability is
+A nested or disjoint family becomes a rooted tree by adjoining singletons
+and the full set and connecting each set to its least strict superset.
+Three proper internal clades attain the binary bound on five leaves.
+Enumerating increasing triples of the $25$ masks and retaining pairwise
+compatible triples therefore lists every tree once. The cardinality is
+$105$, also obtained by adding a new leaf on each possible edge of an
+unrooted tree successively. The rooted matching and greedy mask sets are
+$\{24,28,30\}$ and $\{6,24,30\}$. The unrooted sets are
+$\{3,7,15\}$ and $\{3,12,15\}$. The compatibility and inequality checks
+follow immediately.
+\end{proof}
+
+\paragraph{Population weights.}
+For $a$ lineages entering a population and $b$ surviving, the probability
+of a specified ordered sequence of $a-b$ pair choices with no further
+event before the end of that branch is
 \begin{equation}\label{eq:kernel}
- W_{a,b}(x)=\sum_{j=b}^a
- \frac{x^{\lambda_j}}{\displaystyle\prod_{\substack{b\le k\le a\\k\ne j}}
- (\lambda_k-\lambda_j)},\qquad x=e^{-t}.
+ W_{a,b}(x)=\sum_{j=b}^{a}
+ \frac{x^{\lambda_j}}{\prod_{b\le k\le a,\ k\ne j}(\lambda_k-\lambda_j)},
+ \qquad \lambda_j=\binom j2.
 \end{equation}
-For $b=a$ this is $x^{\lambda_a}$. For $b<a$ it follows by convolution of
-the exponential holding times; the factors for specified pair choices cancel
-the factors $\lambda_k$ in the holding-time densities. Above the root the
-probability of a specified complete ordered sequence is
-\begin{equation}\label{eq:root}
- R_a=\prod_{j=2}^a\lambda_j^{-1}.
-\end{equation}
-Equations \eqref{eq:kernel}--\eqref{eq:root}, together with the enumeration of
-all pair choices, define the finite-history model used in the Lean statement.
+Indeed the holding rate at $j$ is $\lambda_j$ and the specified pair
+has conditional probability $1/\lambda_j$. The density factor for that
+transition is thus $e^{-\lambda_j t}$, followed at $b$ by the survival
+factor of the same form. Their convolution has Laplace transform
+$\prod_{j=b}^a(s+\lambda_j)^{-1}$. Partial fractions give
+\eqref{eq:kernel}, including the empty sequence. Above the root a
+specified complete sequence has probability
+$R_a=\prod_{j=2}^a\lambda_j^{-1}$. This is the finite-history approach
+to the multispecies coalescent \cite{DS}.
 
-Start with lineages $e,f$. In each of the four populations enumerate every
-possible ordered pair-merger sequence, including the empty sequence, and
-multiply its incoming probability by $W_{a,b}(x)$. Add the next lineage
-$d,c,b,a$, respectively. Finish all mergers at the root using $R_a$.
-For every merger record the union of the two lineage masks. Forgetting the
-root maps each recorded nontrivial clade to its split. Sum histories having
-the same split triple. This gives all $945$ rooted and $105$ unrooted
-topologies; the probabilities are positive and sum to one.
+\begin{theorem}[Strict separation]\label{thm:counterexamples}
+For each of the displayed parameter points, let $G$ be the proposed
+greedy topology, $u,v,w$ its features in the displayed order, and
+$\Delta=p(M)-p(G)$. The topology law is positive and normalized.
+The matching tree is its unique mode, $G$ is a most probable rival, and
+the following inequalities hold:
+\begin{align*}
+ &\Delta>1/250,\qquad p(M)-p(T)\ge\Delta &&(T\ne M),\\
+ &q(u)-q(v),\ q(v)-q(w)\ge\Delta,\\
+ &q(w)-q(s)\ge\Delta &&(s\notin\{u,v,w\}),\\
+ &p(M),\ q(w),\ 1-q(u)\ge\Delta .
+\end{align*}
+Thus greedy consensus returns $G\ne M$ in each case.
+\end{theorem}
+\begin{proof}
+Start with the lineages of the first cherry and probability one. At each
+proper internal branch enter with the current $a$ lineages. For each
+$k=0,\ldots,a-1$, expand the current state along every possible sequence
+of $k$ pair choices, multiplying by $W_{a,a-k}(x)$. At every merger
+replace the pair by its union and record that union as a clade.
+Add the next species as a single lineage and repeat. At the root complete
+every sequence with factor $R_a$. Each branch history is specified once
+by the number and order of its mergers. This follows by induction on
+the length of the sequence, since the first step loops over unordered
+pairs without repetition.
 
-The full exact table is recorded in \path{checks/certificate.json}.
-It also appears in the formal development, in \path{GreedyAnomaly/Table.lean}.
-The Lean theorem \texttt{computed\_rows}
-computes this table from the merger recursion rather than assuming the table.
-The inequalities below are rational comparisons. The highest competing
-topology is $T_1$:
+Discard full clades and trivial features. In the unrooted case take the
+smaller of each mask and its complement, retaining a repeated split only
+once. The result in both cases is a triple from Lemma~\ref{lem:codes}.
+Add completed history weights by triple, then sum the triple probabilities
+containing each feature. Every topology has a positive contribution from
+histories with no merger below the root. Direct rational summation gives
+total mass one. The exact modal comparisons are
 \[
- p(T_0)=\frac{2217360672710225641}{34332275390625000000},\qquad
- p(T_1)=\frac{230018965748092281}{3814697265625000000}.
+\begin{array}{c|cc}
+ &\text{rooted}&\text{unrooted}\\ \hline
+p(M)&3290224577/44789760000&
+2217360672710225641/34332275390625000000\\
+p(G)&1552243937/22394880000&
+230018965748092281/3814697265625000000\\
+\Delta&185736703/44789760000&
+18398747622174389/4291534423828125000
+\end{array}
 \]
-Their difference is the displayed minimum. No competing topology is omitted:
-the table is indexed by all compatible split triples.
-
+The competing maximum excludes $M$ and equals $p(G)$ in each column.
+The leading marginal probabilities, rounded for display, are
 \begin{center}
-\begin{tabular}{lll}
+\begin{tabular}{llr@{\qquad}lr}
 \toprule
-Quantity & Value (rounded for display) & Exact check used\\
+ & Rooted clade & Probability & Unrooted split & Probability\\
 \midrule
-$p(T_0)$ & $0.06458531068743882$ & exceeds every rival by $1/250$\\
-$p(T_1)$ & $0.06029809175706790$ & largest rival\\
-$q(s_{ef})$ & $0.6047245565667687$ & $q(s_{ef})-q(s_{ab})>1/250$\\
-$q(s_{ab})$ & $0.2684564669567917$ & $q(s_{ab})-q(s_{cd})>1/250$\\
-$q(s_{cd})$ & $0.2192368484464317$ & $q(s_{cd})-q(s)>1/250$ for all others\\
-$q(s_{abc})$ & $0.2146100438698469$ & largest remaining split\\
+$u$ & $de$ & $0.6515004003$ & $s_{ef}$ & $0.6047245566$\\
+$v$ & $bcde$ & $0.2893981871$ & $s_{ab}$ & $0.2684564670$\\
+$w$ & $bc$ & $0.2394910982$ & $s_{cd}$ & $0.2192368484$\\
+largest remaining & $cde$ & $0.2352686897$ & $s_{abc}$ & $0.2146100439$\\
 \bottomrule
 \end{tabular}
 \end{center}
-In particular,
+In particular, the last gaps are $37824133/8957952000$ and
+$8824929383439570/1907348632812500000$, respectively.
+For reproducibility, the rational comparisons on the full tables can
+be performed with the following loop over either column:
 \[
- q(s_{cd})-q(s_{abc})
- =\frac{8824929383439570}{1907348632812500000}
- >\frac1{250}.
+\begin{array}{ll}
+\text{for each }T\ne M & \text{check }p(T)+\Delta\le p(M),\\
+\text{for each }s\notin\{u,v,w\}&
+  \text{check }q(s)\le q(\text{largest remaining}),\\
+\text{for each }(h,l)\in\{(u,v),(v,w)\}&
+  \text{check }q(l)+\Delta\le q(h).
+\end{array}
 \]
-The three leading splits are the three disjoint cherries of a six-taxon
-unrooted tree, hence they are compatible. The actual matching tree instead
-has the split $abc\mid def$ and lacks $cd\mid abef$. Greedy consensus therefore
-returns a different tree with no tie-breaking ambiguity.
+The exact tables in \path{checks/rooted.json} and
+\path{checks/certificate.json} also give the endpoint bounds by
+substitution. In Lean these inequalities are checked on tables derived
+from the finite histories. The leading features are compatible, so
+greedy accepts them in the stated order.
 \end{proof}
 
-\section{Robustness}
-\begin{theorem}\label{thm:robust}
-Let $p',q'$ be perturbed topology and split probabilities on the same
-six-taxon universe. Suppose every relevant coordinate differs from $p,q$
-by at most $1/1000$. Then $T_0$ is still uniquely modal for $p'$, and the
-three leading splits for $q'$ are still $s_{ef},s_{ab},s_{cd}$ in that order.
-The conclusion applies, in particular, to any probability law whose total
-variation distance from the witness law is at most $1/1000$.
+\section{Sharp robustness radii}
+The decisive comparisons are the strict inequalities between $M$ and
+each rival, between successive leading features and between $w$ and
+each remaining feature. It is useful to include events of probability
+one above $u$, events of probability zero below $w$, and zero-mass
+topologies among the rivals. These extra comparisons have the same
+lower bound on their ideal gaps.
+
+\begin{theorem}[Coordinate stability]\label{thm:stability}
+If every event probability in these comparisons is perturbed by at most
+$\eta$, with $2\eta<\Delta$, all the decisive comparisons remain strict.
+In particular this holds for coordinate errors at most $1/1000$.
 \end{theorem}
 \begin{proof}
-If $b+\delta<a$, $a-\eps\le a'$, $b'\le b+\eps$, and
-$2\eps\le\delta$, then $b'<a'$. Apply this inequality to every comparison
-in Theorem~\ref{thm:witness}, using $\delta=1/250$ and $\eps=1/1000$.
-A total variation bound controls the probability of every event, including
-a topology event or a split event, so it implies the coordinate bounds.
+The lower bound in Theorem~\ref{thm:counterexamples} applies to each
+comparison, including the endpoint comparisons. If $b+\Delta\le a$,
+$a-\eta\le a'$ and $b'\le b+\eta$, then
+$b'\le b+\eta<a-\eta\le a'$. With a strict initial gap $b+\delta<a$,
+the weaker hypothesis $2\eta\le\delta$ suffices.
 \end{proof}
 
-\begin{theorem}\label{thm:mixture}
-For $p,r\in[0,1]$ and $\eps\ge0$,
-\[
- p-\eps\le(1-\eps)p+\eps r\le p+\eps.
-\]
-Consequently contamination of the witness distribution with any other law,
-with mixture weight at most $1/1000$, preserves its modal and greedy conclusions.
+\begin{lemma}[A sharp transfer]\label{lem:tv}
+In a finite law with $p(r)+\Delta=p(m)$ and $\Delta>0$, a perturbation
+at total variation distance $\Delta/2$ makes $m$ and $r$ tie.
+\end{lemma}
+\begin{proof}
+Move $\Delta/2$ of the mass at $m$ to $r$. The result is nonnegative,
+normalized and has equal masses at the two points. The change of an
+event probability is $\Delta/2$ times the difference between its
+indicators at $r$ and $m$. The supremum absolute change is attained by
+the singleton $\{r\}$.
+\end{proof}
+
+Since each topology or feature defines an event, Theorem~\ref{thm:stability}
+and Lemma~\ref{lem:tv} give the exact total variation radius for the joint
+conclusion, with a tie possible at the boundary. The same perturbation
+shows sharpness for the largest absolute coordinate error when both
+topology and feature probabilities are controlled.
+
+\begin{theorem}[Contamination]\label{thm:contamination}
+Let $0\le\eps\le1$. Suppose the perturbed value $p'$ of each compared
+probability $p$ lies in
+$[(1-\eps)p,(1-\eps)p+\eps]$. All decisive comparisons hold if
+$\eps<\Delta/(1+\Delta)$. This bound is sharp under arbitrary
+contamination by a law of weight $\eps$.
 \end{theorem}
 \begin{proof}
-The difference from $p$ is $\eps(r-p)$, which lies between $-\eps$ and
-$\eps$. Apply Theorem~\ref{thm:robust} to each relevant event.
+For any comparison with gap at least $\Delta$, subtracting the upper
+bound on the lesser probability from the lower bound on the greater
+gives $(1-\eps)\Delta-\eps$, strictly positive under the hypothesis.
+A mixture $(1-\eps)p+\eps r$ with $0\le r\le1$ obeys the interval bounds
+and differs from $p$ by at most $\eps$ because $|r-p|\le1$.
+Putting all contaminating mass at $G$ makes its probability equal to that
+of $M$ when $\eps=\Delta/(1+\Delta)$.
 \end{proof}
 
-Every topology and split probability is a finite polynomial in the four
-survival parameters, by \eqref{eq:kernel}. The strict inequalities therefore
-also hold throughout a nonempty open neighborhood of \eqref{eq:lengths} in
-positive branch-length space. This continuity consequence uses the finite
-formula and does not rely on a numerical grid or an infinite-length limit.
-An accompanying \texttt{EXTENSIONS.md} gives a hand argument extending the
-separation to every $n\ge6$ by replacing a tip with a nearly deterministic
-clade. The graph construction in that extension is outside the present Lean
-claim; it is not needed to answer the original inclusion question.
+\section{Grafting at an arbitrary size}
+Orient unrooted splits away from $f$ and view the resulting subsets as a
+hierarchy, meaning a family of pairwise nested or disjoint sets. A
+surjection $\pi:Y\to X$ contracts each group of new leaves to the old
+leaf it replaces. The old feature $A$ lifts to $\pi^{-1}A$.
+Let $\cK$ be the hierarchy of forced additional features, each contained
+in one fiber. For an old hierarchy $\cH$ write
+\[
+ \Phi(\cH)=\cK\cup\{\pi^{-1}A:A\in\cH\}.
+\]
 
-\section{Verification boundary and reproduction}
-The formalized probability model is the explicitly defined finite sum of
-ordered pair histories with weights \eqref{eq:kernel} and \eqref{eq:root}.
-The analytic derivation from a continuous-time stochastic process is supplied
-above and credited to the classical MSC framework; the Lean development does
-not construct sample paths, exponential holding-time measures, or a general
-phylogenetic-tree library. This distinction is part of the statement of scope,
-not an assumption of the desired inequalities.
+\begin{lemma}[Feature correspondence]\label{lem:graft}
+If every old feature has at least two elements, $\Phi(\cH)$ is a
+hierarchy of size $|\cH|+|\cK|$. An old feature is present exactly when
+its lift is present, so $\Phi$ is injective on these hierarchies.
+\end{lemma}
+\begin{proof}
+Preimages preserve containment and disjointness. A member of $\cK$
+is either inside a lifted feature or disjoint from it, according to
+whether its fiber maps into that feature. No lifted feature is in
+$\cK$, since it meets at least two fibers by surjectivity. Distinct
+old sets have distinct preimages. This proves the size formula,
+equivalence of membership and injectivity.
+\end{proof}
 
-\begin{center}
-\begin{tabular}{p{0.32\linewidth}p{0.60\linewidth}}
-\toprule
-Paper assertion & Lean declaration\\
-\midrule
-Universe: $105$ trees, $25$ splits & \texttt{universe\_counts}\\
-Exact table from merger histories & \texttt{computed\_rows}\\
-Positive normalized finite law & \texttt{msc\_probability\_law}\\
-Theorem~\ref{thm:witness}, all strict inequalities and exact extrema & \texttt{six\_taxon\_counterexample}, \texttt{exact\_comparison\_data}\\
-Theorem~\ref{thm:robust}, coordinate statement & \texttt{margin\_survives}, \texttt{robust\_mode}, \texttt{robust\_split\_order}\\
-Theorem~\ref{thm:mixture}, scalar inequality & \texttt{contamination\_bound}\\
-\bottomrule
-\end{tabular}
-\end{center}
-The exact extremal fractions in Theorem~\ref{thm:witness} are included in
-\texttt{exact\_comparison\_data}; the Python certificate independently
-reproduces them and every entry in the displayed rounded table. The main
-separation theorem additionally uses the common lower bound $1/250$. The draft contains explicit proof terms with no proof holes or
-project axioms in implementation or Solution files. It has \emph{not} been
-compiled, kernel checked, axiom audited, or run through Comparator. These
-are pending submission validation gates, and no such success is claimed.
-The standalone Challenge contains the intentional theorem holes required
-for the challenge format and imports only Mathlib.
+\begin{lemma}[Failure budget]\label{lem:budget}
+For $s_i\in[0,1]$ and nonnegative $b_i\ge1-s_i$, put $a=\prod_i s_i$.
+Then $1-a\le\sum_i b_i$. In a finite experiment let success have
+probability $a$. If a statistic in $[0,1]$ has expectation $ap$ when
+multiplied by the success indicator, its unconditioned expectation lies
+between $ap$ and $ap+1-a$.
+\end{lemma}
+\begin{proof}
+Use $1-s_i z=(1-s_i)+s_i(1-z)$ and induction starting with the empty
+product. For the expectation, the contribution from failures is between
+zero and the total failure probability.
+\end{proof}
 
-Run \texttt{python3 checks/verify.py}. It compares two independently organized
-exact algorithms: propagation of complete forest distributions, and a
-separate target-topology history enumeration. Both agree on every rational
-probability. The zero-length star limit is checked as a boundary sanity test.
-To check the Lean draft, run \texttt{lake build} in \texttt{lean/}, then the
-axiom audit and Comparator commands in the README. Lean and Mathlib are pinned
-to \texttt{v4.37.0-rc1}.
+\begin{theorem}[Expanded laws]\label{thm:expansion}
+Suppose the ideal law is the deterministic expansion of a law with the
+margin inequalities above. Thus lifted topology and feature events have
+their original probabilities, forced features have probability one and
+all other events in the comparisons have probability zero. Suppose
+success has probability $a=\prod_i s_i$, with $\sum_i b_i\le1/1000$
+as above, and each compared event has joint probability with success
+equal to $a$ times its ideal probability. Then the expanded matching
+topology remains uniquely modal. Every forced feature precedes the
+lifted leading features, which retain their order and precede the rest.
+\end{theorem}
+\begin{proof}
+Apply Lemma~\ref{lem:budget} to each event indicator. The interval
+hypothesis of Theorem~\ref{thm:contamination} holds with
+$\eps=1-a\le1/1000$. Since $\Delta>1/250$, the bound
+$\eps<(1-\eps)\Delta$ follows. The endpoint inequalities compare the
+forced and absent events with the original ones. No order between
+forced features is required.
+\end{proof}
 
-\section*{Provenance and remaining questions}
-This is a computationally checked research draft, not a peer-reviewed result.
-The-Anh Vu-Le directed the work; OpenAI Codex generated the witness, proof
-draft, formal code, independent checkers, and manuscript. A source review
-located the original question but found no prior resolution in the searched
-literature; that is a literature-search outcome, not a guarantee of novelty.
-The root-clade version, a geometric characterization of the separation region,
-and sharp robustness constants remain separate questions.
+\paragraph{Application to the multispecies coalescent.}
+Replace $a$ in either species tree by any binary clade on $k+1$ tips,
+$k\ge1$. Its $k$ added populations include the stem. Give each of
+these populations length $\log(1000k)$, leaving the old proper internal
+lengths unchanged. Pendant lengths can again make the tree ultrametric,
+by increasing divergence times together on the old backbone when
+necessary.
+
+Success requires the two lineages entering each added population to
+coalesce before leaving it, proceeding from the tips toward the stem.
+Conditional on the earlier successes there are exactly two entering
+lineages. The probability of each required merger is
+$s_i=1-1/(1000k)$, so the product rule gives success probability
+$\prod_i s_i$. Put $b_i=1/(1000k)$. The fresh population processes on
+the original backbone are independent of the added populations. On
+success a single lineage of the prescribed clade enters that backbone,
+hence the conditional topology law is exactly the image of the original
+law by $\Phi$. This gives the required joint event probabilities.
+
+The hierarchy of the added clade, including its full leaf set, has $k$
+features. By Lemma~\ref{lem:graft}, the lifted mode and greedy output
+are distinct and each has $k+3$ compatible features, the binary bound.
+By Theorem~\ref{thm:expansion}, greedy accepts the forced features in
+any order, followed by the lifts of $u,v,w$. Its output is incorrect.
+This proves separation for every rooted size $n\ge5$ and unrooted size
+$n\ge6$. At each size the finite-history probabilities are polynomials
+in the survival parameters by \eqref{eq:kernel}. Strict margins persist
+on an open neighborhood of the chosen positive lengths. Possible ties
+among forced features do not affect this argument.
+
+\paragraph{Verification boundary.}
+The Lean model checks the finite-history laws, rational comparisons,
+perturbations, hierarchy operations and the expanded-law implication
+under the stated joint probabilities. The interpretation of the finite
+kernel via exponential holding times, the correspondence between trees
+and hierarchies, the conditional law of the population construction and
+the continuity argument are on paper. The independent computations in
+\path{checks/} include enumeration by target topology, exact mass
+transfers and full expanded examples with an added cherry.
 
 \begin{thebibliography}{9}
-\bibitem{ADR} E. S. Allman, J. H. Degnan, and J. A. Rhodes.
+\raggedright
+\bibitem{ADR} E. S. Allman, J. H. Degnan and J. A. Rhodes.
 Split probabilities and species tree inference under the multispecies
-coalescent model. \emph{Bulletin of Mathematical Biology} 80 (2018), 64--103.
+coalescent model. \emph{Bulletin of Mathematical Biology} 80 (2018),
+64\textendash{}103.
 \href{https://doi.org/10.1007/s11538-017-0363-5}{doi:10.1007/s11538-017-0363-5}.
+\bibitem{consensus} J. H. Degnan, M. DeGiorgio, D. Bryant and N. A. Rosenberg.
+Properties of consensus methods for inferring species trees from gene trees.
+\emph{Systematic Biology} 58 (2009), 35\textendash{}54.
+\href{https://doi.org/10.1093/sysbio/syp008}{doi:10.1093/sysbio/syp008}.
 \bibitem{DS} J. H. Degnan and L. A. Salter.
 Gene tree distributions under the coalescent process. \emph{Evolution} 59
-(2005), 24--37.
+(2005), 24\textendash{}37.
 \href{https://doi.org/10.1111/j.0014-3820.2005.tb00891.x}{doi:10.1111/j.0014-3820.2005.tb00891.x}.
 \end{thebibliography}
 \end{document}

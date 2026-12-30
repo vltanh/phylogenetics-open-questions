@@ -1,0 +1,84 @@
+\documentclass[10pt]{article}
+\usepackage[margin=.85in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\DeclareFontShape{OMX}{cmex}{m}{n}{<->cmex10}{}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\HH}{\mathsf H}
+\title{Reticulation ambiguity, network balance, and a sharp bound for galled trees}
+\author{Research draft for Fischer et al., Section 28.2}
+\date{}
+\begin{document}\maketitle
+\begin{abstract}
+A random root-to-leaf path can retain uncertainty even after its endpoint is known. Its conditional entropy separates merging of paths from their dispersion over leaves. A linear algorithm computes it on rooted acyclic networks. The exact maximum at fixed leaf and reticulation counts has a closed prefix-code description for binary level-1 networks and their normal subclass. A greedy prefix-code construction attains both bounds.
+\end{abstract}
+Fischer et al.\ [1, p.~374] ask about properties of tree-based indices on networks and new network-specific indices. Bienvenu, Cardona and Scornavacca [2, Def.~1.2, Prop.~1.10] use the entropy of the endpoint of a walk, denoted $B_2$, and establish its grafting law. Bienvenu et al.\ [3] give a limit law for $B_2$ of uniform leaf-labelled galled trees. Kn\"uver et al.\ [4, Def.~3, App.~A.5] introduce a network-balance criterion and a weighted cophenetic index with level-1 extrema. Fuchs and Gittenberger [5] study maximum- and minimum-path Sackin indices on galled trees. Corominas-Murtra et al.\ [6, Sec.~III] study reversibility in general acyclic graphs by choosing incoming edges uniformly. The posterior transition probabilities induced by the forward walk can differ at a reticulation whose incoming arcs carry unequal flow.
+
+\paragraph{Two distinct sources of entropy.}
+In a finite simple rooted DAG every vertex is reachable from the root and sinks are the leaves. At each vertex choose a child uniformly; denote the entire path by $P$ and terminal leaf by $L$. Entropy is in bits. Write $q_v$ for the visitation probability, $f_{uv}=q_u/d^+(u)$ for an arc's flow, and
+\[
+ R(N)=\HH(P\mid L)=\HH(P)-B_2(N).
+\]
+For a tree this is zero at every shape. It measures the uncertainty remaining about a route when its endpoint is given.
+\begin{theorem}\label{flow}
+With zero summands omitted,
+\[
+ R(N)=\sum_{v\ne\rho}q_v\HH\big((f_{uv}/q_v)_{u\to v}\big)
+ =\sum_{v:d^+(v)>0}q_v\log_2 d^+(v)-\HH((q_\ell)_{\ell\text{ leaf}}).
+\]
+Consequently $R$ vanishes exactly on trees and $R\le\sum_{v\ne\rho}q_v\log_2 d^-(v)$. Equality in the upper bound holds exactly when at every vertex the incoming arcs have equal flow. Both $B_2$ and $R$ take $O(|V|+|E|)$ arithmetic and logarithm operations.
+\end{theorem}
+\begin{proof}
+A path has probability $\prod_{u\in P,\,u\ne L}1/d^+(u)$, which gives the forward sum by expectation. For its reversal starting at $L$, the conditional probability of using incoming arc $uv$ equals $f_{uv}/q_v$: the downstream suffix cancels by the Markov property. In fact $q_L\prod_{uv\in P}(f_{uv}/q_v)$ telescopes to the forward path probability. Summing the negative logarithm gives the reverse sum. All edges have positive flow, so a summand is positive exactly at a vertex with at least two parents. A finite distribution on $k$ positive atoms has entropy at most $\log_2 k$, with equality exactly at uniformity. A topological pass computes $q_\rho=1$ and $q_v=\sum_u f_{uv}$.
+\end{proof}
+A three-leaf rooted binary tree and a four-cycle gall with a leaf at each of the three exits both have leaf masses $(1/2,1/4,1/4)$. Their $R$ values are $0$ and $1/2$. The longest-path Sackin score $S^+(N)=\sum_\ell\max_{P:\rho\to\ell}|P|$ yields a balance statistic
+\[
+ K_\lambda(N)=-S^+(N)/n-\lambda R(N)\qquad(\lambda>0,\ n\ge2).
+\]
+On reduced phylogenetic trees (with no unary internal vertices), $K_\lambda$ is negative average leaf depth, uniquely minimized by the binary caterpillar. Indeed, resolving any multifurcation strictly increases the depth sum; in binary trees the recursion adds $n$ to the daughter sums and its strictly convex maximum $(n-1)(n+2)/2$ is attained only at a $1+(n-1)$ split at every stage. The star uniquely maximizes $K_\lambda$ on all networks: every leaf has longest distance at least one and a network with all longest distances one is the star. Thus the extremal criterion of [4, Defs.~2--3] holds with its tree domain restricted to reduced trees. On trees with unary vertices the average depth is unbounded at fixed leaf count, since subdivision increases it while keeping $R=0$. Longest-path depth adds one topological pass.
+
+\paragraph{Galls as unequal-probability prefix codes.}
+Consider binary level-1 networks without parallel arcs or unary tree vertices, with one reticulation in each cyclic biconnected component. A gall has two directed arms from its entry to its reticulation, with $a,b$ ordinary branching vertices on the arms. Each such vertex has a side exit; the child of the reticulation is the remaining exit. Thus $a,b\ge0$ and $a+b\ge1$. Normality here is exactly $a,b\ge1$ on all galls: a direct entry-to-reticulation arc is a shortcut; without one these tree-child networks have no shortcut. The components attached at exits are disjoint and independent of the route used to reach them. A network recursively consists of a leaf, an ordinary binary fork with two attachments, or a gall with these attachments. This follows from the block tree of the underlying connected graph.
+Set $h(x)=-x\log_2 x-(1-x)\log_2(1-x)$. A unit visit to the entry sends $u=2^{-a-1}$ and $v=2^{-b-1}$ to the reticulation and earns
+\[
+ g(a,b)=(u+v)h(u/(u+v)).
+\]
+The exit probabilities are $u+v$ and $2^{-2},\ldots,2^{-a-1}$ on the first arm and the analogous list on the second. Each nonempty arm contributes one probability $1/4$ first. Use $(g_*,p)$ as follows:
+\[
+ \begin{array}{c|c|c|c}
+ \text{class}&(a,b)&g_*& p\\\hline
+ \text{all binary level-1}&(0,1)&(3/4)h(2/3)&(3/4,1/4)\\
+ \text{normal binary level-1}&(1,1)&1/2&(1/2,1/4,1/4).
+ \end{array}
+\]
+\begin{theorem}\label{max}
+Write $m=|p|$ and fix $r\ge0$ reticulations. The feasible leaf counts are $n\ge 1+(m-1)r$, allowing the single-vertex tree. For every such $n$, start a queue with mass 1. At each of $r$ steps remove a largest mass $x$, record it, and insert $xp_1,\ldots,xp_m$. If $S_r$ is the sum of the recorded masses then
+\[
+ \max R = g_* S_r.
+\]
+Expanding the selected leaf into the indicated gall and appending any ordinary binary refinements to the final leaves gives a maximizing network. The queue takes $O(r\log(r+1))$ arithmetic/comparison operations and size $O(r+1)$.
+\end{theorem}
+\begin{proof}
+For any gall, $g(a,b)$ is increasing separately in $u,v$, since its derivative in $u$ is $\log_2(1+v/u)>0$, and similarly in $v$. Therefore $g(a,b)\le g_*$. In the first class every exit has mass at most $3/4$, hence $p$ majorizes the sorted exit masses, padded by zeros. In the normal class every exit is at most $1/2$ and all side exits at most $1/4$; the two largest total at most $3/4$, so again $p$ majorizes. The two probabilities of an ordinary fork need no such comparison.
+For a tree of prototype galls, the entropy reward divided by $g_*$ is the sum of probabilities of internal words in a full $m$-ary prefix tree with letter probabilities $p$. Word masses decrease strictly down any path. The largest $r$ word masses can thus be chosen as a prefix-closed set by removing the current largest available mass. This is Tunstall's dictionary algorithm [7]; in particular its value $S_r$ is increasing and dominates the sum attained by every prototype recursion with at most $r$ internal vertices.
+
+Induct on the component tree of an arbitrary input, counting each subtree's reticulations $r_i$. At a fork, its two subnetwork rewards average to at most $g_*S_r$. At a gall, order the values $S_{r_i}$ decreasingly. The rearrangement inequality and the partial-sum majorization give $\sum_i p_i^{\rm actual} S_{r_i}\le \sum_{i=1}^m p_i S_{r_i}$, with missing values set to zero. The right side plus one is attainable with a prototype at the root and at most $r$ total galls because $\sum_i r_i=r-1$. Hence the whole reward is at most $g_* S_r$. The queue construction reaches equality. Every ordinary fork has two exits and every gall has at least $m$ exits, so their component tree has at least $1+(m-1)r$ leaves. Adding ordinary forks at the end of the construction preserves the reward and supplies every larger count.
+\end{proof}
+\begin{corollary}\label{log}
+Let $M=1+(m-1)r$ and $b=\min_i p_i$. Then
+\[
+ \frac{g_*}{\HH(p)}\big(\log_2 M+\log_2 b\big)\ \le\ \max R\ \le\ \frac{g_*}{\HH(p)}\log_2 M .
+\]
+\end{corollary}
+Each expansion increases terminal entropy by $x\HH(p)$; the final entropy is $\HH(p)S_r$. Every final word has mass at least $b$ times the largest final mass, since earlier expanded masses are no smaller. The largest final mass is therefore at most $1/(bM)$. Bound entropy below by minus the logarithm of the largest mass and above by $\log_2 M$.
+
+\begin{thebibliography}{9}\small
+\bibitem{f} M. Fischer et al., \emph{Tree Balance Indices}, \href{https://doi.org/10.1007/978-3-031-39800-1_28}{Ch.~28}, 2023.
+\bibitem{b} F. Bienvenu, G. Cardona and C. Scornavacca, \href{https://doi.org/10.1007/s00285-021-01662-7}{Revisiting Shao and Sokal's $B_2$ index of phylogenetic balance}, J. Math. Biol. (2021).
+\bibitem{g} F. Bienvenu, J.-J. Duchamps, M. Fuchs and T.-C. Yu, \href{https://doi.org/10.1017/apr.2026.10070}{The $B_2$ index of galled trees}, Adv. Appl. Probab. (2026).
+\bibitem{k} L. Kn\"uver, M. Fischer, M. Hellmuth and K. Wicke, \href{https://doi.org/10.1016/j.dam.2024.07.037}{The weighted total cophenetic index}, Discrete Appl. Math. (2024).
+\bibitem{s} M. Fuchs and B. Gittenberger, \href{https://doi.org/10.1007/s00285-025-02205-0}{Sackin indices for labeled and unlabeled classes of galled trees}, J. Math. Biol. (2025).
+\bibitem{rev} B. Corominas-Murtra et al., \href{https://doi.org/10.1088/1367-2630/12/11/113051}{Topological reversibility and causality in feed-forward networks}, New J. Phys. (2010).
+\bibitem{t} M. Drmota et al., \href{https://doi.org/10.1109/ISIT.2006.261984}{Precise asymptotic analysis of the Tunstall code}, ISIT (2006), citing B. Tunstall, \emph{Synthesis of noiseless compression codes}, doctoral thesis (1967).
+\end{thebibliography}
+\end{document}

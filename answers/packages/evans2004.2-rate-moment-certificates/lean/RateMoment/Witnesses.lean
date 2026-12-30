@@ -1,4 +1,8 @@
-import RateMoment.Bounds
+module
+
+public import RateMoment.Bounds
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators
@@ -40,13 +44,13 @@ lemma unit_moment : secondMoment unitLaw = 1 := by
   norm_num [secondMoment, unitLaw, Fin.sum_univ_succ]
 
 lemma unit_correlation (t : ℝ) : correlation unitLaw t = Real.exp (-t) := by
-  simp [correlation, unitLaw, Fin.sum_univ_succ]
+  simp [correlation, unitLaw]
 
 lemma unit_positive : Positive unitLaw := by
   intro i _
   exact zero_lt_one
 
-/-- The extremizer allowing an invariant category: mass 1/M at rate M. -/
+/-- The boundary law has mass 1/M at rate M and the remaining mass at zero. -/
 def spike (M : ℝ) (hM : 1 ≤ M) : RateLaw (Fin 2) where
   weight := ![1 - 1 / M, 1 / M]
   rate := ![0, M]
@@ -54,7 +58,7 @@ def spike (M : ℝ) (hM : 1 ≤ M) : RateLaw (Fin 2) where
     have hMpos : 0 < M := lt_of_lt_of_le zero_lt_one hM
     intro i
     fin_cases i
-    · simp only [Matrix.cons_val_zero]
+    · change 0 ≤ 1 - 1 / M
       apply sub_nonneg.mpr
       exact (div_le_iff₀ hMpos).2 (by simpa using hM)
     · change 0 ≤ 1 / M
@@ -128,12 +132,12 @@ lemma mixture_positive (μ : RateLaw ι) (ν : RateLaw κ) (hμ : Positive μ)
       apply hμ i
       by_contra hn
       have hz : μ.weight i = 0 := le_antisymm (le_of_not_gt hn) (μ.weight_nonneg i)
-      simpa [mixture, hz] using hk
+      simp [mixture, hz] at hk
   | inr j =>
       apply hν j
       by_contra hn
       have hz : ν.weight j = 0 := le_antisymm (le_of_not_gt hn) (ν.weight_nonneg j)
-      simpa [mixture, hz] using hk
+      simp [mixture, hz] at hk
 
 lemma mixture_moment_le (μ : RateLaw ι) (ν : RateLaw κ) {M θ : ℝ}
     (hμ : secondMoment μ ≤ M) (hν : secondMoment ν ≤ M)
@@ -244,7 +248,7 @@ theorem positiveSpike_moment {M a : ℝ} (hM : 1 < M) (ha0 : 0 < a) (ha1 : a < 1
     dsimp [positiveRate]
     field_simp [show 1 - a ≠ 0 by linarith]
   simp only [secondMoment, positiveSpike, Fin.sum_univ_succ, Matrix.cons_val_zero,
-    Matrix.cons_val_one, Fin.sum_univ_zero, add_zero]
+    Fin.sum_univ_zero, add_zero]
   calc
     (1 - positiveWeight M a) * a ^ 2 +
         positiveWeight M a * positiveRate M a ^ 2 =
@@ -261,7 +265,7 @@ lemma positiveSpike_correlation {M a : ℝ} (hM : 1 < M) (ha0 : 0 < a)
     correlation (positiveSpike M a hM ha0 ha1) t = positiveLaplace M a t := by
   simp [correlation, positiveSpike, positiveLaplace, Fin.sum_univ_succ]
 
-lemma positiveLaplace_zero {M : ℝ} (hM : 1 < M) (t : ℝ) :
+lemma positiveLaplace_zero {M : ℝ} (t : ℝ) :
     positiveLaplace M 0 t = upperEnvelope M t := by
   simp [positiveLaplace, positiveWeight, positiveRate, upperEnvelope, mul_comm, div_eq_mul_inv]
 
@@ -292,7 +296,7 @@ theorem positive_approaches_upper {M t c : ℝ} (hM : 1 < M)
   have had : a < δ := lt_of_le_of_lt (min_le_left _ _) (by linarith)
   have hdist : dist a 0 < δ := by simpa [Real.dist_eq, abs_of_pos ha0] using had
   have h := hh hdist
-  rw [Real.dist_eq, positiveLaplace_zero hM t] at h
+  rw [Real.dist_eq, positiveLaplace_zero (M := M) t] at h
   obtain ⟨hlo, _⟩ := abs_lt.mp h
   refine ⟨a, ha0, ha1, ?_⟩
   rw [positiveSpike_correlation]

@@ -85,9 +85,8 @@ def programTournament {β κ : Type} (request : β → β → β → κ) :
         List.casesOn tail₂ (.done xs) (fun c rest =>
           .ask (request a b c) (fun answer => recur (picked answer a b c ++ rest))))))
 
-/-- The executable interface specifies requests rather than assigning costs
-to opaque classification operations. Geometric correctness remains a separate
-contract on `abstractInterface`. -/
+/-- The executable interface specifies every request used by a classification.
+The geometric conditions belong to the contract on `abstractInterface`. -/
 structure QueryInterface (σ β ρ κ : Type) where
   branches : σ → List β
   branches_nodup : ∀ s, (branches s).Nodup

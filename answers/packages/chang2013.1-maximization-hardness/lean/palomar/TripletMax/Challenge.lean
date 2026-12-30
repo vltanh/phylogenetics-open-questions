@@ -1,139 +1,17 @@
-import Mathlib
+module
 
-/-! Concrete binary trees, LCA addresses, rooted triplets, and their scores.
-No theorem declarations or extra axioms occur in this file. -/
+public import TripletMax.SparseDefs
+public import TripletMax.CombDefs
 
--- BEGIN SHARED DEFINITIONS
-namespace TripletMax
+set_option autoImplicit false
 
-inductive Tree where
-  | leaf : ℕ → Tree
-  | fork : Tree → Tree → Tree
-deriving DecidableEq
-
-def leaves : Tree → Finset ℕ
-  | .leaf a => {a}
-  | .fork l r => leaves l ∪ leaves r
-
-def WellFormed : Tree → Prop
-  | .leaf _ => True
-  | .fork l r => WellFormed l ∧ WellFormed r ∧ Disjoint (leaves l) (leaves r)
-
-/-- The LCA is an address in the actual recursive tree. `false` means left.
-Only nonempty subsets of the tree's leaf set are used in the results. -/
-def lca : Tree → Finset ℕ → List Bool
-  | .leaf _, _ => []
-  | .fork l r, A =>
-      if A ⊆ leaves l then false :: lca l A
-      else if A ⊆ leaves r then true :: lca r A
-      else []
-
-inductive Resolution where
-  | ab | ac | bc
-deriving DecidableEq, Fintype
-
-def next : Resolution → Resolution
-  | .ab => .ac | .ac => .bc | .bc => .ab
-
-def prev : Resolution → Resolution
-  | .ab => .bc | .ac => .ab | .bc => .ac
-
-/-- Increasing labels give each unordered taxon triple one representation. -/
-structure Triple where
-  a : ℕ
-  b : ℕ
-  c : ℕ
-  hab : a < b
-  hbc : b < c
-deriving DecidableEq
-
-def Triple.labels (q : Triple) : Finset ℕ := {q.a, q.b, q.c}
-
-def cherry (q : Triple) : Resolution → Finset ℕ
-  | .ab => {q.a, q.b}
-  | .ac => {q.a, q.c}
-  | .bc => {q.b, q.c}
-
-def cherryFirst (q : Triple) : Resolution → ℕ
-  | .ab => q.a | .ac => q.a | .bc => q.b
-
-def cherrySecond (q : Triple) : Resolution → ℕ
-  | .ab => q.b | .ac => q.c | .bc => q.c
-
-def outgroup (q : Triple) : Resolution → ℕ
-  | .ab => q.c | .ac => q.b | .bc => q.a
-
-/-- The induced triplet, computed from actual LCA addresses. -/
-def induced (t : Tree) (q : Triple) : Resolution :=
-  if lca t {q.a, q.b} ≠ lca t q.labels then .ab
-  else if lca t {q.a, q.c} ≠ lca t q.labels then .ac
-  else .bc
-
-/-- LCA-mapping duplication count of the two internal gene-tree vertices.
-The first summand is the cherry vertex; the second is the gene-tree root. -/
-def dup (t : Tree) (q : Triple) (r : Resolution) : ℕ :=
-  (if lca t (cherry q r) = lca t {cherryFirst q r} ∨
-      lca t (cherry q r) = lca t {cherrySecond q r} then 1 else 0) +
-  (if lca t q.labels = lca t (cherry q r) ∨
-      lca t q.labels = lca t {outgroup q r} then 1 else 0)
-
-/-- All five clusters of an actual rooted binary tree on three named leaves. -/
-def tinyClusters (r : Resolution) : Finset (Finset (Fin 3)) :=
-  {{0}, {1}, {2}, {0, 1, 2},
-    match r with | .ab => {0, 1} | .ac => {0, 2} | .bc => {1, 2}}
-
-def tinyRF (r s : Resolution) : ℕ :=
-  ((tinyClusters r \ tinyClusters s) ∪ (tinyClusters s \ tinyClusters r)).card
-
-/-- Unnormalised RF distance after restriction and unary suppression. -/
-def rf (t : Tree) (q : Triple) (r : Resolution) : ℕ :=
-  tinyRF r (induced t q)
-
-structure Query where
-  taxa : Triple
-  resolution : Resolution
-deriving DecidableEq
-
-abbrev Profile := List Query
-
-def complement : Profile → Profile
-  | [] => []
-  | q :: P =>
-      { q with resolution := next q.resolution } ::
-      { q with resolution := prev q.resolution } :: complement P
-
-def usedTaxa : Profile → Finset ℕ
-  | [] => ∅
-  | q :: P => q.taxa.labels ∪ usedTaxa P
-
-def Present (t : Tree) (P : Profile) : Prop :=
-  ∀ q ∈ P, q.taxa.labels ⊆ leaves t
-
-def Feasible (P : Profile) (t : Tree) : Prop :=
-  WellFormed t ∧ leaves t = usedTaxa P
-
-def agreement (t : Tree) : Profile → ℕ
-  | [] => 0
-  | q :: P => (if q.resolution = induced t q.taxa then 1 else 0) + agreement t P
-
-def dupTotal (t : Tree) : Profile → ℕ
-  | [] => 0
-  | q :: P => dup t q.taxa q.resolution + dupTotal t P
-
-def rfTotal (t : Tree) : Profile → ℕ
-  | [] => 0
-  | q :: P => rf t q.taxa q.resolution + rfTotal t P
-
-def LcaTrichotomy (ab ac bc root : List Bool) : Prop :=
-  (ab ≠ root ∧ ac = root ∧ bc = root) ∨
-  (ac ≠ root ∧ ab = root ∧ bc = root) ∨
-  (bc ≠ root ∧ ab = root ∧ ac = root)
-
-end TripletMax
--- END SHARED DEFINITIONS
+@[expose] public section
+noncomputable section
 
 namespace TripletMaxChallenge
 open TripletMax
+open Finset
+open scoped Classical
 
 theorem lca_nontrivial_ne_leaf (t : Tree) (ht : WellFormed t)
     (A : Finset ℕ) (a b : ℕ) (ha : a ∈ A) (hb : b ∈ A)
@@ -147,6 +25,26 @@ theorem lca_trichotomy (t : Tree) (ht : WellFormed t) (a b c : ℕ)
       (lca t {b, c}) (lca t {a, b, c}) := by
   sorry
 
+theorem depth_count {A : Clade} {t : Tree}
+    (ht : WellFormed t) (a : A.Nonempty) :
+    (∑ C ∈ clusters t, if A ⊆ C then 1 else 0) =
+    depth t A + if A ⊆ leaves t then 1 else 0 := by
+  sorry
+
+theorem separated_iff {A B : Clade} {t : Tree}
+    (ht : WellFormed t) (a : A.Nonempty) (ab : A ⊆ B)
+    (sub : B ⊆ leaves t) :
+    lca t A ≠ lca t B ↔ ∃ C ∈ clusters t, A ⊆ C ∧ ¬B ⊆ C := by
+  sorry
+
+theorem reconciliation_identity (c : Goal) (t : Tree) (P : Family)
+    (ht : WellFormed t) (hc : c ≠ .RF) :
+    total c t P + debit c P = utility (dcWeight c) (dupWeight c) t P := by
+  sorry
+
+theorem rf_family (P : Family) (t : Tree) : total .RF t P = sumRF t P := by
+  sorry
+
 theorem dup_eq_mismatch (t : Tree) (q : Triple) (r : Resolution)
     (ht : WellFormed t) (hq : q.labels ⊆ leaves t) :
     dup t q r = if r = induced t q then 0 else 1 := by
@@ -158,6 +56,16 @@ theorem tinyRF_eq (r s : Resolution) : tinyRF r s = if r = s then 0 else 2 := by
 theorem rf_eq_twice_dup (t : Tree) (q : Triple) (r : Resolution)
     (ht : WellFormed t) (hq : q.labels ⊆ leaves t) :
     rf t q r = 2 * dup t q r := by
+  sorry
+
+theorem pruned_triplet (t : Tree) (q : Triple) (ht : WellFormed t)
+    (sub : q.labels ⊆ leaves t) :
+    restriction t q.labels = clusters (gene q (induced t q)) := by
+  sorry
+
+theorem local_table (c : Goal) (q : Triple) (s r : Resolution) :
+    eventCost c (gene q s) (gene q r) =
+      baseCost c + slope c * (if r = s then 0 else 1) := by
   sorry
 
 theorem complement_length (P : Profile) : (complement P).length = 2 * P.length := by
@@ -174,6 +82,10 @@ theorem common_taxon_preserved (P : Profile) (x : ℕ) :
     (∀ q ∈ complement P, x ∈ q.taxa.labels) ↔ ∀ q ∈ P, x ∈ q.taxa.labels := by
   sorry
 
+theorem complement_block_count (P : Profile) (q : Triple) :
+    ((complement P).map Query.taxa).count q = 2 * (P.map Query.taxa).count q := by
+  sorry
+
 theorem complement_dup_score (t : Tree) (P : Profile)
     (ht : WellFormed t) (hP : Present t P) :
     dupTotal t (complement P) = P.length + agreement t P := by
@@ -182,6 +94,17 @@ theorem complement_dup_score (t : Tree) (P : Profile)
 theorem complement_rf_score (t : Tree) (P : Profile)
     (ht : WellFormed t) (hP : Present t P) :
     rfTotal t (complement P) = 2 * (P.length + agreement t P) := by
+  sorry
+
+theorem genes_union (P : Profile) : species (genes P) = usedTaxa P := by
+  sorry
+
+theorem direct_dup (P : Profile) (t : Tree) (h : Feasible P t) :
+    total .D t (genes (complement P)) = P.length + agreement t P := by
+  sorry
+
+theorem minus_score (c : Goal) (P : Profile) (t : Tree) (h : Feasible P t) :
+    minusTotal c t (complement P) = tripThreshold c P.length (agreement t P) := by
   sorry
 
 theorem dup_decision_reduction (P : Profile) (k : ℕ) :
@@ -204,6 +127,12 @@ theorem restricted_rf_decision_reduction (P : Profile) (k : ℕ) (K : Tree → P
     (∃ t, Feasible P t ∧ K t ∧ k ≤ agreement t P) := by
   sorry
 
+theorem minus_decision (c : Goal) (P : Profile) (k : ℕ) (K : Tree → Prop) :
+    (∃ t, Feasible (complement P) t ∧ K t ∧
+      tripThreshold c P.length k ≤ minusTotal c t (complement P)) ↔
+    (∃ t, Feasible P t ∧ K t ∧ k ≤ agreement t P) := by
+  sorry
+
 theorem dup_order_iff (P : Profile) (s t : Tree)
     (hs : Feasible P s) (ht : Feasible P t) :
     dupTotal s (complement P) ≤ dupTotal t (complement P) ↔
@@ -216,10 +145,6 @@ theorem exact_dup_gap (P : Profile) (s t : Tree)
       agreement s P - agreement t P := by
   sorry
 
-theorem complement_block_count (P : Profile) (q : Triple) :
-    ((complement P).map Query.taxa).count q = 2 * (P.map Query.taxa).count q := by
-  sorry
-
 theorem combined_score (t : Tree) (P : Profile) (a b : ℕ) (h : Feasible P t) :
     a * dupTotal t (complement P) + b * rfTotal t (complement P) =
       (a + 2 * b) * (P.length + agreement t P) := by
@@ -230,6 +155,13 @@ theorem combined_order_iff (P : Profile) (s t : Tree) (a b : ℕ)
     a * dupTotal s (complement P) + b * rfTotal s (complement P) ≤
       a * dupTotal t (complement P) + b * rfTotal t (complement P) ↔
       agreement s P ≤ agreement t P := by
+  sorry
+
+theorem mixed_minus (weights : List (Goal × ℕ)) (P : Profile) (t : Tree)
+    (ht : Feasible P t) :
+    (weights.map (fun p => p.2 * minusTotal p.1 t (complement P))).sum =
+      (weights.map (fun p => p.2 * tripThreshold p.1 P.length 0)).sum +
+      (weights.map (fun p => p.2 * slope p.1)).sum * agreement t P := by
   sorry
 
 theorem l_reduction_bounds_general (m C c d : ℕ) (hbound : m ≤ d * C) :
@@ -250,6 +182,202 @@ theorem approximation_transfer (m C c ε : ℚ)
     (hε : 0 ≤ ε) (hthird : m ≤ 3 * C)
     (happrox : (1 - ε) * (m + C) ≤ m + c) :
     (1 - 4 * ε) * C ≤ c := by
+  sorry
+
+theorem minus_scaled (c : Goal) (m C d : ℕ) (h : m ≤ d * C) :
+    tripThreshold c m C ≤ (2 * d * baseCost c + slope c * (d+1)) * C := by
+  sorry
+
+theorem minus_gap (c : Goal) (m C z : ℕ) :
+    tripThreshold c m C - tripThreshold c m z = slope c * (C-z) := by
+  sorry
+
+theorem affine_error (m C c ε d a s : ℚ) (hε : 0 ≤ ε) (ha : 0 ≤ a) (hs : 0 ≤ s)
+    (hbound : m ≤ d * C)
+    (happrox : (1 - ε) * (2*m*a + s*(m+C)) ≤ 2*m*a + s*(m+c)) :
+    (s - (2*d*a + s*(d+1))*ε)*C ≤ s*c := by
+  sorry
+
+theorem cut_identity {t : Tree} {E : Edges}
+    (b : ℕ) (ht : WellFormed t) (h : GraphOn (leaves t) E) :
+    utility 1 b t (pairs E) = 2 * E.length + price (cut E) t := by
+  sorry
+
+theorem input_union {V : Clade} {E : Edges}
+    (g : GraphOn V E) :
+    species (withTaxa (host V E) E) = host V E := by
+  sorry
+
+theorem cut_threshold {V : Clade} {E : Edges}
+    (g : GraphOn V E) (c : Goal) (hc : MainCost c)
+    (k : ℕ) (pos : 0 < k) (cap : k ≤ E.length) :
+    let P := withTaxa (host V E) E
+    (∃ t, On (species P) t ∧ width V E * k ≤ total c t P + debit c P) ↔
+      CutAtLeast V E k := by
+  sorry
+
+theorem complete_coal {t g : Tree} {X : Clade}
+    (ht : On X t) (hg : On X g) :
+    coalescence t g + price (depth t) g = depthSum t := by
+  sorry
+
+theorem branch_bound {t : Tree} {X : Clade} {e : ℕ × ℕ} {z : ℕ}
+    (a : Tagged X e z) (ht : On X t) :
+    duplications t (branchGene X e z) ≤ X.card - 3 + topPair t e ∧
+    coalescence t (branchGene X e z) + depth t {e.1,e.2} ≤ depthSum t := by
+  sorry
+
+theorem branch_equal {t : Tree} {X : Clade} {e : ℕ × ℕ} {z : ℕ}
+    (a : Tagged X e z) (ht : On X t)
+    (h : lca t (leaves (wedge e z)) = []) :
+    duplications t (branchGene X e z) = X.card - 3 + topPair t e ∧
+    coalescence t (branchGene X e z) + depth t {e.1,e.2} = depthSum t := by
+  sorry
+
+theorem pair_bound {t : Tree} {X : Clade}
+    (ht : On X t) (u v : ℕ) (hu : u ∈ X) (hv : v ∈ X) (ne : u ≠ v) :
+    duplications t (pairGene X u v) ≤ X.card - 2 ∧
+    coalescence t (pairGene X u v) + depth t {u,v} ≤ depthSum t := by
+  sorry
+
+theorem pair_equal {t : Tree} {X : Clade}
+    (ht : On X t) (u v : ℕ) (hu : u ∈ X) (hv : v ∈ X) (ne : u ≠ v)
+    (root : depth t {u,v} = 0) :
+    duplications t (pairGene X u v) = X.card - 2 ∧
+    coalescence t (pairGene X u v) = depthSum t := by
+  sorry
+
+theorem duplicate_combs (V : Clade) (E : Edges) (g : GraphOn V E) (non : E ≠ []) :
+    CombFamily (universeOf V E) (dupInput V E) := by
+  sorry
+
+theorem complete_dup_decision (V : Clade) (E : Edges) (g : GraphOn V E)
+    (non : E ≠ []) (k : ℕ) :
+    (∃ t, On (universeOf V E) t ∧
+      E.length * ((universeOf V E).card - 3) + k ≤ total .D t (dupInput V E)) ↔
+      CutAtLeast V E k := by
+  sorry
+
+theorem depth_order {t : Tree}
+    (ht : WellFormed t) :
+    depthSum t ≤ peak (leaves t).card ∧
+    (depthSum t = peak (leaves t).card → ∃ L, OrderModel t L) := by
+  sorry
+
+theorem optimal_comb {t : Tree}
+    (ht : WellFormed t) :
+    depthSum t = peak (leaves t).card ↔ Caterpillar t := by
+  sorry
+
+theorem order_exists {X : Clade} {L : List ℕ}
+    (h : orderOn X L) (non : X.Nonempty) :
+    ∃ t, On X t ∧ depthSum t = peak X.card ∧ OrderModel t L := by
+  sorry
+
+theorem anchored_half (P : Profile) (z : ℕ) (live : z ∈ usedTaxa P)
+    (h : ∀ u ∈ P, z ∈ cherry u.taxa u.resolution) :
+    ∃ t, Feasible P t ∧ Caterpillar t ∧ P.length ≤ 2 * agreement t P := by
+  sorry
+
+theorem require_order {t : Tree} {V : Clade} {z : ℕ} {E : Edges} {x y : ℕ}
+    (s : z ∉ V) (a : x ∈ V) (d : y ∈ V) (neq : x ≠ y)
+    (ht : On (insert z V) t) (g : GraphOn V E) (b k : ℕ)
+    (cap : k ≤ E.length*(insert z V).card)
+    (pass : benchmark E.length (insert z V).card b ≤
+      utility 1 b t (guarded (insert z V) E z x y b) + k) :
+    depthSum t = peak (insert z V).card ∧ ∃ L, orderOn V L ∧ OrderModel t (z::L) := by
+  sorry
+
+theorem fixed_profile {t : Tree} {V : Clade} {z : ℕ} {E : Edges} {L : List ℕ} {x y : ℕ}
+    (s : z ∉ V) (a : x ∈ V) (d : y ∈ V) (g : GraphOn V E)
+    (ht : On (insert z V) t) (m : OrderModel t (z::L))
+    (eq : depthSum t = peak (insert z V).card) (b : ℕ) :
+    utility 1 b t (guarded (insert z V) E z x y b) + sumPosition E L =
+      benchmark E.length (insert z V).card b := by
+  sorry
+
+theorem guarded_combs {V : Clade} {z : ℕ} {E : Edges} {x y : ℕ}
+    (s : z ∉ V) (a : x ∈ V) (d : y ∈ V) (g : GraphOn V E)
+    (b : ℕ) : CombFamily (insert z V) (guarded (insert z V) E z x y b) := by
+  sorry
+
+theorem complete_decision (V : Clade) (E : Edges) (z x y : ℕ)
+    (s : z ∉ V) (a : x ∈ V) (d : y ∈ V) (neq : x ≠ y) (g : GraphOn V E)
+    (c : Goal) (hc : MainCost c) (k : ℕ) (cap : k ≤ E.length*(insert z V).card) :
+    let X := insert z V
+    let b := dupWeight c
+    let P := guarded X E z x y b
+    (∃ t, On X t ∧ benchmark E.length X.card b ≤ total c t P + debit c P + k) ↔
+      EarlyCover V E k := by
+  sorry
+
+theorem comb_decision (V : Clade) (E : Edges) (z x y : ℕ)
+    (s : z ∉ V) (a : x ∈ V) (d : y ∈ V) (neq : x ≠ y) (g : GraphOn V E)
+    (c : Goal) (hc : MainCost c) (k : ℕ) (cap : k ≤ E.length*(insert z V).card) :
+    let X := insert z V
+    let b := dupWeight c
+    let P := guarded X E z x y b
+    (∃ t, On X t ∧ Caterpillar t ∧ benchmark E.length X.card b ≤
+      total c t P + debit c P + k) ↔ EarlyCover V E k := by
+  sorry
+
+theorem full_rf_price (X : Clade) (P : Family) (t : Tree)
+    (ht : On X t) (h : ∀ g ∈ P, On X g) :
+    sumRF t P + 2 * price (freq P) t = 2 * P.length * (X.card - 1) := by
+  sorry
+
+theorem path_partition {w : Price} {H : Finset Clade}
+    (p : Priced w H) (A B : Clade) (ab : A ⊆ B) :
+    ways A B = safe w A B + ∑ C ∈ between H A B, ways A C * safe w C B := by
+  sorry
+
+theorem clear_count {w : Price} {H : Finset Clade} {A B : Clade}
+    (p : Priced w H) (ab : A ⊆ B) :
+    clearRun H A B = safe w A B := by
+  sorry
+
+theorem state_bound (X : Clade) (H : Finset Clade) :
+    (states X H).card ≤ 1 + X.card + H.card + 3 * H.card * H.card := by
+  sorry
+
+theorem costs_exact {w : Price} {H : Finset Clade}
+    (p : Priced w H) (X : Clade) :
+    ExactTable w X H (states X H) (costs w H (states X H) X.card) := by
+  sorry
+
+theorem table_realized {w f : Price} {H V : Finset Clade} {X : Clade}
+    (p : Priced w H) (tab : ExactTable w X H V f)
+    (A : Clade) (key : A ∈ V) (ha : A.Nonempty) (sub : A ⊆ X) :
+    ∃ t, On A t ∧ price w t = f A := by
+  sorry
+
+theorem split_states {w : Price} {H : Finset Clade} {A B C : Clade}
+    (X : Clade) (p : Priced w H)
+    (separate : Disjoint B C) (away : Disjoint A (B ∪ C))
+    (u : w (A ∪ B) ≠ 0) (v : w (A ∪ C) ≠ 0) :
+    A ∪ (B ∪ C) ∈ states X H ∧ A ∈ states X H ∧ B ∪ C ∈ states X H := by
+  sorry
+
+theorem anchor_every {w f : Price} {H : Finset Clade} {X : Clade}
+    (p : Priced w H) (tab : ExactTable w X H (states X H) f)
+    (t : Tree) (ht : WellFormed t) (sub : leaves t ⊆ X) :
+    Anchor w (states X H) f t := by
+  sorry
+
+theorem sparse_minimum {w : Price} {H : Finset Clade}
+    (p : Priced w H) (X : Clade) (h : X.Nonempty) :
+    let F := costs w H (states X H) X.card
+    (∃ t, On X t ∧ price w t = F X) ∧ ∀ t, On X t → F X ≤ price w t := by
+  sorry
+
+theorem maxrf_exact (P : Family) (X : Clade) (h : X.Nonempty) (all : ∀ g ∈ P, On X g) :
+    (∃ t, On X t ∧ sumRF t P = bestRF P X) ∧
+    ∀ t, On X t → sumRF t P ≤ bestRF P X := by
+  sorry
+
+theorem maxrf_threshold (P : Family) (X : Clade) (h : X.Nonempty)
+    (all : ∀ g ∈ P, On X g) (k : ℕ) :
+    k ≤ bestRF P X ↔ ∃ t, On X t ∧ k ≤ sumRF t P := by
   sorry
 
 end TripletMaxChallenge

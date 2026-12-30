@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Independent exact-arithmetic checks; standard library only.
+"""Independent exact-arithmetic checks using the standard library.
 
 Quartets are extracted from graph distances, independently of the rank-order
-predicate used in Lean.  Nothing here certifies Lean elaboration or a kernel run.
+predicate used in Lean.
 """
 
 from fractions import Fraction as F
@@ -174,8 +174,7 @@ def main():
         assert all(normalized[p] == (scores[p] + 48) / t - 48 for p in pairs)
         if t > 7:
             assert all(0 < w / t <= 1 for w in weights.values())
-    counts.update({"switch_matrix_ranks": ranks, "six_taxon_symbolic_NJ_table": symbolic,
-                   "Lean_status": "not compiled; independent computation only"})
+    counts.update({"switch_matrix_ranks": ranks, "six_taxon_symbolic_NJ_table": symbolic})
     print(json.dumps(counts, indent=2))
 
 

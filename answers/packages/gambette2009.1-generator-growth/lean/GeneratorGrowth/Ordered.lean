@@ -1,6 +1,9 @@
-import GeneratorGrowth.Graphs
-import GeneratorGrowth.FiniteCounting
+module
 
+public import GeneratorGrowth.Graphs
+public import GeneratorGrowth.FiniteCounting
+
+@[expose] public section
 noncomputable section
 
 namespace GeneratorGrowth
@@ -8,6 +11,7 @@ attribute [local instance] Classical.propDecidable
 open Finset
 variable {V W : Type*} [Fintype V] [Fintype W] [DecidableEq V] [DecidableEq W]
 
+omit [Fintype V] in
 theorem forget_value (O : OrderedRaw V) (u v : V) :
     (forget O u v).val =
       (if O u 0 = some v then 1 else 0) + (if O u 1 = some v then 1 else 0) := by
@@ -16,6 +20,7 @@ theorem forget_value (O : OrderedRaw V) (u v : V) :
   exact (Finset.natCast_card_filter (R := ℕ) (fun j : Fin 2 => O u j = some v) univ).trans
     (Fin.sum_univ_two _)
 
+omit [Fintype V] in
 theorem forget_edge (O : OrderedRaw V) (u v : V) :
     Edge (forget O) u v ↔ ∃ j, O u j = some v := by
   classical
@@ -35,7 +40,7 @@ theorem forget_outdegree (O : OrderedRaw V) (u : V) :
   classical
   unfold outdegree
   simp only [forget_value, sum_add_distrib]
-  cases h0 : O u 0 <;> cases h1 : O u 1 <;> simp [h0, h1, eq_comm]
+  cases O u 0 <;> cases O u 1 <;> simp [eq_comm]
 
 theorem typed_degrees {t : V → Kind} {O : OrderedRaw V} (h : Typed t O) (v : V) :
     indegree (forget O) v = (t v).input ∧
@@ -64,7 +69,7 @@ theorem two_slot_row (f : V → ℕ) (hf : (∑ v, f v) ≤ 2) :
       by_cases hv : v = p
       · subst v
         simp [hp]
-      · simp [hrest v hv, hv, Ne.symm hv]
+      · simp [hrest v hv, Ne.symm hv]
     · have htwo : ∑ v, f v = 2 := by omega
       obtain ⟨p, hp⟩ := positive_sum_witness f (by omega)
       let f' : V → ℕ := fun v => f v - if v = p then 1 else 0
@@ -78,7 +83,7 @@ theorem two_slot_row (f : V → ℕ) (hf : (∑ v, f v) ≤ 2) :
             omega
           · simp [f', hv]
         have he := congrArg (fun F : V → ℕ => ∑ v, F v) (funext hpoint)
-        simp only [sum_add_distrib, sum_ite_eq', mem_univ, if_true] at he
+        simp only [sum_add_distrib, sum_ite_eq', mem_univ, ite_true] at he
         omega
       obtain ⟨q, hq, hrest⟩ := sum_one_support f' hsum
       refine ⟨some p, some q, by simp, ?_⟩
@@ -93,8 +98,8 @@ theorem two_slot_row (f : V → ℕ) (hf : (∑ v, f v) ≤ 2) :
         change f p - (if p = p then 1 else 0) = _ at htail
         simp only [eq_self, ite_true] at htail
         omega
-      · simp only [Option.some.injEq, if_neg (Ne.symm hv), zero_add]
-        simpa only [f', if_neg hv, Nat.sub_zero] using htail
+      · simp only [Option.some.injEq, ite_eq_right (Ne.symm hv), zero_add]
+        simpa only [f', ite_eq_right hv, Nat.sub_zero] using htail
 
 /-- Every source multigraph is the forgetful image of a typed ordered-outgoing graph. -/
 theorem source_ordering {k : ℕ} {G : Raw V} (hG : SourceGood k G) :
@@ -128,6 +133,7 @@ theorem source_ordering {k : ℕ} {G : Raw V} (hG : SourceGood k G) :
       simp [O, hk, ha, hb, Kind.output] at hdeg hpre ⊢
   refine ⟨⟨(vertexKind G, O), ht, by simpa only [hO] using hG⟩, hO⟩
 
+omit [Fintype V] [Fintype W] in
 theorem ordered_iso_forget {P : (V → Kind) × OrderedRaw V}
     {Q : (W → Kind) × OrderedRaw W} (e : V ≃ W)
     (ho : ∀ v j, (P.2 v j).map e = Q.2 (e v) j) :
@@ -141,9 +147,8 @@ theorem ordered_iso_forget {P : (V → Kind) × OrderedRaw V}
   apply Finset.ext
   intro j
   simp only [mem_filter, mem_univ, true_and]
-  change (P.2 u j = some v) ↔ (Q.2 (e u) j = some (e v))
   rw [← ho u j]
-  cases h : P.2 u j <;> simp [h, e.injective.eq_iff]
+  cases P.2 u j <;> simp [e.injective.eq_iff]
 
 /-- A rooted ordered-outgoing multigraph is rigid, including when arcs are parallel. -/
 theorem ordered_rigidity {k : ℕ} {P : Ordered V k} (e : Equiv.Perm V)

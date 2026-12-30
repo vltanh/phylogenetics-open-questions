@@ -1,5 +1,21 @@
 module
-public import Mathlib
+public import Mathlib.Computability.Partrec
+public import Mathlib.Data.Finset.Powerset
+public import Mathlib.Data.Finset.Prod
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Data.Nat.Digits.Defs
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Data.Fintype.Powerset
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Logic.Relation
+
+set_option autoImplicit false
+
 @[expose] public noncomputable section
 
 namespace CoupledClusters
@@ -41,7 +57,6 @@ def relTriples (A : Finset Arc) (Y : Finset ℕ) : Finset Triple := by
 
 def switching (N : Graph) (A : Finset Arc) : Prop :=
   A ⊆ N.arcs ∧ ∀ v ∈ N.vertices, v ≠ N.root → (pre A v).card = 1
-
 
 abbrev Row := Finset (Finset ℕ)
 structure Profile where
@@ -132,7 +147,6 @@ def WidthAtMost (verts : Finset V) (arcs : Finset Arc) (k : ℕ) : Prop :=
     (∀ e ∈ arcs, ∃ i < B.count, e.1 ∈ B.bag i ∧ e.2 ∈ B.bag i) ∧
     ∀ i < B.count, ∀ j < i, B.bag i ∩ B.bag j ⊆ B.bag (B.parent i)
 
-
 structure Host where
   trees : List Graph
   mark : Finset ℕ → ℕ × V
@@ -164,7 +178,7 @@ def width (P : Profile) (H : Host) : ℕ := by
   classical
   exact if h : ∃ w, WidthAtMost (hostVertices P H) (hostEdges P H) w then Nat.find h else 0
 
-/-- Binary, length-delimited, independent of numeric label magnitude. -/
+/-- Binary digits prefixed by their length in unary. -/
 def encNat (n : ℕ) : List Bool :=
   let ds := Nat.toDigits 2 n
   List.replicate ds.length true ++ [false] ++ ds.map (· == '1')
@@ -223,7 +237,6 @@ def FindsIn (M : Machine) (P : Profile) (k time : ℕ) : Prop :=
 def FPTBuild (parameter : Profile → ℕ → ℕ) : Prop :=
   ∃ (M : Machine) (f : ℕ → ℕ) (c : ℕ), FiniteControl M ∧ Computable f ∧
   ∀ P k, good P → FindsIn M P k (f (parameter P k) * ((encode P k).length+1)^c)
-
 
 def FPTOn (eligible : Profile → ℕ → Prop) : Prop :=
   ∃ (M : Machine) (f : ℕ → ℕ) (c : ℕ), FiniteControl M ∧ Computable f ∧

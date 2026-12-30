@@ -1,21 +1,25 @@
-import SoftCluster.Exchange
-import SoftCluster.QuotientDefs
+module
 
-/-! Literal contraction of a minimal cluster to one taxon. All bridges are
-proved on finite sets; there is no assumed graph-to-event representation.
-Source-reviewed proof draft only: compilation is not claimed. -/
+public import SoftCluster.Exchange
+public import SoftCluster.QuotientDefs
+
+@[expose] public section
+
 noncomputable section
 namespace SoftCluster
 variable {α : Type*} [DecidableEq α] [Fintype α]
 
+omit [Fintype α] in
 @[simp] theorem collapse_eq_none (A : Finset α) (x : α) :
     collapse A x = none ↔ x ∈ A := by
   by_cases hx : x ∈ A <;> simp [collapse, hx]
 
+omit [Fintype α] in
 @[simp] theorem collapse_outside (A : Finset α) (x : {x : α // x ∉ A}) :
     collapse A x.val = some x := by
   simp [collapse, x.property]
 
+omit [Fintype α] in
 theorem collapse_equal {A : Finset α} {x y : α}
     (h : collapse A x = collapse A y) :
     (x ∈ A ∧ y ∈ A) ∨ x = y := by
@@ -32,6 +36,7 @@ theorem collapse_equal {A : Finset α} {x y : α}
         Option.some.inj (by simpa [collapse, hx, hy] using h)
       exact congrArg Subtype.val hs
 
+omit [Fintype α] in
 theorem collapse_surjective (A : Finset α) (hA : A.Nonempty) :
     Function.Surjective (collapse A) := by
   intro q
@@ -45,6 +50,7 @@ theorem collapse_surjective (A : Finset α) (hA : A.Nonempty) :
     x ∈ pull A B ↔ collapse A x ∈ B := by
   simp [pull]
 
+omit [Fintype α] in
 @[simp] theorem push_singleton (A : Finset α) (x : α) :
     push A {x} = {collapse A x} := by
   simp [push]
@@ -55,6 +61,7 @@ theorem collapse_surjective (A : Finset α) (hA : A.Nonempty) :
 @[simp] theorem pull_none (A : Finset α) : pull A {none} = A := by
   ext x; simp
 
+omit [Fintype α] in
 theorem push_nonempty (A : Finset α) {C : Finset α} (hC : C.Nonempty) :
     (push A C).Nonempty := by
   obtain ⟨x, hx⟩ := hC
@@ -115,6 +122,7 @@ theorem pull_push_of_saturated (A C : Finset α) (hs : Saturated A C) :
   · intro hx
     exact (mem_pull A (push A C) x).mpr (Finset.mem_image.mpr ⟨x, hx, rfl⟩)
 
+omit [Fintype α] in
 theorem push_of_subset_block (A C : Finset α) (hsub : C ⊆ A)
     (hC : C.Nonempty) : push A C = {none} := by
   ext q
@@ -222,6 +230,7 @@ theorem stable_quotient_iff (F : Finset (Finset α)) (A : Finset α)
     obtain ⟨C, hC, rfl⟩ := Finset.mem_image.mp hD
     exact (compatible_push_pull A hA B C (hstable C hC)).mpr (h C hC)
 
+omit [DecidableEq α] [Fintype α] in
 theorem compatible_block_classification {A C : Finset α} (h : Compatible A C) :
     C ⊆ A ∨ Saturated A C := by
   rcases h with h | h | h
@@ -234,7 +243,7 @@ theorem project_admissible (F H : Finset (Finset α)) (hH : Admissible F H)
     Admissible (quotientFamily A F) (projectHierarchy A H) := by
   have hn : ∀ C ∈ H, C.Nonempty := by
     intro C hC
-    exact Finset.nonempty_iff_ne_empty.mpr (by
+    exact Finset.ne_empty_iff_nonempty.mp (by
       intro he; exact hH.2.1 (he ▸ hC))
   have hc : ∀ C ∈ H, C ⊆ A ∨ Saturated A C := by
     intro C hC
@@ -264,7 +273,7 @@ theorem project_admissible (F H : Finset (Finset α)) (hH : Admissible F H)
     obtain ⟨C, hC, hce⟩ := Finset.mem_image.mp he
     have hp := push_nonempty A (hn C hC)
     rw [hce] at hp
-    simpa using hp
+    simp at hp
   · intro B hB
     obtain ⟨C, hC, rfl⟩ := Finset.mem_image.mp hB
     rcases hc C hC with hsub | hsat
@@ -295,7 +304,7 @@ theorem contracted_input_hierarchy (H : Finset (Finset α)) (hH : FullHierarchy 
         · exact hH.1 B hB C hC
     · intro he
       rcases Finset.mem_insert.mp he with he | he
-      · exact (Finset.nonempty_iff_ne_empty.mp hA) he.symm
+      · exact (Finset.ne_empty_iff_nonempty.mpr hA) he.symm
       · exact hempty he
     · intro B hB
       rcases Finset.mem_insert.mp hB with rfl | hB
@@ -322,7 +331,7 @@ theorem lift_admissible_core (F : Finset (Finset α)) (A : Finset α)
     Admissible F (liftHierarchy A H) ∧ A ∈ liftHierarchy A H := by
   have hn : ∀ B ∈ H, B.Nonempty := by
     intro B hB
-    exact Finset.nonempty_iff_ne_empty.mpr (by
+    exact Finset.ne_empty_iff_nonempty.mp (by
       intro he; exact hH.2.1 (he ▸ hB))
   constructor
   · refine ⟨⟨?_, ?_, ?_⟩, ?_, ?_⟩
@@ -352,9 +361,9 @@ theorem lift_admissible_core (F : Finset (Finset α)) (A : Finset α)
       · obtain ⟨B, hB, hbe⟩ := Finset.mem_image.mp he
         have hp := pull_nonempty A hA (hn B hB)
         rw [hbe] at hp
-        simpa using hp
+        simp at hp
       · obtain ⟨x, _, hxe⟩ := Finset.mem_image.mp he
-        simpa using hxe
+        simp at hxe
     · intro C hC
       rcases Finset.mem_union.mp hC with hC | hC
       · obtain ⟨B, hB, rfl⟩ := Finset.mem_image.mp hC
@@ -412,7 +421,7 @@ theorem lift_project_eq (F H : Finset (Finset α)) (hH : Admissible F H)
     liftHierarchy A (projectHierarchy A H) = H := by
   have hn : ∀ C ∈ H, C.Nonempty := by
     intro C hC
-    exact Finset.nonempty_iff_ne_empty.mpr (by
+    exact Finset.ne_empty_iff_nonempty.mp (by
       intro he; exact hH.2.1 (he ▸ hC))
   have hc : ∀ C ∈ H, C ⊆ A ∨ Saturated A C := by
     intro C hC

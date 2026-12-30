@@ -1,5 +1,8 @@
-import TransversalSTAR.Defs
+module
 
+public import TransversalSTAR.Defs
+
+@[expose] public section
 namespace TransversalSTAR
 
 open scoped BigOperators
@@ -45,6 +48,7 @@ theorem joint_mass (q : σ → α → ℝ) (hq : ∀ s, ∑ a, q s a = 1) :
   classical
   simpa [hq] using product_expectation q (fun _ _ => 1)
 
+omit [DecidableEq σ] [Fintype α] in
 theorem joint_nonneg (q : σ → α → ℝ) (hq : ∀ s a, 0 ≤ q s a) (u : σ → α) :
     0 ≤ jointWeight q u := by
   exact Finset.prod_nonneg (fun s _ => hq s (u s))
@@ -113,6 +117,7 @@ theorem risk_domination (p : Ω → ℝ) (q : Ω → U → ℝ) (f : Ω → U �
     exact mul_nonneg (hq0 ω u) (sq_nonneg _)
   linarith
 
+omit [Fintype Ω] in
 theorem conditional_mean_contrast (q : Ω → U → ℝ) (X : Ω → U → K → ℝ)
     (c : K → ℝ) (ω : Ω) :
     conditionalMean q (contrast c X) ω =
@@ -159,11 +164,10 @@ theorem pushforward_expectation (p : Ω → ℝ) (q : Ω → U → ℝ)
   rw [Finset.sum_comm]
   apply Finset.sum_congr rfl
   intro u _
-  simp [ind, mul_assoc, ← Finset.mul_sum]
+  simp [ind]
 
 /--
-The hypothesis is the full induced-tree law, not the desired equality of moments.
-For MSC data it is supplied by the published sampling-consistency property.
+The full induced-tree law determines the expectation of any statistic.
 -/
 theorem mean_from_common_restriction_law (p : Ω → ℝ) (q : Ω → U → ℝ)
     (r : Ω → U → τ) (P : τ → ℝ) (hP : pushforward p q r = P) (f : τ → ℝ) :

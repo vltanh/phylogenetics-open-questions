@@ -1,12 +1,8 @@
-#!/usr/bin/env python3
-"""Independent finite audit of the literal one-letter alignment reduction.
+"""Exhaustive tests for the supplied-metric family with six leaves."""
 
-Written during integration, independently of the Lean construction.
-Finite tests are supporting evidence; Lean compilation is not performed.
-"""
-from itertools import combinations, product
-from collections import deque
 import json
+from collections import deque
+from itertools import combinations, product
 
 
 def partitions(items, size):
@@ -29,7 +25,7 @@ def set_partitions(items):
     for blocks in set_partitions(rest):
         yield ((first,),) + blocks
         for index in range(len(blocks)):
-            yield blocks[:index] + ((first,) + blocks[index],) + blocks[index + 1:]
+            yield blocks[:index] + ((first,) + blocks[index],) + blocks[index + 1 :]
 
 
 def star_audit():
@@ -43,9 +39,11 @@ def star_audit():
     for center in range(n + 1):
         for blocks in partitions(tuple(x for x in range(n + 1) if x != center), r):
             weighted_edges = [(center, x, 2 * lam) for x in range(n + 1) if x != center]
-            weighted_edges += [(x, y, 2) for block in blocks for x, y in combinations(block, 2)]
+            weighted_edges += [
+                (x, y, 2) for block in blocks for x, y in combinations(block, 2)
+            ]
             # Compute each communication weight from the actual guide graph.
-            # Its shortest paths are unique; count every unordered pair once.
+            # Its shortest paths are unique. Count every unordered pair once.
             adjacency = [set() for _ in range(n + 1)]
             usage = {}
             for x, y, _ in weighted_edges:
@@ -74,18 +72,30 @@ def star_audit():
                     shortest_path_checks += 1
             for x, y, weight in weighted_edges:
                 assert 2 * usage[tuple(sorted((x, y)))] == weight
-            base = sum(w * (d if hub in (x, y) else d + 1) for x, y, w in weighted_edges)
-            spoke_mask = sum(edge_bit[tuple(sorted((x, y)))] for x, y, w in weighted_edges
-                             if hub not in (x, y) and w == 2 * lam)
-            inner_mask = sum(edge_bit[tuple(sorted((x, y)))] for x, y, w in weighted_edges
-                             if hub not in (x, y) and w == 2)
+            base = sum(
+                w * (d if hub in (x, y) else d + 1) for x, y, w in weighted_edges
+            )
+            spoke_mask = sum(
+                edge_bit[tuple(sorted((x, y)))]
+                for x, y, w in weighted_edges
+                if hub not in (x, y) and w == 2 * lam
+            )
+            inner_mask = sum(
+                edge_bit[tuple(sorted((x, y)))]
+                for x, y, w in weighted_edges
+                if hub not in (x, y) and w == 2
+            )
             guides.append((center, weighted_edges, base, spoke_mask, inner_mask))
     guide_count = 0
     for graph in range(1 << len(edges)):
         hub_costs, other_costs = [], []
         factor = False
         for center, weighted, base, spokes, inside in guides:
-            score = base + 2 * lam * (spokes & ~graph).bit_count() + 2 * (inside & ~graph).bit_count()
+            score = (
+                base
+                + 2 * lam * (spokes & ~graph).bit_count()
+                + 2 * (inside & ~graph).bit_count()
+            )
             if center == hub:
                 hub_costs.append(score)
                 assert score == baseline + 2 * (inside & ~graph).bit_count()
@@ -102,12 +112,14 @@ def star_audit():
     samples = (0, (1 << len(edges)) - 1, 0b010101010101010, 0b110001101011001)
     for graph in samples:
         for gap_cost in (2, 3, 11, 503):
-            def distance(x, y):
+
+            def distance(x, y, gap_cost=gap_cost, graph=graph):
                 if x == y:
                     return 0
                 if x in (None, hub) or y in (None, hub):
                     return gap_cost
                 return gap_cost + 1 + int(not (graph & edge_bit[tuple(sorted((x, y)))]))
+
             symbols = (None,) + tuple(range(n + 1))
             for x, y, z in product(symbols, repeat=3):
                 assert distance(x, z) <= distance(x, y) + distance(y, z)
@@ -115,24 +127,38 @@ def star_audit():
             if gap_cost not in (2, d):
                 continue
             for blocks in set_partitions(tuple(range(n + 1))):
-                columns = [{x: (x if x in block else None) for x in range(n + 1)} for block in blocks]
-                pair_score = {(x, y): sum(distance(column[x], column[y]) for column in columns)
-                              for x in range(n + 1) for y in range(n + 1)}
+                columns = [
+                    {x: (x if x in block else None) for x in range(n + 1)}
+                    for block in blocks
+                ]
+                pair_score = {
+                    (x, y): sum(distance(column[x], column[y]) for column in columns)
+                    for x in range(n + 1)
+                    for y in range(n + 1)
+                }
                 for center, weighted, base, spokes, inside in guides:
                     score = sum(w * pair_score[x, y] for x, y, w in weighted)
                     canonical = sum(w * distance(x, y) for x, y, w in weighted)
                     assert score >= canonical
                     shifted_base = base + (gap_cost - d) * (2 * lam * n + n * (r - 1))
-                    assert canonical == shifted_base + 2 * lam * (spokes & ~graph).bit_count() + 2 * (inside & ~graph).bit_count()
+                    assert (
+                        canonical
+                        == shifted_base
+                        + 2 * lam * (spokes & ~graph).bit_count()
+                        + 2 * (inside & ~graph).bit_count()
+                    )
                     literal_alignment_count += 1
-    return {"graphs": 1 << len(edges), "guide_comparisons": guide_count,
-            "literal_alignment_guide_pairs": literal_alignment_count,
-            "metric_triangle_checks": metric_count,
-            "guide_shortest_paths": shortest_path_checks,
-            "graph_audit_D": d, "column_audit_D": [2, 3],
-            "metric_audit_D": [2, 3, 11, 503]}
-
+    return {
+        "graphs": 1 << len(edges),
+        "guide_comparisons": guide_count,
+        "literal_alignment_guide_pairs": literal_alignment_count,
+        "metric_triangle_checks": metric_count,
+        "guide_shortest_paths": shortest_path_checks,
+        "graph_audit_D": d,
+        "column_audit_D": [2, 3],
+        "metric_audit_D": [2, 3, 11, 503],
+    }
 
 
 if __name__ == "__main__":
-    print(json.dumps({"status": "passed", **star_audit(), "Lean_compilation": "not run"}, indent=2))
+    print(json.dumps({"status": "passed", **star_audit()}, indent=2))

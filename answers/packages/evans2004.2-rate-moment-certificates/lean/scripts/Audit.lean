@@ -1,89 +1,168 @@
-import Lean.Elab.Command
-import Lean.DocString
-import RateMoment.Defs
-import RateMoment.Bounds
-import RateMoment.Witnesses
-import RateMoment.Main
-import RateMoment.Solution
+module
+
+public meta import Lean.Elab.Command
+public meta import Lean.DocString
+import all RateMoment.Adjustment
+import all RateMoment.AllStatistics
+import all RateMoment.Bounds
+import all RateMoment.Defs
+import all RateMoment.Discontinuity
+import all RateMoment.EdgeClasses
+import all RateMoment.Embed
+import all RateMoment.Features
+import all RateMoment.Grid
+import all RateMoment.GridDefs
+import all RateMoment.InverseLevel
+import all RateMoment.LawDefs
+import all RateMoment.Laws
+import all RateMoment.Level
+import all RateMoment.Local
+import all RateMoment.Main
+import all RateMoment.Masks
+import all RateMoment.Mixtures
+import all RateMoment.Padding
+import all RateMoment.PointMass
+import all RateMoment.ProbePair
+import all RateMoment.Residual
+import all RateMoment.Separation
+import all RateMoment.Sharp
+import all RateMoment.Smoothing
+import all RateMoment.StatisticDefs
+import all RateMoment.Statistics
+import all RateMoment.TransformPair
+import all RateMoment.Tripod
+import all RateMoment.TripodDefs
+import all RateMoment.Witnesses
+import all RateMoment.Solution
 
 /-!
 # Axiom and dependency audit
 
-Run with `lake env lean scripts/Audit.lean` after `lake build`.
-
-For every numbered result of the paper, this prints the axioms it depends on and the results from
-prior work (`External/`) that it uses, whether proved there or, in a conditional formalization,
-assumed as hypotheses of its statement. It then checks every declaration of the library and the
-theorems that Palomar's comparator checks. The run fails if any of them depends on an axiom other
-than Lean's standard `propext`, `Classical.choice` and `Quot.sound` (a `sorry` shows up as the
-axiom `sorryAx`). Its table of results is the source of the report's dependency table.
-
-It also writes the *route* of every numbered result to `.lake/route_deps.tsv`: the other
-numbered results that its proof uses, found by following the proof through the library's helper
-lemmas and stopping at numbered results, together with the TeX label that the result's docstring
-names in backticks. `route_check.py` (in the skill's `scripts/`) compares these routes with the
-results that the paper's proofs cite.
-
-The unmodularized library modules are imported directly, including the Solution.
-The Challenge is excluded because its intentional placeholders are separate from the proof library.
-The traversal caches the set of library constants to limit environment lookups.
+Each library module and the Solution are imported with proof bodies visible.
+The audit follows the constants used by every declaration, checks the standard
+axiom list and records target dependencies in `.lake/route_deps.tsv`.
 -/
 
 open Lean Elab Command
 
 namespace Audit
 
-/-- The results from prior work, with a short label: the theorems proved in `External/` or, when
-general, in `Basic/`, and, in a conditional formalization, the propositions assumed as hypotheses.
-The traversal stops at them. -/
-def externalResults : List (String × Name) :=
+meta def externalResults : List (String × Name) :=
   []
 
 /-- The numbered results of the paper, in the order of the paper. -/
-def paperResults : List (String × Name) :=
-  [("correlation_upper", ``RateMoment.correlation_upper),
+meta def paperResults : List (String × Name) :=
+  [("tripod_iff", ``RateMoment.tripod_iff),
+   ("law_tripod_iff", ``RateMoment.law_tripod_iff),
+   ("clock_comparison", ``RateMoment.clock_comparison),
+   ("law_clock_comparison", ``RateMoment.law_clock_comparison),
+   ("signed_moment", ``RateMoment.signed_moment),
+   ("response_off", ``RateMoment.response_off),
+   ("response_nonzero", ``RateMoment.response_nonzero),
+   ("transform_neighborhood", ``RateMoment.transform_neighborhood),
+   ("tripod_neighborhood", ``RateMoment.tripod_neighborhood),
+   ("identified_iff", ``RateMoment.identified_iff),
+   ("identified_capped_iff", ``RateMoment.identified_capped_iff),
+   ("identified_laws_iff", ``RateMoment.identified_laws_iff),
+   ("laplace_feature_iff", ``RateMoment.laplace_feature_iff),
+   ("correlation_lower", ``RateMoment.correlation_lower),
+   ("slope_lower", ``RateMoment.slope_lower),
+   ("correlation_upper", ``RateMoment.correlation_upper),
    ("correlation_upper_strict", ``RateMoment.correlation_upper_strict),
+   ("strict_lower", ``RateMoment.strict_lower),
+   ("clock_identified_iff", ``RateMoment.clock_identified_iff),
+   ("law_clock_iff", ``RateMoment.law_clock_iff),
+   ("cap_one_dirac", ``RateMoment.cap_one_dirac),
+   ("point_mass_iff", ``RateMoment.point_mass_iff),
+   ("point_mass_recovery", ``RateMoment.point_mass_recovery),
+   ("edge_identified_iff", ``RateMoment.edge_identified_iff),
+   ("separating_pair", ``RateMoment.separating_pair),
+   ("bridge_pair", ``RateMoment.bridge_pair),
+   ("smoothed_identification", ``RateMoment.smoothed_identification),
+   ("statistic_identified_iff", ``RateMoment.statistic_identified_iff),
+   ("constant_rate_identified", ``RateMoment.constant_rate_identified),
+   ("constant_rate_witness", ``RateMoment.constant_rate_witness),
+   ("constant_rate_discontinuous", ``RateMoment.constant_rate_discontinuous),
+   ("strict_transform_pair", ``RateMoment.strict_transform_pair),
+   ("realize_transform_pair", ``RateMoment.realize_transform_pair),
+   ("arbitrary_statistic_iff", ``RateMoment.arbitrary_statistic_iff),
    ("attainable_iff", ``RateMoment.attainable_iff),
    ("positive_attainable_iff", ``RateMoment.positive_attainable_iff),
    ("moment_one_iff", ``RateMoment.moment_one_iff),
-   ("length_region_iff", ``RateMoment.length_region_iff),
-   ("noisy_attainable_iff", ``RateMoment.noisy_attainable_iff),
    ("attainable_mono", ``RateMoment.attainable_mono),
+   ("exact_second_iff", ``RateMoment.exact_second_iff),
+   ("two_rates", ``RateMoment.two_rates),
+   ("inverse_level_interval", ``RateMoment.inverse_level_interval),
+   ("length_region_iff", ``RateMoment.length_region_iff),
+   ("positive_length_iff", ``RateMoment.positive_length_iff),
+   ("noisy_attainable_iff", ``RateMoment.noisy_attainable_iff),
    ("inverse_error_bound", ``RateMoment.inverse_error_bound),
    ("optimal_local_condition", ``RateMoment.optimal_local_condition),
    ("inverse_error_with_law_mismatch", ``RateMoment.inverse_error_with_law_mismatch),
    ("binary_contrast_valid", ``RateMoment.binary_contrast_valid),
-   ("arbitrarily_close_readouts", ``RateMoment.arbitrarily_close_readouts)]
+   ("arbitrarily_close_readouts", ``RateMoment.arbitrarily_close_readouts),
+   ("positive_close_readouts", ``RateMoment.positive_close_readouts)]
 
-/-- The theorems that Palomar's comparator checks (`theorem_names` of
-`palomar/PaperName/comparator.json`), as the Solution restates them. -/
-def solutionResults : List Name :=
-  [``RateMomentChallenge.correlation_upper,
+meta def solutionResults : List Name :=
+  [``RateMomentChallenge.tripod_iff,
+   ``RateMomentChallenge.law_tripod_iff,
+   ``RateMomentChallenge.clock_comparison,
+   ``RateMomentChallenge.law_clock_comparison,
+   ``RateMomentChallenge.signed_moment,
+   ``RateMomentChallenge.response_off,
+   ``RateMomentChallenge.response_nonzero,
+   ``RateMomentChallenge.transform_neighborhood,
+   ``RateMomentChallenge.tripod_neighborhood,
+   ``RateMomentChallenge.identified_iff,
+   ``RateMomentChallenge.identified_capped_iff,
+   ``RateMomentChallenge.identified_laws_iff,
+   ``RateMomentChallenge.laplace_feature_iff,
+   ``RateMomentChallenge.correlation_lower,
+   ``RateMomentChallenge.slope_lower,
+   ``RateMomentChallenge.correlation_upper,
    ``RateMomentChallenge.correlation_upper_strict,
+   ``RateMomentChallenge.strict_lower,
+   ``RateMomentChallenge.clock_identified_iff,
+   ``RateMomentChallenge.law_clock_iff,
+   ``RateMomentChallenge.cap_one_dirac,
+   ``RateMomentChallenge.point_mass_iff,
+   ``RateMomentChallenge.point_mass_recovery,
+   ``RateMomentChallenge.edge_identified_iff,
+   ``RateMomentChallenge.separating_pair,
+   ``RateMomentChallenge.bridge_pair,
+   ``RateMomentChallenge.smoothed_identification,
+   ``RateMomentChallenge.statistic_identified_iff,
+   ``RateMomentChallenge.constant_rate_identified,
+   ``RateMomentChallenge.constant_rate_witness,
+   ``RateMomentChallenge.constant_rate_discontinuous,
+   ``RateMomentChallenge.strict_transform_pair,
+   ``RateMomentChallenge.realize_transform_pair,
+   ``RateMomentChallenge.arbitrary_statistic_iff,
    ``RateMomentChallenge.attainable_iff,
    ``RateMomentChallenge.positive_attainable_iff,
    ``RateMomentChallenge.moment_one_iff,
-   ``RateMomentChallenge.length_region_iff,
-   ``RateMomentChallenge.noisy_attainable_iff,
    ``RateMomentChallenge.attainable_mono,
+   ``RateMomentChallenge.exact_second_iff,
+   ``RateMomentChallenge.two_rates,
+   ``RateMomentChallenge.inverse_level_interval,
+   ``RateMomentChallenge.length_region_iff,
+   ``RateMomentChallenge.positive_length_iff,
+   ``RateMomentChallenge.noisy_attainable_iff,
    ``RateMomentChallenge.inverse_error_bound,
    ``RateMomentChallenge.optimal_local_condition,
    ``RateMomentChallenge.inverse_error_with_law_mismatch,
    ``RateMomentChallenge.binary_contrast_valid,
-   ``RateMomentChallenge.arbitrarily_close_readouts]
+   ``RateMomentChallenge.arbitrarily_close_readouts,
+   ``RateMomentChallenge.positive_close_readouts]
 
 /-- Lean's standard axioms. -/
-def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
+meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
 
-/-- Whether `m` is a module of the libraries: under the root `PaperName` (`Basic/`, `External/`,
-the paper's library and the Solution), but not the Challenge. With several papers, under the root
-`ProjectName` or a paper's Solution:
-`` (`ProjectName).isPrefixOf m || [`PaperA.Solution, `PaperB.Solution].contains m ``. -/
-def isLibraryModule (m : Name) : Bool :=
+meta def isLibraryModule (m : Name) : Bool :=
   (`RateMoment).isPrefixOf m && m != `RateMoment.Challenge
 
 /-- The constants declared in the library. -/
-def libraryConstants (env : Environment) : NameSet := Id.run do
+meta def libraryConstants (env : Environment) : NameSet := Id.run do
   let mut s : NameSet := {}
   for m in env.header.moduleNames, d in env.header.moduleData do
     if isLibraryModule m then
@@ -92,7 +171,7 @@ def libraryConstants (env : Environment) : NameSet := Id.run do
   return s
 
 /-- The constants used by the type and the value of `c`. -/
-def usedConstants (env : Environment) (c : Name) : Array Name :=
+meta def usedConstants (env : Environment) (c : Name) : Array Name :=
   match env.find? c with
   | some (.thmInfo t) => t.type.getUsedConstants ++ t.value.getUsedConstants
   | some (.defnInfo d) => d.type.getUsedConstants ++ d.value.getUsedConstants
@@ -104,7 +183,7 @@ def usedConstants (env : Environment) (c : Name) : Array Name :=
 /-- The external results reached from `root` through constants of the library, without looking
 inside the proofs of the external results themselves. `deps` caches the constants of the library
 that each constant uses, across calls. -/
-def externalUses (env : Environment) (library : NameSet) (deps : NameMap (Array Name))
+meta def externalUses (env : Environment) (library : NameSet) (deps : NameMap (Array Name))
     (root : Name) :
     List Name × NameMap (Array Name) := Id.run do
   let externals := externalResults.map (·.2)
@@ -131,11 +210,11 @@ def externalUses (env : Environment) (library : NameSet) (deps : NameMap (Array 
   return (externalResults.filterMap fun (_, n) => if found.contains n then some n else none, deps)
 
 /-- Where `#audit` writes the routes, relative to the project root (`.lake/` is not committed). -/
-def routeFile : System.FilePath := ".lake/route_deps.tsv"
+meta def routeFile : System.FilePath := ".lake/route_deps.tsv"
 
-/-- The numbered results that the proof of `root` uses: those reached from it through constants
+/-- The numbered results the proof of `root` reaches from it through constants
 of the library, without looking inside the proofs of numbered results themselves. -/
-def resultUses (env : Environment) (library results : NameSet) (root : Name) :
+meta def resultUses (env : Environment) (library results : NameSet) (root : Name) :
     Array Name := Id.run do
   let mut visited : NameSet := {}
   let mut stack : List Name := (usedConstants env root).toList
@@ -155,9 +234,8 @@ def resultUses (env : Environment) (library results : NameSet) (root : Name) :
         if !visited.contains d then stack := d :: stack
   return found
 
-/-- The code spans of the docstring of `c` that contain no space or comma: the candidates for its
-TeX label. -/
-def docLabels (env : Environment) (c : Name) : IO (Array String) := do
+/-- A code span without spaces or commas in the docstring of `c` can be its TeX label. -/
+meta def docLabels (env : Environment) (c : Name) : IO (Array String) := do
   let some doc ← findDocString? env c | return #[]
   let mut out : Array String := #[]
   let mut inside := false
@@ -179,7 +257,7 @@ elab "#audit" : command => do
     if axs.any (!standardAxioms.contains ·) then bad := bad.push n
     let (uses, deps') := externalUses env library deps n
     deps := deps'
-    let usesStr := if uses.isEmpty then "–" else ", ".intercalate (uses.map fun u => s!"`{u}`")
+    let usesStr := if uses.isEmpty then "none" else ", ".intercalate (uses.map fun u => s!"`{u}`")
     let axStr := ", ".intercalate (axs.toList.map toString)
     rows := rows.push s!"| {label} | `{n}` | {usesStr} | {axStr} |"
   for n in solutionResults ++ externalResults.map (·.2) do
@@ -189,7 +267,7 @@ elab "#audit" : command => do
   for c in library do
     let axs ← liftCoreM <| collectAxioms c
     if axs.any (!standardAxioms.contains ·) then bad := bad.push c
-  -- The routes: for each numbered result, its docstring's labels and the results it uses.
+  -- Each route lists the docstring labels and dependencies of a numbered result.
   let results : NameSet := paperResults.foldl (fun s p => s.insert p.2) {}
   let mut routes : Array String := #[]
   for (label, n) in paperResults do

@@ -8,15 +8,15 @@ set_option maxRecDepth 100000
 set_option maxHeartbeats 0
 
 
-/-- (d,a): delete 7→8; suppress 8 and 7. -/
+/-- (d,a) deletes 7→8 and suppresses 8 and 7. -/
 theorem orchard_step01 : OrchardStep (0 : Fin 14) orchard0 orchard1 := by
   exact Or.inr ⟨12,9,7,8,4,6,by decide⟩
 
-/-- (a,e): delete a; suppress 6. -/
+/-- (a,e) deletes a and suppresses 6. -/
 theorem orchard_step12 : OrchardStep (0 : Fin 14) orchard1 orchard2 := by
   exact Or.inl ⟨9,13,6,5,by decide⟩
 
-/-- (e,b): delete 3→5; suppress 5 and 3. -/
+/-- (e,b) deletes 3→5 and suppresses 5 and 3. -/
 theorem orchard_step23 : OrchardStep (0 : Fin 14) orchard2 orchard3 := by
   exact Or.inr ⟨13,10,3,5,4,2,by decide⟩
 

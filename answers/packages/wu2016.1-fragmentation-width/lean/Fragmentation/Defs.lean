@@ -1,10 +1,20 @@
-import Mathlib
+module
 
-open scoped BigOperators
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Data.Nat.Choose.Basic
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Algebra.BigOperators.Ring.List
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.FieldSimp
+
+@[expose] public section
 
 noncomputable section
 
--- BEGIN SHARED DEFINITIONS
 namespace Fragmentation
 
 inductive Shape where
@@ -157,4 +167,3 @@ def active {ι : Type*} [Fintype ι] (capacity : ι → ℕ) : Finset ι :=
   Finset.univ.filter (fun i => 1 < capacity i)
 
 end Fragmentation
--- END SHARED DEFINITIONS

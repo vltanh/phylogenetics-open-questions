@@ -1,118 +1,292 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: v0.4
 project:
-  name: Combining multifurcating trees with few coupled cluster requirements
-  description: Preservation under domination, relaxation to individual clusters, exact rank and switching caps,
-    the two tree-decomposition operations and conditional binary-anchor capacity and common residual switching.
+  name: Combining multifurcating trees by local triples and binary coverage
+  description: A finite criterion for simultaneous display by rooted binary networks using local rooted triples,
+    incidence hosts of bounded width and branching over binary completions near switching capacity.
   authors:
-  - Formal Phylogenetics research project
-  responsible_maintainers:
   - The-Anh Vu-Le
   license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
 classification:
   arxiv:
   - cs.DS
   - math.CO
+  - q-bio.PE
   msc2020:
-  - 05C05
+  - 68Q27
   - 05C85
+  - 92D15
 sources:
-- title: Combining multifurcating trees with few coupled cluster requirements
+- title: Combining multifurcating trees by local triples and binary coverage
+  authors:
+  - The-Anh Vu-Le
   type: original-proof
-  location: ../../../docs/paper.pdf
-  relationship: formalizes
-  note: Lemmas 1 and 2, Theorem 3, Proposition 4.
+  location: docs/paper.pdf
+  relationship: other
+  note: Local triples, assembly, decoding, packing and the binary-cover promise.
 - title: Algorithms and Complexity in Phylogenetics
-  type: article
+  authors:
+  - Magnus Bordewich
+  - Britta Dorn
+  - Simone Linz
+  - Rolf Niedermeier
+  type: published
   id: doi:10.4230/DagRep.9.10.134
+  location: https://doi.org/10.4230/DagRep.9.10.134
   relationship: background
   author_endorsement: not-contacted
-  note: Original question, Section 5.1 item 8 and working group 4.3.
-- title: Constructing Minimal Phylogenetic Networks from Softwired Clusters is Fixed Parameter Tractable
-  type: article
-  id: doi:10.1007/s00453-012-9708-5
+  note: Edited Dagstuhl Report 19443. Section 4.3 and Section 5.1 problem 8 describe the source question.
+- title: Towards the fixed parameter tractability of constructing minimal phylogenetic networks from arbitrary
+    sets of nonbinary trees
+  authors:
+  - Steven Kelk
+  - Celine Scornavacca
+  type: preprint
+  id: arxiv:1207.7034
+  location: https://arxiv.org/abs/1207.7034
   relationship: background
   author_endorsement: not-contacted
-  note: Extended Lemma 7 and Theorem 3, individual cluster relaxation.
+  note: The open case permits unbounded input tree count and degree.
+- title: Constructing minimal phylogenetic networks from softwired clusters is fixed parameter tractable
+  authors:
+  - Steven Kelk
+  - Celine Scornavacca
+  type: preprint
+  id: arxiv:1108.3653
+  location: https://arxiv.org/abs/1108.3653
+  relationship: background
+  author_endorsement: not-contacted
+  note: Extended Lemma 7 and Theorem 3 supply the constructive individual-cluster relaxation.
 - title: Kernelizations for the hybridization number problem on multiple nonbinary trees
-  type: article
+  authors:
+  - Leo van Iersel
+  - Steven Kelk
+  - Celine Scornavacca
+  type: preprint
   id: arxiv:1311.4045
+  location: https://arxiv.org/abs/1311.4045
   relationship: background
   author_endorsement: not-contacted
-  note: Observation 1 and Theorems 1 through 3, rooted soft display, earlier joint parameter bounds.
-- title: Inferring a Tree from Lowest Common Ancestors
-  type: article
+  note: Observation 1 on binary witnesses and Theorems 1 through 3 on kernelization and XP.
+- title: Inferring a Tree from Lowest Common Ancestors with an Application to the Optimization of Relational Expressions
+  authors:
+  - Alfred V. Aho
+  - Yehoshua Sagiv
+  - Thomas G. Szymanski
+  - Jeffrey D. Ullman
+  type: published
   id: doi:10.1137/0210030
+  location: https://doi.org/10.1137/0210030
   relationship: background
   author_endorsement: not-contacted
-  note: Compatibility of rooted triple constraints via BUILD.
+  note: The rooted-triple compatibility algorithm BUILD.
 - title: The monadic second-order logic of graphs. I. Recognizable sets of finite graphs
-  type: article
-  relationship: background
+  authors:
+  - Bruno Courcelle
+  type: published
   id: doi:10.1016/0890-5401(90)90043-H
-- title: A linear-time algorithm for finding tree-decompositions of small treewidth
-  type: article
+  location: https://doi.org/10.1016/0890-5401(90)90043-H
   relationship: background
+  author_endorsement: not-contacted
+  note: External model-checking result for bounded treewidth.
+- title: A linear-time algorithm for finding tree-decompositions of small treewidth
+  authors:
+  - Hans L. Bodlaender
+  type: published
   id: doi:10.1137/S0097539793251219
+  location: https://doi.org/10.1137/S0097539793251219
+  relationship: background
+  author_endorsement: not-contacted
+  note: External algorithm for finding a tree decomposition at the selected width.
 related_formalizations: []
 status:
-  scope: Preservation under domination, relaxation to individual clusters, exact rank and switching caps, the
-    two tree-decomposition operations and conditional binary-anchor capacity and common residual switching.
+  question_status: Partial
+  result_status: Partial
+  scope: Partial for unbounded tree count and degree. Lean checks the finite graph reductions, width and completion
+    bounds, preservation of the optimum and the machine implications with explicit execution premises. The algorithmic
+    argument uses published results in the manuscript.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
   - propext
-  - Classical.choice
   - Quot.sound
+  - Classical.choice
 automation:
   methods:
   - method: agent
-    framework: OpenAI Codex
-  notes: Lean, NanoDa and verified Con-Ron accepted all eight scoped targets.
-fidelity:
-  divergences: Lean verifies domination, individual cluster relaxation, the rank and the switching cap of actual
-    binary directed graphs, copying a tree decomposition with leaf identifications, adding requirement vertices
-    to all bags, and the anchor reduction under the binary proper-clade cardinality bound. The manuscript proves
-    the switching normalization, whole-tree template equivalence and width and FPT theorems using the cited
-    softwired-cluster construction, BUILD and bounded-treewidth MSO model checking. The exact Python solver
-    enumerates templates on small instances.
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lake dependencies, collectAxioms over all project declarations, Comparator with Lean, NanoDa
+      and verified Con-Ron, direct proof references and explicit finite graph tests.
+    prompting_notes: Check simultaneous demand within a switching, the clade count after suppressing unary vertices,
+      projection of the tree decomposition, template necessity and sufficiency, binary-cover branching and the
+      optimum over all budgets. Compare with independent binary DAG enumeration.
+  notes: Challenge imports only the common definitions. Solution uses the graph, template, packing and machine
+    proofs.
 review:
-  status: source reviewed and kernel verified
+  status: AI reviewed and Lean verified
   reviewers:
-  - OpenAI Codex
-  notes: Lean, NanoDa and verified Con-Ron accepted all eight scoped targets.
+  - Automated mathematical review
+  notes: The library and Solution declarations pass the standard-axiom audit. Finite tests independently generate
+    rooted DAGs and compare optimum rank, switching families and packed branches, including examples without binary
+    input rows.
+fidelity:
+  divergences: Lean starts from laminar cluster rows and binary output graphs. The manuscript justifies the biological
+    display convention and machine execution using the individual-cluster algorithm, the monadic second-order
+    translation and bounded-treewidth results. The formal time statements require HostRun or PackedRun. The branch
+    search is formalized as a finite equivalence with a separate bound on the number of options.
 alignment:
   namespace: CoupledClustersChallenge
+  verification_status: Lean verified
   statements:
-  - source: Preprocessing, deletion of dominated rows
-    lean: CoupledClustersChallenge.domination
-    module: CoupledClusters.Solution
-    status: proved
-  - source: Lemma 1, individual cluster relaxation
-    lean: CoupledClustersChallenge.cluster_relaxation
-    module: CoupledClusters.Solution
-    status: proved
-  - source: Model, arc-surplus rank equals the reticulation count
-    lean: CoupledClustersChallenge.rank_eq_indegree_two
-    module: CoupledClusters.Solution
-    status: proved
-  - source: Proposition 4, upper bound on actual arc switchings
-    lean: CoupledClustersChallenge.switching_count
-    module: CoupledClusters.Solution
-    status: proved
-  - source: Lemma 1, replicated bags for the graph copies
-    lean: CoupledClustersChallenge.width_copied
-    module: CoupledClusters.Solution
-    status: proved
-  - source: Lemma 1, extension by requirement vertices
-    lean: CoupledClustersChallenge.width_add_requirements
-    module: CoupledClusters.Solution
-    status: proved
-  - source: Proposition 4, conditional cap on binary inputs
-    lean: CoupledClustersChallenge.anchor_cap_of
-    module: CoupledClusters.Solution
-    status: proved
-  - source: Proposition 4, conditional common switching for unmatched rows
-    lean: CoupledClustersChallenge.residual_common_switching_of
-    module: CoupledClusters.Solution
-    status: proved
+  - source: lem:dom
+    lean:
+    - domination
+  - source: lem:relax
+    lean:
+    - cluster_relaxation
+  - source: lem:rank
+    lean:
+    - rank_eq_indegree_two
+  - source: lem:switch
+    lean:
+    - switching_count
+  - source: thm:sweep
+    lean:
+    - normal_switching
+  - source: thm:capacity
+    lean:
+    - clade_card
+  - source: lem:add
+    lean:
+    - width_add_requirements
+  - source: lem:forest
+    lean:
+    - network_width
+  - source: lem:copy
+    lean:
+    - width_copied
+  - source: thm:host
+    lean:
+    - host_bound
+  - source: thm:decode
+    lean:
+    - read_host
+  - source: thm:index
+    lean:
+    - index_exists
+  - source: thm:build
+    lean:
+    - build_iff
+  - source: thm:local
+    lean:
+    - template_iff
+  - source: thm:extract
+    lean:
+    - extract
+  - source: thm:clean
+    lean:
+    - cleanup
+  - source: thm:assemble
+    lean:
+    - assemble
+  - source: thm:iff
+    lean:
+    - assembly_iff
+  - source: lem:capof
+    lean:
+    - anchor_cap_of
+  - source: lem:switchof
+    lean:
+    - residual_common_switching_of
+  - source: thm:cap
+    lean:
+    - anchor_cap
+  - source: thm:share
+    lean:
+    - residual_common_switching
+  - source: thm:pack
+    lean:
+    - packing
+  - source: thm:extend
+    lean:
+    - complete_row
+  - source: thm:fan
+    lean:
+    - options_bound
+  - source: thm:branch
+    lean:
+    - advance_iff
+  - source: thm:search
+    lean:
+    - search
+  - source: thm:joint
+    lean:
+    - fpt_couplings_of_run
+  - source: thm:actual
+    lean:
+    - fpt_selected_width_of_run
+  - source: thm:near
+    lean:
+    - fpt_anchors_of_run
+theorems:
+- id: domination
+  lean: CoupledClustersChallenge.domination
+- id: cluster_relaxation
+  lean: CoupledClustersChallenge.cluster_relaxation
+- id: rank_eq_indegree_two
+  lean: CoupledClustersChallenge.rank_eq_indegree_two
+- id: switching_count
+  lean: CoupledClustersChallenge.switching_count
+- id: normal_switching
+  lean: CoupledClustersChallenge.normal_switching
+- id: clade_card
+  lean: CoupledClustersChallenge.clade_card
+- id: width_add_requirements
+  lean: CoupledClustersChallenge.width_add_requirements
+- id: network_width
+  lean: CoupledClustersChallenge.network_width
+- id: width_copied
+  lean: CoupledClustersChallenge.width_copied
+- id: host_bound
+  lean: CoupledClustersChallenge.host_bound
+- id: read_host
+  lean: CoupledClustersChallenge.read_host
+- id: index_exists
+  lean: CoupledClustersChallenge.index_exists
+- id: build_iff
+  lean: CoupledClustersChallenge.build_iff
+- id: template_iff
+  lean: CoupledClustersChallenge.template_iff
+- id: extract
+  lean: CoupledClustersChallenge.extract
+- id: cleanup
+  lean: CoupledClustersChallenge.cleanup
+- id: assemble
+  lean: CoupledClustersChallenge.assemble
+- id: assembly_iff
+  lean: CoupledClustersChallenge.assembly_iff
+- id: anchor_cap_of
+  lean: CoupledClustersChallenge.anchor_cap_of
+- id: residual_common_switching_of
+  lean: CoupledClustersChallenge.residual_common_switching_of
+- id: anchor_cap
+  lean: CoupledClustersChallenge.anchor_cap
+- id: residual_common_switching
+  lean: CoupledClustersChallenge.residual_common_switching
+- id: packing
+  lean: CoupledClustersChallenge.packing
+- id: complete_row
+  lean: CoupledClustersChallenge.complete_row
+- id: options_bound
+  lean: CoupledClustersChallenge.options_bound
+- id: advance_iff
+  lean: CoupledClustersChallenge.advance_iff
+- id: search
+  lean: CoupledClustersChallenge.search
+- id: fpt_couplings_of_run
+  lean: CoupledClustersChallenge.fpt_couplings_of_run
+- id: fpt_selected_width_of_run
+  lean: CoupledClustersChallenge.fpt_selected_width_of_run
+- id: fpt_anchors_of_run
+  lean: CoupledClustersChallenge.fpt_anchors_of_run

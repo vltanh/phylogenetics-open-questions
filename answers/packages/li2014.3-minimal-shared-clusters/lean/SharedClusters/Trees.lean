@@ -1,5 +1,8 @@
-import SharedClusters.Candidates
+module
 
+public import SharedClusters.Candidates
+
+@[expose] public section
 namespace SharedClusters
 
 open Finset
@@ -41,8 +44,6 @@ theorem childMap_eq_some (T : PhyloTree X) (u C : Finset X) (x : X) :
     · intro hC
       exact False.elim (h ⟨C, hC⟩)
 
-/-- Child-map selection is proved equal to a literal union of selected child
-clades of the tree, rather than assumed as an oracle specification. -/
 theorem siblingUnion_iff_selected (T : PhyloTree X) (u S : Finset X) :
     SiblingUnion T u S ↔ ∃ A : Set (Finset X),
       ∀ x, x ∈ S ↔ Selected (childMap T u) A x := by
@@ -104,7 +105,6 @@ theorem global_candidate_subset (T U : PhyloTree X) {S : Finset X}
   obtain ⟨C, hC, hCS⟩ := candidate_subset hc hcard
   exact ⟨C, (mem_globalCandidates T U C).mpr ⟨u, hu, v, hv, hC⟩, hCS⟩
 
-/-- Exact weighted decision correspondence for the actual input trees. -/
 theorem global_budget_iff (T U : PhyloTree X) (w : X → ℕ) (k : ℕ) :
     (∃ S : Finset X, Shared T U S ∧ 2 ≤ S.card ∧ weight w S ≤ k) ↔
       ∃ C ∈ globalCandidates T U, weight w C ≤ k := by

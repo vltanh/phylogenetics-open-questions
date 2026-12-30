@@ -52,13 +52,17 @@ theorem modeChoice_good (π : κ → ℝ) (f : J → κ → ℝ) (j₀ : J)
       · simpa [modeChoice, he, choiceKernel, hb, spectralKernel_zero] using refresh_positive π hπ a c
       · simpa [modeChoice, he, choiceKernel, hb] using spectralKernel_positive π f hπ j a c
   · intro e
-    cases mode e <;> exact spectralKernel_stochastic π f hs hm _ _
+    dsimp only
+    cases mode e <;> simp only [modeChoice, choiceKernel] <;> exact spectralKernel_stochastic π f hs hm _ _
   · intro e
-    cases mode e <;> exact spectralKernel_stationary π f hs hm _ _
+    dsimp only
+    cases mode e <;> simp only [modeChoice, choiceKernel] <;> exact spectralKernel_stationary π f hs hm _ _
   · intro e
-    cases mode e <;> exact spectralKernel_reversible π f _ _
+    dsimp only
+    cases mode e <;> simp only [modeChoice, choiceKernel] <;> exact spectralKernel_reversible π f _ _
   · intro e d
-    cases mode e <;> cases mode d <;> exact spectralKernel_commute π f hm ho _ _ _ _
+    dsimp only
+    cases mode e <;> cases mode d <;> simp only [modeChoice, choiceKernel] <;> exact spectralKernel_commute π f hm ho _ _ _ _
 
 theorem tree_mode_expansion (π : κ → ℝ) (f : J → κ → ℝ) (j₀ : J)
     (t : Shape) (mode : Shape.Edge t → Option J) :
@@ -67,10 +71,10 @@ theorem tree_mode_expansion (π : κ → ℝ) (f : J → κ → ℝ) (j₀ : J)
         (∏ e, modeCoeff f (mode e) (b e)) •
           treeLaw π t (fun e => modeChoice π f j₀ (mode e) (b e)) := by
   simp_rw [← treeLawML_apply]
-  conv_lhs =>
-    arg 1
-    ext e
-    rw [modeKernel_as_choices π f j₀]
+  have hmode : (fun e => modeKernel π f (mode e)) =
+      fun e => ∑ b : Bool, modeCoeff f (mode e) b • modeChoice π f j₀ (mode e) b :=
+    funext fun e => modeKernel_as_choices π f j₀ (mode e)
+  rw [hmode]
   rw [MultilinearMap.map_sum]
   apply Finset.sum_congr rfl
   intro b _

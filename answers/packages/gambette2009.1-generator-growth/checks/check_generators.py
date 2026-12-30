@@ -1,13 +1,8 @@
-#!/usr/bin/env python3
-"""Independent finite checks. No Lean invocation; Python standard library only.
+"""Direct multigraph and matching checks by multiplicity-matrix isomorphism."""
 
-Graph isomorphism below is generic multiplicity-matrix backtracking. It does not
-use the caterpillar decomposition or the eight-variant theorem as a decision rule.
-"""
-from collections import Counter, defaultdict
-from itertools import permutations, combinations_with_replacement
 import json
-from pathlib import Path
+from collections import Counter, defaultdict
+from itertools import combinations_with_replacement, permutations
 
 
 def degrees(a):
@@ -22,8 +17,10 @@ def valid_generator(a, k):
     if len(roots) != 1:
         return False
     r = roots[0]
-    if any(v != r and (ins[v], outs[v]) not in {(1, 2), (2, 0), (2, 1), (1, 0)}
-           for v in range(n)):
+    if any(
+        v != r and (ins[v], outs[v]) not in {(1, 2), (2, 0), (2, 1), (1, 0)}
+        for v in range(n)
+    ):
         return False
     if sum(x == 2 for x in ins) != k:
         return False
@@ -66,11 +63,17 @@ def refined_colours(a, b):
         if Counter(ca) != Counter(cb):
             return None
         old_count = len(set(ca + cb))
+
         def signatures(g, colours):
-            return [(colours[u],
-                     tuple(sorted((colours[v], g[u][v]) for v in range(n) if g[u][v])),
-                     tuple(sorted((colours[v], g[v][u]) for v in range(n) if g[v][u])))
-                    for u in range(n)]
+            return [
+                (
+                    colours[u],
+                    tuple(sorted((colours[v], g[u][v]) for v in range(n) if g[u][v])),
+                    tuple(sorted((colours[v], g[v][u]) for v in range(n) if g[v][u])),
+                )
+                for u in range(n)
+            ]
+
         sa, sb = signatures(a, ca), signatures(b, cb)
         table = {s: i for i, s in enumerate(sorted(set(sa + sb)))}
         na, nb = [table[s] for s in sa], [table[s] for s in sb]
@@ -91,6 +94,7 @@ def isomorphic(a, b):
     ca, cb = colours
     n = len(a)
     assigned, used = {}, set()
+
     def search():
         if len(assigned) == n:
             return True
@@ -98,10 +102,17 @@ def isomorphic(a, b):
         for u in range(n):
             if u in assigned:
                 continue
-            candidates = [v for v in range(n) if v not in used and ca[u] == cb[v]
-                          and a[u][u] == b[v][v]
-                          and all(a[u][x] == b[v][y] and a[x][u] == b[y][v]
-                                  for x, y in assigned.items())]
+            candidates = [
+                v
+                for v in range(n)
+                if v not in used
+                and ca[u] == cb[v]
+                and a[u][u] == b[v][v]
+                and all(
+                    a[u][x] == b[v][y] and a[x][u] == b[y][v]
+                    for x, y in assigned.items()
+                )
+            ]
             if not candidates:
                 return False
             if best is None or len(candidates) < len(best[1]):
@@ -115,6 +126,7 @@ def isomorphic(a, b):
             used.remove(v)
             del assigned[u]
         return False
+
     return search()
 
 
@@ -122,8 +134,13 @@ def matching(pi):
     k = len(pi)
     n = 3 * k - 1
     a = [[0] * n for _ in range(n)]
-    stem = lambda side, i: 1 + side * (k - 1) + i
-    sink = lambda j: 2 * k - 1 + j
+
+    def stem(side, i):
+        return 1 + side * (k - 1) + i
+
+    def sink(j):
+        return 2 * k - 1 + j
+
     for side in range(2):
         a[0][stem(side, 0)] = 1
         for i in range(k - 2):
@@ -139,16 +156,21 @@ def eight_variants(pi):
     inv = tuple(pi.index(i) for i in range(k))
     flip = tuple(range(k - 2)) + (k - 1, k - 2)
     identity = tuple(range(k))
-    return {tuple(left[p[right[i]]] for i in range(k))
-            for p in (pi, inv) for left in (identity, flip) for right in (identity, flip)}
+    return {
+        tuple(left[p[right[i]]] for i in range(k))
+        for p in (pi, inv)
+        for left in (identity, flip)
+        for right in (identity, flip)
+    }
 
 
 def enumerate_source(k):
-    """Exhaust all topological multiplicity matrices; quotient by generic isomorphism."""
+    """Enumerate topological multiplicity matrices up to isomorphism."""
     representatives, valid_matrices = [], 0
     for n in range(2, 3 * k):
         a = [[0] * n for _ in range(n)]
-        def visit(row):
+
+        def visit(row, a=a, n=n):
             nonlocal valid_matrices
             if row == n:
                 if valid_generator(a, k):
@@ -156,21 +178,31 @@ def enumerate_source(k):
                     if not any(isomorphic(a, b) for b in representatives):
                         representatives.append([r[:] for r in a])
                 return
-            for degree in ([2] if row == 0 else range(3)):
-                for destinations in combinations_with_replacement(range(row + 1, n), degree):
+            if row and not any(a[v][row] for v in range(row)):
+                return
+            if max(degrees(a)[0]) > 2:
+                return
+            for degree in [2] if row == 0 else range(3):
+                for destinations in combinations_with_replacement(
+                    range(row + 1, n), degree
+                ):
                     a[row] = [0] * n
                     for target in destinations:
                         a[row][target] += 1
                     visit(row + 1)
             a[row] = [0] * n
+
         visit(0)
-    return {"k": k, "topological_matrices": valid_matrices,
-            "source_isomorphism_classes": len(representatives)}
+    return {
+        "k": k,
+        "topological_matrices": valid_matrices,
+        "source_isomorphism_classes": len(representatives),
+    }
 
 
 def main():
-    source = [enumerate_source(k) for k in (1, 2)]
-    assert [r["source_isomorphism_classes"] for r in source] == [1, 4]
+    source = [enumerate_source(k) for k in (1, 2, 3)]
+    assert [r["source_isomorphism_classes"] for r in source] == [1, 4, 65]
     results = []
     for k in range(2, 7):
         groups = defaultdict(list)
@@ -190,19 +222,25 @@ def main():
             assert set(members) == eight_variants(key)
             assert all(isomorphic(graphs[key], graphs[p]) for p in members)
         for i, a in enumerate(representatives):
-            for b in representatives[i + 1:]:
+            for b in representatives[i + 1 :]:
                 assert not isomorphic(graphs[a], graphs[b])
-        results.append({"k": k, "permutations_checked": len(graphs),
-                        "isomorphism_classes": len(groups),
-                        "largest_fibre": max(map(len, groups.values())),
-                        "all_distinct_representative_pairs_checked": True})
-    report = {"status": "passed", "runtime_verification_record": "REVIEW.md",
-              "source_enumeration": source, "matching_family": results,
-              "method": "Generic directed multiplicity-matrix isomorphism, independent of eight-variant decision rule"}
-    output = Path(__file__).with_name("results.json")
-    output.write_text(json.dumps(report, indent=2) + "\n")
-    print(json.dumps(report, indent=2))
+        results.append(
+            {
+                "k": k,
+                "permutations_checked": len(graphs),
+                "isomorphism_classes": len(groups),
+                "largest_fibre": max(map(len, groups.values())),
+                "all_distinct_representative_pairs_checked": True,
+            }
+        )
+    report = {
+        "status": "passed",
+        "source_enumeration": source,
+        "matching_family": results,
+        "method": "Generic directed multiplicity-matrix isomorphism, independent of eight-variant decision rule",
+    }
+    return report
 
 
 if __name__ == "__main__":
-    main()
+    print(json.dumps(main(), indent=2))

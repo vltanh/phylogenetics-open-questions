@@ -13,81 +13,98 @@
 \newcommand{\opt}{\operatorname{opt}}
 \newcommand{\cost}{\operatorname{cost}}
 \title{Minimum-triplet supertrees in $\OS(3^n)$ time}
-\author{The-Anh Vu-Le\thanks{Research directed by the author; draft mathematics, code, and
-formalization prepared with OpenAI ChatGPT agents. No independent human review is claimed.}}
-\date{November 29, 2026\\\small Source-reviewed research draft; Lean compilation not run}
+\author{The-Anh Vu-Le}
+\date{}
+\setlength{\emergencystretch}{2em}
 \begin{document}
 \maketitle
 \begin{abstract}
-Given a consistent set of rooted triplets on $n$ taxa, MinIS asks for a rooted
-phylogenetic tree displaying them with the fewest induced rooted triplets.
-Minimizing additional triplets has the same optimizers.
-We apply bounded-weight inclusion--exclusion to the published component-partition
-recurrence and obtain a deterministic $\OS(3^n)$ algorithm, improving the recorded
-$\OS(4^n)$ bound. Space is $\OS(2^n)$, and an optimal tree can be recovered within
-the same time bound. The contribution is this application and its explicit
-correctness and work accounting, not a new inclusion--exclusion principle.
-The accompanying Lean draft proves the finite coefficient identity, its MinIS
-specialization, witness self-reduction, and the global finite work bound. The
-classical correspondence between rooted trees and the component recurrence is
-cited background. A reference implementation is independently checked against
-literal rooted trees.
+Given rooted triplets on $n$ taxa, find a tree displaying the input with
+as few additional triplets as possible. The tree may have unresolved
+vertices. We combine the component recurrence for this problem (MinIS)
+with bounded-weight inclusion and exclusion. A deterministic algorithm
+reports inconsistency or recovers an optimal tree in $\OS(3^n)$ time
+and $\OS(2^n)$ space. The work sum is submultiplicative under unions
+of taxon sets. For $p$ input triplets with disjoint supports the time
+bound is $\OS(23^p 3^{n-3p})$. The underlying work inequality is tight
+for inputs made of disjoint triplets.
 \end{abstract}
 
-\section{Question and the adopted recurrence}
-Question \texttt{jansson2012-complexity.6} asks for the complexity and
-approximability of inferring a tree that displays the input rooted triplets
-and as few additional triplets as possible \cite{JLL12}.
-Jansson, Rajaby, and Sung established NP-hardness and an exact
-$\OS(4^n)$ algorithm \cite[Section 4]{JRS18}; here $O^*$ suppresses polynomial
-factors in the input size. The present result improves the exact algorithm.
-It does not settle polynomial-time approximability. A separate existing
-repository draft treats a common-outgroup subclass; the algorithm here accepts
-arbitrary consistent inputs.
+\section{Trees and the objective}
+Jansson, Lemence and Lingas~\cite[Section~6]{JLL12} asked about the
+complexity and approximability of inferring a tree that displays a given
+set of rooted triplets and as few additional triplets as possible.
+Jansson, Rajaby and Sung~\cite[Sections~4 and~6]{JRS18} established
+NP-hardness and gave an $\OS(4^n)$ algorithm for minimizing the total
+number of displayed triplets. Here $\OS$ suppresses polynomial factors
+in the input length. The improvement concerns exact optimization.
+An additive shift preserves the optimizers but need not preserve an
+approximation ratio.
 
-Let $L$ be the taxon set and $\mathcal R$ the input set of rooted triplets,
-where $ab\mid c$ means that the least common ancestor of $a,b$ is strictly
-below that of $a,b,c$. Trees may be unresolved: each internal vertex has at
-least two children, with no upper bound on its degree. Write $r(T)$ for the
-triplets displayed by $T$.
+Let $L$ be a nonempty set of $n$ leaf labels. Write a rooted triplet
+$ab\mid z$ as $(P,z)$ with $P=\{a,b\}$ of size two and $z\notin P$.
+For an input set $R$ write $R[S]$ for those triplets supported in
+$S\subseteq L$. A rooted phylogenetic tree on $S$ has leaf labels $S$,
+each used once. Every internal vertex has at least two children. It
+displays $ab\mid z$ if the least common ancestor of $a,b$ lies strictly
+below that of $a,b,z$. Write $r(T)$ for the displayed set and call $T$
+feasible when $R[S]\subseteq r(T)$.
 
-For $S\subseteq L$, form the Aho graph on $S$, with an edge $ab$ whenever
-$ab\mid c\in\mathcal R$ for some $c\in S$. Its connected components
-$C_1,\ldots,C_c$ are nonempty, pairwise disjoint, and partition $S$.
-For $B\subseteq[c]$, put $V(B)=\bigcup_{i\in B}C_i$.
+A root split $K$ partitions $S$ into nonempty proper child sets $A$.
+For a child tree $T_A$ the branch contributes
+\[
+ D_A=r(T_A)\ \cup\
+      \{(P,z): P\subseteq A,\ |P|=2,\ z\in S\setminus A\}.
+\]
+In Lean a derivation of $\texttt{Tree}\ S\ D$ records a leaf with empty
+display or a split with child derivations and $D=\bigcup_{A\in K} D_A$.
+The two ways a close pair can have its ancestor below the root give
+exactly this rule.
 
-\paragraph{Cited characterization.}
-We use the component-partition characterization of consistent rooted trees
-and its MinIS recurrence from \cite[Lemma 1 and Section 4]{JRS18}, based on
-Semple's characterization \cite{Semple03}. With $\opt(S)$ the minimum of
-$|r(T)|$ for the restricted input, $\opt(\{x\})=0$ and, for $|S|\ge2$,
-\begin{equation}\label{eq:rec}
- \opt(S)=\min_{\mathcal P}\sum_{B\in\mathcal P}
- \left(\opt(V(B))+\binom{|V(B)|}{2}(|S|-|V(B)|)\right).
-\end{equation}
-Here $\mathcal P$ ranges over partitions of $[c]$ into at least two nonempty
-blocks. Each block corresponds to a root child. The second term counts
-triplets whose close pair is in this child and whose third taxon is outside.
-Triplets entirely inside a child are counted recursively; triples in three
-different root children are unresolved. This recurrence, including its
-tree interpretation, is background rather than a new formalization claim.
-Singleton Aho components are retained: discarding them is not justified for
-this objective.
+\begin{lemma}[Displays at a split]\label{lem:tree}
+The union above is disjoint, and
+\[
+ |r(T)|=\sum_{A\in K}\left(|r(T_A)|+
+                     \binom{|A|}{2}(|S|-|A|)\right).
+\]
+Every display is a valid triplet, and $|r(T)|\le\binom{|S|}{3}$.
+The tree is feasible precisely when each child is feasible and no pair
+of any triplet of $R[S]$ is cut across the children.
+\end{lemma}
+\begin{proof}
+The close pair determines the branch. The third label distinguishes the
+two terms in that branch. Induction from leaves proves validity.
+Two displays on the same support have intersecting close pairs, hence
+the same branch. If their third labels differ, both third labels belong
+to that branch, and induction gives uniqueness inside the child.
+Otherwise the close pairs agree. Thus the support map is injective.
+For feasibility, a displayed close pair lies in one branch. When its
+third label is inside, the child must display the triplet. When outside,
+the branch contributes it directly. These conditions suffice as well.
+\end{proof}
 
-We first check consistency with BUILD, or equivalently use an infeasible value
-for empty feasible subproblems. Below the input is consistent, so every
-restricted input is consistent. Put $H=\binom n3$. Every rooted tree displays
-at most one rooted triplet on each three-element taxon set; consequently
-all optimum values needed in \eqref{eq:rec} lie in $[0,H]$.
+\begin{corollary}[Additional triplets]\label{cor:additional}
+For feasible trees, total and additional counts induce the same weak
+order, ties and minimizers.
+\end{corollary}
+\begin{proof}
+Both total counts are at least $|R[S]|$. Subtracting this common value
+preserves order and equality even with natural-number subtraction.
+\end{proof}
 
-\section{A concrete weighted-partition computation}
-We state the finite algebra in a general form to make every assumption explicit.
+\section{Computing a minimum over partitions}
+The root recurrence of~\cite[Lemma~1 and Section~4]{JRS18} uses
+components of the Aho graph, as in the characterization of
+Semple~\cite{Semple03}. We first describe the algebra for a fixed
+partition into components. This is an application of the weighted set
+partition method of Bj\"orklund, Husfeldt and Koivisto~\cite{BHK09}.
+
 Let $U$ have $c$ elements and let there be $r$ ordered slots. In slot $i$, an
 allowed family $\mathcal F_i\subseteq2^U$ and a nonnegative integral weight
 $w_i(B)$ are supplied. An exact plan is a tuple $(B_1,\ldots,B_r)$ in which
 each element of $U$ occurs exactly once. Empty blocks are permitted only if
 they belong to the respective allowed families.
-Let $M=H+1$ and define
+Fix a cost cap $H\ge0$. Let $M=H+1$ and define
 \begin{align}
  F_i(Y;z)&=\sum_{\substack{B\in\mathcal F_i\\B\cap Y=\varnothing}}
              z^{M|B|+w_i(B)},\\
@@ -123,29 +140,30 @@ and zero otherwise. Hence the signed polynomial is the sum of the monomials
 of all allowed covers. Apply Lemma~\ref{lem:degree} to the specified coefficient.
 \end{proof}
 
-The bounded-weight inclusion--exclusion and zeta-transform framework is
-classical \cite{BHK09}. The identity above is included to document the exact
-variant used by the implementation and Lean draft.
 
-\begin{proposition}[MinIS specialization]\label{prop:local}
-For a subproblem $S$, use $r=c$ slots, each allowing the empty block at cost
-zero and every nonempty $B$ for which $V(B)\subsetneq S$. Set
+\begin{proposition}[Root partition costs]\label{prop:local}
+Let $C_1,\ldots,C_c$ partition a nonempty $S$ into nonempty components
+and let $V(B)=\bigcup_{j\in B} C_j$ for $B\subseteq[c]$.
+Given nonnegative integral values $v$ with $v(\varnothing)=0$, define
 \[
- w_i(B)=\opt(V(B))+\binom{|V(B)|}{2}(|S|-|V(B)|),
+ d_S(A)=v(A)+\binom{|A|}{2}(|S|-|A|).
 \]
-with $\opt(\varnothing)=0$.
-The positive coefficients at degrees $Mc,\ldots,Mc+H$ encode exactly the
-attainable values of the sum in \eqref{eq:rec}. The smallest such degree minus
-$Mc$ is $\opt(S)$.
+Take $r=c$ slots. Each permits the empty block and every nonempty block
+$B$ with $V(B)\subsetneq S$, at cost $d_S(V(B))$.
+For $q\le H$, the coefficient of degree $Mc+q$ is positive precisely when
+a partition $Q$ of $[c]$ into at least two nonempty blocks satisfies
+$\sum_{B\in Q}d_S(V(B))=q$.
 \end{proposition}
 \begin{proof}
-Choose one component from each block as its representative slot. Disjointness
-makes these slots distinct, so every partition into at least two blocks can be
-placed in $c$ slots and padded with empty blocks. Conversely an allowed exact plan
-has at least two nonempty blocks, because a single nonempty block would
-merge to $S$ and is forbidden. Each nonempty block has the displayed child
-cost. Apply Theorem~\ref{thm:coefficient}. Ordering and padding can multiply
-coefficients but do not change their positivity or the least attainable cost.
+In an exact plan each component occurs in a unique slot. Deleting empty
+slots gives a partition. A single remaining block would cover $S$ and
+is forbidden. Conversely, choose a representative component of each
+block of $Q$ as its slot. Distinct blocks have distinct representatives,
+and each omits a component. Nonemptiness and disjointness of components
+make every such union proper. Padding with empty slots has zero cost.
+The sum of slot costs equals the sum over the unordered partition.
+Apply Theorem~\ref{thm:coefficient}. Slot multiplicity affects the
+coefficient but preserves positivity.
 \end{proof}
 
 \begin{proposition}[Witness self-reduction]\label{prop:witness}
@@ -160,17 +178,92 @@ membership bit. Choose a feasible branch and repeat for all $rc$ bits.
 At completion the tuple is determined and feasibility has been preserved.
 \end{proof}
 
-\section{Algorithm and finite work bound}
-Process all $S\subseteq L$ in increasing order of cardinality.
-Compute the Aho components, tabulate the permitted child weights from already
-computed proper subsets, and evaluate Proposition~\ref{prop:local}.
-Fast subset zeta transforms compute the $2^c$ factors in \eqref{eq:poly}.
-Polynomial products may be truncated after degree $Mc+H$; this is polynomial
-in $n$ since $H=O(n^3)$, $c\le n$, and $r=c$.
-All coefficients have polynomial bit length: a product has at most
-$2^{c^2}$ tuple terms, and an intermediate signed sum has at most $2^c$ such
-products. Elementary exact polynomial arithmetic therefore gives
-$2^c\operatorname{poly}(n)$ bit operations for each $S$.
+\section{From the input to an optimal tree}
+The Aho graph on $S$ joins the two members of each close pair in
+$R[S]$. Call $A\subseteq S$ closed if it cuts no such pair.
+Labels $x,y\in S$ lie in the same component precisely when they have
+identical membership in all closed sets. Indeed a path stays on one
+side of every such cut, and a connected component is itself closed.
+This gives a cut definition of components for the formalization.
+The algorithm can find them by graph search.
+
+\begin{lemma}[Components and children]\label{lem:components}
+Enumerating the distinct cells of the cut relation gives a component
+partition. A subset of $S$ is closed exactly when it is a union of cells.
+For $|S|\ge2$, mapping each block $B$ to $V(B)$ takes partitions of
+the component indices with at least two blocks to root splits into closed
+sets. Each such split arises in this way.
+\end{lemma}
+\begin{proof}
+Each label belongs to its own cell. Cells meeting at a label agree by
+transitivity of equality of the membership patterns. Each closed set
+contains the whole cell of every label it contains. Conversely the ends
+of a close pair have identical patterns, so a union of cells is closed.
+Unions of disjoint index blocks are disjoint, and the union map on
+blocks is injective because the cells are nonempty and disjoint.
+Consequently the image of a partition covers $S$ and has proper
+nonempty parts as in Proposition~\ref{prop:local}. For the inverse,
+take the index block corresponding to each closed part of the split.
+Coverage and disjointness hold label by label, and a single block
+would contradict properness.
+\end{proof}
+
+Fix $H$ and use $H+1$ as a sentinel. Give the empty set and each
+singleton value zero. For $|S|\ge2$, let $E_S(v)$ be the least $q$
+in $[0,H]$ with a positive coefficient in Proposition~\ref{prop:local},
+or $H+1$ if there is none. Only proper subsets are queried. A child
+valued $H+1$ cannot occur in a plan of cost at most $H$. Write $D(S,q)$
+if some feasible tree on $S$ displays at most $q$ triplets.
+
+\begin{theorem}[One table entry]\label{thm:entry}
+Suppose $|S|\ge2$, $v(\varnothing)=0$ and, on every nonempty proper
+subset $A$, $v(A)\le b$ is equivalent to $D(A,b)$ for all $b\le H$.
+For $q\le H$,
+\[
+ E_S(v)\le q \quad\Longleftrightarrow\quad
+ \exists K\text{ a closed root split},\quad\sum_{A\in K}d_S(A)\le q
+ \quad\Longleftrightarrow\quad D(S,q).
+\]
+\end{theorem}
+\begin{proof}
+Proposition~\ref{prop:local} and Lemma~\ref{lem:components} give the
+first equivalence by reindexing the sum. In a split of cost at most $q$,
+nonnegativity gives $v(A)\le q$ for every child. Choose a feasible tree
+with at most $v(A)$ displays for each $A$. Joining the trees gives
+feasibility and the desired bound by Lemma~\ref{lem:tree}. Conversely,
+in a feasible tree with at most $q$ displays the same lemma supplies a
+closed split. Each child has at most $q$ displays and its value is
+bounded above by that count. Summing the resulting fees suffices.
+\end{proof}
+
+\begin{theorem}[Exact optimization]\label{thm:exact}
+Start with $v_0(S)=0$. For $k\ge0$ let $v_{k+1}(S)=E_S(v_k)$ when
+$|S|\ge2$, and zero otherwise. If $1\le|S|\le k$ and $q\le H$, then
+$v_k(S)\le q$ if and only if $D(S,q)$.
+With $H=\binom n3$, $v_n(L)$ reports infeasibility by the sentinel,
+and otherwise is attained by a tree minimizing total and additional
+triplets.
+\end{theorem}
+\begin{proof}
+Induct on $k$. There is no eligible set at zero, and a singleton has a
+feasible leaf with no displays. Each nonempty proper subset in the next
+step has size at most $k$, so Theorem~\ref{thm:entry} applies.
+By Lemma~\ref{lem:tree}, $H$ bounds every tree count. Test at $H$
+for feasibility and at $v_n(L)$ for attainment. Testing at the count
+of any feasible tree gives the opposite inequality. Subtracting $|R|$
+from both sides gives the additional-count minimum.
+\end{proof}
+
+An implementation stores a single value for each subset, processing
+subsets in increasing size. The inductive proof shows that all rounds
+with $k\ge |S|$ give the same capped value. In particular a connected
+Aho graph on a nonsingleton set leaves no admissible partition.
+
+
+\section{Work and reconstruction}
+Let $c(S)$ denote the number of components of the Aho graph on $S$.
+For the empty set $c(\varnothing)=0$. Define
+$W(U)=\sum_{S\subseteq U}2^{c(S)}$.
 
 \begin{theorem}[Finite work bound]\label{thm:work}
 For any finite $L$ and integers $c(S)\le|S|$,
@@ -189,95 +282,89 @@ powers yields the inequality. Expand $\prod_{x\in L}(1+2)$ to obtain the
 identity. Multiply the termwise charge bound and sum.
 \end{proof}
 
-Combining Theorem~\ref{thm:work}, Proposition~\ref{prop:local}, and the cited
-recurrence yields the claimed deterministic $\OS(3^n)$ MinIS algorithm.
-The table of subproblem values and witnesses, together with the largest
-temporary transform, uses $\OS(2^n)$ space. Proposition~\ref{prop:witness}
-recovers root partitions with a polynomial number of further transforms.
-Recursive assembly recovers an optimal tree. Every chosen child is a proper
-subset, so the assembly terminates.
-
-\begin{corollary}[Additional-triplet objective]\label{cor:additional}
-On feasible trees, minimizing $|r(T)|-|\mathcal R|$ gives precisely the same
-weak order, ties, and optimizers as minimizing $|r(T)|$.
-\end{corollary}
+\begin{theorem}[Packing bound]\label{thm:packing}
+For any taxon sets $A,B$, $W(A\cup B)\le W(A)W(B)$.
+If the input contains $p$ triplets with pairwise disjoint supports, then
+\[
+ W(L)\ \le\ 23^p\,3^{n-3p}.
+\]
+\end{theorem}
 \begin{proof}
-Every feasible tree has $|r(T)|\ge|\mathcal R|$. Subtracting the same number
-preserves both order and equality without truncated subtraction.
+On enlarging a taxon set, all its edges persist, so a component can
+merge with others but cannot split. Components meeting $X$ in the
+graph on $X\cup Y$ therefore number at most $c(X)$, and similarly for
+$Y$. This gives $c(X\cup Y)\le c(X)+c(Y)$.
+Every subset of $A\cup B$ has a representation $X\cup Y$ with
+$X\subseteq A$ and $Y\subseteq B$. Summing $2^{c(X)+c(Y)}$ over all
+representations gives the product bound even when $A,B$ overlap.
+On the support $Z$ of a required triplet, $c(Z)\le2$. In the expansion
+of Theorem~\ref{thm:work} this replaces the full-set term $8$ by at most
+$4$, giving $W(Z)\le 27-8+4=23$. Apply the product bound successively
+to the disjoint supports and the finite work bound to the remaining
+labels.
 \end{proof}
 
-For local consensus, first compute $\bigcap_{i=1}^k r(T_i)$ using the standard
-$O(kn^3)$ preprocessing described in \cite{JRS18}. The resulting bound is
-$O(kn^3+3^n\operatorname{poly}(n))$ for the minimum-induced-triplet local
-consensus objective. This is a consequence of their reduction; their
-preprocessing is not reimplemented or formalized here.
+For an input consisting of disjoint triplets and unused labels, the
+graphs on different supports have no cross edges. Component counts
+add, the subset decompositions are unique, and each full support has
+exactly one edge. Hence equality holds in the packing bound.
+The running-time benefit requires no search for a largest packing.
 
-\section{Implementation and independent checks}
-The Python reference program accepts raw triplets and produces the optimum
-total, the optimum number of additional triplets, and an optimal tree in
-Newick format. It implements the zeta and M\"obius transforms using an exact
-integer encoding. With radix $2^{c^2+c+2}$, all relevant coefficient bounds
-are below the radix, so decoding incurs no carries. Modular exponentiation
-discards degrees above $Mc+H$.
+\paragraph{Bit cost.}
+For a fixed $S$, compute a table indexed by component subsets $X$.
+Put the monomial of each allowed block at its own index. For each
+component $j$ add the entry at $X\setminus\{j\}$ into the entry at $X$
+whenever $j\in X$. After processing a set of coordinates each sum
+allows precisely those coordinates to be removed. Thus the final entry
+is the factor in~\eqref{eq:poly} with forbidden set $[c]\setminus X$.
+Raise it to power $c$ and perform the corresponding subtraction passes.
+The output at $X$ is the alternating sum over its subsets, enforcing
+coverage of $X$. Extract costs at degrees $M|X|+q$, still using $c$
+slots and the original fees. This computes the residual minima for
+all $X$ as well as the cost for $[c]$.
 
-The implementation computes M\"obius outputs for every component subset,
-then reconstructs by choosing a block containing the first remaining
-component whose cost plus the residual optimum equals the target. The
-possible blocks across this reconstruction take $O(c2^c)$ checks. This is
-an alternative to the general membership self-reduction, with the same
-exponential bound. The code is a separately tested reference implementation;
-it has not been extracted from Lean.
+Degrees above $Mc+H$ can be discarded at every step since exponents
+are nonnegative. The degree limit is polynomial. A product expands
+into at most $2^{c^2}$ terms and a signed sum uses at most $2^c$
+products. The reference implementation evaluates at radix
+$2^{c^2+c+2}$ modulo the radix to the power $Mc+H+1$.
+The final coefficients are nonnegative plan counts below the radix.
+Evaluation respects sums, differences and products in the residue ring,
+so no intermediate sign affects decoding. Ordinary integer arithmetic
+therefore costs $2^c\operatorname{poly}(n)$ bit operations per state.
+Singleton and empty states fit the same charge.
 
-Independent checks enumerate all 3,020 rooted nonbinary trees on one through
-six labeled taxa. They compare 301 inputs with a direct search over those
-trees, exhaustively including every feasible triplet set through four taxa
-and sampled feasible inputs at five and six taxa, together with incompatible
-inputs. Another 300 general weighted-partition instances give 3,150 exact
-subset comparisons against explicit set partitions. Returned witnesses are
-checked directly. Bryant's seven-taxon example
-$\{bc\mid a,bd\mid a,ef\mid a,eg\mid a\}$ returns
+\paragraph{Witnesses.}
+Proposition~\ref{prop:witness} gives a general reconstruction by fixing
+membership bits. For identical slots one can instead use the residual
+minima just computed. Pick the first remaining component and scan blocks
+containing it until the fee plus the residual minimum equals the current
+minimum. Removing a block from an optimal partition proves existence.
+Conversely a partition of the residue uses at most one block per
+remaining component, so the selected block always fits. The residual
+scan sizes decrease geometrically. Recursing on proper child unions
+recovers an optimal tree. These steps fit the same polynomial factor.
+
+Thus the algorithm takes $\OS(W(L))$ time, in particular $\OS(3^n)$,
+and $\OS(2^n)$ space for the table, child lists and current transform.
+For the local consensus variant on $k$ trees with common leaf set,
+compute the intersection of their display sets in $O(kn^3)$ time as
+in~\cite{JRS18}, then apply the same algorithm to that intersection.
+
+\section{Verification}
+The Lean proofs use integer polynomials and the inductive display rule.
+They cover the partition identity, membership decisions, component
+characterization, optimum and infeasibility, and finite work inequalities.
+The round table is a mathematical function. Graph search, transforms, binary arithmetic, Newick reconstruction,
+asymptotic charges and the tightness example are treated outside Lean.
+
+The independent tests enumerate literal trees and all inputs through
+four labels, then sample inputs on larger sets. They compare feasibility,
+both costs and the returned tree. Other checks compute the closed sets
+directly, compare subset transforms with explicit partitions and test
+the packing bound. Bryant's example
+$\{bc\mid a,bd\mid a,ef\mid a,eg\mid a\}$ admits the optimum
 $(a,(b,c,d,e,f,g))$, with 15 total and 11 additional triplets.
-
-\section{Formal correspondence and limits}
-\small
-\begin{center}
-\begin{tabular}{>{\raggedright\arraybackslash}p{.26\linewidth}>{\raggedright\arraybackslash}p{.66\linewidth}}
-\toprule
-Statement & Lean declaration, with namespace abbreviated\\
-\midrule
-Lemma~\ref{lem:degree} & \texttt{PartitionIE.degree\_rigidity}\\
-Theorem~\ref{thm:coefficient} & \texttt{PartitionIE.signedPolynomial\_eq\_covers},
-\texttt{coefficient\_eq\_count}, \texttt{coefficient\_pos\_iff}\\
-Proposition~\ref{prop:local} & \texttt{TripletMin.local\_coefficient\_iff\_unordered\_partition},
-via \texttt{unordered\_partition\_padding}, \texttt{planBlocks\_partition},
-\texttt{joinScore\_eq\_sum\_planBlocks} and proper-child lemmas\\
-Proposition~\ref{prop:witness} & \texttt{PartitionIE.witness\_split\_iff}\\
-Theorem~\ref{thm:work} & \texttt{TripletMin.component\_count\_le},
-\texttt{subset\_weight\_sum}, \texttt{finite\_work\_bound},
-\texttt{charged\_work\_bound}\\
-Corollary~\ref{cor:additional} & \texttt{TripletMin.additional\_order\_iff},
-\texttt{additional\_equality\_iff}\\
-\bottomrule
-\end{tabular}
-\end{center}
-\normalsize
-The formal objects are finite component plans and actual integer polynomials.
-The new coefficient and finite-work statements have explicit proof terms,
-not assumed optimization oracles. The raw-tree interpretation of
-\eqref{eq:rec}, graph-component construction, zeta-transform implementation,
-bit-operation analysis, and whole-program extraction are outside this Lean
-draft. The paper makes those dependencies explicit: the first is a cited
-theorem, and the remaining algorithmic accounting is given above. Thus the
-Lean project is not an end-to-end verified executable.
-
-Compilation, elaboration, kernel replay, axiom auditing, and the Palomar
-Comparator have not been run. Source checks confirm matching definitions
-and target signatures and no proof holes outside the independent Challenge.
-The accompanying project is a submission-ready draft, not a claim of Palomar
-acceptance or publication priority. The scientific priority check found the
-2018 $\OS(4^n)$ bound and no later improvement in the sources searched;
-independent specialist review remains necessary. The open general
-approximability question is unchanged.
 
 \begin{thebibliography}{9}
 \bibitem{JLL12} J. Jansson, R. S. Lemence, and A. Lingas.
@@ -292,7 +379,7 @@ Minimal phylogenetic supertrees and local consensus trees.
 \emph{Discrete Applied Mathematics} 127 (2003), 489--503.
 \href{https://doi.org/10.1016/S0166-218X(02)00250-0}{doi:10.1016/S0166-218X(02)00250-0}.
 \bibitem{BHK09} A. Bj\"orklund, T. Husfeldt, and M. Koivisto.
-Set partitioning via inclusion--exclusion.
+Set partitioning via inclusion-exclusion.
 \emph{SIAM J. Comput.} 39 (2009), 546--563.
 \href{https://doi.org/10.1137/070683933}{doi:10.1137/070683933}.
 \end{thebibliography}

@@ -1,5 +1,8 @@
-import LogDetBound.Defs
+module
 
+public import LogDetBound.Defs
+
+@[expose] public section
 namespace LogDetBound
 
 open Matrix
@@ -50,6 +53,7 @@ lemma sum_same_or_other {n : ℕ} (i : Fin n) (d a : ℝ) :
       split_ifs <;> ring
     _ = _ := by simp [Finset.sum_add_distrib]; ring
 
+omit [DecidableEq ι] in
 /-- Exact second-moment identity, before taking arbitrarily many replicates. -/
 theorem score_second_moment {A B D : Mat ι} {n : ℕ}
     (L : ReplicateLaw A B D n) (x y : ι → ℝ) :
@@ -74,8 +78,7 @@ theorem score_second_moment {A B D : Mat ι} {n : ℕ}
   unfold blockForm
   ring
 
-/-- An elementary Archimedean argument replaces an infinite probability-space
-construction: a negative leading quadratic coefficient cannot remain nonnegative. -/
+/-- A negative leading coefficient eventually gives a negative quadratic. -/
 lemma nonneg_of_nat_quadratics (q r : ℝ)
     (h : ∀ n : ℕ, 0 < n → 0 ≤ (n : ℝ) ^ 2 * q + (n : ℝ) * r) : 0 ≤ q := by
   by_contra hq
@@ -90,8 +93,8 @@ lemma nonneg_of_nat_quadratics (q r : ℝ)
   have hprod := mul_neg_of_pos_of_neg hnpos hlin
   nlinarith [h n hnNat]
 
-/-- The limiting block quadratic form is positive semidefinite, derived from
-finite probability laws rather than postulated as a matrix hypothesis. -/
+omit [DecidableEq ι] in
+/-- Finite laws give a nonnegative limiting quadratic form. -/
 theorem replicated_block_nonnegative {A B D : Mat ι} (h : Replicable A B D)
     (x y : ι → ℝ) : 0 ≤ blockForm A B D x y := by
   apply nonneg_of_nat_quadratics _ (bilinear D x x - bilinear A x x)

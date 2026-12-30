@@ -15,7 +15,7 @@ set_option maxHeartbeats 1600000
 theorem genericMass_complement (p : GenericEdges) (i j k l m : Bool) :
     genericMass p (!i) (!j) (!k) (!l) (!m) = genericMass p i j k l m := by
   cases i <;> cases j <;> cases k <;> cases l <;> cases m <;>
-    simp [genericMass, transition, Fintype.sum_bool] <;> ring
+    simp [genericMass, transition] <;> ring
 
 @[simp] theorem genericMass_embed (p : Edges) (i j k l m : Bool) :
     genericMass (embed p) i j k l m = mass p i j k l m := rfl
@@ -68,7 +68,7 @@ theorem left_cherry_contrast (p : GenericEdges) :
     genericPairMass p 2 + genericPairMass p 3 -
       (genericPairMass p 5 + genericPairMass p 6) =
         p.c * p.u * (p.a - p.b) * (p.d * p.e - 1) / 8 := by
-  simp [genericPairMass, genericMass, transition, Fintype.sum_bool]
+  simp [genericPairMass, genericMass, transition]
   ring
 
 /-- The analogous contrast detects right-cherry equality. -/
@@ -76,7 +76,7 @@ theorem right_cherry_contrast (p : GenericEdges) :
     genericPairMass p 2 + genericPairMass p 5 -
       (genericPairMass p 3 + genericPairMass p 6) =
         p.c * p.v * (p.d - p.e) * (p.a * p.b - 1) / 8 := by
-  simp [genericPairMass, genericMass, transition, Fintype.sum_bool]
+  simp [genericPairMass, genericMass, transition]
   ring
 
 theorem left_cherry_identified {p : GenericEdges} (hp : ValidGenericEdges p) :
@@ -105,8 +105,7 @@ theorem right_cherry_identified {p : GenericEdges} (hp : ValidGenericEdges p) :
   rw [← sub_eq_zero, right_cherry_contrast]
   simp [div_eq_zero_iff, mul_eq_zero, ne_of_gt hc, ne_of_gt hv, hab', sub_eq_zero]
 
-/-- Equal observations have the same cherry-equality stratum; this permits a global fiber
-classification by computing separately within the cherry-equality strata. -/
+/-- Equal observations have the same cherry-equality stratum. -/
 theorem symmetry_preserved {p q : GenericEdges}
     (hp : ValidGenericEdges p) (hq : ValidGenericEdges q)
     (hobs : genericObservation p = genericObservation q) :

@@ -1,5 +1,8 @@
-import MultiParent.Fibres
+module
 
+public import MultiParent.Fibres
+
+@[expose] public section
 namespace MultiParent
 
 open scoped BigOperators
@@ -36,6 +39,7 @@ theorem identifiable_of_sampling [Nontrivial I] (P : Parameters I C) (hP : Valid
   rw [hp, reparameterize_self P hP] at hf
   exact hf.2.symm
 
+omit [DecidableEq I] in
 theorem lower_lt_probability (P : Parameters I C) (hP : Valid P) (i : I) :
     mass P i / total P i < P.prob i := by
   apply (div_lt_iff₀ (total_pos P hP i)).mpr
@@ -90,6 +94,7 @@ theorem transfer_distinct (p : I → ℝ) (i j : I) (hij : i ≠ j)
   simp [shift, hij] at h
   exact hδε (by linarith)
 
+omit [Fintype I] in
 theorem transfer_parameters_distinct (P : Parameters I C) (i j : I) (hij : i ≠ j)
     (δ ε : ℝ) (hδε : δ ≠ ε) :
     reparameterize P (shift P.prob i j δ) ≠

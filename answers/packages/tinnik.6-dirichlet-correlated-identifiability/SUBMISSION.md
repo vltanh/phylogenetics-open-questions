@@ -1,43 +1,25 @@
-# Palomar submission package
+# Local verification
 
-The package follows the repository's `fischer2025-perfect.3-fixing-taxon-extremum` layout. It contains the draft paper, 18 exact Challenge statements, Solution wrappers, concrete proof modules, pinned dependencies, metadata, Comparator configuration, and a prepared axiom audit.
-
-## Current status
-
-- Mathematical argument and Lean source reviewed by AI agents.
-- Exact rational Python checks and textual definition/header alignment executed and passed.
-- **No Lean compilation, elaboration, kernel, Comparator, NanoDa, or axiom-audit execution.**
-- No Palomar submission has been made.
-- The whole network theorem is explicitly paper-only. Only finite statements 1–5 are submission targets.
-- Challenge: 18 intended `sorry` placeholders; proof modules and Solution: zero admissions and zero added source axioms.
-
-## Included files
-
-| Purpose | Path |
-| --- | --- |
-| Paper | `docs/paper.tex`, `docs/paper.pdf` |
-| Proof library | `lean/CorrelatedToB/` |
-| Challenge | `lean/palomar/CorrelatedToB/Challenge.lean` |
-| Solution | `lean/palomar/CorrelatedToB/Solution.lean` |
-| Comparator | `lean/palomar/CorrelatedToB/comparator.json` |
-| Metadata | `lean/palomar/CorrelatedToB/formalization.yaml` |
-| Version pins | `lean/lean-toolchain`, `lean/lakefile.toml`, `lean/lake-manifest.json` |
-| Target inventory | `lean/scripts/targets.json` |
-| Textual source check | `lean/scripts/check_sources.py` |
-| Prepared, unexecuted axiom audit | `lean/scripts/Audit.lean` |
-
-The Challenge is independent of the proof imports: it contains the exact shared definition block followed by the target statements. The Solution imports `CorrelatedToB.Main` and proves the same statements using the supplied lemmas. The Comparator permits only `propext`, `Quot.sound`, and `Classical.choice`, with NanoDa enabled for a future actual verification run.
-
-## Commands for later validation
-
-The following commands are documented for the reviewer and **were not run**:
+Use the [pinned Lean toolchain](lean/lean-toolchain), the [Lake manifest](lean/lake-manifest.json) and Python 3 with [the schema dependencies](checks/requirements.txt). Run the following commands in the package directory.
 
 ```sh
-cd lean
-lake build CorrelatedToB Palomar
-lake env lean scripts/Audit.lean
+python3 -B checks/catalogue.py --schema
+python3 -B lean/scripts/check_package.py
+python3 -B lean/scripts/check_sources.py
+python3 -B checks/verify.py
+(cd lean && lake build)
+python3 -B checks/comparator.py
+python3 -B checks/check_routes.py
 ```
 
-Then run the installed Palomar Comparator on `palomar/CorrelatedToB/comparator.json` using that installation's documented command. No unsupported Comparator command-line syntax is invented here. Resolve any elaboration or API issues before claiming kernel verification. Submit the accompanying metadata and paper only after the reviewer has accepted the explicit formalization boundary.
+The [Challenge](lean/palomar/CorrelatedToB/Challenge.lean) imports shared definitions. Its placeholders mark the targets of the [Comparator configuration](lean/palomar/CorrelatedToB/comparator.json). The [Solution](lean/palomar/CorrelatedToB/Solution.lean) invokes the library proofs. The [audit](lean/scripts/Audit.lean) follows declaration dependencies through the library and Solution. The permitted axioms are `propext`, `Quot.sound` and `Classical.choice`. The Comparator driver checks fresh exports in Lean, verified Con-Ron and NanoDa. The route check reads the audit output and compares it with the proof references and [statement map](docs/theorem-map.tsv).
 
-The code's metadata records `in-progress` alignment because the supplied proofs remain uncompiled. Its `sorry_count` includes only the intentional Challenge placeholders; the source audit separately reports zero proof admissions. Do not change either status to verified merely because text checks pass.
+The [exact calculations](checks/verify.py) compare [first merger routing](checks/cf.py) with independent [whole genealogies](checks/genealogy.py), a closed-form allocation law, displayed tree calculations and the separation bounds. To typeset the manuscript, run `tectonic docs/paper.tex` in a separate copy.
+
+The [source archive](palomar-source.zip) includes the paper, Lean sources, metadata and checkers. Its own checksum and the outer manifest are external. In the catalogue copy verify them with the following commands.
+
+```sh
+sha256sum -c MANIFEST.sha256
+sha256sum -c palomar-source.zip.sha256
+python3 -B checks/build_archive.py --check
+```

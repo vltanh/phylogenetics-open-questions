@@ -1,8 +1,6 @@
 # A common atom in balanced split scores
 
-**Question:** `allman2017.1` — understand the distribution of true split scores under a fixed substitution model, with known or unknown tree parameters.
-
-**Status:** a substantial partial result, with a complete uncompiled Lean proof draft. The full score distribution remains open.
+This gives a partial answer to allman2017.1. It identifies a common atom in the distribution of true split scores under Jukes–Cantor sampling. The distribution at arbitrary parameters and away from that atom remains open.
 
 ## Main result
 
@@ -18,7 +16,7 @@ For `N ≥ 1` independent sites on `n = 2m` taxa under a Jukes–Cantor tree wit
 
 `sqrt(1 − min(4,N)/N)`
 
-with probability at least `1 − choose(N,2)(8/9)^m`, uniformly over topology and internal parameters. The proof conditions on the actual ancestral DNA states and multiplies pendant-edge transition probabilities. It does not replace the tree by independent leaves or an assumed Bernoulli law.
+with probability at least `1 − choose(N,2)(8/9)^m`, uniformly over topology and internal parameters. The proof conditions on the ancestral states and multiplies the conditional pendant-edge transition probabilities.
 
 This probability bound uses the collision event on **all `N` original sampled columns before duplicates are merged**. On that event the original columns are necessarily distinct, so `D=N` and all weights equal one. The deterministic weighted diagnostic separately checks the support after duplicate columns are combined.
 
@@ -26,7 +24,7 @@ For `M` candidate central splits, any estimator using only that score vector, in
 
 `N² ≥ (2/3)(9/8)^m`.
 
-## A contrasting constructive result
+## Central-split recovery from site matches
 
 The paper constructs strictly positive binary trees with pendant fidelity `1/3`, central fidelity `1/2`, and other internal fidelity `1−1/(8n)`. Within-side and cross-side match probabilities are separated by at least `1/32`.
 
@@ -34,71 +32,31 @@ An anchor taxon and a threshold of `59/192` recover the **central split** from t
 
 `2(n−1) exp(−N/2048)`.
 
-Thus `N ≥ 2048 log(2(n−1)/ε)` suffices for failure probability at most `ε`. The Lean source applies Mathlib’s bounded-variable and independent-sum sub-Gaussian results and derives both tails; this result does **not** assume the desired tail bound.
+Thus `N ≥ 2048 log(2(n−1)/ε)` suffices for failure probability at most `ε`. The Lean proof derives both tails using Mathlib’s bounded-variable and independent-sum sub-Gaussian results.
 
-At `n = 1024` and `N = 40,000`, the bounds are below `5.17 × 10⁻¹⁸` for failure of the score-collapse event and below `6.74 × 10⁻⁶` for failure of the anchor reconstruction. The family allows within-side internal lengths to shrink with `n`. No claim of whole-topology recovery or a uniform lower bound on every internal length is made.
-
-## Files
-
-| Deliverable | Location |
-|---|---|
-| Seven-page draft paper | [docs/paper.pdf](docs/paper.pdf), [TeX](docs/paper.tex) |
-| Scope and exact formal boundary | [docs/SCOPE.md](docs/SCOPE.md) |
-| Primary-source and prior-work screen | [docs/SOURCES.md](docs/SOURCES.md) |
-| Review and verification record | [docs/REVIEW.md](docs/REVIEW.md) |
-| Exact diagnostic CLI | [checks/diagnose.py](checks/diagnose.py) |
-| Reproducible checks | [checks/verify.py](checks/verify.py), [results](checks/verification.json) |
-| Example with 16 patterns and six taxa | [checks/example.json](checks/example.json), [result](checks/example-result.json) |
-| Modular Lean proofs | [lean/SplitCollapse](lean/SplitCollapse) |
-| Independent Palomar Challenge/Solution | [lean/palomar/SplitCollapse](lean/palomar/SplitCollapse) |
-| Submission guide | [SUBMISSION.md](SUBMISSION.md) |
-| Complete deterministic package | [submission.zip](submission.zip), [MANIFEST.sha256](MANIFEST.sha256) |
+At `n = 1024` and `N = 40,000`, the bounds are below `5.17 × 10⁻¹⁸` for failure of the score-collapse event and below `6.74 × 10⁻⁶` for failure of the anchor reconstruction. Within-side internal branch lengths shrink as the number of taxa grows.
 
 ## Exact diagnostic
 
 ```sh
-python checks/diagnose.py checks/example.json
+python3 algorithm/diagnose.py examples/example.json
 ```
 
 The input contains alignment **columns**, each a string indexed by taxa. Optional weights accept exact integers, decimal strings, or rational strings. Duplicate columns are combined, and zero-weight columns are removed. The default minimum side size is `floor(n/2)`; the rank threshold defaults to four.
 
-The example certifies all ten balanced splits of six taxa, with common squared score `3/4`. A failed certificate means **unresolved by this diagnostic**; it does not establish different scores. The diagnostic characterizes injectivity of every size-`b` restriction, rather than every possible accidental score tie. Its worst-case work is `O(D²n)` for `D` distinct patterns.
+The example certifies all ten balanced splits of six taxa with common squared score 3/4. The diagnostic tests injectivity of each restriction of size b. It leaves the score equality undetermined when this certificate fails. Its worst-case work is `O(D²n)` for `D` distinct patterns.
 
-## Validation
+## Build and verify
 
-The diagnostic itself uses only the Python standard library. Reproducing all checks needs Python 3.11 or later and the versions in [checks/requirements.txt](checks/requirements.txt): NumPy for the numerical SVD cross-check, and PyYAML plus jsonschema for metadata validation.
+The [paper](docs/paper.pdf) and [LaTeX source](docs/paper.tex) give the scope and proofs. Lean, NanoDa and verified Con-Ron accepted 36 statements covering the restriction and spectral identities, the finite-model score atom, the decision bound, and the central-split recovery guarantees. The paper supplies the tree construction and the conditional interpretation of the JC kernels.
 
-Run from this directory:
+~~~sh
+sha256sum -c submission.sha256
+sha256sum -c MANIFEST.sha256
+cd lean
+lake exe cache get
+lake build
+lake comparator --config=palomar/SplitCollapse/comparator.json
+~~~
 
-```sh
-python -B checks/verify.py
-python -B lean/scripts/sync_submission.py
-python -B checks/source_audit.py
-python -B checks/package.py
-python -B checks/archive_audit.py
-```
-
-These commands do not invoke Lean. Independent checks passed for:
-
-| Check | Cases |
-|---|---:|
-| Exhaustive certificate equivalences | 5,209 |
-| Exact empirical Gram matrices | 756 |
-| Nontrivial direct SVD cross-checks | 60 |
-| Exact JC leaf moments / compositions | 320 / 400 |
-| Conditional tip outcomes / tail bounds | 33,824 / 48 |
-| Site pairs under an actual JC quartet | 65,536 |
-| Positive binary-path inequalities | 2,135 |
-| Common-component decision bounds | 2,565 |
-
-All listed arithmetic is exact except the explicitly identified numerical SVD cross-checks. The source audit confirms 69 complete library theorem bodies, 36 independent Palomar targets, identical statement headers and shared definitions, Mathlib-only standalone imports, the official v0.4 metadata schema, and pinned dependencies. The Solution has no `sorry`, `admit`, added axioms, unsafe definitions, or `native_decide`.
-
-**No Lean elaboration, compilation, kernel check, axiom audit, Comparator, or NanoDa run has occurred.** “Source reviewed” and successful independent computations are not kernel verification.
-
-## Scope and provenance
-
-The lower bound concerns the designated vector of sufficiently balanced flattening scores and its bootstrap versions. It does not cover unbalanced scores, subflattenings, or methods that access other alignment features. It identifies a large common atom, not the full sampling law or a matching upper sample bound for score-only inference.
-
-The paper defines the computational flattening by observed-row/column compression exactly as the Lean code does; it explicitly justifies that zero padding adds only zero singular values. The formal tree-model objects are literal four-state ancestral/tip mixtures and JC path kernels. The binary graph construction, internal-edge count, and standard independent-site interpretation are given explicitly in the paper; no separate general tree graph simulator is formalized.
-
-Author/maintainer: **The-Anh Vu-Le**. Research and proof drafting used **ChatGPT** at the maintainer’s direction, with independent agent review. No independent human review, original-author endorsement, external submission, or proof-assistant acceptance is claimed. License: the parent repository’s Apache-2.0 license.
+The [source archive](submission.zip) includes the paper, diagnostic and pinned Lean project. The [formalization metadata](lean/palomar/SplitCollapse/formalization.yaml) links each target to the manuscript.

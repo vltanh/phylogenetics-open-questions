@@ -1,5 +1,8 @@
-import MultiParent.Distances
+module
 
+public import MultiParent.Distances
+
+@[expose] public section
 namespace MultiParent
 
 open scoped BigOperators
@@ -33,7 +36,7 @@ theorem scaffold_pendant_inverse (p : I → ℝ) (hp : ∑ i, p i = 1)
   rw [attachment_row_sum p hp M hd]
   simp only [attachmentData, mul_add, Finset.sum_add_distrib]
   have hni := hn i
-  field_simp <;> ring
+  field_simp; ring
 
 theorem scaffold_child_inverse (p : I → ℝ) (hp : ∑ i, p i = 1)
     (hn : ∀ i, p i ≠ 0) (M : AttachmentParameters I)

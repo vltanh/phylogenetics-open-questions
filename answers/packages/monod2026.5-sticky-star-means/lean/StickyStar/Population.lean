@@ -1,4 +1,8 @@
-import StickyStar.Orbit
+module
+
+public import StickyStar.Orbit
+
+@[expose] public section
 
 /-! The probability bridge uses actual coordinate relabeling, its measurable
 inverse, and a finite second moment. No objective-average or coercivity
@@ -178,7 +182,7 @@ theorem meanRange_positive_iff (μ : Measure (Array X)) [IsFiniteMeasure μ]
   have hsupport : Function.support (fun u : Array X => oscillation u) =
       {u : Array X | 0 < oscillation u} := by
     ext u
-    simp only [Function.mem_support,Set.mem_setOf_eq]
+    simp only [Function.mem_support,Set.mem_ofPred_eq]
     constructor
     · intro hne
       exact lt_of_le_of_ne (oscillation_nonneg u) (Ne.symm hne)

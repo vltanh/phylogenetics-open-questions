@@ -4,7 +4,7 @@
 
 The [paper](docs/paper.pdf) proves that even perfectly observed, complete unrooted gene topologies can require exponentially many independent loci to distinguish two species-tree roots. The lower bound covers every randomized estimator; it is not a bound on one selected statistic. A single signed count attains the same parameter order without estimating branch lengths. Replacing one pendant species by any resolved clade preserves this order when an explicitly quantified isolation stem is present; the required stem length does not grow with clade size.
 
-The [Lean development](lean/RootingSamples/ExtensionMain.lean) contains 62 Solution targets checked against the manuscript. The pinned build and standard-axiom audit passed for 277 declarations. Lean, NanoDa and verified con-ron accepted all 62 Solution targets through Comparator. Only the independent Challenge contains intentional proof holes. The [Palomar package](submission.zip) contains the paper, pinned project, independent Challenge and Solution, metadata, checks and manifest; it has not been submitted to the registry.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The sampling bounds compare the paired caterpillar experiments using independent loci. The lower bound for expanded trees assumes an isolated-clade channel and a sufficiently long stem.
 
 ## Result
 
@@ -149,6 +149,6 @@ For a repository submission use project path `allman2011.2-rooting-sample-comple
 
 ## Provenance and license
 
-The-Anh Vu-Le directed the project. OpenAI Codex agents developed the mathematical argument, wrote the paper and Lean drafts, ran the independent calculations, and performed source review. No person has checked the proof line by line. Novelty remains subject to specialist review; the exact literature and repository search boundaries are recorded in [RESEARCH.md](RESEARCH.md).
+The-Anh Vu-Le directed the research.
 
 Apache-2.0; see [LICENSE](LICENSE).

@@ -1,6 +1,6 @@
 module
 public import Mathlib
-public section
+@[expose] public section
 
 namespace WeightedNetworks
 
@@ -72,6 +72,11 @@ noncomputable def triplets (X : Taxa) : Profile := by
 abbrev Weight := Triplet → Int
 
 noncomputable def score (X : Taxa) (w : Weight) (N : Network) : Int := by
+  classical
+  exact ∑ t ∈ triplets X, if N.displays t then w t else 0
+
+/-- The displayed total before clearing rational denominators. -/
+noncomputable def rationalScore (X : Taxa) (w : Triplet → ℚ) (N : Network) : ℚ := by
   classical
   exact ∑ t ∈ triplets X, if N.displays t then w t else 0
 

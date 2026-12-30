@@ -1,12 +1,8 @@
-import Mathlib
+module
 
-/-!
-# Finite spectral uniqueness
+public import Mathlib
 
-These proofs use the Vandermonde theorem at the pinned Mathlib revision.
-No coalescent-model assumption is encoded in this module: it is the analytic
-identification step used after deriving the literal two-lineage density.
--/
+@[expose] public section
 
 noncomputable section
 
@@ -14,7 +10,7 @@ open scoped BigOperators
 
 namespace SpectralRecovery
 
-/-- The first `n` power moments determine coefficients at `n` distinct nodes. -/
+/-- `lem:spectrum` Vandermonde inversion identifies finite weights at distinct nodes. -/
 theorem finite_power_coefficients_unique {n : ℕ} (x c : Fin n → ℝ)
     (hx : Function.Injective x)
     (hm : ∀ j : Fin n, (∑ i : Fin n, c i * x i ^ (j : ℕ)) = 0) :
@@ -32,7 +28,7 @@ theorem finite_exp_coefficients_unique {n : ℕ} (rates c : Fin n → ℝ)
   have hh : 0 < h := div_pos (sub_pos.mpr hab) hd
   have hscale : ((n : ℝ) + 1) * h = b - a := by
     dsimp [h]
-    field_simp [ne_of_gt hd] <;> ring
+    field_simp [ne_of_gt hd]
   let x : Fin n → ℝ := fun i => Real.exp (rates i * h)
   let w : Fin n → ℝ := fun i => c i * Real.exp (rates i * (a + h))
   have hx : Function.Injective x := by
@@ -69,7 +65,7 @@ theorem finite_exp_coefficients_unique {n : ℕ} (rates c : Fin n → ℝ)
   have hi : c i * Real.exp (rates i * (a + h)) = 0 := congrFun hw i
   exact (mul_eq_zero.mp hi).resolve_right (Real.exp_ne_zero _)
 
-/-- The same uniqueness statement for any finite index type. -/
+/-- `lem:spectrum` Distinct exponentials are linearly independent on any open interval. -/
 theorem finite_exp_coefficients_unique_fintype {ι : Type*} [Fintype ι]
     (rates c : ι → ℝ) (hRates : Function.Injective rates) {a b : ℝ} (hab : a < b)
     (hf : ∀ t ∈ Set.Ioo a b, (∑ i : ι, c i * Real.exp (rates i * t)) = 0) :

@@ -1,9 +1,22 @@
-import Mathlib
+module
 
-/-!
-Canonical, theorem-free definitions for transversal STAR.
-All probabilities are finite sums.  No continuous-time coalescent is postulated.
--/
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Algebra.BigOperators.GroupWithZero.Finset
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.GCongr
+
+@[expose] public section
 
 namespace TransversalSTAR
 
@@ -29,7 +42,7 @@ def Valid : Tree α → Prop
   | .leaf _ => True
   | .fork l r => Valid l ∧ Valid r ∧ Disjoint l.leaves r.leaves
 
-/-- Literal restriction: delete unselected leaves and suppress every unary vertex. -/
+/-- Restriction by leaf deletion and suppression of every unary vertex. -/
 def retain (S : Finset α) : Tree α → Option (Tree α)
   | .leaf a => if a ∈ S then some (.leaf a) else none
   | .fork l r =>
@@ -116,7 +129,7 @@ noncomputable def eventDepth (u : σ → α) (i j : σ) : Tree α → ℝ
 noncomputable def projectedDepth (q : σ → α → ℝ) (T : Tree α) (i j : σ) : ℝ :=
   ∑ u : σ → α, jointWeight q u * prunedDepth u i j T
 
-/-- Polynomial evaluation from child occupancy masses; no transversals are enumerated. -/
+/-- Polynomial evaluation from child occupancy masses. -/
 noncomputable def fastDepth (q : σ → α → ℝ) (i j : σ) : Tree α → ℝ
   | .leaf _ => 0
   | .fork l r =>
@@ -136,7 +149,7 @@ variable {Ω U K : Type*} [Fintype Ω] [Fintype U] [Fintype K]
 def conditionalMean (q : Ω → U → ℝ) (f : Ω → U → ℝ) (ω : Ω) : ℝ :=
   ∑ u, q ω u * f ω u
 
-/-- A common target is allowed: this also gives mean-square-error domination. -/
+/-- Mean squared error of the conditional mean at a fixed target. -/
 def projectedRisk (p : Ω → ℝ) (q : Ω → U → ℝ) (f : Ω → U → ℝ) (μ : ℝ) : ℝ :=
   ∑ ω, p ω * (conditionalMean q f ω - μ) ^ 2
 
@@ -155,7 +168,7 @@ noncomputable def pushforward {τ : Type*} [Fintype τ] [DecidableEq τ]
 
 end FiniteProbability
 
-/-- Individuals 0,1 belong to A; 2 to B; 3 to C; 4 to D. -/
+/-- Individuals 0 and 1 belong to A, and individuals 2, 3 and 4 to B, C and D respectively. -/
 def witness : Tree (Fin 5) :=
   .fork (.fork (.fork (.leaf 0) (.leaf 2)) (.leaf 1)) (.fork (.leaf 3) (.leaf 4))
 
@@ -170,6 +183,90 @@ def witnessRaw (i j : Fin 4) : ℝ :=
 def witnessProjected (i j : Fin 4) : ℝ :=
   2 * (4 - (prunedDepth (witnessChoice false) i j witness +
     prunedDepth (witnessChoice true) i j witness) / 2)
+
+
+section Computation
+
+def nonzeroPart (z : ℝ) : ℝ := if z = 0 then 1 else z
+
+/-- Zero counts and a nonzero product support constant-time pair exclusions. -/
+def skipPair {σ : Type*} [Fintype σ] (x : σ → ℝ) (i j : σ) : ℝ :=
+  if (Finset.univ.filter (fun s => x s = 0)).card >
+      (if x i = 0 then 1 else 0) + (if x j = 0 then 1 else 0)
+  then 0
+  else (∏ s, nonzeroPart (x s)) / (nonzeroPart (x i) * nonzeroPart (x j))
+
+end Computation
+
+section Estimation
+
+variable {Ω J : Type*} [Fintype Ω] [Fintype J]
+
+def weightEstimate (w : J → ℝ) (X : J → Ω → ℝ) (ω : Ω) : ℝ :=
+  ∑ j, w j * X j ω
+
+def meanSquare (p : Ω → ℝ) (Y : Ω → ℝ) (μ : ℝ) : ℝ :=
+  ∑ ω, p ω * (Y ω - μ) ^ 2
+
+def weightRisk (w : J → ℝ) (V : ℝ) (R : J → ℝ) : ℝ :=
+  ∑ j, w j ^ 2 * (V - R j)
+
+def equalShare (J : Type*) [Fintype J] : ℝ := (Fintype.card J : ℝ)⁻¹
+
+/-- K ordinary loci share weight 1-w. The exceptional locus saves variance R. -/
+def oneRisk (K V R w : ℝ) : ℝ := (1-w)^2 * V / K + w^2 * (V - R)
+
+def oracleShare (K V R : ℝ) : ℝ := V / ((K+1)*V - K*R)
+
+end Estimation
+
+section SymmetricQuartet
+
+/-- Expected depths of a distinguished lineage and of the MRCA of two lineages
+in a Kingman tree started from k lineages. The first coordinate counts the
+attachment depth of a lineage entering the ancestral population. -/
+def rootMoments : ℕ → ℝ × ℝ
+  | 0 => (0,0)
+  | 1 => (0,0)
+  | k+2 =>
+    let prev := rootMoments (k+1)
+    (prev.1 + 2/(k+2 : ℝ),
+     prev.2 + (prev.1 - prev.2) * 2 / ((k+2 : ℝ)*(k+1 : ℝ)))
+
+/-- Depths relative to the species-tree root population. The populations
+AB and CD leave i and j lineages. The pair under study lies within AB. -/
+def ordinaryPair (i j : ℕ) : ℝ :=
+  let d := rootMoments (i+j)
+  if i = 1 then d.1 else d.2
+
+def extraPair (i j : ℕ) : ℝ :=
+  let d := rootMoments (i+j)
+  if i = 1 then d.1 + 1/3 else if i = 2 then (d.1 + 2*d.2)/3 else d.2
+
+def otherPair (i j : ℕ) : ℝ := ordinaryPair j i
+
+def acrossPair (i j : ℕ) : ℝ := (rootMoments (i+j)).2
+
+/-- Average over independent lineage counts entering the ancestral population.
+x is the probability of no merger of a single pair along an internal branch. -/
+def ordinaryMean (x : ℝ) (f : ℕ → ℕ → ℝ) : ℝ :=
+  (1-x) * ((1-x)*f 1 1 + x*f 1 2) +
+    x * ((1-x)*f 2 1 + x*f 2 2)
+
+def extraMean (x : ℝ) (f : ℕ → ℕ → ℝ) : ℝ :=
+  let two := 3 * (x - x^3) / 2
+  (1 - x^3 - two) * ((1-x)*f 1 1 + x*f 1 2) +
+    two * ((1-x)*f 2 1 + x*f 2 2) +
+    x^3 * ((1-x)*f 3 1 + x*f 3 2)
+
+/-- u is the probability that the two A lineages survive the pendant population. -/
+def fullDistance (x u : ℝ) (ordinary extra : ℕ → ℕ → ℝ) : ℝ :=
+  2 * (5 - ((1-u)*ordinaryMean x ordinary + u*extraMean x extra))
+
+def oneDistance (x : ℝ) (f : ℕ → ℕ → ℝ) : ℝ :=
+  2 * (4 - ordinaryMean x f)
+
+end SymmetricQuartet
 
 end
 

@@ -1,4 +1,8 @@
-import StickyStar.Finite
+module
+
+public import StickyStar.Finite
+
+@[expose] public section
 
 namespace StickyStar
 variable {X : Type*} [Fintype X] [DecidableEq X] [Nontrivial X]
@@ -25,9 +29,11 @@ theorem triOsc_le_bracket (x y z p q r : ℝ)
   simp only [triOsc, max_def, min_def]
   split_ifs <;> linarith
 
+omit [DecidableEq X] [Nontrivial X] in
 theorem triangleSum_nonneg (v : Array X) : 0 ≤ triangleSum v :=
-  tripleSum_nonneg _ (fun r a b _ => triOsc_nonneg _ _ _)
+  tripleSum_nonneg _ (fun _ _ _ _ => triOsc_nonneg _ _ _)
 
+omit [Nontrivial X] in
 theorem incident_difference_bound (v : Array X) {r a b : X}
     (hra : r ≠ a) (hrb : r ≠ b) : |v r a - v r b| ≤ triangleSum v := by
   by_cases hab : a = b
@@ -39,6 +45,7 @@ theorem incident_difference_bound (v : Array X) {r a b : X}
         (r := r) (a := a) (b := b) ⟨hra, hrb, hab⟩
     exact (abs_sub_le_triOsc (v r a) (v r b) (v a b)).trans bound
 
+omit [Nontrivial X] in
 theorem any_difference_bound (v : Array X) (hs : Symmetric v)
     {a b c d : X} (hab : a ≠ b) (hcd : c ≠ d) :
     |v a b - v c d| ≤ 2 * triangleSum v := by
@@ -100,7 +107,7 @@ theorem triangles_le_support (v : Array X) (hs : Symmetric v) :
   change triangleSum v ≤ 3 * tripleSum f
   linarith
 
-/-- A deliberately conservative, dimension-independent coercivity constant. -/
+/-- A dimension-independent lower bound for the sum of supports. -/
 theorem support_coercive (v : Array X) (hs : Symmetric v) :
     oscillation v / 6 ≤ supportSum v := by
   have h₁ := oscillation_le_triangles v hs

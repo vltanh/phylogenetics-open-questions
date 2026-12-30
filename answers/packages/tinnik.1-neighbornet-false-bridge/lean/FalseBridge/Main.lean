@@ -1,7 +1,11 @@
-import FalseBridge.Graph
-import FalseBridge.Coalescent
-import FalseBridge.Ordering
-import FalseBridge.Projection
+module
+
+public import FalseBridge.Graph
+public import FalseBridge.Coalescent
+public import FalseBridge.Ordering
+public import FalseBridge.Projection
+
+@[expose] public section
 
 namespace FalseBridge
 

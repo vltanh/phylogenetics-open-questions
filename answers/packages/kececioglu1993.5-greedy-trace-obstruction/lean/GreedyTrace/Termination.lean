@@ -1,5 +1,8 @@
-import GreedyTrace.Prefix
+module
 
+public import GreedyTrace.Prefix
+
+@[expose] public section
 namespace GreedyTrace
 
 open Finset
@@ -31,7 +34,7 @@ lemma after_y_le_two {s : State} {c : Column} (hy : s.nextY ≤ 2) (hv : Valid s
     simp only [after, ↓reduceIte]
     omega
 
-lemma minimum_exists (n : ℕ) (s : State) (hy : s.nextY ≤ 2)
+lemma minimum_exists (n : ℕ) (s : State) (_hy : s.nextY ≤ 2)
     (hlive : s.remaining.Nonempty ∨ s.nextY < 2) : ∃ c, Minimum n s c := by
   classical
   let S : Finset Column :=
@@ -80,7 +83,7 @@ theorem greedy_exists (n : ℕ) (s : State) (hy : s.nextY ≤ 2) :
           · right
             have hne : s.nextY ≠ 2 := fun h => hdone ⟨hR, h⟩
             omega
-          · exact Or.inl (nonempty_iff_ne_empty.mpr hR)
+          · exact Or.inl (ne_empty_iff_nonempty.mp hR)
         obtain ⟨c, hc⟩ := minimum_exists n s hs hlive
         have hdec : remainingSize (after s c) < m := by
           rw [← hm]

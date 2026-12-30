@@ -1,18 +1,72 @@
-import MedianBarrier.Defs
+module
 
+public import MedianBarrier.WordDefs
+
+@[expose] public section
 namespace MedianBarrierChallenge
 
-open MedianBarrier
-open Finset
-open scoped BigOperators
+open Finset MedianBarrier
 
-theorem scoring_is_metric {n p : ℕ} (M : ℕ) (hM : 3 ≤ M) :
-    IsMetricScoring (@symbolDistance n p M) := by
+section
+
+theorem word_attained {α : Type*} (d : Option α → Option α → ℕ)
+    (w v : List α) : ∃ r, leftWord r = w ∧ rightWord r = v ∧ wordScore d r = wordMetric d w v := by
   sorry
 
-theorem scoring_range {n p : ℕ} (M : ℕ) (hM : 3 ≤ M)
-    (x y : Option (Letter n p)) (hxy : x ≠ y) :
-    M - 1 ≤ symbolDistance M x y ∧ symbolDistance M x y ≤ 3 * M := by
+theorem word_lower {α : Type*} (d : Option α → Option α → ℕ) (r : List (Column α)) :
+    wordMetric d (leftWord r) (rightWord r) ≤ wordScore d r := by
+  sorry
+
+theorem word_reversal {α : Type*} (d : Option α → Option α → ℕ)
+    (hd : IsMetricScoring d) (r : List (Column α)) :
+    leftWord (r.map Prod.swap) = rightWord r ∧ rightWord (r.map Prod.swap) = leftWord r ∧
+      wordScore d (r.map Prod.swap) = wordScore d r := by
+  sorry
+
+theorem word_zero {α : Type*} (d : Option α → Option α → ℕ) (hd : IsMetricScoring d)
+    (r : List (Column α)) (hz : wordScore d r = 0) : leftWord r = rightWord r := by
+  sorry
+
+theorem word_self {α : Type*} (d : Option α → Option α → ℕ) (hd : IsMetricScoring d)
+    (w : List α) : wordMetric d w w = 0 := by
+  sorry
+
+theorem word_splice {α : Type*} (d : Option α → Option α → ℕ) (hd : IsMetricScoring d)
+    (r s : List (Column α)) (h : rightWord r = leftWord s) :
+    ∃ t, leftWord t = leftWord r ∧ rightWord t = rightWord s ∧
+      wordScore d t ≤ wordScore d r + wordScore d s := by
+  sorry
+
+theorem words_metric {α : Type*} (d : Option α → Option α → ℕ) (hd : IsMetricScoring d) :
+    IsMetricScoring (wordMetric d) := by
+  sorry
+
+theorem delete_columns_words {α : Type*} (w : List α) :
+    leftWord (deleteColumns w) = w ∧ rightWord (deleteColumns w) = [] := by
+  sorry
+
+theorem delete_columns_cost {α : Type*} (d : α → α → ℕ) (g : ℕ) (w : List α) :
+    alignmentCost d g (deleteColumns w) = g * w.length := by
+  sorry
+
+theorem cost_right_empty {α : Type*} (d : α → α → ℕ) (g : ℕ)
+    (a : List (Column α)) (h : rightWord a = []) :
+    alignmentCost d g a = g * (leftWord a).length := by
+  sorry
+
+theorem edit_delete_all {α : Type*} (d : α → α → ℕ) (g : ℕ)
+    (w : List α) (y : α) : editTo d g w y ≤ g * (w.length + 1) := by
+  sorry
+
+theorem edit_le_alignment {α : Type*} (d : α → α → ℕ) (g : ℕ)
+    (a : List (Column α)) (y : α) (h : rightWord a = [y]) :
+    editTo d g (leftWord a) y ≤ alignmentCost d g a := by
+  sorry
+
+theorem edit_attained {α : Type*} (d : α → α → ℕ) (g : ℕ)
+    (w : List α) (y : α) :
+    ∃ a : List (Column α), leftWord a = w ∧ rightWord a = [y] ∧
+      alignmentCost d g a = editTo d g w y := by
   sorry
 
 theorem edit_to_is_column_minimum {α : Type*} (d : α → α → ℕ) (g : ℕ)
@@ -23,8 +77,88 @@ theorem edit_to_is_column_minimum {α : Type*} (d : α → α → ℕ) (g : ℕ)
       alignmentCost d g a = editTo d g w y) := by
   sorry
 
+theorem edit_length_bound {α : Type*} (d : α → α → ℕ) (g : ℕ)
+    (w : List α) (y : α) : g * w.length ≤ editTo d g w y + g := by
+  sorry
+
 theorem nonsingleton_edit_lower {α : Type*} (d : α → α → ℕ) (g : ℕ)
     (w : List α) (y : α) (h : w.length ≠ 1) : g ≤ editTo d g w y := by
+  sorry
+
+theorem edit_singleton {α : Type*} (d : α → α → ℕ) (g : ℕ)
+    (x y : α) (h : d x y ≤ 2 * g) : editTo d g [x] y = d x y := by
+  sorry
+
+theorem distance_self {n p : ℕ} (M : ℕ) (x : Letter n p) :
+    distance M x x = 0 := by
+  sorry
+
+theorem distance_symmetric {n p : ℕ} (M : ℕ) (x y : Letter n p) :
+    distance M x y = distance M y x := by
+  sorry
+
+theorem distance_upper {n p : ℕ} (M : ℕ) (x y : Letter n p) :
+    distance M x y ≤ 2 * M := by
+  sorry
+
+theorem distance_positive {n p : ℕ} (M : ℕ) (hM : 3 ≤ M)
+    (x y : Letter n p) (h : x ≠ y) : 0 < distance M x y := by
+  sorry
+
+theorem distance_triangle {n p : ℕ} (M : ℕ) (hM : 3 ≤ M)
+    (x y z : Letter n p) : distance M x z ≤ distance M x y + distance M y z := by
+  sorry
+
+theorem scoring_is_metric {n p : ℕ} (M : ℕ) (hM : 3 ≤ M) :
+    IsMetricScoring (@symbolDistance n p M) := by
+  sorry
+
+theorem scoring_range {n p : ℕ} (M : ℕ) (hM : 3 ≤ M)
+    (x y : Option (Letter n p)) (hxy : x ≠ y) :
+    M - 1 ≤ symbolDistance M x y ∧ symbolDistance M x y ≤ 3 * M := by
+  sorry
+
+theorem distance_to_leaf_hub {n p : ℕ} (M : ℕ) (i : Fin n) :
+    distance M (.hub : Letter n p) (.leaf i) = M := by
+  sorry
+
+theorem distance_to_leaf_leaf {n p : ℕ} (M : ℕ) (i j : Fin n) :
+    distance M (.leaf i : Letter n p) (.leaf j) =
+      if i = j then 0 else 2 * (M - 1) := by
+  sorry
+
+theorem distance_to_leaf_decoy {n p : ℕ} (M : ℕ) (S : Block n p) (i : Fin n) :
+    distance M (.decoy S) (.leaf i) = if i ∈ S.val then M - 1 else 2 * M := by
+  sorry
+
+theorem decoy_leaf_lower {n p : ℕ} (M : ℕ) (S : Block n p) (i : Fin n) :
+    M - 1 ≤ distance M (.decoy S) (.leaf i) := by
+  sorry
+
+theorem word_singleton {n p : ℕ} (M : ℕ) (x : Letter n p) (i : Fin n) :
+    wordDistance M [x] i = distance M x (.leaf i) := by
+  sorry
+
+theorem subset_hub_cost {n p : ℕ} (M : ℕ) (A : Finset (Fin n)) :
+    subsetCost M A ([.hub] : List (Letter n p)) = A.card * M := by
+  sorry
+
+theorem subset_decoy_supported {n p : ℕ} (M : ℕ) (A : Finset (Fin n))
+    (S : Block n p) (hAS : A ⊆ S.val) :
+    subsetCost M A [.decoy S] = A.card * (M - 1) := by
+  sorry
+
+theorem sum_zero_at {n : ℕ} (A : Finset (Fin n)) (j : Fin n) (c : ℕ) :
+    (∑ i ∈ A, if j = i then 0 else c) = c * (A.erase j).card := by
+  sorry
+
+theorem subset_leaf_cost {n p : ℕ} (M : ℕ) (A : Finset (Fin n)) (j : Fin n) :
+    subsetCost M A ([.leaf j] : List (Letter n p)) = 2 * (M - 1) * (A.erase j).card := by
+  sorry
+
+theorem subset_nonsingleton_lower {n p : ℕ} (M : ℕ) (A : Finset (Fin n))
+    (w : List (Letter n p)) (hw : w.length ≠ 1) :
+    A.card * gap M ≤ subsetCost M A w := by
   sorry
 
 theorem every_subset_median_is_singleton {n p : ℕ} (M : ℕ) (hM : 3 ≤ M)
@@ -32,14 +166,38 @@ theorem every_subset_median_is_singleton {n p : ℕ} (M : ℕ) (hM : 3 ≤ M)
     (hw : IsMedian M A w) : w.length = 1 := by
   sorry
 
+theorem extend_to_block {n p : ℕ} (A : Finset (Fin n)) (hA : A.card ≤ p)
+    (hn : p ≤ n) : ∃ S : Block n p, A ⊆ S.val := by
+  sorry
+
 theorem hub_is_no_small_subset_median {n p : ℕ} (M : ℕ) (hM : 3 ≤ M)
     (hn : p ≤ n) (A : Finset (Fin n)) (hA : A.Nonempty) (hp : A.card ≤ p) :
     ¬ IsMedian M A ([.hub] : List (Letter n p)) := by
   sorry
 
+theorem leaf_is_candidate {n p : ℕ} (M : ℕ) (hp : 1 ≤ p) (j : Fin n) :
+    IsCandidate M ([.leaf j] : List (Letter n p)) := by
+  sorry
+
+theorem decoy_is_median {n p : ℕ} (M : ℕ) (hp : 2 ≤ p)
+    (S : Block n p) : IsMedian M S.val [.decoy S] := by
+  sorry
+
+theorem decoy_is_candidate {n p : ℕ} (M : ℕ) (hp : 2 ≤ p) (S : Block n p) :
+    IsCandidate M [.decoy S] := by
+  sorry
+
 theorem candidate_characterization {n p : ℕ} (M : ℕ) (hM : 3 ≤ M)
     (hp : 2 ≤ p) (hn : p ≤ n) (w : List (Letter n p)) :
     IsCandidate M w ↔ ∃ x : Letter n p, x ≠ .hub ∧ w = [x] := by
+  sorry
+
+theorem sum_membership {n : ℕ} (S : Finset (Fin n)) (a b : ℕ) :
+    (∑ i : Fin n, if i ∈ S then a else b) = a * S.card + b * (n - S.card) := by
+  sorry
+
+theorem star_hub_cost {n p : ℕ} (M : ℕ) :
+    starCost M ([.hub] : List (Letter n p)) = n * M := by
   sorry
 
 theorem star_leaf_cost {n p : ℕ} (M : ℕ) (j : Fin n) :
@@ -50,15 +208,58 @@ theorem star_decoy_cost {n p : ℕ} (M : ℕ) (S : Block n p) :
     starCost M [.decoy S] = decoyCost n p M := by
   sorry
 
+theorem leaf_cost_int (n M : ℕ) (hn : 1 ≤ n) (hM : 1 ≤ M) :
+    (leafCost n M : ℤ) = 2 * ((M : ℤ) - 1) * ((n : ℤ) - 1) := by
+  sorry
+
+theorem decoy_cost_int (n p M : ℕ) (hn : p ≤ n) (hM : 1 ≤ M) :
+    (decoyCost n p M : ℤ) = 2 * (M : ℤ) * n - ((M : ℤ) + 1) * p := by
+  sorry
+
+theorem strict_point_gaps {n p M : ℕ} (hp : 2 ≤ p) (hM : 3 ≤ M)
+    (hn : 2 * p + 2 ≤ n) : n * M < leafCost n M ∧ n * M < decoyCost n p M := by
+  sorry
+
 theorem hub_is_unique_global_optimum {n p : ℕ} (M : ℕ) (hM : 3 ≤ M)
     (hp : 2 ≤ p) (hn : 2 * p + 2 ≤ n) (w : List (Letter n p)) :
     n * M ≤ starCost M w ∧ (starCost M w = n * M ↔ w = [.hub]) := by
+  sorry
+
+theorem candidate_cost_lower {n p : ℕ} (M : ℕ) (hM : 3 ≤ M)
+    (hp : 2 ≤ p) (hn : p ≤ n) (w : List (Letter n p)) (hw : IsCandidate M w) :
+    poolCost n p M ≤ starCost M w := by
+  sorry
+
+theorem candidate_cost_attained {n p : ℕ} (M : ℕ) (hp : 2 ≤ p) (hn : p ≤ n) :
+    ∃ w : List (Letter n p), IsCandidate M w ∧ starCost M w = poolCost n p M := by
   sorry
 
 theorem exact_pool_optimum {n p : ℕ} (M : ℕ) (hM : 3 ≤ M)
     (hp : 2 ≤ p) (hn : p ≤ n) :
     (∀ w : List (Letter n p), IsCandidate M w → poolCost n p M ≤ starCost M w) ∧
     (∃ w : List (Letter n p), IsCandidate M w ∧ starCost M w = poolCost n p M) := by
+  sorry
+
+theorem triple_pool_value (n : ℕ) (hn : 8 ≤ n) :
+    poolCost n 3 n = 2 * (n - 1) ^ 2 := by
+  sorry
+
+theorem witness_parameters {p q : ℕ} (hp : 2 ≤ p) (hq : 1 ≤ q) :
+    2 * p + 2 ≤ witnessSize p q ∧ 3 ≤ witnessSize p q ∧
+    (q : ℤ) * ((p : ℤ) + 4) < (witnessSize p q : ℤ) := by
+  sorry
+
+theorem witness_cost_gap {p q : ℕ} (hp : 2 ≤ p) (hq : 1 ≤ q) :
+    let n := witnessSize p q
+    (2 * (q : ℤ) - 1) * (n : ℤ) ^ 2 < (q : ℤ) * (leafCost n n : ℤ) ∧
+    (2 * (q : ℤ) - 1) * (n : ℤ) ^ 2 < (q : ℤ) * (decoyCost n p n : ℤ) := by
+  sorry
+
+theorem no_factor_below_two (p q : ℕ) (hp : 2 ≤ p) (hq : 1 ≤ q)
+    (w : List (Letter (witnessSize p q) p))
+    (hw : IsCandidate (witnessSize p q) w) :
+    (2 * (q : ℤ) - 1) * (witnessSize p q : ℤ) ^ 2 <
+      (q : ℤ) * (starCost (witnessSize p q) w : ℤ) := by
   sorry
 
 theorem triple_star_obstruction (n : ℕ) (hn : 8 ≤ n) :
@@ -70,11 +271,8 @@ theorem triple_star_obstruction (n : ℕ) (hn : 8 ≤ n) :
     (∃ w : List (Letter n 3), IsCandidate n w ∧ starCost n w = 2 * (n - 1) ^ 2) := by
   sorry
 
-theorem no_factor_below_two (p q : ℕ) (hp : 2 ≤ p) (hq : 1 ≤ q)
-    (w : List (Letter (witnessSize p q) p))
-    (hw : IsCandidate (witnessSize p q) w) :
-    (2 * (q : ℤ) - 1) * (witnessSize p q : ℤ) ^ 2 <
-      (q : ℤ) * (starCost (witnessSize p q) w : ℤ) := by
+theorem double_incidence {n : ℕ} (v : Fin n → ℕ) :
+    (∑ j, ∑ i, if j = i then 0 else v j + v i) = 2 * (n - 1) * ∑ i, v i := by
   sorry
 
 theorem star_medoid_upper {α : Type*} {n : ℕ} (d : α → α → ℕ)
@@ -82,5 +280,188 @@ theorem star_medoid_upper {α : Type*} {n : ℕ} (d : α → α → ℕ)
     ∃ j : Fin n, n * metricStarCost d leaves (leaves j) ≤
       2 * (n - 1) * metricStarCost d leaves center := by
   sorry
+
+theorem light_subset {n p : ℕ} (h : p ≤ n) (f : Fin n → ℕ) :
+    ∃ S : Finset (Fin n), S.card = p ∧ n * (∑ i ∈ S, f i) ≤ p * ∑ i, f i := by
+  sorry
+
+theorem subset_triangle {α : Type*} {n p : ℕ} (d : α → α → ℕ) (hd : IsMetricScoring d)
+    (l : Fin n → α) (x z : α) (S : Finset (Fin n)) (hc : S.card = p)
+    (h : MetricMedian d l S z) :
+    p*d z x ≤ 2 * ∑ i ∈ S, d x (l i) ∧
+      metricStarCost d l z + (∑ i ∈ S, d x (l i)) ≤
+        metricStarCost d l x + (n-p)*d z x + ∑ i ∈ S, d z (l i) := by
+  sorry
+
+theorem subset_bound {α : Type*} {n p : ℕ} (d : α → α → ℕ) (hd : IsMetricScoring d)
+    (l : Fin n → α) (x z : α) (S : Finset (Fin n)) (hc : S.card = p) (hp : 0 < p)
+    (h : MetricMedian d l S z)
+    (hl : n * (∑ i ∈ S, d x (l i)) ≤ p * metricStarCost d l x) :
+    n * metricStarCost d l z ≤ (n+2*(n-p))*metricStarCost d l x ∧
+      (n * metricStarCost d l z = (n+2*(n-p))*metricStarCost d l x →
+        MetricMedian d l S x) := by
+  sorry
+
+theorem representative_bound {α : Type*} {n p : ℕ} (d : α → α → ℕ)
+    (hd : IsMetricScoring d) (l : Fin n → α) (x : α) (hp : 0 < p) (hn : p ≤ n)
+    (allowed : α → Prop) (h : RepresentativePool d l p allowed) :
+    ∃ z, allowed z ∧ n * metricStarCost d l z ≤ finiteBound n p * metricStarCost d l x := by
+  sorry
+
+theorem pair_at_equality {α : Type*} {n p : ℕ} (d : α → α → ℕ)
+    (hd : IsMetricScoring d) (l : Fin n → α) (x : α) (hp : 2 ≤ p) (hn : p ≤ n)
+    (h : ∀ i, 2*(n-1) * metricStarCost d l x ≤ n * metricStarCost d l (l i)) :
+    AllMedians d l p x := by
+  sorry
+
+theorem all_ties_strict {α : Type*} {n p : ℕ} (d : α → α → ℕ)
+    (hd : IsMetricScoring d) (l : Fin n → α) (x : α)
+    (hp : 2 ≤ p) (hn : p < n) (hx : 0 < metricStarCost d l x)
+    (hex : ∀ S : Finset (Fin n), S.card = p → ∃ z, MetricMedian d l S z) :
+    ∃ z, AllMedians d l p z ∧ n*metricStarCost d l z < finiteBound n p*metricStarCost d l x := by
+  sorry
+
+theorem sharp_self {n p : ℕ} (a : ℕ) (x : Letter n p) :
+    sharp a x x = 0 := by
+  sorry
+
+theorem sharp_symmetric {n p : ℕ} (a : ℕ) (x y : Letter n p) :
+    sharp a x y = sharp a y x := by
+  sorry
+
+theorem sharp_upper {n p : ℕ} (a : ℕ) (ha : 1 ≤ a) (x y : Letter n p) :
+    sharp a x y ≤ 3 * a := by
+  sorry
+
+theorem sharp_positive {n p : ℕ} (a : ℕ) (ha : 1 ≤ a)
+    (x y : Letter n p) (h : x ≠ y) : 0 < sharp a x y := by
+  sorry
+
+theorem sharp_triangle {n p : ℕ} (a : ℕ) (ha : 1 ≤ a)
+    (x y z : Letter n p) : sharp a x z ≤ sharp a x y + sharp a y z := by
+  sorry
+
+theorem sharp_is_metric {n p : ℕ} (a : ℕ) (ha : 1 ≤ a) :
+    IsMetricScoring (@sharpSymbol n p a) := by
+  sorry
+
+theorem sharp_range {n p : ℕ} (a : ℕ) (ha : 1 ≤ a)
+    (x y : Option (Letter n p)) (hxy : x ≠ y) :
+    a ≤ sharpSymbol a x y ∧ sharpSymbol a x y ≤ 3 * a := by
+  sorry
+
+theorem sharp_singleton {n p a : ℕ} (ha : 1 ≤ a) (x y : Letter n p) :
+    editTo (sharp a) (3*a) [x] y = sharp a x y := by
+  sorry
+
+theorem support_dominates {n p a : ℕ} (ha : 1 ≤ a) (S : Block n p)
+    (x : Letter n p) (hx : x ≠ .hub) (hm : ∀ i, x = .leaf i → i ∈ S.val) :
+    sharp a (.decoy S) x ≤ sharp a .hub x ∧ sharp a .hub x < 3*a ∧
+      ((∃ i, x = .leaf i) ∨ x = .decoy S → sharp a (.decoy S) x < sharp a .hub x) := by
+  sorry
+
+theorem sharp_pool_forward {n p a : ℕ} (ha : 1 ≤ a) (hn : p ≤ n)
+    (w : List (Letter n p)) (hw : SharpPool a w) : Nonhub w := by
+  sorry
+
+theorem sharp_pair_lower {n p a : ℕ} (ha : 1 ≤ a) (w : List (Letter n p))
+    {i j : Fin n} (hij : i ≠ j) :
+    2*a ≤ editTo (sharp a) (3*a) w (.leaf i) + editTo (sharp a) (3*a) w (.leaf j) := by
+  sorry
+
+theorem sharp_pool_exact {n p a : ℕ} (ha : 1 ≤ a) (hp : 2 ≤ p) (hn : p ≤ n)
+    (w : List (Letter n p)) : SharpPool a w ↔ Nonhub w := by
+  sorry
+
+theorem common_competitor {n p k : ℕ} (hp : k ≤ p) (hn : p ≤ n) (hk : 0 < k)
+    (s : Fin k → Letter n p) (hs : ∀ i, s i ≠ .hub) :
+    ∃ S : Block n p, (∀ j i, s j = .leaf i → i ∈ S.val) ∧
+      ∃ j, (∃ i, s j = .leaf i) ∨ s j = .decoy S := by
+  sorry
+
+theorem median_stability {n p a k : ℕ} (ha : 1 ≤ a) (hp : k ≤ p) (hn : p ≤ n)
+    (hk : 0 < k) (s : Fin k → Letter n p) (hs : ∀ i, s i ≠ .hub)
+    (w : List (Letter n p)) (hw : ∀ z, sampleCost a s w ≤ sampleCost a s z) :
+    Nonhub w := by
+  sorry
+
+theorem iterated_pool_exact {n p a : ℕ} (ha : 1 ≤ a) (hp : 2 ≤ p) (hn : p ≤ n)
+    (w : List (Letter n p)) : Generated a w ↔ Nonhub w := by
+  sorry
+
+theorem sharp_hub {n p a : ℕ} (ha : 1 ≤ a) :
+    sharpStar a ([.hub] : List (Letter n p)) = n*(a+1) := by
+  sorry
+
+theorem sharp_leaf {n p a : ℕ} (ha : 1 ≤ a) (j : Fin n) :
+    sharpStar a ([.leaf j] : List (Letter n p)) = 2*(n-1)*a := by
+  sorry
+
+theorem sharp_decoy {n p a : ℕ} (ha : 1 ≤ a) (S : Block n p) (hn : p ≤ n) :
+    sharpStar a [.decoy S] = (n+2*(n-p))*a := by
+  sorry
+
+theorem sharp_pool_value {n p a : ℕ} (ha : 1 ≤ a) (hp : 2 ≤ p) (hn : p ≤ n) :
+    (∀ w : List (Letter n p), Generated a w → finiteBound n p*a ≤ sharpStar a w) ∧
+    (∃ w : List (Letter n p), SharpPool a w ∧ sharpStar a w = finiteBound n p*a) := by
+  sorry
+
+theorem sharp_optimum {n p a : ℕ} (hp : 2 ≤ p) (hn : p < n) (ha : n < a)
+    (w : List (Letter n p)) :
+    n*(a+1) ≤ sharpStar a w ∧ (sharpStar a w = n*(a+1) ↔ w = [.hub]) := by
+  sorry
+
+theorem finite_witness (n p q : ℕ) (hp : 2 ≤ p) (hn : p < n) (hq : 1 ≤ q) :
+    ∃ a, n < a ∧ IsMetricScoring (@sharpSymbol n p a) ∧
+      (∀ w : List (Letter n p),
+        sharpStar a ([.hub] : List (Letter n p)) ≤ sharpStar a w ∧
+          (sharpStar a w = sharpStar a ([.hub] : List (Letter n p)) ↔ w = [.hub])) ∧
+      (∀ w : List (Letter n p), Generated a w →
+        (q*finiteBound n p-1) * sharpStar a ([.hub] : List (Letter n p)) < q*n*sharpStar a w) := by
+  sorry
+
+theorem word_median_exists {α : Type*} {n : ℕ} (d : Option α → Option α → ℕ)
+    (l : Fin n → List α) (S : Finset (Fin n)) :
+    ∃ z, MetricMedian (wordMetric d) l S z := by
+  sorry
+
+theorem strict_word_bound {α : Type*} {n p : ℕ} (d : Option α → Option α → ℕ)
+    (hd : IsMetricScoring d) (l : Fin n → List α) (x : List α)
+    (hp : 2 ≤ p) (hn : p < n) (hx : 0 < metricStarCost (wordMetric d) l x) :
+    ∃ z, AllMedians (wordMetric d) l p z ∧
+      n*metricStarCost (wordMetric d) l z <
+        finiteBound n p * metricStarCost (wordMetric d) l x := by
+  sorry
+
+theorem sharp_score {n p : ℕ} (a : ℕ) (r : List (Column (Letter n p))) :
+    wordScore (sharpSymbol a) r = alignmentCost (sharp a) (3*a) r := by
+  sorry
+
+theorem sharp_word {n p : ℕ} (a : ℕ) (w : List (Letter n p)) (x : Letter n p) :
+    wordMetric (sharpSymbol a) w [x] = editTo (sharp a) (3*a) w x := by
+  sorry
+
+theorem sharp_objective {n p : ℕ} (a : ℕ) (w : List (Letter n p)) :
+    metricStarCost (wordMetric (sharpSymbol a)) (sharpLeaves n p) w = sharpStar a w := by
+  sorry
+
+theorem sharp_seed {n p : ℕ} (a : ℕ) (w : List (Letter n p)) :
+    AllMedians (wordMetric (sharpSymbol a)) (sharpLeaves n p) p w ↔ SharpPool a w := by
+  sorry
+
+theorem hull_exact {n p a : ℕ} (ha : 1 ≤ a) (hp : 2 ≤ p) (hn : p ≤ n)
+    (w : List (Letter n p)) :
+    MedianHull (wordMetric (sharpSymbol a)) (sharpLeaves n p) p w ↔ Generated a w := by
+  sorry
+
+theorem sharp_word_witness (n p q : ℕ) (hp : 2 ≤ p) (hn : p < n) (hq : 1 ≤ q) :
+    ∃ a, n < a ∧ IsMetricScoring (@sharpSymbol n p a) ∧
+      (∀ w, metricStarCost (wordMetric (sharpSymbol a)) (sharpLeaves n p) w ≥ n*(a+1)) ∧
+      (∀ w, MedianHull (wordMetric (sharpSymbol a)) (sharpLeaves n p) p w →
+        (q*finiteBound n p-1) * (n*(a+1)) <
+          q*n*metricStarCost (wordMetric (sharpSymbol a)) (sharpLeaves n p) w) := by
+  sorry
+
+end
 
 end MedianBarrierChallenge

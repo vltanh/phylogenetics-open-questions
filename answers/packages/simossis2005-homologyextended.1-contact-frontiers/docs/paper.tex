@@ -1,0 +1,345 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{Contact-aware alignment of composition-adjusted profiles}
+\author{Formal Phylogenetics}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We combine homology-enriched profile scores, compositional adjustment
+of substitution weights, and explicit contact agreement in one
+profile-alignment objective. An exact algorithm remembers only
+matched past columns with unfinished contacts on both sides. For
+maximum live endpoint counts $w_A,w_B$ its score table has at most
+$3\binom{w_A+w_B}{w_A}$ entries at each pair of prefixes.
+For large widths, a minimum-cost flow optimizes the retained
+contact weight under a width budget. The omitted weight yields a
+bound on loss in the full alignment objective.
+\end{abstract}
+
+\section{Source and scoring problem}
+
+Simossis, Kleinjung and Heringa \cite[Discussion, p.~823]{src} propose
+combining homology extension with three compatible changes:
+composition-specific readjustment of an amino acid substitution
+matrix as in Yu, Wootton and Altschul \cite{yu}, different
+profile--profile scores, and contact or structural information.
+In the original procedure the input sequences are represented by
+position-specific profiles enriched with separately retrieved homologues.
+The proposal discusses the compatibility of each change with this
+representation. It does not specify a common objective or an
+optimization algorithm for nonlocal contacts.
+
+The later PRALINE server \cite[Integration of Secondary Structure, Table 1]{praline} combines PSI-derived profiles and
+secondary structure. Its helix, strand and coil matrices are fixed
+by structural class rather than fitted to the compared profiles'
+background frequencies. PROMALS \cite[Methods]{promals} uses a
+profile--profile HMM informed by secondary structure; PROMALS3D
+\cite[Materials and Methods, Figure 1]{promals3d} adds constraints
+derived from aligned structural templates, without using an explicit
+intra-profile contact-overlap term. The PSI-Coffee mode uses
+homology-derived profile templates for consistency scoring, and
+Expresso is a separate template mode in the 2011 server
+\cite[Protein template modes]{psicoffee}. MSACompro \cite[Methods]{msacompro}
+uses contact-map similarity for guide-tree distances and combines
+secondary structure and accessibility with posterior matching scores.
+These examples answer distinct parts of the proposal.
+
+Here we consider two supplied enriched profiles, on $m,n\geq1$ ordered columns. Let $p_i$ and $q_j$ be the residue-frequency vectors
+of columns $i$ and $j$. Homologues can contribute to these vectors
+through an existing pre-alignment. In the same ordered coordinates
+take weighted undirected contact maps $a_{u,i}$ for $u<i$ and
+$b_{v,j}$ for $v<j$, with weight zero for missing edges.
+The maps can be supplied as annotations to the profiles. For instance,
+a mapped side-chain contact in a structural homologue is assigned
+to the two profile columns containing its endpoint residues, and
+weights from multiple annotations on the same pair can be pooled.
+The algorithm takes these weights as data.
+
+For the composition-dependent substitution term choose positive
+background probability vectors $f,g$ for the two profiles,
+for example smoothed averages of the profile column distributions.
+For a positive target frequency matrix $Q^0$, let $Q^{f,g}$ minimize $\sum_{r,s} Q_{rs}\log(Q_{rs}/Q^0_{rs})$ over matrices with
+row marginal $f$ and column marginal $g$. Use the match score
+\[
+   M_{ij}=\sum_{r,s}p_i(r)q_j(s)
+                  \log\frac{Q^{f,g}_{rs}}{f_r g_s}+s_{ij},
+\]
+where $s_{ij}$ is an optional local feature score that can include
+secondary-structure agreement. This is the marginal-constrained
+version of the composition adjustment in Yu et al.
+\cite[Equations 3--4]{yu}, with the optional entropy constraint
+of their Equation 5 omitted. The minimizer exists and is unique by
+compactness and strict convexity. It is positive because mixing any
+candidate with a zero entry with the positive feasible matrix
+$f g^\mathsf{T}$ gives a negative infinite one-sided derivative
+of the objective at that candidate. Computing and representing the
+matrix are separate from the alignment recurrence below.
+
+An alignment is a path from $(0,0)$ to $(m,n)$ with steps
+$(1,0),(0,1),(1,1)$. The diagonal steps give a strictly
+increasing partial matching $\pi$, written in increasing order of
+both coordinates. A maximal run of gaps of one orientation incurs
+a fixed opening penalty and pays a fixed extension penalty for
+each later step in the run. Switching immediately to a gap of the
+opposite orientation is allowed and opens a new run.
+For a nonnegative contact scale $\lambda$, the score is
+\begin{equation}\label{eq:score}
+ S(\pi)=
+   \sum_{(i,j)\in\pi}M_{ij}
+   -\operatorname{GapCost}(\pi)
+   +\lambda\!\!\!\sum_{\substack{(u,v),(i,j)\in\pi\\u<i,\ v<j}}
+                    a_{u,i}\,b_{v,j}.
+\end{equation}
+We use path notation implicitly in $\operatorname{GapCost}$, since a
+matching can correspond to more than one interleaving of horizontal
+and vertical steps. The weighted contact term is the contact-map
+overlap score when both maps are unweighted. General maximum contact
+map overlap is computationally hard
+\cite{gip,caprara}. Evans and Wareham give related exact algorithms
+for arc-preserving edit-distance objectives, including bounds
+parameterized by the number of arcs crossing a cut
+\cite[Section 2]{evans}. We use common-contact rewards and count
+distinct live left endpoints, which can be much fewer than the
+crossing arcs.
+
+\section{Exact optimization by live endpoints}
+
+At an $A$ prefix $i$, define
+\[
+   F_A(i)=\{u\le i:\ \exists i'>i\;\; a_{u,i'}\ne0\}.
+\]
+Define $F_B(j)$ similarly. Write $w_A=\max_i|F_A(i)|$ and
+$w_B=\max_j|F_B(j)|$. The aligner keeps the portion of the present
+matching with endpoints in $F_A(i)\times F_B(j)$, along with
+whether the last step was a match, a gap in $A$, or a gap in $B$.
+The initial last-step state is treated as a match for the purpose
+of charging an opening at the first gap.
+
+\begin{theorem}\label{thm:dp}
+Given the match scores, the contact maps and the gap penalties, an
+optimal score and corresponding alignment can be computed in
+\[
+ O\left(mn(1+w_A+w_B)^2\binom{w_A+w_B}{w_A}\right)
+\]
+arithmetic operations after preparing the frontiers and the
+data for their contact lookups.
+At $(i,j)$ the state count is at most
+$3\binom{|F_A(i)|+|F_B(j)|}{|F_A(i)|}$.
+The recurrence also works for precomputed signed shared-contact
+rewards with the same support in the two maps.
+\end{theorem}
+
+\begin{proof}
+Consider a transition at prefixes $(i,j)$. A diagonal transition to
+$(i+1,j+1)$ earns the match score and the sum of new rewards
+$\lambda a_{u,i+1} b_{v,j+1}$ over earlier matched pairs $(u,v)$.
+Any contributing pair necessarily has $u\in F_A(i)$ and
+$v\in F_B(j)$, so the stored partial matching suffices. A gap
+transition changes only the affine gap score. Restrict the stored
+matching to the new frontiers, and on a diagonal transition put in
+the new match if its two endpoints belong to those frontiers.
+A previously consumed vertex cannot become live again once forgotten:
+the set of its possible future endpoints only shrinks.
+By induction on $i+j$, two histories with the same state have
+the same possible suffixes with the same increments. Store only
+the best accumulated score per state, initialize the empty state
+at the origin, advance along legal moves, and maximize at the
+terminal cell. Recording the predecessor for each finite table
+entry yields an optimal path.
+
+At a fixed cell an increasing matching of size $r$ between the
+frontiers is determined by its two $r$-element endpoint subsets.
+Their paired order is forced. Vandermonde's identity gives
+\[
+ \sum_r \binom{|F_A(i)|}{r}\binom{|F_B(j)|}{r}
+       =\binom{|F_A(i)|+|F_B(j)|}{|F_A(i)|}.
+\]
+Each state has at most three successors. Precompute the list of
+live left endpoints before each next column and their weights to
+that column. These lookups can be indexed by frontier position
+since any nonzero edge terminates from a live endpoint.
+The old-to-new frontier index maps follow from the sorted lists.
+Represent a state by the two ordered subsets and the gap type.
+Using combination ranks computed via Pascal's recurrence,
+enumeration and indexing take at most $O((1+w_A+w_B)^2)$
+arithmetic operations per state. Match and contact contributions
+take at most linear work in the frontier sizes. The total follows.
+\end{proof}
+
+Frontiers can be prepared by inserting each column at its index and
+removing it upon passing its last neighbor. For example, contact
+lists ordered by right endpoint allow contact lookups to be
+precomputed in time polynomial in the number of supplied edges,
+lengths and widths. If only the score is required, the grid can be
+evaluated a row at a time. Backtracking with all saved predecessors
+uses the full score-table bound in space. When all contacts are absent
+the recurrence reduces to ordinary profile alignment with affine
+gaps. A star with all contacts from its first column has width one,
+even when its first cut has arbitrarily many crossing arcs.
+The same distinction holds for complete bipartite contacts from
+$w$ early columns to many later columns.
+
+\section{Width control with an objective certificate}
+
+For one ordered weighted contact map with nonnegative weights,
+consider retaining a subset of its edges such that at most $w$
+earlier endpoints remain live at any cut. We first maximize its
+retained total weight. Although the two-profile alignment objective
+couples the maps, this optimization yields a useful sufficient
+guarantee on the error of using the sparse inputs.
+
+\begin{theorem}\label{thm:flow}
+A maximum-weight subset with live endpoint count at most $w$ can
+be obtained by an integral minimum-cost flow in a graph of size
+linear in the number of columns plus the number of input contacts.
+\end{theorem}
+
+\begin{proof}
+For each left endpoint $u$, if any contact is retained, let $v>u$
+be its last retained right endpoint. Retaining all contacts from
+$u$ to columns up to $v$ does not change its live interval
+$[u,v)$ and cannot reduce its weight. Therefore it suffices to
+choose at most one such interval per $u$. The profit of $[u,v)$
+is the cumulative weight of these contacts, and at most $w$
+selected intervals may cross any cut.
+
+Construct time vertices $0,1,\ldots,L$ for a profile of length $L$,
+with zero-cost arcs $(t,t+1)$ of capacity $w$. Give each left
+endpoint $u$ with a contact a private vertex $u'$ and a zero-cost
+arc $(u,u')$ of capacity one. For each allowed right endpoint $v$,
+give $(u',v)$ capacity one and cost the negative of the corresponding
+interval profit. Send $w$ units of flow from $0$ to $L$. An
+integral flow can use at most one interval per left endpoint.
+The sum of timeline flow and interval flow across each cut is $w$,
+so the selected intervals obey the width bound.
+Conversely, from any permitted selection, send one unit through
+each selected interval option, and send $w$ minus its crossing count
+along the time arc at each cut. At each time vertex conservation holds
+because the change in the crossing count is the number of intervals
+starting there minus the number ending there. This is a feasible flow
+with cost minus the total retained weight. Integrality is the
+standard integral minimum-cost flow property. Thus an optimum gives
+the desired retained contacts.
+\end{proof}
+
+\begin{theorem}\label{thm:bound}
+Suppose that $a,b$ are nonnegative. Let $\widehat a,\widehat b$
+be maps obtained by deleting edges from $a,b$, with omitted total
+weights $D_A,D_B$. Denote the maxima of the original weights by
+$a_{\max},b_{\max}$, using zero for an empty map. If $\widehat\pi$
+optimizes the sparse score $\widehat S$ and $\pi^\star$ the full score,
+\[
+  0\leq S(\pi^\star)-S(\widehat\pi)
+        \leq \Delta,\qquad
+  \Delta=\lambda(D_A b_{\max}+D_B a_{\max}).
+\]
+More precisely, $S(\pi^\star)\leq\widehat S(\widehat\pi)+\Delta$,
+so evaluating $S(\widehat\pi)$ gives an interval for the optimal score.
+Each flow in Theorem~\ref{thm:flow} minimizes the corresponding
+omitted weight at its prescribed width. Under a total budget $W$
+on the sum of the two widths, trying feasible splits $(i,W-i)$ and taking
+the smallest $\Delta$ minimizes this error bound.
+\end{theorem}
+
+\begin{proof}
+Every $A$ contact contributes at most once to the sum in
+\eqref{eq:score}, since a matching assigns each endpoint to at most
+one $B$ column. The same holds for a $B$ contact. A pair contribution
+lost by pruning uses at least one omitted edge. Charging it to the
+omitted sides, and allowing double charges when both are omitted,
+bounds the loss for any alignment:
+\[
+        0\le S(\pi)-\widehat S(\pi)\le\Delta.
+\]
+Consequently
+$S(\pi^\star)\le\widehat S(\pi^\star)+\Delta
+\le\widehat S(\widehat\pi)+\Delta\le S(\widehat\pi)+\Delta$.
+The flow minimizes $D_A$ or $D_B$ for a specified width, and the
+coefficients in $\Delta$ are fixed and nonnegative. If a solution
+has total width below $W$, one can increase a budget to exhaust
+$W$ and preserve feasibility. Enumerating all splits then minimizes
+the bound. This need not minimize the actual alignment error.
+\end{proof}
+
+\begin{corollary}\label{cor:scores}
+If the match scores used by the sparse optimizer each differ from
+their mathematical values by at most $\varepsilon$, the full-score
+regret bound becomes
+$\Delta+2\min(m,n)\varepsilon$.
+\end{corollary}
+\begin{proof}
+The match-score error of a path is at most
+$\min(m,n)\varepsilon$. Apply this once to the full optimum
+before comparing approximate sparse scores and once to the returned
+path after that comparison.
+\end{proof}
+
+This gives an exact optimizer for an annotated profile merge at
+manageable live width, or a certified approximation to that
+merge at larger widths. The score itself depends on the supplied
+profiles, background and contact annotations. Theorems~\ref{thm:dp}
+and \ref{thm:bound} do not establish a statistical accuracy gain.
+In a progressive method each merge can use the recurrence on its
+given profiles. Its optimum is local to that merge, with the
+guide order and construction of the merged profile held external.
+
+\paragraph{Credits.}
+V. A. Simossis, J. Kleinjung and J. Heringa proposed the combination.
+The-Anh Vu-Le directed the work. OpenAI Codex developed the exact
+algorithm, bounds, synthetic checks and Lean statements.
+
+\begin{thebibliography}{10}
+\raggedright
+\bibitem{src} V. A. Simossis, J. Kleinjung and J. Heringa.
+Homology-extended sequence alignment.
+\emph{Nucleic Acids Research} 33, 816--824, 2005.
+\href{https://doi.org/10.1093/nar/gki233}{doi:10.1093/nar/gki233}.
+\bibitem{yu} Y.-K. Yu, J. C. Wootton and S. F. Altschul.
+The compositional adjustment of amino acid substitution matrices.
+\emph{PNAS} 100, 15688--15693, 2003.
+\href{https://doi.org/10.1073/pnas.2533904100}{doi:10.1073/pnas.2533904100}.
+\bibitem{praline} V. A. Simossis and J. Heringa.
+PRALINE: a multiple sequence alignment toolbox that integrates
+homology-extended and secondary structure information.
+\emph{Nucleic Acids Research} 33, W289--W294, 2005.
+\href{https://doi.org/10.1093/nar/gki390}{doi:10.1093/nar/gki390}.
+\bibitem{promals} J. Pei and N. V. Grishin.
+PROMALS: towards accurate multiple sequence alignments of distantly related proteins.
+\emph{Bioinformatics} 23, 802--808, 2007.
+\href{https://doi.org/10.1093/bioinformatics/btm017}{doi:10.1093/bioinformatics/btm017}.
+\bibitem{promals3d} J. Pei, B.-H. Kim and N. V. Grishin.
+PROMALS3D: a tool for multiple protein sequence and structure alignments.
+\emph{Nucleic Acids Research} 36, 2295--2300, 2008.
+\href{https://doi.org/10.1093/nar/gkn072}{doi:10.1093/nar/gkn072}.
+\bibitem{psicoffee} P. Di Tommaso, S. Moretti, I. Xenarios, M. Orobitg,
+A. Montanyola, J.-M. Chang, J.-F. Taly and C. Notredame.
+T-Coffee: a web server for the multiple sequence alignment of protein
+and RNA sequences using structural information and homology extension.
+\emph{Nucleic Acids Research} 39, W13--W17, 2011.
+\href{https://doi.org/10.1093/nar/gkr245}{doi:10.1093/nar/gkr245}.
+\bibitem{msacompro} X. Deng and J. Cheng.
+MSACompro: protein multiple sequence alignment using predicted secondary
+structure, solvent accessibility, and residue-residue contacts.
+\emph{BMC Bioinformatics} 12, 472, 2011.
+\href{https://doi.org/10.1186/1471-2105-12-472}{doi:10.1186/1471-2105-12-472}.
+\bibitem{gip} D. Goldman, S. Istrail and C. H. Papadimitriou.
+Algorithmic aspects of protein structure similarity.
+\emph{40th Annual Symposium on Foundations of Computer Science},
+512--522, 1999.
+\href{https://doi.org/10.1109/SFFCS.1999.814624}{doi:10.1109/SFFCS.1999.814624}.
+\bibitem{caprara} A. Caprara, R. Carr, S. Istrail, G. Lancia and B. Walenz.
+1001 optimal PDB structure alignments: integer programming methods for finding
+the maximum contact map overlap.
+\emph{Journal of Computational Biology} 11, 27--52, 2004.
+\href{https://doi.org/10.1089/106652704773416876}{doi:10.1089/106652704773416876}.
+\bibitem{evans} P. A. Evans and H. T. Wareham.
+Exact algorithms for computing pairwise alignments and 3-medians
+from structure-annotated sequences.
+\emph{Pacific Symposium on Biocomputing} 6, 559--570, 2001.
+\href{https://doi.org/10.1142/9789814447362_0054}{doi:10.1142/9789814447362\_0054}.
+\end{thebibliography}
+\end{document}

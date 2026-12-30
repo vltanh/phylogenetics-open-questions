@@ -1,65 +1,8 @@
 module
 
-public import Std.Tactic
+public import IndexSpectra.AlgorithmDefs
 
 @[expose] public section
-
--- BEGIN SHARED DEFINITIONS
-namespace IndexSpectra
-
-/-- Number of one-bits in a natural number. -/
-def weight (n : Nat) : Nat := if n = 0 then 0 else weight (n / 2) + n % 2
-termination_by n
-decreasing_by omega
-
-/-- A plane representative of a finite rooted full binary tree. -/
-inductive Tree
-  | leaf : Tree
-  | fork : Tree → Tree → Tree
-  deriving DecidableEq, Repr
-
-/-- Rooted tree isomorphism, allowing exchange of daughters at each vertex. -/
-def ShapeEq : Tree → Tree → Prop
-  | .leaf, .leaf => True
-  | .fork a b, .fork c d =>
-      (ShapeEq a c ∧ ShapeEq b d) ∨ (ShapeEq a d ∧ ShapeEq b c)
-  | _, _ => False
-
-def leaves : Tree → Nat
-  | .leaf => 1
-  | .fork a b => leaves a + leaves b
-
-/-- Rogers' number of internal vertices with unequal daughter leaf counts. -/
-def rogers : Tree → Nat
-  | .leaf => 0
-  | .fork a b => rogers a + rogers b + if leaves a = leaves b then 0 else 1
-
-/-- Number of internal vertices whose two rooted daughter shapes differ. -/
-noncomputable def symmetry : Tree → Nat
-  | .leaf => 0
-  | .fork a b => symmetry a + symmetry b + @ite Nat (ShapeEq a b) (Classical.propDecidable _) 0 1
-
-/-- The exact feasible index values at a fixed positive leaf count. -/
-def Admissible (n k : Nat) : Prop :=
-  (n = 1 ∧ k = 0) ∨
-  (2 ≤ n ∧ weight n ≤ k+1 ∧ k+2 ≤ n ∧ (k=1 → weight n ≠ 1))
-
-/-- Simultaneous realization, stronger than equality of the two spectra. -/
-def Realizes (n k : Nat) : Prop :=
-  ∃ t : Tree, leaves t = n ∧ rogers t = k ∧ symmetry t = k
-
-/-- The attained values, as a predicate on natural numbers. -/
-def spectrum (index : Tree → Nat) (n : Nat) : Nat → Prop :=
-  fun k => ∃ t : Tree, leaves t=n ∧ index t=k
-
-/-- Counts the distinct attainable values below n. The bounds prove that all
-values of Rogers' and symmetry-node indices are below n. -/
-noncomputable def spectrumCount (index : Tree → Nat) (n : Nat) : Nat := by
-  classical
-  exact ((List.range n).filter (fun k => decide (spectrum index n k))).length
-
-end IndexSpectra
--- END SHARED DEFINITIONS
 
 namespace IndexSpectraChallenge
 open IndexSpectra
@@ -88,6 +31,98 @@ theorem intermediate_spectrum (index : Tree → Nat)
     (lower : ∀ t, rogers t ≤ index t) (upper : ∀ t, index t ≤ symmetry t)
     (n k : Nat) :
     (∃ t : Tree, leaves t=n ∧ index t=k) ↔ Admissible n k := by
+  sorry
+
+theorem weight_even (n : Nat) : weight (2*n) = weight n := by
+  sorry
+
+theorem weight_odd (n : Nat) : weight (2*n+1) = weight n + 1 := by
+  sorry
+
+theorem weight_add_le (a b : Nat) : weight (a+b) ≤ weight a + weight b := by
+  sorry
+
+theorem weight_pos (n : Nat) (hn : 0<n) : 0<weight n := by
+  sorry
+
+theorem weight_le (n : Nat) : weight n ≤ n := by
+  sorry
+
+theorem weight_lt (n : Nat) (hn : 2≤n) : weight n < n := by
+  sorry
+
+theorem weight_pow_two (h : Nat) : weight (2^h)=1 := by
+  sorry
+
+theorem weight_two_powers (a b : Nat) (hab : a≠b) : weight (2^a+2^b)=2 := by
+  sorry
+
+theorem rogers_le_symmetry (t : Tree) : rogers t ≤ symmetry t := by
+  sorry
+
+theorem weight_rogers (t : Tree) : weight (leaves t) ≤ rogers t + 1 := by
+  sorry
+
+theorem symmetry_upper (t : Tree) : symmetry t ≤ leaves t - 2 := by
+  sorry
+
+theorem zero_power (t : Tree) (hz : rogers t=0) : ∃ h : Nat, leaves t=2^h := by
+  sorry
+
+theorem zeros_same_shape (a b : Tree) (ha : rogers a=0) (hb : rogers b=0)
+    (hn : leaves a=leaves b) : ShapeEq a b := by
+  sorry
+
+theorem zero_symmetry (t : Tree) (hz : rogers t=0) : symmetry t=0 := by
+  sorry
+
+theorem one_weight_two (t : Tree) (ho : rogers t=1) : weight (leaves t)=2 := by
+  sorry
+
+theorem one_symmetry_weight_two (t : Tree) (ho : symmetry t=1) : weight (leaves t)=2 := by
+  sorry
+
+theorem rogers_admissible (t : Tree) : Admissible (leaves t) (rogers t) := by
+  sorry
+
+theorem symmetry_admissible (t : Tree) : Admissible (leaves t) (symmetry t) := by
+  sorry
+
+theorem shape_inflate (a b : Tree) : ShapeEq (inflate a) (inflate b) ↔ ShapeEq a b := by
+  sorry
+
+theorem double_fits {t : Tree} {n k : Nat} (h : Fits t n k) :
+    Fits (inflate t) (2*n) k := by
+  sorry
+
+theorem join_fits {a b : Tree} {n m k j : Nat}
+    (ha : Fits a n k) (hb : Fits b m j) (ne : n ≠ m) :
+    Fits (.fork a b) (n+m) (k+j+1) := by
+  sorry
+
+theorem attach_fits {t : Tree} {n k : Nat} (h : Fits t n k) (hn : 2 ≤ n) :
+    Fits (.fork .leaf t) (n+1) (k+1) := by
+  sorry
+
+theorem build_correct (n k : Nat) (h : Admissible n k) : Fits (build n k) n k := by
+  sorry
+
+theorem witness_iff (n k : Nat) :
+    (∃ t, witness n k = some t ∧ Fits t n k) ↔ Admissible n k := by
+  sorry
+
+theorem reject_iff (n k : Nat) :
+    witness n k = none ↔ ¬ spectrum rogers n k := by
+  sorry
+
+theorem prefix_length (n m : Nat) (hn : 2 ≤ n) (hm : m < n) :
+    ((List.range m).filter (fun k => decide (Admissible n k))).length =
+    m - (weight n - 1) - if 2 ≤ m ∧ weight n = 1 then 1 else 0 := by
+  sorry
+
+theorem spectrum_count (index : Tree → Nat)
+    (lower : ∀ t, rogers t ≤ index t) (upper : ∀ t, index t ≤ symmetry t)
+    (n : Nat) : spectrumCount index n = valueCount n := by
   sorry
 
 end IndexSpectraChallenge

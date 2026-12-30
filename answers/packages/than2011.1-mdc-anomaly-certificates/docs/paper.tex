@@ -1,358 +1,802 @@
-% Options for packages loaded elsewhere
-\PassOptionsToPackage{unicode}{hyperref}
-\PassOptionsToPackage{hyphens}{url}
-\PassOptionsToPackage{dvipsnames,svgnames,x11names}{xcolor}
-%
-\documentclass[
-  10pt,
-]{article}
-\usepackage{amsmath,amssymb}
-\usepackage{iftex}
-\ifPDFTeX
-  \usepackage[T1]{fontenc}
-  \usepackage[utf8]{inputenc}
-  \usepackage{textcomp} % provide euro and other symbols
-\else % if luatex or xetex
-  \usepackage{unicode-math} % this also loads fontspec
-  \defaultfontfeatures{Scale=MatchLowercase}
-  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
-\fi
-\usepackage{lmodern}
-\ifPDFTeX\else
-  % xetex/luatex font selection
-  \setmainfont[]{DejaVu Serif}
-  \setmonofont[]{DejaVu Sans Mono}
-\fi
-% Use upquote if available, for straight quotes in verbatim environments
-\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
-\IfFileExists{microtype.sty}{% use microtype if available
-  \usepackage[]{microtype}
-  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
-}{}
-\makeatletter
-\@ifundefined{KOMAClassName}{% if non-KOMA class
-  \IfFileExists{parskip.sty}{%
-    \usepackage{parskip}
-  }{% else
-    \setlength{\parindent}{0pt}
-    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
-}{% if KOMA class
-  \KOMAoptions{parskip=half}}
-\makeatother
-\usepackage{xcolor}
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
 \usepackage[margin=1in]{geometry}
-\usepackage{longtable,booktabs,array}
-\usepackage{calc} % for calculating minipage widths
-% Correct order of tables after \paragraph or \subparagraph
-\usepackage{etoolbox}
-\makeatletter
-\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
-\makeatother
-% Allow footnotes in longtable head/foot
-\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
-\makesavenoteenv{longtable}
-\setlength{\emergencystretch}{3em} % prevent overfull lines
-\providecommand{\tightlist}{%
-  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
-\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
-\ifLuaTeX
-  \usepackage{selnolig}  % disable illegal ligatures
-\fi
-\usepackage{bookmark}
-\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
-\urlstyle{same}
-\hypersetup{
-  colorlinks=true,
-  linkcolor={Maroon},
-  filecolor={Maroon},
-  citecolor={Blue},
-  urlcolor={Blue},
-  pdfcreator={LaTeX via pandoc}}
-
-\author{}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tikz,hyperref}
+\definecolor{deep}{RGB}{19,72,83}
+\definecolor{rust}{RGB}{151,69,27}
+\hypersetup{colorlinks=true,linkcolor=deep,citecolor=deep,urlcolor=deep}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\G}{\mathcal G}
+\newcommand{\Sref}{S}
+\newcommand{\C}{\mathcal C}
+\newcommand{\m}{\mathcal M}
+\newcommand{\dc}{\operatorname{DC}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\real}{\mathbb R}
+\newcommand{\rat}{\mathbb Q}
+\newcommand{\N}{\mathbb N}
+\title{Anomaly zones for minimizing deep coalescences\\on rooted species trees}
+\author{The-Anh Vu-Le}
 \date{}
-
 \begin{document}
+\maketitle
+\begin{abstract}
+For a binary species tree of any size we give a finite test for every
+branch-length vector that distinguishes a strict MDC anomaly, an optimal
+tie and a unique correct optimum. Counts of pure and mixed lineages
+determine the weights of all candidate clades. Optimal split tests then
+characterize each of the three cases without enumerating gene trees.
+In survival coordinates the comparison regions are semialgebraic.
+On an edge subtending $m$ leaves a nonidentical comparison has at most
+$m-1$ positive zeros. On a cherry edge the region of correct optimality
+is an interval. For a five-leaf species shape the full test reduces
+to two polynomial inequalities. A single threshold on the branch
+above the cherries separates unique recovery from a strict anomaly.
+There is an open region where every rooted nearest-neighbor interchange
+raises the expected cost, although a more distant candidate improves it.
+This obstruction persists at every larger size with explicit positive
+branch lengths.
+\end{abstract}
 
-\section{MDC anomalies can be invisible to every nearest-neighbor
-interchange}\label{mdc-anomalies-can-be-invisible-to-every-nearest-neighbor-interchange}
+\section{The comparison problem}
 
-\textbf{Research draft --- 29 November 2026.} Directed by The-Anh Vu-Le;
-developed with OpenAI Codex. This draft advances catalogue question
-\texttt{than2011.1}. It does not characterize the entire MDC anomaly
-zone. Its Lean proof scripts have not been compiled.
+Let $S$ be a rooted binary species tree on a finite nonempty taxon set
+$X$, with one sampled lineage per species. Trees with the same labeled
+topology up to exchanging children are identified. On every proper
+internal branch $e$ write $q_e=\exp(-t_e)$, where $t_e$ is the length
+in coalescent units. We take $0<q_e<1$. The population above the root
+continues indefinitely and has $q=0$. Pendant lengths have no effect.
+Under the multispecies coalescent an unordered pair in a population
+coalesces at rate one, independently of other populations.
 
-\subsection{Abstract}\label{abstract}
-
-The minimum-deep-coalescence (MDC) anomaly zone is the parameter region
-in which a species tree fails to minimize its own expected
-reconciliation score. We exhibit a positive-length five-taxon species
-tree that is a strict local minimum under all six rooted
-nearest-neighbor interchanges, although another tree has smaller
-expected score. Both margins are exact rational numbers. Thus checking
-all immediate NNI neighbors cannot characterize MDC anomaly zones. We
-also prove exact scalar robustness lemmas used by a separate
-arbitrary-size construction. The accompanying Lean draft evaluates an
-explicit finite coalescent recursion rather than accepting a table of
-topology probabilities as hypotheses. Every numbered statement in this
-manuscript has a corresponding Lean statement. The continuous-time
-interpretation of the finite recurrence is derived in the text; a
-separate extension note contains the unformalized symbolic region and
-arbitrary-size tree construction.
-
-\subsection{1. Question and conventions}\label{question-and-conventions}
-
-Than and Rosenberg (2011) proved MDC inconsistency for asymmetric
-four-taxon species trees and for every species-tree topology with at
-least five taxa. Their discussion asks for a general characterization of
-the anomaly zones. We address a narrower structural issue: must an
-anomalous species tree have a better-scoring rooted NNI neighbor? The
-answer is no, already for five taxa. A separate
-\href{../EXTENSIONS.md}{extension note} supplies the hand argument for
-every larger order.
-
-All trees are rooted, binary, and have one sampled gene lineage per
-species. An NNI at the edge between the root of \texttt{((A,B),C)} and
-its child \texttt{(A,B)} replaces that subtree by \texttt{(A,(B,C))} or
-\texttt{(B,(A,C))}. This definition applies also when the parent is the
-root. A rooted five-taxon tree has six such neighbors. Left-right order
-of children has no biological meaning.
-
-For a gene tree \(G\) and a candidate species tree \(T\), write
-\(\alpha(G,T)\) for its deep-coalescence cost. If \(A\) is a proper
-nontrivial cluster of \(T\), let \(k_G(A)\) be the number of maximal
-subtrees of \(G\) whose leaves lie in \(A\). The standard reconciliation
-formula is
-
+For a rooted binary gene tree $g$ and a nonempty set $A\subseteq X$,
+let $K_A(g)$ be the number of maximal subtrees of $g$ all of whose
+leaves lie in $A$. Write $\C(T)$ for the internal clades of a candidate
+$T$, including the root. The extra-lineage formula \cite{TN,TR} gives
 \[
-\alpha(G,T)=\sum_{A\in\mathcal C(T)}(k_G(A)-1).
+ \dc(g,T)=\sum_{A\in\C(T)}(K_A(g)-1),\qquad
+ F_q(T)=\E_{S,q}\,\dc(g,T),\qquad D_T(q)=F_q(T)-F_q(S).
 \]
+Indeed the maximal pure subtrees are the lineages crossing the top of
+the corresponding candidate branch. The root contributes zero.
 
-Here \(\mathcal C(T)\) excludes singleton clusters and the full leaf
-set. The same formula is unchanged if the full leaf set is included,
-since its summand is zero. For a gene-tree distribution \(P\), let
-\(F_P(T)=\mathbb E_P[\alpha(G,T)]\). We call \(S\) anomalous for MDC if
-some \(T\) has \(F_P(T)<F_P(S)\), with \(P\) generated on \(S\) by the
-multispecies coalescent. This strict convention avoids questions about
-ties.
+A \emph{strict anomaly} means $D_T(q)<0$ for some $T$. In its absence
+there is an \emph{optimal tie} if some different topology has zero
+contrast. Otherwise $S$ is the unique optimum. Than and Rosenberg
+\cite[Sections 3 and 4]{TR} classify the four-leaf case, establish
+existence on larger trees and ask for a general characterization.
+They count optimal ties as a failure of unique recovery. We keep the
+tie set separate from the strict anomaly zone.
 
-The cost decomposition and the pre-existing exact MDC algorithms are due
-to earlier work, notably Than and Nakhleh (2009). We do not claim either
-as new. The contribution in this manuscript is the exact local
-obstruction. The arbitrary-size strengthening is recorded separately in
-the extension note. The source search was targeted; this is a research
-draft, not a claim of exhaustive bibliographic novelty verification.
+Theorem~\ref{thm:test} gives the general test and Theorem~\ref{thm:cells}
+gives its polynomial form. The construction combines a population
+calculation for the expected clade weights with the clade optimization
+principle of \cite{TN}. Theorem~\ref{thm:cuts} controls the change of
+the zone along each axis. Theorem~\ref{thm:five} shows exactly where
+a local interchange test fails on an explicit shape.
 
-\subsection{2. Exact five-taxon
-obstruction}\label{exact-five-taxon-obstruction}
+\section{Computing expected clade costs}
 
-Use labels \(a,b,c,d,e\) corresponding to \texttt{1,2,3,4,0} in the
-code. Put
+Fix a target $A$. An active gene lineage is \emph{pure} if all its leaves
+lie in $A$. A nonpure lineage may contain completed maximal pure
+subtrees. Keep the state $(a,b,c)$ of pure lineages, other lineages and
+completed pure subtrees inside those other lineages. The initial state
+of a leaf is $(1,0,0)$ inside $A$ and $(0,1,0)$ outside. At a speciation
+vertex combine independent child states by componentwise addition.
+In a population the transition table is
+\begin{equation}\label{eq:step}
+\begin{array}{lll}
+\toprule
+\text{pair}&\text{multiplicity}&\text{next state}\\
+\midrule
+\text{pure with pure}&\binom a2&(a-1,b,c)\\
+\text{pure with other}&ab&(a-1,b,c+1)\\
+\text{other with other}&\binom b2&(a,b-1,c)\\
+\bottomrule
+\end{array}
+\end{equation}
+Omit a transition of multiplicity zero. Let $J$ act on functions of
+states by summing the next values times their multiplicities.
 
+For $k=a+b$, $\lambda_j=\binom j2$ and $0\le r<k$, define
+\begin{equation}\label{eq:mass}
+ L_{k,r}(q)=\sum_{i=0}^r
+ \frac{q^{\lambda_{k-i}}}
+ {\prod_{0\le j\le r,\ j\ne i}(\lambda_{k-j}-\lambda_{k-i})},\qquad
+ B_q H(a,b,c)=\sum_{r=0}^{k-1}L_{k,r}(q)\,J^rH(a,b,c).
+\end{equation}
+A prescribed sequence has rate one for each specified pair. Its weight
+for exactly $r$ mergers is the convolution of the holding factors
+$\exp(-\lambda_{k-i}t)$, including survival after the last merger.
+The rates are distinct. Partial fractions of the product of their
+Laplace transforms give $L_{k,r}$. At $q=0$, with $0^0=1$,
+only complete merger sequences survive and each has weight
+$\prod_{i=2}^k\lambda_i^{-1}$. This argument gives the continuous-time
+interpretation of the finite formula.
+
+\begin{lemma}[Compression of ordered histories]\label{lem:compress}
+Mapping any active gene forest to its state commutes with the sum over
+unordered pair choices, every fixed number of successive mergers, a
+whole population transition, and the species tree recursion. The terminal
+payoff $(a+c-1)_+$ counts the excess of maximal pure subtrees above one,
+truncated at zero.
+\end{lemma}
+\begin{proof}
+A pure lineage contributes one current piece. Each other lineage
+contributes its internal maximal pure pieces. A pure pair replaces two
+pure roots by one. A pure lineage joining a nonpure one completes exactly
+one piece. Joining two nonpure lineages retains their completed pieces.
+The multiplicities in \eqref{eq:step} follow by counting pairs. More
+explicitly, distinguish one lineage and sum over partners in the
+remaining forest, then sum over pairs avoiding the distinguished
+lineage. This partitions the choices and yields the same weighted sum
+for every continuation depending on the state.
+
+Induct on the number of prescribed mergers. Since $k$ is the forest
+length, the weights in \eqref{eq:mass} coincide for the full and
+compressed calculations. Concatenation adds the states, so induction up
+the species tree proves the assertion. The total number of pieces of
+the active forest is $a+c$, giving the payoff.
+\end{proof}
+
+\begin{proposition}[Population clade weights]\label{prop:weights}
+Compute $w(A)$ by propagating \eqref{eq:step} and \eqref{eq:mass} on
+$S$ with the terminal payoff above. Then $w(A)=\E(K_A(g)-1)$ and
 \[
-S=(((a,b),(c,d)),e),\qquad R=(((a,b),d),(e,c)).
+ F_q(T)=\sum_{A\in\C(T)}w(A).
 \]
+\end{proposition}
+\begin{proof}
+At the root the final forest consists of one gene tree. Since $A$ is
+nonempty, the payoff in Lemma~\ref{lem:compress} is $K_A(g)-1$.
+The full forest recursion consists of finite weighted sums, so it
+preserves linear combinations of terminal functions. Apply it to the
+sum over the internal clades of $T$.
+\end{proof}
 
-The internal branches subtending \(ab\), \(cd\), and \(abcd\) have
-lengths \(-\log x\), \(-\log y\), and \(-\log z\), respectively, where
+Every state coordinate is at most $n=|X|$. Grouping equal states at
+each step therefore costs polynomially many arithmetic operations per
+subset, including the convolution of child distributions. Repeating for
+all targets costs $2^n\operatorname{poly}(n)$ operations. This bound
+concerns arithmetic operations and uses state aggregation.
 
+\section{A characterization for every species tree}
+
+For a nonempty subset $A$ let $M(A)$ be zero on singletons and otherwise
+set
+\begin{equation}\label{eq:min}
+ M(A)=w(A)+\min_{\varnothing\ne B\subsetneq A}
+ \big(M(B)+M(A\setminus B)\big).
+\end{equation}
+Use the same full-species weights in every subproblem. In particular the
+gene process is never restricted to the candidate leaf set.
+
+\begin{lemma}[Optimizing a subtree]\label{lem:best}
+For any real clade weights $M(A)$ is the attained minimum of the sum of
+internal weights over all valid binary trees on $A$.
+\end{lemma}
+\begin{proof}
+A valid tree has distinct leaf labels. The leaf sets of its children
+are nonempty and disjoint, and the cardinality of each is strictly
+smaller than that of their union. A subset can be coded by the sum of
+its leaf bits. At a fork bitwise union agrees with set union, so the
+code of the leaf set agrees with the recursively computed mask.
+The singleton case is immediate. For a larger tree its root bipartition
+occurs in \eqref{eq:min}, and both child weights are bounded below by
+their subproblem minima. Conversely choose a minimizing split and attach
+minimizers on the two smaller sets. This gives a valid tree achieving the
+bound. A recursion depth of $|A|$ therefore suffices.
+\end{proof}
+
+For a node $v$ of $S$ let $A_v$ be its leaf set and $C_v$ the sum of
+the weights in its rooted subtree, including the weight of $A_v$ if
+$v$ is internal. At each internal node with children $l,r$ test
+\begin{equation}\label{eq:tests}
+ C_l+C_r\ \le\ M(B)+M(A_v\setminus B)
+ \qquad(\varnothing\ne B\subsetneq A_v).
+\end{equation}
+Call the test \emph{unique} if equality is allowed only at $B=A_l$
+or $B=A_r$.
+
+\begin{theorem}[General anomaly and tie tests]\label{thm:test}
+There is a strict anomaly exactly when $M(X)<F_q(S)$, equivalently
+when some inequality in \eqref{eq:tests} fails. With no strict anomaly,
+an optimal tie occurs exactly when the unique test fails. A candidate
+is optimal exactly when its score is $M(X)$.
+\end{theorem}
+\begin{proof}
+Proposition~\ref{prop:weights} and Lemma~\ref{lem:best} identify the
+attained global minimum and the costs of the competing rooted subtrees.
+An optimal subtree must have optimal children, since replacing either
+one preserves all ancestral clades. The same argument applies to
+uniqueness. A replacement of equal cost but different topology gives a
+different whole tree, since the child leaf sets are disjoint. For every
+alternative split, attaching minimizing children shows that the test is
+necessary. A different split attaining equality violates uniqueness.
+
+Conversely proceed from the leaves up. Every competitor has a root
+split and its child costs dominate the two corresponding minima.
+The inequalities give optimality. In the unique test a competitor at
+the minimum must split on the same leaf sets up to exchange, and both
+children must have equal costs to their counterparts. Induction then
+identifies the entire topology.
+\end{proof}
+
+Storing the subproblem minima requires considering at most $3^n$
+ordered choices of $B$, $A\setminus B$ and $X\setminus A$. To list
+minimizers, retain minimizing splits and combine their optimal children.
+For counts one can require the least label in the first child, multiply
+the child counts and sum over the retained splits.
+
+\begin{lemma}[Polynomial scores]\label{lem:polynomial}
+For every fixed $S,T$, both $F_q(T)$ and $D_T(q)$ are polynomials in
+the survival coordinates with rational coefficients.
+\end{lemma}
+\begin{proof}
+The denominators in \eqref{eq:mass} are nonzero integers and its powers
+are nonnegative integral powers. Successive pair sums, products of child
+weights and summation over numbers of mergers use only addition and
+multiplication. Thus a continuation polynomial for every input forest
+remains polynomial through the recursion. The terminal costs are
+integers. Subtracting the reference score preserves the property.
+\end{proof}
+
+\begin{theorem}[Sign regions]\label{thm:cells}
+The comparison signs give a finite semialgebraic partition of the open
+survival cube. Each region specifies every strictly better candidate
+and every tie with $S$. The nonanomalous region is the intersection
+$D_T\ge0$ over candidates. Within it, the unique region requires
+$D_T>0$ for every different topology.
+\end{theorem}
+\begin{proof}
+Generate candidate trees by every nonempty proper split, taking the
+corresponding singleton leaf in the base case. The decreasing cardinalities
+and split description in Lemma~\ref{lem:best} show that this finite
+recursion generates exactly the valid trees with the prescribed labels.
+Either child order gives the same cost. By Lemma~\ref{lem:polynomial}
+every sign is a rational polynomial test. Assigning a sign to each
+contrast gives a finite family of disjoint sets covering the cube,
+omitting empty sets. The conditions for the two optimality assertions
+are precisely those of Theorem~\ref{thm:test}.
+\end{proof}
+
+The sign regions need not be treated as connected. Every region with
+a strictly better candidate lies in the open strict anomaly zone by
+continuity. The unique optimum region is open as well.
+
+\section{Geometry along an edge}
+
+Hold all but one survival fixed. Let $x$ be the survival of a branch
+subtending at most $m$ leaves. For this section $m\ge1$. Coordinates
+outside the biological domain may be used to evaluate the polynomial.
+
+\begin{lemma}[Possible powers]\label{lem:spectrum}
+The contribution of the variable population to any fixed continuation,
+the full history sum against a fixed terminal function, and every
+contrast are of the form
 \[
-(x,y,z)=(7/10,99/100,9/10).
+ H(x)=\sum_{j=0}^m c_j x^{\lambda_j}.
 \]
+\end{lemma}
+\begin{proof}
+A valid subtree has as many leaves as distinct labels, by induction at
+its disjoint child sets. Its outgoing population starts with no more
+lineages than this number, since pair choices never increase forest
+length. In \eqref{eq:mass} the only powers of $x$ are therefore
+$x^{\lambda_j}$ for $j\le m$. The other populations preserve this
+span by linearity. More explicitly, proceed along the path to the root.
+At each ancestor the sibling distribution and the transition at the
+ancestor are fixed. Each continuation value is a linear combination of
+the values below it. This proves the result throughout the recursion,
+including subtraction of scores.
+\end{proof}
 
-All three lengths are strictly positive and finite. Pendant lengths do
-not affect the topology distribution with one lineage per species. The
-ancestral population above the root is unbounded.
+\begin{theorem}[Finite comparison changes]\label{thm:cuts}
+Either a candidate ties the reference identically along the edge, or
+the comparison has at most $m-1$ distinct positive zeros. If $\mathcal T$
+is the finite enumeration of candidates, there is a set of at most
+$|\mathcal T|(m-1)$ critical values outside which the set of better
+candidates and the set of ties are constant on each positive interval
+avoiding those values.
+\end{theorem}
+\begin{proof}
+In Lemma~\ref{lem:spectrum} the rates at $0$ and $1$ both vanish,
+leaving at most $m$ distinct powers. A nonzero polynomial supported
+on at most $m$ powers has at most $m-1$ sign changes in its nonzero
+coefficient sequence, by deleting leading terms. Descartes' rule of
+signs bounds the positive roots by that number even with multiplicities.
+Take the union of the positive zero sets of the nonidentical comparisons.
+On an interval disjoint from this union, a contrast vanishing anywhere
+vanishes identically. A change of strict sign would force a zero by
+continuity, so the classifications agree throughout.
+\end{proof}
 
-\textbf{Theorem 1 (finite exact obstruction).} For the multispecies
-coalescent distribution \(P\) on this tree,
+The branch profile can be recovered at fixed rational values of the
+other survivals from evaluations at $m$ distinct positive rationals.
+The interpolation matrix in the distinct powers is nonsingular, since
+a nonzero vector in its kernel would contradict the root bound.
 
+\begin{corollary}[Cherry intervals]\label{cor:cherry}
+With all other parameters fixed, the set of cherry survivals for which
+$S$ is optimal is an interval, possibly empty. The same holds for unique
+optimality.
+\end{corollary}
+\begin{proof}
+For $m=2$ the only powers in Lemma~\ref{lem:spectrum} are $1,x$.
+Each contrast at $(1-u)a+ub$ is therefore the combination of its values
+at $a,b$ with weights $1-u,u$. For $0<u<1$ nonnegative endpoint
+values remain nonnegative. Equality then requires equality at both
+endpoints, which proves the unique version as well.
+\end{proof}
+
+\section{An exact five-leaf zone}
+
+Consider a balanced four-leaf clade and a single outgroup. Use the
+survival parameters $x,y,z$ on $ab,cd,abcd$ respectively. We compare
 \[
-F_P(S)=\frac{77934128183}{30000000000},\qquad
-F_P(R)=\frac{155216678183}{60000000000}.
+ S=(((a,b),(c,d)),e),\qquad R=(((a,b),d),(e,c)).
 \]
-
-Every rooted NNI neighbor \(N\) of \(S\) has strictly larger expected
-cost than \(S\). The smallest neighbor gap is
-
-\[
-\eta=\frac{1668441817}{60000000000}>0,
-\]
-
-while the nonlocal improvement is
-
-\[
-\gamma=F_P(S)-F_P(R)=\frac{651578183}{60000000000}>0.
-\]
-
-In particular, \(\gamma<\eta\) and \(\gamma<1\).
-
-\subsubsection{Exact computation and its probabilistic
-meaning}\label{exact-computation-and-its-probabilistic-meaning}
-
-The calculation enumerates forests of gene subtrees. With \(k\)
-available lineages, each pair merges at rate one and the total merger
-rate is \(\lambda_k=k(k-1)/2\). For one specified ordered sequence of
-\(r\) mergers, followed by no further merger during a branch of length
-\(t\), its probability is
-
-\[
-H_{k,r}(q)=\sum_{i=0}^{r}
-\frac{q^{\lambda_{k-i}}}{\prod_{0\le j\le r,\ j\ne i}(\lambda_{k-j}-\lambda_{k-i})},
-\qquad q=e^{-t},\quad 0\le r<k.
-\]
-
-The empty product is one. To derive this formula, integrate the
-successive waiting-time densities for the specified pairs: the
-exponential factors have distinct rates
-\(\lambda_k,\ldots,\lambda_{k-r}\), and every selected pair contributes
-rate one. Partial fractions of \(\prod_{i=0}^{r}(s+\lambda_{k-i})^{-1}\)
-give the displayed sum. Equivalently, induction on \(r\) follows by
-convolving with \(\exp(-\lambda_k t)\). At \(q=0\) the formula is its
-infinite-time limit; \(0^0=1\). Only fully coalesced forests then have
-nonzero probability.
-
-At a species node, combine the independent forests from the two
-children. On its ancestral branch, enumerate every number \(r\) of
-mergers and every ordered pair sequence, multiplying by \(H_{k,r}\).
-Duplicate final forests contribute additively. This is a finite
-recursion on the actual species tree. It generates all 105 rooted
-gene-tree topologies on five leaves, with strictly positive total
-weights summing to one. The implementation does not condition on the
-gene-tree topology being one of a selected list.
-
-For each resulting gene tree compute the MDC cost by the maximal-subtree
-formula. Summing weighted costs gives the following complete neighbor
-comparison:
+Write $N=(((a,b),e),(c,d))$ and let $N',R'$ be obtained from $N,R$ by
+exchanging $a$ with $c$ and $b$ with $d$. A rooted nearest-neighbor
+interchange (NNI) replaces one clade by exchanging a child with its
+uncle. The candidates $N,N'$ each use one such move. The candidate $R$
+changes both $cd$ and $abcd$.
 
 \begin{center}
-\renewcommand{\arraystretch}{1.3}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcr@{}}
-\toprule
-Replaced species cluster / neighbors & Multiplicity & \(F_P(N)-F_P(S)\) \\
-\midrule
-Replace \(ab\) by \(acd\) or \(bcd\) & 2 & \(3554088319/4000000000\) \\
-Replace \(cd\) by \(abc\) or \(abd\) & 2 & \(4580384957/12000000000\) \\
-Replace \(abcd\) by \(abe\) & 1 & \(1668441817/60000000000\) \\
-Replace \(abcd\) by \(cde\) & 1 & \(2917713939/20000000000\) \\
-\bottomrule
-\end{tabular*}
+\begin{tikzpicture}[x=.85cm,y=.58cm,line cap=round,line join=round]
+\begin{scope}
+\foreach \x/\k in {0/a,1/b,2/c,3/d,4/e} \node[below] at (\x,0){$\k$};
+\draw[deep,thick] (0,0)--(0,1)--(1,1)--(1,0) (2,0)--(2,1)--(3,1)--(3,0)
+  (.5,1)--(.5,2.4)--(2.5,2.4)--(2.5,1)
+  (1.5,2.4)--(1.5,3.8)--(4,3.8)--(4,0);
+\node[left,rust] at (.5,1.7){$x$};
+\node[right,rust] at (2.5,1.7){$y$};
+\node[left,rust] at (1.5,3.05){$z$};
+\node[above,deep] at (2.5,4.1){$S$};
+\end{scope}
+\begin{scope}[xshift=6cm]
+\foreach \x/\k in {0/a,1/b,2/d,3/e,4/c} \node[below] at (\x,0){$\k$};
+\draw[deep,thick] (0,0)--(0,1)--(1,1)--(1,0) (3,0)--(3,1)--(4,1)--(4,0)
+ (.5,1)--(.5,2.4)--(2,2.4)--(2,0)
+ (1.25,2.4)--(1.25,3.8)--(3.5,3.8)--(3.5,1);
+\draw[rust,very thick] (.5,2.4)--(2,2.4) (3,1)--(4,1);
+\node[above,deep] at (2.5,4.1){$R$};
+\end{scope}
+\end{tikzpicture}
+
+\small The rival adds $abd$ and $ec$. Heights are schematic.
 \end{center}
 
-Every entry is positive. Subtracting the two displayed expected scores
-gives \(\gamma\), proving Theorem 1. The exact Python checker also
-computes MDC by an independent least-common-ancestor path
-reconciliation, and checks all \(105^2\) gene/candidate pairs against
-the maximal-subtree implementation. The finite Lean proof draft uses the
-same explicitly defined forest model and proves the arithmetic by kernel
-reduction, without a precomputed probability table or additional axioms.
-Its scripts have not been compiled, so those are proof drafts rather
-than a kernel-verification claim.
+Define $H,J,P$ by
+\begin{align*}
+ 108H(x,y,z)={}&108(1-x)+y(72+12z^3)+xy(-30+8z^3+z^6),\\
+ 540J(x,y,z)={}&540(1-z)-y(90z+120z^3)+x(360-270z-90z^3)\\
+ &{}+xy(60+108z-20z^3-19z^6),\\
+ 540P(x,y,z)={}&1080-360z-y(540+270z+120z^3)+x(360-180z-30z^3)\\
+ &{}+xy(-150+108z+40z^3-19z^6).
+\end{align*}
+Use primes for exchange of $x,y$ in these polynomials and put
+$L=\min(J,J',P,P')$.
 
-\subsection{3. Quantitative robustness}\label{quantitative-robustness}
-
-\textbf{Lemma 2 (mixture margin).} Suppose an expected cost difference
-equals \(a\) under a reference distribution and \(b\) on a contaminating
-component, with \(g\le a\le M\) and \(-M\le b\). If the contamination
-mass is \(d\ge0\) and \(2Md<g\), then
-
+\begin{proposition}[Neighbor and rival contrasts]\label{prop:gaps}
+The contrasts of $N,N',R,R'$ are $J,J',P,P'$ respectively.
+The list of NNI contrasts in postorder is
+$H,H,H',H',J',J$. Throughout the open cube, strict NNI optimality
+is equivalent to $\min(J,J')>0$.
+\end{proposition}
+\begin{proof}
+Use Lemma~\ref{lem:compress} with the target clade $A$.
+For a cherry $ij$ write $s_{ij}$ for the sum of the two leaf states
+and $r_{ij}$ for the state after their merger. If the number of
+target leaves among $i,j$ is respectively $2,1,0$, the merged state
+is respectively $(1,0,0),(0,1,1),(0,1,0)$. Let $e_A$ be the state
+at leaf $e$ and define
 \[
-(1-d)a+db>0.
+ V_A(s)= B_z\big(t\mapsto B_0((a,b,c)\mapsto (a+c-1)_+)(t+e_A)\big)(s).
 \]
+The weight in Proposition~\ref{prop:weights} is
+\begin{align*}
+ w(A)={}&xyV_A(s_{ab}+s_{cd})+x(1-y)V_A(s_{ab}+r_{cd})\\
+ &{}+(1-x)yV_A(r_{ab}+s_{cd})+(1-x)(1-y)V_A(r_{ab}+r_{cd}).
+\end{align*}
+For example $540w(ab)=x(360+60z^3)+xy(60-40z^3+10z^6)$.
+The following differences specify the remaining substitutions into
+\eqref{eq:step} and \eqref{eq:mass}.
+\[
+ \begin{aligned}
+ H&=w(bcd)-w(ab)=w(acd)-w(ab),\\
+ J&=w(abe)-w(abcd),\\
+ P&=w(abd)+w(ec)-w(cd)-w(abcd).
+ \end{aligned}
+\]
+Expanding gives the displayed coefficients. Exchanging the cherries
+gives the primed values. The NNI list follows by taking each internal
+child and its two possible rotations. Finally $108H\ge
+108(1-x)+y(72-30x)>0$ and likewise $H'>0$.
+\end{proof}
 
-Indeed \(b-a\ge-2M\), so the left side is at least \(a-2Md\ge g-2Md>0\).
-When interpreting \(d\) as a mixture weight, also require \(d\le1\); the
-algebraic statement itself does not need that additional restriction.
-The lemma is formalized over the real numbers.
+\begin{lemma}[Exhaustion of competitors]\label{lem:screen}
+For every candidate $T$ on these labels, one of the following holds.
+It is $S$ up to child order and $D_T=0$, it has $D_T>0$, or it has
+$D_T\ge L$.
+\end{lemma}
+\begin{proof}
+Here is a finite rational certificate. Enumerate rooted trees by
+splitting each nonsingleton set into two nonempty parts, requiring
+the least label on one specified side. For each $T\ne S$ form its
+contrast by the clade weights of Lemma~\ref{lem:compress} and
+Proposition~\ref{prop:weights}. The calculation in the preceding proof
+shows that its possible monomials are
+$x^iy^j z^k$ with $i,j\in\{0,1\}$ and $k\in\{0,1,3,6\}$.
+For a difference $Q$ of this form put
+\[
+ b_{ijr}(Q)=\sum_{k\in\{0,1,3,6\}}[z^k]Q(i,j,z)
+            \frac{\binom r k}{\binom6k},
+ \qquad i,j\in\{0,1\},\quad 0\le r\le6 .
+\]
+These are the tensor Bernstein coefficients of degrees $(1,1,6)$.
+Indeed interpolation in $x,y$ is affine in each argument, and
+$z^k=z^k(z+(1-z))^{6-k}$. Thus nonnegative coefficients imply
+nonnegativity on the cube. One positive coefficient gives strict
+positivity in the interior.
 
-\textbf{Lemma 3 (explicit budget).} For positive \(M,K,g\), put
-\(q=g/(4MK)\). Then \(q>0\) and \(2MKq=g/2<g\). This elementary identity
-is also formalized. The \href{../EXTENSIONS.md}{extension note} applies
-this budget with \(g=\gamma\) to preserve the finite obstruction under
-controlled contamination.
+For reproducibility, the entire comparison loop is as follows.
+\begin{quote}\small
+For each nonreference topology form $D_T$. If all $b(D_T)\ge0$
+and some $b(D_T)>0$, accept it. Otherwise test in turn
+$Q=D_T-U$ for $U\in\{J,J',P,P'\}$. Accept if all $b(Q)\ge0$
+for some $U$. Report a failure if neither test succeeds.
+\end{quote}
+The loop has no failures. The accompanying calculation in
+\texttt{checks/zones.py} obtains $Q(i,j,z)$ by full gene histories
+at $z=0,1/3,1/2,1$ and exact interpolation in the indicated powers.
+The Lean certificate checks closure of the representative lists under
+joining disjoint subtrees in either order. It computes the target
+weights directly and groups equal contrasts. For each accepted
+comparison it verifies a rational expansion of $D_T$ or $D_T-U$ into
+products of $x,y,z$ and their complements with nonnegative coefficients.
+Each product is positive in the open cube, giving the asserted bounds.
+\end{proof}
 
-\subsection{4. Formalization, checks, and
-limits}\label{formalization-checks-and-limits}
+\begin{theorem}[Full zone for the balanced clade with outgroup]\label{thm:five}
+The minimum expected cost is $F_q(S)+\min(0,L)$.
+There is a strict anomaly when $L<0$, an optimal tie when $L=0$,
+and unique recovery when $L>0$. After ordering the cherries so that
+$x\le y$, one has $L=\min(J,P)$. The exact region of strict NNI
+optimality with a better candidate elsewhere is
+\[
+ 0<x\le y<1,\qquad 0<z<1,\qquad J>0,\qquad P<0 .
+\]
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:screen} no contrast falls below $\min(0,L)$.
+Proposition~\ref{prop:gaps} supplies nonreference candidates attaining
+$L$. The reference supplies zero. Thus the clade sum in
+Proposition~\ref{prop:weights} has the stated attained minimum in
+Lemma~\ref{lem:best}. If $L>0$, the only way to obtain zero is the
+reference topology. Equality at $L=0$ admits a different minimizer.
+Finally
+\[
+ 540(J'-J)=(y-x)(360-180z+30z^3),\quad
+ 540(P'-P)=(y-x)(900+90z+90z^3).
+\]
+The factors multiplying $y-x$ are positive, giving both reductions.
+\end{proof}
 
-The Lean project defines labeled trees, the full pair-merger forest
-recursion, topology weights, MDC cost, and rooted NNI moves. Its finite
-theorem statements use these definitions directly.
-\texttt{Challenge.lean} copies those definitions verbatim and imports
-only Mathlib. \texttt{Solution.lean} restates the challenge theorems and
-proves them from \texttt{Main.lean}. The only deliberate proof
-placeholders are the challenge statements; implementation and solution
-files contain none. Neither Lean, Comparator, nor NanoDa has been run.
+\begin{theorem}[Stem thresholds and cherry order]\label{thm:stem}
+Fix $0<x\le y<1$. There are unique thresholds $0<a\le b<1$ satisfying
+\[
+ \min(J(x,y,a),P(x,y,a))=0,\qquad J(x,y,b)=0.
+\]
+At $0<z<1$, $S$ is optimal exactly for $z\le a$, uniquely optimal
+exactly for $z<a$, and strictly optimal under NNI exactly for $z<b$.
+Thus the local obstruction occupies $(a,b)$, which is nonempty
+exactly when $P(x,y,b)<0$.
 
-\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}
-  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}@{}}
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-Manuscript statement
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Lean declaration / coverage
-\end{minipage} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-Theorem 1, finite recurrence model & \texttt{five\_taxon\_trap},
-\texttt{reference\_cost}, \texttt{rival\_cost} \\
-Exact margins in Theorem 1 & \texttt{quantitative\_nni\_margin},
-\texttt{minimum\_nni\_margin\_attained},
-\texttt{nonlocal\_improvement} \\
-Normalization and nonnegative weights of the witness &
-\texttt{witness\_normalized}, \texttt{witness\_nonnegative} \\
-Lemma 2 & \texttt{mixture\_margin} \\
-Lemma 3 & \texttt{padding\_error\_identity},
-\texttt{padding\_error\_budget} \\
-Interpretation of the finite kernel as the continuous-time MSC &
-Complete hand derivation in Section 2; not formalized \\
-\end{longtable}
+Suppose $S$ is optimal at $(x,y,z)$. For $x\le u\le v\le y$, if
+$x<u$ or $v<y$, then $S$ is uniquely optimal at $(u,v,z)$.
+\end{theorem}
+\begin{proof}
+For $0\le s<t$, put $d_i=t^i-s^i$. The decreases in $540J,540P$
+as $z$ increases from $s$ to $t$ are respectively
+\begin{align*}
+ &(540+90y+270x-108xy)d_1+(120y+90x+20xy)d_3+19xy d_6,\\
+ &(360+270y+180x-108xy)d_1+(120y+30x-40xy)d_3+19xy d_6.
+\end{align*}
+Each expression is positive since $xy\le\min(x,y)$. Both polynomials
+are positive at zero. At $z=1$, $540J=y(129x-210)<0$. Continuity
+and strict decrease give unique zeros of $J$ and $\min(J,P)$ in
+the open interval. The second function is bounded above by the first,
+giving $a\le b$, with strict inequality exactly when $P(x,y,b)<0$.
+Proposition~\ref{prop:gaps} and Theorem~\ref{thm:five} give the claims
+on optimality.
 
-The main manuscript advances the original question by ruling out a
-natural local characterization. \href{../EXTENSIONS.md}{EXTENSIONS.md}
-separately gives explicit polynomial inequalities for an open
-obstruction region and a hand proof of an infinite family; these are
-outside the claimed Lean scope. It does not classify all branch-length
-regions, determine the complete set of asymptotic MDC optima, establish
-a polynomial-time general algorithm, or resolve the original question. A
-useful next formalization step is the block-substitution theorem for
-arbitrary distinctly labeled trees; a useful mathematical next step is
-to determine whether a bounded-size class of multicluster changes can
-detect every MDC anomaly. No positive assertion about such a bound is
-made here.
+At an optimal point $J,P$ are nonnegative. For fixed $x,z$, each is
+affine in $y$ and strictly positive at $y=0$. Thus decreasing $y$ to
+$v$ makes both values strictly positive if $v<y$. For fixed $v,z$,
+the coefficients of $x$ in $540J,540P$ are
+\[
+ \begin{aligned}
+ &360-270z-90z^3+v(60+108z-20z^3-19z^6),\\
+ &360-180z-30z^3+v(-150+108z+40z^3-19z^6).
+ \end{aligned}
+\]
+The first is positive and the second exceeds $150(1-v)>0$ since
+$z^6\le z^3$. Increasing $x$ to $u$ therefore gives strict positivity
+if $x<u$. At least one change is strict, and $u\le v$ keeps the
+cherries ordered, giving uniqueness.
+\end{proof}
 
-\subsection{References}\label{references}
+\begin{proposition}[Exact local obstruction]\label{prop:witness}
+At $x=7/10,\ y=99/100,\ z=9/10$ all gene history weights are
+nonnegative and sum to one. The costs are
+\[
+ F_q(S)=\frac{77934128183}{30000000000},\qquad
+ F_q(R)=\frac{155216678183}{60000000000}.
+\]
+The rival is globally optimal. Its improvement $\gamma$ and the least
+NNI gap $\eta$ satisfy
+\[
+ 0<\gamma=\frac{651578183}{60000000000}
+ <\eta=\frac{1668441817}{60000000000}<1 .
+\]
+At $x=7/10,\ z=9/10$ and $7/10\le y<1$ the NNI test is strictly
+satisfied. The species tree is optimal precisely for
+$y\le2930970000/2980320551$, with uniqueness precisely for strict inequality.
+\end{proposition}
+\begin{proof}
+Start the forest computation at singleton leaves. At each population,
+enumerate successive unordered pair choices, retaining the ordered
+histories with their weights \eqref{eq:mass}. At the root keep the
+completed single trees. Exact summation gives total mass one, with
+every term nonnegative and every tree containing each label once.
+Compute $K_A$ recursively, returning one if the current subtree lies
+inside $A$ and otherwise adding the values of the children, with zero
+for an outside leaf. Summing against the history weights gives the
+stated costs. Their difference is $\gamma$. For a second computation
+of the reference cost, use the compressed states of
+Lemma~\ref{lem:compress} to sum the weights for $ab,cd,abcd$ by
+Proposition~\ref{prop:weights}. The root weight is zero. This gives
+the same reference cost and the rival has the displayed cost by its
+contrast. Both calculations give the NNI gaps in traversal order as
+\[
+ \frac{1}{60000000000}
+ (53311324785,53311324785,22901924785,22901924785,8753141817,1668441817).
+\]
+Substitution into Proposition~\ref{prop:gaps} gives $J=\eta$,
+$P=-\gamma$. By Theorem~\ref{thm:five}, $R$ attains the global minimum.
+For the slice with $y$ variable, $J$ is affine and positive at
+$y=7/10$ and $y=1$, while $P$ is affine and strictly decreasing
+with its zero at the stated threshold.
+\end{proof}
 
-\begin{enumerate}
-\def\labelenumi{\arabic{enumi}.}
-\tightlist
-\item
-  C. V. Than and N. A. Rosenberg (2011). \emph{Consistency Properties of
-  Species Tree Inference by Minimizing Deep Coalescences}. Journal of
-  Computational Biology 18(1), 1--15.
-  \url{https://doi.org/10.1089/cmb.2010.0102}. Author PDF:
-  \url{https://rosenberglab.stanford.edu/papers/ThanRosenberg2011-JCB.pdf}.
-\item
-  C. Than and L. Nakhleh (2009). \emph{Species Tree Inference by
-  Minimizing Deep Coalescences}. PLoS Computational Biology 5(9),
-  e1000501. \url{https://doi.org/10.1371/journal.pcbi.1000501}.
-\item
-  C. V. Than and N. A. Rosenberg (2013). \emph{Mathematical Properties
-  of the Deep Coalescence Cost}. IEEE/ACM Transactions on Computational
-  Biology and Bioinformatics 10(1), 61--72.
-  \url{https://doi.org/10.1109/TCBB.2012.133}.
-\end{enumerate}
+The strict inequalities hold on an open neighborhood of the witness.
+Theorem~\ref{thm:stem} locates the missed anomalies between the global
+and local thresholds as the stem survival varies.
 
-\subsection{Reproducibility and
-attribution}\label{reproducibility-and-attribution}
+\begin{center}
+\begin{tikzpicture}[x=5cm,y=4.3cm,font=\small]
+\begin{scope}
+\clip (0,0)--(1,1)--(0,1)--cycle;
+\fill[deep!9] (0,0) rectangle (1,1);
+\fill[rust!55] (0,1)--plot[domain=0:0.81,samples=65]
+ (\x,{(1.4+.32616667*\x)/(1.612+.06247663*\x)})--(.81,1)--cycle;
+\fill[deep!50] (0,1)--plot[domain=0:.63,samples=65]
+ (\x,{(.1+.09516667*\x)/(.312-.24541226*\x)})--(.63,1)--cycle;
+\draw[densely dotted] (.54,.88) rectangle (.84,1);
+\end{scope}
+\draw (0,0)--(1,1)--(0,1)--cycle;
+\node at (.225,.83) {NNI detects};
+\node at (.45,.57) {unique};
+\fill (.7,.99) circle (1.2pt);
+\node[below] at (.5,0) {$x$};
+\node[left] at (0,.5) {$y$};
+\node[below] at (0,0) {$0$};
+\node[right] at (1,1) {$1$};
+\node[left] at (0,1) {$1$};
+\begin{scope}[xshift=6.8cm]
+\begin{scope}
+\clip (0,0) rectangle (1,1);
+\fill[deep!9] (0,0) rectangle (1,1);
+\fill[rust!55] (0,1)--plot[domain=.54:.84,samples=60]
+ ({(\x-.54)/.3},{((1.4+.32616667*\x)/(1.612+.06247663*\x)-.88)/.12})--(1,1)--cycle;
+\draw[rust,thick] plot[domain=.54:.84,samples=60]
+ ({(\x-.54)/.3},{((1.4+.32616667*\x)/(1.612+.06247663*\x)-.88)/.12});
+\fill[deep!50] (0,1)--plot[domain=.54:.63,samples=60]
+ ({(\x-.54)/.3},{((.1+.09516667*\x)/(.312-.24541226*\x)-.88)/.12})--(.3,1)--cycle;
+\draw[deep,thick] plot[domain=.54:.63,samples=60]
+ ({(\x-.54)/.3},{((.1+.09516667*\x)/(.312-.24541226*\x)-.88)/.12});
+\end{scope}
+\draw (0,0) rectangle (1,1);
+\fill (.533333,.916667) circle (1.8pt);
+\draw[->] (.66,.54)--(.534,.89);
+\node[align=center] at (.65,.45) {witness};
+\node[left] at (0,1) {$1$};
+\node[left] at (0,0) {$0.88$};
+\node[below] at (0,0) {$0.54$};
+\node[below] at (1,0) {$0.84$};
+\node[below] at (.5,0) {$x$};
+\end{scope}
+\end{tikzpicture}
 
-Run \texttt{python} \path{checks/verify.py} for the independent exact checks,
-and \texttt{python} \path{lean/scripts/sync_challenge_defs.py} for
-definition synchronization. The original problem is not marked solved.
-The-Anh Vu-Le directed the task; OpenAI Codex generated the
-construction, proof draft, code, and checks. No human endorsement or
-independent peer review is claimed.
+\small The slice $z=0.9$, with the dotted rectangle enlarged at right.
+The dark region admits an improving NNI. In the orange region a more
+distant rival wins while every NNI costs more. The interior curves mark $J=0$ (teal) and $P=0$ (rust).
+\end{center}
 
+\section{Persistence after replacing the outgroup}
+
+Write $C=((a,b),(c,d))$. Replace $e$ in any tree $t$ by a fixed
+binary tree $K$ with labels disjoint from $a,b,c,d$, writing the result
+as $t_K$. Thus $S_K=(C,K)$. We first consider the ideal distribution
+on expanded gene trees $g_K$ with the probabilities of $g$ from the
+five-leaf witness. We use $F_*$ for the resulting mean score.
+Two clusters cross when their intersection and both set differences
+are nonempty.
+
+\begin{lemma}[Subtrees and crossing clades]\label{lem:clades}
+For a valid $g$, every actual subtree has zero deep-coalescence cost
+against $g$. A candidate clade crossing a clade of $g$ contributes at
+least one extra lineage, provided its leaves belong to $g$.
+\end{lemma}
+\begin{proof}
+The mask convention of Lemma~\ref{lem:best} detects membership by the
+corresponding bit. Hence bitwise containment tests subtree inclusion.
+For a target $B$ a wholly contained subtree contributes one piece,
+a disjoint subtree contributes zero, and otherwise its child counts add.
+Meeting $B$ forces a positive count. If $B$ is a clade of $g$, its
+unique occurrence supplies the whole count, since sibling branches on
+the path above it are disjoint from $B$. This applies to each internal
+clade of an actual subtree.
+
+Let $A$ be a clade of $g$ crossing $B$. Pick $i$ in the intersection,
+$j$ in $A\setminus B$ and $k$ in $B\setminus A$. The piece covering
+$i$ cannot contain $k$, since every subtree containing both contains
+$A$ and hence $j$. There must be at least two maximal pieces.
+\end{proof}
+
+\begin{lemma}[Cost under substitution]\label{lem:substitute}
+For every core candidate $T$ and core gene tree $g$ we have
+\[
+  \dc(g_K,T_K)=\dc(g,T),\qquad F_*(T_K)=F_q(T)
+\]
+at the witness parameters.
+\end{lemma}
+\begin{proof}
+In each old leaf set replace $e$, if present, by all labels of $K$.
+Disjointness of the unchanged labels and nonemptiness of $K$ preserve
+and reflect containment. Validity follows at each split from the
+disjoint child sets of Lemma~\ref{lem:best}. For an old target $A$
+let $A_K$ denote its lifted set. At the substituted leaf, $K$ contributes
+one piece for $A_K$ if $e\in A$, and zero otherwise. At a fork the
+containment test is unchanged and, when it fails, the piece counts
+add as in Lemma~\ref{lem:clades}. Induction proves
+$K_{A_K}(g_K)=K_A(g)$. Every new clade internal to $K$ is a clade
+of $g_K$ and costs zero. Sum over the candidate clades and then over
+the valid gene trees of Proposition~\ref{prop:witness}.
+\end{proof}
+
+\begin{proposition}[Interchanges of the expanded tree]\label{prop:move}
+Every NNI neighbor of $S_K$ has ideal cost at least $F_*(S_K)+\eta$,
+and $F_*(S_K)-F_*(R_K)=\gamma$.
+\end{proposition}
+\begin{proof}
+An NNI on a binary tree preserves its labels and leaf count. It
+replaces one clade by a crossing clade, since the three subtrees
+participating in a rotation are disjoint and nonempty by
+Lemma~\ref{lem:best}. A move inside $C$ or across the edge above $C$
+is a substituted core NNI. Its gap is at least $\eta$ by
+Lemma~\ref{lem:substitute} and Proposition~\ref{prop:witness}.
+The same statements give the gap for $R_K$.
+
+A move inside $K$ replaces a clade present in every ideal gene tree
+by a crossing clade. A rotation across the edge above $K$ replaces the
+whole block by the union of $C$ and one child of $K$. This crosses
+$K$. Both types of moves therefore cost at least one extra unit by
+Lemma~\ref{lem:clades}. These exhaust the possible moves.
+\end{proof}
+
+\begin{lemma}[Uniform cost bound]\label{lem:bound}
+For trees on the same $n$ labels, $0\le\dc(g,T)\le
+M_n=(n-1)(n-2)/2$. Every finite residual gene distribution on those
+labels has expected cost in this interval.
+\end{lemma}
+\begin{proof}
+For any subtree $u$ the number of maximal pieces inside a target $A$
+is bounded by the number of leaves of $u$ in $A$, by the recursion in
+Lemma~\ref{lem:clades} and disjointness of child sets in
+Lemma~\ref{lem:best}. A clade of size $s$ therefore contributes at
+most $s-1$. Including a possible contribution from its top, a subtree
+of size $s$ costs at most $\binom{s}{2}$. Induct at a split into
+$a,b$ leaves using
+\[
+ \binom a2+\binom b2+(a+b-1)\le \binom{a+b}2,
+\]
+whose slack is $(a-1)(b-1)$. At the full tree the root contribution
+vanishes, leaving $\binom a2+\binom b2\le M_n$.
+The singleton case is immediate. Averaging preserves the bounds.
+\end{proof}
+
+Let $K$ have $k+1$ leaves, so $n=k+5$. For $k\ge1$ give each new
+internal edge, including the edge above $K$, survival
+\begin{equation}\label{eq:padding}
+ q_*=\frac{\gamma}{4M_n k},\qquad \delta=1-(1-q_*)^k.
+\end{equation}
+
+\begin{lemma}[Perturbation budget]\label{lem:mixture}
+A gap with conditional values $a,b$, satisfying
+$0<g\le a\le M$ and $b\ge-M$, has positive mixture value
+$(1-d)a+db$ if $d\ge0$ and $2Md<g$.
+In \eqref{eq:padding}, $0<q_*<1$, $0\le\delta\le1$,
+$\delta\le kq_*$ and $2M_n\delta\le\gamma/2$.
+\end{lemma}
+\begin{proof}
+The loss from $a$ is $d(a-b)\le2Md$.
+By Proposition~\ref{prop:witness}, $0<\gamma<1$, and $M_n,k\ge1$.
+For any positive $M,k,g$, direct cancellation gives
+$2Mk\cdot g/(4Mk)=g/2<g$. Finally
+$1-(1-q_*)^k\le kq_*$ by induction, giving the asserted estimates.
+\end{proof}
+
+\begin{theorem}[Local obstructions at all larger sizes]\label{thm:persistence}
+For any replacement block as above and any residual score function
+$F_b$ bounded between $0$ and $M_n$ on the candidate trees,
+$F=(1-\delta)F_*+\delta F_b$ satisfies
+\[
+ F(S_K)-F(R_K)\ge\gamma/2,\qquad
+ F(T)-F(S_K)\ge\gamma/2\quad\text{for every NNI neighbor }T.
+\]
+In particular such block constructions exist at every $n\ge6$.
+\end{theorem}
+\begin{proof}
+Proposition~\ref{prop:move} gives the ideal gaps. Both are at least
+$\gamma$ by Proposition~\ref{prop:witness}. Substitution preserves the
+common labels by Lemma~\ref{lem:substitute}. For either comparison the
+residual gap is at least $-M_n$. By Lemma~\ref{lem:mixture} the actual
+gap is at least
+\[
+ (1-\delta)\gamma-\delta M_n\ge\gamma-2\delta M_n\ge\gamma/2.
+\]
+A comb beginning at a fresh leaf and successively adjoining $k$ more
+fresh leaves gives a block of the required size.
+\end{proof}
+
+\paragraph{Realization by finite species branches.}
+Proceed upward through $K$, requiring the intended pair to coalesce
+on every new edge. Conditional on success below an edge, precisely two
+lineages enter it, so the conditional success probability is $1-q_*$.
+Thus success has probability $(1-q_*)^k$. On success the unchanged
+populations see one block lineage, and their independent processes
+give the ideal distribution. On failure the residual expectation is
+bounded by Lemma~\ref{lem:bound}. Theorem~\ref{thm:persistence}
+therefore applies with finite positive length $-\log q_*$ on the
+new edges and the original core parameters. Together with
+Proposition~\ref{prop:witness} this gives strict local obstructions
+at every size from five onward.
+
+\paragraph{Formal scope.}
+The Lean definitions start from the finite population transition
+\eqref{eq:mass}. They use unordered pair choices and retain repeated
+histories with their weights. The general test, polynomial comparisons,
+edge bounds, five-leaf classification, tree substitution and finite
+mixture bounds refer to these definitions. The exponential waiting
+time derivation and the conditional success interpretation above
+connect the finite model to the coalescent. The exact calculator
+implements state aggregation and counts distinct topologies by fixing
+the orientation of each split.
+
+\begin{thebibliography}{9}\raggedright
+\bibitem{TN} C. Than and L. Nakhleh.
+Species tree inference by minimizing deep coalescences.
+\emph{PLoS Computational Biology} 5 (2009), e1000501.
+\href{https://doi.org/10.1371/journal.pcbi.1000501}{doi:10.1371/journal.pcbi.1000501}.
+\bibitem{TR} C. V. Than and N. A. Rosenberg.
+Consistency properties of species tree inference by minimizing deep coalescences.
+\emph{Journal of Computational Biology} 18 (2011), 1\textendash{}15.
+\href{https://doi.org/10.1089/cmb.2010.0102}{doi:10.1089/cmb.2010.0102}.
+\end{thebibliography}
 \end{document}

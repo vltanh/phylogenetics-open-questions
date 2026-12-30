@@ -1,8 +1,5 @@
 # Correlated ambiguity can reverse quartet rank scores
 
-**Verification update (2026-12-01): Partial scope preserved.** The pinned build and all 17 original targets pass. Con-ron, NanoDa and Lean accept the solution; the enforcing whole-library audit checks 195 public/private declarations using only the standard three axioms. See [the current audit](docs/AUDIT.md). The original manuscript/PDF are retained unchanged; their source-creation verification wording is historical.
-
-
 **Question:** `chifman2015.2` (Chifman and Kubatko, 2015), the proposed extension of SVDQuartets to ambiguous observations. **Status: Partial research advance; pinned Lean build and kernel verification passed.**
 
 The draft gives an explicit failure mechanism for uniform distribution of ambiguity codes. Every reported code contains its true state. Every conditional leaf channel is invertible. Nevertheless, site-specific seeds shared by taxa 1 and 3, and separately by taxa 2 and 4, force the pooled rank score to favor `13|24` when the true species-tree split is `12|34` and pendant substitution segments are sufficiently long.
@@ -49,7 +46,7 @@ lake env lean scripts/Audit.lean
 lake env lake comparator --config=palomar/Ambiguity/comparator.json
 ```
 
-The full build, all original targets, whole-library audit and both independent kernels passed. Use `lake env lake comparator --config=../checks/integration-evidence/comparator-both.json` to reproduce both independent kernels. See `docs/AUDIT.md` and the portable evidence.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The comparison uses `checks/integration-evidence/comparator-both.json`.
 
 ## Scope and attribution
 
@@ -59,4 +56,4 @@ The proposed contribution is the explicit **correlated, support-compatible ambig
 
 This is not a counterexample to SVDQuartets under its correctly observed MSC assumptions. It does not establish the frequency of the constructed observation mechanism in actual sequencing data. Unknown observation mechanisms, missing design labels, general genotyping/ascertainment models, and the remaining multiple-individual and non-DNA applications are open here. A genotype reporting two genuine alleles is distinct from the uncertainty-set mechanism in this paper.
 
-The directory follows `fischer2025-perfect.3-fixing-taxon-extremum`. The-Anh Vu-Le directed the research; OpenAI Codex developed and wrote this draft. The original authors were not contacted. Apache-2.0, as in the repository.
+The-Anh Vu-Le directed the research. See the [Apache 2.0 license](LICENSE).

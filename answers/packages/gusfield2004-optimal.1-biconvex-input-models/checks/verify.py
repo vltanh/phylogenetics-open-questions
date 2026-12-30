@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent finite checks; no Lean invocation or proof-by-testing claim."""
+"""Enumerate sparse graphs and adaptive entry algorithms."""
 from fractions import Fraction
 from itertools import permutations, product
 import json
@@ -55,7 +55,7 @@ def chain(n, m, edges):
 
 
 def min_cover(n, m, edges):
-    # Enumerate a left-side choice; the right-side completion is then forced.
+    # Enumerate a left-side choice and take its least right-side completion.
     best = n + m
     for mask in range(1 << n):
         right = {j for i, j in edges if not (mask >> i) & 1}

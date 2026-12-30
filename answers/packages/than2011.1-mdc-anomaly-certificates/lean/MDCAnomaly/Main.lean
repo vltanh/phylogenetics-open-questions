@@ -1,8 +1,8 @@
-import MDCAnomaly.Defs
+module
 
-/-! Complete proof drafts. No Lean compilation has been performed in this run.
-The finite certificates use kernel reduction (`decide`), not `native_decide`.
-The stochastic interpretation of the recurrence is proved in the manuscript. -/
+public import MDCAnomaly.Defs
+
+@[expose] public section
 namespace MDCAnomaly
 
 set_option maxRecDepth 100000
@@ -20,22 +20,46 @@ theorem reference_cost :
 theorem rival_cost :
     meanCost witnessDistribution rival = 155216678183 / 60000000000 := by decide +kernel
 
-theorem strict_nni_local :
-    strictNniLocal witnessDistribution reference := by
-  unfold strictNniLocal
+theorem rational_nni_gaps :
+    (nniMoves reference).map (fun t =>
+      meanCost witnessDistribution t - meanCost witnessDistribution reference) =
+      [3554088319/4000000000, 3554088319/4000000000,
+       4580384957/12000000000, 4580384957/12000000000,
+       2917713939/20000000000, 1668441817/60000000000] := by
+  rw [reference_cost]
   decide +kernel
 
 theorem quantitative_nni_margin :
     (nniMoves reference).all (fun t => decide
       (1668441817 / 60000000000 ≤
         meanCost witnessDistribution t - meanCost witnessDistribution reference)) = true := by
-  decide +kernel
+  have hc : ∀ z ∈ (nniMoves reference).map (fun t =>
+      meanCost witnessDistribution t - meanCost witnessDistribution reference),
+      1668441817 / 60000000000 ≤ z := by
+    rw [rational_nni_gaps]
+    decide +kernel
+  rw [List.all_eq_true]
+  intro t ht
+  exact decide_eq_true (hc _ (List.mem_map_of_mem ht))
+
+theorem strict_nni_local :
+    strictNniLocal witnessDistribution reference := by
+  rw [strictNniLocal, List.all_eq_true]
+  intro t ht
+  have he := of_decide_eq_true (List.all_eq_true.mp quantitative_nni_margin _ ht)
+  apply decide_eq_true
+  linarith
 
 theorem minimum_nni_margin_attained :
     (nniMoves reference).any (fun t => decide
       (meanCost witnessDistribution t - meanCost witnessDistribution reference =
         1668441817 / 60000000000)) = true := by
-  decide +kernel
+  have he : 1668441817 / 60000000000 ∈ (nniMoves reference).map (fun t =>
+      meanCost witnessDistribution t - meanCost witnessDistribution reference) := by
+    rw [rational_nni_gaps]
+    decide +kernel
+  obtain ⟨t, ht, et⟩ := List.mem_map.mp he
+  exact List.any_eq_true.mpr ⟨t, ht, decide_eq_true et⟩
 
 theorem nonlocal_improvement :
     meanCost witnessDistribution reference - meanCost witnessDistribution rival = gamma := by
@@ -70,9 +94,9 @@ theorem padding_error_identity (M K g : ℝ)
     (hM : 0 < M) (hK : 0 < K) :
     2 * M * (K * (g / (4 * M * K))) = g / 2 := by
   field_simp [ne_of_gt hM, ne_of_gt hK]
-  <;> ring
+  ring
 
-/-- The explicit edge parameter used by the arbitrary-size hand construction. -/
+/-- The survival parameter for edges inside a replacement block. -/
 theorem padding_error_budget (M K g : ℝ)
     (hM : 0 < M) (hK : 0 < K) (hg : 0 < g) :
     0 < g / (4 * M * K) ∧

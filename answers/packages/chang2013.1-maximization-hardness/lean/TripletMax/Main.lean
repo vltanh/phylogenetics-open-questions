@@ -1,4 +1,10 @@
-import TripletMax.TreeBridge
+module
+
+public import TripletMax.TreeBridge
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+
+@[expose] public section
 
 namespace TripletMax
 
@@ -9,21 +15,23 @@ theorem alternatives_exact (r s : Resolution) :
 theorem alternatives_distinct (r : Resolution) : next r ≠ prev r := by
   cases r <;> decide
 
+/-- `lem:profile` The profile length doubles. -/
 theorem complement_length (P : Profile) : (complement P).length = 2 * P.length := by
   induction P with
   | nil => rfl
   | cons q P ih => simp only [complement, List.length_cons, ih]; omega
 
+/-- `lem:profile` The label union is preserved. -/
 theorem complement_usedTaxa (P : Profile) : usedTaxa (complement P) = usedTaxa P := by
   induction P with
   | nil => rfl
-  | cons q P ih => simp [complement, usedTaxa, ih, Finset.union_assoc]
+  | cons q P ih => simp [complement, usedTaxa, ih]
 
 theorem complement_feasible_iff (P : Profile) (t : Tree) :
     Feasible (complement P) t ↔ Feasible P t := by
   simp only [Feasible, complement_usedTaxa]
 
-/-- Every promise depending only on the observed taxon triples is preserved. -/
+/-- `lem:profile` Triple predicates are preserved and reflected. -/
 theorem complement_taxa_predicate (P : Profile) (F : Triple → Prop) :
     (∀ q ∈ complement P, F q.taxa) ↔ ∀ q ∈ P, F q.taxa := by
   induction P with
@@ -41,6 +49,7 @@ theorem complement_taxa_predicate (P : Profile) (F : Triple → Prop) :
         · exact h q (by simp)
         · exact ih.mpr (fun x hx => h x (by simp [hx])) p hp
 
+/-- `lem:profile` A common taxon is preserved. -/
 theorem common_taxon_preserved (P : Profile) (x : ℕ) :
     (∀ q ∈ complement P, x ∈ q.taxa.labels) ↔ ∀ q ∈ P, x ∈ q.taxa.labels := by
   exact complement_taxa_predicate P (fun q => x ∈ q.labels)
@@ -88,6 +97,7 @@ theorem complement_pair_dup (t : Tree) (q : Query)
     dup_eq_mismatch t q.taxa (prev q.resolution) ht hq]
   cases q.resolution <;> cases induced t q.taxa <;> decide
 
+/-- `lem:profile` The complementary duplication score is length plus agreement. -/
 theorem complement_dup_score (t : Tree) (P : Profile)
     (ht : WellFormed t) (hP : Present t P) :
     dupTotal t (complement P) = P.length + agreement t P := by
@@ -112,6 +122,7 @@ theorem rf_total_eq_twice (t : Tree) (P : Profile)
       rw [rfTotal, dupTotal, rf_eq_twice_dup t q.taxa q.resolution ht hq, ih htail]
       omega
 
+/-- `lem:profile` The complementary RF score is twice length plus twice agreement. -/
 theorem complement_rf_score (t : Tree) (P : Profile)
     (ht : WellFormed t) (hP : Present t P) :
     rfTotal t (complement P) = 2 * (P.length + agreement t P) := by
@@ -128,7 +139,7 @@ theorem rf_threshold (t : Tree) (P : Profile) (k : ℕ) (h : Feasible P t) :
   rw [complement_rf_score t P h.1 (feasible_present P t h)]
   omega
 
-/-- Exact many-one correspondence over the same actual binary trees. -/
+/-- `thm:minus` Duplication threshold equivalence. -/
 theorem dup_decision_reduction (P : Profile) (k : ℕ) :
     (∃ t, Feasible (complement P) t ∧ P.length + k ≤ dupTotal t (complement P)) ↔
     (∃ t, Feasible P t ∧ k ≤ agreement t P) := by
@@ -139,6 +150,7 @@ theorem dup_decision_reduction (P : Profile) (k : ℕ) :
   · rintro ⟨t, ht, hscore⟩
     exact ⟨t, (complement_feasible_iff P t).mpr ht, (dup_threshold t P k ht).mpr hscore⟩
 
+/-- `thm:minus` RF threshold equivalence. -/
 theorem rf_decision_reduction (P : Profile) (k : ℕ) :
     (∃ t, Feasible (complement P) t ∧ 2 * (P.length + k) ≤ rfTotal t (complement P)) ↔
     (∃ t, Feasible P t ∧ k ≤ agreement t P) := by
@@ -149,7 +161,7 @@ theorem rf_decision_reduction (P : Profile) (k : ℕ) :
   · rintro ⟨t, ht, hscore⟩
     exact ⟨t, (complement_feasible_iff P t).mpr ht, (rf_threshold t P k ht).mpr hscore⟩
 
-/-- The same witness is returned, so any species-tree class is preserved. -/
+/-- `thm:minus` Duplication equivalence within any candidate class. -/
 theorem restricted_dup_decision_reduction (P : Profile) (k : ℕ) (K : Tree → Prop) :
     (∃ t, Feasible (complement P) t ∧ K t ∧ P.length + k ≤ dupTotal t (complement P)) ↔
     (∃ t, Feasible P t ∧ K t ∧ k ≤ agreement t P) := by
@@ -161,6 +173,7 @@ theorem restricted_dup_decision_reduction (P : Profile) (k : ℕ) (K : Tree → 
     exact ⟨t, (complement_feasible_iff P t).mpr ht, hK,
       (dup_threshold t P k ht).mpr hscore⟩
 
+/-- `thm:minus` RF equivalence within any candidate class. -/
 theorem restricted_rf_decision_reduction (P : Profile) (k : ℕ) (K : Tree → Prop) :
     (∃ t, Feasible (complement P) t ∧ K t ∧ 2 * (P.length + k) ≤ rfTotal t (complement P)) ↔
     (∃ t, Feasible P t ∧ K t ∧ k ≤ agreement t P) := by
@@ -172,6 +185,7 @@ theorem restricted_rf_decision_reduction (P : Profile) (k : ℕ) (K : Tree → P
     exact ⟨t, (complement_feasible_iff P t).mpr ht, hK,
       (rf_threshold t P k ht).mpr hscore⟩
 
+/-- `cor:mixtures` Duplication preserves the complete score order. -/
 theorem dup_order_iff (P : Profile) (s t : Tree)
     (hs : Feasible P s) (ht : Feasible P t) :
     dupTotal s (complement P) ≤ dupTotal t (complement P) ↔
@@ -180,6 +194,7 @@ theorem dup_order_iff (P : Profile) (s t : Tree)
     complement_dup_score t P ht.1 (feasible_present P t ht)]
   omega
 
+/-- `cor:mixtures` Exact duplication gap. -/
 theorem exact_dup_gap (P : Profile) (s t : Tree)
     (hs : Feasible P s) (ht : Feasible P t) :
     dupTotal s (complement P) - dupTotal t (complement P) =
@@ -188,6 +203,7 @@ theorem exact_dup_gap (P : Profile) (s t : Tree)
     complement_dup_score t P ht.1 (feasible_present P t ht)]
   omega
 
+/-- `lem:profile` The multiplicity of each taxon triple doubles. -/
 theorem complement_block_count (P : Profile) (q : Triple) :
     ((complement P).map Query.taxa).count q = 2 * (P.map Query.taxa).count q := by
   induction P with
@@ -197,7 +213,7 @@ theorem complement_block_count (P : Profile) (q : Triple) :
       · simp [complement, h, ih]; omega
       · simp [complement, h, ih]
 
-/-- Every positive integral combination of the two costs has the same optimizers. -/
+/-- `cor:mixtures` Weighted sum of duplication and RF. -/
 theorem combined_score (t : Tree) (P : Profile) (a b : ℕ) (h : Feasible P t) :
     a * dupTotal t (complement P) + b * rfTotal t (complement P) =
       (a + 2 * b) * (P.length + agreement t P) := by
@@ -205,6 +221,7 @@ theorem combined_score (t : Tree) (P : Profile) (a b : ℕ) (h : Feasible P t) :
     complement_rf_score t P h.1 (feasible_present P t h)]
   ring
 
+/-- `cor:mixtures` Every nonzero nonnegative combination preserves the score order. -/
 theorem combined_order_iff (P : Profile) (s t : Tree) (a b : ℕ)
     (hc : 0 < a + 2 * b) (hs : Feasible P s) (ht : Feasible P t) :
     a * dupTotal s (complement P) + b * rfTotal s (complement P) ≤
@@ -220,12 +237,14 @@ theorem combined_order_iff (P : Profile) (s t : Tree) (a b : ℕ)
   · intro h
     exact Nat.mul_le_mul_left (a + 2 * b) (Nat.add_le_add_left h P.length)
 
+/-- `lem:errors` Duplication scale and gap under a general agreement bound. -/
 theorem l_reduction_bounds_general (m C c d : ℕ) (hbound : m ≤ d * C) :
     m + C ≤ (d + 1) * C ∧ (m + C) - (m + c) = C - c := by
   constructor
   · nlinarith
   · omega
 
+/-- `lem:errors` Rational relative error transfer. -/
 theorem approximation_transfer_general (m C c ε d : ℚ)
     (hε : 0 ≤ ε) (hbound : m ≤ d * C)
     (happrox : (1 - ε) * (m + C) ≤ m + c) :
@@ -233,14 +252,12 @@ theorem approximation_transfer_general (m C c ε d : ℚ)
   have hscale := mul_le_mul_of_nonneg_left hbound hε
   nlinarith
 
-/-- Arithmetic part of the L-reduction. The classical MaxRTC lower bound
-`m ≤ 3 * C` is explicitly a hypothesis, not a newly proved complexity fact. -/
+/-- `lem:errors` Duplication scale from a third of the profile. -/
 theorem l_reduction_bounds (m C c : ℕ) (hthird : m ≤ 3 * C) :
     m + C ≤ 4 * C ∧ (m + C) - (m + c) = C - c := by
   omega
 
-/-- A relative error epsilon on the target gives relative error at most
-four epsilon on MaxRTC, provided the classical one-third bound holds. -/
+/-- `lem:errors` Relative error transfer from a third of the profile. -/
 theorem approximation_transfer (m C c ε : ℚ)
     (hε : 0 ≤ ε) (hthird : m ≤ 3 * C)
     (happrox : (1 - ε) * (m + C) ≤ m + c) :

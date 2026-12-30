@@ -14,8 +14,7 @@ namespace BlobQueries
 open MeasureTheory ProbabilityTheory
 open scoped BigOperators
 
-/-- Complete adaptive reconstruction from shared bounded observations. Only
-the fixed exact execution's trace enters the probability bound. -/
+/-- `thm:generic` The reference trace suffices for the failure bound of an adaptive program. -/
 theorem cf_reconstruction_failure_bound {κ α Ω : Type} [MeasurableSpace Ω]
     {μ : Measure Ω} [IsProbabilityMeasure μ] {M : ℕ} (hM : 0 < M)
     (program : OracleProgram κ α) (trueCF : κ → ConcordanceFactors)
@@ -62,8 +61,7 @@ theorem cf_reconstruction_failure_bound {κ α Ω : Type} [MeasurableSpace Ω]
     simpa only [bad, empiricalCF, Fintype.card_fin] using htail
   exact (measureReal_mono hsubset).trans htail'
 
-/-- With at most `14 n²` exact-trace calls and CF gap `margin`, empirical
-reconstruction fails with probability at most `84 n² exp(-M margin²/8)`. -/
+/-- `thm:generic` A quadratic reference-trace premise yields the centroid coefficient. -/
 theorem cf_reconstruction_quadratic_failure_bound {κ α Ω : Type} [MeasurableSpace Ω]
     {μ : Measure Ω} [IsProbabilityMeasure μ] {M : ℕ} (hM : 0 < M)
     (program : OracleProgram κ α) (trueCF : κ → ConcordanceFactors)
@@ -92,9 +90,7 @@ theorem cf_reconstruction_quadratic_failure_bound {κ α Ω : Type} [MeasurableS
       84 * (n : ℝ) ^ 2 := by linarith
   exact h.trans (mul_le_mul_of_nonneg_right hcoef (Real.exp_pos _).le)
 
-/-- Capping the empirical execution gives a deterministic quadratic request
-bound, while the same failure bound controls both a wrong answer and exhaustion
-of the cap. No condition is imposed on traces reached after empirical errors. -/
+/-- `thm:generic` The centroid cap controls exhaustion and an incorrect output together. -/
 theorem cf_capped_reconstruction_bound {κ α Ω : Type} [MeasurableSpace Ω]
     {μ : Measure Ω} [IsProbabilityMeasure μ] {M : ℕ} (hM : 0 < M)
     (program : OracleProgram κ α) (trueCF : κ → ConcordanceFactors)

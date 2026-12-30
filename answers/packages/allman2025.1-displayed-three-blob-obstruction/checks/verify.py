@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent exact graph and metric checks; no Lean invocation."""
+"""Independent exact graph and metric checks."""
 from fractions import Fraction as F
 from itertools import combinations, product
 import json
@@ -69,7 +69,7 @@ def main():
     for k in [1,2]:
         for s in combinations(ports,k):
             s=frozenset(s); assert frozenset((s,ports-s)) in pendant
-    # Derive arms from actual weighted switching graphs, not from the target covariance formula.
+    # Derive arms from the weighted switching graphs.
     metric_cases=noise_cases=0
     for g,t,h1,h2 in product([F(1,7),F(1,2),F(5,6)],[F(1,3),F(2),F(7,3)],[F(1,4),F(3,2)],[F(1,5),F(5,2)]):
         lengths={e:F(1+(e[0]+e[1])%5,3) for e in E}
@@ -79,7 +79,7 @@ def main():
         # The non-hybrid ports are B and C. Port A is descended from hybrid vertex 3.
         assert cov(vals,weights,1,2)==-g*(1-g)*t*t
         metric_cases+=1
-        # Independent 2-state decorations on B and C; exact product law.
+        # Independent binary decorations use the exact product law.
         noisy=[]; prob=[]
         for z,i,j in product(range(2),repeat=3):
             a,b,c=vals[z]
@@ -88,10 +88,10 @@ def main():
         assert sum(prob)==1
         assert cov(noisy,prob,1,2)==-g*(1-g)*t*t
         noise_cases+=1
-    result={'status':'passed','graph_switchings':2,'quartet_restrictions':quartets,
-            'proper_three_port_cuts':6,'metric_graph_cases':metric_cases,
-            'independent_noise_cases':noise_cases,'arithmetic':'exact Fraction',
-            'lean_compilation':'not run, as requested'}
+    result={'status':'passed','graph_switchings':len(switch),'quartet_restrictions':quartets,
+            'proper_three_port_cuts':sum(1 for k in [1,2] for _ in combinations(ports,k)),
+            'metric_graph_cases':metric_cases,'independent_noise_cases':noise_cases,
+            'arithmetic':'exact Fraction'}
     print(json.dumps(result,indent=2))
 
 if __name__=='__main__': main()

@@ -1,4 +1,8 @@
-import QuartetErrors.Defs
+module
+
+public import QuartetErrors.Defs
+
+@[expose] public section
 
 namespace QuartetErrors
 
@@ -27,7 +31,7 @@ lemma reset_stochastic {e : ℝ} {r : Vec}
 lemma reset_error {e : ℝ} {r : Vec} (he : 0 ≤ e) (hr : Prob r) :
     ErrorBound e (reset e r) := by
   intro i
-  simp only [reset, if_pos rfl]
+  simp only [reset]
   exact le_add_of_nonneg_right (mul_nonneg he (hr.1 i))
 
 lemma apply_reset {e : ℝ} {r p : Vec} (hp : Prob p) (j : Fin 3) :
@@ -91,7 +95,8 @@ theorem reachable_iff {e : ℝ} {p q : Vec}
       funext j
       rw [apply_reset hp]
       dsimp [r]
-      field_simp [hz] <;> ring
+      field_simp [hz]
+      ring
 
 lemma rotate_prob {q : Vec} (hq : Prob q) : Prob (rotate q) := by
   constructor

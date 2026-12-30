@@ -1,25 +1,22 @@
-# Sparse QS-Net septet evaluation and certificates for positive full splits
+# Exact QS-Net split weights by sparse enumeration and shared restrictions
 
-With positive rational sextet weights on s distinct six-taxon supports, the algorithm streams exactly the positive 3|4 weights using O(n + s + s(n − 6)) expected dictionary and arithmetic operations and O(n + s) working storage. Constant positive input shows that dense output can require all 35 binomial(n, 7) weights.
+[Manuscript](docs/paper.pdf) · [TeX source](docs/paper.tex) · [Formal correspondence](docs/FORMALIZATION.md) · [Verification](VERIFICATION.md)
 
-An anchored certificate decodes each positive full split with at least four taxa on each side. The certificate count bounds the number of such splits by a polynomial. The general runtime question for alignment preprocessing and dense reconstruction remains open.
+Given nonnegative sextet weights on n taxa, QS-Net's positive 3|4 weights can be streamed in O(n+s+s(n−6)) expected operations and O(n+s) working space for s active six-taxon supports. A binary alignment can force every septet weight to be positive. The positive full splits with both sides of size at least four are bounded by ten times the number of quadruples on n−3 taxa. Sharing restrictions to eight taxa computes the full weights with both sides of size at least three in O(n⁸) arithmetic and indexing operations and O(n⁷) space.
 
-## Run the synthetic seven-taxon example
+The algorithms evaluate the published weight formulas before filtering. Alignment initialization of length L costs at most O(Ln⁶) additional work. The sparse bound uses dictionaries. The dense bound uses indexed weights and unit arithmetic, with separate accounting in the paper for the smaller sides. The results concern exact evaluation and asymptotic resources. They do not establish a practical crossover or statistical consistency.
 
-    python3 code/sparse_septets.py checks/dna_counterexample.json
-    python3 code/reconstruct_full.py checks/dna_counterexample.json
+## Example
 
-Both commands return the split 123|4567 with weight 1/6. The first also accepts a rational sextet table. The second accepts either that input or a table of septet weights. The three-column example refutes the six-taxon zero-extension rationale in the source article. The released code initializes seven-taxon weights.
+```sh
+python3 -B code/sparse_septets.py checks/dna_counterexample.json
+python3 -B code/reconstruct_full.py checks/dna_counterexample.json
+```
 
-## Manuscript and Lean
+The [alignment](checks/dna_counterexample.json) gives weight 1/6 to the split {1,2,3} against {4,5,6,7}. Every sextet on the first six taxa has zero weight. Starting with the seven-taxon table avoids loss of this split.
 
-[Manuscript](docs/paper.pdf) · [LaTeX source](docs/paper.tex)
+The commands accept a JSON object with `sequences` mapping integer labels to equal-length strings. Each character denotes a state. Alternatively supply a `taxa` list and a `sextets` list. Each record has `left`, `right` and `weight` fields. Use integer counts or rational strings. The full-split program also accepts `septets` with a triple on the left and a quadruple on the right. Missing records mean zero. The output gives positive weights before filtering, with one JSON object per line.
 
-Lean, NanoDa and verified Con-Ron accepted all 45 original targets. The proofs cover exact sparse omission and ownership, candidate counts, the star family, the three-column example and the positive full-split decoder and count.
+The sparse program streams seven-taxon weights. The reconstruction program constructs a septet dictionary, then uses five seed taxa per window and shares the child tables across candidates. It computes the sextet-dependent full splits. The smaller sides in equations (5) and (6) are discussed in the manuscript.
 
-    cd lean
-    lake build
-
-[Palomar metadata](lean/palomar/SparseSeptet/formalization.yaml) · [Standalone archive](submission.zip)
-
-The-Anh Vu-Le directed the work. OpenAI Codex contributed the mathematical arguments, implementation and Lean formalization. [Apache-2.0](LICENSE)
+Tan and colleagues define the split weights and pose the runtime question. The pinned QS-Net implementation supplies the coefficient rows and the initialization order.

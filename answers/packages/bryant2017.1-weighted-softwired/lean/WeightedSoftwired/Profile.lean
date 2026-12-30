@@ -1,6 +1,8 @@
-import WeightedSoftwired.Defs
+module
 
-/-! Complete source-reviewed draft proofs. No Lean compilation is claimed for this package. -/
+public import WeightedSoftwired.Defs
+
+@[expose] public section
 
 noncomputable section
 
@@ -47,7 +49,7 @@ theorem positive_support {α : Type*} (S : Finset α) (w : α → ℝ)
   have hsum : (∑ a ∈ S, w a) = 0 := Finset.sum_eq_zero hz
   linarith
 
-/-- Zero-weight trees are excluded, rather than assigned the total-function value log(0). -/
+/-- The minimum is over the positive support. -/
 theorem weighted_best_iff {α : Type*} (S : Finset α) (w : α → ℝ) (p : α → ℕ)
     {r : ℝ} (hr : 1 < r) (hn : ∀ a ∈ S, 0 ≤ w a)
     (hs : 0 < ∑ a ∈ S, w a) (a : α) :
@@ -92,9 +94,7 @@ theorem weighted_best_exists {α : Type*} (S : Finset α) (w : α → ℝ) (p : 
   have hbest : Best S (fun b => atom r (w b) (p b)) a := ⟨ha, hamax⟩
   exact ⟨a, hbest, (weighted_best_iff S w p hr hn hs a).mp hbest⟩
 
-/-- A separate classical tree-profile theorem can be supplied as upper bounds and attainments.
-Here Θ may be the entire network substitution-parameter space; no joint optimizer across trees
-is required, since the source criterion takes a maximum, not a sum, over the trees. -/
+/-- Separate upper bounds and attainments suffice for maximization over candidates. -/
 theorem profile_transfer {α Θ : Type*} (S : Finset α) (w : α → ℝ) (p : α → ℕ)
     (L : α → Θ → ℝ) (r : ℝ) (hn : ∀ a ∈ S, 0 ≤ w a)
     (upper : ∀ a ∈ S, ∀ θ, L a θ ≤ 1 / r ^ (p a + 1))
@@ -176,7 +176,7 @@ theorem sequence_order {ι : Type*} (I : Finset ι) {r : ℝ} (hr : 1 < r)
 /-- The conclusion means that a weight-dependent multiplier of the *unshifted* mutation count
 cannot preserve every component ranking. Both zero-count costs tie, but their weighted
 likelihoods differ. This does not rule out additive penalties or data-dependent multipliers. -/
-theorem no_multiplicative_scaling {r u v : ℝ} (hr : 0 < r) (hu : 0 < u)
+theorem no_multiplicative_scaling {r u v : ℝ} (hr : 0 < r) (_hu : 0 < u)
     (huv : u < v) :
     ¬∃ a b : ℝ, ∀ p q : ℕ,
       a * (p : ℝ) ≤ b * (q : ℝ) ↔ atom r v q ≤ atom r u p := by

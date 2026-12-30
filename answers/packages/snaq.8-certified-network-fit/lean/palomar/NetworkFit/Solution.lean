@@ -1,8 +1,12 @@
-import NetworkFit.Main
+module
+
+public import NetworkFit.Main
+
+public section
 
 namespace NetworkFitChallenge
 
-open NetworkFit
+open NetworkFit WholeGeneML
 open scoped BigOperators
 
 /-- Proposition 2.1: nonnegative marginal evidence. -/
@@ -247,5 +251,54 @@ theorem mixture_dominated {I : Type} [Fintype I]
     (L : I → ℝ) (U : ℝ) (hL : ∀ i, L i ≤ U) :
     (∑ i, v i * L i) ≤ U := by
   exact NetworkFit.mixture_dominated v hv hv1 L U hL
+
+/-- lem:gridrows, One grid point per topology retains the quantitative lower bound on all word probabilities. -/
+theorem grid_rows {P I Q : Type} {Y : Q → Type} (T : Table P I Q Y)
+    (i : I) (x : P → ℝ) (hx : cube x)
+    (hv : ∀ q y, (T.candidate i q y).validAt x) (k : ℕ) :
+    ∃ j : P → Fin (k+1), ∀ q y (d : ℕ), (T.candidate i q y).budget ≤ d →
+      fraction k ^ d * T.mass (i, x) q y ≤ T.mass (i, point k j) q y := by
+  exact NetworkFit.grid_rows T i x hx hv k
+
+/-- thm:grid, For a finite network family and finite coordinates the grid minimum is attained. -/
+theorem grid_minimum {P I Q Ω : Type} {Y : Q → Type}
+    [Fintype P] [Fintype I] [Nonempty I] [Fintype Q]
+    (F : Fit P I Q Ω Y) (k : ℕ) (data : Ω) :
+    ∃ (i : I) (j : P → Fin (k+1)), F.grid k data = F.value (i, point k j) data ∧
+      ∀ a b, F.grid k data ≤ F.value (a, point k b) data := by
+  exact NetworkFit.grid_minimum F k data
+
+/-- thm:grid, Discounting the fitted grid score gives a lower certificate against the entire continuous family. -/
+theorem grid_certificate {P I Q Ω : Type} {Y : Q → Type}
+    [Nonempty I] [Fintype Q] (F : Fit P I Q Ω Y)
+    (D : Ω → ℕ) (hD : F.bounded D) (k : ℕ) :
+    LowerCertificate F.null F.value (F.lower D k) := by
+  exact NetworkFit.grid_certificate F D hD k
+
+/-- thm:grid, The discounted and ordinary grid minima bracket the continuous profile. -/
+theorem grid_bracket {P I Q Ω : Type} {Y : Q → Type}
+    [Fintype P] [Fintype I] [Nonempty I] [Fintype Q]
+    (F : Fit P I Q Ω Y) (D : Ω → ℕ) (hD : F.bounded D) (k : ℕ) (d : Ω) :
+    F.lower D k d ≤ F.target d ∧ F.target d ≤ F.grid k d := by
+  exact NetworkFit.grid_bracket F D hD k d
+
+/-- thm:grid, The lower bound controls type I error for any choice of precision based on the fixed data. -/
+theorem grid_validity {P I Q Ω : Type} {Y : Q → Type}
+    [Nonempty I] [Fintype Q] [Fintype Ω] [∀ q, Fintype (Y q)] [∀ q, DecidableEq (Y q)]
+    (F : Fit P I Q Ω Y) (D : Ω → ℕ) (hD : F.bounded D) (steps : Ω → ℕ)
+    (μ : Law Ω) (t : I × (P → ℝ)) (ht : t ∈ F.null)
+    (hw : ∑ q, F.weight q = 1) (ha : ∀ q, ∑ y, F.predict q y = 1)
+    (hp : ∀ q y, marginal μ (F.observe q) y = F.table.mass t q y)
+    (α : ℝ) (hα : 0 < α) :
+    eventMass μ (fun d => 1 / α ≤ F.lower D (steps d) d) ≤ α := by
+  exact NetworkFit.grid_validity F D hD steps μ t ht hw ha hp α hα
+
+/-- thm:converge, Both grid endpoints tend to the full profile for each fixed observation. -/
+theorem grid_convergence {P I Q Ω : Type} {Y : Q → Type}
+    [Fintype P] [Fintype I] [Nonempty I] [Fintype Q]
+    (F : Fit P I Q Ω Y) (D : Ω → ℕ) (hD : F.bounded D) (d : Ω) :
+    Filter.Tendsto (fun k => F.lower D k d) Filter.atTop (nhds (F.target d)) ∧
+    Filter.Tendsto (fun k => F.grid k d) Filter.atTop (nhds (F.target d)) := by
+  exact NetworkFit.grid_convergence F D hD d
 
 end NetworkFitChallenge

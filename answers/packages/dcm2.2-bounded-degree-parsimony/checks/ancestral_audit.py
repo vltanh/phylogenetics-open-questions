@@ -2,10 +2,7 @@
 """Independent small-instance audit of the SAT-to-parsimony construction.
 
 The verifier builds the literal tree as an adjacency list and enumerates every
-internal-state assignment. It never invokes Fitch's recurrence. The uniform
-proof is in Lean; this script only checks the implementation and conventions.
-
-Run: python3 checks/ancestral_audit.py
+internal-state assignment to check the literal edge costs.
 """
 
 from itertools import product
@@ -34,7 +31,7 @@ def leaf_state(leaf, clause):
         return 1
     _, variable, side, copy = leaf
     polarity = clause[variable]
-    if polarity == 0:  # absent variable: both cherries contain 0 and 1
+    if polarity == 0:  # both cherries are mixed when the variable is absent
         return copy
     return side if polarity == 1 else 1 - side
 
@@ -78,10 +75,7 @@ def main():
                     variable_count, modes, clause, actual, expected
                 )
                 checked += 1
-    print(
-        f'PASS: {checked} tree/character pairs; all ancestral assignments; '
-        '0, 1, or 2 variables (up to 10 taxa).'
-    )
+    print(f"PASS exhaustive ancestral checks on {checked} tree and character pairs")
 
 
 if __name__ == '__main__':

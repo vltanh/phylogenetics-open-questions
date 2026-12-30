@@ -1,0 +1,371 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\DeclareMathOperator{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\title{Logarithmic Potts tree reconstruction on a branch-length grid}
+\author{The-Anh Vu-Le\\Formal Phylogenetics\\With assistance from OpenAI Codex}
+\date{Draft, December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For the finite ferromagnetic Potts channel, ancestral reconstruction
+at one edge length implies phylogeny reconstruction from logarithmically
+many sites on complete trees. Edge lengths may vary on a known
+positive grid up to that length.
+The algorithm uses marginal maximum likelihood for ancestral states.
+A subtree's maximum posterior probability calibrates its ancestral
+estimate from the observed sites. Calibrated pair agreements recover
+all short distances exactly on the grid and identify the next
+level of the tree. The algorithm is deterministic and recovers
+the topology and identifiable grid lengths. The sufficient condition
+is ancestral reconstructibility at the largest allowed length
+and applies beyond the Kesten--Stigum bound.
+\end{abstract}
+
+\section{Model and statement}
+Fix an alphabet of size $q\ge2$ and branching degree $b\ge2$.
+A complete rooted $b$-ary tree of height $h$ has $n=b^h$
+labelled leaves and $b$ children at each internal node.
+The topology and the lengths of its edges are unknown.
+Fix a grid spacing $\Delta>0$ and integer $L\ge1$.
+Every edge has length $m\Delta$ for an integer $1\le m\le L$.
+Write $g=L\Delta$ and $r=e^{-\Delta}$. In the normalization
+of Mossel, Roch and Sly \cite[Example 2]{MRS}, write
+\[
+ K_\theta(i,j)=\theta\mathbf 1_{i=j}+(1-\theta)/q .
+\]
+The process draws the root state uniformly. Conditional on
+the parent states, edges transmit independently through
+$K_{r^m}$, and sites are independent. A path of length $d$
+has fidelity $e^{-d}$ because $K_\theta K_\phi=K_{\theta\phi}$.
+The parameters $q,b,r,L$ are known. Suppress a degree-two
+root and sum its two lengths when $b=2$. For $b\ge3$ the root
+is retained as a vertex of the unrooted output.
+
+Let $p_h(g)$ be the optimal probability of estimating the root
+state from one observed site on a known complete $b$-ary
+tree of height $h$ with all lengths $g$. It is nonincreasing
+in $h$ by postprocessing the states at level $h$ to simulate
+one more level. Assume $\inf_h p_h(g)>1/q$.
+This is the usual positive-advantage formulation of
+ancestral reconstructibility. For example, if two
+root-conditional leaf laws differ by total variation $\eta$
+then the maximum possible correct classification probability
+is at least $(1+\eta)/q$, by summing the pointwise maximum of
+those two laws. Conversely if all such pairs approach
+one another, the pointwise maximum across the fixed $q$
+laws has total mass tending to one. Thus a positive uniform
+pairwise advantage is equivalent to the stated condition.
+
+\begin{theorem}[Reconstruction with logarithmic sample size]\label{thm:main}
+Under the preceding assumptions there is a deterministic
+algorithm which returns the correct unrooted weighted tree
+from $k\ge C(\log n+\log(1/\delta))$ iid sites with probability
+at least $1-\delta$ for $0<\delta<1$ and $h\ge1$.
+Here $C$ depends only on the fixed grid, alphabet, branching,
+and the homogeneous reconstruction advantage. The algorithm
+takes $q,b,r,L$ and the observed sites as inputs and uses polynomially many arithmetic operations
+and comparisons. It runs in polynomial bit complexity
+when $r$ is a fixed rational.
+\end{theorem}
+
+The size bound counts observed sites. The proof uses one
+alignment at every stage.
+
+\section{Uniform fidelity of the maximum-likelihood root call}
+\begin{lemma}[Heterogeneous edges can be degraded to the longest edge]
+\label{lem:noise}
+On any fixed rooted tree, the conditional leaf law with all
+edge fidelities equal to $\theta_0$ is a common stochastic
+postprocessing of the conditional leaf law with arbitrary
+fidelities $\theta_e\ge\theta_0>0$. The postprocessing
+uses the tree and its edge fidelities and is independent
+of the root state.
+\end{lemma}
+\begin{proof}
+For an edge $e$, choose independently a random alphabet
+permutation $R_e$, taking identity with probability
+$\theta_0/\theta_e$ and a uniform permutation otherwise.
+Use a common accumulated permutation for all states
+in a descendant block. More precisely set $G_\rho$ equal
+to identity and $G_v=G_u R_e$ on an edge $u\to v$. For a
+leaf $v$, replace its state $X_v$ by $Y_v=G_v X_v$.
+This depends only on the leaf states and the independently
+sampled permutations. To see the new conditional law,
+also define $Y_v$ for internal vertices. Given all data
+used above the transition $u\to v$, the state $X_v$ is
+drawn from $K_{\theta_e}(X_u,\cdot)$. The additional
+permutation first changes its fidelity by $\theta_0/\theta_e$,
+then $G_u$ relabels both states. This gives
+$K_{\theta_0}(Y_u,\cdot)$, since the kernel is invariant
+under a common relabeling. Choices at distinct edges are
+independent given the earlier states and permutations.
+Revealing all transitions from the root down gives the
+claimed homogeneous law conditional on each fixed root
+state.
+\end{proof}
+
+On a fully specified subtree with observed leaf pattern $y$,
+let $\ell_i(y)$ be its probability conditional on root state
+$i$. Sum over internal states using the pruning recursion.
+Writing $C(v)$ for the children of a node $v$, the likelihood
+message at $v$ takes value
+\[
+  \ell_{v,i}=\prod_{w\in C(v)}
+      \left(\sum_{j=1}^q K_{\theta_{vw}}(i,j)\ell_{w,j}\right)
+\]
+with terminal messages given by indicators of the observed
+leaf state. With a uniform root prior, the maximum
+posterior probability is $M(y)=\max_i\ell_i(y)/\sum_i\ell_i(y)$.
+Let $H(y)$ be the probability vector assigning equal mass to
+the maximizers. It represents a marginal maximum-likelihood
+call with a uniform rule on ties.
+
+\begin{lemma}[The observable calibration]\label{lem:cal}
+For a known subtree with the stated model, the conditional
+law of its randomized root call is $K_a$, for
+\[
+ a = (q\,\E[M(Y)]-1)/(q-1).
+\]
+If the subtree is complete and has all fidelities at least $r^L$,
+then $a\ge a_*=(q\inf_h p_h(g)-1)/(q-1)>0$.
+For two disjoint pendant clades rooted at $u,v$,
+\[
+ \frac{q\,\E[\langle H_u(Y_u),H_v(Y_v)\rangle]-1}{q-1}
+  = a_u a_v e^{-d(u,v)} .                                      \tag{1}
+\]
+Here $Y_u,Y_v$ are the observed patterns in the clades
+and $d(u,v)$ is the path length joining their roots.
+\end{lemma}
+\begin{proof}
+Alphabet permutations commute with the model and the
+tie distribution. Therefore the conditional law of a call
+has a common probability on the diagonal and a common
+probability off it. Given the pattern, its chance of being
+correct is $M(Y)$, yielding the formula for $a$ and showing
+$a\in[0,1]$. Lemma~\ref{lem:noise} shows that the best call
+can do at least as well as a call after degrading every
+edge to $g$, giving the lower bound. For disjoint clades,
+the leaves are independent conditional on their root states.
+Independent draws from $H_u$ and $H_v$ therefore compose their
+effective channels on either side of the path channel.
+The root states are uniform and $K_\theta$ is symmetric.
+The equality probability for the two calls is the common
+diagonal entry of $K_{a_u a_v e^{-d(u,v)}}$. The conditional
+equality probability is their dot product. Taking expectations
+gives (1). The clades may share ancestors.
+\end{proof}
+
+\section{Censoring and exact recovery on the grid}
+Start with one singleton clade per observed leaf. At any stage
+compute $H_v,M_v$ at each of the $k$ original sites from the
+recovered subtree. The empirical estimate $\widehat a_v$
+of $a_v$ is given by replacing $\E[M_v]$ with the sample mean.
+The pair statistic $\widehat F_{uv}$ on the left of (1)
+likewise uses a sample mean. Reject an instance with any
+nonpositive denominator. Otherwise compute
+$\widehat R_{uv}=\widehat F_{uv}/(\widehat a_u\widehat a_v)$.
+Set
+\[
+ t=\frac{r^{6L}+r^{6L+1}}{2},
+ \qquad \gamma=\frac{r^{6L}-r^{6L+1}}4.
+\]
+Retain the pair if $\widehat R_{uv}>t$. For retained pairs
+round to a nearest member of $\{r^m:0\le m\le 6L\}$ and
+record its integer index as the distance in grid units.
+
+\begin{lemma}[Exact short distances]\label{lem:round}
+Suppose a stage has the true pendant clades and their lengths.
+If for every clade and pair the corresponding calibration
+and pair statistic deviate from their expectations by at
+most
+\[
+ \epsilon=\min\{a_*/4,\;\gamma a_*^2/24\},
+\]
+the recovered matrix gives exactly all distances at most
+$6g$ and omits every longer distance.
+\end{lemma}
+\begin{proof}
+The maximum posterior is in $[1/q,1]$, so every
+$\widehat a_v$ is in $[0,1]$. Each estimate is at least
+$a_*/2$. The error in their product is at most $2\epsilon$.
+Using (1),
+\[
+ |\widehat R_{uv}-e^{-d(u,v)}|
+ \le \frac{\epsilon+2\epsilon}{a_*^2/4}
+ \le \gamma/2 .
+\]
+A true fidelity at distance at most $6g$ is at least
+$r^{6L}$, and the next smaller possible fidelity is
+$r^{6L+1}$. Their gap separates the retention decisions.
+The minimum gap between distinct retained grid values is
+$r^{6L-1}-r^{6L}$, greater than $2\gamma$. Rounding
+therefore gives the correct length.
+\end{proof}
+
+\section{Recovering the next level}
+At a true stage all current clade roots are at one level.
+Consider the upper tree whose leaves are these roots.
+Its distances agree with those recovered by
+Lemma~\ref{lem:round}. For each pair of leaves $u,v$,
+mark it a candidate sibling pair if $d(u,v)\le2g$ is
+available. Examine every four-leaf subset on which all
+six distances are available. Apply the four-point rule
+by comparing the three sums for the two-pair matchings.
+If one sum is strictly smallest, the quartet splits as
+the associated matching. Discard any candidate pair
+separated by that quartet. A star gives no rejection.
+
+\begin{lemma}[A local sibling test]\label{lem:sib}
+The surviving pairs are exactly those sharing a parent.
+They partition the frontier into complete sibling blocks.
+When the frontier has at least three leaves, a retained
+triple determines the length of each edge into such a block.
+\end{lemma}
+\begin{proof}
+A true sibling pair is at distance at most $2g$.
+A quartet containing it can only display that pair
+on the same side or be unresolved. Thus the pair survives.
+If a candidate $u,v$ is a nonsibling pair, choose
+their respective siblings $u',v'$. All four leaves
+are distinct. Their six distances are at most $6g$ by
+the triangle inequality, using each of
+$d(u,v),d(u,u'),d(v,v')\le2g$. Their quartet has a
+positive internal path joining the two different parents
+and displays $uu'\mid vv'$, rejecting $u,v$.
+
+For siblings $u,v$ let $w$ be a third leaf with all
+three distances available. Such a leaf exists. For $b\ge3$
+one can use another sibling, and for $b=2$ with more
+than two frontier leaves one may use any leaf whose parent
+is a sibling of the pair's parent. In the latter case
+the longest of the needed distances is at most $4g$.
+The paths from $w$ to $u,v$ join at their common parent,
+so the entering edge into $u$ has length
+\[
+ \frac{d(u,v)+d(u,w)-d(v,w)}2 .
+\]
+This formula applies to every sibling in the block.
+\end{proof}
+
+Replace the roots of each sibling block by their newly
+recovered parent, keeping their exact entering edges.
+When the frontier has two leaves, the known branching is
+$b=2$; their retained distance is the length of the
+single edge obtained by suppressing their shared root.
+For $b\ge3$, the final block produces the root star
+and all its incident edge lengths using the triple formula.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+On the true tree, define in advance the per-site maximum
+posterior and dot product statistics for all true pendant
+clades and all pairs in every true frontier. Each fixed
+statistic has independent observations across sites and
+takes values in $[0,1]$ before rescaling by $q/(q-1)\le2$.
+Clade and pair statistics on the same site may be dependent.
+Hoeffding's inequality bounds the failure probability
+for each statistic at tolerance $\epsilon$ by
+$2e^{-k\epsilon^2/2}$. There are at most $2n$ clades
+and $\sum_{j\ge0}\binom{n/b^j}{2}\le n^2$ same-frontier
+pairs. A union bound gives probability at least
+$1-6n^2 e^{-k\epsilon^2/2}$ for all desired deviations.
+On this event, induction shows that every discovered
+clade is a true one. Lemmas~\ref{lem:round}
+and~\ref{lem:sib} give the inductive step. In particular
+the algorithm uses exactly the pre-defined statistics
+on that event, even though it selects clades using the
+same sites. The chosen $k$ makes the failure bound at
+most $\delta$.
+
+The dynamic program visits each node of each known clade,
+with $O(q^2)$ operations per edge per site. Summed over
+levels, each site needs $O(q^2 n\log n)$ such operations.
+Pair statistics cost $O(kq n^2)$ in total, and all
+four-leaf scans cost $O(n^4)$. For fixed rational $r$ and
+fixed $L,q$, the likelihood numerators and denominators
+have bit lengths polynomial in the sizes of their
+subtrees. The posterior ratios, finite sample sums and
+distance comparisons use rationals of polynomial bit
+length in $n,k$, since they combine polynomially many of
+these rational numbers. Grid comparisons use powers of $r$. The pair statistic
+is evaluated deterministically from the tie probability vectors.
+\end{proof}
+
+\section{Relation to the original question}
+Mossel, Roch and Sly ask whether the discretized CFN
+construction of Daskalakis, Mossel and Roch
+\cite[Theorem 1]{DMR} extends to other channels by
+using a maximum-likelihood ancestral estimator
+\cite[\S5, p.~1643]{MRS}. Their Theorem 1 uses the
+source's complete binary shape, with arbitrary bounded
+lengths, and establishes a logarithmic upper bound for
+sufficiently large $q$ at any fixed bound below $\log 2$.
+Their decoder is independent of the actual lengths.
+Their \S3.2 already develops the use of offset distances
+and short quartets on successive levels for that decoder.
+The calibration in Lemma~\ref{lem:cal} uses exact
+lengths from the grid and works whenever the homogeneous
+root posterior has positive advantage, including any
+such Potts cases beyond the Kesten--Stigum bound. Sly's
+Theorem 1.2 \cite{Sly} supplies a nonempty such interval
+for every $q\ge5$ and every $b\ge2$. For $b=2$, combining
+Theorem~\ref{thm:main} with the published polynomial lower
+bound for homogeneous complete binary trees above the
+ancestral threshold \cite[Theorem 2]{MRS} locates the
+logarithmic versus polynomial separation for the complete
+binary grid class away from equality. The lower-bound
+instance uses every edge at $g$, an admissible grid value.
+We recompute the call from all original descendant leaves,
+which avoids a robustness assumption for repeated noisy calls.
+
+Roch's Theorem 3 \cite{Roch} bounds sample size for arbitrary
+binary topologies and fixed reversible rate matrices on
+a bounded grid below Kesten--Stigum, using linear ancestral
+statistics. Roch and Sly's Theorem 1 \cite{RS} gives a
+logarithmic bound in the same short-edge regime for the
+global maximum-likelihood topology on the symmetric grid.
+Here maximum likelihood concerns each ancestral state in
+a recovered subtree. The proof still uses complete
+topologies to find all nearby quartet witnesses at every
+stage. Unbalanced shapes and nonsymmetric channels in the
+nonlinear reconstruction regime remain open in this
+argument. The grid is used to recover lengths exactly before
+each new likelihood calculation.
+
+\paragraph{Attribution.}
+Elchanan Mossel, S\'ebastien Roch and Allan Sly formulated
+the question. OpenAI Codex assisted with the source audit,
+proofs, prototype, exact synthetic checks, and draft Lean
+statements under The-Anh Vu-Le's direction.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{MRS}
+E. Mossel, S. Roch and A. Sly.
+On the inference of large phylogenies with long branches.
+\emph{Bulletin of Mathematical Biology} 73 (2011), 1627--1644.
+\href{https://doi.org/10.1007/s11538-010-9584-6}{DOI}.
+\bibitem{DMR}
+C. Daskalakis, E. Mossel and S. Roch.
+Evolutionary trees and the Ising model on the Bethe lattice.
+\emph{Probability Theory and Related Fields} 149 (2011), 149--189.
+\href{https://doi.org/10.1007/s00440-009-0246-2}{DOI}.
+\bibitem{Roch}
+S. Roch. Phase transition in distance-based phylogeny reconstruction.
+\href{https://arxiv.org/abs/1108.5781}{arXiv:1108.5781} (2011).
+\bibitem{RS}
+S. Roch and A. Sly.
+Phase transition in the sample complexity of likelihood-based phylogeny inference.
+\emph{Probability Theory and Related Fields} 169 (2017), 3--62.
+\href{https://doi.org/10.1007/s00440-017-0793-x}{DOI}.
+\bibitem{Sly}
+A. Sly. Reconstruction for the Potts model.
+\emph{Annals of Probability} 39 (2011), 1365--1406.
+\href{https://doi.org/10.1214/10-AOP584}{DOI}.
+\end{thebibliography}
+\end{document}

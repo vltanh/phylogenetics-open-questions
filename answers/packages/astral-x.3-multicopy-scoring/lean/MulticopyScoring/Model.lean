@@ -1,9 +1,25 @@
-import Mathlib
+module
+
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Data.Nat.Choose.Basic
+public import Mathlib.Data.Finset.Powerset
+public import Mathlib.Data.Finset.Prod
+public import Mathlib.Data.Finset.Sigma
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.List.Pairwise
+public import Mathlib.Data.List.Zip
+public import Mathlib.Algebra.BigOperators.Ring.List
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
+
+@[expose] public section
 
 namespace MulticopyScoringDraft
 
 open Finset
-open scoped BigOperators
 
 /-- Adjacent pairs in one species' depth-first occurrence list. -/
 def adjacent {Copy : Type*} (occurrences : List Copy) : List (Copy × Copy) :=

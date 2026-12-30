@@ -76,7 +76,7 @@ def main():
         "public_targets": len(public), "challenge_holes": challenge_holes,
         "proof_source_holes": 0, "shared_definitions": "identical",
         "target_signatures": "identical", "comparator_inventory": "complete",
-        "verification": "static source checks; no Lean compilation or kernel acceptance"
+        "verification": "target inventory, shared definitions and admission scan"
     }, indent=2))
 
 

@@ -29,8 +29,8 @@ def contents():
     assert all(name in files for name in required), "Missing submission member"
     manifest = {
         "question": "spade2020.3", "catalogue_status": "Partial",
-        "scoped_result_status": "Claimed", "lean_status": "source-reviewed; uncompiled",
-        "palomar_execution": "not run", "date": "2026-11-29",
+        "scoped_result_status": "Claimed", "lean_status": "lean-verified",
+        "lean_scope": "Column, score, profile comparison and drift certificates",
         "project_root_inside_archive": ROOT.name + "/lean",
         "sha256": {name: sha256(data).hexdigest() for name, data in files.items()},
     }

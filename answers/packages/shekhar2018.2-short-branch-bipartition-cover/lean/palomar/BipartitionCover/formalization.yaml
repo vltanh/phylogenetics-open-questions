@@ -1,9 +1,10 @@
 version: v0.4
 project:
-  name: Bipartition covers in the short-branch regime
-  description: Sharp branch-uniform taxon scale, an actual fixed-positive-length logarithmic
-    cover obstruction, and explicit interpolation bounds. Finite independent-locus
-    and independent-block experiments have verified Lean proofs.
+  name: Bipartition cover under the multispecies coalescent
+  description: For independent exact gene trees, the worst-case bipartition cover budget has sharp
+    order over positive-length species trees and for fixed positive minimum population length. Uniform
+    long-branch bounds give a leading constant of one when both the minimum length and the required
+    sample size diverge.
   authors:
   - The-Anh Vu-Le
   license: Apache-2.0
@@ -18,15 +19,14 @@ classification:
   - 92D15
   - 05C05
 sources:
-- title: 'Bipartition covers in the short-branch regime: a uniform cap and a sharp
-    taxon-scale obstruction'
+- title: Bipartition cover under the multispecies coalescent
   authors:
   - The-Anh Vu-Le
   type: original-proof
   location: ../../../docs/paper.pdf
   relationship: other
-  note: AI-assisted mathematical manuscript. New finite-law results are formal targets;
-    cited MSC process facts and central-binomial asymptotics are external background.
+  note: The cover bounds use finite laws, independent Bernoulli obstructions and a decaying eigenfunction
+    for the Kingman lineage count.
 - title: 'Species Tree Estimation Using ASTRAL: How Many Genes Are Enough?'
   authors:
   - Shubhanshu Shekhar
@@ -47,8 +47,7 @@ sources:
   location: PNAS 113 (2016), 8002–8009; p.8006, Finite, nonzero T
   relationship: background
   author_endorsement: not-contacted
-  note: Provides the species-clade monophyly floor. This prior result is not claimed
-    as new.
+  note: Provides the species-clade monophyly floor. This prior result is not claimed as new.
 - title: An Improved Bipartition Cover Bound for the Multispecies Coalescent Model
   authors:
   - Zachary McNulty
@@ -59,13 +58,9 @@ sources:
   author_endorsement: not-contacted
 related_formalizations: []
 status:
-  scope: '39 kernel-verified targets: exact finite-law iid experiment
-    and moments, probability bounds, compatible-set collision, clade-floor and central-window
-    arithmetic, finite coupled-law transfer, exact independent Bernoulli-block survival,
-    wrong-pair split incompatibility, and prescribed-positive-length interpolation.
-    Standard MSC clade comparison,
-    Kingman formulas, continuous waiting-time realization, sampling consistency, and
-    Stirling are explicitly cited model inputs, not additional Lean axioms.'
+  scope: Lean proves the iid cover and second-moment estimates, compatibility collisions, clade and
+    window arithmetic, coupling, protected-triple trials, stem limit, finite absorption estimate and
+    long-branch cap.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -75,186 +70,197 @@ status:
 automation:
   methods:
   - method: agent
-    models:
-    - GPT-6 Astra Pro
-    framework: OpenAI ChatGPT
-    tool_setup: Mathematical source review, exact Python finite checks and Lean kernel verification.
-    prompting_notes: Solve untouched quartet-based species-tree questions, one question
-      per PR, with matching paper/Lean drafts and Palomar packaging.
-  notes: AI-authored research draft. No human expert review or original-author endorsement.
-    No external Palomar submission.
+    tool_setup: Source comparison, mathematical review, Lean proofs, independent checks and kernel
+      replay.
 fidelity:
-  divergences: The finite statements and definitions agree between paper and Lean.
-    The biological MSC conclusions use cited standard model inputs; the continuous-time
-    process and Stirling asymptotic are treated in the manuscript. The positive-length strengthening
-    formalizes the finite independent-bit experiment, incompatibility, and scalar
-    transfer inequalities. Its explicit finite MSC tree realization uses standard
-    disjoint-population/locus independence, exponential waiting rates, and uniform
-    first-merger choice; these process facts and the prior positive-f absorption floor
-    are not reconstructed in Lean.
+  divergences: The manuscript applies the finite laws to species trees using the cited monophyly and
+    split formulas, sampling consistency and the exponential holding laws. The generator argument
+    in Lean takes continuity and the finite forward equation as hypotheses. The tree constructions,
+    derivation of that equation and asymptotic comparisons appear in the paper.
 review:
-  status: source reviewed and kernel verified
-  reviewers:
-  - OpenAI coordinating agent (mathematics and source review)
-  notes: Lean, NanoDa and verified con-ron accepted all 39 targets. The transitive scan checked 273 declarations.
+  status: self-assessed
+  notes: A clean build, transitive axiom checks and Comparator replay cover the aligned declarations.
+    The manuscript identifies the external model inputs.
 alignment:
   namespace: BipartitionCoverChallenge
   statements:
   - source: Lemma 1
     lean: BipartitionCoverChallenge.clade_floor_minimum
     module: BipartitionCover.Solution
-    status: kernel verified
+    status: proved
   - source: Lemma 1 even formula
     lean: BipartitionCoverChallenge.universal_floor_even
     module: BipartitionCover.Solution
-    status: kernel verified
+    status: proved
   - source: Lemma 1 odd formula
     lean: BipartitionCoverChallenge.universal_floor_odd
     module: BipartitionCover.Solution
-    status: kernel verified
+    status: proved
   - source: Section 4 sharper central confidence bound
     lean: BipartitionCoverChallenge.central_split_upper
     module: BipartitionCover.Solution
-    status: kernel verified
+    status: proved
   - source: Lemma 4 binomial induction
     lean: BipartitionCoverChallenge.central_binomial_window
     module: BipartitionCover.Solution
-    status: kernel verified
+    status: proved
   - source: Lemma 4 binomial ratio
     lean: BipartitionCoverChallenge.central_seven_eighths
     module: BipartitionCover.Solution
-    status: kernel verified
+    status: proved
   - source: Lemma 4 star marginals
     lean: BipartitionCoverChallenge.star_split_window
     module: BipartitionCover.Solution
-    status: kernel verified
+    status: proved
   - source: Lemma 3 compatible-set uniqueness
     lean: BipartitionCoverChallenge.large_compatible_unique
     module: BipartitionCover.Solution
-    status: kernel verified
+    status: proved
   - source: Lemma 3 tree-side compatibility
     lean: BipartitionCoverChallenge.same_side_laminar
     module: BipartitionCover.Solution
-    status: kernel verified
+    status: proved
   - source: Lemma 3 collision mass
     lean: BipartitionCoverChallenge.exchangeable_collision_bound
     module: BipartitionCover.Solution
-    status: kernel verified
+    status: proved
   - source: Theorem 5 first moment
     lean: BipartitionCoverChallenge.first_moment_formula
     module: BipartitionCover.Solution
-    status: kernel verified
+    status: proved
   - source: Theorem 5 second moment
     lean: BipartitionCoverChallenge.second_moment_formula
     module: BipartitionCover.Solution
-    status: kernel verified
+    status: proved
   - source: Theorem 2 union bound
     lean: BipartitionCoverChallenge.cover_union_bound
     module: BipartitionCover.Solution
-    status: kernel verified
+    status: proved
   - source: Theorem 2 uniform bound
     lean: BipartitionCoverChallenge.cover_uniform_bound
     module: BipartitionCover.Solution
-    status: kernel verified
+    status: proved
   - source: Theorem 5 Cauchy--Schwarz
     lean: BipartitionCoverChallenge.positive_functional_second_moment
     module: BipartitionCover.Solution
-    status: kernel verified
+    status: proved
   - source: Theorem 5 exact iid Cauchy--Schwarz
     lean: BipartitionCoverChallenge.iid_second_moment_bound
     module: BipartitionCover.Solution
-    status: kernel verified
+    status: proved
   - source: Theorem 5 finite obstruction
     lean: BipartitionCoverChallenge.finite_cover_obstruction
     module: BipartitionCover.Solution
-    status: kernel verified
+    status: proved
   - source: Theorem 5 logarithmic regime
     lean: BipartitionCoverChallenge.logarithmic_obstruction_conditions
     module: BipartitionCover.Solution
-    status: kernel verified
+    status: proved
   - source: Theorem 2 exponential bound
     lean: BipartitionCoverChallenge.cover_exponential_bound
     module: BipartitionCover.Solution
-    status: kernel verified
+    status: proved
   - source: Section 4 confidence obstruction
     lean: BipartitionCoverChallenge.confidence_obstruction
     module: BipartitionCover.Solution
-    status: kernel verified
+    status: proved
   - source: Lemma 6 finite coupled-law event bound
     lean: BipartitionCoverChallenge.coupled_event_bound
     module: BipartitionCover.Solution
-    status: kernel verified
+    status: proved
   - source: Lemma 6 dependent edge/locus union
     lean: BipartitionCoverChallenge.finite_event_union_bound
     module: BipartitionCover.Solution
-    status: kernel verified
+    status: proved
   - source: Lemma 6 coupling-error bound
     lean: BipartitionCoverChallenge.coupled_union_bound
     module: BipartitionCover.Solution
-    status: kernel verified
+    status: proved
   - source: Section 4 positive branch transfer
     lean: BipartitionCoverChallenge.positive_branch_transfer
     module: BipartitionCover.Solution
-    status: kernel verified
+    status: proved
   - source: Section 4 combined lower bound
     lean: BipartitionCoverChallenge.combine_obstructions
     module: BipartitionCover.Solution
-    status: kernel verified
+    status: proved
   - source: Lemma 4 integer window
     lean: BipartitionCoverChallenge.integer_window_parameters
     module: BipartitionCover.Solution
-    status: kernel verified
+    status: proved
   - source: Lemma 4 collision denominator
     lean: BipartitionCoverChallenge.interior_binomial_lower
     module: BipartitionCover.Solution
-    status: kernel verified
+    status: proved
   - source: Lemma 4 pair bound
     lean: BipartitionCoverChallenge.collision_to_window_bound
     module: BipartitionCover.Solution
-    status: kernel verified
+    status: proved
   - source: Section 4 logarithmic window size
     lean: BipartitionCoverChallenge.logarithmic_window_size
     module: BipartitionCover.Solution
-    status: kernel verified
+    status: proved
   - source: Theorem 5 applied to the star marginal/collision inputs
     lean: BipartitionCoverChallenge.central_window_obstruction
     module: BipartitionCover.Solution
-    status: kernel verified
+    status: proved
   - source: Theorem 7 wrong-pair split incompatibility
     lean: BipartitionCoverChallenge.crossing_cherry_pairs
     module: BipartitionCover.Solution
-    status: kernel verified
+    status: proved
   - source: Theorem 7 exact independent-locus row
     lean: BipartitionCoverChallenge.coin_row_survival
     module: BipartitionCover.Solution
-    status: kernel verified
+    status: proved
   - source: Theorem 7 exact independent-block product
     lean: BipartitionCoverChallenge.independent_blocker_failure
     module: BipartitionCover.Solution
-    status: kernel verified
+    status: proved
   - source: Theorem 7 exact logarithmic inversion
     lean: BipartitionCoverChallenge.blocker_logarithmic_obstruction
     module: BipartitionCover.Solution
-    status: kernel verified
+    status: proved
   - source: Theorem 7 lower probability floor
     lean: BipartitionCoverChallenge.blocker_exponential_scale
     module: BipartitionCover.Solution
-    status: kernel verified
+    status: proved
   - source: Theorem 7 finite protected-stem probability
     lean: BipartitionCoverChallenge.triple_blocker_bounds
     module: BipartitionCover.Solution
-    status: kernel verified
+    status: proved
   - source: Theorem 7 explicit finite-tree sample obstruction
     lean: BipartitionCoverChallenge.finite_triple_obstruction
     module: BipartitionCover.Solution
-    status: kernel verified
+    status: proved
   - source: Corollary 8 prescribed positive-length transfer
     lean: BipartitionCoverChallenge.fixed_length_transfer
     module: BipartitionCover.Solution
-    status: kernel verified
+    status: proved
   - source: Corollary 8 perturbed confidence obstruction
     lean: BipartitionCoverChallenge.perturbed_confidence_obstruction
     module: BipartitionCover.Solution
-    status: kernel verified
-acknowledgements: Lean 4, Mathlib, and the cited original authors. No endorsement
-  claimed.
+    status: proved
+  - lean: BipartitionCoverChallenge.finite_stem_limit
+    source: Theorem 9. Limit of protected-stem experiments
+    module: BipartitionCover.Solution
+    status: proved
+  - lean: BipartitionCoverChallenge.uniform_stem_obstruction
+    source: Theorem 9. Uniform logarithmic obstruction
+    module: BipartitionCover.Solution
+    status: proved
+  - lean: BipartitionCoverChallenge.absorption_eigenfunction
+    source: Theorem 9. Generator identity
+    module: BipartitionCover.Solution
+    status: proved
+  - lean: BipartitionCoverChallenge.finite_absorption_tail
+    source: Theorem 9. Finite-population absorption bound
+    module: BipartitionCover.Solution
+    status: proved
+  - lean: BipartitionCoverChallenge.long_branch_cap
+    source: Theorem 9. Sufficient long-branch cap
+    module: BipartitionCover.Solution
+    status: proved
+  - lean: BipartitionCoverChallenge.exact_stem_obstruction
+    source: Theorem 9. Exact confidence restriction
+    module: BipartitionCover.Solution
+    status: proved

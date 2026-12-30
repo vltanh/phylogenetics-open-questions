@@ -7,7 +7,7 @@ public import BlobQueries.CountedDefs
 namespace BlobQueries
 
 /-- Execute at most `budget` requests. A completed program returns its value
-even at zero remaining budget; the next request at zero returns failure. -/
+even at zero remaining budget. The next request at zero returns failure. -/
 def limitProgram {κ α : Type} : Nat → OracleProgram κ α → OracleProgram κ (Option α)
   | _, .done value => .done (some value)
   | 0, .ask _ _ => .done none

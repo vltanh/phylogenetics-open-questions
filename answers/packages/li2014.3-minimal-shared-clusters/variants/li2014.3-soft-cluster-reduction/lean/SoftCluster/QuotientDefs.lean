@@ -1,12 +1,14 @@
-import SoftCluster.ExchangeDefs
+module
 
-/-! Literal quotient taxa and image/preimage transport; theorem-free definitions. -/
+public import SoftCluster.ExchangeDefs
+
+@[expose] public section
+
 noncomputable section
 namespace SoftCluster
 variable {α : Type*} [DecidableEq α]
 
--- BEGIN QUOTIENT DEFINITIONS
-/-- `none` is the new taxon representing A; all outside taxa retain their identity. -/
+/-- `none` is the new taxon representing A. All outside taxa retain their identity. -/
 abbrev Quotient (A : Finset α) := Option {x : α // x ∉ A}
 
 def collapse (A : Finset α) (x : α) : Quotient A :=
@@ -29,6 +31,5 @@ def liftHierarchy [Fintype α] (A : Finset α) (H : Finset (Finset (Quotient A))
     Finset (Finset α) := H.image (pull A) ∪ leafFamily A
 
 def Saturated (A C : Finset α) : Prop := A ⊆ C ∨ Disjoint A C
--- END QUOTIENT DEFINITIONS
 
 end SoftCluster

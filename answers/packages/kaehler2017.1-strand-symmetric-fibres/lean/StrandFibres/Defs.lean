@@ -1,11 +1,22 @@
-import Mathlib
+module
+
+public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
+public import Mathlib.LinearAlgebra.Dimension.Constructions
+public import Mathlib.Topology.Instances.Real.Lemmas
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.FunProp
+public import Mathlib.Tactic.Ring
+
+@[expose] public section
 
 noncomputable section
 
-/-!
-Canonical definitions only. No project theorems are imported by the Challenge.
-State order in the DNA specialization is A, C, G, T = 0, 1, 2, 3.
--/
+/-! The DNA states A, C, G, T have indices 0, 1, 2, 3. -/
 
 namespace StrandFibres
 
@@ -37,13 +48,11 @@ def Interior (c : Equiv.Perm ι) (M : Model ι) : Prop :=
     SymmetricUnder c M.left ∧ SymmetricUnder c M.right ∧
     RowIndependent M.left ∧ RowIndependent M.right
 
-/-- The actual two-leaf Markov probability sum, rather than a proxy invariant. -/
+/-- Joint probability of two leaf states. -/
 def observation (M : Model ι) (j k : ι) : ℝ :=
   ∑ i, M.root i * M.left i j * M.right i k
 
-/-- Any two conditionally independent descendant emission channels can be
-attached to the two child states; no stochastic assumptions are needed for
-the algebraic invariance theorem. -/
+/-- Descendant emission channels act on the child states. -/
 def extendedObservation {α β : Type*} (M : Model ι)
     (K : ι → α → ℝ) (L : ι → β → ℝ) (x : α) (y : β) : ℝ :=
   ∑ j, ∑ k, observation M j k * K j x * L k y
@@ -81,8 +90,7 @@ def InteriorBudget (M : Model ι) (m : ℝ) : Prop :=
 
 def SmallParameter (m t : ℝ) : Prop := 0 < t ∧ t < 1 / 4 ∧ t < m / 4
 
-/-- Full hidden-state relabelling. This is stronger than allowing only the eight
-DNA relabellings that preserve the strand-symmetry convention. -/
+/-- A common hidden-state permutation acts on the root and both sets of rows. -/
 def Relabelled (M N : Model ι) : Prop :=
   ∃ ρ : Equiv.Perm ι,
     (∀ i, M.root i = N.root (ρ i)) ∧

@@ -1,4 +1,8 @@
-import AnchoredCycle.Defs
+module
+
+public import AnchoredCycle.Defs
+
+@[expose] public section
 
 open scoped List
 
@@ -26,8 +30,7 @@ theorem portPick_sublist {g : Grove α} {s : List α}
   | take ha h ih =>
     simpa only [List.singleton_append, groveFrontier] using (List.singleton_sublist.mpr ha).append ih
 
-/-- The frontier theorem is proved from the literal fork/cycle restriction
-constructors; no hypothesis asserts that the frontier preserves the data. -/
+/-- `thm:normal` The frontier preserves all displayed anchored cycles. -/
 theorem displayed_implies_between {n : Cactus α} {t : Triple α}
     (h : Displays n t) : Between (frontier n) t := by
   induction h with
@@ -66,6 +69,7 @@ theorem sublist_portPick {l s : List α} (h : s <+ l) : PortPick (leafGrove l) s
   | cons a h ih => exact .skip ih
   | cons_cons a h ih => exact .take (by simp [frontier]) ih
 
+/-- `thm:normal` The circle of an order realizes exactly its Betweenness constraints. -/
 theorem singleCycle_displays_iff (l : List α) (t : Triple α) :
     Displays (singleCycle l) t ↔ Between l t := by
   constructor
@@ -83,8 +87,7 @@ theorem singleCycle_on [DecidableEq α] {U : Finset α} {l : List α}
     rw [← hU, List.toFinset_card_of_nodup hn]
   exact ⟨singleCycle_wellFormed l (by omega), by simpa using hn, by simpa using hU⟩
 
-/-- Every rooted binary cactus has a single-cycle completion which displays
-all its anchored four-cycles, on exactly the same non-anchor leaf set. -/
+/-- `thm:normal` One cycle suffices for all displayed anchored four-cycles. -/
 theorem single_cycle_normal_form [DecidableEq α] {U : Finset α}
     (n : Cactus α) (hn : On U n) (hsize : 3 ≤ U.card) :
     On U (singleCycle (frontier n)) ∧
@@ -93,8 +96,7 @@ theorem single_cycle_normal_form [DecidableEq α] {U : Finset α}
   intro t ht
   exact (singleCycle_displays_iff _ _).mpr (displayed_implies_between ht)
 
-/-- Exact feasible-set equivalence. A witnessing order gives the actual cycle
-of leaf ports, and a witnessing cactus gives its recursively constructed frontier. -/
+/-- `cor:bet` Compatibility is equivalent to Betweenness. -/
 theorem compatibility_iff_betweenness [DecidableEq α]
     (U : Finset α) (F : Finset (Triple α)) (hsize : 3 ≤ U.card) :
     (∃ n : Cactus α, On U n ∧ ∀ t ∈ F, Displays n t) ↔
@@ -107,6 +109,7 @@ theorem compatibility_iff_betweenness [DecidableEq α]
     exact ⟨singleCycle l, singleCycle_on hl hU hsize,
       fun t ht => (singleCycle_displays_iff l t).mpr (hF t ht)⟩
 
+/-- `thm:weighted` Reading the frontier cannot reduce nonnegative score. -/
 theorem networkScore_le_frontier (F : Finset (Triple α)) (w : Triple α → ℚ)
     (hw : ∀ t ∈ F, 0 ≤ w t) (n : Cactus α) :
     networkScore F w n ≤ orderScore F w (frontier n) := by
@@ -121,6 +124,7 @@ theorem networkScore_le_frontier (F : Finset (Triple α)) (w : Triple α → ℚ
     · simpa [hd, hb] using hw t ht
     · simp [hd, hb]
 
+/-- `thm:weighted` The cycle built from an order has its score. -/
 theorem singleCycle_score (F : Finset (Triple α)) (w : Triple α → ℚ) (l : List α) :
     networkScore F w (singleCycle l) = orderScore F w l := by
   classical
@@ -131,8 +135,7 @@ theorem singleCycle_score (F : Finset (Triple α)) (w : Triple α → ℚ) (l : 
   · simp [singleCycle_displays_iff, hb]
   · simp [singleCycle_displays_iff, hb]
 
-/-- Equality of all score thresholds gives exact optimum equality and preserves
-any multiplicative or additive approximation guarantee for nonnegative weights. -/
+/-- `thm:weighted` Every achievable threshold is preserved. -/
 theorem weighted_threshold_equivalence [DecidableEq α]
     (U : Finset α) (F : Finset (Triple α)) (w : Triple α → ℚ)
     (hw : ∀ t ∈ F, 0 ≤ w t) (hsize : 3 ≤ U.card) (v : ℚ) :

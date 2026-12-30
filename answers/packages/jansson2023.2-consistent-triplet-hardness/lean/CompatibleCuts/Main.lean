@@ -1,7 +1,10 @@
-import CompatibleCuts.Input
-import CompatibleCuts.TwoNodes
-import CompatibleCuts.ManyNodes
+module
 
+public import CompatibleCuts.Input
+public import CompatibleCuts.TwoNodes
+public import CompatibleCuts.ManyNodes
+
+@[expose] public section
 namespace CompatibleCuts
 
 open Finset
@@ -34,6 +37,7 @@ theorem cutScore_le_opt (E : Finset (V × V)) {k : ℕ} (c : V → Fin k) :
   classical
   exact Finset.le_sup (mem_univ c)
 
+omit [DecidableEq V] in
 theorem score_le_opt (E : Finset (V × V)) (H : Hierarchy V) (hH : IsTree H)
     {q : ℕ} (hcard : H.card = q) : score H E ≤ treeOpt E q := by
   classical
@@ -50,6 +54,7 @@ theorem cutOpt_achieved (E : Finset (V × V)) {k : ℕ} (hk : 0 < k) :
   refine ⟨c, le_antisymm ?_ (cutScore_le_opt E c)⟩
   exact Finset.sup_le (fun d _ => hc d (mem_univ _))
 
+omit [DecidableEq V] in
 theorem treeOpt_upper (E : Finset (V × V)) (q b : ℕ)
     (hb : ∀ H, IsTree H → H.card = q → score H E ≤ b) : treeOpt E q ≤ b := by
   classical
@@ -57,7 +62,6 @@ theorem treeOpt_upper (E : Finset (V × V)) (q b : ℕ)
   intro H hH
   exact hb H (mem_filter.mp hH).2.1 (mem_filter.mp hH).2.2
 
-/-- Exact optimum, not merely a one-sided lower bound or a promise on the output tree. -/
 theorem two_node_optimum (E : Finset (V × V)) (hn : 2 ≤ Fintype.card V) :
     treeOpt E 2 = cutOpt E 2 := by
   apply le_antisymm
@@ -83,6 +87,7 @@ theorem many_node_optimum (E : Finset (V × V)) {k : ℕ} (hk : 2 ≤ k)
     rw [hc]
     exact hb.trans (score_le_opt E H hH hcard)
 
+omit [DecidableEq V] in
 theorem one_node_optimum (E : Finset (V × V)) : treeOpt E 1 = 0 := by
   apply Nat.eq_zero_of_le_zero
   apply treeOpt_upper

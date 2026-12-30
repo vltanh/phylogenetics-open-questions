@@ -1,13 +1,28 @@
-import Mathlib
+module
 
-/-!
-# A local overlap criterion
+public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Deriv
+public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
+public import Mathlib.Analysis.Calculus.Deriv.Add
+public import Mathlib.Analysis.Calculus.Deriv.Mul
+public import Mathlib.Analysis.Calculus.Deriv.Inv
+public import Mathlib.Analysis.Calculus.Deriv.Pow
+public import Mathlib.Analysis.Calculus.Deriv.Slope
+public import Mathlib.Analysis.Calculus.FDeriv.Pow
+public import Mathlib.Analysis.Normed.Module.FiniteDimension
+public import Mathlib.Data.Nat.Choose.Cast
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Tactic.FunProp
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.GCongr
 
-Two locally invertible observation maps have overlapping positive-interior
-images if one observation direction points into both parameter half-spaces.
-This module is independent of the k-mer model and uses Mathlib's inverse
-function theorem.
--/
+@[expose] public section
 
 noncomputable section
 
@@ -54,27 +69,27 @@ theorem local_inverse_eventually_inward
     simpa only [Function.comp_def] using ell.hasFDerivAt.comp_hasDerivAt 0 hinv
   simpa using eventually_above_of_deriv_pos hscalar hv
 
-/-- The image overlap contains a nonempty open set.  The strict inequalities
-encode positive resolving-edge lengths; the open sets hold all remaining
-parameter inequalities. -/
-theorem exists_open_overlap_of_inward_direction
+theorem overlap_two_constraints
     {f g : E → F} {J K : E ≃L[ℝ] F} {a b : E}
     (hf : HasStrictFDerivAt f (J : E →L[ℝ] F) a)
     (hg : HasStrictFDerivAt g (K : E →L[ℝ] F) b)
     (hab : f a = g b)
-    (ell₁ ell₂ : E →L[ℝ] ℝ) (v : F)
+    (ell₁ ell₂ m₁ m₂ : E →L[ℝ] ℝ) (v : F)
     (hv₁ : 0 < ell₁ (J.symm v)) (hv₂ : 0 < ell₂ (K.symm v))
+    (hm₁ : 0 < m₁ (J.symm v)) (hm₂ : 0 < m₂ (K.symm v))
     {U V : Set E} (hU : IsOpen U) (hV : IsOpen V)
     (ha : a ∈ U) (hb : b ∈ V) :
     ∃ W : Set F, IsOpen W ∧ W.Nonempty ∧
-      W ⊆ (f '' (U ∩ {x | ell₁ a < ell₁ x})) ∩
-        (g '' (V ∩ {x | ell₂ b < ell₂ x})) := by
+      W ⊆ (f '' (U ∩ {x | ell₁ a < ell₁ x ∧ m₁ a < m₁ x})) ∩
+        (g '' (V ∩ {x | ell₂ b < ell₂ x ∧ m₂ b < m₂ x})) := by
   let e := hf.toOpenPartialHomeomorph f
   let e' := hg.toOpenPartialHomeomorph g
-  let A : Set E := U ∩ {x | ell₁ a < ell₁ x}
-  let B : Set E := V ∩ {x | ell₂ b < ell₂ x}
-  have hA : IsOpen A := hU.inter (isOpen_lt continuous_const ell₁.continuous)
-  have hB : IsOpen B := hV.inter (isOpen_lt continuous_const ell₂.continuous)
+  let A : Set E := U ∩ {x | ell₁ a < ell₁ x ∧ m₁ a < m₁ x}
+  let B : Set E := V ∩ {x | ell₂ b < ell₂ x ∧ m₂ b < m₂ x}
+  have hA : IsOpen A := hU.inter ((isOpen_lt continuous_const ell₁.continuous).inter
+    (isOpen_lt continuous_const m₁.continuous))
+  have hB : IsOpen B := hV.inter ((isOpen_lt continuous_const ell₂.continuous).inter
+    (isOpen_lt continuous_const m₂.continuous))
   let W : Set F := (e '' (e.source ∩ A)) ∩ (e' '' (e'.source ∩ B))
   have hW : IsOpen W :=
     (e.isOpen_image_source_inter hA).inter (e'.isOpen_image_source_inter hB)
@@ -101,6 +116,10 @@ theorem exists_open_overlap_of_inward_direction
   have hiy : ∀ᶠ t in 𝓝[>] (0 : ℝ),
       ell₂ b < ell₂ (hg.localInverse g K b (f a + t • v)) := by
     simpa only [hab] using local_inverse_eventually_inward hg ell₂ v hv₂
+  have hjx := local_inverse_eventually_inward hf m₁ v hm₁
+  have hjy : ∀ᶠ t in 𝓝[>] (0 : ℝ),
+      m₂ b < m₂ (hg.localInverse g K b (f a + t • v)) := by
+    simpa only [hab] using local_inverse_eventually_inward hg m₂ v hm₂
   have hfx : ∀ᶠ t in 𝓝[>] (0 : ℝ),
       f (hf.localInverse f J a (f a + t • v)) = f a + t • v :=
     (hray.eventually hf.eventually_right_inverse).filter_mono nhdsWithin_le_nhds
@@ -108,16 +127,31 @@ theorem exists_open_overlap_of_inward_direction
       g (hg.localInverse g K b (f a + t • v)) = f a + t • v :=
     (hray'.eventually hg.eventually_right_inverse).filter_mono nhdsWithin_le_nhds
   have hmem : ∀ᶠ t in 𝓝[>] (0 : ℝ), f a + t • v ∈ W := by
-    filter_upwards [hxU, hyV, hix, hiy, hfx, hgy] with t hx' hy' hix' hiy' hfx' hgy'
+    filter_upwards [hxU, hyV, hix, hiy, hjx, hjy, hfx, hgy] with t hx' hy' hix' hiy' hjx' hjy' hfx' hgy'
     constructor
     · exact ⟨hf.localInverse f J a (f a + t • v),
-        ⟨hx'.1, hx'.2, hix'⟩, hfx'⟩
+        ⟨hx'.1, hx'.2, hix', hjx'⟩, hfx'⟩
     · exact ⟨hg.localInverse g K b (f a + t • v),
-        ⟨hy'.1, hy'.2, hiy'⟩, hgy'⟩
+        ⟨hy'.1, hy'.2, hiy', hjy'⟩, hgy'⟩
   obtain ⟨t, ht⟩ := hmem.exists
   refine ⟨W, hW, ⟨f a + t • v, ht⟩, ?_⟩
   rintro y ⟨⟨x, hx', hxy⟩, ⟨z, hz', hzy⟩⟩
   exact ⟨⟨x, hx'.2, hxy⟩, ⟨z, hz'.2, hzy⟩⟩
+
+theorem exists_open_overlap_of_inward_direction
+    {f g : E → F} {J K : E ≃L[ℝ] F} {a b : E}
+    (hf : HasStrictFDerivAt f (J : E →L[ℝ] F) a)
+    (hg : HasStrictFDerivAt g (K : E →L[ℝ] F) b)
+    (hab : f a = g b)
+    (ell₁ ell₂ : E →L[ℝ] ℝ) (v : F)
+    (hv₁ : 0 < ell₁ (J.symm v)) (hv₂ : 0 < ell₂ (K.symm v))
+    {U V : Set E} (hU : IsOpen U) (hV : IsOpen V)
+    (ha : a ∈ U) (hb : b ∈ V) :
+    ∃ W : Set F, IsOpen W ∧ W.Nonempty ∧
+      W ⊆ (f '' (U ∩ {x | ell₁ a < ell₁ x})) ∩
+        (g '' (V ∩ {x | ell₂ b < ell₂ x})) := by
+  simpa only [and_self] using overlap_two_constraints hf hg hab ell₁ ell₂ ell₁ ell₂ v
+    hv₁ hv₂ hv₁ hv₂ hU hV ha hb
 
 end Normed
 

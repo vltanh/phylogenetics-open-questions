@@ -1,11 +1,14 @@
-import IndependentSwitching.RateRecovery
-import IndependentSwitching.HalfDefs
+module
 
-/-! Exact row-class reduction for half-rate coordinates. This is matrix-level
-recovery; no HMM identification theorem at singular transitions is asserted. -/
+public import IndependentSwitching.RateRecovery
+
+@[expose] public section
 
 open scoped BigOperators Classical
 noncomputable section
+
+/- The finite-law interface fixes the same decision procedures throughout. -/
+set_option linter.unusedSectionVars false
 
 namespace IndependentSwitching
 
@@ -98,13 +101,13 @@ theorem half_class_size (p : I → ℝ) (hp : ∀ i, 0 < p i ∧ p i < 1)
       right_inv := fun _ => rfl }
   calc
     _ = Fintype.card (J → Bool) := Fintype.card_congr e
-    _ = 2 ^ Fintype.card J := by simp [Fintype.card_fun]
+    _ = 2 ^ Fintype.card J := by simp
 
 theorem half_aggregate (p : I → ℝ) (x y : I → Bool) (a : J → Bool) :
     (∑ b : J → Bool, halfKernel p (x, a) (y, b)) = cubeTransition p x y := by
   simp only [half_kernel_formula, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
   have hc : (Fintype.card (J → Bool) : ℝ) = (2 : ℝ) ^ Fintype.card J := by
-    simp [Fintype.card_fun]
+    simp
   rw [hc]
   have hd : (2 : ℝ) ^ Fintype.card J ≠ 0 := by positivity
   field_simp [hd]

@@ -1,11 +1,10 @@
-import Mathlib
+module
 
-/-!
-Literal directed-edge operations for the hand graph bridge.  The graph is an
-actual edge relation on a finite vertex type, not a record containing an assumed
-normal-form correspondence.  Fresh subdivision vertices have type `Option V`.
-The old reticulation vertex is removed, then the fresh vertex is renamed back.
--/
+public import Mathlib
+
+@[expose] public section
+
+/-! Subdivision allocates a fresh vertex in `Option V`. Suppression frees the former head, whose name the new vertex inherits. -/
 
 namespace HeadComponents.Literal
 
