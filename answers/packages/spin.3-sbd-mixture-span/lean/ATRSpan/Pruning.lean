@@ -6,7 +6,7 @@ namespace ATRSpan
 
 variable {α β κ : Type*} [Fintype α] [Fintype β] [Fintype κ]
 
-theorem sum_function_sum (f : (α ⊕ β → κ) → ℝ) :
+theorem sum_function_sum [DecidableEq α] [DecidableEq β] (f : (α ⊕ β → κ) → ℝ) :
     (∑ z, f z) = ∑ u : α → κ, ∑ v : β → κ, f (Sum.elim u v) := by
   calc
     _ = ∑ p : (α → κ) × (β → κ), f (Sum.elim p.1 p.2) := by
@@ -46,9 +46,13 @@ def message : (t : Shape) → (Shape.Edge t → Kernel κ) → (Shape.Leaf t →
 
 theorem treeLaw_leaf (w : κ → ℝ) (M : Shape.Edge .leaf → Kernel κ)
     (x : Shape.Leaf .leaf → κ) : treeLaw w .leaf M x = w (x ()) := by
+  let e : κ ≃ (Shape.Vertex .leaf → κ) := (Equiv.funUnique Unit κ).symm
   unfold treeLaw
-  rw [sum_function_unit]
-  simp [observationMask, Shape.Leaf, Shape.Vertex, Shape.Edge, Shape.root, Shape.leafVertex]
+  rw [← e.sum_comp]
+  change (∑ a : κ, w a *
+      (∏ _i : Unit, if a = x () then (1:ℝ) else 0) *
+      ∏ i : PEmpty, M i a a) = w (x ())
+  simp
 
 /-- Exact pruning identity for the full latent-state sum; no stochastic assumptions. -/
 theorem treeLaw_fork (w : κ → ℝ) (l r : Shape)
@@ -57,15 +61,31 @@ theorem treeLaw_fork (w : κ → ℝ) (l r : Shape)
       ∑ a : κ, w a *
         treeLaw (leftRootKernel M a) l (leftKernels M) (leftPattern x) *
         treeLaw (rightRootKernel M a) r (rightKernels M) (rightPattern x) := by
+  let e : (κ × ((l.Vertex → κ) × (r.Vertex → κ))) ≃ (Shape.Vertex (.fork l r) → κ) :=
+    (Equiv.prodCongr (Equiv.funUnique Unit κ).symm
+      (Equiv.sumArrowEquivProdArrow l.Vertex r.Vertex κ).symm).trans
+      (Equiv.sumArrowEquivProdArrow Unit (l.Vertex ⊕ r.Vertex) κ).symm
+  have he (a : κ) (z₁ : l.Vertex → κ) (z₂ : r.Vertex → κ) :
+      e (a,z₁,z₂) = Sum.elim (fun _ : Unit => a) (Sum.elim z₁ z₂) := rfl
   conv_lhs =>
     unfold treeLaw
-    rw [sum_function_sum (α := Unit) (β := Shape.Vertex l ⊕ Shape.Vertex r)]
-    simp_rw [sum_function_sum (α := Shape.Vertex l) (β := Shape.Vertex r)]
-    rw [sum_function_unit]
-  simp only [treeLaw, observationMask, Shape.Vertex, Shape.Edge, Shape.Leaf,
-    Shape.root, Shape.source, Shape.target, Shape.leafVertex,
-    Fintype.prod_sum_type, Fintype.prod_unique, Sum.elim_inl, Sum.elim_inr,
-    leftKernels, rightKernels, leftRootKernel, rightRootKernel, leftPattern, rightPattern]
+    rw [← e.sum_comp, Fintype.sum_prod_type]
+    simp only [Fintype.sum_prod_type, he]
+  have hLeaf :
+      ∀ f : Shape.Leaf (.fork l r) → ℝ, (∏ i, f i) =
+      (∏ i : l.Leaf, f (Sum.inl i)) * ∏ i : r.Leaf, f (Sum.inr i) :=
+    fun f => Fintype.prod_sum_type (show l.Leaf ⊕ r.Leaf → ℝ from f)
+  have hEdge :
+      ∀ f : Shape.Edge (.fork l r) → ℝ, (∏ i, f i) =
+      (f (Sum.inl (Sum.inl ())) * ∏ i : l.Edge, f (Sum.inl (Sum.inr i))) *
+      (f (Sum.inr (Sum.inl ())) * ∏ i : r.Edge, f (Sum.inr (Sum.inr i))) := by
+    intro f
+    let g : (Unit ⊕ l.Edge) ⊕ (Unit ⊕ r.Edge) → ℝ := f
+    change (∏ i, g i) = _
+    simp only [Fintype.prod_sum_type, Fintype.prod_unique] <;> rfl
+  simp only [treeLaw, observationMask, hLeaf, hEdge, show Shape.root (.fork l r) = Sum.inl () from rfl, Shape.source,
+    Shape.target, Shape.leafVertex, Sum.elim_inl, Sum.elim_inr, leftKernels, rightKernels,
+    leftRootKernel, rightRootKernel, leftPattern, rightPattern]
   apply Finset.sum_congr rfl
   intro a _
   conv_rhs => rw [mul_assoc, Finset.sum_mul_sum, Finset.mul_sum]
@@ -74,7 +94,7 @@ theorem treeLaw_fork (w : κ → ℝ) (l r : Shape)
   conv_rhs => rw [Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro z₂ _
-  ring
+  ring!
 
 theorem treeLaw_eq_message (t : Shape) :
     ∀ (w : κ → ℝ) (M : Shape.Edge t → Kernel κ) (x : Shape.Leaf t → κ),

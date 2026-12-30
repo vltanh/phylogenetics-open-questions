@@ -1,327 +1,1044 @@
 \documentclass[11pt]{article}
 \usepackage[T1]{fontenc}
-\usepackage[utf8]{inputenc}
 \usepackage{lmodern}
-\usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm,booktabs,array}
-\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
-\usepackage{microtype}
+\usepackage[left=1in,right=1in,top=.93in,bottom=.93in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,hyperref,tikz}
+\hypersetup{colorlinks=true,allcolors=blue}
+\setlength{\emergencystretch}{1.5em}
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
-\newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{corollary}[theorem]{Corollary}
 \newcommand{\R}{\mathbb R}
 \newcommand{\E}{\mathbb E}
-\newcommand{\LD}{d_{\mathrm{LD}}}
-\title{Replicated-sample bounds for phylogenetic logDet triples}
-\author{The-Anh Vu-Le\thanks{Research and formalization draft prepared with OpenAI Codex.
-The statements have not received external mathematical review.}}
-\date{November 29, 2026}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ld}{d_{\mathrm{LD}}}
+\newcommand{\ps}{\preccurlyeq}
+\newcommand{\up}{\lhd}
+\newcommand{\vx}{\mathbf 1}
+\newcommand{\mix}[3]{M_{#1}(#2,#3)}
+\title{Which logDet triples can a level-1 species network produce?}
+\author{The-Anh Vu-Le}
+\date{December 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-An unresolved boundary in the study of three-taxon network logDet distances asks
-whether a normalized sister distance can exceed one half. We prove a finite-state
-probability theorem addressing this boundary. Suppose the sister--sister pattern
-matrix $A$, sister--outgroup matrix $B$, and positive common marginal matrix $D$
-can occur with arbitrarily many sister replicates. Then
-$A-BD^{-1}B^T$ is positive semidefinite and
-$\det(B)^2\leq\det(A)\det(D)$. For positive pattern determinants this implies
-$\LD(a,b)\leq2\LD(a,c)$ and excludes normalized sister coordinates above one
-half. The proof uses only finite probability laws, an exact second-moment
-identity, and elementary matrix arguments. All numbered results are verified in
-Lean. An exact rational reference program reports negative principal minors as
-compatibility certificates. We separately explain the intended application to
-the network multispecies coalescent; its leaf-replication bridge is not
-mechanized, so this package records partial progress on the original network
-question rather than a complete formal resolution.
+The expected logDet distances on three taxa can distinguish some
+orientations of a 4-cycle, even when they have the same largest distance.
+For a cycle with a taxon on each arm the exact constraint involves a sum
+of exponentials of distances. For a cycle with both side taxa on one
+arm it is a strict triangle inequality. For a $3_2$-cycle the outgroup
+distances coincide and the sister distance is strictly less than twice
+either of them. Its normalized coordinate ranges over $(0,1/2)$.
+The argument applies to mixtures of stationary clock processes with a
+network multispecies coalescent. Explicit single-class reversible models
+realize every allowed point for each fixed alphabet size $k\ge2$.
 \end{abstract}
 
-\section{Question and scope}
+\section{Distances before and after normalization}
 
-Allman, Ba\~nos and Rhodes \cite{abr2022} consider ultrametric level-1 networks
-under a mixture of coalescent mixtures of general time-reversible substitution
-models. For a three-taxon network with a $3_2$-cycle and hybrid-descendant taxa
-$a,b$, they prove $\LD(a,c)=\LD(b,c)$. Their Proposition~9 attains every
-normalized sister coordinate in $(0,1/2)$. Figure~13 leaves open the dashed
-extension beyond $1/2$. Thus detectability of some $3_2$-cycles is already
-established in the source; the remaining issue treated here is the extent of
-the attainable line segment.
-
-Our main theorem concerns an explicit finite-law interface. It applies to every
-finite alphabet, permits nonsymmetric $B$, and requires no common eigenbasis for
-mixture components. The hypothesis asserts the existence of actual nonnegative,
-normalized site distributions for every finite number of sister replicates.
-The positive semidefinite inequality is a conclusion, not part of this
-hypothesis. Section~\ref{sec:bridge} explains why the coalescent construction
-suggests this interface and states the remaining formalization boundary.
-
-\section{Finite replicated laws}
-
-Let $\Sigma$ be a finite alphabet of size $k$, and let $A,B,D$ be real $k\times k$
-matrices. Write $q_M(x,y)=x^TMy$ for real functions $x,y$ on $\Sigma$.
-We say $(A,B,D)$ is \emph{replicable} if, for every integer $n\geq1$, there is a
-probability law on
+Consider a binary ultrametric rooted level-1 network on leaves $a,b,c$ in
+the model of Allman, Ba\~nos and Rhodes \cite{abr}. Write
 \[
- (X_1,\ldots,X_n,C)\in\Sigma^n\times\Sigma
+ u=\ld(a,b),\quad v=\ld(a,c),\quad w=\ld(b,c),\qquad
+ x=e^{-ku},\quad y=e^{-kv},\quad z=e^{-kw}.
 \]
-such that, for every $x,y:\Sigma\to\R$,
-\begin{align}
- \E[x(X_i)y(X_j)]&=
- \begin{cases}q_D(x,y),&i=j,\\q_A(x,y),&i\ne j,\end{cases}\label{eq:within}\\
- \E[x(X_i)y(C)]&=q_B(x,y),\qquad
- \E[x(C)y(C)]=q_D(x,y).\label{eq:cross}
-\end{align}
-The laws for different $n$ need only have these shared moments. Their full joint
-distributions need not form a projectively consistent family. When
-$D=\operatorname{diag}(p)$, indicator functions in
-\eqref{eq:within}--\eqref{eq:cross} recover the usual pairwise pattern matrices
-and common one-state marginal $p$.
+Here $k$ is the number of states, fixed throughout. A $j_i$-cycle has
+$j$ vertices and $i$ leaves below its hybrid vertex. The top of a cycle
+is the vertex where its arms separate. Use the labels in
+Figure~\ref{fig:types}, permuting the distances when relabelling the leaves.
 
-\begin{lemma}[Finite second moment]\label{lem:moment}
-For any one of these laws and any $x,y$, set
-$S_n=\sum_{i=1}^n x(X_i)+n y(C)$. Then
-\begin{equation}\label{eq:moment}
- \E[S_n^2]=n^2\bigl(q_A(x,x)+2q_B(x,y)+q_D(y,y)\bigr)
-             +n\bigl(q_D(x,x)-q_A(x,x)\bigr).
-\end{equation}
-\end{lemma}
-\begin{proof}
-Expanding the square of the sum gives $n$ diagonal terms $q_D(x,x)$,
-$n(n-1)$ off-diagonal terms $q_A(x,x)$, $2n^2$ cross terms with coefficient
-$q_B(x,y)$, and $n^2q_D(y,y)$. Collecting terms gives \eqref{eq:moment}.
-\end{proof}
-
-\begin{proposition}[Observable block positivity]\label{prop:block}
-If $(A,B,D)$ is replicable, then $A$ and $D$ are symmetric and
-\[
- \begin{pmatrix}A&B\\B^T&D\end{pmatrix}\succeq0.
-\]
-\end{proposition}
-\begin{proof}
-For two distinct sister indices, commutativity of multiplication equates
-$q_A(x,y)$ and $q_A(y,x)$. Applying this to indicator functions proves symmetry
-of $A$. The same argument with the outgroup proves symmetry of $D$.
-Fix $x,y$ and denote the quadratic and linear coefficients on the right of
-\eqref{eq:moment} by $q$ and $r$. Nonnegativity of each law gives
-$n^2q+nr\geq0$ for every positive integer $n$. If $q<0$, choose an integer
-$n>\max\{0,r/(-q)\}$. Then $n(nq+r)<0$, a contradiction. Hence $q\geq0$ for
-every $x,y$, which is the asserted block positivity.
-\end{proof}
-
-\begin{corollary}[Schur inequality]\label{cor:schur}
-Let $p_i>0$ for every $i\in\Sigma$ and $D=\operatorname{diag}(p)$. If
-$(A,B,D)$ is replicable, then
-\begin{equation}\label{eq:schur}
- A-BD^{-1}B^T\succeq0.
-\end{equation}
-\end{corollary}
-\begin{proof}
-$D$ is positive definite. The Schur complement criterion applied to
-Proposition~\ref{prop:block} gives \eqref{eq:schur}. Equivalently, substitute
-$y=-D^{-1}B^Tx$ in its nonnegative quadratic form.
-\end{proof}
-
-\section{Determinants and normalized logDet distances}
-
-\begin{theorem}[Replicated determinant bound]\label{thm:det}
-Let $D=\operatorname{diag}(p)$ with every $p_i>0$. If $(A,B,D)$ is replicable
-and $\det B\ne0$, then
-\begin{equation}\label{eq:det}
- (\det B)^2\leq\det A\det D.
-\end{equation}
-\end{theorem}
-\begin{proof}
-Let $R=\operatorname{diag}(\sqrt{p_i})$, $X=RB^{-1}$, and $K=XAX^T$.
-Congruence of \eqref{eq:schur} by $X$ gives
-\[
- K-I=X(A-BD^{-1}B^T)X^T\succeq0,
-\]
-because $XB=R$ and $RD^{-1}R^T=I$. Each eigenvalue of the symmetric matrix $K$
-is at least one: evaluate the positive semidefinite quadratic form of $K-I$
-on a unit eigenvector. Consequently $\det K\geq1$. Taking determinants in
-$XB=R$ and $R^2=D$ gives
-\[
- \det K\, (\det B)^2
- = (\det X)^2\det A\,(\det B)^2
- =\det A\det D,
-\]
-which proves \eqref{eq:det}.
-\end{proof}
-
-Assume now that $\Sigma$ is nonempty. For equal marginals, define
-\[
- d_p(F)=-\frac1k\log\left(\frac{\det F}{\det D}\right),\qquad
- L_p(A,B)=\frac{d_p(A)}{d_p(A)+2d_p(B)}.
-\]
-On positive pattern determinants this is exactly the source's logDet
-normalization. The expression $L_p(A,B)$ is the first coordinate of the
-normalized triple $(d_p(A),d_p(B),d_p(B))$.
-
-\begin{corollary}[LogDet and simplex bounds]\label{cor:log}
-Under the hypotheses of Theorem~\ref{thm:det}, if $\det B>0$, then $\det A>0$
-and
-\[
- d_p(A)\leq2d_p(B).
-\]
-If also $d_p(A)+2d_p(B)>0$, then $L_p(A,B)\leq1/2$.
-\end{corollary}
-\begin{proof}
-The determinant bound and $\det D>0$ imply $\det A>0$.
-Taking logarithms in \eqref{eq:det} gives
-$2\log\det B\leq\log\det A+\log\det D$.
-Rearranging and dividing by the positive integer $k$ proves the distance
-inequality. Multiplying the normalized inequality by its positive denominator
-shows it is equivalent to $d_p(A)\leq2d_p(B)$.
-\end{proof}
-
-\section{Exact compatibility certificates}
-
-The Schur inequality retains information that the determinant inequality can
-lose. In particular, it gives a family of exact certificates for rational
-pattern matrices.
-
-\begin{proposition}[Principal-minor certificates]\label{prop:minors}
-Under the hypotheses of Corollary~\ref{cor:schur}, every principal minor of
-$A-BD^{-1}B^T$ is nonnegative.
-\end{proposition}
-\begin{proof}
-Every principal submatrix of a positive semidefinite matrix is positive
-semidefinite. Its eigenvalues, and therefore its determinant, are nonnegative.
-\end{proof}
-
-\begin{corollary}[Distance obstruction]\label{cor:obstruction}
-Let every $p_i>0$, $\det B>0$, and $d_p(A)+2d_p(B)>0$. If
-$L_p(A,B)>1/2$, then $(A,B,\operatorname{diag}(p))$ is not replicable.
-\end{corollary}
-\begin{proof}
-This is the contrapositive of Corollary~\ref{cor:log}.
-\end{proof}
-
-The reference program \texttt{checks/screen.py} accepts rational $p,A,B$,
-checks their probability and common-marginal conditions, and computes the Schur
-residual with exact fractions. It enumerates principal minors and reports a
-negative one, when present, together with its indices and exact value. For DNA
-there are only $2^4-1=15$ nonempty principal minors. Passing these necessary
-conditions is not a sufficient characterization of replicability. The program
-is an unverified reference implementation; the sign implication underlying its
-certificates is Proposition~\ref{prop:minors}.
-
-\texttt{checks/verify.py} independently enumerates genuine binary site laws
-for one through five sisters and verifies \eqref{eq:moment} with exact
-rational arithmetic. It also checks an example in which the determinant
-inequality holds but a Schur principal minor is negative, showing the extra
-screening value of the matrix criterion. Its numerical checks use a two-lineage
-coalescent recursion on temporal one-triangle networks, including mixtures of
-three GTR classes with different stationary distributions and different rate
-matrices. These checks exercise the intended application; they do not replace
-the missing formal model bridge.
-
-\section{Application to the coalescent model: unmechanized bridge}
-\label{sec:bridge}
-
-This section describes the intended application and the precise remaining
-formal work. It is not included among the machine-verified results above.
-
-In the source model, each substitution class has stationary distribution
-$\pi_i$ and a rate scalar $\mu_i(t)$ common to every lineage. A site chooses
-one class with weight $\lambda_i$. Thus the common leaf marginal is
-$p=\sum_i\lambda_i\pi_i$. For the two descendants $a,b$ of a $3_2$-cycle,
-the terminal lineages reach their common ancestral population at the same
-time. Terminal population sizes do not affect these single lineages. The
-source's removal of cycles containing only one sampled descendant likewise
-preserves the relevant patterns.
-
-The proposed replication construction replaces these two terminal lineages by
-$n$ lineages, each with the same pendant time and the same class-specific
-mutation process. They enter the common ancestral population simultaneously.
-This is an auxiliary finite sampling experiment; it can be described with an
-$n$-fan without asserting that the fan is a binary positive-length network.
-The outgroup lineage and the ancestral network remain as in the original
-experiment.
-
-The usual sampling-consistency argument is local. In a population, each
-retained pair of ancestral blocks merges at rate $1/N_e(t)$, regardless of how
-many blocks contain only additional samples. Mergers involving at most one
-retained block disappear on restriction. At a hybrid node, each retained block
-chooses an incoming edge with the same inheritance probabilities; choices of
-blocks containing only additional samples are marginalized out. Along gene
-tree edges the mutation semigroup composes, and its stationary root
-distribution ensures that removing an ancestral part above the retained gene
-tree does not change the retained site law. Applying this construction within
-each class and then mixing classes gives the same $A,B,D$ for every $n$.
-
-These observations give a mathematical route from the source's NMSC model to
-the replicability hypothesis. A complete formal verification would need a
-definition of the structured ancestral partition process, restriction through
-population and hybrid events, and consistency of the subsequent substitution
-law. This project does not define those stochastic processes in Lean. It
-therefore does not certify the NMSC-to-replicability implication, and the
-catalogue question remains marked as partial progress in this package.
-
-If that bridge is established, Corollary~\ref{cor:log} excludes the dashed
-extension $L_p(A,B)>1/2$ for the original model, while the source's
-Proposition~9 already supplies every point in $(0,1/2)$. This package also
-leaves the endpoint $L_p(A,B)=1/2$ under the source's strict biological
-parameter assumptions unclassified. A calibrated test from finitely many
-sequence sites would additionally require an error analysis; the exact
-compatibility screen is not such a test.
-
-\section{Formalization and provenance}
-
-The Lean project is pinned to Lean and Mathlib \texttt{v4.37.0-rc1}.
-\texttt{Defs.lean} and \texttt{LogDefs.lean} contain the finite-law and distance
-definitions shared by the library and independent Palomar challenge.
-\texttt{Moments.lean}, \texttt{MatrixBound.lean}, and \texttt{Main.lean} follow
-the proofs above. The submission solution imports the proved library, while
-the challenge imports only the definition modules. The audit reports the
-axioms of each substantive declaration; no new axiom or proof placeholder is
-used in the library or solution.
-
+\medskip
+\noindent\textbf{Distance regions.}
+The distances are positive. The following conditions give the entire
+range for each topology. Equivalently $x,y,z$ lie in $(0,1)$ and satisfy
+the right column.
 \begin{center}
 \small
-\begin{tabular}{@{}ll@{}}
+\begin{tabular}{@{}lll@{}}
 \toprule
-Paper result & Lean declaration in \texttt{LogDetBound}\\
+Topology & Distance conditions & Ratio conditions\\
 \midrule
-Lemma~\ref{lem:moment} & \texttt{score\_second\_moment}\\
-Proposition~\ref{prop:block} & \texttt{replicated\_symmetric}, \texttt{replicated\_block\_posSemidef}\\
-Corollary~\ref{cor:schur} & \texttt{replicated\_schur\_posSemidef}\\
-Theorem~\ref{thm:det} & \texttt{replicated\_determinant\_bound}\\
-Corollary~\ref{cor:log} & \texttt{replicated\_det\_pos}, \texttt{replicated\_logDet\_bound},\\
- & \texttt{normalized\_sister\_le\_half}\\
-Proposition~\ref{prop:minors} & \texttt{replicated\_principal\_minor\_nonnegative}\\
-Corollary~\ref{cor:obstruction} & \texttt{beyond\_half\_not\_replicable}\\
+Tree type & $u<v=w$ & $z=y<x$\\
+$3_2$-cycle & $v=w,\quad u<2v$ & $z=y,\quad y^2<x$\\
+Balanced 4-cycle & $u,v<w,\quad x+y<1+z$ & $z<x,y,\quad x+y<1+z$\\
+Skew 4-cycle & $v,w<u,\quad u<v+w$ & $x<y,z,\quad yz<x$\\
 \bottomrule
 \end{tabular}
 \end{center}
+Normalizing by $u+v+w$ retains the distance conditions except for
+$x+y<1+z$ on the balanced cycle. Thus a largest distance greater than
+or equal to the sum of the others excludes every skew orientation.
+The balanced model permits such a triple only at suitable scales.
+For instance, $(x,y,z)=(2/3,2/3,1/4)$ has the right ordering for
+the balanced model and fails its sum inequality. Squaring all three
+ratios, which doubles the distances, makes the triple attainable.
 
-The initial screen also considered the older NANUQ request for a test at a
-three-line singularity. TINNiK \cite{tinnik2024}, Appendix~C, already supplies
-the cut-model likelihood-ratio distribution and implementation, so that
-question was deferred. Recent semialgebraic work on triangles
-\cite{currie2026} concerns Jukes--Cantor networks without coalescence and does
-not supply the missing bridge here. The search found no later primary source
-settling the logDet dashed-extension question; this is a literature-screening
-finding, not a guarantee of novelty.
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=.77cm,y=.82cm,thick,
+  leaf/.style={below,font=\small}, hybrid/.style={circle,fill=blue,inner sep=1.55pt},
+  gene/.style={draw=blue}]
+\begin{scope}
+\draw (2,2.65) -- (.8,1.2) -- (.1,0) node[leaf]{$a$}
+  (.8,1.2) -- (1.5,0) node[leaf]{$b$}
+  (2,2.65) -- (3,0) node[leaf]{$c$};
+\node[font=\small] at (1.5,-.95) {Tree type};
+\end{scope}
+\begin{scope}[xshift=3.58cm]
+\draw (1,1.4) -- (1,.75) -- (.1,0) node[leaf]{$a$}
+  (1,.75) -- (1.9,0) node[leaf]{$b$}
+  (1,2.65) -- (2.5,1.95) -- (3,0) node[leaf]{$c$};
+\draw[gene] (1,2.65) -- (1,1.4) node[hybrid]{} -- (2.5,1.95);
+\node[font=\small] at (1.5,-.95) {$3_2$-cycle};
+\end{scope}
+\begin{scope}[xshift=7.16cm]
+\draw (1.5,2.65) -- (.15,1.85) -- (.15,0) node[leaf]{$b$}
+  (1.5,2.65) -- (2.85,1.85) -- (2.85,0) node[leaf]{$c$}
+  (1.5,.95) -- (1.5,0) node[leaf]{$a$};
+\draw[gene] (.15,1.85) -- (1.5,.95) node[hybrid]{} -- (2.85,1.85);
+\node[font=\small] at (1.5,-.95) {Balanced};
+\end{scope}
+\begin{scope}[xshift=10.74cm]
+\draw (.45,2.65) -- (2.7,2) -- (2.85,0) node[leaf]{$b$}
+  (2.7,2) -- (1.65,1.32) -- (1.85,0) node[leaf]{$c$}
+  (.45,.7) -- (.45,0) node[leaf]{$a$};
+\draw[gene] (.45,2.65) -- (.45,.7) node[hybrid]{} -- (1.65,1.32);
+\node[font=\small] at (1.5,-.95) {Skew};
+\end{scope}
+\end{tikzpicture}
+\caption{The reduced topologies, with the root above the leaves.
+Blue edges enter a hybrid. On the skew cycle $b$ attaches higher
+than $c$. The tree type includes the networks that reduce to the tree
+when 2-cycles and $3_1$-cycles are contracted.}
+\label{fig:types}
+\end{figure}
+
+The source's Proposition~4 gives $v=w$ on a $3_2$-cycle.
+Proposition~9 realizes every normalized sister coordinate between zero
+and one half. Figure~13 asks about the extension past one half.
+Theorem~\ref{thm:triangle} excludes that extension and the endpoint.
+Coordinates above $1/3$ and below $1/2$ can therefore still distinguish
+a $3_2$-cycle from the tree type when the sister pair is specified.
+A 4-cycle can have the same pattern of equalities, so this comparison
+alone does not identify the cycle type.
+Theorems~\ref{thm:four} and~\ref{thm:raw} and
+Corollary~\ref{cor:simplex} give the other restrictions and
+the constructions behind the table.
+
+\subsection*{Source model and pair reduction}
+
+Use the assumptions in Sections 2 and 4 of \cite{abr}. Time runs
+backwards from the tips. Tree edges have positive length. A hybrid edge
+may have zero length. Each lineage independently chooses its parent at a
+hybrid. Two lineages in a common population merge at hazard $1/N(t)$.
+The rate is locally integrable, the population sizes are positive and
+bounded, and the population above the root extends indefinitely.
+Consequently there is a finite merger time almost surely. A pair
+sharing a positive length of population has positive probability of
+merging there. Restriction to the sampled pair gives the same law as
+running that pair alone, by the sampling consistency in Section 2.2 of
+\cite{abr}. Only these pair experiments are needed.
+
+Disjoint cycles on a binary rooted triple have the following simple
+form. Each side vertex of a cycle carries a nonempty subtree off the
+cycle, and the hybrid carries another. A 4-cycle therefore uses every
+leaf. It has either one side leaf on each arm or two on the same arm.
+A $3_2$-cycle uses a pair below the hybrid and the remaining leaf on
+the side. In either case only chains of 2-cycles can lie above the top.
+In the absence of these cycles, suppressing 2-cycles and $3_1$-cycles
+leaves a rooted binary tree. Each of its splits may be expanded to a
+$3_1$-cycle with a single leaf below its hybrid. This description follows
+also from the decompositions in Section 4 of \cite{abr}. A 2-cycle with a
+single descendant cannot affect pair mergers there. Other 2-cycles may
+change the merger law and are included in the experiments below.
+
+In a substitution class write $\pi$ for the stationary probability vector,
+$Q$ for the rate matrix, and $\tau(t)=\int_0^t \mu(s)\,ds$ for
+the lineage-independent clock. The positive scalar $\mu$ makes $\tau$
+strictly increasing. Extend $\tau$ by the identity at negative arguments
+when a clock on all of $\R$ is needed. At a merger of age $t$ the shared
+state has distribution $\pi$. The two paths to the tips evolve
+independently conditional on it. With $P_s=\exp(sQ)$ and
+$D_\pi=\diag(\pi)$, their joint site matrix is
+\[
+ F_{\tau(t)}=P_{\tau(t)}^{\mathsf T}D_\pi P_{\tau(t)} .
+\]
+This uses the usual cumulative-time transition for a scalar multiple
+of a fixed generator. The upper bounds allow every stationary generator
+with positive off-diagonal entries. The constructions satisfy the
+source's reversibility and trace normalization.
+
+Expectations include the class and the pair experiment. Set
+$p=\E\pi$, $D=\diag(p)$, and write $A,B,C$ for the expected site
+matrices for $ab,ac,bc$. All have both marginals $p$. Thus
+\[
+ d_D(A)=-\frac1k\log\frac{\det A}{\det D},
+ \qquad x=\frac{\det A}{\det D},\quad
+ y=\frac{\det B}{\det D},\quad z=\frac{\det C}{\det D}.
+\]
+For a matrix $M$, use $q_M(h)=h^{\mathsf T}Mh$. Write $G\ps H$
+when $H-G$ is positive semidefinite, and $G\up H$ when in addition
+$G\ne H$. The latter permits a singular difference.
+
+
+\section{From merger times to pattern matrices}
+
+\begin{lemma}[Matrix exponential]\label{lem:exp}
+For real square $M$, its exponential has the convergent series
+$\sum_{n\ge0}M^n/n!$, fixes vectors killed by $M$, and
+$\exp(M+sI)=e^s\exp(M)$. If all entries of $M$ are strictly positive,
+then so are those of $\exp(M)$.
+\end{lemma}
+\begin{proof}
+Use the exponential series in the finite-dimensional matrix algebra.
+The map $N\mapsto Nh$ is continuous and linear. If $Mh=0$, only the
+constant term survives its application. The identity commutes with $M$,
+so the exponential of the sum factors. For entrywise positive $M$,
+induction gives nonnegative powers entrywise, and the linear term is
+positive at every entry.
+\end{proof}
+
+\begin{lemma}[Stationary transition]\label{lem:clock}
+A nonnegative stationary probability vector for a generator with positive
+off-diagonal entries is positive. The matrices $P_s$ are invertible,
+$P_0=I$, and $P_{s+t}=P_sP_t$. At $s\ge0$ they are stochastic and
+preserve $\pi$. At $s>0$ every entry is positive.
+\end{lemma}
+\begin{proof}
+If $\pi_j=0$, the $j$th coordinate of $\pi^{\mathsf T}Q$ receives a
+positive contribution from a state of positive mass and no negative
+contribution. This contradicts stationarity. Multiples of $Q$ commute,
+giving composition and inverse $P_{-s}$. Apply Lemma~\ref{lem:exp}
+to $sQ$ and its transpose on $\vx$ and $\pi$, respectively. To see
+positivity at $s>0$, shift $sQ$ by a positive multiple of the identity
+large enough to make all entries positive, and divide its exponential by
+the resulting positive scalar.
+\end{proof}
+
+\begin{lemma}[Ordered pair kernels]\label{lem:site}
+$F_s$ is symmetric positive definite. For $s\ge0$ its row sums are
+$\pi$ and $F_s\ps D_\pi$. At $s>0$ its entries are positive.
+For $s\le t$, $F_t\ps F_s$, and $F_t\up F_s$ if $s<t$ and $k\ge2$.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:clock}, conjugating $D_\pi$ by $P_s$ gives a positive
+definite matrix. The row sums follow from $P_s\vx=\vx$ and
+$P_s^{\mathsf T}\pi=\pi$. At positive times every summand of the
+entry formula is positive. For a probability row $\rho$,
+$(\rho h)^2\le\sum_j\rho_j h_j^2$ follows by expanding the nonnegative
+variance about $\rho h$. Weight by $\pi$ and sum over the rows of a
+stationary stochastic matrix $P$. This gives
+$\sum_i\pi_i(Ph)_i^2\le\sum_i\pi_i h_i^2$.
+Since $q_{F_s}(h)=\sum_i\pi_i(P_s h)_i^2$, applying this contraction
+with $P=P_{t-s}$ proves the order, including the comparison with $F_0$.
+If $F_s=F_t$, cancel $P_s$ and its transpose to get
+$F_{t-s}=D_\pi$. At positive elapsed time this is impossible at an
+off-diagonal entry.
+\end{proof}
+
+\subsection*{Routing at a triangle}
+
+Label the hybrid arm that leads to the attachment of $c$ by $1$ and
+the direct arm by $0$. Let $q$ be the probability of arm $1$.
+The following sampling description uses potential mergers, drawn before
+the choices are made. A draw records the substitution class and
+positive times $T,S,L,R,E$ in clock units. $T$ is the final merger
+time for two lineages that reach the top. Each other time is a
+possible merger on one stretch, with fallback $T$. The letters refer,
+respectively, to the population shared with $c$, the direct arm, the
+arm leading to $c$, and the early part below the hybrid.
+For choices $i,j\in\{0,1\}$ put
+\[
+ b_0=T,\qquad b_1=\min(S,T),\qquad
+ a_{ij}=\min\left(E,
+ \begin{cases}
+  \min(R,b_1)&i=j=1,\\
+  \min(L,T)&i=j=0,\\
+  T&i\ne j.
+ \end{cases}\right)
+\]
+Write $p_0=1-q$, $p_1=q$. Conditional on the draw, set
+\[
+ A_*=\sum_{i,j}p_i p_j F_{a_{ij}},\qquad
+ B_*=\sum_i p_i F_{b_i}.
+\]
+The next inequalities require only positivity of the times and
+$0\le q\le1$. In particular they allow dependence among the recorded
+times and the class. The ordered interpretation in generations appears
+in Lemma~\ref{lem:merger}.
+
+\begin{lemma}[Averaging the routes]\label{lem:route}
+$A_*,B_*$ are symmetric, have positive entries and row sums $\pi$,
+and satisfy $A_*\ps D_\pi$ and $q_{B_*}(h)>0$ for $h\ne0$.
+\end{lemma}
+\begin{proof}
+All the minima are positive. Evaluating any bilinear form commutes
+with the indicated finite sums. A weighted choice with probabilities
+$1-q,q$ preserves constants, order and strict positivity, including
+at the endpoints. Apply Lemma~\ref{lem:site} in the cross pair and
+then twice for the sisters. In particular, summing each row over
+states before averaging gives $\pi$ in both cases.
+\end{proof}
+
+\begin{lemma}[Common tail bound]\label{lem:floor}
+Let $G=F_T$ and $H=F_{b_1}$. Then
+\[
+ B_*=G+q(H-G),\qquad A_*\succeq G+q^2(H-G).
+\]
+For every $h,l\in\R^k$,
+\[
+ q_{A_*}(h)+2h^{\mathsf T}B_*l+q_{D_\pi}(l)
+ \ \ge\ q_G(h+l)\ \ge\ 0.
+\]
+The left side is positive if $h+l\ne0$.
+\end{lemma}
+\begin{proof}
+Both sisters take arm $1$ with probability $q^2$. Their merger time
+then satisfies $a_{11}\le b_1$. Every other route has $a_{ij}\le T$.
+Lemmas~\ref{lem:site} and~\ref{lem:route} give the lower bound for
+$A_*$. The cross identity follows by expanding its sum. Substituting
+in the left side and expanding the symmetric quadratic forms gives
+the lower bound
+\[
+ q_G(h+l)+q_{H-G}(qh+l)+q_{D_\pi-H}(l).
+\]
+The last two terms are nonnegative. The first is positive unless
+$h+l=0$.
+\end{proof}
+
+\begin{lemma}[Integration and strict order]\label{lem:integrate}
+For entrywise integrable matrices on a probability space, expectation
+commutes with bilinear forms, trace, diagonal formation and the
+displayed block forms. Symmetry is preserved. In particular
+$p>0$ and $D=\E D_\pi$. An integrable pair kernel averaged over
+times and classes is positive definite. For a coupling with $s\le t$
+everywhere and $\Pr(s<t)>0$,
+$\E F_t\up\E F_s$ when $k\ge2$.
+\end{lemma}
+\begin{proof}
+Each operation in the first sentence is linear in finitely many entries.
+Apply linearity of the integral, using the conditional symmetry of
+Lemma~\ref{lem:route} for the two route averages. An integrable
+function positive everywhere has positive integral because its
+support has full measure. Apply this to $\pi_i$ and to the quadratic
+forms in Lemma~\ref{lem:site}. For real symmetric matrices the latter
+criterion is positive definiteness. For the last assertion,
+$F_s-F_t$ is positive semidefinite pointwise, hence in expectation.
+Its trace is nonnegative and is positive wherever $s<t$, since a
+positive semidefinite matrix has trace zero only when zero. The
+expected trace is therefore positive.
+\end{proof}
+
+\begin{lemma}[Probability normalization]\label{lem:prob}
+If the entries of $A_*,B_*$ are measurable up to null sets on a
+probability space, their entries and $\pi_i$ are integrable.
+The expectations $A=\E A_*$ and $B=\E B_*$ have row sums $p$, with
+$\sum_i p_i=1$.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:route} the entries are nonnegative and bounded by
+their row sums, each at most one. Domination by one gives integrability.
+The sum along a row gives an integrable version of $\pi_i$. Interchange
+finite sums and integrals, first along a row and then over states.
+\end{proof}
+
+\begin{lemma}[Population block]\label{lem:network}
+For integrable draws, $A,B$ are positive definite, $A\ps D$,
+and every entry of $A$ is positive. In particular $A\ne D$ if
+$k\ge2$. The form
+\[
+ \Phi_{A,B,D}(h,l)=q_A(h)+2h^{\mathsf T}Bl+q_D(l)
+\]
+is nonnegative, and strictly positive whenever $h+l\ne0$.
+\end{lemma}
+\begin{proof}
+Integrate Lemmas~\ref{lem:route} and~\ref{lem:floor} using
+Lemma~\ref{lem:integrate}. In the strict case the integrand is
+positive everywhere. Taking $l=0$ proves positive definiteness for
+$A$. Positivity of an off-diagonal entry separates it from $D$.
+\end{proof}
+
+
+\section{A strict bound for the sister pair}
+
+\begin{lemma}[Identity comparison]\label{lem:unit}
+If $I\ps K$ then $\det K\ge1$, with equality only for $K=I$.
+\end{lemma}
+\begin{proof}
+$K$ is symmetric. Testing $K-I$ on its orthonormal eigenvectors
+shows that all eigenvalues are at least one. The product can be one
+only if each is one, in which case the spectral decomposition gives
+the identity.
+\end{proof}
+
+\begin{lemma}[Schur comparison and equality]\label{lem:schur}
+Let $D$ be positive diagonal, $A$ symmetric, and $B$ a nonsingular
+real square matrix. Nonnegativity of $\Phi_{A,B,D}$ implies
+\[
+ 0\ps A-BD^{-1}B^{\mathsf T},\qquad
+ (\det B)^2\le\det A\det D.
+\]
+The determinant inequality holds under the Schur condition alone.
+Equality forces $A=BD^{-1}B^{\mathsf T}$. If $\Phi$ is strictly
+positive whenever $h+l\ne0$, equality forces $A=D$. In particular,
+if $A$ is positive definite and $A\up D$, then $\det A<\det D$.
+\end{lemma}
+\begin{proof}
+The symmetric block matrix with rows $(A,B)$ and $(B^{\mathsf T},D)$
+has quadratic form $\Phi$. Its Schur complement at $D$ is the stated
+residual. Put $X=D^{1/2}B^{-1}$. Congruence by $X$ sends
+$BD^{-1}B^{\mathsf T}$ to $I$. Thus $K=XAX^{\mathsf T}\succeq I$
+and $\det K\,(\det B)^2=\det A\det D$.
+Lemma~\ref{lem:unit} proves the inequality and the equality condition
+by invertibility of $X$.
+
+In the equality case take $l=-D^{-1}B^{\mathsf T}h$. Then $\Phi=0$.
+Strict positivity off $h+l=0$ gives $B^{\mathsf T}h=Dh$ for every $h$,
+hence $B=D$ and $A=D$. Finally, for $B=A$, the quadratic expansion
+used in Lemma~\ref{lem:floor} gives
+$\Phi=q_A(h+l)+q_{D-A}(l)$. For $A$ positive definite and
+$A\up D$ the strict conclusion applies. Divide
+$(\det A)^2<\det A\det D$ by $\det A$.
+\end{proof}
+
+\begin{theorem}[Strict distance inequality]\label{thm:strict}
+For the integrable draws and $k\ge2$,
+\[
+ \det A<\det D,\qquad (\det B)^2<\det A\det D,\qquad
+ 0<d_D(A)<2d_D(B).
+\]
+Consequently $d_D(A)/(d_D(A)+2d_D(B))$ lies strictly between
+zero and one half.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:integrate} makes $D$ positive diagonal.
+Apply Lemma~\ref{lem:schur} to the positive definite matrices and the
+strict form in Lemma~\ref{lem:network}. All determinants are positive.
+Taking logarithms gives $\log(\det A/\det D)<0$ and
+$2\log(\det B/\det D)<\log(\det A/\det D)$. Multiplication by
+$-1/k$ gives the stated distance interval. The denominator is
+positive, and twice the numerator is strictly smaller.
+\end{proof}
+
+\subsection*{The pair experiment in generations}
+
+Let $t_0>0$ be the earliest age at which the sisters can share a
+population. Write $t_h,t_c,t_r$ for the ages of the hybrid, the
+attachment of $c$, and the top. The ages satisfy
+$0<t_0\le t_h\le t_c\le t_r$. Draw the class and the following
+potential mergers independently of the parent choices.
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Stretch & Allowed ages & Experiment if the pair enters together\\
+\midrule
+Stem & $[t_0,t_h]$ & First merger below the hybrid, if any\\
+Direct & $[t_h,t_r]$ & First merger on arm $0$, if any\\
+Lower & $[t_h,t_c]$ & First merger on arm $1$, if any\\
+Shared & $[t_c,t_r]$ & First merger above the attachment of $c$, if any\\
+Tail & $[t_r,\infty)$ & Merger in the common ancestral network\\
+\bottomrule
+\end{tabular}
+\end{center}
+An unsuccessful attempt returns its continuation. A stem experiment
+can run the whole subnetwork below the hybrid. The tail can run
+through a chain of ancestral 2-cycles. These are ordinary draws of
+the pair process on the indicated stretches. The finite stretches can
+use independent random seeds and the same potential result can serve
+different hypothetical paths. This coupling needs only the marginal
+law on each path. The common tail starts with two lineages at the top
+regardless of the path that brought them there.
+
+\begin{lemma}[First successful merger]\label{lem:merger}
+Given such a record and a strictly increasing clock starting at zero,
+assign the clock time of the tail to every unsuccessful attempt.
+The minima defining $a_{ij},b_i$ give precisely the clock times
+of the first successful mergers on their paths.
+\end{lemma}
+\begin{proof}
+For an attempt in $[d,e]$ write $f(s)$ for its hit age, or $s$ if it
+misses. For $e\le s\le T'$ one has $d\le f(s)\le s$ and
+$\tau(f(s))=\min(\tau(f(T')),\tau(s))$. For a hit this uses its
+upper age bound, and for a miss it uses monotonicity. Take $T'$ to
+be the tail age. A cross pair on arm $1$ tries the shared population
+before the tail. A cross pair on arm $0$ starts at the tail. Sisters
+on arm $1$ try the lower arm and then the shared population, sisters
+on arm $0$ try the direct arm, and a split pair has only the tail.
+In every sister case the stem attempt precedes the route. Repeated
+application of the minimum identity gives the formulas. Positivity
+follows from $t_0>0$.
+\end{proof}
+
+\begin{theorem}[The triangle region]\label{thm:triangle}
+For any probability law of the ordered records with almost everywhere
+measurable conditional site probabilities and $k\ge2$, the expected
+site matrices have positive common marginal $p$ of mass one. For
+the sister and cross matrices,
+\[
+ 0<u<2v,\qquad 0<\frac{u}{u+2v}<\frac12,\qquad
+ 0<x,y<1,\qquad y^2<x .
+\]
+Both cross pairs use the same formula, so $w=v$ and $z=y$.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:merger} gives the positive-time draws on the same
+probability space. After a successful stem attempt the sister result
+is independent of both choices, so summing over them still gives its
+site matrix. In all other cases the independent choices give weights
+$p_i p_j$ for sisters and $p_i$ for a cross pair.
+Lemmas~\ref{lem:prob} and~\ref{lem:integrate} give integrability
+and the common marginal. The positive determinants from
+Lemma~\ref{lem:network} and the strict inequalities of
+Theorem~\ref{thm:strict} give the bounds. In particular
+$0<y^2<x<1$ implies $y<1$.
+\end{proof}
+
+For the source process the class is discrete and the population
+experiments give measurable hit ages or failure, including on
+zero-length hybrid edges where failure is certain. The clock and matrix
+exponential are continuous. Composing them with the route cases
+and finite sums gives measurable entries. A null event with an
+infinite tail age may be assigned any admissible record. The pair
+reduction therefore puts the source law within the stated scope,
+without requiring a family of replicated samples.
+
+
+\section{The role of the root on a 4-cycle}
+
+\begin{lemma}[Order and determinant ratios]\label{lem:order}
+Suppose $A$ is positive definite and $A\ps B$. Then
+$\det A\le\det B$ with equality only if $A=B$.
+For $B$ positive definite, $B^{-1}\ps A^{-1}$. For $0\ps U$ and $t>0$,
+\[
+ \det A\,\det(tB+U)\le\det B\,\det(tA+U).
+\]
+\end{lemma}
+\begin{proof}
+Every positive semidefinite matrix factors as $C^{\mathsf T}C$ by
+the spectral theorem. For $A$ the factor is invertible. Its inverse
+transpose $V$ gives $VAV^{\mathsf T}=I$. Apply Lemma~\ref{lem:unit}
+to $VBV^{\mathsf T}$, then undo the congruence. For the inverse order,
+the block matrix with rows $(B,I)$ and $(I,A^{-1})$ is positive
+semidefinite by taking the Schur complement at $A^{-1}$. Taking
+the other complement gives $A^{-1}-B^{-1}\succeq0$.
+
+Factor $U=C^{\mathsf T}C$. Factoring out $A$ and using
+$\det(I+XY)=\det(I+YX)$ gives, for real $s$,
+\[
+ \det(A+sU)=\det A\,\det(I+sCA^{-1}C^{\mathsf T}).
+\]
+At $s=1$ the last determinant is at least its counterpart with $B$,
+by the inverse order and determinant monotonicity. Apply this to
+$tA,tB$ and cancel $t^k$.
+\end{proof}
+
+\begin{lemma}[Chord bound]\label{lem:chord}
+If $A$ is positive definite, $A\ps B$ and $0\le t\le1$, then
+\[
+ \det(A+t(B-A))\le(1-t)\det A+t\det B .
+\]
+\end{lemma}
+\begin{proof}
+Take $U=B-A$ in Lemma~\ref{lem:order}. The eigenvalues
+$\lambda_i$ of $CA^{-1}C^{\mathsf T}$ are nonnegative.
+Orthogonal diagonalization gives
+$\det(I+tCA^{-1}C^{\mathsf T})=\prod_i(1+t\lambda_i)$.
+This product is at most $1+t(\prod_i(1+\lambda_i)-1)$.
+Indeed if $P$ is the product at one for the preceding factors, then
+after multiplying their bound by $1+t\lambda_i$ the slack in the
+next bound is $t(1-t)\lambda_i(P-1)\ge0$. Induct from the empty product
+and multiply by $\det A$.
+\end{proof}
+
+Write $\mix{q}{G}{H}=(1-q)G+qH$ and $\rho_D(A)=\det A/\det D$.
+
+\begin{lemma}[Strict interpolation]\label{lem:blend}
+The relation $\up$ is transitive, preserves positive definiteness
+upward and gives strict increase of the determinant on positive
+definite matrices. For $0<q<1$, $G\up H$ implies
+$G\up\mix{q}{G}{H}\up H$, and $\mix{q}{G}{H}$ increases strictly
+with $H$ in this order. For $0\prec A\up D$,
+$0<\rho_D(A)<1$. The ratio strictly preserves the order, and for
+positive diagonal $D$, $\rho_D(A)=\exp(-k d_D(A))$.
+\end{lemma}
+\begin{proof}
+Add or positively scale the semidefinite differences. A nonzero
+positive semidefinite difference cannot cancel another one, and adding
+such a difference to a positive definite matrix preserves positivity.
+Lemma~\ref{lem:order} gives the strict determinant inequality. Divide
+by $\det D>0$ and invert the logarithm in the distance definition.
+\end{proof}
+
+\begin{theorem}[Tree and 4-cycle bounds]\label{thm:four}
+Let $G$ be positive definite and $0<q<1$. The following matrices have
+ratios $x,y,z$ in $(0,1)$ satisfying the indicated restrictions.
+\begin{itemize}
+\item If $G\up H\up D$, take $(A,B,C)=(H,G,G)$. Then $z=y<x$.
+\item If $G\up H\up D$ and $G\up J\up D$, take
+$(A,B,C)=(\mix{q}{G}{H},\mix{1-q}{G}{J},G)$.
+Then $z<x,y$ and $x+y<1+z$.
+\item If $G\up H\up J\up D$, take
+$(A,B,C)=(\mix{q}{G}{H},\mix{q}{G}{J},H)$.
+Then $x<y,z$ and $yz<x$.
+\end{itemize}
+\end{theorem}
+\begin{proof}
+The interval and ordering assertions follow from
+Lemma~\ref{lem:blend}. In the balanced case, replacing $H$ by $D$
+strictly increases $\det A$. By Lemma~\ref{lem:chord},
+$x<q+(1-q)z$. Replacing $J$ by $D$ gives $y<(1-q)+qz$.
+In the skew case, $\det B<\det(qD+(1-q)G)$. Apply
+Lemma~\ref{lem:order} with the ordered pair $H,D$, $t=q$ and
+$U=(1-q)G$ to obtain
+\[
+ \det H\,\det B<\det D\,\det(qH+(1-q)G).
+\]
+Division by $(\det D)^2$ gives the product inequality.
+\end{proof}
+
+\subsection*{Reading the hypotheses from the network}
+
+For each path that can carry a pair, sample its merger attempts in age
+order. At a higher entry point use the same continuation as a pair
+that reached that point without merging. The earlier entry then gives
+a weakly earlier merger and, on a positive length shared edge, a
+strictly earlier one with positive probability. This is a coupling of
+the required marginal laws. The order of the corresponding site
+matrices follows from Lemma~\ref{lem:integrate}, with $D$ the
+zero-time matrix averaged across classes. Positive tip lengths separate
+each pair matrix from $D$.
+
+For the tree type, condition first on the paths in $3_1$-cycles.
+The sisters have an opportunity on a positive length of tree edge
+before either can meet the outgroup. Even if the path passes through a
+2-cycle they can use the same continuation above the higher split.
+Averaging over the paths gives the tree case with $H$ for the sisters
+and $G$ for a cross pair. On a 4-cycle let $G$ denote the matrix for
+a pair entering together at the top. On the balanced cycle the hybrid
+lineage of $a$ takes the arm of $b$ with probability $q$. Entry at
+the $b$ or $c$ attachment gives $H$ or $J$, respectively. The $bc$
+pair always starts together at the top. On the skew cycle let $q$
+be the probability of taking the long arm. The $b$ attachment gives
+$H$, the $c$ attachment gives $J$, and $bc$ starts together at the
+$b$ attachment. These are exactly the cases of Theorem~\ref{thm:four}.
+
+
+\section{Reversible models for the constructions}
+
+Set $m=k-2$. A fixed alphabet of size $k$ is used for every point
+of every region. Choose distinct states $i,j$, put $v_0=e_i-e_j$,
+and set
+\[
+ P=\frac{\vx\vx^{\mathsf T}}{k},\qquad R=\frac{v_0v_0^{\mathsf T}}2,
+ \qquad S=I-P-R,\qquad K(f,g)=P+fR+gS.
+\]
+Here $e_i$ denotes the coordinate vector. The parameter $0<\epsilon\le1$
+will control the slower contrasts.
+
+\begin{lemma}[Contrast model]\label{lem:proj}
+For $g>0$, $\det K(f,g)=fg^m$. The symmetric matrix
+$M=-R-\epsilon S$ kills $\vx$, has strictly positive off-diagonal entries
+and trace $-\kappa$ with $\kappa=1+m\epsilon$. Consequently
+$Q=M/\kappa$ is a trace-normalized reversible generator for the
+uniform probability vector. On $P,R,S$ the action of $M$ by left
+multiplication is by $0,-1,-\epsilon$, respectively.
+\end{lemma}
+\begin{proof}
+The squared norms of $\vx$ and $v_0$ are $k$ and $2$, and their inner
+product is zero. For $U=c\,vv^{\mathsf T}$ with $c\,v^{\mathsf T}v=1$
+one has $U^2=U$, $\tr U=1$ and $\det(I+tU)=1+t$ by the rank-one
+determinant formula. In particular $PR=RP=0$, and
+\[
+ K(f,g)=g(I+(1/g-1)P)(I+(f/g-1)R).
+\]
+Taking determinants gives the formula. Since $P+R+S=I$ and the
+projections annihilate each other, the claimed actions, row sums and
+trace follow. Off the diagonal $M$ equals $\epsilon P-(1-\epsilon)R$ entrywise,
+where $P$ is positive and $R$ nonpositive. Symmetry and zero row sums
+give stationarity and reversibility for the uniform distribution.
+\end{proof}
+
+\begin{lemma}[From an age to a ratio]\label{lem:modes}
+Use $Q$ above with clock $\tau(t)=\kappa t/2$. At a measurable
+nonnegative random merger age $T$, the ratio of the expected site
+matrix to the uniform marginal determinant is
+\[
+ \E[e^{-T}]\big(\E[e^{-\epsilon T}]\big)^m.
+\]
+\end{lemma}
+\begin{proof}
+If $MP=sP$ for a matrix $P$, then $M^nP=s^nP$.
+Applying continuous right multiplication by $P$ to the series in
+Lemma~\ref{lem:exp} gives $\exp(M)P=\exp(s)P$.
+Use the projections of Lemma~\ref{lem:proj} to obtain
+$\exp(tM)=K(e^{-t},e^{-\epsilon t})$. Since $Q$ is symmetric and the stationary
+diagonal is $I/k$, composition from Lemma~\ref{lem:clock} gives
+$F_{\tau(t)}=K(e^{-t},e^{-\epsilon t})/k$. Both scalar random variables are
+bounded by one and strictly positive. Lemma~\ref{lem:integrate}
+and linearity in each coefficient give the expected matrix
+$K(\E[e^{-T}],\E[e^{-\epsilon T}])/k$. Its determinant formula cancels
+the marginal determinant $k^{-k}$.
+\end{proof}
+
+For positive constant population size $N$ and contrast decay $s>0$
+write
+\[
+ f_N(a,s)=\frac{\exp(-sa)}{1+sN},\qquad f_N(a)=f_N(a,1).
+\]
+At unit decay and hazard $r>0$ on a finite stretch, use
+\[
+ L_r(a,b;w)=\exp(-a)\frac{r}{1+r}
+   \big(1-\exp(-(1+r)(b-a))\big)+\exp(-r(b-a))w.
+\]
+\begin{lemma}[Population transforms]\label{lem:laplace}
+A pair entering a constant population at age $a$ and continuing there
+indefinitely has transform $f_N(a,s)$ at decay $s$.
+For a stretch from $a$ to $b\ge a$ with continuation transform $w$,
+the unit-decay transform is $L_r(a,b;w)$.
+\end{lemma}
+\begin{proof}
+For a constant population integrate $N^{-1}\exp(-t/N)\exp(-s(a+t))$ from zero to infinity.
+On a finite stretch integrate $r\exp(-rt)\exp(-(a+t))$ from zero to
+$b-a$ and add the continuation weighted by $\exp(-r(b-a))$.
+Evaluating gives the stated formulas.
+\end{proof}
+
+\section{Realizing the regions}
+
+A \emph{witness} for a topology consists of the positive scalar
+parameters in its formula below. The witnesses use the transforms
+of Lemma~\ref{lem:laplace} and the generator of Lemma~\ref{lem:proj}.
+For clarity, when a split can be expanded to a $3_1$-cycle, the
+formulas average its two possible entry ages with equal weights.
+For an unexpanded split a single age in the same interval gives that
+average by continuity. The age intervals are disjoint in the required
+ancestral order. In a $3_1$-cycle take the younger and older entry
+ages as its side and top ages, and put the hybrid strictly below them
+on the pendant lineage. A chain of 2-cycles can be inserted on any
+required edge by assigning zero length to both parallel hybrid edges
+of each cycle and strictly positive lengths to the intervening tree
+edges. The population function on a subdivided stretch is unchanged.
+These choices obey the metric conditions in \cite{abr} and leave the
+pair transform unchanged. Thus the constructions apply to every
+binary topology in the indicated class.
+
+\begin{lemma}[Ages and interpolation]\label{lem:age}
+The map $a\mapsto f_N(a,s)$ strictly decreases, and
+$0<f_N(a,s)<\exp(-sa)<1$ for $N,a,s>0$.
+For a largest target $0<H<1$ one can choose $N>0$ so that each
+$0<h\le H$ corresponds to a positive age
+$a_N(h)=-\log((1+N)h)$ with $f_N(a_N(h))=h$.
+Every $x\in(0,1)$ is $X^{m+1}$ for some $X\in(0,1)$.
+A continuous function on a closed interval attains the mean of its
+endpoint values. For $0<a<T$ and $0<q<1$, write
+\[
+ B_N(a,T,q;s)=q f_N(a,s)+(1-q)f_N(T,s).
+\]
+It lies strictly between $f_N(T,s)$ and $q+(1-q)f_N(T,s)<1$.
+\end{lemma}
+\begin{proof}
+Use positivity and strict monotonicity of the exponential. Taking
+$N=(1-H)/(2H)$ gives $(1+N)H<1$. Substitution verifies the inverse
+and reverses the marker order. Use the positive real $(m+1)$st root,
+the intermediate value theorem, and the strict upper and lower bounds
+on $f_N(a,s)$, respectively.
+\end{proof}
+
+\begin{theorem}[Tree and skew witnesses]\label{thm:linear}
+For $\epsilon=1$ the following witnesses exist exactly for the corresponding
+ratio regions in the table.
+\begin{itemize}
+\item For the tree type, $N>0$, $0<a<b<c<d$ and
+\[
+ x=\big((f_N(a)+f_N(b))/2\big)^{m+1},\qquad
+ y=z=\big((f_N(c)+f_N(d))/2\big)^{m+1}.
+\]
+\item For the skew 4-cycle, $N>0$, $0<a<b<T$, $0<q<1$ and
+\[
+ x=B_N(b,T,q;1)^{m+1},\quad
+ y=B_N(a,T,q;1)^{m+1},\quad z=f_N(b)^{m+1}.
+\]
+\end{itemize}
+\end{theorem}
+\begin{proof}
+Write $X,Y,Z$ for the positive $(m+1)$st roots of $x,y,z$.
+They preserve order and products. In the tree case choose
+$0<\delta<\min(1-X,(X-Y)/2,Y)$ and take the inverse ages
+of $X+\delta,X-\delta,Y+\delta,Y-\delta$ in
+Lemma~\ref{lem:age}. The resulting means are $X,Y$. Conversely
+the ordered ages force $0<Y<X<1$.
+
+For the skew case $X<Y,Z$ and $YZ<X$. The interval
+\[
+ \frac{Y-X}{1-Z}<q<\frac XZ
+\]
+is nonempty and contained in $(0,1)$. Put $G=(X-qZ)/(1-q)$ and
+$J=Z+(Y-X)/q$. Then $0<G<Z<J<1$. Use the inverse ages of
+$J,Z,G$ for $a,b,T$. This gives the required equations.
+Conversely the ordered markers yield $0<X<Y,Z<1$ and
+$ZY=Z(qJ+(1-q)G)<qZ+(1-q)G=X$.
+\end{proof}
+
+In the skew construction $a$ is the younger attachment age, $b$ the
+older and $T$ the top. The hybrid lies strictly below the younger
+attachment. Use population size $N$ on all stretches, including the
+population above the root. The letter $a$ in an age tuple denotes
+a time, independently of the taxon label.
+
+
+\subsection*{A triangle}
+
+Take $\epsilon=1$, $0<a<b<s<T$ and $0<q<1$. Set the hybrid and
+the attachment of $c$ at the same age $s$, so the lower arm has
+length zero. Set the top at $T$. Take population size $N$ on
+the shared stretch and tail, and hazard $r$ on the stem and
+direct arm. All these parameters are finite and positive. Then
+\begin{align*}
+ h&=f_N(s),\qquad g=f_N(T),\qquad Y=qh+(1-q)g,\\
+ W_r&=q^2h+(1-q)^2L_r(s,T;g)+2q(1-q)g,\\
+ U_r&=\big(L_r(a,s;W_r)+L_r(b,s;W_r)\big)/2.
+\end{align*}
+The term $q^2h$ comes from both sisters choosing the lower arm,
+and $2q(1-q)g$ from split choices. Start ages $a,b$ allow a
+$3_1$-cycle below the hybrid. The witness is
+$x=U_r^{m+1}$ and $y=z=Y^{m+1}$.
+
+\begin{lemma}[Triangle witness bounds]\label{lem:early}
+Every triangle witness has $0<x,y<1$ and $y^2<x$.
+\end{lemma}
+\begin{proof}
+First, for $\alpha<\beta$, $w\le\exp(-\beta)$ and $r>0$,
+\[
+ w<L_r(\alpha,\beta;w)<\exp(-\alpha).
+\]
+Indeed put $d=\beta-\alpha$, $p=\exp(-rd)$, $A=\exp(-\alpha)$
+and $B=\exp(-\beta)$. Then $p<1$, $pB<A$ and
+$L=r(A-pB)/(1+r)+pw$. The upper bound follows by replacing $w$
+by $B$. For the lower one use $1-p\le rd$ and $dB<A-B$ to get
+$(1-p)B<r(A-B)$.
+
+By Lemma~\ref{lem:age}, $0<g<h<\exp(-s)<1$ and $0<Y<1$.
+The stretch bounds give
+$q^2h+(1-q^2)g<W_r<\exp(-s)$, while
+\[
+ q^2h+(1-q^2)g-Y^2
+ =g(1-Y)^2+(h-g)(q-Y)^2+(1-h)Y^2>0 .
+\]
+Applying the stretch bounds on the stem gives $Y^2<U_r<1$.
+Raise to $m+1$.
+\end{proof}
+
+\begin{theorem}[Triangle construction]\label{thm:early}
+Every point with $0<x,y<1$, $z=y$ and $y^2<x$ has a triangle witness.
+\end{theorem}
+\begin{proof}
+Use Lemma~\ref{lem:age} to write $x=X^{m+1}$ and $y=Y^{m+1}$.
+Then $Y^2<X$. Choose
+\[
+ \max(X,Y,Y^2/X)<h<1,\qquad
+ 0<g<\min(Y,X-Y^2/h),\qquad q=\frac{Y-g}{h-g}.
+\]
+Thus $0<q<1$, $q h<Y$ and $q^2h+(1-q^2)g<Y^2/h+g<X$.
+Choose $N$ and inverse ages $s<T$ for $h,g$. Then
+$X<h<\exp(-s)$. Fix any $0<a<b<s$.
+
+The function $U_r$ is continuous for $r\ge0$, with
+$U_0=q^2h+(1-q^2)g<X$. As $r$ tends to infinity on any
+positive-length stretch, $r/(1+r)$ tends to one and the survival
+exponentials tend to zero. A continuation with a finite limit
+therefore gives $L_r(\alpha,\beta;w_r)\longrightarrow\exp(-\alpha)$.
+Apply this first on the direct arm and then on the stem to obtain
+\[
+ \lim_{r\to\infty} U_r=\big(\exp(-a)+\exp(-b)\big)/2>X .
+\]
+The intermediate value theorem on a sufficiently large finite interval
+gives $r>0$ with $U_r=X$.
+\end{proof}
+
+\subsection*{A balanced 4-cycle}
+
+Use $0<\epsilon<1$ both as the slow decay and as the population size.
+Take attachment ages $0<a,b<T$ on the separate arms and a hybrid
+age strictly between zero and $\min(a,b)$. Put
+\[
+ V_\epsilon(a,T,q)=B_\epsilon(a,T,q;1)\,B_\epsilon(a,T,q;\epsilon)^m.
+\]
+The balanced witness with $0<q<1$ is
+\[
+ x=V_\epsilon(a,T,q),\qquad y=V_\epsilon(b,T,1-q),\qquad
+ z=f_\epsilon(T,1)f_\epsilon(T,\epsilon)^m .
+\]
+\begin{theorem}[Balanced construction]\label{thm:balanced}
+A balanced witness exists exactly for $0<x,y,z<1$ with
+$z<x,y$ and $x+y<1+z$.
+\end{theorem}
+\begin{proof}
+For necessity, each mixed factor strictly exceeds its top value by
+Lemma~\ref{lem:age}. To bound the product, for $0<g,h<1$,
+\[
+ (q+(1-q)g)(q+(1-q)h)^m\le q+(1-q)gh^m .
+\]
+Induct on $m$. Multiplying the preceding bound by $q+(1-q)h$
+leaves slack $q(1-q)(1-gh^m)(1-h)\ge0$ at the next step.
+Each mixed factor is strictly less than its corresponding factor on
+the left with $g=f_\epsilon(T,1)$ and $h=f_\epsilon(T,\epsilon)$. Hence
+$z<x<q+(1-q)z$ and $z<y<(1-q)+qz$.
+
+Conversely, choose
+\[
+ \frac{x-z}{1-z}<q<\frac{1-y}{1-z}.
+\]
+The interval is nonempty and lies in $(0,1)$. For a prospective
+$\epsilon$ put
+\[
+ T_\epsilon=\frac{-\log((1+\epsilon)(1+\epsilon^2)^m z)}{1+m\epsilon}.
+\]
+Then $f_\epsilon(T_\epsilon,1)f_\epsilon(T_\epsilon,\epsilon)^m=z$ by multiplication.
+At $\epsilon=0$ the formulas extend continuously, with $T_0=-\log z>0$,
+$V_0(0,T_0,q)=q+(1-q)z>x$ and
+$V_0(0,T_0,1-q)=1-q+qz>y$. Take a common sufficiently small
+positive $\epsilon<1$ preserving all these strict inequalities. At age
+$T_\epsilon$ both products equal $z$. For each arm, interpolation between
+ages zero and $T_\epsilon$ gives an interior age with the desired value.
+The limiting generator at zero is used only to choose admissible
+positive parameters.
+\end{proof}
+
+\section{Raw and normalized distances}
+
+\begin{theorem}[Distance classification]\label{thm:raw}
+For every $m\ge0$ and each reduced topology in the table,
+a witness exists if and only if its ratio conditions hold in $(0,1)^3$.
+With $k=m+2$, substituting $x=\exp(-ku)$, $y=\exp(-kv)$ and
+$z=\exp(-kw)$ gives exactly the distance conditions of the table.
+\end{theorem}
+\begin{proof}
+Use Theorem~\ref{thm:linear} for the tree and skew cases,
+Lemma~\ref{lem:early} and Theorem~\ref{thm:early} for the triangle,
+and Theorem~\ref{thm:balanced} for the balanced case.
+The map $t\mapsto\exp(-kt)$ is strictly decreasing, takes zero to
+one, and changes sums into products. In particular $y^2<x$ is
+$u<2v$ and $yz<x$ is $u<v+w$.
+\end{proof}
+
+For the source networks, the necessary bounds follow from
+Theorems~\ref{thm:triangle} and~\ref{thm:four}. Each witness uses
+the stated placement of attachments, independent parental choices,
+and population transforms. Lemmas~\ref{lem:modes} and~\ref{lem:laplace}
+turn those transforms into the prescribed ratios. The allowance for
+extra cycles and unsplit age intervals at the start of the constructions
+gives sufficiency for the specified topology.
+
+\begin{corollary}[Simplex regions]\label{cor:simplex}
+A triple $(u,v,w)$ of sum one is attainable after normalization
+exactly when it is positive and satisfies the distance column with
+the condition $x+y<1+z$ omitted. In particular
+$(u,(1-u)/2,(1-u)/2)$ is attainable on a $3_2$-cycle exactly for
+$0<u<1/2$.
+\end{corollary}
+\begin{proof}
+By Theorem~\ref{thm:raw} every condition except the exponential sum
+is invariant under a common positive rescaling. Conversely rescale
+by $t=u^{-1}+v^{-1}$, so $tu,tv\ge1$. Since
+$\exp(s)\ge1+s$, both $\exp(-ktu)$ and $\exp(-ktv)$ are at most
+one half. Their sum is strictly less than $1+\exp(-ktw)$.
+For the displayed triangle substitute $2v=1-u$.
+\end{proof}
+
+
+\section{An independent finite-sample compatibility condition}
+
+The strict argument used the source pair experiment. There is a
+separate necessary condition when the data consist only of finite-state
+moments for arbitrarily many sister replicates. It gives an exact
+test for incompatibility of \emph{population} moments with those laws.
+
+For each $n\ge1$ let there be a probability mass function on
+$(X_1,\ldots,X_n,Y)$ in the alphabet, such that for all real scores
+$h,l$ on states,
+\begin{align*}
+ \E[h(X_i)l(X_j)] &=
+ \begin{cases}h^{\mathsf T}Dl&i=j,\\ h^{\mathsf T}Al&i\ne j,\end{cases}\\
+ \E[h(X_i)l(Y)]&=h^{\mathsf T}Bl,\qquad
+ \E[h(Y)l(Y)]=h^{\mathsf T}Dl .
+\end{align*}
+Call these moments replicable. $B$ need not be symmetric.
+No consistency across the laws for different $n$ is required.
+
+\begin{lemma}[Finite second moment]\label{lem:moment}
+For each such law,
+\[
+ \E\Big(\sum_i h(X_i)+n\,l(Y)\Big)^2
+ =n^2\Phi_{A,B,D}(h,l)+n\big(q_D(h)-q_A(h)\big).
+\]
+Under replicability, $\Phi_{A,B,D}$ is nonnegative.
+\end{lemma}
+\begin{proof}
+Expand the square under the nonnegative finite weights.
+Interchanging the sums gives $n$ diagonal and $n(n-1)$ off-diagonal
+terms from the first square, the cross term $2n^2h^{\mathsf T}Bl$,
+and $n^2q_D(l)$. Their sum gives the identity. If $n^2q+nr\ge0$
+for all positive integers $n$ and $q<0$, any integer
+$n>\max(0,r/(-q))$ contradicts the inequality. Apply this to the
+nonnegative second moments.
+\end{proof}
+
+\begin{theorem}[Replicable moments]\label{thm:replication}
+Replicability implies symmetry of $A,D$ and positive semidefiniteness
+of the block matrix with rows $(A,B)$ and $(B^{\mathsf T},D)$.
+For $D=\diag(p)$ with positive entries on the diagonal,
+$A-BD^{-1}B^{\mathsf T}$ is positive semidefinite and every principal
+minor is nonnegative. For nonsingular $B$,
+$(\det B)^2\le\det A\det D$.
+If $\det B>0$ then $\det A>0$ and $d_D(A)\le2d_D(B)$.
+When $d_D(A)+2d_D(B)>0$, this gives
+$d_D(A)/(d_D(A)+2d_D(B))\le1/2$, so exceeding one half rules out
+replicability under these sign conditions.
+\end{theorem}
+\begin{proof}
+For a law with $n=2$, exchange the sister indices and the two
+indicator scores in the defining identity for $A$. The same argument
+using $Y$ gives symmetry of $D$. By Lemma~\ref{lem:moment} the
+symmetric block matrix has nonnegative quadratic form. Taking its
+Schur complement gives the residual, including when $B$ is singular.
+Every principal submatrix is positive semidefinite, so its determinant
+is nonnegative. For nonsingular $B$ apply Lemma~\ref{lem:schur}.
+When $\det B>0$ it follows that $\det A>0$. Take logarithms and
+divide by $-k$ to get the distance inequality. The last statement
+follows by multiplying through by the positive denominator.
+\end{proof}
+
+The weak bound can attain equality. Let $Y$ be a fair bit and, given
+$Y$, let each $X_i$ independently copy it with probability $3/4$ and
+flip it otherwise. With $D=I/2$ the common matrices are
+\[
+ A=\tfrac1{16}\begin{pmatrix}5&3\\3&5\end{pmatrix},
+ \qquad B=\tfrac18\begin{pmatrix}3&1\\1&3\end{pmatrix}.
+\]
+Here $A=BD^{-1}B^{\mathsf T}$. Replacing the diagonal entries of
+$A$ by $11/40$ and the others by $9/40$ gives a residual diagonal
+entry of $-3/80$, an exact rejection certificate. A nonnegative
+screening result alone does not show replicability, and an empirical
+frequency table requires separate statistical calibration.
+
+\paragraph{Formal scope.}
+
+The Lean statements start at the pair experiments and site matrices.
+They cover the merger routes, averaging, matrix inequalities,
+generator, waiting-time integrals and scalar witness equivalences.
+The graph reduction and the source model's sampling consistency
+are used in interpreting these experiments. The formalization
+does not construct the graph-valued coalescent. The accompanying
+declaration map gives the Lean statements for each numbered result.
 
 \begin{thebibliography}{9}
-\bibitem{abr2022}
+\bibitem{abr}
 E.~S. Allman, H. Ba\~nos and J.~A. Rhodes.
-Identifiability of species network topologies from genomic sequences using the
-logDet distance. \emph{Journal of Mathematical Biology} 84 (2022), 35.
+Identifiability of species network topologies from genomic sequences
+using the logDet distance. \emph{Journal of Mathematical Biology}
+84 (2022), 35.
 \href{https://doi.org/10.1007/s00285-022-01734-2}{doi:10.1007/s00285-022-01734-2}.
-
-\bibitem{tinnik2024}
-E.~S. Allman, H. Ba\~nos, J.~D. Mitchell and J.~A. Rhodes.
-TINNiK: inference of the tree of blobs of a species network under the coalescent
-model. \emph{Algorithms for Molecular Biology} 19 (2024), 23.
-\href{https://doi.org/10.1186/s13015-024-00266-2}{doi:10.1186/s13015-024-00266-2}.
-
-\bibitem{currie2026}
-B. Currie, A.~K. Englander, J.~A. Esparza-Lozano, E. Gross, M. Hill,
-C. Long, D. Olds, K. O'Connor, U. Ranasinghe and C. Sum.
-Semialgebraic conditions for identifying triangles in phylogenetic networks.
-Preprint (2026). \href{https://arxiv.org/abs/2606.26673}{arXiv:2606.26673}.
 \end{thebibliography}
 \end{document}

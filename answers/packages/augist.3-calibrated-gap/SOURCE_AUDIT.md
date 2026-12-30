@@ -1,0 +1,9 @@
+# Source audit for augist.3
+
+[Oliver (2008)](https://doi.org/10.1093/bioinformatics/btn556), Section 2.1.2 and Figure 1, draws a saved genealogy at each locus for a species-tree search. Section 3 on page 2933 asks for a hypothesis test comparing deep-coalescence scores on the same genealogies. Conditioning on the saved banks gives a distribution of paired differences. Species-tree error control depends on the distribution generating those banks.
+
+[Than and Nakhleh (2009)](https://pmc.ncbi.nlm.nih.gov/articles/PMC2729383/), Theorem 2, identifies the loss at a branch from maximal contained gene clades. [Degnan and Salter (2005)](https://doi.org/10.1111/j.0014-3820.2005.tb00891.x) calculate topology probabilities using finite histories. [Than and Rosenberg (2011)](https://rosenberglab.stanford.edu/papers/ThanRosenberg2011-JCB.pdf) exhibit inconsistency of rooted MDC inference. The general test gives size bounds. The exponential power bound uses specific triple alternatives.
+
+[Adams and DeGiorgio (2023)](https://doi.org/10.1093/molbev/msad159), SOWH* and Figure 4, compare a target topology to a likelihood optimum under the MSC with fitted null simulation. The paired statistic here compares deep-coalescence minima and averages over banks. [Berger and Boos (1994)](https://doi.org/10.1080/01621459.1994.10476836) discuss nuisance maximization. [Phipson and Smyth (2010)](https://pubmed.ncbi.nlm.nih.gov/21044043/) discuss counting the observation in a simulated permutation test.
+
+[Carraro, El Karoui and Obłój (2012)](https://people.maths.ox.ac.uk/obloj/AOP614.pdf), Proposition 4.10(c), give the positive-part infimum for the Hardy–Littlewood tail. The finite report construction in the paper supplies an attaining binary split at each threshold, allowing atoms. Its application to saved banks requires a marginal law or a bound on it. It does not establish stationarity for any empirical posterior sample.

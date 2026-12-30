@@ -8,12 +8,6 @@ namespace OneComponentNormal.Core
 
 open scoped BigOperators
 
-/-- An executable reference evaluator of the three-parameter recurrence.
-The fuel bounds recursion depth; this definition does not implement memoization. -/
-def scalarDP : ℕ → ℕ → ℕ → ℕ → ℕ
-  | 0, _, _, _ => 0
-  | fuel + 1, o, s, d => scalarStep (scalarDP fuel) o s d
-
 /-- The recurrence and its zero-leaf boundary determine all values. This fuel
 induction also supplies an explicit sufficient recursion-depth bound. -/
 theorem scalarDP_eq_of_recurrence (F : ℕ → ℕ → ℕ → ℕ)
@@ -52,22 +46,14 @@ theorem scalarDP_eq_of_recurrence (F : ℕ → ℕ → ℕ → ℕ)
       rw [ih a (b + (d - l - r)) l (by omega),
         ih (o - a) (s - b + (d - l - r)) r (by omega)]
 
-/-- The arithmetic reference evaluator agrees with the independently enumerated
-normal-core count for every profile, at every sufficiently large fuel value. -/
+/-- `thm:evaluator` The scalar recursion is exact at sufficient fuel. -/
 theorem scalarDP_eq_scalarCount (fuel o s d : ℕ)
     (hfuel : 2 * o + s + 2 * d ≤ fuel) :
     scalarDP fuel o s d = scalarCount o s d := by
   exact scalarDP_eq_of_recurrence scalarCount scalarCount_zero scalarCount_recurrence
     fuel o s d hfuel
 
-/-- Count networks using only integer parameters and arithmetic operations.
-The selected fuel is sufficient whenever `k ≤ n`; the binomial coefficient
-annuls the out-of-range case. -/
-def scalarNetworkCount (n k : ℕ) : ℕ :=
-  n.choose k * scalarDP (2 * n) (n - k) 0 k
-
-/-- Exact all-parameter counting by the three-integer reference evaluator.
-The right-hand side is an independent finite set cardinality. -/
+/-- `thm:evaluator` Fuel twice the taxon count suffices for the scalar algorithm. -/
 theorem scalarNetworkCount_correct (n k : ℕ) :
     scalarNetworkCount n k = networkCount (Finset.range n) k := by
   rw [networkCount_eq_choose_mul]

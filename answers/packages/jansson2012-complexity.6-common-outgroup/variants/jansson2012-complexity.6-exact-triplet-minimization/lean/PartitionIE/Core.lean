@@ -1,11 +1,8 @@
-import PartitionIE.Defs
+module
 
-/-!
-The finite algebraic core. The proof does not assume an optimization oracle or
-the correctness of inclusion-exclusion; it applies Mathlib's proved finite
-inclusion-exclusion theorem and expands the actual polynomial product.
-This is a source-reviewed draft: compilation has deliberately not been run.
--/
+public import PartitionIE.Defs
+
+@[expose] public section
 
 open scoped BigOperators
 
@@ -68,7 +65,7 @@ theorem partition_iff_cover_and_size (p : Plan c r) :
         smul_eq_mul, mul_one, ← totalSize_eq_sum_multiplicity] using hsum
     omega
 
-/-- Paper Lemma 1: low degree plus coverage is equivalent to an exact partition. -/
+/-- low degree plus coverage is equivalent to an exact partition. -/
 theorem degree_rigidity (N q : ℕ) (w : Weights c r) (p : Plan c r)
     (hq : q ≤ N) (hc : Covers p) :
     encodedDegree N w p = (N + 1) * c + q ↔
@@ -138,9 +135,9 @@ theorem prod_factors_eq_restricted (N : ℕ) (F : Families c r)
   simp only [mem_missing_inter]
   simp only [forall_and]
   by_cases ha : ∀ i, p i∈F i <;> by_cases hd : ∀ i, Disjoint (p i) Y <;>
-    simp only [planMonomial,Allowed,ha,hd,ite_true,ite_false,and_true,and_false,true_and,false_and,forall_const,ite_self] <;> simp
+    simp [planMonomial, Allowed, ha, hd]
 
-/-- Paper Theorem 2: the signed polynomial counts allowed full covers. -/
+/-- The signed polynomial counts allowed full covers. -/
 theorem signedPolynomial_eq_covers (N : ℕ) (F : Families c r)
     (w : Weights c r) :
     signedPolynomial N F w =
@@ -159,7 +156,7 @@ theorem signedPolynomial_eq_covers (N : ℕ) (F : Families c r)
   by_cases hc : Covers p <;> by_cases ha : Allowed F p <;>
     simp [hc, ha, planMonomial]
 
-/-- Paper Theorem 2: each relevant coefficient counts exactly the feasible plans. -/
+/-- each relevant coefficient counts exactly the feasible plans. -/
 theorem coefficient_eq_count (N q : ℕ) (F : Families c r)
     (w : Weights c r) (hq : q ≤ N) :
     (signedPolynomial N F w).coeff ((N + 1) * c + q) =
@@ -221,7 +218,7 @@ theorem allowed_refine_iff (F : Families c r) (p : Plan c r)
       simpa [refine] using And.intro (h j) hx
     · simpa [refine, hi] using h i
 
-/-- Paper Proposition 4: an exact membership decision preserves a feasible branch. -/
+/-- an exact membership decision preserves a feasible branch. -/
 theorem witness_split_iff (F : Families c r) (w : Weights c r)
     (q : ℕ) (j : Fin r) (x : Fin c) :
     (∃ p : Plan c r, Good F w q p) ↔

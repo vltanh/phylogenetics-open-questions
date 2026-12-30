@@ -1,9 +1,7 @@
 #!/usr/bin/env python3
 """Exhaustive small-graph checks via literal marked binary trees.
 
-Every edge of every rooted binary tree on at most five labelled leaves is
-independently marked 0/1. An arc is computed by walking from the actual LCA
-to its target leaf. No last-mark/rank characterization is used here.
+Mark each edge independently and walk from the LCA to the target leaf.
 """
 
 from functools import lru_cache
@@ -107,13 +105,10 @@ def completion_from_order(n, order, anchors):
 
 
 def main():
-    marked_total = distinct_total = anchor_checks = reduction_checks = 0
     graph_sets = {}
     for size in range(1,6):
         graphs, marked = tree_graphs(size)
         graph_sets[size] = graphs
-        marked_total += marked
-        distinct_total += len(graphs)
         for mask in graphs:
             edges = graph_edges(size, mask)
             if not all((u,v) in edges or (v,u) in edges for u,v in combinations(range(size),2)):
@@ -121,7 +116,6 @@ def main():
             for anchor in range(size):
                 missing = [v for v in range(size) if v != anchor and (anchor,v) not in edges]
                 assert topological_order(missing, edges) is not None, (size,edges,anchor)
-                anchor_checks += 1
     for n in range(1,5):
         for source in tournaments(n):
             order = largest_transitive(n, source)
@@ -137,6 +131,7 @@ def main():
                 optimum = min((mask ^ target_mask).bit_count()
                               for mask in graph_sets[size] if mask & target_mask == target_mask)
                 assert anchors*deficit <= optimum <= candidate_cost <= anchors*deficit+n*n
+                assert candidate_cost <= (anchors + 2*n)*deficit
                 # Every completion yields a feedback set from its best anchor.
                 for mask in graph_sets[size]:
                     if mask & target_mask != target_mask:
@@ -146,10 +141,7 @@ def main():
                                     for anchor in range(n,size))
                     cost = (mask ^ target_mask).bit_count()
                     assert deficit <= recovered and anchors*recovered <= cost
-                reduction_checks += 1
-    print(f"PASS: {marked_total} literal marked trees; {distinct_total} distinct Fitch graphs "
-          f"across sizes1..5; {anchor_checks} anchor-chain checks; {reduction_checks} "
-          "amplified tournament instances, including all eligible completions.")
+    print("PASS literal marked trees, anchor chains and tournament completions")
 
 
 if __name__ == '__main__':

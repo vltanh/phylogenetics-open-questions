@@ -1,5 +1,8 @@
-import GreedyTrace.Cuts
+module
 
+public import GreedyTrace.Cuts
+
+@[expose] public section
 namespace GreedyTrace
 
 open Finset
@@ -23,9 +26,9 @@ lemma early_interval_add_two (k r : ℕ) :
     omega
   by_cases h : (k + r) % 2 = 0
   · have h' : (k + r + 1) % 2 ≠ 0 := by omega
-    simpa only [early, filter_insert, h, h', if_true, if_false] using card_insert_of_notMem hnot₀
+    simpa only [early, filter_insert, h, h', ite_true, ite_false] using card_insert_of_notMem hnot₀
   · have h' : (k + r + 1) % 2 = 0 := by omega
-    simpa only [early, filter_insert, h, h', if_true, if_false] using card_insert_of_notMem hnot₁
+    simpa only [early, filter_insert, h, h', ite_true, ite_false] using card_insert_of_notMem hnot₁
 
 lemma late_interval_add_two (k r : ℕ) :
     (late (Ico k (k + r + 2))).card = (late (Ico k (k + r))).card + 1 := by
@@ -39,9 +42,9 @@ lemma late_interval_add_two (k r : ℕ) :
     omega
   by_cases h : (k + r) % 2 = 1
   · have h' : (k + r + 1) % 2 ≠ 1 := by omega
-    simpa only [late, filter_insert, h, h', if_true, if_false] using card_insert_of_notMem hnot₀
+    simpa only [late, filter_insert, h, h', ite_true, ite_false] using card_insert_of_notMem hnot₀
   · have h' : (k + r + 1) % 2 = 1 := by omega
-    simpa only [late, filter_insert, h, h', if_true, if_false] using card_insert_of_notMem hnot₁
+    simpa only [late, filter_insert, h, h', ite_true, ite_false] using card_insert_of_notMem hnot₁
 
 theorem interval_balanced (k r : ℕ) :
     (early (Ico k (k + r))).card ≤ (late (Ico k (k + r))).card + 1 ∧

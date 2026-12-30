@@ -3,8 +3,7 @@ import ATRSpan.TreeUpper
 import ATRSpan.Nonsingular
 import SBDSpan.Main
 
-/-! Complete ATR spans.  The lower bound is instantiated with actual positive
-tree witnesses, and the nonsingular-domain bridge is proved independently. -/
+/-! ATR spans from positive tree witnesses and polynomial interpolation. -/
 noncomputable section
 open scoped BigOperators
 namespace ATRSpan
@@ -27,7 +26,7 @@ theorem phyloSpan_eq [Nonempty ι] (π : κ → ℝ) (hπ : ∀ a, 0 < π a)
   have hq : ∀ j, squareMoment π f j ≠ 0 := by
     intro j
     have hj : squareMoment π f j = 1 := by
-      simpa only [squareMoment, if_pos rfl] using ho j j
+      simpa [squareMoment, f] using ho j j
     rw [hj]
     norm_num
   have ht' : ∀ i j k, cubicMoment π f (some i) (some j) (some k) ≠ 0 := by
@@ -44,7 +43,7 @@ theorem mem_phyloSpan_iff [Nonempty ι] (π : κ → ℝ) (hπ : ∀ a, 0 < π a
   rw [phyloSpan_eq π hπ hs hk]
   rfl
 
-/-- The same complete result in the original nonsingular parameter domain. -/
+/-- The nonsingular ATR span is characterized by linear constraints. -/
 theorem mem_nonsingularPhyloSpan_iff [Nonempty ι] (π : κ → ℝ)
     (hπ : ∀ a, 0 < π a) (hs : ∑ a, π a = 1) (hk : 3 ≤ Fintype.card κ)
     (p : Tensor ι κ) :

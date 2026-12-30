@@ -20,7 +20,7 @@ def expected():
     found={m.group(1):proofs[m.start():proofs.index(':= by',m.start())].rstrip()
            for m in re.finditer(r'^theorem\s+(\w+)\b',proofs,re.M)}
     assert all(t in found for t in TARGETS)
-    head='import Mathlib\n\nset_option autoImplicit false\nset_option maxRecDepth 100000\nset_option maxHeartbeats 0\n\nnamespace EqualEdgeFitchChallenge\n\n'
+    head='import Mathlib\n\nnoncomputable section\n\nset_option autoImplicit false\nset_option maxRecDepth 3200\nset_option maxHeartbeats 1800000\nset_option Elab.async false\n\nnamespace EqualEdgeFitchChallenge\n\n'
     challenge=head+defs+'\n'+'\n\n'.join(found[t]+' := by\n  sorry' for t in TARGETS)+'\n\nend EqualEdgeFitchChallenge\n'
     solution=head+defs+'\n'+proofs+'\nend EqualEdgeFitchChallenge\n'
     comparator={'challenge_module':'EqualEdgeFitch.Challenge','solution_module':'EqualEdgeFitch.Solution',

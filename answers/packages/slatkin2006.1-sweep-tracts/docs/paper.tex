@@ -1,0 +1,1390 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,tikz}
+\definecolor{ink}{RGB}{38,55,74}
+\definecolor{deep}{RGB}{0,110,101}
+\definecolor{rust}{RGB}{171,65,24}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\Exp}{\operatorname{Exp}}
+\newcommand{\Bin}{\operatorname{Bin}}
+\newcommand{\jj}{\mathcal J}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\FF}{\mathcal F}
+\newcommand{\neut}{\mathrm n}
+\newcommand{\swept}{\mathrm s}
+\newcommand{\logN}{\log N}
+\title{The length of a concordant tract around an ancestral sweep}
+\author{Formal Phylogenetics research project}
+\date{December 2026}
+\setlength{\emergencystretch}{1em}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A selective sweep in the population ancestral to two sister species can
+make their gene trees agree with the species tree over a long stretch
+of chromosome. We analyze this effect in a haploid population with
+recombining parental maps and one chromosome from each of three species.
+We compare a hard sweep with a neutral locus already known to be
+concordant. For fixed relative fitness above one and fixation within
+a suitable logarithmic window, the distance to a fixed fraction of
+the initial excess concordance has order $1/\log N$, against a
+neutral upper bound of order $1/N$. The expected length of the
+connected concordant tract also grows relative to its neutral value,
+even when the ancestors entering the sweep vary along the chromosome.
+The bounds allow internal and terminal times proportional to
+population size $N$. Fixation by itself does not force an increase.
+An exact example gives opposite signs for fast and slow histories.
+\end{abstract}
+
+\section{Which length changes?}
+
+On the species tree $((A,B),C)$ take a single chromosome from each tip.
+At a marker let $Y$ be the indicator that the first pair to coalesce
+is $AB$. Slatkin and Pollack~\cite[Figure~1 and p.~1984]{sp} asked how
+a selective sweep in the internal population $S_4$, ancestral to $A$
+and $B$, affects the length of a concordant region. Their discussion
+suggests a recombination distance comparable with the selective
+advantage. Their neutral calculation uses the probability of
+concordance at a second marker given concordance at the first.
+
+Place the focal locus at zero. Write $p$ for agreement probability at
+a neutral marker and $\nu$ for the distribution of ancestry at zero
+under either focal condition. In the neutral case condition on $Y(0)=1$.
+In the sweep case condition on a completed hard sweep at zero,
+which implies $Y(0)=1$. In both cases use
+\[
+ G_\nu(d)=\frac{\Prb_\nu\{Y(d)=1\}-p}{1-p},\qquad
+ d_\nu=\min\{d>0:G_\nu(d)=\alpha\},\quad 0<\alpha<1.
+\]
+Here $d$ is map distance in a model where independence is approached
+as $d\to\infty$. Taking $\alpha=1/20$ uses the relative excess
+criterion of Slatkin and Pollack. A first crossing allows a
+nonmonotone profile.
+
+A distinct measurement uses the actual chromosome. Write
+\[
+ R_\pm=\inf\{x\geq0:Y(\pm x)=0\},\qquad W=R_-+R_+ .
+\]
+The width $W$ of the connected concordant tract is zero if the
+center is discordant. At a concordant center it counts every point
+up to the first interruption on either side. We use $W_\nu=\E_\nu W$.
+A recombination map converts distances on each side to physical
+positions. For a nonlinear map one must transform the random
+endpoints before taking expectations.
+
+\paragraph{Main conclusions.}
+Let $N$ be the population size, $L$ the number of generations on the
+internal branch, $B$ the duration of a sweep window and $H$ the
+number of generations along each sister path before that window,
+looking backward. Suppose $L,H\le MN$ for fixed $M$. Write subscripts
+$\neut,\swept$ for the neutral and swept focal laws. For a hard sweep
+the bounds of Theorem~\ref{thm:comparison} give
+\[
+ \frac{d_\neut}{d_\swept}=O_{\alpha,M}(B/N),\qquad
+ \frac{W_\neut}{W_\swept}
+       =O_M\!\left(\sqrt{B/N}\,\log N\right).
+\]
+These are uniform in the realized frequency path and the
+distribution of selected parental maps, subject to a common
+founder within the window. In particular both ratios tend to zero
+if $B(\log N)^2/N\to0$. No Markov assumption on the observed sequence
+of topologies is required.
+
+Under binomial reproduction with fixed relative fitness $w>1$,
+a window of order $\log N$ suffices for fixation with probability
+bounded away from zero (Theorem~\ref{thm:selection}). Conditional
+on fixation by such a deadline, Theorem~\ref{thm:window} and the
+lower bound in Theorem~\ref{thm:threshold} give
+$d_\swept=\Theta(1/\log N)$. The upper bound here averages over
+frequency paths. It requires uniform choice within a parental
+class. The exact calculation in Theorem~\ref{thm:reversal} shows why
+an arbitrary successful path cannot replace a typical one in a
+claim about the direction of the effect at fixed $N$.
+
+\paragraph{Related work.}
+Dutheil et al.~\cite[Figure~4 and \emph{Simulation of ancient selective sweeps}]{dutheil}
+simulate ancestral sweeps and measure the width of a region with
+less than five percent incomplete lineage sorting. They assign
+discordance with probability $2/3$ to segments uncoalesced at the
+older split. Munch et al.~\cite[\emph{Strong and Recurrent Selective
+Sweeps in the Ancestral Species}]{munch} study genomic regions with
+few nonconcordant trees. An absolute local percentage, a fraction
+of the initial probability excess and an uninterrupted tract are
+different observables.
+
+Independent escape of lineages under a star approximation is used by
+Nielsen et al.~\cite[p.~1567]{nielsen}. In a Moran model,
+Schweinsberg and Durrett~\cite[Theorem~1.1]{sd} approximate the
+partition at one linked locus with independent captures on a
+scale set by recombination times the logarithm of population size
+divided by a selection parameter. McVean~\cite{mcvean} studies
+correlations between linked loci around a sweep. The logarithmic
+scale has this precedent. Our comparisons couple selected and neutral
+genealogies to the same species tree and treat the contiguous run
+along a chromosome. Section~\ref{sec:star} gives explicit formulas
+under an independent escape approximation.
+
+\section{A finite population on a chromosome}
+
+\paragraph{Parental maps.}
+Each haploid generation has chromosome labels in a set $\cA$ of size
+$N\ge2$. At a locus each child has one parent. A \emph{row} records
+a parental label for one child in one generation and population.
+At an ordinary locus, different rows choose independently, uniformly
+over $\cA$ in the internal and older ancestral populations. Both
+lineages use the same row once they have met. Put
+\[
+ q=1/N,\qquad v=1-q .
+\]
+In the internal population $S_4$ the sisters have $L$ generations
+to meet before the outgroup arrives. Any such meeting gives $Y=1$.
+Otherwise the three lineages enter population $S_5$ as distinct
+chromosomes. The outgroup initially has a separate label space.
+After a parental step in $S_5$ all labels belong to $\cA$.
+
+Resolve by the first pair that meets. On a simultaneous triple
+meeting use an independent mark that chooses a discordant resolution
+with probability $2/3$. Only agreement is recorded, so a binary vote
+suffices. Allocate a mark to each root generation. For a finite
+calculation, use $J$ generations in $S_5$ and a fresh mark if still
+unresolved. The same last mark serves all unresolved triples at that
+position. Theorem~\ref{thm:limit} treats unlimited ancestral depth.
+Markers may share a mark just as they may share a parental row.
+
+The terminal genealogy supplies a distinct pair of labels entering
+$S_4$ and the outgroup label entering $S_5$. It reads a disjoint set
+of terminal rows and may include dependence between the labels. For
+the tract lower bound let each sister follow $h$ successive parental
+rows, starting from a fixed tip label. Each step reads the row indexed
+by its current label. The terminal row laws may vary. For example,
+the last steps can draw from disjoint founding groups of the two
+species. For $h=0$ use distinct fixed labels. The outgroup can be any
+function of the terminal rows. For the neutral and single-marker
+calculations only distinct sister labels on the support of the
+terminal law are needed.
+
+\paragraph{Recombination.}
+For a finite cutoff denote the set of rows, including marks, by $I$.
+Write $\pi_i$ for each row's ordinary distribution and
+$\pi=\prod_i\pi_i$. A state $x$ assigns a label to every row.
+A mark uses a subset of labels of mass $2/3$ as its discordant vote.
+Write $C(x)\in\{0,1\}$ for concordance after following the maps.
+Conditional on the central state, move independently in either
+direction along the chromosome. Each row independently refreshes at
+rate one to a draw from $\pi_i$, possibly the same value. Thus,
+with $t=e^{-d}$,
+\[
+ P_d(x,y)=\prod_{i\in I}
+ \left(t\ind_{\{x_i=y_i\}}+(1-t)\pi_i(y_i)\right).
+\]
+Clocks and replacement draws are independent of the center. The
+process has piecewise constant paths. Take the value just after each
+refresh in the direction of travel. This is a haploid
+Wright--Fisher model with a Poisson process of donor changes and
+fresh donors sampled with replacement. In particular a locus can
+return to a selected background after a change. The variable $d$
+parametrizes these changes. Equating $d$ with a diploid recombination
+fraction at large distances would change the model.
+
+\paragraph{The sweep window.}
+Looking backward in $S_4$, use $U$ ordinary generations, $B\ge1$
+selected generations, then $L-U-B\ge0$ ordinary generations.
+Set $H=h+U$. At zero, all rows outside the selected window have
+law $\pi$ on their respective coordinates and are independent of
+the selected block. Within the block sample a joint law of maps
+such that every chromosome entering its recent end traces to the
+same founder by its old end. Denote the resulting full law by
+$\nu_\swept$. This condition permits intermediate mergers before the
+founder. The neutral center starts from $\pi$ conditioned on $C=1$,
+giving $\nu_\neut$. Only the central law changes between experiments.
+
+For an explicit selection mechanism start with one carrier at the
+old end of the window. Each child independently chooses a focal
+parent with weight $w=1+s>1$ for carriers and weight one otherwise,
+and inherits that parent's type. For $k$ carriers the next count is
+\[
+ \Bin(N,p_k),\qquad p_k=\frac{wk}{N+(w-1)k}.
+\]
+Condition on fixation by the recent end. Generations after fixation
+in forward time use ordinary maps. Given all carrier sets, parental
+choices at zero are independent and uniform within the matching
+class. Indeed the likelihood of a sequence of maps is a product
+of row probabilities, and fixing the sets restricts each row
+separately. The conditioned law therefore satisfies the founder
+condition. Any $U$ ordinary generations after the window may be
+included without changing that condition.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.38cm,y=0.84cm,font=\small]
+  \fill[deep!11] (3.7,0.05) rectangle (5.9,1.95);
+  \draw[ink,line width=1.2pt] (0,1.55) to (2,1.55) to (2,0.45) to (0,0.45);
+  \draw[ink,line width=1.2pt] (2,1) to (3.7,1) (5.9,1) to (7.5,1)
+      to (7.5,-0.45) to (0,-0.45) (7.5,0.28) to (9,0.28);
+  \draw[deep,line width=2.8pt] (3.7,1) to (5.9,1);
+  \foreach \x/\y in {2/1,7.5/0.28} \fill[ink] (\x,\y) circle (2.1pt);
+  \node[left] at (0,1.55) {$A$};
+  \node[left] at (0,0.45) {$B$};
+  \node[left] at (0,-0.45) {$C$};
+  \node[above] at (1,1.55) {$h$};
+  \node[above] at (2.85,1) {$U$};
+  \node[above,deep] at (4.8,1) {Sweep $B$};
+  \fill[deep] (5.9,1) circle (2.8pt);
+  \node[below,deep] at (5.9,0.91) {Founder};
+  \node[above] at (6.7,1) {$L-U-B$};
+  \node[above] at (8.3,0.28) {$S_5$};
+  \draw[ink,thin] (2,2.05) to (2,2.24) to (7.5,2.24) to (7.5,2.05);
+  \node[above] at (4.75,2.24) {Internal population $S_4$ of length $L$};
+  \draw[->,ink] (0,-0.92) to (9,-0.92);
+  \node[below] at (4.5,-0.92) {Generations backward from the samples};
+\end{tikzpicture}
+\caption{Location of the sweep in the species tree, with times shown
+schematically. Each sister path has $H=h+U$ steps before entering
+the window. The outgroup joins only after the end of $S_4$.}
+\end{figure}
+
+\section{Profiles and first discordance}
+
+Use $\nu f=\sum_x\nu(x)f(x)$ and
+$\langle f,g\rangle_\pi=\sum_x\pi(x)f(x)g(x)$. Regard $P_d$ as
+acting on column functions. Denote by $A_i$ the averaging operator
+that replaces row $i$ by an independent draw from $\pi_i$. Write
+$\jj(x,y)$ for the sum over rows of the rates for a refresh from
+$x$ to $y$, including refreshes that do not change the state. The
+negative generator is
+\[
+ \LL f(x)=\sum_y\jj(x,y)(f(x)-f(y))=\sum_i (1-A_i)f(x).
+\]
+Here $1$ in an operator expression denotes the identity.
+
+\begin{lemma}[Independent rows]\label{lem:product}
+Both $\jj$ and $P_d$ satisfy detailed balance with $\pi$, and
+$P_d$ has unit row sums. Under the joint law $\pi(x)P_d(x,y)$,
+the pairs $(x_i,y_i)$ are independent over rows. For $D\subseteq I$
+put
+\[
+ f_D=\prod_{i\in D}(1-A_i)\prod_{i\notin D}A_i f .
+\]
+Then $P_d f=\sum_D e^{-|D|d} f_D$ and $\LL f_D=|D|f_D$.
+\end{lemma}
+\begin{proof}
+The one-row refresh has joint mass $\pi_i(a)\pi_i(b)$, symmetric
+in the old and new values. The law retaining a row is supported
+on the diagonal. Sums of refresh rates and products of the mixed
+transition laws give the asserted balance identities. Each mixed
+row sums to one. The joint mass factors by row, so observations on
+any subset can be combined with independent observations on its
+complement. Expand $\prod_i[A_i+t(1-A_i)]$. The operators $A_i$
+commute and satisfy $A_i^2=A_i$. Thus $1-A_i$ acts on $f_D$ as
+the identity for $i\in D$ and as zero otherwise.
+\end{proof}
+
+\begin{proposition}[The first crossing]\label{prop:profile}
+Suppose $0<p=\pi C<1$ and $\nu C=1$. The equation
+$\nu P_d C=p+\alpha(1-p)$ has a first positive solution.
+For the neutral focal law $\nu_\neut(x)=\pi(x)C(x)/p$ this
+solution is unique. Specifically, for $f=C-p$ and
+$c(d)=\langle f,P_d f\rangle_\pi$,
+\[
+ G_\neut(d)=\frac{c(d)}{p(1-p)},\qquad
+ c(d)=\sum_{\varnothing\ne D\subseteq I} e^{-|D|d}\,\pi(f_D^2).
+\]
+\end{proposition}
+\begin{proof}
+By Lemma~\ref{lem:product}, $\nu P_d C$ is a polynomial in $t$
+with value $p$ at $t=0$ and one at $t=1$. The largest root in
+$(0,1)$ at the prescribed level exists by continuity and finiteness
+of the roots. It gives the first distance. Under $\nu_\neut$,
+stationarity gives $p(\nu_\neut P_d C-p)=c(d)$.
+Each $A_i$ is self-adjoint in the weighted pairing by the same
+one-row balance. Hence $\langle f,f_D\rangle_\pi=\pi(f_D^2)$.
+The empty component vanishes, and the remaining nonnegative
+coefficients sum to $p(1-p)>0$. This proves strict decrease.
+\end{proof}
+
+For a general finite set of states, nonnegative rates $\jj$ and
+concordance indicator $C$, let $z\ge0$ and consider
+\begin{equation}\label{eq:kill}
+ \begin{cases}
+  (\LL+z)u(x)=r(x),& C(x)=1,\\
+  u(x)=r(x),& C(x)=0.
+ \end{cases}
+\end{equation}
+
+\begin{proposition}[Stopped chain]\label{prop:killed}
+If every state has a path of positive rates to a discordant state,
+\eqref{eq:kill} has a unique solution for every $r$. For the independent
+rows this reachability holds when $\pi C<1$.
+Let $u$ solve the system for $(z,r)=(0,C)$ and $F_z$ for
+$(z,r)=(z,1-C)$. Then
+\[
+ \E_\nu W=2\nu u,\qquad
+ \E_\nu e^{-zW}=\sum_x\nu(x)F_z(x)^2 .
+\]
+\end{proposition}
+\begin{proof}
+A positive maximum of a homogeneous solution must occur on a
+concordant state, and each outgoing positive rate forces the same
+value at the next state. A path to discordance gives a contradiction.
+Apply the argument to the negative as well. Injectivity implies
+surjectivity in finite dimension. A discordant state of positive
+$\pi$ mass can be reached by replacing the rows in turn.
+
+Reachability and finiteness give a positive lower bound, uniform
+over states, on the probability of hitting discordance within a unit
+of distance. Follow a chosen finite path of transitions in that
+interval. Thus the hitting distance has a geometric tail at integer
+distances. At a concordant state the first refresh has an exponential
+distance with rate $\lambda_x=\sum_y\jj(x,y)$ and chooses $y$ with
+probability $\jj(x,y)/\lambda_x$. Write $h$ for the one-sided
+mean or transform and take the corresponding $z,r$. The mean
+accrues one unit of reward per unit of distance before the first
+refresh, while the transform discounts the value at the next state.
+Conditioning gives
+\[
+ h(x)=\int_0^\infty e^{-(\lambda_x+z)t}
+       \left(r(x)+\sum_y\jj(x,y)h(y)\right){\rm d}t .
+\]
+Thus $(\lambda_x+z)h(x)=r(x)+\sum_y\jj(x,y)h(y)$. With the boundary
+data this is exactly \eqref{eq:kill}. The two directions
+are independent given $x$, so we average the square of the conditional
+transform.
+\end{proof}
+
+\begin{proposition}[Integrated covariance controls mean reach]\label{prop:potential}
+In the row model let $0<p=\pi C<1$. For any solution $u$ of
+\eqref{eq:kill} with $(z,r)=(0,C)$,
+\[
+ (1-p)^2\pi u\ \le\ \int_0^\infty c(d)\,{\rm d}d .
+\]
+\end{proposition}
+\begin{proof}
+For reversible rates the bilinear form
+$\cE(g,h)=\langle g,\LL h\rangle_\pi$ equals
+\[
+ \tfrac12\sum_{x,y}\pi(x)\jj(x,y)
+        (g(x)-g(y))(h(x)-h(y)).
+\]
+This follows by exchanging $x,y$ in half the sum. In particular
+$\cE$ is symmetric and nonnegative on the diagonal. By
+Lemma~\ref{lem:product}, $g=\sum_{D\ne\varnothing} f_D/|D|$ solves
+$\LL g=f$ and is the integral of $P_d f$ over the positive half-line.
+Thus $\cE(g,g)=\int_0^\infty c(d)\,{\rm d}d$. Since $u$ vanishes
+off concordance, $\cE(u,u)=\pi u$ and
+$\cE(u,g)=(1-p)\pi u$. Expand
+$\cE(g-(1-p)u,g-(1-p)u)\ge0$.
+\end{proof}
+
+\section{A neutral bound from shared parental rows}
+
+At a single pair of markers, expose the generations backward together.
+A row edge is a pair of different active rows, counted once in either
+orientation. For edge sets $E,F$ at the two markers, let $z(E,F)$ count
+pairs of edges with the same unordered endpoints. Only edges of
+one generation are compared. The rows in this section are neutral.
+
+\begin{lemma}[Paired observations]\label{lem:rows}
+For distinct uniform rows $i,j$ put
+$D_{ij}=\ind_{\{x_i=x_j\}}-q$. A pair meets with probability $q$
+and a triple meets with probability $q^2$. For two markers at distance
+$d$ the product expectation of their pair contrasts is $t^2qv$ for
+the same edge and zero otherwise. Hence two linear combinations with
+coefficient magnitudes at most one have product expectation at most
+$t^2 q z(E,F)$. The expected number of pairs of edges with matching
+unordered parental labels is at most
+\[
+ t^2 z(E,F)+2q|E|\,|F|.
+\]
+\end{lemma}
+\begin{proof}
+The collision probabilities follow by conditioning on one parent.
+Lemma~\ref{lem:product} gives independent observations across distinct
+rows. If at least one endpoint refreshes, the conditional mean of the
+second contrast given the first state and the refresh indicators is
+zero. Otherwise both retain their values, an event of probability
+$t^2$. At one marker distinct edges have zero product expectation
+because an unshared row can be averaged out. An edge paired with
+itself gives the variance $qv$. Sum over edge pairs.
+
+For a fixed orientation of a proposed match, any comparison between
+different rows has probability $q$. When both row identities match,
+the chance of both parental labels matching is
+$(t+(1-t)q)^2\le t^2+q$. At most one orientation matches the row
+identities. The union bound over orientations proves the last
+inequality, even when a parental pair happens to coincide.
+\end{proof}
+
+\begin{lemma}[Discordance increments]\label{lem:changes}
+The discordance probability from a distinct triple in $S_5$ is $2/3$.
+From a distinct pair with $l$ internal generations remaining it is
+$(2/3)v^l$. In particular,
+\[
+ p=1-\tfrac23 v^L .
+\]
+Upon exposing a generation, the change in the conditional mean
+discordance, at an unresolved marker, is
+\[
+ -\tfrac23v^{l-1}D_{AB}\quad\text{in }S_4,\qquad
+ \tfrac13(D_{AC}+D_{BC}-2D_{AB})+T(V-2/3)\quad\text{in }S_5,
+\]
+where $T$ indicates a triple meeting and $V$ is the discordance vote.
+For two unresolved markers with edge overlap $z$, the product
+expectation of these increments is bounded above by $t^2qz$ in
+$S_4$ and by $t^2qz+tq^2$ in $S_5$.
+\end{lemma}
+\begin{proof}
+At the cutoff the vote has mean $2/3$. Backward induction on the
+number of available root generations preserves this probability
+by symmetry of the meeting pair and fairness of the triple resolution.
+The sister pair avoids a meeting at each ordinary step with probability
+$v$. Conditioning on terminal rows leaves this calculation unchanged
+by Lemma~\ref{lem:product}.
+
+Subtract the mean before the step from that after it. A sister meeting
+sets the conditional discordance to zero. At the root, checking no
+meeting, a single pair and a triple gives the displayed decomposition.
+The centered mark is independent of all parental observations at both
+markers. The product expectation of the two root increments is the
+product expectation of the contrast parts plus
+$(2t/9)\E[T_1 T_2]$, since the retained mark has variance $2/9$.
+Lemma~\ref{lem:rows} bounds the contrast contribution and gives
+$\E[T_1T_2]\le q^2$.
+\end{proof}
+
+\begin{theorem}[Neutral covariance]\label{thm:covariance}
+Let $d>0$, $t=e^{-d}$ and $K=t^2q/(1-t^2)$. For unresolved triples
+with $n$ generations remaining, the conditional covariance of
+discordance is bounded above by
+\[
+ A_n(z)=K(z+18)+tq+t v^n .
+\]
+For unresolved pairs in the internal population a bound is
+$D(z)=K(z+2)+A_J(3)$. Here $z$ uses the next generation's edges,
+or zero when the corresponding stage is empty. If $v^J\le q$ then
+\[
+ (1-t)c(d)\le12qt .
+\]
+\end{theorem}
+\begin{proof}
+At each marker subtract the conditional discordance mean appropriate
+to its current stage. The residual equals the increment of
+Lemma~\ref{lem:changes} plus the next residual, taken as zero on
+resolution. After exposing a generation at both markers, each next
+residual has conditional mean zero because the older rows are
+independent of the exposure by Lemma~\ref{lem:product}. Cross terms
+therefore vanish. A continuing covariance requires both markers to
+remain unresolved. This has probability at most $v$, by testing
+just one pair at one marker.
+
+At the ancestral cutoff the covariance of the shared vote is
+$2t/9\le A_0(0)$. For an induction step at the root, the overlap
+of the next active triangles on joint continuation is bounded by
+the number of matching parental edges. Each triangle has three
+edges. Lemma~\ref{lem:rows} and the increment estimate give the
+bound
+\[
+ t^2qz+tq^2+K(t^2z+18q)+v A_n(0)=A_{n+1}(z).
+\]
+At the start of the root stage the overlap is at most three.
+Thus $D(0)$ suffices with no internal generations remaining.
+With one edge per marker the induction step has bound
+\[
+ t^2qz+K(t^2z+2q)+vD(0)\le D(z).
+\]
+These identities use $K(1-t^2)=t^2q$. At entrance to the internal
+population $z\le1$. Conditional means are constant over terminal
+states of positive probability, so averaging gives the same upper
+bound $D(1)=24K+tq+t v^J$ for the unconditional covariance. Complementing
+both indicators preserves covariance. Multiply by $1-t$ and use
+$24t/(1+t)+2(1-t)\le12$ for $0\le t\le1$.
+\end{proof}
+
+\begin{theorem}[Neutral distances]\label{thm:neutral}
+If $v^J\le q$, then
+\[
+ d_\neut\le\frac{12q}{\alpha p(1-p)},\qquad
+ W_\neut\le\frac{26\log N}{(N-1)p(1-p)^2}.
+\]
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:changes} puts $p$ in $[1/3,1)$. At the unique crossing
+of Proposition~\ref{prop:profile}, $c(d)=\alpha p(1-p)$. By
+Theorem~\ref{thm:covariance}, $c(d)(e^d-1)\le12q$, which gives the
+first bound. For the integral, $c(d)\le1$ by stationarity and
+the row probabilities of Lemma~\ref{lem:product}. Add $qt c(d)\le qt$
+to the covariance estimate. This gives an integrable bound
+\[
+ c(d)\le \frac{13q e^{-d}}{1-(1-q)e^{-d}},\qquad
+ \int_0^\infty \frac{13q e^{-d}}{1-(1-q)e^{-d}}\,{\rm d}d
+   =\frac{13q\log(1/q)}{1-q}.
+\]
+For instance a primitive is
+$13q\log(1-(1-q)e^{-d})/(1-q)$. For any indicator satisfying this
+covariance estimate, Propositions~\ref{prop:killed} and
+\ref{prop:potential} imply the width bound since
+$W_\neut=2\pi u/p$.
+\end{proof}
+
+\section{A hard sweep and moving entrance pairs}
+
+The central maps during the sweep constrain many possible ancestral
+paths. The paths of interest can change between markers, even when
+every one of the selected rows retains its value. We first treat a
+single marker and then control these changes on a whole interval.
+
+\begin{lemma}[Rows sufficient for capture]\label{lem:founder}
+Fix a focal map in the selected block and sets of carriers from the
+whole recent population to a singleton founder, with each carrier's
+parent in the next set backward. For any set $E$ of ordered entrance
+pairs, at most $2B|E|$ rows suffice to ensure that every member of
+every pair reaches that founder.
+\end{lemma}
+\begin{proof}
+Follow each focal path, recording the row read at each generation.
+The carrier condition puts its endpoint in the singleton. Any other
+map agreeing on the recorded rows follows the same path by induction.
+Take the union of the records for the pairs in $E$. A common-founder
+map always admits such sets by taking successive images of the
+recent population.
+\end{proof}
+
+\begin{proposition}[Marker recursion]\label{prop:marker}
+For a sequence of independent parental rows on the internal branch,
+write $P(a,i)$ for the probability that child $a$ draws parent $i$
+in a particular generation. The probability $F$ of surviving as a
+distinct pair through a list of such generations is computed by
+\[
+ F_{\varnothing}(a,b)=\ind_{\{a\ne b\}},\qquad
+ F_{P,\mathrm{rest}}(a,b)
+   =\ind_{\{a\ne b\}}\sum_{i,j}P(a,i)P(b,j)F_{\mathrm{rest}}(i,j).
+\]
+The agreement probability is $1-\tfrac23\E F(a,b)$, averaging over
+entrance labels. Ordinary generations alone give $F=v^l$ for a
+distinct pair and list length $l$.
+
+For a given selected focal map $x$, a row in the sweep at distance
+$d$ has law
+\[
+ P(a,i)=t\ind_{\{x_a=i\}}+(1-t)/N ,
+\]
+where $x_a$ denotes the row in the appropriate generation.
+If both focal paths from a given pair meet within the sweep, the
+corresponding $F$ for that block is at most $1-t^{2B}$.
+For a mixture of maps, average the marker predictions over $x$.
+\end{proposition}
+\begin{proof}
+Until a meeting the two children use independent rows. Condition on
+these choices and iterate. On survival the root has discordance
+probability $2/3$ by Lemma~\ref{lem:changes}. Each ordinary step
+preserves a distinct pair with probability $v$. By
+Lemma~\ref{lem:product}, fixing the focal block and averaging the other
+central rows gives the stated independent laws at distance $d$,
+with ordinary laws unchanged off the block. Retention of both
+recorded focal paths has probability at least $t^{2B}$ by the
+row argument of Lemma~\ref{lem:founder}. This suffices even when
+the two paths have already met before the end of the block.
+Averaging over the block law gives the last assertion.
+\end{proof}
+
+\begin{theorem}[Swept threshold]\label{thm:threshold}
+For every joint law with a common founder,
+\[
+ G_\swept(d)\ge1-\frac{1-e^{-2Bd}}{v^B}
+ \quad(d\ge0),\qquad
+ d_\swept\ge\frac{(1-\alpha)v^B}{2B}.
+\]
+\end{theorem}
+\begin{proof}
+Conditional on no meeting in the $U$ recent ordinary steps,
+let $\overline F(d)$ be the probability of no meeting in the
+sweep. This averages over the resulting distinct entrance pair and
+the sweep maps. The entrance law is independent of those maps.
+Proposition~\ref{prop:marker} and Lemma~\ref{lem:changes} give
+\begin{equation}\label{eq:failure}
+ \Prb_{\nu_\swept}\{Y(d)=0\}=\tfrac23 v^{L-B}\overline F(d),
+ \qquad G_\swept(d)=1-\overline F(d)/v^B .
+\end{equation}
+Lemma~\ref{lem:founder} applies to every entrance pair. Hence
+$\overline F(d)\le1-t^{2B}$, including $\overline F(0)=0$.
+Proposition~\ref{prop:profile} gives a first crossing.
+At any crossing $(1-\alpha)v^B\le1-e^{-2Bd}\le2Bd$.
+\end{proof}
+
+For the width, retain the dependence between markers. Conditional
+on the central state $x$, put a grid at $0,\delta,\ldots,n\delta=d$.
+Write $Q_n(x)$ for the probability of concordance everywhere on
+this grid. Let $E$ be the random set of ordered pairs reaching the
+sweep window at these positions. A pair already merged can be
+recorded with equal entries.
+
+\begin{lemma}[Agreement on a grid]\label{lem:grid}
+If the selected block of $x$ has a common founder, then
+\[
+ \E_x |E|\le1+2Hd,\qquad
+ Q_n(x)\ge\exp\{-2Bd(1+2Hd)\}.
+\]
+\end{lemma}
+\begin{proof}
+Given the state at a grid point, at most $2H$ rows carry the two
+sister paths from the tips to the recent end of the window.
+The chance of a change in the entrance pair at the next point
+is at most $2H(1-e^{-\delta})\le2H\delta$. The set of visited
+values has size at most one plus the number of changes. Summing
+these probability bounds proves the first inequality, including
+for a nonuniform grid with the corresponding step sizes.
+
+The rows used to determine $E$ are disjoint from the sweep rows.
+By Lemma~\ref{lem:product}, conditional on $x$ their transitions
+are independent of the sweep rows at every step. For a realized
+$E$ take the rows in Lemma~\ref{lem:founder}. The probability of
+retaining those rows through every step is at least
+$e^{-2Bd|E|}$. This event suffices for concordance on the grid.
+Average and use convexity of $s\mapsto e^{-2Bds}$.
+\end{proof}
+
+\begin{theorem}[Swept tract]\label{thm:swept}
+For any solution of \eqref{eq:kill} with $(z,r)=(0,C)$, at any
+central state $x$ satisfying the founder condition and any $d>0$,
+\[
+ u(x)\ge d\,e^{-2Bd(1+2Hd)} .
+\]
+In particular,
+\[
+ W_\swept\ge \frac{e^{-1}}{B+\sqrt{HB}} .
+\]
+\end{theorem}
+\begin{proof}
+A negative minimum of $u$ would occur at a concordant state with
+$\LL u\le0$, impossible since $\LL u=1$ there.
+Lemma~\ref{lem:product} gives
+$\left.\frac{{\rm d}}{{\rm d}\delta}P_\delta u\right|_{\delta=0}
+=-\LL u$ by differentiation of a finite sum.
+For any $0<c_0<1$, all sufficiently small positive $\delta$
+therefore satisfy
+\[
+ u(y)\ge c_0\delta+P_\delta u(y)
+\]
+simultaneously at every concordant state $y$, by finiteness.
+With $Q_0=C$ and $Q_{j+1}=C P_\delta Q_j$, induction gives
+$c_0j\delta Q_j\le u$. Indeed, $Q_{j+1}\le1$ bounds the added
+term $c_0\delta Q_{j+1}$, and the induction hypothesis bounds
+$c_0 j\delta Q_{j+1}$ by $P_\delta u$ on concordance. Off
+concordance the left side vanishes. Take $\delta=d/n$ sufficiently
+small and use Lemma~\ref{lem:grid}. Let $c_0$ increase to one.
+This argument allows discordant gaps shorter than a grid step.
+
+For $d=1/(2(B+\sqrt{HB}))$ one has $2Bd(1+2Hd)\le1$.
+Average over the sweep law and add the reaches in both directions.
+\end{proof}
+
+\section{Comparison of focal laws}
+
+\begin{theorem}[Ancestral sweep comparison]\label{thm:comparison}
+Let $N\ge2$, $1\le B\le L$, $L,H\le MN$ and $v^J\le q$.
+Put $R=e^{-2M}$. Both first crossings exist and both mean
+widths are positive and finite. For the same chromosome parameters,
+\[
+ \frac{d_\neut}{d_\swept}
+ \le \frac{108}{\alpha(1-\alpha)R^2}\frac{B}{N},
+ \qquad
+ \frac{W_\neut}{W_\swept}
+ \le \frac{702}{e^{-1}R^2}
+      \sqrt{\frac{MB(\log N)^2}{N}} .
+\]
+For fixed $M,\alpha$, both ratios vanish as $N\to\infty$
+if $B(\log N)^2/N\to0$. In particular $B=O(\log N)$ suffices.
+The root condition holds for $J\ge N\log N$.
+\end{theorem}
+\begin{proof}
+The bounds $-2/N\le\log v\le-1/N$ follow from
+$1-1/v\le\log v\le v-1$ and $N\ge2$. These imply the cutoff
+claim and $v^B,v^L\ge R$. Lemma~\ref{lem:changes} gives
+$p\ge1/3$ and $1-p\ge2R/3$. By Theorem~\ref{thm:neutral},
+using $N-1\ge N/2$,
+\[
+ d_\neut\le\frac{54}{\alpha NR},\qquad
+ W_\neut\le\frac{351\log N}{NR^2}.
+\]
+At a concordant state with positive neutral probability, the
+nonnegative mean reach is strictly positive. Indeed zero would imply
+$\LL u\le0$ there, by the nonnegative row refresh rates of
+Lemma~\ref{lem:product}. Divide by the bounds of
+Theorems~\ref{thm:threshold} and \ref{thm:swept}, using
+$B+\sqrt{HB}\le2\sqrt{MNB}$. For the limit, $\log N\ge1$ eventually,
+and $(\log N)^3/N\to0$.
+\end{proof}
+
+\begin{theorem}[Unlimited ancestral depth]\label{thm:limit}
+The comparison and the neutral threshold and width bounds hold when
+ancestry continues in $S_5$ until the first meeting. For fixed
+population and branch parameters the neutral covariance functions
+converge uniformly as $J\to\infty$. The neutral threshold remains
+unique. The mean reaches under both focal laws converge to their
+untruncated values.
+
+More generally the covariance conclusion uses a uniform error
+$2v^J$ for continuous functions $c_J$ with the correct variance
+at zero, exponential contraction and the eventual neutral covariance
+bound. For a one-sided reach it suffices that the measurable tails
+$T_J,S$ at finite and unlimited depth satisfy
+\[
+ |T_J(d)-S(d)|\le r_d^J,\qquad
+ T_J(d)\le(1-\zeta)^{\lfloor d\rfloor}
+\]
+for $d>0$, some $0\le r_d<1$ and a fixed $0<\zeta\le1$.
+\end{theorem}
+\begin{proof}
+Couple all cutoffs by using the same infinite sequence of independent
+root generations. At one position the chance of no resolution in
+$J$ root steps is at most $v^J$, since each unresolved step has
+at least probability $q$ of a sister meeting. At a pair of positions
+the indicators therefore agree with their untruncated counterparts
+except on a set of probability at most $2v^J$. Each marginal has
+the same mean for every cutoff and in the limit. Thus the neutral
+covariances $c_J$ satisfy $|c_J(d)-c(d)|\le2v^J$ uniformly.
+The swept marker profile is independent of $J$ by
+\eqref{eq:failure}.
+
+Extend the covariances evenly to the real line.
+Proposition~\ref{prop:profile} gives continuity and, since every
+nonconstant term has rate at least one,
+$c_J(b)\le e^{a-b}c_J(a)$ for $0\le a\le b$. Pass these properties
+to the uniform limit. As $c(0)=p(1-p)$ this gives existence and
+uniqueness of a crossing at any prescribed positive fraction.
+The inequality $(1-e^{-d})c_J(d)\le12qe^{-d}$ for all sufficiently
+large $J$ passes to that limit. This gives the same threshold bound.
+
+For a whole interval $[-d,d]$ use a stronger event. In every root
+generation allocate $2N$ parental rows, including unused rows for
+the extra label space. The probability that all these rows choose
+a particular common parent at zero and none refresh in either
+direction on the interval is
+\[
+ \varepsilon_d=N^{-2N}\exp(-4Nd)>0 .
+\]
+This event resolves all remaining triples throughout the interval.
+It is independent across root generations. Thus on each bounded
+interval the coupled topology paths stabilize almost surely, with
+a finite number of jumps. Taking the intersection over integral
+$d$ defines the untruncated path. For each direction the tail
+probabilities $T_J(d)=\Prb\{R_\pm>d\}$ and $S(d)$ in the limit
+satisfy $|T_J(d)-S(d)|\le(1-\varepsilon_d)^J$ for the unconditioned
+neutral law and the sweep law.
+
+For a uniform integrable bound, fix terminal values of positive
+probability giving distinct sister labels. Require identity maps
+in $S_4$, and root choices in the first generation that join the
+outgroup to exactly one sister. These specifications of finitely
+many rows have positive ordinary mass. From every state there is a
+probability at least $\zeta>0$ that all these rows refresh to the
+required values in one unit of map distance. This lower bound is
+independent of $J\ge1$. For $J=0$, replace the first-generation
+specification by a discordant cutoff vote and reduce $\zeta$ if
+needed. At integer distances this gives
+\[
+ 0\le T_J(d)\le(1-\zeta)^{\lfloor d\rfloor}
+       \le e^\zeta e^{-\zeta d}.
+\]
+Dominated convergence of the integrals of these tails gives convergence
+of the mean reaches. To condition the neutral reaches on central
+agreement, divide the unconditioned means by $p$ at every depth,
+including the limit. Strict positivity follows from local constancy
+about zero almost surely on central agreement. The finite upper
+and lower bounds therefore pass to unlimited depth.
+\end{proof}
+
+\section{A selection regime with a sharp threshold scale}
+
+\subsection{Time to fixation}
+
+Here $X_j$ is the number of carriers $j$ generations \emph{forward}
+from one founder. The chain is absorbed on reaching $0$ or $N$.
+Write $X'$ for the next count given $X_j=k$. Fix $w>1$ and choose
+a real number $K>(w+1)/(w-1)$. Define
+\[
+ \phi(k)=\log\frac{k+1}{N-k+1},\quad
+ \delta=\log\left(\frac{2w}{w+1}\frac K{K+1}\right)>0,\quad
+ D=(\delta+\log 2)e^{2wK}.
+\]
+
+\begin{lemma}[Binomial drift]\label{lem:counts}
+At every time $\Prb\{X_j=0\}\le1/w$. For $N\ge2K$ the function
+$\psi(k)=\phi(k)+D\ind_{\{k=0\}}$ satisfies
+$\E[\psi(X')\mid k]\ge\psi(k)+\delta$ at $0<k<N$.
+\end{lemma}
+\begin{proof}
+The binomial formula gives
+\[
+ \E[w^{-X'}\mid k]
+ =\big(1+(w-1)k/N\big)^{-N}\le w^{-k},
+\]
+by concavity of $\log$ between $1$ and $w$. Iteration and
+$\ind_{\{X_j=0\}}\le w^{-X_j}$ give the first assertion.
+
+Write $p_k$ for the carrier share. The binomial mean is $Np_k$.
+By shifting the summation index up by one in the binomial sum,
+\[
+ \E\!\left[\frac{(N+1)p_k}{X'+1}\,\middle|\,k\right]
+        =1-(1-p_k)^{N+1}\le1 .
+\]
+Jensen's inequality applied to the logarithm of this ratio and
+to $\log(N-X'+1)$ gives, for $0<k<N$,
+\[
+ \E[\phi(X')\mid k]\ge
+ \log\frac{(N+1)p_k}{N(1-p_k)+1}
+ \ge\phi(k)+\log\left(\frac{2w}{w+1}\frac{k}{k+1}\right).
+\]
+For the last inequality substitute $p_k$ and clear positive
+denominators. The difference has the sign of
+$(w-1)[N(N-k+1)-2k]+(w+1)(N-k+1)$, which is positive.
+
+For $k\ge K$ the drift is at least $\delta$. For $1\le k<K$
+it is at least $-\log2$, and
+\[
+ \Prb\{X'=0\mid k\}=(1-p_k)^N
+ \ge \exp\!\left(-\frac{Nwk}{N-k}\right)\ge e^{-2wK}.
+\]
+Here $\log(1-p_k)\ge-p_k/(1-p_k)$. The added value at extinction
+therefore supplies at least $\delta+\log 2$ in the latter case.
+\end{proof}
+
+\begin{theorem}[A sufficient fixation window]\label{thm:selection}
+For $N\ge2K$ put
+\[
+ B_0=\left\lceil\frac{2(2\log(N+1)+D)}
+                         {\delta(1-1/w)}\right\rceil .
+\]
+Then $B\delta\Prb\{0<X_B<N\}\le2\log(N+1)+D$. In particular,
+for $B\ge B_0$,
+\[
+ \Prb\{X_B=N\}\ge (1-1/w)/2 .
+\]
+For fixed $w,K$ the window $B_0$ has order $\log N$.
+\end{theorem}
+\begin{proof}
+The probability of being in the interior decreases with time.
+Sum the drift bound of Lemma~\ref{lem:counts} up to time $B$,
+using zero drift at the absorbing states. Since
+$-\log(N+1)\le\psi\le\log(N+1)+D$, this proves the tail bound.
+Subtract extinction and the remaining interior probability from
+one. The order follows from the formula. For example $K=(w+2)/(w-1)$
+works, and for $N\ge2$ an upper bound for $B_0/\log N$ is
+\[
+ \frac{8+2D/\log 2}{\delta(1-1/w)}+\frac1{\log 2},
+\]
+using $\log(N+1)\le2\log N$. This choice of constants aims at
+uniform drift and can be very conservative.
+\end{proof}
+
+\subsection{Controlling the merger probability away from the center}
+
+Index the window \emph{backward} by $i=0,\ldots,B$, so its carrier
+count is $K_i=X_{B-i}$, with $K_B=1$. On fixation $K_0=N$.
+Let $g_i(a)\in\{0,1\}$ mark the type of label $a$ and $f_i(c)$
+the fraction of type $c$. Conditional on the type sets and a
+distinct entrance pair, the rows in step $i$ have probabilities
+\[
+ P_i(a,j)
+ =t\,\frac{\ind_{\{g_{i+1}(j)=g_i(a)\}}}{Nf_{i+1}(g_i(a))}
+   +\frac{1-t}{N}.
+\]
+Only compatible assignments, with a parent available for every
+child type, have positive probability. The second term includes
+the possibility of returning to the same class.
+
+Take integers $m,k\ge1$ with $B\le km$, and $R_0,u>0$.
+Call a frequency path regular if for \emph{each} class $c$,
+\begin{equation}\label{eq:regular}
+ f_i(c)\le R_0/N,\quad 0\le j\le i\le B,\quad i-j\le2m
+ \quad\Longrightarrow\quad f_j(c)\le u .
+\end{equation}
+Thus a class rare in an older generation cannot be large too soon
+afterward in forward time.
+
+\begin{lemma}[Merger bound on regular paths]\label{lem:blocks}
+Let $F$ be the failure probability for the selected steps from
+a distinct pair at fixation. For every regular path,
+\[
+ 1-F\le2k\left(t^m+(m+1)u+\frac m{R_0}\right).
+\]
+\end{lemma}
+\begin{proof}
+Fix a class $c$ and suppress it in the notation. Let $x_i$ be
+the probability of still being distinct with the first label
+in class $c$ after $i$ steps. Let $z_i$ be the probability of
+a first meeting in class $c$ by that time. Then $0\le x_i\le1$,
+$x_0=f_0$, $z_0=0$, and
+\[
+ \begin{split}
+ z_i&\le z_{i+1},\\
+ x_{i+1}+z_{i+1}&\le t x_i+(1-t)f_{i+1}+z_i,\\
+ z_{i+1}-z_i&\le1/R_0\quad\text{if }f_{i+1}>R_0/N.
+ \end{split}
+\]
+For the middle line track the first label, counting a new first
+meeting as well as continued survival. For the last line the
+second label hits any particular parent of this class with
+probability at most $1/R_0$, independently of the first draw
+while the labels are distinct. The large-class condition implies
+$R_0<N$ whenever it is used.
+
+Split the steps into blocks of length $m$, shortening the final
+one if necessary. A block with no rare parent class contributes
+at most $m/R_0$ to $z$. Otherwise take the last rare index $i$
+in the block with starting index $b$, so $b<i\le b+m$.
+Condition \eqref{eq:regular} gives $f_j\le u$ from
+$\max(0,b-m)$ through $i$. If $b>0$, iterating the middle
+inequality over the previous block gives $x_b\le t^m+u$.
+For $b=0$ use $x_0=f_0\le u$. Summing from $b$ to $i$ gives
+$z_i-z_b\le x_b+mu$. After $i$ the large-class bound applies.
+Thus each block contributes at most $t^m+(m+1)u+m/R_0$.
+Sum over blocks and both possible classes of the first meeting.
+\end{proof}
+
+\begin{lemma}[Growth from rarity]\label{lem:growth}
+Under the unconditioned count process, the expected number of
+violations of \eqref{eq:regular}, counted by class and ordered
+index pair, is at most
+\[
+ E_0=2(B+1)^2 w^{2m}\frac{R_0}{Nu}.
+\]
+\end{lemma}
+\begin{proof}
+For either class the expected fraction in the next generation
+forward is at most $w$ times the present fraction. This follows
+from the binomial mean in Lemma~\ref{lem:counts} since
+$p_k\le wk/N$ and $1-p_k\le (N-k)/N$.
+Iterating with the event $f_i(c)\le R_0/N$ held fixed gives
+\[
+ \E[\ind_{\{f_i(c)\le R_0/N\}}f_j(c)]
+       \le w^{i-j} R_0/N\qquad(j\le i).
+\]
+This uses the ordinary forward reproductive law, before conditioning
+on fixation. More precisely one can multiply each step's conditional
+expectation identity by a test function of an older count. With
+constant test function the same identities give marginal count
+law at $i$ equal to the forward law after $B-i$ steps, by induction
+from $K_B=1$. For $i-j\le2m$, divide the displayed bound by $u$
+to bound each violation probability, then sum.
+\end{proof}
+
+\begin{theorem}[Distance scale under selection]\label{thm:window}
+Assume binomial selection with $w>1$, uniform choice within each
+focal class and conditioning on fixation by $B$. If
+$\Prb\{X_B=N\}\ge\lambda>0$, then
+\[
+ v^B G_\swept(d)\le 2k e^{-md}+\eta,\qquad
+ \eta=2k\big((m+1)u+m/R_0\big)+E_0/\lambda .
+\]
+For fixed $w,K,\alpha,b,M$, suppose
+$B_0\le B\le b\log N$ and $B\le MN$.
+Choose a fixed positive integer $k\ge16b\log w$.
+For all sufficiently large $N$, every $d$ with $G_\swept(d)\ge\alpha$
+satisfies
+\[
+ d\log N \le 16\log w\ \log\!\left(\frac{4k}{\alpha e^{-2M}}\right).
+\]
+\end{theorem}
+\begin{proof}
+By \eqref{eq:failure}, $v^B G_\swept(d)\le1-\overline F(d)$.
+On a regular path use Lemma~\ref{lem:blocks} for every distinct
+entrance pair. On an irregular path bound the merger probability
+by one. Lemma~\ref{lem:growth} gives conditional probability at
+most $E_0/\lambda$ for irregularity by discarding the fixation
+indicator in the numerator before dividing. This proves the finite
+bound. It allows the entrance pair to be randomized given the path.
+
+Use $\lambda=(1-1/w)/2$ by Theorem~\ref{thm:selection}, and take
+\[
+ m=\left\lfloor\frac{\log N}{8\log w}\right\rfloor,\qquad
+ R_0=N^{1/4},\qquad u=1/R_0 .
+\]
+Eventually $m\ge\log N/(16\log w)$, so $km\ge B$. Also
+$w^{2m}\le N^{1/4}$. For $\log N\ge1$,
+\[
+ \eta\le
+ \left(2k\left(\frac{2}{8\log w}+1\right)
+      +\frac{2(b+1)^2}{\lambda}\right)
+      \frac{(\log N)^2}{N^{1/4}}\longrightarrow0.
+\]
+By the depth bound of Theorem~\ref{thm:comparison}, $v^B\ge e^{-2M}$.
+Eventually $\eta<\alpha e^{-2M}/2$, so $G_\swept(d)\ge\alpha$
+implies $\alpha e^{-2M}\le4k e^{-md}$. Take logs and use the
+lower bound on $m$.
+\end{proof}
+
+Together with the swept lower bound, this proves the stated order.
+The limit holds for a fixed fitness advantage and a deadline of the
+specified size that fits on the internal branch. The only regularity
+condition on a realized frequency path is used in the conditional
+merger estimate. The growth bound shows that the conditional probability
+of violating this condition tends to zero for the binomial law.
+The constants depend on $w$ and may diverge as $w$ decreases to one.
+
+\section{A reversal at fixed population size}
+
+Take $N=2$, $L=3$, fixed terminal labels with $h=0$ and $U=0$.
+Use at least one root generation. With three lineages choosing
+between two parents, that first generation resolves the triple.
+Compare these focal laws.
+\begin{itemize}
+ \item In the slow sweep the forward carrier counts across the
+ full internal branch are $(1,1,1,2)$. The most recent parental
+ map is constant, and the older maps are bijections.
+ \item In the fast sweep a single carrier appears one generation
+ before the recent end and fixes in that step. The two older maps
+ are ordinary.
+ \item The neutral locus is conditioned on agreement.
+\end{itemize}
+The selected histories have positive probability for every finite
+$w>1$, given their respective times of origin. They are specific
+conditionings. The slow case constrains maps that remain unconstrained
+in the fast case.
+
+\begin{proposition}[Profile reversal]\label{prop:small}
+Here $p=11/12$ and the normalized excesses are
+\[
+ \begin{split}
+ G_{\rm slow}&=1-(1-t^2)(1+t^2)^2,\\
+ G_\neut&=\big[(1+t^2)^3(1+t/32+3t^2/8+3t^3/32)-1\big]/11,\\
+ G_{\rm fast}&=t^2.
+ \end{split}
+\]
+At $\alpha=1/20$, the crossings satisfy
+\[
+ d_{\rm slow}<\log2<d_\neut<\log4<d_{\rm fast}.
+\]
+\end{proposition}
+\begin{proof}
+Let $k$ count constant internal maps. A pair survives the branch
+exactly when $k=0$. Each equality bit changes at rate one, as
+either row refreshes to the opposite binary value at rate $1/2$.
+Thus $k$ moves down at rate $k$ and up at rate $3-k$. For the
+three active root rows let $r=0$ denote a sister pair alone,
+$r=1$ an outgroup pair alone and $r=2$ a triple. Permuting the
+two surviving sisters leaves this classification unchanged.
+Let $j=1$ denote an agreeing tie resolution. Then
+\[
+ C(k,r,j)=\ind_{\{k>0\ \mathrm{or}\ r=0\
+                  \mathrm{or}\ (r=2,\ j=1)\}} .
+\]
+The root rows are binary. From a sister pair, flipping its two
+members leads to $r=1$ and flipping the outgroup leads to $r=2$.
+From a triple, flipping the outgroup gives $r=0$ and either
+other flip gives $r=1$. From an outgroup pair the possible flips
+give one of each class. Each flip has rate $1/2$. Equivalently,
+$r$ refreshes at rate two to weights $(1,2,1)/4$.
+The agreeing mark $j$ refreshes at rate one to a Bernoulli draw
+of mean $1/3$. These coordinates evolve independently.
+
+From a given $(k,r,j)$ the probability of internal survival and
+the conditional root discordance factor are respectively
+\[
+ \begin{split}
+ A_k(t)&=(1-t^2)^k(1+t^2)^{3-k}/8,\\
+ B_{rj}(t)&=\tfrac23+t^2 a_r+
+        t\,\frac{1+t^2 b_r}{4}\big(\tfrac13-j\big),\\
+ (a_0,a_1,a_2)&=(-2/3,1/3,0),\qquad (b_0,b_1,b_2)=(-1,-1,3).
+ \end{split}
+\]
+Indeed each initial equality bit retains its bias with multiplier
+$t^2$. For the root, first average the mark, then add the residual
+bias of the mark times the probability of a triple. Thus
+$1-A_k B_{rj}$ starts at $C$ for $t=1$ and, after substituting
+$t=e^{-d}$, solves the backward equation with the rates above.
+
+Before neutral conditioning, $k\sim\Bin(3,1/2)$ and the root
+coordinates have their refresh distributions independently.
+Discordance then has probability $(1/8)(2/3)=1/12$.
+For the neutral focal law weight these masses by $12C/11$.
+The slow and fast sweeps have $k=1$ and $k\sim1+\Bin(2,1/2)$
+respectively, with ordinary root coordinates. Averaging
+$1-A_k B_{rj}$ gives the three polynomials.
+
+Each polynomial goes from zero at $t=0$ to one at $t=1$.
+For $0<t\le1/2$ the slow excess is
+$t^2(t^4+t^2-1)<0$. The neutral excess increases strictly with
+$t$ and has values $2002387/92274688$ at $1/4$ and
+$19491/180224$ at $1/2$, bracketing $1/20$.
+The fast excess at $1/4$ is $1/16$. The ordering follows on
+returning to $d=-\log t$.
+\end{proof}
+
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=4.15cm,y=3.55cm,font=\small]
+ \draw[ink!25] (0,1) to (2,1) (0,0.5) to (2,0.5);
+ \draw[ink!75] (0,-0.25) to (0,1) (0,0) to (2,0);
+ \foreach \x/\lab in {0/0,0.5/0.5,1/1,1.5/1.5,2/2}
+   \node[below] at (\x,-0.22) {$\lab$};
+ \foreach \y/\lab in {0/0,0.5/0.5,1/1}
+   \node[left] at (0,\y) {$\lab$};
+ \node[below] at (1,-0.34) {Map distance $d$};
+ \node[above] at (1,1.02) {Normalized excess $G_\nu(d)$};
+ \draw[ink,densely dotted] (0,0.05) to (2,0.05) node[right] {$\alpha$};
+ \draw[deep,very thick] plot[variable=\u,domain=0:2,samples=121]
+   (\u,{exp(-2*\u)});
+ \draw[ink,thick,dashed] plot[variable=\u,domain=0:2,samples=121]
+   (\u,{((1+exp(-2*\u))^3*(1+exp(-\u)/32+3*exp(-2*\u)/8+3*exp(-3*\u)/32)-1)/11});
+ \draw[rust,very thick] plot[variable=\u,domain=0:2,samples=121]
+   (\u,{1-(1-exp(-2*\u))*(1+exp(-2*\u))^2});
+ \foreach \x/\col in {0.21399/rust,1.00882/ink,1.49787/deep}
+   \fill[\col] (\x,0.05) circle (2pt);
+ \begin{scope}[shift={(2.19,0)},x=1cm,y=1cm]
+  \node[anchor=west] at (0,3.8) {Focal law};
+  \node at (2.6,3.8) {$d_\nu$};
+  \node at (3.98,3.8) {$W_\nu/2$};
+  \draw[ink!40] (0,3.48) to (4.6,3.48);
+  \foreach \y/\lab/\col/\dist/\reach in {2.95/Slow/rust/0.214/3.248,2.18/Neutral/ink/1.009/3.634,1.41/Fast/deep/1.498/3.831} {
+    \node[anchor=west,\col] at (0,\y) {\lab};
+    \node at (2.6,\y) {$\dist$};
+    \node at (3.98,\y) {$\reach$};
+  }
+  \draw[ink!40] (0,0.93) to (4.6,0.93);
+ \end{scope}
+\end{tikzpicture}
+\caption{The exact profiles of Proposition~\ref{prop:small} at $N=2$.
+Dots mark the crossings at $\alpha=1/20$. The table gives the
+crossing distances and mean one-sided reaches to three decimal places. Negative excess means less agreement than
+at an unconditioned neutral marker.}
+\end{figure}
+
+\begin{theorem}[Width reversal]\label{thm:reversal}
+For the same histories,
+\[
+ \frac{W_{\rm slow}}2=\frac{119337371}{36744504}
+ <\frac{W_\neut}2=\frac{122399413}{33682462}
+ <\frac{W_{\rm fast}}2=\frac{140771665}{36744504}.
+\]
+\end{theorem}
+\begin{proof}
+Use the rates of Proposition~\ref{prop:small}. From every state,
+decreasing $k$ to zero and taking $r=1$ reaches discordance.
+Hence Proposition~\ref{prop:killed} gives a unique mean reach.
+The following table lists $18372252\,u(k,r,j)$, with columns
+indexed by $(r,j)$.
+\begin{center}
+\small
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$k$ & $(0,0)$ & $(0,1)$ & $(1,0)$ & $(1,1)$ & $(2,0)$ & $(2,1)$\\
+\midrule
+0&49160070&55424070&0&0&0&47856960\\
+1&66920021&70427861&54788715&57108555&55662731&67058891\\
+2&74909206&77414806&69358976&71432576&70031296&75405376\\
+3&79669309&81673789&76324771&78113251&76838179&80276899\\
+\bottomrule
+\end{tabular}
+\end{center}
+To verify the table, the entries off concordance are zero.
+For each other entry $a_{krj}$ the weighted sum of its differences
+from neighboring entries is $18372252$. Use weights $k$ and $3-k$
+for the $k$ moves, $(1/2,1,1/2)$ for the three root destinations
+and $(1+j)/3$ for changing the mark. This is \eqref{eq:kill}.
+Averaging each row over the root and then weighting by the
+corresponding law of $k$ gives the claimed fractions, with the
+factor $12/11$ for neutral conditioning because the discordant
+entries vanish.
+\end{proof}
+
+\section{Independent escape as a separate approximation}\label{sec:star}
+
+There is a simpler tract law when a star sweep can be represented
+as an independent interval of forced concordance. Let $Y(x)$ be any
+stationary neutral indicator of mean $p<1$, independent of the
+capture mechanism. For example an internode of length $\tau$
+in units of the pair coalescence time gives
+$p=1-(2/3)e^{-\tau}$ under neutral exponential waiting and exchangeable
+root resolution. For each sister lineage and each side of the marker
+use independent Poisson escape points of intensity $\Lambda>0$.
+Let $S_\pm$ be the shorter of the two distances on the respective
+side to a first escape. These are independent exponentials of rate
+$a=2\Lambda$. Set
+\[
+ I(x)=\ind_{\{-S_-<x<S_+\}},\qquad
+ Y_{\rm sw}(x)=I(x)+(1-I(x))Y(x).
+\]
+This specifies the joint spatial law outside the captured core by
+using the original neutral path there.
+
+\begin{proposition}[Profile, covariance and total gain]\label{prop:overlay}
+One has $\E Y_{\rm sw}(x)=p+(1-p)e^{-a|x|}$. The region where this
+is at least $b\in(p,1)$ has half-width
+$a^{-1}\log((1-p)/(b-p))$. With $K(x,y)=\Cov(Y(x),Y(y))$,
+\[
+ \begin{split}
+ \Cov(Y_{\rm sw}(x),Y_{\rm sw}(y))
+  ={}&\Prb\{I(x)=I(y)=0\}K(x,y)\\
+    &+(1-p)^2\Cov(I(x),I(y)).
+ \end{split}
+\]
+The expected total increase of concordant measure over the
+chromosome is $2(1-p)/a$.
+\end{proposition}
+\begin{proof}
+A side survives to distance $d$ with probability $e^{-ad}$. Conditional
+on the indicators of capture the means are $p+(1-p)I$, and the
+conditional covariance equals the neutral covariance only when both
+markers are uncovered, vanishing otherwise. Expand the covariance
+by conditioning. For $0\le x\le y$, the probability multiplying
+$K$ is $1-e^{-ax}$ and the capture covariance is $e^{-ay}(1-e^{-ax})$.
+On opposite sides the probability is
+$(1-e^{-a|x|})(1-e^{-a|y|})$ and the capture covariance is zero.
+Inverting the marginal gives the half-width. Integrating the
+nonnegative marginal gain over both sides gives the expected total.
+\end{proof}
+
+At one marker the same profile follows from instantaneous capture
+at internal time $u\in[0,\tau]$. Survival before and after the
+instantaneous event contributes $e^{-u}e^{-(\tau-u)}=e^{-\tau}$.
+Failure of capture contributes $1-e^{-a|x|}$. Multiply by $2/3$ for
+discordance in the root. This cancellation uses a sweep of zero
+duration in coalescent time. A sweep on a single terminal lineage
+does not force the sampled sisters to meet in this calculation.
+
+The profile alone cannot recover the joint law of the two reaches.
+For example, independent rate-$a$ reaches give variance $2/a^2$
+for the core width, while a common exponential reach on both sides
+gives $4/a^2$. If $\Lambda$ is random, shared by both sides and
+independent of $Y$, with conditional Poisson escape as above, the
+capture probability is $\E e^{-2\Lambda |x|}$. The dependence
+between opposite sides can then reflect the shared exposure.
+The expected core width is $\E[1/\Lambda]$, when finite, at least
+$1/\E\Lambda$ by Jensen's inequality for finite mean exposure.
+
+Assume measurable piecewise constant neutral paths with locally
+finite jumps and discordance arbitrarily far along each side almost
+surely. Write $R_0^\pm(x)$ for distance from $x$ to the first neutral
+discordance in the specified direction, counting a gap at $x$ itself.
+Use finite residual means for the expectation formulas.
+
+\begin{theorem}[Core and residual lengths]\label{thm:tract}
+The swept reaches are no shorter than the neutral reaches at zero,
+path by path, and satisfy
+\[
+ R_{\rm sw}^+=S_++R_0^+(S_+),\qquad
+ R_{\rm sw}^-=S_-+R_0^-(-S_-).
+\]
+Each marginal law is the convolution of $\Exp(a)$ with the
+corresponding stationary neutral residual law. The mean width gain
+over an \emph{unconditioned} neutral marker is $2/a$. The Laplace
+transform of the core width alone is $(a/(a+z))^2$, $z\ge0$.
+\end{theorem}
+\begin{proof}
+On the right with boundary $s$, the set of swept gaps is
+$\{s+t:t\ge0,\ Y(s+t)=0\}$, a subset of the original gaps on that
+side. Taking infima gives the formula and order. Reflect for the
+left. Conditional on a boundary, independence and stationarity give
+the same distribution for the shifted residual as at zero.
+Consequently each one-sided transform factors and the mean adds
+$\E S_\pm=1/a$. In integral form the mean identity averages
+$s+R_0^+(s)$ first over neutral realizations, giving $s+\mu$ for
+constant mean $\mu$, then over $s$. For finite weights
+$\sum_i b_i=\sum_j c_j=1$ the same calculation gives
+$\sum_{i,j}b_i c_j(s_i+r_{ij})=\sum_i b_i s_i+\mu$
+when $\sum_j c_j r_{ij}=\mu$ for every $i$.
+The core transform follows by integrating
+$a^2e^{-(a+z)(x+y)}$ over the positive quadrant.
+\end{proof}
+
+Both residuals use one neutral path and need not be independent.
+The pathwise order persists under conditioning on $Y(0)=1$,
+but the unconditional mean gain need not apply.
+
+\begin{theorem}[Markov residuals]\label{thm:markov}
+Suppose $Y$ is a stationary two-state Markov chain in map distance
+with rates $\beta>0$ from concordance to discordance and $\delta>0$
+in reverse. Let $\gamma=\beta+\delta$ and $p=\delta/\gamma$.
+Conditional on $Y(0)=i$, each swept reach has Laplace transform
+\[
+ f_i(z)=\frac{a}{a+z}\left(1-\frac{zp}{\beta+z}\right)
+       -\frac{z}{\beta+z}\frac{a(i-p)}{a+z+\gamma},\qquad z\ge0.
+\]
+The swept width has conditional transform $f_i(z)^2$.
+Given $Y(0)=1$, the mean width gain over the neutral width is
+$2\gamma/(a(a+\gamma))$.
+\end{theorem}
+\begin{proof}
+At a boundary $s$ the chance of concordance is
+$b_i(s)=p+(i-p)e^{-\gamma s}$ by the two-state transition equation.
+In that state the extension is exponential of rate $\beta$,
+and otherwise zero. By Theorem~\ref{thm:tract} the required integral is
+\[
+ \int_0^\infty ae^{-(a+z)s}
+       \left(1-\frac{z}{\beta+z}b_i(s)\right)\,{\rm d}s=f_i(z).
+\]
+The stationary chain is reversible since $p\beta=(1-p)\delta$.
+Given its central state the two directions are independent with
+identical laws, and the independent capture distances preserve this
+property. Integrating the product therefore gives the square.
+The one-sided mean is
+\[
+ \frac1a+\frac{p+(i-p)a/(a+\gamma)}{\beta}.
+\]
+Take $i=1$, subtract $1/\beta$ and double, using
+$(1-p)\gamma=\beta$.
+\end{proof}
+
+\section{Interpretation and scope}
+
+The internal branch gives the sampled sisters an opportunity to
+share a selected founder before the outgroup joins. The single-marker
+calculation measures how long the resulting bias persists. The
+grid calculation accounts for changes of the actual ancestors
+entering the sweep and controls the length before the first gap.
+Independent capture gives a tract that can only grow on each
+coupled sample path. The finite population calculation allows a
+slow history to reduce either length because older parental maps
+can keep the lineages apart.
+
+The comparisons concern completed hard sweeps in the stated
+inheritance model. Arbitrary demography, multiple founders, diploid
+meiotic crossover rules and inference of topology from sequence
+data would require additional hypotheses. The estimates are forward predictions. Inverting
+a single observed tract to infer selection or translating a
+window average into a run length is a separate statistical problem.
+
+\paragraph{Formal scope.}
+The Lean development treats the finite row kernels, first-refresh
+equations, covariance estimates, grid bounds, selection recursions
+and limits, the finite reversal and the independent capture
+identities. At unlimited depth the analytic transfer uses uniform
+covariance approximation, compact coupling bounds and geometric
+survival estimates. The stochastic construction from Poisson
+clocks, its interpretation as inheritance, the couplings supplying
+those estimates, and the reduction to the small population states
+are given in the paper. The formal marker upper bound uses the
+conditional failure recursion in \eqref{eq:failure}. Exact arithmetic
+checks include a separate enumeration of parental maps.
+Slatkin and Pollack posed the ancestral sweep question.
+
+\begin{thebibliography}{9}
+\bibitem{sp} M.~Slatkin and J.~L.~Pollack. The concordance of gene trees and species trees at two linked loci.
+\emph{Genetics} 172(3), 1979--1984, 2006. \url{https://doi.org/10.1534/genetics.105.049593}.
+\bibitem{dutheil} J.~Y.~Dutheil, K.~Munch, K.~Nam, T.~Mailund, and M.~H.~Schierup.
+Strong selective sweeps on the X chromosome in the human--chimpanzee ancestor explain its low divergence.
+\emph{PLoS Genetics} 11(8), e1005451, 2015. \url{https://doi.org/10.1371/journal.pgen.1005451}.
+\bibitem{munch} K.~Munch, K.~Nam, M.~H.~Schierup, and T.~Mailund. Selective sweeps across twenty millions years of primate evolution.
+\emph{Molecular Biology and Evolution} 33(12), 3065--3074, 2016. \url{https://doi.org/10.1093/molbev/msw199}.
+\bibitem{nielsen} R.~Nielsen et al. Genomic scans for selective sweeps using SNP data.
+\emph{Genome Research} 15(11), 1566--1575, 2005. \url{https://doi.org/10.1101/gr.4252305}.
+\bibitem{sd} J.~Schweinsberg and R.~Durrett. Random partitions approximating the coalescence of lineages during a selective sweep.
+\emph{Annals of Applied Probability} 15(3), 1591--1651, 2005. \url{https://doi.org/10.1214/105051605000000430}.
+\bibitem{mcvean} G.~McVean. The structure of linkage disequilibrium around a selective sweep.
+\emph{Genetics} 175(3), 1395--1406, 2007. \url{https://doi.org/10.1534/genetics.106.062828}.
+\end{thebibliography}
+\end{document}

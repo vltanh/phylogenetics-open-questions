@@ -1,4 +1,8 @@
-import MdcKernel.Trees
+module
+
+public import MdcKernel.Trees
+
+@[expose] public section
 
 namespace MdcKernel
 variable {α ι : Type*} [DecidableEq α] [Fintype ι]
@@ -18,7 +22,7 @@ variable {α ι : Type*} [DecidableEq α] [Fintype ι]
   · exact Finset.mem_union_left _ hc
   · have hex : ∃ i, a ∉ clades (g i) := by
       by_contra h
-      push_neg at h
+      push Not at h
       exact hc ((mem_common g i₀ a).mpr h)
     obtain ⟨i, hi⟩ := hex
     exact Finset.mem_union_right _ (Finset.mem_biUnion.mpr
@@ -68,7 +72,7 @@ variable {α ι : Type*} [DecidableEq α] [Fintype ι]
   classical
   have hex : ∃ i, dc (g i) s = 0 := by
     by_contra h
-    push_neg at h
+    push Not at h
     have hb : Fintype.card ι ≤ total g s := by
       calc
         Fintype.card ι = ∑ _i : ι, 1 := by simp
@@ -122,7 +126,7 @@ variable {α ι : Type*} [DecidableEq α] [Fintype ι]
     (d : J → ℕ) (hd : ∀ j, 3 ≤ d j) (j : J) :
     d j ≤ (∑ a, (d a - 2)) + 2 := by
   have hsum : d j - 2 ≤ ∑ a, (d a - 2) :=
-    Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ j)
+    Finset.single_le_sum (f := fun i => d i - 2) (fun _ _ => Nat.zero_le _) (Finset.mem_univ j)
   have h := hd j
   omega
 

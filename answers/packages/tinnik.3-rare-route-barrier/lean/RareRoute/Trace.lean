@@ -1,4 +1,8 @@
-import RareRoute.Graph
+module
+
+public import RareRoute.Graph
+
+@[expose] public section
 
 /-! Backward ancestry follows the actual retained incoming hybrid arcs. -/
 namespace RareRoute.Graph
@@ -24,7 +28,7 @@ theorem prefixExit_succ (bits : Fin (k+1) → Bool) (n : ℕ) (h : n+1 ≤ k) :
     | .hybrid _ => prefixExit bits n (by omega)
     | _ => n+2) = _
   rw [selectedParentArc_succ]
-  cases hb : bits i.succ <;> simp [hb, Arc.src, CoreArc.src]
+  cases bits i.succ <;> simp
 
 theorem prefixExit_bound (bits : Fin (k+1) → Bool) (n : ℕ) (h : n ≤ k) :
     prefixExit bits n h ≤ n+1 := by

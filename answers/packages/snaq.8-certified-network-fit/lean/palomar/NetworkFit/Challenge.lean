@@ -1,159 +1,12 @@
-import Mathlib
+module
 
--- Independent definitions: no project proof import.
-noncomputable section
+public import NetworkFit.GridDefs
 
-namespace NetworkFit
-
-open scoped BigOperators
-
-structure Law (Ω : Type) [Fintype Ω] where
-  mass : Ω → ℝ
-  nonneg : ∀ x, 0 ≤ mass x
-  total : ∑ x, mass x = 1
-
-def mean {Ω : Type} [Fintype Ω] (μ : Law Ω) (f : Ω → ℝ) : ℝ :=
-  ∑ x, μ.mass x * f x
-
-noncomputable def eventMass {Ω : Type} [Fintype Ω] (μ : Law Ω)
-    (A : Ω → Prop) : ℝ := by
-  classical
-  exact ∑ x, if A x then μ.mass x else 0
-
-noncomputable def marginal {Ω Y : Type} [Fintype Ω] [DecidableEq Y]
-    (μ : Law Ω) (g : Ω → Y) (y : Y) : ℝ :=
-  ∑ x, if g x = y then μ.mass x else 0
-
-def evidence {Ω Q : Type} [Fintype Q] (Y : Q → Type)
-    (g : (q : Q) → Ω → Y q) (w : Q → ℝ)
-    (a p : (q : Q) → Y q → ℝ) (x : Ω) : ℝ :=
-  ∑ q, w q * (a q (g q x) / p q (g q x))
-
-noncomputable def profile {Ω Θ : Type} (H : Set Θ)
-    (E : Θ → Ω → ℝ) (x : Ω) : ℝ :=
-  sInf ((fun θ => E θ x) '' H)
-
-/-- A rejection lower bound must be below every null score, not above a fitted score. -/
-def LowerCertificate {Ω Θ : Type} (H : Set Θ)
-    (E : Θ → Ω → ℝ) (C : Ω → ℝ) : Prop :=
-  (∀ x, 0 ≤ C x) ∧ ∀ θ ∈ H, ∀ x, C x ≤ E θ x
-
-/-- No nonrejected model of size at most h0 was found by exhaustive nested testing. -/
-def Overstates {Ω : Type} (C : ℕ → Ω → ℝ) (threshold : ℝ)
-    (h0 : ℕ) (x : Ω) : Prop :=
-  ∀ h ≤ h0, threshold ≤ C h x
-
-/-- Fixed-length words represented recursively, avoiding any infinite probability space. -/
-def Word (A : Type) : ℕ → Type
-  | 0 => Unit
-  | n + 1 => A × Word A n
-
-instance wordFintype (A : Type) [Fintype A] : (n : ℕ) → Fintype (Word A n)
-  | 0 => inferInstanceAs (Fintype Unit)
-  | n + 1 => by
-      letI := wordFintype A n
-      exact inferInstanceAs (Fintype (A × Word A n))
-
-instance wordDecidableEq (A : Type) [DecidableEq A] : (n : ℕ) → DecidableEq (Word A n)
-  | 0 => inferInstanceAs (DecidableEq Unit)
-  | n + 1 => by
-      letI := wordDecidableEq A n
-      exact inferInstanceAs (DecidableEq (A × Word A n))
-
-def iid {A : Type} (p : A → ℝ) : (n : ℕ) → Word A n → ℝ
-  | 0, _ => 1
-  | n + 1, x => p x.1 * iid p n x.2
-
-def mapWord {A B : Type} (g : A → B) : (n : ℕ) → Word A n → Word B n
-  | 0, _ => ()
-  | n + 1, x => (g x.1, mapWord g n x.2)
-
-abbrev Counts := ℕ × ℕ × ℕ
-
-def countTotal (c : Counts) : ℕ := c.1 + c.2.1 + c.2.2
-
-def increment (c : Counts) (j : Fin 3) : Counts :=
-  if j = 0 then (c.1 + 1, c.2.1, c.2.2)
-  else if j = 1 then (c.1, c.2.1 + 1, c.2.2)
-  else (c.1, c.2.1, c.2.2 + 1)
-
-def predictive (c : Counts) (j : Fin 3) : ℝ :=
-  (if j = 0 then (c.1 : ℝ) + 1
-   else if j = 1 then (c.2.1 : ℝ) + 1
-   else (c.2.2 : ℝ) + 1) / ((countTotal c : ℝ) + 3)
-
-def polya (c : Counts) : (n : ℕ) → Word (Fin 3) n → ℝ
-  | 0, _ => 1
-  | n + 1, x => predictive c x.1 * polya (increment c x.1) n x.2
-
-def finalCounts (c : Counts) : (n : ℕ) → Word (Fin 3) n → Counts
-  | 0, _ => c
-  | n + 1, x => finalCounts (increment c x.1) n x.2
-
-def dirichletMass (c : Counts) : ℝ :=
-  2 * (c.1.factorial : ℝ) * (c.2.1.factorial : ℝ) * (c.2.2.factorial : ℝ) /
-    ((countTotal c + 2).factorial : ℝ)
-
-def rayLikelihood (k l : ℕ) (s : ℝ) : ℝ :=
-  s ^ k * ((1 - s) / 2) ^ l
-
-def rayFit (k l : ℕ) : ℝ :=
-  max (1 / 3 : ℝ) ((k : ℝ) / ((k : ℝ) + (l : ℝ)))
-
-def rayEnvelope (k l : ℕ) : ℝ := rayLikelihood k l (rayFit k l)
-
-def quartetLikelihood (c : Counts) (p : Fin 3 → ℝ) : ℝ :=
-  p 0 ^ c.1 * p 1 ^ c.2.1 * p 2 ^ c.2.2
-
-def treeRay (j : Fin 3) (s : ℝ) (i : Fin 3) : ℝ :=
-  if i = j then s else (1 - s) / 2
-
-def treeEnvelope (c : Counts) : ℝ :=
-  max (rayEnvelope c.1 (c.2.1 + c.2.2))
-    (max (rayEnvelope c.2.1 (c.1 + c.2.2))
-      (rayEnvelope c.2.2 (c.1 + c.2.1)))
-
-def productFailure (r : ℝ) : ℝ := 1 / r
-
-/-- The first category is the nondisplayed quartet of a prescribed four-cycle. -/
-def CycleWedge (p : Fin 3 → ℝ) : Prop :=
-  (∀ i, 0 ≤ p i) ∧ p 0 + p 1 + p 2 = 1 ∧ p 0 ≤ p 1 ∧ p 0 ≤ p 2
-
-def CycleInterior (p : Fin 3 → ℝ) : Prop :=
-  0 < p 0 ∧ p 0 < p 1 ∧ p 0 < p 2 ∧ p 0 + p 1 + p 2 = 1
-
-def StochasticCycle (g x y : ℝ) : Prop :=
-  0 < g ∧ g < 1 ∧ 0 < x ∧ x < 1 ∧ 0 < y ∧ y < 1
-
-/-- Published four-cycle CF map, written using its two positive contrasts. -/
-def cycleCF (g x y : ℝ) : Fin 3 → ℝ :=
-  let a := (1-g)*(1-x)
-  let b := g*(1-y)
-  let q := (1-a-b)/3
-  ![q, q+a, q+b]
-
-/-- Counts are ordered with b ≤ c only for the formula; category 0 stays fixed. -/
-def cycleFit (a b c : ℕ) : Fin 3 → ℝ :=
-  let n : ℝ := (a : ℝ)+(b : ℝ)+(c : ℝ)
-  if a+b+c=0 then ![1/3, 1/3, 1/3]
-  else if a ≤ b then ![(a : ℝ)/n, (b : ℝ)/n, (c : ℝ)/n]
-  else if a+b ≤ 2*c then
-    ![((a : ℝ)+(b : ℝ))/(2*n), ((a : ℝ)+(b : ℝ))/(2*n), (c : ℝ)/n]
-  else ![1/3, 1/3, 1/3]
-
-def cycleEnvelope (a b c : ℕ) : ℝ :=
-  quartetLikelihood (a,b,c) (cycleFit a b c)
-
-def cyclePerturb (p : Fin 3 → ℝ) (t : ℝ) : Fin 3 → ℝ :=
-  fun i => (1-t)*p i + t*(![(1/6 : ℝ), 5/12, 5/12] i)
-
-end NetworkFit
-
-end
+public section
 
 namespace NetworkFitChallenge
 
-open NetworkFit
+open NetworkFit WholeGeneML
 open scoped BigOperators
 
 /-- Proposition 2.1: nonnegative marginal evidence. -/
@@ -397,6 +250,55 @@ theorem mixture_dominated {I : Type} [Fintype I]
     (v : I → ℝ) (hv : ∀ i, 0 ≤ v i) (hv1 : ∑ i, v i = 1)
     (L : I → ℝ) (U : ℝ) (hL : ∀ i, L i ≤ U) :
     (∑ i, v i * L i) ≤ U := by
+  sorry
+
+/-- lem:gridrows, One grid point per topology retains the quantitative lower bound on all word probabilities. -/
+theorem grid_rows {P I Q : Type} {Y : Q → Type} (T : Table P I Q Y)
+    (i : I) (x : P → ℝ) (hx : cube x)
+    (hv : ∀ q y, (T.candidate i q y).validAt x) (k : ℕ) :
+    ∃ j : P → Fin (k+1), ∀ q y (d : ℕ), (T.candidate i q y).budget ≤ d →
+      fraction k ^ d * T.mass (i, x) q y ≤ T.mass (i, point k j) q y := by
+  sorry
+
+/-- thm:grid, For a finite network family and finite coordinates the grid minimum is attained. -/
+theorem grid_minimum {P I Q Ω : Type} {Y : Q → Type}
+    [Fintype P] [Fintype I] [Nonempty I] [Fintype Q]
+    (F : Fit P I Q Ω Y) (k : ℕ) (data : Ω) :
+    ∃ (i : I) (j : P → Fin (k+1)), F.grid k data = F.value (i, point k j) data ∧
+      ∀ a b, F.grid k data ≤ F.value (a, point k b) data := by
+  sorry
+
+/-- thm:grid, Discounting the fitted grid score gives a lower certificate against the entire continuous family. -/
+theorem grid_certificate {P I Q Ω : Type} {Y : Q → Type}
+    [Nonempty I] [Fintype Q] (F : Fit P I Q Ω Y)
+    (D : Ω → ℕ) (hD : F.bounded D) (k : ℕ) :
+    LowerCertificate F.null F.value (F.lower D k) := by
+  sorry
+
+/-- thm:grid, The discounted and ordinary grid minima bracket the continuous profile. -/
+theorem grid_bracket {P I Q Ω : Type} {Y : Q → Type}
+    [Fintype P] [Fintype I] [Nonempty I] [Fintype Q]
+    (F : Fit P I Q Ω Y) (D : Ω → ℕ) (hD : F.bounded D) (k : ℕ) (d : Ω) :
+    F.lower D k d ≤ F.target d ∧ F.target d ≤ F.grid k d := by
+  sorry
+
+/-- thm:grid, The lower bound controls type I error for any choice of precision based on the fixed data. -/
+theorem grid_validity {P I Q Ω : Type} {Y : Q → Type}
+    [Nonempty I] [Fintype Q] [Fintype Ω] [∀ q, Fintype (Y q)] [∀ q, DecidableEq (Y q)]
+    (F : Fit P I Q Ω Y) (D : Ω → ℕ) (hD : F.bounded D) (steps : Ω → ℕ)
+    (μ : Law Ω) (t : I × (P → ℝ)) (ht : t ∈ F.null)
+    (hw : ∑ q, F.weight q = 1) (ha : ∀ q, ∑ y, F.predict q y = 1)
+    (hp : ∀ q y, marginal μ (F.observe q) y = F.table.mass t q y)
+    (α : ℝ) (hα : 0 < α) :
+    eventMass μ (fun d => 1 / α ≤ F.lower D (steps d) d) ≤ α := by
+  sorry
+
+/-- thm:converge, Both grid endpoints tend to the full profile for each fixed observation. -/
+theorem grid_convergence {P I Q Ω : Type} {Y : Q → Type}
+    [Fintype P] [Fintype I] [Nonempty I] [Fintype Q]
+    (F : Fit P I Q Ω Y) (D : Ω → ℕ) (hD : F.bounded D) (d : Ω) :
+    Filter.Tendsto (fun k => F.lower D k d) Filter.atTop (nhds (F.target d)) ∧
+    Filter.Tendsto (fun k => F.grid k d) Filter.atTop (nhds (F.target d)) := by
   sorry
 
 end NetworkFitChallenge

@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
 """Independent exhaustive audit using literal unordered rooted trees.
 
-No Lean program, cluster predicate, or assumed pair-LCA inequality is evaluated.
-Trees are generated recursively from set partitions; a triplet is evaluated by
-walking the child pointers. All graph instances on the selected vertex sets are
-then compared with independently enumerated colorings.
+Generate trees recursively from set partitions, evaluate triplets by child
+paths and compare attainable scores with exhaustive graph colorings.
 """
 
 from __future__ import annotations
@@ -91,7 +89,6 @@ def run(max_vertices=4):
     counts = Counter()
     for n in range(2, max_vertices + 1):
         edge_list = tuple(combinations(range(n), 2))
-        # Through four internal nodes, including the first k>2 cut case.
         for q in range(2, min(n+1, 4)+1):
             feature_set = set()
             for tree in trees(tuple(range(2*n)), q):
@@ -147,4 +144,5 @@ if __name__ == '__main__':
     text = json.dumps(result, indent=2) + '\n'
     print(text, end='')
     if args.report:
-        args.report.write_text(text)
+        with args.report.open('x') as report:
+            report.write(text)

@@ -1,7 +1,10 @@
-import Mathlib
+module
 
-/-! Literal rooted binary trees, extra-lineage scores, and consensus factors.
-No complexity result is built into these definitions. -/
+public import Mathlib
+
+@[expose] public section
+
+/-! Literal rooted binary trees, extra-lineage scores and consensus factors. -/
 namespace MdcKernel
 
 -- BEGIN SHARED DEFINITIONS
@@ -34,13 +37,13 @@ def lineages : Tree α → Finset α → ℕ
 /-- Extra lineages on a species-tree cluster. -/
 def extra (g : Tree α) (a : Finset α) : ℕ := lineages g a - 1
 
-/-- For complete inputs the singleton and root summands are zero. -/
+/-- For single-copy inputs on the same labels the singleton and root terms vanish. -/
 def dc (g s : Tree α) : ℕ := ∑ a ∈ clades s, extra g a
 
 def total {ι : Type*} [Fintype ι] (g : ι → Tree α) (s : Tree α) : ℕ :=
   ∑ i, dc (g i) s
 
-/-- The all-clade strict consensus; `i₀` supplies a finite carrier. -/
+/-- The all-clade strict consensus. The index `i₀` supplies a finite carrier. -/
 def common {ι : Type*} [Fintype ι] (g : ι → Tree α) (i₀ : ι) :
     Finset (Finset α) :=
   (clades (g i₀)).filter (fun a => ∀ i, a ∈ clades (g i))
@@ -56,7 +59,7 @@ def subst {β : Type*} (t : Tree β) (f : β → Tree α) : Tree α :=
   | .node l r => .node (subst l f) (subst r f)
 
 /-- A finite optimization problem over local resolutions. Scores below are
-literal extra-lineage scores; the candidate sets are explicitly supplied. -/
+literal extra-lineage scores. The candidate sets are explicitly supplied. -/
 def LocalMinimum {ι : Type*} [Fintype ι] (g : ι → Tree α)
     (candidates : Finset (Tree α)) (s : Tree α) : Prop :=
   s ∈ candidates ∧ ∀ t ∈ candidates, total g s ≤ total g t

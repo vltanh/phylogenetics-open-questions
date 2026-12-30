@@ -1,4 +1,21 @@
-import Mathlib
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Algebra.MvPolynomial.Eval
+public import Mathlib.LinearAlgebra.Lagrange
+public import Mathlib.Data.Fintype.Perm
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.GCongr
+
+set_option autoImplicit false
+
+@[expose] public section
 
 open scoped BigOperators
 

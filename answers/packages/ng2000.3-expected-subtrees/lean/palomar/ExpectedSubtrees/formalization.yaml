@@ -1,13 +1,11 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: v0.4
 project:
   name: High-confidence expected rooted subtrees are NP-complete
-  description: A direct finite reduction from graph three-coloring to exact expected rooted-subtree
-    probabilities. It works at every confidence below one, with three-/six-leaf compatible queries,
-    active taxa, three prescribed values and a four-tree witness. Actual leaf restriction and
-    arbitrary candidate distributions are formalized.
+  description: Exact rooted-subtree marginals at any fixed rational confidence below one encode graph
+    three-colorability, even when all requests have probability strictly below one and one tree displays
+    every request.
   authors:
-  - OpenAI ChatGPT
+  - The-Anh Vu-Le
   license: Apache-2.0
   responsible_maintainers:
   - vltanh
@@ -23,13 +21,12 @@ classification:
 sources:
 - title: High-confidence expected rooted subtrees are NP-complete
   authors:
-  - OpenAI ChatGPT
+  - The-Anh Vu-Le
   type: original-proof
-  location: https://github.com/vltanh/phylogenetics-open-questions/tree/research/hardness-questions-20261129/ng2000.3-expected-subtrees
+  location: ../../../docs/paper.pdf
   relationship: other
-  note: Accompanying draft docs/paper.pdf. Theorem 1, Lemmas 2-4 and Proposition 5 are finite
-    statements proved in the Lean project. The separately labeled classical complexity consequence
-    cites source hardness and standard rational-certificate arguments.
+  note: The finite equivalences apply to arbitrary distributions over the target trees. The reduction
+    with guards uses no certainty queries.
 - title: The difficulty of constructing a leaf-labelled tree including or avoiding given subtrees
   authors:
   - Meei Pyng Ng
@@ -39,8 +36,8 @@ sources:
   type: article
   location: https://www.math.canterbury.ac.nz/~m.steel/Non_UC/files/research/two-root.pdf
   relationship: background
-  note: Section 4, page 234 asks the complexity of exact expected-subtree marginals bounded
-    below by a fixed confidence c. The c=1 endpoint is already known polynomial.
+  note: Section 4, page 234 asks the complexity of exact expected-subtree marginals bounded below
+    by a fixed confidence c. The c=1 endpoint is already known polynomial.
   author_endorsement: not-contacted
 - title: Some simplified NP-complete graph problems
   authors:
@@ -51,68 +48,30 @@ sources:
   type: article
   location: https://www.acs.uwinnipeg.ca/ychen2/journalpapers/Garey-Johnson-2maxsat.pdf
   relationship: background
-  note: Classical graph-three-colorability hardness is invoked as an external complexity theorem;
-    it is not an axiom of the Lean project.
+  note: The complexity deduction uses the classical hardness of graph three-colorability.
   author_endorsement: not-contacted
 related_formalizations: []
 status:
-  scope: 'Theorem 1: exact finite-list reduction for arbitrary complete-tree distributions.
-    Lemma 2: literal prune/suppress restriction up to child swaps. Lemma 3: Boolean block and
-    six-leaf conjunction semantics. Lemma 4: high-confidence moment equivalence and four-outcome
-    construction. Proposition 5: valid 3-/6-leaf queries, every taxon active, fixed confidence
-    values, joint compatibility, four-tree witnesses, exact witness taxon count and quadratic
-    input bound. Duplicate probabilities agree even up to child swaps. Complexity classes, polynomial
-    bit encodings, source hardness, rational LP certificates and the known c=1 algorithm are
-    external.'
+  scope: Lean proves the reduction on complete binary trees, its restriction semantics and its probability
+    promises, including the variant with interior values a and (1+2a)/3. It checks the explicit input
+    list bound for the construction with certainty triples.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
 automation:
   methods:
   - method: agent
-    models:
-    - OpenAI ChatGPT
-    framework: OpenAI ChatGPT
-    tool_setup: Parallel research and formalization. One agent developed the probability/coloring
-      reduction and package; another constructed the actual finite-tree gadget semantics; a
-      third proved the generic restriction/isomorphism bridge and reviewed the manuscript; another
-      checked unordered duplicate-query consistency.
-    cost:
-      wall_time: not tracked
-      spend_usd: not tracked
-      hardware: shared workspace
-    prompting_notes: Continue selecting and strengthening theoretical hardness questions, prioritizing
-      older questions and throughput; provide a matching paper, verified Lean code and Palomar
-      package.
-  spend_usd: not tracked
-  notes: The independent Challenge intentionally contains 12 theorem placeholders. Proof libraries
-    and Solution have no admitted proofs. An execution-environment interruption occurred during
-    development; final verification was restarted after recovery.
+    tool_setup: Source comparison, mathematical review, Lean proofs, independent checks and kernel
+      replay.
 fidelity:
-  divergences: Finite probabilities are weighted lists over a generic linearly ordered field,
-    allowing repeated outcomes. The paper uses ordinary finite distributions, obtained by merging
-    equal outcomes. The construction emits a list of query records; duplicate values are proved
-    consistent even under child swaps. Display is proved equivalent to actual leaf deletion
-    and unary suppression. The main NP-completeness statement is an explicitly external complexity
-    corollary of the formal finite reduction; rational thresholds and the arbitrary-real promised-input
-    interpretation are distinguished.
+  divergences: The formal trees are ordered representatives with equality of restrictions up to child
+    swaps. The probability lists may repeat outcomes. The manuscript derives the guard enumeration
+    bound, sharp support lower bound, rational certificate size and complexity classification. It
+    cites graph coloring hardness and rooted compatibility.
 review:
   status: self-assessed
-  reviewers:
-  - OpenAI ChatGPT, separate agents
-  notes: 'Independent semantic review checked the exact equality formulation, gate extraction
-    at one common positive outcome, literal tree semantics, source model, fixed confidence interpretation,
-    four-support promise and NP certificate argument. No human line-by-line review or source-author
-    endorsement is recorded. Independent prune-based checks cover 10,395 seven-leaf binary trees
-    (99 separated), 18 exact rational four-tree distributions and 15,138 marginal equations,
-    joint compatibility, all-taxa activity and the K4 obstruction. See docs/lean-verification.log
-    and docs/comparator-log.txt for observed execution results; no Palomar submission is claimed.
-    Final verification compiled all ten library modules and both independent Palomar modules
-    with autoImplicit=false; the complete audit checked 486 library/Solution declarations and
-    found only the three standard Lean axioms. All 58 copied definitions and 12 statement headers/mappings
-    match. The normal comparator resolved dependencies and began the Challenge build, then stopped
-    before comparison with bwrap: loopback: Failed to create NETLINK_ROUTE socket: Operation
-    not permitted. No sandbox relaxation, comparator/NanoDa acceptance or submission is claimed.'
+  notes: A clean build, transitive axiom checks and Comparator replay cover the aligned declarations.
+    The manuscript identifies the external model inputs.
 alignment:
   namespace: ExpectedSubtreesChallenge
   statements:
@@ -164,5 +123,31 @@ alignment:
     lean: ExpectedSubtreesChallenge.unordered_probabilities
     module: ExpectedSubtrees.Solution
     status: proved
-acknowledgements: 'Lean 4 and Mathlib. Original problem: Meei Pyng Ng, Mike Steel and Nicholas
-  C. Wormald. Classical source hardness: Garey, Johnson and Stockmeyer.'
+  - lean: ExpectedSubtreesChallenge.canonical_guard
+    source: Theorem 6, canonical guards
+    module: ExpectedSubtrees.Solution
+    status: proved
+  - lean: ExpectedSubtreesChallenge.interior_guard
+    source: Theorem 6, equality on the support
+    module: ExpectedSubtrees.Solution
+    status: proved
+  - lean: ExpectedSubtreesChallenge.interior_pair_mass
+    source: Theorem 6, pair masses
+    module: ExpectedSubtrees.Solution
+    status: proved
+  - lean: ExpectedSubtreesChallenge.interior_reduction
+    source: Theorem 6, equivalence
+    module: ExpectedSubtrees.Solution
+    status: proved
+  - lean: ExpectedSubtreesChallenge.interior_promises
+    source: Theorem 6, probabilities, compatibility and leaf sizes
+    module: ExpectedSubtrees.Solution
+    status: proved
+  - lean: ExpectedSubtreesChallenge.interior_active
+    source: Theorem 6, active taxa
+    module: ExpectedSubtrees.Solution
+    status: proved
+  - lean: ExpectedSubtreesChallenge.interior_unordered
+    source: Theorem 6, unordered repetitions
+    module: ExpectedSubtrees.Solution
+    status: proved

@@ -1,62 +1,50 @@
 # A sharp confidence cutoff for nonbinary QDC
 
-**Question:** `rhodes2020.6`. **Overall status: Partial. New finite theorems: Claimed.**
+**Claimed** for [rhodes2020.6](../../../questions/rhodes2020.6.json).
+The [manuscript](docs/paper.pdf) uses the quartet metrization of
+[Rhodes, Theorem 2](https://doi.org/10.1109/TCBB.2019.2917204).
+A star separates every pair in its quartet. The additive decoder
+preserves multifurcations.
 
-This package gives an explicit nonbinary extension of quartet distance consensus (QDC), including a sharp robustness guarantee, a finite-sample calibration, and an implementation that reconstructs genuine polytomies. It follows the layout of `fischer2025-perfect.3-fixing-taxon-extremum`.
+For a quartet observed in m independent loci and a family of Q quartets,
+use the cutoff
 
-## Result
+`1/3 + b + sqrt(log(3Q/δ)/(2m))`.
 
-Let the three true quartet probabilities be either `(1/3, 1/3, 1/3)` (star), or a resolved MSC vector whose major–minor gap is `g = 1 − exp(−t)`. If every estimated coordinate is within `ε` of truth, call a resolution exactly when its estimated frequency exceeds `1/3 + ε`.
+Here b bounds the bias in each mean frequency in the direction that
+could cause an incorrect decision. Zero bias applies to the usual true
+gene trees under the multispecies coalescent with the whole taxon
+deletion pattern independent of the genealogies. Only a strict excess
+over the cutoff gives a resolution. A quartet with no observations
+cannot be scored.
 
-- A true star is called unresolved.
-- Every reported resolution is correct, even when the positive gap is arbitrarily small.
-- Every resolved quartet with `g > 3ε` is recovered.
-- The constant **3 is optimal** for bounded coordinate errors: at `ε = g/3`, the midpoint between a star and a resolved distribution lies in both error balls. No classifier can always distinguish them.
+With probability at least `1 − δ`, every reported resolution is correct.
+To recover the whole table, each resolved quartet needs a population
+gap greater than three times the radius above one third. The factor
+three is sharp for deterministic coordinate errors. The midpoint
+between a star and a resolution belongs to both closed error balls at
+equality. An unresolved call alone cannot establish a hard polytomy.
 
-For `Q = choose(n, 4)` quartets, independent true gene trees, and `m_q` observations of quartet `q`, use
+## Usage
 
-`ε_q = sqrt(log(6Q/δ) / (2m_q))`.
+```python
+from fractions import Fraction
+from algorithm.qdc import infer_from_counts
 
-Published Hoeffding concentration and the proved finite union transfer give exact recovery of the whole quartet table with probability at least `1 − δ` whenever every positive gap obeys `g_q > 3ε_q`. Equivalently, it suffices that
-
-`m_q > [9 / (2g_q²)] log(6Q/δ)`
-
-for each resolved quartet. Different quartets may have different sample counts; independence between quartets within one gene is unnecessary. The entire taxon-deletion pattern must be independent of the entire gene-tree sample. Unobserved quartets are not called biological stars.
-
-The recovered table is converted using Rhodes' published nonbinary metric. A star quartet separates **all six pairs with unit weight**, and the additive-tree decoder preserves vertices of arbitrary degree. The paper supplies a shrinking cutoff schedule giving eventual exact topology recovery under the stated published probability inputs.
-
-## Scope and verification
-
-The five main paper theorems have matching Lean proof-script drafts: local recovery, sharpness, finite-family recovery, finite probability transfer, and eventual recovery. **They have been source-reviewed, not compiled or kernel-checked.** The full MSC stochastic process, Hoeffding's inequality, and the graph reconstruction theorem are explicit published bridges outside this formal target. This is why the package remains **Partial** despite completing the ideal-input cutoff construction mathematically.
-
-The work does not claim that a data-derived unresolved call proves a hard polytomy at finite sample size. Global tree recovery requires the margin condition. Estimated-gene-tree bias is not covered.
-
-Exact checks passed **3,027 rational local-error cases** and **all 3,018 nonbinary labeled trees on four through seven taxa**. The tree checks compare two independently constructed metrics and all recovered splits. The unrestricted results are proved symbolically; enumeration is an implementation check.
-
-## Files and reproduction
-
-- [Paper](docs/paper.pdf) and [LaTeX source](docs/paper.tex).
-- [Algorithm](algorithm/qdc.py) and [independent checker](checks/verify.py).
-- [Research and duplicate-work audit](RESEARCH.md).
-- [Verification and statement mapping](VERIFICATION.md).
-- [Submission instructions](SUBMISSION.md).
-- The `lean/` directory contains the pinned project, proof library, Palomar Challenge/Solution, comparator configuration, metadata, definition synchronization, and axiom audit.
-
-From this directory:
-
-```sh
-python algorithm/qdc.py --demo
-python checks/verify.py
-python lean/scripts/sync_challenge_defs.py --check
-python checks/package.py
+labels = ("A", "B", "C", "D")
+counts = {labels: (400, 300, 300)}
+result = infer_from_counts(labels, counts, delta=Fraction(1, 20))
+assert result["splits"] == (("C", "D"),)
 ```
 
-The demo reconstructs a five-taxon star without introducing binary resolutions. Rational frequencies and radii are exact in the core; the convenience statistical calibration uses ordinary floating-point logarithms and square roots.
+Supply sorted quartet keys and counts in the order AB|CD, AC|BD,
+AD|BC for sorted labels A,B,C,D. The optional `bias` argument maps the
+same keys to bounds in the unit interval. Use rational inputs for
+exact comparisons. The implemented radius rounds upward, so the gap
+condition uses the radius in `result["radii"]`. Tied calls for
+different resolutions and nonadditive distances raise errors.
 
-The archive is prepared for Palomar submission. No external submission, Lean compilation, Comparator run, or NanoDa run is claimed.
-
-## Attribution
-
-Rhodes already proposed the near-equality cutoff and proved the nonbinary quartet metrization. Quartet polytomy tests and sample-size-dependent significance arguments are also established. The contribution is the sharp one-sided radius, explicit heterogeneous-sample calibration, full reconstruction implementation, and matching finite theorem package. See [RESEARCH.md](RESEARCH.md) for the primary-source audit and limits of the novelty search.
-
-The-Anh Vu-Le directed this AI-assisted work. OpenAI ChatGPT agents drafted the mathematics, code, and manuscript. No human review is represented.
+The [proof map](docs/FORMALIZATION.md) and
+[checks](VERIFICATION.md) give the formal and numerical scope.
+The [source archive](submission.zip) includes the pinned Lean project
+and the [local verification instructions](SUBMISSION.md).

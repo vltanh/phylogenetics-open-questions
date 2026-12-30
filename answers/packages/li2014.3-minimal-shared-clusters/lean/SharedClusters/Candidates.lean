@@ -1,5 +1,8 @@
-import SharedClusters.Atoms
+module
 
+public import SharedClusters.Atoms
+
+@[expose] public section
 namespace SharedClusters
 
 open Finset
@@ -12,7 +15,7 @@ theorem mem_localCandidates (S : Finset X) :
     S ∈ localCandidates P Q ↔ Candidate P Q S := by
   classical
   simp only [localCandidates, mem_union, mem_image, mem_filter, mem_univ,
-    true_and, and_self]
+    true_and]
   constructor
   · rintro (⟨x, ⟨hx, hc⟩, heq⟩ | ⟨⟨x, y⟩, ⟨_, hxy⟩, heq⟩)
     · exact Or.inl ⟨x, hx, hc, heq.symm⟩
@@ -32,6 +35,7 @@ theorem candidate_properties {S : Finset X} (hS : Candidate P Q S) :
     refine ⟨by simpa using h, ?_⟩
     simp [hxy]
 
+omit [DecidableEq X] in
 theorem atom_singleton_of_small {x : X} (hx : (atom P Q x).card < 2) :
     atom P Q x = {x} := by
   symm
@@ -39,8 +43,6 @@ theorem atom_singleton_of_small {x : X} (hx : (atom P Q x).card < 2) :
   · exact singleton_subset_iff.mpr (self_mem_atom x)
   · simpa using (show (atom P Q x).card ≤ 1 by omega)
 
-/-- Every nontrivial shared union contains one of the explicit local candidates.
-This is the step that removes exponential subset enumeration. -/
 theorem candidate_subset {S : Finset X} (hS : Common P Q S) (hcard : 2 ≤ S.card) :
     ∃ C : Finset X, Candidate P Q C ∧ C ⊆ S := by
   classical
@@ -59,7 +61,6 @@ theorem candidate_subset {S : Finset X} (hS : Common P Q S) (hcard : 2 ≤ S.car
   · exact hx
   · exact hy
 
-/-- Exact characterization of the inclusion-minimal nontrivial local unions. -/
 theorem candidate_iff_inclusion_minimal (S : Finset X) :
     Candidate P Q S ↔ Common P Q S ∧ 2 ≤ S.card ∧
       ∀ R : Finset X, Common P Q R → 2 ≤ R.card → R ⊆ S → R = S := by
@@ -82,14 +83,16 @@ theorem candidate_iff_inclusion_minimal (S : Finset X) :
     have heq := hmin C (candidate_properties hC).1 (candidate_properties hC).2 hCS
     simpa [heq] using hC
 
+omit [Fintype X] [DecidableEq X] in
 theorem weight_mono (w : X → ℕ) {S T : Finset X} (hST : S ⊆ T) :
     weight w S ≤ weight w T := by
   exact Finset.sum_le_sum_of_subset hST
 
+omit [Fintype X] [DecidableEq X] in
 @[simp] theorem unit_weight (S : Finset X) : weight (fun _ : X => 1) S = S.card := by
   simp [weight]
 
-/-- Only the two cheapest eligible singleton atoms need be compared. -/
+omit [Fintype X] in
 theorem two_minima_pair_weight (w : X → ℕ) (K : Finset X) {x y a b : X}
     (hxy : x ≠ y) (hab : a ≠ b) (ha : a ∈ K) (hb : b ∈ K)
     (hfirst : ∀ z ∈ K, w x ≤ w z)

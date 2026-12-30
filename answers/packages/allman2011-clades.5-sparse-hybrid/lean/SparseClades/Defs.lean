@@ -1,10 +1,10 @@
-import Mathlib
+module
 
-/-! Literal finite clade systems and the sparse hybrid estimator.
-Biological MSC identities are not definitions: they occur as explicit hypotheses
-of the deterministic transfer theorem, and are credited to Allman et al. (2011).
--/
-namespace SparseClades
+public import Mathlib
+
+@[expose] public section
+
+namespace SparseCladesChallenge
 
 open Finset
 
@@ -16,7 +16,7 @@ def Compatible (A B : Finset α) : Prop :=
 def Laminar (H : Finset (Finset α)) : Prop :=
   ∀ A ∈ H, ∀ B ∈ H, Compatible A B
 
-/-- A rooted hierarchy recorded by its nontrivial clades. Multifurcations are allowed. -/
+/-- A rooted hierarchy represented by its nontrivial clades. -/
 structure CladeTree (U : Finset α) where
   clades : Finset (Finset α)
   nontrivial : ∀ A ∈ clades, A ⊆ U ∧ 2 ≤ A.card ∧ A.card < U.card
@@ -68,7 +68,7 @@ noncomputable def anchors (K : Finset (Finset α)) (q : Finset α → ℝ) (τ :
   K.filter (fun A => (1 : ℝ) / 3 + τ < q A)
 
 noncomputable def lowAccepted (U : Finset α) (S K : Finset (Finset α))
-    (q : Finset α → ℝ) (τ : ℝ) := by
+    (q : Finset α → ℝ) (τ : ℝ) : Finset (Finset α) := by
   classical
   exact K.filter (fun A => A ∉ anchors K q τ ∧ Pass U S q A τ ∧
     ∀ B ∈ anchors K q τ, Compatible A B)
@@ -77,7 +77,7 @@ noncomputable def preliminary (U : Finset α) (S K : Finset (Finset α))
     (q : Finset α → ℝ) (τ : ℝ) :=
   anchors K q τ ∪ lowAccepted U S K q τ
 
-noncomputable def conflictFilter (R : Finset (Finset α)) := by
+noncomputable def conflictFilter (R : Finset (Finset α)) : Finset (Finset α) := by
   classical
   exact R.filter (fun A => ∀ B ∈ R, Compatible A B)
 
@@ -100,4 +100,4 @@ noncomputable def badMass {Ω J : Type*} [Fintype Ω] [Fintype J]
   classical
   exact ∑ ω, if ∃ j, τ < |err ω j| then w ω else 0
 
-end SparseClades
+end SparseCladesChallenge

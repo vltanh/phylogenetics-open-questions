@@ -41,7 +41,8 @@ theorem logarithmic_obstruction_conditions (k : ℕ) {L u m : ℝ}
     have hku : (k:ℝ)*(8*u/m) ≤ 1/8 := by
       have hh : 64*(k:ℝ)*u ≤ m := by nlinarith [hk, hLm]
       have hdiv : 8*(k:ℝ)*u/m ≤ 1/8 := (div_le_iff₀ hm).mpr (by nlinarith [hh])
-      convert hdiv using 1 <;> ring
+      convert hdiv using 1
+      ring
     have hquarter : (1/8:ℝ) ≤ Real.log (5/4) := by
       have h := Real.log_le_sub_one_of_pos (by norm_num : (0:ℝ) < (5/4:ℝ)⁻¹)
       rw [Real.log_inv] at h
@@ -65,7 +66,7 @@ theorem cover_exponential_bound {Ω I : Type*} [Fintype Ω] [Fintype I] [Decidab
 /-- Single-split confidence obstruction, using the exact independent-locus absence law. -/
 theorem confidence_obstruction (k : ℕ) {q u δ : ℝ}
     (hq0 : 0 ≤ q) (hq : q ≤ 1/2) (hu : 2*q ≤ u)
-    (hδ : 0 < δ) (hprob : (1-q)^k ≤ δ) :
+    (_hδ : 0 < δ) (hprob : (1-q)^k ≤ δ) :
     Real.log (1/δ) ≤ (k:ℝ)*u := by
   have hbase : 0 < 1-q := by linarith
   have hl := Real.log_le_log (pow_pos hbase k) hprob

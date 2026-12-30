@@ -1,11 +1,7 @@
-import Mathlib
+module
+public import Mathlib
 
-/-!
-The actual circular split matrix and its inverse.  Taxa are 0,...,n-1;
-the split indexed by i < j has interval side (i,j].  No spectral property
-or reconstruction identity is assumed in the definitions.
--/
-noncomputable section
+@[expose] public noncomputable section
 open scoped BigOperators
 
 namespace NeighborConditioning
@@ -52,7 +48,7 @@ theorem splitDistance_is_separation {n : ℕ} (s : Pair n) (x y : Fin n) :
       if (s.1.1 < x ∧ x ≤ s.1.2) ↔ (s.1.1 < y ∧ y ≤ s.1.2) then 0 else 1 := by
   classical
   unfold splitDistance splitSign
-  split_ifs <;> norm_num at * <;> tauto
+  split_ifs <;> norm_num <;> tauto
 
 @[simp] theorem splitDistance_self {n : ℕ} (s : Pair n) (x : Fin n) :
     splitDistance s x x = 0 := by
@@ -72,8 +68,10 @@ theorem splitSign_jump {n : ℕ} (hn : 0 < n) (s : Pair n) (i : Fin n) :
   have hi := i.2
   have ha := s.1.1.2
   have hb := s.1.2.2
-  unfold splitSign next
-  split_ifs <;> norm_num at * <;> omega
+  unfold next
+  change s.1.1.val < s.1.2.val at hs
+  split <;> simp only [splitSign, Fin.lt_def, Fin.le_def, Fin.ext_iff]
+    <;> split_ifs <;> norm_num <;> omega
 
 theorem mixed_split_factor {n : ℕ} (hn : 0 < n) (s p : Pair n) :
     mixed hn (splitDistance s) p =
@@ -90,12 +88,13 @@ theorem mixed_split {n : ℕ} (hn : 0 < n) (s p : Pair n) :
   have hp := p.2
   by_cases h : p = s
   · subst p
-    simp [ne_of_lt hs, ne_of_gt hs]
+    simp [ne_of_gt hs]
+    norm_num
   · have hcoord : ¬ (p.1.1 = s.1.1 ∧ p.1.2 = s.1.2) := by
       rintro ⟨h₁, h₂⟩
       apply h
       exact Subtype.ext (Prod.ext h₁ h₂)
-    simp only [h, if_false]
+    simp only [h, ite_false]
     split_ifs <;> norm_num at * <;> omega
 
 theorem pairBasis_eq_alternating {n : ℕ} (q : Pair n) (x y : Fin n)
@@ -125,13 +124,12 @@ theorem C_row_nonwrap {n : ℕ} (hn : 0 < n) (i x : Fin n)
 theorem C_row_wrap {n : ℕ} (hn : 0 < n) (i x : Fin n)
     (hi : i.val + 1 = n) : C n i x = delta i x + delta (next hn i) x := by
   classical
-  have hlt : ¬ i.val + 1 < n := by omega
-  have hne : ¬ x.val = i.val + 1 := by have hx := x.2; omega
   have hzero : x.val = 0 ↔ x = (⟨0, hn⟩ : Fin n) := by
     constructor
     · intro h; exact Fin.ext h
     · intro h; simpa using congrArg Fin.val h
-  simp [C, delta, next, hi, hlt, hne, hzero, eq_comm]
+  have hx : n ≠ x.val := ne_of_gt x.isLt
+  simp [C, delta, next, hi, hzero, eq_comm, hx]
 
 theorem B_eq_mixed_basis {n : ℕ} (hn : 0 < n) (p q : Pair n) :
     B n p q = mixed hn (pairBasis q) p := by
@@ -140,20 +138,21 @@ theorem B_eq_mixed_basis {n : ℕ} (hn : 0 < n) (p q : Pair n) :
   have hib : p.1.1.val + 1 < n := by have hj := p.1.2.2; omega
   have hil : p.1.1 ≤ p.1.2 := le_of_lt hp
   have hinj : next hn p.1.1 ≤ p.1.2 := by
-    simp only [next, dif_pos hib]
+    simp only [next, dite_eq_left hib]
     change p.1.1.val + 1 ≤ p.1.2.val
     omega
   by_cases hjb : p.1.2.val + 1 < n
   · have hnn : next hn p.1.1 ≤ next hn p.1.2 := by
-      simp only [next, dif_pos hib, dif_pos hjb]
+      simp only [next, dite_eq_left hib, dite_eq_left hjb]
       change p.1.1.val + 1 ≤ p.1.2.val + 1
       omega
     have hin : p.1.1 ≤ next hn p.1.2 := by
-      simp only [next, dif_pos hjb]
+      simp only [next, dite_eq_left hjb]
       change p.1.1.val ≤ p.1.2.val + 1
       omega
-    unfold B secondCompound mixed
-    simp only [Matrix.smul_apply, smul_eq_mul,
+    rw [B, Matrix.smul_apply, smul_eq_mul]
+    unfold secondCompound mixed
+    simp only [
       C_row_nonwrap hn _ _ hib, C_row_nonwrap hn _ _ hjb,
       pairBasis_eq_alternating q _ _ hil,
       pairBasis_eq_alternating q _ _ hnn,
@@ -163,15 +162,16 @@ theorem B_eq_mixed_basis {n : ℕ} (hn : 0 < n) (p q : Pair n) :
     ring
   · have hjlast : p.1.2.val + 1 = n := by have hj := p.1.2.2; omega
     have hni : next hn p.1.2 ≤ p.1.1 := by
-      simp only [next, dif_neg hjb]
+      simp only [next, dite_eq_right hjb]
       change (0 : ℕ) ≤ p.1.1.val
       omega
     have hnn : next hn p.1.2 ≤ next hn p.1.1 := by
-      simp only [next, dif_neg hjb, dif_pos hib]
+      simp only [next, dite_eq_right hjb, dite_eq_left hib]
       change (0 : ℕ) ≤ p.1.1.val + 1
       omega
-    unfold B secondCompound mixed
-    simp only [Matrix.smul_apply, smul_eq_mul,
+    rw [B, Matrix.smul_apply, smul_eq_mul]
+    unfold secondCompound mixed
+    simp only [
       C_row_nonwrap hn _ _ hib, C_row_wrap hn _ _ hjlast,
       pairBasis_eq_alternating q _ _ hil,
       pairBasis_eq_neg_alternating q _ _ hnn,
@@ -190,7 +190,7 @@ theorem pairBasis_at_ordered {n : ℕ} (p q : Pair n) :
     · intro h; subst q; exact ⟨rfl, rfl⟩
     · rintro ⟨h₁,h₂⟩; exact Subtype.ext (Prod.ext h₁ h₂)
   unfold pairBasis delta
-  rw [heq]
+  simp only [heq]
   split_ifs <;> norm_num at * <;> omega
 
 theorem pairBasis_symm {n : ℕ} (p : Pair n) (x y : Fin n) :
@@ -201,7 +201,8 @@ theorem pairBasis_symm {n : ℕ} (p : Pair n) (x y : Fin n) :
   classical
   have hp := p.2
   unfold pairBasis delta
-  split_ifs <;> norm_num at * <;> omega
+  split_ifs <;> norm_num at *
+  omega
 
 theorem split_basis_expansion {n : ℕ} (s : Pair n) (x y : Fin n) :
     (∑ q : Pair n, pairBasis q x y * A n q s) = splitDistance s x y := by
@@ -229,7 +230,7 @@ theorem B_mul_A {n : ℕ} (hn : 0 < n) : B n * A n = 1 := by
     (∑ q : Pair n, mixed hn (pairBasis q) p * A n q s) =
         mixed hn (fun x y => ∑ q : Pair n, pairBasis q x y * A n q s) p := by
       simp only [mixed, add_mul, sub_mul, div_mul_eq_mul_div,
-        Finset.sum_div, Finset.sum_add_distrib, Finset.sum_sub_distrib]
+        ← Finset.sum_div, Finset.sum_add_distrib, Finset.sum_sub_distrib]
     _ = mixed hn (splitDistance s) p := by
       congr 1
       funext x y
@@ -240,8 +241,7 @@ theorem B_mul_A {n : ℕ} (hn : 0 < n) : B n * A n = 1 := by
 theorem A_mul_B {n : ℕ} (hn : 0 < n) : A n * B n = 1 :=
   mul_eq_one_comm.mp (B_mul_A hn)
 
-/-! Real matrices used by the NNLS checker, with an exact complexification
-bridge to the matrices above.  No inverse hypothesis is built into them. -/
+/-! Real NNLS matrices and their complexifications. -/
 
 def realC (n : ℕ) : Matrix (Fin n) (Fin n) ℝ := fun i j =>
   (if j = i then 1 else 0) - (if j.val = i.val + 1 then 1 else 0) +
@@ -259,7 +259,8 @@ def realA (n : ℕ) : Matrix (Pair n) (Pair n) ℝ := fun p s =>
 @[simp] theorem ofReal_realC (n : ℕ) (i j : Fin n) :
     (realC n i j : ℂ) = C n i j := by
   classical
-  simp [realC, C, apply_ite]
+  unfold realC C
+  split_ifs <;> norm_num
 
 @[simp] theorem ofReal_realB (n : ℕ) (p q : Pair n) :
     (realB n p q : ℂ) = B n p q := by

@@ -20,8 +20,8 @@ def expected():
         statement = body.split(':= by',1)[0].strip()
         targets.append(f'-- BEGIN TARGET {name}\n{statement}:= by\n  sorry\n-- END TARGET {name}\n')
     assert len(targets) == 7
-    return ('import Mathlib\n\n/-! Standalone Palomar Challenge. The seven deliberate holes are\n'
-            'confined to this file. All other Lean sources contain draft proof terms. -/\n\n'
+    return ('import Mathlib\n\n/-! Standalone Palomar Challenge. The placeholders are\n'
+            'confined to this file. -/\n\n'
             +block+'\nnamespace RFEnvelopesChallenge\nopen RFEnvelopes RFEnvelopes.Tree\n\n'
             +'\n'.join(targets)+'\nend RFEnvelopesChallenge\n')
 

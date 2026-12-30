@@ -1,5 +1,8 @@
-import MedianBarrier.Defs
+module
 
+public import MedianBarrier.Defs
+
+@[expose] public section
 namespace MedianBarrier
 
 @[simp] lemma distance_self {n p : ℕ} (M : ℕ) (x : Letter n p) :
@@ -42,10 +45,10 @@ theorem scoring_is_metric {n p : ℕ} (M : ℕ) (hM : 3 ≤ M) :
     cases x <;> cases y <;> simp [symbolDistance, distance_symmetric]
   · intro x y hxy
     cases x with
-    | none => cases y <;> simp_all [symbolDistance, gap] <;> omega
+    | none => cases y <;> simp_all [symbolDistance, gap]; omega
     | some x =>
       cases y with
-      | none => simp [symbolDistance, gap] <;> omega
+      | none => simp [symbolDistance, gap]; omega
       | some y => exact distance_positive M hM x y (fun h => hxy (congrArg some h))
   · intro x y z
     cases x with
@@ -65,10 +68,10 @@ theorem scoring_range {n p : ℕ} (M : ℕ) (hM : 3 ≤ M)
     (x y : Option (Letter n p)) (hxy : x ≠ y) :
     M - 1 ≤ symbolDistance M x y ∧ symbolDistance M x y ≤ 3 * M := by
   cases x with
-  | none => cases y <;> simp_all [symbolDistance, gap] <;> omega
+  | none => cases y <;> simp_all [symbolDistance, gap]; omega
   | some x =>
     cases y with
-    | none => simp [symbolDistance, gap] <;> omega
+    | none => simp [symbolDistance, gap]; omega
     | some y =>
       have h : x ≠ y := fun h => hxy (congrArg some h)
       cases x <;> cases y <;> simp_all [symbolDistance, distance] <;> (try split_ifs) <;> omega

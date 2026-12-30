@@ -1,137 +1,413 @@
-import Lean.Elab.Tactic.Omega
-import Lean.Elab.Tactic.RCases
-import Init.Data.List.Lemmas
-import Init.Data.List.Count
-import Init.Data.List.Pairwise
-import Init.Data.List.Nat.Range
+module
 
-namespace SparseBirooted
+public import SparseBirooted.DenseDefs
+public import SparseBirooted.TableDefs
+public import SparseBirooted.OrderDefs
 
-variable {α β : Type}
+set_option autoImplicit false
 
-/-- A finite rooted full binary tree. Suppressing the degree-two root gives the
-usual unrooted binary phylogenetic tree when there are at least three leaves. -/
-inductive Tree (α : Type) where
-  | leaf (label : α)
-  | fork (left right : Tree α)
-  deriving Repr
-
-def Tree.Mem (a : α) : Tree α → Prop
-  | .leaf b => a = b
-  | .fork l r => l.Mem a ∨ r.Mem a
-
-def Tree.Unique : Tree α → Prop
-  | .leaf _ => True
-  | .fork l r => l.Unique ∧ r.Unique ∧ ∀ a, l.Mem a → ¬ r.Mem a
-
-def Tree.map (f : α → β) : Tree α → Tree β
-  | .leaf a => .leaf (f a)
-  | .fork l r => .fork (l.map f) (r.map f)
-
-/-- An edge-side cluster containing a,b and excluding c,d. Root clusters are
-included; the enclosing display predicate requires all four leaves. -/
-def Tree.Clade (a b c d : α) : Tree α → Prop
-  | .leaf v => a = v ∧ b = v ∧ c ≠ v ∧ d ≠ v
-  | .fork l r =>
-      ((l.Mem a ∨ r.Mem a) ∧ (l.Mem b ∨ r.Mem b) ∧
-       ¬ (l.Mem c ∨ r.Mem c) ∧ ¬ (l.Mem d ∨ r.Mem d)) ∨
-      l.Clade a b c d ∨ r.Clade a b c d
-
-structure Quartet (α : Type) where
-  a : α
-  b : α
-  c : α
-  d : α
-  deriving DecidableEq, Repr
-
-def Quartet.map (f : α → β) (q : Quartet α) : Quartet β :=
-  ⟨f q.a, f q.b, f q.c, f q.d⟩
-
-def Quartet.Uses (q : Quartet α) (v : α) : Prop :=
-  v = q.a ∨ v = q.b ∨ v = q.c ∨ v = q.d
-
-instance [DecidableEq α] (q : Quartet α) (v : α) : Decidable (q.Uses v) := by
-  unfold Quartet.Uses
-  infer_instance
-
-def Quartet.Valid (q : Quartet α) : Prop :=
-  q.a ≠ q.b ∧ q.a ≠ q.c ∧ q.a ≠ q.d ∧
-  q.b ≠ q.c ∧ q.b ≠ q.d ∧ q.c ≠ q.d
-
-def Displays (T : Tree α) (q : Quartet α) : Prop :=
-  T.Mem q.a ∧ T.Mem q.b ∧ T.Mem q.c ∧ T.Mem q.d ∧
-  (T.Clade q.a q.b q.c q.d ∨ T.Clade q.c q.d q.a q.b)
-
-def Consistent (L : List α) (Q : List (Quartet α)) : Prop :=
-  ∃ T : Tree α, T.Unique ∧ (∀ a, T.Mem a ↔ a ∈ L) ∧
-    ∀ q ∈ Q, Displays T q
-
-abbrev Padded (α : Type) := α ⊕ (Nat × Bool)
-
-def padQuartet (x a : α) (i : Nat) : Quartet (Padded α) :=
-  ⟨.inl x, .inl a, .inr (i, false), .inr (i, true)⟩
-
-def padTaxa (L : List α) (p : Nat) : List (Padded α) :=
-  L.map Sum.inl ++ (List.range p).flatMap (fun i => [.inr (i, false), .inr (i, true)])
-
-def padInput (Q : List (Quartet α)) (x a : α) (p : Nat) : List (Quartet (Padded α)) :=
-  Q.map (Quartet.map Sum.inl) ++ (List.range p).map (padQuartet x a)
-
-def padTree (T : Tree α) : Nat → Tree (Padded α)
-  | 0 => T.map Sum.inl
-  | p+1 => .fork (padTree T p) (.fork (.leaf (.inr (p,false))) (.leaf (.inr (p,true))))
-
-def optMem : Option (Tree α) → α → Prop
-  | none, _ => False
-  | some T, a => T.Mem a
-
-def optClade : Option (Tree α) → α → α → α → α → Prop
-  | none, _, _, _, _ => False
-  | some T, a, b, c, d => T.Clade a b c d
-
-def optUnique : Option (Tree α) → Prop
-  | none => True
-  | some T => T.Unique
-
-def join : Option (Tree α) → Option (Tree α) → Option (Tree α)
-  | none, r => r
-  | l, none => l
-  | some l, some r => some (.fork l r)
-
-/-- Delete fresh leaves and suppress every resulting unary vertex. -/
-def erase : Tree (α ⊕ β) → Option (Tree α)
-  | .leaf (.inl a) => some (.leaf a)
-  | .leaf (.inr _) => none
-  | .fork l r => join (erase l) (erase r)
-
-def occurrences [DecidableEq α] (v : α) (Q : List (Quartet α)) : Nat :=
-  Q.countP (fun q => decide (q.Uses v))
-
-def Adjacent (x y u v : α) (Q : List (Quartet α)) : Prop :=
-  u ≠ x ∧ u ≠ y ∧ v ≠ x ∧ v ≠ y ∧ u ≠ v ∧
-  ∃ q ∈ Q, q.Uses u ∧ q.Uses v
-
-inductive Reaches (x y : α) (Q : List (Quartet α)) : α → α → Prop where
-  | refl (a : α) : Reaches x y Q a a
-  | step {a b c : α} : Reaches x y Q a b → Adjacent x y b c Q → Reaches x y Q a c
-
-def ConnectedFrom (L : List α) (Q : List (Quartet α)) (x y a : α) : Prop :=
-  ∀ v ∈ L, v ≠ x → v ≠ y → Reaches x y Q a v
-
-end SparseBirooted
-
--- END COPIED DEFINITIONS
+@[expose] public section
+noncomputable section
 
 namespace SparseBirootedChallenge
-open SparseBirooted
-variable {α : Type}
+open SparseBirooted SparseBirooted.Order
+open Finset
+open scoped Classical
 
-theorem padding_iff (L : List α) (Q : List (Quartet α)) (x a : α)
+theorem mem_erase {α β : Type}
+    (T : SparseBirooted.Tree (α ⊕ β)) (a : α) :
+    optMem (erase T) a ↔ T.Mem (.inl a) := by
+  sorry
+
+theorem clade_erase {α β : Type}
+    (T : SparseBirooted.Tree (α ⊕ β)) (a b c d : α) :
+    optClade (erase T) a b c d ↔ T.Clade (.inl a) (.inl b) (.inl c) (.inl d) := by
+  sorry
+
+theorem unique_erase {α β : Type}
+    (T : SparseBirooted.Tree (α ⊕ β)) (h : T.Unique) : optUnique (erase T) := by
+  sorry
+
+theorem displays_erase {α β : Type}
+    (T : SparseBirooted.Tree (α ⊕ β)) (q : Quartet α)
+    (h : Displays T (q.map Sum.inl)) :
+    ∃ S : SparseBirooted.Tree α, erase T = some S ∧ Displays S q := by
+  sorry
+
+theorem displays_map_inl {α β : Type}
+    (T : SparseBirooted.Tree α) (q : Quartet α) :
+    Displays (T.map (Sum.inl : α → α ⊕ β)) (q.map Sum.inl) ↔ Displays T q := by
+  sorry
+
+theorem tag_equivalence {α β : Type}
+    (L : List α) (Q : List (Quartet α)) (x : α) (hx : x ∈ L) :
+    Consistent (L.map (Sum.inl : α → α ⊕ β)) (Q.map (Quartet.map Sum.inl)) ↔ Consistent L Q := by
+  sorry
+
+theorem tag_active {α β : Type}
+    (L : List α) (Q : List (Quartet α)) (x y : α)
+    (g : Active L Q x y) :
+    Active (L.map (Sum.inl : α → α ⊕ β)) (Q.map (Quartet.map Sum.inl)) (.inl x) (.inl y) := by
+  sorry
+
+theorem prune_mem {α : Type} [DecidableEq α]
+    (v : α) (T : SparseBirooted.Tree α) (a : α) :
+    optMem (prune v T) a ↔ T.Mem a ∧ a ≠ v := by
+  sorry
+
+theorem prune_clade {α : Type} [DecidableEq α]
+    (v : α) (T : SparseBirooted.Tree α) (a b c d : α)
+    (ha : a ≠ v) (hb : b ≠ v) (hc : c ≠ v) (hd : d ≠ v) :
+    optClade (prune v T) a b c d ↔ T.Clade a b c d := by
+  sorry
+
+theorem prune_unique {α : Type} [DecidableEq α]
+    (v : α) (T : SparseBirooted.Tree α) (h : T.Unique) :
+    optUnique (prune v T) := by
+  sorry
+
+theorem prune_display {α : Type} [DecidableEq α]
+    (v : α) (T S : SparseBirooted.Tree α) (e : prune v T = some S)
+    (q : Quartet α) (h : ¬ q.Uses v) (hd : Displays T q) : Displays S q := by
+  sorry
+
+theorem graft_mem {α : Type} [DecidableEq α]
+    (m v : α) (T : SparseBirooted.Tree α) (a : α) :
+    (graft m v T).Mem a ↔ T.Mem a ∨ a = v ∧ T.Mem m := by
+  sorry
+
+theorem graft_unique {α : Type} [DecidableEq α]
+    (m v : α) (T : SparseBirooted.Tree α) (h : T.Unique) (hv : ¬ T.Mem v) :
+    (graft m v T).Unique := by
+  sorry
+
+theorem graft_display {α : Type} [DecidableEq α]
+    (m v : α) (T : SparseBirooted.Tree α) (q : Quartet α)
+    (h : ¬ q.Uses v) (hd : Displays T q) : Displays (graft m v T) q := by
+  sorry
+
+theorem graft_pair {α : Type} [DecidableEq α]
+    (m v : α) (T : SparseBirooted.Tree α) (c d : α)
+    (hm : T.Mem m) (hc : m ≠ c) (hd : m ≠ d) (hvc : v ≠ c) (hvd : v ≠ d) :
+    (graft m v T).Clade m v c d ∧ (graft m v T).Clade v m c d := by
+  sorry
+
+theorem private_quartet {α : Type} [DecidableEq α]
+    (L : List α) (Q : List (Quartet α)) (q : Quartet α)
+    (hq : q.Valid) (hl : ∀ w, q.Uses w → w ∈ L) (v : α) (hv : q.Uses v)
+    (hQ : ∀ t ∈ Q, ¬ t.Uses v) : Consistent L (q :: Q) ↔ Consistent L Q := by
+  sorry
+
+theorem unused_taxon {α : Type} [DecidableEq α]
+    (L : List α) (Q : List (Quartet α)) (v x : α)
+    (hx : x ∈ L) (hv : v ∉ L) (hQ : ∀ t ∈ Q, ¬ t.Uses v) :
+    Consistent (v :: L) Q ↔ Consistent L Q := by
+  sorry
+
+theorem ignore_unused {α : Type} [DecidableEq α]
+    (L : List α) (Q : List (Quartet α)) (p : α → Bool) (x : α)
+    (hx : x ∈ L) (hpx : p x = true)
+    (hQ : ∀ q ∈ Q, ∀ v, q.Uses v → p v = true) :
+    Consistent L Q ↔ Consistent (L.filter p) Q := by
+  sorry
+
+theorem total_incidence {α : Type} [DecidableEq α]
+    (L : List α) (Q : List (Quartet α)) (h : L.Nodup)
+    (hv : ∀ q ∈ Q, q.Valid) (hl : ∀ q ∈ Q, ∀ v, q.Uses v → v ∈ L) :
+    (L.map (fun v => occurrences v Q)).sum = 4 * Q.length := by
+  sorry
+
+theorem cover_incidence {α : Type} [DecidableEq α]
+    (Q : List (Quartet α)) (x y : α)
+    (h : ∀ q ∈ Q, q.Uses x ∨ q.Uses y) :
+    occurrences x Q + occurrences y Q = Q.length + overlap Q x y := by
+  sorry
+
+theorem ordinary_excess {α : Type} [DecidableEq α]
+    (L : List α) (Q : List (Quartet α)) (x y : α) (g : Active L Q x y) :
+    4 * Q.length + 2 = L.length + excess L Q x y + occurrences x Q + occurrences y Q := by
+  sorry
+
+theorem frequency_identity {α : Type} [DecidableEq α]
+    (L : List α) (Q : List (Quartet α)) (x y : α)
+    (g : Active L Q x y) :
+    L.length + excess L Q x y + 4 * overlap Q x y +
+      3 * (max (occurrences x Q) (occurrences y Q) - min (occurrences x Q) (occurrences y Q)) =
+      6 * max (occurrences x Q) (occurrences y Q) + 2 := by
+  sorry
+
+theorem joint_bound {α : Type} [DecidableEq α]
+    (L : List α) (Q : List (Quartet α)) (x y : α)
+    (g : Active L Q x y) :
+    L.length ≤ 6 * max (occurrences x Q) (occurrences y Q) + 2 ∧
+      slack L Q x y ≥ excess L Q x y + 4 * overlap Q x y := by
+  sorry
+
+theorem dropped_private {α : Type} [DecidableEq α]
+    (Q : List (Quartet α)) (x y : α)
+    (q : Quartet α) (hq : q ∈ Q) (h : keep Q x y q ≠ true) :
+    ∃ v, q.Uses v ∧ v ≠ x ∧ v ≠ y ∧ occurrences v Q = 1 ∧
+      ∀ r ∈ Q, r.Uses v → r = q := by
+  sorry
+
+theorem core_records {α : Type} [DecidableEq α]
+    (L : List α) (Q : List (Quartet α)) (x y : α)
+    (g : Active L Q x y) : Consistent L Q ↔ Consistent L (core Q x y) := by
+  sorry
+
+theorem core_listed {α : Type} [DecidableEq α]
+    (L : List α) (Q : List (Quartet α)) (x y : α)
+    (g : Active L Q x y) :
+    ∀ q ∈ core Q x y, ∀ v, q.Uses v → v ∈ coreTaxa L Q x y := by
+  sorry
+
+theorem kernel_iff {α : Type} [DecidableEq α]
+    (L : List α) (Q : List (Quartet α)) (x y : α)
+    (g : Active L Q x y) :
+    Consistent L Q ↔ Consistent (coreTaxa L Q x y) (core Q x y) := by
+  sorry
+
+theorem kernel_taxa_bound {α : Type} [DecidableEq α]
+    (L : List α) (Q : List (Quartet α)) (x y : α)
+    (g : Active L Q x y) : (coreTaxa L Q x y).length ≤ excess L Q x y + 2 := by
+  sorry
+
+theorem kernel_record_bound {α : Type} [DecidableEq α]
+    (L : List α) (Q : List (Quartet α)) (x y : α)
+    (g : Active L Q x y) :
+    3 * (core Q x y).length ≤ 2 * excess L Q x y + overlap Q x y := by
+  sorry
+
+theorem kernel_size {α : Type} [DecidableEq α]
+    (L : List α) (Q : List (Quartet α)) (x y : α) (g : Active L Q x y) :
+    (coreTaxa L Q x y).length ≤ slack L Q x y + 2 ∧
+    3 * (core Q x y).length ≤ 2 * slack L Q x y := by
+  sorry
+
+theorem partial_fork {α : Type} [DecidableEq α]
+    (l r : SparseBirooted.Tree α) (q : Quartet α) (hu : (SparseBirooted.Tree.fork l r).Unique) :
+    Partial (.fork l r) q ↔ Partial l q ∧ Partial r q ∧ CompatibleSplit (taxa l) (taxa r) q := by
+  sorry
+
+theorem partial_display {α : Type}
+    (T : SparseBirooted.Tree α) (q : Quartet α) (h : ∀ v, q.Uses v → T.Mem v) :
+    Partial T q ↔ Displays T q := by
+  sorry
+
+theorem split_recurrence {α : Type} [DecidableEq α]
+    (Q : List (Quartet α)) (hv : ∀ q ∈ Q, q.Valid) (S : Finset α) :
+    Feasible Q S ↔ S.card = 1 ∨ ∃ A ∈ S.powerset, 0 < A.card ∧ 0 < (S \ A).card ∧
+      (∀ q ∈ Q, CompatibleSplit A (S \ A) q) ∧ Feasible Q A ∧ Feasible Q (S \ A) := by
+  sorry
+
+theorem full_display {α : Type} [DecidableEq α]
+    (L : List α) (Q : List (Quartet α))
+    (hl : ∀ q ∈ Q, ∀ v, q.Uses v → v ∈ L) :
+    Feasible Q L.toFinset ↔ Consistent L Q := by
+  sorry
+
+theorem search_correct {α : Type} [DecidableEq α]
+    (Q : List (Quartet α)) (hv : ∀ q ∈ Q, q.Valid)
+    (depth : Nat) (S : Finset α) (hs : S.card ≤ depth) :
+    search Q depth S = true ↔ Feasible Q S := by
+  sorry
+
+theorem solve_iff {α : Type} [DecidableEq α]
+    (L : List α) (Q : List (Quartet α)) (x y : α)
+    (g : Active L Q x y) : solve L Q x y = true ↔ Consistent L Q := by
+  sorry
+
+theorem table_entry {α : Type} [DecidableEq α]
+    (Q : List (Quartet α)) (hv : ∀ q ∈ Q, q.Valid)
+    (U S : Finset α) (k : Nat) :
+    S ∈ table Q U k ↔ S ⊆ U ∧ S.card ≤ k ∧ Feasible Q S := by
+  sorry
+
+theorem table_correct {α : Type} [DecidableEq α]
+    (L : List α) (Q : List (Quartet α)) (x y : α)
+    (g : Active L Q x y) : decideTable L Q x y = true ↔ Consistent L Q := by
+  sorry
+
+theorem split_count {α : Type}
+    (S : Finset α) : splitCount S = 3 ^ S.card := by
+  sorry
+
+theorem table_bounds {α : Type} [DecidableEq α]
+    (L : List α) (Q : List (Quartet α)) (x y : α) (g : Active L Q x y)
+    (k : Nat) :
+    let S := (coreTaxa L Q x y).toFinset
+    (table (core Q x y) S k).card ≤ 2 ^ (excess L Q x y + 2) ∧
+    splitCount S ≤ 3 ^ (excess L Q x y + 2) := by
+  sorry
+
+theorem kernel_work {α : Type}
+    [DecidableEq α] (L : List α) (Q : List (Quartet α)) (x y : α)
+    (g : Active L Q x y) :
+    splitCount (coreTaxa L Q x y).toFinset ≤ 3 ^ (slack L Q x y + 2) := by
+  sorry
+
+theorem balanced_active {α : Type}
+    (L : List α) (Q : List (Quartet α)) (x y : α)
+    (g : Active L Q x y) (p : Nat) :
+    Active (balancedTaxa L p) (balancedInput Q x y p) (.inl x) (.inl y) := by
+  sorry
+
+theorem balanced_nodup {α : Type}
+    (L : List α) (Q : List (Quartet α)) (x y : α)
+    (g : Active L Q x y) (hQ : Q.Nodup) (p : Nat) : (balancedInput Q x y p).Nodup := by
+  sorry
+
+theorem balanced_single {α : Type}
+    (Q : List (Quartet α)) (x y : α) (hxy : x ≠ y)
+    (h : singleCover Q x y) (p : Nat) :
+    singleCover (balancedInput Q x y p) (.inl x) (.inl y) := by
+  sorry
+
+theorem balanced_equivalence {α : Type}
+    [DecidableEq α] (L : List α) (Q : List (Quartet α)) (x y : α)
+    (g : Active L Q x y) (p : Nat) :
+    Consistent (balancedTaxa L p) (balancedInput Q x y p) ↔ Consistent L Q := by
+  sorry
+
+theorem balance_size {α : Type}
+    (L : List α) (Q : List (Quartet α)) (x y : α) (p : Nat) :
+    (balancedTaxa L p).length = L.length + 6*p ∧
+    (balancedInput Q x y p).length = Q.length + 2*p := by
+  sorry
+
+theorem balance_frequency {α : Type} [DecidableEq α]
+    (Q : List (Quartet α)) (x y : α) (hne : x ≠ y) (p : Nat) :
+    occurrences (.inl x) (balancedInput Q x y p) = occurrences x Q + p ∧
+    occurrences (.inl y) (balancedInput Q x y p) = occurrences y Q + p := by
+  sorry
+
+theorem balance_slack {α : Type} [DecidableEq α]
+    (L : List α) (Q : List (Quartet α)) (x y : α)
+    (hne : x ≠ y) (p : Nat) :
+    slack (balancedTaxa L p) (balancedInput Q x y p) (.inl x) (.inl y) = slack L Q x y := by
+  sorry
+
+theorem balanced_power {α : Type} [DecidableEq α]
+    (L : List α) (Q : List (Quartet α)) (x y : α)
+    (g : Active L Q x y) (d : Nat) :
+    let p := slack L Q x y ^ d
+    (Consistent (balancedTaxa L p) (balancedInput Q x y p) ↔ Consistent L Q) ∧
+    slack (balancedTaxa L p) (balancedInput Q x y p) (.inl x) (.inl y) ^ d ≤
+      (balancedTaxa L p).length ∧
+    (balancedTaxa L p).length ≤ L.length + 6 * (6 * Q.length + 2)^d ∧
+    (balancedInput Q x y p).length ≤ Q.length + 2 * (6 * Q.length + 2)^d := by
+  sorry
+
+theorem joint_floor {α : Type} [DecidableEq α]
+    (L : List α) (Q : List (Quartet α)) (x y : α)
+    (g : Active L Q x y) (h : 6 * max (occurrences x Q) (occurrences y Q) ≤ L.length) :
+    Consistent L Q := by
+  sorry
+
+theorem incompatible_splits {α : Type}
+    (a b c d : α) (T : SparseBirooted.Tree α) (hu : T.Unique)
+    (h : Displays T ⟨a,b,c,d⟩) : ¬ Displays T ⟨a,c,b,d⟩ := by
+  sorry
+
+theorem beyond_floor (p : Nat) :
+    ∃ (L : List (Expanded Nat)) (Q : List (Quartet (Expanded Nat))) (x y : Expanded Nat),
+      Active L Q x y ∧ Q.Nodup ∧ singleCover Q x y ∧
+      L.length = 11 + 6*p ∧ 6 * max (occurrences x Q) (occurrences y Q) = L.length + 1 ∧
+      ¬ Consistent L Q := by
+  sorry
+
+theorem unique_padTree {α : Type}
+    (T : SparseBirooted.Tree α) (h : T.Unique) (p : Nat) :
+    (padTree T p).Unique := by
+  sorry
+
+theorem display_old {α : Type}
+    (T : SparseBirooted.Tree α) (q : Quartet α) (h : Displays T q) (p : Nat) :
+    Displays (padTree T p) (q.map Sum.inl) := by
+  sorry
+
+theorem display_new {α : Type}
+    (T : SparseBirooted.Tree α) (x a : α) (hx : T.Mem x) (ha : T.Mem a)
+    (p i : Nat) (hi : i < p) : Displays (padTree T p) (padQuartet x a i) := by
+  sorry
+
+theorem padding_iff {α : Type}
+    (L : List α) (Q : List (Quartet α)) (x a : α)
     (hx : x ∈ L) (ha : a ∈ L) (p : Nat) :
     Consistent (padTaxa L p) (padInput Q x a p) ↔ Consistent L Q := by
   sorry
 
-theorem polynomial_padding [DecidableEq α] (L : List α) (Q : List (Quartet α))
+theorem padInput_length {α : Type}
+    (Q : List (Quartet α)) (x a : α) (p : Nat) :
+    (padInput Q x a p).length = Q.length + p := by
+  sorry
+
+theorem padTaxa_length {α : Type}
+    (L : List α) (p : Nat) :
+    (padTaxa L p).length = L.length + 2*p := by
+  sorry
+
+theorem common_occurrences {α : Type}
+    [DecidableEq α] (Q : List (Quartet α))
+    (x a : α) (p : Nat) :
+    occurrences (.inl x) (padInput Q x a p) = occurrences x Q + p := by
+  sorry
+
+theorem rare_occurrences {α : Type}
+    [DecidableEq α] (Q : List (Quartet α))
+    (x y a : α) (hyx : y ≠ x) (hya : y ≠ a) (p : Nat) :
+    occurrences (.inl y) (padInput Q x a p) = occurrences y Q := by
+  sorry
+
+theorem nodup_padTaxa {α : Type}
+    (L : List α) (hL : L.Nodup) (p : Nat) :
+    (padTaxa L p).Nodup := by
+  sorry
+
+theorem nodup_padInput {α : Type}
+    (Q : List (Quartet α)) (hQ : Q.Nodup) (x a : α) (p : Nat) :
+    (padInput Q x a p).Nodup := by
+  sorry
+
+theorem all_valid {α : Type}
+    (Q : List (Quartet α)) (x a : α) (hxa : x ≠ a)
+    (hQ : ∀ q ∈ Q, q.Valid) (p : Nat) : ∀ q ∈ padInput Q x a p, q.Valid := by
+  sorry
+
+theorem preserves_birooted {α : Type}
+    (Q : List (Quartet α)) (x y a : α)
+    (hQ : ∀ q ∈ Q, q.Uses x ∨ q.Uses y) (p : Nat) :
+    ∀ q ∈ padInput Q x a p, q.Uses (.inl x) ∨ q.Uses (.inl y) := by
+  sorry
+
+theorem preserves_exactly_one_root {α : Type}
+    (Q : List (Quartet α)) (x y a : α)
+    (hyx : y ≠ x) (hya : y ≠ a)
+    (hQ : ∀ q ∈ Q, (q.Uses x ∨ q.Uses y) ∧ ¬ (q.Uses x ∧ q.Uses y)) (p : Nat) :
+    ∀ q ∈ padInput Q x a p,
+      (q.Uses (.inl x) ∨ q.Uses (.inl y)) ∧ ¬ (q.Uses (.inl x) ∧ q.Uses (.inl y)) := by
+  sorry
+
+theorem active_padding {α : Type}
+    (L : List α) (Q : List (Quartet α)) (x a : α)
+    (hactive : ∀ v ∈ L, ∃ q ∈ Q, q.Uses v) (p : Nat) :
+    ∀ v ∈ padTaxa L p, ∃ q ∈ padInput Q x a p, q.Uses v := by
+  sorry
+
+theorem fresh_adjacent {α : Type}
+    (Q : List (Quartet α)) (x y a : α)
+    (hax : a ≠ x) (hay : a ≠ y) (p i : Nat) (hi : i < p) (b : Bool) :
+    Adjacent (.inl x) (.inl y) (.inl a) (.inr (i,b)) (padInput Q x a p) := by
+  sorry
+
+theorem connected_padding {α : Type}
+    (L : List α) (Q : List (Quartet α)) (x y a : α)
+    (hax : a ≠ x) (hay : a ≠ y) (h : ConnectedFrom L Q x y a) (p : Nat) :
+    ConnectedFrom (padTaxa L p) (padInput Q x a p) (.inl x) (.inl y) (.inl a) := by
+  sorry
+
+theorem polynomial_padding {α : Type}
+    [DecidableEq α] (L : List α) (Q : List (Quartet α))
     (x y a : α) (hx : x ∈ L) (ha : a ∈ L) (hyx : y ≠ x) (hya : y ≠ a) (d : Nat) :
     let p := occurrences y Q ^ d
     (Consistent (padTaxa L p) (padInput Q x a p) ↔ Consistent L Q) ∧
@@ -141,39 +417,177 @@ theorem polynomial_padding [DecidableEq α] (L : List α) (Q : List (Quartet α)
     (padInput Q x a p).length = Q.length + occurrences y Q ^ d := by
   sorry
 
-theorem polynomial_size [DecidableEq α] (L : List α) (Q : List (Quartet α))
+theorem polynomial_size {α : Type}
+    [DecidableEq α] (L : List α) (Q : List (Quartet α))
     (x y a : α) (d : Nat) :
     (padTaxa L (occurrences y Q ^ d)).length ≤ L.length + 2 * Q.length ^ d ∧
     (padInput Q x a (occurrences y Q ^ d)).length ≤ Q.length + Q.length ^ d := by
   sorry
 
-theorem connected_padding (L : List α) (Q : List (Quartet α)) (x y a : α)
-    (hax : a ≠ x) (hay : a ≠ y) (h : ConnectedFrom L Q x y a) (p : Nat) :
-    ConnectedFrom (padTaxa L p) (padInput Q x a p) (.inl x) (.inl y) (.inl a) := by
+theorem ordinary_size {α : Type} [DecidableEq α]
+    (L : List α) (x y : α) (hn : L.Nodup) (hx : x ∈ L) (hy : y ∈ L)
+    (hne : x ≠ y) : (ordinary L x y).length + 2 = L.length := by
   sorry
 
-theorem active_padding (L : List α) (Q : List (Quartet α)) (x a : α)
-    (hactive : ∀ v ∈ L, ∃ q ∈ Q, q.Uses v) (p : Nat) :
-    ∀ v ∈ padTaxa L p, ∃ q ∈ padInput Q x a p, q.Uses v := by
+theorem block_length {α : Type}
+    (x z : α) (O : List α) : (block x z O).length = O.length.choose 2 := by
   sorry
 
-theorem all_valid (Q : List (Quartet α)) (x a : α) (hxa : x ≠ a)
-    (hQ : ∀ q ∈ Q, q.Valid) (p : Nat) : ∀ q ∈ padInput Q x a p, q.Valid := by
+theorem block_member {α : Type}
+    (x z : α) (O : List α) (hn : O.Nodup)
+    (q : Quartet α) (hq : q ∈ block x z O) :
+    q.a = x ∧ q.b = z ∧ q.c ∈ O ∧ q.d ∈ O ∧ q.c ≠ q.d := by
   sorry
 
-theorem preserves_exactly_one_root (Q : List (Quartet α)) (x y a : α)
-    (hyx : y ≠ x) (hya : y ≠ a)
-    (hQ : ∀ q ∈ Q, (q.Uses x ∨ q.Uses y) ∧ ¬ (q.Uses x ∧ q.Uses y)) (p : Nat) :
-    ∀ q ∈ padInput Q x a p,
-      (q.Uses (.inl x) ∨ q.Uses (.inl y)) ∧ ¬ (q.Uses (.inl x) ∧ q.Uses (.inl y)) := by
+theorem block_nodup {α : Type}
+    (x z : α) (O : List α) (hn : O.Nodup) : (block x z O).Nodup := by
   sorry
 
-theorem nodup_padTaxa (L : List α) (hL : L.Nodup) (p : Nat) :
-    (padTaxa L p).Nodup := by
+theorem block_pair {α : Type}
+    (x z : α) (O : List α) (v w : α) (hv : v ∈ O) (hw : w ∈ O)
+    (hne : v ≠ w) : ∃ q ∈ block x z O, q.Uses v ∧ q.Uses w := by
   sorry
 
-theorem nodup_padInput (Q : List (Quartet α)) (hQ : Q.Nodup) (x a : α) (p : Nat) :
-    (padInput Q x a p).Nodup := by
+theorem block_hits {α : Type} [DecidableEq α]
+    (x z : α) (O : List α) (hn : O.Nodup) (v : α)
+    (hv : v ∈ O) (hx : v ≠ x) (hz : v ≠ z) :
+    occurrences v (block x z O) + 1 = O.length := by
+  sorry
+
+theorem augment_iff {α : Type} [DecidableEq α] {L : List α} {Q : List (Quartet α)} {x y z : α}
+    (g : Active L Q x y) (hz : z ∉ L) :
+    Consistent (z :: L) (block x z (ordinary L x y) ++ Q) ↔ Consistent L Q := by
+  sorry
+
+theorem augment_complete {α : Type} [DecidableEq α] {L : List α} {Q : List (Quartet α)} {x y z : α}
+    (g : Active L Q x y) (hz : z ∉ L) (h : 4 ≤ L.length) :
+    completeIncidence (z :: L) (block x z (ordinary L x y) ++ Q) x y := by
+  sorry
+
+theorem augment_many {α : Type} [DecidableEq α] {L : List α} {Q : List (Quartet α)} {x y z : α}
+    (g : Active L Q x y) (hz : z ∉ L) (p : Nat) (h : p+4 ≤ L.length)
+    (hprev : ∀ v ∈ ordinary L x y, p.choose 2 ≤ occurrences v Q) :
+    ∀ v ∈ ordinary (z :: L) x y,
+      (p+1).choose 2 ≤ occurrences v (block x z (ordinary L x y) ++ Q) := by
+  sorry
+
+theorem dense_length {α : Type}
+    (L : List α) (p : Nat) :
+    (denseTaxa L p).length = L.length + p := by
+  sorry
+
+theorem dense_records {α : Type} [DecidableEq α]
+    (L : List α) (Q : List (Quartet α)) (x y : α)
+    (g : Active L Q x y) (hn : 4 ≤ L.length) (p : Nat) :
+    (denseInput L Q x y p).length + (L.length - 2).choose 3 =
+      Q.length + (L.length + p - 2).choose 3 := by
+  sorry
+
+theorem dense_active {α : Type} [DecidableEq α]
+    (L : List α) (Q : List (Quartet α)) (x y : α)
+    (g : Active L Q x y) (hn : 4 ≤ L.length) (p : Nat) :
+    Active (denseTaxa L p) (denseInput L Q x y p) (.inl x) (.inl y) := by
+  sorry
+
+theorem dense_nodup {α : Type} [DecidableEq α]
+    (L : List α) (Q : List (Quartet α)) (x y : α)
+    (g : Active L Q x y) (hn : 4 ≤ L.length) (hq : Q.Nodup) (p : Nat) :
+    (denseInput L Q x y p).Nodup := by
+  sorry
+
+theorem dense_single {α : Type} [DecidableEq α]
+    (L : List α) (Q : List (Quartet α)) (x y : α)
+    (g : Active L Q x y) (hn : 4 ≤ L.length) (h : singleCover Q x y) (p : Nat) :
+    singleCover (denseInput L Q x y p) (.inl x) (.inl y) := by
+  sorry
+
+theorem dense_iff {α : Type} [DecidableEq α]
+    (L : List α) (Q : List (Quartet α)) (x y : α)
+    (g : Active L Q x y) (hn : 4 ≤ L.length) (p : Nat) :
+    Consistent (denseTaxa L p) (denseInput L Q x y p) ↔ Consistent L Q := by
+  sorry
+
+theorem dense_rare {α : Type} [DecidableEq α]
+    (L : List α) (Q : List (Quartet α)) (x y : α)
+    (g : Active L Q x y) (hn : 4 ≤ L.length) (p : Nat) :
+    occurrences (.inl y) (denseInput L Q x y p) = occurrences y Q := by
+  sorry
+
+theorem dense_complete {α : Type} [DecidableEq α]
+    (L : List α) (Q : List (Quartet α)) (x y : α)
+    (g : Active L Q x y) (hn : 4 ≤ L.length) (p : Nat) (hp : 0 < p) :
+    completeIncidence (denseTaxa L p) (denseInput L Q x y p) (.inl x) (.inl y) := by
+  sorry
+
+theorem dense_many {α : Type} [DecidableEq α]
+    (L : List α) (Q : List (Quartet α)) (x y : α)
+    (g : Active L Q x y) (hn : 4 ≤ L.length) (p : Nat) :
+    ∀ v ∈ ordinary (denseTaxa L p) (.inl x) (.inl y),
+      p.choose 2 ≤ occurrences v (denseInput L Q x y p) := by
+  sorry
+
+theorem dense_quadratic {α : Type} [DecidableEq α]
+    (L : List α) (Q : List (Quartet α)) (x y : α)
+    (g : Active L Q x y) (hn : 4 ≤ L.length) (p : Nat) (hp : L.length ≤ p) :
+    ∀ v ∈ ordinary (denseTaxa L p) (.inl x) (.inl y),
+      (denseTaxa L p).length ^ 2 ≤ 16 * occurrences v (denseInput L Q x y p) := by
+  sorry
+
+theorem dense_power {α : Type} [DecidableEq α]
+    (L : List α) (Q : List (Quartet α)) (x y : α)
+    (g : Active L Q x y) (hn : 4 ≤ L.length) (d : Nat) :
+    let p := L.length + occurrences y Q ^ d
+    let L' := denseTaxa L p
+    let Q' := denseInput L Q x y p
+    (Consistent L' Q' ↔ Consistent L Q) ∧ Active L' Q' (.inl x) (.inl y) ∧
+    completeIncidence L' Q' (.inl x) (.inl y) ∧
+    (∀ v ∈ ordinary L' (.inl x) (.inl y), L'.length^2 ≤ 16 * occurrences v Q') ∧
+    occurrences (.inl y) Q' ^ d ≤ L'.length ∧
+    L'.length ≤ 2*L.length + Q.length^d ∧ Q'.length ≤ Q.length + L'.length^3 := by
+  sorry
+
+theorem ambient_iff {α : Type} [DecidableEq α]
+    (L : List α) (Q : List (Quartet α)) (x : α)
+    (hx : x ∈ L) (p : Nat) : Consistent (padTaxa L p) (ambient Q) ↔ Consistent L Q := by
+  sorry
+
+theorem ambient_power {α : Type} [DecidableEq α]
+    (L : List α) (Q : List (Quartet α)) (x y : α)
+    (hx : x ∈ L) (d : Nat) :
+    let p := max (occurrences x Q) (occurrences y Q) ^ d
+    (Consistent (padTaxa L p) (ambient Q) ↔ Consistent L Q) ∧
+    (ambient Q).length = Q.length ∧
+    (∀ v, occurrences (.inl v) (ambient Q) = occurrences v Q) ∧
+    max (occurrences (.inl x) (ambient Q)) (occurrences (.inl y) (ambient Q)) ^ d ≤
+      (padTaxa L p).length ∧
+    (padTaxa L p).length ≤ L.length + 2 * Q.length ^ d := by
+  sorry
+
+theorem encode_size {α : Type} {m : Nat}
+    (Q : Fin m → Clause α) :
+    (encode Q).length = 14 * m ∧ ∀ t ∈ encode Q, distinct t := by
+  sorry
+
+theorem rank_order {α : Type} {m : Nat}
+    [DecidableEq α] (B : List (OrderTriple α m)) (r : Point α m → Int)
+    (h : realizes B r) :
+    ∃ s, realizes B s ∧ ∀ x ∈ labels B, ∀ y ∈ labels B, s x = s y → x = y := by
+  sorry
+
+theorem encode_sound {α : Type} {m : Nat}
+    (Q : Fin m → Clause α) (r : Point α m → Int)
+    (hr : realizes (encode Q) r) : ∃ f, accepts Q f := by
+  sorry
+
+theorem encode_complete {α : Type} {m : Nat}
+    (Q : Fin m → Clause α) (f : α → Bool) (h : accepts Q f) :
+    ∃ r, realizes (encode Q) r := by
+  sorry
+
+theorem betweenness_iff {α : Type} {m : Nat}
+    [DecidableEq α] (Q : Fin m → Clause α) :
+    (∃ f, accepts Q f) ↔ ∃ r, realizes (encode Q) r ∧
+      ∀ x ∈ labels (encode Q), ∀ y ∈ labels (encode Q), r x = r y → x = y := by
   sorry
 
 end SparseBirootedChallenge

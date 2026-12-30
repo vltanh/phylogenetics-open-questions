@@ -1,5 +1,8 @@
-import GeneratorGrowth.Graphs
+module
 
+public import GeneratorGrowth.Graphs
+
+@[expose] public section
 noncomputable section
 
 namespace GeneratorGrowth
@@ -76,7 +79,7 @@ theorem attach_fibre {q : ℕ} (i : Fin (q + 1)) :
       simp only [mem_filter, mem_univ, true_and, mem_insert, mem_singleton, Fin.ext_iff, attach]
       have := j.isLt
       omega
-    rw [he, if_neg hi, card_pair]
+    rw [he, ite_eq_right hi, card_pair]
     intro h
     have heq : q = q + 1 := congrArg Fin.val h
     omega
@@ -115,10 +118,10 @@ theorem matching_root_degrees {q : ℕ} (π : Equiv.Perm (Fin (q + 2))) :
     indegree (matching π) .root = 0 ∧ outdegree (matching π) .root = 2 := by
   classical
   constructor
-  · simp [indegree, sum_nodes, matching, MatchEdge]
+  · simp [indegree, matching, MatchEdge]
   · rw [outdegree, sum_nodes]
     have hz (j : Fin (q + 1)) : j.val = 0 ↔ j = 0 :=
-      ⟨fun h => Fin.ext (by simpa using h), fun h => by simpa [h]⟩
+      ⟨fun h => Fin.ext (by simpa using h), fun h => by simp [h]⟩
     simp only [matching_value]
     simp [MatchEdge, hz, -sum_boole]
 
@@ -133,7 +136,7 @@ theorem matching_sink_degrees {q : ℕ} (π : Equiv.Perm (Fin (q + 2))) (j : Fin
       (p := i = attach (π j)) rfl
     simp only [hleft, hright, matching_value]
     simp [MatchEdge, -sum_boole]
-  · simp [outdegree, sum_nodes, matching, MatchEdge]
+  · simp [outdegree, matching, MatchEdge]
 
 theorem matching_stem_degrees {q : ℕ} (π : Equiv.Perm (Fin (q + 2)))
     (side : Bool) (i : Fin (q + 1)) :
@@ -192,7 +195,7 @@ theorem matching_ranked {q : ℕ} (π : Equiv.Perm (Fin (q + 2))) : Ranked (matc
   intro u v huv
   have he := (matching_edge_iff π u v).mp huv
   cases u <;> cases v <;> simp_all [MatchEdge, rank]
-  all_goals omega
+  omega
 
 theorem matching_reticulations {q : ℕ} (π : Equiv.Perm (Fin (q + 2))) :
     (univ.filter (fun v => indegree (matching π) v = 2)).card = q + 2 := by

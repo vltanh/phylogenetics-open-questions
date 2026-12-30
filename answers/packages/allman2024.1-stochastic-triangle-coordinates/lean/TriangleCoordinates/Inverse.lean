@@ -1,12 +1,11 @@
-import TriangleCoordinates.Domain
+module
 
+public import TriangleCoordinates.Domain
+
+@[expose] public section
 namespace TriangleCoordinates
 
 noncomputable section
-
-def weight₁ (p : Parameters) : ℝ := p.l₁*p.g^2*p.h₁
-def weight₂ (p : Parameters) : ℝ := p.l₁*(1-p.g)^2*p.h₂
-def crossWeight (p : Parameters) : ℝ := p.l₁*p.g*(1-p.g)
 
 theorem observe_a (p : Parameters) :
     (observe p).a = p.l₂*(weight₁ p+2*crossWeight p+p.x*weight₂ p) := by
@@ -54,14 +53,13 @@ theorem recover_crossWeight (o : Coordinates) (r : ℝ)
   simp only [recover]
   field_simp
 
-/-- Every feasible certificate reconstructs the original six coordinates. -/
-theorem observe_recover (o : Coordinates) (r : ℝ) (ho : Basic o)
-    (hfeas : Feasible o r) : observe (recover o r) = o := by
+theorem observe_recover_allowed (o : Coordinates) (r : ℝ) (ho : Regular o)
+    (hfeas : Allowed o r) : observe (recover o r) = o := by
   have hc := ho.1
-  have hd := ho.2.2.1
-  have hD0 := ho.2.2.2.2.2
+  have hd := ho.2.1
+  have hD0 := ho.2.2.2
   have hr0 := hfeas.1
-  have hP0 := hfeas.2.2.2.1
+  have hP0 := hfeas.2.1
   have hU0 : 0 < U o r := by unfold U; positivity
   have hV0 : 0 < V o r := by unfold V; positivity
   have hW0 : 0 < W o r := by rw [W_split]; positivity
@@ -115,13 +113,11 @@ theorem observe_recover (o : Coordinates) (r : ℝ) (ho : Basic o)
   · change o.f*r/(U o r*V o r)*(U o r/r)*V o r = o.f
     field_simp
 
-/-- The chart recovers every admissible original parameter, including zero-length
-hybrid edges. No additional genericity hypothesis is used. -/
-theorem recover_observe (p : Parameters) (hp : Stochastic p) :
+theorem recover_observe_positive (p : Parameters) (hp : Positive p) :
     recover (observe p) (radius p) = p := by
-  have hD0 := (observe_basic p hp).2.2.2.2.2
-  have hr0 := radius_pos p hp
-  rcases hp with ⟨hg0,hg1,hx0,hx1,hl10,hl11,hl20,hl21,hl30,hl31,hh10,hh11,hh20,hh21⟩
+  have hD0 := (observe_regular p hp).2.2.2
+  have hr0 := radius_positive p hp
+  rcases hp with ⟨hg0,hg1,hx0,hx1,hl10,hl20,hl30,hh10,hh11,hh20,hh21⟩
   have hD := ne_of_gt hD0
   have hr := ne_of_gt hr0
   have hl1 := ne_of_gt hl10
@@ -151,12 +147,24 @@ theorem recover_observe (p : Parameters) (hp : Stochastic p) :
     rw [H₂_observe, P_observe, V_observe]
     field_simp
 
-theorem radius_recover (o : Coordinates) (r : ℝ) (ho : Basic o)
-    (hr : Feasible o r) : radius (recover o r) = r := by
+theorem radius_recover_allowed (o : Coordinates) (r : ℝ) (ho : Regular o)
+    (hr : Allowed o r) : radius (recover o r) = r := by
   unfold radius
-  rw [observe_recover o r ho hr]
+  rw [observe_recover_allowed o r ho hr]
   simp only [recover, V]
   ring
+
+theorem observe_recover (o : Coordinates) (r : ℝ) (ho : Basic o)
+    (hfeas : Feasible o r) : observe (recover o r) = o := by
+  exact observe_recover_allowed o r (regular_of_basic o ho) (allowed_of_feasible o r hfeas)
+
+theorem recover_observe (p : Parameters) (hp : Stochastic p) :
+    recover (observe p) (radius p) = p := by
+  exact recover_observe_positive p (positive_of_stochastic p hp)
+
+theorem radius_recover (o : Coordinates) (r : ℝ) (ho : Basic o)
+    (hr : Feasible o r) : radius (recover o r) = r := by
+  exact radius_recover_allowed o r (regular_of_basic o ho) (allowed_of_feasible o r hr)
 
 end
 

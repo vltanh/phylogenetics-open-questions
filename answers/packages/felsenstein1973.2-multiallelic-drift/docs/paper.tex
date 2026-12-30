@@ -18,8 +18,8 @@ dominance to multiallelic loci. Later work by Tachida and Cockerham supplies the
 variance-component theory. We give its one-locus Wright--Fisher specialization directly from
 independent gamete sampling. An exact variance formula isolates the finite-population correction
 to $V_A/N_e$. We bound differential inbreeding bias between nearby founding populations, identify
-exactly when the bias vanishes at every frequency, and prove a Gaussian limit for two independent
-short-branch increments. The limiting variance may be zero even though the finite-sample mean is random.
+exactly when the bias vanishes at every frequency, and prove a Gaussian limit for independent
+short-branch increments with possibly different limiting founder frequencies. The limiting variance may be zero even though the finite-sample mean is random.
 \end{abstract}
 
 \section{The question and the population mean}
@@ -89,7 +89,7 @@ Consequently the expected difference of their one-generation increments, with co
 count $m$, has magnitude at most $3K\|p-q\|_1/m$.
 \end{theorem}
 \begin{proof}
-Multiply \eqref{var} by $m/2$. The three correction terms go to zero.
+Multiply \eqref{var} by $m/2$. The correction terms go to zero.
 For any $f$ bounded by $K$ in magnitude,
 $|\sum_i(p_i-q_i)f_i|\le K\|p-q\|_1$. Apply this once to $H$, and twice to $\mu$
 by changing one of its two independent allele laws at a time. Apply Theorem~\ref{mom} to
@@ -126,28 +126,46 @@ the simplex are allowed.
 \end{proof}
 
 \begin{theorem}[Independent short-branch contrasts]\label{gauss}
-On each of two independent branches draw $m$ gametes from laws $p_m$ and $q_m$, respectively,
-with $p_m,q_m\to p$ coordinatewise. Denote their increments in the Hardy--Weinberg mean by
-$\Delta_m^L$ and $\Delta_m^R$. Then
+For a founder law $r$ set $\Delta=M-\mu(r)$ and
+$R_m=\sqrt m\,\Delta-2L_a/\sqrt m$. For any real $u$,
 \[
- \sqrt m(\Delta_m^L-\Delta_m^R)\ \Longrightarrow\ N(0,4V_A(p)).
+ \E (uR_m)^2 =\frac{u^2}{m}
+    \left[D^2+V_c/m+2(1-1/m)V_D\right].
 \]
-Equivalently, the limiting characteristic function at $u$ is $\exp[-2V_A(p)u^2]$,
-including point mass at zero when $V_A(p)=0$.
+Draw $m$ gametes independently on each of two independent branches.
+Let the respective founding laws converge coordinatewise, $p_m\to p$ and $q_m\to q$.
+Center each increment at its own founding mean. Then
+\begin{align*}
+ \sqrt m\,\Delta_m^L &\Longrightarrow N(0,2V_A(p)),\\
+ \sqrt m(\Delta_m^L-\Delta_m^R)&\Longrightarrow N(0,2V_A(p)+2V_A(q)).
+\end{align*}
+For $q=p$ the contrast has limiting characteristic function
+$\exp[-2V_A(p)u^2]$. A zero limiting variance denotes a point mass at zero.
 \end{theorem}
 \begin{proof}
-For either founding law $r_m$, set $\delta=\hat p-r_m$.
-By symmetry the increment is exactly
-$2\sum_i a_i(r_m)\delta_i + \delta^{\mathsf T}g\delta$.
-For finite $A$, $\E\|\delta\|_2^2=(1-\sum_i r_{m,i}^2)/m\le1/m$.
-Thus the quadratic term multiplied by $\sqrt m$ vanishes in $L^1$, by the matrix norm bound.
-The linear term on that scale is $m^{-1/2}\sum_s 2a_{X_s}(r_m)$.
-Its summands are centered and uniformly bounded, and their variance tends to $2V_A(p)$
-by continuity. At each fixed $u$ their one-draw characteristic function at $u/\sqrt m$
-is $1-u^2\Var(2a_X(r_m))/(2m)+O(m^{-3/2})$ by Taylor's formula with uniform bounded
-third moment. Its $m$th power tends to $\exp[-V_A(p)u^2]$. The discarded term gives
-vanishing characteristic-function error since $|e^{ix}-e^{iy}|\le |x-y|$. Independence
-multiplies the two limits at $u$ and $-u$, proving the result.
+Expanding the ordered pairs gives
+$R_m=(mD+L_c+2U)/m^{3/2}$, with $U=\sum_{s<t}d_{X_sX_t}$.
+The diagonal and pair sums are centered. Conditioning on a shared draw makes distinct pair
+terms orthogonal, and it makes each pair term orthogonal to every diagonal term.
+Thus their second moments are $mV_c$ and $\binom m2 V_D$, respectively, which gives
+the identity. The moments depend continuously on the founder frequencies even on
+the boundary of the simplex. Consequently the squared change in the characteristic function
+on discarding $uR_m$ is bounded by $\E(uR_m)^2\to0$, by Jensen's inequality and
+$|e^{ix}-e^{iy}|\le |x-y|$.
+
+For a sequence $r_m\to r$, put $z_{mi}=2\mathrm{i}u a_i(r_m)$.
+For each allele, Taylor expansion gives
+\[
+ m\left(e^{z_{mi}/\sqrt m}-1-z_{mi}/\sqrt m\right)
+   \longrightarrow -2u^2a_i(r)^2.
+\]
+The absolute remainder on this scale is bounded by
+$|z_{mi}|^3 e^{|z_{mi}|/\sqrt m}/\sqrt m$.
+The weighted sum of the linear terms is zero. Summing over the finite allele set shows that
+$m$ times the one-draw characteristic function minus $m$ tends to $-u^2V_A(r)$.
+Independence raises the one-draw characteristic function to the $m$th power, so the
+branch limit is $\exp[-u^2V_A(r)]$. Multiply the limits for $p$ and $q$ at $u$ and $-u$.
+The continuity theorem for characteristic functions gives the stated distributional limits.
 \end{proof}
 The theorem concerns two single-generation branch increments. Repeated generations change the
 frequencies and hence $V_A$. For example, with two equally frequent alleles, diagonal values zero,

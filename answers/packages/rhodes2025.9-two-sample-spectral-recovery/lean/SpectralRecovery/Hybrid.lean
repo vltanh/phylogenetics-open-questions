@@ -1,19 +1,14 @@
-import SpectralRecovery.Kernel
+module
 
-/-! Exact recovery of binary inheritance and pairwise inheritance correlation. -/
+public import SpectralRecovery.Kernel
+
+@[expose] public section
 
 noncomputable section
 namespace SpectralRecovery
 namespace Hybrid
 
 open Kernel
-
-def decodeGamma (u v : ℝ) : ℝ := (1 + u - v) / 2
-
-def decodeRho (u v : ℝ) : ℝ :=
-  1 - (1 - u - v) / (2 * decodeGamma u v * (1 - decodeGamma u v))
-
-def massAt (A κ t : ℝ) : ℝ := A / κ * Real.exp (-κ * t)
 
 theorem gamma_inverse (γ ρ : ℝ) :
     decodeGamma (leftMass γ ρ) (rightMass γ ρ) = γ := by
@@ -27,9 +22,9 @@ theorem rho_inverse (γ ρ : ℝ) (hγ : γ ≠ 0) (hγ' : γ ≠ 1) :
   have hc : 1 - γ ≠ 0 := sub_ne_zero.mpr (Ne.symm hγ')
   unfold leftMass rightMass
   field_simp [hγ, hc]
-  <;> ring
+  ring
 
-/-- The two diagonal transition ratios identify both parameters jointly. -/
+/-- `lem:decode` The two diagonal transition ratios identify both parameters jointly. -/
 theorem pair_inheritance_injective (γ ρ γ' ρ' : ℝ)
     (hγ : γ ≠ 0) (hγ1 : γ ≠ 1)
     (hL : leftMass γ ρ = leftMass γ' ρ')
@@ -48,18 +43,19 @@ theorem pair_inheritance_injective (γ ρ γ' ρ' : ℝ)
       _ = decodeRho (leftMass γ ρ') (rightMass γ ρ') := by rw [hL, hR]
       _ = ρ' := rho_inverse γ ρ' hγ hγ1
 
+/-- `lem:decode` An edge amplitude determines its diagonal mass at either boundary. -/
 theorem boundary_mass_from_amplitude (κ p b t : ℝ) (hκ : κ ≠ 0) :
     massAt (κ * p * Real.exp (κ * b)) κ t =
       p * Real.exp (-κ * (t - b)) := by
   unfold massAt
   rw [show -κ * (t - b) = κ * b + -κ * t by ring, Real.exp_add]
   field_simp [hκ]
-  <;> ring
 
 theorem positive_boundary_mass (A κ t : ℝ) (hA : 0 < A) (hκ : 0 < κ) :
     0 < massAt A κ t :=
   mul_pos (div_pos hA hκ) (Real.exp_pos _)
 
+/-- `lem:decode` Child-normalized parental masses determine the local split parameters. -/
 theorem diagonal_ratio_inverse (p γ ρ : ℝ) (hp : p ≠ 0)
     (hγ : γ ≠ 0) (hγ1 : γ ≠ 1) :
     decodeGamma ((p * leftMass γ ρ) / p) ((p * rightMass γ ρ) / p) = γ ∧

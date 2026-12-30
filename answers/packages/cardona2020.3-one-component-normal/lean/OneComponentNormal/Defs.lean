@@ -76,7 +76,7 @@ instance instDecidableCanonical : (t : Core) → Decidable t.Canonical
     letI := instDecidableCanonical u
     inferInstanceAs (Decidable (t.minLeaf < u.minLeaf ∧ t.Canonical ∧ u.Canonical))
 
-/-- Isomorphism of labelled rooted cores; the children of a fork are unordered. -/
+/-- Isomorphism of labelled rooted cores. The children of a fork are unordered. -/
 inductive Iso : Core → Core → Prop
   | leaf (x : ℕ) : Iso (leaf x) (leaf x)
   | mark {x : ℕ} {t u : Core} : Iso t u → Iso (mark x t) (mark x u)
@@ -112,7 +112,7 @@ def height : Core → ℕ
 def objects (U S D : Finset ℕ) : Finset Core :=
   (boundedCores U (S ∪ D) (2 * U.card + S.card + 2 * D.card)).filter (Matches U S D)
 
-/-- Exact count of canonical marked cores, not defined through a counting recurrence. -/
+/-- Cardinality of the finite set of canonical marked cores. -/
 def count (U S D : Finset ℕ) : ℕ := (objects U S D).card
 
 end Core

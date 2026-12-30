@@ -123,5 +123,59 @@ theorem eventual_family_recovery {Q Output : Type*} [Fintype Q]
       decode (callTable (ε m) (observed m)) = decode (truthTable truth) := by
   exact NonbinaryQDC.eventual_family_recovery truth gap ε observed decode hε hc hgap
 
+open MeasureTheory ProbabilityTheory
+
+theorem directional_calls {truth : Option Quartet} {h : Frequencies} {g ε : ℝ}
+    (hε : 0 ≤ ε) (hgap : ∀ r, truth = some r → 3 * ε < g)
+    (hd : ∀ i, deviation truth i (h i) (population truth g i) ≤ ε) :
+    calls h ε = truthCalls truth := by
+  exact NonbinaryQDC.directional_calls hε hgap hd
+
+theorem one_sided_average {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
+    [IsProbabilityMeasure μ] {m : ℕ} (hm : 0 < m) (X : Fin m → Ω → ℝ)
+    (hmX : ∀ j, AEMeasurable (X j) μ) (hb : ∀ j, ∀ᵐ ω ∂μ, X j ω ∈ Set.Icc (0 : ℝ) 1)
+    (hi : iIndepFun X μ) (truth : Option Quartet) (i : Quartet)
+    {ε : ℝ} (hε : 0 ≤ ε) :
+    μ.real {ω | ε < deviation truth i (average X ω) (expectedAverage μ X)} ≤
+      Real.exp (-2 * m * ε ^ 2) := by
+  exact NonbinaryQDC.one_sided_average μ hm X hmX hb hi truth i hε
+
+theorem directional_sound {truth : Option Quartet} {h : Frequencies} {g ε : ℝ}
+    (hg : 0 ≤ g) (hd : ∀ i, deviation truth i (h i) (population truth g i) ≤ ε) :
+    calls h ε ⊆ truthCalls truth := by
+  exact NonbinaryQDC.directional_sound hg hd
+
+theorem simultaneous_sampling {Ω Q : Type*} [MeasurableSpace Ω] [Fintype Q]
+    (μ : Measure Ω) [IsProbabilityMeasure μ] (m : Q → ℕ) (hm : ∀ q, 0 < m q)
+    (X : ∀ q, Quartet → Fin (m q) → Ω → ℝ)
+    (hmX : ∀ q i j, AEMeasurable (X q i j) μ)
+    (hb : ∀ q i j, ∀ᵐ ω ∂μ, X q i j ω ∈ Set.Icc (0 : ℝ) 1)
+    (hi : ∀ q i, iIndepFun (X q i) μ)
+    (truth : Q → Option Quartet) (gap ε bias : Q → ℝ)
+    (hε : ∀ q, 0 ≤ ε q)
+    (hmean : ∀ q i, deviation (truth q) i (expectedAverage μ (X q i))
+      (population (truth q) (gap q) i) ≤ bias q) :
+    μ.real {ω | ∃ q i, ε q + bias q <
+        deviation (truth q) i (average (X q i) ω) (population (truth q) (gap q) i)} ≤
+      ∑ q, 3 * Real.exp (-2 * m q * ε q ^ 2) := by
+  exact NonbinaryQDC.simultaneous_sampling μ m hm X hmX hb hi truth gap ε bias hε hmean
+
+theorem sampling_bound {Ω Q Output : Type*} [MeasurableSpace Ω] [Fintype Q]
+    (μ : Measure Ω) [IsProbabilityMeasure μ] (m : Q → ℕ) (hm : ∀ q, 0 < m q)
+    (X : ∀ q, Quartet → Fin (m q) → Ω → ℝ)
+    (hmX : ∀ q i j, AEMeasurable (X q i j) μ)
+    (hb : ∀ q i j, ∀ᵐ ω ∂μ, X q i j ω ∈ Set.Icc (0 : ℝ) 1)
+    (hi : ∀ q i, iIndepFun (X q i) μ)
+    (truth : Q → Option Quartet) (gap ε bias : Q → ℝ)
+    (hε : ∀ q, 0 ≤ ε q) (hbias : ∀ q, 0 ≤ bias q)
+    (hmean : ∀ q i, deviation (truth q) i (expectedAverage μ (X q i))
+      (population (truth q) (gap q) i) ≤ bias q)
+    (hgap : ∀ q r, truth q = some r → 3 * (ε q + bias q) < gap q)
+    (decode : (Q → Finset Quartet) → Output) :
+    μ.real {ω | decode (callTable (fun q => ε q + bias q)
+      (fun q i => average (X q i) ω)) ≠ decode (truthTable truth)} ≤
+       ∑ q, 3 * Real.exp (-2 * m q * ε q ^ 2) := by
+  exact NonbinaryQDC.sampling_bound μ m hm X hmX hb hi truth gap ε bias hε hbias hmean hgap decode
+
 end NonbinaryQDCChallenge
 end

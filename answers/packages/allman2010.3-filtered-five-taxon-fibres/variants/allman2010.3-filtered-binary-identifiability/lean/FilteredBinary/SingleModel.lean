@@ -118,27 +118,26 @@ theorem coordinates_realize (q : Coordinates) (hq : Admissible q) :
   · apply (sq_eq_sq₀ hny hy.le).1
     rw [mul_pow,sd,se]
     field_simp [ne_of_gt hy,ne_of_gt hC,ne_of_gt hF]
-    <;> ring
+
   · apply (sq_eq_sq₀ hnA hA.le).1
     rw [mul_pow,mul_pow,sx,su,sc]
     field_simp [ne_of_gt hx,ne_of_gt hA,ne_of_gt hB,ne_of_gt hC]
-    <;> ring
+
   · apply (sq_eq_sq₀ hnB hB.le).1
     rw [mul_pow,mul_pow,mul_pow,sx,su,sv,sd]
     field_simp [ne_of_gt hx,ne_of_gt hy,ne_of_gt hA,ne_of_gt hB,ne_of_gt hC,ne_of_gt hF]
-    <;> ring
+
   · apply (sq_eq_sq₀ hnE hE.le).1
     rw [mul_pow,mul_pow,mul_pow,sx,su,sv,se]
     field_simp [ne_of_gt hx,ne_of_gt hy,ne_of_gt hA,ne_of_gt hB,ne_of_gt hC,ne_of_gt hF]
-    <;> nlinarith only [hcsq]
+    nlinarith only [hcsq]
   · apply (sq_eq_sq₀ hnC hC.le).1
     rw [mul_pow,mul_pow,sc,sv,sd]
     field_simp [ne_of_gt hy,ne_of_gt hA,ne_of_gt hB,ne_of_gt hC,ne_of_gt hF]
-    <;> ring
+
   · apply (sq_eq_sq₀ hnF hF.le).1
     rw [mul_pow,mul_pow,sc,sv,se]
     field_simp [ne_of_gt hy,ne_of_gt hA,ne_of_gt hB,ne_of_gt hC,ne_of_gt hF]
-    <;> ring
 
 theorem realize_coordinates (p : GenericEdges) (hp : ValidGenericEdges p)
     (hl : p.a = p.b) : realize (coordinates p) = p := by
@@ -154,23 +153,23 @@ theorem realize_coordinates (p : GenericEdges) (hp : ValidGenericEdges p)
   · dsimp [realize,coordinates]
     rw [Real.sqrt_sq ha.le,hl]
   · have hr : (p.a*p.u*p.c)*(p.c*p.v*p.d)/(p.a*p.u*p.v*p.d) = p.c^2 := by
-      field_simp [haneq,huneq,hvneq,hdneq] <;> ring
+      field_simp [haneq,huneq,hvneq,hdneq]
     dsimp [realize,coordinates]
     rw [hr,Real.sqrt_sq hc.le]
   · have hr : (p.d*p.e)*(p.c*p.v*p.d)/(p.c*p.v*p.e) = p.d^2 := by
-      field_simp [hcneq,hvneq,heneq] <;> ring
+      field_simp [hcneq,hvneq,heneq]
     dsimp [realize,coordinates]
     rw [hr,Real.sqrt_sq hd.le]
   · have hr : (p.d*p.e)*(p.c*p.v*p.e)/(p.c*p.v*p.d) = p.e^2 := by
-      field_simp [hcneq,hvneq,hdneq] <;> ring
+      field_simp [hcneq,hvneq,hdneq]
     dsimp [realize,coordinates]
     rw [hr,Real.sqrt_sq he.le]
   · have hr : (p.a*p.u*p.c)*(p.a*p.u*p.v*p.d)/(p.a^2*(p.c*p.v*p.d)) = p.u^2 := by
-      field_simp [haneq,hcneq,hvneq,hdneq] <;> ring
+      field_simp [haneq,hcneq,hvneq,hdneq]
     dsimp [realize,coordinates]
     rw [hr,Real.sqrt_sq hu.le]
   · have hr : (p.a*p.u*p.v*p.d)*(p.c*p.v*p.e)/((p.d*p.e)*(p.a*p.u*p.c)) = p.v^2 := by
-      field_simp [haneq,hcneq,huneq,hdneq,heneq] <;> ring
+      field_simp [haneq,hcneq,huneq,hdneq,heneq]
     dsimp [realize,coordinates]
     rw [hr,Real.sqrt_sq hv.le]
 
@@ -179,7 +178,7 @@ theorem pairMass_formula (p : GenericEdges) (hl : p.a = p.b) (i : Fin 10) :
   fin_cases i <;>
     simp [genericPairMass,weight,leftWeight,rightWeight,leftMiddleWeight,
       crossMinusWeight,crossPlusWeight,rightMinusWeight,rightPlusWeight,
-      coordinates,genericMass,transition,Fintype.sum_bool,hl] <;> ring
+      coordinates,genericMass,transition,hl] <;> ring
 
 theorem observation_formula (p : GenericEdges) (hl : p.a = p.b) (i : Fin 10) :
     genericObservation p i = coordinateObservation (coordinates p) i := by

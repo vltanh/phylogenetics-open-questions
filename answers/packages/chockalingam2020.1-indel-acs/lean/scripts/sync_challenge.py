@@ -80,7 +80,7 @@ def main():
         else:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(expected)
-    print(f"PASS: shared definitions and {len(TARGETS)} target headers match source; Lean was not run")
+    print(f"PASS: shared definitions and {len(TARGETS)} target headers match source")
 
 
 if __name__ == "__main__":

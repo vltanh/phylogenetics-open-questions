@@ -1,8 +1,10 @@
-import SoftCluster.Closure
-import SoftCluster.ExchangeDefs
+module
 
-/-! Minimal-cluster exchange for literal finite hierarchies.
-This is a source-reviewed Lean draft; compilation is not claimed. -/
+public import SoftCluster.Closure
+public import SoftCluster.ExchangeDefs
+
+@[expose] public section
+
 noncomputable section
 namespace SoftCluster
 variable {α : Type*} [DecidableEq α]
@@ -45,8 +47,7 @@ theorem stable_sdiff_of_crossing {F : Finset (Finset α)} {A B : Finset α}
         Finset.disjoint_left.mp hd hxb hx⟩
   · exact Or.inr (Or.inr (hd.mono_left Finset.sdiff_subset))
 
-/-- A minimal nontrivial stable cluster with at least three taxa is strong:
-it cannot cross any other stable cluster. -/
+/-- A minimal nontrivial stable cluster with at least three taxa cannot cross any other stable cluster. -/
 theorem minimal_large_is_strong {F : Finset (Finset α)} {A B : Finset α}
     (hA : MinimalNontrivial F A) (hcard : 3 ≤ A.card) (hB : Stable F B) :
     Compatible A B := by
@@ -99,6 +100,7 @@ theorem move_fixed {a b : α} {C : Finset α} (h : a ∈ C ↔ b ∈ C) :
   · subst x; simpa using h
   · simp [hx]
 
+omit [Fintype α] in
 theorem pair_twins {a b : α} {C : Finset α}
     (h : Compatible {a, b} C) :
     (a ∈ C ↔ b ∈ C) ∨ C = {a} ∨ C = {b} := by
@@ -115,7 +117,7 @@ theorem pair_twins {a b : α} {C : Finset α}
           have hm := hp hx
           simp only [Finset.mem_insert, Finset.mem_singleton] at hm
           rcases hm with hxa | hxb
-          · simpa [hxa]
+          · simp [hxa]
           · exact False.elim (hb (hxb ▸ hx))
         · intro hx
           simp only [Finset.mem_singleton] at hx
@@ -129,7 +131,7 @@ theorem pair_twins {a b : α} {C : Finset α}
           simp only [Finset.mem_insert, Finset.mem_singleton] at hm
           rcases hm with hxa | hxb
           · exact False.elim (ha (hxa ▸ hx))
-          · simpa [hxb]
+          · simp [hxb]
         · intro hx
           simp only [Finset.mem_singleton] at hx
           simpa [hx] using hb
@@ -162,7 +164,7 @@ theorem move_erase (a b : α) (B : Finset α) :
 @[simp] theorem move_univ (a b : α) : move a b Finset.univ = Finset.univ := by
   ext x; simp
 
-theorem move_singleton_anchor {a b : α} (hab : a ≠ b) :
+theorem move_singleton_anchor {a b : α} (_hab : a ≠ b) :
     move a b {a} = {a, b} := by
   ext x
   by_cases hx : x = b
@@ -184,7 +186,7 @@ theorem no_anchor_singleton_in_image {a b : α} (hab : a ≠ b)
   rcases Finset.mem_image.mp hm with ⟨B, _, he⟩
   have hh := (move_pair_membership hab B).mp
   have hba : b ∈ ({a} : Finset α) := he ▸ hh (by rw [he]; simp)
-  simpa [Ne.symm hab] using hba
+  simp [Ne.symm hab] at hba
 
 theorem no_moved_singleton_in_image {a b : α} (hab : a ≠ b)
     (H : Finset (Finset α)) : {b} ∉ H.image (move a b) := by
@@ -192,21 +194,21 @@ theorem no_moved_singleton_in_image {a b : α} (hab : a ≠ b)
   rcases Finset.mem_image.mp hm with ⟨B, _, he⟩
   have hh := (move_pair_membership hab B).mpr
   have hab' : a ∈ ({b} : Finset α) := he ▸ hh (by rw [he]; simp)
-  simpa [hab] using hab'
+  simp [hab] at hab'
 
 end Move
 
 /-- There is at most one nonempty hierarchy edge whose endpoints differ only
-by the leaf `b`. This is the entire cardinality issue in the pair exchange. -/
+by the leaf `b`. -/
 theorem unique_erase_upper {H : Finset (Finset α)} (hH : Hierarchy H)
     (hempty : ∅ ∉ H) {b : α} {P Q : Finset α}
     (hP : P ∈ H) (hbP : b ∈ P) (heP : P.erase b ∈ H)
     (hQ : Q ∈ H) (hbQ : b ∈ Q) (heQ : Q.erase b ∈ H) : P = Q := by
   have hpnon : (P.erase b).Nonempty := by
-    apply Finset.nonempty_iff_ne_empty.mpr
+    apply Finset.ne_empty_iff_nonempty.mp
     intro he; exact hempty (he ▸ heP)
   have hqnon : (Q.erase b).Nonempty := by
-    apply Finset.nonempty_iff_ne_empty.mpr
+    apply Finset.ne_empty_iff_nonempty.mp
     intro he; exact hempty (he ▸ heQ)
   have upper_le : ∀ U V : Finset α, U ∈ H → V ∈ H →
       b ∈ U → V.erase b ∈ H → (U.erase b).Nonempty → U ⊆ V → V ⊆ U := by
@@ -312,7 +314,7 @@ theorem moved_card {H : Finset (Finset α)} (hH : Hierarchy H)
   omega
 
 theorem moved_admissible {F H : Finset (Finset α)} (hH : Admissible F H)
-    {a b : α} (hab : a ≠ b) (hp : Stable F {a, b}) :
+    {a b : α} (_hab : a ≠ b) (hp : Stable F {a, b}) :
     Admissible F (movedHierarchy a b H) := by
   classical
   have hmem : ∀ C ∈ movedHierarchy a b H,
@@ -338,7 +340,7 @@ theorem moved_admissible {F H : Finset (Finset α)} (hH : Admissible F H)
     refine ⟨?_, ?_⟩
     · intro he
       have ha : a ∈ (Finset.univ : Finset α) := Finset.mem_univ a
-      simpa [he] using ha
+      simp [he] at ha
     · exact Finset.mem_image.mpr ⟨Finset.univ, hH.1.2.1, move_univ a b⟩
   · intro x
     by_cases hxa : x = a
@@ -411,8 +413,7 @@ theorem minimal_exchange (F H : Finset (Finset α)) (hH : Admissible F H)
     have hh := pair_exchange hH hab hp
     exact ⟨movedHierarchy a b H, hh.1, heq ▸ hh.2.1, hh.2.2⟩
 
-/-- Every minimal nontrivial stable cluster belongs to a maximum hierarchy.
-The conclusion preserves any supplied maximum objective value. -/
+/-- Every minimal nontrivial stable cluster belongs to a maximum hierarchy. -/
 theorem maximum_contains_minimal (F H : Finset (Finset α))
     (hH : MaximumHierarchy F H) (A : Finset α) (hA : MinimalNontrivial F A) :
     ∃ K, MaximumHierarchy F K ∧ A ∈ K ∧ K.card = H.card := by

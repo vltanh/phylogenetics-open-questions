@@ -1,47 +1,27 @@
-# Paper–Lean correspondence
+# Mathematical coverage
 
-All declarations below are in namespace `PairwiseBlob`. The independent Challenge and Solution repeat the same statements in namespace `PairwiseBlobChallenge`. They are **complete, source-reviewed proof drafts, uncompiled**. The map describes mathematical scope, not an executed kernel verdict.
+[The theorem map](docs/theorem-map.tsv) lists the numbered manuscript results, proof declarations and independent interface names. [The dependency table](docs/paper_routes.tsv) lists the references in each proof. The proof library is [PairwiseBlob](lean/PairwiseBlob).
 
-| Paper claim | Lean declaration(s) | Exact content |
-| --- | --- | --- |
-| Proposition 2.1, four-cycle | `cycle_graph_certificate` | Nine-vertex binary rooted DAG, nine edges, connectedness by all cuts, no nontrivial single-edge cut, and connected eight-edge switchings |
-| Proposition 2.1, triangle | `triangle_graph_certificate` | Same structural conditions, explicit `{A,D,W}` boundary containing only the stem, and connected switchings |
-| Lemma 2.2, pair paths | `literal_path_certificates` | Every literal vertex/edge path is simple, has the required endpoints, and avoids the deleted edge |
-| Proposition 2.3, four-cycle | `cycle_paths_evaluate` | Exact evaluation of weighted switching path products |
-| Proposition 2.3, triangle | `triangle_paths_evaluate` | Exact evaluation of weighted switching path products |
-| Lemma 2.2, root paths | `literal_root_path_certificates` | Every literal root-to-leaf path is a simple path in the given switching |
-| Proposition 2.4, four-cycle | `cycle_parity_evaluate` | Product over edges appearing an odd number of times among four root paths, averaged over switchings |
-| Proposition 2.4, triangle | `triangle_parity_evaluate` | The same literal edge-parity calculation, including cancellation of stem and hybrid-edge factors |
-| Theorem 3.1 | `balanced_collision` | Equality of all six arrays under the two shape identities and nonzero denominators |
-| Lemma 3.2 | `shape_parameters` | Positive square-root choices, `q<1`, and all three required polynomial identities |
-| Lemma 3.3 | `pendant_bounds` | All four inverse pendant factors lie in `(0,1)` under the stated polynomial inequalities |
-| Theorem 3.4 | `fourth_order_gap` | Exact fourth-order difference `2abcd(fg-k)`; positivity follows in Theorem 6.3 |
-| Proposition 4.1, identities | `cycle_product_gaps` | Exact two quartet-product gaps |
-| Proposition 4.1, strictness | `positive_cycle_unique_minimum` | The strict positive-factor hypotheses imply a unique smallest product |
-| Proposition 4.2 | `triangle_no_unique_minimum` | `fg<=k` gives no unique minimum |
-| Proposition 4.3, relabelling | `unique_minimum_permutation` | Invariance under every permutation of the three quartet products |
-| Proposition 4.3, exclusion | `no_cycle_match_nonanomalous` | No equality after any product permutation under the stated positive hypotheses |
-| Theorem 4.4 | `attenuate_pendants` | Existence of a common pendant attenuation satisfying all four strict bounds whenever `fg>k` |
-| Proposition 5.1 | `pairwise_observables_equal` | Equal coefficient arrays give equal defined JC pair matrices and logDet values; equality for an arbitrary function is substitution |
-| Proposition 5.2 | `graft_preserves_equality` | Equality of the exact piecewise decorated kernel for any index type, block map, attachment factors, and within-block kernel |
-| Proposition 5.3 | `no_decoder` | Equal observation arguments cannot be mapped to two distinct required outputs |
-| Theorem 6.1 | `collision_region_open` | Openness in all nine reduced coordinates |
-| Proposition 6.2 | `witness_in_region` | The rational parameter tuple belongs to that strict open region |
-| Theorem 6.3, algebra and interiority | `open_region_collision` | Every source point in the region yields interior four-cycle factors, exact pair equality, exact fourth-order gap, and positive gap |
-| Proposition 6.4 | `exact_rational_collision` | Equality at the rational witness, the explicit common six-vector, and the two stated fourth moments |
+## Graph and distance observations
 
-## Composition and background
+| Mathematical object | Lean representation and boundary |
+| --- | --- |
+| Network and split | `Network.Model` uses a topological rank, a root, labelled terminal vertices with unique parents, and at most binary branching. A branching node has at most one parent. `Model.Split Y A` is a nonempty bipartition cut by one active arc in the ancestor graph on `Y`. |
+| Paths and data | `Leg` records vertices and arcs of a directed path. `Trek` requires arms from a common peak meeting only at the peak. `Model.data` is the set of sums of real lengths over such paths. This definition drops multiplicities. |
+| Separation | `split_of_separated` derives a bridge from intersection of mixed joined sets. The proof includes the doubled directed graph, the common dominator argument, the splice and the unique entering arc. |
+| Recovery | `split_iff_balanced`, `split_iff_noisy`, `split_iff_clock` and `split_iff_clock_noisy` are equivalences between the graph split and tests on the data. Both approximation directions are required. A singleton lower side has no within-side comparisons. |
+| Genericity | `Gap` tests sums of arc subsets when an internal arc occurs on only the second side. Extend the length array by zero on nonedges. `gap_generic_internal` permits any fixed background on the other coordinates. `gap_generic_affine` requires a nonzero witness for each possible contrast. `Gap.margin` gives a strictly positive margin. |
+| Search | `Model.Split.candidate` and `Lower.candidate` identify a threshold that produces the desired side. The operation count follows in the paper from enumerating labels and integer thresholds. The Python implementation has independent tests. |
+| Level-2 example | `Good.model` constructs graph models. `rows_eq_data` proves that the support of the parent recursion agrees with the up-down definition. `binary_collision` exhibits models with distinct split status and identical distance functions. `masses_equal` compares exact integer weights at every distance. The paper interprets the recursion as independent parent choice. The test suite sums explicit switchings independently. |
 
-The network conclusion of Theorem 6.3 combines `open_region_collision` with the two graph certificates, literal path/parity evaluation, and the observation lemma. It is not encoded as a single imported abstract network-identifiability hypothesis. The directed graphs and cut sets are actual finite objects, not boolean labels assigned their claimed properties.
+The graph target is the set of splits. Its conventional conversion to a reduced tree, removal of irrelevant ancestors, and subdivision to represent parallel arcs are graph interpretations. The nonclock generic equivalence applies when the separation condition holds. For a separated source and an unrestricted competitor the necessity test gives inclusion of the competitor's splits.
 
-The following are explicitly identified background interpretations rather than additional novel formal theorems:
+## Literal graphs and substitution
 
-- For stationary JC, multiplying transition matrices multiplies attenuations, and the nontrivial character expectation is the product of the relevant edge attenuations. Thus literal path and parity expressions describe population observations. The independent checker also verifies this interpretation directly by enumerating both complete rational site laws.
-- A connected graph with nine vertices and eight edges is a tree, so the certified simple paths are the unique switching paths.
-- The displayed networks are level 1 because each has exactly its listed simple cycle. Contracting that cycle identifies the reduced tree of blobs; nontrivial bridges distinguish the two trees.
-- Any root-edge product in `(0,1)` can be split into two factors in `(0,1)` by positive square roots.
-- Relabelling four taxa permutes the three quartet pairings. The formal exclusion covers **every** permutation, so it applies to any leaf order or hybrid placement.
-- Attaching pendant trees gives the piecewise kernel in Proposition 5.2. The graph fact that new pendant bridges lie within a single attachment block is a written argument, not an encoded graph-operation theorem.
-- A nonempty Euclidean open subset of the nine-dimensional source domain cannot be removed by an exceptional set of measure zero or by a proper algebraic exceptional set. The paper uses this to interpret the source-wise generic obstruction, while permitting exceptional admissible alternative parameters.
+The level-1 examples use explicit arc indices, finite vertex sets, degree and rank checks, cuts of the underlying graph and path tables. The triangle `T` and its branching-hybrid partner `J` have different cuts. `linked_from_triangle` and `linked_from_joint` preserve positivity in both directions. `linked_distances` preserves each switching distance. `linked_profiles` compares the length weighted by any function of the descendant set, which includes each cluster indicator. Suppressing unary vertices, reading a weighted tree from clusters, and interpreting semigroup composition are background operations.
 
-The universal distance-set conjecture and the network multispecies coalescent model are outside the statements. The paper makes these limits explicit. The formalization contains no claim that full site laws coincide, no statistical independence claim about pair counts, and no assertion that a generic source four-cycle is ambiguous.
+`transition_mul` and `path_transition` give the stationary path calculation, `pair_mixture` gives its affine average and `logdet_formula` computes the normalized determinant expression. `parity_expectation` uses an explicit finite sum over independent Klein group increments conditional on any root base. The usual interpretation of conditional independence, pruning a tree to a path, and reading a nonzero moment difference as inequality of laws are given in the manuscript.
+
+The finite algebra compares a triangle and a four-cycle with a single inheritance parameter each. `fixed_criterion` eliminates the free mixture parameter for a specified placement. `order_criterion` handles every permutation of the leaf roles. `all_order_fourth_gap` gives the gap when the minimum pairing occupies the opposite positions. `open_obstruction` excludes every decoder of a function of the population coefficient array on the indicated region. `graft_preserves_equality` covers the exact decorated kernel identity. The path decomposition and persistence of a bridge under arbitrary pendant-tree grafting are hand arguments with independent finite graph checks.
+
+The scope excludes a general stochastic-process formalization, nonclock coalescent identifiability and joint finite-sample fluctuations of empirical pair matrices.

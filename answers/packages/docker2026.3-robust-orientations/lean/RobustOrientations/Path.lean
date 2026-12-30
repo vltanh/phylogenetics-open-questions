@@ -1,9 +1,11 @@
-import RobustOrientations.Defs
-import Mathlib.Algebra.Order.Ring.Unbundled.Rat
+module
+
+public import RobustOrientations.BudgetDefs
+public import Mathlib.Algebra.Order.Ring.Unbundled.Rat
+
+@[expose] public section
 
 namespace RobustOrientations
-
-def Step (b : Bool) (x y : ℚ) : Prop := if b then y < x else x < y
 
 private theorem lt_midpoint {a z : ℚ} (h : a < z) : a < (a + z) / 2 := by
   apply (Rat.lt_div_iff (by decide : (0 : ℚ) < 2)).mpr

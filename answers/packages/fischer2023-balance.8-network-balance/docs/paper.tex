@@ -1,0 +1,98 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\HH}{\mathsf H}
+\title{Route ambiguity in rooted phylogenetic networks}
+\author{The-Anh Vu-Le}
+\date{Research draft}
+\begin{document}\maketitle
+\begin{abstract}
+A leaf can have several ancestral routes. We measure the uncertainty about the route left after observing the leaf. Forward and reverse entropy formulas express this quantity in terms of vertex and edge flows. The reverse formula gives a sharp indegree bound and an equality criterion. A tree and a normal gall illustrate how equal leaf probabilities can hide different route entropies.
+\end{abstract}
+
+Fischer et al.\ \cite[Section~28.2]{f} ask which tree balance indices extend to networks and which features require a network-specific index. The $B_2$ index of Bienvenu, Cardona and Scornavacca \cite{b} measures the dispersion of the terminal leaf. A related backward-path construction \cite{rev} chooses parents uniformly. The reverse of a forward random walk generally chooses them with unequal probabilities.
+
+\section{Routes and endpoints}
+Use logarithms to base two. For a finite list $p$ of masses define
+$\HH(p)=-\sum_i p_i\log_2 p_i$, with zero terms omitted. At the root $\rho$ of a finite simple directed acyclic graph, start a walk that chooses an outgoing arc uniformly until reaching a sink. All vertices are reachable. Let $P$ be the complete path and $L$ its terminal leaf. Define
+\[
+ B_2=\HH(L), \qquad R=\HH(P)-\HH(L).
+\]
+The route distribution can be arranged in rows by final leaf.
+
+\begin{theorem}\label{groups}
+Scaling a list of masses by $c\ge0$ gives
+$\HH(cp)=c\HH(p)-c\log_2 c\sum_i p_i$.
+For rows $p_j$ with strictly positive sums $s_j$, writing $p$ for their concatenation,
+\[
+ \HH(p)-\HH((s_j)_j)=\sum_j s_j\HH(p_j/s_j).
+\]
+Thus $R$ is the conditional entropy of a path given its endpoint.
+\end{theorem}
+\begin{proof}
+Expand the logarithm of each nonzero product. A zero scale contributes zero on both sides. Apply the scaling formula with scale $1/s_j$ and rearrange, then add the row identities. In the path distribution the row sums are exactly the leaf probabilities.
+\end{proof}
+
+\section{Flow formulas}
+Number the vertices from $0$ to $k$ in topological order with root $0$. Let $q_v$ be the total mass of complete paths visiting $v$, and write $f_{uv}=q_u/d^+(u)$ on arcs $u\to v$. Degree symbols $d^+$ and $d^-$ denote outdegree and indegree. A sum over an empty child set contributes zero.
+
+\begin{theorem}\label{visits}
+Starting at vertex $x$, enumeration of paths with at most $d$ arcs has total mass one if $x+d\ge k$. For an arbitrary real function $F$ on vertices,
+\[
+ \sum_v q_v F(v)= F(0)+\sum_{u\to v}f_{uv}F(v).
+\]
+In particular $q_0=1$, and $q_v=\sum_{u\to v} f_{uv}>0$ for $v\ne0$.
+\end{theorem}
+\begin{proof}
+Every step increases the vertex number. For the mass assertion use induction on the remaining allowance $d$. A sink supplies the single path of length zero. At any other vertex the child path lists have unit mass by induction, and prepending the vertex divides each path mass by the outdegree.
+
+Charge a path at $u$ the value $F(u)$ less the average of $F$ over its children, using zero for the average at sinks. The expected total charge from $x$ equals $F(x)$ by the same induction, since the expected continuation cancels the subtracted average. A vertex occurs at most once. Sum charges first by vertex and rearrange to obtain the identity. Use vertex indicators to get the recursion for $q$. Every reachable vertex has positive mass by induction along a path to it.
+\end{proof}
+
+\begin{theorem}\label{flow}
+The forward and reverse formulas are
+\begin{align*}
+ \HH(P)&=\sum_{u:d^+(u)>0} q_u\log_2 d^+(u),\\
+ R&=\sum_{v\ne0} q_v \HH\big((f_{uv}/q_v)_{u\to v}\big).
+\end{align*}
+\end{theorem}
+\begin{proof}
+The negative logarithm of a complete path probability sums the logarithms of the outdegrees along its nonsink vertices. Taking expectations gives the first formula. By Theorem~\ref{visits} the incoming flows at $v\ne0$ sum to $q_v$. Expanding its contribution to the reverse sum gives
+$q_v\log_2 q_v-\sum_{u\to v}f_{uv}\log_2 f_{uv}$.
+Sum the second terms first by tail. At a nonsink $u$ the outgoing sum is
+$q_u\log_2 q_u-q_u\log_2 d^+(u)$. The internal terms cancel, the root contributes no logarithm of mass, and the remaining leaf terms give $-B_2$.
+\end{proof}
+
+\begin{theorem}\label{sharp}
+One has $0\le R\le\sum_{v\ne0}q_v\log_2 d^-(v)$. The lower equality holds exactly on rooted trees. Upper equality holds exactly when the arcs entering each vertex carry equal flows.
+\end{theorem}
+\begin{proof}
+By Theorems~\ref{visits} and~\ref{flow}, every weight and every conditional parent probability is positive. On a positive probability vector $p$ of length $m$, each entropy term is nonnegative, with zero sum only for $m=1$. For the upper bound put $a=1/m$. Each quantity
+\[
+ a-p_i-p_i\ln(a/p_i)
+\]
+is nonnegative by $\ln t\le t-1$, with equality exactly at $p_i=a$. Their sum is $\ln(2)(\log_2 m-\HH(p))$. Apply both bounds to each conditional distribution. A unique incoming arc at every nonroot vertex characterizes a rooted tree. Equal conditional probabilities amount to equal flows since all entries at a vertex have the same denominator.
+\end{proof}
+
+\section{Forks and galls}
+Consider the recursive representation with leaves, binary forks and galls. A gall has arms with $a,b$ side exits, one exit below the reticulation, and $a+b\ge1$. The normal class requires $a,b\ge1$. Attach a component at each exit. Starting from unit mass, each fork divides its mass equally. Each arm starts with half the entry mass and diverts half its remaining mass at each side exit.
+\begin{theorem}\label{example}
+The tree with a leaf and a cherry below its root and the gall with $a=b=1$ and all exits leaves have the same endpoint law, but respective ambiguities $0$ and $1/2$ bit.
+\end{theorem}
+\begin{proof}
+The tree has singleton rows of masses $1/2,1/4,1/4$. The gall splits the first row into two masses $1/4$ each. Direct evaluation leaves the endpoint entropy unchanged and raises the path entropy by half a bit.
+\end{proof}
+\begin{theorem}\label{feasible}
+A component tree with $r$ galls and $n$ leaves exists exactly when $n\ge1+r$ in the unrestricted class and $n\ge1+2r$ in the normal class.
+\end{theorem}
+\begin{proof}
+Induct on the component tree. A leaf supplies one slot, a fork adds one, and a gall adds $a+b$ relative to a single leaf. For attainment use a chain of galls with $(a,b)=(0,1)$ or $(1,1)$ respectively, putting each continuation below the reticulation. Fill the remaining exits with leaves. Binary forks supply any additional leaves.
+\end{proof}
+
+\begin{thebibliography}{9}
+\bibitem{f} M. Fischer et al., \emph{Tree Balance Indices}, \href{https://doi.org/10.1007/978-3-031-39800-1_28}{Chapter 28}, 2023.
+\bibitem{b} F. Bienvenu, G. Cardona and C. Scornavacca, \href{https://doi.org/10.1007/s00285-021-01662-7}{Revisiting Shao and Sokal's $B_2$ index of phylogenetic balance}, J. Math. Biol. (2021).
+\bibitem{rev} B. Corominas-Murtra et al., \href{https://doi.org/10.1088/1367-2630/12/11/113051}{Topological reversibility and causality in feed-forward networks}, New J. Phys. (2010).
+\end{thebibliography}
+\end{document}

@@ -1,103 +1,23 @@
-import Mathlib
+module
 
-open scoped BigOperators
+public import RawDeck.Defs
+public import RawDeck.ParityDefs
 
-/-! Independent raw-deck theorem statements. The deliberate placeholders here
-are excluded from the proof library and must never be imported by Solution. -/
-
--- BEGIN SHARED DEFINITIONS
-namespace RawDeck
-
-structure Diagram where
-  vertices : Finset ℕ
-  labels : Finset ℕ
-  parents : ℕ → Multiset ℕ
-  leafParent : ℕ → ℕ
-
-def coreParents (G : Diagram) : Multiset ℕ := ∑ v ∈ G.vertices, G.parents v
-def leafParents (G : Diagram) : Multiset ℕ := ∑ x ∈ G.labels, {G.leafParent x}
-def allParents (G : Diagram) : Multiset ℕ := coreParents G + leafParents G
-def indegree (G : Diagram) (v : ℕ) : ℕ := (G.parents v).card
-def outdegree (G : Diagram) (v : ℕ) : ℕ := (allParents G).count v
-def children (G : Diagram) (v : ℕ) : Finset ℕ :=
-  G.labels.filter (fun x => G.leafParent x = v)
-
-structure Valid (G : Diagram) : Prop where
-  parent_mem : ∀ x ∈ G.labels, G.leafParent x ∈ G.vertices
-  internal_mem : ∀ v ∈ G.vertices, ∀ u ∈ G.parents v, u ∈ G.vertices
-  outside : ∀ v ∉ G.vertices, G.parents v = 0
-  no_sink : ∀ v ∈ G.vertices, 0 < outdegree G v
-  no_unary : ∀ v ∈ G.vertices, indegree G v = 1 → outdegree G v ≠ 1
-  acyclic : ∃ height : ℕ → ℕ,
-    ∀ v ∈ G.vertices, ∀ u ∈ G.parents v, height u < height v
-
-def Rooted (G : Diagram) : Prop :=
-  ∃ r ∈ G.vertices, indegree G r = 0 ∧
-    ∀ v ∈ G.vertices, indegree G v = 0 → v = r
-
-noncomputable def predecessor (G : Diagram) (v : ℕ) : ℕ :=
-  if h : (G.parents v).card = 1 then
-    Classical.choose (Multiset.card_eq_one.mp h)
-  else 0
-
-def suppresses (G : Diagram) (x : ℕ) : Prop :=
-  indegree G (G.leafParent x) = 1 ∧ outdegree G (G.leafParent x) = 2
-
-def redirect (p q v : ℕ) : ℕ := if v = p then q else v
-
-noncomputable def card (G : Diagram) (x : ℕ) : Diagram := by
-  classical
-  exact
-    let p := G.leafParent x
-    let q := predecessor G p
-    let S := if suppresses G x then G.vertices.erase p else G.vertices
-    { vertices := S
-      labels := G.labels.erase x
-      parents := fun v => if v ∈ S then
-        if suppresses G x then (G.parents v).map (redirect p q)
-        else G.parents v
-        else 0
-      leafParent := fun y => if suppresses G x then redirect p q (G.leafParent y)
-        else G.leafParent y }
-
-def Siblings (G : Diagram) (x y : ℕ) : Prop :=
-  G.leafParent x = G.leafParent y
-
-structure IsIso (e : Equiv.Perm ℕ) (G H : Diagram) : Prop where
-  vertices : ∀ v, v ∈ G.vertices ↔ e v ∈ H.vertices
-  labels : G.labels = H.labels
-  parents : ∀ v ∈ G.vertices, (G.parents v).map e = H.parents (e v)
-  leafParent : ∀ x ∈ G.labels, e (G.leafParent x) = H.leafParent x
-
-def Equivalent (G H : Diagram) : Prop := ∃ e, IsIso e G H
-
-def SameCards (G H : Diagram) (D : Finset ℕ) : Prop :=
-  G.labels = H.labels ∧ ∀ x ∈ D, Equivalent (card G x) (card H x)
-
-def Determines (G : Diagram) (D : Finset ℕ) : Prop :=
-  ∀ H : Diagram, Valid H → SameCards G H D → Equivalent G H
-
-def remainder (G : Diagram) (x : ℕ) : Multiset ℕ :=
-  (∑ v ∈ G.vertices.erase (G.leafParent x), G.parents v) +
-    ∑ y ∈ G.labels.erase x, {G.leafParent y}
-
-end RawDeck
--- END SHARED DEFINITIONS
+@[expose] public section
 
 namespace RawDeckChallenge
 open RawDeck
-variable {x : ℕ}
 
 theorem indegree_card (G : Diagram) {x v : ℕ}
     (hv : v ∈ (card G x).vertices) : indegree (card G x) v = indegree G v := by
   sorry
 
-theorem outdegree_nonsuppress (G : Diagram) (hx : x ∈ G.labels)
+theorem outdegree_nonsuppress {x : ℕ} (G : Diagram) (hx : x ∈ G.labels)
     (hs : ¬ suppresses G x) (v : ℕ) :
     outdegree (card G x) v + (if G.leafParent x = v then 1 else 0) = outdegree G v := by
   sorry
 
-theorem outdegree_suppress (G : Diagram) (hG : Valid G) (hx : x ∈ G.labels)
+theorem outdegree_suppress {x : ℕ} (G : Diagram) (hG : Valid G) (hx : x ∈ G.labels)
     (hs : suppresses G x) {v : ℕ} (hvp : v ≠ G.leafParent x) :
     outdegree (card G x) v = outdegree G v := by
   sorry
@@ -164,6 +84,122 @@ theorem three_card_reconstruction (G : Diagram) (hG : Valid G) (hn : 4 ≤ G.lab
 
 theorem full_deck_reconstruction (G H : Diagram) (hG : Valid G) (hH : Valid H)
     (hn : 4 ≤ G.labels.card) (hdeck : SameCards G H G.labels) : Equivalent G H := by
+  sorry
+
+theorem sibling_parent_unchanged (G : Diagram) {x y z : ℕ}
+    (hx : x ∈ G.labels) (hy : y ∈ G.labels) (hz : z ∈ G.labels)
+    (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z) (hsib : Siblings G x y) :
+    (card G z).leafParent x = G.leafParent x ∧
+      (card G z).leafParent y = G.leafParent y ∧
+      (suppresses G z → G.leafParent z ≠ G.leafParent x) := by
+  sorry
+
+theorem false_sibling_shape (G : Diagram) {x y z : ℕ}
+    (hfalse : ¬ Siblings G x y) (hcard : Siblings (card G z) x y) :
+    (suppresses G z ∧ G.leafParent z = G.leafParent x ∧
+      predecessor G (G.leafParent z) = G.leafParent y) ∨
+    (suppresses G z ∧ G.leafParent z = G.leafParent y ∧
+      predecessor G (G.leafParent z) = G.leafParent x) := by
+  sorry
+
+theorem witness_degrees (G : Diagram) (hG : Valid G) {x y z : ℕ}
+    (hx : x ∈ G.labels) (hy : y ∈ G.labels) (hz : z ∈ G.labels)
+    (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z) (hsib : Siblings G x y) :
+    indegree (card G z) (G.leafParent x) = indegree G (G.leafParent x) ∧
+    outdegree (card G z) (G.leafParent x) +
+      (if G.leafParent z = G.leafParent x then 1 else 0) =
+        outdegree G (G.leafParent x) := by
+  sorry
+
+theorem card_sink_only (G : Diagram) (hG : Valid G) {x v : ℕ}
+    (hx : x ∈ G.labels) (hv : v ∈ (card G x).vertices)
+    (hz : outdegree (card G x) v = 0) :
+    ¬ suppresses G x ∧ v = G.leafParent x ∧ outdegree G (G.leafParent x) = 1 := by
+  sorry
+
+theorem lift_retained {G H : Diagram} {e : Equiv.Perm ℕ} {x : ℕ}
+    (_hG : Valid G) (_hH : Valid H) (hl : G.labels = H.labels)
+    (hg : ¬ suppresses G x) (hh : ¬ suppresses H x)
+    (he : IsIso e (card G x) (card H x))
+    (hp : e (G.leafParent x) = H.leafParent x) : IsIso e G H := by
+  sorry
+
+theorem lift_suppressed {G H : Diagram} {e : Equiv.Perm ℕ} {x y : ℕ}
+    (hG : Valid G) (hH : Valid H) (hl : G.labels = H.labels)
+    (hx : x ∈ G.labels) (hy : y ∈ G.labels) (hxy : x ≠ y)
+    (hgs : Siblings G x y) (hhs : Siblings H x y)
+    (hsg : suppresses G x) (hsh : suppresses H x)
+    (he : IsIso e (card G x) (card H x)) : Equivalent G H := by
+  sorry
+
+theorem sampled_witnesses (G : Diagram) (hG : Valid G) (D : Finset ℕ)
+    (sub : D ⊆ G.labels) (size : 4 ≤ D.card) :
+    (∃ x ∈ G.labels, ∃ v ∈ (card G x).vertices, outdegree (card G x) v = 0 ∧
+      Determines G {x}) ∨
+    ∃ x ∈ G.labels, ∃ y ∈ G.labels, ∃ z ∈ D, ∃ w ∈ D,
+      x ≠ y ∧ x ≠ z ∧ x ≠ w ∧ y ≠ z ∧ y ≠ w ∧ z ≠ w ∧
+      Siblings (card G z) x y ∧ Siblings (card G w) x y ∧ Determines G {x,z,w} := by
+  sorry
+
+theorem toggle_accepts {n : ℕ} (i : Fin n) (w : Finset (Fin n)) (p : Bool) :
+    accepts (!p) (toggle i w) ↔ accepts p w := by
+  sorry
+
+theorem toggle_bit {n : ℕ} (i j : Fin n) (w : Finset (Fin n)) :
+    bitAt (toggle i w) j = if j = i then !(bitAt w j) else bitAt w j := by
+  sorry
+
+theorem word_pair {n : ℕ} (h : 3 ≤ n) (i : Fin n) (b p : Bool) :
+    ∃ w z : Finset (Fin n), w ≠ z ∧ accepts p w ∧ accepts p z ∧
+      bitAt w i = b ∧ bitAt z i = b := by
+  sorry
+
+theorem layered_reduced {n : ℕ} (h : 3 ≤ n) (d : Fin n → ℕ) (p : Bool)
+    (obs : Site d → Fin n → Prop) :
+    Reduced {layered d p with taxon := obs} := by
+  sorry
+
+theorem layered_admissible {n : ℕ} (h : 3 ≤ n) (d : Fin n → ℕ) (hd : ∃ i, 0 < d i) (p : Bool) :
+    Admissible (layered d p) := by
+  sorry
+
+theorem layered_profile {n : ℕ} (d : Fin n → ℕ) (p : Bool) :
+    Profile (layered d p) d := by
+  sorry
+
+theorem separate_paths {n : ℕ} (h : 3 ≤ n) (d : Fin n → ℕ) (p : Bool) :
+    Separate (layered d p) := by
+  sorry
+
+theorem layered_shortcuts {n : ℕ} (d : Fin n → ℕ) (many : Plural d) (p : Bool) :
+    ShortcutFree (layered d p) := by
+  sorry
+
+theorem swap_active {n : ℕ} (d : Fin n → ℕ) (k : Fin n) (u : Site d) :
+    present d false u ↔ present d true (swapAt k u) := by
+  sorry
+
+theorem swap_edges {n : ℕ} (d : Fin n → ℕ) (k : Fin n) (u v : Site d) :
+    link d false u v ↔ link d true (swapAt k u) (swapAt k v) := by
+  sorry
+
+theorem swap_taxa {n : ℕ} (d : Fin n → ℕ) (k : Fin n) (u : Site d) (i : Fin n)
+    (hi : i ≠ k) :
+    observes d u i ↔ observes d (swapAt k u) i := by
+  sorry
+
+theorem layered_restrictions {n : ℕ} (h : 3 ≤ n) (d : Fin n → ℕ) :
+    SameRestrictions (layered d false) (layered d true) := by
+  sorry
+
+theorem no_forward {n : ℕ} (d : Fin n → ℕ) (g : Site d → Site d) :
+    ¬ Forward (layered d false) (layered d true) g := by
+  sorry
+
+theorem prescribed_failure {n : ℕ} (h : 3 ≤ n) (d : Fin n → ℕ) (hd : ∃ i, 0 < d i) :
+    ∃ G H : Digraph d, Admissible G ∧ Admissible H ∧ Profile G d ∧ Profile H d ∧
+      Separate G ∧ Separate H ∧ (Plural d → ShortcutFree G ∧ ShortcutFree H) ∧
+      SameRestrictions G H ∧ ¬ WideIso G H := by
   sorry
 
 end RawDeckChallenge

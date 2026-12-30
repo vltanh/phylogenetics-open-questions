@@ -7,69 +7,90 @@
 \newcommand{\cl}{\mathcal C}
 \newcommand{\Hh}{\mathcal H}
 \newcommand{\supp}{\operatorname{supp}}
-\title{A sparse hybrid of clade frequencies and clade invariants}
-\author{The-Anh Vu-Le\\\small AI-assisted research draft; not peer reviewed}
-\date{November 29, 2026}
+
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\Gg}{\mathcal G}
+\title{When does a sparse clade hybrid outperform greedy consensus?}
+\author{The-Anh Vu-Le}
+\date{Research draft}
 \begin{document}
 \maketitle
 \begin{abstract}
-Allman, Degnan and Rhodes asked for a hybrid species-tree estimator that
-accepts highly frequent clades and uses clade invariants for the remaining
-relationships. Their invariant family is indexed by exponentially many subsets.
-We show how to evaluate its entire empirical content for every observed
-candidate using a sparse table: group observed clades by their intersection
-with the candidate's complement and take coordinate ranges. No subset search
-is required. A conservative conflict rule always returns a rooted hierarchy
-and preserves mutually compatible high-frequency anchors. We prove an exact
-finite-data recovery condition, a unit Lipschitz bound, and finite weighted
-moment bounds. Together with the published MSC identifiability theorem, these
-give generic consistency for arbitrarily many taxa under independent,
-correctly observed gene trees. An exact positive-branch quartet example is
-recovered where population greedy consensus is incorrect. This is a
-\textbf{partial answer} to catalogue question \texttt{allman2011-clades.5}:
-superiority on typical finite biological data and robustness to gene-tree
-estimation error remain unestablished. Lean, NanoDa and verified Con-Ron accepted all 33 original targets. The biological and sampling interpretation steps remain explicitly outside the formal core.
+A hybrid of high-frequency clades and clade invariants consistently
+recovers every rooted binary species tree with positive internal lengths
+under the multispecies coalescent, given independent, correctly observed
+gene trees and one lineage per species. Summing invariants recovers
+ordinary STAR distance differences and gives a positive residual for
+every false clade. For fixed taxa, consistency is uniform when internal
+lengths have a common positive lower bound.
+
+For fixed $n\ge4$, every full-support distribution over topologies and
+positive internal lengths gives higher average exact recovery than
+greedy consensus for all sufficiently large finite samples. No density
+is required. Let $\gamma$ be the probability that some false clade
+outranks all conflicting true clades. The probability that only the
+hybrid succeeds has lower limit at least $\gamma>0$, while the probability
+that only greedy succeeds tends to zero. No estimator can beat greedy on
+a strict majority of all samples uniformly over these laws. Under almost
+sure regularity, which holds for absolutely continuous lengths, the
+strict win probability tends to $\gamma$. For regular laws the hybrid
+eventually wins a majority if $\gamma>1/2$ and falls below half if
+$\gamma<1/2$. At equality the limit leaves the finite-sample sign open.
 \end{abstract}
 
-\section{Problem, prior work and model}
-Let $X$ be a set of $n\ge3$ taxa, and let
-$\cl=\{D\subset X:2\le |D|<n\}$.
-A rooted tree is represented by its family of nontrivial clades; this family is
-laminar: two members are disjoint or one contains the other. Conversely,
-adding the singletons and $X$ to a laminar family gives its rooted hierarchy.
-A binary gene tree has $n-2$ nontrivial clades. Write $p(D)$ for the probability
-that a random gene tree contains $D$, and $q(D)$ for its empirical frequency.
-The input supplied to our algorithm is only the sparse table of positive $q$.
+\section{The comparison}
+Allman, Degnan and Rhodes~\cite[pp.~97, 104]{ADR11} proposed combining
+high-frequency clades with clade invariants. Their aim was consistent
+inference that can outperform greedy consensus on typical finite data.
+The source specifies no distribution for typical data. We study the
+probability of exact recovery under repeated sampling, both at fixed
+parameters and averaged over a distribution of species trees. Better
+average accuracy can coexist with the same answer on most samples.
 
-Allman--Degnan--Rhodes \cite{ADR11} proved three ingredients used here as
-background: a gene-tree clade with probability greater than $1/3$ is a species
-clade; the invariants below vanish for species clades (Theorem 6); and,
-for every nonclade, some such invariant is nonzero outside a measure-zero
-set of branch lengths (Theorem 11). The final assertion applies to every
-proper $A$, including $|A|=n-1$. A finite union of exceptional sets gives a
-single generic condition for the entire topology (their Corollary 12).
-Their discussion proposed a high-frequency/invariant hybrid.
+Consider rooted binary species trees on a taxon set $U$, $|U|=n\ge3$,
+with positive internal branch lengths. Sample one lineage per species
+and observe independent gene trees without error under the multispecies
+coalescent (MSC). The clade frequencies are thus estimated from finitely
+many loci. All lengths are finite and measured in coalescent units.
+A full-support law gives positive mass to every nonempty open region
+of positive internal lengths for every binary topology. The estimator
+requires no law on species trees.
 
-Existence of consistent inference from clade frequencies is \emph{already
-answered in the literature}: original STAR has a clade-frequency interpretation
-and is consistent under the MSC \cite{ADR13}. We do not claim a first consistent
-clade-summary estimator. The contribution here is the explicit sparse
-implementation of the proposed hybrid, its finite-error contract, and its
-conflict handling. Published greedy inconsistency is likewise credited
-\cite{Degnan09}. An audit of repository branches, historical paths and all-state
-PRs found no earlier package for this exact question; neighboring questions
-on invariant calibration, branch recovery, invariant constructions and
-STAR summaries already have packages and are excluded from this contribution.
+Greedy inconsistency is known~\cite{Degnan09}. The mean ordinary STAR
+distances can be computed from clade frequencies and identify the
+species tree~\cite{ADR13}. We use this connection to show why the
+specific invariant tests proposed in~\cite{ADR11} separate every false
+clade. The algorithm computes sparse sums on observed clades alone.
+Theorems~\ref{thm:finite}, \ref{thm:uniform} and~\ref{thm:predictive}
+give finite bounds. Theorems~\ref{thm:mix}, \ref{thm:mass}
+and~\ref{thm:prior} distinguish consistency, average advantage and
+the limiting probability of a strict win.
+\section{Clades and sparse evaluation}
+Let $\cl=\{D\subseteq U:2\le |D|<n\}$. A rooted hierarchy is laminar,
+meaning each pair of clades is compatible (disjoint or nested). To recover
+the tree, adjoin the singletons and $U$ and put each proper member below
+its least strict superset. A binary tree has $n-2$ nontrivial clades.
+Write $\Hh\subseteq\cl$ for the species hierarchy, $p(D)$ for the
+probability that a gene tree displays $D$, and $q(D)$ for its frequency
+in the observed sample.
 
-\section{Sparse evaluation of all clade invariants}
-For $A\in\cl$, a nonempty $C\subseteq X\setminus A$ and distinct $a,b\in A$,
+Under the MSC, a clade of probability above $1/3$ must be a species
+clade and the invariants below vanish on every species
+clade~\cite[Corollary 4 and Theorem 6]{ADR11}. True clades have positive
+probability, for example by coalescing along the species tree. The
+generic converse of~\cite[Theorem 11]{ADR11} leaves open possible
+exceptional parameters for the tests. We give a direct positive lower
+bound using the strict fit of ordinary STAR.
+For $A\in\cl$, a nonempty $C\subseteq U\setminus A$ and distinct $a,b\in A$,
 the source invariant is
 \begin{equation}\label{eq:original}
  F_{A,C,a,b}(q)=\sum_{E\subseteq A\setminus\{a,b\}}
  \bigl(q(E\cup\{a\}\cup C)-q(E\cup\{b\}\cup C)\bigr).
 \end{equation}
-All terms here are nontrivial proper clades: $C$ is nonempty and the opposite
-of $a,b$ is excluded. Let $K=\{D\in\cl:q(D)>0\}$ and define
+Every term includes a member of $C$ and exactly one of $a,b$, so it indexes a proper nontrivial clade. Let $K=\{D\in\cl:q(D)>0\}$ and define
 \[
  z_{A,C}(a)=\sum_{D\in K:\,D\setminus A=C,\ a\in D}q(D),\qquad
  r_A(q)=\max_{C\ne\varnothing}
@@ -81,30 +102,29 @@ Unseen coordinates and unseen outside keys have value zero.
 For every table $q$ supported on $K$,
 $F_{A,C,a,b}(q)=z_{A,C}(a)-z_{A,C}(b)$, and
 $r_A(q)=\max_{C,a,b}|F_{A,C,a,b}(q)|$.
-Only the outside keys $D\setminus A$ of observed clades $D\in K$ need to be
+For nonnegative tolerance, testing all pairwise differences is thus equivalent to testing the ranges. Only the outside keys $D\setminus A$ of observed clades $D\in K$ need to be
 stored, and the empty key is excluded. Evaluating every observed candidate
-requires at most $K_0^2n$ bucket-coordinate additions, where $K_0=|K|$;
-one candidate uses at most $K_0$ keys and $K_0 n$ coordinates.
+requires at most $K_0^2n$ bucket-coordinate additions, where $K_0=|K|$.
+One candidate uses at most $K_0$ keys and $K_0 n$ coordinates. For $m$ input trees with at most $B$ clades each, $K_0\le mB$.
 \end{theorem}
 \begin{proof}
 A positive term of \eqref{eq:original} corresponds bijectively to
 $D\setminus A=C$, $a\in D$, $b\notin D$, with inverse
 $E=(D\cap A)\setminus\{a,b\}$. The analogous statement holds for the negative
 terms. Clades containing both $a,b$ cancel in the difference of bucket
-coordinates; those containing neither contribute zero. This proves the
+coordinates. Those containing neither contribute zero. This proves the
 identity. The maximum absolute pairwise difference in a real vector is its
 maximum minus its minimum. A missing key has no nonzero terms, so contributes
 zero. For each pair $(A,D)\in K^2$, at most $|D\cap A|\le n$ additions are
-made. Taking ranges scans the allocated coordinates and the implicit zeros.
+made. Taking ranges scans the allocated coordinates and the implicit zeros. The support lies in the union of the clade sets, of size at most $mB$.
 \end{proof}
 
-The resource statement counts arithmetic updates. The implementation also
-uses set differences, hash-table operations and rational arithmetic; no
-constant-time claim is made for arbitrarily long integers or taxon bitsets.
+The update bound counts additions. Set differences, hash-table operations
+and rational arithmetic also depend on integer and bitset sizes.
 A straightforward dictionary implementation uses polynomial time in the
 sparse input size. For $m$ binary gene trees, $K_0\le m(n-2)$, since each
 observed clade occurs in at least one tree. No algorithmic step enumerates
-$2^n$ subsets. Candidate support may, of course, become dense as $m$ grows.
+$2^n$ subsets. The support may become dense as $m$ grows.
 
 \begin{lemma}[Perturbation and literal tree scores]\label{lem:error}
 For arbitrary signed tables $p,q$,
@@ -112,15 +132,14 @@ For arbitrary signed tables $p,q$,
  |F_{A,C,a,b}(q)-F_{A,C,a,b}(p)|
  \le \sum_{D\in\cl}|q(D)-p(D)|.
 \]
-The constant one is sharp. If $q$ is a weighted average of clade-indicator
-vectors, then its invariant is the same weighted average of the literal
-per-tree scores. The absolute score of a tree with $B$ nontrivial clades
+The constant one is sharp. Define a tree score by evaluating the invariant
+on the clade indicator vector. If $q$ is a weighted average of such vectors,
+its invariant is the same weighted average of the per-tree scores. The absolute score of a tree with $B$ nontrivial clades
 is at most $B$.
 \end{lemma}
 \begin{proof}
 The coefficient of each clade in an invariant is $-1$, $0$, or $1$.
-The triangle inequality proves the bound, and changing only one clade with
-coefficient one attains it. Interchange the two finite sums to obtain the
+The triangle inequality proves the bound, and placing weight $t$ only on $\{0,2\}$ gives invariant $t$ for $A=\{0,1\}$, $C=\{2\}$ and $(a,b)=(0,1)$. Comparing with zero attains equality. Interchange the two finite sums to obtain the
 score identity. A sum of $B$ coefficients of absolute value at most one
 has absolute value at most $B$.
 \end{proof}
@@ -136,8 +155,7 @@ anchors and the accepted low-frequency candidates. Return
 \[
  \widehat\Hh=\{A\in R:A\text{ is compatible with every }B\in R\}.
 \]
-The final step discards both members of any conflict. It does not arbitrarily
-resolve unresolved relationships. Add singleton leaves and $X$ to display
+The final step discards both members of any conflict. Add singleton leaves and $U$ to display
 the result as a possibly multifurcating rooted tree.
 
 \begin{theorem}[Hierarchy and protected anchors]\label{thm:hierarchy}
@@ -147,23 +165,23 @@ leaves $R$ unchanged.
 \end{theorem}
 \begin{proof}
 Each retained member is compatible with every member of $R$, including every
-other retained member. A compatible anchor meets all anchors by assumption
-and all low candidates by their admission rule. The last assertion is the
+other retained member. An anchor is compatible with the other anchors by assumption
+and all accepted low candidates by symmetry of compatibility and their admission rule. The last assertion is the
 definition of the filter.
 \end{proof}
 
 \begin{theorem}[Exact finite-data recovery]\label{thm:recovery}
-Let $\Hh\subseteq\cl$ be a laminar true hierarchy. Suppose:
+Let $\Hh\subseteq\cl$ be a laminar true hierarchy. Suppose the following hold.
 \begin{enumerate}
 \item $p(A)>\tau$ for all $A\in\Hh$, and $p(A)\le1/3$ for all
-      $A\in\cl\setminus\Hh$;
-\item every admissible invariant for $A\in\Hh$ is zero at $p$;
+      $A\in\cl\setminus\Hh$.
+\item every admissible invariant for $A\in\Hh$ is zero at $p$.
 \item for each $A\in\cl\setminus\Hh$ some admissible invariant has
-      absolute value greater than $2\tau$ at $p$;
+      absolute value greater than $2\tau$ at $p$.
 \item every frequency error and every admissible invariant error has
       absolute value at most $\tau$.
 \end{enumerate}
-Then the sparse hybrid returns exactly $\Hh$.
+Then $R=\Hh$ and the hybrid returns exactly $\Hh$.
 \end{theorem}
 \begin{proof}
 The positive-frequency condition and the frequency-error bound ensure that
@@ -172,24 +190,243 @@ anchor is true. Every true candidate has empirical invariant residual at
 most $\tau$ and is compatible with every anchor, so it is accepted.
 For a false candidate, choose its separating population invariant. The
 reverse triangle inequality makes the empirical absolute invariant greater
-than $\tau$, so that candidate is rejected unless it was an anchor; the
-latter case was already excluded. Consequently $R=\Hh$, and the conflict
-step changes nothing. Finally, the sparse evaluation theorem applies to
-$q$, while \emph{all population identities and gaps use the full clade
-universe}. Truncating $p$ to the observed support would not be valid.
+than $\tau$, so that candidate is rejected unless it was an anchor. The threshold excludes that case. Consequently $R=\Hh$, so Theorem~\ref{thm:hierarchy}
+gives the same final output.
 \end{proof}
 
-The theorem is a sufficient recovery contract, not a data-only proof that a
-chosen $\tau$ is smaller than the unknown population separation. The support
-requirement cannot simply be removed: an unobserved true clade is not a
-candidate. The strict invariant gap cannot be replaced by a generic
-identifiability assertion at one exceptional parameter point.
+\begin{corollary}[Support reduction]\label{cor:support}
+For $q\ge0$ with support $K$, testing any candidate and applying the
+hybrid on $K$ give the same results as on $\cl$.
+\end{corollary}
+\begin{proof}
+In Theorem~\ref{thm:sparse} any omitted term has zero weight.
+The support and anchor sets agree in both calculations. The same low
+candidates pass, so the preliminary and final families agree.
+\end{proof}
 
-\section{Finite uncertainty and the MSC application}
-The next two results expose the finite arithmetic used for uncertainty.
-For a finite outcome set $\Omega$, let $w_\omega\ge0$, and put
-$\mathbb E_w f=\sum_\omega w_\omega f(\omega)$. Normalization is unnecessary
-for the inequalities, though probability applications have $\sum w=1$.
+The invariant gaps concern the full population table. Truncating $p$
+to $K$ could invalidate them. Call the population hypotheses in
+Theorem~\ref{thm:recovery} (the first three items) the \emph{signal
+conditions at $\tau$}. These conditions concern only the population
+and the tolerance. They do not involve the ordering used by greedy.
+
+\section{Why the invariants separate every false clade}
+For a gene tree $T$ write $\kappa_T(a,c)$ for the number of nontrivial
+proper clades containing both $a$ and $c$. For distinct taxa the ordinary
+STAR distance is $d_T(a,c)=2(n-\kappa_T(a,c))$~\cite[Eq.~(4)]{ADR13}.
+For any table $p$ write
+\[
+ M_p(a,c)=\sum_{D\in\cl:\,a,c\in D} p(D),\qquad
+ d_p(a,c)=2(n-M_p(a,c)).
+\]
+
+\begin{lemma}[Mean STAR distance]\label{lem:star}
+As in~\cite[Proposition 5.1]{ADR13}, if $p$ is the clade table of a probability law on a finite set of
+gene trees, then $d_p(a,c)=\E d_T(a,c)$.
+\end{lemma}
+\begin{proof}
+Expand $\kappa_T(a,c)$ as a sum of clade indicators. Interchanging
+the finite sums gives $\E\kappa_T(a,c)=M_p(a,c)$. The constant term
+$2n$ is unchanged by averaging.
+\end{proof}
+
+\begin{lemma}[Aggregation over outside sets]\label{lem:aggregate}
+For $A\in\cl$, distinct $a,b\in A$ and $c\in U\setminus A$, let
+$\mathcal X_c=\{C\subseteq U\setminus A:c\in C\}$. Then
+\[
+ |\mathcal X_c|=2^{n-|A|-1},\qquad
+ \sum_{C\in\mathcal X_c} F_{A,C,a,b}(p)=
+ \frac{d_p(b,c)-d_p(a,c)}{2}.
+\]
+Some $C\in\mathcal X_c$ therefore satisfies
+\[
+ F_{A,C,a,b}(p)\ \ge\
+ \frac{d_p(b,c)-d_p(a,c)}{2\cdot2^{n-|A|-1}}.
+\]
+\end{lemma}
+\begin{proof}
+Deleting $c$ identifies the outside sets with all subsets of
+$(U\setminus A)\setminus\{c\}$. Use Theorem~\ref{thm:sparse}
+and sum the $a$ coordinates over those outside sets. Each $D$ containing
+$a,c$ contributes once, at $C=D\setminus A$, and all other terms
+vanish. This gives $M_p(a,c)$. Subtract the analogous formula for $b$
+and use the distance definition. A maximum is at least the mean.
+\end{proof}
+
+A hierarchy is \emph{maximal} if every candidate compatible with the
+whole hierarchy belongs to it. A binary hierarchy is maximal. Indeed,
+for any candidate $A$, consider the least tree vertex whose descendants
+contain $A$. Then $A$ meets both child sets. Compatibility requires
+$A$ to contain both, making $A$ the descendant set of this vertex.
+Write $ac\mid b$ if a true clade contains $a,c$ and excludes $b$.
+Strict STAR fit means $d_p(a,c)<d_p(b,c)$ for every such triple.
+The ordinary STAR method has this property for every binary species
+tree in our model~\cite[Theorem 3.2]{ADR13}.
+
+\begin{theorem}[Separation at all positive lengths]\label{thm:separation}
+Suppose $\Hh$ is maximal and $d_p$ has strict STAR fit. For each false
+$A$ there are distinct $a,b\in A$ and $c\notin A$ displaying $ac\mid b$,
+and a context $C$ containing $c$ with
+\[
+ F_{A,C,a,b}(p)\ \ge\
+ \frac{d_p(b,c)-d_p(a,c)}{2\cdot2^{n-|A|-1}}>0.
+\]
+If true clades have positive frequencies and zero invariants, and false
+clades have frequencies at most $1/3$, then the signal conditions hold
+at zero and $r_A(p)=0$ exactly for $A\in\Hh$.
+\end{theorem}
+\begin{proof}
+By maximality a false $A$ conflicts with some true $B$. Choose
+$a\in A\cap B$, $b\in A\setminus B$ and $c\in B\setminus A$. These
+choices give $ac\mid b$. Strict fit and Lemma~\ref{lem:aggregate}
+give the positive witness. It rules out a zero residual for every
+false candidate. The remaining conditions are hypotheses.
+\end{proof}
+
+\subsection{A bound in terms of branch lengths}
+The exchangeability argument for STAR in~\cite[Theorem 3.2]{ADR13}
+gives a quantitative bound. Gene outcomes may be indexed by histories,
+with several histories giving the same clade family. Let $w_i$ be
+their probabilities and $T_i$ their gene trees.
+
+\begin{lemma}[Early coalescence]\label{lem:early}
+Suppose every $T_i$ on an event $E$ displays $ac\mid b$. Suppose
+there is a permutation of the histories preserving $E$ and, off $E$,
+preserving weights while interchanging $d_{T_i}(b,c)$ and
+$d_{T_i}(a,c)$. Then
+\[
+ d_p(b,c)-d_p(a,c)\ge 2\Prb(E).
+\]
+\end{lemma}
+\begin{proof}
+On $E$, a gene clade containing $a,c$ but excluding $b$ must lie
+strictly inside every gene clade containing $b,c$, by laminarity.
+Thus $\kappa_{T_i}(a,c)\ge\kappa_{T_i}(b,c)+1$, giving a difference
+of at least two. In the expectation from Lemma~\ref{lem:star}, the
+sum over the complement of $E$ equals its negative by reindexing.
+\end{proof}
+
+Suppose every nonroot internal edge has length at least $\ell>0$
+and put $\eta=1-e^{-\ell}$. For a species triple $ac\mid b$, let $v$
+be the species ancestor where $a,c$ first meet, and $w$ the first common
+ancestor of all three. The path from $v$ to $w$ has length $L\ge\ell$.
+Take $E$ to be the event that the ancestors of $a,c$ merge on this
+path. While distinct they merge at rate one, including after either
+joins other lineages. Hence $\Prb(E)=1-e^{-L}\ge\eta$.
+On $E$ the gene triple is $ac\mid b$. Otherwise the ancestors of
+$a,b,c$ enter $w$ as distinct lineages. In the coalescences above $w$,
+exchange the lineages carrying $a$ and $b$, with their attached subtrees.
+This involution preserves conditional weights by exchangeability and
+interchanges the two root depths determining the distances to $c$.
+One can index histories by the ordered mergers on each species edge,
+integrating over merger times. The permutation acts on these finite
+histories and fixes $E$ pointwise. Lemma~\ref{lem:early} therefore
+gives a gap of at least $2\eta$.
+
+Process the $n-2$ nonroot internal edges from descendants to ancestors.
+Conditional on success so far, the next edge receives two lineages and
+they merge on it with probability at least $\eta$. Thus the probability
+of the matching gene topology, and hence the frequency of each true
+clade, is at least $\eta^{n-2}$.
+
+\begin{theorem}[Signal from a common branch bound]\label{thm:floor}
+Assume maximality, zero true invariants and false frequencies at most
+$1/3$. Suppose every true frequency is at least $\eta^{n-2}$ and
+$d_p(b,c)-d_p(a,c)\ge2\eta$ for every displayed $ac\mid b$.
+Then the signal conditions hold for any $\tau\ge0$ satisfying
+\[
+ \tau<\eta^{n-2},\qquad 2\tau\cdot 2^{n-3}<\eta .
+\]
+\end{theorem}
+\begin{proof}
+Choose the crossing triple as in Theorem~\ref{thm:separation}.
+Lemma~\ref{lem:aggregate} gives a residual at least
+$\eta/2^{n-|A|-1}\ge\eta/2^{n-3}>2\tau$.
+Each true frequency exceeds $\tau$ by the first inequality.
+\end{proof}
+\section{Comparing the estimators on a fixed table}
+Greedy consensus scans clades in nonincreasing order of $q$, accepting a
+clade when compatible with everything already accepted. Include zero
+frequencies last, so that the scan produces a maximal hierarchy. A
+tie order may be chosen arbitrarily. Write $\Gg$ for the result.
+
+\begin{lemma}[Rejection witnesses]\label{lem:greedy}
+The greedy output is a laminar subfamily of $\cl$. For each
+$A\in\cl\setminus\Gg$ there is an incompatible $B\in\Gg$ with
+$q(A)\le q(B)$.
+\end{lemma}
+\begin{proof}
+Induct along the sorted list. Each insertion preserves laminarity by the
+symmetry of compatibility used in Theorem~\ref{thm:hierarchy}.
+At a rejection the conflicting clade was accepted earlier and hence has
+at least the rejected frequency. Accepted clades are never removed.
+\end{proof}
+
+For a radius $r\ge0$ consider the following conditions on $p$.
+\begin{itemize}
+\item An \emph{anomaly at radius $r$} is a false clade $A$ such that
+$p(A)>p(B)+2r$ for every incompatible $B\in\Hh$.
+\item The table is \emph{protected at radius $r$} if each false $A$
+has an incompatible $B\in\Hh$ with $p(B)>p(A)+2r$.
+\end{itemize}
+Here a false clade belongs to $\cl\setminus\Hh$. The conditions are
+disjoint. At zero radius the only possible gap between the cases comes
+from ties. Let $z=1$ if an anomaly occurs at radius zero and $z=0$
+otherwise.
+
+\begin{theorem}[Greedy decision]\label{thm:side}
+Assume $|q(A)-p(A)|\le r$ on $\cl$. Any laminar subfamily $\Gg$ satisfying
+the rejection witness property differs from $\Hh$ under an anomaly at
+radius $r$, and equals $\Hh$ under protection at radius $r$.
+\end{theorem}
+\begin{proof}
+The strict frequency comparisons survive at radius zero for $q$.
+In the anomalous case, $\Gg=\Hh$ would leave the offending clade
+without a rejection witness. In the protected case suppose a false clade
+is accepted and choose such an $A$ with maximal $q(A)$. A conflicting
+true $B$ of higher frequency cannot be in $\Gg$. Its rejection witness
+$D$ has $q(D)\ge q(B)>q(A)$ and must be false by laminarity of $\Hh$.
+This contradicts maximality. Thus $\Gg\subseteq\Hh$. No missing true
+clade can then have a rejection witness, proving equality.
+\end{proof}
+
+Call a population \emph{separated at $r$} if the signal conditions hold
+at $r$ and there is an anomaly at $r$ for $z=1$ or protection at $r$
+for $z=0$. Call it \emph{regular} if separated at zero. Some ties are
+harmless, since protection requires just one strictly outranking witness
+per false candidate. Put $e=\sum_{A\in\cl}|q(A)-p(A)|$.
+
+\begin{lemma}[Simultaneous decision]\label{lem:joint}
+If the signal conditions hold at $\tau$ and $e\le\tau$, then
+$\widehat\Hh=\Hh$. If the population is separated at $\tau$, the greedy
+error indicator on the same event equals $z$.
+\end{lemma}
+\begin{proof}
+Each frequency error is bounded by $e$, as is each invariant error by
+Lemma~\ref{lem:error}. Apply Theorem~\ref{thm:recovery} for the hybrid
+and Theorem~\ref{thm:side} for greedy.
+\end{proof}
+
+\begin{lemma}[Positive margins]\label{lem:regular}
+Let $\tau_m\ge0$ tend to zero. Signal at zero implies signal at $\tau_m$
+eventually. For a regular population, separation holds at $\tau_m$
+eventually. A population with signal at zero is regular if no false
+clade ties with an incompatible true clade.
+\end{lemma}
+\begin{proof}
+For each false clade fix a nonvanishing invariant. Its absolute value
+eventually exceeds $2\tau_m$, and each positive true frequency eventually
+exceeds $\tau_m$. There are finitely many requirements. Under regularity,
+keep the strict comparisons of one offending clade or one protecting
+clade per false candidate. These comparisons also survive eventually.
+Finally, in the absence of an anomaly, each false candidate has a
+conflicting true clade of at least its probability. Without ties this
+gives protection.
+\end{proof}
+\section{Sampling error}
+For a finite outcome set $\Omega$ with nonnegative weights $w_\omega$
+write $\E_w f=\sum_\omega w_\omega f(\omega)$. The following estimates
+allow arbitrary dependence between tests.
 
 \begin{theorem}[Moment calibration]\label{thm:moment}
 For any finite collection of errors $e_j(\omega)$ and $\tau\ge0$,
@@ -202,7 +439,7 @@ $\sum_jv_j/\tau^2$ when $\tau>0$. Dependence between tests is unrestricted.
 \end{theorem}
 \begin{proof}
 On each bad outcome choose a violated test. Its squared error is at least
-$\tau^2$; the sum of all squared errors is at least that error. Multiply by
+$\tau^2$. The sum of all squared errors is at least that error. Multiply by
 the nonnegative weight and sum. All summands are finite, so their order may
 be interchanged.
 \end{proof}
@@ -220,93 +457,345 @@ Expand the square into the complete double sum. The cross terms vanish,
 and the $m$ diagonal terms total at most $mB^2$. Divide by $m^2$.
 \end{proof}
 
-\paragraph{Application using published stochastic results.}
-For independent correctly observed binary gene trees, clade indicators and
-the literal invariant scores are bounded, with absolute value at most
-$B=n-2$. Centered locus scores have variance at most $B^2$, and independence
-makes their cross moments zero. There are at most
+
+For the sample calculation, index possible gene trees by a finite set
+$\Gamma$, with probabilities $w_g$ summing to one and clade families
+$C_g\subseteq\cl$. The population table is
+$p(A)=\sum_g w_g\ind\{A\in C_g\}$. A profile
+$\omega\in\Gamma^m$ has weight $W(\omega)=\prod_{i=1}^m w_{\omega_i}$.
+For $m>0$ put $q(A)=m^{-1}\sum_i\ind\{A\in C_{\omega_i}\}$.
+
+\begin{lemma}[Product sampling]\label{lem:product}
+Profile weights are nonnegative and sum to one. For functions $f_i$
+on $\Gamma$,
 \[
- J=2^n+n(n-1)3^{n-2}
+ \E_W\prod_i f_i(\omega_i)=\prod_i\E_w f_i.
 \]
-frequency and ordered invariant tests: after choosing $a,b$, each remaining
-taxon belongs to $A$, to $C$, or to neither. Applying Theorems
-\ref{thm:moment}--\ref{thm:average} to this \emph{fixed full family}, rather
-than only the adaptively observed candidates, gives simultaneous-error
-probability at most $JB^2/(m\tau^2)$.
-For a fixed generic MSC tree let $s=\min_{A\in\Hh}p(A)>0$ and
-$\Delta=\min_{A\notin\Hh}r_A(p)>0$, the latter by \cite[Theorem 11]{ADR11}.
-Whenever $\tau<\min(s,\Delta/2)$, the same bound controls recovery failure.
-Thus $\tau_m\to0$ and $m\tau_m^2\to\infty$ give consistency in probability.
-This holds for every finite taxon count, but supplies no uniform positive
-lower bound on $s$ or $\Delta$ over all species trees.
+In particular each coordinate has the given law and the cross moment
+of a centered score at distinct loci is zero.
+\end{lemma}
+\begin{proof}
+Nonnegativity follows factor by factor. Expand the product of the finite
+sums $\sum_g w_g f_i(g)$. Taking all $f_i=1$ gives normalization.
+Setting all but one or two factors to one gives the remaining assertions.
+\end{proof}
 
-For practical calibration, the standard Hoeffding inequality
-\cite{Hoeffding63} yields the sharper bound
-$2J\exp(-m\tau^2/(2B^2))$.
-Taking $\tau_m=B\sqrt{2(\log(2J)+2\log m)/m}$ makes these failure
-probabilities summable; the elementary Borel--Cantelli implication gives
-almost-sure eventual recovery. These applications use the published MSC
-identities and standard stochastic results; the Lean implementation proves
-the finite deterministic and moment statements above, not a continuous-time
-MSC construction, a mechanized Hoeffding theorem or that asymptotic bridge.
-This division of scope is explicit in the submission metadata.
+\begin{theorem}[Table error]\label{thm:table}
+Write $D=\sum_g w_g|C_g|$ and $N=|\cl|$. Then
+$\sum_A p(A)=D$, and for $m>0$,
+\[
+ \E_W(q(A)-p(A))^2=\frac{p(A)(1-p(A))}{m},\qquad
+ \E_W e^2\le\frac{ND}{m}.
+\]
+\end{theorem}
+\begin{proof}
+Sum each clade indicator over $A$ before averaging over $g$.
+A centered indicator has second moment $p(A)(1-p(A))$ because an
+indicator equals its square. In the double-sum identity of
+Theorem~\ref{thm:average}, Lemma~\ref{lem:product} eliminates every
+off-diagonal term and fixes each diagonal contribution. Dividing by
+$m^2$ gives the variance formula. Cauchy--Schwarz gives
+$e^2\le N\sum_A(q(A)-p(A))^2$. Average and use $\sum_A p(A)=D$.
+\end{proof}
 
-\section{An exact example and verification scope}
-Consider the caterpillar $(((a,b),c),d)$ with internal survival parameters
-$e^{-t_{ab}}=4/5$ and $e^{-t_{abc}}=19/20$. Both branch lengths are positive.
-Exact Kingman enumeration gives the following complete table:
+\section{Finite and limiting accuracy}
+Let $I=\ind\{\widehat\Hh\ne\Hh\}$ and $J=\ind\{\Gg\ne\Hh\}$.
+For any Boolean test $f$ of the two errors, write $R_m(f)=\Prb(f(I,J)=1)$.
+A win is the outcome $(0,1)$ and a loss is $(1,0)$. The difference in
+accuracy is the probability of a win minus that of a loss.
+
+\begin{theorem}[Finite comparison]\label{thm:finite}
+For any input law $0\le R_m(f)\le1$. Let $m>0$, $\tau_m>0$, and assume
+signal at $\tau_m$. For any $f$ with $f(0,y)=0$ for both values of $y$,
+\[
+ R_m(f)\le\frac{ND}{m\tau_m^2}.
+\]
+This includes the hybrid error and the loss, regardless of the competing
+rule. If the population is separated at $\tau_m$ and the competitor is
+greedy, then for every test
+\[
+ |R_m(f)-f(0,z)|\le\frac{ND}{m\tau_m^2}.
+\]
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:product} gives the range. Subtract the target value
+inside the average. By Lemma~\ref{lem:joint} the difference is zero
+when $e\le\tau_m$. Its absolute value is at most one otherwise, so
+it is bounded by $e^2/\tau_m^2$. Apply Theorem~\ref{thm:table}.
+\end{proof}
+
+\begin{theorem}[Pointwise limit]\label{thm:limit}
+Assume $\tau_m>0$ eventually, $\tau_m\to0$ and $m\tau_m^2\to\infty$.
+Under signal at zero, $R_m(f)\to0$ whenever $f(0,y)=0$ for all $y$.
+In particular the hybrid is consistent under the hypotheses of
+Theorem~\ref{thm:separation}. At every regular population, with greedy
+as competitor, $R_m(f)\to f(0,z)$ for every test.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:separation} supplies signal at zero in the STAR case.
+Apply Lemma~\ref{lem:regular} and then Theorem~\ref{thm:finite}
+under each set of hypotheses. The numerator is fixed and the
+denominator tends to infinity.
+\end{proof}
+
+\begin{theorem}[Uniform consistency]\label{thm:uniform}
+For $m>0$, $\tau_m>0$, signal at $\tau_m$ and $D\le n-2$,
+\[
+ \Prb(\widehat\Hh\ne\Hh)\le \frac{2^n(n-2)}{m\tau_m^2}.
+\]
+For fixed $U$ and $\eta>0$, under the tolerance conditions of
+Theorem~\ref{thm:limit}, the error tends to zero uniformly over all
+finite gene laws with $D\le n-2$ satisfying the population assumptions
+of Theorem~\ref{thm:floor}.
+\end{theorem}
+\begin{proof}
+Use $N\le 2^n$ in Theorem~\ref{thm:finite}. Both tolerance inequalities
+in Theorem~\ref{thm:floor} hold eventually, independently of the law.
+For any $\epsilon>0$ the displayed bound is eventually below $\epsilon$.
+\end{proof}
+
+Thus consistency holds uniformly for binary MSC species trees whose
+internal lengths exceed a common positive lower bound, since every binary
+gene tree has $n-2$ nontrivial clades.
+\begin{corollary}[A rational tolerance]\label{cor:schedule}
+For $m\ge1$ take $u_m=\lfloor\sqrt m\rfloor$,
+$k_m=\lfloor\sqrt{u_m}\rfloor$ and $\tau_m=1/k_m$.
+This satisfies the conditions for the pointwise limit.
+\end{corollary}
+\begin{proof}
+Both integer roots tend to infinity and are positive. Since
+$u_m k_m^2\le u_m^2\le m$, we have $m\tau_m^2\ge u_m$.
+\end{proof}
+
+\subsection{Averaging over species trees}
+Let $t$ index a possible population, with probability law $\nu$. Allow
+the gene-tree weights and true hierarchy to depend on $t$. Put
+$\overline R_m(f)=\int R_m(f;t)\,d\nu(t)$ and
+$\gamma=\int z(t)\,d\nu(t)$. We assume measurability of these bounded
+integrands. For the MSC the weights are continuous on each topology
+and the finite decisions are measurable. The greedy rule uses a fixed
+tie convention on the observed data.
+
+Throughout this subsection use the schedule of Theorem~\ref{thm:limit}
+for limits. Assume the rejection witness property and laminarity on
+every observed profile when comparing with greedy.
+
+\begin{theorem}[Consistency for arbitrary mixtures]\label{thm:mix}
+For every probability law $\nu$ and test $f$, $0\le\overline R_m(f)\le1$.
+If signal at zero holds almost surely and $f(0,y)=0$ for all $y$,
+then $\overline R_m(f)\to0$. In particular hybrid error tends to
+zero under any mixture satisfying the STAR and clade hypotheses of
+Theorem~\ref{thm:separation} almost surely.
+\end{theorem}
+\begin{proof}
+Integrate the bounds in Theorem~\ref{thm:finite}. Dominated convergence
+applies to Theorem~\ref{thm:limit}, with signal supplied in the last
+case by Theorem~\ref{thm:separation}.
+\end{proof}
+
+\begin{theorem}[Advantage without restrictions on ties]\label{thm:mass}
+Assume signal at zero almost surely. For every test with $f(0,1)=1$,
+\[
+ \liminf_{m\to\infty}\overline R_m(f)\ \ge\ \gamma .
+\]
+Thus for every $r<\gamma$, both the average accuracy advantage and
+the strict win probability exceed $r$ for all sufficiently large
+finite $m$. If $\gamma>0$, the hybrid has strictly higher average
+accuracy eventually and its share of wins conditional on exactly
+one method succeeding tends to one. If $\gamma>1/2$ it eventually
+wins on a strict majority of all samples.
+\end{theorem}
+\begin{proof}
+Restrict the integral to $z=1$, where the population is regular almost
+surely. By Theorems~\ref{thm:finite} and~\ref{thm:limit}, dominated
+convergence gives limit $\gamma$ on this set. The omitted contribution
+is nonnegative. Apply this bound to greedy error and to wins. For
+$r<\gamma$ these probabilities eventually exceed $(r+\gamma)/2$,
+while hybrid error tends to zero by Theorem~\ref{thm:mix}. Subtracting
+the hybrid error proves the advantage bound. For $\gamma>0$, wins
+eventually have probability above $\gamma/2$ and losses tend to zero,
+so the conditional fraction tends to one. For $\gamma>1/2$ take
+$r=1/2$.
+\end{proof}
+
+\begin{theorem}[Exact comparison for regular laws]\label{thm:prior}
+Assume regularity almost surely. Then
+\[
+ \overline R_m(f)\longrightarrow\int f(0,z(t))\,d\nu(t).
+\]
+Hybrid and greedy error probabilities tend to $0$ and $\gamma$,
+respectively. Win and loss probabilities tend to $\gamma$ and $0$.
+For $\gamma>0$ the average advantage is eventually positive and
+the conditional fraction of wins tends to one. If $\gamma>1/2$
+the hybrid eventually wins a strict majority of all samples.
+If $\gamma<1/2$ even the greedy error is eventually below half.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:finite} bounds the integrands by one.
+Apply dominated convergence to Theorem~\ref{thm:limit} on the whole
+space, then take the tests $I$, $J$, $(1-I)J$ and $I(1-J)$.
+The limiting accuracy difference is $\gamma$. For $\gamma>0$ the
+conditional win fraction tends to $\gamma/\gamma=1$. The majority
+statements follow from strict comparisons of the limits with $1/2$.
+\end{proof}
+\begin{theorem}[Finite averaged comparison]\label{thm:predictive}
+Let $m>0$ and $\tau_m>0$. Suppose that on a measurable set $E$ the
+population is separated at $\tau_m$, greedy has its rejection witnesses
+and the mean clade count is at most $D_0\ge0$. Then
+\[
+ \left|\overline R_m(f)-\int f(0,z(t))\,d\nu(t)\right|
+ \le b_m:=\nu(E^c)+\frac{N D_0}{m\tau_m^2}.
+\]
+If $2b_m<\gamma$, the hybrid has higher average accuracy at this $m$.
+\end{theorem}
+\begin{proof}
+On $E$, Theorem~\ref{thm:finite} applies. Elsewhere the absolute difference
+is at most one. Integrating the absolute difference bounds the absolute
+difference of the integrals. The hybrid error is at most $b_m$ and the
+greedy error at least $\gamma-b_m$.
+\end{proof}
+
+\section{MSC parameters and the anomaly probability}
+The signal conditions at zero hold everywhere by
+Theorem~\ref{thm:separation}. Regularity is generic on each topology.
+Each clade probability is polynomial in the branch survival probabilities
+$\exp(-\ell)$, as in the proof of Theorem 11 of~\cite{ADR11}.
+A true clade and a false clade cannot have identical polynomials. Sending
+all internal lengths to infinity makes the probability of coalescing
+along every edge tend to one, so their frequencies tend to one and zero
+respectively. The zero set of a nonzero polynomial is null. The
+coordinatewise logarithm preserves this conclusion by restricting to a
+countable cover of compact boxes inside $(0,1)^{n-2}$. Ties of the
+relevant kind form a finite union of null sets. By Lemma~\ref{lem:regular},
+absolutely continuous length distributions on each topology therefore
+satisfy the hypothesis of Theorem~\ref{thm:prior}. Theorems~\ref{thm:mix}
+and~\ref{thm:mass} allow arbitrary probability mass on tie sets.
+For the species quartet $(((a,b),c),d)$ let $x$ and $y$ be the survival
+probabilities on the $ab$ and $abc$ branches. We abbreviate clades by
+their labels. Table A1 of~\cite{ADR11} gives the probabilities
+\[
+ P_{cd}=\frac y3-\frac{xy}{6}+\frac{xy^3}{18},\qquad
+ P_{abc}=1-\frac{2y}3-\frac{xy}3+\frac{xy^3}{6}.
+\]
+An embedded quartet has these leaves in a clade with the indicated
+structure, possibly with additional taxa outside.
+
+\begin{lemma}[A robust anomaly]\label{lem:quartet}
+For $x\ge1/2$ and $49/50\le y\le1$ the displayed probabilities satisfy
+$P_{cd}-P_{abc}\ge13/1800$. For an embedded quartet whose probabilities
+of $cd$ and $abc$ are each within $3/1000$ of the displayed values, the
+only true clade conflicting with $cd$ is $abc$, and $cd$ is an anomaly
+at radius $1/2000$.
+\end{lemma}
+\begin{proof}
+The difference is $y-1+xy/6-xy^3/9\ge y-1+xy/18$.
+Use $xy\ge49/100$ and $y-1\ge-1/50$.
+A clade conflicting with $cd$ must lie inside $abcd$, contain exactly
+one of $c,d$, and meet $ab$. Compatibility with $abc$ and $ab$ forces
+it to be $abc$. Conversely $abc$ conflicts with $cd$, so $cd$ is false.
+The gap after perturbation exceeds $1/1000$ because
+$13/1800-6/1000>1/1000$.
+\end{proof}
+
+\begin{corollary}[Mass of the anomaly region]\label{cor:positive}
+If $E$ is a measurable set of populations satisfying the embedded
+quartet hypotheses, then $\gamma\ge\nu(E)$.
+\end{corollary}
+\begin{proof}
+Lemma~\ref{lem:quartet} gives $z=1$ on $E$. Integrate
+$\ind_E\le z$.
+\end{proof}
+
+\paragraph{Positive mass for every $n\ge4$.}
+Choose a topology with this quartet, $1/2<x<1$ and $49/50<y<1$.
+For $n=4$ the quartet formula applies directly. For $n>4$ make the stem
+above $abcd$ have length $\ell>\log(2000)$. Couple the embedded genealogy
+to the isolated quartet by using the same coalescences until the top of
+the stem. The clades within the quartet agree if its lineages have
+coalesced by then. With at most four entering lineages the chance of
+failure is at most $6e^{-\ell}$, since each pair has merger hazard one
+until joined. If multiple lineages remain, some entering pair is still
+separate. The union bound thus puts each frequency difference below
+$3/1000$. This describes a nonempty open region, so any full-support law gives
+it positive mass. Corollary~\ref{cor:positive} and
+Theorem~\ref{thm:mass} prove strict average improvement for every
+such law.
+\paragraph{What a strict majority would require.}
+There are open regions where greedy is correct, for instance when every
+true clade is more probable than every false one. Sufficiently long
+branches give this condition. Full-support absolutely continuous laws
+can give arbitrarily high mass to either open region by mixing a density
+on it with a small full-support component. Hence some such laws have
+$\gamma>1/2$ and others $\gamma<1/2$. In the latter case no estimator
+can eventually win on most samples, since a win requires greedy to err.
+For regular laws with $\gamma=1/2$ the win probability tends to half, and the finite sign
+relative to half is undetermined by this limit. The average accuracy
+advantage still tends to $1/2$. Mixtures of laws on opposite sides give
+examples with equality. For laws charging unresolved ties, the lower
+bound in Theorem~\ref{thm:mass} alone does not preclude a majority
+when $\gamma\le1/2$.
+
+\section{Finite examples}
+For the quartet at $x=17/20$, $y=97/100$, the population table and
+maximum absolute invariant values are as follows. Entries written
+together have identical values.
 \begin{center}
-\begin{tabular}{@{}lrlr@{}}
+\begin{tabular}{@{}lrr@{}}
 \toprule
-Clade & Probability & Clade & Probability\\\midrule
-$ab$ & $35141/90000$ & $abc$ & $4553/20000$\\
-$ac,bc$ & $17141/90000$ & $abd$ & $19/100$\\
-$ad,bd$ & $29659/180000$ & $acd,bcd$ & $19/150$\\
-$cd$ & $41059/180000$ & &\\\bottomrule
+Clade & Probability & Residual\\\midrule
+$ab$ & $62484559/180000000$ & $0$\\
+$ac,bc$ & $35484559/180000000$ & $3/20$\\
+$ad,bd$ & $64985441/360000000$ & $6664853/40000000$\\
+$cd$ & $82445441/360000000$ & $875147/40000000$\\
+$abc$ & $24935441/120000000$ & $0$\\
+$abd$ & $2231/12000$ & $77/2000$\\
+$acd,bcd$ & $1649/12000$ & $237/1000$\\
+\bottomrule
 \end{tabular}
 \end{center}
-Greedy first accepts $ab$, then $cd$, because
-$p(cd)-p(abc)=41/90000>0$ and $p(cd)>p(abd)$.
-The hybrid with $\tau=1/100$ accepts $ab$ as an anchor and $abc$ by its
-vanishing invariants. The minimum false-candidate residual is
-$753/20000>2\tau$, so Theorem~\ref{thm:recovery} applies.
-This is an exact example of asymptotic improvement over greedy, not an
-empirical assertion about typical data. The rational full gene-tree law
-is also an actual finite multiset after clearing denominators; its integer
-multiplicities are recorded in \texttt{checks/results.json}.
+These entries follow by substitution in Table A1 of~\cite{ADR11} and
+the bucket differences. At $\tau=1/100$ the population anchor is $ab$.
+The false residuals exceed $2\tau$ and
+$p(cd)-p(abc)=3819559/180000000>2\tau$. Thus the population is
+separated with $z=1$. At $m=10^6$, $N=10$, $D=2$, Theorem~\ref{thm:finite}
+gives a probability of a strict win of at least $1-1/5=4/5$.
 
-\paragraph{Checks and formal correspondence.}
-An independent literal subset-sum implementation agrees with the sparse
-range algorithm in 9,061 comparisons from 20 weighted tree profiles. Exact
-Kingman calculations check 84 species-tree models and 3,420 gene outcomes;
-all 84 have positive tested gaps and are recovered. Additional checks cover
-100 finite moment inequalities, conflicting anchors, the sharp Lipschitz
-example, and a 2,000-taxon anchor-only table. These finite checks support the
-implementation and examples; they do not replace the arbitrary-size proofs.
+For comparison, at $x=y=1/2$ the smallest false residual is $15/32$,
+the true probabilities are $95/144$ and $19/32$, and every false
+probability is below $1/3$. The table is protected and separated at
+$1/100$. An equal mixture of these populations has $\gamma=1/2$.
+Taking $E$ to contain both, Theorem~\ref{thm:predictive} gives hybrid
+error at most $1/5$ and greedy error at least $3/10$. This finite
+comparison needs no continuity of the mixing law.
 
-The Lean project models clades as finite sets and trees as actual laminar
-clade systems. Its 33 exported statements cover the subset/fibre
-correspondence, grouping, sparse support restriction, perturbation, literal
-score averaging, hierarchy filtering, recovery, update-count bound and
-finite moment results. The independent Challenge imports only Mathlib and
-copies definitions literally; the Solution proves the same signatures.
-No proof holes occur outside the intentionally incomplete Challenge.
-\textbf{All 33 original targets pass the pinned build, target audits, NanoDa and Lean. The enforcing whole-library audit checks 208 declarations with standard axioms only.} The Python parser/runtime refinement, dictionary
-cost model, continuous-time MSC and the cited asymptotic application remain
-explicit external interpretation steps. The generic consistency claim is
-mathematical, conditional on the cited model theorems; it is not asserted to
-be a completed kernel formalization of the biological model.
+The implementation example uses $x=4/5$, $y=19/20$.
+Here $p(cd)-p(abc)=41/90000>0$, greedy returns $ab,cd$, and at
+$\tau=1/100$ the hybrid returns $ab,abc$. This smaller greedy gap does
+not supply separation at that tolerance for the joint comparison.
 
-\section{Remaining work}
-The source explicitly seeks a finite-data accuracy improvement over greedy consensus. A general finite-sample comparison remains open; neither the favorable example nor generic consistency proves that claim. This does not impose an extra empirical testing requirement.
-Useful next work is variance-sensitive calibration, efficient incremental
-updates across candidate clades, and comparison with STAR and greedy under
-realistic sequence-derived gene-tree error. Small gaps may require many
-loci. Correlated loci, missing taxa, multiple alleles per species, and
-nonbinary or misspecified species-tree models require separate arguments.
-No universal finite-sample dominance is claimed.
+\paragraph{An atom on a tie.}
+At $x=256/265$, $y=15/16$, the frequencies satisfy
+$p(cd)=p(abc)=349/1696$. The smallest false residual is $9/265$.
+Greedy can choose $abc$ or $cd$ after $ab$, depending on the tie
+order. There is neither protection nor an anomaly, although all hybrid
+tests separate at $\tau=1/100$. A mixture assigning mass $u\in(0,1)$
+to the $17/20,97/100$ example and $1-u$ to this tie has $\gamma=u$.
+Theorem~\ref{thm:mass} gives eventual average advantage greater than
+every fixed $r<u$ without assigning a limiting greedy decision to the
+tie.
 
-\clearpage
+\section{Verification and scope}
+Lean proves the numbered statements for finite clade families, product
+laws and measurable mixtures. In particular it proves the invariant
+aggregation and separation from strict STAR fit, the quantitative
+history bound given the early event and exchange permutation, and
+uniform consistency under the stated population inequalities.
+The continuous-time MSC, its clade identities, the exchangeability
+and rate arguments supplying the hypotheses, the polynomial null-set
+argument and the quartet coupling enter on paper. The implementation
+and numerical examples are checked separately with rational arithmetic.
+The update bound counts coordinate additions. Missing taxa, correlation
+across loci and gene-tree estimation error require further assumptions.
 \begin{thebibliography}{9}
 \bibitem{ADR11} E. S. Allman, J. H. Degnan, J. A. Rhodes.
 Determining species tree topologies from clade probabilities under the
@@ -320,9 +809,6 @@ Species tree inference by the STAR method and its generalizations.
 Properties of consensus methods for inferring species trees from gene trees.
 \emph{Syst. Biol.} 58 (2009), 35--54.
 \href{https://doi.org/10.1093/sysbio/syp008}{doi:10.1093/sysbio/syp008}.
-\bibitem{Hoeffding63} W. Hoeffding.
-Probability inequalities for sums of bounded random variables.
-\emph{J. Amer. Statist. Assoc.} 58 (1963), 13--30.
-\href{https://doi.org/10.1080/01621459.1963.10500830}{doi:10.1080/01621459.1963.10500830}.
+
 \end{thebibliography}
 \end{document}

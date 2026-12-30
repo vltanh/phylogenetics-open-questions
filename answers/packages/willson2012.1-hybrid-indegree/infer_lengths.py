@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Recover normal-network arc lengths from rooted tree-average distances.
 
-JSON format: parents[v] is a list of parent indices (all < v), probability[v]
+In the JSON input, parents[v] is a list of parent indices (all < v), probability[v]
 contains corresponding positive inheritance probabilities, observed is a list
 including 0, and distances is its square distance matrix. Exact rational
 arithmetic accepts integers, decimals, and strings such as "2/3".
@@ -21,6 +21,8 @@ def validate(parents, probability, observed):
     n = len(parents)
     if not n or parents[0] or 0 not in observed:
         raise ValueError("Vertex 0 must be the observed root with no parents")
+    if any(type(v) is not int for v in observed):
+        raise ValueError("Observed vertices must be integer indices")
     if len(set(observed)) != len(observed) or not set(observed) <= set(range(n)):
         raise ValueError("Observed vertices must be distinct valid indices")
     if len(probability) != n:
@@ -37,7 +39,7 @@ def validate(parents, probability, observed):
         if v and (any(a <= 0 for a in probability[v]) or sum(probability[v]) != 1):
             raise ValueError(f"Positive probabilities summing exactly to one required at {v}")
         for p in parents[v]:
-            if not isinstance(p, int) or not 0 <= p < v:
+            if type(p) is not int or not 0 <= p < v:
                 raise ValueError(f"Parents must precede their child: {p} -> {v}")
             ancestors[v] |= ancestors[p] | {p}
             children[p].append(v)
@@ -71,6 +73,8 @@ def distances_from_covariance(K, observed):
 
 
 def recover(parents, probability, observed, distances):
+    probability = [[rational(a) for a in row] for row in probability]
+    distances = [[rational(x) for x in row] for row in distances]
     children = validate(parents, probability, observed)
     m = len(observed)
     if len(distances) != m or any(len(row) != m for row in distances):
@@ -118,7 +122,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("input", type=Path)
     args = ap.parse_args()
-    data = json.loads(args.input.read_text())
+    data = json.loads(args.input.read_text(), parse_float=Q)
     probs = [[rational(x) for x in row] for row in data["probability"]]
     distances = [[rational(x) for x in row] for row in data["distances"]]
     weights, residual, witness = recover(data["parents"], probs, data["observed"], distances)

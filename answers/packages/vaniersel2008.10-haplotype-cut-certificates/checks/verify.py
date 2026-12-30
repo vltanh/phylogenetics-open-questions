@@ -2,8 +2,7 @@
 """Independent finite checks for the haplotype cut-space lower bound.
 
 The verifier uses only Python's standard library. Certificate construction by
-exhaustive small cuts is intended for these small independent checks, not as the
-inference algorithm. The lower bound itself takes O(number of input entries).
+exhaustive small cuts serves only to exercise the certificate verifier. The lower bound itself takes O(number of input entries).
 """
 from itertools import combinations, product
 import json
@@ -34,7 +33,7 @@ def column_bound(genotypes):
 
 
 def lower_bound(genotypes):
-    """LB_sha for distinct nontrivial rows; empty input needs no haplotypes."""
+    """LB_sha for distinct nontrivial rows. Empty input needs no haplotypes."""
     if len(set(genotypes)) != len(genotypes):
         raise ValueError("remove duplicate genotypes first")
     if any(2 not in g for g in genotypes):
@@ -97,11 +96,10 @@ def rows_compatible(g, f):
 
 
 def greedy_matching_resolution(genotypes):
-    """Return a PH solution with the explicit matching certificate of Theorem 6.
+    """Return a PH solution with an explicit matching certificate.
 
-    Greedy matching takes O(n^2*m) allele comparisons. This Python construction
-    and its running time are not formalized; its output hypotheses are checked
-    independently by verify_matching_certificate.
+    Greedy matching takes O(n^2*m) allele comparisons. The certificate verifier
+    checks the row partition and selected haplotypes independently.
     """
     g = [tuple(row) for row in genotypes]
     if not g or len(set(g)) != len(g) or any(2 not in row for row in g):
@@ -198,7 +196,7 @@ def main():
     assert not verify_certificate(h, g + [g[0]], edges + [edges[0]], cuts, 2)
     example = dict(haplotypes=h, genotypes=g, edges=edges, cuts=cuts, ell=2,
                    lower_bound=5, number_of_haplotypes=5)
-    (Path(__file__).parent / 'example.json').write_text(json.dumps(example, indent=2) + '\n')
+    assert (Path(__file__).parent / 'example.json').read_text() == json.dumps(example, indent=2) + '\n'
 
     square_h = list(product((0, 1), repeat=2))
     square_edges = [(0, 1), (2, 3), (0, 2), (1, 3)]
@@ -215,8 +213,8 @@ def main():
         matching_example, pairs=[], unmatched=list(range(4))))
     assert not verify_matching_certificate(square_g, dict(
         matching_example, pairs=[(0, 1), (2, 3)], unmatched=[]))
-    (Path(__file__).parent / 'matching_example.json').write_text(
-        json.dumps(dict(genotypes=square_g, **matching_example), indent=2) + '\n')
+    expected = json.dumps(dict(genotypes=square_g, **matching_example), indent=2) + '\n'
+    assert (Path(__file__).parent / 'matching_example.json').read_text() == expected
 
     # Every subset of at most four haplotypes in the three-dimensional cube,
     # every simple resolution graph, and every distinct induced genotype list.

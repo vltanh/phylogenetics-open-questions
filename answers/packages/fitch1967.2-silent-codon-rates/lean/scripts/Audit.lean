@@ -1,0 +1,10 @@
+import SilentCodonRates.Solution
+
+#print axioms SilentCodonRates.standard_partitions
+#print axioms SilentCodonRates.reversible_single_nucleotide_generator
+#print axioms SilentCodonRates.nonsynonymous_rates_fixed
+#print axioms SilentCodonRates.common_quotient
+#print axioms SilentCodonRates.protein_pattern_law
+#print axioms SilentCodonRates.stationary_expected_count
+#print axioms SilentCodonRates.stationary_expected_count_range
+#print axioms SilentCodonRates.calibrated_histogram_correction

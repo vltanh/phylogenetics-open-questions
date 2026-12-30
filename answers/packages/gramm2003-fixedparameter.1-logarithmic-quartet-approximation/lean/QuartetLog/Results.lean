@@ -164,39 +164,12 @@ theorem anchor_transfer (n k e f returned : ℚ) (size : 4 ≤ n) (hf : 0 ≤ f)
     _ ≤ n*(k+(n-3)*(1+f)*e) := mul_le_mul_of_nonneg_left loss (by linarith)
     _ = n*k+(n-3)*(1+f)*(n*e) := by ring
     _ ≤ n*k+(n-3)*(1+f)*(4*k) := by
-      exact add_le_add_left (mul_le_mul_of_nonneg_left cheap nc) _
+      exact add_le_add_right (mul_le_mul_of_nonneg_left cheap nc) _
     _ = _ := by ring
 
 theorem dense_reports (full baseline representative k f : ℚ) (hf : 0 ≤ f)
     (base : baseline ≤ k) (opt : representative ≤ k)
     (returned : full ≤ baseline+f*representative) : full ≤ (f+1)*k := by
   nlinarith [mul_nonneg hf (sub_nonneg.mpr opt)]
-
-/-- The full comparison fitter on pair reports at an actual tree pivot. -/
-theorem ordered_fit (n : Nat) (how : Method) (q : RootTable n) (valid : rootValid q)
-    (X : Labels n) (r : Fin n) (outside : r ∉ X) (b : Blocks n) (hb : partitions b X) :
-    let p := observed q r
-    let fitted := fitBlocks how p X
-    partitions fitted X ∧ orderCost p X fitted ≤ how.fitFactor * orderCost p X b := by
-  sorry
-
-/-- Theorem 1 on actual restricted complete rooted tables. The comparison
-tree may be any binary tree carrying each label of X exactly once. -/
-theorem rooted_algorithm (n : Nat) (how : Method) (q : RootTable n)
-    (X : Labels n) (large : 1 ≤ X.card) (valid : ∀ s ⊆ X, s.card = 3 → q s ∈ s)
-    (spare : Fin n) (ref : LTree n) (href : ref.on X) (fuel : Nat) (hFuel : X.card ≤ fuel) :
-    let t := rootedSolve how q spare fuel X
-    t.on X ∧ rootCost q X t ≤ how.localFactor * levelLimit X.card * rootCost q X ref := by
-  sorry
-
-/-- Theorem 1 on complete quartet tables. The displayed polynomial inequality
-is the published G factor after multiplying by the positive denominator n. -/
-theorem quartet_algorithm (n : Nat) (large : 4 ≤ n) (how : Method)
-    (q : QuartetTable n) (valid : quartetValid q) (spare : Fin n)
-    (ref : LTree n) (href : ref.on Finset.univ) :
-    let t := quartetSolve how q spare
-    t.on Finset.univ ∧ n * quartetCost q Finset.univ t ≤
-      (n + 4*(n-3)*(1+how.localFactor*levelLimit (n-1))) * quartetCost q Finset.univ ref := by
-  sorry
 
 end QuartetLog

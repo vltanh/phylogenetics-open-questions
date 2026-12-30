@@ -1,0 +1,9 @@
+# Question and sources
+
+[Byrka, Gawrychowski, Huber and Kelk](https://doi.org/10.1016/j.jda.2009.01.004) ask in Section 4, page 71 for an optimal structure for the full triplet set at level two. Their Section 2 specifies the rooted binary graph model and display by subdivision. Theorem 1 gives deterministic relabeling and Section 4.1 describes the role of the optimal galled caterpillar at level one. Section 4.2 and Figure 4 supply the recursive generator used for a $0.61$ guarantee. In the [preprint](https://arxiv.org/abs/0710.3258) the applications to levels one and two have separate section numbers.
+
+The [generator classification](https://doi.org/10.1109/TCBB.2009.22) supplies the decomposition into simple networks and bridges. Definition 3 and Lemmas 6 and 13 of the [preprint](https://arxiv.org/abs/0707.2890v1) give leaf hanging, the interpretation of a simple network and the catalogue of possible cores. The paper here orders arcs by the local table. Both an unsubdivided parallel pair and an empty sink are excluded.
+
+The related [catalogue manuscript for `vaniersel2009.7`](https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/vaniersel2009.7-exact-level-two) identifies the sharp limiting sextic and the optimizing side proportions. Its proof compares recursive generators on the limiting simplex. The finite exchanges here justify restricting the computation to a chain at every size. This yields a separate proof of the same limit using deletion, scaling and a quartic with a double root.
+
+The structural question asks for an attaining topology at each size. The claim includes a necessary condition on all optimizers. It leaves open a classification of all ties up to graph isomorphism. The guarantee concerns the proportion of the given input weight displayed, with no density or uniqueness condition on that input.

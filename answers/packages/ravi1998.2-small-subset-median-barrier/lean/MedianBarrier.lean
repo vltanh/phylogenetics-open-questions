@@ -1,1 +1,3 @@
-import MedianBarrier.Main
+module
+
+public import MedianBarrier.Transfer

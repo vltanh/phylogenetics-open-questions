@@ -1,4 +1,8 @@
-import MdcKernel.Shape
+module
+
+public import MdcKernel.Shape
+
+@[expose] public section
 
 namespace MdcKernel
 variable {α ι : Type*} [DecidableEq α] [Fintype ι]
@@ -89,7 +93,7 @@ application proves score preservation for the kernel's common caterpillar. -/
 
  theorem product_optimal_iff {J : Type*} [Fintype J] {β : J → Type*}
     (cost : ∀ j, β j → ℕ) (allowed : ∀ j, Set (β j))
-    (best t : ∀ j, β j) (hbest : ∀ j, best j ∈ allowed j)
+    (best t : ∀ j, β j) (_hbest : ∀ j, best j ∈ allowed j)
     (hmin : ∀ j, ∀ u ∈ allowed j, cost j (best j) ≤ cost j u)
     (ht : ∀ j, t j ∈ allowed j) :
     (∑ j, cost j (t j)) = (∑ j, cost j (best j)) ↔
@@ -98,7 +102,7 @@ application proves score preservation for the kernel's common caterpillar. -/
   · intro he j
     have hle : ∀ i, cost i (best i) ≤ cost i (t i) := fun i => hmin i (t i) (ht i)
     have hz : ∑ i, (cost i (t i) - cost i (best i)) = 0 := by
-      rw [Finset.sum_tsub_distrib (fun i _ => hle i), he, Nat.sub_self]
+      rw [Finset.sum_tsub_distrib Finset.univ (fun i _ => hle i), he, Nat.sub_self]
     have hij := Finset.single_le_sum (fun _ _ => Nat.zero_le _)
       (Finset.mem_univ j) (f := fun i => cost i (t i) - cost i (best i))
     have hj := hle j

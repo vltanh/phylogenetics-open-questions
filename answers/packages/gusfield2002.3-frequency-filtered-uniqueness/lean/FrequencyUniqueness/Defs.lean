@@ -1,6 +1,9 @@
-import Mathlib
+module
 
-/-! A manually audited proof draft. Lean's kernel and Comparator were not run. -/
+public import Mathlib
+
+@[expose] public section
+noncomputable section
 
 namespace FrequencyUniqueness
 
@@ -15,7 +18,7 @@ abbrev Matrix (n m : ℕ) := Copy n → Fin m → Bool
 def Compatible {X C : Type*} (H : X → C → Bool) : Prop :=
   ∀ c d, ∃ a b : Bool, ∀ x, ¬(H x c = a ∧ H x d = b)
 
-/-- Allele dosage: 0 and 2 are homozygous; 1 is heterozygous. -/
+/-- Dosages zero and two indicate homozygosity and one indicates heterozygosity. -/
 def dosage (a b : Bool) : ℕ := a.toNat + b.toNat
 
 def SameGenotypes {n m : ℕ} (H K : Matrix n m) : Prop :=

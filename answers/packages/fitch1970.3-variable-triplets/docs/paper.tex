@@ -1,0 +1,216 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.95in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[colorlinks=true]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\E}{\mathbb E}
+\newcommand{\ind}{\mathbf 1}
+\title{Double fixations with turnover of variable codons}
+\author{Formal Phylogenetics Project}
+\date{December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A codon can be hit twice at the same position. It can also leave the set of variable codons before the next fixation. For an exchangeable finite model we give a recursion for the expected number of codons differing at exactly two positions. With known pool size, the population means at two and three events identify the active size and the probability of turnover away from degenerate cases. This conclusion depends on how a fixation affects its own codon. If the fixing codon may have a different retention probability from its neighbors, even means at every length can coincide. A separate conditioning calculation handles reconstructed lengths and shows the sensitivity of grouped predictions to unobserved changes.
+\end{abstract}
+
+\section{The counting rule}
+
+Fitch and Markowitz \cite[pp.~588--590]{FM} study substitutions on a segment joining consecutive nodes of a tree. A double concerns two positions of one codon. Let $D$ count codons that differ from their initial triplet at exactly two positions at the end of a segment. In particular three differing positions do not score a double. Let $M$ be the total number of differing positions. A history can have $n>M$ events. One could instead count codons at which exactly two distinct positions were ever hit, even if the original letters were restored. We give both rules. Neither need equal a reconstruction from amino acids.
+
+Take a pool of $N$ labeled codons, with $1\le c\le N$ active at a time. Initially draw a uniform $c$-subset. Each event selects an active codon uniformly. It chooses one of its three positions uniformly and replaces the letter by a uniformly chosen different member of a four-letter alphabet. Subsequently retain the whole active set with probability $b$, or draw a fresh uniform $c$-subset independently with probability $1-b$. Choices use fresh randomness given the current state. Write
+\[
+ a=c/N,\qquad q=1/c,\qquad u=aq=1/N.
+\]
+A redraw may preserve some members. An active codon, including any active codon other than the one selected, loses variability with probability $(1-b)(1-a)$. An inactive codon gains it with probability $(1-b)a$. These are model responses per fixation. Interactions with other genes could change the active set through events outside this process \cite[p.~590]{FM}.
+
+For a selected codon let $k$ be its current number of differing positions. With probability $(3-k)/3$ it increases by one. Of the $3k$ choices at already differing positions, $k$ restore the original letter and $2k$ keep the position different. Thus the transition matrix is
+\[
+ P=\frac19\begin{pmatrix}0&9&0&0\\1&2&6&0\\0&2&4&3\\0&0&3&6\end{pmatrix}.
+\]
+For the number of positions ever hit, the increase has the same probability and all remaining mass stays at $k$. In either case use $g(k)=\ind_{\{k=2\}}$. Treating any two events on the same codon as a double would already overcount at length two.
+
+\section{One codon suffices for the mean}
+
+The argument allows any finite local state, row-stochastic hit transition $P$, local score $g$, and initial state $k_0$ common to all codons. More generally, masks can be drawn from any finite law $w$ with marginal inclusion $a$ for every label, provided assigning weight $q$ to each active label normalizes for each mask. Set $F_0(t,k)=g(k)$, where $t$ is the membership bit for a specified codon. For each $n$ form functions of $k$
+\[
+ U_n=a F_n(1)+(1-a)F_n(0),\qquad
+ R_t=bF_n(t)+(1-b)U_n .
+\]
+\begin{theorem}\label{mean}
+Use the recursion
+\[
+ F_{n+1}(0)=R_0,\qquad
+ F_{n+1}(1)=q P R_1+(1-q)R_1 .
+\]
+The expected total score at length $n$ is $N U_n(k_0)$. For $b=0$,
+$U_n=((1-u)I+uP)^n g$. For $b=1$,
+$U_n=a((1-q)I+qP)^n g+(1-a)g$.
+\end{theorem}
+\begin{proof}
+In the full state, fix the mask and all local states. If the specified codon is selected, the other local states are unchanged and its next state has row law $P(k,\cdot)$. Otherwise its state stays at $k$. In both cases the post-event mask either retains its membership bit or gives it a fresh Bernoulli bit of mean $a$. Averaging any function of its bit and state thus gives exactly the displayed step. Iterate, integrate over the starting mask, and sum the resulting means by linearity, without independence across codons. For fresh masks $R_t=U_n$. With a frozen mask the inactive score stays fixed and the active score iterates the stated mixture.
+\end{proof}
+
+For nucleotide models with a genetic code, one can store a pair of initial and current triplets in the local state. Supply a stochastic row for each allowed hit, keeping the first triplet fixed. A choice among an eligible set of replacements requires a normalization rule and a convention for an empty set. For example one can allow a null attempt, in which case $n$ counts attempts. Given a map from triplets to reported amino acids one can score the minimum Hamming distance between preimages of the two reported amino acids, or use a supplied reconstruction rule. The theorem also works label by label with different starting states by summing the respective $U_n(k_i)$. Changing the chance of selecting a codon as a function of its current letters requires revisiting the selection law. The numerical example uses the displayed four-state matrix throughout.
+
+\section{Short segments and recovery}
+
+Write $D_n=\E[D\mid n]$. For $j\ge1$ the probability that the codon chosen at an event is chosen again $j$ events later is
+\[
+ r_j=u+(q-u)b^j .
+\]
+It starts active. Each mask update contracts the departure of its active probability from $a$ by $b$, and a hit then has probability $q$ given membership. Consecutive hits of that codon have the same restart rule, so the probability of all three choices coinciding is $r_1^2$.
+
+\begin{theorem}\label{short}
+For endpoint differences,
+\[
+ D_2=\tfrac23 r_1,\qquad
+ D_3=\tfrac23(2r_1+r_2)-\tfrac{14}{9}r_1^2.
+\]
+At three events the ever-hit rule gives $2r_1^2/9$ more in expectation.
+If $N$ is known, $c<N$ and $b>0$, the two endpoint means determine $c,b$ and hence the probability of active loss. For $c>1$ this includes loss after a fixation elsewhere.
+\end{theorem}
+\begin{proof}
+Two hits give a double with probability $2/3$ on a coincident codon. In three choices the expected number of equal pairs is $2r_1+r_2$. An all-equal choice contributes three pairs, so exactly one pair occurs with probability $2r_1+r_2-3r_1^2$. It scores with probability $2/3$. With three hits to one codon the probability of a double is $(2/9)(2/3)+(2/3)(4/9)=4/9$ by the rows of $P$. The ever-hit probability is $2/3$ by the corresponding stay rule. This gives the formulas. Recover
+\[
+ r_1=\tfrac32 D_2,\qquad r_2=\tfrac32D_3-2r_1+\tfrac73r_1^2,\qquad
+ b=\frac{r_2-u}{r_1-u},\qquad q=u+\frac{r_1-u}{b}.
+\]
+The restrictions give $r_1>u$. The active size is $1/q$ and $a=u/q$. At $b=0$ the mean at every length is independent of $c$ by Theorem~\ref{mean}. At $c=N$ every mask is the whole pool and $b$ is immaterial. These are population identities. Sampling error can put empirical inversions outside the parameter space.
+\end{proof}
+
+An alternative convention conditions on $M=n$, so every event must affect a different position of the sequence. Let $x,y$ be the conditional means at $n=2,3$. The probabilities and unnormalized scores satisfy
+\begin{align*}
+ x(1-r_1/3)&=2r_1/3,\\
+ y\big(1-(2r_1+r_2)/3+2r_1^2/9\big)&=\tfrac23(2r_1+r_2-3r_1^2).
+\end{align*}
+Indeed, for three different codons the condition is certain. With exactly one equal pair its probability is $2/3$, and with all choices equal it is $2/9$. Only the pair case scores under the condition. Inverting gives
+\[
+ r_1=\frac{3x}{2+x},\qquad
+ r_2=\frac{y(9+2r_1^2)+18r_1^2}{6+3y}-2r_1.
+\]
+The same gap ratio then recovers $b$ and $q$. When $n$ is unknown, $M=m$ need not imply $n=m$.
+
+\section{When the selected codon behaves differently}
+
+Let $1<c<N$. Retain the chosen codon with probability $h$, each other active codon with probability $\ell$, and activate each inactive codon with probability $d$. These are conditional marginals given the current set and choice. Assume independence of the letter update and set update given that choice and the state. Keep the active size fixed, so
+\[
+ H=qh+(1-q)\ell,\quad d=c(1-H)/(N-c),\quad b=H-d,\quad
+ H=b+(1-b)a,\quad d=(1-b)a .
+\]
+Here $b$ is an algebraic coefficient which can be negative. Only feasible transitions are intended. For $2c\le N$ any $h,\ell$ in $[0,1]$ work. Make independent retention decisions within the set, then choose as many replacements as losses uniformly among the originally inactive labels. The number of available replacements always suffices and the mean number of losses is $c(1-H)$. In the model of Section 1, $h=\ell=b+(1-b)a$ and the same marginals hold even though the retentions are dependent.
+
+\begin{theorem}\label{ambiguity}
+At given $N$, the mean for any common $P,g,k_0$ and length depends on $c,h,\ell$ only through $r=hq$ and $b$. Equal means at all lengths can coexist with different active sizes and different loss probabilities for the other active codons.
+\end{theorem}
+\begin{proof}
+For a function $F$ of the bit and local state write $B_zF=zF(1)+(1-z)F(0)$. Again put $F_0(t)=g$. Conditioning on whether the label is chosen gives
+\[
+ F_{n+1}(1)=qP B_hF_n+(1-q) B_\ell F_n,\qquad F_{n+1}(0)=B_d F_n.
+\]
+Set $U_n=B_aF_n$, $W_n=B_hF_n$ and $\Delta_n=(P-I)W_n$. For a mixing weight $z$ the next function is
+\[
+ B_z F_{n+1}=b B_zF_n+(1-b)U_n+zq\Delta_n,
+\]
+since the new bit has mean $zH+(1-z)d=bz+(1-b)a$. Therefore
+\[
+ U_{n+1}=U_n+u\Delta_n,\qquad
+ W_{n+1}=bW_n+(1-b)U_n+r\Delta_n.
+\]
+Both start at $g$. The total mean is $NU_n(k_0)$. For $N=12$, take
+\[
+\begin{array}{c|ccc|cc}
+ c&h&\ell&d&r&b\\\hline
+ 4&2/3&2/3&1/6&1/6&1/2\\
+ 2&1/3&5/6&1/12&1/6&1/2
+\end{array}
+\]
+The first row is realizable by Section 1. Both satisfy the size restriction above. The other-codon losses are $1/3$ and $1/6$.
+\end{proof}
+This equality concerns unconditioned sums of local scores at fixed true lengths. It need not extend to joint distributions across codons or to conditioning on the whole segment.
+
+\section{Reported lengths and grouped observations}
+
+Let $T$ denote the full one-event transition acting on functions, $v$ the starting law, and $d_n$ a prior on true lengths $0\le n\le L$. For a report with likelihood $e(X)$ in final state $X$, use
+\[
+ A(f)=\sum_{n=0}^L d_n v T^n f,\qquad
+ \E[D\mid\text{report}]=\frac{A(eD)}{A(e)},\quad A(e)>0 .
+\]
+The starting law and transition are common to the lengths. For instance $e=\ind_{\{M=m\}}$ or $\ind_{\{l\le M\le h'\}}$. One may keep extra finite state for a path-dependent report. The formula follows by multiplying the terminal law $\sum_n d_n v T^n$ by the report likelihood and normalizing. The law can be computed forward since expanding a row average and interchanging sums moves one step from the test function onto the distribution.
+
+For the matrix of Section 1, let $t_i$ count all codons at distance $i$ and $s_i$ count the active ones there. Initially $t_0=N,s_0=c$. Select $i$ with probability $s_i/c$, then $j$ with probability $P_{ij}$. Move one count from $i$ to $j$ in both vectors. With probability $b$ keep the resulting active vector. Otherwise, given updated totals $t'$, draw the new active vector $s'$ with probability
+\[
+ \binom{N}{c}^{-1}\prod_{i=0}^3\binom{t'_i}{s'_i},\qquad \sum_i s'_i=c .
+\]
+The numerator counts the subsets in the indicated classes. Thus the probability of entering each block of the partition by $(t,s)$ is identical throughout each starting block. Summing by block for one step and inducting proves the recursion for every function of this state. Here $D=t_2$ and $M=\sum_i i t_i$.
+
+For $k$ segments with lengths somewhere in a specified bin, if the mean at length $m$ is $f(m)$, the sum of means lies in $[k\min f,k\max f]$ on that bin. Both endpoints are possible by repeating an extremizing length if there are no other constraints. For a different experiment let independent segments each have the same prior conditioned on a bin report as above. With conditional state law $p$ write $C_k(t)$ for the probability of total $t$ doubles. Expanding the independent product by its first state gives
+\[
+ C_0(t)=\ind_{\{t=0\}},\qquad
+ C_{k+1}(t)=\sum_{X:D(X)\le t}p(X) C_k(t-D(X)).
+\]
+Its mean is $k\sum_X p(X)D(X)$ by linearity. Only the univariate distribution of $D$ within each bin is needed for this convolution.
+
+\subsection{What the published bins permit}
+
+In Table III of \cite{FM} the short class has $16$ segments with $2\le m\le 7$, the long class $10$ with $9\le m\le 30$. The expectations at an assumed ten active codons are $5,27$, against reconstructed totals $10,22$. The table attributes the event locations to a tree for 20 species \cite{tree}. It does not supply a length for each segment. The original reconstruction uses protein information. We illustrate the consequences of different length conventions, without assigning those reconstructions to a particular visible nucleotide history.
+
+Use the pool size $N=82$ from the comparison on p.~588 of \cite{FM}, $c=4$, $b=1/2$. For each integer $m$ in each published range, use respectively the event count $n=m$, the shortest histories $M=n=m$, and $M=m$ with a uniform prior on $0\le n\le40$. In each row the extremes occur at the ends of the ranges by finite evaluation.
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Meaning of length & Short expected total & Long expected total\\
+\midrule
+Events & $[1.398,10.539]$ & $[9.012,38.630]$\\
+Shortest histories & $[1.462,11.504]$ & $[9.934,47.454]$\\
+Visible, uniform prior & $[1.475,11.898]$ & $[10.252,47.901]$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The endpoints are rounded. These are ranges of means given missing lengths, without imposing the published expected column as an extra constraint. They are not prediction intervals for observations.
+
+For illustration, take independent segments with separate bin reports on $M$ and uniform event counts from $0$ to $L$ before conditioning. Condition on the class assignments. The right column is the product of the conditional point probabilities for the totals $10,22$ under the stated assumptions.
+\begin{center}
+\begin{tabular}{rrrrrr}
+\toprule
+$c$&$b$&$L$&Short mean&Long mean&Joint probability\\
+\midrule
+4&0&30&1.209&13.465&$2.70\cdot 10^{-9}$\\
+4&0&40&1.209&15.267&$6.37\cdot 10^{-9}$\\
+4&1/2&30&6.662&24.038&0.004654\\
+4&1/2&40&6.662&28.166&0.002430\\
+4&3/4&30&11.253&29.874&0.002960\\
+4&3/4&40&11.253&35.994&0.000437\\
+5&3/4&30&9.679&28.925&0.004360\\
+5&3/4&40&9.679&34.762&0.000809\\
+10&1&30&9.540&33.259&0.000635\\
+10&1&40&9.540&36.715&0.000123\\
+\bottomrule
+\end{tabular}
+\end{center}
+For example with $c=4,b=1/2$, raising the prior cutoff barely changes the short mean and increases the long mean by about four doubles. The calculation omits uncertainty in ancestral states and dependence among tree segments. Neither these point probabilities nor the published aggregates give a model-free estimate of turnover.
+
+\section{Interpretation and verification}
+
+Fitch \cite{F} discusses loss following a change at another active codon. Karon \cite{K} considers genetic-code redundancy and reports loss per minimum-mutation-distance-increasing substitution, including consideration of a variant with equal loss probabilities. A mean lost fraction $\mu$ can mix a focal loss $s$ and an other-codon loss $o$. With fixed $c>1$,
+\[
+ \mu=\frac{s+(c-1)o}{c},\qquad
+ \max\{0,(c\mu-1)/(c-1)\}\le o\le \min\{1,c\mu/(c-1)\}.
+\]
+The bounds follow by solving for $s$ in $[0,1]$ and are exact for this mixture alone. Interpreting the mean directly as $o$ requires $s=o$. The published summaries do not specify all inputs to a historical recalculation.
+
+For a codon initially active, let $S_j$ be the probability it remains continuously active through step $j$. If its conditional loss probability at each step while still continuously active lies in $[l,h]$, then $(1-h)S_j\le S_{j+1}\le(1-l)S_j$. Induction from $S_0=1$ gives $(1-h)^j\le S_j\le(1-l)^j$. A mean fraction lost alone does not give such hazards.
+
+For comparison with a static concentration measure \cite{G}, let $x r_i,y r_i$ be valid probabilities of differences at the first and second positions, independent given codon $i$, with $\sum_i r_i=1$, $r_i\ge0$ and $x,y>0$. The ratio of the average joint probability to the product of the averages is $(xy\sum_i r_i^2/N)/((x/N)(y/N))=N\sum_i r_i^2$. Uniform weight on $c$ codons gives $N/c$ by $r_i^2=r_i/c$. This comparison has no turnover parameter.
+
+Lean derives the local recursion from a full finite transition, expands the short means by the matrix recurrence, checks the pattern algebra and inversions, and proves the reduction and example of Section 4. It checks finite weight normalization for conditioning, block projection given equal block probabilities, mean bounds and independent-segment recurrences. The model supplies nonnegative probability weights. The letter and subset counts, construction of feasible masks and interpretation of reports are given here. The accompanying \texttt{check.py} uses rational arithmetic, compares the histogram with labeled triplets at small sizes and checks the numerical tables in \texttt{results.json}. The model and numerical examples are separate from the published fits.
+
+\begin{thebibliography}{9}
+\bibitem{FM} W.~M. Fitch and E. Markowitz (1970). An improved method for determining codon variability in a gene and its application to the rate of fixation of mutations in evolution. \href{https://doi.org/10.1007/BF00486096}{Biochemical Genetics 4, 579--593}.
+\bibitem{tree} W.~M. Fitch and E. Margoliash (1967). A method for estimating the number of invariant amino acid coding positions in a gene using cytochrome c as a model case. \href{https://doi.org/10.1007/BF00487738}{Biochemical Genetics 1}.
+\bibitem{F} W.~M. Fitch (1971). Rate of change of concomitantly variable codons. \href{https://doi.org/10.1007/BF01659396}{Journal of Molecular Evolution 1, 84--96}. Summary.
+\bibitem{K} J.~M. Karon (1979). The covarion model for the evolution of proteins. \href{https://doi.org/10.1007/BF01732339}{Journal of Molecular Evolution 12, 197--218}. Summary.
+\bibitem{G} J.~H. Gillespie (1986). \href{https://doi.org/10.1093/genetics/113.4.1077}{Genetics 113, 1077}.
+\end{thebibliography}
+\end{document}

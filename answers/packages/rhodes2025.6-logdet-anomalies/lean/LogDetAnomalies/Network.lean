@@ -1,5 +1,9 @@
-import LogDetAnomalies.Hazard
-import LogDetAnomalies.Phase
+module
+
+public import LogDetAnomalies.Hazard
+public import LogDetAnomalies.Phase
+
+@[expose] public section
 
 noncomputable section
 
@@ -69,12 +73,12 @@ theorem physical_transforms_positive (c : Clock) (r : Rates) {s q alpha : ℝ}
 theorem jc_determinant (x : ℝ) : Matrix.det (jcMatrix x) = x ^ 3 / 256 := by
   rw [Matrix.det_succ_row_zero]
   norm_num [Fin.sum_univ_succ, Matrix.det_fin_three, Matrix.submatrix_apply, jcMatrix, Fin.succAbove, Fin.castSucc, Fin.succ]
-  <;> ring
+  ring
 
 theorem jc_logdet (x : ℝ) (hx : 0 < x) : populationLogDet x = jcDistance x := by
   unfold populationLogDet jcDistance
   rw [jc_determinant, Real.log_div (pow_ne_zero _ (ne_of_gt hx)) (by norm_num), Real.log_pow]
-  norm_num [Real.log_div] <;> ring
+  norm_num [Real.log_div]; ring
 
 theorem jc_order_iff {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
     jcDistance y < jcDistance x ↔ x < y := by

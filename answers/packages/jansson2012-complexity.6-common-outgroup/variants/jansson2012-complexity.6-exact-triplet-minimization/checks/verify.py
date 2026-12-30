@@ -3,11 +3,9 @@
 from functools import lru_cache
 from itertools import combinations, product
 import json
-import math
-from pathlib import Path
 import random
 
-from minis import partition_costs, recover_blocks, solve, submasks
+from minis import partition_costs, recover_blocks, solve
 
 
 @lru_cache(None)
@@ -98,11 +96,9 @@ def main():
         assert len(literal_trees) == expected_counts[n]
         checked_trees += len(literal_trees)
         if n <= 4:
-            inputs = set()
-            for system in systems:
-                entries = sorted(system)
-                for mask in range(1 << len(entries)):
-                    inputs.add(frozenset(t for j, t in enumerate(entries) if mask >> j & 1))
+            universe = sorted(set().union(*systems))
+            inputs = {frozenset(t for j, t in enumerate(universe) if mask >> j & 1)
+                      for mask in range(1 << len(universe))}
         else:
             inputs = {frozenset()}
             for _ in range(96 if n == 5 else 32):
@@ -118,8 +114,11 @@ def main():
             result = solve(n, sorted(data))
             assert result['consistent'] == bool(feasible), (n, data, result)
             assert result['local_table_entries'] <= 3**n
+            if data:
+                assert result['local_table_entries'] + 2*n + 1 <= 23 * 3**(n-3)
             if feasible:
                 expected = min(map(len, feasible))
+                assert result['tree'] in literal_trees
                 witness = displayed(result['tree'])
                 assert result['total_triplets'] == expected, (n, data, expected, result)
                 assert data <= witness and len(witness) == expected
@@ -128,18 +127,16 @@ def main():
     example = solve(7, [(1, 2, 0), (1, 3, 0), (4, 5, 0), (4, 6, 0)])
     assert example['total_triplets'] == 15 and example['additional_triplets'] == 11
     assert len(displayed(example['tree'])) == 15
-    receipt = {
-        'status': 'exact independent checks passed',
-        'partition_instances': partition_instances,
-        'partition_subset_comparisons': subset_comparisons,
-        'literal_rooted_trees': checked_trees,
-        'triplet_input_instances': instances,
-        'max_taxa_in_exhaustive_tree_comparison': 6,
-        'bryant_example': example,
-        'lean': 'Not executed by this mathematical checker; current pinned build and kernels are recorded in build-repair-verification.json.'
-    }
-    (Path(__file__).parent / 'results.json').write_text(json.dumps(receipt, indent=2) + '\n')
-    print(json.dumps(receipt, indent=2))
+    assert solve(3, [(1, 0, 2), (0, 1, 2)]) == solve(3, [(0, 1, 2)])
+    for n, data in [(0, []), (True, []), (3, [(0, 2, 2)]), (3, [[0, 1, 3]]),
+                    (3, [(0, 1, True)]), (4, [1])]:
+        try:
+            solve(n, data)
+        except ValueError:
+            continue
+        raise AssertionError((n, data))
+    print(json.dumps(dict(partition_instances=partition_instances, subsets=subset_comparisons,
+                          trees=checked_trees, inputs=instances, example=example), indent=2))
 
 
 if __name__ == '__main__':

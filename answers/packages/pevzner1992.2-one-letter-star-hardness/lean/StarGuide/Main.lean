@@ -1,12 +1,13 @@
-import StarGuide.Reduction
+module
 
+public import StarGuide.Reduction
+
+@[expose] public section
 namespace StarGuide
 
 open Finset
 open scoped BigOperators
 
-/- The complete value-preserving statement, for every additive threshold z.
-   It does not merely assume a favorable center or invoke graph hardness. -/
 theorem exact_threshold {t r : ℕ} {D : ℤ} (G : Graph t r)
     (ht : 2 ≤ t) (hr : 3 ≤ r) (hD : 2 ≤ D) (z : ℤ) :
     (∃ p : Guide t r, ∃ a : Alignment t r, alignmentScore D G p a ≤ baseline D t r + z) ↔

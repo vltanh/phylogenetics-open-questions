@@ -1,4 +1,15 @@
-import Mathlib
+module
+
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Data.Fintype.Fin
+public import Mathlib.Data.Finset.Powerset
+public import Mathlib.Data.Finset.Sort
+public import Mathlib.Data.List.Sublists
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Tactic.NormNum
+
+@[expose] public section
 
 open scoped List
 
@@ -6,8 +17,6 @@ open scoped List
 Concrete rooted-cactus representation of binary undirected level-1 networks.
 A fresh anchor leaf is attached to the root port.  A cycle with k child ports
 has k+1 cycle vertices, including its root port.  Children are in cyclic order.
-
-These are source-reviewed draft proofs; Lean compilation was not performed.
 -/
 
 namespace AnchoredCycle
@@ -111,7 +120,7 @@ structure CycleQ (α : Type u) where
 def cycleQ [DecidableEq α] (a b c d : α) : CycleQ α :=
   ⟨{a,b,c,d}, {{a,b},{b,c},{c,d},{d,a}}⟩
 
-/-- The exact cyclic inference rule CL3 in Huber--Moulton--Semple--Wu (2018).
+/-- The exact cyclic inference rule CL3 in Huber et al. (2018).
 CL1 and CL2 require a non-cycle qnet premise and cannot start on cycle-only data. -/
 def CL3Closed [DecidableEq α] (F : Finset (CycleQ α)) : Prop :=
   ∀ a b c d e : α, [a,b,c,d,e].Nodup →
@@ -122,16 +131,15 @@ inductive Qnet (α : Type u) where
   | cut : Finset (Finset α × Bool) → Qnet α
   deriving DecidableEq
 
-/-- The two Boolean flags record the presence of the two possible triangles
-on a qnet with a nontrivial cut edge; the unordered pair of sides handles flips. -/
+/-- The Boolean flags record the presence of the two possible triangles
+on a qnet with a nontrivial cut edge. The unordered pair of sides handles flips. -/
 def cutQ [DecidableEq α] (a b c d : α) (s t : Bool) : Qnet α :=
   .cut {({a,b},s), ({c,d},t)}
 
 def liftCycles [DecidableEq α] (F : Finset (CycleQ α)) : Finset (Qnet α) :=
   F.image Qnet.cyclic
 
-/-- All three literal HMSW inference rules, including all flag choices in CL1
-and all three circular orders in CL2. -/
+/-- The HMSW rules quantify over triangle flags in CL1 and circular orders in CL2. -/
 def QnetClosed [DecidableEq α] (F : Finset (Qnet α)) : Prop :=
   (∀ a b c d e : α, [a,b,c,d,e].Nodup → ∀ s t u : Bool,
     cutQ a b c d s t ∈ F → cutQ b c d e t u ∈ F → cutQ a b c e s t ∈ F) ∧

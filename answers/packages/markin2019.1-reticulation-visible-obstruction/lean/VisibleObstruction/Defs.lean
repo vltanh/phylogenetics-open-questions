@@ -3,7 +3,6 @@ public import Mathlib
 
 @[expose] public section
 
--- BEGIN SHARED DEFINITIONS
 namespace VisibleObstruction
 open scoped symmDiff
 
@@ -42,7 +41,7 @@ instance {n : ℕ} (E : Edges n) (u v : Fin n) : Decidable (TreeArc E u v) :=
 instance {n : ℕ} (E : Edges n) (u : Fin n) : Decidable (ReticTail E u) :=
   inferInstanceAs (Decidable (∃ v : Fin n, (u,v) ∈ E ∧ IsRetic E v))
 
-/-- All vertices and reticulations are explicitly indexed; no display information is supplied. -/
+/-- A directed graph with indexed vertices, leaves and reticulations. -/
 structure Network (n k l : ℕ) where
   edges : Edges n
   root : Fin n
@@ -60,7 +59,7 @@ noncomputable def cluster {n l : ℕ} (E : Edges n) (leaf : Fin l → Fin n)
   classical
   exact Finset.univ.filter (fun x => Reach E v (leaf x))
 
-/-- Empty clusters are dead unlabelled branches; duplicates are suppressed by `Finset.image`. -/
+/-- The image retains distinct clusters. Filtering removes dead branches. -/
 noncomputable def graphClades {n l : ℕ} (E : Edges n) (leaf : Fin l → Fin n) : Clades l := by
   classical
   exact (Finset.univ.image (cluster E leaf)).erase ∅
@@ -70,6 +69,11 @@ noncomputable def display {n k l : ℕ} (N : Network n k l) (s : Switch k) : Cla
 
 def rf {l : ℕ} (A B : Clades l) : ℕ := (A ∆ B).card
 
+/-- The total RF error for any chosen switchings, not necessarily nearest ones. -/
+def chosenError {l k : ℕ} (F : (Fin k → Bool) → Clades l)
+    (Q : Fin 3 → Clades l) (s : Fin 3 → (Fin k → Bool)) : ℕ :=
+  rf (Q 0) (F (s 0)) + rf (Q 1) (F (s 1)) + rf (Q 2) (F (s 2))
+
 noncomputable def error {n k l : ℕ} (N : Network n k l) (Q : Fin 3 → Clades l)
     (s : Fin 3 → Switch k) : ℕ :=
   rf (Q 0) (display N (s 0)) + rf (Q 1) (display N (s 1)) +
@@ -78,7 +82,7 @@ noncomputable def error {n k l : ℕ} (N : Network n k l) (Q : Fin 3 → Clades 
 noncomputable def score {n k l : ℕ} (N : Network n k l) (Q : Fin 3 → Clades l)
     (s : Fin 3 → Switch k) (we wr : ℕ) : ℕ := we * error N Q s + wr * k
 
-/-- The source RF embedding cost: minimum over actual reticulation switchings. -/
+/-- The minimum RF cost over reticulation switchings. -/
 noncomputable def embeddingCost {n k l : ℕ} (N : Network n k l) (T : Clades l) : ℕ :=
   (Finset.univ : Finset (Switch k)).inf' Finset.univ_nonempty
     (fun s => rf T (display N s))
@@ -138,8 +142,7 @@ def OrderPath {n m : ℕ} (E : Edges n) (p : Fin m → Fin n) : Prop :=
 
 /-- The source's literal attachment permutation, with the tree-path positions fixed.
     This is the same unlabeled graph operation as reordering its internal vertices together
-    with their outgoing reticulation arcs. Identity steps are allowed. Graph validity can
-    be imposed on the endpoints; omitting it only enlarges this relation. -/
+    with their outgoing reticulation arcs. Identity steps are allowed. The endpoints may be arbitrary edge sets. -/
 def ReticulationOrderStep {n : ℕ} (E F : Edges n) : Prop :=
   E = F ∨ ∃ m : ℕ, 2 ≤ m ∧ ∃ p t : Fin m → Fin n, ∃ σ : Equiv.Perm (Fin m),
     OrderPath E p ∧
@@ -219,4 +222,3 @@ def middle : Network 10 0 5 where
 def emptySwitches : Fin 3 → Switch 0 := fun _ => Fin.elim0
 
 end VisibleObstruction
--- END SHARED DEFINITIONS

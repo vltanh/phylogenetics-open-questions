@@ -1,59 +1,12 @@
-import Mathlib
+module
 
-/-!
-# Literal annihilating filters for linked-sequence moments
+public import SpectralRecovery.Model
 
-The endpoint terms obtained by clearing Laplace denominators are geometric
-sequences times products of affine factors. This module proves their finite
-identification bound from those terms, without assuming a recurrence for the
-observed sequence. Source-reviewed draft; no Lean invocation has been made.
--/
+@[expose] public section
 
 noncomputable section
 
 namespace SpectralRecovery.Sequence
-
-abbrev Sequence := ℕ → ℝ
-
-/-- One monic forward filter, with characteristic factor `X - x`. -/
-def delta (x : ℝ) (f : Sequence) : Sequence :=
-  fun k => f (k + 1) - x * f k
-
-/-- A literal product of monic forward filters. -/
-def applyFactors : List ℝ → Sequence → Sequence
-  | [], f => f
-  | x :: xs, f => delta x (applyFactors xs f)
-
-def deltaPower (x : ℝ) (n : ℕ) (f : Sequence) : Sequence :=
-  applyFactors (List.replicate n x) f
-
-def affineMul (a b : ℝ) (f : Sequence) : Sequence :=
-  fun k => (a + b * (k : ℝ)) * f k
-
-/-- A geometric sequence multiplied by the listed affine factors. -/
-def factorProduct (x : ℝ) : List (ℝ × ℝ) → Sequence
-  | [] => fun k => x ^ k
-  | (a, b) :: fs => affineMul a b (factorProduct x fs)
-
-structure ExpTerm where
-  node : ℝ
-  coeff : ℝ
-  factors : List (ℝ × ℝ)
-
-def ExpTerm.value (t : ExpTerm) : Sequence :=
-  fun k => t.coeff * t.node ^ k *
-    (t.factors.map (fun p => p.1 + p.2 * (k : ℝ))).prod
-
-def ExpTerm.annihilator (t : ExpTerm) : List ℝ :=
-  List.replicate (t.factors.length + 1) t.node
-
-def termSum : List ExpTerm → Sequence
-  | [] => 0
-  | t :: ts => fun k => t.value k + termSum ts k
-
-def totalFactors : List ExpTerm → List ℝ
-  | [] => []
-  | t :: ts => t.annihilator ++ totalFactors ts
 
 theorem delta_zero (x : ℝ) : delta x 0 = 0 := by
   funext k
@@ -117,8 +70,7 @@ theorem applyFactors_commute (xs ys : List ℝ) (f : Sequence) :
       simp only [applyFactors, ih]
       exact (applyFactors_delta ys x (applyFactors xs f)).symm
 
-/-- A monic product of `r` forward factors and the first `r` values determine
-the entire sequence. The empty product case is included. -/
+/-- `lem:filter` A monic forward filter and its initial values determine the sequence. -/
 theorem factors_zero_of_prefix (xs : List ℝ) (f : Sequence)
     (hf : applyFactors xs f = 0)
     (hinit : ∀ k < xs.length, f k = 0) : f = 0 := by
@@ -289,8 +241,7 @@ theorem totalFactors_length_le (ts : List ExpTerm) (M : ℕ)
           Nat.add_le_add ht hs
         _ = (ts.length + 1) * M := by ring
 
-/-- Finite identification for the literal cleared endpoint sum. `M` is the
-combined edge count of the two competing profiles, each bounded by `B`. -/
+/-- `lem:filter` The endpoint filter length is bounded by eight times the square of the edge budget. -/
 theorem bounded_endpoint_zero (B M : ℕ) (ts : List ExpTerm)
     (hM : M ≤ 2 * B) (hcount : ts.length ≤ 2 * M)
     (hdeg : ∀ t ∈ ts, t.factors.length < M)

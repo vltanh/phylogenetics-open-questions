@@ -1,4 +1,8 @@
-import FastTree.Obstruction
+module
+
+public import FastTree.Obstruction
+
+@[expose] public section
 
 namespace FastTree
 
@@ -122,9 +126,9 @@ theorem booster_twice (n : ℕ) : 2*boosterCount n = n*(3*n+1) := by
       apply sum_congr rfl
       intro i hi
       rw [Nat.cast_sub (by have := mem_range.mp hi; omega)]
-      push_cast <;> ring
+      push_cast; ring
     rw [hcast, sum_sub_distrib]
-    simp <;> ring
+    simp; ring
   have h : 2*(boosterCount n : ℤ) = (n : ℤ)*(3*n+1) := by
     rw [hb]
     nlinarith [sum_indices_int n]
@@ -167,7 +171,7 @@ theorem retained_fraction (n : ℕ) (hn : 0 < n) :
   have hd : (0 : ℚ) < (n : ℚ)^2+6*n+5 := by positivity
   rw [bn, tn]
   field_simp [ne_of_gt hp, ne_of_gt hd]
-  <;> ring
+  ring
 
 /-- Every proposed integer approximation factor fails on a compatible member.
 The larger inequality is deliberate: OPT is strictly more than (k+1) times ALG. -/

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exact nine-split root score; uncertainty is conditional on a supplied bound."""
+"""Exact root scores with an optional bound on split-frequency error."""
 from __future__ import annotations
 
 import argparse
@@ -44,7 +44,7 @@ def infer(data: dict[str, object], epsilon: Fraction | None = None) -> dict[str,
             bool(unique and gap > 10 * epsilon) if epsilon is not None else None
         ),
         "assumptions": (
-            "The three cherries are ab, cd, ef; the population follows one of "
+            "The cherries are ab, cd, ef. The population follows one of "
             "the three rooted multispecies-coalescent models in the paper. "
             "A certificate additionally assumes that every supplied split "
             "frequency is within the supplied error bound of its population value."

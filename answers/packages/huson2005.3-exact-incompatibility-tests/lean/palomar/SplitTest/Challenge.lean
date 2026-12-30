@@ -1,106 +1,212 @@
 module
 
-public import Mathlib
+public import SplitTest.CircleDefs
+public import SplitTest.DecisionDefs
+public import SplitTest.MixtureDefs
+public import SplitTest.ScaleDefs
 
 @[expose] public section
 
--- BEGIN SHARED DEFINITIONS
-namespace SplitTest
-
-open MeasureTheory
-
--- Compatibility spelling of the original irreflexivity proposition.
-abbrev Irreflexive {α : Sort*} (r : α → α → Prop) : Prop := ∀ a, ¬ r a a
-
-variable {ι Ω : Type*} [Fintype ι] [DecidableEq ι]
-
-/-- Coordinates in a compatible support contain no conflicting pair. -/
-def Compatible (E : ι → ι → Prop) (S : Finset ι) : Prop :=
-  ∀ i ∈ S, ∀ j ∈ S, ¬ E i j
-
-/-- A maximal compatible support, expressed by its domination property. -/
-def MaxCompatible (E : ι → ι → Prop) (S : Finset ι) : Prop :=
-  Compatible E S ∧ ∀ j ∉ S, ∃ i ∈ S, E i j
-
-/-- The nonnegative signal belongs to one compatible coordinate face. -/
-def NullSignal (E : ι → ι → Prop) (θ : ι → ℝ) : Prop :=
-  (∀ i, 0 ≤ θ i) ∧ ∃ S : Finset ι, Compatible E S ∧ ∀ i ∉ S, θ i = 0
-
-/-- The original incompatible-pair rejection rule at coordinate thresholds `t`. -/
-def rejection (E : ι → ι → Prop) (Z : ι → Ω → ℝ) (t θ : ι → ℝ) : Set Ω :=
-  {ω | ∃ i j, E i j ∧ t i < θ i + Z i ω ∧ t j < θ j + Z j ω}
-
-/-- At least one zero-signal coordinate outside a proposed compatible support exceeds. -/
-def outsideEvent (Z : ι → Ω → ℝ) (t : ι → ℝ) (S : Finset ι) : Set Ω :=
-  {ω | ∃ i ∉ S, t i < Z i ω}
-
-/-- Increasing signal on a compatible support; `m` is a natural-number amplitude. -/
-def saturation (S : Finset ι) (m : ℕ) : ι → ℝ :=
-  fun i => if i ∈ S then (m : ℝ) else 0
-
-/-- A recursive triangulation of an integer interval. Boundaries are included in the encoding. -/
-inductive Triangulation : ℕ → ℕ → Type
-  | edge (i : ℕ) : Triangulation i (i + 1)
-  | join {i k j : ℕ} (hik : i < k) (hkj : k < j)
-      (left : Triangulation i k) (right : Triangulation k j) : Triangulation i j
-
-/-- Product of assigned diagonal factors. Set original polygon boundary factors to one. -/
-def Triangulation.product (q : ℕ → ℕ → ℝ) : {i j : ℕ} → Triangulation i j → ℝ
-  | _, _, .edge _ => 1
-  | i, j, .join _ _ L R => q i j * (L.product q * R.product q)
-
-/-- Every Bellman entry bounds each possible last split. -/
-def BellmanUpper (q D : ℕ → ℕ → ℝ) : Prop :=
-  (∀ i, D i (i + 1) = 1) ∧
-  ∀ i k j, i < k → k < j → q i j * (D i k * D k j) ≤ D i j
-
-/-- Every nontrivial Bellman entry has a maximizing pivot. -/
-def BellmanAttains (q D : ℕ → ℕ → ℝ) : Prop :=
-  ∀ i j, i + 1 < j → ∃ k, i < k ∧ k < j ∧
-    D i j = q i j * (D i k * D k j)
-
-end SplitTest
--- END SHARED DEFINITIONS
-
 namespace SplitTestChallenge
+open SplitTest Finset MeasureTheory ProbabilityTheory
+open scoped Classical BigOperators ENNReal
 
-open SplitTest MeasureTheory ProbabilityTheory
-open scoped ENNReal BigOperators
+theorem scan_level {A T : Type} [Fintype A] {p : A → ℝ} {X : A → Table T} [Fintype T] (n : ℕ) (hn : 0 < n)
+    (law : Law p)
+    (b : Bounded X) (unit : UnitTable (meanTable p X)) (tie : Ties (meanTable p X))
+    {r : ℝ} (hr : 0 ≤ r) :
+    chance (iid n p) (scan X r) ≤ 2 * (Fintype.card T : ℝ)^2 * tail n r := by
+  sorry
 
-variable {ι Ω : Type*} [Fintype ι] [DecidableEq ι]
-variable (E : ι → ι → Prop)
+theorem scan_miss {A T : Type} [Fintype A] {p : A → ℝ} {X : A → Table T} (n : ℕ) (hn : 0 < n)
+    (law : Law p)
+    (b : Bounded X) (unit : UnitTable (meanTable p X)) {i j k l : T} {δ : ℝ}
+    (gap : Margin (meanTable p X) i j k l δ) {r u : ℝ} (hr : 0 ≤ r)
+    (hu : 0 ≤ u) (big : 4 * (r+u) < δ) :
+    chance (iid n p) (fun x => ¬scan X r x) ≤ 12 * tail n u := by
+  sorry
 
-theorem saturation_probability [MeasurableSpace Ω] (μ : Measure Ω)
+theorem level_for {T A : Type} [Fintype T] [Fintype A] {p : A → ℝ} {X : A → Table T} {n : ℕ} {α : ℝ}
+    [Nonempty T] (hn : 0 < n) (ha : 0 < α) (h : Law p) (b : Bounded X)
+    (unit : UnitTable (meanTable p X)) (tie : Ties (meanTable p X)) :
+    chance (iid n p) (scan X (radius n (2 * (Fintype.card T : ℝ)^2) α)) ≤ α := by
+  sorry
+
+theorem power_for {T A : Type} [Fintype T] [Fintype A] {p : A → ℝ} {X : A → Table T} {n : ℕ} {α β δ : ℝ}
+    (hn : 0 < n) (hb : 0 < β) (hd : 0 < δ) (h : Law p) (b : Bounded X)
+    (unit : UnitTable (meanTable p X)) {i j k l : T} (gap : Margin (meanTable p X) i j k l δ)
+    (enough : budget (Fintype.card T) δ α β ≤ n) :
+    chance (iid n p) (fun x => ¬scan X (radius n (2 * (Fintype.card T : ℝ)^2) α) x) ≤ β := by
+  sorry
+
+theorem scaled_level {A T : Type} [Fintype A] {p : A → ℝ} {X : A → Table T} {n : ℕ} {s r : ℝ} [Fintype T]
+    (hn : 0 < n) (law : Law p) (b : RangeScale X s)
+    (unit : UnitTable (meanTable p X)) (tie : Ties (meanTable p X)) (hr : 0 ≤ r) :
+    chance (iid n p) (scan X (s*r)) ≤ 2 * (Fintype.card T : ℝ)^2 * tail n r := by
+  sorry
+
+theorem scaled_miss {A T : Type} [Fintype A] {p : A → ℝ} {X : A → Table T} {n : ℕ} {s r u : ℝ}
+    (hn : 0 < n) (law : Law p) (b : RangeScale X s)
+    {i j k l : T} (dist : Four i j k l) (hu : 0 ≤ u)
+    (hit : Separates (meanTable p X) (s*(r+u)) i j k l) :
+    chance (iid n p) (fun x => ¬scan X (s*r) x) ≤ 12 * tail n u := by
+  sorry
+
+theorem tree_ties {T I : Type} [Fintype I] {S : I → T → Bool} {q : I → ℝ} (h : Regular q)
+    (tree : TreeCuts S q) : Ties (signal S q) := by
+  sorry
+
+theorem signal_margin {T I : Type} [Fintype I] {S : I → T → Bool} {q : I → ℝ} {a b c d : T} {i j : I}
+    (h : Regular q) (weak : WeakCuts S q)
+    (dist : Four a b c d) (x : Groups (S i) a c b d) (y : Groups (S j) a d b c)
+    (lo : q i < 1) (hi : q j < 1) {w ρ : ℝ} (hw : 0 ≤ w) (hp : 0 ≤ ρ)
+    (u : q i^2 + w ≤ 1) (v : q j^2 + w ≤ 1) (all : ∀ s t, ρ ≤ signal S q s t) :
+    Margin (signal S q) a b c d (w * ρ^2) := by
+  sorry
+
+theorem ties_iff_tree {T I : Type} [Fintype I] {S : I → T → Bool} {q : I → ℝ} (h : Regular q)
+    (weak : WeakCuts S q) (pos : ∀ i, 0 < q i) :
+    Ties (signal S q) ↔ TreeCuts S q := by
+  sorry
+
+theorem mutation_law {G : Type} [Fintype G] [AddCommGroup G] {I : Type} [Fintype I] {q : I → ℝ}
+    [DecidableEq I] (h : Regular q) : Law (mutations G q) := by
+  sorry
+
+theorem scores_bounded {G : Type} [Fintype G] [AddCommGroup G] [Nontrivial G] {T I : Type} [Fintype I]
+    (S : I → T → Bool) : Bounded (scores G S) := by
+  sorry
+
+theorem score_mean {T I : Type} [Fintype I] {q : I → ℝ} [DecidableEq I] (G : Type) [Fintype G]
+    [AddCommGroup G] [Nontrivial G]
+    (h : Regular q) (S : I → T → Bool) :
+    meanTable (mutations G q) (scores G S) = signal S q := by
+  sorry
+
+theorem tree_level {I T : Type} [Fintype I] [DecidableEq I] [Fintype T] {S : I → T → Bool} {q : I → ℝ}
+    {n : ℕ} {α : ℝ} (G : Type) [Fintype G] [AddCommGroup G] [Nontrivial G] [Nonempty T]
+    (hn : 0 < n) (ha : 0 < α) (h : Regular q) (tree : TreeCuts S q) :
+    chance (iid n (mutations G q))
+      (scan (scores G S) (radius n (2 * (Fintype.card T : ℝ)^2) α)) ≤ α := by
+  sorry
+
+theorem split_power {I T : Type} [Fintype I] [DecidableEq I] [Fintype T] {S : I → T → Bool} {q : I → ℝ}
+    {n : ℕ} {α β : ℝ} (G : Type) [Fintype G] [AddCommGroup G] [Nontrivial G]
+    (hn : 0 < n) (hb : 0 < β) (h : Regular q) (weak : WeakCuts S q)
+    {a b c d : T} {i j : I} (dist : Four a b c d)
+    (x : Groups (S i) a c b d) (y : Groups (S j) a d b c)
+    {w ρ : ℝ} (hw : 0 < w) (hp : 0 < ρ) (u : q i^2 + w ≤ 1) (v : q j^2 + w ≤ 1)
+    (low : ∀ s t, ρ ≤ signal S q s t)
+    (enough : budget (Fintype.card T) (w * ρ^2) α β ≤ n) :
+    chance (iid n (mutations G q))
+      (fun x => ¬scan (scores G S) (radius n (2 * (Fintype.card T : ℝ)^2) α) x) ≤ β := by
+  sorry
+
+theorem quartet_example {T A : Type} [Fintype T] [Fintype A] {p : A → ℝ} {X : A → Table T} {n : ℕ}
+    (enough : 600 ≤ n) (card : Fintype.card T = 4)
+    (law : Law p) (b : RangeScale X (2/3)) (unit : UnitTable (meanTable p X)) :
+    (Ties (meanTable p X) → chance (iid n p) (scan X (1/10)) ≤ 1/20) ∧
+    (∀ i j k l, ExampleMeans (meanTable p X) i j k l →
+      chance (iid n p) (fun x => ¬scan X (1/10) x) ≤ 1/50) := by
+  sorry
+
+theorem mixture_means (G : Type) [Fintype G] [AddCommGroup G]
+    [Nontrivial G] : ExampleMeans (meanTable (mixture G) (mixtureScore G))
+    (false,false) (true,true) (false,true) (true,false) := by
+  sorry
+
+theorem dna_miss (G : Type) [Fintype G] [AddCommGroup G] [Nontrivial G] {n : ℕ}
+    (four : Fintype.card G = 4) (enough : 600 ≤ n) :
+    chance (iid n (mixture G)) (fun x => ¬scan (mixtureScore G) (1/10) x) ≤ 1/50 := by
+  sorry
+
+theorem corr_bounded {m : ℕ} : Bounded (corr (m:=m)) := by
+  sorry
+
+theorem star_null (m : ℕ) :
+    Law (SplitTest.star m) ∧ UnitTable (meanTable (SplitTest.star m) corr) ∧ Ties (meanTable (SplitTest.star m) corr) := by
+  sorry
+
+theorem change_margin {t u : ℝ} {m : ℕ} (h : Sparse t u) (j : Fin m) :
+    Law (change t u j) ∧ UnitTable (meanTable (change t u j) corr) ∧
+    Margin (meanTable (change t u j) corr)
+      (j,false,false) (j,true,true) (j,false,true) (j,true,false) (t/32) := by
+  sorry
+
+theorem ratio_chi (t u : ℝ) :
+    avg base (fun w => localRatio t u w ^ 2) = 1 + chi t u := by
+  sorry
+
+theorem forward_bound {t u α β : ℝ} {m n : ℕ} {φ : (Fin n → Pattern m) → ℝ} (hm : 0 < m) (h : Sparse t u)
+    (ha : α ≤ 1/2) (hb : β ≤ 1/2)
+    (unit : admissible φ) (level : avg (iid n (SplitTest.star m)) φ ≤ α)
+    (power : ∀ j : Fin m, 1-β ≤ avg (iid n (change t u j)) φ) :
+    m * (1-α-β)^2 ≤ α * (1-α) * ((1 + chi t u)^n - 1) := by
+  sorry
+
+theorem reverse_bound {t u α β : ℝ} {m n : ℕ} {φ : (Fin n → Pattern m) → ℝ} (j : Fin m) (h : Sparse t u)
+    (ha : α ≤ 1/2)
+    (hb : β ≤ 1/2) (pos : 0 < β) (unit : admissible φ)
+    (level : avg (iid n (SplitTest.star m)) φ ≤ α)
+    (power : 1-β ≤ avg (iid n (change t u j)) φ) :
+    (1-α-β)^2 ≤ β * (1-β) * ((1 + 2 * chi t u)^n - 1) := by
+  sorry
+
+theorem necessary {t u α β : ℝ} {m n : ℕ} {φ : (Fin n → Pattern m) → ℝ} (hm : 0 < m) (h : Sparse t u)
+    (ha : 0 < α) (sa : α ≤ 1/2) (hb : 0 < β) (sb : β ≤ 1/2)
+    (unit : admissible φ) (level : avg (iid n (SplitTest.star m)) φ ≤ α)
+    (power : ∀ j : Fin m, 1-β ≤ avg (iid n (change t u j)) φ) :
+    demand m t α β ≤ n := by
+  sorry
+
+theorem binary_sufficient {m n : ℕ} {α β δ : ℝ} (hm : 0 < m) (hn : 0 < n) (ha : 0 < α) (hb : 0 < β)
+    (hd : 0 < δ) (enough : budget (4*m) δ α β ≤ n) :
+    Works (binaryTest n m α) δ α β := by
+  sorry
+
+theorem binary_necessary {m n : ℕ} {α β δ : ℝ} (hm : 0 < m)
+    (ha : 0 < α) (sa : α ≤ 1/2) (hb : 0 < β) (sb : β ≤ 1/2)
+    (hd : 0 < δ) (sd : δ ≤ 1/128)
+    {φ : (Fin n → Pattern m) → ℝ} (test : Works φ δ α β) :
+    demand m (32*δ) α β ≤ n := by
+  sorry
+
+theorem saturation_probability {ι Ω : Type*} [Fintype ι] [DecidableEq ι] (E : ι → ι → Prop)
+    [MeasurableSpace Ω] (μ : Measure Ω)
     (Z : ι → Ω → ℝ) (t : ι → ℝ) {S : Finset ι} (hS : MaxCompatible E S) :
     (⨆ m : ℕ, μ (rejection E Z t (saturation S m))) = μ (outsideEvent Z t S) := by
   sorry
 
-theorem exact_null_envelope [MeasurableSpace Ω] (μ : Measure Ω)
+theorem exact_null_envelope {ι Ω : Type*} [Fintype ι] [DecidableEq ι] (E : ι → ι → Prop)
+    [MeasurableSpace Ω] (μ : Measure Ω)
     (Z : ι → Ω → ℝ) (t : ι → ℝ)
-    (hsymm : Symmetric E) (hirr : Irreflexive E) :
+    (hsymm : ∀ ⦃x y⦄, E x y → E y x) (hirr : Irreflexive E) :
     (⨆ θ : {θ : ι → ℝ // NullSignal E θ}, μ (rejection E Z t θ.val)) =
       ⨆ S : {S : Finset ι // MaxCompatible E S}, μ (outsideEvent Z t S.val) := by
   sorry
 
-theorem independent_outside_probability [MeasurableSpace Ω] (μ : Measure Ω)
+theorem independent_outside_probability {ι Ω : Type*} [Fintype ι] [DecidableEq ι]
+    [MeasurableSpace Ω] (μ : Measure Ω)
     [IsProbabilityMeasure μ] (Z : ι → Ω → ℝ) (t : ι → ℝ) (S : Finset ι)
     (hZ : ∀ i, Measurable (Z i)) (hind : iIndepFun Z μ) :
     μ (outsideEvent Z t S) =
       1 - ∏ i ∈ (Finset.univ \ S), μ {ω | Z i ω ≤ t i} := by
   sorry
 
-theorem independent_null_envelope [MeasurableSpace Ω] (μ : Measure Ω)
+theorem independent_null_envelope {ι Ω : Type*} [Fintype ι] [DecidableEq ι] (E : ι → ι → Prop)
+    [MeasurableSpace Ω] (μ : Measure Ω)
     [IsProbabilityMeasure μ] (Z : ι → Ω → ℝ) (t : ι → ℝ)
-    (hsymm : Symmetric E) (hirr : Irreflexive E)
+    (hsymm : ∀ ⦃x y⦄, E x y → E y x) (hirr : Irreflexive E)
     (hZ : ∀ i, Measurable (Z i)) (hind : iIndepFun Z μ) :
     (⨆ θ : {θ : ι → ℝ // NullSignal E θ}, μ (rejection E Z t θ.val)) =
       ⨆ S : {S : Finset ι // MaxCompatible E S},
         (1 - ∏ i ∈ (Finset.univ \ S.val), μ {ω | Z i ω ≤ t i}) := by
   sorry
 
-theorem uniform_null_envelope_max [MeasurableSpace Ω] (μ : Measure Ω)
+theorem uniform_null_envelope_max {ι Ω : Type*} [Fintype ι] [DecidableEq ι] (E : ι → ι → Prop)
+    [MeasurableSpace Ω] (μ : Measure Ω)
     [IsProbabilityMeasure μ] (Z : ι → Ω → ℝ) (t : ι → ℝ)
-    (hsymm : Symmetric E) (hirr : Irreflexive E)
+    (hsymm : ∀ ⦃x y⦄, E x y → E y x) (hirr : Irreflexive E)
     (hZ : ∀ i, Measurable (Z i)) (hind : iIndepFun Z μ)
     (q : ℝ≥0∞) (k : ℕ) (hq : ∀ i, μ {ω | Z i ω ≤ t i} = q) (hqone : q ≤ 1)
     (hcard : ∀ S : {S : Finset ι // MaxCompatible E S}, (Finset.univ \ S.val).card ≤ k)
@@ -108,20 +214,49 @@ theorem uniform_null_envelope_max [MeasurableSpace Ω] (μ : Measure Ω)
     (⨆ θ : {θ : ι → ℝ // NullSignal E θ}, μ (rejection E Z t θ.val)) = 1 - q ^ k := by
   sorry
 
-theorem uniform_null_envelope [MeasurableSpace Ω] (μ : Measure Ω)
+theorem uniform_null_envelope {ι Ω : Type*} [Fintype ι] [DecidableEq ι] (E : ι → ι → Prop)
+    [MeasurableSpace Ω] (μ : Measure Ω)
     [IsProbabilityMeasure μ] (Z : ι → Ω → ℝ) (t : ι → ℝ)
-    (hsymm : Symmetric E) (hirr : Irreflexive E)
+    (hsymm : ∀ ⦃x y⦄, E x y → E y x) (hirr : Irreflexive E)
     (hZ : ∀ i, Measurable (Z i)) (hind : iIndepFun Z μ)
     (q : ℝ≥0∞) (k : ℕ) (hq : ∀ i, μ {ω | Z i ω ≤ t i} = q)
     (hcard : ∀ S : {S : Finset ι // MaxCompatible E S}, (Finset.univ \ S.val).card = k) :
     (⨆ θ : {θ : ι → ℝ // NullSignal E θ}, μ (rejection E Z t θ.val)) = 1 - q ^ k := by
   sorry
 
-theorem pair_power_lower_bound [MeasurableSpace Ω] (μ : Measure Ω)
+theorem pair_power_lower_bound {ι Ω : Type*} [Fintype ι] [DecidableEq ι] (E : ι → ι → Prop)
+    [MeasurableSpace Ω] (μ : Measure Ω)
     [IsProbabilityMeasure μ] (Z : ι → Ω → ℝ) (t θ : ι → ℝ)
     (hind : iIndepFun Z μ) (hirr : Irreflexive E) {i j : ι} (hij : E i j) :
     μ {ω | t i - θ i < Z i ω} * μ {ω | t j - θ j < Z j ω} ≤
       μ (rejection E Z t θ) := by
+  sorry
+
+theorem crossing_criterion (n : ℕ) (a b : ℕ × ℕ) (ha : internal n a) (hb : internal n b) :
+    incompatible n a b ↔ (interlaces a b ∨ interlaces b a) := by
+  sorry
+
+theorem diagonal_card {E : Type*} [Fintype E] (n : ℕ) (hn : 4 ≤ n)
+    (D : E ↪ ℕ × ℕ) (hD : labels n D) : Fintype.card E = diagonalCount n := by
+  sorry
+
+theorem maximal_complete {n : ℕ} {E : Type*} [Fintype E] [DecidableEq E] {D : E ↪ ℕ × ℕ} {S : Finset E}
+    (hn : 4 ≤ n) (hd : labels n D) :
+    MaxCompatible (crosses D) S ↔ complete n D S := by
+  sorry
+
+theorem excluded {n : ℕ} {E : Type*} [Fintype E] [DecidableEq E] {D : E ↪ ℕ × ℕ} {S : Finset E}
+    (hn : 4 ≤ n) (hd : labels n D) (hs : MaxCompatible (crosses D) S) :
+    (univ \ S).card = (n-2)*(n-3)/2 := by
+  sorry
+
+theorem uniform_circle {n : ℕ} {E : Type*} [Fintype E] [DecidableEq E] {D : E ↪ ℕ × ℕ} {Ω : Type*}
+    [MeasurableSpace Ω] (hn : 4 ≤ n) (hd : labels n D) (μ : Measure Ω)
+    [IsProbabilityMeasure μ] (Z : E → Ω → ℝ) (t : E → ℝ)
+    (hZ : ∀ i, Measurable (Z i)) (hind : iIndepFun Z μ)
+    (q : ℝ≥0∞) (hq : ∀ i, μ {ω | Z i ω ≤ t i} = q) :
+    (⨆ θ : {θ : E → ℝ // NullSignal (crosses D) θ},
+      μ (rejection (crosses D) Z t θ.val)) = 1 - q ^ ((n-2)*(n-3)/2) := by
   sorry
 
 theorem bellman_exact (q D : ℕ → ℕ → ℝ)
@@ -129,6 +264,31 @@ theorem bellman_exact (q D : ℕ → ℕ → ℝ)
     (hupper : BellmanUpper q D) (hattains : BellmanAttains q D)
     {i j : ℕ} (hij : i < j) :
     IsGreatest {w : ℝ | ∃ T : Triangulation i j, T.product q = w} (D i j) := by
+  sorry
+
+theorem finite_table {n i j : ℕ} {q B : ℕ → ℕ → ℝ} (h : Certificate n q B) (pq : ∀ i j, j < n → 0 ≤ q i j)
+    (pB : ∀ i j, i < j → j < n → 0 ≤ B i j) (ij : i < j) (inside : j < n) :
+    IsGreatest {w : ℝ | ∃ T : Triangulation i j, T.product q = w} (B i j) := by
+  sorry
+
+theorem optimal_retained {n : ℕ} {E : Type*} [Fintype E] [DecidableEq E] {D : E ↪ ℕ × ℕ} {q B : ℕ → ℕ → ℝ}
+    (hn : 4 ≤ n) (hd : labels n D)
+    (h : Certificate n q B) (pq : ∀ i j, j < n → 0 ≤ q i j)
+    (pB : ∀ i j, i < j → j < n → 0 ≤ B i j) (outer : q 0 (n-1) = 1) :
+    IsGreatest {w : ℝ | ∃ S, MaxCompatible (crosses D) S ∧ (∏ i ∈ S, factor D q i) = w}
+      (B 0 (n-1)) := by
+  sorry
+
+theorem exact_circle {n : ℕ} {E : Type*} [Fintype E] [DecidableEq E] {D : E ↪ ℕ × ℕ} {Ω : Type*}
+    [MeasurableSpace Ω] (hn : 4 ≤ n) (hd : labels n D) (μ : Measure Ω)
+    [IsProbabilityMeasure μ] (Z : E → Ω → ℝ) (t : E → ℝ)
+    (hZ : ∀ i, Measurable (Z i)) (hind : iIndepFun Z μ)
+    (q B : ℕ → ℕ → ℝ) (hq : ∀ i, μ {ω | Z i ω ≤ t i} = ENNReal.ofReal (factor D q i))
+    (h : Certificate n q B) (pq : ∀ i j, j < n → 0 ≤ q i j)
+    (pB : ∀ i j, i < j → j < n → 0 ≤ B i j) (outer : q 0 (n-1) = 1) :
+    (⨆ θ : {θ : E → ℝ // NullSignal (crosses D) θ}, μ (rejection (crosses D) Z t θ.val)) =
+      if ∃ i, factor D q i = 0 then 1
+      else 1 - ENNReal.ofReal ((∏ i, factor D q i) / B 0 (n-1)) := by
   sorry
 
 end SplitTestChallenge

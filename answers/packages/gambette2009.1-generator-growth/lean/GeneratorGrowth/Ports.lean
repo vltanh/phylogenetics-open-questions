@@ -1,5 +1,8 @@
-import GeneratorGrowth.Ordered
+module
 
+public import GeneratorGrowth.Ordered
+
+@[expose] public section
 noncomputable section
 
 namespace GeneratorGrowth
@@ -115,7 +118,7 @@ theorem ordered_count (k : ℕ) :
           Fintype.card_le_of_injective encode henc
         _ ≤ (Fintype.card (OutPort t)).factorial := assignment_count _
         _ = (Fintype.card V + k - 1).factorial := by rw [hout]
-    · letI : IsEmpty Fiber := ⟨fun P => hn ⟨P⟩⟩
+    · let : IsEmpty Fiber := ⟨fun P => hn ⟨P⟩⟩
       simp
   have h := card_le_mul_fibres kindMap (Fintype.card V + k - 1).factorial
     (fun t => (le_of_eq (card_eq_of_fintypes _ _)).trans (hfibre t))

@@ -104,7 +104,7 @@ theorem expectation_kernel (N : Network n) (A : ParentLaw N)
     have hrec : treeExpectation N A w (k+1) (fun M => M i j) =
         ∑ p ∈ N.parents v, A.probability v p *
           treeExpectation N A w k (fun M => attach w v p M i j) := by
-      simp only [treeExpectation, dif_pos hk, v]
+      simp only [treeExpectation, dite_eq_left hk, v]
     rw [hrec]
     by_cases hiv : i = v
     · subst i
@@ -131,7 +131,7 @@ theorem expectation_kernel (N : Network n) (A : ParentLaw N)
             exact h
           omega
         have hjlt : j < v := by change j.val < k+1; omega
-        simp only [attach, ite_true, if_neg hjv]
+        simp only [attach, ite_true, ite_eq_right hjv]
         calc
           (∑ p ∈ N.parents v, A.probability v p *
             treeExpectation N A w k (fun M => M p j)) =
@@ -154,7 +154,7 @@ theorem expectation_kernel (N : Network n) (A : ParentLaw N)
       by_cases hjv : j = v
       · subst j
         have hilt : i < v := by change i.val < k+1; omega
-        simp only [attach, if_neg hiv, ite_true]
+        simp only [attach, ite_eq_right hiv, ite_true]
         rw [kernel_earlier N A w hilt]
         apply Finset.sum_congr rfl
         intro p hp
@@ -166,7 +166,7 @@ theorem expectation_kernel (N : Network n) (A : ParentLaw N)
             apply Fin.ext
             exact h
           omega
-        simp only [attach, if_neg hiv, if_neg hjv]
+        simp only [attach, ite_eq_right hiv, ite_eq_right hjv]
         rw [ih hprev i j hiold hjold, ← Finset.sum_mul, A.normalized v hv0, one_mul]
 
 theorem treeAverageDistance_eq (N : Network n) (A : ParentLaw N)
@@ -181,7 +181,7 @@ theorem treeAverageDistance_eq (N : Network n) (A : ParentLaw N)
     expectation_kernel N A w hw0 n le_rfl u v hu hv]
 
 /-- Main theorem expressed directly with the independent displayed-tree law. -/
-theorem normal_network_tree_average_identifiable
+theorem normal_network_tree_average_identifiable {n : ℕ}
     (G : NormalNetwork n) (A : ParentLaw G.toNetwork) {w w' : Vertex n → ℝ}
     (hw : AdmissibleWeight G.toNetwork w) (hw' : AdmissibleWeight G.toNetwork w')
     (hobs : ∀ x ∈ G.observed, ∀ y ∈ G.observed,
