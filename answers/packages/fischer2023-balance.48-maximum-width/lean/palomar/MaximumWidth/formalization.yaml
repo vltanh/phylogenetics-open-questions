@@ -1,0 +1,137 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "Maximum width of rooted phylogenetic tree shapes"
+  description: >-
+    A binary rooted tree with n leaves can have positive width 2j at depth k+1 exactly when
+    j is at most 2^k and n is at least 2j plus the binary weight of 2^k minus j. We invert this
+    bound at all orders by a descending scan of the bits with Mersenne costs. Every maximizing
+    binary tree is characterized via a cut and grafts at a widest level. For arbitrary rooted
+    trees without unary vertices, a multiset recursion counts the maximum-width shapes. A
+    symmetric recursion of length two computes width using an encoded level profile.
+  authors: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["The-Anh Vu-Le"]
+classification:
+  arxiv: ["math.CO", "q-bio.PE"]
+  msc2020: ["05C05", "92D15"]
+sources:
+  - title: "Maximum width of rooted phylogenetic tree shapes"
+    authors: ["The-Anh Vu-Le"]
+    type: original-proof
+    relationship: other
+    location: "https://github.com/vltanh/phylogenetics-open-questions/tree/main/fischer2023-balance.48-maximum-width/docs"
+    note: "The accompanying draft presents the proofs formalized here."
+  - title: "Tree Balance Indices: A Comprehensive Survey"
+    authors: ["Mareike Fischer", "Lina Herbst", "Sophie Johanna Kersting", "Annemarie Luise Kühn", "Kristina Wicke"]
+    id: "doi:10.1007/978-3-031-39800-1"
+    type: book
+    relationship: background
+    note: "Section 23.5 asks for the explicit binary maximum, non-power-of-two maximizers, the number of arbitrary maximizers, and recursiveness."
+    author_endorsement: not-contacted
+  - title: "Phylogenetic tree shapes resolve disease transmission patterns"
+    authors: ["Caroline Colijn", "Jennifer Gardy"]
+    id: "doi:10.1093/emph/eou018"
+    type: article
+    relationship: background
+    note: "Includes the maximum width as a phylogenetic tree statistic."
+    author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: >-
+    Formalizes exact feasibility at each positive binary depth, least leaf budget at any
+    depth, all feasible depths, the explicit greedy global maximum with attainment, all
+    binary maximizers via cutting and grafting, and the maximum and exact layer enumeration
+    for unordered arbitrary-arity tree shapes. Proves the length-two recursion and a
+    counterexample to evaluation solely from the daughter widths and leaf counts. The
+    mathematical results have no external hypotheses.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6.2"]
+      framework: "OpenAI Codex"
+      tool_setup: "A coordinating Codex session proposed the binary leaf-budget identity. Its assigned agent developed the proof and extensions, formalized all claims, and wrote, tested and packaged the manuscript, following the formalize-math-paper workflow."
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "local workstation"
+      prompting_notes: "Resolve and strengthen the four maximum-width questions in Section 23.5 of the survey."
+  spend_usd: "not tracked"
+  notes: "The maintainer directed the work. Codex prepared the proof, formalization and manuscript."
+fidelity:
+  divergences: "The numerical bounds, witness conditions, counting model, and recursiveness statements match the manuscript. Binary presentations are ordered with proven width invariance and arbitrary-arity shapes use unordered multisets."
+review:
+  status: self-assessed
+  reviewers: ["none"]
+  notes: "The theorem statements and routes were checked against the draft and sources. No independent human review is recorded."
+alignment:
+  namespace: "MaximumWidthChallenge"
+  statements:
+    - source: "Theorem 1, feasibility at a specified depth"
+      lean: "MaximumWidthChallenge.level_feasible"
+      module: "MaximumWidth.Solution"
+      status: proved
+    - source: "Theorem 1, minimum order at any positive depth"
+      lean: "MaximumWidthChallenge.width_feasible"
+      module: "MaximumWidth.Solution"
+      status: proved
+    - source: "Theorem 1, all feasible depths"
+      lean: "MaximumWidthChallenge.feasible_depths"
+      module: "MaximumWidth.Solution"
+      status: proved
+    - source: "Theorem 2, explicit binary maximum with attainment"
+      lean: "MaximumWidthChallenge.binary_maximum"
+      module: "MaximumWidth.Solution"
+      status: proved
+    - source: "Section 3, strictly increasing thresholds"
+      lean: "MaximumWidthChallenge.widthCost_strict"
+      module: "MaximumWidth.Solution"
+      status: proved
+    - source: "Theorem 3, all maximizers from frontier grafts"
+      lean: "MaximumWidthChallenge.maximizing_graft"
+      module: "MaximumWidth.Solution"
+      status: proved
+    - source: "Theorem 3, grafts at the specified depth"
+      lean: "MaximumWidthChallenge.maximizing_graft_at"
+      module: "MaximumWidth.Solution"
+      status: proved
+    - source: "Theorem 3, all maximizing depths"
+      lean: "MaximumWidthChallenge.maximum_depths"
+      module: "MaximumWidth.Solution"
+      status: proved
+    - source: "Theorem 4, arbitrary-arity maximum"
+      lean: "MaximumWidthChallenge.arbitrary_maximum"
+      module: "MaximumWidth.Solution"
+      status: proved
+    - source: "Theorem 4, equality precisely for equidepth shapes"
+      lean: "MaximumWidthChallenge.general_peak"
+      module: "MaximumWidth.Solution"
+      status: proved
+    - source: "Theorem 4, exact recursive enumeration at each depth"
+      lean: "MaximumWidthChallenge.layer_spec"
+      module: "MaximumWidth.Solution"
+      status: proved
+    - source: "Theorem 4, catalogue of maximum-width shapes"
+      lean: "MaximumWidthChallenge.maximizing_shapes_spec"
+      module: "MaximumWidth.Solution"
+      status: proved
+    - source: "Theorem 4, sum of exact layer counts"
+      lean: "MaximumWidthChallenge.maximizing_shapes_count"
+      module: "MaximumWidth.Solution"
+      status: proved
+    - source: "Theorem 5, length-two symmetric recursion"
+      lean: "MaximumWidthChallenge.width_recursion"
+      module: "MaximumWidth.Solution"
+      status: proved
+    - source: "Theorem 5, two daughter leaf counts and widths are insufficient"
+      lean: "MaximumWidthChallenge.no_scalar_recursion"
+      module: "MaximumWidth.Solution"
+      status: proved
+    - source: "Section 3, widths at 12 and 13 leaves"
+      lean: "MaximumWidthChallenge.example_maxima"
+      module: "MaximumWidth.Solution"
+      status: proved
+acknowledgements: "Lean 4, Mathlib, and the formalize-math-paper workflow."

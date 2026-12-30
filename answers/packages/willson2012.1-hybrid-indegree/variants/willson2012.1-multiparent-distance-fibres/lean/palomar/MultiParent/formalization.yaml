@@ -1,0 +1,601 @@
+version: v0.4
+project:
+  name: Sampling and exact distance fibres for reticulations with arbitrarily many parents
+  description: For a single hybrid with an observed root and a private anchor at each parent, linear constraints
+    on the inheritance probabilities and a rational inverse describe every pseudometric attachment with the
+    given average distances. When the true arm bases lie on a rooted tree and the arms, private pendants and
+    hybrid pendant are positive, the law, parent distances and terminal lengths are identifiable exactly when
+    at most one parent lacks a second sampled tip. The criterion allows arbitrary pseudometric competitors.
+    In a star, a separate sharp criterion covers zero lengths.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - q-bio.PE
+  - math.CO
+  msc2020:
+  - 92D15
+  - 05C90
+  - 62B10
+sources:
+- title: Sampling and exact distance fibres for reticulations with arbitrarily many parents
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.tex
+  relationship: other
+  note: The formalization proves the known-law inverse, unknown-law image and fibre, convexity, recovery on
+    forked cores, the tree sampling criterion and the star criteria for strictly positive and nonnegative
+    lengths.
+- title: Tree-average distances on certain phylogenetic networks have their weights uniquely determined
+  authors:
+  - Stephen J. Willson
+  id: doi:10.1186/1748-7188-7-13
+  type: article
+  location: Algorithms for Molecular Biology 7 (2012), 13
+  relationship: background
+  note: Theorem 4.1 and Section 6 concern identifiability given a normal network. A private second tip at
+    a parent is a different sampling condition from the side configuration in Theorem 4.1.
+  author_endorsement: not-contacted
+- title: Reconstruction of certain phylogenetic networks from their tree-average distances
+  authors:
+  - Stephen J. Willson
+  id: doi:10.1007/s11538-013-9872-z
+  type: article
+  location: Bulletin of Mathematical Biology 75 (2013), 1840-1878
+  relationship: background
+  author_endorsement: not-contacted
+- title: 'Reconstructible phylogenetic networks: Do not distinguish the indistinguishable'
+  authors:
+  - Fabio Pardi
+  - Celine Scornavacca
+  id: doi:10.1371/journal.pcbi.1004135
+  type: article
+  location: PLOS Computational Biology 11 (2015), e1004135
+  relationship: background
+  author_endorsement: not-contacted
+- title: Identifiability of local and global features of phylogenetic networks from average distances
+  authors:
+  - Jingcheng Xu
+  - Cecile Ane
+  id: doi:10.1007/s00285-022-01847-8
+  type: article
+  location: Journal of Mathematical Biology 86 (2023), 12
+  relationship: background
+  note: Related local distance ambiguities and identifiable mixed representations for level-1 networks.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: This result concerns local attachment distances with positive inheritance and labelled parents. It
+    contributes a sampling theorem for one hybrid. The general question about Willson’s single-side hypothesis
+    is addressed separately in the catalogue. An upstream distance matrix need not determine a network topology.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+  question_status: Claimed
+  result_status: Partial
+  compiled: true
+automation:
+  methods:
+  - method: agent
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lean and Mathlib, declaration axiom audit, Comparator and independent tests.
+    prompting_notes: Distinguish rooted attachments from a general directed graph and check positive and zero-length
+      cases against exact displayed trees.
+  notes: Challenge imports shared definitions. Solution imports the proof library.
+fidelity:
+  divergences: The model begins with the attachment equations. Weighted clades supply tree cores. Star distances
+    are defined on every pair of sampled tips and averaged over displayed choices. Reduction of a general
+    network to these equations, numerical examples and the Python solver lie outside the kernel proofs.
+review:
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: Axiom checks cover the library and Solution. Independent graph paths check the inverse, alternative
+    laws, witness patterns and boundary cases.
+alignment:
+  namespace: MultiParentChallenge
+  statements:
+  - source: lem:sums
+    lean: MultiParentChallenge.sum_times_constant
+    module: MultiParent.Solution
+    status: formalized
+  - source: lem:sums
+    lean: MultiParentChallenge.sum_indicator
+    module: MultiParent.Solution
+    status: formalized
+  - source: lem:sums
+    lean: MultiParentChallenge.weighted_constant
+    module: MultiParent.Solution
+    status: formalized
+  - source: lem:sums
+    lean: MultiParentChallenge.increase_exists
+    module: MultiParent.Solution
+    status: formalized
+  - source: thm:scaffold
+    lean: MultiParentChallenge.attachment_row_sum
+    module: MultiParent.Solution
+    status: formalized
+  - source: thm:scaffold
+    lean: MultiParentChallenge.scaffold_pendant_inverse
+    module: MultiParent.Solution
+    status: formalized
+  - source: thm:scaffold
+    lean: MultiParentChallenge.scaffold_child_inverse
+    module: MultiParent.Solution
+    status: formalized
+  - source: thm:scaffold
+    lean: MultiParentChallenge.scaffold_identifiable
+    module: MultiParent.Solution
+    status: formalized
+  - source: thm:scaffold
+    lean: MultiParentChallenge.decode_diagonal
+    module: MultiParent.Solution
+    status: formalized
+  - source: thm:scaffold
+    lean: MultiParentChallenge.decode_anchor
+    module: MultiParent.Solution
+    status: formalized
+  - source: thm:scaffold
+    lean: MultiParentChallenge.decode_pair
+    module: MultiParent.Solution
+    status: formalized
+  - source: thm:scaffold
+    lean: MultiParentChallenge.decode_hybrid
+    module: MultiParent.Solution
+    status: formalized
+  - source: thm:scaffold
+    lean: MultiParentChallenge.decode_data
+    module: MultiParent.Solution
+    status: formalized
+  - source: thm:scaffold
+    lean: MultiParentChallenge.decode_inverse
+    module: MultiParent.Solution
+    status: formalized
+  - source: thm:scaffold
+    lean: MultiParentChallenge.weighted_pendant_eq
+    module: MultiParent.Solution
+    status: formalized
+  - source: thm:scaffold
+    lean: MultiParentChallenge.weighted_pendant_data
+    module: MultiParent.Solution
+    status: formalized
+  - source: thm:scaffold
+    lean: MultiParentChallenge.affine_child_data
+    module: MultiParent.Solution
+    status: formalized
+  - source: thm:scaffold
+    lean: MultiParentChallenge.affine_child_eq
+    module: MultiParent.Solution
+    status: formalized
+  - source: lem:witness
+    lean: MultiParentChallenge.witness_pendant
+    module: MultiParent.Solution
+    status: formalized
+  - source: lem:witness
+    lean: MultiParentChallenge.witness_observations
+    module: MultiParent.Solution
+    status: formalized
+  - source: thm:metric
+    lean: MultiParentChallenge.twice_bound
+    module: MultiParent.Solution
+    status: formalized
+  - source: thm:metric
+    lean: MultiParentChallenge.feasible_of_metric
+    module: MultiParent.Solution
+    status: formalized
+  - source: thm:metric
+    lean: MultiParentChallenge.metric_of_feasible
+    module: MultiParent.Solution
+    status: formalized
+  - source: thm:metric
+    lean: MultiParentChallenge.metric_fiber
+    module: MultiParent.Solution
+    status: formalized
+  - source: thm:metric
+    lean: MultiParentChallenge.metric_image
+    module: MultiParent.Solution
+    status: formalized
+  - source: cor:segment
+    lean: MultiParentChallenge.sum_mix
+    module: MultiParent.Solution
+    status: formalized
+  - source: cor:segment
+    lean: MultiParentChallenge.mix_dot
+    module: MultiParent.Solution
+    status: formalized
+  - source: cor:segment
+    lean: MultiParentChallenge.mix_pendant
+    module: MultiParent.Solution
+    status: formalized
+  - source: cor:segment
+    lean: MultiParentChallenge.mix_child
+    module: MultiParent.Solution
+    status: formalized
+  - source: cor:segment
+    lean: MultiParentChallenge.mix_law
+    module: MultiParent.Solution
+    status: formalized
+  - source: cor:segment
+    lean: MultiParentChallenge.mix_bound
+    module: MultiParent.Solution
+    status: formalized
+  - source: cor:segment
+    lean: MultiParentChallenge.mix_side_bound
+    module: MultiParent.Solution
+    status: formalized
+  - source: cor:segment
+    lean: MultiParentChallenge.feasible_segment
+    module: MultiParent.Solution
+    status: formalized
+  - source: cor:segment
+    lean: MultiParentChallenge.mix_injective
+    module: MultiParent.Solution
+    status: formalized
+  - source: cor:segment
+    lean: MultiParentChallenge.metric_segment
+    module: MultiParent.Solution
+    status: formalized
+  - source: lem:core
+    lean: MultiParentChallenge.graft_diagonal
+    module: MultiParent.Solution
+    status: formalized
+  - source: lem:core
+    lean: MultiParentChallenge.graft_metric
+    module: MultiParent.Solution
+    status: formalized
+  - source: lem:core
+    lean: MultiParentChallenge.graft_totals
+    module: MultiParent.Solution
+    status: formalized
+  - source: lem:core
+    lean: MultiParentChallenge.decode_graft
+    module: MultiParent.Solution
+    status: formalized
+  - source: lem:core
+    lean: MultiParentChallenge.forked_bound
+    module: MultiParent.Solution
+    status: formalized
+  - source: lem:core
+    lean: MultiParentChallenge.forked_lift
+    module: MultiParent.Solution
+    status: formalized
+  - source: lem:core
+    lean: MultiParentChallenge.forked_unique
+    module: MultiParent.Solution
+    status: formalized
+  - source: thm:graft
+    lean: MultiParentChallenge.graft_interior
+    module: MultiParent.Solution
+    status: formalized
+  - source: thm:graft
+    lean: MultiParentChallenge.interior_graft
+    module: MultiParent.Solution
+    status: formalized
+  - source: thm:graft
+    lean: MultiParentChallenge.interior_realization
+    module: MultiParent.Solution
+    status: formalized
+  - source: thm:graft
+    lean: MultiParentChallenge.positive_graft_fiber
+    module: MultiParent.Solution
+    status: formalized
+  - source: thm:step
+    lean: MultiParentChallenge.positive_step
+    module: MultiParent.Solution
+    status: formalized
+  - source: thm:step
+    lean: MultiParentChallenge.common_step
+    module: MultiParent.Solution
+    status: formalized
+  - source: thm:step
+    lean: MultiParentChallenge.calibration_mix
+    module: MultiParent.Solution
+    status: formalized
+  - source: thm:step
+    lean: MultiParentChallenge.interior_step
+    module: MultiParent.Solution
+    status: formalized
+  - source: thm:step
+    lean: MultiParentChallenge.interior_unique
+    module: MultiParent.Solution
+    status: formalized
+  - source: thm:step
+    lean: MultiParentChallenge.graft_identifiable
+    module: MultiParent.Solution
+    status: formalized
+  - source: lem:design
+    lean: MultiParentChallenge.design_row
+    module: MultiParent.Solution
+    status: formalized
+  - source: lem:design
+    lean: MultiParentChallenge.design_calibration
+    module: MultiParent.Solution
+    status: formalized
+  - source: lem:design
+    lean: MultiParentChallenge.short_system
+    module: MultiParent.Solution
+    status: formalized
+  - source: lem:design
+    lean: MultiParentChallenge.incomplete_calibration
+    module: MultiParent.Solution
+    status: formalized
+  - source: lem:design
+    lean: MultiParentChallenge.graft_sampling_required
+    module: MultiParent.Solution
+    status: formalized
+  - source: lem:clades
+    lean: MultiParentChallenge.shared_symm
+    module: MultiParent.Solution
+    status: formalized
+  - source: lem:clades
+    lean: MultiParentChallenge.shared_nonneg
+    module: MultiParent.Solution
+    status: formalized
+  - source: lem:clades
+    lean: MultiParentChallenge.shared_le
+    module: MultiParent.Solution
+    status: formalized
+  - source: lem:clades
+    lean: MultiParentChallenge.shared_nested
+    module: MultiParent.Solution
+    status: formalized
+  - source: lem:clades
+    lean: MultiParentChallenge.clade_overlap
+    module: MultiParent.Solution
+    status: formalized
+  - source: lem:clades
+    lean: MultiParentChallenge.clade_tree
+    module: MultiParent.Solution
+    status: formalized
+  - source: lem:cherry
+    lean: MultiParentChallenge.overlap_symm
+    module: MultiParent.Solution
+    status: formalized
+  - source: lem:cherry
+    lean: MultiParentChallenge.overlap_nonneg
+    module: MultiParent.Solution
+    status: formalized
+  - source: lem:cherry
+    lean: MultiParentChallenge.overlap_le
+    module: MultiParent.Solution
+    status: formalized
+  - source: lem:cherry
+    lean: MultiParentChallenge.cherry_exists
+    module: MultiParent.Solution
+    status: formalized
+  - source: lem:cherry
+    lean: MultiParentChallenge.cherry_agree
+    module: MultiParent.Solution
+    status: formalized
+  - source: lem:cherry
+    lean: MultiParentChallenge.coalesce_sum
+    module: MultiParent.Solution
+    status: formalized
+  - source: lem:cherry
+    lean: MultiParentChallenge.coalesce_total
+    module: MultiParent.Solution
+    status: formalized
+  - source: lem:cherry
+    lean: MultiParentChallenge.coalesce_outside
+    module: MultiParent.Solution
+    status: formalized
+  - source: lem:cherry
+    lean: MultiParentChallenge.cherry_rows
+    module: MultiParent.Solution
+    status: formalized
+  - source: lem:cherry
+    lean: MultiParentChallenge.diagonal_shift
+    module: MultiParent.Solution
+    status: formalized
+  - source: lem:cherry
+    lean: MultiParentChallenge.coalesce_inside
+    module: MultiParent.Solution
+    status: formalized
+  - source: lem:cherry
+    lean: MultiParentChallenge.no_positive
+    module: MultiParent.Solution
+    status: formalized
+  - source: lem:cherry
+    lean: MultiParentChallenge.supporting_leaf
+    module: MultiParent.Solution
+    status: formalized
+  - source: thm:tree
+    lean: MultiParentChallenge.design_graft
+    module: MultiParent.Solution
+    status: formalized
+  - source: thm:tree
+    lean: MultiParentChallenge.signed_row
+    module: MultiParent.Solution
+    status: formalized
+  - source: thm:tree
+    lean: MultiParentChallenge.tree_calibration
+    module: MultiParent.Solution
+    status: formalized
+  - source: thm:tree
+    lean: MultiParentChallenge.tree_sampling
+    module: MultiParent.Solution
+    status: formalized
+  - source: thm:tree
+    lean: MultiParentChallenge.tree_witness_sampling
+    module: MultiParent.Solution
+    status: formalized
+  - source: lem:summary
+    lean: MultiParentChallenge.weighted_hybrid
+    module: MultiParent.Solution
+    status: formalized
+  - source: lem:summary
+    lean: MultiParentChallenge.distance_eq_summary
+    module: MultiParent.Solution
+    status: formalized
+  - source: lem:summary
+    lean: MultiParentChallenge.sameDistances_of_summary_eq
+    module: MultiParent.Solution
+    status: formalized
+  - source: lem:summary
+    lean: MultiParentChallenge.recover_trunk
+    module: MultiParent.Solution
+    status: formalized
+  - source: lem:summary
+    lean: MultiParentChallenge.recover_total
+    module: MultiParent.Solution
+    status: formalized
+  - source: lem:summary
+    lean: MultiParentChallenge.recover_mass
+    module: MultiParent.Solution
+    status: formalized
+  - source: lem:summary
+    lean: MultiParentChallenge.recover_child
+    module: MultiParent.Solution
+    status: formalized
+  - source: lem:summary
+    lean: MultiParentChallenge.recover_markedArm
+    module: MultiParent.Solution
+    status: formalized
+  - source: lem:summary
+    lean: MultiParentChallenge.recover_witness
+    module: MultiParent.Solution
+    status: formalized
+  - source: lem:summary
+    lean: MultiParentChallenge.summary_eq_of_sameDistances
+    module: MultiParent.Solution
+    status: formalized
+  - source: lem:summary
+    lean: MultiParentChallenge.sameDistances_iff_summary_eq
+    module: MultiParent.Solution
+    status: formalized
+  - source: thm:fibre
+    lean: MultiParentChallenge.mass_pos
+    module: MultiParent.Solution
+    status: formalized
+  - source: thm:fibre
+    lean: MultiParentChallenge.total_pos
+    module: MultiParent.Solution
+    status: formalized
+  - source: thm:fibre
+    lean: MultiParentChallenge.self_in_fiber
+    module: MultiParent.Solution
+    status: formalized
+  - source: thm:fibre
+    lean: MultiParentChallenge.probabilityFiber_iff
+    module: MultiParent.Solution
+    status: formalized
+  - source: thm:fibre
+    lean: MultiParentChallenge.reparameterize_valid
+    module: MultiParent.Solution
+    status: formalized
+  - source: thm:fibre
+    lean: MultiParentChallenge.summary_reassemble
+    module: MultiParent.Solution
+    status: formalized
+  - source: thm:fibre
+    lean: MultiParentChallenge.reparameterize_summary
+    module: MultiParent.Solution
+    status: formalized
+  - source: thm:fibre
+    lean: MultiParentChallenge.reparameterize_self
+    module: MultiParent.Solution
+    status: formalized
+  - source: thm:fibre
+    lean: MultiParentChallenge.fiber_of_summary_eq
+    module: MultiParent.Solution
+    status: formalized
+  - source: thm:fibre
+    lean: MultiParentChallenge.quotient_of_summary_eq
+    module: MultiParent.Solution
+    status: formalized
+  - source: thm:fibre
+    lean: MultiParentChallenge.eq_reparameterize_of_summary_eq
+    module: MultiParent.Solution
+    status: formalized
+  - source: thm:fibre
+    lean: MultiParentChallenge.fiber_realization
+    module: MultiParent.Solution
+    status: formalized
+  - source: thm:fibre
+    lean: MultiParentChallenge.complete_fiber
+    module: MultiParent.Solution
+    status: formalized
+  - source: thm:fibre
+    lean: MultiParentChallenge.known_probabilities_identify
+    module: MultiParent.Solution
+    status: formalized
+  - source: thm:sampling
+    lean: MultiParentChallenge.probabilities_unique_of_sampling
+    module: MultiParent.Solution
+    status: formalized
+  - source: thm:sampling
+    lean: MultiParentChallenge.identifiable_of_sampling
+    module: MultiParent.Solution
+    status: formalized
+  - source: thm:sampling
+    lean: MultiParentChallenge.lower_lt_probability
+    module: MultiParent.Solution
+    status: formalized
+  - source: thm:sampling
+    lean: MultiParentChallenge.sum_shift
+    module: MultiParent.Solution
+    status: formalized
+  - source: thm:sampling
+    lean: MultiParentChallenge.transfer_in_fiber
+    module: MultiParent.Solution
+    status: formalized
+  - source: thm:sampling
+    lean: MultiParentChallenge.transfer_distinct
+    module: MultiParent.Solution
+    status: formalized
+  - source: thm:sampling
+    lean: MultiParentChallenge.transfer_parameters_distinct
+    module: MultiParent.Solution
+    status: formalized
+  - source: thm:sampling
+    lean: MultiParentChallenge.two_uncalibrated_ambiguity
+    module: MultiParent.Solution
+    status: formalized
+  - source: thm:sampling
+    lean: MultiParentChallenge.identifiable_iff_sampling
+    module: MultiParent.Solution
+    status: formalized
+  - source: thm:edge
+    lean: MultiParentChallenge.boundary_mass_bound
+    module: MultiParent.Solution
+    status: formalized
+  - source: thm:edge
+    lean: MultiParentChallenge.boundary_of_summary
+    module: MultiParent.Solution
+    status: formalized
+  - source: thm:edge
+    lean: MultiParentChallenge.boundary_realization
+    module: MultiParent.Solution
+    status: formalized
+  - source: thm:edge
+    lean: MultiParentChallenge.boundary_fiber
+    module: MultiParent.Solution
+    status: formalized
+  - source: thm:edge
+    lean: MultiParentChallenge.slack_gap
+    module: MultiParent.Solution
+    status: formalized
+  - source: thm:edge
+    lean: MultiParentChallenge.weak_lower_bound
+    module: MultiParent.Solution
+    status: formalized
+  - source: thm:edge
+    lean: MultiParentChallenge.rigid_probabilities
+    module: MultiParent.Solution
+    status: formalized
+  - source: thm:edge
+    lean: MultiParentChallenge.boundary_transfer
+    module: MultiParent.Solution
+    status: formalized
+  - source: thm:edge
+    lean: MultiParentChallenge.boundary_sampling
+    module: MultiParent.Solution
+    status: formalized
+acknowledgements: Lean 4 and Mathlib.

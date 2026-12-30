@@ -1,0 +1,915 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=26mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Pstar}{\mathcal P_n}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\Qn}{\mathcal Q_n}
+\newcommand{\rows}{\mathcal R_n}
+\newcommand{\ee}{\varnothing}
+\title{Facets and size bounds for CFN star mixtures}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For the closed two-state symmetric star model, a parity rule on subsets generates all facet inequalities. Each inequality is indexed by a nonnegative weight on subsets with inclusion-minimal support under the rule. A recurrence using opposite signs and unions of supports computes the list. Reversing the recurrence recovers a mixture from a feasible profile. For $n\ge3$, positivity and sign symmetry make exactly $2^{n-1}-1$ of the facets redundant. If only positivity and unit mass are given, testing symmetry as well requires two inequalities more than the full facet count. Every direct description needs doubly exponentially many halfspaces as the number of leaves grows. For $n\ge 8d$ and integer $d\ge1$ at least $2^{\binom{8d-2}{4d-1}}$ inequalities are necessary, even on strictly positive symmetric site laws. The double logarithm to base two of the facet count is asymptotic to $n$. The projection onto the averaged pair and fourth moments has a linear-size description. A positive law can pass every proper marginal star test and fail the full test at every order $n\ge5$.
+\end{abstract}
+
+\section{What can be simple about a halfspace description?}
+Matsen, Mossel and Steel \cite{mms2008} ask, in their conclusion, for simple halfspace descriptions of mixture polytopes on stars larger than the quartet. They give the endpoint representation and analyze the quartet. Here the model is the Cavender--Farris--Neyman (CFN) model with uniform root and edge fidelities in $[0,1]$. We distinguish a uniform rule for writing the inequalities from the size of the resulting list.
+
+The rule takes a weight $p$ on subsets of the leaves. Inside every odd set, its even and odd subsets must carry equal total weight. Keep the minimal supports. Inside each even set the \emph{difference} of those totals is the coefficient of its Fourier coordinate. Theorems~\ref{thm:full} and~\ref{thm:facet} prove that this prescription gives precisely the facets. Lemma~\ref{lem:adjacent} makes the prescription constructive. Corollary~\ref{cor:optimal} gives a bound by constructing incompatible rejections. Theorems~\ref{thm:symmetric} and~\ref{thm:allsite} determine the exact minima on positive laws with and without a symmetry promise. Corollary~\ref{cor:growth} gives a doubly exponential bound by a recursion on layers. Corollary~\ref{cor:central} determines the leading term of the double logarithm using a fixed core. The bounds concern intersections in the given coordinates. The endpoint representation itself gives an extended formulation with auxiliary weights.
+
+\section{From observed signs to a completion problem}
+
+Let $[n]=\{1,\ldots,n\}$ and $z\in\{-1,1\}^n$. For $A\subseteq[n]$ set
+\[
+ \chi_A(z)=\prod_{i\in A}z_i,\qquad
+ q_A=\widehat P_A=\sum_z P(z)\chi_A(z)
+\]
+for any real table $P$. In particular $q_\ee$ is the total mass. Write $\Qn$ for the affine space where $q_\ee=1$ and $q_A=0$ for every odd set $A$. For a sign-flip invariant law one may equivalently identify $z$ and $-z$ and add their masses. Its even coordinates are unchanged by this convention.
+
+\begin{lemma}[Walsh transform]\label{lem:walsh}
+The characters are orthogonal and the inverse transform is given by
+\[
+     \sum_z\chi_A(z)\chi_B(z)=2^n\ind_{A=B},\qquad
+     P(z)=2^{-n}\sum_A\widehat P_A\chi_A(z).
+\]
+If $f\colon[k]\hookrightarrow[n]$, the marginal obtained by summing over patterns with fixed restriction along $f$ has transform $A\mapsto\widehat P_{f(A)}$.
+\end{lemma}
+\begin{proof}
+Factor the sum of the products over coordinates. Each index in the symmetric difference contributes zero, and each remaining index contributes two. In the other direction $\sum_A\chi_A(z)\chi_A(y)=\prod_i(1+z_i y_i)=2^n\ind_{z=y}$. Expanding the proposed inverse and interchanging the finite sums proves the formula. For a marginal, each original pattern contributes its mass times $\chi_A(z\circ f)=\chi_{f(A)}(z)$.
+\end{proof}
+
+For a fidelity vector $\theta\in[0,1]^n$ define
+\[
+ P_\theta(z)=\frac12\sum_{b\in\{-1,1\}}\prod_i\frac{1+b\theta_i z_i}{2}.
+\]
+This is a star with conditionally independent leaves given the root sign $b$. The closed mixture model consists of finite convex combinations of these tables. The endpoints $0,1$ allow complete randomization and exact copying along an edge. Positivity of an observed table does not require interior component parameters. Put
+\[
+ E_S(A)=\ind_{\{|A|\ \mathrm{even},\, A\subseteq S\}},\qquad
+ \Pstar=\conv\{E_S:S\subseteq[n]\}.
+\]
+
+\begin{proposition}[Endpoint model]\label{prop:model}
+Every closed mixture is a probability law. A real table $P$ belongs to the closed model exactly when $\widehat P\in\Pstar$. In fact
+\[
+ \widehat P_\theta(A)=
+ \begin{cases}
+ \prod_{i\in A}\theta_i & |A|\text{ even},\\
+ 0 & |A|\text{ odd}
+ \end{cases}
+ \quad\text{and}\quad
+ \widehat P_\theta=\sum_S
+ \left(\prod_{i\in S}\theta_i\prod_{i\notin S}(1-\theta_i)\right) E_S .
+\]
+\end{proposition}
+\begin{proof}
+Each branch factor is nonnegative, sums to one over $z_i$, and has mean sign $b\theta_i$. Multiplying the conditional means and averaging over $b$ gives the stated transform. The weights in the second expression are independent retention probabilities. They sum to one and assign probability $\prod_{i\in A}\theta_i$ to retaining every index in $A$. This gives the endpoint expansion and hence the forward direction by linearity. Conversely $E_S$ is the transform for $\theta=\ind_S$. Use the given convex weights on those tables and recover $P$ by Lemma~\ref{lem:walsh}.
+\end{proof}
+
+For a vector indexed by subsets define
+\[
+ (Zw)_A=\sum_{S\supseteq A}w_S,\qquad
+ (Mq)_S=\sum_{A\supseteq S}(-1)^{|A|+|S|}q_A,\qquad
+ g_A(S)=(-1)^{|A|+|S|}\ind_{S\subseteq A}.
+\]
+Thus $g_A$ is column $A$ of $M$. The coordinates of $Zw$ at odd sets are auxiliary variables. The observed Fourier coordinates at odd sets are zero.
+
+\begin{lemma}[Completion]\label{lem:inversion}
+$MZ=ZM=I$. A profile $q$ belongs to $\Pstar$ if and only if $q\in\Qn$ and there are real numbers $y_A$ for the odd sets with
+\[
+       Mq+\sum_{|A|\ \mathrm{odd}} y_Ag_A\ \ge\ 0
+       \qquad\text{coordinatewise}.
+\]
+\end{lemma}
+\begin{proof}
+In each composition the coefficient for comparable sets is a signed sum over their inclusion interval. If the sets differ, toggling one element of the difference pairs terms of opposite sign. The diagonal coefficient is one. If $q=\sum_S w_SE_S$ is a convex combination, then $Zw$ agrees with $q$ on the even sets. Taking $y_A=(Zw)_A$ on the odd sets gives $w$ on the left of the inequality. Conversely, call that left side $w$ and apply $Z$. The empty coordinate gives $\sum_S w_S=1$, and the other even coordinates give the prescribed profile since the odd observations vanish.
+\end{proof}
+
+\section{A support rule for elimination}
+
+For a finite coordinate set $I$ and a list $L$ of vectors in $\R^I$, call $p$ \emph{balanced} if $p\ge0$, $\sum_i p_i=1$, and $p\cdot g=0$ for $g\in L$. Write $\supp p=\{i:p_i>0\}$. A balanced row is \emph{elementary} if the only balanced row supported inside $\supp p$ is $p$ itself.
+
+Start with the coordinate unit rows. Process the columns from right to left in any chosen list. To prepend $g$ to $L$ keep the rows orthogonal to $g$ and form the blends
+\[
+  B_g(a,b)=\frac{(a\cdot g)b-(b\cdot g)a}{a\cdot g-b\cdot g}
+  \quad\text{for}\quad a\cdot g>0>b\cdot g .
+\]
+Take distinct candidates and discard any row whose support contains the support of another distinct candidate. Denote the resulting family by $R(g,L)$ and the family before prepending $g$ by $R(L)$.
+
+\begin{lemma}[Elimination]\label{lem:join}
+The rows $R(L)$ are exactly the elementary rows, equivalently the balanced rows of inclusion-minimal support. For any $f\in\R^I$,
+\[
+  (\forall p\in R(L),\ p\cdot f\ge0)
+   \quad\Longleftrightarrow\quad
+  \exists(t_g)_{g\in L},\quad f+\sum_{g\in L}t_g g\ge0 .
+\]
+For any finite starting family, passing the untrimmed candidates for $g$ allows a shift $f+tg$ passing that family.
+\end{lemma}
+\begin{proof}
+First suppose $p$ and $r$ are distinct balanced rows with $\supp r\subseteq\supp p$. Put
+\[
+ \lambda=\min_{i:r_i>0}\frac{p_i}{r_i},\qquad
+ s=\frac{p-\lambda r}{1-\lambda}.
+\]
+We have $0<\lambda<1$ since $p\ge r$ with equal sums would force equality. The row $s$ is balanced with strictly smaller support than $p$. Thus minimal support implies uniqueness. Every balanced row contains an elementary support by minimizing support size inside its own. Choosing such an $r$ if $p$ is not elementary and using $p=\lambda r+(1-\lambda)s$ recursively shows that testing the elementary rows suffices to test every balanced row.
+
+For one step, the constraints on $t$ are lower bounds $-a\cdot f/(a\cdot g)$ for positive rows and upper bounds $-b\cdot f/(b\cdot g)$ for negative rows, together with unchanged tests at rows orthogonal to $g$. Each lower bound is at most each upper bound exactly when the corresponding blend passes. A finite compatible family admits a common $t$, including when either side is empty.
+
+The initial unit rows characterize nonnegativity and are exactly the elementary rows for the empty list. By induction, the untrimmed candidates in the next step suffice for feasibility by the scalar argument. They are balanced for the enlarged list. Every balanced row passes a feasible input since its dot product is unchanged by all allowed shifts.
+
+To see why trimming is exact, suppose an elementary row $p$ were absent from the candidates. Every candidate would have positive dot product with $\ind_{I\setminus\supp p}$. Subtracting a sufficiently small positive constant in every coordinate gives an input passing all candidates but failing $p$, a contradiction. Thus every elementary row is present, and any other candidate contains the support of one of them. Trimming leaves precisely those elementary rows, which suffice by the first paragraph.
+\end{proof}
+
+The support test below is the combinatorial adjacency criterion of the double description method. In the formulation of Fukuda and Prodon given by Burton \cite[Algorithm~3.1 and Lemma~3.4]{burton2010}, two vertices are adjacent exactly when no third vertex vanishes on their common zero set. Taking complements gives the support union test. Here the vertices are the elementary rows in a simplex cut by the balance equations.
+
+\begin{lemma}[Adjacency by support]\label{lem:adjacent}
+Every row orthogonal to $g$ survives. A blend survives exactly when the only rows of $R(L)$ supported inside $\supp a\cup\supp b$ are $a,b$.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:join}, a row orthogonal to $g$ stays elementary because the enlarged list imposes an additional equation. The blend has support $J=\supp a\cup\supp b$ since both coefficients are positive. If only $a,b$ fit inside $J$, an elementary row for the enlarged list supported there must be a blend of these same rows. Such an elementary row exists by support minimization.
+
+Conversely, suppose the blend is elementary and $c\in R(L)$ is supported in $J$. If $c\cdot g=0$, it would equal the blend, contrary to minimality of $c$ for $L$ since its support would contain that of $a$. Otherwise blend $c$ with the opposite-sign member of $a,b$. The result must equal $B_g(a,b)$ by the enlarged elementary condition. Two such representations have a common row $d$ and take the form $x r+y d=u s+v d$ with $x,u>0$. If $y\le v$ then $\supp s\subseteq\supp r$, and if $v\le y$ the reverse holds. Minimality and uniqueness for $L$ force $r=s$. Thus $c$ is one of the given pair.
+\end{proof}
+
+\section{The full halfspace description}
+
+Let $\rows$ consist of the nonnegative weights $p=(p_S)_{S\subseteq[n]}$ of total mass one satisfying
+\[
+             \sum_{S\subseteq A}(-1)^{|S|}p_S=0
+                 \qquad (|A|\text{ odd})
+\]
+whose support is inclusion-minimal among those weights. Define
+\[
+    H_p(q)=\sum_{|A|\ \mathrm{even}} q_A
+             \sum_{S\subseteq A}(-1)^{|S|}p_S .
+\]
+This rule uses subsets of the taxa alone. It is independent of the data to be tested.
+
+\begin{theorem}[Full criterion]\label{thm:full}
+$\rows$ is the finite family generated by processing the odd columns $g_A$ in any order. One has
+\[
+    q\in\Pstar \quad\Longleftrightarrow\quad
+    q\in\Qn\quad\text{and}\quad H_p(q)\ge0\ \ (p\in\rows).
+\]
+A table $P$ belongs to the closed star model exactly when $\widehat P$ passes these tests and equalities. For any real weights $w$, including signed ones,
+\[
+               H_p\left(\sum_S w_SE_S\right)=\sum_S p_S w_S .
+\]
+\end{theorem}
+\begin{proof}
+The odd-set equation is $p\cdot g_A=0$ up to sign. Lemma~\ref{lem:join} identifies the generated rows from these equations alone. For them $H_p(q)=p\cdot Mq$ since all odd columns vanish under $p$. Apply the feasibility equivalence of that lemma to the completion in Lemma~\ref{lem:inversion}. Proposition~\ref{prop:model} identifies the corresponding site tables. Finally $\sum_S w_SE_S$ equals $Zw$ with its odd entries set to zero. Those entries contribute nothing to $p\cdot MZw=p\cdot w$.
+\end{proof}
+
+For an inequality $c\cdot q\ge0$ the coordinate $q_\ee=1$ absorbs any constant. Call a test proper if all endpoint values are nonnegative with at least one strictly positive. A facet has a maximal equality set among proper tests, ordered by inclusion. It suffices to compare equality on the endpoints, because each equality face is the convex hull of the endpoints attaining equality. This convention includes the empty maximal proper face of a point.
+
+\begin{theorem}[Facet classification]\label{thm:facet}
+A test $c$ is a facet exactly when $c\cdot E_S=t p_S$ for every $S$, for some $p\in\rows$ and some $t>0$. Every $H_p$ with $p\in\rows$ is a facet test. Conversely any facet agrees on $\Qn$ with a positive multiple of one of these tests.
+\end{theorem}
+\begin{proof}
+Put $v_S=c\cdot E_S$. For odd $A$ the linear combination $\sum_S g_A(S)E_S$ vanishes. Indeed it is $Zg_A$ with the odd coordinates erased, and $Zg_A$ is the $A$-th unit vector by Lemma~\ref{lem:inversion}. Hence $v\cdot g_A=0$. For a proper test, $v$ is nonnegative and nonzero, so division by its sum gives a balanced row. By Lemma~\ref{lem:join} there is an elementary row $p$ supported inside $\supp v$. Theorem~\ref{thm:full} gives $H_p(E_S)=p_S$, hence a proper test vanishing wherever $c$ vanishes. Maximality forces equal supports and uniqueness forces the normalized values to equal $p$. Conversely any proper test vanishing wherever $H_p$ does has normalized values supported inside $\supp p$, hence the same normalized values. This proves maximality. Finally $q=\sum_S(Mq)_S E_S$ on $\Qn$ by inversion, so proportionality on endpoints gives proportionality on the whole affine space.
+\end{proof}
+
+\paragraph{Computing a certificate.}
+Start with integer unit rows and keep the primitive integer representative of each ray. Lemma~\ref{lem:adjacent} tests a pair by its support union. A surviving pair gives the integer numerator of $B_g$ divided by the greatest common divisor of its entries. All support tests and signs are invariant under positive rescaling. With the intermediate rows stored, a feasible input yields actual endpoint weights by reversing the stages. At each reversal choose a value in the interval of Lemma~\ref{lem:join} and add the resulting multiple of $g$ to the current vector, starting from $Mq$. The final vector passes the unit rows. Its entries sum to one by the empty coordinate. The implementation in \path{checks/full_star.py} returns these weights, a failed equality, or a violated inequality and its value.
+
+\paragraph{Quintet calculation.}
+For five leaves, write $q_{ij}$ and $q_{ijkl}$ for coordinates indexed by the indicated sets. The following table gives representatives computed in exact arithmetic. The first column gives the orbit size under permutations of the leaves. The remaining entries are coefficients in a linear form required to be nonnegative, with $1=q_\ee$.
+\begin{center}
+\setlength{\tabcolsep}{3.1pt}
+\scriptsize
+\begin{tabular}{r|r|rrrrrrrrrr|rrrrr}
+\toprule
+Size & $1$ & 12 & 13 & 14 & 15 & 23 & 24 & 25 & 34 & 35 & 45 &
+1234 & 1235 & 1245 & 1345 & 2345\\
+\midrule
+5 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1\\
+30 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & $-1$ & $-1$ & 1\\
+20 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 2 & $-1$ & $-1$ & $-1$\\
+5 & 1 & $-1$ & $-1$ & $-1$ & $-1$ & 1 & 1 & 1 & 1 & 1 & 1 & $-1$ & $-1$ & $-1$ & $-1$ & 1\\
+20 & 1 & $-1$ & $-1$ & $-1$ & $-1$ & 1 & 1 & 1 & 1 & 1 & 1 & $-1$ & $-1$ & $-1$ & 7 & $-7$\\
+10 & 1 & $-1$ & $-1$ & $-1$ & 1 & 1 & 1 & $-1$ & 1 & $-1$ & $-1$ & $-1$ & 1 & 1 & 1 & $-1$\\
+60 & 1 & $-1$ & $-1$ & 1 & 1 & 1 & $-1$ & 1 & 1 & $-1$ & $-1$ & $-1$ & $-1$ & $-1$ & $-1$ & 3\\
+1 & 3 & $-1$ & $-1$ & $-1$ & $-1$ & $-1$ & $-1$ & $-1$ & $-1$ & $-1$ & $-1$ & 3 & 3 & 3 & 3 & 3\\
+\bottomrule
+\end{tabular}
+\end{center}
+For instance the second row gives $q_{45}-q_{1245}-q_{1345}+q_{2345}\ge0$. The program \path{checks/verify_full.py} compares the expanded table with the generated forms, checks equality ranks on the endpoints and recomputes the family by direct pairing and trimming. The table is a computational illustration. The uniform argument for the criterion is independent of this enumeration.
+
+\section{How large must the list be?}
+
+We use the matching construction from the enumeration of maximal triangle-free graphs, described by Balogh, Liu, Pet\v{r}\'i\v{c}kov\'a and Sharifzadeh \cite[Figure~1(a)]{blps2015}. Each graph is triangle-free, but any two different choices of spokes create a triangle in the union. This triangle gives a feasible midpoint for a pair of profiles outside the polytope.
+
+Take $k,m\ge1$ with $2k+m\le n$. Choose disjoint matched pairs $(u_i^0,u_i^1)$ for $1\le i\le k$, and further distinct leaves $v_j$ for $1\le j\le m$. A binary $k$ by $m$ matrix $a$ specifies a graph $G_a$ with all matched edges and the spokes $\{u_i^{a_{ij}},v_j\}$. Unused leaves are isolated. Set
+\[
+   N=k+km,\qquad q^a=\frac{\sum_{e\in G_a}E_e-E_\ee}{N-1},
+\]
+where the sum runs over edges. These profiles are signed combinations of endpoints.
+
+\begin{lemma}[Incompatible rejections]\label{lem:packing}
+Each $q^a$ belongs to $\Qn$ and lies outside $\Pstar$. For every $a\ne b$ the midpoint $(q^a+q^b)/2$ belongs to $\Pstar$.
+\end{lemma}
+\begin{proof}
+The coefficients sum to one and odd coordinates vanish. A pair coordinate is $1/(N-1)$ on the edges and zero elsewhere. In a convex endpoint representation, a zero pair coordinate forbids every positive-weight set containing that pair. Thus every such set must be a clique of $G_a$. There is no triangle, since the $v_j$ are independent and each meets only one endpoint of each matched pair. Consequently a positive-weight set contains at most one edge. The sum of edge coordinates would be at most one, contradicting $N/(N-1)>1$.
+
+A differing entry of $a,b$ supplies the opposite spokes of a triangle with a matched edge. For its vertices $x,y,z$, direct inspection gives
+\[
+      E_{xy}+E_{xz}+E_{yz}=E_{xyz}+2E_\ee .
+\]
+By Theorem~\ref{thm:full}, applying $H_p$ yields
+$p_{xy}+p_{xz}+p_{yz}=p_{xyz}+2p_\ee\ge2p_\ee$. These edges occur in the combined sums, and all other endpoint values are nonnegative. The negative terms cancel, so every test passes at the normalized midpoint. Equivalently, replacing the triangle by the right side directly produces nonnegative endpoint weights.
+\end{proof}
+
+\begin{theorem}[Size of descriptions]\label{thm:size}
+Suppose a finite family of tests characterizes membership in $\Pstar$ on $\Qn$ and each rejection set is closed under midpoints. Then at least $2^{km}$ tests are needed. In particular this lower bound holds for arbitrary affine halfspaces, and
+\[
+                     2^{km}\le |\rows|\le 2^{2^n}.
+\]
+The upper bound holds for every $n$.
+\end{theorem}
+\begin{proof}
+For each matrix choose a failing test. If the same test were chosen for distinct matrices it would reject the feasible midpoint from Lemma~\ref{lem:packing}. Thus the choice is injective. The strict reverse of a weak affine inequality is closed under midpoints, so this applies to halfspaces and hence to Theorem~\ref{thm:full}. By Lemma~\ref{lem:join} a row is determined by its support, which is a subset of the power set of $[n]$.
+\end{proof}
+
+\begin{theorem}[Strict witnesses]\label{thm:essential}
+Let $n\ge3$ and $p\in\rows$. There is a point of $\Pstar$ with equality for $p$ and strict positivity for every other row. There is a point of $\Qn$ violating $p$ strictly and passing every other row strictly.
+\end{theorem}
+\begin{proof}
+By Theorem~\ref{thm:size} with $k=m=1$ there is another row. Let $f_S=\ind_{S\notin\supp p}$. Then $p\cdot f=0$ and every other row $r$ has $r\cdot f>0$ by Lemma~\ref{lem:join}. In particular $F=\sum_S f_S>0$. For $t\ge0$ sufficiently small set
+\[
+          w_S(t)=\frac{f_S-t}{F-2^n t},\qquad
+          q(t)=\sum_S w_S(t) E_S .
+\]
+The weights sum to one, so $q(t)\in\Qn$. By Theorem~\ref{thm:full} the value at row $r$ is $(r\cdot f-t)/(F-2^n t)$. Use $t=0$ for the first point and take $t>0$ below $F/2^n$ and every positive $r\cdot f$ for the second.
+\end{proof}
+
+\begin{theorem}[Positive probability inputs]\label{thm:positive}
+Consider any finite family of affine halfspaces on site tables that characterizes the closed model on strictly positive probability laws. For $k,m\ge1$ and $2k+m\le n$ its size is at least
+\[
+                          2^{km}-2^{k+m-1}.
+\]
+In fact every failure of strict positivity among the tables corresponding to $q^a$ has a matrix of the form $a_{ij}=s_i\mathbin{\mathrm{xor}} t_j$ with $s_1=0$.
+\end{theorem}
+\begin{proof}
+The table for $E_\ee$ has every entry $2^{-n}$ and that for $E_{xy}$ has entries $2^{-n}(1+z_xz_y)$ by Proposition~\ref{prop:model} and Lemma~\ref{lem:walsh}. The mass-one signed table with transform $q^a$ has entries
+\[
+  P^a(z)=\frac{\sum_{\{x,y\}\in G_a}(1+z_xz_y)-1}{2^n(N-1)} .
+\]
+If some entry is nonpositive, every edge joins opposite signs, since one monochromatic edge already contributes two. Flip all signs if needed so that $u_1^0$ is positive. Write $s_i$ for the negative-sign bit of $u_i^0$ and $t_j$ for the positive-sign bit of $v_j$. Matched signs are opposite, so the unique allowed spoke at $(i,j)$ has endpoint bit $s_i\mathbin{\mathrm{xor}}t_j$. At most $2^{k-1+m}$ matrices arise.
+
+All remaining tables are strictly positive and lie outside the model by Lemma~\ref{lem:packing} and the endpoint equivalence. Any two from distinct matrices have a midpoint in the model by linearity and the same lemma. No halfspace can reject both, which proves the stated bound.
+\end{proof}
+
+\begin{corollary}[Optimal exponent in the matching construction]\label{cor:optimal}
+For $n\ge3$ the largest possible product $km$ under $k,m\ge1$ and $2k+m\le n$ is $d=\lfloor n^2/8\rfloor$. Every family of tests characterizing $\Pstar$ on $\Qn$ with midpoint-closed rejection sets in $\Qn$ needs at least $2^d$ tests. In particular, every affine halfspace description on $\Qn$ needs at least $2^d$ inequalities and $|\rows|\ge 2^d$. When $n\ge6$, a halfspace description on strictly positive site probability laws needs at least $2^{d-1}$ inequalities.
+\end{corollary}
+\begin{proof}
+The identity
+\[
+                 8km=(2k+m)^2-(2k-m)^2
+\]
+gives $km\le d$. Choose $k=\lfloor(n+2)/4\rfloor$ and $m=n-2k$. Both are positive and $|2k-m|=|4k-n|\le2$, so $0\le n^2-8km\le4$. Thus $km=d$. Apply Theorem~\ref{thm:size}. A test defined on $\Qn$ may accept every point outside $\Qn$, since midpoints of normalized profiles stay normalized.
+
+For $n\ge6$ the chosen $k,m$ are both at least two. Then $(k-2)(m-2)\ge0$ gives $k+m\le km$, so Theorem~\ref{thm:positive} yields
+\[
+                 2^{km}-2^{k+m-1}\ \ge\ 2^d-2^{d-1}=2^{d-1}.
+\]
+\end{proof}
+
+Both bounds grow faster than any fixed polynomial in the table length $2^n$. They concern the size of an explicit list and leave open the cost of deciding membership without listing every facet.
+
+\section{Exactly which inequalities are needed for positive inputs?}
+
+Write $P_S$ for the site law at fidelity $\ind_S$. Say $S$ is
+monochromatic for $z$ if its leaves have the same sign in $z$.
+This includes the empty set. In this section $n\ge3$ and $h=2^{n-1}$.
+
+\begin{lemma}[Endpoint support]\label{lem:monochrome}
+$P_S(z)>0$ precisely for monochromatic $S$, and then
+$P_S(z)\ge 2^{-n}$.
+\end{lemma}
+\begin{proof}
+For $S=\ee$, Proposition~\ref{prop:model} and Lemma~\ref{lem:walsh}
+give the uniform distribution. For nonempty $S$ the leaves in $S$
+copy the root. If they agree, their common sign determines the root
+and each other leaf is independently uniform. The mass is
+$2^{|S|-1-n}$. If they disagree, the mass is zero.
+\end{proof}
+
+Put $v_z(S)=P_S(z)$, $a_z=\sum_S v_z(S)>0$ and $p^z=v_z/a_z$.
+Let $\mathcal B_n$ consist of the $p\in\rows$ such that for each
+$z$ there exists a monochromatic $S$ with $p_S=0$.
+
+\begin{theorem}[Probability inequalities]\label{thm:auto}
+The rows in $\rows\setminus\mathcal B_n$ are exactly $p^z$ for
+nonconstant patterns $z$. There are $h-1$ such rows. On tables
+with $\widehat P\in\Qn$ their inequalities are just nonnegativity
+of pattern probabilities, since $a_z H_{p^z}(\widehat P)=P(z)$.
+\end{theorem}
+\begin{proof}
+By Proposition~\ref{prop:model} and Lemma~\ref{lem:walsh} the vector
+$v_z$ consists of endpoint evaluations of the linear form
+$2^{-n}\sum_{|A|\ {\rm even}}\chi_A(z)q_A$. It is a linear
+combination of the vectors $S\mapsto\ind_{A\subseteq S}$ for
+even $A$, so the odd equations hold by Lemma~\ref{lem:inversion}.
+Thus $p^z$ is balanced.
+
+Suppose $z$ is nonconstant and let $u$ be any balanced row supported
+on its monochromatic subsets. For each such subset $A$,
+\[
+ \sum_{S\subseteq A}(-1)^{|S|}u_S =
+ \begin{cases}0& |A|\text{ odd},\\ u_\ee & |A|\text{ even}.\end{cases}
+\]
+For odd $A$ this is the balance equation. For even $A$ adjoin a leaf
+$i$ of the opposite sign and use the odd equation there. Among the
+new terms only $-u_{\{i\}}=-u_\ee$ can contribute. This argument
+works for $A=\ee$ by choosing any $i$. Induction on $|A|$ determines
+all entries from $u_\ee$. Since $p^z$ has this support by
+Lemma~\ref{lem:monochrome}, the unit sum forces $u=p^z$.
+Minimality gives $p^z\in\rows$ by Lemma~\ref{lem:join}.
+Its score identity follows from Theorem~\ref{thm:full} by writing
+$\widehat P$ as a signed endpoint sum with weights $M\widehat P$.
+
+Conversely, every row outside $\mathcal B_n$ has support containing
+that of some $p^z$, so minimality gives equality. A constant pattern
+would give full support, impossible since Theorem~\ref{thm:size}
+gives distinct rows. Reversing all signs preserves $p^z$, and the
+pairs in its support determine which leaves agree. Fixing the first
+sign leaves $h-1$ nonconstant choices.
+\end{proof}
+
+\begin{lemma}[Counting necessary tests]\label{lem:expose}
+Every finite description by affine halfspaces on $\Qn$ uses at
+least $|\rows|$ tests. On strictly positive site laws satisfying
+$\widehat P\in\Qn$ at least $|\mathcal B_n|$ tests must be slack
+at some endpoint. In particular each row with $p_\ee=0$ costs
+a separate test, even on strictly positive laws.
+\end{lemma}
+\begin{proof}
+Write $N=2^n$. For $p\in\rows$ let $f_p$ be the indicator of the
+complement of its support. There is another row by Theorem~\ref{thm:size}.
+By Lemma~\ref{lem:join} every such row $r$ satisfies $r\cdot f_p>0$.
+Choose $K\ge(N+1)2^n$ large enough that $K(r\cdot f_p)\ge2$
+for all $r\ne p$, and set
+\[
+ w^p_S=Kf_p(S)-1 .
+\]
+Its total is positive, $p\cdot w^p=-1$, and $r\cdot w^p\ge1$ for
+all other rows. A vector of weights of positive total specifies a
+normalized profile by dividing its endpoint sum by that total.
+By Theorem~\ref{thm:full} the profile from $w^p$ is infeasible, but
+that from $w^p+w^r$ is feasible for every distinct pair.
+
+For site tables take the same combinations of the endpoint laws.
+Proposition~\ref{prop:model} identifies their profiles.
+For $p\in\mathcal B_n$ and any $z$, some $S$ with $f_p(S)=1$
+gives $z$ mass at least $2^{-n}$ by Lemma~\ref{lem:monochrome}.
+Thus each pattern has mass at least $K2^{-n}-N>0$ before normalization.
+In particular $p_\ee=0$ suffices by taking $S=\ee$.
+
+In either domain an affine test becomes a homogeneous linear test
+on the weights after multiplying by their positive total. A test
+rejecting two of the infeasible inputs would then reject their
+feasible normalized sum. A test tight at every endpoint cannot
+reject any of them. Each test is valid at every endpoint, by taking
+limits of mixtures with the uniform law if necessary. Assigning one
+violated test to each input proves the claims.
+\end{proof}
+
+\begin{theorem}[Positive symmetric laws]\label{thm:symmetric}
+On strictly positive probability laws invariant under global sign
+reversal the exact minimum number of affine halfspaces is
+$|\rows|-h+1$. The inequalities indexed by $\mathcal B_n$ attain it.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:walsh}, symmetry and unit mass are equivalent
+to $\widehat P\in\Qn$. By Proposition~\ref{prop:model} and
+Theorem~\ref{thm:full}, the full family tests membership.
+Theorem~\ref{thm:auto} allows omission of exactly the $h-1$
+probability inequalities for the upper bound. Lemma~\ref{lem:expose}
+gives the matching lower bound. Any larger list size can be obtained
+by adjoining trivial tests.
+\end{proof}
+
+\begin{theorem}[All positive laws]\label{thm:allsite}
+On strictly positive site probability laws, with no symmetry promise,
+the minimum number of affine halfspaces for membership is
+$|\rows|+2$. This counts only inequalities, with no free equalities
+apart from the given unit mass.
+\end{theorem}
+\begin{proof}
+There are $h$ odd subsets, since toggling one leaf reverses parity.
+Require $q_A\ge0$ for each of them and $-\sum_{|A|\ {\rm odd}}q_A\ge0$.
+These $h+1$ tests force every odd coordinate to vanish. Apply
+Theorem~\ref{thm:symmetric} to obtain the upper bound.
+
+By Lemma~\ref{lem:expose} and Theorem~\ref{thm:auto} at least
+$|\rows|-h+1$ tests must be slack somewhere on the endpoints.
+We need at least $h+1$ further tests tight on every endpoint.
+To see this, average all $P_S$ with equal weights. The result
+$P_*$ is a strictly positive member by Proposition~\ref{prop:model}
+and the uniform summand. Each test is valid at the endpoints by
+continuity, so the tests tight at $P_*$ are exactly those tight at
+every endpoint.
+
+Let $J$ index the tight tests, with their linear parts oriented to
+take nonnegative increments into the halfspaces. Apply these linear
+parts to
+\[
+ D_u(z)=\sum_{|A|\ {\rm odd}}u_A\chi_A(z),
+\]
+obtaining a linear map $F:\R^h\to\R^J$. If $Fu\ge0$, then
+$P_*+\varepsilon D_u$ passes all tests and stays positive for all
+sufficiently small $\varepsilon>0$, since the other tests have
+strict slack. By Lemma~\ref{lem:walsh} it has unit mass and odd
+coordinates $\varepsilon 2^n u_A$. These must vanish by
+Theorem~\ref{thm:full}. Thus $Fu\ge0$ implies $u=0$.
+In particular $F$ is injective. Equal dimensions would make $F$
+surjective and give a preimage of the all-ones vector. Hence
+$|J|>h$, as required.
+\end{proof}
+
+\begin{theorem}[Tests with midpoint-closed rejection sets]\label{thm:midpoint}
+The minimum number of tests on $\Qn$ remains $|\rows|$ if each
+test need only reject the midpoint of any two inputs it rejects.
+On positive symmetric probability laws the minimum under this rule
+is $|\mathcal B_n|$.
+\end{theorem}
+\begin{proof}
+The affine tests attaining the respective minima obey the midpoint
+rule. For the lower bound make the signed endpoint weights have
+a common total. For each $p\in\rows$ the other rows exist by
+Theorem~\ref{thm:size}, and all give strictly positive values on
+$f_p=\ind_{\{S:p_S=0\}}$ by Lemma~\ref{lem:join}.
+Take $w^p=K_p f_p-\mathbf 1$ with $K_p\ge(2^n+1)2^n$ large enough
+that $r\cdot w^p\ge1$ for all $r\ne p$ in the family.
+Increase each $K_p$ as needed until all totals equal a common
+$M>0$. This is possible since each $f_p$ has positive sum.
+The other scores can only increase, while $p\cdot w^p=-1$.
+
+Divide each endpoint combination by $M$. By Theorem~\ref{thm:full}
+each resulting profile violates its own test by $1/M$, and every
+other test has slack at least $1/M$. Thus every midpoint of distinct
+profiles belongs to the model. By Proposition~\ref{prop:model}
+the same calculation holds in site coordinates. For $p\in\mathcal B_n$
+each pattern has strictly positive mass by Lemma~\ref{lem:monochrome}
+and the choice of $K_p$. A rejection set closed under midpoints can
+cover at most one of the relevant profiles or laws.
+\end{proof}
+
+\section{A doubly exponential lower bound}
+
+The odd-set equations can enforce independent choices across an entire family of subsets. We first use an elementary recursion and then derive a sharper asymptotic bound from the same support principle.
+
+For the construction, allow a row $p\ge0$ to have any total mass.
+We call it a \emph{parity row} when the alternating sum over subsets
+of each odd set is zero. At an odd set the equation is equivalently
+the sum of its odd entries minus the sum of its even entries.
+
+\begin{lemma}[A forced entry]\label{lem:jump}
+Let $B$ be odd. Suppose the positive entries of a parity row $q$
+inside $B$ occur only at sets of sizes $|B|-3$, $|B|-2$ and at a
+designated set $Y$. If one of the entries at size $|B|-3$ is positive,
+then $q_Y>0$.
+\end{lemma}
+\begin{proof}
+Suppose $q_Y=0$. Subtract from the equation at $B$ the equations
+at $B\setminus D$ for every pair $D\subseteq B$. A set $X\subseteq B$
+appears in $\binom{|B|-|X|}{2}$ of the subtracted equations. Thus
+each entry at size $|B|-2$ cancels, and each at size $|B|-3$ has
+coefficient $-1+3=2$. Their sum is positive, a contradiction.
+\end{proof}
+
+\paragraph{The layers.}
+Let $R,U$ be disjoint sets of leaves, called the core and the free set.
+Let $k\ge0$ with $|R|+k$ even. Write $t=|U\cap X|$ at an input subset $X$.
+A row \emph{starts at} $(R,U,k)$ when it is a parity row, vanishes
+for $t<k$ and equals $\ind_{R\subseteq X}$ for $t=k$. Define
+\[
+ L_j(X)=\ind_{R\subseteq X}\binom{t}{j},\qquad
+ \beta_k=\binom{k+2}{k},\qquad \gamma_k=2\binom{k+3}{k}.
+\]
+For a function $a$ choosing a point of $R$ for each $(k+3)$-set
+$T\subseteq U$, set $R_T=R\setminus\{a(T)\}$. A possible continuation
+is a parity row $p$ vanishing for $t<k+3$ and equal to
+$\ind_{R_{U\cap X}\subseteq X}$ at $t=k+3$.
+Values of $a$ at other sets may be chosen arbitrarily in $R$.
+
+\begin{lemma}[Attaching a layer]\label{lem:layers}
+A continuation exists for every such assignment. For every continuation
+$p$ the row below starts at $(R,U,k)$.
+\[
+ P(X)=L_k(X)-\beta_k L_{k+2}(X)
+          +\beta_k\binom{k+4}{k+2}L_{k+4}(X)+\gamma_k p(X).
+\]
+\end{lemma}
+\begin{proof}
+One continuation is the sum of $\ind_{R_T\cup T\subseteq X}$ over
+the $(k+3)$-sets $T\subseteq U$. At $t=k+3$ only $T=U\cap X$ can
+contribute. All these monomials have even degree. Each $L_j$ in the
+formula is the sum of the even monomials $\ind_{R\cup T\subseteq X}$
+over $j$-sets $T\subseteq U$. Such a monomial has zero alternating
+sum on any odd set by the interval cancellation of Lemma~\ref{lem:inversion}.
+
+It remains to check the signs. Away from $R\subseteq X$ only $\gamma_kp$
+contributes. If $R\subseteq X$, the signed part before $\gamma_kp$ is
+nonnegative for $t<k+2$, vanishes at $t=k+2$, and equals $-\gamma_k$ at
+$t=k+3$ by
+$\binom{k+3}{k+2}\binom{k+2}{k}=3\binom{k+3}{k}$.
+Here $p(X)=1$, so $P(X)=0$. For $t\ge k+4$ use
+\[
+ \binom t{k+4}\binom{k+4}{k+2}
+ = \binom t{k+2}\binom{t-k-2}2 \ge \binom t{k+2}.
+\]
+The first nonzero level has the required values directly.
+\end{proof}
+
+\begin{lemma}[Propagating support]\label{lem:propagate}
+Take a row $P$ formed by the displayed layer construction. Suppose
+a parity row $q$ has support inside that of $P$ on subsets of $R\cup U$
+and satisfies $q_{R\cup V}>0$ for every $k$-set $V\subseteq U$.
+Then $q_{R_T\cup T}>0$ for every $(k+3)$-set $T\subseteq U$.
+If $a(T)=j$ is constant, the support of $q$ on subsets of
+$(R\setminus\{j\})\cup U$ is contained in that of $p$.
+\end{lemma}
+\begin{proof}
+Fix $T$ and let $B=R\cup T$. For $X\subseteq B$ with $t<k+3$
+the continuation contributes zero. Thus positivity requires
+$R\subseteq X$ and $t=k$ or $k+1$, since the signed terms cancel
+at $k+2$. For $t=k+3$, positivity requires $R_T\subseteq X$ but
+$R\not\subseteq X$ by the cancellation at $B$. Hence the only possible
+positive set at this level is $R_T\cup T$. Choose any $k$-set
+$V\subset T$. Apply Lemma~\ref{lem:jump} using $q_{R\cup V}>0$.
+For constant $j$ the signed part is zero on all sets missing $j$,
+leaving the positive multiple $\gamma_kp$ there.
+\end{proof}
+
+\begin{lemma}[Distinguishing assignments]\label{lem:distinguish}
+Let $C\subseteq R$ be nonempty and let $\ell\ge0$ satisfy
+$|C|+\ell\le |R|$. For each function $a$ from the
+$h$-element subsets of $U$ to $C$, where $h=k+3(\ell+1)$, there is a row $P_a$
+starting at $(R,U,k)$ with the following property. If a parity row
+$q$ satisfies $q_{R\cup V}>0$ for all $k$-sets $V\subseteq U$ and
+its support on subsets of $R\cup U$ lies in the supports of both
+$P_a$ and $P_b$, then $a=b$.
+\end{lemma}
+\begin{proof}
+For $\ell=0$ use the explicit continuation of Lemma~\ref{lem:layers}
+with the prescribed choices. Lemma~\ref{lem:propagate} forces a
+positive entry at $R_T\cup T$ for every $T$. Its size is $|R\cup T|-1$,
+and the support analysis there permits only the assigned deletion
+at that size. This identifies $a(T)$ from the common row.
+
+For $\ell>0$ fix $j\in R\setminus C$. Use the induction hypothesis
+on $R\setminus\{j\}$ with $k+3,\ell-1$. The parity condition holds
+since the sum of core size and free level has increased by two.
+The final size $h$ stays fixed. The resulting rows are continuations
+for the constant choice $j$. Attach the layer of Lemma~\ref{lem:layers}.
+Lemma~\ref{lem:propagate} gives both the positivity hypothesis for the
+next level and the required support containments. Induction identifies
+the final choices.
+\end{proof}
+
+\begin{lemma}[Retaining a positive entry]\label{lem:extract}
+Any balanced row positive at a designated index has an elementary row
+supported inside its support and positive at that index.
+\end{lemma}
+\begin{proof}
+Choose an elementary row inside the given support by Lemma~\ref{lem:join}.
+If its designated entry is zero, subtract its largest possible positive
+multiple and normalize the remainder as in that lemma. The designated
+entry stays positive and the support strictly decreases. Iterate.
+\end{proof}
+
+\begin{theorem}[Subset bound]\label{thm:subsetcount}
+For even $s\le n$ and $0\le\ell<s$,
+\[
+ \big|\{p\in\rows:p_\ee=0\}\big|
+ \ \ge\ (s-\ell)^{\binom{n-s}{3(\ell+1)}}.
+\]
+\end{theorem}
+\begin{proof}
+Choose $|R|=s$, $U=[n]\setminus R$, $|C|=s-\ell$ and $k=0$ in
+Lemma~\ref{lem:distinguish}. Every row $P_a$ is one on $R$ and zero
+at the empty set. Normalize its total mass and choose an elementary
+row by Lemma~\ref{lem:extract}, retaining positivity at $R$.
+This is a member of $\rows$ by Theorem~\ref{thm:full}.
+Any shared output row would be positive at $R$ and supported inside
+both input supports, so the assignments agree. Counting the functions
+gives the bound.
+\end{proof}
+
+\begin{corollary}[Doubly exponential size]\label{cor:growth}
+For integers $d\ge1$ and $n\ge7d+2$ any direct halfspace description
+on $\Qn$, or on strictly positive site probability laws, requires
+at least $2^{\binom{6d}{3d}}$ tests.
+\end{corollary}
+\begin{proof}
+In Theorem~\ref{thm:subsetcount} take $\ell=d-1$ and let $s$ be the
+smallest even integer at least $d+1$. Then $s-\ell\ge2$ and $n-s\ge6d$.
+Use Lemma~\ref{lem:expose}. The largest binomial coefficient in row
+$6d$ is at least the mean $2^{6d}/(6d+1)$, since all coefficients
+sum to $2^{6d}$. This gives doubly exponential growth in the leaf count
+by choosing $d=\lfloor(n-2)/7\rfloor$.
+\end{proof}
+
+\section{The exponential rate of the logarithm}
+
+To place the exponent near the middle of the binomial distribution,
+we keep the same core throughout. The construction uses a sequence
+$s=(s_i)_{i\ge0}$ satisfying
+\begin{equation}\label{eq:odd}
+ \sum_{i=0}^t(-1)^i\binom ti s_i=0
+ \qquad(t\text{ odd}).
+\end{equation}
+
+\begin{lemma}[Alternating zeros]\label{lem:scalar}
+There is a nonnegative solution of \eqref{eq:odd} with $s_0=1$ and
+\[
+ s_{4j+1},s_{4j+2}>0,\qquad s_{4j+3}=s_{4j+4}=0
+ \qquad(j\ge0).
+\]
+\end{lemma}
+\begin{proof}
+In formal power series put $\Delta=e^{2x}-1$ and
+$C=(\Delta+2)/(\Delta/x)$. The denominator has constant term two.
+Let $T=C-1=\sum_i t_i x^i$. Differentiating
+$\Delta C=x(\Delta+2)$ gives $xT'+T+T^2=x^2$. Thus $t_0=0$ and
+\[
+ (i+1)t_i=\ind_{i=2}-\sum_{a+b=i}t_a t_b.
+\]
+All odd coefficients vanish. Among positive even indices, those
+congruent to two modulo four have positive coefficients and the
+multiples of four have negative coefficients. Indeed $t_2=1/3$,
+and for even $i>2$ the nonzero products in the sum have the same
+sign by induction, with $t_2t_{i-2}$ among them.
+
+Write $M=-\sum_{j\ge1}t_{4j}x^{4j}$ and $P=1/(1-M)$. The relation
+$P=1+MP$ gives positive coefficients exactly at multiples of four,
+with all others zero. Then
+\[
+ F=(C+x)P=1+(T+M+x)P
+\]
+has the prescribed support and positive entries there. Since $C,P$
+are even and $(C-x)e^{2x}=C+x$, the series $F(-x)e^x$ is even.
+Taking $s_i=i![x^i]F$ gives \eqref{eq:odd} by coefficient extraction.
+\end{proof}
+
+\begin{lemma}[Averages within a set]\label{lem:averages}
+Let $R$ be even. A solution of \eqref{eq:odd} gives a row satisfying
+odd balance by setting $p_X=s_{|X\setminus R|}$ for $R\subseteq X$
+and $p_X=0$ otherwise.
+
+Conversely, fix $T$ disjoint from $R$. If a row $q$ satisfies odd
+balance and vanishes on subsets of $R\cup T$ missing any part of
+$R$, the numbers
+\[
+ w_i=\binom{|T|}i^{-1}\!
+     \sum_{\substack{V\subseteq T\\ |V|=i}}q_{R\cup V}
+ \qquad(0\le i\le |T|)
+\]
+satisfy \eqref{eq:odd} through $|T|$ in place of $s$.
+For odd $|T|$, if $w_i=0$ whenever a sequence $s$ as above has
+$s_i=0$, then $w_i=w_0s_i$ throughout this range.
+\end{lemma}
+\begin{proof}
+On an odd set containing $R$ write the set as $R\cup B$ with
+$B\cap R=\ee$. Only the subsets $R\cup V$ with $V\subseteq B$
+contribute. Grouping by $|V|$ gives \eqref{eq:odd} for $p$.
+On a set missing part of $R$ every entry is zero.
+
+For the converse average the equations at $R\cup B$ over the
+$t$-subsets $B$ of $T$. A fixed $i$-subset of $T$ is counted
+$\binom{|T|-i}{t-i}$ times. After division by $\binom{|T|}t$ this
+gives the coefficient $(-1)^i\binom ti$ on $w_i$.
+For uniqueness, the first equation fixes $w_1=w_0$. In each
+subsequent odd equation at $t$, one of $w_{t-1},w_t$ is prescribed
+to be zero and the other has a nonzero coefficient.
+Induction gives the stated multiple.
+\end{proof}
+
+Let $R$ be nonempty and even, $U=[n]\setminus R$ and $k=4j+2$.
+Use $s$ as in Lemma~\ref{lem:scalar}, and let $p$ denote its row
+on supersets of $R$. Assign $a(T)\in R$ to each $(k+1)$-subset
+$T$ of $U$, writing $R_T=R\setminus\{a(T)\}$. With $L_i$ as in
+the preceding section, put
+\[
+ A_a(X)=\sum_{\substack{T\subseteq U\\|T|=k+1}}
+ \ind_{R_T\cup T\subseteq X}.
+\]
+
+\begin{lemma}[A marked level]\label{lem:mark}
+The row
+\[
+ P_a=p-s_k L_k+s_k\binom{k+2}{k}L_{k+2}+(k+1)s_k A_a
+\]
+is a parity row with $P_a(R)=1$. On sets containing $R$ it vanishes
+at free sizes $k,k+1$.
+\end{lemma}
+\begin{proof}
+The first term satisfies odd balance by Lemma~\ref{lem:averages}.
+The remaining terms are combinations of even monomials by
+Lemma~\ref{lem:layers}, so Lemma~\ref{lem:inversion} gives their
+odd equations. For $R\not\subseteq X$ only the last term contributes.
+For $R\subseteq X$ write $t=|X\cap U|$. At $t<k$ the value is $s_t$.
+At $t=k$ the first two terms cancel. At $t=k+1$ one has
+$s_{k+1}=0$ and $A_a(X)=1$, so the last term cancels the second.
+For $t\ge k+2$ use
+$\binom t{k+2}\binom{k+2}k=\binom tk\binom{t-k}2\ge\binom tk$.
+\end{proof}
+
+\begin{lemma}[Recovery of the marks]\label{lem:markedforce}
+If a parity row $q$ has $q_R>0$ and support contained in the
+supports of $P_a,P_b$, then the assignments agree.
+\end{lemma}
+\begin{proof}
+Suppose $a(T)\ne b(T)$ for a $(k+1)$-set $T$. Among subsets of
+$R\cup T$ missing part of $R$, only $R_T\cup T$ can have positive
+weight in $P_a$, by the terminal monomial construction in
+Lemma~\ref{lem:layers}. For $P_b$ the corresponding set differs.
+Hence $q$ vanishes on every such subset. The means in
+Lemma~\ref{lem:averages} satisfy all prescribed zeros, because
+below size $k$ on supersets of $R$ the values in $P_a$ are $s_i$,
+and the next two levels vanish by Lemma~\ref{lem:mark}.
+This forces $w_k=w_0s_k=q_R s_k>0$, contradicting $w_k=0$.
+\end{proof}
+
+\begin{theorem}[Fixed core bound]\label{thm:marked}
+For any even $b$ with $0<b\le n$ and every integer $j\ge0$,
+\[
+ \big|\{p\in\rows:p_\ee=0\}\big|
+ \ \ge\ b^{\binom{n-b}{4j+3}} .
+\]
+\end{theorem}
+\begin{proof}
+Take $|R|=b$ and the sequence of Lemma~\ref{lem:scalar}.
+Normalize each $P_a$ and extract an elementary row positive
+at $R$ by Lemma~\ref{lem:extract}. It belongs to $\rows$ by
+Theorem~\ref{thm:full} and vanishes at $\ee$.
+By Lemma~\ref{lem:markedforce} these rows are distinct for the
+different functions from the $(4j+3)$-subsets of $U$ to $R$.
+\end{proof}
+
+\begin{corollary}[Central bound]\label{cor:central}
+Let $d$ be a positive integer with $8d\le n$. Every direct affine
+description on $\Qn$, and even one required to work only on strictly
+positive symmetric probability laws, must use at least
+\[
+ 2^{\binom{8d-2}{4d-1}} \qquad\text{tests},\qquad
+ \binom{8d-2}{4d-1}\ge \frac{2^{8d-2}}{8d-1}.
+\]
+\end{corollary}
+\begin{proof}
+Take $b=2$ and $j=d-1$ in Theorem~\ref{thm:marked}, use $n-2\ge8d-2$
+and apply Lemma~\ref{lem:expose}. The central binomial coefficient is
+at least the average in its row.
+\end{proof}
+
+For example, at $n=16$ the lower bound is $2^{3432}$.
+Taking $d=\lfloor n/8\rfloor$ gives
+$\log_2|\rows|\ge 2^{n-9}/(n-1)$ for $n\ge8$.
+Together with the support upper bound in Theorem~\ref{thm:size}
+this gives
+\[
+             \lim_{n\to\infty}\frac{\log_2\log_2|\rows|}{n}=1 .
+\]
+The same limit holds for the minimum list sizes on positive laws.
+
+\section{The averaged pair and fourth moments}
+
+For $n\ge4$, put
+\[
+ a_k=k(k-1),\qquad s_k=(k-2)(k-3),\qquad b_k=a_ks_k .
+\]
+Write $x,y$ for the averages of $q_A$ over pairs and quadruples respectively. In ordered counts the coordinates are
+\[
+        X=a_nx=2\sum_{|A|=2}q_A,\qquad
+        Y=b_ny=24\sum_{|A|=4}q_A .
+\]
+Set $C_n=\conv\{(a_k,b_k):0\le k\le n\}$ and let
+$A_m=2(m-1)(m-2)$, $B_m=m(m-1)(m-2)(m+1)$.
+
+\begin{theorem}[Projection and reconstruction]\label{thm:polygon}
+The projection of $\Pstar$ onto $(X,Y)$ is $C_n$. Its halfspace description is
+\[
+  0\le X\le a_n,\qquad 0\le Y\le s_nX,\qquad
+  Y\ge A_mX-B_m\quad(3\le m<n).
+\]
+Every point passing these tests has a certificate with weights on $0,m,m+1$ for some $3\le m<n$. Every such convex certificate realizes a point of $C_n$.
+\end{theorem}
+\begin{proof}
+A $k$-element active set contains $\binom{k}{2}$ pairs and $\binom{k}{4}$ quadruples. Thus an endpoint projects to $(a_k,b_k)$. Conversely choose any $k$-element set for each cardinality required by a mixture and combine repeated weights.
+
+The bounds on $X,Y$ hold at every cardinality by $b_k=a_ks_k$ and monotonicity of $s_k$ for $k\ge3$, checking $k\le2$ directly. Each lower bound follows from
+\[
+ b_k-A_ma_k+B_m=(k-m)(k-m-1)
+      \bigl(k^2+(2m-5)k+(m-1)(m-2)\bigr).
+\]
+This is nonnegative for integers $k\ge0$ and $m\ge3$. Average to obtain necessity.
+
+If $X=0$ then $Y=0$ and the weight on zero suffices. Otherwise the intervals $[s_m,s_{m+1}]$ cover $[0,s_n]$. Choose one containing $Y/X$, put $D=s_{m+1}-s_m=2(m-2)$ and take
+\[
+ u=\frac{s_{m+1}X-Y}{a_mD},\qquad
+ v=\frac{Y-s_mX}{a_{m+1}D}.
+\]
+Both are nonnegative. Substitution gives
+\[
+ u+v=\frac{A_mX-Y}{B_m}\le1,\quad
+ ua_m+va_{m+1}=X,\quad ub_m+vb_{m+1}=Y.
+\]
+The weights $1-u-v,u,v$ give the claimed certificate and the definition of $C_n$ gives its realization.
+\end{proof}
+
+\begin{corollary}[Small projections]\label{cor:small}
+At four leaves the normalized projection is given by $0\le x\le1$, $0\le y\le x$, $y\ge2x-1$. At five leaves impose in addition $y\ge\frac23x-\frac15$.
+\end{corollary}
+\begin{proof}
+Substitute $(X,Y)=(12x,24y)$ and $(20x,120y)$ respectively in Theorem~\ref{thm:polygon} and divide by the positive factors.
+\end{proof}
+
+The projection can be tested with $O(n)$ rational arithmetic operations by scanning the inequalities and the slope intervals. This gives a fast test when only the averages are of interest.
+
+\begin{proposition}[Separation with deterministic errors]\label{prop:robust}
+For $n\ge4$, suppose $|X'-X|\le e_X$, $|Y'-Y|\le e_Y$ and
+$4e_X+e_Y<4X-Y-24$. Then $(X',Y')\notin C_n$.
+\end{proposition}
+\begin{proof}
+At every integer $k\ge0$ one has
+$b_k-4a_k+24=(k-3)(k-4)(k^2+k+2)\ge0$. Convex mixtures inherit this inequality, whereas the error bounds imply $4X'-Y'-24>0$.
+\end{proof}
+
+\section{Positive laws invisible to every proper marginal}
+
+Write $f_x^{(n)}$ for the profile with empty coordinate one, every pair coordinate $x$, and all other coordinates zero.
+
+\begin{theorem}[Flat profiles]\label{thm:flat}
+For $n\ge4$ one has $f_x^{(n)}\in\Pstar$ exactly when $0\le x$ and $a_n x\le6$. For $n\ge3$ these bounds suffice via a uniformly selected active triple with total weight $a_nx/6$, putting the remaining weight on $E_\ee$.
+\end{theorem}
+\begin{proof}
+The projection is $(a_nx,0)$. The nonnegativity and $m=3$ tests of Theorem~\ref{thm:polygon} force the asserted bounds. Conversely a uniform triple contains a given pair with probability $(n-2)/\binom n3=6/a_n$. No triple contains a quadruple, and odd coordinates vanish. The proposed mixture therefore gives the full profile.
+\end{proof}
+
+\begin{lemma}[A density on sign patterns]\label{lem:density}
+The table
+\[
+  P_{n,x}(z)=2^{-n}\left(1+x\sum_{i<j}z_i z_j\right)
+           =2^{-n}\left(1-\frac{nx}2+\frac{x}2\left(\sum_i z_i\right)^2\right)
+\]
+has transform $f_x^{(n)}$ and total mass one.
+\end{lemma}
+\begin{proof}
+Expanding the square gives $n$ diagonal contributions and twice the sum over pairs. The first expression is a linear combination of Walsh characters, so Lemma~\ref{lem:walsh} gives the stated transform, including the empty coordinate.
+\end{proof}
+
+\begin{proposition}[Quintet]\label{prop:five}
+With $x=2/5$, the strictly positive law $P_{5,x}$ has masses $25/160$, $9/160$, $1/160$ according as the number of negative signs lies in $\{0,5\}$, $\{1,4\}$, $\{2,3\}$. The Fourier coordinates are $f_x^{(5)}$. The quartet restriction belongs to $\mathcal P_4$ and the full profile lies outside $\mathcal P_5$.
+\end{proposition}
+\begin{proof}
+For $h$ negative signs the mass formula is $(5-2h)^2/160$. The total is $(2\cdot25+10\cdot9+20)/160=1$. By sign reversal the odd moments vanish. For a fixed pair the unscaled sum is $2\cdot25+2(3-2)\cdot9+2(1+3-6)=64$ and for a fixed quartet it is $2\cdot25+2(1-4)\cdot9+2(6-4)=0$. These counts group each pattern with its negative. The rational table thus has the transform in Lemma~\ref{lem:density}, so by Lemma~\ref{lem:walsh} it equals $P_{5,x}$ and its restrictions have the corresponding flat profiles. Apply Theorem~\ref{thm:flat}, since $12x\le6<20x$.
+\end{proof}
+
+\begin{theorem}[Proper marginals]\label{thm:hidden}
+For every $n\ge5$, take
+\[
+ x_n=\begin{cases}2/5& n=5,\\ 6/((n-1)(n-2))&n\ge6.\end{cases}
+\]
+The law $P_{n,x_n}$ is strictly positive and lies outside the closed CFN star model. Its marginal along every injection $[k]\hookrightarrow[n]$ with $k<n$ belongs to the corresponding closed star model.
+\end{theorem}
+\begin{proof}
+Proposition~\ref{prop:five} gives positivity and full exclusion at $n=5$. At $n\ge6$ we have $(n-1)(n-2)-3n=n^2-6n+2>0$, so the constant $1-nx_n/2$ in the spin-square expression of Lemma~\ref{lem:density} is positive and the remaining term is nonnegative. That lemma gives mass one and the full profile. For $n\ge6$ one has $a_n x_n=6n/(n-2)>6$, violating the projected inequality $Y\ge4X-24$ of Theorem~\ref{thm:polygon}.
+
+By Lemma~\ref{lem:walsh} each marginal has transform $f_{x_n}^{(k)}$. For $3\le k<n$ one has $k(k-1)x_n\le6$ by the choice of $x_n$. Use the triple construction of Theorem~\ref{thm:flat}. For $k\le2$ put weight $x_n$ on the fully active endpoint and $1-x_n$ on the empty one. Proposition~\ref{prop:model} transfers all these profile statements to the site tables.
+\end{proof}
+
+Thus tests requiring star membership of bounded-size marginals cannot suffice at all orders. A global inequality involving only the pair and fourth averages already rejects this family.
+
+\begin{thebibliography}{9}
+\bibitem{blps2015}
+J. Balogh, H. Liu, \v{S}. Pet\v{r}\'i\v{c}kov\'a and M. Sharifzadeh.
+The typical structure of maximal triangle-free graphs.
+\emph{Forum of Mathematics, Sigma} \textbf{3} (2015), e20.
+\href{https://doi.org/10.1017/fms.2015.22}{doi:10.1017/fms.2015.22}.
+
+\bibitem{burton2010}
+B. A. Burton.
+Optimizing the double description method for normal surface enumeration.
+\emph{Mathematics of Computation} \textbf{79} (2010), 453--484.
+\href{https://doi.org/10.1090/S0025-5718-09-02282-0}{doi:10.1090/S0025-5718-09-02282-0}.
+
+\bibitem{mms2008}
+F. A. Matsen, E. Mossel and M. Steel.
+Mixed-up Trees: the Structure of Phylogenetic Mixtures.
+\emph{Bulletin of Mathematical Biology} \textbf{70} (2008), 1115--1139.
+\href{https://doi.org/10.1007/s11538-007-9293-y}{doi:10.1007/s11538-007-9293-y}.
+\end{thebibliography}
+\end{document}

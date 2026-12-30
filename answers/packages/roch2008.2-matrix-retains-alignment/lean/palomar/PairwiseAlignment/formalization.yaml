@@ -1,0 +1,67 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "When joint pairwise counts retain a phylogenetic alignment"
+  description: "A logarithmic lower bound and a recovery algorithm for aligned pairwise state counts."
+  authors: ["Formal Phylogenetics research draft"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["The-Anh Vu-Le"]
+classification:
+  arxiv: ["q-bio.PE", "math.ST"]
+  msc2020: ["92D15", "62F12", "68Q25"]
+sources:
+  - title: "When joint pairwise counts retain the entire phylogenetic alignment"
+    authors: ["Formal Phylogenetics research draft"]
+    type: original-proof
+    location: "../../../docs/paper.pdf"
+    relationship: other
+    note: "The manuscript and implementation are bundled."
+  - title: "Sequence-Length Requirement of Distance-Based Phylogeny Reconstruction"
+    authors: ["Sébastien Roch"]
+    type: article
+    id: "doi:10.1109/FOCS.2008.77"
+    location: "FOCS, 729–738 (2008)"
+    relationship: background
+    note: "Definition 7 specifies joint empirical state tables and p. 731 asks about lower bounds."
+    author_endorsement: not-contacted
+status:
+  scope: "Five draft statements with unfinished proof bodies. Lean and Comparator runs were deferred."
+  sorry_count: 5
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6.2"]
+      framework: "OpenAI Codex"
+      tool_setup: "Derived nonidentically biased cube rigidity, the decoding algorithm and risk comparison under The-Anh Vu-Le's direction."
+fidelity:
+  divergences: "Lean models the conditional independent terminal emission tables directly. The paper uses conditioning on the internal tree states, applies the bound to site permutation orbits, and supplies the minimax risk comparison."
+review:
+  status: self-assessed
+  reviewers: ["OpenAI Codex"]
+  notes: "The exact decoder was replayed on 64 heterogeneous examples, including finite alphabets above binary."
+alignment:
+  namespace: "PairwiseAlignmentChallenge"
+  statements:
+    - source: "Lemma 1, high-probability cube-column rigidity"
+      lean: "PairwiseAlignmentChallenge.random_span_rigidity"
+      module: "PairwiseAlignment.Solution"
+      status: draft
+    - source: "Theorem 2 proof, exact pair-table identification"
+      lean: "PairwiseAlignmentChallenge.pair_tables_identify"
+      module: "PairwiseAlignment.Solution"
+      status: draft
+    - source: "Section 2, Hamming sign orbit identification"
+      lean: "PairwiseAlignmentChallenge.hamming_identifies_sign_orbit"
+      module: "PairwiseAlignment.Solution"
+      status: draft
+    - source: "Theorem 2, uniform decoding error"
+      lean: "PairwiseAlignmentChallenge.decoder_probability"
+      module: "PairwiseAlignment.Solution"
+      status: draft
+    - source: "Section 3, finite counting lower bound"
+      lean: "PairwiseAlignmentChallenge.counting_lower_bound"
+      module: "PairwiseAlignment.Solution"
+      status: draft
+acknowledgements: "Sébastien Roch, Lean and Mathlib."

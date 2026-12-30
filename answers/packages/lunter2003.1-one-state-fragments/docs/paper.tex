@@ -1,0 +1,100 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\title{A signed one-state recursion for whole-fragment indels on trees}
+\author{OpenAI Codex\\Research direction by The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+
+\section{The recursion to be extended}
+Lunter, Mikl\'os, Song and Hein \cite[\S9, p.~883]{lunter} ask for the whole-subsequence analog of their TKF91 likelihood algorithm, pointing to Thorne, Kishino and Felsenstein \cite{thorne}. Their one-state algorithm stores one scalar likelihood per tuple of observed prefixes and cancels impossible TKF91 transitions with signed coefficients. They distinguish it from a multistate forward algorithm and from Viterbi reconstruction. A later chapter describes a tree HMM for fixed fragments, but states that the signed one-state reduction appeared specific to TKF91 \cite[\S\S1.4.1--1.4.2]{chapter}. We give a signed scalar recursion on \emph{raw residue} prefixes, including unobserved boundaries. The method retains fixed fragments along every surviving lineage. It permits arbitrary positive fragment length distributions and finite inherited classes.
+
+Previous catalogue results \cite{prior,local} give nonnegative tree-HMM likelihoods for inherited-rate fragments, including a local geometric-state expansion. Those constructions sum over hidden states. Fleissner, Metzler and von Haeseler \cite[Figs.~2--3]{fleissner} describe both fixed and variable fragmentation and use augmented HMM sampling for alignment and phylogeny. The overlapping contiguous deletion model of Mikl\'os, Lunter and Holmes \cite{long} has different event interactions. The question here is the signed likelihood recursion, with improved accuracy as motivation.
+
+\section{Marked links and their residue emissions}
+
+On a fixed rooted binary tree, take the TKF91 process with birth rate \(0<\lambda<\mu\) and its usual immortal link, acting on tokens. A birth draws an independent class \(c\) with probability \(w_c\), a positive token length \(d\) with mass \(h_c(d)\), and \(d\) independent letters from an equilibrium distribution \(\pi_c\). A finite number of classes is used. Each class may have its own residue substitution generator \(Q_c\) stationary for \(\pi_c\). The rates of birth and death are independent of marks. The length and the class survive unchanged along a homologous token, and substitutions within it act independently over its letters. Start from the stationary marked word of tokens whose count is geometric on the nonnegative integers with continuation \(\kappa=\lambda/\mu\) and whose marks are independent with the birth distribution. This is stationary by per-slot birth-death balance and equilibrium substitution. Each finite edge sees finitely many births and deaths by ordinary TKF91 nonexplosion. All lengths are finite almost surely, so along such an edge finitely many letters participate in substitutions. Geometric single-class lengths give fixed-fragment TKF92. The observer sees only the concatenation of tokens at each leaf.
+
+Let the observed words have lengths \(L_1,\ldots,L_k\). Write \(K=(K_i)\) for a tuple of residue-prefix lengths and \(P(K)\) for the probability that the observed concatenations are exactly these prefixes. For a nonempty leaf set \(S\), define \(g_{S,c}(a_i:i\in S)\) by ordinary stationary pruning on the subtree joining \(S\) with matrices \(\exp(tQ_c)\) on paths of length \(t\). A token born above that subtree still has the equilibrium row at the subtree root. Whenever a shared token survives to the leaves in \(S\), the entire path from their common ancestor to each of them carries the same token. Thus its word emission, when it consumes the last \(d\) residues of the current prefix at each of those leaves, is
+\begin{equation}
+  W_S(K,d)=\sum_c w_c h_c(d)
+       \prod_{j=1}^d g_{S,c}\bigl(Y_i[K_i-d+j]:i\in S\bigr).
+  \label{eq:ws}
+\end{equation}
+The product uses one shared class for the whole fragment. It disappears on a token that is invisible at all tips, whose marks integrate to one.
+
+\section{Structural coefficients and the scalar recursion}
+
+Use \(B_n,H_n,N_n,E_n\) from the original TKF91 branch coefficients \cite[Table 1]{lunter}: \(B_n\) continues a run of fresh tokens, \(H_n\) starts a nonempty output with the surviving homologous token, \(N_n\) starts a nonempty output with a new nonhomologous token, and \(E_n\) is the probability of empty output from a mortal token. For the root set \(B_r=\kappa\). The stationary joint prefactor is \(I=\prod_n(1-B_n)>0\).
+
+Use the node labelings of \cite[\S8]{lunter}, with symbols \(0,B,H,N\) and the residue label initially suppressed. At the root the allowed labels \(0,B\) have weights \(1,-B_r\). At a nonroot node \(n\) the structural factors are
+\[
+\begin{array}{c|rrrr}
+ &0 & B & H & N\\ \hline
+\text{parent }0 & 1 & -B_n & 0 & 0\\
+\text{parent live} & E_n &-E_nB_n & H_n &N_n .
+\end{array}
+\]
+Here the rows are indexed by whether the parent has any live label. A live node labeled \(H\) shares the parent's token. A label \(B\) or \(N\) starts an independent token with the birth law. Among the live tips, connect leaves that carry the same token by the surviving \(H\) edges. This gives a partition \(\mathcal P\) of a subset of leaves. Let \(A_{\mathcal P}\) be the sum of the products of the structural factors over all labelings of that partition. The empty partition includes the all-zero labeling. Every \(A_{\mathcal P}\) depends only on the tree and link rates, and can be obtained by a finite enumeration once.
+
+\begin{theorem}[One-state fragment likelihood]\label{thm:main}
+The exact likelihood of the unsegmented residue words is given by
+\begin{align}
+ A_{\varnothing}P(K)
+  &= I\,\mathbf{1}_{K=0}
+       \nonumber \\[-0.5ex]\quad &\quad -\sum_{\mathcal P\ne\varnothing} A_{\mathcal P}
+          \sum_{\substack{1\le d_S\le\min_{i\in S}K_i\\ S\in\mathcal P}}
+          \biggl[ P\!\left(K-\sum_{S\in\mathcal P}d_S\mathbf{1}_S\right)
+             \prod_{S\in\mathcal P}W_S(K,d_S)\biggr],\label{eq:one}
+\end{align}
+where \(A_{\varnothing}>0\), and an infeasible inner sum is zero. It stores one likelihood value per tuple of residue prefixes. A fixed upper bound on usable fragment lengths preserves the exponent of the original prefix lattice bound. With every \(h_c\) concentrated at length one and a single class, the recursion reduces to Lunter et al.'s Theorem 1.
+\end{theorem}
+\begin{proof}
+Put \(M=\max_i L_i\). Combine every token longer than \(M\) into one symbol, with birth mass equal to one minus the total mass of the shorter tokens. A survival keeps that symbol. This is an exact coarsening for these observations since long tokens remain long, cannot be emitted at any observed leaf, and do not alter the birth and death dynamics. The token alphabet is now finite. The combinatorial nested-event identity of \cite[\S7.2, Lemma 1, and Appendix A]{lunter} applies over this alphabet. The proof uses only the birth, homologous, new and extinct labels and products of their weights. Emission marks affect only the allowed symbol at each tip and the event's weight. In particular, Theorem 1 uses the same signed product factors of \S8 with token birth probabilities and token substitution matrices replacing nucleotide probabilities. The token process admits exactly these factors. Within a surviving token the transition is length- and class-preserving and uses the residue kernels independently. The replacement therefore requires no new independence between branches of the original tree.
+
+For clarity, take the original token likelihood identity in the rearranged form
+\[
+  P_{\mathrm{tok}} * \Phi = I\,\delta_0 .
+\]
+Here \(\Phi\) assigns signed weights to simultaneous terminal emissions from the nested sets, including the empty set. Its coefficientwise formula is the signed labeling of \S8. Convolution concatenates emissions independently in each leaf word. The literal concatenation map from token tuples to tuples of residue words preserves these products. When projecting to a fixed raw prefix only finitely many visible token segmentations contribute, because every token is nonempty. The long-token symbol may be projected to an invalid word marker, which can never appear in a factor contributing to an observed prefix. The coefficient of the empty emission is unchanged. Silent internal labels have already been summed by the nested-set identity. Factoring the birth and substitution marks on each connected group in a labeling gives \eqref{eq:ws}, with independent groups and no observed mark factors for silent groups. Grouping by \(\mathcal P\) gives \eqref{eq:one}.
+
+The empty coefficient satisfies \(A_{\varnothing}P(0)=I\). The all-empty observation has positive mass, for example the stationary root has no tokens and no edge produces any new tokens. Thus \(A_{\varnothing}>0\). Every nonempty partition term strictly reduces at least one component of \(K\), so the equation uniquely determines the table. At length one, the inner sum just makes the original binary advances. In the single-class case the coefficients for each advance are exactly the signed nucleotide coefficients of the original theorem.
+\end{proof}
+
+For the complexity claim, let \(N=\prod_i(L_i+1)\) and \(D\) bound the fragment lengths that can contribute an observed token. For arbitrary length laws one can always use \(D=M\). Precompute the letter probabilities for all subsets \(S\) and their tip tuples by pruning. For each observed prefix grid projected onto \(S\), build the diagonal caches in order of the summed coordinates. To evaluate the length-\(d\) product in \eqref{eq:ws}, use diagonal prefix products of the nonzero letter probabilities, together with prefix counts of zeros. A segment has zero weight if it crosses a zero, otherwise its product is a ratio of prefix products. With \(C\) classes the evaluations of \(W_S\) take \(O(C)\) operations per candidate segment. These data depend solely on the observations and parameters. Once precomputed, the likelihood recurrence takes
+\[
+ O\!\left(k C N\sum_{\mathcal P\ne\varnothing : A_{\mathcal P}\ne0}
+                         D^{|\mathcal P|}\right)
+\]
+arithmetic operations, in addition to the length-independent structural enumeration over the fixed tree. This bound follows by choosing one length per block and reading the predecessor and its emission factors. A fixed \(D\) gives \(O(N)\) for fixed tree and classes. For an unbounded length law the formula is still exact. For a fixed partition the vector of block lengths injects into the vector of length advances, so a second bound is \(O(N^2)\) for a fixed tree and class count. Long jumps can take more time than a multistate single-letter HMM. The signed sum may be numerically ill-conditioned in floating point. We make no general speedup, stability or accuracy claim on biological sequences.
+
+\begin{proposition}[Unit-step obstruction on the pair axis]\label{prop:axis}
+For homogeneous geometric fragmentation of continuation \(0<\rho<1\) and a positive branch time, a scalar recurrence that advances by at most one residue per tip and uses coefficients depending only on the advanced letters and fixed model parameters cannot give the exact raw likelihood for every pair prefix.
+\end{proposition}
+\begin{proof}
+Consider a stationary positive-time branch with its two endpoints observed, and let the ancestor word be \(a^m\), where \(\pi(a)>0\), and the empty observed descendant. An ancestor with \(n\) tokens gives no ordinary descendant tokens with probability \(E^n\). The immortal link emits nothing with probability \(1-B\). Put \(\eta=\kappa E>0\). The length generating function on this pair axis, after factoring the constant \((1-\kappa)(1-B)\) and the letter probability \(\pi(a)^m\) from each coefficient, is
+\[
+  \sum_{n\ge0}\eta^n\left(\frac{(1-\rho)s}{1-\rho s}\right)^n
+     =\frac{1-\rho s}{1-[\rho+\eta(1-\rho)]s}.
+\]
+Hence \(P(1,0)/P(0,0)=\eta(1-\rho)\pi(a)\), whereas
+\(P(m,0)/P(m-1,0)=[\rho+\eta(1-\rho)]\pi(a)\) for every \(m\ge2\). On this axis only the first coordinate can advance. A fixed unit-step coefficient for the same letter \(a\) would force both ratios to agree.
+\end{proof}
+
+The branch-pair example embeds in a two-tip tree by a zero-length edge to the observed ancestor. The pruning coefficients also extend to zero-length edges by the identity kernel. This obstruction concerns the original fixed stencil with letter-only coefficients. It leaves open position-dependent coefficient schemes and efficient auxiliary-state computations.
+
+\section{Reference checks}
+The rational implementation groups signed labelings once, then uses one likelihood per raw prefix and data-only diagonal products. Its comparison implementation evaluates the stationary ancestor-fragment count sum on a star directly from the positive offspring laws of Table 1 in \cite{lunter}, including the ordinary fragment's probability of leaving no visible descendants. They agree on 303 raw outputs on a two-tip tree or binary refinement of a three-tip star, using unit, geometric and class-dependent lengths. One fixture puts every fragment length beyond the observed lengths. Three positive-internal-edge checks bracket the two-tip marginal as a third leaf's short words are summed, using a stationary length-tail bound for the omitted terms. The pair-axis ratios in Proposition~\ref{prop:axis} also agree in exact arithmetic.
+
+\begin{thebibliography}{9}
+\bibitem{lunter} G. A. Lunter, I. Mikl\'os, Y. S. Song and J. Hein. An efficient algorithm for statistical multiple alignment on arbitrary phylogenetic trees. \emph{J. Comput. Biol.} 10 (2003), 869--889. \href{https://doi.org/10.1089/106652703322756122}{DOI}.
+\bibitem{thorne} J. L. Thorne, H. Kishino and J. Felsenstein. Inching toward reality: an improved likelihood model of sequence evolution. \emph{J. Mol. Evol.} 34 (1992), 3--16. \href{https://doi.org/10.1007/BF00163848}{DOI}.
+\bibitem{chapter} G. Lunter, A. J. Drummond, I. Mikl\'os and J. Hein. Statistical alignment: recent progress, new applications, and challenges. \emph{Statistical Methods in Molecular Evolution}, 375--405, 2005. \href{https://doi.org/10.1007/0-387-27733-1_14}{DOI}.
+\bibitem{fleissner} R. Fleissner, D. Metzler and A. von Haeseler. Simultaneous statistical multiple alignment and phylogeny reconstruction. \emph{Syst. Biol.} 54 (2005), 548--561. \href{https://pubmed.ncbi.nlm.nih.gov/16085574/}{Paper record}.
+\bibitem{long} I. Mikl\'os, G. A. Lunter and I. Holmes. A long indel model for evolutionary sequence alignment. \emph{Mol. Biol. Evol.} 21 (2004), 529--540. \href{https://doi.org/10.1093/molbev/msh043}{DOI}.
+\bibitem{prior} Formal Phylogenetics project. Joint likelihood and site-rate evidence on a fragment tree. \href{https://github.com/vltanh/phylogenetics-open-questions/blob/f1297b3bfc2cedddc8c07ef49c1a7b83b43e6ff7/answers/packages/thorne1992.4-fragment-rates/README.md}{Pinned catalogue draft}.
+\bibitem{local} Formal Phylogenetics project. Local alignment with inherited rates and affine gaps in the links model. \href{https://github.com/vltanh/phylogenetics-open-questions/blob/d420a6d30453a05a026757a3dc2f8b9862b5d906/answers/packages/holmes2001.4-local-typed-fragment-links/README.md}{Pinned catalogue draft}.
+\end{thebibliography}
+\end{document}

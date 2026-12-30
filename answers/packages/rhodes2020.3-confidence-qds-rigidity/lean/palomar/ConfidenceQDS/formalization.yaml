@@ -1,0 +1,338 @@
+version: v0.4
+project:
+  name: Confidence weighting for the quartet distance supertree
+  description: Choose quartet calls by minimum weighted disagreement with their five-leaf extensions
+    and use the decoded table in QDS. An exact partition threshold gives local recovery, and a strict
+    score gap certifies unique maximum weighted agreement. Direct multiplication can force a wrong
+    merge on perfect data.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - math.CO
+  - q-bio.PE
+  msc2020:
+  - 05C05
+  - 92D15
+sources:
+- title: Confidence weighting for the quartet distance supertree
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.tex
+  relationship: other
+  note: Gives the weighted local rule, recovery and optimality tests, sharp examples, rigidity and
+    a forced neighbor-joining error.
+- title: Topological metrizations of trees, and new quartet methods of tree inference
+  authors:
+  - John A. Rhodes
+  id: doi:10.1109/TCBB.2019.2917204
+  type: article
+  location: IEEE/ACM Transactions on Computational Biology and Bioinformatics 17 (2020), pp. 2107–2118
+  relationship: background
+  note: Remark 14 asks about confidence weights in QDS. Theorem 2 supplies the tree metrization.
+  author_endorsement: not-contacted
+- title: Inferring metric trees from weighted quartets via an intertaxon distance
+  authors:
+  - Samaneh Yourdkhani
+  - John A. Rhodes
+  id: doi:10.1007/s11538-020-00773-4
+  type: article
+  location: Bulletin of Mathematical Biology 82 (2020), article 97
+  relationship: background
+  note: Treats internal branch lengths as quartet weights.
+  author_endorsement: not-contacted
+- title: 'The neighbor-joining method: a new method for reconstructing phylogenetic trees'
+  authors:
+  - Naruya Saitou
+  - Masatoshi Nei
+  id: doi:10.1093/oxfordjournals.molbev.a040454
+  type: article
+  location: Molecular Biology and Evolution 4 (1987), pp. 406–425
+  relationship: background
+  note: Defines neighbor joining and its criterion for the first merge.
+  author_endorsement: not-contacted
+- title: 'Quartet cleaning: improved algorithms and simulations'
+  authors:
+  - V. Berry
+  - T. Jiang
+  - P. Kearney
+  - M. Li
+  - T. Wareham
+  id: doi:10.1007/3-540-48481-7_28
+  type: article
+  location: European Symposium on Algorithms (1999), pp. 313–324
+  relationship: background
+  note: Supplies the classical unweighted global edge cleaning bound.
+  author_endorsement: not-contacted
+- title: The performance of neighbor-joining methods of phylogenetic reconstruction
+  authors:
+  - K. Atteson
+  id: doi:10.1007/PL00008277
+  type: article
+  location: Algorithmica 25 (1999), pp. 251–278
+  relationship: background
+  note: Justifies exact topology recovery by neighbor joining on positive tree metrics.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: Claimed for binary tree quartet calls with arbitrary nonnegative confidence. The local rule
+    recovers the exact QDS matrix when the local cost falls below the partition threshold, in particular
+    on correct calls of positive confidence. A local score certificate implies unique maximum weighted
+    agreement among binary tree tables.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  question_status: Claimed
+  result_status: Claimed
+  compiled: true
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+automation:
+  methods:
+  - method: agent
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lean and Mathlib, declaration axiom audit, Comparator and independent tests.
+    prompting_notes: Check the confidence weighting question and the original rigidity and neighbor-joining
+      results. Verify the recovery threshold and compare the local decoder against explicit binary
+      trees.
+  notes: Challenge states the definitions directly. Solution imports the proof library.
+fidelity:
+  divergences: Lean uses cherry pairs, matching tables and injective neighborhood indices for local
+    recovery, and rank orders for the sharpness and rigidity examples. It proves the first-step criterion
+    for the specified neighbor-joining input. Graph representations, running time, the published
+    QDS metrization and reconstruction from an additive matrix are on paper. The executable is separate.
+review:
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: The declaration audit and Comparator check the Lean proofs with the Lean kernel, verified
+    Con-Ron and NanoDa. Exact checks on unrooted binary trees exercise confidence weighting, compatibility,
+    error correction and direct weighting failures.
+alignment:
+  namespace: ConfidenceQDSChallenge
+  statements:
+  - source: lem:placements
+    lean: ConfidenceQDSChallenge.five_leaf_coverage
+    module: ConfidenceQDS.Solution
+    status: kernel-verified
+  - source: lem:placements
+    lean: ConfidenceQDSChallenge.five_leaf_realization
+    module: ConfidenceQDS.Solution
+    status: kernel-verified
+  - source: lem:placements
+    lean: ConfidenceQDSChallenge.target_after_deletion
+    module: ConfidenceQDS.Solution
+    status: kernel-verified
+  - source: lem:placements
+    lean: ConfidenceQDSChallenge.partner_after_deletion
+    module: ConfidenceQDS.Solution
+    status: kernel-verified
+  - source: lem:placements
+    lean: ConfidenceQDSChallenge.partner_distinct
+    module: ConfidenceQDS.Solution
+    status: kernel-verified
+  - source: lem:placements
+    lean: ConfidenceQDSChallenge.neighborhood_from_cherries
+    module: ConfidenceQDS.Solution
+    status: kernel-verified
+  - source: lem:score
+    lean: ConfidenceQDSChallenge.loss_by_slot
+    module: ConfidenceQDS.Solution
+    status: kernel-verified
+  - source: lem:score
+    lean: ConfidenceQDSChallenge.score_le_loss
+    module: ConfidenceQDS.Solution
+    status: kernel-verified
+  - source: lem:score
+    lean: ConfidenceQDSChallenge.score_attained
+    module: ConfidenceQDS.Solution
+    status: kernel-verified
+  - source: lem:score
+    lean: ConfidenceQDSChallenge.minimum_exists
+    module: ConfidenceQDS.Solution
+    status: kernel-verified
+  - source: lem:group
+    lean: ConfidenceQDSChallenge.placement_difference
+    module: ConfidenceQDS.Solution
+    status: kernel-verified
+  - source: lem:group
+    lean: ConfidenceQDSChallenge.single_difference
+    module: ConfidenceQDS.Solution
+    status: kernel-verified
+  - source: lem:group
+    lean: ConfidenceQDSChallenge.floor_attained
+    module: ConfidenceQDS.Solution
+    status: kernel-verified
+  - source: lem:group
+    lean: ConfidenceQDSChallenge.group_nonneg
+    module: ConfidenceQDS.Solution
+    status: kernel-verified
+  - source: lem:group
+    lean: ConfidenceQDSChallenge.group_difference
+    module: ConfidenceQDS.Solution
+    status: kernel-verified
+  - source: thm:threshold
+    lean: ConfidenceQDSChallenge.budget_implies_unique
+    module: ConfidenceQDS.Solution
+    status: kernel-verified
+  - source: thm:threshold
+    lean: ConfidenceQDSChallenge.split_witness
+    module: ConfidenceQDS.Solution
+    status: kernel-verified
+  - source: thm:threshold
+    lean: ConfidenceQDSChallenge.exact_budget_criterion
+    module: ConfidenceQDS.Solution
+    status: kernel-verified
+  - source: cor:half
+    lean: ConfidenceQDSChallenge.half_mass
+    module: ConfidenceQDS.Solution
+    status: kernel-verified
+  - source: cor:half
+    lean: ConfidenceQDSChallenge.unit_mass
+    module: ConfidenceQDS.Solution
+    status: kernel-verified
+  - source: thm:recovery
+    lean: ConfidenceQDSChallenge.decode_budget
+    module: ConfidenceQDS.Solution
+    status: kernel-verified
+  - source: thm:recovery
+    lean: ConfidenceQDSChallenge.restrict_loss
+    module: ConfidenceQDS.Solution
+    status: kernel-verified
+  - source: thm:recovery
+    lean: ConfidenceQDSChallenge.matrix_recovery
+    module: ConfidenceQDS.Solution
+    status: kernel-verified
+  - source: thm:recovery
+    lean: ConfidenceQDSChallenge.unweighted_recovery
+    module: ConfidenceQDS.Solution
+    status: kernel-verified
+  - source: thm:recovery
+    lean: ConfidenceQDSChallenge.tree_recovery
+    module: ConfidenceQDS.Solution
+    status: kernel-verified
+  - source: thm:cert
+    lean: ConfidenceQDSChallenge.certificate
+    module: ConfidenceQDS.Solution
+    status: kernel-verified
+  - source: thm:cert
+    lean: ConfidenceQDSChallenge.strict_certificate
+    module: ConfidenceQDS.Solution
+    status: kernel-verified
+  - source: thm:sharp
+    lean: ConfidenceQDSChallenge.reversed_injective
+    module: ConfidenceQDS.Solution
+    status: kernel-verified
+  - source: thm:sharp
+    lean: ConfidenceQDSChallenge.ordered_pairings
+    module: ConfidenceQDS.Solution
+    status: kernel-verified
+  - source: thm:sharp
+    lean: ConfidenceQDSChallenge.reversed_difference
+    module: ConfidenceQDS.Solution
+    status: kernel-verified
+  - source: thm:sharp
+    lean: ConfidenceQDSChallenge.end_count
+    module: ConfidenceQDS.Solution
+    status: kernel-verified
+  - source: thm:sharp
+    lean: ConfidenceQDSChallenge.midpoint_table
+    module: ConfidenceQDS.Solution
+    status: kernel-verified
+  - source: lem:switch
+    lean: ConfidenceQDSChallenge.rankOne_injective
+    module: ConfidenceQDS.Solution
+    status: kernel-verified
+  - source: lem:switch
+    lean: ConfidenceQDSChallenge.rankTwo_injective
+    module: ConfidenceQDS.Solution
+    status: kernel-verified
+  - source: lem:switch
+    lean: ConfidenceQDSChallenge.rankOne_first
+    module: ConfidenceQDS.Solution
+    status: kernel-verified
+  - source: lem:switch
+    lean: ConfidenceQDSChallenge.rankTwo_first
+    module: ConfidenceQDS.Solution
+    status: kernel-verified
+  - source: lem:switch
+    lean: ConfidenceQDSChallenge.local_defect_identity
+    module: ConfidenceQDS.Solution
+    status: kernel-verified
+  - source: lem:switch
+    lean: ConfidenceQDSChallenge.local_exchange
+    module: ConfidenceQDS.Solution
+    status: kernel-verified
+  - source: lem:switch
+    lean: ConfidenceQDSChallenge.local_witness
+    module: ConfidenceQDS.Solution
+    status: kernel-verified
+  - source: thm:rigidity
+    lean: ConfidenceQDSChallenge.exchange_connects
+    module: ConfidenceQDS.Solution
+    status: kernel-verified
+  - source: thm:rigidity
+    lean: ConfidenceQDSChallenge.exchange_from_five
+    module: ConfidenceQDS.Solution
+    status: kernel-verified
+  - source: thm:rigidity
+    lean: ConfidenceQDSChallenge.universal_rigidity
+    module: ConfidenceQDS.Solution
+    status: kernel-verified
+  - source: thm:rigidity
+    lean: ConfidenceQDSChallenge.uniform_iff_switches
+    module: ConfidenceQDS.Solution
+    status: kernel-verified
+  - source: thm:rigidity
+    lean: ConfidenceQDSChallenge.nonuniform_has_caterpillar_witness
+    module: ConfidenceQDS.Solution
+    status: kernel-verified
+  - source: cor:pendant
+    lean: ConfidenceQDSChallenge.pendant_corrections_cancel
+    module: ConfidenceQDS.Solution
+    status: kernel-verified
+  - source: thm:nj
+    lean: ConfidenceQDSChallenge.nj_table
+    module: ConfidenceQDS.Solution
+    status: kernel-verified
+  - source: thm:nj
+    lean: ConfidenceQDSChallenge.nj_minimum_below
+    module: ConfidenceQDS.Solution
+    status: kernel-verified
+  - source: thm:nj
+    lean: ConfidenceQDSChallenge.nj_minimum_tie
+    module: ConfidenceQDS.Solution
+    status: kernel-verified
+  - source: thm:nj
+    lean: ConfidenceQDSChallenge.nj_minimum_above
+    module: ConfidenceQDS.Solution
+    status: kernel-verified
+  - source: thm:nj
+    lean: ConfidenceQDSChallenge.wrong_pairs_are_noncherries
+    module: ConfidenceQDS.Solution
+    status: kernel-verified
+  - source: cor:normalized
+    lean: ConfidenceQDSChallenge.example_weights_positive
+    module: ConfidenceQDS.Solution
+    status: kernel-verified
+  - source: cor:normalized
+    lean: ConfidenceQDSChallenge.normalized_weights_valid
+    module: ConfidenceQDS.Solution
+    status: kernel-verified
+  - source: cor:normalized
+    lean: ConfidenceQDSChallenge.normalized_criterion_formula
+    module: ConfidenceQDS.Solution
+    status: kernel-verified
+  - source: cor:normalized
+    lean: ConfidenceQDSChallenge.normalized_minimum_iff
+    module: ConfidenceQDS.Solution
+    status: kernel-verified
+  - source: cor:normalized
+    lean: ConfidenceQDSChallenge.normalized_wrong_first_merge
+    module: ConfidenceQDS.Solution
+    status: kernel-verified

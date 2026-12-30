@@ -1,0 +1,322 @@
+version: v0.4
+project:
+  name: How much weight should a densely sampled locus receive in STAR?
+  description: Exact averaging after pruning gives every completely sampled locus the ordinary STAR
+    target. Equal weights are minimax over unknown variance savings and improve on downweighting
+    the exceptional locus in every contrast with positive variance. A scalar and common offset on
+    full-tree distances can fail even in expectation.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - q-bio.PE
+  - math.ST
+  msc2020:
+  - 92D15
+  - 62F10
+  - 05C05
+sources:
+- title: How much weight should a densely sampled locus receive in STAR?
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.tex
+  relationship: other
+  note: Derives the occupancy formula, risk and weight rules, joint output law, comparison bounds,
+    and scalar obstructions.
+- title: Species Tree Inference by the STAR Method and Its Generalizations
+  authors:
+  - Elizabeth S. Allman
+  - James H. Degnan
+  - John A. Rhodes
+  id: doi:10.1089/cmb.2012.0101
+  type: article
+  location: Journal of Computational Biology 20 (2013), pp. 50–61
+  relationship: background
+  note: Section 4 asks how to use an unusually sampled locus. Theorem 3.2 gives the STAR fitting
+    theorem.
+  author_endorsement: not-contacted
+- title: Species tree inference from gene splits by Unrooted STAR methods
+  authors:
+  - Elizabeth S. Allman
+  - James H. Degnan
+  - John A. Rhodes
+  id: doi:10.1109/TCBB.2016.2604812
+  type: article
+  location: IEEE/ACM Transactions on Computational Biology and Bioinformatics 15 (2018), pp. 337–342
+  relationship: background
+  note: Section 6 studies handling multiple samples in unrooted inference.
+  author_endorsement: not-contacted
+- title: Conditional Expectation and Unbiased Sequential Estimation
+  authors:
+  - David Blackwell
+  id: doi:10.1214/aoms/1177730497
+  type: article
+  location: Annals of Mathematical Statistics 18 (1947), pp. 105–110
+  relationship: background
+  note: Provides the classical principle of conditional averaging.
+  author_endorsement: not-contacted
+- title: The coalescent
+  authors:
+  - J. F. C. Kingman
+  id: doi:10.1016/0304-4149(82)90011-4
+  type: article
+  location: Stochastic Processes and their Applications 13 (1982), pp. 235–248
+  relationship: background
+  note: Supplies the ancestral lineage process, pair choices and exponential waiting times.
+  author_endorsement: not-contacted
+- title: Probability inequalities for sums of bounded random variables
+  authors:
+  - Wassily Hoeffding
+  id: doi:10.1080/01621459.1963.10500830
+  type: article
+  location: Journal of the American Statistical Association 58 (1963), pp. 13–30
+  relationship: background
+  note: Provides a concentration inequality for bounded independent locus contributions.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: Claimed for the source sampling design with correctly observed rooted binary gene trees
+    and one or more representatives of every species. The target is the ordinary one-representative
+    expected distance matrix. Randomized restriction preserves the finite-sample output law. Risk
+    comparisons concern linear contrasts under zero across-locus covariances.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  question_status: Claimed
+  result_status: Claimed
+  compiled: true
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+automation:
+  methods:
+  - method: agent
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lean and Mathlib, declaration axiom audit, Comparator and independent tests.
+    prompting_notes: Check the exact sampling question, derive the variance and weighting rules from
+      finite laws, and verify the population obstruction by independently enumerating labelled merger
+      histories.
+  notes: Challenge states the definitions directly. Solution imports the proof library.
+fidelity:
+  divergences: Lean proves the finite tree, exclusion, risk, minimax and comparison results. The
+    population calculation uses a finite branch law and conditional moments. Its continuous-time
+    interpretation, Kingman waiting times, sampling consistency, STAR fitting and the Hoeffding inequality
+    are on paper. The operation count and Python implementation are separate.
+review:
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: The declaration audit and Comparator replay check the proof library and target statements
+    with Lean, verified Con-Ron and NanoDa. Exact enumeration tests literal pruning, joint output
+    laws, variance savings, weighting and raw expected distances.
+alignment:
+  namespace: TransversalSTARChallenge
+  statements:
+  - source: lem:path
+    lean: TransversalSTARChallenge.literal_pruning_depth
+    module: TransversalSTAR.Solution
+    status: kernel-verified
+  - source: lem:path
+    lean: TransversalSTARChallenge.prunedDepth_eq_eventDepth
+    module: TransversalSTAR.Solution
+    status: kernel-verified
+  - source: thm:formula
+    lean: TransversalSTARChallenge.oriented_mean
+    module: TransversalSTAR.Solution
+    status: kernel-verified
+  - source: thm:formula
+    lean: TransversalSTARChallenge.occupancy_formula
+    module: TransversalSTAR.Solution
+    status: kernel-verified
+  - source: thm:formula
+    lean: TransversalSTARChallenge.literal_star_average
+    module: TransversalSTAR.Solution
+    status: kernel-verified
+  - source: thm:formula
+    lean: TransversalSTARChallenge.star_formula
+    module: TransversalSTAR.Solution
+    status: kernel-verified
+  - source: thm:formula
+    lean: TransversalSTARChallenge.uniformChoice_normalized
+    module: TransversalSTAR.Solution
+    status: kernel-verified
+  - source: thm:formula
+    lean: TransversalSTARChallenge.uniform_region_count
+    module: TransversalSTAR.Solution
+    status: kernel-verified
+  - source: lem:range
+    lean: TransversalSTARChallenge.pruned_range
+    module: TransversalSTAR.Solution
+    status: kernel-verified
+  - source: lem:range
+    lean: TransversalSTARChallenge.star_range
+    module: TransversalSTAR.Solution
+    status: kernel-verified
+  - source: lem:skip
+    lean: TransversalSTARChallenge.skip_pair_eq
+    module: TransversalSTAR.Solution
+    status: kernel-verified
+  - source: lem:skip
+    lean: TransversalSTARChallenge.fast_avoid
+    module: TransversalSTAR.Solution
+    status: kernel-verified
+  - source: thm:law
+    lean: TransversalSTARChallenge.restriction_expectation
+    module: TransversalSTAR.Solution
+    status: kernel-verified
+  - source: thm:law
+    lean: TransversalSTARChallenge.mean_from_common_restriction_law
+    module: TransversalSTAR.Solution
+    status: kernel-verified
+  - source: thm:law
+    lean: TransversalSTARChallenge.fixed_restrictions
+    module: TransversalSTAR.Solution
+    status: kernel-verified
+  - source: thm:law
+    lean: TransversalSTARChallenge.star_mean
+    module: TransversalSTAR.Solution
+    status: kernel-verified
+  - source: thm:law
+    lean: TransversalSTARChallenge.weighted_common_mean
+    module: TransversalSTAR.Solution
+    status: kernel-verified
+  - source: thm:law
+    lean: TransversalSTARChallenge.weight_mean
+    module: TransversalSTAR.Solution
+    status: kernel-verified
+  - source: thm:outputs
+    lean: TransversalSTARChallenge.product_restrictions
+    module: TransversalSTAR.Solution
+    status: kernel-verified
+  - source: thm:outputs
+    lean: TransversalSTARChallenge.output_law
+    module: TransversalSTAR.Solution
+    status: kernel-verified
+  - source: thm:risk
+    lean: TransversalSTARChallenge.conditional_variance_identity
+    module: TransversalSTAR.Solution
+    status: kernel-verified
+  - source: thm:risk
+    lean: TransversalSTARChallenge.risk_domination
+    module: TransversalSTAR.Solution
+    status: kernel-verified
+  - source: thm:risk
+    lean: TransversalSTARChallenge.all_contrasts_improve
+    module: TransversalSTAR.Solution
+    status: kernel-verified
+  - source: thm:risk
+    lean: TransversalSTARChallenge.risk_strict_iff
+    module: TransversalSTAR.Solution
+    status: kernel-verified
+  - source: lem:saving
+    lean: TransversalSTARChallenge.variance_saving
+    module: TransversalSTAR.Solution
+    status: kernel-verified
+  - source: lem:weights
+    lean: TransversalSTARChallenge.weight_risk
+    module: TransversalSTAR.Solution
+    status: kernel-verified
+  - source: lem:weights
+    lean: TransversalSTARChallenge.equal_normalized
+    module: TransversalSTAR.Solution
+    status: kernel-verified
+  - source: lem:weights
+    lean: TransversalSTARChallenge.weight_squares
+    module: TransversalSTAR.Solution
+    status: kernel-verified
+  - source: lem:weights
+    lean: TransversalSTARChallenge.weight_identity
+    module: TransversalSTAR.Solution
+    status: kernel-verified
+  - source: thm:minimax
+    lean: TransversalSTARChallenge.robust_risk
+    module: TransversalSTAR.Solution
+    status: kernel-verified
+  - source: thm:minimax
+    lean: TransversalSTARChallenge.robust_among_designs
+    module: TransversalSTAR.Solution
+    status: kernel-verified
+  - source: thm:minimax
+    lean: TransversalSTARChallenge.no_downweight
+    module: TransversalSTAR.Solution
+    status: kernel-verified
+  - source: cor:oracle
+    lean: TransversalSTARChallenge.oracle_weights
+    module: TransversalSTAR.Solution
+    status: kernel-verified
+  - source: cor:oracle
+    lean: TransversalSTARChallenge.optimal_share
+    module: TransversalSTAR.Solution
+    status: kernel-verified
+  - source: lem:margin
+    lean: TransversalSTARChallenge.triple_margin
+    module: TransversalSTAR.Solution
+    status: kernel-verified
+  - source: thm:tail
+    lean: TransversalSTARChallenge.contrast_error
+    module: TransversalSTAR.Solution
+    status: kernel-verified
+  - source: thm:tail
+    lean: TransversalSTARChallenge.triple_error_bound
+    module: TransversalSTAR.Solution
+    status: kernel-verified
+  - source: thm:scalar
+    lean: TransversalSTARChallenge.witness_valid
+    module: TransversalSTAR.Solution
+    status: kernel-verified
+  - source: thm:scalar
+    lean: TransversalSTARChallenge.witness_pruning_false
+    module: TransversalSTAR.Solution
+    status: kernel-verified
+  - source: thm:scalar
+    lean: TransversalSTARChallenge.witness_pruning_true
+    module: TransversalSTAR.Solution
+    status: kernel-verified
+  - source: thm:scalar
+    lean: TransversalSTARChallenge.witness_values
+    module: TransversalSTAR.Solution
+    status: kernel-verified
+  - source: thm:scalar
+    lean: TransversalSTARChallenge.no_scalar_correction
+    module: TransversalSTAR.Solution
+    status: kernel-verified
+  - source: lem:states
+    lean: TransversalSTARChallenge.root_first_merger
+    module: TransversalSTAR.Solution
+    status: kernel-verified
+  - source: lem:states
+    lean: TransversalSTARChallenge.lineage_masses
+    module: TransversalSTAR.Solution
+    status: kernel-verified
+  - source: thm:population
+    lean: TransversalSTARChallenge.single_pair_contrasts
+    module: TransversalSTAR.Solution
+    status: kernel-verified
+  - source: thm:population
+    lean: TransversalSTARChallenge.duplicated_pair_contrast
+    module: TransversalSTAR.Solution
+    status: kernel-verified
+  - source: thm:population
+    lean: TransversalSTARChallenge.mean_scalar_obstruction
+    module: TransversalSTAR.Solution
+    status: kernel-verified
+  - source: thm:many
+    lean: TransversalSTARChallenge.merger_bounds
+    module: TransversalSTAR.Solution
+    status: kernel-verified
+  - source: thm:many
+    lean: TransversalSTARChallenge.time_factor
+    module: TransversalSTAR.Solution
+    status: kernel-verified
+  - source: thm:many
+    lean: TransversalSTARChallenge.positive_depth_gap
+    module: TransversalSTAR.Solution
+    status: kernel-verified
+  - source: thm:many
+    lean: TransversalSTARChallenge.mismatch_from_depth_gap
+    module: TransversalSTAR.Solution
+    status: kernel-verified

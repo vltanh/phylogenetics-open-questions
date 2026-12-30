@@ -1,0 +1,256 @@
+version: v0.4
+project:
+  name: Enumerating legal minimal separators with missing character data
+  description: Column blocks give exact enumeration with an output bound parameterized by missing entries per
+    column. Compatible binary instances have exponentially many minimal separators of a single same-character
+    pair, with explicit parallel covers and crossing counts.
+  authors:
+  - The-Anh Vu-Le
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+sources:
+- title: Enumerating legal minimal separators with missing character data
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.tex
+  relationship: other
+  note: Lean checks the full-component and block criteria, enumeration and output bounds, literal matrix, star
+    tree, separation, parallel covers, crossing count and eventual growth. Indexing and runtime analysis, writing
+    costs, the general MSPN characterization and independent Python programs are outside the kernel proofs.
+- title: 'The Multi-State Perfect Phylogeny Problem with Missing and Removable Data: Solutions via Integer-Programming
+    and Chordal Graph Theory'
+  authors:
+  - Dan Gusfield
+  type: article
+  id: doi:10.1089/cmb.2009.0200
+  location: Journal of Computational Biology 17 (2010), 383-399
+  relationship: background
+  author_endorsement: not-contacted
+  note: Theorem 3 characterizes compatibility. Section 4.3.1 asks about extending Theorem 7.
+- title: Potential Maximal Clique Algorithms for Perfect Phylogeny Problems
+  authors:
+  - Rob Gysel
+  type: preprint
+  location: https://arxiv.org/abs/1303.3931
+  relationship: background
+  author_endorsement: not-contacted
+  note: Algorithms parameterized by the number of minimal separators.
+- title: An Introduction to Clique Minimal Separator Decomposition
+  authors:
+  - Anne Berry
+  - Romain Pogorelcnik
+  - Geneviève Simonet
+  id: doi:10.3390/a3020197
+  type: article
+  location: https://doi.org/10.3390/a3020197
+  relationship: background
+  note: Figure 3 gives the parallel-path construction.
+  author_endorsement: not-contacted
+classification:
+  arxiv:
+  - math.CO
+  - cs.DS
+  - q-bio.PE
+  msc2020:
+  - 05C40
+  - 05C85
+  - 92D15
+related_formalizations: []
+status:
+  scope: Theorem 7 and the explicit enumeration question gusfield2010.2, including the strict size cutoff.
+    The bound fails for unrestricted missing entries and extends to bounded column holes.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+  question_status: Claimed
+  result_status: Claimed
+  compiled: true
+automation:
+  methods:
+  - method: agent
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lean and Mathlib, declaration audit, Comparator and independent graph enumeration.
+    prompting_notes: Compare minimality, the cutoff and compatibility conventions against the source. Verify
+      the upper bound and explicit obstructions.
+  notes: Challenge uses shared definitions. Solution imports the proof library.
+fidelity:
+  divergences: Lean checks the full-component and block criteria, enumeration and output bounds, literal matrix,
+    star tree, separation, parallel covers, crossing count and eventual growth. Indexing and runtime analysis,
+    writing costs, the general MSPN characterization and independent Python programs are outside the kernel
+    proofs.
+review:
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: Theorem 7 and MSPN compared with the matrix and walk predicates. Independent checks enumerate arbitrary
+    deleted sets, test crossing pairs and irredundant covers and compare block candidates with direct matrix
+    searches and executable Lean examples.
+alignment:
+  namespace: MissingSeparatorsChallenge
+  statements:
+  - source: lem:full
+    lean: MissingSeparatorsChallenge.full_criterion
+    module: MissingSeparators.Solution
+    status: formalized
+  - source: lem:split
+    lean: MissingSeparatorsChallenge.split_iff
+    module: MissingSeparators.Solution
+    status: formalized
+  - source: lem:split
+    lean: MissingSeparatorsChallenge.encode_rows
+    module: MissingSeparators.Solution
+    status: formalized
+  - source: lem:coverage
+    lean: MissingSeparatorsChallenge.local_coverage
+    module: MissingSeparators.Solution
+    status: formalized
+  - source: thm:enumerate
+    lean: MissingSeparatorsChallenge.local_iff
+    module: MissingSeparators.Solution
+    status: formalized
+  - source: thm:enumerate
+    lean: MissingSeparatorsChallenge.enumeration_iff
+    module: MissingSeparators.Solution
+    status: formalized
+  - source: thm:bound
+    lean: MissingSeparatorsChallenge.candidate_count
+    module: MissingSeparators.Solution
+    status: formalized
+  - source: thm:bound
+    lean: MissingSeparatorsChallenge.local_count
+    module: MissingSeparators.Solution
+    status: formalized
+  - source: thm:bound
+    lean: MissingSeparatorsChallenge.all_count
+    module: MissingSeparators.Solution
+    status: formalized
+  - source: thm:bound
+    lean: MissingSeparatorsChallenge.uniform_bound
+    module: MissingSeparators.Solution
+    status: formalized
+  - source: lem:matrix
+    lean: MissingSeparatorsChallenge.column_card
+    module: MissingSeparators.Solution
+    status: formalized
+  - source: lem:matrix
+    lean: MissingSeparatorsChallenge.row_card
+    module: MissingSeparators.Solution
+    status: formalized
+  - source: lem:matrix
+    lean: MissingSeparatorsChallenge.both_states_observed
+    module: MissingSeparators.Solution
+    status: formalized
+  - source: lem:matrix
+    lean: MissingSeparatorsChallenge.row_support_two
+    module: MissingSeparators.Solution
+    status: formalized
+  - source: lem:matrix
+    lean: MissingSeparatorsChallenge.matrix_injective
+    module: MissingSeparators.Solution
+    status: formalized
+  - source: lem:graph
+    lean: MissingSeparatorsChallenge.piAdj_iff
+    module: MissingSeparators.Solution
+    status: formalized
+  - source: lem:graph
+    lean: MissingSeparatorsChallenge.piAdj_connected
+    module: MissingSeparators.Solution
+    status: formalized
+  - source: lem:star
+    lean: MissingSeparatorsChallenge.convex_star_completion
+    module: MissingSeparators.Solution
+    status: formalized
+  - source: lem:star
+    lean: MissingSeparatorsChallenge.star_model
+    module: MissingSeparators.Solution
+    status: formalized
+  - source: lem:hit
+    lean: MissingSeparatorsChallenge.separation_iff
+    module: MissingSeparators.Solution
+    status: formalized
+  - source: thm:paths
+    lean: MissingSeparatorsChallenge.minimal_iff_choice
+    module: MissingSeparators.Solution
+    status: formalized
+  - source: thm:paths
+    lean: MissingSeparatorsChallenge.cut_injective
+    module: MissingSeparators.Solution
+    status: formalized
+  - source: thm:paths
+    lean: MissingSeparatorsChallenge.separator_family_card
+    module: MissingSeparators.Solution
+    status: formalized
+  - source: thm:paths
+    lean: MissingSeparatorsChallenge.family_sound
+    module: MissingSeparators.Solution
+    status: formalized
+  - source: thm:paths
+    lean: MissingSeparatorsChallenge.cutFin_card
+    module: MissingSeparators.Solution
+    status: formalized
+  - source: thm:mono
+    lean: MissingSeparatorsChallenge.mono_cut
+    module: MissingSeparators.Solution
+    status: formalized
+  - source: thm:mono
+    lean: MissingSeparatorsChallenge.mono_iff
+    module: MissingSeparators.Solution
+    status: formalized
+  - source: thm:mono
+    lean: MissingSeparatorsChallenge.mono_family
+    module: MissingSeparators.Solution
+    status: formalized
+  - source: thm:mono
+    lean: MissingSeparatorsChallenge.mono_small
+    module: MissingSeparators.Solution
+    status: formalized
+  - source: thm:mono
+    lean: MissingSeparatorsChallenge.mono_size
+    module: MissingSeparators.Solution
+    status: formalized
+  - source: thm:cover
+    lean: MissingSeparatorsChallenge.cut_solution
+    module: MissingSeparators.Solution
+    status: formalized
+  - source: thm:cover
+    lean: MissingSeparatorsChallenge.cut_essential
+    module: MissingSeparators.Solution
+    status: formalized
+  - source: thm:cover
+    lean: MissingSeparatorsChallenge.solution_injective
+    module: MissingSeparators.Solution
+    status: formalized
+  - source: lem:cross
+    lean: MissingSeparatorsChallenge.cross_iff
+    module: MissingSeparators.Solution
+    status: formalized
+  - source: thm:count
+    lean: MissingSeparatorsChallenge.cross_count
+    module: MissingSeparators.Solution
+    status: formalized
+  - source: lem:size
+    lean: MissingSeparatorsChallenge.matrix_listed
+    module: MissingSeparators.Solution
+    status: formalized
+  - source: lem:size
+    lean: MissingSeparatorsChallenge.output_size
+    module: MissingSeparators.Solution
+    status: formalized
+  - source: lem:growth
+    lean: MissingSeparatorsChallenge.powers_win
+    module: MissingSeparators.Solution
+    status: formalized
+  - source: thm:obstruction
+    lean: MissingSeparatorsChallenge.obstruction
+    module: MissingSeparators.Solution
+    status: formalized
+  - source: thm:obstruction
+    lean: MissingSeparatorsChallenge.no_complete_bound
+    module: MissingSeparators.Solution
+    status: formalized
+acknowledgements: Lean 4 and Mathlib

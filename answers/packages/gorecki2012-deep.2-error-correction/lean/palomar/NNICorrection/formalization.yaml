@@ -1,0 +1,158 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Exact one-NNI correction with unrestricted gene rooting under deep coalescence"
+  description: >-
+    An exact five-way oracle computes the best root of every one-NNI gene-tree
+    correction against a fixed rooted species tree. The proof uses literal binary
+    trees and recursive edge-root lists; changing an exterior with the same taxon
+    set shifts an arm minimum by its exterior-cost difference. The algebra permits
+    arbitrary local set costs and specializes to literal weighted species-tree paths.
+  authors: ["AI-assisted Formal Phylogenetics research team"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["The-Anh Vu-Le"]
+
+classification:
+  arxiv: ["q-bio.PE", "cs.DS"]
+  msc2020: ["92D15", "68R10", "05C05"]
+
+sources:
+  - title: "Exact one-NNI correction with unrestricted gene rooting under deep coalescence"
+    type: original-proof
+    location: "gorecki2012-deep.2-error-correction/docs/paper.tex"
+    relationship: formalizes
+    note: "Seven numbered results map to eleven verified targets."
+    author_endorsement: n/a
+  - title: "Deep Coalescence Reconciliation with Unrooted Gene Trees: Linear Time Algorithms"
+    authors: ["Paweł Górecki", "Oliver Eulenstein"]
+    id: "doi:10.1007/978-3-642-32241-9_45"
+    type: article
+    location: "COCOON 2012, 531–542, Equation (1) and conclusion"
+    relationship: background
+    note: "Defines the raw sibling-LCA path score and solves all rootings of one fixed gene topology; asks for error-correction extensions."
+    author_endorsement: not-contacted
+  - title: "Algorithms: simultaneous error-correction and rooting for gene tree reconciliation and the gene duplication problem"
+    authors: ["Paweł Górecki", "Oliver Eulenstein"]
+    id: "doi:10.1186/1471-2105-13-S10-S14"
+    type: article
+    relationship: background
+    note: "Close prior art: simultaneous NNI correction/rooting for duplication and loss. No new duplication algorithm is claimed."
+    author_endorsement: not-contacted
+  - title: "Efficient error correction algorithms for gene tree reconciliation based on duplication, duplication and loss, and deep coalescence"
+    authors: ["Ruchi Chaudhary", "J. Gordon Burleigh", "Oliver Eulenstein"]
+    id: "doi:10.1186/1471-2105-13-S10-S11"
+    type: article
+    relationship: background
+    note: "Rooted-gene SPR/TBR correction."
+    author_endorsement: not-contacted
+  - title: "GTP Supertrees from Unrooted Gene Trees: Linear Time Algorithms for NNI Based Local Searches"
+    authors: ["Paweł Górecki", "J. Gordon Burleigh", "Oliver Eulenstein"]
+    id: "doi:10.1007/978-3-642-30191-9_11"
+    type: article
+    relationship: background
+    note: "NNI search of species-tree space with unrooted input genes, distinct from correcting a gene tree against a fixed species tree."
+    author_endorsement: not-contacted
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Lean proofs cover the paper's seven numbered results, including actual root-list minima
+    and counts; exterior replacement; five-way decomposition; exact NNI oracle and
+    an attaining root; literal species-path specialization; taxon-dependent
+    normalization; penalized finite selection. The broad error-correction question
+    is only partially addressed: one NNI, fixed species tree. Whole-program Python
+    refinement, traversal/RMQ implementation and time bounds, arbitrary coalescent
+    histories, stochastic consistency, and larger-radius exact optimization are
+    outside the formal claims. The pinned build, declaration audit and Comparator replay passed.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Quot.sound", "Classical.choice"]
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6 Astra Pro"]
+      framework: "OpenAI ChatGPT"
+      tool_setup: >-
+        Parallel research workflow with primary-source review, exact integer graph
+        enumeration, a practical Python implementation, and Lean source review.
+        A subsequent agent checked theorem statements against the manuscript, repaired
+        elaboration, and ran the pinned Lean build, declaration audit and Comparator replay.
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "API and shared CPU workspace"
+      prompting_notes: "Continue other ILS open questions, strengthen tractable results, and prepare a PR with Lean and Palomar packages."
+  notes: >-
+    The declaration and Comparator audits found only the listed standard axioms.
+    The standalone Challenge has eleven intentional holes.
+
+fidelity:
+  divergences: >-
+    The numbered statements match the eleven public targets. The algebra is more
+    general than DC, while the species specialization uses literal LCA paths.
+    The conventional MRCA/coalescent-history interpretation is background, and the
+    normalization target proves subtraction of a taxon-dependent offset. The
+    algorithm and its operation count are supported by a mathematical argument and
+    independent executable checks, not by a machine-code refinement theorem.
+
+review:
+  status: agent-reviewed-and-kernel-verified
+  reviewers: ["Developing agent", "Parent research agent (mathematical scope and checks)"]
+  notes: >-
+    The independent checker validates candidate scores and
+    witnesses against explicit graph rootings, including repeated/missing labels.
+    Static alignment checks the copied definitions and theorem headers. Comparator
+    replay verified the eleven targets in Lean and Nanoda.
+
+alignment:
+  namespace: "NNICorrectionChallenge"
+  statements:
+    - source: "Lemma 1: attained arm minimum"
+      lean: "NNICorrectionChallenge.arm_minimum"
+      module: "NNICorrection.Solution"
+      status: verified by Comparator in Lean and Nanoda
+    - source: "Lemma 1: arm edge count"
+      lean: "NNICorrectionChallenge.armRoots_length"
+      module: "NNICorrection.Solution"
+      status: verified by Comparator in Lean and Nanoda
+    - source: "Lemma 1: complete edge-root count"
+      lean: "NNICorrectionChallenge.edgeRoots_length"
+      module: "NNICorrection.Solution"
+      status: verified by Comparator in Lean and Nanoda
+    - source: "Lemma 2: exterior replacement"
+      lean: "NNICorrectionChallenge.armMin_exterior"
+      module: "NNICorrection.Solution"
+      status: verified by Comparator in Lean and Nanoda
+    - source: "Theorem 3: five-way root partition"
+      lean: "NNICorrectionChallenge.mem_four_roots"
+      module: "NNICorrection.Solution"
+      status: verified by Comparator in Lean and Nanoda
+    - source: "Theorem 3: attained five-way minimum"
+      lean: "NNICorrectionChallenge.four_minimum"
+      module: "NNICorrection.Solution"
+      status: verified by Comparator in Lean and Nanoda
+    - source: "Theorem 4: exact oracle identity"
+      lean: "NNICorrectionChallenge.nniOracle_eq_fourMin"
+      module: "NNICorrection.Solution"
+      status: verified by Comparator in Lean and Nanoda
+    - source: "Theorem 4: optimality and root attainment"
+      lean: "NNICorrectionChallenge.nni_optimal"
+      module: "NNICorrection.Solution"
+      status: verified by Comparator in Lean and Nanoda
+    - source: "Corollary 5: literal weighted species tree"
+      lean: "NNICorrectionChallenge.species_nni_optimal"
+      module: "NNICorrection.Solution"
+      status: verified by Comparator in Lean and Nanoda
+    - source: "Corollary 6: normalization"
+      lean: "NNICorrectionChallenge.normalized_nni_optimal"
+      module: "NNICorrection.Solution"
+      status: verified by Comparator in Lean and Nanoda
+    - source: "Corollary 7: allowed moves and penalties"
+      lean: "NNICorrectionChallenge.penalized_selection"
+      module: "NNICorrection.Solution"
+      status: verified by Comparator in Lean and Nanoda
+
+acknowledgements: "Lean 4, Mathlib, and the authors of the cited reconciliation algorithms."

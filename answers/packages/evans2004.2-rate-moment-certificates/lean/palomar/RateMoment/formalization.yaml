@@ -1,0 +1,293 @@
+version: v0.4
+project:
+  name: Which rate features does a phylogenetic tripod identify?
+  description: For positive rate laws on the Evans and Warnow tripod, all uniformly identifiable law statistics
+    without moment information factor through the sister-pair transform and the constant-rate indicator. With
+    supplied moments the summary of these moments and the fixed transform classifies statistics continuous
+    along mixtures. Edge statistics depend only on comparison with one. A prescribed inverse level can vary
+    over an interval even at a known edge.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+sources:
+- title: Which rate features does a phylogenetic tripod identify?
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.tex
+  relationship: other
+  note: Uniform identification compares all pairs with equal supplied moments. Ambiguity witnesses choose their
+    common moments and table. With auxiliary constraints, arbitrary discontinuous law statistics are outside
+    the classification. The results do not address finite samples or compute the maximum gap between edges
+    compatible with a given table. The rational solver is separate from the Lean proof.
+- title: Unidentifiable divergence times in rates-across-sites models
+  authors:
+  - Steven N. Evans
+  - Tandy Warnow
+  id: doi:10.1109/TCBB.2004.34
+  type: article
+  location: https://doi.org/10.1109/TCBB.2004.34
+  relationship: background
+  note: Section 1 asks about features controlling inversion. Section 3 gives the known-root likelihood and
+    reports the referee observation on its exponential terms.
+  author_endorsement: not-contacted
+- title: Sharp Bounds on Laplace-Stieltjes Transforms, with Applications to Various Queueing Problems
+  authors:
+  - A. E. Eckberg, Jr.
+  id: doi:10.1287/moor.2.2.135
+  type: article
+  location: https://doi.org/10.1287/moor.2.2.135
+  relationship: background
+  note: Classical sharp moment bounds for Laplace transforms.
+  author_endorsement: not-contacted
+classification:
+  arxiv:
+  - math.ST
+  - q-bio.PE
+  msc2020:
+  - 44A10
+  - 44A60
+  - 62P10
+  - 92D15
+related_formalizations: []
+status:
+  scope: Population identification in the known-root binary tripod, for finite and arbitrary positive laws.
+    The continuous-statistic and edge results allow an optional mean of one and second-moment cap above one.
+    A unit cap forces the point mass at one. The expectation classification compares laws on which the integrand
+    and supplied moments are integrable. Single-contrast intervals and conditioning cover finite mean-one nonnegative
+    laws.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+  question_status: Claimed
+  result_status: Claimed
+  compiled: true
+automation:
+  methods:
+  - method: agent
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lean and Mathlib, dependency audit, Comparator, rational witnesses and high-precision
+      likelihood tests.
+    prompting_notes: Check the tripod likelihood and identifiability quantifiers against the rate-law and moment
+      hypotheses.
+  notes: Challenge imports the shared definitions. Solution imports the proof library.
+fidelity:
+  divergences: Uniform identification compares all pairs with equal supplied moments. Ambiguity witnesses choose
+    their common moments and table. With auxiliary constraints, arbitrary discontinuous law statistics are
+    outside the classification. The results do not address finite samples or compute the maximum gap between
+    edges compatible with a given table. The rational solver is separate from the Lean proof.
+review:
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: Checked the conditional likelihood, signed products, population equivalences, mixture argument, point-mass
+    case, inverse levels and endpoints. Direct summation over the hidden sign tests the witnesses.
+alignment:
+  namespace: RateMomentChallenge
+  statements:
+  - source: prop:readout
+    lean: RateMomentChallenge.tripod_iff
+    module: RateMoment.Solution
+    status: formalized
+  - source: prop:readout
+    lean: RateMomentChallenge.law_tripod_iff
+    module: RateMoment.Solution
+    status: formalized
+  - source: prop:order
+    lean: RateMomentChallenge.clock_comparison
+    module: RateMoment.Solution
+    status: formalized
+  - source: prop:order
+    lean: RateMomentChallenge.law_clock_comparison
+    module: RateMoment.Solution
+    status: formalized
+  - source: lem:mask
+    lean: RateMomentChallenge.signed_moment
+    module: RateMoment.Solution
+    status: formalized
+  - source: lem:mask
+    lean: RateMomentChallenge.response_off
+    module: RateMoment.Solution
+    status: formalized
+  - source: lem:mask
+    lean: RateMomentChallenge.response_nonzero
+    module: RateMoment.Solution
+    status: formalized
+  - source: thm:transform
+    lean: RateMomentChallenge.transform_neighborhood
+    module: RateMoment.Solution
+    status: formalized
+  - source: thm:local
+    lean: RateMomentChallenge.tripod_neighborhood
+    module: RateMoment.Solution
+    status: formalized
+  - source: thm:feature
+    lean: RateMomentChallenge.identified_iff
+    module: RateMoment.Solution
+    status: formalized
+  - source: thm:feature
+    lean: RateMomentChallenge.identified_capped_iff
+    module: RateMoment.Solution
+    status: formalized
+  - source: thm:feature
+    lean: RateMomentChallenge.identified_laws_iff
+    module: RateMoment.Solution
+    status: formalized
+  - source: cor:fixed
+    lean: RateMomentChallenge.laplace_feature_iff
+    module: RateMoment.Solution
+    status: formalized
+  - source: prop:envelope
+    lean: RateMomentChallenge.correlation_lower
+    module: RateMoment.Solution
+    status: formalized
+  - source: prop:envelope
+    lean: RateMomentChallenge.slope_lower
+    module: RateMoment.Solution
+    status: formalized
+  - source: prop:envelope
+    lean: RateMomentChallenge.correlation_upper
+    module: RateMoment.Solution
+    status: formalized
+  - source: prop:envelope
+    lean: RateMomentChallenge.correlation_upper_strict
+    module: RateMoment.Solution
+    status: formalized
+  - source: prop:envelope
+    lean: RateMomentChallenge.strict_lower
+    module: RateMoment.Solution
+    status: formalized
+  - source: thm:clock
+    lean: RateMomentChallenge.clock_identified_iff
+    module: RateMoment.Solution
+    status: formalized
+  - source: thm:clock
+    lean: RateMomentChallenge.law_clock_iff
+    module: RateMoment.Solution
+    status: formalized
+  - source: prop:atom
+    lean: RateMomentChallenge.cap_one_dirac
+    module: RateMoment.Solution
+    status: formalized
+  - source: prop:atom
+    lean: RateMomentChallenge.point_mass_iff
+    module: RateMoment.Solution
+    status: formalized
+  - source: prop:atom
+    lean: RateMomentChallenge.point_mass_recovery
+    module: RateMoment.Solution
+    status: formalized
+  - source: thm:edge
+    lean: RateMomentChallenge.edge_identified_iff
+    module: RateMoment.Solution
+    status: formalized
+  - source: lem:bridge
+    lean: RateMomentChallenge.separating_pair
+    module: RateMoment.Solution
+    status: formalized
+  - source: lem:bridge
+    lean: RateMomentChallenge.bridge_pair
+    module: RateMoment.Solution
+    status: formalized
+  - source: thm:smooth
+    lean: RateMomentChallenge.smoothed_identification
+    module: RateMoment.Solution
+    status: formalized
+  - source: thm:statistic
+    lean: RateMomentChallenge.statistic_identified_iff
+    module: RateMoment.Solution
+    status: formalized
+  - source: prop:boundary
+    lean: RateMomentChallenge.constant_rate_identified
+    module: RateMoment.Solution
+    status: formalized
+  - source: prop:boundary
+    lean: RateMomentChallenge.constant_rate_witness
+    module: RateMoment.Solution
+    status: formalized
+  - source: prop:boundary
+    lean: RateMomentChallenge.constant_rate_discontinuous
+    module: RateMoment.Solution
+    status: formalized
+  - source: lem:open
+    lean: RateMomentChallenge.strict_transform_pair
+    module: RateMoment.Solution
+    status: formalized
+  - source: lem:open
+    lean: RateMomentChallenge.realize_transform_pair
+    module: RateMoment.Solution
+    status: formalized
+  - source: thm:all
+    lean: RateMomentChallenge.arbitrary_statistic_iff
+    module: RateMoment.Solution
+    status: formalized
+  - source: thm:image
+    lean: RateMomentChallenge.attainable_iff
+    module: RateMoment.Solution
+    status: formalized
+  - source: thm:image
+    lean: RateMomentChallenge.positive_attainable_iff
+    module: RateMoment.Solution
+    status: formalized
+  - source: thm:image
+    lean: RateMomentChallenge.moment_one_iff
+    module: RateMoment.Solution
+    status: formalized
+  - source: thm:image
+    lean: RateMomentChallenge.attainable_mono
+    module: RateMoment.Solution
+    status: formalized
+  - source: thm:exact
+    lean: RateMomentChallenge.exact_second_iff
+    module: RateMoment.Solution
+    status: formalized
+  - source: thm:exact
+    lean: RateMomentChallenge.two_rates
+    module: RateMoment.Solution
+    status: formalized
+  - source: thm:level
+    lean: RateMomentChallenge.inverse_level_interval
+    module: RateMoment.Solution
+    status: formalized
+  - source: thm:times
+    lean: RateMomentChallenge.length_region_iff
+    module: RateMoment.Solution
+    status: formalized
+  - source: thm:times
+    lean: RateMomentChallenge.positive_length_iff
+    module: RateMoment.Solution
+    status: formalized
+  - source: thm:noise
+    lean: RateMomentChallenge.noisy_attainable_iff
+    module: RateMoment.Solution
+    status: formalized
+  - source: thm:conditioning
+    lean: RateMomentChallenge.inverse_error_bound
+    module: RateMoment.Solution
+    status: formalized
+  - source: thm:conditioning
+    lean: RateMomentChallenge.optimal_local_condition
+    module: RateMoment.Solution
+    status: formalized
+  - source: cor:error
+    lean: RateMomentChallenge.inverse_error_with_law_mismatch
+    module: RateMoment.Solution
+    status: formalized
+  - source: prop:binary
+    lean: RateMomentChallenge.binary_contrast_valid
+    module: RateMoment.Solution
+    status: formalized
+  - source: prop:nonuniform
+    lean: RateMomentChallenge.arbitrarily_close_readouts
+    module: RateMoment.Solution
+    status: formalized
+  - source: prop:nonuniform
+    lean: RateMomentChallenge.positive_close_readouts
+    module: RateMoment.Solution
+    status: formalized
+acknowledgements: Lean 4 and Mathlib

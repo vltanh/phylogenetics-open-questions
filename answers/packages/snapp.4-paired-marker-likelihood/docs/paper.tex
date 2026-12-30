@@ -1,0 +1,772 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prt}{\mathbb P}
+\newcommand{\bx}{\partial}
+\newcommand{\calA}{\mathcal A}
+\newcommand{\calK}{\mathcal K}
+\newcommand{\calT}{\mathcal T}
+\newcommand{\wt}{\mathcal W}
+\newcommand{\op}{\operatorname}
+\newcommand{\cov}{\op{Cov}}
+\newcommand{\given}{\,\middle|\,}
+\setlength{\emergencystretch}{1.5em}
+\title{A linked block likelihood for SNAPP}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A species tree can be scored directly from linked biallelic markers by
+tracking which alleles each ancestral chromosome must carry. A weighted
+backward process sums over mutations, coalescences and recombinations within
+any finite ordered block. Its states are counts of partially specified
+haplotypes. Scaling by stationary weights keeps the process substochastic
+even for unequal mutation rates. We derive a pruning algorithm, prove
+uniqueness of its root calculation and sum over phases for population
+allele counts. Ascertainment acts on the joint readout. For a pair of
+chromosomes in a constant population, agreement across markers has positive covariance at every
+finite recombination rate and the covariance decreases strictly to zero.
+The state bound is polynomial in sample size at fixed block length, with
+a rapidly growing exponent. The construction gives a theoretical likelihood
+extension and a reference calculation for small blocks.
+\end{abstract}
+
+\section{The likelihood problem}
+Bryant et al.~\cite{snapp} use unlinked markers to infer a species tree
+without sampling its gene trees. Their Discussion (p.~1930) asks how to use
+linkage. We replace each independent site factor by a joint likelihood
+$L_B$ for an ordered block $B$. A single block may contain every marker.
+For blocks declared mutually independent, the product $\prod_B L_B$
+enters the species tree posterior. Adjacent overlapping windows do not
+meet that independence assumption.
+
+Partial haplotypes and recombination recursions are established tools.
+Griffiths, Jenkins and Song~\cite{griffiths} treat subdivided populations
+and importance sampling. Bhaskar and Song~\cite{bhaskar} give the
+multilocus sampling recursion and study its large recombination limit.
+Kamm et al.~\cite{kamm} compute two-locus likelihoods with changing
+population sizes. Slatkin and Pollack~\cite{slatkin} study concordance
+at linked loci on a species tree. Our aim is to connect the sampling law
+to SNAPP's branch operations, population allele counts and ascertainment.
+The exact block calculation makes no sequential Markov approximation.
+
+\paragraph{Assumptions.}
+Use a rooted binary population tree with no migration. Within each
+population, every unordered pair of ancestral chromosomes merges at rate
+$c>0$, including pairs carrying disjoint sites. With diploid effective
+size $N_e$ and time in generations, $c=1/(2N_e)$. Each chromosome
+splits at rate $r_i\geq0$ just before site $i$ if it has ancestral material
+on both sides. Discard empty pieces. Sites are numbered $0,\ldots,d-1$,
+so $r_0$ has no effect. In an unobserved gap, different breakpoints giving
+the same split contribute additively. These clocks are independent before
+the next event. At a population join, pool the survivors of the two
+child populations. Rates are constant on each finite branch and in the
+infinite root population.
+
+Given this unmarked ancestral recombination graph (ARG), independent
+stationary binary mutation processes evolve down the marginal genealogies.
+Write red as $0$ and green as $1$. At site $i$ choose weights
+$w_i(x)\geq1$, fixed across populations, and a branch speed $s_i\geq0$.
+Set $Z_i=w_i(0)+w_i(1)$, $\pi_i(x)=w_i(x)/Z_i$ and
+\[
+ P_i(t;x,y)=e^{-s_it}\ind_{\{x=y\}}+(1-e^{-s_it})\pi_i(y).
+\]
+The mutation clock from $x$ to $1-x$ has rate $s_i\pi_i(1-x)$.
+One construction refreshes the allele from $\pi_i$ at Poisson rate $s_i$.
+Only the event of no refresh retains the initial allele deterministically.
+The independent stationary root draws are per site, even if sites have
+the same ancestor. Tip masks are fixed or independent of the genealogy and alleles.
+
+\begin{lemma}[SNAPP mutation parameters]\label{lem:source}
+For positive red-to-green and green-to-red rates $u_i,v_i$ put
+$m_i=\min(u_i,v_i)$, $w_i=(v_i,u_i)/m_i$ and $s_i=u_i+v_i$.
+These choices are valid for $c>0$ and nonnegative cut rates, and the two
+flip rates are $u_i$ and $v_i$ respectively.
+\end{lemma}
+\begin{proof}
+Both weights are at least one and the speed is positive.
+Cancel $m_i$ in the stationary probabilities and multiply by $s_i$.
+\end{proof}
+
+\section{States and backward weights}
+A type $a\in\calK$ is a string over $\{*,0,1\}$ with some nonstar
+entry. A star means that this chromosome carries no constraint at that
+site. Write $a\sim b$ when the strings agree wherever both are specified.
+Their union $a\vee b$ retains each specified entry. A vector $x$ counts
+chromosomes by type and $N_i(x)=\sum_{a:a_i\ne *}x_a$ counts site copies.
+Let $n$ bound the sample size at each site. Given the set $S$ of sites
+seen below a population, legal counts satisfy
+\[
+ 1\leq N_i(x)\leq n\quad(i\in S),\qquad N_i(x)=0\quad(i\notin S).
+\]
+The terminal set has $N_i(x)=\ind_{\{i\in S\}}$ at every site.
+
+\begin{theorem}[Size of the count space]\label{thm:state}
+There are $3^d-1$ types and at most $(n+1)^{3^d-1}$ legal vectors.
+For the pair the bound is $(n+1)^8$.
+\end{theorem}
+\begin{proof}
+Delete the all-star word from the ternary strings. Each coordinate is
+bounded by the load of a site carried by its type. Include the legal
+vectors in the resulting box. For a pair, each single-site support
+contributes two types and the full support contributes four.
+\end{proof}
+
+Set
+\[
+ W(a)=\prod_{i:a_i\ne *} w_i(a_i),\qquad
+ \wt(X)=\prod_{a\in X}W(a),\qquad
+ b_S=\prod_{i\in S} Z_i^{-1},
+\]
+where $X$ is a list with repetitions. Run the mutation process backward
+using $P_i$. A split separates the constraints. At a merger, kill a
+conflict. For a compatible pair retain the union with probability
+\[
+ \alpha(a,b)=\prod_{i:a_i=b_i\ne *} w_i(a_i)^{-1}
+\]
+and kill otherwise. For instance, a disjoint merger is always retained.
+This rejection is a likelihood calculation. The underlying unmarked
+genealogy still merges every pair at rate $c$.
+
+\begin{lemma}[Admissible local rules]\label{lem:valid}
+The union operation succeeds precisely on compatible strings and returns
+their coordinatewise union. It is symmetric and carries the union of
+supports. The weights and $Z_i$ are positive.
+The retention factor is symmetric and lies in $(0,1]$. The mutation,
+cut and merger rules define a valid model with nonnegative individual
+rates, positive pair rate and these union and retention properties.
+\end{lemma}
+\begin{proof}
+At each site accept two stars, one specified entry, or equal specified
+entries. A successful union is nonempty because the first type has
+a specified entry. These cases give symmetry and the support property.
+The lower bound on each weight gives positivity and bounds every
+reciprocal by one. Products preserve both bounds. Each individual rate
+is a sum of nonnegative flip and effective cut rates.
+\end{proof}
+
+\begin{lemma}[Local balance]\label{lem:balance}
+The matrices $P_i(t)$ are stochastic for $t\geq0$ and
+$w_i(x)P_i(t;x,y)=w_i(y)P_i(t;y,x)$.
+For an edge on a fixed support let $P(t;a,b)$ be the product over its
+sites, with zero for unequal supports. Even if branch speeds vary,
+\[
+ W(a)P(t;a,b)=W(b)P(t;b,a),\qquad
+ W(a)W(b)\alpha(a,b)=W(a\vee b)\quad(a\sim b).
+\]
+An effective cut $a\mapsto(b,c')$ satisfies $W(a)=W(b)W(c')$.
+\end{lemma}
+\begin{proof}
+Lemma~\ref{lem:valid} makes $\pi_i$ a probability vector. Each row is a
+convex mixture of a point mass and $\pi_i$. The weighted off-diagonal
+entry is $(1-e^{-s_it})w_i(x)w_i(y)/Z_i$, symmetric in $x,y$.
+Multiply over sites. A shared allele contributes a duplicated weight,
+cancelled by its reciprocal. A cut just partitions the factors.
+\end{proof}
+
+\begin{theorem}[Conditional and integrated likelihood]\label{thm:conditional}
+Fix a starting list $X$ and a sequence of compatible marked operations
+(edges, permutations, effective cuts and mergers). Let $Y$ be the resulting
+list, $F$ the product of forward edge probabilities and $G$ the product of
+reverse edge probabilities and retentions. Then $\wt(Y)F=\wt(X)G$.
+If $Y$ is terminal, its stationary prior $p(Y)$ is $\wt(Y)b_S$.
+For any finite collection of such terminal markings $j$,
+\[
+ \sum_j p(Y_j)F_j=\wt(X)b_S\sum_j G_j.
+\]
+This identity integrates over any measure on histories with a finite
+marking set per history and integrable sum of reverse weights. The
+forward sum is then integrable as well.
+\end{theorem}
+\begin{proof}
+Start both products at one. A permutation leaves the weight unchanged.
+Apply Lemma~\ref{lem:balance} at each edge, cut and compatible merger,
+leaving other factors fixed. This proves the first equality by induction.
+In the stationary prior the denominator $Z_i$ appears once per copy of
+site $i$. At a terminal list this leaves precisely $b_S$. Sum termwise,
+then pull the constant $\wt(X)b_S$ out of the integral.
+\end{proof}
+
+To apply this identity, condition on the unmarked graph with its event
+times. Keep a fixed ordering of chromosomes between events and expose
+alleles on every edge endpoint, including subdivisions at population
+boundaries. Complete assignments of the internal alleles consistent with
+the observed $X$ give exactly the compatible markings. On an edge, the
+two endpoint strings specify the term of $P$. At a cut there is only one
+partition into parental constraints. At a merger the parent entries are
+forced by the children and any disagreement has forward weight zero.
+Reading these operations in reverse recovers the same endpoint assignment,
+without counting extra permutations. Consequently the forward sum is the
+conditional data probability and the reverse sum is the probability of
+survival given the unmarked graph. The latter is bounded by one and is
+measurable on each finite event sequence by the explicit edge formulas.
+
+A site already reduced to a single copy may be carried higher in the
+root until the last site resolves. It can never share a site with another
+lineage at that marker. All subsequent changes there preserve its
+stationary distribution and contribute no rejection. On finite branches
+one must continue all clocks even with a single copy, since a sibling
+population may contribute another copy later.
+
+\begin{lemma}[Symmetric pair]\label{lem:symmetric}
+On arbitrary finite marginal vertex sets at two sites with symmetric
+edge kernels, the sum of edge products over assignments consistent
+with the observed alleles is unchanged when every edge is reversed.
+This includes the common factor $2^{-|S|}$ for unit weights.
+\end{lemma}
+\begin{proof}
+For each assignment the observation indicator is unchanged and symmetry
+leaves every edge factor unchanged. Sum the equalities.
+\end{proof}
+
+\section{The count generator}
+Here is a finite model that includes the block rules. Each type in a
+finite alphabet carries a specified set of sites. Individual events of
+type $a$ send the counts $x$ to a proposed vector $z$ or to failure
+$\bx$ at nonnegative rate $D_a(x,z)$. In the block these events flip
+one specified entry or split a type into nonempty sides. A pair merges
+at rate $c>0$. Combination is symmetric and either fails or returns a
+type carrying precisely the union of sites. Retention is symmetric with
+$0<\alpha\leq1$. Write $C_{ab}(x,z)$ for this pair's rate to $z$.
+A conflict contributes $c$ to $\bx$. A compatible pair contributes
+$c\alpha$ to the replacement and $c(1-\alpha)$ to $\bx$. Replacement
+of lists $L$ by $R$ means $z+\op{hist}(L)=x+\op{hist}(R)$.
+Define
+\[
+ q(x,z)=\sum_a x_aD_a(x,z)+\sum_{a,b}m_{ab}(x)C_{ab}(x,z),\qquad
+ m_{ab}(x)=
+ \begin{cases}\binom{x_a}{2}&a=b,\\ x_a x_b/2&a\ne b.\end{cases}
+\]
+For actual events the replacement is uniquely determined by the
+available chromosomes. The matrix on the full count box is
+\[
+ Q_{xy}=q(x,y)\quad(x\ne y),\qquad
+ Q_{xx}=-q(x,\bx)-\sum_{z\text{ in box}}q(x,z).
+\]
+Expressions at artificial box states merely complete the matrix.
+We will show that a legal block state has no event outside the box
+except failure, and no proposal to itself.
+
+\begin{lemma}[Sums by type]\label{lem:types}
+For a list $X$ with histogram $x$, a real function $D$ and a symmetric
+real function $C$,
+\[
+ \sum_i D(X_i)=\sum_a x_aD(a),\qquad
+ \sum_{i<j}C(X_i,X_j)=\sum_{a,b}m_{ab}(x)C(a,b).
+\]
+\end{lemma}
+\begin{proof}
+Group positions by their value. For pairs, sum first over all ordered
+positions and subtract the diagonal. Symmetry halves the result.
+Equal types have coefficient $(x_a^2-x_a)/2$.
+\end{proof}
+
+\begin{theorem}[Projection of the event rates]\label{thm:lump}
+In a valid finite model, pair rates are symmetric. The sum of individual
+and unordered labelled pair rates into each target, including failure,
+is $q(x,z)$. In particular, this holds for the pair with types
+$0*,1*,*0,*1,00,01,10,11$, symmetric mutation, one cut and unit
+retention on compatible pairs.
+\end{theorem}
+\begin{proof}
+Permuting the removed pair preserves the histogram. Symmetric combination
+and retention therefore give the same target rates. Apply
+Lemma~\ref{lem:types} for fixed $x,z$. For the specified pair, union of
+the nonconflicting entries is symmetric and preserves supports, and the
+individual rates sum mutations and the full-support cut. Unit retention
+leaves only conflicts as failures. Substitution gives the stated pair law.
+\end{proof}
+
+\begin{lemma}[Merger progress]\label{lem:progress}
+A legal nonterminal vector has two available chromosomes sharing a
+site. Any available compatible merger whose result carries some site
+gives a legal target with one fewer chromosome.
+\end{lemma}
+\begin{proof}
+Some site load is at least two, supplied by a repeated type or distinct
+types. Remove the available pair and add its union. At each shared site
+the load decreases by one from at least two. All other loads are unchanged.
+In the general finite model the inserted coordinate is bounded by the
+load at a site it carries, and no other coordinate grows.
+Summing the coordinate identities gives the drop in chromosome count.
+\end{proof}
+
+\begin{theorem}[Closure of the block process]\label{thm:closure}
+An update replacing $L$ by $R$ transports any nonnegative integer
+statistic $p$ on types according to
+\[
+ \sum_a z_a p(a)+\sum_{a\in L}p(a)
+   =\sum_a x_a p(a)+\sum_{a\in R}p(a).
+\]
+In the block model every nonzero, nonfailure intensity from a legal
+state leads to a distinct legal state.
+\end{theorem}
+\begin{proof}
+Multiply the coordinate equations by $p$ and sum, using
+Lemma~\ref{lem:types} for the list terms. A nonzero event term has the
+required multiplicity. For a compatible merger use
+Lemmas~\ref{lem:valid} and~\ref{lem:progress}. A flip or cut preserves
+each site load by the transport formula applied to that site's indicator.
+Every resulting coordinate is bounded by a carried load. A cut adds a
+chromosome and a flip changes the removed type's count, so neither
+proposal is a self-transition.
+\end{proof}
+
+\begin{lemma}[Signs and row deficits]\label{lem:matrix}
+For a valid finite model, $q$ is nonnegative. On the box, $Q$ has
+nonnegative off-diagonals and nonpositive row sums. On the legal
+submatrix the sum of row $x$ is at most $-q(x,\bx)$. At each legal
+nonterminal state either $q(x,\bx)>0$ or there is a positive transition
+to a legal state with fewer chromosomes.
+\end{lemma}
+\begin{proof}
+Every contribution is nonnegative. Summing the row cancels all
+off-diagonal rates in the box. Restriction only discards nonnegative
+terms. Choose an overlapping pair by Lemma~\ref{lem:progress}.
+A conflict kills at positive rate. Otherwise its union carries a shared
+site and its retention is positive, giving the smaller state.
+\end{proof}
+
+For a fixed site, before killing, each pair of its extant copies has
+merger rate $c$. Other mergers and cuts leave the copy number unchanged.
+Consequently in the infinite root population its time from $k$ copies
+to $k-1$ is exponential with rate $c\binom{k}{2}$ whenever $k\geq2$.
+All finitely many sites therefore reach one copy in finite time almost
+surely. The bound $nd$ on nonempty chromosomes bounds all event rates
+for fixed parameters, ruling out infinitely many jumps in finite time.
+This justifies using finite histories in Theorem~\ref{thm:conditional}.
+
+\section{The infinite population and finite branches}
+\begin{lemma}[Finite maximum principle]\label{lem:max}
+Let $Q$ be a finite real matrix with nonnegative off-diagonals and
+nonpositive row sums. Let $T$ be terminal states and let $\rho$ be a
+natural number rank. Each nonterminal row must have negative sum or
+a positive entry to a strictly lower rank. If $u\leq b$ on $T$,
+$b\geq0$ and $Qu\geq0$ off $T$, then $u\leq b$ everywhere.
+For any real $b$ there is a unique $h$ with $h=b$ on $T$ and
+$Qh=0$ off $T$.
+\end{lemma}
+\begin{proof}
+If the maximum exceeded $b$, choose a maximizer of least rank.
+Replacing all neighboring values by the maximum increases the row
+action weakly, and strictly if a positive entry reaches lower rank.
+In the other case the row sum times the positive maximum is negative.
+Either case contradicts $Qu\geq0$. For uniqueness, apply the bound
+with $b=0$ to both signs of a homogeneous solution. Replacing the
+terminal rows by identity rows thus gives an injective square linear
+map. It is surjective.
+\end{proof}
+
+\begin{theorem}[Root system]\label{thm:root}
+For the legal submatrix of a valid model the harmonic equations
+\[
+ h(x)=b\quad(x\in T),\qquad \sum_y Q_{xy}h(y)=0\quad(x\notin T)
+\]
+have a unique solution for every $b$, with $0\leq h\leq b$ for $b\geq0$.
+In the block take $b=b_S$. The symmetric pair system has exactly these
+equations with $b=2^{-|S|}$.
+\end{theorem}
+\begin{proof}
+Use the chromosome count as rank. Lemma~\ref{lem:matrix} supplies
+the hypotheses of Lemma~\ref{lem:max}. Bound $h$ with boundary $b$
+and $-h$ with boundary zero. The block rules meet the conditions by
+Lemma~\ref{lem:valid} and $b_S>0$. The pair rates in
+Theorem~\ref{thm:lump} give the same matrix, legal set and terminal
+conditions when identified with the pair coordinates.
+\end{proof}
+
+\begin{theorem}[Uniformization]\label{thm:kernel}
+For any finite real matrix $Q$, $\lambda>0$ and real $t$, set
+$P=I+Q/\lambda$. Then
+\[
+ e^{tQ}=\sum_{k\geq0}e^{-\lambda t}
+                \frac{(\lambda t)^k}{k!}P^k
+\]
+as matrices and entrywise, and the scalar weights sum to one.
+When off-diagonals are nonnegative, row sums nonpositive and
+$\lambda\geq\max_x(-Q_{xx})$, $P$ and all its powers are substochastic.
+For $t\geq0$ the exponential is substochastic, in particular on
+every valid block branch.
+\end{theorem}
+\begin{proof}
+Factor the exponential of $\lambda tP-\lambda tI$ using commutation.
+Apply the power series and continuity of entry evaluation. The scalar
+series is the exponential multiplied by its reciprocal.
+The cap makes the diagonal of $P$ nonnegative and the row bounds give
+the claim for $P$. Multiply nonnegative matrices and bound their row
+sums inductively. For nonnegative times the series is a probability
+mixture. A positive cap exists by finiteness, and
+Lemmas~\ref{lem:valid} and~\ref{lem:matrix} apply to branch matrices.
+\end{proof}
+
+\begin{corollary}[Projection across an entire branch]\label{cor:project}
+Let $P,Q$ be finite matrices on labelled and count spaces and $f$ a
+projection with $\sum_{j:f(j)=b}P_{ij}=Q_{f(i)b}$. For any function $v$
+on counts,
+\[
+ e^{tP}(v\circ f)=(e^{tQ}v)\circ f .
+\]
+The same relation holds for each pair of powers of the corresponding
+uniformization steps with the same positive cap.
+\end{corollary}
+\begin{proof}
+Group each row by $f(j)$. This intertwines the two matrix actions and
+also the identity actions. Add the scaled generators to the identities
+and iterate by induction. Sum the powers with the common scalar weights
+from Theorem~\ref{thm:kernel}. Finite sums over endpoints commute with
+the convergent series.
+\end{proof}
+
+For labelled lists one can use a deterministic ordering of survivors and
+append new pieces. Lists have length at most $nd$ and a finite alphabet.
+Theorem~\ref{thm:lump} gives the projection hypothesis off the diagonal.
+By Theorem~\ref{thm:closure} every actual event either changes the
+histogram or kills the process, so total exits give its diagonal too.
+Equivalently, simulate independent rate-$\lambda$ opportunities and
+use the step matrix, sending missing mass to failure. Thinning gives the
+specified clocks, and the Poisson count of opportunities gives the branch
+kernel. On a legal communicating region the cap need cover only that
+region and its reachable states.
+
+\begin{theorem}[Limit at the root]\label{thm:hit}
+For a substochastic step matrix $P$, a terminal set $T$ and $b\geq0$,
+put $h_0=0$ and $h_{k+1}(x)=b$ on $T$, $(Ph_k)(x)$ elsewhere.
+These functions increase and are bounded by $b$. For a uniformization
+step of a matrix satisfying the sign and cap conditions above, their
+pointwise limit solves the harmonic equations. On the legal submatrix
+of a valid model the limit equals its unique root solution.
+\end{theorem}
+\begin{proof}
+Nonnegativity preserves order and the row sums bound the image of
+the constant $b$. Induction gives the bounds and monotonicity.
+For the legal matrix use Lemma~\ref{lem:matrix} and
+Theorem~\ref{thm:kernel}. Pass through finite row sums to the pointwise
+supremum. Off the boundary the limit satisfies $h=Ph$, hence $Qh=0$.
+Apply Theorem~\ref{thm:root} for uniqueness.
+\end{proof}
+
+For $k\geq1$ the iteration pays $b$ if a terminal state has been reached
+alive by step $k-1$, and zero otherwise. Conditioning on the first step
+proves this interpretation. Passing to the increasing union shows
+that $h$ equals $b$ times the probability of reaching the boundary alive.
+Failure is permanent and carries zero payoff.
+
+\section{Pruning and observations}
+At a tip give the ordered assignments $X_j$ compatible with the data.
+Each distinct labelled assignment occurs once, even when its histogram
+also occurs for another assignment. Delete empty chromosomes and put
+\[
+ M(z)=\sum_{j:\op{hist}(X_j)=z}\wt(X_j).
+\]
+For an internal population with child messages $p,q$ and branch
+kernels $L,R$, propagate the rows and convolve.
+\[
+ M(z)=\sum_{a+b=z}(pL)(a)(qR)(b).
+\]
+Use a common box bound $n$ that covers the total sampled across all
+populations at any marker. Each join is legal on reachable pairs
+because the site loads cannot exceed the corresponding sample counts.
+For a function $v$ on the box let $E_{\calT}(v)$ be the direct sum
+over all compatible leaf assignments, propagated endpoints and join
+states on tree $\calT$. Each summand multiplies leaf weights, branch
+entries, join indicators and the value of $v$ at the final state.
+In recursive form, at a leaf take $\sum_j\wt(X_j)v(\op{hist}(X_j))$.
+At an internal node first sum over each child in turn with continuation
+\[
+ (i,j)\longmapsto \sum_{a,b,z}\ind_{\{a+b=z\}}L_{ia}R_{jb}v(z).
+\]
+
+\begin{lemma}[Join identity]\label{lem:join}
+For any finite states and join relation $J(a,b,z)$,
+\[
+ \sum_{a,b:J(a,b,z)}(pL)(a)(qR)(b)
+   =\sum_{i,j,a,b:J(a,b,z)}p_iq_j L_{ia}R_{jb}.
+\]
+This includes the paired count join. Multiplying by $v(z)$ and summing
+over $z$ gives the nested continuation sum with weights $p_i,q_j$.
+\end{lemma}
+\begin{proof}
+Expand each product inside the finite sum. Commute factors and permute
+the indices, keeping the join indicator on the same endpoints. The pair
+join tests coordinatewise sum.
+\end{proof}
+
+\begin{theorem}[Joint block likelihood]\label{thm:joint}
+For every continuation $v$,
+$E_{\calT}(v)=\sum_z M_{\calT}(z)v(z)$.
+For a valid root model there is a unique value
+\[
+ L_B=\sum_{z\ {\rm legal}} M_{\calT}(z)h(z)
+        =E_{\calT}(\widetilde h),
+\]
+where $h$ solves the root equations with boundary $b_S$ and
+$\widetilde h$ extends it by zero.
+\end{theorem}
+\begin{proof}
+At a tip, sum the histogram indicators. At a join, apply the induction
+hypothesis to each child with the continuation above, then use
+Lemma~\ref{lem:join}. Extend the resulting sum over legal states to the
+box by zero. Existence and uniqueness of $h$ by Theorem~\ref{thm:root}
+give existence and uniqueness of the common value.
+\end{proof}
+
+\paragraph{Why the sum is the sampling probability.}
+Take one ordered sample. Theorem~\ref{thm:conditional} expresses its
+probability as the product of its tip weights, $b_S$ and mean survival
+under the unmarked graph law. Averaging edge assignments amounts to
+running the reverse mutation clocks between unmarked events. At a merger,
+summing the surviving outcomes implements exactly the retention rule.
+This is a killed process with the event rates of Theorem~\ref{thm:lump}.
+Corollary~\ref{cor:project} propagates its counts on each branch.
+Conditional on the lower endpoints the distinct populations evolve
+independently to their join, where pooling just adds histograms.
+Condition successively on those endpoints and use the root payoff from
+Theorem~\ref{thm:hit}. The resulting sum is the direct expansion
+in Theorem~\ref{thm:joint}. Distinct ordered assignments describe
+disjoint sample outcomes, so summing them proves the same statement
+for the tip readouts. This argument uses the coalescent and independent
+mutation clocks specified in the model.
+
+\begin{theorem}[Population allele counts]\label{thm:counts}
+For $d>0$ and $m\leq n$ completely observed chromosomes, let $\calA(r)$
+be the set of all ordered binary $m$ by $d$ arrays with green column
+totals $r_i$. Every such array $X$ has weight
+\[
+ U(r)=\prod_i w_i(1)^{r_i}w_i(0)^{m-r_i}.
+\]
+The count tip contributes
+$U(r)\sum_{X\in\calA(r)} v(\op{hist}(X))$
+to a continuation $v$.
+\end{theorem}
+\begin{proof}
+Exchange the chromosome and site products. At each site, group the
+green rows and the complementary red rows. Each row contributes a
+nonempty type, whose count is at most $m$. Reindex the tip sum by
+the finite set of arrays and factor out their common weight.
+\end{proof}
+
+If the recorded datum is a red count $k_i$, use $r_i=m-k_i$.
+The sum over ordered arrays supplies the multiplicities even at a
+single site, where it reduces to the usual binomial factor.
+For diploid individuals one can restrict each pair of rows to that
+individual's genotype and combine their histograms. A fixed mask
+restricts the allowed entries before enumeration. Keeping the observed
+phases may be more informative than reducing to column totals.
+
+\begin{lemma}[Nonnegativity]\label{lem:positive}
+Frontier weights are positive for valid parameters. For a tree with
+valid branches sharing the root weights, every message is nonnegative
+and its joint root score is nonnegative.
+\end{lemma}
+\begin{proof}
+Use Lemma~\ref{lem:valid} for products at tips and
+Theorem~\ref{thm:kernel} for nonnegative entries at each join.
+Induction preserves the sign, and Theorem~\ref{thm:root} bounds the
+root factors below by zero.
+\end{proof}
+
+\begin{corollary}[Joint ascertainment]\label{cor:readout}
+Let $p(x)$ be masses on a finite sample space, $R(x)$ a finite readout,
+and $A$ the accepted readouts. When $D=\sum_{x:R(x)\in A}p(x)>0$,
+the scores
+\[
+ \ind_{\{z\in A\}}\,\frac{\sum_{x:R(x)=z}p(x)}{D}
+\]
+sum to one over $z$.
+\end{corollary}
+\begin{proof}
+The readout fibres partition the sample space. The selected numerators
+therefore sum to $D$, which cancels.
+\end{proof}
+
+For selection of polymorphism at every site, compute $D$ by a second
+pruning pass. For each fixed missingness mask, sum over all ordered
+assignments of alleles to called positions. Group assignments by
+histogram at each tip. Alongside the histogram carry the set
+$F\subseteq [d]_0\times\{0,1\}$ of site and allele pairs seen among
+those calls, where $[d]_0=\{0,\ldots,d-1\}$. This set records observations,
+so it stays fixed under ancestral mutation and recombination.
+At a join, take the union of the two sets and add the ancestral
+histograms. At the root, retain only the full set of pairs. Each ordered
+sample appears exactly once in this expansion and the root filter keeps
+precisely the selected samples. The sum therefore gives $D$ using
+nonnegative terms, even if the selected fraction is very small.
+The extra state has at most $4^d$ possible values. Multiplying
+single-site selection probabilities would discard the linkage in $D$.
+
+\section{An explicit signal of linkage}
+Take two chromosomes sampled at sites $A,B$ in one population with
+constant rates throughout their ancestry. Assume
+symmetric flip rates $u_A,u_B>0$, pair rate $c>0$ and cut rate $r\geq0$.
+Write $I_i$ for their allele agreement indicator and $T_i$ for the
+time to their common ancestor at site $i$. Put $a=4u_A$, $b=4u_B$
+and $s=a+b$. Given the times, agreement probabilities are
+$(1+e^{-aT_A})/2$ and $(1+e^{-bT_B})/2$, independently across
+sites. This follows by evolving both descendants for their respective
+branch lengths. Each $T_i$ has marginal rate $c$. Thus
+\[
+ \cov(I_A,I_B)=\frac{x-P}{4},\qquad
+ P=\frac{c^2}{(c+a)(c+b)},\qquad x=\E e^{-aT_A-bT_B}.
+\]
+
+Use the two-locus genealogy of Simonsen and Churchill~\cite{simonsen}.
+Before a site resolves, the possible support lists up to permutation are
+$(AB,AB)$, $(AB,A,B)$ and $(A,A,B,B)$.
+Denote the joint transforms starting there by $x,y,z$ respectively.
+Write $H=c/(c+a)+c/(c+b)$. At the first list there is a single
+merger resolving both sites and either double carrier may split.
+At the second list a disjoint pair can reunite, each overlapping pair
+resolves a site, and one chromosome can split. At the last list four
+disjoint pairs can merge and each remaining pair resolves one site.
+After resolution only the exponential waiting time of the other
+site matters. Integrating the holding-time density with discount
+$e^{-st}$ divides each outgoing rate by the total rate plus $s$.
+This yields
+\[
+ \begin{aligned}
+ (c+2r+s)x &=c+2ry,\\
+ (3c+r+s)y&=c(x+H)+rz,\\
+ (6c+s)z&=c(4y+H).
+ \end{aligned}
+\]
+
+\begin{theorem}[Agreement covariance]\label{thm:covariance}
+For any solution of these equations, set
+\[
+ E=3c+s+r\,\frac{2c+s}{6c+s},\qquad
+ D=c+s+2r(1-c/E).
+\]
+Then
+\[
+ \frac{x-P}{4}
+  =\frac{cab}{4(c+a)(c+b)D}>0.
+\]
+This expression decreases strictly with $r$ on $[0,\infty)$ and tends
+to zero. At $r=0$ it equals $(c/(c+s)-P)/4>0$.
+\end{theorem}
+\begin{proof}
+Since $(2c+s)P=cH$, subtracting $P$ gives
+$(6c+s)(z-P)=4c(y-P)$. Substitution in the middle equation gives
+$E(y-P)=c(x-P)$. The first equation yields
+\[
+ D(x-P)=c-(c+s)P=\frac{cab}{(c+a)(c+b)}.
+\]
+As $E>2c$ and $E$ increases with $r$, the factor $1-c/E$ is
+increasing and exceeds $1/2$. Thus $D$ is strictly increasing and
+$D>r$, giving the sign and the limit. At zero recombination substitute
+$x=c/(c+s)$ and clear the positive denominators.
+\end{proof}
+
+\section{Evaluation and scope}
+The reference program uses rational elimination for the infinite root
+population. It orders systems by site-load vectors, since only a shared
+merger lowers a load. At equal loads the coupled equations include
+recombination and disjoint mergers. The implementation groups partial
+assignments by histogram before adding the next sampled row.
+The box bound of Theorem~\ref{thm:state} has an exponent exponential
+in $d$, so the implementation targets small instances.
+
+\paragraph{Bounding numerical error.}
+The program divides finite branches into uniformization substeps
+with Poisson mean at most one. A cutoff of degree $K$ omits at most
+$2/(K+1)!$ of the probability mass per substep, since successive
+terms of the omitted tail have ratio at most $1/(K+2)$.
+For $n_i$ observed copies at site $i$ and $J$ substeps in the tree,
+the absolute loss in either an observation probability or the
+selection probability is at most
+\[
+       \frac{2J}{(K+1)!}\prod_{i:n_i>0} Z_i^{n_i-1}.
+\]
+Indeed, the sum of the weights of all ordered tip assignments is
+$\prod_i Z_i^{n_i}$. Each finite branch contracts total mass by
+Theorem~\ref{thm:kernel}, and a join multiplies the masses of its
+inputs before any filtering. For a fixed assignment, discard paths
+with too many opportunities at any substep. A union bound on the
+discarded mass, followed by the root bound $b_S$ from
+Theorem~\ref{thm:root}, gives the display. Equivalently, sum the
+losses from successive truncations, propagating each loss through
+the remaining exact kernels. This applies when each cap is chosen
+on the states reachable from the incoming truncated message.
+
+The two evaluation passes round nonnegative operations down and up
+respectively. The initial Poisson weight is bounded by rounding the
+signed exponential argument in the corresponding direction and moving
+one decimal step outward from the nearest exponential. Add the omitted
+tail bound to the upper result. For numerator bounds $[l,u]$ and
+selection bounds $[a,b]$ with $a>0$, the conditional probability lies in
+$[l/b,\min(1,u/a)]$. The program increases the cutoff to resolve
+small probabilities and reports an error if the computation limit or
+output precision prevents a resolved answer.
+
+\paragraph{Example.}
+Take one chromosome per species, observed as $00,00,11$ in $A,B,C$.
+Use $c=2$ throughout, $(u_0,v_0)=(1/2,1)$ at the first marker and
+$(u_1,v_1)=(1/4,1/4)$ at the second. The sister split is at time
+$1/5$ and the root split at $3/5$. Condition jointly on both sites
+being polymorphic. With equal prior weights on the displayed candidate
+histories $\theta$, the posterior is proportional to
+$\Prt(\theta)\prod_B L_B(\theta)$ using the conditional scores.
+The input is \texttt{checks/example.json}.
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+Sister pair & Cut rate & Log likelihood & Posterior \\
+\midrule
+$A,B$ & 0 & $-2.802858$ & 0.347897\\
+$A,C$ & 0 & $-3.600518$ & 0.156687\\
+$A,B$ & 1 & $-2.815396$ & 0.343563\\
+$A,C$ & 1 & $-3.631850$ & 0.151853\\
+\bottomrule
+\end{tabular}
+\end{center}
+Even at fixed topology and fixed single-site parameters, the score
+depends on the cut rate.
+
+\paragraph{Scope of verification.}
+The Lean statements cover the numbered results. The conditional identity
+uses finite compatible marked histories, with integrability as a hypothesis
+for averaging. The projection identity assumes equality of projected
+generator rows. The covariance calculation starts from the displayed
+first-step system. The biological interpretations above explain how the
+model supplies these data. The construction of the continuous-time ARG law,
+the identification of its sample paths with the finite histories,
+the clock arguments, numerical bounds and executable code are
+outside the formalization. The likelihood can be used in a species tree
+sampler. The reference implementation evaluates a finite prior grid and
+does not implement a BEAST plugin or scalable genome inference.
+
+\begin{thebibliography}{9}\raggedright
+\bibitem{snapp} D. Bryant, R. Bouckaert, J. Felsenstein, N. A. Rosenberg
+and A. RoyChoudhury. Inferring species trees directly from biallelic
+genetic markers. \emph{Mol. Biol. Evol.} 29 (2012), 1917--1932.
+\href{https://doi.org/10.1093/molbev/mss086}{doi:10.1093/molbev/mss086}.
+\bibitem{griffiths} R. C. Griffiths, P. A. Jenkins and Y. S. Song.
+Importance sampling and the two-locus model with subdivided
+population structure. \emph{Adv. Appl. Probab.} 40 (2008), 473--500.
+\href{https://doi.org/10.1239/aap/1214950213}{doi:10.1239/aap/1214950213}.
+\bibitem{kamm} J. A. Kamm, J. P. Spence, J. Chan and Y. S. Song.
+Two-locus likelihoods under variable population size and fine-scale
+recombination rate estimation. \emph{Genetics} 203 (2016), 1381--1399.
+\href{https://doi.org/10.1534/genetics.115.184820}{doi:10.1534/genetics.115.184820}.
+\bibitem{slatkin} M. Slatkin and J. L. Pollack. The concordance of gene
+trees and species trees at two linked loci. \emph{Genetics} 172
+(2006), 1979--1984.
+\href{https://doi.org/10.1534/genetics.105.049593}{doi:10.1534/genetics.105.049593}.
+\bibitem{bhaskar} A. Bhaskar and Y. S. Song.
+Closed-form asymptotic sampling distributions under the coalescent with
+recombination for an arbitrary number of loci.
+\emph{Adv. Appl. Probab.} 44 (2012), 391--407.
+\href{https://doi.org/10.1239/aap/1339878717}{doi:10.1239/aap/1339878717}.
+\bibitem{simonsen} K. L. Simonsen and G. A. Churchill.
+A Markov chain model of coalescence with recombination.
+\emph{Theor. Popul. Biol.} 52 (1997), 43--59.
+\href{https://doi.org/10.1006/tpbi.1997.1307}{doi:10.1006/tpbi.1997.1307}.
+\end{thebibliography}
+\end{document}

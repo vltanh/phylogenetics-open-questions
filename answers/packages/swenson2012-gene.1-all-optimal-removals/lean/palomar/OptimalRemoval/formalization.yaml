@@ -1,0 +1,202 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+project:
+  name: All minimum leaf removals for duplication-aware gene tree correction
+  description: Exact disjoint enumeration of every cardinality-optimal leaf correction, with a sharp 3^k
+    output bound, counting, deletion marginals, and a specified bootstrap-support tie criterion. Source-reviewed
+    Lean proof drafts; no compilation or kernel acceptance claimed.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - cs.DS
+  - q-bio.PE
+  msc2020:
+  - 68R10
+  - 92D15
+  - 05C85
+sources:
+- title: All minimum leaf removals for duplication-aware gene tree correction
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.tex
+  relationship: other
+  note: Accompanying draft manuscript; proof source is uncompiled.
+- title: Gene tree correction for reconciliation and species tree inference
+  authors:
+  - Krister M. Swenson
+  - Andrea Doroftei
+  - Nadia El-Mabrouk
+  id: doi:10.1186/1748-7188-7-31
+  type: article
+  location: Algorithms for Molecular Biology 7,31 (2012)
+  relationship: background
+  note: The conclusion asks for all optimal removal subsets and bootstrap-guided choice.
+  author_endorsement: not-contacted
+- title: 'Gene tree correction for reconciliation and species tree inference: Complexity and algorithms'
+  authors:
+  - Riccardo Dondi
+  - Nadia El-Mabrouk
+  - Krister M. Swenson
+  id: doi:10.1016/j.jda.2013.06.001
+  type: article
+  location: Journal of Discrete Algorithms 25,51–65 (2014)
+  relationship: background
+  note: Lemma6 and Theorem3 already give obstruction branching and the 3^k decision bound. This package
+    extends the result to a disjoint all-optima family; it does not claim a faster decision algorithm
+    or a kernel.
+  author_endorsement: not-contacted
+- title: 'Correcting gene tree by removal and modification: Tractability and approximability'
+  authors:
+  - Stefano Beretta
+  - Mauro Castelli
+  - Riccardo Dondi
+  id: doi:10.1016/j.jda.2015.03.005
+  type: article
+  location: Journal of Discrete Algorithms 33,115–129 (2015)
+  relationship: background
+  note: Later removal inapproximability and parameterized hardness for modification variants.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: Source-reviewed, uncompiled proofs of literal NAD-certificate persistence, the exact disjoint
+    partition and counts, protected-search correctness, the 3^k family bound, finite block sharpness,
+    marginal addition and score selection. The paper proves the rooted-tree to fork-certificate representation
+    and biological realization of the sharp family separately; these tree conversions, executable complexity,
+    random sampling and novelty are outside Lean.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6 Astra Pro
+    framework: OpenAI Codex
+    tool_setup: Parallel primary-source research, independent model review, Lean proof draft development,
+      and exact Python verification against restricted-tree LCA reconciliation.
+    cost:
+      wall_time: not tracked
+      spend_usd: not tracked
+      hardware: local executor
+    prompting_notes: Continue other GDL open questions; provide paper, matching source-reviewed Lean draft
+      without compilation, Palomar package and PR.
+  spend_usd: not tracked
+  notes: No Lean compilation, kernel audit, Comparator acceptance or Palomar submission is claimed.
+fidelity:
+  divergences: Lean begins with finite fork collections and literal NAD certificates. A paper lemma proves
+    equivalence with the usual LCA model for collections produced from rooted binary trees; the conversion
+    is independently checked in Python. The all-optima finite-set statements match the paper. Biological
+    sharpness realization, resource analysis and sampling probabilities are paper arguments.
+review:
+  status: self-assessed
+  reviewers:
+  - OpenAI Codex agent team (source review)
+  notes: Parent agent independently reviewed witness persistence, disjoint branching, nonheredity and
+    sharpness. No independent human or kernel verification has occurred.
+alignment:
+  namespace: OptimalRemovalChallenge
+  statements:
+  - source: 'Lemma 2: three distinct witness copies'
+    lean: OptimalRemovalChallenge.witness_distinct
+    module: OptimalRemoval.Solution
+    status: proved
+    note: Proof source supplied; compilation pending.
+  - source: 'Lemma 2: every feasible completion hits a current NAD witness'
+    lean: OptimalRemovalChallenge.witness_must_be_hit
+    module: OptimalRemoval.Solution
+    status: proved
+    note: Proof source supplied; compilation pending.
+  - source: 'Theorem 3: exact protected first-deletion partition'
+    lean: OptimalRemovalChallenge.candidates_partition
+    module: OptimalRemoval.Solution
+    status: proved
+    note: Proof source supplied; compilation pending.
+  - source: 'Theorem 3: disjoint branch families'
+    lean: OptimalRemovalChallenge.candidate_branches_disjoint
+    module: OptimalRemoval.Solution
+    status: proved
+    note: Proof source supplied; compilation pending.
+  - source: 'Theorem 3: exact count recurrence'
+    lean: OptimalRemovalChallenge.candidate_count_recurrence
+    module: OptimalRemoval.Solution
+    status: proved
+    note: Proof source supplied; compilation pending.
+  - source: 'Theorem 3: terminal family'
+    lean: OptimalRemovalChallenge.candidates_zero
+    module: OptimalRemoval.Solution
+    status: proved
+    note: Proof source supplied; compilation pending.
+  - source: 'Theorem 3: protected-deleted conflict is empty'
+    lean: OptimalRemovalChallenge.candidates_conflict
+    module: OptimalRemoval.Solution
+    status: proved
+    note: Proof source supplied; compilation pending.
+  - source: 'Theorem 4: every constrained search state is exact at an optimum budget'
+    lean: OptimalRemovalChallenge.search_eq_candidates
+    module: OptimalRemoval.Solution
+    status: proved
+    note: Proof source supplied; compilation pending.
+  - source: 'Theorem 5: ternary search output bound'
+    lean: OptimalRemovalChallenge.search_card_le
+    module: OptimalRemoval.Solution
+    status: proved
+    note: Proof source supplied; compilation pending.
+  - source: 'Theorem 4: complete optimum family at the root'
+    lean: OptimalRemovalChallenge.all_optimal_correct
+    module: OptimalRemoval.Solution
+    status: proved
+    note: Proof source supplied; compilation pending.
+  - source: 'Theorem 5: at most three-to-the-k cardinality optima'
+    lean: OptimalRemovalChallenge.all_optimal_count_le
+    module: OptimalRemoval.Solution
+    status: proved
+    note: Proof source supplied; compilation pending.
+  - source: 'Theorem 6: exact secondary-score selection'
+    lean: OptimalRemovalChallenge.mem_best
+    module: OptimalRemoval.Solution
+    status: proved
+    note: Proof source supplied; compilation pending.
+  - source: 'Theorem 6: existence of a secondary optimum'
+    lean: OptimalRemovalChallenge.best_nonempty
+    module: OptimalRemoval.Solution
+    status: proved
+    note: Proof source supplied; compilation pending.
+  - source: 'Theorem 6: selection preserves minimum cardinality and feasibility'
+    lean: OptimalRemovalChallenge.best_preserves_optimality
+    module: OptimalRemoval.Solution
+    status: proved
+    note: Proof source supplied; compilation pending.
+  - source: 'Section 5: marginal counts lie between zero and family cardinality'
+    lean: OptimalRemovalChallenge.marginal_le_count
+    module: OptimalRemoval.Solution
+    status: proved
+    note: Proof source supplied; compilation pending.
+  - source: 'Section 5: marginal counts add over disjoint families'
+    lean: OptimalRemovalChallenge.marginal_union
+    module: OptimalRemoval.Solution
+    status: proved
+    note: Proof source supplied; compilation pending.
+  - source: 'Theorem 5: sharp product family has three-to-the-k members'
+    lean: OptimalRemovalChallenge.sharp_count
+    module: OptimalRemoval.Solution
+    status: proved
+    note: Proof source supplied; compilation pending.
+  - source: 'Theorem 5: one deletion per independent block is necessary'
+    lean: OptimalRemovalChallenge.blocks_lower_bound
+    module: OptimalRemoval.Solution
+    status: proved
+    note: Proof source supplied; compilation pending.
+  - source: 'Theorem 5: all optimal block hits are exactly the transversals'
+    lean: OptimalRemovalChallenge.blocks_optimal_iff
+    module: OptimalRemoval.Solution
+    status: proved
+    note: Proof source supplied; compilation pending.
+acknowledgements: Lean 4, Mathlib, and the source authors.

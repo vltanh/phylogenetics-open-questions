@@ -1,0 +1,921 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue,
+  pdftitle={Exact coalescent likelihood with weighted counts and signed product tables},pdfauthor={The-Anh Vu-Le}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Hist}{H}
+\newcommand{\cnt}{\mathbf c}
+\newcommand{\wt}{W}
+\newcommand{\Lift}{\mathcal L}
+\newcommand{\fine}{\mathsf F}
+\newcommand{\coarse}{\mathsf C}
+\newcommand{\tip}{\bullet}
+\newcommand{\mass}{\mathsf M}
+\newcommand{\tagged}{\mathcal T}
+\newcommand{\axis}{\mathcal U}
+\newcommand{\vecs}{\mathcal B}
+\newcommand{\ket}[1]{\delta_{#1}}
+\title{Exact coalescent likelihood with weighted counts and signed product tables}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+The probability of a fixed unranked gene tree under the multispecies
+coalescent involves many possible orders of pair mergers. We compute it
+exactly by weighting a residual tree by its number of compatible
+completions. This lets a table retain just the lineage count of each
+maximal gene clade in a population. The full table can still have
+exponential size. We separate a branch into signed products using a
+Vandermonde system, then keep the products separate until a chosen cut.
+With $n$ sampled genes, cut volumes at most $V$, $h$ intervening branches
+and $b$ input tables, at most $(n+1)^{2h}V^b$ product rows suffice.
+Bounded regions between cuts of polynomial volume give polynomial time,
+even with arbitrarily many populations of unbounded fragmentation.
+The unrestricted complexity question remains open.
+\end{abstract}
+
+\section{The question}
+Question \texttt{wu2016.1} asks how to compute the exact probability
+efficiently when the number of populations grows. Wu's CompactCH
+algorithm runs in polynomial time for a fixed number of populations
+\cite{wu2016}. Earlier exact computations sum over coalescent histories
+or ancestral configurations \cite{degnan2005,wu2012}. For ranked gene
+trees the input specifies the event order \cite{stadler2012}. Here only
+the rooted binary topology and leaf labels are given.
+
+Pei and Wu \cite[Sections 3.1--3.3]{pei2017} use the same component
+counts as compact ancestral configurations (CACs). Fine configurations
+in one CAC can have different transition coefficients. STELLS2 uses
+an approximation to evaluate those transitions. The exact rule below
+stores a sum weighted by remaining completion counts, so a table entry
+need not be an event probability. This differs from the weighted
+ancestral configurations of Yu and Nakhleh \cite{yu2013}, which retain
+lineage identities.
+
+Truszkowski, Scornavacca and Pardi \cite{truszkowski2021} give polynomial
+algorithms for monophyletically concordant gene trees and the probability
+of concordance. Weighting handles dispersed discordance when each
+population has few nonsingleton components. Product tables handle populations
+with many independent components that will be assembled higher in the tree. For example, a branch carrying
+$k$ disjoint cherries has $2^k$ possible count vectors, yet its transfer
+from a point input needs only $(2k+1)^2$ product rows.
+
+Throughout, the numbered statements concern finite annotated trees,
+their real-valued evaluators, and prescribed waiting-time integrals.
+The construction of annotations from labelled trees and the operation
+counts are given directly in the text.
+
+\section{Residual trees and the fundamental weighting}
+A residual tree is a finite ordered rooted binary tree. Its leaves are the
+currently distinct lineages of one fixed gene-tree component. A leaf is
+written $\tip$, and $(L,R)$ denotes a fork. Ordering fixes positions. It does
+not multiply the number of genealogies. Let $\ell(T)$ be the number of
+leaves and let
+\[
+ \Hist(\tip)=1,\qquad
+ \Hist((L,R))=
+ \binom{\ell(L)+\ell(R)-2}{\ell(L)-1}\Hist(L)\Hist(R).
+ \tag{1}
+\]
+This counts compatible complete orders of the remaining coalescences.
+Interleave the two descendant orders and place the root coalescence last.
+Let $\operatorname{next}(T)$ be the list of single cherry contractions.
+The list retains multiplicity when different events give equal shapes.
+For a forest $F=(T_1,\ldots,T_k)$ put
+\[
+ \cnt(F)=(\ell(T_1),\ldots,\ell(T_k)),\qquad
+ \wt(F)=\prod_{i=1}^k\Hist(T_i).
+\]
+
+\begin{theorem}[First-event identity]\label{thm:first}
+Every $T'\in\operatorname{next}(T)$ satisfies
+$\ell(T')+1=\ell(T)$. For $T\ne\tip$,
+\[
+ \sum_{T'\in\operatorname{next}(T)}\Hist(T')=\Hist(T).
+ \tag{2}
+\]
+\end{theorem}
+\begin{proof}
+A cherry contraction replaces two leaves by one, proving the size statement.
+For the history identity, partition the complete compatible orders by their
+first cherry contraction. Deleting that first event leaves exactly one
+complete order of the residual tree, and inserting it reverses this map.
+Multiplicity distinguishes different first events.
+Equivalently, induct on $T$.
+Writing $u=\ell(L)-1$ and $v=\ell(R)-1$, the contractions in the left and
+right subtrees contribute respectively
+$\binom{u+v-1}{u-1}\Hist(L)\Hist(R)$ and
+$\binom{u+v-1}{u}\Hist(L)\Hist(R)$ when $u,v>0$.
+Pascal's identity gives (1). When one child is a leaf, only the other term
+is present. When both are leaves there is the single root contraction.
+\end{proof}
+
+For a function $f$ of count vectors define its weighted lift by
+$(\Lift f)(F)=\wt(F)f(\cnt(F))$.
+Let $A$ sum a function over all forests obtained by a single compatible
+cherry contraction in one component. Let $B$ sum a function over all count
+vectors obtained by decrementing one coordinate greater than one. Neither
+operator is a stochastic transition kernel.
+
+\begin{theorem}[Finite ordered-history transfer]\label{thm:finite}
+For every $d\in\N$ and every real function $f$ of count vectors,
+\[
+ A^d\Lift f=\Lift B^d f.
+ \tag{3}
+\]
+\end{theorem}
+\begin{proof}
+For a decrement in component $i$, all successor forests have count vector
+$\cnt(F)-e_i$. The sum of their weights is $\wt(F)$ by Theorem~\ref{thm:first}, while the other
+components contribute unchanged factors. Components of size one have no
+successor. Summing over components gives $A\Lift=\Lift B$.
+The case $d=0$ is the identity. Composing once more proves the induction.
+
+\end{proof}
+
+\begin{theorem}[Branch transfer]\label{thm:branch}
+Let $N\in\N$ and let $c(r,d)$ be arbitrary real coefficients. Define
+\[
+ (A_c f)(F)=\sum_{d=0}^{N}c(\cnt(F),d)(A^d f)(F),\qquad
+ (B_c f)(r)=\sum_{d=0}^{N}c(r,d)(B^d f)(r).
+\]
+Then $A_c\Lift f=\Lift B_c f$ for every $f$.
+\end{theorem}
+\begin{proof}
+Apply Theorem~\ref{thm:finite} separately to each summand and factor out $\wt(F)$.
+No sign, normalization or probability assumption on $c$ is required.
+\end{proof}
+
+\section{Component assembly at species divergences}
+Two operations suffice to describe every component-assembly annotation.
+An adjacent swap exchanges two components. An adjacent glue replaces
+components $L,R$ by the residual tree $(L,R)$, introducing a \emph{pending}
+gene-tree coalescence. It leaves the present lineages distinct, so its new
+lineage count is $\ell(L)+\ell(R)$.
+On count vectors, a glue replaces $a,b$ by $a+b$ and has factor
+\[
+ q(a,b)=\binom{a+b-2}{a-1}.
+ \tag{4}
+\]
+A swap has factor one. For total definitions, an operation addressed beyond
+the available adjacent pair is the identity, with factor one. Correct
+biological annotations never need that convention.
+
+A plan $\pi$ is a finite list of these operations. Write
+$\pi(F)$ and $\pi_{\#}(r)$ for its forest and count actions. Let
+$K_\pi(r)$ be the product of its factors, evaluated successively at the
+current count vector, with $K_{\varnothing}=1$.
+
+\begin{theorem}[Exact assembly weight]\label{thm:assembly}
+For every forest $F$ and every finite plan $\pi$,
+\[
+ \cnt(\pi(F))=\pi_{\#}(\cnt(F)),\qquad
+ \wt(\pi(F))=K_\pi(\cnt(F))\wt(F).
+ \tag{5}
+\]
+\end{theorem}
+\begin{proof}
+Swaps preserve the product of history counts. For a glue, (1) gives exactly
+(4), and leaf counts add. Prefix components and suffix components are
+unchanged. Induction over the list of operations multiplies the factors
+and composes the count actions.
+\end{proof}
+
+For implementation, the same $K$ can be evaluated on a coarse gene-tree
+skeleton. At an old component with lineage count $a$, return $(a,1)$.
+At a fork whose descendant returns are $(a,h)$ and $(b,j)$, return
+$(a+b,q(a,b)hj)$. This postorder evaluation of the glues
+uses only counts and shuffle factors.
+
+\section{Exactness of the complete annotated program}
+An annotated program has the following constructors.
+\begin{enumerate}
+\item $\operatorname{seed}(F)$, specifying an initial residual forest.
+\item $\operatorname{branch}(N,c,P)$, applying the finite branch operator
+      after a descendant program $P$.
+\item $\operatorname{join}(\pi,P,Q)$, independently combining the outputs
+      of $P,Q$ and applying their assembly plan $\pi$.
+\end{enumerate}
+Let $\fine_P$ be the fine evaluator acting on a final test function of
+forests, and $\coarse_P$ the compressed evaluator acting on count tests.
+Their recursive definitions are
+\begin{align*}
+ \fine_{\operatorname{seed}(F)}(g)&=g(F),&
+ \coarse_{\operatorname{seed}(F)}(f)&=\wt(F)f(\cnt(F)),\\
+ \fine_{\operatorname{branch}(N,c,P)}(g)&=\fine_P(A_cg),&
+ \coarse_{\operatorname{branch}(N,c,P)}(f)&=\coarse_P(B_cf),\\
+ \fine_{\operatorname{join}(\pi,P,Q)}(g)
+ &=\fine_P\bigl(F\mapsto\fine_Q(H\mapsto g(\pi(F\mathbin{+\!+}H)))\bigr),
+\end{align*}
+where $+\!+$ concatenates forests, and
+\[
+ \coarse_{\operatorname{join}(\pi,P,Q)}(f)=
+ \coarse_P\bigl(r\mapsto\coarse_Q(s\mapsto
+ K_\pi(r\mathbin{+\!+}s)f(\pi_\#(r\mathbin{+\!+}s)))\bigr).
+ \tag{6}
+\]
+These are finite sums and products. The seed weighting and the join factor
+in (6) are both essential.
+
+\begin{theorem}[Exact whole-program compression]\label{thm:exact}
+For every annotated program $P$ and every real count test $f$,
+\[
+ \fine_P(\Lift f)=\coarse_P(f).
+ \tag{7}
+\]
+\end{theorem}
+\begin{proof}
+Induct on the program. The seed case is its definition. The branch case
+is Theorem~\ref{thm:branch} followed by the induction hypothesis.
+At a join, Theorem~\ref{thm:assembly} and
+$\wt(F+\!+H)=\wt(F)\wt(H)$ rewrite the fine integrand as
+\[
+ \wt(F)\wt(H)K_\pi(\cnt(F)+\!+\cnt(H))
+ f(\pi_\#(\cnt(F)+\!+\cnt(H))).
+\]
+First apply the induction hypothesis for $Q$, pulling the constant
+$\wt(F)$ outside its finite evaluator. Then apply the induction hypothesis
+for $P$. The resulting expression is (6). Linearity of each fine evaluator
+follows immediately by the same structural induction.
+\end{proof}
+
+Let $\operatorname{done}(F)$ equal one exactly when $F=[\tip]$, and zero
+otherwise. Let $\operatorname{done}_{\#}(r)$ equal one exactly when $r=[1]$.
+
+\begin{corollary}[Final likelihood equality]\label{cor:likelihood}
+For every annotated program $P$,
+\[
+ \fine_P(\operatorname{done})=\coarse_P(\operatorname{done}_{\#}).
+ \tag{8}
+\]
+\end{corollary}
+\begin{proof}
+A residual tree has one leaf exactly when it is $\tip$, and
+$\Hist(\tip)=1$. Hence
+$\operatorname{done}=\Lift\operatorname{done}_{\#}$. Apply Theorem~\ref{thm:exact}.
+\end{proof}
+
+\begin{proposition}[Uniqueness]\label{prop:unique}
+Suppose $w$ is any real-valued function on residual binary trees with
+$w(\tip)=1$ and
+\[
+ w(T)=\sum_{T'\in\operatorname{next}(T)}w(T')\qquad(T\ne\tip).
+\]
+Then $w(T)=\Hist(T)$ for every $T$.
+\end{proposition}
+\begin{proof}
+Strongly induct on the number of internal vertices. Every cherry
+contraction reduces that number by one. The asserted equality holds at
+$\tip$. At any other tree substitute the induction hypothesis in the
+recurrence, then apply Theorem~\ref{thm:first}.
+\end{proof}
+Thus the component weighting is forced by the unit-decrement identity and
+normalization at a completed component. This characterizes this particular
+normalization. It does not rule out other useful state transforms.
+
+\section{From labelled trees to a program}
+Let $G$ be a rooted binary gene tree with distinct sampled gene labels,
+$S$ a rooted binary species tree, and map each sampled gene to its species.
+Several genes may map to the same species. Assume every sampled species
+has at least one gene. For population $b$, let $A_b$ be all sampled genes
+in its descendant species. Define $\mathcal C_b$ as the maximal rooted
+clades of $G$ contained in $A_b$.
+
+\paragraph{Canonical partition and the seed.}
+For each gene in $A_b$, ascend in $G$ until the next parent is not wholly
+contained in $A_b$. This gives one member of $\mathcal C_b$ containing that
+gene. Rooted clades are nested or disjoint, so the maximal ones are
+disjoint and partition $A_b$. Uniqueness follows from the same nesting.
+At a sampled species, start with the forest of its components with all
+their sampled leaves still distinct. The ordinary initial mass is one.
+The compressed seed mass is $\prod_{C\in\mathcal C_b}\Hist(G_C)$.
+
+\paragraph{Canonical join.}
+At a species divergence the two child gene sets are disjoint and their
+union is $A_b$. Each old component lies in a unique new component.
+Choose any planar ordering of $G$, sort the old components into that
+leaf order, and do postorder glues of old components whose gene-tree
+roots are siblings, until every new component is assembled. Such glues
+exist because replacing the old components of a new component by leaves
+leaves a finite binary skeleton. Postorder visits all of its internal
+vertices. Every old component appears exactly once. The resulting list
+is exactly $\mathcal C_b$. The finite sort is expressible by adjacent
+swaps, so this produces a plan of the formal model. The program does not
+add a lineage merger at a species divergence.
+
+\paragraph{Compatible events.}
+Any genealogy contributing to the specified $G$ may merge two lineages
+only when they occupy the two children of a still-unperformed gene-tree
+coalescence. All its descendant genes must belong to $A_b$. Such a
+coalescence belongs to one maximal component. Otherwise its own rooted
+clade would contradict maximality. Conversely, every residual cherry
+inside a component is an available compatible pair. Thus the fine
+successor list is exactly the list of compatible Kingman events, with
+one entry per pair event, including multiplicities after shape forgetting.
+The fixed position of each old component in the next skeleton makes
+shape forgetting valid at every subsequent join.
+
+\section{Waiting times on a branch}
+
+For $a$ present lineages let $\lambda_a=\binom a2$. In coalescent units
+each unordered pair has rate one. The waiting density for a prescribed
+first pair at time $u$ is $e^{-\lambda_a u}$. The rate includes every
+pair because an incompatible merger destroys the requested topology.
+For exit count $s\ge1$ and $d$ prescribed events, write the time integral
+as
+\begin{align*}
+ I_{s,0}(t)&=e^{-\lambda_s t},\\
+ I_{s,d+1}(t)&=\int_0^t e^{-\lambda_{s+d+1}u} I_{s,d}(t-u)\,du .
+\end{align*}
+The initial population has $s+d$ lineages in $I_{s,d}$. Let $x=e^{-t}$
+and define the divided differences
+\begin{align*}
+ g_{s,0}(x)&=x^{\lambda_s},\\
+ g_{s,d+1}(x)&=
+ \frac{g_{s,d}(x)-g_{s+1,d}(x)}{\lambda_{s+d+1}-\lambda_s}.
+ \tag{9}
+\end{align*}
+The subscript convention in (9) gives the exit count first.
+The denominators are positive since $\lambda_{j+1}-\lambda_j=j$.
+
+\begin{theorem}[Prescribed pair histories]\label{thm:clock}
+For $s\ge1$, $d\in\N$ and real $t$,
+$g_{s,d}(e^{-t})=I_{s,d}(t)$. Thus, on a branch of duration $t\ge0$,
+the coefficient for entry $a$ and $d$ prescribed pair events is
+$g_{a-d,d}(e^{-t})$ when $d<a$, and zero otherwise.
+\end{theorem}
+\begin{proof}
+Write $G_{s,d}(t)=g_{s,d}(e^{-t})$ and take negative event subscripts
+to mean zero. At $t=0$, (9) gives $G_{s,d}(0)={\bf1}_{d=0}$ by induction.
+The differential identities are
+\[
+ G'_{s,d}=G_{s,d-1}-\lambda_{s+d}G_{s,d}
+         =G_{s+1,d-1}-\lambda_s G_{s,d}.
+\]
+The second equality is (9) rearranged when $d>0$. The derivative formula
+holds at $d=0$ by the exponential derivative. In (9), differentiate
+$G_{s,d}$ using the last expression and $G_{s+1,d}$ using the middle
+one. The terms $G_{s+1,d-1}$ cancel. Division by the rate gap gives
+$G_{s,d}-\lambda_{s+d+1}G_{s,d+1}$, proving the induction.
+
+For $a=s+d+1$ the function $-e^{-\lambda_a u}G_{s,d+1}(t-u)$ has derivative
+$e^{-\lambda_a u}G_{s,d}(t-u)$. Its change from $0$ to $t$ is
+$G_{s,d+1}(t)$ by the initial values. The fundamental theorem of calculus
+and induction give the claimed integral. A nonempty population never
+drops below one lineage, which gives the indicated convention.
+\end{proof}
+
+For the infinite ancestral branch set $x=0$ with $0^0=1$.
+Once $a$ lineages arrive, each prescribed next pair has eventual
+probability $1/\lambda_a$ when $a\ge2$.
+
+\begin{proposition}[Root weights]\label{prop:root}
+At zero survival, $g_{s,d}(0)=0$ for $s>1$ and
+\[
+ g_{1,d}(0)=\prod_{j=2}^{d+1}\lambda_j^{-1}.
+\]
+With invalid indices assigned zero, the coefficient for entry $a$ vanishes
+unless $d+1=a$. For a single component $[a]$ with $a>0$ and cutoff
+$N\ge a-1$, the count branch applied to the completion test returns
+$\prod_{j=2}^a \lambda_j^{-1}$.
+\end{proposition}
+\begin{proof}
+Positive $\lambda_s$ gives the first assertion at $d=0$ and (9)
+propagates it. For $s=1$, the second numerator term vanishes, so each
+step divides by $\lambda_{d+2}$. On a single component there is one
+possible decrement above one and none at one. Induction gives
+$B^d\operatorname{done}_{\#}([a])={\bf1}_{d+1=a}$.
+\end{proof}
+
+\begin{example}[Equal counts, unequal completion probabilities]\label{ex:weights}
+Write $D=(\tip,\tip)$ and $T=(\tip,D)$. Starting with the gene tree
+$(T,T)$, two contractions can leave either $U=(D,D)$ or $Z=(\tip,T)$.
+Both forests $[U]$ and $[Z]$ have count vector $[4]$. The fine
+completion weights on the infinite branch at cutoff three are
+$2/18$ and $1/18$, respectively.
+\end{example}
+\begin{proof}
+Contract the cherry in the first triple, leaving $(D,T)$. Contracting
+the right cherry gives $U$ and contracting the left one gives $Z$.
+The history counts from (1) are two and one. The completion test is
+the weighted lift of its count version, so Theorem~\ref{thm:branch}
+reduces the two fine weights to these history counts times the common
+product $1/(1\cdot3\cdot6)$ of Proposition~\ref{prop:root}.
+\end{proof}
+
+\paragraph{Stochastic interpretation.}
+Use entry $a=|r|=\sum_i r_i$, the coefficient in
+Theorem~\ref{thm:clock} on each finite edge, and
+Proposition~\ref{prop:root} at the root. Cutoffs can be the sample
+sizes below the respective edges because each event decreases the
+lineage total by one. At a divergence, histories on the disjoint
+descendant populations are independent. Consequently the fine evaluator
+sums the correct products over precisely the compatible pair histories
+\cite{degnan2005,truszkowski2021}. By Corollary~\ref{cor:likelihood}
+the compressed completion test gives $\Pr(G\mid S)$.
+
+\section{Direct tables}
+
+For a head coordinate $a$ write $u(a)=\max(a-1,0)$ and let
+$f_b(s)=f(b::s)$ for a tail vector $s$. The formal count operators
+allow zero coordinates, which never decrement.
+
+\begin{lemma}[Coordinate shuffles]\label{lemma:shuffle}
+For all $a,d\in\N$ and tails $r$,
+\[
+ B^d f(a::r)=\sum_{k=0}^{\min(d,u(a))}
+ \binom dk B^{d-k}f_{a-k}(r).
+ \tag{10}
+\]
+\end{lemma}
+\begin{proof}
+The claim at $d=0$ is the identity. For the next power, the first step
+acts either on the head, when $a>1$, or on the tail. In the head case
+the remaining word uses $k-1$ head steps and in the tail case it uses
+$k$. Applying the induction hypothesis and combining the coefficients
+gives Pascal's identity, with missing terms read as zero. No head can
+contribute more than $u(a)$ steps.
+\end{proof}
+
+For positive $r$ the contribution from a specified exit $s$ with
+$1\le s_i\le r_i$ follows by repeated use of (10).
+Write $d_i=r_i-s_i$ and $d=\sum_i d_i$. The product of the binomial
+factors telescopes to the multinomial. Thus the direct branch kernel is
+\[
+ K_x(r,s)=\frac{d!}{\prod_i d_i!}\,g_{|s|,d}(x).
+ \tag{11}
+\]
+A direct table sends each entry to its possible exits using (11), and
+combines pairs of child entries at a join using (6).
+
+For population $p$ let $n_i$ be the original leaf counts of its maximal
+gene components. Put $V_p=\prod_i n_i$, $U=\max_p V_p$, and let $a$
+be the maximum number of nonsingleton components over populations.
+
+\begin{proposition}[Direct table sizes]\label{prop:volume}
+For positive capacities $n_i$ on any finite index set, the box
+$1\le r_i\le n_i$ has cardinality $\prod_i n_i$.
+If $n_i\le n$, the product is at most $n^{\#\{i:n_i>1\}}$.
+For any $U\le n^a$,
+\[
+ mnU^2+mn^3\le mn^{2a+1}+mn^3.
+\]
+\end{proposition}
+\begin{proof}
+Represent $r_i$ by its zero-based index $r_i-1$ in the Cartesian
+product. Drop factors equal to one and bound the rest by $n$.
+Squaring the volume bound and multiplying by $mn$ gives the inequality.
+\end{proof}
+
+\paragraph{Arithmetic cost.}
+Take $m$ populations and $n$ sampled genes. The number of entering and
+leaving vector pairs per branch is at most $U^2$, as is the number of
+child pairs per join. With factorials and binomials tabulated, (11) and
+the join skeleton each cost $O(n)$ arithmetic operations per pair.
+Filling (9) through entry $n$ costs $O(n^2)$ per population, including
+the diagonal since consecutive exponents differ by successive integers.
+Computing all clade memberships, component lists and assembly skeletons
+by direct scans costs at most $O(mn^3)$ elementary steps. This gives
+$O(mnU^2+mn^3)$ arithmetic operations and $O(mU+n^2)$ scalars for the
+messages and reusable branch arrays, apart from indices and tree data.
+
+If every population induces a gene clade, $a\le1$. For a discordant
+example, take a common binary backbone and replace each tip $i$ by
+$((a_i,b_i),c_i)$ in $S$ and by $((a_i,c_i),b_i)$ in $G$. The cherry
+population $\{a_i,b_i\}$ has only singleton components. Each full
+triple and each backbone clade has one component. Thus $a=1$ despite
+arbitrarily many discordant triples. Substituting arbitrary matching
+trees for their individual labels keeps $a\le2$.
+
+\section{Separating a wide branch}
+
+A population with many nonsingleton components can have exponential
+volume. Instead of enumerating its exits, consider a branch coefficient
+$c(|r|,d)$ depending only on the entry total and the event count.
+The only couplings in (11) are through these totals. An exponential
+generating function absorbs the shuffles. Interpolating both exponents
+then separates the coordinates.
+
+\subsection{A generating function and a grid}
+For real $x,y$ define a one-coordinate operator by
+\[
+ \axis_{x,y}(a,h)=x^a\sum_{k=0}^{u(a)}\frac{y^k}{k!}h(a-k).
+\]
+Here $x$ is an interpolation variable, independent of branch survival.
+Set $\tagged_{x,y}([],f)=f([])$ and
+\[
+ \tagged_{x,y}(a::r,f)=\axis_{x,y}(a,b\mapsto \tagged_{x,y}(r,f_b)).
+\]
+Thus for fixed parameters each coordinate can be processed independently.
+
+\begin{lemma}[Generating function]\label{lemma:series}
+For $|r|\le N$,
+\[
+ \tagged_{x,y}(r,f)=x^{|r|}
+ \sum_{d=0}^{N}\frac{y^d}{d!}B^df(r).
+ \tag{12}
+\]
+\end{lemma}
+\begin{proof}
+Each decrement reduces the total by one, so $B^df(r)=0$ for $d>|r|$.
+For an empty vector only degree zero contributes. For $a::r$ use
+Lemma~\ref{lemma:shuffle}, write $d=k+j$, and apply
+\[
+ \frac{y^{k+j}}{(k+j)!}\binom{k+j}k
+   =\frac{y^k}{k!}\frac{y^j}{j!}.
+\]
+For each $k\le u(a)$ extend the tail sum through $j=N$. Terms with
+$k+j>N$ vanish because $a+|r|\le N$. Splitting $x^{a+|r|}$ and
+applying induction to the tail gives the recursion for $\tagged$.
+\end{proof}
+
+Take $J=\{0,\ldots,N\}$ and $D=(i^k)_{i,k\in J}$, with $0^0=1$.
+For values $g(0),\ldots,g(N)$ put
+$\mu(g)=(D^\mathsf{T})^{-1}g$, treating $g$ as a column.
+For each $i$ define
+\[
+ w_i(d)=\mu(a\mapsto c(a,d)d!)_i,\qquad C_{ij}=\mu(w_i)_j .
+\]
+The coefficients may have either sign.
+
+\begin{lemma}[Moment identities]\label{lemma:moments}
+For $k,a,d\in J$ and any $g,c$,
+\[
+ \sum_{i\in J}\mu(g)_i i^k=g(k),\qquad
+ \sum_{i,j\in J} C_{ij}i^a\,\frac{j^d}{d!}=c(a,d).
+\]
+\end{lemma}
+\begin{proof}
+The Vandermonde matrix $D$ is invertible because its real nodes are
+distinct. Multiplication by $D^\mathsf{T}$ gives the first identity.
+Apply it first to $w_i$ at $d$, then to $a\mapsto c(a,d)d!$ at $a$,
+and divide by $d!$.
+\end{proof}
+
+\begin{theorem}[Separated branch]\label{thm:grid}
+For the cutoff $N$, coefficient $c(|r|,d)$, $|r|\le N$ and any count test,
+\[
+ B_c f(r)=\sum_{i,j\in J} C_{ij}\tagged_{i,j}(r,f).
+ \tag{13}
+\]
+\end{theorem}
+\begin{proof}
+Use Lemma~\ref{lemma:series} in each summand and interchange the finite
+sums. For a fixed $d$, Lemma~\ref{lemma:moments} gives coefficient
+$c(|r|,d)$ on $B^d f(r)$.
+\end{proof}
+
+\subsection{Product rows}
+
+An axis $A$ is a finite vector supported on $1,\ldots,p_A$.
+Write $A[h]=\sum_{a=1}^{p_A} A(a)h(a)$. For a list $L$ of axes
+write $L[f]$ for their product acting on $f$, so
+\[
+ [\,][f]=f([]),\qquad (A::L)[f]=A[a\mapsto L[f_a]] .
+\]
+A row $(z,L)$ has real scalar $z$ and contributes $zL[f]$.
+A table $M$ is a list of rows with
+$\mass_M(f)=\sum_{(z,L)\in M} zL[f]$.
+Values and scalars may be negative. Let $\ket a$ be a point axis with
+mass one at $a>0$ and capacity $a$.
+
+The coordinate operations are
+\begin{align*}
+ A^{x,y}(k)
+ &=\sum_{a=k}^{p_A} A(a)x^a\frac{y^{a-k}}{(a-k)!},
+ &&1\le k\le p_A,\\
+ (A*B)(k)
+ &=\sum_{\substack{a+b=k\\1\le a\le p_A,\;1\le b\le p_B}}
+        A(a) B(b) q(a,b),
+ &&1\le k\le p_A+p_B .
+\end{align*}
+For an assembly plan $\pi$, let $\pi_*L$ execute the same swaps and
+replace adjacent axes $A,B$ at each glue by $A*B$, with the same
+out-of-range convention.
+
+\begin{lemma}[Axis identities]\label{lemma:axes}
+For any test $h$ on individual counts,
+\begin{align*}
+ A^{x,y}[h]&=A[a\mapsto\axis_{x,y}(a,h)],\\
+ (A*B)[h]&=A[a\mapsto B[b\mapsto q(a,b)h(a+b)]].
+\end{align*}
+For any assembly plan and count test,
+\[
+  (\pi_*L)[f]= L[r\mapsto K_\pi(r)f(\pi_\#(r))].
+\]
+\end{lemma}
+\begin{proof}
+In the first sum, fix $a$ and write the output $k=a-d$.
+The second sum collects all pairs with the same $a+b$. These
+reindexings give the two identities, including zero contributions
+outside the supports. Interchanging finite sums implements a swap.
+The convolution identity implements a glue at the front. An unchanged
+prefix of axes merely adds outer sums. Induction along the plan gives
+the asserted count action and factor.
+\end{proof}
+
+A schedule uses seeds, branches, joins and \emph{cuts}. A seed $F$
+produces a single row with scalar $\wt(F)$ and the point axes for
+$\cnt(F)$. The other operations on tables are as follows.
+
+\begin{itemize}
+\item A join produces $(zw,\pi_*(L+\!+H))$ from each pair
+$(z,L),(w,H)$ of child rows.
+\item For a branch with cutoff $D_0$ and total-dependent coefficient
+$c$, choose $N=\max(D_0,\sum_{A\in L}p_A)$ for each row. Extend $c$
+by zero above $D_0$ for the grid solve.
+For each $i,j\in J$ output the row with scalar $zC_{ij}$ and axes
+$A^{i,j}$ for $A\in L$.
+\item A cut takes the union of the input boxes
+$\vecs(L)=\prod_{A\in L}\{1,\ldots,p_A\}$. For each distinct $r$ in
+this union output a point row at $r$ with scalar
+$\mass_M({\bf1}_{\{r\}})$.
+\end{itemize}
+Zero rows can be dropped in an implementation. The formal lists retain
+them, so the size bounds apply before testing for cancellation.
+
+\begin{proposition}[Row operations]\label{prop:mixture}
+Write $M\bowtie_\pi R$ for a join, $M'$ for the branch result and
+$\operatorname{pack}(M)$ for a cut. Then
+\begin{align*}
+ \mass_{M\bowtie_\pi R}(f)
+ &=\mass_M\!\left(r\mapsto\mass_R\!\left(s\mapsto
+ K_\pi(r+\!+s)f(\pi_\#(r+\!+s))\right)\right),\\
+ \mass_{M'}(f)&=\mass_M(B_c f),\\
+ \mass_{\operatorname{pack}(M)}(f)&=\mass_M(f).
+\end{align*}
+Here $B_c$ has the specified branch cutoff $D_0$.
+\end{proposition}
+\begin{proof}
+Concatenation integrates over the independent product of the child
+rows. Apply Lemma~\ref{lemma:axes} to each joined list, then distribute
+the scalar factors. For a branch, the same lemma applied along a row
+identifies the transformed product with the original product acting
+on $r\mapsto\tagged_{i,j}(r,f)$. Every supported $r$ satisfies
+$|r|\le N$. Sum the grid weights and apply Theorem~\ref{thm:grid}.
+The extra degrees have zero coefficients. Finally, on the union of
+the boxes, $f$ agrees with the sum of its point indicators times its
+values. All coordinates there are positive, so the point axes evaluate
+these tests exactly. Linearity proves the cut identity.
+\end{proof}
+
+\begin{theorem}[Scheduled evaluation]\label{thm:schedule}
+For any schedule, let $P$ be the program obtained by erasing cuts and
+reading each branch coefficient at the entry total. Let $M$ be the
+resulting table of rows. Then
+\[
+ \mass_M(f)=\coarse_P(f),\qquad
+ \mass_M(\operatorname{done}_{\#})=\fine_P(\operatorname{done})
+\]
+for every count test $f$ in the first identity.
+\end{theorem}
+\begin{proof}
+Induct on the schedule. Seed counts are positive and their point axes
+give the seed rule. Proposition~\ref{prop:mixture} gives exactly the
+recursive evaluator at each remaining constructor.
+Use Corollary~\ref{cor:likelihood} for the completion test.
+\end{proof}
+
+A timed schedule assigns a duration $t$ and cutoff to each finite branch,
+and records the same seeds, joins and cuts. Its integral program uses
+$I_{a-d,d}(t)$ on valid indices and zero elsewhere. Its table schedule
+uses $g_{a-d,d}(e^{-t})$ with the same convention.
+
+\begin{corollary}[Timed evaluation]\label{cor:calendar}
+Erasing the cuts in the table schedule gives the integral program.
+Append a root branch with any common cutoff, using the reciprocal
+product rule in the integral program and survival zero in the table
+schedule. The fine integral sum for completion equals the final
+table value on $\operatorname{done}_{\#}$.
+\end{corollary}
+\begin{proof}
+Theorem~\ref{thm:clock} identifies every finite coefficient, so induction
+on the schedule gives equality of the programs. Proposition~\ref{prop:root}
+identifies the appended coefficients. Apply Theorem~\ref{thm:schedule}.
+\end{proof}
+
+\section{When product tables are small}
+
+For each subprogram define its original capacities $b(P)$ by taking the
+seed counts, leaving them unchanged at branches and cuts, and applying
+the count plan to the concatenated capacities at a join. For the
+labelled-tree construction these are exactly the original component
+leaf counts. The volume of this box is $\prod_i b_i(P)$.
+
+\begin{lemma}[Support and cuts]\label{lemma:box}
+Every row at $P$ has one axis for each original component, with
+$p_{A_i}\le b_i(P)$. A cut at $P$ has at most $\prod_i b_i(P)$ output rows.
+\end{lemma}
+\begin{proof}
+At a seed the capacities agree. A branch preserves axis capacities.
+A swap permutes both lists and a glue adds corresponding neighbors,
+preserving the inequalities. A cut uses point capacities drawn from
+the input boxes, so it preserves the inequalities too. The union of
+these boxes lies in the original box. Each distinct key appears once,
+giving the bound by multiplying the coordinate sizes.
+\end{proof}
+
+At any position, trace down to the first cuts encountered on each
+descending path. Let $h$ count the branches visited strictly above
+those cuts, and $b$ the cuts encountered. In particular, a seed gives
+$(h,b)=(0,0)$ and the output of a cut gives $(0,1)$. A join adds
+the two pairs, and a branch increments $h$.
+
+\begin{theorem}[Region bound]\label{thm:width}
+Suppose the original capacities sum to at most $n$ at every position,
+each cutoff is at most $n$, and the original box volume at every cut
+is at most $V$. Then at the position with parameters $(h,b)$ the
+number of rows is at most
+\[
+                         (n+1)^{2h} V^b .
+ \tag{14}
+\]
+\end{theorem}
+\begin{proof}
+A seed gives one row. By Lemma~\ref{lemma:box}, a cut gives at most
+$V$ rows and each sum of axis capacities is at most $n$. Thus each
+branch uses $N\le n$ and multiplies the row count by at most $(n+1)^2$.
+A join multiplies the two child row counts. These recursions give (14)
+by structural induction.
+\end{proof}
+
+\begin{example}[Many cherries]\label{ex:cherries}
+Take a seed consisting of $k$ disjoint cherries and apply a single
+total-dependent branch of cutoff $2k$. Its box volume is $2^k$ and
+the formal list has exactly $(2k+1)^2$ rows for every coefficient array.
+\end{example}
+\begin{proof}
+Each cherry has capacity two. The seed is one product, the branch
+chooses $N=2k$, and there is one output per ordered grid pair.
+\end{proof}
+
+\paragraph{A family with one sample per species.}
+Use triples of distinct labels $(a_i,b_i,c_i)$ for $1\le i\le k$.
+In $G$ substitute $((a_i,b_i),c_i)$ at each leaf of a binary backbone.
+In $S$ form separate binary clades of all the $a_i$, all the $b_i$,
+and all the $c_i$, join the first two clades, then join the last one.
+Within each of the three groups all components are singletons. At the
+join of the first two, the components are exactly the $k$ cherries.
+The scalar entering their branch includes survival below the join,
+and the entering counts form one point. The next join assembles all
+triples and the backbone into a single axis. With positive finite
+durations every subset of cherry contractions on the wide branch
+has positive probability. Thus the direct exit table really has $2^k$
+entries, while the product calculation there is quadratic in rows.
+
+Substitute independent copies of this construction for leaves of a
+second matching backbone in both trees. Each full copy, and each clade
+on the second backbone, has one component. Make cuts at these narrow
+populations and in the singleton groups. The number of branches and
+input cuts in each region stays bounded and cut volumes are at most
+$n$. Both the number of copies and the fragmentation inside a copy
+can grow. In particular the bound here allows arbitrarily many
+populations for which the full box exceeds every fixed polynomial in
+the copy size.
+
+\paragraph{Cost of a region.}
+Let $W$ be the maximum of the right side of (14) over all positions.
+For a nonempty schedule $W\ge1$. The matrices of the moment solve can be
+computed from the coefficients of the cardinal polynomials
+\[
+ L_i(z)=\prod_{j\in J,\ j\ne i}\frac{z-j}{i-j}.
+\]
+Indeed, $L_i(j)={\bf1}_{i=j}$, so the coefficients of $L_i$ form
+row $i$ of $(D^\mathsf{T})^{-1}$. Multiplication by linear factors and
+the two dense matrix products cost $O(n^3)$ per grid solve. The sample
+size cutoff lets all rows of the branch share a grid. Even a separate
+solve per incoming row fits the bound below. For each
+output row, direct coordinate summation costs
+$O(\sum_i p_{A_i}^2)\subseteq O(n^2)$ after tabulating powers and
+factorials. A join has $O(n)$ glues, each costing $O(n^2)$ or less for
+one row pair, and a permutation of the coordinates. A cut can tabulate
+by accumulating each row over its box in $O(nV)$ operations. The final
+root has one component. Hence with $O(m)$ cuts one may use
+\[
+ O\!\left(m(n^3 W+nVW+n^3)\right)
+\]
+arithmetic operations, storing $O(mnW+n^2)$ scalars apart from
+indices and tree data. The cut cost uses array indexing in the
+original box. If the input or output of a cut lies on a narrow branch,
+one may apply (11) between explicit tables there instead. This adds
+at most $O(mnV^2)$ operations. For fixed bounds on $h,b$ and polynomial
+$V$, both variants are polynomial in the numbers of genes and
+populations.
+
+\paragraph{Bit lengths.}
+Suppose each branch survival is a rational $p/q\in[0,1]$ of at most
+$L$ bits. All computations can be exact. For an entry bound $n$, a
+common denominator for a branch table divides
+\[
+ q^{\lambda_n}\prod_{1\le s<a\le n}(\lambda_a-\lambda_s).
+\]
+To see this, expand (9) along recursion paths. Each path shortens
+the interval and uses a rate difference indexed by any one interval
+at most once. All diagonal exponents are at most $\lambda_n$.
+There are at most $2^n$ terms per entry and each has magnitude at most
+one. Grid inverses add only polynomial bit length. Their denominators
+divide $n!$ because $|\prod_{j\ne i}(i-j)|=i!(N-i)!$, and the sum of
+the absolute numerator coefficients is at most $(n+1)^n$.
+The factors from the axis transfers divide products of factorials
+with arguments at most $n$. A common denominator can therefore use
+the branch denominator above times $(n!)^{n+2}$ per separated branch.
+The infinite root has the reciprocal rate product.
+
+In an expanded term each descendant population occurs once. A join
+multiplies disjoint descendants and a cut only sums entries and
+introduces point axes. Thus common denominators multiply over
+populations without repeated squaring of an inherited denominator.
+All local integer factors have polynomial bit length, including powers
+of grid nodes and binomial coefficients. An expanded term uses a
+polynomial number of such factors. The logarithm of the number of
+terms is polynomial too, since a term specifies grid indices and
+lineage counts at polynomially many positions, each chosen from at
+most $n+1$ values, together with the paths used for (9). The same
+bounds hold for intermediate partial sums. Reduced fractions therefore
+have polynomial bit length in $m,n,L$, giving polynomial bit cost on
+the bounded regions above. For general real durations the statements
+are exact identities. Signed interpolation can suffer substantial
+cancellation in floating point.
+
+\section{Scope and checks}
+Lean proves the numbered statements for annotated inputs, including
+the waiting integrals, arbitrary finite history coefficients in the
+weighted compression, total-dependent coefficients in the product
+construction, and the bounds on box and row sizes. The hand argument
+connects labelled trees and the stochastic sampling model to the
+annotations. It supplies the operation and bit counts. The Python
+implementation and input parser have executable tests, without a
+formal refinement from source code.
+
+The exact checks use a separate enumerator of sets of extant labelled
+gene nodes. It tries every allowed pair and evaluates prescribed
+history weights by
+\[
+ \sum_{j=s}^a \frac{x^{\lambda_j}}
+                      {\prod_{k=s,\ k\ne j}^{a}(\lambda_k-\lambda_j)} .
+\]
+This follows by induction on $a-s$ in (9). An interior term acquires
+the difference $(\lambda_a-\lambda_j)-(\lambda_s-\lambda_j)$ over
+the common product, cancelling the rate gap. The endpoints acquire
+the missing outer factor, with the sign reversed at $j=a$.
+The checks include labelled topology pairs through five leaves,
+normalization over gene trees, multiple samples per species, unequal
+durations, zero and infinite limits, and comparisons of the postorder
+skeleton with explicit plans. Separate grid tests use signed inputs,
+nested branches and repeated wide populations.
+
+This gives a partial answer to \texttt{wu2016.1}. A long region of
+wide populations can make (14) exponential. Neither the maximum
+volume nor the number of branches between small boxes is bounded on
+all tree pairs. The analysis concerns the probability of a specified
+gene topology under a fixed species tree.
+
+\begin{thebibliography}{9}
+\bibitem{degnan2005} J. H. Degnan and L. A. Salter.
+Gene tree distributions under the coalescent process.
+\emph{Evolution} 59 (2005), 24--37.
+\href{https://doi.org/10.1111/j.0014-3820.2005.tb00891.x}{doi:10.1111/j.0014-3820.2005.tb00891.x}.
+\bibitem{wu2012} Y. Wu.
+Coalescent-based species tree inference from gene tree topologies under
+incomplete lineage sorting by maximum likelihood.
+\emph{Evolution} 66 (2012), 763--775.
+\href{https://doi.org/10.1111/j.1558-5646.2011.01476.x}{doi:10.1111/j.1558-5646.2011.01476.x}.
+\bibitem{wu2016} Y. Wu.
+An algorithm for computing the gene tree probability under the multispecies
+coalescent and its application in the inference of population tree.
+\emph{Bioinformatics} 32 (2016), i225--i233.
+\href{https://doi.org/10.1093/bioinformatics/btw261}{doi:10.1093/bioinformatics/btw261}.
+\bibitem{pei2017} J. Pei and Y. Wu.
+STELLS2: Fast and accurate coalescent-based maximum likelihood inference
+of species trees from gene tree topologies.
+\emph{Bioinformatics} 33 (2017), 1789--1797.
+\href{https://doi.org/10.1093/bioinformatics/btx079}{doi:10.1093/bioinformatics/btx079}.
+\bibitem{truszkowski2021} J. Truszkowski, C. Scornavacca and F. Pardi.
+Computing the probability of gene trees concordant with the species tree
+in the multispecies coalescent.
+\emph{Theoretical Population Biology} 137 (2021), 22--31.
+\href{https://doi.org/10.1016/j.tpb.2020.12.002}{doi:10.1016/j.tpb.2020.12.002}.
+\href{https://arxiv.org/abs/2001.06741}{arXiv:2001.06741v2}.
+\bibitem{stadler2012} T. Stadler and J. H. Degnan.
+A polynomial time algorithm for calculating the probability of a ranked
+gene tree given a species tree.
+\emph{Algorithms for Molecular Biology} 7 (2012), 7.
+\href{https://doi.org/10.1186/1748-7188-7-7}{doi:10.1186/1748-7188-7-7}.
+\bibitem{yu2013} Y. Yu and L. Nakhleh.
+Fast algorithms and heuristics for phylogenomics under ILS and hybridization.
+\emph{BMC Bioinformatics} 14, Suppl. 15 (2013), S6.
+\href{https://doi.org/10.1186/1471-2105-14-S15-S6}{doi:10.1186/1471-2105-14-S15-S6}.
+\end{thebibliography}
+\end{document}
