@@ -1,82 +1,517 @@
 \documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
 \usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm,booktabs,array,longtable}
-\usepackage[hidelinks]{hyperref}
-\newtheorem{theorem}{Theorem}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,tikz,hyperref}
+\definecolor{deep}{RGB}{19,72,83}
+\definecolor{rust}{RGB}{151,69,27}
+\hypersetup{colorlinks=true,linkcolor=deep,citecolor=deep,urlcolor=deep}
+\newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
 \newcommand{\E}{\mathbb E}
 \newcommand{\Prob}{\mathbb P}
 \newcommand{\ind}{\mathbf 1}
 \newcommand{\RR}{\mathbb R}
-\title{Finite-block support and switching-coordinate recovery\\
-for heterogeneous recombination}
-\author{The-Anh Vu-Le\\\small AI-assisted research draft}
-\date{November 29, 2026}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\FF}{\mathcal F}
+\newcommand{\PP}{\mathcal P}
+\newcommand{\BB}{\{0,1\}}
+\title{Independent switching in tree-child networks\\
+\large Pairwise mutation signals and recovery of named rates}
+\author{The-Anh Vu-Le}
+\date{}
 \begin{document}
 \maketitle
 \begin{abstract}
-For a finite library of distinct emission distributions, we construct an explicit
-multilinear statistic that is dual to each constant-state experiment. A library
-of $M$ distributions needs $M-1$ sites. If the total probability of changing the
-hidden state is $q$, the statistic differs from its initial mixture weight by
-at most $(B+1)q$, with an explicit coefficient bound $B$. A positive lower
-bound on nonzero initial weights therefore gives exact support recovery, even
-when different models have different numbers of hidden states and unknown,
-unequal switching probabilities. We instantiate this result in the finite
-cumulative-XOR experiment of the Francis--Moulton recombination--mutation
-model. For at most $R$ reticulations the threshold is $2^{-R-1}$ and a sufficient
-condition is $(B+1)(L-1)\sum_v p_v<2^{-R-1}$. Zero switching probabilities are
-allowed. We also characterize every state permutation preserving an independent
-binary-switching transition matrix when each rate lies in $(0,1)\setminus\{1/2\}$:
-it is a permutation of equally matched rate coordinates followed by bit
-translations. Squaring the transition matrix gives positive weighted-cube
-intervals, which recover the coordinates and original rates by exact rational
-operations. This includes repeated rates and rates above one half. Grouping
-identical rows further recovers the full rate multiset for every interior
-rate vector, including half-rate coordinates; only their number, not their
-original coordinate wiring, is recovered at rate one half. A boundary example
-shows why rate identification cannot extend to all endpoint rates.
-Together these results address complementary parts of catalogue question
-\texttt{francis2018-identifiability.3}. Statistical recovery of the hidden
-transition matrix and phylogenetic graph reconstruction are explicitly credited
-external inputs; unknown mutation parameters remain outside the claims.
-The accompanying Lean proofs passed the pinned build and axiom audit.
+In the recombination and mutation model of Francis and Moulton,
+each reticulation independently switches its parent between consecutive
+sites. For the tree-child class with no root incident to a reticulation,
+one-site leaf-pair probabilities identify the network for known mutation
+parameter outside a finite exceptional set. This holds for arbitrary switch
+probabilities, including $1/2$. For rational mutation fidelity the sum
+of the reduced numerator and denominator need only exceed the largest
+possible number of resolutions for the compared networks. A second site determines the switching
+probability at each graph vertex. The rate argument works on a fixed network
+throughout the source mutation range. The key observation is that a pair of
+leaves can register a chosen reticulation without depending on any later one.
+Additional results treat an unknown mutation parameter given the distribution
+of conditional emissions, small switching at any known mutation parameter,
+and the exact symmetries of the unlabelled switching matrix.
 \end{abstract}
 
-\section{The question and precise scope}
+\section{Model and results}
 
-Francis and Moulton~\cite{FM} introduce a discrete recombination--mutation model
-and ask about giving each reticulation its own switching probability. Their
-model begins with a uniformly chosen parent assignment. Subsequent sites
-independently flip each reticulation's choice. The tree mutation parameter
-$\mu$ is fixed, with $0<\mu<1/|\Sigma|$. Their embedded spanning trees retain
-vertices of degree two. Their Theorems 3.3 and 3.5 identify tree-child networks
-from those trees, while their probabilistic argument uses a small common
-switching probability.
+Francis and Moulton~\cite[Section 7]{FM} ask about replacing a common
+switch probability by independent probabilities at the recombination
+vertices. Take a finite set $X$ of labelled leaves and a rooted binary
+phylogenetic network. The root has outdegree two, a tree vertex has
+indegree one and outdegree two, and a reticulation has indegree two and
+outdegree one. Each leaf has indegree one. All vertices reach a leaf, and
+the graph is acyclic. Each internal vertex must have a child of indegree one,
+and neither child of the root may be a reticulation. For a single taxon
+take the isolated leaf.
 
-We give a uniform, explicit small-switching result. Competing networks may
-have different reticulation counts and different switching vectors. The
-observable is a fixed finite block distribution, not an infinite sequence of
-moments or a statistic of the hidden tree. The required finite library must
-contain every candidate emission distribution. Its size can be very large;
-we make no efficient-enumeration or practical sample-complexity claim.
+A resolution selects one incoming edge at each reticulation and keeps
+all vertices, including vertices of degree two. The initial choices are
+independent fair bits. At a boundary between sites, choice $i$ flips
+independently with probability $p_i\in[0,1]$. Given these choices, sites
+are independent. The root letter at a site is uniform on an alphabet of
+size $k\ge2$. Along every edge of the resolved tree, the transition
+probability to each specified different letter is $\mu\in(0,1/k)$.
+Write $z=1-k\mu$ for the edge fidelity.
 
-The formal development starts with finite probability tables, constructs the
-independent switch-mask law, and uses the actual cumulative-XOR state trace.
-It does not formalize phylogenetic graph isomorphism, the known reconstruction
-theorem for embedded trees, or construction of the mutation table from a
-graph. Those connections are stated explicitly in Section~\ref{sec:network}.
-No continuous-time limit is used.
+\paragraph{Known mutation parameter.}
+For fixed $X$ there is a finite set of exceptional fidelities outside
+which the law at a single site determines the network. Two consecutive
+sites determine both the network and its vertex-specific rates. Neither
+the reticulation count nor the switch probabilities need be known in the
+comparison. The conclusion holds in particular for $0<2^Rz<1$ with any
+reticulation bound $R$ on both networks. It holds throughout the range
+for every rational $z=a/b$ in lowest terms satisfying $a+b>2^R$,
+including values arbitrarily close to one. For every $z\in(0,1)$, even at
+a potential exceptional point, small total switching suffices via a
+finite-block test. Once the network is known, the rates follow for every
+$z\in(0,1)$ from adjacent sites without a bound on switching.
 
-The second part starts from the transition matrix, given up to an arbitrary
-permutation of its hidden states. We recover its binary coordinates and rates
-throughout the interior except at half-rate coordinates. This removes a
-parameter-label ambiguity left after generic hidden-state labels have been
-identified. A row-class reduction extends rate-multiset recovery to half-rate
-coordinates. These are statements about an exact matrix, with a constructive
-certificate algorithm. Its connection to observed alignments uses a published
-hidden Markov model identification theorem, stated separately below.
+\paragraph{Unknown mutation parameter.}
+The distribution of the conditional emission table under a uniform
+resolution identifies $z$ and the network for $|X|\ge2$. It is important
+to distinguish this distribution of tables from their average at a single
+observed site. The hidden Markov identification theorem of
+Alexandrovich, Holzmann and Leister~\cite{AHL} supplies the former from the
+observed process when the rates of each competing network are interior
+and different from $1/2$. This gives joint identification in that regime.
+
+\paragraph{Scope.}
+All conclusions concern population laws. A frozen coordinate can stay
+unchanged in a single alignment. The arguments give no uniform estimation
+guarantee from one realized trajectory. The finite exceptional set is an
+upper bound on possible failures of a pairwise test. We do not know
+whether the set of actual failures is empty. In particular, at exceptional
+fidelities, the unrestricted graph problem with fair switches is not
+settled by this test.
+
+\section{Resolutions and pair observations}
+
+\subsection{Ordered reductions}
+
+An ordinary cherry $a,b$ consists of sibling leaves. Reduce it by deleting
+$b$ and suppressing the resulting unary parent, retaining $a$. At the
+root the result is the single leaf. A reticulated cherry $a,b$ has arcs
+$u\to a$, $u\to v$, $v\to b$ with $v$ a reticulation. Reduce it by
+deleting $u\to v$ and suppressing $u$ and $v$. In the inverse operation
+subdivide the pendant edges of $a,b$ by $u,v$, respectively, and add
+$u\to v$. Figure~\ref{fig:peel} shows the local distances.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=.84,every node/.style={font=\small},arc/.style={thick,deep},
+branch/.style={thick,rust},point/.style={circle,fill=deep,inner sep=1.8pt}]
+\foreach \x/\cap in {0/Reduced,4.6/Near choice,9.2/Far choice}{
+ \node[deep] at (\x,1.9) {\cap};
+ \draw[arc] (\x-1,1.05)--(\x,1.45)--(\x+1,1.05);
+ \draw[arc] (\x-1,1.05)--(\x-1,-1.3);
+ \node[below] at (\x-1,-1.3) {$a$};
+ \node[below] at (\x+1,-1.3) {$b$};
+}
+\draw[arc] (1,1.05)--(1,-1.3);
+\foreach \x in {4.6,9.2}{
+ \node[point,label=left:$u$] at (\x-1,0.15) {};
+ \draw[arc] (\x+1,-.3)--(\x+1,-1.3);
+ \node[point,label=right:$v$] at (\x+1,-.3) {};
+}
+\draw[branch,->] (3.6,.15)--(5.6,-.3);
+\draw[branch,->] (10.2,1.05)--(10.2,-.3);
+\draw[deep,densely dotted] (5.6,1.05)--(5.6,-.3);
+\draw[deep,densely dotted] (8.2,.15)--(10.2,-.3);
+\end{tikzpicture}
+\caption{A reticulated cherry. Dots mark subdivision vertices and the
+dotted edge is deleted. The upper paths stand for the rest of the tree.
+The near distance is three. The far distance exceeds the reduced distance
+by two.}\label{fig:peel}
+\end{figure}
+
+The cherry reduction property of tree-child networks
+\cite[Theorem 3.2]{FM} ensures a move whenever more than one leaf remains.
+The additional root condition persists, since the replacements at the
+suppressed vertices lead to leaves. When $|X|=n\ge2$ and there are $r$
+reticulations, $r+2\le n$. Indeed, follow tree edges from both root
+children and from every reticulation to a leaf. The paths from these
+starts cannot meet because all their subsequent vertices have indegree
+one, and none can pass through another start. Every reticulated step
+therefore has at least one further active leaf. A full history has
+$n-1+r$ steps. Each step is invertible given its recorded labels and kind.
+
+Choose a deterministic rule for selecting an ordered pair among the active
+reducible pairs, counting both orders as eligible. Use the chosen order for
+an ordinary cherry, and place the reticulation leaf last for a reticulated
+cherry. For example, select the lexicographically first eligible pair.
+Write the first step as $t=(a,b,h)$, where $h$ indicates a reticulation,
+and the rest of the history as $w$. The abstract pair kinds for $tw$ can
+be computed from the tail without using any observation.
+\begin{itemize}
+\item The pair $\{a,b\}$ has the kind of $t$. A disjoint pair keeps its kind.
+\item A pair involving exactly one of $a,b$ loses its kind, except that
+$\{b,c\}$ becomes reticulated if $h$ holds and $\{b,c\}$ was ordinary in $w$.
+\end{itemize}
+To see the second rule, a new tree parent of $a$ has its second child
+prescribed. An ordinary insertion puts $b$ at the same parent. A reticulated
+insertion puts $b$ below a new reticulation whose other parent was the
+parent of $b$ in the reduced network. That parent has a leaf child $c$
+precisely in the stated exception. These rules give the abstract pair
+kinds directly from the graph. In Lean, an ordered history obeys the
+selection rule recursively on the active set, with a third leaf available at
+hybrid steps. This representation permits histories beyond the graph class.
+The injectivity arguments below apply even on this larger domain.
+
+\subsection{The mutation signal}
+
+For a resolution let $D_{xy}$ denote the number of edges on the
+undirected path between distinct leaves $x,y$. Put
+$F_{xy}(z)=\E z^{D_{xy}}$ under uniform parent choices. The argument uses
+this polynomial at real arguments, including some outside the mutation
+range. A single physical observation gives only its value at $1-k\mu$.
+
+\begin{lemma}[Resolution recursion]\label{lem:resolution}
+Write $G$ for the polynomials of the reduced history. For an ordinary
+insertion and an active third leaf $c$,
+\[
+ F_{ab}=z^2,\qquad F_{ac}=F_{bc}=zG_{ac}.
+\]
+For a reticulated insertion,
+\[
+ F_{ab}=\tfrac12(z^3+z^2G_{ab}),\quad
+ F_{ac}=zG_{ac},\quad F_{bc}=\tfrac12(z^2G_{ac}+zG_{bc}).
+\]
+Disjoint pairs keep their polynomials. Uniform resolution averages commute
+with affine combinations of a function and a constant.
+\end{lemma}
+\begin{proof}
+Condition on all parent choices in the reduced graph. An ordinary
+insertion adds one edge on the way to any other leaf. At a reticulated
+insertion, the near choice gives distance three between $a,b$ and adds two
+edges to the reduced path from $a$ for a path from $b$ to $c$. The far
+choice subdivides the edges of $a,b$ in the reduced resolution. Deleting
+the pendant part leading to either leaf does not change paths between
+the remaining leaves. Average the two possibilities with equal weights.
+Linearity follows at each step by distributing multiplication and addition.
+The terminal history has no distinct active pair. A dummy length four
+on unused entries fixes a total recursive definition.
+\end{proof}
+
+\begin{lemma}[Path contrast]\label{lem:path}
+Let $P_d(a,b)$ be the transition probability along $d$ edges from letter
+$a$ to $b$. Its row sums are one and
+\[
+ kP_d(a,b)-1=z^d(k\ind_{\{a=b\}}-1).
+\]
+For a fixed letter $e$, let $J_{xy}(e,e)$ denote the probability of seeing
+$e$ at both leaves at one site. Then
+\[
+ k^2J_{xy}(e,e)-1=(k-1)F_{xy}(z).
+\]
+\end{lemma}
+\begin{proof}
+The mutation matrix is symmetric and stochastic. Starting with the
+identity matrix, multiplication by one more transition preserves row
+sums and sends each entry $u$ to $\mu+zu$. Thus $ku-1$ is multiplied
+by $z$ at each step. In a resolved tree every vertex has a uniform
+marginal. The joint mass of all vertex states is the product of the
+edge entries times $1/k$, invariant under rerooting by symmetry. Root at
+$x$ and sum out branches off the path to $y$ to obtain $P_d(e,e)/k$.
+Average with Lemma~\ref{lem:resolution}.
+\end{proof}
+
+\section{Recovery of the ordered history}
+
+\begin{lemma}[Recognizing a reduction]\label{lem:tests}
+At $z=1/2$ a pair is ordinary exactly at value $1/4$, and reticulated
+exactly in the open interval $(1/16,1/8)$. Every entry at a positive
+argument is positive. At a reticulated first step $a,b$, every active
+$c$ different from $a,b$ satisfies
+\[
+ F_{ac}(2)<F_{bc}(2).
+\]
+\end{lemma}
+\begin{proof}
+Use the defining recursion. The terminal value at $1/2$ is $1/16$.
+Inductively the only values outside the indicated bands are positive
+numbers at most $1/16$ and the value $1/8$. In particular any value
+other than $1/4$ is at most $1/8$. Halving such an entry gives at most
+$1/16$, and halving an ordinary one gives $1/8$. The hybrid entry for
+$a,b$ is $1/16+G_{ab}/8$ and lies strictly between $1/16$ and $1/8$.
+For $b,c$ it is $G_{ac}/8+G_{bc}/4$. This is at most $1/16$ if
+$G_{bc}\le1/8$ and is strictly in the hybrid interval if $G_{bc}=1/4$.
+Thus the bands follow the pair-kind rules. All recursive terms are
+positive at positive arguments. At $2$, the difference
+$F_{bc}-F_{ac}$ is exactly $G_{bc}>0$.
+\end{proof}
+
+\begin{theorem}[Ordered history uniqueness]\label{thm:unique}
+For a fixed choice rule and active set, the tables at $1/2$ and $2$
+determine an ordered history.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:tests}, the first table gives the same eligible pairs
+and the same kind in any two fits. A nonempty history has an eligible
+head, unlike the empty history. Apply the choice rule and use the
+second table to determine the orientation at a reticulated head.
+For an ordinary head, divide $F_{ac}$ by the nonzero argument and remove
+$b$. For a reticulated head the inverse at either argument is
+\[
+ G_{ab}=(2F_{ab}-z^3)/z^2,\quad G_{ac}=F_{ac}/z,\quad
+ G_{bc}=2F_{bc}/z-F_{ac}.
+\]
+All disjoint entries pass through. The two tails therefore have equal
+tables on their active pairs. Induction on the first history proves equality.
+\end{proof}
+
+\begin{theorem}[A finite exceptional set]\label{thm:generic}
+Fix a finite leaf set, choice rule, and length bound for histories.
+Outside a finite set of $z$, the pair table at $z$ determines the
+ordered history. In the mutation model it suffices to know
+$J_{xy}(e,e)$ for all pairs and one fixed letter at known $\mu$.
+\end{theorem}
+\begin{proof}
+The entries are polynomials by induction using the defining additions,
+multiplications and division by two. For any two distinct histories
+Theorem~\ref{thm:unique} gives a pair on which the difference polynomial
+is nonzero. Its roots form a finite set. There are only finitely many
+bounded words on the finite alphabet of steps, so the union of these
+sets is finite. Lemma~\ref{lem:path} recovers the table at the physical
+argument because $k>1$.
+\end{proof}
+
+The graph class on $n\ge2$ leaves has history length at most $2n-3$.
+Consequently the exceptional set can be chosen uniformly over this
+class. Reversing the identified history recovers a labelled graph up to
+isomorphism. This use of the pair data does not require distinct
+conditional emissions or an invertible hidden transition.
+
+\begin{theorem}[Explicit interval]\label{thm:radix}
+For histories with at most $R$ hybrid steps and $0<2^Rz<1$, equal
+signals at $z$ on a given pair imply equal signals at every real
+argument on that pair. Hence the table at $z$ determines the ordered
+history for a fixed choice rule.
+\end{theorem}
+\begin{proof}
+Fix a pair, put $D=D_{xy}$ and let $N=2^R$. For integers $r\ge0$ put
+\[
+ C_r=\Prob(D\le r),\qquad U_r(t)=\E t^{\max(D-r,0)}.
+\]
+Each hybrid step averages two choices, so $NC_r$ is integral. At the
+physical argument $C_r\le U_r(z)\le C_r+z$. Thus $C_r$ is uniquely
+determined by $U_r(z)$ because the interval of possible values has
+length less than $1/N$. For every real $t$,
+\[
+ U_r(t)=(1-t)C_r+t U_{r+1}(t).
+\]
+This follows pointwise by splitting at $D\le r$.
+By Lemma~\ref{lem:resolution}, $U_0(z)$ is the observed signal.
+Equality propagates to $U_{r+1}(z)$ by division by $z$.
+For a word of length $m$ every recursive length is at most $2m+4$.
+Beyond the bounds for both words $U_r(t)=1$. The recursion run
+backwards gives equality at every $t$, so Theorem~\ref{thm:unique}
+applies to the full table.
+\end{proof}
+
+At $z=1/(N+1)$, multiplying $F_{xy}(z)$ by $N(N+1)^B$ for a length
+bound $B$ gives an integer. Its digits in base $N+1$ at powers $B-d$
+are $N\Prob(D=d)$. In a graph on $n\ge2$ leaves, $B=2n+2R-2$
+suffices by counting edges of a resolution. Thus this special case
+gives a direct exact reconstruction algorithm. Arithmetic precision can
+grow quickly with $R$ and $n$.
+
+\begin{theorem}[Rational fidelity]\label{thm:rational}
+For histories with at most $R$ hybrid steps, let $N=2^R$. Suppose the
+known fidelity $z=a/b$ is in lowest terms, $0<a<b$, and $a+b>N$.
+Equal signals at $z$ on a pair imply equal signals at every real argument
+on that pair. Thus the pair table determines the ordered history for a
+fixed choice rule. The threshold is sharp for arbitrary distributions of
+path lengths with masses in multiples of $1/N$.
+\end{theorem}
+\begin{proof}
+Use the residuals $U_r(t)$ and cumulative probabilities $C_r$ defined above,
+with primes for the second history. Put
+\[
+ D_r(t)=N(U_r(t)-U'_r(t)),\qquad c_r=N(C_r-C'_r).
+\]
+By Lemma~\ref{lem:resolution} and the hypothesis, $D_0(z)=0$. The
+$c_r$ are integers. For $i\le j$ each cumulative increment lies in $[0,1]$,
+so $|c_i-c_j|\le N<a+b$. The residual identity gives
+\[
+ D_r(t)=(1-t)c_r+tD_{r+1}(t).
+\]
+At a common upper length bound $B$, $D_B(t)=0$ for every $t$.
+
+First, $a^rD_r(z)=b(1-z)j_r$ for an integer $j_r$. Start with $j_0=0$
+and use $j_{r+1}=b j_r-a^r c_r$. Next, backwards from $q_B=0$, write
+$D_r(z)=(1-z)b q_r$ with $q_r$ integral. Indeed, given $q_{r+1}$, the
+residual identity gives
+\[
+ a^r(c_r+a q_{r+1})=b j_r.
+\]
+Coprimality forces $b$ to divide $c_r+a q_{r+1}$. Thus
+$c_r=bq_r-aq_{r+1}$.
+
+If $q_r>0$, some later or current $c_i$ is at least $b$. Follow the
+positive run until $q_i>0$ and $q_{i+1}\le0$. A negative run similarly
+forces some $c_i\le-b$. If $q_r=0$ and $q_{r+1}>0$, then $c_r\le-a$,
+contradicting the bound on the differences. The negative case gives the
+same contradiction with reversed signs. Since $q_0=0$, all $q_r$ and
+$c_r$ vanish. The residual identity gives $D_0(t)=0$ by backward
+induction. Apply Theorem~\ref{thm:unique}.
+
+If $a+b\le N$, put counts $a,N-a-b,b$ on lengths $2,3,4$ and compare
+with all $N$ counts on length $3$. Their signal difference at $t$ is
+$t^2(1-t)(a-bt)/N$, zero at $a/b$ but nonzero at $2$. This is a collision
+of abstract length laws. Whether such laws occur together in competing
+networks is a separate question.
+\end{proof}
+
+\paragraph{Reconstruction at rational fidelity.}
+For a graph pair let $n_d=N\Prob(D=d)$. Start with
+$M_B=Nb^B F_{xy}(a/b)$. At step $k$ the integer
+$M_k=\sum_{d=2}^k n_d a^d b^{k-d}$ determines $n_k$ modulo $b$, because
+$a^k$ is invertible modulo $b$. Try each representative from zero to
+the remaining count. Set $M_{k-1}=(M_k-n_k a^k)/b$, rejecting negative
+remainders. Accept exactly when both the count and $M_1$ reach zero.
+There is at most one successful list by Theorem~\ref{thm:rational}.
+Indeed, the same cumulative argument applies directly to arbitrary
+bounded integer histograms of mass $N$. As $2b>N$, at a fork the larger
+representative leaves fewer than $b$ counts and thus has no further
+forks. The search takes $O(B^2)$ steps per pair. This counts digit steps,
+with no bound on precision. The recovered counts give the signals at
+$1/2$ and $2$ for the ordered reductions.
+
+\begin{theorem}[Calibration from conditional emissions]\label{thm:unknown}
+Suppose two nonempty ordered histories have the same active set and
+choice rule. Let their fidelities $z,z'$ lie in $(0,1)$. If for each
+pair the distributions of $z^{D_{xy}}$ and $(z')^{D'_{xy}}$ under
+uniform parent choices agree, then $z=z'$ and the histories coincide.
+\end{theorem}
+\begin{proof}
+Assume $z>z'$ and take the first pair in the first history.
+All resolved lengths are at least two by the insertion rule of
+Lemma~\ref{lem:resolution}. For each pair, length two has probability
+zero or one, since a new cherry fixes that distance, other involved
+pairs have larger distance and disjoint pairs keep their values.
+An ordinary first pair gives the constant $z^2>(z')^2$, impossible
+in the other history. A hybrid first pair gives $z^3$ with probability
+$1/2$, the far length being at least four. In the other history no
+length of three or more can yield this value. Length two cannot have
+probability $1/2$. This rules out $z>z'$, and exchanging histories
+rules out $z'>z$. For the common fidelity the strictly decreasing
+sequence $z^d$ identifies $d$. The pair length distributions therefore
+agree. Evaluate their generating functions at $1/2$ and $2$ and apply
+Theorem~\ref{thm:unique}.
+\end{proof}
+
+The premise here is equality of the distributions of \emph{conditional}
+pair fidelities. In Lean this is equality of the expectations of all
+real functions of each fidelity. It follows from matching conditional
+emission tables with their weights, by the resolved path formula of
+Lemma~\ref{lem:path}.
+
+\section{Identifying the switching probability at a named vertex}
+
+For a finite linearly ordered coordinate set $I$, put $S_I=\BB^I$ and
+\[
+ b_p(a,b)=\begin{cases}1-p,&a=b,\\p,&a\ne b,\end{cases}
+ \qquad T_p(x,y)=\prod_{i\in I}b_{p_i}(x_i,y_i).
+\]
+The joint hidden mass at consecutive sites is $2^{-|I|}T_p(x,y)$.
+For hidden state $x$, let $P_x$ be its distribution on a finite alphabet
+of observations. In the graph model an observation is a full leaf pattern.
+Write $x^{(j)}$ for the state with bit $j$ flipped.
+
+\begin{lemma}[An observable moment]\label{lem:moment}
+For any real-valued test $f$ write $g(x)=\E_{P_x} f$ and
+\[
+ C_p(g)=\sum_{x,y}T_p(x,y)g(x)g(y).
+\]
+The expected product of $f$ on adjacent observations is $2^{-|I|}C_p(g)$.
+If $g(y^{(j)})=g(y)$ for all $y$, changing $p_j$ leaves $C_p(g)$ unchanged.
+\end{lemma}
+\begin{proof}
+Exchange the sums over observations and states and use conditional
+independence. For the second assertion, pair each destination $y$
+with $y^{(j)}$. The sum of the two transition entries loses factor
+$j$ because the complementary one-bit probabilities add to one.
+The test value is constant on each such destination pair.
+\end{proof}
+
+\begin{lemma}[Residual factor]\label{lem:residual}
+Suppose $g(x)=0$ whenever $x_i=0$. Let $p^{[i]}$ replace $p_i$ by
+zero. Then
+\[
+ C_p(g)=(1-p_i)C_{p^{[i]}}(g).
+\]
+If $g(x)>0$ whenever $x_i=1$ and all rates lie in $[0,1]$, then
+$C_{p^{[i]}}(g)>0$.
+\end{lemma}
+\begin{proof}
+Only transitions with $x_i=y_i=1$ can contribute. Their $i$-factor is
+$1-p_i$, which equals one in the modified kernel. All terms in the
+modified sum are nonnegative. Starting from the all-ones state, take
+a destination flipping precisely the bits of modified rate one.
+This transition has positive mass and keeps $i$ equal to one.
+\end{proof}
+
+\begin{theorem}[Recovery in coordinate order]\label{thm:named}
+Suppose for each $i$ a test $f_i$ has conditional mean $g_i$ that
+vanishes on $x_i=0$, is strictly positive on $x_i=1$ and is unchanged
+by flipping any $j>i$. For a fixed emission table, the joint law of
+adjacent observations determines the rate at every coordinate.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:moment} the joint law gives $C_p(g_i)$.
+By the same lemma the coefficient $C_{p^{[i]}}(g_i)$ can be computed
+using just the rates at $j<i$, setting the later rates arbitrarily.
+Lemma~\ref{lem:residual} makes this coefficient positive and gives
+\[
+ p_i=1-\frac{C_p(g_i)}{C_{p^{[i]}}(g_i)}.
+\]
+Proceed in order, or apply the formula at the first coordinate where
+two possible fits disagree.
+\end{proof}
+
+\begin{corollary}[Leaf-pair witnesses]\label{cor:landmarks}
+Suppose that for each $i$ there is a pair of leaves with resolved distance
+$D_i(x)$ equal to a known $\ell_i$ when $x_i=0$, strictly larger when
+$x_i=1$, and unaffected by any $j>i$. If their joint conditional
+probability of letter $e$ at both ends is $P_{D_i(x)}(e,e)/k$ in the path
+model, then the adjacent-site law identifies the named rates for every
+$0<\mu<1/k$.
+\end{corollary}
+\begin{proof}
+Subtract the indicator of letter $e$ at both ends from the constant
+$P_{\ell_i}(e,e)/k$. By Lemma~\ref{lem:path}, its conditional mean is
+\[
+ \frac{k-1}{k^2}\left(z^{\ell_i}-z^{D_i(x)}\right).
+\]
+Since $0<z<1$, this meets the conditions of Theorem~\ref{thm:named}.
+\end{proof}
+
+\paragraph{Why the witnesses exist in the source graph.}
+Order reticulations topologically. At reticulation $i$, let $u,w$ be
+its parents, choosing $u$ so it is not an ancestor of $w$.
+Such a choice exists by acyclicity. Follow tree edges from $u$ to a
+leaf $a$, and from $i$ to a leaf $b$. The two paths are disjoint and
+retained in every resolution. Set bit zero to select $u$. If the two
+tree paths have lengths $l,m$, the distance is then $\ell_i=l+1+m$.
+For bit one, the path through $w$ has length
+$l+d(u,w)+1+m$, where $d(u,w)\ge1$ in that resolution. Indeed, the
+path between $u$ and $w$ cannot start down the tree path from $u$,
+since $u$ is not an ancestor of $w$. The paths upward from $u,w$
+involve only reticulations ancestral to $i$. Thus later choices cannot
+affect the witness. Corollary~\ref{cor:landmarks} applies on the
+recovered graph, or on any supplied graph in the class, including when
+some rates are $0$, $1/2$ or $1$. The first-site law is a marginal of
+the two-site law, so the single-site graph results and this argument
+compose directly.
 
 \section{An exact dual observable}
 
@@ -95,11 +530,11 @@ Define
  G_t(x)=\prod_{i\in I}g_i(x_i),\qquad
  B_t=\prod_{i\in I}|d_i|^{-1}.
 \]
-Distinct probability vectors always permit the construction: for each rival
+Distinct probability vectors permit this construction. For each rival,
 choose a character on which its probability differs from the target and use
 its indicator as the probe. One coordinate per rival gives $|I|=M-1$, where
 $M=|\mathcal T|$. For $M=1$, the empty product is one and support recovery is
-trivial. Repeated rivals are also allowed.
+immediate. Rivals can repeat.
 
 \begin{lemma}[Product moment]\label{thm:product}
 For any state assignment $s:I\to\mathcal T$, independent observations at the
@@ -111,8 +546,9 @@ sites satisfy
 \end{lemma}
 \begin{proof}
 Multiply the two products inside the sum and distribute each finite sum over
-the coordinates. This is an identity of finite sums, with no probabilistic
-limiting argument.
+the coordinates. With all factors equal to one the product law is
+normalized, and averaging over a probability distribution on assignments
+preserves normalization.
 \end{proof}
 
 \begin{theorem}[Duality]\label{thm:dual}
@@ -133,10 +569,8 @@ bound on conditional means follows by the triangle inequality and
 normalization of each probability table.
 \end{proof}
 
-The construction is related to interpolation: each rival contributes one
-factor annihilating its constant experiment. The argument needs pairwise
-distinct emissions, and does not assume their linear independence as
-one-site vectors.
+Each rival contributes one interpolation factor annihilating its constant
+experiment. Linear independence of the emission vectors is unnecessary.
 
 \section{Support recovery under an arbitrary path law}
 
@@ -154,7 +588,7 @@ Define
  A_t=\sum_xD(x)G_t(x).
 \]
 The quantity $q$ counts paths that leave their initial emission label at any
-observed site; changing a parent assignment without changing the emission
+observed site. Changing a parent assignment without changing the emission
 label can only reduce it.
 
 \begin{theorem}[Perturbation]\label{thm:perturb}
@@ -166,7 +600,8 @@ For any product score with the duality and bound of Theorem~\ref{thm:dual},
 \begin{proof}
 Finite summation and Lemma~\ref{thm:product} express $A_t$ as the $W$-average
 of conditional scores. Subtract the $W$-average of $\ind_{\{h(o)=t\}}$.
-On every constant path the difference is zero by duality. On every other
+On paths that keep their initial label the difference is zero by
+Theorem~\ref{thm:dual}. On every other
 path its absolute value is at most $B_t+1$. Sum with the nonnegative weights
 $W(o)$.
 \end{proof}
@@ -199,10 +634,9 @@ $\widehat a$ strictly above it.
 Thus all candidate labels can be screened using a common known lower bound
 $m$ on their nonzero initial masses. If an estimated block law has certified
 $\ell^1$ error at most $\epsilon$, a sufficient target-specific condition is
-$(B_t+1)q+B_t\epsilon<m/2$. This is a deterministic error certificate; it is
-not by itself a confidence statement for one dependent alignment.
+$(B_t+1)q+B_t\epsilon<m/2$. The error bound must be supplied independently of the test.
 
-\section{Independent switches and the actual RM trace}
+\section{Independent switches in a finite block}
 
 Let $J$ index independent Bernoulli switches, with probabilities
 $p_j\in[0,1]$. A switch mask $b:J\to\{0,1\}$ has probability
@@ -225,9 +659,9 @@ The initial label masses are $\sum_{s:\ell(s)=t}\rho(s)$.
 \begin{proof}
 The product law normalizes by summing each Bernoulli coordinate. The
 all-zero mask has mass $\prod_j(1-p_j)$, and it gives a constant-label path.
-For the second inequality induct on the switch set: if the previous
+For the second inequality use induction on the switch set. If the current
 no-switch probability is $C\in[0,1]$, adjoining a switch of probability $p$
-increases the failure probability by $pC\le p$. Summing out the mask also
+increases the failure probability by $pC\le p$. Summing out the mask
 gives the stated initial masses.
 \end{proof}
 
@@ -246,55 +680,61 @@ $2^{-r}$ to every parent assignment.
 
 \begin{theorem}[Uniform heterogeneous RM recovery]\label{thm:rm}
 Fix integers $R\ge r$ and $L\ge1$. Let $\ell:S\to\mathcal T$ assign an emission label
-to each parent assignment; injectivity of $\ell$ is not required. Use the
-actual cumulative-XOR trace above, independent mutation emissions $P$, and
-uniform initialization. For any target's dual score, if
+to each parent assignment. Injectivity of $\ell$ is not required. Use the
+cumulative XOR trace above, independent mutation emissions $P$, and
+uniform initialization. Put
 \[
- (B_t+1)(L-1)\sum_{v=1}^r p_v<2^{-R-1},
+ Q=1-\Big(\prod_{v=1}^r(1-p_v)\Big)^{L-1},\qquad
+ U=(L-1)\sum_{v=1}^r p_v.
 \]
-then
+For any target's dual score, either $(B_t+1)Q<2^{-R-1}$ or the
+sufficient condition $(B_t+1)U<2^{-R-1}$ implies
 \[
  A_t>2^{-R-1}\quad\Longleftrightarrow\quad
  \text{some parent assignment has label }t.
 \]
 \end{theorem}
 \begin{proof}
-Every present label has initial mass at least $2^{-r}\ge2^{-R}$; a missing
-label has mass zero. Lemma~\ref{thm:budget} bounds the change mass by
-$(L-1)\sum_vp_v$. Apply Theorem~\ref{thm:perturb} and
-Proposition~\ref{thm:threshold} with $m=2^{-R}$ and $\eta=0$. The finite
-uniform law, the cumulative-XOR formula, and its zero-mask property are all
-included in the Lean statement chain.
+Every present label has initial mass at least $2^{-r}\ge2^{-R}$.
+A missing label has mass zero. Grouping the no-switch product by
+boundaries and applying Lemma~\ref{thm:budget} gives $q\le Q\le U$.
+Apply Theorem~\ref{thm:perturb} and Proposition~\ref{thm:threshold}
+with $m=2^{-R}$ and $\eta=0$.
 \end{proof}
 
 For a finite library with $M\ge2$, take $L=M-1$ and use $B=\max_tB_t$.
-The singleton library has known support and needs no observation; it is handled
-separately. Lean uses natural-number subtraction in its more general statement,
-so the switch count is $\max\{L-1,0\}$ there.
+A singleton library has known support and needs no observation.
 A single sufficient condition for $L\ge1$ is
 $(B+1)(L-1)\sum_vp_v<2^{-R-1}$, or the more restrictive coordinatewise bound
 $(B+1)(L-1)R\max_vp_v<2^{-R-1}$. These bounds are uniform over competing
 models. They do not require equal switching vectors, equal reticulation
 counts, or a positive lower bound on any switching probability. Zero
-switching affects ergodicity of a single realized alignment, but not the
-uniform initial mixture that defines its block distribution.
+switching is compatible with a uniform initial mixture.
+
+\paragraph{Network consequence.}
+For fixed $X$ and known $\mu$, enumerate the distinct conditional emission
+tables of the finitely many resolutions in the graph class. These tables
+distinguish undirected embedded trees, with degree-two vertices
+retained, by the tree model in \cite[Section 4]{FM}. In particular,
+Lemma~\ref{lem:path} recovers each integer leaf distance from a conditional
+table. Theorem~\ref{thm:rm} recovers the embedded tree set in the small
+switching regime, and \cite[Theorems 3.3 and 3.5]{FM} identify the graph.
+Corollary~\ref{cor:landmarks} then gives the rates using adjacent sites.
+For the combined conclusion take at least two sites, marginalizing to a
+shorter block if needed. The library and the bound can grow rapidly with
+the number of leaves.
 
 \section{Recovering coordinates from the switching matrix}\label{sec:rates}
 
-For a finite coordinate set $I$ and rates $p_i$, write $S_I=\{0,1\}^I$ and
-\[
- b_p(a,b)=\begin{cases}1-p,&a=b,\\p,&a\ne b,\end{cases}
- \qquad T_p(x,y)=\prod_{i\in I}b_{p_i}(x_i,y_i).
-\]
-This is the one-boundary transition matrix of independent parent-choice
-switching. Let $x^{(i)}$ denote $x$ with precisely coordinate $i$ flipped.
-Throughout the recovery theorem assume
+Suppose the transition matrix itself is supplied up to a simultaneous
+permutation of its rows and columns. For the coordinate theorem assume
 \begin{equation}\label{eq:interior}
  0<p_i<1,\qquad p_i\ne\tfrac12\quad(i\in I).
 \end{equation}
 No ordering, distinctness, or smallness assumption is imposed on the rates.
 
-\begin{lemma}[The actual two-step kernel]\label{thm:square}
+\begin{lemma}[Two-step kernel]\label{thm:square}
+The entry $T_p(x,y)$ is the independent mask mass at $x\mathsf{\,xor\,}y$.
 For every real rate vector,
 \[
  (T_p^2)(x,y)=\sum_{z\in S_I}T_p(x,z)T_p(z,y)=T_q(x,y),
@@ -303,7 +743,8 @@ For every real rate vector,
 Under~\eqref{eq:interior}, every $q_i$ lies in $(0,1/2)$.
 \end{lemma}
 \begin{proof}
-Distribute the sum over the intermediate binary coordinates. At one coordinate,
+At each bit the XOR is one precisely when the bits differ, giving the
+mask formula. Distribute the sum over the intermediate binary coordinates. At one coordinate,
 two independent switches change the bit with probability $2p(1-p)$, while
 the unchanged probability is $(1-p)^2+p^2=1-2p(1-p)$. These polynomial
 identities also hold for arbitrary real $p$. Under the stated hypotheses,
@@ -327,7 +768,7 @@ with equality precisely when $z$ is between $x$ and $y$.
 \begin{proof}
 If $x_i\ne y_i$, the two possible values of $z_i$ both give the factor
 $q_i(1-q_i)$ on either side. If $x_i=y_i$, agreement of $z_i$ gives
-$(1-q_i)^2$ on both sides; disagreement gives $q_i^2<(1-q_i)^2$ on the
+$(1-q_i)^2$ on both sides. Disagreement gives $q_i^2<(1-q_i)^2$ on the
 left. All factors are positive, so their products are equal exactly when
 no coordinate gives a strict inequality.
 \end{proof}
@@ -351,7 +792,7 @@ up to an ordering of those neighbors and the choice of base state.
 Apply Lemmas~\ref{thm:square} and~\ref{thm:interval}. The interval of a pair
 differing in one bit contains exactly its endpoints. Conversely, choose
 a differing coordinate $i$. The state $x^{(i)}$ lies in the interval and
-differs from $x$; indecomposability forces $y=x^{(i)}$. Flipping different
+differs from $x$. Indecomposability forces $y=x^{(i)}$. Flipping different
 coordinates gives different states. Finally, $x^{(i)}$ lies between $x$
 and $y$ exactly when $x_i\ne y_i$, which proves the coordinate test.
 \end{proof}
@@ -361,8 +802,7 @@ If $0<p_j<1$ for every $j$, then for every $x$ and $i$,
 \[
  p_i=\frac{T_p(x,x^{(i)})}{T_p(x,x)+T_p(x,x^{(i)})}.
 \]
-The formula recovers the original rate, including which side of $1/2$ it lies
-on, rather than only its squared-kernel value $2p_i(1-p_i)$.
+The sign of $p_i-1/2$ is retained.
 \end{proposition}
 \begin{proof}
 Put $c=\prod_{j\ne i}(1-p_j)>0$. The numerator is $p_ic$ and the
@@ -405,7 +845,7 @@ the same matrix entries.
 
 Split an arbitrary interior rate vector into its non-half coordinates $I$
 and half-rate coordinates $J$. Put $h=|J|$ and write a state as $(x,a)$,
-where $x\in\{0,1\}^I$ and $a\in\{0,1\}^J$. The actual independent-switch
+where $x\in\{0,1\}^I$ and $a\in\{0,1\}^J$. The independent-switch
 kernel on this disjoint union of coordinate sets will be denoted by $K$.
 
 \begin{lemma}[Fair-coordinate factor]\label{thm:fairfactor}
@@ -418,7 +858,6 @@ needed for this algebraic identity,
 \begin{proof}
 Split the coordinate product over $I$ and $J$. Each factor in $J$ is
 $1/2$ regardless of the endpoint bits, so their product is $2^{-h}$.
-The Lean definition uses the actual switching product on $I\sqcup J$.
 \end{proof}
 
 \begin{theorem}[Canonical row quotient]\label{thm:halfquotient}
@@ -434,10 +873,11 @@ kernel.
 \end{theorem}
 \begin{proof}
 First the non-half kernel has distinct rows. If its rows at $x,y$ were
-equal, their two-step rows would also be equal. Symmetry then gives
+equal, their two-step rows would be equal. By Lemma~\ref{thm:square}
+and symmetry we would have
 $T_q(x,y)T_q(y,x)=T_q(x,x)^2$. Lemma~\ref{thm:interval} says that $y$
 lies between $x$ and itself, forcing $x=y$. The positive common factor in
-Lemma~\ref{thm:fairfactor} now proves the equal-row characterization for
+Lemma~\ref{thm:fairfactor} proves the equal-row characterization for
 $K$. Mapping $(x,b)$ to $b$ bijects each class with $\{0,1\}^J$, proving
 its size. Summing the factorization over its $2^h$ target states proves
 the quotient identity.
@@ -458,17 +898,17 @@ entire rate multiset, with multiplicities, for every rate vector in $(0,1)^r$.
 \end{theorem}
 \begin{proof}
 An entry-preserving state bijection preserves equality of rows and hence
-bijections their equal-row classes. Theorem~\ref{thm:halfquotient} gives
+maps their equal-row classes bijectively. Theorem~\ref{thm:halfquotient} gives
 class sizes $2^{|J|}$ and $2^{|J'|}$, so $|J|=|J'|$. The bijection descends
-to a bijection of non-half state sets. Summing over corresponding classes
-gives an entry-preserving bijection between the two quotient kernels,
-which are $T_p,T_{p'}$. Apply Theorem~\ref{thm:rigidity} to identify the
+to a bijection of non-half state sets. Taking one representative in each
+class and cancelling the common factor in Lemma~\ref{thm:fairfactor}
+shows that this bijection preserves entries of $T_p,T_{p'}$. Apply Theorem~\ref{thm:rigidity} to identify the
 non-half rates. Appending the identified number of half-rates proves the
 last assertion.
 \end{proof}
 
 The half-rate coordinates have no distinguished wiring within these
-classes: any independent permutation of the states inside each row class
+classes. Any independent permutation of the states inside each row class
 preserves the matrix. The quotient coordinates and all rate multiplicities
 are identifiable, while a particular binary labelling of each fair part is
 a choice.
@@ -485,10 +925,9 @@ Finally verify that the resulting full product kernel equals every input
 entry. The program
 \texttt{checks/rates.py} performs all operations over rational numbers and
 rejects an input that fails its certificate checks. It uses $O(K^3)$ rational
-arithmetic operations with a dense matrix input; no bound independent of
-numerator and denominator bit lengths is asserted. Since $K=2^r$ for $r$
-reticulations, this
-is not a polynomial bound in the reticulation count. Exact equality tests
+arithmetic operations with a dense matrix input. The cost per operation depends on
+numerator and denominator bit lengths. The matrix size $K=2^r$ is
+exponential in the reticulation count. Exact equality tests
 do not provide a numerical stability guarantee for estimated matrices.
 
 \begin{proposition}[An endpoint obstruction]\label{thm:boundary}
@@ -501,140 +940,53 @@ although their rate multisets differ. Thus rate recovery from an unlabelled
 transition matrix cannot include all rates in $[0,1]$.
 \end{proposition}
 \begin{proof}
-The first kernel deterministically sends $(a,b)$ to $(1-a,b)$; applying
+The first kernel deterministically sends $(a,b)$ to $(1-a,b)$. Applying
 $e$ turns that into the simultaneous flip of both image coordinates,
 which is the second kernel. Applying $e$ twice is the identity. One rate
 vector contains zero and the other does not, so no coordinate bijection
 matches their rates.
 \end{proof}
 
-This is a transition-matrix obstruction. It is not a counterexample for
-phylogenetic emissions constrained by a particular network. Half-rate
-coordinates fall outside the full cube-rigidity theorem but their
-multiplicity is recovered by Theorem~\ref{thm:halfquotient}. This does not
-solve observation-law identification of a singular hidden Markov model.
+This obstruction concerns an unlabelled matrix. The phylogenetic
+pair witnesses impose extra constraints that allow rate recovery from
+the observation law on a known graph.
 
-\section{Phylogenetic application and remaining boundaries}\label{sec:network}
+\section{Using the full observation process}
 
-Fix a finite labelled taxon set, a reticulation bound $R$, an alphabet, and
-the known mutation parameter. There are finitely many binary networks with
-these bounds, hence finitely many embedded spanning trees. For the source
-class, take the library of distinct unsuppressed unrooted $X$-trees and
-their mutation distributions. Those distributions are distinct under the
-stated mutation parameter; this is the tree-model input underlying
-\cite[Section 4]{FM}. Choose one separating character for each ordered
-pair of library entries. Theorem~\ref{thm:rm} then identifies the entire
-embedded-tree set whenever the common sufficient switching bound holds.
-For tree-child networks with no reticulation adjacent to the root, the
-published graph reconstruction theorem turns this into network
-identifiability. In particular, the reticulation count need not be supplied
-exactly: the reconstructed tree set determines it in this class.
+Assume each competing network has rates in
+$(0,1)\setminus\{1/2\}$. The transition is strictly positive, hence
+ergodic. Its binary tensor factors have eigenvalues $1$ and $1-2p_i$,
+so it is invertible. The uniform initial distribution is stationary.
+By \cite[Theorem 3.3 and Section 4]{FM}, the conditional emission
+tables are distinct within each network, for its own mutation parameter.
+The hidden Markov result in \cite[Theorem 1 and Corollaries 3 and 4]{AHL}
+identifies the state count, transition and emissions from the process
+law up to a common state permutation. It requires distinct emissions
+but permits linear dependence. This is a published statistical input.
 
-This last graph interpretation uses published input and is not presented as
-a mechanized graph theorem. The finite-law theorem applies more generally
-when different assignments yield the same emission label, but such a label
-set need not determine a general network.
+Matching states have matching conditional tables and equal uniform
+weights. Their leaf-pair fidelities therefore have the same distributions.
+For $|X|\ge2$, Theorem~\ref{thm:unknown} identifies $z$ and the ordered
+history, so $\mu=(1-z)/k$ and the labelled network are determined.
+Corollary~\ref{cor:landmarks} then attaches the rates to reticulations.
+One can instead recover the cube coordinates up to its affine symmetries
+by Theorem~\ref{thm:rigidity}. A half-rate bit makes the transition
+singular. Theorem~\ref{thm:allrates} concerns a supplied matrix, whereas
+Theorems~\ref{thm:generic} and~\ref{thm:radix} bypass the matrix using
+observed pairs directly at known mutation parameter.
 
-\paragraph{Published hidden-state identification input.}
-Alexandrovich, Holzmann and Leister~\cite[Theorem 1 and Corollaries 3--4]{AHL}
-identify the state count, transition matrix, and emissions of an ergodic
-full-rank finite hidden Markov model with distinct emission laws, up to a
-common state permutation. Linear independence of the emission laws is not
-required. Under~\eqref{eq:interior}, the switching matrix is strictly
-positive. Its binary tensor factors have eigenvalues $1$ and $1-2p_i$,
-so it is invertible. Uniform initialization is stationary. When parent
-assignments have distinct emissions, this published result therefore
-supplies the unlabelled matrix to which Theorem~\ref{thm:rigidity} applies.
-It yields switching coordinates and their rates, with no small-rate bound.
-For the source tree-child class, the credited emission and graph results
-also identify the network. Attaching a recovered coordinate to a named
-graph reticulation uses the graph-to-parent-assignment correspondence;
-that correspondence and the hidden Markov identification theorem are
-outside the Lean formalization.
-
-The package does not settle half-rate singularities in the phylogenetic
-model, the converse question for equal embedded-tree sets, unknown mutation
-parameters, or root-adjacent reticulations with non-$X$-tree emissions.
-
-The proof uses direct finite inequalities throughout. In the accepted
-manuscript of \cite{FM}, the displayed logarithmic step following its
-equation (8) uses an inequality of the form $\log(a+b)<\log a+\log b$.
-That inequality is not valid for positive probabilities. This observation
-concerns that proof step, not the truth of its identifiability conclusion;
-the present direct bound supplies an alternative small-switching argument.
-
-\section{Implementation, verification, and formal correspondence}
-
-The reference program chooses a maximally separating character for each
-ordered pair, emits rational coefficients and a certified switching budget,
-and evaluates scores against a supplied block distribution. A forward
-recursion evaluates scores in a specified hidden-state experiment without
-enumerating observed words. Library enumeration and reliable estimation of
-the full block law can dominate cost, so the program is a certificate tool.
-
-The exact checks include a three-taxon one-reticulation tree-child network
-and a competing ordinary tree. Every binary mutation probability is
-computed by summing actual hidden-vertex assignments, retaining degree-two
-vertices. Nine target checks verify the complete two-site law and threshold.
-Additional checks cover 300 finite-library target cases, duplicate labels,
-zero and unequal switching probabilities, and 101 explicit XOR histories.
-The matrix-recovery checks cover 86 exact non-half cases, including all state
-permutations of the selected one- and two-coordinate examples, repeated
-rates, rates on either side of $1/2$, and random permutations in dimensions
-three through five. They check the two-step identity, all product intervals,
-coordinate recovery, exact reconstructed matrices, and the endpoint shear.
-Another 25 exact cases test half-rate row classes, their cardinalities,
-the quotient entries, and reconstruction, including all-half kernels.
-
-{\small
-\begin{longtable}{p{.32\linewidth}p{.60\linewidth}}
-\toprule
-Paper result & Lean declaration in \texttt{IndependentSwitching}\\
-\midrule
-Lemma~\ref{thm:product} & \texttt{product\_moment}\\
-Theorem~\ref{thm:dual} & \texttt{dual\_score}, \texttt{centered\_factor\_bound},
-\texttt{product\_score\_bound}, \texttt{conditional\_score\_bound}\\
-Theorem~\ref{thm:perturb} & \texttt{score\_perturbation},
-\texttt{centered\_score\_perturbation}\\
-Proposition~\ref{thm:l1} & \texttt{observable\_l1\_error}\\
-Proposition~\ref{thm:threshold} & \texttt{noisy\_support\_threshold}\\
-Lemma~\ref{thm:budget} & \texttt{independent\_change\_budget},
-\texttt{heterogeneous\_switch\_budget}, \texttt{independent\_initial\_mass}\\
-Theorem~\ref{thm:rm} & \texttt{rm\_support\_recovery}; dependencies include
-\texttt{uniform\_parent\_choices}, \texttt{xor\_state\_zero},
-\texttt{vertex\_switch\_budget}\\
-Lemma~\ref{thm:square} & \texttt{cube\_transition\_square},
-\texttt{squared\_rate\_range}\\
-Lemma~\ref{thm:interval} & \texttt{cube\_interval\_le},
-\texttt{cube\_interval\_iff}\\
-Theorem~\ref{thm:cube} & \texttt{square\_edge\_iff},
-\texttt{cube\_flip\_injective}, \texttt{square\_coordinate\_test}\\
-Proposition~\ref{thm:rate} & \texttt{edge\_rate\_recovers}\\
-Theorem~\ref{thm:rigidity} & \texttt{switching\_cube\_iff};
-\texttt{switching\_rates\_identifiable} is its rate consequence\\
-Lemma~\ref{thm:fairfactor} & \texttt{half\_kernel\_formula}\\
-Theorem~\ref{thm:halfquotient} & \texttt{half\_rows\_iff},
-\texttt{half\_class\_size}, \texttt{half\_aggregate}\\
-Theorem~\ref{thm:allrates} & \texttt{all\_interior\_rates\_identifiable}\\
-Proposition~\ref{thm:boundary} & \texttt{shear\_involutive},
-\texttt{boundary\_kernels\_conjugate}, \texttt{boundary\_rates\_not\_equivalent}\\
-\bottomrule
-\end{longtable}
-}
-
-The new formal statements use finite real-valued probability tables with
-explicit nonnegativity and normalization, and actual product switching kernels
-with explicit rate hypotheses. Twenty-four Palomar declarations are
-provided independently of the proof module. Their headers are generated
-from the source and compared exactly. The Challenge's placeholders are
-intentional; the proof library and Solution contain none. This revision has
-not been compiled, kernel-checked, or run through Palomar. Source inspection
-and rational checks are the verification performed. External mathematical
-and priority review remain outstanding.
-
-\paragraph{Acknowledgement.}
-Prepared with GPT-6 Astra Pro through OpenAI Codex. The AI system developed
-the argument and wrote the proof draft, reference implementation, and paper.
+\paragraph{Formal scope.}
+The Lean statements use ordered reductions with uniform parent choices,
+the finite path mutation channel, finite emission and switch laws,
+the cumulative XOR trace, and the two-site and matrix formulas.
+The interpretation of a network by its ordered history, the rerooting
+and pruning argument for path marginals, and the choice of leaf
+witnesses on a given graph are the graph arguments in this manuscript.
+The cited graph and hidden Markov theorems are external inputs to the
+applications. The formalization map lists the declarations under each
+numbered result. The executable graph checks enumerate choices, measure
+distances and compare reconstructed graphs by labelled vertex addresses.
+These checks use exact rational arithmetic.
 
 \begin{thebibliography}{9}
 \bibitem{FM} A. Francis and V. Moulton,
@@ -642,7 +994,7 @@ the argument and wrote the proof draft, reference implementation, and paper.
 recombination-mutation model of evolution}, Journal of Theoretical Biology
 446 (2018), 160--167.
 \href{https://doi.org/10.1016/j.jtbi.2018.03.011}{doi:10.1016/j.jtbi.2018.03.011}.
-Accepted manuscript:
+Accepted manuscript at
 \url{https://ueaeprints.uea.ac.uk/id/eprint/66480/4/Accepted_manuscript.pdf}.
 \bibitem{AHL} G. Alexandrovich, H. Holzmann and A. Leister,
 \emph{Nonparametric identification and maximum likelihood estimation for

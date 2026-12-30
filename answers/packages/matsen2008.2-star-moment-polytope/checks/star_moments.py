@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
 """Exact O(n)-arithmetic star moment separation and three-support reconstruction.
 
-The input is the averaged even Fourier pair/fourth coordinates x,y. The model
-is the CLOSED CFN star-mixture polytope (endpoint fidelities are included).
-This program checks its exact two-coordinate projection, not membership of
-an arbitrary complete n-taxon Fourier vector when n >= 6.
+The inputs x and y are the averaged pair and fourth coordinates of a closed
+CFN star mixture. Use full_star.py to test complete Fourier vectors.
 """
 from dataclasses import dataclass
 from fractions import Fraction as Q
@@ -49,7 +47,7 @@ def separate(n: int, x: Q, y: Q) -> Result:
     if X == 0:
         assert Y == 0
         return Result(True, weights={0: Q(1)})
-    # Ratios are tested by cross multiplication; no floating-point floor.
+    # Cross multiplication compares the ratios exactly.
     for m in range(3, n):
         if slope(m) * X <= Y <= slope(m + 1) * X:
             gap = slope(m + 1) - slope(m)
@@ -85,7 +83,7 @@ def moment(n: int, x: Q, subset: int) -> Q:
 
 
 def uniform_triple_profile(n: int, x: Q, subset: int) -> Q:
-    """Exact construction: weight n(n-1)x/6 on a uniform active triple.
+    """Place weight n(n-1)x/6 on a uniform active triple.
 
     This applies for n>=3 and 0<=n(n-1)x<=6. The remaining weight is on
     the independent boundary star. Endpoint Fourier formula is 1[A subset S]

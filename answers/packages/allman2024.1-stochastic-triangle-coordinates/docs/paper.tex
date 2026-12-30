@@ -1,96 +1,91 @@
 \documentclass[11pt]{article}
 \usepackage[T1]{fontenc}
-\usepackage[utf8]{inputenc}
 \usepackage{lmodern}
 \usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm,booktabs,array}
-\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
-\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,microtype,hyperref}
+\setlength{\emergencystretch}{1.5em}
+\hypersetup{colorlinks=true,allcolors=blue}
 \newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
-\newtheorem{corollary}[theorem]{Corollary}
 \newcommand{\obs}{\Phi}
 \newcommand{\rec}{\Psi}
 \newcommand{\R}{\mathbb R}
-\title{Exact stochastic coordinates for an internal phylogenetic three-cycle}
-\author{The-Anh Vu-Le\thanks{Research and formalization draft prepared with OpenAI Codex.
-The statements have not received external mathematical review.}}
-\date{November 29, 2026}
+\newcommand{\normobs}{\widehat o}
+\newcommand{\gain}{G}
+\newcommand{\da}{\mathrm{A}}
+\newcommand{\db}{\mathrm{B}}
+\newcommand{\dc}{\mathrm{C}}
+\title{Exact stochastic coordinates for phylogenetic three-cycles with shared cut edges}
+\author{The-Anh Vu-Le}
+\date{December 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-Quartet concordance factors around a fully sampled internal three-cycle depend on
-seven biological parameters but have six observable degrees of freedom. A rational
-description of the generically one-dimensional algebraic fibre does not determine
-which observables arise from stochastic parameters. We give an exact description
-of that image for the standard finite-length parameter domain. Six observed
-coordinates are admissible precisely when six explicit polynomial sign conditions
-hold at some point of a data-dependent bounded interval. The polynomials have
-degree at most four. Explicit rational formulas recover every parameter in the
-fibre, and distinct feasible scalar certificates recover distinct parameters.
-This provides a six-coordinate search domain with exactly the original attainable
-concordance factors, without fixing a biological edge parameter. The image,
-recovery, fibre, and sign-equivalence theorems are verified in Lean 4. An exact
-rational-input reference implementation uses real-root isolation to decide the
-remaining scalar feasibility problem.
+A quartet concordance factor search on a fixed network can eliminate one
+real parameter per three-cycle, including cycles joined by a cut edge.
+The search uses three ratios per cycle and one weight per distinct
+incident cut edge. Under the single-cycle factorization of Allman, Ba\~nos,
+Garrote-Lopez and Rhodes the chart preserves the full concordance factor
+vector and every objective based on it. For an isolated triangle the
+six-coordinate stochastic image admits a bounded univariate test of degree
+at most four. For adjacent triangles a common edge requires a joint
+inequality. On a forest of cycles a scalar supremum passes each subtree's
+constraint to its parent. Rational formulas recover every stochastic lift.
+An explicit fibre contains an isolated point and a separate interval, and
+an exact example gives a sharp upper bound on a shared weight.
 \end{abstract}
 
-\section{Problem and contribution}
+\section{The search problem}
 
-Phylogenetic networks allow reticulate events, while the network multispecies
-coalescent also accounts for incomplete lineage sorting. Quartet-based inference
-summarizes gene trees by the frequencies of their three possible unrooted quartet
-topologies. SNaQ uses these summaries in a pseudolikelihood search
-\cite{solis2016}; Ba\~nos established broad topological identifiability results
-\cite{banos2019}; NANUQ constructs networks using quartet tests and distances
-\cite{nanuq2019}. These developments make the geometry of attainable quartet
-probabilities relevant to inference algorithms, even when the desired output is
-only a network topology.
+Quartet concordance factors (CFs) are probabilities of the unrooted gene
+quartet topologies under the network multispecies coalescent. They inform
+pseudolikelihood optimization in SNaQ \cite{solis2016}, topological
+identifiability tests \cite{banos2019} and the distance construction in
+NANUQ \cite{nanuq2019}. Even when topology is the target, a numerical
+search over the CFs needs to respect their stochastic range.
 
-Allman, Ba\~nos, Garrote-Lopez and Rhodes \cite{allman2024} analyze an internal
-three-cycle through six observable coordinates and seven numerical parameters.
-Their Proposition~36 gives rational inverse formulas with one free parameter.
-In Section~6 they ask how to reduce the search to six dimensions while retaining
-the stochastic image. In particular, fixing the edge below the hybrid node to
-zero length can discard attainable concordance factors. We answer the local
-stochastic-image question for the exact parameter map of their Proposition~36(a).
+Allman, Ba\~nos, Garrote-Lopez and Rhodes \cite[Section~6]{allman2024}
+ask how to remove the overparameterization at three-cycles and how to
+search a lower dimensional space while generating only attainable CFs.
+On their six-taxon network, seven local parameters give six observable
+degrees of freedom. Proposition~36(c) of the same paper gives an algebraic
+inverse with a free coordinate. A real inverse may violate a probability
+bound. Fixing the length below the hybrid node to zero can lose attainable
+CFs. A search over the exact image avoids both difficulties.
 
-The distinction between an algebraic fibre and a stochastic fibre matters here.
-An algebraic inverse may return a negative edge probability, an edge probability
-greater than one, or an inadmissible inheritance probability. Our contribution
-is a complete description of the stochastic restrictions, not the existence of
-the one-dimensional algebraic inverse, which is already established in
-\cite{allman2024}. A shifted fibre coordinate makes all restrictions polynomial
-sign tests of degree at most four. Consequently, an optimization procedure may
-work directly with six observables and use a scalar exact membership oracle.
+The local solution is Theorem~\ref{thm:sampling}. For the full network the
+key is Proposition~12 of \cite{allman2024}, which factors \emph{every}
+quartet CF through the local map while the rest of the network is held
+fixed. Two neighboring triangles can involve the same length. Independent
+local fits can fail even on a pair of triangles, as
+Proposition~\ref{prop:capacity} illustrates. Theorems~\ref{thm:global}
+and~\ref{thm:network} treat all selected cycles together, with shared
+edge probabilities occurring once. Theorem~\ref{thm:forest} reduces
+joint feasibility to scalar searches on the forest of shared cuts.
 
-The result includes every parameter in the stated domain; there is no additional
-genericity assumption. It includes zero-length hybrid edges. It does not include
-collapsed tree edges, infinite edge lengths, or zero inheritance probabilities.
-Those are boundary models with different parameter domains. Nor do we claim a
-new network-topology identifiability theorem or an empirical speed or accuracy
-improvement for a complete inference pipeline.
+\section{An exact local chart}
 
-\section{The model and exact stochastic coordinates}
-
-Let
+Use edge probabilities $\exp(-t)$ for lengths $t$ in coalescent units.
+The metric convention of \cite[Section~2.1]{allman2024} gives
 \[
- \theta=(g,x,l_1,l_2,l_3,h_1,h_2)
+ \theta=(g,x,l_1,l_2,l_3,h_1,h_2)\in\Theta,\qquad
+ 0<g,x,l_1,l_2,l_3<1,\quad 0<h_1,h_2\leq 1 .
 \]
-belong to
-\begin{equation}\label{eq:domain}
- \Theta=\{0<g,x,l_1,l_2,l_3<1,\quad 0<h_1,h_2\leq1\}.
-\end{equation}
-Here $g$ and $1-g$ are inheritance probabilities. The remaining parameters are
-edge probabilities, obtained from coalescent lengths $t$ as $e^{-t}$.
-Tree-edge lengths are positive and finite; hybrid-edge lengths are nonnegative
-and finite.
+Here $g,1-g$ are the inheritance probabilities, $h_1,h_2$ belong to the
+hybrid edges, $x$ to the cycle tree edge, and $l_1,l_2,l_3$ to the incident
+cut edges at blocks $\da,\db,\dc$, with $\da$ below the hybrid node.
+Write $\Theta_+$ for the domain with just the upper bounds on
+$l_1,l_2,l_3$ removed. This auxiliary domain allows rescaling.
 
-The local network has three incident blocks, represented by two sampled taxa
-per block. Following Proposition~36(a) of \cite{allman2024}, write
-$(a,b,c,d,e,f)=3(\alpha,\beta,\eta,\delta,\epsilon,\zeta)$ for the six
-distinct repeated concordance-factor entries. These need not be the smallest
-entries of their quartet triples. The map studied here is explicitly
+With two taxa in each block, the coordinates
+$o=(a,b,c,d,e,f)=3(\alpha,\beta,\eta,\delta,\epsilon,\zeta)$ in
+\cite[Proposition~36(a)]{allman2024} are three times a repeated entry
+of the respective CF triples. In order, the block patterns are
+$AABB,AABC,ABBC,ABCC,AACC,BBCC$. For a coordinate $z$ the triple
+is $(1-2z/3,z/3,z/3)$, with the exceptional position last for $ABBC$.
+A repeated entry need not be the smallest. The polynomial map
+$o=\obs(\theta)$ is
 \begin{equation}\label{eq:forward}
 \begin{aligned}
 a&=l_1l_2\{g^2h_1+2g(1-g)+(1-g)^2h_2x\},\\
@@ -98,281 +93,529 @@ b&=l_1\{g^2h_1+g(1-g)(3-x)+(1-g)^2h_2\},\\
 c&=l_2\{g+(1-g)x\},\qquad
 d=l_3\{1-g+gx\},\\
 e&=l_1l_3\{g^2h_1x+2g(1-g)+(1-g)^2h_2\},\\
-f&=xl_2l_3.
+f&=xl_2l_3 .
 \end{aligned}
 \end{equation}
-Denote this polynomial map by $\obs:\R^7\to\R^6$. The corresponding quartet
-triples are $(1-2a/3,a/3,a/3)$ on $aabb$, the analogous triples for $b,d,e,f$,
-and $(c/3,c/3,1-2c/3)$ on $abbc$. Repeated letters designate different sampled
-taxa within the same block. Equation~\eqref{eq:forward}, rather than a separate
-graph implementation of the coalescent, is the formal model in this paper.
-
-For an arbitrary vector $o=(a,b,c,d,e,f)\in\R^6$, put
-\[
- D=cd-f.
-\]
-The basic data conditions are
-\begin{equation}\label{eq:basic}
- 0<c<1,\qquad0<d<1,\qquad f>0,\qquad D>0.
-\end{equation}
-For a scalar $r$, define the following polynomials, with coefficients determined
-only by $o$:
+For arbitrary $o\in\R^6$ and $r\in\R$ set
 \begin{equation}\label{eq:polys}
 \begin{aligned}
- U&=cr+D,& V&=d+r,& W&=UV-fr,\\
+ D&=cd-f,\qquad U=cr+D,\qquad V=d+r,\qquad W=UV-fr,\\
  P&=(a-bc)rV+(e-bd)U,\\
  H_1&=(2bU-ar)V^2-2eUV+efr,\\
  H_2&=(2bV-e)U^2-2aUVr+afr^2.
 \end{aligned}
 \end{equation}
-All occurrences of $U,V,W,P,H_1,H_2$ below use these same $o,r$.
-
-Call $r$ a feasible certificate if
-\begin{equation}\label{eq:feasible}
-\begin{gathered}
- r>0,\quad U<r,\quad V<1,\quad 0<P<rD,\\
- 0<H_1,\quad DH_1\leq rPU,\qquad
- 0<H_2,\quad rH_2\leq PVD.
-\end{gathered}
+Call the data \emph{regular} if $c,d,f,D>0$ and \emph{basic} if also
+$c,d<1$. For regular data allow a radius $r$ if
+\begin{equation}\label{eq:allowed}
+ r>0,\quad P>0,\quad 0<H_1,\quad DH_1\leq rPU,\quad
+ 0<H_2,\quad rH_2\leq PVD .
 \end{equation}
-Define the rational recovery map
+For basic data call an allowed radius \emph{feasible} if
+\begin{equation}\label{eq:feasible}
+ U<r,\qquad V<1,\qquad P<rD .
+\end{equation}
+The inverse $\rec(o,r)$ is given by
 \begin{equation}\label{eq:recover}
 \begin{aligned}
- g&=\frac{Ur}{W},&x&=\frac{fr}{UV},&l_1&=\frac{P}{rD},\\
- l_2&=\frac{U}{r},&l_3&=V,&
- h_1&=\frac{DH_1}{rPU},&h_2&=\frac{rH_2}{PVD}.
+ g&=\frac{Ur}{W},& x&=\frac{fr}{UV},& l_1&=\frac{P}{rD},\\
+ l_2&=\frac{U}{r},& l_3&=V,&
+ h_1&=\frac{DH_1}{rPU},& h_2&=\frac{rH_2}{PVD}.
 \end{aligned}
 \end{equation}
-Write this map as $\rec(o,r)$.
 
-\begin{theorem}[Exact image and complete fibres]\label{thm:main}
-For every $o\in\R^6$, the following are equivalent:
-\begin{enumerate}
-\item $o=\obs(\theta)$ for some $\theta\in\Theta$;
-\item the basic conditions \eqref{eq:basic} hold and there exists a feasible
-certificate $r$ satisfying \eqref{eq:feasible}.
-\end{enumerate}
-For every such certificate, all denominators in \eqref{eq:recover} are positive,
-$\rec(o,r)\in\Theta$, and $\obs(\rec(o,r))=o$.
-Conversely, every $\theta\in\Theta$ with $\obs(\theta)=o$ is recovered at
+\begin{lemma}[Chart identities]\label{lem:algebra}
+For $o=\obs(\theta)$ put $R(\theta)=l_3-d$. At $r=R(\theta)$,
 \[
- r=l_3-d.
+\begin{aligned}
+D&=l_2l_3g(1-g)(1-x)^2,& r&=l_3g(1-x),\\
+U&=l_2r,& V&=l_3,\\
+W&=l_2l_3(1-x)r,& P&=rDl_1,\\
+H_1&=l_1l_2h_1r^3,& H_2&=l_1l_3h_2D^2 .
+\end{aligned}
 \]
-The correspondence between feasible certificates and parameters in the fibre
-$\obs^{-1}(o)\cap\Theta$ is one-to-one.
-\end{theorem}
-
-\begin{theorem}[Bounded polynomial sign formulation]\label{thm:signs}
-Assume \eqref{eq:basic}. A scalar $r$ is feasible if and only if
-\begin{equation}\label{eq:interval}
- \frac{D}{1-c}<r<1-d
-\end{equation}
-and the following six sign conditions hold:
-\begin{equation}\label{eq:signs}
+For arbitrary $o,r$,
+\[
 \begin{aligned}
- P&>0,& rD-P&>0,&H_1&>0,\\
- rPU-DH_1&\geq0,&H_2&>0,&PVD-rH_2&\geq0.
-\end{aligned}
-\end{equation}
-\end{theorem}
-
-\begin{corollary}[Preservation of attainable objective values]\label{cor:objective}
-Let $F:\R^6\to\R$ be any function. For each $z\in\R$, there is a
-$\theta\in\Theta$ with $F(\obs(\theta))=z$ if and only if there is an $o$
-satisfying \eqref{eq:basic}, admitting a feasible certificate, and satisfying
-$F(o)=z$.
-\end{corollary}
-
-In particular, replacing the seven biological coordinates by the six observable
-coordinates and this exact domain does not change the set of values available
-to an objective based on these concordance factors. This statement concerns
-the search domain; it does not assert convergence of any numerical optimizer.
-
-\section{Proofs}
-
-The algebra of the chart is short enough to verify without elimination software.
-We give the identities explicitly, both to explain the recovery formulas and to
-make the stochastic restrictions transparent.
-
-\begin{proposition}[Chart identities]\label{prop:identities}
-For $o=\obs(\theta)$ and $r=l_3-d$, the quantities in
-\eqref{eq:polys} satisfy
-\begin{equation}\label{eq:source-identities}
-\begin{aligned}
-D&=l_2l_3g(1-g)(1-x)^2,&r&=l_3g(1-x),\\
-U&=l_2r,& V&=l_3,& W&=l_2l_3(1-x)r,\\
-P&=rDl_1,&H_1&=l_1l_2h_1r^3,&H_2&=l_1l_3h_2D^2.
-\end{aligned}
-\end{equation}
-For arbitrary $o,r$, whether or not they arise from the model,
-\begin{equation}\label{eq:target-identities}
-\begin{aligned}
-W&=Ur+DV,\\
-U^2+Df&=cW,& DV^2+fr^2&=dW,\\
+W&=Ur+DV,\qquad U^2+Df=cW,\qquad DV^2+fr^2=dW,\\
 U^2H_1+2PU^2V+frH_2&=arW^2,\\
 UH_1+VH_2+P(3UV-fr)&=bW^2,\\
-frH_1+2PUV^2+V^2H_2&=eW^2.
+frH_1+2PUV^2+V^2H_2&=eW^2 .
 \end{aligned}
+\]
+\end{lemma}
+\begin{proof}
+In the first display substitute \eqref{eq:forward} and expand.
+For example $(g+(1-g)x)(1-g+gx)-x=g(1-g)(1-x)^2$.
+For the second use $U=cV-f$, then substitute the expressions in
+\eqref{eq:polys}. The last three equalities follow by collecting the
+coefficients of $a,b,e$ separately.
+\end{proof}
+
+\begin{lemma}[Signs and denominators]\label{lem:positive}
+The map $\theta\mapsto(\obs(\theta),R(\theta))$ sends $\Theta_+$ to
+regular data with an allowed radius, and $\Theta$ to basic data with a
+feasible radius. Recovery has positive denominators and sends each class
+of pairs back to the corresponding domain.
+\end{lemma}
+\begin{proof}
+The brackets defining $c,d$ are positive and strictly less than one.
+Lemma~\ref{lem:algebra} gives $D>0$, $R(\theta)>0$ and the signs in
+\eqref{eq:allowed} by inserting the bounds on $h_1,h_2$. Equation
+\eqref{eq:feasible} expresses the upper bounds on $l_2,l_3,l_1$.
+Conversely, $U,V>0$ and $W=Ur+DV>0$, so all denominators in
+\eqref{eq:recover} are positive. Since $Ur<W$ and $fr<UV$, one has
+$0<g,x<1$. The remaining signs give precisely the required bounds
+on the other coordinates.
+\end{proof}
+
+\begin{lemma}[Inverse identities]\label{lem:round}
+On $\Theta_+$, $\rec(\obs(\theta),R(\theta))=\theta$. For regular
+data and allowed $r$, the image and radius of $\rec(o,r)$ are $o,r$.
+Both assertions specialize to the stochastic domain.
+\end{lemma}
+\begin{proof}
+The first assertion follows by cancellation in Lemma~\ref{lem:algebra}
+using Lemma~\ref{lem:positive}. For the other direction put
+$A=l_1g^2h_1$, $B=l_1(1-g)^2h_2$, $C=l_1g(1-g)$. After recovery,
+\[
+ 1-g=DV/W,\qquad
+ A=UH_1/W^2,\qquad B=VH_2/W^2,\qquad C=PUV/W^2.
+\]
+In the forward map the entries involving the hybrid block are
+$l_2(A+2C+xB), A+B+(3-x)C, l_3(xA+2C+B)$. Substitution gives $a,b,e$
+by the last three identities of the algebra lemma. The quadratic
+identities give $c,d$ and $xl_2l_3=f$ by cancellation. Hence
+$l_3-d=V-d=r$.
+\end{proof}
+
+\begin{theorem}[Local image and fibres]\label{thm:image}
+An $o$ is attained on $\Theta$ precisely when it is basic and admits a
+feasible radius. The feasible radii correspond bijectively to the entire
+fibre by \eqref{eq:recover}. Every function $F$ of the coordinates has
+the same range on these data as $F\circ\obs$ has on $\Theta$.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:positive} gives the domain inclusions and
+Lemma~\ref{lem:round} gives both compositions. In particular equal
+reconstructions have equal radii. Applying $F$ to the image equality
+proves the range assertion.
+\end{proof}
+
+\section{Deciding the local image}
+
+\begin{lemma}[Bounded polynomial tests]\label{lem:tests}
+For basic data a radius is feasible exactly on
+\[
+ \frac{D}{1-c}<r<1-d
+\]
+subject to the tests
+\[
+ P>0,\qquad rD-P>0,\qquad H_1>0,\qquad H_2>0,\qquad
+ rPU-DH_1\geq0,\qquad PVD-rH_2\geq0 .
+\]
+Their degrees in $r$ are at most $2,2,3,3,4,4$ respectively.
+Together the nonzero polynomials have at most $18$ distinct real roots.
+\end{lemma}
+\begin{proof}
+Since $1-c>0$, the inequality $U<r$ is equivalent to the lower
+bound, which implies $r>0$. The inequality $V<1$ gives the upper
+bound. Transposition gives the displayed signs. The degrees follow
+from \eqref{eq:polys} because $U,V$ are affine. Sum the root bounds,
+ignoring multiplicities and identically zero polynomials.
+\end{proof}
+
+\begin{theorem}[Finite membership test]\label{thm:sampling}
+For basic data form a finite set of cuts from both endpoints and all
+real roots of the nonzero test polynomials. Testing the cuts and a
+midpoint between each consecutive pair decides whether $o$ is
+attainable. One may restrict testing to the open interval and use any
+interior sample in place of a midpoint.
+\end{theorem}
+\begin{proof}
+By Theorem~\ref{thm:image} the task is to find a feasible radius.
+Use Lemma~\ref{lem:tests}. Between consecutive cuts a nonzero
+polynomial cannot change sign by the intermediate value theorem.
+An identically zero polynomial always passes a weak test and always
+fails a strict test. Any feasible point off the cuts has a nearest cut
+on each side since the interval endpoints were included. The whole
+open cell between those cuts therefore passes. At a cut itself the
+weak tests must be applied with equality allowed.
+\end{proof}
+
+\begin{proposition}[An isolated point and a separate interval]\label{prop:example}
+Take the data
+\[
+ o=\left(\frac7{18},\frac{20}{27},\frac12,\frac23,\frac{68}{135},\frac3{10}\right).
+\]
+The exact feasible set is
+\[
+ \{2/15\}\ \cup\ [4/15,1/3).
+\]
+In particular $2/15$ and $3/10$ are feasible while $1/5$ is not.
+\end{proposition}
+\begin{proof}
+The data are basic. The interval from Lemma~\ref{lem:tests} is
+$(1/15,1/3)$. The weak test polynomials factor as
+\[
+ \frac{(15r-4)(15r-2)Q}{1093500},\qquad
+ \frac{(15r-2)(15r-1)Q}{546750},\qquad Q=45r^2+6r+2>0.
+\]
+They force the stated set. Direct substitution verifies the isolated
+point. On the remaining interval $12150P=225r^2+210r+4>0$ and
+$12150(rD-P)=-225r^2+195r-4>0$ since $r^2<r/3$. Also
+\[
+ \begin{aligned}
+ 36450H_1 &=12825r^3+540r^2+144r-16>0,\\
+ 364500H_2&=196+180r+675r^2-6750r^3>0
+ \end{aligned}
+\]
+by $r\geq4/15$ and $r^3<1/27$.
+\end{proof}
+
+\section{Removing scale on incident edges}
+
+Write $q=(g,x,h_1,h_2)$ for the cycle parameters, with bounds inherited
+from $\Theta$, and let $t\in\{\da,\db,\dc\}$ denote an incident position.
+The gains of a cycle are
+\[
+\begin{aligned}
+ G_{\da}(q)&=g^2h_1+g(1-g)(3-x)+(1-g)^2h_2,\\
+ G_{\db}(q)&=g+(1-g)x,\qquad G_{\dc}(q)=1-g+gx .
+\end{aligned}
+\]
+Thus $(b,c,d)=(l_1G_{\da},l_2G_{\db},l_3G_{\dc})$. Define the shape
+and its normalized data by
+\[
+ s(q)=\left(\frac a{bc},\frac e{bd},\frac f{cd}\right),\qquad
+ \normobs(s)=(s_{AB},1,1,1,s_{AC},s_{BC}).
+\]
+The ratios cancel $l_1,l_2,l_3$. Call $r$ \emph{admissible} for a
+proposed shape $s$ if $\normobs(s)$ is regular and $r$ is allowed
+for it. Write $Q(s,r)$ for the cycle parameters in
+$\rec(\normobs(s),r)$.
+
+\begin{lemma}[Normalized cycle]\label{lem:normalize}
+For every valid $q$, $0<G_t(q)\leq 5/4$. The unique positive incident
+scales producing $(b,c,d)=(1,1,1)$ are $1/G_t(q)$. With these scales
+the data are $\normobs(s(q))$. Write $T(q)$ for the radius at those
+scales. Then $q\mapsto(s(q),T(q))$ and $(s,r)\mapsto Q(s,r)$ are
+mutual inverses between valid cycles and admissible pairs.
+
+More generally, for arbitrary formal scales $l_t=m_t/G_t(q)$ the output is
+\[
+ (m_{\da}m_{\db}s_{AB},\,m_{\da},\,m_{\db},\,m_{\dc},\,
+  m_{\da}m_{\dc}s_{AC},\,m_{\db}m_{\dc}s_{BC}).
+\]
+\end{lemma}
+\begin{proof}
+All gains are positive. The last two are less than one and
+$G_{\da}\leq1+g(1-g)\leq5/4$. The formulas for $b,c,d$ give the
+unique scales. Inserting them into \eqref{eq:forward} gives the
+normalized data, and multiplying the scales by $m_t$ proves the
+general formula. By Lemma~\ref{lem:positive} the normalized parameters
+belong to $\Theta_+$ and give an admissible pair. By
+Lemma~\ref{lem:round} this pair recovers the original parameters.
+Conversely, recovery from an admissible pair returns parameters in
+$\Theta_+$ whose entries $b,c,d$ are one. Uniqueness of the scales
+shows these are precisely the normalized parameters of the recovered
+cycle. Their shape and radius therefore return the pair.
+\end{proof}
+
+In a larger network a cut edge $e$ can be incident to one selected
+triangle or to a pair. Write $\partial e$ for the corresponding set
+of incidences $(i,t)$, each specifying a triangle $i$ and a position
+$t$. A weight $w_e>0$ represents an edge probability multiplied
+by the product of the corresponding gains. The upper bound
+on that probability becomes $w_e<\prod_{(i,t)\in\partial e}G_t(q_i)$.
+
+\begin{proposition}[A sharp shared-edge constraint]\label{prop:capacity}
+For any admissible $(s,r)$, with the polynomials at $\normobs(s),r$,
+\[
+ G_{\da}(Q(s,r))=\frac{rD}{P},\qquad
+ G_{\db}(Q(s,r))=\frac rU,\qquad G_{\dc}(Q(s,r))=\frac1{1+r}.
+\]
+Consider a pair of cycles with shape $(21/20,51/50,9/10)$ each,
+joined at their $\dc$ positions. At each cycle impose single-edge
+weights $20/27$ at $\da$ and $1/2$ at $\db$. The common weight $z$
+is possible exactly when $0<z<25/36$.
+\end{proposition}
+\begin{proof}
+Lemmas~\ref{lem:positive} and~\ref{lem:round} give positive scales in
+\eqref{eq:recover} with $b=c=d=1$. Taking their reciprocals by
+Lemma~\ref{lem:normalize} gives the formulas. For the proposed shape,
+\[
+ 500H_1=475r^3+30r^2+12r-2,\qquad
+ 5000(PVD-rH_2)=(5r-1)(10r-1)(10r^2+2r+1).
+\]
+Positivity of $H_1$ requires $r>1/10$ since its numerator increases
+for $r>0$ and is negative at $1/10$. The weak test on $H_2$ then
+forces $r\geq1/5$. Each $G_{\dc}$ is at most $5/6$. Equality is
+attained at the admissible $r=1/5$, where
+$q=(1/3,1/2,1,1)$ and $(G_{\da},G_{\db})=(10/9,2/3)$, so the
+single-edge weights pass too. Taking this radius on both sides
+proves sufficiency, and the strict product bound proves necessity.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\setlength{\unitlength}{1pt}
+\begin{picture}(340,102)
+\linethickness{0.7pt}
+\put(70,20){\vector(0,1){60}}
+\put(130,50){\vector(-2,1){60}}
+\put(130,50){\line(-2,-1){60}}
+\put(270,20){\vector(0,1){60}}
+\put(210,50){\vector(2,1){60}}
+\put(210,50){\line(2,-1){60}}
+\put(36,80){\line(1,0){34}}
+\put(36,20){\line(1,0){34}}
+\put(270,80){\line(1,0){34}}
+\put(270,20){\line(1,0){34}}
+\put(130,50){\line(1,0){80}}
+\put(70,80){\circle*{4}}\put(70,20){\circle*{4}}\put(130,50){\circle*{4}}
+\put(270,80){\circle*{4}}\put(270,20){\circle*{4}}\put(210,50){\circle*{4}}
+\put(70,91){\makebox(0,0){$\da$}}\put(270,91){\makebox(0,0){$\da$}}
+\put(70,9){\makebox(0,0){$\db$}}\put(270,9){\makebox(0,0){$\db$}}
+\put(130,38){\makebox(0,0){$\dc$}}\put(210,38){\makebox(0,0){$\dc$}}
+\put(170,61){\makebox(0,0){$z$}}
+\put(32,80){\makebox(0,0)[r]{$20/27$}}\put(308,80){\makebox(0,0)[l]{$20/27$}}
+\put(32,20){\makebox(0,0)[r]{$1/2$}}\put(308,20){\makebox(0,0)[l]{$1/2$}}
+\end{picture}
+\caption{Shared cut in Proposition~\ref{prop:capacity}. Edge labels give
+weights. Arrows point to the hybrid nodes. Each outer cut leads to an
+attached block.}
+\end{figure}
+
+In particular $3/4$ is attainable at either $\dc$ position separately
+and is impossible on the shared edge. For $z=2/3$ the indicated
+radii give physical edge probabilities $2/3,3/4$ on each side and
+$24/25$ on the common cut.
+
+\section{Simultaneous search on the network}
+
+Select a finite set $I$ of three-cycles and let $E$ consist of the
+distinct cut edges incident to them. Each cycle has its own parameters
+$q_i$. Write $L_e$ for the probability of edge $e$. All other numerical
+parameters can be held fixed at any admissible values. A configuration
+$p=(q,L)$ of the selected part is stochastic when all $q_i$ are valid
+and $0<L_e<1$. Set
+\[
+ C_e(q)=\prod_{(i,t)\in\partial e}G_t(q_i),\qquad
+ \pi(p)=(s,w),\qquad s_i=s(q_i),\quad w_e=L_eC_e(q).
+\]
+Test the point $(s,w)$ by asking whether radii $r_i$ exist such that
+\begin{equation}\label{eq:joint}
+ (s_i,r_i)\text{ is admissible for every }i,\qquad
+ 0<w_e<C_e(q)\text{ for every }e,\quad q_i=Q(s_i,r_i).
 \end{equation}
-\end{proposition}
+These radii certify membership. The optimization variables are just
+the shapes and weights together with any unchanged parameters.
 
+\begin{theorem}[Network chart and all lifts]\label{thm:global}
+The stochastic image of $\pi$ consists precisely of the points passing
+\eqref{eq:joint}. For each such point the entire fibre is in bijection
+with its passing radius vectors. Decoding takes
+$q_i=Q(s_i,r_i)$ and $L_e=w_e/C_e(q)$. If the unchanged part uses
+$k$ scalar parameters, the coordinate count falls from
+$k+4|I|+|E|$ to $k+3|I|+|E|$, strictly for nonempty $I$.
+\end{theorem}
 \begin{proof}
-Substitute \eqref{eq:forward} for the first group and
-\eqref{eq:polys} for the second, then expand and collect. Each identity is a
-polynomial identity. In particular, the first two show why $l_3-d$, instead of
-$l_3$ itself, is a useful fibre coordinate. Lean verifies each expansion by its
-ring-normalization proof procedure.
+Given a stochastic configuration take $r_i=T(q_i)$ in
+Lemma~\ref{lem:normalize}. This recovers $q_i$, gives positive $C_e$
+and hence satisfies \eqref{eq:joint}. Division by $C_e$ recovers $L_e$.
+Conversely, passing radii recover valid cycles and give edge probabilities
+strictly between zero and one. Projection recovers the weights by
+multiplication and the shapes by the same lemma. Normalizing the recovered
+cycles gives back every radius, which proves injectivity. Each cycle
+uses three shape coordinates in place of four cycle parameters and each
+edge contributes a single scalar to both counts.
 \end{proof}
 
-\begin{proof}[Proof of Theorem~\ref{thm:main}]
-First take $\theta\in\Theta$. Both $g+(1-g)x$ and $1-g+gx$ lie strictly
-between zero and one. Thus $0<c,d<1$, while $f>0$. The first identity in
-\eqref{eq:source-identities} gives $D>0$, and the second gives $r>0$.
-The remaining identities translate the inequalities $l_2,l_3<1$, $0<l_1<1$,
-and $0<h_1,h_2\leq1$ into \eqref{eq:feasible}. They also show directly that
-the recovered values in \eqref{eq:recover} equal the original seven parameters.
+It remains to show that eliminating the radii loses no information for
+the CF search. For a single cycle the local probabilities of
+\cite[Proposition~12]{allman2024} are the affine coordinates
+\begin{equation}\label{eq:ports}
+ (p_1,\ldots,p_6)=(1-d,1-e,1-f,c/3,b/3,a/3).
+\end{equation}
+Thus equality of these coordinates is equivalent to equality of
+\eqref{eq:forward}. We use the following hypothesis on a map
+$B(q,L)$, for example the vector of all CFs at fixed outside parameters.
 
-Conversely, assume \eqref{eq:basic} and \eqref{eq:feasible}. Then
-$U=cr+D>0$, $V=d+r>0$, and $W=Ur+DV>0$. All recovery denominators are
-therefore positive. Since $Ur<W$, the recovered $g$ lies in $(0,1)$.
-Since $W=UV-fr>0$, the recovered $x$ lies in $(0,1)$.
-The inequalities $0<P<rD$, $0<U<r$, and $0<V<1$ give
-$0<l_1,l_2,l_3<1$. The four remaining inequalities in
-\eqref{eq:feasible} give $0<h_1,h_2\leq1$. Thus the recovered parameters
-are stochastic.
+\paragraph{Single-cycle factorization.}
+Changing one cycle and its incident edge probabilities while preserving
+\eqref{eq:ports}, computed with the \emph{full} incident edge
+probabilities, preserves $B$. This hypothesis applies to the formal
+real variables of the polynomial map.
 
-It remains to prove that they produce exactly $o$. Introduce the three weights
-\[
- A=l_1g^2h_1,\qquad B=l_1(1-g)^2h_2,\qquad C=l_1g(1-g).
-\]
-For the recovered parameters, $1-g=DV/W$ and
-\[
- A=\frac{UH_1}{W^2},\qquad
- B=\frac{VH_2}{W^2},\qquad
- C=\frac{PUV}{W^2}.
-\]
-The forward equations for the three coordinates involving the hybrid block are
-\[
- a=l_2(A+2C+xB),\quad b=A+B+(3-x)C,\quad
- e=l_3(xA+2C+B).
-\]
-Substitution reduces these three equations to the last three identities in
-\eqref{eq:target-identities}. The equations for $c,d$ reduce to the two
-quadratic identities in that display; the equation for $f$ cancels directly.
-Hence $\obs(\rec(o,r))=o$.
+Proposition~12 gives this factorization for the NMSC when the cycle and
+its adjacent edges separate the attached blocks as in the source's Fig.~8.
+The source factors the complex polynomial parameterization. Restricting it
+to real variables permits the rescalings used in the proof below.
+In particular the hypothesis applies at each three-cycle of a binary
+level-1 network with that decomposition. Smaller sampled blocks can
+leave some local coordinates unobserved. The factorization only requires
+that the coordinates determine the local contribution to the full CFs.
+There is no requirement to extract them from the global data.
 
-The forward argument already proves recovery of every original parameter.
-Finally, the recovered $l_3$ is $d+r$, so the original $r$ can be recovered
-from the output parameters as $l_3-d$. Two feasible certificates with the same
-recovered parameters must therefore be equal.
-\end{proof}
+\paragraph{Auxiliary edge factors.}
+Give each incidence an arbitrary real factor $l_{it}$. Assemble a
+configuration by setting $L_e=\prod_{(i,t)\in\partial e} l_{it}$,
+leaving the cycle parameters unchanged. On such arrays the local map of
+cycle $i$ uses its own $l_{it}$ as the three scales.
 
-\begin{proof}[Proof of Theorem~\ref{thm:signs}]
-Since $1-c>0$, the inequality $U<r$ is equivalent to
-$r>D/(1-c)$. This lower bound implies $r>0$, because $D>0$.
-The inequality $V<1$ is equivalent to $r<1-d$. Moving the upper bounds in
-\eqref{eq:feasible} to one side gives exactly \eqref{eq:signs}.
-\end{proof}
-
-\begin{proof}[Proof of Corollary~\ref{cor:objective}]
-For the forward direction choose $o=\obs(\theta)$ and use
-Theorem~\ref{thm:main}. For the reverse direction use the same theorem to
-recover a stochastic $\theta$ with $\obs(\theta)=o$.
-\end{proof}
-
-\begin{proposition}[A fibre that is not an interval]\label{prop:noninterval}
-For
-\[
- o=\left(\frac7{18},\frac{20}{27},\frac12,\frac23,
-          \frac{68}{135},\frac3{10}\right),
-\]
-the basic conditions hold. The certificates $r=2/15$ and $r=3/10$ are
-feasible, whereas $r=1/5$ is not, even though $2/15<1/5<3/10$.
-\end{proposition}
-
+\begin{lemma}[Descent through the chart]\label{lem:descent}
+Suppose the assembled output is unchanged by replacing one row
+$(q_i,l_{i\da},l_{i\db},l_{i\dc})$ while preserving that row's local
+map. Then stochastic configurations with the same projection $\pi$
+have equal output. Thus evaluating at any passing lift of an accepted
+point gives a well-defined reduced output $\overline B(s,w)$, and every
+function of that output retains its attainable values.
+\end{lemma}
 \begin{proof}
-Substitute these exact rational values into \eqref{eq:basic} and
-\eqref{eq:feasible}. All claims follow by rational arithmetic, which is also
-checked by Lean. Together with the one-to-one fibre parameterization, this
-example rules out treating every stochastic fibre as a single interval.
+Factor each $w_e$ into numbers $m_{it}$ at its incidences, assigning
+$w_e$ to one incidence and $1$ to the other when present. Use these
+same numbers in both configurations, and set
+$l_{it}=m_{it}/G_t(q_i)$ in each. Assembly recovers $L_e$ because the
+product of the factors is $w_e/C_e(q)$. Lemma~\ref{lem:normalize}
+shows equality of each pair of row maps using their common $m_{it}$
+and $s_i$. Replacing rows one at a time therefore preserves the output
+throughout. Theorem~\ref{thm:global} supplies a stochastic lift at
+exactly the accepted points. Evaluating there and applying any
+function gives both inclusions of attainable values.
 \end{proof}
 
-\section{Exact membership and use in inference}
+\begin{theorem}[Full CF search and optimality]\label{thm:network}
+Under single-cycle factorization, the search with \eqref{eq:joint}
+has exactly the original range of $B$ and of any objective $F(B)$.
+A stochastic configuration is a maximizer precisely when its projected
+point maximizes $F(\overline B)$ on the accepted domain.
+\end{theorem}
+\begin{proof}
+Consider the row replacement of Lemma~\ref{lem:descent}. Only incident
+edges can change. At each incidence the full edge probability is the row
+factor times a multiplier $v_t$ equal to $1$ or to the factor at the
+other end. The other cycle is distinct, so this multiplier is the same
+before and after replacement. Substitution in \eqref{eq:forward}
+multiplies the entries by
+\[
+ (v_{\da}v_{\db},v_{\da},v_{\db},v_{\dc},v_{\da}v_{\dc},v_{\db}v_{\dc}).
+\]
+Equality of the row maps implies equality with the full incident
+probabilities and hence equality of \eqref{eq:ports}. Single-cycle
+factorization proves invariance under the replacement. The descent
+lemma gives the equality of ranges. By Theorem~\ref{thm:global}
+every competitor projects to an accepted point and every accepted
+competitor lifts. Comparing the two objective values proves the
+maximizer assertion in both directions.
+\end{proof}
 
-The six sign polynomials in \eqref{eq:signs} have respective degree bounds
-$2,2,3,4,3,4$. Thus the scalar feasibility question can be handled by isolating
-the real roots of these polynomials, retaining roots in the open interval
-\eqref{eq:interval}, and evaluating signs at the roots and between consecutive
-roots. Identically zero polynomials must be handled separately: a strict
-positivity condition for one makes the domain empty, whereas a weak
-nonnegativity condition imposes no restriction. Root points cannot be discarded,
-because $h_1=1$ and $h_2=1$ are admitted by the model. A feasible fibre need not
-be an open interval.
+Auxiliary factors outside stochastic bounds are used only to prove
+the identity of polynomial values. An evaluator can always decode a
+stochastic configuration. The argument works at each setting of the
+unchanged parameters and each allowed topology, so one can take the union
+of the resulting ranges. It requires the product parameter domain.
+Additional constraints such as a molecular clock can couple nominally
+free parameters and require a separate argument.
 
-For rational input, the accompanying \texttt{checks/recover.py} implements this
-procedure with exact rational polynomial arithmetic and real-root isolation.
-It reports the feasible scalar cells and recovers a stochastic witness when one
-exists. The regression tests exercise ordinary interior parameters, very small
-positive edge probabilities, and weak-boundary cases. This is a reference
-implementation, not a Lean-verified root-isolation program. Its mathematical
-input is precisely the kernel-verified equivalence in
-Theorem~\ref{thm:signs}; the root-isolation software and its control flow remain
-outside the formal assurance boundary.
+\section{Exact feasibility on the shared cuts}
 
-An inference implementation can use the six coordinates as its optimization
-variables, applying the membership procedure to proposed points. All coordinates
-are observable summaries, and the objective can be evaluated without selecting
-a representative of a non-identifiable biological fibre. A biological parameter
-representative can be recovered afterwards. This separates the observable fit
-from an arbitrary choice within its fibre. We do not claim that this particular
-membership-oracle optimization is faster in practice than every existing
-parameterization; that comparison requires implementation and benchmarking.
+Form a graph on $I$ with an edge for each cut shared by two selected
+cycles. A cycle of this graph would give an alternative path around a
+cut edge in the original network, using paths inside the triangles.
+Thus the shared cuts form a forest. Root each component, ordering the
+incidences on every shared cut from parent to child. Put
+$g_{it}(r)=G_t(Q(s_i,r))$. The local test at $i$ is admissibility of
+$(s_i,r)$ together with $0<w_e<g_{it}(r)$ for every edge incident only
+at $(i,t)$ among the selected cycles.
 
-The results also make it possible to enumerate all admissible parameter choices
-for a fixed six-coordinate vector, rather than accepting whichever branch a
-numerical inversion happens to return. Adapting a full-network pseudolikelihood
-search requires accounting for shared parameters between local blocks. The
-theorems here establish the exact local chart and do not assert that independently
-fitting all local blocks solves that global compatibility problem.
+For a subtree rooted at $j$, let $A_j$ denote the set of radii passing
+its tests, including all child constraints. On the edge from position
+$t$ at $i$ to position $u$ at the child $j$, define the message
+\[
+ M_{ju}=\sup\bigl(\{0\}\cup\{g_{ju}(z):z\in A_j\}\bigr).
+\]
+Require at the parent
+\begin{equation}\label{eq:message}
+ 0<w_e<g_{it}(r)M_{ju}.
+\end{equation}
+This recursion starts with the local tests at leaves. Disconnected
+components must each have a passing root radius.
 
-\section{Formal verification and scope}
+\begin{lemma}[Eliminating one subtree]\label{lem:message}
+For a parent radius passing its local test, \eqref{eq:message}
+is equivalent to the existence of $z\in A_j$ with
+$0<w_e<g_{it}(r)g_{ju}(z)$.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:normalize} the parent gain is positive and $5/4$
+bounds the set in the supremum. A witness gives the strict inequality
+with the supremum by monotonicity. Conversely, if the test passes and
+no witness exists, $w_e/g_{it}(r)$ is an upper bound, including for
+zero, contradicting the test. This argument needs no maximum.
+\end{proof}
 
-The Lean project uses Lean~4 and Mathlib, pinned to version
-\texttt{v4.37.0-rc1}. \texttt{Defs.lean} states the domain, the source map,
-the certificate polynomials, and the recovery map without referring to any
-proved result. \texttt{Algebra.lean} proves the polynomial certificates;
-\texttt{Domain.lean} proves the stochastic bounds;
-\texttt{Inverse.lean} proves both round trips; and \texttt{Main.lean}
-assembles the image and fibre statements. The formal model is
-Equation~\eqref{eq:forward}. Its derivation from the network multispecies
-coalescent is taken from the cited source, not reimplemented as a graph-valued
-stochastic process.
+\begin{theorem}[Forest membership]\label{thm:forest}
+On any rooted forest covering the selected cycles and shared edges,
+the recursion accepts exactly the stochastic image of $\pi$. More
+precisely, a passing radius at the root of any subtree is equivalent
+to a simultaneous assignment of all its radii with that root value
+satisfying the local and internal edge constraints.
+\end{theorem}
+\begin{proof}
+Build the forest from single vertices, attaching a disjoint subtree by
+an edge or joining disjoint components without an edge. The statement
+on a single vertex is the local test. At an attachment, the constraints
+split into those on the parent part, those on the child part, and the
+edge inequality. Lemma~\ref{lem:message} supplies exactly a passing
+child root with that inequality. Inductively extend both roots.
+Combine the assignments by taking each on its own vertices. Every
+internal edge has both ends in its own part, so all earlier inequalities
+persist. Conversely, restricting a simultaneous assignment gives the
+two passing root values and the joint inequality, hence the parent
+test. For a disjoint union the same argument uses only the existence
+of a passing radius for the second component. On a covering forest the
+local and shared inequalities constitute precisely \eqref{eq:joint}.
+Theorem~\ref{thm:global} identifies the resulting image.
+\end{proof}
 
-\begin{center}\small
-\begin{tabular}{p{0.33\linewidth}p{0.59\linewidth}}
-\toprule
-Paper result & Lean declarations\\
-\midrule
-Theorem~\ref{thm:main}: image & \texttt{stochastic\_image}\\
-Theorem~\ref{thm:main}: witness & \texttt{recover\_stochastic}, \texttt{observe\_recover}\\
-Theorem~\ref{thm:main}: all fibres & \texttt{recover\_observe}, \texttt{fibre\_characterization}, \texttt{recover\_injective}\\
-Theorem~\ref{thm:signs} & \texttt{feasible\_signs}, \texttt{feasible\_interval}\\
-Corollary~\ref{cor:objective} & \texttt{objective\_values}\\
-Proposition~\ref{prop:identities} & \texttt{delta\_observe}, \texttt{radius\_eq}, the \texttt{\_observe} and \texttt{\_identity} lemmas in \texttt{Algebra.lean}\\
-Proposition~\ref{prop:noninterval} & \texttt{noninterval\_example}\\
-\bottomrule
-\end{tabular}
-\end{center}
+\section{Computation and scope}
 
-The Palomar challenge imports only Mathlib and copies the definitions verbatim.
-The solution restates the challenge theorems and proves them from the library.
-Only the independent challenge has proof placeholders; the solution and library
-have none. An axiom audit accompanies the project. The source formula and its
-biological interpretation are documented explicitly so that the formal theorem
-cannot be mistaken for an independently verified implementation of the entire
-network model.
+For rational local input, \texttt{checks/recover.py} isolates the real
+roots of the test polynomials together with the interval endpoints.
+It returns the accepted intervals and root points and a stochastic
+witness if one exists. Cyclically permuting the blocks tests the
+candidate hybrid placements for the specified local model.
 
-\begin{thebibliography}{9}
+For rational shapes and weights, \texttt{checks/forest.py} uses
+SymPy for rational polynomials and Z3 for real algebraic numbers.
+At each vertex it isolates positive roots in the allowed-radius tests
+and in its incident inequalities. With a fixed positive bound $M$
+the test $w<Mg_{it}(r)$ uses the corresponding formula of
+Proposition~\ref{prop:capacity}. Clearing the positive denominators
+adds at most a quadratic test. To compute a supremum, the code also
+splits at stationary points of the outgoing gain. For a reduced
+quotient $N/D_0$, the sign of $N'D_0-ND_0'$ controls monotonicity away
+from the poles. A bounded rational gain on an accepted open cell
+has a finite one-sided limit at each end, including infinity when
+applicable. Taking the largest of these limits, the gains at accepted
+isolated cuts and zero computes the message. Once a root radius has
+been chosen, the same strict comparison with the actual parent gain
+gives child witnesses in a downward pass. Algebraic degrees and the
+cost of root isolation can grow with the instance.
+
+The formal model begins at \eqref{eq:forward} and, for full output
+preservation, the single-cycle factorization. Lean proves the local
+identities, finite sign test, normalized chart, stochastic lifts,
+descent, objective preservation and forest recursion. It treats a
+forest as a plan of disjoint attachments covering the selected
+incidences. The link to the NMSC is the published factorization.
+Graph decomposition, the choice of the rooted plan and the numerical
+software lie outside the kernel proof. The reduction concerns the
+search domain. It gives neither a convergence rate nor a statistical
+consistency guarantee for a network estimator.
+
+\begin{thebibliography}{9}\raggedright
 \bibitem{solis2016}
 C. Sol\'is-Lemus and C. An\'e.
 Inferring phylogenetic networks with maximum pseudolikelihood under incomplete

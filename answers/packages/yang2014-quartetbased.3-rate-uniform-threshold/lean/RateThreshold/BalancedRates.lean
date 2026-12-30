@@ -1,5 +1,9 @@
-import RateThreshold.BalancedSeparation
-import RateThreshold.Rates
+module
+
+public import RateThreshold.BalancedSeparation
+public import RateThreshold.Rates
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -12,7 +16,7 @@ theorem fidelity_sixth_power (r a : ℝ) :
     (Real.exp (-(r*a)/6))^6 = fidelity r a := by
   rw [← Real.exp_natCast_mul]
   congr 1
-  norm_num <;> ring
+  norm_num; ring
 
 theorem balanced_rate_strict {a b s r : ℝ}
     (ha : 0 < a) (hb : 0 < b) (hr : 0 < r) (hs : (a+b)/6 ≤ s) :
@@ -103,8 +107,8 @@ theorem balanced_true_derivative (a b s : ℝ) :
         (hz.add_const 1)).const_mul 4)).const_mul 3 |>.div_const 64
   convert h using 1
   · funext r
-    simp [balancedTrue] <;> ring
-  · norm_num [fidelity] <;> ring
+    simp [balancedTrue]; ring
+  · norm_num [fidelity]; ring
 
 theorem balanced_cross_derivative (a b s : ℝ) :
     HasDerivAt (fun r => balancedCross (fidelity r a) (fidelity r b) (fidelity r s))
@@ -117,8 +121,8 @@ theorem balanced_cross_derivative (a b s : ℝ) :
         ((hx.add_const 1).mul ((hz.pow 2).add_const 3)))).const_mul 3 |>.div_const 64
   convert h using 1
   · funext r
-    simp [balancedCross] <;> ring
-  · norm_num [fidelity] <;> ring
+    simp [balancedCross]; ring
+  · norm_num [fidelity]; ring
 
 theorem balanced_same_derivative (a b s : ℝ) :
     HasDerivAt (fun r => balancedSame (fidelity r a) (fidelity r b) (fidelity r s))
@@ -132,8 +136,8 @@ theorem balanced_same_derivative (a b s : ℝ) :
   have h := (balanced_cross_derivative a b s).add hcorr
   convert h using 1
   · funext r
-    simp [balancedSame] <;> ring
-  · norm_num [fidelity] <;> ring
+    simp [balancedSame]; ring
+  · norm_num [fidelity]
 
 /-- Equal first derivatives control a minimum, including at switching points. -/
 theorem common_min_right_slope {f g : ℝ → ℝ} {d : ℝ}

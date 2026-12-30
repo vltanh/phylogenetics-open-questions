@@ -1,5 +1,9 @@
-import HeadComponents.Connectivity
-import HeadComponents.Coordinates
+module
+
+public import HeadComponents.Connectivity
+public import HeadComponents.Coordinates
+
+@[expose] public section
 
 namespace HeadComponents
 

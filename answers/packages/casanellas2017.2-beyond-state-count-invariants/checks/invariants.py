@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
-"""Exact reconstruction and a complete family of equal-input linear invariants.
+"""Exact extra-leaf reconstruction and model-span equations.
 
-This is a rational reference implementation, not Lean-extracted software.
-For k states it accepts exactly k+1 leaves and positive nonuniform frequencies.
-Passing the residual test certifies membership in the LINEAR SPAN, not in the
-convex hull of stochastic mixtures and not in a particular tree model.
+For k states, use k+1 leaves and positive nonuniform frequencies.
+The test concerns the linear span. Coefficients may have either sign.
 """
 from __future__ import annotations
 
@@ -59,7 +57,7 @@ class Chart:
         self.a, self.b = next(((a, b) for a in range(self.k) for b in range(a + 1, self.k)
                                if self.pi[a] != self.pi[b]), (None, None))
         if self.a is None:
-            raise ValueError("uniform frequencies use the separate, previously known uniform theory")
+            raise ValueError("use orbits.py for uniform frequencies")
         self.parts = partitions(self.n)
         self.discrete = tuple(range(self.n))
         self.characters = list(product(range(self.k), repeat=self.n))
@@ -119,7 +117,7 @@ class Chart:
             "contrast_denominator": str(self.denom),
             "partition_count": len(self.parts),
             "linear_span_member": not nonzero,
-            "interpretation": "Zero residual certifies the linear span only, not a stochastic mixture decomposition.",
+            "interpretation": "Zero residual certifies linear span membership. Coefficients may have either sign.",
             "coefficients": [{"partition": p, "coefficient": str(coefficients[p])} for p in self.parts],
             "nonzero_residuals": [{"pattern": chi, "value": str(value)} for chi, value in nonzero],
         }
@@ -139,7 +137,8 @@ def main():
     answer = chart.certificate(values)
     encoded = json.dumps(answer, indent=2) + "\n"
     if args.output:
-        args.output.write_text(encoded)
+        with args.output.open("x") as output:
+            output.write(encoded)
     else:
         print(encoded, end="")
     if args.equations:
@@ -150,7 +149,8 @@ def main():
                 equations.append({"pattern": chi, "terms": [
                     {"coordinate": coordinate, "coefficient": str(coefficient)}
                     for coordinate, coefficient in sorted(form.items())]})
-        args.equations.write_text(json.dumps({"equations": equations,
+        with args.equations.open("x") as output:
+            output.write(json.dumps({"equations": equations,
             "note": "Complete, generally redundant family of homogeneous linear model equations."}, indent=2) + "\n")
 
 

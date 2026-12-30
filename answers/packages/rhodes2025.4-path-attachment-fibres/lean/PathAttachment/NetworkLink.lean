@@ -1,6 +1,10 @@
-import PathAttachment.Routing
-import PathAttachment.Splitting
-import PathAttachment.Dense
+module
+
+public import PathAttachment.Routing
+public import PathAttachment.Splitting
+public import PathAttachment.Dense
+
+@[expose] public section
 
 noncomputable section
 

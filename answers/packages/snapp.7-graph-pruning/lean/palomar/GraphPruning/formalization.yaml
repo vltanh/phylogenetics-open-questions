@@ -1,125 +1,633 @@
-{
-  "version": "v0.4",
-  "project": {
-    "name": "Pruning ancestry graphs for structured biallelic diffusion likelihoods",
-    "description": "Forest pruning for unlinked sample likelihoods in a structured biallelic diffusion.",
-    "authors": [
-      "The-Anh Vu-Le (project direction)",
-      "OpenAI Codex (AI-assisted research and drafting)"
-    ],
-    "responsible_maintainers": [
-      "The-Anh Vu-Le"
-    ],
-    "license": "Apache-2.0"
-  },
-  "classification": {
-    "arxiv": [
-      "q-bio.PE",
-      "math.PR"
-    ],
-    "msc2020": [
-      "60J60",
-      "92D15"
-    ]
-  },
-  "sources": [
-    {
-      "title": "Pruning ancestry graphs for structured biallelic diffusion likelihoods",
-      "authors": [
-        "The-Anh Vu-Le",
-        "OpenAI Codex"
-      ],
-      "type": "original-proof",
-      "location": "docs/paper.pdf",
-      "relationship": "formalizes"
-    },
-    {
-      "title": "Inferring species trees directly from biallelic genetic markers",
-      "authors": [
-        "David Bryant",
-        "Remco Bouckaert",
-        "Joseph Felsenstein",
-        "Noah A. Rosenberg",
-        "Arindam RoyChoudhury"
-      ],
-      "type": "article",
-      "id": "doi:10.1093/molbev/mss086",
-      "location": "Discussion, p. 1930",
-      "relationship": "background"
-    }
-  ],
-  "status": {
-    "scope": "Seven local generator, forest, Yule and ascertainment identities.",
-    "sorry_count": 7,
-    "sorry_in_definitions": 0,
-    "axioms": [],
-    "axiom_audit_status": "Deferred with Lean compilation."
-  },
-  "automation": {
-    "methods": [
-      {
-        "method": "agent",
-        "models": [
-          "OpenAI Codex"
-        ],
-        "framework": "OpenAI Codex",
-        "tool_setup": "Primary-source review, exact rational graph enumeration, moment and simulation checks, and TeX."
-      }
-    ],
-    "notes": "OpenAI Codex worked under The-Anh Vu-Le’s direction."
-  },
-  "review": {
-    "status": "draft",
-    "notes": "Python checks ran. Lean and Comparator compilation were deferred."
-  },
-  "fidelity": {
-    "divergences": "The continuous-time semigroup, multi-epoch and rejection-sampling arguments remain in the manuscript. Lean states the finite graph identities and local algebra. Seven theorem bodies remain unfinished."
-  },
-  "alignment": {
-    "namespace": "GraphPruning",
-    "statements": [
-      {
-        "source": "Theorem 1, pair term",
-        "lean": "GraphPruning.coalescence_generator",
-        "module": "GraphPruning.Solution",
-        "status": "draft"
-      },
-      {
-        "source": "Theorem 1, selection and mutation terms",
-        "lean": "GraphPruning.one_carrier_generator",
-        "module": "GraphPruning.Solution",
-        "status": "draft"
-      },
-      {
-        "source": "Theorem 1, migration term",
-        "lean": "GraphPruning.migration_generator",
-        "module": "GraphPruning.Solution",
-        "status": "draft"
-      },
-      {
-        "source": "Theorem 1, demographic pulse substitution",
-        "lean": "GraphPruning.pulse_generator",
-        "module": "GraphPruning.Solution",
-        "status": "draft"
-      },
-      {
-        "source": "Theorem 2, conditional forest likelihood",
-        "lean": "GraphPruning.forest_pruning",
-        "module": "GraphPruning.Solution",
-        "status": "draft"
-      },
-      {
-        "source": "Theorem 2, dominating Yule exponential moment",
-        "lean": "GraphPruning.yule_pruning_bound",
-        "module": "GraphPruning.Solution",
-        "status": "draft"
-      },
-      {
-        "source": "Theorem 3, accepted-graph probability identity",
-        "lean": "GraphPruning.ascertainment_tilt",
-        "module": "GraphPruning.Solution",
-        "status": "draft"
-      }
-    ]
-  }
-}
+version: v0.4
+project:
+  name: Certified biallelic likelihoods with migration, selection and admixture
+  description: Labelled and count likelihoods for unlinked biallelic samples under piecewise drift, recurrent
+    mutation, continuous migration, signed directional selection and admixture. A nonnegative moment hierarchy
+    gives rational bounds for observations, ascertainment and inference on a finite prior.
+  authors:
+  - The-Anh Vu-Le
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+repository:
+  role: substantive-development
+classification:
+  arxiv:
+  - q-bio.PE
+  - math.PR
+  msc2020:
+  - 60J60
+  - 92D15
+sources:
+- title: Certified biallelic likelihoods with migration, selection and admixture
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  relationship: other
+  location: docs/paper.tex
+  note: Forest elimination, count evolution, time truncation, error control for positive observations, and finite-prior
+    likelihoods.
+  author_endorsement: n/a
+- title: Inferring species trees directly from biallelic genetic markers
+  authors:
+  - David Bryant
+  - Remco Bouckaert
+  - Joseph Felsenstein
+  - Noah A. Rosenberg
+  - Arindam RoyChoudhury
+  id: doi:10.1093/molbev/mss086
+  type: article
+  relationship: background
+  location: Discussion, p. 1930
+  author_endorsement: not-contacted
+  note: Discussion of a tractable diffusion model combining SNAPP calculations with migration and selection.
+- title: Bayesian inference of species trees using diffusion models
+  authors:
+  - Marnus Stoltz
+  - Boris Baeumer
+  - Remco Bouckaert
+  - Colin Fox
+  - Gordon Hiscott
+  - David Bryant
+  id: doi:10.1093/sysbio/syaa051
+  type: article
+  location: Models and Methods
+  relationship: background
+  note: SNAPPER builds the unlinked marker likelihood using a neutral Wright–Fisher spectral calculation and
+    pruning on a species tree.
+  author_endorsement: not-contacted
+- title: Bayesian inference of phylogenetic networks from bi-allelic genetic markers
+  authors:
+  - Jiafan Zhu
+  - Dingqiao Wen
+  - Yun Yu
+  - Heidi M. Meudt
+  - Luay Nakhleh
+  id: doi:10.1371/journal.pcbi.1005932
+  type: article
+  location: Algorithm 1 and equations (10)–(14)
+  relationship: background
+  note: Extends the finite-sites SNAPP likelihood to pulse admixture on a species network by compatible labelled
+    partial likelihoods.
+  author_endorsement: not-contacted
+- title: Inferring the joint demographic history of multiple populations from multidimensional SNP frequency
+    data
+  authors:
+  - Ryan N. Gutenkunst
+  - Ryan D. Hernandez
+  - Scott H. Williamson
+  - Carlos D. Bustamante
+  id: doi:10.1371/journal.pgen.1000695
+  type: article
+  location: Equation (1) and Methods
+  relationship: background
+  note: Uses a joint allele-frequency diffusion with selection, migration and demographic changes for a Poisson
+    frequency-spectrum likelihood.
+  author_endorsement: not-contacted
+- title: Ancestral processes with selection
+  authors:
+  - Stephen M. Krone
+  - Claudia Neuhauser
+  id: doi:10.1006/tpbi.1997.1299
+  type: article
+  location: Ancestral selection graph and backward sample calculation
+  relationship: background
+  note: Establishes the branching and coalescing ancestry for weak selection and presents a stochastic calculation
+    of sample probabilities.
+  author_endorsement: not-contacted
+- title: The structured ancestral selection graph and the many-demes limit
+  authors:
+  - Paul F. Slade
+  - John Wakeley
+  id: doi:10.1534/genetics.104.032276
+  type: article
+  location: Theory and Simulating conditional genealogies
+  relationship: background
+  note: Constructs an untyped structured ancestry with selection and migration and studies conditional genealogies
+    under the many-demes limit.
+  author_endorsement: not-contacted
+- title: 'General selection models: Bernstein duality and minimal ancestral structures'
+  authors:
+  - F. Cordero
+  - S. Hummel
+  - E. Schertzer
+  id: arXiv:1903.06731
+  type: article
+  location: Introduction
+  relationship: background
+  note: Bernstein duality for selection.
+  author_endorsement: not-contacted
+- title: 'Bernstein duality revisited: frequency-dependent selection, coordinated mutation and opposing environments'
+  authors:
+  - F. Cordero
+  - S. Hummel
+  - G. Véchambre
+  id: arXiv:2407.01242
+  type: article
+  location: Introduction
+  relationship: background
+  note: Bernstein duality for selection.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: Theoretical answer to snapp.7 for unlinked finite-sites observations at a fixed rational schedule or
+    finite prior. Polynomial bit complexity in sample size and precision allows constants depending on the schedule
+    and a degree depending on population dimension. Linkage and continuous-prior inference lie outside this
+    model.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+  axiom_audit_status: The project declaration audit accepts only the listed axioms. Lean, verified Con-Ron and
+    NanoDa accept the solution exports.
+  main_results:
+  - declaration: GraphPruning.coalescence_generator
+    file: palomar/GraphPruning/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GraphPruning/comparator.json
+    literature_dependencies: &id001 []
+  - declaration: GraphPruning.one_carrier_generator
+    file: palomar/GraphPruning/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GraphPruning/comparator.json
+    literature_dependencies: *id001
+  - declaration: GraphPruning.migration_generator
+    file: palomar/GraphPruning/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GraphPruning/comparator.json
+    literature_dependencies: *id001
+  - declaration: GraphPruning.pulse_generator
+    file: palomar/GraphPruning/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GraphPruning/comparator.json
+    literature_dependencies: *id001
+  - declaration: GraphPruning.rises
+    file: palomar/GraphPruning/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GraphPruning/comparator.json
+    literature_dependencies: *id001
+  - declaration: GraphPruning.settled
+    file: palomar/GraphPruning/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GraphPruning/comparator.json
+    literature_dependencies: *id001
+  - declaration: GraphPruning.forest_pruning
+    file: palomar/GraphPruning/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GraphPruning/comparator.json
+    literature_dependencies: *id001
+  - declaration: GraphPruning.family_product
+    file: palomar/GraphPruning/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GraphPruning/comparator.json
+    literature_dependencies: *id001
+  - declaration: GraphPruning.yule_moment
+    file: palomar/GraphPruning/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GraphPruning/comparator.json
+    literature_dependencies: *id001
+  - declaration: GraphPruning.yule_pruning_bound
+    file: palomar/GraphPruning/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GraphPruning/comparator.json
+    literature_dependencies: *id001
+  - declaration: GraphPruning.yule_overflow
+    file: palomar/GraphPruning/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GraphPruning/comparator.json
+    literature_dependencies: *id001
+  - declaration: GraphPruning.overflow_limit
+    file: palomar/GraphPruning/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GraphPruning/comparator.json
+    literature_dependencies: *id001
+  - declaration: GraphPruning.admissible_radius
+    file: palomar/GraphPruning/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GraphPruning/comparator.json
+    literature_dependencies: *id001
+  - declaration: GraphPruning.ascertainment_tilt
+    file: palomar/GraphPruning/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GraphPruning/comparator.json
+    literature_dependencies: *id001
+  - declaration: GraphPruning.countable_tilt
+    file: palomar/GraphPruning/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GraphPruning/comparator.json
+    literature_dependencies: *id001
+  - declaration: GraphPruning.waiting_time
+    file: palomar/GraphPruning/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GraphPruning/comparator.json
+    literature_dependencies: *id001
+  - declaration: GraphPruning.count_total
+    file: palomar/GraphPruning/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GraphPruning/comparator.json
+    literature_dependencies: *id001
+  - declaration: GraphPruning.all_counts
+    file: palomar/GraphPruning/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GraphPruning/comparator.json
+    literature_dependencies: *id001
+  - declaration: GraphPruning.pulse_labels
+    file: palomar/GraphPruning/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GraphPruning/comparator.json
+    literature_dependencies: *id001
+  - declaration: GraphPruning.pulse_order
+    file: palomar/GraphPruning/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GraphPruning/comparator.json
+    literature_dependencies: *id001
+  - declaration: GraphPruning.block_deriv
+    file: palomar/GraphPruning/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GraphPruning/comparator.json
+    literature_dependencies: *id001
+  - declaration: GraphPruning.slope_deriv
+    file: palomar/GraphPruning/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GraphPruning/comparator.json
+    literature_dependencies: *id001
+  - declaration: GraphPruning.spend_red
+    file: palomar/GraphPruning/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GraphPruning/comparator.json
+    literature_dependencies: *id001
+  - declaration: GraphPruning.spend_white
+    file: palomar/GraphPruning/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GraphPruning/comparator.json
+    literature_dependencies: *id001
+  - declaration: GraphPruning.reset_identity
+    file: palomar/GraphPruning/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GraphPruning/comparator.json
+    literature_dependencies: *id001
+  - declaration: GraphPruning.move_identity
+    file: palomar/GraphPruning/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GraphPruning/comparator.json
+    literature_dependencies: *id001
+  - declaration: GraphPruning.branch_identity
+    file: palomar/GraphPruning/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GraphPruning/comparator.json
+    literature_dependencies: *id001
+  - declaration: GraphPruning.merge_identity
+    file: palomar/GraphPruning/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GraphPruning/comparator.json
+    literature_dependencies: *id001
+  - declaration: GraphPruning.moment_generator
+    file: palomar/GraphPruning/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GraphPruning/comparator.json
+    literature_dependencies: *id001
+  - declaration: GraphPruning.tangent_le
+    file: palomar/GraphPruning/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GraphPruning/comparator.json
+    literature_dependencies: *id001
+  - declaration: GraphPruning.deriv_term
+    file: palomar/GraphPruning/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GraphPruning/comparator.json
+    literature_dependencies: *id001
+  - declaration: GraphPruning.apply_mono
+    file: palomar/GraphPruning/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GraphPruning/comparator.json
+    literature_dependencies: *id001
+  - declaration: GraphPruning.deriv_sum
+    file: palomar/GraphPruning/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GraphPruning/comparator.json
+    literature_dependencies: *id001
+  - declaration: GraphPruning.section_zero
+    file: palomar/GraphPruning/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GraphPruning/comparator.json
+    literature_dependencies: *id001
+  - declaration: GraphPruning.exp_update
+    file: palomar/GraphPruning/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GraphPruning/comparator.json
+    literature_dependencies: *id001
+  - declaration: GraphPruning.section_le
+    file: palomar/GraphPruning/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GraphPruning/comparator.json
+    literature_dependencies: *id001
+  - declaration: GraphPruning.exp_ceiling
+    file: palomar/GraphPruning/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GraphPruning/comparator.json
+    literature_dependencies: *id001
+  - declaration: GraphPruning.table_certificate
+    file: palomar/GraphPruning/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GraphPruning/comparator.json
+    literature_dependencies: *id001
+  - declaration: GraphPruning.event_mass
+    file: palomar/GraphPruning/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GraphPruning/comparator.json
+    literature_dependencies: *id001
+  - declaration: GraphPruning.commute_step
+    file: palomar/GraphPruning/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GraphPruning/comparator.json
+    literature_dependencies: *id001
+  - declaration: GraphPruning.commute_power
+    file: palomar/GraphPruning/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GraphPruning/comparator.json
+    literature_dependencies: *id001
+  - declaration: GraphPruning.survival_mass
+    file: palomar/GraphPruning/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GraphPruning/comparator.json
+    literature_dependencies: *id001
+  - declaration: GraphPruning.retention
+    file: palomar/GraphPruning/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GraphPruning/comparator.json
+    literature_dependencies: *id001
+  - declaration: GraphPruning.missing_mass
+    file: palomar/GraphPruning/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GraphPruning/comparator.json
+    literature_dependencies: *id001
+  - declaration: GraphPruning.relative_width
+    file: palomar/GraphPruning/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GraphPruning/comparator.json
+    literature_dependencies: *id001
+  - declaration: GraphPruning.refine_cost
+    file: palomar/GraphPruning/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GraphPruning/comparator.json
+    literature_dependencies: *id001
+  - declaration: GraphPruning.refine_limit
+    file: palomar/GraphPruning/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GraphPruning/comparator.json
+    literature_dependencies: *id001
+  - declaration: GraphPruning.yule_loss_limit
+    file: palomar/GraphPruning/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GraphPruning/comparator.json
+    literature_dependencies: *id001
+  - declaration: GraphPruning.multilocus
+    file: palomar/GraphPruning/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GraphPruning/comparator.json
+    literature_dependencies: *id001
+  - declaration: GraphPruning.posterior_bounds
+    file: palomar/GraphPruning/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GraphPruning/comparator.json
+    literature_dependencies: *id001
+  - declaration: GraphPruning.posterior_relative
+    file: palomar/GraphPruning/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GraphPruning/comparator.json
+    literature_dependencies: *id001
+  question_status: Claimed
+  result_status: Claimed
+  compiled: true
+automation:
+  methods:
+  - method: agent
+    framework: Lean 4 and Python
+    tool_setup: Pinned dependencies, declaration audit, kernel comparison, numerical checks and proof dependency
+      comparison.
+    prompting_notes: Distinguish labelled from count probabilities, keep the selection loss at the cap, and
+      test support at boundary frequencies.
+  notes: Challenge imports definition modules. Solution imports the proof library.
+fidelity:
+  divergences: Lean proves the numbered statements. The certificate assumes the finite derivative inequality,
+    aggregation assumes a matrix identity and the refinement bound assumes the indicated loss bounds. The manuscript
+    derives these hypotheses for the schedule. Continuous-time duality, the Yule coupling, support and bit costs
+    are manuscript arguments. Code and simulations are checked independently.
+review:
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: The route audit compares numbered proofs with Lean dependencies. Exact enumeration, pulse routing,
+    analytic limits, a signed moment integration and rare ascertainment checks exercise the graph and table
+    calculations.
+alignment:
+  namespace: GraphPruning
+  statements:
+  - source: prop:local
+    lean: GraphPruning.coalescence_generator
+    module: GraphPruning.Solution
+    status: formalized
+  - source: prop:local
+    lean: GraphPruning.one_carrier_generator
+    module: GraphPruning.Solution
+    status: formalized
+  - source: prop:local
+    lean: GraphPruning.migration_generator
+    module: GraphPruning.Solution
+    status: formalized
+  - source: prop:local
+    lean: GraphPruning.pulse_generator
+    module: GraphPruning.Solution
+    status: formalized
+  - source: thm:forest
+    lean: GraphPruning.rises
+    module: GraphPruning.Solution
+    status: formalized
+  - source: thm:forest
+    lean: GraphPruning.settled
+    module: GraphPruning.Solution
+    status: formalized
+  - source: thm:forest
+    lean: GraphPruning.forest_pruning
+    module: GraphPruning.Solution
+    status: formalized
+  - source: lem:births
+    lean: GraphPruning.family_product
+    module: GraphPruning.Solution
+    status: formalized
+  - source: lem:births
+    lean: GraphPruning.yule_moment
+    module: GraphPruning.Solution
+    status: formalized
+  - source: lem:births
+    lean: GraphPruning.yule_pruning_bound
+    module: GraphPruning.Solution
+    status: formalized
+  - source: lem:births
+    lean: GraphPruning.yule_overflow
+    module: GraphPruning.Solution
+    status: formalized
+  - source: lem:births
+    lean: GraphPruning.overflow_limit
+    module: GraphPruning.Solution
+    status: formalized
+  - source: lem:births
+    lean: GraphPruning.admissible_radius
+    module: GraphPruning.Solution
+    status: formalized
+  - source: prop:tilt
+    lean: GraphPruning.ascertainment_tilt
+    module: GraphPruning.Solution
+    status: formalized
+  - source: prop:tilt
+    lean: GraphPruning.countable_tilt
+    module: GraphPruning.Solution
+    status: formalized
+  - source: prop:tilt
+    lean: GraphPruning.waiting_time
+    module: GraphPruning.Solution
+    status: formalized
+  - source: prop:counts
+    lean: GraphPruning.count_total
+    module: GraphPruning.Solution
+    status: formalized
+  - source: prop:counts
+    lean: GraphPruning.all_counts
+    module: GraphPruning.Solution
+    status: formalized
+  - source: prop:counts
+    lean: GraphPruning.pulse_labels
+    module: GraphPruning.Solution
+    status: formalized
+  - source: prop:counts
+    lean: GraphPruning.pulse_order
+    module: GraphPruning.Solution
+    status: formalized
+  - source: thm:blocks
+    lean: GraphPruning.block_deriv
+    module: GraphPruning.Solution
+    status: formalized
+  - source: thm:blocks
+    lean: GraphPruning.slope_deriv
+    module: GraphPruning.Solution
+    status: formalized
+  - source: thm:blocks
+    lean: GraphPruning.spend_red
+    module: GraphPruning.Solution
+    status: formalized
+  - source: thm:blocks
+    lean: GraphPruning.spend_white
+    module: GraphPruning.Solution
+    status: formalized
+  - source: thm:blocks
+    lean: GraphPruning.reset_identity
+    module: GraphPruning.Solution
+    status: formalized
+  - source: thm:blocks
+    lean: GraphPruning.move_identity
+    module: GraphPruning.Solution
+    status: formalized
+  - source: thm:blocks
+    lean: GraphPruning.branch_identity
+    module: GraphPruning.Solution
+    status: formalized
+  - source: thm:blocks
+    lean: GraphPruning.merge_identity
+    module: GraphPruning.Solution
+    status: formalized
+  - source: thm:blocks
+    lean: GraphPruning.moment_generator
+    module: GraphPruning.Solution
+    status: formalized
+  - source: lem:comparison
+    lean: GraphPruning.tangent_le
+    module: GraphPruning.Solution
+    status: formalized
+  - source: lem:comparison
+    lean: GraphPruning.deriv_term
+    module: GraphPruning.Solution
+    status: formalized
+  - source: lem:comparison
+    lean: GraphPruning.apply_mono
+    module: GraphPruning.Solution
+    status: formalized
+  - source: lem:comparison
+    lean: GraphPruning.deriv_sum
+    module: GraphPruning.Solution
+    status: formalized
+  - source: lem:comparison
+    lean: GraphPruning.section_zero
+    module: GraphPruning.Solution
+    status: formalized
+  - source: lem:comparison
+    lean: GraphPruning.exp_update
+    module: GraphPruning.Solution
+    status: formalized
+  - source: lem:comparison
+    lean: GraphPruning.section_le
+    module: GraphPruning.Solution
+    status: formalized
+  - source: thm:certificate
+    lean: GraphPruning.exp_ceiling
+    module: GraphPruning.Solution
+    status: formalized
+  - source: thm:certificate
+    lean: GraphPruning.table_certificate
+    module: GraphPruning.Solution
+    status: formalized
+  - source: prop:mass
+    lean: GraphPruning.event_mass
+    module: GraphPruning.Solution
+    status: formalized
+  - source: prop:mass
+    lean: GraphPruning.commute_step
+    module: GraphPruning.Solution
+    status: formalized
+  - source: prop:mass
+    lean: GraphPruning.commute_power
+    module: GraphPruning.Solution
+    status: formalized
+  - source: prop:mass
+    lean: GraphPruning.survival_mass
+    module: GraphPruning.Solution
+    status: formalized
+  - source: thm:retention
+    lean: GraphPruning.retention
+    module: GraphPruning.Solution
+    status: formalized
+  - source: thm:retention
+    lean: GraphPruning.missing_mass
+    module: GraphPruning.Solution
+    status: formalized
+  - source: thm:precision
+    lean: GraphPruning.relative_width
+    module: GraphPruning.Solution
+    status: formalized
+  - source: thm:precision
+    lean: GraphPruning.refine_cost
+    module: GraphPruning.Solution
+    status: formalized
+  - source: thm:precision
+    lean: GraphPruning.refine_limit
+    module: GraphPruning.Solution
+    status: formalized
+  - source: thm:precision
+    lean: GraphPruning.yule_loss_limit
+    module: GraphPruning.Solution
+    status: formalized
+  - source: prop:prior
+    lean: GraphPruning.multilocus
+    module: GraphPruning.Solution
+    status: formalized
+  - source: prop:prior
+    lean: GraphPruning.posterior_bounds
+    module: GraphPruning.Solution
+    status: formalized
+  - source: prop:prior
+    lean: GraphPruning.posterior_relative
+    module: GraphPruning.Solution
+    status: formalized
+  verification_status: Lean verified
+acknowledgements: Lean 4 and Mathlib.

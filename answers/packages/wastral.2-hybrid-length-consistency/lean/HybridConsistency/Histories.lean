@@ -11,7 +11,6 @@ theorem three_lineage_laplace (k : ℝ) (hk : 0 < k) :
   have hk0 : k ≠ 0 := ne_of_gt hk
   have hkp : k + 2 ≠ 0 := ne_of_gt (by linarith : 0 < k + 2)
   field_simp
-  <;> ring
 
 theorem four_lineage_laplace (k : ℝ) (hk : 0 < k) :
     fourLap k = 3 / (k * (k + 2)) := by
@@ -21,7 +20,7 @@ theorem four_lineage_laplace (k : ℝ) (hk : 0 < k) :
   have hkp : k + 2 ≠ 0 := ne_of_gt (by linarith : 0 < k + 2)
   have hkp2 : 2 * k + 4 ≠ 0 := ne_of_gt (by linarith : 0 < 2 * k + 4)
   field_simp
-  <;> ring
+  ring
 
 theorem balanced_history_formula (k u v : ℝ) (hk : 0 < k) :
     balancedTrue k u v = signalMass k (u * v) + discordantMass k (u * v) ∧
@@ -30,7 +29,8 @@ theorem balanced_history_formula (k u v : ℝ) (hk : 0 < k) :
   rw [three_lineage_laplace k hk, four_lineage_laplace k hk]
   have hk0 : k ≠ 0 := ne_of_gt hk
   have hkp : k + 2 ≠ 0 := ne_of_gt (by linarith : 0 < k + 2)
-  constructor <;> field_simp <;> ring
+  constructor <;> field_simp
+  ring
 
 theorem caterpillar_history_formula (k u v : ℝ) (hk : 0 < k) :
     caterpillarTrue k u v = signalMass k u + discordantMass k u ∧

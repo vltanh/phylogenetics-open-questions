@@ -4,10 +4,13 @@ public import HDPermutation.Defs
 
 @[expose] public section
 
+noncomputable section
+
+open scoped Classical
+
 namespace HDPermutation
 
 open scoped BigOperators
-noncomputable section
 
 /-- Ties use a nonstrict tail; at most k observations have upper rank at most k. -/
 theorem rank_card_bound {Ω B : Type*} [Fintype Ω] [LinearOrder B]
@@ -72,6 +75,6 @@ theorem stratified_likelihood_invariant {I C S : Type*} [Fintype I]
           apply Finset.prod_congr rfl
           intro i _
           rw [hp i]
-    _ = ∏ i, law (stratum i) (word i) := Equiv.prod_comp p _
+    _ = ∏ i, law (stratum i) (word i) := Equiv.prod_comp p (fun i => law (stratum i) (word i))
 
 end HDPermutation

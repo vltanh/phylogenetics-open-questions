@@ -1,0 +1,185 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{Which quartet observations can change an optimal tree?\\
+\large Exact multiplicities for single-quartet perturbations}
+\author{Formal Phylogenetics research project}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+For each resolution of four named leaves, we compute the best quartet
+score among trees displaying that resolution and count the trees attaining it.
+An inside and an outside pass over the same subset table serve all queries.
+Changing the weights on a queried four-set takes a constant number of
+additions and comparisons to determine the new optimum and its
+multiplicity, even if the winning topology was initially suboptimal. The published SIESTA
+algorithm already represents all optimal trees in a specified clade space.
+Applied to the full clade space with the quartet score, it resolves the
+enumeration question of Bonet, Linz and St.~John.
+\end{abstract}
+
+\section{Which enumeration question has a published answer?}
+Bonet, Linz and St.~John~\cite[\S4, p.~284]{bonet} ask for adaptations
+of maximum quartet consistency algorithms that return all solutions,
+with uniqueness for compatible inputs as their motivating application.
+Their solution space $\langle Q\rangle$ consists of unrooted binary trees
+on the union of the quartet labels, up to label-preserving isomorphism.
+Their Theorem~5 and Corollary~6 (p.~283)
+prove another-solution NP-completeness and uniqueness coNP-completeness
+even when one displaying tree is supplied.
+
+For a finite taxon set $X$ of size $n\ge4$, let $w(q)$ be the integer vote
+on each resolved quartet $q$, taking absent votes as zero. Write
+$s(T)=\sum_{q\text{ displayed by }T}w(q)$. Unit weights on an input set
+recover the question exactly. Bryant and Steel~\cite{bryant} optimize quartet
+weights subject to allowed splits. The two-endpoint quartet decomposition
+of Mirarab et al.~\cite[Methods, pp.~i542--i543]{astral} gives an additive
+tripartition score. Vachaspati and Warnow~\cite[Methods, The SIESTA data
+structure and Counting the number of optimal trees]{siesta}
+store every tied decomposition, recursively combine its optimal children,
+and sum the products of their counts. Take every split of $X$ as allowed.
+Each input quartet can itself be used as a four-leaf input tree and contributes
+exactly its unit vote. Thus their construction yields \emph{all} global
+maximizers. For compatible $Q$ on $X=L(Q)$ these are precisely
+$\langle Q\rangle$. A search restricted to observed splits only yields
+optimality within that search space. We root at a fixed leaf edge, so every
+unrooted tree has exactly one representation. Each retained rooted tree then counts once.
+
+The compatibility promise does not make a polynomial-delay exact enumerator
+possible unless $\mathsf P=\mathsf{NP}$. Such an enumerator, with polynomial
+time before the first answer and after the last, would decide the Quartet
+Challenge by waiting for a second tree or termination. This also bounds
+proposed uses of approximation algorithms for complete enumeration.
+Approximate candidate trees can still provide incumbent lower bounds. The
+unrestricted exact table below has exponential preprocessing.
+
+\section{Local scores and optimal contexts}
+Fix a leaf $r$. Delete it and use its former neighbour as root. The resulting
+rooted binary tree has leaf set $R=X\setminus\{r\}$. Order the children at
+each fork by increasing least leaf, under any fixed total order. This
+canonical representation is reversible by reattaching $r$ above the root.
+A fork $e=(A,B)$ has child clades $A,B$ and parent $S=A\cup B$. Its third
+incident component has labels $X\setminus S$ in the unrooted tree.
+Say $e$ \emph{marks} $q=ab|cd$ when the three components have occupancies
+$2,1,1$ on these four leaves and the double component contains $\{a,b\}$ or
+$\{c,d\}$. Put $L(e)=\sum_{q\text{ marked by }e}w(q)$.
+
+\begin{lemma}\label{l:two}
+A displayed quartet has exactly two marking forks. An undisplayed quartet
+has none. Consequently $\sum_{e\in T}L(e)=2s(T)$.
+\end{lemma}
+\begin{proof}
+Suppress every degree-two vertex in the minimal subtree on the four leaves.
+The two surviving forks are exactly the places where three incident
+components contain selected leaves. At each, the double component contains
+the pair opposite that fork in the induced quartet. A different pairing
+fails the test at both. Summing gives the score identity. This is the
+two-endpoint observation used in ASTRAL~\cite{astral}.
+\end{proof}
+
+For a finite collection of objects with additive integer scores, store the
+pair (largest score, number attaining it). The empty collection has pair
+$(-\infty,0)$. Write $u\oplus v$ for the better pair, adding counts on a
+tie, and $u\otimes v$ for addition of scores and multiplication of counts.
+These operations combine disjoint alternatives and independent choices,
+respectively. Put $t_e=(L(e),1)$.
+
+Inside pairs $I(S)$ are computed in increasing clade size. Singletons
+have $(0,1)$ and larger clades take the $\oplus$ of
+$I(A)\otimes I(B)\otimes t_e$ over their forks. Retain all maximizing
+forks for enumeration. A \emph{context} for $S$ is the tree with its
+subtree at clade $S$ replaced by a hole labelled $S$. All other fork
+scores can be computed from the labels in each incident component. Compute
+outside pairs $O(S)$ in decreasing size.
+Initialize $O(R)=(0,1)$ and every other entry to the empty pair. For every
+$e=(A,B)$ with parent $S$, perform both updates
+\[
+ O(A)\gets O(A)\oplus\big(O(S)\otimes I(B)\otimes t_e\big),
+ \qquad
+ O(B)\gets O(B)\oplus\big(O(S)\otimes I(A)\otimes t_e\big).
+\]
+For a forced fork, define
+$H(e)=O(S)\otimes I(A)\otimes I(B)\otimes t_e$.
+
+\begin{lemma}\label{l:outside}
+$H(e)$ gives the largest doubled score and its multiplicity for trees
+containing the particular fork $e$.
+\end{lemma}
+\begin{proof}
+Every nontrivial subtree has a unique canonical root fork and two independent
+children. This proves the inside recurrence by induction. Every nonroot hole
+has a unique immediate parent and sibling subtree. Replacing that parent by
+a hole produces one context higher up, and the operation can be reversed.
+Thus the alternatives in each outside update are disjoint and the children
+within one alternative form a Cartesian product. Downward induction proves
+that $O(S)$ counts precisely the best contexts. Plugging the forced fork
+and its two subtrees into a context is a bijection with the trees containing
+that fork. Lemma~\ref{l:two} gives the score convention.
+\end{proof}
+
+\section{The three conditional optima}
+\begin{theorem}\label{t:forced}
+For a resolved quartet $q$, take
+$ (h_q,k_q)=\bigoplus_{e\text{ marks }q} H(e)$.
+The largest ordinary score of a tree displaying $q$ is $h_q/2$ and the
+number of such maximizers is $k_q/2$.
+\end{theorem}
+\begin{proof}
+A tree contributes to the marked union only if it displays $q$.
+Every such tree occurs with each of its two marking forks, and exactly once
+for each fork. All three resolutions occur on the unrestricted tree space.
+Taking the best doubled score over this union preserves its maximizing trees
+with both marks. Lemma~\ref{l:outside} computes that same maximum and the
+number of marked maximizers by first grouping by fork.
+\end{proof}
+
+\begin{corollary}\label{c:reweight}
+Fix one four-set and write $(v_i,c_i)=(h_i/2,k_i/2)$ for its three
+resolutions. Add arbitrary integers $\delta_i$ to their votes, leaving all
+other votes fixed. The new optimum and its multiplicity are
+\[
+ v'=\max_i(v_i+\delta_i),\qquad
+ c'=\sum_{i:\ v_i+\delta_i=v'}c_i.
+\]
+In particular $c'=1$ decides uniqueness for this family of perturbations.
+\end{corollary}
+\begin{proof}
+Every binary tree displays exactly one resolution. Within its class, the
+perturbation translates all scores by the same amount. The three classes
+are disjoint.
+\end{proof}
+
+For example, on four taxa with the three weights $(3,1,1)$, the profiles
+are $(3,1),(1,1),(1,1)$. Increasing the second weight by two gives two
+optimal trees. Increasing it by three makes the second tree uniquely optimal.
+
+There are fewer than $3^{n-1}$ forks, since each non-outgroup leaf is in
+$A$, $B$ or neither. With $m$ input votes and $p$ four-sets of interest,
+direct scanning takes $O((1+m+p)3^{n-1})$ elementary set-membership and
+arithmetic operations and $O(3^{n-1}+m+p)$ table entries, processing queries
+in turn. Bit complexity includes the cost of masks, scores and counts;
+there are at most $(2n-5)!!$ full trees. All subsequent changes on a
+tabulated four-set take a constant number of arithmetic operations.
+The sensitivity formula retains the best score in a class even when no
+globally optimal tree displays its resolution.
+
+\begin{thebibliography}{9}
+\bibitem{bonet} M. L. Bonet, S. Linz and K. St.~John.
+The complexity of finding multiple solutions to betweenness and quartet
+compatibility. \emph{IEEE/ACM TCBB} 9 (2012), 273--285.
+\href{https://doi.org/10.1109/TCBB.2011.108}{doi:10.1109/TCBB.2011.108}.
+\bibitem{bryant} D. Bryant and M. Steel. Constructing optimal trees from
+quartets. \emph{J. Algorithms} 38 (2001), 237--259.
+\href{https://doi.org/10.1006/jagm.2000.1133}{doi:10.1006/jagm.2000.1133}.
+\bibitem{astral} S. Mirarab et al. ASTRAL: genome-scale coalescent-based
+species tree estimation. \emph{Bioinformatics} 30 (2014), i541--i548.
+\href{https://doi.org/10.1093/bioinformatics/btu462}{doi:10.1093/bioinformatics/btu462}.
+\bibitem{siesta} P. Vachaspati and T. Warnow. SIESTA: enhancing searches
+for optimal supertrees and species trees. \emph{BMC Genomics} 19 (2018), 252.
+\href{https://doi.org/10.1186/s12864-018-4621-1}{doi:10.1186/s12864-018-4621-1}.
+\end{thebibliography}
+\end{document}

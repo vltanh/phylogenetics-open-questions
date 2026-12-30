@@ -95,34 +95,22 @@ theorem encode_decodeSeries (t : SerialTree Side Net) (ht : t.Reduced) :
           cases right with
           | inl b =>
               rw [SerialTree.decode.eq_def]
-              simp only [Side.attach, Side.single, Net.encodeSeries]
-              change Sum.inr (SerialTree.node
-                (highFrom s.head s.leftTail s.right s.head.encodeSeries)
-                b.encodeSeries) = _
+              simp only [Side.attach, Net.encodeSeries]
               rw [highFrom_of_atom s hl, encodeSeries_of_atom b hr]
           | inr r =>
               rw [SerialTree.decode.eq_def]
-              simp only [Side.attach, Side.single, Net.encodeSeries]
-              change Sum.inr (SerialTree.node
-                (highFrom s.head s.leftTail s.right s.head.encodeSeries)
-                r.decode.encodeSeries) = _
+              simp only [Side.attach, Net.encodeSeries]
               rw [highFrom_of_atom s hl, encode_decodeSeries r hr]
       | inr l =>
           cases right with
           | inl b =>
               rw [SerialTree.decode.eq_def]
               simp only [Side.attach, Side.single, Net.encodeSeries]
-              change Sum.inr (SerialTree.node
-                (highFrom l.decode [] [] l.decode.encodeSeries)
-                b.encodeSeries) = _
               rw [encode_decodeSeries l hl, encodeSeries_of_atom b hr]
               rfl
           | inr r =>
               rw [SerialTree.decode.eq_def]
               simp only [Side.attach, Side.single, Net.encodeSeries]
-              change Sum.inr (SerialTree.node
-                (highFrom l.decode [] [] l.decode.encodeSeries)
-                r.decode.encodeSeries) = _
               rw [encode_decodeSeries l hl, encode_decodeSeries r hr]
               rfl
 termination_by sizeOf t

@@ -19,7 +19,7 @@ theorem follows_reach {n : ℕ} {E : Edges n} {u v : Fin n}
     change (u,x) ∈ E ∧ Follows E x xs v at h
     exact Relation.ReflTransGen.head h.1 (ih h.2)
 
-/-- Transitivity gives completeness; the listed walks give soundness. -/
+/-- Transitivity gives completeness and the listed walks give soundness. -/
 theorem matrix_reach {n : ℕ} {E : Edges n} {M : Fin n → Finset (Fin n)}
     {P : Fin n → Fin n → List (Fin n)} (h : MatrixCertificate E M P)
     (u v : Fin n) : Reach E u v ↔ v ∈ M u := by

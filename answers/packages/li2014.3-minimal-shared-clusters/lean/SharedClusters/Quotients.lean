@@ -1,5 +1,8 @@
-import SharedClusters.Sequences
+module
 
+public import SharedClusters.Sequences
+
+@[expose] public section
 namespace SharedClusters
 
 open Finset
@@ -7,11 +10,13 @@ open Finset
 variable {X : Type*} [Fintype X] [DecidableEq X]
 variable {H P : Finset (Finset X)}
 
+omit [Fintype X] in
 theorem currentBlocks_subset (A : Finset (CurrentLeaf P)) : currentBlocks P A ⊆ P := by
   intro B hB
   rcases mem_image.mp hB with ⟨C, _, rfl⟩
   exact C.2
 
+omit [Fintype X] in
 theorem mem_currentBlocks (A : Finset (CurrentLeaf P)) (B : CurrentLeaf P) :
     B.1 ∈ currentBlocks P A ↔ B ∈ A := by
   constructor
@@ -22,6 +27,7 @@ theorem mem_currentBlocks (A : Finset (CurrentLeaf P)) (B : CurrentLeaf P) :
   · intro h
     exact mem_image.mpr ⟨B, h, rfl⟩
 
+omit [Fintype X] in
 theorem currentBlocks_subset_iff {A B : Finset (CurrentLeaf P)} :
     currentBlocks P A ⊆ currentBlocks P B ↔ A ⊆ B := by
   constructor
@@ -31,10 +37,12 @@ theorem currentBlocks_subset_iff {A B : Finset (CurrentLeaf P)} :
     rcases mem_image.mp hC with ⟨D, hD, rfl⟩
     exact (mem_currentBlocks B D).mpr (h hD)
 
+omit [Fintype X] in
 @[simp] theorem currentBlocks_card (A : Finset (CurrentLeaf P)) :
     (currentBlocks P A).card = A.card := by
   exact card_image_of_injective A Subtype.val_injective
 
+omit [Fintype X] in
 @[simp] theorem currentBlocks_asCurrent {A : Finset (Finset X)} (hA : A ⊆ P) :
     currentBlocks P (asCurrent P A) = A := by
   classical
@@ -46,11 +54,13 @@ theorem currentBlocks_subset_iff {A B : Finset (CurrentLeaf P)} :
   · intro h
     exact mem_image.mpr ⟨⟨B, hA h⟩, mem_filter.mpr ⟨mem_univ _, h⟩, rfl⟩
 
+omit [Fintype X] in
 @[simp] theorem mem_projectClade (C : Finset X) (B : CurrentLeaf P) :
     B ∈ projectClade P C ↔ B.1 ⊆ C := by
   classical
   simp [projectClade]
 
+omit [Fintype X] in
 @[simp] theorem mem_liftCurrent (A : Finset (CurrentLeaf P)) (x : X) :
     x ∈ liftCurrent P A ↔ ∃ B ∈ A, x ∈ B.1 := by
   classical
@@ -88,6 +98,7 @@ theorem compatible_lifts_iff (hP : BlockPartition H P) (A B : Finset (CurrentLea
   unfold Compatible
   rw [liftCurrent_subset_iff hP, liftCurrent_subset_iff hP, liftCurrent_disjoint_iff hP]
 
+omit [Fintype X] in
 theorem project_mono {C D : Finset X} (hCD : C ⊆ D) :
     projectClade P C ⊆ projectClade P D := by
   intro B hB
@@ -115,8 +126,6 @@ theorem compatible_singleton {α : Type*} [DecidableEq α] (A : Finset α) (x : 
     have heq := mem_singleton.mp hy
     exact hx (heq ▸ hyA)
 
-/-- A literal quotient hierarchy: project every original hard clade, delete
-empty projections, and retain the singleton current leaves. -/
 noncomputable def quotientTree (T : PhyloTree X) (hP : BlockPartition H P) :
     PhyloTree (CurrentLeaf P) := by
   classical
@@ -238,8 +247,6 @@ theorem quotient_soft_iff (T : PhyloTree X) (hP : BlockPartition H P)
     · rcases mem_image.mp hC with ⟨B, _, rfl⟩
       exact compatible_singleton A B
 
-/-- Literal common sibling unions in both collapsed trees are exactly the
-legal current-block choices used by the global sequence theorem. -/
 theorem quotient_shared_iff_legal (T U : PhyloTree X)
     (hP : BlockPartition (T.clades ∪ U.clades) P) (A : Finset (CurrentLeaf P))
     (hc : 2 ≤ A.card) :

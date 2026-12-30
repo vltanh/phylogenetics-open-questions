@@ -1,0 +1,1339 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype,tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Minimizing network level for full rooted triplet profiles},pdfauthor={The-Anh Vu-Le}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\sub}{\ell_{\subseteq}}
+\newcommand{\refl}{\ell_{=}}
+\newcommand{\tr}[3]{#1#2\mid #3}
+\newcommand{\lev}{\operatorname{lev}}
+\newcommand{\mass}{\operatorname{ret}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\reach}{\rightsquigarrow}
+\newcommand{\fix}{\Rightarrow}
+\newcommand{\zones}{\mathcal Z}
+\newcommand{\sites}{\mathcal I}
+\newcommand{\mob}{\mathcal M}
+\newcommand{\close}[3]{[#1#2\mid #3]}
+\newcommand{\lnk}{\mathrel{\triangleright}}
+\newcommand{\yes}{\mathsf{yes}}
+\newcommand{\no}{\mathsf{no}}
+\definecolor{tree}{HTML}{18445F}
+\definecolor{event}{HTML}{A13814}
+\definecolor{muted}{HTML}{476072}
+\setlength{\emergencystretch}{1em}
+\title{Minimizing network level for full rooted triplet profiles}
+\author{The-Anh Vu-Le}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Suppose that an input table contains exactly the rooted triplets of some
+binary phylogenetic network. Finding a minimum-level network that displays
+every entry is NP-hard, even when the table has no proper nonsingleton
+SN-set. The reduction from Vertex Cover constructs a reflecting network
+for every instance. It recovers a cover by tracing which attachment sites
+can feed a reticulation other than the last one above a mobile leaf.
+A choice of chain length independent of the cover threshold gives
+APX-hardness and a recognizable APX-complete family on which a
+polynomial algorithm attains ratio $95/92$.
+For the algorithm, a bound $k$ on the containing level permits
+each canonical quotient to be reduced to $O((k+1)^4)$ taxa or rejected.
+This gives fixed-parameter tractability in the optimum level. Finally,
+exact reflection and containment agree through level one, but a full
+profile on five taxa needs level three for reflection and only level two
+for containment.
+\end{abstract}
+
+\section{Problem and results}
+
+The rooted triplet $\tr ab c$ records that $a,b$ are closer to each
+other than either is to $c$. The order of the close pair is immaterial.
+A profile $T$ on a finite nonempty taxon set $X$ uses only distinct
+taxa in each row and is \emph{dense} when each three-element set has
+at least one resolution. Write $R(N)$ for all triplets displayed by
+a network $N$. A profile is \emph{reflective} if $T=R(N)$ for some $N$.
+We study
+\[
+  \sub(T)=\min_{T\subseteq R(N)}\lev(N),
+  \qquad
+  \refl(T)=\min_{T=R(N)}\lev(N).
+\]
+The promise gives existence in the second minimum. The objective in
+the question of To and Habib~\cite[p.~276]{to} is the first minimum.
+A solution may display additional resolutions. The first minimum
+is the treerank of~\cite[p.~287]{to}, whose conjectured NP-hardness
+therefore holds for extremely dense tables.
+
+For general dense inputs, the fixed-level algorithms
+of To and Habib~\cite{to,hto} have a polynomial degree that depends
+on the level. The hardness theorem of van Iersel and
+Kelk~\cite[Theorems 1--3 and Corollary 4]{war} uses the union of
+triplets from two binary trees. Displaying both trees can introduce
+further triplets, so the union does not come with a proof of
+reflectivity. For full profiles, the \textsc{Min-Reflect}-$k$ algorithm
+of van Iersel and Kelk~\cite[Theorem 4]{vk} minimizes level under
+exact reflection at a fixed cap.
+
+Theorem~\ref{thm:hard} gives a polynomial reduction into the reflective
+promise, with a certificate bound in Corollary~\ref{cor:cert}. Hence
+there is no polynomial-time algorithm for $\sub$ on promised instances
+unless $\mathrm P=\mathrm{NP}$.
+Theorem~\ref{thm:fpt} constructs an optimum witness in
+\[
+  2^{O((k+1)^4\log(k+2))}\poly(|X|),\qquad k=\sub(T).
+\]
+Corollary~\ref{cor:agree} and Theorem~\ref{thm:gap} locate the first
+possible level of disagreement with exact reflection.
+
+\section{Network operations}
+
+We use the rooted binary networks of~\cite[Section 2]{to}. They are
+finite directed acyclic graphs without parallel arcs, with every
+vertex reachable from the root. The root has indegree and outdegree
+$(0,2)$. Other allowed types are splits $(1,2)$, reticulations
+$(2,1)$ and leaves $(1,0)$ labelled bijectively by $X$. A single
+labelled vertex is allowed for a one-taxon restriction.
+Write $\mass(N)$ for the total number of reticulations. The level is
+the maximum number in a nontrivial undirected biconnected block,
+with maximum zero for a tree. A vertex set of size at least three
+is biconnected if deleting any one of its vertices leaves the induced
+graph connected. Checking every such set gives the same bound as
+checking only maximal ones. No lower limit on the number of exits
+from a block is required.
+
+\paragraph{Triplet paths and switchings.}
+A display of $\tr ab c$ consists of directed paths
+$u\to v$, $v\to a$, $v\to b$, $u\to c$ with $u\ne v$,
+meeting only at the indicated common ends.
+A switching keeps one incoming arc at each nonroot vertex.
+Its clades are the descendant label sets at its vertices.
+Write $\close ab c$ in a switching if a clade contains $a,b$ and
+excludes $c$, allowing $a=b$ for this predicate.
+A triplet is displayed exactly when this predicate holds in some
+switching. In one direction the paths prescribe at most one incoming
+arc per vertex, and their union therefore extends to a switching.
+The branch at $v$ excludes $c$ by uniqueness of incoming arcs.
+In the reverse direction take $v$ to be the lowest common ancestor
+of $a,b$ and $u$ that of $v,c$. Their tree paths have the required
+intersections. Binary branching gives exactly one orientation per
+triple in each switching. Clades in a switching are nested or disjoint.
+
+\paragraph{Bridge deletion.}
+For intermediate graphs we allow unused vertices, unlabelled sinks and
+unary vertices. Active edges have reachable tails. Indegrees and
+outdegrees are at most two, with outdegree at most one at a reticulation.
+Labels are distinct reachable sinks of indegree at most one.
+Count the reticulations in each component after deleting all undirected
+bridges. For binary networks this computes the level. To see this,
+an edge of a biconnected set lies on a cycle, since one can go from
+each endpoint to a third vertex avoiding the other endpoint. Conversely,
+a component containing a reticulation has at least three vertices.
+Both parent edges lie on cycles, using root paths to the parents.
+If deleting a vertex separated the component, each resulting part
+would have at least two incident edges back to that vertex. A single
+edge to a part would be a bridge. This would require degree at least
+four, whereas the maximum is three. Here alternate paths between
+vertices of the component can always be taken inside it. A simple
+path between them cannot use a bridge, as its endpoints are on the
+same side of each bridge.
+
+\begin{lemma}\label{lem:restrict}
+For every nonempty $Y\subseteq X$ there is a binary restriction $N|Y$
+whose profile is $R(N)|Y$. Neither its level nor its total number of
+reticulations exceeds that of $N$.
+\end{lemma}
+\begin{proof}
+Forget the other labels. Repeatedly remove unlabelled sinks, remove
+a unary root, and bypass vertices with one parent and one child.
+A shortcut already present remains a single arc. Each operation
+reduces the number of active vertices. On termination the reachable
+graph has the binary types or is a singleton. Each labelled sink stays
+reachable. Pruned branches affect no surviving label. A switching using
+a bypassed chain uses its shortcut in the smaller graph, and conversely
+one can replace the shortcut by the chain or the available direct
+arc. When the two are merged, they give identical clades on surviving
+labels. Thus the profile is unchanged.
+
+No indegree increases. Deletion cannot create a cycle, and a cycle
+using a new shortcut lifts by inserting the bypassed vertex on that
+edge. Hence vertices together after bridge deletion in the resulting
+graph were together before the operation. This proves the level bound.
+The same argument produces a binary network from any intermediate
+graph of the stated types with at least one label.
+\end{proof}
+
+\paragraph{A total budget from a level bound.}
+An SN-set $A$ of $T$ forbids both $\tr ac b$ and $\tr bc a$
+whenever $a,b\in A$ and $c\notin A$. We call $T$ \emph{SN-trivial}
+if each proper SN-set has at most one element.
+The descendants of a bridge form an SN-set of every contained profile
+because they form a clade in every switching.
+
+\begin{theorem}\label{thm:budget}
+Suppose $T$ is SN-trivial and $N$ contains $T$ at level at most $b$.
+In polynomial time one can construct a binary $N'$ displaying
+\emph{exactly} $R(N)$ with $\mass(N')\le b$ and $\lev(N')\le b$.
+Thus an SN-trivial instance is feasible at level $b$ if and only if
+it is feasible with at most $b$ reticulations in total.
+\end{theorem}
+\begin{proof}
+If $\mass(N)>b$, reticulations occur in distinct components after
+bridge deletion. Contracting these components gives a tree, so a bridge
+separates reticulations on its two sides. All edges point consistently
+away from the root across this tree by reachability. Equivalently, at
+the head $v$ of the separating arc there is just one parent and the
+descendants of $v$ admit no incoming arcs except at $v$.
+Their labels form an SN-set, hence are all the labels or a singleton.
+
+In the first case keep arbitrary parent choices outside the region.
+Every triplet can be witnessed inside. In the second case keep arbitrary
+parent choices inside. To the rest of a switching this region contributes
+one leaf at its point of attachment. These changes preserve every
+displayed orientation and can introduce none. Each removes at least
+one reticulation. Apply the simplifications of
+Lemma~\ref{lem:restrict} and repeat.
+
+For an explicit implementation, test each arc for the separating
+property by graph searches. If all labels lie below the head, retain
+only that rooted subgraph. If a single label lies below it, replace
+the entire region by that leaf on the incoming arc. These operations
+perform the fixing and simplification together. The number of rounds
+is at most the original reticulation count. In particular trimming
+requires neither enumerating switchings nor testing profile equality.
+\end{proof}
+
+\section{Canonical quotients and finite certificates}
+
+For dense $T$ its nonempty SN-sets are laminar. If two crossed,
+one taxon from their intersection and one from each difference
+would have incompatible forced pairs. Their inclusion tree has root
+$X$ and singleton leaves. At each nonsingleton $A$, its children
+are the nonempty maximal proper SN-sets contained in it. They
+partition $A$ by finiteness and laminarity. The quotient $T_A$
+projects the demanded triplets spanning three distinct children
+to those children. It is \emph{uniform} if every choice of
+representatives gives the same table.
+
+\begin{lemma}\label{lem:closure}
+The child families admit an indexing without repetitions. Starting
+with $B\subseteq X$ and repeatedly adjoining every $c$ with
+$\tr ac b$ or $\tr bc a$ demanded for $a,b\in B$ yields the least
+SN-set containing $B$ after at most $|X|$ rounds. For dense $T$,
+every nonsingleton SN-set is the closure of a pair.
+\end{lemma}
+\begin{proof}
+Index the finite families by arbitrary enumerations. Each growth
+step stays inside every SN-superset, and each strict step increases
+cardinality. A fixed point is an SN-set. For $A$ take $a,b$ from
+different children. Their closure lies in $A$, and a proper SN-subset
+containing both would lie in a single child. Thus their closure is $A$.
+\end{proof}
+
+\begin{lemma}\label{lem:quotient}
+Every quotient of a dense profile is SN-trivial. For reflective $T$
+each quotient is uniform and reflective.
+\end{lemma}
+\begin{proof}
+A proper nonsingleton SN-set in the quotient would lift to the
+union of its children. This union is an SN-set. A separating triplet
+with two taxa from one child is forbidden in that child, one spanning
+distinct children is forbidden in the quotient, and one leaving
+$A$ is forbidden by $A$. The union contradicts maximality.
+
+In every switching of a reflecting network each nonempty SN-set
+forms a clade. Otherwise, at the lowest common ancestor of its
+labels one could choose a label in each branch and an outsider
+below the same vertex, violating the SN condition. Representatives
+of disjoint clades are interchangeable in triplets spanning three
+of them. Taking the union over the switchings proves uniformity.
+Restrict to one representative per child by Lemma~\ref{lem:restrict}
+for reflectivity. This argument is independent of block exit
+conventions in the reflective decomposition of
+\cite[Section 5.2]{vk}.
+\end{proof}
+
+\begin{theorem}\label{thm:factor}
+Suppose $T$ is dense and all its quotients are uniform.
+For either containment or reflection, feasibility at level $b$
+is equivalent to $X\ne\varnothing$ and feasibility at level $b$
+of every quotient. In particular for nonempty $X$,
+\[
+  \sub(T)=\max_A \sub(T_A).
+\]
+The maximum runs over nonsingleton SN-sets and is zero if empty.
+The analogous equality holds for $\refl$ on reflective inputs.
+\end{theorem}
+\begin{proof}
+A witness has a labelled sink. By Lemma~\ref{lem:restrict},
+restriction to one representative per child gives the necessary local
+witnesses by uniformity.
+Conversely, graft child witnesses at the corresponding quotient
+leaves, beginning with singleton labels. A former leaf may be
+identified with the child root, or the connection may use a bridge
+and subsequent suppression. This never increases the maximum level.
+Triplets within one child come from that child. With exactly two
+taxa in a child only their pairing occurs, which density and the
+SN condition require. With three distinct children the quotient
+determines the possible orientations, and uniformity gives identical
+requirements for all representatives. These statements give inclusion
+for containing witnesses and equality for reflecting witnesses.
+\end{proof}
+
+\begin{proposition}\label{prop:empty}
+If the taxon set is allowed to be empty, local feasibility alone
+does not imply containment.
+\end{proposition}
+\begin{proof}
+The empty table is dense and uniform with no nonsingleton quotient.
+Any finite rooted acyclic graph has a sink, which must be labelled.
+\end{proof}
+
+\begin{lemma}\label{lem:spines}
+On $q\ge1$ taxa all triplets can be displayed with at most $q-1$
+reticulations.
+\end{lemma}
+\begin{proof}
+Use the universal construction of~\cite[Proposition 2]{full}.
+Reserve one anchor on the left side of a root split. Each other
+taxon has a reticulation with one input on each of two descending
+paths below that split. For any triplet, send its close pair down
+one side and the singleton down the other. Choose the sides so that
+the anchor, if present, is on the left. Prune the unused path
+ends and suppress unary vertices. For a singleton use its own leaf.
+\end{proof}
+
+\begin{lemma}\label{lem:codes}
+A binary witness on $q$ taxa with $r$ reticulations has
+$s=2q+2r-1$ vertices. For each such size the code space of a
+root, a label map and two optional parent slots at every vertex
+has cardinality
+\[
+   s\cdot s^q\cdot ((s+1)^2)^s .
+\]
+Testing these codes at $0\le r\le b$ for binarity, reticulation
+count $r$ and containment is equivalent to feasibility with at most
+$b$ reticulations in total.
+\end{lemma}
+\begin{proof}
+Count indegrees and outdegrees. The number of vertices of outdegree
+two, including the root, is $q+r-1$. The formula also holds for
+the singleton. Counting choices gives the displayed cardinality.
+Every graph of the required type admits such an indexing and has
+at most two parents per vertex. Decode the parent pairs as sets,
+discard malformed candidates, and test the required triplets.
+\end{proof}
+
+\begin{corollary}\label{cor:cert}
+On a reflective input, feasibility at level $k$ is equivalent to the
+existence for every quotient of an accepting code of
+Lemma~\ref{lem:codes} with $r\le\min\{k,q-1\}$, where $q$ is its
+arity. The promised decision problem admits polynomial certificates.
+For any dense input with uniform quotients, minimum containing level
+and a witness can be found in
+$2^{O(b\log(b+1))}\poly(|X|)$ time, where $b$ is the maximum arity.
+\end{corollary}
+\begin{proof}
+Combine Theorems~\ref{thm:factor} and~\ref{thm:budget} with
+Lemmas~\ref{lem:spines} and~\ref{lem:codes}.
+Pair closures, the inclusion tree and uniformity tests all take
+polynomial time. For certification, supply the local codes and
+for each demanded triplet its four subdivision paths.
+Their lengths are bounded by the code size. It suffices to check
+degrees, reachability, acyclicity, the total reticulation bound
+and the paths with their intersections. No test of the reflectivity
+promise is needed. For the algorithm, enumerate the codes in increasing
+$r$ and use their $2^r$ switchings to test containment. Graft the
+first successful witnesses. The bound follows from $s=O(q)$.
+\end{proof}
+
+\section{Hardness on full profiles}
+
+We reduce from the Vertex Cover problem of Karp~\cite{karp}.
+Let $G$ have a nonempty finite vertex set $V$ and an edge index set
+$D$, with two distinct endpoints $u_e,v_e$ for each $e\in D$.
+A cover $C\subseteq V$ contains an endpoint of every edge. The input
+bound $k$ may be restricted to $0\le k\le |V|$.
+The construction uses copies indexed by $i\in[4]=\{0,1,2,3\}$
+in two groups indexed by $a\in\{0,1\}$. This duplication allows one
+reticulation to account for a selected vertex in two groups.
+The four copies make the gap between consecutive cover sizes exceed
+a fixed overhead of three.
+
+\subsection{The table and its exact realization}
+
+There is a zone for each element of
+$\sites=\{0,1\}\times[4]\times V$ and one distinguished zone $\ast$.
+Write $\zones=\sites\cup\{\ast\}$.
+Each zone $z$ has $s$ fixed labels $f_{z,0},\ldots,f_{z,s-1}$
+in that order, where $s$ is a positive integer. There are
+\[
+  M=8|V|+8|D|
+\]
+mobile labels, forming a set $\mob$. Their allowed positions are
+listed below. A position is a port at the end of a zone.
+\[
+\begin{array}{ccl}
+\toprule
+\text{mobile label} &\text{index}& \text{allowed zones}\\
+\midrule
+y_{a,i,v} &(a,i,v)\in\sites & \ast,\ (a,i,v)\\
+x_{a,i,e} &(a,i,e)\in\{0,1\}\times[4]\times D
+                 &\ast,\ (a,i,u_e),\ (a,i,v_e)\\
+\bottomrule
+\end{array}
+\]
+
+\begin{lemma}\label{lem:backbone}
+The ordered set $\{0,\ldots,h\}$ has a binary caterpillar in which
+$\tr ij l$ for distinct indices occurs exactly when $l<i$ and $l<j$.
+The following arrangement therefore specifies a binary tree of fixed
+labels and ports.
+Split off $\ast$ first, then separate the two groups. In each group
+use a caterpillar on $[4]\times V$ in any specified order. At each
+zone put a caterpillar on its fixed labels followed by its port $P_z$.
+For use in containing networks allow a further port $O$ split off
+above the whole tree.
+\end{lemma}
+\begin{proof}
+Split off the least index and recurse on the remaining ones, using
+a single labelled vertex at size one. This gives the stated rule.
+In a substitution at a leaf, the triplets within the substituted tree
+are its own, two leaves inside are grouped against every outside leaf,
+and triplets across distinct branches follow the upper tree.
+These rules apply recursively to the stated arrangement.
+Unused ports may be pruned.
+\end{proof}
+
+Define $T_s(G)$ on the fixed and mobile labels. On fixed labels
+use the tree. On one mobile and two fixed labels take the union of
+the orientations obtained by putting that mobile at each of its
+allowed ports. On any triple with at least two mobiles demand all
+three orientations. Thus the entire table is computable directly
+from the tree and the endpoint array, with no search for a cover.
+
+\paragraph{Attaching choices at ports.}
+An operation on a network with named outputs at leaves adds a fresh
+output choosing between two existing ones. Give each old output a
+fresh leaf child carrying its name. At the two selected old positions
+add arcs to a common reticulation with a fresh leaf child. Repeated
+positions need only a single arc. Each operation therefore costs at
+most one reticulation. In a switching the new name projects to the
+old position selected by its incoming choice, and old names keep
+their projections. This remains true under composition. If a clade
+of the projected switching contains both projected labels and
+excludes the projected outsider, the expanded switching has the same
+separation. The projected pair may coincide. Conversely a close pair
+with distinct projections must have a witnessing clade in the old
+tree, since the new vertices lead only to individual outputs.
+This proves the projection rules by induction over the operations.
+Unary vertices and unused outputs are removed by the simplifications
+of Lemma~\ref{lem:restrict}.
+
+\begin{theorem}\label{thm:promise}
+The profile $T_s(G)$ is reflective and SN-trivial. An exact reflector
+uses at most $2M$ reticulations.
+\end{theorem}
+\begin{proof}
+Give each mobile independent choices among its allowed ports.
+For three options, first choose between the two vertex ports,
+then choose between that output and $P_\ast$. A helper $y_{a,i,v}$
+can use the same vertex port twice in the first choice. Retain only
+the fixed and final mobile labels. The projection rules give exactly
+the stated rows with at most one mobile, whose projected labels are
+distinct. For a pair of mobiles and a fixed outsider, put both on
+the side of the root opposite the fixed label. To group one mobile
+with the fixed label, send that mobile to the same side and the
+other to the opposite side. With three mobiles send any specified
+pair to $P_\ast$ and the remaining mobile to its vertex side.
+This shows all orientations required and proves reflection.
+
+An SN-set containing two mobiles contains every label by the
+fully ambiguous rows. A mobile and a fixed label force any other
+mobile in the same way. For two fixed labels in different zones,
+a mobile allowed in the first one can pair with that fixed label
+against the second. Within a zone, such a mobile pairs with the
+later label against the earlier. Hence a nonsingleton SN-set
+always contains a mobile and consequently every label.
+\end{proof}
+
+\subsection{Sharing choices using a cover}
+
+\begin{theorem}\label{thm:upper}
+If $C$ is a vertex cover of $G$, a containing network for $T_s(G)$
+has at most $M+4|C|+3$ reticulations.
+\end{theorem}
+\begin{proof}
+For each edge $e$ name its endpoints $u,v$ so that $u\in C$.
+Start with the same tree. Use three binary choices for a shared
+output $H$ able to select $O$, $P_\ast$, or a representative vertex
+port in either group. For each $i\in[4]$ and $u\in C$ let $Q_{i,u}$
+choose between $P_{0,i,u}$ and $P_{1,i,u}$. Each $y_{a,i,v}$
+chooses between $H$ and $P_{a,i,v}$. Finally $x_{a,i,e}$ chooses
+between $Q_{i,u}$ and the output $y_{a,i,v}$ (Figure~\ref{fig:circuit}).
+This accounts for the stated budget. Unused outputs can be discarded.
+
+Each mobile by itself can reach every required port. To display
+a pair of mobiles against a fixed label send both through $H=O$.
+For a mobile outsider $y_{a,i,v}$, send only this helper through
+$H=O$, the other helpers to their vertex ports, and all edge labels
+through their $Q$ choices. All other labels lie together below the
+split from $O$. For an edge outsider $x_{a,i,e}$ send it through
+$Q_{i,u}$ and all other mobiles through $H$. If the close pair is
+mobile, take $H=O$. If it consists of a mobile and a fixed label
+in zone $\ast$, take $H=P_\ast$. Otherwise choose $H$ in the group
+of the fixed label and $Q_{i,u}$ in the other group. Each case gives
+the desired separation despite sharing outputs. This proves containment.
+\end{proof}
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[
+  line width=.8pt, >=Latex,
+  port/.style={draw=tree,fill=tree!4,rectangle,rounded corners=2pt,
+      minimum width=1.25cm,minimum height=6mm,font=\small},
+  gate/.style={draw=event,fill=event!6,rectangle,rounded corners=3pt,
+      minimum height=7mm,inner xsep=6pt},
+  feed/.style={tree,->},
+  reuse/.style={event,->}]
+\node[port] (out) at (0,3.5) {$O$};
+\node[port] (zero) at (1.55,3.5) {$P_\ast$};
+\node[port] (a) at (3.1,3.5) {$P_{0,0,d}$};
+\node[port] (b) at (4.65,3.5) {$P_{1,0,d}$};
+\node[port] (v) at (6.4,3.5) {$P_{a,i,v}$};
+\node[port] (left) at (8.35,3.5) {$P_{0,i,u}$};
+\node[port] (right) at (10,3.5) {$P_{1,i,u}$};
+\node[gate] (o) at (.78,2.3) {$H_0$};
+\node[gate] (p) at (3.88,2.3) {$H_1$};
+\node[gate] (q) at (9.18,2.3) {$Q_{i,u}$};
+\node[gate] (h) at (2.32,1.15) {$H$};
+\node[gate] (y) at (6.4,1.15) {$y_{a,i,v}$};
+\node[gate] (x) at (9.18,0) {$x_{a,i,e}$};
+\foreach \u/\v in {out/o,zero/o,a/p,b/p,left/q,right/q,v/y,o/h,p/h}
+  \draw[feed] (\u) -- (\v);
+\foreach \u/\v in {h/y,y/x,q/x}
+  \draw[reuse] (\u) -- (\v);
+\node[font=\small,text=muted,anchor=west] at (-.55,0)
+  {$e=\{u,v\}$,\quad $u\in C$,\quad $d\in V$ fixed};
+\end{tikzpicture}
+\caption{Choices for an edge label. Each orange box selects one input.
+The helper output serves as a leaf and remains available to later choices.
+The diagram omits the binary paths used to distribute each output.}
+\label{fig:circuit}
+\end{figure}
+
+\subsection{Recovering a cover from an arbitrary witness}
+
+We first bound the number of paths of consecutive leaf parents.
+A profile is \emph{cherry-free} if for any distinct $i,j$ some
+$\tr iz j$ or $\tr jz i$ is demanded. An SN-trivial profile on at
+least three taxa has this property. In any containing binary network
+the leaf parents $p(i)$, called stems, are distinct. Otherwise the
+leaves would be a cherry in every switching. Draw an arrow from $i$
+to $j$ if $p(i)\to p(j)$ is an arc and $p(j)$ is not a reticulation.
+The arrows form disjoint directed paths, including isolated vertices,
+called \emph{sides}. Indeed the remaining outgoing capacity of a stem
+is at most one and each target has just one parent. Every switching
+preserves every such stem path.
+
+With $q$ leaves and $r\le b$ reticulations there are at most $2b$
+vertices other than the leaves and their stems by
+Lemma~\ref{lem:codes}. The first stem of a side is the root, a
+reticulation or a child of one of those spare vertices. Thus the
+number of sides is bounded by
+\[
+                   L(b)=5b+3 .
+\]
+If $i$ precedes $j$ on a side then $\tr iz j$ is impossible for
+every $z$. Any common ancestor of $i$ and another leaf contains $p(i)$
+below it and therefore also reaches $j$.
+
+\begin{theorem}\label{thm:lower}
+Assume $s>L(b)$. From a witness of level at most $b$ containing $T_s(G)$
+one can find in polynomial time $A\subseteq\sites$ satisfying
+\[
+ |A|+2M\le 2b,\qquad
+ (a,i,u_e)\in A\quad\text{or}\quad (a,i,v_e)\in A
+ \quad\text{for each }a,i,e.
+\]
+\end{theorem}
+\begin{proof}
+By Theorems~\ref{thm:promise} and~\ref{thm:budget}, trim the witness
+to a binary network with $r\le b$ reticulations. Write $v\reach w$
+for directed reachability, allowing equality, and $v\fix w$ for
+reachability in every switching. A labelled leaf is identified with
+its vertex.
+
+\paragraph{Sources.}
+In every zone $z$ there are two fixed labels $a_z,b_z$ sharing a
+side. Choose them with $a_z$ earlier in the zone. Each zone admits a mobile, by the helper labels. A mobile $x$
+allowed at $z$ gives the rows
+\[
+       \tr{b_z}x{a_z},\qquad \tr{a_z}{b_z}x .
+\]
+The latter uses an alternative zone. The former rules out $b_z$
+preceding $a_z$ on the side. Put $\pi(z)=p(b_z)$, a nonreticulation
+because it is not first. Then $\pi(z)\fix b_z$ and $\pi(z)$ cannot
+reach $a_z$.
+
+For every mobile $x$ allowed at $z$ we have
+\begin{equation}\label{eq:feed}
+       \pi(z)\reach x,\qquad \pi(z)\not\Rightarrow x.
+\end{equation}
+For reachability take a switching with $\tr{b_z}x{a_z}$.
+Its witnessing clade lies under $p(a_z)$ since the latter reaches
+$b_z$ and $a_z$. On the stem path from $p(a_z)$ to $\pi(z)$
+each earlier exit goes directly to the associated leaf.
+The path to $x$ cannot take such an exit, as that would put $x$
+later on the same side as $a_z$, contradicting $\tr{a_z}{b_z}x$.
+This gives reachability from $\pi(z)$. In a switching with
+$\tr{a_z}{b_z}x$, the witnessing clade contains $\pi(z)$ and excludes
+$x$, proving the second assertion. This last assertion holds for
+every mobile since each can use a zone other than $z$. Similarly
+$\pi(z)\not\Rightarrow b_{z'}$ for $z'\ne z$, by the static row
+$\tr{a_z}{b_z}{b_{z'}}$.
+
+\paragraph{Terminal reticulations.}
+For each mobile $x$ walk backwards from $x$ through unique parents
+until reaching a reticulation $t_x$. Such a reticulation exists by
+\eqref{eq:feed} for $z=\ast$. We have $t_x\fix x$, and every
+$\pi(z)$ with $z$ allowed for $x$ reaches $t_x$. Otherwise a path
+from $\pi(z)$ to $x$ could start only on the compulsory final segment,
+contradicting \eqref{eq:feed}. In particular $\pi(\ast)\reach t_x$.
+As $\pi(\ast)$ is not a reticulation and is the sole parent of $b_\ast$,
+acyclicity forbids $t_x\reach b_\ast$.
+
+For distinct mobiles $x,y$ the triplet $\tr x{b_\ast}y$ gives
+$t_x\not\Rightarrow y$. A clade containing $x$ and $b_\ast$ has to
+lie at or above $t_x$, and it can exclude $y$. Consequently the
+$t_x$ are pairwise distinct. For $i\in\sites$ the row
+$\tr x{b_\ast}{b_i}$ gives $t_x\not\Rightarrow b_i$ by the same
+argument. These rows use the distinguished zone. We will charge
+only the other zones.
+
+\paragraph{The charging rule.}
+Call the reticulations other than the $t_x$ \emph{auxiliary}.
+Let $A$ consist of the sites $i\in\sites$ from which $\pi(i)$ reaches
+an auxiliary reticulation. To count these sites we prove the following
+claim. A site $i$ is \emph{fresh at} $w$ if $\pi(i)\reach w$ and there
+is no auxiliary reticulation $h$ with
+$\pi(i)\reach h\reach w$.
+\begin{quote}
+At any vertex $w$ at most one site is fresh.
+\end{quote}
+Use the landmarks $\pi(i)$ for $i\in\sites$ and $t_x$ for $x\in\mob$.
+Their marker leaves are $b_i$ and $x$, respectively. Each landmark
+reaches its marker in every switching.
+For a fresh site follow any path from $\pi(i)$ to $w$. Take its last
+reticulation, necessarily terminal, or $\pi(i)$ if there is none.
+The resulting landmark reaches $w$ in every switching because the
+remaining arcs have unique parents. In particular, if $w=\pi(j)$
+then this landmark reaches $b_j$ in every switching. The preceding
+exclusions force it to be $\pi(j)$ and hence $i=j$.
+
+Proceed by topological induction. Suppose $i,j$ are fresh at $w$.
+The case $w=\pi(i)$ or $\pi(j)$ was just handled. Otherwise, both paths
+have last arcs into $w$. If their tails coincide, apply induction
+there. With distinct tails the vertex is a reticulation and must
+be a terminal $t_x$. Apply the landmark observation to the two
+tails, giving $u,v$ with their respective markers $\alpha,\beta$.
+Neither landmark is $t_x$ by acyclicity. If $u,v$ are incomparable,
+the markers are distinct and
+$\tr\alpha\beta x$ is demanded. With two fixed markers use the
+port $P_\ast$ for $x$ and with any mobile marker use full ambiguity.
+But every switching selects one of the two incoming arcs. If it
+selects the arc fed by $u$, then $u$ reaches both $\alpha$ and $x$.
+A clade containing $\alpha,\beta$ and excluding $x$ would be below
+$u$, so $u$ would reach $\beta$ and be comparable to $v$ in the
+switching. The other choice is symmetric. Thus $u,v$ are comparable.
+If $u\reach v$, both sites are fresh at $v$, a strict predecessor
+of $w$, and induction gives $i=j$. The reverse order gives the
+same conclusion.
+
+For each charged site choose a first reachable auxiliary reticulation
+in topological order and a last incoming arc of a path to it.
+The site is fresh at the tail. Thus an arc is charged at most once
+and $|A|\le 2(r-M)$. At $t_{x_{a,i,e}}$ both endpoint sites can
+reach the reticulation. If both were uncharged they would be distinct
+fresh sites there. This proves the cover property.
+
+All choices in the extraction are polynomial-time operations.
+Compute the sides from the leaf parents, scan each zone for a repeated
+side, follow unique parents to find the terminals, and test
+reachability to the remaining reticulations by graph searches.
+Freshness is used only in the proof of the bound.
+\end{proof}
+
+\begin{theorem}\label{thm:hard}
+Set $B=M+4k+3$ and $s=5B+4$. Then
+\[
+  G\text{ has a vertex cover of size at most }k
+     \iff \sub(T_s(G))\le B .
+\]
+The table has $(8|V|+1)s+M$ taxa and is computable in polynomial
+time. Deciding a containing level cap is NP-hard under the promise
+of a full triplet profile, even on SN-trivial inputs.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:upper} gives the forward implication. In the other
+direction Theorem~\ref{thm:lower} gives $|A|\le 8k+6$.
+For each $(a,i)$ the selected vertices form a cover. If every one
+had size at least $k+1$, their disjoint union would have size at
+least $8k+8$. Thus a cover of size at most $k$ is obtained by taking
+a smallest one.
+
+The stated size counts the fixed zones and the mobile labels.
+Since $k\le|V|$, this is quadratic in $|V|+|D|$. For example
+order $[4]\times V$ lexicographically and apply
+Lemma~\ref{lem:backbone} to compare fixed positions. A triple
+with one mobile requires at most three comparisons of placements.
+Thus listing all rows takes polynomial time. Theorem~\ref{thm:promise}
+ensures that both yes and no instances satisfy the promise. It even
+provides a polynomial-size reflecting network if one is required as
+part of the input. Together with Corollary~\ref{cor:cert} this gives
+hardness and NP verification on the promise. No complexity assertion
+about recognizing that promise is needed.
+\end{proof}
+
+\section{Approximation on full profiles}
+
+Fix the length independently of a target cover size. Put $v=|V|$,
+$m=|D|$, $B_*=M+4v+3$ and $s=5B_*+4$. Let $T=T_s(G)$, let
+$\tau$ be the minimum cover size and write $\lambda=\sub(T)$.
+
+\begin{theorem}\label{thm:round}
+Given a containing network of level $b$ for this table one can find
+a cover $C$ in polynomial time such that $M+4|C|\le b$.
+\end{theorem}
+\begin{proof}
+If $b>B_*$ return $V$. Otherwise $s>5b+3$.
+Apply Theorem~\ref{thm:lower} and take a smallest slice of $A$ at a
+fixed group and copy index. Each slice covers $G$. The chosen one
+has $8|C|\le |A|\le 2b-2M$.
+\end{proof}
+
+\begin{theorem}\label{thm:distortion}
+The minimum level determines the minimum cover size. More precisely,
+\[
+ M+4\tau\le\lambda\le M+4\tau+3,\qquad
+ \tau=\left\lfloor\frac{\lambda-M}{4}\right\rfloor .
+\]
+For every containing witness of level $b$ the extracted cover satisfies
+$|C|-\tau\le b-\lambda$.
+\end{theorem}
+\begin{proof}
+Use Theorem~\ref{thm:round} at the optimum and
+Theorem~\ref{thm:upper} on a minimum cover. Rounding down removes the
+slack of at most three. For the last assertion,
+$4(|C|-\tau)\le b-\lambda+3$. An optimal witness therefore yields
+an optimal cover. For $b-\lambda\ge1$ use $b-\lambda+3\le4(b-\lambda)$.
+\end{proof}
+
+\begin{lemma}\label{lem:cubic}
+If $v>0$, $2m=3v$, $m\le3\tau$ and the displayed bounds on
+$\lambda$ hold, then $22v\le\lambda\le47\tau$.
+\end{lemma}
+\begin{proof}
+Substitute $M=20v$ and use $v\le2\tau$ and $\tau\ge1$.
+\end{proof}
+
+\paragraph{Hardness of approximation.}
+For nonempty simple cubic graphs each cover meets at most three
+edges per selected vertex. Theorem~\ref{thm:distortion} and
+Lemma~\ref{lem:cubic} give an L-reduction with constants $47,1$
+from minimum Vertex Cover on these graphs. The latter is APX-complete
+by Alimonti and Kann~\cite[Theorem 3.1 and p.~129]{ak}. Thus
+minimum containing level is APX-hard even on reflective SN-trivial
+inputs. The same proof works with the total reticulation count as
+the objective, since the optima agree by Theorem~\ref{thm:budget}
+and the level of every witness is at most its total count.
+
+With $N=|X|=(8v+1)(120v+19)+20v$ on these instances, no
+polynomial-time algorithm can guarantee a containing witness within
+additive $o(\sqrt N)$ of optimum unless $\mathrm P=\mathrm{NP}$.
+Such a guarantee would give covers with error $o(v)$ and hence
+arbitrarily small relative error since $\tau\ge v/2$. For any fixed
+accuracy the finitely many smaller input sizes can be handled by
+exhaustive vertex search.
+
+\paragraph{Time lower bound.}
+For general $G$ the cap $B$ of Theorem~\ref{thm:hard} is linear
+in $v+m$, and $\sqrt N=O(v+m)$. Under the Exponential Time
+Hypothesis neither $2^{o(B)}\poly(N)$ nor $2^{o(\sqrt N)}\poly(N)$
+time suffices for the promised decision problem. Indeed, by
+sparsification~\cite[Section 2]{ipz} it suffices to reduce
+3-SAT on $n$ variables and $O(n)$ clauses. Make a pair of adjacent
+vertices for the two literals of each variable and a clique on the
+occurrences in each clause. Join each occurrence to the variable
+vertex of its negation. An independent set choosing one vertex in
+each pair and each clause is exactly a consistent choice of true
+literals with a true occurrence in every clause. Its complement
+gives the cover threshold. Both $v$ and $m$ are $O(n)$ and the
+table has polynomial length. The same obstruction applies to exact
+optimization parameterized by the optimum, which is at most
+$M+4v+3$ by Theorem~\ref{thm:upper}.
+
+\subsection{Recognition without a supplied graph}
+
+Consider the tables from nonempty simple cubic graphs with the fixed
+length above and lexicographic order on $[4]\times V$ for some
+ordering of $V$. Allow arbitrary permutations of taxon names.
+
+\begin{lemma}\label{lem:recover}
+For $s\ge3$, membership in the mobile set and access to zones are
+determined by the following tests on $T_s(G)$.
+\begin{enumerate}
+\item A label $x$ is mobile exactly when some other label $y$ has
+the property that all three orientations of $\{x,y,z\}$ occur for
+every third label $z$.
+\item For a mobile $x$ and indices $i,j$,
+$\tr{f_{z,j}}{x}{f_{z,i}}$ occurs exactly when $x$ is allowed
+at $z$ and $i<j$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+On a pair from one zone a mobile placed elsewhere leaves the pair
+together. At the port in the zone it groups with the later label
+against the earlier one. This proves the second test, including
+the exclusion of repeated labels. Two mobiles work in the first test.
+For two fixed labels take a third fixed label, since the fixed
+restriction is a tree. For a fixed label paired with a mobile,
+take another fixed label in the same zone as the first. By the
+second test the two possible orders cannot both occur. These
+tests use the full profile of Theorem~\ref{thm:promise}.
+\end{proof}
+
+Apply Lemma~\ref{lem:recover} to identify $\mob$ and read
+$v=M/20$ and $s=120v+19$. On the fixed labels $F$ compute
+\[
+ d(x,y)=|\{z\in F:\tr xy z\in T\}|.
+\]
+This counts leaves outside the smallest clade containing $x,y$.
+The fixed parts of zones are exactly the classes obtained by
+grouping distinct $x,y$ with $d(x,y)\ge |F|-s$. Indeed they are
+clades of size $s$ and a pair from different zones requires a
+larger clade. In each class take a pair and try both orders in
+the second test to determine all mobiles with access. Each zone
+has at least one such mobile, so comparing fixed labels against it
+orders the class, including the final cherry. The unique zone
+accessible to every mobile is $\ast$. The remaining allowed zones
+of a mobile form a singleton for a helper and an unordered pair for
+an edge.
+
+Take one fixed representative per zone other than $\ast$.
+Recompute $d$ on these representatives alone. The threshold $4v$
+recovers the two groups. Within each group sort representatives
+$x$ by increasing $\max_{y\ne x}d(x,y)$ over the same group.
+In a caterpillar the smallest clade containing $x$ and another
+leaf is the suffix starting at $x$, except that the final two leaves
+have the same smallest clade. Try both possible final orders in each
+group. The groups may be interchanged. Read the graph from the first
+$v$ zones of one group, using the recovered unordered pairs. Require
+a simple cubic graph and match each helper and edge to its prescribed
+zones throughout the copies. Finally require a bijection and equality
+with the entire regenerated triplet table. Reject failed size,
+partition, ordering or matching tests. This last comparison gives
+soundness even on arbitrary input, and one of the tried orders must
+succeed on every member of the family. All steps take polynomial
+time.
+
+\subsection{A constructive approximation}
+
+\begin{lemma}\label{lem:approx}
+For nonempty component data $(v_i,t_i,c_i)$ suppose each component
+satisfies one of
+\[
+   v_i\ge6,\quad v_i=2t_i,\quad c_i=t_i,
+ \qquad\text{or}\qquad
+   v_i\ge4,\quad v_i+2\le2t_i,\quad 3c_i\le2v_i+1.
+\]
+For $\lambda\ge20\sum_i v_i+4\sum_i t_i$ and
+$b\le20\sum_i v_i+4\sum_i c_i+3$, we have $92b\le95\lambda$.
+\end{lemma}
+\begin{proof}
+In each case $92(20v_i+4c_i+3)\le95(20v_i+4t_i)$ by substitution.
+Sum over the components and charge the constant term only once on
+the left.
+\end{proof}
+
+In a connected cubic component on $v_i$ vertices let $t_i$ denote
+the minimum cover size. If it is bipartite, use a color class as a
+cover. Both classes have the same size by regularity and each has
+size at least three by simplicity. The edge count gives optimality.
+Otherwise $v_i\ge4$ and $t_i>v_i/2$, since equality would use every
+edge exactly once across the cut, giving a bipartition. The order
+$v_i$ is even. Build an independent set by choosing a vertex of
+minimum remaining degree and deleting it and its neighbors. The
+first choice removes four vertices. Whenever a nonempty proper
+subset remains it has a vertex adjacent to the deleted set by
+connectivity, so each later choice removes at most three. The
+complementary cover therefore has size $c_i$ with
+$v_i\le 3(v_i-c_i)+1$.
+
+Use the recovered presentation and this cover in
+Theorem~\ref{thm:upper}. By Theorem~\ref{thm:distortion} and
+Lemma~\ref{lem:approx} the resulting network achieves ratio
+$95/92$. Thus on this polynomially recognizable family the problem
+is APX-complete. For the optimization problem one can restrict
+solutions to networks of total count at most $M+4v+3$ with a
+subdivision certificate for each demanded row. An optimum of this
+size exists by trimming, and the approximation respects the bound.
+Feasibility and cost are polynomially checkable by the degree and
+path tests of Corollary~\ref{cor:cert} and a block decomposition.
+Certificates for the constructed witness can be read from the
+choices in the construction. Alternatively trace three lineages
+backwards, advancing the latest in topological order and trying all
+parents until a pair meets. A passed vertex cannot be encountered
+by any other lineage before the meeting, so every branch extends
+to a switching. Conversely every switching follows a branch.
+Recording predecessors among the polynomially many triples of
+vertices recovers the paths.
+
+\section{An algorithm parameterized by the containing level}
+
+We return to arbitrary reflective inputs. Fix a trial cap $k$ and
+abbreviate
+\[
+                L=5k+3,\qquad B=L(2L^2+2)(L+1).
+\]
+By Theorems~\ref{thm:factor} and~\ref{thm:budget} we can work on
+one quotient at a time, using a total budget of $k$. Say a table
+\emph{fits} if it admits a containing binary network with this
+total budget. Quotients on at least three taxa are cherry-free.
+During reduction we maintain reflectivity and cherry-freeness.
+SN-triviality is needed to pass to a total budget at the start.
+
+The use of a long chain and repeated occupancy of a side is related
+to the reduction of van Iersel and Linz for multiple input
+trees~\cite{chain}. Here only individual triplets are demanded.
+The trees of a reflecting network need not occur in the containing
+witness. We find a suitable chain using the table alone.
+
+\subsection{Order and links}
+
+Define $x\preceq y$ if $\tr xz y$ is absent for every $z$.
+In a reflective table this means that in each reflecting switching
+every clade containing $x$ and at least one other label contains
+$y$. This description makes transitivity immediate, and
+cherry-freeness gives antisymmetry. Reflexivity follows from
+distinctness. For $a,b$ outside $\{x,y\}$ one has
+\begin{equation}\label{eq:mono}
+ x\preceq y \ \Longrightarrow\
+ \begin{cases}
+   \tr xa b\in T \ \Rightarrow\ \tr ya b\in T,\\
+   \tr ab y\in T \ \Rightarrow\ \tr ab x\in T.
+ \end{cases}
+\end{equation}
+In the first line the witnessing clade contains $y$ and in the
+second it excludes $x$. These are implications about the input
+table, using the exact reflecting witness.
+
+A \emph{link} $x\lnk y$ means $x\ne y$, $x\preceq y$ and
+equality of the masks on $x,a,b$ and $y,a,b$ for all outside pairs
+$a,b$. Mask equality means that all three orientations transfer in
+both directions under the substitution $x\leftrightarrow y$.
+A \emph{run} from $x$ begins with a link $x\lnk y$ and has more than
+$L$ labels reachable from $y$ in the link graph, including possibly
+$y$, that are pairwise comparable by link reachability.
+
+\begin{lemma}\label{lem:detect}
+On a reflective cherry-free profile, existence of a run from $x$
+is equivalent to existence of a path of $L+1$ links from $x$.
+\end{lemma}
+\begin{proof}
+The graph is acyclic by strict increase in the partial order.
+Concatenate paths through the comparable labels in order and take a
+prefix. Conversely the labels after the first one on such a path
+have the required property. For detection set $D_0(x)$ true and
+$D_{i+1}(x)=\bigvee_{x\lnk y}D_i(y)$. The table and a realizing path
+can be computed in polynomial time, stopping at the number of taxa.
+\end{proof}
+
+For $a,b\ne c$ say that $a,b$ are \emph{together against} $c$
+if neither $\tr ac b$ nor $\tr bc a$ occurs. This allows $a=b$.
+Equivalently $\close ab c$ holds in every reflecting switching.
+For fixed $c$ the relation is transitive since clades containing a
+common label are nested. Also, if $a,b$ are together against $c$,
+then on a triple with $c$ and an outside label $d$ one can substitute
+$a$ for $b$ or conversely without changing the mask. In a fixed
+switching there is a clade containing $a,b$ and excluding $c$.
+If $d$ is in that clade it groups with either choice against $c$,
+and if outside it sees them identically. Take the union over the
+reflecting switchings.
+
+\subsection{Why large feasible instances contain runs}
+
+\begin{theorem}\label{thm:large}
+If a reflective cherry-free profile fits and has more than $B$ taxa,
+there is a run.
+\end{theorem}
+\begin{proof}
+Use the sides of a containing witness. The stem count gives at most $L$.
+Earlier labels on a side precede later ones in $\preceq$.
+For a side $A$ take as probes the last label of $A$ and the first
+label of every other side. Call this set $P$, of size at most $L$.
+For every nonfinal label $x$ of $A$ use the score
+\[
+ s(x)=|\{(u,v)\in P^2:\tr xu v\in T\}|
+       +|\{(u,v)\in P^2:\tr uv x\notin T\}|.
+\]
+By~\eqref{eq:mono} the sets being counted only grow along the side.
+The score is at most $2L^2$, and equal scores give identical masks
+on all probe pairs because the pairs are ordered.
+
+We show that consecutive nonfinal labels $x,y$ of equal score are
+linked. Take an outside pair $a,b$ of distinct labels. If $x,y$ are
+together against either, the substitution property gives the result.
+Otherwise we can replace $a$ by a probe $u$ such that $a,u$ are
+together against $x$ and against $y$. Indeed, if $a$ is on $A$,
+it cannot precede $x$, for then $x,y$ would be together against $a$.
+It therefore follows $y$, and the final label of $A$ works.
+
+If $a$ lies on another side $D$, the first stem of $A$ must reach
+$p(a)$ in the containing network. Otherwise that stem gives a
+clade containing $x,y$ and excluding $a$ in every switching, contrary
+to the assumption on the demanded rows. A path entering $D$ must
+pass its first stem, since every later one has a unique predecessor
+on $D$. Likewise a path back to $p(x)$ or $p(y)$ from the first stem of $D$
+would pass the first stem of $A$, making a directed cycle. Thus
+the first stem of $D$ always reaches $a$ and the first label $u$
+of $D$ and never reaches $x,y$. This gives the required property.
+
+Choose $v$ in the same way for $b$. If $u=b$ or $u=v$, transitivity
+and the defining properties make $a,b$ together against both $x$
+and $y$, so the masks agree. Otherwise substitute $u$ for $a$ while
+keeping $b$, then $v$ for $b$ while keeping $u$. Both substitutions
+preserve the compared masks. The equality on probe pairs finishes
+the proof of the link.
+
+Each side consequently splits into at most $2L^2+1$ consecutive
+constant-score intervals followed by its last label. If none of the
+intervals contained $L+2$ labels the total size would be at most $B$.
+A larger interval gives the path of Lemma~\ref{lem:detect}.
+\end{proof}
+
+\subsection{Deletion and witness reconstruction}
+
+\begin{theorem}\label{thm:delete}
+Let a reflective cherry-free profile have a run
+$x_0\lnk x_1\lnk\cdots\lnk x_{L+1}$.
+Deleting $x_0$ preserves reflectivity, cherry-freeness and feasibility
+within the total budget $k$.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:restrict} gives reflectivity and the forward feasibility
+implication.
+If a pair avoiding $x_1$ became a cherry, then any separating demand
+involving $x_0$ could instead use $x_1$ by mask equality. For a pair
+$x_1,z$, take a later retained run label $w\ne z$. As
+$x_1\preceq w$, the orientation $\tr{x_1}z w$ is absent. Density
+therefore gives a separating orientation.
+
+Consider a reduced witness within budget. More than $L$ run labels
+remain, so two, $y=x_i,c=x_j$ with $1\le i<j$, share a side.
+Their order on the side is $y$ before $c$. Otherwise both
+$y\preceq c$ and $c\preceq y$ hold on the reduced table, which
+contradicts antisymmetry. Thus $p(y)$ reaches $c$ in every switching
+and has at most one parent, since it has two children.
+
+Rename $x_t$ to $x_{t-1}$ for $1\le t<i$, moving the missing label
+to $a=x_{i-1}$. At each step the link equates all masks involving
+the replacement and two other present labels. The witness therefore
+contains the restriction missing $a$. Insert a split immediately
+above $p(y)$ with the fresh leaf $a$ as its other child
+(Figure~\ref{fig:restore}). If $p(y)$ is the root the split becomes
+the new root. No reticulation is added.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[line width=.85pt,>=Latex,
+  stem/.style={circle,fill=tree,inner sep=1.7pt},
+  old/.style={tree,->}, fresh/.style={event,->},
+  terminal/.style={font=\small,inner sep=2pt}]
+\foreach \dx in {0,6} {
+\begin{scope}[xshift=\dx cm]
+\node[stem,label=left:{$p(y)$}] (p) at (0,0) {};
+\node[terminal] (y) at (1.2,-.45) {$y$};
+\node[stem] (q) at (0,-1) {};
+\node[terminal] (c) at (1.2,-1.45) {$c$};
+\draw[old] (p) -- (y);
+\draw[old,dashed] (p) -- (q);
+\draw[old] (q) -- (c);
+\draw[old] (q) -- (0,-1.7);
+\end{scope}}
+\draw[old] (0,1.55) -- (0,.08);
+\draw[muted,->] (2.05,0) -- node[above,font=\small] {insert $a$} (4.15,0);
+\node[terminal,text=event] (a) at (7.2,.45) {$a$};
+\node[stem,fill=event] (new) at (6,.95) {};
+\draw[fresh] (6,1.55) -- (new);
+\draw[fresh] (new) -- (6,.08);
+\draw[fresh] (new) -- (a);
+\end{tikzpicture}
+\caption{Expansion after moving the omitted label. The dashed path
+is compulsory in every switching. The incoming edge at the top
+is absent when the insertion is at the root.}
+\label{fig:restore}
+\end{figure}
+
+Old demands persist. A demand involving $a$ without $y$ can copy
+one involving $y$, by the link $a\lnk y$. If $y$ is in the close
+pair, a witnessing clade contains $p(y)$ below it, so it can include
+the new branch by using the split when necessary. If $y$ is outside,
+a witnessing clade missing $y$ still misses $a$.
+It remains to check triples involving both.
+
+\begin{itemize}
+\item $\tr az y$ is forbidden by $a\preceq y$.
+\item A demand $\tr ay z$ implies $\tr yc z$. Indeed $y\preceq z$
+would imply $a\preceq z$ and forbid the given row. So $z$ is
+off the link path from $y$ to $c$. Substitute successively along
+this path to get $\tr ac z$, then substitute $y$ for $a$.
+In a switching witnessing $\tr yc z$, the stem $p(y)$ excludes
+$z$, and the new split witnesses $\tr ay z$.
+\item A demand $\tr yz a$ implies $z=c$ or $\tr cz y$.
+For $z\ne c$ with $y\preceq z$, the two comparisons
+$y\preceq z,c$ force $\tr cz y$ by density. Otherwise substitute
+along the path from $y$ to $c$ and then substitute $y$ for $a$.
+The path avoids $a$ by strict increase and avoids $z$ by assumption.
+For $z=c$ any switching has $z$ below $p(y)$. In the other case
+a clade for $\tr cz y$ meets $p(y)$ at a descendant $c$ and
+excludes $y$. It is therefore below $p(y)$. Either way $p(y)$
+can group $y,z$ against the new leaf $a$.
+\end{itemize}
+This proves the reverse implication and gives the reconstruction.
+\end{proof}
+
+\begin{proposition}\label{prop:decide}
+The following procedure terminates, and on reflective cherry-free
+inputs every choice of run gives the correct verdict for a total
+budget of $k$.
+\end{proposition}
+While the table has more than $B$ taxa, reject if no run exists.
+Otherwise record a run and delete its first taxon. At size at most
+$B$, use the test of Lemma~\ref{lem:codes} with budget $k$.
+\begin{proof}
+Each deletion decreases the size. Theorem~\ref{thm:large} justifies
+rejection, and Theorem~\ref{thm:delete} applies at each deletion.
+Lemma~\ref{lem:codes} makes the base test exact. Expanding the recorded runs in reverse
+order produces a witness on a positive instance. The deletion
+theorem also permits thinning extra runs below the size threshold.
+\end{proof}
+
+\begin{theorem}\label{thm:fpt}
+On a reflective profile, containment at level at most $k$ is equivalent
+to acceptance of all canonical quotients by
+Proposition~\ref{prop:decide}, using direct finite search for arity
+at most two. A minimum-level containing witness can be constructed
+in $2^{O((k+1)^4\log(k+2))}\poly(|X|)$ time with $k=\sub(T)$.
+\end{theorem}
+\begin{proof}
+Apply Proposition~\ref{prop:decide} to the quotients of
+Lemma~\ref{lem:quotient}. Theorems~\ref{thm:factor} and~\ref{thm:budget}
+then give the equivalence. All quotient computations, link tests
+and expansions are polynomial in the input size for the trial caps
+through $|X|-1$. Each final search uses at most $2B+2k-1$ vertices.
+Lemma~\ref{lem:codes} and the $2^k$ switching bound give the claimed
+time at each trial. Try caps from zero through the first acceptance
+and graft the local witnesses. Lemma~\ref{lem:spines} bounds the
+last trial. The procedure uses the input promise without needing an
+explicit reflector.
+\end{proof}
+
+\section{Comparing containment and reflection}
+
+\paragraph{What can vary with one reticulation?}
+A network with at most one reticulation has at most two switchings.
+If a triple has different resolutions in them, there is a reticulation
+$z$, and exactly one of the three labels descends from $z$. Indeed,
+all descendants form a common clade with a fixed internal tree,
+and labels outside it have fixed paths. Three or zero descendants
+therefore give fixed rows, and with two descendants the pair is
+forced. We use this observation also for intermediate graphs with
+unused vertices.
+
+\begin{theorem}\label{thm:rigid}
+For a reflective SN-trivial $T$, any containing binary network with
+at most one reticulation reflects $T$.
+\end{theorem}
+\begin{proof}
+Suppose it adds an orientation. Density and the bound of two
+orientations imply that the input row on this triple has exactly
+one orientation, say $\tr ij l$. Every switching of a reflector
+therefore has $\close ij l$. The containing witness has a reticulation
+whose descendants meet the triple in exactly one label. Their set
+is an SN-set of $T$, so it is a singleton $\{m\}$. All rows avoiding
+$m$ are fixed in the containing network and hence in every reflecting
+switching.
+
+If $m=l$, consider in a reflecting switching the set
+$\{u:\neg\close ij u\}$. It is the smallest clade containing $i,j$.
+The set is independent of the switching since the predicate is fixed
+at $l$ and all other tests avoid $m$. Thus it is a proper SN-set
+containing $i,j$ and excluding $l$. If $m=j$ instead, use
+$\{u:\close iu l\}$. This is the clade on the $i$ side immediately
+below the common ancestor of $i,l$, ignoring unary vertices.
+It contains $i,j$, excludes $l$ and is independent of the switching
+for the same reason. The case $m=i$ follows by exchanging the pair.
+Each case contradicts SN-triviality.
+\end{proof}
+
+\begin{corollary}\label{cor:agree}
+For reflective $T$ and $k\le 1$, containment at level at most $k$
+is equivalent to reflection at level at most $k$.
+\end{corollary}
+\begin{proof}
+Apply Theorem~\ref{thm:budget} on each quotient of
+Lemma~\ref{lem:quotient}, then Theorem~\ref{thm:rigid} and the
+reflection direction of Theorem~\ref{thm:factor}. Reflection always
+implies containment.
+\end{proof}
+
+\begin{theorem}\label{thm:gap}
+On five taxa the following profile $T$ has $\sub(T)=2$ and
+$\refl(T)=3$. For $a<b<c$ the mask bits of weights $1,2,4$ encode
+$\tr ab c,\tr ac b,\tr bc a$, respectively.
+\[
+\begin{array}{c|rrrrrrrrrr}
+ abc&012&013&014&023&024&034&123&124&134&234\\ \hline
+ \text{mask}&5&1&7&3&6&3&3&6&3&6
+\end{array}
+\]
+\end{theorem}
+\begin{proof}
+Use leaves $0,\ldots,4$ and the following directed arcs.
+\[
+\begin{array}{c|l}
+\text{root} & \text{arcs}\\ \hline
+11 & (7,1),(6,7),(8,2),(5,3),(5,9),(9,6),(10,0),(9,10),(11,5),\\
+   & (11,12),(6,12),(12,8),(7,13),(13,10),(8,14),(14,4),(13,14)\\[2pt]
+5  & (5,6),(6,7),(7,8),(5,9),(8,9),(7,10),(9,11),(10,12),\\
+   & (11,12),(10,0),(8,1),(11,2),(6,3),(12,4).
+\end{array}
+\]
+The first network has three reticulations at $10,12,14$ and reflects
+the table. The second has two at $9,12$ and adds just $\tr12 4$.
+To check these claims, select one incoming arc at each listed vertex
+in every possible way. In topological order assign each vertex its
+own bit and all bits of its selected parent. Test $\tr ab c$ by
+checking whether the intersection of the masks of ancestors of $a,b$
+has a bit absent at $c$. Taking the union over the choices gives the
+displayed rows.
+
+The profile is SN-trivial. For any distinct $a,b$ the pair closure
+reaches the entire set in at most two rounds by the masks.
+The fully ambiguous row $014$ rules out containment at level one,
+using Theorem~\ref{thm:budget} and the switching bound.
+
+Suppose there were a level-two reflector. Trim to at most two
+reticulations. Take a reticulation with none strictly below it.
+Its descendants form a common clade with fixed internal tree.
+They cannot include all labels because the profile has an ambiguous
+row. Thus by SN-triviality they contain at most one label $m$.
+If empty, choose $m$ arbitrarily. Fix the parent of this reticulation
+as in a switching displaying $\tr04 1$. The residual graph has at
+most one reticulation, retains $\tr04 1$ and all rows avoiding $m$,
+and displays no forbidden orientation.
+
+If $m\notin\{0,1,4\}$, row $014$ survives in full, impossible.
+For $m=0$ or $1$, all four triples on the other four labels remain
+ambiguous. A single reticulation would have to meet each of those
+triples in exactly one descendant. Counting incidences would give
+three times the number of descendants among the four labels equal
+to four. Thus $m=4$.
+
+The surviving ambiguous rows $012,023,123$ force the descendant set
+of the remaining reticulation to meet $\{0,1,2,3\}$ in $\{2\}$.
+Indeed the three sums of the corresponding membership bits are each
+one. If $4$ is a descendant too, the clade containing $2,4$ and
+the row $\tr04 1$ imply the forbidden $\tr02 1$. Otherwise
+$\tr04 1$ holds in every surviving switching. In a switching giving
+$\tr12 0$ it then implies $\tr12 4$ by nesting the clades,
+again forbidden. This proves both lower bounds.
+\end{proof}
+
+\begin{corollary}\label{cor:gap}
+Replace the five taxa by arbitrary nonempty disjoint groups, each
+carrying a rooted binary tree. The substituted profile still has
+minimum containing level two and minimum reflecting level three.
+Such profiles exist at every size $n\ge5$.
+\end{corollary}
+\begin{proof}
+Graft the trees in each of the two displayed networks. Within a
+group use its tree, with two labels in a group pair them, and across
+three groups use the table of Theorem~\ref{thm:gap}. Restriction to
+one representative of each group gives the lower bounds.
+Equivalently, take a surjection onto the five labels and the
+restrictions of a tree on the whole set to its fibres. Arbitrary
+group trees can be joined above their roots to give such a tree.
+\end{proof}
+
+\paragraph{Formal scope.}
+The Lean development uses the path and biconnected-set definitions
+above. It proves the finite Vertex Cover equivalence, the profile
+promise, size formula, certificate characterization, run reduction
+and search correctness, and the comparison of the two levels.
+It proves cover extraction, distortion, the mobile and access tests,
+and the transfer of the component inequalities to the approximation
+ratio. Recognition by tree reconstruction, the component algorithm,
+external complexity results and their consequences are proved or
+cited in the manuscript.
+Polynomial implementations and running-time bounds are argued here.
+The complexity of Vertex Cover is invoked from~\cite{karp}.
+The independent executable checks use direct graph constructions,
+switchings and triplet paths.
+
+\begin{thebibliography}{9}
+\bibitem{to}
+T.-H.~To and M.~Habib.
+Level-$k$ phylogenetic networks are constructable from a dense triplet
+set in polynomial time. \emph{CPM 2009}, LNCS 5577, 275--288, 2009.
+\href{https://doi.org/10.1007/978-3-642-02441-2_25}{doi:10.1007/978-3-642-02441-2\_25}.
+\bibitem{hto}
+M.~Habib and T.-H.~To.
+Constructing a minimum phylogenetic network from a dense triplet set.
+\emph{J. Bioinform. Comput. Biol.} 10(5), 1250013, 2012.
+\href{https://doi.org/10.1142/S0219720012500138}{doi:10.1142/S0219720012500138}.
+\bibitem{vk}
+L.~van Iersel and S.~Kelk.
+Constructing the simplest possible phylogenetic network from triplets.
+\emph{Algorithmica} 60, 207--235, 2011.
+\href{https://doi.org/10.1007/s00453-009-9333-0}{doi:10.1007/s00453-009-9333-0}.
+\bibitem{war}
+L.~van Iersel and S.~Kelk.
+When two trees go to war.
+\emph{J. Theor. Biol.} 269(1), 245--255, 2011.
+\href{https://doi.org/10.1016/j.jtbi.2010.10.032}{doi:10.1016/j.jtbi.2010.10.032}.
+\bibitem{full}
+L.~van Iersel, S.~Kelk and M.~Mnich.
+Uniqueness, intractability and exact algorithms:
+reflections on level-$k$ phylogenetic networks.
+\href{https://arxiv.org/abs/0712.2932}{arXiv:0712.2932v3}, 2008.
+\bibitem{karp}
+R.~M.~Karp. Reducibility among combinatorial problems.
+In R.~E.~Miller and J.~W.~Thatcher, editors,
+\emph{Complexity of Computer Computations}, 85--103, 1972.
+\href{https://doi.org/10.1007/978-1-4684-2001-2_9}{doi:10.1007/978-1-4684-2001-2\_9}.
+\bibitem{ak}
+P.~Alimonti and V.~Kann.
+Some APX-completeness results for cubic graphs.
+\emph{Theor. Comput. Sci.} 237, 123--134, 2000.
+\href{https://doi.org/10.1016/S0304-3975(98)00158-3}{doi:10.1016/S0304-3975(98)00158-3}.
+\bibitem{ipz}
+R.~Impagliazzo, R.~Paturi and F.~Zane.
+Which problems have strongly exponential complexity?
+\emph{J. Comput. Syst. Sci.} 63, 512--530, 2001.
+\href{https://doi.org/10.1006/jcss.2001.1774}{doi:10.1006/jcss.2001.1774}.
+\bibitem{chain}
+L.~van Iersel and S.~Linz.
+A quadratic kernel for computing the hybridization number of multiple trees.
+\href{https://arxiv.org/abs/1203.4067}{arXiv:1203.4067}, 2012.
+\end{thebibliography}
+\end{document}

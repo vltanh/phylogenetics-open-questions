@@ -5,7 +5,7 @@ public import HybridConsistency.Histories
 @[expose] public section
 namespace HybridConsistency
 
-theorem exponential_power_bound (k f : ℝ) (hk : 1 ≤ k) (hf : 0 ≤ f) :
+theorem exponential_power_bound (k f : ℝ) (hk : 1 ≤ k) (_hf : 0 ≤ f) :
     k * (Real.exp f - 1) ≤ Real.exp (k * f) - 1 := by
   have hE : 0 ≤ Real.exp f := (Real.exp_pos f).le
   have hsmall := Real.add_one_le_exp (-f)
@@ -57,7 +57,7 @@ theorem tilt_contrast_dominates (k f : ℝ) (hk : 1 ≤ k) (hf : 0 ≤ f) :
   have hid : ((1 - (Real.exp f)⁻¹) * (tiltOdds k f + 3)) * Real.exp f =
       tiltOdds k f * Real.exp f + 3 * (Real.exp f - 1) - tiltOdds k f := by
     field_simp [hE0]
-    <;> ring
+    ring
   rw [hid]
   linarith
 
@@ -86,7 +86,7 @@ theorem tilt_contrast_strict (k f : ℝ) (hk : 1 < k) (hf : 0 < f) :
   have hid : ((1 - (Real.exp f)⁻¹) * (tiltOdds k f + 3)) * Real.exp f =
       tiltOdds k f * Real.exp f + 3 * (Real.exp f - 1) - tiltOdds k f := by
     field_simp [hE0]
-    <;> ring
+    ring
   rw [hid]
   linarith
 
@@ -112,6 +112,5 @@ theorem contrast_from_mass (k f : ℝ) (hk : 0 < k) (hf : 0 ≤ f) :
   simp only [signalMass, totalMass, discordantMass, tiltOdds]
   rw [Real.exp_neg]
   field_simp [hk0, hk2, hE0]
-  <;> ring
 
 end HybridConsistency

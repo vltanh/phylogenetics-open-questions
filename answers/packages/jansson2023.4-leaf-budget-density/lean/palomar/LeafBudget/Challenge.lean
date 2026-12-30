@@ -1,72 +1,11 @@
-import Mathlib
+module
 
+public import LeafBudget.Assembly
+
+@[expose] public section
 namespace LeafBudgetChallenge
 
-structure Triplet where
-  left : ℕ
-  right : ℕ
-  out : ℕ
-  deriving DecidableEq
-
-def Proper (t : Triplet) : Prop :=
-  t.left ≠ t.right ∧ t.left ≠ t.out ∧ t.right ≠ t.out
-
-def support (t : Triplet) : Finset ℕ := {t.left, t.right, t.out}
-
-def Laminar (H : Finset (Finset ℕ)) : Prop :=
-  ∀ A ∈ H, ∀ B ∈ H, A ⊆ B ∨ B ⊆ A ∨ Disjoint A B
-
-def TreeOn (S : Finset ℕ) (H : Finset (Finset ℕ)) : Prop :=
-  S.Nonempty ∧ S ∈ H ∧
-  (∀ x ∈ S, {x} ∈ H) ∧
-  (∀ C ∈ H, C.Nonempty ∧ C ⊆ S) ∧ Laminar H
-
-def Displays (S : Finset ℕ) (H : Finset (Finset ℕ)) (t : Triplet) : Prop :=
-  support t ⊆ S ∧ ∃ C ∈ H, t.left ∈ C ∧ t.right ∈ C ∧ t.out ∉ C
-
-def restrict (H : Finset (Finset ℕ)) (S : Finset ℕ) : Finset (Finset ℕ) :=
-  (H.image (fun C => C ∩ S)).filter Finset.Nonempty
-
-def complete (S : Finset ℕ) (F : Finset (Finset ℕ)) : Finset (Finset ℕ) :=
-  insert S (F ∪ S.image (fun x => {x}))
-
-def suffixes (S : Finset ℕ) : Finset (Finset ℕ) :=
-  S.image (fun j => S.filter (fun x => j ≤ x))
-
-def caterpillar (S : Finset ℕ) : Finset (Finset ℕ) := complete S (suffixes S)
-
-noncomputable def score {ι : Type*} (I : Finset ι) (t : ι → Triplet)
-    (w : ι → ℚ) (S : Finset ℕ) (H : Finset (Finset ℕ)) : ℚ := by
-  classical
-  exact ∑ i ∈ I, if Displays S H (t i) then w i else 0
-
-noncomputable def mass {ι : Type*} (I : Finset ι) (t : ι → Triplet)
-    (w : ι → ℚ) (S : Finset ℕ) : ℚ := by
-  classical
-  exact ∑ i ∈ I, if support (t i) ⊆ S then w i else 0
-
-noncomputable def hyperMass {ι : Type*} (I : Finset ι) (e : ι → Finset ℕ)
-    (w : ι → ℚ) (S : Finset ℕ) : ℚ := by
-  classical
-  exact ∑ i ∈ I, if e i ⊆ S then w i else 0
-
-def Compatible {ι : Type*} (I : Finset ι) (t : ι → Triplet)
-    (U : Finset ℕ) (H : Finset (Finset ℕ)) : Prop :=
-  TreeOn U H ∧ ∀ i ∈ I, Proper (t i) ∧ Displays U H (t i)
-
-def BudgetFeasible (U : Finset ℕ) (k : ℕ) (S : Finset ℕ) : Prop :=
-  S ⊆ U ∧ S.card = k ∧ S.Nonempty
-
-def PairTriplet (p : ℕ × ℕ) : Triplet := ⟨p.1 + 1, p.2 + 1, 0⟩
-
-def lift (V : Finset ℕ) : Finset ℕ := insert 0 (V.image Nat.succ)
-
-def unlift (S : Finset ℕ) : Finset ℕ := (S.erase 0).image Nat.pred
-
-noncomputable def edgeMass (E : Finset (ℕ × ℕ)) (w : (ℕ × ℕ) → ℚ)
-    (V : Finset ℕ) : ℚ := by
-  classical
-  exact ∑ p ∈ E, if p.1 ∈ V ∧ p.2 ∈ V then w p else 0
+open LeafBudget Finset
 
 theorem restriction_tree {U S : Finset ℕ} {H : Finset (Finset ℕ)}
     (hH : TreeOn U H) (hS : S.Nonempty) (hSU : S ⊆ U) :
@@ -112,6 +51,13 @@ theorem compatible_optimizer {ι : Type*} (I : Finset ι)
       score I t w A K ≤ score I t w S (restrict H S) := by
   sorry
 
+theorem weighted_transfer {ι : Type*} (I : Finset ι) (t : ι → Triplet)
+    (w : ι → ℚ) {U S A : Finset ℕ} {H : Finset (Finset ℕ)}
+    (hcompat : Compatible I t U H) (hSU : S ⊆ U)
+    (r : ℚ) (happrox : r * mass I t w A ≤ mass I t w S) :
+    r * mass I t w A ≤ score I t w S (restrict H S) := by
+  sorry
+
 theorem hypergraph_realization {ι : Type*} (I : Finset ι)
     (a b c : ι → ℕ) (U : Finset ℕ) (hU : U.Nonempty)
     (hlabels : ∀ i ∈ I, a i ∈ U ∧ b i ∈ U ∧ c i ∈ U)
@@ -127,6 +73,9 @@ theorem orientation_mass {ι : Type*} (I : Finset ι) (a b c : ι → ℕ)
     (w : ι → ℚ) (S : Finset ℕ) :
     mass I (fun i => ⟨b i, c i, a i⟩) w S =
       hyperMass I (fun i => {a i, b i, c i}) w S := by
+  sorry
+
+theorem support_unique {t u : Triplet} (h : support t ≠ support u) : t ≠ u := by
   sorry
 
 theorem outgroup_tree {U : Finset ℕ} (hU : U.Nonempty) :
@@ -162,5 +111,401 @@ theorem outgroup_positive_threshold (E : Finset (ℕ × ℕ))
       b ≤ score E PairTriplet w S H) ↔
     ∃ V, V ⊆ U ∧ V.card = k ∧ b ≤ edgeMass E w V := by
   sorry
+
+section
+variable {U V S A B C X Y : Labels} {H K G : Family}
+variable {ι : Type*} {I J : Finset ι} {t : ι → Triplet} {w : ι → ℚ}
+variable {n : ℕ} {q : ℚ} {f g : Objective} {L : Table}
+
+theorem fork_tree (h : TreeOn A H) (k : TreeOn B K) (d : Disjoint A B) :
+    TreeOn (A ∪ B) (fork A B H K) := by
+  sorry
+
+end
+
+section
+variable {U V S A B C X Y : Labels} {H K G : Family}
+variable {ι : Type*} {I J : Finset ι} {t : ι → Triplet} {w : ι → ℚ}
+variable {n : ℕ} {q : ℚ} {f g : Objective} {L : Table}
+
+theorem fork_display (h : TreeOn A H) (k : TreeOn B K) (d : Disjoint A B)
+    (u : Triplet) :
+    Displays (A ∪ B) (fork A B H K) u ↔
+      Displays A H u ∨ Displays B K u ∨ Cross A B u := by
+  sorry
+
+end
+
+section
+variable {U V S A B C X Y : Labels} {H K G : Family}
+variable {ι : Type*} {I J : Finset ι} {t : ι → Triplet} {w : ι → ℚ}
+variable {n : ℕ} {q : ℚ} {f g : Objective} {L : Table}
+
+theorem fork_score (I : Finset ι) (t : ι → Triplet) (w : ι → ℚ)
+    (h : TreeOn A H) (k : TreeOn B K) (d : Disjoint A B) :
+    score I t w (A ∪ B) (fork A B H K) =
+      score I t w A H + score I t w B K + cutWeight I t w A B := by
+  sorry
+
+end
+
+section
+variable {U V S A B C X Y : Labels} {H K G : Family}
+variable {ι : Type*} {I J : Finset ι} {t : ι → Triplet} {w : ι → ℚ}
+variable {n : ℕ} {q : ℚ} {f g : Objective} {L : Table}
+
+theorem refine_root (h : TreeOn S H) (hs : 2 ≤ S.card) :
+    ∃ A B, A.Nonempty ∧ B.Nonempty ∧ Disjoint A B ∧ A ∪ B = S ∧
+      H ⊆ fork A B (restrict H A) (restrict H B) := by
+  sorry
+
+end
+
+section
+variable {U V S A B C X Y : Labels} {H K G : Family}
+variable {ι : Type*} {I J : Finset ι} {t : ι → Triplet} {w : ι → ℚ}
+variable {n : ℕ} {q : ℚ} {f g : Objective} {L : Table}
+
+theorem score_mono (I : Finset ι) (t : ι → Triplet)
+    (hw : ∀ i ∈ I, 0 ≤ w i) (S : Labels) (e : H ⊆ K) :
+    score I t w S H ≤ score I t w S K := by
+  sorry
+
+end
+
+section
+variable {U V S A B C X Y : Labels} {H K G : Family}
+variable {ι : Type*} {I J : Finset ι} {t : ι → Triplet} {w : ι → ℚ}
+variable {n : ℕ} {q : ℚ} {f g : Objective} {L : Table}
+
+theorem binary_step (hs : 2 ≤ S.card) (hw : ∀ i ∈ I, 0 ≤ w i) :
+    reachable I t w S q ↔ ∃ A B l r,
+      A.Nonempty ∧ B.Nonempty ∧ Disjoint A B ∧ A ∪ B = S ∧
+      reachable I t w A l ∧ reachable I t w B r ∧ q ≤ l + r + cutWeight I t w A B := by
+  sorry
+
+end
+
+section
+variable {U V S A B C X Y : Labels} {H K G : Family}
+variable {ι : Type*} {I J : Finset ι} {t : ι → Triplet} {w : ι → ℚ}
+variable {n : ℕ} {q : ℚ} {f g : Objective} {L : Table}
+
+theorem binary_leaf (I : Finset ι) (t : ι → Triplet) (w : ι → ℚ)
+    (x : ℕ) (q : ℚ) : reachable I t w {x} q ↔ q ≤ 0 := by
+  sorry
+
+end
+
+section
+variable {U V S A B C X Y : Labels} {H K G : Family}
+variable {ι : Type*} {I J : Finset ι} {t : ι → Triplet} {w : ι → ℚ}
+variable {n : ℕ} {q : ℚ} {f g : Objective} {L : Table}
+
+theorem first_sum (I : Finset ι) (t : ι → Triplet) (w : ι → ℚ) (S : Labels) :
+    ∑ x ∈ S, firstWeight I t w S x = mass I t w S := by
+  sorry
+
+end
+
+section
+variable {U V S A B C X Y : Labels} {H K G : Family}
+variable {ι : Type*} {I J : Finset ι} {t : ι → Triplet} {w : ι → ℚ}
+variable {n : ℕ} {q : ℚ} {f g : Objective} {L : Table}
+
+theorem lost_sum (w : ι → ℚ) (S : Labels) (p : ∀ i ∈ I, Proper (t i)) :
+    (∑ x ∈ S, (mass I t w S - mass I t w (S.erase x))) = 3 * mass I t w S := by
+  sorry
+
+end
+
+section
+variable {U V S A B C X Y : Labels} {H K G : Family}
+variable {ι : Type*} {I J : Finset ι} {t : ι → Triplet} {w : ι → ℚ}
+variable {n : ℕ} {q : ℚ} {f g : Objective} {L : Table}
+
+theorem good_first (w : ι → ℚ) (p : ∀ i ∈ I, Proper (t i)) (s : S.Nonempty) :
+    ∃ x ∈ S, 0 ≤ credit I t w S x := by
+  sorry
+
+end
+
+section
+variable {U V S A B C X Y : Labels} {H K G : Family}
+variable {ι : Type*} {I J : Finset ι} {t : ι → Triplet} {w : ι → ℚ}
+variable {n : ℕ} {q : ℚ} {f g : Objective} {L : Table}
+
+theorem peeled_weight (hw : ∀ i ∈ I, 0 ≤ w i) (p : ∀ i ∈ I, Proper (t i))
+    {x : ℕ} (hx : x ∈ S) :
+    firstWeight I t w S x ≤ cutWeight I t w {x} (S.erase x) := by
+  sorry
+
+end
+
+section
+variable {U V S A B C X Y : Labels} {H K G : Family}
+variable {ι : Type*} {I J : Finset ι} {t : ι → Triplet} {w : ι → ℚ}
+variable {n : ℕ} {q : ℚ} {f g : Objective} {L : Table}
+
+theorem one_third (hw : ∀ i ∈ I, 0 ≤ w i) (p : ∀ i ∈ I, Proper (t i))
+    (s : S.Nonempty) :
+    ∃ H, Comb S H ∧ TreeOn S H ∧ mass I t w S ≤ 3 * score I t w S H := by
+  sorry
+
+end
+
+section
+variable {U V S A B C X Y : Labels} {H K G : Family}
+variable {ι : Type*} {I J : Finset ι} {t : ι → Triplet} {w : ι → ℚ}
+variable {n : ℕ} {q : ℚ} {f g : Objective} {L : Table}
+
+theorem approximate {r : ℚ} (hr : 0 ≤ r) (hw : ∀ i ∈ I, 0 ≤ w i)
+    (p : ∀ i ∈ I, Proper (t i)) {k : ℕ} (s : BudgetFeasible U k S)
+    (density : ∀ A, BudgetFeasible U k A → r * mass I t w A ≤ mass I t w S) :
+    ∃ H, Comb S H ∧ TreeOn S H ∧
+      ∀ A K, BudgetFeasible U k A → TreeOn A K →
+        r * score I t w A K ≤ 3 * score I t w S H := by
+  sorry
+
+end
+
+section
+variable {U V S A B C X Y : Labels} {H K G : Family}
+variable {ι : Type*} {I J : Finset ι} {t : ι → Triplet} {w : ι → ℚ}
+variable {n : ℕ} {q : ℚ} {f g : Objective} {L : Table}
+
+theorem full_pad (h : TreeOn S H) : Full S (insert ∅ H) := by
+  sorry
+
+end
+
+section
+variable {U V S A B C X Y : Labels} {H K G : Family}
+variable {ι : Type*} {I J : Finset ι} {t : ι → Triplet} {w : ι → ℚ}
+variable {n : ℕ} {q : ℚ} {f g : Objective} {L : Table}
+
+theorem full_strip (h : Full S H) (hs : S.Nonempty) : TreeOn S (H.erase ∅) := by
+  sorry
+
+end
+
+section
+variable {U V S A B C X Y : Labels} {H K G : Family}
+variable {ι : Type*} {I J : Finset ι} {t : ι → Triplet} {w : ι → ℚ}
+variable {n : ℕ} {q : ℚ} {f g : Objective} {L : Table}
+
+theorem full_trace (h : Full S H) (a : A ⊆ S) : Full A (trace H A) := by
+  sorry
+
+end
+
+section
+variable {U V S A B C X Y : Labels} {H K G : Family}
+variable {ι : Type*} {I J : Finset ι} {t : ι → Triplet} {w : ι → ℚ}
+variable {n : ℕ} {q : ℚ} {f g : Objective} {L : Table}
+
+theorem trace_twice (H : Family) (a : A ⊆ S) : trace (trace H S) A = trace H A := by
+  sorry
+
+end
+
+section
+variable {U V S A B C X Y : Labels} {H K G : Family}
+variable {ι : Type*} {I J : Finset ι} {t : ι → Triplet} {w : ι → ℚ}
+variable {n : ℕ} {q : ℚ} {f g : Objective} {L : Table}
+
+theorem extrema (h : Full S H) (ht : X ∈ trace H C) (hx : X.Nonempty) :
+    (∃ A ∈ H, A ∩ C = X ∧ Highest H C A) ∧
+      (∃ A ∈ H, A ∩ C = X ∧ Lowest H C A) := by
+  sorry
+
+end
+
+section
+variable {U V S A B C X Y : Labels} {H K G : Family}
+variable {ι : Type*} {I J : Finset ι} {t : ι → Triplet} {w : ι → ℚ}
+variable {n : ℕ} {q : ℚ} {f g : Objective} {L : Table}
+
+theorem splice_laminar (h : Full U H) (k : Full V K) : Laminar (splice H K (U ∩ V)) := by
+  sorry
+
+end
+
+section
+variable {U V S A B C X Y : Labels} {H K G : Family}
+variable {ι : Type*} {I J : Finset ι} {t : ι → Triplet} {w : ι → ℚ}
+variable {n : ℕ} {q : ℚ} {f g : Objective} {L : Table}
+
+theorem amalgamate (h : Full U H) (k : Full V K)
+    (e : trace H (U ∩ V) = trace K (U ∩ V)) :
+    ∃ F, Full (U ∪ V) F ∧ trace F U = H ∧ trace F V = K := by
+  sorry
+
+end
+
+section
+variable {U V S A B C X Y : Labels} {H K G : Family}
+variable {ι : Type*} {I J : Finset ι} {t : ι → Triplet} {w : ι → ℚ}
+variable {n : ℕ} {q : ℚ} {f g : Objective} {L : Table}
+
+theorem bag_value :
+    Row U U f A G n q ↔ A ⊆ U ∧ Full A G ∧ A.card = n ∧ q ≤ f A G := by
+  sorry
+
+end
+
+section
+variable {U V S A B C X Y : Labels} {H K G : Family}
+variable {ι : Type*} {I J : Finset ι} {t : ι → Triplet} {w : ι → ℚ}
+variable {n : ℕ} {q : ℚ} {f g : Objective} {L : Table}
+
+theorem forget (a : C ⊆ B) :
+    Row U C f A G n q ↔
+      ∃ D K, Row U B f D K n q ∧ D ∩ C = A ∧ trace K A = G := by
+  sorry
+
+end
+
+section
+variable {U V S A B C X Y : Labels} {H K G : Family}
+variable {ι : Type*} {I J : Finset ι} {t : ι → Triplet} {w : ι → ℚ}
+variable {n : ℕ} {q : ℚ} {f g : Objective} {L : Table}
+
+theorem join_iff (d : U ∩ V ⊆ B) (b : B ⊆ V) :
+    Row (U ∪ V) B (combine U V f g) A G n q ↔
+      ∃ i j l r, n + (A ∩ (U ∩ V)).card = i + j ∧ q ≤ l + r ∧
+        Row U (U ∩ V) f (A ∩ (U ∩ V)) (trace G (A ∩ (U ∩ V))) i l ∧
+        Row V B g A G j r := by
+  sorry
+
+end
+
+section
+variable {U V S A B C X Y : Labels} {H K G : Family}
+variable {ι : Type*} {I J : Finset ι} {t : ι → Triplet} {w : ι → ℚ}
+variable {n : ℕ} {q : ℚ} {f g : Objective} {L : Table}
+
+theorem trace_display (a : A ⊆ S) (u : Triplet) :
+    Displays A (trace H A) u ↔ support u ⊆ A ∧ Displays S H u := by
+  sorry
+
+end
+
+section
+variable {U V S A B C X Y : Labels} {H K G : Family}
+variable {ι : Type*} {I J : Finset ι} {t : ι → Triplet} {w : ι → ℚ}
+variable {n : ℕ} {q : ℚ} {f g : Objective} {L : Table}
+
+theorem local_score (hi : supported I t U) :
+    score I t w (S ∩ U) (trace H (S ∩ U)) = score I t w S H := by
+  sorry
+
+end
+
+section
+variable {U V S A B C X Y : Labels} {H K G : Family}
+variable {ι : Type*} [DecidableEq ι] {I J : Finset ι} {t : ι → Triplet} {w : ι → ℚ}
+variable {n : ℕ} {q : ℚ} {f g : Objective} {L : Table}
+
+theorem score_union (hi : supported I t U) (hj : supported J t V) (d : Disjoint I J) :
+    score (I ∪ J) t w = combine U V (score I t w) (score J t w) := by
+  sorry
+
+end
+
+section
+variable {U V S A B C X Y : Labels} {H K G : Family}
+variable {ι : Type*} {I J : Finset ι} {t : ι → Triplet} {w : ι → ℚ}
+variable {n : ℕ} {q : ℚ} {f g : Objective} {L : Table}
+
+theorem erase_nil (I : Finset ι) (t : ι → Triplet) (w : ι → ℚ) (S : Labels)
+    (H : Family) : score I t w S (H.erase ∅) = score I t w S H := by
+  sorry
+
+end
+
+section
+variable {U V S A B C X Y : Labels} {H K G : Family}
+variable {ι : Type*} [DecidableEq ι] {I J : Finset ι} {t : ι → Triplet} {w : ι → ℚ}
+variable {n : ℕ} {q : ℚ} {f g : Objective} {L : Table}
+
+theorem tables (hp : Plan t w U B I L) :
+    B ⊆ U ∧ supported I t U ∧ L = Row U B (score I t w) := by
+  sorry
+
+end
+
+section
+variable {U V S A B C X Y : Labels} {H K G : Family}
+variable {ι : Type*} [DecidableEq ι] {I J : Finset ι} {t : ι → Triplet} {w : ι → ℚ}
+variable {n : ℕ} {q : ℚ} {f g : Objective} {L : Table}
+
+theorem budget_threshold (hp : Plan t w U B I L) (n : ℕ) (hn : 0 < n) (q : ℚ) :
+    (∃ A G, L A G n q) ↔
+      ∃ S H, BudgetFeasible U n S ∧ TreeOn S H ∧ q ≤ score I t w S H := by
+  sorry
+
+end
+
+section
+variable {U V S A B C X Y : Labels} {H K G : Family}
+variable {ι : Type*} [DecidableEq ι] {I J : Finset ι} {t : ι → Triplet} {w : ι → ℚ}
+variable {n : ℕ} {q : ℚ} {f g : Objective} {L : Table}
+
+theorem budget_max (hp : Plan t w U B I L) (n : ℕ) (hn : 0 < n) (hu : n ≤ U.card) :
+    ∃ S H, BudgetFeasible U n S ∧ TreeOn S H ∧
+      (∃ A G, L A G n (score I t w S H)) ∧
+      (∀ A G q, L A G n q → q ≤ score I t w S H) ∧
+      ∀ D K, BudgetFeasible U n D → TreeOn D K → score I t w D K ≤ score I t w S H := by
+  sorry
+
+end
+
+section
+variable {U V S A B C X Y : Labels} {H K G : Family}
+variable {ι : Type*} {I J : Finset ι} {t : ι → Triplet} {w : ι → ℚ}
+variable {n : ℕ} {q : ℚ} {f g : Objective} {L : Table}
+
+theorem same_support (ht : TreeOn S H) {u v : Triplet}
+    (hu : Proper u) (hv : Proper v) (au : u.left < u.right) (av : v.left < v.right)
+    (h : Displays S H u) (k : Displays S H v) (e : support u = support v) : u = v := by
+  sorry
+
+end
+
+section
+variable {U V S A B C X Y : Labels} {H K G : Family}
+variable {ι : Type*} {I J : Finset ι} {t : ι → Triplet} {w : ι → ℚ}
+variable {n : ℕ} {q : ℚ} {f g : Objective} {L : Table}
+
+theorem representatives (ht : TreeOn S H)
+    (hw : ∀ i ∈ I, 0 ≤ w i) (pr : ∀ i ∈ I, Proper (t i))
+    (order : ∀ i ∈ I, (t i).left < (t i).right)
+    (unique : Set.InjOn t (I : Set ι)) (sub : J ⊆ I)
+    (r : ι → ι) (rep : ∀ i ∈ I,
+      r i ∈ J ∧ support (t (r i)) = support (t i) ∧ w i ≤ w (r i)) :
+    score I t w S H ≤ mass J t w S := by
+  sorry
+
+end
+
+section
+variable {U V S A B C X Y : Labels} {H K G : Family}
+variable {ι : Type*} {I J : Finset ι} {t : ι → Triplet} {w : ι → ℚ}
+variable {n : ℕ} {q : ℚ} {f g : Objective} {L : Table}
+
+theorem orient_approx (hw : ∀ i ∈ I, 0 ≤ w i) (p : ∀ i ∈ I, Proper (t i))
+    (order : ∀ i ∈ I, (t i).left < (t i).right)
+    (unique : Set.InjOn t (I : Set ι)) (sub : J ⊆ I)
+    (r : ι → ι) (rep : ∀ i ∈ I,
+      r i ∈ J ∧ support (t (r i)) = support (t i) ∧ w i ≤ w (r i))
+    {k : ℕ} (s : BudgetFeasible U k S) {z : ℚ} (hz : 0 ≤ z)
+    (density : ∀ A, BudgetFeasible U k A → z * mass J t w A ≤ mass J t w S) :
+    ∃ H, Comb S H ∧ TreeOn S H ∧
+      ∀ A K, BudgetFeasible U k A → TreeOn A K →
+        z * score I t w A K ≤ 3 * score I t w S H := by
+  sorry
+
+end
 
 end LeafBudgetChallenge

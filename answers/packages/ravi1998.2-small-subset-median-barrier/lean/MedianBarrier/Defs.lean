@@ -1,11 +1,23 @@
-import Mathlib
+module
 
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Data.Finset.Powerset
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.ByContra
+public import Mathlib.Tactic.Push
+
+@[expose] public section
 namespace MedianBarrier
 
 open Finset
 open scoped BigOperators
-
-/- Canonical definitions only. The independent Challenge imports this module. -/
 
 abbrev Column (α : Type*) := Option α × Option α
 
@@ -25,8 +37,6 @@ def alignmentCost {α : Type*} (d : α → α → ℕ) (g : ℕ)
 def deleteColumns {α : Type*} (w : List α) : List (Column α) :=
   w.map (fun x => (some x, none))
 
-/- Dynamic programming with a one-letter second row. Its equivalence to the
-   minimum over ordinary alignment columns is proved in Alignment.lean. -/
 def editTo {α : Type*} (d : α → α → ℕ) (g : ℕ) : List α → α → ℕ
   | [], _ => g
   | x :: w, y => min (d x y + g * w.length) (g + editTo d g w y)
@@ -70,7 +80,6 @@ def subsetCost {n p : ℕ} (M : ℕ) (A : Finset (Fin n))
 def IsMedian {n p : ℕ} (M : ℕ) (A : Finset (Fin n))
     (w : List (Letter n p)) : Prop := ∀ z : List (Letter n p), subsetCost M A w ≤ subsetCost M A z
 
-/- The maximal pool: every tied median, not one selected representative. -/
 def IsCandidate {n p : ℕ} (M : ℕ) (w : List (Letter n p)) : Prop :=
   ∃ A : Finset (Fin n), A.Nonempty ∧ A.card ≤ p ∧ IsMedian M A w
 

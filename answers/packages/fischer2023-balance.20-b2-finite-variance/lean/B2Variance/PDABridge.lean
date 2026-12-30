@@ -1,4 +1,8 @@
-import B2Variance.Uniform
+module
+
+public import B2Variance.Uniform
+
+@[expose] public section
 
 namespace B2Variance
 

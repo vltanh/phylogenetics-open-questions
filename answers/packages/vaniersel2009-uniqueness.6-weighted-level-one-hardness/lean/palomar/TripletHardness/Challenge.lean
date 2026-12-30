@@ -1,4 +1,8 @@
-import TripletHardness.UnweightedDefs
+module
+
+public import TripletHardness.UnweightedDefs
+
+@[expose] public section
 
 /-! Palomar target signatures over the shared definitions. -/
 
@@ -117,6 +121,40 @@ theorem bounded_occurrences {n m : ℕ} {A : Arcs n m} (hA : NoLoops A)
 /-- Theorem 4.3: constructive 17/18 family guarantee. -/
 theorem reduction_family_approximation {n m : ℕ} {A : Arcs n m} (hA : NoLoops A) :
     ∃ r : Fin n → ℕ, (17 / 18 : ℚ) * (8 * (m : ℚ) + sourceOpt A) ≤
+      inputScore A (canonicalCode r) := by
+  sorry
+
+theorem recover_private {n m : ℕ} (A : Arcs n m) (p q : Leaf n m) :
+    (({.a, p}, q) ∈ inputTriplets A ∧ q ≠ .c) ↔
+    ∃ e : Fin m, p = .b e ∧ q = .z e := by
+  sorry
+
+theorem recover_arc {n m : ℕ} (A : Arcs n m) (e : Fin m) (p q : Leaf n m) :
+    (({.z e, p}, q) ∈ inputTriplets A ∧ p ≠ .a ∧ p ≠ .c ∧ p ≠ .b e) ↔
+    p = .var (A.head e) ∧ q = .var (A.tail e) := by
+  sorry
+
+theorem oriented_transfer {n m : ℕ} {A : Arcs n m} (hA : NoLoops A)
+    (r₀ : Fin n → ℕ) (h₀ : 2 * (m : ℚ) ≤ 3 * sourceScore A r₀)
+    (N : GallCode (Leaf n m)) (ε : ℚ) (hε : 0 ≤ ε)
+    (hN : (1 - ε) * (8 * (m : ℚ) + sourceOpt A) ≤ inputScore A N) :
+    (26 / 27 : ℚ) * (8 * (m : ℚ) + sourceOpt A) ≤ inputScore A (canonicalCode r₀) ∧
+    ∃ r : Fin n → ℕ, Function.Injective r ∧
+      (1 - 13 * ε) * sourceOpt A ≤ sourceScore A r := by
+  sorry
+
+theorem better_order {n m : ℕ} {A : Arcs n m} (hA : NoLoops A)
+    (r₀ : Fin n → ℕ) (hi : Function.Injective r₀)
+    (h₀ : 2 * (m : ℚ) ≤ 3 * sourceScore A r₀)
+    (N : GallCode (Leaf n m)) (ε : ℚ) (hε : 0 ≤ ε)
+    (hN : (1 - ε) * (8 * (m : ℚ) + sourceOpt A) ≤ inputScore A N) :
+    ∃ r : Fin n → ℕ, Function.Injective r ∧
+      (1 - ε) * sourceOpt A ≤ (1 + 12 * ε) * sourceScore A r := by
+  sorry
+
+theorem degree_approximation {n m : ℕ} {A : Arcs n m} (hA : NoLoops A)
+    (r : Fin n → ℕ) (h : 11 * sourceOpt A ≤ 12 * sourceScore A r) :
+    (107 / 108 : ℚ) * (8 * (m : ℚ) + sourceOpt A) ≤
       inputScore A (canonicalCode r) := by
   sorry
 

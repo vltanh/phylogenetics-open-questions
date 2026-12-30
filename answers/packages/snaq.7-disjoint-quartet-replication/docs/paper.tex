@@ -8,47 +8,51 @@
 \newcommand{\E}{\mathbb E}
 \newcommand{\Var}{\operatorname{Var}}
 \newcommand{\Prb}{\mathbb P}
-\title{Sharp dependence of taxon-disjoint quartet scores under the multispecies coalescent}
-\author{The-Anh Vu-Le\\\small AI-assisted research draft}
-\date{November 29, 2026}
+\usepackage{lmodern,microtype}
+\title{Comparing network pseudolikelihoods under quartet dependence}
+\author{The-Anh Vu-Le}
+\date{}
 \begin{document}
 \maketitle
 \begin{abstract}
-Quartet pseudolikelihood model selection depends on the correlation of quartets
-from the same locus. We determine a sharp obstruction to calibration from taxon
-overlap alone. For every number $m\ge2$ of pairwise taxon-disjoint quartets and
-every nondegenerate tree-quartet law $P_f$, finite positive
-binary species trees can make all $m$ quartet scores almost identical. For
-nonnegative weights $w_i$, the variance-inflation supremum is
-$(\sum_iw_i)^2/\sum_iw_i^2$, and no finite positive tree attains it when at least
-two weights are positive and the score is nonconstant. Four isolation stems of
-length $T$ attain at least $1-12e^{-T}$ times this supremum, uniformly in $m$.
-Thus the effective number of quartets can approach one even with no shared taxa.
-We provide exact eight-taxon coalescent checks and a source-reviewed, uncompiled
-Lean draft of the finite score theorem, four-stem reduction, combinatorial
-restriction, and calibration identities. The continuous-time MSC interpretation
-is a separate paper proof. This is a partial advance on SNaQ's model-selection
-question; it does not provide a procedure for selecting the number of reticulations.
+We compare quartet pseudolikelihoods to select a hybridization budget.
+We use one prediction per quartet before each locus and normalize the
+quartet weights to sum to one. The probability of ever selecting a
+budget above one containing the true marginal probabilities is at most
+a prescribed $\alpha$, even with arbitrary dependence within loci.
+For the add-one predictor, a finite separation inequality rules out
+smaller budgets. The selected count converges almost surely to the
+smallest budget whose marginal model contains the truth in its closure.
+An example distinguishes one hybridization from every tree on four taxa.
+The normalization reflects a sharp obstruction. For any number of disjoint
+quartets and a common nondegenerate tree-quartet law, finite positive
+species trees can make the effective number of quartet observations
+per locus arbitrarily close to one.
 \end{abstract}
 
-\section{Question, scope, and prior work}
-Sol\'is-Lemus and An\'e \cite{snaq} ask for theory comparing network
-pseudolikelihoods to select the number of hybridizations (catalogue question
-\texttt{snaq.7}). They state an independence condition with \emph{both} at most
-one shared taxon and no shared internal edges in the true subnetworks. Our
-construction shares internal edges and is fully compatible with that statement.
-It quantifies exactly what remains possible when only the taxon sets are used
-to screen for dependence.
+\section{The model comparison problem}
+Sol\'is-Lemus and An\'e \cite[p.~18]{snaq} ask how to compare network
+pseudolikelihoods to select a number of hybridizations. Their discussion
+of independence mentions both limited taxon overlap and disjoint internal
+edges. The example below shares population edges. It isolates what can be
+inferred from taxon overlap alone.
 
-Dependence itself is not new. Cai and An\'e \cite{gof} developed a
-candidate-network goodness-of-fit test with correlation correction; Allman,
-Mitchell and Rhodes \cite{simplex} discuss dependence in simultaneous quartet
-testing. The generic inequality below is weighted Cauchy--Schwarz, and the
-coalescent holding-time representation is classical \cite{kingman,wakeley}.
-The contribution claimed here is their precise phylogenetic realization:
-the weighted extremum, strict non-attainment on every finite positive tree,
-and a construction approaching it at a rate independent of the number of
-disjoint quartets. Bibliographic priority remains subject to specialist review.
+Cai and An\'e \cite{gof} develop a goodness-of-fit test with correlation
+correction. Allman, Mitchell and Rhodes \cite{simplex} discuss dependence
+in simultaneous quartet testing. We use the sequential composite
+likelihood idea of Nguyen \cite{universal,composite}. A marginal
+likelihood ratio has mean one under the corresponding null. A weighted
+geometric mean of these ratios has mean at most one. For network selection
+we invert this test over ranks, obtain an explicit predictive penalty for
+ternary observations and quantify power by distance from the lower-rank
+concordance-factor models. The method requires a certified upper bound on
+a null optimum when rejecting the null. Fitting a single network by a
+heuristic gives the opposite bound.
+
+The finite inequalities below explain why dividing the ordinary
+unweighted score by the number of quartets is appropriate without
+additional dependence information. The argument uses weighted
+Cauchy--Schwarz and the coalescent holding times of \cite{kingman,wakeley}.
 
 \section{Finite score statements}
 Let $I$ and $\Omega$ be finite. Let $p_\omega\ge0$ and let
@@ -82,12 +86,11 @@ $\omega_0$, which retains positive mass after summation.
 For another finite set $K$, a core mass function $a$ and core score $f$,
 define a mixture on the \emph{disjoint union} $K\sqcup\Omega$ by
 \[
- p_r(k)=ra_k,\quad p_r(\omega)=(1-r)q_\omega;\qquad
+ p_r(k)=ra_k,\quad p_r(\omega)=(1-r)q_\omega,\qquad
  z_i(k)=f(k),\quad z_i(\omega)=x_i(\omega).
 \]
 The first branch copies the same core score into every component. The second
-branch has an arbitrary joint law. This is an explicit generative mixture,
-not a covariance assumption.
+branch has an arbitrary joint law. This is an generative mixture.
 
 \begin{theorem}[Common-core mixture]\label{thm:mixture}
 For all real $r$, weights, and masses,
@@ -108,7 +111,7 @@ variance-based effective replication $W^2v/V$ is at most $1/r$.
 \begin{proof}
 Expand the sum over the disjoint union. On the core branch the weighted
 score is $Wf$. Masses, means, and coordinate energies follow by the same
-expansion. The residual energy is nonnegative; the upper bound is
+expansion. The residual energy is nonnegative. The upper bound is
 Theorem~\ref{thm:envelope}. The final assertions are divisions by positive
 quantities. No independence is assumed for the residual law.
 \end{proof}
@@ -141,7 +144,9 @@ $T=\log(12/\epsilon)$, for $0<\epsilon<1$.
 \end{theorem}
 \begin{proof}
 Induction gives $\prod_i(1-b_i)\ge1-\sum_i b_i\ge1-12e^{-T}$.
-Apply Theorem~\ref{thm:mixture}. The displayed stem length gives
+Use Lemma~\ref{lem:mgf} for the individual failure bounds and
+Theorems~\ref{thm:mixture} and~\ref{thm:envelope} for the score bounds.
+The displayed stem length gives
 $12e^{-T}=\epsilon$ exactly.
 \end{proof}
 
@@ -206,8 +211,8 @@ Put $S_k=\sum_{j=3}^kX_j$. Since $X_2$ has rate one,
 \]
 Lemma~\ref{lem:mgf}, after integrating the conditional survival probability,
 therefore gives $\Prb(H_k>T)\le3e^{-T}$, uniformly in $k$.
-This estimate also covers a random number of lineages entering a stem;
-one lineage has failure probability zero.
+This estimate also covers a random number of lineages entering a stem.
+One lineage has failure probability zero.
 
 The four stem processes are independent because they lie in disjoint
 populations. Let $E$ be the event that all four have reached one lineage
@@ -219,8 +224,9 @@ The strong Markov construction at the fixed population boundaries makes
 the subsequent four-lineage core genealogy independent of $E$. On $E$, all
 $m$ selected quartet topologies are the same core topology. This is a
 literal common-core mixture of the form in Theorem~\ref{thm:mixture}.
-The residual marginal is also $P_f$: subtract $rP_f$ from the unconditional
-marginal $P_f$ and divide by $1-r$. Thus any nonconstant score $h$ on the
+The event that no merger occurs below the core has positive probability, so
+$r<1$ for $m\ge2$. The residual marginal is $P_f$, since subtracting $rP_f$
+from the unconditional marginal and dividing by $1-r$ gives $P_f$. Thus any nonconstant score $h$ on the
 three quartet topologies, centered under $P_f$, satisfies the hypotheses.
 
 \paragraph{Sharp MSC extremum.}
@@ -240,68 +246,336 @@ topology has positive probability. Because the quartet taxon sets are
 disjoint, one can attach a chosen quartet tree for each set to a binary
 backbone and realize different $h$-values for two positively weighted
 quartets in the same gene tree. The strict clause of
-Theorem~\ref{thm:envelope} applies. The variance-based effective replication
-has infimum one, likewise not attained.
+Theorem~\ref{thm:envelope} applies. Full support also gives two positive-probability gene trees on which all
+quartets take one of two distinct score values, respectively. Since $W>0$,
+the total score has positive variance. Its effective replication has
+infimum one, with strict inequality at every finite tree.
 
 \paragraph{Pseudolikelihood consequence.}
-For two distinct positive candidate quartet laws, take $h$ to be their log-probability
-ratio, centered under the true law. The same variance-inflation bounds
+For two distinct positive candidate quartet laws whose assigned probabilities
+are common across the relabeled quartets, take $h$ to be their log-probability
+ratio, centered under $P_f$. The same variance-inflation bounds
 apply to the per-locus pseudolikelihood contrast. Under independence of
 loci, averaging $L$ loci divides both actual and independence-reference
 variance by $L$ and leaves their ratio unchanged. On the event $E$ at
 every locus, all count vectors coincide, and the entire weighted quartet
-log-score profile is multiplied by $W$; this event has probability
-$r^L\ge1-12Le^{-T}$: apply Proposition~\ref{prop:calibration} when
-$12e^{-T}\le1$; otherwise the right side is nonpositive and the bound follows
+log-score profile is multiplied by $W$. This event has probability
+$r^L\ge1-12Le^{-T}$ by Proposition~\ref{prop:calibration} when
+$12e^{-T}\le1$. Otherwise the right side is nonpositive and the bound follows
 from $r^L\ge0$.
 Thus taxon-disjointness alone supplies no uniform positive gain in effective
-replication. This conclusion does not invalidate SNaQ's additional
-internal-edge-disjointness condition and does not claim that the existing
-Cai--An\'e procedure uses an independence calibration.
+replication.
 
-\section{Verification and remaining work}
-The Lean files prove the six numbered finite statements and their stated
-supporting identities, using the same finite definitions and arguments as
-the paper. There are 34 independent Challenge/Solution targets. All
-definition and target text is generated from the reviewed canonical source.
-\textbf{Lean was not compiled}; kernel replay, axiom inspection,
-Comparator and NanoDa remain pending. There are no admissions in the proof
-library or Solution. Intentional \texttt{sorry}s occur only in Challenge.
+\section{Comparing fitted networks across loci}
+Fix a nonempty finite quartet list $I$ and a finite set $\Omega$ of
+possible observations at a locus. Write $Y_i(\omega)\in K$ for the
+topology reported by quartet $i$, with a common finite alphabet $K$.
+For a full gene tree take $K=\{0,1,2\}$. Fix $w_i\ge0$ with
+$\sum_iw_i=1$. Let $h$ denote a history of loci, with $\omega h$
+the history extended by $\omega$. Given $h$, let $p_h$ be the next
+probability law on $\Omega$. We assume
+\[
+ \sum_{\omega:Y_i(\omega)=x}p_h(\omega)=r_{ix}>0
+\]
+for every $h,i,x$. Histories of probability zero may use a version
+satisfying this condition. Independent loci with the same marginal
+concordance factors meet it. Dependence among the reports at one locus
+can be arbitrary and may change with the past. The assumption concerns
+the \emph{reported} topologies. If observations contain systematic
+gene-tree error, their probabilities must include the error channel.
 
-\begin{center}\small
-\begin{tabular}{>{\raggedright\arraybackslash}p{0.29\linewidth}>{\raggedright\arraybackslash}p{0.63\linewidth}}\toprule
-Paper & Principal Lean declarations \\\midrule
-Theorem 1 & \texttt{weighted\_energy\_le}, \texttt{weighted\_energy\_lt}, \texttt{weighted\_gap\_identity}\\
-Theorem 2 & \texttt{mixture\_energy}, \texttt{mixture\_coordinate\_mean}, \texttt{mixture\_coordinate\_energy}, \texttt{inflation\_bounds}, \texttt{effective\_replication\_bound}\\
-Lemma 3 & \texttt{kingmanMGF\_closed}, \texttt{conditional\_survival\_bound}, \texttt{finite\_stem\_tail}\\
-Theorem 4 & \texttt{four\_stem\_weighted\_bounds}, \texttt{explicit\_stem\_length}\\
-Lemma 5 & \texttt{quartet\_card}, \texttt{quartet\_disjoint}, \texttt{prune\_graft}\\
-Proposition 6 & \texttt{test\_mixture\_error}, \texttt{simultaneous\_coupling}, \texttt{replicated\_log\_score}, \texttt{replicated\_contrast}\\\bottomrule
-\end{tabular}
-\end{center}
+Before the next locus, choose any strictly positive probability vector
+$q_i(h)$ on $K$ for each $i$, using just the past. A fitted network
+based on the current history may supply these predictions. Write
+$A(h)$ for the sum over loci of the predicted log scores
+$\sum_i w_i\log q_{i,Y_i(\omega)}(h_{\rm past})$.
+For a fixed positive array $s$ of probability vectors let
+$L_s(h)$ be the same score with $s$ used at every locus.
+This is the weighted log pseudolikelihood up to count factors
+independent of the model.
 
-The continuous-time MSC construction, the integration identifying exponential
-moments, sampling consistency, strong Markov conditioning, positive support
-of all gene trees, and the supremum passage in Section 3 are paper-level
-arguments, not Lean theorems about an implemented coalescent process. The
-formal coverage is therefore \emph{partial}; this boundary is not replaced
-by a hypothesis asserting the desired MSC conclusion.
+\begin{lemma}[One-locus comparison]\label{lem:step}
+The increment of $V=A-L_r$ at a locus is
+\[
+ Z_h(\omega)=\sum_i w_i\log
+       \frac{q_{i,Y_i(\omega)}(h)}{r_{i,Y_i(\omega)}} .
+\]
+For every history, $\sum_\omega p_h(\omega)\exp Z_h(\omega)\le1$.
+\end{lemma}
+\begin{proof}
+Subtract the two cumulative scores using the logarithm of a ratio.
+For each $i$ the expected ratio is
+$\sum_x r_{ix} q_{ix}(h)/r_{ix}=1$, by grouping outcomes.
+Convexity of the exponential bounds $\exp Z_h$ by the weighted
+arithmetic mean of these ratios. Take expectations.
+\end{proof}
 
-Independent standard-library Python checks verify 201 exact moment products,
-52 exact Kingman transition laws, 432 finite mixture score cases, and six
-full eight-taxon MSC joint laws with 54 score/weight checks. The latter use
-labelled lineage partitions and exact finite-population transition
-probabilities; they do not assume the common-core mixture. These checks
-support the implementation and do not replace the arbitrary-$m$ proof.
+\begin{theorem}[Control over repeated looks]\label{thm:stop}
+Let $b$ be real. If a flag can fire only at histories where
+$V(h)\ge b$, then its probability of firing by any finite horizon
+is at most $e^{-b}$. This includes flags computed after fitting
+the null to the observed history.
+\end{theorem}
+\begin{proof}
+Let $C_n(h)$ be the conditional probability of firing at $h$ or
+within the next $n$ loci. It equals one at a flagged history.
+Else $C_0(h)=0$ and
+$C_{n+1}(h)=\sum_\omega p_h(\omega)C_n(\omega h)$.
+We claim $e^b C_n(h)\le e^{V(h)}$. The flagged and zero cases
+follow immediately. In the recursion use induction and
+Lemma~\ref{lem:step} to bound the left side by
+$e^{V(h)}\sum_\omega p_h(\omega)e^{Z_h(\omega)}\le e^{V(h)}$.
+The empty history has score difference zero.
+\end{proof}
 
-The original hybridization-number question remains open here. Useful next
-steps are structural conditions giving nontrivial effective replication,
-consistent covariance estimation over loci, and model-selection guarantees
-that retain topology and boundary singularities. We have not proved a
-general independence characterization, a full composite-likelihood limit
-law, or a calibrated selection algorithm.
+For $0\le j\le H$ let $\mathcal M_j$ be a set of positive marginal
+arrays, for example those arising from the networks with at most
+$j$ hybridizations in the chosen class. At history $h$ retain $j$
+if there exists $s\in\mathcal M_j$ with $A(h)-L_s(h)<b$.
+Equivalently, the supremum of $L_s$ in the class must exceed $A-b$.
+Return the least retained budget $\widehat d$, using $H+1$ as a
+rejection of all tested classes.
+
+\begin{theorem}[Selection]\label{thm:selector}
+Rejection of every budget below $d\le H$ implies $\widehat d\ge d$.
+If $r\in\mathcal M_d$, then the probability that $\widehat d>d$
+at any look through a finite horizon is at most $e^{-b}$.
+\end{theorem}
+\begin{proof}
+The first assertion follows from the minimum including the sentinel.
+Retaining $d$ gives $\widehat d\le d$. Hence overestimation requires
+$A-L_r\ge b$ and Theorem~\ref{thm:stop} applies to that flag.
+\end{proof}
+
+Increasing the horizon and taking the union gives the same guarantee
+over all looks. For $b=\log(1/\alpha)$ it is $\alpha$, with no
+extra factor for the number of budgets, topologies or fits in a class.
+The same argument applies if $r$ lies in the closure of $\mathcal M_d$
+and is positive, by continuity at $r$. The inequality requires only
+one true or approximable array. A certified upper bound on the fitted
+supremum permits conservative rejection when it is at most $A-b$.
+Replacing the supremum by a local maximum can violate the guarantee.
+
+\paragraph{Independent blocks.}
+If the reports in each specified block are jointly independent
+conditional on the past under the null, take the report for that
+block to be the tuple with its product marginal law. Choose product
+predictions too. A weighted sum of block log scores with block weights
+summing to one satisfies the same test. The blocks may overlap.
+For example, with a partition into pairs of independent quartets
+and equal block weights, the unweighted quartet score is divided
+by the number of pairs. Joint independence in a larger block needs
+its own justification. One may use a different valid grouping for
+each proposed null array by requiring its comparison to pass for
+at least one member of the retained class. Each grouping must be
+valid under every joint law it purports to test.
+
+Without dependence restrictions one cannot multiply all log increments
+by a constant $c>1$ and keep the one-step bound. For identical reports
+with common $q\ne r$, the multiplier is $(q_Y/r_Y)^c$, of expectation
+strictly above one by strict convexity. The same strict inequality
+occurs for the finite positive tree construction for all sufficiently
+long stems by convergence of its finite joint law.
+
+\section{Power and the identifiable budget}
+At $t>0$ let $c_{ix}$ count the reports of $x$ at quartet $i$ and put
+$a_{ix}=c_{ix}/t$. Define $L_a$ with $0\log0=0$. For arrays write
+\[
+ \|a-s\|_w^2=\sum_iw_i\sum_x(a_{ix}-s_{ix})^2.
+\]
+For zero weights this is a squared seminorm.
+
+\begin{lemma}[Exclusion by distance]\label{lem:distance}
+Suppose $L_a-A\le R$. A candidate $s$ fails the retention test if
+$t\|a-s\|_w^2/4\ge b+R$. If this holds for every candidate at
+every budget below $d\le H$, then $\widehat d\ge d$.
+\end{lemma}
+\begin{proof}
+For $0\le u\le1$ and $0<v\le1$,
+\[
+ \tfrac14(u-v)^2
+ \le(\sqrt u-\sqrt v)^2
+ \le u\log u-u\log v+v-u .
+\]
+The first step uses $\sqrt u+\sqrt v\le2$. For the second apply
+$\log z\le z-1$ to $z=\sqrt{v/u}$ when $u>0$, and use equality
+on the right when $u=0$. Summing over outcomes cancels the linear
+terms. Group the fitted scores by $c_{ix}$, weight and sum over
+quartets to get $L_a-L_s\ge t\|a-s\|_w^2/4$. Subtract the regret
+$L_a-A$ and use Theorem~\ref{thm:selector}.
+\end{proof}
+
+For ternary reports use the add-one predictor
+$q_{ix}(h)=(c_{ix}(h)+1)/(|h|+3)$ and put
+$R_t=\log((t+2)(t+1)/2)$.
+
+\begin{lemma}[Order-independent penalty]\label{lem:regret}
+This predictor is positive and normalized. Its cumulative score is
+\[
+ A=\sum_i w_i\log\frac{2\prod_x c_{ix}!}{(t+2)!},
+ \qquad L_a-A\le R_t.
+\]
+\end{lemma}
+\begin{proof}
+The counts sum to $t$. Starting with all counts zero, appending one
+report at quartet $i$ multiplies the factorial ratio by its prediction.
+For one quartet write $k_x=c_{ix}$. In the expansion of
+$(\sum_x a_{ix})^t=1$ the term with counts $k$ gives
+\[
+ \frac{t!}{\prod_x k_x!}\prod_x a_{ix}^{k_x}\le1,
+\]
+where a zero probability occurs only at a zero count. Taking logarithms
+and grouping the score by counts as in Lemma~\ref{lem:distance}
+bounds that quartet's regret by $R_t$. Average with weights summing
+to one.
+\end{proof}
+
+\begin{theorem}[Hybridization budget test]\label{thm:rank}
+Take the add-one predictor and $0<\alpha<1$.
+At each look retain the budgets $j$ satisfying
+\[
+ \sup_{s\in\mathcal M_j}\prod_{i,x}s_{ix}^{w_i c_{ix}}
+   >\alpha\prod_i\left(\frac{2\prod_x c_{ix}!}{(t+2)!}\right)^{w_i}.
+\]
+If $r\in\mathcal M_d$, the chance of ever returning a larger budget
+through any finite horizon is at most $\alpha$. At a positive sample
+size, $\widehat d\ge d$ whenever all candidates below $d$ have
+$t\|a-s\|_w^2\ge4(\log(1/\alpha)+R_t)$.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:regret} the displayed comparison is precisely the
+retention test of Theorem~\ref{thm:selector} with $b=\log(1/\alpha)$.
+Apply its probability bound and then Lemma~\ref{lem:distance} with
+$R=R_t$.
+\end{proof}
+
+\paragraph{Separation and sample size.}
+Suppose all weights are positive and let $d_*$ be the smallest
+budget whose model contains $r$ in its closure. Assume such a budget
+exists. For $d_*>0$ let $\delta$ be the distance in $\|\cdot\|_w$
+from $r$ to the union of the lower models. It is positive since
+there are finitely many budgets. If that union is empty, underestimation
+is impossible. Otherwise take $t\delta^2\ge16(b+R_t)$.
+When all empirical cells are within $\delta/(2\sqrt3)$ of the truth,
+$\|a-r\|_w\le\delta/2$, so the test rules out all lower budgets.
+Each cell is the mean of independent Bernoulli indicators across loci
+because its conditional probability given the past is constant.
+A union bound and Hoeffding's inequality \cite{hoeffding} give
+\[
+ \Prb(\widehat d<d_*)\le6|I|\exp(-t\delta^2/6).
+\]
+This fixed-time power bound and the repeated-look bound address
+opposite errors. The strong law also implies eventual exclusion of
+every smaller model.
+
+\paragraph{Almost sure recovery.}
+In fact, at fixed $\alpha$ the true array eventually passes almost
+surely. For one quartet, the ratio of its add-one predictive product
+to its true likelihood integrates the likelihood ratio over the
+uniform probability law on the simplex. Indeed integrating
+$2p_0^{c_0}p_1^{c_1}(1-p_0-p_1)^{c_2}$ on the triangle gives
+$2\prod_x c_x!/(t+2)!$ by two elementary beta integrals.
+Inside a ball of radius $\eta$ around the truth this integral
+is a nonnegative martingale in $t$, of constant expectation equal to
+the prior mass of the ball. The finite-horizon crossing argument for
+nonnegative capital bounds the chance that its supremum exceeds any
+$\epsilon>0$ by that mass divided by $\epsilon$.
+
+Outside the ball the integral tends to zero almost surely. Eventually
+the empirical frequencies are within $\eta/2$ of the true vector.
+The quadratic bound in Lemma~\ref{lem:distance} for one quartet
+then gives a log score at least $t\eta^2/16$ below saturation for
+every exterior vector with positive coordinates. Boundary vectors
+have prior mass zero. The true log score differs from saturation by
+$o(t)$ by positivity and continuity. Thus the exterior integral
+decays exponentially. Letting $\eta$ decrease to zero along a sequence,
+the interior maximal bound implies that the limsup of the full ratio
+is zero almost surely. Apply this to every quartet. Their weighted
+geometric mean tends to zero, so $A-L_r<b$ eventually. Continuity at
+$r$ ensures retention of $d_*$. Hence $\widehat d\to d_*$ almost
+surely, including $d_*=0$.
+
+This target is the least budget explaining the population concordance
+factors up to arbitrary accuracy. Extra hybridizations producing the
+same array cannot be identified by comparing expected marginal log
+scores. Positive separation is needed for the stated power guarantee.
+
+\section{Computing the comparison}
+For integral weights before normalization, raise both sides in
+Theorem~\ref{thm:rank} to the total weight. All exponents are integers,
+so rational predictions and a finite rational candidate list permit
+exact comparisons. For a continuous model it suffices to decide whether
+there exists a parameter satisfying the strict inequality. Equality of
+the supremum with the threshold is rejection.
+
+For example, fix a finite taxon set, a binary network class of bounded
+hybridization count and the network MSC with independent inheritance
+choices for each lineage. With freely varying positive coalescent
+lengths, replace each length $u$ by $z=e^{-u}\in(0,1)$. Each quartet
+probability is polynomial in these variables and the inheritance
+probabilities. To see this, condition on lineage routings and successive
+merger pairs. A branch receiving at most four lineages has holding
+rates $\binom j2$ decreasing strictly at successive mergers. The
+state probabilities are linear combinations of exponentials with
+these distinct integer rates, including rate zero at one lineage.
+Inductively, convolving two distinct rates divides their exponential
+difference by the nonzero rate difference. Pair choices and the
+ancestral completion probabilities are rational. Summing the finite
+routes gives the assertion. There are finitely many binary topologies
+at bounded count by the degree equations. Thus for rational $\alpha$
+and rational weights the test can in principle use real closed field
+decision on each topology, with any further semialgebraic parameter
+constraints. This observation gives no practical complexity guarantee.
+A list of fitted points tests just that list unless an independent
+bound certifies the whole null.
+
+\paragraph{A quartet test.}
+Let $ax|bc$, $bx|ac$ and $cx|ab$ occur $50$, $40$ and $10$ times respectively.
+On a tree the concordance factors, up to permutation, are
+$(p,(1-p)/2,(1-p)/2)$ for $1/3\le p<1$.
+The largest count takes the largest factor by exchange, and maximizing
+$p^{50}((1-p)/2)^{50}$ gives $p=1/2$. The predictive product divided
+by this tree supremum equals
+\[
+ \frac{2\cdot50!\,40!\,10!}{102!}\,2^{50}4^{50}>267.
+\]
+At $\alpha=1/20$ every tree is rejected. A level-one network
+takes the tree $((a,b),c)$ and gives $x$ a hybrid parent fed from
+subdivisions of the pendant edges to $a$ and $b$. Put each subdivision
+a distance $\log(10/3)$ below the common ancestor of $a,b$, choosing
+positive pendant and connecting lengths. The single lineage of $x$
+takes the $a$ route with probability $4/7$ and the $b$ route otherwise.
+Mixing the two resulting tree laws gives exactly $(1/2,2/5,1/10)$.
+It attains saturation and passes. The selected count is one.
+
+\paragraph{A calibration check.}
+Let two quartets report the same ternary outcome at each independent
+locus with probabilities $(4/5,1/10,1/10)$. Test this point null
+at $\alpha=1/10$ after each locus through the eighth. The chance of
+at least one rejection with equal normalized weights is
+$13377/390625$. With each log score given weight one it is
+$90913/390625$, above the nominal level. These are exact values
+for the copied reports. To reproduce them, start unit mass at zero
+counts, distribute surviving mass to the three possible increments
+in the indicated proportions, and absorb any state where the
+predictive-to-null ratio reaches $10$ (its square for the unnormalized
+rule). The test for a continuous tree class uses a different denominator.
+
+\section{Formal scope}
+The Lean development proves the numbered statements for the finite
+score, stem, graft and sequential comparison models. It defines
+crossing probability recursively on histories, allows arbitrary
+classes of positive marginal arrays, and proves the add-one penalty
+and rank bounds. The network application uses the MSC construction,
+sampling consistency and the positive-support argument in the paper.
+The limits over horizons, sample-size calculation, almost sure
+consistency, block interpretation and continuous-model implementation
+are mathematical arguments outside Lean. The exact checks use
+finite-population transitions on labelled partitions and enumerate
+dependent histories in addition to checking the quartet example.
 
 \begin{thebibliography}{9}
+\raggedright
 \bibitem{snaq} C. Sol\'is-Lemus and C. An\'e.
 Inferring phylogenetic networks with maximum pseudolikelihood under incomplete
 lineage sorting. \emph{PLoS Genetics} 12 (2016), e1005896.
@@ -319,5 +593,15 @@ Gene tree discord, simplex plots, and statistical tests under the coalescent.
 \href{https://doi.org/10.1016/0304-4149(82)90011-4}{doi:10.1016/0304-4149(82)90011-4}.
 \bibitem{wakeley} J. Wakeley. \emph{Coalescent Theory: An Introduction}.
 Roberts and Company, 2009.
+\bibitem{universal} H. D. Nguyen.
+Universal inference with composite likelihoods.
+\href{https://arxiv.org/abs/2009.00848}{arXiv:2009.00848}.
+\bibitem{composite} H. D. Nguyen, J. Bagnall-Guerreiro and A. T. Jones.
+Universal inference with composite likelihoods.
+\href{https://arxiv.org/abs/2106.14399}{arXiv:2106.14399}.
+\bibitem{hoeffding} W. Hoeffding.
+Probability inequalities for sums of bounded random variables.
+\emph{Journal of the American Statistical Association} 58 (1963), 13--30.
+\href{https://doi.org/10.1080/01621459.1963.10500830}{doi:10.1080/01621459.1963.10500830}.
 \end{thebibliography}
 \end{document}

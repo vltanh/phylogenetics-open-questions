@@ -3,7 +3,7 @@ import Collinear.StatisticalRisk
 -- BEGIN SATURATION DEFINITIONS
 namespace Collinear.JC
 noncomputable section
-local attribute [instance] Classical.propDecidable
+open scoped Classical
 
 abbrev RefColumn := DNA × DNA × DNA
 def refProb (c : RefColumn) : ℚ≥0 := referenceMass c.1 c.2.1 c.2.2
@@ -32,7 +32,7 @@ def fullDatabase (branch : Bool) (n k : ℕ) (A : ℕ → RefColumn) (w : Fin k 
 def saturated (k N : ℕ) (A : Fin N → Fin k → RefColumn) : Prop :=
   ∀ branch w, fullDatabase branch (N*k) k (flatColumn k N A) w = (85/106 : ℚ≥0)^k
 def failureBound (k N : ℕ) : ℚ≥0 :=
-  (4 : ℚ≥0)^k * (1 - (53/2048 : ℚ≥0)^k)^N
+  ((4 : ℕ) : ℚ≥0)^k * (1 - (((53 : ℕ) : ℚ≥0) / ((2048 : ℕ) : ℚ≥0))^k)^N
 
 def conditionalRead (branch : Bool) (k N : ℕ) (A : Fin N → Fin k → RefColumn)
     (q : Fin N → Fin k → DNA) : ℚ≥0 :=
@@ -56,7 +56,7 @@ end Collinear.JC
 
 namespace Collinear.JC
 noncomputable section
-local attribute [instance] Classical.propDecidable
+open scoped Classical
 
 theorem iid_total {Ω : Type*} [Fintype Ω] (p : Ω → ℚ≥0) (N : ℕ) :
     (∑ sample : Fin N → Ω, iid p N sample) = (∑ x : Ω, p x)^N := by
@@ -92,7 +92,8 @@ theorem event_union_bound {Ω T : Type*} [Fintype Ω] [Fintype T]
   · obtain ⟨t,ht⟩ := he
     have hex : ∃ t, E t x := ⟨t,ht⟩
     have hterm : (if E t x then p x else 0) ≤ ∑ t : T, if E t x then p x else 0 :=
-      Finset.single_le_sum (fun _ _ => zero_le _) (Finset.mem_univ t)
+      Finset.single_le_sum (f := fun t => if E t x then p x else 0)
+        (fun _ _ => zero_le) (Finset.mem_univ t)
     simpa [hex,ht] using hterm
   · simp [he]
 
@@ -112,14 +113,17 @@ theorem iid_event_all {Ω : Type*} [Fintype Ω] (p : Ω → ℚ≥0) (E : Ω →
     eventMass (iid p N) (fun sample => ∀ i, E (sample i)) = (eventMass p E)^N := by
   classical
   unfold eventMass
-  simp_rw [← iid_restrict]
-  exact iid_total _ N
+  rw [← iid_total]
+  apply Finset.sum_congr rfl
+  intro sample _
+  rw [iid_restrict]
+  split_ifs <;> rfl
 
 theorem iid_misses {Ω : Type*} [Fintype Ω] [DecidableEq Ω] (p : Ω → ℚ≥0)
     (hp : (∑ x : Ω, p x) = 1) (t : Ω) (N : ℕ) :
     eventMass (iid p N) (fun sample => ∀ i, sample i ≠ t) = (1-p t)^N := by
   classical
-  rw [iid_event_all]
+  rw [iid_event_all p (fun x => x ≠ t) N]
   have hs : eventMass p (fun x => x ≠ t) + p t = 1 := by
     simpa [eventMass,hp] using event_complement p (fun x => x ≠ t)
   rw [eq_tsub_of_add_eq hs]
@@ -142,10 +146,10 @@ theorem ref_prob_total : (∑ c : RefColumn, refProb c) = 1 := by
 theorem ref_prob_unanimous (a : DNA) : refProb (unanimous a) = 53/2048 := by
   fin_cases a <;> norm_num [refProb,unanimous,referenceMass,doubleKernel,Fin.sum_univ_succ]
 
-set_option maxHeartbeats 0 in
+set_option maxHeartbeats 16000000 in
 theorem posterior_cap (leaf : Bool) (a b c x : DNA) : posterior leaf a b c x ≤ 85/106 := by
   cases leaf <;> fin_cases a <;> fin_cases b <;> fin_cases c <;> fin_cases x <;>
-    norm_num [posterior,leafMass,midpointMass,referenceMass,kernel,doubleKernel,Fin.sum_univ_succ]
+    norm_num [posterior,leafMass,midpointMass,referenceMass,kernel,doubleKernel,Fin.sum_univ_succ] <;> decide +kernel
 
 theorem posterior_unanimous (a : DNA) : posterior false a a a a = 85/106 := by
   fin_cases a <;>
@@ -177,7 +181,7 @@ theorem full_database_cap (branch : Bool) (n k : ℕ) (A : ℕ → RefColumn) (w
       apply Finset.prod_le_prod
       intro t _
       cases branch <;> exact posterior_cap leaf _ _ _ _
-    _ = _ := by simp
+    _ = _ := by simp [div_pow]
 
 theorem covered_saturates (k N : ℕ) (hk : 0 < k) (A : Fin N → Fin k → RefColumn)
     (hA : covered (unanimousBlock k) A) : saturated k N A := by
@@ -185,19 +189,23 @@ theorem covered_saturates (k N : ℕ) (hk : 0 < k) (A : Fin N → Fin k → RefC
   obtain ⟨b,hb⟩ := hA w
   apply le_antisymm (full_database_cap branch _ _ _ _)
   have hmul := Nat.mul_le_mul_right k (Nat.succ_le_of_lt b.isLt)
-  rw [Nat.add_mul,one_mul] at hmul
+  rw [Nat.succ_mul] at hmul
   have hj : b.val*k < N*k+1-k := by omega
   have hs : (∏ t : Fin k, colPosterior false branch
       (flatColumn k N A (b.val*k+t.val)) (w t)) = (85/106 : ℚ≥0)^k := by
     simp_rw [flat_column_at k N hk A b,hb]
-    cases branch <;> simp [colPosterior,unanimousBlock,unanimous,posterior_unanimous]
+    cases branch <;> simp [colPosterior,unanimousBlock,unanimous,posterior_unanimous,div_pow]
   rw [← hs]
-  exact le_trans (Finset.le_sup (Finset.mem_range.mpr hj))
-    (Finset.le_sup (Finset.mem_univ false))
+  unfold fullDatabase
+  refine le_trans ?_ (Finset.le_sup (f := fun leaf : Bool =>
+    (Finset.range (N*k+1-k)).sup fun j => ∏ t : Fin k,
+      colPosterior leaf branch (flatColumn k N A (j+t.val)) (w t)) (Finset.mem_univ false))
+  exact Finset.le_sup (f := fun j => ∏ t : Fin k,
+    colPosterior false branch (flatColumn k N A (j+t.val)) (w t)) (Finset.mem_range.mpr hj)
 
 theorem unanimous_block_mass (k : ℕ) (w : Fin k → DNA) :
     iid refProb k (unanimousBlock k w) = (53/2048 : ℚ≥0)^k := by
-  simp [iid,unanimousBlock,ref_prob_unanimous]
+  simp [iid,unanimousBlock,ref_prob_unanimous,div_pow]
 
 theorem reference_sample_total (k N : ℕ) :
     (∑ A : Fin N → Fin k → RefColumn, iid (iid refProb k) N A) = 1 := by
@@ -222,10 +230,10 @@ theorem conditional_read_total (branch : Bool) (k N : ℕ)
     (A : Fin N → Fin k → RefColumn) :
     (∑ q : Fin N → Fin k → DNA, conditionalRead branch k N A q) = 1 := by
   unfold conditionalRead
-  rw [← Fintype.prod_sum]
+  rw [← Fintype.prod_sum (fun b (q : Fin k → DNA) => ∏ t : Fin k, colPosterior true branch (A b t) (q t))]
   apply Finset.prod_eq_one
   intro b _
-  rw [← Fintype.prod_sum]
+  rw [← Fintype.prod_sum (fun t a => colPosterior true branch (A b t) a)]
   simp_rw [col_posterior_total]
   simp
 
@@ -233,7 +241,7 @@ theorem joint_reference_marginal (branch : Bool) (k N : ℕ)
     (A : Fin N → Fin k → RefColumn) :
     (∑ q : Fin N → Fin k → DNA, jointRead branch k N (A,q)) =
       iid (iid refProb k) N A := by
-  unfold jointRead
+  dsimp only [jointRead]
   rw [← Finset.mul_sum,conditional_read_total,mul_one]
 
 theorem joint_read_total (branch : Bool) (k N : ℕ) :
@@ -262,6 +270,7 @@ theorem decision_event_lower {A Q : Type*} [Fintype A] [Fintype Q]
     simp [he,hs]
   · simp [he]
 
+set_option maxHeartbeats 900000 in
 theorem tied_saturation_risk (k N : ℕ) (hk : 0 < k)
     (decision : (Fin N → Fin k → RefColumn) × (Fin N → Fin k → DNA) → Bool)
     (tie : (Fin N → Fin k → RefColumn) → Bool)
@@ -279,8 +288,8 @@ theorem tied_saturation_risk (k N : ℕ) (hk : 0 < k)
     1 = eventMass (iid (iid refProb k) N) (saturated k N) +
         eventMass (iid (iid refProb k) N) (fun A => ¬ saturated k N A) := hs.symm
     _ ≤ eventMass (iid (iid refProb k) N) (saturated k N) + failureBound k N :=
-      add_le_add_left (saturation_probability k N hk) _
-    _ ≤ _ := add_le_add_right hdouble _
+      add_le_add_right (saturation_probability k N hk) _
+    _ ≤ _ := add_le_add_left hdouble _
 
 theorem joint_read_product (branch : Bool) (k N : ℕ)
     (z : (Fin N → Fin k → RefColumn) × (Fin N → Fin k → DNA)) :
@@ -288,15 +297,15 @@ theorem joint_read_product (branch : Bool) (k N : ℕ)
       ∏ b : Fin N, ∏ t : Fin k, refProb (z.1 b t) * colPosterior true branch (z.1 b t) (z.2 b t) := by
   simp [jointRead,iid,conditionalRead,Finset.prod_mul_distrib]
 
-set_option maxHeartbeats 0 in
+set_option maxHeartbeats 12000000 in
 theorem site_envelope_certificate (c : RefColumn) (a : DNA) :
     siteP c a * siteQ c a ≤ siteEnvelope c a ^ 2 := by
   rcases c with ⟨x,y,z⟩
   fin_cases x <;> fin_cases y <;> fin_cases z <;> fin_cases a <;>
     norm_num [siteP,siteQ,siteEnvelope,refProb,colPosterior,posterior,leafMass,
-      midpointMass,referenceMass,kernel,doubleKernel,budget,Fin.sum_univ_succ]
+      midpointMass,referenceMass,kernel,doubleKernel,budget,Fin.sum_univ_succ] <;> decide +kernel
 
-set_option maxHeartbeats 0 in
+set_option maxHeartbeats 12000000 in
 theorem site_envelope_total : (∑ c : RefColumn, ∑ a : DNA, siteEnvelope c a) = 1023/1024 := by
   norm_num [Fintype.sum_prod_type,siteP,siteQ,siteEnvelope,refProb,colPosterior,
     posterior,leafMass,midpointMass,referenceMass,kernel,doubleKernel,budget,Fin.sum_univ_succ]
@@ -324,12 +333,13 @@ theorem sample_envelope_total (k N : ℕ) :
   have hq (A : Fin N → Fin k → RefColumn) :
       (∑ q : Fin N → Fin k → DNA, ∏ b : Fin N, ∏ t : Fin k, siteEnvelope (A b t) (q b t)) =
         ∏ b : Fin N, ∏ t : Fin k, ∑ a : DNA, siteEnvelope (A b t) a := by
-    rw [← Fintype.prod_sum]
+    rw [← Fintype.prod_sum (fun b (q : Fin k → DNA) => ∏ t : Fin k, siteEnvelope (A b t) (q t))]
     apply Finset.prod_congr rfl
     intro b _
-    rw [← Fintype.prod_sum]
+    rw [← Fintype.prod_sum (fun t a => siteEnvelope (A b t) a)]
   simp_rw [hq]
-  rw [← Fintype.sum_pow,← Fintype.sum_pow,site_envelope_total,← pow_mul]
+  rw [← Fintype.sum_pow (fun A : Fin k → RefColumn => ∏ t, ∑ a, siteEnvelope (A t) a) N,
+    ← Fintype.sum_pow (fun c => ∑ a, siteEnvelope c a) k,site_envelope_total,← pow_mul]
 
 theorem unconditional_bayes_bound (k N : ℕ) :
     bayesRisk (jointRead false k N) (jointRead true k N) ≤ (1023/1024 : ℚ≥0)^(k*N)/2 := by

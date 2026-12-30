@@ -1,4 +1,9 @@
-import FrequencyUniqueness.Defs
+module
+
+public import FrequencyUniqueness.Defs
+
+@[expose] public section
+noncomputable section
 
 namespace FrequencyUniqueness
 
@@ -6,9 +11,11 @@ open Finset
 
 variable {X C : Type*} [Fintype X] [DecidableEq X] [Fintype C]
 
+omit [DecidableEq X] [Fintype C] in
 @[simp] theorem mem_shore (H : X → C → Bool) (c : C) (b : Bool) (x : X) :
     x ∈ shore H c b ↔ H x c = b := by simp [shore]
 
+omit [Fintype C] in
 theorem shore_compl (H : X → C → Bool) (c : C) (b : Bool) :
     (shore H c b)ᶜ = shore H c (!b) := by
   ext x
@@ -57,6 +64,7 @@ theorem compatible_shores (H : X → C → Bool) (hH : Compatible H) :
         cases z <;> cases a <;> cases b <;> simp_all
       exact hab x ⟨force _ _ _ hau hu', force _ _ _ hbv hv'⟩
 
+omit [Fintype X] [DecidableEq X] in
 theorem contains_minimal (F : Finset (Finset X)) {A : Finset X} (hA : A ∈ F) :
     ∃ B, IsMinimalShore F B ∧ B ⊆ A := by
   classical
@@ -70,7 +78,7 @@ theorem contains_minimal (F : Finset (Finset X)) {A : Finset X} (hA : A ∈ F) :
       · exact ⟨A, hmin, Finset.Subset.refl _⟩
       · have hex : ∃ B ∈ F, B ⊆ A ∧ ¬A ⊆ B := by
           have hn : ¬∀ B ∈ F, B ⊆ A → A ⊆ B := fun h => hmin ⟨hmem, h⟩
-          push_neg at hn
+          push Not at hn
           exact hn
         obtain ⟨B, hBF, hBA, hAB⟩ := hex
         have hlt : B.card < k := by
@@ -118,12 +126,12 @@ theorem witness_packing (F : Finset (Finset X)) (s : ℕ)
     _ ≤ Fintype.card X := Finset.card_le_univ _
 
 theorem matrix_witness_packing (H : X → C → Bool) (hH : Compatible H)
-    (s : ℕ) (hs : Balanced H s) :
+    (s : ℕ) (hbal : Balanced H s) :
     s * (minimalShoreFamily (shores H)).card ≤ Fintype.card X := by
   apply witness_packing _ s (compatible_shores H hH) (shores_complement_closed H)
   intro A hA
   obtain ⟨⟨c, b⟩, _, rfl⟩ := Finset.mem_image.mp hA
-  exact hs c b
+  exact hbal c b
 
 theorem hitting_witnesses_gives_homozygotes {n m : ℕ} (H : Matrix n m)
     (hhit : ∀ A ∈ minimalShoreFamily (shores H), Hit A) : BothHomozygotes H := by

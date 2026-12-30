@@ -1,5 +1,9 @@
-import RareRoute.Trace
-import RareRoute.Trees
+module
+
+public import RareRoute.Trace
+public import RareRoute.Trees
+
+@[expose] public section
 
 /-! A direct switching-contraction routine for the literal ladder.
 
@@ -41,7 +45,7 @@ theorem pruneContract_succ (second : Bool) (bits : Fin (k+1) → Bool)
       RareRoute.MTree.node 1 (pruneContract second bits n (by omega) (stem+1)) 2 (.leaf (n+4))
     | _ => RareRoute.MTree.node 1 (bare second n) 1 (.node 1 (.leaf (n+4)) (stem+1) (.leaf 3))) = _
   rw [selectedParentArc_succ]
-  cases hb : bits i.succ <;> simp [hb, Arc.src, CoreArc.src]
+  cases bits i.succ <;> simp
 
 theorem grow_above_source (second : Bool) (metric source n : ℕ)
     (hsource : n+1 < source) :

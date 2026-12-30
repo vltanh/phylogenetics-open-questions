@@ -1,5 +1,8 @@
-import MedianBarrier.Candidates
+module
 
+public import MedianBarrier.Candidates
+
+@[expose] public section
 namespace MedianBarrier
 
 open Finset
@@ -8,12 +11,12 @@ open scoped BigOperators
 lemma sum_membership {n : ℕ} (S : Finset (Fin n)) (a b : ℕ) :
     (∑ i : Fin n, if i ∈ S then a else b) = a * S.card + b * (n - S.card) := by
   have hS : (∑ i ∈ S, if i ∈ S then a else b) = a * S.card := by
-    have hpoint (i : Fin n) (hi : i ∈ S) : (if i ∈ S then a else b) = a := if_pos hi
+    have hpoint (i : Fin n) (hi : i ∈ S) : (if i ∈ S then a else b) = a := ite_eq_left hi
     rw [sum_congr rfl hpoint]
     simp [Nat.mul_comm]
   have hC : (∑ i ∈ Sᶜ, if i ∈ S then a else b) = b * (n - S.card) := by
     have hpoint (i : Fin n) (hi : i ∈ Sᶜ) : (if i ∈ S then a else b) = b := by
-      exact if_neg (mem_compl.mp hi)
+      exact ite_eq_right (mem_compl.mp hi)
     rw [sum_congr rfl hpoint]
     simp [Finset.card_compl, Nat.mul_comm]
   have h := sum_add_sum_compl S (fun i => if i ∈ S then a else b)
@@ -41,7 +44,7 @@ lemma leaf_cost_int (n M : ℕ) (hn : 1 ≤ n) (hM : 1 ≤ M) :
 
 lemma decoy_cost_int (n p M : ℕ) (hn : p ≤ n) (hM : 1 ≤ M) :
     (decoyCost n p M : ℤ) = 2 * (M : ℤ) * n - ((M : ℤ) + 1) * p := by
-  simp [decoyCost, Nat.cast_sub hn, Nat.cast_sub hM] <;> ring
+  simp [decoyCost, Nat.cast_sub hn, Nat.cast_sub hM]; ring
 
 lemma strict_point_gaps {n p M : ℕ} (hp : 2 ≤ p) (hM : 3 ≤ M)
     (hn : 2 * p + 2 ≤ n) : n * M < leafCost n M ∧ n * M < decoyCost n p M := by

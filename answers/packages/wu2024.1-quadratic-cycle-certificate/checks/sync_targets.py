@@ -1,10 +1,5 @@
 #!/usr/bin/env python3
-"""Independent copied definitions, exact theorem signatures, and proof copies.
-
-Solution imports only Mathlib and contains the full proofs under its namespace.
-In particular, independently copied structures are not incorrectly identified
-with the library's nominal structure types by aliasing a library theorem.
-"""
+"""Copy the definitions, target signatures and proofs into standalone modules."""
 import argparse
 import json
 from pathlib import Path
@@ -18,7 +13,8 @@ TARGETS = [
     "anchor_balance", "anchored_reconstruction", "collapsed_reconstruction", "complete_certificate",
     "realizable_iff_certificate", "gamma_inverse", "edge_inverse", "anchored_parameters_unique",
     "collapsed_fiber_necessary", "pivot_independence", "collapsed_interval_nonempty",
-    "collapsed_two_distinct_parameters", "inequalities_are_essential", "inadmissible_data_positive"]
+    "collapsed_two_distinct_parameters", "inequalities_are_essential", "inadmissible_data_positive",
+    "rule_polynomial", "invariant_kernel", "two_hybrid_formula", "mixed_factor", "shared_stem", "incoming_arcs"]
 
 
 def block(text):
@@ -26,7 +22,7 @@ def block(text):
 
 
 def signature(source, name):
-    m = re.search(r"(?ms)^theorem " + re.escape(name) + r"\b(.*?)\s*:=", source)
+    m = re.search(r"(?ms)^theorem " + re.escape(name) + r"\b(.*?)\s*:=(?= by\b|\n)", source)
     assert m, name
     return "theorem " + name + m.group(1)
 
@@ -62,4 +58,4 @@ if __name__ == "__main__":
         else:
             p.parent.mkdir(parents=True, exist_ok=True)
             p.write_text(text)
-    print(f"{len(TARGETS)} independent targets and full proof copies " + ("checked" if args.check else "generated"))
+    print("Comparison modules and target list " + ("checked" if args.check else "generated"))

@@ -1,2 +1,6 @@
-import ExpectedSubtrees.Size
-import ExpectedSubtrees.QueryIdentity
+module
+
+public import ExpectedSubtrees.Size
+public import ExpectedSubtrees.QueryIdentity
+
+public import ExpectedSubtrees.Interior

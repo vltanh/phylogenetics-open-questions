@@ -1,4 +1,8 @@
-import RateThreshold.BalancedSeparation
+module
+
+public import RateThreshold.BalancedSeparation
+
+@[expose] public section
 
 set_option autoImplicit false
 

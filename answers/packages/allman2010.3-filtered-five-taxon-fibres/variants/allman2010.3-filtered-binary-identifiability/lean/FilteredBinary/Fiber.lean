@@ -29,14 +29,14 @@ theorem h_relation (q : Coordinates) (hq : Admissible q) :
   dsimp [h, s, r, X, Y, leftWeight, rightWeight, crossWeight,
     leftMiddleWeight, rightMiddleWeight]
   field_simp [hx, hy]
-  <;> ring
+  ring
 
 theorem fiberY_at_X (q : Coordinates) (hq : Admissible q) : fiberY q (X q) = Y q := by
   have hs : s q ≠ 0 := ne_of_gt (data_positive q hq).2.2
   dsimp [fiberY]
   rw [h_relation q hq]
   field_simp [hs]
-  <;> ring
+  ring
 
 theorem fiber_at_X (q : Coordinates) (hq : Admissible q) : fiber q (X q) = q := by
   have hx : 1 - q.x ≠ 0 := ne_of_gt (sub_pos.2 hq.2.1)
@@ -69,7 +69,7 @@ theorem cross_chart_ne_zero (R S T z w : ℝ) (hz : 1 < z) (hw : 1 < w) :
   have heq : crossWeight (chart R S T z w) = 4 / ((z+1)*(w+1)) := by
     dsimp [crossWeight, chart]
     field_simp [hz0, hw0]
-    <;> ring
+    ring
   rw [heq]
   exact div_ne_zero (by norm_num) (mul_ne_zero hz0 hw0)
 
@@ -83,7 +83,7 @@ theorem observation_fiber (q : Coordinates) (hq : Admissible q) (z : ℝ)
   have hr : s q * fiberY q z - r q * z = h q := by
     dsimp [fiberY]
     field_simp [hs]
-    <;> ring
+    ring
   have hwts (i : Fin 10) : weight (fiber q z) i =
       crossWeight (fiber q z) * (weight q i / crossWeight q) := by
     rw [original_weights q hq i]

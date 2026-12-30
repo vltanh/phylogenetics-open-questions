@@ -1,6 +1,6 @@
-import RootBlobImage.Graph
-import RootBlobImage.ContinuousLift
-import RootBlobImage.Semidirected
-import RootBlobImage.Paths
+module
 
-/- All results exported from the manuscript are imported here. -/
+public import RootBlobImage.Graph
+public import RootBlobImage.ContinuousLift
+public import RootBlobImage.Semidirected
+public import RootBlobImage.Paths

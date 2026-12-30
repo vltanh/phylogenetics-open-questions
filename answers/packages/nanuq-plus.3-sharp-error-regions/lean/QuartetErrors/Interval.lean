@@ -1,4 +1,8 @@
-import QuartetErrors.Channel
+module
+
+public import QuartetErrors.Channel
+
+@[expose] public section
 
 namespace QuartetErrors
 

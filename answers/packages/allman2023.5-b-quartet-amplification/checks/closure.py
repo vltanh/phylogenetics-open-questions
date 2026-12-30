@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""Exact B-rule closure on arbitrary quartet tables; standard library only.
+"""Exact B-rule closure on arbitrary quartet tables.
 
-JSON input: {"taxa": [0,1,...], "seeds": [[...], ...], "splits": [...]}.
-A split entry is {"quartet": [a,b,c,d], "cherry": [a,b]}; its complement
-is the other cherry.  Omitting `splits` uses the ordered-caterpillar table.
-Explicit tables must include every quartet that the algorithm queries.
+The JSON object gives taxa, seeds and optional splits. Each split identifies a
+quartet and a cherry. Its complement is the other cherry. Omitting splits
+uses the ordered caterpillar. Explicit tables must include every queried row.
 """
 
 from __future__ import annotations
@@ -54,10 +53,9 @@ def envelope(seeds):
 def b_closure(seeds, cherries=caterpillar_cherries):
     """Queue closure, restricted to the support of the initial B-quartets.
 
-The table is only queried for fixed cherries; existing B labels always take
-precedence. Each B quartet is queued once. `scans` counts all replacement
-neighbours, including ones that are not yet B.
-"""
+    The table supplies fixed cherries. Known B labels take precedence. Each
+    quartet is queued once. Scans include neighbors that are still resolved.
+    """
     known = {quartet(q) for q in seeds}
     active = frozenset().union(*map(frozenset, known)) if known else frozenset()
     queue = deque(sorted(known))

@@ -1,72 +1,20 @@
-# Leaf-budget triplet optimization and densest subhypergraphs
+# Optimal rooted triplet trees with a leaf budget
 
-**Question:** `jansson2023.4`, from Jansson–Mampentzidis–Sandhya (2019/2023).
-**Overall status: Partial. Scoped finite results: Claimed.**
+For arbitrary rooted triplets with nonnegative rational weights, exact algorithms select a prescribed number of labels and return a tree maximizing displayed weight. A table of restricted hierarchies is fixed-parameter tractable in the supplied co-occurrence treewidth. A subset algorithm takes $O^*(3^n)$ time. A support approximation transfers with loss at most three, and exactly for compatible inputs. The problem is W[1]-hard in the leaf budget even with a common outgroup.
 
-For an arbitrary compatible set of rooted triplets, selecting `k` taxa has
-exactly the same objective as selecting `k` vertices of its support hypergraph.
-Restricting any compatibility witness achieves the induced hyperedge weight.
-Conversely, every weighted 3-uniform hypergraph can be represented by distinct
-triplets displayed by one explicitly supplied caterpillar. The correspondence
-preserves the budget, every subset's value, and approximation factors.
+The algorithms cover the full leaf-budget question, including conflicting observations. A tree decomposition controls running time but is optional. The budget constrains retained labels. Internal vertices are unrestricted.
 
-The common-outgroup restriction `uv|z` is exactly densest `k`-subgraph at leaf
-budget `k+1`, with a height-two compatibility witness. This gives
-NP-completeness and W[1]-hardness in the leaf budget. It does not assert a
-constant-factor inapproximability theorem under `P ≠ NP`.
+The [paper](docs/paper.pdf) and [proof map](docs/FORMALIZATION.md) describe the exact recurrences and their assumptions. The [verification instructions](VERIFICATION.md) cover the [Lean library](lean/), [Comparator](lean/palomar/LeafBudget/comparator.json), and direct tree checks.
 
-The original question is broader: optimal approximation guarantees and a
-scalable general algorithm remain open. The reduction identifies the
-compatible-input difficulty and allows existing densest-subhypergraph solvers
-to be used directly. It does not claim those existing algorithms as new.
+Each input row lists the close pair, the outgroup and an optional nonnegative rational weight. Repeated rows contribute separately. Select `dense` for subset splits, `sparse` for a decomposition by minimum-degree elimination, or `auto` for compatibility testing followed by an exact search. The running time of `sparse` depends on the constructed bag size.
 
-## Deliverables
+```python
+from checks.solver import solve
 
-- [Five-page paper](docs/paper.pdf) and [LaTeX source](docs/paper.tex).
-- [Exact weighted reference solver](checks/solver.py); its subset enumeration
-  is exponential and is clearly marked as such.
-- [Lean library](lean/LeafBudget/) and **17 independent Palomar targets**,
-  with synchronized Challenge/Solution, pinned dependencies, Comparator
-  configuration, official v0.4 metadata, and an axiom-printing script.
-- [Research audit](RESEARCH.md), [verification and formal scope](VERIFICATION.md),
-  [submission guide](SUBMISSION.md), deterministic archive and checksums.
-
-## Reproduce
-
-Use Python 3.11 or newer. The solver and mathematical checks use the standard
-library; bundle validation additionally needs `PyYAML` and `jsonschema`
-(`python -m pip install PyYAML jsonschema`).
-
-```sh
-python checks/solver.py checks/example.json
-python checks/verify.py
-python lean/scripts/sync_targets.py --check
-python checks/package.py --check
+data = {'taxa': [0, 1, 2, 3, 4], 'leaves': 4,
+        'triplets': [[0, 1, 2], [0, 2, 1, 3], [0, 3, 1, 5]]}
+for method in ('dense', 'sparse'):
+    result = solve(dict(data, method=method))
+    assert result['score'] == '8'
+    print(result['tree_newick'])
 ```
-
-The input gives `taxa`, the retained `leaves` count, and triplet rows
-`[left, right, out, optional_weight]`. Weights may be rational strings such as
-`"7/11"`. The output includes selected taxa, exact score, Newick tree and
-a full-taxon compatibility witness. Incompatible inputs are rejected.
-
-## Verification boundary
-
-The Lean sources are complete proof drafts, without implementation/Solution
-admissions or custom axioms. **Lean was not compiled.** Source review and
-finite checks do not establish kernel acceptance. Comparator, NanoDa and the
-axiom-printing script have not run; no external Palomar submission is claimed.
-
-The formal definitions are actual finite cluster hierarchies and their
-displayed triplets. The standard tree/hierarchy representation, BUILD,
-classical source complexity theorems, and encoding/runtime analysis remain
-cited background. The new finite value-preserving constructions and
-arbitrary-solution extraction are developed explicitly in source.
-
-Checks passed for all 20 hypergraphs through four taxa and 258 retained-subset
-optima, 5,404 graph/budget cases, and 150 rationally weighted cases with 818
-restriction comparisons. The independent binary-tree generator counts all
-1,070 labelled trees through six taxa. These are error-detection checks,
-not the general proof.
-
-The-Anh Vu-Le directed the work. OpenAI Codex drafted the mathematics,
-implementation, manuscript and Lean source. Apache-2.0.

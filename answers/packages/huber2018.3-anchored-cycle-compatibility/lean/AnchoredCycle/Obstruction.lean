@@ -1,4 +1,8 @@
-import AnchoredCycle.NormalForm
+module
+
+public import AnchoredCycle.NormalForm
+
+@[expose] public section
 
 open scoped List
 
@@ -6,8 +10,7 @@ namespace AnchoredCycle
 
 variable {α : Type*}
 
-/-- Pairwise support intersections of size at most two prevent every CL3
-application: its two premises share the three distinct taxa a,c,d. -/
+/-- `lem:closed` Pairwise overlaps of at most two taxa preclude CL3. -/
 theorem sparse_support_closed [DecidableEq α] {F : Finset (CycleQ α)}
     (hs : SparseSupport F) : CL3Closed F := by
   intro a b c d e hn hq hr
@@ -33,8 +36,7 @@ theorem sparse_support_closed [DecidableEq α] {F : Finset (CycleQ α)}
   rw [hcard] at hlarge
   omega
 
-/-- No repetition-free word can place its first entry strictly in the middle
-of a displayed three-term subsequence. This is the general obstruction. -/
+/-- `lem:extreme` The first label in an order cannot serve as a middle. -/
 theorem head_not_between {h a c : α} {l : List α} (hn : (h :: l).Nodup) :
     ¬ Between (h :: l) ⟨a,h,c⟩ := by
   have aux : ∀ x y : α, ¬ ([x,h,y] <+ h :: l) := by
@@ -54,9 +56,12 @@ theorem fano_distinct (i : Fin 7) :
     [(fanoTriple i).left, (fanoTriple i).middle, (fanoTriple i).right].Nodup := by
   fin_cases i <;> decide
 
+/-- `thm:fano` The Fano supports are distinct. -/
 theorem fano_support_injective :
-    Function.Injective (fun i : Fin 7 => (fanoInput i).support) := by decide
+    Function.Injective (fun i : Fin 7 => (fanoInput i).support) := by
+  decide
 
+/-- `thm:fano` Two Fano rows overlap at the anchor and one further taxon. -/
 theorem fano_support_intersection (i j : Fin 7) (h : i ≠ j) :
     ((fanoInput i).support ∩ (fanoInput j).support).card = 2 := by
   fin_cases i <;> fin_cases j <;> simp_all [fanoInput, cycleQ]
@@ -70,10 +75,11 @@ theorem fano_sparse_support : SparseSupport fanoSystem := by
 
 theorem fano_closed : CL3Closed fanoSystem := sparse_support_closed fano_sparse_support
 
-theorem fano_size : fanoSystem.card = 7 := by decide
+/-- `thm:fano` The family has seven rows. -/
+theorem fano_size : fanoSystem.card = 7 := by
+  decide
 
-/-- The Fano obstruction is uniform over all possible linear orders, with no
-exhaustive enumeration or compatibility assumption in the proof. -/
+/-- Every taxon is required as a middle, including the first in any order. -/
 theorem fano_no_order (l : List (Fin 7)) (hn : l.Nodup) (hne : l ≠ []) :
     ¬ ∀ i : Fin 7, Between l (fanoTriple i) := by
   intro h
@@ -81,8 +87,7 @@ theorem fano_no_order (l : List (Fin 7)) (hn : l.Nodup) (hne : l ≠ []) :
   | nil => exact hne rfl
   | cons a l => exact head_not_between hn (h a)
 
-/-- Every binary rooted-cactus representation on these seven non-anchor taxa
-fails at least one of the seven input cycles. -/
+/-- `thm:five` Every network violates a Fano constraint. -/
 theorem fano_no_network (n : Cactus (Fin 7)) (hn : On Finset.univ n) :
     ¬ ∀ i : Fin 7, Displays n (fanoTriple i) := by
   have hne : frontier n ≠ [] := by
@@ -118,8 +123,7 @@ theorem last_not_between {l : List α} (hn : l.Nodup) (hne : l ≠ [])
   rw [hlast] at hr
   exact first_not_between (List.nodup_reverse.mpr hn) hrev a c hr
 
-/-- Both extremes fail their own designated-middle constraint.  This proves
-5 as a uniform upper bound, without enumerating permutations in Lean. -/
+/-- Both extreme taxa fail their designated constraints. -/
 theorem fano_at_most_five (l : List (Fin 7)) (hl : l.Perm fanoLabels) :
     (Finset.univ.filter (fun i : Fin 7 => Between l (fanoTriple i))).card ≤ 5 := by
   have hn : l.Nodup := hl.nodup_iff.mpr (by decide)
@@ -151,6 +155,7 @@ theorem fano_witness_five :
       (Finset.univ.filter (fun i : Fin 7 => Between fanoWitness (fanoTriple i))).card = 5 := by
   decide
 
+/-- `thm:five` A concrete order attains the optimum five. -/
 theorem fano_exact_maximum :
     IsGreatest {s : ℕ | ∃ l : List (Fin 7), l.Perm fanoLabels ∧
       (Finset.univ.filter (fun i : Fin 7 => Between l (fanoTriple i))).card = s} 5 := by
@@ -166,6 +171,7 @@ theorem cut_not_mem_lift [DecidableEq α] (F : Finset (CycleQ α))
     (a b c d : α) (s t : Bool) : cutQ a b c d s t ∉ liftCycles F := by
   simp [cutQ, liftCycles]
 
+/-- `lem:closed` On cycle input full rule closure reduces to CL3. -/
 theorem lift_closed_iff [DecidableEq α] (F : Finset (CycleQ α)) :
     QnetClosed (liftCycles F) ↔ CL3Closed F := by
   constructor
@@ -184,6 +190,7 @@ theorem lift_closed_iff [DecidableEq α] (F : Finset (CycleQ α)) :
       exact (cyclic_mem_lift F _).mpr
         (h a b c d e hn ((cyclic_mem_lift F _).mp hq) ((cyclic_mem_lift F _).mp hr))
 
+/-- `thm:fano` The Fano rows trigger no new conclusion. -/
 theorem fano_all_rules_closed : QnetClosed (liftCycles fanoSystem) := by
   exact (lift_closed_iff fanoSystem).mpr fano_closed
 
@@ -208,8 +215,7 @@ theorem fano_order_score (l : List (Fin 7)) :
   · intro i _ j _ h
     exact fanoTriple_injective h
 
-/-- Exact network optimum, not merely the optimum of the surrogate order
-problem.  The normal form and finite order extremum are both used. -/
+/-- `thm:five` The network optimum is five. -/
 theorem fano_network_exact_maximum :
     IsGreatest {s : ℚ | ∃ n : Cactus (Fin 7), On Finset.univ n ∧
       networkScore fanoConstraints fanoWeight n = s} 5 := by

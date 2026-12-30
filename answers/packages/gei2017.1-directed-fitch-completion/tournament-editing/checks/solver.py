@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
 """Round a supplied directed-cograph cotree without increasing tournament edit cost.
 
-Input JSON: {"tournament": [[0,1,...],...], "cotree": ["series",0,["forward",1,2]],
-             "weights": [[0,1,...],...]}.
+Provide a tournament matrix, a cotree and optional weight matrix in JSON.
 Modes are parallel, series, forward, backward. Leaves are integer vertex IDs.
 Weights are optional nonnegative symmetric integer prices, one price per arc edit.
-This routine rounds a supplied cotree; it does not solve the NP-hard optimization.
+The order and costs refer to the supplied candidate.
 """
 
 import argparse
@@ -16,16 +15,16 @@ MODES = {"parallel", "series", "forward", "backward"}
 
 
 def leaves(c):
-    if isinstance(c, int):
+    if type(c) is int:
         return (c,)
-    if not isinstance(c, (list, tuple)) or len(c) != 3 or c[0] not in MODES:
+    if not isinstance(c, (list, tuple)) or len(c) != 3 or not isinstance(c[0], str) or c[0] not in MODES:
         raise ValueError("A cotree is an integer leaf or [mode,left,right].")
     return leaves(c[1]) + leaves(c[2])
 
 
 def graph(c):
     """Literal directed edge set of a cotree."""
-    if isinstance(c, int):
+    if type(c) is int:
         return set()
     mode, l, r = c
     a, b = leaves(l), leaves(r)
@@ -52,7 +51,7 @@ def feedback(tournament, w, order):
 
 
 def round_cotree(tournament, w, c):
-    if isinstance(c, int):
+    if type(c) is int:
         return [c]
     mode, left, right = c
     lo = round_cotree(tournament, w, left)
@@ -70,15 +69,15 @@ def validate(t, w, c):
     n = len(t)
     if n == 0:
         raise ValueError("Use the empty graph directly for zero vertices.")
-    if any(len(row) != n for row in t) or any(len(row) != n for row in w):
+    if len(w) != n or any(len(row) != n for row in t) or any(len(row) != n for row in w):
         raise ValueError("Matrices must be square.")
     if any(t[i][i] != 0 for i in range(n)):
         raise ValueError("Tournament loops must be zero.")
-    if any(t[i][j] not in (0, 1, False, True) for i in range(n) for j in range(n)):
+    if any(type(t[i][j]) not in (int, bool) or t[i][j] not in (0, 1) for i in range(n) for j in range(n)):
         raise ValueError("Tournament entries must be binary.")
     if any(t[i][j] + t[j][i] != 1 for i in range(n) for j in range(i + 1, n)):
         raise ValueError("Exactly one direction is required for each distinct pair.")
-    if any(not isinstance(w[i][j], int) or w[i][j] < 0 or w[i][j] != w[j][i]
+    if any(type(w[i][j]) is not int or w[i][j] < 0 or w[i][j] != w[j][i]
            for i in range(n) for j in range(n)):
         raise ValueError("Weights must be nonnegative symmetric integers.")
     if sorted(leaves(c)) != list(range(n)):
@@ -92,17 +91,19 @@ def solve(data):
     validate(t, w, c)
     order = round_cotree(t, w, c)
     before = arc_cost(t, w, graph(c))
-    after = arc_cost(t, w, ordered_graph(order))
+    target = ordered_graph(order)
+    after = arc_cost(t, w, target)
     backwards = feedback(t, w, order)
-    assert after == 2 * backwards and after <= before
+    added = sum(w[i][j] for i, j in target if not t[i][j])
+    removed = sum(w[i][j] for i in range(n) for j in range(n) if t[i][j] and (i, j) not in target)
+    assert added == removed == backwards and after == added + removed and after <= before
     return {"order": order, "cotree_edit_cost": before, "order_edit_cost": after,
-            "feedback_weight": backwards,
-            "optimality_claim": "No global optimum is asserted by this rounding routine."}
+            "feedback_weight": backwards, "insertions": added, "deletions": removed}
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("input", nargs="?", help="JSON input; defaults to stdin")
+    parser.add_argument("input", nargs="?", help="JSON input file (standard input by default)")
     args = parser.parse_args()
     with open(args.input) if args.input else sys.stdin as handle:
         result = solve(json.load(handle))

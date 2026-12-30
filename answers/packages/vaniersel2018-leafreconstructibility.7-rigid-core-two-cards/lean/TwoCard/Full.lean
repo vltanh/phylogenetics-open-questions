@@ -82,7 +82,13 @@ theorem rigid_two_card_size_free {Y : Finset ℕ} {C G A B : Graph}
           (erase (attach A₀ v x) {y}) at f₀
         rw [hvq] at f₀
         rw [erase_fan_leaf hc.1 g.second gt.x_fresh] at f₀
-        simpa [hxy, hyY, eq_comm] using f₀
+        have herr : (insert x (insert y Y)).erase y = insert x Y := by
+          ext z
+          by_cases he : z = y
+          · subst z
+            simp [hxy.symm, hyY]
+          · simp [he]
+        rwa [herr] at f₀
       have hm : ({c, d} : Finset ℕ) = {a, b} :=
         rigid_insertion_mark hc.1 hr ge g.first (fe.symm.trans fy)
       exact (g.edges_ne hm.symm).elim

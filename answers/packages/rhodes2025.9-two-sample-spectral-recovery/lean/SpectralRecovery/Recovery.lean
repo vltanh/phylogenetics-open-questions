@@ -1,55 +1,15 @@
-import SpectralRecovery.Spectrum
+module
 
-/-!
-# Recovery of finite positive, rate-separated edge profiles
+public import SpectralRecovery.Model
+public import SpectralRecovery.Spectrum
 
-An edge contributes its positive exponential density on one open lifetime
-interval.  Its upper endpoint may be infinite.  The theorem compares arbitrary
-finite families; it does not assume that their rates, endpoints, or numbers of
-edges are already equal.
--/
+@[expose] public section
 
 noncomputable section
 
 open scoped BigOperators
 
 namespace SpectralRecovery
-
-@[ext]
-structure ExpEdge where
-  rate : ℝ
-  birth : ℝ
-  death : Option ℝ
-  amplitude : ℝ
-
-def ExpEdge.Active (e : ExpEdge) (t : ℝ) : Prop :=
-  e.birth < t ∧ match e.death with
-    | none => True
-    | some d => t < d
-
-def ExpEdge.Valid (e : ExpEdge) : Prop :=
-  0 < e.rate ∧ 0 < e.amplitude ∧
-    ∀ d, e.death = some d → e.birth < d
-
-def ExpEdge.coeff (e : ExpEdge) (t : ℝ) : ℝ :=
-  by
-    classical
-    exact if e.Active t then e.amplitude else 0
-
-def profileDensity {ι : Type*} [Fintype ι] (E : ι → ExpEdge) (t : ℝ) : ℝ :=
-  ∑ i, (E i).coeff t * Real.exp (-(E i).rate * t)
-
-def rateCoefficient {ι : Type*} [Fintype ι] (E : ι → ExpEdge) (r t : ℝ) : ℝ :=
-  ∑ i, if (E i).rate = r then (E i).coeff t else 0
-
-def profileRates {ι : Type*} [Fintype ι] (E : ι → ExpEdge) : Finset ℝ :=
-  Finset.univ.image (fun i => (E i).rate)
-
-def profileEndpoints {ι : Type*} [Fintype ι] (E : ι → ExpEdge) : Finset ℝ :=
-  Finset.univ.image (fun i => (E i).birth) ∪
-    Finset.univ.biUnion (fun i => match (E i).death with
-      | none => ∅
-      | some d => {d})
 
 theorem rate_mem_profileRates {ι : Type*} [Fintype ι]
     (E : ι → ExpEdge) (i : ι) : (E i).rate ∈ profileRates E := by
@@ -89,14 +49,14 @@ theorem finite_endpoint_gap (B : Finset ℝ) (t : ℝ) :
       · refine ⟨max a c, b, max_lt hat hct, htb, ?_⟩
         intro x hx
         rcases Finset.mem_insert.mp hx with rfl | hx
-        · exact Or.inl (le_max_right a c)
+        · exact Or.inl (le_max_right a x)
         · rcases hgap x hx with hxa | hbx
           · exact Or.inl (hxa.trans (le_max_left a c))
           · exact Or.inr hbx
       · refine ⟨a, min b c, hat, lt_min htb htc, ?_⟩
         intro x hx
         rcases Finset.mem_insert.mp hx with rfl | hx
-        · exact Or.inr (min_le_right b c)
+        · exact Or.inr (min_le_right b x)
         · rcases hgap x hx with hxa | hbx
           · exact Or.inl hxa
           · exact Or.inr ((min_le_left b c).trans hbx)
@@ -271,9 +231,9 @@ theorem edge_record_from_coefficients (e f : ExpEdge)
     have hh := hc t ht
     by_cases ha : e.Active t <;> by_cases hb : f.Active t
     · exact iff_of_true ha hb
-    · simp only [ExpEdge.coeff, if_pos ha, if_neg hb] at hh
+    · simp only [ExpEdge.coeff, ite_eq_left ha, ite_eq_right hb] at hh
       exact (ne_of_gt he.2.1 hh).elim
-    · simp only [ExpEdge.coeff, if_neg ha, if_pos hb] at hh
+    · simp only [ExpEdge.coeff, ite_eq_right ha, ite_eq_left hb] at hh
       exact (ne_of_gt hf.2.1 hh.symm).elim
     · exact iff_of_false ha hb
   have hbirth : e.birth = f.birth := by
@@ -291,7 +251,7 @@ theorem edge_record_from_coefficients (e f : ExpEdge)
   have hamp : e.amplitude = f.amplitude := by
     obtain ⟨t, hea, _, htB⟩ := active_point_before e he B (e.birth + 1) (by linarith)
     have hfa := (hactive t htB).mp hea
-    simpa only [ExpEdge.coeff, if_pos hea, if_pos hfa] using hc t htB
+    simpa only [ExpEdge.coeff, ite_eq_left hea, ite_eq_left hfa] using hc t htB
   have hdeath : e.death = f.death := by
     cases hed : e.death with
     | none =>
@@ -344,7 +304,7 @@ theorem edge_record_from_coefficients (e f : ExpEdge)
                 have htd : t < d := by simpa [ExpEdge.Active, hed] using hea.2
                 have hdt : d < t := (le_max_right f.birth d).trans_lt hlt
                 exact not_lt_of_ge hdt.le htd
-            simpa [hed, hfd, hdu]
+            simp [hdu]
   apply ExpEdge.ext <;> assumption
 
 /-- Each edge has a unique matching record in every separated positive family
@@ -386,10 +346,10 @@ theorem recover_one_edge {ι κ : Type*} [Fintype ι] [Fintype κ]
   refine ⟨j, hm, ?_⟩
   intro k hk
   apply hFs
+  change (F k).rate = (F j).rate
   rw [← hk, ← hm]
 
-/-- Complete two-model identification, allowing different finite index types
-and different numbers of edges a priori. -/
+/-- `thm:tracking` Complete two-model identification, allowing different finite index types and different numbers of edges a priori. -/
 theorem separated_profiles_identifiable {ι κ : Type*} [Fintype ι] [Fintype κ]
     (E : ι → ExpEdge) (F : κ → ExpEdge)
     (hE : ∀ i, (E i).Valid) (hF : ∀ j, (F j).Valid)
@@ -402,10 +362,7 @@ theorem separated_profiles_identifiable {ι κ : Type*} [Fintype ι] [Fintype κ
     fun j => recover_one_edge F E hF hE hFs hEs
       (fun t ht => (heq t (by simpa [Finset.union_comm] using ht)).symm) j⟩
 
-/-- With vertices indexed by their distinct ages, edge incidence is determined
-by the recovered lifetime endpoints. -/
-def ExpEdge.Follows (e f : ExpEdge) : Prop := e.death = some f.birth
-
+/-- `lem:decode` Recovered edge endpoints identify consecutive edges. -/
 theorem recovered_incidence (e₁ e₂ f₁ f₂ : ExpEdge)
     (h₁ : e₁ = f₁) (h₂ : e₂ = f₂) : e₁.Follows e₂ ↔ f₁.Follows f₂ := by
   subst f₁

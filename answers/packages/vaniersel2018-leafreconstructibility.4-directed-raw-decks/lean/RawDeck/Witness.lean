@@ -1,4 +1,8 @@
-import RawDeck.Counts
+module
+
+public import RawDeck.Counts
+
+@[expose] public section
 
 namespace RawDeck
 
@@ -138,8 +142,8 @@ theorem detect_suppression (G : Diagram) (hG : Valid G) {x y z w : ℕ}
       have hb := three_children G hx hy hw hxy hxw hyw rfl hsib.symm he
       have ho := hs.2
       omega
-    simp only [if_neg hzp, Nat.add_zero] at hzout
-    simp only [if_neg hwp, Nat.add_zero] at hwout
+    simp only [ite_eq_right hzp, Nat.add_zero] at hzout
+    simp only [ite_eq_right hwp, Nat.add_zero] at hwout
     exact ⟨hi.trans hs.1,hzout.trans hs.2,hwout.trans hs.2⟩
   · rintro ⟨hin,hzo,hwo⟩
     refine ⟨hi.symm.trans hin,?_⟩
@@ -147,11 +151,11 @@ theorem detect_suppression (G : Diagram) (hG : Valid G) {x y z w : ℕ}
     · by_cases hwp : G.leafParent w = G.leafParent x
       · have hb := four_children G hx hy hz hw hxy hxz hxw hyz hyw hzw
           rfl hsib.symm hzp hwp
-        simp only [if_pos hzp] at hzout
+        simp only [ite_eq_left hzp] at hzout
         omega
-      · simp only [if_neg hwp, Nat.add_zero] at hwout
+      · simp only [ite_eq_right hwp, Nat.add_zero] at hwout
         exact hwout.symm.trans hwo
-    · simp only [if_neg hzp, Nat.add_zero] at hzout
+    · simp only [ite_eq_right hzp, Nat.add_zero] at hzout
       exact hzout.symm.trans hzo
 
 theorem finite_maximum (s : Finset ℕ) (f : ℕ → ℕ) (hn : s.Nonempty) :
@@ -211,4 +215,3 @@ theorem terminal_alternative (G : Diagram) (hG : Valid G) (hn : G.labels.Nonempt
     exact Or.inr ⟨x,hx,y,hy,Ne.symm hyx,hpx.trans hpy.symm⟩
 
 end RawDeck
-

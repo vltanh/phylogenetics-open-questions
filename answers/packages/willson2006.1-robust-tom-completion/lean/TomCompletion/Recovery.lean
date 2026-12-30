@@ -1,5 +1,8 @@
-import TomCompletion.Metric
+module
 
+public import TomCompletion.Metric
+
+@[expose] public section
 namespace TomCompletion
 variable {V : Type*} [SemilatticeInf V] {X : Set V}
 

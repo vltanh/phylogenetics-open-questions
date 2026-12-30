@@ -1,6 +1,8 @@
-import B2Variance.Main
+module
 
-/-! Complete manually audited draft solutions; kernel and Comparator not run. -/
+public import B2Variance.Main
+
+@[expose] public section
 
 namespace B2VarianceChallenge
 
@@ -62,7 +64,40 @@ theorem pda_variance_step (n : ℕ) :
         (2 * (n + 2 : ℚ) * (n + 3) ^ 2 * (n + 4)) -
       (n + 2 : ℚ) / (4 * (2 * n + 1)) * variance (pda n) := by
   exact B2Variance.pda_variance_step n
+
 theorem entropy_iso {a b : Tree} (h : Iso a b) : entropy a = entropy b := by
   exact B2Variance.entropy_iso h
+
+theorem central_lower (k : ℕ) :
+    (63 / 256 : ℚ) * 11 / (k + 11 : ℚ) ≤ centralFactor (k + 5) := by
+  exact B2Variance.central_lower k
+
+theorem harmonic2_lower (k : ℕ) :
+    (5269 / 3600 : ℚ) + (1 / 6 - 1 / (k + 6 : ℚ)) ≤ harmonic2 (k + 5) := by
+  exact B2Variance.harmonic2_lower k
+
+theorem yule_envelope (k : ℕ) :
+    variance (yule (k + 5)) ≤
+      2 - 2 * ((63 / 256 : ℚ) * 11 / (k + 11 : ℚ)) -
+       (5269 / 3600 + (1 / 6 - 1 / (k + 6 : ℚ))) := by
+  exact B2Variance.yule_envelope k
+
+theorem pda_exceeds_yule (k : ℕ) :
+    variance (yule (k + 5)) < variance (pda (k + 5)) := by
+  exact B2Variance.pda_exceeds_yule k
+
+theorem variance_crossing (n : ℕ) :
+    (n ≤ 2 → variance (yule n) = variance (pda n)) ∧
+    (3 ≤ n → n ≤ 4 → variance (pda n) < variance (yule n)) ∧
+    (5 ≤ n → variance (yule n) < variance (pda n)) := by
+  exact B2Variance.variance_crossing n
+
+theorem yule_strict (k : ℕ) :
+    variance (yule (k + 2)) < variance (yule (k + 3)) := by
+  exact B2Variance.yule_strict k
+
+theorem pda_strict (k : ℕ) :
+    variance (pda (k + 2)) < variance (pda (k + 3)) := by
+  exact B2Variance.pda_strict k
 
 end B2VarianceChallenge

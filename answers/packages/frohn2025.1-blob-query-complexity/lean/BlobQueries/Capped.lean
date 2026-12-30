@@ -7,8 +7,7 @@ public import BlobQueries.TraceReplay
 
 namespace BlobQueries
 
-/-- The cap bounds actual requests for every oracle, including inconsistent
-answers that violate the geometric hypotheses of the reconstruction. -/
+/-- `lem:cap` Every capped execution respects its request limit. -/
 theorem limitProgram_queries {κ α : Type} (oracle : κ → Answer)
     (budget : Nat) (program : OracleProgram κ α) :
     (evalOracle oracle (limitProgram budget program)).queries.length ≤ budget := by
@@ -22,7 +21,7 @@ theorem limitProgram_queries {κ α : Type} (oracle : κ → Answer)
           simpa [limitProgram, evalOracle] using
             Nat.succ_le_succ (ih (next (oracle query)))
 
-/-- A sufficient cap preserves both the value and the entire actual trace. -/
+/-- `lem:cap` A sufficient cap preserves both the outcome and the full trace. -/
 theorem limitProgram_exact {κ α : Type} (oracle : κ → Answer)
     (budget : Nat) (program : OracleProgram κ α)
     (hbound : (evalOracle oracle program).queries.length ≤ budget) :
@@ -57,8 +56,7 @@ theorem limitProgram_replay {κ α : Type} (reference observed : κ → Answer)
     exact hbound
   rw [limitProgram_exact observed budget program hobserved, hrun]
 
-/-- A wrong value or a cap failure requires an error on the original exact
-trace; no union over requests reached only after errors is needed. -/
+/-- `lem:cap` Wrong outcomes and cap failures require an error on the reference trace. -/
 theorem limitProgram_error_on_reference_trace {κ α : Type}
     (reference observed : κ → Answer) (budget : Nat) (program : OracleProgram κ α)
     (hbound : (evalOracle reference program).queries.length ≤ budget)

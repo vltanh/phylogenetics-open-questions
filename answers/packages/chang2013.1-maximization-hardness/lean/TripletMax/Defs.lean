@@ -1,9 +1,12 @@
-import Mathlib
+module
 
-/-! Concrete binary trees, LCA addresses, rooted triplets, and their scores.
-No theorem declarations or extra axioms occur in this file. -/
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Fintype.EquivFin
+public import Mathlib.Tactic.DeriveFintype
+public import Mathlib.Algebra.Order.Ring.Rat
 
--- BEGIN SHARED DEFINITIONS
+@[expose] public section
+
 namespace TripletMax
 
 inductive Tree where
@@ -70,7 +73,7 @@ def induced (t : Tree) (q : Triple) : Resolution :=
   else .bc
 
 /-- LCA-mapping duplication count of the two internal gene-tree vertices.
-The first summand is the cherry vertex; the second is the gene-tree root. -/
+The summands come from the cherry vertex and the gene-tree root. -/
 def dup (t : Tree) (q : Triple) (r : Resolution) : ℕ :=
   (if lca t (cherry q r) = lca t {cherryFirst q r} ∨
       lca t (cherry q r) = lca t {cherrySecond q r} then 1 else 0) +
@@ -130,4 +133,3 @@ def LcaTrichotomy (ab ac bc root : List Bool) : Prop :=
   (bc ≠ root ∧ ab = root ∧ ac = root)
 
 end TripletMax
--- END SHARED DEFINITIONS

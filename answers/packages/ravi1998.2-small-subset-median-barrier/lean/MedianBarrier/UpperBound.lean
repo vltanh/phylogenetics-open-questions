@@ -1,5 +1,9 @@
-import MedianBarrier.Candidates
+module
 
+public import MedianBarrier.Candidates
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+
+@[expose] public section
 namespace MedianBarrier
 
 open Finset
@@ -25,8 +29,6 @@ lemma double_incidence {n : ℕ} (v : Fin n → ℕ) :
   rw [hside, hother]
   ring
 
-/- The classical leaf-medoid averaging upper bound, including its exact
-   finite-n improvement. No finiteness assumption is made on the ambient metric. -/
 theorem star_medoid_upper {α : Type*} {n : ℕ} (d : α → α → ℕ)
     (hd : IsMetricScoring d) (leaves : Fin n → α) (center : α) (hn : 0 < n) :
     ∃ j : Fin n, n * metricStarCost d leaves (leaves j) ≤
@@ -35,7 +37,7 @@ theorem star_medoid_upper {α : Type*} {n : ℕ} (d : α → α → ℕ)
       if j = i then 0 else d center (leaves j) + d center (leaves i) := by
     by_cases h : j = i
     · subst i; simp [hd.1]
-    · rw [if_neg h]
+    · rw [ite_eq_right h]
       have ht := hd.2.2.2 (leaves j) center (leaves i)
       simpa only [hd.2.1 (leaves j) center] using ht
   have hsum : (∑ j, metricStarCost d leaves (leaves j)) ≤
@@ -49,7 +51,7 @@ theorem star_medoid_upper {α : Type*} {n : ℕ} (d : α → α → ℕ)
       _ = 2 * (n - 1) * metricStarCost d leaves center :=
         double_incidence (fun i => d center (leaves i))
   by_contra hnot
-  push_neg at hnot
+  push Not at hnot
   let j₀ : Fin n := ⟨0, hn⟩
   have hs := sum_lt_sum
     (s := (univ : Finset (Fin n)))

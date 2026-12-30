@@ -1,9 +1,5 @@
 #!/usr/bin/env python3
-"""Independent exact-rational checks; no Lean executable is invoked.
-
-Uses only Python's standard library. These examples test the mathematical semantics,
-not Lean elaboration or a universal theorem by finite sampling.
-"""
+"""Exact rational checks of hidden-state recursions and word-law identities."""
 from fractions import Fraction as Q
 from itertools import product
 from pathlib import Path
@@ -197,21 +193,25 @@ def main():
     for path in [*lib.glob('*.lean'),pal/'Solution.lean']:
         clean = re.sub(r'/\-.*?\-/', '', path.read_text(), flags=re.S)
         clean = re.sub(r'--[^\n]*', '', clean)
-        check('proof-bearing sources have no holes or new axioms', not re.search(r'\b(sorry|admit|axiom)\b', clean))
-    def block(path):
-        return path.read_text().split('-- BEGIN SHARED DEFINITIONS\n')[1].split('-- END SHARED DEFINITIONS')[0]
-    check('independent challenge definitions match', block(lib/'Defs.lean')==block(pal/'Challenge.lean'))
+        check('proof hygiene', not re.search(r'\b(sorry|admit|axiom)\b', clean))
     config=json.loads((pal/'comparator.json').read_text())
     challenge=(pal/'Challenge.lean').read_text()
     solution=(pal/'Solution.lean').read_text()
-    check('challenge imports only Mathlib', re.findall(r'^import (.*)$',challenge,re.M)==['Mathlib'])
+    imports = re.findall(r'^public import IndependentSwitching\.(.*)$', challenge, re.M)
+    check('definition-only imports', imports and all(name.endswith('Defs') for name in imports))
     for qualified in config['theorem_names']:
         name=qualified.rsplit('.',1)[1]
         def statement(text):
             return re.sub(r'\s+',' ',text.split('theorem '+name,1)[1].split(' := by',1)[0]).strip()
         check('challenge and solution statements match',statement(challenge)==statement(solution))
         check('solution delegates to matching proof', 'exact IndependentSwitching.'+name in solution)
-    print(json.dumps({'status':'PASS','arithmetic':'exact rational; Python standard library',
+    from verify_profiles import main as check_profiles
+    check_profiles()
+    from verify_conditioned import main as check_conditioned
+    check_conditioned()
+    from verify_collisions import main as check_collisions
+    check_collisions()
+    print(json.dumps({'status':'PASS','arithmetic':'exact rational in the Python standard library',
                       'runtime_verification_record':'checks/VERIFICATION.md','checks':COUNTS,
                       'total_checks':sum(COUNTS.values())},indent=2))
 

@@ -1,61 +1,15 @@
-# Every number of taxa at least six: a hand proof
+# Expanding the witnesses
 
-This note strengthens the six-taxon separation to an unbounded class. The exact
-six-taxon certificate and scalar contamination bound have Lean proof drafts.
-The tree expansion and its stochastic coupling below have not been formalized;
-they are not included in the Palomar theorem claim.
+Use either caterpillar in the [manuscript](docs/paper.pdf). Replace a by a binary species clade with k+1 leaves for any positive k. This adds k proper internal populations including the stem. Keep the old proper internal lengths and give each added population length log(1000k). Pendant lengths can make the species tree ultrametric. To allow room for the added clade, increase the old divergence times by a common amount.
 
-Fix `n >= 7` and put `k = n - 6`. Replace taxon `a` of the six-taxon species tree
-by any rooted binary clade with `k+1` leaves. Give each of its `k` internal
-populations, counting its stem, length
+## Feature correspondence
 
-`L = log(1000*k)`.
+Orient unrooted splits by their side away from f. The map from enlarged leaves to original leaves sends the full new group to a. It is onto, so taking inverse images preserves and reflects feature membership, disjointness and nesting. The k features of the added clade, including its stem, are forced on successful expansion. They lie within a single fiber. Every lifted old feature meets at least two fibers. Their union with the forced features is a hierarchy of size k+3. This is the binary bound in either setting. The expansion is injective, so the matching and greedy topologies stay distinct.
 
-Other proper internal branch lengths remain those of the six-taxon witness.
-Choose pendant lengths so that this is a temporal species tree; the original
-species divergence times may all be shifted upward by a common constant without
-altering any of their proper internal lengths.
+## Joint law
 
-Let E be the event that, successively from the tips upward, the two lineages
-entering each added internal population coalesce before leaving it. The Markov
-property and independence between populations give
+Proceed upward through the added populations. Conditional on the mergers required so far, exactly two lineages enter the next population. Their probability of failing to merge within that population is 1/(1000k). The product rule gives success probability (1−1/(1000k))ᵏ, at least 1−1/1000. Given success, the single lineage entering the original root population carries the prescribed new clade. Independence of population processes gives the original law on the remaining choices.
 
-`Pr(E) = (1 - 1/(1000*k))^k >= 1 - 1/1000`.
+For any topology or feature event, its joint probability with success equals the ideal expanded probability times the success probability. The total remaining mass is at most 1/1000. Every decisive comparison has ideal gap greater than 1/250, including comparisons against unsupported features and topologies and against forced features. Even concentrating all remaining mass on the losing event cannot reverse a comparison. Greedy accepts all the forced features, in any order, followed by the lifted greedy features.
 
-On E the new clade has its species-tree topology and contributes exactly one
-lineage to the original six-taxon process. Conditional on E, all other gene-tree
-choices have the original six-taxon law: the random variables governing the
-added populations are independent of the original population processes.
-Consequently the expanded gene-tree law is
-
-`P_new = (1-epsilon) E_* P_old + epsilon R`, with `0 <= epsilon <= 1/1000`,
-
-where `E_*` denotes the injective deterministic expansion of each old topology
-and R is some probability law on enlarged topologies. This expression is a
-coupling identity, not an assumption that conditional routes remain independent.
-
-For an expanded rival topology, the matching probability exceeds its probability
-by at least `(1-epsilon)*delta - epsilon`, where `delta > 1/250` is the old
-modal margin. This is positive. A topology outside the image has probability
-at most epsilon, whereas the expanded matching tree has probability at least
-`(1-epsilon)*0.0645 > epsilon`. Thus the expanded matching tree remains uniquely
-modal among *all* enlarged topologies, including those that break the new clade.
-
-There are exactly k forced new splits in every topology in the image of E.
-Each has probability at least `1-epsilon`; they are mutually compatible and
-compatible with all embedded old splits. Embedded old split probabilities
-change by at most epsilon, and their maximum is at most `0.6048+epsilon`.
-Any other split has probability at most epsilon. Hence greedy consensus first
-accepts all k forced splits, in any order. It then accepts the embedded old
-splits `ef`, `ab`, and `cd` in that strict order, because every relevant old gap
-exceeds `1/250 > 2*epsilon`. This produces `k+3=n-3` compatible splits and an
-incorrect binary tree.
-
-The separation therefore exists with finite positive internal lengths for every
-n >= 6. Each construction has strict modal and decisive greedy comparisons, so
-it persists on a nonempty open set of lengths. Ties among the forced new splits
-are harmless because these splits are mutually compatible.
-
-The general family, rather than only a fixed-size phenomenon, is the intended
-strengthening. Remaining formal work is to define the tree expansion map and
-prove its split correspondence and MSC coupling in Lean.
+Strict margins persist on an open set because the topology probabilities are finite polynomials in the branch survival parameters. The [proof map](docs/FORMALIZATION.md) identifies the hierarchy and probability theorems and the conditional law used by the construction.

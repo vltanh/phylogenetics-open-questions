@@ -1,4 +1,11 @@
-import CorrelatedToB.Defs
+module
+
+public import CorrelatedToB.Defs
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.Positivity
+
+@[expose] public noncomputable section
 
 namespace CorrelatedToB
 
@@ -15,8 +22,7 @@ theorem draw_sum (γ ρ : ℝ) (hρ : UnitInterval ρ) (c₀ c₁ : ℕ) :
   · simp [draw, hc, base]
   · have hd := ne_of_gt (denominator_pos ρ hρ c₀ c₁ (Nat.pos_of_ne_zero hc))
     have hn : ¬(c₀ = 0 ∧ c₁ = 0) := by omega
-    simp [draw, hc, base, hn]
-    push_cast
+    simp [draw, base, hn]
     rw [← add_div]
     exact (div_eq_iff hd).mpr (by ring)
 
@@ -26,12 +32,12 @@ theorem draw_nonneg (γ ρ : ℝ) (hγ : UnitInterval γ) (hρ : UnitInterval ρ
   by_cases hc : c₀ + c₁ = 0
   · simpa [draw, hc] using hbase
   · have hd := le_of_lt (denominator_pos ρ hρ c₀ c₁ (Nat.pos_of_ne_zero hc))
-    simp only [draw, hc, if_false]
+    simp only [draw, hc, ↓reduceIte]
     apply div_nonneg _ hd
     exact add_nonneg (mul_nonneg (sub_nonneg.mpr hρ.2) hbase)
       (mul_nonneg hρ.1 (by split <;> positivity))
 
-/-- The literal predictive rule is stochastic, including both correlation endpoints. -/
+/-- `lem:routing` Draws stay nonnegative and sum to one after any history. -/
 theorem draw_stochastic (γ ρ : ℝ) (hγ : UnitInterval γ) (hρ : UnitInterval ρ)
     (c₀ c₁ : ℕ) :
     0 ≤ draw γ ρ c₀ c₁ false ∧ 0 ≤ draw γ ρ c₀ c₁ true ∧
@@ -39,8 +45,7 @@ theorem draw_stochastic (γ ρ : ℝ) (hγ : UnitInterval γ) (hρ : UnitInterva
   ⟨draw_nonneg γ ρ hγ hρ c₀ c₁ false,
     draw_nonneg γ ρ hγ hρ c₀ c₁ true, draw_sum γ ρ hρ c₀ c₁⟩
 
-/-- The adjacent-transposition identity underlying exchangeable routing. -/
-theorem draw_swap (γ ρ : ℝ) (hρ : UnitInterval ρ) (c₀ c₁ : ℕ) :
+theorem draw_swap (γ ρ : ℝ) (_hρ : UnitInterval ρ) (c₀ c₁ : ℕ) :
     draw γ ρ c₀ c₁ false * draw γ ρ (c₀ + 1) c₁ true =
       draw γ ρ c₀ c₁ true * draw γ ρ c₀ (c₁ + 1) false := by
   by_cases hc : c₀ + c₁ = 0
@@ -51,14 +56,14 @@ theorem draw_swap (γ ρ : ℝ) (hρ : UnitInterval ρ) (c₀ c₁ : ℕ) :
     ring
   · have hleft : c₀ + 1 + c₁ ≠ 0 := by omega
     have hright : c₀ + (c₁ + 1) ≠ 0 := by omega
-    simp only [draw, hc, hleft, hright, if_false, base,
-      Bool.false_eq_true, ↓reduceIte]
+    simp only [draw, hc, hleft, hright, ↓reduceIte, base,
+      Bool.false_eq_true]
     push_cast
     have he : (c₀ : ℝ) + 1 + c₁ - 1 = c₀ + (c₁ + 1) - 1 := by ring
     rw [he]
     ring
 
-/-- Joint word probabilities depend only on the multiset of parental choices. -/
+/-- `lem:routing` Permuting assignments leaves their joint weight unchanged. -/
 theorem route_permutation (γ ρ : ℝ) (hρ : UnitInterval ρ)
     {u v : List Bool} (h : u.Perm v) (c₀ c₁ : ℕ) :
     routeWeight γ ρ c₀ c₁ u = routeWeight γ ρ c₀ c₁ v := by
@@ -70,23 +75,16 @@ theorem route_permutation (γ ρ : ℝ) (hρ : UnitInterval ρ)
       · rfl
       · simp only [routeWeight]
         have hs := draw_swap γ ρ hρ c₀ c₁
-        first
-        | simpa only [mul_assoc] using congrArg
-            (fun x => x * routeWeight γ ρ (c₀ + 1) (c₁ + 1) w) hs.symm
-        | simpa only [mul_assoc] using congrArg
+        simpa only [mul_assoc] using congrArg
             (fun x => x * routeWeight γ ρ (c₀ + 1) (c₁ + 1) w) hs
       · simp only [routeWeight]
         have hs := draw_swap γ ρ hρ c₀ c₁
-        first
-        | simpa only [mul_assoc] using congrArg
-            (fun x => x * routeWeight γ ρ (c₀ + 1) (c₁ + 1) w) hs
-        | simpa only [mul_assoc] using congrArg
+        simpa only [mul_assoc] using congrArg
             (fun x => x * routeWeight γ ρ (c₀ + 1) (c₁ + 1) w) hs.symm
       · rfl
   | trans h₁ h₂ ih₁ ih₂ => exact (ih₁ c₀ c₁).trans (ih₂ c₀ c₁)
 
-/-- Summing all continuations gives one after every history, which together
-with exchangeability yields deletion consistency of parental assignments. -/
+/-- `lem:routing` The total conditional mass of all continuations is one. -/
 theorem routing_completion_mass (γ ρ : ℝ) (hρ : UnitInterval ρ)
     (n c₀ c₁ : ℕ) : completionMass γ ρ c₀ c₁ n = 1 := by
   induction n generalizing c₀ c₁ with
@@ -109,8 +107,7 @@ theorem draw_one_true (ρ : ℝ) (hρ : UnitInterval ρ) (c : ℕ) :
     draw 1 ρ 0 c true = 1 := by
   simpa only [draw_one_false, zero_add] using draw_sum 1 ρ hρ 0 c
 
-/-- Fixing an inheritance parameter to a vertex deletes its other parent for
-every correlation value; this justifies the published graph specialization. -/
+/-- `lem:routing` Deterministic inheritance gives the corresponding pure word. -/
 theorem routing_vertices (ρ : ℝ) (hρ : UnitInterval ρ) (w : List Bool) :
     (routeWeight 0 ρ 0 0 w = if w.all (fun b => !b) then 1 else 0) ∧
     (routeWeight 1 ρ 0 0 w = if w.all id then 1 else 0) := by
@@ -129,14 +126,17 @@ theorem routing_vertices (ρ : ℝ) (hρ : UnitInterval ρ) (w : List Bool) :
         cases b <;> simp [routeWeight, draw_one_false, draw_one_true ρ hρ, ih]
   exact ⟨h₀ 0, h₁ 0⟩
 
+/-- `lem:routing` The probability for one lineage is independent of correlation. -/
 theorem single_lineage (γ ρ : ℝ) (b : Bool) :
     routeWeight γ ρ 0 0 [b] = base γ b := by
   cases b <;> simp [routeWeight, draw]
 
+/-- `lem:routing` Zero correlation gives the base probabilities at every draw. -/
 theorem independent_draw (γ : ℝ) (c₀ c₁ : ℕ) (b : Bool) :
-    draw γ 0 c₀ c₁ b = base γ b := by simp [draw]
+    draw γ 0 c₀ c₁ b = base γ b := by
+  simp [draw]
 
-/-- After the first choice, common inheritance copies the same parent. -/
+/-- `lem:routing` Unit correlation preserves a nonempty pure history. -/
 theorem common_pure_draw (γ : ℝ) (c : ℕ) (hc : 0 < c) :
     draw γ 1 c 0 false = 1 ∧ draw γ 1 c 0 true = 0 ∧
     draw γ 1 0 c false = 0 ∧ draw γ 1 0 c true = 1 := by

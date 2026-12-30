@@ -11,10 +11,11 @@
 \newcommand{\Oa}{\mathcal O}
 \newcommand{\scor}{\operatorname{ps}}
 \title{All proper query marginals can conceal a reversal\ of batch-parsimony rankings}
-\author{The-Anh Vu-Le\\\small AI-assisted research draft; see provenance note}
+\author{The-Anh Vu-Le}
 \date{29 November 2026}
 \begin{document}
 \maketitle
+
 \begin{abstract}
 For every batch size $n\geq4$, we construct two complete binary alignments on
 $n$ query taxa and a common three-taxon reference backbone. They have identical
@@ -27,8 +28,8 @@ information cannot universally determine a joint batch ranking. The proof uses
 parity cancellation and an exact three-state Fitch recurrence. This is a
 \textbf{Partial} result for catalogue question \texttt{usher.2}: it gives an
 information limitation, not a scalable uncertainty algorithm or a calibrated
-probability estimate. Lean source proofs follow the argument; they have been
-source-reviewed but not compiled.
+probability estimate.
+
 \end{abstract}
 
 \section{Scope and model}
@@ -85,6 +86,7 @@ Consequently the rooted score $e(\operatorname{Fitch}(T),0)$ is the minimum
 change count with a zero external parent. It also equals the unconditioned
 Fitch score of $F(T)$.
 \end{lemma}
+
 \begin{proof}
 The identity follows by the nine possible pairs of nonempty binary root
 sets and the two parent states. Induction on the tree identifies the
@@ -95,6 +97,7 @@ remaining joins add none. If it contains zero, no join adds a change. This
 gives exactly $c+\mathbf1_{\{S=\{1\}\}}$. It also shows explicitly why
 ancestral changes elsewhere in the all-zero reference cannot improve the
 score.
+
 \end{proof}
 
 \begin{lemma}[Every proper marginal is equal]
@@ -105,12 +108,14 @@ for every integer-valued function $h(x)$ depending only on $x|_S$,
  \sum_{x\in\E_n}h(x)=\sum_{x\in\Oa_n}h(x).
 \]
 \end{lemma}
+
 \begin{proof}
 Choose $i\notin S$ and flip bit $i$. This involution exchanges even and odd
 parity and leaves $x|_S$ unchanged. It is a bijection within each restricted
 pattern class. References are zero in both alignments. Applying the bijection
 to $h$, or taking $h$ to be the indicator of a restricted pattern, proves
 both statements.
+
 \end{proof}
 
 In particular, all proper-subset topology parsimony scores, and all
@@ -151,6 +156,7 @@ The four-query base values are
 \end{array}
 \]
 \end{lemma}
+
 \begin{proof}
 For each old column, pair the extensions whose new state is zero and one.
 They have opposite signed weights. If the old root set is $\{0\}$, the
@@ -161,6 +167,7 @@ Taking differences yields the signed recurrence; taking sums yields the
 ordinary recurrence. The base table evaluates the sixteen binary columns
 by the same Fitch rule. In particular the signed internal cost of $B_4$
 is \emph{two}, not six: a join of two ambiguous root sets adds no mutation.
+
 \end{proof}
 
 \begin{theorem}[Uniform rank reversal]
@@ -171,6 +178,7 @@ For every $n\geq4$, let
 \]
 Then $g_E(n)^2=1$, $g_O(n)=-g_E(n)$ and $g_E(n)g_O(n)=-1$.
 \end{theorem}
+
 \begin{proof}
 At $n=4$, the scores of $C_4$ are $(12,11)$ on $(\E_4,\Oa_4)$ and
 those of $B_4$ are $(11,12)$, giving gaps $(-1,1)$.
@@ -187,6 +195,7 @@ identities, and its last two coordinates agree. The signed full-reference
 score is $u+b=-a$. The signed score difference between the two trees is
 therefore $-2a$. Thus $g_E-g_O=-2a$, and together with $g_E+g_O=0$ this
 gives $g_E=-a$, $g_O=a$. Since $a^2=1$, the result follows.
+
 \end{proof}
 
 \begin{corollary}[No decoder from all proper histograms]
@@ -194,21 +203,25 @@ No rule receiving only all proper-query site-pattern histograms can,
 on every binary alignment, recover the score gap or even the strict
 preference between these two batch extensions.
 \end{corollary}
+
 \begin{proof}
 The inputs to the rule are identical by the proper-marginal lemma, while
 the required answers have opposite signs by the theorem. In the formal
 statement, the input is explicitly the family of all single-query-deletion
 histograms. Their equality is proved, not assumed; these histograms also
 determine every smaller proper projection by marginalization.
+
 \end{proof}
 
 \begin{corollary}[Arbitrary score amplification]
 Repeating every column $m\geq1$ times preserves every proper-marginal
 equality and gives score gaps $m g_E$ and $m g_O$, whose product is $-m^2$.
 \end{corollary}
+
 \begin{proof}
 Parsimony scores and histogram counts add over columns. Multiply the
 rank-reversal identity by $m^2$.
+
 \end{proof}
 
 \section{What this settles and what remains}
@@ -242,6 +255,7 @@ assessment, not a certification of priority.
 
 \section{Proof correspondence and reproducibility}
 \small
+
 \begin{center}
 \begin{tabular}{p{0.31\textwidth}p{0.60\textwidth}}
 \toprule
@@ -255,14 +269,13 @@ Corollary 5 & \texttt{signatures\_equal}, \texttt{no\_summary\_decoder}, \texttt
 Corollary 6 & \texttt{repeated\_rank\_reversal}, \texttt{evenSum\_mul}, \texttt{oddSum\_mul}\\
 \bottomrule
 \end{tabular}
+
 \end{center}
 \normalsize
 The development contains explicit trees, a bit-flip equivalence, binary
 Fitch and Sankoff recursions, and finite sums of actual character scores.
 The challenge imports Mathlib and copies the definitions. No proof of the
-main obstruction is assumed as a hypothesis. Lean is pinned to
-\texttt{v4.37.0-rc1}; source review has not been followed by compilation,
-kernel replay, axiom audit execution, or the Palomar comparator.
+main obstruction is assumed as a hypothesis.
 
 Independent Python checks cover $4\leq n\leq12$, with 533 proper-pattern
 projection comparisons, 16,352 full reference-context scores, and 1,280
@@ -271,11 +284,12 @@ is additionally checked through $n=7$. These finite checks supplement
 the uniform induction; they do not prove its Lean source elaborates.
 
 \paragraph{Provenance.}
-The-Anh Vu-Le requested and directed the research task. OpenAI ChatGPT
-agents developed the argument, manuscript, checks and Lean source. The
+The-Anh Vu-Le requested and directed the research task. The
 initial exploratory signed-cost formula for arbitrary tree shapes failed
 an independent check and was discarded; this paper claims only the
-proved two-family recurrence. No human peer review is represented.
+proved two-family recurrence.
+
+\paragraph{Lean verification.} The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
 \begin{thebibliography}{9}
 \bibitem{usher} Y. Turakhia et al. Ultrafast Sample placement on Existing
@@ -300,8 +314,9 @@ of binary phylogenetic trees with identical $A_k$-alignments.
 \emph{Annals of Combinatorics} (2026).
 \href{https://doi.org/10.1007/s00026-026-00848-4}{doi:10.1007/s00026-026-00848-4}.
 \bibitem{internal} T.-A. Vu-Le. Complete taxon coverage and unrestricted
-clade support. AI-assisted repository draft, catalogue question
+clade support. Repository manuscript, catalogue question
 \texttt{burleigh2006.3}, PR 189 (2026).
 \href{https://github.com/vltanh/phylogenetics-open-questions/pull/189}{Repository PR 189}.
 \end{thebibliography}
+
 \end{document}

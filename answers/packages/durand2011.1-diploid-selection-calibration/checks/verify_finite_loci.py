@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent exhaustive-word checks of the finite-locus extension; no Lean invocation."""
+"""Compare finite-locus recursions with exhaustive ternary words."""
 from __future__ import annotations
 from collections import defaultdict
 from fractions import Fraction as F
@@ -109,7 +109,7 @@ for shift in range(len(choices)):
     audit([choices[(shift+i)%len(choices)] for i in range(5)])
 
 # Genotype-model experiments use nonconstant frequencies, P3 frequencies, and
-# diverse dominance regimes; the final contrast-difference factorization is checked.
+# diverse dominance regimes. The contrast difference factors by frequency.
 fitnesses = [(F(1),F(2),F(1)), (F(1),F(2),F(4)), (F(3),F(1),F(2)),
              (F(2),F(3),F(7)), (F(3),F(3),F(3))]
 xs = [F(1,10),F(1,3),F(1,2),F(7,10),F(9,10)]
@@ -150,6 +150,5 @@ assert witness["conditional_mean"] == "-1181/162285"
 assert witness["conditioning_probability"] == "876339/1675600"
 
 result = {"status":"PASS", "arithmetic":"exact fractions.Fraction", "counts":dict(counts),
-          "interior_witness":witness, "Lean_compiled":False}
-(ROOT/"checks/FINITE_RESULTS.json").write_text(json.dumps(result,indent=2)+"\n")
+          "interior_witness":witness}
 print(json.dumps(result,indent=2))

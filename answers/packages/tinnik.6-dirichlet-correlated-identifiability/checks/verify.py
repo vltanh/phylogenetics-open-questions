@@ -7,12 +7,12 @@ import json
 from pathlib import Path
 from random import Random
 
+from genealogy import allocation, full_cf
 from cf import component_cf, route_word, solve, topology, validate
 
 
 def displayed_tree_mixture(data):
-    """Independent common-inheritance oracle: enumerate displayed species
-    trees, then use their internal-edge MSC quartet formula."""
+    """Enumerate displayed trees and apply their internal edge quartet formula."""
     parents, order, root, taxa, hybrids = validate(data)
     hs = sorted(hybrids)
     result = [F(0)] * 3
@@ -96,6 +96,7 @@ def main():
         weights = {w: route_word(gamma, rho, w) for w in words}
         assert sum(weights.values()) == 1 and min(weights.values()) >= 0
         for w in words:
+            assert weights[w] == allocation(gamma, rho, w)
             assert weights[w] == weights[tuple(sorted(w))]
             assert sum(route_word(gamma, rho, w+(b,)) for b in (0, 1)) == weights[w]
             if rho == 0:
@@ -113,8 +114,15 @@ def main():
         assert max(margins) >= delta/3
         gaps += 1
 
+    for g, a, b in product((F(1,20), F(5,8), F(3,4), F(1)),
+                           (F(0), F(1,2), F(1)), (F(0), F(1,2), F(1))):
+        x = g / (1 + 2*g)
+        margin = g*g / (1 + 2*g)
+        left, right = x*(g + (1-g)*a), (1-x)*(g + (1-g)*b)
+        assert left >= margin and right-left >= margin
+
     rng = Random(20261129)
-    common = orders = mixtures = 0
+    common = orders = mixtures = rooted = 0
     for h in range(6):
         for _ in range(25):
             data = random_network(rng, h)
@@ -136,17 +144,42 @@ def main():
                              for i in range(3))
             assert tuple(map(F, solve(data)['CF'])) == expected
             mixtures += 1
+            vector = {v: F(i+1, h+1) for i, v in enumerate(sorted(data["hybrids"]))}
+            values = component_cf(data, vector)[0]
+            assert values == full_cf(data, vector)
+            rooted += 1
 
     sunlet = json.loads(Path(__file__).with_name('sunlet.json').read_text())
     assert solve(sunlet)['CF'] == ['1/6', '1/3', '1/2']
+    cherry = json.loads(Path(__file__).with_name('cherry.json').read_text())
+    p = {}
+    for rho in (F(0), F(1,2), F(1)):
+        vector = {"h": rho}
+        values = component_cf(cherry, vector)[0]
+        assert values == full_cf(cherry, vector)
+        a = F(19,27) + F(7,54)*rho
+        assert values == (a, (1-a)/2, (1-a)/2)
+        p[str(rho)] = [str(v) for v in values]
+    assert solve(cherry)["CF"] == p["1/2"]
+    for bad in ({"rho": {"unknown": 0}}, {"rho": {"h": "4/3"}},
+                {"hybrids": {}}, {"mixture": []}, {"taxa": ["a"]*4}):
+        try:
+            solve({**cherry, **bad})
+        except ValueError:
+            continue
+        raise AssertionError(bad)
     result = {'status': 'passed', 'routing_parameter_and_length_cases': routing,
               'signed_gap_cases': gaps, 'common_inheritance_displayed_tree_checks': common,
               'parent_edge_processing_order_checks': orders, 'finite_mixture_checks': mixtures,
               'sunlet_CF': ['1/6', '1/3', '1/2'],
-              'lean_status': 'source-reviewed draft; not compiled'}
-    Path(__file__).with_name('results.json').write_text(json.dumps(result, indent=2)+'\n')
-    print(json.dumps(result, indent=2))
+              'full_genealogy_checks': rooted, 'cherry_CF': p}
+    return result
+
+def check():
+    result = main()
+    assert result == json.loads(Path(__file__).with_name('results.json').read_text())
+    print("PASS exact genealogy, Pólya routing, displayed tree and separation checks.")
 
 
 if __name__ == '__main__':
-    main()
+    check()

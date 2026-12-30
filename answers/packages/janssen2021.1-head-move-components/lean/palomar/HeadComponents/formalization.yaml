@@ -1,13 +1,9 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: v0.4
 project:
   name: Components of the first-tier local head-move space
-  description: An unrestricted-in-taxon-number component classification in the exact one-cycle normal form
-    of rooted binary phylogenetic networks. Guarded local transfers, permutations and flattening prove core
-    connectivity; actual non-plane exterior trees complete the invariant. Additional literal finite-graph
-    proofs establish raw-radius exhaustion, fresh-vertex surgery, and contextual split/swap realizations
-    from neighbor equations. Global DAG extraction, the full graph-isomorphism correspondence, and derivation
-    of the swap frontier ranking remain hand-proved.
+  description: In rooted binary networks with one reticulation, the rooted exterior with a hole marked by
+    the taxon set below the cycle top classifies the components under distance-one head moves. A local swap
+    is legal exactly when the adjacent pendant root cannot reach the reticulation.
   authors:
   - The-Anh Vu-Le
   license: Apache-2.0
@@ -22,15 +18,15 @@ classification:
   - 05C85
   - 92D15
 sources:
-- title: Components of the local head-move space in the first phylogenetic-network tier
+- title: Components of the first-tier local head-move space
   authors:
   - The-Anh Vu-Le
   type: original-proof
-  location: ../../../docs/paper.pdf
+  location: docs/paper.tex
   relationship: other
-  note: The first six numbered statements use the exact cycle-coordinate types and rules in Lean. Theorems
-    7–9 use literal finite-edge relations, fresh-vertex operations and the stated neighborhood/ranking hypotheses.
-    Global graph extraction and full isomorphism correspondence remain explicit hand-proof boundaries.
+  note: Lean proves the classification in cycle coordinates, root reachability, the exact radius and surgery
+    rules, split realization, the precedence criterion and both directions of the raw swap test. Graph decomposition,
+    the isomorphism correspondence and the Python implementation are on paper.
 - title: Heading in the right direction? Using head moves to traverse phylogenetic network space
   authors:
   - Remie Janssen
@@ -38,8 +34,7 @@ sources:
   type: article
   location: Journal of Graph Algorithms and Applications 25(1):263–310 (2021)
   relationship: background
-  note: Definition 7 is the literal distance-1 convention; Section 3.1 asks for connected components. The
-    source proves disconnectedness and distance-2 connectivity, not the first-tier component classification.
+  note: Janssen defines the move radius, proves an invariance statement and asks for components.
   author_endorsement: not-contacted
 - title: Exploring the tiers of rooted phylogenetic network space using tail moves
   authors:
@@ -52,125 +47,145 @@ sources:
   type: article
   location: Bulletin of Mathematical Biology 80:2177–2208 (2018)
   relationship: background
-  note: Prior local head-move case analysis and rearrangement definitions.
+  note: Tail moves give a distinct comparison problem in rooted network space.
   author_endorsement: not-contacted
 related_formalizations: []
 status:
-  scope: Cycle-coordinate classification with rooted-tree exterior isomorphism, local radius, fresh-vertex
-    surgery, root reachability, and literal split/swap under neighbor and ranking hypotheses.
+  scope: This gives a classifier and a construction of paths for every finite taxon set in the first tier.
+    The classification for higher reticulation tiers and exact distances within components remain open.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
   - propext
   - Classical.choice
   - Quot.sound
+  question_status: Partial
+  result_status: Partial
+  compiled: true
 automation:
   methods:
   - method: agent
-    framework: OpenAI Codex
-  notes: Lean, NanoDa, and verified Con-Ron accepted all 23 original targets.
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lean and Mathlib, declaration axiom audit, Comparator and independent tests.
+    prompting_notes: Test the exterior isomorphism, the guard on deleting the last side entry and the obstruction
+      to swaps at the cycle top.
+  notes: Challenge imports shared definitions. Solution imports the proof library.
 fidelity:
-  divergences: The coordinate classification and the literal local graph statements are verified. The manuscript
-    gives the global decomposition, reconstruction up to labelled graph isomorphism, derivation of the swap
-    ranking, and the interpretation of coordinate paths as graph moves.
+  divergences: Lean proves the classification in cycle coordinates, root reachability, the exact radius and
+    surgery rules, split realization, the precedence criterion and both directions of the raw swap test. Graph
+    decomposition, the isomorphism correspondence and the Python implementation are on paper.
 review:
-  status: source reviewed and kernel verified
+  status: AI reviewed and Lean verified
   reviewers:
-  - OpenAI Codex
-  notes: Lean, NanoDa, and verified Con-Ron accepted all 23 original targets.
+  - Automated mathematical review
+  notes: The axiom audit and kernel checks cover the library and exported proofs. Exhaustive literal neighborhoods
+    through five taxa agree with coordinate moves and component signatures.
 alignment:
   namespace: HeadComponentsChallenge
   statements:
-  - source: 'Lemma 2: local leaf-multiset invariant'
+  - source: lem:invariant
     lean: HeadComponentsChallenge.local_taxa
     module: HeadComponents.Solution
-    status: proved
-  - source: 'Lemma 2: validity of all path states'
+    status: formalized
+  - source: lem:invariant
     lean: HeadComponentsChallenge.reach_valid_iff
     module: HeadComponents.Solution
-    status: proved
-  - source: 'Lemma 3: two-move transfer'
+    status: formalized
+  - source: lem:perm
     lean: HeadComponentsChallenge.transfer_left
     module: HeadComponents.Solution
-    status: proved
-  - source: 'Lemma 3: explicit side-swap construction'
+    status: formalized
+  - source: lem:perm
     lean: HeadComponentsChallenge.swap_top_left
     module: HeadComponents.Solution
-    status: proved
-  - source: 'Lemma 3: side permutations'
+    status: formalized
+  - source: lem:perm
     lean: HeadComponentsChallenge.side_perm
     module: HeadComponents.Solution
-    status: proved
-  - source: 'Lemma 3: entire forest permutations'
+    status: formalized
+  - source: lem:perm
     lean: HeadComponentsChallenge.packed_perm
     module: HeadComponents.Solution
-    status: proved
-  - source: 'Lemma 4: flattening'
+    status: formalized
+  - source: lem:flatten
     lean: HeadComponentsChallenge.flatten_core
     module: HeadComponents.Solution
-    status: proved
-  - source: 'Theorem 5: exact core connectivity'
+    status: formalized
+  - source: thm:core
     lean: HeadComponentsChallenge.core_connected_iff
     module: HeadComponents.Solution
-    status: proved
-  - source: 'Exterior definition: rooted-tree isomorphism preserves taxa'
+    status: formalized
+  - source: thm:main
     lean: HeadComponentsChallenge.Tree.iso_taxa
     module: HeadComponents.Solution
-    status: proved
-  - source: 'Theorem 1: component classification'
+    status: formalized
+  - source: thm:main
     lean: HeadComponentsChallenge.Network.connected_iff
     module: HeadComponents.Solution
-    status: proved
-  - source: 'Theorem 1: total taxa preserved'
+    status: formalized
+  - source: thm:main
     lean: HeadComponentsChallenge.Network.connected_preserves_taxa
     module: HeadComponents.Solution
-    status: proved
-  - source: 'Corollary 6: signature test'
+    status: formalized
+  - source: cor:test
     lean: HeadComponentsChallenge.Network.signature_test_correct
     module: HeadComponents.Solution
-    status: proved
-  - source: 'Theorem 7: exact local-radius criterion'
+    status: formalized
+  - source: thm:radius
     lean: HeadComponentsChallenge.Literal.head_target_exhaustion
     module: HeadComponents.Solution
-    status: proved
-  - source: 'Theorem 8: reused-vertex injection'
+    status: formalized
+  - source: thm:surgery
     lean: HeadComponentsChallenge.Literal.reuse_injective
     module: HeadComponents.Solution
-    status: proved
-  - source: 'Theorem 8: exact remaining vertex set'
+    status: formalized
+  - source: thm:surgery
     lean: HeadComponentsChallenge.Literal.reuse_range
     module: HeadComponents.Solution
-    status: proved
-  - source: 'Theorem 8: literal fresh-vertex edge identity'
+    status: formalized
+  - source: thm:surgery
     lean: HeadComponentsChallenge.Literal.literal_rewire_eq
     module: HeadComponents.Solution
-    status: proved
-  - source: 'Section 5: rooted graph reachability from degree and rank conditions'
+    status: formalized
+  - source: lem:root
     lean: HeadComponentsChallenge.Literal.Rooted.root_reaches
     module: HeadComponents.Solution
-    status: proved
-  - source: 'Theorem 9: split from raw neighborhood conditions'
+    status: formalized
+  - source: thm:realization
     lean: HeadComponentsChallenge.Literal.Port.split_from_neighborhood
     module: HeadComponents.Solution
-    status: proved
-  - source: 'Theorem 9: swap from raw neighborhoods and frontier ranking'
+    status: formalized
+  - source: thm:realization
     lean: HeadComponentsChallenge.Literal.Port.swap_from_neighborhood
     module: HeadComponents.Solution
-    status: proved
-  - source: 'Theorem 9: split preserves every degree'
+    status: formalized
+  - source: thm:realization
     lean: HeadComponentsChallenge.Literal.Port.split_degrees
     module: HeadComponents.Solution
-    status: proved
-  - source: 'Theorem 9: swap preserves every degree'
+    status: formalized
+  - source: thm:realization
     lean: HeadComponentsChallenge.Literal.Port.swap_degrees
     module: HeadComponents.Solution
-    status: proved
-  - source: 'Theorem 9: split preserves exterior-source edges'
+    status: formalized
+  - source: thm:realization
     lean: HeadComponentsChallenge.Literal.Port.split_exterior
     module: HeadComponents.Solution
-    status: proved
-  - source: 'Theorem 9: swap preserves exterior-source edges'
+    status: formalized
+  - source: thm:realization
     lean: HeadComponentsChallenge.Literal.Port.swap_exterior
     module: HeadComponents.Solution
-    status: proved
-acknowledgements: Lean 4 and Mathlib. Original authors were not contacted.
+    status: formalized
+  - source: lem:precedence
+    lean: HeadComponentsChallenge.Literal.precedence_iff
+    module: HeadComponents.Solution
+    status: formalized
+  - source: thm:swap
+    lean: HeadComponentsChallenge.Literal.Port.swap_iff_no_path
+    module: HeadComponents.Solution
+    status: formalized
+  coverage: In rooted binary networks with one reticulation, the rooted exterior with a hole marked by the
+    taxon set below the cycle top classifies the components under distance-one head moves. A local swap is
+    legal exactly when the adjacent pendant root cannot reach the reticulation.
+acknowledgements: Lean 4 and Mathlib
+repository:
+  role: substantive-development

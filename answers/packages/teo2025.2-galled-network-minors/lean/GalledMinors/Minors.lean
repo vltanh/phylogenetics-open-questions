@@ -1,13 +1,13 @@
-import GalledMinors.Network
+module
 
+public import GalledMinors.Network
+
+@[expose] public section
 namespace GalledMinors
 
 open Vertex
 
 variable {n : ℕ}
-
-def firstSpine (hn : 0 < n) (i : Fin n) : Fin (slots n) :=
-  serial n (i, ⟨0, hn⟩, 0)
 
 @[simp] theorem firstSpine_val (hn : 0 < n) (i : Fin n) :
     (firstSpine hn i).val = i.val * (n * 2) := by
@@ -116,7 +116,7 @@ def CliqueMinor.mono {V : Type*} {R S : V → V → Prop} {k : ℕ}
 def moralCliqueMinor (hn : 0 < n) : CliqueMinor (Moral (@Arc n)) n :=
   (underlyingCliqueMinor hn).mono (fun _ _ h => moral_of_undirected h)
 
-/-- Main existence theorem, with every network-class restriction explicit. -/
+/-- Clique minors under the simultaneous network restrictions. -/
 theorem arbitrary_clique_minors (n : ℕ) (hn : 0 < n) :
     BinaryNetwork (@Arc n) (root n hn) ∧ TreeChild (@Arc n) ∧ Temporal (@Arc n) ∧
     ContemporaneousTemporal (@Arc n) ∧ Galled (@Arc n) ∧

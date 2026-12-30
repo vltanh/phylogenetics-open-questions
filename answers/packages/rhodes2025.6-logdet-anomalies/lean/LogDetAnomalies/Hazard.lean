@@ -1,4 +1,8 @@
-import LogDetAnomalies.Defs
+module
+
+public import LogDetAnomalies.Defs
+
+@[expose] public section
 
 noncomputable section
 open MeasureTheory Set
@@ -55,7 +59,7 @@ theorem early_closed {s k a b : ℝ} (hks : k + s ≠ 0) :
       rw [he]
       dsimp [hazardDensity]
       field_simp [hks]
-      <;> ring
+      ring
     simpa only [hc] using hraw
   have hi : IntervalIntegrable
       (fun t => Real.exp (-s * t) * hazardDensity k a t) volume a b := by
@@ -106,8 +110,8 @@ theorem early_bounds {s k a b : ℝ} (hs : 0 < s) (hk : 0 < k) (hab : a < b) :
   rw [intervalIntegral.integral_const_mul, hazard_mass] at hlo hhi
   constructor <;> nlinarith
 
-/-- A finite-rate edge strictly improves its suffix transform; its improvement is at most
-its coalescence rate times its duration. No inequality about network distances is assumed. -/
+/-- A finite-rate edge strictly improves its suffix transform. Its improvement is at most
+its coalescence rate times its duration. -/
 theorem stage_bounds {s k a b tail : ℝ} (hs : 0 < s) (hk : 0 < k)
     (ha : 0 ≤ a) (hab : a < b) (ht0 : 0 ≤ tail)
     (ht : tail ≤ Real.exp (-s * b)) :

@@ -1,0 +1,13 @@
+module
+
+import ParametricAlignments.Solution
+
+#print axioms ParametricAlignmentsChallenge.certify_cell_from_corners
+#print axioms ParametricAlignmentsChallenge.threshold_witness_for_path
+#print axioms ParametricAlignmentsChallenge.exact_validity_region
+#print axioms ParametricAlignmentsChallenge.path_cost_composes
+#print axioms ParametricAlignmentsChallenge.exact_prefix_witness
+#print axioms ParametricAlignmentsChallenge.witness_cannot_revive
+#print axioms ParametricAlignmentsChallenge.edge_label_has_witness
+#print axioms ParametricAlignmentsChallenge.label_avoidance_has_witness
+#print axioms ParametricAlignmentsChallenge.departure_layer_matches_class

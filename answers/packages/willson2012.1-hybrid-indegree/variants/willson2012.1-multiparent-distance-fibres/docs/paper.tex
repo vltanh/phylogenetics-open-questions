@@ -1,173 +1,491 @@
 \documentclass[11pt]{article}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
-\usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm,booktabs,array}
-\usepackage{microtype}
-\usepackage[colorlinks=true,allcolors=blue]{hyperref}
-\usepackage{enumitem}
-\setlist{nosep}
+\usepackage[left=1in,right=1in,top=.96in,bottom=.96in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,hyperref}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\hypersetup{colorlinks=true,allcolors=blue}
+\setlength{\emergencystretch}{1.5em}
 \newtheorem{theorem}{Theorem}[section]
-\newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\calD}{\mathcal D}
 \newcommand{\R}{\mathbb R}
-\newcommand{\pp}{\boldsymbol p}
-\newcommand{\qq}{\boldsymbol q}
-\title{Sampling and exact distance fibres\texorpdfstring{\\}{} for reticulations with arbitrarily many parents}
-\author{The-Anh Vu-Le\thanks{Research draft prepared with OpenAI Codex (GPT-6 Astra Pro).
-The accompanying Lean 4 proofs are machine checked; no independent human review is claimed.}}
-\date{29 November 2026}
+\newcommand{\calF}{\mathcal F}
+\newcommand{\dist}{\operatorname{dist}}
+\title{Sampling and exact distance fibres for reticulations with arbitrarily many parents}
+\author{The-Anh Vu-Le}
+\date{December 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-Tree-average distances compress a phylogenetic network into pairwise measurements.
-Willson asked whether distance reconstruction extends beyond reticulations of indegree two.
-We give two exact results for arbitrary finite indegree. First, when inheritance probabilities
-are known, an explicit local inverse recovers the pendant lengths and the complete upstream
-distance scaffold, without imposing a star or tree topology on that scaffold. Second, for a
-specified star-reticulation topology with unknown inheritance probabilities, we characterize
-the entire positive parameter fibre of the sampled distance matrix. The fibre is described by
-linear inequalities on the probabilities, followed by coordinatewise rational formulas for
-the lengths. All parameters are identifiable exactly when all but at most one parent have a
-second private sampled descendant. Otherwise an explicit interval of distinct parameters gives
-the same complete distance matrix. These statements hold for every number of parents, and
-include a direct reconstruction algorithm. They are partial progress on Willson's question:
-topology recovery and parameter recovery on all normal networks are not established.
+Consider a hybrid tip that chooses a parent with an unknown positive
+probability. Each parent has a private sampled tip, and some parents
+have a second one. When the parents sit at the ends of positive arms
+on a rooted tree and the private and hybrid pendants are positive,
+the sampled distances identify the inheritance law and the attachment
+distances exactly when at most one parent lacks a second tip.
+Uniqueness holds even against arbitrary pseudometric alternatives.
+With less sampling there is a continuum of alternatives on the same
+tree. More generally, linear constraints on probabilities and a rational
+inverse describe the entire fibre over an unknown pseudometric scaffold.
+For a star, explicit sampling criteria cover both strictly positive
+lengths and zero-length branches.
 \end{abstract}
 
-\section{Introduction}
+\section{The question and the observations}
 
-Distance methods are attractive for network estimation because a pairwise distance matrix is
-small and can be computed before a combinatorial search over network topologies. The obstacle
-is information loss. A reticulation introduces both inheritance probabilities and branch
-lengths, and a distance matrix may preserve only products of these parameters. An inference
-algorithm should therefore return either a unique reconstruction or the whole set of
-indistinguishable parameter choices.
+A displayed tree retains one incoming arc at each hybrid vertex.
+Willson's tree-average distance is the expectation of the path
+distance in that tree. The root, which can represent an outgroup, is
+observed. Incoming hybrid arcs have zero length. In Theorem~4.1 of
+\cite{Willson2012} the network is given, each hybrid has two parents
+and one child, and the inheritance is equiprobable or a parent has
+a specified grandparent and sampled relative. Section~6 asks about
+higher indegree. The distinction between a sampled relative above
+a parent and an extra tip attached directly to that parent matters
+for this question.
 
-Willson introduced tree-average distances and proved parameter identifiability for specified
-normal networks whose reticulations have indegree two, under additional equiprobability or
-taxon-placement hypotheses \cite{Willson2012}. The same paper explicitly asks about higher
-indegree. A subsequent reconstruction method again assumes indegree two and identifies
-extensions to higher indegree and robustness to distance errors as further work
-\cite{Willson2013}. These are distinct tasks: an inverse for parameters on a known topology
-does not by itself recover an unknown topology.
+Here a single hybrid has a finite set $I$ of labelled parents, with
+$|I|\ge 2$. Each parent has a private anchor and the set $C\subseteq I$
+has additional private tips. The main result, Theorem~\ref{thm:tree},
+allows an arbitrary rooted tree above the terminal arms. The obstruction
+with insufficient sampling occurs at every positive parameter point.
+Theorem~\ref{thm:metric} describes all alternatives when the upstream
+distances are constrained only by the triangle inequalities. Theorems
+\ref{thm:fibre} and \ref{thm:edge} give explicit descriptions for stars.
 
-This paper addresses the local higher-indegree obstruction. We first prove a general inverse
-for an attachment model with known inheritance probabilities. An arbitrary upstream scaffold
-is summarized by distances from an observed root or outgroup and between the parent attachment
-points. The inverse recovers that summary as well as the private pendant lengths. We then
-specialize the upstream scaffold to a star, allow the probabilities to be unknown, and obtain
-an exact classification of every positive parameter fibre. The classification specifies the
-minimum sampling needed for a unique reconstruction within that fixed topology.
+The recovered quantities concern distances and terminal parameters.
+A general graph reconstruction problem can have further ambiguities.
+Willson \cite{Willson2013} gives a reconstruction algorithm for a
+restricted network class. Pardi and Scornavacca \cite{Pardi2015}
+study ambiguity using displayed trees. Xu and An\'e \cite{XuAne2023}
+treat local and global information in average distances, including
+a mixed representation for level-1 networks. The small-cycle
+ambiguities in that setting motivate describing whole fibres.
+The sampling rules below concern the specified observation design.
+A private tip attached directly to a parent does not by itself supply
+the side configuration in Willson's theorem.
 
-The second result includes a sharp limitation. With two or more uncalibrated parents, exact
-distances do not determine their inheritance probabilities. Additional sequence length cannot
-resolve this ambiguity inside the distance model; additional taxon placement or other
-information is required. Conversely, one uncalibrated parent is enough to be recovered from
-probability normalization, so sampling a second private descendant at every parent is
-unnecessary.
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.02cm,y=.76cm,thick,
+  dot/.style={circle,fill=black,inner sep=1.6pt},
+  tip/.style={font=\small,inner sep=2pt},
+  edge/.style={-{Stealth[length=1.8mm]},black!70},
+  ret/.style={-{Stealth[length=1.8mm]},blue!65!black}]
+\node[tip] (r) at (0,5) {$r$};
+\node[dot,label=left:$v$] (v) at (0,4) {};
+\node[dot,label=above:$w$] (w) at (2,3) {};
+\node[dot,label=above left:$P_1$] (p) at (-3,2) {};
+\node[dot,label=above left:$P_2$] (q) at (1,2) {};
+\node[dot,label=above right:$P_3$] (s) at (4,2) {};
+\node[dot,label=left:$h$] (h) at (0,-.45) {};
+\node[tip] (y) at (0,-1.5) {$y$};
+\node[tip] (x1) at (-4,0) {$x_1$};
+\node[tip] (z1) at (-3,0) {$z_1$};
+\node[tip] (x2) at (1,0) {$x_2$};
+\node[tip] (z2) at (2,0) {$z_2$};
+\node[tip] (x3) at (4,0) {$x_3$};
+\foreach \x/\z in {r/v,v/w,v/p,w/q,w/s,h/y,p/x1,p/z1,q/x2,q/z2,s/x3}
+  \draw[edge] (\x) -- (\z);
+\draw[ret] (p) -- (h);
+\draw[ret] (q) -- (h);
+\draw[ret] (s) .. controls (4,-1.3) and (1,-.7) .. (h);
+\end{tikzpicture}
+\caption{An attachment tree with bases $v,w,w$ for the terminal arms.
+The hybrid $h$ retains one blue arc. The observations are the root $r$,
+private anchors $x_i$, witnesses $z_1,z_2$, and hybrid tip $y$.}
+\label{fig:tree}
+\end{figure}
 
-\subsection{Relationship to prior work and scope}
+\section{Inversion without a specified upstream tree}
 
-Willson's model gives each displayed tree a probability determined by inheritance choices
-and averages its additive path distances \cite{Willson2012}. The zero length assigned to
-edges entering a reticulation separates immediate inheritance from subsequent mutation. We
-retain that convention, and retain an observed root or outgroup. His Theorem 4.1 uses either
-known equiprobability or a particular grandparent-and-taxon configuration at each binary
-reticulation. A star reticulation without such a sampled configuration is outside the
-unknown-probability part of that theorem. Our nonidentifiability result is consequently not
-a counterexample to it.
+Write $\rho_i$ for the distance from the root $r$ to parent $P_i$
+and $\Delta_{ij}$ for the distance between $P_i$ and $P_j$. Attach
+$x_i$ at length $b_i$ and let the arc from the hybrid to $y$ have
+length $c$. The law $p$ assigns mass $p_i>0$ to the choice of $P_i$,
+with $\sum_i p_i=1$. The observed array $\calD$ consists of
+\begin{align*}
+ R_i &= \rho_i+b_i, &
+ R_y &= c+\sum_j p_j\rho_j,\\
+ D_{ij} &= \begin{cases}0&i=j,\\ b_i+\Delta_{ij}+b_j&i\ne j,\end{cases} &
+ Y_i &= c+b_i+\sum_jp_j\Delta_{ij}.
+\end{align*}
+These are the distances from $r$ to $x_i$, from $r$ to $y$, from
+$x_i$ to $x_j$, and from $y$ to $x_i$. The equations follow by
+conditioning on the incoming arc. They also apply to distances averaged
+over independent upstream choices. The attachment model takes these
+equations as its definition.
 
-The later network-reconstruction paper derives topology and numerical parameters together
-for a restricted class of binary-reticulation networks \cite{Willson2013}. Our results do not
-replace that global reconstruction. In particular, the parent labels, the location of the
-hybrid descendant, and the calibrated-parent set are specified inputs here.
-
-Pardi and Scornavacca study indistinguishability from displayed weighted trees and emphasize
-the need to reconstruct representatives of observational equivalence classes
-\cite{Pardi2015}. Their observable is richer than the averaged distance matrix used here.
-Xu and An\'e characterize identifiable local and global information from average distances,
-including a mixed representation for level-1 networks and ambiguities near four-cycles
-\cite{XuAne2023}. Those results establish an important precedent for describing identifiable
-combinations rather than insisting on recovering all parameters. Our contribution is an
-explicit inverse for arbitrary finite parent sets and a complete sampling-dependent fibre
-description for the specified higher-indegree star family. The binary instance overlaps the
-familiar small-cycle ambiguity. We make no claim that every component formula is new, or that
-a literature search establishes priority for the general formulation.
-
-The Lean formalization follows the definitions and proofs below. It treats displayed-tree
-path distances through explicit pairwise formulas for this topology, rather than importing
-a general directed-graph representation of phylogenetic networks. Section~\ref{sec:formal}
-lists the exact statements checked.
-
-\section{A local inverse over an arbitrary distance scaffold}
-
-Let $I$ be a finite nonempty parent set. Let $p_i\ne0$ satisfy $\sum_i p_i=1$.
-For the statistical interpretation, all $p_i$ are positive. Let $\rho_i$ denote the distance
-from the observed root $r$ to parent $q_i$, and let $\Delta_{ij}$ denote the upstream distance
-between $q_i$ and $q_j$, with $\Delta_{ii}=0$. A private anchor $x_i$ is attached to $q_i$ by
-a pendant segment of length $b_i$. The hybrid descendant $y$ has pendant length $c$ and
-selects parent $q_i$ with probability $p_i$.
-
-The observable quantities in this attachment model are
-\begin{align}
- R_i&=\rho_i+b_i,&
- R_y&=c+\sum_jp_j\rho_j,\label{eq:scaffold-root}\\
- D_{ij}&=\begin{cases}0&i=j,\\b_i+\Delta_{ij}+b_j&i\ne j,\end{cases}&
- Y_i&=c+b_i+\sum_jp_j\Delta_{ij}.\label{eq:scaffold-pair}
-\end{align}
-For an upstream tree these equations are exactly its displayed-tree path distances, averaged
-over the choice of parent. They also apply when $\rho$ and $\Delta$ have already been averaged
-over independent upstream inheritance choices. The algebraic theorem below needs only the
-equations and zero diagonal; it does not assume that the upstream distances are known.
-
-\begin{theorem}[Scaffold-independent inverse]\label{thm:scaffold}
-For the model \eqref{eq:scaffold-root}--\eqref{eq:scaffold-pair},
-\begin{align}
- b_i&=\frac{Y_i-\sum_jp_jD_{ij}-R_y+\sum_jp_jR_j}{2p_i},\label{eq:binverse}\\
- c&=R_y-\sum_jp_jR_j+\sum_jp_jb_j.\label{eq:cinverse}
-\end{align}
-Hence known probabilities and the observed distances uniquely determine all $b_i,c,\rho_i$
-and $\Delta_{ij}$, for every finite $I$.
-\end{theorem}
+\begin{lemma}[Finite averages]\label{lem:sums}
+A normalized weighted sum preserves constants. An indicator for
+a single index sums to one. If real vectors $p,q$ of the same sum
+are distinct, some coordinate of $q$ exceeds the corresponding
+coordinate of $p$.
+\end{lemma}
 \begin{proof}
-The diagonal correction is essential. Summing the anchor distances gives
-\[
- \sum_jp_jD_{ij}
- =b_i+\sum_jp_j\Delta_{ij}+\sum_jp_jb_j-2p_ib_i.
-\]
-Subtracting this from $Y_i$ gives $c-\sum_jp_jb_j+2p_ib_i$.
-Equation \eqref{eq:scaffold-root} also gives
-$R_y-\sum_jp_jR_j=c-\sum_jp_jb_j$.
-Their difference proves \eqref{eq:binverse}, and the latter identity proves
-\eqref{eq:cinverse}. Finally $\rho_i=R_i-b_i$ and
-$\Delta_{ij}=D_{ij}-b_i-b_j$ for $i\ne j$, while $\Delta_{ii}=0$.
+Factor a constant out of a finite sum by distributivity. In an indicator
+sum only the selected term remains. If $q_i\le p_i$ for every $i$,
+a strict inequality anywhere makes the total strictly smaller.
 \end{proof}
 
-This is a local metric reconstruction theorem. Recovering the topology of a general network
-from its upstream distance scaffold is a separate identifiability problem. No such recovery
-is assumed or claimed here. In particular, the theorem can recover all the information in
-$\rho$ and $\Delta$ even when that information does not determine an upstream topology.
+For any proposed law $q$ define the affine expressions
+\begin{align}
+ w_i(q)&=\tfrac12\left(Y_i-\sum_jq_jD_{ij}-R_y+\sum_jq_jR_j\right),\label{eq:w}\\
+ c(q)&=R_y-\sum_jq_jR_j+\sum_iw_i(q).\label{eq:c}
+\end{align}
+With $q$ fixed the candidate lengths and distances are
+\begin{equation}\label{eq:decode}
+ b_i(q)=\frac{w_i(q)}{q_i},\quad
+ \rho_i(q)=R_i-b_i(q),\quad
+ \Delta_{ij}(q)=D_{ij}-b_i(q)-b_j(q)\quad(i\ne j),
+\end{equation}
+with $\Delta_{ii}(q)=0$.
 
-\section{The star-reticulation model}
+\begin{theorem}[Scaffold inverse]\label{thm:scaffold}
+For any real vector $q$ of sum one with no zero entry, every real
+array $\calD$ with $D_{ii}=0$ has exactly one preimage of zero
+scaffold diagonal at that vector. Equations \eqref{eq:w} to
+\eqref{eq:decode} give this preimage, without sign or symmetry
+requirements on the distances.
+\end{theorem}
+\begin{proof}
+In any preimage at $q$, sum row $i$ of the anchor matrix. The
+diagonal correction in Lemma~\ref{lem:sums} gives
+\[
+ \sum_j q_jD_{ij}=b_i+\sum_j q_j\Delta_{ij}+\sum_j q_jb_j-2q_ib_i.
+\]
+Subtract this expression from $Y_i$ and use
+$R_y-\sum_jq_jR_j=c-\sum_jq_jb_j$. The result forces
+$w_i(q)=q_ib_i$, hence all the formulas. Conversely they reproduce
+$R_i$, $D_{ij}$ and $R_y$ by substitution. Applying the row calculation
+to the reconstructed array gives the same $w_i(q)$, which forces
+each $Y_i$ as well.
+\end{proof}
+
+\begin{lemma}[Private observations]\label{lem:witness}
+Suppose a second tip $z_i$ is attached at length $d_i$ to $P_i$
+for each $i\in C$. Equality of all observations is equivalent to
+equality of $\calD$, the $b_i$ on $C$, and the $d_i$ on $C$.
+\end{lemma}
+\begin{proof}
+The pair and root distances give
+\[
+ b_i=\tfrac12\bigl(R_i+\dist(x_i,z_i)-\dist(r,z_i)\bigr),\qquad
+ d_i=\dist(x_i,z_i)-b_i.
+\]
+For another sampled point the path to $z_i$ replaces the last length
+$b_i$ by $d_i$ on the path to $x_i$. For two witnesses make the
+replacement at both ends. These identities determine the additional
+entries, including $\dist(y,z_i)$.
+\end{proof}
+
+\section{Linear constraints on the law}
+
+Allow any pseudometric on the root and the attachment points.
+The entries are symmetric, nonnegative, zero on the diagonal, and
+satisfy all triangles. Distinct points can coincide. All pendants
+are nonnegative. Write $\beta_i$ for the prescribed pendant on
+$C$. The constraints below are for $\calD$ and these calibrations.
+When extra tips supply the calibrations, their lengths must be
+nonnegative and their rows must obey the replacement identities of
+Lemma~\ref{lem:witness}.
+
+\begin{theorem}[Pseudometric image and fibre]\label{thm:metric}
+A proposed $q$ has a realization precisely under the following
+conditions. It is a positive law, $D$ is symmetric with zero diagonal,
+and $D_{ij}\le R_i+R_j$ for every $i,j$. In addition
+\begin{align*}
+ &c(q)\ge0,\qquad 0\le w_i(q)\le q_i R_i && (i\in I),\\
+ & w_i(q)=q_i\beta_i && (i\in C),\\
+ &2w_i(q)\le q_i(D_{ij}+R_i-R_j) && (i\ne j),\\
+ &2w_i(q)\le q_i(D_{ij}+D_{ik}-D_{jk}) && (i,j,k\text{ distinct}).
+\end{align*}
+Existence is
+linear feasibility with strict positivity of the probabilities.
+Each feasible law gives exactly one realization by the inverse.
+\end{theorem}
+\begin{proof}
+Use Theorem~\ref{thm:scaffold}. Since $q_i>0$, the first two lines
+express nonnegativity of $c,b_i,\rho_i$ and the calibrations.
+For distinct indices the last lines reduce respectively to
+$\rho_j\le\rho_i+\Delta_{ij}$ and
+$\Delta_{jk}\le\Delta_{ij}+\Delta_{ik}$. The condition
+$D_{ij}\le R_i+R_j$ gives $\Delta_{ij}\le\rho_i+\rho_j$
+off the diagonal. Symmetry passes through the subtraction of
+pendants. Adding the two orientations of the first root triangle
+gives $\Delta_{ij}\ge0$. Triangles with repeated points follow
+from the diagonal condition and nonnegativity. These substitutions
+work in both directions.
+\end{proof}
+
+\begin{corollary}[Segments of laws]\label{cor:segment}
+If distinct laws $p,q$ are feasible, then
+$(1-t)p+tq$ gives distinct realizations for $0\le t\le1$.
+\end{corollary}
+\begin{proof}
+Distribute the finite sums in \eqref{eq:w} and \eqref{eq:c}. Each
+expression at the mixed law is the same combination of the endpoint
+values. All inequalities and equalities in Theorem~\ref{thm:metric}
+are preserved, including strict positivity. A coordinate on which
+$p$ and $q$ differ proves injectivity in $t$.
+\end{proof}
+
+\section{Changing the arms while preserving their bases}
+
+A core $K=(h,L)$ gives root distances $h_i$ and pair distances
+$L_{ij}$ among the bases of the parent arms. Attach parent $P_i$
+by an arm of length $a_i$. Then
+\[
+ \rho_i=h_i+a_i,\qquad
+ \Delta_{ij}=a_i+L_{ij}+a_j\quad(i\ne j),\qquad
+ u_i=a_i+b_i.
+\]
+The diagonal is zero. As in Figure~\ref{fig:tree}, bases can coincide.
+Say the core is \emph{forked} if for every $i$ there is some $j\ne i$
+with $h_j=h_i+L_{ij}$. In a rooted tree this holds when each base
+has another arm base at or below it in a different branch from arm $i$.
+
+\begin{lemma}[Recovery of the arm bases]\label{lem:core}
+A pseudometric core with nonnegative arms and pendants gives a
+pseudometric scaffold. Given a realization on a specified core,
+any candidate inverse at a positive law has that same core with
+arms $a_i(q)=u_i-b_i(q)$. If the core is forked, these candidate
+arms are nonnegative for every feasible law. Among forked
+pseudometric cores the data determine $K$ and all $u_i$ uniquely.
+\end{lemma}
+\begin{proof}
+The arm lengths are nonnegative, and the two sides of a triangle
+through a third base gain twice that base's arm length. Substitution
+of $R_i=h_i+u_i$ and $D_{ij}=u_i+L_{ij}+u_j$ gives the candidate
+arms. For $i\ne j$,
+\[
+ \tfrac12(D_{ij}+R_i-R_j)
+ = u_i+\tfrac12(L_{ij}+h_i-h_j)\ge u_i.
+\]
+Equality holds for a fork witness $j$. Theorem~\ref{thm:metric}
+bounds $b_i(q)$ above by every such expression, so the arm is
+nonnegative. On a forked core $u_i$ is the minimum over $j\ne i$.
+Recover $h_i=R_i-u_i$ and $L_{ij}=D_{ij}-u_i-u_j$ off the diagonal.
+\end{proof}
+
+\begin{theorem}[Positive fibre on a fixed core]\label{thm:graft}
+Fix a core and data admitting an attachment with totals $u_i$.
+The entire fibre with $q_i,a_i,b_i,c$ strictly positive and prescribed
+$b_i=\beta_i$ on $C$ is given by
+\begin{align}
+ &\sum_i q_i=1,\qquad w_i(q)=q_i\beta_i\quad(i\in C),\label{eq:cal}\\
+ &q_i>0,\qquad c(q)>0,\qquad 0<w_i(q)<q_i u_i\quad(i\in I).\label{eq:strict}
+\end{align}
+For each such law the unique parameters are $b_i(q)$, $c(q)$ and
+$a_i(q)=u_i-b_i(q)$.
+\end{theorem}
+\begin{proof}
+Every realization on this core has the same $u_i$ by
+Lemma~\ref{lem:core}. By Theorem~\ref{thm:scaffold}, the pendant
+product equals $w_i(q)$ and the child length equals $c(q)$.
+Hence the displayed conditions are necessary. Conversely, dividing
+by each $q_i$ gives positive pendants and positive residual arms.
+The core formula and the inverse reproduce the data.
+\end{proof}
+
+\begin{theorem}[Linear uniqueness test]\label{thm:step}
+At any positive realization on a specified core, all its parameters
+are identifiable within the positive model if and only if
+\eqref{eq:cal} has a unique solution over $\R$, even before imposing
+the inequalities.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:graft} gives uniqueness when the equalities have
+a unique solution. Otherwise take a different real solution $q$
+and the true positive law $p$. On the line $(1-t)p+tq$, the
+affine identities used in Corollary~\ref{cor:segment} hold for
+real endpoints too. They preserve \eqref{eq:cal}. Each strict
+inequality becomes $(1-t)x+ty>0$ for some $x>0$. If $y<x$, take
+$t<x/(x-y)$, and otherwise any $t\ge0$ suffices. The minimum of
+one and the finite collection of positive bounds works simultaneously
+as a strict upper bound. Every sufficiently small positive $t$
+therefore gives a distinct positive realization.
+\end{proof}
+
+\begin{lemma}[Calibrated rows and necessary sampling]\label{lem:design}
+Let
+\[
+ H_{ij}=\tfrac12(R_i+R_j-D_{ij})-\mathbf 1_{\{i=j\}}\beta_i .
+\]
+Only rows $i\in C$ matter. If $p$ satisfies \eqref{eq:cal}, another
+normalized vector $q$ satisfies it exactly when
+$\sum_j H_{ij}(q_j-p_j)=0$ for every $i\in C$.
+At a positive realization on any fixed core, identifiability requires
+$|I\setminus C|\le1$.
+\end{lemma}
+\begin{proof}
+Using Lemma~\ref{lem:sums}, expand the row against $q$ to get
+\[
+ \sum_j H_{ij}q_j=
+ w_i(q)-q_i\beta_i+\tfrac12(R_i+R_y-Y_i).
+\]
+Subtract the row at $p$, which satisfies the calibration equations
+by Theorem~\ref{thm:graft}. If at least two coordinates are unmarked,
+the homogeneous system consisting of the calibrated rows and one
+sum row has fewer rows than columns. Delete a zero row if present.
+Otherwise pivot on a nonzero coefficient, subtract multiples of
+its row to eliminate its column in the other rows and delete that
+row and column. The remaining system still has fewer rows than
+columns. With no rows choose a nonzero vector, and on return
+solve for each deleted coordinate by its pivot equation.
+Adding the resulting nonzero homogeneous solution to $p$ gives a
+different real solution, so Theorem~\ref{thm:step} gives ambiguity.
+\end{proof}
+
+\section{The sampling threshold on a rooted tree}
+
+For a pseudometric core put
+\[
+ B_{ij}=\tfrac12(h_i+h_j-L_{ij}).
+\]
+Call it a tree core if for all distinct $i,j,k$,
+\[
+ \min(B_{ij},B_{jk})\le B_{ik}.
+\]
+The next lemma verifies the condition directly on the weighted
+clades of a rooted tree. Each edge contributes its length to the
+clade of arm bases below it. Edges with the same clade can be
+combined by adding lengths.
+
+\begin{lemma}[Weighted clades]\label{lem:clades}
+Let $\calF$ be a finite family of subsets of $I$ in which
+intersecting sets are nested. Give each $A\in\calF$ a nonnegative
+length $\ell_A$. Put
+\[
+ B_{ij}=\sum_{A\in\calF:\ i,j\in A}\ell_A,\quad
+ h_i=B_{ii},\qquad L_{ij}=h_i+h_j-2B_{ij}.
+\]
+These formulas give a tree core with shared depths $B_{ij}$.
+\end{lemma}
+\begin{proof}
+The sums are symmetric and $0\le B_{ij}\le \min(h_i,h_j)$.
+If every clade containing $i,j$ contains $k$, then
+$B_{ij}\le B_{ik}$. Otherwise take a clade containing $i,j$
+and excluding $k$. Every clade containing $j,k$ meets this one
+and must contain it, so $B_{jk}\le B_{ik}$. This proves nesting
+of the shared depths. In particular
+$B_{ij}+B_{ik}\le h_i+B_{jk}$, giving the triangle through base $i$.
+The elementary bounds give the root triangles and nonnegativity.
+The diagonal vanishes and substitution recovers $B$.
+\end{proof}
+
+Deleting any one calibrated row still leaves enough information.
+The following sign argument successively selects a pair of maximum
+shared depth.
+
+\begin{lemma}[A positive coordinate with nonnegative row sum]\label{lem:cherry}
+Let $S\subseteq I$ and let $z$ be real weights with
+$\sum_{j\in S}z_j\ge0$ and some $z_j>0$ in $S$. For a tree core
+there is an $i\in S$ with $z_i>0$ such that
+\[
+ d z_i+\sum_{j\in S\setminus\{i\}}B_{ij}z_j\ge0
+\]
+for every $d\ge0$ with $d\ge B_{ij}$ for all other $j\in S$.
+\end{lemma}
+\begin{proof}
+The root triangles give $0\le B_{ij}\le h_i$, and $B$ is symmetric.
+Use induction on $S$. For a singleton the claim follows at once.
+Otherwise choose distinct $u,v\in S$ with $m=B_{uv}$ maximal.
+For any $k$ outside this pair in $S$, nesting gives
+$B_{ku}=\min(B_{ku},m)\le B_{kv}$ and the reverse inequality.
+
+On deleting $v$ replace $z_u$ by $z_u+z_v$. This preserves the
+total. If a positive weight remains, apply induction. A selected
+index other than $u$ works unchanged, since its coefficients at
+$u,v$ agree. If $u$ is selected, use the induction inequality there
+at diagonal $m$, which is admissible by maximality. At least one
+of the original $z_u,z_v$ is positive. If no positive weight remains
+after deletion, all remaining weights vanish by their nonnegative
+total. The inequality at $u$ with diagonal $m$ then holds with
+equality, and one of the original $z_u,z_v$ must be positive.
+
+In either case requiring expansion, the row at $u$ with diagonal
+$m$ assigns coefficient $m$ to both original indices and agrees
+elsewhere with the analogous row at $v$. Its sum is unchanged by
+splitting the combined weight. Select a positive member of the pair.
+Any admissible diagonal for that member is at least $m$. Increasing
+the diagonal from $m$ to $d$ adds $(d-m)$ times its positive weight.
+\end{proof}
+
+\begin{theorem}[Exact tree sampling criterion]\label{thm:tree}
+Suppose the true core is a tree core, the law is positive, and the
+arms $a_i$, private pendants $b_i$ and child length $c$ are positive.
+Then the complete observations identify the law and all terminal
+parameters on this core if and only if $|I\setminus C|\le1$.
+The same criterion characterizes uniqueness of the law, scaffold,
+private pendants, witness lengths and child length among all
+pseudometric attachment models with positive laws and nonnegative
+lengths.
+\end{theorem}
+\begin{proof}
+Use the true $b_i$ in place of $\beta_i$, including on unmarked
+indices for the purpose of defining $H$. In the rows of
+Lemma~\ref{lem:design} we have
+$H_{ij}=B_{ij}$ off the diagonal and $H_{ii}=h_i+a_i$.
+For any distinct normalized solution $q$ to \eqref{eq:cal}, let
+$z=q-p$. Lemma~\ref{lem:sums} gives positive entries in both
+$z$ and $-z$. Apply Lemma~\ref{lem:cherry} to $z$ with $S=I$,
+using the admissible diagonal $h_i$ at the selected index.
+Adding $a_i>0$ to this diagonal makes $(Hz)_i>0$.
+Applying the same argument to $-z$ gives a different index
+$j$ with $(Hz)_j<0$. Both must be unmarked. Thus when at most
+one index is unmarked, the calibrated equations have a unique real
+solution. Theorem~\ref{thm:step} gives the fixed-core conclusion,
+and Lemma~\ref{lem:design} gives necessity.
+
+For an arbitrary competing scaffold, Lemma~\ref{lem:witness}
+forces equality on the prescribed pendants and witness lengths.
+The true law satisfies the equalities by Theorem~\ref{thm:graft}.
+Theorem~\ref{thm:metric} imposes them on the competing law as well.
+Thus the laws agree under sufficient sampling and
+Theorem~\ref{thm:scaffold} gives equality of all remaining distances
+and lengths. Conversely, the distinct positive fixed-core realizations
+under insufficient sampling are pseudometric by Lemma~\ref{lem:core}.
+Keeping the witness lengths reproduces every observation.
+\end{proof}
+
+For example, assign $r\to v$ length $2$, $v\to w$ length $3$
+in Figure~\ref{fig:tree} and take
+\[
+ a=(2,3,1),\quad b=(3,2,4),\quad c=2,\quad d=(1,4),
+ \qquad p=(1/2,1/3,1/6).
+\]
+The root distances to the anchors are $(7,10,10)$, the root distance
+to $y$ is $23/3$, and $Y=(26/3,26/3,31/3)$. The calibrated rows are
+$(4,2,2)$ and $(2,8,5)$. Their right sides are $3$ and $9/2$,
+so normalization gives the stated law. Omitting $z_2$ loses
+uniqueness on this same tree. The file \texttt{checks/example.json}
+gives the full input.
+
+\section{Explicit fibres for stars}
+
+A star admits shorter inverse formulas and an explicit criterion
+even at zero lengths.
 
 Let $I$ be any finite set of $k\ge2$ parents, and let $C\subseteq I$ be the calibrated-parent
 set. The network has an observed root $r$, a branching vertex $v$, parent vertices
-$q_i$, a hybrid vertex $h$, and sampled tips $x_i$ and $y$. The arcs and lengths are
+$P_i$, a hybrid vertex $h$, and sampled tips $x_i$ and $y$. The arcs and lengths are
 \[
  r\longrightarrow v\ (t),\qquad
- v\longrightarrow q_i\ (a_i),\qquad
- q_i\longrightarrow x_i\ (b_i),\qquad
- q_i\longrightarrow h\ (0),\qquad
+ v\longrightarrow P_i\ (a_i),\qquad
+ P_i\longrightarrow x_i\ (b_i),\qquad
+ P_i\longrightarrow h\ (0),\qquad
  h\longrightarrow y\ (c).
 \]
-For each $i\in C$ there is one further tip $z_i$, with arc $q_i\to z_i$ of length $d_i$.
+For each $i\in C$ there is one further tip $z_i$, with arc $P_i\to z_i$ of length $d_i$.
 All displayed lengths $t,c,a_i,b_i,d_i$ are strictly positive, and all inheritance
 probabilities $p_i$ are strictly positive and sum to one. Only the arcs entering $h$ have
 zero length. This is Willson's sampled-root convention. Alternatively, reversing $r\to v$
 and rooting at $v$ makes $r$ an extant outgroup tip and leaves every displayed-tree path
-distance unchanged. An inheritance choice $j$ retains $q_j\to h$ and deletes all other arcs into
+distance unchanged. An inheritance choice $j$ retains $P_j\to h$ and deletes all other arcs into
 $h$, giving a tree with the same sampled tips.
 
 The observed distance $D(u,w)$ is the $p_j$-weighted average of the path distance between
@@ -175,8 +493,8 @@ $u$ and $w$ in these trees. Define
 \[
  u_i=a_i+b_i,\qquad v_i=p_i a_i,\qquad B=c+\sum_jv_j.
 \]
-The full distance matrix has the following entries; symmetry supplies reversed pairs and
-each diagonal entry is zero:
+The table gives the full distance matrix up to symmetry. Diagonal
+entries are zero.
 \begin{center}
 \begin{tabular}{ll}
 \toprule
@@ -212,14 +530,14 @@ For any distinct $i,j$, its components are recovered by
 \end{lemma}
 \begin{proof}
 For a chosen parent $j$, the path from $y$ to $x_i$ has length $c+b_i$ if $j=i$,
-and $c+b_i+a_j+a_i$ otherwise. Averaging gives $B+u_i-2v_i$.
+and $c+b_i+a_j+a_i$ otherwise. By Lemma~\ref{lem:sums}, averaging gives $B+u_i-2v_i$.
 The same calculation with $z_i$ in place of $x_i$ gives its row. All remaining entries
 are independent of the chosen parent except $D(r,y)$, whose expectation is $t+B$.
 This proves the table. Substituting its entries into the displayed inverse formulas gives
 the summary. Conversely the table expresses every distance using only the summary.
 \end{proof}
 
-\section{The entire positive fibre}
+\subsection{Positive lengths}
 
 Fix one valid parameter point $P$ and its summary. Put
 \[
@@ -228,21 +546,21 @@ Fix one valid parameter point $P$ and its summary. Put
 Both $v_i$ and $u_i$ are positive, and $\lambda_i<p_i$ because $b_i>0$.
 Define the admissible probability set
 \begin{equation}\label{eq:fibre}
- \mathcal F_P=\left\{\qq:\ \sum_iq_i=1,\quad q_i=p_i\ (i\in C),\quad
+ \mathcal F_P=\left\{q:\ \sum_iq_i=1,\quad q_i=p_i\ (i\in C),\quad
                      q_i>\lambda_i\ (i\in I)\right\}.
 \end{equation}
 The inequalities imply $q_i>0$. On a calibrated coordinate $p_i=v_i/a_i$ is already
 determined by the observed summary, so \eqref{eq:fibre} is a description in terms of data.
 
 \begin{theorem}[Complete positive parameter fibre]\label{thm:fibre}
-For each $\qq\in\mathcal F_P$, keep $t,c,d_i$ fixed and set
+For each $q\in\mathcal F_P$, keep $t,c,d_i$ fixed and set
 \begin{equation}\label{eq:reparam}
  p_i'=q_i,\qquad a_i'=\frac{v_i}{q_i},\qquad
  b_i'=u_i-\frac{v_i}{q_i}.
 \end{equation}
 These formulas give a valid parameter point with the same complete distance matrix as $P$.
 Every valid parameter point with that distance matrix is obtained in this way, and its
-probability vector is its unique parameter $\qq$ in \eqref{eq:reparam}.
+probability vector is its unique parameter $q$ in \eqref{eq:reparam}.
 \end{theorem}
 \begin{proof}
 The inequalities in \eqref{eq:fibre} give $a_i'>0$ and $b_i'>0$.
@@ -252,10 +570,10 @@ summary component. Lemma~\ref{lem:summary} proves equality of the full distance 
 
 Conversely, let $Q$ be valid with the same distances. Its summary is the same, so
 $q_i a_i'=v_i$ and $a_i'+b_i'=u_i$. Dividing by $q_i>0$ gives
-\eqref{eq:reparam}; positivity of $b_i'$ gives $q_i>\lambda_i$.
+\eqref{eq:reparam}. Positivity of $b_i'$ gives $q_i>\lambda_i$.
 On calibrated coordinates, equality of $a_i$ and $v_i$ forces $q_i=p_i$.
 Normalization gives the remaining condition in \eqref{eq:fibre}.
-The probability vector of the reconstructed point is exactly $\qq$, proving uniqueness.
+The probability vector of the reconstructed point is exactly $q$, proving uniqueness.
 \end{proof}
 
 Thus the unresolved probabilities range over the intersection of a hyperplane and strict
@@ -278,22 +596,15 @@ If distinct $i,j$ lie outside $C$, take any
  0<\delta<p_j-\lambda_j
 \]
 and replace $p_i,p_j$ by $p_i+\delta,p_j-\delta$, leaving every other probability
-unchanged. All inequalities and the sum in \eqref{eq:fibre} are preserved.
+unchanged. By Lemma~\ref{lem:sums}, the indicator terms for the transfer
+cancel in the sum. The coordinate bounds in \eqref{eq:fibre}
+hold by the choice of $\delta$.
 Theorem~\ref{thm:fibre} produces a distinct valid parameter point with the same distances.
 Different values of $\delta$ produce different probabilities, so this is an interval of
-indistinguishable points, rather than an exceptional coincidence.
+indistinguishable points.
 \end{proof}
 
-\section{Reconstruction and a worked example}
-
-For exact data promised to come from the specified star topology, the reconstruction procedure
-is short. Compute the summary with Lemma~\ref{lem:summary}; compute calibrated probabilities
-$p_i=v_i/a_i$; and either recover the final missing probability by normalization or return
-the inequality description \eqref{eq:fibre}. The rational formulas
-\eqref{eq:reparam} then recover the lengths. One can check a proposed input matrix by
-reconstructing its summary, checking the required positivity and normalization conditions,
-and comparing it with the distance table. The paper does not assert statistical consistency
-for estimated molecular distances or a finite-sample error guarantee.
+\subsection{An exact example}
 
 For example, take three parents with
 \[
@@ -320,49 +631,80 @@ For instance $(q_1,q_2,q_3)=(1/2,3/10,1/5)$ gives the indistinguishable lengths
 $a'=(2,10/3,5)$ and $b'=(3,5/3,2)$. This example concerns all observed distances,
 including every distance to the sampled witness $z_1$.
 
-The accompanying Python check constructs actual displayed trees as weighted adjacency lists,
-computes their unique-path distances, averages them with exact rational probabilities, and
-checks both reconstruction and the ambiguity construction. It is a cross-check of the
-model formulas, not part of the Lean proof.
+\subsection{Zero-length edges}
 
-\section{Formal verification and remaining questions}\label{sec:formal}
+Allow the nonreticulation lengths of the star to be nonnegative.
+The probabilities remain strictly positive. A coordinate $i$ is
+\emph{free} if $i\notin C$ or $a_i=0$. It has \emph{slack} if
+$a_i=0$ or $b_i>0$. Define $\lambda_i=v_i/u_i$ when $u_i>0$
+and set $\lambda_i=0$ when $u_i=0$.
 
-The project is pinned to Lean and Mathlib \texttt{v4.37.0-rc1}.
-The model's displayed distances are defined for every pair of sampled tips, then averaged
-over the arbitrary finite parent type. Strict positivity and probability normalization are
-explicit hypotheses. Theorems are proved without proof placeholders or additional axioms.
-The independent Palomar challenge repeats the definitions and exposes the principal
-statements. Only its designated challenge proofs contain \texttt{sorry}; the solution and
-library do not import those holes.
+\begin{theorem}[Boundary fibre and sampling]\label{thm:edge}
+All indistinguishable nonnegative stars are given by
+\eqref{eq:reparam} with $t,c,d_i$ fixed and
+\[
+ q_i>0,\qquad \sum_i q_i=1,\qquad
+ q_i=p_i\text{ on nonfree indices},\qquad
+ v_i\le q_i u_i\quad(i\in I).
+\]
+There is ambiguity precisely when distinct free indices $i,j$
+exist such that $j$ has slack. Equivalently, there is uniqueness
+if at most one index is free or every free index has $a_i>0$
+and $b_i=0$.
+\end{theorem}
+\begin{proof}
+The distance table and inverse in Lemma~\ref{lem:summary} hold
+under normalization alone. The division in Theorem~\ref{thm:fibre}
+uses positive $q_i$. At an observed arm, preserving its length
+forces $q_i=p_i$ when $a_i>0$, and is automatic when $a_i=0$.
+Nonnegativity of the new pendant is exactly $v_i\le q_i u_i$.
+These conditions therefore give the entire fibre.
 
-\begin{center}\small
-\begin{tabular}{>{\raggedright\arraybackslash}p{0.31\textwidth}>{\raggedright\arraybackslash}p{0.59\textwidth}}
-\toprule
-Paper statement & Lean declaration in namespace \texttt{MultiParent}\\
-\midrule
-Theorem~\ref{thm:scaffold} & \texttt{scaffold\_pendant\_inverse},
- \texttt{scaffold\_child\_inverse}, \texttt{scaffold\_identifiable}\\
-Lemma~\ref{lem:summary} & \texttt{distance\_eq\_summary}, the six
- \texttt{recover\_*} declarations, \texttt{sameDistances\_iff\_summary\_eq}\\
-Theorem~\ref{thm:fibre} & \texttt{probabilityFiber\_iff}, \texttt{fiber\_realization}, \texttt{complete\_fiber}\\
-Known-probability star inverse & \texttt{known\_probabilities\_identify}\\
-Theorem~\ref{thm:sampling} & \texttt{identifiable\_iff\_sampling}\\
-Interval of distinct alternatives & \texttt{transfer\_in\_fiber},
- \texttt{transfer\_parameters\_distinct}\\
-\bottomrule
-\end{tabular}
-\end{center}
+Every admissible $q_j$ satisfies $q_j\ge\lambda_j$. Moreover,
+$p_j>\lambda_j$ holds exactly at the indices with slack. This is
+immediate when $a_j=0$, and for $a_j>0$ it follows by multiplying
+by $a_j+b_j>0$. If $q\ne p$, Lemma~\ref{lem:sums} applied in both
+orders gives an increase at some $i$ and a decrease at some $j$.
+Both indices are free, and the decrease forces slack at $j$.
 
-This project does not close the original arbitrary-normal-network question. Extending the
-local inverse to a global recovery procedure needs a proved reduction that selects the
-required private paths in a general network and tracks changes to the remaining network.
-Unknown-probability recovery over non-star scaffolds is also open here. Finally, exact
-identifiability does not establish numerical robustness: division by a small inheritance
-probability can amplify distance error, so a practical estimator requires an accompanying
-noise analysis.
+Conversely use the transfer of Theorem~\ref{thm:sampling} with
+$0<\delta<p_j-\lambda_j$. The decreased coordinate remains positive.
+When $u_j>0$ the lower bound follows by multiplication, and when
+$u_j=0$ both sides of the weak inequality vanish. The increase at
+$i$ preserves its weak bound. Normalization and all nonfree
+coordinates are unchanged, so the resulting point has the same
+distances and a different law.
+\end{proof}
+
+\section{Computation and scope}
+
+The exact-rational program \texttt{infer\_attachment.py} checks
+the witness rows and solves the linear constraints in
+Theorem~\ref{thm:metric}. It eliminates equalities by substitution
+and uses Fourier--Motzkin elimination with strict bounds.
+To test uniqueness it seeks another point strictly above or
+strictly below the first solution in any coordinate. This general
+procedure can produce large intermediate systems. For a positive
+tree with sufficient sampling it suffices to solve the calibrated
+linear equations and verify the reconstructed distances.
+
+The formal results start with the attachment equations, verify the
+clade representation of tree distances, and average explicit path
+lengths on the star. The independent checks build displayed trees
+as weighted graphs and average path distances using rational
+arithmetic. The executable, the numerical examples and the
+interpretation of a general directed graph as a local attachment
+lie outside the kernel proofs.
+
+These classifications use labelled attachments, an observed root,
+and a specified hybrid descendant. They do not determine an unknown
+network topology or give a sampling theorem for interacting
+reticulations. Small inheritance probabilities can amplify input
+errors in \eqref{eq:decode}. Statistical inference from noisy
+distances requires separate analysis.
 
 \begin{thebibliography}{9}
-\raggedright
+\small\raggedright\setlength{\itemsep}{.3em}
 \bibitem{Willson2012}
 S.~J. Willson, Tree-average distances on certain phylogenetic networks have their weights
 uniquely determined, \emph{Algorithms for Molecular Biology} \textbf{7} (2012), 13.
@@ -381,6 +723,6 @@ indistinguishable, \emph{PLOS Computational Biology} \textbf{11} (2015), e100413
 \bibitem{XuAne2023}
 J. Xu and C. An\'e, Identifiability of local and global features of phylogenetic networks
 from average distances, \emph{Journal of Mathematical Biology} \textbf{86} (2023), 12.
-\href{https://arxiv.org/abs/2110.11814}{arXiv:2110.11814}.
+\href{https://doi.org/10.1007/s00285-022-01847-8}{doi:10.1007/s00285-022-01847-8}.
 \end{thebibliography}
 \end{document}
