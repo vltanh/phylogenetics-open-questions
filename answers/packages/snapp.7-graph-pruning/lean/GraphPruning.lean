@@ -1,1 +1,3 @@
-import GraphPruning.Main
+module
+
+public import GraphPruning.Main

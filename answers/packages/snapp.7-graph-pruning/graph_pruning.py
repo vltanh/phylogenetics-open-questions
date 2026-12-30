@@ -2,6 +2,7 @@
 
 from argparse import ArgumentParser
 from dataclasses import dataclass
+from fractions import Fraction
 from itertools import combinations, count, product
 from math import isfinite
 from pathlib import Path
@@ -22,6 +23,29 @@ class Graph:
     samples: tuple
     roots: dict
     gates: tuple
+
+    def __post_init__(self):
+        vertices = set(range(self.vertices))
+        if self.vertices < 0 or not set(self.samples) <= vertices or len(set(self.samples)) != len(self.samples):
+            raise ValueError("Use distinct sample vertices in range.")
+        assigned = set(self.roots)
+        if any(not 0 <= p <= 1 for p in self.roots.values()):
+            raise ValueError("Invalid root frequency.")
+        for gate in self.gates:
+            expected = {"copy": 1, "and": 2, "or": 2}.get(gate.rule)
+            if gate.child in assigned or not expected or len(gate.parents) != expected:
+                raise ValueError("Invalid or duplicate gate.")
+            if len(set(gate.parents)) != expected or any(
+                    p <= gate.child or p >= self.vertices for p in gate.parents):
+                raise ValueError("Parents must be distinct and older than the child.")
+            assigned.add(gate.child)
+        if assigned != vertices:
+            raise ValueError("Every vertex must have a gate or root probability.")
+
+    def exact(self):
+        """Use the supplied binary floating-point root values as exact rationals."""
+        return Graph(self.vertices, self.samples, {i: Fraction(p) for i, p in self.roots.items()},
+                     self.gates)
 
     def detached(self):
         return tuple(sorted({gate.parents[1] for gate in self.gates if len(gate.parents) == 2}))
@@ -216,9 +240,10 @@ def estimate_site(model, observations, rng, polymorphic=False, max_attempts=1000
         if not polymorphic:
             return graph.probability(observations), attempt
         n = len(observations)
+        graph = graph.exact()
         kept = 1 - graph.probability((0,) * n) - graph.probability((1,) * n)
-        if rng.random() < kept:
-            return min(1.0, graph.probability(observations) / kept), attempt
+        if rng.randrange(kept.denominator) < kept.numerator:
+            return float(graph.probability(observations) / kept), attempt
     raise RuntimeError("No polymorphic graph was accepted within the attempt budget")
 
 
@@ -241,10 +266,13 @@ def main():
             raise ValueError("Give a positive graph count")
         if args.max_attempts < 0:
             raise ValueError("The graph proposal budget must be nonnegative")
+        if args.polymorphic:
+            from counts import evidence
+            evidence(model, observed, True)
         rng = Random(args.seed)
         results = [estimate_site(model, observed, rng, args.polymorphic, args.max_attempts or None)
                    for _ in range(args.graphs)]
-    except (OSError, ValueError, RuntimeError, KeyError) as exc:
+    except (OSError, ValueError, RuntimeError, TypeError, KeyError) as exc:
         parser.error(str(exc))
     chance = sum(score for score, _ in results) / len(results)
     variance = sum((score - chance) ** 2 for score, _ in results) / max(1, len(results) - 1)

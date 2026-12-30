@@ -3,25 +3,30 @@
 \usepackage{amsmath,amssymb,amsthm,booktabs}
 \usepackage[hidelinks]{hyperref}
 \newtheorem{theorem}{Theorem}
-\newtheorem{proposition}{Proposition}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
 \DeclareMathOperator{\Bern}{Bern}
 \DeclareMathOperator{\Var}{Var}
-\title{Pruning ancestry graphs for structured biallelic diffusion likelihoods}
-\author{The-Anh Vu-Le \\ \small Research direction and drafting with OpenAI Codex}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\title{Certified biallelic likelihoods with migration, selection and admixture}
+\author{The-Anh Vu-Le}
 \date{December 2026 \quad Draft for \texttt{snapp.7}}
 \begin{document}
 \maketitle
 \begin{abstract}
-We estimate finite-sites, unlinked biallelic likelihoods in a piecewise
-Wright--Fisher model with continuous migration, genic selection, recurrent
-mutation, and demographic pulses. We simulate an untyped ancestral selection
-graph for each draw and integrate all its allele assignments exactly. Cutting
-one incoming edge per selection gate reduces the integration to forest
-pruning. A graph with $V$ vertices and $h$ selection gates costs
-$O(V2^h)$ arithmetic operations to prune, and neutral pruning costs $O(V)$.
-A change of graph law also yields an unbiased likelihood estimate for
-polymorphism-ascertained sites. Absolute-error and expected-cost bounds
-identify a regime in which the method avoids a joint frequency grid.
+For a finite demographic schedule we compute the probability of an
+unlinked biallelic sample under recurrent mutation, drift, continuous
+migration, directional selection and admixture. A table of labelled
+sample probabilities evolves by a positive linear hierarchy. We kill
+births that would exceed a capacity and bound the time series by
+rational arithmetic. The missing probability mass certifies the error
+even for a site retained only when both alleles occur. For a fixed
+rational schedule, relative precision $2^{-b}$ takes polynomial time
+in the sample size and $b$. The degree depends on the number of
+populations. We give posterior bounds on finite sets of schedules.
+A complementary estimator integrates all allele assignments on a
+sampled ancestry graph by forest pruning.
 \end{abstract}
 
 \section{Question and precedents}
@@ -35,31 +40,42 @@ a common demographic schedule.
 
 Stoltz et al.~\cite[Models and Methods]{snapper} apply spectral
 diffusion pruning over a species tree with neutral drift and mutation.
-For pulse reticulation, Zhu et al.~\cite[Algorithm 1, eqs.~(10)--(14)]{zhu}
+For pulse reticulation, Zhu et al.~\cite[Algorithm 1, eqs.~(10)–(14)]{zhu}
 extend the SNAPP likelihood through compatible partial count tables.
 These algorithms establish important special cases of the original question.
 Gutenkunst et al.~\cite[Eq.~1, Methods]{dadi} incorporate selection,
 mutation, migration, and demographic changes in a joint diffusion to compute
-an expected SNP frequency spectrum. Their reported likelihood models
-frequency-spectrum entries by Poisson variables. Jouganous et al.~\cite[eqs.~(4)--(6)]{moments}
+an expected SNP frequency spectrum. They use a Poisson model for frequency-spectrum entries. Jouganous et al.~\cite[eqs.~(4)–(6)]{moments}
 compute a hierarchy for the expected allele frequency spectrum under
 migration and selection. Their selection calculation uses moment closure.
-The graph construction here uses the branching and coalescing mechanism of
-Krone and Neuhauser~\cite{asg} and its structured version of Slade and
-Wakeley~\cite[Theory]{structured}. Those papers also describe backward
-sample or conditional-genealogy algorithms. Here we give an explicit exact
-forest calculation on each fixed graph, compose it with demographic pulses,
-and derive its use for known polymorphism ascertainment. The likelihood remains
-a finite-sites probability at each fixed sample size.
+Cordero, Hummel and
+Schertzer~\cite{bernstein} develop Bernstein duality for more general
+selection, and Cordero, Hummel and V\'echambre~\cite{bernstein2}
+treat mutation and environmental effects. Our graph uses the ancestral
+selection mechanism of Krone and Neuhauser~\cite{asg} and its structured
+form in Slade and Wakeley~\cite[Theory]{structured}.
+
+We interpret tractability for this question as a polynomial bit bound
+for evaluating an unlinked, finite-sites likelihood at a fixed
+demographic model. The sample size and requested precision vary.
+A finite list of such models may include different split orders and
+reticulation patterns. The algorithm sums over ancestral count
+configurations as in SNAPP, uses a diffusion generator within each
+epoch and certifies the error from the total mass of a computed table.
+The number of simultaneous populations matters for the size of this
+table. The polynomial guarantee concerns a fixed schedule or a fixed
+finite list. It gives no uniform guarantee as population dimension,
+numerical rate magnitudes or time horizons increase.
 
 \section{Model and graph law}
 For a finite set of populations, write $x_i$ for the frequency of allele $1$.
 Time is measured in common units. On an epoch of duration $t$ let the
-Wright--Fisher generator be
+Wright–Fisher generator be
 \begin{align*}
 Lf(x)
 ={}&\sum_i \frac{c_i}2 x_i(1-x_i)\partial^2_{ii} f(x)
-+\sum_i \biggl[s_i x_i(1-x_i)+u_i(1-x_i)-v_i x_i
+\\
+&+\sum_i \biggl[s_i x_i(1-x_i)+u_i(1-x_i)-v_i x_i
   +\sum_{j\ne i}m_{ij}(x_j-x_i)\biggr]\partial_i f(x).
 \end{align*}
 The rates $c_i,u_i,v_i,m_{ij}$ are finite and nonnegative. The real
@@ -93,14 +109,29 @@ carriers with the appropriate oldest frequencies. This is an untyped graph
 until its independent root bits are drawn. Both reset vertices and
 unresolved oldest carriers are roots.
 
-\begin{theorem}[Likelihood duality]\label{thm:duality}
-For any bounded function $\varphi$ of the labelled sample, its expected
-value under the diffusion schedule equals the graph expectation of its
-conditional expectation given the untyped graph. For a labelled pattern
-$y$, write $p_G(y)$ for its probability obtained by averaging the graph's
-root bits. Then $\mathbb E p_G(y)=\Pr(y)$.
-\end{theorem}
+\begin{proposition}[Local generator identities]\label{prop:local}
+For a test of two independent bits of mean $x$, replacing them by
+copies of a single such bit changes the expectation by
+$x(1-x)(f_{00}+f_{11}-f_{01}-f_{10})$. For a test of one bit the
+rate-weighted reset and selection changes sum to
+$[u(1-x)-vx+sx(1-x)](f_1-f_0)$. A move at rate $m$ to a source of
+frequency $y$ contributes $m(y-x)(f_1-f_0)$. Averaging a single
+parent choice gives the bit law at the mixed frequency.
+\end{proposition}
 \begin{proof}
+Expand the weights of the independent pair and subtract them from the
+diagonal weights. For a single bit the mean test is affine with slope
+$f_1-f_0$. A reset has rate-weighted mean change $u-(u+v)x$, including
+zero when both rates vanish. OR and AND change $x$ to $2x-x^2$ and
+$x^2$, respectively. Multiplication by $|s|$ gives the stated signed
+term. Affinity gives the last assertions.
+\end{proof}
+
+\paragraph{From local identities to the sample law.}
+For any bounded sample test $\varphi$, the graph and the diffusion
+give the same expectation. In particular, if $p_G(y)$ integrates the
+independent root bits on a fixed graph $G$, then
+$\E p_G(y)=\Pr(y)$.
 With a growing graph fixed, average the part of $\varphi$ determined by
 already terminated roots. Its expectation given independent Bernoulli
 parameters for the remaining active carriers is a multiaffine polynomial
@@ -123,7 +154,7 @@ on $H$ agrees with the graph generator acting on the graph slot of $H$.
 
 For a homogeneous epoch, let the diffusion and graph be independent.
 The derivative of $\mathbb E H(X_{t-r},G_r)$ in $0<r<t$ vanishes by the
-generator identity. This differentiation is valid by localization:
+generator identity. This differentiation is valid by localization. Indeed,
 $H$ is bounded by $\|\varphi\|_\infty$, and each of the two generator
 terms is bounded by a constant times one plus the square of the live
 carrier count. That count is dominated by a linear pure-birth process,
@@ -135,9 +166,9 @@ At a boundary, averaging each independent choice replaces its
 parameter by $\sum_jw_{ij}x_j$. Multiaffinity gives the simultaneous
 substitution. Composing the single-epoch identities and boundary
 substitutions proves the result.
-\end{proof}
 
 \section{Exact pruning on a fixed graph}
+
 Orient graph edges from parent to child. Every vertex has indegree zero or
 one, except for the selection gates, which have indegree two. The graph
 is acyclic by its creation order. Choose one incoming edge at each
@@ -149,73 +180,97 @@ and use $z$ to turn each affected gate into a unary Boolean map.
 The remaining graph is a directed forest because an undirected cycle
 with an acyclic orientation has a vertex with two parents.
 
-\begin{theorem}[Forest likelihood and cost]\label{thm:forest}
-Summing the reduced forest likelihood over $z$ gives $p_G(y)$.
-The computation needs $O(V2^{|D|})$ arithmetic operations and $O(V)$ memory.
-Write $A_s=\sum_e t_e\max_i |s_{e,i}|$ and $q=e^{-A_s}$ for a schedule
-with epoch durations $t_e$. If $A_s<\log 2$, then
-\[
-\mathbb E[2^{|D|}]\leq \left(\frac{q}{2q-1}\right)^n,
-\qquad
-\mathbb E[V2^{|D|}]<\infty.
-\]
-For a neutral schedule the pruning cost is $O(n)$.
+\begin{theorem}[Forest likelihood]\label{thm:forest}
+Index vertices from $0$ to $V-1$ with children preceding parents.
+Keep the first parent at each selection gate. Each retained edge has
+strictly increasing indices from child to parent. The message below at
+$v$ stabilizes after at most $v$ simultaneous updates from the local
+indicators. Summing the forest masses over all assignments of $D$
+gives the original graph mass for any consistent or conflicting local
+evidence on the vertices.
 \end{theorem}
 \begin{proof}
-Fix $z$. Let $I_v(b)$ denote whether the local evidence permits $b$ at
-$v$, and write $\tau_{vc}$ for the unary map from $v$ to each retained
-child $c$. Traverse the vertices from younger to older with message
+For fixed $z$, let $I_v(b)$ include the observation indicator and the
+constraint $b=z_v$ when $v\in D$. For each retained edge with parent
+$v$ and child $c$, write $\tau_{vc}$ for the unary rule. Vertex order
+is inherited from the graph, so induction on $v$ gives the stated
+stabilization for the update
 \[
 M_v(b)=I_v(b)\prod_{c\text{ child of }v}M_c(\tau_{vc}(b)).
 \]
-Multiplying $\sum_b\Pr(X_v=b)M_v(b)$ over independent roots gives
-$\Pr_G(y,X_D=z)$. Indeed every original gate equation remains enforced
-on assignments with $X_D=z$. The sum partitions the original sample
-event. The calculation visits each vertex and edge a constant number
-of times per assignment and can reuse the message array.
+Eliminate bits in increasing vertex order. At $v$ all younger factors
+depending on its bit have become the displayed product. For a
+nonroot, summing over $b$ substitutes the value prescribed by the
+retained parent. For a root it gives $\sum_b\Pr(X_v=b)M_v(b)$.
+Equivalently, pairing full assignments by toggling the eliminated bit
+gives the same identity, with a factor of two for an unused coordinate
+if it remains in the sum. These eliminations leave a product over
+roots. Each full assignment contributes to exactly the summand
+$z=X_D$, where the reduced selection rule agrees with the original
+rule. Inconsistent indicators give weight zero.
+\end{proof}
 
-Let $B$ count the entire schedule's selection events. A coupled
+A pass in vertex order suffices for each assignment. Using adjacency
+lists and reusing the message array costs $O(V2^{|D|})$ arithmetic
+operations and $O(V)$ workspace.
+
+\begin{lemma}[Yule moments and tails]\label{lem:births}
+Let independent excess family sizes $b_i$ have mass $q(1-q)^k$ at
+$k\ge0$, with $0<q\le1$, and put $Z=\sum_{i=1}^n b_i$.
+For $z\ge0$ and $(1-q)z<1$,
+\[
+ \E z^Z=\left(\frac{q}{1-(1-q)z}\right)^n.
+\]
+In particular $\E 2^Z=(q/(2q-1))^n$ for $q>1/2$. For admissible
+$z>1$, $\Pr(Z\ge K)\le \E z^Z/z^K\to0$ as $K\to\infty$.
+One can always take $z=1+q/2$.
+\end{lemma}
+\begin{proof}
+The series for one family is geometric. Summing a nonnegative product
+over a finite tuple factors by successively separating one index.
+For the tail sum, multiply each summand by $z^K$ and compare with
+the moment sum. The denominator diverges with $K$. Finally
+$(1-q)(1+q/2)=1-q(1+q)/2$.
+\end{proof}
+
+\paragraph{Coupling.}
+Set $A_s=\sum_e t_e\max_i|s_{e,i}|$ and $q=\exp(-A_s)$.
+Let $H$ count the entire schedule's selection events. A coupled
 time-inhomogeneous Yule process $Y$ starts at $n$ and has per-carrier
 birth rate $\max_i |s_{e,i}|$ on epoch $e$. Couple each live carrier to a
 distinct Yule carrier, use thinned births for selection, and stop
 matching a carrier when its graph lineage disappears. Then
-$B\le Y-n$ and $|D|\le B$. A Yule family at the terminal time has size
+$H\le Y-n$ and $|D|\le H$. By the pure-birth forward equations, a Yule family at the terminal time has size
 $k\geq 1$ with probability $q(1-q)^{k-1}$. Independence of the $n$
 families gives $\mathbb E[2^{Y-n}]=(q/(2q-1))^n$ for $q>1/2$.
 Every coalescence or reset reduces the live count by one, so there are
-at most $n+B$ such events. Coalescence creates a vertex, selection
+at most $n+H$ such events. Coalescence creates a vertex, selection
 creates two, and all other events only move or terminate carriers.
-Thus $V\le 2n+3B$, and the extra linear factor leaves the geometric
-series convergent when $q>1/2$. In the neutral case $B=0$, giving the
-last bound. The graph sampling cost is separate from pruning.
-\end{proof}
+Thus $V\le 2n+3H$, and the extra linear factor leaves the geometric
+series convergent when $q>1/2$. In the neutral case $H=0$, so pruning costs $O(n)$. The graph sampling cost is separate from pruning.
+Since $Y=n+Z$ at the terminal time, the maximum live count is at most $n+Z$.
+This observation will bound the error of a finite calculation even
+when the expected pruning bound is unavailable.
 
-\section{Counts, polymorphic sites, and Monte Carlo}
-For $n_i$ labels in population $i$ and observed allele-$1$ count $k_i$,
-any labelled pattern with those counts has the same unconditional
-probability. The count likelihood is its labelled likelihood multiplied
-by $\prod_i\binom{n_i}{k_i}$. This multiplier can be omitted in likelihood
-ratios on a fixed observed data set. Conditional on the graph, the
-labels need not be exchangeable.
-
-\begin{theorem}[Polymorphism-conditioned likelihood]\label{thm:ascertain}
-Let $A$ be the event that both types occur in the sample, and suppose
-$a=\Pr(A)>0$. Put $a_G=1-p_G(0^n)-p_G(1^n)$. Draw independent graphs
-and accept each with probability $a_G$. On the first accepted graph,
-for any observed polymorphic pattern $y$, return $p_G(y)/a_G$. This
-value is in $[0,1]$, has mean $\Pr(y\mid A)$, and uses $1/a$ graphs on
-average. A cap on graph proposals can return an explicit failure; on
-success the distribution is the same as for the uncapped procedure.
-\end{theorem}
+\begin{proposition}[Ascertainment tilt]\label{prop:tilt}
+For a finite or countable untyped graph law $\nu$, let
+$0\le p_G(y)\le a_G\le1$ and $a=\sum_G \nu_G a_G>0$.
+Under the law $\nu_G a_G/a$, the mean of $p_G(y)/a_G$ is
+$\sum_G\nu_G p_G(y)/a$. The geometric tail sum for independent
+acceptance trials with success probability $a$ is $1/a$.
+\end{proposition}
 \begin{proof}
-When $G$ has original law $\nu$, the accepted law is
-$a_G\nu(dG)/a$. Since $y\in A$, the quotient is bounded by one.
-Integrating cancels $a_G$, giving $\int p_G(y)\nu(dG)/a=\Pr(y\mid A)$.
-The independent acceptances give a geometric waiting time with parameter
-$a$, and the accepted law is the same at each successful attempt.
+When $a_G>0$ cancel it in the product. When $a_G=0$ the site
+probability vanishes and we may set the quotient to zero. Sum these
+identities. The sum of $(1-a)^j$ for $j\ge0$ is $1/a$.
 \end{proof}
 
-Either estimator lies in $[0,1]$. For $N$ independent draws the chance
+For polymorphism take $a_G=1-p_G(0^n)-p_G(1^n)$ and a polymorphic $y$.
+Within an epoch times can be discarded after generating the graph,
+leaving a countable law. Accept independently with probability $a_G$.
+The first accepted graph has the tilted law at every possible success
+time. A proposal cap can report failure without changing the law on
+success. Each estimator lies in $[0,1]$. For $N$ independent draws the chance
 of absolute error above $\epsilon$ is at most $2e^{-2N\epsilon^2}$ by
 Hoeffding's inequality. The expected total pruning cost before acceptance
 is at most the expected cost per attempt divided by $a$, by independence
@@ -227,61 +282,395 @@ capped run, replacing failures by zero would change the mean. Neither
 absolute error control nor an unbiased product ensures small relative
 error for large samples or many markers.
 
-\section{Reproducible checks and scope}
-The Python reference takes a chronological list of backward epochs,
-population transitions, oldest frequencies, and a labelled site. Its
-clock simulation uses floating-point arithmetic; the fixed-graph
-pruning oracle also supports exact rational inputs. There are 968
-exact rational comparisons with explicit independent root-bit enumeration.
-The joint diffusion check uses a separate two-variable polynomial moment
-ODE, comparing two truncation degrees. The signed selection tests have
-an analytic logistic solution without drift or mutation. The pulse
-case uses the product of the two mixed root frequencies for a specified
-labelled pattern. The fourth column is Monte Carlo standard error.
+\section{A deterministic count calculation}
+
+The graph has another use. Summing its events over labelled patterns
+gives a nonnegative hierarchy whose missing mass has a probabilistic
+interpretation. No graphs need to be drawn for this calculation.
+
+Write $a=(r_i,w_i)_i$ for the numbers of requested ones and zeros in
+each population. Let $n_i=r_i+w_i$, $|a|=\sum_i n_i$ and
+$B_{rw}(x)=x^r(1-x)^w$. Write $F_a(x)=\prod_i B_{r_i w_i}(x_i)$.
+The entry $p_a(t)=\E F_a(X_t)$ is the probability of one specified
+labelling. Time within an epoch here runs from old to young. Initialize
+at the oldest frequencies with $F_a$. The count probability is
+$p_a\prod_i\binom{n_i}{r_i}$ by conditional independence given the
+frequencies. Exchangeability holds after averaging the graph and need
+not hold conditional on one graph.
+
+\begin{proposition}[Counts and pulses]\label{prop:counts}
+For fixed totals the sum of the count probabilities is one, pointwise
+in the frequencies. At a pulse, the likelihood of a specified
+labelling is the sum over all routings of each requested bit to an
+older population, weighted by the product of the corresponding pulse
+entries. The transformation preserves nonnegative lower bounds.
+\end{proposition}
+\begin{proof}
+The one-population sum is $(x+(1-x))^{n_i}=1$. Factor the finite
+product of sums across populations. For each labelled bit $b$, write
+$\beta(x,b)=x$ if $b=1$ and $1-x$ otherwise. Row sums give
+$\beta(\sum_j w_{ij}x_j,b)=\sum_j w_{ij}\beta(x_j,b)$.
+Expand the product over labels and use nonnegativity to compare the
+sums for two ordered input vectors.
+\end{proof}
+
+\paragraph{The rows.}
+At population $i$ suppress the subscript on $r,w,n_i,c,u,v,s$,
+writing $h=r+w$ for the local total. Deduct
+\[
+ \lambda_i=c\binom h2+h\Big(u+v+|s|+\sum_{j\ne i}m_{ij}\Big)
+\]
+times the current entry. Add the following older entries multiplied by
+the indicated coefficients, combining repeated destinations. Use
+$e_{ib}$ for one request of bit $b$ in population $i$ and
+$k_1=r,\ k_0=w,\ \mu_1=u,\ \mu_0=v$.
 \begin{center}
-\begin{tabular}{lrrrr}
+\begin{tabular}{lll}
 \toprule
-Case & Draws & Pruning mean & Reference & SE \\
+Event & Older index & Coefficient \\
 \midrule
-Joint two-deme diffusion & 12,000 & .130089 & .131061 & .000702 \\
-Pulse & 8,000 & .180824 & .182000 & .001810 \\
-Negative selection & 8,000 & .205539 & .203841 & .000970 \\
-Positive selection & 8,000 & .242171 & .243745 & .001036 \\
+Like merger or reset & $a-e_{ib}$ & $c\binom{k_b}{2}+\mu_b k_b$\\
+Move to $j$ & $a-e_{ib}+e_{jb}$ & $m_{ij}k_b$\\
+Equal selection parents & $a+e_{ib}$ & $|s| k_b$\\
+Unequal parents, $s>0$ & $a+e_{i0}$ & $2sr$\\
+Unequal parents, $s<0$ & $a+e_{i1}$ & $2|s|w$\\
 \bottomrule
 \end{tabular}
 \end{center}
-For a symmetric two-sample neutral test, 6,000 accepted graph draws give
-weight $1/2$ and mean $3.25817$ proposals, with theoretical mean $3.26252$.
-The tests are synthetic.
+Omit terms with zero coefficient. An unlike merger is incompatible
+with the requested pattern, but its rate still enters the loss.
 
-This supplies a likelihood for prescribed biallelic demographic schedules
-with finite ancestry windows and fixed initial frequencies. It addresses
-migration and directional selection directly, which were the examples in
-the question. The Monte Carlo method still draws ancestry graphs. Its
-linear neutral bound is for pruning only. The reference implementation
-enumerates pairs of live carriers to simulate each event. Selection can
-make pruning exponential, even in regimes where expected work is finite.
-Rare polymorphism can make the rejection step expensive. Linkage,
-general forms of selection, inference on unknown demographic topology,
-and practical relative-error guarantees for many thousands of sites
-remain outside this draft's results.
+\begin{theorem}[Local moment generator]\label{thm:blocks}
+On one block $B=B_{rw}(x)$ the merger, reset and selection rows
+including their losses sum to
+\[
+ \tfrac c2 x(1-x)B''(x)
+ +[u(1-x)-vx+sx(1-x)]B'(x).
+\]
+For migration substitute a factor $y$ or $1-y$ for the exported
+request at its destination. The corresponding net row per unit rate
+is $(y-x)B'(x)$. These identities hold at boundary frequencies and
+zero counts.
+\end{theorem}
+\begin{proof}
+Differentiate the polynomial to get
+$B'=r B_{r-1,w}-w B_{r,w-1}$ and
+$B''=r B'_{r-1,w}-w B'_{r,w-1}$, treating a term with zero multiplier
+as zero. Use $xrB_{r-1,w}=rB$ and
+$(1-x)w B_{r,w-1}=wB$. For the second derivative, the same-color
+terms in $x(1-x)B''$ reduce to
+$r(r-1)(B_{r-1,w}-B)$ and $w(w-1)(B_{r,w-1}-B)$, and the
+mixed term to $-2rwB$. For reset the row is
+$ruB_{r-1,w}+wvB_{r,w-1}-h(u+v)B$.
+Moving a request gives
+$ryB_{r-1,w}+w(1-y)B_{r,w-1}-hB$. The identities for $B'$ give
+the stated drifts. With positive selection the added terms per unit
+rate sum to $(rx+w(1-x)+2r(1-x))B$. For negative selection they
+sum to $(rx+w(1-x)+2wx)B$. Subtracting $hB$ in each case gives the
+signed derivative. The reductions use multiplication only.
+\end{proof}
 
-\section*{Credit}
-David Bryant, Remco Bouckaert, Joseph Felsenstein, Noah A. Rosenberg, and
-Arindam RoyChoudhury posed the question. The-Anh Vu-Le directed this draft
-with OpenAI Codex assistance. The accompanying Lean goals are a
-formalization draft with unfinished proofs.
+Multiplying by the untouched blocks gives $LF_a$. The diffusion
+martingale identity gives $p'_a=\E LF_a(X_t)$, since these polynomials
+are bounded and continuous on a compact cube. Thus the table rows give
+the moment derivatives. Keep $|a|\le B$ for a capacity $B\ge n$, drop
+gains with larger indices and retain the full loss
+$\lambda_a=\sum_i\lambda_i$. Put $\rho=\max_a\lambda_a$. Let $C$
+contain the retained gains and diagonal $\rho-\lambda_a$. The
+retained true vector satisfies
+\[
+  p\ge0,\qquad p'+\rho p\ge Cp,\qquad C\ge0.
+\]
+The dropped terms have nonnegative coefficients. The labelled row
+sums of $C$ can exceed $\rho$ because a selected child can correspond
+to several parent assignments.
 
-\begin{thebibliography}{9}
+\section{Rational lower bounds}
+Write $S_k(tC)v=\sum_{j=0}^k t^j C^jv/j!$ and use $S_k(u)$ for
+the corresponding scalar polynomial. All vector comparisons are
+coordinatewise.
+
+\begin{lemma}[Finite comparison]\label{lem:comparison}
+If $\rho,C,p$ obey the displayed inequalities on $[0,T]$, with
+$p$ differentiable there using one-sided derivatives at endpoints,
+and $v\le p(0)$, then $S_k(tC)v\le e^{\rho t}p(t)$ on that interval.
+\end{lemma}
+\begin{proof}
+A scalar derivative inequality preserves order from the left
+endpoint by the mean value theorem. Put $f(t)=e^{\rho t}p(t)$.
+The product rule gives $f'\ge Cf\ge0$, proving the constant case.
+Each partial sum starts at $v$. The derivative of $t^{j+1}/(j+1)!$
+is $t^j/j!$, so $(S_{k+1}(tC)v)'=C S_k(tC)v$ by finite summation.
+The matrix preserves order. Induction bounds this derivative by
+$Cf\le f'$ and proves the claim.
+\end{proof}
+
+\begin{theorem}[Rational certificate]\label{thm:certificate}
+For $u=\rho T\ge0$ and $2u\le k+2$, set
+$D_k(u)=S_k(u)+2u^{k+1}/(k+1)!$. Then $e^u\le D_k(u)$ and,
+under the comparison hypotheses with $0\le v\le p(0)$,
+\[
+  0\le \frac{S_k(TC)v}{D_k(u)}\le p(T).
+\]
+\end{theorem}
+\begin{proof}
+After the first omitted term each consecutive exponential term is
+at most half the preceding one. Sum the geometric bound. The
+denominator is positive. Apply Lemma~\ref{lem:comparison} and use
+$p(T)\ge0$. Nonnegativity of the polynomial follows term by term.
+\end{proof}
+
+Apply a pulse followed by its younger epoch, starting at the oldest
+frequencies. Each step preserves the lower bound by the preceding
+results. Use the identity map for $\rho T=0$. For rational input
+every operation in this prescription is rational.
+
+\paragraph{Surviving mass.}
+Let $W$ group labelled entries by totals $(n_i)_i$ using the binomial
+multipliers. Define $A$ on these totals by forgetting bits, with
+diagonal $\rho-\lambda_a$. In this table all pairs can merge, resets
+terminate a carrier, migration changes its population, and selection
+adds one carrier at rate $|s_i|$ per carrier in $i$. A birth at capacity
+has no destination.
+
+\begin{proposition}[Event summation and aggregation]\label{prop:mass}
+For finite choices with weights $p_i$ and deterministic maps
+$g_i:J\to K$, the total mass of the weighted pushforwards of a
+vector $v$ on $J$ is $(\sum_i p_i)\sum_j v_j$.
+For finite clock tables $C,A$ with common rate and any matrix $W$
+satisfying $WC=AW$, grouping commutes with one step, all powers
+and the normalized certificate,
+\[
+ W\frac{S_k(TC)v}{D_k(\rho T)}
+ =\frac{S_k(TA)Wv}{D_k(\rho T)}.
+\]
+\end{proposition}
+\begin{proof}
+Sum the indicator of $g_i(j)=h$ over $h$ first. It gives one for
+each $i,j$. For the matrices interchange finite sums and use the
+entrywise equality of the products. Iterate the equality on vectors
+by induction, then distribute over the finite series and the common
+scalar denominator.
+\end{proof}
+
+For the particular matrices above, fix a set of labelled current
+carriers with given population totals. Summation over all their bits
+is exactly multiplication by $W$. Fix an event including the
+participating labels. Each assignment on its older carriers
+determines one younger assignment, using a separate weighted choice
+of reset bit when needed. Summing the gains over younger assignments
+therefore counts each older assignment once, with the event rate.
+The rates of the untyped events and the diagonal depend only on
+totals. An overflow contributes zero on both sides. This proves
+$WC=AW$ for every column, including the empty state. Independent
+routing at a pulse gives the corresponding equality across different
+population sets. Oldest grouped masses are one.
+
+For $\rho>0$, $A/\rho$ is a transition matrix with killing.
+A rate-$\rho$ clock with these transitions simulates the carrier
+chain until overflow. Self-loops fill the difference to $\rho$.
+Under this representation the certificate on totals keeps paths
+with at most $k$ ticks, multiplying their weights by $e^{\rho T}/D_k$.
+The total weight lost to clock truncation and scaling alone is
+$1-S_k(\rho T)/D_k(\rho T)$ for a chain continued through a cemetery
+state. This is uniform in the starting totals. A union bound over
+epochs and the Yule comparison thus bound the final missing mass $d$ by
+\[
+ d\ \le\
+ 2^n(1+q/2)^{-(B+1-n)}
+ +\sum_e \frac{D_{k_e}(u_e)-S_{k_e}(u_e)}{D_{k_e}(u_e)} .
+\]
+Indeed overflow requires at least $B+1-n$ births and the Yule moment
+at $1+q/2$ is $(2/(1+q))^n$. In the absence of selection use zero
+for the overflow term.
+
+\section{Conditioning and precision}
+Let $\ell$ be the lower table of count probabilities at the observed
+population totals, $P$ the true table, and $d=1-\sum_i\ell_i$.
+An observation $S$ may be a single cell or a union of cells. Let $A$
+be the retained cells with $S\subseteq A$ and $P(A)>0$.
+
+\begin{theorem}[Retention interval]\label{thm:retention}
+Put $x=\ell(S)$ and $a=\ell(A)$. If $0\le\ell\le P$ and
+$\sum_i P_i=1$, then
+\[
+ \frac{x}{a+d}\le P(S\mid A)\le\frac{x+d}{a+d}.
+ \qquad\text{The width is }\frac{d}{a+d}.
+\]
+\end{theorem}
+\begin{proof}
+Write $y=P(S)$ and $b=P(A)$. By summing the nonnegative differences,
+$0\le y-x\le b-a\le d$ and $0\le x\le a$. In particular
+$0<b\le a+d$. These inequalities give the lower endpoint, while
+$y/b\le 1-(a-x)/b\le 1-(a-x)/(a+d)$ gives the upper endpoint.
+Subtract to obtain the width.
+\end{proof}
+
+Use all cells for unconditional sampling or remove the globally
+monomorphic cells for polymorphism ascertainment. For a specified
+labelling in a cell, divide both endpoints by its binomial multiplier.
+If $S$ and $A\setminus S$ are both nonempty, the endpoints are sharp
+given only the componentwise bounds and normalization. Assign all
+missing mass to an element of $A\setminus S$ or of $S$, respectively.
+
+\paragraph{Support and a lower bound.}
+Start with possible bits at the oldest populations, determined by
+positive Bernoulli probabilities. Propagate across each pulse by union
+over positive parental weights. For each epoch of positive duration
+add the possible reset bits, then propagate each bit from $j$ to $i$
+along all arcs with $m_{ij}>0$ until stable. For a zero duration
+skip the continuous events. This gives exact support. Indeed, tracing
+any bit backwards can always follow one input with the same value,
+even at a selection gate. Conversely, each permitted bit has a path
+of positive probability for a single carrier using just routing,
+migration, resets and oldest sampling. A prescribed finite list of
+moves fits in a positive interval with positive probability. For a
+joint sample, use independent such paths and forbid coalescence and
+selection. Hence every combination of permitted bits is possible.
+
+More precisely let $\delta>0$ be the minimum over possible tip
+population and bit pairs of the corresponding one-carrier success
+probabilities with selection and mergers suppressed. This is a fixed
+positive constant for a fixed schedule. Conditional on the independent
+paths, the integrated rate of the forbidden events is at most
+$n A_s+\binom n2 A_c$, with $A_c=\sum_e t_e\max_i c_{e,i}$.
+Consequently every positive labelled probability, hence every positive
+cell probability $p$, satisfies
+\[
+ p\ge\delta^n\exp\left(-n A_s-\binom n2 A_c\right).
+\]
+Report impossible observations exactly and reject conditioning on a
+null event. If only one retained cell is possible its conditional count
+probability is one.
+
+\paragraph{The adaptive test.}
+For target relative width $2^{-b}$ put $r=2^b$. Start at capacity
+$B=n$ and working precision $w=b+4$. Choose the first order $k$ in
+each epoch satisfying $2u\le k+2$ and
+$2u^{k+1}/(k+1)!\le 2^{-w}S_k(u)$. Let $E$ be the number of epochs.
+Then the clock loss is at most $L_w=E2^{-w}$. Set $K=B+1-n$ and
+$T_K=2^n(1+q/2)^{-K}$, or zero without selection.
+For a positive target cell stop when $rd\le x$. Otherwise increase
+$B$ by $\max(1,\lfloor B/2\rfloor)$ if there is selection in positive
+time and $2L_w<d$. In every other case double $w$.
+
+\begin{theorem}[Refinement bound]\label{thm:precision}
+Suppose $p>0$, $r\ge0$, $p\le x+d$ and $d\le T_K+L_w$, with
+$T_K,L_w\to0$. At a successful test the interval width times $r$
+is at most its lower endpoint. At a failed test $x<rd$, there is a
+fixed $N$ independent of the current $x,d,K,w$ such that
+\[
+  2L_w<d\ \Longrightarrow\ K<N,\qquad
+  d\le2L_w\ \Longrightarrow\ w<N .
+\]
+The stated tail and loss sequences have the required limits.
+\end{theorem}
+\begin{proof}
+Divide $rd\le x$ by $a+d>0$. At failure $p<(r+1)d$. In the first
+case $d\le T_K+L_w$ gives $d<2T_K$. In the second case use
+$d\le2L_w$. Choose $N$ beyond which both corresponding upper bounds
+$2(r+1)T_K$ and $2(r+1)L_w$ are below $p$. The first limit follows
+from the admissible radius in Lemma~\ref{lem:births}, the second
+from geometric decay.
+\end{proof}
+
+Each failure strictly increases an index below its threshold. When
+selection is absent $d\le L_w$, so this proves termination in that
+case too. Since $p-x\le d$, the proof applies to the actual output
+without a numerical estimate of $\delta$ or $q$.
+
+\paragraph{Bit cost for a fixed rational schedule.}
+For a positive cell the lower bound gives $\log(1/p)=O(n^2)$.
+The proof of the refinement bound gives thresholds
+$O(n^2+b+1)$ for $K,w$ by taking logarithms, with constants depending
+on the schedule. Each increase overshoots its threshold by at most a
+constant factor in $B$ or $w$. Thus $B,w=O(n^2+b+1)$. The clock
+has $\rho=O(B^2)$ and $k=O(u+w+1)$ suffices. Indeed, once the order
+exceeds $2u$, terms decay at least geometrically by halves from a term
+already bounded by the prefix.
+
+For $h$ populations there are $\binom{B+2h}{2h}$ indices, by adding
+one slack variable. Each row has $O(h^2)$ destinations. For a pulse,
+successively route each labelled request, combining equal resulting
+count vectors at each step. There are at most $B$ layers, each
+bounded by the older table size. This avoids listing all routings.
+With a common denominator for fixed rates, the sparse matrix has
+integer numerators of $O(1+\log(B+1))$ bits. Initialize oldest
+entries and apply each pulse using a common denominator raised to
+power $B$. Scaled Horner evaluation of the series adds
+$O((k+1)\log((B+2)(k+2)))$ bits per epoch, since each multiplication
+uses the fixed time denominator, an integer index at most $k+1$ and
+row weights of order $O(B^2+1)$. The scalar denominator obeys the
+same bound. Count multipliers add $O(n)$ bits. These bounds and the
+number of refinement steps give polynomial bit complexity for fixed
+populations, times and rates. Large integrated selection can make the
+constant in the capacity bound large.
+
+\begin{proposition}[Independent markers and finite priors]\label{prop:prior}
+For $m$ independent markers with individual probability bounds
+$0\le l_i\le p_i\le u_i\le(1+\epsilon)l_i$, the product bounds
+enclose the joint probability and have factor at most
+$g=(1+\epsilon)^m$. In a finite prior, let $[l,u]$ and $[a,b']$
+enclose the nonnegative prior-weighted likelihood sums for a set of
+schedules and its complement. For $l+a>0$ the posterior lies in
+\[
+ \left[\frac{l}{l+b'},\,\frac{u}{u+a}\right].
+\]
+If $u\le gl$, $b'\le ga$ and $g\ge1$, the upper endpoint is at most
+$g^2$ times the lower one.
+\end{proposition}
+\begin{proof}
+Multiply the nonnegative bounds. Cross multiplication gives the
+posterior bounds by monotonicity in the two sums. Finally
+$u(l+b')\le gl\cdot g(u+a)$, which proves the factor bound.
+\end{proof}
+
+For $m\ge1$ and desired posterior precision $2^{-b}$ choose
+$\epsilon\le 2^{-b}/(4m)$. Then
+$g^2\le\exp(2^{-b}/2)\le1+2^{-b}$ for $b\ge0$ by the geometric
+series bound on the exponential. Nonnegative prior weights preserve
+the common factor under summation. For ascertained markers require a
+positive probability of retention at every schedule of positive prior
+weight. A zero predictive probability leaves the posterior undefined.
+Repeated patterns can be evaluated once and their bounds raised to
+their multiplicities. Rational products have at most the sum of the
+factor bit lengths up to an additive constant per factor. This gives
+polynomial time in sample size, requested bits and the length of the
+explicit marker list for a fixed rational finite prior.
+
+\section{Checks and scope}
+The labelled observation $(1,0,1)$ in \texttt{examples/two-demes.json}
+has a certified probability between $0.1310608814878$ and
+$0.1310608815343$ at capacity $10$ and working precision $40$.
+A separate signed monomial moment integration gives
+$0.131060881496$ to the displayed precision. It is a numerical
+cross-check. The certificate uses the nonnegative rows and exact
+rational arithmetic. Tests include the analytic logistic selection
+law, recurrent mutation, migration from a source of the requested
+allele, admixture, and exact comparison with enumeration of root
+assignments. Graph draws on the same example give mean $0.130089$
+and standard error $0.000702$. The graph driver samples event times
+in floating point. The unbiasedness argument is for ideal sampling.
+
+The numbered statements specify the mathematical interfaces proved
+in Lean. The continuous-time process arguments, assembly of the
+population rows, probabilistic coupling, support proof and bit costs
+are manuscript arguments. The implementation is tested separately.
+The model allows changes at fixed epoch boundaries and independent
+unlinked markers. Linkage, continuous-prior integration, arbitrary
+frequency-dependent selection and the practical range of sample sizes
+for a particular network lie outside the guarantee.
+
+\begin{thebibliography}{99}
 \bibitem{snapp}
 D. Bryant, R. Bouckaert, J. Felsenstein, N. A. Rosenberg, and
 A. RoyChoudhury. Inferring species trees directly from biallelic genetic
-markers. \emph{Mol. Biol. Evol.} 29 (2012), 1917--1932.
+markers. \emph{Mol. Biol. Evol.} 29 (2012), 1917–1932.
 \href{https://doi.org/10.1093/molbev/mss086}{doi:10.1093/molbev/mss086}.
 \bibitem{snapper}
 M. Stoltz, B. Baeumer, R. Bouckaert, C. Fox, G. Hiscott, and D. Bryant.
 Bayesian inference of species trees using diffusion models.
-\emph{Syst. Biol.} 70 (2021), 145--161.
+\emph{Syst. Biol.} 70 (2021), 145–161.
 \href{https://doi.org/10.1093/sysbio/syaa051}{doi:10.1093/sysbio/syaa051}.
 \bibitem{zhu}
 J. Zhu, D. Wen, Y. Yu, H. M. Meudt, and L. Nakhleh.
@@ -296,19 +685,28 @@ multidimensional SNP frequency data. \emph{PLoS Genet.} 5 (2009), e1000695.
 \bibitem{moments}
 A. Jouganous, W. Long, A. P. Ragsdale, and S. Gravel.
 Inferring the joint demographic history of multiple populations beyond the
-diffusion approximation. \emph{Genetics} 206 (2017), 1549--1567.
+diffusion approximation. \emph{Genetics} 206 (2017), 1549–1567.
 \href{https://doi.org/10.1534/genetics.117.200493}{doi:10.1534/genetics.117.200493}.
 \bibitem{asg}
 S. M. Krone and C. Neuhauser. Ancestral processes with selection.
-\emph{Theor. Popul. Biol.} 51 (1997), 210--237.
+\emph{Theor. Popul. Biol.} 51 (1997), 210–237.
 \href{https://doi.org/10.1006/tpbi.1997.1299}{doi:10.1006/tpbi.1997.1299}.
 \bibitem{structured}
 P. F. Slade and J. Wakeley. The structured ancestral selection graph and
-the many-demes limit. \emph{Genetics} 169 (2005), 1117--1131.
+the many-demes limit. \emph{Genetics} 169 (2005), 1117–1131.
 \href{https://doi.org/10.1534/genetics.104.032276}{doi:10.1534/genetics.104.032276}.
+\bibitem{bernstein}
+F. Cordero, S. Hummel and E. Schertzer.
+General selection models: Bernstein duality and minimal ancestral structures.
+\href{https://arxiv.org/abs/1903.06731}{arXiv:1903.06731}.
+\bibitem{bernstein2}
+F. Cordero, S. Hummel and G. V\'echambre.
+Bernstein duality revisited: frequency-dependent selection, coordinated
+mutation and opposing environments.
+\href{https://arxiv.org/abs/2407.01242}{arXiv:2407.01242}.
 \bibitem{pm}
 C. Andrieu and G. O. Roberts. The pseudo-marginal approach for efficient
-Monte Carlo computations. \emph{Ann. Statist.} 37 (2009), 697--725.
+Monte Carlo computations. \emph{Ann. Statist.} 37 (2009), 697–725.
 \href{https://doi.org/10.1214/07-AOS574}{doi:10.1214/07-AOS574}.
 \end{thebibliography}
 \end{document}
