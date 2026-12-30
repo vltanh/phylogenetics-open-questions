@@ -1,0 +1,978 @@
+version: v0.4
+project:
+  name: Minimum shared sibling unions and longest cluster sequences in linear time
+  description: For rooted multifurcating trees, every longest sequence has the same nonbinary contractions.
+    The paper gives the exact optimum length, a weighted minimum and a schedule minimizing current cardinality
+    at every step, with linear time for a fixed number of indexed trees.
+  authors:
+  - Research draft
+  license: Apache-2.0
+  responsible_maintainers:
+  - Repository maintainers
+classification:
+  arxiv:
+  - math.CO
+  - cs.DS
+  - q-bio.PE
+  msc2020:
+  - 05C05
+  - 05C85
+  - 68Q25
+  - 92D15
+sources:
+- title: Minimum shared sibling unions and longest cluster sequences in linear time
+  authors:
+  - Research draft
+  type: original-proof
+  location: docs/paper.tex
+  relationship: other
+  note: Lean proves the component characterization, candidate optima, projection to actual quotient hierarchies,
+    the minimal-step diamond, an exact criterion for optimal traces, the forced arities and the sparse reachability,
+    parent and profile tests.
+- title: Fixed-Parameter Algorithm for Hybridization Number of Two Multifurcating Trees
+  authors:
+  - Zhijiang Li
+  type: other
+  location: Dalhousie University, August 2014, Sections 2.1 and 7.1, Chapter 8
+  relationship: background
+  author_endorsement: not-contacted
+  note: Cluster definition on p. 83. Chapter 8, p. 96, asks about minimal sibling sets and longest sequences.
+  id: https://dalspaceb.library.dal.ca/server/api/core/bitstreams/fe7f80da-348a-4971-8193-d08e4fba8475/content
+- title: Computing Maximum Agreement Forests without Cluster Partitioning is Folly
+  authors:
+  - Zhijiang Li
+  - Norbert Zeh
+  id: doi:10.4230/LIPIcs.ESA.2017.56
+  type: article
+  location: ESA 2017, LIPIcs 87, article 56
+  relationship: background
+  author_endorsement: not-contacted
+  note: The binary cluster partitioning technique appears in Section 3.4.
+- title: Minimum common soft clusters and longest reduction sequences
+  authors:
+  - Formal Phylogenetics research draft
+  id: https://github.com/vltanh/phylogenetics-open-questions/pull/51
+  type: original-proof
+  location: Formal Phylogenetics research draft
+  relationship: other
+  note: The pair closure method uses hierarchy exchange for the same question.
+- title: On Patchworks and Hierarchies
+  authors:
+  - Andreas Dress
+  - Vincent Moulton
+  - Mike Steel
+  - Taoyang Wu
+  id: arxiv:1202.2460
+  type: article
+  location: 2012, Proposition 4.2 and Lemma 4.3, p.5
+  relationship: background
+  author_endorsement: not-contacted
+  note: Closure of the adjoint under crossing operations.
+- title: Linear Time Split Decomposition Revisited
+  authors:
+  - Pierre Charbit
+  - Fabien de Montgolfier
+  - Mathieu Raffinot
+  id: doi:10.1137/10080052X
+  type: article
+  location: Section 2, arXiv 0902.1700
+  relationship: background
+  author_endorsement: not-contacted
+  note: The orthogonal family admits a partitive tree computable in linear incidence size.
+- title: The LCA problem revisited
+  authors:
+  - Michael A. Bender
+  - Martín Farach-Colton
+  type: article
+  location: LATIN 2000
+  relationship: background
+  author_endorsement: not-contacted
+  note: Constant query time with linear preprocessing.
+related_formalizations:
+- id: https://github.com/vltanh/phylogenetics-open-questions/pull/51
+  relationship: independent
+  note: Pair closures and hierarchy exchange for common soft cluster reductions.
+status:
+  scope: Claimed for li2014.3. Clusters are sibling unions under soft polytomies. A step contracts at least
+    two current leaves, including the final residual set when nontrivial. The structural results apply to
+    arbitrary finite hard-clade families.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  question_status: Claimed
+  result_status: Claimed
+  compiled: true
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+automation:
+  methods:
+  - method: agent
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lean and Mathlib, declaration axiom audit, Comparator and independent tests.
+    prompting_notes: Compare literal sibling unions with projected clades. Check the forced choices, exact
+      length and compressed graph against unrestricted partition searches.
+  notes: Challenge imports shared definitions. Solution imports the proof library.
+fidelity:
+  divergences: The unary stem is suppressed. Current blocks each count as one leaf. The structural statements
+    and the compressed graph tests are formalized. Tree indexing, running time, scheduling data structures,
+    execution of Python and extraction of explicit subtrees are outside Lean. Hybridization additivity is
+    background.
+review:
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: The library and Solution pass axiom and dependency audits. Comparator checks the statements with
+    the Lean kernel, verified Con-Ron and NanoDa. Independent tests enumerate shared clusters and optimum
+    sequences.
+alignment:
+  namespace: SharedClustersChallenge
+  statements:
+  - source: lem:atoms
+    lean: SharedClustersChallenge.linked_symm
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:atoms
+    lean: SharedClustersChallenge.reach_symm
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:atoms
+    lean: SharedClustersChallenge.mem_atom
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:atoms
+    lean: SharedClustersChallenge.self_mem_atom
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:atoms
+    lean: SharedClustersChallenge.common_linked
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:atoms
+    lean: SharedClustersChallenge.common_reach
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:atoms
+    lean: SharedClustersChallenge.common_safe
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:atoms
+    lean: SharedClustersChallenge.atom_subset_common
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:atoms
+    lean: SharedClustersChallenge.safe_of_reach
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:atoms
+    lean: SharedClustersChallenge.common_iff_saturated
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:atoms
+    lean: SharedClustersChallenge.atom_common
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:atoms
+    lean: SharedClustersChallenge.atom_eq_of_reach
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:atoms
+    lean: SharedClustersChallenge.atoms_equal_or_disjoint
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:atoms
+    lean: SharedClustersChallenge.common_union
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:atoms
+    lean: SharedClustersChallenge.common_empty
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:atoms
+    lean: SharedClustersChallenge.common_biUnion
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:atoms
+    lean: SharedClustersChallenge.complete_local_family
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:candidates
+    lean: SharedClustersChallenge.mem_localCandidates
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:candidates
+    lean: SharedClustersChallenge.candidate_properties
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:candidates
+    lean: SharedClustersChallenge.atom_singleton_of_small
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:candidates
+    lean: SharedClustersChallenge.candidate_subset
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:candidates
+    lean: SharedClustersChallenge.minimal_local_choices
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:candidates
+    lean: SharedClustersChallenge.weight_mono
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:candidates
+    lean: SharedClustersChallenge.unit_weight
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:candidates
+    lean: SharedClustersChallenge.two_minima_pair_weight
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:candidates
+    lean: SharedClustersChallenge.local_weighted_budget
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: thm:tree
+    lean: SharedClustersChallenge.mem_children
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: thm:tree
+    lean: SharedClustersChallenge.children_equal_of_meet
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: thm:tree
+    lean: SharedClustersChallenge.childMap_eq_some
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: thm:tree
+    lean: SharedClustersChallenge.literal_child_map_bridge
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: thm:tree
+    lean: SharedClustersChallenge.shared_iff_common
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: thm:tree
+    lean: SharedClustersChallenge.mem_globalCandidates
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: thm:tree
+    lean: SharedClustersChallenge.global_candidate_properties
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: thm:tree
+    lean: SharedClustersChallenge.global_candidate_subset
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: thm:tree
+    lean: SharedClustersChallenge.global_weighted_budget
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: thm:tree
+    lean: SharedClustersChallenge.candidate_optimum_equivalence
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: thm:tree
+    lean: SharedClustersChallenge.minimum_exists_in_pool
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:soft
+    lean: SharedClustersChallenge.compatible_symm
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:soft
+    lean: SharedClustersChallenge.child_above
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:soft
+    lean: SharedClustersChallenge.leaf_in_child
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:soft
+    lean: SharedClustersChallenge.siblingUnion_subset_parent
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:soft
+    lean: SharedClustersChallenge.siblingUnion_soft
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:soft
+    lean: SharedClustersChallenge.soft_siblingUnion
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:soft
+    lean: SharedClustersChallenge.shared_clusters_are_soft
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:closure
+    lean: SharedClustersChallenge.compatible_inter
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:closure
+    lean: SharedClustersChallenge.compatible_union_of_meet
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:closure
+    lean: SharedClustersChallenge.compatible_sdiff_of_outside
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:closure
+    lean: SharedClustersChallenge.soft_inter
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:closure
+    lean: SharedClustersChallenge.soft_union_of_meet
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:closure
+    lean: SharedClustersChallenge.soft_sdiff_of_outside
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:partition
+    lean: SharedClustersChallenge.blocks_equal_of_meet
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:partition
+    lean: SharedClustersChallenge.blockUnion_mono
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:partition
+    lean: SharedClustersChallenge.subset_blockUnion
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:partition
+    lean: SharedClustersChallenge.block_of_union
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:partition
+    lean: SharedClustersChallenge.blockUnion_subset_iff
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:partition
+    lean: SharedClustersChallenge.blockUnion_injective
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:partition
+    lean: SharedClustersChallenge.blockUnion_union
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:partition
+    lean: SharedClustersChallenge.blockUnion_insert
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:partition
+    lean: SharedClustersChallenge.blockUnion_inter
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:partition
+    lean: SharedClustersChallenge.blockUnion_sdiff
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:partition
+    lean: SharedClustersChallenge.blockUnion_nonempty
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:partition
+    lean: SharedClustersChallenge.blockUnion_disjoint
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:partition
+    lean: SharedClustersChallenge.blockUnion_not_mem
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:partition
+    lean: SharedClustersChallenge.merge_card
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:partition
+    lean: SharedClustersChallenge.merge_rank_decreases
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:partition
+    lean: SharedClustersChallenge.merge_preserves_partition
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:partition
+    lean: SharedClustersChallenge.minimal_exists_inside
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:partition
+    lean: SharedClustersChallenge.pair_minimal
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:diamond
+    lean: SharedClustersChallenge.nonempty_sdiff_of_not_subset
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:diamond
+    lean: SharedClustersChallenge.card_split_inter
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:diamond
+    lean: SharedClustersChallenge.minimal_not_subset
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:diamond
+    lean: SharedClustersChallenge.minimal_inter_small
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:diamond
+    lean: SharedClustersChallenge.minimal_difference_small
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:diamond
+    lean: SharedClustersChallenge.minimal_overlap_pairs
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:diamond
+    lean: SharedClustersChallenge.residual_subset
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:diamond
+    lean: SharedClustersChallenge.residual_union
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:diamond
+    lean: SharedClustersChallenge.residual_card
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:diamond
+    lean: SharedClustersChallenge.merge_residual
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:diamond
+    lean: SharedClustersChallenge.disjoint_choice_after
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:diamond
+    lean: SharedClustersChallenge.merge_disjoint_commute
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:diamond
+    lean: SharedClustersChallenge.overlap_choice_after
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:diamond
+    lean: SharedClustersChallenge.concrete_minimal_diamond
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:uniform
+    lean: SharedClustersChallenge.terminal_run_exists
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:uniform
+    lean: SharedClustersChallenge.terminal_length_unique
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:uniform
+    lean: SharedClustersChallenge.steps_append_terminal
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:uniform
+    lean: SharedClustersChallenge.steps_trans
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:uniform
+    lean: SharedClustersChallenge.refined_run_bound
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: thm:optimum
+    lean: SharedClustersChallenge.minimal_move_legal
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: thm:optimum
+    lean: SharedClustersChallenge.minimal_move_decreases
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: thm:optimum
+    lean: SharedClustersChallenge.minimal_move_diamond
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: thm:optimum
+    lean: SharedClustersChallenge.legal_move_refines
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: thm:optimum
+    lean: SharedClustersChallenge.minimal_run_exists
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: thm:optimum
+    lean: SharedClustersChallenge.minimal_run_length_unique
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: thm:optimum
+    lean: SharedClustersChallenge.minimal_run_is_longest
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: thm:optimum
+    lean: SharedClustersChallenge.minimum_cardinality_is_minimal
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: thm:optimum
+    lean: SharedClustersChallenge.whole_choice_legal
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: thm:optimum
+    lean: SharedClustersChallenge.terminal_iff_small
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: thm:optimum
+    lean: SharedClustersChallenge.singleton_soft
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: thm:optimum
+    lean: SharedClustersChallenge.initial_partition
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:quotient
+    lean: SharedClustersChallenge.currentBlocks_subset
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:quotient
+    lean: SharedClustersChallenge.mem_currentBlocks
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:quotient
+    lean: SharedClustersChallenge.currentBlocks_subset_iff
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:quotient
+    lean: SharedClustersChallenge.currentBlocks_card
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:quotient
+    lean: SharedClustersChallenge.currentBlocks_asCurrent
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:quotient
+    lean: SharedClustersChallenge.mem_projectClade
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:quotient
+    lean: SharedClustersChallenge.mem_liftCurrent
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:quotient
+    lean: SharedClustersChallenge.liftCurrent_subset_iff
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:quotient
+    lean: SharedClustersChallenge.liftCurrent_disjoint_iff
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:quotient
+    lean: SharedClustersChallenge.compatible_lifts_iff
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:quotient
+    lean: SharedClustersChallenge.project_mono
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:quotient
+    lean: SharedClustersChallenge.compatible_projected
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:quotient
+    lean: SharedClustersChallenge.compatible_singleton
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:quotient
+    lean: SharedClustersChallenge.clade_inside_or_projection
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:quotient
+    lean: SharedClustersChallenge.compatible_inside_block
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:quotient
+    lean: SharedClustersChallenge.compatible_to_projection
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:quotient
+    lean: SharedClustersChallenge.quotient_soft_iff
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:quotient
+    lean: SharedClustersChallenge.quotient_shared_iff_legal
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:quotient
+    lean: SharedClustersChallenge.phyloTree_eq_of_clades
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:quotient
+    lean: SharedClustersChallenge.quotient_tree_exists
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:quotient
+    lean: SharedClustersChallenge.literal_quotient_shared_iff
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: thm:greedy
+    lean: SharedClustersChallenge.minimum_card_move_minimal
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: thm:greedy
+    lean: SharedClustersChallenge.weighted_cardinality_tie_is_minimal
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: thm:greedy
+    lean: SharedClustersChallenge.minimum_card_move_exists
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: thm:greedy
+    lean: SharedClustersChallenge.minimum_card_terminal_small
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: thm:greedy
+    lean: SharedClustersChallenge.minimum_card_run_minimal
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: thm:greedy
+    lean: SharedClustersChallenge.minimum_card_run_exists
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: thm:greedy
+    lean: SharedClustersChallenge.minimum_card_run_is_longest
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: thm:greedy
+    lean: SharedClustersChallenge.quotient_minimum_supplies_move
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:support
+    lean: SharedClustersChallenge.reaches_hard
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:support
+    lean: SharedClustersChallenge.force_inside
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:support
+    lean: SharedClustersChallenge.unreachable
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:support
+    lean: SharedClustersChallenge.mem_enclosure
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:support
+    lean: SharedClustersChallenge.in_enclosure
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:support
+    lean: SharedClustersChallenge.enclosure_mono
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:support
+    lean: SharedClustersChallenge.enclosure_least
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:support
+    lean: SharedClustersChallenge.outside_enclosure
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:support
+    lean: SharedClustersChallenge.enclosure_soft
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:support
+    lean: SharedClustersChallenge.enclosure_strong
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:support
+    lean: SharedClustersChallenge.soft_iff_enclosure
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:band
+    lean: SharedClustersChallenge.mem_band
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:band
+    lean: SharedClustersChallenge.band_iff
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:band
+    lean: SharedClustersChallenge.mem_branching
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:band
+    lean: SharedClustersChallenge.proper_accessible
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:band
+    lean: SharedClustersChallenge.nonempty_band_member
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:band
+    lean: SharedClustersChallenge.accessible_strict
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:band
+    lean: SharedClustersChallenge.band_component
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:support
+    lean: SharedClustersChallenge.shell_strong
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:support
+    lean: SharedClustersChallenge.enclosure_shell
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:band
+    lean: SharedClustersChallenge.branching_shell
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:regions
+    lean: SharedClustersChallenge.mem_profile
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:regions
+    lean: SharedClustersChallenge.mem_region
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:regions
+    lean: SharedClustersChallenge.in_region
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:regions
+    lean: SharedClustersChallenge.region_member
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:regions
+    lean: SharedClustersChallenge.region_subset
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:regions
+    lean: SharedClustersChallenge.region_nonempty
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:regions
+    lean: SharedClustersChallenge.region_unique
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:regions
+    lean: SharedClustersChallenge.regions_cover
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:regions
+    lean: SharedClustersChallenge.region_band
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:regions
+    lean: SharedClustersChallenge.soft_region
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:regions
+    lean: SharedClustersChallenge.different_regions
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:regions
+    lean: SharedClustersChallenge.many_regions
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:regions
+    lean: SharedClustersChallenge.uniform_region
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:regions
+    lean: SharedClustersChallenge.region_proper
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:regions
+    lean: SharedClustersChallenge.region_soft
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:regions
+    lean: SharedClustersChallenge.region_strong
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:regions
+    lean: SharedClustersChallenge.group_soft
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: thm:ready
+    lean: SharedClustersChallenge.union_unresolved
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: thm:ready
+    lean: SharedClustersChallenge.block_strict
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: thm:ready
+    lean: SharedClustersChallenge.unresolved_projection
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: thm:ready
+    lean: SharedClustersChallenge.minimal_strong
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: thm:ready
+    lean: SharedClustersChallenge.no_between
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: thm:ready
+    lean: SharedClustersChallenge.smallest_shell
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: thm:ready
+    lean: SharedClustersChallenge.minimal_available
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: thm:ready
+    lean: SharedClustersChallenge.available_group
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: thm:ready
+    lean: SharedClustersChallenge.ready_pair_minimal
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: thm:ready
+    lean: SharedClustersChallenge.whole_is_regions
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: thm:ready
+    lean: SharedClustersChallenge.regions_minimal
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: thm:ready
+    lean: SharedClustersChallenge.minimal_iff_ready
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: thm:arity
+    lean: SharedClustersChallenge.remove_pending
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: thm:arity
+    lean: SharedClustersChallenge.pending_charge
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: thm:arity
+    lean: SharedClustersChallenge.terminal_partition
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: thm:arity
+    lean: SharedClustersChallenge.pending_empty
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: thm:arity
+    lean: SharedClustersChallenge.trace_profile
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: thm:arity
+    lean: SharedClustersChallenge.excess_step
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: thm:arity
+    lean: SharedClustersChallenge.terminal_formula
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: thm:arity
+    lean: SharedClustersChallenge.legal_step_cost
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: thm:arity
+    lean: SharedClustersChallenge.trace_optimum
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: thm:arity
+    lean: SharedClustersChallenge.initial_pending
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: thm:arity
+    lean: SharedClustersChallenge.initial_optimum
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: thm:compressed
+    lean: SharedClustersChallenge.base_exists
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: thm:compressed
+    lean: SharedClustersChallenge.base_unique
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: thm:compressed
+    lean: SharedClustersChallenge.arc_forces
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: thm:compressed
+    lean: SharedClustersChallenge.descend
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: thm:compressed
+    lean: SharedClustersChallenge.descend_meeting
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: thm:compressed
+    lean: SharedClustersChallenge.clade_occurrence
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: thm:compressed
+    lean: SharedClustersChallenge.force_path
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: thm:compressed
+    lean: SharedClustersChallenge.compact_reachability
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:ports
+    lean: SharedClustersChallenge.under_band
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:ports
+    lean: SharedClustersChallenge.band_cover
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:ports
+    lean: SharedClustersChallenge.band_size
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:ports
+    lean: SharedClustersChallenge.exit_below
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:ports
+    lean: SharedClustersChallenge.exits_cover
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:ports
+    lean: SharedClustersChallenge.nearest_exists
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:ports
+    lean: SharedClustersChallenge.nearest_unique
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:ports
+    lean: SharedClustersChallenge.nearest_mono
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:ports
+    lean: SharedClustersChallenge.profile_by_nearest
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: lem:ports
+    lean: SharedClustersChallenge.lower_shell_ready
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: thm:parents
+    lean: SharedClustersChallenge.accessibility_criterion
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: thm:parents
+    lean: SharedClustersChallenge.ancestors_comparable
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: thm:parents
+    lean: SharedClustersChallenge.forest_nonempty
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: thm:parents
+    lean: SharedClustersChallenge.last_entry
+    module: SharedClusters.Solution
+    status: kernel-verified
+  - source: thm:parents
+    lean: SharedClustersChallenge.component_parent
+    module: SharedClusters.Solution
+    status: kernel-verified

@@ -1,0 +1,309 @@
+version: v0.4
+project:
+  name: Optimal parsimony refinement at degree four
+  description: On a path of polytomies, refinement score equals the clause baseline plus an unmet clause count.
+    A signed cut instance gives distinct balanced sites at radius four and distinct taxon sequences. The same
+    trees permit exact optimization at radius three, conditional optimization on a cover of co-active pairs
+    and bounded-radius approximation of the total score.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+sources:
+- title: Optimal parsimony refinement at degree four
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.tex
+  relationship: other
+  note: Lean verifies port expansions, ancestral costs, budget translations, signed graphs with the stated
+    incidence hypotheses, matrix properties, conditional minimization and error bounds. The graph contraction
+    interpretation, source hardness, prism construction, Euler signing, complexity deductions, runtime and
+    Python code are outside the kernel proofs.
+- title: Solving Large Scale Phylogenetic Problems Using DCM2
+  authors:
+  - Daniel H. Huson
+  - Lynn Vawter
+  - Tandy Warnow
+  type: article
+  location: https://cdn.aaai.org/ISMB/1999/ISMB99-015.pdf
+  relationship: background
+  note: Optimal Tree Refinement Heuristics, page 124. Bounded-degree parsimony refinement.
+  author_endorsement: not-contacted
+- title: 'Refining Phylogenetic Trees Given Additional Data: An Algorithm Based on Parsimony'
+  authors:
+  - Taoyang Wu
+  - Vincent Moulton
+  - Mike Steel
+  id: pmid:19179705
+  type: article
+  location: https://pubmed.ncbi.nlm.nih.gov/19179705/
+  relationship: background
+  note: Theorem 1.1 and the degree-four question in Section 7, page 124.
+  author_endorsement: not-contacted
+- title: Some APX-completeness results for cubic graphs
+  authors:
+  - Paola Alimonti
+  - Viggo Kann
+  id: doi:10.1016/S0304-3975(98)00158-3
+  type: article
+  location: https://doi.org/10.1016/S0304-3975(98)00158-3
+  relationship: background
+  note: Section 4 supplies the source hardness for Max Cut.
+  author_endorsement: not-contacted
+classification:
+  arxiv:
+  - math.CO
+  - cs.DS
+  - q-bio.PE
+  msc2020:
+  - 68Q25
+  - 05C05
+  - 92D15
+related_formalizations: []
+status:
+  scope: The bounded-degree questions dcm2.2 and wu2008.2 for fully observed binary sites with unbounded character
+    count. The Hamming threshold and algorithmic guarantees use a specified path of polytomies and a common
+    mixed-cherry reference.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+  question_status: Claimed
+  result_status: Claimed
+  compiled: true
+automation:
+  methods:
+  - method: agent
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lean and Mathlib, declaration audit, Comparator, direct ancestral enumeration and dynamic
+      programming.
+    prompting_notes: Check root suppression, vertex expansions, every budget, matrix promises, site dependence
+      and total-score approximation.
+  notes: Challenge uses shared definitions. Solution imports the proof library.
+fidelity:
+  divergences: Lean verifies port expansions, ancestral costs, budget translations, signed graphs with the
+    stated incidence hypotheses, matrix properties, conditional minimization and error bounds. The graph contraction
+    interpretation, source hardness, prism construction, Euler signing, complexity deductions, runtime and
+    Python code are outside the kernel proofs.
+review:
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: Compared the unrooted input and variable character count with both sources. Checked site scoring,
+    distinct sequences, signed incidence balance and exact and approximate witnesses against independent programs.
+alignment:
+  namespace: OPRChallenge
+  statements:
+  - source: lem:fitch
+    lean: OPRChallenge.fitch_attached_lower
+    module: OPR.Solution
+    status: formalized
+  - source: lem:fitch
+    lean: OPRChallenge.fitch_attached_attains
+    module: OPR.Solution
+    status: formalized
+  - source: lem:fitch
+    lean: OPRChallenge.fitch_isLeast
+    module: OPR.Solution
+    status: formalized
+  - source: lem:fitch
+    lean: OPRChallenge.unrooted_fitch_isLeast
+    module: OPR.Solution
+    status: formalized
+  - source: lem:fitch
+    lean: OPRChallenge.ancestral_semantics
+    module: OPR.Solution
+    status: formalized
+  - source: lem:fitch
+    lean: OPRChallenge.binary_profile_budget_iff
+    module: OPR.Solution
+    status: formalized
+  - source: lem:fitch
+    lean: OPRChallenge.clause_feasibility
+    module: OPR.Solution
+    status: formalized
+  - source: lem:ports
+    lean: OPRChallenge.valid_shape_classification
+    module: OPR.Solution
+    status: formalized
+  - source: lem:ports
+    lean: OPRChallenge.tree_refines
+    module: OPR.Solution
+    status: formalized
+  - source: lem:ports
+    lean: OPRChallenge.all_refinements
+    module: OPR.Solution
+    status: formalized
+  - source: lem:ports
+    lean: OPRChallenge.refinement_coverage
+    module: OPR.Solution
+    status: formalized
+  - source: lem:ports
+    lean: OPRChallenge.resolution_leaves
+    module: OPR.Solution
+    status: formalized
+  - source: lem:input
+    lean: OPRChallenge.degree_four_count
+    module: OPR.Solution
+    status: formalized
+  - source: lem:input
+    lean: OPRChallenge.input_certificate
+    module: OPR.Solution
+    status: formalized
+  - source: lem:clause
+    lean: OPRChallenge.baseCost_formula
+    module: OPR.Solution
+    status: formalized
+  - source: lem:clause
+    lean: OPRChallenge.comb_fitch
+    module: OPR.Solution
+    status: formalized
+  - source: lem:clause
+    lean: OPRChallenge.tree_fitch_score
+    module: OPR.Solution
+    status: formalized
+  - source: lem:clause
+    lean: OPRChallenge.exact_score
+    module: OPR.Solution
+    status: formalized
+  - source: lem:clause
+    lean: OPRChallenge.sparse_balanced_data
+    module: OPR.Solution
+    status: formalized
+  - source: thm:budget
+    lean: OPRChallenge.completion_score_le
+    module: OPR.Solution
+    status: formalized
+  - source: thm:budget
+    lean: OPRChallenge.full_reduction
+    module: OPR.Solution
+    status: formalized
+  - source: thm:budget
+    lean: OPRChallenge.satisfiable_iff_OPR
+    module: OPR.Solution
+    status: formalized
+  - source: lem:double
+    lean: OPRChallenge.cut_balance
+    module: OPR.Solution
+    status: formalized
+  - source: lem:double
+    lean: OPRChallenge.edge_count
+    module: OPR.Solution
+    status: formalized
+  - source: lem:double
+    lean: OPRChallenge.edge_size
+    module: OPR.Solution
+    status: formalized
+  - source: lem:double
+    lean: OPRChallenge.cut_base
+    module: OPR.Solution
+    status: formalized
+  - source: lem:double
+    lean: OPRChallenge.cut_sparse
+    module: OPR.Solution
+    status: formalized
+  - source: lem:distinct
+    lean: OPRChallenge.distinct_characters
+    module: OPR.Solution
+    status: formalized
+  - source: lem:distinct
+    lean: OPRChallenge.column_errors
+    module: OPR.Solution
+    status: formalized
+  - source: lem:distinct
+    lean: OPRChallenge.distinct_taxa
+    module: OPR.Solution
+    status: formalized
+  - source: thm:cut
+    lean: OPRChallenge.cut_reduction
+    module: OPR.Solution
+    status: formalized
+  - source: lem:influence
+    lean: OPRChallenge.passive_resolve
+    module: OPR.Solution
+    status: formalized
+  - source: lem:influence
+    lean: OPRChallenge.site_agree_active
+    module: OPR.Solution
+    status: formalized
+  - source: lem:influence
+    lean: OPRChallenge.active_distance_bound
+    module: OPR.Solution
+    status: formalized
+  - source: lem:influence
+    lean: OPRChallenge.local_influence
+    module: OPR.Solution
+    status: formalized
+  - source: thm:unary
+    lean: OPRChallenge.row_decomposition
+    module: OPR.Solution
+    status: formalized
+  - source: thm:unary
+    lean: OPRChallenge.optimizeRows_correct
+    module: OPR.Solution
+    status: formalized
+  - source: thm:unary
+    lean: OPRChallenge.unary_decomposition
+    module: OPR.Solution
+    status: formalized
+  - source: thm:unary
+    lean: OPRChallenge.radius_three_algorithm
+    module: OPR.Solution
+    status: formalized
+  - source: lem:conditional
+    lean: OPRChallenge.conditioned_score
+    module: OPR.Solution
+    status: formalized
+  - source: lem:conditional
+    lean: OPRChallenge.conditioned_best
+    module: OPR.Solution
+    status: formalized
+  - source: thm:cover
+    lean: OPRChallenge.search_le
+    module: OPR.Solution
+    status: formalized
+  - source: thm:cover
+    lean: OPRChallenge.cover_optimizer
+    module: OPR.Solution
+    status: formalized
+  - source: thm:cover
+    lean: OPRChallenge.cover_decision
+    module: OPR.Solution
+    status: formalized
+  - source: lem:stability
+    lean: OPRChallenge.score_lipschitz
+    module: OPR.Solution
+    status: formalized
+  - source: lem:stability
+    lean: OPRChallenge.one_site_bounds
+    module: OPR.Solution
+    status: formalized
+  - source: lem:stability
+    lean: OPRChallenge.aggregate_bounds
+    module: OPR.Solution
+    status: formalized
+  - source: lem:stability
+    lean: OPRChallenge.aggregate_radius
+    module: OPR.Solution
+    status: formalized
+  - source: lem:stability
+    lean: OPRChallenge.ratio_bound
+    module: OPR.Solution
+    status: formalized
+  - source: thm:approx
+    lean: OPRChallenge.total_tolerance
+    module: OPR.Solution
+    status: formalized
+  - source: thm:approx
+    lean: OPRChallenge.all_cover
+    module: OPR.Solution
+    status: formalized
+  - source: thm:approx
+    lean: OPRChallenge.approximation
+    module: OPR.Solution
+    status: formalized
+acknowledgements: Lean 4 and Mathlib

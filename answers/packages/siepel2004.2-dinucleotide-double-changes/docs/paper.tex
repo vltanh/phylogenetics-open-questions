@@ -1,0 +1,428 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newtheorem{proposition}{Proposition}
+\newcommand{\Log}{\operatorname{Log}}
+\newcommand{\tr}{\operatorname{tr}}
+\title{Instantaneous double changes in the dinucleotide phylo-HMM}
+\author{Formal Phylogenetics}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Siepel and Haussler ask to relax the exclusion of simultaneous
+double changes in their three dinucleotide rate models. We
+give the full nested extensions, with respectively 72, 42
+and 78 additional rate coefficients, and retain the original
+conditional phylo-HMM calculation. We show how to recover
+the rate generator up to scale from calibrated leaf-pair
+block laws using matrix ratios across a rooted branching
+point. A short nonzero lag or two incommensurate lags
+suffice even without reversibility. For certain one-category
+strand-symmetric emissions the required block law is recovered
+directly from the original conditional sequence law. A
+commensurate-time example with irreducible strand-symmetric
+generators has the same full leaf law and different
+instantaneous double rates.
+\end{abstract}
+
+\section{Full dinucleotide generators}
+
+Siepel and Haussler \cite[Sect.~2.6, pp.~420--421]{sh}
+consider continuous-time rate matrices on the 16 ordered
+dinucleotides. They set rates at Hamming distance two to zero
+in their R2, R2S and U2S models, and ask to relax that
+restriction. We work with the same ordered state space,
+including pairs that equal their reverse complement.
+
+Write \(r(x_1x_2)=\bar x_2\bar x_1\) for reverse
+complement, and \(d(x,y)\) for Hamming distance. Fix a
+strictly positive equilibrium vector \(\mu\) when modeling
+a reversible chain. In extended R2, assign one
+nonnegative exchangeability \(a_{xy}=a_{yx}\) to every
+unordered pair \(\{x,y\}\), set \(Q_{xy}=a_{xy}\mu_y\) when
+\(x\ne y\), and choose the diagonal to make the row sum
+zero. This gives detailed balance. Extended R2S further
+ties \(a_{xy}=a_{r(x)r(y)}\) as in Sect.~2.6. This is a
+tie on exchangeabilities. An actual strand-invariant
+generator also requires \(\mu_{r(x)}=\mu_x\) when
+the generator is irreducible. Sufficiency follows
+from the formula, and necessity follows because the
+permuted stationary distribution must coincide with the
+unique stationary distribution. The exchangeability convention permits a separate frequency constraint.
+
+Extended U2S assigns a nonnegative directed rate
+\(Q_{xy}=Q_{r(x)r(y)}\) to each orbit of ordered off-diagonal
+pairs. This is the direct-rate convention in the
+\texttt{tm\_set\_U2S\_matrix} constructor of PHAST
+\cite{phast}. Equivalently one can use directed coefficients
+times positive, reverse-complement-invariant destination
+weights, since multiplying by those weights is a bijection
+of the tied coefficient arrays. If actual equilibrium
+frequencies are needed, determine the stationary distribution
+of the irreducible generator. A prescribed independent
+root distribution may also be used in the pruning step.
+Prescribing a stationary frequency vector independently
+of all directed rates would impose additional equations.
+When the generator is irreducible, its stationary
+distribution is reverse-complement invariant by uniqueness.
+
+\begin{theorem}[Numbers of additional rate coefficients]\label{thm:orbit}
+The full extensions have the following numbers of
+independent off-diagonal or exchangeability coefficients,
+before an overall rate normalization and excluding
+frequency parameters.
+\[
+ \begin{array}{c|r|r|r}
+ &d=1&d=2&\text{total}\\\hline
+ \mathrm{R2}&48&72&120\\
+ \mathrm{R2S}&24&42&66\\
+ \mathrm{U2S}&48&78&126
+ \end{array}
+\]
+Fixing every distance-two coefficient to zero recovers the
+corresponding original family. At fixed admissible frequency
+vector, assigning one shared coefficient to all distance-two
+pairs already gives a one-parameter nested extension.
+\end{theorem}
+\begin{proof}
+Each state has six distance-one and nine distance-two
+neighbors, so there are 96 and 144 ordered pairs and
+48 and 72 unordered pairs of the two kinds. There
+are four fixed states of \(r\), each differing from any
+other fixed state in both coordinates. Thus among ordered
+off-diagonal pairs there are no fixed pairs at distance one
+and \(4\cdot3=12\) at distance two. For unordered pairs,
+a fixed pair can consist of two fixed states, giving six,
+or of the two members of a size-two orbit of \(r\), giving
+another six. Each pair of either type has distance two:
+a dinucleotide differs from its reverse complement in
+both coordinates whenever it differs at all.
+The number of orbits of an involution on a set is half
+the sum of the set size and its number of fixed points.
+The table follows. The nested restrictions preserve row
+sums, symmetries and, for the reversible models, detailed
+balance.
+\end{proof}
+
+Normalize by any positive homogeneous rate functional,
+for example the expected total event rate under a stationary
+law, with branch lengths scaled inversely. The choice
+between an event count and a count of changed coordinates
+can be made explicit by using weights one and \(d(x,y)\)
+in the normalization, respectively. It has no effect on
+the presence of a distance-two rate or on the number of
+new coefficients.
+
+\section{Conditional emission computation}
+
+A state of the order-one phylo-HMM has an underlying
+dinucleotide tree distribution \(F(X,Y)\) for ordered
+columns \(X,Y\). For the observed next column its
+emission conditional on the previous one is
+\[
+ C(X,Y)=\frac{F(X,Y)}{F_1(X)},\qquad
+ F_1(X)=\sum_Z F(X,Z).
+\]
+The two pruning passes of \cite[eq.~(9)]{sh} use the
+same 16-state alphabet, and the second pass masks the
+new column. Allowing distance-two rates only replaces the
+branch matrix by \(e^{t Q}\) for the extended generator.
+Consequently the normalized conditional emission and the
+outer HMM forward algorithm are available with the same
+state spaces and per-column pruning costs. Rate categories
+can use \(e^{t\gamma_j Q}\) for their individual multipliers
+\(\gamma_j\), as in the original construction.
+For differentiation, use a generator direction \(H\) for each new coefficient and the identity
+\[
+ D e^{t Q}[H]=\int_0^t e^{(t-s)Q}H e^{sQ}\,ds .
+\]
+The upper-right block of
+\(\exp\left(t\bigl(\begin{smallmatrix}Q&H\\0&Q\end{smallmatrix}\bigr)\right)\)
+gives the same derivative. Differentiating the two pruning
+passes and their ratio gives scores for the new coefficients.
+Optimization over the larger model is nested. A
+likelihood-ratio comparison at a point with all new
+rates zero has nonnegative rate parameters on their
+boundary, so an interior chi-square approximation does
+not follow just by counting them.
+
+This construction uses the conditional emission model
+stated in the original paper. A continuous process on the
+entire sequence with overlapping local contexts involves
+further consistency requirements. Jojic et al.\
+\cite[Sects.~2--3]{jojic} discuss the distinction.
+
+\section{Recovering instantaneous changes from leaf laws}
+
+For this section a calibrated block law is the joint law
+of ordered dinucleotide states on the leaves for one
+generator, with no mixture over distinct rate
+categories. Section~\ref{sec:conditional} identifies
+conditions under which the conditional emission model
+itself supplies this law. Let \(J_{ab}\) be a 16 by 16
+matrix of pair probabilities, rows at leaf \(a\) and
+columns at leaf \(b\). Let all edges of a rooted tree
+use the common generator \(Q\) at their own times,
+with positive state probabilities at the root.
+Orientations, including which leaves are descendants at
+each relevant vertex, are taken as given for the
+nonreversible result. Actual branch times may be unknown.
+
+\begin{lemma}[A signed lag from two bivariate tables]\label{lem:contrast}
+Suppose \(a,b\) are in distinct downward components
+at \(v\), and \(c\) lies in a third incident component
+of the tree at \(v\). Let \(t_a,t_b\) be the sums of
+forward branch times from \(v\) to those leaves. Then
+\[
+ R_{a,b\mid c}=J_{ca}^{-1}J_{cb}=e^{(t_b-t_a)Q}.
+\]
+\end{lemma}
+\begin{proof}
+Conditional on the state at \(v\), paths into the three
+components are independent. Let \(D\) be the diagonal of
+the state probabilities at \(v\), and \(B\) the conditional
+matrix from \(v\) to \(c\). Forward transition
+matrices are invertible, and a Bayes-reversed edge matrix
+has the form \(D_{\mathrm{child}}^{-1}P^\mathsf{T}
+D_{\mathrm{parent}}\), hence is also invertible.
+Thus \(B\) is invertible even if it includes an
+upward segment. We have
+\(J_{ca}=B^\mathsf{T}D e^{t_a Q}\) and
+\(J_{cb}=B^\mathsf{T}D e^{t_b Q}\); cancellation gives
+the result.
+\end{proof}
+
+Put \(\kappa=-\tr Q>0\) for any nonzero generator, and
+\(Q_\star=Q/\kappa\). For a ratio \(R\) in
+Lemma~\ref{lem:contrast}, define \(\tau=-\log\det R\).
+Its determinant is positive and \(\tau=\kappa(t_b-t_a)\).
+The measured ratio is therefore \(e^{\tau Q_\star}\),
+with a signed lag identifiable from the two bivariate
+tables. Use the notation \(\Log\) for the principal
+matrix logarithm, defined when the matrix has no
+eigenvalues on the closed negative real axis
+\cite[Thm.~1.31]{higham}.
+
+\begin{theorem}[Identification of the normalized generator]\label{thm:identify}
+For the stated rooted block model, the pair matrices
+determine \(Q_\star\) if some measured nonzero lag
+satisfies \(|\tau|<\pi\), or if the additive group of
+the measured lags contains such a nonzero lag. In
+particular this holds when two nonzero measured lags
+have irrational ratio. For a stationary reversible
+model a single pair of leaves at positive separation
+determines \(Q_\star\), with no upper bound on their
+separation.
+\end{theorem}
+\begin{proof}
+The diagonal entries of \(Q_\star\) are nonpositive,
+with total exit rate one. Gershgorin's theorem bounds
+the absolute imaginary part of each eigenvalue by the
+maximum exit rate, which is at most one. If
+\(0<|\tau|<\pi\), then \(\tau Q_\star\) lies within
+the spectral strip of the principal logarithm.
+It follows that \(Q_\star=\Log(R)/\tau\).
+If \(\tau=\sum_i m_i\tau_i\) with integers \(m_i\),
+use the invertible product \(\prod_i R_i^{m_i}\)
+in place of \(R\), since all ratios are exponentials
+of the same generator. Two lags with irrational ratio
+generate arbitrarily small nonzero lags by the
+pigeonhole approximation to an irrational number.
+
+For the reversible claim let \(D_\mu\) be the diagonal
+of the stationary leaf marginal, determined by \(J_{ab}\).
+The backward transition equals the forward transition
+at the same time. Thus \(D_\mu^{-1}J_{ab}=e^{t Q}\)
+with \(t>0\) the total distance between the leaves.
+Conjugating by \(D_\mu^{1/2}\) makes \(Q\) symmetric
+with real spectrum, so \(\Log(D_\mu^{-1}J_{ab})=t Q\)
+for any \(t\). Dividing by its negative trace gives
+\(Q_\star\).
+\end{proof}
+
+These formulas distinguish an entry \(Q_{xy}>0\) at
+\(d(x,y)=2\) from two successive single-coordinate changes,
+which can already make \((e^{tQ})_{xy}\) positive even
+if \(Q_{xy}=0\). Exact determinant and matrix logarithm
+identification is a population statement. It can be
+numerically sensitive to uncertain pair matrices or
+small signed lags. The commensurate example below
+shows that the distinction is not always identifiable.
+
+For a positive short lag one also has a finite
+perturbation estimate. In the maximum absolute-row-sum
+norm, let \(r=\|R-I\|_\infty<1\),
+\(k=\|J_{ca}^{-1}\|_\infty\), and assume each of
+the two input pair matrices is perturbed by at most
+\(\epsilon\), with \(k\epsilon\le 1/2\).
+Then the estimated ratio differs from \(R\) by at most
+\(\delta=4k\epsilon\): expand the ratio difference as
+\(\widehat J_{ca}^{-1}(E_b-E_a R)\) and use
+\(\|R\|_\infty=1\). If \(r+\delta<1\), the log
+power series yields
+\[
+   \|\Log\widehat R-\Log R\|_\infty
+       \le \frac{\delta}{1-r-\delta}.
+\]
+Indeed the difference of the \(m\)th powers of the
+perturbations of \(I\) has norm at most
+\(m\delta (r+\delta)^{m-1}\).
+A sufficient condition for \(r<1\) in this generator
+normalization is \(0<\tau<\log 2\), since the
+no-jump probability in each state is at least
+\(e^{-\tau}\) and \(\|R-I\|_\infty\le 2(1-e^{-\tau})\).
+With a known error bound this gives a direct certificate
+for a positive logarithm entry. It imposes no site
+independence assumption on the input matrices or their
+error estimates.
+
+\section{When the conditional model supplies the block law}
+\label{sec:conditional}
+
+A single category in Sect.~2.6 of \cite{sh} gives
+the first column law \(F_2(X)=\sum_Y F(Y,X)\)
+because the missing context is on the first coordinate,
+and uses \(C(X,Y)=F(X,Y)/F_1(X)\) after that. The
+successive-column law in that conditional model need
+not itself equal \(F\). Suppose the generator commutes
+with reverse complement and the root dinucleotide law
+is invariant under reverse complement. Replacing each
+latent and observed dinucleotide by its reverse complement
+in the pruning sum proves
+\(F(X,Y)=F(\bar Y,\bar X)\), with complement applied
+to each taxon. Thus \(F_1(X)=F_2(\bar X)\), and
+\[
+        F(X,Y)=F_2(\bar X) C(X,Y).
+\]
+The first-column law and the conditional law of the
+second given the first are observable from the
+single-category sequence law. If all first-column
+patterns relevant to this calculation have positive
+probability, they determine the block law and hence
+its leaf-pair marginals. Positive transitions and a
+positive root law suffice. This applies to genuinely
+strand-invariant R2S and U2S variants, for example
+with stationary symmetric root frequencies.
+
+For comparison, if the two coordinates follow independent
+reversible generators on the same tree with different
+equilibrium marginals, their Kronecker-sum generator
+belongs to the single-change R2 submodel. Its block
+law is \(F_1(X)F_2(Y)\). The source conditional
+construction then gives independent observed columns
+with law \(F_2\), regardless of the first-coordinate
+generator. This explains why the block information
+cannot in general be inferred just by treating the
+conditional sequence as if it were independent
+blocks. The recovery results above do not assume
+that hidden functional or rate categories are
+identifiable from their mixture.
+
+\section{Exact commensurate-time alias in extended U2S}
+
+\begin{proposition}\label{prop:alias}
+There are two irreducible reverse-complement-invariant
+16-state generators with a common stationary distribution
+and the same transitions at all integer multiples of a
+positive time \(t_0\), for which a specified distance-two
+entry is positive in one generator and zero in the other.
+Consequently equality of the full observable tree law
+can hold on a tree with those branch times.
+\end{proposition}
+\begin{proof}
+Let \(S=(AA,AC,TT,GT)\), in this cyclic order.
+Reverse complement acts on the cycle by shifting two
+places. Let \(C\) be the four-cycle permutation matrix
+on \(S\) and the identity outside \(S\). Here rows
+point to the next state. Let \(B\) have equal positive
+rates in both directions between every state of \(S\)
+and every state outside \(S\), no other off-diagonal
+rates, and diagonals chosen for row sums zero. It is
+symmetric and commutes with \(C\) and \(r\) since
+it is invariant under permutations of either block.
+Define
+\[
+ Q_+=B+(\pi/t_0)(C-I),\qquad
+ Q_-=B+(\pi/t_0)(C^{-1}-I).
+\]
+The bipartite part makes both chains irreducible.
+Both have column sums zero and hence uniform
+stationary law. Both commute with reverse complement.
+Put \(X=(C-C^{-1})/2\). From \(C^4=I\) we get
+\(X^3=-X\). Consequently
+\[
+  e^{uX}=I+\sin(u)X+(1-\cos(u))X^2.
+\]
+Indeed the product of the right-hand side with \(e^{-uX}\)
+has zero derivative and value \(I\) at zero. Taking
+\(u=2\pi\) gives \(e^{t_0(Q_+-Q_-)}=e^{2\pi X}=I\).
+The two generators commute, so \(e^{t_0Q_+}=e^{t_0Q_-}\).
+The semigroup extends equality to all integer multiples.
+The rate
+from \(AC\) to \(TT\) is \(\pi/t_0\) in \(Q_+\)
+and zero in \(Q_-\), and both coordinates differ.
+Putting the same root law on any tree with those
+edge times makes its full leaf block laws identical.
+Their conditional phylo-HMM emissions are then
+identical as well.
+\end{proof}
+
+\section{Prior work and attribution}
+
+Savill, Hoyle and Higgs \cite[Table~1, Fig.~3]{savill}
+allow double substitutions in 16-state RNA paired
+models, with tied rate classes and a different observation
+scheme. Their reversible models are examples of generators
+inside extended R2 after relabeling the alphabet.
+They supply a published precedent for nonzero double
+rates in a partition of paired RNA sites.
+The PHAST source constructors \cite{phast} for the
+three named dinucleotide models skip the distance-two entries. The
+general Markov pair factorization behind
+Lemma~\ref{lem:contrast} is standard in work on
+phylogenetic identifiability and determinant distances
+\cite{chang, lake}. The cancellation here uses common
+forward generator times and retains a labeled signed
+transition, permitting recovery of instantaneous support.
+
+Adam Siepel and David Haussler posed the question
+and supplied the original dinucleotide conditional
+emissions. The-Anh Vu-Le directed the investigation
+for Formal Phylogenetics.
+
+\begin{thebibliography}{8}
+\bibitem{sh} A. Siepel and D. Haussler. Combining phylogenetic
+and hidden Markov models in biosequence analysis.
+\emph{J. Comput. Biol.} 11 (2004), 413--428.
+\href{https://doi.org/10.1089/1066527041410472}{doi:10.1089/1066527041410472}.
+\bibitem{savill} N. J. Savill, D. C. Hoyle and P. G. Higgs.
+RNA sequence evolution with secondary structure constraints:
+comparison of substitution rate models using maximum-likelihood
+methods. \emph{Genetics} 157 (2001), 399--411.
+\href{https://doi.org/10.1093/genetics/157.1.399}{doi:10.1093/genetics/157.1.399}.
+\bibitem{phast} CshlSiepelLab. PHAST substitution model source
+at revision \texttt{5b206f0d21611f6d9d4da0f866f75a528381c388}.
+\href{https://github.com/CshlSiepelLab/phast/blob/5b206f0d21611f6d9d4da0f866f75a528381c388/src/lib/phylo/phast_subst_mods.c\#L1295}{Three model constructors}.
+\bibitem{jojic} V. Jojic et al. Efficient approximations for
+learning phylogenetic HMM models from data.
+\emph{Bioinformatics} 20 (2004), i161--i168.
+\href{https://doi.org/10.1093/bioinformatics/bth917}{doi:10.1093/bioinformatics/bth917}.
+\bibitem{chang} J. T. Chang. Full reconstruction of Markov models
+on evolutionary trees: identifiability and consistency.
+\emph{Math. Biosci.} 137 (1996), 51--73.
+\href{https://doi.org/10.1016/S0025-5564(96)00075-2}{doi:10.1016/S0025-5564(96)00075-2}.
+\bibitem{lake} J. A. Lake. Reconstructing evolutionary trees
+from DNA and protein sequences: paralinear distances.
+\emph{Proc. Natl. Acad. Sci. USA} 91 (1994), 1455--1459.
+\href{https://doi.org/10.1073/pnas.91.4.1455}{doi:10.1073/pnas.91.4.1455}.
+\bibitem{higham} N. J. Higham. \emph{Functions of Matrices:
+Theory and Computation}. SIAM, 2008.
+\href{https://doi.org/10.1137/1.9780898717778}{doi:10.1137/1.9780898717778}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,11 @@
+module
+
+import ContactField.Solution
+
+#print axioms ContactFieldChallenge.normalized_likelihood
+#print axioms ContactFieldChallenge.exact_elimination
+#print axioms ContactFieldChallenge.elimination_cost
+#print axioms ContactFieldChallenge.factor_width
+#print axioms ContactFieldChallenge.likelihood_elimination
+#print axioms ContactFieldChallenge.distinct_tips_emission
+#print axioms ContactFieldChallenge.positive_reduction_inputs

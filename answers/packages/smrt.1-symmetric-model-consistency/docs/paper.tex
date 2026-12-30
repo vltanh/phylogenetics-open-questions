@@ -1,0 +1,442 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array,geometry,microtype,hyperref}
+\geometry{margin=1in}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Lk}{\mathcal L}
+\newcommand{\ellh}{\ell}
+\newcommand{\Fav}{\mathcal F_q}
+\title{A boundary-complete likelihood criterion for symmetric rooted triples}
+\author{The-Anh Vu-Le\\\small AI-assisted research draft}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For clock-constrained likelihood under the equal-rates $q$-state model, we give an
+observable sufficient condition that determines the maximizing rooted-triple
+topology without numerical branch-length optimization. One pair must have the
+unique largest agreement count, and its agreement proportion must exceed $1/q$.
+Every global maximum, including zero-edge and infinite-edge limits, then has that
+cherry and a strictly resolved root. The proof works for every integer $q\ge2$
+and arbitrary input alignments. We give perturbation, finite-mixture, and spectral
+pair-marginal certificates. They supply the deterministic step for the JC part of
+the SMRT question, and for symmetric-model fitting to stationary reversible-model
+data under a clock. The JC count rule is credited to prior work. GTR-fitted
+SMRT-ML remains open here. Lean and NanoDa verified the numbered deterministic
+results.
+\end{abstract}
+
+\section{The model and the exact finite-data statement}
+
+DeGiorgio and Degnan \cite{dd} proved consistency of SMRT-ML for clocklike
+multispecies-coalescent data under CFN, and asked about more complex substitution
+models. Their simulations include JC and GTR. We address the equal-rates fitted
+model, with arbitrary alphabet size, and distinguish it throughout from fitting
+GTR itself.
+
+Let $(n_0,n_1,n_2,n_3,n_4)$ count the patterns $xxx,xxy,xyx,yxx,xyz$ on taxa
+$A,B,C$, respectively; different letters mean different states. Each count
+aggregates every assignment of actual alphabet symbols to its pattern. Write
+$N=\sum_i n_i$. In the $q$-state equal-rates model a transition of fidelity $u$
+has entries
+\[
+ P_u(i,j)=u\mathbf1_{i=j}+(1-u)/q.
+\]
+Suppressing the degree-two root of a clocklike tree with cherry $AB$ gives three
+pendant fidelities $(a,a,b)$ with
+\[
+             0\le b\le a\le1.                                      \tag{1}
+\]
+Strictly positive finite edge lengths have $0<b<a<1$; (1) also admits their
+limits. Uniform stationarity and the hidden-state sum
+$q^{-1}\sum_hP_a(h,i)P_a(h,j)P_b(h,k)$ give the following four per-pattern
+probabilities, multiplied by $q^3$:
+\begin{align*}
+ A&=1+(q-1)(a^2+2ab)+(q-1)(q-2)a^2b,\\
+ B&=1+(q-1)a^2-2ab-(q-2)a^2b,\\
+ C&=1-a^2+(q-2)ab-(q-2)a^2b,\\
+ D&=1-a^2-2ab+2a^2b.
+\end{align*}
+The respective equality classes are $xxx,xxy,xyx$ or $yxx$, and $xyz$.
+These formulas also follow by expanding each transition into its copy and uniform
+parts. The full likelihood, apart from the common factor $q^{-3N}$, is
+\[
+ \Lk_{AB}(a,b)=A^{n_0}B^{n_1}C^{n_2+n_3}D^{n_4}.                    \tag{2}
+\]
+The other cherries permute $n_1,n_2,n_3$. For $q=2$, realizable data have $n_4=0$;
+the polynomial optimization below does not require this extra restriction.
+
+\begin{theorem}[Finite-data topology criterion]\label{thm:main}
+Let $q\ge2$ be real and $n_i$ be nonnegative integers. The three polynomial
+likelihoods in (2) attain a joint maximum over (1). Suppose
+\[
+       n_1>n_2,\qquad n_1>n_3,\qquad q(n_0+n_1)>N.                 \tag{3}
+\]
+Then every joint maximizer has cherry $AB$ and $b<a$. In particular, for every
+integer $q\ge2$, (3) certifies the exact clock-constrained equal-rates ML
+topology of an alignment. No positive-count assumption on $n_2,n_3,n_4$ is needed.
+\end{theorem}
+
+The test uses $n_0+n_1$, the number of sites at which $A$ and $B$ agree. A failed
+test is inconclusive; it does not assert inconsistency or a star optimum.
+Counting takes one pass through three aligned sequences, after which the test
+takes constant time. The implementation in \texttt{checks/verify.py} returns a
+cherry only when the test passes.
+
+The JC largest-count rule is already explicit in Jiao et al.\ \cite[p.~13 of the
+accepted manuscript]{jiao}, who credit Yang (1994, 2000). Zhu and Yang~\cite{zy}
+analyze pooled-count concatenation under clocklike JC and discuss saturation
+ties. Chor, Hendy and Snir
+\cite{chor} studied numerical JC branch-length optima; Alonso and \'{A}lvarez
+\cite{alonso} study uniqueness of such optima under specified inequalities.
+We do not claim those published conclusions as new. Our formulation supplies an
+all-alphabet argument with an explicit signal condition and all parameter
+boundaries accounted for; it does not assert uniqueness of the branch lengths.
+
+\section{Proof, including the two star boundaries}
+
+For a real weight vector $w=(w_0,\ldots,w_4)$ define
+\[
+ \ellh_{AB}(w;a,b)=w_0\log A+w_1\log B+(w_2+w_3)\log C+w_4\log D.
+\]
+On $0\le b\le a<1$, this is the logarithm of (2) for integer weights. We use
+real weights in intermediate statements; their entries need not be nonnegative.
+
+\begin{lemma}[Factor positivity and resolved comparison]\label{lem:order}
+If $q\ge2$ and $0\le b\le a<1$, then $A,B,C,D>0$. If in addition $b<a$ and
+$w_1>w_2,w_3$, then
+\[
+ \ellh_{AB}(w;a,b)>\ellh_{AC}(w;a,b),\qquad
+ \ellh_{AB}(w;a,b)>\ellh_{BC}(w;a,b).
+\]
+\end{lemma}
+\begin{proof}
+The identities
+\[
+ C=(1-a)(1+a+(q-2)ab),\quad
+ D=(1-a)(1+a-2ab),\quad B-C=qa(a-b)
+\]
+prove positivity of $C,D,B$, while $A\ge1$. Indeed $ab\le a$ and $a<1$,
+so the second factor of $D$ is positive. When $b<a$, one has $a>0$ and $B>C$.
+Relabelling the likelihood gives the exact identities
+\begin{align*}
+ \ellh_{AB}-\ellh_{AC}&=(w_1-w_2)(\log B-\log C),\\
+ \ellh_{AB}-\ellh_{BC}&=(w_1-w_3)(\log B-\log C).
+\end{align*}
+Both right-hand sides are positive.
+\end{proof}
+
+\begin{lemma}[Interior star direction]\label{lem:star}
+For $q\ge2$ and $0\le s<1$, the score along $(a,b)=(s+h,s-2h)$ has derivative
+at $h=0$
+\[
+    \frac{qs(2w_1-w_2-w_3)}{C(q,s,s)}.                            \tag{4}
+\]
+If $0<s<1$ and $2w_1>w_2+w_3$, there exist $0\le b<a<1$ with
+$\ellh_{AB}(w;a,b)>\ellh_{AB}(w;s,s)$.
+\end{lemma}
+\begin{proof}
+The derivatives of $a^2,ab,a^2b$ at zero are $2s,-s,0$. Consequently
+$A'=D'=0$, $B'=2qs$, and $C'=-qs$. At a star $B=C$, giving (4).
+A sufficiently small positive $h<\min\{s/3,(1-s)/2\}$ stays admissible and
+increases the score when (4) is positive.
+\end{proof}
+
+\begin{lemma}[Saturated star direction]\label{lem:saturated}
+Let $q\ge2$, $w\in\R^5$, and $M(w)=\sum_iw_i$. If
+$q(w_0+w_1)>M(w)$, there exist $0\le b<a<1$ with
+$\ellh_{AB}(w;a,b)>\ellh_{AB}(w;0,0)$.
+\end{lemma}
+\begin{proof}
+Set $b=0,a=\sqrt u$. The score becomes
+\[
+ (w_0+w_1)\log(1+(q-1)u)+(w_2+w_3+w_4)\log(1-u).
+\]
+Its derivative at $u=0$ is $q(w_0+w_1)-M(w)>0$. A sufficiently small
+$0<u<1$ proves the claim. This argument allows an infinite outgroup-edge limit;
+continuity also gives improving points with finite outgroup edges.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The closed parameter triangle is compact and the three likelihoods are
+continuous polynomials, so a maximum exists. A point with $a<1$ has positive
+likelihood by Lemma~\ref{lem:order}. At a maximum with $a<1$, a wrong resolved
+cherry is excluded by that lemma. A star with $0<a=b<1$ is excluded by
+Lemma~\ref{lem:star}, and $a=b=0$ by Lemma~\ref{lem:saturated}.
+
+It remains to handle $a=1$. Condition (3) implies $n_1>0$.
+Here $C=D=0$. On either wrong cherry the exponent of $C$ contains $n_1$, so
+its likelihood is zero, below the positive interior likelihood. At $a=b=1$,
+$B=0$ as well, and the $AB$ likelihood is also zero. Thus a boundary maximum
+must have cherry $AB$ and $b<1=a$. This permits, rather than discards, an
+optimal zero pendant edge. The elementary convention $0^0=1$ handles zero counts.
+\end{proof}
+
+The same argument before the $a=1$ step proves that any maximum of the real-weight
+log score on $0\le b\le a<1$ has the asserted topology whenever the two weight
+orderings and the strict signal inequality hold. This is
+\texttt{log\_maximum\_topology}; it makes no existence assertion for arbitrary
+signed weights.
+
+\section{Perturbations and finite mixtures}
+
+Write $a_{AB}(w)=w_0+w_1$, $a_{AC}(w)=w_0+w_2$, and $a_{BC}(w)=w_0+w_3$.
+Let $\Fav(w)$ denote
+\[
+       w_1>w_2,w_3,\qquad M(w)<q(w_0+w_1).
+\]
+
+\begin{proposition}[Observable error margins]\label{prop:perturb}
+Let $q>0$, $p,w\in\R^5$, and $M(w)=1$. If, for some real $\varepsilon$,
+\begin{align*}
+2\varepsilon&<a_{AB}(p)-a_{AC}(p),&
+2\varepsilon&<a_{AB}(p)-a_{BC}(p),\\
+q\varepsilon&<q a_{AB}(p)-1,&
+|a_c(w)-a_c(p)|&\le\varepsilon\quad(c=AB,AC,BC),
+\end{align*}
+then $\Fav(w)$.
+\end{proposition}
+\begin{proof}
+Each empirical difference is at least its population counterpart minus
+$2\varepsilon$. Also $q a_{AB}(w)\ge q a_{AB}(p)-q\varepsilon>1=M(w)$.
+\end{proof}
+
+\begin{proposition}[Mixture closure]\label{prop:mixture}
+Let $I$ be finite, $\alpha_i\ge0$, with at least one $\alpha_i>0$.
+If $\Fav(w^{(i)})$ for every $i\in I$, then
+$\Fav(\sum_i\alpha_iw^{(i)})$.
+No normalization of the coefficients or the input vectors is required.
+\end{proposition}
+\begin{proof}
+Each of the three defining strict linear inequalities is multiplied by
+$\alpha_i$ and summed. Every summand has the required weak sign and at least one
+has a strict sign. The identity
+$M(\sum_i\alpha_iw^{(i)})=\sum_i\alpha_iM(w^{(i)})$ gives the signal inequality.
+\end{proof}
+
+\section{Explicit pair-marginal certificates}
+
+\begin{lemma}[Kernel order and stationary baseline]\label{lem:kernel}
+Set $K(c,r,t)=e^{-rt}c/(c+r)$. For $c>0,r>0,s<t$,
+$0<K(c,r,t)<K(c,r,s)$. Positivity also holds when $r=0$.
+For any positive integer $q$ and any real vector $(\pi_1,\ldots,\pi_q)$ with
+$\sum_i\pi_i=1$,
+$\sum_i\pi_i^2\ge1/q$.
+\end{lemma}
+\begin{proof}
+The exponential is positive and strictly decreases with $t$ when $r>0$;
+the multiplier $c/(c+r)$ is positive. The last statement is
+$(\sum_i\pi_i)^2\le q\sum_i\pi_i^2$, the finite Cauchy--Schwarz inequality.
+\end{proof}
+
+\begin{proposition}[Finite spectral agreement]\label{prop:spectral}
+Let $I$ be finite, $c>0$, $\beta_i\ge0$, $r_i>0$, with at least one
+$\beta_i>0$. For any real baseline $b_0$ and $s<t$, define
+\[
+        H(u)=b_0+\sum_{i\in I}\beta_i K(c,r_i,u).
+\]
+Then $b_0<H(t)<H(s)$.
+\end{proposition}
+\begin{proof}
+Every term is nonnegative, one is positive, and the same term decreases strictly
+between $s$ and $t$. Sum the inequalities of Lemma~\ref{lem:kernel}.
+\end{proof}
+
+\begin{corollary}[Exact pair-marginal certificate]\label{cor:certificate}
+Under Proposition~\ref{prop:spectral}, let $q>0$, $qb_0\ge1$, and
+$w\in\R^5$ satisfy $M(w)=1$ and
+\[
+ a_{AB}(w)=H(s),\qquad a_{AC}(w)=a_{BC}(w)=H(t).
+\]
+Then $\Fav(w)$.
+\end{corollary}
+\begin{proof}
+The two differences are positive and $qH(s)>qb_0\ge1$.
+\end{proof}
+
+\begin{proposition}[Early-component certificate]\label{prop:early}
+Let $q>0$, $qb_0\ge1$, $b_0<R<E$, and $0<\alpha\le1$.
+If $M(w)=1$ and
+\[
+ a_{AB}(w)=\alpha E+(1-\alpha)R,\qquad a_{AC}(w)=a_{BC}(w)=R,
+\]
+then $\Fav(w)$.
+\end{proposition}
+\begin{proof}
+The sister-pair advantage is $\alpha(E-R)>0$ and its agreement exceeds
+$R>b_0\ge1/q$. No exponential form for $R$ is required.
+\end{proof}
+
+\section{What this says about SMRT, and the formal boundary}
+
+The numbered results above are deterministic statements mirrored by the Lean
+draft. To state their statistical implication precisely, this section spells out
+the standard probability and spectral arguments used to connect a biological
+model to their hypotheses. Probability spaces for gene genealogies, matrix
+diagonalization, the weak law, and rooted-triple assembly are not formalized in
+this package. The following inference is therefore a mathematical application
+using established background, not a claim of an end-to-end Lean proof of SMRT.
+
+For a stationary, irreducible reversible rate matrix $Q$ on $q$ states, let
+$D_\pi=\operatorname{diag}(\pi)$ and diagonalize the symmetric matrix
+\[
+ D_\pi^{1/2}QD_\pi^{-1/2}
+   =U\operatorname{diag}(0,-\lambda_1,\ldots,-\lambda_{q-1})U^\top,
+ \qquad \lambda_k>0.
+\]
+The stationary eigenvector is $(\sqrt{\pi_i})_i$. At two leaves with common
+ancestral time $T$, reversibility gives the agreement probability
+\[
+ \operatorname{tr}(D_\pi e^{2QT})
+   =\underbrace{\sum_i\pi_i^2}_{b_0}
+      +\sum_{k=1}^{q-1}
+        \underbrace{\left(\sum_i\pi_i U_{ik}^2\right)}_{\beta_k>0}
+          e^{-2\lambda_kT}.                                      \tag{5}
+\]
+This derivation requires stationary roots and a common clocklike generator
+along all branches within a component.
+
+Under the standard MSC with the same pair-coalescence rate $c$ in every
+ancestral population, the marginal pair-coalescence time is its species
+divergence time $t$ plus an exponential waiting time of rate $c$.
+Averaging (5) replaces $e^{-2\lambda_kT}$ by
+$K(c,2\lambda_k,t)$. A resolved species triple has
+$t_{AB}<t_{AC}=t_{BC}$. Lemma~\ref{lem:kernel} and
+Corollary~\ref{cor:certificate} therefore apply. The conclusion also survives
+any finite nonnegative mixture of such components sharing the species topology,
+including different reversible generators, stationary frequencies, and
+component-specific coalescence rates; Proposition~\ref{prop:mixture} supplies
+the exact arithmetic step.
+
+Equal ancestral population sizes are unnecessary for the agreement ordering.
+Allow distinct finite positive population sizes on ancestral branches, with
+positive probability that $A,B$ coalesce on their shared branch below the triple
+root and with almost-sure eventual coalescence above that root. Conditional on
+failing to coalesce below the root, the pairwise ancestral law of $A,B$ is the
+same as that of $A,C$, by sampling consistency of the coalescent and its Markov
+property. Let $R$ be the expected agreement under that common ancestral law and
+$E$ the expected agreement conditional on early $AB$ coalescence.
+The agreement function in (5) strictly decreases with coalescence time and
+exceeds $b_0$ at every finite time. Early times are below the root and ancestral
+times are at or above it, so $b_0<R<E$. If $\alpha>0$ is the early-coalescence
+probability, the three agreements have precisely the form in
+Proposition~\ref{prop:early}. This extends the application to unequal ancestral
+population sizes; the scalar certificate is formalized, while this stochastic
+coupling remains part of the explicitly stated probability interpretation.
+
+Independent loci drawn from a common generating mixture law, with deterministic
+lengths $L_i$, satisfy the weak-law condition
+used in \cite{dd} when
+\[
+              q_m=\frac{\sum_{i=1}^m L_i^2}{(\sum_{i=1}^m L_i)^2}\longrightarrow0.
+\]
+Pairwise agreement is a bounded per-locus average. Its weighted empirical mean
+therefore converges to its expectation, even with arbitrary dependence among
+sites within a locus. In particular, its variance is at most $q_m/4$.
+For a fixed finite set of taxa, a union bound and Proposition~\ref{prop:perturb}
+put every rooted triple inside the certified region with probability tending
+to one. The exact finite-data theorem then gives every ML triple correctly;
+a supertree method that displays all compatible input triples returns the
+species tree, as in \cite{dd}. This avoids branch-length likelihood optimization
+on the certified triples.
+
+\begin{center}
+\small
+\begin{tabular}{p{0.18\linewidth}p{0.43\linewidth}p{0.30\linewidth}}
+\toprule
+Fitted model & Generating assumptions & Scope established here \\
+\midrule
+Equal-rates $q$-state & Arbitrary alignment satisfying (3) & Exact topology of every global ML maximum. \\
+JC ($q=4$) & Clocklike JC MSC; unequal ancestral sizes allowed under the conditions above & Deterministic step plus the stated probability/assembly argument. \\
+Equal-rates $q$-state & Stationary irreducible reversible MSC; same clock and coalescence conditions & Same argument, even with fitted-model misspecification. \\
+Equal-rates $q$-state & Finite mixture of the preceding components on the same species tree & Mixture closure preserves the sufficient conditions. \\
+GTR & GTR MSC, even under a clock & GTR-fitted ML consistency is not settled. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Thus question \texttt{smrt.1} is advanced in a specified estimator class, not
+closed in its full GTR-fitted scope. Nonclocklike generation and lineage-specific
+generators within a component require additional arguments. The paper does not
+claim them.
+
+\section{Proof correspondence and reproducibility}
+
+The Lean project pins Lean and Mathlib at \texttt{v4.37.0-rc1}; the manifest also
+pins the exact dependency commits. Its definitions are the four polynomial
+factors, the parameter triangle, and the true polynomial/logarithmic objective.
+The independent Palomar Challenge copies these definitions verbatim. The
+Solution restates its targets verbatim and invokes the library proofs.
+
+\begin{center}
+\small
+\begin{tabular}{p{0.23\linewidth}p{0.65\linewidth}}
+\toprule
+Paper result & Lean declarations in namespace \texttt{SymmetricTriples} \\
+\midrule
+Theorem~\ref{thm:main} & \texttt{maximum\_topology}, \texttt{exists\_maximum} \\
+Lemma~\ref{lem:order} & \texttt{factors\_positive}, \texttt{resolved\_wrong\_loses}; exact differences in \texttt{score\_difference\_ac/bc} \\
+Lemma~\ref{lem:star} & \texttt{balanced\_score\_derivative}, \texttt{interior\_star\_improves} \\
+Lemma~\ref{lem:saturated} & \texttt{saturated\_improves} \\
+Proposition~\ref{prop:perturb} & \texttt{pairwise\_perturbation} \\
+Proposition~\ref{prop:mixture} & \texttt{mixture\_favours}, \texttt{mass\_mixture} \\
+Lemma~\ref{lem:kernel} & \texttt{pair\_kernel\_positive}, \texttt{pair\_kernel\_decreases}, \texttt{stationary\_baseline} \\
+Proposition~\ref{prop:spectral} & \texttt{spectral\_agreement\_order} \\
+Corollary~\ref{cor:certificate} & \texttt{spectral\_certificate\_favours} \\
+Proposition~\ref{prop:early} & \texttt{early\_component\_favours} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The pinned build and sandboxed Comparator passed all 15 targets with the
+default Lean kernel and NanoDa. The enforcing audit checked 159 local
+declarations for the permitted standard dependencies. The independent
+Challenge and Solution have matching definitions and target signatures.
+
+The standard-library Python checks independently sum the actual hidden-state
+Markov model over all patterns on rational parameter grids, check normalization
+and pair marginals, and verify exact rational witnesses for the resolved,
+interior-star, saturated-star, and zero-edge comparisons on small count vectors.
+They support the derivations; finite grids are not substitutes for the uniform
+proofs. Full numerical totals and the exact reproduction commands accompany the
+source package. The generation of (2) from the hidden-state model is supplied
+above and checked independently, but its finite-state sum is not separately
+encoded in Lean.
+
+\paragraph{Credits.}
+The-Anh Vu-Le directed the project. OpenAI Codex developed this formulation,
+wrote the manuscript, Lean draft and executable checks, and reviewed their
+correspondence. No source-author endorsement or independent human review is
+claimed. The cited JC topology rule retains its prior attribution.
+
+\begin{thebibliography}{9}
+\bibitem{dd} M. DeGiorgio and J. H. Degnan.
+Fast and consistent estimation of species trees using supermatrix rooted triples.
+\emph{Molecular Biology and Evolution} 27 (2010), 552--569.
+\href{https://doi.org/10.1093/molbev/msp250}{doi:10.1093/molbev/msp250}.
+\bibitem{jiao} X. Jiao, T. Flouri, B. Rannala and Z. Yang.
+The impact of cross-species gene flow on species tree estimation.
+\emph{Systematic Biology} 69 (2020), 830--847.
+\href{https://doi.org/10.1093/sysbio/syaa001}{doi:10.1093/sysbio/syaa001}.
+Accepted manuscript: \url{https://discovery.ucl.ac.uk/id/eprint/10089778/1/2020JiaoIMMSci.pdf}.
+\bibitem{chor} B. Chor, M. D. Hendy and S. Snir.
+Maximum likelihood Jukes--Cantor triplets: analytic solutions.
+\emph{Molecular Biology and Evolution} 23 (2006), 626--632.
+\href{https://doi.org/10.1093/molbev/msj069}{doi:10.1093/molbev/msj069}.
+\bibitem{zy} T. Zhu and Z. Yang.
+Complexity of the simplest species tree problem.
+\emph{Molecular Biology and Evolution} 38 (2021), 3993--4009.
+\href{https://doi.org/10.1093/molbev/msab009}{doi:10.1093/molbev/msab009}.
+\bibitem{alonso} M. E. Alonso and E. \'{A}lvarez.
+A computation of maximum likelihood for 4-states-triplets under Jukes--Cantor and MC.
+\emph{Maple Transactions} 6(1) (2026).
+\href{https://doi.org/10.5206/mt.v6i1.24152}{doi:10.5206/mt.v6i1.24152};
+\href{https://arxiv.org/abs/2601.15517}{arXiv:2601.15517}.
+\end{thebibliography}
+\end{document}

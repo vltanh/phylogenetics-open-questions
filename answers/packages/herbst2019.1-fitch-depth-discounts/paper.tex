@@ -1,0 +1,231 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\g}{g}
+\title{Depth-dependent substitution budgets for Fitch ancestral reconstruction}
+\author{Formal Phylogenetics Catalogue, question herbst2019.1}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+For a realized character history on a rooted binary phylogeny, assign weight
+\(w_d\) to each changed edge at depth \(d\). We characterize the sequences
+of nonnegative weights for which sufficiently small total cost forces the
+true root state to be the unique maximum-parsimony estimate on every finite
+tree. Writing \(g=(\sqrt5-1)/2\), the necessary and sufficient condition is
+\(\inf_{d\ge1}w_d/g^d>0\). No monotonicity or limiting ratio is required.
+We give sharp universal comparisons for the minimum cost of ambiguity and
+of exclusion, and an exact linear-time algorithm for a finite height bound.
+Binary characters realize the extremal failures.
+\end{abstract}
+
+\section{Reconstruction from a substitution spectrum}
+Suppose a rooted binary topology and the tip states of an unordered
+character are observed. Fitch's algorithm reports all root states
+consistent with a minimum-change extension \cite{fitch}. A realized
+evolutionary history can differ from such an extension. To ask when every
+parsimonious reconstruction nevertheless gets the root right, let \(n_d\)
+count edges at topological depth \(d\) on which the endpoint states differ.
+Edges adjacent to the root have depth one. The cost
+\(C_w=\sum_{d\ge1}n_dw_d\) assigns separate penalties to changes in different
+generations of the tree. A positive threshold below which the entire Fitch
+set must be the true singleton is a deterministic guarantee about a
+history. Its use with estimated substitution counts requires information
+about that history beyond the tip observations.
+
+Herbst, Li and Steel gave the sufficient budget \(1/2\) for weights
+\(2^{-d/2}\) and asked how far one could reduce the base of the exponential
+discount \cite[Section~6]{hls}. The geometric result in the earlier
+manuscript \cite{previous} gives the sharp base \(g=(\sqrt5-1)/2\).
+At each \(g\le q\le1\) the minimum costs for loss of uniqueness and
+exclusion at weights \(q^d\) are \(q\) and \(q(1+q)\), respectively.
+Below \(g\) both infima are zero. Our question is which schedules still give
+a positive guarantee when the analyst discounts particular depths more
+heavily than their neighbours. This matters even when the exponential
+rate is known exactly. For instance, \(g^d/d\) and \(dg^d\) have the same
+\(d\)th-root limit. The first admits errors of arbitrarily small cost,
+whereas the second protects the root below a positive cost.
+
+The combinatorics of a single generation have a precedent. Steel and
+Charleston identified the Fibonacci minimum number of tips of one colour
+required for a specified singleton on a complete binary tree with two
+states \cite{sc}. Herbst and Fischer studied the corresponding extremal
+counts for larger alphabets \cite{hf2017}. Single-generation witnesses here
+convert the Fibonacci growth into a necessary lower envelope on the entire
+weight schedule. The critical-budget argument supplies a converse even
+when changes occur at many depths. Probabilistic accuracy results of Li,
+Steel and Zhang \cite{li}, Gascuel and Steel \cite{gascuel}, and Herbst and
+Fischer \cite{herbst4} concern the frequency of correct estimates under an
+evolutionary model. The classification below holds for each history and
+each finite binary tree, with no distributional assumption.
+
+\section{Two finite-horizon failure costs}
+Fix a concrete history, write \(a\) for the state at its root and \(F\)
+for its Fitch set. Say that uniqueness fails if \(F\ne\{a\}\), and that
+exclusion occurs if \(a\notin F\). Write \(U(w)\) and \(E(w)\) for the infima
+of the respective costs over all finite rooted binary histories using an
+alphabet of at least two states. The infima are the same for any such
+alphabet.
+
+\begin{theorem}\label{finite}
+For trees of height at most \(D\), set \(A_D=B_D=+\infty\). In decreasing
+order of depth \(i=D-1,\ldots,0\), set
+\[
+ A_i=\min(w_{i+1},B_{i+1}),\qquad
+ B_i=A_i+\min(w_{i+1},A_{i+1}).
+\]
+Then \(A_0,B_0\) are exactly the minimum costs for loss of uniqueness and
+exclusion. Whenever finite, the minima are attained using two states.
+The unrestricted infima are the decreasing limits of the finite answers.
+\end{theorem}
+\begin{proof}
+A short leaf may be extended to full depth with monochromatic descendants.
+This costs zero and leaves its Fitch message unaltered. Thus a complete
+tree realizes the same minima as the class of height-bounded trees.
+
+For children of the same depth, write \(A,B\) for the two subtree costs
+and \(w\) for the incoming edge price. Relative to its parent, an arriving
+message can lose uniqueness at cost \(\alpha=\min(w,A)\), or exclude the
+parent state at cost \(\eta=\min(w,B)\). One changed edge and an otherwise
+constant subtree attain the first alternative in these minima. The
+fixed-tree Fitch recurrence \cite{previous} gives the parent costs
+\(\min(\eta,2\alpha)\) and \(\eta+\alpha\). To see the first expression,
+one excluded child joined to a correct singleton suffices, as do two
+ambiguous messages sharing the same wrong label. For exclusion, one child
+must exclude the true label and the other cannot be its singleton. An
+excluded singleton and an ambiguous message containing that same wrong
+label attain the bound. Binary symmetry allows these witnesses to be
+chosen independently in the two subtrees.
+
+Inductively \(A\le B\le2A\), including at the terminal pair of infinities.
+Taking minima with \(w\) gives \(\alpha\le\eta\le2\alpha\). Consequently the
+first parent cost is exactly \(\eta\), and the two new costs satisfy the
+same order bounds. Expanding the permitted height includes all earlier
+histories, so taking infima over \(D\) proves the last assertion.
+\end{proof}
+
+\section{The critical envelope and its sharp constants}
+Let \(F_1=F_2=1\) be the Fibonacci numbers. On the complete two-state tree,
+there are histories with all changes at depth \(d\) that lose uniqueness with
+\(F_{d+1}\) changes and exclude the truth with \(F_{d+2}\). Indeed at depth
+one the counts are \(1,2\). An unchanged subtree joined to an excluding
+one returns both labels, while an ambiguous and an excluding subtree
+return the wrong singleton. The pair of counts therefore advances from
+\((u,e)\) to \((e,u+e)\). Padding short branches preserves both the
+messages and the depths of the substitutions. These counts are also minimal over all tree shapes and alphabets when
+changes are confined to a single depth. Here is a direct proof that
+does not require a complete topology. At depth one any failure requires
+one change, and exclusion requires at least two changes: with only one
+changed edge the other root branch supports the true state, or, if the
+change is deeper, both root branches contain it. Suppose the minimum
+numbers at a given depth are bounded below by $u,e$ with $e\le 2u$.
+Move the change layer down one generation. The two child roots now have
+the true parent state. If the root loses uniqueness then some child
+excludes that state, or both child messages differ from its singleton.
+This costs at least $\min(e,2u)=e$. If the root excludes the state, at
+least one child excludes it and neither child can return its singleton;
+the cost is at least $e+u$. Induction gives the two Fibonacci lower
+bounds, and the binary witnesses attain them.
+
+\begin{theorem}\label{profile}
+Set \(m=\inf_{d\ge1} w_d/g^d\). For every sequence of finite nonnegative weights,
+\[
+ gm\le U(w)\le 2g^2m,\qquad m\le E(w)\le 2gm.
+\]
+Each factor is sharp over the class of schedules. In particular a positive
+uniform safety budget for uniqueness exists if and only if \(m>0\).
+The same classification holds for retaining the true state among the
+parsimonious root states.
+\end{theorem}
+\begin{proof}
+Every change costs at least \(m g^d\). Apply the geometric theorem at \(g\)
+and use \(g(1+g)=1\) to obtain the lower bounds. The single-layer witnesses
+give \(U(w)\le F_{d+1}w_d\) and \(E(w)\le F_{d+2}w_d\) for every \(d\ge1\).
+The sequence \(F_{d+1}g^d\) has first two values \(g,2g^2\) and each
+subsequent term is \(g\) times its immediate predecessor plus \(g^2\)
+times the preceding term. Since \(g+g^2=1\), every term is at most \(2g^2\).
+The sequence \(F_{d+2}g^d\) satisfies the same averaging formula and
+its first two values are \(2g,3g^2\), so it is bounded by \(2g\).
+Multiplying these inequalities by \(w_d/g^d\) and taking the infimum gives
+the asserted upper bounds, including when the infimum is not attained.
+
+The geometric schedule \(w_d=g^d\) attains both lower constants. For the
+upper constant in the uniqueness bound take \(w_2=g^2\) and \(w_d=2\) at
+every other depth. Then \(m=1\). Two depth-two changes cost \(2g^2\),
+whereas one such change does not destroy uniqueness and any other change
+costs at least 2. For the exclusion upper bound take \(w_1=g\) and
+\(w_d=2\) elsewhere. Both root edges can change at cost \(2g\), and one
+such change alone leaves the truth among the root states.
+\end{proof}
+
+When \(w_d=q^d\), Theorem~\ref{profile} recovers the sharp threshold \(q=g\)
+from the original question. For \(w_d=g^d d^\beta\), uniqueness and membership
+have positive uniform budgets precisely for \(\beta\ge0\). More generally,
+an isolated sequence of increasingly underweighted levels can already
+eliminate both guarantees. Conversely any schedule uniformly bounded below
+by a positive multiple of \(g^d\) protects every binary topology, even if
+its adjacent weight ratios oscillate.
+
+\section{Correspondence with the formal proof}
+The Lean representation gives each vertex of a finite rooted binary tree
+its realized character state. Its root message is the Fitch set computed
+from the leaves. The modules use nonnegative real edge weights.
+The value at depth zero is unused and may be set to zero; the infimum
+in $m$ ranges over positive depths only. The finite-horizon recurrence
+takes values in the extended nonnegative reals, allowing height zero
+to have no failing history. The unrestricted failure radii are real
+infima of nonempty sets of finite costs.
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.23\linewidth}p{0.72\linewidth}@{}}\toprule
+Claim & Lean declarations and hypotheses\\\midrule
+Original geometric question &
+\texttt{geometric\_threshold} gives equivalence to $g\le q$ for every
+$0\le q\le1$, using the absolute depth cost on literal binary histories.
+It specializes the companion theorem \texttt{Fitch.Safety.sharp\_threshold}.\\[1ex]
+Finite horizons (Theorem~\ref{finite}) &
+\texttt{horizon\_exact} gives lower bounds for all histories on any alphabet
+with decidable equality of height at most $D$, and attains both finite values
+on binary histories of height exactly $D$. \texttt{pad\_message} and
+\texttt{pad\_cost} preserve messages and costs under completion.
+\texttt{answer\_antitone} and \texttt{horizon\_limit} prove decrease and
+convergence to the unrestricted infimum for each failure. The linear
+arithmetic-operation count follows by inspection of the two-scalar recurrence.\\[1ex]
+One-generation counts &
+\texttt{single\_layer\_lower} bounds the number of changed edges for every
+alphabet, positive change depth and tree shape. \texttt{witness\_layers}
+places all changes at that level in its explicit binary histories and
+proves the two Fibonacci counts. \texttt{witness\_messages} identifies
+their respective root messages.\\[1ex]
+Envelope (Theorem~\ref{profile}) &
+\texttt{sharp\_comparisons} proves the four inequalities for the actual
+binary infima over all finite histories and each nonnegative weight
+schedule. \texttt{radius\_alphabet} identifies these with the infima on any
+alphabet admitting an injection from the two states.
+\texttt{uniform\_budgets} identifies a positive envelope with each of the
+two uniform-budget criteria.\\[1ex]
+Sharpness (Theorem~\ref{profile}) &
+\texttt{geometric\_attainment} proves both lower constants are attained with
+$m=1$. \texttt{upper\_attainment} proves the two upper equalities and computes
+$m=1$ for each of the two schedules with a single cheap level.\\\bottomrule
+\end{tabular}
+\end{center}
+The independent checker optimizes over the full child Fitch sets for binary,
+three-state and four-state characters. It compares 1,089 finite schedules
+and alphabet choices, including zero, nonmonotone and rational costs, and
+checks the single-generation counts through depth 30.
+
+\begin{thebibliography}{99}
+\bibitem{fitch} W. M. Fitch. \href{https://doi.org/10.1093/sysbio/20.4.406}{Toward defining the course of evolution: minimum change for a specific tree topology}. \emph{Syst. Zool.} 20 (1971), 406--416.
+\bibitem{hls} L. Herbst, H. Li and M. Steel. \href{https://doi.org/10.1007/s00285-019-01330-x}{Quantifying the accuracy of ancestral state prediction in a phylogenetic tree under maximum parsimony}. \emph{J. Math. Biol.} 78 (2019), 1953--1979.
+\bibitem{sc} M. Steel and M. Charleston. \href{https://doi.org/10.1007/BF02460622}{Five surprising properties of parsimoniously colored trees}. \emph{Bull. Math. Biol.} 57 (1995), 367--375.
+\bibitem{hf2017} L. Herbst and M. Fischer. \href{https://doi.org/10.1007/s11538-017-0354-6}{Ancestral sequence reconstruction with maximum parsimony}. \emph{Bull. Math. Biol.} 79 (2017), 2865--2886.
+\bibitem{li} G. Li, M. Steel and L. Zhang. \href{https://doi.org/10.1080/10635150802203898}{More taxa are not necessarily better for the reconstruction of ancestral character states}. \emph{Syst. Biol.} 57 (2008), 647--653.
+\bibitem{gascuel} O. Gascuel and M. Steel. \href{https://doi.org/10.1093/sysbio/syu010}{Predicting the ancestral character changes in a tree is typically easier than predicting the root state}. \emph{Syst. Biol.} 63 (2014), 421--435.
+\bibitem{herbst4} L. Herbst and M. Fischer. \href{https://doi.org/10.1007/s11538-018-0407-5}{On the accuracy of ancestral sequence reconstruction for ultrametric trees with parsimony}. \emph{Bull. Math. Biol.} 80 (2018), 864--879.
+\bibitem{previous} \emph{Accuracy and safety radii for Fitch ancestral-state reconstruction}. Research manuscript and Lean project. \url{https://github.com/vltanh/phylogenetics-open-questions/tree/main/herbst2019.2-fitch-ancestral-reconstruction}.
+\end{thebibliography}
+\end{document}

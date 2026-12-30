@@ -1,0 +1,86 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "Reference-free calibration of the AMAP gap factor on negative controls"
+  description: "Critical AMAP thresholds, reference-free null calibration and an obstruction to identifying alignment accuracy."
+  authors: ["Formal Phylogenetics research draft"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["The-Anh Vu-Le"]
+classification:
+  arxiv: ["cs.DS", "q-bio.QM", "stat.ME"]
+  msc2020: ["62G15", "62B30", "92D20"]
+sources:
+  - title: "Reference-free calibration of the AMAP gap factor on negative controls"
+    authors: ["Formal Phylogenetics research draft"]
+    type: original-proof
+    location: "../../../docs/paper.pdf"
+    relationship: other
+    note: "The proof draft and exact synthetic verification code are bundled."
+  - title: "Posterior Decoding Methods for Optimization and Accuracy Control of Multiple Alignments"
+    authors: ["Ariel Shaul Schwartz"]
+    type: preprint
+    location: "Section 3.4, p. 49, and Eq. (3.17)"
+    relationship: background
+    note: "Poses automatic gap-factor tuning when the scorer is misspecified and no reference alignment is available."
+    author_endorsement: not-contacted
+status:
+  scope: "Ten core theorem targets with explicit proof placeholders."
+  sorry_count: 10
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6.2"]
+      framework: "OpenAI Codex"
+      tool_setup: "Developed the AMAP thresholds, counterexamples, calibration implementation, exact checks, paper and draft Lean."
+fidelity:
+  divergences: "The Lean draft separates finite alignment, rank and tolerance lemmas from their distributional consequences proved on paper. The eligible-chain statement uses positive denominators. The paper and Python implementation also handle zero denominators with infinite and zero ratios. The strict nonmonotonicity comparison is stated separately from the concrete posterior and chain exhaustion in the paper and checks."
+review:
+  status: self-assessed
+  reviewers: ["OpenAI Codex"]
+  notes: "Target declarations, version pins and archive checked. Lean and Comparator builds were deferred."
+alignment:
+  namespace: "GapCalibrationChallenge"
+  statements:
+    - source: "Theorem 1, optimum uses positive increments"
+      lean: "GapCalibrationChallenge.positiveSelectedIncrement"
+      module: "GapCalibration.Solution"
+      status: draft
+    - source: "Theorem 1, exact threshold for a nonempty match set"
+      lean: "GapCalibrationChallenge.criticalEmptyAlignment"
+      module: "GapCalibration.Solution"
+      status: draft
+    - source: "Theorem 1, bottleneck extension"
+      lean: "GapCalibrationChallenge.eligibleChainWitness"
+      module: "GapCalibration.Solution"
+      status: draft
+    - source: "Section 2, prefix recurrence for increasing chains"
+      lean: "GapCalibrationChallenge.bottleneckPrefixStep"
+      module: "GapCalibration.Solution"
+      status: draft
+    - source: "Theorem 3, exchangeable rank argument"
+      lean: "GapCalibrationChallenge.strictRankOrbitBound"
+      module: "GapCalibration.Solution"
+      status: draft
+    - source: "Section 3, counting controls in a bad tolerance event"
+      lean: "GapCalibrationChallenge.toleranceBadControls"
+      module: "GapCalibration.Solution"
+      status: draft
+    - source: "Section 3, shifted-null risk bound"
+      lean: "GapCalibrationChallenge.shiftedNullRisk"
+      module: "GapCalibration.Solution"
+      status: draft
+    - source: "Proposition 4, equal observable law"
+      lean: "GapCalibrationChallenge.correlatedRawAlias"
+      module: "GapCalibration.Solution"
+      status: draft
+    - source: "Proposition 4, two-model minimax AMA regret"
+      lean: "GapCalibrationChallenge.indistinguishableRegretFloor"
+      module: "GapCalibration.Solution"
+      status: draft
+    - source: "Proposition 2, comparison of the strict one- and two-match optima"
+      lean: "GapCalibrationChallenge.nonmonotoneComparison"
+      module: "GapCalibration.Solution"
+      status: draft
+acknowledgements: "Schwartz, Pachter, Wilks, Hemerik, Goeman, Lean and Mathlib."

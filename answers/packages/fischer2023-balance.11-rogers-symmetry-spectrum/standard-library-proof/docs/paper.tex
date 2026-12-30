@@ -1,0 +1,321 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=28mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\SNI}{\operatorname{SNI}}
+\newcommand{\BT}{\mathcal B}
+\title{Common witnesses for Rogers' $J$ and the symmetry nodes index}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+For every feasible leaf count and index value, a recursive algorithm
+produces a rooted full binary tree attaining that value simultaneously
+for Rogers' $J$ and the symmetry nodes index. The common spectrum
+therefore extends to every integer statistic between these indices.
+We determine the missing values, give the exact cardinality and prove
+correctness of the executable constructor in Lean.
+\end{abstract}
+
+\section{The problem}
+
+Fischer and coauthors~\cite[Section 26.3.3, p.~359]{survey} ask why
+Rogers' $J$ and the symmetry nodes index give the same number of
+distinct values on binary tree shapes through twenty leaves.
+Rogers~\cite{rogers} studied the distribution of $J$.
+Kersting and Fischer~\cite{kersting} characterize the common
+extrema and extremal trees.
+
+Write $\BT_n$ for the finite rooted full binary tree shapes with $n$ leaves.
+Children are unordered and leaves need not be labelled. Assigning distinct labels
+to the leaves does not change either index or the set of attainable values.
+For a tree $T$, let $|T|$ denote its number of leaves and write $(A,B)$ for the
+tree formed by putting a new root above $A$ and $B$. Its indices are
+\begin{align*}
+ J(\bullet)&=\SNI(\bullet)=0,\\
+ J((A,B))&=J(A)+J(B)+\mathbf1_{|A|\ne|B|},\\
+ \SNI((A,B))&=\SNI(A)+\SNI(B)+\mathbf1_{A\not\cong B}.
+\end{align*}
+Here $\cong$ permits independent exchanges of children at every fork.
+Write $\wt(n)$ for the number of ones in the binary expansion of $n$.
+Call $(n,k)$ admissible if $(n,k)=(1,0)$ or if
+\[
+ n\ge 2,\qquad \wt(n)\le k+1,\qquad k+2\le n,\qquad
+ k=1\Longrightarrow \wt(n)\ne 1 .
+\]
+The spectra below consist of precisely the admissible values at each
+leaf count. In particular, at powers of two at least four the interval
+from $\wt(n)-1$ to $n-2$ omits one. At zero leaves the spectrum is empty.
+
+\section{Necessary conditions}
+
+\begin{lemma}[Binary weights]\label{lem:bits}
+For $a,b,m\in\mathbb N$,
+\[
+ \wt(2m)=\wt(m),\qquad \wt(2m+1)=\wt(m)+1,\qquad
+ \wt(a+b)\le\wt(a)+\wt(b).
+\]
+Moreover, $0<\wt(m)\le m$ for $m>0$, and $\wt(m)<m$ for $m\ge2$.
+Also $\wt(2^i)=1$. For unequal nonnegative integers $i,j$, $\wt(2^i+2^j)=2$.
+\end{lemma}
+\begin{proof}
+The first two identities follow by deleting the last binary digit.
+Positivity and the two upper bounds follow by induction using those identities.
+The same identities give $\wt(m+1)\le\wt(m)+1$.
+To prove subadditivity, split $a$ and $b$ into their quotients and remainders
+modulo two. If the remainders sum to at most one, apply induction to the two
+quotients. If both remainders are one, apply that induction and then the
+successor inequality to their sum. This accounts for the carry.
+Finally, two distinct powers have two separate nonzero digits. An induction on $i+j$ removes a common factor of two until one exponent is zero.
+\end{proof}
+
+\begin{lemma}[Structural bounds]\label{lem:bounds}
+Every tree $T$ satisfies $J(T)\le\SNI(T)$ and
+$\wt(|T|)\le J(T)+1$. If $|T|\ge2$, then
+$\SNI(T)\le |T|-2$. If $J(T)=0$, then $|T|$ is a power of two and
+$\SNI(T)=0$. Any two trees with zero $J$ and the same number of leaves are
+isomorphic.
+\end{lemma}
+\begin{proof}
+Isomorphic daughter trees have the same leaf count, giving $J\le\SNI$ vertex
+by vertex. For the weight bound, induct on $T=(A,B)$. If $|A|\ne|B|$,
+Lemma~\ref{lem:bits} and the bounds for the daughters give
+$\wt(|T|)\le J(A)+J(B)+2=J(T)+1$.
+If $|A|=|B|$, then $\wt(|T|)=\wt(|A|)\le J(A)+1\le J(T)+1$.
+
+For the upper bound, the cherry has index zero. If exactly one daughter is a
+leaf, the other has at least two leaves. Its upper bound plus the possible root
+contribution of one gives $|T|-2$. If both daughters have at least two leaves,
+the two bounds plus one give at most $|T|-3$.
+
+When $J(T)=0$, both daughters have zero $J$ and equal leaf counts.
+Induction makes the leaf count a power of two. The same decomposition proves
+that two zero-$J$ trees of equal size are isomorphic. Their daughter sizes agree,
+and one applies induction to corresponding daughter trees. Consequently every
+root split in a zero-$J$ tree has isomorphic daughters, so $\SNI(T)=0$.
+\end{proof}
+
+\begin{lemma}[The value one]\label{lem:one}
+If $J(T)=1$ or $\SNI(T)=1$, then $\wt(|T|)=2$.
+\end{lemma}
+\begin{proof}
+First suppose $J(T)=1$ and induct on the tree.
+If its root split has unequal daughter sizes, both daughters have zero $J$.
+By Lemma~\ref{lem:bounds}, their sizes are distinct powers of two, so their sum
+has binary weight two by Lemma~\ref{lem:bits}. If the daughter sizes agree, one daughter has $J=1$
+and the other has $J=0$. The inductive hypothesis gives weight two for the first
+daughter size. Doubling this size preserves its weight.
+
+If $\SNI(T)=1$, then $J(T)\le1$. The case $J(T)=0$ is impossible by
+Lemma~\ref{lem:bounds}, so $J(T)=1$, and the result follows.
+\end{proof}
+
+\begin{lemma}[Admissibility]\label{lem:admissible}
+For either index, a tree with $n$ leaves and value $k$ gives an admissible pair.
+\end{lemma}
+\begin{proof}
+A single leaf gives zero. Otherwise Lemma~\ref{lem:bounds} gives
+both interval bounds. Lemma~\ref{lem:one} rules out one when $\wt(n)=1$.
+\end{proof}
+
+\section{Building a witness}
+
+Say that $T$ realizes $(n,k)$ if $|T|=n$ and $J(T)=\SNI(T)=k$.
+
+\begin{lemma}[Three constructions]\label{lem:moves}
+The pairs $(1,0)$ and $(2,0)$ are realized. The following operations preserve
+simultaneous realization. Uniform cherry expansion preserves and reflects shape isomorphism.
+\begin{enumerate}
+\item If $(n,k)$ is realized, so is $(2n,k)$.
+\item If $(n,k)$ is realized and $n\ge2$, so is $(n+1,k+1)$.
+\item If $(n,k)$ and $(m,j)$ are realized and $n\ne m$, so is
+      $(n+m,k+j+1)$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+The first two witnesses are a leaf and a cherry. For operation 1, replace every
+leaf by a cherry. Each original daughter size doubles, preserving equality of
+sizes. The replacement also preserves and reflects rooted shape isomorphism,
+as follows directly by induction on the two shapes. Newly added cherry roots
+contribute zero to both indices. Thus both index values stay unchanged.
+Operation 3 puts a new root above the two witnesses. Their unequal leaf counts
+force both root indicators to be one. Operation 2 is its special case with
+one daughter a leaf.
+\end{proof}
+
+On admissible input, the procedure $\mathrm{build}(n,k)$ returns a leaf
+at $n=1$ and a cherry at $n=2$. For larger $n$ write $m=\lfloor n/2\rfloor$.
+\begin{enumerate}
+\item For even $n$ and $k+2\le m$, expand every leaf of
+$\mathrm{build}(m,k)$ into a cherry.
+\item For odd $n$, $k=2$ and $\wt(n-1)=1$, put $A=\mathrm{build}(m,0)$
+and return $(A,(\bullet,A))$.
+\item Otherwise return $(\bullet,\mathrm{build}(n-1,k-1))$.
+\end{enumerate}
+Each call reduces the first argument.
+
+\begin{theorem}[Constructor correctness]\label{thm:build}
+If $(n,k)$ is admissible, $\mathrm{build}(n,k)$ realizes it.
+\end{theorem}
+\begin{proof}
+Use the operations of Lemma~\ref{lem:moves} and the identities of
+Lemma~\ref{lem:bits}. Use strong induction on $n$. For $n\le4$, the complete list of admissible pairs is
+\[
+ (1,0),\quad(2,0),\quad(3,1),\quad(4,0),\quad(4,2).
+\]
+A leaf, a cherry, an extended cherry, a doubled cherry, and a twice-extended
+cherry give the respective witnesses. Hence assume $n\ge5$.
+
+\paragraph{Even leaf count.}
+Write $n=2m$, so $m\ge3$.
+If $k+2\le m$, then $(m,k)$ is admissible because $\wt(n)=\wt(m)$.
+Apply induction and operation 1.
+If $k+2>m$, then $k\ge m-1$. Since $m-1\ge2$,
+\[
+ 2\le\wt(n-1)=\wt(m-1)+1\le m-1\le k.
+\]
+Also $(k-1)+2\le n-1$ by admissibility and $k\ge2$.
+Thus $(n-1,k-1)$ is admissible. Its leaf count has weight at least two,
+so it has no excluded value one. Apply induction and operation 2.
+
+\paragraph{Odd leaf count.}
+Write $n=2m+1$, so $m\ge2$. Then
+$\wt(n)=\wt(m)+1$, $\wt(n-1)=\wt(m)$, and $k\ge1$.
+The bounds for $(n-1,k-1)$ follow from those for $(n,k)$.
+The only possible failure of admissibility is
+\[
+             k=2\quad\text{and}\quad\wt(n-1)=1.
+\]
+Outside that case, use induction and operation 2.
+In that case $\wt(m)=1$, so $(m,0)$ is admissible.
+Let $A$ be its inductively constructed witness. Operation 2 gives
+$B=(\bullet,A)$ with $m+1$ leaves and both indices equal to one.
+Then $(A,B)$ has $2m+1=n$ leaves and both indices equal to two by operation 3.
+\end{proof}
+
+\begin{theorem}[Simultaneous attainment]\label{thm:attain}
+Every admissible pair has a tree attaining both values simultaneously.
+\end{theorem}
+\begin{proof}
+Take the output of Theorem~\ref{thm:build}.
+\end{proof}
+
+\begin{theorem}[Complete spectra]\label{thm:main}
+Each of $J$ and $\SNI$ attains $k$ at leaf count $n$ if and only
+if $(n,k)$ is admissible.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:admissible} gives necessity. Theorem~\ref{thm:attain}
+gives sufficiency for each index.
+\end{proof}
+
+\begin{corollary}[Decision and construction]\label{cor:witness}
+The function $\mathrm{witness}$, which tests admissibility before
+calling $\mathrm{build}$, returns a realizing tree precisely on
+admissible inputs. It rejects precisely when no tree attains $k$
+for Rogers' index at size $n$.
+\end{corollary}
+\begin{proof}
+Use Theorem~\ref{thm:build} when the test succeeds and
+Theorem~\ref{thm:main} when it fails.
+\end{proof}
+
+\begin{corollary}\label{cor:equal}
+For every $n$, the two sets of attainable values are equal. In particular,
+they have the same number of distinct values.
+\end{corollary}
+\begin{proof}
+Apply Theorem~\ref{thm:main} to each value $k$ and then take the cardinalities
+of the equal finite sets.
+\end{proof}
+
+\begin{corollary}[All intermediate integer statistics]\label{cor:intermediate}
+Let $I$ be any tree statistic taking values in $\mathbb N$ and satisfying
+$J(T)\le I(T)\le\SNI(T)$ for every rooted full binary tree $T$.
+At every leaf count its complete spectrum is the set of admissible values.
+\end{corollary}
+\begin{proof}
+The bounds of Lemma~\ref{lem:bounds} for $J$ and $\SNI$ imply the same lower and upper bounds for $I$.
+If $I(T)=1$, then $J(T)\le1$. The case $J(T)=0$ would give
+$\SNI(T)=0$ and hence $I(T)=0$, a contradiction. Therefore $J(T)=1$,
+which forces $\wt(|T|)=2$ by Lemma~\ref{lem:one}. This proves necessity.
+For each admissible value, Theorem~\ref{thm:attain} supplies a tree with
+$J(T)=\SNI(T)=k$, forcing $I(T)=k$ and proving sufficiency.
+\end{proof}
+
+\section{Counting distinct values}
+
+\begin{lemma}[Prefix length]\label{lem:prefix}
+For $n\ge2$ and $0\le m<n$, the number of admissible values $k<m$ is
+\[
+ \max(0,m-(\wt(n)-1))-\mathbf 1_{\{m\ge 2,\ \wt(n)=1\}}.
+\]
+\end{lemma}
+\begin{proof}
+Start with the empty prefix. On extending the prefix by $k=m$
+with $m+1<n$, the first term increases exactly when
+$m\ge\wt(n)-1$, using positivity in Lemma~\ref{lem:bits}.
+The subtraction cancels that increase precisely when $m=1$
+and $\wt(n)=1$.
+\end{proof}
+
+\begin{theorem}[Exact cardinality]\label{thm:count}
+For any integer statistic between $J$ and $\SNI$, the number of
+distinct values at leaf count $n$ equals
+\[
+ \begin{cases}
+ 0 & n=0,\\
+ 1 & n=1,\\
+ n-\wt(n)-\mathbf1_{\{n\ge4,\ \wt(n)=1\}}& n\ge2 .
+ \end{cases}
+\]
+\end{theorem}
+\begin{proof}
+By Corollary~\ref{cor:intermediate} it suffices to count admissible
+values. The first cases follow from the definition. For $n\ge2$
+the last possible entry of $0,\ldots,n-1$ is excluded by $k+2\le n$.
+Apply Lemma~\ref{lem:prefix} with $m=n-1$ and use
+$1\le\wt(n)<n$ from Lemma~\ref{lem:bits}. At $n=3$ the weight is two.
+\end{proof}
+
+\paragraph{Implementation.}
+The standard-library Lean program uses natural numbers for the
+indices. Every statistic between them is nonnegative. Plane trees
+represent unordered shapes, with a recursive isomorphism test allowing
+either matching of the daughters. The formal cardinality filters
+$0,\ldots,n-1$ and the executable function \texttt{valueCount}
+evaluates the closed formula. An independent test enumerates unordered
+shapes and evaluates both indices using canonically ordered subtrees.
+It also parses the output of the Lean constructor and checks the
+returned tree or rejection.
+
+\begin{thebibliography}{9}
+\bibitem{rogers}
+J.~S.~Rogers.
+Central moments and probability distributions of three measures of phylogenetic
+tree imbalance.
+\emph{Systematic Biology} \textbf{45}(1), 99--110, 1996.
+\href{https://doi.org/10.1093/sysbio/45.1.99}{doi:10.1093/sysbio/45.1.99}.
+
+\bibitem{kersting}
+S.~J.~Kersting and M.~Fischer.
+Measuring tree balance using symmetry nodes, a new balance index and its extremal
+properties.
+\emph{Mathematical Biosciences} \textbf{341}, 108690, 2021.
+\href{https://doi.org/10.1016/j.mbs.2021.108690}{doi:10.1016/j.mbs.2021.108690}.
+\href{https://arxiv.org/abs/2105.00719}{arXiv:2105.00719}.
+
+\bibitem{survey}
+M.~Fischer, L.~Herbst, S.~Kersting, L.~K\"uhn, and K.~Wicke.
+\emph{Tree Balance Indices: A Comprehensive Survey}.
+Springer, 2023. Section 26.3.3, p.~359.
+\href{https://doi.org/10.1007/978-3-031-39800-1}{doi:10.1007/978-3-031-39800-1}.
+\end{thebibliography}
+\end{document}

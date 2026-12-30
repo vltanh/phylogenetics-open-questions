@@ -1,0 +1,643 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[colorlinks=true,citecolor=teal,linkcolor=teal,urlcolor=blue]{hyperref}
+\usepackage{xcolor}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\SC}{\mathcal C_{\!s}}
+\newcommand{\cut}{\delta}
+\newcommand{\PP}{\#\mathrm P}
+\newcommand{\PN}{\#\mathord{\cdot}\mathrm{NP}}
+\newcommand{\lead}{\rightsquigarrow}
+\title{Counting distinct trees and clusters\\ in a phylogenetic network}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+An inheritance profile chooses a parent at every reticulation.
+Different profiles can give the same tree, and different trees can share
+clusters. We count the distinct outputs of each kind. On a temporal
+tree-child network with $r$ reticulations the tree count is $2^r$, yet
+counting the nonempty proper clusters is $\PP$-complete even when
+each path meets at most two reticulations. Removing the tree-child
+condition gives a $\PN$-complete cluster problem, already on temporal
+binary networks without reticulation stacks. The latter reduction uses
+a single oracle value. Its leading bits count projected satisfying
+assignments, irrespective of their numbers of extensions.
+\end{abstract}
+
+\section{Which objects are counted?}
+
+Nakhleh and Wang~\cite[Section 7]{NW05} ask for the numbers of trees
+and clusters induced by a network. Use a finite rooted directed acyclic
+graph with one source and distinct leaf labels $X$. All arcs point
+toward the leaves. In the binary case the root has two children,
+a leaf has one parent, each remaining tree vertex has one parent
+and two children, and a reticulation has two parents and one child.
+A switching keeps exactly one incoming arc at each reticulation.
+Take the subtree on the labelled leaves, pruning unlabelled dead ends,
+suppressing unary vertices and dropping a unary root. This gives the
+rooted displayed tree. We identify trees by label-preserving rooted
+isomorphism. We identify clusters by equality of taxon sets.
+
+For Section~2.2 of~\cite{NW05} we count clusters below edges, including
+singletons on a nonsingleton leaf set. Write $\SC(N)$ for the union of
+these nonempty proper clusters. Including the root adds exactly one.
+The same sets arise by taking the nonempty proper descendant sets in
+the switched graph. Pruning removes empty sets, suppression removes
+duplicates, and every retained edge has a child carrying its cluster.
+
+We call a network \emph{tree-child} if each nonleaf has a child of
+indegree one, possibly a leaf. This gives a live path from each vertex in
+every inheritance profile. It makes explicit the continuation convention
+used in~\cite[Section 3.2]{NW05}. We treat the larger class that allows
+dead ends after switching separately. A \emph{temporal} assignment
+increases strictly on arcs to tree vertices or leaves and is constant
+on incoming reticulation arcs. A \emph{normal} network is tree-child
+and has no arc with an alternative directed path between its endpoints.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Binary input & Distinct trees & Proper softwired clusters\\
+\midrule
+Temporal tree-child & $2^r$ & $\PP$-complete\\
+Tree-child & $\PP$-complete~\cite{PV26} & $\PP$-complete\\
+Arbitrary & $\PP$-hard~\cite{LSS13}, in $\PN$ & $\PN$-complete\\
+\bottomrule
+\end{tabular}
+\end{center}
+Completeness here uses polynomial-time Turing reductions. The direct
+cluster reductions use one query with polynomial-time postprocessing.
+The unrestricted tree row records bounds. Checking one proposed tree
+with an existential switching certificate gives the indicated projected
+upper bound. Multiplicity of certificates prevents inferring ordinary
+$\PP$ membership by that argument alone. On tree-child networks a
+polynomial display test~\cite{ISS10} can instead be applied to a
+unique encoding of each tree. The tree-child hardness construction
+in~\cite{PV26} need not respect temporal constraints. Level-one cluster
+formulas of~\cite{GH17} address a restricted case.
+
+\section{An exact enumeration on any input}
+
+Let $u\le v$ mean that $u$ is an ancestor of $v$, including equality.
+Write $L(u)=\{i:u\le\ell_i\}$ for the descendants of $u$ among the
+labelled leaves $\ell_i$. Use $K=\{L(u):u\in V\}$ as the key of a
+reduced displayed tree, including its full cluster.
+
+\begin{lemma}[Hierarchy key]\label{lem:keys}
+Suppose each vertex has a leaf below it, ancestors of each leaf
+are comparable, leaves are maximal, and for every $u<v$ a leaf
+below $u$ lies outside $v$. Then $u\le v$ is equivalent to
+$L(v)\subseteq L(u)$. Two such orders have the same key exactly
+when there is an order isomorphism preserving all leaf labels.
+\end{lemma}
+\begin{proof}
+Containment follows from transitivity. Conversely take any leaf below
+$v$. Both vertices are its ancestors. Strict reverse order contradicts
+the leaf outside the smaller subtree. Thus the order is recovered
+and the descendant sets distinguish vertices. Equal keys match
+each vertex to the unique vertex carrying the same set, giving a
+bijection preserving and reflecting order. The vertex for $\ell_i$
+is maximal and its match is an ancestor of the corresponding leaf,
+so maximality identifies that match with the leaf. The converse
+follows by applying the isomorphism to every ancestor relation.
+\end{proof}
+
+A reduced rooted tree has these properties. At a strict ancestor the
+first step toward $v$ leaves another branch available. Covers recover
+the arcs. For each switching compute descendant bit sets in reverse
+topological order by union over retained children. Discard empty
+sets. Insert the sorted duplicate-free key into a tree dictionary and
+its proper entries into a cluster dictionary. The keys survive unary
+suppression. By Lemma~\ref{lem:keys}, the dictionary sizes are the
+requested counts. This uses $2^r$ iterations in the binary case, with
+polynomial cost per iteration using tries on the bit encodings.
+The same procedure uses the product of parent counts on a general
+finite input. A singleton label set gives one tree and no proper clusters.
+
+\begin{theorem}[Multiplicity formula]\label{thm:distinct}
+For any finite set $S$ and key function $k$, let
+$m(x)=|\{s\in S:k(s)=x\}|$. Then
+\[
+ |k(S)|=\sum_{s\in S}\frac{1}{m(k(s))}.
+\]
+\end{theorem}
+\begin{proof}
+Group the sum by the image. Each nonempty fibre contributes
+$m(x)/m(x)=1$.
+\end{proof}
+For trees take $S$ to be the switching set and $k$ the hierarchy key.
+For clusters take $S$ to consist of switching and vertex pairs with
+nonempty proper descendant sets, and use those sets as keys. The two
+formulas handle both repeated switchings and repeated vertices.
+
+\section{Tree-child inputs}
+
+Each vertex $u$ has a witness $a(u)$ reached along a path all of whose
+arcs lead to children of indegree one. Such a path can have length zero.
+All these paths survive every switching. Let $v\lead u$ denote reachability
+in the original network, including equality. For a proposed cluster $C$
+and vertex $v$, mark $u$ when
+\[
+ M(u)=[v\lead u]\,[a(u)\in C]=1.
+\]
+
+\begin{lemma}[Forced path]\label{lem:forced}
+If a switched path from $v$ reaches $a(u)$, then either it reaches
+$u$ or $v$ is strictly below $u$ along the forced path. Consequently
+if $C$ is the descendant set at $v$ in that switching, $M$ marks
+exactly its switched descendants.
+\end{lemma}
+\begin{proof}
+Follow the forced path backwards from its last vertex. Unless $v$ is
+that vertex, the path from $v$ must use its unique parent. Iterating
+gives the alternative. Strict descent below $u$ precludes $v\lead u$
+by acyclicity. For the converse, any switched descendant carries its
+witness with it.
+\end{proof}
+
+\begin{theorem}[Membership by local tests]\label{thm:witness}
+A switching realizes $C$ at $v$ if and only if $v$ is marked,
+the marked leaves are precisely $C$, and every nonroot $u\ne v$
+has a parent with the same mark as $u$.
+\end{theorem}
+\begin{proof}
+In a realizing switching use Lemma~\ref{lem:forced} and the selected
+parents. In the reverse direction choose one such parent at each tested
+vertex and any parent at $v$ when needed. The root is marked exactly
+when it equals $v$. In topological order, $v$ starts the descendant
+relation, and at every other nonroot the relation is inherited from the
+chosen parent. The marks therefore give the switched descendants.
+The leaf test finishes the proof.
+\end{proof}
+
+Testing all $v$ takes polynomial time. This gives a direct membership
+argument for the cluster counting class, in addition to the containment
+algorithm cited in~\cite[Section 4]{ISS10}.
+
+\begin{theorem}[Distinct choices]\label{thm:unique}
+If competing parents of each vertex are incomparable, two switchings
+with the same family of descendant sets coincide. Temporal tree-child
+networks satisfy the incomparability condition.
+\end{theorem}
+\begin{proof}
+Suppose the switchings choose $p$ and $q$ respectively at $h$, with
+$p\ne q$. By Lemma~\ref{lem:forced}, neither parent can reach the
+other's witness, since that would make them comparable. In the first
+switching the cluster at $p$ contains $a(p),a(h)$ and omits $a(q)$.
+Let $w$ carry the same cluster in the second. A path from $w$ to $a(h)$
+either reaches $h$ or starts below it on the forced path. If $w$ is
+at or below $h$ on that path, $q$ reaches $w$ and hence $a(p)$, a
+contradiction. Otherwise $w$ reaches $h$ through $q$ and therefore
+reaches $a(q)$ as well, another contradiction.
+
+For temporal inputs the competing parents have equal times. Each is
+a tree vertex or the root since a reticulation must have a child
+of indegree one. Any path between the parents would strictly increase
+time on its last arc. Thus the parents are incomparable.
+\end{proof}
+
+For a binary temporal tree-child input all $2^r$ choices give distinct
+keys, and hence distinct trees. Every switching still has all its
+witness leaves, so there is no empty descendant set to remove.
+
+\section{Clusters of a temporal normal network}
+
+Take a loopless multigraph $G$ on $0,\ldots,n-1$ with $m$ named
+edge occurrences, indexed from zero. Parallel occurrences remain
+distinct. Write $d_G(i)$ for the degree, counting occurrences, and
+put
+\[
+ Z_G=\sum_{A\subseteq V(G)}2^{|\cut_G(A)|},
+\]
+where $\cut_G(A)$ is the set of occurrences crossing the cut.
+
+Start a spine for each side $b\in\{0,1\}$ at a child of the root.
+At position $i$ of each spine one child continues toward an anchor
+leaf $a_b$. The other child is a selector $h_i$, a reticulation
+shared by the two positions indexed by $i$. The unique child of $h_i$
+starts a track ending at a leaf $x_i$. For every occurrence $e=ij$
+put a reticulation $q_e$ with parents on the two corresponding tracks
+and sole child $y_e$. Each track meets its incident occurrences in the
+common index order. A track with no occurrences consists of the leaf
+$x_i$. Denote this binary network by $N_G$.
+
+It helps to insert unary positions on each track for all nonincident
+occurrences. In the subdivided graph a track has positions $0$ through
+$m$, including $x_i$ at position $m$. The main spine includes $a_b$
+at position $n$. A switching assigns a side $\alpha_i$ to each
+selector and chooses an endpoint $\beta_e$ for each occurrence.
+
+\begin{lemma}[Descendants in the subdivided graph]\label{lem:paths}
+At position $j$ of main spine $b$ the reachable leaves are $a_b$,
+the $x_i$ with $j\le i$ and $\alpha_i=b$, and the $y_e$ with
+$j\le\beta_e$ and $\alpha_{\beta_e}=b$. At position $l$ of track
+$i$ they are $x_i$ and the $y_e$ with $l\le e$ and $\beta_e=i$.
+Each selector sees its track from position zero. The root sees all
+leaves and $q_e$ sees only $y_e$. All descendant sets are nonempty.
+\end{lemma}
+\begin{proof}
+Every path from a spine follows increasing positions until either
+the anchor or one exit through $h_i$. From there it follows increasing
+track positions to the marker or takes the exit through a selected
+$q_e$. These are precisely the stated inequalities and parent choices.
+Each listed choice gives a path by concatenating those segments.
+The anchors, markers and terminal leaves give nonemptiness.
+\end{proof}
+
+\begin{lemma}[Suppression]\label{lem:compact}
+In a directed graph let $x$ be an unlabelled vertex with unique
+successor $y\ne x$. Replace every path $u,x,y$ by an arc $uy$ and
+remove $x$. The family of labelled descendant sets is unchanged.
+\end{lemma}
+\begin{proof}
+Map $x$ to $y$ and keep other vertices fixed. Each step maps to
+a step or an equality. Conversely lift every shortcut to its
+two-step path. For paths starting at $x$, prepend $xy$ to a lifted
+path from $y$. This covers zero-length paths because the labels are
+retained. Thus every old set occurs at its image, and every new set
+has an old representative.
+\end{proof}
+
+\begin{lemma}[Network structure]\label{lem:normal}
+For $n\ge1$, $N_G$ is simple, binary, temporal and normal. It has
+$n+m+2$ leaves, $n+m$ reticulations and $4n+4m+3$ vertices.
+All leaves can have a common time and no path meets more than two
+reticulations.
+\end{lemma}
+\begin{proof}
+Each branching position has a continuation of indegree one.
+The only shared children are the selectors and occurrence reticulations.
+Distinct endpoints supply distinct parents and names distinguish
+parallel occurrences. Give the root time zero, position $i$ of the
+main spines and $h_i$ time $i+1$, and position $e$ on any track
+and $q_e$ time $n+e+2$. All leaves have time $n+m+3$.
+These ages work on both graphs. Twice the time plus a reticulation
+indicator increases along every arc. An arc into a vertex of
+indegree one cannot be a shortcut. An alternative to a reticulation
+arc would have to start with a strictly time-increasing arc, since
+there is no second reticulation child. It could never return to
+the target time. Count one root, $2n$ main positions, $2m$ incident
+track positions, the stated reticulations and the leaves. A path can
+meet at most one selector and one occurrence reticulation.
+\end{proof}
+
+\begin{lemma}[Disjoint codes]\label{lem:codes}
+The proper clusters are in bijection with the following codes:
+\begin{itemize}
+\item a side $b$, a subset $A$ of vertices and a subset of $\cut_G(A)$,
+\item a vertex $i$ and a subset of its incident occurrences,
+\item an occurrence $e$.
+\end{itemize}
+\end{lemma}
+\begin{proof}
+Use the descendant description of the switching. At the top of
+spine $b$ let $A$ consist of the selectors choosing $b$. The cluster
+contains precisely its own anchor and the markers indexed by $A$.
+An occurrence with both endpoints in $A$ contributes its leaf and one
+with neither endpoint in $A$ does not. For crossing occurrences choose
+independently whether to include each leaf. Any suffix of the spine
+is reproduced at its top by moving earlier selectors to the other
+side while retaining the endpoint choices.
+
+At selector $h_i$ the marker $x_i$ is compulsory and any subset of
+incident leaves can be routed to $i$. Every track suffix gives one of
+these sets. The remaining singleton $\{y_e\}$ occurs at $q_e$ and
+its leaf. The root is excluded. Reading off the anchor, then the
+markers, then the occurrence leaves recovers the code uniquely.
+\end{proof}
+
+\begin{theorem}[Exact count]\label{thm:count}
+For the binary network and its subdivided form,
+\[
+ |\SC(N_G)|=2Z_G+\sum_i 2^{d_G(i)}+m.
+\]
+Including the root adds one.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:codes} gives $2^{|\cut_G(A)|}$ possibilities at each
+fixed side and $A$, $2^{d_G(i)}$ local possibilities at $i$, and one
+singleton per occurrence. The formula follows by disjoint addition.
+Unary positions give duplicates, as seen by retaining precisely the
+same choices at each branching position. The omitted set $X$ occurs
+at the root.
+\end{proof}
+
+\section{A reduction from independent sets}
+
+\begin{lemma}[Pivot triangles]\label{lem:triangle}
+Given a simple graph $H$ with $n$ vertices and $m$ edges, add a pivot
+$f$. For every edge $ij$ take the three occurrences of $f,i,j,f$.
+The resulting graph is loopless. The cut score of a Boolean coloring
+is at most $2m$ and exactly $2I_H$ colorings attain that value, where
+$I_H$ is the number of independent sets of $H$.
+\end{lemma}
+\begin{proof}
+The pivot is new and the endpoints differ. Each triangle contributes
+zero if monochromatic and two otherwise. Thus a maximum score requires
+that no source edge have both endpoints colored like the pivot.
+The set with the pivot color among the old vertices is then
+independent. Conversely choose an independent set and either pivot
+color, coloring all remaining vertices oppositely.
+\end{proof}
+
+\begin{theorem}[Restricted complexity]\label{thm:hard}
+Counting distinct proper softwired clusters is $\PP$-complete even on
+binary temporal normal networks with contemporaneous leaves,
+$r=|X|-2$ and reticulation depth at most two.
+\end{theorem}
+\begin{proof}
+Put $k=n+2$ and $B=2^k$. Replace each triangle occurrence by $k$
+copies to obtain $G$ with $n+1$ vertices and $3km$ occurrences.
+Writing $d(\sigma)$ for the score before replication,
+Lemma~\ref{lem:triangle} gives
+\[
+ Z_G=\sum_\sigma B^{d(\sigma)}=2I_H B^{2m}+R,\qquad 0\le R<B^{2m}.
+\]
+If $m>0$, each lower term is at most $B^{2m-1}$ and there are fewer
+than $B$ colorings. For $m=0$ there are no lower terms.
+By Theorem~\ref{thm:count}, one query $C=|\SC(N_G)|$ gives
+\[
+ I_H=\left\lfloor\frac{C-\sum_i2^{d_G(i)}-3km}{2^{2km+2}}\right\rfloor .
+\]
+The numerator is $2Z_G$. All integers have polynomial bit length and
+the construction is polynomial. Counting independent sets is
+$\PP$-complete~\cite{Valiant79,Vadhan01}. The displayed structural
+parameters follow from the construction. For membership guess
+a characteristic vector for a nonempty proper subset of labels,
+then use the deterministic tree-child membership test. Each successful
+set contributes one accepting computation even if many vertices
+or switchings realize it.
+\end{proof}
+
+\section{When some branches can die after switching}
+
+For a polynomial-time relation $R$, a projected count is the number
+of strings $u$ of a prescribed polynomial length for which
+$\exists v\,R(z,u,v)$, with $v$ also polynomially bounded.
+We write $\PN$ for this class. Projected satisfiability of
+three-literal CNF formulas is complete for it. Indeed encode the
+polynomial-time verifier by a polynomial-size Boolean circuit on
+$(u,v)$, hardwiring $z$. Introduce variables for gate outputs and
+enforce the gate truth tables by clauses on each output and its
+at most two inputs. Require the final output to be true. Repeat
+literals to pad short clauses and project only onto $u$. This preserves
+the accepted strings exactly. A dummy hidden variable can ensure at
+least one variable.
+
+For any binary network, a cluster bit vector is accepted by a
+polynomial-time test given a switching and a vertex. For tree keys
+guess a sorted list of distinct clusters in canonical padded form and
+check it against a switching. Both counts are therefore in $\PN$.
+
+\subsection*{Inputs arranged in pairs}
+
+A panel has $n$ input bits $a$, a fixed zero, a list of $d$ visible
+input indices and $m$ gates. Each gate has two pairs of ports. A port
+takes one input bit or the fixed zero. A gate is \emph{mixed} on $a$
+if both colors occur among its four ports. Let $P$ be the set of
+visible words admitting an input with every gate mixed.
+
+At each gate choose one port per pair. This choice is shared by
+$t$ outputs called lamps. Each lamp independently selects either
+of the two resulting values. Let $W$ be the set of distinct readings
+consisting of the visible word and all $m$ rows of $t$ lamp values.
+In this construction independence of choices means they may be
+made in any combination. There is no probability measure.
+
+\begin{lemma}[Selecting the pairs]\label{lem:pair}
+A mixed gate can realize every row. If an input fails the all-mixed
+test, at least one row is forced to a constant value.
+\end{lemma}
+\begin{proof}
+If opposite colors occur on different pairs, select those ports.
+If the two colors were located using the same pair, choose one
+port in the other pair and its opposite in the mixed pair.
+Every lamp can choose its prescribed color. At an unmixed gate
+every choice gives the common value.
+\end{proof}
+
+\begin{theorem}[Decoding visible words]\label{thm:row}
+For $t>n$,
+\[
+ \left\lfloor |W|/(2^t)^m\right\rfloor=|P|.
+\]
+\end{theorem}
+\begin{proof}
+Each visible word in $P$ contributes the full $(2^t)^m$ possible
+arrays by Lemma~\ref{lem:pair}. Let $B$ be the remaining readings.
+Choose a realizing input for each reading in $B$. For each such input
+fix one unmixed gate, using the same choice every time this input
+occurs. Encode a reading and a free $t$-bit word by its chosen input
+and the lamp array with the forced row overwritten by that word.
+The input determines the row and its original constant. It also
+determines the visible word. Hence the encoding is injective, so
+\[
+ |B|\,2^t\le 2^n(2^t)^m,\qquad |B|<(2^t)^m.
+\]
+In particular multiple hidden witnesses cause no carry into the
+desired quotient.
+\end{proof}
+
+\begin{lemma}[Signed inputs]\label{lem:signs}
+For a CNF formula with $x\ge1$ variables and $c$ clauses of three
+literals, a panel with $n=2x$ and $m=2(x+c)$ gives exactly its
+projected models as $P$.
+\end{lemma}
+\begin{proof}
+Use separate bits for each variable and its negation. For every
+variable use a gate with both pairs equal to its positive and negative
+bits. Being mixed forces complementation. For each clause use the
+pairs $(0,\ell_1)$ and $(\ell_2,\ell_3)$ with the corresponding signed
+bits. This gate is mixed exactly when some literal is true. Duplicate
+the list of gates. Duplication changes no constraint. Read positive
+bits at the projected variables. Complementation gives a unique signed
+encoding of each full assignment, and the visible bits are unchanged.
+\end{proof}
+
+\subsection*{Separating side clusters from internal clusters}
+
+Give each side a private anchor. There are $N=2+d+mt$ ordinary labels
+for anchors, visible inputs and lamps. Add $q$ marker labels.
+Represent a cluster by its characteristic vector on these labels.
+A side cluster on side $b$ contains its own anchor, those visible
+and lamp labels with value $b$ in a reading, and any subset of
+markers. Call a vector local if it contains no marker or is a marker
+singleton.
+
+\begin{lemma}[Spine quotient]\label{lem:spine}
+Suppose a family $F$ contains all side clusters and every other member
+is local. If $q\ge N$, then
+\[
+ \left\lfloor |F|/(2\cdot 2^q)\right\rfloor=|W|.
+\]
+\end{lemma}
+\begin{proof}
+The anchor identifies the side. For a known side, membership recovers
+all the bits in the reading, including the bits on the opposite side.
+The marker subset is visible directly. The side clusters therefore
+have cardinality $2\cdot 2^q |W|$. There are at most $2^N+q$ local
+vectors even allowing the empty set. Since $q<2^q$, the number of
+extra vectors is strictly less than $2\cdot 2^q$.
+Together with Theorem~\ref{thm:row}, this decodes the number of
+visible words from the cluster count when $t>n$.
+\end{proof}
+
+\subsection*{A binary temporal realization}
+
+Use $t=2x+2$ and $q=N$. Begin with two marker spines from the root.
+For each index $i<q$, the corresponding positions of the two spines
+parent a reticulation with marker leaf $i$. Each spine continues
+to its ordinary side component. From each side supply one parent of
+a selector reticulation for each input bit. The side chosen by the
+selector gives its bit. Each side also supplies its private anchor.
+Side zero supplies the fixed zero ports.
+
+For each pair of each gate make an arm reticulation whose incoming arcs
+come from the indicated sources. For each gate put $t$ terminal
+reticulations with lamp leaves. Each terminal chooses between the
+two arms of its own gate. Supply a visible label from the corresponding
+input whenever it is observed. A route to a lamp thus makes exactly
+the arm and port selections in the definition of a reading.
+
+Here are details of the binary implementation. Fan-out of a signal
+means a rooted binary tree with the indicated outlets.
+\begin{itemize}
+\item In each side component fan out to the anchor, the selector
+outlets and, on side zero, a fixed-input distribution tree if needed.
+Group selector outlets in pairs under common tree parents, one pair
+for each variable. Both sides use the same pairing. The two arcs of
+such a parent go to distinct selector reticulations.
+\item For every occurrence of a port in the unduplicated list, give
+its source one outlet ending in a fresh branching vertex. That vertex
+has one arc to each copy of the corresponding arm reticulation.
+This separates the parents even for repeated literals. The two sign
+tests within a variable gate supply at least two such outlets to
+each signed bit. Include any visible leaves in that bit's fan-out.
+A fixed input with only one outlet needs just its branching vertex.
+\item Below each arm reticulation give its signal a binary tree
+ending in $t/2$ branching vertices, each supplying an arc to each
+of two distinct lamp reticulations. Use the same pairing on both arms.
+Thus all reticulations have indegree two and one tree or leaf child.
+\end{itemize}
+Internal vertices of every fan-out have one parent and two children.
+No two arcs have the same endpoints. The graphs can have tree vertices
+with two reticulation children. They need not be tree-child.
+
+Assign increasing times along the marker spines, giving each marker
+reticulation its parents' time. Schedule the selector parents and
+selectors together at a later time, the port parents and arm
+reticulations together still later, and the lamp parents and terminal
+reticulations together last. The fixed-input tree can wait until the
+port stage. Each intervening finite tree fits strictly inside the
+available open time interval. Give the leaves a common later time.
+This is temporal, acyclic and has no reticulation stacks. Each path
+contains at most three reticulations.
+
+\begin{lemma}[Switching traces]\label{lem:traces}
+After dropping empty and full vectors the switched descendant sets
+contain exactly the required side clusters up to additional local
+vectors. This holds for arbitrary ordinary-label traces on the
+interior vertices.
+\end{lemma}
+\begin{proof}
+At the top of spine $b$ start the path to an ordinary label by
+reading its source side. The visible labels use their selector.
+Each lamp follows its chosen arm and then the port assigned to that
+arm. These decisions give precisely the reading, including a
+shared port choice for lamps using the same arm. Each marker chooses
+its side freely. Both anchors remain on their own sides, so every
+such vector is nonempty and proper.
+
+At depth $j$ on that spine the ordinary bits are unchanged and a
+marker is seen exactly when its index is at least $j$ and its parent
+is on side $b$. This is another permitted marker subset. A marker
+reticulation or its leaf gives a singleton. Every remaining nonroot
+vertex lies below the spines and sees no markers. The root gives the
+full vector. These cases exhaust the vertices, including any that die
+after a switching.
+\end{proof}
+
+\begin{theorem}[Projected counting]\label{thm:projected}
+Counting nonempty proper softwired clusters is $\PN$-complete on
+binary networks. Hardness holds on simple temporal binary networks
+with contemporaneous leaves, no reticulation stacks and reticulation
+depth at most three.
+\end{theorem}
+\begin{proof}
+Use the doubled panel of Lemma~\ref{lem:signs} and the binary construction.
+Its size is polynomial in the formula length, since the replicated
+lamp and marker lists have lengths $mt$ and $2+d+mt$.
+By Lemmas~\ref{lem:traces} and~\ref{lem:spine}, applying the visible-word
+decoder gives the number of projected models as
+\[
+ \left\lfloor
+   \frac{\left\lfloor |\SC(N)|/(2\cdot 2^q)\right\rfloor}
+        {(2^t)^m}
+ \right\rfloor .
+\]
+The oracle count is at most $2^{N+q}$, so the decoding uses
+polynomially many bit operations. The switching verifier gives
+membership in the class. Including the full set is handled by
+subtracting one before decoding.
+\end{proof}
+
+\section*{Scope of the formal and executable arguments}
+
+The Lean library proves identification by descendant sets, the
+multiplicity formula, the witness criterion and the distinct-choice
+argument. For $N_G$ it uses explicit paths in the subdivided graph,
+unary contractions, the disjoint codes and the independent-set
+decoder. For projected counting it proves the signed encoding, the
+row bound and the quotient on switching traces, allowing arbitrary
+ordinary-label membership below the spines. The construction of
+binary fan-outs realizing those traces, the interpretation of pruning
+on a general input, and the machine-complexity reductions are
+arguments in this paper. The accompanying code computes both
+dictionaries, constructs the networks and checks small instances
+against independently generated switches.
+
+\begin{thebibliography}{9}
+\bibitem{NW05}
+L. Nakhleh and L.-S. Wang.
+\emph{Phylogenetic Networks: Properties and Relationship to Trees and Clusters}.
+Transactions on Computational Systems Biology II, LNBI 3680, 82--99, 2005.
+\href{https://doi.org/10.1007/11567752_6}{doi:10.1007/11567752\_6}.
+\bibitem{LSS13}
+S. Linz, K. St. John, and C. Semple.
+\emph{Counting Trees in a Phylogenetic Network Is \#P-Complete}.
+SIAM Journal on Computing, 2013.
+\href{https://doi.org/10.1137/12089394X}{doi:10.1137/12089394X}.
+\bibitem{PV26}
+M. Pons Viver.
+\emph{Counting distinct trees displayed by a tree-child network is
+\#P-complete}. Preprint, 2026.
+\href{https://arxiv.org/abs/2612.19452}{arXiv:2612.19452}.
+\bibitem{ISS10}
+L. van Iersel, C. Semple, and M. Steel.
+\emph{Locating a tree in a phylogenetic network}.
+Information Processing Letters 110, 1037--1043, 2010.
+\href{https://doi.org/10.1016/j.ipl.2010.07.027}{doi:10.1016/j.ipl.2010.07.027}.
+\bibitem{Valiant79}
+L. G. Valiant.
+\emph{The Complexity of Enumeration and Reliability Problems}.
+SIAM Journal on Computing 8, 410--421, 1979.
+\href{https://doi.org/10.1137/0208032}{doi:10.1137/0208032}.
+\bibitem{Vadhan01}
+S. P. Vadhan.
+\emph{The Complexity of Counting in Sparse, Regular, and Planar Graphs}.
+SIAM Journal on Computing 31, 398--427, 2001.
+\href{https://doi.org/10.1137/S0097539797321602}{doi:10.1137/S0097539797321602}.
+\bibitem{GH17}
+P. Gambette, K. T. Huber, and S. Kelk.
+\emph{On the challenge of reconstructing level-1 phylogenetic networks from
+triplets and clusters}.
+Journal of Mathematical Biology, 2017.
+\href{https://doi.org/10.1007/s00285-016-1068-3}{doi:10.1007/s00285-016-1068-3}.
+\end{thebibliography}
+\end{document}
