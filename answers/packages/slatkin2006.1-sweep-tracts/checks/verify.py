@@ -36,13 +36,13 @@ def solve_resolvent(mass, beta, delta, observables):
 
 def check_markov():
     numerators = (Q(1, 5), Q(1), Q(3))
-    checked = 0
+
     for a, beta, delta in product(numerators, repeat=3):
         for z in (Q(0), *numerators):
             inverse = solve_resolvent(a + z, beta, delta, (1, beta / (beta + z)))
             for i in (0, 1):
                 assert capture_transform(a, beta, delta, z, i) == a * inverse[i]
-                checked += 1
+
         # Differentiate the independent matrix expression at z=0.
         base = solve_resolvent(a, beta, delta, (1, 1))
         rate_derivative = solve_resolvent(a, beta, delta, base)
@@ -51,7 +51,7 @@ def check_markov():
         mixing, p = beta + delta, delta / (beta + delta)
         assert mu[1] - 1 / beta == mixing / (a * (a + mixing))
         assert (1 - p) * mu[0] + p * mu[1] - p / beta == 1 / a
-    print(f"{checked} exact Markov transforms and 27 mean checks")
+    print("PASS Markov transforms and conditional means")
 
 
 def two_binary_masses(a, b, both):
@@ -61,7 +61,7 @@ def two_binary_masses(a, b, both):
 
 def check_covariance():
     probabilities = (Q(0), Q(1, 4), Q(1, 2), Q(3, 4), Q(1))
-    checked = 0
+
     for p, px, py in product(probabilities, repeat=3):
         for p11 in (max(0, 2 * p - 1), p * p, p):
             neutral = two_binary_masses(p, p, p11)
@@ -77,8 +77,8 @@ def check_covariance():
                 assert mean_left == p + (1 - p) * px
                 assert mean_right == p + (1 - p) * py
                 assert joint - mean_left * mean_right == overlay_covariance(p, p11, px, py, c11)
-                checked += 1
-    print(f"{checked} exact joint concordance and covariance comparisons")
+
+    print("PASS joint concordance and covariance")
 
 
 if __name__ == "__main__":

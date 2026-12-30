@@ -1,9 +1,10 @@
-import SweepTracts.Defs
+module
 
+public import SweepTracts.Defs
+
+@[expose] public section
 noncomputable section
-
 set_option autoImplicit false
-
 open scoped BigOperators
 open MeasureTheory
 
@@ -14,6 +15,7 @@ private theorem half_line_exp (a : ℝ) (ha : 0 < a) :
   rw [integral_exp_mul_Ioi (neg_neg_of_pos ha)]
   simp
 
+/-- `prop:overlay` Threshold for independent exponential capture. -/
 theorem concordance_profile (p q a x : ℝ) (hp : 0 ≤ p ∧ p < 1)
     (hq : p < q ∧ q < 1) (ha : 0 < a) :
     q ≤ concordance p a x ↔ |x| ≤ Real.log ((1 - p) / (q - p)) / a := by
@@ -32,6 +34,7 @@ theorem concordance_profile (p q a x : ℝ) (hp : 0 ≤ p ∧ p < 1)
     field_simp
     linarith
 
+/-- `prop:overlay` Covariance under an independent overlay. -/
 theorem overlay_covariance (p joint x y xy : ℝ) :
     twoSiteConcordance p joint x y xy - overlay p x * overlay p y =
       covarianceAfterCapture p (joint - p ^ 2) x y xy := by
@@ -39,6 +42,7 @@ theorem overlay_covariance (p joint x y xy : ℝ) :
     captureMass, overlay, covarianceAfterCapture]
   ring
 
+/-- `prop:overlay` Expected increase of total concordant measure. -/
 theorem integrated_concordance_gain (p a : ℝ) (ha : 0 < a) :
     (∫ x : ℝ, (concordance p a x - p)) = 2 * (1 - p) / a := by
   have eq (x : ℝ) : concordance p a x - p = (1-p) * Real.exp (-a * |x|) := by
@@ -49,6 +53,7 @@ theorem integrated_concordance_gain (p a : ℝ) (ha : 0 < a) :
     half_line_exp a ha]
   ring
 
+/-- `thm:tract` Finite weighted form of the mean identity. -/
 theorem one_sided_mean_addition {I J : Type} [Fintype I] [Fintype J]
     (captureWeight : I → ℝ) (neutralWeight : J → ℝ) (reach : I → ℝ)
     (residual : I → J → ℝ) (μ : ℝ)
@@ -65,6 +70,7 @@ theorem one_sided_mean_addition {I J : Type} [Fintype I] [Fintype J]
   simp_rw [row]
   rw [Finset.sum_add_distrib, ← Finset.sum_mul, hc, one_mul]
 
+/-- `thm:tract` Laplace transform for the capture core. -/
 theorem exponential_core_transform (a z : ℝ) (ha : 0 < a) (hz : 0 ≤ z) :
     (∫ x in Set.Ioi (0 : ℝ), ∫ y in Set.Ioi (0 : ℝ),
         a ^ 2 * Real.exp (-(a + z) * (x + y))) = (a / (a + z)) ^ 2 := by
@@ -76,6 +82,7 @@ theorem exponential_core_transform (a z : ℝ) (ha : 0 < a) (hz : 0 ≤ z) :
   rw [integral_mul_const, integral_const_mul, half_line_exp _ hp]
   ring
 
+/-- `thm:markov` Conditional one-sided transform in a two-state chain. -/
 theorem markov_capture_transform (a β δ z : ℝ) (i : Bool)
     (ha : 0 < a) (hβ : 0 < β) (hδ : 0 < δ) (hz : 0 ≤ z) :
     (∫ t in Set.Ioi (0 : ℝ),
@@ -102,6 +109,7 @@ theorem markov_capture_transform (a β δ z : ℝ) (i : Bool)
   unfold A B D markovTransform
   ring
 
+/-- `thm:markov` Mean width gain given central neutral agreement. -/
 theorem concordant_conditional_gain (a β δ : ℝ)
     (ha : 0 < a) (hβ : 0 < β) (hδ : 0 < δ) :
     2 * oneSideMean a β δ true - 2 / β = 2 * (β + δ) / (a * (a + β + δ)) := by

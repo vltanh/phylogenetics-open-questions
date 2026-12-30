@@ -1,70 +1,583 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
-version: "v0.4"
+version: v0.4
 project:
-  name: "The length of a concordant tract around an ancestral sweep"
-  description: "Star-sweep capture probabilities and conditional neutral tract laws."
-  authors: ["Formal Phylogenetics research project"]
-  license: "Apache-2.0"
-  responsible_maintainers: ["The-Anh Vu-Le"]
-classification:
-  arxiv: ["math.PR", "q-bio.PE"]
-  msc2020: ["60J27", "92D10", "92D15"]
+  name: The length of a concordant tract around an ancestral sweep
+  description: Chromosomal concordance around an ancestral hard sweep under independent Poisson donor changes
+    in a haploid population. For bounded population-scaled branch lengths, the neutral threshold and mean width
+    divided by the swept values vanish if B(log N)^2/N tends to zero. Binomial selection at fixed relative
+    fitness greater than one gives a swept threshold of order 1/log N under fixation by a suitable logarithmic
+    deadline.
+  authors:
+  - Formal Phylogenetics research project
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
 sources:
-  - title: "The length of a concordant tract around an ancestral sweep"
-    authors: ["Formal Phylogenetics research project"]
-    type: original-proof
-    location: "answers/packages/slatkin2006.1-sweep-tracts/docs/paper.tex"
-    relationship: formalizes
-    note: "The manuscript and exact checks are bundled."
-  - title: "The concordance of gene trees and species trees at two linked loci"
-    authors: ["Montgomery Slatkin", "Joshua L. Pollack"]
-    type: article
-    id: "doi:10.1534/genetics.105.049593"
-    location: "Genetics 172(3), Figure 1 and Discussion, p. 1984 (2006)"
-    relationship: background
-    author_endorsement: not-contacted
+- title: The length of a concordant tract around an ancestral sweep
+  authors:
+  - Formal Phylogenetics research project
+  type: original-proof
+  location: docs/paper.tex
+  relationship: other
+  note: The finite model uses a haploid parental map, neutral donor replacement and a single sweep founder.
+    Lean works directly with independent finite kernels and their first-refresh equations. The binomial upper
+    bound uses the conditioned pair recursion and ordinary count law. The unlimited-depth results use a uniform
+    covariance estimate, compact coupling bounds and a geometric bound on survival. The paper constructs the
+    Poisson paths, interprets these laws and supplies the coupling estimates. The numerical reversal uses the
+    projected binary model. The independent capture formulas have separate hypotheses on stationarity and conditional
+    independence.
+- title: The concordance of gene trees and species trees at two linked loci
+  authors:
+  - Montgomery Slatkin
+  - Joshua L. Pollack
+  type: article
+  id: doi:10.1534/genetics.105.049593
+  location: https://doi.org/10.1534/genetics.105.049593
+  relationship: background
+  author_endorsement: not-contacted
+  note: Figure 1 and Discussion, p. 1984. The question concerns a sweep in the internal ancestral population.
+    The neutral comparison uses a relative excess threshold.
+- title: Strong Selective Sweeps on the X Chromosome in the Human-Chimpanzee Ancestor Explain Its Low Divergence
+  authors:
+  - Julien Y. Dutheil
+  - Kasper Munch
+  - Kiwoong Nam
+  - Thomas Mailund
+  - Mikkel H. Schierup
+  type: article
+  id: doi:10.1371/journal.pgen.1005451
+  location: https://doi.org/10.1371/journal.pgen.1005451
+  relationship: background
+  note: Figure 4 and the ancient sweep simulations use an absolute threshold on discordance.
+  author_endorsement: not-contacted
+- title: Selective Sweeps across Twenty Millions Years of Primate Evolution
+  authors:
+  - Kasper Munch
+  - Kiwoong Nam
+  - Mikkel Heide Schierup
+  - Thomas Mailund
+  type: article
+  id: doi:10.1093/molbev/msw199
+  location: https://doi.org/10.1093/molbev/msw199
+  relationship: background
+  note: Genomic regions with reduced incomplete lineage sorting.
+  author_endorsement: not-contacted
+- title: Random partitions approximating the coalescence of lineages during a selective sweep
+  authors:
+  - Jason Schweinsberg
+  - Rick Durrett
+  type: article
+  id: doi:10.1214/105051605000000430
+  location: https://doi.org/10.1214/105051605000000430
+  relationship: background
+  note: Theorem 1.1 approximates a linked-locus partition in a Moran model.
+  author_endorsement: not-contacted
+classification:
+  arxiv:
+  - math.PR
+  - q-bio.PE
+  msc2020:
+  - 60J27
+  - 92D10
+  - 92D15
+related_formalizations: []
 status:
-  scope: "Lean verifies the threshold width, overlay covariance, integrated profile, finite stationary mean identity, exponential core transform, conditional Markov integral and conditional gain."
+  scope: Initial and linked marker laws, first-discordance equations, conditional widths and covariance bounds
+    in a finite product of parental maps. Time and frequency estimates for selected binomial reproduction,
+    analytic limits at increasing ancestral depth and population size, opposite signs at population size two
+    and exact formulas for independent exponential capture.
   sorry_count: 0
   sorry_in_definitions: 0
-  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+  question_status: Claimed
+  result_status: Claimed
+  compiled: true
 automation:
   methods:
-    - method: agent
-      tool_setup: "Pinned Lean and Mathlib, exact rational checks and mathematical review."
+  - method: agent
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lean and Mathlib, Comparator, standard-axiom audit and exact rational enumeration.
+    prompting_notes: Check the source threshold, terminal paths, stopping rules, drift and frequency assumptions.
+  notes: The Challenge uses shared definitions and the Solution imports the proof library.
 fidelity:
-  divergences: "The finite weighted residual identity models the mean calculation under independent capture. The contiguous-run geometry and left-right conditional independence arguments are in the manuscript."
+  divergences: The finite model uses a haploid parental map, neutral donor replacement and a single sweep founder.
+    Lean works directly with independent finite kernels and their first-refresh equations. The binomial upper
+    bound uses the conditioned pair recursion and ordinary count law. The unlimited-depth results use a uniform
+    covariance estimate, compact coupling bounds and a geometric bound on survival. The paper constructs the
+    Poisson paths, interprets these laws and supplies the coupling estimates. The numerical reversal uses the
+    projected binary model. The independent capture formulas have separate hypotheses on stationarity and conditional
+    independence.
 review:
-  status: agent-reviewed
-  notes: "AI review distinguishes the unconditional and conditional tract gains. The library and Solution pass the Lean kernel and standard-axiom audit."
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: Checked the conditional neutral baseline, linked marker and contiguous tract definitions, mixed sweep
+    law, frequency estimates, depth limits and signed finite example. Compared the projected rates and profiles
+    with direct parental enumeration. Checked the class recursion and the independent capture formulas by exact
+    arithmetic.
 alignment:
-  namespace: "SweepTractsChallenge"
+  namespace: SweepTractsChallenge
   statements:
-    - source: "Proposition 1, concordance profile and threshold half-width"
-      lean: "SweepTractsChallenge.concordance_profile"
-      module: "SweepTracts.Solution"
-      status: verified
-    - source: "Proposition 1, exact two-locus covariance after independent capture"
-      lean: "SweepTractsChallenge.overlay_covariance"
-      module: "SweepTracts.Solution"
-      status: verified
-    - source: "After Proposition 1, expected added concordant measure on both sides"
-      lean: "SweepTractsChallenge.integrated_concordance_gain"
-      module: "SweepTracts.Solution"
-      status: verified
-    - source: "Theorem 2, mean addition under stationary residuals and independent reaches"
-      lean: "SweepTractsChallenge.one_sided_mean_addition"
-      module: "SweepTracts.Solution"
-      status: verified
-    - source: "Theorem 2, independent capture core has the squared exponential transform"
-      lean: "SweepTractsChallenge.exponential_core_transform"
-      module: "SweepTracts.Solution"
-      status: verified
-    - source: "Theorem 3, one-sided conditional tract transform"
-      lean: "SweepTractsChallenge.markov_capture_transform"
-      module: "SweepTracts.Solution"
-      status: verified
-    - source: "Theorem 3, mean gain when the neutral focal state is concordant"
-      lean: "SweepTractsChallenge.concordant_conditional_gain"
-      module: "SweepTracts.Solution"
-      status: verified
+  - source: lem:product
+    lean: SweepTractsChallenge.jump_reversible
+    module: SweepTracts.Solution
+    status: formalized
+  - source: lem:product
+    lean: SweepTractsChallenge.reset_mass
+    module: SweepTracts.Solution
+    status: formalized
+  - source: lem:product
+    lean: SweepTractsChallenge.reset_reversible
+    module: SweepTracts.Solution
+    status: formalized
+  - source: lem:product
+    lean: SweepTractsChallenge.joint_splice
+    module: SweepTracts.Solution
+    status: formalized
+  - source: lem:product
+    lean: SweepTractsChallenge.reset_expansion
+    module: SweepTracts.Solution
+    status: formalized
+  - source: lem:product
+    lean: SweepTractsChallenge.level_eigenvalue
+    module: SweepTracts.Solution
+    status: formalized
+  - source: prop:profile
+    lean: SweepTractsChallenge.profile_polynomial
+    module: SweepTracts.Solution
+    status: formalized
+  - source: prop:profile
+    lean: SweepTractsChallenge.first_threshold
+    module: SweepTracts.Solution
+    status: formalized
+  - source: prop:profile
+    lean: SweepTractsChallenge.conditional_profile
+    module: SweepTracts.Solution
+    status: formalized
+  - source: prop:profile
+    lean: SweepTractsChallenge.covariance_series
+    module: SweepTracts.Solution
+    status: formalized
+  - source: prop:profile
+    lean: SweepTractsChallenge.neutral_threshold
+    module: SweepTracts.Solution
+    status: formalized
+  - source: prop:killed
+    lean: SweepTractsChallenge.first_refresh
+    module: SweepTracts.Solution
+    status: formalized
+  - source: prop:killed
+    lean: SweepTractsChallenge.killed_unique
+    module: SweepTracts.Solution
+    status: formalized
+  - source: prop:killed
+    lean: SweepTractsChallenge.escape_from_mean
+    module: SweepTracts.Solution
+    status: formalized
+  - source: prop:killed
+    lean: SweepTractsChallenge.refresh_integral
+    module: SweepTracts.Solution
+    status: formalized
+  - source: prop:killed
+    lean: SweepTractsChallenge.two_sides
+    module: SweepTracts.Solution
+    status: formalized
+  - source: prop:potential
+    lean: SweepTractsChallenge.energy_formula
+    module: SweepTracts.Solution
+    status: formalized
+  - source: prop:potential
+    lean: SweepTractsChallenge.neutral_energy_bound
+    module: SweepTracts.Solution
+    status: formalized
+  - source: prop:potential
+    lean: SweepTractsChallenge.poisson
+    module: SweepTracts.Solution
+    status: formalized
+  - source: prop:potential
+    lean: SweepTractsChallenge.integrated_covariance
+    module: SweepTracts.Solution
+    status: formalized
+  - source: lem:rows
+    lean: SweepTractsChallenge.pair_mean
+    module: SweepTracts.Solution
+    status: formalized
+  - source: lem:rows
+    lean: SweepTractsChallenge.triple_mean
+    module: SweepTracts.Solution
+    status: formalized
+  - source: lem:rows
+    lean: SweepTractsChallenge.linked_pairs
+    module: SweepTracts.Solution
+    status: formalized
+  - source: lem:rows
+    lean: SweepTractsChallenge.edge_overlap
+    module: SweepTracts.Solution
+    status: formalized
+  - source: lem:rows
+    lean: SweepTractsChallenge.increment_bound
+    module: SweepTracts.Solution
+    status: formalized
+  - source: lem:rows
+    lean: SweepTractsChallenge.overlap_bound
+    module: SweepTracts.Solution
+    status: formalized
+  - source: lem:changes
+    lean: SweepTractsChallenge.triplet_split
+    module: SweepTracts.Solution
+    status: formalized
+  - source: lem:changes
+    lean: SweepTractsChallenge.change_product
+    module: SweepTracts.Solution
+    status: formalized
+  - source: lem:changes
+    lean: SweepTractsChallenge.change_bound
+    module: SweepTracts.Solution
+    status: formalized
+  - source: lem:changes
+    lean: SweepTractsChallenge.root_mean
+    module: SweepTracts.Solution
+    status: formalized
+  - source: lem:changes
+    lean: SweepTractsChallenge.branch_mean
+    module: SweepTracts.Solution
+    status: formalized
+  - source: lem:changes
+    lean: SweepTractsChallenge.neutral_match
+    module: SweepTracts.Solution
+    status: formalized
+  - source: thm:covariance
+    lean: SweepTractsChallenge.root_covariance
+    module: SweepTracts.Solution
+    status: formalized
+  - source: thm:covariance
+    lean: SweepTractsChallenge.branch_covariance
+    module: SweepTracts.Solution
+    status: formalized
+  - source: thm:covariance
+    lean: SweepTractsChallenge.neutral_tree_covariance
+    module: SweepTracts.Solution
+    status: formalized
+  - source: thm:neutral
+    lean: SweepTractsChallenge.integrated_envelope
+    module: SweepTracts.Solution
+    status: formalized
+  - source: thm:neutral
+    lean: SweepTractsChallenge.neutral_width
+    module: SweepTracts.Solution
+    status: formalized
+  - source: thm:neutral
+    lean: SweepTractsChallenge.neutral_chromosome
+    module: SweepTracts.Solution
+    status: formalized
+  - source: lem:founder
+    lean: SweepTractsChallenge.founder
+    module: SweepTracts.Solution
+    status: formalized
+  - source: lem:founder
+    lean: SweepTractsChallenge.core_certificate
+    module: SweepTracts.Solution
+    status: formalized
+  - source: prop:marker
+    lean: SweepTractsChallenge.tree_marker
+    module: SweepTracts.Solution
+    status: formalized
+  - source: prop:marker
+    lean: SweepTractsChallenge.neutral_survival
+    module: SweepTracts.Solution
+    status: formalized
+  - source: prop:marker
+    lean: SweepTractsChallenge.preserved_pair
+    module: SweepTracts.Solution
+    status: formalized
+  - source: prop:marker
+    lean: SweepTractsChallenge.hard_sweep_profile
+    module: SweepTracts.Solution
+    status: formalized
+  - source: prop:marker
+    lean: SweepTractsChallenge.sweep_profile
+    module: SweepTracts.Solution
+    status: formalized
+  - source: thm:threshold
+    lean: SweepTractsChallenge.sweep_gain
+    module: SweepTracts.Solution
+    status: formalized
+  - source: thm:threshold
+    lean: SweepTractsChallenge.sweep_centre
+    module: SweepTracts.Solution
+    status: formalized
+  - source: thm:threshold
+    lean: SweepTractsChallenge.sweep_first
+    module: SweepTracts.Solution
+    status: formalized
+  - source: lem:grid
+    lean: SweepTractsChallenge.switch_probability
+    module: SweepTracts.Solution
+    status: formalized
+  - source: lem:grid
+    lean: SweepTractsChallenge.visits_bound
+    module: SweepTracts.Solution
+    status: formalized
+  - source: lem:grid
+    lean: SweepTractsChallenge.simultaneous_capture
+    module: SweepTracts.Solution
+    status: formalized
+  - source: lem:grid
+    lean: SweepTractsChallenge.grid_survival
+    module: SweepTracts.Solution
+    status: formalized
+  - source: lem:grid
+    lean: SweepTractsChallenge.visited_mean
+    module: SweepTracts.Solution
+    status: formalized
+  - source: thm:swept
+    lean: SweepTractsChallenge.reset_derivative
+    module: SweepTracts.Solution
+    status: formalized
+  - source: thm:swept
+    lean: SweepTractsChallenge.grid_upper
+    module: SweepTracts.Solution
+    status: formalized
+  - source: thm:swept
+    lean: SweepTractsChallenge.sweep_reach
+    module: SweepTracts.Solution
+    status: formalized
+  - source: thm:swept
+    lean: SweepTractsChallenge.sweep_chromosome
+    module: SweepTracts.Solution
+    status: formalized
+  - source: thm:comparison
+    lean: SweepTractsChallenge.depth_bound
+    module: SweepTracts.Solution
+    status: formalized
+  - source: thm:comparison
+    lean: SweepTractsChallenge.root_depth
+    module: SweepTracts.Solution
+    status: formalized
+  - source: thm:comparison
+    lean: SweepTractsChallenge.finite_comparison
+    module: SweepTracts.Solution
+    status: formalized
+  - source: thm:comparison
+    lean: SweepTractsChallenge.hard_sweep_comparison
+    module: SweepTracts.Solution
+    status: formalized
+  - source: thm:comparison
+    lean: SweepTractsChallenge.small_window
+    module: SweepTracts.Solution
+    status: formalized
+  - source: thm:comparison
+    lean: SweepTractsChallenge.vanishing_ratios
+    module: SweepTracts.Solution
+    status: formalized
+  - source: thm:limit
+    lean: SweepTractsChallenge.covariance_decay
+    module: SweepTracts.Solution
+    status: formalized
+  - source: thm:limit
+    lean: SweepTractsChallenge.root_threshold
+    module: SweepTracts.Solution
+    status: formalized
+  - source: thm:limit
+    lean: SweepTractsChallenge.root_reach
+    module: SweepTracts.Solution
+    status: formalized
+  - source: lem:counts
+    lean: SweepTractsChallenge.offspring_mean
+    module: SweepTracts.Solution
+    status: formalized
+  - source: lem:counts
+    lean: SweepTractsChallenge.offspring_inverse
+    module: SweepTracts.Solution
+    status: formalized
+  - source: lem:counts
+    lean: SweepTractsChallenge.fitness_moment
+    module: SweepTracts.Solution
+    status: formalized
+  - source: lem:counts
+    lean: SweepTractsChallenge.zero_bound
+    module: SweepTracts.Solution
+    status: formalized
+  - source: lem:counts
+    lean: SweepTractsChallenge.odds_growth
+    module: SweepTracts.Solution
+    status: formalized
+  - source: lem:counts
+    lean: SweepTractsChallenge.drift_comparison
+    module: SweepTracts.Solution
+    status: formalized
+  - source: lem:counts
+    lean: SweepTractsChallenge.extinction
+    module: SweepTracts.Solution
+    status: formalized
+  - source: lem:counts
+    lean: SweepTractsChallenge.merit_increase
+    module: SweepTracts.Solution
+    status: formalized
+  - source: thm:selection
+    lean: SweepTractsChallenge.absorption_bound
+    module: SweepTracts.Solution
+    status: formalized
+  - source: thm:selection
+    lean: SweepTractsChallenge.fixation
+    module: SweepTracts.Solution
+    status: formalized
+  - source: thm:selection
+    lean: SweepTractsChallenge.logarithmic_window
+    module: SweepTracts.Solution
+    status: formalized
+  - source: thm:selection
+    lean: SweepTractsChallenge.choose_cutoff
+    module: SweepTracts.Solution
+    status: formalized
+  - source: lem:blocks
+    lean: SweepTractsChallenge.block_loss
+    module: SweepTracts.Solution
+    status: formalized
+  - source: lem:blocks
+    lean: SweepTractsChallenge.total_loss
+    module: SweepTracts.Solution
+    status: formalized
+  - source: lem:blocks
+    lean: SweepTractsChallenge.selected_flow
+    module: SweepTracts.Solution
+    status: formalized
+  - source: lem:blocks
+    lean: SweepTractsChallenge.sweep_upper
+    module: SweepTracts.Solution
+    status: formalized
+  - source: lem:growth
+    lean: SweepTractsChallenge.class_growth
+    module: SweepTracts.Solution
+    status: formalized
+  - source: lem:growth
+    lean: SweepTractsChallenge.path_fixation
+    module: SweepTracts.Solution
+    status: formalized
+  - source: lem:growth
+    lean: SweepTractsChallenge.descendant_bound
+    module: SweepTracts.Solution
+    status: formalized
+  - source: lem:growth
+    lean: SweepTractsChallenge.irregular_probability
+    module: SweepTracts.Solution
+    status: formalized
+  - source: thm:window
+    lean: SweepTractsChallenge.gain_upper
+    module: SweepTracts.Solution
+    status: formalized
+  - source: thm:window
+    lean: SweepTractsChallenge.block_parameters
+    module: SweepTracts.Solution
+    status: formalized
+  - source: thm:window
+    lean: SweepTractsChallenge.distance_bound
+    module: SweepTracts.Solution
+    status: formalized
+  - source: thm:window
+    lean: SweepTractsChallenge.logarithmic_upper
+    module: SweepTracts.Solution
+    status: formalized
+  - source: thm:window
+    lean: SweepTractsChallenge.conditional_failure
+    module: SweepTracts.Solution
+    status: formalized
+  - source: prop:small
+    lean: SweepTractsChallenge.small_lap
+    module: SweepTracts.Solution
+    status: formalized
+  - source: prop:small
+    lean: SweepTractsChallenge.small_evolution
+    module: SweepTracts.Solution
+    status: formalized
+  - source: prop:small
+    lean: SweepTractsChallenge.small_excess
+    module: SweepTracts.Solution
+    status: formalized
+  - source: prop:small
+    lean: SweepTractsChallenge.threshold_reversal
+    module: SweepTracts.Solution
+    status: formalized
+  - source: prop:small
+    lean: SweepTractsChallenge.binary_step
+    module: SweepTracts.Solution
+    status: formalized
+  - source: prop:small
+    lean: SweepTractsChallenge.projected_good
+    module: SweepTracts.Solution
+    status: formalized
+  - source: prop:small
+    lean: SweepTractsChallenge.pair_flip
+    module: SweepTracts.Solution
+    status: formalized
+  - source: prop:small
+    lean: SweepTractsChallenge.count_flips
+    module: SweepTracts.Solution
+    status: formalized
+  - source: prop:small
+    lean: SweepTractsChallenge.root_flips
+    module: SweepTracts.Solution
+    status: formalized
+  - source: thm:reversal
+    lean: SweepTractsChallenge.small_solution
+    module: SweepTracts.Solution
+    status: formalized
+  - source: thm:reversal
+    lean: SweepTractsChallenge.width_reversal
+    module: SweepTracts.Solution
+    status: formalized
+  - source: prop:overlay
+    lean: SweepTractsChallenge.concordance_profile
+    module: SweepTracts.Solution
+    status: formalized
+  - source: prop:overlay
+    lean: SweepTractsChallenge.overlay_covariance
+    module: SweepTracts.Solution
+    status: formalized
+  - source: prop:overlay
+    lean: SweepTractsChallenge.integrated_concordance_gain
+    module: SweepTracts.Solution
+    status: formalized
+  - source: thm:tract
+    lean: SweepTractsChallenge.overlay_reach
+    module: SweepTracts.Solution
+    status: formalized
+  - source: thm:tract
+    lean: SweepTractsChallenge.independent_reach
+    module: SweepTracts.Solution
+    status: formalized
+  - source: thm:tract
+    lean: SweepTractsChallenge.independent_transform
+    module: SweepTracts.Solution
+    status: formalized
+  - source: thm:tract
+    lean: SweepTractsChallenge.one_sided_mean_addition
+    module: SweepTracts.Solution
+    status: formalized
+  - source: thm:tract
+    lean: SweepTractsChallenge.exponential_mean
+    module: SweepTracts.Solution
+    status: formalized
+  - source: thm:tract
+    lean: SweepTractsChallenge.exponential_core_transform
+    module: SweepTracts.Solution
+    status: formalized
+  - source: thm:markov
+    lean: SweepTractsChallenge.markov_capture_transform
+    module: SweepTracts.Solution
+    status: formalized
+  - source: thm:markov
+    lean: SweepTractsChallenge.conditional_transform
+    module: SweepTracts.Solution
+    status: formalized
+  - source: thm:markov
+    lean: SweepTractsChallenge.markov_mean
+    module: SweepTracts.Solution
+    status: formalized
+  - source: thm:markov
+    lean: SweepTractsChallenge.concordant_conditional_gain
+    module: SweepTracts.Solution
+    status: formalized
+acknowledgements: Lean 4 and Mathlib
