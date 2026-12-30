@@ -17218,29 +17218,24 @@
    "text": "Use coalescent theory to estimate the gene-to-tree map and an underlying divergent population tree simultaneously, and incorporate coalescence and genetic linkage more realistically into concordance analysis.",
    "kind": "theoretical",
    "tag": "direction",
-   "state": "partial",
+   "state": "claimed",
    "at": "Discussion, Pros and Cons of the Dirichlet Process Prior, p. 423",
-   "answer": "*BEAST jointly estimates species and gene trees for unlinked loci. TRAILS decodes linked local genealogies on a supplied species topology. A draft gives a finite-state joint posterior with explicit linkage over a finite menu of dated species trees under a binary symmetric observation model. General scalable joint inference remains open.",
+   "answer": "*BEAST jointly estimates trees for unlinked loci. TRAILS decodes linked local genealogies on a supplied species topology. A finite ancestral process with recombination gives a linked joint posterior over ranked species trees, labelled gene assignments and split ages, using symmetric mutation and fixed locus boundaries. Independent exponential epoch priors admit exact linear solves. Genome-scale inference and breakpoint estimation require further methods.",
    "by": [
     {
-     "relation": "partial_answer",
-     "scope": "Estimates the species topology and rooted gene-to-tree assignment in one posterior for a finite menu of dated, fully specified ancestral population hypotheses, fixed nonrecombining loci with explicit recombination between loci, one sample per species, and binary symmetric observations without migration. Continuous species-tree parameters, breakpoint inference, and scalable genome-wide joint estimation remain outside the construction.",
+     "relation": "resolution",
+     "scope": "One contemporary sample per species, known nonrecombining loci with recombination between loci, no migration and symmetric finite-site observations. The prior can cover all ranked species trees and the ages can be fixed or have independent exponential increments. This gives a joint estimation strategy without a genome-scale runtime guarantee or a within-locus breakpoint estimator.",
      "publication": "draft",
      "check": "checked",
      "works": [
       {
        "title": "Joint inference for species trees and finite linked genealogies",
        "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/ane2007.7-linked-joint-posterior",
-       "shows": "A finite ancestral-material generator with recorded clades computes the exact joint likelihood and posterior of a dated species-tree hypothesis and rooted gene-to-tree map from linked binary symmetric observations. The method uses mutation-weighted matrix propagation, an absorbing root linear system, and finite Fourier inversion, with explicit uniformization truncation bounds. With a common coalescence rate across populations and a positive symmetric mutation rate, pair moments identify the rooted species topology.",
+       "shows": "A finite coalescent with recombination gives a joint posterior over ranked species histories and the labelled gene-to-tree map. Fixed split ages yield Poisson propagation. Independent exponential epoch priors yield linear systems for the likelihood and posterior age transforms. Summation over assignments gives unrooted maps and posterior gene concordance. A homogeneous clock submodel identifies dated trees from population pair moments.",
        "draft": true
       }
      ],
      "credits": [
-      {
-       "name": "OpenAI Codex",
-       "role": "by",
-       "type": "ai"
-      },
       {
        "name": "The-Anh Vu-Le",
        "role": "directed by",
@@ -17256,15 +17251,32 @@
          "name": "The-Anh Vu-Le",
          "role": "directed by",
          "type": "human"
-        },
-        {
-         "name": "OpenAI Codex",
-         "role": "by",
-         "type": "ai"
         }
        ],
        "stages": {
+        "statement": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-29",
+          "note": "Lean covers the finite chromosome and forest process, marked transitions, absorption, epoch and age operators, Walsh inversion, joint posterior, risk and error bounds and the clock submodel. Interpreting Poisson ticks as the continuous process and reading ranked histories and forests as trees are manuscript steps.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1559", "https://github.com/vltanh/phylogenetics-open-questions/blob/a429c05667e422891d71e67008f85f4b09c8f0ef/answers/packages/ane2007.7-linked-joint-posterior/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/a429c05667e422891d71e67008f85f4b09c8f0ef/answers/packages/ane2007.7-linked-joint-posterior/docs/FORMALIZATION.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/a429c05667e422891d71e67008f85f4b09c8f0ef/answers/packages/ane2007.7-linked-joint-posterior/lean/LinkedConcordance/StateDefs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/a429c05667e422891d71e67008f85f4b09c8f0ef/answers/packages/ane2007.7-linked-joint-posterior/lean/LinkedConcordance/ForestDefs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/a429c05667e422891d71e67008f85f4b09c8f0ef/answers/packages/ane2007.7-linked-joint-posterior/lean/LinkedConcordance/RateDefs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/a429c05667e422891d71e67008f85f4b09c8f0ef/answers/packages/ane2007.7-linked-joint-posterior/lean/LinkedConcordance/ModelDefs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/a429c05667e422891d71e67008f85f4b09c8f0ef/answers/packages/ane2007.7-linked-joint-posterior/lean/palomar/LinkedConcordance/Challenge.lean"],
+          "independent": false,
+          "earlier": false
+         }
+        ],
         "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-29",
+          "note": "A fresh build of the extracted archive with the pinned Lean toolchain and dependency revisions passed. The library and Solution pass collectAxioms with only propext, Classical.choice and Quot.sound permitted. Comparator accepted the local exports with Lean, NanoDa and verified con-ron. Only the separate Challenge contains placeholders. Archive SHA-256 42ccf383783a5707bfa034ae52cd0372b754f449cc7545f42cbdd13a3f0d42a5.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1559", "https://github.com/vltanh/phylogenetics-open-questions/blob/a429c05667e422891d71e67008f85f4b09c8f0ef/answers/packages/ane2007.7-linked-joint-posterior/lean/lean-toolchain", "https://github.com/vltanh/phylogenetics-open-questions/blob/a429c05667e422891d71e67008f85f4b09c8f0ef/answers/packages/ane2007.7-linked-joint-posterior/lean/lake-manifest.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/a429c05667e422891d71e67008f85f4b09c8f0ef/answers/packages/ane2007.7-linked-joint-posterior/lean/scripts/Audit.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/a429c05667e422891d71e67008f85f4b09c8f0ef/answers/packages/ane2007.7-linked-joint-posterior/lean/palomar/LinkedConcordance/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/a429c05667e422891d71e67008f85f4b09c8f0ef/answers/packages/ane2007.7-linked-joint-posterior/lean/palomar/LinkedConcordance/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/a429c05667e422891d71e67008f85f4b09c8f0ef/answers/packages/ane2007.7-linked-joint-posterior/checks/comparator.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/a429c05667e422891d71e67008f85f4b09c8f0ef/answers/packages/ane2007.7-linked-joint-posterior/palomar-source.zip.sha256"],
+          "independent": true,
+          "earlier": false
+         },
          {
           "outcome": "failed",
           "by": "Lean CI",
@@ -17273,6 +17285,18 @@
           "note": "The declaration `root_system_unique` in palomar/LinkedConcordance/Solution.lean at line 10 uses `sorry` according to Lean. The admission introduces `sorryAx`, which is outside the permitted axioms.",
           "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1559", "https://github.com/vltanh/phylogenetics-open-questions/blob/1151851c0ca585aa89b3b8e35663aed92dadd631/answers/packages/ane2007.7-linked-joint-posterior/lean/palomar/LinkedConcordance/Solution.lean#L10", "https://github.com/vltanh/phylogenetics-open-questions/blob/1151851c0ca585aa89b3b8e35663aed92dadd631/answers/packages/ane2007.7-linked-joint-posterior/lean/palomar/LinkedConcordance/Solution.lean#L15", "https://github.com/vltanh/phylogenetics-open-questions/blob/1151851c0ca585aa89b3b8e35663aed92dadd631/answers/packages/ane2007.7-linked-joint-posterior/lean/palomar/LinkedConcordance/Solution.lean#L27"],
           "independent": true,
+          "earlier": true
+         }
+        ],
+        "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-29",
+          "note": "Transition closure yields the marked kernel and the finite absorption argument supplies its root payoff. Character losses propagate through each epoch. Integrating over age increments gives the resolvent and the tilted moments. Orthogonality recovers the observed likelihood, after which normalization gives the estimates. The clock argument concerns marginal moments for a fixed dated tree.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1559", "https://github.com/vltanh/phylogenetics-open-questions/blob/a429c05667e422891d71e67008f85f4b09c8f0ef/answers/packages/ane2007.7-linked-joint-posterior/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/a429c05667e422891d71e67008f85f4b09c8f0ef/answers/packages/ane2007.7-linked-joint-posterior/docs/FORMALIZATION.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/a429c05667e422891d71e67008f85f4b09c8f0ef/answers/packages/ane2007.7-linked-joint-posterior/lean/LinkedConcordance/Process.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/a429c05667e422891d71e67008f85f4b09c8f0ef/answers/packages/ane2007.7-linked-joint-posterior/lean/LinkedConcordance/Absorption.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/a429c05667e422891d71e67008f85f4b09c8f0ef/answers/packages/ane2007.7-linked-joint-posterior/lean/LinkedConcordance/Integration.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/a429c05667e422891d71e67008f85f4b09c8f0ef/answers/packages/ane2007.7-linked-joint-posterior/lean/LinkedConcordance/Resolvent.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/a429c05667e422891d71e67008f85f4b09c8f0ef/answers/packages/ane2007.7-linked-joint-posterior/lean/LinkedConcordance/Walsh.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/a429c05667e422891d71e67008f85f4b09c8f0ef/answers/packages/ane2007.7-linked-joint-posterior/lean/LinkedConcordance/Likelihood.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/a429c05667e422891d71e67008f85f4b09c8f0ef/answers/packages/ane2007.7-linked-joint-posterior/lean/LinkedConcordance/Estimation.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/a429c05667e422891d71e67008f85f4b09c8f0ef/answers/packages/ane2007.7-linked-joint-posterior/lean/LinkedConcordance/Clock.lean"],
+          "independent": false,
           "earlier": false
          }
         ]
@@ -17285,11 +17309,21 @@
         "outcome": "passed",
         "by": "OpenAI Codex",
         "type": "ai",
+        "date": "2026-12-29",
+        "note": "Each legal split or merger preserves the locus partitions and records. A path of positive root merger rates from each active state suffices for absorption even with intervening recombinations. Walsh inversion gives the likelihood from the even masks. The age transform divides by untilted evidence. The rational trio calculation checks the marginal moments and the joint moment using an independent first-event recursion.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1559", "https://github.com/vltanh/phylogenetics-open-questions/blob/a429c05667e422891d71e67008f85f4b09c8f0ef/answers/packages/ane2007.7-linked-joint-posterior/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/a429c05667e422891d71e67008f85f4b09c8f0ef/answers/packages/ane2007.7-linked-joint-posterior/checks/VERIFICATION.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/a429c05667e422891d71e67008f85f4b09c8f0ef/answers/packages/ane2007.7-linked-joint-posterior/checks/verify.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/a429c05667e422891d71e67008f85f4b09c8f0ef/answers/packages/ane2007.7-linked-joint-posterior/checks/exact.py"],
+        "independent": false,
+        "earlier": false
+       },
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
         "date": "2026-12-12",
         "note": "In an even Fourier mask, a branch contributes a mutation factor precisely when its selected descendant count is odd. Odd root parity averages to zero. Weighting the material generator by these rates and inverting the finite transform gives the joint topology and map terms. A common coalescence rate makes pair moments strictly decreasing in divergence time.",
         "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1559", "https://doi.org/10.1093/molbev/msl170", "https://github.com/vltanh/phylogenetics-open-questions/blob/80016110af9259867e7f4b877ece34b5aaa4b734/answers/packages/ane2007.7-linked-joint-posterior/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/80016110af9259867e7f4b877ece34b5aaa4b734/answers/packages/ane2007.7-linked-joint-posterior/lean/LinkedConcordance/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/80016110af9259867e7f4b877ece34b5aaa4b734/answers/packages/ane2007.7-linked-joint-posterior/lean/palomar/LinkedConcordance/Solution.lean"],
-        "independent": false,
-        "earlier": false
+        "independent": true,
+        "earlier": true
        }
       ],
       "fit": [
@@ -17297,11 +17331,21 @@
         "outcome": "passed",
         "by": "OpenAI Codex",
         "type": "ai",
+        "date": "2026-12-29",
+        "note": "The posterior varies the population topology while retaining dependence among the labelled gene assignments. Projecting rooted assignments and averaging gene fractions gives the requested concordance interpretation. Known boundaries and a finite rate model delimit the estimation strategy in the source discussion.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1559", "https://pages.stat.wisc.edu/~larget/Papers/Ane-etal-MBE-2007.pdf#page=12", "https://github.com/vltanh/phylogenetics-open-questions/blob/a429c05667e422891d71e67008f85f4b09c8f0ef/answers/packages/ane2007.7-linked-joint-posterior/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/a429c05667e422891d71e67008f85f4b09c8f0ef/answers/packages/ane2007.7-linked-joint-posterior/docs/FORMALIZATION.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/a429c05667e422891d71e67008f85f4b09c8f0ef/answers/packages/ane2007.7-linked-joint-posterior/docs/SOURCES.md"],
+        "independent": false,
+        "earlier": false
+       },
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
         "date": "2026-12-12",
         "note": "A finite menu of fully specified dated hypotheses is compared jointly with linked gene topologies. The model uses binary symmetric observations, explicit linkage between loci, one sample per species and no migration.",
         "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1559", "https://doi.org/10.1093/molbev/msl170", "https://github.com/vltanh/phylogenetics-open-questions/blob/80016110af9259867e7f4b877ece34b5aaa4b734/answers/packages/ane2007.7-linked-joint-posterior/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/80016110af9259867e7f4b877ece34b5aaa4b734/answers/packages/ane2007.7-linked-joint-posterior/lean/LinkedConcordance/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/80016110af9259867e7f4b877ece34b5aaa4b734/answers/packages/ane2007.7-linked-joint-posterior/lean/palomar/LinkedConcordance/Solution.lean"],
-        "independent": false,
-        "earlier": false
+        "independent": true,
+        "earlier": true
        }
       ]
      }
@@ -17333,6 +17377,16 @@
         "outcome": "passed",
         "by": "OpenAI Codex",
         "type": "ai",
+        "date": "2026-12-29",
+        "note": "The conditional gene likelihood in *BEAST factors across unlinked loci given a species history. TRAILS connects local genealogies using a recombination model for a specified species topology and outgroup.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1559", "https://github.com/vltanh/phylogenetics-open-questions/blob/a429c05667e422891d71e67008f85f4b09c8f0ef/answers/literature--ane2007.7-coalescent-linkage-workflows.json", "https://doi.org/10.1093/molbev/msp274", "https://doi.org/10.1371/journal.pgen.1010836"],
+        "independent": false,
+        "earlier": false
+       },
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
         "date": "2026-12-12",
         "note": "The *BEAST posterior factors by locus conditional on the sampled species tree and population parameters. TRAILS instead uses recombination-dependent transitions between local genealogy and discretized time states on a supplied species backbone. Shared species parameters alone would not create these transitions.",
         "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1559", "https://doi.org/10.1093/molbev/msl170", "https://doi.org/10.1093/molbev/msp274", "https://doi.org/10.1371/journal.pgen.1010836"],
@@ -17341,6 +17395,16 @@
        }
       ],
       "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-29",
+        "note": "Both workflows address aspects of concordance. A linked fit that also varies the species topology needs a joint model beyond either stated workflow.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1559", "https://pages.stat.wisc.edu/~larget/Papers/Ane-etal-MBE-2007.pdf#page=12", "https://github.com/vltanh/phylogenetics-open-questions/blob/a429c05667e422891d71e67008f85f4b09c8f0ef/answers/literature--ane2007.7-coalescent-linkage-workflows.json", "https://doi.org/10.1093/molbev/msp274", "https://doi.org/10.1371/journal.pgen.1010836"],
+        "independent": false,
+        "earlier": false
+       },
        {
         "outcome": "passed",
         "by": "OpenAI Codex",
