@@ -1,8 +1,9 @@
 version: v0.4
 project:
-  name: Inconsistency of the ASTRAL-Pro per-locus objective under DLCoal
-  description: Exact anchor-LCA class counts and strict expectation reversal for a
-    positive-rate resolved example.
+  name: Inconsistency of ASTRAL-Pro with correct rooting and tagging
+  description: With common population size, two unchosen sisters can bias the per-locus score toward
+    a false grouping. Ranked genealogies, proposal laws and independent samples give a counterexample,
+    a recovery criterion and a transition between the two regimes.
   authors:
   - The-Anh Vu-Le
   license: Apache-2.0
@@ -13,18 +14,16 @@ classification:
   - math.ST
   - q-bio.PE
   msc2020:
-  - 60J28
   - 92D15
+  - 60J80
+  - 62F12
+  - 05C05
 sources:
-- title: Inconsistency of the ASTRAL-Pro per-locus objective under DLCoal
-  authors:
-  - The-Anh Vu-Le
+- title: Inconsistency of ASTRAL-Pro with correct rooting and tagging
   type: original-proof
-  location: docs/paper.pdf
   relationship: other
-  note: The manuscript and exact checks are bundled.
-- title: On the correctness of gene tree tagging under a unified model of gene duplication,
-    loss, and coalescence
+  location: Formal Phylogenetics, docs/paper.pdf
+- title: On correctness of gene tree tagging under a unified model of gene duplication, loss, and coalescence
   authors:
   - Rachel A. Parsons
   - Yunzhuo Liu
@@ -32,9 +31,10 @@ sources:
   - Alexey Markin
   - Erin K. Molloy
   type: preprint
-  location: Version 2, Conjecture 1, pp. 9–10
+  location: Version 2, Definition 1 and Conjecture 1, pp. 9–10
   relationship: background
   author_endorsement: not-contacted
+  id: doi:10.64898/2026.01.20.700722
 - title: 'ASTRAL-Pro: Quartet-Based Species-Tree Inference despite Paralogy'
   authors:
   - Chao Zhang
@@ -42,41 +42,108 @@ sources:
   - Erin K. Molloy
   - Siavash Mirarab
   type: article
-  location: Definitions 2–6, Fig. 7 and Lemma 2
+  location: Definitions 1–6, Proposition 1 and Lemma 2, with corrigendum doi:10.1093/molbev/msab232
+  relationship: background
+  author_endorsement: not-contacted
+  id: doi:10.1093/molbev/msaa139
+- title: Unified modeling of gene duplication, loss, and coalescence using a locus tree
+  authors:
+  - Matthew D. Rasmussen
+  - Manolis Kellis
+  type: article
+  id: doi:10.1101/gr.123901.111
+  location: Methods, p. 763
   relationship: background
   author_endorsement: not-contacted
 status:
-  scope: Exact six-lineage class counts by kernel reduction, the class advantage,
-    analytic reference lower bound, positive-rate gap from coupling inequalities and
-    eventual preference under convergence.
+  scope: Ranked ancestral trees, copy selection, anchor classes, conditioned daughters, proposal times
+    and marked histories, the leading score limits and the wrong optimum, quadratic recovery, and the
+    unique crossing with its limiting probabilities at equality. The optimization results use projected
+    laws of quartet scores.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
 automation:
   methods:
   - method: agent
+    models:
+    - GPT-6
+    framework: OpenAI Codex
+    tool_setup: formalize-math-paper 4.8.3, Lean, Mathlib, exact enumeration in Python and independent
+      proof checks
+    cost:
+      wall_time: not individually tracked
+      spend_usd: not tracked
+  spend_usd: not tracked
+  notes: The manuscript byline is Formal Phylogenetics. See docs/CREDITS.md.
 fidelity:
-  divergences: The DLCoal couplings, interpretation of the anchor classes and statistical
-    convergence are proved in the manuscript. The expectation gap uses the explicit
-    coupling estimates as hypotheses.
+  divergences: A maximal family of compatible splits represents an unrooted tree. Symmetric scores count
+    a fixed number of orderings per quartet. The challenge uses conditional score laws. The library derives
+    versions for tagged trees under event laws and gives joint examples for the projected laws. The continuous-time
+    DLCoal construction and its identification with the inputs, including reuse of histories on extending
+    the root branches, are arguments in the paper. The leading terms are limits. The implementation check
+    is external.
 review:
-  status: verified
-  notes: Lean, NanoDa and verified Con-Ron check the registered declarations.
+  status: agent-reviewed
+  notes: Statement review and exact enumeration are separate from kernel replay. No human verification
+    is claimed.
 alignment:
   namespace: LocusQuartetsChallenge
   statements:
-  - lean: LocusQuartetsChallenge.six_lineage_class_totals
+  - source: Ranked root counts with two unchosen sisters
+    lean: LocusQuartetsChallenge.root_calculation
     module: LocusQuartets.Solution
-    status: verified
-  - lean: LocusQuartetsChallenge.group_advantage
+    status: proved
+  - source: Probability normalization of the projected experiment
+    lean: LocusQuartetsChallenge.normalization
     module: LocusQuartets.Solution
-    status: verified
-  - lean: LocusQuartetsChallenge.reference_class_lower
+    status: proved
+  - source: Second-order transversal limit
+    lean: LocusQuartetsChallenge.transversal
     module: LocusQuartets.Solution
-    status: verified
-  - lean: LocusQuartetsChallenge.positive_loss_class_gap
+    status: proved
+  - source: First-order limit on quartets containing a cherry
+    lean: LocusQuartetsChallenge.sisters
     module: LocusQuartets.Solution
-    status: verified
-  - lean: LocusQuartetsChallenge.eventual_discordant_preference
+    status: proved
+  - source: Wrong population optimum and eventual empirical optimum under the observation laws
+    lean: LocusQuartetsChallenge.wrong_optimum
     module: LocusQuartets.Solution
-    status: verified
+    status: proved
+  - source: Joint realization of the counterexample score laws
+    lean: LocusQuartetsChallenge.simultaneous
+    module: LocusQuartets.Solution
+    status: proved
+  - source: Sign of the mother contribution after a single duplication
+    lean: LocusQuartetsChallenge.single_birth
+    module: LocusQuartets.Solution
+    status: proved
+  - source: Sign under the silent one-proposal experiment
+    lean: LocusQuartetsChallenge.one_proposal
+    module: LocusQuartets.Solution
+    status: proved
+  - source: Quadratic error bound for the true quartet margin
+    lean: LocusQuartetsChallenge.quadratic_bound
+    module: LocusQuartets.Solution
+    status: proved
+  - source: Sufficient margin for population and sample recovery
+    lean: LocusQuartetsChallenge.recovery
+    module: LocusQuartets.Solution
+    status: proved
+  - source: Unique crossing and optimal trees including the limiting probabilities at equality
+    lean: LocusQuartetsChallenge.transition
+    module: LocusQuartets.Solution
+    status: proved
+  - source: Joint examples for the conditional count laws across central lengths
+    lean: LocusQuartetsChallenge.trial_witness
+    module: LocusQuartets.Solution
+    status: proved
+  - source: Strict ordering of the positive threshold constants
+    lean: LocusQuartetsChallenge.thresholds
+    module: LocusQuartets.Solution
+    status: proved
+  - source: Ordering and leading asymptotics of the critical lengths
+    lean: LocusQuartetsChallenge.ordered
+    module: LocusQuartets.Solution
+    status: proved
+related_formalizations: []

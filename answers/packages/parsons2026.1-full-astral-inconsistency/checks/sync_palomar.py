@@ -1,22 +1,24 @@
-"""Generate Challenge and Solution from the proved local locus quartet statements."""
+"""Check agreement between the independent problem and the proved signatures."""
 
-import re
+import json
 from pathlib import Path
+import re
+import subprocess
+import sys
 
-lean = Path(__file__).resolve().parents[1] / "lean"
-theory = "LocusQuartets"
-challenge_namespace = "LocusQuartetsChallenge"
-main = (lean / theory / "Main.lean").read_text()
-body = main.split(f"namespace {theory}\n", 1)[1].rsplit(f"end {theory}", 1)[0]
-signatures = re.findall(r"(?ms)^theorem .*? := by\n", body)
-imports = f"module\n\npublic import {theory}.Defs\n"
-options = "set_option autoImplicit false\n\npublic noncomputable section\n\n"
-namespace = f"namespace {challenge_namespace}\n\nopen {theory}\n"
-ending = f"\nend {challenge_namespace}\n"
-challenge = (
-    imports + "\n" + options + namespace + "open Filter\n\n"
-    + "\n".join(signature + "  sorry\n" for signature in signatures) + ending
-)
-solution = imports + f"import all {theory}.Defs\n\n" + options + namespace + body + ending
-for filename, content in (("Challenge.lean", challenge), ("Solution.lean", solution)):
-    (lean / "palomar" / theory / filename).write_text(content)
+project = Path(__file__).resolve().parents[1] / "lean"
+subprocess.run([sys.executable, "-B", project / "scripts/sync_challenge_defs.py", "--check"],
+               check=True)
+folder = project / "palomar/LocusQuartets"
+namespace = "LocusQuartetsChallenge"
+start = "namespace " + namespace + "\n"
+challenge = (folder / "Challenge.lean").read_text().split(start, 1)[1]
+solution = (folder / "Solution.lean").read_text().split(start, 1)[1]
+config = json.loads((folder / "comparator.json").read_text())
+expected = [namespace + "." + name for name in re.findall(r"^theorem (\w+)", solution, re.M)]
+if not expected or config["theorem_names"] != expected:
+    raise SystemExit("Comparator targets differ from the solution theorems")
+statements, count = re.subn(r" := by\n  exact [^\n]+", " := by\n  sorry", solution)
+if count != len(expected) or challenge != statements:
+    raise SystemExit("Challenge and solution signatures differ")
+print("Challenge signatures and Comparator targets match the solution")
