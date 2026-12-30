@@ -24138,29 +24138,24 @@
    "text": "Understand the properties of unrooted gene trees with branch lengths under the coalescent, for which no density analogous to the rooted-gene-tree density of Rannala and Yang (2003) is available.",
    "kind": "theoretical",
    "tag": "problem",
-   "state": "partial",
+   "state": "claimed",
    "at": "Introduction, p. 574",
-   "answer": "A draft on GitHub gives the unrooted metric genealogy density on lower-dimensional charts when mutation rates are known and shared within each population.",
+   "answer": "For the coalescent with known positive deterministic population rates, the unrooted branch-length law has an explicit density on event-time charts of dimension $n-1$. With $n\\ge3$ sampled lineages the law is singular in the full edge coordinates. On a finite dated network, the formula sums contributions from every legal inheritance history at the observed metric.",
    "by": [
     {
-     "relation": "partial_answer",
-     "scope": "This specifies the reference measure and an explicit density for known lineage-shared rates. Lineage-specific stochastic rates and estimated edge lengths are outside the model.",
+     "relation": "resolution",
+     "scope": "An explicit density relative to normalized Hausdorff measure on the feasible metric strata answers the branch-length question for the usual clock coalescent and population-specific deterministic rates. The history sum includes finite dated networks with overlapping images. Rates are shared by lineages in a population interval. Estimated lengths and stochastic lineage-specific rates require other observation models.",
      "publication": "draft",
-     "check": "independently_checked",
+     "check": "checked",
      "works": [
       {
        "title": "A reference measure for unrooted coalescent branch lengths",
        "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/degnan2013.1-unrooted-metric-density",
-       "shows": "The draft derives a density on lower-dimensional charts for unrooted metric gene trees under a fixed species tree and deterministic population-specific mutation rates shared by lineages. For $n\\ge3$ sampled lineages the law is singular in the $2n-3$ full edge coordinates. For rooted gene subtrees $L,R$, the root-suppression Jacobian has factor $2\\sqrt{D(L)D(R)}$, computable by a tree recursion with linearly many arithmetic operations.",
+       "shows": "For a rooted binary genealogy with root subtrees $L,R$, the unrooted edge matrix has Gram determinant $4D(L)D(R)$, where the integer messages are computed by a traversal. Divide the rooted coalescent density by $2\\sqrt{D(L)D(R)}$ and the product of mutation rates at mergers to obtain the density on the calibrated metric chart. The law is singular in the ambient edge coordinates for $n\\ge3$. With fixed positive rates on a finite dated species network, the density adds the inheritance-weighted contributions of all legal histories containing the observed metric.",
        "draft": true
       }
      ],
      "credits": [
-      {
-       "name": "OpenAI ChatGPT",
-       "role": "by",
-       "type": "ai"
-      },
       {
        "name": "The-Anh Vu-Le",
        "role": "directed by",
@@ -24173,11 +24168,6 @@
        "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/degnan2013.1-unrooted-metric-density/lean",
        "credits": [
         {
-         "name": "OpenAI ChatGPT",
-         "role": "by",
-         "type": "ai"
-        },
-        {
          "name": "The-Anh Vu-Le",
          "role": "directed by",
          "type": "human"
@@ -24189,14 +24179,34 @@
           "outcome": "passed",
           "by": "OpenAI Codex",
           "type": "ai",
+          "date": "2026-12-29",
+          "note": "Lean verifies the coordinate inverses, energy decomposition, actual rectangular edge matrix and its Gram determinant, rate scaling, edge offsets, and addition of chart densities on possibly overlapping images. Identifying each chart reference with Hausdorff measure uses the area formula. The rooted coalescent law, route interpretation, legal cell enumeration and implementation are external.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/63", "https://github.com/vltanh/phylogenetics-open-questions/blob/55e320db1cbaeb2bcd82e6612b846252614a5000/answers/packages/degnan2013.1-unrooted-metric-density/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/55e320db1cbaeb2bcd82e6612b846252614a5000/answers/packages/degnan2013.1-unrooted-metric-density/docs/FORMALIZATION.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/55e320db1cbaeb2bcd82e6612b846252614a5000/answers/packages/degnan2013.1-unrooted-metric-density/lean/palomar/UnrootedDensity/Challenge.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/55e320db1cbaeb2bcd82e6612b846252614a5000/answers/packages/degnan2013.1-unrooted-metric-density/lean/UnrootedDensity/Defs.lean"],
+          "independent": false,
+          "earlier": false
+         },
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
           "date": "2026-12-13",
           "note": "The rate on a population segment is deterministic and shared by its lineages. The formal density identity is relative to the chart pushforward of a scaled measure. The area formula identifies the geometric reference measure in the paper.",
           "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/63", "https://github.com/vltanh/phylogenetics-open-questions/blob/ecc452b1e0ed054c577de68b2cc81efc300bfeff/answers/packages/degnan2013.1-unrooted-metric-density/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/ecc452b1e0ed054c577de68b2cc81efc300bfeff/answers/packages/degnan2013.1-unrooted-metric-density/checks/verify.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/ecc452b1e0ed054c577de68b2cc81efc300bfeff/answers/packages/degnan2013.1-unrooted-metric-density/lean/palomar/UnrootedDensity/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/ecc452b1e0ed054c577de68b2cc81efc300bfeff/answers/packages/degnan2013.1-unrooted-metric-density/lean/palomar/UnrootedDensity/Challenge.lean"],
           "independent": true,
-          "earlier": false
+          "earlier": true
          }
         ],
         "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-29",
+          "note": "The source and an extracted copy of the archive passed a build with the pinned toolchain and Mathlib. The project axiom audit allows propext, Classical.choice and Quot.sound. Lean, NanoDa and verified Con-Ron accepted the exported solution. Only the challenge contract permits proof placeholders. Archive SHA-256 588620e70bff83ef74244bea61ab652208668a322fe3423458421870e493b0b0.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/63", "https://github.com/vltanh/phylogenetics-open-questions/blob/55e320db1cbaeb2bcd82e6612b846252614a5000/answers/packages/degnan2013.1-unrooted-metric-density/lean/lean-toolchain", "https://github.com/vltanh/phylogenetics-open-questions/blob/55e320db1cbaeb2bcd82e6612b846252614a5000/answers/packages/degnan2013.1-unrooted-metric-density/lean/lake-manifest.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/55e320db1cbaeb2bcd82e6612b846252614a5000/answers/packages/degnan2013.1-unrooted-metric-density/lean/scripts/Audit.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/55e320db1cbaeb2bcd82e6612b846252614a5000/answers/packages/degnan2013.1-unrooted-metric-density/lean/palomar/UnrootedDensity/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/55e320db1cbaeb2bcd82e6612b846252614a5000/answers/packages/degnan2013.1-unrooted-metric-density/lean/palomar/UnrootedDensity/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/55e320db1cbaeb2bcd82e6612b846252614a5000/answers/packages/degnan2013.1-unrooted-metric-density/checks/comparator.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/55e320db1cbaeb2bcd82e6612b846252614a5000/answers/packages/degnan2013.1-unrooted-metric-density/submission/degnan2013.1-unrooted-metric-density-palomar.zip.sha256"],
+          "independent": true,
+          "earlier": false
+         },
          {
           "outcome": "passed",
           "by": "Lean CI",
@@ -24205,7 +24215,7 @@
           "note": "Lake built the pinned project. A separate Lean audit checked that the registered targets exist and the library and Solution use only propext, Classical.choice and Quot.sound. Local Comparator accepted the Solution against the Challenge with Lean, NanoDa and verified Con-Ron.",
           "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/63", "https://github.com/vltanh/phylogenetics-open-questions/blob/ecc452b1e0ed054c577de68b2cc81efc300bfeff/answers/packages/degnan2013.1-unrooted-metric-density/lean/lake-manifest.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/ecc452b1e0ed054c577de68b2cc81efc300bfeff/answers/packages/degnan2013.1-unrooted-metric-density/lean/palomar/UnrootedDensity/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/ecc452b1e0ed054c577de68b2cc81efc300bfeff/answers/packages/degnan2013.1-unrooted-metric-density/lean/palomar/UnrootedDensity/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/ecc452b1e0ed054c577de68b2cc81efc300bfeff/answers/packages/degnan2013.1-unrooted-metric-density/lean/palomar/UnrootedDensity/Challenge.lean"],
           "independent": true,
-          "earlier": false
+          "earlier": true
          },
          {
           "outcome": "passed",
@@ -24215,10 +24225,20 @@
           "note": "The pinned build and standard-axiom audit passed for 350 declarations including 30 Solution targets. The finite checks also passed.",
           "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/tree/bb413d6c72ced1ab2072b0d7509ec8b09708bc94/answers/packages/degnan2013.1-unrooted-metric-density/lean"],
           "independent": true,
-          "earlier": false
+          "earlier": true
          }
         ],
         "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-29",
+          "note": "The matrix proof identifies each squared edge contribution, factors the stem and free residuals by block triangular matrices and uses polarization and determinant multiplicativity. Rate scaling uses the product of the event coordinates. The transfer proof cancels the pullback weight. Adding restricted densities gives the overlap formula without any disjointness assumption. The dependency audit reproduces the manuscript references.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/63", "https://github.com/vltanh/phylogenetics-open-questions/blob/55e320db1cbaeb2bcd82e6612b846252614a5000/answers/packages/degnan2013.1-unrooted-metric-density/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/55e320db1cbaeb2bcd82e6612b846252614a5000/answers/packages/degnan2013.1-unrooted-metric-density/docs/FORMALIZATION.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/55e320db1cbaeb2bcd82e6612b846252614a5000/answers/packages/degnan2013.1-unrooted-metric-density/lean/palomar/UnrootedDensity/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/55e320db1cbaeb2bcd82e6612b846252614a5000/answers/packages/degnan2013.1-unrooted-metric-density/lean/UnrootedDensity/Geometry.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/55e320db1cbaeb2bcd82e6612b846252614a5000/answers/packages/degnan2013.1-unrooted-metric-density/lean/UnrootedDensity/Gram.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/55e320db1cbaeb2bcd82e6612b846252614a5000/answers/packages/degnan2013.1-unrooted-metric-density/lean/UnrootedDensity/Measure.lean"],
+          "independent": false,
+          "earlier": false
+         },
          {
           "outcome": "passed",
           "by": "OpenAI Codex",
@@ -24227,7 +24247,7 @@
           "note": "The decoder inverts the rate chart. The pivot recursion gives squared suppression factor 4D(L)D(R), and column scaling accounts for the rates. Positivity makes the reciprocal factor valid in the measure identity. The dimension gap explains singularity in full edge coordinates.",
           "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/63", "https://github.com/vltanh/phylogenetics-open-questions/blob/ecc452b1e0ed054c577de68b2cc81efc300bfeff/answers/packages/degnan2013.1-unrooted-metric-density/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/ecc452b1e0ed054c577de68b2cc81efc300bfeff/answers/packages/degnan2013.1-unrooted-metric-density/checks/verify.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/ecc452b1e0ed054c577de68b2cc81efc300bfeff/answers/packages/degnan2013.1-unrooted-metric-density/lean/palomar/UnrootedDensity/Solution.lean"],
           "independent": true,
-          "earlier": false
+          "earlier": true
          }
         ]
        }
@@ -24239,14 +24259,34 @@
         "outcome": "passed",
         "by": "OpenAI Codex",
         "type": "ai",
+        "date": "2026-12-29",
+        "note": "The suppressed edge has a coefficient of two at the root. The two free subtrees and the top shear therefore give determinant four times the product of the free pivot products. Positive column rates give the event-rate factor. Fixed route crossing times contribute additive constants that can be propagated down the gene tree. Chart restrictions of a single area measure permit overlap. Exact Gram computations and a hybrid trio check the scaling, distinct hazards and incompatible routes.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/63", "https://github.com/vltanh/phylogenetics-open-questions/blob/55e320db1cbaeb2bcd82e6612b846252614a5000/answers/packages/degnan2013.1-unrooted-metric-density/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/55e320db1cbaeb2bcd82e6612b846252614a5000/answers/packages/degnan2013.1-unrooted-metric-density/docs/FORMALIZATION.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/55e320db1cbaeb2bcd82e6612b846252614a5000/answers/packages/degnan2013.1-unrooted-metric-density/checks/density.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/55e320db1cbaeb2bcd82e6612b846252614a5000/answers/packages/degnan2013.1-unrooted-metric-density/checks/histories.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/55e320db1cbaeb2bcd82e6612b846252614a5000/answers/packages/degnan2013.1-unrooted-metric-density/checks/network_test.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/55e320db1cbaeb2bcd82e6612b846252614a5000/answers/packages/degnan2013.1-unrooted-metric-density/checks/verify.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/55e320db1cbaeb2bcd82e6612b846252614a5000/answers/packages/degnan2013.1-unrooted-metric-density/checks/results.json"],
+        "independent": false,
+        "earlier": false
+       },
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
         "date": "2026-12-02",
         "note": "Checked the explicit root suppression inverse, deterministic rate potentials, pivot, column scaling and pushforward measure. The manuscript supplies the general shear determinant and area formula.",
         "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/tree/20dc9f335d90106b7f3d4d51264406722a9388ca/answers/packages/degnan2013.1-unrooted-metric-density", "https://github.com/vltanh/phylogenetics-open-questions/pull/63"],
         "independent": true,
-        "earlier": false
+        "earlier": true
        }
       ],
       "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-29",
+        "note": "The source asks for the analogue of a rooted coalescent density for unrooted trees with lengths. The decoder, support dimension and Jacobian give this law conditional on the ordinary coalescent parameters, including a strict molecular clock. The intrinsic measure matters because Lebesgue density on all unrooted edge lengths generally fails to exist.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/63", "https://github.com/vltanh/phylogenetics-open-questions/blob/55e320db1cbaeb2bcd82e6612b846252614a5000/answers/packages/degnan2013.1-unrooted-metric-density/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/55e320db1cbaeb2bcd82e6612b846252614a5000/answers/packages/degnan2013.1-unrooted-metric-density/docs/FORMALIZATION.md", "https://doi.org/10.1093/sysbio/syt023", "https://doi.org/10.1093/genetics/164.4.1645", "https://doi.org/10.1007/s00285-022-01731-5", "https://doi.org/10.1073/pnas.1407950111"],
+        "independent": false,
+        "earlier": false
+       },
        {
         "outcome": "passed",
         "by": "OpenAI Codex",
@@ -24255,7 +24295,7 @@
         "note": "Compared the cited result with the source question. This specifies the reference measure and an explicit density for known lineage-shared rates. Lineage-specific stochastic rates and estimated edge lengths are outside the model.",
         "evidence": ["https://doi.org/10.1093/sysbio/syt023", "https://github.com/vltanh/phylogenetics-open-questions/blob/c0a109a045457aa8134a58791a50c036f98f881b/answers/packages/degnan2013.1-unrooted-metric-density/docs/paper.tex"],
         "independent": true,
-        "earlier": false
+        "earlier": true
        },
        {
         "outcome": "passed",
@@ -24265,7 +24305,7 @@
         "note": "This specifies the reference measure and an explicit density for known lineage-shared rates. Lineage-specific stochastic rates and estimated edge lengths are outside the model.",
         "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/tree/20dc9f335d90106b7f3d4d51264406722a9388ca/answers/packages/degnan2013.1-unrooted-metric-density", "https://github.com/vltanh/phylogenetics-open-questions/pull/63"],
         "independent": true,
-        "earlier": false
+        "earlier": true
        }
       ]
      }
