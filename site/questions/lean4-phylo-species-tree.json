@@ -7618,34 +7618,24 @@
    "text": "Can efficient algorithms be developed for parametric species tree inference under the deep coalescence model, as has been done for the gene duplication cost?",
    "kind": "theoretical",
    "tag": "problem",
-   "state": "partial",
+   "state": "claimed",
    "at": "Section 5 (Conclusion), p. 1690",
-   "answer": "The draft gives a quadratic kernel in the total score budget $k$ for complete binary single-copy genes. For induced-subtree scoring it gives a fixed-parameter algorithm in $k$ and the number of taxa missing from a best-covered gene. The MINRTI reduction still applies to arbitrary incomplete profiles.",
+   "answer": "In Zhang’s induced-subtree model, arbitrary copy numbers admit a fixed-parameter algorithm in the total score budget and the number of taxa missing from a best-covered gene. A single complete gene suffices for fixed-parameter tractability in the score alone. Complete single-copy profiles admit a quadratic kernel. Unrestricted incomplete profiles inherit W[2]-hardness from minimum rooted triplets inconsistency.",
    "by": [
     {
-     "relation": "partial_answer",
-     "scope": "The positive results require rooted binary genes with no repeated taxon per tree. The coverage parameter permits an incomplete profile with a nearly complete gene. General incomplete profiles inherit the published MINRTI hardness under induced-subtree scoring.",
+     "relation": "resolution",
+     "scope": "For Zhang’s rooted binary trees and induced-subtree score, the total extra-lineage budget gives a fixed-parameter algorithm when one gene covers every species, even with repeated copies. A joint score and coverage bound permits incomplete anchors. Unrestricted missing taxa inherit W[2]-hardness from MINRTI. The strict-consensus kernel requires complete single-copy inputs.",
      "publication": "draft",
      "check": "checked",
      "works": [
       {
        "title": "Minimum deep coalescence with complete genes and incomplete taxon coverage",
        "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/zhang2011.3-mdc-kernel",
-       "shows": "For complete singly labelled rooted binary genes, minimum deep coalescence with score budget $k$ has a kernel with at most $3k$ taxa and $k$ genes. For induced-subtree scoring on incomplete genes, let $d_h$ be the number of missing taxa in the $h$th largest gene. Exact decision, witness recovery and counting optima on feasible instances take $O(2^{2d_h+6\\lfloor k/h\\rfloor}\\operatorname{poly}(L))$ time for input length $L$.",
+       "shows": "For rooted binary gene trees with arbitrary copy numbers, let $r$ be the total extra-lineage budget $k$ minus the unavoidable terminal cost. A negative $r$ is infeasible. If the $h$th best-covered gene misses $d_h$ species, exact induced-subtree decision and, on feasible instances, witness recovery and counting optimal topologies take $O(2^{2d_h+6\\lfloor r/h\\rfloor}\\operatorname{poly}(L))$ time. Complete single-copy profiles admit a kernel with at most $3k$ taxa and $k$ genes. Unrestricted incomplete inputs inherit W[2]-hardness in $k$.",
        "draft": true
       }
      ],
      "credits": [
-      {
-       "name": "OpenAI ChatGPT",
-       "role": "by",
-       "type": "ai"
-      },
-      {
-       "name": "OpenAI Codex",
-       "role": "by",
-       "type": "ai"
-      },
       {
        "name": "The-Anh Vu-Le",
        "role": "directed by",
@@ -7658,16 +7648,6 @@
        "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/zhang2011.3-mdc-kernel/lean",
        "credits": [
         {
-         "name": "OpenAI ChatGPT",
-         "role": "by",
-         "type": "ai"
-        },
-        {
-         "name": "OpenAI Codex",
-         "role": "by",
-         "type": "ai"
-        },
-        {
          "name": "The-Anh Vu-Le",
          "role": "directed by",
          "type": "human"
@@ -7679,14 +7659,34 @@
           "outcome": "passed",
           "by": "OpenAI Codex",
           "type": "ai",
+          "date": "2026-12-29",
+          "note": "Lean proves the complete single-copy budget and graft inequalities, factor optimization, Bellman certificates and exponential sum bound. For arbitrary copy numbers it proves a simultaneous representative bound, the terminal offset, the mixed-subclade bound for all projections using one anchor, and the costs of induced leaves and joins. The Pareto and hardness results are published inputs. Assembly of the consensus, enumeration, runtime and Python correctness lie outside the formal proof.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/358", "https://github.com/vltanh/phylogenetics-open-questions/blob/7be9ce24ca71cc20061f218017272e89155b8bd6/answers/packages/zhang2011.3-mdc-kernel/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/7be9ce24ca71cc20061f218017272e89155b8bd6/answers/packages/zhang2011.3-mdc-kernel/docs/FORMALIZATION.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/7be9ce24ca71cc20061f218017272e89155b8bd6/answers/packages/zhang2011.3-mdc-kernel/lean/palomar/MdcKernel/Challenge.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/7be9ce24ca71cc20061f218017272e89155b8bd6/answers/packages/zhang2011.3-mdc-kernel/lean/MdcKernel/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/7be9ce24ca71cc20061f218017272e89155b8bd6/answers/packages/zhang2011.3-mdc-kernel/lean/MdcKernel/Bellman.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/7be9ce24ca71cc20061f218017272e89155b8bd6/answers/packages/zhang2011.3-mdc-kernel/lean/MdcKernel/Main.lean"],
+          "independent": false,
+          "earlier": false
+         },
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
           "date": "2026-12-13",
           "note": "Lean covers complete-input budget and graft inequalities, Bellman certificates, tree restriction, the mixed-clade bound, averaging and the exact induced-score join. Candidate enumeration, its complexity, the published consensus decomposition and program correctness use manuscript arguments or external results.",
           "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/358", "https://github.com/vltanh/phylogenetics-open-questions/blob/c291be62aeeb2e63b04b745dadabd5087811d6e7/answers/packages/zhang2011.3-mdc-kernel/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/c291be62aeeb2e63b04b745dadabd5087811d6e7/answers/packages/zhang2011.3-mdc-kernel/checks/verify.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/c291be62aeeb2e63b04b745dadabd5087811d6e7/answers/packages/zhang2011.3-mdc-kernel/checks/mdc_kernel.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/c291be62aeeb2e63b04b745dadabd5087811d6e7/answers/packages/zhang2011.3-mdc-kernel/checks/results.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/c291be62aeeb2e63b04b745dadabd5087811d6e7/answers/packages/zhang2011.3-mdc-kernel/lean/MdcKernel/Bellman.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/c291be62aeeb2e63b04b745dadabd5087811d6e7/answers/packages/zhang2011.3-mdc-kernel/lean/MdcKernel/Budget.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/c291be62aeeb2e63b04b745dadabd5087811d6e7/answers/packages/zhang2011.3-mdc-kernel/lean/MdcKernel/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/c291be62aeeb2e63b04b745dadabd5087811d6e7/answers/packages/zhang2011.3-mdc-kernel/lean/MdcKernel/Graft.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/c291be62aeeb2e63b04b745dadabd5087811d6e7/answers/packages/zhang2011.3-mdc-kernel/lean/MdcKernel/Main.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/c291be62aeeb2e63b04b745dadabd5087811d6e7/answers/packages/zhang2011.3-mdc-kernel/lean/MdcKernel/Shape.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/c291be62aeeb2e63b04b745dadabd5087811d6e7/answers/packages/zhang2011.3-mdc-kernel/lean/MdcKernel/Trees.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/c291be62aeeb2e63b04b745dadabd5087811d6e7/answers/packages/zhang2011.3-mdc-kernel/lean/palomar/MdcKernel/Challenge.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/c291be62aeeb2e63b04b745dadabd5087811d6e7/answers/packages/zhang2011.3-mdc-kernel/lean/palomar/MdcKernel/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/c291be62aeeb2e63b04b745dadabd5087811d6e7/answers/packages/zhang2011.3-mdc-kernel/lean/palomar/MdcKernel/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/c291be62aeeb2e63b04b745dadabd5087811d6e7/answers/packages/zhang2011.3-mdc-kernel/lean/scripts/Audit.lean"],
-          "independent": false,
-          "earlier": false
+          "independent": true,
+          "earlier": true
          }
         ],
         "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-29",
+          "note": "The source and an extracted copy of the archive passed a build with the pinned toolchain and Mathlib. The project axiom audit allows propext, Classical.choice and Quot.sound. Lean, NanoDa and verified Con-Ron accepted the exported solution. Only the challenge contract permits proof placeholders. Archive SHA-256 f0cb0d05bb8159757be69366b3ab81be4cb1723eb2a09678a1bbdc21e4dcf497.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/358", "https://github.com/vltanh/phylogenetics-open-questions/blob/7be9ce24ca71cc20061f218017272e89155b8bd6/answers/packages/zhang2011.3-mdc-kernel/lean/lean-toolchain", "https://github.com/vltanh/phylogenetics-open-questions/blob/7be9ce24ca71cc20061f218017272e89155b8bd6/answers/packages/zhang2011.3-mdc-kernel/lean/lake-manifest.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/7be9ce24ca71cc20061f218017272e89155b8bd6/answers/packages/zhang2011.3-mdc-kernel/lean/scripts/Audit.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/7be9ce24ca71cc20061f218017272e89155b8bd6/answers/packages/zhang2011.3-mdc-kernel/lean/palomar/MdcKernel/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/7be9ce24ca71cc20061f218017272e89155b8bd6/answers/packages/zhang2011.3-mdc-kernel/lean/palomar/MdcKernel/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/7be9ce24ca71cc20061f218017272e89155b8bd6/answers/packages/zhang2011.3-mdc-kernel/checks/comparator.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/7be9ce24ca71cc20061f218017272e89155b8bd6/answers/packages/zhang2011.3-mdc-kernel/submission.zip.sha256"],
+          "independent": true,
+          "earlier": false
+         },
          {
           "outcome": "passed",
           "by": "Lean CI",
@@ -7695,7 +7695,7 @@
           "note": "The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness. Lean covers complete-input budget and graft inequalities, Bellman certificates, tree restriction, the mixed-clade bound, averaging and the exact induced-score join. Candidate enumeration, its complexity, the published consensus decomposition and program correctness use manuscript arguments or external results.",
           "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/358", "https://github.com/vltanh/phylogenetics-open-questions/blob/c291be62aeeb2e63b04b745dadabd5087811d6e7/answers/packages/zhang2011.3-mdc-kernel/checks/mdc_kernel.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/c291be62aeeb2e63b04b745dadabd5087811d6e7/answers/packages/zhang2011.3-mdc-kernel/checks/results.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/c291be62aeeb2e63b04b745dadabd5087811d6e7/answers/packages/zhang2011.3-mdc-kernel/lean/MdcKernel/Bellman.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/c291be62aeeb2e63b04b745dadabd5087811d6e7/answers/packages/zhang2011.3-mdc-kernel/lean/MdcKernel/Budget.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/c291be62aeeb2e63b04b745dadabd5087811d6e7/answers/packages/zhang2011.3-mdc-kernel/lean/MdcKernel/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/c291be62aeeb2e63b04b745dadabd5087811d6e7/answers/packages/zhang2011.3-mdc-kernel/lean/MdcKernel/Graft.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/c291be62aeeb2e63b04b745dadabd5087811d6e7/answers/packages/zhang2011.3-mdc-kernel/lean/MdcKernel/Main.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/c291be62aeeb2e63b04b745dadabd5087811d6e7/answers/packages/zhang2011.3-mdc-kernel/lean/MdcKernel/Shape.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/c291be62aeeb2e63b04b745dadabd5087811d6e7/answers/packages/zhang2011.3-mdc-kernel/lean/MdcKernel/Trees.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/c291be62aeeb2e63b04b745dadabd5087811d6e7/answers/packages/zhang2011.3-mdc-kernel/lean/palomar/MdcKernel/Challenge.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/c291be62aeeb2e63b04b745dadabd5087811d6e7/answers/packages/zhang2011.3-mdc-kernel/lean/palomar/MdcKernel/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/c291be62aeeb2e63b04b745dadabd5087811d6e7/answers/packages/zhang2011.3-mdc-kernel/lean/palomar/MdcKernel/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/c291be62aeeb2e63b04b745dadabd5087811d6e7/answers/packages/zhang2011.3-mdc-kernel/lean/scripts/Audit.lean"],
           "independent": true,
-          "earlier": false
+          "earlier": true
          },
          {
           "outcome": "failed",
@@ -7713,11 +7713,21 @@
           "outcome": "passed",
           "by": "OpenAI Codex",
           "type": "ai",
+          "date": "2026-12-29",
+          "note": "The clade partition gives the complete deficit and Bellman bounds. The power sum uses superadditivity on positive deficits. In the repeated-copy case structural induction selects representatives before the candidate is known. Comparing singleton and internal costs separately reserves the terminal charge. The profile theorem chooses an anchor after the tree but before its clades. The split rule suppresses unary projections. Source and archive have matching labelled dependencies.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/358", "https://github.com/vltanh/phylogenetics-open-questions/blob/7be9ce24ca71cc20061f218017272e89155b8bd6/answers/packages/zhang2011.3-mdc-kernel/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/7be9ce24ca71cc20061f218017272e89155b8bd6/answers/packages/zhang2011.3-mdc-kernel/docs/FORMALIZATION.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/7be9ce24ca71cc20061f218017272e89155b8bd6/answers/packages/zhang2011.3-mdc-kernel/lean/palomar/MdcKernel/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/7be9ce24ca71cc20061f218017272e89155b8bd6/answers/packages/zhang2011.3-mdc-kernel/lean/MdcKernel/Trees.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/7be9ce24ca71cc20061f218017272e89155b8bd6/answers/packages/zhang2011.3-mdc-kernel/lean/MdcKernel/Shape.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/7be9ce24ca71cc20061f218017272e89155b8bd6/answers/packages/zhang2011.3-mdc-kernel/lean/MdcKernel/Budget.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/7be9ce24ca71cc20061f218017272e89155b8bd6/answers/packages/zhang2011.3-mdc-kernel/lean/MdcKernel/Graft.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/7be9ce24ca71cc20061f218017272e89155b8bd6/answers/packages/zhang2011.3-mdc-kernel/lean/MdcKernel/Bellman.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/7be9ce24ca71cc20061f218017272e89155b8bd6/answers/packages/zhang2011.3-mdc-kernel/lean/MdcKernel/Main.lean"],
+          "independent": false,
+          "earlier": false
+         },
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
           "date": "2026-12-13",
           "note": "The proof of restriction_spec handles each suppressed child. The mixed_budget argument uses equal binary clade counts, and anchor_frontier applies it to the actual induced tree. The induced_join identity charges no extra term at a suppressed join. The complete profile kernel uses the published consensus theorem. Enumeration costs and Python execution are outside the kernel proof.",
           "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/358", "https://github.com/vltanh/phylogenetics-open-questions/blob/c291be62aeeb2e63b04b745dadabd5087811d6e7/answers/packages/zhang2011.3-mdc-kernel/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/c291be62aeeb2e63b04b745dadabd5087811d6e7/answers/packages/zhang2011.3-mdc-kernel/checks/verify.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/c291be62aeeb2e63b04b745dadabd5087811d6e7/answers/packages/zhang2011.3-mdc-kernel/checks/mdc_kernel.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/c291be62aeeb2e63b04b745dadabd5087811d6e7/answers/packages/zhang2011.3-mdc-kernel/checks/results.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/c291be62aeeb2e63b04b745dadabd5087811d6e7/answers/packages/zhang2011.3-mdc-kernel/lean/MdcKernel/Bellman.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/c291be62aeeb2e63b04b745dadabd5087811d6e7/answers/packages/zhang2011.3-mdc-kernel/lean/MdcKernel/Budget.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/c291be62aeeb2e63b04b745dadabd5087811d6e7/answers/packages/zhang2011.3-mdc-kernel/lean/MdcKernel/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/c291be62aeeb2e63b04b745dadabd5087811d6e7/answers/packages/zhang2011.3-mdc-kernel/lean/MdcKernel/Graft.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/c291be62aeeb2e63b04b745dadabd5087811d6e7/answers/packages/zhang2011.3-mdc-kernel/lean/MdcKernel/Main.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/c291be62aeeb2e63b04b745dadabd5087811d6e7/answers/packages/zhang2011.3-mdc-kernel/lean/MdcKernel/Shape.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/c291be62aeeb2e63b04b745dadabd5087811d6e7/answers/packages/zhang2011.3-mdc-kernel/lean/MdcKernel/Trees.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/c291be62aeeb2e63b04b745dadabd5087811d6e7/answers/packages/zhang2011.3-mdc-kernel/lean/palomar/MdcKernel/Challenge.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/c291be62aeeb2e63b04b745dadabd5087811d6e7/answers/packages/zhang2011.3-mdc-kernel/lean/palomar/MdcKernel/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/c291be62aeeb2e63b04b745dadabd5087811d6e7/answers/packages/zhang2011.3-mdc-kernel/lean/palomar/MdcKernel/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/c291be62aeeb2e63b04b745dadabd5087811d6e7/answers/packages/zhang2011.3-mdc-kernel/lean/scripts/Audit.lean"],
-          "independent": false,
-          "earlier": false
+          "independent": true,
+          "earlier": true
          }
         ]
        }
@@ -7729,11 +7739,21 @@
         "outcome": "passed",
         "by": "OpenAI Codex",
         "type": "ai",
+        "date": "2026-12-29",
+        "note": "Deleting extra copies cannot increase maximal included subtree counts. A valid representative pays zero on singleton clades, so all original terminal charges can be removed before averaging. One low-cost anchor bounds the mixed subclades for every projection. The DP charges only joins with both sides observed, uses all copies and counts each topology once. Direct restricted LCA path sums reproduce the scores and multiplicities. The single-copy kernel uses Pareto decomposition, incidence and the input scan.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/358", "https://github.com/vltanh/phylogenetics-open-questions/blob/7be9ce24ca71cc20061f218017272e89155b8bd6/answers/packages/zhang2011.3-mdc-kernel/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/7be9ce24ca71cc20061f218017272e89155b8bd6/answers/packages/zhang2011.3-mdc-kernel/docs/FORMALIZATION.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/7be9ce24ca71cc20061f218017272e89155b8bd6/answers/packages/zhang2011.3-mdc-kernel/checks/verify.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/7be9ce24ca71cc20061f218017272e89155b8bd6/answers/packages/zhang2011.3-mdc-kernel/checks/mdc_kernel.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/7be9ce24ca71cc20061f218017272e89155b8bd6/answers/packages/zhang2011.3-mdc-kernel/checks/results.json"],
+        "independent": false,
+        "earlier": false
+       },
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
         "date": "2026-12-13",
         "note": "Averaging over the largest genes gives a low-score restriction. The smallest enclosing clade of a nonempty projection has few mixed proper subclades, since each crosses the projection and is absent from the restricted species tree. A binary marking with j expansions has at most 4^j shapes and 2^(j+1) leaf assignments. Deduplication before split optimization and orienting splits by the least taxon count each tree once. Explicit restrictions and LCA costs agreed with the solver on exhaustive small and sampled profiles.",
         "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/358", "https://github.com/vltanh/phylogenetics-open-questions/blob/c291be62aeeb2e63b04b745dadabd5087811d6e7/answers/packages/zhang2011.3-mdc-kernel/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/c291be62aeeb2e63b04b745dadabd5087811d6e7/answers/packages/zhang2011.3-mdc-kernel/checks/verify.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/c291be62aeeb2e63b04b745dadabd5087811d6e7/answers/packages/zhang2011.3-mdc-kernel/checks/mdc_kernel.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/c291be62aeeb2e63b04b745dadabd5087811d6e7/answers/packages/zhang2011.3-mdc-kernel/checks/results.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/c291be62aeeb2e63b04b745dadabd5087811d6e7/answers/packages/zhang2011.3-mdc-kernel/lean/MdcKernel/Bellman.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/c291be62aeeb2e63b04b745dadabd5087811d6e7/answers/packages/zhang2011.3-mdc-kernel/lean/MdcKernel/Budget.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/c291be62aeeb2e63b04b745dadabd5087811d6e7/answers/packages/zhang2011.3-mdc-kernel/lean/MdcKernel/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/c291be62aeeb2e63b04b745dadabd5087811d6e7/answers/packages/zhang2011.3-mdc-kernel/lean/MdcKernel/Graft.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/c291be62aeeb2e63b04b745dadabd5087811d6e7/answers/packages/zhang2011.3-mdc-kernel/lean/MdcKernel/Main.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/c291be62aeeb2e63b04b745dadabd5087811d6e7/answers/packages/zhang2011.3-mdc-kernel/lean/MdcKernel/Shape.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/c291be62aeeb2e63b04b745dadabd5087811d6e7/answers/packages/zhang2011.3-mdc-kernel/lean/MdcKernel/Trees.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/c291be62aeeb2e63b04b745dadabd5087811d6e7/answers/packages/zhang2011.3-mdc-kernel/lean/palomar/MdcKernel/Challenge.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/c291be62aeeb2e63b04b745dadabd5087811d6e7/answers/packages/zhang2011.3-mdc-kernel/lean/palomar/MdcKernel/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/c291be62aeeb2e63b04b745dadabd5087811d6e7/answers/packages/zhang2011.3-mdc-kernel/lean/palomar/MdcKernel/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/c291be62aeeb2e63b04b745dadabd5087811d6e7/answers/packages/zhang2011.3-mdc-kernel/lean/scripts/Audit.lean"],
-        "independent": false,
-        "earlier": false
+        "independent": true,
+        "earlier": true
        },
        {
         "outcome": "passed",
@@ -7742,7 +7762,7 @@
         "date": "2026-12-12",
         "note": "The consensus deficiency q is the sum of dᵥ−2 over unresolved factors. Since dᵥ≥3, the sum of their arities is at most 3q. If more than k genes contribute to a solution of cost at most k, some gene has zero cost and identifies a candidate tree.",
         "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/358", "https://github.com/vltanh/phylogenetics-open-questions/blob/501d2c96a989233547dbb1775f99de0d4e930bcb/answers/packages/zhang2011.3-mdc-kernel/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/501d2c96a989233547dbb1775f99de0d4e930bcb/answers/packages/zhang2011.3-mdc-kernel/lean/MdcKernel/Budget.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/501d2c96a989233547dbb1775f99de0d4e930bcb/answers/packages/zhang2011.3-mdc-kernel/lean/MdcKernel/Shape.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/501d2c96a989233547dbb1775f99de0d4e930bcb/answers/packages/zhang2011.3-mdc-kernel/lean/MdcKernel/Graft.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/501d2c96a989233547dbb1775f99de0d4e930bcb/answers/packages/zhang2011.3-mdc-kernel/lean/MdcKernel/Bellman.lean"],
-        "independent": false,
+        "independent": true,
         "earlier": true
        }
       ],
@@ -7751,11 +7771,21 @@
         "outcome": "passed",
         "by": "OpenAI Codex",
         "type": "ai",
+        "date": "2026-12-29",
+        "note": "Zhang allows repeated labels and restricts a species tree to the labels of each gene before scoring. The representative search evaluates that exact objective. One complete gene yields fixed-parameter tractability in the total score alone. On arbitrary incomplete inputs a triplet has cost exactly its inconsistency indicator, which transfers the published W[2] barrier.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/358", "https://github.com/vltanh/phylogenetics-open-questions/blob/7be9ce24ca71cc20061f218017272e89155b8bd6/answers/packages/zhang2011.3-mdc-kernel/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/7be9ce24ca71cc20061f218017272e89155b8bd6/answers/packages/zhang2011.3-mdc-kernel/docs/FORMALIZATION.md", "https://arxiv.org/pdf/1003.1204", "https://doi.org/10.1016/j.dam.2010.03.004", "https://doi.org/10.1186/1471-2105-13-S10-S12"],
+        "independent": false,
+        "earlier": false
+       },
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
         "date": "2026-12-13",
         "note": "The positive results require rooted binary genes with no repeated taxon per tree. The coverage parameter permits an incomplete profile with a nearly complete gene. General incomplete profiles inherit the published MINRTI hardness under induced-subtree scoring.",
         "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/358", "https://github.com/vltanh/phylogenetics-open-questions/blob/c291be62aeeb2e63b04b745dadabd5087811d6e7/answers/packages/zhang2011.3-mdc-kernel/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/c291be62aeeb2e63b04b745dadabd5087811d6e7/answers/packages/zhang2011.3-mdc-kernel/checks/verify.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/c291be62aeeb2e63b04b745dadabd5087811d6e7/answers/packages/zhang2011.3-mdc-kernel/checks/mdc_kernel.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/c291be62aeeb2e63b04b745dadabd5087811d6e7/answers/packages/zhang2011.3-mdc-kernel/checks/results.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/c291be62aeeb2e63b04b745dadabd5087811d6e7/answers/packages/zhang2011.3-mdc-kernel/lean/MdcKernel/Bellman.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/c291be62aeeb2e63b04b745dadabd5087811d6e7/answers/packages/zhang2011.3-mdc-kernel/lean/MdcKernel/Budget.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/c291be62aeeb2e63b04b745dadabd5087811d6e7/answers/packages/zhang2011.3-mdc-kernel/lean/MdcKernel/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/c291be62aeeb2e63b04b745dadabd5087811d6e7/answers/packages/zhang2011.3-mdc-kernel/lean/MdcKernel/Graft.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/c291be62aeeb2e63b04b745dadabd5087811d6e7/answers/packages/zhang2011.3-mdc-kernel/lean/MdcKernel/Main.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/c291be62aeeb2e63b04b745dadabd5087811d6e7/answers/packages/zhang2011.3-mdc-kernel/lean/MdcKernel/Shape.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/c291be62aeeb2e63b04b745dadabd5087811d6e7/answers/packages/zhang2011.3-mdc-kernel/lean/MdcKernel/Trees.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/c291be62aeeb2e63b04b745dadabd5087811d6e7/answers/packages/zhang2011.3-mdc-kernel/lean/palomar/MdcKernel/Challenge.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/c291be62aeeb2e63b04b745dadabd5087811d6e7/answers/packages/zhang2011.3-mdc-kernel/lean/palomar/MdcKernel/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/c291be62aeeb2e63b04b745dadabd5087811d6e7/answers/packages/zhang2011.3-mdc-kernel/lean/palomar/MdcKernel/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/c291be62aeeb2e63b04b745dadabd5087811d6e7/answers/packages/zhang2011.3-mdc-kernel/lean/scripts/Audit.lean"],
-        "independent": false,
-        "earlier": false
+        "independent": true,
+        "earlier": true
        },
        {
         "outcome": "passed",
@@ -7764,7 +7794,7 @@
         "date": "2026-12-12",
         "note": "The kernel concerns complete singly labelled rooted binary instances. Missing taxa and multicopy genes need different arguments. The published consensus Pareto property is a premise of the reduction.",
         "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/358", "https://github.com/vltanh/phylogenetics-open-questions/blob/501d2c96a989233547dbb1775f99de0d4e930bcb/answers/packages/zhang2011.3-mdc-kernel/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/501d2c96a989233547dbb1775f99de0d4e930bcb/answers/packages/zhang2011.3-mdc-kernel/lean/MdcKernel/Budget.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/501d2c96a989233547dbb1775f99de0d4e930bcb/answers/packages/zhang2011.3-mdc-kernel/lean/MdcKernel/Shape.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/501d2c96a989233547dbb1775f99de0d4e930bcb/answers/packages/zhang2011.3-mdc-kernel/lean/MdcKernel/Graft.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/501d2c96a989233547dbb1775f99de0d4e930bcb/answers/packages/zhang2011.3-mdc-kernel/lean/MdcKernel/Bellman.lean"],
-        "independent": false,
+        "independent": true,
         "earlier": true
        },
        {
@@ -7774,7 +7804,7 @@
         "date": "2026-12-02",
         "note": "Compared the cited result with the source question. Strict consensus bounds the necessary refinements and the published Pareto theorem permits independent optimization within the resulting blocks. The positive bound covers complete single-copy genes. Arbitrarily incomplete inputs and repeated labels are outside this algorithm.",
         "evidence": ["https://doi.org/10.1109/tcbb.2011.83", "https://github.com/vltanh/phylogenetics-open-questions/blob/b29fda22c6f15eaa79761afdbe53195f92ff79af/answers/packages/zhang2011.3-mdc-kernel/docs/paper.tex", "https://doi.org/10.1109/TCBB.2011.83", "https://www.df.lth.se/~jj/Publications/MaxRTC6_DAM_2010.pdf", "https://link.springer.com/article/10.1186/1471-2105-13-S10-S12"],
-        "independent": false,
+        "independent": true,
         "earlier": true
        }
       ]
@@ -7795,7 +7825,29 @@
       }
      ],
      "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-29",
+        "note": "Corollary 4 gives W[2]-hardness in the number of inconsistent rooted triplets. Restricting to each triplet leaves one potentially discordant clade, which contributes exactly one on a conflict.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/358", "https://github.com/vltanh/phylogenetics-open-questions/blob/7be9ce24ca71cc20061f218017272e89155b8bd6/answers/literature--zhang2011.3--byrka-guillemot-jansson.json", "https://doi.org/10.1016/j.dam.2010.03.004", "https://arxiv.org/pdf/1003.1204"],
+        "independent": false,
+        "earlier": false
+       }
+      ],
       "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-29",
+        "note": "The identity reduction preserves the budget when missing labels suppress species branches. It does not impose a common full leaf set.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/358", "https://github.com/vltanh/phylogenetics-open-questions/blob/7be9ce24ca71cc20061f218017272e89155b8bd6/answers/literature--zhang2011.3--byrka-guillemot-jansson.json", "https://doi.org/10.1016/j.dam.2010.03.004", "https://arxiv.org/pdf/1003.1204"],
+        "independent": false,
+        "earlier": false
+       },
        {
         "outcome": "passed",
         "by": "OpenAI Codex",
@@ -7824,7 +7876,29 @@
       }
      ],
      "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-29",
+        "note": "The Pareto theorem concerns clusters in every optimum of the complete consensus problem. The decomposition theorem permits independent choice at the strict-consensus nodes. The path-sum normalization subtracts a topology-independent species edge count.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/358", "https://github.com/vltanh/phylogenetics-open-questions/blob/7be9ce24ca71cc20061f218017272e89155b8bd6/answers/literature--zhang2011.3--lin-burleigh-eulenstein.json", "https://doi.org/10.1186/1471-2105-13-S10-S12"],
+        "independent": false,
+        "earlier": false
+       }
+      ],
       "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-29",
+        "note": "Consensus decomposition localizes the complete single-copy optimization problem. The bounds in the score parameter require the additional clade deficit inequality.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/358", "https://github.com/vltanh/phylogenetics-open-questions/blob/7be9ce24ca71cc20061f218017272e89155b8bd6/answers/literature--zhang2011.3--lin-burleigh-eulenstein.json", "https://doi.org/10.1186/1471-2105-13-S10-S12"],
+        "independent": false,
+        "earlier": false
+       },
        {
         "outcome": "passed",
         "by": "OpenAI Codex",
