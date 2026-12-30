@@ -1,5 +1,7 @@
-# Attribution
+# Credits
 
-David Aldous posed Conjecture 2. Andy McKenzie established the canonical positive examples. Benjamin Hollering and Seth Sullivant defined bicombs and studied their restrictions. The earlier Formal Phylogenetics PR 534 proves the Markov branching classification. The project and its maintainers supplied the question catalogue and the research workflow.
+Formal Phylogenetics is the manuscript byline. The-Anh Vu-Le directed the research, selected the problem and set the publication requirements.
 
-OpenAI Codex, using GPT-6, developed the marked-order counterexample and bicomb classification, searched the literature and open and closed repository PRs, drafted the paper and Lean statements, implemented the finite checks and built the PDF. A second Codex agent independently checked the marked-order extension count and questioned the passage from pair elimination to the mixing-measure identity. The paper includes the joint-mass derivation, endpoint cases and analytic continuation. External human peer review and Lean checking are pending.
+David Aldous posed Conjecture 2 in *Probability distributions on cladograms*. His work on the Brownian continuum random tree supplies a sampling interpretation of the root weights. Andy McKenzie verified the group-elimination examples. Sha Zhu, James Degnan and Mike Steel give the labelled-complement formulation. Benjamin Hollering and Seth Sullivant studied multinomial models, the bicomb support criterion and extendibility. The splitting recursions appear in work by Daniel Ford and in work by Peter McCullagh, Jim Pitman and Matthias Winkel. The bibliography identifies the sources for each result.
+
+OpenAI Codex using GPT-6 carried out literature searches, mathematical development, writing, Lean formalization and computational checks. Separate automated reviews examined the source statement, mathematical arguments, finite calculations and correspondence with Lean. Lean, Nanoda and verified Con-Ron checked formal proofs. No human verification of the proofs is claimed.
