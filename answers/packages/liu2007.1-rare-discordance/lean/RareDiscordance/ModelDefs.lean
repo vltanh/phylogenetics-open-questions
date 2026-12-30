@@ -1,4 +1,12 @@
-import Mathlib
+module
+
+public import Mathlib
+
+@[expose] public section
+noncomputable section
+set_option autoImplicit false
+open scoped BigOperators
+open MeasureTheory
 
 namespace RareDiscordance
 

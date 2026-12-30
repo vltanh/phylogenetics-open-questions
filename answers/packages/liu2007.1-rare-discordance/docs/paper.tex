@@ -1,254 +1,624 @@
 \documentclass[11pt]{article}
-\usepackage[margin=.79in]{geometry}
-\usepackage{amsmath,amssymb,amsthm}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[margin=.93in]{geometry}
 \usepackage[hidelinks]{hyperref}
 \newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\eps}{\epsilon}
+\newcommand{\G}{\mathcal G}
+\newcommand{\A}{\mathcal A}
+\newcommand{\Be}{\operatorname{Beta}}
+\newcommand{\dd}{\mathbf d}
+\setlength{\emergencystretch}{1.4em}
 \title{A bounded-discordance extension of Bayesian species-tree inference}
-\author{OpenAI Codex \and research direction by The-Anh Vu-Le}
-\date{Draft, 3 December 2026}
+\author{Formal Phylogenetics}
+\date{}
 \begin{document}
 \maketitle
 
 \begin{abstract}
-Liu and Pearl ask how to protect Bayesian species-tree inference
-and assess model adequacy when rare transfer or duplication and
-loss add gene-tree discordance. We treat an affected locus as
-drawn from an unrestricted additional topology law. A finite
-hierarchical model integrates that law exactly by a count
-recursion and gives posterior probabilities for affected loci.
-A binomial tail certifies truncation to few events. The usual
-contamination-neighborhood overlap criterion gives an exact
-identifiability boundary and a nonasymptotic estimator for
-separated finite species law menus. For rooted three-species
-gene topologies with internal length at least $t_0$, the sharp
-cutoff for tolerable contamination is
-$(1-e^{-t_0})/(2-e^{-t_0})$.
+How much discordance beyond lineage sorting can a species-tree analysis
+tolerate? A latent indicator lets a locus follow a transfer or reciprocal-loss
+model, or an unknown distribution on gene trees. A positive polynomial
+for coalescent transitions gives an exact Bayesian algorithm with continuous
+priors on branch lengths in coalescent units. The calculation returns
+posterior tree weights and locus flags. A separate test checks the allowed
+frequency of affected loci. With one sample per species and a lower bound
+$t_0>0$ on internal lengths, the sharp uniform limit under arbitrary
+affected topology laws is $(1-e^{-t_0})/(2-e^{-t_0})$. This boundary holds
+on the full space of rooted gene trees for any number of taxa at least
+three. A local cherry exchange attains it. Below it, simultaneous triple
+comparisons have a finite-sample guarantee, including for calibrated
+noisy observations.
 \end{abstract}
 
-\section{The question and the model}
-Liu and Pearl \cite{liu}, Abstract and Discussion pp.~512--513,
-ask to extend their Bayesian species-tree model to discordance
-beyond lineage sorting, with diagnostics and recovery when
-those processes are rare. Their hierarchy relates a species
-tree to gene genealogies under the multispecies coalescent
-and the gene genealogies to sequence data.
+\section{A hierarchical model for rare events}
 
-Here the model class is a finite set $\mathcal S$ of candidate
-species hypotheses, including any desired finite menu of branch
-parameters. An underlying topology class $g$ belongs to a
-finite alphabet $\mathcal G$ of $m$ possible gene histories.
-A candidate $s$ supplies a clean distribution $P_s(g)$. The
-loci are conditionally independent. At each locus, a Bernoulli
-indicator of probability $\epsilon$ selects the affected
-regime, from which $g$ has law $H$ shared across loci.
-Unaffected loci have the coalescent law $P_s$.
-Conditional clean coalescence is a modeling assumption. The
-affected law may encompass multiple mechanisms with the same
-collapsed observable effect. We can include a constrained
-alphabet of finite genealogy states if the data likelihood
-requires information beyond topology.
+Liu and Pearl \cite{liu} propose accounting for gene transfer and gene
+duplication followed by loss in checks of model adequacy and in
+species-tree estimation. A discordant gene tree by itself does not
+establish either mechanism. Incomplete lineage sorting can produce
+the same tree, and even a transferred copy can have the topology of the
+species tree. The statistical targets here are the species tree, the
+posterior distribution of the affected loci and the smallest affected
+fraction compatible with a proposed clean law.
 
-Each locus has a likelihood table $\ell_i(g)\ge0$ on
-$\mathcal G$. For an observed exact topology it is an
-indicator. For uncertain data it is a conditional likelihood
-from the chosen finite model. Conditional on $s,\epsilon,H$,
-the data likelihood is
+Take one contemporaneous sample per species at each locus. Give the
+rooted binary species tree $S$ a discrete prior, possibly over all
+trees on the given finite label set. Given $S$, an internal population
+edge $e$ has length $t_e$ in coalescent units and survival $x_e=e^{-t_e}$.
+These lengths allow separate population scales. They do not specify
+absolute dates. A clean genealogy follows the multispecies coalescent
+(MSC). Each pair of lineages in a population merges at rate one. The
+ancestral population above the root lasts until coalescence. Write
+$P=P_{S,x}$ for the law on rooted gene topologies $g\in\G$.
+
+For each locus, draw a flag with probability $\eps$ of being affected,
+then a gene tree from $H$ if affected and from $P$ otherwise. Loci
+are conditionally independent given the parameters. With nonnegative
+conditional data likelihoods $\ell_i(g)$, the likelihood is
 \[
- L(s,\epsilon,H)=\prod_{i=1}^{n}
-  \left((1-\epsilon)\sum_g P_s(g)\ell_i(g)
-             +\epsilon\sum_g H(g)\ell_i(g)\right).
+  \prod_{i=1}^n
+  \left[(1-\eps)\sum_g P(g)\ell_i(g)+\eps\sum_g H(g)\ell_i(g)\right].
 \]
-The $m$-category distribution $H$ has a Dirichlet prior with
-positive shapes $\alpha_g$. A finite prior on $\epsilon$
-restricts it to any specified rare-event range, and a prior on
-$s$ supplies the species tree and branch probabilities. Point
-mass at $\epsilon=0$ includes the clean model. The
-finite likelihood tables and the model on affected loci are
-explicit parts of this extension.
+An exact indicator or a column of a stochastic observation matrix gives
+such a table. An alignment model can supply a table by integrating
+nuisance parameters conditional on topology. This requires a valid
+conditional observation law in both regimes. A gene-tree posterior
+already incorporating an informative topology prior is generally
+unsuitable as a likelihood. The finite calculation allows a larger
+finite history alphabet. The coalescent construction concerns topologies.
 
-\section{Exact Bayes and a certified small-count cutoff}
-For a vector $\mathbf d$ of affected-locus counts by gene
-history, write $z^{\mathbf d}=\prod_g z_g^{d_g}$ and
-$|\mathbf d|=\sum_g d_g$. Define coefficients $F_i(\mathbf d)$
-of the polynomial through locus $i$, with $z_g$ in place of
-$H(g)$. Set $F_0(\mathbf 0)=1$, with invalid indices zero, and
-write $C_i=(1-\epsilon)\sum_g P_s(g)\ell_i(g)$.
+\paragraph{Mechanism choices.}
+The following conditional models specify what a flag means.
+\begin{itemize}
+\item For recent replacement by donor $a$ in recipient $b$, take the
+limit of a copy at sampling. Remove $b$ from a clean genealogy, suppress
+the unary node, and replace $a$ by the cherry $(a,b)$.
+\item For an ancient duplication with reciprocal loss, fix a nontrivial
+split $A\mid A^c$ of surviving copies. Draw independent genealogies for
+the copies, restrict each to its retained block, and join their roots.
+This idealization assumes within-copy coalescence finishes before
+the copies join.
+\item If the process is poorly understood, put a Dirichlet prior on
+a shared unrestricted $H$. A small probability of entering this
+regime imposes no constraint on its topology.
+\end{itemize}
+The transfer and loss kernels can be mixed over donors, recipients or
+splits. These choices target species topology and adequacy without
+estimating a time course of duplication or transfer.
 
-\begin{theorem}\label{thm:collapse}
-The recursion
+\begin{proposition}[Mechanism weights]\label{prop:mechanism}
+Fix $P$ and laws $H_j$. For $w_j\ge0$ and
+$\eps=\sum_j w_j\le B\le1$, the law
 \[
- F_i(\mathbf d)=C_iF_{i-1}(\mathbf d)
-     +\epsilon\sum_g\ell_i(g)F_{i-1}(\mathbf d-\mathbf e_g)
+ R_w=(1-\eps)P+\sum_j w_j H_j
 \]
-gives the integrated likelihood as
-\[
- \sum_{\mathbf d}F_n(\mathbf d)
-        \frac{\prod_g(\alpha_g)_{d_g}}
-             {(\sum_g\alpha_g)_{|\mathbf d|}},
-\]
-where $(a)_j$ is the rising factorial. Grouping the terms by
-$|\mathbf d|$ gives the joint weight for the affected-locus
-count and the data. Omitting the clean term at locus $i$
-gives the numerator for the posterior probability that locus
-$i$ is affected. Averaging each expression over the finite
-prior menu and normalizing gives exact posterior quantities.
-\end{theorem}
-\begin{proof}
-At step $i$, multiplying by the clean term keeps the exponents
-fixed, and multiplying by $\epsilon\ell_i(g)z_g$ adds one
-unit to $d_g$. Thus the recursion expands the full likelihood
-with all terms nonnegative. The Dirichlet mixed moment is the
-displayed factorial ratio, so substitution and integration
-gives the claimed likelihood. The exponent sum counts affected
-loci. Deleting one clean term retains exactly the flag
-configurations in which the specified locus is affected.
-\end{proof}
-
-To keep only $|\mathbf d|\le b$ at every step, note that the
-count can only increase. This takes at most
-$O(nm\binom{m+b}{b})$ updates using two layers of count states.
-The cap controls tractability at a fixed alphabet size. The
-alphabet itself can be very large for many samples.
-
-\begin{proposition}\label{prop:tail}
-Let $\widehat L_b$ be the integrated likelihood retaining
-only $|\mathbf d|\le b$ and let $M_i=\max_g\ell_i(g)$.
-The error obeys
-\[
- 0\le L-\widehat L_b
- \le \left(\prod_i M_i\right)
-      \Pr\{\mathrm{Bin}(n,\epsilon)>b\}.
-\]
-The prior-weighted sums of these bounds give componentwise
-posterior evidence enclosures.
+is a probability vector. It has a single affected law
+$\sum_j w_jH_j/\eps$ when $\eps>0$. For $B>0$, the map from
+these weights to $R_w$ is injective precisely when the vectors
+$H_j-P$ are linearly independent.
 \end{proposition}
 \begin{proof}
-Conditional on each history and flag vector, its likelihood
-is bounded by $\prod_i M_i$. The prior flag count at fixed
-$\epsilon$ is binomial for all $H,s$. Integrate the excluded
-terms. All terms are nonnegative, so each candidate and
-normalizer can be bounded and the ratio enclosed whenever the
-lower bound on the normalizer is positive.
+The coefficients are nonnegative and sum to one. Pooling follows by
+division. Coincident laws retain only their total weight. More generally,
+subtracting laws gives $\sum_j(w_j-w'_j)(H_j-P)$, so independence
+suffices. Given a nonzero relation $d$, scale its positive and negative
+parts by $B/(1+\sum_j |d_j|)$. These distinct nonnegative weight vectors
+fit the budget and give the same law.
 \end{proof}
-The posterior fraction of affected loci responds to excess
-discordance at a given clean candidate. That fraction depends
-on the clean model, the likelihoods and the prior. Distinct
-affected mechanisms with weights $\epsilon_j$ and laws $H_j$
-reduce exactly to $\epsilon=\sum_j\epsilon_j$ and
-$H=\sum_j\epsilon_jH_j/\epsilon$ for $\epsilon>0$.
-Consequently this likelihood cannot separately identify
-weights by mechanism. The diagnostic reports extra
-discordance under the stated assumptions.
 
-\section{Diagnostic certificates and sharp topology limits}
-For an observed topology population law $R$ and fixed clean
-candidate $P$, define
-\[
- \epsilon_{\min}(P,R)=
- \max_{g:P(g)>0}\left\{1-\frac{R(g)}{P(g)}\right\}.
-\]
-The expression is nonnegative by normalization. The requirement
-$R=(1-\epsilon)P+\epsilon H$ is equivalent to the pointwise
-dominance $R\ge(1-\epsilon)P$. For $\epsilon>0$ the remaining
-mass divided by $\epsilon$ is an explicit law $H$. At $\epsilon=0$
-dominance entails $R=P$. Thus $\epsilon_{\min}$ is a sharp
-population diagnostic for the least affected proportion needed
-by this clean candidate. For $n$ directly observed gene
-topologies let $\widehat R$ be their empirical law. If
-\[
-  \delta=\sqrt{\log(m/\eta)/(2n)},\qquad
-   \widehat R(g)+\delta < (1-\epsilon)P(g)
-\]
-for any $g$, then reject this candidate at that allowed
-proportion. Hoeffding and a union bound give probability at
-most $\eta$ of excluding the true clean candidate when the
-mixture assumptions hold.
+The rank condition is conditional on the clean parameters and
+mechanism kernels. On a trio, copying $a$ to $b$ and copying $b$
+to $a$ both force the same cherry. With unrestricted $H$, a flag
+records a departure from the specified clean process.
 
-\begin{theorem}\label{thm:overlap}
-The $\epsilon$-contamination families around $P,Q$ intersect
-if and only if
-$\operatorname{TV}(P,Q)\le\epsilon/(1-\epsilon)$, for
-$0\le\epsilon<1$. For separated candidates put
-$\Delta=(1-\epsilon)\operatorname{TV}(P,Q)-\epsilon>0$.
-There is a test with each error probability at most
-$\exp(-n\Delta^2/2)$ on independent exact gene topology
-observations, uniformly over the affected law.
+\section{A positive polynomial for a population branch}
+
+Survival parameters are convenient in coalescent topology calculations
+\cite{ds,allman}. Here the coefficients can be kept nonnegative even
+when a population begins with many lineages. A state is a forest of
+partially assembled trees. Write $q(y,z)$ for the number of pair
+mergers taking $y$ to $z$ and $r(y)=\sum_z q(y,z)$. Define
+\[
+ (pQ)(z)=\sum_y p(y)q(y,z)-p(z)r(z).
+\]
+More generally $q$ may be any finite matrix of nonnegative integers
+such that $q(y,z)>0$ implies $r(z)<r(y)$. Let $p$ be a probability
+vector supported on $r\le L$ for an integer $L\ge0$. Put
+\[
+ p_0=p,\qquad p_{k+1}=p_k+\frac{p_k Q}{L-k}\quad (0\le k<L).
+\]
+With $i=L-k$ available slots, send $1/i$ to each eligible merger
+and keep the unused fraction. Rows with $r>i$ carry no mass.
+
+\begin{lemma}[Layers]\label{lem:layers}
+In the coalescent the rate decreases strictly at every merger.
+Each $p_k$ for $0\le k\le L$ is a law supported on $r\le L-k$.
+For $0\le x\le1$ define
+\[
+ b_k(x)=\binom Lk(1-x)^k x^{L-k},\qquad
+ K_xp=\sum_{k=0}^L b_k(x)p_k.
+\]
+This is a law, with $K_1p=p$ and $K_0p=p_L$.
+\end{lemma}
+\begin{proof}
+With $j+1$ lineages, the rate exceeds the rate at $j$ by $j$.
+Each active row redistributes mass with nonnegative entries and total
+one. A merger lowers the rate by at least one. An idle step has
+positive probability only if $r<i$. Either event leaves rate at most
+$i-1$, proving the support claim by induction. The Bernstein weights
+are nonnegative with sum one by the binomial theorem. Only the indicated
+layer survives at either endpoint.
+\end{proof}
+
+\begin{theorem}[Exact population transition]\label{thm:branch}
+The function $v(t)=K_{\exp(-t)}p$ solves $v'=vQ$ and $v(0)=p$.
+It is the unique continuous solution on $t\ge0$ with the given right
+derivatives.
 \end{theorem}
 \begin{proof}
-An observed law lies in the intersection exactly when it
-dominates $(1-\epsilon)\max(P,Q)$ coordinatewise. That
-lower envelope has total mass
-$(1-\epsilon)(1+\operatorname{TV}(P,Q))$. If its mass is
-at most one, distribute the unused mass arbitrarily to obtain
-a probability law. This proves the overlap criterion.
-Take the event $A=\{g:P(g)>Q(g)\}$. All mixtures around $P$
-have mass at least $(1-\epsilon)P(A)$ there; around $Q$ the
-mass is at most $(1-\epsilon)Q(A)+\epsilon$. Their gap is
-$\Delta$. Test the sample proportion at the midpoint and apply
-Hoeffding to the indicator of $A$. The bound is independent
-of how the affected mass is allocated.
-\end{proof}
-This is the finite form of the classical robust testing and
-identifiability condition \cite{chen}. In a finite menu with
-positive minimum pairwise gap, compare every pair and select a
-candidate that beats every other candidate when one exists.
-With $K$ candidates and minimum gap $\Delta_*$, the true
-candidate beats all others with probability at least
-$1-(K-1)e^{-n\Delta_*^2/2}$. The guarantee applies to this
-test, with the clean candidate included in the menu. The
-posterior procedure also reports uncertainty when likelihoods
-are weak or the scientific prior favors a different clean
-candidate.
-
-For three taxa with one lineage per species, the clean rooted
-triple law for topology $i$ at internal length $t$ in coalescent
-units has probability $1-2e^{-t}/3$ on $i$ and probability
-$e^{-t}/3$ on each alternative \cite{ds}. If $t\ge t_0$
-and two clean topologies differ, their TV distance is at least
-$1-e^{-t_0}$, by evaluating the difference on the first
-topology alone. Equality holds at $t=t_0$ for both.
-It follows that the sharp threshold for population
-identifiability uniformly over this class is
+Set $x=e^{-t}$ and $F_k=(L-k)b_k(x)$, with $F_{-1}=0$.
+Differentiation gives $b_k'=F_{k-1}-F_k$ because
+$k\binom Lk=(L-k+1)\binom L{k-1}$ for $k>0$.
+Lemma~\ref{lem:layers} gives the initial condition and implies
+$p_LQ=0$. Hence
 \[
-   \epsilon < \frac{1-e^{-t_0}}{2-e^{-t_0}} .
+ v'=\sum_{k=0}^{L-1} F_k(p_{k+1}-p_k)
+     =\sum_{k=0}^L b_k(x)p_kQ=vQ.
 \]
-At or above the threshold distinct clean topologies can
-produce the same exact population law. At $t_0=\log 2$
-and $\epsilon=1/3$ the clean laws
-$(2/3,1/6,1/6)$ and $(1/6,2/3,1/6)$ coincide after
-mixtures with point masses on the other candidate's topology.
-Both yield $(4/9,4/9,1/9)$. If $t_0$ can be arbitrarily
-small, some pair of distinct generators is indistinguishable
-at any positive allowed affected fraction.
+The vector field is linear in finite dimension and thus Lipschitz.
+The Gronwall bound for two solutions with equal initial values gives
+uniqueness.
+\end{proof}
 
-\section{Prior results and verification}
-DLCoal \cite{rk} and MLMSC \cite{mlmsc} give richer stochastic
-models of gene-family evolution. Wen and Nakhleh \cite{wen}
-jointly infer a reticulate species history and gene histories
-under a network coalescent. Posterior predictive diagnostics
-for a clean coalescent model are implemented in P2C2M
-\cite{p2c2m}, and Steel et al.\ \cite{steel} give consistency
-at low rates under a specified transfer model. The bounds here
-concern arbitrary affected topology laws at a bounded fraction.
-Precise event mechanisms and scalable continuous
-branch-time inference remain open in this experiment.
+At a speciation boundary, unite the incoming forests and multiply
+their probabilities. For $j$ incoming lineages take $L=\binom j2$ or
+a larger budget. Use the terminal layer at the ancestral root.
+Induction up the species tree gives each $P_{S,x}(g)$ as a sum of
+products of powers of $x_e$ and $1-x_e$ with nonnegative rational
+coefficients, since the daughter populations evolve independently.
+Restriction, recoding, independent-copy products and finite mixtures
+give the same form for the biological kernels in Section~1.
 
-Exact rational checks compare the recursion with literal assignment
-enumeration and sequential Dirichlet prediction on 72 instances,
-172 locus flags and 244 cutoff bounds. They test 200 intersections
-of candidate families. In a synthetic eleven-locus case with
-noisy topology likelihoods, the posterior tree probabilities
-are approximately $(.958414,.036465,.005121)$ and the
-posterior expected affected fraction is $.089787$.
+\begin{proposition}[Score evolution]\label{prop:scores}
+If a score $h$ on forests satisfies
+$\sum_z q(y,z)h(z)-r(y)h(y)=c h(y)$
+at every state, then $(K_{\exp(-t)}p)h=e^{ct}ph$. For $c=0$,
+$(K_0p)h=ph$ as well.
+\end{proposition}
+\begin{proof}
+Theorem~\ref{thm:branch} makes the derivative of $v(t)h$ equal
+to $c\,v(t)h$. Multiplying by $e^{-ct}$ gives a constant. For a
+harmonic score ($c=0$), each layer update leaves its mean unchanged,
+including the terminal layer of Lemma~\ref{lem:layers}.
+\end{proof}
 
-\begin{thebibliography}{9}
+Write $T_i(u)$ for the law on rooted resolutions of a triple with
+probability $1-2u/3$ on resolution $i$ and $u/3$ on each alternative.
+It mixes a point mass at $i$ with a uniform choice of weight $u$.
+
+\begin{proposition}[Triple projection]\label{prop:projection}
+Let $U$ indicate that a distinguished pair remains unresolved in a
+population branch, with $QU=-U$. If a forest $y$ at exit is decoded
+by $T_i(U(y))$, then at time $t\ge0$ the marginal resolution law is
+$T_i(e^{-t}pU)$.
+\end{proposition}
+\begin{proof}
+The exit vector is a law by Lemma~\ref{lem:layers}. Each coordinate
+of the decoding law is affine in $U$. Its mean follows from
+Proposition~\ref{prop:scores} with $c=-1$.
+\end{proof}
+
+Focus on the sister pair in an induced species triple. Once its
+lineages enter the same population, exactly one merger joins their
+carriers while they are distinct. Other mergers can change the
+carriers but preserve $U$. After joining, separation cannot recur.
+Thus $QU=-U$. The unresolved probability starts at one and is
+multiplied by $e^{-t_e}$ along every edge before the third carrier
+can join. At that boundary an unresolved triple has equally likely
+first resolutions. Indeed, the score for a particular resolution
+takes value $1/3$ while unresolved and its indicator afterwards.
+The three carrier-pair rates are equal, so this score is harmonic.
+Unrelated mergers and population boundaries preserve its value, and
+the root resolves every remaining triple. The clean law is thus
+$T_i(e^{-t})$ with $t$ the sum of internal lengths on the sister
+path, even in a larger tree \cite{consensus}.
+
+\section{Exact posterior calculation}
+
+Give each $x_e$ an independent beta prior. A lower bound $t_0$
+can be enforced by $x_e=e^{-t_0}X_e$ with $X_e$ beta. More
+generally a scaled coordinate $cX$, $0\le c\le1$, gives
+$1-cX=(1-c)+c(1-X)$, preserving nonnegative coefficients.
+Use a finite prior menu for $\eps$ (including zero if desired) or
+take $\eps=BY$ for an independent beta variable $Y$. Put Dirichlet
+priors on mechanism shares or on the unrestricted law $H$.
+The exact rational implementation uses positive integer shapes.
+
+\begin{lemma}[Mixed moments]\label{lem:moments}
+Write $(a)_u=\prod_{j=0}^{u-1}(a+j)$ and
+$|d|=\sum_j d_j$. For $X\sim\Be(a,b)$,
+\[
+ M_{a,b}(u,v)=\E[X^u(1-X)^v]=\frac{(a)_u(b)_v}{(a+b)_{u+v}}.
+\]
+Independent coordinates give the product of these moments. For
+Dirichlet shares of shapes $\alpha$ the mixed moment
+$D_\alpha(d)=\prod_j(\alpha_j)_{d_j}/(|\alpha|)_{|d|}$
+factors as
+\[
+ M_{\alpha_1,|\alpha'|}(d_1,|d'|)D_{\alpha'}(d'),
+\]
+where the prime omits the first entry and the remaining vector is
+nonempty. Increasing $d_j$ by one multiplies $D_\alpha(d)$ by
+$(\alpha_j+d_j)/(|\alpha|+|d|)$, and these fractions sum to one.
+\end{lemma}
+\begin{proof}
+Multiplication of the beta density by the monomial shifts its shapes
+by $u,v$ and multiplies the density by the ratio of beta constants.
+The gamma recurrence gives the stated formula. Product integration
+gives the independent case. Use the stick representation of Dirichlet
+shares, drawing the first share from $\Be(\alpha_1,|\alpha'|)$
+and allocating the remainder by independent residual shares of shapes
+$\alpha'$. The last share takes the full remainder. The mixed moment
+therefore factors as displayed. The factor $(|\alpha'|)_{|d'|}$
+cancels, giving the factorial formula inductively. The increment and
+sum identities follow by taking the ratio and summing its numerator.
+\end{proof}
+
+For a vector of beta coordinates $X$, let
+$m_d(X)=\prod_j X_j^{u_j}(1-X_j)^{v_j}$, with exponent pairs
+$d_j=(u_j,v_j)$. Use a common finite alphabet of latent alternatives
+$c$, with increments $a_c$ and coefficients $l_i(c)$ giving the
+locus likelihood $\sum_c l_i(c)m_{a_c}(X)$. An alternative specifies
+a regime, genealogy and term of its branch polynomial. Split sums
+such as $1-BY$ into separate alternatives. Absent alternatives have
+coefficient zero.
+
+\begin{theorem}[Continuous priors]\label{thm:integration}
+For a terminal function $F$, compute backwards from $V_{n+1}=F$ by
+\[
+ V_i(d)=\sum_c l_i(c)V_{i+1}(d+a_c).
+\]
+This sums the weights of assignments $z$ according to
+\[
+ V_1(d)=\sum_z\left(\prod_i l_i(z_i)\right)F\left(d+\sum_i a_{z_i}\right).
+\]
+With $F(d)=\E m_d(X)$ the result equals the integral of
+$m_d(X)\prod_i\sum_c l_i(c)m_{a_c}(X)$.
+\end{theorem}
+\begin{proof}
+Induction by the first choice expands the sum over assignments.
+Exponent addition multiplies monomials. At the terminal step their
+integrals are the finite products of Lemma~\ref{lem:moments}. The
+monomials are integrable and only finite sums and scalar products
+remain, so integration gives the stated recursion.
+\end{proof}
+
+The evidence uses $d=0$. Multiply each candidate's evidence by its
+prior mass and normalize across the menu. This returns a species-tree
+posterior, and the same operation on restricted sums gives joint or
+marginal probabilities. For a flag, delete all clean alternatives at
+the selected locus in the numerator. For posterior monomial moments,
+start with the desired exponent vector. Each assignment shifts the
+beta shapes by its accumulated exponents, so the continuous posterior
+is a finite mixture of product beta laws. Paths with equal exponent
+totals can be combined at every step.
+
+\paragraph{A smaller count calculation.}
+Fix $P,\eps$ and a shared Dirichlet $H$ on $m$ histories. Let
+$C_i=(1-\eps)\sum_g P(g)\ell_i(g)$ and let a path $z$ choose either
+the clean symbol with factor $C_i$ or an affected history $g$ with
+factor $\eps\ell_i(g)$. Write $w_z$ for the product of these factors,
+and $d(z)$ for the affected counts by history.
+
+\begin{theorem}[Count recursion]\label{thm:collapse}
+Set $F_0(d)=\ind_{\{d=0\}}$ and use zero at negative counts. Then
+\[
+ F_i(d)=C_iF_{i-1}(d)+\eps\sum_g \ell_i(g)F_{i-1}(d-e_g)
+\]
+sums the path weights at count $d$. The evidence through count cap
+$b$ is
+\[
+ Z_b=\sum_{|d|\le b}F_n(d)D_\alpha(d)
+     =\sum_{z:\,|d(z)|\le b} w_zD_\alpha(d(z)).
+\]
+At $b=n$ all assignments contribute. For $Z_n>0$, setting a clean
+factor to zero and dividing the resulting evidence by $Z_n$ gives
+that locus's flag probability. Their sum is the posterior mean count.
+\end{theorem}
+\begin{proof}
+Induct on the path length. A clean choice leaves the count unchanged
+and an affected choice adds the corresponding unit vector. This gives
+the coefficient identity in either traversal order. Multiply by the
+mixed moment and group by count. Each path has at most $n$ flags.
+Deleting the clean term retains precisely those paths carrying the flag.
+Summing their probabilities over loci counts each path once per flag.
+\end{proof}
+
+Because the total never decreases, one may cap it at every step.
+There are $\binom{m+b}{b}$ possible count states, giving
+$O(nm\binom{m+b}{b})$ scalar updates with indexed transitions.
+The alphabet itself can be large, and the continuous recursion can
+require many more exponent vectors.
+
+\begin{proposition}[Omitted likelihood]\label{prop:tail}
+The integrated prior on the count is binomial at fixed $\eps$. For
+$M_i\ge\max_g\ell_i(g)$,
+\[
+ 0\le Z_n-Z_b\le\left(\prod_i M_i\right)
+       \Pr\{\operatorname{Bin}(n,\eps)>b\}.
+\]
+\end{proposition}
+\begin{proof}
+With unit likelihoods, the predictive fractions in
+Lemma~\ref{lem:moments} give total affected extension weight $\eps$
+times the current path weight. The clean extension multiplies it by
+$1-\eps$. Pascal's recurrence starting at count zero gives the
+binomial mass, hence the prior tail. In the path expansion of
+Theorem~\ref{thm:collapse}, each clean average and each affected
+likelihood is bounded by $M_i$. Sum these nonnegative bounds over
+discarded paths.
+\end{proof}
+
+\section{Adequacy and distinguishability}
+
+For probability laws $P,R$, a fit at budget $e\in[0,1]$ means
+$R=(1-e)P+eH$ for some law $H$.
+
+\begin{proposition}[Minimum affected mass]\label{prop:minimum}
+A fit is equivalent to $R\ge(1-e)P$ coordinatewise. Hence the least
+feasible budget exists and equals
+$\max_{g:P(g)>0}(1-R(g)/P(g))$.
+\end{proposition}
+\begin{proof}
+For positive $e$, dividing the residual by $e$ gives a law exactly
+under dominance. At zero, dominance between probability vectors
+forces equality. The support is nonempty and finite. The maximum
+cannot be negative since that would put more than unit mass on the
+support. It is at most one. Solving each dominance inequality gives
+the minimum.
+\end{proof}
+
+In particular, any fit at a smaller budget is a fit at $e$.
+Let $\TV(P,Q)=\frac12\sum_g |P(g)-Q(g)|$.
+
+\begin{theorem}[Overlap and separation]\label{thm:overlap}
+The largest event difference $P(A)-Q(A)$ is $\TV(P,Q)$, attained
+on $A=\{P>Q\}$. A common fit at budget $e$ exists exactly when
+$(1-e)\TV(P,Q)\le e$. If $R,S$ fit $P,Q$ respectively, then
+\[
+ R(A)-S(A)\ \ge\ \Delta=(1-e)\TV(P,Q)-e.
+\]
+\end{theorem}
+\begin{proof}
+Positive differences sum to half the absolute sum by normalization.
+By Proposition~\ref{prop:minimum}, a common fit must dominate
+$(1-e)\max(P,Q)$, whose mass is $(1-e)(1+\TV(P,Q))$. This is
+sufficient whenever the mass is at most one, since the remaining
+mass may be placed anywhere. On the attaining event use
+$R(A)\ge(1-e)P(A)$ and $S(A)\le(1-e)Q(A)+e$.
+\end{proof}
+
+This is the finite contamination criterion from robust testing
+\cite{chen}. The event form gives a posterior error certificate as well.
+
+\begin{proposition}[Posterior certificates]\label{prop:posterior}
+For weights $0\le v\le w\le h$ with totals $V,W,H$ and $V>0$,
+$\pi=w/W$ is a law with $v_j/H\le\pi_j\le h_j/V$.
+If $W-V\le T$, then $\TV(\pi,v/V)\le T/(V+T)$.
+\end{proposition}
+\begin{proof}
+The coordinate bounds follow from the numerator and denominator
+orders. On the attaining event of Theorem~\ref{thm:overlap},
+the difference is at most $(W-V)/W$, since replacing the retained
+denominator by $W$ can only decrease the subtracted probability.
+The bound follows by monotonicity.
+\end{proof}
+
+For a capped calculation use prior-weighted retained evidence and
+sum the prior-weighted tail bounds for $T$. A small absolute error
+need not imply a small posterior error if the data are very unlikely.
+
+\begin{proposition}[Observation channels]\label{prop:channel}
+For stochastic rows $M_g$, $RM$ is a law. If
+$\sum_y M_g(y)f(y)=h(g)$, the observed mean of $f$ equals $Rh$.
+For $h=\ind_A$ this recovers event mass, hence the separating
+mean gap $\Delta$ for the positive side. An injective linear channel
+preserves the exact overlap criterion for the images of latent fits.
+\end{proposition}
+\begin{proof}
+Nonnegativity is immediate. Interchanging finite sums gives unit
+mass and the score identity. Theorem~\ref{thm:overlap} supplies the
+event gap. Equality of images under an injective channel forces equality
+of their preimages, and a common latent fit always gives a common image.
+\end{proof}
+
+For example, uniform replacement with probability $\lambda<1$ on
+the same alphabet admits $f=(h-\lambda\bar h)/(1-\lambda)$ where
+$\bar h$ is the uniform mean. The increased range matters for sampling
+error. Some channels erase all differences, so an arbitrary likelihood
+table by itself gives no uniform recovery guarantee.
+
+\section{A sharp boundary on any taxon set}
+
+A hierarchy is a family of nonempty clades containing all singletons
+and the whole taxon set. Overlapping clades are nested. It displays
+$xy\mid z$ if some clade contains $x,y$ and excludes $z$.
+
+\begin{lemma}[Recovering clades]\label{lem:clade}
+A nonempty set $A$ is a clade precisely when $xy\mid z$ is displayed
+for every distinct $x,y\in A$ and every $z\notin A$. Distinct
+hierarchies thus disagree on a triple.
+\end{lemma}
+\begin{proof}
+A clade witnesses all required displays. Conversely, take a smallest
+clade $C$ containing $A$. If $z\in C\setminus A$, fix $x\in A$
+and take a largest clade containing $x$ but excluding $z$.
+The singleton makes this possible. By nesting, that clade contains
+each witness for $xy\mid z$ and so contains all of $A$. It is a
+proper subset of $C$, a contradiction. The criterion determines the
+family from the displays.
+\end{proof}
+
+\begin{theorem}[Sharp topology threshold]\label{thm:sharp}
+Suppose a full gene-tree law projects on each triple to $T_i(v)$
+where $i$ is the species resolution and $0\le v\le u\le1$.
+For distinct binary species hierarchies the full variation distance
+is at least $1-u$. This minimum is attained on triples.
+Whenever clean laws admit decompositions
+\[
+ P=uC+(1-u)P',\qquad Q=uC+(1-u)Q'
+\]
+and disagree in resolution on a projected triple with survival $u$,
+they attain the bound. Their affected families overlap exactly at
+$e\ge(1-u)/(2-u)$. Below that threshold the hierarchy is unique
+among all compatible candidates.
+\end{theorem}
+\begin{proof}
+Choose a distinguishing triple by Lemma~\ref{lem:clade}. The event
+that the gene triple has the first species resolution has probability
+difference at least $1-2u/3-u/3=1-u$. Theorem~\ref{thm:overlap}
+bounds every event difference by total variation. With a common
+component, any event difference is at most $1-u$. On triples take
+$C$ uniform and $P',Q'$ the respective point masses. Substitution
+in the overlap criterion gives the asserted boundary and uniqueness.
+\end{proof}
+
+For the MSC with internal lengths at least $t_0>0$, the sister path
+contains at least one such edge, so $u=e^{-t_0}$ works. To attain
+the boundary on any taxon set of size at least three, choose a pendant
+trio and exchange its cherry. Match all lengths outside the cherry,
+and let each competing cherry have length $t_0$ before the trio joins.
+With probability $u$ its pair fails to merge. Conditional on failure,
+the labelled forest entering the trio ancestor is the same in both
+histories. All other subtrees and ancestral transitions have identical
+laws. This gives the required common component on \emph{full} trees,
+including when the trio is the whole tree. The overlap uses
+unrestricted affected laws and need not occur within a prescribed
+mechanism family. If positive lengths can approach zero, every
+positive budget admits some indistinguishable pair.
+
+At $t_0=\log 2$ the competing laws $(2/3,1/6,1/6)$ and
+$(1/6,2/3,1/6)$ mixed with point masses on the rival resolutions
+at $e=1/3$ both give $(4/9,4/9,1/9)$.
+
+\section{Finite-sample guarantees}
+
+\begin{lemma}[Simultaneous lower tails]\label{lem:deviation}
+For each of $J$ comparisons use $n>0$ independent scores in $[a,b]$,
+$a<b$, with individual means at least $m_j$ for comparison $j$.
+For $d\ge0$, the probability that any average is at most $m_j-d$
+is bounded by $J\exp(-2nd^2/(b-a)^2)$. For unit range and $J>0$,
+$d=\sqrt{\log(J/\eta)/(2n)}$ gives bound $\eta$ for $0<\eta\le1$.
+\end{lemma}
+\begin{proof}
+Negate each score and center it. Hoeffding's lemma gives a
+subgaussian variance proxy $(b-a)^2/4$ per summand. Independence
+adds the proxies. A failed comparison implies a centered sum at least
+$nd$, giving the exponential tail by the Chernoff bound. Sum over
+comparisons and substitute the stated radius.
+\end{proof}
+
+\begin{proposition}[Adequacy and comparison]\label{prop:diagnostics}
+For independent exact gene topologies write $\widehat R$ for the
+empirical law. If each locus fits $P$ at a budget at most $B$, reject
+when for some $g$
+\[
+ \widehat R(g)+\sqrt{\log(m/\eta)/(2n)}\le (1-B)P(g).
+\]
+The false rejection probability is at most $\eta$. For independent
+unit-interval scores with means at least $m_1$ in one class and
+at most $m_0<m_1$ in another, the midpoint test has each error
+probability at most $\exp(-n(m_1-m_0)^2/2)$.
+\end{proposition}
+\begin{proof}
+The coordinate indicators have means at least $(1-B)P(g)$ by
+nonnegativity of the affected mass. Apply Lemma~\ref{lem:deviation}
+to these indicators. For the midpoint use half the mean gap in
+that lemma, replacing scores by their complements for the upper tail.
+\end{proof}
+
+The adequacy test concerns a specified $P$. Keeping all nonrejected
+candidates gives a confidence set by the bound at the true candidate.
+For the separating event use $m_1=(1-B)P(A)$ and
+$m_0=(1-B)Q(A)+B$. In a finite menu of $K$ candidates with minimum
+positive gap $\Delta_*$ across all pairs, a rule selecting a candidate
+that beats every rival has failure probability at most
+$(K-1)e^{-n\Delta_*^2/2}$ by a union bound.
+
+\begin{theorem}[Triple recovery]\label{thm:recovery}
+Allow the affected law and rate to vary by independent locus, with
+each rate at most $B$. For every triple compare the true resolution
+to each rival using scores with means equal to the respective
+probability differences and values in $[a,b]$. If
+$D=(1-B)(1-u)-B>0$, the probability of any tied or lost comparison
+is at most
+\[
+ 2\binom N3 \exp\!\left(-\frac{2nD^2}{(b-a)^2}\right)
+\]
+for $N$ taxa.
+\end{theorem}
+\begin{proof}
+The clean advantage is at least $1-u$. The affected contribution
+to the difference is bounded below by minus its weight. Thus every
+comparison has mean at least $D$. Apply Lemma~\ref{lem:deviation}
+with $d=D$ over the indicated comparisons.
+\end{proof}
+
+For exact observations use indicator differences in $[-1,1]$.
+For noisy observations use calibrated contrasts when available.
+Select the empirical winner on each triple and reconstruct clades
+by the display criterion, reporting failure if the resolutions do
+not define a binary hierarchy. Under simultaneous success the true
+tree is recovered. The guarantee concerns this estimator. The
+posterior depends on the specified likelihoods and priors.
+
+\section{Examples and scope}
+
+In a trio with survival $1/2$, put equal prior mass on species
+resolutions, independently equal mass on $\eps=0,1/10,1/5$, and
+unit Dirichlet shapes on $H$. Use seven likelihood rows
+$(.9,.1,.1)$, three $(.1,.9,.1)$ and one $(.1,.2,.9)$.
+The posterior tree probabilities are approximately
+$(.958414,.036465,.005121)$ and the mean affected fraction is
+$.089787$.
+
+For taxa $a,b,c,d$, give equal mass to the balanced trees with
+$a$ paired respectively with $b,c,d$. Use independent $\Be(2,2)$
+branch survivals, $\eps=Y/5$ with $Y\sim\Be(1,2)$ and an independent
+transfer share $U\sim\Be(2,1)$. Transfer copies $a$ to $c$.
+The remaining affected mass uses reciprocal loss with retained
+blocks $\{a,d\}$ and $\{b,c\}$. Observe the balanced topologies in
+order $b,b,c,d$, identified by the partner of $a$. The tree
+posterior rounds to $(.856545,.079416,.064040)$ and the flag
+probabilities to $(0,0,.219028,.413906)$. Both affected kernels
+exclude the first observed topology. Exact interpolation of the
+likelihood against the beta densities gives the same integrals
+as exponent propagation.
+
+DLCoal \cite{rk}, MLMSC \cite{mlmsc} and network-coalescent inference
+\cite{wen} address richer process histories. P2C2M \cite{p2c2m} uses
+posterior predictive discrepancies. Steel et al.\ \cite{steel}
+give consistency under specified random transfer assumptions. Here
+the robust boundary concerns any affected law at a bounded frequency.
+The calculation is finite for fixed labels and observation tables.
+Its cost can grow rapidly with the number of taxa, and its assumptions
+exclude dependence across loci, unrestricted gene-tree times in the
+observation model and identification of arbitrary causal histories.
+
+\begin{thebibliography}{99}
 \setlength{\itemsep}{2pt}
 \bibitem{liu} L. Liu and D. K. Pearl. Species trees from gene
 trees. \emph{Syst. Biol.} 56, 504--514, 2007.
 \href{https://doi.org/10.1080/10635150701429982}{DOI}.
 \bibitem{chen} M. Chen, C. Gao and Z. Ren. A general decision
-theory for Huber's contamination model. \emph{Electron. J.
+theory for Huber's $\epsilon$-contamination model. \emph{Electron. J.
 Stat.} 10, 3752--3774, 2016.
 \href{https://doi.org/10.1214/16-EJS1216}{DOI}.
 \bibitem{ds} J. H. Degnan and L. A. Salter. Gene tree
@@ -266,12 +636,20 @@ phylogenies and gene trees from multilocus sequence data.
 \emph{Syst. Biol.} 67, 439--457, 2018.
 \href{https://doi.org/10.1093/sysbio/syx085}{DOI}.
 \bibitem{p2c2m} M. Gruenstaeudl, N. M. Reid, G. L. Wheeler and
-B. C. Carstens. Posterior predictive checks of coalescent models.
+B. C. Carstens. Posterior predictive checks of coalescent models: P2C2M, an R package.
 \emph{Mol. Ecol. Resour.} 16, 193--205, 2016.
 \href{https://doi.org/10.1111/1755-0998.12435}{DOI}.
 \bibitem{steel} M. Steel, S. Linz, D. H. Huson and M. J. Sanderson.
 Identifying a species tree subject to random lateral gene transfer.
 \emph{J. Theor. Biol.} 322, 81--93, 2013.
 \href{https://pubmed.ncbi.nlm.nih.gov/23340439/}{PubMed}.
+\bibitem{consensus} J. H. Degnan, M. DeGiorgio, D. Bryant and N. A. Rosenberg.
+Properties of consensus methods for inferring species trees from gene trees.
+\emph{Syst. Biol.} 58, 35--54, 2009.
+\href{https://doi.org/10.1093/sysbio/syp008}{DOI}.
+\bibitem{allman} E. S. Allman, H. Ba\~nos, M. Garrote-Lopez and J. A. Rhodes.
+Identifiability of level-1 species networks from gene tree quartets.
+\emph{Bull. Math. Biol.} 86, 110, 2024.
+\href{https://doi.org/10.1007/s11538-024-01339-4}{DOI}.
 \end{thebibliography}
 \end{document}

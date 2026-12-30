@@ -1,14 +1,28 @@
-# Palomar source snapshot
+# Local verification
 
-The [standalone source archive](submission/palomar-submission.tar.gz)
-contains the draft manuscript, exact checks and pinned Lean project.
-The Challenge and Solution share eight unfinished theorem proofs.
-Lean and Comparator compilation were deferred.
+The project uses the toolchain in [lean-toolchain](lean/lean-toolchain) and the dependencies pinned in the [manifest](lean/lake-manifest.json). The [comparator](lean/palomar/RareDiscordance/comparator.json), [Challenge](lean/palomar/RareDiscordance/Challenge.lean), [Solution](lean/palomar/RareDiscordance/Solution.lean) and [metadata](lean/palomar/RareDiscordance/formalization.yaml) share the statement order in the [proof map](docs/FORMALIZATION.md).
 
-- Lean `leanprover/lean4:v4.37.0-rc1`
-- Mathlib `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`
-- [Palomar metadata](lean/palomar/RareDiscordance/formalization.yaml)
-- [Comparator configuration](lean/palomar/RareDiscordance/comparator.json)
-- [SHA-256](submission/SHA256SUMS)
+Run the following commands from this package using Python 3.11 or later. The metadata schema check uses [requirements.txt](checks/requirements.txt). The manuscript check uses `pdftotext`. Comparator requires local `leanexport`, `comparator`, `con-ron` and `nanoda_bin` tools compatible with the pinned toolchain. Set `LEAN_NUM_THREADS` as needed.
 
-Run `python3 checks/package_submission.py` to regenerate and byte-check the archive.
+```sh
+(cd lean && lake build)
+python3 -B checks/catalogue.py --schema
+python3 -B checks/check_package.py
+python3 -B checks/verify.py
+python3 -B checks/continuous.py
+python3 -B checks/comparator.py
+python3 -B checks/check_routes.py
+```
+
+Keep Python assertions enabled. The arithmetic examples use exact fractions and convert to decimals for display.
+
+Comparator invokes the declaration audit and writes the proof dependencies to `lean/.lake/route_deps.tsv`. Its local export configuration uses verified Con-Ron and NanoDa in addition to Lean. No network service is involved in the proof comparison.
+
+The [archive](palomar-source.zip) contains the source, manuscript and local checks. The [manifest](MANIFEST.sha256) covers the distribution. Run the archive checks on the repository copy.
+
+```sh
+python3 -B checks/build_archive.py --check
+sha256sum --quiet -c MANIFEST.sha256
+```
+
+See the [verification record](checks/VERIFICATION.md) for the scope of each check.

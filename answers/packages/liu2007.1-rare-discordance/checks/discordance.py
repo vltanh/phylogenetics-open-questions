@@ -1,4 +1,4 @@
-"""Exact bounded-mixture inference and diagnostics for finite gene-tree laws."""
+"""Inference with rational inputs on matching finite gene-tree alphabets."""
 from collections import defaultdict
 from fractions import Fraction
 from math import comb, prod
@@ -12,12 +12,12 @@ def mixture(p, h, eps):
 
 
 def tv(p, q):
-    return sum(abs(a - b) for a, b in zip(p, q)) / 2
+    return sum((abs(a - b) for a, b in zip(p, q)), ZERO) / 2
 
 
 def minimum_discordance(clean, observed):
     """Smallest epsilon such that observed >= (1-epsilon) clean."""
-    return max(1 - b / a for a, b in zip(clean, observed) if a)
+    return max(1 - Fraction(b, a) for a, b in zip(clean, observed) if a)
 
 
 def intersection(p, q, eps):
@@ -37,7 +37,9 @@ def pairwise_test(p, q, eps, observed):
     upper_q = (1 - eps) * sum(q[i] for i in event) + eps
     if lower_p <= upper_q:
         return None
-    threshold = (lower_p + upper_q) / 2
+    threshold = Fraction(lower_p + upper_q, 2)
+    if not observed:
+        raise ValueError("The midpoint test requires observations.")
     observed_rate = Fraction(sum(x in event for x in observed), len(observed))
     return observed_rate > threshold
 
@@ -87,7 +89,7 @@ def posterior(candidates, tree_prior, rates, alpha, rows):
     """Output exact species weights, anomaly-count law, and flag probabilities."""
     trees = [ZERO] * len(candidates)
     counts = defaultdict(Fraction)
-    flag_denoms = [ZERO] * len(rows)
+    flag_weights = [ZERO] * len(rows)
     for i, (clean, weight) in enumerate(zip(candidates, tree_prior)):
         for eps, probability in rates:
             prior = weight * probability
@@ -97,12 +99,15 @@ def posterior(candidates, tree_prior, rates, alpha, rows):
                 counts[number] += prior * mass
             for j in range(len(rows)):
                 forced = anomalous_histogram(clean, eps, alpha, rows, force_anomalous={j})
-                flag_denoms[j] += prior * sum(forced.values())
+                flag_weights[j] += prior * sum(forced.values())
     normalizer = sum(trees)
+    if normalizer <= 0:
+        raise ValueError("Zero evidence leaves the posterior undefined.")
     return (tuple(x / normalizer for x in trees),
             {k: x / normalizer for k, x in counts.items()},
-            tuple(x / normalizer for x in flag_denoms))
+            tuple(x / normalizer for x in flag_weights))
 
 
 def species_triple(tree, survival):
+    survival = Fraction(survival)
     return tuple(1 - 2 * survival / 3 if i == tree else survival / 3 for i in range(3))

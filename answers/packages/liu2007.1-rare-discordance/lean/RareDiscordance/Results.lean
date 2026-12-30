@@ -1,64 +1,49 @@
-import RareDiscordance.Model
+module
 
-open RareDiscordance
+public import RareDiscordance.Triples
 
-namespace RareDiscordanceDraft
+@[expose] public section
+noncomputable section
+set_option autoImplicit false
+open scoped BigOperators
+open MeasureTheory
 
+namespace RareDiscordance
+
+/-- `prop:minimum` The rational dominance equivalence holds throughout the unit interval. -/
 theorem mixture_dominance {m : ℕ} (p r : Law m) (eps : ℚ)
     (hp : IsLaw p) (hr : IsLaw r) (h : 0 ≤ eps ∧ eps ≤ 1) :
     Fits eps p r ↔ ∀ g, (1 - eps) * p g ≤ r g := by
-  sorry
+  exact dominance p r eps hp hr h.1
 
+/-- `prop:minimum` The rational cutoff attains the minimum. -/
 theorem least_affected_mass {m : ℕ} (p r : Law m) (cutoff : ℚ)
     (hp : IsLaw p) (hr : IsLaw r)
     (hmax : IsGreatest {e | ∃ g, 0 < p g ∧ e = 1 - r g / p g} cutoff) :
     IsLeast {eps | 0 ≤ eps ∧ eps ≤ 1 ∧ Fits eps p r} cutoff := by
-  sorry
+  exact least_mass p r cutoff hp hr hmax
 
+/-- `thm:overlap` The rational overlap criterion covers budgets below one. -/
 theorem overlap_threshold {m : ℕ} (p q : Law m) (eps : ℚ)
     (hp : IsLaw p) (hq : IsLaw q) (he : 0 ≤ eps ∧ eps < 1) :
     (∃ r : Law m, IsLaw r ∧ Fits eps p r ∧ Fits eps q r) ↔
       (1 - eps) * tv p q ≤ eps := by
-  sorry
+  exact intersection p q eps hp hq ⟨he.1, he.2.le⟩
 
+/-- `thm:overlap` The rational event gap holds at both endpoints. -/
 theorem event_separation {m : ℕ} (p q r s : Law m) (eps : ℚ)
     (hp : IsLaw p) (hq : IsLaw q) (he : 0 ≤ eps ∧ eps ≤ 1)
     (hr : Fits eps p r) (hs : Fits eps q s) :
     (1 - eps) * tv p q - eps ≤
       eventMass r (favored p q) - eventMass s (favored p q) := by
-  sorry
+  exact robust_gap p q r s eps hp hq he.1 hr hs
 
+/-- `thm:sharp` The rational triple minimum is attained. -/
 theorem triple_minimum_distance (i j : Fin 3) (survivalBound : ℚ)
     (hij : i ≠ j) (hb : 0 ≤ survivalBound ∧ survivalBound ≤ 1) :
     IsLeast {d | ∃ x y, 0 ≤ x ∧ x ≤ survivalBound ∧
       0 ≤ y ∧ y ≤ survivalBound ∧ d = tv (tripleLaw i x) (tripleLaw j y)}
       (1 - survivalBound) := by
-  sorry
+  exact triple_distance i j survivalBound hij hb
 
-theorem count_update_expansion {m : ℕ} (p : Law m) (eps : ℚ)
-    (ls : List (Likelihood m)) (d : Counts m) :
-    coefficients p eps ls d =
-      ∑ z : Fin ls.length → Option (Fin m),
-        if countFlags z = d then explicitWeight p eps ls z else 0 := by
-  sorry
-
-theorem integrated_count_expansion {m : ℕ} (p : Law m) (eps : ℚ)
-    (ls : List (Likelihood m)) (a : Counts m) (b : ℕ) :
-    boundedEvidence p eps ls a b =
-      ∑ z : Fin ls.length → Option (Fin m),
-        if total (countFlags z) ≤ b then
-          explicitWeight p eps ls z * dirichletMoment a (countFlags z)
-        else 0 := by
-  sorry
-
-theorem binomial_truncation {m : ℕ} (p : Law m) (eps : ℚ)
-    (ls : List (Likelihood m)) (a : Counts m) (b : ℕ)
-    (bound : Fin ls.length → ℚ) (hp : IsLaw p)
-    (he : 0 ≤ eps ∧ eps ≤ 1) (ha : ∀ g, 0 < a g)
-    (hbound : ∀ i, 0 ≤ bound i ∧ ∀ g, 0 ≤ ls.get i g ∧ ls.get i g ≤ bound i) :
-    0 ≤ boundedEvidence p eps ls a ls.length - boundedEvidence p eps ls a b ∧
-    boundedEvidence p eps ls a ls.length - boundedEvidence p eps ls a b ≤
-      (∏ i, bound i) * binomialTail ls.length b eps := by
-  sorry
-
-end RareDiscordanceDraft
+end RareDiscordance
