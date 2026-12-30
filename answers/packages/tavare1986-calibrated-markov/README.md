@@ -16,7 +16,7 @@ For uncertainty, each site's vector of pair-table indicators is one observation,
 
 The standard-library routine `date_nodes` in [estimate.py](estimate.py) accepts a table of aligned column counts, pairs grouped by common ancestor, and a fixed node age. It returns a node-age dictionary and the full estimated covariance. The implementation computes the determinant and inverse from exact integer pair counts. It evaluates the distance as one eighth of the logarithm of the product of all row and column totals divided by the squared count determinant. For a pair with states a,b, its uncentered differential on that cell is −(J⁻¹)ᵦₐ/4 + (1/rowₐ + 1/colᵦ)/8. Averaging derivatives within nodes and differentiating the calibrated ratio gives each site's contribution. Run `python verify.py` and `python checks/calibration.py` to compare the estimated ages and covariance with exact synthetic pattern tallies and individual-column perturbations. The boundary cases include singular matrices and zero calibrating distance.
 
-The [CalibratedAges Lean development](lean/CalibratedAges/Core.lean) proves the matrix-exponential determinant identity, stationary margins, the population formula and calibrated ratio, and their common-exit specialization. It proves limit transfer from converging pair tables to age estimates and the distance and ratio derivatives. The independent-sites sampling theorem and joint delta-method limit are mathematical arguments above. The [Comparator configuration](lean/palomar/CalibratedAges/comparator.json) identifies the checked declarations. Run `lake env lean scripts/AuditCalibratedAges.lean` from `lean/`. [Standalone source](submission.zip) · [SHA-256](submission.sha256)
+The [CalibratedAges Lean development](lean/CalibratedAges/Core.lean) proves the matrix-exponential determinant identity, stationary margins, the population formula and calibrated ratio, and their common-exit specialization. It proves limit transfer from converging pair tables to age estimates and the distance and ratio derivatives. The independent-sites sampling theorem and joint delta-method limit are mathematical arguments above. The [Comparator configuration](lean/palomar/CalibratedAges/comparator.json) identifies the checked declarations. [Standalone source](submission.zip) · [SHA-256](submission.sha256)
 
 ## Clock dates for multiple species in `tavare1986.2`
 
@@ -32,7 +32,7 @@ For either class, let its flux be the sum of πᵢqᵢⱼ over the directed pair
 
 The Kimura two-parameter model gives a concrete comparison. Set the transition rate to 3 and each of the two transversion rates to 1. The transition share among stationary events is 3/5. At total path length log(2)/4, the two K80 spectral factors are 1/2 and 1/4. For a fixed starting base this gives endpoint transition probability 1/4 and total endpoint transversion probability 1/4. Conditional on observing a mismatch, the transition share is 1/2. [Yang and Yoder, pp. 277–280](https://yoderlab.org/cms/wp-content/uploads/2014/05/1999YangYoderJME.pdf)
 
-[The Lean proof](lean/SubstitutionClasses/Probabilities.lean) checks the partition, normalization, nonnegative class fluxes, cancellation of common exposure, finite-kernel detailed-balance formula, and invariance of the matrix exponential argument under inverse time and rate rescaling. It verifies the two proportions with the explicit K80 kernel. The expected-count identity, the matrix exponential representation of the Markov process, and model fitting are supplied by the cited theory. The substitution-class Comparator uses Lean, NanoDa and verified Con-Ron. Run `lake build` from `lean/` using the pinned project, or unpack the [source archive](submission.zip). The exact checks in [verify.py](verify.py) test reversible flux partitions, pair-table identities, and the K80 comparison.
+[The Lean proof](lean/SubstitutionClasses/Probabilities.lean) checks the partition, normalization, nonnegative class fluxes, cancellation of common exposure, finite-kernel detailed-balance formula, and invariance of the matrix exponential argument under inverse time and rate rescaling. It verifies the two proportions with the explicit K80 kernel. The expected-count identity, the matrix exponential representation of the Markov process, and model fitting are supplied by the cited theory. The exact checks in [verify.py](verify.py) test reversible flux partitions, pair-table identities, and the K80 comparison.
 
 ## Third-position asymmetry and date stability in `tavare1986.4`
 
@@ -40,6 +40,24 @@ Tavaré's conference paper fits two branch-specific Markov models to 1,601 align
 
 Barba-Montoya, Tao and Kumar simulated nonstationary and nonreversible data on a 100-taxon timetree and measured the bias in dates inferred under GTR+Γ, with root-only and with additional calibrations. Their experiments address sensitivity to misspecification. They do not fit a branch-asymmetric dating model to Tavaré's serum-albumin and α-fetoprotein observations. His own comparison of general reversible and simpler dates on p. 82 still imposes stationarity and identical branch processes, giving symmetric pair tables under a strict clock. His bibliography names the Tavaré–Janzen work as in preparation. The [asymmetric clock study](../tavare1986.4-asymmetric-clock/README.md) fits separate terminal compositions to versioned human, mouse and rat reference transcripts of both genes. It compares calibrated dates with a stationary fit on the same columns. The historical alignments differ in length. [Simulation study, §§2–3](https://doi.org/10.1093/bioinformatics/btaa820) · [Original, pp. 82–83 and references](https://www.columbia.edu/cu/simontavare/STpapers-pdf/T86.pdf#page=14)
 
+## Checking the derivations
+
+The [proof map](docs/FORMALIZATION.md) links the mathematical claims to
+their Lean declarations. Run the checks from the package directory.
+
+```sh
+python3 -B verify.py
+python3 -B checks/calibration.py
+(cd lean && lake build)
+python3 -B checks/comparator.py lean CalibratedAges
+python3 -B checks/comparator.py lean SubstitutionClasses
+```
+
+Each comparator call checks the project axioms and exports the selected
+contract for Lean, NanoDa and verified Con-Ron. The Python calibration
+checks compare shared-column covariance against numerical derivatives.
+Use `sha256sum -c MANIFEST.sha256` inside the unpacked source directory.
+
 ## Attribution
 
-The cited papers supply the models, estimators, and empirical results. The-Anh Vu-Le directed the catalogue research.
+The cited papers supply the models, estimators, and empirical results.

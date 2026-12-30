@@ -1,4 +1,8 @@
-import SubstitutionClasses.Defs
+module
+
+public import SubstitutionClasses.Defs
+
+@[expose] public section
 
 namespace SubstitutionClasses
 
