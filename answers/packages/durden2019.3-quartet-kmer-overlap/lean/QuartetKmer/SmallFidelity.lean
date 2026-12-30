@@ -1,12 +1,8 @@
-import QuartetKmer.LocalOverlap
+module
 
-/-!
-# A uniform small-fidelity ordering
+public import QuartetKmer.LocalOverlap
 
-A positive first derivative at zero orders the three opposite-pair sums
-associated to pendant fidelities ε, 2ε, 3ε, 4ε. This is the analytic bridge
-from the arbitrary-k population tangent to the finite quartet geometry.
--/
+@[expose] public section
 
 noncomputable section
 
@@ -33,12 +29,12 @@ theorem exists_fidelity_below_of_deriv_pos {w : ℝ → ℝ} {d : ℝ}
       (fun x : ℝ => (w (2 * x) + w (12 * x)) -
         (w (3 * x) + w (8 * x))) (3 * d) 0 := by
     convert ((hscale 2).add (hscale 12)).sub
-      ((hscale 3).add (hscale 8)) using 1 <;> ring
+      ((hscale 3).add (hscale 8)) using 1; ring
   have hbc : HasDerivAt
       (fun x : ℝ => (w (3 * x) + w (8 * x)) -
         (w (4 * x) + w (6 * x))) d 0 := by
     convert ((hscale 3).add (hscale 8)).sub
-      ((hscale 4).add (hscale 6)) using 1 <;> ring
+      ((hscale 4).add (hscale 6)) using 1; ring
   have hab' := eventually_above_of_deriv_pos hab (by linarith : 0 < 3 * d)
   have hbc' := eventually_above_of_deriv_pos hbc hd
   have hsmall : ∀ᶠ x in 𝓝[>] (0 : ℝ), x < η ^ 2 :=

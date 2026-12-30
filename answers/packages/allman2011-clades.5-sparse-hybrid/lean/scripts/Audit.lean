@@ -1,158 +1,27 @@
--- Legacy non-module sources expose all proof bodies through ordinary imports.
-
-import Lean.Elab.Command
-import Lean.DocString
--- One `import all` line per module of the libraries, so that proofs are visible to the dependency
--- traversal (the module system hides them from a plain `import`): every module of `PaperName/`
--- (`Basic/`, `External/` and the paper's library) and the paper's Solution in `palomar/`, but no
--- Challenge, which holds a copy of the paper's definitions under the library's names. Generate the
--- lines with
---   { find PaperName -name '*.lean'; cd palomar && find . -name Solution.lean; } |
---     sed 's#^\./##; s/\.lean$//; s#/#.#g; s/^/import all /' | sort
--- With several papers (references/multi-paper.md), `find ProjectName` in place of `find PaperName`
--- lists every paper's modules and `Common/`, and the second `find` every paper's Solution.
-
-import SparseClades.Defs
-import SparseClades.Main
-import SparseClades.Moments
-import SparseClades.Recovery
-import SparseClades.Sparse
-import SparseClades.Solution
-
-/-!
-# Axiom and dependency audit
-
-Run with `lake env lean scripts/Audit.lean` after `lake build`.
-
-For every numbered result of the paper, this prints the axioms it depends on and the results from
-prior work (`External/`) that it uses, whether proved there or, in a conditional formalization,
-assumed as hypotheses of its statement. It then checks every declaration of the library and the
-theorems that Palomar's comparator checks. The run fails if any of them depends on an axiom other
-than Lean's standard `propext`, `Classical.choice` and `Quot.sound` (a `sorry` shows up as the
-axiom `sorryAx`). Its table of results is the source of the report's dependency table.
-
-It also writes the *route* of every numbered result to `.lake/route_deps.tsv`: the other
-numbered results that its proof uses, found by following the proof through the library's helper
-lemmas and stopping at numbered results, together with the TeX label that the result's docstring
-names in backticks. `route_check.py` (in the skill's `scripts/`) compares these routes with the
-results that the paper's proofs cite.
-
-The library's modules are imported with `import all`, which makes the proofs of their theorems
-available: the module system does not export them otherwise. The traversal tests membership in a
-precomputed set of the library's constants; looking up each constant's module instead
-(`Environment.getModuleIdxFor?`) makes the interpreted script take minutes.
-
-To adapt: generate the `import all` lines, fill in the three lists, and set `isLibraryModule`:
-with one paper, every module under the root `PaperName` but the Challenge; with several, the root
-`ProjectName` and each paper's Solution module.
-Keep one `import all` line per module of the libraries, each on its own line: a module that is
-missing is still imported through the others, but without its proofs, and the audit then misses the
-axioms and the routes inside them. The CI template checks the list.
--/
+module
+public meta import Lean.Elab.Command
+public meta import Lean.Util.CollectAxioms
+import all SparseClades
+import all SparseClades.Average
+import all SparseClades.Branch
+import all SparseClades.CompareDefs
+import all SparseClades.Defs
+import all SparseClades.Greedy
+import all SparseClades.Main
+import all SparseClades.Mixture
+import all SparseClades.Moments
+import all SparseClades.Quartet
+import all SparseClades.QuartetDefs
+import all SparseClades.Recovery
+import all SparseClades.Risk
+import all SparseClades.Sampling
+import all SparseClades.Sparse
+import all SparseClades.Star
+import all SparseClades.StarDefs
+import all SparseClades.Solution
 
 open Lean Elab Command
 
-namespace Audit
-
-/-- The results from prior work, with a short label: the theorems proved in `External/` or, when
-general, in `Basic/`, and, in a conditional formalization, the propositions assumed as hypotheses.
-The traversal stops at them. -/
-meta def externalResults : List (String × Name) :=
-  []
-
-/-- The numbered results of the paper, in the order of the paper. -/
-meta def paperResults : List (String × Name) :=
-  [("Target 1", ``SparseClades.source_term_iff),
-   ("Target 2", ``SparseClades.coefficient_abs_le_one),
-   ("Target 3", ``SparseClades.grouped_identity),
-   ("Target 4", ``SparseClades.support_reduction),
-   ("Target 5", ``SparseClades.missing_bucket_zero),
-   ("Target 6", ``SparseClades.pass_iff_sparse),
-   ("Target 7", ``SparseClades.invariant_sub),
-   ("Target 8", ``SparseClades.invariant_error_bound),
-   ("Target 9", ``SparseClades.bucket_count_bound),
-   ("Target 10", ``SparseClades.coordinate_update_bound),
-   ("Target 11", ``SparseClades.empirical_score),
-   ("Target 12", ``SparseClades.tree_score_bound),
-   ("Target 13", ``SparseClades.range_bound_iff),
-   ("Target 14", ``SparseClades.sharp_single_clade),
-   ("Target 15", ``SparseClades.profile_support_bound),
-   ("Target 16", ``SparseClades.compatible_symm),
-   ("Target 17", ``SparseClades.conflict_filter_laminar),
-   ("Target 18", ``SparseClades.conflict_filter_eq),
-   ("Target 19", ``SparseClades.hybrid_laminar),
-   ("Target 20", ``SparseClades.anchors_retained),
-   ("Target 21", ``SparseClades.threshold_sound),
-   ("Target 22", ``SparseClades.positive_observed),
-   ("Target 23", ``SparseClades.zero_passes),
-   ("Target 24", ``SparseClades.gap_rejects),
-   ("Target 25", ``SparseClades.preliminary_exact),
-   ("Target 26", ``SparseClades.hybrid_exact),
-   ("Target 27", ``SparseClades.pass_support_iff),
-   ("Target 28", ``SparseClades.hybrid_support_eq),
-   ("Target 29", ``SparseClades.simultaneous_second_moment_bound),
-   ("Target 30", ``SparseClades.sum_second_moment_identity),
-   ("Target 31", ``SparseClades.uncorrelated_sum_bound),
-   ("Target 32", ``SparseClades.uncorrelated_average_bound),
-   ("Target 33", ``SparseClades.simultaneous_budget_bound)]
-
-/-- The theorems that Palomar's comparator checks (`theorem_names` of
-`palomar/PaperName/comparator.json`), as the Solution restates them. -/
-meta def solutionResults : List Name :=
-  [``SparseCladesChallenge.source_term_iff,
-   ``SparseCladesChallenge.coefficient_abs_le_one,
-   ``SparseCladesChallenge.grouped_identity,
-   ``SparseCladesChallenge.support_reduction,
-   ``SparseCladesChallenge.missing_bucket_zero,
-   ``SparseCladesChallenge.pass_iff_sparse,
-   ``SparseCladesChallenge.invariant_sub,
-   ``SparseCladesChallenge.invariant_error_bound,
-   ``SparseCladesChallenge.bucket_count_bound,
-   ``SparseCladesChallenge.coordinate_update_bound,
-   ``SparseCladesChallenge.empirical_score,
-   ``SparseCladesChallenge.tree_score_bound,
-   ``SparseCladesChallenge.range_bound_iff,
-   ``SparseCladesChallenge.sharp_single_clade,
-   ``SparseCladesChallenge.profile_support_bound,
-   ``SparseCladesChallenge.compatible_symm,
-   ``SparseCladesChallenge.conflict_filter_laminar,
-   ``SparseCladesChallenge.conflict_filter_eq,
-   ``SparseCladesChallenge.hybrid_laminar,
-   ``SparseCladesChallenge.anchors_retained,
-   ``SparseCladesChallenge.threshold_sound,
-   ``SparseCladesChallenge.positive_observed,
-   ``SparseCladesChallenge.zero_passes,
-   ``SparseCladesChallenge.gap_rejects,
-   ``SparseCladesChallenge.preliminary_exact,
-   ``SparseCladesChallenge.hybrid_exact,
-   ``SparseCladesChallenge.pass_support_iff,
-   ``SparseCladesChallenge.hybrid_support_eq,
-   ``SparseCladesChallenge.simultaneous_second_moment_bound,
-   ``SparseCladesChallenge.sum_second_moment_identity,
-   ``SparseCladesChallenge.uncorrelated_sum_bound,
-   ``SparseCladesChallenge.uncorrelated_average_bound,
-   ``SparseCladesChallenge.simultaneous_budget_bound]
-
-/-- Lean's standard axioms. -/
-meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
-
-/-- Whether `m` is a module of the libraries: under the root `PaperName` (`Basic/`, `External/`,
-the paper's library and the Solution), but not the Challenge. With several papers, under the root
-`ProjectName` or a paper's Solution:
-`` (`ProjectName).isPrefixOf m || [`PaperA.Solution, `PaperB.Solution].contains m ``. -/
-meta def isLibraryModule (m : Name) : Bool :=
-  (`SparseClades).isPrefixOf m && m != `SparseClades.Challenge
-
-/-- The constants declared in the library. -/
-meta def libraryConstants (env : Environment) : NameSet := Id.run do
-  let mut s : NameSet := {}
-  for m in env.header.moduleNames, d in env.header.moduleData do
-    if isLibraryModule m then
-      for c in d.constNames do
-        s := s.insert c
-  return s
-
-/-- The constants used by the type and the value of `c`. -/
 meta def usedConstants (env : Environment) (c : Name) : Array Name :=
   match env.find? c with
   | some (.thmInfo t) => t.type.getUsedConstants ++ t.value.getUsedConstants
@@ -162,40 +31,6 @@ meta def usedConstants (env : Environment) (c : Name) : Array Name :=
   | some ci => ci.type.getUsedConstants
   | none => #[]
 
-/-- The external results reached from `root` through constants of the library, without looking
-inside the proofs of the external results themselves. `deps` caches the constants of the library
-that each constant uses, across calls. -/
-meta def externalUses (env : Environment) (library : NameSet) (deps : NameMap (Array Name))
-    (root : Name) :
-    List Name × NameMap (Array Name) := Id.run do
-  let externals := externalResults.map (·.2)
-  let mut deps := deps
-  let mut visited : NameSet := {}
-  let mut stack : List Name := [root]
-  let mut found : NameSet := {}
-  while true do
-    match stack with
-    | [] => break
-    | c :: rest =>
-      stack := rest
-      if visited.contains c then continue
-      visited := visited.insert c
-      if c != root && externals.contains c then
-        found := found.insert c
-        continue
-      let ds := match deps.find? c with
-        | some ds => ds
-        | none => (usedConstants env c).filter library.contains
-      deps := deps.insert c ds
-      for d in ds do
-        if !visited.contains d then stack := d :: stack
-  return (externalResults.filterMap fun (_, n) => if found.contains n then some n else none, deps)
-
-/-- Where `#audit` writes the routes, relative to the project root (`.lake/` is not committed). -/
-meta def routeFile : System.FilePath := ".lake/route_deps.tsv"
-
-/-- The numbered results that the proof of `root` uses: those reached from it through constants
-of the library, without looking inside the proofs of numbered results themselves. -/
 meta def resultUses (env : Environment) (library results : NameSet) (root : Name) :
     Array Name := Id.run do
   let mut visited : NameSet := {}
@@ -216,56 +51,228 @@ meta def resultUses (env : Environment) (library results : NameSet) (root : Name
         if !visited.contains d then stack := d :: stack
   return found
 
-/-- The code spans of the docstring of `c` that contain no space or comma: the candidates for its
-TeX label. -/
-meta def docLabels (env : Environment) (c : Name) : IO (Array String) := do
-  let some doc ← findDocString? env c | return #[]
-  let mut out : Array String := #[]
-  let mut inside := false
-  for part in doc.splitOn "`" do
-    if inside && !part.isEmpty && !part.any (fun ch => ch.isWhitespace || ch == ',') then
-      out := out.push part
-    inside := !inside
-  return out
+meta def paperResults : List (String × Name) :=
+  [("thm:sparse", ``SparseClades.source_term_iff),
+   ("lem:error", ``SparseClades.coefficient_abs_le_one),
+   ("thm:sparse", ``SparseClades.grouped_identity),
+   ("thm:sparse", ``SparseClades.support_reduction),
+   ("thm:sparse", ``SparseClades.missing_bucket_zero),
+   ("thm:sparse", ``SparseClades.pass_iff_sparse),
+   ("lem:error", ``SparseClades.invariant_sub),
+   ("lem:error", ``SparseClades.invariant_error_bound),
+   ("thm:sparse", ``SparseClades.bucket_count_bound),
+   ("thm:sparse", ``SparseClades.coordinate_update_bound),
+   ("lem:error", ``SparseClades.empirical_score),
+   ("lem:error", ``SparseClades.tree_score_bound),
+   ("thm:sparse", ``SparseClades.range_bound_iff),
+   ("lem:error", ``SparseClades.sharp_single_clade),
+   ("thm:sparse", ``SparseClades.profile_support_bound),
+   ("thm:hierarchy", ``SparseClades.compatible_symm),
+   ("thm:hierarchy", ``SparseClades.conflict_filter_laminar),
+   ("thm:hierarchy", ``SparseClades.conflict_filter_eq),
+   ("thm:hierarchy", ``SparseClades.hybrid_laminar),
+   ("thm:hierarchy", ``SparseClades.anchors_retained),
+   ("thm:recovery", ``SparseClades.threshold_sound),
+   ("thm:recovery", ``SparseClades.positive_observed),
+   ("thm:recovery", ``SparseClades.zero_passes),
+   ("thm:recovery", ``SparseClades.gap_rejects),
+   ("thm:recovery", ``SparseClades.preliminary_exact),
+   ("thm:recovery", ``SparseClades.hybrid_exact),
+   ("cor:support", ``SparseClades.pass_support_iff),
+   ("cor:support", ``SparseClades.hybrid_support_eq),
+   ("thm:moment", ``SparseClades.simultaneous_second_moment_bound),
+   ("thm:average", ``SparseClades.sum_second_moment_identity),
+   ("thm:average", ``SparseClades.uncorrelated_sum_bound),
+   ("thm:average", ``SparseClades.uncorrelated_average_bound),
+   ("thm:moment", ``SparseClades.simultaneous_budget_bound),
+   ("lem:star", ``SparseClades.mean_star),
+   ("lem:aggregate", ``SparseClades.context_card),
+   ("lem:aggregate", ``SparseClades.aggregate_bucket),
+   ("lem:aggregate", ``SparseClades.aggregate_invariant),
+   ("lem:aggregate", ``SparseClades.residual_lower),
+   ("thm:separation", ``SparseClades.crossing_triple),
+   ("thm:separation", ``SparseClades.star_separation),
+   ("thm:separation", ``SparseClades.star_characterization),
+   ("thm:separation", ``SparseClades.star_signal),
+   ("lem:early", ``SparseClades.tree_pair_gap),
+   ("lem:early", ``SparseClades.early_margin),
+   ("thm:floor", ``SparseClades.branch_signal),
+   ("thm:uniform", ``SparseClades.uniform_consistency),
+   ("thm:uniform", ``SparseClades.uniform_bound),
+   ("lem:greedy", ``SparseClades.scan_greedy),
+   ("thm:side", ``SparseClades.anomaly_failure),
+   ("thm:side", ``SparseClades.protected_exact),
+   ("thm:side", ``SparseClades.side_stable),
+   ("lem:joint", ``SparseClades.l1_coordinate),
+   ("lem:joint", ``SparseClades.hybrid_recovery),
+   ("lem:joint", ``SparseClades.joint_recovery),
+   ("lem:regular", ``SparseClades.signal_eventually),
+   ("lem:regular", ``SparseClades.untied_regular),
+   ("lem:regular", ``SparseClades.regular_eventually),
+   ("lem:product", ``SparseClades.sample_nonneg),
+   ("lem:product", ``SparseClades.sample_unit),
+   ("lem:product", ``SparseClades.independent_product),
+   ("lem:product", ``SparseClades.centered_cross),
+   ("thm:table", ``SparseClades.total_frequency),
+   ("thm:table", ``SparseClades.frequency_variance),
+   ("thm:table", ``SparseClades.table_second_moment),
+   ("thm:finite", ``SparseClades.rate_range),
+   ("thm:finite", ``SparseClades.finite_hybrid),
+   ("thm:finite", ``SparseClades.finite_comparison),
+   ("thm:limit", ``SparseClades.independent_limit),
+   ("thm:limit", ``SparseClades.star_consistency),
+   ("thm:limit", ``SparseClades.comparison_limit),
+   ("thm:mix", ``SparseClades.average_range),
+   ("thm:mix", ``SparseClades.mixture_consistency),
+   ("thm:mix", ``SparseClades.star_average),
+   ("thm:mass", ``SparseClades.anomaly_floor),
+   ("thm:mass", ``SparseClades.mixture_gain),
+   ("thm:mass", ``SparseClades.mixture_improvement),
+   ("thm:prior", ``SparseClades.integrated_limit),
+   ("thm:prior", ``SparseClades.predictive_comparison),
+   ("thm:prior", ``SparseClades.strict_improvement),
+   ("thm:prior", ``SparseClades.majority_criterion),
+   ("cor:schedule", ``SparseClades.rational_schedule),
+   ("lem:quartet", ``SparseClades.quartet_gap),
+   ("lem:quartet", ``SparseClades.only_conflict),
+   ("lem:quartet", ``SparseClades.embedded_anomaly),
+   ("cor:positive", ``SparseClades.zone_lower_bound),
+   ("thm:predictive", ``SparseClades.average_bound),
+   ("thm:predictive", ``SparseClades.finite_improvement)]
 
-elab "#audit" : command => do
+elab "#verify_hybrid" : command => do
   let env ← getEnv
-  let mut bad : Array Name := #[]
-  let library := libraryConstants env
-  let mut deps : NameMap (Array Name) := {}
-  let mut rows : Array String := #["| Result | Lean | Results from prior work used | Axioms |",
-    "| --- | --- | --- | --- |"]
+  let included : List Name := [`SparseClades,
+    `SparseClades.Average,
+    `SparseClades.Branch,
+    `SparseClades.CompareDefs,
+    `SparseClades.Defs,
+    `SparseClades.Greedy,
+    `SparseClades.Main,
+    `SparseClades.Mixture,
+    `SparseClades.Moments,
+    `SparseClades.Quartet,
+    `SparseClades.QuartetDefs,
+    `SparseClades.Recovery,
+    `SparseClades.Risk,
+    `SparseClades.Sampling,
+    `SparseClades.Sparse,
+    `SparseClades.Star,
+    `SparseClades.StarDefs,
+    `SparseClades.Solution]
+  let required : List Name := [`SparseCladesChallenge.source_term_iff,
+    `SparseCladesChallenge.coefficient_abs_le_one,
+    `SparseCladesChallenge.grouped_identity,
+    `SparseCladesChallenge.support_reduction,
+    `SparseCladesChallenge.missing_bucket_zero,
+    `SparseCladesChallenge.pass_iff_sparse,
+    `SparseCladesChallenge.invariant_sub,
+    `SparseCladesChallenge.invariant_error_bound,
+    `SparseCladesChallenge.bucket_count_bound,
+    `SparseCladesChallenge.coordinate_update_bound,
+    `SparseCladesChallenge.empirical_score,
+    `SparseCladesChallenge.tree_score_bound,
+    `SparseCladesChallenge.range_bound_iff,
+    `SparseCladesChallenge.sharp_single_clade,
+    `SparseCladesChallenge.profile_support_bound,
+    `SparseCladesChallenge.compatible_symm,
+    `SparseCladesChallenge.conflict_filter_laminar,
+    `SparseCladesChallenge.conflict_filter_eq,
+    `SparseCladesChallenge.hybrid_laminar,
+    `SparseCladesChallenge.anchors_retained,
+    `SparseCladesChallenge.threshold_sound,
+    `SparseCladesChallenge.positive_observed,
+    `SparseCladesChallenge.zero_passes,
+    `SparseCladesChallenge.gap_rejects,
+    `SparseCladesChallenge.preliminary_exact,
+    `SparseCladesChallenge.hybrid_exact,
+    `SparseCladesChallenge.pass_support_iff,
+    `SparseCladesChallenge.hybrid_support_eq,
+    `SparseCladesChallenge.simultaneous_second_moment_bound,
+    `SparseCladesChallenge.sum_second_moment_identity,
+    `SparseCladesChallenge.uncorrelated_sum_bound,
+    `SparseCladesChallenge.uncorrelated_average_bound,
+    `SparseCladesChallenge.simultaneous_budget_bound,
+    `SparseCladesChallenge.mean_star,
+    `SparseCladesChallenge.context_card,
+    `SparseCladesChallenge.aggregate_bucket,
+    `SparseCladesChallenge.aggregate_invariant,
+    `SparseCladesChallenge.residual_lower,
+    `SparseCladesChallenge.crossing_triple,
+    `SparseCladesChallenge.star_separation,
+    `SparseCladesChallenge.star_characterization,
+    `SparseCladesChallenge.star_signal,
+    `SparseCladesChallenge.tree_pair_gap,
+    `SparseCladesChallenge.early_margin,
+    `SparseCladesChallenge.branch_signal,
+    `SparseCladesChallenge.uniform_consistency,
+    `SparseCladesChallenge.uniform_bound,
+    `SparseCladesChallenge.scan_greedy,
+    `SparseCladesChallenge.anomaly_failure,
+    `SparseCladesChallenge.protected_exact,
+    `SparseCladesChallenge.side_stable,
+    `SparseCladesChallenge.l1_coordinate,
+    `SparseCladesChallenge.hybrid_recovery,
+    `SparseCladesChallenge.joint_recovery,
+    `SparseCladesChallenge.signal_eventually,
+    `SparseCladesChallenge.untied_regular,
+    `SparseCladesChallenge.regular_eventually,
+    `SparseCladesChallenge.sample_nonneg,
+    `SparseCladesChallenge.sample_unit,
+    `SparseCladesChallenge.independent_product,
+    `SparseCladesChallenge.centered_cross,
+    `SparseCladesChallenge.total_frequency,
+    `SparseCladesChallenge.frequency_variance,
+    `SparseCladesChallenge.table_second_moment,
+    `SparseCladesChallenge.rate_range,
+    `SparseCladesChallenge.finite_hybrid,
+    `SparseCladesChallenge.finite_comparison,
+    `SparseCladesChallenge.independent_limit,
+    `SparseCladesChallenge.star_consistency,
+    `SparseCladesChallenge.comparison_limit,
+    `SparseCladesChallenge.average_range,
+    `SparseCladesChallenge.mixture_consistency,
+    `SparseCladesChallenge.star_average,
+    `SparseCladesChallenge.anomaly_floor,
+    `SparseCladesChallenge.mixture_gain,
+    `SparseCladesChallenge.mixture_improvement,
+    `SparseCladesChallenge.integrated_limit,
+    `SparseCladesChallenge.predictive_comparison,
+    `SparseCladesChallenge.strict_improvement,
+    `SparseCladesChallenge.majority_criterion,
+    `SparseCladesChallenge.rational_schedule,
+    `SparseCladesChallenge.quartet_gap,
+    `SparseCladesChallenge.only_conflict,
+    `SparseCladesChallenge.embedded_anomaly,
+    `SparseCladesChallenge.zone_lower_bound,
+    `SparseCladesChallenge.average_bound,
+    `SparseCladesChallenge.finite_improvement]
+  let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
+  let mut checked : NameSet := {}
+  let mut seenModules : NameSet := {}
+  for m in env.header.moduleNames, d in env.header.moduleData do
+    if included.contains m then
+      seenModules := seenModules.insert m
+      for c in d.constNames do
+        unless checked.contains c do
+          checked := checked.insert c
+          let used ← liftCoreM <| collectAxioms c
+          unless used.all allowed.contains do
+            throwError m!"{c} uses nonstandard axioms {used}"
+  for mod in included do
+    unless seenModules.contains mod do
+      throwError m!"Missing library or solution module {mod}"
+  for name in required do
+    unless checked.contains name do
+      throwError m!"Missing Solution declaration {name}"
+  let targets : NameSet := paperResults.foldl (fun s p => s.insert p.2) {}
+  let mut rows : Array String := #[]
   for (label, n) in paperResults do
-    let axs ← liftCoreM <| collectAxioms n
-    if axs.any (!standardAxioms.contains ·) then bad := bad.push n
-    let (uses, deps') := externalUses env library deps n
-    deps := deps'
-    let usesStr := if uses.isEmpty then "–" else ", ".intercalate (uses.map fun u => s!"`{u}`")
-    let axStr := ", ".intercalate (axs.toList.map toString)
-    rows := rows.push s!"| {label} | `{n}` | {usesStr} | {axStr} |"
-  for n in solutionResults ++ externalResults.map (·.2) do
-    let axs ← liftCoreM <| collectAxioms n
-    if axs.any (!standardAxioms.contains ·) then bad := bad.push n
-  -- Every declaration of the library, including private and auxiliary ones.
-  for c in library do
-    let axs ← liftCoreM <| collectAxioms c
-    if axs.any (!standardAxioms.contains ·) then bad := bad.push c
-  -- The routes: for each numbered result, its docstring's labels and the results it uses.
-  let results : NameSet := paperResults.foldl (fun s p => s.insert p.2) {}
-  let mut routes : Array String := #[]
-  for (label, n) in paperResults do
-    let labels ← docLabels env n
-    let uses := resultUses env library results n
-    routes := routes.push (s!"{label}\t{n}\t{",".intercalate labels.toList}\t" ++
+    unless checked.contains n do throwError m!"Missing proof declaration {n}"
+    let uses := resultUses env checked targets n
+    rows := rows.push (s!"{label}\t{n}\t{label}\t" ++
       ",".intercalate (uses.map toString).toList)
-  IO.FS.createDirAll ".lake"
-  IO.FS.writeFile routeFile ("\n".intercalate routes.toList ++ "\n")
-  logInfo ("\n".intercalate rows.toList ++
-    s!"\n\nChecked {library.size} declarations of the library: " ++
-    (if bad.isEmpty then "all use only the standard axioms." else "see the error."))
-  unless bad.isEmpty do
-    throwError m!"non-standard axioms used by: {bad}"
+  IO.FS.writeFile ".lake/route_deps.tsv" ("\n".intercalate rows.toList ++ "\n")
+  logInfo m!"Checked {checked.size} declarations including {required.length} Solution targets"
 
-end Audit
-
-#audit
+#verify_hybrid

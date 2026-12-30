@@ -50,7 +50,7 @@ theorem jc_leaf_moment_bound (θ z : ℝ) (hz : 1 ≤ z) (a b : DNA) :
       (jc θ a x.1 * jc θ b x.2) * (if x.1 = x.2 then z else 1)) ≤
       1 + (z - 1) * collisionCap θ := by
   rw [jc_leaf_moment]
-  exact add_le_add_left
+  exact add_le_add_right
     (mul_le_mul_of_nonneg_left (jc_collision_le θ a b) (sub_nonneg.mpr hz)) 1
 
 theorem agreement_power_product {L : Type*} [Fintype L] [DecidableEq L]
@@ -62,7 +62,8 @@ theorem agreement_power_product {L : Type*} [Fintype L] [DecidableEq L]
 theorem jc_pair_normalized {L : Type*} [Fintype L] [DecidableEq L]
     (θ : L → ℝ) (h : L → DNA × DNA) : ∑ x, jcPair θ h x = 1 := by
   unfold jcPair
-  rw [← Fintype.prod_sum]
+  rw [← Fintype.prod_sum (κ := fun _ : L => DNA × DNA)
+    (fun l a => jc (θ l) (h l).1 a.1 * jc (θ l) (h l).2 a.2)]
   simp [jc_leaf_pair_normalized]
 
 theorem jc_pair_nonnegative {L : Type*} [Fintype L]
@@ -93,7 +94,9 @@ theorem conditional_pair_moment {L : Type*} [Fintype L] [DecidableEq L]
           (if a.1 = a.2 then z else 1)) := by
   unfold expectation
   simp_rw [jcPair, agreement_power_product, ← Finset.prod_mul_distrib]
-  exact (Fintype.prod_sum _).symm
+  exact (Fintype.prod_sum (κ := fun _ : L => DNA × DNA) (fun l a =>
+    (jc (θ l) (h l).1 a.1 * jc (θ l) (h l).2 a.2) *
+      (if a.1 = a.2 then z else 1))).symm
 
 theorem conditional_pair_moment_bound {L : Type*} [Fintype L] [DecidableEq L]
     (θ : L → ℝ) (h0 : ∀ l, 0 ≤ θ l) (h1 : ∀ l, θ l ≤ 1)
@@ -137,12 +140,14 @@ theorem ancestral_pair_moment_bound {I L Ω : Type*} [Fintype L] [DecidableEq L]
     (hpair : HasAncestralPairLaw μ X θ i j) (z : ℝ) (hz : 1 ≤ z) :
     expectation μ (fun ω => z ^ (agreement (X ω i) (X ω j)).card) ≤ momentCap θ z := by
   rcases hpair with ⟨q, hq, hqsum, hqeq⟩
-  have hm := marginal_expectation μ (pairOutput X i j) (fun x => z ^ pairAgreement x)
+  have hm : expectation μ (fun ω => z ^ pairAgreement (pairOutput X i j ω)) =
+      expectation (finiteMarginal μ (pairOutput X i j)) (fun x => z ^ pairAgreement x) :=
+    marginal_expectation μ (pairOutput X i j) (fun x => z ^ pairAgreement x)
   have hf : finiteMarginal μ (pairOutput X i j) = pairMixture θ q := funext hqeq
   rw [hf] at hm
   have hm' : expectation μ (fun ω => z ^ (agreement (X ω i) (X ω j)).card) =
       expectation (pairMixture θ q) (fun x => z ^ pairAgreement x) := by
-    simpa [pairOutput, pairAgreement, agreement] using hm
+    exact hm
   rw [hm']
   exact mixed_pair_moment_bound θ h0 h1 q hq hqsum z hz
 

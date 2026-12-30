@@ -2,12 +2,8 @@ module
 
 public import Mathlib
 
-/-! The literal finite graphs and adaptive entry-query model.  This file's shared
-definitions are copied verbatim into the independent Palomar Challenge. -/
-
 @[expose] public section
 
--- BEGIN SHARED DEFINITIONS
 namespace BiconvexInput
 
 open scoped BigOperators
@@ -125,4 +121,3 @@ def recognitionChanged {p q : ℕ} (i : Fin p × Fin q)
     (by unfold recognitionPlus recognitionBase; infer_instance)
 
 end BiconvexInput
--- END SHARED DEFINITIONS

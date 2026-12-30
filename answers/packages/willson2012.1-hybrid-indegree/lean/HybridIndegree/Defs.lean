@@ -1,13 +1,12 @@
 module
 
-public import Mathlib.Data.Real.Basic
+public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Finset.Card
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Logic.Relation
 
 @[expose] public section
 
--- BEGIN SHARED DEFINITIONS
 noncomputable section
 
 namespace HybridIndegree
@@ -142,4 +141,3 @@ structure Positive : Prop where
 end StarParameters
 
 end HybridIndegree
--- END SHARED DEFINITIONS

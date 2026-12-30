@@ -1,5 +1,8 @@
 module
-public import TraceDistortion.Bounds
+public import TraceDistortion.Cut
+public import TraceDistortion.Forest
+public import TraceDistortion.Barrier
+public import TraceDistortion.Reduction
 public noncomputable section
 
 namespace TraceDistortionChallenge
@@ -84,5 +87,49 @@ theorem raw_weight_barrier (L : ℕ) (hL : 0 < L) (eps : ℝ) (heps : 0 < eps) :
       ∀ t : Fin k → Fin L → ℕ, (∀ i, StrictMono (t i)) →
         (randomInstanceHits p t : ℝ) ≤ (1/(L:ℝ)+eps) * (rowPairs k).card :=
   TraceDistortion.raw_weight_barrier L hL eps heps
+
+variable {r m q : ℕ}
+
+theorem grid_order (A : System r m q) (t : Fin r → Fin (2*q) → ℕ) :
+    Ordered A.trace (grid t) ↔ ∀ i, StrictMono (t i) :=
+  TraceDistortion.grid_order A t
+
+theorem grid_score (A : System r m q) (t : Fin r → Fin (2*q) → ℕ) :
+    score A.trace (grid t) = ∑ e, ∑ h, A.hit t e h :=
+  TraceDistortion.grid_score A t
+
+theorem grid_total (A : System r m q) : total A.trace = (q:ℚ) * ∑ e, A.w e :=
+  TraceDistortion.grid_total A
+
+theorem block_completeness (A : System r m q) (x : Fin r → ℤ) :
+    ∃ t, Ordered A.trace t ∧ score A.trace t = (q:ℚ) * A.value x :=
+  TraceDistortion.block_completeness A x
+
+theorem block_soundness (A : System r m q) (hq : 0 < q) (l : Labels (r*(2*q)))
+    (hl : Ordered A.trace l) :
+    ∃ x : Fin r → Fin (2*q), score A.trace l ≤ 4 * q * A.value (fun i => (x i).val) :=
+  TraceDistortion.block_soundness A hq l hl
+
+theorem transfer_gap (A : System r m q) (hq : 0 < q) (c s : ℚ) :
+    ((∃ x, c ≤ A.value x) → ∃ l, Ordered A.trace l ∧ q*c ≤ score A.trace l) ∧
+    ((∀ x, A.value x ≤ s) → ∀ l, Ordered A.trace l → score A.trace l ≤ 4*q*s) :=
+  TraceDistortion.transfer_gap A hq c s
+
+theorem block_compatible (A : System r m q)
+    (h : ∀ e f, A.u e = A.u f → A.v e = A.v f → A.a e = A.a f ∧ A.b e = A.b f) :
+    Compatible A.trace :=
+  TraceDistortion.block_compatible A h
+
+theorem mode_loss {D : Type} [Fintype D] [DecidableEq D] (mass : D → ℚ) (hn : ∀ d, 0 ≤ mass d)
+    (mode : D) (hm : ∀ d, mass d ≤ mass mode) (z : D) :
+    2*mass z - (∑ d, mass d) ≤ if z = mode then mass mode else 0 :=
+  TraceDistortion.mode_loss mass hn mode hm z
+
+theorem gap_separation (A : System r m q) (hq : 0 < q) (c s ρ : ℚ)
+    (hρ : 0 < ρ) (gap' : 4*s < ρ*c) (l : Labels (r*(2*q))) (hl : Ordered A.trace l)
+    (apx : ∀ t, Ordered A.trace t → ρ * score A.trace t ≤ score A.trace l) :
+    ((∃ x, c ≤ A.value x) → 4*q*s < score A.trace l) ∧
+    ((∀ x, A.value x ≤ s) → score A.trace l ≤ 4*q*s) :=
+  TraceDistortion.gap_separation A hq c s ρ hρ gap' l hl apx
 
 end TraceDistortionChallenge

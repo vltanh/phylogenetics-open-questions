@@ -1,7 +1,7 @@
 import LocusSymmetry.Patterns
 
 noncomputable section
-attribute [local instance] Classical.propDecidable
+open scoped Classical
 open scoped BigOperators
 namespace LocusSymmetry
 
@@ -19,9 +19,9 @@ theorem graph_site_contrast {V : Type*} [DecidableEq V] {m : ℕ}
         (if v = g.right e then 1 else 0)) * (if edgeCoord e = q then 1 else 0) := by
   by_cases hl : v = g.left e
   · have hr : v ≠ g.right e := by simpa [hl] using g.loopless e
-    simp [graphData, hl, hr, siteContrast_representative]
+    simp [graphData, hl, hr, g.loopless e, siteContrast_representative]
   · by_cases hr : v = g.right e
-    · simp [graphData, hl, hr, siteContrast_swap, siteContrast_representative]
+    · simp [graphData, hl, hr, (g.loopless e).symm, siteContrast_swap, siteContrast_representative, neg_ite]
     · simp [graphData, hl, hr, siteContrast_fixed]
 
 /-- Every coordinate of the *actual randomized alignment* is computed here. -/
@@ -48,7 +48,7 @@ theorem graph_contrast_action {V : Type*} [Fintype V] [DecidableEq V] {m : ℕ}
   rw [← Finset.sum_mul, Finset.sum_sub_distrib]
   simp
 
-theorem l1_injective_embedding {E J : Type*} [Fintype E] [Fintype J]
+private theorem l1_injective_embedding_dec {E J : Type*} [Fintype E] [Fintype J] [DecidableEq J]
     (f : E → J) (hf : Function.Injective f) (a : E → ℤ) :
     (∑ j, |∑ e, if f e = j then a e else 0|) = ∑ e, |a e| := by
   classical
@@ -63,25 +63,33 @@ theorem l1_injective_embedding {E J : Type*} [Fintype E] [Fintype J]
   rw [Finset.sum_comm]
   simp
 
+theorem l1_injective_embedding {E J : Type*} [Fintype E] [Fintype J]
+    (f : E → J) (hf : Function.Injective f) (a : E → ℤ) :
+    (∑ j, |∑ e, if f e = j then a e else 0|) = ∑ e, |a e| := by
+  exact l1_injective_embedding_dec f hf a
+
 theorem sign_difference (a b : Bool) :
     |signValue a - signValue b| = if a ≠ b then (2 : ℤ) else 0 := by
   cases a <;> cases b <;> norm_num [signValue]
 
-/-- The raw statistic is exactly twice the cut size, not four times it. -/
+/-- The raw statistic equals twice the cut size. -/
 theorem graph_score_cut {V : Type*} [Fintype V] [DecidableEq V] {m : ℕ}
     (g : EdgeData V (Fin m)) (s : Signs V) :
     rawScore (flipData s (graphData g)) = 2 * (cutSize g s : ℤ) := by
   classical
   unfold rawScore
   simp_rw [graph_contrast_action]
-  rw [l1_injective_embedding edgeCoord (edgeCoord_injective m)]
+  have hsum := l1_injective_embedding_dec edgeCoord (edgeCoord_injective m)
+    (fun e => signValue (s (g.left e)) - signValue (s (g.right e)))
+  rw [hsum]
   simp_rw [sign_difference]
   have h (e : Fin m) :
       (if s (g.left e) ≠ s (g.right e) then (2 : ℤ) else 0) =
       2 * (if s (g.left e) ≠ s (g.right e) then (1 : ℤ) else 0) := by
     split_ifs <;> norm_num
   simp_rw [h]
-  simp [← Finset.mul_sum, cutSize]
+  rw [← Finset.mul_sum]
+  simp only [Finset.sum_boole, cutSize]
 
 /-- Explicit witness-preserving MAX-CUT reduction to conditional tail attainability. -/
 theorem graph_threshold_iff {V : Type*} [Fintype V] [DecidableEq V] {m : ℕ}

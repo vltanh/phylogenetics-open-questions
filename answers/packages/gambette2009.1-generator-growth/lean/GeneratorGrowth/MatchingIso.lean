@@ -1,5 +1,8 @@
-import GeneratorGrowth.Caterpillars
+module
 
+public import GeneratorGrowth.Caterpillars
+
+@[expose] public section
 noncomputable section
 
 namespace GeneratorGrowth

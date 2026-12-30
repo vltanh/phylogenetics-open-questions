@@ -9,7 +9,7 @@ namespace PairwiseBlob
 set_option maxRecDepth 100000
 set_option maxHeartbeats 0
 
-/-- Theorem 2.1(a): literal graph and bridge certificates. -/
+/-- Literal graph and bridge certificates. -/
 theorem cycle_graph_certificate :
     binaryDAG (edgeSet cycleEdges) 8 cycleRank ∧
     connectedByCuts (edgeSet cycleEdges) ∧
@@ -23,7 +23,7 @@ theorem cycle_graph_certificate :
   repeat' apply And.intro
   all_goals decide +kernel
 
-/-- Theorem 2.1(b): the AD-side is separated by the bridge H--W. -/
+/-- The AD-side is separated by the bridge HW. -/
 theorem triangle_graph_certificate :
     binaryDAG (edgeSet triangleEdges) 7 triangleRank ∧
     connectedByCuts (edgeSet triangleEdges) ∧
@@ -38,7 +38,7 @@ theorem triangle_graph_certificate :
   repeat' apply And.intro
   all_goals decide +kernel
 
-/-- Theorem 2.2: each literal path is a simple path between the indicated taxa
+/-- Each literal path is a simple path between the indicated taxa
 in the appropriate displayed switching. -/
 theorem literal_path_certificates :
     goodPairPaths cycleEdges 7 cyclePathsL cycleVerticesL ∧
@@ -48,7 +48,7 @@ theorem literal_path_certificates :
   unfold goodPairPaths
   decide +kernel
 
-/-- Theorem 2.3(a): all six cycle correlations are computed from literal paths. -/
+/-- All six cycle correlations are computed from literal paths. -/
 theorem cycle_paths_evaluate (r₁ r₂ x z w γ a b c d : ℝ) :
     pathKernel (cycleWeights r₁ r₂ x z w a b c d) γ cyclePathsL cyclePathsR =
       cycleKernel x (r₁*r₂) z w γ a b c d := by
@@ -56,7 +56,7 @@ theorem cycle_paths_evaluate (r₁ r₂ x z w γ a b c d : ℝ) :
   fin_cases i <;>
     simp [pathKernel, pathProduct, cycleWeights, cyclePathsL, cyclePathsR, cycleKernel] <;> ring
 
-/-- Theorem 2.3(b): all six triangle correlations are computed from literal paths. -/
+/-- All six triangle correlations are computed from literal paths. -/
 theorem triangle_paths_evaluate (r₁ r₂ u v s γ a b c d : ℝ) :
     pathKernel (triangleWeights r₁ r₂ u v s a b c d) γ trianglePathsL trianglePathsR =
       triangleKernel (r₁*r₂) u v s γ a b c d := by
@@ -65,7 +65,7 @@ theorem triangle_paths_evaluate (r₁ r₂ u v s γ a b c d : ℝ) :
     simp [pathKernel, pathProduct, triangleWeights, trianglePathsL, trianglePathsR,
       triangleKernel, triangleReduced, armB, armC] <;> ring
 
-/-- Theorem 2.2 (root paths): literal root-to-leaf paths used by the character formula. -/
+/-- Literal root-to-leaf paths used by the character formula. -/
 theorem literal_root_path_certificates :
     goodRootPaths cycleEdges 7 cycleRootPathsL cycleRootVerticesL ∧
     goodRootPaths cycleEdges 5 cycleRootPathsR cycleRootVerticesR ∧
@@ -74,20 +74,20 @@ theorem literal_root_path_certificates :
   unfold goodRootPaths
   decide +kernel
 
-/-- Theorem 2.4(a): the fourth cycle coefficient is evaluated on literal paths. -/
+/-- The fourth cycle coefficient is evaluated on literal paths. -/
 theorem cycle_parity_evaluate (r₁ r₂ x z w γ a b c d : ℝ) :
     parityMixture (cycleWeights r₁ r₂ x z w a b c d) γ cycleRootPathsL cycleRootPathsR =
       cycleFourth x (r₁*r₂) z w γ a b c d := by
   simp [parityMixture,parityProduct,Fin.prod_univ_succ,Fin.sum_univ_succ,
     cycleWeights,cycleRootPathsL,cycleRootPathsR,cycleFourth]
-  <;> ring
+  ring
 
-/-- Theorem 2.4(b): the fourth triangle coefficient is evaluated on literal paths. -/
+/-- The fourth triangle coefficient is evaluated on literal paths. -/
 theorem triangle_parity_evaluate (r₁ r₂ u v s γ a b c d : ℝ) :
     parityMixture (triangleWeights r₁ r₂ u v s a b c d) γ
         triangleRootPathsL triangleRootPathsR = triangleFourth (r₁*r₂) a b c d := by
   simp [parityMixture,parityProduct,Fin.prod_univ_succ,Fin.sum_univ_succ,
     triangleWeights,triangleRootPathsL,triangleRootPathsR,triangleFourth]
-  <;> ring
+  ring
 
 end PairwiseBlob

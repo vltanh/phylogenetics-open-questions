@@ -1,5 +1,8 @@
-import RankedForests.PolynomialDefs
+module
 
+public import RankedForests.Defs
+
+@[expose] public section
 namespace RankedForests
 
 private theorem term_mem_support {p : Poly} {t : List ℕ × ℚ}

@@ -1,1 +1,0 @@
-The-Anh Vu-Le requested the study. OpenAI Codex (GPT-6) checked the local sourced characterization, derived the recurrences and exceptional maxima, and drafted the paper and Lean source. The independent multiset enumeration follows the approach from fischer2023-balance.50, available under the Apache-2.0 license at commit 6151382816b348e1b66474e5e4f11177d58e5d24.

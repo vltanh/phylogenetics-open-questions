@@ -1,6 +1,9 @@
-import TomCompletion.Defs
-import Mathlib.Data.Fintype.EquivFin
+module
 
+public import TomCompletion.Defs
+public import Mathlib.Data.Fintype.EquivFin
+
+@[expose] public section
 namespace TomCompletion
 variable {V : Type*} [SemilatticeInf V]
 

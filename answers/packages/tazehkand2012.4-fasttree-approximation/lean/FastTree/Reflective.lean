@@ -1,4 +1,8 @@
-import FastTree.Counts
+module
+
+public import FastTree.Counts
+
+@[expose] public section
 
 namespace FastTree
 
@@ -8,10 +12,12 @@ open scoped BigOperators
 variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {H : Hierarchy V} {x y z : V}
 
+omit [Fintype V] [LinearOrder V] in
 theorem displays_swap (h : Displays H x y z) : Displays H y x z := by
   obtain ⟨C, hC, hx, hy, hz⟩ := h
   exact ⟨C, hC, hy, hx, hz⟩
 
+omit [LinearOrder V] in
 theorem displays_incompatible (ht : IsTree H) (h : Displays H x y z) :
     ¬Displays H x z y := by
   obtain ⟨C, hC, hx, hy, hz⟩ := h
@@ -21,6 +27,7 @@ theorem displays_incompatible (ht : IsTree H) (h : Displays H x y z) :
   · exact hz (hDC hz')
   · exact (disjoint_left.mp hd) hx hx'
 
+omit [Fintype V] [LinearOrder V] in
 theorem reflected_symm (H : Hierarchy V) (x y z : V) :
     reflected H x y z ↔ reflected H y x z := by
   constructor <;> rintro ⟨hxy, hxz, hyz, h⟩
@@ -67,6 +74,7 @@ theorem reflective_weight (hH : Reflective H) (x y : V) (hxy : x ≠ y) :
   unfold closeness
   linarith
 
+omit [LinearOrder V] in
 theorem positive_card (R : V → V → V → Prop) (x y : V) [DecidablePred (R x y)] :
     positive R x y = ((univ.filter (R x y)).card : ℤ) := by
   classical
@@ -121,7 +129,7 @@ theorem reflective_lca_weight (hH : Reflective H) (x y : V) (hxy : x ≠ y)
     rw [sum_sub_distrib]
     have hc : (∑ z : V, if z ∈ C then (1 : ℤ) else 0) = C.card := by
       calc
-        _ = ∑ z ∈ C, (1 : ℤ) := by simp [← sum_filter]
+        _ = ∑ z ∈ C, (1 : ℤ) := by simp
         _ = _ := by simp
     rw [hc]
     simp

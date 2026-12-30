@@ -1,6 +1,6 @@
 module
 
-public import Std.Tactic
+public import IndexSpectra.WeightDefs
 
 @[expose] public section
 
@@ -8,11 +8,6 @@ namespace IndexSpectra
 
 theorem strong_induction_on {motive : Nat → Prop} (n : Nat)
     (h : ∀ n, (∀ m, m<n → motive m) → motive n) : motive n := Nat.strongRecOn n h
-
-/-- Number of one-bits in a natural number. -/
-def weight (n : Nat) : Nat := if n = 0 then 0 else weight (n / 2) + n % 2
-termination_by n
-decreasing_by omega
 
 @[simp] theorem weight_zero : weight 0 = 0 := by rw [weight]; simp
 @[simp] theorem weight_one : weight 1 = 1 := by rw [weight]; simp

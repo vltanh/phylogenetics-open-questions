@@ -96,7 +96,11 @@ theorem tropical_scale (u v : I → ℝ) (c : ℝ) (hc : 0 ≤ c) :
 theorem hilbert_logKernel (f : ℝ → ℝ) (u v : I → ℝ) :
     hilbert (f ∘ u) (f ∘ v) = tropical (logKernel f ∘ u) (logKernel f ∘ v) := by
   have h := spread_neg (fun i => Real.log (f (u i))-Real.log (f (v i)))
-  simpa [hilbert, tropical, logKernel, Function.comp_def] using h.symm
+  change spread (fun i => Real.log (f (u i)) - Real.log (f (v i))) =
+    spread (fun i => -Real.log (f (u i)) - -Real.log (f (v i)))
+  convert h.symm using 2
+  funext i
+  ring
 
 /-- The classical exponential identity, included to fix the biological units. -/
 theorem exponential_identity (u v : I → ℝ) (c : ℝ) (hc : 0 ≤ c) :
@@ -139,13 +143,13 @@ theorem tropical_cherries (s t H : ℝ) : tropical (cherry s H) (cherry t H) = |
   · apply spread_le
     intro i j
     by_cases hi : i=0 <;> by_cases hj : j=0 <;> simp [cherry, hi, hj]
-    · exact le_abs_self _
-    · simpa [abs_sub_comm] using le_abs_self (t-s)
+    · linarith [le_abs_self (s - t)]
+    · linarith [neg_le_abs (s - t)]
   · apply abs_le.mpr
     constructor
     · have h := sub_le_spread (fun i => cherry s H i-cherry t H i) 1 0
       change _ ≤ tropical (cherry s H) (cherry t H) at h
-      simp only [cherry, if_pos, if_neg, Fin.one_ne_zero, sub_self, zero_sub] at h
+      norm_num [cherry] at h
       linarith
     · have h := sub_le_spread (fun i => cherry s H i-cherry t H i) 0 1
       simpa [tropical, cherry] using h

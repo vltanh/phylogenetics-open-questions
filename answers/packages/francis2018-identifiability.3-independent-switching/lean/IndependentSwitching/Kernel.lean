@@ -1,4 +1,8 @@
-import IndependentSwitching.Identifiability
+module
+
+public import IndependentSwitching.Identifiability
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators
@@ -7,7 +11,7 @@ open Matrix Kronecker
 namespace IndependentSwitching
 
 @[simp] theorem bitKernel_sum (p : ℝ) (b : Bool) : ∑ c, bitKernel p b c = 1 := by
-  cases b <;> simp [bitKernel, Fintype.sum_bool] <;> ring
+  cases b <;> simp [bitKernel]
 
 theorem bitKernel_comm (p : ℝ) (b c : Bool) : bitKernel p b c = bitKernel p c b := by
   simp [bitKernel, eq_comm]
@@ -27,7 +31,7 @@ theorem inverseBitKernel_mul (p : ℝ) (hp : p ≠ (1:ℝ)/2) :
   have hd' : 1 - p*2 ≠ 0 := by simpa only [mul_comm p 2] using hd
   ext b c
   cases b <;> cases c <;>
-    simp [Matrix.mul_apply, Fintype.sum_bool, inverseBitKernel, bitKernel] <;>
+    simp [Matrix.mul_apply, inverseBitKernel, bitKernel] <;>
     field_simp [hd, hd'] <;> ring
 
 /-- Independent multiplication of transition kernels factors on product test functions. -/
@@ -50,7 +54,7 @@ theorem kronecker_mulVec_product {I J : Type*} [Fintype I] [Fintype J]
   induction ps with
   | nil =>
     cases s
-    letI : Unique (Bits 0) := inferInstanceAs (Unique Unit)
+    let : Unique (Bits 0) := inferInstanceAs (Unique Unit)
     exact (Fintype.sum_unique (fun t : Bits 0 => (1 : Matrix (Bits 0) (Bits 0) ℝ) () t)).trans
       (Matrix.one_apply_eq (n := Bits 0) ())
   | cons p ps ih =>
@@ -63,7 +67,7 @@ theorem kronecker_mulVec_product {I J : Type*} [Fintype I] [Fintype J]
 @[simp] theorem switchingKernel_one (ps : List ℝ) :
     switchingKernel ps *ᵥ (1 : Bits ps.length → ℝ) = 1 := by
   funext s
-  simpa [Matrix.mulVec, dotProduct] using switchingKernel_sum ps s
+  simp [Matrix.mulVec, dotProduct]
 
 theorem switchingKernel_comm (ps : List ℝ) (s t : Bits ps.length) :
     switchingKernel ps s t = switchingKernel ps t s := by
@@ -88,7 +92,7 @@ theorem switchingKernel_nonneg (ps : List ℝ) (hp : AdmissibleRates ps)
     have htail : AdmissibleRates ps := fun q hq => hp q (by simp [hq])
     exact mul_nonneg (bitKernel_nonneg p hhead.1 hhead.2 _ _) (ih htail _ _)
 
-/-- Explicit inverse for arbitrary heterogeneous switching rates away from 1/2. -/
+/-- `thm:kernel` The product of the bit inverses is a left inverse. -/
 theorem inverseSwitchingKernel_mul (ps : List ℝ) (hp : NoFairRates ps) :
     inverseSwitchingKernel ps * switchingKernel ps = 1 := by
   induction ps with
@@ -123,7 +127,7 @@ theorem fair_rate_kernel_vector (ps : List ℝ) (hp : (1:ℝ)/2 ∈ ps) :
       let contrast : Bool → ℝ := fun b => if b then 1 else -1
       have hcontrast : bitKernel ((1:ℝ)/2) *ᵥ contrast = 0 := by
         funext b
-        cases b <;> norm_num [Matrix.mulVec, dotProduct, Fintype.sum_bool, bitKernel, contrast]
+        cases b <;> norm_num [Matrix.mulVec, dotProduct, bitKernel, contrast]
       let v : Bits (((1:ℝ)/2) :: ps).length → ℝ := fun s => contrast s.1 * 1
       refine ⟨v, ?_, ?_⟩
       · intro h
@@ -151,7 +155,7 @@ theorem fair_rate_kernel_vector (ps : List ℝ) (hp : (1:ℝ)/2 ∈ ps) :
         ext s
         simp
 
-/-- The nonsingularity boundary is exactly a switching probability of one half. -/
+/-- `thm:kernel` The switch kernel is injective precisely when all rates differ from one half. -/
 theorem switchingKernel_injective_iff (ps : List ℝ) :
     Function.Injective (switchingKernel ps).mulVec ↔ NoFairRates ps := by
   constructor
@@ -172,7 +176,7 @@ theorem switchingKernel_injective_iff (ps : List ℝ) :
     change Fintype.card (Bool × Bits n) = 2^(n+1)
     simp [Fintype.card_prod, ih, pow_succ, Nat.mul_comm]
 
-/-- Heterogeneous switching identifies the entire hidden emission/transition representation. -/
+/-- `thm:kernel` The nonhalf model determines the dimension, emissions and switching matrix up to relabelling. -/
 theorem independent_switching_identifiable {A : Type*} [Fintype A]
     (ps qs : List ℝ)
     (M : Model (Bits ps.length) A) (N : Model (Bits qs.length) A)

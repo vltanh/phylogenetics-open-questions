@@ -1,4 +1,8 @@
-import B2Variance.FiniteSums
+module
+
+public import B2Variance.FiniteSums
+
+@[expose] public section
 
 namespace B2Variance
 
@@ -164,7 +168,7 @@ theorem yule_variance_step (n : ℕ) :
       yule n collision / (n + 1 : ℚ) - 1 / (n + 1 : ℚ) ^ 2 := by
   simp only [variance, yule_mean_step, yule_square_step]
   have hn : (n + 1 : ℚ) ≠ 0 := by positivity
-  field_simp [hn] <;> ring
+  field_simp [hn]; ring
 
 theorem centralFactor_step (n : ℕ) :
     centralFactor (n + 1) = (1 - 1 / (2 * (n + 1 : ℚ))) * centralFactor n := by
@@ -197,6 +201,6 @@ theorem yule_variance (n : ℕ) :
     rw [yule_variance_step, ih, yule_collision, centralFactor_step]
     simp only [harmonic2, Finset.sum_range_succ]
     have hn : (n + 1 : ℚ) ≠ 0 := by positivity
-    field_simp [hn] <;> ring
+    field_simp [hn]; ring
 
 end B2Variance

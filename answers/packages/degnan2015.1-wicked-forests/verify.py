@@ -1,6 +1,6 @@
-"""Exact certificates for rooted, unranked wicked forests on six, seven, and fully paired eight taxa.
+"""Exact certificates for rooted, unranked wicked forests and history obstructions.
 
-Run with Python 3.10+; only the standard library is used. A lineage is its
+The verifier uses the Python 3.10+ standard library. A lineage is its
 leaf bitmask. Bit s in a topology records an internal clade with leaf mask s.
 """
 from collections import Counter, defaultdict
@@ -244,6 +244,18 @@ def per_sequence(a, b, survival):
                for rate in rates)
 
 
+SIX_WITNESS = (
+    ((3, 50), (12, 50), (15, 1), (48, 270)),
+    ((3, 50), (48, 50), (51, 1), (12, 270)),
+    ((12, 50), (48, 50), (60, 1), (3, 270)),
+)
+
+PAIRED_WITNESS = tuple(
+    ((a, 500), (b, 1000), (a+b, 1), (c, 3000), (a+b+c, 1), (d, 6000))
+    for a, b, c, d in permutations((3, 12, 48, 192)) if a < b
+)
+
+
 # Postorder (proper clade mask, 1000 * (1 - exp(-length))).
 WITNESS = (
     ((12,50),(18,50),(30,1),(62,1),(65,1)),
@@ -283,6 +295,7 @@ def lower_check(n, family, scale, margin, restrict=False):
     assert len(set(trees)) == len(family) and set(trees) <= set(topologies(full))
     allowed = set().union(*(set(bits(t)) for t in trees)) if restrict else None
     for own, row in zip(trees, family):
+        assert len(row) == n-2 and all(0 < h < scale for _, h in row)
         survival = {s: Fraction(scale-h, scale) for s, h in row}
         order = postorder(own, full)
         values = [Fraction(0) for _ in trees]
@@ -313,6 +326,10 @@ def lower_check(n, family, scale, margin, restrict=False):
 
 
 if __name__ == "__main__":
+    if not __debug__:
+        raise RuntimeError("assertions are required for verification")
+    lower_check(6, SIX_WITNESS, 1000, Fraction(17, 10000))
+    lower_check(8, PAIRED_WITNESS, 10000, Fraction(3, 100000), restrict=True)
     lower_check(7, WITNESS, 1000, Fraction(3, 100000))
     lower_check(8, EIGHT_WITNESS, 10000, Fraction(6, 10**9), restrict=True)
     six_edges, six_candidates = upper(6, 4)

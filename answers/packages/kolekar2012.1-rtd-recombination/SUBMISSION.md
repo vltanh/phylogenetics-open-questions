@@ -1,33 +1,24 @@
-# Palomar submission package
+# Local verification
 
-Prepared for review; no external submission or acceptance has occurred.
+The project uses the toolchain in [lean-toolchain](lean/lean-toolchain) and the dependencies pinned in the [manifest](lean/lake-manifest.json). The [Comparator configuration](lean/palomar/RTDMosaic/comparator.json), [Challenge](lean/palomar/RTDMosaic/Challenge.lean), [Solution](lean/palomar/RTDMosaic/Solution.lean) and [metadata](lean/palomar/RTDMosaic/formalization.yaml) follow the order of the [formalization map](docs/FORMALIZATION.md).
 
-## Coordinates
-
-- Project directory: `kolekar2012.1-rtd-recombination/lean`
-- Challenge: `palomar/RTDMosaic/Challenge.lean`
-- Solution: `palomar/RTDMosaic/Solution.lean`
-- Comparator configuration: `palomar/RTDMosaic/comparator.json`
-- Metadata: `palomar/RTDMosaic/formalization.yaml`
-- Targets: 22
-- Toolchain and Mathlib: `v4.37.0-rc1`, pinned manifest included
-- Archive: `submission.zip`; checksum: `submission.zip.sha256`
-
-The independent Challenge imports only Mathlib and copies all canonical definitions in namespace `RTDMosaic`. The Solution imports the proof library, uses the same canonical namespace, and repeats the target statements in `RTDMosaicChallenge`. It never imports the Challenge. This is the same separation as the requested reference layout.
-
-## Source review and future execution
+Use Python 3.11 or later with assertions enabled. The schema check uses [requirements.txt](checks/requirements.txt), the manuscript check uses `pdftotext`, and Comparator requires local `leanexport`, `comparator`, `con-ron` and `nanoda_bin` tools compatible with the toolchain. Run the checks from the package root.
 
 ```sh
-python3 lean/scripts/sync_challenge_defs.py --check
-python3 checks/verify.py
-python3 checks/package.py --check
-cd lean
-lake exe cache get
-lake build
-lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/RTDMosaic/comparator.json
+(cd lean && lake build)
+python3 -B checks/catalogue.py --schema
+python3 -B checks/check_package.py
+python3 -B checks/verify.py
+python3 -B checks/verify_local.py
+python3 -B checks/comparator.py
+python3 -B checks/check_routes.py
 ```
 
-The last four commands have not been run. A submission reviewer must elaborate the drafts, resolve any elaboration errors, run the axiom audit, and execute Comparator/NanoDa before interpreting the source as a kernel certificate. No sandbox bypass or acceptance claim is made.
+The local Comparator script runs the declaration audit and writes the proof dependencies to `lean/.lake/route_deps.tsv`. The route check compares them with the references in the TeX proofs. The [verification record](checks/VERIFICATION.md) describes the scope of the executable tests.
 
-The complete mathematical statements and limitations are in the manuscript. The Python prototype uses the same moment identities but is not formally extracted or verified code. Catalogue status remains **Partial**.
+The [archive](palomar-source.zip) contains the source, manuscript and local checks. From the repository copy, the following commands verify the distribution.
+
+```sh
+python3 -B checks/build_archive.py --check
+sha256sum --quiet -c MANIFEST.sha256
+```

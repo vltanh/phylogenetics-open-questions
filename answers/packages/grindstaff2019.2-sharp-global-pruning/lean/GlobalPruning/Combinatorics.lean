@@ -50,7 +50,8 @@ variable {α : Type*} [Fintype α] [DecidableEq α]
       simpa using (Finset.mem_sdiff.mp ha).2
     have hc := Finset.card_le_card hu
     rw [hsL] at hid
-    simp only [I, Finset.mem_Icc, missing] at *
+    change s.card ∈ I
+    simp only [I, Finset.mem_Icc, missing]
     omega
   have hi : (fiber S L t : Set (Finset α)).InjOn Finset.card := by
     intro a ha b hb hab

@@ -43,7 +43,7 @@ def solve(a, b):
 
 
 def exact_nnls(n, d):
-    """Uncapped exhaustive reference for SMALL checks; not the proposed algorithm."""
+    """Enumerate primal supports with dense rational normal equations."""
     a = literal_A(n)
     m = len(a)
     for mask in range(1 << m):

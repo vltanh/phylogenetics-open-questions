@@ -1,0 +1,662 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\DeclareMathOperator{\opt}{opt}
+\DeclareMathOperator{\lit}{lit}
+\newcommand{\lab}{\Lambda}
+\newcommand{\size}[1]{\lvert #1\rvert}
+\title{Approximation barriers for agreement between two phylogenetic networks}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+How much common branching structure can be recovered efficiently from
+two rooted phylogenetic networks of unbounded level? Under topological
+containment, every fixed approximation factor is NP-hard, even for a tree
+and a network. A routing construction converts a degree-three matching
+instance on parts of size \(q\) into an agreement instance with optimum
+\(11(q+1)+\nu\), where \(\nu\) is the maximum matching size. Replacing
+leaves by copies of a network multiplies optima and amplifies the gap.
+Under the literal subgraph condition after restriction, the agreement
+optimum on a different pair is \(2\alpha(G)+1\) for a simple graph
+\(G\). The pair has \(4\size{V(G)}+1\) labels. This rules out even a
+factor \(n^{1-\varepsilon}\) in the label count \(n\) for fixed
+\(0<\varepsilon<1\), unless \(\mathsf P=\mathsf{NP}\).
+\end{abstract}
+
+\section{The containment operation matters}
+
+Choy, Jansson, Sadakane and Sung \cite[\S5, p.~146]{choy} ask about
+polynomial-time approximation of maximum agreement phylogenetic
+subnetwork (MASN) on two networks without a constant bound on the level.
+The level bounds the number of vertices of indegree two in each
+biconnected component of the underlying undirected graph.
+Jansson and Sung \cite[\S4.1, Theorem~14]{nested} establish exact
+NP-hardness for two inputs, one a binary tree. The approximation question
+does not prescribe a ratio. If \(n\) labels are common to the inputs and
+\(n>0\), a single common labelled leaf gives a factor \(n\) in either
+model. We study when one can guarantee substantially more.
+A factor \(C\ge1\) means a feasible agreement with at least \(1/C\) of
+the optimum score. Input size includes the explicit graphs.
+
+\paragraph{Networks and restriction.}
+Use finite rooted simple directed acyclic graphs. Every vertex is
+reachable from the root. The root has indegree zero, other vertices have
+indegree one or two, and outdegree is at most two. Sinks and only sinks
+have labels, all distinct. Write \(\lab(N)\) for the label set. A graph
+is reduced if no vertex has indegree and outdegree both one. Inputs are
+reduced unless otherwise specified. A tree has indegree one away from
+the root. To restrict to a set \(K\) of labels, keep precisely the
+vertices on root-to-\(K\) paths and their intervening arcs. Repeatedly
+contract the outgoing arc of any vertex of outdegree one and indegree
+less than two, coalescing parallel arcs. A unary root can disappear.
+
+\paragraph{Topological containment.}
+In the display interpretation, the agreement may use a subgraph with
+unused branches discarded and unary vertices suppressed after edge
+selection. This is the topological reading of the recurrence in
+\cite[\S3]{choy} and the deletion and contraction operations in
+\cite[\S1.1, pp.~121--122]{nested}. In particular unused vertices need
+not belong to the selected subgraph. Any common network so embedded can
+be resolved to a common tree on the same labels. Keep one incoming arc
+at each hybrid of that agreement, prune dead branches and suppress unary
+vertices. Each leaf remains reachable by following its unique chain of
+ancestors backwards.
+
+Equivalently a displayed tree is embedded by an injective map on
+vertices and nonempty directed paths for its arcs. A path includes
+no other vertex image, and paths can intersect only at images of common
+endpoints. The root image may be below the input root. Write
+\(\opt(N,M)\) for the maximum label count in a common display, with
+value zero if none exists. Preliminary restriction to the witness labels
+preserves displays. Each suppressed vertex lies on at most one selected
+route after insignificant unary vertices are removed from the witness.
+Arcs that coalesce are interchangeable at such a passage. Conversely a
+route in the restriction expands by reversing the contractions, choosing
+one preimage of each used arc. An embedding extends to a choice of one
+parent per hybrid by choosing arbitrarily where no embedded incoming arc
+is present. Its minimal subtree on the retained leaves persists.
+
+\paragraph{Unsubdivided containment.}
+Read the word \emph{subgraph} in \cite[\S1.1, p.~136]{choy} literally.
+A reduced labelled network \(T\) is accepted if for some
+\(\lab(T)\subseteq K\subseteq\lab(N)\cap\lab(M)\) it occurs by
+label-preserving subgraph injections in both restrictions to \(K\).
+Each arc must map to an arc, with no further suppression. We allow the
+root image to move and any order of contractions. Denote the maximum
+score by \(\lit(N,M)\). Section~\ref{sec:strict} gives a reduction whose
+upper bound works for every such order and superset. Its lower witnesses
+use \(K=\lab(T)\), retain the input roots, and work for every order.
+
+For example, compare a cherry with labels \(a,b\) to the network with
+arcs \(r\to x,r\to h,x\to h,x\to a,h\to b\). Keeping both labels
+leaves the second network intact. A two-leaf subgraph of the cherry
+must include its common parent and both arcs. No such parent exists in
+the second restriction. Choosing \(x\to h\) as the parent arc of
+\(h\) gives a displayed cherry after suppression. The scores are one
+for \(\lit\) and two for \(\opt\).
+
+\section{Disjoint branches and common displays}
+
+A form is a leaf with a label or an ordered fork of two forms. At each
+fork either order may be used. A span of \(t\) in \(N\), starting at
+\(u\) with allowed set \(A\), requires \(u\in A\) and one of the
+following operations.
+\begin{itemize}
+\item Read a leaf of the indicated label at \(u\).
+\item Pass through an arc from \(u\) to a child with a span of \(t\)
+in \(A\).
+\item Read a fork at \(u\) using the child arcs, with spans of its
+forms in disjoint subsets of \(A\).
+\end{itemize}
+A span may be extended back to the root by passes if all vertices are
+allowed. Disjointness and uniqueness of labels imply that every
+realized form has distinct labels.
+
+\begin{lemma}\label{lem:equiv}
+For any networks on the same label type, the maximum label count of a
+common form with spans in both networks is \(\opt(N,M)\), using zero
+for an empty feasible family.
+\end{lemma}
+\begin{proof}
+Given a path embedding, assign each vertex on an arc path except the
+start to its target in the displayed tree. Give an image vertex to its
+own tree vertex. The assignments agree where they overlap, by the
+intersection rules and acyclicity. At any fork, the regions assigned to
+descendants of the two children are disjoint, since a tree vertex has
+a unique ancestor chain. Read the same child order in both displays,
+use passes along the intervening paths and pass through any unary
+tree vertices. Induction on the number of descendants gives a common
+form on exactly the tree labels.
+
+Conversely, use the distinct subforms as the vertices of a tree. The two
+children have disjoint nonempty label sets, so no subform occurs in
+both. Each proper subform has a unique parent. Map each fork to its
+branch point and each leaf to its labelled vertex. Collect intervening
+passes into paths, omitting the prefix above the first branch or leaf.
+The two child regions are disjoint, and a descendant path cannot revisit
+an ancestor by acyclicity. This gives the required injections and arc
+paths. Numbering the finite set of tree vertices preserves them.
+\end{proof}
+
+\section{A linear offset for three-dimensional matching}
+
+Write \([s]=\{0,\ldots,s-1\}\). Take \(q\ge1\), a set
+\(M\subseteq[q]^3\) of triples, and at most three occurrences of every
+value in each coordinate. Write \(\nu(M)\) for the maximum size of a
+set of triples with no repeated coordinate in any position. Let
+\(k=q+1\). For a parameter \(t\ge0\), put \(D=t+2\). A comb with a
+list of side trees and a terminal tree attaches each side tree by a
+fork whose other child continues to the next tree.
+
+\paragraph{Labels and the tree.}
+For each axis \(c\in[3]\) and value \(j\in[k]\), create three occurrence
+labels \((c,j,r)\), \(r\in[3]\). Assign the triples using \(j\) on axis
+\(c\) distinct ranks \(r\) there. Each triple receives its three labels.
+Unused ranks, including all ranks at \(j=q\), are spare labels. For each
+\(i\in[k]\), make a private pair of labels \(P_i\). There are \(11k\)
+labels so far. Make a further \(D\) guard labels and let \(T_D\) be
+their comb with its last leaf terminal. The first input is a comb ending
+in \(T_D\). Its side trees, in order, are the following.
+\begin{enumerate}
+\item For each triple in any fixed order, its axis-zero leaf paired
+with a cherry on its axis-one and axis-two leaves.
+\item The cherries \(P_i\) in increasing order of \(i\).
+\item Each spare label separately, in any fixed order.
+\end{enumerate}
+
+\paragraph{The routing network.}
+The second input is a comb with \(k\) slots as side branches, ending in
+the same \(T_D\). Slot \(i\) has a fork with the private cherry \(P_i\)
+on one side. Its other side forks into axis zero and a joint branch
+for axes one and two, which splits again. For each axis \(c\), its
+branch starts at row vertex \(R^c_{i,0}\). Each axis uses a separate
+array of row and column vertices. For \(i,j\in[k]\) put
+\[
+\begin{aligned}
+ R^c_{i,j} &\longrightarrow C^c_{j,i}, \quad
+ \begin{cases}R^c_{i,j+1}&j+1<k,\\ C^c_{i,0}&j+1=k,\end{cases}\\
+ C^c_{j,i} &\longrightarrow
+ \begin{cases}C^c_{j,i+1}&i+1<k,\\ H^c_j&i+1=k.\end{cases}
+\end{aligned}
+\]
+Here \(H^c_j\) roots the tree on the three occurrence labels for
+\((c,j)\), with rank zero on one side and the other ranks paired.
+The extra final row arcs supply the second parent of each initial
+column vertex. The two destinations at the end of a row are distinct
+since \(k\ge2\). Each column vertex has indegree two and outdegree one.
+All other internal vertices have two children. Rows precede columns,
+which precede the occurrence trees, so the graph is acyclic and rooted.
+
+The construction uses the comb and routing principle of
+\cite[\S4.1]{nested}. Each complete triple consumes a shared
+vertex in each of its three coordinates. A private cherry gives up just
+one point relative to a complete triple.
+
+\begin{theorem}\label{thm:board}
+If \(11k\le D+2k\), the common display optimum of these inputs is
+\(D+2k+\nu(M)\).
+\end{theorem}
+\begin{proof}
+Use the spans of Lemma~\ref{lem:equiv}. For any matching of size \(s\),
+take its triple trees in their order on the first comb. Use slots
+\(0,\ldots,s-1\) for them and take \(P_i\) at each remaining slot.
+Retain every guard. This form fits the first input by passing over the
+other attachments. For a triple assigned to slot \(i\) with coordinate
+\(j\) on axis \(c\), follow row \(i\) up to \(R^c_{i,j}\), enter
+\(C^c_{j,i}\), and follow that column to \(H^c_j\). Select the
+assigned occurrence. Distinct slots have different rows and the matching
+ensures different columns on every axis. Thus all required spans are
+disjoint below their branching points and the score is
+\(D+3s+2(k-s)\).
+
+Conversely let a common form retain a guard. Every subform free of guards
+has its labels within one side tree of the first comb. Indeed the
+branch containing the remaining comb at any used spine fork contains
+a guard, while all other labels at that fork come from the single
+side tree. Passing over a fork preserves the statement. Inside the
+terminal tree all leaves are guards. This proves the assertion by
+induction down the comb.
+
+Now follow the second spine. Whenever a slot contributes leaves, they
+form a single subform, since the guard is below the spine and no slot
+can reach it. Thus each slot contributes at most three leaves. Equality
+requires all the labels of one triple. To obtain such a label on axis
+\(c\) with value \(j\), the slot must pass through \(H^c_j\), its
+only entry into the corresponding occurrence tree. Spans of different
+slots are disjoint. Consequently the full slots give a matching and
+the other slots contribute at most two leaves each. Including the guards
+gives the upper bound. If no guard is retained, \(11k\) already bounds
+the score.
+\end{proof}
+
+Call an instance good if both inputs are reduced, have the same labels
+and have roots with two children, and the first is a tree. Its cost
+\(s(I)\) is its total number of vertices. For the construction above the
+tree has \(2(11k+D)-1\) vertices. The network has
+\(6k^2+22k+2t+3\), counting \(6k^2\) row and column vertices,
+\(15k\) occurrence-tree vertices, \(7k\) spine and slot vertices, and
+\(2D-1\) terminal vertices. Hence the cost is
+\(6k^2+44k+4t+6\).
+
+\paragraph{An instance-dependent choice of offset.}
+Define the set \(F\) and integer \(B\) by
+\[
+\begin{aligned}
+ F={}&\{(i,q+i),(q+i,i):i\in[q]\}\\
+    &{}\cup\{(x,z),(q+z,q+x):(x,y,z)\in M\},\\
+ B={}&6(2q+1)+2q+\size F+\size M .
+\end{aligned}
+\]
+The set counts distinct pairs. It is needed only to specify the
+desired additive term.
+
+\begin{theorem}\label{thm:specified}
+Taking \(D=B-2k\) gives a good instance \(I\) with
+\(s(I)+1\le200k^2\), value \(B+\nu(M)\), and \(B\le31q\).
+\end{theorem}
+\begin{proof}
+The first part of \(F\) consists of \(2q\) distinct pairs.
+Also \(\size F\le2q+2\size M\), and summing the first-coordinate
+degrees gives \(\size M\le3q\). Thus
+\(11k\le16q+6\le B\le25q+6\le31q\).
+This allows \(t=B-2k-2\) and bounds \(t\) by \(31q\), giving the
+stated size estimate. The root and degree conditions follow from
+the construction. Theorem~\ref{thm:board} gives the value. Numbering
+both vertex sets separately and coding labels by a common injection
+preserve the score, since the spans in Lemma~\ref{lem:equiv} transport
+in both directions under these codings.
+\end{proof}
+
+\begin{corollary}\label{cor:offset}
+There is a uniform map from the matching instances to pairs of networks
+with natural-number vertices and labels, cost at most \(c(q+1)^3\)
+for an absolute \(c\), the prescribed score \(B+\nu(M)\), and the
+same bounds on \(B\) and input conditions.
+\end{corollary}
+\begin{proof}
+Use Theorem~\ref{thm:specified} with \(c=200\), since \(k^2\le k^3\).
+\end{proof}
+
+\begin{theorem}\label{thm:compact}
+With \(D=9k\) the instance is good, its cost is
+\(6k^2+80k-2\), and its value is \(11k+\nu(M)\).
+\end{theorem}
+\begin{proof}
+Substitute \(t=9k-2\) in the cost and use Theorem~\ref{thm:board}
+at equality in the guard condition. As in Lemma~\ref{lem:equiv},
+spans survive the common relabelling and the vertex numberings.
+\end{proof}
+
+\section{Multiplication and the approximation gap}
+
+Write \(N[P]\) for the network that identifies each leaf of \(N\)
+with the root of a separate copy of \(P\). A leaf of that copy has
+label \((a,b)\) for outer label \(a\) and inner label \(b\). This raw
+operation can produce unary vertices when the inner root is unary.
+The identified vertex gets the old leaf's incoming arcs and the inner
+root's outgoing arcs. Every remaining arc belongs to just one component.
+These facts give the degree bounds and rootedness, and a path cannot
+leave an inner copy.
+
+\begin{theorem}\label{thm:prod}
+For arbitrary networks, allowing unary vertices and unequal label sets,
+\[
+\opt(N_1[P_1],N_2[P_2])=\opt(N_1,N_2)\,\opt(P_1,P_2).
+\]
+\end{theorem}
+\begin{proof}
+Use Lemma~\ref{lem:equiv}. If both factors are positive, take maximizing
+forms for the outer and inner pairs. In the outer form substitute the
+inner form with labels prefixed by the corresponding outer label.
+Lift each outer span to include the inner copies at its leaves.
+Disjoint outer regions receive disjoint copies by uniqueness of the
+outer labels. Extend the inner spans to the copy roots by passes.
+The resulting label set is the Cartesian product. If either factor
+vanishes the lower bound is automatic.
+
+For the upper bound take a common form of the grafts, reading its spans
+from the roots. The projection to outer labels replaces each leaf by
+its first coordinate and combines the projected children at a fork,
+keeping just one child when the two projections coincide. Every form
+within an inner copy collapses to its copy label. Above the copies
+retain the outer arcs and use a pass if the fork was collapsed. Taking
+the preimage of each allowed region under the map identifying leaves
+with copy roots preserves disjointness. This gives a common outer span
+whose labels are precisely the represented first coordinates.
+
+For each \(a\), keep only leaves with first coordinate \(a\), erase
+empty branches, suppress unary forks and read the second coordinates.
+A nonempty result is displayed by the inner network. Indeed every
+branch starting outside the copies and using an \(a\)-leaf must enter
+its copy through the unique copy root. Disjoint child spans above
+the copies therefore cannot both contribute to this projection.
+Inside the copy, removing the prefix preserves the span. The operation
+on forms is the same in both inputs. Summing the sizes of the fibers
+over represented first coordinates proves the upper bound.
+\end{proof}
+
+\begin{corollary}\label{cor:prod}
+The product identity holds if the two outer label sets agree and the two
+inner label sets agree.
+\end{corollary}
+\begin{proof}
+Specialize Theorem~\ref{thm:prod}.
+\end{proof}
+
+\begin{lemma}\label{lem:power}
+For a good instance \(I\), the \(j\)-fold graft \(I^{(j)}\),
+\(j\ge1\), is good and satisfies
+\[
+  s(I^{(j)})+1\le(s(I)+1)^j,\qquad
+  \opt(I^{(j)})=\opt(I)^j .
+\]
+Here \(\opt\) of an instance means the score of its pair.
+\end{lemma}
+\begin{proof}
+Graft \(I\) into each corresponding component of the previous power.
+The inner root has two children, so a replaced leaf cannot become a
+vertex of indegree one and outdegree one. The outer root keeps its
+children. The first component remains a tree and the label sets
+remain equal. Corollary~\ref{cor:prod} multiplies the scores.
+Coding pairs by a fixed injection into the naturals changes neither
+the existence nor the size of common spans by Lemma~\ref{lem:equiv}.
+The number of leaves is at most the number of vertices, so \(N[P]\)
+has at most \(\size{V(N)}(1+\size{V(P)})\) vertices. For pairs \(I,J\),
+summing and adding one bounds the result by
+\((s(I)+1)(s(J)+1)\). Induction gives the assertions.
+\end{proof}
+
+\begin{theorem}\label{thm:gap}
+For rational \(0<\delta\le1\) and \(C\ge1\), there are constants \(c,d\)
+and a uniform transformation to good instances \(I\) of cost at most
+\(c(q+1)^d\) with a rational threshold \(\tau\) such that
+\[
+ \nu(M)=q\ \Longrightarrow\ \tau<\opt(I)/C,\qquad
+ \nu(M)\le(1-\delta)q\ \Longrightarrow\ \opt(I)\le\tau .
+\]
+\end{theorem}
+\begin{proof}
+Let \(U=11(q+1)+q\le23q\) and \(\rho=1-\delta/23\).
+Choose \(j\ge1\) with \(\rho^j<1/C\).
+By Theorem~\ref{thm:compact} the base instance has value \(U\) in
+the first case and at most \(U-\delta q\le \rho U\) in the second.
+Use Lemma~\ref{lem:power} and take \(\tau=(\rho U)^j\).
+The size bound holds with \(c=86^j\) and \(d=2j\).
+\end{proof}
+
+\paragraph{Complexity consequence.}
+Petrank \cite[Definitions~2.1 and 4.2, Theorem~4.4]{petrank}
+proves a gap at quality one for matching of degree at most three.
+His objective counts elements occurring exactly once in the selected
+triples. Quality one requires a perfect matching. Unequal part sizes
+exclude that case, so a distinguisher can reject them immediately.
+On equal parts of size \(q\), a matching of size \(s\) has quality
+\(s/q\). Hence for some fixed positive rational \(\delta\) the promises
+in Theorem~\ref{thm:gap} are NP-hard to distinguish, decreasing the gap
+if necessary. Empty inputs can be handled directly.
+
+For fixed \(j\), writing the row and column arrays, scanning occurrence
+lists and replacing leaves by explicit copies all take polynomial time
+in the explicit input size. Any consistent orders of triples and ranks
+work. Tuples or consecutive integer codes suffice for labels and vertices.
+The rational threshold has polynomial bit length. A polynomial-time
+factor-\(C\) algorithm separates the cases by comparing its feasible
+score with \(\tau\). Rounding any fixed real factor up to a rational
+one proves the fixed-factor obstruction.
+
+There is a further consequence under the stronger assumption that
+\(\mathsf{NP}\) is not contained in deterministic quasipolynomial time.
+For fixed \(0<\eta<1\), consider a polynomial-time guarantee
+\(2^{(\log_2 N)^{1-\eta}}\) in the total number \(N\) of vertices.
+Take \(j=(\lceil\log_2(q+1)\rceil)^a\) for a fixed positive integer
+\(a>(1-\eta)/\eta\). Then \(\log_2 N=O(j\log(q+1))\), so
+\((\log_2 N)^{1-\eta}=o(j)\). The factor is eventually less than
+\(\rho^{-j}\), and the same threshold separates the cases. The expanded
+graphs with tuple labels and the threshold can be written in
+quasipolynomial time. Handling bounded \(q\) directly would therefore
+put the NP-hard distinction in that time class.
+
+\section{Unsubdivided agreement after restriction}\label{sec:strict}
+
+The preliminary restriction can itself encode conflicts between labels.
+An arm is long while its exit to a neighbour is alive. It contracts to a
+single arc when the label at its end is retained alone among its
+neighbours. An alternative route to the same label must stay long.
+
+\paragraph{Routing data.}
+Let \(m\ge1\). A switch consists of a permutation \(\pi\) of
+\([m]^2\) and a permutation \(\sigma\) of \([m]\) such that
+\[
+   \pi(i,i)_1=\sigma(i), \qquad
+   \pi(i,m-1)\ne(\sigma(i),0).
+\]
+Write \(i\sim j\) if \(\pi(i,k)_1=j\) for some \(k\). Require
+symmetry. For the reduction assume there are no loops, and let
+\(\alpha_\pi\) be the independence number for this relation.
+Put \(d=6m+1\). Labels are \([m]\) and a marker \(\star\).
+
+\paragraph{The frame.}
+For \(A\subseteq[m]\), make the network \(F(A)\) starting at \(s_0\).
+Use vertices \(s_i,f_i^0,f_i^1,t_i^0,t_i^1\) for each \(i\),
+a marker leaf \(s_m\) with label \(\star\), and leaves \(\ell_i\)
+for \(i\in A\). For each \(b,c\in\{0,1\}\) use the arcs
+\[
+  s_i\to f_i^b,\qquad f_i^b\to t_i^c,\qquad
+  t_i^c\to s_{i+1}.
+\]
+Also \(t_i^0\to\ell_i\) if \(i\in A\). The taps \(t_i^c\) have
+indegree two, so each can have a single outgoing arc in a reduced
+network. The first input is \(F([m])\).
+
+\paragraph{The second input \(R(\pi)\).}
+Keep the same frame vertices and backbone arcs, with every label, and
+replace the tap-to-leaf arcs by the following system. Indices
+\(r\) for levels run from \(0\) to \(d\), inclusive.
+
+\begin{itemize}
+\item From \(t_i^0\) go to \(u_i\), then to both \(p_{i,0}\)
+and \(b_{i,0}\). Include the primary chain
+\(p_{i,0}\to\cdots\to p_{i,d}\to\ell_i\) and the parallel chain
+\(b_{i,0}\to\cdots\to b_{i,d}\to a_{i,0}\).
+Include \(p_{i,r}\to b_{i,r}\) at every level.
+\item For \(i,k\in[m]\), the fan vertex \(a_{i,k}\) points to
+\(c_{\pi(i,k)}\), where \(c_{(j,h)}\) denotes \(c_{j,h}\).
+Its other arc goes to \(a_{i,k+1}\) if \(k+1<m\), and otherwise to
+\(c_{\sigma(i),0}\). The receiving chain for \(j\) is
+\(c_{j,0}\to\cdots\to c_{j,m-1}\to v_j\).
+\item The vertex \(v_j\) points to both \(z_{j,0}^0,z_{j,0}^1\).
+Each vertex \(z_{j,r}^b\) for \(r<d\) points to both vertices of
+the next level. Both final vertices point to \(w_j\), and
+\(w_j\to\ell_j\) supplies the secondary incoming arc of the leaf.
+\end{itemize}
+
+The permutation gives each receiving vertex one fan arc, with a further
+one from a final fan at level zero of each receiving chain. These
+parents differ by the second switch condition. Each \(b\)-vertex has
+two parents. The first level of the \(z\)-ladder has two children per
+vertex, and every later level has two parents per vertex. Every internal vertex with a single
+child thus has two parents. All vertices follow the order from the backbone
+to the primary chains, the \(b\)-chains, fans, receiving chains, ladders
+and leaves, using increasing level within chains. The graph is rooted,
+with the required degrees. It has
+\(6m+1+3m+4m(d+1)+2m^2=26m^2+17m+1\) vertices.
+
+\begin{theorem}\label{thm:literal}
+For any loopless switch, the reduced inputs \(F([m])\) and \(R(\pi)\)
+have the same full label set, at most \(6m+1\) vertices in the first
+and \(26m^2+17m+1\) in the second, and
+\[
+  \lit(F([m]),R(\pi))=1+\alpha_\pi .
+\]
+\end{theorem}
+\begin{proof}
+For a restriction to \(K\), call a vertex live if it reaches a label
+of \(K\), allowing a path of length zero. At any subsequent stage with
+remaining set \(S\), two vertices of \(S\) are joined by an arc precisely
+when there is a nonempty directed path between them whose internal
+vertices lie outside \(S\). This holds initially because all ancestors
+of a live vertex are live. Deleting a suppressible vertex splices
+exactly the paths via that vertex, with an arc recorded only once even
+if there are several paths. Every contraction decreases the remaining
+vertex count. A set of live vertices survives throughout if each of
+its members is a labelled leaf or has two distinct original parents
+or two distinct original children in the set. This follows by ruling
+out the first contraction in the set.
+
+Let \(A\) be independent. Restrict to \(K=A\cup\{\star\}\).
+The backbone survives in both graphs. Its split vertices and their
+children have two children in it, its taps have two parents in it, and
+the marker survives. The chosen tips survive as labelled leaves.
+For \(i\in A\) every path from a \(b_{i,r}\) to a leaf ends at a
+neighbour of \(i\), including the extra final fan choice because
+\(\pi(i,i)_1=\sigma(i)\). Thus all these \(b\)-vertices are dead.
+The primary route from \(t_i^0\) through \(u_i\) and the \(p\)-vertices
+to \(\ell_i\) has only unary internal vertices in the live graph.
+Each such vertex has a unique predecessor there and a unique live
+child. After contracting any of them, the same is true of the remaining
+ones. Hence the restriction contains \(t_i^0\to\ell_i\). Selecting
+just the backbone and these arcs gives \(F(A)\) as an unsubdivided
+subgraph in both inputs. This gives the lower bound.
+
+Conversely suppose labels \(i\sim j\) occur in an agreement \(T\).
+Both labels must be in \(K\). The \(b\)-chain of \(i\) is live since
+it can enter the receiving chain of \(j\). The vertices in
+\[
+ \{u_i,\ell_i,v_i,w_i\}\ \cup\
+ \{p_{i,r},b_{i,r},z_{i,r}^0,z_{i,r}^1:0\le r\le d\}.
+\]
+survive. Indeed \(u_i\) and every primary chain vertex have two children in
+the set. Every \(b\)-vertex has two parents, as does \(w_i\).
+The ladder and its start satisfy the same survival test. All
+ladder vertices reach \(\ell_i\). The symmetric statement holds for
+\(j\).
+
+Give \(p_{i,r},z_{i,r}^0,z_{i,r}^1\) potential \(r+1\), give \(w_i\)
+potential \(d+1\) and \(\ell_i\) potential \(d+2\). Give all other
+vertices zero. Each original arc increases the potential by at most
+one. Every strict increase ends at a surviving vertex, so an arc after
+contractions can increase it by at most one as well. The injection
+into the first restriction gives \(\size{V(T)}\le d\). Along the
+image in the second restriction of a path in \(T\) from its root to
+label \(i\), fewer than \(d\) arcs must suffice. The image of the
+root must therefore have positive potential for \(i\). Applying the
+same argument to \(j\) is impossible since the positive supports are
+disjoint. Thus the nonmarker labels in \(T\) are independent, proving
+the upper bound.
+\end{proof}
+
+\paragraph{From arbitrary graphs to switches.}
+Let \(G=(X,E)\) be a finite nonempty simple undirected graph with
+\(s=\size X\). Take \(m=4s\) and identify \([m]\) bijectively with
+\(X\times\{0,1\}^2\). For \(i=(x,a,b)\) and \(k=(y,c,e)\), set
+\[
+ \sigma(i)=(x,a,1-b),\qquad
+ \pi(i,k)=\big((y,c,b'),(x,a,e)\big),\qquad
+ b'=\begin{cases}
+ b &\text{if }xy\in E\text{ or }a\ne c,\\
+ 1-b &\text{otherwise}.
+ \end{cases}
+\]
+This is an involution because the test is symmetric. The diagonal
+condition follows by looplessness. If \(\pi(i,m-1)=(\sigma(i),0)\),
+then the codes of \(m-1\) and \(0\) would both have first components
+\(x,a\) and the same final bit, a contradiction. For
+\(j=(y,c,d')\) the relation is
+\[
+ i\sim j \quad\Longleftrightarrow\quad
+ \big((xy\in E\text{ or }a\ne c)\ \Longleftrightarrow\ b=d'\big).
+\]
+It is symmetric and loopless.
+
+\begin{theorem}\label{thm:literal-gap}
+The inputs from \(G\) have \(4s+1\) labels and unsubdivided optimum
+\(2\alpha(G)+1\). From the labels of any such agreement with score
+\(w\), one can obtain an independent set \(B\) in \(G\) with
+\(w\le2\size B+1\).
+\end{theorem}
+\begin{proof}
+By Theorem~\ref{thm:literal}, the nonmarker agreement labels are
+independent in the switch. Split them according to the last bit \(b\).
+In one part all the \(a\)'s coincide and no two original vertices are
+adjacent. Projecting to \(X\) is injective in that part. Take the larger
+projection as \(B\). Conversely, from an independent set in \(G\),
+take both copies \((x,0,0),(x,1,1)\) of each member. Within one
+last-bit class there is no conflict. Across the two classes the first
+bits differ, so the relation again fails. These copies attain twice
+the original size. The score follows by including the marker.
+\end{proof}
+
+\paragraph{Complexity consequence.}
+A factor \(C\) algorithm on these inputs gives a score
+\(w\ge(2\alpha(G)+1)/C\). If \(w\ge2\), the larger projection has
+size at least \((w-1)/2\ge w/4\). If \(w=1\), use any original
+vertex. In both cases the resulting independent set has size at least
+\(\alpha(G)/(2C)\). The graphs have quadratic size and can be written
+in polynomial time by the displayed rules. By graph complementation,
+Zuckerman's clique hardness \cite[Theorem~1.1]{zuck} applies to
+independent set. For \(C=(4s+1)^{1-\varepsilon}\), one has
+\(2C\le s^{1-\varepsilon/2}\) for sufficiently large \(s\). Bounded
+sizes can be solved directly. Thus for every fixed
+\(0<\varepsilon<1\), a polynomial-time factor \(n^{1-\varepsilon}\)
+algorithm for unsubdivided agreement in the label count \(n\)
+would imply \(\mathsf P=\mathsf{NP}\).
+
+\section{Scope and reproducibility}
+
+The numbered results use the finite graph definitions in the Lean
+project. They concern the scores, graph constructions, sizes,
+transformations and extraction of witnesses. The polynomial-time
+implementations, asymptotic comparisons and applications of the external
+complexity theorems are arguments in the text. The orderings used to
+number finite sets in Lean may be chosen arbitrarily. The accompanying
+Python examples use explicit orders. The hardness results leave open
+the optimal growing approximation ratios. In particular the strong
+label-count bound for unsubdivided containment does not apply here to
+the common-display objective.
+
+For a small check, take \(q=1\) with the unique possible triple.
+With \(k=2\) and \(D=18\), a full triple followed by a private pair
+and all guards gives \(23\) leaves. The pair-count offset instead uses
+\(B=25\), giving \(26\) leaves. The executable independently maximizes
+over full parent choices by a tree agreement dynamic program. For the
+unsubdivided construction it computes the actual contractions in
+opposite processing orders, checks the frame witnesses and tests the
+obstruction using distances to the retained labels.
+
+\begin{thebibliography}{9}
+\bibitem{choy}
+C.~Choy, J.~Jansson, K.~Sadakane and W.-K.~Sung.
+Computing the maximum agreement of phylogenetic networks.
+\emph{Electronic Notes in Theoretical Computer Science} 91 (2004),
+134--147.
+\href{https://doi.org/10.1016/j.entcs.2003.12.009}{doi:10.1016/j.entcs.2003.12.009}.
+
+\bibitem{nested}
+J.~Jansson and W.-K.~Sung.
+The maximum agreement of two nested phylogenetic networks.
+\emph{ISAAC 2004}, LNCS 3341, 581--593.
+\href{https://doi.org/10.1007/978-3-540-30551-4_51}{doi:10.1007/978-3-540-30551-4\_51}.
+Extended in \emph{New Topics in Theoretical Computer Science} (2008),
+119--141.
+\href{https://www.df.lth.se/~jj/Publications/nested12_NTTCS2008_corrected090224.pdf}{Corrected author copy}.
+
+\bibitem{petrank}
+E.~Petrank.
+The hardness of approximation: Gap location.
+\emph{Computational Complexity} 4 (1994), 133--157.
+\href{https://doi.org/10.1007/BF01202286}{doi:10.1007/BF01202286}.
+
+\bibitem{zuck}
+D.~Zuckerman.
+Linear degree extractors and the inapproximability of Max Clique and
+Chromatic Number. \emph{Theory of Computing} 3 (2007), 103--128.
+\href{https://doi.org/10.4086/toc.2007.v003a006}{doi:10.4086/toc.2007.v003a006}.
+\end{thebibliography}
+\end{document}

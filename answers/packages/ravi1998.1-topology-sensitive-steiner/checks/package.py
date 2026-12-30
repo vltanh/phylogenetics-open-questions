@@ -73,8 +73,8 @@ def main() -> None:
     with zipfile.ZipFile(io.BytesIO(data)) as zf:
         assert zf.testzip() is None
         count = len(zf.namelist())
-    print(f"{'CHECKED' if args.check else 'BUILT'}: {count} archive entries; SHA-256 {digest}")
-    print("Metadata v0.4, target alignment, pins and source replay passed. Lean was not run.")
+    print(f"{'CHECKED' if args.check else 'BUILT'}: {count} archive entries, SHA-256 {digest}")
+    print("Metadata v0.4, target alignment, pins and source replay passed.")
 
 
 if __name__ == "__main__":

@@ -1,65 +1,59 @@
-# Star mixtures: sharp moment tests and invisible marginal obstructions
+# Facets and size bounds for CFN star mixtures
 
-**Question:** `matsen2008.2` (Matsen–Mossel–Steel, 2008, conclusion p. 1138).
+**Claimed** for [matsen2008.2](../../../questions/matsen2008.2.json) in the closed CFN model. **AI reviewed and Lean verified.**
 
-**Catalogue scope:** partial; the unrestricted full H-description remains open.
+The [paper](docs/paper.pdf) answers the [question of Matsen, Mossel and Steel](https://doi.org/10.1007/s11538-007-9293-y) by distinguishing a uniform rule from the size of its output. The root is uniform, leaves are conditionally independent, and component fidelities lie in the closed unit interval.
 
-**Proof status** — Lean build and axiom audit passed. The Palomar Comparator
-accepted all 16 Challenge/Solution targets with Lean and NanoDa.
+## Full criterion
 
-## Results
+Take nonnegative weights on the subsets of the leaves, summing to one. In each odd set, its even and odd subsets must carry equal total weight. Keep the inclusion-minimal supports. Each support determines a unique such weight.
 
-1. **Every n ≥ 4:** the exact projection of the closed CFN star-mixture polytope onto averaged pair/fourth Fourier coordinates has an explicit O(n)-size H-description. Feasible points have constructive certificates with at most three active-set cardinalities, `{0,m,m+1}`. The rational reference algorithm separates or reconstructs in O(n) arithmetic operations.
-2. **Every n ≥ 6:** an explicit strictly positive normalized site-pattern law passes the full star-mixture test on **every proper marginal** while the full law fails it. Thus bounded-size marginal star tests cannot characterize the full polytope. The Lean proof uses uniform Walsh orthogonality, probability normalization, exact Fourier moments, finite probability marginals and the full endpoint-star construction.
-3. **Five taxa:** a strictly positive rational example already passes every quartet marginal and fails globally.
-4. **Robust certificate:** the global separating inequality remains valid under an explicit certified perturbation bound.
+The Fourier profile must have empty coordinate one and all odd coordinates zero. For each retained weight, form a linear test. At an even set the coefficient is the total weight of its even subsets minus that of its odd subsets. Require the resulting form to be nonnegative. These are precisely the facets, up to positive scaling on the affine space.
 
-The model is the **closed polytope**, including edge fidelities 0 and 1. Strict positivity of observed site-pattern probabilities is distinct from requiring finite positive branch lengths in every mixture component. No such latter restriction is claimed.
+The [generator](checks/full_star.py) processes odd sets by pairing opposite signs and testing support unions. The [quintet table](checks/quintet_orbits.tsv) gives representatives up to permutations of the leaves. Each column names a Fourier coordinate and the first column gives the orbit size.
 
-## Exact characterization
+## Minimum size of direct descriptions
 
-Let `X = n(n−1)x`, `Y = n(n−1)(n−2)(n−3)y`, with `x,y` the averaged pair and fourth Fourier coordinates. Membership in the two-coordinate projection is exactly
+For `n ≥ 3`, let `F` be the size of the full facet list and put `h = 2^(n−1)`. The exact minimum number of affine inequalities depends on what is given about the input.
 
-- `0 ≤ X ≤ n(n−1)` and `0 ≤ Y ≤ (n−2)(n−3)X`;
-- `Y ≥ 2(m−1)(m−2)X − m(m−1)(m−2)(m+1)` for `3 ≤ m < n`.
+| Input | Minimum | Tests |
+|---|---|---|
+| Unit mass and zero odd Fourier coordinates | `F` | All facets |
+| Strictly positive probability law invariant under sign reversal | `F − h + 1` | Omit the nonnegativity tests for nonconstant patterns |
+| Strictly positive probability law | `F + 2` | Include the inequalities enforcing sign symmetry |
 
-For a complete Fourier profile with pair coordinate `x` and every nonempty higher even coordinate zero, **full star membership** is exactly `0 ≤ n(n−1)x ≤ 6`. A constructive realization uses a uniform active triple plus the independent endpoint.
+A nonconstant pattern up to global reversal gives a facet which enforces its nonnegativity. Every other facet can be violated in isolation by a strictly positive symmetric law. To enforce symmetry itself with inequalities, require each odd coordinate to be nonnegative and their sum to be nonpositive.
 
-For `n ≥ 6`, take `x = 6/((n−1)(n−2))`. The full law is
+The minima on normalized profiles and on positive symmetric laws hold for every system of tests with midpoint-closed rejection sets. This means that a test rejecting two inputs must reject their average.
 
-`p(z) = 2^(−n) [1 − nx/2 + (x/2)(sum_i z_i)^2]`, for signs `z_i ∈ {−1,1}`.
+Even with strict positivity and symmetry, a direct list requires at least `2^binom(8d−2,4d−1)` tests for every integer `d ≥ 1` with `n ≥ 8d`. Here `binom(a,b)` is the binomial coefficient. At 16 leaves the lower bound is `2^3432`. As the number of leaves grows, `log₂(log₂ F) / n` tends to one. The bounds concern the original coordinates. Endpoint weights give a formulation with auxiliary variables.
 
-It is strictly positive, normalized, all proper marginals are star mixtures, and the full law is not. For `n = 5`, use `x = 2/5`.
+## Exact computation
 
-## Files and validation
-
-- `docs/paper.tex`, `docs/paper.pdf`: manuscript and rendered draft.
-- `lean/StarMoments/Defs.lean`: theorem-free canonical definitions.
-- `Polygon.lean`: uniform H-description and constructive inverse.
-- `Obstructions.lean`: reduced flat threshold, scalar positivity, perturbation and exact five-taxon checks.
-- `Walsh.lean`: arbitrary-n orthogonality, actual density normalization, full Fourier profile and finite probability marginals.
-- `FullStar.lean`: both directions of the full-model/cardinality-projection equivalence, uniform triple construction, full threshold and all-proper-marginal obstruction.
-- `lean/palomar/StarMoments/`: Challenge, Solution, Comparator configuration and v0.4 metadata.
-- `checks/star_moments.py`: exact rational separation/reconstruction implementation.
-- `checks/verify.py`: independent exact checks.
-- `checks/VERIFICATION.md`: verification record and formal scope.
-
-Run the checks with `python checks/verify.py`. Example:
+From this directory, use Python 3.11 or later. The default command reports the size of the generated family. Each list option prints integer normals in Fourier coordinates. A test passes when the dot product with the profile is nonnegative. Use `--facets` on normalized profiles, `--positive-facets` on positive symmetric laws or `--positive-tests` on positive laws with symmetry unknown. The positive-input options require `n ≥ 3`.
 
 ```sh
-python checks/star_moments.py 5 2/5 0
-python checks/star_moments.py 5 3/5 1/5
+python3 -B checks/full_star.py 5
+python3 -B checks/full_star.py 5 --facets
+python3 -B checks/full_star.py 5 --positive-facets
+python3 -B checks/full_star.py 5 --positive-tests
 ```
 
-The first returns a negative residual and an exact separating inequality; the second returns the uniform active-four-set vertex. Inputs are rational strings. This algorithm tests a projection; for arbitrary complete profiles with six or more taxa, passing the moment test is not sufficient for full membership.
+Use `--profile FILE` or `--table FILE` to test a JSON array of length `2^n`. Entries can be integers or quoted fractions. Index the array by increasing binary mask, with the low bit representing the first leaf. For tables use the mask of negative signs. For profiles use the mask of the Fourier subset. For example, at two leaves the Fourier vector `[1, 0, 0, "1/2"]` corresponds to the table `["3/8", "1/8", "1/8", "3/8"]`.
 
-Run `lake build` and `lake env lean scripts/Audit.lean` from `lean/` to
-reproduce the build and target axiom audit. The manuscript includes a theorem-to-Lean
-table and credits the existing vertex and Fourier representations to the 2008 paper.
+A feasible result supplies nonnegative endpoint weights indexed by active-set masks. On failure the output identifies a failed equality or gives a Fourier normal and its negative residual. The generator stores intermediate families for reconstruction. Its intended use is small exact examples.
 
-## Submission archive
+## Projected moments and marginal tests
 
-[`submission.zip`](submission.zip) contains the manuscript PDF and source, the
-pinned Lean project, Palomar Challenge/Solution/configuration/metadata, checks,
-license and per-file SHA-256 manifest. Its checksum is in
-[`submission.sha256`](submission.sha256).
+The projection onto the averaged pair and fourth coordinates admits a linear scan. These commands test a rejected point and a feasible point on the quintet polygon.
+
+```sh
+python3 -B checks/star_moments.py 5 2/5 0
+python3 -B checks/star_moments.py 5 3/5 1/5
+```
+
+For a flat profile with all pair coordinates equal to `x` and zero higher moments, full membership at `n ≥ 4` is equivalent to `0 ≤ n(n−1)x ≤ 6`. At every order from five onward, a strictly positive law exceeds this threshold while every proper marginal admits a star representation.
+
+## Proof and verification
+
+The [formalization map](docs/FORMALIZATION.md) connects the [source manuscript](docs/paper.tex) to the declarations. See the [verification record](checks/VERIFICATION.md) and [local instructions](SUBMISSION.md) to reproduce the checks.

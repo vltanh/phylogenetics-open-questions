@@ -8,7 +8,7 @@ namespace BiconvexInput
 
 private theorem adj_symm {L R : Type*} {E : BiGraph L R} {a b : L ⊕ R}
     (h : Adj E a b) : Adj E b a := by
-  cases a <;> cases b <;> simpa [Adj] using h
+  cases a <;> cases b <;> simp [Adj] at h ⊢ <;> assumption
 
 private theorem walk_single {L R : Type*} {E : BiGraph L R} {a b : L ⊕ R}
     (h : Adj E a b) : Walk E a b :=
@@ -26,7 +26,7 @@ private theorem walk_symm {L R : Type*} {E : BiGraph L R} {a b : L ⊕ R}
   | refl => exact .refl _
   | step _ e ih => exact walk_trans (walk_single (adj_symm e)) ih
 
-private theorem connected_of_hub {L R : Type*} {E : BiGraph L R}
+theorem connected_of_hub {L R : Type*} {E : BiGraph L R}
     (hub : L ⊕ R) (h : ∀ v, Walk E hub v) : Connected E := by
   intro a b
   exact walk_trans (walk_symm (h a)) (h b)
@@ -57,8 +57,8 @@ theorem coverBase_connected (p q : ℕ) : Connected (coverBase p q) := by
   | inr y => exact walk_single (by simp [Adj, coverBase, x₀])
 
 theorem coverPlus_connected {p q : ℕ} (a : Fin p) (b : Fin q) :
-    Connected (coverPlus a b) :=
-  connected_mono (fun _ _ h => Or.inl h) (coverBase_connected p q)
+    Connected (coverPlus a b) := by
+  exact connected_mono (fun _ _ h => Or.inl h) (coverBase_connected p q)
 
 theorem coverBase_chain (p q : ℕ) : Chain (coverBase p q) := by
   intro x x'
@@ -282,8 +282,8 @@ theorem recognitionBase_connected (p q : ℕ) :
     · exact .step huv (by dsimp [Adj, recognitionBase, v]; omega)
 
 theorem recognitionPlus_connected {p q : ℕ} (a : Fin p) (b : Fin q) :
-    Connected (recognitionPlus a b) :=
-  connected_mono (fun _ _ h => Or.inl h) (recognitionBase_connected p q)
+    Connected (recognitionPlus a b) := by
+  exact connected_mono (fun _ _ h => Or.inl h) (recognitionBase_connected p q)
 
 /-- Three rows containing the three different two-subsets of three columns
 cannot all have interval neighborhoods, in any column order. -/
@@ -320,7 +320,8 @@ theorem recognitionPlus_not_biconvex {p q : ℕ} (a : Fin p) (b : Fin q) :
   apply six_cycle_obstruction x₀ x₁ x₂ y₀ y₁ y₂ <;>
     dsimp [recognitionPlus, recognitionBase, x₀, x₁, x₂, y₀, y₁, y₂]
   all_goals simp only [Nat.mod_eq_of_lt (show 1 < q + 2 by omega)]
-  all_goals simp_all <;> omega
+  all_goals simp_all
+  all_goals omega
 
 /-- An approximation factor below 3/2 separates the two cover values. -/
 theorem approximation_gap {p q : ℕ} (hp : 2 ≤ p) (hq : 2 ≤ q)

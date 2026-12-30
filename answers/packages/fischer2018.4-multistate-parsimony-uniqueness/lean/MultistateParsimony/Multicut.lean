@@ -2,8 +2,10 @@ import MultistateParsimony.TreeSplits
 import MultistateParsimony.Recovery
 
 namespace MultistateParsimony
+
+universe u v w
 open Finset
-variable {α : Type*} [Fintype α] [DecidableEq α]
+variable {α : Type u} [Fintype α] [DecidableEq α]
 
 theorem cut_separates_symm {C : SplitSystem α} {x y : α}
     (h : CutSeparates C x y) : CutSeparates C y x := by
@@ -65,7 +67,7 @@ theorem multicut_minimizer (S : SplitSystem α) (P : Finset (Finset α))
     (h : ∃ k, FeasibleCutSize S P k) :
     ∃ C : SplitSystem α, C ⊆ S ∧ CutCovers C P ∧ C.card = multicutScore S P := by
   classical
-  simpa only [multicutScore,dif_pos h] using Nat.find_spec h
+  simpa only [multicutScore,dif_pos h] using (show ∃ C ⊆ S, CutCovers C P ∧ C.card = Nat.find h from Nat.find_spec h)
 
 theorem multicut_le_card {S C : SplitSystem α} {P : Finset (Finset α)}
     (hCS : C ⊆ S) (hC : CutCovers C P) : multicutScore S P ≤ C.card := by

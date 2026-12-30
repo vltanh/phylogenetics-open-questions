@@ -1,68 +1,26 @@
-# Root-trapping blobs with arbitrarily many star-core attachments
+# Quartet concordance at a trapped root and the topology of anomalous networks
 
-**Partial result for `ane2024.1`; the general conjecture remains open.** Under independent lineage inheritance, root-trapping two-boundary blobs are non-anomalous when their shared ancestral core is a star. The number of attachment populations and the complexity and nonnegative lengths of the two exclusive descendant funnels are unrestricted.
+[Manuscript](docs/paper.pdf) · [TeX source](docs/paper.tex) · [Lean statements](lean/palomar/RootBlob/Challenge.lean) · [Proof map](docs/FORMALIZATION.md) · [Verification](VERIFICATION.md)
 
-The [paper](docs/paper.tex) gives the complete argument and its formalization boundary. The [Lean project](lean/RootBlob/Main.lean) passes the pinned build, axiom audit and sandboxed Comparator.
+[Ané, Fogg, Allman, Baños and Rhodes](https://doi.org/10.1007/s00285-024-02050-7) ask whether a root-trapping two-blob can make its displayed quartet anomalous. The matching probability $q$ for two lineages entering at $u$ and two at $v$ satisfies
 
-## Result
+$$
+\frac13+\frac23 e^{-T}\,\mathbb E\!\left[\sum_e(e^{t_e}-1)(g_e-d_e)^2\right]
+\le q\le 1-\frac23e^{-T}.
+$$
 
-Let `g,d` be the two exit probability vectors and let `r_i = 1-exp(-t_i)` be the two-lineage coalescence probability on star edge `i`. Define
+Here $t_e$ is population length, $T$ is their sum, and $g_e,d_e$ are single-lineage occupation probabilities from the two entrances, conditional on the locus-specific inheritance vectors. The graph may have arbitrary level. Separate stems of total length $a+b$ give matching probability $1-e^{-(a+b)}(1-q)$. The equivalent tree edge has length $-\log(3(1-q)/2)$ in $[0,T]$ before adding these stems.
 
-\[
-A=\sum r_i g_i^2,\quad B=\sum r_i d_i^2,\quad C=\sum r_i g_i d_i,
-\quad L=\sum r_i(g_i-d_i)^2.
-\]
+## Equality and anomalies
 
-The quartet probability with zero coalescence lengths in the funnels is
+At the entrances $q=1/3$ exactly when the flows agree on every positive-length population almost surely. When every deterministic parent choice lies in the support, it suffices to compare the positive-length populations visited in every switching. This covers positive inheritance correlation with positive parental probabilities. Under independent inheritance the averaged flows can agree even when individual switchings disagree.
 
-\[
-q=\frac13+\frac23(L-AB+C^2),\qquad
-q-\frac13=\frac23\bigl((1-A)L+(C-A)^2\bigr)\ge0.
-\]
+The entrance result gives the sign needed in Conjecture 6. For Conjecture 7 the manuscript applies the graph reduction of Ané et al. to show that a hard anomaly on a binary four-taxon network requires a displayed $3_2$-cycle. A missing topology has minimum probability in every cycle-free reduction. A displayed topology is strictly above that minimum exactly when it occurs with positive effective length in a reduction terminal.
 
-This needs `O(m)` arithmetic operations for `m` attachments. A coupling shows that allowing coalescence inside the disjoint funnels can only increase the displayed-quartet probability. For a concrete three-attachment example the exact probability is `593/1458`, strictly above `1/3` by `107/1458`.
+## What Lean verifies
 
-The source's Appendix B assumes at most two attachments. This result permits arbitrarily many attachments by restricting the common core to a star. It does **not** cover arbitrary core trees, core networks, or the full correlated-inheritance model.
+The [network calculation](lean/RootBlob/ProcessRaw.lean) uses all available pair rates on a population DAG. [Integration](lean/RootBlob/ProcessNetwork.lean) covers arbitrary measurable parental rows. The [cycle implication](lean/RootBlob/Peel.lean) assumes the explicit tree and hybrid reduction rules. Their application to semidirected graphs uses the source paper's replacement and lowest-hybrid arguments. The [proof map](docs/FORMALIZATION.md) distinguishes the population model from the graph and distribution-specific interpretations.
 
-## Network and metric scope
+The [star formula](lean/RootBlob/ProcessStar.lean) and [funnel comparison](lean/RootBlob/ProcessFunnel.lean) give a closed form and a lower bound for disjoint funnels. The [finite-genealogy argument](lean/RootBlob/GenealogyModel.lean) gives a separate proof under mixed-pair consistency, with an exact sampling correction. The [Poisson calculation](lean/RootBlob/ClockCapacity.lean) proves event probabilities independent of admissible clock capacity and permits different capacities before and after pruning.
 
-The model is realizable by a root with `m` attachment children, each feeding two separate hybrid funnels ending in two taxon pairs. Binary hybrid chains realize arbitrary positive exit vectors. A binary refinement of the core star can use zero-length edges, permitted by the original article's definition of metric networks. The theorem allows arbitrary positive lengths in the funnels and arbitrary nonnegative lengths of the star edges. It does not assert the same result for every positive-length binary core refinement; strict examples persist in a neighborhood by continuity, with no uniform perturbation radius claimed.
-
-## Exact paper–Lean map
-
-| Paper result | Lean declaration |
-| --- | --- |
-| Finite allocation formula simplifies to four moments | `allocationCF_eq_starCF` |
-| Sum-of-squares identity | `certificate_identity` |
-| Nonnegative excess for every finite attachment set | `allocationCF_nonanomalous`, `starCF_nonanomalous` |
-| Quantitative margin; strictness; identical-law boundary | `starCF_lower_bound`, `starCF_strict`, `identical_exits` |
-| Finite conditional-iid mixtures | `mixture_nonanomalous` |
-| Pointwise coupling implies expectation comparison | `coupling_monotone` |
-
-**Formalization boundary:** Lean starts from the explicitly defined finite allocation polynomial. The manuscript derives that polynomial from all occupancy types of the four-label star coalescent. That probability-space derivation, the network graph interpretation, the path propagation, the process coupling, and continuity are not formalized. `coupling_monotone` proves only the finite weighted-sum comparison, with its pointwise premise explicit. The paper does not claim those bridges were checked by Lean.
-
-## Checks and submission package
-
-```sh
-python3 checks/verify.py
-python3 lean/scripts/check_package.py
-cd lean
-lake exe cache get
-lake build
-lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/RootBlob/comparator.json
-```
-
-[The exact-enumeration results](checks/results.json) record 2,895 parameter cases. Lean and NanoDa accepted all eight Comparator targets. The independent `m^4` enumeration checks the coalescent occupancy kernel against the `O(m)` formula; it is not a search over all networks.
-
-The submission project path is `ane2024.1-root-blob-anomaly/lean`. [Challenge](lean/palomar/RootBlob/Challenge.lean), [Solution](lean/palomar/RootBlob/Solution.lean), [Comparator configuration](lean/palomar/RootBlob/comparator.json), and [metadata](lean/palomar/RootBlob/formalization.yaml) are included. Intentional `sorry`s occur only in the Challenge. No claim of Palomar acceptance or actual submission is made.
-
-## Remaining question
-
-Conjecture 6 requires the positivity bound for arbitrary common cores. Their kernel is not the star kernel. No proof of that extension or of the general `3_2`-cycle conjecture (`ane2024.2`) is supplied here.
-
-Source: Ané, Fogg, Allman, Baños and Rhodes (2024), [doi:10.1007/s00285-024-02050-7](https://doi.org/10.1007/s00285-024-02050-7), Conjecture 6 and Appendix B. [Author-hosted paper](https://jarhodesuaf.github.io/papers/Anomalous%20Networks.pdf).
-
-Prepared with OpenAI ChatGPT at the user's direction. No human review is claimed. Apache-2.0, following the repository license.
-
-[Draft paper](docs/paper.pdf)
+The-Anh Vu-Le directed the research. Codex assisted with mathematical analysis, manuscript preparation, formalization and verification. The result is a draft with automated review and local Lean verification.

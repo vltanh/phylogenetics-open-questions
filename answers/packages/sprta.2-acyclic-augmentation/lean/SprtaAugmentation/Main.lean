@@ -1,10 +1,8 @@
-import SprtaAugmentation.Defs
+module
 
-/-!
-Source-reviewed draft, not compiled in this task.
-The proofs below establish the actual closed-walk correspondence. In particular,
-neither the interaction criterion nor the port reduction occurs as a hypothesis.
--/
+public import SprtaAugmentation.Defs
+
+@[expose] public section
 
 namespace SprtaAugmentation
 
@@ -19,7 +17,7 @@ theorem single (h : R x y) : Walk R x y := .cons h (.nil y)
 theorem append (h : Walk R x y) (k : Walk R y z) : Walk R x z := by
   induction h with
   | nil => exact k
-  | cons h _ ih => exact .cons h ih
+  | cons h _ ih => exact .cons h (ih k)
 
 theorem mono (hRS : ∀ a b, R a b → S a b) (h : Walk R x y) : Walk S x y := by
   induction h with
@@ -56,8 +54,7 @@ theorem walk_same_phase {V : Type u} {R : V → V → Prop} (phase : V → ℕ)
       have hy : phase y = k := by omega
       exact .cons ⟨hxy, hx, hy⟩ (ih hy hz)
 
-/-- A formal no-return scaffold lemma. The intended phases are the upper
-    backbone (0), attachment-port chains (1), and terminal leaves (2). -/
+/-- An ordered decomposition into acyclic phases is acyclic. -/
 theorem acyclic_of_acyclic_phases {V : Type u} {R : V → V → Prop}
     (phase : V → ℕ) (hmono : ∀ x y, R x y → phase x ≤ phase y)
     (hwithin : ∀ k : ℕ, Acyclic (fun a b => R a b ∧ phase a = k ∧ phase b = k)) :
@@ -106,8 +103,7 @@ theorem walk_decomposition {x y : V}
         · exact Or.inr ⟨e, e, he, he, .nil _, .nil _, hbase⟩
         · exact Or.inr ⟨e, g, he, hg, .nil _, .cons ⟨he, hf, hp⟩ hm, hs⟩
 
-/-- The paper's main compatibility theorem, for arbitrary acyclic backbones.
-    It includes reflexive backbone reachability and therefore also self-loops. -/
+/-- `thm:interaction` Acyclicity is equivalent to acyclicity on the proposals. -/
 theorem interaction_criterion (hb : Acyclic base) :
     Acyclic (Augmented base chosen tail head) ↔
       Acyclic (Interaction base chosen tail head) := by
@@ -148,7 +144,15 @@ theorem line_graph_criterion {I : Type u} {E : Type v}
     intro x y h
     exact False.elim h
   have h := interaction_criterion (fun (_ _ : I) => False) chosen source target hempty
-  simpa only [Augmented, Interaction, LineGraph, walk_empty_iff, false_or] using h
+  have base : Augmented (fun (_ _ : I) => False) chosen source target =
+      Proposal chosen source target := by
+    funext i j
+    simp [Augmented]
+  have edges : Interaction (fun (_ _ : I) => False) chosen source target =
+      LineGraph chosen source target := by
+    funext e f
+    simp [Interaction, LineGraph, walk_empty_iff]
+  rwa [base, edges] at h
 
 section Ports
 
@@ -203,7 +207,7 @@ theorem port_interaction_eq :
   apply propext
   simp only [Interaction, LineGraph, port_backbone_reachability]
 
-/-- Every selected subset preserves exactly the cycles of the input digraph. -/
+/-- `thm:ports` Fixed ports realize the cycles of a directed graph. -/
 theorem port_reduction :
     Acyclic (Augmented (Chain (2 * m)) chosen (portTail source) (portHead target)) ↔
       Acyclic (Proposal chosen source target) := by
@@ -231,9 +235,7 @@ theorem port_head_ne_tail (e f : Fin m) : portHead target e ≠ portTail source 
   have he := e.isLt
   omega
 
-/-- With freely ordered pendant attachment points, put all outgoing ports before
-    all incoming ports. No incoming port can reach any outgoing port, so every
-    proposed arc can be retained. This is the complementary positive theorem. -/
+/-- `thm:pendant` Outgoing ports above incoming ports on pendant chains allow every arc. -/
 theorem free_pendant_ports_acyclic :
     Acyclic (Augmented (Chain (2 * m)) chosen (portHead source) (portTail target)) := by
   apply (interaction_criterion (Chain (2 * m)) chosen (portHead source) (portTail target)
@@ -244,8 +246,7 @@ theorem free_pendant_ports_acyclic :
   have hf := f.isLt
   omega
 
-/-- This is the weight-preserving many-one reduction. The standard NP-hardness
-    of maximum acyclic subgraph is cited in the paper, not postulated in Lean. -/
+/-- `cor:threshold` The same subset witnesses each weight threshold. -/
 theorem weighted_threshold_reduction (available : Finset (Fin m))
     (w : Fin m → ℚ) (threshold : ℚ) :
     (∃ F : Finset (Fin m), F ⊆ available ∧

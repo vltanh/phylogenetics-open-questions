@@ -1,7 +1,5 @@
 #!/usr/bin/env python3
-"""Independent exact graph restrictions, closure, orders, and solver checks.
-No Lean compilation is invoked.
-"""
+"""Independent exact graph restrictions, closure, orders, and solver checks."""
 from collections import Counter
 from fractions import Fraction
 from itertools import combinations, permutations
@@ -49,8 +47,7 @@ def build_graph(tree):
 
 
 def restrict_graph(adj, labels, selected):
-    """Definition from HMSW18: union all simple paths, then suppress degree2
-    and parallel edges. Uses raw graph paths, not the recursive display test."""
+    """Take the union of simple paths and suppress degree-two vertices and parallel edges."""
     keep = set()
     for start, goal in combinations([labels[x] for x in selected], 2):
         def dfs(v, path):
@@ -136,7 +133,7 @@ def main():
     data = {"taxa":["rho",*range(7)],"anchor":"rho",
             "constraints":[{"order":["rho",*t]} for t in triples]}
     root = Path(__file__).parent
-    (root/"fano.json").write_text(json.dumps(data,indent=2)+"\n")
+    assert json.loads((root/"fano.json").read_text()) == data
     _,constraints,_ = normalize(data)
     histogram = Counter(); graph_fano = 0
     for order in permutations(range(7)):
@@ -152,7 +149,7 @@ def main():
     result = solve(data)
     assert result["retained_weight"]=="5" and not result["compatible"]
     verify_certificate(result,data)
-    (root/"fano-solution.json").write_text(json.dumps(result,indent=2)+"\n")
+    assert json.loads((root/"fano-solution.json").read_text()) == result
 
     family = {cycle_q([7,*t]) for t in triples}
     supports = [set([7,*t]) for t in triples]
@@ -197,9 +194,15 @@ def main():
              "fano_score_histogram":dict(sorted(histogram.items())),
              "literal_CL3_ordered_five_tuples":tested,"CL3_applications":fired,
              "weighted_solver_cases":solver_cases,"prefix_bound_checks":bound_cases,
-             "output_graph_certificates":solver_cases+2,"mixed_numeric_string_label_case":True,
-             "lean_compilation":"not run, as requested"}
-    (root/"results.json").write_text(json.dumps(summary,indent=2)+"\n")
+             "output_graph_certificates":solver_cases+2,"mixed_numeric_string_label_case":True}
+    assert json.loads((root/"results.json").read_text()) == json.loads(json.dumps(summary))
+    inconsistent = {**data, "constraints":[dict(r,weight="0") for r in data["constraints"]]}
+    reversed_order = {"taxa":["rho",0,1,2],"anchor":"rho",
+                      "constraints":[{"order":["rho",0,2,1],"weight":"0"}]}
+    for routine in (solve,solve_branch_bound):
+        assert not routine(inconsistent)["compatible"]
+        out = routine(reversed_order)
+        assert out["compatible"] and out["satisfied_constraints"] == [0]
     print(json.dumps(summary,indent=2))
 
 

@@ -1,4 +1,8 @@
-import FitchCompletion.Trees
+module
+
+public import FitchCompletion.Trees
+
+@[expose] public section
 
 namespace FitchCompletion
 
@@ -150,7 +154,7 @@ theorem constructed_spine {n M : Nat} (S : Fin n → Bool) (r : Fin n → Nat)
     (x y : Fin n ⊕ Fin M) (hy : onSpine S y = true) :
     constructed S r x y ↔ x ≠ y ∧ depth S r x < depth S r y := by
   rw [constructed_arc]
-  simp [witnessCut, witnessPath, hy, zeros_prefix_tip _ _ _ (tag_pos x), Nat.not_le]
+  simp [witnessCut, witnessPath, hy, zeros_prefix_tip _ _ _ (tag_pos x)]
 
 theorem constructed_outside {n M : Nat} (S : Fin n → Bool) (r : Fin n → Nat)
     (x y : Fin n ⊕ Fin M) (hy : onSpine S y = false) :

@@ -1,9 +1,7 @@
 #!/usr/bin/env python3
-"""Exact rational endpoint certificates for a single Laplace correlation.
+"""Enclose finite endpoints using rational arithmetic and alternating series.
 
-This is reference code, not a Lean-refined implementation.  Every returned finite
-endpoint is enclosed by rational arithmetic and alternating exponential series.
-The second-moment bound is an input assumption, not estimated by this program.
+The caller supplies a second-moment bound and a single Laplace correlation.
 """
 
 from __future__ import annotations
@@ -14,7 +12,7 @@ import json
 
 
 def exp_negative_bounds(x: F, terms: int) -> tuple[F, F]:
-    """Enclose exp(-x), x >= 0; odd/even Taylor bounds plus range reduction."""
+    """Enclose exp(-x), x >= 0, by Taylor bounds and range reduction."""
     if x < 0 or terms < 1:
         raise ValueError("x must be nonnegative and terms positive")
     y, squares = x, 0
@@ -46,16 +44,29 @@ def exp_negative_to_width(x: F, width: F) -> tuple[F, F]:
 
 def negative_log_interval(c: F, width: F = F(1, 10**12)) -> tuple[F, F]:
     """Enclose -log(c).  No floating-point arithmetic or undecidable tie test."""
+    c, width = F(c), F(width)
     if not 0 < c <= 1 or width <= 0:
         raise ValueError("require 0 < c <= 1 and positive width")
+    # Write c = m / 2^k with 1/2 < m <= 1.  Both logarithms then
+    # use the fixed distance bracket [0, 1], even for rare correlations.
+    k = c.denominator.bit_length() - c.numerator.bit_length()
+    if (c.numerator << k) > c.denominator:
+        k -= 1
+    mantissa = c * (1 << k)
+    part = width / (k + 1)
+    left, right = _unit_log(mantissa, part)
+    if k:
+        lo, hi = _unit_log(F(1, 2), part)
+        left, right = left + k * lo, right + k * hi
+    return left, right
+
+
+def _unit_log(c: F, width: F) -> tuple[F, F]:
+    """Bound -log(c) on 1/2 <= c <= 1 by bisecting the unit interval."""
+    assert F(1, 2) <= c <= 1
     if c == 1:
         return F(0), F(0)
-
     left, right = F(0), F(1)
-    while exp_negative_to_width(right, c / 4)[1] >= c:
-        right *= 2
-    # exp(-right) <= exp(-u) on this bracket.  The positive rational lower
-    # bound yields an inverse Lipschitz constant, including an equality case.
     slope_lower = exp_negative_bounds(right, 2)[0]
     assert slope_lower > 0
     while right - left > width:
@@ -66,10 +77,9 @@ def negative_log_interval(c: F, width: F = F(1, 10**12)) -> tuple[F, F]:
         elif upper < c:
             right = middle
         else:
-            radius = (upper - lower) / slope_lower
+            # The inverse error is at most (upper - lower) / slope_lower.
+            radius = width / 4
             left, right = max(left, middle - radius), min(right, middle + radius)
-            # Both c and the true exp(-middle) lie in [lower,upper]; the
-            # inverse bound gives this certified small interval directly.
     return left, right
 
 
@@ -100,8 +110,8 @@ def identified_interval(c: F, M: F, error: F = F(0), width: F = F(1, 10**12),
         "lower_endpoint_included": True,
         "upper_endpoint_included": None if upper is None else not upper_open,
         "rate_class": "strictly positive" if strictly_positive else "nonnegative",
-        "normalization": "mean rate = 1; t is the exponent distance",
-        "scope": "one correlation; no claim that all tree-pattern constraints are feasible",
+        "normalization": "mean rate = 1 and t is the exponent distance",
+        "scope": "single-correlation feasibility",
     }
 
 
@@ -113,8 +123,12 @@ def main() -> None:
     parser.add_argument("--width", type=F, default=F(1, 10**12))
     parser.add_argument("--positive", action="store_true")
     args = parser.parse_args()
-    print(json.dumps(identified_interval(args.correlation, args.moment_bound,
-                                        args.error, args.width, args.positive), indent=2))
+    try:
+        result = identified_interval(args.correlation, args.moment_bound,
+                                     args.error, args.width, args.positive)
+    except ValueError as exc:
+        parser.error(str(exc))
+    print(json.dumps(result, indent=2))
 
 
 if __name__ == "__main__":

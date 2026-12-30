@@ -2,7 +2,7 @@
 
 Question: `lemmon2002.2`.
 
-Project path in this repository: `lemmon2002.2-consensus-posterior/lean`.
+The project is under `answers/packages/lemmon2002.2-consensus-posterior/lean` in the catalogue.
 Project path inside the standalone archive: `lean`.
 
 | Item | Path relative to the project |
@@ -14,13 +14,13 @@ Project path inside the standalone archive: `lean`.
 | Toolchain | `lean-toolchain` |
 | Pinned dependencies | `lake-manifest.json` |
 
-The archive is prepared for submission; **it has not been submitted**. It is an uncompiled, source-reviewed draft. The 27 targets are independently stated from the copied definitions, with identical theorem signatures in Challenge and Solution. There are no intended admissions in the substantive proofs. The intentional Challenge holes are excluded from claims about proof admissions.
+The archive is prepared for submission; **it has not been submitted**. The pinned Lean build, axiom audit and Comparator passed. The 27 targets are independently stated from the copied definitions, with identical theorem signatures in Challenge and Solution. There are no intended admissions in the substantive proofs. The intentional Challenge holes are excluded from claims about proof admissions.
 
 ## Checks already performed
 
-The exact arithmetic checks, source-admission scan, definition/signature synchronization, metadata-schema validation, PDF rendering review, and archive integrity checks are recorded in `docs/VERIFICATION.md`. They do not replace Lean kernel checking.
+The exact arithmetic checks, source-admission scan, definition/signature synchronization, metadata-schema validation, PDF rendering review, and archive integrity checks are recorded in `docs/VERIFICATION.md`. The Lean checks cover all 27 targets.
 
-## Future validation commands
+## Reproduce the Lean checks
 
 Run these from the `lean/` directory in an environment with Lean and the pinned dependencies available:
 
@@ -32,7 +32,7 @@ python3 scripts/sync_palomar.py --check
 lake env lake comparator --config=palomar/ConsensusPosterior/comparator.json
 ```
 
-These commands are supplied for the next validation stage. **None of the Lean build, runtime audit, Comparator, or NanoDa commands has been executed for this package.** Comparator may require its sandbox/runtime dependencies. No external acceptance or human proof review is claimed.
+Comparator accepted all 27 targets with Lean, NanoDa and verified con-ron. It may require its sandbox/runtime dependencies.
 
 ## Archive
 

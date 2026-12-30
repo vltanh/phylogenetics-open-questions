@@ -1,4 +1,8 @@
-import StickyStar.Construction
+module
+
+public import StickyStar.Construction
+
+@[expose] public section
 
 /-! Actual relabeling orbits of arbitrary ultrametrics, with no prescribed
 topology or complete-root-outgroup assumption. -/
@@ -8,6 +12,7 @@ open Finset
 
 variable {X : Type*} [Fintype X] [DecidableEq X] [Nontrivial X]
 
+omit [Fintype X] [DecidableEq X] [Nontrivial X] in
 theorem frame_active (t : Frame X) : Active (t 0) (t 1) (t 2) := by
   refine ⟨?_, ?_, ?_⟩ <;> intro h <;> have hh := t.injective h <;> norm_num at hh
 
@@ -29,10 +34,12 @@ private def frameTripleEquiv : Frame X ≃ ActiveTriple X where
     apply Subtype.ext
     rfl
 
+omit [DecidableEq X] [Nontrivial X] in
 theorem frame_card : Fintype.card (Frame X) =
     Fintype.card X * (Fintype.card X - 1) * (Fintype.card X - 2) := by
-  simp [Frame, Nat.descFactorial_succ, mul_comm, mul_left_comm, mul_assoc]
+  simp [Frame, Nat.descFactorial_succ, mul_comm, mul_assoc]
 
+omit [DecidableEq X] [Nontrivial X] in
 theorem sum_frames_eq_tripleSum (f : X → X → X → ℝ) :
     (∑ t : Frame X, f (t 0) (t 1) (t 2)) = tripleSum f := by
   classical
@@ -55,34 +62,35 @@ private def frameActionEquiv (σ : Equiv.Perm X) : Frame X ≃ Frame X where
   left_inv t := by ext i; simp [frameAction]
   right_inv t := by ext i; simp [frameAction]
 
+omit [DecidableEq X] [Nontrivial X] in
 theorem frame_action_sum (σ : Equiv.Perm X) (f : Frame X → ℝ) :
     (∑ t, f (frameAction σ t)) = ∑ t, f t :=
   (frameActionEquiv σ).sum_comp f
 
-/-- Every two actual ordered distinct triples are related by a label
-permutation. Transitivity is proved, not assumed in the averaging theorem. -/
+omit [Fintype X] [DecidableEq X] [Nontrivial X] in
+/-- The label action is transitive on ordered triples of distinct taxa. -/
 theorem frame_action_transitive (s t : Frame X) :
     ∃ σ : Equiv.Perm X, frameAction σ s = t := by
   obtain ⟨σ, hσ⟩ := Equiv.Perm.exists_extending_pair s t s.injective t.injective
   exact ⟨σ, by ext i; exact hσ i⟩
 
+omit [Nontrivial X] in
 theorem frame_orbit_sum_eq (f : Frame X → ℝ) (s t : Frame X) :
     (∑ σ : Equiv.Perm X, f (frameAction σ s)) =
       ∑ σ : Equiv.Perm X, f (frameAction σ t) := by
   obtain ⟨τ, hτ⟩ := frame_action_transitive s t
   calc
     (∑ σ : Equiv.Perm X, f (frameAction σ s)) =
-        ∑ σ : Equiv.Perm X, f (frameAction (σ * τ) s) := by
-      let permute : Equiv.Perm X ≃ Equiv.Perm X := Equiv.mulRight τ
-      exact (permute.sum_comp (fun σ => f (frameAction σ s))).symm
+        ∑ σ : Equiv.Perm X, f (frameAction (σ * τ) s) :=
+      (Equiv.sum_comp (Equiv.mulRight τ) (fun σ => f (frameAction σ s))).symm
     _ = ∑ σ : Equiv.Perm X, f (frameAction σ t) := by
       apply Finset.sum_congr rfl
       intro σ hσ
       rw [← hτ]
       rfl
 
-/-- Finite double counting proves the exact orbit average of ordered
-triples; no uniform-average conclusion appears among the hypotheses. -/
+omit [Nontrivial X] in
+/-- Double counting ordered triples in a permutation orbit. -/
 theorem frame_orbit_count (f : Frame X → ℝ) (t₀ : Frame X) :
     (Fintype.card (Frame X) : ℝ) *
         (∑ σ : Equiv.Perm X, f (frameAction σ t₀)) =
@@ -99,6 +107,7 @@ theorem triOsc_exact (x y z : ℝ) :
   simp only [triOsc, max_def, min_def]
   split_ifs <;> linarith
 
+omit [Fintype X] [DecidableEq X] [Nontrivial X] in
 theorem local_support_cyclic (v : Array X) (hs : Symmetric v) (r a b : X) :
     triOsc (v r a) (v r b) (v a b) =
       localSupport v r a b + localSupport v b r a + localSupport v a b r := by
@@ -106,6 +115,7 @@ theorem local_support_cyclic (v : Array X) (hs : Symmetric v) (r a b : X) :
   simp only [localSupport]
   rw [hs b r, hs a r, hs b a]
 
+omit [DecidableEq X] [Nontrivial X] in
 theorem local_support_sum (v : Array X) (hs : Symmetric v) :
     3 * tripleSum (localSupport v) = triangleSum v := by
   have h₁ := tripleSum_rotate (localSupport v)
@@ -118,6 +128,7 @@ theorem local_support_sum (v : Array X) (hs : Symmetric v) :
   rw [tripleSum_add, tripleSum_add] at h₃
   linarith
 
+omit [Nontrivial X] in
 theorem frame_orbit_support [Nonempty (Frame X)] (v : Array X) (hs : Symmetric v)
     (t₀ : Frame X) :
     (∑ σ : Equiv.Perm X,
@@ -272,12 +283,9 @@ theorem orbit_gap [Nonempty (Frame X)] (u v : Array X)
         (3 * (Fintype.card (Frame X) : ℝ)) * oscillation v ≤
         2 * oscillation u * (L / (Fintype.card (Equiv.Perm X) : ℝ)) := by
       rw [havg]
-      have hscale : 0 ≤ oscillation u / (3 * (Fintype.card (Frame X) : ℝ)) :=
-        div_nonneg hR (by positivity)
-      calc
-        _ ≤ (oscillation u / (3 * (Fintype.card (Frame X) : ℝ))) * (2 * triangleSum v) :=
-          mul_le_mul_of_nonneg_left htri hscale
-        _ = _ := by ring
+      have hm := mul_le_mul_of_nonneg_left htri
+        (div_nonneg hR (show (0 : ℝ) ≤ 3 * Fintype.card (Frame X) by positivity))
+      convert hm using 1; ring
     unfold orbitObjective
     apply (le_div_iff₀ hP).mpr
     have hm := mul_le_mul_of_nonneg_right hgap hP.le

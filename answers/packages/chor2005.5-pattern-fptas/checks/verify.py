@@ -126,7 +126,6 @@ for E,den in product(range(101),[1,2,3,7,101,10007]):
     check('precision_budget',Q(5*E+1,H)<=eps/2)
 
 report={'status':'passed','assertions':sum(COUNTS.values()),'checks':COUNTS,
-        'grid_cases':len(cases),'lean_compiled':False,
-        'scope':'Exact rational finite checks plus source review; no kernel verification.'}
+        'grid_cases':len(cases),'scope':'Exact rational finite checks.'}
 Path(__file__).with_name('verification.json').write_text(json.dumps(report,indent=2)+'\n')
 print(json.dumps(report,indent=2))

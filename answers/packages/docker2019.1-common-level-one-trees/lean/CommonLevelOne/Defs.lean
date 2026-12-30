@@ -1,10 +1,9 @@
-import Mathlib
+module
 
-/-!
-Concrete binary-tree substitution blocks and their three-taxon restrictions.
-This is an uncompiled Lean draft. No theorem in the proof library is admitted.
-The reduction takes block decompositions; raw-graph decomposition is background.
--/
+public import Mathlib
+
+@[expose] public section
+
 namespace CommonLevelOne
 
 inductive RState where
@@ -63,7 +62,7 @@ end Tree
 
 /-- A two-frame substitution block. Its two frames have the same child ports.
 A rooted level-one gall is one such block. Ordinary forks have equal frames.
-Switch names may be shared; independence is not needed by the reduction. -/
+Blocks can share switch names. -/
 inductive Network (α V : Type) where
   | leaf (x : α)
   | node (k : Nat) (switch : V) (zero one : Tree (Fin k))
@@ -75,11 +74,11 @@ variable {α V : Type}
 
 noncomputable def labels [DecidableEq α] : Network α V → Finset α :=
   Network.rec (fun x => {x})
-    (fun k _ _ _ _ children => Finset.univ.biUnion children)
+    (fun _ _ _ _ _ children => Finset.univ.biUnion children)
 
 noncomputable def support (tag : α → RState) : Network α V → Finset (Fin 3) :=
   Network.rec (fun x => RState.mask (tag x))
-    (fun k _ _ _ _ children => Finset.univ.biUnion children)
+    (fun _ _ _ _ _ children => Finset.univ.biUnion children)
 
 noncomputable def eval (tag : α → RState) (σ : V → Bool) : Network α V → RState :=
   Network.rec (fun x => tag x)
@@ -90,17 +89,16 @@ noncomputable def realize (σ : V → Bool) : Network α V → Tree α :=
   Network.rec (fun x => .leaf x)
     (fun _ v f0 f1 _ children => (if σ v then f1 else f0).bind children)
 
-/-- Standard legality of the recursive block representation. -/
+/-- Frame ports occur exactly once and child taxon sets are disjoint. -/
 def Valid [DecidableEq α] : Network α V → Prop :=
   Network.rec (fun _ => True)
-    (fun k _ f0 f1 child valid =>
+    (fun _ _ f0 f1 child valid =>
       (∀ i, i ∈ f0.leaves) ∧ (∀ i, i ∈ f1.leaves) ∧
       f0.leaves.Nodup ∧ f1.leaves.Nodup ∧
       (∀ i, valid i) ∧
       (∀ i j, i ≠ j → Disjoint (labels (child i)) (labels (child j))))
 
-/-- Query-local legality: no queried taxon lies in two different child blocks.
-This condition is derived from `Valid` for every three-taxon tagging. -/
+/-- Each query label lies in at most one child block. -/
 def QueryValid (tag : α → RState) : Network α V → Prop :=
   Network.rec (fun _ => True)
     (fun _ _ f0 f1 child valid =>
@@ -130,8 +128,7 @@ end Expr
 namespace Network
 
 /-- The first block that separates the three query taxa supplies the only switch.
-The choice of a full child is unique for valid queries; classical choice here
-can be replaced by a scan of the finite child list, as in the executable. -/
+A scan of the finite child list finds the unique child with full query support, if present. -/
 noncomputable def compile (tag : α → RState) : Network α V → Expr V :=
   Network.rec (fun x => .const (tag x))
     (fun _ v f0 f1 child compiled =>
@@ -200,7 +197,7 @@ def ParitySystem (N₀ : Network α V) (N : I → Network α V)
     (tags : Q → α → RState) (σ : V → Bool) : Prop :=
   ∀ i q, Checks σ (N₀.compile (tags q)) ((N i).compile (tags q))
 
-/-- Literal tagging of an ordered triple; repeated inputs simply give a smaller query. -/
+/-- Literal tagging of an ordered triple allows repeated coordinates. -/
 def tripleTag [DecidableEq α] (q : α × α × α) (x : α) : RState :=
   if x = q.1 then .a else if x = q.2.1 then .b else if x = q.2.2 then .c else .empty
 

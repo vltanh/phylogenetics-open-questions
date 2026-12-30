@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Exact MinIS by bounded-weight partition transforms.
 
-Input JSON: {"n": 7, "triplets": [[1,2,0],[1,3,0],[4,5,0],[4,6,0]]}.
+Example input {"n": 7, "triplets": [[1,2,0],[1,3,0],[4,5,0],[4,6,0]]}.
 Taxa are integers 0,...,n-1. A triple [a,b,c] means ab|c.
-This is a reference implementation, not extracted Lean code.
+Costs use exact integer arithmetic.
 """
 from __future__ import annotations
 
@@ -30,9 +30,10 @@ def partition_costs(weights, c, cap):
     always allowed at cost zero. Padding to c slots permits any block count.
     Costs larger than cap are not reported. Return a table of 2**c optima.
     """
-    if len(weights) != 1 << c or cap < 0:
+    if (type(c) is not int or c < 0 or type(cap) is not int or cap < 0 or
+            len(weights) != 1 << c or weights[0] != 0):
         raise ValueError("Invalid partition instance")
-    if any(w is not None and (not isinstance(w, int) or w < 0) for w in weights):
+    if any(w is not None and (type(w) is not int or w < 0) for w in weights):
         raise ValueError("Weights must be nonnegative integers")
     if c == 0:
         return [0]
@@ -106,16 +107,17 @@ def aho_components(mask, triplets):
     for i in taxa:
         root = find(i)
         groups[root] = groups.get(root, 0) | (1 << i)
-    return sorted(groups.values())
+    return sorted(groups.values(), key=lambda mask: mask & -mask)
 
 
 def solve(n, raw_triplets):
-    if not isinstance(n, int) or n < 1:
+    if type(n) is not int or n < 1:
         raise ValueError("n must be a positive integer")
     triplets = set()
     for entry in raw_triplets:
-        if len(entry) != 3 or len(set(entry)) != 3 or any(not isinstance(x, int) or not 0 <= x < n for x in entry):
-            raise ValueError("Every triplet must contain three distinct taxa in range")
+        if (not isinstance(entry, (list, tuple)) or len(entry) != 3 or
+                any(type(x) is not int or not 0 <= x < n for x in entry) or len(set(entry)) != 3):
+            raise ValueError("Each triplet needs distinct taxa in range")
         a, b, c = entry
         triplets.add((min(a, b), max(a, b), c))
     triplets = sorted(triplets)

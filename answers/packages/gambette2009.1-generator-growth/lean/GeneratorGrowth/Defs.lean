@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 Canonical definitions, including the literal finite directed multigraph model.
@@ -6,6 +8,7 @@ Multiplicity is at most two, as forced by the source degree conditions.
 The root is not fixed to a vertex label. Isomorphisms forget all port orders.
 -/
 
+@[expose] public section
 noncomputable section
 
 namespace GeneratorGrowth

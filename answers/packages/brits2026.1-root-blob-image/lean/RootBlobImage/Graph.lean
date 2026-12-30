@@ -1,13 +1,16 @@
-import RootBlobImage.GraphDefs
+module
 
+public import RootBlobImage.GraphDefs
+
+@[expose] public section
 namespace RootBlobImage
 
-theorem step_into_core {a b : Vertex} (h : Step a b) (hb : InCore b) : InCore a := by
-  cases a <;> cases b <;> simp_all [Step,steps,InCore]
+theorem step_into_core {i j : Vertex} (h : Step i j) (hb : InCore j) : InCore i := by
+  cases i <;> cases j <;> simp_all [Step,steps,InCore]
 
-theorem reach_into_core {a b : Vertex} (h : Reach a b) : InCore b → InCore a := by
+theorem reach_into_core {i j : Vertex} (h : Reach i j) : InCore j → InCore i := by
   induction h with
-  | refl a => exact id
+  | refl i => exact id
   | step hab _ ih => exact fun hc => step_into_core hab (ih hc)
 
 theorem only_root_edge (e : RootEdge)

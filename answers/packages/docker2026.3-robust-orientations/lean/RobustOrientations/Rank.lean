@@ -1,14 +1,13 @@
-import RobustOrientations.Subdivision
-import RobustOrientations.Path
+module
+
+public import RobustOrientations.Subdivision
+public import RobustOrientations.Path
+
+@[expose] public section
 
 namespace RobustOrientations
 
 variable {V E : Type} (G : Graph V E) (n : ℕ)
-
-/-- A replacement path constrains its endpoints only when every edge has the same direction. -/
-def Constraints (b : SubEdge E n → Bool) (r : V → ℚ) : Prop :=
-  ∀ e, ((∀ i : Fin (n + 1), b (e, i) = false) → r (G.left e) < r (G.right e)) ∧
-    ((∀ i : Fin (n + 1), b (e, i) = true) → r (G.right e) < r (G.left e))
 
 theorem ranked_subdivide_iff (b : SubEdge E n → Bool) :
     Ranked (subdivide G n) b ↔ ∃ r : V → ℚ, Constraints G n b r := by
@@ -113,7 +112,7 @@ theorem flip_fullPaths_of_uniform (d : E → Bool) (F : Finset (SubEdge E n))
     obtain ⟨i, hi⟩ := hi
     simpa [flip, lift, hf, hi] using h i
 
-/-- A partially reversed path cannot itself force a cycle; only wholly reversed paths matter. -/
+/-- Acyclicity after whole-path reversals suffices for the mixed subdivision. -/
 theorem ranked_partial_flip (d : E → Bool) (F : Finset (SubEdge E n))
     (h : Ranked G (flip d (fullPaths n F))) :
     Ranked (subdivide G n) (flip (lift d n) F) := by

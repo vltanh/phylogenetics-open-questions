@@ -1,120 +1,32 @@
-# Sharp two-moment certificates for a phylogenetic Laplace readout
+# Which rate features does a phylogenetic tripod identify?
 
-**Question:** `evans2004.2` (Evans–Warnow, 2004). **Status: partial research draft.**
+[Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Formalization map](docs/FORMALIZATION.md) · [Verification](checks/VERIFICATION.md) · [Local checks](SUBMISSION.md)
 
-This package characterizes exactly what **one Laplace correlation** and a supplied
-upper bound on the rate law's second moment imply about a divergence time. It
-covers finite rate mixtures with any number of categories. It does not identify
-the rate law or the complete joint tree distribution.
+**Claimed** for [evans2004.2](../../../questions/evans2004.2.json) in the population model of [Evans and Warnow](https://www.stat.berkeley.edu/users/evans/668.pdf). The binary tripod has a known root, unit sister edges and an unknown internal length `σ > 0`. For `u = 2(1 + σ)` its joint table is equivalent to the ordered transform values at `4, u, 2u, u+4`.
 
-## Results
+## Full population table
 
-Let the nonnegative site rate satisfy `E[R] = 1`, `E[R²] ≤ M`, with `M ≥ 1`, and
-write `L(t) = E[exp(-tR)]`. For a correlation `0 < c < 1`, set
-`A = -log(c)` and `z = 1 - M(1-c)`.
+Without additional rate information, a statistic of the law is uniformly identifiable exactly when it is a function of `L(4)` and the indicator that the rate is constant. This holds without a continuity assumption on finite or arbitrary positive laws. The table detects a constant rate by the equality `L(2u) = L(u)²`. In that case it determines both the rate and the edge.
 
-| Supplied information | Exact possible exponent distances |
-| --- | --- |
-| Nonnegative rates, `z > 0` | `[A, -log(z)/M]` |
-| Nonnegative rates, `z ≤ 0` | `[A, ∞)` |
-| Strictly positive rates, `M > 1`, `z > 0` | `[A, -log(z)/M)` |
-| Strictly positive rates, `M > 1`, `z ≤ 0` | `[A, ∞)` |
-| `M = 1` | `{A}` |
+With the first `d` raw moments supplied, a law statistic continuous along mixtures into a Hausdorff space is identified exactly when it factors through these moments and `L(4)`. Continuity here means that adding a vanishing proportion of any other admissible law preserves the limiting value. The characterization holds with finite or arbitrary support, with or without imposing mean one and a second-moment cap `M ≥ 1`.
 
-Every feasible correlation is attained using at most three categories. The
-nonnegative upper extremizer puts mass `1/M` at rate `M` and the rest at rate
-zero. Strictly positive two-rate laws approach this boundary with exactly the
-same first two moments, but cannot attain it when `M > 1` and `t > 0`.
+For arbitrary positive rates the table determines an expectation `E[h(R)]` uniformly over unknown edges exactly when `h(r) = a + b exp(-4r)` on positive rates. With raw moments through degree `d` supplied, replace the constant by any polynomial of degree at most `d`. The same characterization holds for finite positive mixtures and, for `d ≥ 1`, finite mean-one positive mixtures under any second-moment cap `M > 1`.
 
-With absolute correlation error at most `ε`, time `t` is feasible precisely when
+A statistic depending only on the unknown edge is identified exactly when it is constant within each of `0 < σ < 1`, `σ = 1` and `σ > 1`. This holds without a cap and under mean one with any cap `M > 1`. At `M = 1` and mean one the rate is constant. For every prescribed `σ ≠ 1` a finite law allows an open interval of identical tables by varying the edge and the weights on the same positive support. The construction preserves all supplied moments.
 
-```
-t ≥ 0,
-exp(-t) ≤ observed + ε,
-observed - ε ≤ 1 - 1/M + exp(-Mt)/M.
-```
+Even if the edge is known, for every `0 < c < 1` some population table allows an interval of inverse arguments `L⁻¹(c)` with the same moments through any prescribed degree. The witnesses have finite positive support, mean one and satisfy any prescribed cap `M > 1`. The table and common moment values depend on the construction.
 
-On `[0,T]`, inversion for a fixed law obeys
-`|s-t| ≤ exp(MT) |L(s)-L(t)|`. The maximal local inverse condition number is
-**exactly `exp(MT)`**, attained by the extremal nonnegative law. Observation error
-and an externally justified transform-error bound add before this factor.
+These results concern uniform identification. Individual data may determine more. Discontinuous law statistics with auxiliary constraints, the largest possible ambiguity for specific data and finite-sample performance are outside the classifications.
 
-The two-moment transform envelope is classical, including Eckberg (1977). This
-package supplies self-contained Lean proofs and constructive inverse
-certificates; it does not claim the classical bound as a new discovery.
+## Single-contrast certificates
 
-## Deliverables and verification
+For finite nonnegative mean-one laws with `E[R²] ≤ M`, the possible exponent distances from one correlation `0 < c < 1` begin at `-log c`. The upper endpoint is `-log(1-M(1-c))/M` when the logarithm has positive argument and is unbounded otherwise. For strictly positive rates and `M > 1` a finite upper endpoint is excluded. Two rates suffice for every feasible value. Requiring `E[R²] = M > 1` excludes the lower endpoint. The optimal local inverse condition on the horizon `T` is `exp(MT)` over the nonnegative class.
 
-- `docs/paper.tex` and `docs/paper.pdf`: matching manuscript and theorem-to-code map.
-- `lean/RateMoment/`: canonical definitions, bound proofs, explicit extremizers,
-  and inverse-region proofs.
-- `lean/palomar/RateMoment/`: independent Challenge/Solution, comparator settings,
-  and v0.4 `formalization.yaml`.
-- `checks/infer.py`: exact-rational endpoint enclosures, including noisy data and
-  endpoint inclusion flags.
-- `checks/verify.py`: exact witness identities and independent high-precision
-  regression checks; `checks/results.json` records the results.
-- `checks/VERIFICATION.md`: verification record and formal scope.
-
-The Lean build and axiom audit passed. All 13 Challenge/Solution targets passed
-the Palomar Comparator with both the Lean and NanoDa kernels. The library and
-Solution use only the standard Lean axioms. The independent Challenge contains
-13 intentional placeholders, and the synchronization check verifies its
-statements and definitions.
+The [reference solver](checks/infer.py) uses exact rational enclosures. The moment bound is an input. Other constraints from the joint table can narrow its answer.
 
 ```sh
-python checks/infer.py --correlation 4/5 --moment-bound 2 --positive
-python checks/infer.py --correlation 4/5 --moment-bound 2 --error 1/100
-python checks/verify.py
-python lean/scripts/sync_challenge.py --check
+python3 -B checks/infer.py --correlation 4/5 --moment-bound 2 --positive
+python3 -B checks/infer.py --correlation 4/5 --moment-bound 2 --error 1/100
 ```
 
-The CLI uses fractions, Taylor enclosures, and interval bisection. Returned
-finite endpoints are rational brackets. The reference implementation is not a
-formally verified refinement of Lean. `mpmath` is used only by the independent
-regression checks, not by the endpoint solver.
-
-To reproduce the kernel build and axiom audit:
-
-```sh
-cd lean
-lake exe cache get
-lake build
-lake env lean scripts/Audit.lean
-```
-
-Lean `v4.37.0-rc1` and Mathlib
-`31ce06eaadf4a200c0e1407c5f10953cf606b8f8` are pinned. The Palomar configuration
-contains 13 independent targets and enables NanoDa. Preparation is not a claim
-of submission or acceptance.
-
-## Relation to the source and remaining work
-
-Evans and Warnow discuss the **functional inverse** of a Laplace transform,
-solving `L(t)=c`. Their source example has known ancestral state, and its
-root-to-outgroup contrast reads `L(2(σ+1))`. Under the additional mean-one
-normalization, our interval becomes a certificate for `σ=t/2-1`, intersected
-with the permitted range. Other observed patterns can further constrain it.
-
-The second-moment bound is an assumption supplied to the algorithm. Deriving a
-useful bound from the same joint phylogenetic observations, identifying an
-unrestricted rate law, and characterizing full-tree fibres remain open here.
-The formal statements cover arbitrary finite mixtures. The explicit nonuniform-inversion
-counterfamily allows an invariant atom and is not advertised as a separate
-strictly-positive-class theorem.
-
-Sources: [Evans–Warnow (2004)](https://doi.org/10.1109/TCBB.2004.34),
-[author preprint](https://www.stat.berkeley.edu/users/evans/668.pdf),
-[Eckberg (1977)](https://doi.org/10.1287/moor.2.2.135).
-
-Prepared with OpenAI Codex / GPT-6 Astra Pro, with a separate agent's mathematical
-review. No independent human review, original-author endorsement, or exhaustive
-priority claim is asserted.
-
-## Submission archive
-
-[`submission.zip`](submission.zip) contains the manuscript PDF and source, the
-pinned Lean project, Palomar Challenge/Solution/configuration/metadata, checks,
-license and per-file SHA-256 manifest. Its checksum is in
-[`submission.sha256`](submission.sha256). This is a prepared review package;
-Palomar submission and kernel/comparator acceptance have not occurred.
+The mathematical review is AI assisted. Lean, verified Con-Ron and NanoDa check the formal targets. The [verification record](checks/VERIFICATION.md) distinguishes the formal statements from the numerical tests.

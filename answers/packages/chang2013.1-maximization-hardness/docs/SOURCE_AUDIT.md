@@ -1,56 +1,21 @@
-# Source audit and scope
+# Sources and model
 
-Audit date: 2026-11-29. Selected question: `chang2013.1`.
+[Chang, Górecki and Eulenstein (2013)](https://doi.org/10.1142/S0219720013420055) pose the maximization conjecture in Section 5, p. 1342005-13. The [paper](paper.pdf) addresses optimal scores and recovery of species trees. Their counting variant is a separate problem.
 
-## Sources consulted
+## Cost conventions
 
-| Source | What was checked |
+* Section 2, pp. 1342005-4 to 1342005-6, defines rooted binary species trees on the taxon union and permits repeated labels in gene trees. A fork duplicates if its least common ancestor image equals a child's image. Deep coalescence sums distances in edges between the two child images. Loss adds twice the duplication count and subtracts twice the number of gene forks. The duplication-loss cost adds duplication to loss.
+* The RF distance in Section 2 compares single-copy trees on the same leaf set by the unnormalized symmetric difference of their cluster sets. Section 3.2, p. 1342005-8, describes the maximization variant. On a common leaf set the sum reduces to an internal cluster price problem. The sparse recurrence solves it in polynomial time.
+* Section 3.3, p. 1342005-9, applies the minus method to incomplete genes, including RF. Intersecting clusters with the retained taxa and discarding empty and duplicate sets gives the restricted tree. [Bansal et al.](https://doi.org/10.1186/1748-7188-5-18) describe the rooted RF supertree convention. Restriction preserves the duplication test for triplets. It can shorten paths, so the unpruned loss and coalescence reductions use the full species tree.
+* [Bonizzoni, Della Vedova and Dondi](https://doi.org/10.1016/j.tcs.2005.05.016) and [Górecki and Eulenstein](https://doi.org/10.1186/1471-2105-13-S10-S14) give related LCA duplication models. [Than and Rosenberg](https://doi.org/10.1109/TCBB.2012.133) study extremal deep coalescence with one fixed tree. The profile reductions compare multiple complete gene trees to a single candidate.
+
+## Complexity premises
+
+| Source | Role |
 | --- | --- |
-| [Chang, Górecki, Eulenstein (2013)](https://doi.org/10.1142/S0219720013420055), indexed [PubMed abstract](https://pubmed.ncbi.nlm.nih.gov/24131054/) | Exact species-tree maximization context; catalogue gives Section 5, p. 1342005-13 as question location. Full publisher PDF could not be retrieved. |
-| [Byrka, Gawrychowski, Huber, Kelk, arXiv:0710.3258v3](https://arxiv.org/pdf/0710.3258), final [JDA 2010 article](https://doi.org/10.1016/j.jda.2009.01.004) | Observation 1 and appendix pp. 16–17: MaxRTC is APX-complete, including fixed rooted caterpillar labeling. Reduction uses `ux|v` for each directed arc, so every triplet contains the same taxon `x`. Theorem 1 and discussion give the one-third bound on a fixed tree shape. |
-| [Byrka, Guillemot, Jansson (2010), author PDF](https://dflund.se/~jj/Publications/MaxRTC6_DAM_2010.pdf) | Theorem 5: minimally dense MaxRTC is NP-hard. Section 2 distinguishes sparse APX-hardness from dense cases that admit a PTAS. |
-| [Bansal et al. (2010)](https://pmc.ncbi.nlm.nih.gov/articles/PMC2846952/) | RF supertrees use full binary output trees on the taxon union, restriction to an input tree's leaf set, and unnormalised cluster symmetric difference. |
-| [Bonizzoni, Della Vedova, Dondi (2005)](https://doi.org/10.1016/j.tcs.2005.05.016), [available manuscript](https://citeseerx.ist.psu.edu/document?doi=c47e46066f43909986260af9a9cec5244e529689&repid=rep1&type=pdf) | Standard LCA duplication test: an internal gene vertex duplicates when its image equals that of at least one child. |
-| [Górecki and Eulenstein (2012)](https://pmc.ncbi.nlm.nih.gov/articles/PMC3382441/) | Independent primary description of the reconciliation setting and its duplication model. |
+| [Byrka, Gawrychowski, Huber and Kelk](https://arxiv.org/pdf/0710.3258), Theorem 1 and Observation 1 with its appendix | MaxRTC approximation and APX-hardness. The arc observations have the form $ux\mid v$. One common label occurs in every source cherry, including the construction for a fixed rooted caterpillar shape. Displayed arcs order the branching points on the path to the common label. |
+| [Byrka, Guillemot and Jansson](https://dflund.se/~jj/Publications/MaxRTC6_DAM_2010.pdf), Section 2 and Theorem 5 | NP-hardness on minimally dense profiles and the separate dense approximation regime. The complementary block on each triple determines its omitted resolution. |
+| [Garey, Johnson and Stockmeyer](https://doi.org/10.1016/0304-3975(76)90059-1) | Simple Max Cut gives the source decision problem for unpruned pairs and complete duplication. |
+| [Feige, Lovász and Tetali](https://tetali.math.gatech.edu/PUBLIS/mssc_final.pdf), Theorem 14 | Minimum sum vertex cover is NP-hard. Each edge contributes its earlier endpoint position with indices starting at one. The guard construction uses a threshold equivalence. Its large constant terms preclude inferring an approximation gap from the score identity alone. |
 
-The common-anchor and caterpillar promises were checked in the original APX
-source, not inferred from its abstract. The dense NP-hardness claim is separate;
-this package does not claim APX-hardness for dense profiles.
-
-## What is new in this draft
-
-The complementary-triplet transformation and its exact score identities are
-the proposed contribution. The reduction is proved on actual binary species
-trees. The LCA-to-score step is proved by recursive-tree induction; it is not
-an axiom requiring the desired score behavior. Standard rooted tree restriction
-on three leaves is represented by its LCA-defined resolution and literal
-five-cluster tree. The formalization does not include a separate generic
-pruning implementation, although the independent checker does use one.
-
-The NP/APX conclusions combine the explicit new transformation with cited
-external hardness results. Those complexity-class source theorems, their
-Turing-machine encodings, and the standard polynomial verification argument
-have not been re-formalized in Lean. The theorem file does formalize the exact
-many-one witness equivalences, with the same actual species-tree witness, and
-the arithmetic inequalities used by the L-reduction.
-
-The Lean drafts have not been compiled. Static source inspection is not
-reported as kernel verification. Historical novelty still requires specialist
-review; the paper does not assert that no equivalent reduction exists in
-the literature.
-
-## Routes considered and boundaries
-
-`farach1995.1` and `bonizzoni2005.1` were considered in initial triage. They
-require more source-model analysis before a defensible broad result can be
-claimed. No claim was made for them.
-
-For `chang2013.1`, the complement route was pursued for duplication and RF.
-It cannot be extended to loss or deep coalescence merely by calling those
-costs triplet disagreement: paths suppressed by a three-leaf restriction
-can contribute different amounts in different full species trees. Completing
-the triplet observations to the full taxon set likewise changes the scores;
-the existing hardness proof does not apply to that promise.
-
-The result is therefore a partial answer to the row, with two maximization
-directions established in the explicitly stated incomplete-input convention.
+The [formalization map](FORMALIZATION.md) identifies the formal reductions and arithmetic bounds. The original hardness results and machine-level running time claims are outside the Lean library.

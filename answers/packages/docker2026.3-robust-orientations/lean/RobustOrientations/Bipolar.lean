@@ -1,4 +1,8 @@
-import RobustOrientations.Subdivision
+module
+
+public import RobustOrientations.Subdivision
+
+@[expose] public section
 
 namespace RobustOrientations
 

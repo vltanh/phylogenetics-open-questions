@@ -1,4 +1,5 @@
-import PurvisConsensus.Data
+import PurvisConsensus.JoinChecks
+import PurvisConsensus.FamilyChecks
 
 namespace PurvisConsensus
 set_option maxRecDepth 1000000
@@ -13,7 +14,23 @@ theorem table_leaf (a : Taxon) : (∅ : Family) ∈ familyTable (singleton a) :=
 theorem table_join : ∀ A B : Mask, disjoint A B = true →
     ∀ H ∈ familyTable A, ∀ K ∈ familyTable B, ∀ keep : Bool,
       joinFamily keep A B H K ∈ familyTable (union A B) := by
-  decide +kernel
+  intro A B hd H hH K hK keep
+  by_cases ha : A = 0
+  · subst A
+    change H ∈ ([] : List Family) at hH
+    exact (List.not_mem_nil hH).elim
+  by_cases hb : B = 0
+  · subst B
+    change K ∈ ([] : List Family) at hK
+    exact (List.not_mem_nil hK).elim
+  have hpair := mem_disjointPairs A B ha hb hd
+  rw [← joinRows_cover] at hpair
+  obtain ⟨row, hrow, heq⟩ := List.mem_map.mp hpair
+  have hcheck := List.all_eq_true.mp joinRows_verified row hrow
+  rcases row with ⟨⟨a, b⟩, rows⟩
+  change (a, b) = (A, B) at heq
+  rcases Prod.mk.inj heq with ⟨rfl, rfl⟩
+  exact checkJoins_sound hcheck H hH K hK keep
 
 /-- Structural completeness; no depth or shape bound is assumed. -/
 theorem tree_covered (t : Tree) : Valid t → clusters t ∈ familyTable (leaves t) := by
@@ -81,16 +98,23 @@ theorem competitors_distinct : clusters inputA ≠ target ∧ clusters inputB �
 
 theorem target_score : score target = 17 := by decide +kernel
 
+theorem all_families_verified (H : Family) (hH : H ∈ familyTable 63) : VerifiedFamily H :=
+  of_decide_eq_true (List.all_eq_true.mp familyRows_verified H hH)
+
 theorem table_gap : ∀ H ∈ familyTable 63, H = target ∨ 18 ≤ score H := by
-  decide +kernel
+  intro H hH
+  exact (all_families_verified H hH).1
 
 theorem table_certificates : ∀ H ∈ familyTable 63,
     GoodCert H (certificate (costA H) (costB H) (costC H)) := by
-  decide +kernel
+  intro H hH
+  exact (all_families_verified H hH).2.1
 
 /-- In the formal domain, contradictory triplets/nestings cannot coexist. -/
 theorem table_incompatible : ∀ H ∈ familyTable 63,
     (Displays H 0 1 2 → ¬ Displays H 1 2 0) ∧
-    (Nests H 3 4 → ¬ Nests H 6 1) := by decide +kernel
+    (Nests H 3 4 → ¬ Nests H 6 1) := by
+  intro H hH
+  exact (all_families_verified H hH).2.2
 
 end PurvisConsensus

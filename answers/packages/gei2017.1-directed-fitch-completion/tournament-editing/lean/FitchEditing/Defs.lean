@@ -1,20 +1,13 @@
-import Mathlib
+module
 
-/-!
-Finite graph semantics for tournament-to-cotree editing.
+public import Mathlib.Data.Fintype.Sum
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Data.Fintype.EquivFin
 
-Every leaf is a different vertex by construction. The shape is arbitrary and a
-label equivalence transports its vertices to the input vertex set; in particular
-no fixed topology or fixed taxon-count restriction is imposed.
-
-The only external phylogenetic bridge is the published characterization of Fitch
-graphs by Fitch cotrees. `Fitch` below is that structural cotree condition, not an
-axiom asserting the editing theorem.
--/
+@[expose] public section
 
 namespace FitchEditing
-
-open scoped BigOperators
 
 inductive Shape where
   | tip
@@ -24,7 +17,7 @@ inductive Shape where
 abbrev Shape.Leaf (s : Shape) : Type :=
   Shape.rec Unit (fun _ _ a b => Sum a b) s
 
-def Shape.leafFintype : (s : Shape) → Fintype s.Leaf
+@[instance_reducible] def Shape.leafFintype : (s : Shape) → Fintype s.Leaf
   | .tip => inferInstanceAs (Fintype Unit)
   | .fork a b =>
     letI := a.leafFintype
@@ -90,7 +83,7 @@ def Cotree.NoSeries : {s : Shape} → Cotree s → Prop
   | _, .fork .series _ _ => False
   | _, .fork _ l r => l.NoSeries ∧ r.NoSeries
 
-/-- Binary version of the published Fitch-cotree restrictions. -/
+/-- The restrictions on binary Fitch cotrees. -/
 def Cotree.Fitch : {s : Shape} → Cotree s → Prop
   | _, .tip => True
   | _, .fork .parallel l r => l.AllParallel ∧ r.AllParallel
@@ -113,7 +106,7 @@ def SymmetricWeight {V : Type*} (w : Weight V) : Prop := ∀ x y, w x y = w y x
 def mismatch (input output : Bool) (weight : ℕ) : ℕ :=
   if input = output then 0 else weight
 
-/-- Literal sum of costs of changed directed arcs, with no recursive shortcut. -/
+/-- Cost of all changed directed arcs. -/
 def literalCost {s : Shape} (T : Rel s.Leaf) (w : Weight s.Leaf) (c : Cotree s) : ℕ :=
   ∑ x, ∑ y, mismatch (T x y) (c.arc x y) (w x y)
 
@@ -147,7 +140,7 @@ def crossCost {a b : Shape} (m : Mode) (T : Rel (Shape.fork a b).Leaf)
   | .forward => 2 * backLR T w
   | .backward => 2 * backRL T w
 
-/-- A useful recursive evaluation, proved equal to `literalCost` in Main. -/
+/-- Evaluation by child blocks. -/
 def editCost : {s : Shape} → Rel s.Leaf → Weight s.Leaf → Cotree s → ℕ
   | _, _, _, .tip => 0
   | _, T, w, .fork m l r =>

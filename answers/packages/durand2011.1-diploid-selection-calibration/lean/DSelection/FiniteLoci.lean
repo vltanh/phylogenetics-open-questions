@@ -1,11 +1,14 @@
-import DSelection.Main
+module
+
+public import DSelection.Main
+
+@[expose] public section
 
 open scoped BigOperators
 namespace DSelection
 
 /-! Exact finite independent-locus experiment. All probability calculations below
-are finite weighted sums, with an explicit uninformative outcome. This file is a
-source-reviewed, uncompiled proof draft. -/
+are finite weighted sums, with an explicit uninformative outcome. -/
 
 /-- The biological model supplies a valid ternary probability vector. -/
 theorem selection_trial_valid {a h b x z : ℝ} (ha : 0 < a) (hh : 0 < h)
@@ -49,7 +52,8 @@ lemma countEval_smul (ps : List Trial) (r : ℝ) (f : PatternCounts → ℝ) :
 lemma countEval_sub (ps : List Trial) (f g : PatternCounts → ℝ) :
     countEval ps (fun c => f c - g c) = countEval ps f - countEval ps g := by
   have h := countEval_add ps f (fun c => -1 * g c)
-  simpa only [countEval_smul, neg_mul, one_mul, sub_eq_add_neg] using h
+  rw [countEval_smul ps (-1) g] at h
+  simpa only [neg_mul, one_mul, sub_eq_add_neg] using h
 
 lemma table_sum_add (v w : PatternCounts →₀ ℝ) (f : PatternCounts → ℝ) :
     (v + w).sum (fun c p => p * f c) =
@@ -113,7 +117,8 @@ lemma bernEval_smul (ps : List ℝ) (r : ℝ) (f : ℕ → ℝ) :
 lemma bernEval_sub (ps : List ℝ) (f g : ℕ → ℝ) :
     bernEval ps (fun m => f m - g m) = bernEval ps f - bernEval ps g := by
   have h := bernEval_add ps f (fun m => -1 * g m)
-  simpa only [bernEval_smul, neg_mul, one_mul, sub_eq_add_neg] using h
+  rw [bernEval_smul ps (-1) g] at h
+  simpa only [neg_mul, one_mul, sub_eq_add_neg] using h
 
 lemma bernEval_const (ps : List ℝ) (r : ℝ) : bernEval ps (fun _ => r) = r := by
   induction ps with
@@ -131,8 +136,8 @@ theorem count_total_bernoulli (ps : List Trial) (f : ℕ → ℝ) :
         funext c; unfold countA; congr 1; omega
       have hb : (fun c : PatternCounts => f ((countB c).1 + (countB c).2)) =
           fun c => f (c.1 + c.2 + 1) := by
-        funext c; unfold countB; congr 1; omega
-      simp only [countEval, ha, hb, ih, List.map_cons, bernEval]
+        rfl
+      rw [countEval, ha, hb, ih f, ih (fun m => f (m + 1)), List.map_cons, bernEval]
       unfold trialNull trialInfo
       ring
 
@@ -149,8 +154,9 @@ lemma bernEval_zero (ps : List ℝ) :
 /-- Exact probability of an undefined sampled ratio. -/
 theorem all_uninformative_probability (ps : List Trial) :
     countEval ps (fun c => if c.1 + c.2 = 0 then 1 else 0) = noData ps := by
-  rw [count_total_bernoulli, bernEval_zero]
-  simp [noData, List.map_map, trialNull, trialInfo, sub_sub]
+  rw [count_total_bernoulli ps (fun m => if m = 0 then 1 else 0), bernEval_zero]
+  unfold noData trialNull
+  simp [List.map_map, trialInfo, sub_sub, Function.comp_def]
 
 lemma noData_bounds (ps : List Trial) (hp : ∀ p ∈ ps, validTrial p) :
     0 ≤ noData ps ∧ noData ps ≤ 1 := by
@@ -182,8 +188,9 @@ theorem nonempty_conditioning_positive (ps : List Trial)
       have h0 : 0 ≤ trialNull p := by unfold trialNull; linarith [hp0.2.2]
       have h1 : trialNull p ≤ 1 := by unfold trialNull; linarith [hp0.1, hp0.2.1]
       rcases hi with ⟨q, hq, hqi⟩
-      rcases List.mem_cons.mp hq with rfl | hq
-      · have hlt : trialNull p < 1 := by unfold trialNull trialInfo at *; linarith
+      rcases List.mem_cons.mp hq with heq | hq
+      · subst q
+        have hlt : trialNull p < 1 := by unfold trialNull trialInfo at *; linarith
         change 0 < 1 - trialNull p * noData ps
         have hh := mul_le_mul_of_nonneg_left ht1 h0
         nlinarith
@@ -210,7 +217,7 @@ theorem conditional_tail_table (ps : List Trial) (d : ℝ) :
   rw [count_table_exact]
 
 /-- The usual Poisson-multinomial generating function, derived from the complete
-ternary experiment rather than postulated as its law. -/
+ternary experiment. -/
 theorem count_generating_function (ps : List Trial) (u v : ℝ) :
     countEval ps (fun c => u ^ c.1 * v ^ c.2) =
       (ps.map (fun p => trialNull p + p.1 * u + p.2 * v)).prod := by
@@ -241,8 +248,11 @@ lemma influenceSum_cons (p : Trial) (ps : List Trial) (r s : ℝ) (f : ℕ → �
       trialNull p * influenceSum ps r s f +
       trialInfo p * influenceSum ps r s (fun m => f (m + 1)) := by
   simp only [influenceSum, leaveOne, List.map_cons, List.sum_cons,
-    List.map_map, Function.comp_apply, bernEval]
-  rw [list_sum_weighted_mix]
+    List.map_map, Function.comp_def, bernEval]
+  rw [list_sum_weighted_mix (leaveOne ps) (fun q => r * q.1.1 + s * q.1.2)
+    (fun q => bernEval (q.2.map trialInfo) (fun m => f (m + 1)))
+    (fun q => bernEval (q.2.map trialInfo) (fun m => f (m + 1 + 1)))
+    (1 - trialInfo p) (trialInfo p)]
   unfold trialNull trialInfo
   ring
 
@@ -304,7 +314,7 @@ theorem sampled_mean_formula (ps : List Trial) :
   have hfun : (fun c : PatternCounts =>
       (1 * (c.1 : ℝ) + -1 * (c.2 : ℝ)) * (1 / ((c.1 + c.2 : ℕ) : ℝ))) =
       ratioPayoff := by
-    funext c; simp [ratioPayoff, div_eq_mul_inv]
+    funext c; simp [ratioPayoff, div_eq_mul_inv, sub_eq_add_neg]
   rw [hfun] at h
   unfold sampledMean
   rw [h]
@@ -329,7 +339,8 @@ theorem informative_weight_sum (ps : List Trial) :
     by_cases hz : c.1 + c.2 = 0
     · simp [hz, ← Nat.cast_add]
     · have hn : ((c.1 + c.2 : ℕ) : ℝ) ≠ 0 := by exact_mod_cast hz
-      simp [hz, ← Nat.cast_add, hn]
+      rw [ite_eq_right hz]
+      simp only [one_mul, ← Nat.cast_add, one_div, mul_inv_cancel₀ hn]
   rw [hfun, informative_event] at h
   rw [h]
   unfold influenceSum reciprocalCount trialInfo
@@ -361,7 +372,7 @@ lemma bernEval_positive (ps : List ℝ) (hp : ∀ p ∈ ps, 0 ≤ p ∧ p ≤ 1)
       have h1 := ih htail (fun m => f (m + 1)) (fun m => hf (m + 1))
       by_cases he : p = 1
       · simpa [bernEval, he] using h1
-      · have hq : 0 < 1 - p := by linarith
+      · have hq : 0 < 1 - p := sub_pos.mpr (lt_of_le_of_ne hp0.2 he)
         exact add_pos_of_pos_of_nonneg (mul_pos hq h0) (mul_nonneg hp0.1 h1.le)
 
 /-- All leave-one-out weights, and the pair comparison kernel, are strictly positive. -/
@@ -419,7 +430,7 @@ theorem bernoulli_order_invariant (ps qs : List ℝ) (h : ps.Perm qs) (f : ℕ �
   | swap p q ps => simp only [bernEval]; ring
   | trans h₁ h₂ ih₁ ih₂ => exact (ih₁ f).trans (ih₂ f)
 
-/-- Symmetrized exact bias identity. Here `e` is the leave-one-out reciprocal;
+/-- Symmetrized exact bias identity. Here `e` is the leave-one-out reciprocal.
 `Z = ∑ tᵢeᵢ` by `informative_weight_sum`. The double sum counts each pair twice. -/
 theorem pairwise_bias_identity {ι : Type} [Fintype ι] (t d e : ι → ℝ)
     (hT : (∑ i, t i) ≠ 0) (hZ : (∑ i, t i * e i) ≠ 0) :
@@ -444,7 +455,6 @@ theorem pairwise_bias_identity {ι : Type} [Fintype ι] (t d e : ι → ℝ)
         ring
   rw [hexpand]
   field_simp [hT, hZ]
-  ring
 
 /-- Concordance of local contrasts and exact weights determines the bias sign. -/
 theorem concordant_bias_nonnegative {ι : Type} [Fintype ι] (t d e : ι → ℝ)
@@ -540,15 +550,14 @@ theorem biological_two_locus_formulas {z : ℝ} (hz : 0 < z) (hz1 : z ≤ 1) :
   · unfold sampledMean
     rw [hZ]
     have hZne : z * (11268 - 1701 * z) / 16756 ≠ 0 := by positivity
-    apply (div_eq_iff hZne).2
+    rw [div_eq_div_iff hZne hden'.ne']
     simp only [overdominantPair, hA, hB, hC, hD, countEval, ratioPayoff, countA, countB,
       trialNull]
     norm_num
-    field_simp [ne_of_gt hden']
-    <;> ring
+    ring
 
-/-- Selection-induced reversal is an entire open parameter family, not an isolated
-rational example. The ratio-of-expectations stays strictly positive. -/
+/-- The third-population frequency determines the sign of the sampled mean in
+this family. The population contrast stays strictly positive. -/
 theorem biological_sign_reversal_iff {z : ℝ} (hz : 0 < z) (hz1 : z ≤ 1) :
     0 < expectedCountContrast (overdominantPair (7/10) z) ∧
     (sampledMean (overdominantPair (7/10) z) < 0 ↔ 52/189 < z) := by

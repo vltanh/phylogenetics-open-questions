@@ -1,11 +1,13 @@
-import CommonOutgroup.Base
+module
 
+public import CommonOutgroup.Base
+
+@[expose] public section
 namespace CommonOutgroup
 
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
-/-- The key witness argument does not need laminarity: it holds for any family
-of clusters. Hence the later optimum statement covers every rooted tree. -/
+omit [Fintype V] [DecidableEq V] in
 theorem fallback_display {H : Hierarchy V} {x p y : V}
     (hxp : Displays H (some x) (some p) none)
     (hxy : ¬ Displays H (some x) (some y) none) :
@@ -13,6 +15,7 @@ theorem fallback_display {H : Hierarchy V} {x p y : V}
   rcases hxp with ⟨C, hC, hx, hp, hz⟩
   exact ⟨C, hC, hx, hp, fun hy => hxy ⟨C, hC, hx, hy, hz⟩⟩
 
+omit [Fintype V] [DecidableEq V] in
 theorem encodePair_displayed (H : Hierarchy V) (p : V → V)
     (hp : ∀ x, x ≠ p x ∧ Displays H (some x) (some (p x)) none)
     (xy : DistinctPairs V) : OrientedDisplay H (encodePair H p xy) := by
@@ -22,6 +25,7 @@ theorem encodePair_displayed (H : Hierarchy V) (p : V → V)
   · exact ⟨by simpa using xy.2, h⟩
   · exact ⟨by simpa using (hp xy.1.1).1, fallback_display (hp xy.1.1).2 h⟩
 
+omit [Fintype V] [DecidableEq V] in
 theorem encodePair_injective (H : Hierarchy V) (p : V → V) :
     Function.Injective (encodePair H p) := by
   classical
@@ -65,8 +69,6 @@ theorem common_outgroup_lower_bound (G : SimpleGraph V)
   rw [Nat.choose_two_right, score]
   exact Nat.div_le_div_right (common_outgroup_oriented_lower_bound G hG H hH)
 
-/-- The explicit tree is feasible and is no worse than every feasible hierarchy;
-in particular it is optimal among all rooted phylogenetic trees. -/
 theorem common_outgroup_optimum (G : SimpleGraph V) (hG : Covered G)
     (hV : 2 ≤ Fintype.card V) :
     IsTree (canonical (V := V)) ∧ Fits G (canonical (V := V)) ∧

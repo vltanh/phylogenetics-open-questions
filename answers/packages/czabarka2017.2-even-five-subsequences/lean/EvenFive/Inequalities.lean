@@ -44,7 +44,7 @@ theorem gap_nonneg (a b : ℕ) (ha : 0<a) (hb : 0<b)
   unfold G
   positivity
 
-/-- Quantitative gap: any unequal root split of size >=5 costs
+/-- Any unequal root split of size >=5 costs
 strictly more than the entire global n/63 correction. -/
 theorem gap_gt_size (a b : ℕ) (ha : 0<a) (hb : 0<b)
     (hab : a≠b) (hs : 5≤a+b) :
@@ -90,7 +90,7 @@ theorem energy_small (t : RTree) (hs : leaves t≤3) :
       rw [energy_split, ihl (by omega), ihr (by omega)]
       have hcl : leaves l≠3 := by omega
       have hcr : leaves r≠3 := by omega
-      simp only [if_neg hcl, if_neg hcr, zero_add]
+      simp only [ite_eq_right hcl, ite_eq_right hcr, zero_add]
       obtain ⟨h1,h2⟩|⟨h1,h2⟩|⟨h1,h2⟩ :
           (leaves l=1 ∧ leaves r=1) ∨
           (leaves l=1 ∧ leaves r=2) ∨

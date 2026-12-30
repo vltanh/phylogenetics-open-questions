@@ -21,15 +21,14 @@ theorem subGaussian_two_sided {Ω : Type} [MeasurableSpace Ω]
     μ.real {ω | ε ≤ |Y ω|} ≤ 2 * Real.exp (-ε ^ 2 / (2 * c)) := by
   have hevent : {ω | ε ≤ |Y ω|} = {ω | ε ≤ Y ω} ∪ {ω | ε ≤ -Y ω} := by
     ext ω
-    simp only [Set.mem_setOf_eq, Set.mem_union, le_abs]
+    simp only [Set.mem_ofPred_eq, Set.mem_union, le_abs]
   rw [hevent]
   have hright := hY.measure_ge_le hε
   have hleft := hY.neg.measure_ge_le hε
   simp only [Pi.neg_apply] at hleft
   exact (measureReal_union_le _ _).trans (by linarith)
 
-/-- Two-sided Hoeffding concentration for a sample mean, derived from independent
-bounded observations rather than assumed as an oracle-error contract. -/
+/-- `lem:tail` Independent bounded variables satisfy a two-sided Hoeffding bound. -/
 theorem bounded_average_two_sided {Ω : Type} [MeasurableSpace Ω]
     {μ : Measure Ω} [IsProbabilityMeasure μ] {M : ℕ} (hM : 0 < M)
     (X : Fin M → Ω → ℝ) (p : ℝ)
@@ -61,7 +60,8 @@ theorem bounded_average_two_sided {Ω : Type} [MeasurableSpace Ω]
   have hexponent : -((M : ℝ) * ε) ^ 2 /
       (2 * ((∑ _i : Fin M, (1 / 4 : ℝ≥0)) : ℝ)) = -2 * (M : ℝ) * ε ^ 2 := by
     rw [hparameter]
-    field_simp [hMne] <;> ring
+    field_simp [hMne]
+    ring
   simp only [NNReal.coe_sum] at htail
   rw [hexponent] at htail
   have hsum : ∀ ω, (∑ i : Fin M, (X i ω - p)) =
@@ -69,11 +69,11 @@ theorem bounded_average_two_sided {Ω : Type} [MeasurableSpace Ω]
     intro ω
     rw [Finset.sum_sub_distrib]
     simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-    field_simp [hMne] <;> ring
+    field_simp [hMne]
   have hevent : {ω | ε ≤ |(∑ i : Fin M, X i ω) / (M : ℝ) - p|} =
       {ω | (M : ℝ) * ε ≤ |∑ i : Fin M, (X i ω - p)|} := by
     ext ω
-    simp only [Set.mem_setOf_eq, hsum, abs_mul, abs_of_pos hMreal]
+    simp only [Set.mem_ofPred_eq, hsum, abs_mul, abs_of_pos hMreal]
     constructor <;> intro h <;> nlinarith
   rw [hevent]
   exact htail
@@ -107,8 +107,7 @@ theorem finite_bounded_averages {Ω Q : Type} [MeasurableSpace Ω] [Fintype Q]
       simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
       ring
 
-/-- Simultaneous concentration of the three concordance-factor coordinates on
-a fixed finite query family, including the exact-oracle reference trace. -/
+/-- `lem:tail` The union bound applies to all coordinates of a fixed query family. -/
 theorem cf_uniform_concentration {Ω Q : Type} [MeasurableSpace Ω] [Fintype Q]
     {μ : Measure Ω} [IsProbabilityMeasure μ] {M : ℕ} (hM : 0 < M)
     (X : Q → Fin 3 → Fin M → Ω → ℝ) (p : Q → Fin 3 → ℝ)
@@ -127,7 +126,7 @@ theorem cf_uniform_concentration {Ω Q : Type} [MeasurableSpace Ω] [Fintype Q]
       ε ≤ |(∑ i, X q.1 q.2 i ω) / (M : ℝ) - p q.1 q.2|} =
       {ω | ∃ q j, ε ≤ |(∑ i, X q j i ω) / (M : ℝ) - p q j|} := by
     ext ω
-    simp only [Set.mem_setOf_eq, Prod.exists]
+    simp only [Set.mem_ofPred_eq, Prod.exists]
   rw [hevent] at h
   calc
     _ ≤ _ := h

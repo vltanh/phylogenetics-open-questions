@@ -24,6 +24,5 @@ The optimum also has a component absent from every source, so the same profile s
 - Global characterization of profiles for which Purvis MRP* satisfies these properties.
 - An arbitrary-taxon extension by leaf cloning. No such unproved padding claim is used.
 - Which weights outside this topology's optimum cone still yield a different violating optimum; the cone theorem is about this topology, not a complete classification of every possible failure.
-- Lean compilation and comparator execution, deliberately omitted in this pass. Source review and exact independent checks are recorded separately.
 
 Throughput decision: stop extending this settled package after the full coordinate-boundary result; move the available reviewer to another question rather than pursuing minimality or an unproved general padding theorem.

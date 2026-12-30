@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 """Independent finite checks of the explicit network and minor certificates.
 
-These checks are supplementary; the unrestricted result is the Lean theorem.
-Only Python's standard library is used.
+The finite checks use the Python standard library.
 """
-from collections import defaultdict, deque
+from collections import defaultdict
 
 
 def construct(n):
@@ -92,10 +91,9 @@ def verify(n):
             assert ('h', i, j) in branches[i]
             assert ('p', j, i, 1) in branches[j]
             assert ('p', j, i, 1) in und[('h', i, j)]
-    print(f'n={n:2}: {len(vertices):5} vertices, {len(leaves):4} leaves, '
-          f'{len(hybrids):3} reticulations; all certificates valid')
 
 
 if __name__ == '__main__':
     for n in range(1, 13):
         verify(n)
+    print('Network and clique-minor certificates passed.')
