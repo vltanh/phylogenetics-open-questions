@@ -1,313 +1,1240 @@
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype}
 \usepackage[hidelinks]{hyperref}
 \newtheorem{theorem}{Theorem}
-\newtheorem{proposition}{Proposition}
-\emergencystretch=2em
-\title{Sharp discordance attribution bounds and a three-exposure gene exchange rate}
-\author{Formal Phylogenetics}
-\date{3 December 2026}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\given}{\mid}
+\newcommand{\tr}{\mathcal T}
+\newcommand{\expo}{\mathsf P}
+\DeclareMathOperator{\Span}{span}
+\setlength{\emergencystretch}{1.3em}
+\title{Inferring gene exchange from concordance\\and attributing discordant gene trees}
+\author{The-Anh Vu-Le}
+\date{}
 \begin{document}
 \maketitle
 
 \begin{abstract}
-We study Rosenberg's question about attributing gene tree discordance
-to lineage sorting, exchange, mistaken orthology and finite sequence
-information. A joint probability table separates orthology and
-exchange routes from true and called concordance. Under bounds on
-misassigned loci and topology calls, a positive-part inequality
-characterizes every exchange fraction compatible with one
-population of loci. Linear optimization gives sharp route and call
-attribution intervals. Under an equally spaced exposure design
-that changes only the mixing probability for one exchange route,
-three concordance frequencies identify the exchange hazard even
-with arbitrary shared paralogy and persistent call biases.
-Two frequencies are insufficient in general.
+A discordant gene tree can reflect lineage sorting, exchange, the choice of gene copy,
+or the information in a finite sequence. Rates can be identifiable even
+when several allocations of discordance fit the data. We model competing events
+by finite chains and vary the rate at which an ancestral interval ends. In a
+rooted triplet with repeated exchange, five population concordance frequencies
+recover both directional exchange rates and the coalescence rate under an explicit
+necessary and sufficient condition for identifying the exchange rates.
+Every choice of four stopping rates can fail. The posterior probabilities of a
+specified partition of discordant calls trace an explicit line segment.
+We also give sharp bounds for a single population with error caps and characterize
+the observations that distinguish arbitrary finite patterns of exchange opportunities.
+All rate statements specify what is shared across populations of loci.
 \end{abstract}
 
-\section{Concordance and observational scope}
+\section{What does a discordant call mean?}
 
-Rosenberg \cite[Section 5.6, pp.~244--245]{ros} proposes
-accounting simultaneously for exchange, mistaken orthology,
-mutational stochasticity and lineage sorting, then estimating
-exchange rates from concordance. His concordance event is defined
-on the collapsed gene tree, possibly using several lineages per
-species \cite[Sections 2--3]{ros}. Choose a finite category set
-$\mathcal T$. Categories can record this collapse and its
-concordance with a specified species topology, including any
-distinct outcomes for unresolved or uncollapsible trees if the
-chosen calling rule distinguishes them. A two-category analysis
-keeps only agreement and disagreement according to the chosen
-original event. Write $T$ for a true category and $Y$ for its call.
+Suppose the species tree is $((A,B),C)$ and a locus is called $((A,C),B)$.
+Exchange can move the lineage of $A$ into the population containing $C$.
+It can also move the lineage back before any pair coalesces.
+A correctly sampled locus can sort discordantly without exchange.
+A sampled paralog can have its own history of sorting and exchange.
+A short alignment may assign any of these histories the wrong topology.
+To ask how likely each explanation is, one needs both a sampling law and a
+definition of the event to which a probability is assigned.
 
-At a locus let $Z=0$ denote correct orthology with no exchange,
-$Z=1$ correct orthology with the specified exchange route, and
-$Z=2$ mistaken orthology. The weights are $(1-\rho)(1-\gamma)$,
-$(1-\rho)\gamma$, and $\rho$. The true category laws for the
-first two routes are $a,b$, and $c$ is the mistaken-orthology
-law. With three species and a single lineage from each, an
-ordinary multispecies coalescent of internal length $\tau$
-has $a=(1-2u,u,u)$, $u=e^{-\tau}/3$, in concordance-first
-order. This follows from the exponential waiting time of the
-sister pair on the internal branch and the equal chances of
-the three first pairs in a common ancestral population. In
-larger samples one can replace these kernels by the corresponding
-collapsed laws. The route $Z=1$ can include its own lineage
-sorting. The three routes describe the origin of the selected
-sample. They do not assert mutually exclusive biological causes
-for every gene family.
+Rosenberg \cite[Section 5.6, pp.~244--245]{ros} asks whether a model including
+these effects can attribute discordance and estimate exchange from concordance.
+For a single lineage per species, concordance is equality of rooted topologies.
+With multiple samples one can use his collapse of a ranked genealogy
+\cite[Section 2.1, Fig.~2]{ros}. In backward order, coalescences joining
+different clades group them, ignoring a contact if both clades have already
+experienced interclade coalescences. The target compares the resulting tree
+with the species tree. The analysis below allows any fixed finite report,
+including this indicator or a richer set of topologies. A report may retain
+separate failure and unresolved categories. Discarding failed calls would
+require a corresponding selection law.
 
-Given a distribution of full gene trees within a route, a
-finite-sequence substitution and tree calling model defines
-the call probabilities conditional on the tree. For example,
-evaluate the ordinary substitution likelihood $L(x\mid g)$
-and sum over alignments $x$ whose tree estimate has category $y$.
-Integrate this using the route's conditional gene tree law.
-This places mutation and estimation uncertainty after the true
-tree. Misassigned loci use a declared locus-selection mechanism
-or a free class distribution with a bounded total fraction.
-For calibrated kernels, multiplying the route weights by these
-call likelihoods and normalizing gives the posterior probability
-of each route for a given call. The same calculation reports joint
-events such as the probability of an exchange route and an
-incorrect call.
-
-Primary network-coalescent models already give likelihoods of
-gene trees with reticulation and lineage sorting
-\cite[Materials and Methods]{yu}. Meng and Kubatko's
-one-route-per-locus mixture \cite[Eq.~(1) and Section 2]{meng}
-is the clean version of our two orthologous components.
-Wen and Nakhleh \cite[Bayesian Inference Method, pp.~441--442]{wen}
-also integrate the sequence likelihood over latent gene trees.
-Li et al.\ \cite[Model and Methods]{li} give a mechanistic
-multilocus coalescent with duplication, transfer, loss
-and lineage sorting, including their interactions. That model
-does not by itself specify a mistaken-orthology acquisition law
-or identify all exchange parameters from a scalar concordance
-frequency. The results below concern bounded acquisition and
-calling errors, or a calibrated exposure design.
-
-\section{Sharp bounds from a single population of loci}
-
-Let $p$ be the distribution of calls. Consider all unknown
-misassignment laws and true-to-called mechanisms compatible
-with $\rho\le R<1$ and $\Pr(T\ne Y)\le E$.
-Write $d_+(x)=\max(x,0)$.
-
-\begin{theorem}[Exact feasible exchange fractions]\label{thm:sharp}
-The exact set of $\gamma\in[0,1]$ compatible with $p$ is
+Let $H$ denote a latent history and $Y$ a report. A discordance is a specified
+event $Y\in D$. For an event score $0\le g\le1$ we seek
 \[
- \left\{\gamma\in[0,1]:
- \sum_{t\in\mathcal T} d_+\!\left(
-     (1-R)((1-\gamma)a_t+\gamma b_t)-p_t\right)\le E\right\}.
- \tag{1}
+ \frac{\E[g(H,Y)\one_{\{Y\in D\}}]}{\Pr(Y\in D)},\qquad \Pr(Y\in D)>0 .
 \]
-It is a closed interval, possibly empty. The interval can be evaluated
-in $O(s\log s)$ arithmetic operations for $s=|\mathcal T|$.
+Indicators can record overlapping events, for example an exchange and a
+misleading call. A partition gives probabilities summing to one. A priority
+order, when used, fixes this partition before inference.
+Neither the occurrence of exchange nor a topology change by itself
+asserts that the call would have changed under a hypothetical intervention.
+
+The marginal law of $Y$ cannot recover unrestricted latent explanations.
+Any conditional law of a hidden mark given $Y$ can be appended to that
+marginal. Even with a known species tree, an arbitrary calling kernel can
+output the same distribution for every true tree. No rate can then be
+learned from these reports. We therefore give identified sets, consisting
+of \emph{all} values compatible with the data and stated restrictions.
+A singleton is point identification. A population frequency is a model
+probability, estimated in practice from a sample of loci.
+
+\paragraph{Biological inputs.}
+Parental mixtures \cite[Eq.~(1)]{meng} and network coalescents \cite{yu}
+supply genealogical probabilities. Distinct parameter values can even give
+identical true topology frequencies on a known network
+\cite[Fig.~4A and accompanying discussion]{yu}.
+Dalquen, Zhu and Yang \cite{dz} integrate histories of migration and
+coalescence in a sequence likelihood. Wen and Nakhleh
+\cite[pp.~441--442]{wen} combine a network prior and genealogy model
+with the likelihood of the observed sequences. Li et al.\ \cite{li}
+model duplication, loss and transfer together with lineage sorting and
+copy-number hemiplasy. A gene-family history still requires a rule
+specifying which copies the investigator takes to be orthologous.
+Here a sampling mechanism can depend on the history, including extant copy
+counts. A mutation kernel can generate a finite alignment, followed by the
+analyst's calling rule. Integrating these steps conditionally gives the
+report and marked probabilities below.
+
+\paragraph{Observation schemes.}
+A known stopping rate gives a random length of time during which exchange
+and coalescence compete. A different design varies the probability of an
+exchange opportunity while keeping the conditional history laws fixed.
+Both designs require matched strata of loci. Genes from different
+species or genomic regions may violate these assumptions. The
+single-population analysis instead uses calibration and error bounds.
+Changing the time unit rescales all biological rates together with
+the supplied temporal quantities.
+
+\section{Competing events in an ancestral interval}\label{sec:clock}
+
+Let $S$ be a finite state space. It can record extant ancestral lineages,
+their populations and copies, the ranked joins already made, and flags for
+events of interest. Each allowed event in state $i$ has a nonnegative rate.
+Aggregate rates leading to state $j$ as $A_{ij}$. For example, separately
+labelled lineages may migrate between connected populations, and pairs in
+the same population may coalesce. The history needed to mark a cause must
+be retained in the state or integrated in its terminal law.
+There can be arbitrarily many changes of population even in a finite model.
+A bound on the number of extant copies, or a separate treatment of overflow,
+is needed when representing an expanding family by finite states.
+
+Start at distribution $\pi$. In addition to the transitions, an independent
+clock of known rate $s>0$ ends the interval. At state $i$, the next event is
+stopping with probability $s/(s+\sum_j A_{ij})$, or a transition to $j$
+with probability $A_{ij}/(s+\sum_j A_{ij})$. These are the probabilities
+from independent exponential waiting times. The stopping probability has
+a positive lower bound over $S$, so the probability of surviving $n$
+steps decays at least geometrically. At stopping, a common conditional law
+given $i$ generates the rest of the history, copy selection, alignment
+and call. This can include coalescence in older populations.
+The rates, starting distribution and terminal law are invariant as $s$ varies.
+
+For a terminal score with conditional mean $f_i$, write $x_s(i)$ for
+its expected value from state $i$ and $P_f(s)=\pi^\top x_s$. Set
+\[
+ (Qx)_i=\sum_j A_{ij}(x_j-x_i).
+\]
+Conditioning on the next event gives the system
+\begin{equation}\label{eq:clock}
+ (sI-Q)x_s=s f .
+\end{equation}
+
+\begin{theorem}[Stopped law]\label{thm:clock}
+Equation \eqref{eq:clock} has a unique solution for every $f$.
+If $(f_y(i))_y$ is a probability law at each state, then
+$(P_{f_y}(s))_y$ is a probability law.
 \end{theorem}
 \begin{proof}
-For fixed $\gamma$, write $m=(1-\gamma)a+\gamma b$ and
-$k=(1-R)m$. An admissible true probability vector must
-satisfy $q\ge k$ coordinatewise. Conversely every probability
-vector dominating $k$ can be written $q=k+Rc$, with $\rho=R$.
-For $R=0$ the residual is zero and $c$ is irrelevant.
-Allowing the largest misassignment fraction thus characterizes
-the union over all smaller fractions at fixed $\gamma$.
-
-The smallest mismatch probability among couplings of $q$ and
-$p$ is $\sum_t(q_t-p_t)_+$. The lower bound follows by
-counting the minimum amount leaving surplus categories.
-It is attained by matching the masses $\min(p_t,q_t)$
-on the diagonal and routing each remaining surplus to
-deficit coordinates. In particular this minimum is at least
-$\sum_t(k_t-p_t)_+$. To attain this lower bound choose
-$q_t=k_t$ where $k_t>p_t$ and subtract the required
-mass from coordinates with $p_t>k_t$, leaving every $q_t\ge k_t$.
-There is enough surplus since $\sum_t k_t\le1$.
-The resulting coupling has the claimed mismatch
-probability. Splitting each true-category row according
-to its route masses gives a full joint law of $Z,T,Y$.
-
-The bound is a sublevel set of a continuous convex
-piecewise-linear function. Each coordinate contributes one
-potential breakpoint in $[0,1]$. Sorting the breakpoints,
-updating the derivative at each breakpoint and finding
-linear intersections with $E$ gives the stated complexity.
+If $(sI-Q)x\ge0$, choose a coordinate $k$ minimizing $x$.
+Then $(Qx)_k\ge0$, so $s x_k\ge0$. Applying this to both signs
+of a kernel vector proves injectivity, hence bijectivity in finite
+dimension. The solutions for nonnegative scores are nonnegative.
+Summing the systems for all reports gives right hand side $s\one$.
+Since $Q\one=0$, the solutions sum to $\one$. Averaging over $\pi$
+preserves the law.
 \end{proof}
 
-If only the indicator of concordance is called, write $p$ for
-its probability, $a$ and $b$ for the corresponding clean
-probabilities. Then (1) reduces to
-\[
- p-R-E\ \le\ (1-R)(a+\gamma(b-a))\ \le\ p+E.
- \tag{2}
-\]
-Indeed the two lower masses are $(1-R)m$ and
-$(1-R)(1-m)$, so at most one can exceed its observed
-coordinate. Formula (2) decides exactly when a concordance
-rate alone permits an interval of exchange fractions. With
-no errors and $a\ne b$ it gives a point. If $a=b$, then the
-concordance event carries no information about $\gamma$.
+To compare models, it suffices to look at a finite number of stopping
+rates. The linear argument uses a common constant vector.
 
-\begin{proposition}[Sharp attribution intervals]\label{prop:attrib}
-Fix an observed category distribution $p$ and an observed event
-$Y\in D$ of positive probability. Sharp conditional bounds for
-each route, for miscalling, and for their intersections are the
-minima and maxima of linear programs with $3s^2$ nonnegative
-joint probabilities and $O(s)$ equality constraints, in addition
-to the nonnegativity and error bounds.
+\begin{lemma}[Resolvent samples]\label{lem:resolvent}
+Let $Q$ be linear on a finite dimensional real vector space $V$,
+with $Qe=0$ for some $e\ne0$. Fix $v\in V$ and distinct positive
+$s_1,\dots,s_m$ with $m+1\ge\dim V$. Suppose
+$Qx_i=s_i x_i-s_i v$. If a linear functional $L$ vanishes on $e$
+and each $x_i$, then $Ly=0$ whenever $Qy=t y-t v$
+and $tI-Q$ is injective.
+\end{lemma}
+\begin{proof}
+Let $W=\Span(e,x_1,\dots,x_m)$. Suppose $v\notin W$.
+We claim that any relation
+$z e+\sum_{i\in T}a_i x_i=0$ is trivial. Induct on $|T|$.
+For $T$ empty use $e\ne0$. Otherwise apply $Q$ to obtain
+\[
+ \sum_{i\in T}a_i s_i x_i=\left(\sum_{i\in T}a_i s_i\right)v .
+\]
+Both sides must vanish. For $k\in T$ subtract $s_k$ times the
+original relation from the left side. This eliminates $x_k$,
+so induction gives $z=0$ and $a_i(s_i-s_k)=0$ for $i\ne k$.
+Distinctness and $\sum a_i s_i=0$ finish the induction.
+The independent family would span $V$ by the size hypothesis, a
+contradiction. Thus $v\in W$ and the displayed formulas for $Q$
+make $W$ invariant. The restriction of $tI-Q$ to $W$ is bijective,
+so its unique inverse image of $t v$ belongs to $W\subseteq\ker L$.
+\end{proof}
+
+\begin{theorem}[Finite comparison]\label{thm:rates}
+For competing rate models with $d$ and $d'$ states and arbitrary
+terminal scores, equality of their mean scores at any $d+d'-1$
+distinct positive stopping rates is equivalent to equality at all
+positive stopping rates.
+\end{theorem}
+\begin{proof}
+Use the direct sum of the two generators and concatenate terminal
+scores and their solutions from Theorem~\ref{thm:clock}.
+The difference of the initial averages is a linear functional
+vanishing on the joint all-ones vector. Lemma~\ref{lem:resolvent}
+applies because both systems are invertible for every positive rate.
+The converse follows by restriction.
+\end{proof}
+
+\begin{theorem}[Attribution under competition]\label{thm:clockposterior}
+Let $f_i$ be the terminal probability of $Y\in D$ and $g_i$ the
+joint probability of that event and a marked history. At positive
+$P_f(s)$, the conditional probability $P_g(s)/P_f(s)$ lies in $[0,1]$.
+If two models agree on the probabilities of $D$ on the comparison
+panel, their conditional probabilities agree everywhere defined
+if and only if their joint probabilities agree on that panel.
+\end{theorem}
+\begin{proof}
+The minimum argument of Theorem~\ref{thm:clock} applied to
+$g$ and $f-g$ gives $0\le P_g\le P_f$. By Theorem~\ref{thm:rates},
+equal denominators on the panel give equal denominators everywhere,
+and the same holds for numerators. Conversely equal conditional
+probabilities give equal numerators at positive denominators.
+At a zero denominator both numerators vanish.
+\end{proof}
+
+For a graph with unknown rates, retain all parameters for which
+\eqref{eq:clock} holds at each sampled $s$, with the required initial
+averages. A free variable for each solution coordinate gives polynomial
+constraints whenever the rate, initial and terminal specifications are
+polynomial. Under a state bound $d$, a panel of size $2d-1$ imposes
+all the restrictions available from the entire curve, even with hidden
+states or indistinguishable rates. The equations may retain several parameter solutions.
+
+\section{A sharp scalar design for an exchanging triplet}\label{sec:triplet}
+
+Consider a structured ancestral interval in which the lineage of $A$
+shares a population with $B$ or with $C$, starting with $B$.
+Only the lineage of $A$ can switch populations. Its backward rates
+are $a\ge0$ from the population of $B$ to that of $C$, and $b\ge0$
+in the other direction. Its current pair coalesces at rate $c>0$.
+The first coalescing pair determines the rooted gene topology. If
+the interval ends first, the three surviving lineages enter a common
+panmictic population where the first pair is uniform. Schematically,
+\[
+ \boxed{\text{first pair }AB}
+ \ \xleftarrow{\ c\ }\ {}
+ \boxed{A\text{ with }B}
+ \ \overset{a}{\underset{b}{\rightleftarrows}}\ {}
+ \boxed{A\text{ with }C}
+ \ \xrightarrow{\ c\ }\ {}
+ \boxed{\text{first pair }AC}.
+\]
+The outer states are absorbing. If $a=0$ and the length were fixed
+at $t$, ordinary coalescence gives true concordance $1-2e^{-ct}/3$
+\cite[Eq.~(1)]{ros}. Our observation is instead averaged over an
+exponential length of rate $s$. This models a random duration of
+ancestral structure. Rescaling a single fixed branch does not generate
+independent strata with these different length distributions.
+
+At a correctly selected locus, with probability $\nu$ the sequence
+indicates the true first pair, and otherwise the call is uniform
+over the three rooted topologies. This has a finite-site realization.
+With probability $\nu$ a mutation marks the branch ancestral to
+the sister pair alone, giving a shared derived state. Otherwise the
+site is constant and the caller breaks ties uniformly. Thus a true
+sister pair is called correctly with probability $(1+2\nu)/3$.
+This topology-dependent channel is an explicit simplification of
+branch-length dependent substitution. Independently of the chain, a wrong copy is used with
+probability $\rho$. Its concordance probability is $q$. The probabilities $\rho,\nu,q\in[0,1]$ are common and can be
+unknown. Define
+\begin{equation}\label{eq:uv}
+ u=(1-\rho)/3+\rho q,\qquad v=(1-\rho)\nu,\qquad d=c+a+b .
+\end{equation}
+Conditional concordances at stopping in the transient states are
+both $u$, and the values upon resolution as $AB$ and $AC$ are
+$u+2v/3$ and $u-v/3$, respectively.
+
+\begin{theorem}[Concordance curve]\label{thm:triplet}
+The probability of a concordant call starting with $A$ in the
+population of $B$ is
+\begin{equation}\label{eq:curve}
+ p(s)=u+\frac{cv}{3}\frac{2(s+d)-3a}{(s+c)(s+d)} .
+\end{equation}
+Starting with $A$ in the population of $C$ gives $p(s)-cv/(s+d)$.
+\end{theorem}
+\begin{proof}
+The equations of Theorem~\ref{thm:clock} for the transient values
+$x,y$ reduce to
+\[
+ (s+c+a)x=su+c(u+2v/3)+ay,\qquad
+ (s+c+b)y=su+c(u-v/3)+bx .
+\]
+Subtract to get $(s+d)(x-y)=cv$. Substitution yields
+\eqref{eq:curve} and uniqueness proves the formulas.
+\end{proof}
+
+\begin{theorem}[Admissible copy errors]\label{thm:calibration}
+A triple $(u,v,\rho)$ can arise in \eqref{eq:uv} exactly when
+\[
+ v\ge0,\qquad \rho\in J(u,v):=
+ \left[\max\left\{0,1-3u,\frac{3u-1}{2}\right\},\,1-v\right].
+\]
+\end{theorem}
+\begin{proof}
+The constraints are $0\le\rho\le1$,
+$0\le u-(1-\rho)/3\le\rho$ and $0\le v\le1-\rho$.
+Rearrange these inequalities. Conversely set
+$q=(u-(1-\rho)/3)/\rho$ and $\nu=v/(1-\rho)$, choosing zero for
+a value with zero denominator. The corresponding numerator then
+vanishes and the product equations hold.
+\end{proof}
+
+Call a triplet regular if $a>0$, $v>0$ and $a\ne 2b$.
+
+\begin{theorem}[Recovery from scalar data]\label{thm:recovery}
+Suppose $a>0$, $v\ne0$ and $a\ne2b$. Any five distinct positive
+stopping rates and their population concordance frequencies determine
+$(c,a,b,u,v)$ uniquely, even among competitors with $a',b'\ge0$,
+$c'>0$ and unrestricted real $u',v'$.
+\end{theorem}
+\begin{proof}
+Write $D(X)=(X+c)(X+d)$ and
+$N(X)=uD(X)+(cv/3)(2(X+d)-3a)$. For a competitor use primes.
+Cross-multiplication gives a polynomial $ND'-N'D$ of degree at most
+four vanishing at five distinct points, hence identically zero.
+The distinct roots of $D$ have
+\[
+ N(-d)=-cva\ne0,\qquad N(-c)=cv(2b-a)/3\ne0 .
+\]
+Both are therefore roots of $D'$. Ordering $c'\le d'$ gives
+$c'=c$ and $d'=d$. After cancellation $N=N'$.
+Evaluation at $-d$ fixes $va$. Evaluation at $-c$ then fixes $v$
+since $d>c$. It follows that $a$ is fixed, as are $b=d-c-a$
+and $u$.
+\end{proof}
+
+\paragraph{Computing the rates.}
+For data $(s_i,p_i)$ solve the linear system
+\[
+ u s_i^2+h s_i+k-p_i(e s_i+f)=p_i s_i^2 .
+\]
+The denominator is monic, so any solution has the same pair of
+polynomials by the cross-product argument, which also works if
+the proposed denominator vanishes at a sampled point. Thus this
+system has full rank in the regular case. The ordered roots
+$c<d$ of $X^2-eX+f$ give
+\[
+ v=\frac{3(h-ue)}{2c},\qquad a=\frac{2d}{3}-\frac{k-uf}{cv},
+ \qquad b=d-c-a .
+\]
+Check positivity, $J(u,v)$ and all observed frequencies. Sampling
+noise can easily perturb a nearly cancelled pole. Section~\ref{sec:fit}
+uses simultaneous probability bands.
+
+\begin{theorem}[Exact criterion]\label{thm:criterion}
+Within the biological model the pair $(a,b)$ is identified from
+any panel of at least five distinct positive stopping rates if and
+only if $v>0$, $a>0$ and $a\ne2b$. In every excluded case even
+the entire curve fails to identify the pair.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:recovery} gives sufficiency. When $v=0$ the curve
+is constant. When $a=0$ it is $u+2cv/(3(s+c))$. In both cases
+$b$ is free. If $a=2b>0$, cancel the factor $s+c$ to get
+$u+2cv/(3(s+c+3b))$. Exactly this curve arises from
+\[
+ c'=c+3b,\qquad a'=b'=0,\qquad u'=u,\qquad v'=cv/c'.
+\]
+Since $0\le v'\le v$, the same $\rho$ is admissible by
+Theorem~\ref{thm:calibration}.
+\end{proof}
+
+\begin{theorem}[Sharpness]\label{thm:alias}
+For \emph{any} four prescribed positive stopping rates, there are
+two regular biological parameter choices with positive exchange rates
+in both directions and $\rho=1/4$ in both models. They agree at all
+four rates, but have different $a$, different $b$ and different $c$.
+\end{theorem}
+\begin{proof}
+Let the rates be $s_1,\ldots,s_4$, put $R(x)=\prod_i(s_i+x)$, and set
+\[
+ p=R(1)/6,\quad m=R(2)/2,\quad q=R(3)/2,\quad n=R(4)/6 .
+\]
+Here $p,q$ are auxiliary constants. At every sampled $s$ we have
+\begin{equation}\label{eq:res}
+ 1+\frac{p}{s+1}+\frac{q}{s+3}
+ =\frac{m}{s+2}+\frac{n}{s+4}.
+\end{equation}
+Indeed, multiply the left side minus the right side by
+$\prod_{j=1}^4(s+j)$. The resulting monic quartic is
+$\prod_i(s-s_i)$, as is seen by evaluating at $-1,-2,-3,-4$.
+
+Take $L=1/[12(1+p+m+q+n)]$. For each row of the table set
+$a=4y/[3(x+y)]$, $b=2-a$, $v=3L(x+y)/(2c)$.
+\[
+ \begin{array}{cccc}
+ \toprule c&u&x&y\\ \midrule
+ 1&1/3&p&q\\
+ 2&1/3-L&m&n\\ \bottomrule
+ \end{array}
+\]
+Then $0<a<4/3$, so $b>0$ and $a<2b$. Both contrasts are positive
+and less than $1/2$. The offset differs from $1/3$ by less than
+$1/12$, so Theorem~\ref{thm:calibration} permits $\rho=1/4$.
+Direct substitution in \eqref{eq:curve} gives
+$u+L(x/(s+c)+y/(s+c+2))$, and \eqref{eq:res} gives equality.
+Finally $(s_i+4)(s_i+1)<(s_i+3)(s_i+2)$ implies $np<qm$.
+Thus $a$ is strictly larger in the first row and $b$ strictly smaller.
+\end{proof}
+
+\subsection{Relative probabilities of explanations}
+
+For a discordant call use the first applicable explanation in the list
+below. The exchange mark records any switch of the lineage before
+resolution or the end of the structured interval. The sorting mark
+requires discordance of the true tree. The last mark records a discordant
+call despite a concordant tree.
+\[
+\begin{array}{cl}
+ M & \text{wrong copy},\\
+ X & \text{correct copy and at least one exchange},\\
+ S & \text{correct copy, no exchange, discordant true topology},\\
+ F & \text{correct copy, no exchange, concordant true topology}.
+\end{array}
+\]
+For example, a sorting event followed by a call of the other discordant
+topology is in $S$. A different priority order would ask a different
+question.
+
+\begin{proposition}[Joint event masses]\label{prop:causes}
+For admissible $(u,v,\rho)$ the masses of these events jointly with a
+discordant call are
+\begin{align*}
+ M_\rho&=(2\rho+1)/3-u,\\
+ X_\rho&=\frac{2a}{3(s+c+a)}
+   \left(1-\rho-\frac{cv}{s+c}\right)+\frac{cva}{(s+c)(s+d)},\\
+ S_\rho&=\frac{2s[2(1-\rho)+v]}{9(s+c+a)},\\
+ F_\rho&=\frac{2(c+s/3)(1-\rho-v)}{3(s+c+a)} .
+\end{align*}
+When $p(s)<1$, dividing these masses by $1-p(s)$ gives a probability law.
+For $p(s)=1$ the masses vanish and there is no conditional distribution.
 \end{proposition}
 \begin{proof}
-Use variables $x_{zty}$ for joint masses and $\rho,w$ for
-mistaken-orthology and correctly orthologous exchange mass.
-The constraints are
+Write $p_*(s)$ for \eqref{eq:curve} with $(u,v)=(1/3,\nu)$.
+The first event in the structured interval yields the four terms
+\begin{align*}
+ &\rho(1-q),\\
+ &\frac{a}{s+c+a}(1-\rho)
+ \left(1-p_*(s)+\frac{c\nu}{s+d}\right),\\
+ &\frac{s}{s+c+a}(1-\rho)\frac23\frac{2+\nu}{3},\\
+ &\frac{c+s/3}{s+c+a}(1-\rho)\frac{2(1-\nu)}3 .
+\end{align*}
+In the exchange term, start the two transient equations from the
+population of $C$ following the first switch. For sorting, the clock
+must ring first and the uniform first pair must be discordant.
+For the last term the pair $AB$ resolves either before stopping or
+in the common population. Substitution of \eqref{eq:uv} gives the
+claimed expressions. The bounds of Theorem~\ref{thm:calibration}
+make each nonnegative, using $cv/(s+c)\le v$. Adding gives $1-p(s)$.
+\end{proof}
+
+\begin{theorem}[Sharp joint attribution]\label{thm:causes}
+Given the data and regularity conditions of Theorem~\ref{thm:recovery}
+with $v>0$, the exact set of priority posteriors at any $s>0$ with
+$p(s)<1$ is the line segment
 \[
+ \left\{\frac{(M_\rho,X_\rho,S_\rho,F_\rho)}{1-p(s)}
+           \ \middle|\ \rho\in J(u,v)\right\}.
+\]
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:recovery} fixes all quantities except the decomposition
+of $(u,v)$. Theorem~\ref{thm:calibration} supplies and realizes exactly
+the indicated range of $\rho$. Proposition~\ref{prop:causes} gives a
+probability law for each choice. The vector is affine in $\rho$.
+\end{proof}
+
+\paragraph{A numerical panel.}
+Take $c=a=b=1$, $\rho=1/4$, $q=1/3$ and $\nu=2/3$.
+Then $u=1/3$, $v=1/2$. At $s=1,2,3,4,5$ the frequencies are
+$7/16,37/90,19/48,27/70,109/288$. The rate pair is determined.
+At $s=1$ the priority posterior for the specified nuisance values is
+$(72,75,64,32)/243$. Varying $\rho$ over $[0,1/2]$ leaves the
+data unchanged and moves the wrong-copy probability from $0$ to
+$16/27$. Reporting separate extrema for all causes loses the dependence
+along the segment.
+
+\section{What can one population of loci tell us?}
+
+A different source of information is calibration of the true category
+law under specified origins. Use a finite set $\tr$ for both the true
+category $T$ and its report $Y$. Consider origin $Z=0$ for a correctly
+assigned locus with no exchange, $Z=1$ for a correctly assigned locus
+on the specified exchange route, and $Z=2$ for a mistaken assignment.
+Their masses are $(1-\rho)(1-\gamma),(1-\rho)\gamma,\rho$.
+Write $a,b,c$ for the corresponding true probability vectors in this
+section. The first two are supplied, the third is unrestricted.
+A clean three-species kernel in concordance-first order is
+$(1-2u,u,u)$ for $u=e^{-\tau}/3$ and an internal length $\tau$ in
+coalescent units. A specified exchanged parent can have its own
+sorting law. Here $\gamma$ is an exchange fraction among correctly
+assigned loci, with no assumption yet about its dependence on time.
+
+Let $p$ be the observed call law. We assume
+$0\le\rho\le R<1$ and $\Pr(T\ne Y)\le E$.
+Given $(Z,T)$, calls may depend arbitrarily on the origin and category.
+Thus the conclusions are sharp over an error class. A specified
+substitution likelihood can restrict the class further.
+
+\subsection{Mandatory mass and the exchange interval}
+
+Write $x_+=\max(0,x)$. A coupling $x$ of $q,p$ is a nonnegative
+table with those row and column sums. Its mismatch is
+$\sum_{i\ne j}x_{ij}$.
+
+\begin{lemma}[Attained mismatch]\label{lem:transport}
+Suppose $p$ is a probability vector and $k\ge0$ has sum at most
+one. Every coupling with $q\ge k$ has mismatch at least
+$m=\sum_i(k_i-p_i)_+$. There is such a coupling with mismatch $m$.
+\end{lemma}
+\begin{proof}
+The mass leaving row $i$ off the diagonal is nonnegative and at
+least $k_i-p_i$. For attainment set
+$h_i=(k_i-p_i)_+$, $d_i=(p_i-k_i)_+$ and $s=\sum_i d_i$.
+Since $h_i-d_i=k_i-p_i$, we have $m\le s$.
+Let $w=d/s$ for $s>0$ and $w=p$ otherwise.
+Then $sw=d$. Use
+\[
+ x_{ij}=\one_{\{i=j\}}(p_i-mw_i)+h_i w_j .
+\]
+The diagonal base is at least $p_i-d_i\ge0$.
+The columns sum to $p_j$ and the rows to
+$p_i-mw_i+h_i\ge k_i$. Since $h_iw_i=0$, exactly $m$ is off the diagonal.
+\end{proof}
+
+\begin{theorem}[Feasible exchange fractions]\label{thm:sharp}
+For $\gamma\in[0,1]$ put $k=(1-R)((1-\gamma)a+\gamma b)$.
+The true mixture $(1-\rho)((1-\gamma)a+\gamma b)+\rho c$ can be
+coupled to $p$ with the given error bounds exactly when
+\begin{equation}\label{eq:excess}
+ \sum_i(k_i-p_i)_+\le E .
+\end{equation}
+The feasible set of fractions is either empty or a closed interval.
+\end{theorem}
+\begin{proof}
+Every allowed true law dominates $k$. Conversely, for any probability
+vector $q\ge k$ the residual $q-k$ has mass $R$. Take $\rho=R$
+and divide the residual by $R$ to define $c$, with arbitrary $c$
+when $R=0$ and the residual vanishes. Apply Lemma~\ref{lem:transport}.
+The left side of \eqref{eq:excess} is continuous and convex in $\gamma$.
+Its sublevel set in $[0,1]$ is compact and convex, so when nonempty
+it includes its endpoints and all intermediate values.
+\end{proof}
+
+For $n=|\tr|$, sort the zero crossings in $(0,1)$ of the affine terms
+$k_i-p_i$. On each interval the sum is affine. At each crossing
+its slope increases by the absolute value of that term's slope.
+Process tied crossings together and intersect each linear piece
+with $(-\infty,E]$ in value. This takes $O(n\log n)$ arithmetic and
+comparison operations, including an initial pass for the value and
+right derivative at zero.
+
+\begin{proposition}[A binary call]\label{prop:binary}
+For concordance probabilities $p,m\in[0,1]$, let
+$x=(1-R)m-p$, $y=(1-R)(1-m)-(1-p)$, where $0\le R\le1$.
+Then $x_++y_+=\max(0,x,y)\in[0,1]$. For $E\ge0$, the test
+$x_++y_+\le E$ is equivalent to
+\[
+ p-R-E\le (1-R)m\le p+E .
+\]
+\end{proposition}
+\begin{proof}
+Since $x+y=-R$, at most one term is positive. Each is at most
+one. Rearranging $x\le E$ and $y\le E$ gives the two sides.
+\end{proof}
+
+Taking $m=(1-\gamma)a+\gamma b$ here gives a point when $R=E=0$,
+the clean probabilities differ and the data are compatible.
+If the clean probabilities are equal, the binary test is independent
+of $\gamma$. At $R=1$ the algebraic test still applies, but a
+population with no clean loci has no conditional exchange fraction.
+
+\subsection{Sharp conditional probabilities}
+
+Use nonnegative joint masses $x_{zty}$ of origin, truth and report.
+Let $w_z=\sum_{t,y}x_{zty}$, $p_y(x)=\sum_{z,t}x_{zty}$.
+For lower and upper bounds $\ell,h$ on the report law define
+$\mathcal B(\ell,h)$ by
+\begin{equation}\label{eq:table}
 \begin{aligned}
- \sum_y x_{0ty}&=(1-\rho-w)a_t,&
- \sum_y x_{1ty}&=w b_t &&(\text{every }t),\\
- \sum_{t,y}x_{2ty}&=\rho,&
- \sum_{z,t}x_{zty}&=p_y &&(\text{every }y),\\
- 0\le \rho&\le R,\quad 0\le w\le1-\rho,&
- \sum_{z,t\ne y} x_{zty}&\le E.
+ \sum_y p_y(x)&=1,&
+ \ell_y&\le p_y(x)\le h_y,\\
+ \sum_y x_{0ty}&=w_0 a_t,&
+ \sum_y x_{1ty}&=w_1 b_t,\\
+ w_2&\le R,&
+ \sum_{z,t\ne y} x_{zty}&\le E .
 \end{aligned}
-\]
-For fixed $\gamma$ one can impose $w=\gamma(1-\rho)$.
-These constraints describe exactly the generative possibilities:
-disintegrate by route and then by true category. Any joint
-event among the retained calls has a linear numerator and a
-known positive denominator $\sum_{y\in D}p_y$. Compactness
-gives attained optima wherever the model is feasible.
-For example $\sum_{t\in\mathcal T,\,y\in D}x_{2ty}/p(D)$, which bounds mistaken orthology;
-$\sum_{z,y\in D,t\ne y}x_{zty}/p(D)$ bounds a disagreement
-between the true and called categories. Restricting the no-exchange
-route to a discordant true category bounds sorting-related
-discordance in that route.
-\end{proof}
+\end{equation}
+A supplied $\gamma$ adds the equality $w_1=(1-w_2)\gamma$.
 
-Exact conditional inference can also use probability constraints
-derived from independent loci. If each empirical coordinate
-is within $h$ of its population value, allowing the call
-marginals to vary in these coordinate intervals preserves
-coverage for the true feasible set. With a positive lower
-bound on the conditioning probability, the conditional
-extrema are linear-fractional programs. Divide the variables
-by the conditioning probability and add a variable for its
-reciprocal to express these as linear programs. For independent
-calls within a stratum, a simultaneous band follows from
-Hoeffding and a union bound across categories.
-
-\section{An exchange hazard that survives common call biases}
-
-Suppose there is a nonnegative fixed exposure $t_0$ followed
-by equally spaced levels $t_j=t_0+j\Delta$, with $\Delta>0$
-known. Under a single-hit model the probability of taking
-the specified exchange route at exposure $t_j$ is
-$1-e^{-\kappa t_j}$ among correctly classified orthologs,
-where $\kappa>0$ is the constant exposure hazard. The
-conditional distributions of true and called categories in
-each route are constant across exposure levels. In
-particular the length mixture, inference protocol and
-misassignment mechanism are held fixed in this model.
-The uncertain label probability $\rho$ is also common;
-the call mechanisms can be unknown and different between
-routes. Let $a^\star,b^\star,c^\star$ denote their three
-fixed observed conditional laws. Each level has law
-\[
- p_j=(1-\rho)\big[e^{-\kappa t_j}a^\star+
-                (1-e^{-\kappa t_j})b^\star\big]+\rho c^\star.
- \tag{3}
-\]
-These are assumptions about a design or a set of matched
-strata. In a general coalescent with ongoing migration,
-changing the duration can also change the route-specific
-gene tree laws.
-
-\begin{theorem}[Three exposures identify the hazard]\label{thm:exposure}
-Assume $\rho<1$, $\kappa$ is finite and positive, and
-$a^\star\ne b^\star$. For any category or event with
-nonzero first increment, observations at $t_0,t_1,t_2$
-identify $\kappa$ by
-\[
- z=\frac{p_2-p_1}{p_1-p_0}=e^{-\kappa\Delta},
- \qquad
- \kappa=-\frac{\log z}{\Delta},
- \tag{4}
-\]
-where the ratio refers to the chosen probability coordinate.
-This holds for a scalar concordance indicator if its two
-route-specific call probabilities differ. For higher levels,
-each increment is $z$ times the preceding increment as a vector.
+\begin{theorem}[Origin representation]\label{thm:table}
+For a fixed $\gamma\in[0,1]$ and exact $p$, these constraints with
+$\ell=h=p$ characterize the joint laws of the origin model, and
+feasibility is equivalent to \eqref{eq:excess}. In any band, each
+feasible table without the extra equality determines a unique
+$\gamma\in[0,1]$ satisfying it.
 \end{theorem}
 \begin{proof}
-Subtracting adjacent levels in (3) gives
-\[
- p_{j+1}-p_j=(1-\rho)e^{-\kappa t_0}
-             z^j(1-z)(b^\star-a^\star).
-\]
-The multiplicative constants and additive paralogy law cancel in
-the ratio. The assumptions guarantee a nonzero coordinate and
-$z\in(0,1)$. The same vector identity gives the restrictions
-at further levels.
+The generative law has exactly the indicated marginals and bounds.
+Conversely $w_0+w_1+w_2=1$ and $1-w_2\ge1-R>0$, so the fraction
+has to be $w_1/(1-w_2)$. For fixed $\gamma$ the equality therefore
+fixes the correct origin masses at $\rho=w_2$. Normalize the third
+origin's true rows to get $c$ and each origin-by-truth row over
+reports to get its calling kernel. On zero-mass rows take any
+probability law. These choices reproduce the joint table exactly.
+Marginalizing the origin yields a coupling. In the other direction
+split each true row of a coupling in proportion to its origin
+masses, using a common conditional caller on that row. Theorem~\ref{thm:sharp}
+therefore gives the stated test.
 \end{proof}
 
-If $\rho$ and the calling process are unknown, identification
-of the hazard alone need not identify the individual route
-probabilities in an observed discordance. Their sharp bounds
-can use external estimates of $a,b,R,E$ as in
-Proposition~\ref{prop:attrib}. With a fixed level $t$ and a
-known fitted hazard, impose $\gamma=1-e^{-\kappa t}$ there.
-The rate result also does not identify rescaling of exposure
-units or cover varying route or error laws.
+\begin{theorem}[Attained attribution bounds]\label{thm:attrib}
+Take a nonempty band of the form \eqref{eq:table}, with or without
+the extra equality, and $\sum_{y\in D}\ell_y>0$.
+For any score $g_{zty}$ the attainable values
+\[
+ \frac{\sum_{y\in D,z,t}g_{zty}x_{zty}}
+      {\sum_{y\in D}p_y(x)}
+\]
+form a closed interval with attained endpoints.
+\end{theorem}
+\begin{proof}
+The linear constraints cut a closed convex subset from the unit
+simplex. It is compact, and the denominator has a positive lower bound.
+The continuous image is compact. The segment between a minimizer
+and a maximizer stays feasible and its image contains every
+intermediate value.
+\end{proof}
 
-\begin{proposition}[Two exposures are generally insufficient]
-For $t_0=0$ and $\Delta>0$, two exposures do not identify
-$\kappa$ even when the clean laws are known and calls are
-error-free, whenever the unknown $\rho\in(0,1)$ and the
-paralogy law has full support.
+In particular one may bound sorting discordance on origin $0$,
+misassignment on origin $2$, or a conjunction of exchange and a
+mistaken report. With exact $p$, the objective has constant denominator
+and the extrema are linear programs in $3n^2$ masses with $O(n)$
+constraints apart from nonnegativity. With bands, set $r$ equal
+to the reciprocal of the denominator, replace $x$ by $\tilde x=rx$,
+multiply the right sides of \eqref{eq:table} by $r$, and impose unit
+selected mass on $\tilde x$ \cite{cc}. Since $\sum\tilde x=r\ge1$,
+the transformation is reversible. As a binary example, take
+$a=(3/4,1/4)$, $b=(1/4,3/4)$, $p=(1/2,1/2)$, $R=1/8$,
+$E=1/10$ and $D$ the second category. The exact program gives
+$[27/160,1]$ for $\Pr(Z=1\given Y\in D)$.
+
+\section{A fixed route with a varying exposure}
+
+A controlled alternative to the competing clock changes just the
+weight of an exchange route. Assume route-specific \emph{called}
+laws $A,B,C$ remain fixed at exposures $t_j=t_0+j\Delta$,
+$t_0\ge0$, $\Delta>0$. Keep $\rho<1$ fixed, and on clean loci
+take $\gamma(t)=1-e^{-\kappa t}$ with $0<\kappa<\infty$.
+For $z=e^{-\kappa\Delta}$ and $z_0=e^{-\kappa t_0}$ the laws are
+\[
+ p_j=(1-\rho)[z_0z^j A+(1-z_0z^j)B]+\rho C .
+\]
+Persistent route-specific biases, including mutation and inference
+effects, can be unknown. In a migration model, changing the duration
+can alter the conditional tree laws, so this assumption needs a
+biological justification.
+
+\begin{theorem}[Three exposures]\label{thm:ratio}
+The increments are
+\[
+ p_{j+1}-p_j=(1-\rho)z_0 z^j(1-z)(B-A).
+\]
+For any scalar coordinate or event with $A\ne B$, the first
+increment is nonzero and
+\[
+ z=\frac{p_2-p_1}{p_1-p_0},\qquad
+ \kappa=-\frac{\log z}{\Delta}.
+\]
+\end{theorem}
+\begin{proof}
+Subtract the mixtures. The common term $\rho C$ cancels, and
+$z^j-z^{j+1}=z^j(1-z)$. The first increment is a nonzero product
+under the stated restrictions. Division cancels every factor
+except $z$, and the logarithm inverts the exponential.
+\end{proof}
+
+\begin{proposition}[Two exposures]\label{prop:alias}
+At $t_0=0$ every faster positive finite hazard can yield the
+same first two laws, even with $A,B$ fixed. This holds for every
+$0\le\rho<1$ and every law $C$, including laws with zeros.
 \end{proposition}
 \begin{proof}
-Let $z=e^{-\kappa\Delta}\in(0,1)$. Choose a different $z'$
-sufficiently close to $z$. Put
-$1-\rho'=(1-\rho)(1-z)/(1-z')$ and
-$c'=(p_0-(1-\rho')a)/\rho'$.
-Continuity keeps $\rho'$ in $(0,1)$ and all coordinates of
-$c'$ positive. Its coordinates sum to one. This restores
-$p_0$ and the same increment $p_1-p_0$. The hazard changes.
+For $0<z'<z$ put
+\[
+ 1-\rho'=\frac{(1-\rho)(1-z)}{1-z'},\qquad
+ C'=\frac{p_0-(1-\rho')A}{\rho'}
+    =\frac{(\rho'-\rho)A+\rho C}{\rho'} .
+\]
+Here $\rho<\rho'<1$ and $C'$ is a probability vector. Its first
+expression restores each coordinate of $p_0$. The increment formula
+in Theorem~\ref{thm:ratio} restores $p_1-p_0$.
 \end{proof}
 
-\paragraph{Finite samples.}
-If every coordinate of the three probability vectors is within
-$h$ of its empirical counterpart, each empirical increment is
-within $2h$ of the corresponding true increment. Orient both
-scalar increments so the first estimate is positive. If its
-value $d_1$ exceeds $2h$, the surviving $z$ values lie in
+\begin{proposition}[An error band for survival]\label{prop:errors}
+Let $d_1,d_2$ be observed increments with true values $x,y$,
+respectively, differing from them by at most $2h$ each.
+If $h\ge0$, $d_1>2h$ and $y\ge0$, then
 \[
- [0,1]\ \cap\
- \left[\max\!\left(0,\frac{d_2-2h}{d_1+2h}\right),
-                  \frac{d_2+2h}{d_1-2h}\right].
+ \frac{d_2-2h}{d_1+2h}\le\frac yx\le
+ \frac{d_2+2h}{d_1-2h}.
 \]
-A negative upper endpoint gives an empty interval under the
-simultaneous probability event. If $d_1\le2h$, report the
-uninformative interval $[0,1]$. Transforming nonempty
-endpoints gives a hazard interval, with an infinite upper
-endpoint allowed. If each level has at least $n$ independent
-loci, taking $h=\sqrt{\log(6s/\eta)/(2n)}$ gives probability
-at least $1-\eta$ for the simultaneous event. This permits
-selecting a coordinate from the data. The reference code
-checks 2,131 exact couplings and interval membership tests
-and 243 perturbed probability comparisons, plus a two-level
-alias. Estimation with continuously varying coalescent route
-laws or independently changing calling pipelines remains open.
+\end{proposition}
+\begin{proof}
+The denominator lies between $d_1-2h>0$ and $d_1+2h$.
+Use the latter for the lower bound on the nonnegative ratio,
+then decrease the numerator. Use the smaller denominator for
+the upper bound and increase the numerator.
+\end{proof}
 
-\paragraph{Credit.}
-Noah A. Rosenberg posed the discordance question.
-The-Anh Vu-Le directed the research. OpenAI Codex developed
-the coupling construction, exposure analysis, checks and draft
-Lean statements. Lean compilation and Comparator were deferred.
+If each probability has error at most $h$, orient both observed
+increments by the sign of the first. When its magnitude exceeds
+$2h$ the true first increment has this sign, and so does the
+second under the geometric law. Intersect the bounds with $[0,1]$.
+An empty result rejects the model on this simultaneous band.
+Otherwise transform by $-\log(z)/\Delta$, allowing an infinite
+upper endpoint at zero. For a weak first increment use $[0,1]$
+before transformation.
+
+\section{Multiple exchange opportunities}\label{sec:multiple}
+
+Consider a finite set $I$ of potential exchanges, possibly at
+different times or on different edges of a network. For a control
+vector $t=(t_j)_{j\in J}\ge0$ let
+\[
+ z_i(t)=\exp\!\left(-\sum_{j\in J}a_{ij}t_j\right),
+ \qquad a_{ij}\ge0,
+\]
+where $J$ is finite. Potential exchange indicators are independent
+at fixed $t$, with probability $z_i(t)$ of \emph{no} exchange
+at opportunity $i$. Multiple controls may act on the same opportunity.
+Shared hazards can be imposed by linear constraints on the $a_{ij}$.
+With one control per unit of time the coefficients are inverse-time
+hazards. Otherwise they are rates per specified exposure unit.
+
+Let $B\subseteq I$ be the set with no exchange. Given $B$,
+allow an arbitrary joint law of latent history and call,
+invariant across $t$. For example, first draw opportunities along
+a temporal sequence of reticulations, then trace sampled lineages
+backward, using a donor edge only if a lineage is present.
+An earlier switch can make a later opportunity irrelevant. The
+actual transfers can therefore be dependent. To attribute an
+actual transfer one must retain the event that the lineage used
+the donor. This construction applies when varying $t$ changes
+opportunity probabilities without otherwise changing the
+conditional histories. Section~\ref{sec:clock} treats direct
+competition with coalescence.
+
+\subsection{Contrasts and grouped coefficients}
+
+For a conditional mean $f(B)$ define
+\[
+ c_f(S)=\sum_{B\subseteq S}(-1)^{|S\setminus B|}f(B),\qquad
+ (\mathcal Z c)(B)=\sum_{S\subseteq B}c(S).
+\]
+\begin{lemma}[Subset inversion]\label{lem:contrast}
+$\mathcal Z c_f=f$ and $c_{\mathcal Z c}=c$.
+\end{lemma}
+\begin{proof}
+Expand either composition. For each fixed inner subset, the
+alternating sum over intermediate subsets is one when the
+inner and outer subsets agree, and zero otherwise. For a
+nonempty difference, adding or deleting a chosen element of the
+difference pairs equal terms with opposite signs.
+\end{proof}
+
+\begin{theorem}[Opportunity expansion]\label{thm:expansion}
+For $0\le z_i\le1$ the pattern masses
+\[
+ w_z(B)=\prod_{i\in B}z_i\prod_{i\notin B}(1-z_i)
+\]
+form a probability law. For all $f$,
+\[
+ \sum_{B\subseteq I}w_z(B)f(B)=\sum_{S\subseteq I}c_f(S)\prod_{i\in S}z_i .
+\]
+\end{theorem}
+\begin{proof}
+Each mass is nonnegative. Expanding $\prod_i(z_i+1-z_i)$
+gives total mass one. Restricting the sum to $B\supseteq S$
+leaves $\prod_{i\in S}z_i$ because the unrestricted factors sum
+to one. Substitute $f=\mathcal Z c_f$ from Lemma~\ref{lem:contrast}
+and interchange sums. The expansion identity is algebraic and
+holds for arbitrary real inputs.
+\end{proof}
+
+Use $x_{ij}=\exp(-a_{ij})$, so at integer exposures
+$n\in\N^J$ the survivals are $x_i^n=\prod_j x_{ij}^{n_j}$.
+The no-exchange product for a subset gives a vector node
+$u_S=(\prod_{i\in S}x_{ij})_{j\in J}$. Write $U_x$ for the set
+of distinct nodes and
+\[
+ W_{x,f}(u)=\sum_{S:u_S=u}c_f(S).
+\]
+The signed function $W$ is the spectrum of the conditional response.
+The empty subset contributes at the all-ones node even if other
+subsets do too.
+
+\begin{lemma}[Grouped moments]\label{lem:grouped}
+For $\expo_{a,f}(t)=\sum_B w_{z(t)}(B)f(B)$ and any finite
+$U\supseteq U_x$,
+\[
+ \expo_{a,f}(n)=\sum_{u\in U} u^n W_{x,f}(u).
+\]
+\end{lemma}
+\begin{proof}
+Apply Theorem~\ref{thm:expansion}. Interchanging the products over
+$i$ and $j$ gives $\prod_{i\in S}x_i^n=u_S^n$.
+Group terms with the same node. Nodes outside $U_x$ have weight zero.
+\end{proof}
+
+\subsection{From a biological mechanism to the reported law}
+
+For a finite history space $\mathcal H$ and report set $\mathcal Y$,
+write $K_B(h,y)$ for the joint conditional masses. A valid kernel
+is nonnegative with $\sum_{h,y}K_B(h,y)=1$ for every $B$.
+In particular, let $h=(o,g,\xi)$ record choice of copy, genealogy
+and alignment. Each can include auxiliary variables. One may take
+$g$ to record a ranked genealogy and event marks, integrating
+continuous coalescent times conditional on this record when
+forming the alignment law.
+
+\begin{theorem}[Mechanism]\label{thm:kernel}
+If $O_B(o)$, $G_{B,o}(g)$, $M_{B,o,g}(\xi)$ and $C_\xi(y)$ are
+probability kernels in their displayed arguments, then
+\[
+ K_B((o,g,\xi),y)=O_B(o)G_{B,o}(g)M_{B,o,g}(\xi)C_\xi(y)
+\]
+is valid.
+\end{theorem}
+\begin{proof}
+Products are nonnegative. Sum over $y$, then $\xi$, then $g$ and
+finally $o$. Each inner kernel contributes one.
+\end{proof}
+
+The order of the copy and genealogy factors is a conditional
+factorization. A mechanism that first generates a gene family
+and then selects a copy can be disintegrated in this order by
+taking the marginal of the selection and conditioning the history
+on it. For instance, for a particular tree $g$ the probability
+of a call can be computed by summing substitution likelihoods
+over alignments with that call. A latent process can be much
+larger than its finite summary $K$.
+
+For $D\subseteq\mathcal Y$ and score $m(B,h,y)$ write
+\[
+ f_y^K(B)=\sum_h K_B(h,y),\quad
+ f_D^K(B)=\sum_{y\in D}f_y^K(B),\quad
+ g_D^K(B)=\sum_{y\in D,h}m(B,h,y)K_B(h,y).
+\]
+\begin{theorem}[Observed law and posterior]\label{thm:data}
+For nonnegative costs and exposures and a valid $K$,
+$p_y(t)=\expo_{a,f_y^K}(t)$ is a probability law. For $0\le m\le1$
+and $p_D(t)=\sum_{y\in D}p_y(t)>0$,
+\[
+ \theta(t)=\frac{\expo_{a,g_D^K}(t)}{\expo_{a,f_D^K}(t)}
+ \quad\text{lies in }[0,1]\quad\text{and}\quad
+ \theta(t)p_D(t)=\expo_{a,g_D^K}(t).
+\]
+\end{theorem}
+\begin{proof}
+Each survival lies in $[0,1]$. Average the conditional laws with
+the probability weights of Theorem~\ref{thm:expansion} and
+interchange the finite sums. The denominator is $p_D(t)$.
+The bounds follow by averaging $0\le g_D^K\le f_D^K$.
+\end{proof}
+
+\section{Which exposure data separate models?}
+
+The problem of recovering a finite signed measure from its moments
+is related to multivariate Prony methods \cite{prony}. Here we
+compare candidate measures whose nodes are subset products.
+The comparison must handle equal products and zero aggregated
+coefficients. Dropping either possibility would change the
+identification question.
+
+\begin{lemma}[Moment separation]\label{lem:separate}
+Let $U\subset\R^J$ be finite. If
+$\sum_{u\in U}u^n w(u)=0$ for all $n\in\N^J$ of total degree
+$|n|=\sum_j n_j<|U|$, then $w$ vanishes on $U$.
+\end{lemma}
+\begin{proof}
+Use induction on $|U|$. Fix $u\in U$. If $U=\{u\}$, the
+constant moment suffices. Otherwise choose $v\ne u$ in $U$
+and $j$ with $u_j\ne v_j$. The weights
+$(x_j-v_j)w(x)$ on $U\setminus\{v\}$ have vanishing moments
+through degree $|U|-2$ by subtracting $v_j$ times moment $n$
+from moment $n+e_j$. The omitted term is zero. Induction forces
+$(u_j-v_j)w(u)=0$, as required.
+\end{proof}
+
+\begin{theorem}[Finite comparison of opportunities]\label{thm:moment}
+Compare $(a,f)$ with $(b,g)$, having $d$ and $d'$ opportunities
+and common controls. Write $x,y$ for the survival arrays and
+$U=U_x\cup U_y$. The following conditions are equivalent.
+\begin{enumerate}
+\item The responses agree at every integer exposure $n$ with $|n|<|U|$.
+\item $W_{x,f}=W_{y,g}$.
+\item The responses agree at every integer exposure.
+\item The responses agree through total degree $2^d+2^{d'}-2$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Apply Lemma~\ref{lem:grouped} to both sides on $U$ and use
+Lemma~\ref{lem:separate} for the difference. Equality of the
+weights gives equality at every integer exposure. Since each
+set of nodes contains the empty product,
+$|U|\le 2^d+2^{d'}-1$, giving the remaining implications.
+\end{proof}
+
+\begin{theorem}[Real exposures]\label{thm:continuous}
+Agreement through integer total degree $2^d+2^{d'}-2$ is
+equivalent to agreement at every nonnegative real exposure.
+\end{theorem}
+\begin{proof}
+For real $t$, group the expansion of Theorem~\ref{thm:expansion}
+using $\exp(\sum_j t_j\log u_j)$ in place of $u^n$.
+Indeed $\log u_{S,j}=-\sum_{i\in S}a_{ij}$. Equal spectra from
+Theorem~\ref{thm:moment} give the result. Conversely, restrict
+to the integer points.
+\end{proof}
+
+\begin{theorem}[Lower bound for any fixed design]\label{thm:minimax}
+Fix both cost arrays. At any list of fewer than $|U|$ exposure
+vectors, there are binary response tables with all entries strictly
+between zero and one that agree on that list and disagree at some
+integer exposure of total degree less than $|U|$.
+\end{theorem}
+\begin{proof}
+The columns indexed by $u\in U$ with entries
+$\exp(\sum_j t_j\log u_j)$ at the listed exposures are dependent.
+Choose a nonzero vector of coefficients $w$ in the null space.
+Realize this vector as a difference of grouped spectra. On the
+left, divide $w(u)$ equally among the subsets giving $u$ whenever
+$u\in U_x$. On the right assign zero at overlaps and divide
+$-w(u)$ among the subsets giving $u\in U_y\setminus U_x$.
+Use these numbers as contrasts. Lemma~\ref{lem:contrast} gives
+tables $f,g$ realizing them. By Theorem~\ref{thm:expansion} with
+the real exponential products, the responses agree on the list.
+Theorem~\ref{thm:moment} forces a difference at an indicated
+integer exposure. Replace each table $h$ by $1/2+h/M$ where
+$M=2(1+\sum_B|f(B)|+\sum_B|g(B)|)$. Since the pattern weights
+sum to one, these operations preserve agreements and differences.
+The resulting entries are interior binary probabilities.
+\end{proof}
+
+For a single control the consecutive grid $0,\ldots,|U|-1$ is
+therefore optimal in size for unrestricted binary tables.
+The worst-case union size is attained by choosing the costs on
+the two sides from disjoint blocks of powers of two. Binary
+expansion separates all subset sums except the two empty sums.
+With several controls the total-degree grid can have more than
+$|U|$ points.
+
+\subsection{The complete set of compatible rates}
+
+Define $C_a(S)=\sum_{i\in S}a_i$ and similarly $C_b(T)$.
+Take the disjoint union of the left and right subset families.
+A partition $R$ is realized if two terms are in the same block
+exactly when their cost vectors agree. The balance equation for a block
+$E$ is
+\begin{equation}\label{eq:balance}
+ \sum_{S\text{ left in }E}c_f(S)
+ =\sum_{T\text{ right in }E}c_g(T).
+\end{equation}
+
+\begin{theorem}[Rate characterization]\label{thm:locus}
+Two scalar responses agree on the integer panel exactly when there
+exists a realized partition satisfying every balance equation.
+\end{theorem}
+\begin{proof}
+The node is $\exp(-C_a(S))$ coordinatewise. Injectivity of the
+exponential makes equality of costs equivalent to equality of
+nodes. At these nodes, \eqref{eq:balance} is exactly equality of
+the grouped weights. Elsewhere both vanish. Use
+Theorem~\ref{thm:moment}.
+\end{proof}
+
+\begin{theorem}[Joint fitting]\label{thm:regions}
+Fix a generating model $(a,K)$ and a candidate size and allowed
+history class $\mathcal F$. For a proposed array $b$, a valid
+$L\in\mathcal F$ matches the observed category laws through the
+integer cutoff exactly when one realized partition satisfies
+\eqref{eq:balance} for every pair $f_y^K,f_y^L$.
+This is equivalent to equality of the laws at all nonnegative
+real exposures.
+\end{theorem}
+\begin{proof}
+The integer cutoff suffices by Theorem~\ref{thm:moment}.
+Apply Theorem~\ref{thm:locus} to each category. The realized
+partition is forced by the two arrays alone, so it is common
+to all categories. Reverse the argument for sufficiency.
+Theorem~\ref{thm:continuous} gives the real-exposure assertion.
+\end{proof}
+
+With one reference fit this describes every competing fit. The
+search over partitions is finite. Within a partition the rate
+conditions are linear equalities and disequalities of vectors,
+the latter a finite union of strict scalar inequalities. The
+history equations are linear in the entries of the conditional
+tables. Thus under linear history restrictions, feasibility reduces
+to separate systems of linear constraints for rates and histories.
+If the reference fit itself is unknown, fit the finite panel
+directly by polynomial equations in $x_{ij}\in(0,1]$ and $K$,
+then set $a_{ij}=-\log x_{ij}$. Natural linear constraints on
+the rates need not be polynomial in these coordinates.
+
+\begin{theorem}[Attainable probabilities at fixed rates]\label{thm:historyinterval}
+Fix a compatible array $b$, a closed convex history class
+$\mathcal F$, an exposure $t\ge0$ and a score. Suppose the
+observed event has positive probability at $t$. Over all valid
+matching $L\in\mathcal F$, the conditional score takes exactly
+the values of a closed interval.
+\end{theorem}
+\begin{proof}
+Valid kernels form a product of finite simplices. At fixed rates,
+matching the sampled probabilities imposes linear equalities on
+the entries. Intersecting with $\mathcal F$ gives a nonempty
+compact convex set. Theorem~\ref{thm:regions} fixes the denominator
+even at an unsampled $t$. The numerator is continuous and linear,
+so both extrema and all intermediate values are attained.
+\end{proof}
+
+\begin{theorem}[Identification of conditional explanations]\label{thm:posterior}
+Suppose two valid models with nonnegative costs fit the same
+comparison panel. For scores in $[0,1]$ and a common observed
+event $D$, their conditional scores agree at all nonnegative
+exposures where defined exactly when their marked spectra
+$W_{x,g_D^K}$ and $W_{y,g_D^L}$ agree.
+\end{theorem}
+\begin{proof}
+By Theorem~\ref{thm:regions} the denominators agree everywhere.
+The pattern probabilities in Theorem~\ref{thm:expansion} preserve
+the bounds on the joint masses, so both numerators vanish where
+the denominator vanishes. At positive denominators the identity
+in Theorem~\ref{thm:data} converts equality of the conditional
+scores to equality of the numerators and conversely.
+Theorems~\ref{thm:continuous} and~\ref{thm:moment} characterize
+equality of these scalar responses by their spectra.
+\end{proof}
+
+For example, append an unobserved binary copy-error flag with
+conditional probability $q$ independent of the call and pattern.
+The report spectra are fixed while its conditional probability
+on a discordant call is $q$. Even identification of every
+opportunity rate need not identify such a hidden mark.
+
+\section{When are the individual opportunities identifiable?}
+
+\subsection{Visible interactions}
+
+\begin{lemma}[Recovery of individual costs]\label{lem:recoverweights}
+Suppose two finite families of nonnegative cost vectors have distinct
+subset sums within each family. If their sets of subset sums coincide,
+their individual vectors agree up to a bijection.
+\end{lemma}
+\begin{proof}
+Equality of the subset counts gives the same family size. Distinct
+sums exclude zero vectors and repeated singletons. Each individual
+vector has positive sum of coordinates. If there is an unmatched
+left vector, take one minimizing this sum. It must be the sum of
+at least two right vectors. If all its summands occur on the left,
+they give a distinct left subset summing to the chosen singleton,
+which is impossible. Thus an unmatched right vector has strictly
+smaller coordinate sum. Repeating the argument in the opposite
+direction contradicts minimality. The resulting matching is
+injective, hence bijective.
+\end{proof}
+
+\begin{theorem}[Visibility]\label{thm:visible}
+Suppose all subset costs are distinct and each nonempty subset
+has nonzero contrast in at least one reported coordinate. Among
+models with nonnegative costs and no more opportunities, the
+integer panel determines all cost vectors and conditional report
+tables up to a common relabelling.
+\end{theorem}
+\begin{proof}
+By Theorem~\ref{thm:moment}, all coordinate spectra agree.
+Each nonempty subset node must occur in the competitor, since
+at that node one of the observed weights is a nonzero individual
+contrast. The empty product is present on both sides. The first
+model has $2^d$ nodes and the second has at most $2^d$.
+Hence both node sets agree and the competitor has distinct nodes
+as well. Taking negative logarithms, Lemma~\ref{lem:recoverweights}
+identifies the opportunity vectors. Under this matching every
+subset maps to its own node, so the corresponding contrasts agree.
+Lemma~\ref{lem:contrast} recovers the tables.
+\end{proof}
+
+The restriction on model size matters. A larger model can always
+adjoin a slot with no effect on the conditional law. The theorem
+recovers reports conditional on a pattern. A further
+factorization of those reports into genealogy, copy selection and
+mutation parameters requires additional information.
+
+\subsection{Independent controls}
+
+Suppose control $i$ acts only on opportunity $i$, with one-step
+survival $z_i\in(0,1]$. The survival after integer exposure $n_i$
+is $z_i^{n_i}$. Write $P(n)$ for the response of a scalar
+conditional table $f$. First observe the binary cube
+$q(B)=P(\one_B)$ for all $B\subseteq I$. Call $i$ active if
+$q(B\cup\{i\})\ne q(B)$ for some $B$ excluding $i$.
+For the next formulas let $F(A)=f(I\setminus A)$ use the set of
+opportunities with exchange.
+
+\begin{proposition}[Cube information]\label{prop:cube}
+The observed contrasts satisfy
+\[
+ c_q(S)=c_F(S)\prod_{i\in S}(1-z_i).
+\]
+A coordinate $i$ is active exactly when $c_q(S)\ne0$ for some
+$S$ containing $i$.
+\end{proposition}
+\begin{proof}
+Apply Theorem~\ref{thm:expansion} to the complementary pattern,
+whose probabilities are $1-z_i^{n_i}$. At $\one_B$ only
+subsets of $B$ contribute. Lemma~\ref{lem:contrast} gives the
+displayed coefficients. Removing all contrasts containing $i$
+changes the inverse sum at $B$ to $q(B\setminus\{i\})$.
+This equals $q(B)$ for every $B$ exactly when no edge in
+direction $i$ varies. Uniqueness in the same inversion proves
+the equivalence.
+\end{proof}
+
+\begin{theorem}[Adaptive test]\label{thm:adaptive}
+For any detecting edge $B,B\cup\{i\}$ with $i\notin B$,
+\begin{equation}\label{eq:edge}
+ z_i=\frac{P(\one_{B\cup\{i\}}+e_i)-q(B\cup\{i\})}
+           {q(B\cup\{i\})-q(B)} .
+\end{equation}
+Two models agree at all integer exposures if and only if their
+cubes agree and for each active coordinate they agree at the
+additional point of some detecting edge.
+\end{theorem}
+\begin{proof}
+With other coordinates fixed, Theorem~\ref{thm:expansion} writes
+the response as a constant plus a multiple of $z_i^{n_i}$.
+Successive increments have ratio $z_i$ on a detecting edge.
+Thus the proposed comparisons imply agreement of the active
+survivals. To see sufficiency, use the complementary expansion
+and Proposition~\ref{prop:cube} to write
+\begin{equation}\label{eq:predict}
+ P(n)=\sum_{S\subseteq I}c_q(S)
+       \prod_{i\in S}\frac{1-z_i^{n_i}}{1-z_i}.
+\end{equation}
+A term touching $z_i=1$ is defined as zero, since its corresponding
+factor in the complementary expansion vanishes. Each nonzero
+contrast involves only active coordinates, so the predictions
+agree. Necessity follows by restricting the full response.
+\end{proof}
+
+\begin{theorem}[Diagonal identification]\label{thm:diagonal}
+Equality of the full integer responses is equivalent to equality of
+the cubes and agreement of the survivals on active coordinates.
+If all diagonal costs in both models are positive, the conditional
+tables agree as well.
+\end{theorem}
+\begin{proof}
+The ratio of Theorem~\ref{thm:adaptive} is necessary, and its
+prediction formula from Theorem~\ref{thm:expansion} gives sufficiency.
+With positive costs every $1-z_i$ is nonzero.
+Proposition~\ref{prop:cube} recovers $c_F(S)$ by division at
+nonzero contrasts and forces $c_F(S)=0$ at the others.
+Then Lemma~\ref{lem:contrast} gives $F$, hence $f$.
+\end{proof}
+
+For a report vector, a single detecting coordinate of the report
+suffices for each active opportunity. This uses at most $2^d+d$
+exposures. If $z_i=1$, the slot never fires and the conditional
+entries requiring it to fire cannot be recovered this way.
+
+\section{Sampling and limitations}\label{sec:fit}
+
+Let $P$ collect the fitted probabilities at the chosen design.
+The empirical analogue is $z$. Use simultaneous bands, for example
+a closed ball of radius $r$ in the maximum norm. Retain all
+parameters satisfying the band in a proposed domain $K$.
+This method keeps nonidentifiable models in the analysis.
+
+\begin{theorem}[Stability of identified sets]\label{thm:stability}
+Let $K$ be compact and $P$ continuous on $K$ with values in
+a metric space. For $p$ in that space and every open set $U$
+containing $\{x\in K:P(x)=p\}$, some $\delta>0$ satisfies
+\[
+ \{x\in K:P(x)=p\}
+ \ \subseteq\ \{x\in K:\operatorname{dist}(P(x),z)\le r\}
+ \ \subseteq\ U
+\]
+whenever $\operatorname{dist}(p,z)\le r\le\delta$.
+For the triplet panel, $P$ is continuous on every parameter
+set with $c>0$, $a,b\ge0$ at positive stopping rates.
+\end{theorem}
+\begin{proof}
+The image of $K\setminus U$ is compact and excludes $p$.
+Choose an open ball of radius $\epsilon>0$ about $p$ avoiding
+it, and take $\delta=\epsilon/3$. A parameter retained by the
+band has prediction at distance at most $2r<\epsilon$ from $p$,
+so belongs to $U$. The first inclusion follows from the distance
+hypothesis. The triplet coordinates are rational functions
+with positive denominators in this region.
+\end{proof}
+
+For $m$ reported frequencies, each a mean of at least $N$
+independent indicators with the stated common probability in
+that stratum, Hoeffding's bound \cite{hoeff} and a union bound give
+simultaneous coverage at least $1-\eta$ for
+\[
+ r=\sqrt{\frac{\log(2m/\eta)}{2N}} .
+\]
+For three levels and $n$ categories take $m=3n$.
+A simultaneous event permits selection of a coordinate after
+looking at the data. Adaptive follow-up can use a prespecified
+finite set of possible probes with simultaneous error control,
+or fresh independent samples with error allocated to each stage.
+For fixed design, taking $\eta$ tending to zero with
+$\log(1/\eta)=o(N)$ makes both failure probability and radius
+vanish. In the regular triplet a compact domain containing the
+truth therefore yields concentration on the identified rates,
+even while $J(u,v)$ has positive length.
+
+These designs use calibrated exposure units or calibrated
+conditional laws. A lone scalar frequency with no such information
+cannot estimate unrestricted migration, assignment and mutation
+processes together. Changing a rate can change the histories,
+and changing ascertainment can change which histories are
+observed. The stopping model allows direct competition with
+coalescence, while the opportunity model allows arbitrary
+dependence of the latent history on a finite pattern.
+The conclusions rely on the corresponding invariance assumptions.
+Population identification also gives no guarantee of precise
+inference near invisible contrasts or cancelled poles.
 
 \begingroup\raggedright
-\begin{thebibliography}{8}
+\begin{thebibliography}{10}
 \bibitem{ros} N. A. Rosenberg. The probability of topological
 concordance of gene trees and species trees.
 \emph{Theoretical Population Biology} 61, 225--247, 2002.
@@ -331,6 +1258,21 @@ The multilocus multispecies coalescent. A flexible new model of
 gene family evolution. \emph{Systematic Biology} 70, 822--837,
 2021. \href{https://doi.org/10.1093/sysbio/syaa084}
 {doi:10.1093/sysbio/syaa084}.
+\bibitem{dz} D. A. Dalquen, T. Zhu and Z. Yang.
+Maximum likelihood implementation of an isolation-with-migration
+model for three species. \emph{Systematic Biology} 66, 379--398, 2017.
+\href{https://doi.org/10.1093/sysbio/syw063}{doi:10.1093/sysbio/syw063}.
+\bibitem{prony} S. Kunis, T. Peter, T. R\"omer and U. von der Ohe.
+A multivariate generalization of Prony's method.
+\href{https://arxiv.org/abs/1506.00450}{arXiv:1506.00450}, 2015.
+\bibitem{cc} A. Charnes and W. W. Cooper.
+Programming with linear fractional functionals.
+\emph{Naval Research Logistics Quarterly} 9, 181--186, 1962.
+\href{https://doi.org/10.1002/nav.3800090303}{doi:10.1002/nav.3800090303}.
+\bibitem{hoeff} W. Hoeffding. Probability inequalities for sums of
+bounded random variables. \emph{Journal of the American Statistical
+Association} 58, 13--30, 1963.
+\href{https://doi.org/10.1080/01621459.1963.10500830}{doi:10.1080/01621459.1963.10500830}.
 \end{thebibliography}
 \endgroup
 \end{document}
