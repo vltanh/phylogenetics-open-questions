@@ -17858,15 +17858,122 @@
    "text": "Develop a fast algorithm that counts the minimal number of horizontal transfer events (branch moves restricted so as not to violate a linear time order) needed to fit a gene tree into a species tree.",
    "kind": "theoretical",
    "tag": "direction",
-   "state": "partial",
+   "state": "claimed",
    "at": "Reconstructing a Species Tree Using Gene Trees, subsection Horizontal Transfer, p. 528",
-   "answer": "Hasić and Tannier (2019) give an exact $O(3^k n)$ algorithm and prove NP-hardness for a dated transfer-with-replacement model, using a bound $k$ on the transfer count. Their model permits diagonal transfers and fixes the species ranking. Maddison’s examples also consider unsampled donors, whose event counts can differ from dated branch-move counts.",
+   "answer": "Hasić and Tannier give an exact bounded algorithm for dated replacement allowing diagonal transfers. A strict contemporaneous algorithm minimizes over time orders without input dates. It permits a separate optimization over unsampled donor lineages. The decision bound is fixed-parameter linear in tree size for a fixed transfer budget. The explicit implementation enumerates branch choices.",
    "by": [
+    {
+     "relation": "resolution",
+     "scope": "Claimed for Maddison’s transfer-only problem on rooted binary trees with a shared set of sampled labels, one gene copy per sampled species and a common chronology within each history. Replacements are contemporaneous. The extension permits arbitrary extra tips at zero cost. The reference algorithm enumerates branch choices. The fixed-parameter bound uses MSO model checking.",
+     "publication": "draft",
+     "check": "checked",
+     "works": [
+      {
+       "title": "Gene Trees in Species Trees",
+       "url": "https://doi.org/10.1093/sysbio/46.3.523",
+       "authors": "Maddison",
+       "year": "1997",
+       "shows": "Describes the required transfer count with a common time order, distinguishing sampled and ghost donors."
+      },
+      {
+       "title": "Gene tree reconciliation including transfers with replacement is NP-hard and FPT",
+       "url": "https://doi.org/10.1007/s10878-019-00396-z",
+       "authors": "Hasić, Tannier",
+       "year": "2019",
+       "shows": "The dated model allows diagonal transfers."
+      }
+     ],
+     "credits": [
+      {
+       "name": "The-Anh Vu-Le",
+       "role": "directed by",
+       "type": "human"
+      }
+     ],
+     "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/maddison1997.1-strict-transfer",
+     "lean": [
+      {
+       "name": "StrictTransfer",
+       "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/maddison1997.1-strict-transfer/lean",
+       "credits": [
+        {
+         "name": "The-Anh Vu-Le",
+         "role": "directed by",
+         "type": "human"
+        }
+       ],
+       "stages": {
+        "statement": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-29",
+          "note": "The finite order, calendar, endpoint list, sampled positions and clade family encode the stated replacement model. Proper edges exclude the root and equal endpoints. Lean proves existence of timing, invariance, finite-budget minima, obstructions, donor coverage, concrete examples and bag lemmas. The paper argues genealogical interpretation, the universal budget, ghost restriction, display graph minor and logic reduction.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/909", "https://github.com/vltanh/phylogenetics-open-questions/blob/1c2b21bcbc6d4e1cf1391b02b61f31435854cd5f/answers/packages/maddison1997.1-strict-transfer/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/1c2b21bcbc6d4e1cf1391b02b61f31435854cd5f/answers/packages/maddison1997.1-strict-transfer/docs/FORMALIZATION.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/1c2b21bcbc6d4e1cf1391b02b61f31435854cd5f/answers/packages/maddison1997.1-strict-transfer/lean/StrictTransfer/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/1c2b21bcbc6d4e1cf1391b02b61f31435854cd5f/answers/packages/maddison1997.1-strict-transfer/lean/StrictTransfer/CladeDefs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/1c2b21bcbc6d4e1cf1391b02b61f31435854cd5f/answers/packages/maddison1997.1-strict-transfer/lean/StrictTransfer/SearchDefs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/1c2b21bcbc6d4e1cf1391b02b61f31435854cd5f/answers/packages/maddison1997.1-strict-transfer/lean/StrictTransfer/ExampleDefs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/1c2b21bcbc6d4e1cf1391b02b61f31435854cd5f/answers/packages/maddison1997.1-strict-transfer/lean/palomar/StrictTransfer/Challenge.lean"],
+          "independent": false,
+          "earlier": false
+         }
+        ],
+        "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-29",
+          "note": "A fresh build of the extracted archive with the pinned Lean toolchain and dependency revisions passed. The library and Solution pass collectAxioms with only propext, Classical.choice and Quot.sound permitted. Comparator accepted the local exports with Lean, NanoDa and verified con-ron. Only the separate Challenge contains placeholders. Archive SHA-256 d4ea84475afb7338301313039628fc1fb2bfd0800c828409084c4a82f1e86edd.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/909", "https://github.com/vltanh/phylogenetics-open-questions/blob/1c2b21bcbc6d4e1cf1391b02b61f31435854cd5f/answers/packages/maddison1997.1-strict-transfer/lean/lean-toolchain", "https://github.com/vltanh/phylogenetics-open-questions/blob/1c2b21bcbc6d4e1cf1391b02b61f31435854cd5f/answers/packages/maddison1997.1-strict-transfer/lean/lake-manifest.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/1c2b21bcbc6d4e1cf1391b02b61f31435854cd5f/answers/packages/maddison1997.1-strict-transfer/lean/scripts/Audit.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/1c2b21bcbc6d4e1cf1391b02b61f31435854cd5f/answers/packages/maddison1997.1-strict-transfer/lean/palomar/StrictTransfer/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/1c2b21bcbc6d4e1cf1391b02b61f31435854cd5f/answers/packages/maddison1997.1-strict-transfer/lean/palomar/StrictTransfer/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/1c2b21bcbc6d4e1cf1391b02b61f31435854cd5f/answers/packages/maddison1997.1-strict-transfer/checks/comparator.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/1c2b21bcbc6d4e1cf1391b02b61f31435854cd5f/answers/packages/maddison1997.1-strict-transfer/palomar-source.zip.sha256"],
+          "independent": true,
+          "earlier": false
+         }
+        ],
+        "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-29",
+          "note": "The earliest gap uses a supremum of strict descendant indices. Rank lifting gives strict times. Invariance follows by induction over the intervening jumps. The budget lemma identifies the minimum with a feasible word or a failure sentinel. Independent finite reduction checks the sampled and extended optima. Discordant triples force recipient hits. Origin tracking covers the useful endpoints with witnesses and the bag construction preserves convex traces.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/909", "https://github.com/vltanh/phylogenetics-open-questions/blob/1c2b21bcbc6d4e1cf1391b02b61f31435854cd5f/answers/packages/maddison1997.1-strict-transfer/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/1c2b21bcbc6d4e1cf1391b02b61f31435854cd5f/answers/packages/maddison1997.1-strict-transfer/docs/FORMALIZATION.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/1c2b21bcbc6d4e1cf1391b02b61f31435854cd5f/answers/packages/maddison1997.1-strict-transfer/lean/StrictTransfer/Time.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/1c2b21bcbc6d4e1cf1391b02b61f31435854cd5f/answers/packages/maddison1997.1-strict-transfer/lean/StrictTransfer/Ranks.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/1c2b21bcbc6d4e1cf1391b02b61f31435854cd5f/answers/packages/maddison1997.1-strict-transfer/lean/StrictTransfer/Routing.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/1c2b21bcbc6d4e1cf1391b02b61f31435854cd5f/answers/packages/maddison1997.1-strict-transfer/lean/StrictTransfer/Search.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/1c2b21bcbc6d4e1cf1391b02b61f31435854cd5f/answers/packages/maddison1997.1-strict-transfer/lean/StrictTransfer/Example.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/1c2b21bcbc6d4e1cf1391b02b61f31435854cd5f/answers/packages/maddison1997.1-strict-transfer/lean/StrictTransfer/Obstruction.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/1c2b21bcbc6d4e1cf1391b02b61f31435854cd5f/answers/packages/maddison1997.1-strict-transfer/lean/StrictTransfer/Donors.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/1c2b21bcbc6d4e1cf1391b02b61f31435854cd5f/answers/packages/maddison1997.1-strict-transfer/lean/StrictTransfer/Width.lean"],
+          "independent": false,
+          "earlier": false
+         }
+        ]
+       }
+      }
+     ],
+     "stages": {
+      "paper": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-29",
+        "note": "The maximum over earlier events strictly below a vertex is a feasible least gap because both endpoints must pass the order test. Between feasible gaps all intervening endpoints are incomparable to the vertex, so sampled membership is stable. The independent live-branch search checks occupied donors and moves to empty branches. The restriction to witnesses keeps every jump and its vertical paths. The doubled decomposition bounds the input graph as a minor and fixed-budget formulas can name added tips by finite cases. The independent comparison matches the sampled Table 1 scores and detects further improvements under the stated free-extension rule.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/909", "https://github.com/vltanh/phylogenetics-open-questions/blob/1c2b21bcbc6d4e1cf1391b02b61f31435854cd5f/answers/packages/maddison1997.1-strict-transfer/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/1c2b21bcbc6d4e1cf1391b02b61f31435854cd5f/answers/packages/maddison1997.1-strict-transfer/checks/verify.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/1c2b21bcbc6d4e1cf1391b02b61f31435854cd5f/answers/packages/maddison1997.1-strict-transfer/checks/transfer.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/1c2b21bcbc6d4e1cf1391b02b61f31435854cd5f/answers/packages/maddison1997.1-strict-transfer/checks/example.json"],
+        "independent": false,
+        "earlier": false
+       }
+      ],
+      "fit": [
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
+        "date": "2026-12-29",
+        "note": "The question requires branch moves respecting a common time order. The draft minimizes contemporaneous replacements over all rankings with a single sampled copy per species and treats unspecified donor lineages separately. It derives a fixed-parameter decision bound using bounded treewidth. The reference search uses explicit enumeration. The gene histories used in the parsimony benchmark have independent calendars.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/909", "https://doi.org/10.1093/sysbio/46.3.523", "https://github.com/vltanh/phylogenetics-open-questions/blob/1c2b21bcbc6d4e1cf1391b02b61f31435854cd5f/answers/packages/maddison1997.1-strict-transfer/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/1c2b21bcbc6d4e1cf1391b02b61f31435854cd5f/answers/packages/maddison1997.1-strict-transfer/docs/FORMALIZATION.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/1c2b21bcbc6d4e1cf1391b02b61f31435854cd5f/answers/packages/maddison1997.1-strict-transfer/checks/transfer.py"],
+        "independent": false,
+        "earlier": false
+       }
+      ]
+     }
+    },
     {
      "relation": "partial_answer",
      "scope": "This gives an exact algorithm and hardness for replacing transfers on a fixed dated species tree with diagonal moves. Maddison did not supply species dates and distinguished sampled-branch events from transfers out of ghosts. The strictly contemporaneous sampled-branch optimum over species rankings and minimum counts on unspecified ghost lineages are outside the stated theorems.",
      "publication": "published",
-     "check": "checked",
+     "check": "independently_checked",
      "works": [
       {
        "title": "Gene tree reconciliation including transfers with replacement is NP-hard and FPT",
@@ -17896,6 +18003,16 @@
         "outcome": "passed",
         "by": "OpenAI Codex",
         "type": "ai",
+        "date": "2026-12-29",
+        "note": "The supplied ranking and diagonal transfers are explicit in the dated replacement definitions. The branch search is parameterized by the replacement budget. The dated SPR equivalence belongs to that same move set. Additive DTL permits additional histories. The shared donor example rules out projecting transfers independently.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/909", "https://github.com/vltanh/phylogenetics-open-questions/blob/1c2b21bcbc6d4e1cf1391b02b61f31435854cd5f/answers/packages/maddison1997.1-dated-transfer/README.md", "https://doi.org/10.1007/s10878-019-00396-z", "https://doi.org/10.1007/978-3-642-16181-0_9", "https://doi.org/10.1093/molbev/msaf128"],
+        "independent": false,
+        "earlier": false
+       },
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
         "date": "2026-12-12",
         "note": "Hasić and Tannier’s dated SPR equality identifies each replacing transfer, including loss of the displaced copy, with a single move. The threshold algorithm takes O(3^k n) on leaf-matched binary trees. Increasing the budget to the first feasible value retains this order by geometric summation. Unbounded hardness is compatible with the parameterized bound.",
         "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/909", "https://doi.org/10.1093/sysbio/46.3.523", "https://doi.org/10.1007/s10878-019-00396-z", "https://doi.org/10.1007/978-3-642-16181-0_9", "https://doi.org/10.1093/molbev/msaf128"],
@@ -17908,10 +18025,20 @@
         "outcome": "passed",
         "by": "OpenAI Codex",
         "type": "ai",
+        "date": "2026-12-29",
+        "note": "The published dated model requires a ranking and permits diagonal moves. It answers a restricted version of the question and gives a lower bound for the strict model with that same ranking. The ranking-free contemporaneous calculation is a separate draft.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/909", "https://doi.org/10.1093/sysbio/46.3.523", "https://github.com/vltanh/phylogenetics-open-questions/blob/1c2b21bcbc6d4e1cf1391b02b61f31435854cd5f/answers/packages/maddison1997.1-dated-transfer/README.md", "https://doi.org/10.1007/s10878-019-00396-z", "https://doi.org/10.1007/978-3-642-16181-0_9", "https://doi.org/10.1093/molbev/msaf128"],
+        "independent": false,
+        "earlier": false
+       },
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
         "date": "2026-12-12",
         "note": "The species-tree dates are supplied and diagonal transfers can reach future branches. These allowances affect the feasible moves in Maddison’s question. The results leave optimization over unknown species rankings, strictly contemporaneous sampled branches and unspecified ghost lineages separate.",
         "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/909", "https://doi.org/10.1093/sysbio/46.3.523", "https://doi.org/10.1007/s10878-019-00396-z", "https://doi.org/10.1007/978-3-642-16181-0_9", "https://doi.org/10.1093/molbev/msaf128"],
-        "independent": false,
+        "independent": true,
         "earlier": false
        }
       ]
