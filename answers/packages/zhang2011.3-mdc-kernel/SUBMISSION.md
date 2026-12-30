@@ -1,9 +1,26 @@
-# Local verification
+# Reproduce the checks
 
-The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
+Use the [pinned Lean toolchain](lean/lean-toolchain) and the Mathlib commit
+in [lake-manifest.json](lean/lake-manifest.json). Comparator must be on
+the executable search path. Run from the package root.
 
-Run `lake build` in `lean/`. The independent Challenge and Solution are specified by the following comparison configurations.
+```sh
+python3 -B lean/scripts/sync_palomar.py --check
+(cd lean && lake build && lake env lean scripts/Audit.lean)
+python3 -B checks/comparator.py
+python3 -B checks/verify.py
+```
 
-- `lean/palomar/MdcKernel/comparator.json`
+The [contract](lean/palomar/MdcKernel/Challenge.lean) lists the proof
+obligations. The [solution](lean/palomar/MdcKernel/Solution.lean)
+contains the proofs. The [comparator](lean/palomar/MdcKernel/comparator.json)
+requires the Lean kernel, NanoDa and verified Con-Ron. The axiom check
+permits propositional extensionality, classical choice and quotient soundness.
 
-Lean covers complete-input budget and graft inequalities, Bellman certificates, tree restriction, the mixed-clade bound, averaging and the exact induced-score join. Candidate enumeration, its complexity, the published consensus decomposition and program correctness use manuscript arguments or external results.
+To produce the archive and compare its content to the source, run
+
+```sh
+python3 -B checks/package_submission.py
+python3 -B checks/package_submission.py --check
+sha256sum -c submission.zip.sha256
+```

@@ -1,12 +1,11 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: v0.4
 project:
   name: Minimum deep coalescence with complete genes and incomplete taxon coverage
-  description: For complete singly labelled rooted binary genes, minimum deep coalescence with score budget
-    $k$ has a kernel with at most $3k$ taxa and $k$ genes. For induced-subtree scoring on incomplete genes,
-    let $d_h$ be the number of missing taxa in the $h$th largest gene. Exact decision, witness recovery and
-    counting optima on feasible instances take $O(2^{2d_h+6\lfloor k/h\rfloor}\operatorname{poly}(L))$ time
-    for input length $L$.
+  description: Lean proves the complete single-copy budget and graft inequalities, factor optimization,
+    Bellman certificates and exponential sum bound. For arbitrary copy numbers it proves a simultaneous
+    representative bound, the terminal offset, the mixed-subclade bound for all projections using one
+    anchor, and the costs of induced leaves and joins. The Pareto and hardness results are published inputs.
+    Assembly of the consensus, enumeration, runtime and Python correctness lie outside the formal proof.
   authors:
   - The-Anh Vu-Le
   license: Apache-2.0
@@ -25,11 +24,13 @@ sources:
   authors:
   - The-Anh Vu-Le
   type: original-proof
-  location: ../../../docs/paper.pdf
+  location: docs/paper.tex
   relationship: other
-  note: Lean covers complete-input budget and graft inequalities, Bellman certificates, tree restriction, the
-    mixed-clade bound, averaging and the exact induced-score join. Candidate enumeration, its complexity, the
-    published consensus decomposition and program correctness use manuscript arguments or external results.
+  note: Lean proves the complete single-copy budget and graft inequalities, factor optimization, Bellman
+    certificates and exponential sum bound. For arbitrary copy numbers it proves a simultaneous representative
+    bound, the terminal offset, the mixed-subclade bound for all projections using one anchor, and the
+    costs of induced leaves and joins. The Pareto and hardness results are published inputs. Assembly
+    of the consensus, enumeration, runtime and Python correctness lie outside the formal proof.
 - title: 'From gene trees to species trees II: Species tree inference by minimizing deep coalescence events'
   authors:
   - Louxin Zhang
@@ -40,7 +41,8 @@ sources:
   note: The original parameterized-algorithm question. Its induced-subtree convention for incomplete inputs
     transfers published MINRTI hardness; the positive kernel concerns complete inputs.
   author_endorsement: not-contacted
-- title: Consensus properties for the deep coalescence problem and their application for scalable tree search
+- title: Consensus properties for the deep coalescence problem and their application for scalable tree
+    search
   authors:
   - Harris T. Lin
   - J. Gordon Burleigh
@@ -50,7 +52,7 @@ sources:
   location: BMC Bioinformatics 13(Suppl 10), S12 (2012)
   relationship: background
   note: Published Pareto and decomposition theorems. Used to identify unrestricted complete MDC with optimization
-    over strict-consensus factors; the old Pareto proof is not included in Lean.
+    over strict-consensus factors.
   author_endorsement: not-contacted
 - title: New results on optimizing rooted triplets consistency
   authors:
@@ -62,39 +64,583 @@ sources:
   location: Discrete Applied Mathematics 158, 1136-1147 (2010)
   relationship: background
   note: Corollary 4 supplies the published W[2]-hardness of MINRTI. The literal triplet cost table explains
-    its transfer to Zhang's incomplete-input MDC convention; parameterized complexity is not formalized here.
+    its transfer to Zhang's incomplete-input MDC convention.
   author_endorsement: not-contacted
 related_formalizations: []
 status:
-  scope: Lean covers complete-input budget and graft inequalities, Bellman certificates, tree restriction, the
-    mixed-clade bound, averaging and the exact induced-score join. Candidate enumeration, its complexity, the
-    published consensus decomposition and program correctness use manuscript arguments or external results.
-    The positive results require rooted binary genes with no repeated taxon per tree. The coverage parameter
-    permits an incomplete profile with a nearly complete gene. General incomplete profiles inherit the published
-    MINRTI hardness under induced-subtree scoring.
+  scope: Lean proves the complete single-copy budget and graft inequalities, factor optimization, Bellman
+    certificates and exponential sum bound. For arbitrary copy numbers it proves a simultaneous representative
+    bound, the terminal offset, the mixed-subclade bound for all projections using one anchor, and the
+    costs of induced leaves and joins. The Pareto and hardness results are published inputs. Assembly
+    of the consensus, enumeration, runtime and Python correctness lie outside the formal proof.
   sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+  axiom_audit_status: The project declaration audit accepts only the listed axioms. Lean, verified Con-Ron
+    and NanoDa accept the solution exports.
+  main_results:
+  - declaration: MdcKernelChallenge.leaves_nonempty
+    file: palomar/MdcKernel/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/MdcKernel/comparator.json
+    literature_dependencies: []
+  - declaration: MdcKernelChallenge.clade_subset
+    file: palomar/MdcKernel/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/MdcKernel/comparator.json
+    literature_dependencies: []
+  - declaration: MdcKernelChallenge.clade_nonempty
+    file: palomar/MdcKernel/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/MdcKernel/comparator.json
+    literature_dependencies: []
+  - declaration: MdcKernelChallenge.root_mem_clades
+    file: palomar/MdcKernel/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/MdcKernel/comparator.json
+    literature_dependencies: []
+  - declaration: MdcKernelChallenge.disjoint_clades
+    file: palomar/MdcKernel/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/MdcKernel/comparator.json
+    literature_dependencies: []
+  - declaration: MdcKernelChallenge.root_not_child_clades
+    file: palomar/MdcKernel/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/MdcKernel/comparator.json
+    literature_dependencies: []
+  - declaration: MdcKernelChallenge.clades_card
+    file: palomar/MdcKernel/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/MdcKernel/comparator.json
+    literature_dependencies: []
+  - declaration: MdcKernelChallenge.lineages_of_subset
+    file: palomar/MdcKernel/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/MdcKernel/comparator.json
+    literature_dependencies: []
+  - declaration: MdcKernelChallenge.lineages_zero_iff
+    file: palomar/MdcKernel/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/MdcKernel/comparator.json
+    literature_dependencies: []
+  - declaration: MdcKernelChallenge.lineages_pos
+    file: palomar/MdcKernel/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/MdcKernel/comparator.json
+    literature_dependencies: []
+  - declaration: MdcKernelChallenge.lineages_one_clade
+    file: palomar/MdcKernel/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/MdcKernel/comparator.json
+    literature_dependencies: []
+  - declaration: MdcKernelChallenge.missing_clade_cost
+    file: palomar/MdcKernel/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/MdcKernel/comparator.json
+    literature_dependencies: []
+  - declaration: MdcKernelChallenge.missing_clades_le_dc
+    file: palomar/MdcKernel/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/MdcKernel/comparator.json
+    literature_dependencies: []
+  - declaration: MdcKernelChallenge.lineages_clade
+    file: palomar/MdcKernel/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/MdcKernel/comparator.json
+    literature_dependencies: []
+  - declaration: MdcKernelChallenge.dc_self
+    file: palomar/MdcKernel/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/MdcKernel/comparator.json
+    literature_dependencies: []
+  - declaration: MdcKernelChallenge.dc_zero_iff_clades
+    file: palomar/MdcKernel/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/MdcKernel/comparator.json
+    literature_dependencies: []
+  - declaration: MdcKernelChallenge.mem_common
+    file: palomar/MdcKernel/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/MdcKernel/comparator.json
+    literature_dependencies: []
+  - declaration: MdcKernelChallenge.consensus_cover
+    file: palomar/MdcKernel/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/MdcKernel/comparator.json
+    literature_dependencies: []
+  - declaration: MdcKernelChallenge.consensus_card_bound
+    file: palomar/MdcKernel/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/MdcKernel/comparator.json
+    literature_dependencies: []
+  - declaration: MdcKernelChallenge.deficit_le_total
+    file: palomar/MdcKernel/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/MdcKernel/comparator.json
+    literature_dependencies: []
+  - declaration: MdcKernelChallenge.total_congr_clades
+    file: palomar/MdcKernel/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/MdcKernel/comparator.json
+    literature_dependencies: []
+  - declaration: MdcKernelChallenge.many_genes_input
+    file: palomar/MdcKernel/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/MdcKernel/comparator.json
+    literature_dependencies: []
+  - declaration: MdcKernelChallenge.input_scan_iff
+    file: palomar/MdcKernel/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/MdcKernel/comparator.json
+    literature_dependencies: []
+  - declaration: MdcKernelChallenge.factor_count_le_deficit
+    file: palomar/MdcKernel/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/MdcKernel/comparator.json
+    literature_dependencies: []
+  - declaration: MdcKernelChallenge.reduced_taxa_le_three_deficit
+    file: palomar/MdcKernel/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/MdcKernel/comparator.json
+    literature_dependencies: []
+  - declaration: MdcKernelChallenge.maximum_factor_size
+    file: palomar/MdcKernel/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/MdcKernel/comparator.json
+    literature_dependencies: []
+  - declaration: MdcKernelChallenge.kernel_size_bounds
+    file: palomar/MdcKernel/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/MdcKernel/comparator.json
+    literature_dependencies: []
+  - declaration: MdcKernelChallenge.Shape.count_identity
+    file: palomar/MdcKernel/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/MdcKernel/comparator.json
+    literature_dependencies: []
+  - declaration: MdcKernelChallenge.Shape.cluster_deficit_identity
+    file: palomar/MdcKernel/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/MdcKernel/comparator.json
+    literature_dependencies: []
+  - declaration: MdcKernelChallenge.Shape.factor_taxa_bound
+    file: palomar/MdcKernel/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/MdcKernel/comparator.json
+    literature_dependencies: []
+  - declaration: MdcKernelChallenge.Shape.factor_count_bound
+    file: palomar/MdcKernel/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/MdcKernel/comparator.json
+    literature_dependencies: []
+  - declaration: MdcKernelChallenge.consensus_shape_deficit
+    file: palomar/MdcKernel/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/MdcKernel/comparator.json
+    literature_dependencies: []
+  - declaration: MdcKernelChallenge.consensus_kernel_size
+    file: palomar/MdcKernel/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/MdcKernel/comparator.json
+    literature_dependencies: []
+  - declaration: MdcKernelChallenge.lineages_node_left
+    file: palomar/MdcKernel/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/MdcKernel/comparator.json
+    literature_dependencies: []
+  - declaration: MdcKernelChallenge.lineages_node_right
+    file: palomar/MdcKernel/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/MdcKernel/comparator.json
+    literature_dependencies: []
+  - declaration: MdcKernelChallenge.dc_species_node
+    file: palomar/MdcKernel/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/MdcKernel/comparator.json
+    literature_dependencies: []
+  - declaration: MdcKernelChallenge.dc_graft
+    file: palomar/MdcKernel/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/MdcKernel/comparator.json
+    literature_dependencies: []
+  - declaration: MdcKernelChallenge.total_graft
+    file: palomar/MdcKernel/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/MdcKernel/comparator.json
+    literature_dependencies: []
+  - declaration: MdcKernelChallenge.product_optimum
+    file: palomar/MdcKernel/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/MdcKernel/comparator.json
+    literature_dependencies: []
+  - declaration: MdcKernelChallenge.product_optimal_iff
+    file: palomar/MdcKernel/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/MdcKernel/comparator.json
+    literature_dependencies: []
+  - declaration: MdcKernelChallenge.total_eq_treeWeight
+    file: palomar/MdcKernel/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/MdcKernel/comparator.json
+    literature_dependencies: []
+  - declaration: MdcKernelChallenge.treeWeight_node
+    file: palomar/MdcKernel/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/MdcKernel/comparator.json
+    literature_dependencies: []
+  - declaration: MdcKernelChallenge.bellman_lower_bound
+    file: palomar/MdcKernel/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/MdcKernel/comparator.json
+    literature_dependencies: []
+  - declaration: MdcKernelChallenge.bellman_mdc_certificate
+    file: palomar/MdcKernel/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/MdcKernel/comparator.json
+    literature_dependencies: []
+  - declaration: MdcKernelChallenge.split_assignment_count
+    file: palomar/MdcKernel/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/MdcKernel/comparator.json
+    literature_dependencies: []
+  - declaration: MdcKernelChallenge.triplet_dc_table
+    file: palomar/MdcKernel/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/MdcKernel/comparator.json
+    literature_dependencies: []
+  - declaration: MdcKernelChallenge.restriction_spec
+    file: palomar/MdcKernel/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/MdcKernel/comparator.json
+    literature_dependencies: []
+  - declaration: MdcKernelChallenge.clade_laminar
+    file: palomar/MdcKernel/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/MdcKernel/comparator.json
+    literature_dependencies: []
+  - declaration: MdcKernelChallenge.mixed_budget
+    file: palomar/MdcKernel/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/MdcKernel/comparator.json
+    literature_dependencies: []
+  - declaration: MdcKernelChallenge.anchor_frontier
+    file: palomar/MdcKernel/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/MdcKernel/comparator.json
+    literature_dependencies: []
+  - declaration: MdcKernelChallenge.anchor_average
+    file: palomar/MdcKernel/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/MdcKernel/comparator.json
+    literature_dependencies: []
+  - declaration: MdcKernelChallenge.induced_join
+    file: palomar/MdcKernel/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/MdcKernel/comparator.json
+    literature_dependencies: []
+  - declaration: MdcKernelChallenge.singleton_clade
+    file: palomar/MdcKernel/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/MdcKernel/comparator.json
+    literature_dependencies: []
+  - declaration: MdcKernelChallenge.representative_exists
+    file: palomar/MdcKernel/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/MdcKernel/comparator.json
+    literature_dependencies: []
+  - declaration: MdcKernelChallenge.representative_cost
+    file: palomar/MdcKernel/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/MdcKernel/comparator.json
+    literature_dependencies: []
+  - declaration: MdcKernelChallenge.multicopy_frontier
+    file: palomar/MdcKernel/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/MdcKernel/comparator.json
+    literature_dependencies: []
+  - declaration: MdcKernelChallenge.induced_leaf
+    file: palomar/MdcKernel/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/MdcKernel/comparator.json
+    literature_dependencies: []
+  - declaration: MdcKernelChallenge.profile_frontiers
+    file: palomar/MdcKernel/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/MdcKernel/comparator.json
+    literature_dependencies: []
+  - declaration: MdcKernelChallenge.factor_power_sum
+    file: palomar/MdcKernel/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/MdcKernel/comparator.json
+    literature_dependencies: []
+  question_status: Claimed
+  result_status: Claimed
+  compiled: true
 automation:
   methods:
   - method: agent
-    models:
-    - GPT-6 Astra Pro
-    framework: OpenAI Codex
-    tool_setup: Mathematical review, pinned Lake build, Lean axiom audit and local Comparator with NanoDa and
-      verified Con-Ron.
-    cost:
-      wall_time: not tracked
-      spend_usd: not tracked
-      hardware: workspace CPU
-    prompting_notes: A quadratic kernel for complete-taxon minimum deep coalescence
-  spend_usd: not tracked
-  notes: The library and Solution use only propositional extensionality, classical choice and quotient soundness.
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lean toolchain and Mathlib, axiom audit and kernel comparison.
+    prompting_notes: Check domination before choosing the species tree, the singleton charge, a single
+      anchor for all clades and the suppression of unary joins. Direct LCA tests include repeated labels
+      and multiplicities of optima.
 fidelity:
-  divergences: Lean covers complete-input budget and graft inequalities, Bellman certificates, tree restriction,
-    the mixed-clade bound, averaging and the exact induced-score join. Candidate enumeration, its complexity,
-    the published consensus decomposition and program correctness use manuscript arguments or external results.
+  divergences: Lean proves the complete single-copy budget and graft inequalities, factor optimization,
+    Bellman certificates and exponential sum bound. For arbitrary copy numbers it proves a simultaneous
+    representative bound, the terminal offset, the mixed-subclade bound for all projections using one
+    anchor, and the costs of induced leaves and joins. The Pareto and hardness results are published inputs.
+    Assembly of the consensus, enumeration, runtime and Python correctness lie outside the formal proof.
 review:
-  status: agent-reviewed
-  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the
-    Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: Check domination before choosing the species tree, the singleton charge, a single anchor for
+    all clades and the suppression of unary joins. Direct LCA tests include repeated labels and multiplicities
+    of optima.
+repository:
+  role: substantive-development
+acknowledgements: Lean 4 and Mathlib.
+alignment:
+  namespace: MdcKernelChallenge
+  verification_status: Lean verified
+  statements:
+  - source: lem:missing
+    lean: MdcKernelChallenge.leaves_nonempty
+    module: MdcKernel.Solution
+    status: formalized
+  - source: lem:missing
+    lean: MdcKernelChallenge.clade_subset
+    module: MdcKernel.Solution
+    status: formalized
+  - source: lem:missing
+    lean: MdcKernelChallenge.clade_nonempty
+    module: MdcKernel.Solution
+    status: formalized
+  - source: lem:missing
+    lean: MdcKernelChallenge.root_mem_clades
+    module: MdcKernel.Solution
+    status: formalized
+  - source: lem:missing
+    lean: MdcKernelChallenge.disjoint_clades
+    module: MdcKernel.Solution
+    status: formalized
+  - source: lem:missing
+    lean: MdcKernelChallenge.root_not_child_clades
+    module: MdcKernel.Solution
+    status: formalized
+  - source: lem:missing
+    lean: MdcKernelChallenge.clades_card
+    module: MdcKernel.Solution
+    status: formalized
+  - source: lem:missing
+    lean: MdcKernelChallenge.lineages_of_subset
+    module: MdcKernel.Solution
+    status: formalized
+  - source: lem:missing
+    lean: MdcKernelChallenge.lineages_zero_iff
+    module: MdcKernel.Solution
+    status: formalized
+  - source: lem:missing
+    lean: MdcKernelChallenge.lineages_pos
+    module: MdcKernel.Solution
+    status: formalized
+  - source: lem:missing
+    lean: MdcKernelChallenge.lineages_one_clade
+    module: MdcKernel.Solution
+    status: formalized
+  - source: lem:missing
+    lean: MdcKernelChallenge.missing_clade_cost
+    module: MdcKernel.Solution
+    status: formalized
+  - source: lem:missing
+    lean: MdcKernelChallenge.missing_clades_le_dc
+    module: MdcKernel.Solution
+    status: formalized
+  - source: lem:missing
+    lean: MdcKernelChallenge.lineages_clade
+    module: MdcKernel.Solution
+    status: formalized
+  - source: lem:missing
+    lean: MdcKernelChallenge.dc_self
+    module: MdcKernel.Solution
+    status: formalized
+  - source: lem:missing
+    lean: MdcKernelChallenge.dc_zero_iff_clades
+    module: MdcKernel.Solution
+    status: formalized
+  - source: thm:budget
+    lean: MdcKernelChallenge.mem_common
+    module: MdcKernel.Solution
+    status: formalized
+  - source: thm:budget
+    lean: MdcKernelChallenge.consensus_cover
+    module: MdcKernel.Solution
+    status: formalized
+  - source: thm:budget
+    lean: MdcKernelChallenge.consensus_card_bound
+    module: MdcKernel.Solution
+    status: formalized
+  - source: thm:budget
+    lean: MdcKernelChallenge.deficit_le_total
+    module: MdcKernel.Solution
+    status: formalized
+  - source: thm:budget
+    lean: MdcKernelChallenge.total_congr_clades
+    module: MdcKernel.Solution
+    status: formalized
+  - source: thm:budget
+    lean: MdcKernelChallenge.many_genes_input
+    module: MdcKernel.Solution
+    status: formalized
+  - source: thm:budget
+    lean: MdcKernelChallenge.input_scan_iff
+    module: MdcKernel.Solution
+    status: formalized
+  - source: lem:graft
+    lean: MdcKernelChallenge.factor_count_le_deficit
+    module: MdcKernel.Solution
+    status: formalized
+  - source: lem:graft
+    lean: MdcKernelChallenge.reduced_taxa_le_three_deficit
+    module: MdcKernel.Solution
+    status: formalized
+  - source: lem:graft
+    lean: MdcKernelChallenge.maximum_factor_size
+    module: MdcKernel.Solution
+    status: formalized
+  - source: thm:kernel
+    lean: MdcKernelChallenge.kernel_size_bounds
+    module: MdcKernel.Solution
+    status: formalized
+  - source: lem:graft
+    lean: MdcKernelChallenge.Shape.count_identity
+    module: MdcKernel.Solution
+    status: formalized
+  - source: lem:graft
+    lean: MdcKernelChallenge.Shape.cluster_deficit_identity
+    module: MdcKernel.Solution
+    status: formalized
+  - source: lem:graft
+    lean: MdcKernelChallenge.Shape.factor_taxa_bound
+    module: MdcKernel.Solution
+    status: formalized
+  - source: lem:graft
+    lean: MdcKernelChallenge.Shape.factor_count_bound
+    module: MdcKernel.Solution
+    status: formalized
+  - source: lem:graft
+    lean: MdcKernelChallenge.consensus_shape_deficit
+    module: MdcKernel.Solution
+    status: formalized
+  - source: thm:kernel
+    lean: MdcKernelChallenge.consensus_kernel_size
+    module: MdcKernel.Solution
+    status: formalized
+  - source: lem:graft
+    lean: MdcKernelChallenge.lineages_node_left
+    module: MdcKernel.Solution
+    status: formalized
+  - source: lem:graft
+    lean: MdcKernelChallenge.lineages_node_right
+    module: MdcKernel.Solution
+    status: formalized
+  - source: lem:graft
+    lean: MdcKernelChallenge.dc_species_node
+    module: MdcKernel.Solution
+    status: formalized
+  - source: lem:graft
+    lean: MdcKernelChallenge.dc_graft
+    module: MdcKernel.Solution
+    status: formalized
+  - source: lem:graft
+    lean: MdcKernelChallenge.total_graft
+    module: MdcKernel.Solution
+    status: formalized
+  - source: thm:kernel
+    lean: MdcKernelChallenge.product_optimum
+    module: MdcKernel.Solution
+    status: formalized
+  - source: thm:kernel
+    lean: MdcKernelChallenge.product_optimal_iff
+    module: MdcKernel.Solution
+    status: formalized
+  - source: thm:dp
+    lean: MdcKernelChallenge.total_eq_treeWeight
+    module: MdcKernel.Solution
+    status: formalized
+  - source: thm:dp
+    lean: MdcKernelChallenge.treeWeight_node
+    module: MdcKernel.Solution
+    status: formalized
+  - source: thm:dp
+    lean: MdcKernelChallenge.bellman_lower_bound
+    module: MdcKernel.Solution
+    status: formalized
+  - source: thm:dp
+    lean: MdcKernelChallenge.bellman_mdc_certificate
+    module: MdcKernel.Solution
+    status: formalized
+  - source: thm:dp
+    lean: MdcKernelChallenge.split_assignment_count
+    module: MdcKernel.Solution
+    status: formalized
+  - source: lem:triple
+    lean: MdcKernelChallenge.triplet_dc_table
+    module: MdcKernel.Solution
+    status: formalized
+  - source: lem:anchor
+    lean: MdcKernelChallenge.restriction_spec
+    module: MdcKernel.Solution
+    status: formalized
+  - source: lem:anchor
+    lean: MdcKernelChallenge.clade_laminar
+    module: MdcKernel.Solution
+    status: formalized
+  - source: lem:anchor
+    lean: MdcKernelChallenge.mixed_budget
+    module: MdcKernel.Solution
+    status: formalized
+  - source: lem:anchor
+    lean: MdcKernelChallenge.anchor_frontier
+    module: MdcKernel.Solution
+    status: formalized
+  - source: thm:anchor
+    lean: MdcKernelChallenge.anchor_average
+    module: MdcKernel.Solution
+    status: formalized
+  - source: thm:anchor
+    lean: MdcKernelChallenge.induced_join
+    module: MdcKernel.Solution
+    status: formalized
+  - source: lem:rep
+    lean: MdcKernelChallenge.singleton_clade
+    module: MdcKernel.Solution
+    status: formalized
+  - source: lem:rep
+    lean: MdcKernelChallenge.representative_exists
+    module: MdcKernel.Solution
+    status: formalized
+  - source: lem:rep
+    lean: MdcKernelChallenge.representative_cost
+    module: MdcKernel.Solution
+    status: formalized
+  - source: thm:anchor
+    lean: MdcKernelChallenge.multicopy_frontier
+    module: MdcKernel.Solution
+    status: formalized
+  - source: thm:anchor
+    lean: MdcKernelChallenge.induced_leaf
+    module: MdcKernel.Solution
+    status: formalized
+  - source: thm:anchor
+    lean: MdcKernelChallenge.profile_frontiers
+    module: MdcKernel.Solution
+    status: formalized
+  - source: thm:dp
+    lean: MdcKernelChallenge.factor_power_sum
+    module: MdcKernel.Solution
+    status: formalized

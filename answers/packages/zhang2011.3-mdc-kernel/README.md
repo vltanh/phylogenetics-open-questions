@@ -1,57 +1,47 @@
-# Minimum deep coalescence with complete genes and incomplete taxon coverage
+# Minimum deep coalescence with repeated copies and incomplete genes
 
-**Partial answer to `zhang2011.3`.** For complete singly labelled rooted binary genes, minimum deep coalescence with score budget $k$ has a kernel with at most $3k$ taxa and $k$ genes. For induced-subtree scoring on incomplete genes, let $d_h$ be the number of missing taxa in the $h$th largest gene. Exact decision, witness recovery and counting optima on feasible instances take $O(2^{2d_h+6\lfloor k/h\rfloor}\operatorname{poly}(L))$ time for input length $L$.
+**Claimed** for [zhang2011.3](../../../questions/zhang2011.3.json).
+For rooted binary genes, let `k` be the total extra-lineage budget.
+A single gene covering all species suffices for a fixed-parameter
+algorithm in `k`, regardless of the number of copies of a species.
+For unrestricted incomplete coverage the problem is W[2]-hard in `k`
+by the [triplet reduction](docs/RESEARCH.md).
 
-The positive results require rooted binary genes with no repeated taxon per tree. The coverage parameter permits an incomplete profile with a nearly complete gene. General incomplete profiles inherit the published MINRTI hardness under induced-subtree scoring.
+Each gene pays a fixed terminal cost. Let `r` be the remaining budget.
+Among the `h` best-covered genes, one uses at most `floor(r/h)`
+of that budget. Keeping one copy per species in each anchor bounds
+the candidate clades. The score uses every copy. See the
+[manuscript](docs/paper.pdf) and [proof map](docs/FORMALIZATION.md).
 
-## Complete profiles
+## Running the solver
 
-For arbitrary numbers of taxa and loci, with complete singly labelled rooted binary inputs and total extra-lineage budget `k`, this package supplies:
+Use `--incomplete` for induced-subtree scoring, including multicopy genes.
+Each internal vertex has two children. A leaf is a species name. For example,
+save this input as `genes.json`.
 
-- A polynomial-time decision kernel with at most **`3k` taxa and `k` gene trees**, hence `O(k²)` tree vertices.
-- The lower bound `strict-consensus refinement deficit ≤ every candidate's total DC score`.
-- A complete polynomial input-topology scan when there are more than `k` loci.
-- Exact optimum preservation and explicit lifting through consensus factors and a fixed common skeleton.
-- An exact subset dynamic program, one original optimal topology, and the exact number of optimal topologies. Parameter dependence is `O(k³ 2^k + 3^k)` arithmetic operations after polynomial preprocessing.
-- A sharp retained-factor family: `q = OPT = p`, `3p` retained taxa and `2^p` optimal topologies for arbitrary `p`.
-
-The strict-consensus decomposition is due to Lin, Burleigh and Eulenstein.
-
-## Incomplete profiles
-
-A feasible species tree has a low-cost restriction to at least one well-covered gene. Within that gene, the smallest clade enclosing a projected species clade has few proper subclades that meet both sides of the projection. Enumerating the mixed subclades bounds the search. The dynamic program scores only joins with observations on both sides. A single complete gene suffices for fixed-parameter tractability in the score alone, even with arbitrary coverage elsewhere.
-
-## Files
-
-- `docs/paper.tex` and `docs/paper.pdf`: manuscript.
-- `docs/COVERAGE.md`: exact paper/Lean correspondence and formal boundaries.
-- `docs/RESEARCH.md`: original source, repository exclusions, literature search and priority decision.
-- `checks/mdc_kernel.py`: exact kernel, solver and lift API.
-- `checks/verify.py`: independent literal LCA-edge tests of the implementation.
-- `lean/MdcKernel/`: actual binary-tree and multifurcating-shape proof source.
-- `lean/palomar/MdcKernel/`: independent Challenge/Solution, Comparator and v0.4 metadata.
-- `SUBMISSION.md`: submission review instructions; the prepared archive is not a submission.
-
-## Reproduce
-
-```bash
-python checks/verify.py
-python lean/scripts/sync_palomar.py --check
-python checks/mdc_kernel.py checks/example.json
-python checks/mdc_kernel.py checks/example.json --kernel
-python checks/mdc_kernel.py checks/example.json --incomplete
+```json
+{"genes": [[["a","b"],["a","c"]]], "budget": 1}
 ```
 
-The JSON profile uses a `genes` list of leaf strings or binary arrays. The default solver expects complete coverage and returns an optimum, its multiplicity and the consensus-factor sizes. `--kernel` takes an integer `budget` for the complete profile. `--incomplete` takes a `budget` and an optional positive `anchors` count, with the species labels given by the union of the input labels. It returns infeasibility or an optimum, its score and the number of optimal topologies. Repeated loci are allowed.
+```sh
+python3 checks/mdc_kernel.py genes.json --incomplete
+```
 
-## Verification
+The two separated copies of `a` force a terminal charge of one.
+Every possible species cherry costs one more, so the example returns
+`{"kind": "no"}`. Raising the budget to two gives score two and a tie
+among all three species topologies. The solver returns a witness and
+the number of optima on feasible instances. The optional integer
+`anchors` selects the size of the anchor pool.
 
-The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. Lean covers complete-input budget and graft inequalities, Bellman certificates, tree restriction, the mixed-clade bound, averaging and the exact induced-score join. Candidate enumeration, its complexity, the published consensus decomposition and program correctness use manuscript arguments or external results.
+For complete, singly labelled genes, the strict-consensus algorithm
+supports unrestricted optimization and a polynomial decision kernel
+with at most `3k` taxa and `k` genes.
 
-The independent tests restrict complete candidate species trees explicitly, then compare the solver with exhaustive minimization of LCA path costs.
+```sh
+python3 checks/mdc_kernel.py checks/example.json
+python3 checks/mdc_kernel.py checks/example.json --kernel
+python3 -B checks/verify.py
+```
 
-## Submission archive and selection record
-
-- [Submission archive](submission.zip), [payload manifest](submission-manifest.json), and [archive checksum](submission.zip.sha256).
-- [Selection and priority](docs/SELECTION.md), including repository exclusions and literature answers.
-- [Handoff instructions](SUBMISSION.md). Rebuild or verify the archive with `python checks/package_submission.py` or `python checks/package_submission.py --check`.
+[Scope](STATUS.md) · [Local checks](SUBMISSION.md) · [Source archive](submission.zip)

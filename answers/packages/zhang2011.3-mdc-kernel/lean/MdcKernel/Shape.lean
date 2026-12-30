@@ -1,8 +1,12 @@
-import MdcKernel.Budget
+module
+
+public import MdcKernel.Budget
+
+@[expose] public section
 
 namespace MdcKernel
 
-/-- Finite rooted multifurcating tree shapes. Arity is part of the constructor;
+/-- Finite rooted multifurcating tree shapes. Arity is part of the constructor.
 `Full` rules out empty or unary internal nodes. -/
 inductive Shape where
   | tip : Shape

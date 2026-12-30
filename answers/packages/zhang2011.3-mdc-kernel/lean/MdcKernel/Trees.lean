@@ -1,4 +1,8 @@
-import MdcKernel.Defs
+module
+
+public import MdcKernel.Defs
+
+@[expose] public section
 
 namespace MdcKernel
 variable {α : Type*} [DecidableEq α]

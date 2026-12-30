@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Exact total-score kernel and consensus-block DP for complete rooted MDC.
-The incomplete mode scores gene-specific induced species subtrees.
+The incomplete mode scores induced species subtrees with arbitrary gene copies.
 
 Trees are a leaf string or a two-entry JSON list. The model is rooted binary,
-with labels unique within each tree. Python integers are exact.
+with one species leaf per taxon. The kernel requires single-copy genes.
 """
 from __future__ import annotations
 import argparse
@@ -64,7 +64,7 @@ def proper(t):
 
 
 def lineage_count(g, a):
-    """Number of maximal gene clades contained in a; literal subtree cut."""
+    """Count maximal gene subtrees with all leaf labels in a."""
     a = frozenset(a)
     if leaves(g) <= a:
         return 1
@@ -74,7 +74,7 @@ def lineage_count(g, a):
 
 
 def dc(g, s):
-    """Actual extra-lineage score; complete singly-labelled rooted trees."""
+    """Extra-lineage score for complete singly labelled rooted trees."""
     return sum(lineage_count(g, a) - 1 for a in proper(s))
 
 
@@ -267,17 +267,43 @@ def anchor_candidates(g, outside, budget):
                 yield a.union(extra_taxa)
 
 
+def representative(g):
+    """Retain the first copy of each taxon in left-to-right order."""
+    seen = set()
+
+    def visit(t):
+        if isinstance(t, str):
+            if t in seen:
+                return None
+            seen.add(t)
+            return t
+        left, right = map(visit, t)
+        if left is None:
+            return right
+        if right is None:
+            return left
+        return canonical(left, right)
+
+    return visit(g)
+
+
+def terminal_cost(g):
+    """Every observed singleton clade pays its cost in every species tree."""
+    return sum(lineage_count(g, {x}) - 1 for x in leaves(g))
+
+
 def solve_incomplete(trees, k, h=None):
     """Exact induced-subtree MDC optimum and count if the score is at most k.
 
-    Select the h largest genes. If h is omitted, minimize the exponent in
-    the candidate bound. Taxa are the union of the nonempty input trees.
+    Select the h genes observing the most distinct labels. If h is omitted, minimize the exponent in
+    the candidate bound. Representatives guide the search. Full gene trees
+    give the internal costs, with terminal costs paid in the offset.
     """
     ts = tuple(map(freeze, trees))
     if not ts or type(k) is not int or k < 0:
         raise ValueError("Supply a nonempty profile and a nonnegative integer budget")
-    for t in ts:
-        validate(t)
+    offset = sum(map(terminal_cost, ts))
+    k -= offset
     universe = frozenset().union(*(leaves(g) for g in ts))
     order = sorted(ts, key=lambda g: -len(leaves(g)))
     if h is None:
@@ -285,9 +311,11 @@ def solve_incomplete(trees, k, h=None):
                 key=lambda j: len(universe) - len(leaves(order[j-1])) + 3 * (k // j))
     if type(h) is not int or not 1 <= h <= len(ts):
         raise ValueError("The anchor count must lie between one and the profile size")
+    if k < 0:
+        return {'kind': 'no'}
     candidates = set()
     for g in order[:h]:
-        candidates.update(anchor_candidates(g, universe - leaves(g), k // h))
+        candidates.update(anchor_candidates(representative(g), universe - leaves(g), k // h))
     candidates.discard(frozenset())
     # Each unordered split is considered once. An optimum is a choice of
     # split together with independent optimal subtrees on its two sides.
@@ -323,7 +351,7 @@ def solve_incomplete(trees, k, h=None):
     if universe not in table:
         return {'kind': 'no'}
     score, tree, count = table[universe]
-    return {'kind': 'yes', 'tree': tree, 'score': score, 'number_of_optima': count}
+    return {'kind': 'yes', 'tree': tree, 'score': score + offset, 'number_of_optima': count}
 
 
 def main():

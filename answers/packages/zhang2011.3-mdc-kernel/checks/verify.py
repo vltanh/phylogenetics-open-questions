@@ -8,7 +8,8 @@ from collections import Counter
 import json
 from mdc_kernel import (freeze, canonical, leaves, clusters as clades, proper, lineage_count,
                         dc, total, profile, factorize, kernel, local_dp, solve,
-                        lift, graft, children, lift_kernel_solution, solve_incomplete)
+                        lift, graft, children, lift_kernel_solution, solve_incomplete,
+                        representative, terminal_cost, validate)
 
 @lru_cache(None)
 def trees(xs):
@@ -91,7 +92,35 @@ def test_incomplete(rng, counts):
     for _ in range(100):
         check([rng.choice(larger) for _ in range(rng.randint(1, 6))])
     check([('a', ('b', 'c')), ('b', ('c', 'a')), ('c', ('a', 'b')), 'd', 'e'])
-    for genes, k, h in [([], 0, None), (['a'], -1, None), ([('x','x')], 1, 1),
+    # Repeated labels can charge terminal branches even at the optimum.
+    check([('x', 'x')])
+    check([(('a', 'b'), ('a', 'c'))])
+    check([(('a', 'b'), ('a', 'c')), (('c', 'd'), ('b', 'd')), 'e'])
+    check([(('a', 'a'), ('b', 'b')), (('a', 'b'), ('a', 'b'))])
+
+    def copy_tree():
+        labels = [rng.choice('abcde') for _ in range(rng.randint(1, 10))]
+        while len(labels) > 1:
+            rng.shuffle(labels)
+            labels.append(canonical(labels.pop(), labels.pop()))
+        return labels[0]
+
+    for _ in range(150):
+        gs = [copy_tree() for _ in range(rng.randint(1, 5))]
+        check(gs)
+        for g in gs:
+            t = representative(g)
+            validate(t)
+            assert leaves(t) == leaves(g)
+            xs = tuple(sorted(leaves(g)))
+            for j in range(len(xs) + 1):
+                for subset in combinations(xs, j):
+                    assert lineage_count(t, subset) <= lineage_count(g, subset)
+            for s in trees(xs):
+                assert lca_cost(t, s) + terminal_cost(g) <= lca_cost(g, s)
+                counts['multicopy_cost_checks'] += 1
+
+    for genes, k, h in [([], 0, None), (['a'], -1, None), ([('x',)], 1, 1),
                         (['a'], 1, 0), (['a'], 0, 2)]:
         try:
             solve_incomplete(genes, k, h)

@@ -1,4 +1,8 @@
-import MdcKernel.Shape
+module
+
+public import MdcKernel.Shape
+
+@[expose] public section
 
 namespace MdcKernel
 variable {α ι : Type*} [DecidableEq α] [Fintype ι]
@@ -89,7 +93,7 @@ application proves score preservation for the kernel's common caterpillar. -/
 
  theorem product_optimal_iff {J : Type*} [Fintype J] {β : J → Type*}
     (cost : ∀ j, β j → ℕ) (allowed : ∀ j, Set (β j))
-    (best t : ∀ j, β j) (hbest : ∀ j, best j ∈ allowed j)
+    (best t : ∀ j, β j) (_hbest : ∀ j, best j ∈ allowed j)
     (hmin : ∀ j, ∀ u ∈ allowed j, cost j (best j) ≤ cost j u)
     (ht : ∀ j, t j ∈ allowed j) :
     (∑ j, cost j (t j)) = (∑ j, cost j (best j)) ↔

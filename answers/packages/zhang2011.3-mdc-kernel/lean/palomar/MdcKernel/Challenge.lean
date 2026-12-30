@@ -1,9 +1,10 @@
-import Mathlib
+module
 
-/-! Standalone challenge; every theorem is an intentional independent obligation. -/
+public import Mathlib
 
-/-! Literal rooted binary trees, extra-lineage scores, and consensus factors.
-No complexity result is built into these definitions. -/
+@[expose] public section
+
+/-! Literal rooted binary trees, extra-lineage scores and consensus factors. -/
 namespace MdcKernelChallenge
 
 -- BEGIN SHARED DEFINITIONS
@@ -36,13 +37,13 @@ def lineages : Tree α → Finset α → ℕ
 /-- Extra lineages on a species-tree cluster. -/
 def extra (g : Tree α) (a : Finset α) : ℕ := lineages g a - 1
 
-/-- For complete inputs the singleton and root summands are zero. -/
+/-- For single-copy inputs on the same labels the singleton and root terms vanish. -/
 def dc (g s : Tree α) : ℕ := ∑ a ∈ clades s, extra g a
 
 def total {ι : Type*} [Fintype ι] (g : ι → Tree α) (s : Tree α) : ℕ :=
   ∑ i, dc (g i) s
 
-/-- The all-clade strict consensus; `i₀` supplies a finite carrier. -/
+/-- The all-clade strict consensus. The index `i₀` supplies a finite carrier. -/
 def common {ι : Type*} [Fintype ι] (g : ι → Tree α) (i₀ : ι) :
     Finset (Finset α) :=
   (clades (g i₀)).filter (fun a => ∀ i, a ∈ clades (g i))
@@ -58,7 +59,7 @@ def subst {β : Type*} (t : Tree β) (f : β → Tree α) : Tree α :=
   | .node l r => .node (subst l f) (subst r f)
 
 /-- A finite optimization problem over local resolutions. Scores below are
-literal extra-lineage scores; the candidate sets are explicitly supplied. -/
+literal extra-lineage scores. The candidate sets are explicitly supplied. -/
 def LocalMinimum {ι : Type*} [Fintype ι] (g : ι → Tree α)
     (candidates : Finset (Tree α)) (s : Tree α) : Prop :=
   s ∈ candidates ∧ ∀ t ∈ candidates, total g s ≤ total g t
@@ -201,7 +202,7 @@ end MdcKernelChallenge
 
 namespace MdcKernelChallenge
 
-/-- Finite rooted multifurcating tree shapes. Arity is part of the constructor;
+/-- Finite rooted multifurcating tree shapes. Arity is part of the constructor.
 `Full` rules out empty or unary internal nodes. -/
 inductive Shape where
   | tip : Shape
@@ -319,7 +320,7 @@ application proves score preservation for the kernel's common caterpillar. -/
 
  theorem product_optimal_iff {J : Type*} [Fintype J] {β : J → Type*}
     (cost : ∀ j, β j → ℕ) (allowed : ∀ j, Set (β j))
-    (best t : ∀ j, β j) (hbest : ∀ j, best j ∈ allowed j)
+    (best t : ∀ j, β j) (_hbest : ∀ j, best j ∈ allowed j)
     (hmin : ∀ j, ∀ u ∈ allowed j, cost j (best j) ≤ cost j u)
     (ht : ∀ j, t j ∈ allowed j) :
     (∑ j, cost j (t j)) = (∑ j, cost j (best j)) ↔
@@ -362,7 +363,7 @@ def Bellman (u : Finset α) (w p : Finset α → ℕ) : Prop :=
 exact local MDC optimum, not merely the consistency of an abstract score table. -/
  theorem bellman_mdc_certificate (u : Finset α) (g : ι → Tree α)
     (p : Finset α → ℕ) (hp : Bellman u (weight g) p)
-    (s : Tree α) (hs : Valid s) (hleaves : leaves s = u)
+    (s : Tree α) (_hs : Valid s) (_hleaves : leaves s = u)
     (hattain : total g s = p u) :
     ∀ t, Valid t → leaves t = u → total g s ≤ total g t := by
   sorry
@@ -370,7 +371,8 @@ exact local MDC optimum, not merely the consistency of an abstract score table. 
 /-- The number of ordered disjoint assignments of elements of a d-set to
 left child, right child, or neither is exactly 3^d. -/
  theorem split_assignment_count (d : ℕ) :
-    Fintype.card (Fin d → Fin 3) = 3 ^ d := by simp
+    Fintype.card (Fin d → Fin 3) = 3 ^ d := by
+  sorry
 
 end MdcKernelChallenge
 
@@ -384,7 +386,8 @@ def triplet2 : Tree (Fin 3) := .node (.node (.leaf 1) (.leaf 2)) (.leaf 0)
 
  theorem triplet_dc_table :
     (dc triplet0 triplet0, dc triplet0 triplet1, dc triplet0 triplet2) =
-      (0, 1, 1) := by decide
+      (0, 1, 1) := by
+  sorry
 
 end MdcKernelChallenge
 
@@ -438,6 +441,62 @@ def inducedCost (g t : Tree α) : ℕ :=
     inducedCost g (.node l r) = inducedCost g l + inducedCost g r +
       if leaves l ∩ leaves g = ∅ ∨ leaves r ∩ leaves g = ∅ then 0
       else extra g ((leaves l ∪ leaves r) ∩ leaves g) := by
+  sorry
+
+end MdcKernelChallenge
+
+namespace MdcKernelChallenge
+
+variable {α : Type*} [DecidableEq α]
+
+/-- Cost on the terminal edges of the observed species tree. -/
+def terminalCost (g : Tree α) : ℕ :=
+  ∑ x ∈ leaves g, extra g {x}
+
+theorem singleton_clade (s : Tree α) (x : α) (hx : x ∈ leaves s) :
+    {x} ∈ clades s := by
+  sorry
+
+theorem representative_exists (g : Tree α) (u : Finset α) (hu : u.Nonempty)
+    (sub : u ⊆ leaves g) :
+    ∃ t : Tree α, Valid t ∧ leaves t = u ∧ ∀ a, lineages t a ≤ lineages g a := by
+  sorry
+
+theorem representative_cost (g t s : Tree α) (ht : Valid t)
+    (he : leaves t = leaves g) (hd : ∀ a, lineages t a ≤ lineages g a)
+    (hs : leaves s = leaves g) :
+    dc t s + terminalCost g ≤ dc g s := by
+  sorry
+
+theorem multicopy_frontier (g : Tree α) :
+    ∃ t : Tree α, Valid t ∧ leaves t = leaves g ∧
+      ∀ s, Valid s → leaves g ⊆ leaves s →
+        ∀ a ∈ clades s, a ∩ leaves g ≠ ∅ →
+        ∃ v ∈ clades t, a ∩ leaves g ⊆ v ∧
+          (mixedBelow t (a ∩ leaves g) v).card + terminalCost g ≤ inducedCost g s := by
+  sorry
+
+theorem induced_leaf (g : Tree α) (x : α) :
+    inducedCost g (.leaf x) = if x ∈ leaves g then extra g {x} else 0 := by
+  sorry
+
+/-- The representatives are fixed before the candidate species tree is chosen.
+The same low-cost anchor witnesses every projected clade of that candidate. -/
+theorem profile_frontiers {ι : Type*} [Fintype ι] (g : ι → Tree α)
+    (w : Finset ι) (hw : w.Nonempty) :
+    ∃ t : ι → Tree α, (∀ i, Valid (t i) ∧ leaves (t i) = leaves (g i)) ∧
+      ∀ (s : Tree α), Valid s → (∀ i, leaves (g i) ⊆ leaves s) →
+      ∀ k : ℕ, ∑ i, inducedCost (g i) s ≤ k →
+      (∑ i, terminalCost (g i)) ≤ k ∧
+      ∃ i ∈ w, ∀ a ∈ clades s, a ∩ leaves (g i) ≠ ∅ →
+        ∃ v ∈ clades (t i), a ∩ leaves (g i) ⊆ v ∧
+          (mixedBelow (t i) (a ∩ leaves (g i)) v).card ≤
+            (k - ∑ j, terminalCost (g j)) / w.card := by
+  sorry
+
+theorem factor_power_sum {ι : Type*} (s : Finset ι) (q : ι → ℕ)
+    (hq : ∀ i ∈ s, 1 ≤ q i) (b : ℕ) (hb : 2 ≤ b) :
+    ∑ i ∈ s, b ^ q i ≤ b ^ ∑ i ∈ s, q i := by
   sorry
 
 end MdcKernelChallenge

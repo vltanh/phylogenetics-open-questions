@@ -1,4 +1,8 @@
-import MdcKernel.Graft
+module
+
+public import MdcKernel.Graft
+
+@[expose] public section
 
 namespace MdcKernel
 variable {α ι : Type*} [DecidableEq α] [Fintype ι]
@@ -51,7 +55,7 @@ def Bellman (u : Finset α) (w p : Finset α → ℕ) : Prop :=
 exact local MDC optimum, not merely the consistency of an abstract score table. -/
  theorem bellman_mdc_certificate (u : Finset α) (g : ι → Tree α)
     (p : Finset α → ℕ) (hp : Bellman u (weight g) p)
-    (s : Tree α) (hs : Valid s) (hleaves : leaves s = u)
+    (s : Tree α) (_hs : Valid s) (_hleaves : leaves s = u)
     (hattain : total g s = p u) :
     ∀ t, Valid t → leaves t = u → total g s ≤ total g t := by
   intro t ht htu
