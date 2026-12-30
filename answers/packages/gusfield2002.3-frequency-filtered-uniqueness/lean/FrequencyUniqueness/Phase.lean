@@ -1,4 +1,9 @@
-import FrequencyUniqueness.Shores
+module
+
+public import FrequencyUniqueness.Shores
+
+@[expose] public section
+noncomputable section
 
 namespace FrequencyUniqueness
 
@@ -10,7 +15,7 @@ private theorem other_bool : ∀ a b : Bool, a ≠ b → b = !a := by decide
 private theorem equal_dose_hetero : ∀ a b c d : Bool,
     a ≠ b → dosage a b = dosage c d → c ≠ d := by decide
 
-/-- Exhaustive two-bit reasoning via `decide`; this draft has not been compiled. -/
+/-- Relative phase is fixed once the two cross gametes are forced. -/
 private theorem two_locus_boolean : ∀ a b c d x y u v : Bool,
     ¬(x = a ∧ y = b) → ¬((!x) = a ∧ (!y) = b) →
     ¬(u = c ∧ v = d) → ¬((!u) = c ∧ (!v) = d) →
@@ -72,7 +77,7 @@ theorem heterozygous_relative_phase {n m : ℕ} {H K : Matrix n m}
   · rintro ⟨ha, hb⟩
     exact kmiss y ⟨hyc.trans ha, hyd.trans hb⟩
 
-/-- Reproves the classical both-homozygotes uniqueness criterion in the actual phasing model. -/
+/-- The both-homozygotes criterion of Bafna, Gusfield, Lancia and Yooseph. -/
 theorem both_homozygotes_unique {n m : ℕ} (H : Matrix n m)
     (hH : Compatible H) (hh : BothHomozygotes H) : UniquePhase H := by
   intro K hK hg i

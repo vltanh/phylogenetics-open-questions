@@ -1,3 +1,7 @@
-import RateThreshold.Mixtures
-import RateThreshold.BalancedRates
-import RateThreshold.BalancedMixtures
+module
+
+public import RateThreshold.Mixtures
+public import RateThreshold.BalancedRates
+public import RateThreshold.BalancedMixtures
+
+@[expose] public section

@@ -1,5 +1,8 @@
-import GreedyTrace.Defs
+module
 
+public import GreedyTrace.Defs
+
+@[expose] public section
 namespace GreedyTrace
 
 open Finset
@@ -161,7 +164,6 @@ theorem small_tail_bound {n : ℕ} {s : State} {q : ℤ}
     (hrun : Run n s q) : q ≤ 72 * (n : ℤ) := by
   have hc : (s.remaining.card.choose 2 : ℤ) ≤ 36 := by
     have h := Nat.choose_le_choose 2 hcard
-    norm_num at h
     exact_mod_cast h
   have hr : (s.remaining.card : ℤ) ≤ 9 := by exact_mod_cast hcard
   have hs := sum_weight_upper hindices

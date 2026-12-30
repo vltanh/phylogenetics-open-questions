@@ -17,12 +17,13 @@ class Family:
         self.ends=[]
         self.count=0
 
-    def add(self, build, children=()):
+    def add(self, build, children=(), cost=0):
+        children = tuple(children)
         weight=prod(c.count for c in children)
         if weight:
             self.count+=weight
             self.ends.append(self.count)
-            self.rules.append((build,tuple(children)))
+            self.rules.append((build, children, cost))
 
     def unrank(self,rank):
         if not 0<=rank<self.count:
@@ -30,7 +31,7 @@ class Family:
         i=bisect_right(self.ends,rank)
         if i:
             rank-=self.ends[i-1]
-        build,children=self.rules[i]
+        build,children,_=self.rules[i]
         values=[]
         for child in children:
             rank,local=divmod(rank,child.count)
@@ -45,6 +46,32 @@ class Family:
         if not self.count:
             raise ValueError("empty family")
         return self.unrank(rng.randrange(self.count))
+
+    def by_reticulations(self):
+        """Index each nonempty cost class without materializing its networks."""
+        @cache
+        def split(family):
+            result = {}
+            for build, children, local in family.rules:
+                start = Family()
+                start.add(tuple, cost=local)
+                prefix = {local: start}
+                for child in children:
+                    extended = {}
+                    for used, partial in sorted(prefix.items()):
+                        for cost, part in sorted(split(child).items()):
+                            dest = extended.setdefault(used + cost, Family())
+                            dest.add(lambda xs, x: xs + (x,), (partial, part))
+                    prefix = extended
+                for total, partial in sorted(prefix.items()):
+                    dest = result.setdefault(total, Family())
+                    dest.add(lambda xs, make=build: make(*xs), (partial,))
+            return result
+
+        try:
+            return dict(sorted(split(self).items()))
+        finally:
+            split.cache_clear()
 
 
 def homes(g):
@@ -74,7 +101,7 @@ def dense_family(taxa,k,required,forbidden=()):
     all_taxa=(1<<len(names))-1
     required=set(required)
     forbidden=set(forbidden)
-    if any(len(set(t)) != 3 or not set(t)<=bit.keys() for t in required|forbidden):
+    if any(len(t) != 3 or len(set(t)) != 3 or not set(t)<=bit.keys() for t in required|forbidden):
         raise ValueError("invalid triplet")
     if len({frozenset(t) for t in required})!=comb(len(names),3):
         raise ValueError("positive observations must be dense")
@@ -212,6 +239,7 @@ def dense_family(taxa,k,required,forbidden=()):
                         for selection in product(*alternatives):
                             if sum(e for e,f in selection)>=3:
                                 children=[f for e,f in selection]
-                                result.add(lambda *seq,g=g: ("blob",g,seq),children)
+                                result.add(lambda *seq,g=g: ("blob",g,seq),children,
+                                           cost=len(order))
         return result
     return network(all_taxa)

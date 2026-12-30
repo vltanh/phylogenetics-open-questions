@@ -24,12 +24,12 @@ theorem sample_hash_update {Q : ℕ} (v : Vector α) (w : Sample α Q)
       intro b _
       by_cases h : b = a
       · subst b
-        simp only [Function.update_self, if_pos rfl]
+        simp only [Function.update_self, ite_true]
         ring
-      · simp [Function.update_apply, h, Ne.symm h]
+      · simp [h]
     _ = _ := by rw [Finset.sum_add_distrib]; simp
 
-/-- Lemma 3.1: the exact finite-sample collision bound. The proof changes one
+/-- The exact finite-sample collision bound. The proof changes one
 coordinate on a collision sample; nonzero integer coefficients guarantee
 injectivity, with no characteristic assumption or bound on the coefficients. -/
 theorem scalar_collision_count {Q : ℕ} (v u : Vector α) (hne : v ≠ u) :
@@ -81,20 +81,20 @@ theorem scalar_collision_count {Q : ℕ} (v u : Vector α) (hne : v ≠ u) :
   have hc := Fintype.card_le_of_injective fill hinj
   simpa [S, Fintype.card_prod, Fintype.card_fun] using hc
 
-/-- Lemma 3.2: independent coordinates amplify the pairwise guarantee. -/
+/-- Independent coordinates amplify the pairwise guarantee. -/
 theorem pair_collision_count (Q t : ℕ) (v u : Vector α) :
     (pairCollisions Q t v u).card * Q ^ t ≤ (Q ^ Fintype.card α) ^ t := by
   classical
   by_cases h : v = u
   · simp [pairCollisions, h]
-  · rw [pairCollisions, if_neg h, Fintype.card_piFinset_const, ← mul_pow]
+  · rw [pairCollisions, ite_eq_right h, Fintype.card_piFinset_const, ← mul_pow]
     exact Nat.pow_le_pow_left (scalar_collision_count v u h) t
 
 @[simp] theorem orderedPairs_card (M : ℕ) :
     (orderedPairs M).card = M.choose 2 := by
   simpa [orderedPairs] using (Fintype.card_product_filter_lt (α := Fin M))
 
-/-- Theorem 3.3: exact uniform finite bound for simultaneous collisions among
+/-- Exact uniform finite bound for simultaneous collisions among
 every pair of M vectors, with multiplicities and arbitrary targets allowed. -/
 theorem bad_sample_count {M : ℕ} (Q t : ℕ) (v : Fin M → Vector α) :
     (badSamples Q t v).card * Q ^ t ≤ M.choose 2 * (Q ^ Fintype.card α) ^ t := by

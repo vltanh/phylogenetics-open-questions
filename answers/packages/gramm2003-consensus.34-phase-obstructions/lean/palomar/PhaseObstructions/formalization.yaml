@@ -1,0 +1,145 @@
+version: v0.4
+project:
+  name: Support overlap and small certificates for Minimum Genotype Removal
+  description: Join distinct heterozygous supports that share at least two sites. For maximum component size
+    h, every infeasible instance has an infeasible restriction to at most max(4,3h) rows. Branching on a minimal
+    such restriction gives a constructive O(max(4,3h)^k poly(n,m)) algorithm for both ancestor conventions.
+    This includes the four-row bound for pairwise intersections of size at most one. Tractability for deletion
+    budget k alone remains open here. A separate algorithm enumerates normalized wide-row phases and branches
+    on forced projections. Edge Bipartization embeds with a row per edge under every restriction.
+  authors:
+  - Anonymous
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - cs.DS
+  - q-bio.PE
+  msc2020:
+  - 68Q27
+  - 05C15
+  - 92D15
+sources:
+- title: Support overlap and small certificates for Minimum Genotype Removal
+  authors:
+  - Anonymous
+  type: original-proof
+  location: ../../../docs/paper.pdf
+  relationship: formalizes
+  note: Lean proves the fixed-plan criterion, plan count, search equivalences, graph encoding, parity characterization
+    and overlap theorem for every grouping that keeps shared site pairs together. The binary tree interpretation,
+    odd-cycle application, polynomial cost analysis and Python implementation are outside the kernel proofs.
+  author_endorsement: not-contacted
+- title: Fixed-Parameter Algorithms for the Consensus Analysis of Genomic Data
+  authors:
+  - Jens Gramm
+  type: other
+  location: https://d-nb.info/973911271/34
+  relationship: background
+  note: Section 10.1.2, pp. 172-173.
+  author_endorsement: not-contacted
+- title: Efficient reconstruction of haplotype structure via perfect phylogeny
+  authors:
+  - Eleazar Eskin
+  - Eran Halperin
+  - Richard M. Karp
+  id: doi:10.1142/S0219720003000174
+  type: article
+  location: https://doi.org/10.1142/S0219720003000174
+  relationship: background
+  note: Technical report Lemma 2.1 and Section 6, the projection test and the graph-to-matrix reduction.
+  author_endorsement: not-contacted
+- title: On the Algorithmic Tractability of Single Nucleotide Polymorphism (SNP) Analysis and Related Problems
+  authors:
+  - Sebastian Wernicke
+  type: other
+  location: https://wwwmayr.in.tum.de/forschung/BFAM/material/snp_dipl.pdf
+  relationship: background
+  note: Theorem 7.9 and discussion of the reverse reduction.
+  author_endorsement: not-contacted
+- title: Perfect Phylogeny Haplotyping is Complete for Logspace
+  authors:
+  - Michael Elberfeld
+  type: other
+  location: https://arxiv.org/pdf/0905.0602
+  relationship: background
+  note: Lemma 3.1 on parity propagation in the directed problem.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: Lean proves the fixed-plan criterion, plan count, search equivalences, graph encoding, parity characterization
+    and overlap theorem for every grouping that keeps shared site pairs together. The binary tree interpretation,
+    odd-cycle application, polynomial cost analysis and Python implementation are outside the kernel proofs.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6
+    framework: OpenAI Codex
+    tool_setup: Mathematical review, pinned Lake build, Lean axiom audit and local Comparator with NanoDa and
+      verified Con-Ron.
+    prompting_notes: Determine the dependence of minimal obstruction size on support overlap and prove the deletion
+      criterion.
+  notes: The library and Solution use only propositional extensionality, classical choice and quotient soundness.
+fidelity:
+  divergences: Lean proves the fixed-plan criterion, plan count, search equivalences, graph encoding, parity
+    characterization and overlap theorem for every grouping that keeps shared site pairs together. The binary
+    tree interpretation, odd-cycle application, polynomial cost analysis and Python implementation are outside
+    the kernel proofs. The bound depends on overlap among distinct supports, independently of the number of
+    rows per support and of the support sizes. Odd cycles have unbounded minimal obstructions with three heterozygous
+    sites per row. The deletion budget alone remains open on arbitrary matrices.
+review:
+  status: agent-reviewed
+  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the
+    Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+alignment:
+  namespace: PhaseObstructionsChallenge
+  statements:
+  - lean: PhaseObstructionsChallenge.forced_criterion
+    module: PhaseObstructions.Solution
+    status: lean-verified
+    source: Theorem 1, fixed prescribed phases and both root conventions
+  - lean: PhaseObstructionsChallenge.small_conflict
+    module: PhaseObstructions.Solution
+    status: lean-verified
+    source: Corollary 2, conflict owner bound for one fixed plan
+  - lean: PhaseObstructionsChallenge.plan_count
+    module: PhaseObstructions.Solution
+    status: lean-verified
+    source: Corollary 2, count of normalized phase plans
+  - lean: PhaseObstructionsChallenge.budget_algorithm
+    module: PhaseObstructions.Solution
+    status: lean-verified
+    source: Corollary 2, correctness of budget search
+  - lean: PhaseObstructionsChallenge.graph_restriction
+    module: PhaseObstructions.Solution
+    status: lean-verified
+    source: Theorem 3, every retained graph edge set
+  - lean: PhaseObstructionsChallenge.graph_repair
+    module: PhaseObstructions.Solution
+    status: lean-verified
+    source: Theorem 3, equality of feasible deletion budgets
+  - lean: PhaseObstructionsChallenge.solve_equations
+    module: PhaseObstructions.Solution
+    status: lean-verified
+    source: Theorem 4, common diagonal equations and their feasibility
+  - lean: PhaseObstructionsChallenge.overlap_criterion
+    module: PhaseObstructions.Solution
+    status: lean-verified
+    source: Theorem 5, local characterization for arbitrary support groups
+  - lean: PhaseObstructionsChallenge.minimal_bound
+    module: PhaseObstructions.Solution
+    status: lean-verified
+    source: Corollary 6, minimal conflicts on every restriction
+  - lean: PhaseObstructionsChallenge.row_budget
+    module: PhaseObstructions.Solution
+    status: lean-verified
+    source: Corollary 6, correctness for arbitrary minimal conflicts
+  status: lean-verified

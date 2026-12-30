@@ -74,12 +74,12 @@ theorem positive_branch_transfer (k : ℕ) {H F₀ Fε : ℝ}
     have hHn : H ≠ 0 := ne_of_gt hH
     have hk : (k:ℝ)+1 ≠ 0 := by positivity
     field_simp [hHn, hk]
-    <;> nlinarith [hH, show (0:ℝ) ≤ k by positivity]
+    nlinarith [hH, show (0:ℝ) ≤ k by positivity]
   linarith
 
 /-- Combining the taxon and confidence obstructions retains both logarithms. -/
 theorem combine_obstructions {k scale a b : ℝ}
-    (ha : 0 ≤ a) (hb : 0 ≤ b) (hs : 0 ≤ scale)
+    (_ha : 0 ≤ a) (hb : 0 ≤ b) (hs : 0 ≤ scale)
     (h₁ : scale*a/256 ≤ k) (h₂ : scale*b/16 ≤ k) :
     scale*(a+b)/512 ≤ k := by
   have hsb : 0 ≤ scale*b := mul_nonneg hs hb

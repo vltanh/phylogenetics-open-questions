@@ -1,0 +1,579 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Multicopy quartet inference with ASTRAL-X},pdfauthor={The-Anh Vu-Le}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\spec}{\mathrm{S}}
+\newcommand{\dup}{\mathrm{D}}
+\newcommand{\lca}{\operatorname{lca}}
+\newcommand{\card}[1]{\lvert #1\rvert}
+\newcommand{\setminusdot}{\mathbin{\dot-}}
+\newcommand{\Perm}{\mathcal P}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\col}{\operatorname{col}}
+\setlength{\emergencystretch}{1.8em}
+\title{Multicopy quartet inference with ASTRAL-X}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A repeated species can support different quartet topologies in separate
+copies of a gene family. To count each per-locus observation once, we
+score ASTRAL-X transitions by the tagged quartet objective of ASTRAL-Pro.
+One correction per extra copy suffices to compute all descendant
+intersections. A downward pass handles exterior species even under
+differential loss. Together these passes give linear work in the input
+size per distinct tripartition. Complete species guides constructed from
+multicopy subtrees preserve every observed speciation split, so the local
+search can run without a complete family. A CPU implementation supplies
+the weights to ASTRAL-X's native dynamic program. The optimum is exact on
+the resulting graph. We give conditions for recovery in terms of
+witnessed splits and a margin in quartet classes.
+\end{abstract}
+
+\section{Which observations count?}
+Saha and Bayzid~\cite[Discussion, p.~40]{astralx} ask how to extend
+ASTRAL-X to multicopy families with paralogy, duplication and loss.
+Their compact scoring scheme~\cite[Sections 2.4 and 2.10.6]{astralx}
+uses ranges of leaves. In a multicopy tree, summing the leaves of a
+range counts a species as many times as it occurs. Merely deduplicating
+the whole family can instead discard information from separate loci.
+
+We use the per-locus score of Zhang et al.~\cite[Definitions 1--5]{pro}.
+A family is a rooted binary tree with a map from leaf occurrences to
+species in a finite set $X$. Write $D(v)$ for the set of species under
+$v$. An internal vertex with children $l,r$ may be tagged speciation
+($\spec$) only if $D(l)\cap D(r)=\varnothing$. Duplication ($\dup$)
+permits any intersection, including the empty set after loss. Call tags
+satisfying this condition \emph{valid}. The choice of roots and tags
+is part of the model input. Validity alone cannot certify biological
+correctness.
+
+A speciation-driven quartet uses four distinct species and has a
+speciation at the least common ancestor (LCA) of every triple of its
+leaves. Its anchors are the branching vertices of the induced unrooted
+quartet. Within a family, group quartets by their species set and the
+LCA of the anchors. The members of each class give the same quartet
+topology~\cite[Proposition 1]{pro}. A candidate species tree earns one
+unit for each class with which it agrees. Separate families count
+separately. An absent species contributes no quartet in that family.
+
+A species tripartition gives a color map $c:X\to\{0,1,2\}$. Empty
+parts are allowed to handle the root. Write $U_i=\{s\in U:c(s)=i\}$
+and $\col(U)=(\card{U_i})_i$. At a gene speciation $v$ the data needed
+for scoring are
+\[
+ A=D(l),\qquad B=D(r),\qquad
+ E(v)=\{s(z):z\text{ outside }v,\ \lca(v,z)\text{ tagged }\spec\},
+\]
+where $z$ is a leaf with species $s(z)$. We use $E$ at all vertices.
+The goal is to compute the color counts for these sets independently
+for each candidate. This permits arbitrary batches of ASTRAL-X
+transitions. ASTRAL-Pro 2~\cite{pro2} uses incremental updates in local search.
+
+\section{One correction per extra copy}
+Order the occurrences of each species in depth-first leaf order,
+using a fixed left and right child at each node. Occurrences have
+distinct identities, even when their labels agree.
+For naturals put $a\setminusdot b=\max(a-b,0)$.
+
+\begin{lemma}[Adjacent occurrences]\label{lem:inside}
+In a list of distinct occurrences, a contiguous block of length $m$
+contains both endpoints of exactly $m\setminusdot 1$ adjacent pairs.
+The signed coefficient $m-(m\setminusdot 1)$ in the integers is the
+indicator of $m>0$. For a finite set of species with visit counts $m_s$,
+the sum of these coefficients over species of color $i$ is the number
+of those species with positive visit count.
+\end{lemma}
+\begin{proof}
+Write the list as a prefix, the block and a suffix. An adjacent pair
+meeting a boundary from outside cannot have both entries in the block
+because all identities are distinct. Within a nonempty block every
+entry except the last starts exactly one pair. An empty block has none.
+Subtracting in the empty and positive cases gives the indicator, and
+summing the indicators on the color class gives the count.
+\end{proof}
+
+At each internal vertex put one negative event for each species in
+$D(l)\cap D(r)$. Each leaf gives a positive event for its species.
+Write $m_s(t)$ for the visits of $s$ in a subtree $t$, $N_s(t)$ for its
+negative events there, and $N(t)$ for the total negative events there.
+
+\begin{lemma}[Crossing counts]\label{lem:crossing}
+For every subtree $t$, $N_s(t)=m_s(t)\setminusdot 1$. This equals the
+number of adjacent pairs internal to any block of length $m_s(t)$ in
+a list of distinct occurrences. Moreover
+\[
+ N(t)+\card{D(t)}=\#\{\text{leaves in }t\}.
+\]
+\end{lemma}
+\begin{proof}
+At a leaf both sides of the first identity are zero. At a join, if
+both children contain $s$, the sum of the child counts is short by
+one and the intersection supplies it. If either child lacks $s$,
+the child counts add exactly. Apply Lemma~\ref{lem:inside} to the block.
+For the total identity, induct on the tree using that the size of the
+union plus the size of the intersection is the sum of the child sizes.
+\end{proof}
+
+There is a sparse way to locate these corrections. For each consecutive
+pair of occurrences of the same species, put a negative event at its
+LCA. To see why the location is exact, fix a vertex and species.
+Each child occupies a contiguous leaf interval. If both contain the
+species, exactly one consecutive pair crosses the child boundary,
+from the last left occurrence to the first right occurrence. Its LCA
+is this vertex. If a child lacks the species there is no crossing.
+Thus the events at a vertex are precisely its intersection, with no
+multiplicity. This argument concerns positions, in addition to the
+subtree totals of Lemma~\ref{lem:crossing}.
+
+\begin{theorem}[Signed accumulation]\label{thm:inside}
+Let $f$ send species into an additive abelian group. A bottom-up sum
+$H_f$ with leaf values $f(s)$ and update
+\[
+ H_f(v)=H_f(l)+H_f(r)-\sum_{s\in D(l)\cap D(r)}f(s)
+\]
+equals $\sum_{s\in D(v)}f(s)$. For the integer indicators of each
+color its components convert to naturals as $\col(D(v))$.
+\end{theorem}
+\begin{proof}
+A leaf gives a singleton sum. Substitute the two inductive identities
+at a join. Inclusion and exclusion of the intersection leave the sum
+over the union. The indicator sum is the cardinality of the filtered
+set, so conversion to naturals preserves it.
+\end{proof}
+
+Modular hash sums and bitwise XOR satisfy the same identity. For XOR
+each correction toggles the hash again. A fingerprint can accelerate
+indexing but equality of sets still requires protection against
+collisions.
+
+\begin{proposition}[Checking tags]\label{prop:tags}
+For finite sets $A,B$, $\card{A\cup B}=\card A+\card B$ holds exactly
+when $A,B$ are disjoint. A tree has valid tags if and only if, at
+every $\spec$ vertex, its constant-one signed sum equals the sum of
+the child values.
+\end{proposition}
+\begin{proof}
+By inclusion-exclusion the deficit is $\card{A\cap B}$, which vanishes
+exactly for disjoint sets. Theorem~\ref{thm:inside} identifies the
+constant-one sum with the size of each descendant set. Apply the
+criterion recursively, imposing no condition at a $\dup$ vertex.
+\end{proof}
+
+\begin{lemma}[Eligible exterior]\label{lem:outside}
+Let $S_i,T_i$ be sibling and path-side sets at successive speciation
+cuts, indexed from the root. If $S_i\cap T_i=\varnothing$ and
+$S_j\subseteq T_i$ whenever $i<j$, then the $S_i$ are pairwise disjoint.
+At an edge to a child with species set $A$, write $B$ for the sibling
+set and $E$ for the parent exterior. The child update is
+\[
+ E'=\begin{cases}E\cup B&\text{at }\spec,\\ E&\text{at }\dup.\end{cases}
+\]
+When $E,B$ are disjoint at $\spec$, the color counts add at $\spec$
+and stay unchanged at $\dup$. If $E$ misses $A\cup B$ and the parent
+tag is valid, $E'$ misses $A$.
+\end{lemma}
+\begin{proof}
+Disjointness from $T_i$ implies disjointness from every later $S_j$.
+One may pad a finite path with empty sets. An exterior leaf meets the
+upward path at its LCA with the vertex, so the eligible leaves come
+from sibling subtrees exactly at speciation ancestors. Descending an
+edge adds the immediate sibling precisely at a speciation. Filtering
+a disjoint union by color preserves disjointness. At a speciation,
+$E$ and $B$ each miss $A$, and at a duplication only $E$ is carried.
+\end{proof}
+
+\section{The tripartition weight}
+Let $\Perm$ be the permutations $(i,j,k)$ of the colors. A slot in
+$(A,B,C)$ for $p=(i,j,k)$ consists of a two-element subset of $A_i$,
+one element of $B_j$ and one of $C_k$. Keep the assignment $p$
+as part of the record. At an $\spec$ vertex with child sets $A,B$
+and exterior $C=E(v)$ use the following disjoint kinds of records.
+\begin{itemize}
+\item Balanced records use $(A,B,B)$ and $j<k$.
+\item Unbalanced records use $(A,B,C)$ or $(B,A,C)$ with all assignments.
+\end{itemize}
+Write $a=\col(A)$, $b=\col(B)$, $d=\col(C)$ and $h(x)=\binom{x}{2}$.
+
+\begin{proposition}[Local class count]\label{prop:classes}
+For any subset of assignments every slot uses four distinct species.
+The total cardinality of the indicated records is
+\begin{equation}
+ W(a,b,d)=
+ \sum_{\substack{(i,j,k)\in\Perm\\j<k}} h(a_i)b_jb_k
+ +\sum_{(i,j,k)\in\Perm}\bigl(h(a_i)b_j+h(b_i)a_j\bigr)d_k .
+ \label{eq:weight}
+\end{equation}
+\end{proposition}
+\begin{proof}
+The pair has two distinct elements. Different colors exclude a
+coincidence with either singleton or between the singletons.
+For a fixed assignment the pair has $h(a_i)$ choices and the
+singletons have $b_j,d_k$ choices for $(A,B,C)$. Multiply the
+cardinalities, substitute the rows for each record kind and sum
+over the permitted assignments.
+\end{proof}
+
+\begin{lemma}[Ordered formula]\label{lem:double}
+For naturals $x,y,z$,
+$2(h(x)y+h(y)x)z=xyz((x+y)\setminusdot 2)$.
+Consequently,
+\[
+ 2W(a,b,d)=\sum_{(i,j,k)\in\Perm}
+ \left(h(a_i)b_jb_k + a_i b_j d_k ((a_i+b_j)\setminusdot 2)\right).
+\]
+\end{lemma}
+\begin{proof}
+If a factor $x$ or $y$ vanishes, both sides vanish. Otherwise expand
+$2h(x)=x(x-1)$ and $2h(y)=y(y-1)$ and factor. In the balanced sum,
+swapping $j,k$ identifies the two orders with equal summands.
+In the unbalanced sum, swap $i,j$ in the term with $h(b_i)$.
+The terms then pair as in the scalar identity.
+\end{proof}
+
+\paragraph{Link to quartets.}
+Equation~\eqref{eq:weight} is the left-anchor count of ASTRAL-Pro,
+Lemma 2, equation (3)~\cite{pro}. In a balanced quartet the designated
+pair lies below the left gene child and the singletons below the
+right. Requiring $j<k$ fixes their order. In an unbalanced quartet
+the designated pair lies in either child, one singleton in the
+other and one in the eligible exterior. The designated pair must
+lie together on one side of the species tripartition, with the
+singletons on separate other sides. For a matching species quartet,
+exactly one species vertex has this property. For a nonmatch none
+does. By Lemmas 3 and 4 of~\cite{pro}, summing these records over gene
+speciations and species vertices counts the agreeing classes exactly
+once. A root with an empty color contributes zero. The orientation
+of the left gene child can change which species vertex receives
+credit while preserving the whole-tree score.
+
+\begin{theorem}[Static scoring]\label{thm:score}
+Start a valid subtree with any exterior disjoint from its descendants.
+Use signed descendant counts and the downward exterior update,
+evaluating $W$ only at speciation vertices. The sum equals the
+explicit count of local records obtained by propagating exterior
+sets. Consequently for a list of valid families, starting each at
+empty exterior, the packed weight of any color map equals its explicit
+weight.
+\end{theorem}
+\begin{proof}
+Induct on the subtree. At a leaf both contributions are zero.
+Theorem~\ref{thm:inside} supplies exact child rows. For a speciation,
+Proposition~\ref{prop:classes} gives the local identity. A duplication
+contributes zero on both sides. Lemma~\ref{lem:outside} supplies
+the correct child exterior rows and preserves the disjointness
+needed in each induction hypothesis. Add the identities and sum
+over families with zero initial rows.
+\end{proof}
+
+\begin{proposition}[Color symmetry]\label{prop:symmetry}
+Simultaneously permuting the coordinates of $a,b,d$ preserves $W$.
+Recoloring by any permutation preserves the packed weight of a valid
+forest.
+\end{proposition}
+\begin{proof}
+A permutation acts bijectively on the assignments in
+Lemma~\ref{lem:double}. Reindex that sum and cancel the common
+factor of two. Recoloring sets permutes their count coordinates
+by the inverse permutation. Proposition~\ref{prop:classes} therefore
+gives unchanged local cardinalities, and the sets passed downward
+are independent of color. Sum recursively and apply
+Theorem~\ref{thm:score}.
+\end{proof}
+
+\paragraph{Cost of the scoring passes.}
+Let $L$ be the total number of leaves, with species indexed by integers.
+Scanning each leaf order once supplies adjacent same-species pairs.
+The offline LCA algorithm with union by size and path compression
+\cite[Section 4]{tarjan} locates their corrections in
+$O(L\alpha(L))$ time and $O(L)$ space, where $\alpha$ is the inverse
+Ackermann function. The tag check takes a linear pass.
+Lemma~\ref{lem:crossing} bounds event storage by $2L$ including
+positive events. Each candidate color lookup table then takes $O(L)$
+work and scratch space because the binary trees have fewer than $2L$
+vertices and each event is used once. These are word-operation bounds
+assuming adequate arithmetic. With $n=\card X$, $O(\log(L+n))$ bits
+per score suffice up to a constant factor since a local product is
+$O(n^4)$ and a full score sums $O(nL)$ such terms. Distinct-species
+sets per gene vertex are unnecessary.
+
+\section{Building a search graph from the families}
+Taking a single representative per species in a whole family can erase
+a speciation nested under a duplication. Instead form a guide at the
+subtree of each speciation. A guide is empty, a singleton species, or
+a join of guides. It is \emph{proper} if every join has nonempty,
+disjoint child sets and proper children. Splicing two guides joins them
+if both are nonempty and otherwise drops an empty argument.
+
+\begin{lemma}[Projection and completion]\label{lem:prune}
+Prune $t$ with exclusion set $F$ by deleting excluded leaves, pruning
+the left child with $F$ and the right with $F\cup D(l)$, and splicing
+the results. The guide is proper and has species $D(t)\setminus F$.
+If $D(t)\subseteq X$, splice the result for $F=\varnothing$ with a
+ladder on any list of $X\setminus D(t)$ without repetitions. This
+complete guide is proper and has species $X$.
+\end{lemma}
+\begin{proof}
+A leaf is retained exactly when allowed. At a join the inductive
+child sets are $D(l)\setminus F$ and $D(r)\setminus(F\cup D(l))$.
+They are disjoint with union $D(t)\setminus F$. Splicing preserves
+that union and properness, even when a child disappears. A ladder
+formed by splicing each list head with the ladder of its tail is
+proper by distinctness and has the list's species. The completion
+uses disjoint sets whose union is $X$.
+\end{proof}
+
+\begin{theorem}[Speciation guides]\label{thm:guides}
+At a speciation with disjoint child sets $A,B$, the pruned subtree
+retains a join with exactly those child sets, even after attaching a
+ladder outside. For any valid family $t$ on species in $X$, the list
+of complete guides formed at its speciation vertices contains a proper
+guide on $X$ displaying each witnessed split $A\mid B$. The length of
+this list plus one is at most the number of leaves of $t$.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:prune}, the left child retains $A$ and the right
+child retains $B\setminus A=B$. Both sets are nonempty, so the join
+survives. Attaching an external ladder cannot remove that join.
+For a witness at the root take this guide and use the completion
+claim of the lemma. Otherwise recurse in the child containing the
+witness, whose guides belong to the parent list. A leaf contributes
+no guides. A join concatenates the child lists and adds at most one,
+which gives the bound by induction.
+\end{proof}
+
+In addition to these guides use the complete projection at each
+family root if it is a leaf or a duplication. This ensures a feasible
+search even when there are no speciations. Missing taxa are attached in
+a fixed order. This choice can affect the search space but contributes
+no artificial observations to the score.
+
+For each guide join with child sets $A,B$ insert the transition
+$(A\cup B)\to A\mid B$. If $R=X\setminus(A\cup B)$ is nonempty,
+insert the analogous joins of $A,R$ and of $B,R$. These are the
+local transitions of ASTRAL-X on complete guides~\cite{cpu}.
+A full guide gives a root decomposition. A complement child needed by
+a rotation can be decomposed one edge higher by the same rule,
+ending at a root child. All children are strict subsets of their
+parents.
+
+With family sizes $L_g$, straightforward construction scans at most
+$O(\sum_g L_g^2)$ subtree vertices and uses $O(nL)$ work to complete
+and emit guides with indexed species and direct membership marks.
+There are $O(nL)$ emitted joins before deduplication. This cost is
+separate from scoring. The reference implementation uses exact
+bit masks, so set operations on $n$ bits may take multiple words.
+
+\section{Constrained inference}
+For a child pair $A,B$ at cluster $U$, let $c_{A,B}$ color the
+species by $A,B,X\setminus U$. The score of a species tree is the
+sum of its transition weights. Write $w$ for a weight function.
+With singleton value zero the recurrence is
+\[
+ V(U)=\max_{U\to A\mid B}
+       \{w(c_{A,B})+V(A)+V(B)\}.
+\]
+Discard transitions with infeasible children and require a feasible
+root. Unfolding the remaining graph gives a nonempty expression built
+from terminals, splits joining two expressions at a color map, and
+binary alternatives. A decision chooses one branch of each encountered
+alternative. Each split records its color map. This representation
+allows shared subproblems to be evaluated once.
+
+\begin{theorem}[Optimal search]\label{thm:dp}
+On any nonempty such expression, returning a terminal, joining child
+optima at a split and taking a higher scoring branch at an alternative
+produces a feasible optimum for the sum of the weights. Equality of
+scores throughout a feasible set transfers optimality. In particular,
+on valid families the packed recurrence maximizes the explicit score.
+\end{theorem}
+\begin{proof}
+Induct on the expression. There is one terminal decision with score zero.
+At a split both chosen children are feasible and their scores bound
+those of any competing children. Add the same local weight. At an
+alternative the feasible set is the union, so either child optimum
+attaining the larger score is feasible and bounds the union.
+Pointwise equality of scores substitutes in both sides of every
+optimality inequality. By Theorem~\ref{thm:score} the contributions
+at each split agree, hence so do the whole decision scores.
+\end{proof}
+
+\begin{corollary}[Native score convention]\label{cor:native}
+For valid families, doubling each packed weight gives twice the explicit
+score for every decision. The optimum under these doubled weights
+maximizes the explicit score and integer division of its value by two
+returns that score exactly.
+\end{corollary}
+\begin{proof}
+Use Theorem~\ref{thm:score} at each split and distribute multiplication
+by two over the child sums, starting at zero. By Theorem~\ref{thm:dp}
+the doubled recurrence returns a feasible maximum. Cancel the common
+positive factor in each comparison. The total is even by construction.
+\end{proof}
+
+\paragraph{CPU implementation.}
+The companion program builds complete guides and caches
+Theorem~\ref{thm:score} by unordered tripartition using
+Proposition~\ref{prop:symmetry}. For $q$ distinct tripartitions the
+scoring work after preprocessing is $O(qL)$. The recurrence takes
+linear work in the graph size given indexed transitions in topological
+order. Sorting, hashing and exact set comparisons are separate costs.
+
+The Java adapter uses ASTRAL-X's \texttt{ClusterTable}, \texttt{DPTable}
+and \texttt{Inference} on the guides, with its local transition mode and
+no anchored root~\cite{cpu}. It reconstructs exact species sets from
+cluster exemplars, checks the parent union, consumes each expected split
+once and rejects missing or unexpected splits and unresolved children.
+A weight table supplies doubled signed 128-bit integers. The sum of all
+doubled table entries must be below $2^{127}$. This conservative test
+suffices because weights are nonnegative and a tree cannot use a
+nonempty cluster twice. Native inference halves the DP total as in
+Corollary~\ref{cor:native}. The program checks the traceback against the
+exact transitions and recomputes its unscaled score. The Python path
+uses unbounded integers and accepts explicit graphs or cluster sets.
+A full graph gives the unrestricted optimum, but the generated local
+graph can omit trees.
+
+\paragraph{Small example.}
+Take the following families with unmarked internal vertices tagged
+$\spec$, and a subscript $\dup$ for duplication.
+\[
+ \begin{gathered}
+ \left(\bigl(((A,A)_{\dup},B),(C,D)\bigr),
+              \bigl((A,C),(B,D)\bigr)\right)_{\dup},\\
+ (((A,B),C),D),\qquad ((A,B),(C,E)).
+ \end{gathered}
+\]
+The first family contributes one $AB\mid CD$ and one $AC\mid BD$
+class. The extra $A$ in the first clade leaves the first count at
+one. The second family contributes $AB\mid CD$ and the third
+$AB\mid CE$. On the first four species a binary tree earns at most
+two units. The guide graph permits $((A,B),(C,(D,E)))$, which earns
+these two and the last unit. Thus the maximum is three even though
+every family omits some species.
+
+\section{When does the optimum identify the tree?}
+Fix a finite pool $H$ of class identifiers and a set $K(T)\subseteq H$
+of classes accepted by each decision $T$. Use family identity as part
+of each identifier. Let $T_*$ be a target and $B=H\setminus K(T_*)$
+the contradictory classes.
+
+\begin{theorem}[Class margin]\label{thm:margin}
+Whenever $\card{K(T)}\ge\card{K(T_*)}$,
+$\card{K(T_*)\setminus K(T)}\le\card B$.
+Suppose the families are valid, $T_*$ is feasible and the explicit
+score of every feasible decision equals its accepted cardinality.
+If every incorrect feasible decision misses strictly more than
+$\card B$ classes accepted by $T_*$, the optimum of the doubled
+recurrence is correct.
+\end{theorem}
+\begin{proof}
+Subtract the cardinality of the common accepted set from the
+inequality. Then the number missed is at most
+$\card{K(T)\setminus K(T_*)}\le\card B$. By
+Corollary~\ref{cor:native} the returned score is at least the score of
+the feasible target. The bound rules out an incorrect decision.
+\end{proof}
+
+For example, let correctness mean equality of unrooted topology.
+The link to quartet classes above supplies the score interpretation.
+If no class contradicts the truth, it suffices to observe a collection
+of true quartets distinguishing the truth from all other candidates.
+
+\begin{theorem}[Witness coverage]\label{thm:coverage}
+Let $k$ independent observations have common law $\mu$ on a finite
+space. For each test $i$ in a finite set $I$, let $p_i$ be its
+one-observation probability of detection. The probability of missing
+$i$ throughout is $(1-p_i)^k$. If detection of every test somewhere
+implies success, then
+\[
+ \Pr(\text{success})\ \ge\ 1-\sum_{i\in I}(1-p_i)^k .
+\]
+In particular a failure bound $(1-p)^k$ gives success probability at
+least $1-(1-p)^k$.
+\end{theorem}
+\begin{proof}
+For one test replace the mass of every detecting outcome by zero.
+Summing the product of the remaining masses over all samples factors
+into $k$ identical sums of mass $1-p_i$. On each sample the failure
+indicator is at most the sum of the miss indicators. Multiply by
+the nonnegative sample mass, sum, and subtract from unit mass. The
+single bound follows by the same subtraction.
+\end{proof}
+
+\paragraph{Application to duplication and loss.}
+Under the pure gene duplication and loss model with correct roots and
+tags, every class agrees with the species tree
+\cite[Proposition 3]{pro}. Take one test per oriented split of a fixed
+rooting of the true binary species tree, including the root. Require
+each split to appear as the exact child species sets at some tagged
+speciation. Take further tests for observing a distinguishing set of
+true quartets, for example all species quartets.
+Theorem~\ref{thm:guides} places every required transition in the graph
+and Theorem~\ref{thm:margin} forces the true unrooted topology. The
+witnesses may occur in different families. Apply
+Theorem~\ref{thm:coverage} to their finite Boolean detection vectors,
+using joint coverage as a sufficient event. No independence across
+tests within one family is needed. If all $p_i$ are positive the bound
+tends to one. Alternatively a complete family without duplication or
+loss supplies every witness under this model. Probability $p$ of that
+event gives the single bound. These conclusions require correct tags
+and the stipulated model. The overlap heuristic can miss duplications
+followed by loss, and general model error need not satisfy the margin.
+
+\section{Verification and scope}
+The numbered statements use finite labelled trees, slot records,
+search expressions and finite observations. The proof map links them
+to Lean declarations. The geometric interpretation of quartet classes
+and the pure-model assertion use the cited ASTRAL-Pro results.
+The conversion from leaf order to offline LCA queries, the construction
+of the graph as a search expression, complexity estimates, software
+interfaces and statistical application are mathematical or
+implementation arguments outside the formal statements. Executable
+checks compare the passes to direct sets, enumerate agreeing quartet
+classes and search small trees exhaustively. The CPU interface accepts
+tags from the ASTER export~\cite{aster}. The analysis makes no
+throughput claim for the guide construction or for GPU scoring.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{astralx}
+A. Saha and M. S. Bayzid. ASTRAL-X: Scaling Coalescent-Based
+Species Tree Inference to 300,000 Taxa. September 20, 2026 version.
+\href{https://doi.org/10.64898/2026.07.31.742122}{doi:10.64898/2026.07.31.742122}.
+
+\bibitem{pro}
+C. Zhang, C. Scornavacca, E. K. Molloy and S. Mirarab.
+ASTRAL-Pro: Quartet-Based Species-Tree Inference despite Paralogy.
+\emph{Mol. Biol. Evol.} 37, 3292--3307, 2020.
+\href{https://doi.org/10.1093/molbev/msaa139}{doi:10.1093/molbev/msaa139}.
+
+\bibitem{pro2}
+C. Zhang and S. Mirarab.
+ASTRAL-Pro 2: ultrafast species tree reconstruction from multi-copy gene family trees.
+\emph{Bioinformatics} 38, 4949--4950, 2022.
+\href{https://doi.org/10.1093/bioinformatics/btac620}{doi:10.1093/bioinformatics/btac620}.
+
+\bibitem{tarjan}
+R. E. Tarjan. Applications of path compression on balanced trees.
+\emph{J. ACM} 26, 690--715, 1979.
+\href{https://doi.org/10.1145/322154.322161}{doi:10.1145/322154.322161}.
+
+\bibitem{cpu}
+A. Saha and collaborators.
+\href{https://github.com/aaniksahaa/ASTRAL-X/tree/bca7c23a26a60ca04cbc344a6396054828f1e458/src/astralx}{ASTRAL-X Java sources},
+revision \texttt{bca7c23a26a6}, classes \texttt{DPTable} and \texttt{Inference}.
+
+\bibitem{aster}
+ASTER developers.
+\href{https://github.com/chaoszhang/ASTER/tree/ddc3dc6b28b20cecfec18cede8c6247decc82b77/src}{ASTER sources},
+revision \texttt{ddc3dc6b28b2}, program \texttt{astral-pro.cpp}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,388 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{Alignment scores can vary independently of the inferred tree}
+\author{Formal Phylogenetics project}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Can agreement with a reference alignment predict the topology inferred
+from a candidate? For gapless references, the limiting total-column
+and pair-recovery scores fill a triangle. Every point is attainable
+with every prescribed binary output topology, even when a common family
+of references fixes all input strings and the reference topology.
+The construction works for parsimony and common-mechanism
+Jukes--Cantor likelihood. It separates the columns that change a tree
+score from those controlling agreement between alignments. For a
+specified reference tree, a separate certificate uses the support of
+its splits to bound the error of any tree near the reference parsimony
+score.
+\end{abstract}
+
+\section{Which disagreement needs explaining?}
+
+Warnow~\cite[\S9.16.3, p.~220]{warnow} asks why alignment criteria
+rank methods differently from tree error and how to predict tree
+accuracy. In the Indelible 10K comparison in
+Nguyen et al.~\cite[Table~2]{nguyen}, the mean SP-error was lower
+for MAFFT than for MUSCLE ($41.4\%$ versus $62.4\%$), as was mean
+$\Delta$FN tree error ($24.8\%$ versus $32.5\%$). Yet MUSCLE had
+the higher total-column score ($18.3\%$ versus $7.8\%$).
+Average associations and individual reversals have both been
+reported~\cite{ogden,simmons}.
+
+A misplaced residue can destroy a full column while leaving most pairs
+in it together. Conversely, accurately aligning long runs of constant
+characters can improve both agreement scores while a few variable
+characters determine the inferred splits. We isolate these effects
+in a mathematical model. Identifying the errors that caused the
+reported rankings requires evidence about the individual alignments.
+
+\section{A common reference for arbitrary output trees}
+
+Take $n\ge4$ labelled taxa and a gapless reference of length $D>0$.
+A placement sends the $D$ residues of each row, in strictly increasing
+order, to positions in a common width $W$. Every position receives
+a residue. A residue is identified by its row and its original index.
+A total column is recovered if all its residues share one position.
+Let $C$ be the fraction of recovered columns. With $H=\binom n2$,
+write $J$ for the number of reference pairs still together and $M$
+for the number of cross-row residue pairs together in the placement.
+Set $R=J/(DH)$ and $P=J/M$, with $P=0$ for $M=0$. When $M>0$,
+SP-error is $1-(R+P)/2$ under the convention in~\cite{nguyen}.
+
+For inference a gap is an unobserved state. Parsimony minimizes
+the number of edges with a change of state, independently per column.
+The likelihood model uses common edge parameters across columns,
+specified in Lemma~\ref{lem:likelihood}. Trees are binary and compared
+by unrooted splits. A unique optimum topology means a strict advantage
+over every valid tree with a different split set.
+
+\newpage
+\begin{theorem}\label{thm:triangle}
+Every placement satisfies
+\[
+ 0\le C\le R\le C+(1-C)\frac{n-2}{n},
+ \qquad 0\le P-R\le \frac{W-D}{D}.
+\]
+Fix any binary tree $T_0$ on these taxa. There is a family of gapless
+references $G_m$ with pairwise distinct rows and lengths tending to
+infinity with the following property. For each $\varepsilon>0$, all sufficiently
+large $m$ work simultaneously for every $(c,r)$ in the triangle
+and every binary tree $T_1$. For each such choice, a placement
+of the rows of $G_m$ satisfies
+\[
+ |C-c|<\varepsilon,\qquad |R-r|<\varepsilon,\qquad |P-r|<\varepsilon .
+\]
+The unique optimum topology of $G_m$ is $T_0$, and that of the
+placement is $T_1$, for both maximum parsimony and maximum likelihood.
+\end{theorem}
+
+\begin{proof}
+A recovered column contributes $H$ pairs. In any other reference column
+choose one occupied position and let $s$ be the number of rows there.
+The $s(n-s)\ge n-1$ pairs across that cut are lost, since
+$(s-1)(n-s-1)\ge0$. Thus at most $\binom{n-1}{2}$ pairs survive.
+Summing proves the triangle. Two rows occupying $D$ positions each
+in width $W$ overlap at between $2D-W$ and $D$ positions. Hence
+$(2D-W)H\le M\le DH$. For $M>0$, $P-R=P(1-M/(DH))$ and $P\le1$.
+If $M=0$ both scores vanish.
+
+\paragraph{Signals for a topology.}
+Insert a binary root on an edge. The list of descendant sets
+below the directed edges has length $L=2n-2$. All entries are
+distinct nonempty proper subsets, since sister subtrees have disjoint
+leaves and each descent strictly reduces the leaf set. The only
+complementary entries are the two root children. Indeed every entry
+lies inside one root child, so two complementary entries must cover
+the two children. Closing the list under complementation therefore
+gives $4n-6$ distinct sides. If two trees have different split sets,
+each misses a side in the other's directed list.
+
+Write $\chi_S$ for the character equal to $1$ on a side $S$ and
+$0$ outside it. It costs one on a tree displaying the split and at
+least two otherwise. A single change must separate the two state
+classes. Conversely a displayed split permits a single change.
+A constant character costs zero even with missing entries. Thus a
+list of $\chi_S$ over the directed sides of a tree strictly favors
+that topology. It includes the singleton sides, so it distinguishes
+all rows.
+
+\paragraph{Moving the signal.}
+Use the symbols $0,1,2$ of a four-state alphabet. After a constant
+prefix described below, the reference consists of $\chi_S$ for all
+directed sides of $T_0$, followed by $L$ copies of the row string
+$10$ repeated identically in all taxa. The reference depends on
+$T_0$ and $m$ alone. Table~\ref{tab:move} specifies the placement.
+In each block delay the rows on the indicated side by one position
+and use a gap at the unoccupied end of every row.
+Each block preserves the strings and occupies every column because
+both sides are nonempty. Concatenation preserves these properties.
+The signal part has length $3L$ in the reference and width $5L$
+in the placement. The only nonconstant characters are the full
+characters for the prescribed tree of each alignment.
+\begin{table}[ht]
+\centering
+\begin{tabular}{llll}
+\toprule
+Block & Row & Reference & Placement\\
+\midrule
+Side $S$ of $T_0$ & in $S$ & $1$ & $\cdot\,1$\\
+                  & outside $S$ & $0$ & $0\,\cdot$\\
+Side $S'$ of $T_1$ & in $S'$ & $1\,0$ & $\cdot\,1\,0$\\
+                   & outside $S'$ & $1\,0$ & $1\,0\,\cdot$\\
+\bottomrule
+\end{tabular}
+\caption{A block for $T_0$ hides a character in constant
+fragments. A block for $T_1$ reveals $\chi_{S'}$ in its middle
+column. A dot indicates a gap.}
+\label{tab:move}
+\end{table}
+
+\paragraph{Controlling the agreement scores.}
+Set $\kappa=(n-2)/n$ and $\beta=(r-c)/\kappa$. Then $\beta\ge0$
+and $c+\beta\le1$. Put
+\[
+ u=\lfloor cm\rfloor,\qquad v=\lfloor\beta m\rfloor,\qquad
+ w=m-u-v.
+\]
+Prefix each reference row by $m+n$ copies of $2$. Divide this run
+into consecutive blocks of lengths $u,v+1,w+n-1$ in every row.
+Use offsets zero in the first block, offset one in just the first
+row of the second block, and offsets $0,\ldots,n-1$ in the last.
+Align each block separately, filling unused entries with gaps.
+A block of length $a+\ell$ and maximum offset $\ell$ has width
+$a+2\ell$ and a central run of $a$ full constant columns. Its
+extreme rows cover all positions. The other $2\ell$ columns
+are constant on observed entries. A zero length block is empty.
+
+Pairs from a common reference column survive exactly for rows of
+equal offset. Thus the prefix contributes $u$ total columns and
+$H(u+\kappa(v+1))$ recovered pairs. The signal has fixed size.
+Consequently
+\[
+ D=m+n+3L,\qquad W=m+2n+5L,\qquad C\to c,\qquad R\to c+\kappa\beta=r .
+\]
+The width estimate gives $P\to r$. This prefix can be partitioned
+differently for every candidate on the same input strings.
+
+The prefix changes no parsimony score. In either alignment it
+supplies $m$ complete constant columns plus at most $2n$ other
+constant columns, possibly incomplete. Apply Lemma~\ref{lem:likelihood}
+with the signal part fixed. Each strict parsimony advantage gives
+a likelihood advantage for all sufficiently large $m$. There are
+only finitely many labelled binary trees and rooted representations
+for fixed $n$, so a common cutoff suffices at each point.
+
+To choose the cutoff independently of the point, cover the triangle
+by finitely many open balls of radius $\varepsilon/2$ in the maximum
+norm, centered in the triangle. Such a cover exists since the triangle
+is a bounded subset of the plane. Use the largest cutoff for their
+centers at tolerance $\varepsilon/2$. For any requested point use the
+placement for a center within $\varepsilon/2$ and the requested tree.
+The two errors add to less than $\varepsilon$ in every score.
+The reference is identical for every choice.
+\end{proof}
+
+\paragraph{A finite reversal.}
+Use four taxa, a root on the edge of the first leaf and $m=800$.
+On a common reference of length $822$, choose the correct topology
+with $(u,v,w)=(0,800,0)$ and a different topology with
+$(180,0,620)$. Direct residue counts give
+\[
+\begin{array}{lcccc}
+ & C & R & P & \text{SP-error}\\
+ \text{correct} & 0 & 409/822 & 818/1627 & 49.98\%\\
+ \text{different} & 30/137 & 63/274 & 378/1627 & 76.89\%
+\end{array}
+\]
+where correctness refers to parsimony recovery of $T_0$.
+Thus the placement with worse column recovery can have both better
+pair scores and lower tree error. Interchanging the padding choices
+reverses the rankings. Choosing the two extreme points $(1,1)$ and
+$(0,0)$ instead makes both scores favor the same placement. Theorem~\ref{thm:triangle} allows the target scores
+to be chosen even after the reference has been fixed at the desired
+precision.
+
+\section{Likelihood with a long constant prefix}
+
+Consider a uniform stationary root distribution and transition
+parameters $p_e\in[0,1/4]$. On edge $e$ a specified change has
+probability $p_e$, and retaining the same state has probability
+$1-3p_e$. The parameters are shared across independent columns.
+Use the infimum of negative log likelihood over positive-likelihood
+parameters as the optimized score. Continuous likelihood on the
+compact parameter box has a positive maximum, since taking
+$p_e=1/4$ gives every observed pattern positive probability.
+The root convention respects unrooted topology. The transitions
+are symmetric, and two consecutive matrices compose to another
+one with parameter $p+q-4pq$. Splitting an edge into two with
+parameters $p$ and $0$ realizes the original transition.
+
+\begin{lemma}\label{lem:likelihood}
+Fix a tree $T$, a list $G$ of possibly incomplete columns and
+a bound $h$ on the number of boundary columns. Add $m\ge1$
+copies of one complete constant character and at most $h$ boundary
+columns, each constant on its observed entries. Let $S=S_T(G)$
+be the parsimony score of $G$. Uniformly in the boundary columns,
+the optimized negative log likelihood satisfies
+\[
+  \ell_T=m\log 4+S\log m+O(1).
+\]
+\end{lemma}
+
+\begin{proof}
+Constant columns link parsimony and common-mechanism likelihood
+in arguments of Tuffley and Steel~\cite{tuffley} and
+Roch~\cite{roch}. Here write $E$ for the number of edges,
+$K=|G|+h$, and $Z=4^{-m}m^{-S}$. We bound the maximum likelihood
+between
+\[
+  Z\,4^{-K-(1+K)E-S}
+  \quad\text{and}\quad
+  Z\, S!\,4^{EK}.
+\]
+
+For the lower bound put $p=1/(4m)$ on every edge. Choose one
+minimizing extension of the observed states in each column.
+A column of cost $s$ has probability at least
+$4^{-1}(1-3p)^E p^s$, since each unchanged edge contributes
+$1-3p$ and each change contributes $p$. The boundary columns
+and the prefix have cost zero. Bernoulli's inequality gives
+$(1-3p)^m\ge1/4$, and $1-3p\ge1/4$. Multiplying gives the lower
+bound.
+
+For arbitrary parameters, let $a$ be four times the probability
+of the complete constant character and put $\delta=1-a$.
+More explicitly, let the vector at a subtree record the conditional
+probabilities of that character on its leaves given its root state.
+Its mass is the sum of these probabilities. At a leaf the mass
+is one. If the child vectors are $A,B$ with masses $a_L,a_R$,
+the parent mass is
+\[
+  \sum_i (P_p A)_i (P_q B)_i
+  \le (1-3p)a_La_R ,
+\]
+where $P_p,P_q$ are the transition matrices on the child edges.
+Indeed every entry of $P_p$ is at most $1-3p$ and $P_q$ preserves
+the sum. The symmetric bound with $q$ holds too. By induction
+the mass lies in $[0,1]$ and cannot exceed either child's mass.
+The root mass $a$ therefore satisfies $a\le1-3p_e$ on every edge,
+so $p_e\le\delta$.
+
+For a column of cost $s$, sum over extensions of the observed states.
+Every contributing assignment needs at least $s$ changes. Given the
+root state there are at most $4^E$ assignments, so the column
+probability is at most $4^E\delta^s$. The prefix contributes
+$4^{-m}(1-\delta)^m$. The inequality
+\[
+ (1-\delta)^m (m\delta)^S
+ \le e^{-m\delta}(m\delta)^S \le S!
+\]
+follows from the exponential series, including $S=0$. This proves
+the upper bound. Taking negative logarithms gives a bounded remainder
+and hence also the bound $O(1+\log\log m)$ for $m\ge3$.
+\end{proof}
+
+\section{A certificate for missed splits}
+
+For a candidate alignment $A$, let $d_j$ denote the number of
+distinct observed states in column $j$. Define
+\[
+ B(A)=\sum_j\max\{d_j-1,0\},\qquad E(A)=S_{T_0}(A)-B(A).
+\]
+Every tree has score at least $B(A)$. Removing the edges with
+state changes in an extension of a column leaves monochromatic
+components, at least one for every observed state.
+
+Represent each internal split by the side containing a fixed anchor.
+Let $w_s$ count the complete two-state columns encoding side $s$.
+The weights and excess $E(A)$ require only column counts and a
+parsimony calculation on $T_0$.
+
+\begin{theorem}\label{thm:certificate}
+For any binary tree $U$ and any set $F$ of nontrivial split sides
+containing the anchor and absent from $U$,
+\[
+ B(A)+\sum_{s\in F} w_s\le S_U(A).
+\]
+In particular suppose $S_U(A)\le S_{T_0}(A)+z$ for a nonnegative
+integer $z$, and take $F$ to be the internal splits of $T_0$ absent
+from $U$. Then
+\[
+ \sum_{s\in F} w_s\le E(A)+z .
+\]
+If $w_s\ge w$ on every internal split of $T_0$ then
+$w|F|\le E(A)+z$. Strict support $w_s>E(A)+z$ on every such split
+certifies that $U$ has the topology of $T_0$.
+\end{theorem}
+\begin{proof}
+A full two-state column encoding a missed split costs at least two
+steps, one more than its contribution to $B(A)$. It can be charged
+only once, since the anchor determines its state class and hence
+the side. All other columns cost at least their lower bounds.
+Summing proves the first inequality. The remaining bounds follow
+by subtraction. Different topologies must differ by an internal
+split because they share all singleton splits.
+\end{proof}
+
+A more precise count bound sorts the reference weights increasingly.
+The longest prefix with sum at most $E(A)+z$ bounds $|F|$, because
+no subset of that size can cost less than the prefix. The strict
+threshold cannot be replaced by equality. On four taxa take one
+column for a reference split and one for a different split. The
+corresponding trees tie at three steps, $B(A)=2$, and the reference
+weight and excess are both one.
+
+\paragraph{Scope.}
+The certificate applies to parsimony, including an exact optimum
+with $z=0$, and requires a specified reference topology. Ranking
+methods by the certificate requires independent empirical validation.
+
+\paragraph{Verification.}
+Lean verifies the placements, simultaneous construction, likelihood
+bounds and parsimony certificates. The numerical examples use
+exact finite checks.
+
+\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{1pt}
+\raggedright
+\bibitem{warnow}
+T.~Warnow. \emph{Computational Phylogenetics}.
+Cambridge University Press, 2018.
+\href{https://doi.org/10.1017/9781316882313.011}{Chapter 9}.
+\bibitem{nguyen}
+N.-p.~D. Nguyen, S.~Mirarab, K.~Kumar, and T.~Warnow.
+Ultra-large alignments using phylogeny-aware profiles.
+\emph{Genome Biology} 16:124, 2015.
+\href{https://doi.org/10.1186/s13059-015-0688-z}{DOI}.
+\bibitem{ogden}
+T.~H. Ogden and M.~S. Rosenberg.
+Multiple sequence alignment accuracy and phylogenetic inference.
+\emph{Systematic Biology} 55:314--328, 2006.
+\href{https://academic.oup.com/sysbio/article-abstract/55/2/314/1623777}{Article}.
+\bibitem{simmons}
+M.~P. Simmons, K.~F. M\"uller, and C.~T. Webb.
+The deterministic effects of alignment bias in phylogenetic inference.
+\emph{Cladistics} 27:402--416, 2011.
+\href{https://doi.org/10.1111/j.1096-0031.2010.00333.x}{DOI}.
+\bibitem{tuffley}
+C.~Tuffley and M.~Steel.
+Links between maximum likelihood and maximum parsimony under a
+simple model of site substitution.
+\emph{Bulletin of Mathematical Biology} 59:581--607, 1997.
+\href{https://doi.org/10.1016/S0092-8240(97)00001-3}{DOI}.
+\bibitem{roch} S.~Roch.
+A short proof that phylogenetic tree reconstruction by maximum
+likelihood is hard.
+\emph{IEEE/ACM Transactions on Computational Biology and Bioinformatics}
+3:92--94, 2006.
+\href{https://arxiv.org/abs/math/0504378v2}{Author version}.
+\end{thebibliography}
+\end{document}

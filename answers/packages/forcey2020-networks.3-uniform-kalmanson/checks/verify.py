@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent finite verification; Python standard library only."""
+"""Independent finite verification of forest and circuit identities."""
 from fractions import Fraction
 from itertools import combinations, product
 import json
@@ -142,5 +142,5 @@ def run():
 if __name__ == "__main__":
     result = run()
     text = json.dumps(result, indent=2, sort_keys=True) + "\n"
-    Path(__file__).with_name("results.json").write_text(text)
+    assert text == Path(__file__).with_name("results.json").read_text()
     print(text, end="")

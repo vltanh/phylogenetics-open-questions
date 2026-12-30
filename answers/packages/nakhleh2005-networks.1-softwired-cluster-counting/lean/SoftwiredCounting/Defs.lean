@@ -1,19 +1,12 @@
-import Mathlib
+module
 
-/-!
-# Concrete network and cluster definitions
+public import Mathlib
 
-The intermediate graph retains harmless indegree-one/outdegree-one vertices along
-each variable spine. Its arcs and its switched reachability are explicit. Removing
-these subdivisions yields the simple binary network in the manuscript and Python
-construction. No displayed-cluster identity is assumed in these definitions.
--/
+@[expose] public section
 
 namespace SoftwiredCounting
 
--- BEGIN SHARED DEFINITIONS
-
-/-- A loopless multigraph: edge occurrences, including parallel occurrences, are named. -/
+/-- A loopless multigraph has named edge occurrences, including parallel occurrences. -/
 structure EdgeData (n m : ℕ) where
   left : Fin m → Fin n
   right : Fin m → Fin n
@@ -62,7 +55,7 @@ def Reaches {n m : ℕ} (G : EdgeData n m) (a : Fin n → Bool) (q : Fin m → B
     (v : Vertex n m) (l : Label n m) : Prop :=
   Relation.ReflTransGen (Step G a q) v (leafVertex l)
 
-/-- Explicit candidate descendant relation; its equality with paths is proved. -/
+/-- Candidate descendant relation for each switching. -/
 def Desc {n m : ℕ} (G : EdgeData n m) (a : Fin n → Bool) (q : Fin m → Bool) :
     Vertex n m → Label n m → Prop
   | .root, _ => True
@@ -85,7 +78,7 @@ noncomputable def cluster {n m : ℕ} (G : EdgeData n m)
   classical
   exact Finset.univ.filter (Desc G a q v)
 
-/-- Proper clusters follow the original edge-induced convention: the full set is absent. -/
+/-- Proper clusters exclude the full set. -/
 def IsProperCluster {n m : ℕ} (G : EdgeData n m) (C : Finset (Label n m)) : Prop :=
   C ≠ Finset.univ ∧ ∃ a q v, C = cluster G a q v
 
@@ -133,32 +126,36 @@ noncomputable def encode {n m : ℕ} (G : EdgeData n m) (c : ClusterCode G) :
   classical
   exact Finset.univ.filter (Encoded G c)
 
--- END SHARED DEFINITIONS
+variable {n m : ℕ} (G : EdgeData n m)
 
-@[simp] theorem mem_cluster {n m : ℕ} (G : EdgeData n m) a q v l :
-    l ∈ cluster G a q v ↔ Desc G a q v l := by
-  classical
-  simp [cluster]
+/-- The union of the explicitly specified switching arcs is the original subdivided DAG. -/
+def Arc (u v : Vertex n m) : Prop := ∃ a q, Step G a q u v
 
-@[simp] theorem mem_encode {n m : ℕ} (G : EdgeData n m) c l :
-    l ∈ encode G c ↔ Encoded G c l := by
-  classical
-  simp [encode]
+section Contraction
 
-@[simp] theorem mem_properClusters {n m : ℕ} (G : EdgeData n m) C :
-    C ∈ properClusters G ↔ IsProperCluster G C := by
-  classical
-  simp [properClusters]
+variable {W L : Type*} [DecidableEq W]
 
-@[simp] theorem mem_cut {n m : ℕ} (G : EdgeData n m) a e :
-    e ∈ cut G a ↔ a (G.left e) ≠ a (G.right e) := by simp [cut]
+/-- Delete x, replacing every two-arc route through x by one arc. -/
+def contractedArc (R : W → W → Prop) (x : W)
+    (u v : {w : W // w ≠ x}) : Prop :=
+  R u.val v.val ∨ (R u.val x ∧ R x v.val)
 
-@[simp] theorem mem_incident {n m : ℕ} (G : EdgeData n m) i e :
-    e ∈ incident G i ↔ G.left e = i ∨ G.right e = i := by simp [incident]
+end Contraction
 
-theorem selected_incident {n m : ℕ} (G : EdgeData n m) q e :
-    e ∈ incident G (selected G q e) := by
-  unfold selected
-  cases h : q e <;> simp [h]
+def reticulate : Vertex n m → Bool
+  | .selector _ => true
+  | .join _ => true
+  | _ => false
+
+/-- All leaves share a sampling time and reticulation arcs have equal times. -/
+def clock : Vertex n m → ℕ
+  | .root => 0
+  | .top _ i => if i.val = n then n + m + 3 else i.val + 1
+  | .selector i => i.val + 1
+  | .track _ j => if j.val = m then n + m + 3 else n + j.val + 2
+  | .join e => n + e.val + 2
+  | .edge _ => n + m + 3
+
+def rank (v : Vertex n m) : ℕ := 2 * clock v + if reticulate v then 1 else 0
 
 end SoftwiredCounting

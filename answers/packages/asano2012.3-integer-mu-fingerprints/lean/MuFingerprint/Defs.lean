@@ -5,7 +5,7 @@ public import Mathlib
 @[expose] public section
 
 /-!
-Concrete topologically ordered simple DAGs and integer fingerprints.
+Topologically ordered simple DAGs and integer fingerprints.
 The graph is constructed by adding vertex n with an explicit finite set of
 out-neighbours in Fin n. Marks may occur at leaves or at internal vertices.
 Ordinary path-multiplicity vectors mark each leaf by its taxon and nothing else.
@@ -41,15 +41,18 @@ def Path [DecidableEq α] : {n : ℕ} → (N : Network α n) → Fin n → α �
 noncomputable instance pathFintype [DecidableEq α] {n : ℕ}
     (N : Network α n) (i : Fin n) (a : α) : Fintype (Path N i a) := by
   classical
-  induction N generalizing i with
+  induction N with
   | empty => exact Fin.elim0 i
   | @snoc n N mark children ih =>
       refine Fin.lastCases ?_ (fun j => ?_) i
-      · change Fintype ((if mark = some a then Unit else Empty) ⊕
-          (Σ c : {c // c ∈ children}, Path N c.1 a))
+      · rw [Path, Fin.lastCases_last]
         letI : (c : {c // c ∈ children}) → Fintype (Path N c.1 a) :=
           fun c => ih c.1
-        by_cases h : mark = some a <;> simp only [h, if_pos, if_neg] <;> infer_instance
+        by_cases h : mark = some a
+        · rw [ite_eq_left h]
+          infer_instance
+        · rw [ite_eq_right h]
+          infer_instance
       · simpa only [Path, Fin.lastCases_castSucc] using ih j
 
 /-- Actual numbers of marked paths, defined independently of the scalar DP. -/
@@ -76,7 +79,7 @@ def edgeCount : {n : ℕ} → Network α n → ℕ
   | _ + 1, .snoc N _ children => edgeCount N + children.card
 
 /-- One token per addition along a real graph edge. -/
-def additionTrace : {n : ℕ} → Network α n → List (ℕ × ℕ)
+noncomputable def additionTrace : {n : ℕ} → Network α n → List (ℕ × ℕ)
   | 0, .empty => []
   | n + 1, .snoc N _ children =>
       additionTrace N ++ children.toList.map (fun c => (n, c.val))
@@ -109,7 +112,7 @@ noncomputable def estimatedDistance [DecidableEq α] [Fintype α]
   distance ((vectors N).map (fun v => fingerprint v W))
     ((vectors N').map (fun v => fingerprint v W))
 
-/-- The actual output of the scalar graph recurrences: no path-count vector
+/-- The actual output of the scalar graph recurrences. No path-count vector
 occurs in this definition. -/
 def computedSketches {n Q t : ℕ} (N : Network α n)
     (W : Fin t → Sample α Q) : Multiset (Fin t → ℤ) :=

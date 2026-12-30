@@ -1,8 +1,22 @@
-import Mathlib
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Stirling
+public import Mathlib.Analysis.Normed.Group.Constructions
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.FunProp
+public import Mathlib.Tactic.DeriveFintype
 
 open scoped BigOperators
 
 set_option autoImplicit false
+
+@[expose] public section
 
 namespace PairwiseAmbiguity
 

@@ -1,13 +1,7 @@
-import NeighborConditioning.Core
+module
+public import NeighborConditioning.Core
 
-/-!
-An explicit complete unitary diagonalization of the inverse circular split
-matrix. The Fourier frequencies and their orthogonality are proved below;
-no spectral or singular-value formula is an input hypothesis.
-
-Source-reviewed draft, not compiled in this session.
--/
-noncomputable section
+@[expose] public noncomputable section
 open scoped BigOperators Matrix.Norms.L2Operator
 open Matrix
 
@@ -64,6 +58,7 @@ theorem secondCompound_mul {n : ℕ} (M N : Matrix (Fin n) (Fin n) ℂ) :
     secondCompound (M * N) p q = ∑ k : Fin n, ∑ l : Fin n, f k l := by
       simp only [secondCompound, Matrix.mul_apply, f, Finset.sum_mul,
         Finset.mul_sum, Finset.sum_sub_distrib]
+      exact congrArg₂ (· - ·) Finset.sum_comm Finset.sum_comm
     _ = ∑ r : Pair n, (f r.1.1 r.1.2 + f r.1.2 r.1.1) := sum_split_pairs f hf
     _ = (secondCompound M * secondCompound N) p q := by
       rw [Matrix.mul_apply]
@@ -101,14 +96,14 @@ theorem secondCompound_diagonal {n : ℕ} (d : Fin n → ℂ) :
       rintro ⟨h₁, h₂⟩
       rw [h₁, h₂] at hp
       exact (not_lt_of_ge hq.le) hp
-    simp only [secondCompound, Matrix.diagonal, h, if_false]
+    simp only [secondCompound, Matrix.diagonal_apply, h, ite_false]
     split_ifs <;> simp_all
 
 theorem secondCompound_one (n : ℕ) :
     secondCompound (1 : Matrix (Fin n) (Fin n) ℂ) = 1 := by
   simpa using secondCompound_diagonal (fun _ : Fin n => (1 : ℂ))
 
-/-- A primitive `2n`-th root of unity; odd powers are the signed-cycle frequencies. -/
+/-- A primitive `2n`-th root of unity. Its odd powers are the signed-cycle frequencies. -/
 def antiRoot (n : ℕ) : ℂ := Complex.exp (Real.pi * Complex.I / (n : ℂ))
 
 def frequency {n : ℕ} (k : Fin n) : ℂ := antiRoot n ^ (2 * k.val + 1)
@@ -122,7 +117,6 @@ theorem antiRoot_primitive {n : ℕ} (hn : 0 < n) :
   congr 1
   push_cast
   field_simp [hnC]
-  <;> ring
 
 theorem antiRoot_pow {n : ℕ} (hn : 0 < n) : antiRoot n ^ n = -1 := by
   have hnC : (n : ℂ) ≠ 0 := by exact_mod_cast hn.ne'
@@ -130,7 +124,6 @@ theorem antiRoot_pow {n : ℕ} (hn : 0 < n) : antiRoot n ^ n = -1 := by
   rw [← Complex.exp_natCast_mul]
   have h : (n : ℂ) * (Real.pi * Complex.I / (n : ℂ)) = Real.pi * Complex.I := by
     field_simp [hnC]
-    <;> ring
   rw [h, Complex.exp_pi_mul_I]
 
 theorem frequency_pow {n : ℕ} (hn : 0 < n) (k : Fin n) :
@@ -155,9 +148,8 @@ theorem frequency_norm {n : ℕ} (hn : 0 < n) (k : Fin n) : ‖frequency k‖ = 
 
 theorem frequency_star_mul {n : ℕ} (hn : 0 < n) (k : Fin n) :
     star (frequency k) * frequency k = 1 := by
-  change Complex.conj (frequency k) * frequency k = 1
-  rw [← Complex.normSq_eq_conj_mul_self, Complex.normSq_eq_norm_sq,
-    frequency_norm hn]
+  change (starRingEnd ℂ) (frequency k) * frequency k = 1
+  rw [Complex.conj_mul', frequency_norm hn]
   norm_num
 
 theorem frequency_mul_star {n : ℕ} (hn : 0 < n) (k : Fin n) :
@@ -171,7 +163,8 @@ theorem frequency_sum {n : ℕ} (hn : 0 < n) (k l : Fin n) :
   simp only [star_pow, ← mul_pow]
   by_cases hkl : k = l
   · subst l
-    simp [frequency_star_mul hn]
+    simp only [frequency_star_mul hn, one_pow]
+    simp
   · have hq : star (frequency k) * frequency l ≠ 1 := by
       intro h
       have hh := congrArg (fun z : ℂ => frequency k * z) h
@@ -181,8 +174,8 @@ theorem frequency_sum {n : ℕ} (hn : 0 < n) (k l : Fin n) :
     have hpow : (star (frequency k) * frequency l) ^ n = 1 := by
       rw [mul_pow, ← star_pow, frequency_pow hn, frequency_pow hn]
       simp
-    rw [if_neg hkl, Fin.sum_univ_eq_sum_range, geom_sum_eq hq]
-    simp [hpow]
+    rw [ite_eq_right hkl, Fin.sum_univ_eq_sum_range, geom_sum_eq hq]
+    rw [hpow, sub_self, zero_div]
 
 /-- Unnormalized antiperiodic discrete Fourier matrix. -/
 def fourier (n : ℕ) : Matrix (Fin n) (Fin n) ℂ :=
@@ -194,7 +187,7 @@ theorem fourier_gram {n : ℕ} (hn : 0 < n) :
   ext k l
   simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, fourier]
   rw [frequency_sum hn]
-  by_cases h : k = l <;> simp [h, Matrix.one_apply, Matrix.smul_apply, smul_eq_mul]
+  by_cases h : k = l <;> simp [h, Matrix.smul_apply, smul_eq_mul]
 
 theorem C_fourier {n : ℕ} (hn : 0 < n) :
     C n * fourier n = fourier n * Matrix.diagonal (fun k => 1 - frequency k) := by
@@ -206,21 +199,21 @@ theorem C_fourier {n : ℕ} (hn : 0 < n) :
   by_cases hi : i.val + 1 < n
   · simp_rw [C_row_nonwrap hn i _ hi, sub_mul, delta]
     simp only [Finset.sum_sub_distrib, ite_mul, one_mul, zero_mul,
-      Finset.sum_ite_eq, Finset.mem_univ, if_true]
-    simp only [next, dif_pos hi]
+      Finset.sum_ite_eq, Finset.mem_univ, ite_true]
+    simp only [next, dite_eq_left hi]
     rw [pow_succ]
     ring
   · have hilast : i.val + 1 = n := by have hh := i.2; omega
     simp_rw [C_row_wrap hn i _ hilast, add_mul, delta]
     simp only [Finset.sum_add_distrib, ite_mul, one_mul, zero_mul,
-      Finset.sum_ite_eq, Finset.mem_univ, if_true]
-    simp only [next, dif_neg hi, pow_zero]
+      Finset.sum_ite_eq, Finset.mem_univ, ite_true]
+    simp only [next, dite_eq_right hi, pow_zero]
     have hp : frequency k ^ i.val * frequency k = -1 := by
       rw [← pow_succ, hilast, frequency_pow hn]
     rw [mul_sub, mul_one, hp]
     ring
 
-/-- The Fourier basis on unordered pairs; the normalization is exactly `1/n`. -/
+/-- The Fourier basis on unordered pairs, normalized by `1/n`. -/
 def pairFourier (n : ℕ) : Matrix (Pair n) (Pair n) ℂ :=
   (n : ℂ)⁻¹ • secondCompound (fourier n)
 
@@ -235,7 +228,6 @@ theorem pairFourier_gram {n : ℕ} (hn : 0 < n) :
   convert one_smul ℂ (1 : Matrix (Pair n) (Pair n) ℂ) using 1
   congr 1
   field_simp [hnC]
-  <;> ring
 
 theorem pairFourier_cogram {n : ℕ} (hn : 0 < n) :
     pairFourier n * (pairFourier n)ᴴ = 1 :=
@@ -257,7 +249,7 @@ theorem B_pairFourier {n : ℕ} (hn : 0 < n) :
   simp only [Matrix.smul_apply, Matrix.mul_diagonal, eigenB, smul_eq_mul]
   ring
 
-/-- A complete, explicitly normalized unitary diagonalization. -/
+/-- Unitary diagonalization of the circular inverse. -/
 theorem B_diagonalization {n : ℕ} (hn : 0 < n) :
     B n = pairFourier n * Matrix.diagonal eigenB * (pairFourier n)ᴴ := by
   rw [← B_pairFourier hn, Matrix.mul_assoc, pairFourier_cogram hn, Matrix.mul_one]
@@ -277,9 +269,7 @@ theorem B_gram_diagonalization {n : ℕ} (hn : 0 < n) :
       rw [Matrix.diagonal_conjTranspose, Matrix.diagonal_mul_diagonal]
       congr 1
       funext p
-      change Complex.conj (eigenB p) * eigenB p = (‖eigenB p‖ ^ 2 : ℂ)
-      simp only [← Complex.normSq_eq_conj_mul_self, Complex.normSq_eq_norm_sq,
-        Complex.ofReal_pow]
+      exact Complex.conj_mul' (eigenB p)
 
 def theta (n : ℕ) : ℝ := Real.pi / (2 * (n : ℝ))
 
@@ -296,7 +286,6 @@ theorem n_mul_theta {n : ℕ} (hn : 0 < n) : (n : ℝ) * theta n = Real.pi / 2 :
   have hnR : (n : ℝ) ≠ 0 := by exact_mod_cast hn.ne'
   unfold theta
   field_simp [hnR]
-  <;> ring
 
 theorem angle_bounds {n : ℕ} (hn : 0 < n) (k : Fin n) :
     theta n ≤ angle k ∧ angle k ≤ Real.pi - theta n := by
@@ -324,7 +313,6 @@ theorem frequency_exp {n : ℕ} (k : Fin n) :
   push_cast
   have hnC : (n : ℂ) ≠ 0 := by exact_mod_cast (Nat.ne_zero_of_lt k.2)
   field_simp [hnC]
-  <;> ring
 
 theorem frequency_gap_norm {n : ℕ} (hn : 0 < n) (k : Fin n) :
     ‖1 - frequency k‖ = 2 * Real.sin (angle k) := by
@@ -386,7 +374,6 @@ theorem two_theta (n : ℕ) : 2 * theta n = Real.pi / (n : ℝ) := by
   have hnR : (n : ℝ) ≠ 0 := by exact_mod_cast hn
   unfold theta
   field_simp [hnR]
-  <;> ring
 
 theorem theta_le_half {n : ℕ} (hn : 0 < n) : theta n ≤ Real.pi / 2 := by
   have hnR : (1 : ℝ) ≤ n := by exact_mod_cast (Nat.succ_le_of_lt hn)
@@ -539,7 +526,8 @@ theorem odd_noncentral_mode_upper {m : ℕ} (hm : 0 < m) (k : Fin (2 * m + 1))
   convert sin_away_from_center (by positivity : 0 ≤ 2 * theta (2 * m + 1)) hδ
     (angle_mem_Ioo hn k).1.le (angle_mem_Ioo hn k).2.le haway using 1
   rw [two_theta]
-  push_cast <;> rfl
+  push_cast
+  rfl
 
 theorem singularB_upper_odd {m : ℕ} (hm : 0 < m) (p : Pair (2 * m + 1)) :
     singularB p ≤ 2 * Real.cos (Real.pi / (2 * m + 1 : ℝ)) := by
@@ -579,7 +567,8 @@ theorem singularB_upper_odd_attained {m : ℕ} (hm : 0 < m) :
   refine ⟨p, ?_⟩
   change 2 * Real.sin (angle i) * Real.sin (angle j) = _
   rw [hi, hj, Real.sin_pi_div_two, mul_one, Real.sin_pi_div_two_sub, two_theta]
-  push_cast <;> rfl
+  push_cast
+  rfl
 
 theorem singularB_maximum_odd {m : ℕ} (hm : 0 < m) :
     IsGreatest (Set.range (singularB (n := 2 * m + 1)))
@@ -670,7 +659,7 @@ theorem norm_B_exact_odd {m : ℕ} (hm : 0 < m) :
     exact singularB_upper_odd hm q
   · exact ⟨p, (eigenB_norm hn p).trans hp⟩
 
-/-- Euclidean condition number of the actual circular split matrix, using its proved inverse. -/
+/-- Euclidean condition number of the circular split matrix. -/
 def conditionNumber (n : ℕ) : ℝ := ‖A n‖ * ‖B n‖
 
 theorem conditionNumber_even {m : ℕ} (hm : 0 < m) :
@@ -683,7 +672,7 @@ theorem conditionNumber_even {m : ℕ} (hm : 0 < m) :
   rw [norm_A_exact hn, norm_B_exact_even hm]
   push_cast at hden ⊢
   field_simp [hden]
-  <;> ring
+  ring
 
 theorem conditionNumber_odd {m : ℕ} (hm : 0 < m) :
     conditionNumber (2 * m + 1) =
@@ -695,6 +684,6 @@ theorem conditionNumber_odd {m : ℕ} (hm : 0 < m) :
   rw [norm_A_exact hn, norm_B_exact_odd hm]
   push_cast at hden ⊢
   field_simp [hden]
-  <;> ring
+  ring
 
 end NeighborConditioning

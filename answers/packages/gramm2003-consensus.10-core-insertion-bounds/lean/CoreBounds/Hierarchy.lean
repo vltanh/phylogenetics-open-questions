@@ -39,7 +39,8 @@ open scoped BigOperators
     (hsub : ∀ Q ∈ supports, Q ⊆ U) :
     selectedOptimum supports cost U = minimum (fun t => ∑ Q ∈ supports, cost t Q) := by
   classical
-  congr 1
+  unfold selectedOptimum
+  apply congrArg minimum
   funext t
   apply Finset.sum_congr rfl
   intro Q hQ
@@ -53,7 +54,7 @@ open scoped BigOperators
     (K : Finset α) (a b x y : α)
     (ha : a ∈ K) (hb : b ∈ K) (hx : x ∉ K) (hy : y ∉ K)
     (heq : replacement K a x = replacement K b y) : a = b ∧ x = y := by
-  have hx' : x ∈ insert y (K.erase b) := by
+  have hx' : x ∈ replacement K b y := by
     rw [← heq]
     simp [replacement]
   have hxy : x = y := by
@@ -69,7 +70,7 @@ open scoped BigOperators
     have ha'' : a ∈ replacement K a x := by simpa only [heq] using ha'
     rcases Finset.mem_insert.mp ha'' with hax | ha''
     · exact hx (hax ▸ ha)
-    · exact Finset.not_mem_erase a K ha''
+    · exact Finset.notMem_erase a K ha''
   exact ⟨hab, rfl⟩
 
  theorem replacement_not_center {α : Type*} [DecidableEq α]

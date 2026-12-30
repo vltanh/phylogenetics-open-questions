@@ -1,67 +1,38 @@
-#!/usr/bin/env python3
-"""Check independent statement headers and the theorem-free definition boundary.
+"""Check independent definitions, statement identity, and proof hygiene."""
 
-This is a source check, not Lean elaboration or a Comparator/kernel check.
-"""
-import hashlib
-import json
 from pathlib import Path
+import json
 import re
+import subprocess
+import sys
 
-ROOT = Path(__file__).resolve().parents[1]
-TARGETS = {
-    "editCost_eq_literal": "T w c hT hw",
-    "round_ordered": "T w c",
-    "ordered_tournament": "c hc",
-    "ordered_transitive": "c hc",
-    "round_literal_le": "T w c hT hw",
-    "ordered_cost_twice": "T w c hT hw hc",
-    "all_budget_equivalence": "C hC T w hT hw budget",
-    "fitch_edit_iff_ranking": "T w hT hw k",
-    "cograph_edit_iff_ranking": "T w hT hw k",
-    "optimum_doubles": "C hC T w hT hw opt hopt",
-    "approximation_transfer": "T w c hT hw p q opt happrox",
-    "approximation_lift": "T w c hT hw hc p q opt happrox",
-    "marked_comb_explains": "n",
-    "comb_leaf_count": "n",
-}
-
-
-def uncomment(text):
-    text = re.sub(r"/-.*?-/", "", text, flags=re.S)
-    return re.sub(r"--[^\n]*", "", text)
-
-
-def declarations(text):
-    return {m.group(1): " ".join(m.group(0).split()) for m in
-            re.finditer(r"(?m)^theorem\s+(\w+)\b[\s\S]*?:= by", text)}
-
-
-def check():
-    main = (ROOT / "FitchEditing/Main.lean").read_text()
-    defs = (ROOT / "FitchEditing/Defs.lean").read_text()
-    challenge = (ROOT / "palomar/FitchEditing/Challenge.lean").read_text()
-    solution = (ROOT / "palomar/FitchEditing/Solution.lean").read_text()
-    config = json.loads((ROOT / "palomar/FitchEditing/comparator.json").read_text())
-    assert not re.search(r"\b(theorem|lemma|axiom|opaque|sorry|admit)\b", uncomment(defs))
-    for text in [main, solution]:
-        assert not re.search(r"\b(sorry|admit|axiom)\b", uncomment(text))
-    assert re.findall(r"(?m)^import (\S+)", challenge) == ["FitchEditing.Defs"]
-    assert re.findall(r"(?m)^import (\S+)", solution) == ["FitchEditing.Main"]
-    md, cd, sd = map(declarations, [main, challenge, solution])
-    assert set(cd) == set(sd) == set(TARGETS)
-    for name in TARGETS:
-        assert md[name] == cd[name] == sd[name], name
-    assert config["theorem_names"] == ["FitchEditingChallenge." + x for x in TARGETS]
-    assert len(re.findall(r"\bsorry\b", uncomment(challenge))) == len(TARGETS)
-    result = {"targets": len(TARGETS), "matching_headers": True,
-              "challenge_imports_theorem_free_definitions_only": True,
-              "proof_holes_outside_challenge": 0,
-              "definitions_sha256": hashlib.sha256(defs.encode()).hexdigest(),
-              "lean_compiled": False, "comparator_run": False}
-    print(json.dumps(result, indent=2))
-    return result
-
-
-if __name__ == "__main__":
-    check()
+root = Path(__file__).resolve().parents[1]
+challenge = (root / "palomar/FitchEditing/Challenge.lean").read_text()
+solution = (root / "palomar/FitchEditing/Solution.lean").read_text()
+subprocess.run([sys.executable, str(root / "scripts/sync_challenge_defs.py"), "--check"], check=True)
+imports = re.findall(r"^public import FitchEditing\.(\w+)$", challenge, re.M)
+assert imports and all(s.endswith("Defs") for s in imports), "Challenge imports project proofs"
+assert len(challenge.splitlines()) <= 1000, "Challenge exceeds Palomar line limit"
+assert len(challenge.encode()) <= 100 * 1024, "Challenge exceeds Palomar byte limit"
+config = json.loads((root / "palomar/FitchEditing/comparator.json").read_text())
+targets = json.loads((root / "scripts/targets.json").read_text())
+assert [f"FitchEditingChallenge.{r['name']}" for r in targets] == config["theorem_names"]
+for row in targets:
+    src = (root / "FitchEditing" / (row["module"] + ".lean")).read_text()
+    assert f"theorem {row['name']} " in src or f"theorem {row['name']}\n" in src
+    assert f"`{row['source']}`" in src
+for full_name in config["theorem_names"]:
+    name = full_name.rsplit(".", 1)[1]
+    def statement(text):
+        start = text.index("theorem " + name + " ")
+        end = text.index(":= by", start)
+        return text[start:end]
+    assert statement(challenge) == statement(solution), name
+for path in list((root / "FitchEditing").glob("*.lean")) + [root / "palomar/FitchEditing/Solution.lean"]:
+    text = path.read_text()
+    # Strip block and line comments before looking for forbidden declarations.
+    text = re.sub(r"/\-.*?\-/", "", text, flags=re.S)
+    text = re.sub(r"--[^\n]*", "", text)
+    assert not re.search(r"\b(sorry|admit|axiom|native_decide)\b", text), path
+    assert text.lstrip().startswith("module"), path
+print("PASS challenge definitions, statement identity and proof hygiene")

@@ -1,6 +1,9 @@
-import SharedClusters.Diamonds
-import SharedClusters.UniformLength
+module
 
+public import SharedClusters.Diamonds
+public import SharedClusters.UniformLength
+
+@[expose] public section
 namespace SharedClusters
 
 open Finset
@@ -30,8 +33,6 @@ theorem minimal_move_diamond : StrongDiamond (MinimalMove H) := by
       exact merge_partition Q.2 hA.1
     exact Or.inr ⟨⟨S, hvalid⟩, hQS, hRS⟩
 
-/-- Every legal merge has a positive-length refinement to exactly the same
-partition, using only inclusion-minimal legal merges. -/
 theorem legal_move_refines {P Q : PartitionState H} (h : LegalMove H P Q) :
     ∃ k, 0 < k ∧ Steps (MinimalMove H) P Q k := by
   classical
@@ -84,8 +85,6 @@ theorem minimal_run_length_unique (P : PartitionState H) {n m : ℕ}
   terminal_length_unique (MinimalMove H) partitionRank
     (fun h => minimal_move_decreases h) minimal_move_diamond P hn hm
 
-/-- Every complete inclusion-minimal contraction sequence is at least as long
-as every complete unrestricted legal contraction sequence. -/
 theorem minimal_run_is_longest (P : PartitionState H) {n m : ℕ}
     (hn : TerminalRun (LegalMove H) P n)
     (hm : TerminalRun (MinimalMove H) P m) : n ≤ m := by
@@ -95,6 +94,7 @@ theorem minimal_run_is_longest (P : PartitionState H) {n m : ℕ}
   intro Q hterminal R hQR
   exact hterminal R (minimal_move_legal hQR)
 
+omit [Fintype X] in
 theorem minimum_cardinality_is_minimal {P A : Finset (Finset X)}
     (hA : Legal H P A) (hmin : ∀ B, Legal H P B → A.card ≤ B.card) :
     Minimal H P A := by
@@ -124,6 +124,7 @@ theorem terminal_iff_small (P : PartitionState H) :
     have hle := card_le_card hA.1.1
     omega
 
+omit [Fintype X] in
 theorem singleton_soft (H : Finset (Finset X)) (x : X) : Soft H {x} := by
   intro C hC
   by_cases hx : x ∈ C
@@ -134,7 +135,6 @@ theorem singleton_soft (H : Finset (Finset X)) (x : X) : Soft H {x} := by
     have heq := mem_singleton.mp hy
     exact hx (heq ▸ hyC)
 
-/-- The actual initial current leaves are the singleton original taxa. -/
 theorem initial_partition (H : Finset (Finset X)) :
     BlockPartition H (univ.image (fun x : X => ({x} : Finset X))) := by
   classical

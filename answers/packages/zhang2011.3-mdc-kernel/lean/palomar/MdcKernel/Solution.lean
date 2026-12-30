@@ -1,9 +1,10 @@
-import Mathlib
+module
 
-/-! Standalone solution; imports no project proof module. -/
+public import Mathlib
 
-/-! Literal rooted binary trees, extra-lineage scores, and consensus factors.
-No complexity result is built into these definitions. -/
+@[expose] public section
+
+/-! Literal rooted binary trees, extra-lineage scores and consensus factors. -/
 namespace MdcKernelChallenge
 
 -- BEGIN SHARED DEFINITIONS
@@ -36,13 +37,13 @@ def lineages : Tree α → Finset α → ℕ
 /-- Extra lineages on a species-tree cluster. -/
 def extra (g : Tree α) (a : Finset α) : ℕ := lineages g a - 1
 
-/-- For complete inputs the singleton and root summands are zero. -/
+/-- For single-copy inputs on the same labels the singleton and root terms vanish. -/
 def dc (g s : Tree α) : ℕ := ∑ a ∈ clades s, extra g a
 
 def total {ι : Type*} [Fintype ι] (g : ι → Tree α) (s : Tree α) : ℕ :=
   ∑ i, dc (g i) s
 
-/-- The all-clade strict consensus; `i₀` supplies a finite carrier. -/
+/-- The all-clade strict consensus. The index `i₀` supplies a finite carrier. -/
 def common {ι : Type*} [Fintype ι] (g : ι → Tree α) (i₀ : ι) :
     Finset (Finset α) :=
   (clades (g i₀)).filter (fun a => ∀ i, a ∈ clades (g i))
@@ -58,7 +59,7 @@ def subst {β : Type*} (t : Tree β) (f : β → Tree α) : Tree α :=
   | .node l r => .node (subst l f) (subst r f)
 
 /-- A finite optimization problem over local resolutions. Scores below are
-literal extra-lineage scores; the candidate sets are explicitly supplied. -/
+literal extra-lineage scores. The candidate sets are explicitly supplied. -/
 def LocalMinimum {ι : Type*} [Fintype ι] (g : ι → Tree α)
     (candidates : Finset (Tree α)) (s : Tree α) : Prop :=
   s ∈ candidates ∧ ∀ t ∈ candidates, total g s ≤ total g t
@@ -141,7 +142,9 @@ variable {α : Type*} [DecidableEq α]
   | leaf x =>
       have hx : x ∈ a := by simpa [leaves] using h
       simp [lineages, hx]
-  | node l r => simp [lineages, h]
+  | node l r =>
+      change leaves l ∪ leaves r ⊆ a at h
+      simp [lineages, h]
 
  theorem lineages_zero_iff (t : Tree α) (a : Finset α) :
     lineages t a = 0 ↔ Disjoint (leaves t) a := by
@@ -154,7 +157,7 @@ variable {α : Type*} [DecidableEq α]
           intro hd
           exact Finset.disjoint_left.mp hd hx (h hx)
         simp [lineages, leaves, h, hn]
-      · simp [lineages, leaves, h, Nat.add_eq_zero, ihl, ihr, Finset.disjoint_union_left]
+      · simp [lineages, leaves, h, ihl, ihr]
 
  theorem lineages_pos {t : Tree α} {a : Finset α}
     (ha : a.Nonempty) (hs : a ⊆ leaves t) : 1 ≤ lineages t a := by
@@ -185,14 +188,14 @@ variable {α : Type*} [DecidableEq α]
               (((lineages_zero_iff r a).mp hr).symm)
           have hm := ihl hl
           simpa [leaves, clades, Finset.inter_union_distrib_left, hz] using
-            (Finset.mem_insert_of_mem (leaves l ∪ leaves r)
+            (Finset.mem_insert_of_mem
               (Finset.mem_union_left (clades r) hm))
         · have hz : a ∩ leaves l = ∅ := by
             exact Finset.disjoint_iff_inter_eq_empty.mp
               (((lineages_zero_iff l a).mp hl).symm)
           have hm := ihr hr
           simpa [leaves, clades, Finset.inter_union_distrib_left, hz] using
-            (Finset.mem_insert_of_mem (leaves l ∪ leaves r)
+            (Finset.mem_insert_of_mem
               (Finset.mem_union_right (clades l) hm))
 
  theorem missing_clade_cost {g : Tree α} {a : Finset α}
@@ -297,7 +300,7 @@ variable {α ι : Type*} [DecidableEq α] [Fintype ι]
   · exact Finset.mem_union_left _ hc
   · have hex : ∃ i, a ∉ clades (g i) := by
       by_contra h
-      push_neg at h
+      push Not at h
       exact hc ((mem_common g i₀ a).mpr h)
     obtain ⟨i, hi⟩ := hex
     exact Finset.mem_union_right _ (Finset.mem_biUnion.mpr
@@ -347,7 +350,7 @@ variable {α ι : Type*} [DecidableEq α] [Fintype ι]
   classical
   have hex : ∃ i, dc (g i) s = 0 := by
     by_contra h
-    push_neg at h
+    push Not at h
     have hb : Fintype.card ι ≤ total g s := by
       calc
         Fintype.card ι = ∑ _i : ι, 1 := by simp
@@ -401,7 +404,7 @@ variable {α ι : Type*} [DecidableEq α] [Fintype ι]
     (d : J → ℕ) (hd : ∀ j, 3 ≤ d j) (j : J) :
     d j ≤ (∑ a, (d a - 2)) + 2 := by
   have hsum : d j - 2 ≤ ∑ a, (d a - 2) :=
-    Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ j)
+    Finset.single_le_sum (f := fun i => d i - 2) (fun _ _ => Nat.zero_le _) (Finset.mem_univ j)
   have h := hd j
   omega
 
@@ -421,7 +424,7 @@ end MdcKernelChallenge
 
 namespace MdcKernelChallenge
 
-/-- Finite rooted multifurcating tree shapes. Arity is part of the constructor;
+/-- Finite rooted multifurcating tree shapes. Arity is part of the constructor.
 `Full` rules out empty or unary internal nodes. -/
 inductive Shape where
   | tip : Shape
@@ -499,7 +502,7 @@ def Full : Shape → Prop
   | fork d f ih =>
       have he : (if 3 ≤ d then 1 else 0) ≤ d - 2 := by
         split_ifs <;> omega
-      have hs := Finset.sum_le_sum (fun (i : Fin d) _ => ih i)
+      have hs := Finset.sum_le_sum (s := Finset.univ) (fun (i : Fin d) _ => ih i)
       simp only [factorCount, refinementDeficit]
       omega
 
@@ -624,7 +627,7 @@ application proves score preservation for the kernel's common caterpillar. -/
 
  theorem product_optimal_iff {J : Type*} [Fintype J] {β : J → Type*}
     (cost : ∀ j, β j → ℕ) (allowed : ∀ j, Set (β j))
-    (best t : ∀ j, β j) (hbest : ∀ j, best j ∈ allowed j)
+    (best t : ∀ j, β j) (_hbest : ∀ j, best j ∈ allowed j)
     (hmin : ∀ j, ∀ u ∈ allowed j, cost j (best j) ≤ cost j u)
     (ht : ∀ j, t j ∈ allowed j) :
     (∑ j, cost j (t j)) = (∑ j, cost j (best j)) ↔
@@ -633,7 +636,7 @@ application proves score preservation for the kernel's common caterpillar. -/
   · intro he j
     have hle : ∀ i, cost i (best i) ≤ cost i (t i) := fun i => hmin i (t i) (ht i)
     have hz : ∑ i, (cost i (t i) - cost i (best i)) = 0 := by
-      rw [Finset.sum_tsub_distrib (fun i _ => hle i), he, Nat.sub_self]
+      rw [Finset.sum_tsub_distrib Finset.univ (fun i _ => hle i), he, Nat.sub_self]
     have hij := Finset.single_le_sum (fun _ _ => Nat.zero_le _)
       (Finset.mem_univ j) (f := fun i => cost i (t i) - cost i (best i))
     have hj := hle j
@@ -694,7 +697,7 @@ def Bellman (u : Finset α) (w p : Finset α → ℕ) : Prop :=
 exact local MDC optimum, not merely the consistency of an abstract score table. -/
  theorem bellman_mdc_certificate (u : Finset α) (g : ι → Tree α)
     (p : Finset α → ℕ) (hp : Bellman u (weight g) p)
-    (s : Tree α) (hs : Valid s) (hleaves : leaves s = u)
+    (s : Tree α) (_hs : Valid s) (_hleaves : leaves s = u)
     (hattain : total g s = p u) :
     ∀ t, Valid t → leaves t = u → total g s ≤ total g t := by
   intro t ht htu
@@ -722,5 +725,375 @@ def triplet2 : Tree (Fin 3) := .node (.node (.leaf 1) (.leaf 2)) (.leaf 0)
  theorem triplet_dc_table :
     (dc triplet0 triplet0, dc triplet0 triplet1, dc triplet0 triplet2) =
       (0, 1, 1) := by decide
+
+end MdcKernelChallenge
+
+
+namespace MdcKernelChallenge
+
+variable {α : Type*} [DecidableEq α]
+
+/-- Restriction with unary vertices suppressed. Only nonempty restrictions are scored. -/
+def restrictTo (u : Finset α) : Tree α → Tree α
+  | .leaf x => .leaf x
+  | .node l r =>
+      if leaves l ∩ u = ∅ then restrictTo u r
+      else if leaves r ∩ u = ∅ then restrictTo u l
+      else .node (restrictTo u l) (restrictTo u r)
+
+ theorem restriction_spec (u : Finset α) (s : Tree α) (hs : Valid s)
+    (hn : leaves s ∩ u ≠ ∅) :
+    Valid (restrictTo u s) ∧ leaves (restrictTo u s) = leaves s ∩ u ∧
+    ∀ a ∈ clades s, a ∩ u ≠ ∅ → a ∩ u ∈ clades (restrictTo u s) := by
+  induction s with
+  | leaf x =>
+    have hx : x ∈ u := by
+      obtain ⟨z,hz⟩ := Finset.ne_empty_iff_nonempty.mp hn
+      simpa [Finset.mem_singleton.mp (Finset.mem_inter.mp hz).1] using (Finset.mem_inter.mp hz).2
+    simp [restrictTo, Valid, leaves, clades, hx]
+  | node l r il ir =>
+    obtain ⟨vl, vr, hd⟩ := hs
+    rw [leaves, Finset.union_inter_distrib_right] at hn ⊢
+    rw [restrictTo]
+    have vanish : ∀ t : Tree α, leaves t ∩ u = ∅ → ∀ a ∈ clades t, a ∩ u = ∅ := by
+      intro t h a ha
+      apply Finset.eq_empty_iff_forall_notMem.mpr
+      intro x hx
+      obtain ⟨hxa,hxu⟩ := Finset.mem_inter.mp hx
+      have he : x ∈ leaves t ∩ u := Finset.mem_inter.mpr ⟨clade_subset t ha hxa,hxu⟩
+      simp [h] at he
+    by_cases hl : leaves l ∩ u = ∅
+    · rw [ite_eq_left hl, hl, Finset.empty_union]
+      have hr : leaves r ∩ u ≠ ∅ := by simpa [hl] using hn
+      obtain ⟨v,h,sub⟩ := ir vr hr
+      refine ⟨v,h,?_⟩
+      intro a ha ne
+      simp only [clades, Finset.mem_insert, Finset.mem_union] at ha
+      rcases ha with rfl|ha|ha
+      · rw [Finset.union_inter_distrib_right,hl,Finset.empty_union,← h]
+        exact root_mem_clades _
+      · exact (ne (vanish l hl a ha)).elim
+      · exact sub a ha ne
+    rw [ite_eq_right hl]
+    obtain ⟨v,h,sub⟩ := il vl hl
+    by_cases hr : leaves r ∩ u = ∅
+    · rw [ite_eq_left hr, hr, Finset.union_empty]
+      refine ⟨v,h,?_⟩
+      intro a ha ne
+      simp only [clades, Finset.mem_insert, Finset.mem_union] at ha
+      rcases ha with rfl|ha|ha
+      · rw [Finset.union_inter_distrib_right,hr,Finset.union_empty,← h]
+        exact root_mem_clades _
+      · exact sub a ha ne
+      · exact (ne (vanish r hr a ha)).elim
+    rw [ite_eq_right hr]
+    obtain ⟨w,g,sub'⟩ := ir vr hr
+    have hd' : Disjoint (leaves (restrictTo u l)) (leaves (restrictTo u r)) := by
+      rw [h,g]
+      exact hd.mono Finset.inter_subset_left Finset.inter_subset_left
+    refine ⟨⟨v,w,hd'⟩,by rw [leaves,h,g],?_⟩
+    intro a ha ne
+    simp only [clades, Finset.mem_insert, Finset.mem_union] at ha ⊢
+    rcases ha with rfl|ha|ha
+    · exact Or.inl (by rw [Finset.union_inter_distrib_right,h,g])
+    · exact Or.inr (Or.inl (sub a ha ne))
+    · exact Or.inr (Or.inr (sub' a ha ne))
+
+ theorem clade_laminar (s : Tree α) (hs : Valid s) {a b : Finset α}
+    (ha : a ∈ clades s) (hb : b ∈ clades s) : a ⊆ b ∨ b ⊆ a ∨ Disjoint a b := by
+  induction s with
+  | leaf x =>
+    simp only [clades,Finset.mem_singleton] at ha hb
+    exact Or.inl (by rw [ha,hb])
+  | node l r il ir =>
+    obtain ⟨vl,vr,hd⟩ := hs
+    have sa := clade_subset (.node l r) ha
+    have sb := clade_subset (.node l r) hb
+    simp only [clades, Finset.mem_insert, Finset.mem_union] at ha hb
+    rcases ha with rfl|ha|ha
+    · exact Or.inr (Or.inl sb)
+    · rcases hb with rfl|hb|hb
+      · exact Or.inl sa
+      · exact il vl ha hb
+      · exact Or.inr (Or.inr (hd.mono (clade_subset l ha) (clade_subset r hb)))
+    · rcases hb with rfl|hb|hb
+      · exact Or.inl sa
+      · exact Or.inr (Or.inr (hd.symm.mono (clade_subset r ha) (clade_subset l hb)))
+      · exact ir vr ha hb
+
+def mixedBelow (g : Tree α) (a v : Finset α) : Finset (Finset α) :=
+  (clades g).filter fun b => b ⊂ v ∧ ¬ Disjoint a b ∧ ¬ b ⊆ a
+
+ theorem mixed_budget (g t : Tree α) (hg : Valid g) (ht : Valid t)
+    (he : leaves t = leaves g) (a : Finset α) (ha : a ∈ clades t) :
+    ∃ v ∈ clades g, a ⊆ v ∧ (mixedBelow g a v).card ≤ dc g t := by
+  let cand := (clades g).filter fun v => a ⊆ v
+  have hn : cand.Nonempty :=
+    ⟨leaves g, Finset.mem_filter.mpr ⟨root_mem_clades _, he ▸ clade_subset t ha⟩⟩
+  obtain ⟨v,hv,hl⟩ := Finset.exists_min_image cand Finset.card hn
+  obtain ⟨hv',hav⟩ := Finset.mem_filter.mp hv
+  refine ⟨v,hv',hav,?_⟩
+  have sub : mixedBelow g a v ⊆ clades g \ clades t := by
+    intro b hb
+    obtain ⟨hbg,hbv,nd,ns⟩ := Finset.mem_filter.mp hb
+    refine Finset.mem_sdiff.mpr ⟨hbg,?_⟩
+    intro hbt
+    rcases clade_laminar t ht ha hbt with h|h|h
+    · exact (Finset.card_lt_card hbv).not_ge (hl b (Finset.mem_filter.mpr ⟨hbg,h⟩))
+    · exact ns h
+    · exact nd h
+  have eq : (clades g).card = (clades t).card := by
+    have cg := clades_card g hg
+    have ct := clades_card t ht
+    rw [he] at ct
+    omega
+  have rev : (clades g \ clades t).card = (clades t \ clades g).card := by
+    rw [← Finset.card_sdiff_add_card_inter (clades g) (clades t),
+      ← Finset.card_sdiff_add_card_inter (clades t) (clades g),Finset.inter_comm] at eq
+    omega
+  exact (Finset.card_le_card sub).trans (rev ▸ missing_clades_le_dc g t he)
+
+ theorem anchor_frontier (g s : Tree α) (hg : Valid g) (hs : Valid s)
+    (hc : leaves g ⊆ leaves s) (a : Finset α) (ha : a ∈ clades s)
+    (hn : a ∩ leaves g ≠ ∅) :
+    ∃ v ∈ clades g, a ∩ leaves g ⊆ v ∧
+      (mixedBelow g (a ∩ leaves g) v).card ≤ dc g (restrictTo (leaves g) s) := by
+  have he := Finset.inter_eq_right.mpr hc
+  have ne : leaves s ∩ leaves g ≠ ∅ := by rw [he]; exact (leaves_nonempty g).ne_empty
+  obtain ⟨v,e,h⟩ := restriction_spec (leaves g) s hs ne
+  exact mixed_budget g _ hg v (e.trans he) _ (h a ha hn)
+
+ theorem anchor_average {ι : Type*} (f : ι → ℕ) (w : Finset ι)
+    (hn : w.Nonempty) (k : ℕ) (h : ∑ i ∈ w, f i ≤ k) :
+    ∃ i ∈ w, f i ≤ k / w.card := by
+  obtain ⟨i,hi,hle⟩ := Finset.exists_min_image w f hn
+  refine ⟨i,hi,(Nat.le_div_iff_mul_le (Finset.card_pos.mpr hn)).mpr ?_⟩
+  rw [mul_comm, ← smul_eq_mul, ← Finset.sum_const]
+  exact (Finset.sum_le_sum hle).trans h
+
+
+def inducedCost (g t : Tree α) : ℕ :=
+  if leaves t ∩ leaves g = ∅ then 0 else dc g (restrictTo (leaves g) t)
+
+ theorem induced_join (g l r : Tree α) (hs : Valid (.node l r)) :
+    inducedCost g (.node l r) = inducedCost g l + inducedCost g r +
+      if leaves l ∩ leaves g = ∅ ∨ leaves r ∩ leaves g = ∅ then 0
+      else extra g ((leaves l ∪ leaves r) ∩ leaves g) := by
+  obtain ⟨vl,vr,hd⟩ := hs
+  unfold inducedCost
+  rw [leaves,Finset.union_inter_distrib_right,restrictTo]
+  by_cases hl : leaves l ∩ leaves g = ∅
+  · simp [hl]
+  by_cases hr : leaves r ∩ leaves g = ∅
+  · simp [hr,hl]
+  have hn : leaves l ∩ leaves g ∪ leaves r ∩ leaves g ≠ ∅ := by
+    intro he
+    exact hl (Finset.union_eq_empty.mp he).1
+  obtain ⟨_,el,_⟩ := restriction_spec _ l vl hl
+  obtain ⟨_,er,_⟩ := restriction_spec _ r vr hr
+  have hdis : Disjoint (leaves (restrictTo (leaves g) l)) (leaves (restrictTo (leaves g) r)) := by
+    rw [el,er]
+    exact hd.mono Finset.inter_subset_left Finset.inter_subset_left
+  simp only [hn,hl,hr,or_self,ite_false]
+  rw [dc_species_node _ _ _ hdis,el,er]
+  omega
+
+end MdcKernelChallenge
+
+namespace MdcKernelChallenge
+
+variable {α : Type*} [DecidableEq α]
+
+/-- Cost on the terminal edges of the observed species tree. -/
+def terminalCost (g : Tree α) : ℕ :=
+  ∑ x ∈ leaves g, extra g {x}
+
+theorem singleton_clade (s : Tree α) (x : α) (hx : x ∈ leaves s) :
+    {x} ∈ clades s := by
+  induction s with
+  | leaf y =>
+    have e : x = y := by simpa [leaves] using hx
+    simp [clades, e]
+  | node l r il ir =>
+    rw [leaves] at hx
+    rw [clades]
+    apply Finset.mem_insert_of_mem
+    exact Finset.mem_union.mpr ((Finset.mem_union.mp hx).imp il ir)
+
+theorem representative_exists (g : Tree α) (u : Finset α) (hu : u.Nonempty)
+    (sub : u ⊆ leaves g) :
+    ∃ t : Tree α, Valid t ∧ leaves t = u ∧ ∀ a, lineages t a ≤ lineages g a := by
+  induction g generalizing u with
+  | leaf x =>
+    have e : u = {x} := by
+      obtain ⟨y, hy⟩ := hu
+      have h : y = x := Finset.mem_singleton.mp (sub hy)
+      exact Finset.Subset.antisymm sub (Finset.singleton_subset_iff.mpr (h ▸ hy))
+    exact ⟨.leaf x, trivial, e.symm, fun _ => le_rfl⟩
+  | node l r il ir =>
+    rw [leaves] at sub
+    by_cases hl : u ⊆ leaves l
+    · obtain ⟨t, vt, et, ht⟩ := il u hu hl
+      refine ⟨t, vt, et, fun a => ?_⟩
+      rw [lineages]
+      split
+      next ha => exact le_of_eq (lineages_of_subset t a (et ▸ sub.trans ha))
+      next => exact (ht a).trans (Nat.le_add_right _ _)
+    by_cases hr : Disjoint u (leaves l)
+    · have hs : u ⊆ leaves r := by
+        intro x hx
+        exact (Finset.mem_union.mp (sub hx)).resolve_left (Finset.disjoint_left.mp hr hx)
+      obtain ⟨t, vt, et, ht⟩ := ir u hu hs
+      refine ⟨t, vt, et, fun a => ?_⟩
+      rw [lineages]
+      split
+      next ha => exact le_of_eq (lineages_of_subset t a (et ▸ sub.trans ha))
+      next => exact (ht a).trans (Nat.le_add_left _ _)
+    have left : (u ∩ leaves l).Nonempty := by
+      obtain ⟨x, h, h'⟩ := Finset.not_disjoint_iff.mp hr
+      exact ⟨x, Finset.mem_inter.mpr ⟨h, h'⟩⟩
+    have right : (u \ leaves l).Nonempty := Finset.sdiff_nonempty.mpr hl
+    have rs : u \ leaves l ⊆ leaves r := by
+      intro x hx
+      obtain ⟨h, nh⟩ := Finset.mem_sdiff.mp hx
+      exact (Finset.mem_union.mp (sub h)).resolve_left nh
+    obtain ⟨a, va, ea, ha⟩ := il _ left Finset.inter_subset_right
+    obtain ⟨b, vb, eb, hb⟩ := ir _ right rs
+    have d : Disjoint (leaves a) (leaves b) := by
+      rw [ea, eb]
+      exact Finset.disjoint_left.mpr fun _ x y =>
+        (Finset.mem_sdiff.mp y).2 (Finset.mem_inter.mp x).2
+    have e : leaves a ∪ leaves b = u := by
+      rw [ea, eb]
+      ext x
+      simp only [Finset.mem_union, Finset.mem_inter, Finset.mem_sdiff]
+      tauto
+    refine ⟨.node a b, ⟨va, vb, d⟩, e, fun q => ?_⟩
+    rw [lineages, lineages, e]
+    by_cases h : leaves l ∪ leaves r ⊆ q
+    · rw [ite_eq_left h, ite_eq_left (sub.trans h)]
+    rw [ite_eq_right h]
+    split
+    next hq =>
+      have hq' : (q ∩ leaves (.node l r)).Nonempty := by
+        obtain ⟨x, hx⟩ := hu
+        exact ⟨x, Finset.mem_inter.mpr ⟨hq hx, sub hx⟩⟩
+      have hz : lineages (.node l r) q ≠ 0 := by
+        intro hz
+        obtain ⟨x, hx⟩ := hq'
+        exact Finset.disjoint_left.mp ((lineages_zero_iff _ _).mp hz)
+          (Finset.mem_inter.mp hx).2 (Finset.mem_inter.mp hx).1
+      rw [lineages, ite_eq_right h] at hz
+      omega
+    next => exact Nat.add_le_add (ha q) (hb q)
+
+theorem representative_cost (g t s : Tree α) (ht : Valid t)
+    (he : leaves t = leaves g) (hd : ∀ a, lineages t a ≤ lineages g a)
+    (hs : leaves s = leaves g) :
+    dc t s + terminalCost g ≤ dc g s := by
+  let d := fun a => extra g a - extra t a
+  have cover : (leaves g).image (fun x => ({x} : Finset α)) ⊆ clades s := by
+    intro a ha
+    obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp ha
+    exact singleton_clade s x (hs.symm ▸ hx)
+  have bound : terminalCost g ≤ ∑ a ∈ clades s, d a := by
+    refine le_trans ?_ (Finset.sum_le_sum_of_subset cover)
+    rw [Finset.sum_image]
+    · apply le_of_eq
+      unfold terminalCost
+      refine Finset.sum_congr rfl (fun x hx => ?_)
+      have hl := lineages_clade t ht (singleton_clade t x (he.symm ▸ hx))
+      simp [d, extra, hl]
+    · intro x _ y _ heq
+      simpa using heq
+  refine le_trans (Nat.add_le_add_left bound _) ?_
+  unfold dc
+  rw [← Finset.sum_add_distrib]
+  apply Finset.sum_le_sum
+  intro a _
+  have h : extra t a ≤ extra g a := Nat.sub_le_sub_right (hd a) 1
+  exact le_of_eq (Nat.add_sub_of_le h)
+
+theorem multicopy_frontier (g : Tree α) :
+    ∃ t : Tree α, Valid t ∧ leaves t = leaves g ∧
+      ∀ s, Valid s → leaves g ⊆ leaves s →
+        ∀ a ∈ clades s, a ∩ leaves g ≠ ∅ →
+        ∃ v ∈ clades t, a ∩ leaves g ⊆ v ∧
+          (mixedBelow t (a ∩ leaves g) v).card + terminalCost g ≤ inducedCost g s := by
+  obtain ⟨t, vt, et, ht⟩ := representative_exists g _ (leaves_nonempty g) (Finset.Subset.refl _)
+  refine ⟨t, vt, et, fun s vs hc a ha hn => ?_⟩
+  have eq : leaves s ∩ leaves g = leaves g := Finset.inter_eq_right.mpr hc
+  have hne := Finset.ne_empty_iff_nonempty.mpr (leaves_nonempty g)
+  have ne : leaves s ∩ leaves g ≠ ∅ := by rw [eq]; exact hne
+  have er := (restriction_spec _ s vs ne).2.1.trans eq
+  have hh := anchor_frontier t s vt vs (et.symm ▸ hc) a ha (et.symm ▸ hn)
+  rw [et] at hh
+  obtain ⟨v, hv, h, b⟩ := hh
+  rw [inducedCost, ite_eq_right ne]
+  exact ⟨v, hv, h, (Nat.add_le_add_right b _).trans (representative_cost g t _ vt et ht er)⟩
+
+theorem induced_leaf (g : Tree α) (x : α) :
+    inducedCost g (.leaf x) = if x ∈ leaves g then extra g {x} else 0 := by
+  by_cases hx : x ∈ leaves g
+  · simp [inducedCost, leaves, hx, restrictTo, dc, clades]
+  · simp [inducedCost, leaves, hx]
+
+/-- The representatives are fixed before the candidate species tree is chosen.
+The same low-cost anchor witnesses every projected clade of that candidate. -/
+theorem profile_frontiers {ι : Type*} [Fintype ι] (g : ι → Tree α)
+    (w : Finset ι) (hw : w.Nonempty) :
+    ∃ t : ι → Tree α, (∀ i, Valid (t i) ∧ leaves (t i) = leaves (g i)) ∧
+      ∀ (s : Tree α), Valid s → (∀ i, leaves (g i) ⊆ leaves s) →
+      ∀ k : ℕ, ∑ i, inducedCost (g i) s ≤ k →
+      (∑ i, terminalCost (g i)) ≤ k ∧
+      ∃ i ∈ w, ∀ a ∈ clades s, a ∩ leaves (g i) ≠ ∅ →
+        ∃ v ∈ clades (t i), a ∩ leaves (g i) ⊆ v ∧
+          (mixedBelow (t i) (a ∩ leaves (g i)) v).card ≤
+            (k - ∑ j, terminalCost (g j)) / w.card := by
+  choose t ht using fun i => multicopy_frontier (g i)
+  refine ⟨t, fun i => ⟨(ht i).1, (ht i).2.1⟩, fun s vs hc k hk => ?_⟩
+  have each (i : ι) : terminalCost (g i) ≤ inducedCost (g i) s := by
+    have ne : leaves s ∩ leaves (g i) ≠ ∅ := by
+      rw [Finset.inter_eq_right.mpr (hc i)]
+      exact Finset.ne_empty_iff_nonempty.mpr (leaves_nonempty _)
+    obtain ⟨_, _, _, h⟩ := (ht i).2.2 s vs (hc i) _ (root_mem_clades _) ne
+    exact (Nat.le_add_left _ _).trans h
+  let r := fun i => inducedCost (g i) s - terminalCost (g i)
+  have eq : (∑ i, r i) + (∑ i, terminalCost (g i)) = ∑ i, inducedCost (g i) s := by
+    rw [← Finset.sum_add_distrib]
+    exact Finset.sum_congr rfl fun i _ => Nat.sub_add_cancel (each i)
+  have sub : ∑ i ∈ w, r i ≤ ∑ i, r i :=
+    Finset.sum_le_sum_of_subset (Finset.subset_univ _)
+  obtain ⟨i, hi, hr⟩ := anchor_average r w hw
+    (k - ∑ j, terminalCost (g j)) (by omega)
+  refine ⟨by omega, i, hi, fun a ha hn => ?_⟩
+  obtain ⟨v, hv, hav, h⟩ := (ht i).2.2 s vs (hc i) a ha hn
+  exact ⟨v, hv, hav, le_trans (Nat.le_sub_of_add_le h) hr⟩
+
+theorem factor_power_sum {ι : Type*} (s : Finset ι) (q : ι → ℕ)
+    (hq : ∀ i ∈ s, 1 ≤ q i) (b : ℕ) (hb : 2 ≤ b) :
+    ∑ i ∈ s, b ^ q i ≤ b ^ ∑ i ∈ s, q i := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp
+  | @insert x s hx ih =>
+    rw [Finset.sum_insert hx, Finset.sum_insert hx, pow_add]
+    have h : ∀ i ∈ s, 1 ≤ q i := fun i hi => hq i (Finset.mem_insert_of_mem hi)
+    rcases s.eq_empty_or_nonempty with rfl | ⟨y, hy⟩
+    · simp
+    have pos : 1 ≤ ∑ i ∈ s, q i :=
+      (h y hy).trans (Finset.single_le_sum (fun _ _ => Nat.zero_le _) hy)
+    have lower (n : ℕ) (hn : 1 ≤ n) : 2 ≤ b ^ n := by
+      calc
+        2 ≤ b ^ 1 := by simpa using hb
+        _ ≤ b ^ n := Nat.pow_le_pow_right (by omega) hn
+    have hl := lower _ (hq x (Finset.mem_insert_self _ _))
+    have hr := lower _ pos
+    refine le_trans (Nat.add_le_add_left (ih h) _) ?_
+    have hl' : 1 ≤ b ^ q x - 1 := by omega
+    have hr' : 1 ≤ b ^ ∑ i ∈ s, q i - 1 := by omega
+    have p := Nat.mul_le_mul hl' hr'
+    rw [Nat.sub_mul, Nat.mul_sub, Nat.one_mul, Nat.mul_one] at p
+    omega
 
 end MdcKernelChallenge

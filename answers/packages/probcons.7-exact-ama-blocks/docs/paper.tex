@@ -1,0 +1,120 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\title{Exact blocks for gap-aware posterior multiple alignment}
+\author{Formal Phylogenetics project}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+ProbCons proposes decoding alignments by an expected quality measure that discourages excess matches. Alignment metric accuracy (AMA) and direct false-match loss give such decomposable measures. For a multiple alignment, we form an undirected graph of its positive posterior match increments and then a directed graph of row precedence between its components. The strongly connected components give the finest ordered blocks that keep every positive pair together. An exact optimum is the concatenation of independent block optima. Discarding weak positive increments can yield smaller blocks, with a certificate of the loss from pairwise matching bounds. Unrestricted exact maximum expected AMA is NP-hard even for one residue per row and a coherent posterior supported on alignments of at most two columns.
+\end{abstract}
+
+\section{Scope and prior work}
+Do et al.~\cite{ProbCons}, Discussion, p.~336, propose specifying a decomposable accuracy measure and decoding under the model, with overprediction of matches as an example. ProbCons's pairwise gain counts correctly predicted matches. Its multiple aligner uses transformed match probabilities in a progressive sum-of-pairs score with zero gap penalties.
+
+Schwartz, Myers and Pachter \cite{AMA}, \S3.2, Eq.~(18), give a gap-aware expected score, exactly optimized for a pair by dynamic programming. In Schwartz and Pachter \cite{Annealing}, \S2.1, Eq.~(1), the same objective sums over pairs of rows. Their sequence annealing uses greedy column merges. Bradley et al.~\cite{FSA}, Methods, use the same type of expected score and a greedy merge and refinement scheme. These provide implementations and reported benchmarks. The question here is exact maximization over the full set of feasible multiple alignments at fixed supplied posterior probabilities. The row-order constraints permit probabilities from separate pairwise models or from one coherent distribution on multiple alignments. Berkemer, H{\"o}ner zu Siederdissen and Stadler~\cite[\S6 and Lemma~11]{Composition} describe block projection and recombination of given alignments. The block construction below uses the input row orders and the signs of the supplied match increments.
+
+\section{Pair gains}
+There are $k$ rows of lengths $n_1,\ldots,n_k$. Residues are labelled by row and position. A multiple alignment is a list of nonempty columns, each with at most one residue per row. The residues encountered in a row are exactly that row's ordered list. For residues $u,v$ in distinct rows $i,j$, let $p_{uv}$ be the probability they are paired, $q_{u,j}$ the probability that $u$ is unpaired against row $j$, and $q_{v,i}$ the corresponding probability for $v$. For true marginals of pairwise alignments, $q_{u,j}=1-\sum_{v\in j}p_{uv}$. Gaps are specific to a pair of rows.
+
+Fix a gap factor $g\ge0$. The AMAP score counts $p_{uv}$ for each predicted pair and $g q_{u,j}$ for a residue in row $i$ predicted unpaired against row $j$. We sum over unordered pairs of rows. At $g=1/2$, twice this score counts the expected number of residues correctly paired or correctly unpaired in pair projections. If the total $\sum_{i<j}(n_i+n_j)$ is positive, dividing by it gives expected AMA from the sum of projected distances in \cite{AMA}, Eq.~(15). This normalization weights each pair proportionally to its combined row length when presented as an average of pairwise fractions. For equal-length rows those pair weights are equal. At $g=0$ the score counts expected correct pairs. Any global predictor faces both pair and gap terms at $g>0$.
+
+Let $B=g\sum_{i\ne j}\sum_{u\in i}q_{u,j}$ be the score with all residues unpaired. With $M(A)$ the set of unordered paired residues in columns of an alignment $A$, its score is
+\[
+ F_g(A)=B+\sum_{\{u,v\}\in M(A)} w_{uv},\qquad
+ w_{uv}=p_{uv}-g(q_{u,j}+q_{v,i}).
+\tag{1}\label{eq:gain}
+\]
+Each paired residue replaces exactly its unpaired contribution against the partner row. That proves \eqref{eq:gain} even when the pair distributions are estimated separately. A pair with positive score increment must earn more than the two expected gap rewards it displaces.
+
+For a direct penalty on spurious pairs, let $T(A)$ and $P(A)$ denote the expected number of correct and incorrect predicted pairs. Then $T(A)-\lambda P(A)$, $\lambda\ge0$, has the same pair-sum form with $B=0$ and
+\[
+ w_{uv}=(1+\lambda)p_{uv}-\lambda .
+\tag{2}\label{eq:fp}
+\]
+For $\lambda>0$, this is the expected $\gamma$-centroid objective up to scale and an alignment-independent constant, with $\gamma=1/\lambda$. The unpredicted true negatives are the total true negatives before prediction minus the false predicted pairs. Hamada et al.~\cite{Centroid}, Theorem~3 and Example~3, treat the pairwise decoder. The multiple algorithms below need only the pair increments and therefore apply to both \eqref{eq:gain} and \eqref{eq:fp}.
+
+\section{Ordered blocks from positive increments}
+The construction takes all residues as vertices, including vertices incident to no positive edge.
+\begin{enumerate}
+\item Join residues in different rows by an undirected edge exactly when $w_{uv}>0$. Compute the connected components.
+\item Make a directed graph on these components. For each consecutive pair $u,v$ in any input row, add an arrow from the component of $u$ to the component of $v$ when the components differ.
+\item Contract the strongly connected components of this directed graph and use a topological order of the resulting directed acyclic graph. A block contains all residues in one contracted component.
+\end{enumerate}
+
+\begin{theorem}[Exact block decomposition]\label{thm:blocks}
+The optimal pair-increment sum equals the sum of the optimal pair-increment sums on these blocks. Each block uses its row subsequences and the original within-block weights. Concatenating an optimal alignment from each block in the chosen order is globally optimal. These blocks are the finest partition admitting an order consistent with each row and keeping every positive pair in one block.
+\end{theorem}
+\begin{proof}
+For two consecutive residues in one row, their blocks are equal or their component edge becomes a directed edge from the earlier to the later block. Thus the block ranks are nondecreasing along every row, including rows with no positive edges. Each block occupies a contiguous interval when present in a row.
+
+Given any feasible alignment, project it to each block by keeping just that block's residues and deleting empty columns. Every projection respects its induced row order. The concatenation respects the original row order by the nondecreasing ranks and consumes exactly the input residues. A pair in one block retains its match status. A pair joining blocks loses its match status if it was matched, and has nonpositive weight because otherwise it would lie in one positive component. Thus the concatenation has at least the original increment sum. Conversely, independent block alignments always concatenate feasibly and their increment sums add. Optimizing each projection separately proves the optimum formula.
+
+Any partition into ordered blocks that keeps every positive pair together must keep each connected component together. Give each component its proposed block rank. Every directed row edge forces that rank to be weakly increasing along the edge. All ranks agree within each strongly connected component, so no such partition can refine one of the contracted blocks. Our construction attains exactly this finest partition.
+\end{proof}
+
+Use the full prefix lattice within each block. With $r$ represented rows and subsequence lengths $m_1,\ldots,m_r$, let $D(p)$ be the optimum that consumes prefix $p$. Initialize $D(0)=0$ and all other scores to $-\infty$. For a nonempty subset $H$ of rows with next residues $u_i$ available, update
+\[
+ D(p+\mathbf 1_H)\gets
+ \max\left(D(p+\mathbf 1_H),\ D(p)+\sum_{i<j\,\in H}w_{u_i u_j}\right).
+\tag{3}\label{eq:dp}
+\]
+Every nonempty next column corresponds to one such step, and scores add along the path. This yields the exact block optimum and a traceback. One can obtain all column gains at a prefix by removing a largest-index row of a subset and adding the sum of its incident weights to that subset. The subset gain table takes $O(r2^r)$ arithmetic operations per prefix and $O(2^r)$ scalar storage, apart from the prefix scores and traceback. With the positive edge list supplied, graph construction and decomposition take $O(N+E_+)$ graph work, where $N=\sum_i n_i$ and $E_+$ counts positive edges. This excludes the cost of obtaining the marginals and weighted-pair lookups. Alternatively, scan the full supplied table once to identify positive edges. For block $C$ write $r_C$ for its number of represented rows and $m_{Ci}$ for its row lengths. The total dynamic program uses
+\[
+ O\left(\sum_C r_C2^{r_C}\prod_{i\text{ present in }C}(m_{Ci}+1)\right)
+\]
+arithmetic operations. Process one block at a time for memory. Blocks use the original gap marginals and multipliers, including the all-unpaired term added once. Cross-block matches never enter the candidate solution. In the case of positive edges only between equal positions of $k$ length-$n$ rows with connected within-position components, there are $n$ independent blocks with at most one residue from each row.
+
+\section{A certificate after omitting weak positives}
+Choose any subset $E'$ of positive pairs to omit. Set their increments to zero and keep all other weights and the constant $B$. Let $F'$ denote the resulting score and $A'$ an exact optimizer of $F'$ computed from Theorem~\ref{thm:blocks}. Let $\Delta(A)$ be the sum of omitted increments matched by $A$, so $F(A)=F'(A)+\Delta(A)$.
+
+For each row pair $i,j$ let $U_{ij}$ be the maximum total omitted weight in a strictly increasing partial matching between those two rows. Use zero if none is chosen. This is a weighted increasing chain problem on the omitted pairs. It can also be solved by a two-row prefix recursion. Let $U=\sum_{i<j}U_{ij}$.
+
+\begin{theorem}[Certified loss]\label{thm:loss}
+If $F^*$ is the optimum for the original increments, then
+\[
+ 0\le F^*-F(A')\le U-\Delta(A').
+\]
+\end{theorem}
+\begin{proof}
+In every alignment the projected matched pairs of any two rows are a strictly increasing partial matching. Thus $\Delta(A)\le U$ for all $A$. For a maximizing $A^*$, we have
+\[
+ F(A^*)=F'(A^*)+\Delta(A^*)\le F'(A')+U
+       =F(A')+U-\Delta(A').
+\]
+The lower bound holds by feasibility of $A'$.
+\end{proof}
+
+Accordingly a sparse retained set may be chosen subject to a certified score loss, including zero loss when the upper bound is zero. This is a guarantee for the original posterior expected score. Accuracy relative to an external reference depends on model quality. For the direct loss \eqref{eq:fp}, an independent useful monotonicity holds. If $A_1,A_2$ are optimizers at $\lambda_1<\lambda_2$, add the two optimality inequalities to get $(\lambda_2-\lambda_1)(P(A_1)-P(A_2))\ge0$. Expected false predicted pairs are therefore nonincreasing with the chosen loss penalty, without a tie-breaking assumption.
+
+\section{Hardness with coherent posteriors}
+\begin{theorem}[NP-hard expected AMA]\label{thm:hard}
+The decision problem for maximizing expected AMA from supplied posterior marginals is NP-hard when every row has one residue, even at $g=1/2$ and when a coherent posterior is supplied as a uniform list of reference alignments with at most two columns apiece.
+\end{theorem}
+\begin{proof}
+Use Consensus Clustering as defined in \cite{Clusters}, \S1 and Theorem~2. Its inputs are a list of partitions of a common set and a bound on total Mirkin distance, counting distinct unordered pairs that disagree on co-membership. The theorem gives hardness when all input partitions have at most two blocks and the output partition has arbitrary size.
+
+Create one one-letter row per element. A multiple alignment on these rows is a partition of elements into columns together with a display order. Every partition is feasible with any column order. Convert each input partition into a reference alignment and place uniform mass on the resulting list, counting duplicates by multiplicity. The co-membership frequencies give rational pair marginals in polynomial time. Fix two rows whose posterior probability of being in one column is $p$. In a candidate common column their contribution to $F_{1/2}$ is $p$. In separate columns the contribution is $(1-p)/2$ from each row, giving $1-p$. Thus $F_{1/2}$ is the number of row pairs minus the mean Mirkin distance to the input partitions. Dividing by the number of row pairs gives expected AMA. The given distance threshold translates directly to a score threshold by subtracting the threshold divided by list length from the number of row pairs. Existence of a candidate alignment of at least that score is equivalent to the original instance. The constructed posteriors are genuine distributions on multiple alignments.
+\end{proof}
+
+The hardness result concerns supplied posterior marginals, including those induced by the listed reference alignments. Hardness for a fixed pair-HMM parameterization remains open under this reduction. The block algorithm optimizes the supplied posterior score. Empirical accuracy and block sizes depend on the model and the inputs.
+
+\paragraph{Credit.} Chuong B. Do, Mahathi S. P. Mahabhashyam, Michael
+Brudno and Serafim Batzoglou posed the question.
+
+\begin{thebibliography}{9}
+\bibitem{ProbCons} C. B. Do, M. S. P. Mahabhashyam, M. Brudno and S. Batzoglou. ProbCons: Probabilistic consistency-based multiple sequence alignment. \emph{Genome Res.} 15 (2005), 330--340. \href{https://doi.org/10.1101/gr.2821705}{doi:10.1101/gr.2821705}.
+\bibitem{AMA} A. S. Schwartz, E. W. Myers and L. Pachter. Alignment metric accuracy. \href{https://arxiv.org/abs/q-bio/0510052}{arXiv:q-bio/0510052}, 2005.
+\bibitem{Annealing} A. S. Schwartz and L. Pachter. Multiple alignment by sequence annealing. \emph{Bioinformatics} 23 (2007), e24--e29. \href{https://doi.org/10.1093/bioinformatics/btl311}{doi:10.1093/bioinformatics/btl311}.
+\bibitem{FSA} R. K. Bradley et al. Fast statistical alignment. \emph{PLoS Comput. Biol.} 5 (2009), e1000392. \href{https://doi.org/10.1371/journal.pcbi.1000392}{doi:10.1371/journal.pcbi.1000392}.
+\bibitem{Centroid} M. Hamada, H. Kiryu, W. Iwasaki and K. Asai. Generalized centroid estimators in bioinformatics. \emph{PLoS One} 6 (2011), e16450. \href{https://doi.org/10.1371/journal.pone.0016450}{doi:10.1371/journal.pone.0016450}.
+\bibitem{Composition} S. J. Berkemer, C. H{\"o}ner zu Siederdissen and
+P. F. Stadler. Compositional properties of alignments.
+\emph{Math. Comput. Sci.} 15 (2021), 609--630.
+\href{https://doi.org/10.1007/s11786-020-00496-8}{doi:10.1007/s11786-020-00496-8}.
+\bibitem{Clusters} M. Dörnfelder, J. Guo, C. Komusiewicz and M. Weller. On the parameterized complexity of consensus clustering. \emph{Theor. Comput. Sci.} 542 (2014), 71--82. \href{https://doi.org/10.1016/j.tcs.2014.05.002}{doi:10.1016/j.tcs.2014.05.002}.
+\end{thebibliography}
+\end{document}

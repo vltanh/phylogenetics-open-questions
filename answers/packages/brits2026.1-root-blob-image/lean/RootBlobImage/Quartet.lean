@@ -1,10 +1,14 @@
-import RootBlobImage.Lift
+module
 
+public import RootBlobImage.Lift
+
+@[expose] public section
 namespace RootBlobImage
 
 theorem eval_blend (w : ℝ) (a b : Channel) (s : State) :
     eval (blend w a b) s = w * eval a s + (1-w) * eval b s := by
-  cases s <;> dsimp [eval,blend] <;> ring
+  cases s <;> dsimp [eval,blend]
+  ring
 
 theorem quartet_blend (a b c d e f : Channel) (w : ℝ) (i j k l : State) :
     quartet a b c d (blend w e f) i j k l =

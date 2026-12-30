@@ -55,7 +55,7 @@ variable {S R : Type*} [Fintype S] [DecidableEq S] [Nonempty S]
       · by_cases hb : owner b = s
         · have hh : owner a = owner b := h.trans hb.symm
           simp [fiberIndicator, resetIdentity, hb, hh, hab, Ne.symm hab]
-        · simp [fiberIndicator, hb]
+        · simp [fiberIndicator, hb, hab]
     unfold fiberSum
     rw [heq]
     simp
@@ -64,7 +64,7 @@ variable {S R : Type*} [Fintype S] [DecidableEq S] [Nonempty S]
     intro b hb
     by_cases hb' : owner b = s
     · have hh : owner a ≠ owner b := fun he => h (he.trans hb')
-      simp [fiberIndicator, resetIdentity, hb', hh]
+      simp [fiberIndicator, resetIdentity, hb', h]
     · simp [fiberIndicator, hb']
 
  theorem kernel_entry_le_one (owner : R → S) (P : Matrix R R ℝ)
@@ -163,7 +163,11 @@ variable {S R : Type*} [Fintype S] [DecidableEq S] [Nonempty S]
     exact div_nonneg (Finset.sum_nonneg (fun j hj => anchor_nonnegative owner P hP (z j) a b)) hc.le
   · intro a b
     by_cases hab : owner a = owner b
-    · simp [resetIdentity, hab, hab.symm, eq_comm]
+    · simp only [resetIdentity, ite_eq_left hab, ite_eq_left hab.symm]
+      by_cases h : a = b
+      · subst b
+        rfl
+      · simp [h, Ne.symm h]
     · have hba : owner b ≠ owner a := Ne.symm hab
       simp only [resetIdentity, if_neg hab, if_neg hba]
       congr 1
@@ -173,13 +177,15 @@ variable {S R : Type*} [Fintype S] [DecidableEq S] [Nonempty S]
   · intro a b hab
     simp [resetIdentity, hab]
   · intro a y
-    rw [fiber_reset]
+    change fiberSum owner y (resetIdentity owner Q a) ≤ 1
+    rw [fiber_reset owner Q a y]
     split_ifs
     · exact le_rfl
     · have hfun : (fun b => (∑ j : J, anchorProduct owner P (z j) a b) / Fintype.card J) =
           (fun b => (Fintype.card J : ℝ)⁻¹ * ∑ j : J, anchorProduct owner P (z j) a b) := by
         funext b
         rw [div_eq_mul_inv, mul_comm]
+      change fiberSum owner y (fun b => (∑ j : J, anchorProduct owner P (z j) a b) / Fintype.card J) ≤ 1
       rw [hfun, fiber_const_mul, fiber_sum_linear]
       calc
         (Fintype.card J : ℝ)⁻¹ * ∑ j : J, fiberSum owner y (anchorProduct owner P (z j) a) ≤

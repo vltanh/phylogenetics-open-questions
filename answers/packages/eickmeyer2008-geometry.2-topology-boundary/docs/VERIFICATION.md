@@ -1,6 +1,6 @@
 # Evidence and formal coverage
 
-The original article was checked for its Euclidean coordinates, unrestricted symmetric input, optimization target and small-tree projection experiment. The literature search covered NJ cone descriptions, stability margins, agglomeration counts and confidence radii. Eickmeyer et al. described the cone geometry and the five-taxon minimax radius. Davidson and Martín del Campo studied agglomeration orders. Lai's 2026 university abstract and contents identify an infinity-norm radius for an ordered topology cone. Searches of the repository tree and all-state PR titles located neighboring PRs 139 and 375, which address distinct catalogue questions. The search found no polynomial disjoint-batch comparison certificate or final-quartet exactness test for this problem.
+The radius refers to the union of merge orders realizing the same topology. A fixed merge order can have a zero margin at a tie even when the topology margin is positive. The rational tests compare prefix projections to exhaustive search on small instances.
 
 | Check | Result |
 |---|---|
@@ -11,13 +11,13 @@ The original article was checked for its Euclidean coordinates, unrestricted sym
 | Nonadditive inputs | Each of four rational perturbations still satisfies the final-quartet exactness test. |
 | Rounded DP | The bin and exhaustive-subset brackets agree within the advertised factor. In a twelve-label mixed-cluster example the exact squared block radius is 1440000/133. At tolerance 7/10 the interval is [900000/91, 1440000/133]. |
 
-The paper builds with LaTeX. The Palomar metadata, registry schema, source inspection and shared Challenge definitions passed static checks.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 
-| Paper | Draft Lean coverage |
+| Paper | Lean coverage |
 |---|---|
 | Theorem 1 | NJ score under a pendant shift, strict split inequality, first-bad extraction and preservation of admissibility for lists of pulled-back constraints, frontier arithmetic. |
 | Lemma 2 | Averaging modulo pendant shifts, squared norm addition for disjoint coordinate supports. |
 | Theorem 3 | Orthogonal squared-norm formula, range, bin rounding and the rational squared-radius ratio bound. |
 | Corollary 4 | Open-ball lower bound and matching final witness comparison. |
 
-The topology realization and closure argument, construction of free-pair supports, dynamic program and final-wall crossing appear in the manuscript. The exact Python code implements their finite constructions. Lean proof bodies are uncompiled. A kernel-checked formalization of the whole paper and external submission remain pending.
+The topology realization and closure argument, construction of free-pair supports, dynamic program and final-wall crossing appear in the manuscript. The exact Python code implements their finite constructions.

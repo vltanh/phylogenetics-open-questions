@@ -6,7 +6,7 @@ public import PairwiseBlob.Graph
 
 namespace PairwiseBlob
 
-/-- Theorem 3.1: the six matching identities, without probabilistic hypotheses. -/
+/-- The six matching identities, without probabilistic hypotheses. -/
 theorem balanced_collision (k f g q u t a b c d : ℝ)
     (hq : q ≠ 0) (hu : u ≠ 0) (ht : t ≠ 0)
     (hfg : u^2*k = f*g) (hshape : 2*q^2*u^2 = 1+q^2) :
@@ -27,7 +27,7 @@ theorem balanced_collision (k f g q u t a b c d : ℝ)
       fin_cases i <;> simp [cycleKernel] <;> field_simp [hq,hu,ht] <;> ring
     _ = triangleReduced k f g a b c d := by simp [hk,hs,triangleReduced]
 
-/-- Theorem 3.2: explicit positive shape parameters. -/
+/-- Explicit positive shape parameters. -/
 theorem shape_parameters (k F : ℝ) (hk : 0 < k) (hF : k < F) :
     0 < shapeU k F ∧ 0 < shapeQ k F ∧ shapeQ k F < 1 ∧
     (shapeU k F)^2*k = F ∧
@@ -49,12 +49,11 @@ theorem shape_parameters (k F : ℝ) (hk : 0 < k) (hF : k < F) :
     field_simp [ne_of_gt hk,ne_of_gt hden]
   · rw [hu2,hq2]
     field_simp [ne_of_gt hk,ne_of_gt hden]
-    <;> ring
+    ring
   · rw [mul_pow,hu2,hq2]
     field_simp [ne_of_gt hk,ne_of_gt hden]
-    <;> ring
 
-/-- Theorem 3.3: polynomial inequalities ensure all four new pendants are interior. -/
+/-- Polynomial inequalities ensure all four new pendants are interior. -/
 theorem pendant_bounds (k F f g q u a b c d : ℝ)
     (hk : 0 < k) (hF : k < F) (hf : 0 < f) (hg : 0 < g)
     (hq : 0 < q) (hu : 0 < u)
@@ -89,7 +88,7 @@ theorem pendant_bounds (k F f g q u a b c d : ℝ)
   · exact (div_lt_one hqu).2 ((sq_lt_sq₀ (mul_pos hc hg).le hqu.le).1 hcSq)
   · exact (div_lt_one hqu).2 ((sq_lt_sq₀ (by positivity) hqu.le).1 hdSq)
 
-/-- Theorem 3.4: the new fourth-order coefficient differs by a strict amount. -/
+/-- The new fourth-order coefficient differs by a strict amount. -/
 theorem fourth_order_gap (k f g q u t a b c d : ℝ)
     (hq : q ≠ 0) (hu : u ≠ 0) (ht : t ≠ 0)
     (hfg : u^2*k = f*g) (hshape : 2*q^2*u^2 = 1+q^2) :
@@ -103,12 +102,12 @@ theorem fourth_order_gap (k f g q u t a b c d : ℝ)
       (d/(q*t*u)) = a*b*c*d*(f*g/(q^2*u^2)) := by
     unfold cycleFourth
     field_simp [hq,hu,ht]
-    <;> ring
+    ring
   rw [heval,hquot]
   unfold triangleFourth
   ring
 
-/-- Theorem 4.1(a): the cycle's crossing product is strictly below both alternatives. -/
+/-- The cycle's crossing product is strictly below both alternatives. -/
 theorem cycle_product_gaps (x y z w γ a b c d : ℝ) :
     products (cycleKernel x y z w γ a b c d) 0 -
       products (cycleKernel x y z w γ a b c d) 2 =
@@ -118,7 +117,7 @@ theorem cycle_product_gaps (x y z w γ a b c d : ℝ) :
         a*b*c*d*γ*y*z*(1-x^2) := by
   constructor <;> simp [products, cycleKernel] <;> ring
 
-/-- Theorem 4.1(b): the positive four-cycle has a unique smallest quartet product. -/
+/-- The positive four-cycle has a unique smallest quartet product. -/
 theorem positive_cycle_unique_minimum (x y z w γ a b c d : ℝ)
     (hx : 0 < x ∧ x < 1) (hy : 0 < y ∧ y < 1)
     (hz : 0 < z) (hw : 0 < w) (hγ : 0 < γ ∧ γ < 1)
@@ -142,7 +141,7 @@ theorem positive_cycle_unique_minimum (x y z w γ a b c d : ℝ)
     linarith
   · exact (hj rfl).elim
 
-/-- Theorem 4.2: the nonanomalous triangle has tied minimum products. -/
+/-- The nonanomalous triangle has tied minimum products. -/
 theorem triangle_no_unique_minimum (k f g a b c d : ℝ)
     (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d)
     (h : f*g ≤ k) :
@@ -166,7 +165,7 @@ theorem triangle_no_unique_minimum (k f g a b c d : ℝ)
   · have hh : products (triangleReduced k f g a b c d) 2 < products (triangleReduced k f g a b c d) 0 := by simpa using hi 0 (by decide)
     exact not_lt_of_ge h02 hh
 
-/-- Theorem 4.3(a): unique-minimum detection is invariant under any relabelling. -/
+/-- Unique-minimum detection is invariant under any relabelling. -/
 theorem unique_minimum_permutation (v : Fin 3 → ℝ) (σ : Equiv.Perm (Fin 3)) :
     hasUniqueMinimum (v ∘ σ) ↔ hasUniqueMinimum v := by
   constructor
@@ -187,7 +186,7 @@ theorem unique_minimum_permutation (v : Fin 3 → ℝ) (σ : Equiv.Perm (Fin 3))
       simpa using congrArg σ.symm heq
     simpa using hi (σ j) hne
 
-/-- Theorem 4.3(b): no positive cycle, in any leaf order, can equal a nonanomalous
+/-- No positive cycle, in any leaf order, can equal a nonanomalous
 triangle's quartet-product array. -/
 theorem no_cycle_match_nonanomalous (k f g a b c d x y z w γ A B C D : ℝ)
     (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d) (h : f*g ≤ k)
@@ -225,7 +224,7 @@ private theorem small_four (A B C D : ℝ)
     linarith
   exact ⟨e,he,he1,bound A hA hsA,bound B hB hsB,bound C hC hsC,bound D hD hsD⟩
 
-/-- Theorem 4.4: every anomalous positive core admits an open pendant range
+/-- Every anomalous positive core admits an open pendant range
 satisfying the collision construction. -/
 theorem attenuate_pendants (k f g : ℝ) (hk : 0 < k) (hf : 0 < f) (hg : 0 < g)
     (hF : k < f*g) :
@@ -240,22 +239,26 @@ theorem attenuate_pendants (k f g : ℝ) (hk : 0 < k) (hf : 0 < f) (hg : 0 < g)
     ⟨e,he,he1,hA,hB,hC,hD⟩
   refine ⟨e,he,he1,?_,?_,?_,?_⟩
   · apply (div_lt_one hk).mp
-    convert hA using 1 <;> ring
+    convert hA using 1
+    ring
   · apply (div_lt_one hfg).mp
-    convert hB using 1 <;> ring
+    convert hB using 1
+    ring
   · apply (div_lt_one hfg).mp
-    convert hC using 1 <;> ring
+    convert hC using 1
+    ring
   · apply (div_lt_one hfg).mp
-    convert hD using 1 <;> ring
+    convert hD using 1
+    ring
 
-/-- Theorem 5.1: equal coefficients give equal full pair matrices and logDet values. -/
+/-- Equal coefficients give equal full pair matrices and logDet values. -/
 theorem pairwise_observables_equal (K L : Six) (h : K = L) :
     (∀ p i j, jcPair (K p) i j = jcPair (L p) i j) ∧
     (∀ p, logDet (K p) = logDet (L p)) := by
   subst L
   exact ⟨fun _ _ _ => rfl,fun _ => rfl⟩
 
-/-- Theorem 5.2: any common independent pendant decoration preserves the collision. -/
+/-- Any common independent pendant decoration preserves the collision. -/
 theorem graft_preserves_equality {α : Type*} [DecidableEq α]
     (block : α → Fin 4) (attachment : α → ℝ) (within : α → α → ℝ)
     (K L : Fin 4 → Fin 4 → ℝ) (h : K = L) :
@@ -263,7 +266,7 @@ theorem graft_preserves_equality {α : Type*} [DecidableEq α]
   subst L
   rfl
 
-/-- Theorem 5.3: no deterministic decoder can distinguish identical pair summaries. -/
+/-- No deterministic decoder can distinguish identical pair summaries. -/
 theorem no_decoder {D O : Type*} (x y : D) (h : x = y) (A B : O) (hne : A ≠ B) :
     ¬∃ decoder : D → O, decoder x = A ∧ decoder y = B := by
   rintro ⟨decoder,hA,hB⟩

@@ -99,7 +99,7 @@ theorem Iso.trans {t u v : Core} (h : Iso t u) (g : Iso u v) : Iso t v := by
     | fork g₁ g₂ => exact Iso.swap (ih₁ g₂) (ih₂ g₁)
     | swap g₁ g₂ => exact Iso.fork (ih₁ g₂) (ih₂ g₁)
 
-/-- An arbitrary valid unordered core has a unique canonical representative. -/
+/-- `lem:canonical` Distinct ordinary labels give a unique representative. -/
 theorem unique_canonical_representative {t : Core} (h : t.leaves.Nodup) :
     ∃! u : Core, u.Canonical ∧ Iso t u := by
   refine ⟨t.normalize, ⟨canonical_normalize h, iso_normalize t⟩, ?_⟩

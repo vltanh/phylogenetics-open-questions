@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Independent exact checks; no numerical tolerance or solver verdict is used."""
+"""Cross-check the full and projected criteria in exact arithmetic."""
 import itertools
 import json
 from fractions import Fraction as Q
 from math import comb
 from random import Random
+import verify_full
+import verify_layers
 from star_moments import pair, four, slope, separate, hidden_parameter, mass, moment, uniform_triple_profile
 
 counts = {}
@@ -86,4 +88,6 @@ for n in range(6, 10):
             assert uniform_triple_profile(k,x,A) == (1 if A==0 else x if A.bit_count()==2 else 0)
 counts['raw_fourier_checks'] = c
 
+verify_full.run()
+verify_layers.run()
 print(json.dumps({'status':'passed','arithmetic':'exact rational/integer','counts':counts},indent=2))

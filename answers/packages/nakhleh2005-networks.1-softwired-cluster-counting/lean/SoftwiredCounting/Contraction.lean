@@ -1,15 +1,14 @@
-import SoftwiredCounting.Paths
+module
+
+public import SoftwiredCounting.Paths
+
+@[expose] public section
 
 namespace SoftwiredCounting
 
 section Contraction
 
 variable {W L : Type*} [DecidableEq W]
-
-/-- Delete x, replacing every two-arc route through x by one arc. -/
-def contractedArc (R : W → W → Prop) (x : W)
-    (u v : {w : W // w ≠ x}) : Prop :=
-  R u.val v.val ∨ (R u.val x ∧ R x v.val)
 
 /-- A removed unary vertex is represented by its unique retained successor. -/
 def collapseVertex (x y : W) (hy : y ≠ x) (u : W) : {w : W // w ≠ x} :=
@@ -31,7 +30,6 @@ theorem collapse_step (R : W → W → Prop) (x y : W) (hy : y ≠ x)
     have hh : collapseVertex x y hy x = collapseVertex x y hy y := by
       simp [collapseVertex, hy]
     rw [hh]
-    exact .refl
   · by_cases hv : v = x
     · subst v
       have hh : contractedArc R x ⟨u, hu⟩ ⟨y, hy⟩ := Or.inr ⟨h, hxy⟩
@@ -48,6 +46,7 @@ theorem collapse_path (R : W → W → Prop) (x y : W) (hy : y ≠ x)
   | refl => exact .refl
   | tail _ hstep ih => exact ih.trans (collapse_step R x y hy hxy only hstep)
 
+omit [DecidableEq W] in
 theorem lift_contracted_path (R : W → W → Prop) (x : W)
     {u v : {w : W // w ≠ x}}
     (h : Relation.ReflTransGen (contractedArc R x) u v) :
@@ -94,7 +93,7 @@ theorem contraction_preserves_cluster_family (R : W → W → Prop) (leaf : L �
   · rintro ⟨u, rfl⟩
     refine ⟨u.val, ?_⟩
     ext l
-    simpa only [collapse_kept] using
+    simpa only [Set.mem_ofPred_eq, collapse_kept] using
       (collapse_reaches_iff R leaf x y hy hxy only leaf_kept u.val l).symm
 
 end Contraction

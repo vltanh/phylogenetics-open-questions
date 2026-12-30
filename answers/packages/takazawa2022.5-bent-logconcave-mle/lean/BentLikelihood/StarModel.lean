@@ -32,7 +32,7 @@ theorem star_scaled_convex {ι : Type*} [DecidableEq ι]
     have hm₂ := mul_le_mul_of_nonneg_left h₂ hb
     nlinarith
   · intro i j
-    rw [huorigin i j, hvorigin i j]
+    simp only [huorigin i j, hvorigin i j]
   · intro i j hij x hx y hy
     obtain ⟨s, hs, rfl⟩ := hx
     obtain ⟨t, ht, rfl⟩ := hy
@@ -60,22 +60,21 @@ theorem optimal_over_star_union {ι : Type*} [Nonempty ι] [DecidableEq ι]
 
 /- This is the numerical gluing step behind the ordinary star-concavity
 interpretation. R,S are distances to the spine in the stretched metric.
-On the first piece, θ = λ(R+S)/R and a concave ray profile bounds its value
+On the first piece, θ = lam(R+S)/R and a concave ray profile bounds its value
 below by (1−θ)x+θc. The endpoint-to-spine inequality yields the full Jensen
 inequality. The second piece follows by swapping endpoints. -/
-theorem glue_first_piece {R S λ x y c z : ℝ} (hR : 0 < R) (hS : 0 < S)
-    (hλ : 0 ≤ λ) (hc : (S * x + R * y) / (R + S) ≤ c)
-    (hz : (1 - λ * (R + S) / R) * x + (λ * (R + S) / R) * c ≤ z) :
-    (1 - λ) * x + λ * y ≤ z := by
+theorem glue_first_piece {R S lam x y c z : ℝ} (hR : 0 < R) (hS : 0 < S)
+    (hlam : 0 ≤ lam) (hc : (S * x + R * y) / (R + S) ≤ c)
+    (hz : (1 - lam * (R + S) / R) * x + (lam * (R + S) / R) * c ≤ z) :
+    (1 - lam) * x + lam * y ≤ z := by
   have hRS : 0 < R + S := by linarith
   have hc' := (div_le_iff₀ hRS).mp hc
-  have hmult := mul_le_mul_of_nonneg_left hc' hλ
-  apply (mul_le_mul_left hR).mp
-  have hz' := (mul_le_mul_left hR).mpr hz
-  have heq : R * ((1 - λ * (R + S) / R) * x + (λ * (R + S) / R) * c) =
-      R * x - λ * (R + S) * x + λ * (R + S) * c := by
-    field_simp [ne_of_gt hR]
-    ring
+  have hmult := mul_le_mul_of_nonneg_left hc' hlam
+  apply (mul_le_mul_iff_right₀ hR).mp
+  have hz' := (mul_le_mul_iff_right₀ hR).mpr hz
+  have heq : R * ((1 - lam * (R + S) / R) * x + (lam * (R + S) / R) * c) =
+      R * x - lam * (R + S) * x + lam * (R + S) * c := by
+    field_simp [ne_of_gt hR] <;> ring
   rw [heq] at hz'
   nlinarith
 

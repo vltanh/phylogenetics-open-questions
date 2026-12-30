@@ -1,7 +1,12 @@
-import StrandFibres.Interior
+module
+
+public import StrandFibres.Interior
+
+@[expose] public section
 
 namespace StrandFibres
 
+/-- `lem:collision` A positive DNA vector fails asymmetry precisely at a collision. -/
 theorem collision_iff_not_asymmetric (p : DNA → ℝ) (hp : ∀ i, 0 < p i) :
     Collision p ↔ ¬ CompositionallyAsymmetric p := by
   classical
@@ -9,6 +14,7 @@ theorem collision_iff_not_asymmetric (p : DNA → ℝ) (hp : ∀ i, 0 < p i) :
   rw [div_eq_div_iff (ne_of_gt (hp 3)) (ne_of_gt (hp 2)),
     div_eq_div_iff (ne_of_gt (hp 3)) (ne_of_gt (hp 1))]
 
+/-- `lem:collision` Each collision supplies a nontrivial involution commuting with complementation. -/
 theorem collision_involution (p : DNA → ℝ) (hc : Collision p) :
     ∃ σ : Equiv.Perm DNA,
       Function.Involutive σ ∧ (∀ i, σ (complement i) = complement (σ i)) ∧
@@ -31,8 +37,8 @@ theorem collision_involution (p : DNA → ℝ) (hc : Collision p) :
     fin_cases i <;>
       norm_num [swapCrossed, complement, Equiv.swap_apply_def] <;> nlinarith [h]
 
-/-- Paper Theorem 4: all four exceptional root conditions generate an interval
-of admissible, pairwise inequivalent models with exactly the same observations. -/
+
+/-- `thm:exception` Every exceptional interior fit has arbitrarily close inequivalent alternatives. -/
 theorem exceptional_family (M : Model DNA) (hM : Interior complement M)
     (hc : Collision M.root) :
     ∃ (σ : Equiv.Perm DNA) (m : ℝ),

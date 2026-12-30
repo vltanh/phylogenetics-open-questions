@@ -1,45 +1,120 @@
-import Lean.Elab.Command
-import PartitionIE.Defs
-import PartitionIE.Core
-import TripletMin.Defs
-import TripletMin.Main
-import TripletMin.Solution
-
-/-!
-Future axiom-dependency audit. Not executed during preparation of this draft.
-Run after a successful build with `lake env lean scripts/Audit.lean`.
-Imports deliberately exclude the independent Challenge and its placeholders.
--/
+module
+public meta import Lean.Elab.Command
+import all PartitionIE.Defs
+import all PartitionIE.Core
+import all TripletMin
+import all TripletMin.Components
+import all TripletMin.Defs
+import all TripletMin.Exact
+import all TripletMin.Main
+import all TripletMin.Packing
+import all TripletMin.Solution
+import all TripletMin.Structures
+import all TripletMin.Trees
 
 open Lean Elab Command
 
-namespace Audit
+meta def usedConstants (env : Environment) (c : Name) : Array Name :=
+  match env.find? c with
+  | some (.thmInfo t) => t.type.getUsedConstants ++ t.value.getUsedConstants
+  | some (.defnInfo d) => d.type.getUsedConstants ++ d.value.getUsedConstants
+  | some (.opaqueInfo o) => o.type.getUsedConstants ++ o.value.getUsedConstants
+  | some (.inductInfo i) => i.type.getUsedConstants ++ i.ctors.toArray
+  | some ci => ci.type.getUsedConstants
+  | none => #[]
 
-meta def allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
+meta def resultUses (env : Environment) (library results : NameSet) (root : Name) :
+    Array Name := Id.run do
+  let mut visited : NameSet := {}
+  let mut stack : List Name := (usedConstants env root).toList
+  let mut found : Array Name := #[]
+  while true do
+    match stack with
+    | [] => break
+    | c :: rest =>
+      stack := rest
+      if visited.contains c || c == root then continue
+      visited := visited.insert c
+      if results.contains c then
+        found := found.push c
+        continue
+      if !library.contains c then continue
+      for d in usedConstants env c do
+        if !visited.contains d then stack := d :: stack
+  return found
 
-meta def isLibraryModule (m : Name) : Bool :=
-  (`PartitionIE).isPrefixOf m ||
-    ((`TripletMin).isPrefixOf m && m != `TripletMin.Challenge)
+meta def paperResults : List (String × Name) :=
+  [("lem:degree", ``PartitionIE.degree_rigidity),
+   ("thm:coefficient", ``PartitionIE.signedPolynomial_eq_covers),
+   ("thm:coefficient", ``PartitionIE.coefficient_eq_count),
+   ("thm:coefficient", ``PartitionIE.coefficient_pos_iff),
+   ("thm:coefficient", ``PartitionIE.algebraicCosts_eq_feasibleCosts),
+   ("prop:witness", ``PartitionIE.witness_split_iff),
+   ("thm:work", ``TripletMin.component_count_le),
+   ("prop:local", ``TripletMin.totalCost_eq_joinScore),
+   ("prop:local", ``TripletMin.empty_child_cost),
+   ("prop:local", ``TripletMin.local_coefficient_iff),
+   ("prop:local", ``TripletMin.stepCosts_eq_algebraicCosts),
+   ("prop:local", ``TripletMin.unordered_partition_padding),
+   ("prop:local", ``TripletMin.planBlocks_partition),
+   ("prop:local", ``TripletMin.proper_partition_card_ge_two),
+   ("prop:local", ``TripletMin.joinScore_eq_sum_planBlocks),
+   ("prop:local", ``TripletMin.local_plan_iff_unordered_partition),
+   ("prop:local", ``TripletMin.local_coefficient_iff_unordered_partition),
+   ("thm:work", ``TripletMin.subset_weight_sum),
+   ("thm:work", ``TripletMin.finite_work_bound),
+   ("thm:work", ``TripletMin.charged_work_bound),
+   ("cor:additional", ``TripletMin.additional_order_iff),
+   ("cor:additional", ``TripletMin.additional_equality_iff),
+   ("lem:tree", ``TripletMin.tree_legal),
+   ("lem:tree", ``TripletMin.root_count),
+   ("lem:tree", ``TripletMin.triple_unique),
+   ("lem:tree", ``TripletMin.resolution_bound),
+   ("lem:tree", ``TripletMin.root_feasible),
+   ("lem:components", ``TripletMin.enumeration),
+   ("lem:components", ``TripletMin.closed_iff),
+   ("lem:components", ``TripletMin.merge_split),
+   ("lem:components", ``TripletMin.split_lift),
+   ("thm:entry", ``TripletMin.entry_le),
+   ("thm:entry", ``TripletMin.decision_split),
+   ("thm:exact", ``TripletMin.table_correct),
+   ("thm:exact", ``TripletMin.optimum),
+   ("thm:work", ``TripletMin.local_work),
+   ("thm:packing", ``TripletMin.cells_union),
+   ("thm:packing", ``TripletMin.work_union),
+   ("thm:packing", ``TripletMin.work_triple),
+   ("thm:packing", ``TripletMin.packing_bound)]
 
-meta def libraryConstants (env : Environment) : NameSet := Id.run do
-  let mut s : NameSet := {}
-  for m in env.header.moduleNames, d in env.header.moduleData do
-    if isLibraryModule m then
-      for c in d.constNames do
-        s := s.insert c
-  return s
-
-elab "#audit" : command => do
+elab "#verify_tripletmin" : command => do
   let env ← getEnv
-  let library := libraryConstants env
-  let mut bad : Array Name := #[]
-  for c in library do
-    let axs ← liftCoreM <| collectAxioms c
-    if axs.any (!allowed.contains ·) then bad := bad.push c
-  unless bad.isEmpty do
-    throwError m!"Non-standard dependencies found: {bad}"
-  logInfo m!"Checked {library.size} declarations: standard axioms only."
+  let included : List Name := [`PartitionIE.Defs, `PartitionIE.Core, `TripletMin, `TripletMin.Components, `TripletMin.Defs, `TripletMin.Exact, `TripletMin.Main, `TripletMin.Packing, `TripletMin.Solution, `TripletMin.Structures, `TripletMin.Trees]
+  let required : List Name := [`TripletMinChallenge.degree_rigidity, `TripletMinChallenge.signedPolynomial_eq_covers, `TripletMinChallenge.coefficient_eq_count, `TripletMinChallenge.coefficient_pos_iff, `TripletMinChallenge.algebraicCosts_eq_feasibleCosts, `TripletMinChallenge.witness_split_iff, `TripletMinChallenge.component_count_le, `TripletMinChallenge.totalCost_eq_joinScore, `TripletMinChallenge.empty_child_cost, `TripletMinChallenge.local_coefficient_iff, `TripletMinChallenge.stepCosts_eq_algebraicCosts, `TripletMinChallenge.unordered_partition_padding, `TripletMinChallenge.planBlocks_partition, `TripletMinChallenge.proper_partition_card_ge_two, `TripletMinChallenge.joinScore_eq_sum_planBlocks, `TripletMinChallenge.local_plan_iff_unordered_partition, `TripletMinChallenge.local_coefficient_iff_unordered_partition, `TripletMinChallenge.subset_weight_sum, `TripletMinChallenge.finite_work_bound, `TripletMinChallenge.charged_work_bound, `TripletMinChallenge.additional_order_iff, `TripletMinChallenge.additional_equality_iff, `TripletMinChallenge.tree_legal, `TripletMinChallenge.root_count, `TripletMinChallenge.triple_unique, `TripletMinChallenge.resolution_bound, `TripletMinChallenge.root_feasible, `TripletMinChallenge.enumeration, `TripletMinChallenge.closed_iff, `TripletMinChallenge.merge_split, `TripletMinChallenge.split_lift, `TripletMinChallenge.entry_le, `TripletMinChallenge.decision_split, `TripletMinChallenge.table_correct, `TripletMinChallenge.optimum, `TripletMinChallenge.local_work, `TripletMinChallenge.cells_union, `TripletMinChallenge.work_union, `TripletMinChallenge.work_triple, `TripletMinChallenge.packing_bound]
+  let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
+  let mut checked : NameSet := {}
+  let mut seenModules : NameSet := {}
+  for m in env.header.moduleNames, d in env.header.moduleData do
+    if included.contains m then
+      seenModules := seenModules.insert m
+      for c in d.constNames do
+        unless checked.contains c do
+          checked := checked.insert c
+          let used ← liftCoreM <| collectAxioms c
+          unless used.all allowed.contains do
+            throwError m!"{c} uses nonstandard axioms {used}"
+  for mod in included do
+    unless seenModules.contains mod do
+      throwError m!"Missing library or solution module {mod}"
+  for name in required do
+    unless checked.contains name do
+      throwError m!"Missing Solution declaration {name}"
+  let targets : NameSet := paperResults.foldl (fun s p => s.insert p.2) {}
+  let mut rows : Array String := #[]
+  for (label, n) in paperResults do
+    unless checked.contains n do throwError m!"Missing proof declaration {n}"
+    let uses := resultUses env checked targets n
+    rows := rows.push (s!"{label}\t{n}\t{label}\t" ++
+      ",".intercalate (uses.map toString).toList)
+  IO.FS.writeFile ".lake/route_deps.tsv" ("\n".intercalate rows.toList ++ "\n")
+  logInfo m!"Checked {checked.size} declarations including {required.length} Solution targets"
 
-end Audit
-
-#audit
+#verify_tripletmin

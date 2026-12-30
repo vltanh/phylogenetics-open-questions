@@ -1,5 +1,8 @@
-import StarGuide.Alignment
+module
 
+public import StarGuide.Alignment
+
+@[expose] public section
 namespace StarGuide
 
 open Finset
@@ -39,7 +42,7 @@ theorem hub_score_identity {t r : ℕ} (D : ℤ) (G : Graph t r)
     (s : Equiv.Perm (Vertex t r)) :
     canonicalScore D G (hubGuide s) = baseline D t r + badCount G (hubGuide s) := by
   have hs : spokeSum (hubGuide s) (letterDistance D G) = leafCount t r * D := by
-    simp [spokeSum, hubGuide, letter_hub, leafCount] <;> ring
+    simp [spokeSum, hubGuide, letter_hub, leafCount]
   have hpoint (b : Fin t) (i j : Fin r) :
       (if i = j then 0 else letterDistance D G
         ((hubGuide s) (some (b, i))) ((hubGuide s) (some (b, j)))) =
@@ -67,7 +70,7 @@ lemma nonhub_spoke_lower {t r : ℕ} (D : ℤ) (G : Graph t r) (p : Guide t r)
   have hpoint (v : Vertex t r) :
       D + 1 - hubIndicator (p (some v)) ≤ letterDistance D G (p none) (p (some v)) := by
     have h := letter_with_hub_correction D G (guide_distinct p v)
-    simp only [hubIndicator, if_neg hp] at h
+    simp only [hubIndicator, ite_eq_right hp] at h
     unfold hubIndicator
     linarith
   have hs := sum_le_sum (fun v (_ : v ∈ (univ : Finset (Vertex t r))) => hpoint v)
@@ -84,7 +87,7 @@ lemma nonhub_within_lower {t r : ℕ} (D : ℤ) (G : Graph t r) (p : Guide t r)
     by_cases hij : i = j
     · simp [hij]
     · have h := letter_with_hub_correction D G (leaf_distinct p b hij)
-      simp only [if_neg hij]
+      simp only [ite_eq_right hij]
       linarith
   have hs := sum_le_sum (fun b (_ : b ∈ (univ : Finset (Fin t))) =>
     sum_le_sum (fun i (_ : i ∈ (univ : Finset (Fin r))) =>
@@ -168,7 +171,7 @@ theorem zero_bad_iff_clique_partition {t r : ℕ} (G : Graph t r)
   constructor
   · intro hzero b i j hij
     have hterm := bad_term_le G (hubGuide s) b i j
-    rw [hzero, if_neg hij] at hterm
+    rw [hzero, ite_eq_right hij] at hterm
     have hxy : s (b, i) ≠ s (b, j) := by
       intro h
       exact hij (congrArg Prod.snd (s.injective h))

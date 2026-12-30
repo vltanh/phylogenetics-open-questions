@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent shape enumeration and constructive witnesses; standard library only."""
+"""Independent shape enumeration and constructive witnesses."""
 from functools import cache
 
 LEAF = ()
@@ -60,22 +60,18 @@ def witness(n, k):
     return t
 
 def main():
-    total = 0
     for n in range(1, 17):
         ts = shapes(n)
-        total += len(ts)
         js = {statistics(t)[1] for t in ts}
         ss = {statistics(t)[2] for t in ts}
         expected = {k for k in range(n) if admissible(n, k)}
         assert js == ss == expected, (n, js, ss, expected)
         assert all(statistics(t)[1] <= statistics(t)[2] for t in ts)
-    witnesses = 0
     for n in range(1, 129):
         for k in range(n):
             if admissible(n, k):
                 t = witness(n, k)
                 assert statistics(t)[:3] == (n, k, k)
-                witnesses += 1
     for n in (255, 256, 257, 511, 512, 513, 1023, 1024, 1025):
         for k in (0, 1, 2, 3, 4, 10):
             if admissible(n, k):
@@ -86,9 +82,7 @@ def main():
         pass
     else:
         raise AssertionError("Forbidden value accepted")
-    print(f"All {total:,} unordered binary shapes through 16 leaves: spectra agree exactly.")
-    print(f"All {witnesses:,} admissible pairs through 128 leaves: simultaneous witnesses checked.")
-    print("Additional dyadic-boundary witnesses through 1025 leaves and forbidden-value control passed.")
+    print("Independent enumeration and witness checks passed.")
 
 if __name__ == "__main__":
     main()

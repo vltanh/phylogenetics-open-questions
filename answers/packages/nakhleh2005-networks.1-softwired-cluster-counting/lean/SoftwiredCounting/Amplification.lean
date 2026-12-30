@@ -1,30 +1,19 @@
-import Mathlib
+module
 
-/-!
-Exact integer extraction of the top coefficient of a finite positive polynomial.
-These lemmas supply the arithmetic in the one-query cluster-counting reduction.
-All sums are over actual finite assignment sets; no complexity axiom is used.
-This is a source-reviewed draft and has not been compiled.
--/
+public import SoftwiredCounting.WeightDefs
+
+@[expose] public section
+
 namespace SoftwiredAmplification
 
-variable {α : Type*} [DecidableEq α]
-
-def weightedSum (s : Finset α) (score : α → ℕ) (B : ℕ) : ℕ :=
-  s.sum (fun a => B ^ score a)
-
-def topCount (s : Finset α) (score : α → ℕ) (D : ℕ) : ℕ :=
-  (s.filter (fun a => score a = D)).card
-
-def lowerSum (s : Finset α) (score : α → ℕ) (B D : ℕ) : ℕ :=
-  (s.filter (fun a => score a < D)).sum (fun a => B ^ score a)
+variable {α : Type*}
 
 private theorem power_mono (B i j : ℕ) (hB : 0 < B) (hij : i ≤ j) :
     B ^ i ≤ B ^ j := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hij
   rw [pow_add]
   have hk : 1 ≤ B ^ k := Nat.one_le_pow k B hB
-  nlinarith
+  simpa only [mul_one] using Nat.mul_le_mul_left (B ^ i) hk
 
 /-- Split the weight into its highest coefficient and all lower exponents. -/
 theorem weightedSum_split (s : Finset α) (score : α → ℕ) (B D : ℕ)
@@ -123,11 +112,6 @@ theorem binary_half_top_digit (s : Finset α) (score : α → ℕ) (k D q : ℕ)
     omega
   rw [hden]
   exact half_top_digit s score (2 ^ k) D q hbase hscore htop
-
-def cutBit (a b : Bool) : ℕ := if a = b then 0 else 1
-
-def triangleWeight (pivot a b : Bool) : ℕ :=
-  cutBit pivot a + cutBit a b + cutBit b pivot
 
 /-- A Boolean triangle has cut weight two unless both endpoints equal its pivot. -/
 theorem triangleWeight_formula (pivot a b : Bool) :

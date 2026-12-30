@@ -1,27 +1,84 @@
 # Pairwise distances can hide an alternative local genealogy
 
-[Tria, Caglioti, Loreto and Pagnani](https://doi.org/10.1093/molbev/msq154) ask how to identify causes and effects of nonadditivity in phylogenetic data. Their paper considers repeated mutations and horizontal transfer. This draft studies expected pairwise distances and a single empirical Hamming matrix for stationary equal-input models. A two-tree mixture represents heterogeneity in the genealogy of sites; the proofs use independent sites.
+**Partial answer to `tria2010.1`** · AI reviewed and Lean verified
 
-- For every positive unclocked tree and chosen nearest-neighbor interchange, there is a positive mixture on the original and alternative topology with precisely the original pairwise marginals. This works for every sufficiently small positive alternative weight.
-- The two possible alternative mixtures also overlap on an open set of quartet observations, including ones with nonadditive corrected distances.
-- For the constructed binary examples, every marginal through three leaves agrees, while one four-leaf moment distinguishes the sources. Nevertheless, one aggregate empirical distance matrix cannot distinguish them consistently as iid site count grows with the taxon set fixed.
-- With a fixed quartet internal fidelity (b), the supremum of the raw Hamming advantage of an incorrect split is ((1-1/q)b) under the uniform (q)-state model.
+[Manuscript](docs/paper.pdf) · [TeX](docs/paper.tex) · [Proof map](docs/FORMALIZATION.md) · [Formal scope](lean/palomar/PairwiseAmbiguity/formalization.yaml)
 
-A separate published record gives recovery of the split union under a molecular clock. The draft does not classify the causes of observed nonadditivity under arbitrary transfer models, nonstationary substitutions or correlated site observations. [Matsen, Mossel and Steel](https://doi.org/10.1007/s11538-007-9293-y)
+[Tria, Caglioti, Loreto and Pagnani](https://doi.org/10.1093/molbev/msq154)
+ask how to identify sources and effects of nonadditivity. A single
+stationary uniform equal-input tree and a mixture on distinct topologies
+can agree on every pair distribution. The second topology can be either
+prescribed nearest-neighbor interchange. A rational construction works
+at every sufficiently small positive alternative weight. Both alternatives
+explain common open sets of nonadditive corrected metrics.
 
-## Read and verify
+For binary quartets all proper marginals agree. The fourth sign moment
+increases by more than half the mixing weight times its original value.
+Under independent sites, one aggregate Hamming count matrix cannot yield
+a consistent test. The sum of errors stays above a positive constant
+at every sample size. A single extra count, the number of all-plus
+patterns, permits a test with exponentially decaying error.
 
-[Paper PDF](docs/paper.pdf) · [TeX](docs/paper.tex) · [Statement map](docs/theorem-map.tsv)
+The finite testing proof works for arbitrary vectors of summed nonnegative
+integer features on a fixed finite alphabet with strictly positive laws.
+It pairs central histograms with identical observations. This separates
+the effects of equal and unequal means without a local limit assumption.
+A [companion calculation](docs/Gaussian.md) gives the limiting optimal
+risk for Hamming counts.
+
+The quartet construction permits arbitrary positive unclocked branch
+lengths. [Matsen, Mossel and Steel](https://doi.org/10.1007/s11538-007-9293-y)
+give split-union recovery under a molecular clock. General attribution
+for dependent sites, arbitrary transfer histories or nonstationary channels
+remains open.
+
+## Verification
+
+The numbered results cover finite channels, quartet inversion, rational
+weights and perturbations, the fixed-attachment graft, binary hidden-state
+laws and tests on product samples. The tree-path interpretation of general
+grafts, executable implementations and the Gaussian calculation are
+outside Lean.
+
+The [Challenge](lean/palomar/PairwiseAmbiguity/Challenge.lean) imports shared
+definitions. Its placeholders are the statements to check. The
+[Solution](lean/palomar/PairwiseAmbiguity/Solution.lean) calls the proofs in
+[the library](lean/PairwiseAmbiguity). The [Comparator configuration](lean/palomar/PairwiseAmbiguity/comparator.json)
+names the exports and permitted axioms. The audit follows transitive dependencies
+and derives proof references for comparison with the paper.
+
+Use the pinned Lean toolchain, the Mathlib cache, the Lean exporter, Comparator,
+verified Con-Ron, NanoDa and `pdftotext`. The metadata check uses the packages in
+[checks/requirements.txt](checks/requirements.txt). From this directory run
 
 ```sh
-python checks/certify.py
-python checks/package.py
+python3 -B checks/catalogue.py --schema
+python3 -B checks/check_package.py
+python3 -B checks/verify.py
+python3 -B checks/verify_local.py
+(cd lean && lake exe cache get && lake build)
+python3 -B checks/comparator.py
+python3 -B checks/check_routes.py
 ```
 
-The witness check uses only rational arithmetic. It verifies a four-leaf pair-image inversion and exact pair match, three-leaf marginal equality and a fourth-moment difference, the raw quartet reversal, and all pair entries after a six-leaf graft.
+The tests compare rational pair vectors, recovered edge squares,
+hidden-state probabilities, proper marginals and grafts. They check
+strict metric overlap, enumeration of histogram masses, grid matching
+and the exact optimal error for a small count experiment. Python 3.11
+or later suffices for the rational checks. The TeX source builds with
+Tectonic. The route check compares paper references with dependencies
+generated from the current Lean proofs.
 
-The pinned [standalone Palomar package](submission/palomar-source.zip) includes draft Lean statements. Six proofs remain unfinished. Lean and Comparator compilation were deferred. The Fourier proof and Gaussian limit are in the paper, while the Lean testing statement models the resulting positive lower bound on all aggregate-based testing errors.
+The [source archive](palomar-source.zip) excludes build products and its own
+checksums. To verify the outer package run
 
-## Attribution
+```sh
+python3 -B checks/build_archive.py --check
+sha256sum -c MANIFEST.sha256
+```
 
-Francesca Tria, Emanuele Caglioti, Vittorio Loreto and Andrea Pagnani posed the source question. The-Anh Vu-Le directed the research. OpenAI Codex developed the arguments, exact checks and Lean draft.
+## Credits
+
+The-Anh Vu-Le directed the research. AI assistance covered mathematical
+development, Lean, implementation, and review. The manuscript identifies the
+sources for the question and prior results on phylogenetic mixtures.

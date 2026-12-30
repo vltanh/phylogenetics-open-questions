@@ -1,7 +1,7 @@
 """Walsh sign encoding and directional decoding for abstract finite windows."""
 from fractions import Fraction as F
 from itertools import permutations
-from math import log,log2
+from math import log2
 
 
 def options(strings,length):
@@ -85,8 +85,8 @@ def best_column(rows,q):
     return winner
 
 
-def solve(strings,length,background,seed=0,rounds=32):
-    """Numerical SDP realization, plus the exact deterministic column candidate."""
+def solve(strings,length,background,seed=0,rounds=32,*,column_limit=5):
+    """Numerical SDP with optional column enumeration for bounded alphabets."""
     import numpy as np
     import cvxpy as cp
     q={a:F(x) for a,x in background.items()}
@@ -95,7 +95,7 @@ def solve(strings,length,background,seed=0,rounds=32):
     columns=encode(v)
     wt=tuple(1/p for _ in range(length) for p in q.values())
     gram=np.array([[float(dot(a,b,wt)) for b in columns] for a in columns])
-    winner=best_column(rows,q)
+    winner=best_column(rows,q) if len(q)<=column_limit else [row[0] for row in rows]
     if not gram.any():
         return winner
     size=len(columns)
@@ -103,7 +103,7 @@ def solve(strings,length,background,seed=0,rounds=32):
     problem=cp.Problem(cp.Maximize(cp.sum(cp.multiply(gram,mat))),
                        [mat >> 0,cp.diag(mat)==1])
     problem.solve(solver='CLARABEL')
-    if mat.value is None:
+    if mat.value is None or not np.all(np.isfinite(mat.value)):
         raise RuntimeError('numerical SDP solver did not return a feasible correlation matrix')
     eig,V=np.linalg.eigh((mat.value+mat.value.T)/2)
     embedding=V * np.sqrt(np.maximum(eig,0))

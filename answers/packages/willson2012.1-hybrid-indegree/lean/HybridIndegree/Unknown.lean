@@ -148,7 +148,7 @@ end NormalNetwork
 
 /-- Joint identifiability from a nonsingular matrix calculated only from
 observed tree-average distances and graph-certified external witnesses. -/
-theorem unknown_inheritance_from_observed_rank (G : NormalNetwork n)
+theorem unknown_inheritance_from_observed_rank {n : ℕ} (G : NormalNetwork n)
     (A A' : ParentLaw G.toNetwork) {w w' : Vertex n → ℝ}
     (hw : AdmissibleWeight G.toNetwork w) (hw' : AdmissibleWeight G.toNetwork w')
     (S : ∀ h, 2 ≤ (G.parents h).card → ObservationSystem G h)
@@ -169,7 +169,7 @@ theorem unknown_inheritance_from_observed_rank (G : NormalNetwork n)
 
 /-- The explicit inverse recovers inheritance from the actual displayed-tree
 distance map whenever its observable determinant is nonzero. -/
-theorem external_rows_recover_inheritance {G : NormalNetwork n} {h : Vertex n}
+theorem external_rows_recover_inheritance {n : ℕ} {G : NormalNetwork n} {h : Vertex n}
     (A : ParentLaw G.toNetwork) {w : Vertex n → ℝ}
     (hw : AdmissibleWeight G.toNetwork w) (hh : 2 ≤ (G.parents h).card)
     (S : ObservationSystem G h)

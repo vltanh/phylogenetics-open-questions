@@ -1,49 +1,65 @@
 #!/usr/bin/env python3
-"""Generate independent, literal standalone files; --check never modifies."""
+"""Generate the standalone contract, solution and comparator configuration."""
 from pathlib import Path
 import argparse
 import json
 import re
 
-root=Path(__file__).resolve().parents[1]
-modules=['Defs','Trees','Budget','Shape','Graft','Bellman']
-texts=[]
-for name in modules:
-    src=(root/'MdcKernel'/f'{name}.lean').read_text()
-    src=re.sub(r'^import .*\n','',src,flags=re.M).strip()
-    texts.append(src.replace('namespace MdcKernel','namespace MdcKernelChallenge').replace('end MdcKernel','end MdcKernelChallenge'))
-solution='import Mathlib\n\n/-! Standalone solution; imports no project proof module. -/\n\n'+'\n\n'.join(texts)+'\n'
-lines=solution.splitlines(keepends=True)
-out=[];names=[];defs=[];stack=[];i=0
-while i<len(lines):
-    line=lines[i]
-    ns=re.match(r'^namespace (\w+)',line)
-    en=re.match(r'^end (\w+)',line)
-    if ns:stack.append(ns.group(1))
-    if en:
-        assert stack and stack[-1]==en.group(1),(stack,en.group(1))
-        stack.pop()
-    dec=re.match(r'^(?:def|inductive) (\w+)',line)
-    if dec:defs.append('.'.join(stack+[dec.group(1)]))
-    th=re.match(r'^ theorem (\w+)',line)
-    if not th:
-        out.append(line);i+=1;continue
-    names.append('.'.join(stack+[th.group(1)]))
-    header=[line];i+=1
-    while ':= by' not in header[-1]:
-        header.append(lines[i]);i+=1
-    out.extend(header);out.append('  sorry\n\n')
-    while i<len(lines) and not re.match(r'^( theorem |end |namespace |def |inductive |/--|variable )',lines[i]):i+=1
-challenge=''.join(out).replace('Standalone solution; imports no project proof module.','Standalone challenge; every theorem is an intentional independent obligation.')
-config={'challenge_module':'MdcKernel.Challenge','solution_module':'MdcKernel.Solution',
-        'theorem_names':names,'definition_names':defs,
-        'permitted_axioms':['propext','Quot.sound','Classical.choice'],'enable_nanoda':True}
-paths={'palomar/MdcKernel/Challenge.lean':challenge,'palomar/MdcKernel/Solution.lean':solution,
-       'palomar/MdcKernel/comparator.json':json.dumps(config,indent=2)+'\n',
-       'scripts/Audit.lean':'import MdcKernel.Main\n\n'+''.join('#print axioms '+n.replace('MdcKernelChallenge','MdcKernel',1)+'\n' for n in names)}
-p=argparse.ArgumentParser();p.add_argument('--check',action='store_true');a=p.parse_args()
-for name,text in paths.items():
-    path=root/name
-    if a.check:assert path.read_text()==text,name+' is not synchronized'
-    else:path.write_text(text)
-print(f'{len(names)} theorem statements and {len(defs)} definitions synchronized; no Lean execution')
+root = Path(__file__).resolve().parents[1]
+modules = ['Defs', 'Trees', 'Budget', 'Shape', 'Graft', 'Bellman', 'Main']
+texts = []
+for module in modules:
+    src = (root / 'MdcKernel' / f'{module}.lean').read_text()
+    head, body = src.split('@[expose] public section', 1)
+    assert head.startswith('module\n') and 'public import' in head
+    texts.append(re.sub(r'\bMdcKernel\b', 'MdcKernelChallenge', body.strip()))
+prefix = 'module\n\npublic import Mathlib\n\n@[expose] public section\n\n'
+solution = prefix + '\n\n'.join(texts) + '\n'
+lines = solution.splitlines(keepends=True)
+out, names, stack = [], [], []
+i = 0
+while i < len(lines):
+    line = lines[i]
+    start = re.match(r'^namespace (\w+)', line)
+    end = re.match(r'^end (\w+)', line)
+    if start:
+        stack.append(start[1])
+    if end:
+        assert stack.pop() == end[1]
+    theorem = re.match(r'^ ?theorem (\w+)', line)
+    i += 1
+    if not theorem:
+        out.append(line)
+        continue
+    names.append('.'.join(stack + [theorem[1]]))
+    while ':= by' not in line:
+        out.append(line)
+        line = lines[i]
+        i += 1
+    out.append(line.partition(':= by')[0] + ':= by\n  sorry\n\n')
+    while i < len(lines) and not re.match(
+            r'^( ?theorem |end |namespace |def |inductive |/--|variable )', lines[i]):
+        i += 1
+challenge = ''.join(out)
+assert not stack and challenge.count('  sorry\n') == len(names)
+for pattern in [r'^(?:def|inductive) (\w+)', r'^ ?theorem (\w+)']:
+    assert re.findall(pattern, solution, re.M) == re.findall(pattern, challenge, re.M)
+config = {
+    'challenge_module': 'MdcKernel.Challenge',
+    'solution_module': 'MdcKernel.Solution',
+    'theorem_names': names, 'definition_names': [],
+    'permitted_axioms': ['propext', 'Quot.sound', 'Classical.choice'],
+    'external_kernels': {'nanoda': ['nanoda_bin'],
+                         'con-ron': ['con-ron', '--verified', '--jobs=2']}
+}
+parser = argparse.ArgumentParser()
+parser.add_argument('--check', action='store_true')
+args = parser.parse_args()
+for name, text in [('Challenge.lean', challenge), ('Solution.lean', solution),
+                   ('comparator.json', json.dumps(config, indent=2) + '\n')]:
+    path = root / 'palomar' / 'MdcKernel' / name
+    if args.check:
+        assert path.read_text() == text, name + ' is out of sync'
+    else:
+        path.write_text(text)
+print('Contract, solution and comparator agree with the library.')

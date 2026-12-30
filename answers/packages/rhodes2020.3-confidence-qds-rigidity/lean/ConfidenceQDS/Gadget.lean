@@ -1,5 +1,8 @@
-import ConfidenceQDS.Defs
+module
 
+public import ConfidenceQDS.Defs
+
+@[expose] public section
 namespace ConfidenceQDS
 
 variable {n : ℕ}
@@ -59,7 +62,7 @@ theorem rankOne_first (F : Five n) : IsFirstCherry (rankOne F) F.a F.b := by
   intro x hxa hxb
   simp only [rankOne_a, rankOne_b]
   unfold rankOne
-  simp only [hxa, hxb, if_false]
+  simp only [hxa, hxb, ite_false]
   split_ifs <;> omega
 
 theorem rankTwo_first (F : Five n) : IsFirstCherry (rankTwo F) F.a F.b := by
@@ -67,7 +70,7 @@ theorem rankTwo_first (F : Five n) : IsFirstCherry (rankTwo F) F.a F.b := by
   intro x hxa hxb
   simp only [rankTwo_a, rankTwo_b]
   unfold rankTwo
-  simp only [hxa, hxb, if_false]
+  simp only [hxa, hxb, ite_false]
   split_ifs <;> omega
 
 theorem rankOne_above_r (F : Five n) (x : Fin n) :
@@ -103,14 +106,14 @@ theorem rankOne_below_b (F : Five n) (x : Fin n) :
   have hx := x.isLt
   rcases F with ⟨a,b,r,s,t,hab,har,has,hat,hbr,hbs,hbt,hrs,hrt,hst⟩
   unfold rankOne
-  split_ifs <;> subst_vars <;> simp_all <;> omega
+  split_ifs <;> subst_vars <;> simp_all; omega
 
 theorem rankTwo_below_b (F : Five n) (x : Fin n) :
     rankTwo F x < rankTwo F F.b ↔ x = F.a := by
   have hx := x.isLt
   rcases F with ⟨a,b,r,s,t,hab,har,has,hat,hbr,hbs,hbt,hrs,hrt,hst⟩
   unfold rankTwo
-  split_ifs <;> subst_vars <;> simp_all <;> omega
+  split_ifs <;> subst_vars <;> simp_all; omega
 
 private theorem rankOne_lower_collision (F : Five n) (x u v : Fin n)
     (hx : x = F.a ∨ x = F.b)
@@ -158,8 +161,8 @@ theorem rankTwo_together_s (F : Five n) (x u v : Fin n)
       rcases hu' with rfl | rfl <;> rcases hv' with rfl | rfl <;> simp_all
     · exact (huv (rankTwo_lower_collision F x u v hx hu hv)).elim
   · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
-    · rcases hx with rfl | rfl <;> left <;> simp <;> omega
-    · rcases hx with rfl | rfl <;> left <;> simp <;> omega
+    · rcases hx with rfl | rfl <;> left <;> simp
+    · rcases hx with rfl | rfl <;> left <;> simp
 
 theorem distance_r_invariant (W : Finset (Fin n) → ℝ) (F : Five n)
     (x : Fin n) (hx : x = F.a ∨ x = F.b) :
@@ -227,10 +230,9 @@ theorem distance_s_loss (W : Finset (Fin n) → ℝ) (F : Five n)
   rw [← Finset.sum_sub_distrib]
   simp_rw [← Finset.sum_sub_distrib, contribution_s_loss W F x _ _ hx]
   simp only [Finset.sum_add_distrib]
-  simp <;> ring
+  simp; ring
 
-/-- The exact local switch identity, derived from genuine caterpillar ranks.
-No hypothesis about the desired weight equality is used. -/
+/-- The local switch identity derived from the displayed caterpillar quartets. -/
 theorem local_defect_identity (W : Finset (Fin n) → ℝ) (F : Five n) :
     cherryDefect W (rankTwo F) F - cherryDefect W (rankOne F) F =
       2 * (W {F.a, F.r, F.s, F.t} - W {F.b, F.r, F.s, F.t}) := by
@@ -263,7 +265,7 @@ theorem local_witness (W : Finset (Fin n) → ℝ) (F : Five n)
     cherryDefect W (rankOne F) F ≠ 0 ∨ cherryDefect W (rankTwo F) F ≠ 0 := by
   have he := local_defect_identity W F
   by_contra h
-  push_neg at h
+  push Not at h
   apply hne
   linarith [h.1, h.2]
 

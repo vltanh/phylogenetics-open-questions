@@ -1,11 +1,8 @@
-import IndependentSwitching.HalfRates
+module
 
-/-!
-Conjugacy closure for all interior switching rates. Equal transition rows
-identify the fair-coordinate fibres. An arbitrary state relabelling descends
-to a relabelling of the non-half kernel, while fibre cardinalities identify
-the number of half-rate coordinates. Source-reviewed draft; not compiled.
--/
+public import IndependentSwitching.HalfRates
+
+@[expose] public section
 
 noncomputable section
 namespace IndependentSwitching
@@ -55,7 +52,7 @@ theorem all_interior_rates_identifiable (p : I → ℝ) (q : I' → ℝ)
     (half_rows_iff q hq hqh (e x) (e y)).symm.trans
       ((hrows x y).symm.trans (half_rows_iff p hp hph x y))
 
-  -- The relabelling gives an actual equivalence of equal-row classes.
+  -- The relabelling restricts to an equivalence of equal-row classes.
   have hcards := Fintype.card_congr
     (e.subtypeEquiv
       (p := fun y => sameTransitionRow (halfKernel p) base y)

@@ -1,7 +1,7 @@
 import InvariantInfo.Main
 
 /-! Candidate solutions to exactly the independent Challenge statements.
-Source-reviewed draft only. Neither this file nor its dependencies have been compiled. -/
+-/
 open Filter InvariantInfo
 open scoped BigOperators Topology
 namespace InvariantInfoChallenge

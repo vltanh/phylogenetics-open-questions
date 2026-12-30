@@ -15,7 +15,7 @@ private theorem has_testBit (A : Mask) (a : Taxon) :
   have h : (A.val >>> a.val) % 2 = 0 ∨ (A.val >>> a.val) % 2 = 1 := by omega
   rcases h with h | h <;> simp [h]
 
-private theorem has_union (A B : Mask) (a : Taxon) :
+theorem has_union (A B : Mask) (a : Taxon) :
     has (union A B) a = (has A a || has B a) := by
   simp only [has_testBit, union]
   rw [Nat.mod_eq_of_lt (Nat.or_lt_two_pow (n := 6) A.isLt B.isLt), Nat.testBit_or]
@@ -41,7 +41,7 @@ private theorem full_not_separates (q : Triple) : ¬ Separates 63 q := by
   rw [hall] at hfalse
   cases hfalse
 
-/-- A separating cluster either already creates a display event below the root,
+/-- A separating cluster either creates a display event below the root,
     or still separates the pair from the outgroup at the current subtree root. -/
 private theorem separating_clade_event (t : Tree) (A : Mask) (q : Triple)
     (hc : HasClade t A) (hs : Separates A q) :
@@ -67,7 +67,7 @@ private theorem separating_clade_event (t : Tree) (A : Mask) (q : Triple)
         · exact Or.inr h
         · apply Or.inl
           change 0 < hits l q + hits r q + (if Cross q (leaves l) (leaves r) then 1 else 0)
-          simp only [if_pos h]
+          simp only [ite_eq_left h]
           omega
     · rcases ir hc with h | h
       · apply Or.inl
@@ -78,7 +78,7 @@ private theorem separating_clade_event (t : Tree) (A : Mask) (q : Triple)
         · exact Or.inr h
         · apply Or.inl
           change 0 < hits l q + hits r q + (if Cross q (leaves l) (leaves r) then 1 else 0)
-          simp only [if_pos h]
+          simp only [ite_eq_left h]
           omega
 
 /-- Retaining fewer clusters can never create a triple not present in the refinement. -/
@@ -90,15 +90,7 @@ theorem retained_implies_display (t : Tree) (kept : Mask → Bool)
   · rw [hfull] at h
     exact False.elim (full_not_separates q h)
 
-private theorem sum_le {α : Type} (xs : List α) (f g : α → Nat)
-    (h : ∀ x ∈ xs, f x ≤ g x) : (xs.map f).sum ≤ (xs.map g).sum := by
-  induction xs with
-  | nil => simp
-  | cons x xs ih =>
-    simp only [List.map_cons, List.sum_cons]
-    exact Nat.add_le_add (h x (by simp)) (ih (by intro y hy; exact h y (by simp [hy])))
-
-private theorem sum_eq {α : Type} (xs : List α) (f g : α → Nat)
+theorem sum_eq {α : Type} (xs : List α) (f g : α → Nat)
     (h : ∀ x ∈ xs, f x = g x) : (xs.map f).sum = (xs.map g).sum := by
   induction xs with
   | nil => simp
@@ -110,20 +102,20 @@ theorem retainedScore_le_base (t : Tree) (kept : Mask → Bool) (hfull : leaves 
     retainedScore t kept ≤ fitScore t := by
   rw [fitScore_eq_score]
   unfold retainedScore score
-  apply sum_le
+  apply list_sum_le
   intro qw _
   apply Nat.mul_le_mul_left
   by_cases h : RetainedDisplays t kept qw.1
   · have hb := retained_implies_display t kept hfull qw.1 h
     simp [h, hb]
-  · simp only [if_neg h]
+  · simp only [ite_eq_right h]
     exact Nat.zero_le _
 
 theorem retained_upper (t : Tree) (kept : Mask → Bool) (ht : Valid t)
     (hfull : leaves t = 63) : retainedScore t kept ≤ 40 := by
   exact Nat.le_trans (retainedScore_le_base t kept hfull) (fitScore_le_40 t ht hfull)
 
-private theorem separates_nontrivial (A : Mask) (q : Triple)
+theorem separates_nontrivial (A : Mask) (q : Triple)
     (hq : q ∈ validTriples) (h : Separates A q) : Nontrivial A := by
   have all : ∀ A : Mask, ∀ q : Triple, q ∈ validTriples → Separates A q → Nontrivial A := by
     decide +kernel
@@ -133,7 +125,7 @@ private theorem supported_valid (qw : Triple × Nat) (h : qw ∈ weights) : qw.1
   have all : ∀ qw ∈ weights, qw.1 ∈ validTriples := by decide +kernel
   exact all qw h
 
-private theorem retained_congr (t u : Tree) (kept : Mask → Bool) (h : SameTopology t u)
+theorem retained_congr (t u : Tree) (kept : Mask → Bool) (h : SameTopology t u)
     (q : Triple) (hq : q ∈ validTriples) :
     RetainedDisplays t kept q ↔ RetainedDisplays u kept q := by
   constructor
@@ -238,19 +230,11 @@ theorem retained_inputs_faithful :
     ∀ t ∈ profile, ∀ q : Triple, q ∈ validTriples →
       (RetainedDisplays t (fun _ => true) q ↔ Displays t q) := by decide +kernel
 
-private theorem drop_zero_retained (xs : List (Triple × Nat)) (f : Triple → Nat) :
-    (xs.map fun qw => qw.2 * f qw.1).sum =
-    ((xs.filter (fun qw => decide (qw.2 ≠ 0))).map fun qw => qw.2 * f qw.1).sum := by
-  induction xs with
-  | nil => simp
-  | cons x xs ih =>
-    by_cases h : x.2 = 0 <;> simp [h, ih]
-
 theorem retained_profile_identity (t : Tree) (kept : Mask → Bool) :
     retainedProfileScore profile t kept = retainedScore t kept := by
   unfold retainedScore
   rw [← weights_correct,
-    ← drop_zero_retained _ (fun q => if RetainedDisplays t kept q then 1 else 0)]
+    ← drop_zero _ (fun q => if RetainedDisplays t kept q then 1 else 0)]
   simp only [retainedProfileScore, support, List.map_map] <;> rfl
 
 private theorem support_repeated (k : Nat) (q : Triple) :

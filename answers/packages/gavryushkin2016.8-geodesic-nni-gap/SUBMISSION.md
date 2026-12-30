@@ -1,36 +1,9 @@
-# Prepared Palomar submission
+# Local verification
 
-**Partial; source-reviewed and uncompiled.** No external submission was made.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
-Project path: `gavryushkin2016.8-geodesic-nni-gap/lean` in the repository, or `lean` after unpacking this directory.
+Run `lake build` in `lean/`. The independent Challenge and Solution are specified by the following comparison configurations.
 
-- Challenge module: `GeodesicNNIGap.Challenge`
-- Standalone Solution module: `GeodesicNNIGap.Solution`
-- Namespace: `GeodesicNNIGapChallenge`
-- Targets: 75
-- Comparator: `lean/palomar/GeodesicNNIGap/comparator.json`
-- Official v0.4 metadata: `lean/palomar/GeodesicNNIGap/formalization.yaml`
-- Lean/Mathlib pin: v4.37.0-rc1, complete dependency lockfile
-- Archive: `palomar-submission.zip`, with `MANIFEST.sha256` and archive hash sidecar
+- `lean/palomar/GeodesicNNIGap/comparator.json`
 
-The Challenge and Solution independently repeat the definitions and statements, following the Fischer reference layout. The Solution imports only Mathlib. Its source has no target admissions or custom axioms. Exact source alignment is checked without compiling. The geometric formalization boundary is documented in `REVIEW.md` and in the metadata fidelity field.
-
-Non-compilation verification:
-
-```sh
-python3 checks/verify.py
-python3 lean/scripts/sync_targets.py --check
-python3 checks/build_archive.py --check
-```
-
-Future validation gate, not run in this task:
-
-```sh
-cd lean
-lake exe cache get
-lake build
-lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/GeodesicNNIGap/comparator.json
-```
-
-The comparator permits only `propext`, `Classical.choice`, and `Quot.sound`. The prepared axiom audit has not been executed. Further independent mathematical and priority review should accompany submission.
+Lean proves the projector and path inequalities, affine crossing and genericity results, tree moves, clade and triple bounds, exact ordinary distance and excess for reversed combs, and block inequalities. For the general test it proves the basis shear, coordinate subspace identities, rank test, threshold inclusions and reversed block formulas. Construction and gluing of the tree space, existence and tracking of adapted bases, the itinerary equivalence, hierarchy counting and operation bounds use the manuscript arguments.

@@ -1,10 +1,10 @@
 version: v0.4
 project:
   name: Minimum-triplet supertrees in O*(3^n) time
-  description: Concrete weighted finite-partition coefficient identities, their MinIS objective specialization,
-    witness membership self-reduction, and the sum-of-state-work bound 3^n. The paper applies these results
-    to the published rooted-tree component recurrence to improve the recorded O*(4^n) exact algorithm to O*(3^n),
-    with O*(2^n) space.
+  description: A deterministic algorithm detects inconsistent rooted triplets or constructs a tree minimizing
+    additional displays in $O^*(3^n)$ time and $O^*(2^n)$ space. For $p$ input triplets with pairwise disjoint
+    supports, the time bound is $O^*(23^p 3^{n-3p})$. The finite work sum is submultiplicative under unions
+    of taxon sets.
   authors:
   - The-Anh Vu-Le
   responsible_maintainers:
@@ -26,11 +26,12 @@ sources:
   authors:
   - The-Anh Vu-Le
   type: original-proof
-  location: docs/paper.pdf of this question directory, Lemma 1 through Corollary 6
-  relationship: formalizes
-  note: Source-reviewed draft accompanying this development. The numbered finite algebra and work claims are
-    formalized; the published raw-tree recurrence is adopted as background, and instruction-level runtime and
-    executable extraction are not formalized. AI assistance is disclosed below.
+  location: docs/paper.tex
+  relationship: other
+  note: Lean verifies the inductive display rule, feasibility under root splits, the component correspondence,
+    the weighted polynomial identity, membership decisions, the capped optimum with infeasibility, and the
+    finite work inequalities. The bit cost, packing tightness, local consensus preprocessing and extraction
+    of an executable tree are treated in the paper. Python tests check the implementation independently.
   author_endorsement: n/a
 - title: The complexity of inferring a minimally resolved phylogenetic supertree
   authors:
@@ -40,8 +41,9 @@ sources:
   id: doi:10.1137/100811489
   type: article
   relationship: background
-  location: SIAM Journal on Computing 41 (2012), 272–291; concluding MinIS question
+  location: SIAM Journal on Computing 41 (2012), 272–291, concluding MinIS question
   author_endorsement: not-contacted
+  note: The complexity and approximability question in Section 6.
 - title: Minimal phylogenetic supertrees and local consensus trees
   authors:
   - Jesper Jansson
@@ -50,9 +52,8 @@ sources:
   id: doi:10.3934/medsci.2018.2.181
   type: article
   relationship: background
-  location: AIMS Medical Science 5 (2018), 181–203; Lemma 1 and Section 4
-  note: Cited tree/component recurrence, MinIS NP-hardness, O*(4^n) algorithm, and local-consensus reduction;
-    not re-formalized.
+  location: AIMS Medical Science 5 (2018), 181–203, Lemma 1 and Section 4
+  note: Component recurrence and the O*(4^n) algorithm for MinIS.
   author_endorsement: not-contacted
 - title: Reconstructing minimal rooted trees
   authors:
@@ -61,160 +62,384 @@ sources:
   type: article
   relationship: background
   location: Discrete Applied Mathematics 127 (2003), 489–503
-  note: Underlying rooted-tree component characterization; not re-formalized.
+  note: Component characterization of feasible trees.
   author_endorsement: not-contacted
-- title: Set partitioning via inclusion–exclusion
+- title: Set partitioning via inclusion-exclusion
   authors:
   - Andreas Björklund
   - Thore Husfeldt
   - Mikko Koivisto
   id: doi:10.1137/070683933
   type: article
-  relationship: adapts
+  relationship: background
   location: SIAM Journal on Computing 39 (2009), 546–563
-  note: Classical bounded-weight partition framework; the concrete coefficient identity is proved locally using
-    Mathlib's finite inclusion–exclusion theorem.
+  note: Weighted set partitions by inclusion and exclusion.
   author_endorsement: not-contacted
 related_formalizations:
-- id: https://github.com/vltanh/phylogenetics-open-questions/tree/research/triplet-exact-20261129/jansson2012-complexity.1-minrs-inclusion-exclusion
+- id: https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/jansson2012-complexity.1-minrs-inclusion-exclusion
   relationship: adapts
-  note: Companion MinRS draft from the same research session. Generic finite partition source is copied locally
-    under PartitionIE; this package has no cross-directory dependency.
+  note: The MinRS and MinIS objectives use a common finite partition identity.
 automation:
   methods:
   - method: agent
-    models:
-    - GPT-6 Astra Pro
-    framework: OpenAI ChatGPT
-    tool_setup: Parallel research agents, primary-source searches, local Git worktrees, Python exact combinatorial
-      checks, manual Lean source inspection, and PDF rendering. No Lean compiler, kernel, Comparator or NanoDa
-      run.
-    cost:
-      wall_time: not tracked
-      spend_usd: not tracked
-    prompting_notes: The user requested longstanding combinatorial open problems, stronger results in the authors'
-      intended direction, one question directory per PR, a matching draft paper and Lean proof, and a Palomar-ready
-      package; compilation was not required.
-  notes: Original source creation and independent source review were followed by pinned compilation repair,
-    complete-library auditing and both independent kernels. Current evidence is in checks/build-repair-verification.json.
-    No human specialist review or external submission is claimed.
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lean and Mathlib, declaration axiom audit, Comparator and independent tests.
+    prompting_notes: Check split feasibility, unique resolutions, cutoff arithmetic, reconstruction, and the
+      component work sum.
+  notes: Challenge gives independent definitions and statements. Solution imports the proof library.
 status:
-  scope: The O*(3^n) exact-algorithm advance in the adopted component-plan interface. The original approximability
-    question remains open; literal tree/component background, transform implementation and bit-complexity/extraction
-    remain outside Lean. Partial scope unchanged. Current pinned compilation, 22 original targets, complete-library
-    audit and con-ron/NanoDa/Lean replay passed; see docs/AUDIT.md.
+  scope: Exact optimization on arbitrary rooted triplet input, allowing multifurcations. This result leaves
+    the polynomial approximation question to the separate analysis of the additional-triplet objective.
   sorry_count: 0
   sorry_in_definitions: 0
   main_results:
-  - declaration: PartitionIE.degree_rigidity
-    file: PartitionIE/Core.lean
+  - declaration: TripletMinChallenge.degree_rigidity
+    file: palomar/TripletMin/Solution.lean
     sorry_count: 0
     comparator_config: palomar/TripletMin/comparator.json
-  - declaration: PartitionIE.signedPolynomial_eq_covers
-    file: PartitionIE/Core.lean
+  - declaration: TripletMinChallenge.signedPolynomial_eq_covers
+    file: palomar/TripletMin/Solution.lean
     sorry_count: 0
     comparator_config: palomar/TripletMin/comparator.json
-  - declaration: PartitionIE.coefficient_eq_count
-    file: PartitionIE/Core.lean
+  - declaration: TripletMinChallenge.coefficient_eq_count
+    file: palomar/TripletMin/Solution.lean
     sorry_count: 0
     comparator_config: palomar/TripletMin/comparator.json
-  - declaration: PartitionIE.coefficient_pos_iff
-    file: PartitionIE/Core.lean
+  - declaration: TripletMinChallenge.coefficient_pos_iff
+    file: palomar/TripletMin/Solution.lean
     sorry_count: 0
     comparator_config: palomar/TripletMin/comparator.json
-  - declaration: PartitionIE.algebraicCosts_eq_feasibleCosts
-    file: PartitionIE/Core.lean
+  - declaration: TripletMinChallenge.algebraicCosts_eq_feasibleCosts
+    file: palomar/TripletMin/Solution.lean
     sorry_count: 0
     comparator_config: palomar/TripletMin/comparator.json
-  - declaration: PartitionIE.witness_split_iff
-    file: PartitionIE/Core.lean
+  - declaration: TripletMinChallenge.witness_split_iff
+    file: palomar/TripletMin/Solution.lean
     sorry_count: 0
     comparator_config: palomar/TripletMin/comparator.json
-  - declaration: TripletMin.component_count_le
-    file: TripletMin/Main.lean
+  - declaration: TripletMinChallenge.component_count_le
+    file: palomar/TripletMin/Solution.lean
     sorry_count: 0
     comparator_config: palomar/TripletMin/comparator.json
-  - declaration: TripletMin.totalCost_eq_joinScore
-    file: TripletMin/Main.lean
+  - declaration: TripletMinChallenge.totalCost_eq_joinScore
+    file: palomar/TripletMin/Solution.lean
     sorry_count: 0
     comparator_config: palomar/TripletMin/comparator.json
-  - declaration: TripletMin.empty_child_cost
-    file: TripletMin/Main.lean
+  - declaration: TripletMinChallenge.empty_child_cost
+    file: palomar/TripletMin/Solution.lean
     sorry_count: 0
     comparator_config: palomar/TripletMin/comparator.json
-  - declaration: TripletMin.local_coefficient_iff
-    file: TripletMin/Main.lean
+  - declaration: TripletMinChallenge.local_coefficient_iff
+    file: palomar/TripletMin/Solution.lean
     sorry_count: 0
     comparator_config: palomar/TripletMin/comparator.json
-  - declaration: TripletMin.stepCosts_eq_algebraicCosts
-    file: TripletMin/Main.lean
+  - declaration: TripletMinChallenge.stepCosts_eq_algebraicCosts
+    file: palomar/TripletMin/Solution.lean
     sorry_count: 0
     comparator_config: palomar/TripletMin/comparator.json
-  - declaration: TripletMin.unordered_partition_padding
-    file: TripletMin/Main.lean
+  - declaration: TripletMinChallenge.unordered_partition_padding
+    file: palomar/TripletMin/Solution.lean
     sorry_count: 0
     comparator_config: palomar/TripletMin/comparator.json
-  - declaration: TripletMin.planBlocks_partition
-    file: TripletMin/Main.lean
+  - declaration: TripletMinChallenge.planBlocks_partition
+    file: palomar/TripletMin/Solution.lean
     sorry_count: 0
     comparator_config: palomar/TripletMin/comparator.json
-  - declaration: TripletMin.proper_partition_card_ge_two
-    file: TripletMin/Main.lean
+  - declaration: TripletMinChallenge.proper_partition_card_ge_two
+    file: palomar/TripletMin/Solution.lean
     sorry_count: 0
     comparator_config: palomar/TripletMin/comparator.json
-  - declaration: TripletMin.joinScore_eq_sum_planBlocks
-    file: TripletMin/Main.lean
+  - declaration: TripletMinChallenge.joinScore_eq_sum_planBlocks
+    file: palomar/TripletMin/Solution.lean
     sorry_count: 0
     comparator_config: palomar/TripletMin/comparator.json
-  - declaration: TripletMin.local_plan_iff_unordered_partition
-    file: TripletMin/Main.lean
+  - declaration: TripletMinChallenge.local_plan_iff_unordered_partition
+    file: palomar/TripletMin/Solution.lean
     sorry_count: 0
     comparator_config: palomar/TripletMin/comparator.json
-  - declaration: TripletMin.local_coefficient_iff_unordered_partition
-    file: TripletMin/Main.lean
+  - declaration: TripletMinChallenge.local_coefficient_iff_unordered_partition
+    file: palomar/TripletMin/Solution.lean
     sorry_count: 0
     comparator_config: palomar/TripletMin/comparator.json
-  - declaration: TripletMin.subset_weight_sum
-    file: TripletMin/Main.lean
+  - declaration: TripletMinChallenge.subset_weight_sum
+    file: palomar/TripletMin/Solution.lean
     sorry_count: 0
     comparator_config: palomar/TripletMin/comparator.json
-  - declaration: TripletMin.finite_work_bound
-    file: TripletMin/Main.lean
+  - declaration: TripletMinChallenge.finite_work_bound
+    file: palomar/TripletMin/Solution.lean
     sorry_count: 0
     comparator_config: palomar/TripletMin/comparator.json
-  - declaration: TripletMin.charged_work_bound
-    file: TripletMin/Main.lean
+  - declaration: TripletMinChallenge.charged_work_bound
+    file: palomar/TripletMin/Solution.lean
     sorry_count: 0
     comparator_config: palomar/TripletMin/comparator.json
-  - declaration: TripletMin.additional_order_iff
-    file: TripletMin/Main.lean
+  - declaration: TripletMinChallenge.additional_order_iff
+    file: palomar/TripletMin/Solution.lean
     sorry_count: 0
     comparator_config: palomar/TripletMin/comparator.json
-  - declaration: TripletMin.additional_equality_iff
-    file: TripletMin/Main.lean
+  - declaration: TripletMinChallenge.additional_equality_iff
+    file: palomar/TripletMin/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletMin/comparator.json
+  - declaration: TripletMinChallenge.tree_legal
+    file: palomar/TripletMin/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletMin/comparator.json
+  - declaration: TripletMinChallenge.root_count
+    file: palomar/TripletMin/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletMin/comparator.json
+  - declaration: TripletMinChallenge.triple_unique
+    file: palomar/TripletMin/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletMin/comparator.json
+  - declaration: TripletMinChallenge.resolution_bound
+    file: palomar/TripletMin/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletMin/comparator.json
+  - declaration: TripletMinChallenge.root_feasible
+    file: palomar/TripletMin/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletMin/comparator.json
+  - declaration: TripletMinChallenge.enumeration
+    file: palomar/TripletMin/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletMin/comparator.json
+  - declaration: TripletMinChallenge.closed_iff
+    file: palomar/TripletMin/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletMin/comparator.json
+  - declaration: TripletMinChallenge.merge_split
+    file: palomar/TripletMin/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletMin/comparator.json
+  - declaration: TripletMinChallenge.split_lift
+    file: palomar/TripletMin/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletMin/comparator.json
+  - declaration: TripletMinChallenge.entry_le
+    file: palomar/TripletMin/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletMin/comparator.json
+  - declaration: TripletMinChallenge.decision_split
+    file: palomar/TripletMin/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletMin/comparator.json
+  - declaration: TripletMinChallenge.table_correct
+    file: palomar/TripletMin/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletMin/comparator.json
+  - declaration: TripletMinChallenge.optimum
+    file: palomar/TripletMin/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletMin/comparator.json
+  - declaration: TripletMinChallenge.local_work
+    file: palomar/TripletMin/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletMin/comparator.json
+  - declaration: TripletMinChallenge.cells_union
+    file: palomar/TripletMin/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletMin/comparator.json
+  - declaration: TripletMinChallenge.work_union
+    file: palomar/TripletMin/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletMin/comparator.json
+  - declaration: TripletMinChallenge.work_triple
+    file: palomar/TripletMin/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletMin/comparator.json
+  - declaration: TripletMinChallenge.packing_bound
+    file: palomar/TripletMin/Solution.lean
     sorry_count: 0
     comparator_config: palomar/TripletMin/comparator.json
   compilation: passed
-  kernel_verification: con-ron, NanoDa and Lean accepted all original targets
-  axiom_audit: 'Enforcing complete-library audit: 150 public/private declarations; standard three axioms only.'
+  kernel_verification: Lean, NanoDa and verified Con-Ron
+  axiom_audit: The library and Solution use only the listed standard axioms.
+  question_status: Claimed
+  result_status: Partial
+  compiled: true
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
 fidelity:
-  divergences: The generic algebra is stated for arbitrary slot-dependent families and nonnegative weights,
-    then specialized to MinIS. The formalization uses finite component plans as the adopted recurrence model,
-    not a new literal tree formalization. Runtime accounting is formalized as the exact finite sum given per-state
-    charges; transforms, bit-operation semantics, and the Python implementation remain separately reasoned
-    and tested.
+  divergences: Lean verifies the inductive display rule, feasibility under root splits, the component correspondence,
+    the weighted polynomial identity, membership decisions, the capped optimum with infeasibility, and the
+    finite work inequalities. The bit cost, packing tightness, local consensus preprocessing and extraction
+    of an executable tree are treated in the paper. Python tests check the implementation independently.
 review:
-  status: agent-source-reviewed; pinned kernel checks passed; mathematical scope Partial
+  status: AI reviewed and Lean verified
   reviewers:
-  - OpenAI ChatGPT primary agent
-  - OpenAI ChatGPT independent research agent
-  notes: 'Current checks: docs/AUDIT.md and checks/build-repair-verification.json. No independent human peer
-    review, external registry submission or original-author endorsement is claimed.'
+  - Automated mathematical review
+  notes: Direct enumeration compares feasible and infeasible inputs, minimum scores and tree witnesses. Cut
+    enumeration tests the component criterion and packing bounds.
 alignment:
-  namespace: TripletMinChallenge
-  map: docs/theorem-map.md of the question directory
-  comparator: palomar/TripletMin/comparator.json relative to the Lean project
-  project_path: jansson2012-complexity.6-exact-triplet-minimization/lean
-  archive_project_path: lean
-  status: Original statements preserved and kernel-checked; Partial source scope retained
-acknowledgements: Lean 4, Mathlib, the cited original authors, and the maintainer's reference layout.
+  namespace: TripletMin
+  verification_status: Lean verified
+  statements:
+  - source: lem:degree
+    lean: TripletMinChallenge.degree_rigidity
+    module: TripletMin.Solution
+    status: formalized
+  - source: thm:coefficient
+    lean: TripletMinChallenge.signedPolynomial_eq_covers
+    module: TripletMin.Solution
+    status: formalized
+  - source: thm:coefficient
+    lean: TripletMinChallenge.coefficient_eq_count
+    module: TripletMin.Solution
+    status: formalized
+  - source: thm:coefficient
+    lean: TripletMinChallenge.coefficient_pos_iff
+    module: TripletMin.Solution
+    status: formalized
+  - source: thm:coefficient
+    lean: TripletMinChallenge.algebraicCosts_eq_feasibleCosts
+    module: TripletMin.Solution
+    status: formalized
+  - source: prop:witness
+    lean: TripletMinChallenge.witness_split_iff
+    module: TripletMin.Solution
+    status: formalized
+  - source: thm:work
+    lean: TripletMinChallenge.component_count_le
+    module: TripletMin.Solution
+    status: formalized
+  - source: prop:local
+    lean: TripletMinChallenge.totalCost_eq_joinScore
+    module: TripletMin.Solution
+    status: formalized
+  - source: prop:local
+    lean: TripletMinChallenge.empty_child_cost
+    module: TripletMin.Solution
+    status: formalized
+  - source: prop:local
+    lean: TripletMinChallenge.local_coefficient_iff
+    module: TripletMin.Solution
+    status: formalized
+  - source: prop:local
+    lean: TripletMinChallenge.stepCosts_eq_algebraicCosts
+    module: TripletMin.Solution
+    status: formalized
+  - source: prop:local
+    lean: TripletMinChallenge.unordered_partition_padding
+    module: TripletMin.Solution
+    status: formalized
+  - source: prop:local
+    lean: TripletMinChallenge.planBlocks_partition
+    module: TripletMin.Solution
+    status: formalized
+  - source: prop:local
+    lean: TripletMinChallenge.proper_partition_card_ge_two
+    module: TripletMin.Solution
+    status: formalized
+  - source: prop:local
+    lean: TripletMinChallenge.joinScore_eq_sum_planBlocks
+    module: TripletMin.Solution
+    status: formalized
+  - source: prop:local
+    lean: TripletMinChallenge.local_plan_iff_unordered_partition
+    module: TripletMin.Solution
+    status: formalized
+  - source: prop:local
+    lean: TripletMinChallenge.local_coefficient_iff_unordered_partition
+    module: TripletMin.Solution
+    status: formalized
+  - source: thm:work
+    lean: TripletMinChallenge.subset_weight_sum
+    module: TripletMin.Solution
+    status: formalized
+  - source: thm:work
+    lean: TripletMinChallenge.finite_work_bound
+    module: TripletMin.Solution
+    status: formalized
+  - source: thm:work
+    lean: TripletMinChallenge.charged_work_bound
+    module: TripletMin.Solution
+    status: formalized
+  - source: cor:additional
+    lean: TripletMinChallenge.additional_order_iff
+    module: TripletMin.Solution
+    status: formalized
+  - source: cor:additional
+    lean: TripletMinChallenge.additional_equality_iff
+    module: TripletMin.Solution
+    status: formalized
+  - source: lem:tree
+    lean: TripletMinChallenge.tree_legal
+    module: TripletMin.Solution
+    status: formalized
+  - source: lem:tree
+    lean: TripletMinChallenge.root_count
+    module: TripletMin.Solution
+    status: formalized
+  - source: lem:tree
+    lean: TripletMinChallenge.triple_unique
+    module: TripletMin.Solution
+    status: formalized
+  - source: lem:tree
+    lean: TripletMinChallenge.resolution_bound
+    module: TripletMin.Solution
+    status: formalized
+  - source: lem:tree
+    lean: TripletMinChallenge.root_feasible
+    module: TripletMin.Solution
+    status: formalized
+  - source: lem:components
+    lean: TripletMinChallenge.enumeration
+    module: TripletMin.Solution
+    status: formalized
+  - source: lem:components
+    lean: TripletMinChallenge.closed_iff
+    module: TripletMin.Solution
+    status: formalized
+  - source: lem:components
+    lean: TripletMinChallenge.merge_split
+    module: TripletMin.Solution
+    status: formalized
+  - source: lem:components
+    lean: TripletMinChallenge.split_lift
+    module: TripletMin.Solution
+    status: formalized
+  - source: thm:entry
+    lean: TripletMinChallenge.entry_le
+    module: TripletMin.Solution
+    status: formalized
+  - source: thm:entry
+    lean: TripletMinChallenge.decision_split
+    module: TripletMin.Solution
+    status: formalized
+  - source: thm:exact
+    lean: TripletMinChallenge.table_correct
+    module: TripletMin.Solution
+    status: formalized
+  - source: thm:exact
+    lean: TripletMinChallenge.optimum
+    module: TripletMin.Solution
+    status: formalized
+  - source: thm:work
+    lean: TripletMinChallenge.local_work
+    module: TripletMin.Solution
+    status: formalized
+  - source: thm:packing
+    lean: TripletMinChallenge.cells_union
+    module: TripletMin.Solution
+    status: formalized
+  - source: thm:packing
+    lean: TripletMinChallenge.work_union
+    module: TripletMin.Solution
+    status: formalized
+  - source: thm:packing
+    lean: TripletMinChallenge.work_triple
+    module: TripletMin.Solution
+    status: formalized
+  - source: thm:packing
+    lean: TripletMinChallenge.packing_bound
+    module: TripletMin.Solution
+    status: formalized
+  coverage: A deterministic algorithm detects inconsistent rooted triplets or constructs a tree minimizing
+    additional displays in $O^*(3^n)$ time and $O^*(2^n)$ space. For $p$ input triplets with pairwise disjoint
+    supports, the time bound is $O^*(23^p 3^{n-3p})$. The finite work sum is submultiplicative under unions
+    of taxon sets.
+acknowledgements: Lean 4 and Mathlib

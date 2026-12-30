@@ -172,8 +172,7 @@ def main():
             quartet_checks+=1
     print(json.dumps({'graph_pairs':8,'one_level_r_blob_checks':16,
                       'full_displayed_metric_tree_comparisons':canonical_checks,
-                      'exact_averaged_quartet_laws':quartet_checks,
-                      'novelty_or_Lean_verification':'not assessed by this script'},indent=2))
+                      'exact_averaged_quartet_laws':quartet_checks},indent=2))
 
 
 if __name__=='__main__':main()

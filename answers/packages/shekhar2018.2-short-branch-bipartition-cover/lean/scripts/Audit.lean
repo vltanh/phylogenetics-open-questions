@@ -1,41 +1,42 @@
 module
-import BipartitionCover.Main
-#print axioms BipartitionCover.clade_floor_minimum
-#print axioms BipartitionCover.universal_floor_even
-#print axioms BipartitionCover.universal_floor_odd
-#print axioms BipartitionCover.central_split_upper
-#print axioms BipartitionCover.central_binomial_window
-#print axioms BipartitionCover.central_seven_eighths
-#print axioms BipartitionCover.star_split_window
-#print axioms BipartitionCover.large_compatible_unique
-#print axioms BipartitionCover.same_side_laminar
-#print axioms BipartitionCover.exchangeable_collision_bound
-#print axioms BipartitionCover.first_moment_formula
-#print axioms BipartitionCover.second_moment_formula
-#print axioms BipartitionCover.cover_union_bound
-#print axioms BipartitionCover.cover_uniform_bound
-#print axioms BipartitionCover.positive_functional_second_moment
-#print axioms BipartitionCover.iid_second_moment_bound
-#print axioms BipartitionCover.finite_cover_obstruction
-#print axioms BipartitionCover.logarithmic_obstruction_conditions
-#print axioms BipartitionCover.cover_exponential_bound
-#print axioms BipartitionCover.confidence_obstruction
-#print axioms BipartitionCover.coupled_event_bound
-#print axioms BipartitionCover.finite_event_union_bound
-#print axioms BipartitionCover.coupled_union_bound
-#print axioms BipartitionCover.positive_branch_transfer
-#print axioms BipartitionCover.combine_obstructions
-#print axioms BipartitionCover.integer_window_parameters
-#print axioms BipartitionCover.interior_binomial_lower
-#print axioms BipartitionCover.collision_to_window_bound
-#print axioms BipartitionCover.logarithmic_window_size
-#print axioms BipartitionCover.central_window_obstruction
-#print axioms BipartitionCover.crossing_cherry_pairs
-#print axioms BipartitionCover.coin_row_survival
-#print axioms BipartitionCover.independent_blocker_failure
-#print axioms BipartitionCover.blocker_logarithmic_obstruction
-#print axioms BipartitionCover.blocker_exponential_scale
-#print axioms BipartitionCover.triple_blocker_bounds
-#print axioms BipartitionCover.finite_triple_obstruction
-#print axioms BipartitionCover.fixed_length_transfer
-#print axioms BipartitionCover.perturbed_confidence_obstruction
+public meta import Lean
+import all BipartitionCover.Analytic
+import all BipartitionCover.Arithmetic
+import all BipartitionCover.Blockers
+import all BipartitionCover.Collision
+import all BipartitionCover.Defs
+import all BipartitionCover.FiniteLaw
+import all BipartitionCover.LongBranch
+import all BipartitionCover.Main
+import all BipartitionCover.SecondMoment
+import all BipartitionCover.Transfer
+import all BipartitionCover.Window
+import all BipartitionCover.Solution
+
+open Lean Elab Command
+
+run_cmd do
+  let mods : List Name := [`BipartitionCover.Analytic, `BipartitionCover.Arithmetic, `BipartitionCover.Blockers, `BipartitionCover.Collision, `BipartitionCover.Defs, `BipartitionCover.FiniteLaw, `BipartitionCover.LongBranch, `BipartitionCover.Main, `BipartitionCover.SecondMoment, `BipartitionCover.Transfer, `BipartitionCover.Window, `BipartitionCover.Solution]
+  let req : List Name := [`BipartitionCoverChallenge.clade_floor_minimum, `BipartitionCoverChallenge.universal_floor_even, `BipartitionCoverChallenge.universal_floor_odd, `BipartitionCoverChallenge.central_split_upper, `BipartitionCoverChallenge.central_binomial_window, `BipartitionCoverChallenge.central_seven_eighths, `BipartitionCoverChallenge.star_split_window, `BipartitionCoverChallenge.large_compatible_unique, `BipartitionCoverChallenge.same_side_laminar, `BipartitionCoverChallenge.exchangeable_collision_bound, `BipartitionCoverChallenge.first_moment_formula, `BipartitionCoverChallenge.second_moment_formula, `BipartitionCoverChallenge.cover_union_bound, `BipartitionCoverChallenge.cover_uniform_bound, `BipartitionCoverChallenge.positive_functional_second_moment, `BipartitionCoverChallenge.iid_second_moment_bound, `BipartitionCoverChallenge.finite_cover_obstruction, `BipartitionCoverChallenge.logarithmic_obstruction_conditions, `BipartitionCoverChallenge.cover_exponential_bound, `BipartitionCoverChallenge.confidence_obstruction, `BipartitionCoverChallenge.coupled_event_bound, `BipartitionCoverChallenge.finite_event_union_bound, `BipartitionCoverChallenge.coupled_union_bound, `BipartitionCoverChallenge.positive_branch_transfer, `BipartitionCoverChallenge.combine_obstructions, `BipartitionCoverChallenge.integer_window_parameters, `BipartitionCoverChallenge.interior_binomial_lower, `BipartitionCoverChallenge.collision_to_window_bound, `BipartitionCoverChallenge.logarithmic_window_size, `BipartitionCoverChallenge.central_window_obstruction, `BipartitionCoverChallenge.crossing_cherry_pairs, `BipartitionCoverChallenge.coin_row_survival, `BipartitionCoverChallenge.independent_blocker_failure, `BipartitionCoverChallenge.blocker_logarithmic_obstruction, `BipartitionCoverChallenge.blocker_exponential_scale, `BipartitionCoverChallenge.triple_blocker_bounds, `BipartitionCoverChallenge.finite_triple_obstruction, `BipartitionCoverChallenge.fixed_length_transfer, `BipartitionCoverChallenge.perturbed_confidence_obstruction, `BipartitionCoverChallenge.finite_stem_limit, `BipartitionCoverChallenge.uniform_stem_obstruction, `BipartitionCoverChallenge.absorption_eigenfunction, `BipartitionCoverChallenge.finite_absorption_tail, `BipartitionCoverChallenge.long_branch_cap, `BipartitionCoverChallenge.exact_stem_obstruction]
+  let env ← getEnv
+  let mut tested : NameSet := {}
+  let mut present : NameSet := {}
+  for nm in env.header.moduleNames, md in env.header.moduleData do
+    if mods.contains nm then
+      present := present.insert nm
+      for decl in md.constNames do
+        unless tested.contains decl do
+          tested := tested.insert decl
+          let axioms ← liftCoreM <| collectAxioms decl
+          for a in axioms do
+            unless a == `propext || a == `Classical.choice || a == `Quot.sound do
+              throwError m!"{decl} uses {a}"
+  for nm in mods do
+    unless present.contains nm do throwError m!"missing module {nm}"
+  for n in req do
+    unless env.contains n do throwError m!"missing declaration {n}"
+    let axioms ← liftCoreM <| collectAxioms n
+    for a in axioms do
+      unless a == `propext || a == `Classical.choice || a == `Quot.sound do
+        throwError m!"{n} uses {a}"
+  logInfo m!"Checked {tested.size} declarations"

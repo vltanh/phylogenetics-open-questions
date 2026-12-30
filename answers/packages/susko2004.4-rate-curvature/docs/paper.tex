@@ -6,7 +6,7 @@
 \newtheorem{lemma}[theorem]{Lemma}
 \newcommand{\R}{\mathbb R}
 \title{An exact curvature classification for misspecified gamma distance corrections}
-\author{Research draft for question susko2004.4}
+\author{}
 \date{29 November 2026}
 \begin{document}
 \maketitle
@@ -22,9 +22,10 @@ we reduce the entire curvature problem to a rational polynomial and give an exac
 root-and-sign certificate algorithm using classical Sturm isolation. Zero-rate atoms
 and repeated rates are included. We also give an explicit distance beyond which
 every finite positive true rate distribution has strictly positive curvature.
-The broad catalogue question remains \textbf{Partial}; the stated restricted results
-are \textbf{Claimed}. The associated Lean sources are a source-reviewed draft with
-no proof holes in the implementation or solution, but have \textbf{not been compiled}.
+For $n$ distinct nonnegative true rates, of which $m>0$ are positive,
+the sharp maximum number of changes is $n+m-2$. Rational laws attain
+this maximum simultaneously for all shapes in any fixed compact
+positive interval.
 The underlying correction formula, local variance criterion and divergent relative
 distance for finite positive support were already established by Soubrier et al.
 \end{abstract}
@@ -43,14 +44,7 @@ More directly, Soubrier et al.~\cite{Soubrier}, equation (10), give the correcti
 for arbitrary discrete true rates fitted by a continuous gamma distribution.
 Their Theorem 1 and appendix establish a local variance criterion and show
 that the inferred-to-true distance ratio diverges for finite true rate support
-bounded away from zero. Thus the model, its correction formula, local curvature
-diagnosis, overestimation and underestimation, and the divergent relative-distance
-tail are prior results. Our proposed addition is the exact global two-atom
-curvature phase diagram, including all equality cases, its extension to a complete
-polynomial decision procedure for arbitrary finite rational true rate support,
-and a quantitative finite-support bound for the sign of the \emph{second derivative}.
-We found no statement of this classification in the retrievable sources screened;
-this is not a certification of exhaustive novelty.
+bounded away from zero. We study the global sign diagram and sharp zero counts.
 
 McTavish, Steel and Holder~\cite{McTavish} prove broad inconsistency results for
 nonlinear corrected distances. We do not claim a new general neighbor-joining
@@ -60,13 +54,6 @@ from the one used here. The present statements concern a fixed \emph{continuous}
 gamma correction. They do not automatically describe the finite-category
 gamma correction in phylogenetic software, an estimated gamma shape, or a joint
 tree likelihood with several nonzero substitution eigenvalues.
-
-Before this work, a repository screen inspected 286 pull requests and the root
-trees of 307 available branches. It found no prior \texttt{susko2004.4} directory
-or exact-ID attempt. The related \texttt{susko2004.1} pull request~11 was excluded:
-its full paper treats fixed single-rate K80/HKY/TN93 underestimation, without the
-continuous-gamma curvature classification considered here. The selection record
-and source links accompany this paper.
 
 \section{The correction and the two-rate classification}
 
@@ -280,10 +267,7 @@ Every finite distribution with strictly positive rates can satisfy these
 assumptions after merging repeated rates: take the smallest rate as $a$,
 the largest as $b$, and any positive gap to the next distinct rate.
 A single-atom distribution has $C=0$ and permits any $\delta>0$.
-The theorem supplies a finite, computable sign certificate. It does not
-bound the number of earlier curvature changes for three or more distinct
-rates. Nor does the known divergence of $g(t)/t$ alone logically imply
-eventual positivity of $g''$; the derivative calculation supplies that step.
+The derivative calculation supplies an explicit time beyond which the curvature is positive.
 
 \section{Exact classification for arbitrary finite rational rate laws}
 
@@ -401,13 +385,112 @@ algorithm, \emph{not an additional Lean-formalized example theorem}.
 Its mean rate is $\mu=99909901/10^6$; dividing all rates by $\mu$ gives a
 mean-one law and multiplies all crossing distances by $\mu$.
 
+\section{Sharp bounds by support size}
+
+The degree of the lattice polynomial can be very large even for a small
+support. A different bound applies without a common lattice.
+
+\begin{theorem}[Sharp support bound]\label{thm:sharp}
+Let $n$ be the number of distinct true rates, all nonnegative, with
+positive masses. Let $m\ge1$ of the rates be positive. For any $\beta>0$,
+$g''$ has at most $n+m-2$ real zeros, counting multiplicities.
+For any compact interval $[b,B]\subset(0,\infty)$, a single mean-one
+rational rate law with rational masses attains this bound by simple zeros
+on $(0,\infty)$ for every $\beta\in[b,B]$. This holds both for $m=n$
+and for $m=n-1$.
+\end{theorem}
+
+\begin{proof}
+Write $M_k=\sum_i w_i r_i^k e^{-r_i t}$, $L=M_0$. Since $M_1>0$,
+the curvature numerator satisfies
+\[
+ (\beta+1)M_1^2-\beta L M_2
+   =M_1^2\bigl(1-(\beta L/M_1)'\bigr).
+\]
+All other factors in $g''$ are strictly positive and analytic on the real
+line. Start with $A=\beta L$, $H=M_1$. More generally let $A$ be a real
+linear combination of the $n$ exponentials and $H$ a combination supported
+on $m$ of them with strictly positive coefficients there. We bound the
+zeros of $(A/H)'-1$.
+
+Let $c$ be the smallest rate occurring in $H$. Set $A_1=-A'-cA+H$
+and $H_1=-H'-cH$. For $m>1$, $H_1$ has positive coefficients on exactly
+the remaining $m-1$ rates. Put $U=A_1/H_1$. Direct differentiation gives
+\begin{align*}
+ e^{ct}(HU-A)&=e^{ct}\frac{H^2}{H_1}\bigl(1-(A/H)'\bigr),\\
+ (e^{ct}(HU-A))'&=e^{ct}H(U'-1).
+\end{align*}
+Thus each reduction costs at most one zero by Rolle's theorem, including
+the loss of one order at each multiple zero. This applies to any finite
+list of zeros. When $m=1$, $1-(A/H)'=A_1/H$ and the coefficient at $c$
+in $A_1$ is that of $H$, hence nonzero. A nonzero sum of at most $n$
+distinct real exponentials has at most $n-1$ real zeros with multiplicity.
+Indeed, divide by one nonzero term and differentiate, eliminating that
+term, and apply Rolle's theorem inductively. The terminal nonvanishing
+also rules out an identically zero function at any preceding step.
+The total bound is $(m-1)+(n-1)$.
+
+For sharpness with $m=n$, take $r_i=R^i$ for $0\le i<n$ and masses
+proportional to $r_i$, where $R$ is a large integer. Use the unnormalized
+moments $P_k(t)=\sum_j r_j^{k+1} e^{-r_j t}$ and set
+$Q_\beta(y)=(1+\beta)y_1^2-\beta y_0 y_2$. Normalizing the weights
+multiplies this quadratic by a positive factor. Define
+\[
+ c_0=b/2,\qquad D=\log(R/c_0),\qquad
+ t_i=1/r_i,\qquad s_i=D/r_i\quad(i\ge1\ \text{for }s_i).
+\]
+Take $1<D<R$, so $0<t_i<s_i<t_{i-1}$ for $i\ge1$.
+For $k=0,1,2$, write $x=r_j/r_i$. At $t_i$,
+\[
+ 0\le \frac{P_k(t_i)}{r_i^{k+1}}-e^{-1}\le\frac{25}{R-1}.
+\]
+Indeed, the terms below $i$ sum to at most $\sum_{h\ge1}R^{-h}$
+and those above use $x^{k+1}e^{-x}\le24/x$ for $x\ge1$, by the
+fourth term of the exponential series of positive degree.
+At $s_i$ the analogous bound is
+\[
+ \left|\frac{R P_k(s_i)}{r_i^{k+1}}-c_0-\mathbf{1}_{k=0}\right|
+ \le \frac{D}{R}+\frac{1}{R-1}+\frac{720R}{R^3-1}.
+\]
+The term at $i$ is exactly $c_0$. The preceding term
+$R^{-k}e^{-D/R}$ differs from $\mathbf{1}_{k=0}$ by at most $D/R$.
+The lower tail starts at $h=2$ and is bounded by $R\sum_{h\ge2}R^{-h}$.
+For the upper tail use $x^{k+1} e^{-Dx}\le720/x^3$.
+
+The scaling factors of $P_1^2$ and $P_0P_2$ coincide at each witness.
+The limiting values of the scaled quadratic are $e^{-2}$ and
+$c_0^2-\beta c_0\le-b^2/4$, respectively. The displayed errors are
+independent of $n$ and $i$, and the quadratic converges uniformly for
+$\beta\in[b,B]$. Thus a single sufficiently large $R$ works for every
+support size. The alternating signs from $t_{n-1}$ to $t_0$ give
+$2n-2$ disjoint open intervals with zeros. The upper bound forces each
+zero to be simple and excludes any others.
+
+For $m=n-1$, start with $m$ positive atoms and add a sufficiently small
+positive rational mass at zero. All strict witness signs persist by
+compactness in $\beta$ and continuity. If $a$ is the smallest positive
+rate and $w_0,w_a$ are the masses at zero and $a$, multiplying the
+curvature numerator by $e^{at}$ gives the limit $-\beta w_0w_a a^2<0$.
+Hence there is another change beyond $t_0$, giving $2m-1=n+m-2$ in
+total. In both cases dividing the rates by their rational mean rescales
+time and preserves all signs and multiplicities.
+\end{proof}
+
+The positive-support witnesses also yield smooth probability densities
+with arbitrarily many changes. Replace each atom by a nonnegative smooth
+bump of equal mass in a small interval about that rate, disjoint from zero.
+For fixed $n$ all witness moments converge by continuity, so the strict
+signs persist uniformly on the same compact shape interval. The transforms
+are real analytic by compact support. Opposite endpoint signs therefore
+force a sign-changing zero in each interval. Rescaling restores unit mean.
+
 \section{Formal correspondence and reproducibility}
 
-The Lean draft is pinned to Lean \texttt{v4.37.0-rc1} and the Mathlib commit
+The Lean library is pinned to Lean \texttt{v4.37.0-rc1} and the Mathlib commit
 recorded in the reference layout. It starts from the actual function
 $g(t)=\beta(\exp(-\log L(t)/\beta)-1)$. The exponential sums,
 their first derivatives and the second derivative of $g$ are proved from
-Mathlib's calculus lemmas; no analytic bridge is assumed as an axiom.
+Mathlib's calculus lemmas.
 The finite-support theorem proves its exponentially tilted tail bound
 from the concrete rates and weights.
 The polynomial extension proves the finite-moment factorization and links the
@@ -451,24 +534,15 @@ Theorem~\ref{thm:polynomial}, zeros &
 Theorem~\ref{thm:polynomial}, bounds &
 \path{latticeCurvaturePolynomial_degree},
 \path{lattice_curvature_zero_count}\\
+Theorem~\ref{thm:sharp}, distinct zeros &
+\path{support_curvature_zero_count}\\
 \bottomrule
 \end{tabular}
 \end{center}
 
 In Lean, the total real logarithm has $\log 0=0$, so the definition
 \texttt{tailTime} equals zero when $A=0$, exactly as in the paper's separate branch.
-The independent Palomar Challenge repeats the definitions and theorem
-statements, with intentional challenge holes. The Solution has matching
-statements and delegates to the implementation. The implementation and
-Solution contain no \texttt{sorry}, \texttt{admit} or custom axioms.
-The source audit compares all copied definitions and theorem signatures.
-The supplied axiom audit is prepared but has not been executed.
-No Lean compilation, kernel verification or Comparator run is claimed.
-Exact rational checks, phase-boundary examples, and high-precision
-finite-difference checks of the actual correction are separate executable
-sanity checks; they are not substitutes for kernel checking.
-The arbitrary-finite certificate checks additionally use classical exact
-polynomial root-counting outside Lean, as stated above.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. Multiplicities, sharpness and smooth densities are manuscript arguments. Sturm isolation and certificate checking are external.
 
 \section{What remains open}
 
@@ -480,8 +554,6 @@ characterization sufficient to choose statistically consistent practical
 tree-building corrections across those settings. The classifier here is
 an exact diagnostic for prescribed two-atom models and arbitrary finite
 rational true rate laws, not an estimator of those models from an alignment.
-A proposed induction producing arbitrarily many curvature changes is recorded
-separately as unproved future work; no sharp support-size bound is claimed here.
 
 \begin{thebibliography}{9}
 \bibitem{Susko}

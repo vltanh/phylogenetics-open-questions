@@ -1,21 +1,29 @@
-import SparseClades.Sparse
+module
 
+public import SparseClades.Sparse
+
+public section
+noncomputable section
 namespace SparseClades
+open SparseCladesChallenge
 
 open Finset
 variable {α : Type*} [DecidableEq α]
 
+omit [DecidableEq α] in
 theorem compatible_symm (A B : Finset α) (h : Compatible A B) : Compatible B A := by
   rcases h with h | h | h
   · exact Or.inl h.symm
   · exact Or.inr (Or.inr h)
   · exact Or.inr (Or.inl h)
 
+omit [DecidableEq α] in
 theorem conflict_filter_laminar (R : Finset (Finset α)) : Laminar (conflictFilter R) := by
   classical
   intro A hA B hB
   exact (Finset.mem_filter.mp hA).2 B (Finset.mem_filter.mp hB).1
 
+omit [DecidableEq α] in
 theorem conflict_filter_eq (R : Finset (Finset α)) (hR : Laminar R) :
     conflictFilter R = R := by
   classical
@@ -132,7 +140,7 @@ theorem hybrid_exact (U : Finset α) (S H : Finset (Finset α))
   rw [preliminary_exact U S H p q τ hHS hH hfreq hpositive hsafe hzero hgap herror]
   exact conflict_filter_eq H hH
 
-/-- Sparse execution is the same estimator; population identities still use S. -/
+/-- Support reduction applies to the empirical table. -/
 theorem pass_support_iff (U : Finset α) (S K : Finset (Finset α))
     (q : Finset α → ℝ) (A : Finset α) (τ : ℝ)
     (hKS : K ⊆ S) (hzero : ∀ D ∈ S, D ∉ K → q D = 0) :

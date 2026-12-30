@@ -1,6 +1,6 @@
 """Exact algorithms for sparse three-taxon equidistant lassos.
 
-Rows are (lower, upper, coefficient); ordinary rooted triples use coefficient 2,
+Rows are (lower, upper, coefficient). Ordinary rooted triples use coefficient 2,
 including a self-loop for an unresolved triple. Fractions keep all certificates
 exact. Generic nonzero coefficients are supported as well.
 """
@@ -35,7 +35,7 @@ def analyze(vertices, rows, values=None):
                     continue
                 c = rows[i][2]
                 d = Q(0) if vals is None else vals[i]
-                # forward means x is the upper endpoint: h(y)=d-c*h(x).
+                # forward means x is the upper endpoint. Then h(y)=d-c*h(x).
                 a, b = (-c, d) if forward else (-1/c, d/c)
                 root[y], parent[y], depth[y] = r, x, depth[x] + 1
                 scale[y], offset[y] = a*scale[x], a*offset[x] + b
@@ -71,7 +71,7 @@ def analyze(vertices, rows, values=None):
 
 
 def validate_certificate(vertices, rows, result):
-    """Check precisely the hypotheses of TripleGain.Forest in the Lean draft."""
+    """Check precisely the hypotheses of TripleGain.Forest in the Lean library."""
     r, p, d, a = (result[k] for k in ('root', 'parent', 'depth', 'scale'))
     for v in vertices:
         assert r[r[v]] == r[v] and r[p[v]] == r[v]

@@ -1,4 +1,9 @@
-import ResistanceKalmanson.Forest
+module
+
+public import ResistanceKalmanson.Forest
+
+@[expose] public section
+
 
 /-! Complete fixed-order, all-positive-conductance classification. -/
 noncomputable section
@@ -61,7 +66,7 @@ theorem uniform_quartet_iff {G : SimpleGraph V} (hG : G.Connected)
     rw [hz]
     exact ⟨pairingMass_nonneg hw a b c d, pairingMass_nonneg hw a d b c⟩
 
-/-- Main theorem: no crossing linkage is the exact all-weight condition. -/
+/-- A prescribed order works uniformly exactly when no quartet admits a crossing linkage. -/
 theorem uniform_order_iff {G : SimpleGraph V} (hG : G.Connected)
     {n : ℕ} (t : Fin n → V) :
     (∀ w : Sym2 V → ℝ, PositiveWeights G w →
@@ -95,6 +100,7 @@ theorem finite_test_family {G : SimpleGraph V} (hG : G.Connected)
     have hk := (htests F hF i j k l hij hjk hkl).1
     linarith
 
+omit [Fintype V] [DecidableEq V] in
 /-- Pendant lengths contribute the same amount to all three pairing sums. -/
 theorem pendant_invariance (D : V → V → ℝ) (r : V → ℝ) (a b c d : V) :
     quartetKalmanson (fun x y => r x + D x y + r y) a b c d ↔

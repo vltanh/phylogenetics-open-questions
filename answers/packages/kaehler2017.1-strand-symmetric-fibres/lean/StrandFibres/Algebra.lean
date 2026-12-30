@@ -1,4 +1,8 @@
-import StrandFibres.Defs
+module
+
+public import StrandFibres.Defs
+
+@[expose] public section
 
 namespace StrandFibres
 
@@ -37,6 +41,7 @@ theorem sum_linMix_swap (σ : Equiv.Perm ι) (hσ : Function.Involutive σ)
       simp only [Finset.mul_sum]
       congr 1 <;> apply Finset.sum_congr rfl <;> intro i _ <;> ring
 
+omit [Fintype ι] in
 theorem linMix_zero (σ : Equiv.Perm ι) (hσ : Function.Involutive σ)
     (a b : ℝ) (hdet : a ^ 2 - b ^ 2 ≠ 0) (f : ι → ℝ)
     (hzero : ∀ i, linMix σ a b f i = 0) : ∀ i, f i = 0 := by
@@ -93,8 +98,9 @@ theorem unmix_sum (σ : Equiv.Perm ι) (t : ℝ) (hd : 1 - 2 * t ≠ 0)
   rw [← Finset.sum_div]
   simp only [Finset.sum_add_distrib, ← Finset.mul_sum]
   rw [sum_perm, hp]
-  convert div_self hd using 1 <;> ring
+  convert div_self hd using 1; ring
 
+omit [Fintype ι] in
 theorem perturb_weight (σ : Equiv.Perm ι) (t : ℝ) (M : Model ι)
     (hd : 1 - 2 * t ≠ 0)
     (hn : ∀ i, numerator σ t M.root i ≠ 0) (i j : ι) :
@@ -102,9 +108,9 @@ theorem perturb_weight (σ : Equiv.Perm ι) (t : ℝ) (M : Model ι)
       unmix σ t (fun r => M.root r * M.right r j) i := by
   dsimp [perturb, unmix]
   field_simp [hn i, hd]
-  <;> ring
 
-/-- Paper Theorem 1: the actual two-leaf distribution is unchanged. -/
+
+/-- `thm:identity` Inverse mixing preserves every joint probability. -/
 theorem observation_invariant (σ : Equiv.Perm ι) (hσ : Function.Involutive σ)
     (t : ℝ) (M : Model ι) (hd : 1 - 2 * t ≠ 0)
     (hn : ∀ i, numerator σ t M.root i ≠ 0) :
@@ -128,6 +134,7 @@ theorem observation_invariant (σ : Equiv.Perm ι) (hσ : Function.Involutive σ
       intro i _
       ring
 
+/-- `thm:channels` Fixed descendant channels preserve indistinguishability. -/
 theorem extended_observation_invariant {α β : Type*}
     (σ : Equiv.Perm ι) (hσ : Function.Involutive σ)
     (t : ℝ) (M : Model ι) (hd : 1 - 2 * t ≠ 0)
@@ -148,6 +155,7 @@ theorem weighted_fraction_symmetry (t x y x' y' a b : ℝ)
   have hh := congrArg (fun z : ℝ => t * (1 - t) * (a - b) * z) hxy
   nlinarith only [hh]
 
+omit [Fintype ι] in
 theorem perturb_right_symmetric (c σ : Equiv.Perm ι)
     (hcomm : ∀ i, σ (c i) = c (σ i)) (t : ℝ) (M : Model ι)
     (hB : SymmetricUnder c M.right) (hcompat : RatioCompatible c σ M.root)
@@ -163,6 +171,7 @@ theorem perturb_right_symmetric (c σ : Equiv.Perm ι)
   · simpa only [numerator, linMix, neg_mul, sub_eq_add_neg] using hn i
   · simpa only [numerator, linMix, neg_mul, sub_eq_add_neg, hcomm i] using hn (c i)
 
+omit [Fintype ι] in
 theorem mix_relative (σ : Equiv.Perm ι) (hσ : Function.Involutive σ)
     (s t : ℝ) (hs : 1 - 2 * s ≠ 0) (f : ι → ℝ) (i : ι) :
     mix σ t f i = mix σ ((t - s) / (1 - 2 * s)) (mix σ s f) i := by
@@ -197,8 +206,8 @@ theorem mixed_row_not_original [DecidableEq ι]
     simp [v, hi, hσk] at h
     exact ht0 h
 
-/-- Paper Theorem 3: distinct parameters in the interval are not even arbitrary
-hidden-state relabellings of one another. -/
+
+/-- `thm:distinct` Distinct parameters cannot agree after a hidden row permutation. -/
 theorem perturb_not_relabelled (σ : Equiv.Perm ι)
     (hσ : Function.Involutive σ) (hmoved : ∃ i, σ i ≠ i)
     (M : Model ι) (hA : RowIndependent M.left)

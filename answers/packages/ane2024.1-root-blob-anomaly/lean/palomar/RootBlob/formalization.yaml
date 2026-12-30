@@ -1,63 +1,350 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
-version: "v0.4"
+version: v0.4
 project:
-  name: "A sum-of-squares certificate for root-trapping blobs with star cores"
-  description: >-
-    Finite allocation and moment identities proving nonnegative quartet excess for
-    arbitrary finite star-core attachment sets with independent pair exit laws.
-    A restricted partial result toward ane2024.1. The stochastic kernel derivation
-    and graph/coupling interpretations are manuscript-level and are not formalized.
-    This is an uncompiled proof draft, prepared for validation rather than claimed
-    kernel-verified or accepted by Palomar.
-  authors: ["The-Anh Vu-Le"]
-  license: "Apache-2.0"
-  responsible_maintainers: ["The-Anh Vu-Le"]
+  name: Quartet concordance at a trapped root and the topology of anomalous networks
+  description: The matching quartet at two entrance populations has concordance at least one third. An integral
+    of squared single-lineage occupancy contrasts bounds its excess. The equivalent tree length is nonnegative.
+    The tree and hybrid reduction implies a displayed 3₂-cycle for hard anomalies on binary four-taxon networks.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
 classification:
-  arxiv: ["math.PR", "q-bio.PE"]
-  msc2020: ["60J90", "92D15"]
+  arxiv:
+  - math.PR
+  - math.CO
+  - q-bio.PE
+  msc2020:
+  - 60J90
+  - 05C05
+  - 92D15
 sources:
-  - title: "A sum-of-squares certificate for root-trapping blobs with star cores"
-    authors: ["The-Anh Vu-Le"]
-    type: original-proof
-    location: "https://github.com/vltanh/phylogenetics-open-questions/tree/main/ane2024.1-root-blob-anomaly"
-    relationship: other
-    note: "The accompanying docs/paper.tex, with explicit paper-level versus algebraic formalization boundaries."
-  - title: "Anomalous networks under the multispecies coalescent: theory and prevalence"
-    authors: ["Cécile Ané", "John Fogg", "Elizabeth S. Allman", "Hector Baños", "John A. Rhodes"]
-    id: "doi:10.1007/s00285-024-02050-7"
-    type: article
-    location: "Journal of Mathematical Biology 88 (2024), 29"
-    relationship: background
-    note: "Conjecture 6 and Appendix B, Lemma 13. The full conjecture is not claimed proved."
-    author_endorsement: not-contacted
+- title: Quartet concordance at a trapped root and the topology of anomalous networks
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.tex
+  relationship: other
+  note: Lean verifies the population-level first-coalescence recursion with terminal root, stochastic transitions,
+    locus integrals, equality criteria, stem and replacement lengths, star formula, genealogy and clock identities.
+    The paper maps species-network edges to population positions and identifies Dirichlet support and moment
+    conditions. For the cycle implication Lean proves the reduction under TreeHybridRules. The application
+    to semidirected graphs relies on the cited replacement and graph lemmas.
+- title: 'Anomalous networks under the multispecies coalescent: theory and prevalence'
+  authors:
+  - Cécile Ané
+  - John Fogg
+  - Elizabeth S. Allman
+  - Hector Baños
+  - John A. Rhodes
+  id: doi:10.1007/s00285-024-02050-7
+  type: paper
+  location: Journal of Mathematical Biology 88 (2024), article 29
+  relationship: other
+  note: Conjectures 6 and 7. Theorem 4 gives the sign question for replacement. Lemma 11 and the proof of Theorem
+    8 supply the lowest-hybrid graph reduction.
+  author_endorsement: not-contacted
+- title: 'PhyloCoalSimulations: A Simulator for Network Multispecies Coalescent Models, Including a New Extension
+    for the Inheritance of Gene Flow'
+  authors:
+  - John Fogg
+  - Elizabeth S. Allman
+  - Cécile Ané
+  id: doi:10.1093/sysbio/syad030
+  type: paper
+  location: Systematic Biology 72 (2023), 1171-1179
+  relationship: background
+  note: The correlated-inheritance model draws locus-specific Dirichlet parental probabilities.
+  author_endorsement: not-contacted
+- title: On the genealogy of large populations
+  authors:
+  - J. F. C. Kingman
+  id: doi:10.2307/3213548
+  type: paper
+  location: Journal of Applied Probability 19(A) (1982), 27-43
+  relationship: background
+  note: The standard sampling-consistent within-population coalescent.
+  author_endorsement: not-contacted
 related_formalizations: []
 status:
-  scope: >-
-    Algebraic finite-allocation identity, square certificate, quantitative bound,
-    strictness criterion, identical-exit equality, finite-mixture preservation,
-    and finite pointwise expectation comparison. Lean compilation, axiom audit,
-    Comparator, and NanoDa have not been run. Full stochastic/graph semantics
-    and the process coupling are outside the formalized scope.
+  scope: Finite acyclic population networks with arbitrary nonnegative finite lengths, terminal root coalescence,
+    measurable parental rows and conditionally independent routing. The deterministic equality test requires
+    support of every permitted switching. The cycle implication assumes the stated tree and hybrid rules. The
+    separate genealogy bound assumes sampling consistency of mixed-pair marginals.
   sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+  question_status: Claimed
+  result_status: Claimed
+  compiled: true
 automation:
   methods:
-    - method: agent
-      models: ["GPT-6 Astra Pro"]
-      framework: "OpenAI ChatGPT"
-      tool_setup: "Parallel research agent, primary-source review, exact rational enumeration, and manually audited uncompiled Lean proof drafts."
-
-review:
-  status: agent-reviewed
-  reviewers: ["OpenAI research agent", "OpenAI independent source-review agent"]
-  notes: >-
-    Mathematical arguments, exact computational outputs, proof source, and statement
-    parity were reviewed by agents. No human peer review, Lean compilation, kernel
-    verification, axiom audit, Comparator run, or Palomar acceptance is claimed.
+  - method: agent
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lean and Mathlib, declaration audit, Comparator and independent exact tests.
+    prompting_notes: Compare the source model and the named claims. Verify proofs, dependency routes and model
+      boundaries.
+  notes: Challenge imports shared definitions. Solution imports the proof library.
 fidelity:
-  divergences: >-
-    The formal statements refer to the explicit finite/algebraic model described in
-    the manuscript. Continuous-time stochastic interpretation and any separately
-    identified graph/coupling extensions remain paper-level arguments. Complete
-    proof terms are provided for the stated formal scope, with uncompiled status.
+  divergences: Lean verifies the population-level first-coalescence recursion with terminal root, stochastic
+    transitions, locus integrals, equality criteria, stem and replacement lengths, star formula, genealogy
+    and clock identities. The paper maps species-network edges to population positions and identifies Dirichlet
+    support and moment conditions. For the cycle implication Lean proves the reduction under TreeHybridRules.
+    The application to semidirected graphs relies on the cited replacement and graph lemmas.
+review:
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: All library declarations and the Solution are audited. Rational checks use full genealogies, quartet
+    restrictions, direct routes, star allocations, clock padding and kernel slices.
+alignment:
+  namespace: RootBlobChallenge
+  statements:
+  - source: lem:move
+    lean: RootBlobChallenge.route_preserves_good
+    module: RootBlob.Solution
+    status: formalized
+  - source: lem:wait
+    lean: RootBlobChallenge.resolve_estimates
+    module: RootBlob.Solution
+    status: formalized
+  - source: lem:wait
+    lean: RootBlobChallenge.wait_preserves_good
+    module: RootBlob.Solution
+    status: formalized
+  - source: lem:plan
+    lean: RootBlobChallenge.good
+    module: RootBlob.Solution
+    status: formalized
+  - source: lem:energy
+    lean: RootBlobChallenge.quartet_energy_identity
+    module: RootBlob.Solution
+    status: formalized
+  - source: thm:separation
+    lean: RootBlobChallenge.separation
+    module: RootBlob.Solution
+    status: formalized
+  - source: thm:separation
+    lean: RootBlobChallenge.equality_criterion
+    module: RootBlob.Solution
+    status: formalized
+  - source: lem:raw
+    lean: RootBlobChallenge.first_eq_wait
+    module: RootBlob.Solution
+    status: formalized
+  - source: lem:raw
+    lean: RootBlobChallenge.raw_eq
+    module: RootBlob.Solution
+    status: formalized
+  - source: thm:entrance
+    lean: RootBlobChallenge.integrable_contrast
+    module: RootBlob.Solution
+    status: formalized
+  - source: thm:entrance
+    lean: RootBlobChallenge.matching_bounds
+    module: RootBlob.Solution
+    status: formalized
+  - source: thm:entrance
+    lean: RootBlobChallenge.matching_interval
+    module: RootBlob.Solution
+    status: formalized
+  - source: thm:entrance
+    lean: RootBlobChallenge.matching_criterion
+    module: RootBlob.Solution
+    status: formalized
+  - source: thm:entrance
+    lean: RootBlobChallenge.discordant
+    module: RootBlob.Solution
+    status: formalized
+  - source: thm:switch
+    lean: RootBlobChallenge.switching_criterion
+    module: RootBlob.Solution
+    status: formalized
+  - source: thm:root
+    lean: RootBlobChallenge.stemmed_bounds
+    module: RootBlob.Solution
+    status: formalized
+  - source: thm:root
+    lean: RootBlobChallenge.effective_bounds
+    module: RootBlob.Solution
+    status: formalized
+  - source: thm:root
+    lean: RootBlobChallenge.effective_stemmed
+    module: RootBlob.Solution
+    status: formalized
+  - source: lem:peel
+    lean: RootBlobChallenge.decomposition
+    module: RootBlob.Solution
+    status: formalized
+  - source: lem:peel
+    lean: RootBlobChallenge.positive_iff
+    module: RootBlob.Solution
+    status: formalized
+  - source: lem:peel
+    lean: RootBlobChallenge.missing_minimal
+    module: RootBlob.Solution
+    status: formalized
+  - source: thm:cycle
+    lean: RootBlobChallenge.anomaly_requires_cycle
+    module: RootBlob.Solution
+    status: formalized
+  - source: lem:funnel
+    lean: RootBlobChallenge.funnel
+    module: RootBlob.Solution
+    status: formalized
+  - source: lem:allocation
+    lean: RootBlobChallenge.allocationCF_eq_starCF
+    module: RootBlob.Solution
+    status: formalized
+  - source: lem:allocation
+    lean: RootBlobChallenge.star_allocation
+    module: RootBlob.Solution
+    status: formalized
+  - source: lem:allocation
+    lean: RootBlobChallenge.funnel_star
+    module: RootBlob.Solution
+    status: formalized
+  - source: thm:certificate
+    lean: RootBlobChallenge.certificate_identity
+    module: RootBlob.Solution
+    status: formalized
+  - source: thm:certificate
+    lean: RootBlobChallenge.allocationCF_nonanomalous
+    module: RootBlob.Solution
+    status: formalized
+  - source: thm:certificate
+    lean: RootBlobChallenge.starCF_lower_bound
+    module: RootBlob.Solution
+    status: formalized
+  - source: thm:certificate
+    lean: RootBlobChallenge.starCF_strict
+    module: RootBlob.Solution
+    status: formalized
+  - source: thm:certificate
+    lean: RootBlobChallenge.identical_exits
+    module: RootBlob.Solution
+    status: formalized
+  - source: cor:mix
+    lean: RootBlobChallenge.mixture_nonanomalous
+    module: RootBlob.Solution
+    status: formalized
+  - source: cor:mix
+    lean: RootBlobChallenge.coupling_monotone
+    module: RootBlob.Solution
+    status: formalized
+  - source: cor:single
+    lean: RootBlobChallenge.single_edge_average
+    module: RootBlob.Solution
+    status: formalized
+  - source: lem:laws
+    lean: RootBlobChallenge.quartet_laws
+    module: RootBlob.Solution
+    status: formalized
+  - source: thm:psd
+    lean: RootBlobChallenge.quartet_psd
+    module: RootBlob.Solution
+    status: formalized
+  - source: thm:psd
+    lean: RootBlobChallenge.quartet_slice_positive
+    module: RootBlob.Solution
+    status: formalized
+  - source: thm:paired
+    lean: RootBlobChallenge.quartet_energy
+    module: RootBlob.Solution
+    status: formalized
+  - source: thm:paired
+    lean: RootBlobChallenge.paired_sampling_bound
+    module: RootBlob.Solution
+    status: formalized
+  - source: thm:paired
+    lean: RootBlobChallenge.paired_sampling
+    module: RootBlob.Solution
+    status: formalized
+  - source: thm:extension
+    lean: RootBlobChallenge.finite_sampling_identity
+    module: RootBlob.Solution
+    status: formalized
+  - source: thm:extension
+    lean: RootBlobChallenge.projective_finite_bound
+    module: RootBlob.Solution
+    status: formalized
+  - source: thm:extension
+    lean: RootBlobChallenge.two_population_matching_bound
+    module: RootBlob.Solution
+    status: formalized
+  - source: cor:genealogy
+    lean: RootBlobChallenge.genealogy_stem_bound
+    module: RootBlob.Solution
+    status: formalized
+  - source: cor:genealogy
+    lean: RootBlobChallenge.genealogy_stem_strict
+    module: RootBlob.Solution
+    status: formalized
+  - source: cor:genealogy
+    lean: RootBlobChallenge.matching_dominates_equal_alternatives
+    module: RootBlob.Solution
+    status: formalized
+  - source: thm:generator
+    lean: RootBlobChallenge.pair_clock_restriction
+    module: RootBlob.Solution
+    status: formalized
+  - source: thm:routing
+    lean: RootBlobChallenge.conditional_parental_routing
+    module: RootBlob.Solution
+    status: formalized
+  - source: thm:routing
+    lean: RootBlobChallenge.finite_latent_parental_routing
+    module: RootBlob.Solution
+    status: formalized
+  - source: thm:clocks
+    lean: RootBlobChallenge.finite_clock_histories
+    module: RootBlob.Solution
+    status: formalized
+  - source: thm:clocks
+    lean: RootBlobChallenge.clockProbability_pruning
+    module: RootBlob.Solution
+    status: formalized
+  - source: thm:clocks
+    lean: RootBlobChallenge.clockProbability_le_one
+    module: RootBlob.Solution
+    status: formalized
+  - source: thm:clocks
+    lean: RootBlobChallenge.finite_clock_probability_pruning
+    module: RootBlob.Solution
+    status: formalized
+  - source: thm:poisson
+    lean: RootBlobChallenge.poissonClockWeight_hasSum
+    module: RootBlob.Solution
+    status: formalized
+  - source: thm:poisson
+    lean: RootBlobChallenge.poisson_clock_weights
+    module: RootBlob.Solution
+    status: formalized
+  - source: thm:poisson
+    lean: RootBlobChallenge.poissonClockProbability_summable
+    module: RootBlob.Solution
+    status: formalized
+  - source: thm:poisson
+    lean: RootBlobChallenge.poisson_clock_probability
+    module: RootBlob.Solution
+    status: formalized
+  - source: thm:poisson
+    lean: RootBlobChallenge.poissonClockProbability_pruning
+    module: RootBlob.Solution
+    status: formalized
+  - source: thm:poisson
+    lean: RootBlobChallenge.poisson_clock_pruning
+    module: RootBlob.Solution
+    status: formalized
+  - source: thm:capacity
+    lean: RootBlobChallenge.capacity_independent
+    module: RootBlob.Solution
+    status: formalized
+  - source: thm:capacity
+    lean: RootBlobChallenge.poisson_pruning_any_capacity
+    module: RootBlob.Solution
+    status: formalized
+acknowledgements: Lean 4 and Mathlib

@@ -12,7 +12,7 @@ namespace SixTaxonRoot
 noncomputable section
 
 /-- The bracket in the exact gap has a positive, uniform lower bound. -/
-theorem bracket_lower (x y w : ℝ) (hx : 0 ≤ x) (hy : 0 ≤ y)
+theorem bracket_lower (x y w : ℝ) (hx : 0 ≤ x) (_hy : 0 ≤ y)
     (hy1 : y ≤ 1) (hw : 0 ≤ w) (hw1 : w ≤ 1) :
     15 * (w + 1) * (x + y) ≤
       15 * (w + 1) * (2 * x + y) -
@@ -144,8 +144,7 @@ theorem root_score_robust (root : Fin 3) (x y z w ε : ℝ) (q : SplitData)
   obtain ⟨hr0, hr1⟩ := abs_le.mp (dataScore_lipschitz _ _ ε hclose root)
   linarith
 
-/-- The common margin is attained at a zero survival boundary; no larger
-coefficient can hold uniformly up to that boundary. -/
+/-- The common margin is attained at a zero survival boundary. -/
 theorem margin_sharp_at_boundary (y z w : ℝ) :
     scoreC (fun a => splitProbability a 0 y z w) -
       scoreA (fun a => splitProbability a 0 y z w) = margin 0 y z w := by

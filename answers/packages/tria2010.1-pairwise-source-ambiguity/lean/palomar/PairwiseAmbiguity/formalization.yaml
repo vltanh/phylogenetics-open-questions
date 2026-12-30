@@ -1,69 +1,282 @@
 version: v0.4
 project:
   name: Pairwise distances can hide an alternative local genealogy
-  description: Pairwise source ambiguity, quartet saturation, and finite-distance testing.
-  authors: ["Formal Phylogenetics"]
+  description: An explicit competing quartet at every sufficiently small weight yields identical pair laws.
+    Common images contain open sets of nonadditive corrected metrics. Equal feature means force a uniform testing
+    obstruction on independent sample totals. A distinct mean permits exponentially accurate tests.
+  authors:
+  - The-Anh Vu-Le
   license: Apache-2.0
-  responsible_maintainers: ["The-Anh Vu-Le"]
+  responsible_maintainers:
+  - The-Anh Vu-Le
 classification:
-  arxiv: ["math.ST", "q-bio.PE"]
-  msc2020: ["62B99", "92D15"]
+  arxiv:
+  - math.ST
+  - q-bio.PE
+  msc2020:
+  - 62B99
+  - 92D15
 sources:
-  - title: Pairwise distances can hide an alternative local genealogy
-    authors: ["Formal Phylogenetics"]
-    type: original-proof
-    relationship: other
-    location: docs/paper.tex
-  - title: A stochastic local search algorithm for distance-based phylogeny reconstruction
-    authors: ["Francesca Tria", "Emanuele Caglioti", "Vittorio Loreto", "Andrea Pagnani"]
-    id: "doi:10.1093/molbev/msq154"
-    type: article
-    relationship: background
-    location: Introduction and Violations of Additivity
+- title: Pairwise distances can hide an alternative local genealogy
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  relationship: other
+  location: docs/paper.tex
+  note: The numbered results concern finite channels, quartet vectors, fixed attachment maps, binary hidden-state
+    laws and product samples. The arbitrary-tree interpretation of the graft, software and the independent
+    Gaussian limit in docs/Gaussian.md are outside Lean.
+- title: A stochastic local search algorithm for distance-based phylogeny reconstruction
+  authors:
+  - Francesca Tria
+  - Emanuele Caglioti
+  - Vittorio Loreto
+  - Andrea Pagnani
+  id: doi:10.1093/molbev/msq154
+  type: article
+  relationship: background
+  location: https://doi.org/10.1093/molbev/msq154
+  author_endorsement: not-contacted
+  note: Introduction on identifying sources of nonadditivity and Equation (5) on Hamming correction.
+- title: 'Mixed-up trees: the structure of phylogenetic mixtures'
+  authors:
+  - Frederick A. Matsen
+  - Elchanan Mossel
+  - Mike Steel
+  type: article
+  id: doi:10.1007/s11538-007-9293-y
+  location: https://doi.org/10.1007/s11538-007-9293-y
+  relationship: background
+  author_endorsement: not-contacted
+- title: Phylogenetic mixtures on a single tree can mimic a tree of another topology
+  authors:
+  - Frederick A. Matsen
+  - Mike Steel
+  type: article
+  id: doi:10.1080/10635150701627304
+  location: https://doi.org/10.1080/10635150701627304
+  relationship: background
+  author_endorsement: not-contacted
+- title: A canonical decomposition theory for metrics on a finite set
+  authors:
+  - Hans-Jürgen Bandelt
+  - Andreas W. M. Dress
+  type: article
+  id: doi:10.1016/0001-8708(92)90061-O
+  location: https://doi.org/10.1016/0001-8708(92)90061-O
+  relationship: background
+  author_endorsement: not-contacted
+related_formalizations: []
 status:
-  scope: >-
-    Draft statements for the six main claims. The exact total variation
-    limit is treated in the paper and the draft states its testing
-    consequence. Six proofs remain unfinished. Lean and Comparator
-    execution were deferred.
-  sorry_count: 6
+  scope: Partial answer to tria2010.1. The pair construction applies to positive unclocked stationary uniform
+    equal-input trees, and the finite testing theorem to positive laws on a fixed finite alphabet. Proper marginal
+    agreement, a fourth-order gap and separation by one extra count apply to the binary quartet. General attribution
+    under arbitrary transfer, nonstationary or dependent-site processes remains open.
+  sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+  question_status: Partial
+  result_status: Partial
+  compiled: true
 automation:
   methods:
-    - method: agent
-      models: ["GPT-6"]
-      framework: OpenAI Codex
-      tool_setup: Drafted proofs, checked exact examples, and prepared TeX and Lean.
+  - method: agent
+    framework: Lean 4 and Python
+    tool_setup: Pinned Mathlib, transitive axiom audit, route checks, Comparator and rational enumeration.
+    prompting_notes: Check the determinant, scale, slack, parity contrast and uniform lower bound on testing
+      risk.
+  notes: Challenge imports definition modules. Solution imports the proofs.
+fidelity:
+  divergences: The numbered results concern finite channels, quartet vectors, fixed attachment maps, binary
+    hidden-state laws and product samples. The arbitrary-tree interpretation of the graft, software and the
+    independent Gaussian limit in docs/Gaussian.md are outside Lean.
 review:
-  status: self-assessed
-  reviewers: ["OpenAI Codex"]
-  notes: Checked the main statements statically against the manuscript.
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: Exact checks compare inverse coordinates, hidden-state probabilities, grafts, proper marginals, nonadditive
+    overlaps, grid matching and testing risk. The axiom audit follows proof dependencies throughout the library
+    and Solution.
 alignment:
   namespace: PairwiseAmbiguityChallenge
   statements:
-    - source: Sharp raw quartet gap
-      lean: PairwiseAmbiguityChallenge.sharp_raw_gap
-      module: PairwiseAmbiguity.Solution
-      status: draft
-    - source: Lemma 1, positive pair image
-      lean: PairwiseAmbiguityChallenge.quartet_pair_image
-      module: PairwiseAmbiguity.Solution
-      status: draft
-    - source: Theorem 1 and fourth moment
-      lean: PairwiseAmbiguityChallenge.prescribed_alternative
-      module: PairwiseAmbiguity.Solution
-      status: draft
-    - source: Open ambiguity after Theorem 1
-      lean: PairwiseAmbiguityChallenge.overlapping_alternatives
-      module: PairwiseAmbiguity.Solution
-      status: draft
-    - source: Grafting equality
-      lean: PairwiseAmbiguityChallenge.graft_equality
-      module: PairwiseAmbiguity.Solution
-      status: draft
-    - source: Theorem 2, testing consequence
-      lean: PairwiseAmbiguityChallenge.aggregate_error_bounded_away_from_zero
-      module: PairwiseAmbiguity.Solution
-      status: draft
-acknowledgements: The-Anh Vu-Le directed research. OpenAI Codex developed and packaged the draft.
+  - source: lem:channel
+    lean: PairwiseAmbiguityChallenge.channel_row
+    module: PairwiseAmbiguity.Solution
+    status: formalized
+  - source: lem:channel
+    lean: PairwiseAmbiguityChallenge.channel_compose
+    module: PairwiseAmbiguity.Solution
+    status: formalized
+  - source: lem:channel
+    lean: PairwiseAmbiguityChallenge.pair_mixture
+    module: PairwiseAmbiguity.Solution
+    status: formalized
+  - source: lem:channel
+    lean: PairwiseAmbiguityChallenge.mismatch
+    module: PairwiseAmbiguity.Solution
+    status: formalized
+  - source: lem:channel
+    lean: PairwiseAmbiguityChallenge.fidelity_range
+    module: PairwiseAmbiguity.Solution
+    status: formalized
+  - source: prop:gap
+    lean: PairwiseAmbiguityChallenge.sharp_raw_gap
+    module: PairwiseAmbiguity.Solution
+    status: formalized
+  - source: lem:image
+    lean: PairwiseAmbiguityChallenge.slack_pos
+    module: PairwiseAmbiguity.Solution
+    status: formalized
+  - source: lem:image
+    lean: PairwiseAmbiguityChallenge.quartet_pair_image
+    module: PairwiseAmbiguity.Solution
+    status: formalized
+  - source: lem:image
+    lean: PairwiseAmbiguityChallenge.parameter_squares
+    module: PairwiseAmbiguity.Solution
+    status: formalized
+  - source: lem:residual
+    lean: PairwiseAmbiguityChallenge.slack_bounds
+    module: PairwiseAmbiguity.Solution
+    status: formalized
+  - source: lem:residual
+    lean: PairwiseAmbiguityChallenge.small_weight
+    module: PairwiseAmbiguity.Solution
+    status: formalized
+  - source: lem:residual
+    lean: PairwiseAmbiguityChallenge.residual_positive
+    module: PairwiseAmbiguity.Solution
+    status: formalized
+  - source: lem:scale
+    lean: PairwiseAmbiguityChallenge.scale_formula
+    module: PairwiseAmbiguity.Solution
+    status: formalized
+  - source: lem:scale
+    lean: PairwiseAmbiguityChallenge.competitor_positive
+    module: PairwiseAmbiguity.Solution
+    status: formalized
+  - source: lem:scale
+    lean: PairwiseAmbiguityChallenge.solve_residue
+    module: PairwiseAmbiguity.Solution
+    status: formalized
+  - source: lem:scale
+    lean: PairwiseAmbiguityChallenge.center_positive
+    module: PairwiseAmbiguity.Solution
+    status: formalized
+  - source: thm:match
+    lean: PairwiseAmbiguityChallenge.fourth_gap
+    module: PairwiseAmbiguity.Solution
+    status: formalized
+  - source: thm:match
+    lean: PairwiseAmbiguityChallenge.quantitative_match
+    module: PairwiseAmbiguity.Solution
+    status: formalized
+  - source: thm:match
+    lean: PairwiseAmbiguityChallenge.prescribed_alternative
+    module: PairwiseAmbiguity.Solution
+    status: formalized
+  - source: thm:overlap
+    lean: PairwiseAmbiguityChallenge.open_alternative
+    module: PairwiseAmbiguity.Solution
+    status: formalized
+  - source: thm:overlap
+    lean: PairwiseAmbiguityChallenge.fixed_overlap
+    module: PairwiseAmbiguity.Solution
+    status: formalized
+  - source: thm:overlap
+    lean: PairwiseAmbiguityChallenge.overlapping_alternatives
+    module: PairwiseAmbiguity.Solution
+    status: formalized
+  - source: thm:nonadditive
+    lean: PairwiseAmbiguityChallenge.metric_neighborhood
+    module: PairwiseAmbiguity.Solution
+    status: formalized
+  - source: thm:nonadditive
+    lean: PairwiseAmbiguityChallenge.nonadditive_ambiguity
+    module: PairwiseAmbiguity.Solution
+    status: formalized
+  - source: prop:graft
+    lean: PairwiseAmbiguityChallenge.graft_equality
+    module: PairwiseAmbiguity.Solution
+    status: formalized
+  - source: lem:binary
+    lean: PairwiseAmbiguityChallenge.cfn_law
+    module: PairwiseAmbiguity.Solution
+    status: formalized
+  - source: lem:binary
+    lean: PairwiseAmbiguityChallenge.binary_formula
+    module: PairwiseAmbiguity.Solution
+    status: formalized
+  - source: lem:marginal
+    lean: PairwiseAmbiguityChallenge.parity_cancels
+    module: PairwiseAmbiguity.Solution
+    status: formalized
+  - source: lem:marginal
+    lean: PairwiseAmbiguityChallenge.lower_marginals
+    module: PairwiseAmbiguity.Solution
+    status: formalized
+  - source: lem:marginal
+    lean: PairwiseAmbiguityChallenge.pair_means
+    module: PairwiseAmbiguity.Solution
+    status: formalized
+  - source: lem:marginal
+    lean: PairwiseAmbiguityChallenge.parity_gap
+    module: PairwiseAmbiguity.Solution
+    status: formalized
+  - source: lem:marginal
+    lean: PairwiseAmbiguityChallenge.parity_mean
+    module: PairwiseAmbiguity.Solution
+    status: formalized
+  - source: lem:mass
+    lean: PairwiseAmbiguityChallenge.histogram_mass
+    module: PairwiseAmbiguity.Solution
+    status: formalized
+  - source: lem:mass
+    lean: PairwiseAmbiguityChallenge.read_histogram
+    module: PairwiseAmbiguity.Solution
+    status: formalized
+  - source: lem:central
+    lean: PairwiseAmbiguityChallenge.central_mass
+    module: PairwiseAmbiguity.Solution
+    status: formalized
+  - source: lem:round
+    lean: PairwiseAmbiguityChallenge.bounded_rounding
+    module: PairwiseAmbiguity.Solution
+    status: formalized
+  - source: lem:round
+    lean: PairwiseAmbiguityChallenge.balanced_shift
+    module: PairwiseAmbiguity.Solution
+    status: formalized
+  - source: lem:grid
+    lean: PairwiseAmbiguityChallenge.grid_size
+    module: PairwiseAmbiguity.Solution
+    status: formalized
+  - source: lem:grid
+    lean: PairwiseAmbiguityChallenge.matched_histograms
+    module: PairwiseAmbiguity.Solution
+    status: formalized
+  - source: thm:barrier
+    lean: PairwiseAmbiguityChallenge.common_mean_barrier
+    module: PairwiseAmbiguity.Solution
+    status: formalized
+  - source: cor:aggregate
+    lean: PairwiseAmbiguityChallenge.aggregate_lower
+    module: PairwiseAmbiguity.Solution
+    status: formalized
+  - source: cor:aggregate
+    lean: PairwiseAmbiguityChallenge.aggregate_error_bounded_away_from_zero
+    module: PairwiseAmbiguity.Solution
+    status: formalized
+  - source: thm:separate
+    lean: PairwiseAmbiguityChallenge.unequal_mean_test
+    module: PairwiseAmbiguity.Solution
+    status: formalized
+  - source: thm:contrast
+    lean: PairwiseAmbiguityChallenge.binary_contrast
+    module: PairwiseAmbiguity.Solution
+    status: formalized
+acknowledgements: Lean 4 and Mathlib

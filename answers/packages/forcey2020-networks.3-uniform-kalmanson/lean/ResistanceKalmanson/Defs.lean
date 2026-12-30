@@ -1,13 +1,15 @@
-import Mathlib
+module
 
-/-! Exact finite-graph definitions.  `resistance` is Kirchhoff's weighted
-two-forest quotient. Its standard equivalence with the voltage definition is
-credited background, not a new formalized matrix-tree theorem. -/
+public import Mathlib
+
+@[expose] public section
+
+
+/-! Effective resistance is defined by Kirchhoff’s weighted two-forest formula. -/
 noncomputable section
 open Finset SimpleGraph
 open scoped BigOperators
 
--- BEGIN SHARED DEFINITIONS
 namespace ResistanceKalmanson
 
 variable {V : Type*} [Fintype V] [DecidableEq V]
@@ -61,7 +63,7 @@ def quartetKalmanson (D : V → V → ℝ) (a b c d : V) : Prop :=
   D a b + D c d ≤ D a c + D b d ∧
     D a d + D b c ≤ D a c + D b d
 
-/-- The walks need not be simple: loop erasure preserves disjoint support. -/
+/-- Loop erasure gives simple paths with disjoint support. -/
 def HasLinkage (G : SimpleGraph V) (a c b d : V) : Prop :=
   ∃ (p : G.Walk a c) (q : G.Walk b d),
     Disjoint (p.support.toFinset) (q.support.toFinset)
@@ -92,4 +94,3 @@ def NoCrossingLinkage {n : ℕ} (G : SimpleGraph V) (t : Fin n → V) : Prop :=
     ¬HasLinkage G (t i) (t k) (t j) (t l)
 
 end ResistanceKalmanson
--- END SHARED DEFINITIONS

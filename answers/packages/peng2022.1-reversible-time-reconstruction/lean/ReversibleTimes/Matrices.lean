@@ -1,4 +1,8 @@
-import ReversibleTimes.Modes
+module
+
+public import ReversibleTimes.Modes
+
+@[expose] public section
 
 noncomputable section
 open Set
@@ -12,6 +16,7 @@ theorem integrated_pair_exact (S : Matrix κ κ ℝ) {θ : ℝ} (hθ : 0 < θ)
     integratedPair S θ t = pairOperator S θ t := by
   apply cfc_congr
   intro z hz
+  change pairHistory (-z) θ t = Real.exp (2 * t * z) / (1 - θ * z)
   rw [pair_history_exact (by linarith [hs z hz]) hθ]
   dsimp [pairMode]
   congr 1 <;> ring
@@ -24,14 +29,16 @@ theorem log_pair_operator (S : Matrix κ κ ℝ) (hS : S.IsHermitian)
   have hf : ContinuousOn f (spectrum ℝ S) := S.finite_real_spectrum.continuousOn f
   have hl : ContinuousOn Real.log (f '' spectrum ℝ S) :=
     (S.finite_real_spectrum.image f).continuousOn Real.log
-  change cfc Real.log (cfc f S) = _
-  rw [← cfc_comp' Real.log f S hl hf hS]
-  apply cfc_congr
-  intro z hz
-  have hproduct : θ * z ≤ 0 := mul_nonpos_of_nonneg_of_nonpos hθ.le (hs z hz)
-  have hd : 0 < 1 - θ * z := by linarith
-  dsimp [f]
-  rw [Real.log_div (Real.exp_ne_zero _) hd.ne', Real.log_exp]
+  calc
+    CFC.log (pairOperator S θ t) = cfc (fun z => Real.log (f z)) S :=
+      (cfc_comp' (p := IsSelfAdjoint) Real.log f S hl hf hS).symm
+    _ = _ := by
+      apply cfc_congr
+      intro z hz
+      have hproduct : θ * z ≤ 0 := mul_nonpos_of_nonneg_of_nonpos hθ.le (hs z hz)
+      have hd : 0 < 1 - θ * z := by linarith
+      dsimp [f]
+      rw [Real.log_div (Real.exp_ne_zero _) hd.ne', Real.log_exp]
 
 /-- Matrix logs are observable functions; no common eigenbasis is assumed between models. -/
 theorem log_pair_difference (S : Matrix κ κ ℝ) (hS : S.IsHermitian)
@@ -48,6 +55,7 @@ theorem log_pair_difference (S : Matrix κ κ ℝ) (hS : S.IsHermitian)
       ring
     _ = _ := cfc_const_mul_id _ S hS
 
+omit [DecidableEq κ] in
 theorem weighted_rate_smul (π : κ → ℝ) (S : Matrix κ κ ℝ) (c : ℝ) :
     weightedRate π (c • S) = c * weightedRate π S := by
   unfold weightedRate
@@ -103,20 +111,20 @@ theorem unknown_generator_identified (π : κ → ℝ) (S R : Matrix κ κ ℝ)
 
 /-- Equality of observed matrices gives equality of each mode at the recovered generator. -/
 theorem operator_modes_equal (S : Matrix κ κ ℝ) (hS : S.IsHermitian)
-    {θ η t s λ : ℝ} (hλ : -λ ∈ spectrum ℝ S)
+    {θ η t s decay : ℝ} (hdecay : -decay ∈ spectrum ℝ S)
     (he : pairOperator S θ t = pairOperator S η s) :
-    pairMode λ θ t = pairMode λ η s := by
+    pairMode decay θ t = pairMode decay η s := by
   have heq := eqOn_of_cfc_eq_cfc he
     (S.finite_real_spectrum.continuousOn _) (S.finite_real_spectrum.continuousOn _) hS
-  have h := heq hλ
+  have h := heq hdecay
   simpa [pairMode, mul_neg, sub_neg_eq_add, mul_comm, mul_left_comm, mul_assoc] using h
 
 theorem one_rate_operators_iff (S : Matrix κ κ ℝ) (hS : S.IsHermitian)
-    {λ θ η t s : ℝ} (hλS : -λ ∈ spectrum ℝ S)
-    (hspec : ∀ z ∈ spectrum ℝ S, z = 0 ∨ z = -λ) :
-    pairOperator S θ t = pairOperator S η s ↔ pairMode λ θ t = pairMode λ η s := by
+    {decay θ η t s : ℝ} (hdecayS : -decay ∈ spectrum ℝ S)
+    (hspec : ∀ z ∈ spectrum ℝ S, z = 0 ∨ z = -decay) :
+    pairOperator S θ t = pairOperator S η s ↔ pairMode decay θ t = pairMode decay η s := by
   constructor
-  · exact operator_modes_equal S hS hλS
+  · exact operator_modes_equal S hS hdecayS
   · intro h
     apply cfc_congr
     intro z hz

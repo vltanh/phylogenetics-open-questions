@@ -32,7 +32,7 @@ def ForkCone (h : Vec 2) : Prop := 0 ≤ h 0 ∧ h 1 ≤ h 0
 def ForkSafe (h : Vec 2) : Prop := ForkCone h ∧ 0 ≤ h 1
 def forkTerminal (d : ℝ) : Vec 2 := ![1, d]
 
-def probabilitiesFromGaps (g h : ℝ) : Vec 3 :=
+noncomputable def probabilitiesFromGaps (g h : ℝ) : Vec 3 :=
   ![(1+g+h)/3, (1-2*g+h)/3, (1+g-2*h)/3]
 
 noncomputable def mix {n : ℕ} (w : ℕ → ℝ) (f : ℕ → Vec n) : Vec n :=

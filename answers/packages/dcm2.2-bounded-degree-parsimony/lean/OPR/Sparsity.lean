@@ -1,6 +1,12 @@
-import OPR.Bounds
+module
+
+public import OPR.Bounds
+
+@[expose] public section
 
 namespace OPR
+
+variable {α β : Type}
 
 private theorem cherry_pair_count (v : α) (c : Clause α) (bit : Bool) :
     (((skeletonCherry v false).leaves.map (character c)).count bit +
@@ -31,15 +37,6 @@ theorem balanced_character (vars : List α) (c : Clause α) (bit : Bool) :
   simp only [List.map_append, List.count_append]
   rw [comb_character_count]
   cases bit <;> simp [character, Nat.add_comm]
-
-/-- The common reference character uses mixed cherries at every variable. -/
-def background : Taxon α → Bool := character (fun _ => none)
-
-def difference (c : Clause α) (a : Taxon α) : Bool :=
-  character c a != background a
-
-def characterDistance (vars : List α) (c : Clause α) : Nat :=
-  ((skeleton vars).leaves.filter (difference c)).length
 
 private theorem cherry_pair_distance (v : α) (c : Clause α) :
     ((skeletonCherry v false).leaves.filter (difference c)).length +

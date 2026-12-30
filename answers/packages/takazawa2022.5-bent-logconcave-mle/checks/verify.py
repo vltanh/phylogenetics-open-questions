@@ -182,7 +182,7 @@ def main():
             'exact_categories':[k for k in COUNTS if k in ['finite_orientation_identity','nonconvexity',
                 'set_valued_orientation_identity','source_secant_equivalence','minimum_origin',
                 'weighted_log_likelihood','full_radius_envelope_admissibility','exact_exponential_counterexample']],
-            'lean':'not compiled or elaborated','numerical_optimization':'illustration only'}
+            'numerical_optimization':'illustration only'}
     (ROOT/'checks'/'verification-results.json').write_text(json.dumps(report,indent=2)+'\n')
     print(json.dumps(report,indent=2))
 

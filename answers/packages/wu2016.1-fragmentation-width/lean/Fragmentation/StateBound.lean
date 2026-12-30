@@ -1,15 +1,21 @@
-import Fragmentation.Main
+module
 
-open scoped BigOperators
+public import Fragmentation.Main
+
+@[expose] public section
+
+noncomputable section
+open Finset
 
 namespace Fragmentation
 
-/-- Paper Proposition 7(a): the exact number of possible count vectors. -/
+open scoped Classical in
+/-- `prop:volume` The full box has the product of its coordinate capacities as cardinality. -/
 theorem state_count {ι : Type*} [Fintype ι] (capacity : ι → ℕ) :
     Fintype.card (CountState capacity) = volume capacity := by
   simp [CountState, volume, Fintype.card_pi]
 
-/-- Singleton components contribute one state and disappear from the product. -/
+/-- Singleton components contribute a factor of one. -/
 theorem volume_active {ι : Type*} [Fintype ι] [DecidableEq ι]
     (capacity : ι → ℕ) (hpos : ∀ i, 0 < capacity i) :
     volume capacity = ∏ i ∈ active capacity, capacity i := by
@@ -22,7 +28,7 @@ theorem volume_active {ι : Type*} [Fintype ι] [DecidableEq ι]
   have hp := hpos i
   omega
 
-/-- Paper Proposition 7(b): only non-singleton fragments count toward the exponent. -/
+/-- `prop:volume` Only nonsingleton components enter the exponent. -/
 theorem volume_le_active_power {ι : Type*} [Fintype ι] [DecidableEq ι]
     (capacity : ι → ℕ) (n : ℕ) (hpos : ∀ i, 0 < capacity i)
     (hbound : ∀ i, capacity i ≤ n) :
@@ -35,8 +41,7 @@ theorem volume_le_active_power {ι : Type*} [Fintype ι] [DecidableEq ι]
       exact hbound i
     _ = _ := by simp
 
-/-- The algebraic specialization of the stated loop bound. The source-code
-    operation count and the compiler are outside this finite-cardinality lemma. -/
+/-- `prop:volume` Substitute the active width in the direct table cost. -/
 theorem work_bound (m n V a : ℕ) (hV : V ≤ n ^ a) :
     m * n * V ^ 2 + m * n ^ 3 ≤
       m * n ^ (2 * a + 1) + m * n ^ 3 := by

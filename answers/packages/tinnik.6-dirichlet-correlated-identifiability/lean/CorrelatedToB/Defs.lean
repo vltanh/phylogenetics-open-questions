@@ -1,27 +1,27 @@
-import Mathlib
+module
 
-/-!
-Concrete finite routing and first-merger programs. Source-reviewed draft;
-Lean elaboration, the kernel, Comparator, and NanoDa have not been run.
--/
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.LinearAlgebra.Matrix.Notation
+public import Mathlib.Algebra.MvPolynomial.Eval
+public import Mathlib.Data.Nat.Choose.Basic
 
--- BEGIN SHARED DEFINITIONS
+@[expose] public noncomputable section
+
 namespace CorrelatedToB
 
 def base (γ : ℝ) (b : Bool) : ℝ := if b then γ else 1 - γ
 
-/-- Pólya predictive probability after `c₀` false and `c₁` true draws. -/
-noncomputable def draw (γ ρ : ℝ) (c₀ c₁ : ℕ) (b : Bool) : ℝ :=
+def draw (γ ρ : ℝ) (c₀ c₁ : ℕ) (b : Bool) : ℝ :=
   if c₀ + c₁ = 0 then base γ b else
     ((1 - ρ) * base γ b + ρ * (if b then (c₁ : ℝ) else c₀)) /
       (1 + ((c₀ : ℝ) + (c₁ : ℝ) - 1) * ρ)
 
-noncomputable def routeWeight (γ ρ : ℝ) (c₀ c₁ : ℕ) : List Bool → ℝ
+def routeWeight (γ ρ : ℝ) (c₀ c₁ : ℕ) : List Bool → ℝ
   | [] => 1
   | false :: w => draw γ ρ c₀ c₁ false * routeWeight γ ρ (c₀ + 1) c₁ w
   | true :: w => draw γ ρ c₀ c₁ true * routeWeight γ ρ c₀ (c₁ + 1) w
 
-noncomputable def completionMass (γ ρ : ℝ) (c₀ c₁ : ℕ) : ℕ → ℝ
+def completionMass (γ ρ : ℝ) (c₀ c₁ : ℕ) : ℕ → ℝ
   | 0 => 1
   | n + 1 => draw γ ρ c₀ c₁ false * completionMass γ ρ (c₀ + 1) c₁ n +
       draw γ ρ c₀ c₁ true * completionMass γ ρ c₀ (c₁ + 1) n
@@ -35,10 +35,6 @@ def pairTopology (i j : Fin 4) : Fin 3 :=
 def Distinct4 (a b c d : Fin 4) : Prop :=
   a ≠ b ∧ a ≠ c ∧ a ≠ d ∧ b ≠ c ∧ b ≠ d ∧ c ≠ d
 
-/-- An unrolled quartet computation. A `coal` node has one continuation for
-survival and one for each of the unordered pairs of its `k` lineages. A `route`
-node is one explicit Pólya draw. Leaf values are event indicators or root
-completion probabilities. -/
 inductive Program (σ : Type*) where
   | leaf (r : ℝ)
   | route (parameter : σ) (ρ : ℝ) (c₀ c₁ : ℕ)
@@ -47,7 +43,7 @@ inductive Program (σ : Type*) where
       (merge : Fin (k.choose 2) → Program σ)
   | mixture (m : ℕ) (weight : Fin m → ℝ) (branch : Fin m → Program σ)
 
-noncomputable def value {σ : Type*} (θ : σ → ℝ) : Program σ → ℝ
+def value {σ : Type*} (θ : σ → ℝ) : Program σ → ℝ
   | .leaf r => r
   | .route a ρ c₀ c₁ left right =>
       draw (θ a) ρ c₀ c₁ false * value θ left +
@@ -59,7 +55,7 @@ noncomputable def value {σ : Type*} (θ : σ → ℝ) : Program σ → ℝ
             ∑ j, value θ (merge j)
   | .mixture _ weight branch => ∑ j, weight j * value θ (branch j)
 
-noncomputable def drawPoly {σ : Type*} (a : σ) (ρ : ℝ) (c₀ c₁ : ℕ)
+def drawPoly {σ : Type*} (a : σ) (ρ : ℝ) (c₀ c₁ : ℕ)
     (b : Bool) : MvPolynomial σ ℝ :=
   let g : MvPolynomial σ ℝ := if b then MvPolynomial.X a else 1 - MvPolynomial.X a
   if c₀ + c₁ = 0 then g else
@@ -67,7 +63,7 @@ noncomputable def drawPoly {σ : Type*} (a : σ) (ρ : ℝ) (c₀ c₁ : ℕ)
       (MvPolynomial.C (1 - ρ) * g +
         MvPolynomial.C (ρ * (if b then (c₁ : ℝ) else c₀)))
 
-noncomputable def polynomial {σ : Type*} : Program σ → MvPolynomial σ ℝ
+def polynomial {σ : Type*} : Program σ → MvPolynomial σ ℝ
   | .leaf r => MvPolynomial.C r
   | .route a ρ c₀ c₁ left right =>
       drawPoly a ρ c₀ c₁ false * polynomial left +
@@ -100,8 +96,7 @@ def GapAtLeast (v : Fin 3 → ℝ) (δ : ℝ) : Prop :=
 def Noncut (v : Fin 3 → ℝ) : Prop :=
   v 0 ≠ v 1 ∧ v 0 ≠ v 2 ∧ v 1 ≠ v 2
 
-noncomputable def separationPolynomial {σ : Type*} (P : Fin 3 → MvPolynomial σ ℝ) :
+def separationPolynomial {σ : Type*} (P : Fin 3 → MvPolynomial σ ℝ) :
     MvPolynomial σ ℝ := (P 0 - P 1) * (P 0 - P 2) * (P 1 - P 2)
 
 end CorrelatedToB
--- END SHARED DEFINITIONS
