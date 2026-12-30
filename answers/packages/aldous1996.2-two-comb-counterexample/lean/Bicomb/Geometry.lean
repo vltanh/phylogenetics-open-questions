@@ -91,24 +91,4 @@ theorem deletion_fraction (s c : ℕ) (hc : 0 < c) :
   rw [hf, ht, Nat.cast_mul, Nat.cast_mul, Nat.cast_ofNat,
     mul_div_mul_right _ _ (by exact_mod_cast (Nat.factorial_ne_zero c))]
 
-theorem coefficient_degrees (q : ℝ) (j k : ℕ) (hjk : j ≠ k)
-    (hj : q * ((j : ℝ) + 1) * ((j : ℝ) + 2) = j)
-    (hk : q * ((k : ℝ) + 1) * ((k : ℝ) + 2) = k) :
-    (j = 1 ∧ k = 2) ∨ (j = 2 ∧ k = 1) := by
-  have h : ((j : ℝ) - k) * ((j : ℝ) * k - 2) = 0 := by
-    calc
-      _ = -((j : ℝ) * ((k : ℝ) + 1) * ((k : ℝ) + 2) -
-          (k : ℝ) * ((j : ℝ) + 1) * ((j : ℝ) + 2)) := by ring
-      _ = 0 := by
-        linear_combination ((k : ℝ) + 1) * ((k : ℝ) + 2) * hj -
-          ((j : ℝ) + 1) * ((j : ℝ) + 2) * hk
-  have hne : (j : ℝ) - k ≠ 0 := sub_ne_zero.mpr (by exact_mod_cast hjk)
-  have hmul : j * k = 2 := by
-    exact_mod_cast (sub_eq_zero.mp ((mul_eq_zero.mp h).resolve_left hne))
-  have hjd : j ∣ 2 := ⟨k, hmul.symm⟩
-  have hkd : k ∣ 2 := ⟨j, by simpa [Nat.mul_comm] using hmul.symm⟩
-  have hjle := Nat.le_of_dvd (by decide : 0 < 2) hjd
-  have hkle := Nat.le_of_dvd (by decide : 0 < 2) hkd
-  interval_cases j <;> interval_cases k <;> simp_all
-
 end Bicomb

@@ -56,7 +56,6 @@ def law(n):
 
 
 def run(max_n=8):
-    checks = 0
     for n in range(2, max_n + 1):
         weights = law(n)
         assert sum(weights.values()) == factorial(n + 1)
@@ -74,14 +73,11 @@ def run(max_n=8):
             for tree, small in law(s).items():
                 assert rest[tree] * factorial(s + 1) == small * factorial(n + 1)
                 assert joint[tree] == rest[tree] * p_group
-                checks += 1
     balanced = join(join((0,), (1,)), join((2,), (3,)))
     giraffe = join((4,), balanced)
     assert Fraction(law(4)[balanced], factorial(5)) == Fraction(1, 15)
     assert law(5)[giraffe] == 0
-    print(f"{checks} labelled clade/complement mass identities through {max_n} leaves;")
-    print(f"{sum(factorial(n+1) for n in range(1,max_n+1)):,} marked orders enumerated.")
-    print("Four-leaf labelled balanced witness 1/15; five-leaf giraffe witness 0.")
+    print("Marked orders, restriction, elimination and labelled witnesses verified.")
 
 
 if __name__ == "__main__":

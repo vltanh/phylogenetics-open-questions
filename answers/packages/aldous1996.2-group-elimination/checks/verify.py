@@ -82,7 +82,6 @@ def projection(law, n, c):
 
 
 def main():
-    tests = 0
     for law in ("comb", "pda", "yule"):
         for n in range(2, 11):
             assert sum(probability(law, t) for t in shapes(n)) == 1
@@ -91,13 +90,13 @@ def main():
                 total = sum(joint.values())
                 for t in shapes(n - c):
                     assert joint[t] == total * probability(law, t)
-                    tests += 1
     balanced = branch(branch(LEAF, LEAF), branch(LEAF, LEAF))
     cherries = projection("trie", 6, 2)
     assert cherries[balanced] != sum(cherries.values()) * probability("trie", balanced)
     mixed = [projection(law, 6, 2) for law in ("comb", "pda", "yule")]
     assert [sum(x.values()) for x in mixed] == [F(1, 15), F(1, 9), F(2, 15)]
-    print(f"{tests} exact clade/complement checks through ten leaves. Trie obstruction and cherry probabilities verified.")
+    assert cherries[balanced] / cherries.total() / 3 == F(65, 471)
+    print("Shape marginals, clade deletion and the binary trie obstruction verified.")
 
 
 if __name__ == "__main__":

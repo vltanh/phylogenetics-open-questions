@@ -74,7 +74,7 @@ structure Rule where
   sampling : ∀ i j, p (i+1) j + p i (j+1) = (1-p 0 (i+j+1)) * p i j
 
 /-- Mixtures choose one law for the entire random tree, with its clade and restriction.
-The three coefficients are held fixed across sample sizes. -/
+The coefficients are held fixed across sample sizes. -/
 def MixtureElimination (A B C : Weights) (a b d : ℝ) : Prop :=
   ∀ c, 0<c → ∀ t,
     a*joint A c t + b*joint B c t + d*joint C c t =
@@ -88,7 +88,7 @@ def odd : ℕ → ℝ
   | 0 => 1
   | n+1 => (2*(n:ℝ)+1)*odd n
 
-/-- Three candidate unnormalized splitting tables, in offset indices. -/
+/-- Candidate unnormalized splitting tables, in offset indices. -/
 def combTable : ℕ → ℕ → ℝ
   | 0, 0 => 1
   | 0, _+1 | _+1, 0 => 1/2
@@ -97,6 +97,14 @@ def combTable : ℕ → ℕ → ℝ
 def pdaTable (i j : ℕ) : ℝ := odd i * odd j / (2^(i+j) * fac (i+j))
 
 def yuleTable (i j : ℕ) : ℝ := 6 * fac (i+1) * fac (j+1) / fac (i+j+3)
+
+/-- Cross multiplication compares a prescribed survivor split with a singleton split.
+The common contribution from deleting a root child cancels. -/
+def PairContrast (W : Weights) (i j : ℕ) : Prop :=
+  (weight W (2+i) j * clade W 2 i + weight W i (2+j) * clade W 2 j) *
+      weight W 1 (i+j-1) =
+    (weight W 3 (i+j-1) * clade W 2 1 +
+      weight W 1 (2+(i+j-1)) * clade W 2 (i+j-1)) * weight W i j
 
 end GroupElimination
 -- END SHARED DEFINITIONS

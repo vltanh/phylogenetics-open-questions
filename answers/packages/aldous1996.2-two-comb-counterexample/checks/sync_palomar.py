@@ -1,4 +1,4 @@
-"""Write or check the generated Lean Comparator sources and the axiom audit."""
+"""Check the independent challenge against the definitions and the solution signatures."""
 
 from argparse import ArgumentParser
 import json
@@ -6,52 +6,46 @@ from pathlib import Path
 import re
 
 LEAN = Path(__file__).resolve().parents[1] / "lean"
-NAMESPACE = "Bicomb"
-MODULES = ("Geometry", "Restriction", "Witness")
-TARGETS = {
-    "tree_markedWord", "clade_at_ends", "placement_counts", "deletion_fraction",
-    "restrict_comb", "restrict_markedWord", "erase_markedWord",
-    "marked_witnesses", "comb_not_balanced", "classical_giraffe_witnesses",
-    "coefficient_degrees",
-}
+TARGET = LEAN / "palomar" / "Bicomb"
+LIBRARY = LEAN / "Bicomb"
 
-signatures = []
-for module in MODULES:
-    source = (LEAN / NAMESPACE / f"{module}.lean").read_text()
-    signatures.extend(signature for signature in re.findall(r"^theorem ([\s\S]+?) :=(?: by)?\n", source, re.MULTILINE)
-                      if signature.split()[0] in TARGETS)
-assert {signature.split()[0] for signature in signatures} == TARGETS
-names = [f"{NAMESPACE}.{signature.split()[0]}" for signature in signatures]
-assert len(set(names)) == len(names)
-assert all("theorem " not in signature for signature in signatures)
 
-header = (f"module\n\npublic import {NAMESPACE}.Model\n\n@[expose] public noncomputable section\n\n"
-          f"set_option autoImplicit false\n\nnamespace {NAMESPACE}\n\nopen scoped Classical BigOperators\n\n")
-stubs = [f"theorem {signature} := by\n  sorry" for signature in signatures]
-solution = f"module\n\npublic import {NAMESPACE}.Main\n"
-config = {
-    "challenge_module": f"{NAMESPACE}.Challenge",
-    "solution_module": f"{NAMESPACE}.Solution",
-    "theorem_names": names,
-    "definition_names": [],
-    "enable_nanoda": True,
-    "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
-}
-audit = f"import {NAMESPACE}.Solution\n\n" + "".join(f"#print axioms {name}\n" for name in names)
+def challenge(solution):
+    """Use the same constants in an environment importing only Mathlib."""
+    source = (LIBRARY / "Model.lean").read_text()
+    body = solution[solution.index("namespace BicombChallenge"):]
+    stubs, count = re.subn(r":=\n  Bicomb\.[^\n]*", ":= by\n  sorry", body)
+    if count != len(re.findall("^theorem ", body, re.M)):
+        raise ValueError("each Solution theorem should apply a library theorem")
+    return source + "\n" + stubs
 
-parser = ArgumentParser(description=__doc__)
-parser.add_argument("--write", action="store_true")
-args = parser.parse_args()
-palomar = LEAN / "palomar" / NAMESPACE
-for path, contents in {
-    palomar / "Challenge.lean": header + "\n\n".join(stubs) + f"\n\nend {NAMESPACE}\n",
-    palomar / "Solution.lean": solution,
-    palomar / "comparator.json": json.dumps(config, indent=2) + "\n",
-    LEAN / "scripts/Audit.lean": audit,
-}.items():
-    if args.write:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(contents)
-    elif path.read_text() != contents:
-        raise SystemExit(f"stale generated source: {path.relative_to(LEAN)}")
-print("Comparator sources and axiom audit match the proved interfaces")
+
+def main():
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--write", action="store_true")
+    args = parser.parse_args()
+    solution = (TARGET / "Solution.lean").read_text()
+    names = re.findall(r"^theorem (\w+)", solution, re.M)
+    if not names or len(set(names)) != len(names):
+        raise ValueError("missing or duplicate theorem")
+    config = {
+        "challenge_module": "Bicomb.Challenge",
+        "solution_module": "Bicomb.Solution",
+        "theorem_names": ["BicombChallenge." + name for name in names],
+        "definition_names": [],
+        "enable_nanoda": True,
+        "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+    }
+    for path, contents in {
+        TARGET / "Challenge.lean": challenge(solution),
+        TARGET / "comparator.json": json.dumps(config, indent=2) + "\n",
+    }.items():
+        if args.write:
+            path.write_text(contents)
+        elif path.read_text() != contents:
+            raise SystemExit(f"stale generated file: {path.relative_to(LEAN)}")
+    print("Challenge definitions and signatures match the library and solution")
+
+
+if __name__ == "__main__":
+    main()

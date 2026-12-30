@@ -1,89 +1,284 @@
 version: v0.4
 project:
-  name: Finite group elimination calculations for marked bicombs
-  description: Marked-order restriction, proper clades, placement counts, labelled witnesses and the coefficient equation.
+  name: Counterexamples to Aldous's group-elimination conjecture
+  description: An exchangeable law gives each labelled cladogram probability proportional to the product
+    of its root sizes. It has full support, satisfies group elimination and lies outside Aldous's
+    list. A marked random order gives another counterexample. Pair elimination yields classifications
+    for independent root children from a common consistent family and for bounded mean cherry count.
   authors:
-    - Formal Phylogenetics Project
-  responsible_maintainers:
-    - The-Anh Vu-Le
+  - The-Anh Vu-Le
   license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
 classification:
-  arxiv: [math.CO, math.PR, q-bio.PE]
-  msc2020: [05C05, 60C05, 92D15]
+  arxiv:
+  - math.PR
+  - math.CO
+  msc2020:
+  - 60C05
+  - 05C05
+  - 92D15
 sources:
-  - title: Group elimination on random bicombs disproves Aldous's cladogram conjecture
-    type: original-proof
-    location: ../../../docs/paper.pdf
-    relationship: other
-  - title: Probability distributions on cladograms
-    authors: [David Aldous]
-    type: chapter
-    location: Section 3, Conjecture 2
-    relationship: background
-  - title: Exchangeable and sampling-consistent distributions on rooted binary trees
-    authors: [Benjamin Hollering, Seth Sullivant]
-    type: article
-    id: doi:10.1017/jpr.2021.28
-    location: Bicombs and five-leaf restrictions
-    relationship: background
+- title: Counterexamples to Aldous's group-elimination conjecture
+  type: original-proof
+  relationship: other
+  location: Formal Phylogenetics, docs/paper.pdf
+- title: Probability distributions on cladograms
+  authors:
+  - David Aldous
+  type: chapter
+  id: doi:10.1007/978-1-4612-0719-1_1
+  location: Section 3, pp. 8–9, Conjecture 2
+  note: Exchangeability and elimination on the complementary labels.
+  relationship: background
+  author_endorsement: not-contacted
+- title: Stochastic speciation models for evolutionary trees
+  authors:
+  - Andy McKenzie
+  type: thesis
+  id: doi:10.26021/1542
+  location: Abstract
+  note: Verification for the classical examples.
+  relationship: background
+  author_endorsement: not-contacted
+- title: Clades, clans, and reciprocal monophyly under neutral evolutionary models
+  authors:
+  - Sha Zhu
+  - James H. Degnan
+  - Mike Steel
+  type: article
+  id: doi:10.1016/j.tpb.2011.03.002
+  location: Sections 3 and 7
+  note: Clade probabilities and the complement convention.
+  relationship: background
+  author_endorsement: not-contacted
+- title: Gibbs fragmentation trees
+  authors:
+  - Peter McCullagh
+  - Jim Pitman
+  - Matthias Winkel
+  type: article
+  id: doi:10.3150/08-BEJ134
+  location: Proposition 1 and Theorem 2
+  note: Sampling consistency for branching rules and the Gibbs subclass.
+  relationship: background
+  author_endorsement: not-contacted
+- title: Exchangeable and sampling-consistent distributions on rooted binary trees
+  authors:
+  - Benjamin Hollering
+  - Seth Sullivant
+  type: article
+  id: doi:10.1017/jpr.2021.28
+  location: Section 3.2, Definition 5.3 and the proof of Lemma 5.4
+  note: Bicombs, the multinomial model and the forbidden restriction.
+  relationship: background
+  author_endorsement: not-contacted
+- title: Recursive self-similarity for random trees, random triangulations and Brownian excursion
+  authors:
+  - David Aldous
+  type: article
+  id: doi:10.1214/aop/1176988720
+  location: Theorem 2 and Corollary 3
+  note: Continuum interpretation of the finite root weights.
+  relationship: background
+  author_endorsement: not-contacted
 related_formalizations: []
 status:
-  scope: Finite hierarchy restriction, marked clades and placement counts, labelled witness masses, and the integral-degree coefficient restriction.
+  scope: Labelled trees, restrictions, finite probability laws, counterexamples, conditional laws,
+    classifications, cutoff examples, projection and parity, variance, concentration and support.
+    Continuum-tree background and bibliographic priority are outside the formalization.
   sorry_count: 0
   sorry_in_definitions: 0
-  axioms: [propext, Quot.sound, Classical.choice]
+  axioms: []
 automation:
   methods:
-    - method: agent
+  - method: agent
+    models:
+    - GPT-6
+    framework: OpenAI Codex
+    tool_setup: formalize-math-paper 4.8.3, Lean, Mathlib, exact Python calculations and independent
+      proof checks
+    cost:
+      wall_time: not individually tracked
+      spend_usd: not tracked
+  spend_usd: not tracked
+  notes: The manuscript byline is Formal Phylogenetics. See docs/CREDITS.md.
 fidelity:
-  divergences: The complete law identities and analytic classification are manuscript results.
+  divergences: Finite sets of natural numbers label unordered rooted binary hierarchies. Singleton
+    clades encode ordinary consistency. Joint mass and positivity express conditioning. The cubic
+    obstruction uses polynomial identities over the reals.
 review:
   status: agent-reviewed
-  notes: Rooted descendant sets and factorial counts implement the marked-order construction. The analytic coefficient relation implies that distinct integer degrees have product two.
+  notes: Statement review and exact enumeration are separate from kernel replay. No human verification
+    is claimed.
 alignment:
-  namespace: Bicomb
+  namespace: BicombChallenge
   statements:
-    - source: Reading a marked word produces the hierarchy of the two arms
-      lean: Bicomb.tree_markedWord
-      module: Bicomb.Solution
-      status: proved
-    - source: Any proper nonsingleton clade consists of the labels at one end
-      lean: Bicomb.clade_at_ends
-      module: Bicomb.Solution
-      status: proved
-    - source: The group location sets have the stated binomial and end counts
-      lean: Bicomb.placement_counts
-      module: Bicomb.Solution
-      status: proved
-    - source: The group permutation factor cancels from the insertion probability
-      lean: Bicomb.deletion_fraction
-      module: Bicomb.Solution
-      status: proved
-    - source: Distinct integral degrees in the coefficient equation are one and two
-      lean: Bicomb.coefficient_degrees
-      module: Bicomb.Solution
-      status: proved
-    - source: Restriction of a comb commutes with filtering its leaves
-      lean: Bicomb.restrict_comb
-      module: Bicomb.Solution
-      status: proved
-    - source: Restriction of a nonempty marked hierarchy commutes with filtering the arms
-      lean: Bicomb.restrict_markedWord
-      module: Bicomb.Solution
-      status: proved
-    - source: Erasing labels from the marked word filters both arms
-      lean: Bicomb.erase_markedWord
-      module: Bicomb.Solution
-      status: proved
-    - source: The marked law has the prescribed quartet mass and excludes the giraffe
-      lean: Bicomb.marked_witnesses
-      module: Bicomb.Solution
-      status: proved
-    - source: The single comb has zero mass on the prescribed balanced quartet
-      lean: Bicomb.comb_not_balanced
-      module: Bicomb.Solution
-      status: proved
-    - source: The PDA and Yule laws have the stated positive giraffe masses
-      lean: Bicomb.classical_giraffe_witnesses
-      module: Bicomb.Solution
-      status: proved
+  - source: Full-support counterexample to Conjecture 2
+    lean: BicombChallenge.product_counterexample
+    module: Bicomb.Solution
+    status: proved
+  - source: Probability and elimination of a prescribed clade under root weighting
+    lean: BicombChallenge.product_clade
+    module: Bicomb.Solution
+    status: proved
+  - source: Conditional independence of the PDA interior and the root-weighted exterior
+    lean: BicombChallenge.product_clade_trees
+    module: Bicomb.Solution
+    status: proved
+  - source: Selection of a uniform tree by the fraction of pairs separated at the root
+    lean: BicombChallenge.pda_selection
+    module: Bicomb.Solution
+    status: proved
+  - source: Marked-order counterexample to Conjecture 2
+    lean: BicombChallenge.marked_counterexample
+    module: Bicomb.Solution
+    status: proved
+  - source: Failure of Markov branching for the marked order
+    lean: BicombChallenge.marked_not_markov
+    module: Bicomb.Solution
+    status: proved
+  - source: Clade probability conditional on the surviving marked word
+    lean: BicombChallenge.marked_given_order
+    module: Bicomb.Solution
+    status: proved
+  - source: Comb interior and independent marked exterior
+    lean: BicombChallenge.marked_clade_trees
+    module: Bicomb.Solution
+    status: proved
+  - source: Elimination implies sampling consistency
+    lean: BicombChallenge.all_sampling
+    module: Bicomb.Solution
+    status: proved
+  - source: Positivity of each prescribed clade under sampling consistency and exchangeability
+    lean: BicombChallenge.clade_positive
+    module: Bicomb.Solution
+    status: proved
+  - source: Finite determination of a root-size law from pair tests
+    lean: BicombChallenge.root_prefix
+    module: Bicomb.Solution
+    status: proved
+  - source: Pair classification for probabilities depending only on root sizes
+    lean: BicombChallenge.root_classification
+    module: Bicomb.Solution
+    status: proved
+  - source: Group elimination for probabilities depending only on root sizes
+    lean: BicombChallenge.root_group_iff
+    module: Bicomb.Solution
+    status: proved
+  - source: Sharpness at seven leaves with full support
+    lean: BicombChallenge.root_sharp_threshold
+    module: Bicomb.Solution
+    status: proved
+  - source: Bicomb support and the five-leaf giraffe
+    lean: BicombChallenge.support_iff_giraffe_zero
+    module: Bicomb.Solution
+    status: proved
+  - source: Finite determination from survivor root events
+    lean: BicombChallenge.bicomb_prefix
+    module: Bicomb.Solution
+    status: proved
+  - source: Rigidity under the survivor root test
+    lean: BicombChallenge.bicomb_classification
+    module: Bicomb.Solution
+    status: proved
+  - source: Bicomb pair classification
+    lean: BicombChallenge.bicomb_pair_iff
+    module: Bicomb.Solution
+    status: proved
+  - source: Balanced quartet error under approximate tests
+    lean: BicombChallenge.bicomb_stability
+    module: Bicomb.Solution
+    status: proved
+  - source: Sharpness at seven leaves for bicombs
+    lean: BicombChallenge.sharp_threshold
+    module: Bicomb.Solution
+    status: proved
+  - source: Finite determination for Markov branching
+    lean: BicombChallenge.markov_prefix
+    module: Bicomb.Solution
+    status: proved
+  - source: Equivalence of finite pair and group tests from eight leaves
+    lean: BicombChallenge.markov_prefix_iff
+    module: Bicomb.Solution
+    status: proved
+  - source: Markov branching and pair elimination
+    lean: BicombChallenge.markov_classification
+    module: Bicomb.Solution
+    status: proved
+  - source: Markov branching and group elimination
+    lean: BicombChallenge.markov_group_iff
+    module: Bicomb.Solution
+    status: proved
+  - source: Infinite Markov family passing elimination through seven leaves only
+    lean: BicombChallenge.markov_sharp_threshold
+    module: Bicomb.Solution
+    status: proved
+  - source: Pair elimination with a common sampling-consistent child law
+    lean: BicombChallenge.child_classification
+    module: Bicomb.Solution
+    status: proved
+  - source: Exact classification under a common child law
+    lean: BicombChallenge.child_group_iff
+    module: Bicomb.Solution
+    status: proved
+  - source: Finite pair tests force deterministic choice of law
+    lean: BicombChallenge.mixture_rigid
+    module: Bicomb.Solution
+    status: proved
+  - source: Fixed global mixtures satisfying group elimination
+    lean: BicombChallenge.mixture_iff
+    module: Bicomb.Solution
+    status: proved
+  - source: Equivalence of elimination for even and arbitrary group sizes
+    lean: BicombChallenge.all_iff_even
+    module: Bicomb.Solution
+    status: proved
+  - source: Elimination of triples follows from pair elimination
+    lean: BicombChallenge.pair_implies_triple
+    module: Bicomb.Solution
+    status: proved
+  - source: Independence of the outside tree from a prescribed split in the clade
+    lean: BicombChallenge.split_factor
+    module: Bicomb.Solution
+    status: proved
+  - source: Reinsertion bound for the number of cherries in the support
+    lean: BicombChallenge.support_growth
+    module: Bicomb.Solution
+    status: proved
+  - source: Upper deviation from the mean cherry count
+    lean: BicombChallenge.upper_concentration
+    module: Bicomb.Solution
+    status: proved
+  - source: Lower deviation from the mean cherry count
+    lean: BicombChallenge.lower_concentration
+    module: Bicomb.Solution
+    status: proved
+  - source: Geometric tail argument for growth under group elimination
+    lean: BicombChallenge.logarithmic_growth
+    module: Bicomb.Solution
+    status: proved
+  - source: Group elimination with bounded mean cherry count
+    lean: BicombChallenge.bounded_classification
+    module: Bicomb.Solution
+    status: proved
+  - source: Cherry variance controlled by mean growth
+    lean: BicombChallenge.variance_bound
+    module: Bicomb.Solution
+    status: proved
+  - source: Mean increment forced by a positive giraffe probability
+    lean: BicombChallenge.pair_growth_step
+    module: Bicomb.Solution
+    status: proved
+  - source: Logarithmic growth under pair elimination
+    lean: BicombChallenge.pair_logarithmic
+    module: Bicomb.Solution
+    status: proved
+  - source: Pair elimination with bounded mean cherry count
+    lean: BicombChallenge.pair_bounded_classification
+    module: Bicomb.Solution
+    status: proved
+  - source: Exact support of the cherry count in the growing case
+    lean: BicombChallenge.cherry_range
+    module: Bicomb.Solution
+    status: proved
