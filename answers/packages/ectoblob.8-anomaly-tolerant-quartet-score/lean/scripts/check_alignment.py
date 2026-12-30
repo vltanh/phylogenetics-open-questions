@@ -1,53 +1,38 @@
-#!/usr/bin/env python3
-"""Check copied definitions, theorem headers, and source admissions; do not run Lean."""
-import json
+"""Check independent definitions, statement identity, and proof hygiene."""
+
 from pathlib import Path
+import json
 import re
+import subprocess
+import sys
 
-
-def shared(text):
-    return text.split("-- BEGIN SHARED DEFINITIONS\n", 1)[1].split(
-        "-- END SHARED DEFINITIONS", 1)[0]
-
-
-def header(text, name):
-    result = re.search(r"(?m)^theorem " + re.escape(name) + r"\b[\s\S]*? := by", text)
-    if result is None:
-        raise AssertionError(f"Missing theorem header: {name}")
-    return result.group(0)
-
-
-def without_comments(text):
-    text = re.sub(r"/-[\s\S]*?-/", "", text)
-    return re.sub(r"(?m)--.*$", "", text)
-
-
-def main():
-    lean = Path(__file__).resolve().parents[1]
-    palomar = lean / "palomar/AnomalyScore"
-    targets = json.loads((lean / "scripts/targets.json").read_text())
-    challenge = (palomar / "Challenge.lean").read_text()
-    solution = (palomar / "Solution.lean").read_text()
-    assert shared(challenge) == shared((lean / "AnomalyScore/Defs.lean").read_text())
-    for target in targets:
-        source = (lean / f"AnomalyScore/{target['module']}.lean").read_text()
-        expected = header(source, target["name"])
-        assert expected == header(challenge, target["name"])
-        assert expected == header(solution, target["name"])
-    for path in list((lean / "AnomalyScore").glob("*.lean")) + [palomar / "Solution.lean"]:
-        assert not re.search(r"\b(?:sorry|admit|axiom)\b", without_comments(path.read_text())), path
-    assert len(re.findall(r"\bsorry\b", without_comments(challenge))) == len(targets)
-    comparator = json.loads((palomar / "comparator.json").read_text())
-    expected_names = ["AnomalyScoreChallenge." + item["name"] for item in targets]
-    assert comparator["theorem_names"] == expected_names
-    metadata = json.loads((palomar / "formalization.yaml").read_text())
-    assert [item["lean"] for item in metadata["alignment"]["statements"]] == expected_names
-    assert all(item["status"] == "reviewed-draft-uncompiled"
-               for item in metadata["alignment"]["statements"])
-    print(json.dumps({"draft_targets": len(targets), "definition_copy": "exact",
-                      "library_solution_admissions": 0, "headers": "exact",
-                      "lean_compiled": False, "comparator_run": False}))
-
-
-if __name__ == "__main__":
-    main()
+root = Path(__file__).resolve().parents[1]
+challenge = (root / "palomar/AnomalyScore/Challenge.lean").read_text()
+solution = (root / "palomar/AnomalyScore/Solution.lean").read_text()
+subprocess.run([sys.executable, str(root / "scripts/sync_challenge_defs.py"), "--check"], check=True)
+imports = re.findall(r"^public import AnomalyScore\.(\w+)$", challenge, re.M)
+assert imports and all(s.endswith("Defs") for s in imports), "Challenge imports project proofs"
+assert len(challenge.splitlines()) <= 1000, "Challenge exceeds Palomar line limit"
+assert len(challenge.encode()) <= 100 * 1024, "Challenge exceeds Palomar byte limit"
+config = json.loads((root / "palomar/AnomalyScore/comparator.json").read_text())
+targets = json.loads((root / "scripts/targets.json").read_text())
+assert [f"AnomalyScoreChallenge.{r['name']}" for r in targets] == config["theorem_names"]
+for row in targets:
+    src = (root / "AnomalyScore" / (row["module"] + ".lean")).read_text()
+    assert f"theorem {row['name']} " in src or f"theorem {row['name']}\n" in src
+    assert f"`{row['source']}`" in src
+for full_name in config["theorem_names"]:
+    name = full_name.rsplit(".", 1)[1]
+    def statement(text):
+        start = text.index("theorem " + name + " ")
+        end = text.index(":= by", start)
+        return text[start:end]
+    assert statement(challenge) == statement(solution), name
+for path in list((root / "AnomalyScore").glob("*.lean")) + [root / "palomar/AnomalyScore/Solution.lean"]:
+    text = path.read_text()
+    # Strip block and line comments before looking for forbidden declarations.
+    text = re.sub(r"/\-.*?\-/", "", text, flags=re.S)
+    text = re.sub(r"--[^\n]*", "", text)
+    assert not re.search(r"\b(sorry|admit|axiom|native_decide)\b", text), path
+    assert text.lstrip().startswith("module"), path
+print("PASS challenge definitions, statement identity and proof hygiene")

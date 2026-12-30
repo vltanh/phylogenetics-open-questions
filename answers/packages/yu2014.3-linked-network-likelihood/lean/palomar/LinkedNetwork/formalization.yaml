@@ -1,0 +1,333 @@
+version: v0.4
+project:
+  name: Joint likelihood search on species networks with recombination between ordered sites
+  description: Alignment likelihood under an ancestral recombination process on a network, exact finite elimination
+    above the root and a global likelihood guarantee for bounded parameter rectangles over any finite family of
+    topologies.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - q-bio.PE
+  - cs.DS
+  - math.ST
+  msc2020:
+  - 92D15
+  - 62F10
+  - 68W40
+sources:
+- title: Joint likelihood search on species networks with recombination between ordered sites
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.pdf
+  relationship: other
+  note: The numbered results cover the population process, nucleotide refresh, normalization, truncation, ancestral
+    elimination, search and reduced linkage equations.
+- title: Maximum likelihood inference of reticulate evolutionary histories
+  authors:
+  - Yun Yu
+  - Jianrong Dong
+  - Kevin J. Liu
+  - Luay Nakhleh
+  id: doi:10.1073/pnas.1407950111
+  location: https://doi.org/10.1073/pnas.1407950111
+  type: published
+  relationship: background
+  note: Equation (1) uses independent recombination-free loci. The Discussion on page 16453 asks for spatial dependence.
+  author_endorsement: not-contacted
+- title: An HMM-Based Comparative Genomic Framework for Detecting Introgression in Eukaryotes
+  authors:
+  - Kevin J. Liu
+  - Jingxuan Dai
+  - Kathy Truong
+  - Ying Song
+  - Michael H. Kohn
+  - Luay Nakhleh
+  id: doi:10.1371/journal.pcbi.1003649
+  location: https://doi.org/10.1371/journal.pcbi.1003649
+  type: published
+  relationship: background
+  note: PhyloNet-HMM and the topology search discussion.
+  author_endorsement: not-contacted
+- title: A New Isolation with Migration Model along Complete Genomes Infers Very Different Divergence Processes
+    among Closely Related Great Ape Species
+  authors:
+  - Thomas Mailund
+  - Anders E. Halager
+  - Michael Westergaard
+  - Julien Y. Dutheil
+  - Kasper Munch
+  - Lars N. Andersen
+  - Gerton Lunter
+  - Kay Prüfer
+  - Aylwyn Scally
+  - Asger Hobolth
+  - Mikkel H. Schierup
+  id: doi:10.1371/journal.pgen.1003125
+  location: https://doi.org/10.1371/journal.pgen.1003125
+  type: published
+  relationship: background
+  note: Coalescent transitions at neighboring positions.
+  author_endorsement: not-contacted
+- title: Two-Locus Likelihoods Under Variable Population Size and Fine-Scale Recombination Rate Estimation
+  authors:
+  - John A. Kamm
+  - Jeffrey P. Spence
+  - Jeffrey Chan
+  - Yun S. Song
+  id: doi:10.1534/genetics.115.184820
+  location: https://doi.org/10.1534/genetics.115.184820
+  type: published
+  relationship: background
+  note: Exact two-locus sampling probabilities.
+  author_endorsement: not-contacted
+- title: A General Method for Calculating Likelihoods Under the Coalescent Process
+  authors:
+  - K. Lohse
+  - R. J. Harrison
+  - N. H. Barton
+  id: doi:10.1534/genetics.111.129569
+  location: https://doi.org/10.1534/genetics.111.129569
+  type: published
+  relationship: background
+  note: Generating functions of genealogies.
+  author_endorsement: not-contacted
+- title: Recombination-aware phylogeographic inference using the structured coalescent with ancestral recombination
+  authors:
+  - F. Guo
+  - I. Carbone
+  - D. A. Rasmussen
+  id: doi:10.1371/journal.pcbi.1010422
+  location: https://doi.org/10.1371/journal.pcbi.1010422
+  type: published
+  relationship: background
+  note: Inference using structured ancestral recombination graphs.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  question_status: Claimed
+  result_status: Claimed
+  scope: Claimed for introducing spatial dependence across finite alignments on species networks, with crossover,
+    lineage-specific parental choices, JC69 and a common positive refresh rate. The joint topology and parameter
+    search uses finite candidate families, bounded rectangles and absolute likelihood error.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+automation:
+  methods:
+  - method: agent
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lake dependencies, collectAxioms over all project declarations, Comparator with Lean, NanoDa
+      and verified Con-Ron, direct proof references and exact rational tests.
+    prompting_notes: Check representative uniqueness, whole-chromosome routing, disjoint mergers, refresh, the
+      ancestral limit and linear equations, normalization, error bounds, continuous grid coverage and the reduced
+      linkage example.
+  notes: Challenge imports only definitions. Solution imports the proof library.
+review:
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: The axiom audit covers all library and Solution declarations. Independent kernels check the targets.
+    Tests compare literal proposals, coalescence transforms, full partition elimination, finite sums and likelihood
+    enclosures on synthetic data.
+fidelity:
+  divergences: Lean defines the stochastic operators by Poisson averaging and a monotone ancestral limit. The
+    path interpretation uses independent clocks in the text. The reduced two-site formula starts from the stated
+    balance equations. Sparse evaluation, Gaussian elimination and numerical comparisons are checked by Python.
+alignment:
+  namespace: LinkedNetwork
+  verification_status: Lean verified
+  statements:
+  - source: lem:representatives
+    lean:
+    - representatives
+  - source: lem:cuts
+    lean:
+    - cut_partition
+  - source: lem:fusion
+    lean:
+    - fusion
+  - source: lem:separate
+    lean:
+    - separation
+  - source: lem:dispatch
+    lean:
+    - dispatch_all
+  - source: thm:rootplace
+    lean:
+    - reaches_root
+  - source: lem:final
+    lean:
+    - final_base
+  - source: thm:survival
+    lean:
+    - survival
+  - source: lem:marks
+    lean:
+    - first_mark
+  - source: lem:jc
+    lean:
+    - jukes_cantor
+  - source: lem:clock
+    lean:
+    - clock_rate
+  - source: thm:generator
+    lean:
+    - generator_identity
+  - source: lem:contract
+    lean:
+    - contract
+  - source: lem:tail
+    lean:
+    - poisson_tail
+  - source: thm:edge
+    lean:
+    - edge
+  - source: thm:compose
+    lean:
+    - compose
+  - source: lem:vanishing
+    lean:
+    - budget_limit
+  - source: thm:absorption
+    lean:
+    - absorption
+  - source: thm:root
+    lean:
+    - ancestral
+  - source: thm:harmonic
+    lean:
+    - harmonic
+  - source: thm:likelihood
+    lean:
+    - certificate
+  - source: thm:mass
+    lean:
+    - mass
+  - source: thm:records
+    lean:
+    - records
+  - source: cor:exactroot
+    lean:
+    - elimination
+  - source: lem:average
+    lean:
+    - average
+  - source: lem:mean
+    lean:
+    - mean_cost
+  - source: lem:phase
+    lean:
+    - phase_bound
+  - source: thm:boxes
+    lean:
+    - enclosure
+  - source: lem:cover
+    lean:
+    - grid_cover
+  - source: thm:mesh
+    lean:
+    - mesh_bound
+  - source: thm:prune
+    lean:
+    - prune
+  - source: thm:precision
+    lean:
+    - precision
+  - source: thm:fit
+    lean:
+    - fit
+  - source: thm:global
+    lean:
+    - global_search
+  - source: lem:balance
+    lean:
+    - balance
+  - source: thm:linkage
+    lean:
+    - linkage
+  - source: ex:pair
+    lean:
+    - pair_values
+theorems:
+- id: representatives
+  lean: LinkedNetwork.representatives
+- id: cut_partition
+  lean: LinkedNetwork.cut_partition
+- id: fusion
+  lean: LinkedNetwork.fusion
+- id: separation
+  lean: LinkedNetwork.separation
+- id: dispatch_all
+  lean: LinkedNetwork.dispatch_all
+- id: reaches_root
+  lean: LinkedNetwork.reaches_root
+- id: final_base
+  lean: LinkedNetwork.final_base
+- id: survival
+  lean: LinkedNetwork.survival
+- id: first_mark
+  lean: LinkedNetwork.first_mark
+- id: jukes_cantor
+  lean: LinkedNetwork.jukes_cantor
+- id: clock_rate
+  lean: LinkedNetwork.clock_rate
+- id: generator_identity
+  lean: LinkedNetwork.generator_identity
+- id: contract
+  lean: LinkedNetwork.contract
+- id: poisson_tail
+  lean: LinkedNetwork.poisson_tail
+- id: edge
+  lean: LinkedNetwork.edge
+- id: compose
+  lean: LinkedNetwork.compose
+- id: budget_limit
+  lean: LinkedNetwork.budget_limit
+- id: absorption
+  lean: LinkedNetwork.absorption
+- id: ancestral
+  lean: LinkedNetwork.ancestral
+- id: harmonic
+  lean: LinkedNetwork.harmonic
+- id: certificate
+  lean: LinkedNetwork.certificate
+- id: mass
+  lean: LinkedNetwork.mass
+- id: records
+  lean: LinkedNetwork.records
+- id: elimination
+  lean: LinkedNetwork.elimination
+- id: average
+  lean: LinkedNetwork.average
+- id: mean_cost
+  lean: LinkedNetwork.mean_cost
+- id: phase_bound
+  lean: LinkedNetwork.phase_bound
+- id: enclosure
+  lean: LinkedNetwork.enclosure
+- id: grid_cover
+  lean: LinkedNetwork.grid_cover
+- id: mesh_bound
+  lean: LinkedNetwork.mesh_bound
+- id: prune
+  lean: LinkedNetwork.prune
+- id: precision
+  lean: LinkedNetwork.precision
+- id: fit
+  lean: LinkedNetwork.fit
+- id: global_search
+  lean: LinkedNetwork.global_search
+- id: balance
+  lean: LinkedNetwork.balance
+- id: linkage
+  lean: LinkedNetwork.linkage
+- id: pair_values
+  lean: LinkedNetwork.pair_values

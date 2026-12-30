@@ -1,6 +1,11 @@
-import SparseBirooted.Defs
+module
+
+public import SparseBirooted.Defs
+
+@[expose] public section
 
 namespace SparseBirooted
+
 variable {α β : Type}
 
 @[simp] theorem mem_map_inl (T : Tree α) (a : α) :
@@ -38,9 +43,12 @@ variable {α β : Type}
   | leaf v => simp [Tree.map, Tree.Clade]
   | fork l r ihl ihr => simp [Tree.map, Tree.Clade, ihl, ihr]
 
-@[simp] theorem displays_map_inl (T : Tree α) (q : Quartet α) :
+/-- `lem:restrict` Tagging leaves preserves and reflects display. -/
+theorem displays_map_inl (T : Tree α) (q : Quartet α) :
     Displays (T.map (Sum.inl : α → α ⊕ β)) (q.map Sum.inl) ↔ Displays T q := by
   simp [Displays, Quartet.map]
+
+attribute [simp] displays_map_inl
 
 theorem root_clade (T : Tree α) (a b c d : α)
     (ha : T.Mem a) (hb : T.Mem b) (hc : ¬ T.Mem c) (hd : ¬ T.Mem d) :
@@ -80,24 +88,31 @@ theorem clade_join (l r : Option (Tree α)) (a b c d : α) :
         · exact h
     | some r => rfl
 
-@[simp] theorem mem_erase (T : Tree (α ⊕ β)) (a : α) :
+/-- `lem:restrict` Erasing fresh labels preserves membership for each original label. -/
+theorem mem_erase (T : Tree (α ⊕ β)) (a : α) :
     optMem (erase T) a ↔ T.Mem (.inl a) := by
   induction T with
   | leaf v => cases v <;> simp [erase, optMem, Tree.Mem]
   | fork l r ihl ihr => simp [erase, Tree.Mem, ihl, ihr]
 
-@[simp] theorem clade_erase (T : Tree (α ⊕ β)) (a b c d : α) :
+attribute [simp] mem_erase
+
+/-- `lem:restrict` Erasing fresh labels preserves separation of the original labels. -/
+theorem clade_erase (T : Tree (α ⊕ β)) (a b c d : α) :
     optClade (erase T) a b c d ↔ T.Clade (.inl a) (.inl b) (.inl c) (.inl d) := by
   induction T with
   | leaf v => cases v <;> simp [erase, optClade, Tree.Clade]
   | fork l r ihl ihr =>
     simp only [erase, clade_join, mem_erase, ihl, ihr, Tree.Clade]
 
+attribute [simp] clade_erase
+
 theorem unique_join (l r : Option (Tree α))
     (hl : optUnique l) (hr : optUnique r)
     (hdis : ∀ a, optMem l a → ¬ optMem r a) : optUnique (join l r) := by
   cases l <;> cases r <;> simp_all [join, optUnique, optMem, Tree.Unique]
 
+/-- `lem:restrict` Erasure retains uniqueness in the surviving tree. -/
 theorem unique_erase (T : Tree (α ⊕ β)) (h : T.Unique) : optUnique (erase T) := by
   induction T with
   | leaf v => cases v <;> simp [erase, optUnique, Tree.Unique]
@@ -107,6 +122,7 @@ theorem unique_erase (T : Tree (α ⊕ β)) (h : T.Unique) : optUnique (erase T)
     intro a ha hb
     exact hd (.inl a) ((mem_erase ..).1 ha) ((mem_erase ..).1 hb)
 
+/-- `lem:restrict` A displayed quartet on original labels survives erasure. -/
 theorem displays_erase (T : Tree (α ⊕ β)) (q : Quartet α)
     (h : Displays T (q.map Sum.inl)) :
     ∃ S : Tree α, erase T = some S ∧ Displays S q := by

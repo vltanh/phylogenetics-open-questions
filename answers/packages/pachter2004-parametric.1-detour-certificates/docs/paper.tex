@@ -1,0 +1,326 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\setlength{\emergencystretch}{2em}
+\title{Alignment detours certify which maps are pair-HMM inference functions}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Pachter and Sturmfels ask which maps from pairs of words to alignments
+arise from one choice of parameters. In their free-parameter pair HMM,
+a proposed map is an inference function exactly when no collection of
+local replacements for its proposed paths balances all transition and
+emission counts. For an alphabet of size \(\ell\), a failed map has a
+certificate of at most \(\ell^2+9\) distinct replacements with bounded
+integer multiplicities. A dynamic program supplies a separation oracle
+without enumerating all alignments. We also give a polynomial-size
+linear formulation for an explicitly supplied map.
+\end{abstract}
+
+\section{The model and its global inference functions}
+
+Fix an alphabet \(\Sigma\) of size \(\ell\geq 1\) and lengths \(n,m\).
+An observation \(z=(x,y)\) consists of words of these lengths.
+An alignment is a word in \(M,I,D\) consuming respectively \((1,1)\),
+\((0,1)\), or \((1,0)\) letters at each step. All nine adjacent
+state transitions are allowed. In Eq.~(4) of Pachter and Sturmfels
+\cite{param}, the monomial for a nonempty alignment has one emission
+factor at every step and one transition factor at each consecutive
+state pair. There is no extra initial or terminal factor. Table~1
+shows this convention explicitly. The total degree of a nonempty path monomial is twice its number of moves minus one. The source asks which maps \(H\)
+assigning one alignment \(H(z)\) to \emph{every} observation arise
+from a single parameter vector. See also \cite[\S5]{review}.
+
+Write \(a_z(h)\) for the vector of counts of transition types \(S_{pq}\),
+matched letter pairs \(M_{ab}\), deleted letters \(D_a\), and inserted
+letters \(I_b\). We use the independent positive parameters of the
+Newton-polytope model. Their negative logs \(u\) make the cost of
+\(h\) equal to \(u\cdot a_z(h)\). A chosen count vector is an
+exposed winner if it strictly beats every distinct count vector.
+Two alignments with the same vector tie at all parameters.
+A map into count vectors is an inference function if all its chosen
+vectors are exposed winners at one common \(u\). For a path-valued
+map, the criterion applies to its count vectors. If a fixed path
+tie-breaking rule is part of the definition, also require that
+each chosen path be the rule's representative within its fiber.
+If uniqueness of the path itself is required, each chosen fiber
+must have exactly one path.
+
+The sum \(\sum_z a_z(H(z))\) is a vertex of the Newton polytope
+of the map exactly when these vectors are exposed together.
+Indeed, the polytope is the Minkowski sum of the observation
+polytopes \cite[Prop.~6]{tropical}. Minimizing a linear functional
+on the sum gives the sum of the individual minimum faces.
+That sum is a singleton precisely when every summand face is
+a singleton. Conversely, a common strict winner at each observation
+gives an exposed vertex of the sum. This also proves that a vertex
+of the sum determines the tuple of winning count vectors uniquely.
+Elizalde and Woods \cite[Thm.~1 and \S2]{ew} bound the number of
+such vertices. We work instead with path replacements that can
+certify whether an individual tuple occurs.
+
+Let \(L=\max(1,n+m)\). The all-empty observation case has just
+the empty alignment. Otherwise, if \(x\) contains \(N_a(x)\)
+copies of \(a\) and \(y\) contains \(N_b(y)\) copies of \(b\), then
+\begin{align*}
+D_a+\sum_b M_{ab}&=N_a(x),&
+I_b+\sum_a M_{ab}&=N_b(y),\\
+\sum_{p,q}S_{pq}+\sum_{a,b} M_{ab}&=n+m-1.
+\end{align*}
+The last equality follows because each match shortens the alignment
+path by one step, relative to \(n+m\), and the transition count
+is its step count minus one. Thus the projection \(c_z(h)\) retaining
+the \(\ell^2\) match counts and eight transition counts, omitting
+\(S_{DD}\), determines all omitted differences for a fixed
+observation. All full score differences can be evaluated by a
+linear functional on the projected differences, and every projected
+functional lifts to full coordinates. Use
+\(d=\ell^2+8\) below. If individual parameters are additionally
+bounded above by one, the result still applies. Add a sufficiently
+large multiple of the positive full-coordinate cost with transition
+entries one, match entries three, and gap emission entries one.
+Its cost on every alignment is \(2(n+m)-1\), so it changes no
+comparison and makes all negative logs positive. An additional
+requirement of stochastic row sums is a different parameter domain.
+
+\section{A combinatorial obstruction}
+
+Represent an alignment as a path in a directed acyclic graph.
+Vertices record consumed prefix lengths and the last state. Use
+a common source and a sink, with a zero-cost arc to the sink from
+each possible last state. Internal arcs carry their transition
+and emission count increments. The first arc has only an emission
+increment. The empty observation can be represented by a single
+zero-labelled arc. All paths considered below use these same
+stateful vertices and labels.
+
+Given a proposed path, a detour is an alternative piece from one
+vertex on that path to a later one, with no internal vertex on
+the proposed path. Its difference vector is the projected count
+of the alternative piece minus that of the replaced piece.
+Ignore zero difference vectors. Collect the remaining detours
+from every proposed path. A collection is balanced if positive
+integer multiplicities make its sum of differences zero. The
+same certificate can be checked in full coordinates by the
+conservation equalities above.
+
+\begin{theorem}\label{thm:main}
+For the Eq.~(4) pair HMM, the tuple specified by \(H\) is an
+inference function if and only if its detours admit no balanced
+collection. In the infeasible case there is a balanced collection
+of at most \(d+1=\ell^2+9\) distinct detours. Every multiplicity
+can be chosen at most \(d!L^d\).
+\end{theorem}
+
+\begin{proof}
+If an individual detour has nonzero projected difference, replacing
+the chosen piece with it gives a valid competing alignment with a
+different count vector. Conversely, any alternative path can be
+split at all vertices common with the proposed path. They occur
+in the same order since the graph is acyclic. Its difference is
+the sum of the detour differences between successive common
+vertices, discarding unchanged pieces and zero differences.
+If the total difference is nonzero then at least one term is
+nonzero. A linear functional is strictly positive on every
+nonzero competitor difference precisely when it is strictly
+positive on every nonzero detour difference.
+
+Let \(B\subset\mathbb{Z}^d\) be the finite set of nonzero detour
+differences. Empty \(B\) makes the condition vacuous. For
+nonempty \(B\), if its convex hull omits 0, the closest point to
+0 in the hull has strictly positive dot product with every
+vector of \(B\). If the hull contains 0, a nonnegative combination
+gives a dependence. This is the strict homogeneous theorem of
+alternatives. Choose a positive dependence with smallest support.
+Let that support have size \(k\) and let its vectors be columns
+of a matrix. The kernel on these columns has dimension one.
+Otherwise perturb the strictly positive coefficients along a
+second kernel vector until at least one coefficient vanishes,
+leaving a nonzero nonnegative dependence of smaller support.
+Hence the rank is \(k-1\le d\). Select \(k-1\) independent rows.
+The signed maximal cofactors of the resulting matrix give a
+nonzero integer kernel vector. Up to overall sign all entries are
+positive because the kernel has dimension one. Each difference
+coordinate has absolute value at most \(L\). Expanding the
+determinants gives the bound \((k-1)!L^{k-1}\le d!L^d\).
+Choose one detour representing each supported column.
+A balanced collection rules out a strictly positive functional
+by taking its dot product with the weighted sum.
+\end{proof}
+
+For example, take \(n=m=1\) with two distinct observations.
+Choose \(ID\) on one and \(DI\) on the other. Each is individually
+exposable for its observation. Exchanging \(ID\) and \(DI\)
+leaves both emitted-letter counts unchanged and reverses
+the transition difference. The two replacements balance.
+In fact, for \(n=m=1\) the possible maps are precisely all choices
+of where to use \(M\), with the same order of the two gaps at
+every remaining observation. To see sufficiency, set the order
+of the two transition costs once and set each of the \(\ell^2\)
+match-emission costs independently above or below the resulting
+gap cost for its own observation. This gives \(2^{\ell^2+1}-1\)
+distinct inference functions, counting the all-match map once.
+
+\section{Recognition without listing detours}
+
+All strict inequalities have an equivalent common margin of one,
+because there are finitely many competitors and all differences
+are homogeneous. Use variables \(w\in\mathbb{R}^d\) and impose
+\[
+ w\cdot\bigl(c_z(h)-c_z(H(z))\bigr)\geq 1
+ \quad\text{for all }z,h\text{ with }c_z(h)\ne c_z(H(z)).
+ \tag{1}
+\]
+
+\begin{theorem}\label{thm:algorithm}
+For each observation, an exact separation query for (1) takes
+\(O(d(n+1)(m+1))\) arithmetic operations on a rational query
+vector. The system also has an explicit linear formulation
+with \(O(dL(n+1)(m+1))\) rows and variables per observation,
+in addition to the shared cost variables. Therefore recognition
+takes polynomial time in the size of the explicitly presented map
+and alphabet.
+\end{theorem}
+
+\begin{proof}
+In the alignment graph, retain the two cheapest distinct projected
+count vectors at each vertex, with a traceback for each.
+Use increasing cost with lexicographic count vectors as a total
+tie order. Adding the same arc vector preserves order and
+distinctness. Any prefix vector below the first two in its
+predecessor's order has two smaller distinct competitors after
+translation along that arc. Consequently, the first two
+distinct vectors at a vertex survive among the translated lists
+of length at most two from the incoming arcs. Processing the
+DAG in order computes those lists. At the sink, take the first
+vector unless it equals the chosen count vector, in which case
+take the second, if present. This is the minimum-cost distinct
+competitor. The graph has bounded in-degree, \(O((n+1)(m+1))\)
+vertices and arcs, and dimension-\(d\) costs and vectors.
+The traceback gives an explicit violated constraint if the
+margin is less than one.
+
+For an explicit linear formulation, choose one retained
+coordinate \(j\) and augment the graph with its accumulated prefix
+count \(k=0,\ldots,L\). Each arc updates \(k\) by its increment in
+that coordinate. Discard unreachable augmented vertices.
+Create a potential \(p(v,k)\) for each remaining vertex and
+set the source potential to zero. For an augmented arc
+\(a\colon(v,k)\to(v',k')\) of vector label \(\lambda(a)\), impose
+\[
+ p(v',k')\le p(v,k)+w\cdot\lambda(a).
+\]
+At each reachable augmented sink whose count differs from the
+chosen path's \(j\)-count, impose
+\(p(\mathrm{sink},k)\geq w\cdot c_z(H(z))+1\).
+Telescoping shows that all paths to these sinks meet the
+margin. Conversely, if they all meet it, use the minimum
+path cost to each augmented vertex as its potential. Building
+one copy per coordinate covers every distinct competitor.
+The coefficient bit sizes are polynomial in the input size.
+The resulting rational linear feasibility problem gives the
+claimed complexity. The bound measures the explicit input map,
+which itself can be exponential in the word lengths.
+\end{proof}
+
+The separation oracle also supports the tie conventions.
+A path-valued representative can be found by lexicographic
+traceback under any feasible cost vector from (1). A separate
+count of shortest paths, capped at two, tests the singleton
+fiber requirement. Neither operation changes which tuples of
+count vectors correspond to vertices.
+
+\section{Lexicographic selections at parameter ties}
+
+The vertex convention of the question requires strict comparison
+between distinct summary vectors. There is also a convention that
+allows parameters on normal-fan boundaries and returns the first
+minimum-cost path in a fixed lexicographic order on the moves
+\cite[Def.~8]{ew}. The same detours give an exact criterion for this
+larger class of parameter choices.
+
+Keep zero detour differences in this section. Mark a detour if its
+move word precedes the chosen piece in the lexicographic order.
+
+\begin{theorem}\label{thm:tie}
+A proposed map is realizable by minimum cost with this tie-breaking
+rule at some common parameter vector if and only if there is no
+balanced collection containing a marked detour. Again at most
+\(d+1\) distinct detours and multiplicities at most \(d!L^d\)
+suffice in a certificate.
+\end{theorem}
+
+\begin{proof}
+Every detour must have nonnegative cost difference, and a marked
+detour must have strictly positive cost difference. A single
+detour can be tested by splicing it into the full path. Conversely,
+when a whole rival path is lexicographically earlier, its first
+differing piece is marked. Distinct pieces between the same DAG
+vertices cannot have move words that are proper prefixes of one
+another, because they consume the same two prefix lengths and
+every move consumes at least one letter. Thus the mark of the
+first differing piece fixes the comparison of the complete words.
+The sum of detour differences then gives exactly the required
+weak and strict comparisons.
+
+Scale the strict right-hand sides to one. The alternative for
+the resulting linear inequalities says they are infeasible
+exactly when some nonnegative combination of their rows is zero
+and at least one selected row has a positive right-hand side.
+This is Farkas's lemma with free cost variables. A marked zero
+difference already gives a certificate of size one. Otherwise
+choose a marked row \(b_*\) of positive weight in the combination.
+Then \(-b_*\) is a nonnegative combination of the other rows.
+Choose such a combination of minimum support. Its rows are
+linearly independent, since a dependence permits perturbing the
+coefficients until one becomes zero. There are at most \(d\)
+rows. Solve their coefficients using equally many independent
+coordinate equations. Cramer's rule, followed by clearing the
+common denominator, gives strictly positive integer coefficients
+on the selected rows and on \(b_*\). The determinant bound
+in Theorem~\ref{thm:main} applies.
+\end{proof}
+
+For this convention a polynomial linear formulation uses the
+same path potentials as before. Here the auxiliary graph tracks
+whether a prefix has already become lexicographically earlier or
+later than the chosen word, or is still equal to a prefix of
+specified length. This takes at most \(O(L)\) extra
+states per original vertex. At an earlier sink require margin
+one. At all other sinks require margin zero. This test also
+detects a permanent tie with an earlier path of the same summary.
+
+\paragraph{Scope.}
+The criteria concern independent scoring parameters and explicitly supplied maps. The stochastic row-sum constraints of a normalized pair HMM impose a different feasibility problem.
+
+\begin{thebibliography}{9}
+\bibitem{param}
+L. Pachter and B. Sturmfels.
+Parametric inference for biological sequence analysis.
+\emph{PNAS} 101, 16138--16143, 2004.
+\href{https://doi.org/10.1073/pnas.0406011101}{doi:10.1073/pnas.0406011101}.
+
+\bibitem{tropical}
+L. Pachter and B. Sturmfels.
+Tropical geometry of statistical models.
+\emph{PNAS} 101, 16132--16137, 2004.
+\href{https://doi.org/10.1073/pnas.0406010101}{doi:10.1073/pnas.0406010101}.
+
+\bibitem{review}
+L. Pachter and B. Sturmfels.
+The mathematics of phylogenomics.
+\emph{SIAM Review} 49, 3--31, 2007.
+\href{https://doi.org/10.1137/050632634}{doi:10.1137/050632634}.
+
+\bibitem{ew}
+S. Elizalde and K. Woods.
+Bounds on the number of inference functions of a graphical model.
+\emph{Statistica Sinica} 17, 1395--1415, 2007.
+\href{https://www3.stat.sinica.edu.tw/statistica/oldpdf/A17n47.pdf}{Journal PDF}.
+\end{thebibliography}
+\end{document}

@@ -1,3 +1,5 @@
-import NeighborConditioning.Core
-import NeighborConditioning.Spectral
-import NeighborConditioning.Certificates
+module
+public import NeighborConditioning.Core
+public import NeighborConditioning.Spectral
+public import NeighborConditioning.Certificates
+public import NeighborConditioning.Blocks

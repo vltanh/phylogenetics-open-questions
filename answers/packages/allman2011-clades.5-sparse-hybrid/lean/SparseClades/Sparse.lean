@@ -1,6 +1,11 @@
-import SparseClades.Defs
+module
 
+public import SparseClades.Defs
+
+public section
+noncomputable section
 namespace SparseClades
+open SparseCladesChallenge
 
 open Finset
 variable {α : Type*} [DecidableEq α]
@@ -74,7 +79,7 @@ theorem grouped_identity (S : Finset (Finset α)) (p : Finset α → ℝ)
   intro D hD
   unfold coefficient
   by_cases hC : D \ A = C <;> by_cases ha : a ∈ D <;> by_cases hb : b ∈ D <;>
-    simp [hC, ha, hb] <;> ring
+    simp [hC, ha, hb]
 
 theorem support_reduction (S K : Finset (Finset α)) (p : Finset α → ℝ)
     (hKS : K ⊆ S) (hp : ∀ D ∈ S, D ∉ K → p D = 0)
@@ -97,7 +102,7 @@ theorem missing_bucket_zero (S : Finset (Finset α)) (p : Finset α → ℝ)
     intro h
     apply hmiss
     simp only [outsideBuckets, mem_erase, mem_image]
-    exact ⟨Finset.nonempty_iff_ne_empty.mp hC, ⟨D, hD, h⟩⟩
+    exact ⟨Finset.ne_empty_iff_nonempty.mpr hC, ⟨D, hD, h⟩⟩
   simp [coefficient, hne]
 
 theorem pass_iff_sparse (U : Finset α) (S : Finset (Finset α))
@@ -189,6 +194,7 @@ theorem tree_score_bound (H : Finset (Finset α)) (A C : Finset α) (a b : α) :
       exact Finset.sum_le_sum (fun D hD => coefficient_abs_le_one A C D a b)
     _ = (H.card : ℝ) := by simp
 
+omit [DecidableEq α] in
 /-- Taking a coordinate range checks every ordered pair, including implicit zeros. -/
 theorem range_bound_iff (A : Finset α) (z : α → ℝ) (lo hi : α) (τ : ℝ)
     (hlo : lo ∈ A) (hhi : hi ∈ A)

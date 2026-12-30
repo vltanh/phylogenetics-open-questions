@@ -1,4 +1,8 @@
-import IndependentSwitching.Spanning
+module
+
+public import IndependentSwitching.Spanning
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators
@@ -8,23 +12,29 @@ namespace IndependentSwitching
 
 variable {S A : Type*} [Fintype S] [Fintype A] [DecidableEq S]
 
+omit [DecidableEq S] in
 @[simp] theorem gramForm_apply (c : ℝ) (x y : S → ℝ) :
     gramForm c x y = c * (x ⬝ᵥ y) := rfl
 
+omit [Fintype A] in
 @[simp] theorem symbolForm_apply (c : ℝ) (E : S → A → ℝ) (a : A) (x y : S → ℝ) :
     symbolForm c E a x y = c * (diagonalMap E a x ⬝ᵥ y) := rfl
 
+omit [DecidableEq S] in
 @[simp] theorem transitionForm_apply (c : ℝ) (P : Matrix S S ℝ) (x y : S → ℝ) :
     transitionForm c P x y = c * ((P *ᵥ x) ⬝ᵥ y) := rfl
 
+omit [DecidableEq S] in
 theorem uniformWeight_pos [Nonempty S] : 0 < uniformWeight S := by
   apply inv_pos.mpr
   exact_mod_cast Fintype.card_pos
 
+omit [DecidableEq S] in
 @[simp] theorem transition_one (M : Model S A) : M.transition *ᵥ (1 : S → ℝ) = 1 := by
   funext i
   simpa [Matrix.mulVec, dotProduct] using M.transition_sum i
 
+omit [DecidableEq S] in
 @[simp] theorem feature_nil (M : Model S A) : feature M [] = 1 := by
   simp [feature, wordVector]
 
@@ -35,6 +45,7 @@ theorem uniformWeight_pos [Nonempty S] : 0 < uniformWeight S := by
   funext i
   simp [wordVector]
 
+omit [DecidableEq S] in
 theorem transition_selfAdjoint (M : Model S A) (x y : S → ℝ) :
     (M.transition *ᵥ x) ⬝ᵥ y = x ⬝ᵥ (M.transition *ᵥ y) := by
   simp only [Matrix.mulVec, dotProduct, Finset.sum_mul, Finset.mul_sum]
@@ -47,6 +58,7 @@ theorem transition_selfAdjoint (M : Model S A) (x y : S → ℝ) :
   rw [hij]
   ring
 
+omit [Fintype A] in
 theorem diagonal_selfAdjoint (E : S → A → ℝ) (a : A) (x y : S → ℝ) :
     diagonalMap E a x ⬝ᵥ y = x ⬝ᵥ diagonalMap E a y := by
   unfold dotProduct
@@ -133,6 +145,7 @@ theorem word_transition_formula (M : Model S A) (u v : List A) :
   rw [hs]
   rfl
 
+/-- `lem:moments` Equality of word laws implies equality of observable bilinear forms. -/
 theorem sameWordLaw_moments {T : Type*} [Fintype T] [DecidableEq T]
     (M : Model S A) (N : Model T A) (h : SameWordLaw M N) :
     (∀ u v, gramForm (uniformWeight S) (feature M u) (feature M v) =

@@ -1,12 +1,17 @@
 """Exact checks for gene topology probabilities and resample distribution."""
 from collections import Counter
+from copy import deepcopy
+import json
 from fractions import Fraction as F
 from itertools import product
 from pathlib import Path
+from random import Random
 
 from finite import (clades, count_mass, export_blocks, load_data, normalized,
                     parse_species, score_distribution, topology_frequencies,
-                    topology_probability)
+                    topology_probability, parse_study, study_from_file, summarize, product_row,
+                    vector_function, majority_tree, export_study, unique_fields)
+from bounds import event_interval, maximize
 
 
 def all_genes(names):
@@ -61,8 +66,7 @@ def verify_resampling():
     ab = normalized(tuple(x * y for x, y in zip(a, b, strict=True)))
     coupled = topology_frequencies({a_sq: F(2, 5), b_sq: F(3, 5)}, panel)
     shifted = topology_frequencies({ab: F(4, 5), b_sq: F(1, 5)}, panel)
-    assert coupled == shifted  # Uniform tie mass gives the same two-way winner marginal in this two-locus case.
-    # With three loci, joint coupling changes support even under uniform ties.
+    assert coupled == shifted
     patterns = [
         (F(2, 5), (a, a, a)), (F(3, 5), (b, b, b)),
     ]
@@ -88,8 +92,122 @@ def verify_resampling():
     assert exported == export_blocks(["A", "B", "C"], association, loci, 7, 28)
 
 
-if __name__ == "__main__":
+def verify_composition():
+    # The count semigroup in time becomes multiplication of retentions.
+    for i in range(10):
+        for a, b in [(F(0), F(1)), (F(2, 3), F(5, 7)), (F(1), F(1, 6))]:
+            for j in range(i+1):
+                assert count_mass(i, j, a*b) == sum(
+                    count_mass(i, k, a) * count_mass(k, j, b) for k in range(j, i+1))
+    rng = Random(17)
+    for n in range(1, 6):
+        tables = []
+        for _ in range(n):
+            rows = [tuple(F(rng.randrange(4), 3) for _ in range(4)) for _ in range(3)]
+            rows.append(tuple(x/2 for x in rows[0]))
+            tables.append(list(zip(rows, [F(1, 10), F(1, 5), F(3, 10), F(2, 5)])))
+        exact = score_distribution(tables)
+        direct = Counter()
+        for block in product(*tables):
+            vectors, weights = zip(*block)
+            row = normalized(product_row(vectors))
+            mass = F(1)
+            for p in weights:
+                mass *= p
+            direct[row] += mass
+        assert direct == exact and sum(exact.values()) == 1
+        assert sum(topology_frequencies(exact, ["a", "a", "b", "c"]).values()) == 1
+    impossible = score_distribution([[((1, 0), 1)], [((0, 1), 1)]])
+    assert topology_frequencies(impossible, ["a", "b"]) == {None: F(1)}
+    assert majority_tree("ABC", {("A", "B"): F(1, 2)}) == ["A", "B", "C"]
+
+
+def verify_couplings():
+    base = Path(__file__).parent
+    results = {}
+    for stem, first in [("example", "2/5"), ("votes", "44/125"), ("coupled", "3/5")]:
+        study = study_from_file(base / (stem+".json"))
+        vector = vector_function(study)
+        summary = summarize(study, vector)
+        assert summary["topologies"]["AB"] == first
+        assert summary["zero_likelihood"] == "0"
+        bounds = event_interval(study, vector, topology="AB")
+        expect = ("2/5", "2/5") if stem == "example" else ("1/10", "3/5")
+        assert tuple(bounds[k]["value"] for k in ("lower", "upper")) == expect
+        for event, end in [({"clade": ["B", "A"]}, expect), ({}, ("0", "0"))]:
+            check = event_interval(study, vector, **event)
+            assert tuple(check[k]["value"] for k in ("lower", "upper")) == end
+        results[stem] = dict(summary=summary, bounds=bounds)
+    raw = json.loads((base / "votes.json").read_text())
+    for p in (F(j, 12) for j in range(13)):
+        for table in raw["loci"]:
+            table[0]["weight"], table[1]["weight"] = p, 1-p
+        study = parse_study(raw)
+        vector = vector_function(study)
+        assert F(summarize(study, vector)["topologies"]["AB"]) == 3*p*p-2*p**3
+        bounds = event_interval(study, vector, "AB")
+        assert F(bounds["lower"]["value"]) == max(0, (3*p-1)/2)
+        assert F(bounds["upper"]["value"]) == min(1, 3*p/2)
+    assert maximize([1], [([1], 0), ([1], 1)]) is None
+    assert maximize([1], [([-1], -2), ([1], 2)])[:2] == (F(2), (F(2),))
+    return json.loads(json.dumps(results))
+
+
+def verify_inputs():
+    base = json.loads(Path(__file__).with_name("example.json").read_text())
+
+    def rejected(call):
+        try:
+            call()
+        except ValueError:
+            return
+        raise AssertionError("invalid input accepted")
+
+    for edit in [
+        lambda r: r.update(joint=[]),
+        lambda r: r.update(loci=[]),
+        lambda r: r.update(panel=[]),
+        lambda r: r["panel"][1].update(id="AB"),
+        lambda r: r["panel"][1].update(tree=r["panel"][0]["tree"]),
+        lambda r: r["panel"][0]["tree"].update(x="1/2"),
+        lambda r: r["panel"][0]["tree"]["children"][0].update(x="3/2"),
+        lambda r: r["panel"][0].update(tree={"children": ["A", "B", "C"]}),
+        lambda r: r["loci"][0][0].update(gene=["a", "a"]),
+        lambda r: r["loci"][0][0].update(weight=-1),
+        lambda r: r["loci"][0][0].update(weight=True),
+        lambda r: r["association"].pop("c"),
+        lambda r: r["loci"][0].clear(),
+    ]:
+        trial = deepcopy(base)
+        edit(trial)
+        rejected(lambda: parse_study(trial))
+    bad = deepcopy(base)
+    bad["panel"][0]["tree"]["children"][0]["x"] = "0"
+    # A boundary model has a valid exact score but no finite Mesquite duration.
+    study = parse_study(bad)
+    assert vector_function(study)((("a", "b"), "c"))[0] == 1
+    rejected(lambda: export_study(study, 1, 1))
+    rejected(lambda: unique_fields([("a", 1), ("a", 2)]))
+    rejected(lambda: majority_tree("ABC", {("A", "B"): 1, ("B", "C"): 1}))
+    rejected(lambda: score_distribution([[((1, 2), 1)], [((1,), 1)]]))
+    rejected(lambda: event_interval(study, vector_function(study), clade=["B", "B"]))
+    bad = json.loads(Path(__file__).with_name("coupled.json").read_text())
+    bad["joint"][0]["genes"].pop()
+    rejected(lambda: parse_study(bad))
+
+
+def run():
     verify_probabilities()
     verify_resampling()
-    print("Exact lineage count normalization, triplets, multiple alleles, and up to five sampled gene labels passed.")
-    print("Exact resampling matched direct enumeration; topology ties, dependence and NEXUS replicates passed.")
+    verify_composition()
+    verify_inputs()
+    return verify_couplings()
+
+
+if __name__ == "__main__":
+    if not __debug__:
+        raise RuntimeError("enable Python assertions for verification")
+    result = run()
+    assert result == json.loads(Path(__file__).with_name("results.json").read_text())
+    print("PASS exact MSC counts, semigroup, triplets, multiple alleles and topology normalization.")
+    print("PASS direct draws, zero scores, profiles, majority, couplings, endpoint certificates and input checks.")

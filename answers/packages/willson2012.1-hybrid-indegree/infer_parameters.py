@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Recover inheritance probabilities and arc lengths with exact certificates.
 
-Input JSON has parents, observed, and distances, in the same format as
-infer_lengths.py; no inheritance probabilities are supplied. Each hybrid's
-observable external-witness equations are solved by exact Gaussian elimination.
-A deficient rank reports that this certificate is unavailable; it does not
-assert that the network is unidentifiable by every possible method.
+Input JSON uses parents, observed and distances as in infer_lengths.py.
+The optional known_probabilities object maps hybrid indices to complete
+probability vectors in parent order. For every remaining hybrid the solver
+uses external witnesses and exact elimination. Deficient rank leaves
+identifiability undecided.
 """
 from __future__ import annotations
 
@@ -66,8 +66,14 @@ def solve_observed_system(matrix, target, k):
     return [a[i][k] for i in range(k)], selected
 
 
-def recover(parents, observed, distances):
+def recover(parents, observed, distances, known=None):
+    known = {} if known is None else known
+    distances = [[lengths.rational(x) for x in row] for row in distances]
     dummy = [[] if not p else [Q(1, len(p)) for _ in p] for p in parents]
+    for v, row in known.items():
+        if type(v) is not int or not 0 <= v < len(parents) or len(parents[v]) < 2:
+            raise ValueError("Specified probability vectors must refer to hybrid vertices")
+        dummy[v] = [lengths.rational(a) for a in row]
     children = lengths.validate(parents, dummy, observed)
     m = len(observed)
     if len(distances) != m or any(len(row) != m for row in distances):
@@ -94,7 +100,7 @@ def recover(parents, observed, distances):
     probability = [list(row) for row in dummy]
     certificates = []
     for h, pp in enumerate(parents):
-        if len(pp) < 2:
+        if len(pp) < 2 or h in known:
             continue
         external = [z for z in observed
                     if all(z != p and p not in ancestors[z] for p in pp)]
@@ -124,11 +130,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", type=Path)
     args = parser.parse_args()
-    data = json.loads(args.input.read_text())
+    data = json.loads(args.input.read_text(), parse_float=Q)
+    given = data.get("known_probabilities", {})
+    if not isinstance(given, dict) or any(str(int(k)) != k for k in given):
+        raise ValueError("known_probabilities needs canonical integer keys")
+    known = {int(k): row for k, row in given.items()}
     distances = [[lengths.rational(x) for x in row] for row in data["distances"]]
     try:
         probability, weights, residual, certificates = recover(
-            data["parents"], data["observed"], distances)
+            data["parents"], data["observed"], distances, known)
     except CertificateUnavailable as error:
         print(json.dumps({"certificate_available": False, "reason": str(error)}, indent=2))
         raise SystemExit(2)
@@ -138,6 +148,7 @@ def main():
                       "maximum_distance_residual": str(residual),
                       "nonnegative_weights": all(w >= 0 for w in weights),
                       "exact_model_fit": residual == 0 and all(w >= 0 for w in weights),
+                      "specified_hybrids": sorted(known),
                       "inheritance_certificates": certificates}, indent=2))
 
 

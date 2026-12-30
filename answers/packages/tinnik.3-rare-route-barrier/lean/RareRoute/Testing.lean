@@ -1,5 +1,9 @@
-import RareRoute.Trees
-import RareRoute.Routing
+module
+
+public import RareRoute.Trees
+public import RareRoute.Routing
+
+@[expose] public section
 
 namespace RareRoute
 open Finset
@@ -23,7 +27,7 @@ theorem common_component_bound {D : Type*} (r m : ℕ)
       rw [product_common_eq r m w h, he]
       have ht : (1-test (fun j => right (w j))) + test (fun j => right (w j)) = 1 := by ring
       rw [ht,mul_one]
-    · push_neg at h
+    · push Not at h
       rw [product_common_zero r m w h]
       apply mul_nonneg
       · exact prod_nonneg (fun j _ => sourceMass_nonneg r (w j))
@@ -59,7 +63,7 @@ theorem displayedTest_left (k m : ℕ) (w : Fin m → Fin (k+2)) :
     constructor
     · rintro ⟨j,hj⟩; exact ⟨j,Fin.ext hj⟩
     · rintro ⟨j,hj⟩; exact ⟨j,by simp [hj]⟩
-  simp [displayedTest, MTree.emitted_ax, MTree.emitted_bx, hz]
+  simp [displayedTest, MTree.emitted_ax, MTree.emitted_bx]
 
 theorem displayedTest_right (k m : ℕ) (w : Fin m → Fin (k+2)) :
     displayedTest (fun j => MTree.emitted true k (w j).val) =
@@ -68,7 +72,7 @@ theorem displayedTest_right (k m : ℕ) (w : Fin m → Fin (k+2)) :
     constructor
     · rintro ⟨j,hj⟩; exact ⟨j,Fin.ext hj⟩
     · rintro ⟨j,hj⟩; exact ⟨j,by simp [hj]⟩
-  simp [displayedTest, MTree.emitted_ax, MTree.emitted_bx, hz]
+  simp [displayedTest, MTree.emitted_ax, MTree.emitted_bx]
 
 theorem displayed_exact_risk (k m : ℕ) :
     networkRisk k m displayedTest = (1-epsilon (k+1))^m/2 := by
@@ -86,7 +90,7 @@ theorem displayed_exact_risk (k m : ℕ) :
       simp [h]
   simp only [point, common_product_total]
 
-theorem bernoulli_lower (x : ℝ) (hx : 0 ≤ x) (hx1 : x ≤ 1) (m : ℕ) :
+theorem bernoulli_lower (x : ℝ) (_hx : 0 ≤ x) (hx1 : x ≤ 1) (m : ℕ) :
     1-(m:ℝ)*x ≤ (1-x)^m := by
   induction m with
   | zero => simp

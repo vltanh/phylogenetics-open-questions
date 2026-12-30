@@ -1,96 +1,91 @@
-import RareRoute.Model
+module
 
-/-! The Challenge imports the shared model definitions. Each target below is intentionally open. -/
+public import RareRoute.Model
+public import RareRoute.InferenceDefs
 
+@[expose] public section
 namespace RareRouteChallenge
-
-open RareRoute RareRoute.Graph RareRoute.MTree RareRoute.Quartet RareRoute.BitLaw
+open RareRoute
+open RareRoute.Graph RareRoute.MTree RareRoute.Quartet RareRoute.BitLaw
 variable {k : ℕ}
 
-/-- Theorem 1: acyclicity certificate. -/
 theorem arc_rank_increases (e : Arc k) : rank e.src < rank e.dst := by
   sorry
 
-/-- Theorem 1: vertex count. -/
 theorem vertex_count : Fintype.card (Vertex k) = 4*k+9 := by
   sorry
 
-/-- Theorem 1: arc count. -/
 theorem arc_count : Fintype.card (Arc k) = 5*k+9 := by
   sorry
 
-/-- Theorem 1: leaf count. -/
 theorem leaf_count : Fintype.card (Leaf k) = k+4 := by
   sorry
 
-/-- Theorem 1: level. -/
 theorem cyclomatic_count :
     Fintype.card (Arc k) + 1 - Fintype.card (Vertex k) = k+1 := by
   sorry
 
-/-- Theorem 1: connected core. -/
 theorem core_connected (u v : Vertex k) (hu : IsCore u) (hv : IsCore v) :
     Reach CoreAdj u v := by
   sorry
 
-/-- Theorem 1: exact bridge classification. -/
 theorem bridge_iff_pendant (e : Arc k) :
     (¬Reach (DeletedAdj e) e.src e.dst) ↔ IsPendant e := by
   sorry
 
-/-- Equation 3: chronological realization. -/
 theorem arc_clock_decreases (e : Arc k) : clockAge e.dst < clockAge e.src := by
   sorry
 
-/-- Theorem 2: rare route. -/
 theorem terminalExit_eq_zero_iff (bits : Fin (k+1) → Bool) :
     prefixExit bits k le_rfl = 0 ↔ ∀ i, bits i = true := by
   sorry
 
-/-- Theorem 2: actual graph contraction. -/
 theorem full_contraction_is_emittedRaw (second : Bool) (bits : Fin (k+1) → Bool) :
     pruneContract second bits k le_rfl 1 =
       emittedRaw second k (prefixExit bits k le_rfl) := by
   sorry
 
-/-- Theorem 2: identical common metric trees. -/
 theorem nonrare_literal_contractions_agree (bits : Fin (k+1) → Bool)
     (h : ¬∀ i, bits i = true) :
     contractedDisplay false bits = contractedDisplay true bits := by
   sorry
 
-/-- Theorem 2: distinct special trees. -/
 theorem rare_literal_contractions_distinct (bits : Fin (k+1) → Bool)
     (h : ∀ i, bits i = true) :
     contractedDisplay false bits ≠ contractedDisplay true bits := by
   sorry
 
-/-- Theorem 2: fair continuation recursion. -/
 theorem sourceMass_continue (r : ℕ) (i : Fin (r+1)) :
     sourceMass (r+1) i.castSucc = sourceMass r i / 2 := by
   sorry
 
-/-- Theorem 2: fair exit recursion. -/
 theorem sourceMass_exit (r : ℕ) : sourceMass (r+1) (Fin.last (r+1)) = 1/2 := by
   sorry
 
-/-- Theorem 2: normalized routing law. -/
 theorem sourceMass_total (r : ℕ) : ∑ i, sourceMass r i = 1 := by
   sorry
 
-/-- Theorem 3: arbitrary-channel lower bound. -/
+theorem literal_exit_expectation (k : ℕ) (f : ℕ → ℝ) :
+    bitAverage (k+1) (fun bits => f (prefixExit bits k le_rfl)) =
+      ∑ i : Fin (k+2), sourceMass (k+1) i * f i.val := by
+  sorry
+
+theorem uniform_bit_pushforward (k : ℕ) (i : Fin (k+2)) :
+    (∑ bits : Fin (k+1) → Bool,
+      if prefixExit bits k le_rfl = i.val then (1:ℝ) else 0) / (2:ℝ)^(k+1) =
+        sourceMass (k+1) i := by
+  sorry
+
 theorem ladder_testing_bound (k m : ℕ)
     (test : (Fin m → MTree.Display) → ℝ)
     (range : ∀ d, 0 ≤ test d ∧ test d ≤ 1) :
     (1-epsilon (k+1))^m/2 ≤ networkRisk k m test := by
   sorry
 
-/-- Theorem 3: exact displayed-tree optimum. -/
 theorem displayed_exact_risk (k m : ℕ) :
     networkRisk k m displayedTest = (1-epsilon (k+1))^m/2 := by
   sorry
 
-/-- Theorem 3: necessary number of loci. -/
 theorem loci_lower_bound (k m : ℕ)
     (test : (Fin m → MTree.Display) → ℝ)
     (range : ∀ d, 0 ≤ test d ∧ test d ≤ 1)
@@ -98,82 +93,33 @@ theorem loci_lower_bound (k m : ℕ)
     (2:ℝ)^k ≤ m := by
   sorry
 
-/-- Section 5: literal rare-A quartet distances. -/
 theorem fourSums_rareA (k : ℕ) :
     fourSums (emittedRaw false k 0) = (k+10,k+8,k+10) := by
   sorry
 
-/-- Section 5: literal rare-B quartet distances. -/
 theorem fourSums_rareB (k : ℕ) :
     fourSums (emittedRaw true k 0) = (k+10,k+10,k+8) := by
   sorry
 
-/-- Section 5: literal C quartet distances. -/
 theorem fourSums_C (second : Bool) (k : ℕ) :
     fourSums (emittedRaw second k 1) = (k+7,k+11,k+11) := by
   sorry
 
-/-- Section 5: literal side-exit quartet distances. -/
 theorem fourSums_side (second : Bool) (k source : ℕ)
     (hs : 2 ≤ source) (hupper : source ≤ k+1) :
     fourSums (emittedRaw second k source) = (k+9,k+11,k+11) := by
   sorry
 
-/-- Theorem 4: standard MSC kernel on actual metric trees. -/
 theorem metricCF_route (second : Bool) (k : ℕ) (source : Fin (k+2)) (j : Fin 3) :
     metricCF (MTree.emittedRaw second k source.val) j = routeCF second k source j := by
   sorry
 
-/-- Theorem 4: left quartet law. -/
 theorem routed_left (k : ℕ) : routedCF false k = p (epsilon (k+1)) := by
   sorry
 
-/-- Theorem 4: right quartet law. -/
 theorem routed_right (k : ℕ) : routedCF true k = q (epsilon (k+1)) := by
   sorry
 
-/-- Theorem 5: affinity separation. -/
-theorem rho_bounds {e : ℝ} (he : 0 ≤ e) (heh : e ≤ 1/2) :
-    1-e^2/2 ≤ rho e ∧ rho e ≤ 1-e^2/6 := by
-  sorry
-
-/-- Theorem 5: product testing bounds. -/
-theorem sample_bounds {e : ℝ} (he : 0 ≤ e) (heh : e ≤ 1/2) (m : ℕ) :
-    (rho e^m)^2/4 ≤ sampleRisk e m ∧ sampleRisk e m ≤ rho e^m/2 := by
-  sorry
-
-/-- Theorem 5: explicit finite-sample bounds. -/
-theorem sample_bounds_explicit {e : ℝ} (he : 0 ≤ e) (heh : e ≤ 1/2) (m : ℕ) :
-    (1-(m:ℝ)*e^2)/4 ≤ sampleRisk e m ∧
-      sampleRisk e m ≤ (1-e^2/6)^m/2 := by
-  sorry
-
-/-- Theorem 5: quadratic necessary number of loci. -/
-theorem quartet_loci_lower (k m : ℕ)
-    (accuracy : sampleRisk (epsilon (k+1)) m ≤ 1/8) :
-    (2:ℝ)^(2*k+1) ≤ m := by
-  sorry
-
-/-- Theorem 5: sufficient number of loci. -/
-theorem sufficient_loci {e δ : ℝ} (he : 0 < e) (heh : e ≤ 1/2)
-    (hd : 0 < δ) (m : ℕ)
-    (hm : Real.log (1/(2*δ))/(e^2/6) ≤ m) : sampleRisk e m ≤ δ := by
-  sorry
-
-/-- Theorem 2: uniform literal switch expectation. -/
-theorem literal_exit_expectation (k : ℕ) (f : ℕ → ℝ) :
-    bitAverage (k+1) (fun bits => f (prefixExit bits k le_rfl)) =
-      ∑ i : Fin (k+2), sourceMass (k+1) i * f i.val := by
-  sorry
-
-/-- Theorem 2: exact literal switch law. -/
-theorem uniform_bit_pushforward (k : ℕ) (i : Fin (k+2)) :
-    (∑ bits : Fin (k+1) → Bool,
-      if prefixExit bits k le_rfl = i.val then (1:ℝ) else 0) / (2:ℝ)^(k+1) =
-        sourceMass (k+1) i := by
-  sorry
-
-/-- Section 5: direct graph-to-four-point bridge. -/
 theorem fourSums_literal {k : ℕ} (second : Bool) (bits : Fin (k+1) → Bool) :
     fourSums (Graph.pruneContract second bits k le_rfl 1) =
       if Graph.prefixExit bits k le_rfl = 0 then
@@ -183,24 +129,151 @@ theorem fourSums_literal {k : ℕ} (second : Bool) (bits : Fin (k+1) → Bool) :
       else (k+9,k+11,k+11) := by
   sorry
 
-/-- Theorem 4: left coordinates at least 1/8. -/
 theorem p_coordinate_lower {e : ℝ} (he : 0 ≤ e) (heh : e ≤ 1/2) (i : Fin 3) :
     1/8 ≤ p e i := by
   sorry
 
-/-- Theorem 4: right coordinates at least 1/8. -/
 theorem q_coordinate_lower {e : ℝ} (he : 0 ≤ e) (heh : e ≤ 1/2) (i : Fin 3) :
     1/8 ≤ q e i := by
   sorry
 
-/-- Theorem 4: the specified laws differ. -/
 theorem laws_distinct {e : ℝ} (he : 0 < e) : p e ≠ q e := by
   sorry
 
-/-- Theorem 5: explicit logarithmic sufficient locus count. -/
+theorem rho_bounds {e : ℝ} (he : 0 ≤ e) (heh : e ≤ 1/2) :
+    1-e^2/2 ≤ rho e ∧ rho e ≤ 1-e^2/6 := by
+  sorry
+
+theorem sample_bounds {e : ℝ} (he : 0 ≤ e) (heh : e ≤ 1/2) (m : ℕ) :
+    (rho e^m)^2/4 ≤ sampleRisk e m ∧ sampleRisk e m ≤ rho e^m/2 := by
+  sorry
+
+theorem sample_bounds_explicit {e : ℝ} (he : 0 ≤ e) (heh : e ≤ 1/2) (m : ℕ) :
+    (1-(m:ℝ)*e^2)/4 ≤ sampleRisk e m ∧
+      sampleRisk e m ≤ (1-e^2/6)^m/2 := by
+  sorry
+
+theorem quartet_loci_lower (k m : ℕ)
+    (accuracy : sampleRisk (epsilon (k+1)) m ≤ 1/8) :
+    (2:ℝ)^(2*k+1) ≤ m := by
+  sorry
+
+theorem sufficient_loci {e δ : ℝ} (he : 0 < e) (heh : e ≤ 1/2)
+    (hd : 0 < δ) (m : ℕ)
+    (hm : Real.log (1/(2*δ))/(e^2/6) ≤ m) : sampleRisk e m ≤ δ := by
+  sorry
+
 theorem ladder_sufficient_loci {δ : ℝ} (hd : 0 < δ) (k m : ℕ)
     (hm : 6*(4:ℝ)^(k+1)*Real.log (1/(2*δ)) ≤ m) :
     sampleRisk (epsilon (k+1)) m ≤ δ := by
+  sorry
+
+theorem affinity_identity {X : Type*} [Fintype X] (p q : X → ℝ)
+    (hp : IsLaw p) (hq : IsLaw q) :
+    hellingerSq p q = 2 * (1 - affinity p q) := by
+  sorry
+
+theorem iid_pair_bounds {X : Type*} [Fintype X] (p q : X → ℝ)
+    (hp : IsLaw p) (hq : IsLaw q) (m : ℕ) :
+    (affinity p q ^ m)^2 / 4 ≤ pairRisk p q m ∧
+      pairRisk p q m ≤ affinity p q ^ m / 2 := by
+  sorry
+
+theorem pair_lower {X : Type*} [Fintype X] (p q : X → ℝ)
+    (hp : IsLaw p) (hq : IsLaw q) (m : ℕ) :
+    (1 - m * hellingerSq p q) / 4 ≤ pairRisk p q m := by
+  sorry
+
+theorem centered_second_moment {X : Type*} [Fintype X]
+    (p f : X → ℝ) (hp : IsLaw p) (hf : (∑ x, p x * f x) = 0) (m : ℕ) :
+    (∑ w : Fin m → X, productMass p w * (∑ j, f (w j)) ^ 2) =
+      m * ∑ x, p x * f x ^ 2 := by
+  sorry
+
+theorem frequency_variance {X : Type*} [Fintype X] [DecidableEq X] (p : X → ℝ)
+    (hp : IsLaw p) (x : X) (m : ℕ) (hm : 0 < m) :
+    (∑ w : Fin m → X, productMass p w * (empirical w x - p x)^2) =
+      p x * (1 - p x) / m := by
+  sorry
+
+theorem empirical_risk {X : Type*} [Fintype X] [DecidableEq X] (p : X → ℝ)
+    (hp : IsLaw p) (m : ℕ) (hm : 0 < m) :
+    (∑ w : Fin m → X, productMass p w * hellingerSq p (empirical w)) ≤
+      ((Fintype.card X : ℝ) - 1) / m := by
+  sorry
+
+theorem class_necessity {X T Θ : Type*} [Fintype X] [DecidableEq T]
+    (P : Θ → X → ℝ) (label : Θ → T) (valid : ∀ t, IsLaw (P t))
+    (m : ℕ) (d : (Fin m → X) → T) (δ : ℝ)
+    (accuracy : ∀ t, classError (P t) (label t) d ≤ δ) :
+    ∀ u v, label u ≠ label v → 1-4*δ ≤ m * hellingerSq (P u) (P v) := by
+  sorry
+
+theorem hellinger_triangle_sq {X : Type*} [Fintype X] (p q r : X → ℝ) :
+    hellingerSq p q ≤ 2 * (hellingerSq p r + hellingerSq q r) := by
+  sorry
+
+theorem class_sufficiency {X T Θ : Type*} [Fintype X] [DecidableEq X]
+    [DecidableEq T] [Nonempty T] (P : Θ → X → ℝ) (label : Θ → T)
+    (valid : ∀ t, IsLaw (P t)) (γ : ℝ) (hg : 0 < γ) (sep : Separated P label γ)
+    (m : ℕ) (hm : 0 < m) :
+    ∃ d : (Fin m → X) → T, ∀ t, classError (P t) (label t) d ≤
+      4 * ((Fintype.card X : ℝ) - 1) / (m * γ) := by
+  sorry
+
+theorem class_criterion {X T Θ : Type*} [Fintype X] [DecidableEq X]
+    [DecidableEq T] [Nonempty T] (P : Θ → X → ℝ) (label : Θ → T)
+    (valid : ∀ t, IsLaw (P t)) :
+    (∃ γ : ℝ, 0 < γ ∧ Separated P label γ) ↔
+      ∃ m : ℕ, 0 < m ∧ ∃ d : (Fin m → X) → T, ∀ t, classError (P t) (label t) d ≤ 1/8 := by
+  sorry
+
+theorem dated_risk (d : ℝ) (hn : 0 ≤ d) (hu : d ≤ 1) (m : ℕ) :
+    pairRisk (datingLeft d) (datingRight d) m = (1-d)^m / 2 := by
+  sorry
+
+theorem triple_survival (t : ℝ) :
+    Real.exp (-3*t) + (∫ s in (0:ℝ)..t, Real.exp (-3*s) * Real.exp (-(t-s))) =
+      (Real.exp (-t) + Real.exp (-t)^3)/2 := by
+  sorry
+
+theorem triple_half :
+    Real.exp (-3*Real.log 2) +
+      (∫ s in (0:ℝ)..Real.log 2, Real.exp (-3*s) * Real.exp (-(Real.log 2-s))) =
+      5/16 := by
+  sorry
+
+theorem cherry_background (e : ℝ) (he : 0 ≤ e) (u : ℕ → ℝ)
+    (h0 : u 0 ≤ 2) (hn : ∀ i, 0 ≤ u i) (step : ∀ i, u (i+1) ≤ 5/16 * u i)
+    (k : ℕ) :
+    2*e + e * (∑ i ∈ Finset.range k, (2:ℝ)^(i+1) * u (i+1)) ≤ 16*e/3 := by
+  sorry
+
+theorem cherry_affinity (b d : ℝ) (hb : 0 ≤ b) (hd : 0 ≤ d) (hs : 2*b+d ≤ 1) :
+    IsLaw (cherryLeft b d) ∧ IsLaw (cherryRight b d) ∧
+    (1 - affinity (cherryLeft b d) (cherryRight b d)) *
+      (Real.sqrt (b+d) + Real.sqrt b)^2 = d^2 ∧
+    2*b+d ≤ (Real.sqrt (b+d) + Real.sqrt b)^2 ∧
+    (Real.sqrt (b+d) + Real.sqrt b)^2 ≤ 2*(2*b+d) := by
+  sorry
+
+theorem noisy_separation (e b η : ℝ) (he : 0 < e) (he' : e ≤ 1/2)
+    (hb : 0 ≤ b) (hs : 2*b+e/2 ≤ 1) (hc : 2*b+e/2 ≤ 16*e/3)
+    (hη : 0 ≤ η) (hη' : η ≤ 1) :
+    let B := (1-η)*b + η/3
+    let d := (1-η)*e/2
+    IsLaw (cherryLeft B d) ∧ IsLaw (cherryRight B d) ∧
+    3/128 * signal e η ≤ 1-affinity (cherryLeft B d) (cherryRight B d) ∧
+    1-affinity (cherryLeft B d) (cherryRight B d) ≤ 3/5 * signal e η := by
+  sorry
+
+theorem noisy_risk (e b η : ℝ) (he : 0 < e) (he' : e ≤ 1/2)
+    (hb : 0 ≤ b) (hs : 2*b+e/2 ≤ 1) (hc : 2*b+e/2 ≤ 16*e/3)
+    (hη : 0 ≤ η) (hη' : η ≤ 1) (m : ℕ) :
+    let B := (1-η)*b + η/3
+    let d := (1-η)*e/2
+    let R := pairRisk (cherryLeft B d) (cherryRight B d) m
+    (1 - 6/5 * m * signal e η) / 4 ≤ R ∧ R ≤ (1 - 3/128 * signal e η)^m / 2 := by
   sorry
 
 end RareRouteChallenge

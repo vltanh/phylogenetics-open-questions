@@ -1,8 +1,11 @@
-import Mathlib.Data.Rat.Lemmas
-import Mathlib.Data.Fintype.Prod
-import Mathlib.Data.Finset.Prod
+module
 
--- BEGIN SHARED DEFINITIONS
+public import Mathlib.Data.Rat.Lemmas
+public import Mathlib.Data.Fintype.Prod
+public import Mathlib.Data.Finset.Prod
+
+@[expose] public section
+
 namespace RobustOrientations
 
 /-- An edge-indexed undirected graph. Its two endpoints are ordered only to encode orientations.
@@ -55,13 +58,13 @@ def ExactlyRobust {V E : Type} [DecidableEq E] (G : Graph V E) (d : E → Bool)
     (k : ℕ) : Prop :=
   ∀ F : Finset E, F.card = k → Ranked G (flip d F)
 
-/-- Every edge becomes a path of length `n + 1`; `n` is the number of internal vertices. -/
+/-- Every edge becomes a path of length `n + 1` with `n` internal vertices. -/
 abbrev SubVertex (V E : Type) (n : ℕ) := V ⊕ (E × Fin n)
 
 abbrev SubEdge (E : Type) (n : ℕ) := E × Fin (n + 1)
 
 /-- The vertex at position `i` on the replacement path for `e`. Only `0 ≤ i ≤ n+1`
-is used; the definition is total to simplify finite-path arguments. -/
+is needed on a replacement path. -/
 def vertex {V E : Type} (G : Graph V E) (n : ℕ) (e : E) (i : ℕ) : SubVertex V E n :=
   if h0 : i = 0 then Sum.inl (G.left e)
   else if hn : i ≤ n then Sum.inr (e, ⟨i - 1, by omega⟩)
@@ -80,4 +83,3 @@ def fullPaths {E : Type} [Fintype E] [DecidableEq E]
   Finset.univ.filter (fun e => ∀ i : Fin (n + 1), (e, i) ∈ F)
 
 end RobustOrientations
--- END SHARED DEFINITIONS

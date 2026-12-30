@@ -72,7 +72,7 @@ theorem matrix_eq_of_sq_sub_zero {d : ℕ} (A B : Mat d)
     exact Finset.single_le_sum
       (fun k _ => Finset.sum_nonneg fun t _ => sq_nonneg _) (Finset.mem_univ i)
   have hs : (A i j-B i j)^2 ≤ 0 := by
-    simpa only [hzero] using le_trans hj hi
+    simpa only [Matrix.sub_apply, hzero] using le_trans hj hi
   nlinarith [sq_nonneg (A i j-B i j)]
 
 /-- The geometric inputs are precisely the spectral chord lower bound,
@@ -102,12 +102,12 @@ theorem spectral_unique_nearest {X : Type*} [MetricSpace X] {d : ℕ}
   · intro u hu
     have hc := hcert u hu
     have hn := matrixSq_nonnegative (F u-F r)
-    nlinarith [dist_nonneg x r, dist_nonneg x u]
+    nlinarith [show 0 ≤ dist x r from dist_nonneg, show 0 ≤ dist x u from dist_nonneg]
   · intro u hu hd
     have hc := hcert u hu
     have hn := matrixSq_nonnegative (F u-F r)
     have he : matrixSq (F u-F r) = 0 := by
-      nlinarith [dist_nonneg x r, dist_nonneg x u]
+      nlinarith [show 0 ≤ dist x r from dist_nonneg, show 0 ≤ dist x u from dist_nonneg]
     exact hF (matrix_eq_of_sq_sub_zero (F u) (F r) he)
 
 end DatedProjection

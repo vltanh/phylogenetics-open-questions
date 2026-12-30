@@ -1,5 +1,8 @@
-import FitchCompletion.Reduction
-import Init.Data.List.Pairwise
+module
+
+public import FitchCompletion.Reduction
+
+@[expose] public section
 
 namespace FitchCompletion
 
@@ -13,13 +16,14 @@ theorem vertices_nodup (n M : Nat) : (vertices n M).Nodup := by
   unfold vertices
   apply List.nodup_append.mpr
   refine ⟨?_, ?_, ?_⟩
-  · exact (finRange_nodup n).map Sum.inl (fun _ _ h he => h (Sum.inl.inj he))
-  · exact (finRange_nodup M).map Sum.inr (fun _ _ h he => h (Sum.inr.inj he))
+  · exact (finRange_nodup n).map (fun _ _ h => Sum.inl.inj h)
+  · exact (finRange_nodup M).map (fun _ _ h => Sum.inr.inj h)
   · intro x hx y hy
     obtain ⟨u, _, rfl⟩ := List.mem_map.mp hx
     obtain ⟨v, _, rfl⟩ := List.mem_map.mp hy
     simp
 
+/-- `lem:amplify` The amplified vertex list is complete and duplicate-free. -/
 theorem vertex_certificate (n M : Nat) :
     (vertices n M).length = n+M ∧ (vertices n M).Nodup ∧
       ∀ x : Fin n ⊕ Fin M, x ∈ vertices n M :=

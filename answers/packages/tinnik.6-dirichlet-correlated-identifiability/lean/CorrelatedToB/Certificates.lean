@@ -1,4 +1,8 @@
-import CorrelatedToB.Programs
+module
+
+public import CorrelatedToB.Programs
+
+@[expose] public noncomputable section
 
 namespace CorrelatedToB
 
@@ -33,7 +37,7 @@ theorem noncut_mix_iff (a b q r t : ℝ) (ha : a ≠ 0) (hb : b ≠ 0)
       apply htb
       linarith
 
-/-- Two different strict-cut components admit at most one interior cut mixture. -/
+/-- `lem:mix` At most one interior weight yields a repeated entry. -/
 theorem unique_bad_mixing (a b q r s t : ℝ) (ha : a ≠ 0) (hb : b ≠ 0)
     (hs₀ : 0 < s) (hs₁ : s < 1) (ht₀ : 0 < t) (ht₁ : t < 1)
     (hs : ¬ Noncut (cutMix a b q r s))
@@ -82,8 +86,7 @@ theorem second_choice_gap (a b q r δ : ℝ) (hδ : 0 ≤ δ)
   · linarith
   constructor <;> linarith
 
-/-- A uniform constructive certificate: one of two fixed inheritance weights
-has three pairwise CF gaps at least one third of the smaller component gap. -/
+/-- `lem:mix` A fixed choice of weights gives a uniform gap for signed excesses. -/
 theorem two_choice_gap (a b q r δ : ℝ) (hδ : 0 ≤ δ)
     (ha : δ ≤ |a|) (hb : δ ≤ |b|) :
     GapAtLeast (cutMix a b q r (1 / 3)) (δ / 3) ∨
@@ -119,8 +122,7 @@ theorem separation_nonzero {σ : Type*} (P : Fin 3 → MvPolynomial σ ℝ)
   have h₁₂ := sub_ne_zero.mpr h.2.2
   exact (mul_ne_zero (mul_ne_zero h₀₁ h₀₂) h₁₂) hz
 
-/-- A nonzero polynomial is certified by two concrete evaluations of finite
-programs. No generic-separation or network-identifiability premise is assumed. -/
+/-- `thm:certificates` An evaluation at each candidate weight certifies the separation polynomial. -/
 theorem finite_noncut_certificate {σ : Type*} (P : Fin 3 → Program σ)
     (θ₁ θ₂ : σ → ℝ) (a b q r δ : ℝ) (hδ : 0 < δ)
     (ha : δ ≤ |a|) (hb : δ ≤ |b|)
@@ -144,19 +146,15 @@ theorem finite_noncut_certificate {σ : Type*} (P : Fin 3 → Program σ)
     rw [he]
     exact positive_gap_noncut _ _ hthird hgap
 
-
-/-- A matching CF at least 3/4 gives the explicit positive excess needed in
-our network witness. The displayed hypotheses, including normalization, are
-exactly those used in the paper. -/
+/-- `lem:mix` A matching probability of at least three quarters gives excess at least five eighths. -/
 theorem long_cut_excess (p q : ℝ) (hp : (3 / 4 : ℝ) ≤ p) (hp₁ : p ≤ 1)
     (hs : p + 2 * q = 1) : (5 / 8 : ℝ) ≤ p - q ∧ p - q ≤ 1 := by
   constructor <;> linarith
 
-/-- One fixed inheritance weight suffices once both component excesses lie
-in the long-cut witness range. The lower bound is independent of correlation. -/
+/-- `lem:mix` Weight one third gives a gap of at least one twelfth in the stated excess range. -/
 theorem bounded_gap (a b q r : ℝ)
     (ha₀ : (5 / 8 : ℝ) ≤ a) (ha₁ : a ≤ 1)
-    (hb₀ : (5 / 8 : ℝ) ≤ b) (hb₁ : b ≤ 1) :
+    (hb₀ : (5 / 8 : ℝ) ≤ b) (_hb₁ : b ≤ 1) :
     GapAtLeast (cutMix a b q r (1 / 3)) (1 / 12) := by
   obtain ⟨h₀₁, h₀₂, h₁₂⟩ := mix_differences a b q r (1 / 3)
   unfold GapAtLeast
@@ -169,8 +167,7 @@ theorem bounded_gap (a b q r : ℝ)
   · linarith
   constructor <;> linarith
 
-/-- A single explicit boundary evaluation certifies generic separation for
-finite correlated programs; no genericity or identifiability is a premise. -/
+/-- `thm:certificates` A single evaluation with bounded excesses certifies the separation polynomial. -/
 theorem uniform_noncut_certificate {σ : Type*} (P : Fin 3 → Program σ)
     (θ : σ → ℝ) (a b q r : ℝ)
     (ha₀ : (5 / 8 : ℝ) ≤ a) (ha₁ : a ≤ 1)

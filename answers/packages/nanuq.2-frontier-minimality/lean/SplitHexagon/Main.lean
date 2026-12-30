@@ -1,4 +1,8 @@
-import SplitHexagon.Defs
+module
+
+public import SplitHexagon.Defs
+
+@[expose] public section
 
 namespace SplitHexagon
 
@@ -23,7 +27,7 @@ theorem outer_codes :
     ∀ t : Taxon, (outer t).val = outerNat t.val := by
   decide
 
-/-- The hexagon has six core and six taxon edges; either filling adds three. -/
+/-- The hexagon has six core and six taxon edges. Either filling adds three. -/
 theorem base_edge_count :
     (edges 0).length = 12 ∧ (edges 1).length = 15 ∧
       (edges 2).length = 15 := by
@@ -65,7 +69,7 @@ theorem color_separation :
       (∀ c : Color, c ≠ e.2.2 → side c e.1 = side c e.2.1) := by
   decide
 
-/-- Exact cut connectivity: deleting one color leaves precisely its two sides. -/
+/-- Deleting one color leaves precisely its two sides. -/
 theorem cut_partitions :
     ∀ k : Mode, ∀ c : Color, ∀ a b : Node,
       active k a = true → active k b = true →
@@ -75,8 +79,8 @@ theorem cut_partitions :
 /-- Each of the nine color cuts separates two nonempty sets of taxa. -/
 theorem nonempty_sides :
     ∀ c : Color, ∃ i j : Taxon,
-      side c (⟨8 + i.val, by omega⟩ : Node) = true ∧
-      side c (⟨8 + j.val, by omega⟩ : Node) = false := by
+      side c (⟨8 + i.val, Nat.add_lt_add_left i.isLt 8⟩ : Node) = true ∧
+      side c (⟨8 + j.val, Nat.add_lt_add_left j.isLt 8⟩ : Node) = false := by
   decide
 
 /-- Any two nontrivial colors have all four patterns on labelled taxa. -/
@@ -88,7 +92,7 @@ theorem four_color_intersections :
       (∃ f : Taxon, taxonSide c f = false ∧ taxonSide d f = false) := by
   decide
 
-/-- The center 010 meets a,c,e; center 101 meets b,d,f. -/
+/-- The center 010 meets a, c and e. Center 101 meets b, d and f. -/
 theorem separate_tilings :
     (Finset.univ.filter (fun v : Node => v.val < 8 ∧
       adjacent 1 2 v = true)) = {0,3,6} ∧

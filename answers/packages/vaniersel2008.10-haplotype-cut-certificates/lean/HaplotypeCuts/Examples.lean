@@ -1,31 +1,20 @@
 module
 
 public import HaplotypeCuts.Main
-public import Mathlib.Data.Fin.VecNotation
+public import HaplotypeCuts.ExampleDefs
 
 @[expose] public section
 
 namespace HaplotypeCuts
 
-def exampleH : Fin 5 → Haplotype (Fin 4) :=
-  ![![false, false, false, false], ![true, false, false, false],
-    ![false, true, false, false], ![false, false, true, false],
-    ![false, false, false, true]]
-
-def exampleG : Fin 6 → Genotype (Fin 4) :=
-  ![![2, 0, 0, 0], ![0, 2, 0, 0], ![2, 2, 0, 0],
-    ![0, 0, 2, 0], ![0, 0, 0, 2], ![0, 0, 2, 2]]
-
-def exampleA : Fin 6 → Fin 5 := ![0, 0, 1, 0, 0, 3]
-def exampleB : Fin 6 → Fin 5 := ![1, 2, 2, 3, 4, 4]
-
+/-- `ex:sharp` The two triangles share one haplotype. -/
 theorem example_valid : Resolves exampleG exampleH exampleA exampleB ∧
     Nontrivial exampleG ∧ Function.Injective exampleG ∧
     Function.Injective exampleH ∧ ColumnBound exampleG 2 := by
   unfold Resolves Nontrivial ColumnBound Function.Injective
   decide
 
-/-- The five exhibited haplotypes are optimal for the six concrete genotypes. -/
+/-- `ex:sharp` A resolving set for the triangle example needs at least five members. -/
 theorem example_optimal {V : Type*} [Fintype V] [DecidableEq V] [Nonempty V]
     {h : V → Haplotype (Fin 4)} {a b : Fin 6 → V}
     (res : Resolves exampleG h a b) (hh : Function.Injective h) :
@@ -35,27 +24,19 @@ theorem example_optimal {V : Type*} [Fintype V] [DecidableEq V] [Nonempty V]
   simp only [Fintype.card_fin] at hbound
   omega
 
-def squareH : Fin 4 → Haplotype (Fin 2) :=
-  ![![false, false], ![false, true], ![true, false], ![true, true]]
-
-def squareG : Fin 4 → Genotype (Fin 2) :=
-  ![![0, 2], ![1, 2], ![2, 0], ![2, 1]]
-
-def squareA : Fin 4 → Fin 4 := ![0, 2, 0, 1]
-def squareB : Fin 4 → Fin 4 := ![1, 3, 2, 3]
-
+/-- `ex:sharp` The square is a binary resolution. -/
 theorem square_valid : Resolves squareG squareH squareA squareB ∧
     Nontrivial squareG ∧ Function.Injective squareG ∧
     Function.Injective squareH ∧ ColumnBound squareG 2 := by
   unfold Resolves Nontrivial ColumnBound Function.Injective
   decide
 
-/-- The first two rows cannot share a resolving haplotype, so compatibility is not a clique. -/
+/-- `ex:sharp` Opposing fixed alleles preclude a shared endpoint. -/
 theorem square_incompatible : ¬ ∃ u v w : Haplotype (Fin 2),
     blend u v = squareG 0 ∧ blend u w = squareG 1 := by
   decide
 
-/-- The lower bound is attained even when the compatibility graph is not a clique. -/
+/-- `ex:sharp` The square has optimum four for ordinary parsimony. -/
 theorem square_optimal {V : Type*} [Fintype V] [DecidableEq V] [Nonempty V]
     {h : V → Haplotype (Fin 2)} {a b : Fin 4 → V}
     (res : Resolves squareG h a b) (hh : Function.Injective h) :

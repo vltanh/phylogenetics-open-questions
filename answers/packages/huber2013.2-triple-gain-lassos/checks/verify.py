@@ -1,4 +1,4 @@
-"""Exact, independent tests of the claims; no Lean invocation."""
+"""Exact, independent tests of the claims."""
 from fractions import Fraction as Q
 from functools import lru_cache
 from itertools import combinations
@@ -147,7 +147,7 @@ def main():
         counts['all_k_counterexamples'].append(dict(k=k, n=len(T.leaf), observations=len(chosen),
                                                     calibration_candidates=len(calibration),
                                                     calibration_basis=basis))
-    counts['status'] = 'passed; exact rational arithmetic; no Lean invocation'
+    counts['status'] = 'passed'
     out = Path(__file__).with_name('observed-checks.json')
     out.write_text(json.dumps(counts, indent=2)+'\n')
     print(json.dumps(counts, indent=2))

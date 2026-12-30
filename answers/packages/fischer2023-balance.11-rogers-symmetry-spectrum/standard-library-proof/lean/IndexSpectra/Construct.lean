@@ -1,15 +1,11 @@
 module
 
 public import IndexSpectra.Bounds
+public import IndexSpectra.AlgorithmDefs
 
 @[expose] public section
 
 namespace IndexSpectra
-/-- Replace every leaf by a cherry. -/
-def inflate : Tree → Tree
-  | .leaf => .fork .leaf .leaf
-  | .fork a b => .fork (inflate a) (inflate b)
-
 @[simp] theorem shape_leaf_inflate (t : Tree) : ¬ ShapeEq .leaf (inflate t) := by
   cases t <;> simp [inflate,ShapeEq]
 
@@ -41,28 +37,21 @@ theorem symmetry_inflate (t : Tree) : symmetry (inflate t)=symmetry t := by
   | leaf => simp [inflate,symmetry,ShapeEq]
   | fork a b ha hb => simp only [inflate,symmetry,ha,hb,shape_inflate]
 
-theorem realizes_leaf : Realizes 1 0 := ⟨.leaf,rfl,rfl,rfl⟩
+theorem double_fits {t : Tree} {n k : Nat} (h : Fits t n k) :
+    Fits (inflate t) (2*n) k := by
+  simp only [Fits, leaves_inflate, rogers_inflate, symmetry_inflate, h.1, h.2.1, h.2.2, and_self]
 
-theorem realizes_cherry : Realizes 2 0 := by
-  refine ⟨.fork .leaf .leaf,rfl,?_,?_⟩ <;> simp [rogers,symmetry,leaves,ShapeEq]
-
-theorem realizes_double {n k : Nat} (h : Realizes n k) : Realizes (2*n) k := by
-  obtain ⟨t,nt,jt,st⟩ := h
-  exact ⟨inflate t,by rw [leaves_inflate,nt],by rw [rogers_inflate,jt],
-    by rw [symmetry_inflate,st]⟩
-
-theorem realizes_join {n m k j : Nat} (hn : Realizes n k) (hm : Realizes m j)
-    (ne : n≠m) : Realizes (n+m) (k+j+1) := by
-  classical
-  obtain ⟨a,na,ja,sa⟩ := hn
-  obtain ⟨b,nb,jb,sb⟩ := hm
-  have nl : leaves a≠leaves b := by simpa [na,nb] using ne
+theorem join_fits {a b : Tree} {n m k j : Nat}
+    (ha : Fits a n k) (hb : Fits b m j) (ne : n ≠ m) :
+    Fits (.fork a b) (n+m) (k+j+1) := by
+  have nl : leaves a ≠ leaves b := by simpa [ha.1,hb.1] using ne
   have ns : ¬ShapeEq a b := fun h => nl (shape_leaves h)
-  exact ⟨.fork a b,by simp [leaves,na,nb],by simp [rogers,ja,jb,nl],
-    by simp [symmetry,sa,sb,ns]⟩
+  exact ⟨by simp [leaves,ha.1,hb.1],by simp [rogers,ha.2.1,hb.2.1,nl],
+    by simp [symmetry,ha.2.2,hb.2.2,ns]⟩
 
-theorem realizes_extend {n k : Nat} (hn : 2≤n) (h : Realizes n k) :
-    Realizes (n+1) (k+1) := by
-  simpa [Nat.add_comm] using realizes_join realizes_leaf h (by omega : 1≠n)
+theorem attach_fits {t : Tree} {n k : Nat} (h : Fits t n k) (hn : 2 ≤ n) :
+    Fits (.fork .leaf t) (n+1) (k+1) := by
+  have hl : Fits .leaf 1 0 := ⟨rfl,rfl,rfl⟩
+  simpa [Nat.add_comm] using join_fits hl h (by omega : 1 ≠ n)
 
 end IndexSpectra

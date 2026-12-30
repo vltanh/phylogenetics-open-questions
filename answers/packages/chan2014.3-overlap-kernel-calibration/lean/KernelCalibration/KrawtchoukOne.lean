@@ -1,7 +1,7 @@
 import KernelCalibration.Defs
 
 /-! Algebraic part of the weight-one Hamming-ball eigenvalue.
-    Source-reviewed draft; no elaboration or kernel check has been run. -/
+    -/
 
 namespace KernelCalibration
 

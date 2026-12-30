@@ -1,77 +1,28 @@
-# Sharp error budgets for quartet reticulation signals
+# Error budgets and paired estimates for quartet reticulation tests
 
-**Overall status: Partial (`nanuq-plus.3`). Local mathematical results: Claimed, with reviewed uncompiled Lean proof scripts.** The general biological error-model question remains open.
+[Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Formal statements](docs/FORMALIZATION.md) · [Verification](VERIFICATION.md)
 
-For an observed quartet concordance vector with sorted entries `low ≤ middle ≤ high`, the smallest **per-true-topology conditional error cap** allowing a true tree is exactly `middle − low`. For the larger cut-CF locus it is `min(middle − low, high − middle)`. These statements allow an unknown asymmetric stochastic confusion matrix.
+Paired estimates of the same gene quartet provide error bounds and simultaneous tests for the star, tree and cut hypotheses. If the reports are independent with a common distribution conditional on a hidden locus state and the true topology is a mode, the overall error lies between half the disagreement probability and that probability. Directional disagreements bound each row of the error channel. Even with strict modes a tree and a cycle can yield identical reports. For a specified uniform conditional error cap the exact tree threshold is the middle frequency minus the smallest, and the cut threshold is the smaller adjacent gap.
 
-The paper also gives the complete error region for any bounded interval of true minor-quartet probabilities, explicit attaining matrices, and sharp coordinate-uncertainty corrections. A supplied deterministic uncertainty radius `η` replaces either margin `E` by `max(0, E − 2η)`. Positive, distinct observations have both an explicit finite-positive tree-plus-error explanation at the sharp cap and a finite-positive 4-cycle explanation with no error.
+The bounds use resolved quartets with a finite distribution of hidden states. The tests allow dependence across a fixed family of quartets at a locus and require independent loci with fixed marginal distributions. They control erroneous exclusion of true quartet hypotheses. Conditional independence and modal truth require justification for the estimator and experimental design. Neither consistency of graph reconstruction nor exact identification of the error rate is assumed.
 
-## Complete local channel classification
+## Paired reports
 
-For one fixed row-stochastic error matrix `M`, the classification now covers every matrix, including singular and constant channels:
-
-| Preserved locus | Collapsing family | Remaining family |
-| --- | --- | --- |
-| Cut-CF locus | All rows lie on one equality segment. | `M = λP + (1−λ)J/3`, `−1/2 ≤ λ ≤ 1`. |
-| Tree-CF locus | All rows lie on one tree spoke. | The same form with `0 ≤ λ ≤ 1`. |
-
-Here `P` is any of the six permutation matrices and `J` is the all-ones matrix. The alternatives can overlap at the uniform channel. No invertibility premise is used.
-
-Ten exact true-tree probes certify preservation, or supply a counterexample. Six probes have positive finite tree lengths; the star and three vertex limits are explicitly labeled boundary inputs. Below conditional error `2/3`, a tree-preserving channel must have `P = I`; below error `1/2`, the same holds for a cut-preserving channel. In either regime, necessarily `1−3ε/2 ≤ λ ≤ 1`. Explicit stochastic matrices show both strict cutoffs are sharp.
-
-Run the [exact classifier](checks/classify_channels.py), for example:
+For each prespecified quartet supply a square table whose entry in row i and column j counts loci reported as topology i in the first panel and j in the second. Use the same topology order in both panels. The [example](checks/panels.json) contains synthetic tables, including a deliberately incompatible one.
 
 ```sh
-python checks/classify_channels.py 9/10 1/10 0 0 1 0 0 0 1
-python checks/verify_preservers.py
+python3 -B checks/panels.py checks/panels.json --delta 1/20
 ```
 
-The [example output](checks/classification_example.json) gives a finite-positive true-tree distribution whose image has a false reticulation signal under an asymmetric channel with error cap `1/10`. Every decomposition and counterexample uses exact rational arithmetic.
+The family error probability is shared by all tables in the input. The output gives intervals for the true frequencies and overall error, upper bounds on conditional error and the hypotheses still compatible with the frequency box. The tree and cut lists index the exceptional coordinate from zero. An empty list rejects the corresponding union. A flagged table receives no topology decision.
 
-## Files
-
-- [Question and subproblem status](STATUS.md).
-
-- [Paper PDF](docs/paper.pdf) and [TeX source](docs/paper.tex).
-- [Exact-rational algorithm](checks/error_regions.py), [independent checks](checks/verify.py), and [worked output](checks/example.json).
-- [Lean definitions](lean/QuartetErrors/Defs.lean) and [proof-library entry point](lean/QuartetErrors/Main.lean).
-- [Palomar Challenge](lean/palomar/QuartetErrors/Challenge.lean), [Solution](lean/palomar/QuartetErrors/Solution.lean), [Comparator configuration](lean/palomar/QuartetErrors/comparator.json), and [formalization metadata](lean/palomar/QuartetErrors/formalization.yaml).
-- [Verification and exact statement mapping](VERIFICATION.md), [source and selection notes](RESEARCH_NOTES.md), and [submission instructions](SUBMISSION.md).
-
-## Run the exact algorithm
-
-From this directory:
+## Population calculations
 
 ```sh
-python checks/error_regions.py 1/2 3/10 1/5 --epsilon 1/10 --eta 1/100
-python checks/verify.py
-python checks/static_package.py
+python3 -B checks/error_regions.py 1/2 3/10 1/5 --epsilon 1/10
+python3 -B checks/classify_channels.py 1/2 0 1/2 1/2 1/2 0 0 1/2 1/2
 ```
 
-The command returns all three topology thresholds, both overall thresholds, interval feasibility with an explicit true CF and full channel, box witnesses, and a 4-cycle witness when its strict hypotheses hold. Arithmetic uses Python's exact rational numbers and needs no external packages.
+The region command returns a tree witness at the threshold and an interior cycle witness for the same observed vector. The channel command tests the equality lines and tree spokes separately.
 
-For `(1/2, 3/10, 1/5)`, the sharp tree error cap is `1/10`. A true tree vector is `(5/9, 2/9, 2/9)` and the channel resets to topology 1 with probability `1/10`. The same observation has 4-cycle parameters `(γ,a,b) = (2/5,1/2,3/4)`.
-
-## Verification status
-
-**Source-reviewed, uncompiled Lean draft.** All 24 exported proof statements have complete scripts and identical Palomar Challenge/Solution signatures. The proof library and Solution contain no `sorry`, `admit`, custom axioms, or unsafe declarations. The Challenge intentionally contains 24 statement placeholders. These facts are source checks, not kernel certification.
-
-The exact-rational checker passes 7,644 interval cases, 3,681 full-channel replays, 17,290 uncertainty-box relations, 45 4-cycle inverse cases, and 91 tree-threshold cases. The preserver extension additionally checks 4,618 channels, including 1,438 singular matrices, 228 family cases, 8,982 counterexamples, both sharp cutoff examples, and exact linear certificates for all 81 sample-label patterns and 27 spoke assignments. Mathematical review checked the stochastic-channel construction, both sharp box identities, the complete preserver classification, and both error cutoffs. **Lean elaboration, kernel checking, the axiom audit, Comparator, and NanoDa have not run.** The package supplies their inputs and clearly records that status.
-
-The layout follows `fischer2025-perfect.3-fixing-taxon-extremum`; the pinned toolchain and dependency manifest are inherited from that reference.
-
-## Scope
-
-The bound is conditional on each true quartet topology. It is not the mean fraction of miscalled loci, a bootstrap score, or an estimate from sequence data. We study one quartet at a time. No common whole-gene-tree estimator is constructed across overlapping quartets, and no statistical calibration of NANUQ+ test levels is claimed.
-
-The tree and 4-cycle CF formulas are published model inputs. The new formal statements concern those explicit probability formulas. A 4-cycle's known triangular image is credited to Baños; the paper supplies an explicit rational section to construct the sharp ambiguity.
-
-Finite positive branch lengths are distinguished from their closed-locus limits. In particular, a zero observed coordinate cannot come from an all-positive true distribution under a cap below one.
-
-## Complete submission bundle
-
-- [submission.zip](submission.zip): manuscript, proof drafts, pinned project, checks, and Palomar inputs.
-- [manifest.json](manifest.json) and [submission.sha256](submission.sha256): source-file and archive checksums.
-- Run `python checks/static_review.py` for the independent package consistency checks and `python checks/package.py` to regenerate the archive.
-
-The archive is prepared for submission; no external submission or kernel verification is claimed.
+Allman, Baños, Rhodes and Wicke pose the calibration question. Baños provides the quartet formulas, Zhang and Mirarab study biased resetting, and Hoeffding supplies the bounded-sum inequality.

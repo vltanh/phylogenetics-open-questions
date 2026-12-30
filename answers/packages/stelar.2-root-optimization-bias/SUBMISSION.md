@@ -1,6 +1,6 @@
 # Prepared Palomar submission
 
-This package follows the fixing-taxon reference layout. The pinned build and independent proof replay passed locally.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 
 | Field | Value |
 | --- | --- |
@@ -10,14 +10,12 @@ This package follows the fixing-taxon reference layout. The pinned build and ind
 | Solution module | `RootOptimization.Solution` |
 | Comparator configuration | `palomar/RootOptimization/comparator.json` |
 | Metadata | `palomar/RootOptimization/formalization.yaml` |
-| Independent targets | 32 |
 | Toolchain / Mathlib | `v4.37.0-rc1` |
 | Permitted axioms | `propext`, `Quot.sound`, `Classical.choice` |
-| Current proof status | 32 Lean targets accepted by all three kernels |
 
-`Challenge.lean` imports only Mathlib and carries copied definitions from `Defs.lean` and `FiveDefs.lean`. Each target has an intentional placeholder. `Solution.lean` imports the proof library and restates every target exactly, with a completed proof term. No Challenge module is imported by the Solution.
+The Challenge contains the statement placeholders. The independent Solution contains the shared definitions and proof bodies. The modules import only Mathlib.
 
-## Completed local validation
+## Local validation
 
 ```sh
 python checks/verify.py
@@ -25,7 +23,6 @@ python checks/independent_graph.py
 python checks/source_audit.py --schema /path/to/v0.4.schema.json
 ```
 
-All paths in the actual project and Comparator configuration are relative and portable. The optional schema path is supplied by the reviewer; no private workspace path is required by the package.
 
 ## Lean reproduction
 
@@ -38,6 +35,6 @@ python scripts/sync_submission.py --check
 lake env lake comparator --config=palomar/RootOptimization/comparator.json
 ```
 
-The package records the boundaries for the continuous-time MSC and the strong law.
+The finite kernel uses the standard coalescent branch law. The strong law is background.
 
-The repository commit and PR identify the immutable submission source after publication. The deterministic `submission.zip` and SHA-256 payload manifest contain the complete paper, source, license and verification material. Rebuild with `python checks/build_submission.py` and verify with `python checks/build_submission.py --check`. Optional Python dependencies are pinned in `checks/requirements.txt`.
+Run `python checks/build_submission.py` to build the archive and `python checks/build_submission.py --check` to verify its contents.

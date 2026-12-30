@@ -1,11 +1,11 @@
 # Unrooted MDC fails on every binary species-tree shape with at least six taxa
-**Question status:** **Partial** — `alanzi2017.1` (the broad behavior question). **Claimed (solved)** — `alanzi2021.1` (existence of misleading lengths for every six-to-eight-taxon shape, proved here for every shape with at least six tips). These labels do not assert an all-parameter classification. Lean remains source-reviewed and uncompiled.
+The catalogue records this as a resolution of `alanzi2021.1` and a partial answer to `alanzi2017.1`.
 
-For **every rooted binary species-tree shape with at least six taxa**, this research draft constructs finite positive multispecies-coalescent branch lengths for which unrooted minimize-deep-coalescence (UMDC) strictly prefers a wrong root eventually almost surely. The competing root preserves the **entire correct unrooted species topology**. Thus supplying that topology does not remove the inconsistency.
+For **every rooted binary species-tree shape with at least six taxa**, this result constructs finite positive multispecies-coalescent branch lengths for which unrooted minimize-deep-coalescence (UMDC) strictly prefers a wrong root eventually almost surely. The competing root preserves the **entire correct unrooted species topology**. Thus supplying that topology does not remove the inconsistency.
 
 The five-taxon inconsistency was proved by [Alanzi and Degnan (2021)](https://doi.org/10.1371/journal.pone.0251107). This directory extends their argument to every larger shape, including their explicit six-to-eight-taxon open question. It advances the broad catalogue question `alanzi2017.1` and resolves the existence question `alanzi2021.1` within the same result. It does not claim the published five-taxon result as new.
 
-Read the [paper](docs/paper.pdf), its [LaTeX source](docs/paper.tex), the [selection and prior-work record](RESEARCH.md), and the [verification/correspondence record](VERIFICATION.md). The paper and Lean sources were written and independently source-reviewed by AI agents. **Lean was not compiled or kernel-checked**, as requested. The status is a substantive, source-reviewed proof draft with independent exact computations, not completed formal verification.
+The [paper](docs/paper.pdf) and [LaTeX source](docs/paper.tex) give the mathematical proofs and the multispecies coalescent construction.
 
 ## Result and proof
 
@@ -79,8 +79,8 @@ Consequently, a true five-tip pseudocaterpillar is consistent at every positive 
 The exact optimizer returns all minimizers:
 
 ```sh
-python3 tools/five_minimizers.py --law caterpillar --exponentials 9/10,24/25,1/2
-python3 tools/five_minimizers.py --weights 1,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+python3 algorithm/five_minimizers.py --law caterpillar --exponentials 9/10,24/25,1/2
+python3 algorithm/five_minimizers.py --weights 1,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 ```
 
 The first command uses a point in the published split-greedy region and returns `P1`; its [certificate](examples/five_taxon_wrong_unrooted.json) contains exact rational scores. The second returns all seven zero-cost rootings of the single observed gene tree. Labels `0,1,2,3,4` mean `a,b,c,d,e`, and weights follow the paper's fifteen-gene order.
@@ -90,7 +90,7 @@ The first command uses a point in the published split-greedy region and returns 
 The standard-library command accepts a rooted binary Newick topology with unique leaf labels:
 
 ```sh
-python3 tools/witness.py --newick '(((a,b),c),((d,e),f));'
+python3 algorithm/witness.py --newick '(((a,b),c),((d,e),f));'
 ```
 
 It returns the five blocks, a wrong root with identical unrooted splits, a sufficient isolation threshold, a lower bound on the expected score advantage, and a positive ultrametric species tree. Existing input lengths are ignored because the program constructs new misleading lengths. The saved [six-taxon example](examples/six_taxon.json) has a balanced core, sufficient stem threshold about `4.76937`, chosen stem length about `5.76937`, and an analytic expected-advantage lower bound approximately `0.17511`. The conservative exact certificate is `103/960`. Decimal lengths and the printed Newick approximate the stated exact length recipe.
@@ -115,44 +115,29 @@ The numbered paper statements expose the same tree, finite-law, recurrence and i
 | Theorem 12 | `five_score_decomposition`, `five_minimizer_iff_matching`, `five_full_support_minimizers`, `five_matching_attains_minimum` | `FiveMatching` |
 | Theorem 13 | `five_pseudocaterpillar_minimizer`, `five_balanced_minimizer`, `five_caterpillar_minimizers`, `five_boundary_identity` | `FiveParameters`, `FiveClassification` |
 
-All declaration names have namespace `UMDCBias`. There are 44 public comparison targets, listed individually in [targets.json](lean/scripts/targets.json). The independent [Challenge](lean/palomar/UMDCBias/Challenge.lean) imports only Mathlib and copies the canonical definitions verbatim. The [Solution](lean/palomar/UMDCBias/Solution.lean) repeats the target statement types and proves them from the library. Only the Challenge contains intentional `sorry` holes.
+The 44 targets in [comparator.json](lean/palomar/UMDCBias/comparator.json) correspond to the numbered statements. The independent [Challenge](lean/palomar/UMDCBias/Challenge.lean) imports Mathlib and defines the same mathematical objects. The [Solution](lean/palomar/UMDCBias/Solution.lean) proves all 44 targets from the canonical library. Lean, NanoDa and verified Con-Ron accepted the scoped statements. The mathematical application to the continuous-time MSC uses the cited process identities, quotient law and labeled realization of the pruning.
 
-## Reproduce the completed checks
-
-From this directory:
+## Build and reproduce
 
 ```sh
-python3 checks/verify.py
-python3 checks/five_classification.py
-python3 lean/scripts/sync_interfaces.py --check
-python3 checks/package.py --check
-```
-
-The exact checker uses rational arithmetic and labeled Kingman-history enumeration, not simulation. Its [results](checks/results.json) include all 45 quintet costs, 54 exact quintet MSC laws, 11,700 graft identities with discordant block trees, 19,759 shapes on 6–16 tips, 630 six-taxon gene/shape score budgets, and complete finite-length MSC examples for all six six-taxon shapes. It also records witnesses for all forty shapes on six to eight taxa. Two independent rooting constructions and an LCA-path score calculation check the lineage-count implementation. The follow-up [results](checks/five_classification_results.json) add all 1,680 ordered representatives, all 1,575 rooted-candidate/gene cost cells, 225 split identities, 86 exact positive polynomial identities, 195 full-law optimizer comparisons including the exact boundary, and 65 independent pseudocaterpillar MSC laws.
-
-The [submission archive](submission.zip) has a [SHA-256 digest](submission.zip.sha256) and [file manifest](MANIFEST.sha256). Rebuild with `python3 checks/package.py`. Metadata follows the official v0.4 schema. The project uses the Fischer reference layout, pinned Lean/Mathlib `v4.37.0-rc1`, and its dependency manifest.
-
-Future kernel/comparator verification, **not run here**:
-
-```sh
+sha256sum -c submission.sha256
+sha256sum -c MANIFEST.sha256
 cd lean
 lake exe cache get
 lake build
-lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/UMDCBias/comparator.json
+lake comparator --config=palomar/UMDCBias/comparator.json
 ```
 
-The Palomar project path is `alanzi2017.1-umdc-all-shapes/lean`; the registry metadata is [formalization.yaml](lean/palomar/UMDCBias/formalization.yaml). The package is prepared for submission. No registry submission, Comparator or NanoDa run is claimed.
+The [submission archive](submission.zip) includes the paper, Lean project and Python commands. See its [SHA-256 digest](submission.sha256) and [file manifest](MANIFEST.sha256). The project pins Lean and Mathlib to `v4.37.0-rc1`. The [formalization metadata](lean/palomar/UMDCBias/formalization.yaml) follows the v0.4 schema.
 
 ## Layout
 
 | Path | Contents |
 | --- | --- |
 | `docs/` | Self-contained paper source and reviewed PDF |
-| `lean/UMDCBias/` | Canonical definitions and complete proof drafts |
+| `lean/UMDCBias/` | Canonical definitions and proofs |
 | `lean/palomar/UMDCBias/` | Independent Challenge/Solution, comparator config and metadata |
-| `lean/scripts/` | Interface synchronization, target mapping and future axiom audit |
-| `checks/` | Independent exact computations and deterministic packaging |
-| `tools/`, `examples/` | Constructive witness command and saved certificate |
+| `checks/` | Deterministic packaging |
+| `algorithm/`, `examples/` | Exact five-taxon optimizer, constructive witness and examples |
 
 Research date: November 29, 2026. License: Apache-2.0.

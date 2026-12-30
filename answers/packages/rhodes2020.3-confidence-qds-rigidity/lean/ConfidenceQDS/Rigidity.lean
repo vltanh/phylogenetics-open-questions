@@ -1,5 +1,8 @@
-import ConfidenceQDS.Gadget
+module
 
+public import ConfidenceQDS.Gadget
+
+@[expose] public section
 namespace ConfidenceQDS
 
 variable {n : ℕ}
@@ -19,14 +22,14 @@ theorem exchange_connects (W : Finset (Fin n) → ℝ)
   | ind k ih =>
     intro S hS hk
     by_cases hST : S = T
-    · simpa [hST]
+    · simp [hST]
     have haex : ∃ a, a ∈ S ∧ a ∉ T := by
       by_contra h
-      push_neg at h
+      push Not at h
       exact hST (Finset.eq_of_subset_of_card_le h (by omega))
     have hbex : ∃ b, b ∈ T ∧ b ∉ S := by
       by_contra h
-      push_neg at h
+      push Not at h
       exact hST (Finset.eq_of_subset_of_card_le h (by omega)).symm
     obtain ⟨a, haS, haT⟩ := haex
     obtain ⟨b, hbT, hbS⟩ := hbex
@@ -112,7 +115,7 @@ theorem nonuniform_has_caterpillar_witness (W : Finset (Fin n) → ℝ)
     ∃ F : Five n,
       cherryDefect W (rankOne F) F ≠ 0 ∨ cherryDefect W (rankTwo F) F ≠ 0 := by
   by_contra hn
-  push_neg at hn
+  push Not at hn
   apply h
   rw [uniform_iff_switches]
   intro F

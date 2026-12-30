@@ -1,4 +1,8 @@
-import PathAttachment.Runs
+module
+
+public import PathAttachment.Runs
+
+@[expose] public section
 
 noncomputable section
 
@@ -23,7 +27,7 @@ theorem decoded_prefix (n : ℕ) (t f : ℕ → ℝ) (k : ℕ) (hk : k < n) :
     rw [Finset.sum_range_succ, ih (by omega)]
     have hk1 : k + 1 < n := by omega
     simp only [decode, Nat.add_eq_zero_iff, Nat.one_ne_zero, and_false, ↓reduceIte,
-      if_pos hk1, Nat.add_sub_cancel]
+      ite_eq_left hk1, Nat.add_sub_cancel]
     ring
 
 theorem decoded_total (n : ℕ) (hn : 0 < n) (t f : ℕ → ℝ) :
@@ -44,12 +48,12 @@ theorem mass_total {ι : Type*} [Fintype ι] (n : ℕ) (A : ι → Atom)
   apply Finset.sum_congr rfl
   intro i _
   unfold Atom.mass Atom.weight
-  have hi : (A i).edge < n + 1 := by omega
-  have hi1 : (A i).edge + 1 < n + 1 := by omega
+  have hi : (A i).edge < n + 1 := Nat.lt_succ_of_lt (hn i)
+  have hi1 : (A i).edge + 1 < n + 1 := Nat.succ_lt_succ (hn i)
   simp [Finset.sum_add_distrib, hi, hi1]
 
 theorem recover_decode {ι : Type*} [Fintype ι]
-    (n : ℕ) (hn : 0 < n) (t : ℕ → ℝ) (ht : StrictMono t)
+    (n : ℕ) (_hn : 0 < n) (t : ℕ → ℝ) (ht : StrictMono t)
     (c : ℝ) (A : ι → Atom) (hA : ∀ i, (A i).edge < n) (hw : weight A = 1) :
     ∀ j, mass A j = decode n t (profile t c A) j := by
   intro j
@@ -88,14 +92,14 @@ theorem reconstruct_profile {ι : Type*} [Fintype ι]
     | zero =>
       have hh := recover_first t ht c A
       rw [hm, hw] at hh
-      simp only [decode, if_pos rfl] at hh
+      simp [decode] at hh
       linarith
     | succ j ih =>
       have hh := recover_internal t ht c A j
       rw [hm] at hh
       have hj1 : j + 1 < n := by omega
       simp only [decode, Nat.add_eq_zero_iff, Nat.one_ne_zero, and_false, ↓reduceIte,
-        if_pos hj1, Nat.add_sub_cancel] at hh
+        ite_eq_left hj1, Nat.add_sub_cancel] at hh
       have hprev := ih (by omega)
       linarith
   have hd : ∀ j ≤ n,
@@ -113,7 +117,7 @@ theorem reconstruct_profile {ι : Type*} [Fintype ι]
   have hend := recover_stem t ht c A n hA hw
   have hdn := hd n le_rfl
   have hc : profile t c A 0 = f 0 := by
-    dsimp [c, decodedStem] at hend
+    dsimp [c, decodedStem] at hend hdn ⊢
     linarith
   refine ⟨hw, ?_⟩
   intro j hj

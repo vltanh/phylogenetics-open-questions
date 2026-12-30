@@ -12,7 +12,7 @@ theorem weights_correct :
     ((validTriples.map fun q => (q, support q)).filter
       (fun qw => decide (qw.2 ≠ 0))) = weights := by decide +kernel
 
-private theorem drop_zero (xs : List (Triple × Nat)) (f : Triple → Nat) :
+theorem drop_zero (xs : List (Triple × Nat)) (f : Triple → Nat) :
     (xs.map fun qw => qw.2 * f qw.1).sum =
     ((xs.filter (fun qw => decide (qw.2 ≠ 0))).map fun qw => qw.2 * f qw.1).sum := by
   induction xs with
@@ -26,7 +26,7 @@ theorem fitScore_eq_score (t : Tree) : fitScore t = score t := by
   rw [← weights_correct, ← drop_zero _ (fun q => if Displays t q then 1 else 0)]
   simp only [fitScore, profileScore, support, List.map_map] <;> rfl
 
-private theorem list_sum_le {α : Type} (xs : List α) (f g : α → Nat)
+theorem list_sum_le {α : Type} (xs : List α) (f g : α → Nat)
     (h : ∀ x ∈ xs, f x ≤ g x) : (xs.map f).sum ≤ (xs.map g).sum := by
   induction xs with
   | nil => simp
@@ -34,13 +34,13 @@ private theorem list_sum_le {α : Type} (xs : List α) (f g : α → Nat)
     simp only [List.map_cons, List.sum_cons]
     exact Nat.add_le_add (h x (by simp)) (ih (by intro y hy; exact h y (by simp [hy])))
 
-private theorem sum_map_add {α : Type} (xs : List α) (f g : α → Nat) :
+theorem sum_map_add {α : Type} (xs : List α) (f g : α → Nat) :
     (xs.map fun x => f x + g x).sum = (xs.map f).sum + (xs.map g).sum := by
   induction xs with
   | nil => simp
   | cons x xs ih => simp only [List.map_cons, List.sum_cons, ih]; omega
 
-private theorem sum_raw (t : Tree) :
+theorem sum_raw (t : Tree) :
     (weights.map fun qw => qw.2 * hits t qw.1).sum = rawScore t := by
   induction t with
   | empty => simp [hits, rawScore, weights]
@@ -55,9 +55,9 @@ theorem score_le_rawScore (t : Tree) : score t ≤ rawScore t := by
   intro qw _
   apply Nat.mul_le_mul_left
   by_cases h : Displays t qw.1
-  · simp only [if_pos h]
+  · simp only [ite_eq_left h]
     exact h
-  · simp only [if_neg h]
+  · simp only [ite_eq_right h]
     exact Nat.zero_le _
 
 theorem fitScore_le_rawScore (t : Tree) : fitScore t ≤ rawScore t := by
@@ -82,7 +82,7 @@ theorem fitScore_le_40 (t : Tree) (ht : Valid t) (hfull : leaves t = 63) : fitSc
 theorem own_clade (t : Tree) : HasClade t (leaves t) := by
   cases t <;> simp [HasClade]
 
-/-- The second certificate bounds every tree omitting a designated clade. -/
+/-- The exclusion certificate bounds every tree omitting a designated clade. -/
 theorem rawScore_le_avoiding (F : Mask) (hf : F ∈ forcedClades)
     (t : Tree) (ht : Valid t) (hn : ¬ HasClade t F) :
     rawScore t ≤ avoidingUpper F (leaves t) := by

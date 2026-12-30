@@ -1,5 +1,8 @@
-import MedianBarrier.Optima
+module
 
+public import MedianBarrier.Optima
+
+@[expose] public section
 namespace MedianBarrier
 
 theorem triple_pool_value (n : ℕ) (hn : 8 ≤ n) :
@@ -57,8 +60,6 @@ lemma witness_cost_gap {p q : ℕ} (hp : 2 ≤ p) (hq : 1 ≤ q) :
     rw [decoy_cost_int n p n (by omega) (by omega)]
     nlinarith
 
-/- An explicit finite witness for every proposed rational factor 2-1/q.
-   Together with the unique-optimum theorem, the denominator is the true OPT. -/
 theorem no_factor_below_two (p q : ℕ) (hp : 2 ≤ p) (hq : 1 ≤ q)
     (w : List (Letter (witnessSize p q) p))
     (hw : IsCandidate (witnessSize p q) w) :

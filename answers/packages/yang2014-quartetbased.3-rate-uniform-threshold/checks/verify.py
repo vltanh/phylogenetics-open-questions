@@ -1,53 +1,90 @@
 #!/usr/bin/env python3
-"""Independent exact finite-state checks; not a substitute for general proofs."""
+"""Cross-check polynomial, site-pattern and extension calculations."""
 from fractions import Fraction as F
-from itertools import product
-from calculator import jc_law, summarize, equal_formulas, report
-import json
+from itertools import combinations, product
+from calculator import jc_law, summarize, equal_formulas, balanced_formulas, report
+from phases import events, value, roots, covers, strictly_positive, uniform
+from extend import evaluate
 
-counts={'literal_site_laws':0,'polynomial_separation_cases':0,'mixtures':0,'stability_cases':0}
-for x,y in product([F(0),F(1,10),F(1,3),F(1,2),F(3,4),F(1)],repeat=2):
-    law=jc_law([x]*4,y)
-    assert sum(law.values())==1 and min(law.values())>=0
-    q,pend,mean,candidates=summarize(law)
-    p,f,d=equal_formulas(x,y)
-    assert q==[p,f,f] and pend==[d]*4 and mean==d
-    assert p-f==3*x*x*(1+x*x)*(1-y)/8
-    for cand in candidates:
-        assert sorted(cand)==sorted([d,d,d+3*x*x*(1-x*x)*(1-y)/8])
-    counts['literal_site_laws']+=1
-for iz in range(1,31):
-    z=F(iz,31); x=z**3
-    for iy in range(31):
-        y=z*F(iy,30)
-        p,f,d=equal_formulas(x,y)
-        assert f<d/3<p
-        assert 16*(equal_formulas(x,z)[0]-equal_formulas(x,z)[2]/3)==z**6*(1-z)**2*(5+6*z+7*z*z+8*z**3+z**4+2*z**4*(1-z))
-        assert 16*(equal_formulas(x,z)[2]/3-equal_formulas(x,z)[1])==z**6*(1-z**3)*(4*z**4+z**3-2*z+1)
-        counts['polynomial_separation_cases']+=1
-for j in range(1,8):
-    z1,z2=F(j,8),F(8-j,8)
-    law1=jc_law([z1**3]*4,z1/2)
-    law2=jc_law([z2**3]*4,z2)
-    a=F(j,8)
-    law={k:a*law1[k]+(1-a)*law2[k] for k in law1}
-    q,pend,d,_=summarize(law)
-    p1,f1,d1=equal_formulas(z1**3,z1/2);p2,f2,d2=equal_formulas(z2**3,z2)
-    assert q==[a*p1+(1-a)*p2,a*f1+(1-a)*f2,a*f1+(1-a)*f2]
-    assert pend==[a*d1+(1-a)*d2]*4
-    assert q[1]<d/3<q[0]
-    counts['mixtures']+=1
-law=jc_law([F(1,10),F(9,10),F(1,10),F(9,10)],F(1,2))
-q,pend,d,_=summarize(law)
-assert q==[F(27501,640000),F(54129,640000),F(15729,640000)]
-assert d==F(79191,640000)
-witness_d=d
-assert F(1,2)**12<F(1,10)*F(9,10)*F(1,10)*F(9,10)
-assert not any(v['split']=='01|23' for v in report(law)['single_split_intervals'])
-for z in [F(1,4),F(1,2),F(3,4)]:
-    p,f,d=equal_formulas(z**3,z)
-    delta=min(d/3-f,p-d/3); eps=delta/2
-    for ep,ef,ed in product([-eps,0,eps],[-eps,0,eps],[-2*eps,0,2*eps]):
-        assert f+ef<(d+ed)/3<p+ep
-        counts['stability_cases']+=1
-print(json.dumps({'status':'PASS',**counts,'asymmetric_witness':{'p':str(q[0]),'f':str(q[1]),'d':str(witness_d)}},indent=2))
+
+def geometry():
+    for t in ((1, 2, 3, 4, 1), (1, 3, 4, 2, 1), (1, 3, 4, 2, 2),
+              (1, 3, 4, 2, 3), (1, 1, 5, 5, 1), (3, 3, 3, 3, 1)):
+        polys, r = events(t)
+        for z in (F(0), F(1, 2), F(2, 3), F(1)):
+            x = [z**i for i in t]
+            law = jc_law(x[:4], x[4])
+            q, d, mean, choices = summarize(law)
+            def scaled(p):
+                return F(value(p, z), 4096)
+            assert [scaled(p) for p in polys] == q
+            assert [sorted(map(scaled, row)) for row in r] == list(map(sorted, choices))
+            full, ds, m = evaluate(law)
+            assert [full[frozenset((0, i))] for i in (1, 2, 3)] == q
+            assert (ds, m) == (d, mean)
+            if t[0] == t[1]:
+                p, f, b, left, right = balanced_formulas(x[0], x[2], x[4])
+                assert [p, f, f] == q and b == mean
+                assert d == [min(left)]*2 + [min(right)]*2
+            if t[0] == t[2]:
+                assert equal_formulas(x[0], x[4]) == (q[0], q[1], mean)
+            if t == (1, 3, 4, 2, 1) and z == F(1, 2):
+                assert [w*65536 for w in q+[mean/3]] == [3423, 2835, 3267, 2987]
+    law = jc_law([F(1, 10), F(9, 10)]*2, F(1, 2))
+    assert summarize(law)[0][:2] == [F(27501, 640000), F(54129, 640000)]
+    assert not report({(0, 0, 0, 0): F(1)})['single_split_intervals']
+
+
+def signs():
+    assert roots((0, -1, 5, -8, 4)) == 1   # z(z-1)(2z-1)^2
+    assert strictly_positive((0, 1, -1))
+    assert not strictly_positive((1, -4, 4))
+    assert not strictly_positive(())
+    assert covers([(-1, 2), (1, -2)])
+    assert covers([(-1, 2), (1, -1, -2)])
+    assert covers([(), (-1,)])
+    assert not covers([(-2, 3), (1, -3)])
+    assert not covers([(-1, 4, -4)])
+    assert covers([(1, -4, 4)])
+    assert covers([(9, -60, 100), (-1,)])
+    assert uniform((1, 2, 3, 4, 1))
+    assert [uniform((1, 3, 4, 2, s)) for s in (1, 2, 3)] == [False, False, True]
+    for a, b, s in product(range(1, 8), range(1, 8), range(1, 4)):
+        assert uniform((a, a, b, b, s)) == (6*s >= a+b)
+
+
+def extension():
+    law = {(0, 0, 1, 2, 1): F(1, 2), (0, 0, 1, 2, 2): F(1, 2)}
+    split = frozenset((0, 1))
+    for m, expected in zip('ASM', [F(1, 3), F(1, 4), F(1, 2)]):
+        assert evaluate(law, m)[0][split] == expected
+        assert split not in evaluate(law, m, True)[0]
+        if m == 'A':
+            assert evaluate(law, m)[2] == F(-7,30)
+        # Swapping the ordered pair permutes the six extension inputs.
+        for alt in ((0,1,0,0,1), (0,1,0,2,1)):
+            other = {(0,0,1,1,2): F(1,2), alt: F(1,2)}
+            flip = {(s[1],s[0],*s[2:]): w for s,w in other.items()}
+            assert evaluate(other,m)[0][split] == evaluate(flip,m)[0][split]
+    k = F(3, 64)
+    # Sum the saturated law by equality pattern, with taxon 0 fixed by symmetry.
+    for n in (5, 6):
+        iid = {(0,)+s: F(1, 4**(n-1)) for s in product(range(4), repeat=n-1)}
+        for m, prune in product('ASM', (False, True)):
+            rows, d, mean = evaluate(iid, m, prune)
+            assert all(v == (k/2 if min(len(a), n-len(a)) == 2 else 0)
+                       for a, v in rows.items())
+            assert d == [(10-n)*k/2]*n and mean == (10-n)*k/2
+    for n in range(5, 14):
+        for i, j, h in ((0, 1, 2), (n-1, 0, 1), (2, 4, 0)):
+            sizes = [min(len(a)+1, n-len(a)-1) for size in range(1, n-2)
+                     for a in combinations(set(range(n))-{i, j, h}, size)]
+            assert sizes.count(2) == n-2
+            assert len(sizes)-sizes.count(2) == 2**(n-3)-n+1
+
+
+if __name__ == '__main__':
+    geometry()
+    signs()
+    extension()
+    print('Exact patterns, root comparisons, prefix witness and saturation identities agree.')

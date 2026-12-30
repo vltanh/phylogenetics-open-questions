@@ -1,81 +1,16 @@
-# Greedy split consensus can fail outside the anomaly zone
+# Greedy consensus can fail outside the anomaly zone
 
-**Question `allman2018-splits.1`: negative answer for unrooted gene trees.**
-The six-taxon caterpillar `(a,(b,(c,(d,(e,f)))))`, with internal survival
-probabilities `(1/2,24/25,4/5,19/20)` from `ef` upward, has a uniquely most
-probable matching unrooted gene tree. Greedy split consensus nevertheless
-returns the three-cherry tree with cherries `ef`, `ab`, and `cd`.
+[Manuscript](docs/paper.pdf) · [TeX](docs/paper.tex) · [Proof map](docs/FORMALIZATION.md) · [Verification](VERIFICATION.md)
 
-- Matching probability: `0.06458531068743882`.
-- Largest competing topology: `0.06029809175706790`.
-- The modal gap and every decisive greedy comparison exceed `1/250`.
-- Coordinate errors at most `1/1000` preserve both conclusions.
-- [EXTENSIONS.md](EXTENSIONS.md) gives a hand proof for every number of taxa
-  `n >= 6`, using finite positive lengths. Its tree/MSC coupling is not formalized.
+The containment question in [Allman, Degnan and Rhodes, Section 3](https://doi.org/10.1007/s11538-017-0363-5) (`allman2018-splits.1`) has a **negative answer for both rooted clades and unrooted splits**. The matching gene topology is uniquely most probable under the multispecies coalescent. Greedy consensus selects a different topology.
 
-[Draft paper](docs/paper.pdf) · [LaTeX source](docs/paper.tex) ·
-[Lean source](lean/GreedyAnomaly/Main.lean) · [Exact certificate](checks/certificate.json)
+| Observation | Rooted species tree | Survival from cherry upward | Greedy error |
+| --- | --- | --- | --- |
+| Rooted | `(a,(b,(c,(d,e))))` | 4/9, 29/30, 3/4 | replaces clade cde by bc |
+| Unrooted | `(a,(b,(c,(d,(e,f)))))` | 1/2, 24/25, 4/5, 19/20 | replaces split abc given def by cd given abef |
 
-## Verification status
+A survival x corresponds to length −log x in coalescent units. All proper internal lengths are finite and positive. The exact [rooted](checks/rooted.json) and [unrooted](checks/certificate.json) topology laws have decisive gaps above 1/250.
 
-Two exact rational Python algorithms independently agree on **all 105** unrooted
-gene-topology probabilities. The source-level Lean merger recurrence was also
-reproduced independently in Python.
+If Δ is the exact modal gap, the largest open total variation ball guaranteeing the strict conclusions has radius Δ/2. The corresponding arbitrary-contamination threshold is Δ/(1+Δ). Explicit perturbations cause ties at these boundaries.
 
-The pinned Lean build and axiom audit passed. Comparator accepted all eight
-targets with Lean and NanoDa. In
-`GreedyAnomaly/Packed.lean`, kernel `decide` checks blocks of histories and
-their contributions. The proof of `computed_rows` combines the blocks to
-derive the explicit probability table from the merger model. Only the
-standalone Challenge has intentional theorem holes.
-
-The Lean probability model is the finite sum over all ordered pair histories,
-with the classical exponential pure-death weights. The continuous-time process
-derivation is supplied in the paper. No generic stochastic MSC construction or
-general phylogenetic-tree library is claimed as formalized.
-
-| Paper result | Lean declaration |
-| --- | --- |
-| All 105 topology probabilities from the merger recursion | `computed_rows` |
-| Universe sizes and normalized positive law | `universe_counts`, `msc_probability_law` |
-| Exact extremal probabilities, modal gap, and final split gap | `exact_comparison_data` |
-| Theorem 1: unique mode and incorrect strict greedy output | `six_taxon_counterexample` |
-| Theorem 2: perturbation stability | `margin_survives`, `robust_mode`, `robust_split_order` |
-| Theorem 3: contamination bound | `contamination_bound` |
-
-## Reproduce
-
-```sh
-python3 checks/verify.py
-python3 lean/scripts/sync_challenge_defs.py --check
-cd lean
-lake build
-lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/GreedyAnomaly/comparator.json
-```
-
-Lean and Mathlib are pinned at `v4.37.0-rc1`. Rebuild the PDF with two runs of
-`pdflatex paper.tex`
-from `docs/`.
-
-## Palomar package
-
-Project path: `allman2018-splits.1-greedy-outside-anomaly/lean`.
-Files: standalone Challenge, separate Solution, Comparator configuration,
-`formalization.yaml`, exact shared-definition synchronization, and axiom-audit
-script. No submission has been sent. The challenge concerns the exact finite
-model and robustness results, not the hand-only arbitrary-taxon extension.
-
-## Scope and provenance
-
-The root-clade analogue remains open here. This draft does not classify the full
-boundary of the greedy or anomaly zones. The original question is in
-[Allman, Degnan and Rhodes (2018), Section 3](https://doi.org/10.1007/s11538-017-0363-5).
-The probability-history method is classical
-[Degnan and Salter (2005)](https://doi.org/10.1111/j.0014-3820.2005.tb00891.x).
-The original question and relevant primary literature were checked; the search
-found no previous resolution, which is not a guarantee of novelty.
-
-The-Anh Vu-Le directed the work. OpenAI Codex prepared the result, source code,
-proofs, exact computational checks, and manuscript. The manuscript records the
-original source-review stage. Apache-2.0, under the repository license.
+[Grafting](EXTENSIONS.md) gives open sets of examples for every rooted size at least five and unrooted size at least six. The formalization checks the finite-history calculations, sharp perturbation results, hierarchy operations and enlarged-event comparisons. [Model interpretation](docs/REPORT.md) explains the use of the continuous-time coalescent.

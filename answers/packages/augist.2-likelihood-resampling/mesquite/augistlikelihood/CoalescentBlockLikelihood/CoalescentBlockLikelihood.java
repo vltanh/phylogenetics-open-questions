@@ -34,6 +34,7 @@ public final class CoalescentBlockLikelihood extends NumberForTree implements In
     private TreeBlockSource source;
     private Taxa speciesTaxa;
     private Taxa geneTaxa;
+    private TaxaAssociation association;
     private int currentBlock;
     private double defaultLength = 0.5;
     private Block frozenBlock;
@@ -46,9 +47,15 @@ public final class CoalescentBlockLikelihood extends NumberForTree implements In
 
     @Override
     public boolean startJob(String arguments, Object condition, boolean hiredByName) {
-        associations = (AssociationSource) hireEmployee(AssociationSource.class, "Gene-to-species association");
-        source = (TreeBlockSource) hireEmployee(TreeBlockSource.class, "Source of replicate gene tree blocks");
+        boolean stored = "AUGIST stored panel".equals(condition);
+        associations = (AssociationSource) (stored
+                ? hireNamedEmployee(AssociationSource.class, "#StoredAssociations")
+                : hireEmployee(AssociationSource.class, "Gene-to-species association"));
+        source = (TreeBlockSource) (stored
+                ? hireNamedEmployee(TreeBlockSource.class, "#StoredTreeBlocks")
+                : hireEmployee(TreeBlockSource.class, "Source of replicate gene tree blocks"));
         if (associations == null || source == null) return false;
+        if (stored) return true;
         addMenuItem("Select replicate block...", makeCommand("chooseBlock", this));
         addMenuItem("Set unassigned coalescent branch length...", makeCommand("setDefaultLength", this));
         return true;
@@ -72,6 +79,7 @@ public final class CoalescentBlockLikelihood extends NumberForTree implements In
     @Override
     public Snapshot getSnapshot(MesquiteFile file) {
         var snapshot = new Snapshot();
+        snapshot.addLine("setAssociationSource ", associations);
         snapshot.addLine("setSource ", source);
         snapshot.addLine("setContained " + toExternal(currentBlock));
         snapshot.addLine("setDefaultLength " + defaultLength);
@@ -80,6 +88,17 @@ public final class CoalescentBlockLikelihood extends NumberForTree implements In
 
     @Override
     public Object doCommand(String name, String arguments, CommandChecker checker) {
+        if (checker.compare(getClass(), "Specifies the association source", "[module]",
+                name, "setAssociationSource")) {
+            var replacement = (AssociationSource) replaceEmployee(AssociationSource.class, arguments,
+                    "Gene-to-species association", associations);
+            if (replacement != null) {
+                associations = replacement;
+                unbind();
+                parametersChanged();
+            }
+            return associations;
+        }
         if (checker.compare(getClass(), "Specifies the gene tree block source", "[module]",
                 name, "setSource")) {
             var replaced = (TreeBlockSource) replaceEmployee(TreeBlockSource.class, arguments,
@@ -130,7 +149,8 @@ public final class CoalescentBlockLikelihood extends NumberForTree implements In
     @Override
     public void employeeParametersChanged(MesquiteModule employee, MesquiteModule changed,
             Notification notification) {
-        frozenBlock = null;
+        if (employee == associations) unbind();
+        else frozenBlock = null;
         super.employeeParametersChanged(employee, changed, notification);
     }
 
@@ -139,15 +159,34 @@ public final class CoalescentBlockLikelihood extends NumberForTree implements In
         if (employee == associations || employee == source) iQuit();
     }
 
+    private void unbind() {
+        association = null;
+        geneTaxa = null;
+        frozenBlock = null;
+    }
+
     @Override
     public void initialize(Tree tree) {
         if (tree == null) return;
-        var taxa = tree.getTaxa();
+        initializeTaxa(tree.getTaxa());
+    }
+
+    public void initializeTaxa(Taxa taxa) {
         if (speciesTaxa != taxa) {
-            frozenBlock = null;
+            unbind();
             speciesTaxa = taxa;
-            geneTaxa = null;
         }
+        if (association != null || taxa == null || associations == null || source == null) return;
+        var next = associations.getCurrentAssociation(taxa);
+        if (next == null && associations.getNumberOfAssociations(taxa) > 0) {
+            next = associations.getAssociation(taxa, 0);
+        }
+        if (next == null || (next.getTaxa(0) != taxa && next.getTaxa(1) != taxa)) return;
+        var genes = next.getTaxa(0) == taxa ? next.getTaxa(1) : next.getTaxa(0);
+        if (genes == null || genes == taxa) return;
+        association = next;
+        geneTaxa = genes;
+        source.initialize(geneTaxa);
     }
 
     @Override
@@ -157,7 +196,7 @@ public final class CoalescentBlockLikelihood extends NumberForTree implements In
 
     @Override
     public void setCurrent(long index) {
-        if (index < 0 || index > Integer.MAX_VALUE) {
+        if (index < 0 || index > Integer.MAX_VALUE || !MesquiteInteger.isCombinable((int) index)) {
             throw new IllegalArgumentException("invalid replicate index");
         }
         if (index != currentBlock) {
@@ -173,7 +212,7 @@ public final class CoalescentBlockLikelihood extends NumberForTree implements In
 
     @Override
     public long getMax() {
-        if (geneTaxa == null) return 0;
+        if (geneTaxa == null) return -1;
         int blocks = source.getNumberOfTreeBlocks(geneTaxa);
         return MesquiteInteger.isCombinable(blocks) ? blocks - 1L : Integer.MAX_VALUE;
     }
@@ -195,21 +234,18 @@ public final class CoalescentBlockLikelihood extends NumberForTree implements In
 
     private Block getBlock() {
         if (frozenBlock != null) return frozenBlock;
-        TaxaAssociation association = associations.getCurrentAssociation(speciesTaxa);
-        if (association == null) association = associations.getAssociation(speciesTaxa, 0);
-        if (association == null || (association.getTaxa(0) != speciesTaxa && association.getTaxa(1) != speciesTaxa)) {
+        if (association == null) {
             throw new IllegalArgumentException("no gene association for the candidate species taxa");
         }
-        var containedTaxa = association.getTaxa(0) == speciesTaxa
-                ? association.getTaxa(1) : association.getTaxa(0);
-        if (geneTaxa != containedTaxa) {
-            geneTaxa = containedTaxa;
-            source.initialize(geneTaxa);
+        if (currentBlock > getMax()) {
+            throw new IllegalArgumentException("replicate block index out of range");
         }
         var raw = source.getBlock(geneTaxa, currentBlock);
-        if (raw == null || raw.size() == 0) {
+        if (raw == null || raw.getTaxa() != geneTaxa || raw.size() == 0) {
             throw new IllegalArgumentException("replicate block is empty or unavailable");
         }
+        validateNames(speciesTaxa);
+        validateNames(geneTaxa);
         List<Vertex> genes = new ArrayList<>();
         Map<String, String> labels = new HashMap<>();
         for (int i = 0; i < raw.size(); i++) {
@@ -217,15 +253,33 @@ public final class CoalescentBlockLikelihood extends NumberForTree implements In
             if (gene == null || gene.getTaxa() != geneTaxa || !gene.getRooted() || gene.hasReticulations()) {
                 throw new IllegalArgumentException("gene trees must be rooted and share the associated taxa block");
             }
-            genes.add(readGene(gene, gene.getRoot(), association, labels));
+            genes.add(readGene(gene, gene.getRoot(), association, labels, new HashSet<>()));
         }
         frozenBlock = new Block(List.copyOf(genes), Map.copyOf(labels));
         return frozenBlock;
     }
 
-    private Vertex readGene(Tree tree, int node, TaxaAssociation association, Map<String, String> labels) {
+    /** Number of supplied loci in the currently loaded replicate. */
+    public int locusCount() {
+        return getBlock().genes().size();
+    }
+
+    private static void validateNames(Taxa taxa) {
+        var names = new HashSet<String>();
+        for (int i = 0; i < taxa.getNumTaxa(); i++) {
+            String label = taxa.getTaxon(i).getName();
+            if (label == null || label.isBlank() || !names.add(label)) {
+                throw new IllegalArgumentException("empty or duplicate taxon label");
+            }
+        }
+    }
+
+    private Vertex readGene(Tree tree, int node, TaxaAssociation association, Map<String, String> labels,
+            Set<String> seen) {
         if (tree.nodeIsTerminal(node)) {
             var allele = tree.getTaxa().getTaxon(tree.taxonNumberOfNode(node));
+            if (allele == null) throw new IllegalArgumentException("gene tip lacks an allele");
+            if (!seen.add(allele.getName())) throw new IllegalArgumentException("duplicate gene label");
             var mapped = association.getAssociates(allele);
             if (mapped == null || mapped.length != 1 || mapped[0].getTaxa() != speciesTaxa) {
                 throw new IllegalArgumentException("each observed gene lineage requires exactly one species association");
@@ -239,14 +293,19 @@ public final class CoalescentBlockLikelihood extends NumberForTree implements In
         if (tree.numberOfDaughtersOfNode(node) != 2) {
             throw new IllegalArgumentException("gene tree must be binary");
         }
-        return Vertex.join(0, readGene(tree, tree.firstDaughterOfNode(node), association, labels),
-                readGene(tree, tree.lastDaughterOfNode(node), association, labels));
+        return Vertex.join(0, readGene(tree, tree.firstDaughterOfNode(node), association, labels, seen),
+                readGene(tree, tree.lastDaughterOfNode(node), association, labels, seen));
     }
 
     static Vertex readSpecies(Tree tree, int node, double fallback, Set<String> labels) {
         double length = node == tree.getRoot() ? 0 : tree.getBranchLength(node, fallback);
+        if (!MesquiteDouble.isCombinable(length)) {
+            throw new IllegalArgumentException("invalid coalescent branch length");
+        }
         if (tree.nodeIsTerminal(node)) {
-            String label = tree.getTaxa().getTaxon(tree.taxonNumberOfNode(node)).getName();
+            var tip = tree.getTaxa().getTaxon(tree.taxonNumberOfNode(node));
+            if (tip == null) throw new IllegalArgumentException("species tree contains an unnamed tip");
+            String label = tip.getName();
             if (!labels.add(label)) throw new IllegalArgumentException("duplicate species label " + label);
             return Vertex.tip(label, length);
         }
@@ -286,6 +345,9 @@ public final class CoalescentBlockLikelihood extends NumberForTree implements In
                 if (projection != null) {
                     score += MscTopology.logProbability(candidate, projection, block.association());
                 }
+            }
+            if (!Double.isFinite(score) || !MesquiteDouble.isCombinable(score)) {
+                throw new IllegalArgumentException("log likelihood exceeds the numerical range");
             }
             result.setValue(score);
             if (resultString != null) resultString.setValue("MSC log likelihood for block " + toExternal(currentBlock)

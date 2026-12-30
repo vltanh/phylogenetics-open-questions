@@ -74,6 +74,18 @@ class Status(unittest.TestCase):
         self.assertTrue(independent(d, check(d, rid, "r", "minor_discrepancy")))
         self.assertEqual(Derived(d).check[rid], "independently_checked")
 
+    def test_self_review_is_checked_without_independence(self):
+        d = catalogue()
+        rid = link(d, "d", "resolution")
+        review = check(d, rid, "r", "passed")
+        review["self_review"] = True
+        self.assertFalse(problems(d, PAPERS))
+        self.assertFalse(independent(d, review))
+        self.assertEqual(Derived(d).check[rid], "checked")
+        participant = check(d, rid, "ai", "passed")
+        participant["self_review"] = False
+        self.assertFalse(independent(d, participant))
+
     def test_display_text_leaves_checks_current(self):
         d = catalogue()
         rid = link(d, "d", "resolution")

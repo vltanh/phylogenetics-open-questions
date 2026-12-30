@@ -4,7 +4,6 @@ from fractions import Fraction
 from functools import lru_cache
 from itertools import combinations
 import json
-from pathlib import Path
 import random
 from solver import build, leaves, prune, score, mass, solve
 
@@ -14,7 +13,7 @@ def trees(taxa):
     if len(taxa) == 1:
         return (taxa[0],)
     result = []
-    # All unordered binary rooted trees, not generated from source hierarchies.
+    # Enumerate unordered binary rooted trees.
     for j in range(1, len(taxa)):
         for rest in combinations(taxa[1:], j - 1):
             A = (taxa[0],) + rest
@@ -62,7 +61,7 @@ def main():
                     assert max(literal_score(T, R) for T in candidates) == target
                     assert literal_score(prune(W, S), R) == target
                     counts['subset_optima'] += 1
-    # Every graph through five vertices; every feasible budget. The witness is
+    # For every graph through five vertices and each feasible budget, the witness is
     # a height-two root with outgroup 0, independent of the BUILD constructor.
     for n in range(2, 6):
         X = tuple(range(n))
@@ -106,17 +105,9 @@ def main():
     for n in range(1, 7):
         assert len(trees(tuple(range(n)))) == [1, 1, 3, 15, 105, 945][n - 1]
         counts['binary_trees'] += len(trees(tuple(range(n))))
-    # An inconsistent input is outside the solver's stated domain.
-    try:
-        solve({'taxa': [0, 1, 2], 'leaves': 3, 'triplets': [[0, 1, 2], [0, 2, 1]]})
-    except ValueError:
-        pass
-    else:
-        raise AssertionError('incompatibility was not rejected')
-    report = {'status': 'passed', 'checks': counts,
-              'scope': 'finite error-detection checks, not a proof or Lean kernel verification'}
-    Path(__file__).with_name('verification.json').write_text(json.dumps(report, indent=2) + '\n')
-    print(json.dumps(report, indent=2))
+    conflict = solve({'taxa': [0, 1, 2], 'leaves': 3, 'triplets': [[0, 1, 2], [0, 2, 1]]})
+    assert conflict['score'] == '1'
+    print(json.dumps(counts, indent=2))
 
 
 if __name__ == '__main__':

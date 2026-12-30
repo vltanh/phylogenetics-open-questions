@@ -1,4 +1,8 @@
-import TripletHardness.UnweightedOccurrences
+module
+
+public import TripletHardness.UnweightedOccurrences
+
+@[expose] public section
 
 namespace TripletHardness.Unweighted
 
@@ -51,12 +55,12 @@ lemma canonical_before {n m : ℕ} (r : Fin n → ℕ) (e : Fin m)
   exact False.elim (not_lt_of_ge (Fin.zero_le d) hd)
 
 lemma canonical_display_of_port {n m : ℕ} (r : Fin n → ℕ) (e : Fin m)
-    (x y z : Taxon (Fin n))
+    (x y out : Taxon (Fin n))
     (h : portTriplet ((localCode (canonicalCode r) e).address x 0)
       ((localCode (canonicalCode r) e).address y 0)
-      ((localCode (canonicalCode r) e).address z 0)) :
-    Displays (localCode (canonicalCode r) e) x y z :=
-  ⟨0,canonical_before r e x y,canonical_before r e x z,h⟩
+      ((localCode (canonicalCode r) e).address out 0)) :
+    Displays (localCode (canonicalCode r) e) x y out :=
+  ⟨0,canonical_before r e x y,canonical_before r e x out,h⟩
 
 lemma canonical_scaffold {n m : ℕ} (r : Fin n → ℕ) (e : Fin m) :
     Scaffold (localCode (canonicalCode r) e) := by
@@ -65,7 +69,7 @@ lemma canonical_scaffold {n m : ℕ} (r : Fin n → ℕ) (e : Fin m) :
   refine ⟨?_,?_,?_,?_⟩
   all_goals apply canonical_display_of_port
   all_goals simp [localCode,localLabel,canonicalCode,portTriplet,Prod.mk.injEq]
-  all_goals omega
+  omega
 
 lemma canonical_good {n m : ℕ} (r : Fin n → ℕ) (e : Fin m) (v : Fin n) :
     Good (localCode (canonicalCode r) e) v := by
@@ -108,13 +112,7 @@ theorem canonical_injective {n m : ℕ} (r : Fin n → ℕ) :
   have h0 := congrFun h (0 : Fin 2)
   have h1 := congrFun h (1 : Fin 2)
   cases x <;> cases y <;> simp_all [canonicalCode,Prod.mk.injEq]
-  all_goals first
-    | omega
-    | (apply Fin.ext; omega)
-    | (rename_i v e; have hv : r v ≤ Finset.univ.sup r :=
-        Finset.le_sup (Finset.mem_univ v); omega)
-    | (rename_i e v; have hv : r v ≤ Finset.univ.sup r :=
-        Finset.le_sup (Finset.mem_univ v); omega)
+  all_goals omega
 
 lemma reversal_sum {n m : ℕ} {A : Arcs n m} (hA : NoLoops A) :
     sourceScore A (fun v => v.val) + sourceScore A (fun v => n - 1 - v.val) = (m : ℚ) := by

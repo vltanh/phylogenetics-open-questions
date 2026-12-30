@@ -1,5 +1,10 @@
-import FoldingGap.Fold
-import FoldingGap.Input
+module
+
+public import FoldingGap.Fold
+public import FoldingGap.Input
+
+@[expose] public section
+
 namespace FoldingGap
 
 /-- The upper factor applies to every terminal-reticulation output whenever

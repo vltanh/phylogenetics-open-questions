@@ -8,11 +8,19 @@ namespace BinetCounts
 
 /-- Expanding the flattened initial tree region recovers the actual network. -/
 @[simp] theorem expand_topTree (n : Net) : n.topTree.expand = n := by
-  induction n <;> simp_all [Net.topTree, BTree.expand]
+  cases n with
+  | leaf a => rfl
+  | fork l r => simp [Net.topTree, BTree.expand, expand_topTree l, expand_topTree r]
+  | gall h lt rt low => rfl
+termination_by sizeOf n
 
 /-- The flattening stops exactly at leaf or gall roots. -/
 theorem topTree_all_connected (n : Net) : n.topTree.All Net.ConnectedTop := by
-  induction n <;> simp_all [Net.topTree, BTree.All, Net.ConnectedTop]
+  cases n with
+  | leaf a => trivial
+  | fork l r => simp [Net.topTree, BTree.All, topTree_all_connected l, topTree_all_connected r]
+  | gall h lt rt low => trivial
+termination_by sizeOf n
 
 /-- The reverse substitution identity requires precisely connected root atoms. -/
 theorem topTree_expand_of_all {t : BTree Net} (ht : t.All Net.ConnectedTop) :
@@ -125,7 +133,7 @@ theorem frontier_labels_disjoint {t : BTree Net} (hn : t.expand.labels.Nodup)
     List.Disjoint x.labels y.labels := by
   rw [expand_labels] at hn
   have hp := (List.nodup_flatMap.mp hn).2
-  letI : Std.Symm (fun x y : Net => List.Disjoint x.labels y.labels) :=
+  let : Std.Symm (fun x y : Net => List.Disjoint x.labels y.labels) :=
     ⟨fun _ _ h => h.symm⟩
   exact hp.forall hx hy hne
 
@@ -138,18 +146,20 @@ theorem frontier_owner_unique {t : BTree Net} (hn : t.expand.labels.Nodup)
     (by simpa [Net.taxa] using hb)
 
 mutual
-  /-- Relation endpoints are actual leaves; this is derived from the root grammar. -/
+  /-- Relation endpoints are actual leaves. -/
   theorem rel_mem_labels (n : Net) {a b : ℕ} (h : n.rel a b) :
       a ∈ n.labels ∧ b ∈ n.labels := by
     cases n with
-    | leaf x => exact False.elim h
+    | leaf x => simp [Net.rel] at h
     | fork l r =>
+      rw [Net.rel] at h
       rcases h with h | h
       · obtain ⟨ha, hb⟩ := rel_mem_labels l h
         exact ⟨by simp [Net.labels, ha], by simp [Net.labels, hb]⟩
       · obtain ⟨ha, hb⟩ := rel_mem_labels r h
         exact ⟨by simp [Net.labels, ha], by simp [Net.labels, hb]⟩
     | gall head lt rt low =>
+      rw [Net.rel] at h
       rcases h with h | h | h | h | ⟨ha, hb⟩
       · obtain ⟨ha, hb⟩ := rel_mem_labels head h
         exact ⟨by simp [Net.labels, ha], by simp [Net.labels, hb]⟩
@@ -170,8 +180,9 @@ mutual
   theorem relList_mem_labels (ns : List Net) {a b : ℕ} (h : relList ns a b) :
       a ∈ labelsList ns ∧ b ∈ labelsList ns := by
     cases ns with
-    | nil => exact False.elim h
+    | nil => simp [relList] at h
     | cons n ns =>
+      rw [relList] at h
       rcases h with h | h
       · obtain ⟨ha, hb⟩ := rel_mem_labels n h
         exact ⟨by simp [labelsList, ha], by simp [labelsList, hb]⟩
@@ -237,7 +248,7 @@ termination_by sizeOf n
 theorem gall_taxa (h : Net) (lt rt : List Net) (low : Net) :
     (Net.gall h lt rt low).taxa = (Side.mk h lt rt).taxa ∪ low.taxa := by
   ext a
-  simp [Net.taxa, Side.taxa, Net.labels, List.mem_append, or_assoc]
+  simp [Net.taxa, Side.taxa, Net.labels]
 
 /-- Every leaf or gall root is connected in the undirected reticulate-binet graph.
 In a gall, the high--bottom complete bipartite relation gives paths of length at most two. -/
@@ -256,19 +267,23 @@ theorem connected_top_path (n : Net) (hn : n.ConnectedTop) {a b : ℕ}
     have cross : ∀ u ∈ (Side.mk h lt rt).taxa, ∀ v ∈ low.taxa,
         (Net.gall h lt rt low).rel u v := by
       intro u hu v hv
+      rw [Net.rel]
       exact Or.inr (Or.inr (Or.inr (Or.inr ⟨hu, hv⟩)))
     obtain ⟨z, hz⟩ := labels_nonempty low
     have hzlow : z ∈ low.taxa := by simpa [Net.taxa] using hz
     obtain ⟨w, hw⟩ := labels_nonempty h
     have hwhigh : w ∈ (Side.mk h lt rt).taxa := by simp [Side.taxa, hw]
     rw [gall_taxa, Finset.mem_union] at ha hb
+    let adj (u v : ℕ) := (Net.gall h lt rt low).rel u v ∨ (Net.gall h lt rt low).rel v u
+    have forward u hu v hv : Relation.ReflTransGen adj u v :=
+      Relation.ReflTransGen.single (Or.inl (cross u hu v hv))
+    have reverse u hu v hv : Relation.ReflTransGen adj v u :=
+      Relation.ReflTransGen.single (Or.inr (cross u hu v hv))
     rcases ha with ha | ha <;> rcases hb with hb | hb
-    · exact (Relation.ReflTransGen.single (Or.inl (cross a ha z hzlow))).trans
-        (Relation.ReflTransGen.single (Or.inr (cross b hb z hzlow)))
-    · exact Relation.ReflTransGen.single (Or.inl (cross a ha b hb))
-    · exact Relation.ReflTransGen.single (Or.inr (cross b hb a ha))
-    · exact (Relation.ReflTransGen.single (Or.inr (cross w hwhigh a ha))).trans
-        (Relation.ReflTransGen.single (Or.inl (cross w hwhigh b hb)))
+    · exact (forward a ha z hzlow).trans (reverse b hb z hzlow)
+    · exact forward a ha b hb
+    · exact reverse b hb a ha
+    · exact (reverse w hwhigh a ha).trans (forward w hwhigh b hb)
 
 /-- The connected components of an actual distinct-leaf expansion are exactly its
 connected frontier atoms, not just formal labels in a counting recurrence. -/
@@ -283,7 +298,7 @@ theorem frontier_components_iff {t : BTree Net} (hn : t.expand.labels.Nodup)
   · rintro ⟨x, hx, hax, hbx⟩
     have hxtop := (all_iff_frontier Net.ConnectedTop t).mp ht x hx
     have hp := connected_top_path x hxtop hax hbx
-    apply Relation.ReflTransGen.mono (fun u v h => ?_) hp
+    refine Relation.ReflTransGen.mono (fun u v h => ?_) a b hp
     rcases h with huv | hvu
     · exact Or.inl ((expand_rel_iff t u v).mpr ⟨x, hx, huv⟩)
     · exact Or.inr ((expand_rel_iff t v u).mpr ⟨x, hx, hvu⟩)
@@ -359,6 +374,7 @@ theorem fork_no_serial_cut (l r : Net) (hn : (Net.fork l r).labels.Nodup)
     hd hlN hrN hL hR
   · simpa [Net.taxa, Net.labels, List.toFinset_append] using hcover
   · intro u v huv
+    rw [Net.rel] at huv
     rcases huv with huv | huv
     · exact Or.inl (rel_mem_taxa l huv)
     · exact Or.inr (rel_mem_taxa r huv)
@@ -372,11 +388,11 @@ theorem series_atom_no_serial_cut (n : Net) (hatom : n.SeriesAtom) (hn : n.label
     intro h
     obtain ⟨u, hu⟩ := hL
     obtain ⟨v, hv⟩ := hR
-    exact h u hu v hv
+    simpa [Net.rel] using h u hu v hv
   | fork l r => exact fork_no_serial_cut l r hn L R hL hR hcover
   | gall h lt rt low => exact False.elim hatom
 
-/-- The root-side analogue. Nonempty side lists give a genuine parallel separation;
+/-- The root-side analogue. Nonempty side lists give a genuine parallel separation.
 a singleton side is atomic exactly when its head network is series-atomic. -/
 theorem side_atom_no_serial_cut (s : Side) (hatom : s.SeriesAtom)
     (hn : (s.head.labels ++ labelsList s.leftTail ++ labelsList s.right).Nodup)
@@ -397,12 +413,12 @@ theorem side_atom_no_serial_cut (s : Side) (hatom : s.SeriesAtom)
         | nil => exact False.elim (hrt hs)
         | cons n ns =>
           obtain ⟨a, ha⟩ := labels_nonempty n
-          exact ⟨a, by simp [hs, labelsList, ha]⟩
+          exact ⟨a, by simp [labelsList, ha]⟩
       have hhead : s.head.taxa.Nonempty := by
         obtain ⟨a, ha⟩ := labels_nonempty s.head
         exact ⟨a, by simpa [Net.taxa] using ha⟩
       have hd : Disjoint s.head.taxa (labelsList s.leftTail ++ labelsList s.right).toFinset := by
-        have hdL := List.Nodup.disjoint hn
+        have hdL := List.Nodup.disjoint (show (s.head.labels ++ (labelsList s.leftTail ++ labelsList s.right)).Nodup by simpa only [List.append_assoc] using hn)
         apply Finset.disjoint_left.mpr
         intro a ha hb
         exact List.disjoint_left.mp hdL (by simpa [Net.taxa] using ha)
@@ -424,12 +440,12 @@ theorem side_atom_no_serial_cut (s : Side) (hatom : s.SeriesAtom)
       | nil => exact False.elim (hlt hs)
       | cons n ns =>
         obtain ⟨a, ha⟩ := labels_nonempty n
-        exact ⟨a, by simp [hs, labelsList, ha]⟩
+        exact ⟨a, by simp [labelsList, ha]⟩
     have hhead : s.head.taxa.Nonempty := by
       obtain ⟨a, ha⟩ := labels_nonempty s.head
       exact ⟨a, by simpa [Net.taxa] using ha⟩
     have hd : Disjoint s.head.taxa (labelsList s.leftTail ++ labelsList s.right).toFinset := by
-      have hdL := List.Nodup.disjoint hn
+      have hdL := List.Nodup.disjoint (show (s.head.labels ++ (labelsList s.leftTail ++ labelsList s.right)).Nodup by simpa only [List.append_assoc] using hn)
       apply Finset.disjoint_left.mpr
       intro a ha hb
       exact List.disjoint_left.mp hdL (by simpa [Net.taxa] using ha)

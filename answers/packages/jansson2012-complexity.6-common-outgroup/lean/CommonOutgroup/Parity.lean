@@ -1,20 +1,24 @@
-import CommonOutgroup.Base
+module
 
+public import CommonOutgroup.Base
+
+@[expose] public section
 namespace CommonOutgroup
 
 variable {V : Type*} [Fintype V] [LinearOrder V]
 
-private theorem option_lt_or_gt {x y : Option V} (hne : x ≠ y) : x < y ∨ y < x := by
+omit [Fintype V] in
+theorem option_lt_or_gt {x y : Option V} (hne : x ≠ y) : x < y ∨ y < x := by
   cases x <;> cases y
   · exact False.elim (hne rfl)
   · exact Or.inl Option.none_lt_some
   · exact Or.inr Option.none_lt_some
   · simpa using lt_or_gt_of_ne (fun he => hne (congrArg some he))
 
-private theorem option_lt_asymm {x y : Option V} (h : x < y) : ¬ y < x := by
+omit [Fintype V] in
+theorem option_lt_asymm {x y : Option V} (h : x < y) : ¬ y < x := by
   cases x <;> cases y <;> simp_all [Option.some_lt_some, lt_asymm]
 
-/-- A reusable finite double-counting lemma. -/
 theorem card_eq_twice_half {A : Type*} [Fintype A] (P : A → Prop)
     [DecidablePred P] (e : {a : A // P a} ≃ {a : A // ¬ P a}) :
     Fintype.card A = 2 * Fintype.card {a : A // P a} := by

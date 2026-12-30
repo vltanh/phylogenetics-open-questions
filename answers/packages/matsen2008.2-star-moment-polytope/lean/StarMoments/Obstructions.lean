@@ -1,4 +1,10 @@
-import StarMoments.Polygon
+module
+
+public import StarMoments.Polygon
+
+@[expose] public section
+
+noncomputable section
 
 namespace StarMoments
 
@@ -32,8 +38,7 @@ lemma hidden_denominator_pos {n : ℕ} (hn : 6 ≤ n) :
 theorem hidden_parameter_positive {n : ℕ} (hn : 6 ≤ n) : 0 < hiddenParameter n := by
   exact div_pos (by norm_num) (hidden_denominator_pos hn)
 
-/-- Every explicit Walsh-density numerator in the family is strictly positive,
-even without using the parity or integrality of a spin sum. -/
+/-- The density numerator is positive for all real spin sums. -/
 theorem hidden_density_positive {n : ℕ} (hn : 6 ≤ n) (s : ℝ) :
     0 < densityNumerator n (hiddenParameter n) s := by
   have h : (6 : ℝ) ≤ n := by exact_mod_cast hn
@@ -65,8 +70,7 @@ theorem hidden_full_infeasible {n : ℕ} (hn : 6 ≤ n) :
   unfold pairCount at hcross
   nlinarith
 
-/-- Every proper marginal with at least four leaves passes the exact projected test.
-The full-star module handles triples by active triples and smaller orders separately. -/
+/-- Every proper marginal with at least four leaves passes the exact projected test. -/
 theorem hidden_proper_feasible {n k : ℕ} (hn : 6 ≤ n) (hk : 4 ≤ k) (hkn : k < n) :
     FlatFeasible k (hiddenParameter n) := by
   rw [flat_iff hk]
@@ -104,7 +108,7 @@ theorem quintet_rejects_witness : ¬ NormalizedProjection 5 (2 / 5 : ℝ) 0 := b
   rw [normalized_five]
   norm_num
 
-/-- A violation remains a rigorous nonmembership certificate under certified errors. -/
+/-- `prop:robust` The separating inequality allows deterministic error bounds. -/
 theorem robust_nonmembership {n : ℕ} (hn : 4 ≤ n)
     (X Y X' Y' eX eY : ℝ)
     (hX : |X' - X| ≤ eX) (hY : |Y' - Y| ≤ eY)
@@ -118,14 +122,14 @@ theorem robust_nonmembership {n : ℕ} (hn : 4 ≤ n)
   linarith
 
 set_option maxRecDepth 4096 in
-/-- A strictly positive, normalized distribution on the actual 32 site patterns. -/
+/-- `prop:five` The rational quintet law is strictly positive and normalized. -/
 theorem five_mass_probability :
     (∀ z : Fin 5 → Bool, 0 < fiveMass z) ∧
       (∑ z : Fin 5 → Bool, fiveMass z) = 1 := by
   decide +kernel
 
 set_option maxRecDepth 4096 in
-/-- Exact finite Fourier check. This statement has no sampled or floating arithmetic. -/
+/-- `prop:five` Its Walsh coordinates are the stated rationals. -/
 theorem five_moments_exact :
     ∀ A : Finset (Fin 5), fiveMoment A =
       if A = ∅ then 1 else if A.card = 2 then 2 / 5 else 0 := by

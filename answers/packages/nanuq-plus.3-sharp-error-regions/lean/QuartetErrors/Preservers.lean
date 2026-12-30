@@ -1,4 +1,8 @@
-import QuartetErrors.FourCycle
+module
+
+public import QuartetErrors.FourCycle
+
+@[expose] public section
 
 namespace QuartetErrors
 
@@ -284,7 +288,9 @@ lemma tree_on_line {p : Vec} {k : Fin 3} (hp : TreePoint p) (hk : OnLine k p) :
   have h0 := hm 0
   have h1 := hm 1
   have h2 := hm 2
-  fin_cases a <;> fin_cases k <;> fin_cases j <;>
+  rcases fin_three a with rfl | rfl | rfl <;>
+    rcases fin_three k with rfl | rfl | rfl <;>
+    rcases fin_three j with rfl | rfl | rfl <;>
     simp [OnLine] at he hk <;> linarith
 
 lemma apply_line {M : Channel} {p : Vec} {k : Fin 3}
@@ -331,7 +337,9 @@ lemma scaled_ray {a : ℝ} (ha : 0 ≤ a) (s : Fin 6) {p : Vec} {k : Fin 3}
   have h0 := mul_le_mul_of_nonneg_left (hk.2 0) ha
   have h1 := mul_le_mul_of_nonneg_left (hk.2 1) ha
   have h2 := mul_le_mul_of_nonneg_left (hk.2 2) ha
-  fin_cases s <;> fin_cases k <;> fin_cases j <;>
+  fin_cases s <;>
+    rcases fin_three k with rfl | rfl | rfl <;>
+    rcases fin_three j with rfl | rfl | rfl <;>
     simp [applyChannel, scaledPerm, rayPoint, permIndex] <;> nlinarith
 
 lemma scaled_cut_preserving {a : ℝ} {s : Fin 6} (hM : Stochastic (scaledPerm a s)) :
@@ -436,7 +444,7 @@ lemma cutCollapse_diagonal {M : Channel} (hM : Stochastic M) (h : CutCollapse M)
 lemma treeCollapse_diagonal {M : Channel} (hM : Stochastic M) (h : TreeCollapse M) :
     ∃ i, M i i ≤ 1 / 3 := by
   rcases h with ⟨k, hk⟩
-  fin_cases k
+  rcases fin_three k with rfl | rfl | rfl
   · have he := (hk 1).1
     have hm := (hk 1).2 1
     have hs := (hM 1).2
@@ -465,7 +473,7 @@ lemma scaled_moved_diagonal (a : ℝ) (s : Fin 6) (hs : s ≠ 0) :
 
 /-- Paper Corollary 11a: below the sharp 2/3 error cutoff, only symmetric channels preserve T. -/
 theorem tree_preserver_small_error_iff {M : Channel} {e : ℝ}
-    (hM : Stochastic M) (he : 0 ≤ e) (he2 : e < 2 / 3) (hb : ErrorBound e M) :
+    (hM : Stochastic M) (_he : 0 ≤ e) (he2 : e < 2 / 3) (hb : ErrorBound e M) :
     TreePreserving M ↔ ∃ a, 1 - 3 * e / 2 ≤ a ∧ a ≤ 1 ∧ M = scaledPerm a 0 := by
   constructor
   · intro h
@@ -491,7 +499,7 @@ theorem tree_preserver_small_error_iff {M : Channel} {e : ℝ}
 
 /-- Paper Corollary 11b: below the sharp 1/2 cutoff, only symmetric channels preserve C. -/
 theorem cut_preserver_small_error_iff {M : Channel} {e : ℝ}
-    (hM : Stochastic M) (he : 0 ≤ e) (he2 : e < 1 / 2) (hb : ErrorBound e M) :
+    (hM : Stochastic M) (_he : 0 ≤ e) (he2 : e < 1 / 2) (hb : ErrorBound e M) :
     CutPreserving M ↔ ∃ a, 1 - 3 * e / 2 ≤ a ∧ a ≤ 1 ∧ M = scaledPerm a 0 := by
   constructor
   · intro h

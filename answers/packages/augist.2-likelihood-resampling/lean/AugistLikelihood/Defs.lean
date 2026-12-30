@@ -1,12 +1,23 @@
-import Mathlib
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Data.Finset.Powerset
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.GCongr
 
 set_option autoImplicit false
 
+@[expose] public section
+
+noncomputable section
 open scoped BigOperators
 
 namespace AugistLikelihood
-
-noncomputable section
 
 def multiply {C : Type*} (a b : C → ℝ) : C → ℝ :=
   fun c => a c * b c
@@ -58,7 +69,5 @@ def alignedLaw (sample : Fin 3 → Bool) : ℚ :=
 
 def dispersedLaw (sample : Fin 3 → Bool) : ℚ :=
   if countA sample = 2 then 1/5 else if countA sample = 0 then 2/5 else 0
-
-end
 
 end AugistLikelihood

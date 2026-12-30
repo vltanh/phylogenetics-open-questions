@@ -1,18 +1,21 @@
-import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
-import Mathlib.MeasureTheory.Function.LocallyIntegrable
-import Mathlib.Probability.Distributions.Bernoulli
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Data.Nat.Choose.Sum
-import Mathlib.Data.Fintype.Sum
-import Mathlib.Tactic.DeriveFintype
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.FunProp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
+module
 
-/-! The shared, theorem-free model interface used by Challenge and Solution. -/
+public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+public import Mathlib.MeasureTheory.Function.LocallyIntegrable
+public import Mathlib.Probability.Distributions.Bernoulli
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Data.Nat.Choose.Sum
+public import Mathlib.Data.Fintype.Sum
+public import Mathlib.Tactic.DeriveFintype
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.FunProp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
+
+@[expose] public section
+/-! Inheritance laws and the routing model at one pulse. -/
 
 noncomputable section
 
@@ -21,8 +24,7 @@ open scoped BigOperators
 
 namespace InheritanceMoments
 
-/-- An arbitrary probability distribution of locus-specific inheritance probabilities.
-No finite-support, density or parametric-family assumption is imposed. -/
+/-- An arbitrary probability distribution of locus-specific inheritance probabilities. -/
 abbrev Law := ProbabilityMeasure unitInterval
 
 def moment (μ : Law) (k : ℕ) : ℝ :=
@@ -110,7 +112,7 @@ def supportWeight (μ : Law) : ℝ := by
   classical
   exact if moment μ 1 = 0 then 0 else moment μ 1 ^ 2 / moment μ 2
 
-/-- A genuine two-point probability measure, with mass w at x and 1-w at zero. -/
+/-- A probability measure, with mass w at x and 1-w at zero. -/
 def twoPointLaw (x w : unitInterval) : Law :=
   ⟨bernoulliMeasure x 0 w, inferInstance⟩
 

@@ -1,5 +1,9 @@
-import RobustOrientations.Subdivision
-import Mathlib.Data.Fintype.Sum
+module
+
+public import RobustOrientations.Subdivision
+public import Mathlib.Data.Fintype.Sum
+
+@[expose] public section
 
 namespace RobustOrientations
 

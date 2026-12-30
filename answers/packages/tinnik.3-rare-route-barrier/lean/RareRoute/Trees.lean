@@ -1,4 +1,8 @@
-import RareRoute.Model
+module
+
+public import RareRoute.Model
+
+@[expose] public section
 
 /-! Explicit metric displayed-tree contraction for the rare-route ladder.
 Lengths are positive integer multiples of a common coalescent length.

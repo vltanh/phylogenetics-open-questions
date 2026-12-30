@@ -1,5 +1,8 @@
-import SharedClusters.Quotients
+module
 
+public import SharedClusters.Quotients
+
+@[expose] public section
 namespace SharedClusters
 
 open Finset
@@ -19,8 +22,6 @@ theorem quotient_tree_exists (T : PhyloTree X) (hP : BlockPartition H P) :
     ∃ V : PhyloTree (CurrentLeaf P), V.clades = quotientClades T P :=
   ⟨quotientTree T hP, rfl⟩
 
-/-- This version mentions only the independent, theorem-free quotient-clade
-formula and ordinary well-formed input trees. -/
 theorem literal_quotient_shared_iff (T U : PhyloTree X)
     (hP : BlockPartition (T.clades ∪ U.clades) P)
     (V W : PhyloTree (CurrentLeaf P))
@@ -38,8 +39,7 @@ theorem minimum_card_move_minimal {P Q : PartitionState H} (h : MinimumCardMove 
   rcases h with ⟨A, hA, hmin, heq⟩
   exact ⟨A, minimum_cardinality_is_minimal hA hmin, heq⟩
 
-/-- Nonnegative weighted optima also give minimal moves when equal-cost ties
-are resolved by current-leaf cardinality. Arbitrary zero-cost ties do not. -/
+omit [Fintype X] in
 theorem weighted_cardinality_tie_is_minimal {P A : Finset (Finset X)}
     (w : Finset X → ℕ) (hA : Legal H P A)
     (hweight : ∀ B, Legal H P B → weight w A ≤ weight w B)
@@ -83,16 +83,11 @@ theorem minimum_card_run_exists (P : PartitionState H) :
   terminal_run_exists (MinimumCardMove H) partitionRank
     (fun h => minimal_move_decreases (minimum_card_move_minimal h)) P
 
-/-- The minimum-cardinality strategy is globally longest among all complete
-legal contraction sequences, with current blocks counted as single leaves. -/
 theorem minimum_card_run_is_longest (P : PartitionState H) {n m : ℕ}
     (hn : TerminalRun (LegalMove H) P n)
     (hm : TerminalRun (MinimumCardMove H) P m) : n ≤ m :=
   minimal_run_is_longest P hn (minimum_card_run_minimal P hm)
 
-/-- The polynomial candidate search on the actual collapsed trees supplies a
-minimum-cardinality block move. The exhaustive finite set used in the abstract
-existence lemma is not needed by the implemented algorithm. -/
 theorem quotient_minimum_supplies_move (T U : PhyloTree X)
     (hP : BlockPartition (T.clades ∪ U.clades) P)
     {A : Finset (CurrentLeaf P)}

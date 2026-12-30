@@ -1,6 +1,10 @@
-import RareRoute.Routing
-import RareRoute.Testing
-import RareRoute.Distances
+module
+
+public import RareRoute.Routing
+public import RareRoute.Testing
+public import RareRoute.Distances
+
+@[expose] public section
 
 namespace RareRoute.Quartet
 open Finset
@@ -15,11 +19,11 @@ theorem metricCF_route (second : Bool) (k : ℕ) (source : Fin (k+2)) (j : Fin 3
       have h10 : ¬k+10 < k+8 := by omega
       have h8 : k+8 < k+10 := by omega
       have hd : (k+10-(k+8))/2=1 := by omega
-      simp [h10,h8,hd]
+      simp [h10,h8]
     · simp only [metricCF, Fin.val_zero, MTree.fourSums_rareB, routeCF, ↓reduceIte]
       have h10 : ¬k+10 < k+8 := by omega
       have hd : (k+10-(k+8))/2=1 := by omega
-      simp [h10,hd]
+      simp [h10]
   · by_cases h1 : source = 1
     · subst source
       simp only [metricCF, Fin.val_one, MTree.fourSums_C, routeCF, ↓reduceIte]
@@ -34,7 +38,7 @@ theorem metricCF_route (second : Bool) (k : ℕ) (source : Fin (k+2)) (j : Fin 3
       simp only [metricCF, MTree.fourSums_side second k source.val hs hu, routeCF,h0,h1,↓reduceIte]
       have h9 : k+9 < k+11 := by omega
       have hd : (k+11-(k+9))/2=1 := by omega
-      simp [h9,hd]
+      simp [h9]
 
 theorem routedCF_from_metric_tree (second : Bool) (k : ℕ) (j : Fin 3) :
     (∑ i : Fin (k+2), sourceMass (k+1) i *
@@ -58,11 +62,11 @@ theorem routed_formula (second : Bool) (k : ℕ) (j : Fin 3) :
       (if i = 1 then epsilon (k+1)*(b-a) else 0) := by
     by_cases h0 : i = 0
     · subst i
-      simp [routeCF,sourceMass_zero,a,b,c]
+      simp [routeCF,sourceMass_zero,a,c]
       ring
     · by_cases h1 : i = 1
       · subst i
-        simp [routeCF,source_one,a,b,c]
+        simp [routeCF,source_one,a,b]
         ring
       · simp [routeCF,h0,h1,a]
   unfold routedCF
@@ -128,7 +132,7 @@ theorem likelihood_exact {Ω : Type*} [Fintype Ω] (P Q : Ω → ℝ) :
   apply sum_congr rfl
   intro i _
   by_cases h : Q i ≤ P i
-  · simp [likelihoodTest,h,min_eq_right h]
+  · simp [likelihoodTest,h]
   · simp [likelihoodTest,h,min_eq_left (le_of_not_ge h)]
 
 theorem overlap_le_affinity {Ω : Type*} [Fintype Ω] (P Q : Ω → ℝ)
@@ -185,7 +189,7 @@ theorem product_affinity {Ω : Type*} [Fintype Ω] (P Q : Ω → ℝ) (m : ℕ)
   unfold productMass
   rw [Real.sqrt_prod _ (fun i _ => hp _),Real.sqrt_prod _ (fun i _ => hq _),prod_mul_distrib]
 
-theorem rho_eq {e : ℝ} (he : 0 ≤ e) (heh : e ≤ 1/2) :
+theorem rho_eq {e : ℝ} (_he : 0 ≤ e) (heh : e ≤ 1/2) :
     affinity (p e) (q e) = rho e := by
   have hc : 0 ≤ common e := by unfold common; linarith
   simp [affinity,p,q,rho,Fin.sum_univ_three]
@@ -294,7 +298,7 @@ theorem sample_upper_exp {e : ℝ} (he : 0 ≤ e) (heh : e ≤ 1/2) (m : ℕ) :
     have hx := Real.add_one_le_exp (-e^2/6)
     linarith
   have hp := pow_le_pow_left₀ hb heq m
-  rw [←Real.exp_nat_mul] at hp
+  rw [←Real.exp_natCast_mul] at hp
   have hexp : Real.exp ((m:ℝ)*(-e^2/6)) = Real.exp (-(m:ℝ)*e^2/6) := by
     congr 1
     ring

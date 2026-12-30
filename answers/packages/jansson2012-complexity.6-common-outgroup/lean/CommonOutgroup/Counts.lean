@@ -1,5 +1,8 @@
-import CommonOutgroup.Build
+module
 
+public import CommonOutgroup.Build
+
+@[expose] public section
 namespace CommonOutgroup
 
 variable {s : ℕ}
@@ -108,8 +111,6 @@ theorem dense_extra_ratio (hs : 2 ≤ s) :
 theorem total_ratio_identity (hs : 2 ≤ s) :
     (denseTotal s : ℚ) / optimumTotal s =
       ((2 * s + 1 : ℕ) : ℚ) / 4 - 3 / (4 * ((2 * s - 1 : ℕ) : ℚ)) := by
-  have hs1 : s - 1 + 1 = s := by omega
-  have hs2 : 2 * s - 1 + 1 = 2 * s := by omega
   have hspos : (0 : ℚ) < s := by exact_mod_cast (show 0 < s by omega)
   have htpos : (0 : ℚ) < (2 * s - 1 : ℕ) := by exact_mod_cast (show 0 < 2 * s - 1 by omega)
   have hc1 : ((s - 1 : ℕ) : ℚ) = s - 1 := Nat.cast_sub (by omega : 1 ≤ s)
@@ -123,10 +124,11 @@ theorem total_ratio_identity (hs : 2 ≤ s) :
     intro h
     apply hz
     linarith
-  field_simp [ne_of_gt hspos, hz, hz'] <;> try ring
-  all_goals field_simp [hz'] <;> ring
+  field_simp [ne_of_gt hspos, hz, hz']
+  ring_nf
+  field_simp [hz']
+  ring
 
-/-- Integer factors already witness the absence of any uniform constant factor. -/
 theorem dense_extra_unbounded (k : ℕ) :
     ∃ s : ℕ, 2 ≤ s ∧
       0 < extraScore (denseGraph s) (canonical (V := TwoBlocks s)) ∧

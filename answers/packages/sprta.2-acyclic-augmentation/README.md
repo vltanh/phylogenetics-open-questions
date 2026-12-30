@@ -1,116 +1,37 @@
-# Fixed and free attachment points for SPRTA network summaries
+# Tree-based network summaries of SPRTA placements
 
-**Status: Partial — question `sprta.2`.** The result concerns the simultaneous
-compatibility of supplied alternative placement arcs. It does not settle joint
-phylogenetic likelihoods or calibrated posterior uncertainty.
+[Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Research context](docs/RESEARCH.md) · [Proof map](docs/FORMALIZATION.md) · [Local checks](SUBMISSION.md)
 
-## Results
+**Claimed** for [sprta.2](../../../questions/sprta.2.json). A rooted binary maximum-likelihood tree with $n$ taxa and $m$ retained SPRTA alternatives has a tree-based summary with $n-1+m$ reticulations. It displays the backbone and each proposed single SPR, including moves of internal clades. The proof gives simultaneous switchings for disjoint moved clades with destinations outside their union. A family of independent triple choices has at least $2^k$ distinct displayed trees on $3k+1$ leaves.
 
-- **Exact compatibility criterion.** For a fixed subdivided backbone, build an
-  interaction digraph on proposals: `e → f` when the head of `e` reaches the tail
-  of `f` along the unchanged backbone, including a zero-length walk. A retained
-  set gives an acyclic union exactly when its interaction digraph is acyclic.
-- **Hardness with fixed attachment points.** Maximum-weight compatible retention
-  is NP-hard, even with unit weights, a binary backbone, distinct attachment
-  points, and individually legal terminal-subtree SPR proposals. The explicit
-  construction preserves every selected subset and its weight.
-- **A positive result when pendant attachment order is free.** Put outgoing
-  ports before incoming ports on each pendant stem. Every proposal can then be
-  retained in one binary tree-based network of linear size, displaying the
-  backbone and each proposed single move. Fixed-point hardness does not apply
-  to this more flexible representation problem.
-- **Exact solver for interacting uncertainty regions.** Strongly connected
-  components of the interaction graph can be solved separately. Runtime is
-  `O(N + m² + Σ_C |C|² 2^|C|)` arithmetic operations; the exponential part depends
-  on the largest interacting component rather than backbone size.
+## Build a network
 
-The maximum-acyclic-subgraph/feedback-set methods are classical. The contribution
-is their precise placement-network formulation, restricted binary reduction, and
-the fixed-versus-free attachment boundary. **Weights are supplied nonnegative
-scores; no realization by actual SPRTA likelihoods is assumed.**
-
-## Paper and proof
-
-[Paper source](docs/paper.tex) · [Paper PDF](docs/paper.pdf) ·
-[Literature and repository audit](docs/RESEARCH.md) ·
-[Lean definitions](lean/SprtaAugmentation/Defs.lean) ·
-[Lean proof draft](lean/SprtaAugmentation/Main.lean)
-
-The Lean draft proves the closed-walk interaction criterion, exact port-chain
-cycle correspondence, weight-preserving threshold reduction, and free-order
-acyclicity theorem. It has no proof placeholders or extra axioms in the
-implementation. **It has been source-reviewed, not compiled or kernel-checked
-in this task.**
-
-The binary scaffold attachment and suppression argument, displayed-tree
-interpretation, the cited NP-completeness premise, and runtime proof are supplied
-in the manuscript. They are not claimed to be separately formalized Lean tree or
-complexity libraries. Every numbered manuscript statement is paired with its
-exact Lean graph statement; this boundary is explicit in the paper and metadata.
-
-| Paper | Lean declaration |
-| --- | --- |
-| Theorem 1: compatibility | `interaction_criterion` |
-| Theorem 2: fixed port reduction | `port_reduction` |
-| Corollary 3: exact threshold reduction | `weighted_threshold_reduction` |
-| Theorem 4: free pendant order | `free_pendant_ports_acyclic` |
-
-## Reproduce
+The [builder](algorithm/summary.py) reads a rooted binary [Newick tree](algorithm/example.nwk) with distinct names at every vertex, including the root, and a [MAPLE-format TSV](algorithm/example.tsv). From this directory run
 
 ```sh
-python3 checks/verify.py
-python3 algorithm/retain.py algorithm/example.json
-python3 lean/scripts/check_sources.py
+python3 -B algorithm/summary.py algorithm/example.nwk algorithm/example.tsv --threshold 0.1 --lower-only
+python3 -B algorithm/summary.py algorithm/example.nwk algorithm/example.tsv --threshold 0.1 --lower-only --display 1
+python3 -B algorithm/summary.py algorithm/example.nwk algorithm/example.tsv --threshold 0.1 --lower-only --display 2 3
 ```
 
-The independent checker passed **4,164 binary-port subsets**, **7,904 generic
-backbone subsets**, and **75 weighted solver instances** against exhaustive
-search. It also checks the free-order construction and binary degree conditions.
-These finite checks supplement the unrestricted mathematical arguments.
+The example is synthetic. A MAPLE `supportTo` pair `x:p` on the `strain` row `y` proposes moving the clade at `x` onto the branch above `y` with support `p`. The branch above the root is the stem. The threshold is positive and inclusive. The optional `--lower-only` filter requires the alternative score to be strictly below the original `support` at `x`. Scores are read as exact rationals. The tree and table must name the same branches for retained moves. Resolve multifurcations and match clade names explicitly before use. Branch lengths and bracket comments do not affect the topology.
 
-The solver accepts a JSON rooted-tree edge list and proposals with `tail`,
-`head`, and `weight` fields. Ports must already be vertices of the backbone.
-The example has three pairwise compatible proposals that collectively form a
-cycle; it retains weight 13 and discards the weight-4 proposal. Rational strings
-such as `"3/7"` are supported exactly.
+The JSON result includes the topology, scored move records and a topologically ordered gate list. Each `[v,p]` gives an edge from support parent `p` to vertex `v`. A row `[v,p,q]` permits extra parent `q` instead. The planted stem is `#`. Upper tips `U:` are unary markers on the taxon paths. Suppress them for the binary graph. The terminal map supplies the taxon labels. Every move has a zero-based index in filtered input order and an arc from its `T:` split to its `H:` merge. The unscored `M:` merges collect the chosen clades in a shared lower copy of the tree.
 
-## Prior work and remaining problem
+Use `--display` with no indices for the backbone, or supply indices to read a compatible batch as Newick. Move 1 in the example regrafts clade `x` above `c`, giving `(('c',('a','b')),'d');`. The first pair of internal proposals would cause a cycle as direct arcs. The network displays each separately. Moves 2 and 3 are compatible and give `(('c','a'),('d','b'));`. The reader rejects conflicts outside the batch guarantee. Other switchings may display additional trees or repeat a topology. Scores compare placements of a particular clade and do not define joint tree probabilities.
 
-[SPRTA](https://doi.org/10.1038/s41586-025-09567-x) and the
-[MAPLE README](https://github.com/NicolaDM/MAPLE) already describe alternative
-placement output and a possible network interpretation. This draft credits
-that existing capability. It addresses globally acyclic retention with fixed
-points and gives a complete free-order construction for pendant alternatives.
-Tree-based networks, maximum compatible binet hardness, and earlier
-tree-to-network inference are also credited in the manuscript.
+## Fixed attachment points
 
-Open work includes general free-order internal-subtree alternatives, likelihood
-realizability of proposal weights, jointly calibrated support, and avoiding
-duplicate displayed topologies. The returned retained scores are not joint
-probabilities.
-
-## Palomar package
-
-`lean/palomar/SprtaAugmentation/` contains self-contained Challenge definitions,
-a separate Solution, Comparator configuration, and v0.4 `formalization.yaml`.
-The project path is `sprta.2-acyclic-augmentation/lean`. The package is prepared
-for submission; compilation and Comparator checks remain to be run. The only
-intentional placeholders are the four Challenge theorem goals.
-
-[Submission archive](submission.zip) · [Submission instructions](SUBMISSION.md) ·
-[Payload manifest](MANIFEST.json) · [Archive checksum](SHA256SUMS).
-The standalone archive includes a pinned dependency manifest and the license.
+The [retention solver](algorithm/retain.py) accepts a subdivided backbone and weighted direct arcs in [JSON](algorithm/example.json). The tail is on the destination branch and the head is on the moved branch. Use unique identifiers and nonnegative rational weights.
 
 ```sh
-cd lean
-lake exe cache get
-lake build
-lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/SprtaAugmentation/comparator.json
+python3 -B algorithm/retain.py algorithm/example.json
 ```
 
-Rebuild the deterministic archive with `python3 checks/build_submission.py`.
+A proposal interacts with another if the first head reaches the second tail in the backbone, allowing a zero-length walk. The selected augmentation is acyclic exactly when the induced interaction graph is. Maximum weight retention is NP-hard even for individually legal pendant placements with fixed ports and unit weights. The exact solver optimizes each strong component by a sink recurrence. The example retains weight 13 by dropping the weight 4 link. With free pendant order, placing outgoing ports first allows all legal links.
 
-The-Anh Vu-Le directed this work. OpenAI Codex wrote the draft and checks;
-an independent agent reviewed the core graph argument and solver. No human
-review or endorsement by the original authors is claimed.
+## Verification
+
+The draft is AI reviewed and Lean verified within the [proof map](docs/FORMALIZATION.md). Lean checks the gate incidences and acyclicity, recursive switching and regraft topologies, fixed-port reductions and optimality from the component tables. The manuscript explains the correspondence between the gate and circuit representations, graph suppression, time bounds and complexity transfer. The [independent checks](checks/test_summary.py) include direct tree surgery and a Lean execution comparison on the synthetic input.
+
+[Challenge](lean/palomar/SprtaAugmentation/Challenge.lean) · [Solution](lean/palomar/SprtaAugmentation/Solution.lean) · [Comparator](lean/palomar/SprtaAugmentation/comparator.json) · [Source archive](palomar-source.zip) · [License](lean/LICENSE)

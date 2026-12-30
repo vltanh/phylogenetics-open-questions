@@ -6,10 +6,10 @@ namespace AnchorConsistency
 
 /-- Literal order-preserving partial residue matching of two finite strings. -/
 structure PairAlignment (m n : ℕ) where
-  matches : Finset (Fin m × Fin n)
-  row_unique : ∀ {i j j'}, (i,j) ∈ matches → (i,j') ∈ matches → j = j'
-  col_unique : ∀ {i i' j}, (i,j) ∈ matches → (i',j) ∈ matches → i = i'
-  increasing : ∀ {i i' j j'}, (i,j) ∈ matches → (i',j') ∈ matches → i < i' → j < j'
+  matchedPairs : Finset (Fin m × Fin n)
+  row_unique : ∀ {i j j'}, (i,j) ∈ matchedPairs → (i,j') ∈ matchedPairs → j = j'
+  col_unique : ∀ {i i' j}, (i,j) ∈ matchedPairs → (i',j) ∈ matchedPairs → i = i'
+  increasing : ∀ {i i' j j'}, (i,j) ∈ matchedPairs → (i',j') ∈ matchedPairs → i < i' → j < j'
 
 /-- A conditional distribution over finite valid pair-alignment states.
 Distinct HMM paths may map to the same residue matching. -/
@@ -21,10 +21,10 @@ structure PairPosterior (m n : ℕ) (A : Type*) [Fintype A] where
 
  def matchMarginal {m n : ℕ} {A : Type*} [Fintype A]
     (p : PairPosterior m n A) (i : Fin m) (j : Fin n) : ℝ :=
-  ∑ a : A, p.probability a * if (i,j) ∈ (p.alignment a).matches then 1 else 0
+  ∑ a : A, p.probability a * if (i,j) ∈ (p.alignment a).matchedPairs then 1 else 0
 
  theorem singleton_indicator_sum_le_one {J : Type*} [Fintype J]
-    (q : J → Prop) (unique : ∀ j j', q j → q j' → j = j') :
+    (q : J → Prop) [DecidablePred q] (unique : ∀ j j', q j → q j' → j = j') :
     (∑ j : J, if q j then (1 : ℝ) else 0) ≤ 1 := by
   classical
   by_cases h : ∃ j, q j
@@ -54,9 +54,9 @@ structure PairPosterior (m n : ℕ) (A : Type*) [Fintype A] where
   rw [Finset.sum_comm]
   calc
     ∑ a : A, ∑ j : Fin n, p.probability a *
-        (if (i,j) ∈ (p.alignment a).matches then 1 else 0) =
+        (if (i,j) ∈ (p.alignment a).matchedPairs then 1 else 0) =
         ∑ a : A, p.probability a *
-          ∑ j : Fin n, (if (i,j) ∈ (p.alignment a).matches then (1 : ℝ) else 0) := by
+          ∑ j : Fin n, (if (i,j) ∈ (p.alignment a).matchedPairs then (1 : ℝ) else 0) := by
       simp only [Finset.mul_sum]
     _ ≤ ∑ a : A, p.probability a * 1 := by
       apply Finset.sum_le_sum
@@ -72,9 +72,9 @@ structure PairPosterior (m n : ℕ) (A : Type*) [Fintype A] where
   rw [Finset.sum_comm]
   calc
     ∑ a : A, ∑ i : Fin m, p.probability a *
-        (if (i,j) ∈ (p.alignment a).matches then 1 else 0) =
+        (if (i,j) ∈ (p.alignment a).matchedPairs then 1 else 0) =
         ∑ a : A, p.probability a *
-          ∑ i : Fin m, (if (i,j) ∈ (p.alignment a).matches then (1 : ℝ) else 0) := by
+          ∑ i : Fin m, (if (i,j) ∈ (p.alignment a).matchedPairs then (1 : ℝ) else 0) := by
       simp only [Finset.mul_sum]
     _ ≤ ∑ a : A, p.probability a * 1 := by
       apply Finset.sum_le_sum

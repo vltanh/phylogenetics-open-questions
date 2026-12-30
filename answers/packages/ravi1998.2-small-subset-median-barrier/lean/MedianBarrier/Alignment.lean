@@ -1,12 +1,15 @@
-import MedianBarrier.Defs
+module
 
+public import MedianBarrier.Defs
+
+@[expose] public section
 namespace MedianBarrier
 
 lemma delete_columns_words {α : Type*} (w : List α) :
     leftWord (deleteColumns w) = w ∧ rightWord (deleteColumns w) = [] := by
   induction w with
   | nil => simp [leftWord, rightWord, deleteColumns]
-  | cons x w ih => simpa [leftWord, rightWord, deleteColumns] using ih
+  | cons x w ih => simp [leftWord, rightWord, deleteColumns]
 
 lemma delete_columns_cost {α : Type*} (d : α → α → ℕ) (g : ℕ) (w : List α) :
     alignmentCost d g (deleteColumns w) = g * w.length := by
@@ -48,8 +51,6 @@ lemma edit_delete_all {α : Type*} (d : α → α → ℕ) (g : ℕ)
       _ ≤ g + g * (w.length + 1) := Nat.add_le_add_left ih g
       _ = g * ((x :: w).length + 1) := by simp [Nat.mul_add]; omega
 
-/- Every ordinary alignment of an arbitrary first word to one letter is
-   bounded below by the DP value, including alignments with empty columns. -/
 theorem edit_le_alignment {α : Type*} (d : α → α → ℕ) (g : ℕ)
     (a : List (Column α)) (y : α) (h : rightWord a = [y]) :
     editTo d g (leftWord a) y ≤ alignmentCost d g a := by
@@ -69,9 +70,7 @@ theorem edit_le_alignment {α : Type*} (d : α → α → ℕ) (g : ℕ)
         calc
           editTo d g (leftWord ((some x, none) :: a)) y
               ≤ g + editTo d g (leftWord a) y := by
-                simpa [leftWord, editTo] using
-                  (min_le_right (d x y + g * (leftWord a).length)
-                    (g + editTo d g (leftWord a) y))
+                simp [leftWord, editTo]
           _ ≤ g + alignmentCost d g a := Nat.add_le_add_left hi g
           _ = alignmentCost d g ((some x, none) :: a) := by
             simp [alignmentCost, columnCost]

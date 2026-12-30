@@ -1,7 +1,23 @@
-import Mathlib
+module
 
-/-! Literal DNA strings and the author's greedy non-overlapping RTD convention.
-    This is a source-reviewed draft. It has not been elaborated or kernel checked. -/
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.BigOperators.Group.Multiset.Basic
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Data.List.OfFn
+public import Mathlib.Data.List.TakeDrop
+public import Mathlib.Data.List.Sort
+public import Mathlib.Data.Multiset.Filter
+public import Mathlib.Data.Multiset.MapFold
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
+
+@[expose] public section
+
+/-! Literal strings and greedy non-overlapping return gaps. -/
 
 namespace RTDMosaic
 
@@ -16,13 +32,13 @@ end Base
 
 abbrev DNA := List Base
 
-def prefix : DNA → DNA → Bool
+def «prefix» : DNA → DNA → Bool
   | [], _ => true
   | _ :: _, [] => false
-  | a :: u, b :: v => decide (a = b) && prefix u v
+  | a :: u, b :: v => decide (a = b) && «prefix» u v
 
 def literalStarts (s w : DNA) : List ℕ :=
-  (List.range s.length).filter fun p => prefix w (s.drop p)
+  (List.range s.length).filter fun p => «prefix» w (s.drop p)
 
 def greedyFrom (k ready : ℕ) : List ℕ → List ℕ
   | [] => []
@@ -87,7 +103,7 @@ def offset (d : ℕ) (ps : List ℕ) : List ℕ := ps.map (d + ·)
 def interval (b n : ℕ) : List ℕ := offset b (List.range n)
 
 def progression (b q k : ℕ) : List ℕ := (List.range q).map (fun j => b+j*k)
-def rawRun (n k : ℕ) : List ℕ := if k≤n then interval 0 (n-k+1) else []
+def rawRun (n k : ℕ) : List ℕ := if k ≤ n then interval 0 (n-k+1) else []
 
 def lastPos : List ℕ → ℕ
   | [] => 0
@@ -114,7 +130,7 @@ def SameRunData (as bs : List ℕ) : Prop :=
   (as.dropLast : Multiset ℕ) = (bs.dropLast : Multiset ℕ)
 
 def ShortEqual (K : ℕ) (s t : DNA) : Prop :=
-  ∀ w : DNA, w.length≤K → returnHistogram s w = returnHistogram t w
+  ∀ w : DNA, w.length ≤ K → returnHistogram s w = returnHistogram t w
 
 def pRuns (s t : ℕ) : List ℕ := [s,s,t,s,t,s]
 def qRuns (s t : ℕ) : List ℕ := [s,t,s,t,s,s]

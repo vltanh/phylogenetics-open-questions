@@ -1,16 +1,12 @@
-import OPR.Reduction
+module
 
-/-! # The reduction preserves every excess budget
+public import OPR.Reduction
 
-The score identity gives an exact optimization correspondence with the number
-of unsatisfied clauses, not just a reduction for satisfiability at zero excess.
--/
+@[expose] public section
 
 namespace OPR
 
-/-- The number of clauses falsified by an ordinary Boolean assignment. -/
-def booleanUnsatisfied (vars : List α) (cs : List (Clause α)) (a : α → Bool) : Nat :=
-  (cs.map (fun c => if clauseTrue vars c a then 0 else 1)).sum
+variable {α β : Type}
 
 theorem boolean_unsatisfied_modes (vars : List α) (cs : List (Clause α))
     (a : α → Bool) :
@@ -33,7 +29,7 @@ theorem complete_unsatisfied_le (vars : List α) (cs : List (Clause α))
       simp only [booleanUnsatisfied, unsatisfied, List.map_cons, List.sum_cons] at ih ⊢
       omega
 
-/-- Boolean completion never increases the total parsimony score. -/
+/-- `thm:budget` Replacing neutral modes by negative ones cannot raise the score. -/
 theorem completion_score_le (vars : List α) (cs : List (Clause α))
     (ρ : α → Mode) :
     profileScore vars cs (booleanModes (complete ρ)) ≤ profileScore vars cs ρ := by

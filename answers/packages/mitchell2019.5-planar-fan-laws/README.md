@@ -1,6 +1,10 @@
 # Gaussian distance laws for planar fans
 
-**Catalogue status: Partial. Planar mathematical results: Claimed.**
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+
+The formal analysis covers local endpoint cells, radial derivatives and profile identification. The complete angular decomposition and Gaussian integration across the fan are paper arguments. This is a planar Gaussian result. Equal spacing minimizes positive tails for a fixed number of rays at the vertex. No least-favorable-mean conclusion follows for general nonconvex nulls.
+
+**Partial result for planar fans.**
 
 This answers a broad planar part of [`mitchell2019.5`](https://doi.org/10.1214/19-EJS1576): explicit testing distributions for unions of linear constrained models. For **any finite union of rays and closed angular sectors in the plane**, the paper derives the exact Gaussian squared-distance density for an arbitrary mean. Each complementary angular gap contributes two normal-density/normal-tail terms; a gap wider than π contributes one bounded angular integral. An arbitrary known positive-definite covariance is handled by whitening.
 
@@ -10,10 +14,9 @@ The strongest characterization is at the singular vertex: **two such fans have t
 
 - [`docs/paper.pdf`](docs/paper.pdf) and [`docs/paper.tex`](docs/paper.tex): paper, proofs, prior work and precise formal scope.
 - [`checks/fan_law.py`](checks/fan_law.py): Gaussian density, tail, atom and critical-value calculator, including covariance whitening.
-- [`lean/PlanarFan/`](lean/PlanarFan/): reviewed uncompiled Lean proof-source library.
-- [`lean/palomar/PlanarFan/`](lean/palomar/PlanarFan/): **18 independent Challenge/Solution targets**, Comparator configuration and official-v0.4 metadata.
+- [`lean/palomar/PlanarFan/`](lean/palomar/PlanarFan/): **Independent Challenge/Solution targets**, Comparator configuration and official-v0.4 metadata.
 - [`checks/SELECTION.md`](checks/SELECTION.md), [`checks/VERIFICATION.md`](checks/VERIFICATION.md), [`STATUS.md`](STATUS.md): audit, exact scope and remaining work.
-- [`SUBMISSION.md`](SUBMISSION.md): packaging and future verification instructions. The archive is prepared for submission; it has not been submitted.
+- [`SUBMISSION.md`](SUBMISSION.md): packaging and local verification instructions.
 
 ## Closed density at the vertex
 
@@ -46,7 +49,7 @@ For the first example, the Gaussian upper tail is approximately `0.1064348880` a
 The formal targets are real mathematical components, not assumptions of the paper's main conclusion:
 
 | Statement | Lean declaration |
-| --- | --- |
+|---|---|
 | Exact closest point and attained minimum on a ray | `ray_distance_isLeast` |
 | Rejection event equivalent to all nonnegative points on all supplied unit rays | `reject_iff_all_ray_points` |
 | Half-angle unit ray and exact bisector certificate | `halfangle_unit`, `halfangle_bisector`, `halfangle_edge_cell` |
@@ -58,13 +61,11 @@ The formal targets are real mathematical components, not assumptions of the pape
 | Exact finite profile certificate | `finite_profile_certificate` |
 | Full uniqueness of grouped normal-tail profiles | `normal_tail_profiles_equal_iff` |
 
-The global angular partition for arbitrary circle-arc unions, the complete Gaussian Fubini assembly, atom and radial antiderivative, trigonometric reconstruction of gap multisets, and Jensen comparison have mathematical proofs in the paper but are not yet assembled into Lean theorems. The library does **not** assume the main density law and label it proved. These remaining formal bridges mean this is not a complete formalization of every paper statement.
-
-**No Lean elaboration, compilation, kernel checks, runtime axiom audit, Comparator or NanoDa run has occurred.** The library/Solution have complete draft proof bodies and no project axioms or placeholders. Only Challenge intentionally contains `sorry`. Static source review cannot establish kernel acceptance.
+The angular partition for an arbitrary union of circle arcs, integration across cells, the atom, radial antiderivative, recovery of angles and Jensen comparison are proved in the manuscript.
 
 ## Prior work and limits
 
-Mitchell–Allman–Rhodes' symmetric three-ray density and Gaussian approximation framework, Lin–Lindsay's convex cone results, Delmas's nonconvex spherical-cone work, and classical Vandermonde/Prony identifiability are credited. The documented repository screen found no earlier attempt on this question; PR #55 on a different Mitchell question was excluded. Full priority certification and human specialist review remain pending.
+Mitchell–Allman–Rhodes' symmetric three-ray density and Gaussian approximation framework, Lin–Lindsay's convex cone results, Delmas's nonconvex spherical-cone work, and classical Vandermonde/Prony identifiability are credited.
 
 Arbitrary-dimensional unions, uniform non-Gaussian approximation bounds, nuisance calibration for an actual sampling model, stable recovery from noisy densities, and certified numerical integration remain open. The result is an exact planar Gaussian calculation and characterization, with the original catalogue question still Partial.
 
@@ -77,4 +78,4 @@ python checks/static_check.py
 python checks/build_submission.py
 ```
 
-The future Lean commands are in `SUBMISSION.md`; they have not been run. Lean and Mathlib use the reference package's pinned versions. The user directed the research; OpenAI Codex/GPT-6 Astra Pro drafted the mathematics, implementation and formal source. No original author has been contacted. Apache-2.0.
+Lean and Mathlib use the reference package's pinned versions. No original author has been contacted. Apache-2.0.

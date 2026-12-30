@@ -1,8 +1,14 @@
-import OPR.Defs
+module
+
+public import OPR.Defs
+
+@[expose] public section
 
 namespace OPR
 
-/-- The entire comb has a two-state optimal root set exactly when a literal is satisfied. -/
+variable {α β : Type}
+
+/-- `lem:clause` The continuation state records whether any literal is matched. -/
 theorem comb_fitch (vars : List α) (c : Clause α) (ρ : α → Mode) :
     fitch (BTree.map (character c) (comb vars ρ)) =
       (baseCost vars c, if satisfies vars c ρ then State.both else State.one) := by
@@ -26,28 +32,13 @@ theorem comb_fitch (vars : List α) (c : Clause α) (ρ : α → Mode) :
         simp [resolve, BTree.map, cherry, character, fitch, combine, ih,
           modeMatches, hp] <;> omega
 
-/-- Exact, uniform score identity for the constructed binary tree and one character. -/
+/-- `lem:clause` The left endpoint contributes the penalty of an unmet clause. -/
 theorem tree_fitch_score (vars : List α) (c : Clause α) (ρ : α → Mode) :
     (fitch (BTree.map (character c) (tree vars ρ))).1 =
       baseCost vars c + if satisfies vars c ρ then 0 else 1 := by
   simp only [tree, BTree.map, fitch, character, Bool.false_eq_true, ↓reduceIte]
   rw [comb_fitch]
   cases hs : satisfies vars c ρ <;> simp [combine]
-
-/-- A Boolean assignment is embedded without using the neutral resolution. -/
-def booleanModes (a : α → Bool) : α → Mode :=
-  fun v => if a v then .positive else .negative
-
-/-- A genuine truth assignment completes every neutral resolution as false. -/
-def complete (ρ : α → Mode) : α → Bool :=
-  fun v => match ρ v with
-    | .positive => true
-    | _ => false
-
-def clauseTrue (vars : List α) (c : Clause α) (a : α → Bool) : Bool :=
-  vars.any (fun v => match c v with
-    | none => false
-    | some p => a v == p)
 
 theorem boolean_satisfies (vars : List α) (c : Clause α) (a : α → Bool) :
     satisfies vars c (booleanModes a) = clauseTrue vars c a := by
@@ -59,7 +50,7 @@ theorem boolean_satisfies (vars : List α) (c : Clause α) (a : α → Bool) :
   | some p =>
     cases p <;> cases ha : a v <;> simp [booleanModes, modeMatches, ha]
 
-/-- Neutral resolutions never help: completion preserves every satisfied clause. -/
+/-- Boolean completion preserves every satisfied clause. -/
 theorem complete_preserves (vars : List α) (c : Clause α) (ρ : α → Mode)
     (h : satisfies vars c ρ = true) :
     clauseTrue vars c (complete ρ) = true := by
@@ -71,16 +62,6 @@ theorem complete_preserves (vars : List α) (c : Clause α) (ρ : α → Mode)
   | none => simp [hp] at hm
   | some p =>
     cases hr : ρ v <;> cases p <;> simp [hp, hr, modeMatches, complete] at hm ⊢
-
-/-- Clause multisets, including repeated characters, are allowed. -/
-def profileScore (vars : List α) (cs : List (Clause α)) (ρ : α → Mode) : Nat :=
-  (cs.map (fun c => (fitch (BTree.map (character c) (tree vars ρ))).1)).sum
-
-def profileBase (vars : List α) (cs : List (Clause α)) : Nat :=
-  (cs.map (baseCost vars)).sum
-
-def unsatisfied (vars : List α) (cs : List (Clause α)) (ρ : α → Mode) : Nat :=
-  (cs.map (fun c => if satisfies vars c ρ then 0 else 1)).sum
 
 theorem profile_score (vars : List α) (cs : List (Clause α)) (ρ : α → Mode) :
     profileScore vars cs ρ = profileBase vars cs + unsatisfied vars cs ρ := by
@@ -102,7 +83,7 @@ theorem unsatisfied_eq_zero_iff (vars : List α) (cs : List (Clause α)) (ρ : �
     rw [Nat.add_eq_zero_iff, ih]
     cases hs : satisfies vars c ρ <;> simp [hs]
 
-/-- Decision reduction: the baseline is attainable exactly for satisfiable formulae. -/
+/-- The baseline is attainable exactly for satisfiable formulae. -/
 theorem satisfiable_iff_baseline (vars : List α) (cs : List (Clause α)) :
     (∃ a : α → Bool, ∀ c ∈ cs, clauseTrue vars c a = true) ↔
     (∃ ρ : α → Mode, profileScore vars cs ρ ≤ profileBase vars cs) := by

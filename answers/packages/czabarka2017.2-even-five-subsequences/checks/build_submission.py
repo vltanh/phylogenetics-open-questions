@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic Palomar draft bundle builder; independent of Lean runtime."""
+"""Build and check the deterministic source bundle."""
 import hashlib,io,json,stat,sys,zipfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]

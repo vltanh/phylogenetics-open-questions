@@ -1,83 +1,133 @@
 module
-public import B2Max.Defs
-public noncomputable section
 
+public import B2Max.Defs
+
+public noncomputable section
 namespace B2Max
 
-/-- Forgetting child order identifies precisely the trees with equal sorted codes. -/
-theorem code_iff (s t : Tree) : code s = code t ↔ Iso s t := by
-  -- Induct on total size. A permutation of equal child codes can be matched positionwise.
-  sorry
+mutual
+  theorem valid_leaves_pos (b : Bool) : ∀ t, valid b t → 0 < leaves t
+    | .leaf, _ => by simp [leaves]
+    | .node f, h => by
+      have hs := valid_forest_leaves b f h.2.2
+      change 0 < leavesF f
+      linarith [h.1]
+  theorem valid_forest_leaves (b : Bool) : ∀ f, validF b f → f.items.length ≤ leavesF f
+    | .nil, _ => by simp [Forest.items, leavesF]
+    | .cons t f, h => by
+      have ht := valid_leaves_pos b t h.1
+      have hf := valid_forest_leaves b f h.2
+      simp only [Forest.items, List.length_cons, leavesF]
+      omega
+end
 
-/-- A unary-free tree with n leaves has at most 2n−1 vertices. -/
-theorem finite_max_codes (binary : Bool) (n : ℕ) : (maxCodes binary n).Finite := by
-  -- Encode a plane traversal of bounded size and outdegrees bounded by n.
-  sorry
+mutual
+  theorem denom_length : ∀ t, (denoms t).length = leaves t
+    | .leaf => rfl
+    | .node f => by simp [denoms, leaves, denom_length_forest f]
+  theorem denom_length_forest : ∀ f, (denomsF f).length = leavesF f
+    | .nil => rfl
+    | .cons t f => by simp [denomsF, leavesF, denom_length t, denom_length_forest f]
+end
 
-/-- Theorem 1, entropy maximization and the unit-leaf same-tree condition. -/
-theorem maximum_iff_same {t : Tree} (ht : valid false t) :
-    IsMax false (leaves t) t ↔ same t := by
-  -- Uniform leaf probability is necessary and sufficient by strict log concavity
-  -- and the n-leaf star. A child of a d-fork then contains n/d leaves.
-  sorry
+mutual
+  theorem valid_denoms_pos (b : Bool) : ∀ t, valid b t → ∀ a ∈ denoms t, 0 < a
+    | .leaf, _, a, hm => by simp [denoms] at hm; omega
+    | .node f, hv, a, hm => by
+      change a ∈ (denomsF f).map (fun x => f.items.length * x) at hm
+      obtain ⟨k, hk, rfl⟩ := List.mem_map.mp hm
+      have hd : 0 < f.items.length := lt_of_lt_of_le (by decide) hv.1
+      exact Nat.mul_pos hd (valid_denoms_pos_forest b f hv.2.2 k hk)
+  theorem valid_denoms_pos_forest (b : Bool) : ∀ f, validF b f → ∀ a ∈ denomsF f, 0 < a
+    | .nil, _, a, hm => by simp [denomsF] at hm
+    | .cons t f, hv, a, hm => by
+      change a ∈ denoms t ++ denomsF f at hm
+      rcases List.mem_append.mp hm with hm | hm
+      · exact valid_denoms_pos b t hv.1 a hm
+      · exact valid_denoms_pos_forest b f hv.2 a hm
+end
+
+private theorem mass_append (xs ys : List ℕ) :
+    probabilityMass (xs ++ ys) = probabilityMass xs + probabilityMass ys := by
+  simp [probabilityMass]
+
+private theorem mass_scale (d : ℕ) (ds : List ℕ) :
+    probabilityMass (ds.map (fun a => d * a)) = probabilityMass ds / d := by
+  induction ds with
+  | nil => simp [probabilityMass]
+  | cons a ds ih =>
+    change ((d*a : ℕ) : ℝ)⁻¹ + probabilityMass (ds.map (fun a => d * a)) =
+      ((a : ℝ)⁻¹ + probabilityMass ds) / d
+    rw [ih, Nat.cast_mul, mul_inv_rev, add_div]
+    rfl
+
+mutual
+  /-- The reciprocal degree products are the weights of a normalized law. -/
+  theorem probability_total (b : Bool) : ∀ t, valid b t → probabilityMass (denoms t) = 1
+    | .leaf, _ => by simp [denoms, probabilityMass]
+    | .node f, hv => by
+      change probabilityMass ((denomsF f).map (fun u => f.items.length * u)) = 1
+      rw [mass_scale, probability_total_forest b f hv.2.2]
+      have hd : 0 < f.items.length := lt_of_lt_of_le (by decide) hv.1
+      exact div_self (by exact_mod_cast hd.ne')
+  theorem probability_total_forest (b : Bool) :
+      ∀ f, validF b f → probabilityMass (denomsF f) = f.items.length
+    | .nil, _ => by simp [denomsF, Forest.items, probabilityMass]
+    | .cons t f, hv => by
+      simp only [denomsF, mass_append, probability_total b t hv.1,
+        probability_total_forest b f hv.2, Forest.items, List.length_cons, Nat.cast_add, Nat.cast_one]
+      ring
+end
+
+private theorem valid_one_leaf (b : Bool) (t : Tree) (ht : valid b t)
+    (hl : leaves t = 1) : t = .leaf := by
+  cases t with
+  | leaf => rfl
+  | node f =>
+    have hw := valid_forest_leaves b f ht.2.2
+    have hd := ht.1
+    change leavesF f = 1 at hl
+    omega
+
+private theorem leaf_ismax (b : Bool) : IsMax b 1 .leaf := by
+  refine ⟨trivial, rfl, ?_⟩
+  intro t ht hl
+  rw [valid_one_leaf b t ht hl]
 
 theorem count_one (binary : Bool) : count binary 1 = 1 := by
-  -- The leaf is the unique valid tree with one leaf, for either branching convention.
-  sorry
+  have he : maxCodes binary 1 = {0} := by
+    ext c
+    change (∃ t, IsMax binary 1 t ∧ code t = c) ↔ c = 0
+    constructor
+    · rintro ⟨t, ht, hc⟩
+      rw [valid_one_leaf binary t ht.1 ht.2.1] at hc
+      exact hc.symm
+    · rintro rfl
+      exact ⟨.leaf, leaf_ismax binary, rfl⟩
+  simp [count, he]
 
-/-- Theorem 1, Wiseman's divisor formula under the B2 identification. -/
-theorem count_step (n : ℕ) (hn : 1 < n) : count false n = divisorSum (count false) n := by
-  -- Classify roots by d and biject their children with multisets of size d
-  -- of the n/d-leaf extremizers. Distinct d are disjoint.
-  sorry
-
-/-- Theorem 2, initial conditions for the refinement by height. -/
 theorem height_one (H : ℕ) : countLE 1 H = 1 := by
-  -- The only valid tree with one leaf has height zero.
-  sorry
+  unfold countLE
+  have he : ({c : ℕ | ∃ t, IsMax false 1 t ∧ code t = c ∧ height t ≤ H} : Set ℕ) = {0} := by
+    ext c
+    change (∃ t, IsMax false 1 t ∧ code t = c ∧ height t ≤ H) ↔ c = 0
+    constructor
+    · rintro ⟨t, ht, hc, _⟩
+      rw [valid_one_leaf false t ht.1 ht.2.1] at hc
+      exact hc.symm
+    · rintro rfl
+      exact ⟨.leaf, leaf_ismax false, rfl, Nat.zero_le _⟩
+  rw [he]
+  simp
 
 theorem height_zero (n : ℕ) (hn : 1 < n) : countLE n 0 = 0 := by
-  -- Only the leaf has height zero.
-  sorry
-
-/-- Theorem 2, the child types have height at most H. -/
-theorem height_step (n H : ℕ) (hn : 1 < n) :
-    countLE n (H+1) = divisorSum (fun m => countLE m H) n := by
-  -- Apply the same root decomposition to the height-bounded child multisets.
-  sorry
-
-/-- Theorem 2, the support of the exact height distribution. -/
-theorem height_support (n H : ℕ) (hn : 1 < n) :
-    (∃ t, IsMax false n t ∧ height t = H) ↔ 1 ≤ H ∧ H ≤ n.primeFactorsList.length := by
-  -- A root-to-leaf degree product is n. Conversely group prime factors into H
-  -- nonempty factors and build a tree with these levelwise degrees.
-  sorry
-
-/-- Corollary 3, uniqueness. -/
-theorem unique_iff (n : ℕ) (hn : 0 < n) : count false n = 1 ↔ n = 1 ∨ n.Prime := by
-  -- A composite admits heights one and two, and a prime admits only the star.
-  sorry
-
-/-- Corollary 3, small prime factorizations. -/
-theorem semiprime_count (p q : ℕ) (hp : p.Prime) (hq : q.Prime) (hne : p ≠ q) :
-    count false (p*q) = 3 := by
-  -- The three possible degrees p, q and p*q contribute one each.
-  sorry
-
-theorem prime_power_counts (p : ℕ) (hp : p.Prime) :
-    count false (p^2) = 2 ∧ count false (p^3) = p+3 := by
-  -- Substitute the divisor lists and stars-and-bars counts in count_step.
-  sorry
-
-/-- Theorem 4, the closed matrix sum for all positive binary leaf counts. -/
-theorem binary_closed (n : ℕ) (hn : 0 < n) :
-    count true n = closed n.log2 (offset n) := by
-  -- Bienvenu et al., Theorem 2.3(ii), identifies the marked perfect tree.
-  -- Compress LCA depths, reconstruct by threshold classes, then apply orbit counting.
-  sorry
-
-theorem power_of_two (h : ℕ) : count true (2^h) = 1 := by
-  rw [binary_closed _ (by positivity)]
-  simp [offset, Nat.log2_two_pow, closed]
+  have he : ({c : ℕ | ∃ t, IsMax false n t ∧ code t = c ∧ height t ≤ 0} : Set ℕ) = ∅ := by
+    refine Set.eq_empty_iff_forall_notMem.mpr ?_
+    rintro c ⟨t, ht, hc, hh⟩
+    cases t with
+    | leaf => exact hn.ne ht.2.1
+    | node f => simp [height] at hh
+  rw [countLE, he]
+  simp
 
 end B2Max

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Independent exact checks: literal pruning, all transversals, scalar obstruction,
-zero-factor products, and covariance/MSE domination. Does not invoke Lean.
+"""Independent exact checks of literal pruning, all transversals, scalar obstruction,
+zero-factor products, and covariance/MSE domination.
 """
 
 from fractions import Fraction as F
@@ -190,10 +190,10 @@ def main():
               "zero_product_vectors": check_zero_products(),
               "scalar_obstruction": check_witness(),
               "finite_risk_checks": check_risks(),
-              "arithmetic": "exact Python fractions; no Lean compilation"}
+              "arithmetic": "exact rational arithmetic"}
     print(json.dumps(result, indent=2))
     path = Path(__file__).with_name("results.json")
-    path.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    assert result == json.loads(path.read_text()), "Unexpected verification output"
 
 
 if __name__ == "__main__":

@@ -1,60 +1,26 @@
-# Exponentially many legal separators with missing data
+# Enumerating legal minimal separators with missing character data
 
-**Question:** [`gusfield2010.2`](https://doi.org/10.1089/cmb.2009.0200), the 2010 question about extending the complete-data separator enumeration bound to missing data.
+[Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Sources](docs/SOURCE_AUDIT.md) · [Formalization](docs/FORMALIZATION.md) · [Local checks](SUBMISSION.md)
 
-**Result:** for every `r ≥ 1`, a binary partial-character matrix with `2r+2` characters and `5r+2` taxa has **exactly `2^r` minimal separators of one specified pair**, all legal. Every character has both states observed; every row observes exactly two characters; the partition-intersection graph is connected; and filling missing entries by zero gives a perfect phylogeny on a star. The bound obstructs explicit enumeration even on feasible binary inputs.
+**Claimed** for [gusfield2010.2](../../../questions/gusfield2010.2.json). Gusfield's complete-data running time cannot hold for explicit enumeration with unrestricted missing entries. If every column has at most `h` missing entries, the legal minimal separators smaller than the column count can be listed in `O(2^(k+h) n m²)` time for `n` taxa, `m` characters and up to `k` states per character.
 
-The standard parallel-path example supplies the graph. This package gives the literal character matrix, its graph identity, an exact classification of all separators of the distinguished pair, and the perfect completion. Publication priority for this application is unconfirmed. It does not establish NP-hardness of compatibility or exclude compact formulations.
+## Why the list can be large
 
-## Deliverables
+For each positive `r`, a connected partition-intersection graph from a compatible binary matrix has `2^r + 1` minimal separators of the states of a single character. All are legal and smaller than the number of characters. The matrix has `2r + 2` columns and `5r + 2` distinct rows observing two characters each. Both states occur in every column. Filling missing entries by zero gives a perfect phylogeny on a star.
 
-- [Paper PDF](docs/paper.pdf) and [LaTeX source](docs/paper.tex).
-- [Canonical definitions](lean/MissingSeparators/Defs.lean), [Lean proofs](lean/MissingSeparators/Main.lean), and [connectivity, row distinctness and separator sizes](lean/MissingSeparators/Extras.lean).
-- [Independent Challenge](lean/palomar/MissingSeparators/Challenge.lean), [Solution](lean/palomar/MissingSeparators/Solution.lean), [comparator configuration](lean/palomar/MissingSeparators/comparator.json), and [v0.4 metadata](lean/palomar/MissingSeparators/formalization.yaml).
-- [Independent matrix/graph checks](checks/verify.py) and [recorded results](checks/verification.json).
+The branch choices give exactly `2^r` minimal separators of a pair of zero states. Each choice extends to an inclusion-minimal parallel family separating every same-character pair. Among these choices the number of ordered crossing pairs is `4^r + 2^r - 2·3^r`. The obstruction concerns explicit output. Other representations and smaller programs that avoid listing the family remain possible.
 
-## Review and formal boundary
-
-The pinned Lake build and elaborated axiom audit passed. Comparator accepted all 13 targets in both the Lean and NanoDa kernels.
-
-`piAdj` is derived from observed matrix entries. `MinimalSeparator` uses actual finite walks and quantifies over all proper subsets. It does not assume the desired branch characterization. `ConvexStarCompletion` gives the concrete tree and verifies connected state fibres. These definitions prevent a conditional graph-to-model bridge from being hidden in the main result.
-
-| Paper | Lean |
-| --- | --- |
-| Matrix dimensions/observations | `column_card`, `row_card`, `row_support_two`, `both_states_observed` |
-| Lemma 1 graph identity | `piAdj_iff` |
-| Lemma 2 perfect completion | `convex_star_completion` |
-| Equation (1) | `separation_iff` |
-| Theorem 3 exact classification | `minimal_iff_choice`, `cut_injective` |
-| Theorem 3 legality/count | `family_sound`, `separator_family_card` |
-| Theorem 3 separator size | `cutFin_card` |
-| Distinct rows and graph connectivity | `matrix_injective`, `piAdj_connected` |
-
-All finite construction claims in the paper have matching Lean targets, including row distinctness, graph connectivity and the size of each separator. The output-writing complexity consequence is explained in the paper; machine-cost semantics are outside the formal scope.
-
-## Reproduce
-
-Run the completed, compiler-independent checks:
+## Enumerate a matrix
 
 ```sh
-python checks/verify.py
-python lean/scripts/package.py --check
+python3 -B checks/separators.py checks/example.json
+python3 -B checks/separators.py checks/example.json --max-size 1
 ```
 
-The first check exhausts **17,476 arbitrary deleted sets** for `r=0..3`, checks **2,047 constructed separators** for `r=0..10`, and verifies the literal star fibres. These finite checks supplement the uniform proof.
+The [example](checks/example.json) has a single branch. Each row is a taxon, each column a character, each state a nonnegative integer and each missing entry `null`. The [program](checks/separators.py) accepts nonempty rectangular matrices. It outputs a list of separators, each a list of pairs `[column, state]` with zero-based column indices. The optional inclusive size limit must be below the column count.
 
-Replay formal verification in an environment with the pinned toolchain:
+A column groups equal observed states and assigns each missing entry its own block. Every small separator is the set of states split by some binary assignment to the blocks of a column. For a cutoff `b`, it suffices to process any `b+1` columns. The program takes those with fewest blocks and tests candidates by traversing surviving state vertices through taxon rows.
 
-```sh
-cd lean
-lake exe cache get
-lake build
-lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/MissingSeparators/comparator.json
-```
+## Verification
 
-The project path for Palomar is `gusfield2010.2-missing-data-separators/lean`. Palomar submission is pending. To regenerate the Challenge after a deliberate source change, run `python lean/scripts/package.py` and review the diff.
-
-## Credits
-
-The-Anh Vu-Le directed the work. OpenAI Codex developed the draft and checks. The graph construction is standard; the cited source defines the phylogenetic question. Apache-2.0, under the repository license.
+**AI reviewed and Lean verified.** The [proof map](docs/FORMALIZATION.md) details the exact enumeration predicate, the combinatorial bounds, the star witness and the crossing and coverage proofs. The [dense construction](variants/gusfield2010.2-dense-missing-data-separators/README.md) studies a separate family with small fractions of missing entries.

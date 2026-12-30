@@ -1,329 +1,244 @@
 \documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
 \usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm,booktabs,array}
-\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
-\newtheorem{theorem}{Theorem}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue}
+\newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{corollary}[theorem]{Corollary}
-\newcommand{\ALG}{\operatorname{ALG}}
 \newcommand{\OPT}{\operatorname{OPT}}
+\newcommand{\ALG}{\operatorname{ALG}}
 \newcommand{\loss}{\operatorname{loss}}
-\title{An unbounded approximation gap for the minimum-cut trace heuristic}
-\author{Research draft}
-\date{29 November 2026}
-
+\title{A quadratic approximation gap for the minimum-cut trace heuristic}
+\author{The-Anh Vu-Le}
+\date{}
 \begin{document}
 \maketitle
-
 \begin{abstract}
-Kececioglu's 1993 maximum weight trace paper asks whether its minimum-cut
-greedy heuristic, or a simple variant, has a constant approximation guarantee.
-We give a counterexample to the minimum-immediate-loss rule used by that
-heuristic when every frontier character is free. On $n+1$ sequences, all but
-one of length one and the remaining sequence of length two, the unique greedy
-choice repeatedly removes a singleton without retaining an edge. Every
-continuation after this forced prefix has weight at most $72n$, whereas a
-feasible alignment has weight at least $n\binom n2$. Thus the approximation
-factor is at least $\binom n2/72$, even when all positive edge weights differ
-by a factor of at most four. The construction is a pairwise alignment graph.
-This rules out a constant guarantee for the specified rule; other variants
-and the general approximability of maximum weight trace remain open here.
-We provide an uncompiled Lean proof draft of the explicit column model and
-an independent exhaustive checker.
+On a pairwise alignment graph with $n$ singleton rows and one row of length two, the minimum-loss heuristic for maximum weight trace earns exactly $24n-10$ for $n\ge5$. It earns the same score if it may choose the direction at each column. The optimum for $n\ge7$ is $n\binom n2+h(4n+1-h)$, where $h=\lceil n/2\rceil$. The ratio of optimum to greedy score is asymptotic to $n^2/48$, although the positive edge weights differ by at most a factor of four. For $n\ge9$, even switching to an optimal continuation with nine singletons still available yields only $56n-20$.
 \end{abstract}
 
-\section{Problem and scope}
+\section{The alignment graph}
 
-An alignment graph has one vertex for every input character, ordered along
-each input sequence, and nonnegative weighted edges joining characters of
-different sequences. A legal multiple alignment assigns characters to
-columns, with the positions of each sequence in increasing columns. Its
-trace consists of the input edges whose endpoints occur in the same column;
-the objective is their total weight. A \emph{pairwise alignment graph} has,
-between each pair of sequences, the matching induced by a pairwise alignment.
-Kececioglu develops the maximum weight trace formulation and a minimum-cut
-greedy heuristic in Sections 1 and 4.2 of~\cite{K93}.
+Each character of a sequence occupies a column, with ranks increasing strictly along its sequence. An edge is retained if the ranks at its ends agree. Since weights are nonnegative, the score of the alignment is the weight of all such edges. Maximizing that score gives maximum weight trace. In the pairwise case the edges between each pair of rows form an increasing matching \cite[pp.~108--109]{kececioglu}.
 
-The catalogue question \texttt{kececioglu1993.5} asks about that heuristic or
-a simple variant. We address its all-free minimum-immediate-loss rule. A
-\emph{frontier} contains the next unplaced character of each unfinished
-sequence. A legal next column is a nonempty subset of the frontier. The loss
-of the column is the weight of edges with one endpoint in the column and
-the other endpoint still unplaced outside it. Those edges become impossible
-to retain. The rule chooses a column of minimum loss and repeats.
+The greedy rule of \cite[\S4.2, p.~116]{kececioglu} exposes the next character of every unfinished row. It selects a source supercomponent of the frontier, treats its characters as free of the branching constraints used in exact search, and takes a column of least immediate loss among its components. The loss is the weight of edges between a column and the other unprocessed characters. A legal next column must contain a real character. The cut construction of \cite[pp.~113--115]{kececioglu} charges edges to future characters through the sink. See also \cite[\S4.1, pp.~35--37]{fauster}. No exposed character is prescribed to lie in the column. The sink may stand alone. When all remaining characters can be taken together, this column has loss zero. An isolated auxiliary source without a real character would give no progress.
 
-At the states used below, the source algorithm's component and
-supercomponent preprocessing leaves a single source supercomponent, and
-every frontier character is free. The minimum-cut reduction contracts
-future characters to the sink and minimizes the boundary of a nonempty
-subset of the frontier. It does not fix a particular free character on the
-output side. This interpretation is stated in Section 4.2 of~\cite{K93};
-Fauster's description explicitly contracts the nonfrontier vertices and
-computes a global minimum cut~\cite[Section 4.1]{F04}. As always for an
-alignment step, the chosen column must be nonempty. An isolated auxiliary
-source that would represent an empty column is not an advancing step.
+For the family below with $n\ge5$, each frontier encountered by the rule is connected. The source selection is unique, and the column candidates are exactly the nonempty subsets of the frontier. In particular the choice is unaffected by using immediate succession or full row order in the source test. The rule may be applied from either end. If the end is chosen afresh at each step, concatenate the left columns in extraction order and the right columns in reverse extraction order. This preserves the order of every row.
 
-A rule that additionally forces the first character of the two-position
-sequence onto the output side is a different rule. We make no claim about
-it, lookahead rules, or other variants. We also do not establish hardness of
-approximating maximum weight trace by arbitrary polynomial-time algorithms.
-The weights here are permitted weighted graph inputs; we do not claim a
-realization under one fixed biological substitution matrix.
-
-\section{The instance and the result}
-
-Fix an integer $n\geq 10$. There are singleton sequences
-$X_0,\ldots,X_{n-1}$, and one sequence $Y=(Y_0,Y_1)$ with $Y_0<Y_1$.
-The weighted edge set is
-\begin{align}
- w(X_iX_j)&=n &&(0\leq i<j<n),\\
- w(X_iY_{i\bmod 2})&=a_i:=3n+i+1 &&(0\leq i<n).
-\end{align}
-There are no other edges. In particular there is no edge joining $Y_0$ to
-$Y_1$. Each pair of sequences has exactly one alignment edge, so its
-pairwise matching is automatically order compatible. All sequences have
-length at most two. Every positive edge weight lies in $[n,4n]$; dividing
-all weights by $n$ gives the interval $[1,4]$ without changing any greedy
-choice or approximation ratio. The integer weights use $O(\log n)$ bits.
-
-\begin{theorem}\label{thm:main}
-For the instance above, whenever the remaining singleton indices are
-$\{k,\ldots,n-1\}$, neither $Y$ character has been placed, and $n-k\geq10$,
-the unique minimum-loss column is $\{X_k\}$. Consequently every execution
-of the rule first places $X_0,\ldots,X_{n-10}$ in separate columns, gaining
-zero weight. Even if the continuation is then chosen arbitrarily, its total
-score satisfies
+Take singleton rows $X_0,\ldots,X_{n-1}$ and one row $(Y_0,Y_1)$. The edges and weights are
 \[
- \ALG\leq72n,
- \qquad
- \OPT\geq n\binom n2.
+ w(X_iX_j)=n\quad(0\le i<j<n),\qquad
+ w(X_iY_{i\bmod2})=a_i=3n+i+1\quad(0\le i<n).
 \]
-The execution exists and terminates. For any continuation that follows the
-rule on the indicated prefix,
+There are no other edges. Each row pair has exactly one edge, so the pairwise condition holds. These are weights on input edges. No fixed substitution matrix is required. Dividing by $n>0$ places the weights in $[1,4]$ without affecting the choices or the ratio.
+
+Write $R$ for the remaining singleton indices and $R_b=\{i\in R:i\bmod 2=b\}$ for $b=0,1$. A suffix state has $R=[k,n)$, an integer interval, and both $Y$ characters remain. We write $r=|R|$, $p=|R_0|$ and $q=|R_1|$.
+
+\begin{proposition}[Weights and frontier connectivity]\label{prop:instance}
+Every $a_i$ for $i<n$ belongs to $[n,4n]$. On every interval $|p-q|\le1$. For $r\ge5$ and either end $b$, the frontier of $R$ and $Y_b$ has a vertex adjacent to every other vertex. The same holds on $R_b$ and $Y_b$.
+\end{proposition}
+\begin{proof}
+Use $0\le i\le n-1$ for the weight bounds. Adding two consecutive indices adds one of each parity, so induction from lengths zero and one proves balance. Take any $i\in R_b$. Then $X_i$ meets $Y_b$ and every other singleton.
+\end{proof}
+
+In a forward step the current $Y$ position is $y\in\{0,1,2\}$, with $2$ denoting exhaustion. A column takes $C\subseteq R$ and may take $Y_y$ if $y<2$. Its gain is $n\binom{|C|}{2}$ plus the sum of $a_i$ for $i\in C_y$ when $Y_y$ is taken. Its successor removes $C$ and increments $y$ if the column takes $Y_y$. This counts each retained edge exactly once.
+
+\begin{proposition}[Termination]\label{prop:termination}
+Every finite state with $y\le2$ admits a complete greedy run. This includes the initial state.
+\end{proposition}
+\begin{proof}
+At a nonterminal state a remaining singleton or the current $Y$ alone supplies a legal column. The family of legal columns is finite. Choose a minimizer and induct on $|R|+2-y$, which decreases strictly.
+\end{proof}
+
+\section{An obstruction independent of the continuation}
+
+When both $Y$ characters remain, the forward rule compares the following costs for $c=|C|$.
+\begin{align*}
+ \loss(C)&=nc(r-c)+\sum_{i\in C}a_i,\qquad c>0,\\
+ \loss(C\cup\{Y_0\})&=nc(r-c)+\sum_{i\in (R_0\setminus C)\cup C_1}a_i .
+\end{align*}
+The clique contributes the crossing pairs. A chosen singleton whose partner is outside the column loses its match. Taking $Y_0$ also loses the matches of the unchosen even singletons.
+
+\begin{lemma}[Cut inequalities]\label{lem:rectangle}
+For $2\le c\le r$ one has $c(r-c)+3c>r+3$. If $p,q\ge5$, $|p-q|\le1$, $0\le s\le p$ and $0\le t\le q$, then
 \[
- \frac{\ALG}{\OPT}\leq\frac{72}{\binom n2}
-   =\frac{144}{n(n-1)}.
+ (s+t)(p+q-s-t)+3(p-s+t)>p+q+3 .
+\]
+\end{lemma}
+\begin{proof}
+For the first bound the difference is $(c-1)(r-c)+2c-3>0$. For the second, minimize separately in $s$ and $t$. The polynomial is concave in each variable. In detail, if $Q(x)=-x^2+bx+d$ and $0\le x\le a$ with $a>0$, then
+\[
+ a(Q(x)-B)=(a-x)(d-B)+x(Q(a)-B)+ax(a-x).
+\]
+An endpoint lower bound $B$ holds throughout. The rectangle corners give $3p,pq,pq+3p+3q,3q$. Each is at least $p+q+4$, by balance and $(p-2)(q-2)\ge0$.
+\end{proof}
+
+\begin{lemma}[A forced prefix]\label{lem:prefix}
+Let $n>0$ and $R\subseteq[0,n)$ have least element $k$, with $p,q\ge5$ and $|p-q|\le1$. With both $Y$ characters available, the unique forward minimum is $\{X_k\}$. This applies to every suffix with $r\ge10$.
+\end{lemma}
+\begin{proof}
+A singleton $X_i$ costs $n(r-1)+a_i\le n(r+3)$ and the least index uniquely minimizes this. For $c\ge2$ and no $Y_0$, the cost exceeds $n(r+3)$ by Lemma~\ref{lem:rectangle} and $a_i\ge3n$. With $Y_0$, set $s=|C_0|$ and $t=|C_1|$. There are $p-s+t$ lost matches, so the rectangle bound gives the same strict comparison. Proposition~\ref{prop:instance} supplies the suffix balance.
+\end{proof}
+
+A \emph{controlled run} is a complete forward run required to minimize loss only on suffix states with $r\ge10$. There is no restriction on its other choices except legality.
+
+\begin{proposition}[A residual budget]\label{prop:budget}
+From any remaining set $R$, a run earns at most
+\[
+ B(R)=n\binom{|R|}2+\sum_{i\in R}a_i.
+\]
+If $R\subseteq[0,n)$ and $|R|\le9$, this is at most $72n$. Every controlled run from the initial state therefore earns at most $72n$. The alignment of all singletons with $Y_0$, followed by $Y_1$, earns at least $n\binom n2$.
+\end{proposition}
+\begin{proof}
+The gain on $C$ is at most $B(C)$. For $c=|C|$ and $d=|R\setminus C|$, the identity $\binom{c+d}2=\binom c2+\binom d2+cd$ gives $B(C)+B(R\setminus C)\le B(R)$. Induct on the run. For $r\le9$ the budget is at most $36n+9(4n)$. Lemma~\ref{lem:prefix} forces a zero-gain singleton at every earlier step, leaving the next suffix. The indicated alignment retains every clique edge.
+\end{proof}
+
+\begin{theorem}[Arbitrary continuation]\label{thm:robust}
+For $n\ge10$ a complete greedy run exists. For every controlled score $z$ and the score $F$ of placing all singletons with $Y_0$,
+\[
+ z\le72n,\qquad n\binom n2\le F,\qquad z\binom n2\le72F .
+\]
+For each integer $K\ge0$ there is such an instance with $Kz<F$ for every controlled run.
+\end{theorem}
+\begin{proof}
+Start with the forced column in Lemma~\ref{lem:prefix} and use Proposition~\ref{prop:termination} for completion. Multiply the bounds of Proposition~\ref{prop:budget} to obtain the comparison. Taking $n=72K+11$ gives $72Kn<n(n-1)\le n\binom n2$.
+\end{proof}
+
+\section{The exact greedy score}
+
+The singleton phase continues until $r=5$. To see why, track the smaller side of a proposed cut and how many matching edges it loses.
+
+\begin{lemma}[The singleton threshold]\label{lem:threshold}
+For $C\subseteq R$ put $u=\min(c,r-c)$, $v=\max(c,r-c)$, $m=\min(p,q)$ and $M=(R_0\setminus C)\cup C_1$. Then $m\le u+|M|$. For any $0\le b\le nv$ with $b\le a_i$ on $R$,
+\[
+ \loss(C\cup\{Y_0\})\ge bm.
+\]
+For a suffix with $r\ge6$, the forward minimum is uniquely $\{X_k\}$.
+\end{lemma}
+\begin{proof}
+The missed even indices number at least $p-c$, and the selected odd indices number at least $q-(r-c)$. Use the first bound if $c\le r-c$ and the second otherwise. The crossing cost is $nuv\ge bu$ and the missed matches cost at least $b|M|$.
+
+By Proposition~\ref{prop:instance}, $m=\lfloor r/2\rfloor$ on a suffix. For $r\ge6$ other than $7$, take $b=3n$. Then $v\ge3$ and $3m\ge r+3$. This gives at least $n(r+3)$, strictly more than $n(r-1)+a_k=n(r+3)-r+1$. For $r=7$, take $b=a_k=4n-6$, valid since $v\ge4$. The bound $3(4n-6)$ exceeds $10n-6$ since $n\ge7$. Columns omitting $Y_0$ are handled by Lemma~\ref{lem:rectangle} for $c\ge2$ and strict increase of the singleton costs for $c=1$.
+\end{proof}
+
+\begin{lemma}[The cut at five]\label{lem:five}
+At $r=5$ in a suffix, the unique forward minimum takes $Y_0$ and exactly the even singletons. Its loss is $6n$.
+\end{lemma}
+\begin{proof}
+The parity sizes are $2,3$ in some order by Proposition~\ref{prop:instance}. Taking all and only the even indices with $Y_0$ cuts the clique between these classes and loses no match. Any other choice with $Y_0$ has $M\ne\varnothing$. For $c=0,5$, Lemma~\ref{lem:threshold} gives $|M|\ge2$. For $c=1,4$ it gives $|M|\ge1$ and the crossing cost is $4n$. For $c=2,3$ the crossing cost itself is $6n$. In all cases the cost exceeds $6n$ since each match weighs strictly more than $3n$. Omitting $Y_0$ costs more than $7n$ for a singleton and more than $8n$ for $c\ge2$ by Lemma~\ref{lem:rectangle}.
+\end{proof}
+
+\begin{proposition}[Choosing an end]\label{prop:ends}
+In a suffix with $r\ge6$, either end uniquely selects $X_k$ alone. With $r=5$, exposing $Y_b$ gives the unique choice $Y_b$ together with $R_b$. When the only remaining $Y$ character is $Y_j$ and every remaining singleton has parity $j$, the unique minimum takes the whole remainder. Every forward greedy run is allowed by the rule with a choice of end.
+\end{proposition}
+\begin{proof}
+A cut omitting $Y_b$ has the same loss from either end. A cut taking $Y_1$ with $C$ costs exactly what taking $Y_0$ with $R\setminus C$ costs. The crossing pairs agree and the same matches are lost. Complementing the singleton part only when taking $Y$ is an involution of the admissible choices. Apply Lemmas~\ref{lem:threshold} and~\ref{lem:five}. With one $Y_j$ left in the stated configuration, taking everything costs zero. Every other nonempty choice loses a matching edge. Always choosing the left end realizes the forward rule.
+\end{proof}
+
+\begin{theorem}[Exact greedy value]\label{thm:exact}
+For $n\ge5$ the possible scores of complete forward greedy runs form the singleton $\{24n-10\}$. The score stays the same when the choice of end is made at every step. The forward alignment assigns the ranks
+\[
+ X_i\longmapsto
+ \begin{cases}
+ i,&i<n-5,\\
+ n-5+(i\bmod2),&i\ge n-5,
+ \end{cases}
+ \qquad Y_j\longmapsto n-5+j .
 \]
 \end{theorem}
+\begin{proof}
+Proposition~\ref{prop:termination} supplies a run. By Proposition~\ref{prop:ends}, before $r=5$ each chosen column isolates one singleton at zero gain and advances the suffix. The final five singletons form their parity classes together with their partners. Proposition~\ref{prop:instance} gives class sizes $2,3$ and connectivity at every cut, including the final remaining class. The retained clique pairs contribute $n(\binom22+\binom32)=4n$. The last five matches contribute
+\[
+ (4n-4)+(4n-3)+(4n-2)+(4n-1)+4n=20n-10 .
+\]
+For the displayed ranks, a retained unordered pair must have both indices in one of the last parity classes, since the earlier ranks are distinct and below both $Y$ ranks. Conversely every such pair is retained. Exactly the last five matching edges have equal ranks at their ends, giving the same total by direct scoring.
+\end{proof}
 
-\begin{corollary}\label{cor:noconstant}
-The specified greedy rule has no constant worst-case approximation factor,
-even on pairwise alignment graphs with one length-two sequence, all other
-sequences of length one, and positive weight ratio at most four. More
-explicitly, for every integer $K\geq0$, choosing $n=72K+11$ gives a feasible
-alignment of weight strictly greater than $K$ times the weight of every
-complete run following the rule on the forced prefix.
+\section{Optimal continuations and optimal alignments}
+
+For $S\subseteq[0,n)$ let
+\[
+ J_b(S)=n\binom{|S|}{2}+\sum_{i\in S_b}a_i,\qquad
+ J(S)=\max\{J_0(S),J_1(S)\}.
+\]
+The value $J_b(S)$ is earned by taking all of $S$ with $Y_b$ and placing the other $Y$ character separately in the required order.
+
+\begin{lemma}[A partition bound]\label{lem:partition}
+If $R\subseteq[0,n)$, $r\ge7$, $C\subseteq R$ and $D=R\setminus C$, then
+\[
+ J_0(C)+J_1(D)\le J(R).
+\]
+Any legal forward run from $R$ with both $Y$ characters available earns at most $J(R)$.
+\end{lemma}
+\begin{proof}
+For either $b$, the identity
+\[
+ J_b(R)=J_b(C)+J_b(D)+n|C||D|
+\]
+follows by counting crossing pairs. If $|C|\ge4$, changing the partner for $D$ can earn at most $4n|D|$, covered by the crossing term. Thus the left side is at most $J_0(R)$. Otherwise $|D|\ge4$, and changing the partner for $C$ gives the comparison with $J_1(R)$.
+
+For a run take $C$ to be the singletons placed with $Y_0$. All other columns involve only $D$. They retain at most all clique edges on $D$ and the matching edges of $D_1$. Equivalently, induct on the run. Once $Y_0$ is gone the bound is $J_1$ on the remaining set. Before $Y_0$ is taken, any column omitting it can be joined to the $D$ part of the partition of the tail, using the displayed identity. The first bound then applies.
+\end{proof}
+
+\begin{lemma}[A closed formula]\label{lem:closed}
+For $R=[k,n)$, $k\le n$, put $h=\lceil r/2\rceil$. Then
+\[
+ J(R)=V_n(r):=n\binom r2+h(4n+1-h).
+\]
+\end{lemma}
+\begin{proof}
+Read the weights from the right. The parity of the last singleton has the $h$ weights $4n,4n-2,\ldots,4n-2(h-1)$ and the other has $\lfloor r/2\rfloor$ weights starting at $4n-1$ and decreasing by two. The first sum dominates term by term and equals $h(4n+1-h)$. For the empty interval both sums vanish. Equivalently, extending an interval of length $2m$ to length $2m+2$ adds one term of each parity. The sums at length $2m$ are $m(3n+k+m)$ and $m(3n+k+m+1)$, in order starting with the parity of $k$. At length $2m+1$ the sums are $(m+1)(3n+k+m+1)$ and $m(3n+k+m+1)$.
+\end{proof}
+
+\begin{theorem}[Sharp continuation bound]\label{thm:tail}
+For $n\ge9$, the maximum score over controlled runs is exactly $56n-20$.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:prefix} identifies the controlled runs, up to zero-gain prefix steps, with arbitrary continuations on $[n-9,n)$. The bound of Lemma~\ref{lem:partition} is attained by a joint column with the better partner and a separate column for the other $Y$. Both columns are unconstrained since the suffix has size nine. By Lemma~\ref{lem:closed} the value is $V_n(9)=36n+5(4n-4)$.
+\end{proof}
+
+\begin{theorem}[Optimal trace]\label{thm:opt}
+For $n\ge7$, the maximum over all assignments of alignment ranks is
+\[
+ \OPT=V_n(n)=\max\{J_0([0,n)),J_1([0,n))\}.
+\]
+\end{theorem}
+\begin{proof}
+For a rank assignment let $C$ contain exactly those indices with the rank of $Y_0$ and let $D$ be its complement. Every retained singleton pair lies in $\binom C2$ or $\binom D2$, where these denote the families of two-element subsets. A retained match in $C$ must be even since the $Y$ ranks differ. A retained match in $D$ must be odd. Lemma~\ref{lem:partition} bounds the total by $J([0,n))$. Assign $Y_0,Y_1$ ranks $0,1$ and give every singleton a common rank, either $0$ or $1$. The respective scores are exactly $J_0([0,n))$ and $J_1([0,n))$. Apply Lemma~\ref{lem:closed}.
+\end{proof}
+
+\begin{corollary}[No constant factor]\label{cor:gap}
+For each integer $K\ge0$ there is an $n\ge10$ for which a complete run exists and every minimum-loss run, even with adaptive choices of end, has $K\ALG<\OPT$.
 \end{corollary}
-
-The conclusion is independent of how ties are broken: the relevant choices
-are unique. It is also independent of any changes made to the algorithm
-after only nine singleton characters remain. The loss is caused by the
-repeated destruction of the singleton clique during the forced prefix.
-
-\section{Proof of the forced prefix}
-
-Let the unplaced singleton set be $R=\{k,\ldots,n-1\}$, put $r=|R|$, and
-partition $R$ into its even and odd indices. Their numbers $p,q$ satisfy
-$p+q=r$ and $|p-q|\leq1$. If $r\geq10$, then $p,q\geq5$.
-The frontier is the singleton set together with $Y_0$. The singleton
-clique is connected, and at least one even singleton is adjacent to $Y_0$.
-Thus the frontier has one connected component and its source-supercomponent
-selection is unique. Section 4.2's greedy heuristic explicitly treats every
-character as free when computing each component's candidate cut. This is
-the heuristic's relaxation of branching constraints, rather than a claim
-that the exact search never produces such constraints. The heuristic hence
-uses exactly the minimum-loss rule defined above at every state in this
-proof.
-
-Let $C\subseteq R$ be the singleton part of a candidate column, with
-$c=|C|$. If the column omits $Y_0$, its exact loss is
-\begin{equation}\label{eq:no-y}
- \loss(C)=nc(r-c)+\sum_{i\in C}a_i.
-\end{equation}
-The first term counts clique edges crossing the column. Every matching
-edge at a selected singleton is lost, since both $Y$ characters remain
-outside the column.
-
-If the column includes $Y_0$, let $s$ and $t$ be the numbers of even and
-odd indices in $C$. Its exact loss is
-\begin{equation}\label{eq:with-y}
- \loss(C\cup\{Y_0\})=
- nc(r-c)+\sum_{\substack{i\in R\setminus C\\ i\text{ even}}}a_i
-             +\sum_{\substack{i\in C\\ i\text{ odd}}}a_i.
-\end{equation}
-An even selected singleton retains its matching edge; an even unselected
-singleton loses it when $Y_0$ is placed. An odd selected singleton loses its
-edge to the future character $Y_1$.
-
-\begin{lemma}\label{lem:rectangle}
-If integers $p,q\geq5$ satisfy $|p-q|\leq1$, and $0\leq s\leq p$,
-$0\leq t\leq q$, then
-\[
- (s+t)(p+q-s-t)+3(p-s+t)>p+q+3.
-\]
-\end{lemma}
 \begin{proof}
-The displayed polynomial is concave in each variable separately, so its
-minimum on the rectangle occurs at a corner. The four corner values are
-\[
- 3p,\quad pq,\quad pq+3p+3q,\quad3q.
-\]
-Each is at least $p+q+4$. For $3p$ and $3q$, this follows from balance and
-$p,q\geq5$. For $pq$, use
-$(p-2)(q-2)\geq0$ and $p+q\geq10$; the remaining corner is larger.
-For completeness, the one-variable concavity step is the polynomial
-identity, for $Q(x)=-x^2+bx+c$ and $0\leq x\leq a$,
-\[
- a\bigl(Q(x)-B\bigr)
- =(a-x)(c-B)+x\bigl(Q(a)-B\bigr)+ax(a-x).
-\]
-If both endpoints are at least $B$ and $a>0$, every term on the right is
-nonnegative. Apply this identity first in $t$, then in $s$.
+Use the instance from Theorem~\ref{thm:robust}. A forward greedy run is controlled, and Proposition~\ref{prop:ends} makes it an admissible run with end choices. All these runs have the same score by Theorem~\ref{thm:exact}. The feasible score $F$ is bounded by Theorem~\ref{thm:opt}.
 \end{proof}
 
-\begin{lemma}\label{lem:unique}
-In a suffix state with $r\geq10$, every column other than a column
-$\{X_i\}$ has loss strictly greater than $n(r+3)$. Every column
-$\{X_i\}$ has loss at most $n(r+3)$, and the unique cheapest such column
-is $\{X_k\}$.
-\end{lemma}
-\begin{proof}
-For a column omitting $Y_0$ and containing $c\geq2$ singletons,
-equation~\eqref{eq:no-y} and $a_i\geq3n$ give the lower bound
-$n[c(r-c)+3c]$. Since $c\leq r$,
-\[
- c(r-c)+3c-(r+3)=(c-1)(r-c)+2c-3>0.
-\]
-A column containing $Y_0$ has, by~\eqref{eq:with-y}, loss at least
-\[
- n\bigl[(s+t)(p+q-s-t)+3(p-s+t)\bigr],
-\]
-which is strictly greater than $n(r+3)$ by Lemma~\ref{lem:rectangle}.
-This includes the candidate $\{Y_0\}$ and every candidate containing all
-remaining singletons.
+Every finite real factor is bounded above by an integer. More precisely, $V_n(n)=n^3/2+O(n^2)$, so $\OPT/\ALG\sim n^2/48$. For instance, at $n=10$ greedy earns $230$, the best controlled run earns $540$, and the optimum is $630$.
 
-Finally, the exact singleton loss is
-\[
- \loss(\{X_i\})=n(r-1)+a_i\leq n(r+3).
-\]
-Because $a_i=3n+i+1$ is strictly increasing in $i$, this loss is uniquely
-minimized by the smallest remaining index $k$. A singleton column contains
-no input edge and thus gains zero weight.
-\end{proof}
+\section{Scope and verification}
 
-\section{Score bound and termination}
+The question of \cite[\S6, p.~118]{kececioglu} allows a simple variant. These examples rule out the specified minimum-loss rule, its adaptive choice of end and the indicated late switch to arbitrary columns. Prescribing a terminal in the cut or changing the local objective may change the first column. The examples give no complexity lower bound for other algorithms. The catalogue question \texttt{kececioglu1993.5} therefore remains partial.
 
-The state after the unique choice $\{X_k\}$ is the same type of state with
-$k$ replaced by $k+1$. This proves the asserted forced prefix by induction.
-Exactly nine singleton vertices remain when that argument stops. Only
-edges between still unplaced vertices can subsequently be retained.
-There are at most $\binom92=36$ remaining clique edges of weight $n$,
-and at most nine matching edges, each of weight at most $4n$. Therefore
-every legal continuation, greedy or otherwise, has weight at most
-\[
- 36n+9(4n)=72n.
-\]
-The formal proof uses this as a potential bound for every remaining state:
-with singleton set $R$, the potential is
-\[
- B(R)=n\binom{|R|}{2}+\sum_{i\in R}a_i.
-\]
-The gain of a column plus the potential after that column is at most the
-potential before it. Matching terms partition over the selected and
-remaining singleton sets; clique terms use
-$\binom{c+d}{2}=\binom c2+\binom d2+cd$. The potential may count matching
-edges whose $Y$ endpoint was already placed, which only enlarges the upper
-bound. This proves the continuation bound without assuming how its columns
-are chosen.
+The Lean model counts immediate loss, gain and retained edges using finite sets. For a forward alignment the pair score sums over unordered pairs and the match score tests equality of column ranks. For alternating ends the formal run permits arbitrary legal continuation once both $Y$ characters have been taken. On this family that state is empty. The identification of a connected frontier with a single source in the published algorithm and the assembly of columns from alternating ends are the interpretations above. The leading asymptotic term follows directly from the exact formulas.
 
-Place all $X_i$ and $Y_0$ in one column and place $Y_1$ later. This is legal
-and retains the entire singleton clique, establishing
-$\OPT\geq n\binom n2$. It can also retain some matching edges; they are
-not needed for the lower bound.
-
-At every nonterminal state, at least one legal nonempty frontier column
-exists and only finitely many such columns exist. A minimum-loss column
-therefore exists. Each step strictly decreases the number of unplaced
-characters, so every sequence of such choices terminates. This proves the
-existence clause in Theorem~\ref{thm:main} as well as its score assertions.
-
-For Corollary~\ref{cor:noconstant}, use $\binom n2\geq n-1$ and
-$n=72K+11$. Then
-\[
- K\ALG\leq72Kn<n(n-1)\leq n\binom n2\leq\OPT.
-\]
-Every finite real approximation factor is bounded by an integer factor,
-so the integer statement rules out all constant factors.
-
-\section{Formalization, checks, and remaining questions}
-
-The Lean project models the construction directly. A state records the
-finite set of unplaced singleton indices and the next unplaced $Y$
-position. A column records a subset of those indices and whether it takes
-that $Y$ position. The definitions of \texttt{loss} and \texttt{gain}
-count exactly the clique edges and matching edges described above.
-\texttt{Run} permits arbitrary legal columns. \texttt{GreedyRun} minimizes
-loss at every step. \texttt{ControlledRun} requires minimization only in
-the forced suffix states, and permits arbitrary behavior elsewhere.
-
-The proof code has no solution placeholders or added axioms. It is a
-\emph{source-reviewed, uncompiled draft}; neither a Lean kernel check nor
-a Palomar Comparator/NanoDa run is claimed. The independent Challenge
-imports the theorem-free definitions, and the Solution imports the proofs
-and restates the same declarations. The manuscript's finite column theorem
-is the theorem specified by that package. Identification with the source
-algorithm's preprocessing, and the elementary interpretation of column
-gains as graph trace weights, are prose bridges rather than externally
-assumed Lean theorems. No theorem about an NP-hardness reduction is claimed.
-
-\begin{center}
-\begin{tabular}{p{0.34\textwidth}p{0.57\textwidth}}
-\toprule
-Mathematical claim & Lean declaration or module \\
-\midrule
-Lemma~\ref{lem:rectangle} & \texttt{rectangle\_cut\_bound}, \texttt{Numeric} \\
-Lemma~\ref{lem:unique} and suffix balance & \texttt{minimum\_iff\_singleton}, \texttt{suffix\_minimum} \\
-Arbitrary continuation bound & \texttt{run\_le\_budget}, \texttt{small\_tail\_bound} \\
-Execution exists and terminates & \texttt{valid\_decreases}, \texttt{initial\_greedy\_exists} \\
-Theorem~\ref{thm:main} & \texttt{quantitative\_obstruction}, \texttt{ratio\_certificate} \\
-Corollary~\ref{cor:noconstant} & \texttt{no\_constant\_factor} \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-The independent Python checker constructs literal weighted edges, enumerates
-all legal columns at every forced state for $10\leq n\leq14$, and checks
-the unique minimum against directly counted lost edges. It also computes
-optimal arbitrary continuations from the nine-singleton suffix by dynamic
-programming over all remaining states, comparing the loss formula with
-the literal graph in those states. The checker is a finite diagnostic,
-not the proof of the unbounded family.
-
-The catalogue entry remains \emph{partial}: its additional allowance for
-a simple variant is not resolved. The broader question
-\texttt{kececioglu1993.4}, existence of a constant-factor polynomial-time
-algorithm for maximum weight trace, is also not resolved by this
-counterexample. A variant that protects a repeated-sequence terminal,
-chooses columns by retained rather than immediately lost weight, or uses
-lookahead needs a separate analysis. The present proof identifies the
-precise failure of the original local objective on a particularly short,
-bounded-weight family.
+The accompanying proof map associates the numbered results with Lean declarations. The independent graph check enumerates the columns from either end at each forced state for $5\le n\le14$. It counts literal lost edges and optimizes small unrestricted continuations by dynamic programming.
 
 \begin{thebibliography}{9}
-\bibitem{K93}
-J. D. Kececioglu.
+\bibitem{kececioglu}
+J.~D. Kececioglu.
 \emph{The Maximum Weight Trace Problem in Multiple Sequence Alignment}.
-In Combinatorial Pattern Matching, LNCS 684, pp.~106--119, 1993.
-\href{https://doi.org/10.1007/BFb0029800}{doi:10.1007/BFb0029800}.
-Author copy: \url{https://www2.cs.arizona.edu/~kece/Research/papers/K93a.pdf}.
+Combinatorial Pattern Matching, LNCS 684, pp.~106--119, 1993.
+\href{https://doi.org/10.1007/BFb0029800}{DOI 10.1007/BFb0029800}.
+\href{https://www2.cs.arizona.edu/~kece/Research/papers/K93a.pdf}{Author copy}.
 
-\bibitem{F04}
+\bibitem{fauster}
 J. Fauster.
-\emph{Ein metaheuristischer L\"osungsansatz f\"ur das Multiple Sequence
-Alignment Problem}.
+\emph{Ein metaheuristischer L\"osungsansatz f\"ur das Multiple Sequence Alignment Problem}.
 Diploma thesis, Technische Universit\"at Wien, 24 February 2004.
-\url{https://www.ac.tuwien.ac.at/files/pub/fauster_03.pdf}.
+\href{https://ac.tuwien.ac.at/files/pub/fauster_03.pdf}{Thesis}.
 \end{thebibliography}
-
 \end{document}

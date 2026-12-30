@@ -1,7 +1,10 @@
-import Mathlib
+module
+
+public import Mathlib
+
+@[expose] public section
 
 open scoped BigOperators
--- BEGIN SHARED DEFINITIONS
 namespace FoldingGap
 
 /-- A literal finite directed graph, with separately supplied adjacency lists. -/
@@ -47,8 +50,8 @@ def Binary {V S : Type*} (N : Graph V S) : Prop :=
 def Fork {V S : Type*} (N : Graph V S) (v x y : V) : Prop :=
   ∃ a b, Arc N v a ∧ Arc N v b ∧ a ≠ b ∧ Reach N a x ∧ Reach N b y
 
-/-- Full binary Q² from the source: its indexing permits choosing one child
-    twice. Ancestry is imposed separately, exactly as in R3. -/
+/-- The binary Q² rule permits using a single child twice.
+    Condition R3 imposes ancestry separately. -/
 def Speciation {V S : Type*} (N : Graph V S) (v x y : V) : Prop :=
   (Fork N v x x ∨ Fork N v x y ∨ Fork N v y y) ∧
     Reach N v x ∧ v ≠ x ∧ Reach N v y ∧ v ≠ y
@@ -65,9 +68,9 @@ inductive Realizes {V S : Type*} (N : Graph V S) : Tree S → V → Prop
       Realizes N l x → Realizes N r y → Speciation N v x y →
       Realizes N (.node l r) v
 
-/-- Literal event-labeled gene tree: one duplication root above two
+/-- A duplication root sits above a pair of
     all-speciation subtrees. Its root maps to an actual arc (u,v).
-    R1 and R2 are the recursive Realizes rules; the arc and reachability
+    R1 and R2 are the recursive Realizes rules. The arc and reachability
     conditions are the source's R3 ancestry constraints. -/
 def PairReconciles {V S : Type*} (N : Graph V S) (l r : Tree S) : Prop :=
   ∃ u v x y, Arc N u v ∧ Reach N v x ∧ Reach N v y ∧
@@ -92,7 +95,7 @@ def triple {k : ℕ} (flip : Bool) : Tree (Species k) :=
   if flip then .node (.leaf aTaxon) (.node (.leaf bTaxon) (.leaf cTaxon))
   else .node (.node (.leaf aTaxon) (.leaf bTaxon)) (.leaf cTaxon)
 
-/-- Add arbitrary many shared outgroups; the remaining index strictly decreases. -/
+/-- Extend the core by a common outgroup comb. -/
 def pad {k : ℕ} (t : Tree (Species k)) (j : ℕ) : Tree (Species k) :=
   if h : j < k then .node (.leaf (Sum.inr ⟨j,h⟩)) (pad t (j+1)) else t
 termination_by k-j
@@ -149,8 +152,7 @@ def witness (k : ℕ) : Graph (OVertex k) (Species k) where
   rank := OVertex.rank
 
 /-- Internal gene vertices are retained, while the two final arcs of each
-    species are identified. This is Definition 5 applied to Definition 7
-    of Hellmuth--Huber--Moulton, not maximal-subtree folding. -/
+    species are identified as in Definitions 5 and 7 of Hellmuth, Huber and Moulton. -/
 inductive FVertex (k : ℕ) where
   | root | dup
   | stem : Bool → Fin k → FVertex k
@@ -212,4 +214,3 @@ def folded (k : ℕ) : Graph (FVertex k) (Species k) where
 
 
 end FoldingGap
--- END SHARED DEFINITIONS

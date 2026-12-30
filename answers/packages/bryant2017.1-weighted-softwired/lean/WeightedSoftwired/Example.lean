@@ -1,8 +1,8 @@
-import WeightedSoftwired.Defs
+module
 
-/-! A literal binary, one-reticulation network. All finite checks below use the ordinary
-decide tactic: no native_decide, external oracle, or additional axiom is introduced.
-The source has been reviewed; these draft Lean proof scripts have not been compiled. -/
+public import WeightedSoftwired.Defs
+
+@[expose] public section
 
 set_option maxRecDepth 100000
 set_option maxHeartbeats 0
@@ -36,7 +36,8 @@ theorem example_suppression : ∀ b : Bool,
     suppress (suppress (switchingEdges b) (if b then 1 else 3)) 4 =
       (reducedEdges b).image (fun e => (reducedEmbedding b e.1, reducedEmbedding b e.2)) ∧
     Function.Injective (reducedEmbedding b) ∧
-    (∀ i : Fin 4, reducedEmbedding b ⟨i.val + 3, by omega⟩ = ⟨i.val + 5, by omega⟩) := by
+    (∀ i : Fin 4, reducedEmbedding b ⟨i.val + 3, Nat.add_lt_add_right i.isLt 3⟩ =
+      ⟨i.val + 5, Nat.add_lt_add_right i.isLt 5⟩) := by
   decide +kernel
 
 theorem example_nonisomorphic :
@@ -50,8 +51,7 @@ theorem example_nonisomorphic :
   have hl : v ∈ ({3, 4, 5, 6} : Finset (Fin 7)) := (hleaf v).mpr (by simp [hfv])
   rcases hv with hv | hv <;> simp [hv] at hl
 
-/-- Independent minima over all 32 raw-network assignments and all eight reduced-tree
-assignments agree for both switchings and every one of the 16 binary leaf patterns. -/
+/-- Suppression preserves the parsimony minimum for every binary character. -/
 theorem example_parsimony_reduction : ∀ (b : Bool) (χ : Fin 4 → Bool),
     rawParsimony b χ = reducedParsimony b χ := by
   decide +kernel
@@ -72,7 +72,6 @@ private theorem rational_pow_strict {a b : ℚ} (ha : 0 < a) (hab : a < b) (k : 
   induction k with
   | zero => simpa using hab
   | succ k ih =>
-      change a ^ ((k + 1) + 1) < b ^ ((k + 1) + 1)
       rw [pow_succ a (k + 1), pow_succ b (k + 1)]
       have hb : 0 < b := lt_trans ha hab
       calc

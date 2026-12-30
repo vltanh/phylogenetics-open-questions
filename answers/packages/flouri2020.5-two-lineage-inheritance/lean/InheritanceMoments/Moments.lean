@@ -1,5 +1,8 @@
-import InheritanceMoments.Defs
+module
 
+public import InheritanceMoments.Defs
+
+@[expose] public section
 noncomputable section
 
 open MeasureTheory ProbabilityTheory
@@ -116,7 +119,7 @@ theorem countMass_total (μ : Law) (n : ℕ) :
   simp [countProbability_total]
 
 /-- Integrating the complete-history likelihood gives a finite linear combination
-of routing moments; all continuous-time and observation terms remain in the coefficients. -/
+of routing moments with continuous-time and observation factors in the coefficients. -/
 theorem routingAverage_eq {S : Type*} [Fintype S] (μ : Law)
     (left right : S → ℕ) (coefficient : S → ℝ) :
     routingAverage μ left right coefficient =
