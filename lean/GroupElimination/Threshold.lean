@@ -37,7 +37,7 @@ theorem seven_leaf_obstruction : ∃ W : Weights,
     (split W 2 2 ≠ 0 ∧ split W 2 2 ≠ 1/15 ∧ split W 2 2 ≠ 1/9) ∧
     ¬ (∀ c t, 0<c → c+leaves t ≤ 8 → joint W c t = clade W c (leaves t)*mass W t) := by
   obtain ⟨u,lo,hi,cubic⟩ := threshold_parameters
-  obtain ⟨W,first,second⟩ := threshold_weights lo hi
+  obtain ⟨W,_,first,second⟩ := threshold_weights lo hi
   have data : ThresholdMoments W u := ⟨cubic,first,second⟩
   refine ⟨W, (bounded_elimination_iff W 7).mpr (fun _ _ _ => threshold_seven_tests data), ?_, ?_⟩
   · rw [quartet_probability, first]

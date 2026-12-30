@@ -19,7 +19,7 @@ private def blend (A B : Weights) (p : ℝ) (hp : 0 ≤ p) (hp' : p ≤ 1) : Wei
   nonneg i j := add_nonneg (mul_nonneg (sub_nonneg.mpr hp') (A.nonneg i j)) (mul_nonneg hp (B.nonneg i j))
   pascal i j := by rw [A.pascal i j,B.pascal i j]; ring
 
-/-- The root lies in a rational interval separating it from the three canonical moments. -/
+/-- The root lies in a rational interval separating it from the canonical moments. -/
 theorem threshold_parameters : ∃ u : ℝ, 176/1000 ≤ u ∧ u ≤ 177/1000 ∧
     10*u^3-15*u^2+8*u-1=0 := by
   let f (u : ℝ) := 10*u^3-15*u^2+8*u-1
@@ -29,9 +29,9 @@ theorem threshold_parameters : ∃ u : ℝ, 176/1000 ≤ u ∧ u ≤ 177/1000 �
       constructor <;> norm_num [f])
   exact ⟨u,lo,hi,hu⟩
 
-/-- Realize the first two diagonal moments by endpoints and one conjugate pair in [0,1]. -/
+/-- The endpoints and an interior conjugate pair realize the prescribed moments with positive weights. -/
 theorem threshold_weights {u : ℝ} (lo : 176/1000 ≤ u) (hi : u ≤ 177/1000) :
-    ∃ W : Weights, W.q 1 1 = u ∧ W.q 2 2 = (175*u^2+22*u-3)/176 := by
+    ∃ W : Weights, (∀ i j, 0 < W.q i j) ∧ W.q 1 1 = u ∧ W.q 2 2 = (175*u^2+22*u-3)/176 := by
   let v := (175*u^2+22*u-3)/176
   have hu : 0 < u := by linarith
   have hU : u^2 ≤ (177/1000:ℝ)^2 := by nlinarith [mul_nonneg (sub_nonneg.mpr hi) (show 0 ≤ 177/1000+u by linarith)]
@@ -53,7 +53,13 @@ theorem threshold_weights {u : ℝ} (lo : 176/1000 ≤ u) (hi : u ≤ 177/1000) 
   have hp : 0 ≤ p := (div_nonneg (sq_nonneg u) hv.le)
   have hp' : p ≤ 1 := (div_le_iff₀ hv).mpr (by linarith)
   let W := blend comb (conjugates x hx hx') p hp hp'
-  refine ⟨W, ?_, ?_⟩
+  refine ⟨W, ?_, ?_, ?_⟩
+  · intro i j
+    have hxp : 0 < x := pos_of_mul_pos_left (hxv.symm ▸ hd : 0 < x*(1-x)) (sub_nonneg.mpr hx')
+    have hyp : 0 < 1-x := pos_of_mul_pos_right (hxv.symm ▸ hd : 0 < x*(1-x)) hx
+    have hpp : 0 < p := div_pos (sq_pos_of_pos hu) hv
+    apply add_pos_of_nonneg_of_pos (mul_nonneg (sub_nonneg.mpr hp') (comb.nonneg i j))
+    exact mul_pos hpp (show 0 < (x^i*(1-x)^j+(1-x)^i*x^j)/2 by positivity)
   · change (1-p)*0 + p*((x^1*(1-x)^1+(1-x)^1*x^1)/2) = u
     rw [show (x^1*(1-x)^1+(1-x)^1*x^1)/2 = x*(1-x) by ring,hxv]
     dsimp [p,d]

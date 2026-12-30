@@ -1,10 +1,11 @@
 version: v0.4
 project:
-  name: Group elimination characterizes three Markov branching laws on cladograms
-  description: A classification under Markov branching, a sharp eight-leaf obstruction, and exclusion
-    of nontrivial mixtures of the three canonical laws.
+  name: Pair elimination for Markov branching cladograms
+  description: For sampling-consistent binary Markov branching, deletion of a prescribed cherry characterizes
+    the comb, uniform and Yule laws. Sparse survivor split comparisons suffice. The sharp threshold
+    for classification of a finite prefix is eight leaves.
   authors:
-  - Formal Phylogenetics research project
+  - The-Anh Vu-Le
   license: Apache-2.0
   responsible_maintainers:
   - The-Anh Vu-Le
@@ -15,27 +16,40 @@ classification:
   msc2020:
   - 60C05
   - 05C05
+  - 92D15
 sources:
-- title: Group elimination characterizes three Markov branching laws on cladograms
+- title: Counterexamples to Aldous's group-elimination conjecture
   type: original-proof
   relationship: other
-  location: docs/paper.pdf in the question package
-  note: This manuscript contains the numbered statements formalized here.
+  location: Formal Phylogenetics, docs/paper.pdf
 - title: Probability distributions on cladograms
   authors:
   - David Aldous
-  type: incollection
+  type: chapter
+  id: doi:10.1007/978-1-4612-0719-1_1
+  location: Section 3, pp. 8–9, Conjecture 2
+  note: Exchangeability and elimination on the complementary labels.
   relationship: background
-  id: url:https://www.stat.berkeley.edu/~aldous/Papers/me69.pdf
-  location: Sections 3–4. Conjecture 2 and a six-leaf example.
   author_endorsement: not-contacted
 - title: Stochastic speciation models for evolutionary trees
   authors:
   - Andy McKenzie
   type: thesis
-  relationship: background
   id: doi:10.26021/1542
-  note: Proves group elimination for the named examples.
+  location: Abstract
+  note: Verification for the classical examples.
+  relationship: background
+  author_endorsement: not-contacted
+- title: Clades, clans, and reciprocal monophyly under neutral evolutionary models
+  authors:
+  - Sha Zhu
+  - James H. Degnan
+  - Mike Steel
+  type: article
+  id: doi:10.1016/j.tpb.2011.03.002
+  location: Sections 3 and 7
+  note: Clade probabilities and the complement convention.
+  relationship: background
   author_endorsement: not-contacted
 - title: Gibbs fragmentation trees
   authors:
@@ -43,16 +57,24 @@ sources:
   - Jim Pitman
   - Matthias Winkel
   type: article
-  relationship: background
   id: doi:10.3150/08-BEJ134
-  note: Proposition 1 gives the normalized splitting recursion. Theorem 2 classifies the additional
-    product-form Gibbs assumption.
+  location: Proposition 1 and Theorem 2
+  note: Sampling consistency for branching rules and the Gibbs subclass.
+  relationship: background
+  author_endorsement: not-contacted
+- title: 'Probabilities on cladograms: Introduction to the alpha model'
+  authors:
+  - Daniel J. Ford
+  type: preprint
+  id: arxiv:math/0511246
+  location: Proposition 41
+  note: Equivalent recursion in terms of conditional split sizes.
+  relationship: background
   author_endorsement: not-contacted
 related_formalizations: []
 status:
-  scope: 'All eight numbered statements: the two presentations of sampling-consistent binary Markov
-    branching, elimination, rigidity, four finite tests, three canonical examples, uniqueness, fixed
-    mixtures and the sharp seven-to-eight-leaf obstruction. The unrestricted conjecture remains open.'
+  scope: Markov splitting rules, exact clade and survivor pattern probabilities, rigidity, classical
+    examples, mixtures and cutoff witnesses. The hierarchy realization is in Bicomb.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -60,67 +82,86 @@ automation:
   methods:
   - method: agent
     models:
-    - GPT-6 family
+    - GPT-6
     framework: OpenAI Codex
-    tool_setup: Formalize-math-paper; original research and parallel source/statement audit.
+    tool_setup: formalize-math-paper 4.8.3, Lean, Mathlib, exact Python calculations and independent
+      proof checks
     cost:
       wall_time: not individually tracked
       spend_usd: not tracked
-      hardware: local machine
-    prompting_notes: Prioritize high-impact long-standing problems and strengthen results toward the
-      original question.
   spend_usd: not tracked
-  notes: See docs/CREDITS.md for attribution.
+  notes: The manuscript byline is Formal Phylogenetics. See docs/CREDITS.md.
 fidelity:
-  divergences: The restriction to Markov branching is explicit in both the manuscript and formalization.
-    A separate statement uses the true joint and marginal probabilities of global mixtures.
+  divergences: A pattern can leave the tree inside a block unspecified. Split probabilities are for
+    a prescribed unordered bipartition. Pascal arrays use indices one less than leaf counts.
 review:
   status: agent-reviewed
-  reviewers:
-  - OpenAI Codex, independent combinatorics agent
-  notes: Checked root-event recursion, normalization, finite tests, signs and size induction against
-    Aldous and McCullagh–Pitman–Winkel. The cutoff proof uses complete survivor patterns.
+  notes: Statement review and exact enumeration are separate from kernel replay. No human verification
+    is claimed.
 alignment:
   namespace: GroupEliminationChallenge
   statements:
-  - source: Theorem 1, normalized to Pascal
+  - source: Normalized splitting rules admit symmetric Pascal weights
     lean: GroupEliminationChallenge.normalized_representation
     module: GroupElimination.Solution
     status: proved
-  - source: Theorem 1, Pascal to normalized
+  - source: Pascal weights give normalized consistent splitting rules
     lean: GroupEliminationChallenge.pascal_representation
     module: GroupElimination.Solution
     status: proved
-  - source: Theorem 2
+  - source: Elimination reduces to complementary root events
     lean: GroupEliminationChallenge.elimination_iff_root
     module: GroupElimination.Solution
     status: proved
-  - source: Theorem 3
+  - source: Necessary balanced quartet equation
     lean: GroupEliminationChallenge.quartet_equation
     module: GroupElimination.Solution
     status: proved
-  - source: Theorem 4
+  - source: Uniqueness from a prescribed balanced quartet probability
     lean: GroupEliminationChallenge.determined_by_four
     module: GroupElimination.Solution
     status: proved
-  - source: Theorem 5
+  - source: Finite rigidity from root tests with varying clade sizes
     lean: GroupEliminationChallenge.four_tests_trichotomy
     module: GroupElimination.Solution
     status: proved
-  - source: Theorem 6, existence and quartet probabilities
+  - source: Construction and elimination for the canonical kernels
     lean: GroupEliminationChallenge.model_examples
     module: GroupElimination.Solution
     status: proved
-  - source: Theorem 6, classification
+  - source: Classification of Markov splitting weights
     lean: GroupEliminationChallenge.classification
     module: GroupElimination.Solution
     status: proved
-  - source: Theorem 7
+  - source: Global mixtures of classical Markov families
     lean: GroupEliminationChallenge.mixture_classification
     module: GroupElimination.Solution
     status: proved
-  - source: Theorem 8
+  - source: Sharp cutoff for group tests
     lean: GroupEliminationChallenge.seven_leaf_obstruction
     module: GroupElimination.Solution
     status: proved
-acknowledgements: Lean 4 and Mathlib.
+  - source: Finite rigidity from pair contrasts
+    lean: GroupEliminationChallenge.pair_contrast_trichotomy
+    module: GroupElimination.Solution
+    status: proved
+  - source: Sparse root comparisons characterize group elimination
+    lean: GroupEliminationChallenge.pair_contrasts_iff
+    module: GroupElimination.Solution
+    status: proved
+  - source: Classification by pair elimination alone
+    lean: GroupEliminationChallenge.pair_classification
+    module: GroupElimination.Solution
+    status: proved
+  - source: Truncated classification for pair tests
+    lean: GroupEliminationChallenge.pair_prefix_classification
+    module: GroupElimination.Solution
+    status: proved
+  - source: Finite equivalence of pair and group tests
+    lean: GroupEliminationChallenge.pair_prefix_elimination_iff
+    module: GroupElimination.Solution
+    status: proved
+  - source: Strictly positive splitting weights at the sharp cutoff for pair tests
+    lean: GroupEliminationChallenge.pair_seven_leaf_obstruction
+    module: GroupElimination.Solution
+    status: proved
