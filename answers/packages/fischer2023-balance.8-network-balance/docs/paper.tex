@@ -1,84 +1,98 @@
 \documentclass[10pt]{article}
-\usepackage[margin=.85in]{geometry}
+\usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,hyperref}
-\DeclareFontShape{OMX}{cmex}{m}{n}{<->cmex10}{}
 \newtheorem{theorem}{Theorem}
-\newtheorem{corollary}[theorem]{Corollary}
 \newcommand{\HH}{\mathsf H}
-\title{Reticulation ambiguity, network balance, and a sharp bound for galled trees}
-\author{Research draft for Fischer et al., Section 28.2}
-\date{}
+\title{Route ambiguity in rooted phylogenetic networks}
+\author{The-Anh Vu-Le}
+\date{Research draft}
 \begin{document}\maketitle
 \begin{abstract}
-A random root-to-leaf path can retain uncertainty even after its endpoint is known. Its conditional entropy separates merging of paths from their dispersion over leaves. A linear algorithm computes it on rooted acyclic networks. The exact maximum at fixed leaf and reticulation counts has a closed prefix-code description for binary level-1 networks and their normal subclass. A greedy prefix-code construction attains both bounds.
+A leaf can have several ancestral routes. We measure the uncertainty about the route left after observing the leaf. Forward and reverse entropy formulas express this quantity in terms of vertex and edge flows. The reverse formula gives a sharp indegree bound and an equality criterion. A tree and a normal gall illustrate how equal leaf probabilities can hide different route entropies.
 \end{abstract}
-Fischer et al.\ [1, p.~374] ask about properties of tree-based indices on networks and new network-specific indices. Bienvenu, Cardona and Scornavacca [2, Def.~1.2, Prop.~1.10] use the entropy of the endpoint of a walk, denoted $B_2$, and establish its grafting law. Bienvenu et al.\ [3] give a limit law for $B_2$ of uniform leaf-labelled galled trees. Kn\"uver et al.\ [4, Def.~3, App.~A.5] introduce a network-balance criterion and a weighted cophenetic index with level-1 extrema. Fuchs and Gittenberger [5] study maximum- and minimum-path Sackin indices on galled trees. Corominas-Murtra et al.\ [6, Sec.~III] study reversibility in general acyclic graphs by choosing incoming edges uniformly. The posterior transition probabilities induced by the forward walk can differ at a reticulation whose incoming arcs carry unequal flow.
 
-\paragraph{Two distinct sources of entropy.}
-In a finite simple rooted DAG every vertex is reachable from the root and sinks are the leaves. At each vertex choose a child uniformly; denote the entire path by $P$ and terminal leaf by $L$. Entropy is in bits. Write $q_v$ for the visitation probability, $f_{uv}=q_u/d^+(u)$ for an arc's flow, and
+Fischer et al.\ \cite[Section~28.2]{f} ask which tree balance indices extend to networks and which features require a network-specific index. The $B_2$ index of Bienvenu, Cardona and Scornavacca \cite{b} measures the dispersion of the terminal leaf. A related backward-path construction \cite{rev} chooses parents uniformly. The reverse of a forward random walk generally chooses them with unequal probabilities.
+
+\section{Routes and endpoints}
+Use logarithms to base two. For a finite list $p$ of masses define
+$\HH(p)=-\sum_i p_i\log_2 p_i$, with zero terms omitted. At the root $\rho$ of a finite simple directed acyclic graph, start a walk that chooses an outgoing arc uniformly until reaching a sink. All vertices are reachable. Let $P$ be the complete path and $L$ its terminal leaf. Define
 \[
- R(N)=\HH(P\mid L)=\HH(P)-B_2(N).
+ B_2=\HH(L), \qquad R=\HH(P)-\HH(L).
 \]
-For a tree this is zero at every shape. It measures the uncertainty remaining about a route when its endpoint is given.
+The route distribution can be arranged in rows by final leaf.
+
+\begin{theorem}\label{groups}
+Scaling a list of masses by $c\ge0$ gives
+$\HH(cp)=c\HH(p)-c\log_2 c\sum_i p_i$.
+For rows $p_j$ with strictly positive sums $s_j$, writing $p$ for their concatenation,
+\[
+ \HH(p)-\HH((s_j)_j)=\sum_j s_j\HH(p_j/s_j).
+\]
+Thus $R$ is the conditional entropy of a path given its endpoint.
+\end{theorem}
+\begin{proof}
+Expand the logarithm of each nonzero product. A zero scale contributes zero on both sides. Apply the scaling formula with scale $1/s_j$ and rearrange, then add the row identities. In the path distribution the row sums are exactly the leaf probabilities.
+\end{proof}
+
+\section{Flow formulas}
+Number the vertices from $0$ to $k$ in topological order with root $0$. Let $q_v$ be the total mass of complete paths visiting $v$, and write $f_{uv}=q_u/d^+(u)$ on arcs $u\to v$. Degree symbols $d^+$ and $d^-$ denote outdegree and indegree. A sum over an empty child set contributes zero.
+
+\begin{theorem}\label{visits}
+Starting at vertex $x$, enumeration of paths with at most $d$ arcs has total mass one if $x+d\ge k$. For an arbitrary real function $F$ on vertices,
+\[
+ \sum_v q_v F(v)= F(0)+\sum_{u\to v}f_{uv}F(v).
+\]
+In particular $q_0=1$, and $q_v=\sum_{u\to v} f_{uv}>0$ for $v\ne0$.
+\end{theorem}
+\begin{proof}
+Every step increases the vertex number. For the mass assertion use induction on the remaining allowance $d$. A sink supplies the single path of length zero. At any other vertex the child path lists have unit mass by induction, and prepending the vertex divides each path mass by the outdegree.
+
+Charge a path at $u$ the value $F(u)$ less the average of $F$ over its children, using zero for the average at sinks. The expected total charge from $x$ equals $F(x)$ by the same induction, since the expected continuation cancels the subtracted average. A vertex occurs at most once. Sum charges first by vertex and rearrange to obtain the identity. Use vertex indicators to get the recursion for $q$. Every reachable vertex has positive mass by induction along a path to it.
+\end{proof}
+
 \begin{theorem}\label{flow}
-With zero summands omitted,
-\[
- R(N)=\sum_{v\ne\rho}q_v\HH\big((f_{uv}/q_v)_{u\to v}\big)
- =\sum_{v:d^+(v)>0}q_v\log_2 d^+(v)-\HH((q_\ell)_{\ell\text{ leaf}}).
-\]
-Consequently $R$ vanishes exactly on trees and $R\le\sum_{v\ne\rho}q_v\log_2 d^-(v)$. Equality in the upper bound holds exactly when at every vertex the incoming arcs have equal flow. Both $B_2$ and $R$ take $O(|V|+|E|)$ arithmetic and logarithm operations.
+The forward and reverse formulas are
+\begin{align*}
+ \HH(P)&=\sum_{u:d^+(u)>0} q_u\log_2 d^+(u),\\
+ R&=\sum_{v\ne0} q_v \HH\big((f_{uv}/q_v)_{u\to v}\big).
+\end{align*}
 \end{theorem}
 \begin{proof}
-A path has probability $\prod_{u\in P,\,u\ne L}1/d^+(u)$, which gives the forward sum by expectation. For its reversal starting at $L$, the conditional probability of using incoming arc $uv$ equals $f_{uv}/q_v$: the downstream suffix cancels by the Markov property. In fact $q_L\prod_{uv\in P}(f_{uv}/q_v)$ telescopes to the forward path probability. Summing the negative logarithm gives the reverse sum. All edges have positive flow, so a summand is positive exactly at a vertex with at least two parents. A finite distribution on $k$ positive atoms has entropy at most $\log_2 k$, with equality exactly at uniformity. A topological pass computes $q_\rho=1$ and $q_v=\sum_u f_{uv}$.
+The negative logarithm of a complete path probability sums the logarithms of the outdegrees along its nonsink vertices. Taking expectations gives the first formula. By Theorem~\ref{visits} the incoming flows at $v\ne0$ sum to $q_v$. Expanding its contribution to the reverse sum gives
+$q_v\log_2 q_v-\sum_{u\to v}f_{uv}\log_2 f_{uv}$.
+Sum the second terms first by tail. At a nonsink $u$ the outgoing sum is
+$q_u\log_2 q_u-q_u\log_2 d^+(u)$. The internal terms cancel, the root contributes no logarithm of mass, and the remaining leaf terms give $-B_2$.
 \end{proof}
-A three-leaf rooted binary tree and a four-cycle gall with a leaf at each of the three exits both have leaf masses $(1/2,1/4,1/4)$. Their $R$ values are $0$ and $1/2$. The longest-path Sackin score $S^+(N)=\sum_\ell\max_{P:\rho\to\ell}|P|$ yields a balance statistic
-\[
- K_\lambda(N)=-S^+(N)/n-\lambda R(N)\qquad(\lambda>0,\ n\ge2).
-\]
-On reduced phylogenetic trees (with no unary internal vertices), $K_\lambda$ is negative average leaf depth, uniquely minimized by the binary caterpillar. Indeed, resolving any multifurcation strictly increases the depth sum; in binary trees the recursion adds $n$ to the daughter sums and its strictly convex maximum $(n-1)(n+2)/2$ is attained only at a $1+(n-1)$ split at every stage. The star uniquely maximizes $K_\lambda$ on all networks: every leaf has longest distance at least one and a network with all longest distances one is the star. Thus the extremal criterion of [4, Defs.~2--3] holds with its tree domain restricted to reduced trees. On trees with unary vertices the average depth is unbounded at fixed leaf count, since subdivision increases it while keeping $R=0$. Longest-path depth adds one topological pass.
 
-\paragraph{Galls as unequal-probability prefix codes.}
-Consider binary level-1 networks without parallel arcs or unary tree vertices, with one reticulation in each cyclic biconnected component. A gall has two directed arms from its entry to its reticulation, with $a,b$ ordinary branching vertices on the arms. Each such vertex has a side exit; the child of the reticulation is the remaining exit. Thus $a,b\ge0$ and $a+b\ge1$. Normality here is exactly $a,b\ge1$ on all galls: a direct entry-to-reticulation arc is a shortcut; without one these tree-child networks have no shortcut. The components attached at exits are disjoint and independent of the route used to reach them. A network recursively consists of a leaf, an ordinary binary fork with two attachments, or a gall with these attachments. This follows from the block tree of the underlying connected graph.
-Set $h(x)=-x\log_2 x-(1-x)\log_2(1-x)$. A unit visit to the entry sends $u=2^{-a-1}$ and $v=2^{-b-1}$ to the reticulation and earns
-\[
- g(a,b)=(u+v)h(u/(u+v)).
-\]
-The exit probabilities are $u+v$ and $2^{-2},\ldots,2^{-a-1}$ on the first arm and the analogous list on the second. Each nonempty arm contributes one probability $1/4$ first. Use $(g_*,p)$ as follows:
-\[
- \begin{array}{c|c|c|c}
- \text{class}&(a,b)&g_*& p\\\hline
- \text{all binary level-1}&(0,1)&(3/4)h(2/3)&(3/4,1/4)\\
- \text{normal binary level-1}&(1,1)&1/2&(1/2,1/4,1/4).
- \end{array}
-\]
-\begin{theorem}\label{max}
-Write $m=|p|$ and fix $r\ge0$ reticulations. The feasible leaf counts are $n\ge 1+(m-1)r$, allowing the single-vertex tree. For every such $n$, start a queue with mass 1. At each of $r$ steps remove a largest mass $x$, record it, and insert $xp_1,\ldots,xp_m$. If $S_r$ is the sum of the recorded masses then
-\[
- \max R = g_* S_r.
-\]
-Expanding the selected leaf into the indicated gall and appending any ordinary binary refinements to the final leaves gives a maximizing network. The queue takes $O(r\log(r+1))$ arithmetic/comparison operations and size $O(r+1)$.
+\begin{theorem}\label{sharp}
+One has $0\le R\le\sum_{v\ne0}q_v\log_2 d^-(v)$. The lower equality holds exactly on rooted trees. Upper equality holds exactly when the arcs entering each vertex carry equal flows.
 \end{theorem}
 \begin{proof}
-For any gall, $g(a,b)$ is increasing separately in $u,v$, since its derivative in $u$ is $\log_2(1+v/u)>0$, and similarly in $v$. Therefore $g(a,b)\le g_*$. In the first class every exit has mass at most $3/4$, hence $p$ majorizes the sorted exit masses, padded by zeros. In the normal class every exit is at most $1/2$ and all side exits at most $1/4$; the two largest total at most $3/4$, so again $p$ majorizes. The two probabilities of an ordinary fork need no such comparison.
-For a tree of prototype galls, the entropy reward divided by $g_*$ is the sum of probabilities of internal words in a full $m$-ary prefix tree with letter probabilities $p$. Word masses decrease strictly down any path. The largest $r$ word masses can thus be chosen as a prefix-closed set by removing the current largest available mass. This is Tunstall's dictionary algorithm [7]; in particular its value $S_r$ is increasing and dominates the sum attained by every prototype recursion with at most $r$ internal vertices.
-
-Induct on the component tree of an arbitrary input, counting each subtree's reticulations $r_i$. At a fork, its two subnetwork rewards average to at most $g_*S_r$. At a gall, order the values $S_{r_i}$ decreasingly. The rearrangement inequality and the partial-sum majorization give $\sum_i p_i^{\rm actual} S_{r_i}\le \sum_{i=1}^m p_i S_{r_i}$, with missing values set to zero. The right side plus one is attainable with a prototype at the root and at most $r$ total galls because $\sum_i r_i=r-1$. Hence the whole reward is at most $g_* S_r$. The queue construction reaches equality. Every ordinary fork has two exits and every gall has at least $m$ exits, so their component tree has at least $1+(m-1)r$ leaves. Adding ordinary forks at the end of the construction preserves the reward and supplies every larger count.
-\end{proof}
-\begin{corollary}\label{log}
-Let $M=1+(m-1)r$ and $b=\min_i p_i$. Then
+By Theorems~\ref{visits} and~\ref{flow}, every weight and every conditional parent probability is positive. On a positive probability vector $p$ of length $m$, each entropy term is nonnegative, with zero sum only for $m=1$. For the upper bound put $a=1/m$. Each quantity
 \[
- \frac{g_*}{\HH(p)}\big(\log_2 M+\log_2 b\big)\ \le\ \max R\ \le\ \frac{g_*}{\HH(p)}\log_2 M .
+ a-p_i-p_i\ln(a/p_i)
 \]
-\end{corollary}
-Each expansion increases terminal entropy by $x\HH(p)$; the final entropy is $\HH(p)S_r$. Every final word has mass at least $b$ times the largest final mass, since earlier expanded masses are no smaller. The largest final mass is therefore at most $1/(bM)$. Bound entropy below by minus the logarithm of the largest mass and above by $\log_2 M$.
+is nonnegative by $\ln t\le t-1$, with equality exactly at $p_i=a$. Their sum is $\ln(2)(\log_2 m-\HH(p))$. Apply both bounds to each conditional distribution. A unique incoming arc at every nonroot vertex characterizes a rooted tree. Equal conditional probabilities amount to equal flows since all entries at a vertex have the same denominator.
+\end{proof}
 
-\begin{thebibliography}{9}\small
-\bibitem{f} M. Fischer et al., \emph{Tree Balance Indices}, \href{https://doi.org/10.1007/978-3-031-39800-1_28}{Ch.~28}, 2023.
+\section{Forks and galls}
+Consider the recursive representation with leaves, binary forks and galls. A gall has arms with $a,b$ side exits, one exit below the reticulation, and $a+b\ge1$. The normal class requires $a,b\ge1$. Attach a component at each exit. Starting from unit mass, each fork divides its mass equally. Each arm starts with half the entry mass and diverts half its remaining mass at each side exit.
+\begin{theorem}\label{example}
+The tree with a leaf and a cherry below its root and the gall with $a=b=1$ and all exits leaves have the same endpoint law, but respective ambiguities $0$ and $1/2$ bit.
+\end{theorem}
+\begin{proof}
+The tree has singleton rows of masses $1/2,1/4,1/4$. The gall splits the first row into two masses $1/4$ each. Direct evaluation leaves the endpoint entropy unchanged and raises the path entropy by half a bit.
+\end{proof}
+\begin{theorem}\label{feasible}
+A component tree with $r$ galls and $n$ leaves exists exactly when $n\ge1+r$ in the unrestricted class and $n\ge1+2r$ in the normal class.
+\end{theorem}
+\begin{proof}
+Induct on the component tree. A leaf supplies one slot, a fork adds one, and a gall adds $a+b$ relative to a single leaf. For attainment use a chain of galls with $(a,b)=(0,1)$ or $(1,1)$ respectively, putting each continuation below the reticulation. Fill the remaining exits with leaves. Binary forks supply any additional leaves.
+\end{proof}
+
+\begin{thebibliography}{9}
+\bibitem{f} M. Fischer et al., \emph{Tree Balance Indices}, \href{https://doi.org/10.1007/978-3-031-39800-1_28}{Chapter 28}, 2023.
 \bibitem{b} F. Bienvenu, G. Cardona and C. Scornavacca, \href{https://doi.org/10.1007/s00285-021-01662-7}{Revisiting Shao and Sokal's $B_2$ index of phylogenetic balance}, J. Math. Biol. (2021).
-\bibitem{g} F. Bienvenu, J.-J. Duchamps, M. Fuchs and T.-C. Yu, \href{https://doi.org/10.1017/apr.2026.10070}{The $B_2$ index of galled trees}, Adv. Appl. Probab. (2026).
-\bibitem{k} L. Kn\"uver, M. Fischer, M. Hellmuth and K. Wicke, \href{https://doi.org/10.1016/j.dam.2024.07.037}{The weighted total cophenetic index}, Discrete Appl. Math. (2024).
-\bibitem{s} M. Fuchs and B. Gittenberger, \href{https://doi.org/10.1007/s00285-025-02205-0}{Sackin indices for labeled and unlabeled classes of galled trees}, J. Math. Biol. (2025).
 \bibitem{rev} B. Corominas-Murtra et al., \href{https://doi.org/10.1088/1367-2630/12/11/113051}{Topological reversibility and causality in feed-forward networks}, New J. Phys. (2010).
-\bibitem{t} M. Drmota et al., \href{https://doi.org/10.1109/ISIT.2006.261984}{Precise asymptotic analysis of the Tunstall code}, ISIT (2006), citing B. Tunstall, \emph{Synthesis of noiseless compression codes}, doctoral thesis (1967).
 \end{thebibliography}
 \end{document}

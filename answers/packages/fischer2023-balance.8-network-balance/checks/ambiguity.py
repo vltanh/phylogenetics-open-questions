@@ -24,6 +24,12 @@ def flow(adj):
     probs=[reach[i] for i,a in enumerate(adj) if not a]
     reverse=sum(float(p)*entropy([x/p for x in parents]) for p,parents in zip(reach,incoming) if parents)
     forward=sum(float(p)*log2(len(a)) for p,a in zip(reach,adj) if a)
+    cap = sum(float(q)*log2(len(row)) for q,row in zip(reach,incoming) if row)
+    equality = all(len(set(row)) <= 1 for row in incoming)
+    assert all(x > 0 for x in reach)
+    assert sum(probs) == 1
+    assert reverse <= cap + 1e-11
+    assert isclose(reverse, cap, rel_tol=0, abs_tol=1e-11) == equality
     return entropy(probs),reverse,forward
 
 

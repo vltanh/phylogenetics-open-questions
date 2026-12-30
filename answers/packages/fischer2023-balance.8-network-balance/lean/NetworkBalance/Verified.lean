@@ -1,7 +1,7 @@
 module
 public import NetworkBalance.Defs
 import all NetworkBalance.Defs
-public noncomputable section
+@[expose] public noncomputable section
 
 namespace NetworkBalance
 
