@@ -1,4 +1,8 @@
-import RTDMosaic.Histograms
+module
+
+public import RTDMosaic.Histograms
+
+@[expose] public section
 
 namespace RTDMosaic
 
@@ -20,6 +24,7 @@ theorem same_data_formulas (L k : ℕ) (as bs : List ℕ) (hd : SameRunData as b
     congrArg (Multiset.map f) hl
   simp only [formulaA, formulaC, formulaCA, formulaAC, hs, hp.length_eq, hm, hmt, hml, and_self]
 
+/-- `thm:fibre` The run data suffice for every short word. -/
 theorem same_data_short_equal (K L : ℕ) (as bs : List ℕ)
     (hL : K ≤ L) (ha : ∀ a∈as,K ≤ a) (hb : ∀ b∈bs,K ≤ b)
     (hd : SameRunData as bs) : ShortEqual K (train L as) (train L bs) := by
@@ -74,7 +79,7 @@ theorem same_data_short_equal (K L : ℕ) (as bs : List ℕ)
 
 theorem positive_filter_formulaC_one (L : ℕ) (as : List ℕ)
     (ha : ∀ a∈as,0<a) : (formulaC L 1 as).filter (fun a => 0<a) = (as : Multiset ℕ) := by
-  simp only [formulaC, Nat.div_one, Nat.mod_one, Nat.add_zero, List.map_id,
+  simp only [formulaC, Nat.div_one, Nat.mod_one, Nat.add_zero,
     Multiset.filter_add]
   have hf (n : ℕ) : (Multiset.replicate n 0).filter (fun a : ℕ => 0 < a) = 0 := by
     induction n with
@@ -84,8 +89,7 @@ theorem positive_filter_formulaC_one (L : ℕ) (as : List ℕ)
   apply Multiset.filter_eq_self.mpr
   simpa using ha
 
-/-- Exact fibre characterization for a fixed separator length. The implication
-    from observations to data uses only the words C, CA and AC. -/
+/-- `thm:fibre` The run data are necessary and sufficient for a fixed separator when K is at least two. -/
 theorem short_profile_fibre (K L : ℕ) (as bs : List ℕ)
     (hK : 2 ≤ K) (hL : K ≤ L) (ha : ∀ a∈as,K ≤ a) (hb : ∀ b∈bs,K ≤ b) :
     ShortEqual K (train L as) (train L bs) ↔ SameRunData as bs := by
@@ -135,6 +139,7 @@ theorem dropLast_snoc (xs : List ℕ) (z : ℕ) : (xs ++ [z]).dropLast=xs := by
       | cons y ys => simpa only [List.cons_append, List.dropLast_cons_cons]
           using congrArg (List.cons x) ih
 
+/-- `cor:perm` Interior permutations preserve the run data. -/
 theorem interior_permutation_data (first last : ℕ) (xs ys : List ℕ)
     (hp : xs.Perm ys) : SameRunData (first::(xs++[last])) (first::(ys++[last])) := by
   have ht := hp.append_right [last]
@@ -151,10 +156,9 @@ theorem witness_run_data (s t : ℕ) :
   simp only [SameRunData, pRuns, qRuns, rRuns, List.tail_cons, List.dropLast_cons_cons,
     List.dropLast_singleton, hcons, Multiset.coe_nil]
   constructor <;> constructor
-  all_goals first | ac_rfl | (constructor <;> ac_rfl)
+  all_goals ac_rfl
 
-/-- Arbitrary word bound and arbitrary genome lengths: these are literal DNA
-    observations, not the closed histogram formulas used as definitions. -/
+/-- `thm:mosaic` The specified run patterns have equal short profiles. -/
 theorem arbitrary_bound_mosaic_profiles (K L s t : ℕ)
     (hL : K ≤ L) (hs : K ≤ s) (ht : K ≤ t) :
     ShortEqual K (train L (pRuns s t)) (train L (rRuns s t)) ∧

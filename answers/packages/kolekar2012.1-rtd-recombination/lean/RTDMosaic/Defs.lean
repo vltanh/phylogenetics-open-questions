@@ -1,7 +1,23 @@
-import Mathlib
+module
 
-/-! Literal DNA strings and the author's greedy non-overlapping RTD convention.
-    -/
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.BigOperators.Group.Multiset.Basic
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Data.List.OfFn
+public import Mathlib.Data.List.TakeDrop
+public import Mathlib.Data.List.Sort
+public import Mathlib.Data.Multiset.Filter
+public import Mathlib.Data.Multiset.MapFold
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
+
+@[expose] public section
+
+/-! Literal strings and greedy non-overlapping return gaps. -/
 
 namespace RTDMosaic
 

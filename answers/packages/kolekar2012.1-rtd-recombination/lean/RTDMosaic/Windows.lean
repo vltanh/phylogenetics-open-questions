@@ -1,4 +1,8 @@
-import RTDMosaic.Defs
+module
+
+public import RTDMosaic.Defs
+
+@[expose] public section
 
 namespace RTDMosaic
 
@@ -37,9 +41,7 @@ theorem window_prefix_C (L k : ℕ) (as : List ℕ) (hk : k ≤ L) :
   simp [window, train, List.take_append, List.take_replicate,
     Nat.min_eq_left hk, Nat.sub_eq_zero_of_le hk]
 
-/-- Every short literal window in a long-run train lies in one run, crosses one
-    boundary, or lies wholly in the remaining train. This is the sequence-level
-    bridge; it is proved from `take` and `drop`, before any histogram is defined. -/
+/-- `lem:window` A literal window has a run or boundary description. -/
 theorem window_train_cons (L a p k : ℕ) (as : List ℕ)
     (hL : k ≤ L) (ha : k ≤ a) :
     window (train L (a :: as)) p k =
@@ -75,7 +77,7 @@ theorem window_train_cons (L a p k : ℕ) (as : List ℕ)
           have h₇ : p-L-a = 0 := by omega
           have h₈ : min k (L+a-p) = L+a-p := by omega
           have h₉ : k-(L+a-p) ≤ L := by omega
-          simp only [h₁, h₂, h₃, h₄, if_false, if_true]
+          simp only [h₁, h₂, h₃, h₄, ite_false, ite_true]
           rw [window, train_cons, List.drop_append, List.drop_append]
           simp only [List.length_replicate, List.drop_replicate, h₅, h₆, h₇,
             List.replicate_zero, List.nil_append, List.drop_zero]
@@ -119,12 +121,10 @@ theorem window_skip_head (L a p k : ℕ) (as : List ℕ)
 theorem window_inside_a (L a p k : ℕ) (as : List ℕ)
     (hL : k ≤ L) (ha : k ≤ a) (hp : L ≤ p) (he : p+k ≤ L+a) :
     window (train L (a::as)) p k = List.replicate k Base.A := by
-  by_cases hk : k=0
-  · subst k; simp [window]
   by_cases hk : k = 0
   · simp [window, hk]
   rw [window_train_cons L a p k as hL ha]
-  split_ifs <;> simp_all <;> omega
+  split_ifs <;> simp_all; omega
 
 theorem nonsimple_has_no_literal_occurrence (L : ℕ) (as : List ℕ) (w : DNA)
     (hw : w ≠ []) (hL : w.length ≤ L)

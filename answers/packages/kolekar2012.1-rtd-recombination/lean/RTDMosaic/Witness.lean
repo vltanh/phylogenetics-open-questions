@@ -1,4 +1,8 @@
-import RTDMosaic.Fibre
+module
+
+public import RTDMosaic.Fibre
+
+@[expose] public section
 
 namespace RTDMosaic
 
@@ -9,6 +13,7 @@ theorem family_splits (K : ℕ) :
   simp [familyP, familyQ, familyR, prefixP, prefixQ, suffixP, suffixQ,
     pRuns, qRuns, rRuns, train, List.append_assoc]
 
+/-- `thm:mosaic` The common length and prefix lengths put the cut at the same position in both parents. -/
 theorem family_lengths (K : ℕ) :
     (familyP K).length=13*K+2 ∧ (familyQ K).length=13*K+2 ∧
     (familyR K).length=13*K+2 ∧ (prefixP K).length=7*K+1 ∧
@@ -16,6 +21,7 @@ theorem family_lengths (K : ℕ) :
   simp [familyP, familyQ, familyR, prefixP, prefixQ, pRuns, qRuns, rRuns, train]
   omega
 
+/-- `thm:mosaic` The mosaic is the literal splice. -/
 theorem family_single_crossover (K : ℕ) :
     familyR K = (familyP K).take (7*K+1) ++ (familyQ K).drop (7*K+1) := by
   obtain ⟨hp,hq,hr⟩ := family_splits K
@@ -60,6 +66,7 @@ theorem family_q_difference (K : ℕ) (hK : 1 ≤ K) :
     rw [show 2*K-(K+K)=0 by omega, window_prefix_C K 1 _ hK]
     rfl
 
+/-- `thm:mosaic` The mosaic differs from both parents. -/
 theorem family_novel (K : ℕ) (hK : 1 ≤ K) :
     familyR K ≠ familyP K ∧ familyR K ≠ familyQ K := by
   constructor
@@ -72,13 +79,14 @@ theorem family_novel (K : ℕ) (hK : 1 ≤ K) :
     rw [(family_q_difference K hK).1, (family_q_difference K hK).2] at hx
     cases hx
 
+/-- `thm:mosaic` All indexed short profiles coincide. -/
 theorem family_profiles (K : ℕ) :
     observe K (familyP K) = observe K (familyR K) ∧
     observe K (familyQ K) = observe K (familyR K) := by
   have h := arbitrary_bound_mosaic_profiles K K K (K+1) le_rfl le_rfl (by omega)
   exact ⟨short_equal_observe K _ _ h.1, short_equal_observe K _ _ h.2⟩
 
-/-- Full raw parents are provided; only the candidate query is compressed. -/
+/-- `cor:impossible` Known parents do not distinguish the pure and mosaic queries. -/
 theorem no_raw_parent_classifier (K : ℕ)
     (f : DNA → DNA → Observation K → Bool) :
     ¬(f (familyP K) (familyQ K) (observe K (familyP K)) = false ∧
@@ -88,6 +96,7 @@ theorem no_raw_parent_classifier (K : ℕ)
   have hf : (false : Bool) = true := h.1.symm.trans h.2
   cases hf
 
+/-- `cor:impossible` The sum of the error probabilities is one. -/
 theorem family_randomized_error_sum (K : ℕ)
     (p : DNA → DNA → Observation K → ℝ) :
     p (familyP K) (familyQ K) (observe K (familyP K)) +
@@ -95,6 +104,7 @@ theorem family_randomized_error_sum (K : ℕ)
   rw [(family_profiles K).1]
   ring
 
+/-- `cor:impossible` The worst error is at least one half. -/
 theorem family_worst_error (K : ℕ)
     (p : DNA → DNA → Observation K → ℝ) :
     (1/2 : ℝ) ≤ max (p (familyP K) (familyQ K) (observe K (familyP K)))

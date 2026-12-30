@@ -1,59 +1,32 @@
-# Return-time profiles and invisible single crossovers
+# Detecting mosaics with local return-time profiles
 
-Partial result for [kolekar2012.1](../../../questions/kolekar2012.1.json).
+[Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Formalization map](docs/FORMALIZATION.md) · [Verification](checks/VERIFICATION.md) · [Local checks](SUBMISSION.md)
 
-The fixed-separator characterization includes the empty list and needs K at least two. The aligned crossover works for every positive K with both raw parents available and only the query compressed. Lean proves the prefix and suffix moment recurrences for occurrence lists. Statistical calibration and algorithm cost are outside the proof.
+**Claimed** as a theoretical answer to [kolekar2012.1](../../../questions/kolekar2012.1.json). The detector compares each ordered query fragment with source templates using greedy word return times. It charges for each label change and tests the gain over the best pure source. The fitted path allows a query to have different sources in different regions.
 
-## Results
+The [matching convention](docs/SOURCE_AUDIT.md) uses non-overlapping word occurrences. Gaps exclude the matched letters. A complete global profile stores every word's gap multiset up to a length bound. On alternating runs it determines the separator length and run multiset, and for word bounds at least two it determines both endpoints. Interior permutations can be invisible.
 
-- **Exact characterization.** For strings `C^L A^a1 C^L ... A^ar C^L` whose runs all have length at least `K ≥ 2`, complete word-specific return multisets through length `K` agree exactly when the full A-run multiset and both boundary-deleted run multisets agree. For nonempty lists, this is equivalent to the same full multiset and first/last run lengths. The separator length `L` is fixed.
-- **Unbounded word lengths.** For every `K ≥ 1`, there are two literal DNA parents and a novel, aligned single-crossover mosaic of length `13K+2`, cut at `7K+1`, with identical complete RTD profiles for every word of length at most `K`. The proof uses the author's greedy non-overlapping match convention, including its discarded prefix/suffix and inter-match gap definition.
-- **Known parents do not repair the lost query information.** Even a classifier given both full raw parents cannot always distinguish a pure parental query from this novel mosaic when the query is supplied only as a global RTD profile. Every randomized classifier has worst error at least one-half on the two cases. Full query sequence access would distinguish them.
-- **Practical component.** The supplied scanner computes fragment RTD moments at every candidate breakpoint with at most two changed word contributions per step. Precomputed greedy suffix summaries handle the changing matching phase correctly. The scanner is exploratory, with no significance or consistency claim.
+For a positive word bound `K` and a history of length `m`, the same pair of parents yields `2^m` distinct tile strings with identical global profiles. One local mean per slot determines all labels. With suitable windows and a panel containing the repeated C word of any fixed length through `K`, a nonnegative switch penalty below `K²/2` gives exact recovery. Positive gain is equivalent to a switch on this family. The guarantee covers both the mean and variance features and the original mean and standard deviation features.
 
-The complete histogram obstruction is stronger than equality of the mean/standard-deviation vectors used by the original method. This is a worst-case result, not an empirical failure claim about ordinary bacterial datasets.
+For general losses, margin assumptions control detection, label errors and the sum of breakpoint displacements. Under exchangeable whole-string null scores the upper rank controls false positives. A separate labelled calibration sample with exchangeable true regrets gives a confidence set for the full path. With at most `e` arbitrary local calling errors, a minimum run length of `2e+1` identifies the source order and allows localization within `e` slots. Both bounds are sharp.
 
-## Paper and proof
+These conclusions concern finite strings with specified sources and observation assumptions. A fitted change of label alone cannot establish biological recombination. The manuscript makes no claim of empirical accuracy on bacterial data.
 
-- [Paper](docs/paper.pdf) and [LaTeX source](docs/paper.tex).
-- [Canonical literal definitions](lean/RTDMosaic/Defs.lean).
-- `Windows.lean` and `Occurrences.lean` cover actual substring and occurrence classification.
-- `Greedy.lean` and `Histograms.lean` cover greedy arithmetic progressions and all return formulas.
-- `Fibre.lean` and `Witness.lean` cover exact characterization and arbitrary-`K` crossover construction.
-- [Paper-to-Lean map](docs/PAPER_LEAN_MAP.md).
-- [Independent Challenge](lean/palomar/RTDMosaic/Challenge.lean), [Solution](lean/palomar/RTDMosaic/Solution.lean), and [submission instructions](SUBMISSION.md).
+## A literal example
 
-See the [matching convention](docs/SOURCE_AUDIT.md) and [proof outline](docs/REVIEW.md).
-
-The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
-
-## Reproduce
+From the package root, the following example uses the synthetic family in the paper. Slots are numbered from zero. The second slot begins at a change of source. Its local window starts one letter before the cut.
 
 ```sh
-python3 checks/verify.py
-python3 lean/scripts/sync_challenge_defs.py --check
-python3 checks/package.py --check
-python3 src/rtd_mosaic.py examples/mosaic_k5.fasta --k 3 --minimum-fragment 20
+PYTHONPATH=src python3 -B - <<'PY'
+from local_rtd import boundaries, code, costs, fit, templates, windows
+
+query = code(5, (0, 1))
+losses = costs(windows(5, query), templates(5), ("C",))
+result = fit(losses, penalty=4)
+assert result.path == (0, 1)
+assert boundaries(result.path) == (1,)
+assert result.gain == 21
+PY
 ```
 
-The default scanner uses exact rational squared discrepancies of **mean and variance**. Add `--metric mean-sd` for squared Euclidean mean/standard-deviation discrepancy in floating arithmetic. Taking its square root gives the published distance and preserves its ranking. Rankings can differ between the mean/variance and mean/SD choices. Neither score is a recombination probability or p-value. The fixed-`k` implementation has `O(n)` occurrence/moment updates and `O(nk)` character work from explicit word slicing. Exact rational bit costs are additional.
-
-The mathematical checks and scanner use Python's standard library. Packaging additionally uses PyYAML and jsonschema. Install the ranges in `checks/requirements.txt` if needed. The official v0.4 schema is included for a reproducible metadata check.
-
-The [finite checks](checks/verification.json) compare the run formulas and breakpoint scan with direct regular expression matching. The [source checks](checks/package-verification.json) verify the interface, schema and archive.
-
-## Lean verification
-
-```sh
-cd lean
-lake exe cache get
-lake build
-lake env lean scripts/Audit.lean
-lake comparator --config=palomar/RTDMosaic/comparator.json
-```
-
-The project pins Lean/Mathlib at `v4.37.0-rc1`.
-
-## Credits and license
-
-Licensed under Apache-2.0. See [LICENSE](LICENSE).
+[local_rtd.py](src/local_rtd.py) implements exact rational fitting, regret, rank calibration, label masks and bounded error localization. [rtd_mosaic.py](src/rtd_mosaic.py) computes the complementary prefix and suffix scan. The mathematical review is AI assisted. Lean, verified Con-Ron and NanoDa check the formal statements.

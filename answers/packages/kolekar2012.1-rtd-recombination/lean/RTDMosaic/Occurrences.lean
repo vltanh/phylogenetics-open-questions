@@ -1,4 +1,8 @@
-import RTDMosaic.Windows
+module
+
+public import RTDMosaic.Windows
+
+@[expose] public section
 
 namespace RTDMosaic
 
@@ -121,7 +125,7 @@ theorem start_a_cons_iff (L a k p : ℕ) (as : List ℕ)
   rw [mem_starts_iff_window _ _ _ (by simpa using Nat.ne_of_gt hk)]
   simp only [List.length_replicate]
   split_ifs with h₁ h₂ h₃ h₄
-  · simp [Ne.symm (mono_a_ne_c k hk)]; omega
+  · simp; omega
   · rw [ca_eq_a]; omega
   · simp; omega
   · rw [ac_eq_a]; omega
@@ -140,7 +144,7 @@ theorem start_c_cons_iff (L a k p : ℕ) (as : List ℕ)
   split_ifs with h₁ h₂ h₃ h₄
   · simp; omega
   · rw [ca_eq_c]; omega
-  · simp [mono_a_ne_c k hk]; omega
+  · simp; omega
   · rw [ac_eq_c]; omega
   · simp only [show L+a ≤ p by omega, show ¬ (p+k ≤ L) by omega, false_or, true_and]
 

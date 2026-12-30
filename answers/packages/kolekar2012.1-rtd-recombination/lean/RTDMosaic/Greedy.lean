@@ -1,4 +1,8 @@
-import RTDMosaic.Occurrences
+module
+
+public import RTDMosaic.Occurrences
+
+@[expose] public section
 
 namespace RTDMosaic
 
@@ -29,7 +33,7 @@ theorem greedy_shift_zero (d k : ℕ) (ps : List ℕ) :
   cases ps with
   | nil => rfl
   | cons p ps =>
-      simp only [offset, List.map_cons, greedyFrom, Nat.zero_le, if_true]
+      simp only [offset, List.map_cons, greedyFrom, Nat.zero_le, ite_true]
       simpa [offset, Nat.add_assoc] using
         congrArg (List.cons (d+p)) (greedy_shift d k (p+k) ps)
 
@@ -61,7 +65,7 @@ theorem interval_add (b n m : ℕ) :
 theorem progression_cons (b q k : ℕ) :
     progression b (q+1) k = b :: progression (b+k) q k := by
   simp [progression, List.range_succ_eq_map, List.map_map, Function.comp_def,
-    Nat.add_mul, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm]
+    Nat.add_mul, Nat.add_assoc, Nat.add_comm]
 
 theorem progression_offset (d b q k : ℕ) :
     offset d (progression b q k) = progression (d+b) q k := by
@@ -72,11 +76,11 @@ theorem progression_offset (d b q k : ℕ) :
 theorem greedy_rawRun_step (n k : ℕ) (hk : 0<k) (hn : k ≤ n) :
     greedyFrom k 0 (rawRun n k) =
       0 :: offset k (greedyFrom k 0 (rawRun (n-k) k)) := by
-  rw [rawRun, if_pos hn]
+  rw [rawRun, ite_eq_left hn]
   have hfirst : interval 0 (n-k+1) = 0 :: interval 1 (n-k) := by
     simp [interval, offset, List.range_succ_eq_map, Nat.add_comm]
   rw [hfirst]
-  simp only [greedyFrom, Nat.zero_le, if_true, zero_add]
+  simp only [greedyFrom, Nat.zero_le, ite_true, zero_add]
   by_cases htwo : k ≤ n-k
   · have hlen : n-k = (k-1)+(n-k-k+1) := by omega
     conv_lhs => rw [hlen, interval_add]
@@ -84,12 +88,12 @@ theorem greedy_rawRun_step (n k : ℕ) (hk : 0<k) (hn : k ≤ n) :
     rw [hbase]
     rw [greedy_reject_prefix k k _ _ (by
       intro p hp; have := (mem_interval _ _ _).mp hp; omega)]
-    rw [rawRun, if_pos htwo]
+    rw [rawRun, ite_eq_left htwo]
     have hoff : interval k (n-k-k+1) = offset k (interval 0 (n-k-k+1)) := by
-      simp [interval, offset, List.map_map, Function.comp_def]
+      simp [interval, offset]
     rw [hoff]
     simpa using greedy_shift k k 0 (interval 0 (n-k-k+1))
-  · rw [rawRun, if_neg htwo]
+  · rw [rawRun, ite_eq_right htwo]
     simp only [greedyFrom, offset, List.map_nil]
     simpa [greedyFrom] using greedy_reject_prefix k k (interval 1 (n-k)) [] (by
       intro p hp; have := (mem_interval _ _ _).mp hp; omega)
@@ -109,7 +113,7 @@ theorem greedy_rawRun (n k : ℕ) (hk : 0<k) :
 theorem greedy_interval (b n k : ℕ) (hk : 0<k) (hn : k ≤ n) :
     greedyFrom k 0 (interval b (n-k+1)) = progression b (n/k) k := by
   have he : interval b (n-k+1)=offset b (rawRun n k) := by
-    simp [rawRun, hn, interval, offset, List.map_map, Function.comp_def]
+    simp [rawRun, hn, interval, offset]
   rw [he, greedy_shift_zero, greedy_rawRun n k hk, progression_offset]
   simp
 
@@ -138,7 +142,7 @@ theorem last_progression (b q k : ℕ) (hq : 0<q) :
     lastPos (progression b q k) = b+(q-1)*k := by
   obtain ⟨q,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : q≠0)
   induction q generalizing b with
-  | zero => simp [progression_cons, progression, lastPos]
+  | zero => simp [progression, lastPos]
   | succ q ih =>
       rw [progression_cons, progression_cons]
       simp only [lastPos]
@@ -151,7 +155,7 @@ theorem returns_progression (b q k : ℕ) :
   | zero => simp [progression, returnGaps]
   | succ q ih =>
       cases q with
-      | zero => simp [progression_cons, progression, returnGaps]
+      | zero => simp [progression, returnGaps]
       | succ q =>
           rw [progression_cons, progression_cons]
           simp only [returnGaps, Nat.sub_self]

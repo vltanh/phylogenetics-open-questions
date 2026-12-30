@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
-"""Independent literal-regex checks; these do not replace the general proofs."""
+"""Compare the literal return and scan algorithms with regular expression matching."""
 from __future__ import annotations
 from collections import Counter
 from fractions import Fraction
-from itertools import product, permutations
+from itertools import product
+from math import isclose, sqrt
 import json
 from pathlib import Path
 import re
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from rtd_mosaic import Moments, ZERO, long_run_sequence, run_formula, scan, profile
+from rtd_mosaic import Moments, long_run_sequence, run_formula, scan, profile
 
 
 def regex_gaps(s, w):
@@ -27,6 +28,8 @@ def brute_profile(s, k):
 
 
 def main():
+    if not __debug__:
+        raise SystemExit("Run with Python assertions enabled")
     counts = Counter()
     # Formula verified independently by Python's regex matching convention.
     for K in range(1, 5):
@@ -78,30 +81,33 @@ def main():
             seq="".join(letters)
             for k in range(1,5):
                 got=scan(seq,k,snapshots=True)
+                original=scan(seq,k,metric="mean-sd")["rows"]
                 assert got["component_updates"] <= 2*n
                 words=set(seq[p:p+k] for p in range(n-k+1))
                 for row in got["rows"]:
                     b=row["breakpoint"]
                     score=Fraction(0)
+                    mean_sd=0.0
                     for w in words:
                         l=moment(regex_gaps(seq[:b],w)); r=moment(regex_gaps(seq[b:],w))
                         assert row["left"][w]==l and row["right"][w]==r,(seq,k,b,w)
                         ml,vl=l.mean_variance();mr,vr=r.mean_variance()
                         score+=(ml-mr)**2+(vl-vr)**2
+                        mean_sd+=float((ml-mr)**2)+(sqrt(vl)-sqrt(vr))**2
                         counts["scan_word_comparisons"]+=1
                     assert row["score"]==score
+                    assert isclose(original[b]["score"], mean_sd, rel_tol=1e-12, abs_tol=1e-12)
                     counts["scan_breakpoints"]+=1
                 counts["scan_sequences"]+=1
-    # A suffix reset changes phase: full-string AAA matches at 0 and 3;
-    # suffix at 1 instead has a match at 1 and 4. Truncating the old matches fails.
+    # The suffix can start a fresh greedy phase.
     seq="AAAAAAA"
     assert [m.start() for m in re.finditer("AAA",seq)]==[0,3]
     assert [m.start()+1 for m in re.finditer("AAA",seq[1:])]==[1,4]
     result={"status":"passed","counts":dict(sorted(counts.items())),
             "scope":"literal gap multisets, fixed-separator fibres and breakpoint summaries"}
     destination=Path(__file__).with_name("verification.json")
-    destination.write_text(json.dumps(result,indent=2)+"\n")
-    print(json.dumps(result,indent=2))
+    assert json.loads(destination.read_text()) == result
+    print("PASS literal formulas, fibres, splices and scan summaries")
 
 
 if __name__=="__main__":

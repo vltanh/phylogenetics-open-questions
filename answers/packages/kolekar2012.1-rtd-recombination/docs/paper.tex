@@ -1,7 +1,12 @@
 \documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
 \usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm,booktabs,array,hyperref,microtype}
-\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array,tikz,hyperref}
+\definecolor{deep}{RGB}{17,75,90}
+\definecolor{rust}{RGB}{151,67,28}
+\hypersetup{colorlinks=true,linkcolor=deep,urlcolor=deep,citecolor=deep,
+  pdftitle={Detecting mosaics with local return-time profiles},
+  pdfauthor={The-Anh Vu-Le}}
 \setlength{\emergencystretch}{2em}
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
@@ -9,68 +14,101 @@
 \newtheorem{corollary}[theorem]{Corollary}
 \newcommand{\RTD}{\mathcal H}
 \newcommand{\bag}[1]{\langle #1\rangle}
-\newcommand{\Nat}{\mathbb N}
-\title{Long-run fibres of return-time profiles\\and invisible single crossovers}
+\newcommand{\real}{\mathbb R}
+\newcommand{\loss}{\mathcal L}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\opt}{F_*}
+\newcommand{\reg}{\operatorname{reg}}
+\newcommand{\Code}{\mathcal S}
+\newcommand{\prob}{\mathbb P}
+\newcommand{\mean}{\operatorname{mean}}
+\newcommand{\var}{\operatorname{var}}
+\newcommand{\pathset}{\mathcal A}
+\newcommand{\Reg}{\mathcal R}
+\title{Detecting mosaics with local return-time profiles}
 \author{The-Anh Vu-Le}
-\date{November 29, 2026}
+\date{}
 \begin{document}
 \maketitle
 
 \begin{abstract}
-Return-time distributions retain some order information beyond word counts, but
-they need not retain the information required to detect recombination. We give an
-exact fibre characterization on binary DNA strings formed from long alternating
-runs. For every word bound $K\geq1$, we construct two known parents and a novel,
-aligned single-crossover mosaic of length $13K+2$ whose complete word-specific
-return-time multisets agree for every word of length at most $K$. The result uses
-the greedy non-overlapping convention in the original author's implementation.
-It is stronger than equality of the published mean and standard deviation
-vectors. Even supplying both full parental sequences cannot make a universally
-correct classifier from the query's global profile. We also give an implementation
-of exact prefix/suffix moment recurrences for scanning every possible breakpoint,
-including the resetting of the greedy matching phase in each suffix.
-
+A word's return times are the gaps between consecutive greedy matches.
+Pooling those gaps over an entire string can hide every switch of source.
+For any positive word bound $K$ and positive history length $m$, there are $2^m$ distinct
+strings assembled in order from the same pair of parents, all with identical
+global return multisets through length $K$. One local mean per slot recovers
+every source label. A modification of return-time distances fits a sequence
+of labels with a charge per switch and tests the gain over a pure source.
+It detects exactly the nonconstant histories on this family. In general,
+local loss margins give deterministic detection and localization bounds.
+A rank test controls false positives under exchangeable null scores.
+Labelled calibration strings give a confidence set for the entire history.
+With at most $e$ arbitrary local calling errors, the sharp minimum run
+length for identifying the label order is $2e+1$ and the minimax
+localization error is $e$ slots.
 \end{abstract}
-\noindent\textbf{Partial result.} This addresses a structural obstruction and an
-algorithmic component of catalogue question \texttt{kolekar2012.1}. It does not
-give a statistically calibrated detector for bacterial recombination.
 
-\section{Question, convention and prior work}
+\section{Which information does a test need?}
 
-Kolekar, Kale and Kulkarni-Kale proposed a distance based on the mean and standard
-deviation of return times of words, and identified recombination as an extension
-needed for bacterial applications \cite{kolekar}. Their later RV-Typer study
-tested recombinant typing and used RDP4 to screen reference sequences. It did
-not establish an RTD-only recombination detector or a universal identifiability
-guarantee \cite{rv}. We pin the operational convention to the author's public program,
-commit \texttt{1af0cf8c70b7}, function
-\texttt{getRTD} \cite{code}. Its literal regular-expression substitution selects
-leftmost non-overlapping occurrences. It then deletes the unmatched prefix and
-suffix and records the lengths between accepted matches. Counting
-all overlapping start differences gives different numerical formulas. The paper's
-general description does not itself specify every overlapping-word edge case.
-The pinned implementation fixes the target studied here.
+Kolekar, Kale and Kulkarni-Kale used the means and population standard
+deviations of word return-time distributions (RTDs) to compare strings \cite{kolekar}. At the
+end of Section 3.1 they ask for a modification that can account for
+recombination before applying the method to bacterial genomes. This is
+catalogue question \texttt{kolekar2012.1}.
 
-For a nonempty word $w$ of length $k$, let $p_1<\cdots<p_m$ be its accepted
-starts, numbered from zero. The return multiset is
+The statistical question here is whether the ordered fragments of a query
+are better explained by a changing source than by one source throughout.
+Each source has a reference profile. A pure query has a constant label,
+and a mosaic changes label at least once. The model concerns sources
+distinguishable by their local return features. A change of historical
+origin between indistinguishable sources need not be observable, even with
+the full query. Conversely, an unmodelled change of composition can mimic
+a change of source. The results concern the mathematical detector and
+specify its assumptions. Its biological operating characteristics require
+separate evidence.
+
+For a nonempty word $w$ of length $k$, accept the leftmost occurrence,
+then the first occurrence starting at or beyond the end of the previous
+accepted one, and repeat. With zero-based starts $p_1<\dots<p_l$, set
 \[
- \RTD_w(S)=\bag{p_{i+1}-p_i-k:1\leq i<m}.
+ \RTD_w(S)=\bag{p_{j+1}-p_j-k:1\le j<l}.
 \]
-An absent word or a word accepted only once has an empty multiset. Let
-$\RTD_{\leq K}(S)$ contain these multisets separately for every DNA word of
-length $1,\ldots,K$. Multiplicity is retained. Equality of this richer observation
-implies equality of every associated mean/standard-deviation vector, including
-the original zero convention for empty distributions.
+This is a multiset. Abutting matches contribute a zero and fewer than
+two matches give the empty multiset. The unmatched ends contribute
+nothing. These choices follow the author's implementation
+\cite{code}, including zero mean and zero standard deviation for an
+empty list. For instance, the word $AA$ in $AAAAA$ has accepted starts
+$0,2$ and a single gap of zero. Write $\RTD_{\le K}$ for the tuple of
+multisets indexed by all words of lengths $1$ through $K$ over
+$\{A,C,G,T\}$. The extra empty word in the formal index has an empty
+multiset for every string.
 
-Loss of order on passing from ordered distances to distributions is a familiar
-distinction. Afreixo et al. discuss reversible ordered inter-nucleotide encodings
-\cite{afreixo}. We characterize equality of the complete return profiles on a
-fixed-separator family and construct a collision at a common cut
-for every positive word bound.
+\paragraph{Related methods.}
+Afreixo et al.\ discuss the information contained in ordered distances
+\cite{afreixo}. Haubold et al.\ give an alignment-free test based on match
+lengths \cite{haubold}. The RV-Typer study uses RDP4 in screening reference
+sequences and examines typing of recombinants \cite{rv}. The statistic
+studied here uses within-fragment return times. Its optimization is a
+finite-state dynamic program of Viterbi type \cite{viterbi}, and its
+calibration uses the exchangeable rank argument of conformal prediction
+\cite{conformal}. The issues specific to return times are which
+observations can lose a crossover, how to restart greedy matches at a
+boundary and when local features retain enough information for recovery.
+
+\paragraph{The modification.}
+Choose ordered fragments of the query and a fixed panel of words. Compare
+each fragment with each template using its own return times. Fit a source
+path and subtract the optimized cost from the best constant-source cost.
+Large gains flag mosaics. The fitted cost and the compatible local labels
+let the analysis account for several sources without forcing a single
+parental assignment. Section~\ref{sec:paths} defines the score,
+Section~\ref{sec:test} gives the decision rule and
+Section~\ref{sec:tiles} derives its value on literal strings invisible to
+any bounded global return profile.
 
 \section{Literal return multisets on long runs}
 
-Fix $L\geq K$ and a list $a=(a_1,\ldots,a_r)$ with every $a_i\geq K$. Define
+Fix $L\geq K\geq1$ and a list $a=(a_1,\ldots,a_r)$ with every $a_i\geq K$. Define
 \[
  S_L(a)=C^L A^{a_1} C^L A^{a_2}\cdots C^L A^{a_r}C^L.
 \]
@@ -102,16 +140,20 @@ window starting in the first $C$ run cannot cross the following $A$ run, because
 that run has length at least $k$. A window starting in the $A$ run cannot cross
 the next $C$ run for the same reason. A start beyond both initial runs is a
 translated window in the remaining train. Induction on the number of runs gives
-the last assertion. This is also the literal \texttt{take}/\texttt{drop} proof
-used in the Lean library, rather than an assumption about desired histograms.
-
+the last assertion.
 \end{proof}
 
+The orientation matters. A word crossing from C to A has its
+transition at the start of an A run. A word crossing from A to C
+has its transition at the end of an A run. The distance from one
+such transition to the next therefore uses different entries of the
+run list in the two orientations.
+
+\newpage
 \begin{proposition}[Complete formulas]\label{prop:formulas}
 For $1\leq k\leq K$, the return multisets are as follows. In the mixed rows,
 $1\leq u<k$. Here $0^{[m]}$ denotes $m$ copies of zero and $\uplus$ denotes multiset
 addition.
-
 \begin{center}\small
 \begin{tabular}{@{}p{.18\linewidth}p{.76\linewidth}@{}}
 \toprule
@@ -141,14 +183,12 @@ A mixed word occurs once at each boundary of its orientation. Consecutive starts
 of a $C$-then-$A$ word differ by $L+a_i$. Consecutive starts of an $A$-then-$C$
 word differ by $L+a_{i+1}$. Subtracting $k$ gives the two mixed rows. These starts
 are already non-overlapping. The final row follows from
-Lemma~\ref{lem:window}. The Lean proof first establishes the raw occurrence-list
-recurrences, then proves the greedy arithmetic progression and the bridge gaps.
-
+Lemma~\ref{lem:window}.
 \end{proof}
 
 \section{An exact fibre characterization}
 
-For a list $a$, put
+For a list $a$, let $\bag a$ denote its multiset of entries and put
 $D(a)=(\bag{a},\bag{a^+},\bag{a^-})$.
 
 \begin{theorem}[Fixed-separator fibres]\label{thm:fibre}
@@ -158,7 +198,8 @@ Then
  \RTD_{\leq K}(S_L(a))=\RTD_{\leq K}(S_L(b))
  \quad\Longleftrightarrow\quad D(a)=D(b).
 \]
-Only the three words $C,CA,AC$ are needed for the forward implication.
+The words $C,CA,AC$ suffice for the forward implication. For $K=1$ the
+reverse implication still holds.
 \end{theorem}
 
 \begin{proof}
@@ -169,28 +210,41 @@ under the injective map $x\mapsto x+L-2$. They recover the other two bags.
 Conversely, the three bags determine every row of
 Proposition~\ref{prop:formulas}. They determine the run count, sums of quotient
 contributions, all residue contributions, and both mixed lists. The remaining
-words have empty histograms.
-
+words have empty histograms. This sufficiency argument applies to every
+positive $K$.
 \end{proof}
 
 For nonempty lists, $D(a)=D(b)$ says equivalently that the full run multiset and
 both boundary run lengths agree. Deleting the first or last entry subtracts its
-singleton from the full bag. The separator length is fixed in this theorem. The multiset criterion also applies to empty lists.
+singleton from the full bag.
 
 \begin{corollary}[Permuting the interior]\label{cor:perm}
-Fix the first and last run lengths. Any permutation of the interior run list
-preserves all complete return multisets of words of length at most the minimum
-run length and separator length.
+For any $u,v$ and run lists $x,y$ that are permutations of one another,
+$D((u,x,v))=D((u,y,v))$, where the middle list is inserted in order.
 \end{corollary}
-
 \begin{proof}
-The full, first-deleted and last-deleted bags are unchanged. Apply the reverse
-implication of Theorem~\ref{thm:fibre}, or the formula argument directly when the
-word bound is one.
-
+The full multisets consist of the common interior multiset and both
+endpoints. Deleting either endpoint removes the same entry from each.
 \end{proof}
 
-\section{A novel mosaic invisible to every bounded global profile}
+\begin{theorem}[Unknown separators and the one-letter case]\label{thm:full}
+Let $K\ge1$, let $L,M\ge K$, and let the entries of $a,b$ be at
+least $K$. Then $S_L(a)$ and $S_M(b)$ have equal indexed profiles through
+$K$ precisely when $L=M$, $\bag a=\bag b$ and, if $K\ge2$,
+$D(a)=D(b)$. The multiset for $C$ alone determines $L$ and $\bag a$.
+\end{theorem}
+\begin{proof}
+Equality of the indexed observations is equivalent to equality for every
+short word, since every list is obtained by reading its letters in index
+order. In the $C$ row of Proposition~\ref{prop:formulas}, the positive
+returns give $\bag a$. Thus $r$ is known, and the multiplicity of zero is
+$(r+1)(L-1)$, determining $L$ even when $r=0$. For $K\ge2$ apply
+Theorem~\ref{thm:fibre}. For $K=1$ only the $A$ row needs consideration.
+It consists of $\sum_i(a_i-1)$ zeros and $\max(r-1,0)$ copies of $L$,
+determined by the same data.
+\end{proof}
+
+\section{A single crossover invisible to the global profiles}
 
 For $K\geq1$, set $s=L=K$ and $t=K+1$, and form the three run lists
 \[
@@ -217,17 +271,16 @@ for arbitrary $L,s,t\geq K$.
 
 \begin{proof}
 Each list contains four $s$ entries and two $t$ entries and has boundary entries
-$s$. Proposition~\ref{prop:formulas}, or Corollary~\ref{cor:perm}, gives profile
-equality, including $K=1$. Each genome contains seven $C$ runs, giving length
+$s$. Theorem~\ref{thm:fibre} gives profile equality for every permitted
+$L,s,t$, including $K=1$. In the specified family each string contains seven $C$ runs, giving length
 $7K+4K+2(K+1)=13K+2$. The prefixes ending after the third $A$ run and the next
 $C$ run have the same length $4K+3K+1=7K+1$. The mosaic takes $P$'s first three
 $A$ runs and $Q$'s final three.
 
 At zero-based position $8K+1$, $P_K$ has $C$ while $R_K$ has $A$. At position
-$4K$, $Q_K$ has $A$ while $R_K$ has $C$. These are interior positions for
-$K\geq1$, proving novelty. The Lean proof checks these one-letter windows by the
-same literal window decomposition.
-
+$4K$, $Q_K$ has $A$ while $R_K$ has $C$. Lemma~\ref{lem:window} gives these one-letter windows by successively
+removing complete initial runs. Both positions are within the string for
+$K\ge1$.
 \end{proof}
 
 \begin{corollary}[Known-parent impossibility]\label{cor:impossible}
@@ -239,11 +292,8 @@ least $1/2$.
 \end{corollary}
 
 \begin{proof}
-The observed inputs are identical. If the probability of reporting a mosaic on
-that input is $p$, the two errors are $p$ and $1-p$. Full raw query access would
-distinguish the strings. It is compression of the query that causes this
-obstruction, not unspecified histories or unknown parents.
-
+Theorem~\ref{thm:mosaic} makes the observed inputs identical. If the probability of reporting a mosaic on
+that input is $p$, the two errors are $p$ and $1-p$. Their maximum is at least their average.
 \end{proof}
 
 \begin{corollary}[Published moment vectors]\label{cor:moments}
@@ -253,12 +303,13 @@ zero convention. The obstruction therefore applies to the published RTD vectors.
 \end{corollary}
 
 \begin{proof}
-Permutation preserves the three sums. For count $c>0$, the moments are
-$s/c$ and $q/c-(s/c)^2$. Standard deviation is the nonnegative square root.
-
+Permutation preserves the count $c$, sum $s$ and sum of squares $q$.
+For $c>0$ the mean and variance are $s/c$ and $q/c-(s/c)^2$.
+The population standard deviation is the nonnegative square root of the
+variance. The zero convention handles $c=0$.
 \end{proof}
 
-\section{Retaining location: prefix and suffix moment scans}
+\section{Literal fragment summaries}
 
 The obstruction motivates retaining spatial information. The implementation
 \texttt{src/rtd\_mosaic.py} computes the literal RTD moments of both fragments at
@@ -273,8 +324,10 @@ gaps starting at occurrence $i$.
 \begin{lemma}[Moment recurrences]\label{lem:scan}
 If $j(i)$ exists and $g=p_{j(i)}-p_i-k$, then
 $H_i=H_{j(i)}+(1,g,g^2)$. Otherwise $H_i=(0,0,0)$.
-The suffix beginning at coordinate $b$ has moment summary $H_i$ for its first raw
-occurrence $p_i\geq b$, or zero if there is no such occurrence. The first accepted prefix occurrence gives the zero summary.
+Filtering the list to starts $p_i\ge b$ gives the same greedy sequence
+as starting with acceptance threshold $b$. Its summary is $H_i$ for the
+first remaining index $i$, or zero for an empty list. The first accepted
+prefix occurrence gives the zero summary.
 Each further accepted prefix occurrence adds $(1,g,g^2)$ for its
 gap $g$ from the preceding match.
 \end{lemma}
@@ -282,13 +335,35 @@ gap $g$ from the preceding match.
 \begin{proof}
 The greedy successor of $p_i$ is precisely $p_{j(i)}$. Delete that initial
 return to obtain the suffix recurrence. Filtering starts below $b$ is the same
-as beginning the greedy scan with acceptance threshold $b$. This can differ from
-deleting starts from the full-string greedy subsequence. A prefix
-extension cannot change earlier accepted starts, so each accepted start after the first
-appends exactly one return. The formal targets prove these list and moment
-identities. The Python implementation is not a certified extraction.
-
+as imposing the lower bound $b$ on the first acceptance threshold.
+Indeed, for an initial threshold $h$, deleting a start below $b$ does
+not affect the scan at threshold $\max(b,h)$. After the first acceptance
+the next threshold is already at least $b$. Induct on the start list.
+Appending a compatible start to a nonempty accepted list adds just the
+gap from the last start, giving the indicated moment increment.
 \end{proof}
+
+\begin{proposition}[Literal prefix and suffix]\label{prop:boundary}
+The prefix raw starts are those with $p_i+k\le b$. The suffix raw starts,
+translated by $b$, are those with $p_i\ge b$. The prefix returns are the
+gaps between the full string's accepted starts satisfying $p_i+k\le b$. The suffix moments are
+the greedy summary obtained by putting the initial threshold at $b$ on
+the full list of raw starts.
+\end{proposition}
+\begin{proof}
+A prefix match is exactly a full-string match with $p_i+k\le b$.
+These starts form an initial segment in increasing order. Greedy
+acceptance on the segment agrees with acceptance up to that point
+in the full list, by induction on the list. Translating suffix starts by
+$b$ yields exactly the raw starts $p_i\ge b$. Translation leaves the
+non-overlap comparisons and gap lengths unchanged. Apply
+Lemma~\ref{lem:scan} to the filtered list.
+\end{proof}
+
+This restart matters. With $S=AAAAAAA$ and $w=AAA$, the full accepted
+starts are $0,3$. The suffix at $1$ has starts $1,4$ in the original
+coordinates and contributes a zero return. Simply deleting the first
+accepted start loses this return.
 
 Two pointers find every $j(i)$ in linear work per word, and backwards dynamic
 programming computes all suffix summaries. Across all words of one length, the
@@ -297,56 +372,705 @@ start at $b$ from the suffix and admits the newly complete prefix word starting
 at $b+1-k$ when those starts are valid. Thus at most two word contributions change. Any additive score of the
 two moment triples can be maintained with $O(n)$ arithmetic updates and $O(n)$
 stored records, for fixed $k$ once word labels are available. The portable code
-uses explicit length-$k$ slices, costing $O(nk)$ character work. Exact rational
-arithmetic has additional bit costs. These are implementation bounds, not
-formalized machine-complexity theorems.
+uses explicit length-$k$ slices, costing $O(nk)$ character work. Exact rational arithmetic
+has additional bit costs. The scan can sum squared differences of
+means and variances in rational arithmetic, or use the squared
+mean and standard deviation distance in floating arithmetic.
+Squaring a distance preserves its order. Replacing the standard deviation
+by the variance can change that order.
 
-The default discrepancy sums squared differences of mean and variance and uses
-exact rational arithmetic. An optional mode uses the squared Euclidean
-mean/standard-deviation discrepancy with floating arithmetic. Taking its square
-root gives the published distance and preserves ranking. Candidate rankings differ
-between these two scores. Neither mode has a null calibration or a consistency
-claim. In particular, composition change, repeats or other causes can produce
-a large fragment discrepancy without recombination.
+\section{A return-time score for changing sources}\label{sec:paths}
 
-\section{Verification and scope}
+Let $Q_0,\ldots,Q_n$ be ordered query fragments and let $T_a$ be a
+template for each label $a$ in a nonempty finite set $\pathset$.
+Their coordinates need not be aligned. For a fixed finite word panel $W$
+put
+\[
+ \phi_w(S)=(\mean\RTD_w(S),\var\RTD_w(S)),\qquad
+ D_W(S,T)=\sum_{w\in W}\|\phi_w(S)-\phi_w(T)\|_2^2.
+\]
+The local loss is $c_i(a)=D_W(Q_i,T_a)$. More generally let
+$D_{W,g}$ use $g(\var\RTD_w)$ as its second coordinate for any
+$g:\real\to\real$. The identity gives $D_W$, and the square root on
+nonnegative inputs gives the squared mean and standard deviation
+distance of the original method. For example, the templates
+can be local fragments of the possible parents. The variance form has
+rational coordinates. The abstract arguments allow position-specific
+templates and any real loss matrix. Fragments may overlap.
+Localization is in slots. Translating a slot into a position requires
+the specified fragment coordinates.
 
-The Challenge imports Mathlib and copies the canonical definitions.
-The Solution proves the same statements from the library.
-Independent regular expression checks test the formulas, the
-fixed-separator characterization, the crossover family and the
-breakpoint scan against direct fragment recomputation.
+For a label history $z=(z_0,\ldots,z_n)$ define
+\[
+ \begin{aligned}
+ J(z)&=\{i:1\le i\le n,\ z_{i-1}\ne z_i\},&
+ s(z)&=|J(z)|,\\
+ C(z)&=\sum_{i=0}^n c_i(z_i),&
+ \loss(z)&=C(z)+\tau s(z).
+ \end{aligned}
+\]
+Here $\tau\ge0$ is the charge per switch. Write $\bar a$ for the constant
+history with label $a$. The score compares the best pure source to the
+best history,
+\[
+ \opt=\min_z\loss(z),\qquad
+ G=\min_a C(\bar a)-\opt,\qquad
+ \reg(z)=\loss(z)-\opt.
+\]
+Thus $\opt$ is a fit cost that allows recombination and $\reg$ measures
+how far any specified history is from optimal. Neither cost requires
+choosing a unique optimizer.
 
-\begin{center}\small
-\begin{tabular}{@{}p{.28\linewidth}p{.65\linewidth}@{}}
-\toprule
-Paper claim & Lean targets in namespace \texttt{RTDMosaic}\\ \midrule
-Lemma 2.1 & \texttt{window\_train\_cons}\\
-Proposition 2.2 & \texttt{histogram\_a}, \texttt{histogram\_c}, \texttt{histogram\_ca},
- \texttt{histogram\_ac}, \texttt{histogram\_other}\\
-Theorem 3.1 & \texttt{short\_profile\_fibre}\\
-Corollary 3.2 & \texttt{interior\_permutation\_data}, \texttt{same\_data\_short\_equal}\\
-Theorem 4.1 & \texttt{arbitrary\_bound\_mosaic\_profiles}, \texttt{family\_lengths},
- \texttt{family\_single\_crossover}, \texttt{family\_novel}, \texttt{family\_profiles}\\
-Corollary 4.2 & \texttt{no\_raw\_parent\_classifier}, \texttt{family\_randomized\_error\_sum},
- \texttt{family\_worst\_error}\\
-Corollary 4.3 & \texttt{equal\_histograms\_equal\_moments}\\
-Lemma 5.1 & \texttt{greedy\_filter\_lower}, \texttt{suffix\_recurrence},
- \texttt{suffix\_terminal}, \texttt{suffix\_boundary\_summary}, \texttt{prefix\_summary\_extend}\\
-\bottomrule
-\end{tabular}
+\begin{theorem}[Optimal path]\label{thm:dp}
+Define
+\[
+ F_0(a)=c_0(a),\qquad
+ F_{i+1}(a)=c_{i+1}(a)+
+   \min\{F_i(a),\,\tau+\min_b F_i(b)\}.
+\]
+Then $F_i(a)$ is the attained minimum objective up to slot $i$ with
+last label $a$. In particular $\opt=\min_a F_n(a)$ and $G\ge0$.
+\end{theorem}
+\begin{proof}
+At slot zero the last label specifies the history. An extension ending
+in $a$ either keeps $a$, paying just $c_{i+1}(a)$, or switches from
+some $b\ne a$, paying that loss and $\tau$. The corresponding term
+inside the minimum is a lower bound on each predecessor cost including
+its transition. For attainment, extend an attaining path ending in $a$
+if the first term wins or ties. If the second is strictly smaller, a
+label minimizing $F_i$ must differ from $a$, since $\tau\ge0$. Extend
+its attaining path. Induction and minimization over the final label
+give the result. Constant paths are feasible.
+\end{proof}
 
-\end{center}
+Sharing the minimum across labels gives $O((n+1)|\pathset|)$ arithmetic
+operations. Storing predecessor labels costs the same order of space.
+If only the score is needed, the current row and cumulative pure losses
+suffice.
 
-The broad biological question remains open here. A useful continuation is to
-specify a mutation/indel/recombination model, establish separation assumptions
-for local RTD profiles, calibrate false positives, and evaluate breakpoint
-localization on realistic bacterial data. The present worst-case obstruction
-does not establish typical failure under such a model.
+\paragraph{Deterministic assumptions.}
+Write $H(z,y)=|\{i:z_i\ne y_i\}|$. Say $z$ has \emph{margin}
+$\gamma$ with budget $B$ if numbers $\delta_i\ge0$ exist with
+$\sum_i\delta_i\le B$ and
+\[
+ c_i(z_i)+\gamma\le c_i(a)+\delta_i
+     \qquad(a\ne z_i).
+\]
+Thus one can charge even a badly misleading slot to its actual deficit.
+No distribution or independence of the slots is assumed.
 
-\paragraph{Lean verification.} The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
+\begin{lemma}[Loss comparison]\label{lem:margin}
+Under this margin condition, for every $y$,
+$C(z)+\gamma H(z,y)\le C(y)+B$.
+\end{lemma}
+\begin{proof}
+At a mismatch apply the margin inequality with $a=y_i$. At a match
+use $c_i(z_i)\le c_i(y_i)+\delta_i$. Sum over the slots.
+\end{proof}
 
+\begin{proposition}[Detection bounds]\label{prop:gain}
+Suppose $\gamma\ge0$. A constant true history satisfies $G\le B$.
+If every constant history is at Hamming distance at least $m$ from
+the truth $z$, then
+\[
+ G\ge\gamma m-B-\tau s(z).
+\]
+\end{proposition}
+\begin{proof}
+For constant $z$, apply Lemma~\ref{lem:margin} to a minimizer from
+Theorem~\ref{thm:dp}. Then $\min_a C(\bar a)\le C(z)\le\opt+B$.
+For the lower bound apply the lemma to every $\bar a$, giving
+$C(\bar a)\ge C(z)+\gamma m-B$. Use $\opt\le\loss(z)$.
+\end{proof}
+
+\begin{proposition}[No spacing assumption]\label{prop:dense}
+For every pair of histories $s(z)\le s(y)+2H(z,y)$.
+If $z$ has margin $\gamma$ with budget $B$ and
+$\reg(y)\le\varepsilon$, then
+\[
+ (\gamma-2\tau)H(z,y)\le B+\varepsilon.
+\]
+If $\gamma>2\tau$ and $B+\varepsilon<\gamma-2\tau$, then $y=z$.
+\end{proposition}
+\begin{proof}
+A jump of $z$ missing from $y$ touches a mismatched slot. Each such
+slot touches at most two boundaries. By Theorem~\ref{thm:dp} and
+Lemma~\ref{lem:margin},
+\[
+ \gamma H(z,y)+\tau s(y)\le B+\varepsilon+\tau s(z).
+\]
+Substitution gives the bound. A positive Hamming distance is at least one.
+\end{proof}
+
+\section{Counting and locating separated changes}
+
+For an integer $r\ge1$, call the jumps of $z$ \emph{spaced at radius}
+$r$ if $r\le b$ and $b+r\le n+1$ for each $b\in J(z)$, and distinct
+jumps are at least $2r$ apart. The intervals $[b-r,b+r)$ are then
+disjoint. All intervals in this section consist of integer slots.
+
+\begin{lemma}[Disjoint neighbourhoods]\label{lem:packing}
+For spaced jumps and any $y$,
+\[
+ r s(z)\le H(z,y)+r s(y).
+\]
+\end{lemma}
+\begin{proof}
+At jump $b$ each half of $[b-r,b+r)$ has constant true label, and
+the labels differ. If the interval contains fewer than $r$ mismatches,
+each half contains a correct slot. The fitted labels at those slots
+differ, so some $d\in J(y)$ satisfies $b-r<d<b+r$. Charge $r$
+to that jump. Otherwise charge $r$ to mismatches in the interval.
+Disjointness makes both charges additive.
+\end{proof}
+
+Call an order-preserving bijection $f:J(z)\to J(y)$ a \emph{label
+matching} if $y_{f(b)-1}=z_{b-1}$ and $y_{f(b)}=z_b$ at each jump.
+
+\begin{theorem}[Total displacement]\label{thm:matching}
+Suppose each run adjacent to a jump in $z$ has length at least $r$.
+If $H(z,y)<r$ and $s(y)\le s(z)$, there is a label matching with
+\[
+ \sum_{b\in J(z)}|f(b)-b|\le H(z,y).
+\]
+\end{theorem}
+\begin{proof}
+For each $b$ choose the last correct slot $i_b$ in $[b-r,b)$ and the
+first correct slot $j_b$ in $[b,b+r)$. Both exist and all slots strictly
+between them are mismatches. If $b<d$ are jumps then $i_d\ge d-r\ge b$,
+so $j_b\le i_d$ since $i_d$ is correct. Thus the intervals
+$(i_b,j_b]$ are ordered and disjoint. Their endpoint labels differ,
+so each contains a jump of $y$. By the count assumption it contains
+exactly one, $f(b)$, and no jump remains outside these intervals.
+Constancy on each side of $f(b)$ gives the two required labels.
+Both $b$ and $f(b)$ belong to $(i_b,j_b]$, whence their difference
+in absolute value is at most $j_b-i_b-1$. These interior mismatch
+counts sum to at most $H(z,y)$.
+\end{proof}
+
+\begin{theorem}[Stable detection and localization]\label{thm:stable}
+Let the jumps of $z$ be spaced at radius $r$ and let $z$ have
+margin $\gamma\ge0$ with budget $B$. Then
+\[
+ G\ge(\gamma r-\tau)s(z)-B.
+\]
+For $\gamma>0$, $\varepsilon\ge0$ and
+\[
+ B+\varepsilon<\gamma+\tau,\qquad
+ B+\varepsilon+\tau<\gamma r,
+\]
+every $y$ of regret at most $\varepsilon$ satisfies $s(y)=s(z)$ and
+$\gamma H(z,y)\le B+\varepsilon$. There is a label matching with
+total displacement at most $H(z,y)$.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:packing} each constant history has at least
+$r s(z)$ mismatches. Apply Proposition~\ref{prop:gain}.
+Theorem~\ref{thm:dp} gives $\loss(y)\le\loss(z)+\varepsilon$.
+With Lemma~\ref{lem:margin} this yields
+\[
+ \gamma H(z,y)+\tau\big(s(y)-s(z)\big)\le B+\varepsilon.
+\]
+An extra jump requires at least one mismatch, contradicting the first
+strict bound. If $d=s(z)-s(y)>0$, the packing lemma gives
+$H(z,y)\ge rd$, so $(\gamma r-\tau)d\le B+\varepsilon$, contradicting
+the second bound. Equal counts give the asserted Hamming bound and
+$H(z,y)<r$. Apply Theorem~\ref{thm:matching}.
+\end{proof}
+
+\begin{proposition}[Regret of the truth]\label{prop:regret}
+Under the spacing and margin assumptions with $\gamma\ge0$ and
+$\tau\le\gamma r$, one has $\reg(z)\le B$.
+\end{proposition}
+\begin{proof}
+Take an optimum $y$ from Theorem~\ref{thm:dp}.
+Lemma~\ref{lem:margin} bounds the regret by
+$B-\gamma H(z,y)+\tau(s(z)-s(y))$. If $s(z)\le s(y)$ this suffices.
+Otherwise Lemma~\ref{lem:packing} bounds the jump saving by
+$\tau H(z,y)/r\le\gamma H(z,y)$.
+\end{proof}
+
+\section{A rank test and a confidence set}\label{sec:test}
+
+Use $N-1$ calibration strings and one test string at index $i$.
+For scores $S_j$ with larger values more extreme, put
+\[
+ E_i(v)=|\{j\ne i:S_j\ge v\}|,\qquad
+ R_i=|\{j:S_j\ge S_i\}|.
+\]
+The test uses the gain of each string as its score. Its null calibration
+strings come from the pure population. At target level $\alpha$ reject
+when $R_i/N\le\alpha$, equivalently when $R_i\le k$ for
+$k=\lfloor N\alpha\rfloor$. The condition for validity is exchangeability
+of the \emph{whole-string scores} under the null. In particular, the
+windows of a single query do not serve as its calibration strings.
+One sufficient design uses a common, fixed scoring rule on exchangeable
+strings. A choice of templates, penalty or panel driven by the test
+query alone can break exchangeability.
+
+For localization use a separate calibration problem with known histories
+$z^{(j)}$. The score of string $j$ is its true regret
+$S_j=\reg_j(z^{(j)})$. On the test string the set of candidate histories is
+\[
+ \Reg_i(k)=\{y:k\le E_i(\reg_i(y))\}.
+\]
+This expression uses only the other strings' scores. The test history
+is unknown. Calibration of this set requires exchangeable true regrets,
+which is a separate assumption from exchangeable gains on pure strings.
+
+\begin{lemma}[Ranks and ties]\label{lem:ranks}
+For any scores $R_i=1+E_i(S_i)$ and at most $k$ indices have
+$R_i\le k$. For $1\le k<N$ a calibration score $\varepsilon$ exists
+such that $k\le E_i(v)$ exactly when $v\le\varepsilon$.
+\end{lemma}
+\begin{proof}
+The test score counts itself once. If any indices have rank at most
+$k$, take one among them with smallest score. All such indices are
+counted in its rank. For the cutoff take the largest calibration score
+having at least $k$ calibration scores at or above it. The smallest
+calibration score qualifies, so the maximum exists. If $E_i(v)\ge k$,
+the smallest score counted in $E_i(v)$ qualifies, giving
+$v\le\varepsilon$. The converse follows by monotonicity. This cutoff
+is the $k$th largest score counting ties with multiplicity.
+\end{proof}
+
+\begin{theorem}[Finite-sample calibration]\label{thm:calibration}
+On a finite probability space with nonnegative weights summing to
+one, let the joint score vector have a permutation-invariant law. Then
+$\prob(R_i\le k)\le k/N$. In particular the gain test has false
+positive probability at most $\alpha$ under the null assumption.
+In the labelled setting, if the true regret scores are exchangeable,
+\[
+ \prob\{z^{(i)}\notin\Reg_i(k)\}\le k/N.
+\]
+\end{theorem}
+\begin{proof}
+Permuting scores permutes ranks by the same rule. Swapping index $i$
+with $j$ thus leaves the expectation of the corresponding rank event
+unchanged. Sum over $j$ and apply Lemma~\ref{lem:ranks} pointwise,
+then average over outcomes. This gives
+$N\prob(R_i\le k)\le k$. The gain claim uses $k\le N\alpha$.
+For true regrets the exclusion event is $E_i(S_i)<k$, equivalent
+to $R_i\le k$ by the same lemma.
+\end{proof}
+
+This is marginal coverage of the entire path. On the event of coverage,
+all its projected slot labels and boundaries belong to the corresponding
+projections simultaneously. The bound need not hold conditionally on a
+specific query or on rejection of the pure-source null.
+
+\begin{corollary}[A sufficient signal]\label{cor:power}
+Under the spacing and nonnegative margin assumptions, suppose every
+calibration gain is at most $u$. If the test string satisfies
+$(\gamma r-\tau)s(z)-B>u$, its upper rank is one.
+\end{corollary}
+\begin{proof}
+Theorem~\ref{thm:stable} puts the test score strictly above every
+calibration score. Use Lemma~\ref{lem:ranks}.
+\end{proof}
+
+For example, Proposition~\ref{prop:gain} permits $u$ to be a common
+upper bound on pure calibration budgets. A test with $k=0$ never rejects,
+even at rank one. A rank-one signal gives rejection for $k\ge1$.
+
+\begin{theorem}[Projecting the confidence set]\label{thm:region}
+Fix a tolerance $\varepsilon\ge0$, sets $M_j\subseteq\pathset$ of
+allowed labels, and a charge $\mu>\varepsilon$. Replace $c_j(a)$
+by $c_j(a)+\mu\ind_{\{a\notin M_j\}}$, giving a new optimum
+$\opt^{M}$. Then
+\[
+ \exists y\ \big[\reg(y)\le\varepsilon,\ \forall j,\ y_j\in M_j\big]
+       \quad\Longleftrightarrow\quad
+       \opt^{M}\le\opt+\varepsilon.
+\]
+For $1\le k<N$ and nonnegative calibration scores a common tolerance
+gives this criterion for intersection with $\Reg_i(k)$ for every mask.
+\end{theorem}
+\begin{proof}
+The modified objective adds $\mu$ times the number of violations.
+An allowed path of the stated regret proves the optimum bound by
+Theorem~\ref{thm:dp}. Conversely, take an attaining path for the
+modified objective. Its original cost is at least $\opt$, so even one
+violation would exceed the bound. It is therefore allowed and has
+the required regret. Lemma~\ref{lem:ranks} supplies the nonnegative
+calibration cutoff, independent of the mask.
+\end{proof}
+
+Fixing the labels of adjacent slots in turn gives all possible ordered
+pairs at that boundary. A jump is possible if an unequal pair occurs,
+and forced if no equal pair occurs. Separate feasible pairs at different
+boundaries need not occur in one common path. Proposition~\ref{prop:regret}
+gives a deterministic inclusion criterion if the cutoff covers $B$.
+
+\section{From a hidden crossover to arbitrary source paths}\label{sec:tiles}
+
+Return to the parents and splice of Theorem~\ref{thm:mosaic}. Consider
+templates
+\[
+ U=CA^KC,\qquad V=CA^{K+1},\qquad d=D_W(U,V).
+\]
+The following calculation explains why the global obstruction and
+local detection can both hold.
+
+\begin{proposition}[Local contrast]\label{prop:contrast}
+For $K\ge1$, the C features are $\phi_C(U)=(K,0)$ and
+$\phi_C(V)=(0,0)$. Every other word has zero mean and variance on
+both strings. Thus $D_{W,g}(U,V)=d=K^2$ if $C\in W$ and zero
+otherwise, for every $g$.
+\end{proposition}
+\begin{proof}
+$U$ is $S_1((K))$. Its C multiset is the singleton $K$ by
+Proposition~\ref{prop:formulas} with word length one. The only C
+in $V$ is at its start, giving an empty gap list.
+
+For either string write $CA^L C^t$ with $t=0$ or $1$. Suppose a word
+other than C occurs at distinct raw starts $p<q$. If $p=0$, it begins
+with C. Then $q$ must be the final C, forcing the word to be C, a
+contradiction. Thus $p\ge1$. The first copy ends before the last
+letter since the later copy fits. It lies entirely in the A run.
+The raw starts for $A^j$ are $1,\ldots,L-j+1$ when $j\le L$,
+and absent otherwise. The greedy starts are spaced by $j$, so all
+gaps are zero. Words without two occurrences have empty gap lists.
+Since $g(0)$ cancels, only the single C word contributes.
+\end{proof}
+
+\begin{theorem}[Detection at the hidden splice]\label{thm:local}
+Use length $K+2$ windows at $3K-1$ and $7K$ in that order, and
+templates $U,V$. The window pairs in $P_K,Q_K,R_K$ are respectively
+$(U,U),(V,V),(U,V)$. With $C\in W$ and $0\le\tau<K^2$, the
+parental gains are zero and the mosaic gain is $d-\tau>0$.
+\end{theorem}
+\begin{proof}
+The starts are the last C before the second and fourth A runs.
+The first follows the leading $C^KA^K$ and $K-1$ further C's.
+Between the starts are two A runs of combined length $2K+1$ and
+two C runs of combined length $2K$. At either position a following
+A run of length $K$ gives $U$ and one of length $K+1$ gives $V$.
+Read off the run lists. Equal templates give zero loss, and the
+off-diagonal loss in either direction is $d$ by symmetry. For the
+parents a constant match has zero cost. For the splice each constant
+choice costs $d$, the matching switch costs $\tau$, and the other
+switch costs $2d+\tau$. Proposition~\ref{prop:contrast} gives
+$d>\tau$, proving the claim.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=0.166cm,y=0.72cm,font=\small]
+\foreach \row/\name in {2/P,1/Q,0/R}{
+  \node[anchor=east] at (-1,\row) {$\name_5$};
+  \draw[deep!50] (0,\row) -- (67,\row);
+  \fill[deep!12] (14,\row-.31) rectangle (21,\row+.31);
+  \fill[rust!16] (35,\row-.31) rectangle (42,\row+.31);
+}
+\foreach \row/\first/\second/\gg in {2/U/U/0,1/V/V/0,0/U/V/21}{
+  \node[text=deep] at (17.5,\row) {$\first$};
+  \node[text=rust] at (38.5,\row) {$\second$};
+  \node[anchor=west] at (69,\row) {$G=\gg$};
+}
+\draw[rust,densely dotted,thick] (36,-.5) -- (36,2.55);
+\node[anchor=south,text=rust] at (36,2.56) {cut $36$};
+\foreach \i in {0,14,35,67}{
+  \draw[deep] (\i,-.33) -- (\i,-.49);
+  \node[anchor=north] at (\i,-.5) {$\i$};
+}
+\end{tikzpicture}
+\caption{At $K=5$ the complete global profiles coincide. The first
+highlighted window starts at $14$ and the second at $35$. The latter
+starts one letter before the common cut. With $W=\{C\}$ and $\tau=4$,
+the local discrepancy is $25$ and the splice gains $21$.}
+\end{figure}
+
+\paragraph{An arbitrary number of switches.}
+For a binary list $x=(x_0,\ldots,x_{m-1})$, encode each bit by
+a pair of A runs,
+\[
+ B_0=(K,K+1),\qquad B_1=(K+1,K),\qquad
+ \Code_K(x)=S_K\big((K,B_{x_0},\ldots,B_{x_{m-1}},K)\big).
+\]
+The pairs are concatenated into a single run list. In particular
+$\Code_K(00),\Code_K(11),\Code_K(01)$ are $P_K,Q_K,R_K$.
+
+\begin{theorem}[Aligned tiles]\label{thm:tiles}
+For $K\ge1$ set
+\[
+ F=C^K A^K C^{K-1},\quad
+ T_b=C A^{K+b} C^K A^{K+1-b} C^{K-1},\quad
+ E=C A^K C^K.
+\]
+Then $\Code_K(x)=F T_{x_0}\cdots T_{x_{m-1}} E$.
+Every tile has length $4K+1$ and the total length is $5K+m(4K+1)$.
+These are literal mosaics of the all-zero and all-one parents,
+using aligned tile boundaries. The global profiles through $K$ agree
+for all histories of the same length.
+\end{theorem}
+\begin{proof}
+Write the separator after the initial A run and each pair as
+$C^{K-1}C$. Move its last C to the next block. Each pair consumes
+four runs of combined length $4K+1$ before this shift, so the width
+is unchanged. The flanks have lengths $3K-1$ and $2K+1$ and are
+common to both parents. A tile at any fixed index is copied verbatim
+from that position in the specified parent. All interior run lists
+are permutations of the same collection of $K$'s and $(K+1)$'s.
+Apply Corollary~\ref{cor:perm} and Theorem~\ref{thm:fibre}.
+\end{proof}
+
+\begin{theorem}[Local inversion]\label{thm:injection}
+In $\Code_K(x)$ the length $K+2$ window starting at
+\[
+ p_i=3K-1+i(4K+1),\qquad 0\le i<m,
+\]
+is $U$ for $x_i=0$ and $V$ for $x_i=1$. Its C mean is zero
+exactly for label one. Thus $x\mapsto\Code_K(x)$ is injective.
+\end{theorem}
+\begin{proof}
+Skip the leading $C^K A^K$ and $i$ complete pairs of runs with
+their preceding separators. Each pair advances $4K+1$ positions.
+The remaining offset $K-1$ gives the final C before the next A run.
+Reading $K+2$ letters yields the specified block. Use
+Proposition~\ref{prop:contrast} to read the bit. The length formula
+in Theorem~\ref{thm:tiles} recovers $m$ from the full string,
+so the inversion also distinguishes histories of different lengths.
+\end{proof}
+
+Consequently a single global observation can contain $2^m$ distinct
+strings in its fibre. Local sampling separates all of them. For
+nonconstant histories the tile expression gives literal switches of
+source. As adjoining parental strings can share letters, the chosen
+boundary within a shared stretch need not be uniquely determined.
+
+\begin{theorem}[Exact local detector]\label{thm:detector}
+Take $m=n+1$, $K\ge1$ and a binary history $z$. Apply the score
+to the windows of $\Code_K(z)$ with templates $U,V$.
+Every candidate $y$ has $C(y)=dH(z,y)$. If $0\le2\tau<d$,
+every optimum recovers $z$ and
+\[
+ G=d\min\{H(z,\bar 0),H(z,\bar 1)\}-\tau s(z).
+\]
+In particular $G>0$ if and only if $J(z)\ne\varnothing$.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:injection} identifies each window with its true
+template. A match costs zero and a mismatch costs $d$. Thus the
+margin is $d$ with budget zero. For an optimum use
+Proposition~\ref{prop:dense} with $\varepsilon=0$. Its cost is
+$\tau s(z)$, and the best constant cost gives the displayed formula.
+A constant truth has zero gain. If a changing truth had zero gain,
+a best constant path would be optimal too, contradicting recovery.
+Theorem~\ref{thm:dp} guarantees attainment and nonnegative gain.
+\end{proof}
+
+\begin{proposition}[Sharp switch penalty]\label{prop:penalty}
+For the same windows, if $d\le2\tau$ then some optimum on the
+history $010$ misses a label.
+\end{proposition}
+\begin{proof}
+By the loss identity in Theorem~\ref{thm:detector} the true objective
+is $2\tau$ and the constant zero objective is $d$. Take a minimizer
+from Theorem~\ref{thm:dp}. If it agrees with the truth then the
+constant zero history is a minimizer too.
+\end{proof}
+
+\paragraph{A panel of fixed word length.}
+A panel restricted to longer words would miss the C coordinate in
+these short windows. There is a corresponding detector for every
+word length $1\le k\le K$, including the standard deviation distance.
+Set
+\[
+ U_k=C^k A^K C^k,\qquad
+ V_k=C^k A^{K+1} C^{k-1},\qquad
+ p_i^{(k)}=3K-k+i(4K+1).
+\]
+Both templates have length $K+2k$.
+
+\begin{theorem}[Detection at any chosen word length]\label{thm:scale}
+In $\Code_K(z)$, the window of length $K+2k$ at $p_i^{(k)}$ equals
+$U_k$ for label zero and $V_k$ for label one. The $C^k$ features
+are $(K,0)$ and $(0,0)$ respectively. For any $g$ and any panel
+containing $C^k$, losses $D_{W,g}$ on these windows have margin
+$K^2$ with zero budget. For $0\le2\tau<K^2$ every optimal path
+recovers all labels, and $G>0$ precisely when the history changes.
+\end{theorem}
+\begin{proof}
+After the initial $C^KA^K$ and $i$ pairs, skip $K-k$ letters of
+the next separator. The window starts with $C^k$. After $K$ or
+$K+1$ A's, exactly $k$ or $k-1$ C's fit. Thus the templates are
+the prefixes of length $K+2k$ of $S_k((K))$ and $S_k((K+1))$.
+In $U_k$ the $C^k$ multiset is the singleton $K$ by
+Proposition~\ref{prop:formulas}. In the second train the raw
+starts are $0,k+K+1$ by Lemma~\ref{lem:window}.
+Proposition~\ref{prop:boundary} retains only start zero in $V_k$.
+
+A correct match has zero loss. The $C^k$ term alone costs $K^2$
+on a mismatch, since the transformed second coordinates agree.
+The other terms are nonnegative. This proves the margin, and
+Proposition~\ref{prop:dense} yields exact recovery at the stated
+penalty. By Theorem~\ref{thm:dp} the minimum is attained. A constant
+truth gives zero gain. For a changing truth zero gain would force
+a constant optimum.
+\end{proof}
+
+\begin{corollary}[Rank on the coded family]\label{cor:scaleRank}
+With these parameters, a changing coded test history among constant
+coded calibration histories of the same length has upper rank one.
+\end{corollary}
+\begin{proof}
+Only the test string has positive gain by Theorem~\ref{thm:scale}.
+The exceedance count in Lemma~\ref{lem:ranks} is therefore zero.
+\end{proof}
+
+\section{Sharp localization with arbitrary calling errors}
+
+Consider a finite label alphabet and local calls $x_0,\ldots,x_n$.
+In the binary family the call is one exactly when the C mean is zero.
+Assume at most $e$ calls are wrong. This model bounds the number
+of incorrect slots without bounding how misleading their losses can
+be. Altering an entire tile can produce one such error.
+
+\paragraph{Which histories are feasible?}
+A run means a maximal constant interval, including the runs at the
+ends. Write $w_i(a)=\ind_{\{x_i\ne a\}}$. Fix a required length
+$r\ge1$ and define $P_i(u,j,t,a)$ by
+\[
+ P_0(u,j,t,a)=[w_0(a)\le u,\ j=0,\ t\le1].
+\]
+Brackets denote conjunction. At $i>0$ first require $w_i(a)\le u$
+and put $v=u-w_i(a)$. Then set $P_i(u,j,t,a)$ to the disjunction
+\[
+ \begin{aligned}
+ &P_{i-1}(v,j,\max(t-1,0),a)\\
+ &\quad\lor\
+ \big[j>0,\ t\le1,\ \exists b\ne a:\ P_{i-1}(v,j-1,r,b)\big].
+ \end{aligned}
+\]
+
+\begin{proposition}[Bounded-error recurrence]\label{prop:budget}
+$P_i(u,j,t,a)$ holds exactly when some history through $i$ ends
+in $a$, makes at most $u$ errors relative to the calls, has exactly
+$j$ jumps, has every completed run of length at least $r$, and has
+final run length at least $t$.
+\end{proposition}
+\begin{proof}
+At zero the only run has length one. For the induction, appending
+$a$ spends $w_i(a)$ errors. Continuing the same run adds one to
+its length and keeps every completed run and jump. Switching starts
+a final run of length one, adds one jump and requires the previous
+final run to have reached $r$. Removing the last slot gives exactly
+these alternatives in reverse.
+\end{proof}
+
+Use $r=2e+1$. Call $z$ \emph{compatible} with $x$ if $H(x,z)\le e$
+and all runs of $z$ have length at least $r$. Thus feasible end
+states are $P_n(e,j,r,a)$. If none is feasible, report that the
+model does not fit. Otherwise the following conclusions hold for
+every compatible history.
+
+\begin{theorem}[Identifiable label order]\label{thm:identification}
+Two compatible histories $z,y$ have the same first label and jump
+count. Their jumps admit a label matching of total displacement at
+most $2e$.
+\end{theorem}
+\begin{proof}
+Where $z$ and $y$ disagree, at least one disagrees with $x$.
+Hence $H(z,y)\le2e<r$. The first $r$ positions must contain an
+agreement, and both first runs cover them. Apply Theorem~\ref{thm:matching}
+using the history with more jumps as the reference, breaking ties
+arbitrarily. It gives equal counts, so the same
+theorem applies in either order. The bound is at most $H(z,y)$.
+\end{proof}
+
+Index jumps from zero in increasing order. For a feasible jump index
+$h$ let $L_h$ be the set of positions of jump $h$ among all compatible
+histories. These sets can be read from the recurrence by retaining
+all feasible predecessor choices and tracing back from feasible end
+states. A transition from $j-1$ to $j$ jumps at slot $i$ records
+$i\in L_{j-1}$. Every such transition on a complete trace gives a
+compatible history by the same extension argument, and every compatible
+history gives a trace. With $q$ labels, the table for $0\le i\le n$,
+$0\le u\le e$, $0\le j\le n$ and $0\le t\le r$ takes
+$O((n+1)^2(e+1)(r+1)q^2)$ elementary checks. A forward implementation
+can store the actual trailing length capped at $r$ and the spent error
+count, retaining all incoming edges for the backward pass.
+
+\begin{theorem}[Uniform localization]\label{thm:radius}
+For every compatible history with $h$th jump $b_h$ the estimate
+\[
+ \widehat b_h=\max L_h-e
+ \qquad\text{satisfies}\qquad |\widehat b_h-b_h|\le e.
+\]
+\end{theorem}
+\begin{proof}
+An increasing bijection of finite ordered sets preserves the number
+of preceding elements. Thus the match of Theorem~\ref{thm:identification}
+pairs jumps of the same index. Each individual displacement is bounded
+by the total. Hence $b_h\le\max L_h\le b_h+2e$. Subtract $e$.
+The subtraction is nonnegative since every first run has length at
+least $2e+1$.
+\end{proof}
+
+The estimates are ordered, since successive true jumps are at least
+$2e+1$ apart. They are point estimates. The feasible sets retain more
+information, including any gaps between possible positions.
+
+\paragraph{Lower bounds on literal strings.}
+Fix $K\ge1$ and $e\ge1$. For the lower bounds, the observed string is
+$\Code_K(x)$ where the call history $x$ can differ from a true history
+in up to $e$ tiles. Both examples allow the estimator to inspect every
+letter. The labels of the parents and tile coordinates can be given
+to it as well.
+
+\begin{proposition}[Sharp run length]\label{prop:threshold}
+At minimum run length $2e$, a constant truth and a changing truth can
+give exactly the same observed string under the error budget.
+\end{proposition}
+\begin{proof}
+Take $x=0^{3e}1^e$. By Theorem~\ref{thm:injection}, the calls read
+from $\Code_K(x)$ are $x$. Both $0^{4e}$ and $0^{2e}1^{2e}$ disagree
+with $x$ at exactly $e$ slots, and all their runs have length at least
+$2e$. Only the second truth has a jump.
+\end{proof}
+
+\begin{theorem}[Sharp localization radius]\label{thm:sharp}
+For every $l\ge2e+1$, every deterministic estimator of a single
+jump from the observed string has absolute error at least $e$ on
+some compatible truth whose runs have length at least $l$.
+\end{theorem}
+\begin{proof}
+Use $x=0^{l+e}1^{l+e}$, again the literal calls by
+Theorem~\ref{thm:injection}. On this same string the possible truths
+include $0^l1^{l+2e}$ and $0^{l+2e}1^l$. Both differ from $x$ in
+$e$ places, and the two jump positions differ by $2e$. An estimate
+at or above $l+e$ errs by at least $e$ for the earlier jump. An
+estimate below $l+e$ does so for the later jump.
+\end{proof}
+
+\section{Scope and verification}
+
+The negative result concerns the global compression of the query,
+even with raw parental strings. The positive result uses ordered
+fragments. For the explicit mosaics no stochastic assumption is
+needed. Outside that family, deterministic performance requires
+a margin or an error budget. A rank guarantee requires
+exchangeability under the relevant population. These conditions
+serve different purposes. In particular, a conservative null test
+by itself guarantees no power against changes with coincident
+template profiles.
+
+The Lean development starts from literal substring matching. It proves
+the histogram identities, restart rules, objective and rank guarantees,
+coding results, run recurrence and localization bounds. The
+probability statements concern finite spaces. A correspondence
+between numbered results and Lean declarations is in
+\texttt{docs/FORMALIZATION.md}. The arithmetic cost estimates,
+the implementation of the backward pass and the interpretation of
+a fitted change as biological evidence lie outside the Lean proofs.
+The Python checks compare the string computations with independent
+regular expression matching and the path calculations with explicit
+enumeration.
+
+\clearpage
 \begin{thebibliography}{9}
+\raggedright
 \bibitem{kolekar} P. Kolekar, M. Kale and U. Kulkarni-Kale.
 Alignment-free distance measure based on return time distribution for sequence
 analysis: Applications to clustering, molecular phylogeny and subtyping.
@@ -360,8 +1084,21 @@ RV-Typer: A Web Server for Typing of Rhinoviruses Using Alignment-Free Approach.
 \emph{Bioinformatics} 25 (2009), 3064--3070.
 \href{https://doi.org/10.1093/bioinformatics/btp546}{doi:10.1093/bioinformatics/btp546}.
 \bibitem{code} P. Kolekar. \emph{RTD Phylogeny}, public implementation,
-commit \texttt{1af0cf8c70b7a361435884c13d3eea2424042ea7} (2020).
+commit \texttt{1af0cf8c70b7a361435884c13d3eea2424042ea7}.
 \href{https://github.com/pandurang-kolekar/rtd-phylogeny/blob/1af0cf8c70b7a361435884c13d3eea2424042ea7/src/rtd_phylogeny.py}{\texttt{src/rtd\_phylogeny.py}}, functions \texttt{getRTD} and \texttt{getMeanSD}.
+\bibitem{haubold} B. Haubold, L. Krause, T. Horn and P. Pfaffelhuber.
+An alignment-free test for recombination.
+\emph{Bioinformatics} 29 (2013), 3121--3127.
+\href{https://doi.org/10.1093/bioinformatics/btt550}{doi:10.1093/bioinformatics/btt550}.
+\bibitem{viterbi} A. J. Viterbi.
+Error bounds for convolutional codes and an asymptotically optimum
+decoding algorithm.
+\emph{IEEE Transactions on Information Theory} 13 (1967), 260--269.
+\href{https://doi.org/10.1109/TIT.1967.1054010}{doi:10.1109/TIT.1967.1054010}.
+\bibitem{conformal} R. F. Barber, E. J. Candès, A. Ramdas and
+R. J. Tibshirani. Conformal prediction beyond exchangeability.
+\emph{Annals of Statistics} 51 (2023), 816--845.
+\href{https://doi.org/10.1214/23-AOS2276}{doi:10.1214/23-AOS2276}.
 \end{thebibliography}
 
 \end{document}
