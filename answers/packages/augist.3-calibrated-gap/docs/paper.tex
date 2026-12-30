@@ -1,0 +1,743 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\setlength{\emergencystretch}{1.5em}
+\newcommand{\pos}[1]{(#1)_+}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Cov}{Cov}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\title{Calibrating constrained deep-coalescence gaps from saved genealogy banks}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+For each draw of one saved genealogy per locus, measure the extra cost
+of enforcing a species-tree constraint. Its conditional histogram gives
+the mean gap and the fraction of draws with a prescribed excess.
+We give finite-sample tests of these statistics. Knowing the law of
+a single resampled tuple suffices for a sharp bound on the tail of the
+conditional mean over unrestricted reports. For posterior samples, a
+reference prior and a bound on prior mismatch can replace the full law
+of the saved output. For rooted triples, label retention gives a
+binomial reference even without reporting symmetry. Stronger assumptions
+give a uniform gap reference or a conditional permutation test.
+For general finite constraints under the multispecies coalescent we give
+rational polynomial certificates over unknown branch lengths.
+With completely unrestricted reporting, uniform size control precludes
+power above size.
+\end{abstract}
+
+\section{Paired resampling}
+Oliver's AUGIST procedure draws one saved genealogy per locus with replacement
+before each species-tree search \cite[Section 2.1.2 and Figure 1]{Oliver}.
+The proposal in Section 3, p.~2933 compares a constrained and an unrestricted
+search on the same set of genealogies, using systematically larger numbers
+of deep coalescences against the constraint. We formalize both searches as exact
+minimization. The comparison uses relative scores within each draw, so a
+constraint and reference search must receive the same tuple.
+
+Let $G$ be the finite set of possible rooted gene-tree topologies and $U$
+a finite set of candidate species-tree topologies on a common set of taxa.
+The nonempty constraint $C$ is a subset of $U$. Bank $B_i$, of size $b_i>0$,
+is the saved list of gene topologies for locus $i\in\{1,\ldots,L\}$.
+Within one replicate, draw $g_i$ by an independent uniform index in $B_i$.
+Repeated equal trees count with their multiplicities. For integer loss
+$\ell_i(g_i,s)$, set
+\[
+  D(\mathbf g) = \min_{s\in C} \sum_i \ell_i(g_i,s)
+                       - \min_{s\in U} \sum_i\ell_i(g_i,s).
+\]
+For minimizing deep coalescences (MDC) with one lineage per species, the loss on a rooted binary species
+tree $s$ is the sum over its proper internal clades $A$ of $k_g(A)-1$.
+Here $k_g(A)$ counts inclusion-maximal gene clades contained in $A$, with
+singletons included \cite[Theorem 2]{ThanNakhleh}. The root and
+singleton terms vanish. The convolution below works for any supplied
+additive integer losses. Let $\Prb_B$ and $\E_B$ denote the law and
+expectation given all saved banks. We use $T(B)=\E_B D$ as a numerical
+measure of evidence. Another choice is $T(B)=\Prb_B(D\ge d)$ for a
+prespecified positive gap $d$.
+
+\begin{theorem}[Paired histogram]\label{thm:hist}
+Choose any $s_*\in U$ and define $v_i(g)_s=\ell_i(g,s)-\ell_i(g,s_*)$.
+Let $h_i(v)$ count $g\in B_i$ with $v_i(g)=v$. Start with
+$H_0(0)=1$ and $H_0(z)=0$ for $z\ne 0$. Set
+\[
+   H_i(z)=\sum_v h_i(v)H_{i-1}(z-v).
+\]
+The conditional probability of $D=d$ is
+\[
+ \Prb_B(D=d)= \frac{1}{\prod_i b_i}
+ \sum_{z:\,\min_C z-\min_U z=d} H_L(z).
+\]
+After bank processing, the sparse recurrence and aggregation take
+\[
+ O\!\left(|U|\left[\sum_i |\operatorname{supp}(h_i)|\,|\operatorname{supp}(H_{i-1})|
+       +|\operatorname{supp}(H_L)|\right]\right)
+\]
+arithmetic and hashing operations.
+\end{theorem}
+\begin{proof}
+Subtracting the common reference score leaves the difference of the two
+minima unchanged. Split the first $i$ indices according to the last relative
+vector to obtain the recurrence, including its multiplicity. Every complete
+tuple of indices has probability $1/\prod_i b_i$. The work bound counts
+pairs of occupied entries and one scan of the candidate coordinates per
+pair and terminal state. It allows exponentially many occupied states.
+\end{proof}
+
+
+\begin{lemma}[Independent coordinates]\label{lem:product}
+Products of finite probability rows are normalized. If replacing a row
+by its counterpart never decreases the expected value of a function
+for any fixed values of the other coordinates, simultaneous replacement
+has the same property.
+\end{lemma}
+\begin{proof}
+Distributing the sums gives the product of the row sums. For a single
+replacement, weight the assumed inequalities by the product of all
+other rows and sum. Induct over the subset of replaced coordinates.
+\end{proof}
+
+\begin{proposition}[Reusing banks]\label{prop:reuse}
+Let $I_r$ indicate a positive gap in replicate $r$ and $p_B=\Prb_B(D>0)$.
+For $R\ge1$ conditionally independent draws and distinct $r,s$,
+\[
+ \Cov(I_r,I_s)=\Var(p_B),\qquad
+ \Var\Bigl(R^{-1}\sum_{r=1}^R I_r\Bigr)
+     =R^{-1}\E[p_B(1-p_B)]+\Var(p_B).
+\]
+\end{proposition}
+\begin{proof}
+Conditional on $B$, $\E_B[I_r I_s]=p_B^2$ off the diagonal and
+$\E_B I_r^2=p_B$. Expanding the square of the average gives
+conditional second moment $p_B^2+p_B(1-p_B)/R$. Average over the banks
+and subtract $(\E p_B)^2$ for the variance. The off-diagonal moment
+gives the covariance in the same way.
+\end{proof}
+
+\section{Which null law is needed?}
+Fix the constraint, search space, losses and statistic in advance.
+Reject at level $\alpha\in[0,1]$ when a certified $p$ value is at most
+$\alpha$. The null is a species topology in $C$ together with the
+allowed nuisance parameters and observation laws. Throughout the
+finite experiments below, a bank configuration includes all loci and
+can include any randomization used by the evaluator.
+
+\begin{theorem}[Unrestricted reporting]\label{thm:impossible}
+Suppose every point mass on the observation space is an admissible null.
+Then a uniformly level-$\alpha$ test has conditional rejection chance
+at most $\alpha$ at every observation. It has power at most $\alpha$
+against every alternative on that space.
+\end{theorem}
+\begin{proof}
+At each input choose the null concentrated there. Average the resulting
+pointwise inequality under the alternative.
+\end{proof}
+
+\begin{theorem}[Inclusive tails]\label{thm:level}
+For each null law $\mu$ let $T$ be the score and suppose
+$p(w)\ge\mu\{v:T(v)\ge T(w)\}$ at all $w$. Then
+$\mu\{p\le\alpha\}\le\alpha$. Combining tests by rejecting if any
+$p_i\le a_i$ preserves the bound when each rejection probability is
+at most $a_i$ and $\sum_i a_i\le\alpha$.
+\end{theorem}
+\begin{proof}
+In a nonempty rejection set choose a point minimizing $T$. Its upper
+tail contains the set and has mass at most $\alpha$. The last assertion
+follows by summing the event indicators. The pointwise construction
+includes maximization over the null~\cite[Section 1]{BergerBoos}.
+\end{proof}
+
+\begin{theorem}[Outer replicates]\label{thm:ranks}
+Let $W_0,\ldots,W_M$ be exchangeable complete inputs, with $W_0$ observed.
+Then $\#\{m:T(W_m)\ge T(W_0)\}/(M+1)$ is a valid $p$ value.
+\end{theorem}
+\begin{proof}
+For a fixed list and uniform index the inclusive rank is an empirical
+upper tail. Theorem~\ref{thm:level} bounds the fraction of rejecting
+indices. By exchangeability its expectation equals the rejection
+probability at index zero.
+\end{proof}
+
+This permits linked loci and randomized heuristic searches when the
+complete inputs, including the search randomness, satisfy exchangeability.
+For example, use independent repetitions of a specified simple null with
+the same frozen procedure. Such a statistic measures the performance
+of that procedure. The exact minimum interpretation in
+Theorem~\ref{thm:hist} requires exact searches. Inner resampling alone
+does not furnish these outer inputs.
+
+\section{The marginal law of a single draw}
+Let the recorded output $w$ have mass $\mu(w)$. Let $R_w(g)$ give
+the conditional probability of a tuple of genealogies $g$. Write $G$ for the tuple
+space in this section. For AUGIST
+this is the product of the bank frequencies. The next result allows
+any conditional probability rows, including ones that draw linked tuples.
+Write
+\[
+ Q(g)=\sum_w\mu(w)R_w(g),\qquad
+ T(w)=\sum_g R_w(g)Y(g),\qquad
+ C_Q(c)=\sum_g Q(g)\pos{Y(g)-c},
+\]
+where $u_+=\max(u,0)$. Choose $Y=D$ or $Y=\mathbf 1_{\{D\ge d\}}$.
+In the latter case $T$ measures consistency of the excess.
+
+\begin{theorem}[Marginal calibration]\label{thm:marginal}
+For any $c<t$,
+\[
+ \mu\{T\ge t\}\le C_Q(c)/(t-c).
+\]
+A test may choose the cutoff separately at each observed $t=T(w)$.
+It suffices that for every admissible null and every $w$, either
+$p(w)\ge1$ or some $c<t$ satisfies $C_Q(c)\le (t-c)p(w)$.
+\end{theorem}
+\begin{proof}
+The conditional expectation of $\pos{Y-c}$ is nonnegative and at least
+$T-c$. Thus it dominates $(t-c)\mathbf 1_{\{T\ge t\}}$. Average over
+$w$ and use Theorem~\ref{thm:level}.
+\end{proof}
+
+In particular, for the gap exceedance fraction $t>0$, use an upper
+bound on $Q\{D\ge d\}$ divided by $t$, clipped at one. Set $p=1$
+at $t=0$. For the mean gap, a finite optimization gives the best bound
+from $Q$ alone. This is the finite version of the Hardy--Littlewood
+tail formula~\cite[Proposition 4.10(c)]{HL}.
+
+\begin{theorem}[Sharp bound for unrestricted rows]\label{thm:sharp}
+Fix $Q,Y,t$. The largest possible $\mu\{T\ge t\}$ over all reports with
+marginal $Q$ equals
+\[
+ B_Q(t)=\min\bigl(\{1\}\cup
+       \{C_Q(c)/(t-c):c\in Y(G),\ c<t\}\bigr),
+\]
+where $G$ is the finite tuple space. A binary report attains it.
+Its rows may be arbitrary probability distributions on tuples.
+\end{theorem}
+\begin{proof}
+The upper bound follows from Theorem~\ref{thm:marginal}.
+When $\E_QY\ge t$ take constant rows $Q$. Otherwise choose the largest
+value $c<t$ in $Y(G)$ for which
+\[
+ B=\sum_{Y(g)\ge c}Q(g)(Y(g)-t)\le0.
+\]
+The minimum value qualifies. The analogous sum $A$ over $Y(g)>c$
+is nonnegative, since either the next value is at least $t$ or its
+inclusive sum is positive. Choose $r\in[0,1]$ with
+$(1-r)A+rB=0$. Assign to the first report the submass $u(g)$ equal to
+$Q(g)$ above $c$, $rQ(g)$ at $c$, and zero below. Its sum $s$ satisfies
+$\sum_g u(g)Y(g)=st$, hence $s(t-c)=C_Q(c)$. Use report probabilities
+$s$ and $1-s$ with rows obtained by normalizing $u$ and $Q-u$,
+respectively. For a zero-mass row use $Q$. The marginal is $Q$
+and the rejection probability is at least $s$, as required.
+\end{proof}
+
+Sharpness refers to the information in the marginal. Restrictions to
+product rows or fixed bank sizes can exclude the attaining report.
+For a composite null one may maximize $B_Q(t)$ over its admissible
+marginals.
+
+\subsection{Posterior samples and a reference model}
+For a probability vector $q$ and stochastic matrix $A$ write $qA$
+for the resulting marginal. Take a reference prior $q$ on latent
+genealogy tuples and a shared data likelihood $A_g(w)$. Here $w$
+denotes the data. Let $P_w$ be the distribution of a resampled tuple
+given those data, averaging over all randomness in producing the banks.
+All spaces in this argument are finite.
+
+\begin{theorem}[Posterior calibration and change of law]\label{thm:posterior}
+If $(qA)(w)P_w(g)=q(g)A_g(w)$ for all $w,g$, then
+$K=AP$ satisfies $qK=q$. More generally the marginal of a reported
+draw is the column sum of its joint table with the data, and composing
+finite channels before or after averaging gives the same distribution.
+For any reporting matrix $R$, input laws $p,q$, $\kappa\ge0$ and
+$H\ge\max_g\pos{Y(g)-c}$,
+\[
+ C_{pR}(c)\le \kappa C_{qR}(c)+H\Delta_\kappa(p,q),
+ \qquad \Delta_\kappa(p,q)=\sum_i\pos{p(i)-\kappa q(i)} .
+\]
+\end{theorem}
+\begin{proof}
+Expand the matrix products and interchange sums. Summing the posterior
+identity over $w$ gives stationarity. The conditional positive-part
+expectation $h_i$ lies in $[0,H]$. Sum
+$(p(i)-\kappa q(i))h_i\le H\pos{p(i)-\kappa q(i)}$.
+\end{proof}
+
+The posterior hypothesis concerns a uniformly selected saved draw.
+It permits dependent samples within a bank. For independent per-locus
+posterior samplers it requires the correct factorization of the tuple
+posterior and the correct marginal for the selected entry. A joint
+posterior with dependence across loci can require drawing aligned
+tuples. Finite runs from arbitrary starting points need separate
+justification.
+
+\section{General topology constraints under the coalescent}
+Assume one sampled lineage per species. Under the Kingman multispecies
+coalescent (MSC), each available pair in a population merges at rate
+one. Assume independence across loci for the following construction of
+genealogy probabilities. For each candidate null species topology
+$s\in C$ put $x_e=e^{-t_e}$ for internal edge durations $t_e\ge0$
+in coalescent units. Write $\lambda_j=\binom j2$.
+
+\begin{theorem}[Ordered edge history]\label{thm:kingman}
+Suppose $k$ lineages enter a finite edge. The probability of exactly a
+specified compatible ordered list of $k-\ell$ pair mergers,
+$1\le\ell\le k$, and no more events in time $t$ is
+\[
+ H_{\ell,k}(t)=\sum_{j=\ell}^k
+ \frac{(e^{-t})^{\lambda_j}}
+      {\displaystyle\prod_{\substack{h=\ell\\h\ne j}}^k
+                       (\lambda_h-\lambda_j)} .
+\]
+\end{theorem}
+\begin{proof}
+The no-event case is exponential survival. For $k>\ell$ the density for
+the prescribed first pair at time $u$ is $e^{-\lambda_k u}$.
+Conditioning on it gives the integral of
+$e^{-\lambda_k u}H_{\ell,k-1}(t-u)$ from zero to $t$.
+For each $j<k$ integration replaces $e^{-\lambda_j t}$ by
+\[
+ \frac{e^{-\lambda_j t}-e^{-\lambda_k t}}{\lambda_k-\lambda_j}.
+\]
+The rates are distinct because $\lambda_{j+1}-\lambda_j=j$.
+The coefficient of the last exponential is minus the sum of the others.
+This equals the stated reciprocal product by comparing leading
+coefficients in the Lagrange interpolation of the constant one at the
+nodes $-\lambda_\ell,\ldots,-\lambda_k$.
+\end{proof}
+
+\begin{theorem}[Finite history sums]\label{thm:history}
+Given a finite table of histories with rational root weights, multiply
+one ordered edge probability per coordinate by the root weight and sum.
+The result is a rational polynomial in $x$ of coordinate degree at most
+$\lambda_{m_e}$ when at most $m_e$ lineages enter edge $e$.
+\end{theorem}
+\begin{proof}
+Insert Theorem~\ref{thm:kingman} into every factor. A coordinate occurs
+in its edge alone and all powers in it have the stated bound.
+Products expand by adding exponents and multiplying coefficients.
+Collecting equal exponents preserves the bound.
+\end{proof}
+
+For topology $g$ sum all compatible histories to obtain $Q_{s,g}$.
+At each node combine the forests from its children, enumerate ordered
+pair choices on the outgoing edge, and group by the surviving forest.
+At the root a specified complete list from $k$ lineages has probability
+$\prod_{h=2}^k1/\lambda_h$. Each realization gives one list per
+population, up to probability-zero ties. The lists are disjoint and
+determine the gene topology. This finite history calculation follows
+the approach of Degnan and Salter~\cite{DegnanSalter}. Take $m_e$ to
+be the number of descendant species.
+
+\begin{theorem}[Null polynomials]\label{thm:poly}
+For per-locus topology polynomials of degrees bounded by $D_{ie}$, the
+expectation of any rational reward on complete tuples has degree at
+most $\sum_iD_{ie}$ in coordinate $e$, with rational coefficients.
+The same conclusion holds for the probability of any fixed event
+after finite independent rational reporting channels.
+\end{theorem}
+\begin{proof}
+For a reward $W$ use $\sum_g W(g)\prod_i Q_{i,g_i}(x)$.
+For a bank event $T(B)\ge a$ and channel $K_i(B_i\mid g)$ use
+\[
+ \sum_{B:T(B)\ge a}\prod_i\sum_g K_i(B_i\mid g)Q_{i,g}(x).
+\]
+Multiply by adding exponents and sum by collecting terms.
+\end{proof}
+
+The first formula covers $\pos{Y-c}$ at rational cutoffs and joint
+reporting with known rational event chances given a tuple. The second
+permits dependence among entries within each bank. For shared MSC
+coordinates the common bound is $L\lambda_{m_e}$. Separate coordinates
+are possible by setting irrelevant degrees to zero. The closed cube
+includes the continuous limits as durations tend to infinity.
+
+\begin{lemma}[Coefficient modulus]\label{lem:regularity}
+Write $P(x)=\sum_\nu c_\nu x^\nu$ and
+$A(P)=\sum_\nu |c_\nu|\sum_j\nu_j$.
+Then $|P(x)-P(y)|\le A(P)\|x-y\|_\infty$ on the unit cube.
+\end{lemma}
+\begin{proof}
+On $[0,1]$, $|u^n-v^n|\le n|u-v|$ by telescoping. Replace one
+monomial factor at a time. All other factors are bounded by one.
+Sum the resulting inequalities with absolute coefficient weights.
+\end{proof}
+
+\begin{theorem}[Certified composite-null calibration]\label{thm:grid}
+Use the bank tail polynomial $P_{s,a}(x)=\Prb_{s,x}(T\ge a)$
+from Theorem~\ref{thm:poly}. Fix $k\ge1$. For the observed value $a=T(B)$ write
+$P_{s,a}(x)=\sum_{\nu} c_{s,\nu}x^\nu$ and let $M_s$ be its maximum on the
+grid $\{0,1/k,\ldots,1\}^d$. A conservative $p$ value for the full
+constraint is
+\[
+ p_k(B)=\min\left(1,\max_{s\in C}\left[M_s+
+                       \frac{1}{2k}\sum_\nu |c_{s,\nu}|\,|\nu|_1
+                                      \right]\right).
+\]
+All operations on the grid are rational. As $k$ grows, the bound
+converges to the exact nuisance supremum of the inclusive tail. The
+displayed additive error term for each topology bounds its excess.
+\end{theorem}
+\begin{proof}
+Every cube point has a nearest grid point within $1/(2k)$ in each
+coordinate by rounding. Apply Lemma~\ref{lem:regularity}. The grid maximum
+cannot exceed the true maximum, so the same modulus controls the
+excess, including on taking the finite maximum and clipping at one.
+For each true null $(s,x)$ the value $p_k(B)$ is at least
+$\Prb_{s,x}(T(B')\ge T(B))$ at every observed configuration. That
+inclusive tail is superuniform since its rejection region, when
+nonempty, is an upper tail of mass at most the cutoff.
+\end{proof}
+
+
+For a uniform tolerance $\epsilon>0$, take $2k\epsilon$ above every
+$A(P_s)$. For Theorem~\ref{thm:marginal}, apply the grid bound to the
+positive-part numerator for each fixed $c<t$, divide by $t-c$ and take
+the minimum of the resulting valid bounds and one. A different cutoff
+may be used for each null topology before taking the maximum.
+
+\begin{corollary}[Prior mismatch]\label{cor:prior}
+Suppose the posterior identity of Theorem~\ref{thm:posterior} holds for
+reference prior $q$ and likelihood $A$. When the true prior is $p$ with
+the same likelihood, the numerator for the resampled tuple is bounded by
+\[
+ C_{pAP}(c)\le\kappa C_q(c)+H\Delta_\kappa(p,q).
+\]
+If each $p_g$ is a polynomial in $x$, the grid maximum of
+$\Delta_\kappa(p(x),q)$ plus $\sum_g A(p_g)/(2k)$ bounds this
+discrepancy throughout the cube.
+\end{corollary}
+\begin{proof}
+Apply Theorem~\ref{thm:posterior} to $R=AP$ and use $qAP=q$.
+The positive part is one-Lipschitz. Sum Lemma~\ref{lem:regularity}
+over the tuple probabilities at a nearest grid point.
+\end{proof}
+
+If the likelihood of the data given topologies changes with unmodelled
+gene-tree lengths, the shared likelihood assumption requires a separate
+argument or an expanded latent space. A direct discrepancy bound on
+data laws also suffices by Theorem~\ref{thm:posterior}.
+
+\section{A focal rooted triple}
+Fix a triple before examining its banks and call its hypothesized
+topology $0$. Assume one lineage per species and independent true
+genealogy topologies across loci. At each locus the null probabilities
+for labels $0,1,2$ are $(1-2x_i/3,x_i/3,x_i/3)$ with
+$x_i=e^{-t_i}\in[0,1]$, allowing heterogeneous internal lengths and
+including the star $x_i=1$. The limiting value $x_i=0$ is included for
+convenience.
+
+Write a bank as the count vector $b=(b_0,b_1,b_2)$, and let $H$ denote its
+unordered multiset of counts. Write $\mathcal O(H)$ for the distinct
+assignments of those three counts to the three labels. At each locus,
+conditional on the true genealogy label, the reporting law for counts
+is equivariant under every permutation of the labels. In addition,
+conditional on $H$ and true genealogy label $z$, the mass of $b$ is
+$f_H(b_z)$ with $f_H$ nondecreasing on the counts in $H$. The dependence
+only on $b_z$ follows from equivariance by permuting the other labels.
+The monotonicity is a separate hypothesis. Only the conditional law of
+the reported counts is restricted. Entries within a bank can be
+dependent. Reports across loci are conditionally independent given their
+true labels, and the report at a locus depends only on its own true
+label. For instance, if entries are conditionally independent with
+probability $a\ge 1/3$ of reporting the true label and $(1-a)/2$ for
+each alternative, the conditional mass within an orbit is proportional
+to $(2a/(1-a))^{b_z}$ for $a<1$. The error-free case is also covered.
+
+\begin{proposition}[Triple scores]\label{prop:triple}
+Write $(N_0,N_1,N_2)$ for the counts of the labels drawn, one from each
+bank. For $C=\{0\}$ and $U=\{0,1,2\}$ the gap is
+\[
+     D=\max(0,N_1-N_0,N_2-N_0).
+\]
+Transferring entries of either alternative label to label $0$ in a bank
+weakly decreases $D$ under a coupling with the same sampled indices.
+Both $\E_B D$ and $\Prb_B(D\ge d)$ have this monotonicity.
+\end{proposition}
+\begin{proof}
+On three taxa the sole proper internal clade is a pair. The loss is
+zero for a match and one for a mismatch, so the total loss of label $j$
+is $L-N_j$. Under the shared-index coupling, every replaced draw moves
+a count from one alternative to label $0$. Each alternative-minus-null
+count cannot increase. Taking any increasing transform preserves the
+comparison, and Lemma~\ref{lem:product} applies across loci. For computation, track the pair
+$(N_0,N_1)$ through the loci, adding $(1,0)$, $(0,1)$, or $(0,0)$ with
+multiplicities $b_0,b_1,b_2$. There are $\binom{i+2}{2}$ potential states
+after locus $i$, and at the end $N_2=L-N_0-N_1$. This uses $O(L^3)$ arithmetic
+operations and $O(L^2)$ working entries.
+\end{proof}
+
+
+\begin{lemma}[Orbit mixture]\label{lem:orbit}
+Given an orbit, let $f(b_z)$ be normalized over its distinct assignments
+for each $z$. The conditional null mass
+\[
+ m_x(b)=\frac{x}{3}\sum_z f(b_z)+(1-x)f(b_0)
+\]
+is normalized and is uniform at $x=1$.
+\end{lemma}
+\begin{proof}
+By equivariance the probability of the orbit is the same under every
+true label, so its observation preserves the MSC label weights.
+Their mixture gives the formula. The sum over $z$ is constant on the
+orbit. Summing over assignments gives three, by normalization.
+\end{proof}
+
+\begin{lemma}[Exchange of counts]\label{lem:exchange}
+If $A(b)$ cannot increase when a larger count is swapped into position
+zero, its expectation under $m_x$ is at most its uniform orbit mean.
+\end{lemma}
+\begin{proof}
+For $j=1,2$ pair assignments by the swap $\sigma$ of $0,j$. The paired
+contribution to $\sum_b[f(b_j)-f(b_0)]A(b)$ is
+\[
+ [f(b_j)-f(b_0)][A(b)-A(\sigma b)]\ge0.
+\]
+Fixed assignments contribute zero. Average the inequalities together
+with equality for $j=0$ and use Lemma~\ref{lem:orbit}. Mixing in the
+uniform law preserves the inequality.
+\end{proof}
+
+\begin{theorem}[Conditional domination]\label{thm:tilt}
+Under the independent conditional orbit mixtures the expectation of
+every statistic nonincreasing under moves to label zero is bounded
+above by its expectation under independent uniform assignments.
+The comparison holds for each inclusive upper tail.
+\end{theorem}
+\begin{proof}
+Each swap of a larger count into position zero is a move toward that
+label. Apply Lemma~\ref{lem:exchange} holding other assignments fixed.
+The rows are probability laws by Lemma~\ref{lem:orbit}. Use
+Lemma~\ref{lem:product} and then apply the comparison to the indicator
+of an inclusive upper tail.
+\end{proof}
+
+\begin{theorem}[Whole-bank permutation test]\label{thm:perm}
+Under the focal triple null and the reporting hypotheses above, the
+following are finite-sample level-$\alpha$ tests, conditional on all
+reported unordered count multisets. To form the reference law, independently
+draw a uniform assignment of each whole bank's counts to its labels.
+Use a statistic $T$ that is nonincreasing when a discordant entry is
+changed to label $0$, such as the mean paired gap or its upper-tail
+probability. The exact test rejects for
+$p=\Prb_{\mathrm{ref}}(T(B')\ge T(B))\le\alpha$.
+The randomized computation with $M\ge1$ independent reference bank
+tuples rejects for
+\[
+ p_M=\frac{1+\#\{m:T(B'_m)\ge T(B)\}}{M+1}\le\alpha.
+\]
+The level bound holds for every vector $(x_i)$ and every reporting law
+satisfying the hypotheses.
+\end{theorem}
+\begin{proof}
+For the exact rule use Theorems~\ref{thm:tilt} and~\ref{thm:level}.
+For the simulated rule, conditional on the reference draws, rejection
+is increasing in the observed statistic. Thus Theorem~\ref{thm:tilt}
+bounds its probability by that for a uniform observed assignment.
+Under this last law, averaging over the reference draws gives the
+exchangeable rank in Theorem~\ref{thm:ranks}. Counting the observation
+itself and all ties implements the inclusive rule~\cite{PhipsonSmyth}.
+\end{proof}
+
+The exact test requires at most $6^L$ evaluations. Each simulated
+replicate draws one assignment of the entire counts at each locus.
+Permuting saved entries independently need not preserve the orbit.
+
+\begin{proposition}[Singleton banks]\label{prop:singleton}
+For singleton banks the uniform assignment reference for mean gap
+is the uniform law on label strings. With $L\ge1$ independent reports
+of common law $p$, the probability of the maximal gap $L$ is
+$p_1^L+p_2^L$. With one exact genealogy the probability of a positive
+gap is $2x/3$, irrespective of the number of repeated comparisons.
+Equivariance alone can give size greater than $2/27$ at that level
+with three loci and any common $x<1$.
+\end{proposition}
+\begin{proof}
+The position of the unit entry identifies the assignment, and the
+mean equals the realized gap. Since $D=\max(0,N_1-N_0,N_2-N_0)$, only
+unanimous label $1$ or unanimous label $2$ yields gap $L$.
+The product law of Lemma~\ref{lem:product} gives the claimed probability, including $L=1$.
+For the counterexample, report a uniformly chosen label different
+from the true genealogy. Each alternative then has probability
+$(1-x/3)/2>1/3$. Under the reference a maximal gap has tail $2/27$,
+so the maximal-gap event alone violates size. At $x=0$ its probability
+is $1/4$.
+\end{proof}
+
+For three exact singleton genealogies the polynomial for this event
+is $2x^3/27$. Its maximum is $2/27$, and Theorem~\ref{thm:grid} gives
+the upper bound $2/27+1/(9k)$.
+
+\subsection{Posterior calibration without an orbit model}
+
+\begin{theorem}[Retention]\label{thm:retention}
+Under the posterior identity of Theorem~\ref{thm:posterior},
+$K_{gg}\ge q(g)$ whenever $q(g)>0$.
+For a uniform analysis prior on a triple, a true MSC null and shared
+likelihood, the resulting draw probabilities satisfy $p_0\ge1/3$.
+If $K_{01}=K_{02}$, both $p_1$ and $p_2$ are at most $1/3$.
+\end{theorem}
+\begin{proof}
+With $m=qA$, expansion and the posterior identity give
+\[
+ 0\le\sum_w m(w)(P_w(g)-q(g))^2=q(g)(K_{gg}-q(g)).
+\]
+The true null is a mixture with weights $x,1-x$ of the uniform law
+and the point mass at zero. By Theorem~\ref{thm:posterior}, its output
+is the same mixture of the uniform law and row zero of $K$.
+Use $K_{00}\ge1/3$ and the row sum.
+\end{proof}
+
+\begin{theorem}[Draw references]\label{thm:draw}
+For independent resampled labels with possibly different marginal laws,
+suppose $p_{i0}\ge1/3$ for every locus. Every increasing transform of
+$D$ has expectation bounded by that transform of a
+$\operatorname{Binomial}(L,2/3)$ variable. If $p_{i1},p_{i2}\le1/3$
+for all $i$, the reference can be the gap under independent uniform labels.
+\end{theorem}
+\begin{proof}
+For the first assertion $D\le L-N_0$. Each mismatch has probability at
+most $2/3$, so Lemma~\ref{lem:product} applies to the transformed count.
+For the second, a row results from the uniform row by transferring mass
+from alternatives to zero. Such a move cannot increase either count contrast. Apply
+Lemma~\ref{lem:product}.
+\end{proof}
+
+Apply Theorem~\ref{thm:marginal} with either reference to the increasing
+function $\pos{Y-c}$ of the gap. This gives an unconditional bank test
+requiring only the indicated draw probabilities. The retention test in
+particular needs no symmetry of the likelihood across labels. A true
+posterior for the full tree projected onto a triple need not have a
+uniform triple analysis prior or the required shared likelihood.
+
+\section{Power with independent singletons}
+For completeness, the concentration estimate below specializes
+Hoeffding's inequality~\cite[Theorem 2]{Hoeffding} to finite laws.
+
+\begin{lemma}[Exponential moment]\label{lem:bounded}
+For $|X|\le1$ with finite support and $s\ge0$,
+$\E e^{sX}\le\exp(s\E X+s^2/2)$.
+\end{lemma}
+\begin{proof}
+Set $M(s)=\E e^{sX}>0$. Differentiate the finite sum twice.
+Then $M''(s)\le M(s)$, so $(\log M)''\le1$.
+Consequently $(\log M)'(s)\le\E X+s$ and the assertion follows by
+another integration from zero.
+\end{proof}
+
+\begin{theorem}[Bounded independent sums]\label{thm:bounded}
+For independent $|X_i|\le1$ with finite support and $a\ge0$,
+\[
+ \Prb\Big\{\sum_i X_i\ge\sum_i\E X_i+La\Big\}\le e^{-La^2/2}.
+\]
+\end{theorem}
+\begin{proof}
+Use exponential Markov at $s=a$. The exponential moment factors by
+Lemma~\ref{lem:product}. Apply Lemma~\ref{lem:bounded} to each factor
+to obtain $\exp(-La^2+La^2/2)$.
+\end{proof}
+
+\begin{corollary}[Power]\label{cor:power}
+For independent singleton reports write $p_{ij}$ for the chance of
+label $j$ at locus $i$. If some $j\ne0$ has
+$\sum_i(p_{ij}-p_{i0})\ge2La>0$, the probability that the exact
+permutation $p$ value exceeds $2e^{-La^2/2}$ is at most $e^{-La^2/2}$.
+For exact gene trees on an alternative species triple with common
+internal length $t>0$ take $a=(1-e^{-t})/2$, giving exponent
+$L(1-e^{-t})^2/8$.
+\end{corollary}
+\begin{proof}
+The signed contrast $N_j-N_0$ sums variables in $[-1,1]$. Apply
+Theorem~\ref{thm:bounded} to their negatives. Except with probability
+at most $e^{-La^2/2}$ the contrast, hence the gap, reaches $La$.
+Under the uniform product law of Lemma~\ref{lem:product},
+both signed contrasts have mean zero. A union bound and
+Theorem~\ref{thm:bounded} give the asserted tail. The MSC probability
+advantage of the true species label is $1-e^{-t}$.
+\end{proof}
+
+\section{Interpretation}
+A prespecified collection of triples can be combined by
+Theorem~\ref{thm:level}, even when different triples are projections
+of the same data. Each projected bank must satisfy its own reporting
+assumptions. The MSC on distinguished lineages is preserved under
+restriction because mergers involving fewer than two distinguished
+blocks leave their partition unchanged, and each pair of distinguished
+blocks merges at rate one when in the same population. The resulting
+tests use projected losses. The full-tree gap is a different statistic.
+
+Adams and DeGiorgio's SOWH$^*$ test compares a candidate species
+topology to the best considered species topology. Its input is one
+gene tree per locus, its comparison uses fitted MSC likelihoods,
+and its null replicates are generated at fitted parameters
+\cite[SOWH$^*$ Test and Figure 4]{AdamsDeGiorgio}. Those choices
+change both the statistic and its reference law from the proposal
+in AUGIST. Than and Rosenberg's rooted MDC inconsistency examples
+\cite[Sections 3.2--3.3]{ThanRosenberg} also show why discordance of
+MDC minima with the true topology need not vanish with larger
+samples. Finite calibration controls type I error at the stated null
+laws. It offers no general power guarantee for arbitrary species trees.
+
+The practical choice depends on what can be justified. Use whole-bank
+permutations for the conditional orbit model. With a credible draw
+marginal, use its positive-part envelope. A known finite channel permits
+the full tail calculation. A known simulation law permits outer ranks.
+With unrestricted posterior error and search behavior, the histogram
+remains descriptive by Theorem~\ref{thm:impossible}.
+
+The formal statements cover the finite loss, probability and polynomial
+calculations, the ordered merger integral and the power bounds. They
+take loss rows and compatible history tables as inputs. Constructing
+them from trees, runtime estimates, statistical model adequacy and the
+executable implementation are outside the formal statements.
+\begin{thebibliography}{99}
+\bibitem{Oliver}
+J. C. Oliver. AUGIST: inferring species trees while accommodating gene tree
+uncertainty. \emph{Bioinformatics} 24 (2008), 2932--2933.
+\href{https://doi.org/10.1093/bioinformatics/btn556}{DOI 10.1093/bioinformatics/btn556}.
+\bibitem{ThanNakhleh}
+C. Than and L. Nakhleh. Species tree inference by minimizing deep coalescences.
+\emph{PLoS Computational Biology} 5 (2009), e1000501.
+\href{https://doi.org/10.1371/journal.pcbi.1000501}{DOI 10.1371/journal.pcbi.1000501}.
+\bibitem{PhipsonSmyth}
+B. Phipson and G. K. Smyth. Permutation $p$-values should never be zero.
+\emph{Statistical Applications in Genetics and Molecular Biology} 9 (2010), article 39.
+\href{https://doi.org/10.2202/1544-6115.1585}{DOI 10.2202/1544-6115.1585}.
+\bibitem{Hoeffding}
+W. Hoeffding. Probability inequalities for sums of bounded random variables.
+\emph{Journal of the American Statistical Association} 58 (1963), 13--30.
+\href{https://doi.org/10.1080/01621459.1963.10500830}{DOI 10.1080/01621459.1963.10500830}.
+\bibitem{DegnanSalter}
+J. H. Degnan and L. A. Salter. Gene tree distributions under the coalescent process.
+\emph{Evolution} 59 (2005), 24--37.
+\href{https://doi.org/10.1111/j.0014-3820.2005.tb00891.x}{DOI 10.1111/j.0014-3820.2005.tb00891.x}.
+\bibitem{BergerBoos}
+R. L. Berger and D. D. Boos. $P$ values maximized over a confidence set
+for the nuisance parameter. \emph{Journal of the American Statistical Association}
+89 (1994), 1012--1016.
+\href{https://doi.org/10.1080/01621459.1994.10476836}{DOI 10.1080/01621459.1994.10476836}.
+\bibitem{AdamsDeGiorgio}
+R. Adams and M. DeGiorgio. Likelihood-based tests of species tree hypotheses.
+\emph{Molecular Biology and Evolution} 40 (2023), msad159.
+\href{https://doi.org/10.1093/molbev/msad159}{DOI 10.1093/molbev/msad159}.
+\bibitem{ThanRosenberg}
+C. V. Than and N. A. Rosenberg. Consistency properties of species tree
+inference by minimizing deep coalescences. \emph{Journal of Computational
+Biology} 18 (2011), 1--15.
+\href{https://doi.org/10.1089/cmb.2010.0102}{DOI 10.1089/cmb.2010.0102}.
+\bibitem{HL}
+L. Carraro, N. El Karoui and J. Ob{\l}\'oj.
+On Az\'ema--Yor processes, their optimal properties and the
+Bachelier--drawdown equation. \emph{Annals of Probability}
+40 (2012), 372--400.
+\href{https://doi.org/10.1214/10-AOP614}{DOI 10.1214/10-AOP614}.
+\end{thebibliography}
+\end{document}

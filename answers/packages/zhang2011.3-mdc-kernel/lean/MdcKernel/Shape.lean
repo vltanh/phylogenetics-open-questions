@@ -1,8 +1,12 @@
-import MdcKernel.Budget
+module
+
+public import MdcKernel.Budget
+
+@[expose] public section
 
 namespace MdcKernel
 
-/-- Finite rooted multifurcating tree shapes. Arity is part of the constructor;
+/-- Finite rooted multifurcating tree shapes. Arity is part of the constructor.
 `Full` rules out empty or unary internal nodes. -/
 inductive Shape where
   | tip : Shape
@@ -80,7 +84,7 @@ def Full : Shape → Prop
   | fork d f ih =>
       have he : (if 3 ≤ d then 1 else 0) ≤ d - 2 := by
         split_ifs <;> omega
-      have hs := Finset.sum_le_sum (fun (i : Fin d) _ => ih i)
+      have hs := Finset.sum_le_sum (s := Finset.univ) (fun (i : Fin d) _ => ih i)
       simp only [factorCount, refinementDeficit]
       omega
 

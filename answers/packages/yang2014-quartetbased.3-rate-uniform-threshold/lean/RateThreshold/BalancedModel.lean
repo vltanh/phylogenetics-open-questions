@@ -1,4 +1,8 @@
-import RateThreshold.Model
+module
+
+public import RateThreshold.Model
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 100000
@@ -9,7 +13,7 @@ namespace RateThreshold
 theorem balanced_true_formula (x z y : ℝ) :
     (∑ a : Base, ∑ b : Base, if a = b then 0 else joint x x z z y a a b b) =
       balancedTrue x z y := by
-  norm_num [joint, kernel, balancedTrue, Fin.sum_univ_succ] <;> ring
+  norm_num [joint, kernel, balancedTrue, Fin.sum_univ_succ]; ring
 
 theorem balanced_false_formulas (x z y : ℝ) :
     (∑ a : Base, ∑ b : Base, if a = b then 0 else joint x x z z y a b a b) =
@@ -19,22 +23,60 @@ theorem balanced_false_formulas (x z y : ℝ) :
   constructor <;>
     norm_num [joint, kernel, balancedFalse, Fin.sum_univ_succ] <;> ring
 
-/-- All twelve literal candidates, with no assumption that a cross candidate minimizes. -/
+private theorem balancedLeft (x z y : ℝ) (a b c d : Base) :
+    joint x x z z y b a c d = joint x x z z y a b c d := by
+  apply Finset.sum_congr rfl
+  intro u _
+  apply Finset.sum_congr rfl
+  intro v _
+  ring
+
+private theorem balancedFlip (x z y : ℝ) (a b c d : Base) :
+    joint x x z z y c d a b = joint z z x x y a b c d := by
+  unfold joint
+  rw [Finset.sum_comm]
+  apply Finset.sum_congr rfl
+  intro u _
+  apply Finset.sum_congr rfl
+  intro v _
+  rw [kernel_symmetric y v u]
+  ring
+
+private theorem balancedOrigin (x z y : ℝ) :
+    balancedActualPendant 0 x z y = balancedPendant x z y := by
+  norm_num [balancedActualPendant, balancedRelabeledJoint,
+    balancedPendant, balancedSame, balancedCross, joint, kernel,
+    Fin.sum_univ_succ]
+  ring_nf
+  simp [min_comm]
+
+private theorem pendantTransfer (i : Fin 4) (x z y u v : ℝ)
+    (eq : balancedRelabeledJoint i x z y = balancedRelabeledJoint 0 u v y) :
+    balancedActualPendant i x z y = balancedPendant u v y := by
+  rw [← balancedOrigin u v y]
+  simp only [balancedActualPendant, eq]
+
 theorem balanced_actual_pendant_formula (i : Fin 4) (x z y : ℝ) :
     balancedActualPendant i x z y =
       ![balancedPendant x z y, balancedPendant x z y,
         balancedPendant z x y, balancedPendant z x y] i := by
-  fin_cases i <;>
-    norm_num [balancedActualPendant, balancedRelabeledJoint,
-      balancedPendant, balancedSame, balancedCross, joint, kernel,
-      Fin.sum_univ_succ] <;>
-    ring_nf <;> simp [min_comm]
+  fin_cases i
+  · exact balancedOrigin x z y
+  · apply pendantTransfer 1 x z y x z
+    funext a b c d
+    exact balancedLeft x z y a b c d
+  · apply pendantTransfer 2 x z y z x
+    funext a b c d
+    exact balancedFlip x z y a b c d
+  · apply pendantTransfer 3 x z y z x
+    funext a b c d
+    exact (balancedFlip x z y b a c d).trans (balancedLeft z x y a b c d)
 
 theorem balanced_actual_mean_formula (x z y : ℝ) :
     balancedActualMean x z y = balancedMean x z y := by
   unfold balancedActualMean
   simp_rw [balanced_actual_pendant_formula]
-  norm_num [Fin.sum_univ_succ, balancedMean] <;> ring
+  norm_num [Fin.sum_univ_succ, balancedMean]; ring
 
 theorem balanced_cross_mean_formula (x z y : ℝ) :
     balancedCrossMean x z y =

@@ -1,9 +1,21 @@
-import Mathlib
+module
 
-/- Canonical finite definitions. No theorem from the proof library is imported.
-   The score uses ordered leaf pairs and twice the spoke sum: it is twice
-   the usual unordered-pair communication-weighted alignment objective. -/
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Data.Fintype.Option
+public import Mathlib.Data.Fintype.Sum
+public import Mathlib.Data.Fintype.Prod
+public import Mathlib.Data.Fintype.Perm
+public import Mathlib.Data.Fintype.EquivFin
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Logic.Equiv.Option
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
 
+@[expose] public section
 namespace StarGuide
 
 open scoped BigOperators
@@ -87,8 +99,6 @@ def badCount {t r : ℕ} (G : Graph t r) (p : Guide t r) : ℤ := withinSum p (m
 def baseline (D : ℤ) (t r : ℕ) : ℤ :=
   2 * communicationWeight t r * leafCount t r * D + (D + 1) * leafPairCount t r
 
-/- The slots (b,i) encode a partition into t blocks of size r. The permutation
-   makes every input vertex occur exactly once, so this is literally a K_r-factor. -/
 def IsCliquePartition {t r : ℕ} (G : Graph t r) (s : Equiv.Perm (Vertex t r)) : Prop :=
   ∀ b : Fin t, ∀ i j : Fin r, i ≠ j → G.adj (s (b, i)) (s (b, j)) = true
 

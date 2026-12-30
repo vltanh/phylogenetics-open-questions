@@ -39,7 +39,7 @@ theorem normalized_mass_formula (k z g : ℝ) (hZ : totalMass k z ≠ 0) :
 
 theorem exponential_power_bound (k f : ℝ) (hk : 1 ≤ k) (hf : 0 ≤ f) :
     k * (Real.exp f - 1) ≤ Real.exp (k * f) - 1 := by
-  exact HybridConsistency.exponential_power_bound (k := k) (f := f) (hk := hk) (hf := hf)
+  exact HybridConsistency.exponential_power_bound (k := k) (f := f) (hk := hk) (_hf := hf)
 
 theorem tilt_odds_dominates (k f : ℝ) (hk : 1 ≤ k) (hf : 0 ≤ f) :
     3 * (Real.exp f - 1) ≤ tiltOdds k f := by
@@ -327,7 +327,7 @@ theorem lower_contrast_reset_reversal (theta eta : ℝ)
 theorem reset_preservation_iff (theta eta : ℝ) (ht0 : 0 < theta)
     (ht1 : theta < 1) (he0 : 0 ≤ eta) :
     ResetPreservation theta eta ↔ theta ≤ eta := by
-  exact HybridConsistency.reset_preservation_iff (theta := theta) (eta := eta) (ht0 := ht0) (ht1 := ht1) (he0 := he0)
+  exact HybridConsistency.reset_preservation_iff (theta := theta) (eta := eta) (_ht0 := ht0) (ht1 := ht1) (he0 := he0)
 
 theorem general_contrast_mixture_preservation {ι : Type*} [Fintype ι]
     (w a p q : ι → ℝ) (theta eta : ℝ) (ht : theta ≤ eta)
@@ -336,5 +336,124 @@ theorem general_contrast_mixture_preservation {ι : Type*} [Fintype ι]
     (hgood : 0 < mixtureGap w a p q theta) :
     0 < mixtureGap w a p q eta := by
   exact HybridConsistency.general_contrast_mixture_preservation (ι := ι) (w := w) (a := a) (p := p) (q := q) (theta := theta) (eta := eta) (ht := ht) (hw := hw) (ha := ha) (ha1 := ha1) (hp := hp) (hq := hq) (hgood := hgood)
+
+
+open MeasureTheory ProbabilityTheory Filter Topology
+theorem balanced_path_order (L x y u v a b : ℝ) (A B R : ℝ → ℝ)
+    (hA : Monotone A) (hB : Monotone B) (hR : Monotone R)
+    (ha : a ≤ x) (hb : b ≤ y) (hu : 0 ≤ u) (hr : 0 ≤ R 0) :
+    L + 2*A a + 2*B b + 2*R v ≤
+      L + 2*A x + 2*B y + 2*R u + 2*R (u+v) := by
+  exact HybridConsistency.balanced_path_order L x y u v a b A B R hA hB hR ha hb hu hr
+
+theorem caterpillar_path_order (L x a t v : ℝ) (A B R : ℝ → ℝ)
+    (hA : Monotone A) (hB : Monotone B) (ha : a ≤ x)
+    (ht : 0 ≤ t) (hb : 0 ≤ B 0) :
+    L + 2*A a + 2*R v ≤ L + 2*A x + 2*B t + 2*R v := by
+  exact HybridConsistency.caterpillar_path_order L x a t v A B R hA hB ha ht hb
+
+theorem ordered_weight_means {Ω : Type*} [MeasurableSpace Ω]
+    (μ : Measure Ω) (s b : Ω → ℝ) (w : Ω → ℝ → ℝ)
+    (hs : Integrable (fun x => w x (s x)) μ) (hb : Integrable (fun x => w x (b x)) μ)
+    (hw : ∀ᵐ x ∂μ, Antitone (w x)) (hl : ∀ᵐ x ∂μ, s x ≤ b x) :
+    (∫ x, w x (b x) ∂μ) ≤ ∫ x, w x (s x) ∂μ := by
+  exact HybridConsistency.ordered_weight_means μ s b w hs hb hw hl
+
+theorem coupled_contrast (θ S B : ℝ) (hp : 0 < θ) (hu : θ ≤ 1)
+    (hb : 0 < B) (hs : B ≤ S) :
+    let z := θ*S + (1-θ)*B
+    0 < z ∧ θ ≤ θ*S/z ∧ θ*S/z ≤ 1 ∧
+    (fun i : Fin 3 => θ*S*mscMasses 1 i + (1-θ)*B*mscMasses 0 i) =
+      (fun i => z * mscMasses (θ*S/z) i) := by
+  exact HybridConsistency.coupled_contrast θ S B hp hu hb hs
+
+theorem general_channel_margin {Ω : Type*} [MeasurableSpace Ω]
+    (μ : Measure Ω) (a p q : Ω → ℝ) (θ η Z : ℝ)
+    (hlo : θ ≤ η) (hz : 0 < Z)
+    (hc : ∀ᵐ x ∂μ, 0 ≤ a x ∧ a x ≤ 1 ∧ 0 ≤ p x ∧ 0 ≤ q x)
+    (hi : Integrable (fun x => channelGap (a x) (p x) (q x) θ) μ)
+    (hj : Integrable (fun x => channelGap (a x) (p x) (q x) η) μ) :
+    Z * (∫ x, channelGap (a x) (p x) (q x) θ ∂μ) ≤
+      ∫ x, Z * channelGap (a x) (p x) (q x) η ∂μ := by
+  exact HybridConsistency.general_channel_margin μ a p q θ η Z hlo hz hc hi hj
+
+theorem robust_observation_gap (u v x y c d ε : ℝ)
+    (hclean : d ≤ u - v) (hprob : 0 ≤ ε)
+    (hfaith : 0 ≤ c) (hbad : -1 ≤ x-y)
+    (hsmall : ε < c*d) :
+    c*v + ε*y < c*u + ε*x := by
+  exact HybridConsistency.robust_observation_gap u v x y c d ε hclean hprob hfaith hbad hsmall
+
+theorem exchangeable_reset (u v b c r : ℝ) (hc : 0 < c) (h : v < u) :
+    c*v + r*b < c*u + r*b := by
+  exact HybridConsistency.exchangeable_reset u v b c r hc h
+
+theorem coordinate_strong_law {Ω Q T : Type*} [MeasurableSpace Ω] [Fintype Q]
+    (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (X : Q → Fin 3 → ℕ → Ω → ℝ)
+    (quartets : T → Q → Fin 3) (hinj : Function.Injective quartets) (tree : T)
+    (hint : ∀ q i, Integrable (X q i 0) μ)
+    (hind : ∀ q i, Pairwise (Function.onFun (fun a b => IndepFun a b μ) (X q i)))
+    (hid : ∀ q i n, IdentDistrib (X q i n) (X q i 0) μ μ)
+    (hgap : ∀ q i, i ≠ quartets tree q →
+      (∫ ω, X q i 0 ω ∂μ) < ∫ ω, X q (quartets tree q) 0 ω ∂μ) :
+    ∀ᵐ ω ∂μ, ∀ᶠ n : ℕ in atTop, ∀ t : T, t ≠ tree →
+      totalScore (fun q i => (∑ l ∈ Finset.range n, X q i l ω) / n) (quartets t) <
+      totalScore (fun q i => (∑ l ∈ Finset.range n, X q i l ω) / n) (quartets tree) := by
+  exact HybridConsistency.coordinate_strong_law μ X quartets hinj tree hint hind hid hgap
+
+theorem rate_calibration (f : ℝ) (hf : 0 < f) (hu : f ≤ 1/16) :
+    let r := 1 + f / (2*(1-f))
+    1 ≤ r ∧ (1-f)*r + f*(1/2) = 1 ∧
+    (1-f)*(r-1)^2 + f*(1/2-1)^2 = f/(4*(1-f)) ∧
+    f/(4*(1-f)) < f/2 ∧
+    0 < (1-f)*mscContrast f - 4*f/9 := by
+  exact HybridConsistency.rate_calibration f hf hu
+
+theorem weighted_rate_reversal (f r : ℝ) (hf : 0 < f) (hu : f ≤ 1/16) (hr : 1 ≤ r) :
+    (1-f) * (Real.exp (-4*r) * signalMass (1+2*r) (Real.exp (-(1+2*r)*f))) <
+    f * (4/9 * Real.exp (-2) * totalMass 2 (Real.exp (-2*f))) := by
+  exact HybridConsistency.weighted_rate_reversal f r hf hu hr
+
+theorem rate_gap_formulas (f θ k z g u v : ℝ) :
+    let m := masses k z g
+    let b := masses 2 u v
+    let P := fun i => (1-f) * calibratedScore (mscMasses θ) 1 biasVector i +
+      f * calibratedScore (mscMasses θ) 0 biasVector i
+    let H := fun i => (1-f) * calibratedScore m 1 biasVector i +
+      f * calibratedScore b 0 biasVector i
+    P 0 - P 1 = (1-f)*θ - 4*f/9 ∧
+    P 0 - P 2 = (1-f)*θ - f/9 ∧
+    H 0 - H 1 = (1-f)*(g * signalMass k z) - f*(4/9*v*totalMass 2 u) ∧
+    H 1 - H 2 = f*(1/3*v*totalMass 2 u) ∧
+    (1/9)*θ*(3+2*1)*((1-f)^2+f*(1-f)) +
+      (2/9)*(3-1)*θ*(1-f) - (4/9)*(1-(1-f))*1 = P 0 - P 1 := by
+  exact HybridConsistency.rate_gap_formulas f θ k z g u v
+
+theorem variable_rate_margin {Ω : Type*} [MeasurableSpace Ω]
+    (μ : Measure Ω) (a p q : Ω → ℝ) (θ S B : ℝ)
+    (hp : 0 < θ) (hu : θ ≤ 1) (hb : 0 < B) (hs : B ≤ S)
+    (hc : ∀ᵐ x ∂μ, 0 ≤ a x ∧ a x ≤ 1 ∧ 0 ≤ p x ∧ 0 ≤ q x)
+    (hi : ∀ η ∈ Set.Icc θ 1, Integrable (fun x => channelGap (a x) (p x) (q x) η) μ)
+    (hgood : 0 < ∫ x, channelGap (a x) (p x) (q x) θ ∂μ) :
+    let z := θ*S + (1-θ)*B
+    0 < ∫ x, z * channelGap (a x) (p x) (q x) (θ*S/z) ∂μ := by
+  exact HybridConsistency.variable_rate_margin μ a p q θ S B hp hu hb hs hc hi hgood
+
+theorem coherent_observation_gap {Ω : Type*} [MeasurableSpace Ω]
+    (μ : Measure Ω) (a b : Ω → ℝ) (swap : Ω ≃ᵐ Ω)
+    (hs : MeasurePreserving swap μ μ)
+    (hi : ∀ᵐ x ∂μ, b x = a (swap x))
+    (c r ε θ S B x y : ℝ) (hc : 0 ≤ c) (he : 0 ≤ ε)
+    (hb : -1 ≤ x-y) (hd : ε < c*(θ*S)) :
+    c*((1-θ)*B/3) + r*(∫ t, b t ∂μ) + ε*y <
+      c*(θ*S + (1-θ)*B/3) + r*(∫ t, a t ∂μ) + ε*x := by
+  exact HybridConsistency.coherent_observation_gap μ a b swap hs hi c r ε θ S B x y hc he hb hd
+
+theorem balanced_double_order (L x y u v a b : ℝ) (A B R : ℝ → ℝ)
+    (hA : Monotone A) (hB : Monotone B) (hR : Monotone R)
+    (ha : a ≤ x) (hb : b ≤ y) (hu : 0 ≤ u) (hv : 0 ≤ v) (hr : 0 ≤ R 0) :
+    L + 2*A a + 2*B b ≤ L + 2*A x + 2*B y + 2*R u + 2*R (u+v) := by
+  exact HybridConsistency.balanced_double_order L x y u v a b A B R hA hB hR ha hb hu hv hr
 
 end HybridConsistencyChallenge

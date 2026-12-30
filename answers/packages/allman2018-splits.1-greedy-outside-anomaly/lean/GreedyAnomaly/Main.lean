@@ -1,8 +1,9 @@
-import GreedyAnomaly.Packed
+module
 
-/-! Draft proof terms. Compilation and kernel checking have intentionally not
-been run in this contribution. `decide` uses kernel reduction; no native_decide
-or project axiom is used. The potentially expensive computation is computed_rows. -/
+public import GreedyAnomaly.Packed
+
+@[expose] public section
+
 set_option maxHeartbeats 0
 set_option maxRecDepth 1000000
 
@@ -33,8 +34,7 @@ theorem different_compatible_output :
     greedyCode ≠ matchingCode ∧ matchingCode ∈ treeCodes ∧ greedyCode ∈ treeCodes := by
   decide +kernel
 
-/-- The exact extremal comparisons printed in the paper, beyond the common
-lower bound 1/250. The largest remaining split after the first three is 7. -/
+/-- Exact extrema of the topology and split probabilities. The largest remaining split after the first three is 7. -/
 theorem exact_comparison_data :
     mass computedRows matchingCode = 2217360672710225641 / 34332275390625000000 ∧
     mass computedRows greedyCode = 230018965748092281 / 3814697265625000000 ∧
@@ -50,8 +50,7 @@ theorem exact_comparison_data :
   rw [computed_rows]
   decide +kernel
 
-/-- Paper Theorem 1. The unrooted matching tree is uniquely modal, while
-strict descending split order starts ef, ab, cd, a different compatible tree. -/
+/-- The matching tree is the unique mode and the greedy output is different. -/
 theorem six_taxon_counterexample :
     (∀ i : Fin 105, let t := treeCodes[i.val]!
       t ≠ matchingCode → mass computedRows t + 1 / 250 < mass computedRows matchingCode) ∧
@@ -74,7 +73,7 @@ theorem msc_probability_law :
   rw [computed_rows]
   exact probability_law
 
-/-- Paper Theorem 2, scalar form; apply to each topology or split comparison. -/
+/-- A perturbation that uses less than the margin preserves the comparison. -/
 theorem margin_survives {a b a' b' ε δ : ℝ}
     (gap : b + δ < a) (lower : a - ε ≤ a') (upper : b' ≤ b + ε)
     (radius : 2 * ε ≤ δ) : b' < a' := by

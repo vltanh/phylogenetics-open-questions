@@ -1,47 +1,34 @@
-# A sharp parsimony gap for terminal-arc folding of event-labeled gene trees
+# The image and sharp parsimony gaps of terminal-arc folding for gene tree reconciliation
 
-**Result status: Partial.** The sharp hybrid-vertex gap of the specified folding construction is established in the draft. Other optimization criteria and a complete characterization of construction outputs remain open.
+[Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Formalization](docs/FORMALIZATION.md) · [Proof map](docs/theorem-map.tsv) · [Replay](VERIFICATION.md) · [Source archive](palomar-source.zip)
 
-**Question:** `hellmuth2019.3` — quantitative hybrid-vertex optimality of the network produced from an event-labeled gene tree via the source's MUL-tree and terminal-arc folding construction.
+**Claimed** for `hellmuth2019.3`. In the example in Figure 6 of [Hellmuth, Huber and Moulton](https://doi.org/10.1007/s00285-019-01414-8), **one hybrid suffices** for reconciliation. Requiring the network to display every informative triple forces at least two hybrids in a common block. The cleaned fold attains that lower bound. The paper gives the exact Pareto frontiers for this input, including the effect of parallel arcs.
 
-**Result:** For every species count s ≥ 3, a binary well-behaved input with exactly two genes per species has a binary folded output with s hybrid vertices, while the optimum over all finite multi-arc-free reconciling species networks is exactly one. The universal positive-optimum approximation factor s and additive gap s−1 are therefore sharp. This advances the hybrid-vertex part of the question for the specific construction of Hellmuth–Huber–Moulton; it does not settle every property or every folding choice in the outlook question.
+## Outputs and costs
 
-## Files
+The cleaned output $N^*$ ranges over exactly the simple planted networks in which every hybrid has a leaf child. For such a network with $s$ species and indegree excess $r$, the possible gene counts are precisely $g\ge s+r$. The paper gives a subtree test for every displayed cluster of size at least two.
 
-- `docs/paper.pdf`, `docs/paper.tex`: five-page manuscript and editable source.
-- `lean/FoldingGap/`: literal graph/tree definitions and complete proof drafts.
-- `lean/palomar/FoldingGap/`: standalone Challenge, Solution, Comparator configuration and formalization metadata.
-- `lean/scripts/Audit.lean`: kernel-axiom audit entry point for a future compiled run.
-- `lean/scripts/sync_challenge_defs.py`: exact shared-definition synchronization.
-- `checks/verify.py`, `checks/results.json`: independent finite graph and full-Q² reconciliation checks.
-- `checks/source_audit.md`: exact source scope, literature/duplication review and proof correspondence.
-- `checks/static_audit.json`: deterministic package-source checks, explicitly distinct from compilation.
-- `submission/palomar-submission.zip`: submission source bundle; see `submission/README.md`.
+Use vectors $(h,r,t,v,e,\ell)$ of hybrid count, indegree excess, tree vertex count, total vertices, arcs and maximum hybrids per block. Fix $s\ge2$, $g\ge s$ and put $m=\min(s,g-s)$. Set $p=1$ when every admitted host needs a hybrid and $p=0$ otherwise. Positive hybrid optimum requires $g>s$.
 
-## Verification status
+| Bound | Cost vector |
+| --- | --- |
+| Fold upper bound $M$ | $(m,g-s,g-1,g+s+m,2g-1+m,m)$ |
+| Host lower bound $L_0$ | $(0,0,1,s+2,s+1,0)$ |
+| Host lower bound $L_1$ | $(1,1,2,s+4,s+4,1)$ |
 
-**Source-reviewed proof draft; Lean compilation was deliberately not run.** The library and Solution contain no `sorry`, `admit`, custom axioms, opaque proof placeholders or native decision shortcuts. The standalone Challenge contains the two expected theorem placeholders. Shared definitions and statement headers are checked byte-for-byte. This is not a claim of kernel verification, a successful Comparator/Nanoda run, or human review.
+For each coordinatewise nondecreasing score $f$, the greatest additive gap is $f(M)-f(L_p)$. If $f(L_p)>0$, the greatest ratio is $f(M)/f(L_p)$. These bounds are attained by the same binary input for each feasible budget. The comparison class may allow parallel arcs, require terminal hybrids or require individual display of all informative triples, independently.
 
-The mathematical construction and full source reconciliation definition were independently reviewed by a second agent. In particular, the proof retains both same-child alternatives allowed by the source's Q² definition; it proves that self-separation is impossible when every vertex has at most one parent. Thus the lower bound is not conditional on a substituted triplet-consistency model.
+For $s\ge3$ another binary family has two genes per species, a single duplication and disjoint child species sets at each speciation. Its binary fold has $s$ hybrids. A binary network with one hybrid is optimal for reconciliation.
 
-The independent Python checker passed for 3 through 15 species. It builds actual gene occurrences, performs the source's terminal-arc fold and monochromatic cleanup, checks the degree/acyclicity conditions, searches full binary Q² reconciliations for both networks, and rejects every rooted binary tree on the three base species. Finite tests do not establish the arbitrary-size theorem.
+## Verification
 
-## Reproduce non-compilation checks
+The [Lean project](lean/FoldingGap.lean) encodes the source fold, cleanup, general event placements, displayed subdivisions, switching, costs, witnesses and bounds. The classification concerns the simple output of Definitions 5, 7, 9 and 10 on well-behaved inputs. Alternative operations identifying repeated internal subtrees and the algorithmic problem of finding an optimal host for arbitrary input are separate questions.
 
 ```sh
-python checks/verify.py
-python lean/scripts/sync_challenge_defs.py --check
-python checks/static_audit.py
+python3 -B checks/verify.py
+(cd lean && lake build)
+python3 -B checks/comparator.py
+python3 -B checks/check_package.py
 ```
 
-Run these commands from this directory. The pinned Lean project uses Lean `v4.37.0-rc1` and Mathlib commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. No dependencies are vendored.
-
-For a later kernel verification, from `lean/` use `lake build` and `lake env lean scripts/Audit.lean`, then run Palomar Comparator using the supplied configuration. Those commands have **not** been executed for this draft.
-
-## Source and scope
-
-Marc Hellmuth, Katharina T. Huber and Vincent Moulton, *Reconciling Event-Labeled Gene Trees with MUL-trees and Species Networks*, Journal of Mathematical Biology 79 (2019), 1885–1925, [DOI](https://doi.org/10.1007/s00285-019-01414-8). The exact algorithms are Definitions 5, 7 and 10; Propositions 3–4 provide feasibility of the cleaned output. Full general source algorithms are cited interfaces, not newly formalized generic procedures. Our concrete folded family is given explicitly; the manuscript identifies it with the algorithm output. The general terminal-hybrid graph bound is fully stated and proved in the draft code.
-
-The metric is the number of hybrid vertices. It agrees with indegree excess on the binary witnesses. Optimization is over multi-arc-free networks, matching the formal graph validity predicate. No temporal-consistency restriction is imposed because the source question does not impose one.
-
-Prepared 29 November 2026 with AI assistance. Original-author endorsement has not been requested. Apache-2.0, matching the reference project.
+See [verification instructions](VERIFICATION.md) for dependencies, the audit of declarations, kernel replay, manuscript checks and archive verification. Licensed under [Apache 2.0](LICENSE).

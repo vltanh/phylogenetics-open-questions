@@ -3,50 +3,61 @@
 \usepackage{amsmath,amssymb,amsthm,booktabs,hyperref,microtype}
 \hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue}
 \newtheorem{theorem}{Theorem}
-\newtheorem*{lemma}{Lemma}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{example}[theorem]{Example}
 \newcommand{\one}{\mathbf 1}
 \newcommand{\diag}{\operatorname{diag}}
 \newcommand{\R}{\mathbb R}
-\title{Constructive local ambiguity at every exceptional root\newline
-in the two-taxon strand-symmetric model}
-\author{The-Anh Vu-Le\\\small AI-assisted research draft}
-\date{29 November 2026}
+\newcommand{\Int}{\mathcal I}
+\newcommand{\topc}{X}
+\newcommand{\mrca}{\mathcal C}
+\title{Root asymmetry and identifiability of strand-symmetric phylogenies}
+\author{The-Anh Vu-Le}
+\date{Research draft}
 
 \begin{document}
 \maketitle
-
 \begin{abstract}
-Kaehler's two-taxon strand-symmetric identifiability theorem assumes four
-compositional asymmetry constraints at the root. We construct an explicit
-interval of indistinguishable models whenever any constraint fails, throughout
-the strictly positive, nonsingular discrete-time model. Every alternative remains
-stochastic, strand-symmetric and nonsingular. Different parameters are inequivalent
-under every hidden-state permutation, and the alternatives converge to the
-original model. The construction preserves the actual joint probability table,
-so it also preserves observations after arbitrary fixed descendant emission
-channels. The main algebra works over every finite state set with a suitable
-involution. Together with Kaehler's published sufficiency result, this supplies
-a sharp local threshold for the interior two-taxon model. The accompanying Lean proofs passed the pinned build and axiom audit.
+How much compositional asymmetry is needed to identify a rooted
+strand-symmetric Markov model? With two taxa and positive nonsingular
+transitions, the DNA root conditions of Kaehler are necessary and
+sufficient up to hidden-state permutations. Every failure admits an
+explicit interval of inequivalent fits. On branching trees, asymmetry
+at the root alone suffices. A linear system on each pair table
+detects which pairs diverge at the root. Outgroup triples identify the
+remaining branching clades and path matrices up to consistent
+strand-preserving permutations, even if some internal marginals have
+repeated complement ratios. Row-order conditions fix the labels.
+A positive example with a symmetric pair of frequencies at a nonroot
+internal node illustrates the distinction.
 \end{abstract}
 
-\section{Question, prior result and scope}
+\section{What the root must supply}
 
-Kaehler \cite{kaehler} establishes identifiability of a non-stationary
-strand-symmetric two-taxon model when its root distribution is compositionally
-asymmetric and both transition matrices are invertible. The discussion asks how
-the asymmetry hypothesis limits inference and whether the sufficient conditions
-can be broadened. These are catalogue questions \texttt{kaehler2017.1} and
-\texttt{kaehler2017.6}. We address the first and the two-taxon obstruction within
-the second. The positive-identifiability direction is Kaehler's result, not a
-new result of this note.
+Kaehler \cite[Definition 3.2, Lemma 3.1]{kaehler} proves a sufficient
+condition for two-taxon identifiability under strand symmetry. The
+rooted-tree result \cite[Corollary 3.1, Theorem 3.1]{kaehler} imposes
+compositional asymmetry at every internal node and row-ordering
+hypotheses to obtain literal state labels. Section 5 asks how asymmetry
+limits inference and whether the sufficient conditions can be relaxed.
 
-Our model is discrete-time. All root and transition probabilities are strictly
-positive. We do not impose embeddability in a continuous-time process, a common
-rate matrix, or equal branch parameters. Boundary probabilities and singular
-transition matrices are outside the theorem. We do not classify the entire
-fibre, compute its dimension, or give a general rooted-topology recovery algorithm.
-The results below establish constructive local nonidentifiability throughout
-the exceptional root locus, rather than isolated examples.
+The distinction between a root and a lower branch is observable.
+With two children the root lacks an independent outgroup. A repeated
+ratio there permits a continuous ambiguity in the interior. Below the
+root, an outgroup gives access to several conditional views of the
+same split. The input states of an invertible ancestral channel
+supply separating weights even when the marginal ratios coincide.
+The separation argument is related to the use of triples for Markov
+reconstruction in \cite{chang}.
+
+We study discrete-time models with independently varying edges.
+The ambiguity argument uses strict positivity. In the positive
+identification results, transition matrices can have zeros.
+The rooted result considers a hidden branching root and allows
+multifurcations. It uses pair and triple marginals of the observed
+joint law. It does not require equal branch lengths, embeddability
+or a common rate matrix.
 
 \section{Model and perturbation}
 
@@ -60,7 +71,7 @@ Fix a permutation $c$ of $I$. A matrix is $c$-symmetric when
 $A_{c(i),c(j)}=A_{ij}$. Call $M$ \emph{interior} when $p_i>0$, $\sum_i p_i=1$,
 the matrices are strictly positive and row-stochastic, both are $c$-symmetric,
 and both have linearly independent rows. This last condition is ordinary
-nonsingularity for a finite square matrix and is the condition used in Lean.
+nonsingularity for a finite square matrix.
 
 Let $\sigma$ be an involution of $I$. For a real parameter $t$, put
 \begin{align}
@@ -93,7 +104,7 @@ Indeed, the cross terms cancel and the remaining coefficient is
 $((1-t)^2-t^2)/(1-2t)=1$. In \eqref{eq:perturb},
 $p_i(t)B_{ik}(t)=V_t(p_\bullet B_{\bullet k})(i)$ and
 $A_{ij}(t)=U_t(A_{\bullet j})(i)$. Applying \eqref{eq:adjoint}
-proves \eqref{eq:observed} unchanged.
+gives $J_{M(t)}(j,k)=J_M(j,k)$.
 \end{proof}
 
 \section{A certified interval inside the model}
@@ -107,8 +118,7 @@ An \emph{interior budget} is any $m>0$ satisfying
 \begin{equation}\label{eq:budget}
  m\le p_i,\qquad m\le p_iB_{ij}\quad(i,j\in I).
 \end{equation}
-Such an $m$ always exists for an interior model: take a positive lower bound
-of the finitely many displayed quantities.
+In an interior model the displayed quantities have a positive minimum.
 
 \begin{theorem}[Admissibility with an explicit interval]\label{thm:interior}
 Suppose $M$ is interior, $\sigma^2=\mathrm{id}$, $\sigma c=c\sigma$, and
@@ -129,7 +139,7 @@ Also $1-2t>0$. These inequalities prove positivity of every root and right
 transition entry. Left entries are positive convex combinations.
 Reindexing shows $\sum_i n_i=1-2t$, so the root is normalized.
 The sum of the numerators in each row of $B(t)$ is $n_i$, proving its row sums
-are one; the same assertion for $A(t)$ is immediate.
+are one. The same holds for $A(t)$ by linearity.
 
 The commutation $\sigma c=c\sigma$ proves symmetry of $A(t)$. For $B(t)$,
 its complemented entry has the same fraction after replacing
@@ -144,8 +154,7 @@ the first preserves row independence of $A$. The right transition matrix is
 \[
  B(t)=\diag(n(t))^{-1}\big((1-t)\mathrm{Id}-tP\big)\diag(p)B,
 \]
-whose three additional factors are invertible. The Lean proof uses the
-equivalent coefficient argument for independent rows, rather than a determinant.
+and all factors in this product are invertible.
 Finally, Theorem~\ref{thm:identity} applies.
 \end{proof}
 
@@ -174,6 +183,36 @@ combination of these two different rows with both coefficients nonzero cannot
 equal any single row of $A(s)$. Thus row $i$ rules out every permutation.
 \end{proof}
 
+\begin{theorem}[Approach to the original model]\label{thm:limit}
+For any finite state set, permutation $\sigma$, and model with $p_i\ne0$ for all
+$i$, every coordinate of $p(t),A(t),B(t)$ converges to its original value as
+$t\to0$.
+\end{theorem}
+\begin{proof}
+Every numerator is a polynomial in $t$. The denominators at zero are one
+for $p(t)$ and $p_i\ne0$ for $B(t)$. Continuity of a quotient with nonzero
+denominator therefore applies. Substitution at zero gives $p_i,A_{ij},B_{ij}$.
+\end{proof}
+
+\subsection*{Descendant observations}
+
+\begin{theorem}[Preservation after two descendant channels]\label{thm:channels}
+Under the hypotheses of Theorem~\ref{thm:identity}, let $K:I\times X\to\R$ and
+$L:I\times Y\to\R$ be arbitrary fixed functions. For all $x\in X,y\in Y$,
+\[
+ \sum_{j,k}J_{M(t)}(j,k)K(j,x)L(k,y)
+ =\sum_{j,k}J_M(j,k)K(j,x)L(k,y).
+\]
+No stochastic or rank assumption on $K,L$ is needed for this identity.
+\end{theorem}
+\begin{proof}
+Substitute Theorem~\ref{thm:identity} into each summand.
+\end{proof}
+
+Taking $K,L$ to be the descendant pattern distributions shows that
+observing arbitrarily many leaves below the two children preserves the
+ambiguity of the root fit.
+
 \section{Every exceptional DNA root has a certificate}
 
 Use state order $(A,C,G,T)=(0,1,2,3)$ and complement $c=(0\ 3)(1\ 2)$.
@@ -198,109 +237,420 @@ $p_0p_1=p_2p_3$ & $(0\ 2)(1\ 3)$\\
 \end{tabular}
 \end{center}
 
-\begin{theorem}[Complete exceptional-locus obstruction]\label{thm:exception}
-Let $M$ be an interior DNA strand-symmetric two-taxon model, and suppose at least
-one collision in the table holds. There exist an involution $\sigma$ and
+\begin{lemma}[Asymmetry and collisions]\label{lem:collision}
+For positive DNA weights the asymmetry condition fails precisely when
+a listed collision occurs. Each collision gives a compatible nonidentity
+involution commuting with $c$. Equivalently, asymmetry holds if and only
+if the ratios $p_{c(i)}/p_i$ are pairwise distinct.
+\end{lemma}
+\begin{proof}
+Cross multiplication gives the displayed products. Direct substitution
+in each row of the table gives \eqref{eq:compatible}. Conversely the
+ratios consist of two reciprocal pairs. Within a pair equality requires
+ratio one by positivity. Between pairs equality gives a direct or a
+crossed collision.
+\end{proof}
+
+\begin{theorem}[Exceptional roots]\label{thm:exception}
+Suppose the interior DNA model $M$ satisfies a collision in the table. There exist an involution $\sigma$ and
 an interior budget $m>0$ such that every $t$ in \eqref{eq:interval} gives an
 interior model with observation $J_M$. Any two distinct parameters in that
 interval give inequivalent models, and each is inequivalent to $M$ itself.
 For every $\eta>0$, the interval contains some $t<\eta$.
 \end{theorem}
 \begin{proof}
-Each listed permutation is an involution commuting with $c$. Checking the four
-states proves \eqref{eq:compatible} using the corresponding collision.
+Lemma~\ref{lem:collision} gives a compatible nonidentity involution.
 Choose an interior budget and apply Theorems~\ref{thm:interior}
 and~\ref{thm:distinct}. To compare to the original left matrix, use the same
 independent-row argument with $s=0$. Finally
 $\min\{1/8,m/8,\eta/2\}$ is an admissible positive parameter less than $\eta$.
 \end{proof}
 
-\begin{theorem}[Approach to the original model]\label{thm:limit}
-For any finite state set, permutation $\sigma$, and model with $p_i\ne0$ for all
-$i$, every coordinate of $p(t),A(t),B(t)$ converges to its original value as
-$t\to0$.
-\end{theorem}
-\begin{proof}
-Every numerator is a polynomial in $t$. The denominators at zero are one
-for $p(t)$ and $p_i\ne0$ for $B(t)$. Continuity of a quotient with nonzero
-denominator therefore applies. Substitution at zero gives $p_i,A_{ij},B_{ij}$.
-\end{proof}
+Theorems~\ref{thm:exception} and~\ref{thm:limit} imply local
+nonidentifiability at every exceptional interior point. For a root
+of higher degree this perturbation need not preserve its other views.
 
-Theorems~\ref{thm:exception} and~\ref{thm:limit} give local nonidentifiability
-at every such exceptional interior point, even modulo hidden-state permutations.
-\emph{Contextual consequence using prior work:} Kaehler's Lemma~3.1 supplies
-identifiability on the complementary compositionally asymmetric locus.
-Together, his sufficiency theorem and the new obstruction give a sharp threshold
-for this interior two-taxon model. The published sufficiency proof is not included
-in the accompanying Lean project, and this paragraph is not an additional new
-formal theorem.
+\section{Separating hidden rows}
 
-\section{Arbitrary descendant observations}
-
-\begin{theorem}[Preservation after two descendant channels]\label{thm:channels}
-Under the hypotheses of Theorem~\ref{thm:identity}, let $K:I\times X\to\R$ and
-$L:I\times Y\to\R$ be arbitrary fixed functions. For all $x\in X,y\in Y$,
+For an arbitrary finite $I$ write $J(p,A,B)=A^{\mathsf T}\diag(p)B$.
+Call a square matrix regular if it is invertible, nonnegative and
+row-stochastic. A family of weight vectors $w_r$, indexed by $r\in R$,
+\emph{separates} relative to $p$ if
 \[
- \sum_{j,k}J_{M(t)}(j,k)K(j,x)L(k,y)
- =\sum_{j,k}J_M(j,k)K(j,x)L(k,y).
+ (\forall r,\ w_r(i)p_j=w_r(j)p_i)\quad\Longrightarrow\quad i=j.
 \]
-No stochastic or rank assumption on $K,L$ is needed for this identity.
-\end{theorem}
+Call a positive vector $p$ simple with respect to $c$ if $p_{c(i)}/p_i$
+are pairwise distinct.
+
+\begin{lemma}[Separating columns]\label{lem:columns}
+For $p_i>0$ the rows of any invertible matrix $W$ separate relative
+to $p$.
+\end{lemma}
 \begin{proof}
-Substitute Theorem~\ref{thm:identity} into each summand.
+If the cross products agree for every row, they agree for each linear
+combination of rows. Test the $i$th coordinate vector to exclude $j\ne i$.
 \end{proof}
 
-When $K$ and $L$ are the conditional distributions of descendant observations,
-the displayed expression is their joint distribution under conditional
-independence given the two child states. In a rooted Markov tree, the two root
-subtrees provide such channels. Thus adding observations below these children
-does not remove this obstruction. Lean formalizes the arbitrary-channel
-contraction exactly; a graph-level construction and disintegration of every
-finite phylogenetic tree are not part of the project.
+\begin{theorem}[Common hidden order]\label{thm:views}
+Suppose $A,E$ have row sums one, $B,D$ are regular, $q_i>0$,
+and $w_r$ separates relative to $p$. Suppose
+\[
+ J(p,A,B)=J(q,D,E),\qquad
+ J(w_r,A,B)=J(v_r,D,E)\quad(r\in R).
+\]
+There is a permutation $\rho$ with
+$p_i=q_{\rho i}$, $w_r(i)=v_r(\rho i)$,
+$A_i=D_{\rho i}$ and $B_i=E_{\rho i}$ for all rows and weights.
+\end{theorem}
+\begin{proof}
+Write $A=CD$, $E=FB$ by expansion in the respective row bases.
+Both $C,F$ have row sums one. Comparison of coefficients in the basis
+$D_k^{\mathsf T} B_i$ yields
+\[
+ p_i C_{ik}=q_k F_{ki},\qquad
+ w_r(i) C_{ik}=v_r(k) F_{ki}.
+\]
+If $C_{ik}\ne0$ then $w_r(i)q_k=v_r(k)p_i$.
+Two nonzeros in column $k$ would therefore give equal cross products
+for distinct indices because $q_k>0$. Separation rules this out.
+Every row has a nonzero, so the square matrix $C$ has exactly one
+nonzero per row and column. Each equals one. Write $\rho i$ for the
+selected column. The first coefficient relation and $q_k>0$ force
+$F_{ki}=0$ elsewhere, and its row sums force $F_{\rho i,i}=1$.
+The displayed identities give the stated equalities.
+\end{proof}
 
-\section{Reproduction and formal scope}
+\begin{corollary}[Complemented pair]\label{cor:pair}
+Under the same row conditions on $A,B,D,E$ and $q_i>0$, assume all
+matrices are $c$-symmetric. Suppose $p$ is simple, or more generally
+that $p_{c(i)}p_j=p_{c(j)}p_i$ implies $i=j$.
+Equality of the single joint table gives a common row permutation with
+$p_i=q_{\rho i}$, $p_{c(i)}=q_{c(\rho i)}$,
+$A_i=D_{\rho i}$ and $B_i=E_{\rho i}$.
+\end{corollary}
+\begin{proof}
+Complementing both observed indices replaces $p$ by $p\circ c$
+by a change of summation index. This gives the separating view in
+Theorem~\ref{thm:views}.
+\end{proof}
 
-The reference program \texttt{checks/fibres.py} reads exact rational $p,A,B$,
-checks strict positivity, stochasticity, strand symmetry and nonsingularity,
-selects a collision, computes the interval and returns an exact alternative.
-It checks the entire joint table and all 24 hidden-state permutations.
-This Python implementation is independently checked reference code, not a
-formally extracted program. \texttt{checks/verify.py} tests 256 normalized
-integer-root vectors, 576 admissible alternatives and two symbolic identities.
-The tests support the implementation; the universal argument is the proof above.
+\begin{theorem}[Interior threshold]\label{thm:criterion}
+An interior DNA fit is identifiable up to hidden-state permutations
+among all interior fits if and only if the root is compositionally
+asymmetric.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:collision}, asymmetry gives simple ratios.
+Corollary~\ref{cor:pair} then proves identifiability. If asymmetry
+fails, Theorem~\ref{thm:exception} gives an inequivalent interior fit
+with exactly the same observation.
+\end{proof}
 
-\begin{center}\small
-\begin{tabular}{ll}
-\toprule
-Paper statement & Lean declaration in \texttt{StrandFibres}\\
-\midrule
-Theorem~\ref{thm:identity} & \texttt{observation\_invariant}\\
-Theorem~\ref{thm:interior} & \texttt{perturb\_interior}\\
-Theorem~\ref{thm:distinct} & \texttt{perturb\_not\_relabelled}\\
-Theorem~\ref{thm:exception} & \texttt{exceptional\_family}\\
-Theorem~\ref{thm:limit} & \texttt{perturb\_tendsto}\\
-Theorem~\ref{thm:channels} & \texttt{extended\_observation\_invariant}\\
-Asymmetry/collision conversion & \texttt{collision\_iff\_not\_asymmetric}\\
-\bottomrule
-\end{tabular}
-\end{center}
+\section{Rooted trees and observable scores}
 
-The source drafts contain complete proof scripts written in tactic form, with no
-proof placeholders or custom axioms in the library or supplied Solution.
-The independent Challenge imports only the canonical definitions and has deliberate
-target placeholders. Source inspection and exact computational checks have been
-performed. The proof library and Solution passed the pinned Lean build and axiom audit.
-The package is prepared for subsequent replay and submission; no external
-submission, external mathematical review or exhaustive priority claim is made.
+Represent a tree on nonempty leaf set $X$ by its hierarchy of clades.
+A clade is the leaf set below a node. Write $C_{xy}$ for the smallest
+clade containing $x,y$. Every clade is one such set, with $C_{xx}=\{x\}$.
+The clades are laminar. Every leaf has another leaf across the root,
+so $C_{xy}=X$ for some $y\ne x$. These conventions model a branching
+root and suppress unary nodes. The distinct clades with their inclusion
+order determine the rooted topology. In particular an edge links a
+clade to a maximal proper subclade.
+
+Let $P_{CD}$ be the product of the transitions from $C$ to $D$ for
+$D\subseteq C$, with $P_{CC}=I$. Write $W_D=P_{XD}$, $p$ for the
+root distribution and $p^D=pW_D$. We assume
+\begin{itemize}
+\item $p$ is positive and simple with respect to $c$.
+\item The paths are regular and $c$-symmetric, with $W_D=W_C P_{CD}$.
+\item Whenever $D$ is a branching clade properly below $C$, the path
+$P_{CD}$ is mixing, meaning that some output column has nonzero entries
+in two distinct rows.
+\end{itemize}
+These hypotheses define admissibility. Every $p^D$ is positive, since an
+invertible nonnegative matrix has no zero column. For regular channels
+mixing is equivalent to being a nonpermutation. Indeed, in the absence
+of a shared column, the nonempty row supports are disjoint and each is
+a singleton. Terminal paths need not be mixing.
+
+\begin{lemma}[Path products]\label{lem:products}
+The identity is regular and $c$-symmetric. Products of regular
+$c$-symmetric matrices have both properties. A mixing regular channel
+followed by a regular channel gives a mixing channel.
+\end{lemma}
+\begin{proof}
+Nonnegativity and row sums pass to products. A dependence of product
+rows would give a dependence for the right factor and then the left.
+Simultaneous permutation of the summation index and both endpoints
+proves symmetry. A column shared by two rows of the first factor has a
+positive continuation in the second. Nonnegativity precludes cancellation.
+\end{proof}
+
+For a pair of distinct leaves put $C=C_{xy}$, $A=P_{C\{x\}}$,
+$B=P_{C\{y\}}$. The measured pair law and its law given root state $i$
+are respectively
+\[
+ J_{xy}=J(p^C,A,B),\qquad
+ K_{xy}(i)=J((W_C)_i,A,B).
+\]
+For $C\ne X$ and $C_{xz}=X$, the outgroup $z$ is across the root
+from both $x$ and $y$ by laminarity. The required triple marginals are
+\begin{equation}\label{eq:outgroup}
+ T_{xyz}(j,k,l)=\sum_i p_i K_{xy}(i)_{jk}(W_{\{z\}})_{il}.
+\end{equation}
+The Markov process on a tree gives these formulas by conditioning at
+the common ancestor and at the root, summing out the other states.
+The identification argument compares any processes satisfying the
+marginal identities for common measured arrays. It needs no constraint
+on triples lying strictly inside one root child.
+
+For a positive probability vector put
+$\Int(p)=\sum_i p_i^2/p_{c(i)}$. This is one plus the Pearson
+chi-squared divergence from the complemented distribution.
+
+\begin{lemma}[Strict decrease]\label{lem:decrease}
+For a $c$-symmetric row-normalized matrix $A$ and positive $p,q=pA$,
+\[
+ \Int(p)-\Int(q)=\sum_{i,j}p_{c(i)}A_{ij}
+ \left(\frac{p_i}{p_{c(i)}}-\frac{q_j}{q_{c(j)}}\right)^2 .
+\]
+If $A$ is regular and mixing and $p$ is simple, the decrease is strict.
+\end{lemma}
+\begin{proof}
+Expand the square. The first sum gives $\Int(p)$ by the row sums.
+The cross term gives $-2\Int(q)$ because $q=pA$.
+The last sum gives $\Int(q)$ because $q_{c(j)}=\sum_i p_{c(i)}A_{ij}$.
+In the regular case all summands are nonnegative. Equality would make
+the input ratios coincide for any two rows sharing an output.
+\end{proof}
+
+\begin{theorem}[Observable maximum]\label{thm:observable}
+Let $J=J(q,A,B)$ with $q_i>0$ and regular $c$-symmetric $A,B$.
+Set $J^c_{jk}=J_{c(j),c(k)}$. The system and score
+\[
+ J^c v=J\one,\qquad s(J)=\one^{\mathsf T}Jv
+\]
+have a unique solution $v$ and $s(J)=\Int(q)$.
+For admissible trees the maximum score over distinct leaf pairs is
+$\Int(p)$, attained exactly at the pairs with $C_{xy}=X$.
+\end{theorem}
+\begin{proof}
+The complemented table has factorization
+$A^{\mathsf T}\diag(q\circ c)B$. Cancel $A^{\mathsf T}$ from the system
+and use $B\one=\one$. This gives $(Bv)_i=q_i/q_{c(i)}$, with unique
+$v$. Summing the entries of $Jv$ gives the score by the row sums of
+$A$. Apply the identity at $p^{C_{xy}}$. If $C_{xy}=X$ we obtain
+$\Int(p)$. Otherwise the path from the root to $C_{xy}$ is mixing,
+so Lemma~\ref{lem:decrease} gives a strictly smaller value. Pairs spanning
+the root exist by the hierarchy hypothesis.
+\end{proof}
+
+\begin{theorem}[Root resolution by pairs]\label{thm:root}
+If admissible trees have identical pair laws, they have the same
+root-spanning pairs. With primes denoting the second tree, there is a
+single permutation $\rho$ such that for every leaf $x$,
+\[
+ p_i=p'_{\rho i},\qquad p_{c(i)}=p'_{c(\rho i)},\qquad
+ (W_{\{x\}})_{ij}=(W'_{\{x\}})_{\rho i,j}.
+\]
+\end{theorem}
+\begin{proof}
+Choose a pair separated at the first root. Corollary~\ref{cor:pair}
+identifies its root marginal with the corresponding ancestral marginal
+of the second tree up to an order preserving both weights and complemented
+weights. Their intensities agree. By Lemma~\ref{lem:decrease} the first
+root intensity is at most the second, with strict inequality if the pair
+is below the second root. Reversing roles forces equality and equal
+root-spanning pairs. Each leaf occurs in such a pair. The row orders
+found from all those pairs coincide because the second root ratios are
+distinct.
+\end{proof}
+
+\section{Outgroup triples identify the lower tree}
+
+\begin{theorem}[Branch channels]\label{thm:branches}
+For admissible trees realizing the same pair and triple data, one can
+choose the root order $\rho$ satisfying the preceding root conclusion
+so that for each $x\ne y$ there is a permutation $\tau$ with
+\[
+ (W_{C_{xy}})_{ij}=(W'_{C'_{xy}})_{\rho i,\tau j}.
+\]
+\end{theorem}
+\begin{proof}
+Use Theorem~\ref{thm:root}. For a pair spanning the root take
+$\tau=\rho$. Otherwise choose $z$ across the root from $x$.
+In \eqref{eq:outgroup} the root probabilities and the channel to $z$
+agree after reordering. Row independence of this channel and positivity
+of $p$ imply equality of $K_{xy}(i)$ with $K'_{xy}(\rho i)$ for each $i$.
+Thus we have the base view with weights $p^{C_{xy}}$ and the additional
+views given by the rows of $W_{C_{xy}}$. They separate by
+Lemma~\ref{lem:columns}. Theorem~\ref{thm:views} recovers their columns
+up to one permutation, as required.
+\end{proof}
+
+\begin{lemma}[Membership test]\label{lem:clade}
+$z\in C_{xy}$ if and only if $C_{xy}=C_{xz}$ or $C_{xy}=C_{yz}$.
+\end{lemma}
+\begin{proof}
+If $z\in C_{xy}$, the two clades involving $z$ lie inside $C_{xy}$
+and intersect. The larger contains both $x,y$, hence equals $C_{xy}$.
+The converse follows by membership.
+\end{proof}
+
+\begin{theorem}[Topology]\label{thm:topology}
+Under the branch-channel hypotheses $C_{xy}=C'_{xy}$ for every pair.
+\end{theorem}
+\begin{proof}
+For clades $C,D$ of a single tree, suppose $D$ is a branching clade
+properly contained in $C$. If $W_D$ were a column permutation of $W_C$,
+then cancellation in $W_D=W_C P_{CD}$ would make $P_{CD}$ a permutation.
+Mixing rules this out. Thus intersecting branching clades have the same
+channel up to column order precisely when the clades coincide.
+By Theorem~\ref{thm:branches}, the equality $C_{xy}=C_{xz}$ for distinct
+leaves therefore holds in both trees or neither, since these clades
+intersect at $x$. Likewise for pairs intersecting at $y$.
+Lemma~\ref{lem:clade} gives the same membership test in both trees.
+The repeated-leaf cases follow from the singleton convention.
+\end{proof}
+
+\begin{theorem}[Compatible hidden orders]\label{thm:paths}
+For common data there are permutations $\rho_C$ at the common clades,
+identity at leaves and commuting with $c$, satisfying
+\[
+ p_i=p'_{\rho_X i},\qquad
+ (P_{CD})_{ij}=(P'_{CD})_{\rho_C i,\rho_D j}
+ \quad\text{whenever } D\subseteq C .
+\]
+Every system of permutations realizing this correspondence commutes
+with $c$.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:topology} identifies the clades. Use
+Theorem~\ref{thm:branches} for a representative pair at each branching
+clade. Choose the common root order at $X$ and the identity at each
+leaf. This aligns every $W_C$. Comparing the two compositions
+$W_D=W_C P_{CD}$ after alignment and cancelling $W_C$ gives the path
+identity. For commutation, choose $x\in C$. The two aligned paths from
+$C$ to $x$ are $c$-symmetric. Comparing their entries at $(c(i),c(j))$
+shows that rows $\rho_C c(i)$ and $c\rho_C(i)$ of the second channel
+are equal. Its row independence forces equality of these indices.
+\end{proof}
+
+\section{Anchored row orders}
+
+To identify the literal states, fix permitted probes $(C,D)$ and,
+for each, a class $\mathcal M_{CD}$ of matrices with a preferred row
+order. The choices must be common to the candidate models.
+For comparable clades let $L_{CD}$ be the conditional channel from $C$
+to $D$. In the downward direction $L_{CD}=P_{CD}$. For $C$ properly
+inside $D$, Bayes' rule gives
+\[
+ L_{CD}(i,j)=p^D_j(P_{DC})_{ji}/p^C_i.
+\]
+A leaf is anchored. A clade $C$ is anchored if a finite chain leads
+to a leaf by probes $(C,D)$ between comparable clades with
+$L_{CD}\in\mathcal M_{CD}$ at each step. Assume all clades are
+anchored. Require compatibility on every permitted probe between nodes.
+If permuting rows of $L_{CD}$ gives a matrix in $\mathcal M_{CD}$,
+then that permutation is the identity. This allows some probes to have
+no admissible ordering in their class. Adjacent paths with a common
+row-reconstructible class and compatible transitions give the
+row-order mechanism of \cite[Theorem 3.1]{kaehler}. A probe need
+not be an edge and the classes can depend on the probe.
+
+\begin{lemma}[Anchored identification]\label{lem:order}
+A matrix with a strictly largest diagonal element in each column
+admits only the identity row permutation preserving this property.
+More generally, under anchoring and compatibility any common clade and
+path correspondence fixing leaf states gives equal root distributions
+and equal path channels with literal labels.
+\end{lemma}
+\begin{proof}
+A strict column maximum fixes its row. For the general assertion the
+correspondence transports marginals by the node permutations, since
+they are obtained by applying the root channels. The path identity and
+Bayes' formula therefore transport every probe channel by the
+permutations at its two ends. At leaves the order is fixed. If $D$ is
+fixed and the first model uses the probe $(C,D)$ for anchoring, the
+second channel with its rows permuted by $\rho_C$ lies in
+$\mathcal M_{CD}$. Compatibility in the second model forces $\rho_C$
+to be the identity. Induction along anchoring chains proves the result.
+\end{proof}
+
+\begin{theorem}[Rooted identification]\label{thm:rooted}
+Two admissible models satisfying the common probe conditions and
+realizing the same pair and outgroup triple data have identical rooted
+topologies, root distributions and all comparable path matrices.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:paths} supplies a common correspondence.
+Lemma~\ref{lem:order} fixes the labels.
+\end{proof}
+
+\begin{example}[An exceptional internal marginal]\label{ex:strict}
+On $((a,b),d)$ let the root distribution and every edge matrix be
+\[
+ p=(4,8,2,3)/17,\qquad
+ P=\frac1{10}
+ \begin{pmatrix}
+ 7&1&1&1\\
+ 1&6&1&2\\
+ 2&1&6&1\\
+ 1&1&1&7
+ \end{pmatrix}.
+\]
+Take the probes from the root to $d$ and from $\{a,b\}$ to $a$,
+with the strict diagonal column maximum class. This model is admissible
+and determined by its data among admissible models satisfying the probe
+conditions, although its nonroot internal marginal fails compositional
+asymmetry.
+\end{example}
+\begin{proof}
+The root ratios are distinct by Lemma~\ref{lem:collision}.
+The columns of $P$ have strict maxima on the diagonal. All entries are
+positive, rows sum to one and reversal of both indices preserves the
+matrix. For invertibility, any $vP=0$ has $\sum v_i=0$. Subtract
+this equation from each coordinate equation for $10vP$. The middle
+columns give $5v_1=5v_2=0$ and the outer columns give $6v_0=6v_3=0$.
+Paths are $I,P,P^2$ and have the stated properties by
+Lemma~\ref{lem:products}. The marginal at the cherry is
+$(43,57,27,43)/170$, with equal first and last entries. Both permitted
+probes have matrix $P$ and lead directly to leaves. Compatibility follows
+from Lemma~\ref{lem:order}, so Theorem~\ref{thm:rooted} applies.
+\end{proof}
+
+The observable score is $1249/969$ for the cherry pair and
+$481/204$ for either pair spanning the root. The exact comparison uses
+population marginals. Near a rank deficiency the linear systems can be
+ill-conditioned. This argument makes no assertion about a finite-sample
+threshold.
+
+\paragraph{Formal scope.}
+The Lean development treats the two-child distribution, perturbation,
+view identification, rooted hierarchy, path and data equations, row
+ordering and the displayed tree example. It takes the pair and triple
+marginal identities as the mathematical interface to a Markov tree.
+Deriving them by marginalization on a graph, interpreting the hierarchy
+as a drawn tree and computing example scores in Python are separate from
+the formal statements. The result permits repeated complement ratios
+below the root. It does not settle identification with singular
+transitions, a specified continuous-time embedding or an observed
+degree-one root.
 
 \begin{thebibliography}{9}
+\bibitem{chang}
+J.~T. Chang.
+Full reconstruction of Markov models on evolutionary trees:
+identifiability and consistency.
+\emph{Mathematical Biosciences} 137 (1996), 51--73.
+\href{https://doi.org/10.1016/S0025-5564(96)00075-2}{doi:10.1016/S0025-5564(96)00075-2}.
+
 \bibitem{kaehler}
 B.~D. Kaehler.
 Full reconstruction of non-stationary strand-symmetric models on rooted phylogenies.
 \emph{Journal of Theoretical Biology} 420 (2017), 144--151.
 \href{https://doi.org/10.1016/j.jtbi.2017.03.007}{doi:10.1016/j.jtbi.2017.03.007}.
-Author preprint \href{https://arxiv.org/abs/1610.05057}{arXiv:1610.05057v2};
-Definition 3.2, Lemma 3.1 and Section 5.
+Author preprint \href{https://arxiv.org/abs/1610.05057}{arXiv:1610.05057}, Sections 3 and 5.
 \end{thebibliography}
 
 \end{document}

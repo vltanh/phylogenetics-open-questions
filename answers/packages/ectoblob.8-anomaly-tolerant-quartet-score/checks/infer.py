@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Exact centered-square quartet inference for small inputs; standard library only.
+"""Exact centered-square inference on small inputs.
 
-This is an exponential reference solver, not an implementation of a scalable
-ASTRAL/TREE-QMC modification. --weights-only exports the transformed table.
-Input rows specify their own quartet order: entries are ab|cd, ac|bd, ad|bc.
+The solver enumerates binary trees. Use --weights-only to export the transformed
+table. Entries in each row are ab|cd, ac|bd, ad|bc for its quartet order.
 """
 import argparse
 from collections import deque
@@ -11,11 +10,12 @@ from fractions import Fraction as F
 from itertools import combinations
 import json
 from pathlib import Path
+from math import comb
 
 from independent_graft import trees, distances, pairings, topology
 
 
-def transformed_table(data, mode):
+def transformed_table(data, mode, reference=None):
     labels = data["taxa"]
     if len(set(labels)) != len(labels) or len(labels) < 4:
         raise ValueError("At least four distinct taxon labels are required")
@@ -55,9 +55,16 @@ def transformed_table(data, mode):
                      if partition == frozenset((frozenset(u), frozenset(v))))
             out[j] = weights[i]
         table[q] = out
-    expected = set(combinations(range(len(labels)), 4))
-    if set(table) != expected:
-        raise ValueError("The theorem requires a complete quartet table")
+    if reference is None:
+        if len(table) != comb(len(labels), 4):
+            raise ValueError("Provide every quartet for the full objective")
+    else:
+        if not 0 <= reference < len(labels):
+            raise ValueError("Reference leaf index is out of range")
+        others = [i for i in range(len(labels)) if i != reference]
+        if any(tuple(sorted((*triple, reference))) not in table
+               for triple in combinations(others, 3)):
+            raise ValueError("Provide every quartet containing the reference leaf")
     return labels, table
 
 
@@ -106,7 +113,7 @@ def newick(edges, labels):
 def exact_infer(labels, table, max_taxa=8):
     n = len(labels)
     if n > max_taxa:
-        raise ValueError(f"Exponential solver limited to {max_taxa} taxa; use --weights-only")
+        raise ValueError(f"Exponential solver limited to {max_taxa} taxa. Use --weights-only")
     best = None
     exemplar = None
     optimum_count = 0
@@ -125,7 +132,7 @@ def exact_infer(labels, table, max_taxa=8):
     return {"score": str(best), "one_optimum": newick(exemplar, labels),
             "optimal_trees": optimum_count, "trees_examined": examined,
             "splits_shared_by_all_optima": [[labels[i] for i in side] for side in sorted(shared)],
-            "scope": "Exact exponential optimum; refinement guarantee requires the stated population bridge conditions; no blob contraction is performed"}
+            "scope": "Exact optimum over binary trees. Bridge retention needs the population assumptions. This program ends at the starting tree."}
 
 
 def main():

@@ -1,15 +1,10 @@
-# Status
+# Scope
 
-**Partial** for catalogue question `zhang2011.3`.
+The [manuscript](docs/paper.pdf) uses Zhang’s induced-subtree convention.
+For the hth most widely sampled gene let d be the number of missing species.
+After paying all terminal charges, the residual budget r gives an algorithm
+in time `2^(2d + 6 floor(r/h)) poly(L)` for input length L. This covers
+arbitrary multiplicities. The quadratic kernel uses complete single-copy
+inputs. The W[2] obstruction concerns unrestricted missing taxa.
 
-**Claimed mathematical result:** Complete, singly labelled, rooted binary MDC parameterized by total extra-lineage score has a kernel with at most `3k` taxa and `k` genes, explicit exact optimum preservation and lifting, and a single-exponential parameter algorithm. The strict-consensus structural theorem is published background. No priority certification is asserted.
-
-**Established in source review:** the literal lineage score arguments; consensus deficit bound; `m>k` scan; multifurcation incidence identity; linear factor-taxa bound; disjoint regrafting identity; product minima; Bellman certificate soundness. Exact implementation checks passed on the recorded finite families.
-
-**Not executed:** Lean compilation, elaboration, kernel or axiom extraction; Comparator; NanoDa; external Palomar submission.
-
-**Published negative boundary:** For Zhang's incomplete-input convention, `DC(G,S) = DC(G,S restricted to L(G))`, a rooted triplet has cost zero or one according as it is displayed or not. The identity reduction from MINRTI transfers the W[2]-hardness of Byrka–Guillemot–Jansson (2010), Corollary 4. Thus a general FPT algorithm for arbitrary incomplete inputs would imply FPT = W[2]. This is credited published background, not a new theorem or a Lean formalization of parameterized complexity. The statement does not concern unreduced full-species-edge scoring.
-
-**Not settled by this package:** multi-copy labels; useful restricted incomplete-coverage classes; a smaller universal complete-input kernel; lower bounds against other kernelization rules; fully formalized consensus construction and nested assembly; program refinement and bit-complexity proofs.
-
-**Next direction:** identify restricted taxon-coverage conditions that avoid the published incomplete-input hardness. The present `m>k` scan cannot be reused directly: a zero-cost incomplete gene identifies only a restriction of the species tree.
+Lean proves the complete single-copy budget and graft inequalities, factor optimization, Bellman certificates and exponential sum bound. For arbitrary copy numbers it proves a simultaneous representative bound, the terminal offset, the mixed-subclade bound for all projections using one anchor, and the costs of induced leaves and joins. The Pareto and hardness results are published inputs. Assembly of the consensus, enumeration, runtime and Python correctness lie outside the formal proof.

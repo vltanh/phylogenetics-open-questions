@@ -12,7 +12,7 @@ abbrev Matrix (R C A : Type) := R → C → Option A
 
 variable {R C A P : Type}
 
-/-- A row is assigned to one haplotype; every observed allele must agree. -/
+/-- A row is assigned to one haplotype. Every observed allele must agree. -/
 def Fits (M : Matrix R C A) (side : R → P) (hap : P → C → A) : Prop :=
   ∀ r c a, M r c = some a → hap (side r) c = a
 
@@ -50,5 +50,26 @@ def CorrectionBudget [DecidableEq A] (cells : List (R × C)) (weight : R → C �
     (M : Matrix R C A) (P : Type) (budget : Nat) : Prop :=
   ∃ N : Matrix R C A, ∃ side : R → P, ∃ hap : P → C → A,
     SameSupport M N ∧ Fits N side hap ∧ cost cells weight M N ≤ budget
+
+def ConsistentPartition (M : Matrix R C A) (side : R → P) : Prop :=
+  ∀ r s c a b, M r c = some a → M s c = some b → side r = side s → a = b
+
+abbrev Vertex (R C : Type) := Sum R (R × C)
+
+/-- Row anchors join their observed entries, and
+opposite alleles in a column join each other. Missing-cell vertices are isolated. -/
+def GraphAdj (M : Matrix R C Bool) : Vertex R C → Vertex R C → Prop
+  | .inl _, .inl _ => False
+  | .inl r, .inr (s,c) => r = s ∧ (M s c).isSome = true
+  | .inr (r,c), .inl s => r = s ∧ (M r c).isSome = true
+  | .inr (r,c), .inr (s,d) =>
+      c = d ∧ ∃ a b, M r c = some a ∧ M s c = some b ∧ a ≠ b
+
+def TwoColorable (M : Matrix R C Bool) : Prop :=
+  ∃ color : Vertex R C → Bool, ∀ u v, GraphAdj M u v → color u ≠ color v
+
+def Survives (mask : R → C → Bool) : Vertex R C → Prop
+  | .inl _ => True
+  | .inr (r,c) => mask r c = false
 
 end EntryRepair

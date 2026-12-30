@@ -1,7 +1,10 @@
-import ExpectedSubtrees.Input
-import ExpectedSubtrees.Restriction
+module
 
-set_option linter.unusedSectionVars false
+public import ExpectedSubtrees.Input
+public import ExpectedSubtrees.Restriction
+
+@[expose] public section
+
 namespace ExpectedSubtrees
 variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 noncomputable section
@@ -27,6 +30,7 @@ theorem query_confidence {n : Nat} (E : Fin n → Fin n → Prop) (a c : K)
   · exact ⟨hca,ha⟩
   · exact ⟨hca,ha⟩
 
+omit [LinearOrder K] [IsStrictOrderedRing K] in
 theorem query_three_probabilities {n : Nat} (E : Fin n → Fin n → Prop) (a : K)
     (q : TargetTree n) (p : K) (hq : Query E a q p) : p = a ∨ p = beta a ∨ p = 1 := by
   cases hq <;> simp
@@ -35,6 +39,7 @@ theorem unique_sepTree {m : Nat} (i j : Fin m) (hij : i ≠ j)
     (p q r : Fin 3) (hpq : p ≠ q) : (sepTree i j p q r).Unique := by
   simp [sepTree,BTree.Unique,BTree.Mem,lab,hij,hpq]
 
+omit [LinearOrder K] [IsStrictOrderedRing K] in
 theorem query_unique {n : Nat} (E : Fin n → Fin n → Prop) (hloop : ∀ v, ¬ E v v)
     (a : K) (q : TargetTree n) (p : K) (hq : Query E a q p) : q.Unique := by
   cases hq with
@@ -54,15 +59,15 @@ theorem query_unique {n : Nat} (E : Fin n → Fin n → Prop) (hloop : ∀ v, ¬
     subst v
     exact hloop u huv
 
+omit [LinearOrder K] [IsStrictOrderedRing K] in
 theorem query_small {n : Nat} (E : Fin n → Fin n → Prop) (a : K)
     (q : TargetTree n) (p : K) (hq : Query E a q p) : q.leafCount = 3 ∨ q.leafCount = 6 := by
   cases hq <;> simp [sepTree,anchorTree,BTree.leafCount]
 
-def allTrueTree (n : Nat) : TargetTree n := canonical (fun _ => true)
-
 theorem allTrue_valid (n : Nat) : ValidTree (allTrueTree n) :=
   ⟨canonical_unique _,canonical_full _⟩
 
+omit [LinearOrder K] [IsStrictOrderedRing K] in
 theorem queries_jointly_compatible {n : Nat} (E : Fin n → Fin n → Prop)
     (hloop : ∀ v, ¬ E v v) (a : K) (q : TargetTree n) (p : K) (hq : Query E a q p) :
     (allTrueTree n).Displays q := by
@@ -85,6 +90,7 @@ theorem queries_jointly_compatible {n : Nat} (E : Fin n → Fin n → Prop)
     subst v
     exact hloop u huv
 
+omit [LinearOrder K] [IsStrictOrderedRing K] in
 theorem witnessLaw_length {n : Nat} (a : K) (color : Fin n → Fin 3) :
     (witnessLaw a color).length = 4 := rfl
 
@@ -103,6 +109,7 @@ theorem four_tree_lift {n : Nat} (E : Fin n → Fin n → Prop)
   · rintro ⟨color,hc⟩
     exact ⟨witnessLaw a color,hc⟩
 
+omit [LinearOrder K] [IsStrictOrderedRing K] in
 /-- For complete candidate trees and the valid generated queries, display is
 literal leaf deletion plus suppression, up to swapping children. -/
 theorem query_literal_restriction {n : Nat} (E : Fin n → Fin n → Prop)
@@ -123,6 +130,7 @@ theorem index_cases {n : Nat} (i : Fin (3*n+1)) :
     dsimp [v,c,variableIndex]
     omega
 
+omit [LinearOrder K] [IsStrictOrderedRing K] in
 /-- Every output taxon occurs in an input subtree, including the anchor. -/
 theorem every_taxon_active {n : Nat} (E : Fin n → Fin n → Prop) (a : K)
     (x : Label (3*n+1)) : ∃ q p, Query E a q p ∧ q.Mem x := by
@@ -137,12 +145,14 @@ theorem every_taxon_active {n : Nat} (E : Fin n → Fin n → Prop) (a : K)
       exact ⟨trueTree (variableIndex v c),beta a,Query.single v c,
         (mem_trueTree _ _).mpr ⟨p,rfl⟩⟩
 
+omit [LinearOrder K] [IsStrictOrderedRing K] in
 theorem query_values_eq {n : Nat} (E : Fin n → Fin n → Prop) (a : K)
     (q s : TargetTree n) (p r : K) (hp : Query E a q p) (hr : Query E a s r)
     (he : q = s) : p = r := by
   cases hp <;> cases hr <;>
     simp_all [sepTree,anchorTree,trueTree,pairTree,lab,gateIndex,variableIndex] <;> omega
 
+omit [LinearOrder K] [IsStrictOrderedRing K] in
 theorem input_probability_functional {n : Nat} (E : Fin n → Fin n → Prop) (a : K)
     (q : TargetTree n) (p r : K)
     (hp : (q,p) ∈ inputList E a) (hr : (q,r) ∈ inputList E a) : p = r :=

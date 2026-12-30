@@ -1,5 +1,8 @@
-import SharedClusters.Partitions
+module
 
+public import SharedClusters.Partitions
+
+@[expose] public section
 namespace SharedClusters
 
 open Finset
@@ -18,13 +21,9 @@ theorem nonempty_sdiff_of_not_subset {α : Type*} [DecidableEq α]
 
 theorem card_split_inter {α : Type*} [DecidableEq α] (A B : Finset α) :
     (A \ B).card + (A ∩ B).card = A.card := by
-  have hh := card_sdiff_add_card_eq_card (show A ∩ B ⊆ A from inter_subset_left)
-  have heq : A \ (A ∩ B) = A \ B := by
-    ext x
-    simp only [mem_sdiff, mem_inter]
-    tauto
-  simpa [heq] using hh
+  exact card_sdiff_add_card_inter A B
 
+omit [Fintype X] in
 theorem minimal_not_subset (hA : Minimal H P A) (hB : Minimal H P B) (hne : A ≠ B) :
     ¬ A ⊆ B := by
   intro hAB
@@ -61,8 +60,6 @@ theorem minimal_difference_small (hP : BlockPartition H P)
   have hcDiff : C ∈ A \ B := by simpa [heq] using hcA
   exact (mem_sdiff.mp hcDiff).2 hcB
 
-/-- Two distinct intersecting inclusion-minimal choices are both pairs.
-This is derived from the hard-clade compatibility family, not assumed. -/
 theorem minimal_overlap_pairs (hP : BlockPartition H P)
     (hA : Minimal H P A) (hB : Minimal H P B) (hne : A ≠ B)
     (hmeet : (A ∩ B).Nonempty) :
@@ -78,6 +75,7 @@ theorem minimal_overlap_pairs (hP : BlockPartition H P)
   have hbc := hB.1.2.1
   omega
 
+omit [Fintype X] in
 theorem residual_subset (hB : B ⊆ P) : residualChoice A B ⊆ mergeBlocks P A := by
   intro C hC
   rcases mem_insert.mp hC with rfl | hC
@@ -100,7 +98,6 @@ theorem residual_card (hP : BlockPartition H P) (hA : A ⊆ P)
     fun h => blockUnion_not_mem hP hA hc (hB (mem_sdiff.mp h).1)
   exact card_insert_of_notMem hn
 
-/-- The two-stage contraction is literally the one-stage union contraction. -/
 theorem merge_residual (hP : BlockPartition H P) (hA : A ⊆ P)
     (hc : 2 ≤ A.card) (hB : B ⊆ P) :
     mergeBlocks (mergeBlocks P A) (residualChoice A B) = mergeBlocks P (A ∪ B) := by
@@ -116,7 +113,8 @@ theorem merge_residual (hP : BlockPartition H P) (hA : A ⊆ P)
   · simp only [heq, false_or]
     tauto
 
-theorem disjoint_choice_after (hA : Legal H P A) (hB : Minimal H P B)
+omit [Fintype X] in
+theorem disjoint_choice_after (_hA : Legal H P A) (hB : Minimal H P B)
     (hAB : Disjoint A B) : Minimal H (mergeBlocks P A) B := by
   have hbP : B ⊆ mergeBlocks P A := by
     intro C hC
@@ -127,7 +125,7 @@ theorem disjoint_choice_after (hA : Legal H P A) (hB : Minimal H P B)
   exact hB.2 C ⟨hCB.trans hB.1.1, hC.2⟩ hCB
 
 theorem merge_disjoint_commute (hP : BlockPartition H P)
-    (hA : Legal H P A) (hB : Legal H P B) (hAB : Disjoint A B) :
+    (hA : Legal H P A) (hB : Legal H P B) (_hAB : Disjoint A B) :
     mergeBlocks (mergeBlocks P A) B = mergeBlocks (mergeBlocks P B) A := by
   have haP := blockUnion_not_mem hP hA.1 hA.2.1
   have hbP := blockUnion_not_mem hP hB.1 hB.2.1
@@ -136,7 +134,7 @@ theorem merge_disjoint_commute (hP : BlockPartition H P)
   ext C
   simp only [mergeBlocks, mem_insert, mem_sdiff]
   by_cases hca : C = blockUnion A <;> by_cases hcb : C = blockUnion B
-  · simp [hca, hcb, haB]
+  · simp [hca, haB]
   · subst C
     simp [haP, haB]
   · subst C
@@ -158,7 +156,6 @@ theorem overlap_choice_after (hP : BlockPartition H P)
   rw [← blockUnion_inter hP hA.1.1 hB.1.1]
   exact blockUnion_nonempty hP (inter_subset_left.trans hA.1.1) hmeet
 
-/-- The strong diamond for literal current-block contractions. -/
 theorem minimal_step_diamond (hP : BlockPartition H P) {Q R : Finset (Finset X)}
     (hQ : MinimalStep H P Q) (hR : MinimalStep H P R) :
     Q = R ∨ ∃ S, MinimalStep H Q S ∧ MinimalStep H R S := by

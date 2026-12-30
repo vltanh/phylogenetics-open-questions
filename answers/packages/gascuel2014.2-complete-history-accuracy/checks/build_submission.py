@@ -39,8 +39,8 @@ def main():
             z.writestr(info, data, compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
     data = buffer.getvalue()
     digest = hashlib.sha256(data).hexdigest()
-    manifest = dict(format_version=1, question="gascuel2014.2", result_status="Claimed (scoped); catalogue Partial",
-                    formal_status="Source-reviewed uncompiled draft; central theorem coverage complete", zip_sha256=digest,
+    manifest = dict(format_version=1, question="gascuel2014.2", result_status="Draft",
+                    formal_status="Lean verified for the registered targets", zip_sha256=digest,
                     files=[dict(path=n, bytes=len(d), sha256=hashlib.sha256(d).hexdigest()) for n, d in files])
     manifest_bytes = (json.dumps(manifest, indent=2) + "\n").encode()
     checksum = (digest + "  submission.zip\n").encode()

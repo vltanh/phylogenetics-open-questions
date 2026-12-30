@@ -1,0 +1,205 @@
+version: v0.4
+project:
+  name: Identifying ancestral placement in an oriented block model for unaligned sequence pairs
+  description: A shared-prefix contrast identifies arbitrary deletion and insertion length laws and event probabilities
+    from the word distribution. Common clocks give ancestral placement.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - q-bio.PE
+  - math.ST
+  msc2020:
+  - 92D15
+  - 62M05
+sources:
+- title: Identifying ancestral placement in an oriented block model for unaligned sequence pairs
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.tex
+  relationship: other
+  note: Theorems concern the specified oriented block derivative. Calibrations require a known decay statistic.
+    The estimation result assumes coordinatewise frequency convergence. Implementation cost, executable checks
+    and the probabilistic strong law are outside Lean.
+- title: Problems and Solutions for Estimating Indel Rates and Length Distributions
+  authors:
+  - Reed A. Cartwright
+  id: doi:10.1093/molbev/msn275
+  type: article
+  location: https://doi.org/10.1093/molbev/msn275
+  relationship: background
+  note: Defines the SMUVE architecture and poses the orientation question.
+  author_endorsement: not-contacted
+- title: An Evolutionary Model for Maximum Likelihood Alignment of DNA Sequences
+  authors:
+  - Joseph L. Thorne
+  - Hirohisa Kishino
+  - Joseph Felsenstein
+  id: doi:10.1007/BF02193625
+  type: article
+  location: https://doi.org/10.1007/BF02193625
+  relationship: background
+  note: Illustrates the reversible two-leaf placement obstruction.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: Claimed answer to cartwright2009.3. A known count law charging positive counts, positive stationary
+    frequencies and an informative shared table suffice for the full inverse. It includes equal branches and
+    deterministic or overlapping length laws. A separate inverse using lengths alone covers variable deletion
+    sizes and unequal survivals. Calibration identifies time and rates. Compact identified families admit consistent
+    fits.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+  question_status: Claimed
+  result_status: Claimed
+  compiled: true
+automation:
+  methods:
+  - method: agent
+    framework: Lean 4 and Python
+    tool_setup: Pinned Mathlib, transitive axiom audit, route checks, Comparator and rational enumeration.
+    prompting_notes: Check convolution, prefix contrasts, length inversion, clock calibration, directed events
+      and compact estimation.
+  notes: Challenge imports definition modules. Solution imports the proofs.
+fidelity:
+  divergences: Theorems concern the specified oriented block derivative. Calibrations require a known decay
+    statistic. The estimation result assumes coordinatewise frequency convergence. Implementation cost, executable
+    checks and the probabilistic strong law are outside Lean.
+review:
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: Exact checks compare phased likelihoods with direct enumeration and recover the cycle law and private
+    emissions. The axiom audit follows proof dependencies throughout the library and Solution.
+alignment:
+  namespace: OrientedBlocksChallenge
+  statements:
+  - source: prop:pulley
+    lean: OrientedBlocksChallenge.pulley
+    module: OrientedBlocks.Solution
+    status: formalized
+  - source: lem:sum
+    lean: OrientedBlocksChallenge.repeat_sum
+    module: OrientedBlocks.Solution
+    status: formalized
+  - source: lem:sum
+    lean: OrientedBlocksChallenge.likelihood_prob
+    module: OrientedBlocks.Solution
+    status: formalized
+  - source: lem:sum
+    lean: OrientedBlocksChallenge.length_pgf
+    module: OrientedBlocks.Solution
+    status: formalized
+  - source: lem:kernel
+    lean: OrientedBlocksChallenge.recover_kernel
+    module: OrientedBlocks.Solution
+    status: formalized
+  - source: lem:deconvolution
+    lean: OrientedBlocksChallenge.identify_cycle
+    module: OrientedBlocks.Solution
+    status: formalized
+  - source: lem:mixture
+    lean: OrientedBlocksChallenge.pair_mixture
+    module: OrientedBlocks.Solution
+    status: formalized
+  - source: lem:mixture
+    lean: OrientedBlocksChallenge.minimal_pair_mixture
+    module: OrientedBlocks.Solution
+    status: formalized
+  - source: lem:slice
+    lean: OrientedBlocksChallenge.identify_letters
+    module: OrientedBlocks.Solution
+    status: formalized
+  - source: lem:slice
+    lean: OrientedBlocksChallenge.deviation_slice
+    module: OrientedBlocks.Solution
+    status: formalized
+  - source: lem:slice
+    lean: OrientedBlocksChallenge.informative_transfer
+    module: OrientedBlocks.Solution
+    status: formalized
+  - source: lem:private
+    lean: OrientedBlocksChallenge.private_proportion
+    module: OrientedBlocks.Solution
+    status: formalized
+  - source: lem:private
+    lean: OrientedBlocksChallenge.identify_inserts
+    module: OrientedBlocks.Solution
+    status: formalized
+  - source: thm:full
+    lean: OrientedBlocksChallenge.full_identification
+    module: OrientedBlocks.Solution
+    status: formalized
+  - source: prop:clocks
+    lean: OrientedBlocksChallenge.recover_fraction
+    module: OrientedBlocks.Solution
+    status: formalized
+  - source: prop:clocks
+    lean: OrientedBlocksChallenge.free_clocks
+    module: OrientedBlocks.Solution
+    status: formalized
+  - source: lem:calibrator
+    lean: OrientedBlocksChallenge.eigen_calibration
+    module: OrientedBlocks.Solution
+    status: formalized
+  - source: lem:calibrator
+    lean: OrientedBlocksChallenge.reset_calibration
+    module: OrientedBlocks.Solution
+    status: formalized
+  - source: thm:calibration
+    lean: OrientedBlocksChallenge.calibrated_identification
+    module: OrientedBlocks.Solution
+    status: formalized
+  - source: lem:cancel
+    lean: OrientedBlocksChallenge.cancel_insertion
+    module: OrientedBlocks.Solution
+    status: formalized
+  - source: lem:ratio
+    lean: OrientedBlocksChallenge.equal_survivals
+    module: OrientedBlocks.Solution
+    status: formalized
+  - source: lem:rigid
+    lean: OrientedBlocksChallenge.shift_rigidity
+    module: OrientedBlocks.Solution
+    status: formalized
+  - source: thm:inverse
+    lean: OrientedBlocksChallenge.unequal_identification
+    module: OrientedBlocks.Solution
+    status: formalized
+  - source: thm:inverse
+    lean: OrientedBlocksChallenge.unequal_branch_identifiability
+    module: OrientedBlocks.Solution
+    status: formalized
+  - source: prop:separated
+    lean: OrientedBlocksChallenge.support_separated_identifiability
+    module: OrientedBlocks.Solution
+    status: formalized
+  - source: thm:dp
+    lean: OrientedBlocksChallenge.phased_from_solution
+    module: OrientedBlocks.Solution
+    status: formalized
+  - source: thm:dp
+    lean: OrientedBlocksChallenge.phased_unique
+    module: OrientedBlocks.Solution
+    status: formalized
+  - source: thm:dp
+    lean: OrientedBlocksChallenge.phased_forward
+    module: OrientedBlocks.Solution
+    status: formalized
+  - source: cor:counts
+    lean: OrientedBlocksChallenge.directed_phases
+    module: OrientedBlocks.Solution
+    status: formalized
+  - source: thm:estimation
+    lean: OrientedBlocksChallenge.compact_estimation
+    module: OrientedBlocks.Solution
+    status: formalized
+acknowledgements: Lean 4 and Mathlib

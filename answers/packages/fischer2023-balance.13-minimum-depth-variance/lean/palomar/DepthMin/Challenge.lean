@@ -1,104 +1,226 @@
 module
 public import Mathlib
 
-public noncomputable section
+@[expose] public section
 namespace DepthMin
-open scoped BigOperators
-structure Shape where
-  code : List ℕ
-  depths : List ℕ
-  binary : Bool
+
+inductive BinaryTree
+  | leaf
+  | join (left right : BinaryTree)
   deriving DecidableEq
 
-def leaf : Shape := ⟨[1,0],[0],true⟩
-def graft (cs : List Shape) : Shape :=
-  let words := (cs.map Shape.code).mergeSort (· ≤ ·)
-  let ds := ((cs.flatMap Shape.depths).map Nat.succ).mergeSort (· ≤ ·)
-  ⟨1::(words.flatten++[0]),ds,decide (cs.length=2) && cs.all Shape.binary⟩
-def shapesAt : ℕ → ℕ → Finset Shape
-  | 0,n => if n=1 then {leaf} else ∅
-  | h+1,n => by
-    classical
-    if n=1 then exact {leaf}
-    else
-      let sub := (Finset.Ico 1 n).biUnion (shapesAt h)
-      exact (Finset.Icc 2 n).biUnion fun k =>
-        ((Fintype.piFinset (fun _ : Fin k => sub)).image
-          (fun c => graft (List.ofFn c))).filter (fun t => t.depths.length=n)
-def domain (bin : Bool) (n : ℕ) := (shapesAt n n).filter (fun t => !bin || t.binary)
-def num (p : List ℕ) : ℕ := p.length*(p.map (fun x => x*x)).sum-p.sum^2
-def variance (p : List ℕ) : ℚ := (num p : ℚ)/(p.length : ℚ)^2
-def minimizers (bin : Bool) (n : ℕ) : Finset Shape := by
-  classical
-  exact (domain bin n).filter (fun t => ∀ u ∈ domain bin n, num t.depths ≤ num u.depths)
-structure Typ where
-  H : ℕ
-  deficits : Finset ℕ
+def BinaryTree.perfect : ℕ → BinaryTree
+  | 0 => .leaf
+  | h+1 => .join (.perfect h) (.perfect h)
+
+def BinaryTree.depths : BinaryTree → List ℕ
+  | .leaf => [0]
+  | .join a b => (a.depths ++ b.depths).map Nat.succ
+
+def BinaryTree.height : BinaryTree → ℕ
+  | .leaf => 0
+  | .join a b => max a.height b.height + 1
+
+def BinaryTree.leaves (t : BinaryTree) : ℕ := t.depths.length
+
+theorem leaves_positive (t : BinaryTree) : 0 < t.leaves := by
+  sorry
+
+/-- The exact binary Kraft mass, measured in slots at level h. -/
+theorem kraft_mass (t : BinaryTree) (h : ℕ) (bound : t.height ≤ h) :
+    (t.depths.map (fun d => (2 : ℕ)^(h-d))).sum = 2^h := by
+  sorry
+
+/-- A full binary tree with a common leaf depth is the corresponding perfect tree. -/
+theorem common_depth_iff_perfect (t : BinaryTree) (h : ℕ) :
+    (∀ d ∈ t.depths, d = h) ↔ t = .perfect h := by
+  sorry
+
+theorem perfect_leaves (h : ℕ) : (BinaryTree.perfect h).leaves = 2^h := by
+  sorry
+
+/-- The ordered-pair sum is twice the integer variance numerator. -/
+theorem variance_pairwise {α : Type} (s : Finset α) (x w : α → ℤ) :
+    (∑ i ∈ s, ∑ j ∈ s, w i * w j * (x i - x j)^2) =
+      2 * ((∑ i ∈ s, w i) * (∑ i ∈ s, w i * x i^2) - (∑ i ∈ s, w i * x i)^2) := by
+  sorry
+
+/-- Zero pairwise depth dispersion is exactly a common depth. The normalized
+leaf-depth variance is this pairwise sum divided by twice the square of the leaf count. -/
+def depthDispersion (depths : List ℕ) : ℤ :=
+  ∑ a ∈ depths.toFinset, ∑ b ∈ depths.toFinset,
+    (depths.count a : ℤ) * depths.count b * ((a : ℤ) - b)^2
+
+theorem zero_dispersion_iff (depths : List ℕ) :
+    depthDispersion depths = 0 ↔ ∀ a ∈ depths, ∀ b ∈ depths, a = b := by
+  sorry
+
+/-- The perfect tree is the unique zero-variance binary tree at its leaf count. -/
+theorem zero_variance_at_power (t : BinaryTree) (h : ℕ)
+    (count : t.leaves = 2^h) : depthDispersion t.depths = 0 ↔ t = .perfect h := by
+  sorry
+
+
+open scoped BigOperators
+
+/-- A height and the distinct exceptional deficits below its top two levels. -/
+structure Candidate where
+  height : ℕ
+  offsets : List ℕ
   deriving DecidableEq
-def candidates (m : ℕ) : Finset Typ :=
-  ({m+1,m+2} : Finset ℕ).biUnion (fun H =>
-    (Finset.Icc 5 (H-2)).powerset.image (fun I => ⟨H,I⟩))
-def c (t : Typ) : ℤ := (2 : ℤ)^t.H - ∑ i ∈ t.deficits, ((2 : ℤ)^i-1)
-def b (t : Typ) : ℤ := ∑ i ∈ t.deficits, (i : ℤ)
-def slope (t : Typ) : ℤ := 3*c t + ∑ i ∈ t.deficits, ((i : ℤ)^2+2*i)
-def intercept (t : Typ) : ℤ := (c t+b t)^2
-def feasible (n : ℕ) (t : Typ) : Prop :=
-  c t+t.deficits.card < 2*(n : ℤ) ∧ (n : ℤ) ≤ c t
-def active (m n : ℕ) : Finset Typ := by
+
+def Candidate.capacity (t : Candidate) : ℤ :=
+  (2 : ℤ)^t.height - (t.offsets.map fun r => (2 : ℤ)^r - 1).sum
+
+def Candidate.offsetSum (t : Candidate) : ℤ :=
+  (t.offsets.map Int.ofNat).sum
+
+def Candidate.offsetSquare (t : Candidate) : ℤ :=
+  (t.offsets.map fun r => (r : ℤ)^2).sum
+
+def Candidate.penultimate (t : Candidate) (n : ℤ) : ℤ := t.capacity - n
+
+def Candidate.deepest (t : Candidate) (n : ℤ) : ℤ :=
+  2*n - t.capacity - t.offsets.length
+
+def Candidate.feasible (t : Candidate) (n : ℤ) : Prop :=
+  0 ≤ t.penultimate n ∧ 0 < t.deepest n
+
+instance (t : Candidate) (n : ℤ) : Decidable (t.feasible n) :=
+  inferInstanceAs (Decidable (0 ≤ t.penultimate n ∧ 0 < t.deepest n))
+
+def Candidate.slope (t : Candidate) : ℤ := 3*t.capacity + t.offsetSquare + 2*t.offsetSum
+
+def Candidate.intercept (t : Candidate) : ℤ := (t.capacity + t.offsetSum)^2
+
+def Candidate.score (t : Candidate) (n : ℤ) : ℤ := t.slope*n - t.intercept - 2*n^2
+
+def Candidate.deficitScore (t : Candidate) (n : ℤ) : ℤ :=
+  n*(t.penultimate n + t.offsetSquare) - (t.penultimate n + t.offsetSum)^2
+
+/-- Kraft's identity and the leaf count recover the two remaining multiplicities. -/
+theorem remaining_multiplicities (t : Candidate) (n u v : ℤ)
+    (leaves : u + v + t.offsets.length = n)
+    (kraft : 2*u + v + t.offsets.length = t.capacity) :
+    u = t.penultimate n ∧ v = t.deepest n := by
+  sorry
+
+theorem feasibility_interval (t : Candidate) (n : ℤ) :
+    t.feasible n ↔ (t.capacity + t.offsets.length) / 2 + 1 ≤ n ∧ n ≤ t.capacity := by
+  sorry
+
+theorem affine_score (t : Candidate) (n : ℤ) : t.deficitScore n = t.score n := by
+  sorry
+
+theorem strict_competitor (s t : Candidate) (n : ℤ) :
+    s.score n < t.score n ↔ (s.slope - t.slope)*n < s.intercept - t.intercept := by
+  sorry
+
+/-- Integer half-lines cut out every strictly better affine competitor. -/
+theorem competitor_halfline (a b n : ℤ) :
+    a*n < b ↔
+      if 0 < a then n ≤ (b-1)/a
+      else if a < 0 then (-b)/(-a)+1 ≤ n
+      else 0 < b := by
+  sorry
+
+/-- The list keeps every feasible type whose score has no strict competitor. -/
+def activeTypes (types : List Candidate) (n : ℤ) : List Candidate :=
+  types.filter fun t => decide (t.feasible n) &&
+    types.all (fun s => !decide (s.feasible n ∧ s.score n < t.score n))
+
+theorem active_types_spec (types : List Candidate) (n : ℤ) (t : Candidate) :
+    t ∈ activeTypes types n ↔ t ∈ types ∧ t.feasible n ∧
+      ∀ s ∈ types, s.feasible n → t.score n ≤ s.score n := by
+  sorry
+
+theorem least_type_exists (types : List Candidate) (n : ℤ)
+    (h : ∃ t ∈ types, t.feasible n) : activeTypes types n ≠ [] := by
+  sorry
+
+/-- No tied type is lost when pruning at a strict competitor boundary. -/
+theorem active_types_tie (types : List Candidate) (n : ℤ) (a b : Candidate)
+    (ha : a ∈ activeTypes types n) (hb : b ∈ types) (hf : b.feasible n) :
+    b ∈ activeTypes types n ↔ b.score n = a.score n := by
+  sorry
+
+/-- Enumerate all subsets of the given list, keeping its input order within them. -/
+def subsets {A : Type} : List A → List (List A)
+  | [] => [[]]
+  | x :: xs => let tail := subsets xs; tail ++ tail.map (x :: ·)
+
+def typesInBlock (m : ℕ) : List Candidate :=
+  [m+1, m+2].flatMap fun h =>
+    (subsets (List.range' 5 (h-6))).map fun offsets => ⟨h, offsets⟩
+
+theorem minimum_184_active :
+    (activeTypes (typesInBlock 7) 184).map
+      (fun t => (t.height, t.offsets, t.penultimate 184, t.deepest 184, t.score 184)) =
+        [(8, [6], 9, 174, 8055)] := by
+  sorry
+
+
+/-- One site can be plain or marked. Each higher level consists of an
+unordered pair of patterns below the two interchangeable daughters. -/
+def MarkedPattern : ℕ → Type
+  | 0 => Bool
+  | h+1 => Sym2 (MarkedPattern h)
+
+noncomputable instance (h : ℕ) : Fintype (MarkedPattern h) := by
   classical
-  let cs := (candidates m).filter (feasible n)
-  exact cs.filter (fun t => ∀ s ∈ cs, ¬ ((slope s-slope t)*n < intercept s-intercept t))
-def profile (n : ℕ) (t : Typ) : List ℕ :=
-  let u := (c t-n).toNat
-  let v := (2*(n : ℤ)-c t-t.deficits.card).toNat
-  (((t.deficits.toList.map (fun i => t.H-i))++List.replicate u (t.H-1)++
-    List.replicate v t.H).mergeSort (· ≤ ·))
-def value (m n : ℕ) : ℚ :=
-  (∑ t ∈ active m n, ((slope t*n-intercept t-2*(n : ℤ)^2 : ℤ) : ℚ))/
-    ((n : ℚ)^2*(active m n).card)
-def countProfile (p : List ℕ) := ((domain true p.length).filter (fun t => t.depths=p)).card
-def subProfiles (n : ℕ) : Finset (List ℕ) :=
-  (Finset.Ico 1 n).biUnion (fun j => (domain true j).image Shape.depths)
-def pairProfile (a b : List ℕ) : List ℕ := ((a++b).map Nat.succ).mergeSort (· ≤ ·)
-def pairSum (p : List ℕ) : ℕ := by
-  classical
-  let ps := subProfiles p.length
-  exact ∑ a ∈ ps, ∑ b ∈ ps, if a≤b ∧ pairProfile a b=p then
-    (if a=b then (countProfile a+1).choose 2 else countProfile a*countProfile b) else 0
-def forest (s : ℕ → ℕ) (n : ℕ) : ℕ := by
-  classical
-  exact ∑ a : Fin n → Fin (n+1), if (∑ j : Fin n, (j.val+1)*(a j).val)=n then
-    ∏ j : Fin n, (s (j.val+1)+(a j).val-1).choose (a j).val else 0
-def equalLevel : ℕ → ℕ → ℕ
-  | 0,n => if n=1 then 1 else 0
-  | h+1,n => if n=0 then 0 else forest (equalLevel h) n-equalLevel h n
+  induction h with
+  | zero => exact inferInstanceAs (Fintype Bool)
+  | succ h ih =>
+    letI : Fintype (MarkedPattern h) := ih
+    exact inferInstanceAs (Fintype (Sym2 (MarkedPattern h)))
+
+def markWeight : (h : ℕ) → MarkedPattern h → ℕ
+  | 0, b => b.toNat
+  | h+1, ab => Sym2.lift ⟨fun x y => markWeight h x + markWeight h y,
+      fun _ _ => Nat.add_comm _ _⟩ ab
+
+theorem marks_at_root (h : ℕ) (left right : MarkedPattern h) :
+    markWeight (h+1) (Sym2.mk left right) = markWeight h left + markWeight h right := by
+  sorry
+
+/-- Root pairs whose unordered daughter profiles are the requested pair. -/
+def profilePair {α β : Type} [DecidableEq α] [DecidableEq β]
+    (trees : Finset α) (profile : α → β) (a b : β) : Finset (Sym2 α) :=
+  trees.sym2.filter (fun children => children.map profile = Sym2.mk a b)
+
+/-- An equal-profile root fiber consists of unordered pairs with repetition. -/
+theorem equal_profile_root_count {α β : Type} [DecidableEq α] [DecidableEq β]
+    (trees : Finset α) (profile : α → β) (a : β) :
+    (profilePair trees profile a a).card =
+      ((trees.filter (fun t => profile t = a)).card+1).choose 2 := by
+  sorry
+
+/-- For distinct profiles the children are distinguished by their profiles. -/
+theorem distinct_profile_root_count {α β : Type} [DecidableEq α] [DecidableEq β]
+    (trees : Finset α) (profile : α → β) (a b : β) (hab : a ≠ b) :
+    (profilePair trees profile a b).card =
+      (trees.filter (fun t => profile t = a)).card * (trees.filter (fun t => profile t = b)).card := by
+  sorry
+
+def nextMarkRow (k : ℕ) (previous : List ℕ) : List ℕ :=
+  (List.range (k+1)).map fun j =>
+    ((List.range (j+1)).foldl
+      (fun n i => n + (previous.getD i 0) * (previous.getD (j-i) 0)) 0 +
+      if j % 2 = 0 then previous.getD (j/2) 0 else 0) / 2
+
+/-- Burnside's two-daughter recurrence, truncated to at most k marked sites. -/
+def markRow (k h : ℕ) : List ℕ :=
+  Nat.rec ((List.range (k+1)).map (fun j => if j ≤ 1 then 1 else 0))
+    (fun _ previous => nextMarkRow k previous) h
+
+/-- The depth-two leaf distinguishes one height-five subtree, leaving an
+unordered height-six pair of the other two. -/
+def firstNonbalancedCount : ℕ :=
+  let left := markRow 9 5
+  let right := markRow 9 6
+  (List.range 10).foldl (fun n i => n + (left.getD i 0) * (right.getD (9-i) 0)) 0
+
+theorem marking_example_184 : firstNonbalancedCount = 26463 := by
+  sorry
+
 end DepthMin
-
-namespace DepthMinChallenge
-open DepthMin Filter Topology
-open scoped BigOperators
-
-theorem profileCriterion (m n : ℕ) (hn : 2^m<n ∧ n<2^(m+1)) (t : Shape) (ht : t ∈ domain true n) : t ∈ minimizers true n ↔ ∃ a ∈ active m n, t.depths=profile n a := by
-  sorry
-
-theorem explicitMinimum (m n : ℕ) (hn : 2^m<n ∧ n<2^(m+1)) : (active m n).Nonempty ∧ (∀ t ∈ minimizers true n, variance t.depths=value m n) := by
-  sorry
-
-theorem binaryPower (m : ℕ) : (minimizers true (2^m)).card=1 ∧ ∀ t ∈ minimizers true (2^m), num t.depths=0 := by
-  sorry
-
-theorem countRecursion (p : List ℕ) (hp : 2≤p.length) : countProfile p=pairSum p := by
-  sorry
-
-theorem binaryCount (m n : ℕ) (hn : 2^m<n ∧ n<2^(m+1)) : (minimizers true n).card=∑ t ∈ active m n, countProfile (profile n t) := by
-  sorry
-
-theorem arbitraryCount (n : ℕ) (hn : 1≤n) : (minimizers false n).card=∑ h ∈ Finset.range (Nat.log2 n+1), equalLevel h n := by
-  sorry
-
-theorem firstNonbalancedExample : (minimizers true 184).card=26463 ∧ ∀ t ∈ minimizers true 184, num t.depths=8055 := by
-  sorry
-
-theorem fixedDeficit (r : ℕ) (hr : 1≤r) : ∃ P : Polynomial ℚ, ∃ h₀ : ℕ, ∀ h : ℕ, h₀≤h → ((minimizers true (2^h-r)).card : ℚ)=P.eval (h : ℚ) := by
-  sorry
-end DepthMinChallenge

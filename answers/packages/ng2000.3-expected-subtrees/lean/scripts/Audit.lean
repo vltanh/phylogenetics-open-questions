@@ -1,31 +1,44 @@
-import Lean.Elab.Command
-import ExpectedSubtrees.Main
-import ExpectedSubtrees.Solution
+module
+public meta import Lean
+import all ExpectedSubtrees
+import all ExpectedSubtrees.Coloring
+import all ExpectedSubtrees.Defs
+import all ExpectedSubtrees.Input
+import all ExpectedSubtrees.Interior
+import all ExpectedSubtrees.Main
+import all ExpectedSubtrees.Probability
+import all ExpectedSubtrees.Promises
+import all ExpectedSubtrees.QueryIdentity
+import all ExpectedSubtrees.Reduction
+import all ExpectedSubtrees.Restriction
+import all ExpectedSubtrees.Size
+import all ExpectedSubtrees.Trees
+import all ExpectedSubtrees.Solution
 
 open Lean Elab Command
 
-/- Audit every library declaration and the independent Solution, including
-private helpers. The intentional Challenge placeholders are excluded. -/
-elab "#audit" : command => do
+run_cmd do
+  let mods : List Name := [`ExpectedSubtrees, `ExpectedSubtrees.Coloring, `ExpectedSubtrees.Defs, `ExpectedSubtrees.Input, `ExpectedSubtrees.Interior, `ExpectedSubtrees.Main, `ExpectedSubtrees.Probability, `ExpectedSubtrees.Promises, `ExpectedSubtrees.QueryIdentity, `ExpectedSubtrees.Reduction, `ExpectedSubtrees.Restriction, `ExpectedSubtrees.Size, `ExpectedSubtrees.Trees, `ExpectedSubtrees.Solution]
+  let req : List Name := [`ExpectedSubtreesChallenge.main_reduction, `ExpectedSubtreesChallenge.literal_restriction, `ExpectedSubtreesChallenge.conjunction, `ExpectedSubtreesChallenge.boolean_extraction, `ExpectedSubtreesChallenge.four_outcomes, `ExpectedSubtreesChallenge.confidence_values, `ExpectedSubtreesChallenge.input_promises, `ExpectedSubtreesChallenge.active_taxa, `ExpectedSubtreesChallenge.four_tree_certificate, `ExpectedSubtreesChallenge.tree_size, `ExpectedSubtreesChallenge.input_size, `ExpectedSubtreesChallenge.unordered_probabilities, `ExpectedSubtreesChallenge.canonical_guard, `ExpectedSubtreesChallenge.interior_guard, `ExpectedSubtreesChallenge.interior_pair_mass, `ExpectedSubtreesChallenge.interior_reduction, `ExpectedSubtreesChallenge.interior_promises, `ExpectedSubtreesChallenge.interior_active, `ExpectedSubtreesChallenge.interior_unordered]
   let env ← getEnv
-  let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
-  let mut count : Nat := 0
-  let mut bad : Array Name := #[]
-  for m in env.header.moduleNames, d in env.header.moduleData do
-    if (`ExpectedSubtrees).isPrefixOf m && m != `ExpectedSubtrees.Challenge then
-      for c in d.constNames do
-        count := count + 1
-        let axioms ← liftCoreM <| collectAxioms c
-        if axioms.any (!allowed.contains ·) then
-          bad := bad.push c
-  for n in [``ExpectedSubtrees.inputList_feasible_iff_colorable,
-      ``ExpectedSubtrees.BTree.displays_iff_restriction,
-      ``ExpectedSubtrees.query_values_same,
-      ``ExpectedSubtrees.four_tree_lift] do
+  let mut tested : NameSet := {}
+  let mut present : NameSet := {}
+  for nm in env.header.moduleNames, md in env.header.moduleData do
+    if mods.contains nm then
+      present := present.insert nm
+      for decl in md.constNames do
+        unless tested.contains decl do
+          tested := tested.insert decl
+          let axioms ← liftCoreM <| collectAxioms decl
+          for a in axioms do
+            unless a == `propext || a == `Classical.choice || a == `Quot.sound do
+              throwError m!"{decl} uses {a}"
+  for nm in mods do
+    unless present.contains nm do throwError m!"missing module {nm}"
+  for n in req do
+    unless env.contains n do throwError m!"missing declaration {n}"
     let axioms ← liftCoreM <| collectAxioms n
-    logInfo m!"{n}: {axioms}"
-  unless bad.isEmpty do
-    throwError m!"Nonstandard axioms in: {bad}"
-  logInfo m!"Checked {count} library/Solution declarations; only propext, Classical.choice and Quot.sound."
-
-#audit
+    for a in axioms do
+      unless a == `propext || a == `Classical.choice || a == `Quot.sound do
+        throwError m!"{n} uses {a}"
+  logInfo m!"Checked {tested.size} declarations"

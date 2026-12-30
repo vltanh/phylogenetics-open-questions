@@ -1,40 +1,46 @@
 \documentclass[11pt]{article}
+\usepackage[a4paper,hmargin=22mm,vmargin=20mm]{geometry}
 \usepackage[T1]{fontenc}
-\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array}
-\usepackage[margin=1in]{geometry}
-\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
-\newtheorem{theorem}{Theorem}[section]
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype,xcolor}
+\setlength{\emergencystretch}{1.5em}
+\definecolor{ink}{RGB}{26,66,98}
+\definecolor{rust}{RGB}{158,70,32}
+\definecolor{teal}{RGB}{0,112,109}
+\usepackage[colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink]{hyperref}
+\newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
 \newcommand{\Sub}{\operatorname{Sub}}
 \newcommand{\Safe}{\operatorname{Safe}}
 \newcommand{\Exact}{\operatorname{Exact}}
 \newcommand{\Q}{\mathbb{Q}}
 \newcommand{\N}{\mathbb{N}}
+\newcommand{\Spare}{\operatorname{Spare}}
 \title{Uniform subdivision and robust st-orientations}
-\author{Research draft prepared with OpenAI ChatGPT}
-\date{November 29, 2026}
+\author{}
+\date{}
+\makeatletter
+\renewcommand{\@maketitle}{\begin{center}
+  {\color{ink}\LARGE\bfseries\@title\par}
+\end{center}}
+\makeatother
 \begin{document}
 \maketitle
-
 \begin{abstract}
-D\"ocker and Linz ask whether, for each fixed integer $q\geq2$, it is
-NP-hard to decide if a graph with designated vertices $s,t$ admits an
-$st$-orientation that remains acyclic after reversing any $q$ arcs.
-We give an explicit reduction: replace every edge by a path of length $q$.
-The resulting graph has such an orientation if and only if the original
-graph has a non-transitive $st$-orientation. Consequently the problem is
-NP-complete, already on subdivisions of cubic graphs.
-The reduction is an instance of an exact scaling law: for a coherently
-oriented subdivision with path length $\ell$, safety under at most $K$
-reversals is equivalent to safety of the original orientation under at
-most $\lfloor K/\ell\rfloor$ reversals. We distinguish this assertion from
-the literal exactly-$q$ condition. The finite graph reduction and its
-acyclicity semantics are formalized in Lean; the prior NP-completeness
-theorem and ordinary complexity deductions are identified separately.
+For every fixed $q\ge2$ it is NP-complete to decide whether an undirected
+graph with prescribed $s,t$ admits an $st$-orientation that remains acyclic
+after any $q$ simultaneous arc reversals. This answers Question 3 of
+D\"ocker and Linz. Hardness holds on bipartite graphs of maximum degree
+three. Replacing each edge of a cubic instance by a path of any common
+length $\ell$ with $q/2<\ell\le q$ gives a bijection from non-transitive
+$st$-orientations to solutions. We characterize safety for every exact
+and bounded budget on arbitrary uniform subdivisions. A test using walks
+with separate budgets for forward and backward steps gives polynomial
+verification even for a budget supplied in binary.
 \end{abstract}
 
-\section{The question and the reduction}
+\section{Reversals and directed paths}
 
 An $st$-orientation of a finite simple undirected graph is an acyclic
 orientation with unique source $s$ and unique sink $t$, where $s\neq t$.
@@ -44,8 +50,7 @@ with designated $s,t$ has an $st$-orientation without transitive arcs is
 NP-complete even when the graph is cubic \cite[Theorem 4.6]{dockerlinz}.
 Their Question 3 asks about acyclicity after reversing any $q$ arcs, for
 fixed $q\geq2$, and explicitly identifies the case $q=1$ with this
-non-transitivity problem. Question 3 is stated for simple graphs; the
-degree-two vertices introduced below are permitted.
+non-transitivity problem. The degree-two vertices in a subdivision are allowed in Question 3.
 
 For an orientation $D$ and an edge set $F$, write $D^F$ for the orientation
 obtained by reversing exactly the arcs indexed by $F$. The reversals are
@@ -55,14 +60,185 @@ simultaneous and the edges of $F$ are distinct. Define
    D^F\text{ is acyclic for every }F\subseteq E\text{ with }|F|\leq k,
 \]
 and define $\Exact_k(D)$ by replacing $|F|\leq k$ with $|F|=k$.
-Only acyclicity is required after reversal; the source and sink conditions
-apply to the original orientation.
+The source and sink conditions apply to the original orientation. Only acyclicity is required after reversal.
+
+These predicates can differ even on an $st$-orientation. In a triangle
+oriented by a linear order, reversing all three edges preserves
+acyclicity while reversing just the long edge creates a directed cycle.
+
+Represent a graph by a vertex type $V$, an
+edge type $E$, and endpoint maps $L,R:E\to V$. For a simple graph, $L(e)$
+and $R(e)$ are distinct, and no two different edges have the same unordered
+endpoint pair. Ordering the endpoints merely fixes a convention for the orientation bit. Bit $0$ directs an edge from $L(e)$ to $R(e)$, and bit $1$
+directs it the other way. The rank arguments allow loops and parallel edges when simplicity is not required.
+
+A rational rank of an orientation is a function $r:V\to\Q$ that strictly
+increases along every arc. A directed closed walk is required to have
+positive length.
+
+\begin{lemma}[Acyclicity semantics]\label{lem:rank}
+An orientation of a finite vertex set admits a rational rank if and only
+if it has no directed closed walk.
+\end{lemma}
+\begin{proof}
+A rank strictly increases along a positive-length directed walk, by
+induction on its length, so a closed one is impossible. Conversely, let
+$A(v)$ be the set of vertices from which $v$ is reachable by a
+positive-length directed walk. If $u\to v$ is an arc, then
+$A(u)\subseteq A(v)$ by appending the arc. Moreover, $u\in A(v)$ and
+$u\notin A(u)$, so the inclusion is strict. Thus $r(v)=|A(v)|$, regarded
+as a rational number, strictly increases on every arc.
+\end{proof}
+
+In the proofs below we use the rank formulation of acyclicity by
+Lemma~\ref{lem:rank}. Write $v=|V|$ and $m=|E|$ for the orders of the
+vertex and edge sets.
+
+\begin{lemma}[One reversal]\label{lem:one}
+For an acyclic orientation, reversing an arc $e$ preserves acyclicity
+exactly when there is no directed path from its tail to its head avoiding
+$e$. Thus $\Safe_1(D)$ holds exactly when $D$ is acyclic and has no
+transitive arc. In particular an $st$-orientation satisfying $\Safe_1$
+exists exactly when a non-transitive $st$-orientation exists.
+\end{lemma}
+\begin{proof}
+Write $e=x\to y$. A rank after reversal would force $y$ below $x$,
+whereas any alternate path forces $x$ below $y$. Conversely, let $H$
+be the set reachable from $x$ without $e$, including $x$. Acyclicity
+gives $x\ne y$, and absence of an alternate path puts $y$ outside $H$.
+No remaining arc leaves $H$. Given a rank $p$ between bounds $a,b$,
+assign $p(u)-a+1$ on $H$ and $p(u)-b$ off $H$. Every surviving arc
+still rises and the reversed arc enters $H$, hence rises as well.
+The empty reversal tests initial acyclicity, which an $st$-orientation
+already requires.
+\end{proof}
+
+\section{A subdivision with prescribed terminals}
 
 Let $\ell\geq1$. The graph $\Sub_\ell(G)$ replaces every edge of $G$ with
 a path of length $\ell$, with pairwise disjoint new internal vertices.
 The old vertices, including $s$ and $t$, are retained. An orientation $D$
 of $G$ has a coherent lift $\widehat D$ in which every replacement path
 is directed from the original tail to the original head.
+
+Use positions $0,\ldots,\ell$ on each path, ordered from the left to
+the right endpoint. The new internal vertex at position $i$ is labelled
+$(e,i-1)$ and the edge from position $i$ to $i+1$ is indexed by $(e,i)$.
+
+\begin{lemma}[Incidences]\label{lem:inc}
+The left endpoint of a path edge is old exactly at position zero, and
+the right endpoint is old exactly for edge $\ell-1$. These vertices are
+$L(e)$ and $R(e)$, respectively. Vertex $(e,j)$ occurs as a left endpoint
+only on edge $(e,j+1)$ and as a right endpoint only on $(e,j)$, and both
+incidences hold.
+\end{lemma}
+\begin{proof}
+Read the labels at consecutive positions. Each internal label uniquely
+determines both its path and its position.
+\end{proof}
+
+\begin{lemma}[Graph structure]\label{lem:shape}
+The subdivision has $v+(\ell-1)m$ vertices and $\ell m$ edges. Each
+new vertex has degree two. For a simple input it is simple and old
+degrees are preserved. For even $\ell$ it is bipartite.
+\end{lemma}
+\begin{proof}
+The vertex set is a disjoint union of the old vertices with the internal
+labels. The edge set is $E\times\{0,\ldots,\ell-1\}$. Lemma~\ref{lem:inc}
+gives exactly two distinct incident edges at each new vertex. For simple
+$G$, projecting each incident edge at an old vertex to its original edge
+is a bijection since an original edge cannot have both endpoints there.
+
+Distinct positions on one path have distinct labels for simple $G$,
+excluding loops and duplicate pairs within the path. For $\ell>1$ every
+path edge has an internal endpoint that determines its path, excluding
+duplicates between paths. The case $\ell=1$ is immediate. For even
+$\ell$, give old vertices color zero and color each internal vertex by
+the parity of its position. Adjacent positions have different colors.
+\end{proof}
+
+\begin{lemma}[Cubic input]\label{lem:cubic}
+In a simple graph each degree is less than $v$ and all degrees sum to
+$2m$. In particular $m>v+1$ in a nonempty simple cubic graph.
+\end{lemma}
+\begin{proof}
+At any vertex the map sending an incident edge to the other endpoint
+injects into the remaining vertices. Summing the incidence indicator in
+edge order counts each edge twice. Thus in the cubic case $v\ge4$ and
+$2m=3v$, giving the inequality.
+\end{proof}
+
+\begin{lemma}[Signed path interpolation]\label{lem:path}
+Let $k>0$, let $b_0,\ldots,b_{k-1}\in\{0,1\}$, and prescribe endpoint
+heights $a,z\in\Q$. There are heights $p_0,\ldots,p_k$ with $p_0=a$,
+$p_k=z$ and
+\[
+ b_i=0\Rightarrow p_i<p_{i+1},\qquad
+ b_i=1\Rightarrow p_{i+1}<p_i
+\]
+if and only if all-zero signs imply $a<z$ and all-one signs imply $z<a$. In particular a mixed sign sequence imposes no condition on
+its endpoint heights.
+\end{lemma}
+\begin{proof}
+Successive strict inequalities compose by induction, proving necessity. For sufficiency induct on $k$. The case $k=1$ is immediate. For a longer path choose its
+first internal height $c$, and apply the induction hypothesis to the
+remaining signs. If all remaining signs are zero, take $c=(a+z)/2$ when
+$b_0=0$ and $c=\min(a,z)-1$ when $b_0=1$. If all remaining signs are one,
+take $c=(a+z)/2$ when $b_0=1$ and $c=\max(a,z)+1$ when $b_0=0$.
+The relevant hypothesis gives the strict inequality needed for a midpoint.
+If the remaining signs are mixed, take $c=a+1$ when $b_0=0$ and $c=a-1$
+when $b_0=1$. Each choice meets the first-edge inequality and every
+condition imposed by the suffix, so the induction completes the path.
+\end{proof}
+
+\begin{lemma}[Endpoint constraints]\label{lem:ranked}
+Give the edges of $\Sub_\ell(G)$ any orientations, without assuming
+coherence. The resulting orientation admits a rational rank if and only
+if the old vertices have rational heights such that every entirely
+directed replacement path has its initial endpoint lower than its final
+endpoint. Consequently a coherent lift has a rank exactly when its base does.
+\end{lemma}
+\begin{proof}
+Restrict a rank to the old vertices. Strict inequalities along a directed
+path compose to give the required endpoint inequality. Conversely, use
+Lemma~\ref{lem:path} separately on each replacement path to extend
+the prescribed endpoint heights to its internal vertices. The internal
+vertices of different paths are disjoint, so these extensions form one
+rank of the whole orientation. In a coherent lift the endpoint conditions are the base arc inequalities.
+\end{proof}
+
+\begin{lemma}[Coherence and lifting]\label{lem:lift}
+Every orientation of the subdivision with unique source $s$ and unique
+sink $t$ is a coherent lift. A coherent lift has these incidences exactly
+when the base does, and is an $st$-orientation exactly when the base is.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:inc} each internal vertex has just its two path edges.
+It needs one incoming edge and one outgoing edge since both terminals are
+old. This makes consecutive bits equal. Induction gives a constant bit on
+each path. Conversely a constant bit supplies both incidences at every
+internal vertex. At old vertices the first and last edges realize exactly
+the incoming and outgoing incidences of the original edges. Apply
+Lemma~\ref{lem:ranked} for the rank condition.
+\end{proof}
+
+\section{Exact and bounded budgets}
+
+Fix a set $F$ of subdivision edges. Let $B(F)$ and $P(F)$ be the sets
+of original edges whose paths are fully contained in $F$ and that meet
+$F$, respectively. Write $F_A$ for all path edges over $A\subseteq E$.
+
+\begin{lemma}[Whole and mixed paths]\label{lem:full}
+We have $\ell|B(F)|\le|F|$, and reversing $F_A$ in $\widehat D$ gives
+$\widehat{D^A}$. If $D^{B(F)}$ is acyclic, then $\widehat D^F$ is acyclic.
+\end{lemma}
+\begin{proof}
+The paths indexed by $B(F)$ are edge-disjoint. Flipping every bit of a
+path reverses it. After reversing $F$, every path that remains directed
+had all or none of its bits reversed. Thus its direction agrees with the
+corresponding arc of $D^{B(F)}$. A rank for that orientation supplies all
+endpoint inequalities needed by Lemma~\ref{lem:ranked}.
+\end{proof}
 
 \begin{theorem}[Uniform scaling]\label{thm:scaling}
 Let $D$ be an orientation of a finite graph $G$, and let
@@ -80,281 +256,243 @@ If $D$ is acyclic, then also
 \]
 \end{theorem}
 
-The first assertion equivalently uses $k=\lfloor K/\ell\rfloor$; the
-interval formulation is the literal Lean statement. The second assertion
-has its own proof. Exactly-$q$ and at-most-$q$ safety are not interchangeable
-on arbitrary orientations.
-
-\begin{theorem}[Reduction with fixed source and sink]\label{thm:reduction}
-For a finite simple graph $G$ with designated distinct vertices $s,t$ and
-an integer $\ell\geq1$, the following are equivalent:
-\begin{enumerate}
-\item $\Sub_\ell(G)$ has an $st$-orientation satisfying $\Exact_\ell$;
-\item $G$ has an $st$-orientation satisfying $\Safe_1$.
-\end{enumerate}
-More generally, under $\ell k\leq K<\ell(k+1)$, an $st$-orientation
-satisfying $\Safe_K$ exists on $\Sub_\ell(G)$ if and only if one satisfying
-$\Safe_k$ exists on $G$.
-The constructed graph is simple, has
-$|V(G)|+(\ell-1)|E(G)|$ vertices and $\ell|E(G)|$ edges, preserves the
-incidences of every old vertex, and has two incident edges at every new
-vertex.
-\end{theorem}
-
-\paragraph{Complexity consequence and imported result.}
-For every fixed $q\geq2$, the problem in Question 3 of
-\cite{dockerlinz} is NP-complete. Apply Theorem~\ref{thm:reduction} with
-$\ell=q$ to the cubic instances of the cited NP-complete problem. As
-noted in the original question, for an acyclic orientation single-arc
-reversal safety is precisely non-transitivity. The construction has linear
-size for fixed $q$ and is generated by writing the displayed paths.
-Every old vertex still has degree three and every new vertex has degree
-two. Thus hardness already holds on uniform subdivisions of cubic graphs
-with path length $q$,
-in particular on graphs of maximum degree three.
-
-Membership in NP follows by guessing an orientation, checking its unique
-source and sink and its acyclicity, and checking acyclicity after each of
-the $\binom{m}{q}$ reversal sets. For fixed $q$ this takes
-$O(m^q(v+m))$ time using a standard topological-order check. The same
-argument gives membership in NP for the at-most-$q$ version, which is
-also hard by the general assertion of Theorem~\ref{thm:reduction}.
-These are classical complexity deductions from the proved reduction and
-the cited hardness theorem. The development does not encode Turing
-machines, NP, or the prior hardness reduction in Lean, and introduces no
-axiom asserting that source theorem.
-
-\section{Ranks and replacement paths}
-
-The formal graph is an edge-indexed endpoint system: a vertex type $V$, an
-edge type $E$, and endpoint maps $L,R:E\to V$. For a simple graph, $L(e)$
-and $R(e)$ are distinct, and no two different edges have the same unordered
-endpoint pair. Ordering the endpoints merely fixes a convention for the
-orientation bit. Bit $0$ directs an edge from $L(e)$ to $R(e)$, and bit $1$
-directs it the other way. This encoding is used throughout the paper and
-the Lean definitions. Statements about ranks below also apply to endpoint
-systems that are not simple.
-
-A rational rank of an orientation is a function $r:V\to\Q$ that strictly
-increases along every arc. A directed closed walk is required to have
-positive length.
-
-\begin{lemma}[Acyclicity semantics]\label{lem:acyclic}
-An orientation of a finite vertex set admits a rational rank if and only
-if it has no directed closed walk.
-\end{lemma}
 \begin{proof}
-A rank strictly increases along a positive-length directed walk, by
-induction on its length, so a closed one is impossible. Conversely, let
-$A(v)$ be the set of vertices from which $v$ is reachable by a
-positive-length directed walk. If $u\to v$ is an arc, then
-$A(u)\subseteq A(v)$ by appending the arc. Moreover, $u\in A(v)$ and
-$u\notin A(u)$, so the inclusion is strict. Thus $r(v)=|A(v)|$, regarded
-as a rational number, strictly increases on every arc.
-\end{proof}
-
-\begin{lemma}[Signed path interpolation]\label{lem:interpolate}
-Let $k>0$, let $b_0,\ldots,b_{k-1}\in\{0,1\}$, and prescribe endpoint
-heights $a,z\in\Q$. There are heights $p_0,\ldots,p_k$ with $p_0=a$,
-$p_k=z$ and
-\[
- b_i=0\Rightarrow p_i<p_{i+1},\qquad
- b_i=1\Rightarrow p_{i+1}<p_i
-\]
-provided that if all signs are zero then $a<z$, and if all signs are one
-then $z<a$. In particular a mixed sign sequence imposes no condition on
-its endpoint heights.
-\end{lemma}
-\begin{proof}
-Induct on $k$. The case $k=1$ is immediate. For a longer path choose its
-first internal height $c$, and apply the induction hypothesis to the
-remaining signs. If all remaining signs are zero, take $c=(a+z)/2$ when
-$b_0=0$ and $c=\min(a,z)-1$ when $b_0=1$. If all remaining signs are one,
-take $c=(a+z)/2$ when $b_0=1$ and $c=\max(a,z)+1$ when $b_0=0$.
-The relevant hypothesis gives the strict inequality needed for a midpoint.
-If the remaining signs are mixed, take $c=a+1$ when $b_0=0$ and $c=a-1$
-when $b_0=1$. Each choice meets the first-edge inequality and every
-condition imposed by the suffix, so the induction completes the path.
-\end{proof}
-
-\begin{lemma}[Endpoint constraints]\label{lem:constraints}
-Give the edges of $\Sub_\ell(G)$ any orientations, without assuming
-coherence. The resulting orientation admits a rational rank if and only
-if the old vertices have rational heights such that every entirely
-directed replacement path has its initial endpoint lower than its final
-endpoint.
-\end{lemma}
-\begin{proof}
-Restrict a rank to the old vertices. Strict inequalities along a directed
-path compose to give the required endpoint inequality. Conversely, use
-Lemma~\ref{lem:interpolate} separately on each replacement path to extend
-the prescribed endpoint heights to its internal vertices. The internal
-vertices of different paths are disjoint, so these extensions form one
-rank of the whole orientation.
-\end{proof}
-
-In particular, the coherent lift $\widehat D$ is acyclic if and only if
-$D$ is acyclic: its endpoint constraints are exactly the strict rank
-inequalities for the arcs of $D$.
-
-\section{Reversal budgets}
-
-Fix a set $F$ of edges of $\Sub_\ell(G)$ to reverse. Let $B(F)$ be the
-set of original edges for which all $\ell$ edges of the replacement path
-belong to $F$. The full paths are disjoint, so
-\begin{equation}\label{eq:fullpaths}
-                    \ell|B(F)|\leq |F|.
-\end{equation}
-
-\begin{lemma}[Partially reversed paths]\label{lem:partial}
-If $D^{B(F)}$ is acyclic, then $\widehat D^{F}$ is acyclic.
-\end{lemma}
-\begin{proof}
-Take a rank of $D^{B(F)}$. A replacement path that is still directed in
-$\widehat D^{F}$ must have had either all or none of its edges reversed,
-because it was initially coherent. Its direction is therefore the
-direction of the corresponding arc of $D^{B(F)}$. A path with a proper
-nonempty subset reversed is mixed and imposes no endpoint constraint.
-The rank of $D^{B(F)}$ consequently satisfies every endpoint constraint
-of $\widehat D^{F}$. Apply Lemma~\ref{lem:constraints}, followed by
-Lemma~\ref{lem:acyclic}.
-\end{proof}
-
-\begin{proof}[Proof of Theorem~\ref{thm:scaling}]
 Suppose first that $\Safe_K(\widehat D)$ holds. If $A\subseteq E(G)$
 has $|A|\leq k$, reverse all edges of the replacement paths for $A$.
-This reverses exactly $\ell|A|\leq\ell k\leq K$ edges, and produces the
+By Lemma~\ref{lem:full} this reverses exactly $\ell|A|\leq\ell k\leq K$ edges, and produces the
 coherent lift of $D^A$. It is acyclic by hypothesis, and thus $D^A$ is
-acyclic by Lemma~\ref{lem:constraints}. This proves $\Safe_k(D)$.
+acyclic by Lemma~\ref{lem:ranked}. This proves $\Safe_k(D)$.
 
-Conversely, assume $\Safe_k(D)$ and let $|F|\leq K$. Equation
-\eqref{eq:fullpaths} and $K<\ell(k+1)$ give $|B(F)|\leq k$. Hence
-$D^{B(F)}$ is acyclic, and Lemma~\ref{lem:partial} gives acyclicity after
+Conversely, assume $\Safe_k(D)$ and let $|F|\leq K$. Lemma~\ref{lem:full} and $K<\ell(k+1)$ give $|B(F)|\leq k$. Hence
+$D^{B(F)}$ is acyclic, and Lemma~\ref{lem:full} gives acyclicity after
 reversing $F$ in the subdivision.
 
 For the exactly-$\ell$ assertion, suppose $D$ is acyclic and
 $\Exact_\ell(\widehat D)$ holds. For a base reversal set of size at most
 one, the empty set is harmless by the assumed acyclicity of $D$.
 A singleton is handled by reversing all $\ell$ edges of its replacement
-path; this uses exactly the required number of reversals. The result is
+path. This uses exactly the required number of reversals. The result is
 the coherent lift of that one-edge reversal, so it is acyclic in the base
 as well. This proves $\Safe_1(D)$. The reverse implication follows from
 the first assertion with $k=1$ and $K=\ell$.
 \end{proof}
 
-\section{Source, sink, and graph structure}
+\begin{theorem}[Designated terminals]\label{thm:decision}
+For $\ell k\le K<\ell(k+1)$ an $st$-orientation satisfying $\Safe_K$
+exists on $\Sub_\ell(G)$ exactly when one satisfying $\Safe_k$ exists on
+$G$. For $\Exact_\ell$ on the subdivision the corresponding condition is
+$\Safe_1$ on $G$.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:lift} every $st$-orientation of the subdivision comes
+from an $st$-orientation and conversely. The base is acyclic, so both
+parts follow by Theorem~\ref{thm:scaling}.
+\end{proof}
 
-\begin{lemma}[Incidences and coherence]\label{lem:coherence}
-In a subdivision, the old left endpoint of a replacement path is incident
-to its first edge, and the old right endpoint is incident to its last
-edge. No other edge of that path meets an old vertex. The internal vertex
-at position $i$, $1\leq i<\ell$, meets exactly the edges at positions
-$i-1$ and $i$, using zero-based edge positions.
+For the general exact budget, define $\Spare_k(D)$ to mean that for
+every set $A$ of exactly $k$ edges and every $e\notin A$, the orientation
+$D^A$ with edge $e$ deleted is acyclic. The edge can depend on $A$, and
+the test must succeed for \emph{every} eligible deletion.
 
-Consequently, every orientation having unique source $s$ and unique sink
-$t$ at old vertices is coherent on every replacement path. A coherent
-lift has these source and sink conditions if and only if its original
-orientation does.
+\begin{theorem}[Quotient and remainder]\label{thm:exact}
+For $k\ge0$ and $0\le r<\ell$,
+\[
+ \Exact_{\ell k+r}(\widehat D)\quad\Longleftrightarrow\quad
+ \begin{cases}
+    \Exact_k(D)&r=0,\\
+    \Spare_k(D)&r>0.
+ \end{cases}
+\]
+\end{theorem}
+\begin{proof}
+Suppose first that the lift passes the exact test. For $|A|=k$ reverse
+$F_A$ when $r=0$. By Lemmas~\ref{lem:full} and~\ref{lem:ranked} the base
+orientation $D^A$ is acyclic. When $r>0$ choose any $e\notin A$ and
+reverse, in addition to $F_A$, any $r$ edges over $e$. This uses exactly
+$\ell k+r$ reversals. A rank on the result restricts to a rank satisfying
+the base inequalities for all edges other than $e$.
+
+Conversely, suppose $|F|=\ell k+r$. Since
+$\ell|B(F)|\le |F|\le\ell |P(F)|$, there is a set $A$ with
+$B(F)\subseteq A\subseteq P(F)$ and $|A|=k$. All paths that remain
+directed agree with $D^A$. When $r=0$ take a rank of $D^A$. When $r>0$
+we have $|P(F)|>k$. Choose $e\in P(F)\setminus A$. Its path is mixed,
+so a rank after deleting $e$ suffices as well. In both cases
+Lemma~\ref{lem:ranked} gives the required extension.
+\end{proof}
+
+All quantifiers allow empty test families. For instance, when $k=m$
+and $r>0$, the lift has too few edges for the prescribed budget and no
+edge remains eligible for deletion in the base. The distinction between
+the two rows already matters when $k=0$. A directed triangle fails
+$\Exact_0$ and passes $\Spare_0$.
+
+\section{Dense inputs and the hardness reduction}
+
+\begin{lemma}[Combining ranks]\label{lem:merge}
+Let $a,b$ be distinct arcs with common tail $x$. If removing either arc
+separately allows a rank, then the whole orientation has a rank.
 \end{lemma}
 \begin{proof}
-The incidence statements follow directly from the fresh internal labels.
-An internal vertex is neither $s$ nor $t$, so must have an incoming and
-an outgoing edge. Its two path edges must therefore have the same
-orientation bit. Induction along the path gives coherence. For a coherent
-lift every internal vertex has one incoming and one outgoing edge. The
-incoming and outgoing incidences of an old vertex correspond exactly to
-those of the original vertex. This proves both directions of the last
-assertion.
+Translate the ranks $p$ for deletion of $a$ and $u$ for deletion of $b$
+so that $p(x)=u(x)=0$. Their pointwise maximum strictly increases on
+every arc other than $a,b$, since both functions increase there. The
+head of $a$ has positive $u$ and that of $b$ has positive $p$, so each
+omitted arc rises as well.
 \end{proof}
 
-\begin{proposition}[Simplicity and size]\label{prop:size}
-If $G$ is simple, then $\Sub_\ell(G)$ is simple. Its vertex and edge
-counts are $|V(G)|+(\ell-1)|E(G)|$ and $\ell|E(G)|$, respectively.
-\end{proposition}
+\begin{theorem}[Padding reversals]\label{thm:dense}
+If $m\ge v+k$, then $\Exact_k(D)$ and $\Safe_k(D)$ are equivalent.
+For $m>v+k$, $\Spare_k(D)$ is equivalent to $\Exact_k(D)$ and
+\[
+ \Exact_{\ell k+r}(\widehat D)\quad\Longleftrightarrow\quad\Safe_k(D)
+ \qquad(0\le r<\ell).
+\]
+Under this strict inequality, existence of an $st$-orientation under
+these respective conditions is equivalent on the two graphs.
+\end{theorem}
 \begin{proof}
-The vertices at the successive positions of one replacement path are
-distinct, since its endpoints are distinct and its internal vertices have
-fresh labels. Thus there are no loops. If $\ell=1$, simplicity is that
-of $G$. If $\ell>1$, every replacement edge has an internal endpoint.
-Two edges with the same unordered endpoint pair therefore belong to the
-same original path, by the internal label. Distinct successive pairs on
-that path cannot agree, even in reverse order. This rules out parallel
-edges. The vertex set is the disjoint union of the old vertices and one
-set of $\ell-1$ labels for each original edge, and the edge set is
-$E(G)\times\{0,\ldots,\ell-1\}$. The counts follow.
+Under the strict inequality take $|A|=k$. More than $v$ arcs remain
+outside $A$, so two have the same tail in $D^A$. The deletion tests
+in $\Spare_k(D)$ give a global rank by Lemma~\ref{lem:merge}. Conversely
+any global rank survives deletion.
+
+Prove the weak-inequality assertion by induction. It is immediate for
+$k=0$. Suppose $m\ge v+k+1$ and $\Exact_{k+1}(D)$. For any $k$-set $A$
+and $e\notin A$, reverse $A\cup\{e\}$ and discard $e$. The rank remains
+valid on $D^A$ minus $e$, proving $\Spare_k(D)$. The first paragraph gives
+$\Exact_k(D)$, so induction supplies every smaller budget. The converse
+is immediate from the bounded test.
+
+Theorem~\ref{thm:exact} gives the equivalence for lifted orientations.
+Apply Lemma~\ref{lem:lift} for existence with fixed terminals.
 \end{proof}
 
-\begin{proof}[Proof of Theorem~\ref{thm:reduction}]
-Any $st$-orientation of the subdivision is coherent by
-Lemma~\ref{lem:coherence}, so it comes from a base orientation $D$.
-The source and sink conditions descend by that lemma, and acyclicity
-descends by Lemma~\ref{lem:constraints}. Apply Theorem~\ref{thm:scaling}
-to obtain the stated safety condition on $D$. In the other direction,
-lift a base $st$-orientation coherently and apply the same lemmas and
-theorem. Proposition~\ref{prop:size} supplies simplicity and the counts;
-Lemma~\ref{lem:coherence} supplies the claimed incidences.
+\begin{theorem}[A bijection on cubic instances]\label{thm:reduction}
+For a simple cubic graph $G$ with prescribed $s,t$ and
+$\ell\le q<2\ell$, the coherent lift is a bijection from non-transitive
+$st$-orientations of $G$ onto $st$-orientations of $\Sub_\ell(G)$
+satisfying $\Exact_q$. For $q\ge2$ the choice
+$\ell=2\lfloor q/2\rfloor$ gives a simple bipartite target of maximum
+degree at most three with the same yes-or-no answer.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:cubic}, $m>v+1$. Use Theorem~\ref{thm:dense} with
+$k=1$ and $r=q-\ell$. The base condition for $st$-orientations is
+non-transitivity by Lemma~\ref{lem:one}. Lemma~\ref{lem:lift} gives
+surjectivity, and the first edge of each path recovers its base bit.
+For $q\ge2$ the proposed even length is $q$ or $q-1$ and exceeds $q/2$.
+Lemma~\ref{lem:shape} gives simplicity, bipartiteness and the degree bound.
 \end{proof}
 
-\section{Formalization and scope}
+\section{Testing a proposed orientation}
 
-The parameter in Lean is $n=\ell-1$, the number of internal vertices per
-edge. Its vertex type is \texttt{V $\oplus$ (E $\times$ Fin n)} and its
-edge type is \texttt{E $\times$ Fin (n+1)}. The predicate \texttt{Ranked}
-means a rational topological numbering. Lemma~\ref{lem:acyclic} proves
-that this agrees with the standard no-directed-closed-walk definition
-on finite vertex sets; the safety predicates use \texttt{Ranked}.
-\texttt{Bipolar} states the source and sink incidence conditions,
-and \texttt{ST} conjoins them with \texttt{Ranked}.
+A traversal of an edge can follow the orientation (forward) or oppose
+it (backward). A walk has a pair of counts, one for each direction,
+including repeated traversals. An allowed set of traversals can specify
+either direction, both or neither on each edge.
 
-\begin{center}
-\small
-\begin{tabular}{@{}p{0.33\linewidth}p{0.61\linewidth}@{}}
-\toprule
-Paper statement & Lean declaration(s), namespace \texttt{RobustOrientations} \\
-\midrule
-Theorem~\ref{thm:scaling} & \texttt{robust\_lift\_iff}, \texttt{exactly\_lift\_iff} \\
-Theorem~\ref{thm:reduction} & \texttt{exists\_robust\_subdivision\_iff},
-\newline\texttt{exists\_exactly\_subdivision\_iff}, together with the structure results below \\
-Lemma~\ref{lem:acyclic} & \texttt{ranked\_iff\_acyclic} \\
-Lemma~\ref{lem:interpolate} & \texttt{interpolate} \\
-Lemma~\ref{lem:constraints} & \texttt{ranked\_subdivide\_iff}, \texttt{ranked\_lift\_iff} \\
-Equation~\eqref{eq:fullpaths} & \texttt{fullPaths\_card} \\
-Lemma~\ref{lem:partial} & \texttt{ranked\_partial\_flip} \\
-Lemma~\ref{lem:coherence} & \texttt{left\_eq\_old}, \texttt{right\_eq\_old},
-\texttt{left\_eq\_inner}, \texttt{right\_eq\_inner},
-\texttt{bipolar\_coherent}, \texttt{bipolar\_lift\_iff} \\
-Proposition~\ref{prop:size} & \texttt{subdivide\_simple}, \texttt{vertex\_count}, \texttt{edge\_count} \\
-\bottomrule
-\end{tabular}
-\end{center}
+\begin{lemma}[Trimming a walk]\label{lem:trim}
+Enlarging the allowed set preserves a walk with its counts. Given an
+allowed walk from $x$ to $y$, one can select disjoint edge sets $R,F$
+for backward and forward traversals, each of size at most the corresponding
+count of the walk. The selected traversals are allowed and suffice for a
+walk from $x$ to $y$ whose counts are bounded by $|R|,|F|$.
+\end{lemma}
+\begin{proof}
+Allowing more traversals preserves each step. Build the sets while
+reading the walk. Maintain reachability from $x$ within the stated
+bounds for the current vertex and both endpoints of every selected edge.
+Initially the empty walk suffices. If the next edge is already selected
+in either direction, its destination is already reachable. Otherwise
+select it in the direction travelled. Appending this step to the witness
+for the current vertex supplies the new destination within the increased
+bounds. Every earlier witness remains valid. Each selection consumes a
+distinct step of the input walk in its own direction.
+\end{proof}
 
-The Palomar challenge copies the definitions independently of the solution
-library. Its solution restates the main theorems with exactly the same
-types. A synchronization script checks the copied definitions; a separate
-audit rejects dependencies on any axiom other than Lean's standard
-\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
-The challenge's intentional proof placeholders are not part of the
-solution proofs. The package also contains independent exhaustive
-small-instance checks; those computations are not Lean premises.
+An \emph{obstruction} for budgets $(r,f)$ consists of a distinguished
+edge with a chosen traversal $x\to y$ and a walk from $y$ to $x$ avoiding
+that edge. The combined counts must be at most $r$ backward and $f$
+forward. This exclusion prevents using the same edge to go out and back.
 
-All eight proof modules and the independent Challenge and Solution were
-compiled with Lean 4.37.0-rc1 and automatic implicit parameters disabled.
-The audit checked all 142 library and Solution declarations and found only
-the standard axioms just listed. The clean-source sandboxed comparator
-attempt stopped while fetching the pinned Mathlib dependency because the
-host could not resolve \texttt{github.com}; it did not reach statement
-comparison or the external kernel. No comparator or NanoDa acceptance is
-claimed. That check must be rerun on a compatible host before Palomar
-validation is reported.
+\begin{theorem}[Walk criterion]\label{thm:test}
+For $r+f\ge m$ there is an obstruction exactly when some $B\subseteq E$
+with $|B|\le r$ and $|E\setminus B|\le f$ gives cyclic $D^B$. Thus
+$\Exact_q(D)$ for $q\le m$ is equivalent to absence of an obstruction
+for $(q,m-q)$, and $\Safe_q(D)$ is equivalent to absence for $(q,m)$.
+\end{theorem}
+\begin{proof}
+Given an obstruction, apply Lemma~\ref{lem:trim} to the walk avoiding
+the distinguished edge and add that edge to the appropriate selected
+set. The resulting disjoint sets $R,F$ have sizes at most $r,f$.
+Choose $B$ between $R$ and $E\setminus F$ of size $\max(|R|,m-f)$.
+This is possible by disjointness and $|F|\le f$, and the size is at
+most $r$ since $r+f\ge m$. The selected walk and closing traversal are
+directed in $D^B$, so Lemma~\ref{lem:rank} excludes a rank.
 
-The graph reduction is unconditional. Its NP-completeness consequence
-uses the explicitly cited prior hardness theorem and ordinary finite
-encoding arguments, as described in Section~1. No claim is made about
-exactly-$q$ safety on unsubdivided cubic graphs or binary phylogenetic
-networks, which disallow the introduced degree-two vertices. Questions
-1, 2 and 4 of \cite{dockerlinz} are outside the result. The draft and
-formalization were prepared with OpenAI ChatGPT; no human review or
-endorsement by the cited authors is recorded.
+Conversely take a positive directed closed walk in $D^B$. Distinguish
+its final edge, traversed from $x$ to $y$. Stop the preceding walk from
+$y$ when it first reaches $x$, possibly immediately. This segment avoids
+the distinguished edge. Apply Lemma~\ref{lem:trim} allowing only the
+directions in $D^B$ on the other edges. The selected backward edges lie
+in $B$, and the selected forward edges outside $B$. Adding the final
+step therefore keeps the counts within $|B|,m-|B|$. The indicated
+budgets force $|B|=q$ in the exact case and allow all $|B|\le q$ in the
+bounded case.
+\end{proof}
+
+\paragraph{Search algorithm.}
+For $q>m$ the exact test is vacuous and the bounded test uses $m$.
+Try each edge in each direction as the distinguished traversal. Deduct
+its cost, skipping a trial if a budget becomes negative. Delete the edge
+and search from $y$ for $x$. Of the remaining budgets let $a$ be the
+smaller and $b$ the larger. A state stores the vertex and the amount of
+the smaller budget used. Traversals of that kind increment this counter
+up to $a$ and cost zero. The other kind leaves the counter unchanged
+and costs one. Accept an obstruction if a state at $x$ is reachable with
+cost at most $b$.
+
+Use buckets numbered $0,\dots,b$ for candidate costs. Start at $y$ with
+counter and cost zero. Process the buckets in order, exhausting each one
+including zero-cost insertions. On the first visit to a state, expand
+its outgoing transitions at the current or next cost if within budget.
+Later visits can be dropped. Indeed, if a smaller cost were possible,
+the first unexpanded state of a cheaper path would already have been
+queued at a smaller cost. Each state expands once. The total time for
+all trials is $O((1+\min(r,f))m(v+m))$ for $m>0$, since there are at
+most $(a+1)v$ states and $2(a+1)m$ transitions per trial and $b\le m$
+for the stated applications. The empty graph passes directly. This
+bound counts operations on vertex and edge indices after reading and
+capping the budget.
+
+\section{Complexity consequence and scope}
+
+For each fixed $q\ge2$, apply Theorem~\ref{thm:reduction} to the cubic
+instances of the NP-complete problem of D\"ocker and Linz
+\cite[Theorem 4.6]{dockerlinz}. Writing the paths takes linear time for
+fixed $q$ by Lemma~\ref{lem:shape}. The choice $\ell=q$ gives hardness
+on uniform length-$q$ subdivisions and the even choice gives hardness
+on simple bipartite graphs of maximum degree three. The same families
+give hardness for $\Safe_q$ by Theorem~\ref{thm:decision} and
+Lemma~\ref{lem:one}.
+
+Guess the orientation, check initial acyclicity and the source and sink
+conditions, then use Theorem~\ref{thm:test}. For fixed $q$ one could
+instead enumerate reversal sets and run a topological sort for each,
+taking $O((1+m)^q(v+m))$ time. The walk search gives polynomial membership
+verification even with $q$ supplied in binary. Hence both decision
+problems are NP-complete for each fixed $q\ge2$ and for variable $q$
+by restricting the latter to $q=2$.
+
+The Lean proofs establish the numbered finite statements. They use
+$n=\ell-1$ internal vertices per edge, a rational rank for acyclicity,
+and separate predicates for the terminal incidences and reversal
+conditions. The prior hardness theorem, encoding and time analyses,
+and NP-completeness deductions are external to Lean. The subdivisions
+allow vertices of degree two. The result concerns Question 3
+\cite[Section 6, p.~30]{dockerlinz} and gives no hardness conclusion
+for unsubdivided cubic targets or binary phylogenetic networks.
 
 \begin{thebibliography}{9}
 \bibitem{dockerlinz}

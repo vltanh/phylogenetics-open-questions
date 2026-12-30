@@ -1,0 +1,362 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{Exact ambiguity of nested gaps in anchored repeat alignments}
+\author{Formal Phylogenetics project}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We characterize the full affine sum-of-pairs optimum ensemble
+for any number of anchored rows consisting of different numbers
+of copies of the same motif. Gap intervals measured on a longest
+row are nested. The characterization includes nucleotide starts
+between motif-copy boundaries, couples tied-length rows, and
+gives a closed count and rank for the optimal alignments. For
+general anchored windows whose shorter rows admit a single
+deletion from the longest word, interval propagation decides
+whether the common pair score bound is attainable. A range-sum
+dynamic program counts the attaining alignments and gives exact
+gap-position marginals under specified placement weights.
+\end{abstract}
+
+\section{Scope and preceding work}
+Misof and Misof's ALISCORE tests sliding-window similarity
+against a composition-matched random background and summarizes
+the signed pair profiles by a sitewise median
+\cite[Concept and Algorithm, pp.~22--23]{misof}. They explicitly
+say that ALISCORE does not detect ambiguous positions of gaps
+in nucleotide repeats \cite[Drawbacks, p.~32]{misof}.
+This is catalogue question \texttt{misof2009.6}.
+The ambiguity studied here can occur even when every observed
+residue is matched with the same letter. We analyze an
+anchored window and use an explicit gap-score model rather than
+the random-similarity test.
+
+For a single fixed-length deletion, Assmus et al.
+\cite[Theorems~1--3, pp.~2--3]{assmus} show that all equivalent
+starts form an interval. Hasan et al. \cite[Theorem~1 and
+Table~2]{ups} explain the cyclic permutations of the deleted
+word and give an exhaustive algorithm for equivalent single
+indels. These results give individual start sets. They do not
+give the joint feasible starts for several rows under an MSA
+score. We use the conventional affine score on induced pairs
+\cite[Aligning Alignments]{wheeler}. General methods for
+posterior alignment uncertainty integrate over histories under
+an evolutionary model \cite{rs}. The exact weighted ensemble
+here is a declared placement model on the optima of an
+anchored block.
+
+\section{The pairwise upper bound}
+Let two or more ungapped rows be finite words over an alphabet. Fix an
+aligned residue anchor common to all rows on each side of the
+window, so gaps in the window are charged by the affine rule
+even if they touch a window boundary. An alignment orders the
+letters in each row, preserves its ungapped word, and has no
+all-gap column. In an induced pair alignment remove columns
+in which both rows have gaps. A paired equal-letter column
+scores $a>0$ and every unequal-letter score is strictly less
+than $a$. A run of length $t$ of gaps on one side costs
+$o+et$ for $o>0$ and $e\ge0$. Maximize the sum of the
+induced pair scores with strictly positive pair weights.
+
+For a pair with lengths $n_i\le n_j$, writing $M$ for the
+number of paired residue columns gives $n_i+n_j-2M$
+gap characters. The gap-run count $R$ is at least
+$\mathbf 1\{n_i<n_j\}$. Thus the score is bounded above by
+\begin{equation}\label{eq:upper}
+       B_{ij}=a n_i-e(n_j-n_i)-o\mathbf1\{n_i<n_j\}.
+\end{equation}
+If $D$ is the sum of deficits $a-$score over the paired
+columns, subtraction gives the exact deficit
+\[
+  B_{ij}-\mathrm{score}_{ij}
+   =(a+2e)(n_i-M)+D+o(R-\mathbf1\{n_i<n_j\}).
+\]
+All three terms on the right are nonnegative. Equality
+requires every residue of the shorter row to be paired
+to an equal letter and, when lengths differ, exactly
+one gap run. When lengths are equal it requires an
+ungapped match. With positive pair weights the sum of
+the pair bounds is attained exactly when every pair
+attains its bound. If $\zeta$ is the minimum positive
+unequal-letter deficit, an alignment within less than
+$\min_{ij}w_{ij}\min\{a+2e,o,\zeta\}$ of that sum must
+attain it exactly. Omit $\zeta$ if the alphabet has no
+distinct letters.
+
+\section{All alignments attaining the bound}\label{sec:character}
+Let $U$ be a longest row, of length $N$. The columns will
+be indexed by nucleotide positions on $U$, starting at zero.
+For each distinct positive gap length $g_j$ order the groups
+by $g_1<\cdots<g_s$. All rows in group $j$ have length
+$N-g_j$. If these rows are identical write their common word
+as $V_j$. Define $I_j=[L_j,H_j]$ as the inclusive interval
+of starts at which deleting $g_j$ letters from $U$ leaves
+$V_j$.
+
+\begin{theorem}[Joint gap characterization]\label{thm:nested}
+The sum of pairwise bounds is attainable if and only if
+all rows of any tied length are identical and there are
+starts $x_j\in I_j$ such that
+\[
+     x_{j+1}\le x_j\le x_{j+1}+g_{j+1}-g_j
+          \qquad(1\le j<s).
+\]
+Every alignment attaining the bound is represented uniquely
+by one such start tuple, with gaps $[x_j,x_j+g_j)$ on
+every row in group $j$. Whenever the bound is attainable,
+these are exactly all score-optimal alignments.
+\end{theorem}
+\begin{proof}
+Equality for each pair with $U$ pairs every other residue to
+some residue in $U$. Since a column cannot be all gaps,
+$U$ must occupy every column. With shorter rows the gap
+positions are therefore contiguous, by equality in the
+corresponding induced pair. Equal-length rows have the
+same positions and letters by their pairwise equality.
+For two lengths, all residues of the shorter row are paired
+to residues of the longer. The shorter row has the larger
+gap set, so its gap contains that of the longer row.
+Containment of these half-open intervals is exactly the
+displayed inequality.
+
+Conversely a tuple constructs the unique alignment by
+removing the stated interval from $U$ in each row and
+placing gaps in that interval. Matched positions agree
+as all letters there come from $U$. For two unequal lengths
+the gap columns in the shorter row that the longer row
+occupies are the difference of two nested intervals.
+The inner interval consists of double gaps in the pair
+and disappears from its projection. Thus the remaining
+gap columns constitute a single run, even if the two
+intervals shared neither endpoint. Each pair attains its
+bound.
+\end{proof}
+
+The individual intervals have a direct string formula.
+If $p_j$ and $b_j$ are the lengths of the longest common
+prefix and suffix of $U$ and $V_j$, respectively, then
+\[
+                     I_j=[|V_j|-b_j,p_j].
+\]
+A deletion at start $x$ keeps a prefix of length $x$
+and a suffix of length $|V_j|-x$, hence precisely these
+two inequalities on $x$ are required. This also finds
+empty intervals, without first supplying one candidate
+deletion.
+
+Individual feasibility need not imply joint feasibility.
+For $U=\texttt{ACGT}$, the words \texttt{CGT} and \texttt{AC}
+have unique deletion intervals $[0,1)$ and $[2,4)$ on $U$.
+They cannot be nested. Theorem~\ref{thm:nested} diagnoses
+the failure of the pairwise score bound, without claiming
+to solve the unrestricted MSA optimization in that case.
+
+\begin{theorem}[Feasibility and exact supports]\label{thm:envelope}
+With the rows grouped as above and nonempty $I_j$, define
+\[
+ \begin{aligned}
+  u_j&=\max_i\{L_i-\max(0,g_j-g_i)\},\\
+  v_j&=\min_i\{H_i+\max(0,g_i-g_j)\}.
+ \end{aligned}
+\]
+A feasible start tuple exists if and only if $u_j\le v_j$
+for every $j$. In that case $u,v$ are the componentwise
+least and greatest start tuples, and the set of possible
+starts for group $j$ in a global optimum is exactly
+$[u_j,v_j]\cap\mathbb Z$. The feasible placement graph
+is connected by moves changing one length group's start
+by one nucleotide.
+\end{theorem}
+\begin{proof}
+Every feasible vector lies above $u$ and below $v$ by
+iterating the adjacent containment inequalities. Each
+term of either envelope, viewed as a function of $g_j$,
+is nonincreasing and decreases by at most the increase
+in $g_j$. Finite maxima and minima preserve these two
+properties. So both envelopes obey the containment
+inequalities. Also $u_j\ge L_j$ and $v_j\le H_j$.
+The componentwise comparison $u\le v$ is therefore
+sufficient as well as necessary.
+
+For connectivity, take two comparable feasible tuples
+$x\le y$ and try to increment a coordinate where $x_j<y_j$.
+It is within its upper bound. A tight adjacent constraint
+could prevent the increment until the neighboring coordinate
+increases, in which case that neighbor also lies strictly
+below its target in $y$. A dependency along a given
+edge cannot go in both directions, as the two allowed
+offset endpoints differ by the positive length difference.
+Hence the dependencies on the path have no directed
+cycle and there is a deficient coordinate that can be
+increased. Iterating reaches $y$. An arbitrary pair of
+feasible tuples has feasible componentwise minimum,
+since all our difference bounds are preserved by
+taking coordinatewise minima. This connects the graph.
+In particular the path from $u$ to $v$ passes through
+every integer in each coordinate's support.
+\end{proof}
+
+The two envelopes require only a prefix scan and a suffix
+scan after ordering the length groups. The lower envelope
+is the maximum of the prefix maximum of $L_i+g_i$
+minus $g_j$ and the suffix maximum of $L_i$. The upper
+envelope is the minimum of the prefix minimum of $H_i$
+and the suffix minimum of $H_i+g_i$ minus $g_j$.
+Thus all support endpoints are available after a linear
+number of operations in the number of groups, in
+addition to reading the strings and sorting the lengths.
+
+\section{Pure repeat blocks}
+Suppose the rows have the form $W^{r_i}$ with a common
+nonempty word $W$. The length differences are multiples of
+$|W|$. Deleting any interior interval of such length,
+including at a position between motif-copy boundaries,
+leaves the prescribed shorter word. Indeed the suffix
+moves by a multiple of the period, so every suffix letter
+agrees with the new position. It follows that available
+starts in group $j$ are all integers from $0$ to $N-g_j$.
+
+\begin{theorem}[Count and rank]\label{thm:count}
+If $s>0$, the number of optimal alignments of pure repeat
+rows under the stated score is
+\[
+       K=(N-g_s+1)\prod_{j=1}^{s-1}(g_{j+1}-g_j+1).
+\]
+With $s=0$ there is one. For $s>0$, the optimal alignments
+are in bijection with independent integer coordinates
+$x_s\in[0,N-g_s]$ and
+$x_j-x_{j+1}\in[0,g_{j+1}-g_j]$ for $j<s$.
+These are mixed-radix digits for ranking or unranking
+the optimum ensemble.
+\end{theorem}
+\begin{proof}
+Starting with any outer interval allowed by its length,
+choose the offsets independently down the nesting chain.
+Every inner interval remains on $U$ by containment.
+Conversely an alignment in Theorem~\ref{thm:nested}
+recovers exactly those digits.
+\end{proof}
+
+For example, for longest word \texttt{ACACAC}, two
+labelled rows \texttt{ACAC}, and a row \texttt{AC},
+the two positive gap lengths are 2 and 4. There are
+nine optima. Each of the equal-length rows must have
+the same gap start. Moving the gap in just one of those
+two rows cannot lead to a different optimum, even
+though both gaps can move together. If these rows were
+counted as independent start choices, one would obtain
+incorrect alignment counts and uncertainty.
+
+\section{Counts and exact marginals for restricted starts}
+For each group let $w_j(x)$ be a nonnegative weight on
+an allowed start and zero outside $I_j$. The weight
+of an alignment is $\prod_j w_j(x_j)$. The following
+recurrences give its normalizer and start marginals,
+using all allowed starts and no optimization traceback
+tie-breaking. Let $F_j$ be the total weight through $j$
+at start $x$, and $B_j$ be the weight of the subsequent
+choices given $x$. Set
+\[
+ \begin{aligned}
+    F_1(x)&=w_1(x),\
+    F_j(x)&=w_j(x)\sum_{t=x}^{x+g_j-g_{j-1}}F_{j-1}(t)
+                  &&(j>1),\\
+    B_s(x)&=1,\
+    B_j(x)&=\sum_{t=x-g_{j+1}+g_j}^{x}w_{j+1}(t)B_{j+1}(t)
+                  &&(j<s).
+ \end{aligned}
+\]
+All functions are zero-extended in summation beyond valid
+coordinate ranges. For $s>0$, $Z=\sum_x F_s(x)$ and the
+probability of $x_j=x$ is $F_j(x)B_j(x)/Z$ whenever $Z>0$.
+The weight-one case gives the exact number of optima.
+The recurrences follow by conditioning on the adjacent
+start, applying the interval containment constraints,
+and splitting the weight at $j$. They compute the
+normalizer and all marginals in $O(sN)$ arithmetic operations
+by prefix sums of the corresponding arrays. This count
+does not treat arbitrarily large exact integers as fixed-width.
+The empty chain has normalizer one.
+
+For a reference column $c$, group $j$ is gapped exactly
+when $c-g_j+1\le x_j\le c$. Another prefix sum gives
+all gap probabilities from the start marginals. For a
+residue at index $a$ in a shorter ungapped row, the aligned
+reference index is $a$ if $a<x_j$, and $a+g_j$ otherwise.
+This determines its two possible reference homology
+probabilities from the start distribution. The same
+count tables allow exact unranking for the restricted
+problem. Choose starts outer-to-inner in order, subtracting
+the count of inner completions at each skipped start.
+
+\section{When the data cannot locate the gap}
+Consider a model in which one of the feasible alignments
+is chosen but the observed ungapped strings are the
+anchored repeat rows described above. Under exact repeats,
+the likelihood of the observed strings is constant over
+all $K$ choices. If further data are samples depending
+only on those strings, and have the same conditional law
+at every placement, the full observations still have
+identical laws under all choices, for every sample size.
+Under the uniform prior the success probability of
+identifying the whole placement is at most $1/K$,
+even with randomized estimation. With a finite placement
+set and identical data laws, average success over the
+placements is at most $1/K$. Uniformly guessing a
+feasible placement attains $1/K$ at each placement, so
+this is also the exact minimax success probability.
+For the more general product weights, a posterior under
+this observation model retains those normalized weights.
+
+In the pure repeat case the start of group $j$ is a sum
+of independent discrete uniforms on the radices in
+Theorem~\ref{thm:count} from index $j$ outwards. Its
+probability at a given start is the corresponding coefficient
+of the product of the uniform generating polynomials.
+If the largest width among these uniforms is $d$, the
+success probability of estimating that one start is at most
+$1/(d+1)$, by conditioning on all other digits.
+The formula for exact gap marginals avoids reporting this
+coarser upper bound as a score or a posterior estimate.
+
+The indistinguishability statement concerns a placement
+model in which subsequent measurements contain no marker
+information beyond the observed strings. It leaves open
+the inference of histories from additional taxa with
+informative changes, correlated branch histories, and
+windows where the affine pairwise bounds are unattainable.
+
+\paragraph{Credits.}
+Bernhard Misof and Kathrin Misof posed the original question.
+The-Anh Vu-Le directed research for the Formal Phylogenetics
+project. OpenAI Codex developed the mathematical arguments,
+implementation, exact checks, and Lean draft.
+
+\begin{thebibliography}{9}
+\bibitem{misof} B. Misof and K. Misof.
+\emph{A Monte Carlo approach successfully identifies randomness in
+multiple sequence alignments}. Syst. Biol. 58, 21--34, 2009.
+\href{https://doi.org/10.1093/sysbio/syp006}{DOI}.
+\bibitem{assmus} J. Assmus, J. Kleffe, A. O. Schmitt, and G. A. Brockmann.
+\emph{Equivalent indels: ambiguous functional classes and
+redundancy in databases}. PLOS ONE 8, e62803, 2013.
+\href{https://doi.org/10.1371/journal.pone.0062803}{DOI}.
+\bibitem{ups} M. S. Hasan et al.
+\emph{UPS-indel: a universal positioning system for indels}.
+Sci. Rep. 7, 14106, 2017.
+\href{https://doi.org/10.1038/s41598-017-14400-1}{DOI}.
+\bibitem{wheeler} T. J. Wheeler and J. D. Kececioglu.
+\emph{Multiple alignment by aligning alignments}.
+Bioinformatics 23, i559--i568, 2007.
+\href{https://doi.org/10.1093/bioinformatics/btm226}{DOI}.
+\bibitem{rs} B. D. Redelings and M. A. Suchard.
+\emph{Joint Bayesian estimation of alignment and phylogeny}.
+Syst. Biol. 54, 401--418, 2005.
+\href{https://doi.org/10.1080/10635150590947041}{DOI}.
+\end{thebibliography}
+\end{document}

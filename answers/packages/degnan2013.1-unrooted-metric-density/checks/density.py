@@ -38,15 +38,19 @@ class SpeciesModel:
     coalescence: dict
 
     def __post_init__(self):
+        self.times = dict(self.times)
         self.children, self.parent = {}, {}
 
         def visit(tree):
             c = leaves(tree)
             if is_leaf(tree):
-                self.times.setdefault(c, Q(0))
+                if self.times.setdefault(c, Q(0)) != 0:
+                    raise ValueError("Sampling times must be zero")
                 self.children[c] = ()
             else:
                 a, b = visit(tree[0]), visit(tree[1])
+                if a & b:
+                    raise ValueError("Species labels must be unique")
                 self.children[c] = (a, b)
                 self.parent[a] = self.parent[b] = c
                 if not (self.times[a] < self.times[c] and self.times[b] < self.times[c]):
@@ -102,6 +106,8 @@ def gene_nodes(tree):
         c = leaves(t)
         if not is_leaf(t):
             a, b = visit(t[0]), visit(t[1])
+            if a & b:
+                raise ValueError("Gene copies must have unique sample labels")
             children[c] = (a, b)
             parent[a] = parent[b] = c
             order.append(c)
@@ -115,6 +121,9 @@ def weighted_unrooted(tree, times, model, sample_species=None):
     """Integrate species-branch rates, then suppress the root."""
     sample_species = sample_species or {x: x for x in leaves(tree)}
     order, children, parent, root = gene_nodes(tree)
+    if not order or any(times[p] <= (times[c] if c in children else 0)
+                        for c, p in parent.items()):
+        raise ValueError("The root and every parent must predate both children")
     heights = {}
     for c in set(order) | {frozenset([x]) for x in leaves(tree)}:
         species = {sample_species[x] for x in c}
@@ -136,8 +145,14 @@ def weighted_unrooted(tree, times, model, sample_species=None):
 
 def rooted_from_metric(graph, leaf_offsets):
     """Exact pendant correction and midpoint root. Rejects boundary roots."""
+    for u, vs in graph.items():
+        if len(vs) not in (1, 3) or any(
+                u == v or w <= 0 or graph.get(v, {}).get(u) != w for v, w in vs.items()):
+            raise ValueError("Expected a positive symmetric binary tree")
     corrected = {u: dict(vs) for u, vs in graph.items()}
     tip_nodes = [u for u, vs in corrected.items() if len(vs) == 1]
+    if len(tip_nodes) < 2:
+        raise ValueError("A metric tree needs at least two tips")
     for u in tip_nodes:
         if len(u) != 1:
             raise ValueError("Every tip must carry one sample label")
@@ -204,10 +219,10 @@ def rooted_from_metric(graph, leaf_offsets):
 
 
 def rooted_density_certificate(tree, times, model, sample_species):
-    """Known MSC density: product of event rates times exp(-hazard).
+    """Multiply the event rates by the exponential survival factor.
 
     The hazard is computed from actual active lineage intervals in each
-    ancestral population, not by treating unrooted edges as time variables.
+    ancestral population.
     """
     order, children, parent, root = gene_nodes(tree)
     terminal = {frozenset([x]) for x in leaves(tree)}
@@ -240,6 +255,9 @@ def unrooted_density_certificate(graph, model, sample_species=None):
     times, populations = {}, {}
     for c, value in z.items():
         times[c], populations[c] = model.inverse({sample_species[x] for x in c}, value)
+    _, children, parent, _ = gene_nodes(tree)
+    if any(times[p] <= (times[c] if c in children else 0) for c, p in parent.items()):
+        raise ValueError("Event times violate ancestry")
     prefactor, hazard, rates = rooted_density_certificate(tree, times, model, sample_species)
     d_left, _ = shape_messages(tree[0])
     d_right, _ = shape_messages(tree[1])

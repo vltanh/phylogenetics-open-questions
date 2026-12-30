@@ -1,19 +1,31 @@
-#!/usr/bin/env python3
-"""Independent path enumeration vs the fast oracle and literal rewrite checker."""
-from copy import deepcopy
-from itertools import combinations, permutations
-import json
-from pathlib import Path
-import random
+"""Independent path enumeration against the quartet oracles and literal rewrite checker."""
 
-from oracle import QuartetOracle, adjacency, PAIRINGS, kernel_mask
+import json
+import random
+from collections import Counter
+from copy import deepcopy
+from itertools import (
+    combinations,
+    combinations_with_replacement,
+    pairwise,
+    permutations,
+)
+from pathlib import Path
+
+import networkx as nx
+
 from certificates import certify, check_certificate
+from cubic import Cubic
+from navigation import TreeIndex
+from oracle import PAIRINGS, QuartetOracle, adjacency, kernel_mask
+from uniform import UniformOracle
 
 
 def path_decision(g, a, b, c, d):
-    """DFS all simple a-b paths; independently BFS c-d after deleting one."""
+    """DFS all simple a-b paths. Independently BFS c-d after deleting one."""
     if {a, b} & {c, d}:
         return False
+
     def avoids(path):
         seen, todo = {c}, [c]
         for u in todo:
@@ -24,6 +36,7 @@ def path_decision(g, a, b, c, d):
                     seen.add(v)
                     todo.append(v)
         return False
+
     def dfs(u, path):
         if u == b:
             return avoids(path)
@@ -31,6 +44,7 @@ def path_decision(g, a, b, c, d):
             if v not in path and v not in {c, d} and dfs(v, path | {v}):
                 return True
         return False
+
     return dfs(a, {a})
 
 
@@ -108,13 +122,252 @@ def pendant_leafless_blob(g, u, v):
     g[u].remove(v)
     g[v].remove(u)
     anchor, port, a, b, c, d = range(len(g), len(g) + 6)
-    g.extend(({u, v, port}, {anchor, a, b}, {port, c, d}, {port, c, d}, {a, b, d}, {a, b, c}))
+    g.extend(
+        ({u, v, port}, {anchor, a, b}, {port, c, d}, {port, c, d}, {a, b, d}, {a, b, c})
+    )
     g[u].add(anchor)
     g[v].add(anchor)
     return g
 
 
+def marked_graph(edges, marks):
+    n = len({v for e in edges for v in e})
+    p = [[] for _ in edges]
+    for i, (e, j) in enumerate(marks):
+        p[e].append((j, n + i))
+    lines = []
+    for k, (x, y) in enumerate(edges):
+        line = [x] + [u for _, u in sorted(p[k])] + [y]
+        lines.extend(pairwise(line))
+    return adjacency(n + 4, lines), tuple(range(n, n + 4))
+
+
+def all_marks(size):
+    for combo in combinations_with_replacement(range(size), 4):
+        counts = Counter(combo)
+        if max(counts.values()) <= 2:
+            yield tuple((e, j) for e in counts for j in range(counts[e]))
+
+
+def join_vertex(g, h):
+    """Replace one cubic vertex by a second graph minus one cubic vertex."""
+    size = len(g)
+    k = nx.disjoint_union(g, h)
+    arcs = list(zip(k[0], k[size]))
+    k.remove_nodes_from([0, size])
+    k.add_edges_from(arcs)
+    return nx.convert_node_labels_to_integers(k)
+
+
+def protected(g):
+    """Enumerate nontrivial test shores, including complements of singletons."""
+    shores = []
+    for size in range(2, len(g) + 1):
+        for group in combinations(g, size):
+            subset = set(group)
+            if sum(len(set(g[v]) - subset) for v in group) == 3:
+                shores.append(subset)
+    return shores
+
+
+def pocket_test(g, edges, marks, shores, expanded):
+    loaded = [set(edges[i]) for i, _ in marks]
+    thin = True
+    for size in range(2, len(g) + 1):
+        for group in combinations(g, size):
+            if len(set.union(*(expanded[v] for v in group)) - set(group)) <= 3:
+                thin = False
+    # In the reverse direction an unprotected shore itself gives a pocket.
+    guarded = all(any(edge <= s for edge in loaded) for s in shores)
+    assert guarded == thin
+
+
+def check_cubic(g, rng):
+    edges = [(v, u) if rng.randrange(2) else (u, v) for u, v in g.edges]
+    rng.shuffle(edges)
+    table = Cubic(edges)
+    cases = 0
+    assignments = list(all_marks(len(edges)))
+    if len(g) > 10:
+        assignments = rng.sample(assignments, 400)
+    if len(g) <= 6:
+        shores = protected(g)
+    for marks in assignments:
+        expanded, terminals = marked_graph(edges, marks)
+        if len(g) <= 6:
+            pocket_test(g, edges, marks, shores, expanded)
+        for pair in PAIRINGS:
+            ordered = tuple(marks[i] for i in pair)
+            expected = path_decision(expanded, *(terminals[i] for i in pair))
+            assert table.check(ordered) == expected, (edges, ordered, expected)
+            assert table.check(ordered[2:] + ordered[:2]) == expected
+            cases += 1
+    return cases
+
+
+def cube_tests(rng):
+    tet = nx.complete_graph(4)
+    m = nx.complete_bipartite_graph(3, 3)
+    cube = nx.cubical_graph()
+    prism = nx.circular_ladder_graph(3)
+    mixed = join_vertex(m, tet)
+    nested = join_vertex(mixed, prism)
+    chain = join_vertex(nested, m)
+    graphs = (
+        tet,
+        prism,
+        m,
+        cube,
+        nx.petersen_graph(),
+        mixed,
+        nested,
+        chain,
+        join_vertex(cube, m),
+    )
+    cases = sum(check_cubic(g, rng) for g in graphs)
+    assert len(Cubic(list(prism.edges)).faces) == 1
+    assert len(Cubic(list(chain.edges)).faces) >= 3
+    return cases
+
+
+def check_turns(blob):
+    """Read every local transfer along a path without using root counters."""
+    ids = [u for u, p in enumerate(blob.parts) if p is not None]
+    tree = nx.Graph()
+    tree.add_nodes_from(range(len(blob.tree)))
+    tree.add_edges_from((u, v) for u, adj in enumerate(blob.tree) for v in adj)
+    for a, b in combinations(ids, 2):
+        path = nx.shortest_path(tree, a, b)
+        states = {0}
+        for i, u in enumerate(path[1:-1], 1):
+            p, q = blob.tree[u][path[i - 1]], blob.tree[u][path[i + 1]]
+            states = {
+                j
+                for x in states
+                for j in (0, 1)
+                if blob.parts[u].check(((p, x), (q, j), (p, 1 - x), (q, 1 - j)))
+            }
+        assert states == set(blob.steps(a, b)) == set(blob.steps(b, a))
+
+
+def network_test(g):
+    table = UniformOracle(g)
+    for blob in table.tables.values():
+        check_turns(blob)
+    tests = 0
+    for taxa in combinations(table.taxa, 4):
+        expected = sum(
+            1 << i
+            for i, p in enumerate(PAIRINGS)
+            if path_decision(g, *(taxa[j] for j in p))
+        )
+        assert expected == table.query(taxa), (g, taxa, expected, table.query(taxa))
+        tests += 3
+    return tests
+
+
+def extra_networks(rng):
+    cases = 0
+    for h in nx.graph_atlas_g():
+        if len(h) < 4 or not nx.is_connected(h) or nx.has_bridges(h):
+            continue
+        if not all(2 <= d <= 3 for _, d in h.degree()):
+            continue
+        g = [set(h[v]) for v in range(len(h))]
+        ports = [v for v in range(len(h)) if len(g[v]) == 2]
+        if len(ports) < 4:
+            continue
+        for v in ports:
+            g[v].add(len(g))
+            g.append({v})
+        cases += network_test(g)
+    for _ in range(100):
+        g = tree(rng.randrange(4, 10), rng)
+        for _ in range(rng.randrange(1, 11)):
+            g = add_chord(g, rng)
+        cases += network_test(g)
+    return cases
+
+
+def lower_bound():
+    g = adjacency(6, [(0, 4), (1, 4), (4, 5), (2, 5), (3, 5)])
+    m = 10
+    g = replace_bridge_by_diamonds(g, 4, 1, m)
+    g = replace_bridge_by_diamonds(g, 5, 2, m)
+    assert UniformOracle(g).query(range(4)) == 1
+    touched = set()
+    for i in range(m - 1):
+        a = 6 + 4 * i + 1
+        b = a + 4 * m
+        rows = {a, b, a + 3, b + 3}
+        assert not rows & touched
+        touched |= rows
+        k = deepcopy(g)
+        for u, v in ((a, b), (b, a)):
+            k[u].remove(u + 3)
+            k[u + 3].remove(u)
+            k[u].add(v + 3)
+            k[v + 3].add(u)
+        assert {u for u in range(len(g)) if k[u] != g[u]} == rows
+        assert UniformOracle(k).query(range(4)) == 2
+
+
+def navigation_tests(rng):
+    for size in (1, 4, 28, 79):
+        graph = nx.random_labeled_tree(size, seed=rng)
+        for root in {0, size - 1}:
+            nav = TreeIndex(graph, root)
+            paths = nx.single_source_shortest_path(graph, root)
+            for u in graph:
+                for k, a in enumerate(reversed(paths[u])):
+                    assert nav.climb(u, k) == a
+                for v, path in nx.single_source_shortest_path(graph, u).items():
+                    if u != v:
+                        assert nav.hop(u, v) == path[1]
+                    assert nav.distance(u, v) == len(path) - 1
+                    assert nav.lca(u, v) == max(
+                        set(paths[u]) & set(paths[v]), key=nav.depth.__getitem__
+                    )
+
+
+def command_tests():
+    folder = Path(__file__).parent
+    value = json.loads((folder / "example.json").read_text())
+    g = adjacency(value["n_vertices"], value["edges"])
+    expected = json.loads((folder / "example-output.json").read_text())
+    for cls in (UniformOracle, QuartetOracle):
+        q = cls(g, value["taxa"])
+        assert [list(t) for t in q.all_quartets()] == expected["quartets"]
+        if cls == QuartetOracle:
+            assert q.stats() == expected["statistics"]
+        for bad in ((5, 7, 9, 9), (7, 9, 11)):
+            try:
+                q.query(bad)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("Malformed query accepted")
+    t = (5, 7, 9, 11)
+    cert = certify(g, t)
+    assert check_certificate(g, t, cert)
+    for kind in ("bridge", "witness"):
+        bad = deepcopy(cert)
+        if kind == "bridge":
+            bad["steps"][0]["side"] = []
+        else:
+            bad["end"]["witness"] = [0]
+        try:
+            check_certificate(g, t, bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("Malformed certificate accepted")
+
+
 def main():
+    if not __debug__:
+        raise SystemExit("Use Python with assertions enabled.")
+
     rng = random.Random(29112026)
     graphs = []
     for n in range(4, 10):
@@ -134,29 +387,51 @@ def main():
     graphs.append(("long-diamond-chain", replace_bridge_by_diamonds(base, u, v, 20)))
     graphs.append(("two-diamond-chain", replace_bridge_by_diamonds(base, u, v, 2)))
     graphs.append(("unobserved-pendant-blob", pendant_leafless_blob(base, u, v)))
-    tests, certificates, levels, maximum_kernel, long_chain_checks, ordered_checks = 0, 0, {}, 0, 0, 0
+    tests, certificates, levels, maximum_kernel, long_chain_checks, ordered_checks = (
+        0,
+        0,
+        {},
+        0,
+        0,
+        0,
+    )
     named = {}
     for name, g in graphs:
+        uniform = UniformOracle(g)
         fast = QuartetOracle(g)
         levels[fast.level] = levels.get(fast.level, 0) + 1
         maximum_kernel = max(maximum_kernel, fast.stats()["max_kernel_vertices"])
         quartets = list(combinations(fast.taxa, 4))
         for taxa in quartets:
             comparison_graph = base if name == "long-diamond-chain" else g
-            expected = sum(1 << i for i, pair in enumerate(PAIRINGS)
-                           if path_decision(comparison_graph, *(taxa[j] for j in pair)))
-            assert fast.query(taxa) == expected, (name, taxa, expected, fast.query(taxa))
+            expected = sum(
+                1 << i
+                for i, pair in enumerate(PAIRINGS)
+                if path_decision(comparison_graph, *(taxa[j] for j in pair))
+            )
+            assert uniform.query(taxa) == fast.query(taxa) == expected, (
+                name,
+                taxa,
+                expected,
+                fast.query(taxa),
+            )
             if name == "long-diamond-chain":
                 long_chain_checks += 3
             else:
                 tests += 3
         for taxa in permutations(quartets[0]):
             comparison_graph = base if name == "long-diamond-chain" else g
-            expected = sum(1 << i for i, pair in enumerate(PAIRINGS)
-                           if path_decision(comparison_graph, *(taxa[j] for j in pair)))
-            assert fast.query(taxa) == expected, (name, "ordered", taxa)
+            expected = sum(
+                1 << i
+                for i, pair in enumerate(PAIRINGS)
+                if path_decision(comparison_graph, *(taxa[j] for j in pair))
+            )
+            assert uniform.query(taxa) == fast.query(taxa) == expected, (
+                name,
+                "ordered",
+                taxa,
+            )
             ordered_checks += 3
-        # Deliberately avoid putting the O(N)-sized trace in the timed query loop.
         for taxa in quartets[:2]:
             for i, pair in enumerate(PAIRINGS):
                 terminals = tuple(taxa[j] for j in pair)
@@ -183,13 +458,17 @@ def main():
         possible = list(combinations(range(n), 2))
         for bits in range(1 << len(possible)):
             g = adjacency(n, [edge for i, edge in enumerate(possible) if bits >> i & 1])
-            expected = sum(1 << i for i, pair in enumerate(PAIRINGS) if path_decision(g, *pair))
+            expected = sum(
+                1 << i for i, pair in enumerate(PAIRINGS) if path_decision(g, *pair)
+            )
             assert kernel_mask(g, range(4)) == expected
             solver_cases += 3
     suppression_cases = 0
     possible = list(combinations(range(4), 2))
     for bits in range(1 << len(possible)):
-        original = adjacency(4, [edge for i, edge in enumerate(possible) if bits >> i & 1])
+        original = adjacency(
+            4, [edge for i, edge in enumerate(possible) if bits >> i & 1]
+        )
         for p, q in possible:
             expanded = deepcopy(original) + [{p, q}]
             expanded[p].add(4)
@@ -198,16 +477,29 @@ def main():
             suppressed[p].add(q)
             suppressed[q].add(p)
             for pairing in PAIRINGS:
-                assert path_decision(expanded, *pairing) == path_decision(suppressed, *pairing)
+                assert path_decision(expanded, *pairing) == path_decision(
+                    suppressed, *pairing
+                )
                 suppression_cases += 1
-    result = {"network_instances": len(graphs), "levels": levels,
-              "independent_quartet_decisions": tests, "checked_reduction_certificates": certificates,
-              "rejected_answer_corruptions": certificates, "exhaustive_small_graph_decisions": solver_cases,
-              "ordered_query_decisions": ordered_checks, "exhaustive_suppression_decisions": suppression_cases,
-              "long_chain_transport_checks": long_chain_checks,
-              "largest_tabulated_kernel": maximum_kernel, "named_cases": named,
-              "lean_compilation": "not run; source-reviewed proof draft", "status": "passed"}
-    Path(__file__).with_name("results.json").write_text(json.dumps(result, indent=2) + "\n")
+    navigation_tests(rng)
+    command_tests()
+    lower_bound()
+    result = {
+        "network_instances": len(graphs),
+        "levels": levels,
+        "independent_quartet_decisions": tests,
+        "checked_reduction_certificates": certificates,
+        "rejected_answer_corruptions": certificates,
+        "exhaustive_small_graph_decisions": solver_cases,
+        "ordered_query_decisions": ordered_checks,
+        "exhaustive_suppression_decisions": suppression_cases,
+        "long_chain_transport_checks": long_chain_checks,
+        "largest_tabulated_kernel": maximum_kernel,
+        "named_cases": named,
+        "extra_network_decisions": extra_networks(rng),
+        "marked_cubic_decisions": cube_tests(rng),
+        "status": "passed",
+    }
     print(json.dumps(result, indent=2))
 
 

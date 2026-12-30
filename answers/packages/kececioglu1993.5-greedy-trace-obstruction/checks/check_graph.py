@@ -1,25 +1,12 @@
-#!/usr/bin/env python3
-"""Independent literal-graph checks for the greedy trace counterexample.
-
-The graph, consumed columns, and edge scores are implemented directly.  The
-loss formula in the Lean definitions is checked against those edge sums; it
-is not used to select a minimum.  All legal frontier columns are enumerated
-for n = 10,...,14 while at least ten singleton characters remain.  Arbitrary
-continuations of the final nine-singleton suffix are optimized exactly.
-
-Run with Python 3.10+; no optional dependencies.  This is finite evidence,
-not a replacement for the proof and not a Lean compilation check.
-"""
+"""Test the greedy trace bounds by direct edge enumeration."""
 
 from __future__ import annotations
 
+import json
 from collections import Counter
 from functools import lru_cache
 from itertools import combinations
-import json
 from math import comb
-from pathlib import Path
-
 
 Node = tuple[str, int]
 Edge = tuple[Node, Node, int]
@@ -28,14 +15,14 @@ Edge = tuple[Node, Node, int]
 def graph(n: int) -> tuple[Edge, ...]:
     singleton = [("X", i) for i in range(n)]
     clique = [(a, b, n) for a, b in combinations(singleton, 2)]
-    matching = [(a, ("Y", a[1] % 2), 3 * n + a[1] + 1)
-                for a in singleton]
+    matching = [(a, ("Y", a[1] % 2), 3 * n + a[1] + 1) for a in singleton]
     return tuple(clique + matching)
 
 
 def alive(remaining: frozenset[int], next_y: int) -> frozenset[Node]:
     return frozenset(("X", i) for i in remaining) | frozenset(
-        ("Y", j) for j in range(next_y, 2))
+        ("Y", j) for j in range(next_y, 2)
+    )
 
 
 def legal_columns(remaining: frozenset[int], next_y: int):
@@ -46,18 +33,23 @@ def legal_columns(remaining: frozenset[int], next_y: int):
         yield frozenset(v for j, v in enumerate(frontier) if mask >> j & 1)
 
 
-def direct_loss(edges: tuple[Edge, ...], live: frozenset[Node],
-                column: frozenset[Node]) -> int:
-    return sum(w for u, v, w in edges if u in live and v in live
-               and ((u in column) != (v in column)))
+def direct_loss(
+    edges: tuple[Edge, ...], live: frozenset[Node], column: frozenset[Node]
+) -> int:
+    return sum(
+        w
+        for u, v, w in edges
+        if u in live and v in live and ((u in column) != (v in column))
+    )
 
 
 def direct_gain(edges: tuple[Edge, ...], column: frozenset[Node]) -> int:
     return sum(w for u, v, w in edges if u in column and v in column)
 
 
-def formula_loss(n: int, remaining: frozenset[int], next_y: int,
-                 column: frozenset[Node]) -> int:
+def formula_loss(
+    n: int, remaining: frozenset[int], next_y: int, column: frozenset[Node]
+) -> int:
     selected = frozenset(i for kind, i in column if kind == "X")
     take_y = ("Y", next_y) in column
     early = frozenset(i for i in remaining if i % 2 == 0)
@@ -68,12 +60,15 @@ def formula_loss(n: int, remaining: frozenset[int], next_y: int,
         lost = late - selected if take_y else late & selected
     else:
         lost = frozenset()
-    return (n * len(selected) * (len(remaining) - len(selected))
-            + sum(3 * n + i + 1 for i in lost))
+    return n * len(selected) * (len(remaining) - len(selected)) + sum(
+        3 * n + i + 1 for i in lost
+    )
 
 
-def frontier_connected(edges: tuple[Edge, ...], remaining: frozenset[int]) -> bool:
-    frontier = frozenset(("X", i) for i in remaining) | {("Y", 0)}
+def frontier_connected(
+    edges: tuple[Edge, ...], remaining: frozenset[int], right: int
+) -> bool:
+    frontier = frozenset(("X", i) for i in remaining) | {("Y", right)}
     reached = {next(iter(frontier))}
     while True:
         old_size = len(reached)
@@ -87,45 +82,9 @@ def frontier_connected(edges: tuple[Edge, ...], remaining: frozenset[int]) -> bo
             return reached == frontier
 
 
-def check_instance(n: int) -> dict:
-    edges = graph(n)
-    assert len(edges) == comb(n, 2) + n
-    sequence_pairs = Counter(tuple(sorted((u if u[0] == "X" else ("Y", 0),
-                                            v if v[0] == "X" else ("Y", 0))))
-                             for u, v, _ in edges)
-    assert max(sequence_pairs.values()) == 1
-    assert min(w for _, _, w in edges) == n
-    assert max(w for _, _, w in edges) == 4 * n
-
-    columns_checked = 0
-    states = []
-    for k in range(n - 9):
-        remaining = frozenset(range(k, n))
-        live = alive(remaining, 0)
-        assert frontier_connected(edges, remaining)
-        best = None
-        winners = []
-        for column in legal_columns(remaining, 0):
-            cost = direct_loss(edges, live, column)
-            assert cost == formula_loss(n, remaining, 0, column)
-            columns_checked += 1
-            if best is None or cost < best:
-                best, winners = cost, [column]
-            elif cost == best:
-                winners.append(column)
-        assert winners == [frozenset({("X", k)})], (n, k, best, winners)
-        assert direct_gain(edges, winners[0]) == 0
-        assert best == n * (n - k - 1) + 3 * n + k + 1
-        states.append({"first_remaining": k, "remaining_count": n - k,
-                       "unique_minimum_loss": best})
-
-    # A direct feasible alignment: all singleton characters with Y0, then Y1.
-    clique_column = frozenset(("X", i) for i in range(n)) | {("Y", 0)}
-    feasible_score = direct_gain(edges, clique_column)
-    assert feasible_score >= n * comb(n, 2)
-
-    # Optimize every legal tail alignment, without assuming any greedy choices.
-    tail = tuple(range(n - 9, n))
+def direct_optimum(n: int, edges: tuple[Edge, ...], size: int) -> tuple[int, int]:
+    """Optimize over all legal columns at every reachable suffix state."""
+    tail = tuple(range(n - size, n))
     tail_columns = 0
 
     @lru_cache(None)
@@ -133,13 +92,14 @@ def check_instance(n: int) -> dict:
         nonlocal tail_columns
         if not mask and next_y == 2:
             return 0
-        remaining = frozenset(tail[j] for j in range(9) if mask >> j & 1)
+        remaining = frozenset(tail[j] for j in range(len(tail)) if mask >> j & 1)
         live = alive(remaining, next_y)
         result = 0
         for column in legal_columns(remaining, next_y):
             tail_columns += 1
             assert direct_loss(edges, live, column) == formula_loss(
-                n, remaining, next_y, column)
+                n, remaining, next_y, column
+            )
             next_mask = mask
             for j, i in enumerate(tail):
                 if ("X", i) in column:
@@ -150,22 +110,101 @@ def check_instance(n: int) -> dict:
             result = max(result, score)
         return result
 
-    optimum_tail = maximum_tail((1 << 9) - 1, 0)
-    tail_edge_budget = n * comb(9, 2) + sum(3 * n + i + 1 for i in tail)
-    assert optimum_tail <= tail_edge_budget <= 72 * n
-    return {
-        "n": n,
-        "forced_suffixes": states,
-        "frontier_columns_checked": columns_checked,
-        "all_frontiers_connected": True,
-        "feasible_alignment_score": feasible_score,
-        "clique_lower_bound": n * comb(n, 2),
-        "maximum_arbitrary_tail_score": optimum_tail,
-        "tail_edge_budget": tail_edge_budget,
-        "claimed_tail_bound": 72 * n,
-        "tail_states_optimized": maximum_tail.cache_info().currsize,
-        "tail_columns_checked": tail_columns,
-    }
+    return maximum_tail((1 << size) - 1, 0), tail_columns
+
+
+def joint_best(n: int, size: int, edges: tuple[Edge, ...]) -> int:
+    x = frozenset(("X", i) for i in range(n - size, n))
+    score = max(direct_gain(edges, x | {("Y", b)}) for b in (0, 1))
+    h = (size + 1) // 2
+    assert score == n * comb(size, 2) + h * (4 * n + 1 - h)
+    return score
+
+
+def greedy_witness(n: int, edges: tuple[Edge, ...]) -> int:
+    ranks = {("X", i): i if i < n - 5 else n - 5 + i % 2 for i in range(n)}
+    ranks[("Y", 0)] = n - 5
+    ranks[("Y", 1)] = n - 4
+    assert ranks[("Y", 0)] < ranks[("Y", 1)]
+    return sum(w for u, v, w in edges if ranks[u] == ranks[v])
+
+
+def enumerate_ends(
+    n: int, edges: tuple[Edge, ...], k: int, right: int
+) -> tuple[int, int]:
+    R = frozenset(range(k, n))
+    live = alive(R, 0)
+    assert frontier_connected(edges, R, right)
+    X = frozenset(("X", i) for i in R)
+    frontier = sorted(X) + [("Y", right)]
+    costs = {}
+    for mask in range(1, 1 << len(frontier)):
+        c = frozenset(u for j, u in enumerate(frontier) if (mask >> j) & 1)
+        cost = direct_loss(edges, live, c)
+        flipped = (X - c) | {("Y", 0)} if ("Y", 1) in c else c
+        assert cost == formula_loss(n, R, 0, flipped)
+        costs[c] = cost
+    best = min(costs.values())
+    winners = [c for c, z in costs.items() if z == best]
+    if len(R) > 5:
+        assert winners == [frozenset({("X", k)})]
+        assert best == n * (n - k - 1) + 3 * n + k + 1
+        assert direct_gain(edges, winners[0]) == 0
+        return len(costs), 0
+    assert winners == [
+        frozenset(("X", i) for i in R if i % 2 == right) | {("Y", right)}
+    ]
+    assert best == 6 * n
+    rest = live - winners[0]
+    assert frontier_connected(
+        edges, frozenset(i for t, i in rest if t == "X"), 1 - right
+    )
+    possible = sorted(rest)
+    zero = [
+        column
+        for mask in range(1, 1 << len(possible))
+        if (column := frozenset(u for j, u in enumerate(possible) if mask >> j & 1))
+        and direct_loss(edges, rest, column) == 0
+    ]
+    assert zero == [rest]
+    assert direct_gain(edges, winners[0]) + direct_gain(edges, rest) == 24 * n - 10
+    return len(costs), len(zero)
+
+
+def check_instance(n: int) -> dict:
+    edges = graph(n)
+    assert len(edges) == comb(n, 2) + n
+    sequence_pairs = Counter(
+        tuple(sorted((u if u[0] == "X" else ("Y", 0), v if v[0] == "X" else ("Y", 0))))
+        for u, v, _ in edges
+    )
+    assert max(sequence_pairs.values()) == 1
+    assert min(w for _, _, w in edges) == n
+    assert max(w for _, _, w in edges) == 4 * n
+
+    frontiers = [
+        enumerate_ends(n, edges, k, right) for k in range(n - 4) for right in (0, 1)
+    ]
+    assert sum(z for _, z in frontiers) == 2
+    assert greedy_witness(n, edges) == 24 * n - 10
+    for r in range(7, n + 1):
+        joint_best(n, r, edges)
+    size = min(n, 9)
+    score, tested = direct_optimum(n, edges, size)
+    if n >= 7:
+        assert score == joint_best(n, size, edges)
+    if size == 9:
+        assert score == 56 * n - 20
+        assert (
+            score
+            <= n * comb(9, 2) + sum(3 * n + i + 1 for i in range(n - 9, n))
+            <= 72 * n
+        )
+    if 10 <= n <= 11:
+        full, extra = direct_optimum(n, edges, n)
+        assert full == joint_best(n, n, edges)
+        tested += extra
+    return {"frontier": sum(z for z, _ in frontiers), "dp": tested}
 
 
 def check_rectangle() -> int:
@@ -182,22 +221,17 @@ def check_rectangle() -> int:
     return count
 
 
-def main() -> None:
-    instances = [check_instance(n) for n in range(10, 15)]
-    result = {
-        "method": "literal weighted edges and exhaustive legal-column enumeration",
-        "instances": instances,
-        "forced_suffixes_checked": sum(len(x["forced_suffixes"]) for x in instances),
-        "frontier_columns_checked": sum(x["frontier_columns_checked"] for x in instances),
-        "tail_columns_checked": sum(x["tail_columns_checked"] for x in instances),
-        "rectangle_integer_points_checked": check_rectangle(),
-        "lean_compiled": False,
-        "palomar_run": False,
+def main():
+    if not __debug__:
+        raise SystemExit("Use a Python interpreter with assertions enabled")
+    instances = [check_instance(n) for n in range(5, 15)]
+    summary = {
+        "frontier_columns": sum(x["frontier"] for x in instances),
+        "arbitrary_columns": sum(x["dp"] for x in instances),
+        "rectangle": check_rectangle(),
     }
-    output = Path(__file__).with_name("graph_checks.json")
-    output.write_text(json.dumps(result, indent=2) + "\n")
-    print(json.dumps({k: v for k, v in result.items() if k != "instances"}, indent=2))
-    print(f"Detailed results: {output.name}")
+    print(json.dumps(summary, sort_keys=True))
+    print("Direct edge checks and exhaustive continuation search passed.")
 
 
 if __name__ == "__main__":

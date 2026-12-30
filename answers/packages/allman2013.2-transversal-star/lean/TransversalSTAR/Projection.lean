@@ -1,5 +1,8 @@
-import TransversalSTAR.Pruning
+module
 
+public import TransversalSTAR.Pruning
+
+@[expose] public section
 namespace TransversalSTAR
 
 open scoped BigOperators
@@ -19,6 +22,7 @@ theorem sum_ind_finset (C : Finset α) : (∑ a : α, ind (a ∈ C)) = (C.card :
       rw [Finset.sum_ite_mem_eq]
       simp
 
+omit [Fintype σ] [DecidableEq σ] in
 theorem uniformChoice_normalized (samples : σ → Finset α)
     (hs : ∀ s, (samples s).Nonempty) (s : σ) :
     (∑ a, uniformChoice samples s a) = 1 := by
@@ -27,6 +31,7 @@ theorem uniformChoice_normalized (samples : σ → Finset α)
   have hc : (samples s).card ≠ 0 := Nat.ne_of_gt (Finset.card_pos.mpr (hs s))
   exact mul_inv_cancel₀ (Nat.cast_ne_zero.mpr hc)
 
+omit [Fintype σ] [DecidableEq σ] in
 theorem uniformChoice_region (samples : σ → Finset α) (s : σ) (C : Finset α) :
     regionMass (uniformChoice samples) s C =
       ((samples s ∩ C).card : ℝ) / (samples s).card := by
@@ -51,6 +56,7 @@ private def paired (i j s : σ) : Prop := s = i ∨ s = j
 private instance (i j s : σ) : Decidable (paired i j s) :=
   inferInstanceAs (Decidable (s = i ∨ s = j))
 
+omit [Fintype σ] [DecidableEq σ] [Fintype α] [DecidableEq α] in
 private theorem pair_forall (L : Finset α) (u : σ → α) (i j : σ) :
     (∀ s, paired i j s → u s ∈ L) ↔ (u i ∈ L ∧ u j ∈ L) := by
   constructor
@@ -58,6 +64,7 @@ private theorem pair_forall (L : Finset α) (u : σ → α) (i j : σ) :
     exact ⟨h i (Or.inl rfl), h j (Or.inr rfl)⟩
   · rintro ⟨hi, hj⟩ s (rfl | rfl) <;> assumption
 
+omit [Fintype σ] [DecidableEq σ] [Fintype α] [DecidableEq α] in
 private theorem others_forall (R : Finset α) (u : σ → α) (i j : σ) :
     (∀ s, ¬paired i j s → u s ∉ R) ↔ ¬∃ s, s ≠ i ∧ s ≠ j ∧ u s ∈ R := by
   constructor
@@ -68,8 +75,9 @@ private theorem others_forall (R : Finset α) (u : σ → α) (i j : σ) :
     have hj : s ≠ j := fun he => hs (Or.inr he)
     exact h ⟨s, hi, hj, hm⟩
 
+omit [DecidableEq σ] [Fintype α] [DecidableEq α] in
 /-- The branch indicator is a difference of two products of single-species factors. -/
-theorem oriented_product_identity (L R : Finset α) (u : σ → α) (i j : σ) :
+private theorem oriented_product_identity (L R : Finset α) (u : σ → α) (i j : σ) :
     orientedScore L R u i j =
       (∏ s, ind (paired i j s → u s ∈ L)) -
         ∏ s, ind ((paired i j s → u s ∈ L) ∧
@@ -96,6 +104,7 @@ private theorem pair_product (a : σ → ℝ) (i j : σ) (hij : i ≠ j) :
           simp [paired, hs.1, hs.2]
     _ = a i * a j := by simp [paired]
 
+omit [Fintype σ] [DecidableEq σ] [DecidableEq α] in
 private theorem mass_complement (q : σ → α → ℝ)
     (hq : ∀ s, ∑ a, q s a = 1) (s : σ) (R : Finset α) :
     (∑ a, q s a * ind (a ∉ R)) = 1 - regionMass q s R := by
@@ -103,7 +112,8 @@ private theorem mass_complement (q : σ → α → ℝ)
   rw [Finset.sum_sub_distrib, hq]
   rfl
 
-/-- Exact local expectation; there is no division by a possibly zero occupancy factor. -/
+omit [DecidableEq α] in
+/-- Exact local expectation obtained by multiplying occupancy factors. -/
 theorem oriented_mean (q : σ → α → ℝ) (hq : ∀ s, ∑ a, q s a = 1)
     (L R : Finset α) (i j : σ) (hij : i ≠ j) :
     (∑ u : σ → α, jointWeight q u * orientedScore L R u i j) =
@@ -146,6 +156,7 @@ end LocalFormula
 
 section PrunedTree
 
+omit [Fintype σ] [DecidableEq σ] [Fintype α] in
 theorem prunedDepth_zero (T : Tree α) (u : σ → α) (i j : σ)
     (h : ¬(u i ∈ T.leaves ∧ u j ∈ T.leaves)) : prunedDepth u i j T = 0 := by
   classical
@@ -160,6 +171,7 @@ theorem prunedDepth_zero (T : Tree α) (u : σ → α) (i j : σ)
         exact h ⟨Finset.mem_union_right _ hp.1, Finset.mem_union_right _ hp.2⟩
       simp [prunedDepth, hl, hr]
 
+omit [Fintype σ] [DecidableEq σ] [Fintype α] in
 theorem eventDepth_zero (T : Tree α) (u : σ → α) (i j : σ)
     (h : ¬(u i ∈ T.leaves ∧ u j ∈ T.leaves)) : eventDepth u i j T = 0 := by
   classical
@@ -174,6 +186,7 @@ theorem eventDepth_zero (T : Tree α) (u : σ → α) (i j : σ)
         exact h ⟨Finset.mem_union_right _ hp.1, Finset.mem_union_right _ hp.2⟩
       simp [eventDepth, ihl hl, ihr hr, orientedScore, orientedEvent, ind, hl, hr]
 
+omit [Fintype σ] [DecidableEq σ] [Fintype α] [DecidableEq α] in
 private theorem occupied_iff_other (L R : Finset α) (u : σ → α) (i j : σ)
     (hd : Disjoint L R) (hi : u i ∈ L) (hj : u j ∈ L) :
     (∃ s, s ≠ i ∧ s ≠ j ∧ u s ∈ R) ↔ (∃ s, u s ∈ R) := by
@@ -189,6 +202,7 @@ private theorem occupied_iff_other (L R : Finset α) (u : σ → α) (i j : σ)
       subst s
       exact Finset.disjoint_left.mp hd hj hs
 
+omit [DecidableEq σ] [Fintype α] in
 /-- The path recursion equals the sum over precisely the surviving branching ancestors. -/
 theorem prunedDepth_eq_eventDepth (T : Tree α) (hT : T.Valid)
     (u : σ → α) (i j : σ) : prunedDepth u i j T = eventDepth u i j T := by
@@ -222,7 +236,7 @@ theorem eventDepth_mean (q : σ → α → ℝ) (hq : ∀ s, ∑ a, q s a = 1)
       simp only [eventDepth, fastDepth, mul_add, Finset.sum_add_distrib]
       rw [ihl, ihr, oriented_mean q hq _ _ i j hij, oriented_mean q hq _ _ i j hij]
 
-/-- Main deterministic theorem: the occupancy formula computes the exact transversal average. -/
+/-- The occupancy formula computes the exact transversal average. -/
 theorem projection_formula (q : σ → α → ℝ) (hq : ∀ s, ∑ a, q s a = 1)
     (T : Tree α) (hT : T.Valid) (i j : σ) (hij : i ≠ j) :
     projectedDepth q T i j = fastDepth q i j T := by
@@ -233,16 +247,16 @@ theorem projection_formula (q : σ → α → ℝ) (hq : ∀ s, ∑ a, q s a = 1
 theorem star_formula (q : σ → α → ℝ) (hq : ∀ s, ∑ a, q s a = 1)
     (T : Tree α) (hT : T.Valid) (i j : σ) (hij : i ≠ j) :
     projectedSTAR q T i j = 2 * ((Fintype.card σ : ℝ) - fastDepth q i j T) := by
-  simp only [projectedSTAR, hij, if_false]
+  simp only [projectedSTAR, hij, ite_false]
   rw [projection_formula q hq T hT i j hij]
 
-/-- The defined STAR matrix really is the average of the literal pruned-tree matrices. -/
+/-- The STAR matrix is the average of the literal pruned-tree matrices. -/
 theorem star_literal_average (q : σ → α → ℝ) (hq : ∀ s, ∑ a, q s a = 1)
     (T : Tree α) (i j : σ) (hij : i ≠ j) :
     projectedSTAR q T i j = ∑ u : σ → α, jointWeight q u *
       (2 * ((Fintype.card σ : ℝ) -
         Tree.optionDepth (u i) (u j) (T.retain (selected u)))) := by
-  simp only [projectedSTAR, hij, if_false, projectedDepth, depth_after_literal_pruning]
+  simp only [projectedSTAR, hij, ite_false, projectedDepth, depth_after_literal_pruning]
   have hmass := joint_mass q hq
   calc
     2 * ((Fintype.card σ : ℝ) - ∑ u : σ → α, jointWeight q u * prunedDepth u i j T) =

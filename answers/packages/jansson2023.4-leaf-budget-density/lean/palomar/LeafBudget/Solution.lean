@@ -1,239 +1,37 @@
-import Mathlib
+module
 
+public import LeafBudget
+
+@[expose] public section
 namespace LeafBudgetChallenge
 
-structure Triplet where
-  left : ℕ
-  right : ℕ
-  out : ℕ
-  deriving DecidableEq
-
-def Proper (t : Triplet) : Prop :=
-  t.left ≠ t.right ∧ t.left ≠ t.out ∧ t.right ≠ t.out
-
-def support (t : Triplet) : Finset ℕ := {t.left, t.right, t.out}
-
-def Laminar (H : Finset (Finset ℕ)) : Prop :=
-  ∀ A ∈ H, ∀ B ∈ H, A ⊆ B ∨ B ⊆ A ∨ Disjoint A B
-
-def TreeOn (S : Finset ℕ) (H : Finset (Finset ℕ)) : Prop :=
-  S.Nonempty ∧ S ∈ H ∧
-  (∀ x ∈ S, {x} ∈ H) ∧
-  (∀ C ∈ H, C.Nonempty ∧ C ⊆ S) ∧ Laminar H
-
-def Displays (S : Finset ℕ) (H : Finset (Finset ℕ)) (t : Triplet) : Prop :=
-  support t ⊆ S ∧ ∃ C ∈ H, t.left ∈ C ∧ t.right ∈ C ∧ t.out ∉ C
-
-def restrict (H : Finset (Finset ℕ)) (S : Finset ℕ) : Finset (Finset ℕ) :=
-  (H.image (fun C => C ∩ S)).filter Finset.Nonempty
-
-def complete (S : Finset ℕ) (F : Finset (Finset ℕ)) : Finset (Finset ℕ) :=
-  insert S (F ∪ S.image (fun x => {x}))
-
-def suffixes (S : Finset ℕ) : Finset (Finset ℕ) :=
-  S.image (fun j => S.filter (fun x => j ≤ x))
-
-def caterpillar (S : Finset ℕ) : Finset (Finset ℕ) := complete S (suffixes S)
-
-noncomputable def score {ι : Type*} (I : Finset ι) (t : ι → Triplet)
-    (w : ι → ℚ) (S : Finset ℕ) (H : Finset (Finset ℕ)) : ℚ := by
-  classical
-  exact ∑ i ∈ I, if Displays S H (t i) then w i else 0
-
-noncomputable def mass {ι : Type*} (I : Finset ι) (t : ι → Triplet)
-    (w : ι → ℚ) (S : Finset ℕ) : ℚ := by
-  classical
-  exact ∑ i ∈ I, if support (t i) ⊆ S then w i else 0
-
-noncomputable def hyperMass {ι : Type*} (I : Finset ι) (e : ι → Finset ℕ)
-    (w : ι → ℚ) (S : Finset ℕ) : ℚ := by
-  classical
-  exact ∑ i ∈ I, if e i ⊆ S then w i else 0
-
-def Compatible {ι : Type*} (I : Finset ι) (t : ι → Triplet)
-    (U : Finset ℕ) (H : Finset (Finset ℕ)) : Prop :=
-  TreeOn U H ∧ ∀ i ∈ I, Proper (t i) ∧ Displays U H (t i)
-
-def BudgetFeasible (U : Finset ℕ) (k : ℕ) (S : Finset ℕ) : Prop :=
-  S ⊆ U ∧ S.card = k ∧ S.Nonempty
-
-def PairTriplet (p : ℕ × ℕ) : Triplet := ⟨p.1 + 1, p.2 + 1, 0⟩
-
-def lift (V : Finset ℕ) : Finset ℕ := insert 0 (V.image Nat.succ)
-
-def unlift (S : Finset ℕ) : Finset ℕ := (S.erase 0).image Nat.pred
-
-noncomputable def edgeMass (E : Finset (ℕ × ℕ)) (w : (ℕ × ℕ) → ℚ)
-    (V : Finset ℕ) : ℚ := by
-  classical
-  exact ∑ p ∈ E, if p.1 ∈ V ∧ p.2 ∈ V then w p else 0
+open LeafBudget Finset
 
 theorem restriction_tree {U S : Finset ℕ} {H : Finset (Finset ℕ)}
     (hH : TreeOn U H) (hS : S.Nonempty) (hSU : S ⊆ U) :
     TreeOn S (restrict H S) := by
-  classical
-  rcases hH with ⟨hU, hroot, hsing, hsub, hlam⟩
-  have hUS : U ∩ S = S := Finset.inter_eq_right.mpr hSU
-  refine ⟨hS, ?_, ?_, ?_, ?_⟩
-  · apply Finset.mem_filter.mpr
-    refine ⟨?_, hS⟩
-    exact Finset.mem_image.mpr ⟨U, hroot, hUS⟩
-  · intro x hx
-    apply Finset.mem_filter.mpr
-    refine ⟨?_, Finset.singleton_nonempty x⟩
-    apply Finset.mem_image.mpr
-    refine ⟨{x}, hsing x (hSU hx), ?_⟩
-    ext y
-    simp only [Finset.mem_inter, Finset.mem_singleton]
-    constructor
-    · exact fun h => h.1
-    · intro hy
-      subst y
-      exact ⟨rfl, hx⟩
-  · intro C hC
-    obtain ⟨himage, hne⟩ := Finset.mem_filter.mp hC
-    obtain ⟨A, hA, rfl⟩ := Finset.mem_image.mp himage
-    exact ⟨hne, Finset.inter_subset_right⟩
-  · intro A hA B hB
-    obtain ⟨a, ha, rfl⟩ := Finset.mem_image.mp (Finset.mem_filter.mp hA).1
-    obtain ⟨b, hb, rfl⟩ := Finset.mem_image.mp (Finset.mem_filter.mp hB).1
-    rcases hlam a ha b hb with hab | hba | hd
-    · exact Or.inl (fun x hx => Finset.mem_inter.mpr
-        ⟨hab (Finset.mem_inter.mp hx).1, (Finset.mem_inter.mp hx).2⟩)
-    · exact Or.inr (Or.inl (fun x hx => Finset.mem_inter.mpr
-        ⟨hba (Finset.mem_inter.mp hx).1, (Finset.mem_inter.mp hx).2⟩))
-    · right; right
-      apply Finset.disjoint_left.mpr
-      intro x hx hy
-      exact Finset.disjoint_left.mp hd (Finset.mem_inter.mp hx).1
-        (Finset.mem_inter.mp hy).1
+  exact LeafBudget.restriction_tree hH hS hSU
 
 theorem restriction_display {U S : Finset ℕ} {H : Finset (Finset ℕ)}
     (hSU : S ⊆ U) (t : Triplet) :
     Displays S (restrict H S) t ↔ support t ⊆ S ∧ Displays U H t := by
-  classical
-  constructor
-  · rintro ⟨htS, C, hC, hl, hr, ho⟩
-    obtain ⟨A, hA, rfl⟩ := Finset.mem_image.mp (Finset.mem_filter.mp hC).1
-    refine ⟨htS, Finset.Subset.trans htS hSU, A, hA,
-      (Finset.mem_inter.mp hl).1, (Finset.mem_inter.mp hr).1, ?_⟩
-    intro hout
-    apply ho
-    exact Finset.mem_inter.mpr ⟨hout, htS (by simp [support])⟩
-  · rintro ⟨htS, htU, A, hA, hl, hr, ho⟩
-    have hlS : t.left ∈ S := htS (by simp [support])
-    have hrS : t.right ∈ S := htS (by simp [support])
-    refine ⟨htS, A ∩ S, ?_, Finset.mem_inter.mpr ⟨hl, hlS⟩,
-      Finset.mem_inter.mpr ⟨hr, hrS⟩, ?_⟩
-    · exact Finset.mem_filter.mpr ⟨Finset.mem_image.mpr ⟨A, hA, rfl⟩,
-        ⟨t.left, Finset.mem_inter.mpr ⟨hl, hlS⟩⟩⟩
-    · exact fun h => ho (Finset.mem_inter.mp h).1
-
-theorem complete_tree {S : Finset ℕ} {F : Finset (Finset ℕ)}
-    (hS : S.Nonempty) (hF : ∀ C ∈ F, C.Nonempty ∧ C ⊆ S)
-    (hlam : Laminar F) : TreeOn S (complete S F) := by
-  classical
-  have member : ∀ C ∈ complete S F, C = S ∨ C ∈ F ∨ ∃ x ∈ S, C = {x} := by
-    intro C hC
-    rcases Finset.mem_insert.mp hC with h | h
-    · exact Or.inl h
-    · rcases Finset.mem_union.mp h with h | h
-      · exact Or.inr (Or.inl h)
-      · obtain ⟨x, hx, heq⟩ := Finset.mem_image.mp h
-        exact Or.inr (Or.inr ⟨x, hx, heq.symm⟩)
-  have sub : ∀ C ∈ complete S F, C.Nonempty ∧ C ⊆ S := by
-    intro C hC
-    rcases member C hC with rfl | h | ⟨x, hx, rfl⟩
-    · exact ⟨hS, Finset.Subset.refl S⟩
-    · exact hF C h
-    · exact ⟨Finset.singleton_nonempty x, Finset.singleton_subset_iff.mpr hx⟩
-  have single : ∀ (x : ℕ) (B : Finset ℕ),
-      {x} ⊆ B ∨ B ⊆ {x} ∨ Disjoint ({x} : Finset ℕ) B := by
-    intro x B
-    by_cases hx : x ∈ B
-    · exact Or.inl (Finset.singleton_subset_iff.mpr hx)
-    · exact Or.inr (Or.inr (Finset.disjoint_singleton_left.mpr hx))
-  refine ⟨hS, by simp [complete], ?_, sub, ?_⟩
-  · intro x hx
-    simp only [complete, Finset.mem_insert, Finset.mem_union]
-    exact Or.inr (Or.inr (Finset.mem_image.mpr ⟨x, hx, rfl⟩))
-  · intro A hA B hB
-    rcases member A hA with rfl | ha | ⟨x, hx, rfl⟩
-    · exact Or.inr (Or.inl (sub B hB).2)
-    · rcases member B hB with rfl | hb | ⟨y, hy, rfl⟩
-      · exact Or.inl (hF A ha).2
-      · exact hlam A ha B hb
-      · rcases single y A with h | h | h
-        · exact Or.inr (Or.inl h)
-        · exact Or.inl h
-        · exact Or.inr (Or.inr h.symm)
-    · exact single x B
+  exact LeafBudget.restriction_display hSU t
 
 theorem caterpillar_tree {S : Finset ℕ} (hS : S.Nonempty) :
     TreeOn S (caterpillar S) := by
-  classical
-  apply complete_tree hS
-  · intro C hC
-    obtain ⟨j, hj, rfl⟩ := Finset.mem_image.mp hC
-    exact ⟨⟨j, Finset.mem_filter.mpr ⟨hj, le_rfl⟩⟩, Finset.filter_subset _ _⟩
-  · intro A hA B hB
-    obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hA
-    obtain ⟨j, hj, rfl⟩ := Finset.mem_image.mp hB
-    rcases le_total i j with hij | hji
-    · right; left
-      intro x hx
-      obtain ⟨hxS, hjx⟩ := Finset.mem_filter.mp hx
-      exact Finset.mem_filter.mpr ⟨hxS, le_trans hij hjx⟩
-    · left
-      intro x hx
-      obtain ⟨hxS, hix⟩ := Finset.mem_filter.mp hx
-      exact Finset.mem_filter.mpr ⟨hxS, le_trans hji hix⟩
-
-theorem caterpillar_display {S : Finset ℕ} {a b c : ℕ}
-    (ha : a ∈ S) (hb : b ∈ S) (hc : c ∈ S) (hab : a < b) (hbc : b < c) :
-    Displays S (caterpillar S) ⟨b, c, a⟩ := by
-  classical
-  refine ⟨?_, S.filter (fun x => b ≤ x), ?_, ?_, ?_, ?_⟩
-  · intro x hx
-    simp only [support, Finset.mem_insert, Finset.mem_singleton] at hx
-    rcases hx with rfl | rfl | rfl <;> assumption
-  · apply Finset.mem_insert.mpr
-    right
-    apply Finset.mem_union.mpr
-    left
-    exact Finset.mem_image.mpr ⟨b, hb, rfl⟩
-  · exact Finset.mem_filter.mpr ⟨hb, le_rfl⟩
-  · exact Finset.mem_filter.mpr ⟨hc, le_of_lt hbc⟩
-  · intro h
-    exact (not_le_of_gt hab) (Finset.mem_filter.mp h).2
+  exact LeafBudget.caterpillar_tree hS
 
 theorem score_le_mass {ι : Type*} (I : Finset ι) (t : ι → Triplet)
     (w : ι → ℚ) (hw : ∀ i ∈ I, 0 ≤ w i)
     (S : Finset ℕ) (H : Finset (Finset ℕ)) :
     score I t w S H ≤ mass I t w S := by
-  classical
-  unfold score mass
-  apply Finset.sum_le_sum
-  intro i hi
-  by_cases hd : Displays S H (t i)
-  · simp [hd, hd.1]
-  · simp only [hd, if_false]
-    split_ifs
-    · exact hw i hi
-    · exact le_rfl
+  exact LeafBudget.score_le_mass I t w hw S H
 
 theorem compatible_restriction_score {ι : Type*} (I : Finset ι)
     (t : ι → Triplet) (w : ι → ℚ) {U S : Finset ℕ}
     {H : Finset (Finset ℕ)} (hcompat : Compatible I t U H) (hSU : S ⊆ U) :
     score I t w S (restrict H S) = mass I t w S := by
-  classical
-  unfold score mass
-  apply Finset.sum_congr rfl
-  intro i hi
-  have hd : Displays S (restrict H S) (t i) ↔ support (t i) ⊆ S := by
-    rw [restriction_display hSU]
-    exact and_iff_left (hcompat.2 i hi).2
-  simp only [hd]
+  exact LeafBudget.compatible_restriction_score I t w hcompat hSU
 
 theorem compatible_budget_threshold {ι : Type*} (I : Finset ι)
     (t : ι → Triplet) (w : ι → ℚ) (hw : ∀ i ∈ I, 0 ≤ w i)
@@ -241,13 +39,7 @@ theorem compatible_budget_threshold {ι : Type*} (I : Finset ι)
     (k : ℕ) (b : ℚ) :
     (∃ S K, BudgetFeasible U k S ∧ TreeOn S K ∧ b ≤ score I t w S K) ↔
     ∃ S, BudgetFeasible U k S ∧ b ≤ mass I t w S := by
-  constructor
-  · rintro ⟨S, K, hS, hK, hb⟩
-    exact ⟨S, hS, le_trans hb (score_le_mass I t w hw S K)⟩
-  · rintro ⟨S, hS, hb⟩
-    refine ⟨S, restrict H S, hS, restriction_tree hcompat.1 hS.2.2 hS.1, ?_⟩
-    rw [compatible_restriction_score I t w hcompat hS.1]
-    exact hb
+  exact LeafBudget.compatible_budget_threshold I t w hw hcompat k b
 
 theorem compatible_optimizer {ι : Type*} (I : Finset ι)
     (t : ι → Triplet) (w : ι → ℚ) (hw : ∀ i ∈ I, 0 ≤ w i)
@@ -257,157 +49,58 @@ theorem compatible_optimizer {ι : Type*} (I : Finset ι)
     TreeOn S (restrict H S) ∧
     ∀ A K, BudgetFeasible U k A → TreeOn A K →
       score I t w A K ≤ score I t w S (restrict H S) := by
-  refine ⟨restriction_tree hcompat.1 hS.2.2 hS.1, ?_⟩
-  intro A K hA hK
-  rw [compatible_restriction_score I t w hcompat hS.1]
-  exact le_trans (score_le_mass I t w hw A K) (hmax A hA)
-
-theorem hypergraph_realization {ι : Type*} (I : Finset ι)
-    (a b c : ι → ℕ) (U : Finset ℕ) (hU : U.Nonempty)
-    (hlabels : ∀ i ∈ I, a i ∈ U ∧ b i ∈ U ∧ c i ∈ U)
-    (horder : ∀ i ∈ I, a i < b i ∧ b i < c i) :
-    Compatible I (fun i => ⟨b i, c i, a i⟩) U (caterpillar U) := by
-  refine ⟨caterpillar_tree hU, ?_⟩
-  intro i hi
-  obtain ⟨ha, hb, hc⟩ := hlabels i hi
-  obtain ⟨hab, hbc⟩ := horder i hi
-  refine ⟨⟨ne_of_lt hbc, ne_of_gt hab, ne_of_gt (lt_trans hab hbc)⟩, ?_⟩
-  exact caterpillar_display ha hb hc hab hbc
-
-theorem oriented_support (a b c : ℕ) :
-    support (⟨b, c, a⟩ : Triplet) = ({a, b, c} : Finset ℕ) := by
-  ext x
-  simp only [support, Finset.mem_insert, Finset.mem_singleton]
-  tauto
-
-theorem support_unique {t u : Triplet} (h : support t ≠ support u) : t ≠ u := by
-  intro heq
-  exact h (congrArg support heq)
-
-theorem orientation_mass {ι : Type*} (I : Finset ι) (a b c : ι → ℕ)
-    (w : ι → ℚ) (S : Finset ℕ) :
-    mass I (fun i => ⟨b i, c i, a i⟩) w S =
-      hyperMass I (fun i => {a i, b i, c i}) w S := by
-  classical
-  unfold mass hyperMass
-  apply Finset.sum_congr rfl
-  intro i hi
-  rw [oriented_support]
+  exact LeafBudget.compatible_optimizer I t w hw hcompat k hS hmax
 
 theorem weighted_transfer {ι : Type*} (I : Finset ι) (t : ι → Triplet)
     (w : ι → ℚ) {U S A : Finset ℕ} {H : Finset (Finset ℕ)}
     (hcompat : Compatible I t U H) (hSU : S ⊆ U)
     (r : ℚ) (happrox : r * mass I t w A ≤ mass I t w S) :
     r * mass I t w A ≤ score I t w S (restrict H S) := by
-  rw [compatible_restriction_score I t w hcompat hSU]
-  exact happrox
+  exact LeafBudget.weighted_transfer I t w hcompat hSU r happrox
 
-theorem mem_lift_succ (V : Finset ℕ) (v : ℕ) : v + 1 ∈ lift V ↔ v ∈ V := by
-  simp [lift, Nat.succ_eq_add_one]
+theorem hypergraph_realization {ι : Type*} (I : Finset ι)
+    (a b c : ι → ℕ) (U : Finset ℕ) (hU : U.Nonempty)
+    (hlabels : ∀ i ∈ I, a i ∈ U ∧ b i ∈ U ∧ c i ∈ U)
+    (horder : ∀ i ∈ I, a i < b i ∧ b i < c i) :
+    Compatible I (fun i => ⟨b i, c i, a i⟩) U (caterpillar U) := by
+  exact LeafBudget.hypergraph_realization I a b c U hU hlabels horder
 
-theorem lift_card (V : Finset ℕ) : (lift V).card = V.card + 1 := by
-  classical
-  have hzero : 0 ∉ V.image Nat.succ := by simp
-  rw [lift, Finset.card_insert_of_notMem hzero,
-    Finset.card_image_of_injective V Nat.succ_injective]
+theorem oriented_support (a b c : ℕ) :
+    support (⟨b, c, a⟩ : Triplet) = ({a, b, c} : Finset ℕ) := by
+  exact LeafBudget.oriented_support a b c
 
-theorem pair_proper {p : ℕ × ℕ} (hp : p.1 ≠ p.2) : Proper (PairTriplet p) := by
-  dsimp [Proper, PairTriplet]
-  omega
+theorem orientation_mass {ι : Type*} (I : Finset ι) (a b c : ι → ℕ)
+    (w : ι → ℚ) (S : Finset ℕ) :
+    mass I (fun i => ⟨b i, c i, a i⟩) w S =
+      hyperMass I (fun i => {a i, b i, c i}) w S := by
+  exact LeafBudget.orientation_mass I a b c w S
 
-theorem pair_support_lift (p : ℕ × ℕ) (V : Finset ℕ) :
-    support (PairTriplet p) ⊆ lift V ↔ p.1 ∈ V ∧ p.2 ∈ V := by
-  simp [support, PairTriplet, Finset.insert_subset_iff,
-    Finset.singleton_subset_iff, mem_lift_succ, lift]
-
-theorem outgroup_mass (E : Finset (ℕ × ℕ)) (w : (ℕ × ℕ) → ℚ)
-    (V : Finset ℕ) : mass E PairTriplet w (lift V) = edgeMass E w V := by
-  classical
-  unfold mass edgeMass
-  apply Finset.sum_congr rfl
-  intro p hp
-  rw [pair_support_lift]
-
-theorem absent_outgroup_zero (E : Finset (ℕ × ℕ)) (w : (ℕ × ℕ) → ℚ)
-    (S : Finset ℕ) (hzero : 0 ∉ S) : mass E PairTriplet w S = 0 := by
-  classical
-  unfold mass
-  apply Finset.sum_eq_zero
-  intro p hp
-  have hnot : ¬support (PairTriplet p) ⊆ S := by
-    intro h
-    apply hzero
-    exact h (by simp [support, PairTriplet])
-  simp [hnot]
-
-theorem lift_unlift {S : Finset ℕ} (hzero : 0 ∈ S) : lift (unlift S) = S := by
-  classical
-  ext x
-  by_cases hx : x = 0
-  · subst x
-    simp [lift, hzero]
-  · constructor
-    · intro h
-      rcases Finset.mem_insert.mp h with h | h
-      · exact False.elim (hx h)
-      · obtain ⟨y, hy, rfl⟩ := Finset.mem_image.mp h
-        obtain ⟨z, hz, rfl⟩ := Finset.mem_image.mp hy
-        have hz0 : z ≠ 0 := (Finset.mem_erase.mp hz).1
-        have hzS : z ∈ S := (Finset.mem_erase.mp hz).2
-        simpa [Nat.succ_pred_eq_of_pos (Nat.pos_of_ne_zero hz0)] using hzS
-    · intro h
-      apply Finset.mem_insert.mpr
-      right
-      apply Finset.mem_image.mpr
-      refine ⟨x.pred, ?_, Nat.succ_pred_eq_of_pos (Nat.pos_of_ne_zero hx)⟩
-      apply Finset.mem_image.mpr
-      exact ⟨x, Finset.mem_erase.mpr ⟨hx, h⟩, rfl⟩
-
-theorem unlift_subset {U S : Finset ℕ} (hS : S ⊆ lift U) : unlift S ⊆ U := by
-  classical
-  intro x hx
-  obtain ⟨y, hy, rfl⟩ := Finset.mem_image.mp hx
-  have hyU := hS (Finset.mem_erase.mp hy).2
-  rcases Finset.mem_insert.mp hyU with hz | hs
-  · exact False.elim ((Finset.mem_erase.mp hy).1 hz)
-  · obtain ⟨z, hz, rfl⟩ := Finset.mem_image.mp hs
-    simpa using hz
-
-theorem unlift_card {S : Finset ℕ} (hzero : 0 ∈ S) :
-    (unlift S).card + 1 = S.card := by
-  rw [← lift_card, lift_unlift hzero]
+theorem support_unique {t u : Triplet} (h : support t ≠ support u) : t ≠ u := by
+  exact LeafBudget.support_unique h
 
 theorem outgroup_tree {U : Finset ℕ} (hU : U.Nonempty) :
     TreeOn (lift U) (complete (lift U) {U.image Nat.succ}) := by
-  classical
-  apply complete_tree (by simp [lift])
-  · intro C hC
-    have heq : C = U.image Nat.succ := Finset.mem_singleton.mp hC
-    subst C
-    refine ⟨?_, ?_⟩
-    · obtain ⟨x, hx⟩ := hU
-      exact ⟨Nat.succ x, Finset.mem_image.mpr ⟨x, hx, rfl⟩⟩
-    · intro x hx
-      exact Finset.mem_insert.mpr (Or.inr hx)
-  · intro A hA B hB
-    have ha : A = U.image Nat.succ := Finset.mem_singleton.mp hA
-    have hb : B = U.image Nat.succ := Finset.mem_singleton.mp hB
-    subst A; subst B
-    exact Or.inl (Finset.Subset.refl _)
+  exact LeafBudget.outgroup_tree hU
 
 theorem outgroup_compatible (E : Finset (ℕ × ℕ)) (U : Finset ℕ)
     (hU : U.Nonempty) (hE : ∀ p ∈ E, p.1 ∈ U ∧ p.2 ∈ U ∧ p.1 ≠ p.2) :
     Compatible E PairTriplet (lift U) (complete (lift U) {U.image Nat.succ}) := by
-  classical
-  refine ⟨outgroup_tree hU, ?_⟩
-  intro p hp
-  obtain ⟨hl, hr, hne⟩ := hE p hp
-  refine ⟨pair_proper hne, (pair_support_lift p U).mpr ⟨hl, hr⟩,
-    U.image Nat.succ, ?_, ?_, ?_, ?_⟩
-  · simp [complete]
-  · exact Finset.mem_image.mpr ⟨p.1, hl, rfl⟩
-  · exact Finset.mem_image.mpr ⟨p.2, hr, rfl⟩
-  · simp [PairTriplet]
+  exact LeafBudget.outgroup_compatible E U hU hE
+
+theorem outgroup_mass (E : Finset (ℕ × ℕ)) (w : (ℕ × ℕ) → ℚ)
+    (V : Finset ℕ) : mass E PairTriplet w (lift V) = edgeMass E w V := by
+  exact LeafBudget.outgroup_mass E w V
+
+theorem absent_outgroup_zero (E : Finset (ℕ × ℕ)) (w : (ℕ × ℕ) → ℚ)
+    (S : Finset ℕ) (hzero : 0 ∉ S) : mass E PairTriplet w S = 0 := by
+  exact LeafBudget.absent_outgroup_zero E w S hzero
+
+theorem lift_unlift {S : Finset ℕ} (hzero : 0 ∈ S) : lift (unlift S) = S := by
+  exact LeafBudget.lift_unlift hzero
+
+theorem unlift_card {S : Finset ℕ} (hzero : 0 ∈ S) :
+    (unlift S).card + 1 = S.card := by
+  exact LeafBudget.unlift_card hzero
 
 theorem outgroup_positive_threshold (E : Finset (ℕ × ℕ))
     (w : (ℕ × ℕ) → ℚ) (hw : ∀ p ∈ E, 0 ≤ w p)
@@ -417,29 +110,402 @@ theorem outgroup_positive_threshold (E : Finset (ℕ × ℕ))
     (∃ S H, BudgetFeasible (lift U) (k + 1) S ∧ TreeOn S H ∧
       b ≤ score E PairTriplet w S H) ↔
     ∃ V, V ⊆ U ∧ V.card = k ∧ b ≤ edgeMass E w V := by
-  classical
-  rw [compatible_budget_threshold E PairTriplet w hw
-    (outgroup_compatible E U hU hE)]
-  constructor
-  · rintro ⟨S, hS, hscore⟩
-    have hzero : 0 ∈ S := by
-      by_contra h
-      rw [absent_outgroup_zero E w S h] at hscore
-      exact (not_le_of_gt hb) hscore
-    refine ⟨unlift S, unlift_subset hS.1, ?_, ?_⟩
-    · have hcard := unlift_card hzero
-      omega
-    · rw [← outgroup_mass, lift_unlift hzero]
-      exact hscore
-  · rintro ⟨V, hVU, hcard, hscore⟩
-    refine ⟨lift V, ⟨?_, ?_, by simp [lift]⟩, ?_⟩
-    · intro x hx
-      rcases Finset.mem_insert.mp hx with hzero | hpos
-      · exact Finset.mem_insert.mpr (Or.inl hzero)
-      · obtain ⟨v, hv, rfl⟩ := Finset.mem_image.mp hpos
-        exact Finset.mem_insert.mpr (Or.inr (Finset.mem_image.mpr ⟨v, hVU hv, rfl⟩))
-    · rw [lift_card, hcard]
-    · rw [outgroup_mass]
-      exact hscore
+  exact LeafBudget.outgroup_positive_threshold E w hw U hU hE k b hb
+
+section
+variable {U V S A B C X Y : Labels} {H K G : Family}
+variable {ι : Type*} {I J : Finset ι} {t : ι → Triplet} {w : ι → ℚ}
+variable {n : ℕ} {q : ℚ} {f g : Objective} {L : Table}
+
+theorem fork_tree (h : TreeOn A H) (k : TreeOn B K) (d : Disjoint A B) :
+    TreeOn (A ∪ B) (fork A B H K) := by
+  exact LeafBudget.fork_tree h k d
+
+end
+
+section
+variable {U V S A B C X Y : Labels} {H K G : Family}
+variable {ι : Type*} {I J : Finset ι} {t : ι → Triplet} {w : ι → ℚ}
+variable {n : ℕ} {q : ℚ} {f g : Objective} {L : Table}
+
+theorem fork_display (h : TreeOn A H) (k : TreeOn B K) (d : Disjoint A B)
+    (u : Triplet) :
+    Displays (A ∪ B) (fork A B H K) u ↔
+      Displays A H u ∨ Displays B K u ∨ Cross A B u := by
+  exact LeafBudget.fork_display h k d u
+
+end
+
+section
+variable {U V S A B C X Y : Labels} {H K G : Family}
+variable {ι : Type*} {I J : Finset ι} {t : ι → Triplet} {w : ι → ℚ}
+variable {n : ℕ} {q : ℚ} {f g : Objective} {L : Table}
+
+theorem fork_score (I : Finset ι) (t : ι → Triplet) (w : ι → ℚ)
+    (h : TreeOn A H) (k : TreeOn B K) (d : Disjoint A B) :
+    score I t w (A ∪ B) (fork A B H K) =
+      score I t w A H + score I t w B K + cutWeight I t w A B := by
+  exact LeafBudget.fork_score I t w h k d
+
+end
+
+section
+variable {U V S A B C X Y : Labels} {H K G : Family}
+variable {ι : Type*} {I J : Finset ι} {t : ι → Triplet} {w : ι → ℚ}
+variable {n : ℕ} {q : ℚ} {f g : Objective} {L : Table}
+
+theorem refine_root (h : TreeOn S H) (hs : 2 ≤ S.card) :
+    ∃ A B, A.Nonempty ∧ B.Nonempty ∧ Disjoint A B ∧ A ∪ B = S ∧
+      H ⊆ fork A B (restrict H A) (restrict H B) := by
+  exact LeafBudget.refine_root h hs
+
+end
+
+section
+variable {U V S A B C X Y : Labels} {H K G : Family}
+variable {ι : Type*} {I J : Finset ι} {t : ι → Triplet} {w : ι → ℚ}
+variable {n : ℕ} {q : ℚ} {f g : Objective} {L : Table}
+
+theorem score_mono (I : Finset ι) (t : ι → Triplet)
+    (hw : ∀ i ∈ I, 0 ≤ w i) (S : Labels) (e : H ⊆ K) :
+    score I t w S H ≤ score I t w S K := by
+  exact LeafBudget.score_mono I t hw S e
+
+end
+
+section
+variable {U V S A B C X Y : Labels} {H K G : Family}
+variable {ι : Type*} {I J : Finset ι} {t : ι → Triplet} {w : ι → ℚ}
+variable {n : ℕ} {q : ℚ} {f g : Objective} {L : Table}
+
+theorem binary_step (hs : 2 ≤ S.card) (hw : ∀ i ∈ I, 0 ≤ w i) :
+    reachable I t w S q ↔ ∃ A B l r,
+      A.Nonempty ∧ B.Nonempty ∧ Disjoint A B ∧ A ∪ B = S ∧
+      reachable I t w A l ∧ reachable I t w B r ∧ q ≤ l + r + cutWeight I t w A B := by
+  exact LeafBudget.binary_step hs hw
+
+end
+
+section
+variable {U V S A B C X Y : Labels} {H K G : Family}
+variable {ι : Type*} {I J : Finset ι} {t : ι → Triplet} {w : ι → ℚ}
+variable {n : ℕ} {q : ℚ} {f g : Objective} {L : Table}
+
+theorem binary_leaf (I : Finset ι) (t : ι → Triplet) (w : ι → ℚ)
+    (x : ℕ) (q : ℚ) : reachable I t w {x} q ↔ q ≤ 0 := by
+  exact LeafBudget.binary_leaf I t w x q
+
+end
+
+section
+variable {U V S A B C X Y : Labels} {H K G : Family}
+variable {ι : Type*} {I J : Finset ι} {t : ι → Triplet} {w : ι → ℚ}
+variable {n : ℕ} {q : ℚ} {f g : Objective} {L : Table}
+
+theorem first_sum (I : Finset ι) (t : ι → Triplet) (w : ι → ℚ) (S : Labels) :
+    ∑ x ∈ S, firstWeight I t w S x = mass I t w S := by
+  exact LeafBudget.first_sum I t w S
+
+end
+
+section
+variable {U V S A B C X Y : Labels} {H K G : Family}
+variable {ι : Type*} {I J : Finset ι} {t : ι → Triplet} {w : ι → ℚ}
+variable {n : ℕ} {q : ℚ} {f g : Objective} {L : Table}
+
+theorem lost_sum (w : ι → ℚ) (S : Labels) (p : ∀ i ∈ I, Proper (t i)) :
+    (∑ x ∈ S, (mass I t w S - mass I t w (S.erase x))) = 3 * mass I t w S := by
+  exact LeafBudget.lost_sum w S p
+
+end
+
+section
+variable {U V S A B C X Y : Labels} {H K G : Family}
+variable {ι : Type*} {I J : Finset ι} {t : ι → Triplet} {w : ι → ℚ}
+variable {n : ℕ} {q : ℚ} {f g : Objective} {L : Table}
+
+theorem good_first (w : ι → ℚ) (p : ∀ i ∈ I, Proper (t i)) (s : S.Nonempty) :
+    ∃ x ∈ S, 0 ≤ credit I t w S x := by
+  exact LeafBudget.good_first w p s
+
+end
+
+section
+variable {U V S A B C X Y : Labels} {H K G : Family}
+variable {ι : Type*} {I J : Finset ι} {t : ι → Triplet} {w : ι → ℚ}
+variable {n : ℕ} {q : ℚ} {f g : Objective} {L : Table}
+
+theorem peeled_weight (hw : ∀ i ∈ I, 0 ≤ w i) (p : ∀ i ∈ I, Proper (t i))
+    {x : ℕ} (hx : x ∈ S) :
+    firstWeight I t w S x ≤ cutWeight I t w {x} (S.erase x) := by
+  exact LeafBudget.peeled_weight hw p hx
+
+end
+
+section
+variable {U V S A B C X Y : Labels} {H K G : Family}
+variable {ι : Type*} {I J : Finset ι} {t : ι → Triplet} {w : ι → ℚ}
+variable {n : ℕ} {q : ℚ} {f g : Objective} {L : Table}
+
+theorem one_third (hw : ∀ i ∈ I, 0 ≤ w i) (p : ∀ i ∈ I, Proper (t i))
+    (s : S.Nonempty) :
+    ∃ H, Comb S H ∧ TreeOn S H ∧ mass I t w S ≤ 3 * score I t w S H := by
+  exact LeafBudget.one_third hw p s
+
+end
+
+section
+variable {U V S A B C X Y : Labels} {H K G : Family}
+variable {ι : Type*} {I J : Finset ι} {t : ι → Triplet} {w : ι → ℚ}
+variable {n : ℕ} {q : ℚ} {f g : Objective} {L : Table}
+
+theorem approximate {r : ℚ} (hr : 0 ≤ r) (hw : ∀ i ∈ I, 0 ≤ w i)
+    (p : ∀ i ∈ I, Proper (t i)) {k : ℕ} (s : BudgetFeasible U k S)
+    (density : ∀ A, BudgetFeasible U k A → r * mass I t w A ≤ mass I t w S) :
+    ∃ H, Comb S H ∧ TreeOn S H ∧
+      ∀ A K, BudgetFeasible U k A → TreeOn A K →
+        r * score I t w A K ≤ 3 * score I t w S H := by
+  exact LeafBudget.approximate hr hw p s density
+
+end
+
+section
+variable {U V S A B C X Y : Labels} {H K G : Family}
+variable {ι : Type*} {I J : Finset ι} {t : ι → Triplet} {w : ι → ℚ}
+variable {n : ℕ} {q : ℚ} {f g : Objective} {L : Table}
+
+theorem full_pad (h : TreeOn S H) : Full S (insert ∅ H) := by
+  exact LeafBudget.full_pad h
+
+end
+
+section
+variable {U V S A B C X Y : Labels} {H K G : Family}
+variable {ι : Type*} {I J : Finset ι} {t : ι → Triplet} {w : ι → ℚ}
+variable {n : ℕ} {q : ℚ} {f g : Objective} {L : Table}
+
+theorem full_strip (h : Full S H) (hs : S.Nonempty) : TreeOn S (H.erase ∅) := by
+  exact LeafBudget.full_strip h hs
+
+end
+
+section
+variable {U V S A B C X Y : Labels} {H K G : Family}
+variable {ι : Type*} {I J : Finset ι} {t : ι → Triplet} {w : ι → ℚ}
+variable {n : ℕ} {q : ℚ} {f g : Objective} {L : Table}
+
+theorem full_trace (h : Full S H) (a : A ⊆ S) : Full A (trace H A) := by
+  exact LeafBudget.full_trace h a
+
+end
+
+section
+variable {U V S A B C X Y : Labels} {H K G : Family}
+variable {ι : Type*} {I J : Finset ι} {t : ι → Triplet} {w : ι → ℚ}
+variable {n : ℕ} {q : ℚ} {f g : Objective} {L : Table}
+
+theorem trace_twice (H : Family) (a : A ⊆ S) : trace (trace H S) A = trace H A := by
+  exact LeafBudget.trace_twice H a
+
+end
+
+section
+variable {U V S A B C X Y : Labels} {H K G : Family}
+variable {ι : Type*} {I J : Finset ι} {t : ι → Triplet} {w : ι → ℚ}
+variable {n : ℕ} {q : ℚ} {f g : Objective} {L : Table}
+
+theorem extrema (h : Full S H) (ht : X ∈ trace H C) (hx : X.Nonempty) :
+    (∃ A ∈ H, A ∩ C = X ∧ Highest H C A) ∧
+      (∃ A ∈ H, A ∩ C = X ∧ Lowest H C A) := by
+  exact LeafBudget.extrema h ht hx
+
+end
+
+section
+variable {U V S A B C X Y : Labels} {H K G : Family}
+variable {ι : Type*} {I J : Finset ι} {t : ι → Triplet} {w : ι → ℚ}
+variable {n : ℕ} {q : ℚ} {f g : Objective} {L : Table}
+
+theorem splice_laminar (h : Full U H) (k : Full V K) : Laminar (splice H K (U ∩ V)) := by
+  exact LeafBudget.splice_laminar h k
+
+end
+
+section
+variable {U V S A B C X Y : Labels} {H K G : Family}
+variable {ι : Type*} {I J : Finset ι} {t : ι → Triplet} {w : ι → ℚ}
+variable {n : ℕ} {q : ℚ} {f g : Objective} {L : Table}
+
+theorem amalgamate (h : Full U H) (k : Full V K)
+    (e : trace H (U ∩ V) = trace K (U ∩ V)) :
+    ∃ F, Full (U ∪ V) F ∧ trace F U = H ∧ trace F V = K := by
+  exact LeafBudget.amalgamate h k e
+
+end
+
+section
+variable {U V S A B C X Y : Labels} {H K G : Family}
+variable {ι : Type*} {I J : Finset ι} {t : ι → Triplet} {w : ι → ℚ}
+variable {n : ℕ} {q : ℚ} {f g : Objective} {L : Table}
+
+theorem bag_value :
+    Row U U f A G n q ↔ A ⊆ U ∧ Full A G ∧ A.card = n ∧ q ≤ f A G := by
+  exact LeafBudget.bag_value
+
+end
+
+section
+variable {U V S A B C X Y : Labels} {H K G : Family}
+variable {ι : Type*} {I J : Finset ι} {t : ι → Triplet} {w : ι → ℚ}
+variable {n : ℕ} {q : ℚ} {f g : Objective} {L : Table}
+
+theorem forget (a : C ⊆ B) :
+    Row U C f A G n q ↔
+      ∃ D K, Row U B f D K n q ∧ D ∩ C = A ∧ trace K A = G := by
+  exact LeafBudget.forget a
+
+end
+
+section
+variable {U V S A B C X Y : Labels} {H K G : Family}
+variable {ι : Type*} {I J : Finset ι} {t : ι → Triplet} {w : ι → ℚ}
+variable {n : ℕ} {q : ℚ} {f g : Objective} {L : Table}
+
+theorem join_iff (d : U ∩ V ⊆ B) (b : B ⊆ V) :
+    Row (U ∪ V) B (combine U V f g) A G n q ↔
+      ∃ i j l r, n + (A ∩ (U ∩ V)).card = i + j ∧ q ≤ l + r ∧
+        Row U (U ∩ V) f (A ∩ (U ∩ V)) (trace G (A ∩ (U ∩ V))) i l ∧
+        Row V B g A G j r := by
+  exact LeafBudget.join_iff d b
+
+end
+
+section
+variable {U V S A B C X Y : Labels} {H K G : Family}
+variable {ι : Type*} {I J : Finset ι} {t : ι → Triplet} {w : ι → ℚ}
+variable {n : ℕ} {q : ℚ} {f g : Objective} {L : Table}
+
+theorem trace_display (a : A ⊆ S) (u : Triplet) :
+    Displays A (trace H A) u ↔ support u ⊆ A ∧ Displays S H u := by
+  exact LeafBudget.trace_display a u
+
+end
+
+section
+variable {U V S A B C X Y : Labels} {H K G : Family}
+variable {ι : Type*} {I J : Finset ι} {t : ι → Triplet} {w : ι → ℚ}
+variable {n : ℕ} {q : ℚ} {f g : Objective} {L : Table}
+
+theorem local_score (hi : supported I t U) :
+    score I t w (S ∩ U) (trace H (S ∩ U)) = score I t w S H := by
+  exact LeafBudget.local_score hi
+
+end
+
+section
+variable {U V S A B C X Y : Labels} {H K G : Family}
+variable {ι : Type*} [DecidableEq ι] {I J : Finset ι} {t : ι → Triplet} {w : ι → ℚ}
+variable {n : ℕ} {q : ℚ} {f g : Objective} {L : Table}
+
+theorem score_union (hi : supported I t U) (hj : supported J t V) (d : Disjoint I J) :
+    score (I ∪ J) t w = combine U V (score I t w) (score J t w) := by
+  exact LeafBudget.score_union hi hj d
+
+end
+
+section
+variable {U V S A B C X Y : Labels} {H K G : Family}
+variable {ι : Type*} {I J : Finset ι} {t : ι → Triplet} {w : ι → ℚ}
+variable {n : ℕ} {q : ℚ} {f g : Objective} {L : Table}
+
+theorem erase_nil (I : Finset ι) (t : ι → Triplet) (w : ι → ℚ) (S : Labels)
+    (H : Family) : score I t w S (H.erase ∅) = score I t w S H := by
+  exact LeafBudget.erase_nil I t w S H
+
+end
+
+section
+variable {U V S A B C X Y : Labels} {H K G : Family}
+variable {ι : Type*} [DecidableEq ι] {I J : Finset ι} {t : ι → Triplet} {w : ι → ℚ}
+variable {n : ℕ} {q : ℚ} {f g : Objective} {L : Table}
+
+theorem tables (hp : Plan t w U B I L) :
+    B ⊆ U ∧ supported I t U ∧ L = Row U B (score I t w) := by
+  exact LeafBudget.tables hp
+
+end
+
+section
+variable {U V S A B C X Y : Labels} {H K G : Family}
+variable {ι : Type*} [DecidableEq ι] {I J : Finset ι} {t : ι → Triplet} {w : ι → ℚ}
+variable {n : ℕ} {q : ℚ} {f g : Objective} {L : Table}
+
+theorem budget_threshold (hp : Plan t w U B I L) (n : ℕ) (hn : 0 < n) (q : ℚ) :
+    (∃ A G, L A G n q) ↔
+      ∃ S H, BudgetFeasible U n S ∧ TreeOn S H ∧ q ≤ score I t w S H := by
+  exact LeafBudget.budget_threshold hp n hn q
+
+end
+
+section
+variable {U V S A B C X Y : Labels} {H K G : Family}
+variable {ι : Type*} [DecidableEq ι] {I J : Finset ι} {t : ι → Triplet} {w : ι → ℚ}
+variable {n : ℕ} {q : ℚ} {f g : Objective} {L : Table}
+
+theorem budget_max (hp : Plan t w U B I L) (n : ℕ) (hn : 0 < n) (hu : n ≤ U.card) :
+    ∃ S H, BudgetFeasible U n S ∧ TreeOn S H ∧
+      (∃ A G, L A G n (score I t w S H)) ∧
+      (∀ A G q, L A G n q → q ≤ score I t w S H) ∧
+      ∀ D K, BudgetFeasible U n D → TreeOn D K → score I t w D K ≤ score I t w S H := by
+  exact LeafBudget.budget_max hp n hn hu
+
+end
+
+section
+variable {U V S A B C X Y : Labels} {H K G : Family}
+variable {ι : Type*} {I J : Finset ι} {t : ι → Triplet} {w : ι → ℚ}
+variable {n : ℕ} {q : ℚ} {f g : Objective} {L : Table}
+
+theorem same_support (ht : TreeOn S H) {u v : Triplet}
+    (hu : Proper u) (hv : Proper v) (au : u.left < u.right) (av : v.left < v.right)
+    (h : Displays S H u) (k : Displays S H v) (e : support u = support v) : u = v := by
+  exact LeafBudget.same_support ht hu hv au av h k e
+
+end
+
+section
+variable {U V S A B C X Y : Labels} {H K G : Family}
+variable {ι : Type*} {I J : Finset ι} {t : ι → Triplet} {w : ι → ℚ}
+variable {n : ℕ} {q : ℚ} {f g : Objective} {L : Table}
+
+theorem representatives (ht : TreeOn S H)
+    (hw : ∀ i ∈ I, 0 ≤ w i) (pr : ∀ i ∈ I, Proper (t i))
+    (order : ∀ i ∈ I, (t i).left < (t i).right)
+    (unique : Set.InjOn t (I : Set ι)) (sub : J ⊆ I)
+    (r : ι → ι) (rep : ∀ i ∈ I,
+      r i ∈ J ∧ support (t (r i)) = support (t i) ∧ w i ≤ w (r i)) :
+    score I t w S H ≤ mass J t w S := by
+  exact LeafBudget.representatives ht hw pr order unique sub r rep
+
+end
+
+section
+variable {U V S A B C X Y : Labels} {H K G : Family}
+variable {ι : Type*} {I J : Finset ι} {t : ι → Triplet} {w : ι → ℚ}
+variable {n : ℕ} {q : ℚ} {f g : Objective} {L : Table}
+
+theorem orient_approx (hw : ∀ i ∈ I, 0 ≤ w i) (p : ∀ i ∈ I, Proper (t i))
+    (order : ∀ i ∈ I, (t i).left < (t i).right)
+    (unique : Set.InjOn t (I : Set ι)) (sub : J ⊆ I)
+    (r : ι → ι) (rep : ∀ i ∈ I,
+      r i ∈ J ∧ support (t (r i)) = support (t i) ∧ w i ≤ w (r i))
+    {k : ℕ} (s : BudgetFeasible U k S) {z : ℚ} (hz : 0 ≤ z)
+    (density : ∀ A, BudgetFeasible U k A → z * mass J t w A ≤ mass J t w S) :
+    ∃ H, Comb S H ∧ TreeOn S H ∧
+      ∀ A K, BudgetFeasible U k A → TreeOn A K →
+        z * score I t w A K ≤ 3 * score I t w S H := by
+  exact LeafBudget.orient_approx hw p order unique sub r rep s hz density
+
+end
 
 end LeafBudgetChallenge

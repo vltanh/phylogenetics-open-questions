@@ -45,7 +45,7 @@ The support identity is proved using real integrals over an arbitrary measure; t
 
 ## Verification
 
-The independent checker passed 400 exact finite support models, 120 exact constant-trace calculations, 15 actual coalescent atomic models, 28 continuous interval models, 600 exact polynomial CDF cases, and 24 joint-density integrals. Numerical integrations use 70-digit arithmetic. These checks support the derivations; they are not a substitute for Lean elaboration or proof checking.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The independent computations test atomic support, exponential coalescent likelihoods, interval integrals and polynomial distribution functions.
 
 ```sh
 python3 checks/verify.py
@@ -58,8 +58,8 @@ The checks need Python 3 and `mpmath`. The full recorded results are in [checks/
 
 The project path is `liu2008.1-support-corrected-integration/lean`. The submission files are under [lean/palomar/BestSupport/](lean/palomar/BestSupport/): standalone `Challenge.lean`, standalone `Solution.lean`, `comparator.json`, and `formalization.yaml`. The Challenge intentionally contains specification holes. The library and Solution contain none. The Solution imports only Mathlib and includes the actual proofs.
 
-The prepared workflow and remaining validation steps are described in [PALOMAR_SUBMISSIONS.md](PALOMAR_SUBMISSIONS.md). Compilation and submission were not performed.
+See the [project and comparison settings](PALOMAR_SUBMISSIONS.md).
 
 ## Credits and license
 
-The-Anh Vu-Le directed the research. OpenAI Codex (GPT-6 Astra Pro) drafted the mathematics, manuscript, Lean source and checks. No external mathematical review or author endorsement is claimed. Apache-2.0; see [LICENSE](LICENSE).
+The-Anh Vu-Le directed the research. See the [Apache 2.0 license](LICENSE).

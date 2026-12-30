@@ -1,4 +1,4 @@
-"""Build and verify a byte-reproducible Palomar source bundle; no submission."""
+"""Build and verify a byte-reproducible Palomar source bundle."""
 from __future__ import annotations
 import hashlib
 import json
@@ -14,6 +14,8 @@ def payload():
     paths = [ROOT / 'README.md', ROOT / 'LICENSE', ROOT / '.gitignore']
     paths += sorted((ROOT / 'docs').glob('*.tex'))
     paths += sorted((ROOT / 'docs').glob('*.pdf'))
+    paths += sorted((ROOT / 'docs').glob('*.md'))
+    paths += sorted((ROOT / 'docs').glob('*.tsv'))
     paths += sorted((ROOT / 'checks').glob('*.py'))
     paths += sorted((ROOT / 'checks').glob('*.json'))
     paths += [p for p in sorted((ROOT / 'lean').rglob('*'))
@@ -39,8 +41,8 @@ def main():
     manifest = '\n'.join(sorted(data)) + '\n'
     checksums = ''.join(f'{hashlib.sha256(content).hexdigest()}  {name}\n'
                         for name, content in sorted(data.items()))
-    data['MANIFEST.txt'] = manifest.encode()
-    data['SHA256SUMS'] = checksums.encode()
+    data['submission/MANIFEST.txt'] = manifest.encode()
+    data['submission/SHA256SUMS'] = checksums.encode()
     first = archive(data)
     assert first == archive(data), 'archive is not reproducible'
     with zipfile.ZipFile(BytesIO(first)) as z:

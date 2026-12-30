@@ -1,6 +1,9 @@
-import UnrootedDensity.Defs
+module
 
-/-! Intentional challenge holes; proof library and Solution have none. -/
+public import UnrootedDensity.Defs
+
+@[expose] public section
+
 namespace UnrootedDensityChallenge
 noncomputable section
 open UnrootedDensity MeasureTheory
@@ -150,6 +153,43 @@ theorem finite_chart_sum {I X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
     (∑ i ∈ s, (((μ i).withDensity (J i)).map (F i)).withDensity
         (fun y => f i (B i y) / J i (B i y))) =
       ∑ i ∈ s, ((μ i).withDensity (f i)).map (F i) := by
+  sorry
+
+open scoped Matrix
+open Matrix
+
+theorem edge_matrix_energy (L R : Shape) (x : Nodes (.fork L R) → ℝ) :
+    (edgeMatrix L R *ᵥ x) ⬝ᵥ (edgeMatrix L R *ᵥ x) =
+      squaredUnrooted L R (unroot L R (zeroLeaves (.fork L R)) (coordinates (.fork L R) x)) := by
+  sorry
+
+theorem unrooted_gram_det (L R : Shape) :
+    ((edgeMatrix L R)ᵀ * edgeMatrix L R).det = jacobian L R ^ 2 := by
+  sorry
+
+theorem cell_gram_det (L R : Shape) (r : Heights (.fork L R)) :
+    let A := edgeMatrix L R * diagonal (flatten (.fork L R) r)
+    (Aᵀ * A).det = cellJacobian L R r ^ 2 := by
+  sorry
+
+theorem edge_offsets (T : Shape) (d : Edges T) (c : ℝ) :
+    ∃ (a : LeafValues T) (z : Heights T), top T a z = c ∧ encode T a z = d := by
+  sorry
+
+theorem overlay_density {I Y : Type*} [MeasurableSpace Y]
+    (X : I → Type*) [∀ i, MeasurableSpace (X i)]
+    (s : Finset I) (μ : ∀ i, Measure (X i)) (ν : Measure Y)
+    (F : ∀ i, X i → Y) (B : ∀ i, Y → X i)
+    (f J : ∀ i, X i → ℝ≥0∞) (U : I → Set Y)
+    (hF : ∀ i, Measurable (F i)) (hB : ∀ i, Measurable (B i))
+    (hf : ∀ i, Measurable (f i)) (hJ : ∀ i, Measurable (J i))
+    (hBF : ∀ i, Function.LeftInverse (B i) (F i))
+    (hJ0 : ∀ i x, J i x ≠ 0) (hJTop : ∀ i x, J i x ≠ ∞)
+    (hU : ∀ i, MeasurableSet (U i))
+    (area : ∀ i, ν.restrict (U i) = ((μ i).withDensity (J i)).map (F i)) :
+    ν.withDensity (∑ i ∈ s, (U i).indicator
+      (fun y => f i (B i y) / J i (B i y))) =
+    ∑ i ∈ s, ((μ i).withDensity (f i)).map (F i) := by
   sorry
 
 end

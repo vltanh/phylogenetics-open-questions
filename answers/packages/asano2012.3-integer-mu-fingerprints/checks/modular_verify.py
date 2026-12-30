@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent modular path and exact weighted-sampling checks; no Lean run."""
+"""Cross-check graph paths and finite sampling by explicit enumeration."""
 from collections import Counter
 from fractions import Fraction
 from itertools import combinations, product

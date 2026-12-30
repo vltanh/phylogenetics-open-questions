@@ -1,4 +1,8 @@
-import FastTree.Defs
+module
+
+public import FastTree.Defs
+
+@[expose] public section
 
 namespace FastTree
 
@@ -7,6 +11,7 @@ open scoped BigOperators
 
 variable {V : Type*} [Fintype V] [LinearOrder V]
 
+omit [Fintype V] in
 theorem pair_symm (x y : V) (h : x ≠ y) : pair x y h = pair y x h.symm := by
   apply Subtype.ext
   by_cases hxy : x < y
@@ -21,8 +26,9 @@ theorem time_symm (r : Ranking V) (x y : V) : time r x y = time r y x := by
 
 theorem time_lt (r : Ranking V) {x y : V} (h : x ≠ y) :
     time r x y < Fintype.card (Edge V) := by
-  simpa [time, h] using (r (pair x y h)).isLt
+  simp [time, h]
 
+omit [Fintype V] in
 theorem pair_endpoints {x y : V} (h : x ≠ y) (e : Edge V) :
     pair x y h = e ↔ (x = e.val.1 ∧ y = e.val.2) ∨ (x = e.val.2 ∧ y = e.val.1) := by
   constructor
@@ -49,6 +55,7 @@ theorem time_edge (r : Ranking V) (e : Edge V) :
     (pair_endpoints hne e).mpr (Or.inl ⟨rfl, rfl⟩)
   simp [time, hne, he]
 
+omit [Fintype V] in
 theorem edge_weight (W : V → V → ℤ) (hs : ∀ x y, W x y = W y x)
     (x y : V) (h : x ≠ y) : W (pair x y h).val.1 (pair x y h).val.2 = W x y := by
   by_cases hxy : x < y
@@ -100,6 +107,7 @@ theorem sorted_exists (W : V → V → ℤ) (hs : ∀ x y, W x y = W y x) :
   have h := rank.strictMono (show e (pair x y hxy) < e (pair u v huv) from strict hw)
   simpa [time, hxy, huv, r] using h
 
+omit [LinearOrder V] in
 theorem closeness_symm (R : V → V → V → Prop)
     (hs : ∀ x y z, R x y z ↔ R y x z) (x y : V) :
     closeness R x y = closeness R y x := by

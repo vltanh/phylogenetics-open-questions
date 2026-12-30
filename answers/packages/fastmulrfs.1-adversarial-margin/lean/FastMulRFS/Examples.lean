@@ -60,7 +60,7 @@ theorem noWitness_exact (m : ℕ) :
     push_cast
     unfold cleanProbability
     field_simp [hm1,hm2]
-    <;> ring
+    ring
 
 /-- Formal part of `thm:ncm`. -/
 theorem noWitness_half (m : ℕ) : (1/2 : ℝ) ≤ noWitnessProbability m := by

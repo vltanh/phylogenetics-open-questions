@@ -1,17 +1,11 @@
-import Fragmentation.Defs
+module
 
-open scoped BigOperators
+public import Fragmentation.Defs
 
-/-!
-# Residual binary trees and first-coalescence histories
+@[expose] public section
 
-An ordered shape records the positions of distinguishable residual lineages.
-`Shape.next` lists cherry contractions with multiplicity: two different
-cherries can produce the same unlabelled shape and must still count twice.
-The history recursion is the usual binomial shuffle of the histories in
-the two child subtrees. The main identity follows from that recursion and
-Pascal's identity, without assuming a coalescent lumpability property.
--/
+noncomputable section
+open Finset
 
 namespace Fragmentation
 
@@ -41,7 +35,7 @@ theorem rank_pos_of_ne {t : Shape} (ht : t ≠ tip) : 0 < t.rank := by
 @[simp] theorem size_eq_one_iff (t : Shape) : t.size = 1 ↔ t = tip := by
   simp [size, rank_eq_zero_iff]
 
-/-- The same history recursion written using numbers of leaves. -/
+/-- The binomial shuffle in terms of leaf counts. -/
 theorem hist_fork (l r : Shape) :
     (fork l r).hist =
       (l.size + r.size - 2).choose (l.size - 1) * l.hist * r.hist := by
@@ -73,7 +67,7 @@ theorem next_rank {t u : Shape} (hu : u ∈ t.next) : u.rank + 1 = t.rank := by
             simp [rootNext] at hroot
             subst u
             rfl
-          · simp only [rootNext, h, if_false, List.not_mem_nil] at hroot
+          · simp only [rootNext, h, ite_false, List.not_mem_nil] at hroot
         · rcases List.mem_map.mp hchild with ⟨v, hv, rfl⟩
           have h := ihl hv
           simp only [rank]
@@ -83,7 +77,7 @@ theorem next_rank {t u : Shape} (hu : u ∈ t.next) : u.rank + 1 = t.rank := by
         simp only [rank]
         omega
 
-/-- Every single coalescence reduces the number of residual lineages by one. -/
+/-- `thm:first` A contraction removes one lineage. -/
 theorem next_size {t u : Shape} (hu : u ∈ t.next) : u.size + 1 = t.size := by
   have h := next_rank hu
   simp only [size]
@@ -146,9 +140,9 @@ private theorem choose_predecessors {m n : ℕ} (hm : 0 < m) (hn : 0 < n) :
   rw [h₁, h₂]
   exact (Nat.choose_eq_choose_pred_add (by omega : 0 < m + n) hm).symm
 
-/-- Partition all compatible rankings by their first cherry contraction. -/
-theorem hist_next (t : Shape) (ht : t ≠ tip) :
-    (t.next.map hist).sum = t.hist := by
+/-- `thm:first` Partition completion histories by the first contracted cherry. -/
+theorem hist_next (t : Shape) (ht : t ≠ .tip) :
+    (t.next.map Shape.hist).sum = t.hist := by
   revert ht
   induction t with
   | tip =>
@@ -168,7 +162,7 @@ theorem hist_next (t : Shape) (ht : t ≠ tip) :
           rw [sum_next_fork]
           simp [rootNext, hl, hist, rank, next, ihl hl]
         · rw [sum_next_fork, ihl hl, ihr hr]
-          simp only [rootNext, hl, false_and, if_false, List.map_nil,
+          simp only [rootNext, hl, false_and, ite_false, List.map_nil,
             List.sum_nil, Nat.zero_add, hist]
           rw [← Nat.add_mul, ← Nat.add_mul,
             choose_predecessors (rank_pos_of_ne hl) (rank_pos_of_ne hr)]

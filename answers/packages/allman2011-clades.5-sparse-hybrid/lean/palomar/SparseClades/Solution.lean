@@ -1,394 +1,129 @@
-import Mathlib
+module
 
--- Replayed from SparseClades/Defs.lean.
-/-! Literal finite clade systems and the sparse hybrid estimator.
-Biological MSC identities are not definitions: they occur as explicit hypotheses
-of the deterministic transfer theorem, and are credited to Allman et al. (2011).
--/
+public import SparseClades
+
+@[expose] public section
+
 namespace SparseCladesChallenge
+open Finset Filter Topology MeasureTheory
 
-open Finset
-
-variable {α : Type*} [DecidableEq α]
-
-def Compatible (A B : Finset α) : Prop :=
-  Disjoint A B ∨ A ⊆ B ∨ B ⊆ A
-
-def Laminar (H : Finset (Finset α)) : Prop :=
-  ∀ A ∈ H, ∀ B ∈ H, Compatible A B
-
-/-- A rooted hierarchy recorded by its nontrivial clades. Multifurcations are allowed. -/
-structure CladeTree (U : Finset α) where
-  clades : Finset (Finset α)
-  nontrivial : ∀ A ∈ clades, A ⊆ U ∧ 2 ≤ A.card ∧ A.card < U.card
-  compatible : Laminar clades
-
-def universeClades (U : Finset α) : Finset (Finset α) :=
-  U.powerset.filter (fun A => 2 ≤ A.card ∧ A.card < U.card)
-
-def Admissible (U A C : Finset α) (a b : α) : Prop :=
-  A ⊆ U ∧ 2 ≤ A.card ∧ A.card < U.card ∧
-  C ⊆ U \ A ∧ C.Nonempty ∧ a ∈ A ∧ b ∈ A ∧ a ≠ b
-
-def coefficient (A C : Finset α) (a b : α) (D : Finset α) : ℝ :=
-  if D \ A = C then
-    (if a ∈ D then 1 else 0) - (if b ∈ D then 1 else 0)
-  else 0
-
-def invariant (S : Finset (Finset α)) (p : Finset α → ℝ)
-    (A C : Finset α) (a b : α) : ℝ :=
-  ∑ D ∈ S, p D * coefficient A C a b D
-
-def bucket (S : Finset (Finset α)) (p : Finset α → ℝ)
-    (A C : Finset α) (a : α) : ℝ :=
-  ∑ D ∈ S, if D \ A = C ∧ a ∈ D then p D else 0
-
-def outsideBuckets (S : Finset (Finset α)) (A : Finset α) : Finset (Finset α) :=
-  (S.image (fun D => D \ A)).erase ∅
-
-def Pass (U : Finset α) (S : Finset (Finset α)) (p : Finset α → ℝ)
-    (A : Finset α) (τ : ℝ) : Prop :=
-  ∀ C a b, Admissible U A C a b → |invariant S p A C a b| ≤ τ
-
-def SparsePass (U : Finset α) (S : Finset (Finset α)) (p : Finset α → ℝ)
-    (A : Finset α) (τ : ℝ) : Prop :=
-  ∀ C ∈ outsideBuckets S A, ∀ a b,
-    Admissible U A C a b → |bucket S p A C a - bucket S p A C b| ≤ τ
-
-def empirical {ι : Type*} [Fintype ι] (w : ι → ℝ)
-    (trees : ι → Finset (Finset α)) (D : Finset α) : ℝ :=
-  ∑ i, w i * (if D ∈ trees i then 1 else 0)
-
-def treeScore (H : Finset (Finset α)) (A C : Finset α) (a b : α) : ℝ :=
-  ∑ D ∈ H, coefficient A C a b D
-
-noncomputable def candidates (S : Finset (Finset α)) (q : Finset α → ℝ) :=
-  S.filter (fun A => 0 < q A)
-
-noncomputable def anchors (K : Finset (Finset α)) (q : Finset α → ℝ) (τ : ℝ) :=
-  K.filter (fun A => (1 : ℝ) / 3 + τ < q A)
-
-noncomputable def lowAccepted (U : Finset α) (S K : Finset (Finset α))
-    (q : Finset α → ℝ) (τ : ℝ) := by
-  classical
-  exact K.filter (fun A => A ∉ anchors K q τ ∧ Pass U S q A τ ∧
-    ∀ B ∈ anchors K q τ, Compatible A B)
-
-noncomputable def preliminary (U : Finset α) (S K : Finset (Finset α))
-    (q : Finset α → ℝ) (τ : ℝ) :=
-  anchors K q τ ∪ lowAccepted U S K q τ
-
-noncomputable def conflictFilter (R : Finset (Finset α)) := by
-  classical
-  exact R.filter (fun A => ∀ B ∈ R, Compatible A B)
-
-noncomputable def hybrid (U : Finset α) (S : Finset (Finset α))
-    (q : Finset α → ℝ) (τ : ℝ) :=
-  conflictFilter (preliminary U S (candidates S q) q τ)
-
-def l1Error (S : Finset (Finset α)) (p q : Finset α → ℝ) : ℝ :=
-  ∑ D ∈ S, |p D - q D|
-
-/-- Number of bucket-coordinate additions, excluding set and dictionary operations. -/
-def coordinateUpdates (K : Finset (Finset α)) : ℕ :=
-  ∑ A ∈ K, ∑ D ∈ K, (D ∩ A).card
-
-def weightedMean {Ω : Type*} [Fintype Ω] (w f : Ω → ℝ) : ℝ :=
-  ∑ ω, w ω * f ω
-
-noncomputable def badMass {Ω J : Type*} [Fintype Ω] [Fintype J]
-    (w : Ω → ℝ) (err : Ω → J → ℝ) (τ : ℝ) : ℝ := by
-  classical
-  exact ∑ ω, if ∃ j, τ < |err ω j| then w ω else 0
-
-end SparseCladesChallenge
-
--- Replayed from SparseClades/Sparse.lean.
-namespace SparseCladesChallenge
-
-open Finset
-variable {α : Type*} [DecidableEq α]
-
-/-- The source's subset indexing and the positive fibre indexing describe the same terms. -/
-theorem source_term_iff (A C D : Finset α) (a b : α)
+theorem source_term_iff {α : Type*} [DecidableEq α] (A C D : Finset α) (a b : α)
     (ha : a ∈ A) (hb : b ∈ A) (hab : a ≠ b) (hCA : Disjoint C A) :
     (D \ A = C ∧ a ∈ D ∧ b ∉ D) ↔
       ∃ E ⊆ A \ {a, b}, D = E ∪ {a} ∪ C := by
-  classical
-  constructor
-  · rintro ⟨hD, haD, hbD⟩
-    refine ⟨(D ∩ A) \ {a, b}, ?_, ?_⟩
-    · intro x hx
-      simp only [mem_sdiff, mem_inter, mem_insert, mem_singleton] at hx ⊢
-      exact ⟨hx.1.2, hx.2⟩
-    · ext x
-      have hmem : (x ∈ D ∧ x ∉ A) ↔ x ∈ C := by
-        rw [← hD]
-        simp
-      simp only [mem_union, mem_sdiff, mem_inter, mem_insert, mem_singleton]
-      constructor
-      · intro hx
-        by_cases hxa : x = a
-        · exact Or.inl (Or.inr hxa)
-        by_cases hxA : x ∈ A
-        · exact Or.inl (Or.inl ⟨⟨hx, hxA⟩, by
-            intro h; rcases h with h | h
-            · exact hxa h
-            · subst x; exact hbD hx⟩)
-        · exact Or.inr (hmem.mp ⟨hx, hxA⟩)
-      · rintro ((hx | hx) | hx)
-        · exact hx.1.1
-        · subst x; exact haD
-        · exact (hmem.mpr hx).1
-  · rintro ⟨E, hE, rfl⟩
-    have hc : ∀ x ∈ C, x ∉ A := by
-      intro x hx hxA
-      exact (Finset.disjoint_left.mp hCA) hx hxA
-    have heA : E ⊆ A := fun x hx => (Finset.mem_sdiff.mp (hE hx)).1
-    have heb : b ∉ E := by
-      intro h
-      have := (Finset.mem_sdiff.mp (hE h)).2
-      simp at this
-    have hba : b ≠ a := Ne.symm hab
-    refine ⟨?_, by simp, ?_⟩
-    · ext x
-      simp only [mem_sdiff, mem_union, mem_singleton]
-      constructor
-      · rintro ⟨(hx | hx) | hx, hn⟩
-        · exact False.elim (hn (heA hx))
-        · subst x; exact False.elim (hn ha)
-        · exact hx
-      · intro hx
-        exact ⟨Or.inr hx, hc x hx⟩
-    · simp only [mem_union, mem_singleton, not_or]
-      exact ⟨⟨heb, hba⟩, fun h => hc b h hb⟩
+  exact SparseClades.source_term_iff A C D a b ha hb hab hCA
 
-theorem coefficient_abs_le_one (A C D : Finset α) (a b : α) :
+theorem coefficient_abs_le_one {α : Type*} [DecidableEq α] (A C D : Finset α) (a b : α) :
     |coefficient A C a b D| ≤ 1 := by
-  unfold coefficient
-  split_ifs <;> norm_num
+  exact SparseClades.coefficient_abs_le_one A C D a b
 
-theorem grouped_identity (S : Finset (Finset α)) (p : Finset α → ℝ)
+theorem grouped_identity {α : Type*} [DecidableEq α] (S : Finset (Finset α)) (p : Finset α → ℝ)
     (A C : Finset α) (a b : α) :
     invariant S p A C a b = bucket S p A C a - bucket S p A C b := by
-  classical
-  unfold invariant bucket
-  rw [← Finset.sum_sub_distrib]
-  apply Finset.sum_congr rfl
-  intro D hD
-  unfold coefficient
-  by_cases hC : D \ A = C <;> by_cases ha : a ∈ D <;> by_cases hb : b ∈ D <;>
-    simp [hC, ha, hb] <;> ring
+  exact SparseClades.grouped_identity S p A C a b
 
-theorem support_reduction (S K : Finset (Finset α)) (p : Finset α → ℝ)
+theorem support_reduction {α : Type*} [DecidableEq α] (S K : Finset (Finset α)) (p : Finset α → ℝ)
     (hKS : K ⊆ S) (hp : ∀ D ∈ S, D ∉ K → p D = 0)
     (A C : Finset α) (a b : α) :
     invariant S p A C a b = invariant K p A C a b := by
-  unfold invariant
-  symm
-  apply Finset.sum_subset hKS
-  intro D hDS hDK
-  simp [hp D hDS hDK]
+  exact SparseClades.support_reduction S K p hKS hp A C a b
 
-theorem missing_bucket_zero (S : Finset (Finset α)) (p : Finset α → ℝ)
+theorem missing_bucket_zero {α : Type*} [DecidableEq α] (S : Finset (Finset α)) (p : Finset α → ℝ)
     (A C : Finset α) (a b : α) (hC : C.Nonempty)
     (hmiss : C ∉ outsideBuckets S A) : invariant S p A C a b = 0 := by
-  classical
-  unfold invariant
-  apply Finset.sum_eq_zero
-  intro D hD
-  have hne : D \ A ≠ C := by
-    intro h
-    apply hmiss
-    simp only [outsideBuckets, mem_erase, mem_image]
-    exact ⟨Finset.nonempty_iff_ne_empty.mp hC, ⟨D, hD, h⟩⟩
-  simp [coefficient, hne]
+  exact SparseClades.missing_bucket_zero S p A C a b hC hmiss
 
-theorem pass_iff_sparse (U : Finset α) (S : Finset (Finset α))
+theorem pass_iff_sparse {α : Type*} [DecidableEq α] (U : Finset α) (S : Finset (Finset α))
     (p : Finset α → ℝ) (A : Finset α) (τ : ℝ) (hτ : 0 ≤ τ) :
     Pass U S p A τ ↔ SparsePass U S p A τ := by
-  constructor
-  · intro h C hC a b had
-    rw [← grouped_identity]
-    exact h C a b had
-  · intro h C a b had
-    by_cases hC : C ∈ outsideBuckets S A
-    · rw [grouped_identity]
-      exact h C hC a b had
-    · rw [missing_bucket_zero S p A C a b had.2.2.2.2.1 hC]
-      simpa using hτ
+  exact SparseClades.pass_iff_sparse U S p A τ hτ
 
-theorem invariant_sub (S : Finset (Finset α)) (p q : Finset α → ℝ)
+theorem invariant_sub {α : Type*} [DecidableEq α] (S : Finset (Finset α)) (p q : Finset α → ℝ)
     (A C : Finset α) (a b : α) :
     invariant S p A C a b - invariant S q A C a b =
       invariant S (fun D => p D - q D) A C a b := by
-  simp only [invariant, sub_mul, Finset.sum_sub_distrib]
+  exact SparseClades.invariant_sub S p q A C a b
 
-theorem invariant_error_bound (S : Finset (Finset α)) (p q : Finset α → ℝ)
+theorem invariant_error_bound {α : Type*} [DecidableEq α] (S : Finset (Finset α)) (p q : Finset α → ℝ)
     (A C : Finset α) (a b : α) :
     |invariant S p A C a b - invariant S q A C a b| ≤ l1Error S p q := by
-  rw [invariant_sub]
-  unfold invariant l1Error
-  calc
-    |∑ D ∈ S, (p D - q D) * coefficient A C a b D| ≤
-        ∑ D ∈ S, |(p D - q D) * coefficient A C a b D| :=
-      Finset.abs_sum_le_sum_abs _ _
-    _ ≤ ∑ D ∈ S, |p D - q D| := by
-      apply Finset.sum_le_sum
-      intro D hD
-      rw [abs_mul]
-      simpa using mul_le_mul_of_nonneg_left
-        (coefficient_abs_le_one A C D a b) (abs_nonneg (p D - q D))
+  exact SparseClades.invariant_error_bound S p q A C a b
 
-theorem bucket_count_bound (S : Finset (Finset α)) (A : Finset α) :
+theorem bucket_count_bound {α : Type*} [DecidableEq α] (S : Finset (Finset α)) (A : Finset α) :
     (outsideBuckets S A).card ≤ S.card := by
-  exact le_trans (Finset.card_erase_le) (Finset.card_image_le)
+  exact SparseClades.bucket_count_bound S A
 
-theorem coordinate_update_bound (U : Finset α) (K : Finset (Finset α))
+theorem coordinate_update_bound {α : Type*} [DecidableEq α] (U : Finset α) (K : Finset (Finset α))
     (hK : ∀ D ∈ K, D ⊆ U) :
     coordinateUpdates K ≤ K.card * K.card * U.card := by
-  unfold coordinateUpdates
-  calc
-    (∑ A ∈ K, ∑ D ∈ K, (D ∩ A).card) ≤
-        ∑ _A ∈ K, ∑ _D ∈ K, U.card := by
-      apply Finset.sum_le_sum
-      intro A hA
-      apply Finset.sum_le_sum
-      intro D hD
-      exact Finset.card_le_card (fun x hx => hK D hD (Finset.mem_inter.mp hx).1)
-    _ = K.card * K.card * U.card := by simp [Nat.mul_assoc]
+  exact SparseClades.coordinate_update_bound U K hK
 
-/-- Literal averaging of clade indicators commutes with invariant evaluation. -/
-theorem empirical_score {ι : Type*} [Fintype ι] (S : Finset (Finset α))
+theorem empirical_score {α : Type*} [DecidableEq α] {ι : Type*} [Fintype ι] (S : Finset (Finset α))
     (w : ι → ℝ) (trees : ι → Finset (Finset α))
     (hS : ∀ i, trees i ⊆ S) (A C : Finset α) (a b : α) :
     invariant S (empirical w trees) A C a b =
       ∑ i, w i * treeScore (trees i) A C a b := by
-  classical
-  unfold invariant empirical treeScore
-  simp_rw [Finset.sum_mul]
-  rw [Finset.sum_comm]
-  apply Finset.sum_congr rfl
-  intro i hi
-  rw [Finset.mul_sum]
-  have hterm : ∀ D, (w i * (if D ∈ trees i then (1 : ℝ) else 0)) *
-      coefficient A C a b D =
-      if D ∈ trees i then w i * coefficient A C a b D else 0 := by
-    intro D; split_ifs <;> simp_all
-  simp_rw [hterm]
-  rw [← Finset.sum_filter]
-  have hf : S.filter (fun D => D ∈ trees i) = trees i := by
-    ext D
-    simp only [Finset.mem_filter]
-    exact ⟨fun h => h.2, fun h => ⟨hS i h, h⟩⟩
-  rw [hf]
+  exact SparseClades.empirical_score S w trees hS A C a b
 
-theorem tree_score_bound (H : Finset (Finset α)) (A C : Finset α) (a b : α) :
+theorem tree_score_bound {α : Type*} [DecidableEq α] (H : Finset (Finset α)) (A C : Finset α) (a b : α) :
     |treeScore H A C a b| ≤ (H.card : ℝ) := by
-  unfold treeScore
-  calc
-    |∑ D ∈ H, coefficient A C a b D| ≤ ∑ D ∈ H, |coefficient A C a b D| :=
-      Finset.abs_sum_le_sum_abs _ _
-    _ ≤ ∑ _D ∈ H, (1 : ℝ) := by
-      exact Finset.sum_le_sum (fun D hD => coefficient_abs_le_one A C D a b)
-    _ = (H.card : ℝ) := by simp
+  exact SparseClades.tree_score_bound H A C a b
 
-/-- Taking a coordinate range checks every ordered pair, including implicit zeros. -/
-theorem range_bound_iff (A : Finset α) (z : α → ℝ) (lo hi : α) (τ : ℝ)
+theorem range_bound_iff {α : Type*} [DecidableEq α] (A : Finset α) (z : α → ℝ) (lo hi : α) (τ : ℝ)
     (hlo : lo ∈ A) (hhi : hi ∈ A)
     (hmin : ∀ a ∈ A, z lo ≤ z a) (hmax : ∀ a ∈ A, z a ≤ z hi) :
     (∀ a ∈ A, ∀ b ∈ A, |z a - z b| ≤ τ) ↔ z hi - z lo ≤ τ := by
-  constructor
-  · intro h
-    exact le_trans (le_abs_self _) (h hi hhi lo hlo)
-  · intro h a ha b hb
-    apply abs_le.mpr
-    constructor <;> linarith [hmin a ha, hmax a ha, hmin b hb, hmax b hb]
+  exact SparseClades.range_bound_iff A z lo hi τ hlo hhi hmin hmax
 
 theorem sharp_single_clade (t : ℝ) :
     invariant ({({0, 2} : Finset ℕ)} : Finset (Finset ℕ)) (fun _ => t)
       {0, 1} {2} 0 1 = t := by
-  norm_num [invariant, coefficient]
+  exact SparseClades.sharp_single_clade t
 
-/-- Observed support is contained in a union with at most m B members. -/
-theorem profile_support_bound {ι : Type*} [Fintype ι]
+theorem profile_support_bound {α : Type*} [DecidableEq α] {ι : Type*} [Fintype ι]
     (trees : ι → Finset (Finset α)) (B : ℕ)
     (hB : ∀ i, (trees i).card ≤ B) :
     (Finset.univ.biUnion trees).card ≤ Fintype.card ι * B := by
-  classical
-  calc
-    (Finset.univ.biUnion trees).card ≤ ∑ i, (trees i).card := Finset.card_biUnion_le
-    _ ≤ ∑ _i : ι, B := Finset.sum_le_sum (fun i hi => hB i)
-    _ = Fintype.card ι * B := by simp
+  exact SparseClades.profile_support_bound trees B hB
 
-end SparseCladesChallenge
+theorem compatible_symm {α : Type*} [DecidableEq α] (A B : Finset α)
+    (h : Compatible A B) : Compatible B A := by
+  exact SparseClades.compatible_symm A B h
 
--- Replayed from SparseClades/Recovery.lean.
-namespace SparseCladesChallenge
+theorem conflict_filter_laminar {α : Type*} [DecidableEq α]
+    (R : Finset (Finset α)) : Laminar (conflictFilter R) := by
+  exact SparseClades.conflict_filter_laminar R
 
-open Finset
-variable {α : Type*} [DecidableEq α]
-
-theorem compatible_symm (A B : Finset α) (h : Compatible A B) : Compatible B A := by
-  rcases h with h | h | h
-  · exact Or.inl h.symm
-  · exact Or.inr (Or.inr h)
-  · exact Or.inr (Or.inl h)
-
-theorem conflict_filter_laminar (R : Finset (Finset α)) : Laminar (conflictFilter R) := by
-  classical
-  intro A hA B hB
-  exact (Finset.mem_filter.mp hA).2 B (Finset.mem_filter.mp hB).1
-
-theorem conflict_filter_eq (R : Finset (Finset α)) (hR : Laminar R) :
+theorem conflict_filter_eq {α : Type*} [DecidableEq α] (R : Finset (Finset α)) (hR : Laminar R) :
     conflictFilter R = R := by
-  classical
-  ext A
-  simp only [conflictFilter, Finset.mem_filter]
-  exact ⟨fun h => h.1, fun h => ⟨h, hR A h⟩⟩
+  exact SparseClades.conflict_filter_eq R hR
 
-theorem hybrid_laminar (U : Finset α) (S : Finset (Finset α))
-    (q : Finset α → ℝ) (τ : ℝ) : Laminar (hybrid U S q τ) :=
-  conflict_filter_laminar _
+theorem hybrid_laminar {α : Type*} [DecidableEq α] (U : Finset α) (S : Finset (Finset α))
+    (q : Finset α → ℝ) (τ : ℝ) : Laminar (hybrid U S q τ) := by
+  exact SparseClades.hybrid_laminar U S q τ
 
-/-- Compatible high-frequency anchors survive the conservative conflict rule. -/
-theorem anchors_retained (U : Finset α) (S K : Finset (Finset α))
+theorem anchors_retained {α : Type*} [DecidableEq α] (U : Finset α) (S K : Finset (Finset α))
     (q : Finset α → ℝ) (τ : ℝ) (hA : Laminar (anchors K q τ)) :
     anchors K q τ ⊆ conflictFilter (preliminary U S K q τ) := by
-  classical
-  intro A hmem
-  apply Finset.mem_filter.mpr
-  refine ⟨Finset.mem_union.mpr (Or.inl hmem), ?_⟩
-  intro B hB
-  rcases Finset.mem_union.mp hB with hb | hb
-  · exact hA A hmem B hb
-  · exact compatible_symm B A ((Finset.mem_filter.mp hb).2.2.2 A hmem)
+  exact SparseClades.anchors_retained U S K q τ hA
 
 theorem threshold_sound (p q τ : ℝ) (he : |q - p| ≤ τ)
     (hhigh : (1 : ℝ) / 3 + τ < q) : (1 : ℝ) / 3 < p := by
-  have := (abs_le.mp he).2
-  linarith
+  exact SparseClades.threshold_sound p q τ he hhigh
 
 theorem positive_observed (p q τ : ℝ) (he : |q - p| ≤ τ)
     (hp : τ < p) : 0 < q := by
-  have := (abs_le.mp he).1
-  linarith
+  exact SparseClades.positive_observed p q τ he hp
 
 theorem zero_passes (x y τ : ℝ) (hy : y = 0) (he : |x - y| ≤ τ) :
-    |x| ≤ τ := by simpa [hy] using he
+    |x| ≤ τ := by
+  exact SparseClades.zero_passes x y τ hy he
 
 theorem gap_rejects (x y τ : ℝ) (he : |x - y| ≤ τ)
     (hgap : 2 * τ < |y|) : τ < |x| := by
-  have ht : |y| ≤ |y - x| + |x| := by
-    have h := abs_add_le (y - x) x
-    have heq : (y - x) + x = y := by ring
-    rw [heq] at h
-    exact h
-  rw [abs_sub_comm] at ht
-  linarith
+  exact SparseClades.gap_rejects x y τ he hgap
 
-/-- Literal clade probabilities and invariant margins imply exact finite-data recovery. -/
-theorem preliminary_exact (U : Finset α) (S H : Finset (Finset α))
+theorem preliminary_exact {α : Type*} [DecidableEq α] (U : Finset α) (S H : Finset (Finset α))
     (p q : Finset α → ℝ) (τ : ℝ)
     (hHS : H ⊆ S) (hH : Laminar H)
     (hfreq : ∀ A ∈ S, |q A - p A| ≤ τ)
@@ -401,45 +136,9 @@ theorem preliminary_exact (U : Finset α) (S H : Finset (Finset α))
     (herror : ∀ A ∈ S, ∀ C a b, Admissible U A C a b →
       |invariant S q A C a b - invariant S p A C a b| ≤ τ) :
     preliminary U S (candidates S q) q τ = H := by
-  classical
-  let K := candidates S q
-  have hKS : K ⊆ S := Finset.filter_subset _ _
-  have hAnchor : anchors K q τ ⊆ H := by
-    intro A hA
-    have hA' := Finset.mem_filter.mp hA
-    by_contra hn
-    have hl := threshold_sound (p A) (q A) τ (hfreq A (hKS hA'.1)) hA'.2
-    exact (not_lt_of_ge (hsafe A (hKS hA'.1) hn)) hl
-  have hPass : ∀ A ∈ H, Pass U S q A τ := by
-    intro A hA C a b had
-    exact zero_passes _ _ τ (hzero A hA C a b had)
-      (herror A (hHS hA) C a b had)
-  have hReject : ∀ A ∈ S, A ∉ H → ¬Pass U S q A τ := by
-    intro A hAS hn hp
-    obtain ⟨C, a, b, had, hg⟩ := hgap A hAS hn
-    have hl := gap_rejects _ _ τ (herror A hAS C a b had) hg
-    exact (not_lt_of_ge (hp C a b had)) hl
-  ext A
-  constructor
-  · intro hA
-    rcases Finset.mem_union.mp hA with hA | hA
-    · exact hAnchor hA
-    · have hA' := Finset.mem_filter.mp hA
-      by_contra hn
-      exact hReject A (hKS hA'.1) hn hA'.2.2.1
-  · intro hA
-    have hAK : A ∈ K := by
-      apply Finset.mem_filter.mpr
-      exact ⟨hHS hA, positive_observed (p A) (q A) τ
-        (hfreq A (hHS hA)) (hpositive A hA)⟩
-    by_cases hAnchorA : A ∈ anchors K q τ
-    · exact Finset.mem_union.mpr (Or.inl hAnchorA)
-    · apply Finset.mem_union.mpr
-      right
-      apply Finset.mem_filter.mpr
-      exact ⟨hAK, hAnchorA, hPass A hA, fun B hB => hH A hA B (hAnchor hB)⟩
+  exact SparseClades.preliminary_exact U S H p q τ hHS hH hfreq hpositive hsafe hzero hgap herror
 
-theorem hybrid_exact (U : Finset α) (S H : Finset (Finset α))
+theorem hybrid_exact {α : Type*} [DecidableEq α] (U : Finset α) (S H : Finset (Finset α))
     (p q : Finset α → ℝ) (τ : ℝ)
     (hHS : H ⊆ S) (hH : Laminar H)
     (hfreq : ∀ A ∈ S, |q A - p A| ≤ τ)
@@ -452,102 +151,36 @@ theorem hybrid_exact (U : Finset α) (S H : Finset (Finset α))
     (herror : ∀ A ∈ S, ∀ C a b, Admissible U A C a b →
       |invariant S q A C a b - invariant S p A C a b| ≤ τ) :
     hybrid U S q τ = H := by
-  unfold hybrid
-  rw [preliminary_exact U S H p q τ hHS hH hfreq hpositive hsafe hzero hgap herror]
-  exact conflict_filter_eq H hH
+  exact SparseClades.hybrid_exact U S H p q τ hHS hH hfreq hpositive hsafe hzero hgap herror
 
-/-- Sparse execution is the same estimator; population identities still use S. -/
-theorem pass_support_iff (U : Finset α) (S K : Finset (Finset α))
+theorem pass_support_iff {α : Type*} [DecidableEq α] (U : Finset α) (S K : Finset (Finset α))
     (q : Finset α → ℝ) (A : Finset α) (τ : ℝ)
     (hKS : K ⊆ S) (hzero : ∀ D ∈ S, D ∉ K → q D = 0) :
     Pass U S q A τ ↔ Pass U K q A τ := by
-  unfold Pass
-  simp_rw [support_reduction S K q hKS hzero]
+  exact SparseClades.pass_support_iff U S K q A τ hKS hzero
 
-theorem hybrid_support_eq (U : Finset α) (S K : Finset (Finset α))
+theorem hybrid_support_eq {α : Type*} [DecidableEq α] (U : Finset α) (S K : Finset (Finset α))
     (q : Finset α → ℝ) (τ : ℝ)
     (hKS : K ⊆ S) (hzero : ∀ D ∈ S, D ∉ K → q D = 0)
     (hpos : ∀ D ∈ K, 0 < q D) :
     hybrid U S q τ = hybrid U K q τ := by
-  classical
-  have hcanS : candidates S q = K := by
-    ext D
-    simp only [candidates, Finset.mem_filter]
-    constructor
-    · rintro ⟨hD, hp⟩
-      by_contra hn
-      rw [hzero D hD hn] at hp
-      exact (lt_irrefl (0 : ℝ)) hp
-    · intro hD; exact ⟨hKS hD, hpos D hD⟩
-  have hcanK : candidates K q = K := by
-    ext D
-    simp only [candidates, Finset.mem_filter]
-    exact ⟨fun h => h.1, fun h => ⟨h, hpos D h⟩⟩
-  have hlow : lowAccepted U S K q τ = lowAccepted U K K q τ := by
-    ext A
-    simp only [lowAccepted, Finset.mem_filter]
-    rw [pass_support_iff U S K q A τ hKS hzero]
-  simp only [hybrid, hcanS, hcanK, preliminary, hlow]
+  exact SparseClades.hybrid_support_eq U S K q τ hKS hzero hpos
 
-end SparseCladesChallenge
+section
+variable {α : Type*}
 
--- Replayed from SparseClades/Moments.lean.
-namespace SparseCladesChallenge
-
-open Finset
-
--- Match the Challenge's ambient universe reservation; no theorem gains this variable.
-variable {α : Type*} [DecidableEq α]
-
-/-- Finite weighted union bound for simultaneous errors, without distributional shortcuts. -/
 theorem simultaneous_second_moment_bound {Ω J : Type*} [Fintype Ω] [Fintype J]
     (w : Ω → ℝ) (err : Ω → J → ℝ) (τ : ℝ)
     (hw : ∀ ω, 0 ≤ w ω) (hτ : 0 ≤ τ) :
     τ ^ 2 * badMass w err τ ≤
       ∑ j, weightedMean w (fun ω => (err ω j) ^ 2) := by
-  classical
-  unfold badMass weightedMean
-  rw [Finset.mul_sum]
-  calc
-    (∑ ω, τ ^ 2 * (if ∃ j, τ < |err ω j| then w ω else 0)) ≤
-        ∑ ω, ∑ j, w ω * (err ω j) ^ 2 := by
-      apply Finset.sum_le_sum
-      intro ω hω
-      by_cases hb : ∃ j, τ < |err ω j|
-      · simp only [hb, if_true]
-        obtain ⟨j, hj⟩ := hb
-        have hs : τ ^ 2 ≤ (err ω j) ^ 2 := by
-          have h := pow_le_pow_left₀ hτ (le_of_lt hj) 2
-          simpa only [sq_abs] using h
-        calc
-          τ ^ 2 * w ω ≤ w ω * (err ω j) ^ 2 := by
-            nlinarith [mul_le_mul_of_nonneg_left hs (hw ω)]
-          _ ≤ ∑ j, w ω * (err ω j) ^ 2 := by
-            exact Finset.single_le_sum (fun j _ => mul_nonneg (hw ω) (sq_nonneg _))
-              (Finset.mem_univ j)
-      · simp only [hb, if_false, mul_zero]
-        exact Finset.sum_nonneg (fun j _ => mul_nonneg (hw ω) (sq_nonneg _))
-    _ = ∑ j, ∑ ω, w ω * (err ω j) ^ 2 := Finset.sum_comm
+  exact SparseClades.simultaneous_second_moment_bound w err τ hw hτ
 
-/-- Squaring an actual finite sum yields the complete diagonal/cross-moment sum. -/
 theorem sum_second_moment_identity {Ω ι : Type*} [Fintype Ω] [Fintype ι]
     (w : Ω → ℝ) (x : ι → Ω → ℝ) :
     weightedMean w (fun ω => (∑ i, x i ω) ^ 2) =
       ∑ i, ∑ j, weightedMean w (fun ω => x i ω * x j ω) := by
-  classical
-  unfold weightedMean
-  calc
-    (∑ ω, w ω * (∑ i, x i ω) ^ 2) =
-        ∑ ω, ∑ i, ∑ j, w ω * (x i ω * x j ω) := by
-      apply Finset.sum_congr rfl
-      intro ω hω
-      simp only [pow_two, Finset.sum_mul, Finset.mul_sum]
-      rw [Finset.sum_comm]
-    _ = ∑ i, ∑ j, ∑ ω, w ω * (x i ω * x j ω) := by
-      rw [Finset.sum_comm]
-      apply Finset.sum_congr rfl
-      intro i hi
-      rw [Finset.sum_comm]
+  exact SparseClades.sum_second_moment_identity w x
 
 theorem uncorrelated_sum_bound {Ω ι : Type*} [Fintype Ω] [Fintype ι]
     (w : Ω → ℝ) (x : ι → Ω → ℝ) (B : ℝ)
@@ -555,20 +188,7 @@ theorem uncorrelated_sum_bound {Ω ι : Type*} [Fintype Ω] [Fintype ι]
     (hdiag : ∀ i, weightedMean w (fun ω => (x i ω) ^ 2) ≤ B ^ 2) :
     weightedMean w (fun ω => (∑ i, x i ω) ^ 2) ≤
       (Fintype.card ι : ℝ) * B ^ 2 := by
-  classical
-  rw [sum_second_moment_identity]
-  calc
-    (∑ i, ∑ j, weightedMean w (fun ω => x i ω * x j ω)) =
-        ∑ i, weightedMean w (fun ω => (x i ω) ^ 2) := by
-      apply Finset.sum_congr rfl
-      intro i hi
-      rw [Finset.sum_eq_single i]
-      · simp only [pow_two]
-      · intro j hj hji
-        exact hcross i j (Ne.symm hji)
-      · intro hn; exact False.elim (hn (Finset.mem_univ i))
-    _ ≤ ∑ _i : ι, B ^ 2 := Finset.sum_le_sum (fun i hi => hdiag i)
-    _ = (Fintype.card ι : ℝ) * B ^ 2 := by simp
+  exact SparseClades.uncorrelated_sum_bound w x B hcross hdiag
 
 theorem uncorrelated_average_bound {Ω ι : Type*} [Fintype Ω] [Fintype ι]
     (w : Ω → ℝ) (x : ι → Ω → ℝ) (B : ℝ)
@@ -577,33 +197,407 @@ theorem uncorrelated_average_bound {Ω ι : Type*} [Fintype Ω] [Fintype ι]
     (hdiag : ∀ i, weightedMean w (fun ω => (x i ω) ^ 2) ≤ B ^ 2) :
     weightedMean w (fun ω => ((∑ i, x i ω) / (Fintype.card ι : ℝ)) ^ 2) ≤
       B ^ 2 / (Fintype.card ι : ℝ) := by
-  classical
-  have hid : weightedMean w
-      (fun ω => ((∑ i, x i ω) / (Fintype.card ι : ℝ)) ^ 2) =
-      weightedMean w (fun ω => (∑ i, x i ω) ^ 2) / (Fintype.card ι : ℝ) ^ 2 := by
-    unfold weightedMean
-    rw [Finset.sum_div]
-    apply Finset.sum_congr rfl
-    intro ω hω
-    ring
-  rw [hid]
-  calc
-    weightedMean w (fun ω => (∑ i, x i ω) ^ 2) / (Fintype.card ι : ℝ) ^ 2 ≤
-        ((Fintype.card ι : ℝ) * B ^ 2) / (Fintype.card ι : ℝ) ^ 2 :=
-      div_le_div_of_nonneg_right (uncorrelated_sum_bound w x B hcross hdiag) (sq_nonneg _)
-    _ = B ^ 2 / (Fintype.card ι : ℝ) := by
-      field_simp [ne_of_gt hm]
-      <;> ring
+  exact SparseClades.uncorrelated_average_bound w x B hm hcross hdiag
 
-/-- Exact moment budgets allow arbitrary dependence between different tests. -/
 theorem simultaneous_budget_bound {Ω J : Type*} [Fintype Ω] [Fintype J]
     (w : Ω → ℝ) (err : Ω → J → ℝ) (v : J → ℝ) (τ : ℝ)
     (hw : ∀ ω, 0 ≤ w ω) (hτ : 0 ≤ τ)
     (hv : ∀ j, weightedMean w (fun ω => (err ω j) ^ 2) ≤ v j) :
     τ ^ 2 * badMass w err τ ≤ ∑ j, v j := by
-  calc
-    τ ^ 2 * badMass w err τ ≤ ∑ j, weightedMean w (fun ω => (err ω j) ^ 2) :=
-      simultaneous_second_moment_bound w err τ hw hτ
-    _ ≤ ∑ j, v j := Finset.sum_le_sum (fun j hj => hv j)
+  exact SparseClades.simultaneous_budget_bound w err v τ hw hτ hv
+
+end
+
+theorem mean_star {α : Type*} [DecidableEq α] {S : Family α} {Γ : Type*} [Fintype Γ] (L : GeneLaw S Γ)
+    (U : Finset α) (a c : α) :
+    starDistance U S (population L) a c =
+      weightedMean L.w (fun g => treeDistance U (L.trees g) a c) := by
+  exact SparseClades.mean_star L U a c
+
+theorem context_card {α : Type*} [DecidableEq α] {U A : Finset α} (hA : A ⊆ U) (c : α) (hc : c ∈ U \ A) :
+    (contexts U A c).card = 2 ^ (U.card - A.card - 1) := by
+  exact SparseClades.context_card hA c hc
+
+theorem aggregate_bucket {α : Type*} [DecidableEq α] {U A : Finset α} {S : Family α}
+    (hs : S ⊆ universeClades U) (p : Table α)
+    (a c : α) (hc : c ∉ A) :
+    (∑ C ∈ contexts U A c, bucket S p A C a) = pairMass S p a c := by
+  exact SparseClades.aggregate_bucket hs p a c hc
+
+theorem aggregate_invariant {α : Type*} [DecidableEq α] {U A : Finset α} {S : Family α}
+    (hs : S ⊆ universeClades U) (p : Table α)
+    (a b c : α) (hc : c ∉ A) :
+    (∑ C ∈ contexts U A c, invariant S p A C a b) =
+      (starDistance U S p b c - starDistance U S p a c) / 2 := by
+  exact SparseClades.aggregate_invariant hs p a b c hc
+
+theorem residual_lower {α : Type*} [DecidableEq α] {U A : Finset α} {S : Family α}
+    (hs : S ⊆ universeClades U) (p : Table α)
+    (ha : A ∈ S) (a b c : α) (haa : a ∈ A) (hba : b ∈ A) (hab : a ≠ b) (hc : c ∈ U \ A) :
+    ∃ C, Admissible U A C a b ∧ c ∈ C ∧
+      (starDistance U S p b c - starDistance U S p a c) / 2 /
+        (2 : ℝ) ^ (U.card - A.card - 1) ≤ invariant S p A C a b := by
+  exact SparseClades.residual_lower hs p ha a b c haa hba hab hc
+
+theorem crossing_triple {α : Type*} [DecidableEq α] {U A : Finset α} {S H : Family α}
+    (hs : S ⊆ universeClades U) (ht : MaximalTree S H)
+    (ha : A ∈ S) (hn : A ∉ H) :
+    ∃ B ∈ H, ∃ a ∈ A, ∃ b ∈ A, ∃ c ∈ U \ A,
+      a ∈ B ∧ c ∈ B ∧ b ∉ B ∧ a ≠ b ∧ a ≠ c := by
+  exact SparseClades.crossing_triple hs ht ha hn
+
+theorem star_separation {α : Type*} [DecidableEq α] {U A : Finset α} {S H : Family α} {p : Table α}
+    (hs : S ⊆ universeClades U) (ht : MaximalTree S H)
+    (fit : StarFit U S H p) (ha : A ∈ S) (hn : A ∉ H) :
+    ∃ C a b c, Admissible U A C a b ∧ c ∈ C ∧
+      0 < (starDistance U S p b c - starDistance U S p a c) / 2 /
+        (2 : ℝ) ^ (U.card - A.card - 1) ∧
+      (starDistance U S p b c - starDistance U S p a c) / 2 /
+        (2 : ℝ) ^ (U.card - A.card - 1) ≤ invariant S p A C a b := by
+  exact SparseClades.star_separation hs ht fit ha hn
+
+theorem star_characterization {α : Type*} [DecidableEq α] {U A : Finset α} {S H : Family α} {p : Table α}
+    (h : StarModel U S H p) (ha : A ∈ S) :
+    Pass U S p A 0 ↔ A ∈ H := by
+  exact SparseClades.star_characterization h ha
+
+theorem star_signal {α : Type*} [DecidableEq α] {U : Finset α} {S H : Family α} {p : Table α}
+    (h : StarModel U S H p) : Signal U S H p 0 := by
+  exact SparseClades.star_signal h
+
+theorem tree_pair_gap {α : Type*} [DecidableEq α] (U : Finset α) (T : Family α) (tree : Laminar T)
+    (a b c : α) (h : ∃ B ∈ T, a ∈ B ∧ c ∈ B ∧ b ∉ B) :
+    2 ≤ treeDistance U T b c - treeDistance U T a c := by
+  exact SparseClades.tree_pair_gap U T tree a b c h
+
+theorem early_margin {α : Type*} [DecidableEq α] {S : Family α} {Γ : Type*} [Fintype Γ] (L : GeneLaw S Γ)
+    (U : Finset α) (a b c : α) (E : Finset Γ)
+    (σ : Equiv.Perm Γ) (stable : ∀ i, i ∈ E ↔ σ i ∈ E)
+    (early : ∀ i ∈ E, Laminar (L.trees i) ∧ ∃ B ∈ L.trees i, a ∈ B ∧ c ∈ B ∧ b ∉ B)
+    (late : ∀ i, i ∉ E → L.w (σ i) = L.w i ∧
+      treeDistance U (L.trees (σ i)) b c = treeDistance U (L.trees i) a c ∧
+      treeDistance U (L.trees (σ i)) a c = treeDistance U (L.trees i) b c) :
+    2 * ∑ i ∈ E, L.w i ≤
+      starDistance U S (population L) b c - starDistance U S (population L) a c := by
+  exact SparseClades.early_margin L U a b c E σ stable early late
+
+theorem branch_signal {α : Type*} [DecidableEq α] {U : Finset α} {S H : Family α} {p : Table α} (η r : ℝ)
+    (hr : 0 ≤ r) (obs : r < η ^ (U.card - 2))
+    (tol : 2 * r * 2 ^ (U.card - 3) < η)
+    (hs : S ⊆ universeClades U) (ht : MaximalTree S H)
+    (trueprob : ∀ A ∈ H, η ^ (U.card - 2) ≤ p A)
+    (safe : ∀ A ∈ S, A ∉ H → p A ≤ (1 : ℝ)/3)
+    (zero : ∀ A ∈ H, ∀ C a b, Admissible U A C a b → invariant S p A C a b = 0)
+    (distance : ∀ B ∈ H, ∀ a ∈ B, ∀ c ∈ B, a ≠ c → ∀ b ∈ U, b ∉ B →
+      2 * η ≤ starDistance U S p b c - starDistance U S p a c) :
+    Signal U S H p r := by
+  exact SparseClades.branch_signal η r hr obs tol hs ht trueprob safe zero distance
+
+theorem uniform_consistency {α : Type*} [DecidableEq α] (U : Finset α) (η ε : ℝ) (hη : 0 < η) (hε : 0 < ε)
+    (τ : ℕ → ℝ) (ht : Schedule τ) :
+    ∀ᶠ m in atTop, ∀ (Γ : Type*) [Fintype Γ] (S H : Family α) (L : GeneLaw S Γ) (G : Rule α Γ),
+      S ⊆ universeClades U → MaximalTree S H →
+      meanSize L ≤ ((U.card - 2 : ℕ) : ℝ) →
+      (∀ A ∈ H, η ^ (U.card - 2) ≤ population L A) →
+      (∀ A ∈ S, A ∉ H → population L A ≤ (1 : ℝ)/3) →
+      (∀ A ∈ H, ∀ C a b, Admissible U A C a b → invariant S (population L) A C a b = 0) →
+      (∀ B ∈ H, ∀ a ∈ B, ∀ c ∈ B, a ≠ c → ∀ b ∈ U, b ∉ B →
+       2 * η ≤ starDistance U S (population L) b c - starDistance U S (population L) a c) →
+      rate U H L G τ hybridError m < ε := by
+  exact SparseClades.uniform_consistency U η ε hη hε τ ht
+
+theorem uniform_bound {α : Type*} [DecidableEq α] {U : Finset α} {S H : Family α} {Γ : Type*} [Fintype Γ]
+    {L : GeneLaw S Γ} {G : Rule α Γ} {τ : ℕ → ℝ}
+    (m : ℕ) (hm : 0 < m) (ht : 0 < τ m) (hs : Signal U S H (population L) (τ m))
+    (sub : S ⊆ universeClades U) (mt : meanSize L ≤ ((U.card - 2 : ℕ) : ℝ)) :
+    rate U H L G τ hybridError m ≤
+      2 ^ U.card * ((U.card - 2 : ℕ) : ℝ) / ((m : ℝ) * (τ m)^2) := by
+  exact SparseClades.uniform_bound m hm ht hs sub mt
+
+theorem scan_greedy {α : Type*} [DecidableEq α] (q : Table α) (t : List (Finset α))
+    (hs : t.Pairwise (fun A B => q B ≤ q A)) :
+    Greedy t.toFinset q (scan t ∅) := by
+  exact SparseClades.scan_greedy q t hs
+
+theorem anomaly_failure {α : Type*} {S H G : Family α} {p : Table α} (h : Anomaly S H p 0)
+    (g : Greedy S p G) : G ≠ H := by
+  exact SparseClades.anomaly_failure h g
+
+theorem protected_exact {α : Type*} [DecidableEq α] {S H G : Family α} {p : Table α} (sub : H ⊆ S)
+    (tree : Laminar H)
+    (h : Protected S H p 0) (g : Greedy S p G) : G = H := by
+  exact SparseClades.protected_exact sub tree h g
+
+theorem side_stable {α : Type*} [DecidableEq α] {S H G : Family α} {p q : Table α} {τ : ℝ} {z : Bool}
+    (h : Side S H p z τ)
+    (err : ∀ A ∈ S, |q A - p A| ≤ τ) (sub : H ⊆ S) (tree : Laminar H)
+    (g : Greedy S q G) : decide (G ≠ H) = z := by
+  exact SparseClades.side_stable h err sub tree g
+
+theorem l1_coordinate {α : Type*} (S : Family α) (p q : Table α) (A : Finset α) (ha : A ∈ S) :
+    |q A - p A| ≤ l1Error S q p := by
+  exact SparseClades.l1_coordinate S p q A ha
+
+theorem hybrid_recovery {α : Type*} [DecidableEq α] {U : Finset α} {S H : Family α} {p q : Table α}
+    {τ : ℝ} (hs : Signal U S H p τ) (herr : l1Error S q p ≤ τ) :
+    hybrid U S q τ = H := by
+  exact SparseClades.hybrid_recovery hs herr
+
+theorem joint_recovery {α : Type*} [DecidableEq α] {U : Finset α} {S H G : Family α} {p q : Table α}
+    {τ : ℝ} {z : Bool} (hs : Signal U S H p τ)
+    (hz : Side S H p z τ) (herr : l1Error S q p ≤ τ) (hg : Greedy S q G) :
+    hybrid U S q τ = H ∧ decide (G ≠ H) = z := by
+  exact SparseClades.joint_recovery hs hz herr hg
+
+theorem signal_eventually {α : Type*} [DecidableEq α] {U : Finset α} {S H : Family α} {p : Table α}
+    (one : Signal U S H p 0)
+    (τ : ℕ → ℝ) (decay : Tendsto τ atTop (𝓝 0)) :
+    ∀ᶠ m in atTop, Signal U S H p (τ m) := by
+  exact SparseClades.signal_eventually one τ decay
+
+theorem untied_regular {α : Type*} [DecidableEq α] {U : Finset α} {S H : Family α} {p : Table α}
+    (one : Signal U S H p 0)
+    (hne : ∀ A ∈ S, A ∉ H → ∀ B ∈ H, ¬Compatible A B → p A ≠ p B) :
+    Regular U S H p := by
+  exact SparseClades.untied_regular one hne
+
+theorem regular_eventually {α : Type*} [DecidableEq α] {U : Finset α} {S H : Family α} {p : Table α}
+    (h : Regular U S H p)
+    (τ : ℕ → ℝ) (decay : Tendsto τ atTop (𝓝 0)) :
+    ∀ᶠ m in atTop, Signal U S H p (τ m) ∧ Side S H p (zone S H p) (τ m) := by
+  exact SparseClades.regular_eventually h τ decay
+
+theorem sample_nonneg {α Γ : Type*} [Fintype Γ] {S : Family α} {m : ℕ} (L : GeneLaw S Γ)
+    (ω : Profile m Γ) : 0 ≤ sampleWeight L ω := by
+  exact SparseClades.sample_nonneg L ω
+
+theorem sample_unit {α Γ : Type*} [Fintype Γ] {S : Family α} (L : GeneLaw S Γ) (m : ℕ) :
+    ∑ ω : Profile m Γ, sampleWeight L ω = 1 := by
+  exact SparseClades.sample_unit L m
+
+theorem independent_product {α Γ : Type*} [Fintype Γ] {S : Family α} {m : ℕ} (L : GeneLaw S Γ)
+    (f : Fin m → Γ → ℝ) :
+    weightedMean (fun ω : Profile m Γ => sampleWeight L ω) (fun ω => ∏ i, f i (ω i)) =
+    ∏ i, weightedMean L.w (f i) := by
+  exact SparseClades.independent_product L f
+
+theorem centered_cross {α Γ : Type*} [Fintype Γ] {S : Family α} {m : ℕ} (L : GeneLaw S Γ) (f : Γ → ℝ)
+    (h : weightedMean L.w f = 0)
+    (i j : Fin m) (hne : i ≠ j) :
+    weightedMean (fun ω : Profile m Γ => sampleWeight L ω)
+      (fun ω => f (ω i) * f (ω j)) = 0 := by
+  exact SparseClades.centered_cross L f h i j hne
+
+theorem total_frequency {α Γ : Type*} [Fintype Γ] {S : Family α} [DecidableEq α]
+    (L : GeneLaw S Γ) : ∑ A ∈ S, population L A = meanSize L := by
+  exact SparseClades.total_frequency L
+
+theorem frequency_variance {α Γ : Type*} [Fintype Γ] {S : Family α} [DecidableEq α] (L : GeneLaw S Γ)
+    (A : Finset α) (m : ℕ) (hm : 0 < m) :
+    weightedMean (fun ω : Profile m Γ => sampleWeight L ω)
+      (fun ω => (observed L ω A - population L A)^2) =
+        population L A * (1 - population L A) / m := by
+  exact SparseClades.frequency_variance L A m hm
+
+theorem table_second_moment {α Γ : Type*} [Fintype Γ] {S : Family α} [DecidableEq α] (L : GeneLaw S Γ)
+    (m : ℕ) (hm : 0 < m) :
+    weightedMean (fun ω : Profile m Γ => sampleWeight L ω)
+      (fun ω => (l1Error S (observed L ω) (population L))^2) ≤
+      S.card * (meanSize L / m) := by
+  exact SparseClades.table_second_moment L m hm
+
+theorem rate_range {α Γ : Type*} [DecidableEq α] [Fintype Γ] {S : Family α} (U : Finset α) (H : Family α)
+    (L : GeneLaw S Γ) (G : Rule α Γ)
+    (τ : ℕ → ℝ) (f : Test) (m : ℕ) :
+    0 ≤ rate U H L G τ f m ∧ rate U H L G τ f m ≤ 1 := by
+  exact SparseClades.rate_range U H L G τ f m
+
+theorem finite_hybrid {α Γ : Type*} [DecidableEq α] [Fintype Γ] {U : Finset α} {S H : Family α}
+    {L : GeneLaw S Γ} {G : Rule α Γ} {τ : ℕ → ℝ} (m : ℕ) (hm : 0 < m) (ht : 0 < τ m)
+    (hs : Signal U S H (population L) (τ m)) (f : Test) (hf : ∀ y, f false y = false) :
+    rate U H L G τ f m ≤ S.card * meanSize L / ((m : ℝ) * (τ m)^2) := by
+  exact SparseClades.finite_hybrid m hm ht hs f hf
+
+theorem finite_comparison {α Γ : Type*} [DecidableEq α] [Fintype Γ] {U : Finset α} {S H : Family α}
+    {L : GeneLaw S Γ} {G : Rule α Γ} {τ : ℕ → ℝ} (m : ℕ) (hm : 0 < m) (f : Test) (z : Bool)
+    (ht : 0 < τ m) (hs : Signal U S H (population L) (τ m))
+    (hz : Side S H (population L) z (τ m)) (hg : Valid L G) :
+    |rate U H L G τ f m - testValue f false z| ≤
+      S.card * meanSize L / ((m : ℝ) * (τ m)^2) := by
+  exact SparseClades.finite_comparison m hm f z ht hs hz hg
+
+theorem independent_limit {α Γ : Type*} [DecidableEq α] [Fintype Γ] {U : Finset α} {S H : Family α}
+    {L : GeneLaw S Γ} {G : Rule α Γ} {τ : ℕ → ℝ} (f : Test) (hf : ∀ y, f false y = false)
+    (h : Signal U S H (population L) 0) (ht : Schedule τ) :
+    Tendsto (rate U H L G τ f) atTop (𝓝 0) := by
+  exact SparseClades.independent_limit f hf h ht
+
+theorem star_consistency {α Γ : Type*} [DecidableEq α] [Fintype Γ] {U : Finset α} {S H : Family α}
+    {L : GeneLaw S Γ} {G : Rule α Γ} {τ : ℕ → ℝ} (h : StarModel U S H (population L)) (ht : Schedule τ) :
+    Tendsto (rate U H L G τ hybridError) atTop (𝓝 0) := by
+  exact SparseClades.star_consistency h ht
+
+theorem comparison_limit {α Γ : Type*} [DecidableEq α] [Fintype Γ] {U : Finset α} {S H : Family α}
+    {L : GeneLaw S Γ} {G : Rule α Γ} {τ : ℕ → ℝ} (f : Test) (h : Regular U S H (population L))
+    (ht : Schedule τ)
+    (hg : Valid L G) :
+    Tendsto (rate U H L G τ f) atTop
+      (𝓝 (testValue f false (zone S H (population L)))) := by
+  exact SparseClades.comparison_limit f h ht hg
+
+theorem average_range {α Γ Θ : Type*} [DecidableEq α] [Fintype Γ] [MeasurableSpace Θ]
+    {U : Finset α} {S : Family α} {ν : Measure Θ} [IsProbabilityMeasure ν]
+    {T : Θ → Family α} {Q : Θ → GeneLaw S Γ} {G : Rule α Γ} {τ : ℕ → ℝ} (f : Test) (m : ℕ) :
+    0 ≤ averageRate ν U T Q G τ f m ∧ averageRate ν U T Q G τ f m ≤ 1 := by
+  exact SparseClades.average_range f m
+
+theorem mixture_consistency {α Γ Θ : Type*} [DecidableEq α] [Fintype Γ] [MeasurableSpace Θ]
+    {U : Finset α} {S : Family α} {ν : Measure Θ} [IsProbabilityMeasure ν]
+    {T : Θ → Family α} {Q : Θ → GeneLaw S Γ} {G : Rule α Γ} {τ : ℕ → ℝ} (f : Test)
+    (hf : ∀ y, f false y = false) (ht : Schedule τ)
+    (h : ∀ᵐ t ∂ν, Signal U S (T t) (population (Q t)) 0)
+    (meas : ∀ m, AEStronglyMeasurable (fun t => rate U (T t) (Q t) G τ f m) ν) :
+    Tendsto (averageRate ν U T Q G τ f) atTop (𝓝 0) := by
+  exact SparseClades.mixture_consistency f hf ht h meas
+
+theorem star_average {α Γ Θ : Type*} [DecidableEq α] [Fintype Γ] [MeasurableSpace Θ]
+    {U : Finset α} {S : Family α} {ν : Measure Θ} [IsProbabilityMeasure ν]
+    {T : Θ → Family α} {Q : Θ → GeneLaw S Γ} {G : Rule α Γ} {τ : ℕ → ℝ} (ht : Schedule τ)
+    (h : ∀ᵐ t ∂ν, StarModel U S (T t) (population (Q t)))
+    (meas : ∀ m, AEStronglyMeasurable (fun t => rate U (T t) (Q t) G τ hybridError m) ν) :
+    Tendsto (averageRate ν U T Q G τ hybridError) atTop (𝓝 0) := by
+  exact SparseClades.star_average ht h meas
+
+theorem anomaly_floor {α Γ Θ : Type*} [DecidableEq α] [Fintype Γ] [MeasurableSpace Θ]
+    {U : Finset α} {S : Family α} {ν : Measure Θ} [IsProbabilityMeasure ν]
+    {T : Θ → Family α} {Q : Θ → GeneLaw S Γ} {G : Rule α Γ} {τ : ℕ → ℝ} (f : Test)
+    (hf : f false true = true) (ht : Schedule τ)
+    (h : ∀ᵐ t ∂ν, Signal U S (T t) (population (Q t)) 0 ∧ Valid (Q t) G)
+    (hz : MeasurableSet {t | zone S (T t) (population (Q t)) = true})
+    (meas : ∀ m, AEStronglyMeasurable (fun t => rate U (T t) (Q t) G τ f m) ν) :
+    zoneMass ν T Q ≤ liminf (averageRate ν U T Q G τ f) atTop := by
+  exact SparseClades.anomaly_floor f hf ht h hz meas
+
+theorem mixture_gain {α Γ Θ : Type*} [DecidableEq α] [Fintype Γ] [MeasurableSpace Θ]
+    {U : Finset α} {S : Family α} {ν : Measure Θ} [IsProbabilityMeasure ν]
+    {T : Θ → Family α} {Q : Θ → GeneLaw S Γ} {G : Rule α Γ} {τ : ℕ → ℝ} (ht : Schedule τ)
+    (h : ∀ᵐ t ∂ν, Signal U S (T t) (population (Q t)) 0 ∧ Valid (Q t) G)
+    (hz : MeasurableSet {t | zone S (T t) (population (Q t)) = true})
+    (meas : ∀ f m, AEStronglyMeasurable (fun t => rate U (T t) (Q t) G τ f m) ν)
+    (r : ℝ) (hr : r < zoneMass ν T Q) :
+    ∀ᶠ m in atTop, averageRate ν U T Q G τ hybridError m + r <
+      averageRate ν U T Q G τ greedyError m ∧ r < averageRate ν U T Q G τ win m := by
+  exact SparseClades.mixture_gain ht h hz meas r hr
+
+theorem mixture_improvement {α Γ Θ : Type*} [DecidableEq α] [Fintype Γ] [MeasurableSpace Θ]
+    {U : Finset α} {S : Family α} {ν : Measure Θ} [IsProbabilityMeasure ν]
+    {T : Θ → Family α} {Q : Θ → GeneLaw S Γ} {G : Rule α Γ} {τ : ℕ → ℝ} (ht : Schedule τ)
+    (h : ∀ᵐ t ∂ν, Signal U S (T t) (population (Q t)) 0 ∧ Valid (Q t) G)
+    (hz : MeasurableSet {t | zone S (T t) (population (Q t)) = true})
+    (meas : ∀ f m, AEStronglyMeasurable (fun t => rate U (T t) (Q t) G τ f m) ν)
+    (positive : 0 < zoneMass ν T Q) :
+    (∀ᶠ m in atTop, averageRate ν U T Q G τ hybridError m <
+      averageRate ν U T Q G τ greedyError m) ∧
+    Tendsto (fun m => averageRate ν U T Q G τ win m /
+      (averageRate ν U T Q G τ win m + averageRate ν U T Q G τ loss m)) atTop (𝓝 1) ∧
+    (1/2 < zoneMass ν T Q → ∀ᶠ m in atTop, 1/2 < averageRate ν U T Q G τ win m) := by
+  exact SparseClades.mixture_improvement ht h hz meas positive
+
+theorem integrated_limit {α Γ Θ : Type*} [DecidableEq α] [Fintype Γ] [MeasurableSpace Θ]
+    {U : Finset α} {S : Family α} {ν : Measure Θ} [IsProbabilityMeasure ν]
+    {T : Θ → Family α} {Q : Θ → GeneLaw S Γ} {G : Rule α Γ} {τ : ℕ → ℝ} (f : Test) (ht : Schedule τ)
+    (h : ∀ᵐ t ∂ν, Regular U S (T t) (population (Q t)) ∧ Valid (Q t) G)
+    (meas : ∀ m, AEStronglyMeasurable (fun t => rate U (T t) (Q t) G τ f m) ν) :
+    Tendsto (averageRate ν U T Q G τ f) atTop
+      (𝓝 (∫ t, testValue f false (zone S (T t) (population (Q t))) ∂ν)) := by
+  exact SparseClades.integrated_limit f ht h meas
+
+theorem predictive_comparison {α Γ Θ : Type*} [DecidableEq α] [Fintype Γ] [MeasurableSpace Θ]
+    {U : Finset α} {S : Family α} {ν : Measure Θ} [IsProbabilityMeasure ν]
+    {T : Θ → Family α} {Q : Θ → GeneLaw S Γ} {G : Rule α Γ} {τ : ℕ → ℝ} (ht : Schedule τ)
+    (h : ∀ᵐ t ∂ν, Regular U S (T t) (population (Q t)) ∧ Valid (Q t) G)
+    (meas : ∀ f m, AEStronglyMeasurable (fun t => rate U (T t) (Q t) G τ f m) ν) :
+    Tendsto (averageRate ν U T Q G τ hybridError) atTop (𝓝 0) ∧
+    Tendsto (averageRate ν U T Q G τ greedyError) atTop (𝓝 (zoneMass ν T Q)) ∧
+    Tendsto (averageRate ν U T Q G τ win) atTop (𝓝 (zoneMass ν T Q)) ∧
+    Tendsto (averageRate ν U T Q G τ loss) atTop (𝓝 0) := by
+  exact SparseClades.predictive_comparison ht h meas
+
+theorem strict_improvement {α Γ Θ : Type*} [DecidableEq α] [Fintype Γ] [MeasurableSpace Θ]
+    {U : Finset α} {S : Family α} {ν : Measure Θ} [IsProbabilityMeasure ν]
+    {T : Θ → Family α} {Q : Θ → GeneLaw S Γ} {G : Rule α Γ} {τ : ℕ → ℝ} (ht : Schedule τ)
+    (h : ∀ᵐ t ∂ν, Regular U S (T t) (population (Q t)) ∧ Valid (Q t) G)
+    (meas : ∀ f m, AEStronglyMeasurable (fun t => rate U (T t) (Q t) G τ f m) ν)
+    (positive : 0 < zoneMass ν T Q) :
+    (∀ᶠ m in atTop, averageRate ν U T Q G τ hybridError m <
+      averageRate ν U T Q G τ greedyError m) ∧
+    Tendsto (fun m => averageRate ν U T Q G τ win m /
+      (averageRate ν U T Q G τ win m + averageRate ν U T Q G τ loss m)) atTop (𝓝 1) := by
+  exact SparseClades.strict_improvement ht h meas positive
+
+theorem majority_criterion {α Γ Θ : Type*} [DecidableEq α] [Fintype Γ] [MeasurableSpace Θ]
+    {U : Finset α} {S : Family α} {ν : Measure Θ} [IsProbabilityMeasure ν]
+    {T : Θ → Family α} {Q : Θ → GeneLaw S Γ} {G : Rule α Γ} {τ : ℕ → ℝ} (ht : Schedule τ)
+    (h : ∀ᵐ t ∂ν, Regular U S (T t) (population (Q t)) ∧ Valid (Q t) G)
+    (meas : ∀ f m, AEStronglyMeasurable (fun t => rate U (T t) (Q t) G τ f m) ν) :
+    (1/2 < zoneMass ν T Q → ∀ᶠ m in atTop, 1/2 < averageRate ν U T Q G τ win m) ∧
+    (zoneMass ν T Q < 1/2 → ∀ᶠ m in atTop, averageRate ν U T Q G τ greedyError m < 1/2) := by
+  exact SparseClades.majority_criterion ht h meas
+
+theorem rational_schedule : Schedule cutoff := by
+  exact SparseClades.rational_schedule
+
+theorem quartet_gap (x y : ℝ) (hx : 1/2 ≤ x) (hy : 49/50 ≤ y) (hi : y ≤ 1) :
+    13/1800 ≤ cdProb x y - abcProb x y := by
+  exact SparseClades.quartet_gap x y hx hy hi
+
+theorem only_conflict {α : Type*} [DecidableEq α] (X B : Finset α) (c d : α) (hcX : c ∉ X)
+    (hdX : d ∉ insert c X)
+    (hx : Compatible X B) (ht : Compatible (insert c X) B)
+    (hq : Compatible (insert d (insert c X)) B) (conf : ¬Compatible {c,d} B) :
+    B = insert c X := by
+  exact SparseClades.only_conflict X B c d hcX hdX hx ht hq conf
+
+theorem embedded_anomaly {α : Type*} [DecidableEq α] {S H : Family α} {p : Table α}
+    (h : Caterpillar S H p) :
+    Anomaly S H p (1/2000) ∧ zone S H p = true := by
+  exact SparseClades.embedded_anomaly h
+
+theorem zone_lower_bound {α Γ Θ : Type*} [DecidableEq α] [Fintype Γ] [MeasurableSpace Θ]
+    {S : Family α} {ν : Measure Θ} [IsProbabilityMeasure ν]
+    {T : Θ → Family α} {Q : Θ → GeneLaw S Γ} (E : Set Θ) (hE : MeasurableSet E)
+    (inc : ∀ t ∈ E, Caterpillar S (T t) (population (Q t)))
+    (hi : Integrable (fun t => if zone S (T t) (population (Q t)) then (1 : ℝ) else 0) ν) :
+    ν.real E ≤ zoneMass ν T Q := by
+  exact SparseClades.zone_lower_bound E hE inc hi
+
+theorem average_bound {α Γ Θ : Type*} [DecidableEq α] [Fintype Γ] [MeasurableSpace Θ]
+    {U : Finset α} {S : Family α} {ν : Measure Θ} [IsProbabilityMeasure ν]
+    {T : Θ → Family α} {Q : Θ → GeneLaw S Γ} {G : Rule α Γ} {τ : ℕ → ℝ} (m : ℕ) (hm : 0 < m)
+    (ht : 0 < τ m) (f : Test)
+    (D : ℝ) (hD : 0 ≤ D) (E : Set Θ) (hE : MeasurableSet E)
+    (hg : ∀ t ∈ E, Signal U S (T t) (population (Q t)) (τ m) ∧
+      Side S (T t) (population (Q t)) (zone S (T t) (population (Q t))) (τ m) ∧
+      Valid (Q t) G ∧ meanSize (Q t) ≤ D)
+    (ha : Integrable (fun t => rate U (T t) (Q t) G τ f m) ν)
+    (hb : Integrable (fun t => testValue f false (zone S (T t) (population (Q t)))) ν) :
+    |averageRate ν U T Q G τ f m -
+        ∫ t, testValue f false (zone S (T t) (population (Q t))) ∂ν| ≤
+      ν.real Eᶜ + S.card * D / ((m:ℝ) * (τ m)^2) := by
+  exact SparseClades.average_bound m hm ht f D hD E hE hg ha hb
+
+theorem finite_improvement {α Γ Θ : Type*} [DecidableEq α] [Fintype Γ] [MeasurableSpace Θ]
+    {U : Finset α} {S : Family α} {ν : Measure Θ} [IsProbabilityMeasure ν]
+    {T : Θ → Family α} {Q : Θ → GeneLaw S Γ} {G : Rule α Γ} {τ : ℕ → ℝ} (m : ℕ) (hm : 0 < m)
+    (ht : 0 < τ m)
+    (D : ℝ) (hD : 0 ≤ D) (E : Set Θ) (hE : MeasurableSet E)
+    (hg : ∀ t ∈ E, Signal U S (T t) (population (Q t)) (τ m) ∧
+      Side S (T t) (population (Q t)) (zone S (T t) (population (Q t))) (τ m) ∧
+      Valid (Q t) G ∧ meanSize (Q t) ≤ D)
+    (ha : ∀ f, Integrable (fun t => rate U (T t) (Q t) G τ f m) ν)
+    (hb : Integrable (fun t => if zone S (T t) (population (Q t)) then (1:ℝ) else 0) ν)
+    (gap : 2 * (ν.real Eᶜ + S.card * D / ((m:ℝ) * (τ m)^2)) < zoneMass ν T Q) :
+    averageRate ν U T Q G τ hybridError m < averageRate ν U T Q G τ greedyError m := by
+  exact SparseClades.finite_improvement m hm ht D hD E hE hg ha hb gap
 
 end SparseCladesChallenge

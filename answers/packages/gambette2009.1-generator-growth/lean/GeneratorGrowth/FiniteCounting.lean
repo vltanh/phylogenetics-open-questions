@@ -1,5 +1,8 @@
-import GeneratorGrowth.Defs
+module
 
+public import GeneratorGrowth.Defs
+
+@[expose] public section
 noncomputable section
 
 namespace GeneratorGrowth
@@ -67,7 +70,7 @@ theorem assignment_count {A B : Type*} [Fintype A] [Fintype B]
           let e := code f
           exact (Equiv.equivCongr (Equiv.refl A) e.symm))]
         rw [Nat.card_perm (α := A), Nat.card_eq_fintype_card]
-  · letI : IsEmpty (Assignments (A := A) capacity) := ⟨fun f => hn ⟨f⟩⟩
+  · let : IsEmpty (Assignments (A := A) capacity) := ⟨fun f => hn ⟨f⟩⟩
     simp
 
 theorem factorial_tail_bound (n k M : ℕ) (hM : n + k ≤ M) :

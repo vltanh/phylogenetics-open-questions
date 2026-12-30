@@ -1,6 +1,6 @@
 import TropicalKernels
 
-/-! Source-reviewed proofs; uncompiled. Do not import Challenge here. -/
+/-! Proofs for the tropical kernel statements. -/
 
 open scoped BigOperators
 
@@ -87,9 +87,9 @@ theorem finite_cube_caterpillar_embedding {α : Type*} [Fintype α]
       (caterpillar (@cubeHeights q (x j) (cubeRadius x))) = cubeDistance (x i) (x j) := by
   exact TropicalKernels.finite_cube_caterpillar_embedding x q hq
 
-theorem no_universal_exponential (p λ : ℝ) (hp : 0 < p) (hλ : 0 < λ) :
-    ¬ CaterpillarUniversalPSD (fun r => Real.exp (-λ * r ^ p)) := by
-  exact TropicalKernels.no_universal_exponential p λ hp hλ
+theorem no_universal_exponential (p lam : ℝ) (hp : 0 < p) (hlam : 0 < lam) :
+    ¬ CaterpillarUniversalPSD (fun r => Real.exp (-lam * r ^ p)) := by
+  exact TropicalKernels.no_universal_exponential p lam hp hlam
 
 theorem all_power_negative_type_failure (p : ℝ) (hp : 0 < p) :
     ∃ m : ℕ, 0 < m ∧
@@ -124,12 +124,12 @@ theorem witness_kernel_negative (q : ℝ) (hlo : 199 / 200 ≤ q) (hhi : q < 1) 
     qform (fun i j => q ^ witnessExponent i j) witnessWeight < 0 := by
   exact TropicalKernels.witness_kernel_negative q hlo hhi
 
-theorem witness_laplace_every_bandwidth (λ : ℝ) (hλ : 0 < λ) :
-    qform (fun i j => Real.exp (-λ * tropicalDist
-      (fun k => (1 / (1000 * λ)) * witness i k + 3 / (1000 * λ))
-      (fun k => (1 / (1000 * λ)) * witness j k + 3 / (1000 * λ))))
+theorem witness_laplace_every_bandwidth (lam : ℝ) (hlam : 0 < lam) :
+    qform (fun i j => Real.exp (-lam * tropicalDist
+      (fun k => (1 / (1000 * lam)) * witness i k + 3 / (1000 * lam))
+      (fun k => (1 / (1000 * lam)) * witness j k + 3 / (1000 * lam))))
         witnessWeight < 0 := by
-  exact TropicalKernels.witness_laplace_every_bandwidth λ hλ
+  exact TropicalKernels.witness_laplace_every_bandwidth lam hlam
 
 theorem witness_ultrametric (i : Fin 8) :
     Ultrametric ((fun k => witness i k + 3) ∘ edge4Index) ∧

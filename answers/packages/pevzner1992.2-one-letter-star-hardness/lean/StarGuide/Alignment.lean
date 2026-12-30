@@ -1,15 +1,17 @@
-import StarGuide.Metric
-import StarGuide.Counting
+module
 
+public import StarGuide.Metric
+public import StarGuide.Counting
+
+@[expose] public section
 namespace StarGuide
 
 open Finset
 open scoped BigOperators
 
-theorem words_have_length_one {t r : ℕ} (x : Node t r) : (singleWord x).length = 1 := rfl
+theorem words_have_length_one {t r : ℕ} (x : Node t r) : (singleWord x).length = 1 := by
+  rfl
 
-/- This is the graph-to-alignment bridge: the closed pair formula is proved
-   equal to the sum of the actual symbol costs in the alignment's columns. -/
 theorem pairScore_is_column_sum {t r : ℕ} (D : ℤ) (G : Graph t r)
     (a : Alignment t r) (x y : Node t r) :
     pairScore D G a x y = columnPairScore D G a x y := by
@@ -22,7 +24,7 @@ theorem pairScore_is_column_sum {t r : ℕ} (D : ℤ) (G : Graph t r)
         simp [cell, hx, hy, symbolDistance]
       · have hy : a.column y ≠ j := fun h => hx (hcol.trans h)
         simp [cell, hx, hy, symbolDistance]
-    simp only [pairScore, if_pos hcol, columnPairScore]
+    simp only [pairScore, ite_eq_left hcol, columnPairScore]
     simp_rw [hpoint]
     simp
   · have hpoint (j : Fin a.width) :
@@ -34,9 +36,10 @@ theorem pairScore_is_column_sum {t r : ℕ} (D : ℤ) (G : Graph t r)
       · by_cases hy : a.column y = j
         · simp [cell, hx, hy, symbolDistance]
         · simp [cell, hx, hy, symbolDistance]
-    simp only [pairScore, if_neg hcol, columnPairScore]
+    simp only [pairScore, ite_eq_right hcol, columnPairScore]
     simp_rw [hpoint, sum_add_distrib]
-    simp <;> ring
+    simp
+    ring
 
 lemma pairScore_lower {t r : ℕ} {D : ℤ} (G : Graph t r) (hD : 2 ≤ D)
     (a : Alignment t r) (x y : Node t r) :

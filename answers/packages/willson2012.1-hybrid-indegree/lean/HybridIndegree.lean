@@ -1,9 +1,6 @@
 module
 
-public import HybridIndegree.Displayed
-public import HybridIndegree.Star
+public import HybridIndegree.OneFork
+public import HybridIndegree.Mixed
 public import HybridIndegree.PrivateForks
-
-@[expose] public section
-
-
+public import HybridIndegree.StarResults

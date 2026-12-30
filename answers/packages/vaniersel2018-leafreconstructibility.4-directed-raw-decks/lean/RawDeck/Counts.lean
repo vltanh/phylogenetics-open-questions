@@ -1,6 +1,10 @@
-import RawDeck.Defs
+module
+
+public import RawDeck.Defs
 
 open scoped BigOperators
+
+@[expose] public section
 
 namespace RawDeck
 variable {x : ℕ}
@@ -30,8 +34,10 @@ theorem count_redirect (s : Multiset ℕ) (p q v : ℕ) (hpq : p ≠ q) (hvp : v
     simp only [Multiset.map_cons, Multiset.count_cons, ih]
     by_cases hap : a = p
     · subst a
-      by_cases hvq : v = q <;> simp [redirect, hvq, hvp, Ne.symm hpq] <;> omega
-    · by_cases hvq : v = q <;> simp [redirect, hap, Ne.symm hap, hvq] <;> omega
+      by_cases hvq : v = q <;> simp [redirect, hvq, hvp, Ne.symm hpq]
+      omega
+    · by_cases hvq : v = q <;> simp [redirect, hap, Ne.symm hap, hvq]
+      omega
 
 theorem leaf_count (G : Diagram) (v : ℕ) :
     (leafParents G).count v = (children G v).card := by
@@ -90,7 +96,7 @@ theorem predecessor_parents (G : Diagram) {v : ℕ} (h : indegree G v = 1) :
     G.parents v = {predecessor G v} := by
   unfold predecessor
   simp only [indegree] at h
-  rw [dif_pos h]
+  rw [dite_eq_left h]
   exact Classical.choose_spec (Multiset.card_eq_one.mp h)
 
 theorem predecessor_mem (G : Diagram) (hG : Valid G) {v : ℕ}
@@ -124,7 +130,7 @@ theorem nonsuppress_total (G : Diagram) (hx : x ∈ G.labels)
   have hl := Finset.sum_erase_add G.labels (fun y => ({G.leafParent y} : Multiset ℕ)) hx
   have hc : coreParents (card G x) = coreParents G := by
     unfold coreParents card
-    simp only [if_neg hs]
+    simp only [ite_eq_right hs]
     apply Finset.sum_congr rfl
     intro v hv
     simp [hv]
@@ -141,7 +147,7 @@ theorem suppress_total (G : Diagram) (hs : suppresses G x) :
     allParents (card G x) =
       (remainder G x).map (redirect (G.leafParent x) (predecessor G (G.leafParent x))) := by
   unfold allParents coreParents leafParents card remainder
-  simp only [if_pos hs, Multiset.map_add, map_sum, Multiset.map_singleton]
+  simp only [ite_eq_left hs, Multiset.map_add, map_sum, Multiset.map_singleton]
   congr 1
   apply Finset.sum_congr rfl
   intro v hv
@@ -183,7 +189,7 @@ theorem outdegree_suppress (G : Diagram) (hG : Valid G) (hx : x ∈ G.labels)
   · simp [hvq, Ne.symm hpq, Nat.add_comm]
   · simp [hvq, hvp]
 
-/-- `lem:degrees`: raw deletion has no further directed (1,1) vertex to suppress. -/
+/-- Raw deletion has no further directed (1,1) vertex to suppress. -/
 theorem card_no_unary (G : Diagram) (hG : Valid G) {x v : ℕ}
     (hx : x ∈ G.labels) (hv : v ∈ (card G x).vertices)
     (hi : indegree (card G x) v = 1) : outdegree (card G x) v ≠ 1 := by
@@ -199,12 +205,11 @@ theorem card_no_unary (G : Diagram) (hG : Valid G) {x v : ℕ}
     by_cases hp : G.leafParent x = v
     · have hiP : indegree G (G.leafParent x) = 1 := by simpa [hp] using hiG
       have hoP : outdegree G (G.leafParent x) = 2 := by
-        simp only [if_pos hp] at hd
+        simp only [ite_eq_left hp] at hd
         rw [hp]
         omega
       exact hs ⟨hiP,hoP⟩
-    · simp only [if_neg hp,Nat.add_zero] at hd
+    · simp only [ite_eq_right hp,Nat.add_zero] at hd
       exact hG.no_unary v hmem hiG (hd.symm.trans ho)
 
 end RawDeck
-

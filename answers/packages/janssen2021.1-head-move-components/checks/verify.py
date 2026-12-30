@@ -143,6 +143,7 @@ def test(n):
       assert raw==coordinate,(key,raw-coordinate,coordinate-raw)
       assert raw<=reps.keys()
       adj[key]=raw;checks+=len(raw)
+    assert all(x in adj[y] for x in adj for y in adj[x])
     todo=set(reps);components=[]
     while todo:
       start=next(iter(todo));q=[start];seen={start}
@@ -159,11 +160,12 @@ def test(n):
       return z
     expected=sum(comb(n,m)*doublefactorial(2*n-2*m-1) for m in range(2,n+1))
     assert expected==len(components)
-    # The production classifier uses a separate, iterative canonicalization.
+    # Compare the iterative classifier with the connected components.
     from classify import signature
     from normalize import normalize
     sig_by_component={}
     maximum_moves=0
+    normal_forms={}
     for key,(E,labels) in reps.items():
       data={'edges':list(E),'labels':{str(v):str(x) for v,x in labels.items()}}
       sig=signature(data)
@@ -175,6 +177,7 @@ def test(n):
        else:assert nxt in coordinate_neighbors(previous),(op,previous,nxt)
        previous=nxt
       assert out==previous
+      assert normal_forms.setdefault(key[1],out)==out
       assert out[2]==('l',key[1][0])
       m=len(key[1]);paid=sum(op!='mirror' for op,_ in trace)
       assert paid<=16*m*m

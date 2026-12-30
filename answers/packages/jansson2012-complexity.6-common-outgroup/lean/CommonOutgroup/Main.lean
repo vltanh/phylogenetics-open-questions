@@ -1,8 +1,10 @@
-import CommonOutgroup.Consensus
+module
 
+public import CommonOutgroup.Consensus
+
+@[expose] public section
 namespace CommonOutgroup
 
-/-- The same linear-size sparse inputs also defeat every fixed total-score factor. -/
 theorem sparse_total_unbounded (k : ℕ) :
     ∃ s : ℕ, 2 ≤ s ∧ inputSize (sparseGraph s) = 2 * (s - 1) ∧
       k * score (canonical (V := TwoBlocks s)) <

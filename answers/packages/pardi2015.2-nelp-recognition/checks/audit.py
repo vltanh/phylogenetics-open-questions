@@ -1,34 +1,50 @@
-#!/usr/bin/env python3
-"""Static source, fidelity and metadata checks; actual kernel receipts are separate."""
+"""Verify the source fingerprints, coverage of the declaration audit and metadata."""
+
 from pathlib import Path
-import hashlib,json,re,runpy
-import yaml,jsonschema
-ROOT=Path(__file__).resolve().parents[1]
-LEAN=ROOT/'lean'
-PAL=LEAN/'palomar/NelpRecognition'
-runpy.run_path(str(LEAN/'scripts/verify_sources.py'),run_name='__main__')
-fidelity=json.loads((ROOT/'checks/signature-fidelity.json').read_text())
-for relative,digest in fidelity['verified_lean_sha256'].items():
-    assert hashlib.sha256((ROOT/relative).read_bytes()).hexdigest()==digest,relative
-schema=ROOT/'checks/formalization-v0.4.schema.json'
-metadata=yaml.safe_load((PAL/'formalization.yaml').read_text())
-jsonschema.validate(metadata,json.loads(schema.read_text()))
-assert 'Partial' in metadata['status']['scope']
-config=json.loads((PAL/'comparator.json').read_text())
-both=json.loads((ROOT/'checks/integration-evidence/comparator-both.json').read_text())
-base=dict(both);base.pop('external_kernels');base['enable_nanoda']=True
-assert base==config
-assert set(both['external_kernels'])=={'con-ron','nanoda'}
-imports=set(re.findall(r'^import all (\S+)$',(LEAN/'scripts/Audit.lean').read_text(),re.M))
-assert imports=={'NelpRecognition.'+p.stem for p in (LEAN/'NelpRecognition').glob('*.lean')}|{'NelpRecognition.Solution'}
-for p in LEAN.rglob('*.lean'):
-    if '.lake' in p.parts:continue
-    assert p.read_text().splitlines()[0]=='module',p
-    assert len(p.read_text().splitlines())<10000,p
-assert len((PAL/'Challenge.lean').read_text().splitlines())<1000
-manifest=json.loads((LEAN/'lake-manifest.json').read_text())
-assert next(x['rev'] for x in manifest['packages'] if x['name']=='mathlib')=='31ce06eaadf4a200c0e1407c5f10953cf606b8f8'
-assert (LEAN/'lean-toolchain').read_text().strip()=='leanprover/lean4:v4.37.0-rc1'
-result={'status':'passed','catalogue_scope':'Partial; original PR stays open','exact_targets':18,'original_theorem_lemma_headers':69,'shared_definitions':'exact match','data_preservation':'four original functions definitionally equal by rfl','metadata_schema':'official v0.4','schema_sha256':hashlib.sha256(schema.read_bytes()).hexdigest(),'import_all_modules':len(imports),'invokes_lean':False,'actual_kernel_evidence':'checks/kernel-verification.json'}
-(ROOT/'checks/source_audit.json').write_text(json.dumps(result,indent=2)+'\n')
-print(json.dumps(result,indent=2))
+import hashlib
+import json
+import re
+import runpy
+
+import jsonschema
+import yaml
+
+
+root = Path(__file__).resolve().parents[1]
+lean = root / 'lean'
+pal = lean / 'palomar/NelpRecognition'
+runpy.run_path(str(lean / 'scripts/verify_sources.py'), run_name='__main__')
+files = [p for p in lean.rglob('*') if p.is_file() and '.lake' not in p.parts
+         and p.suffix in ('.lean', '.toml', '.json', '')]
+fidelity = json.loads((root / 'checks/signature-fidelity.json').read_text())
+assert fidelity['verified_lean_sha256'] == {
+    p.relative_to(root).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in files
+}
+schema = root / 'checks/formalization-v0.4.schema.json'
+metadata = yaml.safe_load((pal / 'formalization.yaml').read_text())
+jsonschema.validate(metadata, json.loads(schema.read_text()))
+config = json.loads((pal / 'comparator.json').read_text())
+assert metadata['status']['axioms'] == config['permitted_axioms']
+assert [item['lean'] for item in metadata['alignment']['statements']] == config['theorem_names']
+assert set(fidelity['source_targets']) <= set(config['theorem_names'])
+receipt = json.loads((root / 'checks/kernel-verification.json').read_text())
+assert receipt['targets'] == config['theorem_names']
+both = json.loads((root / 'checks/integration-evidence/comparator-both.json').read_text())
+assert set(both.pop('external_kernels')) == {'con-ron', 'nanoda'}
+assert dict(both, enable_nanoda=True) == config
+imports = set(re.findall(r'^import all (\S+)$', (lean / 'scripts/Audit.lean').read_text(), re.M))
+library = {'NelpRecognition.' + p.stem for p in (lean / 'NelpRecognition').glob('*.lean')}
+assert imports == library | {'NelpRecognition', 'NelpRecognition.Solution'}
+for p in files:
+    if p.suffix == '.lean':
+        lines = p.read_text().splitlines()
+        assert lines[0] == 'module' and len(lines) < 10000, p
+assert len((pal / 'Challenge.lean').read_text().splitlines()) < 1000
+manifest = json.loads((lean / 'lake-manifest.json').read_text())
+revision = next(x['rev'] for x in manifest['packages'] if x['name'] == 'mathlib')
+assert revision == '31ce06eaadf4a200c0e1407c5f10953cf606b8f8'
+assert (lean / 'lean-toolchain').read_text().strip() == 'leanprover/lean4:v4.37.0-rc1'
+result = dict(status='passed', targets=len(config['theorem_names']), invokes_lean=False,
+              schema_sha256=hashlib.sha256(schema.read_bytes()).hexdigest(),
+              import_all_modules=len(imports), library_revision=revision)
+print(json.dumps(result, indent=2))

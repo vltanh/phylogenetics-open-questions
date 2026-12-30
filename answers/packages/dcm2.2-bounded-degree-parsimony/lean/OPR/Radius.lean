@@ -1,28 +1,13 @@
-import OPR.Main
-import OPR.Sparsity
+module
+
+public import OPR.Main
+public import OPR.Sparsity
+
+@[expose] public section
 
 namespace OPR
 
-/-- An arbitrary binary character, not necessarily produced by a clause. -/
-abbrev BinaryCharacter (α : Type) := Taxon α → Bool
-
-/-- Both pendant cherries are homogeneous; only such a vertex can matter. -/
-def active (χ : BinaryCharacter α) (v : α) : Bool :=
-  (χ (.cherry v false false) == χ (.cherry v false true)) &&
-    (χ (.cherry v true false) == χ (.cherry v true true))
-
-def activeVars (vars : List α) (χ : BinaryCharacter α) : List α :=
-  vars.filter (active χ)
-
-/-- Hamming distance for an arbitrary character from the fixed mixed background. -/
-def siteDistance (vars : List α) (χ : BinaryCharacter α) : Nat :=
-  ((skeleton vars).leaves.filter (fun a => χ a != background a)).length
-
-def siteScore (vars : List α) (χ : BinaryCharacter α) (ρ : α → Mode) : Nat :=
-  (fitch ((tree vars ρ).map χ)).1
-
-def binaryProfileScore (cs : List (BinaryCharacter α)) (t : BTree (Taxon α)) : Nat :=
-  (cs.map (fun χ => (fitch (t.map χ)).1)).sum
+variable {α β : Type}
 
 private theorem map_resolve (m : Mode) (p q t : BTree α) (f : α → β) :
     (resolve m p q t).map f = resolve m (p.map f) (q.map f) (t.map f) := by
@@ -33,7 +18,7 @@ private theorem resolve_message_congr (m : Mode) (p q t u : BTree Bool)
     fitch (resolve m p q t) = fitch (resolve m p q u) := by
   cases m <;> simp [resolve, fitch, h]
 
-/-- A mixed cherry is a neutral Fitch message, so all three resolutions agree. -/
+/-- `lem:influence` A mixed cherry removes local dependence on the mode. -/
 theorem passive_resolve (χ : BinaryCharacter α) (v : α) (m k : Mode)
     (t : BTree Bool) (h : active χ v = false) :
     fitch (resolve m ((cherry v false).map χ) ((cherry v true).map χ) t) =
@@ -64,6 +49,7 @@ theorem comb_agree_active (vars : List α) (χ : BinaryCharacter α) (ρ σ : α
     | false => exact passive_resolve χ v (ρ v) (σ v) _ ha
     | true => rw [h v (by simp) ha]
 
+/-- `lem:influence` The site score depends only on choices at active variables. -/
 theorem site_agree_active (vars : List α) (χ : BinaryCharacter α) (ρ σ : α → Mode)
     (h : ∀ v ∈ vars, active χ v = true → ρ v = σ v) :
     siteScore vars χ ρ = siteScore vars χ σ := by
@@ -95,7 +81,7 @@ private theorem active_comb_distance (vars : List α) (χ : BinaryCharacter α) 
     cases ha : active χ v <;>
       simp [activeVars, ha] at ih hv ⊢ <;> omega
 
-/-- Every active variable consumes at least two differences from the background. -/
+/-- `lem:influence` Every active variable consumes at least two differences. -/
 theorem active_distance_bound (vars : List α) (χ : BinaryCharacter α) :
     2 * (activeVars vars χ).length ≤ siteDistance vars χ := by
   have h := active_comb_distance vars χ
@@ -115,51 +101,6 @@ theorem radius_three_unary (vars : List α) (χ : BinaryCharacter α)
 theorem clause_site_distance (vars : List α) (c : Clause α) :
     siteDistance vars (character c) = 2 * clauseSize vars c :=
   character_distance_formula vars c
-
-/-- A constant or unary contribution, compiled from a character by three Fitch runs. -/
-structure CharacterRow (α : Type) where
-  owner : Option α
-  costs : Mode → Nat
-
-/-- Store three evaluated costs for constant-time selection. -/
-def modeTable (p n z : Nat) : Mode → Nat
-  | .positive => p
-  | .negative => n
-  | .neutral => z
-
-def compileCharacter (vars : List α) (χ : BinaryCharacter α) : CharacterRow α :=
-  ⟨(activeVars vars χ).head?, modeTable
-    (siteScore vars χ (fun _ => .positive))
-    (siteScore vars χ (fun _ => .negative))
-    (siteScore vars χ (fun _ => .neutral))⟩
-
-def rowValue (r : CharacterRow α) (ρ : α → Mode) : Nat :=
-  r.costs (match r.owner with | none => .neutral | some v => ρ v)
-
-def compileProfile (vars : List α) (cs : List (BinaryCharacter α)) : List (CharacterRow α) :=
-  cs.map (compileCharacter vars)
-
-def rowScore (rows : List (CharacterRow α)) (ρ : α → Mode) : Nat :=
-  (rows.map (fun r => rowValue r ρ)).sum
-
-def constantCost (rows : List (CharacterRow α)) : Nat :=
-  (rows.map (fun r => if r.owner.isNone then r.costs .neutral else 0)).sum
-
-def bucketCost [DecidableEq α] (rows : List (CharacterRow α)) (v : α) (m : Mode) : Nat :=
-  (rows.map (fun r => if r.owner = some v then r.costs m else 0)).sum
-
-/-- Deterministic minimum of the three local costs, with a fixed tie-breaking rule. -/
-def bestMode (f : Mode → Nat) : Mode :=
-  if f .positive ≤ f .negative then
-    if f .positive ≤ f .neutral then .positive else .neutral
-  else if f .negative ≤ f .neutral then .negative else .neutral
-
-def optimizeRows [DecidableEq α] (rows : List (CharacterRow α)) : α → Mode :=
-  fun v => bestMode (bucketCost rows v)
-
-def optimizeProfile [DecidableEq α] (vars : List α) (cs : List (BinaryCharacter α)) :
-    α → Mode :=
-  optimizeRows (compileProfile vars cs)
 
 private theorem head_of_length_le_one {xs : List α} (h : xs.length ≤ 1)
     {v : α} (hv : v ∈ xs) : xs.head? = some v := by
@@ -250,7 +191,7 @@ private theorem single_row_decomposition [DecidableEq α] (vars : List α)
     rw [sum_indicator vars hn v (fun w => r.costs (ρ w))]
     simp [hv]
 
-/-- The whole objective splits into a constant and independent three-way buckets. -/
+/-- `thm:unary` The objective of compiled rows divides into a constant and unary buckets. -/
 theorem row_decomposition [DecidableEq α] (vars : List α) (hn : vars.Nodup)
     (rows : List (CharacterRow α)) (ρ : α → Mode)
     (h : ∀ r ∈ rows, ∀ v, r.owner = some v → v ∈ vars) :
@@ -275,6 +216,7 @@ private theorem sum_map_le (xs : List α) (f g : α → Nat)
     simp only [List.map_cons, List.sum_cons]
     omega
 
+/-- `thm:unary` Coordinatewise minimization optimizes all rows with listed owners. -/
 theorem optimizeRows_correct [DecidableEq α] (vars : List α) (hn : vars.Nodup)
     (rows : List (CharacterRow α))
     (h : ∀ r ∈ rows, ∀ v, r.owner = some v → v ∈ vars) (ρ : α → Mode) :
@@ -316,21 +258,6 @@ theorem profile_decomposition [DecidableEq α] (vars : List α) (hn : vars.Nodup
   subst r
   exact compile_owner_mem vars χ hv
 
-/-- Independent explicit ancestral states, now for arbitrary binary characters. -/
-inductive BinaryProfileExtension : List (BinaryCharacter α) → BTree (Taxon α) → Type where
-  | nil {t} : BinaryProfileExtension [] t
-  | cons {χ cs t} : Extension (t.map χ) → BinaryProfileExtension cs t →
-      BinaryProfileExtension (χ :: cs) t
-
-namespace BinaryProfileExtension
-
-def cost : {cs : List (BinaryCharacter α)} → {t : BTree (Taxon α)} →
-    BinaryProfileExtension cs t → Nat
-  | _, _, .nil => 0
-  | _, _, .cons e es => e.cost + cost es
-
-end BinaryProfileExtension
-
 theorem binary_profile_lower {cs : List (BinaryCharacter α)} {t : BTree (Taxon α)}
     (es : BinaryProfileExtension cs t) : binaryProfileScore cs t ≤ es.cost := by
   induction es with
@@ -353,6 +280,7 @@ theorem binary_profile_attains (cs : List (BinaryCharacter α)) (t : BTree (Taxo
       List.map_cons, List.sum_cons] at *
     omega
 
+/-- `lem:fitch` The sum of arbitrary binary site scores exactly tests ancestral feasibility. -/
 theorem binary_profile_budget_iff (cs : List (BinaryCharacter α))
     (t : BTree (Taxon α)) (budget : Nat) :
     (∃ es : BinaryProfileExtension cs t, es.cost ≤ budget) ↔
@@ -372,11 +300,6 @@ theorem same_binaryProfileScore {t u : BTree (Taxon α)} (h : BTree.Same t u)
     have hc := (h.map χ).fitch
     simp only [binaryProfileScore, List.map_cons, List.sum_cons] at ih ⊢
     rw [hc, ih]
-
-/-- The arbitrary-character problem, using actual refinements and changed-edge costs. -/
-def BinaryOPRFeasible (vars : List α) (cs : List (BinaryCharacter α)) (budget : Nat) : Prop :=
-  ∃ t : BTree (Taxon α), Skeleton.Refines (skeleton vars) t ∧
-    ∃ es : BinaryProfileExtension cs t, es.cost ≤ budget
 
 /-- The explicit optimizer is exact over every legal binary refinement and ancestral witness. -/
 theorem unary_refinement_decision [DecidableEq α] (vars : List α) (hn : vars.Nodup)

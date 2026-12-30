@@ -1,14 +1,14 @@
-import RankedForests.Defs
-import RankedForests.Polynomial
+module
 
-/-! Source-audited draft, not compiled. All finite certificates use the
-computable sparse-list representation and kernel `decide`. -/
+public import RankedForests.Polynomial
+
+@[expose] public section
 namespace RankedForests
 
 set_option maxRecDepth 100000
 set_option maxHeartbeats 0
 
-/-- The four expressions are generated from lineage partitions, not supplied probabilities. -/
+/-- Evaluate the matching and cross polynomials from the ranked recursion. -/
 theorem five_polynomials :
     samePoly (rankedPolynomial 5 leftTree leftTree) selfPoly ∧
     samePoly (rankedPolynomial 5 leftTree rightTree) crossPoly ∧
@@ -16,17 +16,136 @@ theorem five_polynomials :
     samePoly (rankedPolynomial 5 rightTree leftTree) crossPoly := by
   decide +kernel
 
-/-- All ordered pairs of ranked trees through four taxa, including all labelings. -/
+private theorem case0 :
+    ∀ g ∈ rankings 4,
+    smallCertificate (pdifference (rankedPolynomial 4 [3, 12, 15] [3, 12, 15]) (rankedPolynomial 4 [3, 12, 15] g)) := by
+  decide +kernel
+
+private theorem case1 :
+    ∀ g ∈ rankings 4,
+    smallCertificate (pdifference (rankedPolynomial 4 [3, 7, 15] [3, 7, 15]) (rankedPolynomial 4 [3, 7, 15] g)) := by
+  decide +kernel
+
+private theorem case2 :
+    ∀ g ∈ rankings 4,
+    smallCertificate (pdifference (rankedPolynomial 4 [3, 11, 15] [3, 11, 15]) (rankedPolynomial 4 [3, 11, 15] g)) := by
+  decide +kernel
+
+private theorem case3 :
+    ∀ g ∈ rankings 4,
+    smallCertificate (pdifference (rankedPolynomial 4 [5, 10, 15] [5, 10, 15]) (rankedPolynomial 4 [5, 10, 15] g)) := by
+  decide +kernel
+
+private theorem case4 :
+    ∀ g ∈ rankings 4,
+    smallCertificate (pdifference (rankedPolynomial 4 [5, 7, 15] [5, 7, 15]) (rankedPolynomial 4 [5, 7, 15] g)) := by
+  decide +kernel
+
+private theorem case5 :
+    ∀ g ∈ rankings 4,
+    smallCertificate (pdifference (rankedPolynomial 4 [5, 13, 15] [5, 13, 15]) (rankedPolynomial 4 [5, 13, 15] g)) := by
+  decide +kernel
+
+private theorem case6 :
+    ∀ g ∈ rankings 4,
+    smallCertificate (pdifference (rankedPolynomial 4 [9, 6, 15] [9, 6, 15]) (rankedPolynomial 4 [9, 6, 15] g)) := by
+  decide +kernel
+
+private theorem case7 :
+    ∀ g ∈ rankings 4,
+    smallCertificate (pdifference (rankedPolynomial 4 [9, 11, 15] [9, 11, 15]) (rankedPolynomial 4 [9, 11, 15] g)) := by
+  decide +kernel
+
+private theorem case8 :
+    ∀ g ∈ rankings 4,
+    smallCertificate (pdifference (rankedPolynomial 4 [9, 13, 15] [9, 13, 15]) (rankedPolynomial 4 [9, 13, 15] g)) := by
+  decide +kernel
+
+private theorem case9 :
+    ∀ g ∈ rankings 4,
+    smallCertificate (pdifference (rankedPolynomial 4 [6, 9, 15] [6, 9, 15]) (rankedPolynomial 4 [6, 9, 15] g)) := by
+  decide +kernel
+
+private theorem case10 :
+    ∀ g ∈ rankings 4,
+    smallCertificate (pdifference (rankedPolynomial 4 [6, 7, 15] [6, 7, 15]) (rankedPolynomial 4 [6, 7, 15] g)) := by
+  decide +kernel
+
+private theorem case11 :
+    ∀ g ∈ rankings 4,
+    smallCertificate (pdifference (rankedPolynomial 4 [6, 14, 15] [6, 14, 15]) (rankedPolynomial 4 [6, 14, 15] g)) := by
+  decide +kernel
+
+private theorem case12 :
+    ∀ g ∈ rankings 4,
+    smallCertificate (pdifference (rankedPolynomial 4 [10, 5, 15] [10, 5, 15]) (rankedPolynomial 4 [10, 5, 15] g)) := by
+  decide +kernel
+
+private theorem case13 :
+    ∀ g ∈ rankings 4,
+    smallCertificate (pdifference (rankedPolynomial 4 [10, 11, 15] [10, 11, 15]) (rankedPolynomial 4 [10, 11, 15] g)) := by
+  decide +kernel
+
+private theorem case14 :
+    ∀ g ∈ rankings 4,
+    smallCertificate (pdifference (rankedPolynomial 4 [10, 14, 15] [10, 14, 15]) (rankedPolynomial 4 [10, 14, 15] g)) := by
+  decide +kernel
+
+private theorem case15 :
+    ∀ g ∈ rankings 4,
+    smallCertificate (pdifference (rankedPolynomial 4 [12, 3, 15] [12, 3, 15]) (rankedPolynomial 4 [12, 3, 15] g)) := by
+  decide +kernel
+
+private theorem case16 :
+    ∀ g ∈ rankings 4,
+    smallCertificate (pdifference (rankedPolynomial 4 [12, 13, 15] [12, 13, 15]) (rankedPolynomial 4 [12, 13, 15] g)) := by
+  decide +kernel
+
+private theorem case17 :
+    ∀ g ∈ rankings 4,
+    smallCertificate (pdifference (rankedPolynomial 4 [12, 14, 15] [12, 14, 15]) (rankedPolynomial 4 [12, 14, 15] g)) := by
+  decide +kernel
+
+
 theorem small_certificates : ∀ n : Fin 5,
     ∀ s ∈ rankings n, ∀ g ∈ rankings n,
       smallCertificate (pdifference (rankedPolynomial n s s) (rankedPolynomial n s g)) := by
-  decide +kernel
+  intro n
+  fin_cases n
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · intro s hs
+    change s ∈ rankings 4 at hs
+    have enum : rankings 4 = [[3, 7, 15], [3, 11, 15], [3, 12, 15], [5, 13, 15], [5, 7, 15], [5, 10, 15], [9, 11, 15], [9, 6, 15], [9, 13, 15], [6, 14, 15], [6, 7, 15], [6, 9, 15], [10, 11, 15], [10, 5, 15], [10, 14, 15], [12, 13, 15], [12, 3, 15], [12, 14, 15]] := by decide +kernel
+    rw [enum] at hs
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hs
+    rcases hs with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    · exact case1
+    · exact case2
+    · exact case0
+    · exact case5
+    · exact case4
+    · exact case3
+    · exact case7
+    · exact case6
+    · exact case8
+    · exact case11
+    · exact case10
+    · exact case9
+    · exact case13
+    · exact case12
+    · exact case14
+    · exact case16
+    · exact case15
+    · exact case17
 
-private theorem peval_append (p q : Poly) (x : ℕ → ℝ) :
+theorem peval_append (p q : Poly) (x : ℕ → ℝ) :
     peval (p ++ q) x = peval p x + peval q x := by
   simp [peval, List.map_append, List.sum_append]
 
-private theorem peval_scale (c : ℚ) (p : Poly) (x : ℕ → ℝ) :
+theorem peval_scale (c : ℚ) (p : Poly) (x : ℕ → ℝ) :
     peval (pscale c p) x = (c : ℝ) * peval p x := by
   induction p with
   | nil => simp [peval, pscale]
@@ -35,7 +154,7 @@ private theorem peval_scale (c : ℚ) (p : Poly) (x : ℕ → ℝ) :
       simpa [Rat.cast_mul, mul_add, mul_assoc] using congrArg
         (fun z => ((c : ℝ) * (a.2 : ℝ)) * monomial a.1 x + z) ih
 
-private theorem peval_difference (p q : Poly) (x : ℕ → ℝ) :
+theorem peval_difference (p q : Poly) (x : ℕ → ℝ) :
     peval (pdifference p q) x = peval p x - peval q x := by
   simp [pdifference, peval_append, peval_scale, sub_eq_add_neg]
 
@@ -46,7 +165,8 @@ private theorem basis_eval (x : ℕ → ℝ) (i : Fin 2) (j : Fin 4) :
         x 1 ^ (j : ℕ) * (1-x 1) ^ (3-(j : ℕ)) := by
   fin_cases i <;> fin_cases j <;>
     norm_num [smallBasis, peval, monomial, List.range_succ]
-  all_goals first | exact Or.inl True.intro | (ring <;> simp)
+  all_goals ring_nf
+  simp
 
 private theorem basis_nonneg (x : ℕ → ℝ)
     (h₀ : 0 ≤ x 0 ∧ x 0 ≤ 1) (h₁ : 0 ≤ x 1 ∧ x 1 ≤ 1)
@@ -80,7 +200,7 @@ theorem certificate_nonneg (p : Poly) (hp : smallCertificate p) (x : ℕ → ℝ
     (add_nonneg (add_nonneg (add_nonneg (add_nonneg (add_nonneg (add_nonneg h00 h01)
       h02) h03) h10) h11) h12) h13
 
-/-- The lower bound uses complete finite certificates, not an assumed no-anomaly theorem. -/
+/-- Below five taxa the matching ranking dominates every rival. -/
 theorem small_dominance (n : ℕ) (hn : n < 5) (s g : Ranking)
     (hs : s ∈ rankings n) (hg : g ∈ rankings n)
     (x : ℕ → ℝ) (hx : ValidParameters n x) :

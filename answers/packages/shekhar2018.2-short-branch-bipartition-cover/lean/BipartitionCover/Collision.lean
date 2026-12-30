@@ -36,7 +36,7 @@ No independence between different candidate splits is assumed. -/
 theorem exchangeable_collision_bound {Ω α : Type*} [Fintype Ω] [DecidableEq α]
     (μ : FiniteLaw Ω) (E : Ω → Prop) (F : Ω → Finset (Finset α))
     (B A₀ : Finset α) (k : ℕ)
-    (hA₀ : A₀ ∈ B.powersetCard k) (hlarge : B.card < 2*k)
+    (_hA₀ : A₀ ∈ B.powersetCard k) (hlarge : B.card < 2*k)
     (hcomp : ∀ x, E x → ∀ A ∈ F x, ∀ C ∈ F x,
       A ⊆ B → C ⊆ B → NestedOrDisjoint A C)
     (hequal : ∀ A ∈ B.powersetCard k,
@@ -59,7 +59,7 @@ theorem exchangeable_collision_bound {Ω α : Type*} [Fintype Ω] [DecidableEq �
   have heqsum : (B.card.choose k:ℝ)*collisionMass μ E F A₀ =
       ∑ A ∈ C, collisionMass μ E F A := by
     rw [Finset.sum_congr rfl (fun A hA => hequal A hA)]
-    simp [C]
+    simp
   rw [heqsum]
   unfold collisionMass eventMass
   rw [Finset.sum_comm]

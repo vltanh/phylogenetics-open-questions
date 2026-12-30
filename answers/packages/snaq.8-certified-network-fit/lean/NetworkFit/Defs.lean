@@ -1,9 +1,11 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-! Finite probability, marginal evidence, and model-profile definitions.
-The Challenge copies this block verbatim and imports no project theorem. -/
+The same definition module supplies the theorem statements and proofs. -/
 
--- BEGIN SHARED DEFINITIONS
+@[expose] public section
 noncomputable section
 
 namespace NetworkFit
@@ -153,4 +155,3 @@ def cyclePerturb (p : Fin 3 → ℝ) (t : ℝ) : Fin 3 → ℝ :=
 end NetworkFit
 
 end
--- END SHARED DEFINITIONS

@@ -1,6 +1,7 @@
-import SoftCluster.Hierarchy
-import SoftCluster.Exchange
-import SoftCluster.Quotient
-import SoftCluster.Greedy
+module
 
-/-! Public library entry point; source-reviewed proof drafts, not compiled. -/
+public import SoftCluster.Hierarchy
+public import SoftCluster.Exchange
+public import SoftCluster.Quotient
+public import SoftCluster.Greedy
+public import SoftCluster.SinkRuns

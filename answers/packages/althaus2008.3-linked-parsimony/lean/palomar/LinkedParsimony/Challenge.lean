@@ -1,117 +1,10 @@
-import Mathlib
+module
 
-/-! Finite, rational semantics for site-linked parsimony. -/
-namespace LinkedParsimonyChallenge
+public import LinkedParsimony.Interface
 
-open scoped BigOperators
+set_option autoImplicit false
 
--- The original quantified finite-function domains need a classical domain equality.
-noncomputable instance (priority := low) functionFintype {I A : Type*}
-    [Fintype I] [Fintype A] : Fintype (I → A) := by
-  classical
-  exact Pi.instFintype
-
-noncomputable def minimum {A : Type*} [Fintype A] [Nonempty A]
-    (f : A → ℚ) : ℚ := by
-  classical
-  exact (Finset.univ.image f).min' (Finset.univ_nonempty.image f)
-
-def Cube : ℕ → Type
-  | 0 => Unit
-  | n + 1 => Bool × Cube n
-
-instance cubeFintype (n : ℕ) : Fintype (Cube n) := by
-  induction n with
-  | zero => exact inferInstanceAs (Fintype Unit)
-  | succ n ih =>
-      letI : Fintype (Cube n) := ih
-      exact inferInstanceAs (Fintype (Bool × Cube n))
-
-instance cubeNonempty (n : ℕ) : Nonempty (Cube n) := by
-  induction n with
-  | zero => exact inferInstanceAs (Nonempty Unit)
-  | succ n ih =>
-      letI : Nonempty (Cube n) := ih
-      exact inferInstanceAs (Nonempty (Bool × Cube n))
-
-abbrev CoordinateCost := Bool → Bool → ℚ
-
-def kernel : (cs : List CoordinateCost) → Cube cs.length → Cube cs.length → ℚ
-  | [], _, _ => 0
-  | c :: cs, (a, x), (b, y) => c a b + kernel cs x y
-
-def transform : (cs : List CoordinateCost) →
-    (Cube cs.length → ℚ) → Cube cs.length → ℚ
-  | [], f, _ => f ()
-  | c :: cs, f, (b, y) =>
-      min (c false b + transform cs (fun x => f (false, x)) y)
-          (c true b + transform cs (fun x => f (true, x)) y)
-
-def transformWork : ℕ → ℕ
-  | 0 => 0
-  | n + 1 => 2 * transformWork n + 2 ^ (n + 1)
-
-structure Step (S : Type*) where
-  transition : S → S → ℚ
-  emission : S → ℚ
-
-noncomputable def forward {S : Type*} [Fintype S] [Nonempty S]
-    (initial : S → ℚ) : List (Step S) → S → ℚ
-  | [], x => initial x
-  | t :: ts, x =>
-      minimum (fun y => forward initial ts y + t.transition y x) + t.emission x
-
-/- The head is the latest step. The list order is explicitly reversed time. -/
-def HasTrace {S : Type*} (initial : S → ℚ) : List (Step S) → S → ℚ → Prop
-  | [], x, z => z = initial x
-  | t :: ts, x, z =>
-      ∃ y w, HasTrace initial ts y w ∧
-        z = w + t.transition y x + t.emission x
-
-def emissionBound {S : Type*} (initialBound : ℚ) (b : Step S → ℚ) :
-    List (Step S) → ℚ
-  | [] => initialBound
-  | t :: ts => emissionBound initialBound b ts + b t
-
-def Triangle {A : Type*} (c : A → A → ℚ) : Prop :=
-  ∀ a b d, c a d ≤ c a b + c b d
-
-def walkCost {A : Type*} (c : A → A → ℚ) : A → List A → ℚ
-  | _, [] => 0
-  | a, b :: bs => c a b + walkCost c b bs
-
-def parentEdge (p : ℕ → ℕ) (a b : ℕ) : Prop := 0 < a ∧ p a = b
-
-def badCost (a b : Fin 3) : ℚ :=
-  if a = b then 0 else if (a = 0 ∧ b = 1) ∨ (a = 1 ∧ b = 0) then 3 else 1
-
-/- A literal rooted subtree after selecting one parent per reticulation.
-   `free` retains an unobserved sink. Edges carry their directed cost matrix. -/
-inductive Tree (A : Type*) where
-  | fixed : A → Tree A
-  | free : Tree A
-  | unary : (A → A → ℚ) → Tree A → Tree A
-  | fork : (A → A → ℚ) → Tree A → (A → A → ℚ) → Tree A → Tree A
-
-noncomputable def message {A : Type*} [Fintype A] [Nonempty A] :
-    Tree A → (A → A → ℚ) → A → ℚ
-  | .fixed b, incoming, a => incoming a b
-  | .free, incoming, a => minimum (incoming a)
-  | .unary c t, incoming, a =>
-      minimum (fun b => incoming a b + message t c b)
-  | .fork c₁ t₁ c₂ t₂, incoming, a =>
-      minimum (fun b => incoming a b + message t₁ c₁ b + message t₂ c₂ b)
-
-def HasTreeCost {A : Type*} : Tree A → (A → A → ℚ) → A → ℚ → Prop
-  | .fixed b, incoming, a, z => z = incoming a b
-  | .free, incoming, a, z => ∃ b, z = incoming a b
-  | .unary c t, incoming, a, z =>
-      ∃ b w, HasTreeCost t c b w ∧ z = incoming a b + w
-  | .fork c₁ t₁ c₂ t₂, incoming, a, z =>
-      ∃ b w₁ w₂, HasTreeCost t₁ c₁ b w₁ ∧ HasTreeCost t₂ c₂ b w₂ ∧
-        z = incoming a b + w₁ + w₂
-
-end LinkedParsimonyChallenge
+@[expose] public section
 
 namespace LinkedParsimonyChallenge
 open scoped BigOperators
@@ -273,6 +166,103 @@ variable {A : Type*}
 
 theorem constant_padding_zero (c : A → A → ℚ) (hc : ∀ a, c a a = 0)
     (a : A) (k : ℕ) : walkCost c a (List.replicate k a) = 0 := by
+  sorry
+end
+
+section
+variable {A B I : Type*}
+
+theorem finite_global_optimum [Fintype A] [Nonempty A]
+    [Fintype B] [Nonempty B] (score : A → B → ℚ) :
+    ∃ a b, score a b = minimum (fun x => minimum (score x)) ∧
+      ∀ a' b', score a b ≤ score a' b' := by
+  sorry
+end
+
+section
+variable {A : Type*}
+
+theorem linked_optimum [Fintype A] [Nonempty A] {r : ℕ} (a : A)
+    (first : Cube r → Tree A) (sites : List (LinkedSite A r)) :
+    ∃ x, realized a first sites x (minimum (linkedValue a first sites)) ∧
+      ∀ y z, realized a first sites y z → minimum (linkedValue a first sites) ≤ z := by
+  sorry
+end
+
+section
+variable {A : Type*}
+
+theorem uniform_chain [Fintype A] (c : A → A → ℚ) (hc : ∀ a b, 0 ≤ c a b)
+    (zero : ∀ a, c a a = 0) (a b : A) (on : Bool) (xs : List A) :
+    ∃ ys : List A, ys.length = Fintype.card A - 2 ∧
+      chainCharge c a b on ys ≤ chainCharge c a b on xs := by
+  sorry
+end
+
+section
+variable {A : Type*}
+
+theorem common_multiple (q : ℕ) :
+    0 < (Finset.Icc 1 q).lcm id ∧
+      ∀ d ∈ Finset.Icc 1 q, d ∣ (Finset.Icc 1 q).lcm id := by
+  sorry
+end
+
+section
+variable {A : Type*}
+
+theorem remove_period [Fintype A] (P : ℕ)
+    (multiple : ∀ d ∈ Finset.Icc 1 (Fintype.card A), d ∣ P)
+    (c : A → A → ℚ) (hc : ∀ a b, 0 ≤ c a b) (a : A) (xs : List A)
+    (p : chainBound (Fintype.card A) P ≤ xs.length) :
+    ∃ ys : List A, ys.length + P = xs.length ∧
+      endpoint a ys = endpoint a xs ∧ walkCost c a ys ≤ walkCost c a xs := by
+  sorry
+end
+
+section
+variable {A : Type*}
+
+theorem shared_length [Fintype A] [Nonempty A] {I : Type*} (P : ℕ) (pos : 0 < P)
+    (multiple : ∀ d ∈ Finset.Icc 1 (Fintype.card A), d ∣ P)
+    (c : I → A → A → ℚ) (hc : ∀ i a b, 0 ≤ c i a b)
+    (a b : I → A) (active : I → Bool) (m : ℕ)
+    (xs : I → List A) (h : ∀ i, (xs i).length = m) :
+    ∃ n < chainBound (Fintype.card A) P, ∃ ys : I → List A,
+      (∀ i, (ys i).length = n) ∧ ∀ i,
+        chainCharge (c i) (a i) (b i) (active i) (ys i) ≤
+        chainCharge (c i) (a i) (b i) (active i) (xs i) := by
+  sorry
+end
+
+section
+variable {A : Type*}
+
+theorem global_chains [Fintype A] [Nonempty A] {E I H : Type*}
+    [Fintype E] [Fintype I] [Fintype H] [Nonempty H]
+    (P : ℕ) (pos : 0 < P) (multiple : ∀ d ∈ Finset.Icc 1 (Fintype.card A), d ∣ P)
+    (c : H → E → I → A → A → ℚ) (hc : ∀ h e i a b, 0 ≤ c h e i a b)
+    (a b : H → E → I → A) (active : H → E → I → Bool) (fee : H → ℚ) :
+    ∃ h m xs, compatibleChains m xs ∧ (∀ e, m e < chainBound (Fintype.card A) P) ∧
+      ∀ h' m' ys, compatibleChains m' ys →
+        historyCost c a b active fee h xs ≤ historyCost c a b active fee h' ys := by
+  sorry
+end
+
+section
+variable {A : Type*}
+
+theorem forced_length (q : ℕ) [NeZero q] (m : ℕ) :
+    (∀ d ∈ Finset.Icc 1 q, ∃ xs : List (Fin q), xs.length = m ∧
+      chainCharge (cycleCharge d) 0 0 true xs = 0) ↔ (Finset.Icc 1 q).lcm id ∣ m+1 := by
+  sorry
+end
+
+section
+variable {A : Type*}
+
+theorem length_cutoff {I : Type*} (c : I → A → A → ℚ) (s t : ℕ) (lt : s < t)
+    (d : dominatesLength c s t) (m : ℕ) : ∃ n < t, dominatesLength c n m := by
   sorry
 end
 

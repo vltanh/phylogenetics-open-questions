@@ -1,5 +1,9 @@
-import InheritanceMoments.Moments
+module
 
+public import InheritanceMoments.Moments
+public import InheritanceMoments.AuxDefs
+
+@[expose] public section
 noncomputable section
 
 open MeasureTheory ProbabilityTheory
@@ -45,14 +49,6 @@ theorem pulseLikelihood_total {O : Type*} [Fintype O] (c p : ℝ)
   simp_rw [← Finset.mul_sum, hK, mul_one]
   exact historyWeight_total c p
 
-def historyCoefficients (c : ℝ) : PulseHistory → ℝ × ℝ × ℝ
-  | .mergedLeft => (0, c, 0)
-  | .mergedRight => (c, -c, 0)
-  | .leftLeft => (0, 0, 1 - c)
-  | .leftRight => (0, 1 - c, -(1 - c))
-  | .rightLeft => (0, 1 - c, -(1 - c))
-  | .rightRight => (1 - c, -2 * (1 - c), 1 - c)
-
 theorem historyWeight_quadratic (c p : ℝ) (h : PulseHistory) :
     historyWeight c p h = (historyCoefficients c h).1 +
       (historyCoefficients c h).2.1 * p + (historyCoefficients c h).2.2 * p ^ 2 := by
@@ -96,7 +92,7 @@ theorem oneAverage_eq (μ : Law) (K : Bool → ℝ) :
   unfold oneLikelihood
   ring
 
-/-- This derives the within-hybrid observation from the actual latent routes. -/
+/-- Within-hybrid probability obtained by summing over routes. -/
 theorem withinProbability_from_history (c a b p : ℝ) :
     pulseLikelihood c (withinEmission a b) p = withinProbability c a b p := by
   unfold pulseLikelihood
@@ -157,7 +153,7 @@ theorem recover_moments (μ : Law) {c a b : ℝ}
   constructor
   · field_simp
   · field_simp
-    <;> ring
+    ring
 
 /-- The two observable coalescence-event probabilities identify exactly mean and
 second moment, when the demographic probabilities are known and informative. -/

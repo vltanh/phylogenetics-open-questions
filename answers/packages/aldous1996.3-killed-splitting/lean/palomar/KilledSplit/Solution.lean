@@ -15,9 +15,9 @@ theorem rotation_criterion (P : Tree → ℝ) (s : ℕ → ℝ) (hs : ∀ k, 0<s
     Preserved P s ↔ ∀ k, s k=s 0 :=
   KilledSplit.rotation_criterion P s hs left right
 
-theorem rate_ratio (λ κ : ℕ → ℝ) (hλ : ∀ k, 0<λ k) (hκ : ∀ k, 0≤κ k) (k : ℕ) :
-    race (λ k) (κ k) = race (λ 0) (κ 0) ↔ κ k / λ k = κ 0 / λ 0 :=
-  KilledSplit.rate_ratio λ κ hλ hκ k
+theorem rate_ratio (splitRate κ : ℕ → ℝ) (hSplit : ∀ k, 0<splitRate k) (hκ : ∀ k, 0≤κ k) (k : ℕ) :
+    race (splitRate k) (κ k) = race (splitRate 0) (κ 0) ↔ κ k / splitRate k = κ 0 / splitRate 0 :=
+  KilledSplit.rate_ratio splitRate κ hSplit hκ k
 
 theorem comb_exception (P : Tree → ℝ) (s : ℕ → ℝ)
     (support : ∀ t, P t ≠ 0 → Spinal t) : Preserved P s :=

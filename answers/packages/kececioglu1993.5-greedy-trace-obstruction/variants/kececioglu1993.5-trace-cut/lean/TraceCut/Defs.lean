@@ -1,16 +1,12 @@
-import Mathlib
+module
 
-/-!
-The theorem-free data for a three-sequence maximum-weight-trace instance.
+public import Mathlib.Tactic.DeriveFintype
+public import Mathlib.Data.Fin.Rev
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Order.Bounds.Basic
 
-Rows are
-  L₀ ... Lₙ₋₁, spacerL, anchorL;
-  anchorR, spacerR, R₀ ... Rₙ₋₁;
-  bridge.
-Only the pairs (Lᵢ,Rᵢ), (anchorL,bridge), (anchorR,bridge) carry weight.
-The two spacers matter for the source paper's immediate-successor convention.
--/
-
+@[expose] public section
 namespace TraceCut
 
 inductive Row where
@@ -156,7 +152,7 @@ instance {n : ℕ} (C : Finset (Vertex n)) (u v : Vertex n) : Decidable (Cuts C 
   infer_instance
 
 /-- Literal weight of unprocessed input edges destroyed by the next column.
-The active goods have index at least i; all smaller left endpoints were output.
+The active goods have index at least i. All smaller left endpoints were output.
 -/
 def frontCut {n : ℕ} (p : Fin n → ℕ) (a b : ℕ)
     (i : Fin n) (c : FrontChoice) : ℕ :=
@@ -188,13 +184,11 @@ def anchorCut (a b : ℕ) (c : AnchorChoice) : ℕ :=
 def MinimumAnchor (a b : ℕ) (c : AnchorChoice) : Prop :=
   ∀ d, anchorCut a b c ≤ anchorCut a b d
 
-/-- An implementation of the least-cut source choice. Ties prefer `left`.
-The theorem proves that ties never affect the adverse examples. -/
+/-- Minimize cut weight across the sources. Ties prefer `left`. -/
 def chooseColumn (p a b : ℕ) : FrontChoice :=
   if p ≤ a ∧ p ≤ b then .left else if a ≤ b then .rightBridge else .right
 
-/-- The policy's prefix until all goods have been consumed, or it first leaves
-the burn frontier. This is not a replacement definition of the optimization task.
+/-- Column choices until the first anchor step or the end of the good weights.
 -/
 def burnPrefix (a b : ℕ) : List ℕ → List FrontChoice
   | [] => []

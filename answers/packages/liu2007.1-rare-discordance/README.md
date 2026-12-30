@@ -1,14 +1,11 @@
-# Bayesian species trees under bounded gene-tree discordance
+# A bounded-discordance extension of Bayesian species-tree inference
 
-This partial answer to `liu2007.1` gives an exact finite likelihood model,
-posterior diagnostics and a sharp rooted-triple bound for an unrestricted
-affected genealogy law. The method handles exact gene topologies or finite
-locus likelihood tables. The finite-sample testing guarantee uses independent
-observed topologies. The joint continuous branch-time problem and
-mechanism-specific inference remain open.
+[Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Source context](docs/SOURCES.md) · [Proof map](docs/FORMALIZATION.md) · [Verification](checks/VERIFICATION.md) · [Local checks](SUBMISSION.md)
 
-- [Draft paper](docs/paper.pdf) and [TeX](docs/paper.tex)
-- [Source audit](docs/SOURCES.md) and [credits](docs/CREDITS.md)
-- [Lean statements](lean/RareDiscordance/Results.lean) and [Palomar package](SUBMISSION.md)
+**Claimed** for [liu2007.1](../../../questions/liu2007.1.json). A locus can follow the multispecies coalescent, a sampled replacement, a deep duplication with reciprocal loss or a shared unknown topology law. The model uses independent loci conditional on the parameters, one sample per species and finite gene-history likelihood tables. A flag indicates use of the affected component. Its probability depends on the chosen observation model and priors.
 
-Run `python3 checks/verify.py` from this directory for exact synthetic checks.
+A positive polynomial solves the coalescent branch equation. Exponent propagation integrates beta priors on branch survival and the affected rate. A count calculation handles a Dirichlet affected law with a binomial truncation certificate. The [continuous example](checks/continuous.py) computes posterior tree weights and locus flags on a quartet using transfer and loss kernels.
+
+With unrestricted affected laws and minimum internal length t in coalescent units, the uniform species-topology threshold is (1 − exp(−t))/(2 − exp(−t)). A local cherry exchange realizes equality on the full gene-tree space. The robust test can use noisy observations with calibrated scores. The threshold does not identify causal histories, and a noninformative channel can erase the entire signal.
+
+The [source archive](palomar-source.zip) contains the manuscript, formal proofs and checks. The public proof targets are AI reviewed and Lean verified with Lean, verified Con-Ron and NanoDa.

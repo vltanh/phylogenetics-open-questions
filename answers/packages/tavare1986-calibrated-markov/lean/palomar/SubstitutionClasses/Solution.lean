@@ -1,4 +1,8 @@
-import SubstitutionClasses.Probabilities
+module
+
+public import SubstitutionClasses.Probabilities
+
+@[expose] public section
 
 namespace SubstitutionClassesChallenge
 

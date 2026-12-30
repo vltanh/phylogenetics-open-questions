@@ -1,0 +1,339 @@
+version: v0.4
+project:
+  name: Calibrating constrained deep-coalescence gaps from saved genealogy banks
+  description: Paired minimum deep-coalescence searches with a sharp bound from a draw marginal, posterior
+    retention tests, conditional orbit comparisons and certified coalescent tails.
+  authors:
+  - The-Anh Vu-Le
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+sources:
+- title: Calibrating constrained deep-coalescence gaps from saved genealogy banks
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  relationship: other
+  location: docs/paper.tex
+  note: The statements use supplied finite losses, ordered merger recurrences and compatible history tables.
+    Construction of tables from trees, implementation correctness, operation counts, biological model adequacy
+    and convergence of particular posterior samplers are outside Lean.
+- title: 'AUGIST: inferring species trees while accommodating gene tree uncertainty'
+  authors:
+  - Jeffrey C. Oliver
+  type: article
+  relationship: background
+  id: doi:10.1093/bioinformatics/btn556
+  location: Section 3, page 2933
+  note: Section 3, page 2933, proposes comparing paired searches using deep coalescences.
+  author_endorsement: not-contacted
+- title: Species Tree Inference by Minimizing Deep Coalescences
+  authors:
+  - Cuong Than
+  - Luay Nakhleh
+  id: doi:10.1371/journal.pcbi.1000501
+  type: article
+  location: https://doi.org/10.1371/journal.pcbi.1000501
+  relationship: background
+  author_endorsement: not-contacted
+  note: Theorem 2 gives the clade loss.
+- title: On Azéma–Yor processes, their optimal properties and the Bachelier–drawdown equation
+  authors:
+  - Laurent Carraro
+  - Nicole El Karoui
+  - Jan Obłój
+  id: doi:10.1214/10-AOP614
+  type: article
+  location: https://doi.org/10.1214/10-AOP614
+  relationship: background
+  author_endorsement: not-contacted
+  note: Proposition 4.10(c) gives the positive-part envelope.
+- title: Gene tree distributions under the coalescent process
+  authors:
+  - James H. Degnan
+  - Laura A. Salter
+  id: doi:10.1111/j.0014-3820.2005.tb00891.x
+  type: article
+  location: https://doi.org/10.1111/j.0014-3820.2005.tb00891.x
+  relationship: background
+  author_endorsement: not-contacted
+  note: Coalescent histories.
+classification:
+  arxiv:
+  - q-bio.PE
+  - math.ST
+  msc2020:
+  - 92D15
+  - 62G09
+related_formalizations: []
+status:
+  scope: Finite score histograms, conditional replicate variance, unrestricted reporting impossibility, conditional-mean
+    envelopes, prior mismatch, ordered Kingman paths and polynomial degree bounds, grid error, exchangeable
+    ranks, conditional orbit tests and exponential power for singleton reports.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+  question_status: Claimed
+  result_status: Claimed
+  compiled: true
+automation:
+  methods:
+  - method: agent
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lean and Mathlib, declaration audit, Comparator and exact rational checks.
+    prompting_notes: Check marginal and conditional calibration separately, all nuisance quantifiers, sharp
+      cutoffs, ties and power bounds.
+  notes: Challenge imports shared definitions. Solution imports the proof library.
+fidelity:
+  divergences: The statements use supplied finite losses, ordered merger recurrences and compatible history
+    tables. Construction of tables from trees, implementation correctness, operation counts, biological model
+    adequacy and convergence of particular posterior samplers are outside Lean.
+review:
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: Review covers matching finite null assumptions, source interpretation, executable examples, the comparator
+    exports and proof routes.
+alignment:
+  namespace: CalibratedGapChallenge
+  statements:
+  - source: thm:hist
+    lean: CalibratedGapChallenge.reference_shift
+    module: CalibratedGap.Solution
+    status: formalized
+  - source: thm:hist
+    lean: CalibratedGapChallenge.nonnegativeGap
+    module: CalibratedGap.Solution
+    status: formalized
+  - source: thm:hist
+    lean: CalibratedGapChallenge.histogram_convolution
+    module: CalibratedGap.Solution
+    status: formalized
+  - source: thm:hist
+    lean: CalibratedGapChallenge.tableSize
+    module: CalibratedGap.Solution
+    status: formalized
+  - source: thm:hist
+    lean: CalibratedGapChallenge.tableWeight
+    module: CalibratedGap.Solution
+    status: formalized
+  - source: lem:product
+    lean: CalibratedGapChallenge.jointLaw
+    module: CalibratedGap.Solution
+    status: formalized
+  - source: lem:product
+    lean: CalibratedGapChallenge.compareProduct
+    module: CalibratedGap.Solution
+    status: formalized
+  - source: prop:reuse
+    lean: CalibratedGapChallenge.bitProduct
+    module: CalibratedGap.Solution
+    status: formalized
+  - source: prop:reuse
+    lean: CalibratedGapChallenge.indicatorCovariance
+    module: CalibratedGap.Solution
+    status: formalized
+  - source: prop:reuse
+    lean: CalibratedGapChallenge.bank_reuse_variance
+    module: CalibratedGap.Solution
+    status: formalized
+  - source: thm:impossible
+    lean: CalibratedGapChallenge.pointMassLimit
+    module: CalibratedGap.Solution
+    status: formalized
+  - source: thm:level
+    lean: CalibratedGapChallenge.composite_null_level
+    module: CalibratedGap.Solution
+    status: formalized
+  - source: thm:level
+    lean: CalibratedGapChallenge.allocatedLevel
+    module: CalibratedGap.Solution
+    status: formalized
+  - source: thm:ranks
+    lean: CalibratedGapChallenge.exchangeableLevel
+    module: CalibratedGap.Solution
+    status: formalized
+  - source: thm:marginal
+    lean: CalibratedGapChallenge.reportTail
+    module: CalibratedGap.Solution
+    status: formalized
+  - source: thm:marginal
+    lean: CalibratedGapChallenge.calibratedReport
+    module: CalibratedGap.Solution
+    status: formalized
+  - source: thm:sharp
+    lean: CalibratedGapChallenge.sharpTail
+    module: CalibratedGap.Solution
+    status: formalized
+  - source: thm:posterior
+    lean: CalibratedGapChallenge.posteriorMarginal
+    module: CalibratedGap.Solution
+    status: formalized
+  - source: thm:posterior
+    lean: CalibratedGapChallenge.robustReport
+    module: CalibratedGap.Solution
+    status: formalized
+  - source: thm:posterior
+    lean: CalibratedGapChallenge.kernelMixture
+    module: CalibratedGap.Solution
+    status: formalized
+  - source: thm:posterior
+    lean: CalibratedGapChallenge.kernelStationary
+    module: CalibratedGap.Solution
+    status: formalized
+  - source: thm:kingman
+    lean: CalibratedGapChallenge.prescribed_kingman_path
+    module: CalibratedGap.Solution
+    status: formalized
+  - source: thm:history
+    lean: CalibratedGapChallenge.historyLaw
+    module: CalibratedGap.Solution
+    status: formalized
+  - source: thm:history
+    lean: CalibratedGapChallenge.historyBound
+    module: CalibratedGap.Solution
+    status: formalized
+  - source: thm:poly
+    lean: CalibratedGapChallenge.rewardBound
+    module: CalibratedGap.Solution
+    status: formalized
+  - source: thm:poly
+    lean: CalibratedGapChallenge.reportBound
+    module: CalibratedGap.Solution
+    status: formalized
+  - source: thm:poly
+    lean: CalibratedGapChallenge.finite_channel_tail_polynomial
+    module: CalibratedGap.Solution
+    status: formalized
+  - source: lem:regularity
+    lean: CalibratedGapChallenge.polyDiff
+    module: CalibratedGap.Solution
+    status: formalized
+  - source: thm:grid
+    lean: CalibratedGapChallenge.grid_upper_bound
+    module: CalibratedGap.Solution
+    status: formalized
+  - source: thm:grid
+    lean: CalibratedGapChallenge.gridSandwich
+    module: CalibratedGap.Solution
+    status: formalized
+  - source: thm:grid
+    lean: CalibratedGapChallenge.gridAccuracy
+    module: CalibratedGap.Solution
+    status: formalized
+  - source: cor:prior
+    lean: CalibratedGapChallenge.priorShift
+    module: CalibratedGap.Solution
+    status: formalized
+  - source: cor:prior
+    lean: CalibratedGapChallenge.discrepancyGrid
+    module: CalibratedGap.Solution
+    status: formalized
+  - source: prop:triple
+    lean: CalibratedGapChallenge.mismatch_gap
+    module: CalibratedGap.Solution
+    status: formalized
+  - source: prop:triple
+    lean: CalibratedGapChallenge.triple_monotone
+    module: CalibratedGap.Solution
+    status: formalized
+  - source: prop:triple
+    lean: CalibratedGapChallenge.triple_mean_monotone
+    module: CalibratedGap.Solution
+    status: formalized
+  - source: prop:triple
+    lean: CalibratedGapChallenge.meanEvidence
+    module: CalibratedGap.Solution
+    status: formalized
+  - source: prop:triple
+    lean: CalibratedGapChallenge.tailEvidence
+    module: CalibratedGap.Solution
+    status: formalized
+  - source: lem:orbit
+    lean: CalibratedGapChallenge.uniformOrbit
+    module: CalibratedGap.Solution
+    status: formalized
+  - source: lem:orbit
+    lean: CalibratedGapChallenge.tiltLaw
+    module: CalibratedGap.Solution
+    status: formalized
+  - source: lem:exchange
+    lean: CalibratedGapChallenge.oneTilt
+    module: CalibratedGap.Solution
+    status: formalized
+  - source: thm:tilt
+    lean: CalibratedGapChallenge.tiltComparison
+    module: CalibratedGap.Solution
+    status: formalized
+  - source: thm:tilt
+    lean: CalibratedGapChallenge.orbit_tilt_tail
+    module: CalibratedGap.Solution
+    status: formalized
+  - source: thm:perm
+    lean: CalibratedGapChallenge.exact_permutation_level
+    module: CalibratedGap.Solution
+    status: formalized
+  - source: thm:perm
+    lean: CalibratedGapChallenge.monte_carlo_permutation_level
+    module: CalibratedGap.Solution
+    status: formalized
+  - source: prop:singleton
+    lean: CalibratedGapChallenge.singletonReference
+    module: CalibratedGap.Solution
+    status: formalized
+  - source: prop:singleton
+    lean: CalibratedGapChallenge.maximalMass
+    module: CalibratedGap.Solution
+    status: formalized
+  - source: prop:singleton
+    lean: CalibratedGapChallenge.antiReporter
+    module: CalibratedGap.Solution
+    status: formalized
+  - source: prop:singleton
+    lean: CalibratedGapChallenge.falseSingleton
+    module: CalibratedGap.Solution
+    status: formalized
+  - source: prop:singleton
+    lean: CalibratedGapChallenge.antiSize
+    module: CalibratedGap.Solution
+    status: formalized
+  - source: thm:retention
+    lean: CalibratedGapChallenge.retention
+    module: CalibratedGap.Solution
+    status: formalized
+  - source: thm:retention
+    lean: CalibratedGapChallenge.tripleRetain
+    module: CalibratedGap.Solution
+    status: formalized
+  - source: thm:draw
+    lean: CalibratedGapChallenge.starComparison
+    module: CalibratedGap.Solution
+    status: formalized
+  - source: thm:draw
+    lean: CalibratedGapChallenge.mismatchComparison
+    module: CalibratedGap.Solution
+    status: formalized
+  - source: lem:bounded
+    lean: CalibratedGapChallenge.finiteMgf
+    module: CalibratedGap.Solution
+    status: formalized
+  - source: thm:bounded
+    lean: CalibratedGapChallenge.finiteHoeffding
+    module: CalibratedGap.Solution
+    status: formalized
+  - source: cor:power
+    lean: CalibratedGapChallenge.starGap
+    module: CalibratedGap.Solution
+    status: formalized
+  - source: cor:power
+    lean: CalibratedGapChallenge.singletonPower
+    module: CalibratedGap.Solution
+    status: formalized
+  - source: cor:power
+    lean: CalibratedGapChallenge.speciesPower
+    module: CalibratedGap.Solution
+    status: formalized
+acknowledgements: Lean 4 and Mathlib

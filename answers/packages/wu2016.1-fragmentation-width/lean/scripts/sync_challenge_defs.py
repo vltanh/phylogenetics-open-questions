@@ -1,81 +1,117 @@
-#!/usr/bin/env python3
-"""Copy the shared definitions of a library module into the Challenge, or check the copy.
-
-Comparator requires every constant that a Challenge statement uses to be the same in the
-Challenge and in the Solution's environment. When the statements need definitions too large to
-restate inline, keep them in one module of the library, `PaperName/Defs.lean`, between the two
-marker lines below, and let this script copy that block verbatim into the Challenge,
-`palomar/PaperName/Challenge.lean`, which may not import the project.
-The Solution imports the library, so both environments then contain the same definitions.
-
-Run from the repository root:
-
-    python3 scripts/sync_challenge_defs.py           # rewrite the block in the Challenge
-    python3 scripts/sync_challenge_defs.py --check   # exit 1 if the copy differs (for CI)
-
-Configure the block below for the project. A repository with several papers lists one
-`(definitions module, Challenge)` pair per paper in `PAIRS` (references/multi-paper.md); every
-pair is copied, or checked, in turn.
-"""
-
-import sys
+"""Rebuild the independent Challenge, Solution, Comparator list and proof audit."""
+import argparse
+import json
 from pathlib import Path
+import re
 
-# ---- configuration -------------------------------------------------------------------------
-# The library module that holds the shared definitions, and the Challenge file.
-DEFS = 'Fragmentation/Defs.lean'
-CHALLENGE = 'palomar/Fragmentation/Challenge.lean'
-# With several papers, one (definitions module, Challenge) pair per paper, e.g.
-#   PAIRS = [('ProjectName/PaperA/Defs.lean', 'palomar/PaperA/Challenge.lean'),
-#            ('ProjectName/PaperB/Defs.lean', 'palomar/PaperB/Challenge.lean')]
-# When PAIRS is empty, the single pair (DEFS, CHALLENGE) is used.
-PAIRS = []
-# The marker lines around the shared block, in both files.
-BEGIN = '-- BEGIN SHARED DEFINITIONS\n'
-END = '-- END SHARED DEFINITIONS\n'
-# ---------------------------------------------------------------------------------------------
+if not __debug__:
+    raise SystemExit("Run with Python assertions enabled")
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[1]
+LIBRARY = "Fragmentation"
+PAL = ROOT / "palomar" / LIBRARY
+NAMESPACE = LIBRARY + "Challenge"
 
+TARGETS = {
+    row["name"]: (row["module"], row["reference"], row["section"])
+    for row in json.loads((ROOT / "scripts" / "targets.json").read_text())
+}
 
-def block(text: str, name: str) -> tuple[int, int]:
-    """The span of the shared block in `text`, markers included."""
-    i, j = text.find(BEGIN), text.find(END)
-    if i < 0 or j < i or text.count(BEGIN) != 1 or text.count(END) != 1:
-        sys.exit(f'{name}: expected exactly one pair of markers')
-    return i, j + len(END)
-
-
-def sync(defs_name: str, chal_name: str, check: bool) -> bool:
-    """Copy (or, with `check`, compare) the shared block of one pair; return whether it was current."""
-    defs_path, chal_path = ROOT / defs_name, ROOT / chal_name
-    defs, chal = defs_path.read_text(), chal_path.read_text()
-    di, dj = block(defs, defs_name)
-    ci, cj = block(chal, chal_name)
-    shared = defs[di:dj]
-    if check:
-        if chal[ci:cj] != shared:
-            print(f'{chal_name}: the shared definitions differ from {defs_name}; '
-                  f'run python3 scripts/sync_challenge_defs.py')
-            return False
-        print(f'{chal_name}: the shared definitions match {defs_name}')
-        return True
-    chal_path.write_text(chal[:ci] + shared + chal[cj:])
-    print(f'{chal_name}: shared definitions copied from {defs_name}')
-    return True
+CONFIG = {
+    "challenge_module": LIBRARY + ".Challenge",
+    "solution_module": LIBRARY + ".Solution",
+    "theorem_names": [NAMESPACE + "." + n for n in TARGETS],
+    "definition_names": [],
+    "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+    "enable_nanoda": True,
+}
 
 
-def main() -> None:
-    args = sys.argv[1:]
-    if args and args[0] in ('-h', '--help') or any(a != '--check' for a in args):
-        print(__doc__.strip())
-        sys.exit(0 if args and args[0] in ('-h', '--help') else 2)
-    check = '--check' in args
-    pairs = PAIRS or [(DEFS, CHALLENGE)]
-    current = [sync(d, c, check) for d, c in pairs]
-    if not all(current):
-        sys.exit(1)
+def arguments(body):
+    """Read positional arguments from the result's outer binders."""
+    s = body.strip()
+    names = []
+    while s[0] in "({[":
+        closing = {"(": ")", "{": "}", "[": "]"}[s[0]]
+        depth = 1
+        for end in range(1, len(s)):
+            depth += (s[end] == s[0]) - (s[end] == closing)
+            if not depth:
+                break
+        if s[0] == "(":
+            names.extend(s[1:end].split(":")[0].split())
+        s = s[end+1:].strip()
+    assert s.startswith(":"), s
+    return " ".join(names)
 
 
-if __name__ == '__main__':
+def read_targets():
+    """Take each signature from its labelled declaration."""
+    files = sorted((ROOT / LIBRARY).glob("*.lean"))
+    sources = {p.stem: p.read_text() for p in files}
+    for module, source in sources.items():
+        assert not re.search(r"^\s*(axiom|constant)\b|\b(sorry|admit|native_decide)\b", source, re.M)
+        if module.endswith("Defs"):
+            assert not re.search(r"\b(?:theorem|lemma)\b", source)
+            for imp in re.findall(r"^(?:public )?import (\S+)", source, re.M):
+                assert imp.startswith(("Mathlib.", "Lean.", "Init.")) or imp.endswith("Defs"), imp
+    heads = {}
+    for key, (module, reference, section) in TARGETS.items():
+        name = reference.rsplit(".", 1)[1] if "." in reference else reference
+        pattern = (r"^/-- [\x60]([\w:]+)[\x60] [^\n]*? -/\ntheorem " +
+                   re.escape(name) + r"\b([\s\S]*?)(?: := by| :=| where)\n")
+        ((label, body),) = re.findall(pattern, sources[module], re.M)
+        assert "\ntheorem " not in body, name
+        if section:
+            body = " " + section + ("\n    " + body.strip() if len(section) > 45 else body)
+        heads[key] = (label, body)
+    return files, heads
+
+
+def wrappers(heads, challenge):
+    imports = ["TreeDefs", "SizeDefs"] if challenge else ["Witness", "Rows"]
+    out = ["module", ""]
+    out += ["public import " + LIBRARY + "." + m for m in imports]
+    out += ["", "set_option autoImplicit false", "", "@[expose] public section",
+            "noncomputable section", "", "namespace " + NAMESPACE,
+            "open Fragmentation Finset", "open scoped Classical", ""]
+    for name, (_, body) in heads.items():
+        _, reference, _ = TARGETS[name]
+        proof = "sorry" if challenge else f"exact {LIBRARY}.{reference} {arguments(body)}".rstrip()
+        theorem = "theorem " + name + body + " := by\n  " + proof
+        out.extend([theorem, ""])
+    return "\n".join(out) + "\nend " + NAMESPACE + "\n"
+
+
+def audit(files):
+    text = (ROOT / "scripts" / "Audit.template.txt").read_text()
+    imports = ["import all " + LIBRARY + "." + p.stem for p in files]
+    imports.append("import all " + CONFIG["solution_module"])
+    text = text.replace("__IMPORTS__", "\n".join(imports))
+    text = text.replace("__PAPER_RESULTS__", "  [" + ",\n   ".join(
+        '("' + n + '", ' + chr(96)*2 + LIBRARY + "." + ref + ")"
+        for n, (_, ref, _) in TARGETS.items()) + "]")
+    text = text.replace("__SOLUTION_RESULTS__", "  [" + ",\n   ".join(
+        chr(96)*2 + n for n in CONFIG["theorem_names"]) + "]")
+    return text
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true")
+    opts = parser.parse_args()
+    files, heads = read_targets()
+    for path, content in {
+        PAL / "Challenge.lean": wrappers(heads, True),
+        PAL / "Solution.lean": wrappers(heads, False),
+        PAL / "comparator.json": json.dumps(CONFIG, indent=2) + "\n",
+        ROOT / "scripts" / "Audit.lean": audit(files),
+    }.items():
+        if opts.check:
+            assert path.read_text() == content, path
+        else:
+            path.write_text(content)
+
+
+if __name__ == "__main__":
     main()

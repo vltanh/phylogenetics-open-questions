@@ -13,43 +13,28 @@
 \newcommand{\Dn}{\mathcal B}
 \newcommand{\prof}{\mathcal P}
 \newcommand{\join}{\mathbin{\oplus}}
-\title{Companion notes: graph implementation and remaining formalization}
-\author{The-Anh Vu-Le\\\small Research draft prepared with OpenAI Codex}
-\date{November 29, 2026}
+\title{Computing the duplication and loss frontier on a tree-child network}
+\author{The-Anh Vu-Le}
+\date{}
 \begin{document}
 \maketitle
-\noindent\textbf{Partial. These implementation and graph claims are outside the matching paper and Lean theorem scope.}
-
-\section{Network implementation and formal boundary}
-\label{sec:implementation}
-These notes are a mathematical derivation and implementation report. Its
-graph transfer and operational runtime claims are \emph{not additional
-Lean-covered theorems}. This boundary is why the research package is marked
-\textbf{Partial}.
-
-In a rooted binary tree-child network, each tree vertex has at most one
-reticulation child, and a reticulation has a tree child. Unfolding a
-reticulation gives unary copies; entering its optional incoming arc gives
-the literal tag above. The published switching/unfolding correspondence
-\cite[Lemmas 6--8]{wawerka2022} supplies the graph representation.
-The existing proof library covers the new contraction and lift arguments
-inside that representation; it does not build the DAG unfolding in Lean.
+\section{Evaluation on the network}
+The accompanying paper defines the ranked network, proves coverage of its unfolding and gives the exact search recursion. In a rooted binary tree-child network each reticulation has two parents. Tag each incoming arc by the corresponding choice at that reticulation. The retained edges give a switched tree after unary suppression \cite[Lemmas 6--8]{wawerka2022}. Original reticulation copies are unary in the unfolding. Suppressing an untagged unary link does not affect continuation cost or an admissible exact-root position.
 
 The Python solver computes tables $F[g,s]$ for an exact image at network
 vertex $s$, $B[g,s]$ for a continuing lineage, and $P[g,s]$ for a proper
 departure. The first two are the score sets of the local recurrence proposition of the companion paper,
-compressed by the profile theorem of the companion paper; $P$ adds one first-edge loss.
+compressed by the profile theorem of the companion paper. The table $P$ adds one first-edge loss.
 Gene children and host descendants are processed before their parents.
 Host vertices sharing an origin in the unfolding have identical descendant
 recurrences, so they are memoized at that origin. The root table takes the
 union over possible gene-root images. The implementation stores a
 constant-size backpointer per winning table cell. Literal requirements are
-reconstructed only for selected root witnesses; they are not repeatedly
+reconstructed only for selected root witnesses. They are not repeatedly
 copied at every convolution.
 
 For one scalar weight pair the corresponding recurrence would require $O(|G||N|)$ arithmetic
-operations. The included CLI computes the full profile; a scalar-only implementation
-is not supplied. For profiles, the work identities of the companion paper bounds the total pairwise
+operations. The included CLI computes the full profile. For profiles, the work identities of the companion paper bound the total pairwise
 convolution work by $O(|N|m^2)$, with $m$ gene leaves. The same bound covers
 scanning arrays and reconstructing at most $m$ selected root certificates.
 Boolean membership for reticulation literals is stored in an indexed array
@@ -60,11 +45,10 @@ At a recursion node, compute the nondominated root vectors. If each has a
 regular certificate, extend each certificate to a switching and return its
 displayed tree. Otherwise choose a conflicting reticulation in one of these
 certificates and recurse after deleting each of its two incoming arcs in
-turn; suppress resulting unary vertices. The union of the two displayed-tree
-sets is the parent's displayed-tree set; the two sets need not be disjoint.
+turn and suppress resulting unary vertices. The union of the two displayed-tree
+sets is the parent's displayed-tree set. The sets can intersect.
 Merge child frontiers and remove dominated vectors. This gives the proposed
-$O(2^r|N|m^2)$ profile bound. No improvement of the previously known
-exponential dependence on the reticulation number $r$ is claimed.
+$O(2^r|N|m^2)$ profile bound. The use of the Pareto frontier adds a polynomial factor in $m$ and supports repeated queries with different weights.
 
 The implementation uses actual graph vertices, species labels, switchings,
 LCA paths, and loss events. Its independent checker enumerates literal
@@ -75,17 +59,17 @@ checks the entire relaxed profile and every regular certificate. The JSON
 command-line interface accepts a network and gene tree and returns the
 frontier, attaining displayed trees, and exact-rational weight queries.
 
-\paragraph{A genuine cost tradeoff.}
-Let the gene tree be $((e,(b,a)),g)$. Take a root with children $p,q_0$;
-$p$ has children $g,r$; $q_0$ has children $b,q_1$;
-$q_i$ has children $z_i,q_{i+1}$ for $1\le i<h$;
-$q_h$ has children $z_h,r$; and the reticulation $r$ has the cherry $(a,e)$
+
+\paragraph{A cost tradeoff.}
+Let the gene tree be $((e,(b,a)),g)$. Take a root with children $p,q_0$.
+The vertex $p$ has children $g,r$. Vertex $q_0$ has children $b,q_1$.
+Vertex $q_i$ has children $z_i,q_{i+1}$ for $1\le i<h$.
+Vertex $q_h$ has children $z_h,r$, and the reticulation $r$ has the cherry $(a,e)$
 below it. This is a one-reticulation tree-child network. Selecting $p$ at $r$
-gives $(D,L)=(2,8)$; selecting $q_h$ gives $(1,2h+3)$.
+gives $(D,L)=(2,8)$. Selecting $q_h$ gives $(1,2h+3)$.
 The latter follows from mapped gene depths $0,1,1$ at its three internal
 vertices and leaf depths $1,2,h+3,h+3$. For $h\ge3$, both vectors are
-nondominated, and they tie at $\alpha=(2h-5)\beta$. These graph formulas and
-their all-$h$ construction are a separate hand derivation, not a Lean target.
+nondominated, and they tie at $\alpha=(2h-5)\beta$. The all-$h$ construction is a direct calculation outside the formal search theorem.
 The checks include explicit instances and an additional example with all
 species represented and repeated gene labels.
 
