@@ -1,5 +1,8 @@
-import InheritanceMoments.Pulse
+module
 
+public import InheritanceMoments.Pulse
+
+@[expose] public section
 noncomputable section
 
 open MeasureTheory ProbabilityTheory
@@ -58,24 +61,29 @@ theorem twoPoint_moment (x w : unitInterval) (k : ℕ) :
     moment (twoPointLaw x w) k = (w : ℝ) * (x : ℝ) ^ k + (1 - (w : ℝ)) * 0 ^ k := by
   simp [moment, twoPointLaw, integral_bernoulliMeasure, smul_eq_mul]
 
-def compressedLaw (μ : Law) : Law :=
-  twoPointLaw ⟨supportPoint μ, supportPoint_nonneg μ, supportPoint_le_one μ⟩
-    ⟨supportWeight μ, supportWeight_nonneg μ, supportWeight_le_one μ⟩
+theorem project_support (μ : Law) :
+    (Set.projIcc 0 1 zero_le_one (supportPoint μ) : ℝ) = supportPoint μ ∧
+    (Set.projIcc 0 1 zero_le_one (supportWeight μ) : ℝ) = supportWeight μ := by
+  rw [Set.projIcc_of_mem zero_le_one (show supportPoint μ ∈ unitInterval from
+    ⟨supportPoint_nonneg μ, supportPoint_le_one μ⟩),
+    Set.projIcc_of_mem zero_le_one (show supportWeight μ ∈ unitInterval from
+    ⟨supportWeight_nonneg μ, supportWeight_le_one μ⟩)]
+  exact ⟨rfl, rfl⟩
 
 theorem compressed_sameMoments (μ : Law) : SameMoments μ (compressedLaw μ) 2 := by
   intro k hk
   have he : k = 0 ∨ k = 1 ∨ k = 2 := by omega
   rcases he with rfl | rfl | rfl
   · simp
-  · simpa [compressedLaw, twoPoint_moment] using (compressed_mean μ).symm
-  · simpa [compressedLaw, twoPoint_moment] using (compressed_second μ).symm
+  · simpa [compressedLaw, twoPoint_moment, (project_support μ).1, (project_support μ).2] using (compressed_mean μ).symm
+  · simpa [compressedLaw, twoPoint_moment, (project_support μ).1, (project_support μ).2] using (compressed_second μ).symm
 
-/-- Every probability law on [0,1] has a positive two-atom representative for
+/-- Every probability law on [0,1] has a nonnegative two-node representative for
 all observations using at most two routing decisions at this pulse. -/
 theorem two_atom_representation (μ : Law) :
     ∃ x w : unitInterval, SameMoments μ (twoPointLaw x w) 2 := by
-  exact ⟨⟨supportPoint μ, supportPoint_nonneg μ, supportPoint_le_one μ⟩,
-    ⟨supportWeight μ, supportWeight_nonneg μ, supportWeight_le_one μ⟩,
+  exact ⟨Set.projIcc 0 1 zero_le_one (supportPoint μ),
+    Set.projIcc 0 1 zero_le_one (supportWeight μ),
     compressed_sameMoments μ⟩
 
 /-- An exact wrapper around a fixed-inheritance likelihood evaluator. -/
@@ -93,7 +101,8 @@ theorem two_call_reduction (μ : Law) :
       pulseAverage_eq_of_moments (compressed_sameMoments μ 1 (by omega))
         (compressed_sameMoments μ 2 (by omega)) c K
     _ = _ := by
-      simp [pulseAverage, compressedLaw, twoPointLaw, integral_bernoulliMeasure, smul_eq_mul]
+      simp [pulseAverage, compressedLaw, twoPointLaw, integral_bernoulliMeasure, smul_eq_mul,
+        (project_support μ).1, (project_support μ).2]
       ring
 
 theorem examples_sameMoments : SameMoments exampleLawA exampleLawB 2 := by

@@ -1,4 +1,8 @@
-import FullTripletDP.Optimization
+module
+
+public import FullTripletDP.Optimization
+
+@[expose] public section
 
 namespace FullTripletDP
 
@@ -61,6 +65,8 @@ theorem side_transition_bound (N : ℕ) :
     (sideTransitions N).card ≤
         (Finset.univ : Finset (Fin (N + 1) × Fin (2 * N + 1) × Fin (N + 1))).card :=
       Finset.card_le_card (Finset.filter_subset _ _)
-    _ = (N + 1) ^ 2 * (2 * N + 1) := by simp; ring
+    _ = (N + 1) ^ 2 * (2 * N + 1) := by
+      simp
+      ring
 
 end FullTripletDP

@@ -5,7 +5,7 @@ The all-taxon radial classification without a continuity hypothesis.
 The value at zero may exceed the common value at every positive radius.
 Zero-distance classes, rather than only individual diagonal entries, carry
 that excess.  Consequently the converse also covers repeated/projectively
-equal tree points.  This file is source-reviewed, not kernel-compiled.
+equal tree points.
 -/
 
 namespace TropicalKernels
@@ -38,7 +38,7 @@ theorem two_scale_metric (m : ℕ) (a b : ℝ)
     by_cases hij : i = j
     · subst j; rfl
     by_cases hrow : i.1 = j.1
-    · simp [twoScaleDist, hij, Ne.symm hij, hrow, hrow.symm]
+    · simp [twoScaleDist, hij, Ne.symm hij, hrow]
     · simp [twoScaleDist, hij, Ne.symm hij, hrow, Ne.symm hrow]
   · intro i j k
     by_cases hik : i = k
@@ -137,7 +137,7 @@ theorem equilateral_radial_quadratic (m : ℕ) (r : ℝ) (ψ : ℝ → ℝ) :
         ψ 0 + ((m : ℝ) - 1) * ψ r := by
     simp_rw [apply_ite ψ]
     exact diagonal_row_sum m (ψ 0) (ψ r) i
-  simp [qform, equilateralDist, hrow]
+  simp [qform, equilateralDist, hrow, mul_add]
 
 theorem metric_universal_every_nonnegative (ψ : ℝ → ℝ)
     (hψ : MetricUniversalPSD ψ) (r : ℝ) (hr : 0 ≤ r) : 0 ≤ ψ r := by

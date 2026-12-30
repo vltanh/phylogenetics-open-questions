@@ -1,5 +1,8 @@
-import ConfidenceQDS.Defs
+module
 
+public import ConfidenceQDS.Defs
+
+@[expose] public section
 namespace ConfidenceQDS
 
 private noncomputable def distanceTable (t : ℝ) : Matrix (Fin 6) (Fin 6) ℝ :=
@@ -16,7 +19,7 @@ private theorem example_distance_table (t : ℝ) (x y : Fin 6) :
   fin_cases x <;> fin_cases y <;>
     norm_num [exampleDistance, distanceTable, distance, contribution, exampleWeight,
       Distinct4, Together, Fin.sum_univ_succ] <;>
-    (try simp (disch := decide +kernel) only [if_pos, if_neg]) <;> ring
+    simp (disch := decide +kernel) only [ite_eq_left, ite_eq_right] <;> ring
 
 /-- Substitute the displayed-quartet distances into the six-taxon NJ criterion. -/
 theorem nj_table (t : ℝ) (k : Fin 15) : njCriterion t k = criterionTable t k := by
@@ -100,9 +103,9 @@ theorem normalized_criterion_formula (t : ℝ) (ht : t ≠ 0) (k : Fin 15) :
   have hpair : (pairAt k).1 ≠ (pairAt k).2 := by
     fin_cases k <;> decide +kernel
   unfold normalizedCriterion njCriterion
-  simp only [normalized_distance, hpair, if_false, Finset.sum_add_distrib]
+  simp only [normalized_distance, hpair, ite_false, Finset.sum_add_distrib]
   simp only [← Finset.sum_div, Finset.sum_sub_distrib, hoff]
-  simp only [div_eq_mul_inv]
+  field_simp [ht]
   ring
 
 theorem normalized_minimum_iff (t : ℝ) (ht : 0 < t) (k : Fin 15) :
@@ -116,8 +119,7 @@ theorem normalized_wrong_first_merge (t : ℝ) (ht : 7 < t) (k : Fin 15) :
     IsNormalizedMinimum t k ↔ k = 5 ∨ k = 13 := by
   rw [normalized_minimum_iff t (by linarith), nj_minimum_above t ht]
 
-/-- The two allowed merges in the failure range are not either true cherry.
-Pair indices 0 and 14 are 01 and 45; 5 and 13 are 12 and 35. -/
+/-- Indices 5 and 13 denote the noncherries 12 and 35. -/
 theorem wrong_pairs_are_noncherries (k : Fin 15) (h : k = 5 ∨ k = 13) :
     pairAt k ≠ (0,1) ∧ pairAt k ≠ (4,5) := by
   rcases h with rfl | rfl <;> norm_num [pairAt]

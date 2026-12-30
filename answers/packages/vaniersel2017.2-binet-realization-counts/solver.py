@@ -1,12 +1,8 @@
 #!/usr/bin/env python3
-"""Experimental counter and sampler for binary level-1 networks from dense binets.
+"""Count and sample binary level-1 networks displaying a complete binet profile.
 
-Input JSON: {"taxa": ["a", "b", ...], "binets": [["a","b","T"],
-["a","c","R"], ...]}. R means R(first; second), with the second taxon
-below the binet's reticulation. Give exactly one observation per unordered pair.
-Output uses arbitrary-precision integers. Full all-size correctness and uniformity
-remain proposed: see docs/research-notes.tex and STATUS.md. The submission paper
-covers structural lemmas only. Exhaustive finite checks are in checks/.
+In [a, b, "R"] the second taxon lies below the reticulation. [a, b, "T"]
+specifies a tree binet. Supply one observation for every unordered pair.
 """
 from __future__ import annotations
 import argparse
@@ -45,71 +41,92 @@ def gall_count(k: int) -> int:
     return 2 ** (k - 1) * factorial(k)
 
 
-def components(taxa: tuple[int, ...], relation: frozenset[tuple[int, int]],
-               comparable: bool) -> list[tuple[int, ...]]:
-    """Components of the comparability graph or its simple complement."""
-    unseen = set(taxa)
-    result = []
-    while unseen:
-        a = min(unseen)
-        unseen.remove(a)
-        component, pending = {a}, [a]
-        while pending:
-            a = pending.pop()
-            new = {b for b in unseen
-                   if (((a, b) in relation or (b, a) in relation) == comparable)}
-            unseen -= new
-            component |= new
-            pending.extend(new)
-        result.append(tuple(sorted(component)))
-    return result
-
-
 def recognize(taxa: tuple[int, ...], relation: frozenset[tuple[int, int]]) -> Profile:
-    """Recognize the series-parallel relation and construct its reduced cotree.
+    """Insert the taxa into a reduced series-parallel decomposition."""
+    names = set(taxa)
+    if not taxa or len(names) != len(taxa):
+        raise Incompatible("Use a nonempty list of distinct taxa")
+    if any(a not in names or b not in names or (b, a) in relation for a, b in relation):
+        raise Incompatible("The relation must be asymmetric and use the listed taxa")
+    root = Profile("L", label=taxa[0])
+    for x in taxa[1:]:
+        flags = {}
+        leaf = Profile("L", label=x)
 
-    The pair labels are checked at every decomposition. This also rejects an
-    asymmetric but nontransitive input; a separate cubic transitivity pass is
-    unnecessary. The simple implementation takes O(n^3) time in the worst case.
-    """
-    if not taxa:
-        raise Incompatible("At least one taxon is required")
-    if len(taxa) == 1:
-        return Profile("L", label=taxa[0])
-    parallel = components(taxa, relation, True)
-    if len(parallel) > 1:
-        return Profile("P", tuple(recognize(c, relation) for c in parallel))
-    serial = components(taxa, relation, False)
-    if len(serial) == 1:
-        raise Incompatible("A nontrivial induced block has neither decomposition")
-    serial.sort(key=lambda c: sum((a, c[0]) in relation for a in taxa))
-    for i in range(len(serial)):
-        for j in range(i + 1, len(serial)):
-            if not all((a, b) in relation and (b, a) not in relation
-                       for a in serial[i] for b in serial[j]):
-                raise Incompatible("The serial blocks are not completely ordered")
-    return Profile("S", tuple(recognize(c, relation) for c in serial))
+        def mark(p):
+            if p.kind == "L":
+                y = p.label
+                seen = {-1 if (y, x) in relation else 1 if (x, y) in relation else 0}
+            else:
+                seen = set().union(*(mark(child) for child in p.children))
+            flags[id(p)] = seen
+            return seen
+
+        def beside(child, sign):
+            return Profile("S", (child, leaf) if sign == -1 else (leaf, child))
+
+        def insert(p):
+            if p.kind == "L":
+                sign, = flags[id(p)]
+                return beside(p, sign) if sign else Profile("P", (p, leaf))
+            parts = p.children
+            states = [flags[id(c)] for c in parts]
+            if p.kind == "P":
+                touched = [c for c, s in zip(parts, states) if s != {0}]
+                untouched = tuple(c for c, s in zip(parts, states) if s == {0})
+                if not touched:
+                    return Profile("P", parts + (leaf,))
+                if len(touched) == 1:
+                    group = insert(touched[0])
+                else:
+                    signs = set().union(*(flags[id(c)] for c in touched))
+                    if len(signs) != 1 or 0 in signs:
+                        raise Incompatible("Inconsistent comparisons across parallel components")
+                    group = beside(Profile("P", tuple(touched)), next(iter(signs)))
+                return Profile("P", untouched + (group,)) if untouched else group
+            i, j = 0, len(parts)
+            while i < j and states[i] == {-1}:
+                i += 1
+            while j > i and states[j-1] == {1}:
+                j -= 1
+            if i == j:
+                group = leaf
+            elif j == i+1 and 0 in states[i]:
+                group = insert(parts[i])
+            elif all(s == {0} for s in states[i:j]):
+                group = Profile("P", (Profile("S", parts[i:j]), leaf))
+            else:
+                raise Incompatible("Inconsistent comparisons across serial components")
+            if i == 0 and j == len(parts):
+                return group
+            return Profile("S", parts[:i] + (group,) + parts[j:])
+
+        mark(root)
+        root = insert(root)
+    return root
 
 
 @cache
-def interval_counts(children: tuple[Profile, ...]) -> tuple[tuple[int, ...], ...]:
-    """All contiguous serial intervals, with intervals of length one included."""
-    n = len(children)
-    table = [[0] * n for _ in range(n)]
-    for i, child in enumerate(children):
-        table[i][i] = counts(child)[0]
-    for length in range(2, n + 1):
-        for i in range(n - length + 1):
-            j = i + length - 1
-            table[i][j] = counts(children[i])[1] * table[i + 1][j]
-            table[i][j] += sum(table[i][k] * table[k + 1][j]
-                               for k in range(i + 1, j))
-    return tuple(tuple(row) for row in table)
+def serial_rows(children: tuple[Profile, ...]) -> tuple[tuple[int, ...], ...]:
+    """Continuation counts indexed by the next factor and stack height minus one."""
+    m = len(children)
+    rows = [()] * (m + 1)
+    rows[m] = (1,) + (0,) * (m - 1)
+    for i in range(m - 1, 0, -1):
+        f, h = counts(children[i])
+        nxt = rows[i+1]
+        prefix = 0
+        row = []
+        for j in range(i):
+            prefix += nxt[j]
+            row.append(h*nxt[j+1] + f*prefix)
+        rows[i] = tuple(row)
+    return tuple(rows)
 
 
 @cache
 def counts(profile: Profile) -> tuple[int, int]:
-    """F(P): network realizations. H(P): unordered pairs of side forests."""
+    """Ordinary and high realization counts, respectively."""
     if profile.kind == "L":
         return 1, 1
     if profile.kind == "P":
@@ -119,7 +136,7 @@ def counts(profile: Profile) -> tuple[int, int]:
         k = len(profile.children)
         return tree_count(k) * product, gall_count(k) * product
     if profile.kind == "S":
-        f = interval_counts(profile.children)[0][-1]
+        f = counts(profile.children[0])[1] * serial_rows(profile.children)[1][0]
         return f, f
     raise ValueError("Unknown profile constructor")
 
@@ -141,11 +158,6 @@ def unique(profile: Profile) -> bool:
     return len(profile.children) == 2 and profile.children[0].kind == "L"
 
 
-# Network representation: ('L', taxon); ('T', child1, child2);
-# ('R', side1 tuple, side2 tuple, bottom child). Internal tree-node children and
-# gall sides are canonicalized; leaves remain labelled. These are the standard
-# unique root components of rooted binary level-1 networks.
-@cache
 def leafset(network: tuple) -> frozenset[int]:
     if network[0] == "L":
         return frozenset([network[1]])
@@ -268,21 +280,24 @@ def sample(profile: Profile, rng: random.Random) -> tuple:
     if profile.kind == "P":
         return substitute(sample_tree(len(profile.children), rng),
                           [sample(c, rng) for c in profile.children])
-    table, children = interval_counts(profile.children), profile.children
-
-    def interval(i: int, j: int) -> tuple:
-        if i == j:
-            return sample(children[i], rng)
-        weights = [counts(children[i])[1] * table[i + 1][j]]
-        weights += [table[i][k] * table[k + 1][j] for k in range(i + 1, j)]
-        cut = i + weighted_choice(weights, rng)
-        if cut == i:
-            left, right = sample_sides(children[i], rng)
+    children = profile.children
+    rows = serial_rows(children)
+    stack = [sample_sides(children[0], rng)]
+    for i, child in enumerate(children[1:], 1):
+        f, h = counts(child)
+        j = len(stack) - 1
+        nxt = rows[i+1]
+        k = weighted_choice([f*nxt[r] for r in range(j+1)] + [h*nxt[j+1]], rng)
+        if k == j+1:
+            stack.append(sample_sides(child, rng))
         else:
-            left, right = (interval(i, cut),), ()
-        return gall(left, right, interval(cut + 1, j))
-
-    return interval(0, len(children) - 1)
+            bottom = sample(child, rng)
+            while len(stack) > k:
+                bottom = gall(*stack.pop(), bottom)
+            stack.append(((bottom,), ()))
+    ((result,), empty), = stack
+    assert not empty
+    return result
 
 
 def as_dag(network: tuple, labels: list[str]) -> dict[str, Any]:
@@ -320,6 +335,8 @@ def as_dag(network: tuple, labels: list[str]) -> dict[str, Any]:
 
 def read_instance(data: dict[str, Any]) -> tuple[list[str], frozenset[tuple[int, int]]]:
     labels = data["taxa"]
+    if not isinstance(labels, list) or not all(isinstance(x, str) for x in labels):
+        raise Incompatible("Taxa must be a list of strings")
     if not labels or len(set(labels)) != len(labels):
         raise Incompatible("Taxa must be a nonempty list of distinct labels")
     lookup = {a: i for i, a in enumerate(labels)}
@@ -347,20 +364,20 @@ def main() -> None:
     parser.add_argument("--samples", type=int, default=0)
     parser.add_argument("--seed", type=int, default=0)
     args = parser.parse_args()
+    if args.samples < 0:
+        parser.error("The number of samples cannot be negative")
     try:
         with open(args.input, encoding="utf8") as stream:
             labels, relation = read_instance(json.load(stream))
         profile = recognize(tuple(range(len(labels))), relation)
+    except (Incompatible, KeyError, TypeError, ValueError) as exc:
+        output = {"compatible": False, "reason": str(exc)}
+    else:
         output = {"compatible": True, "realizations": counts(profile)[0],
                   "reticulations": reticulations(profile), "unique": unique(profile)}
-        if args.samples < 0:
-            raise ValueError("The number of samples cannot be negative")
         rng = random.Random(args.seed)
         output["samples"] = [as_dag(sample(profile, rng), labels)
                              for _ in range(args.samples)]
-    except (Incompatible, KeyError, TypeError, ValueError) as exc:
-        output = {"compatible": False, "reason": str(exc)}
-    output["verification"] = "experimental; full fibre-count theorem remains open"
     print(json.dumps(output, indent=2))
 
 

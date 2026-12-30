@@ -1,4 +1,4 @@
-"""Independent exact tests; no Lean elaboration is invoked."""
+"""Independent exact tests of topology, scoring and literal subdivision."""
 from fractions import Fraction as Q
 from itertools import combinations, permutations, product
 import random
@@ -170,6 +170,57 @@ assert hybrid["topologies"] == 462
 # Each variable binary column costs at least one; a switch costs 1/4.
 # With no switch the two incompatible quartet patterns cost at least three.
 assert reconstruct(4, 0, hybrid_data, [[0, 1], [1, 0]], Q(1, 4))["score"] == 3
+
+# Literal chains with common lengths across sites and nonzero diagonal costs.
+from math import lcm
+from shared_lengths import chain_bound, length_choices, solve_lengths, subdivide
+
+for q in range(1, 6):
+    matrices = [[[int(b != (a+1) % d) for b in range(q)] for a in range(q)]
+                for d in range(1, q+1)]
+    period = lcm(*range(1, q+1))
+    assert period <= chain_bound(q)
+    assert period in length_choices(matrices)
+
+flip = [[1, 0], [0, 1]]
+sites = [[{0}, {0}], [{0}, {1}]]
+assert solve_lengths(2, 0, sites, [flip, flip])["score"] == 1
+assert sum(solve_lengths(2, 0, [col], [flip])["score"] for col in sites) == 0
+assert solve_lengths(2, 0, [[{0}, {1}]], [flip])["score"] == 0
+assert reconstruct(2, 0, [[{0}, {1}]], flip)["score"] == 1
+
+skeleton = next(enumerate_networks(2, 1))
+retic, = skeleton.reticulations
+lengths = {(u, v): (3 if v == retic else 1)
+           for v, ps in enumerate(skeleton.parents) for u in ps}
+expanded, chains = subdivide(skeleton, lengths)
+for mask in (0, 1):
+    cost = lambda u, v, a, b: Q(1)
+    observed = dict(zip(expanded.leaves, sites[mask], strict=True))
+    assert tree_emission(expanded, observed, cost, mask, 2)[0] == expanded.size-1
+    assert brute_emission(expanded, observed, cost, mask, 2) == expanded.size-1
+    inactive = skeleton.parents[retic][1-mask]
+    path = chains[inactive, retic]
+    par = expanded.selected_parents(mask)
+    assert par[path[-1]] != path[-2] and all(par[y] == x for x, y in zip(path, path[1:-1]))
+
+# Enumerate literal endpoint and interior labellings independently of dominance pruning.
+for _ in range(24):
+    matrices = [[[rng.randrange(4) for _ in range(2)] for _ in range(2)] for _ in sites]
+    costs = [lambda u, v, a, b, mat=mat: mat[a][b] for mat in matrices]
+    best = None
+    for left, right in product(range(1, chain_bound(2)+2), repeat=2):
+        graph, _ = subdivide(next(enumerate_networks(2, 0)), {(0, 1): left, (0, 2): right})
+        value = sum(brute_emission(graph, dict(zip(graph.leaves, col, strict=True)),
+                                   cb, 0, 2) for col, cb in zip(sites, costs, strict=True))
+        if best is None or value < best:
+            best = value
+    assert solve_lengths(2, 0, sites, matrices)["score"] == best
+paid = solve_lengths(2, 1, sites, [flip, flip], Q(1, 2))
+assert paid["score"] == Q(1, 2) and paid["history"][0] != paid["history"][1]
+assert all(row[mask] == 0 for row, mask in zip(paid["emissions"], paid["history"], strict=True))
+assert solve_lengths(2, 1, sites, [flip, flip], Q(0))["score"] == 0
+print("Shared-length cutoffs, literal expansions and inactive prefixes agree")
 
 print(counts)
 print("global_example", {k: answer[k] for k in

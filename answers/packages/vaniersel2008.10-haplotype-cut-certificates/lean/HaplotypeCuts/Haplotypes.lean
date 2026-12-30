@@ -53,7 +53,7 @@ theorem coordinate_cut_size {E V J : Type*} [Fintype E]
   simp only [Finset.mem_filter, Finset.mem_univ, true_and, coordinateCut_ne_iff]
   rw [← res e, blend_two_iff]
 
-/-- Input columns give a small cut separating every two distinct haplotypes. -/
+/-- `thm:main` Distinct haplotypes are separated by a bounded coordinate cut. -/
 theorem coordinate_small_separation {E V J : Type*} [Fintype E]
     {g : E → Genotype J} {h : V → Haplotype J} {a b : E → V} {ℓ : ℕ}
     (res : Resolves g h a b) (hh : Function.Injective h) (bound : ColumnBound g ℓ) :
@@ -61,7 +61,7 @@ theorem coordinate_small_separation {E V J : Type*} [Fintype E]
   intro u v huv
   have hex : ∃ j, h u j ≠ h v j := by
     by_contra hn
-    push_neg at hn
+    push Not at hn
     exact huv (hh (funext hn))
   obtain ⟨j, hj⟩ := hex
   refine ⟨coordinateCut h j, ?_, (coordinateCut_ne_iff h j u v).mpr hj⟩

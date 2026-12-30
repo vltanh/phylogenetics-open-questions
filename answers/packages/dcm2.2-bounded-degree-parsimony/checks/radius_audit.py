@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""Independent radius/unary audit using explicit ancestral assignments, not Fitch.
+"""Independent radius and unary audit using explicit ancestral assignments.
 
 All internal binary-state assignments are enumerated once for each literal
 adjacency tree. Their internal-edge costs and induced leaf-state masks then
-evaluate every character exactly. This is supplementary finite evidence;
-OPR/Radius.lean proves the unrestricted theorems.
+evaluate every character exactly.
 """
 
 from itertools import combinations, product
@@ -131,12 +130,8 @@ def main():
             assert optimum == sum(data[character][2][optimum_mode] for character in profile)
             profile_count += 1
 
-    print(
-        f"PASS: {pair_count:,} arbitrary character/refinement pairs; "
-        f"{unary_count:,} unary characters; {profile_count} profile optima. "
-        "All binary characters for n<=2 and every radius<=3 character for n=3; "
-        "all internal-state assignments, no Fitch recurrence."
-    )
+    print(f"PASS {pair_count:,} character and refinement pairs, "
+          f"{unary_count:,} unary characters and {profile_count} profile optima")
 
 
 if __name__ == "__main__":

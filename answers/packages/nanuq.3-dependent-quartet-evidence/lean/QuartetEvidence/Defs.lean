@@ -1,4 +1,8 @@
-import Mathlib
+module
+
+public import Mathlib
+
+@[expose] public section
 
 /-! Finite-history definitions for exact dependent-quartet evidence.
 Histories are stored newest observation first. A transition law is on the complete

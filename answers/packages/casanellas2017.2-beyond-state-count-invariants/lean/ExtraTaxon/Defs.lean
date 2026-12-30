@@ -1,8 +1,18 @@
-import Mathlib
+module
 
-/-! Canonical definitions shared by the challenge and solution.  This module
-imports no project proofs.  A partition is an equivalence relation on the leaves;
-its quotient is the set of blocks. -/
+public import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Data.Fintype.Option
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.Fintype.Quotient
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Order.Setoid.Basic
+public import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Ring
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators
@@ -22,9 +32,7 @@ abbrev Pattern (k : ℕ) := Leaf k → State k
 abbrev Point (k : ℕ) := Pattern k → ℝ
 abbrev Coefficients (k : ℕ) := Partition k → ℝ
 
-/-- The actual random-cluster pattern probability: incompatible characters
-have probability zero; a compatible character independently colors each block
-with probability `π`.  Normalization of `π` is not needed for the algebra. -/
+/-- Each partition block independently receives a state of weight π. -/
 def cluster {k : ℕ} (π : State k → ℝ) (P : Partition k)
     (χ : Pattern k) : ℝ := by
   classical
@@ -52,11 +60,10 @@ def duplicate {k : ℕ} (a : State k) : Pattern k :=
 def relabelled {k : ℕ} (a b : State k) : Pattern k :=
   (Equiv.swap a b) ∘ duplicate a
 
-def pairPartition {k : ℕ} (a : State k) : Partition k :=
+@[instance_reducible] def pairPartition {k : ℕ} (a : State k) : Partition k :=
   Setoid.ker (duplicate a)
 
-/-- A representative character for every non-discrete partition.  Existence
-of an injective block labeling is proved in `Table.lean`, not assumed. -/
+/-- Label the blocks injectively when this is possible. -/
 def representative {k : ℕ} (P : Partition k) : Pattern k := by
   classical
   exact if h : Nonempty (Quotient P ↪ State k) then
@@ -72,7 +79,8 @@ def contrastMap {k : ℕ} (π : State k → ℝ) (a b : State k) :
   (((π a - π b) * ∏ s, π s)⁻¹) •
     ((LinearMap.proj (duplicate a) : Point k →ₗ[ℝ] ℝ) - LinearMap.proj (relabelled a b))
 
-def refinementWF (k : ℕ) :
+set_option linter.defProp false in
+@[instance_reducible] def refinementWF (k : ℕ) :
     WellFounded ((· < ·) : Partition k → Partition k → Prop) :=
   Finite.wellFounded_of_trans_of_irrefl _
 

@@ -1,7 +1,7 @@
 # Pairwise summaries and the value of triple alignment
 
 **Question:** `colbourn2007.2`, Colbourn–Kumar (2007), [Conclusion](https://doi.org/10.1186/1471-2105-8-140).
-**Status:** partial result reviewed against the source paper. The pinned Lean build and audit passed for all 12 Solution targets.
+**Partial result for uniform stretching.**
 
 For every positive integer `t`, uniformly stretch each bit of these words `t` times:
 
@@ -30,9 +30,7 @@ The source question concerns exact pairwise alignment data broadly. Full positio
 
 ## Verification
 
-The exact Python checker passed **21,504** integer certificate inequalities (including zero masks), all **seven** primal witnesses, **42** independent stretched dynamic-programming checks, and **five** optimal-summary checks. A coordinating agent independently checked the bad-triple certificate and actual potential changes on every grid edge through stretch six. Twelve Palomar target signatures and the copied definitions are synchronized. The paper was rendered and visually reviewed.
-
-The pinned Lean build and standard-axiom audit passed for 563 declarations. Challenge has twelve deliberate theorem placeholders.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The separation uses specified triples of binary words with uniform positive integer stretching. Equality of the optimal operation-count histograms is a unit-stretch result. The distance obstruction concerns the sum-of-pairs optimum.
 
 ```sh
 python checks/verify.py
@@ -54,4 +52,4 @@ Lean and Mathlib are pinned to `v4.37.0-rc1`, including an exact dependency mani
 
 ## Credits and license
 
-The-Anh Vu-Le directed the research. OpenAI Codex agents found the witnesses, developed the proof, wrote the files and performed source and mathematical reviews. The original authors have not been contacted. Apache-2.0; see [LICENSE](LICENSE).
+The-Anh Vu-Le directed the research. See the [Apache 2.0 license](LICENSE).

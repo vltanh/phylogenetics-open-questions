@@ -1,5 +1,8 @@
-import TraceCut.Optimum
+module
 
+public import TraceCut.Optimum
+
+@[expose] public section
 namespace TraceCut
 
 theorem immediate_component_graph_empty {n : ℕ} (i : Fin n)
@@ -14,6 +17,7 @@ theorem full_order_left_to_anchors {n : ℕ} (i : Fin n) :
     by simp [extendedComponent], ?_⟩
   have hi := i.isLt
   simp [Before, row, position]
+  omega
 
 theorem full_order_anchors_to_left {n : ℕ} (i : Fin n) :
     ComponentArc Before i .anchors .left := by
@@ -92,7 +96,6 @@ theorem anchor_minimum_unique (a b : ℕ) (ha : 0 < a) (hb : 0 < b)
     intro d
     simp [anchorCut, anchorColumn, Cuts]
 
-/-- A recursive policy execution, not just an arithmetic score calculation. -/
 theorem burn_prefix_all_left (a b : ℕ) (ps : List ℕ)
     (h : ∀ p ∈ ps, p < a ∧ p < b) :
     burnPrefix a b ps = List.replicate ps.length FrontChoice.left := by
@@ -111,10 +114,6 @@ theorem reversed_weights_small {n : ℕ} (p : Fin n → ℕ) (a b : ℕ)
   intro i
   exact ⟨(h i.rev).2, (h i.rev).1⟩
 
-/-- A per-frontier certificate for the stated policy: literal immediate source
-components, the full-order alternative, unique cut decisions and the output score.
-The paper spells out the concatenation of these steps and the two spacer steps.
--/
 theorem greedy_certificate {n : ℕ} (p : Fin n → ℕ) (a b : ℕ)
     (h : SmallGoods p a b) :
     (∀ (i : Fin n) c d, ¬ ComponentArc ImmediatelyBefore i c d) ∧

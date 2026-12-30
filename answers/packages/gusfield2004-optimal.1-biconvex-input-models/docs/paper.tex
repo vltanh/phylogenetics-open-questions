@@ -1,319 +1,638 @@
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
-\usepackage[T1]{fontenc}
-\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,tabularx,microtype}
-\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,hyperref}
+\setlength{\emergencystretch}{1em}
+\hypersetup{colorlinks=true,allcolors=blue}
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
-\newtheorem{corollary}[theorem]{Corollary}
 \newcommand{\E}{\mathbb E}
-\newcommand{\ind}{\mathbf 1}
 \newcommand{\VC}{\tau}
-\newcommand{\N}{\mathbb N}
-\title{Biconvex graph subroutines:\\published linear algorithms and quadratic entry-query obstructions}
-\author{The-Anh Vu-Le\\\small AI-assisted research draft}
-\date{December 1, 2026}
+\newcommand{\ind}{\mathbf 1}
+\title{Biconvex recognition and minimum vertex cover\\from lists, matrices and intervals}
+\author{The-Anh Vu-Le}
+\date{December 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-Gusfield, Eddhu and Langley asked whether biconvex recognition and minimum
-vertex cover could be computed in linear time, after giving bounds quadratic
-in the number of vertices. Classical algorithms preceding their 2004 paper already provided $O(v+e)$
-bounds for ordinary adjacency-list input. We record those input-size
-bounds and make the input-access distinction explicit.
-For adjacency-entry access, recognition and minimum vertex cover both require
-quadratically many queries, even on connected sparse inputs. For vertex cover,
-every input in our witness family is a chain graph, and the optimum is either
-two or three. The same obstruction applies to every approximation factor below
-$3/2$. With error at most $\epsilon$ on every input, a finite randomized
-algorithm makes at least $(1-2\epsilon)pq$ expected queries on a specified
-baseline. The proofs use explicit graphs and literal adaptive query trees.
-This is an elementary input-model clarification, not a new galled-tree
-reconstruction algorithm. The catalogue contribution is \textbf{Partial}: the source question does not specify its input representation. The complete pinned Lean build, ten original targets, both Comparator kernels and whole-library axiom audit pass for the stated oracle model.
+The linear-time question of Gusfield, Eddhu and Langley has different
+answers depending on how a conflict graph is supplied. For ordinary
+adjacency lists the classical input-size bound $O(v+e)$ is worst-case
+sharp even when measured by probes to individual neighbors. On dense
+graphs recognition needs $\Omega(v^2)$ probes even to sorted lists.
+Finding a minimum cover needs $\Omega(v^2)$ probes to unordered lists
+even on connected biconvex graphs with all degrees given. The bounds
+allow adaptive randomization. With one ordered side and the interval
+endpoints on that side, both tasks take $O(v)$ time. A forbidden triple
+of endpoint pairs decides recognition, and a backward sweep converts a
+greedy matching to an optimal cover. For adjacency matrices, and even
+for binary sequence matrices with linearly many rows, a single hidden
+entry can force quadratic work.
 \end{abstract}
 
-\section{The source question and prior input-size bounds}
+\section{What does linear mean for a conflict graph?}
 
-The catalogue entry \texttt{gusfield2004-optimal.1} points to Section 3.1
-of Gusfield--Eddhu--Langley~\cite{GEL}. Their conflict-graph analysis uses
-biconvexity as a necessary condition for sites to belong to a disjoint
-recombination cycle. They describe quadratic bounds for a graph with $m$
-vertices, then ask for a linear bound. The passage does not fix an input
-representation. We write $v$ for vertices and $e$ for edges to avoid
-confusing the two size parameters.
+Gusfield, Eddhu and Langley~\cite[Section 3.1, p.~189]{GEL} give
+quadratic bounds in the number of vertices for testing biconvexity and
+finding a minimum node cover on a biconvex graph. They conjecture a
+linear bound without specifying the representation. Their necessary
+condition for sites to appear on a gall motivates recognition.
+Deleting sites until no conflict remains is precisely vertex cover
+on the conflict graph.
 
-For adjacency lists, both subroutines already have $O(v+e)$ algorithms.
-For recognition, apply the consecutive-ones test separately to each side of
-the bipartite adjacency relation; the two orders do not interfere, since
-permuting rows does not change the consecutive-ones property of any row.
-Booth--Lueker~\cite{BL} give the requisite input-size-linear test.
-Lipski--Preparata~\cite{LP} give the relevant biconvex ordering and matching
-algorithms. Abbas--Stewart~\cite[Section 3]{AS} explicitly describe their
-$O(v+e)$ recognition and maximum-matching bounds. A minimum cover follows
-from a maximum matching by the usual alternating-reachability construction,
-in another $O(v+e)$ pass. These are \emph{published results}, not claims of
-novelty of this draft.
+Let $G=(L,R,E)$ be a simple bipartite graph with $v$ vertices and $e$
+edges. A vertex cover meets every edge. Write $\VC(G)$ for its minimum
+size. The graph is \emph{biconvex} if each side can be ordered so that
+each neighborhood on the other side is an interval. An injective integer
+rank suffices. The two orders may be found separately. For general
+explicit graphs, a linear input scan and graph traversal first test
+bipartiteness and supply the parts. The lower bounds give the parts for
+free.
 
-Entry access is a different model. Here the input supplies the labelled
-bipartition, and a query reveals one Boolean entry of its adjacency matrix.
-No degrees, neighbor lists, interval endpoints, convex orders or edge count
-are supplied. Computation between queries is free. Thus an entry-query lower
-bound is not a lower bound for adjacency-list or endpoint input. Conversely,
-one can read every entry and then apply a classical algorithm, so the
-worst-case quadratic order established below is optimal in the entry model.
-It does not address the cost of constructing a conflict graph from a sequence
-matrix, or exploit a known galled-tree realization.
-
-\section{Two connected witness families}
-
-A bipartite graph is \emph{biconvex} if each side can be linearly ordered so
-that every neighborhood on the other side is an interval. An injective
-natural-valued rank on each side gives the same definition; gaps in the ranks
-do not matter. A \emph{chain graph} has pairwise nested neighborhoods on one
-side. Write $\VC(G)$ for its minimum vertex-cover cardinality.
-
-\subsection{Minimum vertex cover}
-
-Take
-\[
- L=\{u,a_1,\ldots,a_p\},\qquad
- R=\{s,b_1,\ldots,b_q\}.
-\]
-The baseline $D_{p,q}$ has all edges incident with $u$ or $s$:
-\[
- E(D_{p,q})=\{us\}\cup\{a_i s:1\leq i\leq p\}
-                    \cup\{ub_j:1\leq j\leq q\}.
-\]
-Let $D_{p,q}^{i,j}=D_{p,q}+a_i b_j$. There are $pq$ possible inserted
-entries. The baseline has $p+q+2$ vertices and $p+q+1$ edges; an insertion
-adds one edge.
-
-\begin{theorem}[Cover family]\label{thm:cover-family}
-For $p,q\geq2$, the baseline and every $D_{p,q}^{i,j}$ are connected
-chain graphs and biconvex. Their cover numbers satisfy
-\[
- \VC(D_{p,q})=2,\qquad \VC(D_{p,q}^{i,j})=3.
-\]
-\end{theorem}
-\begin{proof}
-The baseline is a double star, hence connected; adding an edge preserves
-connectedness. Its left neighborhoods are $R$ and $\{s\}$. After insertion
-they are $R$, $\{s,b_j\}$ and $\{s\}$, and are still nested.
-For an explicit biconvex ordering of the inserted graph, place $u$ first,
-$a_i$ second, and the other left vertices afterward; on the right place $s$
-first and $b_j$ second. Every neighborhood is an initial interval. For the
-baseline, the natural orders already suffice.
-
-The set $\{u,s\}$ covers the baseline. Edges $a_1s$ and $ub_1$ form a
-matching, so two vertices are necessary. The set $\{u,s,a_i\}$ covers the
-inserted graph. Choose $i'\ne i$ and $j'\ne j$. The three disjoint edges
-$a_{i'}s$, $a_i b_j$ and $ub_{j'}$ force every cover to contain at least
-three vertices. The only min--max fact needed is the elementary inequality
-that every cover meets every edge of a matching at distinct vertices.
-\end{proof}
-
-\subsection{Recognition}
-
-Let $C_{p,q}$ have left side $\{a_1,\ldots,a_p,u,w\}$ and right side
-$\{s,t,b_1,\ldots,b_q\}$, with edges
-\[
- a_i s\ (1\leq i\leq p),\quad su,\quad ut,\quad tw,
-       \quad wb_j\ (1\leq j\leq q).
-\]
-This is a caterpillar with $p+q+4$ vertices and $p+q+3$ edges.
-Put $C_{p,q}^{i,j}=C_{p,q}+a_i b_j$.
-
-\begin{theorem}[Recognition family]\label{thm:recognition-family}
-The baseline $C_{p,q}$ is connected and biconvex. Every defined
-$C_{p,q}^{i,j}$ is connected and not biconvex.
-\end{theorem}
-\begin{proof}
-The displayed left and right orders witness biconvexity of the baseline:
-the successive left neighborhoods are $\{s\}$, $\{s,t\}$ and
-$\{t,b_1,\ldots,b_q\}$. The corresponding right neighborhoods are intervals
-as well. Every vertex connects to $u$ along the displayed tree.
-
-After insertion, the six vertices $a_i,s,u,t,w,b_j$ induce a six-cycle.
-The three left neighborhoods restricted to $\{s,t,b_j\}$ are the three
-different two-element subsets. In any ordering of these three right
-vertices, one of those pairs consists of the first and last vertices and
-omits the middle vertex. Its neighborhood cannot be an interval. Restricting
-an interval order to a subset preserves the interval property, so the full
-graph cannot be biconvex. Connectivity survives the insertion.
-\end{proof}
-
-\section{Adaptive and randomized entry queries}
-
-A deterministic query algorithm is a finite binary tree: a leaf stores an
-answer, while an internal node names a cell and branches according to its
-Boolean value. The \emph{transcript} is the list of queried cells, with
-repetitions. Query-tree size is unrestricted; this is not a fixed-depth or
-nonadaptive assumption.
-
-\begin{lemma}[Transcript stability]\label{lem:stability}
-If two oracles agree on all entries in the transcript of the first oracle,
-the algorithm returns the same answer and follows the same transcript on
-both.
-\end{lemma}
-\begin{proof}
-Induct on the query tree. A leaf has the same answer and empty transcript.
-At an internal node the first queried entry agrees, so both executions take
-the same child. Every entry in that child's transcript belongs to the
-original transcript. Apply induction to the child and prepend the first
-query.
-\end{proof}
-
-Let $I$ be a finite set of alternatives, $F_0$ a baseline oracle, and $F_i$
-an oracle differing from it only at cell $c_i$, where $i\mapsto c_i$ is
-injective. The alternative need not differ at that cell; correctness of
-distinct desired answers rules out this degenerate possibility.
-
-\begin{lemma}[Deterministic bound]\label{lem:deterministic}
-If the algorithm's answers on $F_0$ and each $F_i$ differ, its transcript on
-$F_0$ has length at least $|I|$.
-\end{lemma}
-\begin{proof}
-If $c_i$ is absent from the baseline transcript, the two oracles agree
-throughout that transcript. Lemma~\ref{lem:stability} makes their answers
-equal, a contradiction. Thus all $|I|$ distinct cells occur in the baseline
-transcript. Its length is at least the cardinality of its set of entries.
-\end{proof}
-
-For randomization, choose a seed from a finite set $S$ with weights
-$w_s\geq0$ and $\sum_s w_s=1$, and run its query tree. The weights may be
-arbitrary real numbers. This includes all algorithms with a bounded finite
-source of randomness. Expectation and error below are these finite weighted
-sums; no assertion about an unbounded random-tape formalization is needed.
-
-\begin{theorem}[Randomized bound]\label{thm:randomized}
-Suppose the required baseline answer differs from every required alternative
-answer, and the error probability is at most $\epsilon$ separately on
-$F_0$ and on each $F_i$. Then
-\[
- \E[Q(F_0)]\ \geq\ (1-2\epsilon)|I|,
-\]
-where $Q$ counts queries with repetitions.
-\end{theorem}
-\begin{proof}
-Couple two executions by using the same seed. Let $H_i$ indicate that $c_i$
-is queried on $F_0$, and let $E_0,E_i$ indicate incorrect answers on $F_0,F_i$.
-If $H_i=0$, Lemma~\ref{lem:stability} makes the outputs equal, so the two
-different correct answers cannot both be returned. For each seed,
-\[
- 1\leq H_i+E_0+E_i.
-\]
-Multiply by $w_s$ and sum over seeds. The error assumptions give
-$\E H_i\geq1-2\epsilon$. Sum over $i$ and interchange the finite sums.
-For each seed, $\sum_iH_i$ counts distinct candidate cells appearing in the
-baseline transcript and is at most its length. Nonnegative weights preserve
-this inequality under expectation.
-\end{proof}
-
-\section{Consequences and scope}
-
-\begin{corollary}[Quadratic entry-query obstruction]\label{cor:graphs}
-An exact minimum-cover-value algorithm correct on the cover family makes at
-least $pq$ queries on $D_{p,q}$. An exact biconvex-recognition algorithm
-correct on the recognition family makes at least $pq$ queries on $C_{p,q}$.
-For either task, an algorithm in the finite randomized model with per-input
-error at most $\epsilon$ makes at least $(1-2\epsilon)pq$ expected queries
-on that baseline.
-\end{corollary}
-\begin{proof}
-The family index is $(i,j)\in\{1,\ldots,p\}\times\{1,\ldots,q\}$.
-The cell maps are injective, and each insertion changes only its named
-cell. Theorems~\ref{thm:cover-family} and~\ref{thm:recognition-family} give
-the different required answers. Apply Lemma~\ref{lem:deterministic} and
-Theorem~\ref{thm:randomized}.
-\end{proof}
-
-Taking balanced $p,q$ gives $\Omega(v^2)$ queries for fixed
-$\epsilon<1/2$, although these inputs have $O(v)$ edges. The bound remains
-valid if the algorithm knows the family description, the locations of all
-fixed edges, connectedness, and a linear upper bound on the edge count.
-The \emph{exact} edge count is not part of the oracle: it would distinguish
-the two sides of each promise immediately. The lower bound concerns
-adjacency entries and does not cover word-packed reads of many entries.
-
-\begin{corollary}[Approximation gap]\label{cor:approximation}
-Fix $p,q\geq2$ and $\rho<3/2$. An output on $D_{p,q}$ whose cardinality
-is at most $\rho\VC(D_{p,q})$ has cardinality below three; every feasible
-vertex cover of $D_{p,q}^{i,j}$ has cardinality at least three.
-\end{corollary}
-\begin{proof}
-The first bound is $2\rho<3$. The second is
-Theorem~\ref{thm:cover-family}. Both cardinalities are integers.
-\end{proof}
-
-Consequently the output-cardinality test ``below three'' turns a successful
-$\rho$-approximation, $\rho<3/2$, into a correct decision on this family,
-without further input queries. The same deterministic and randomized lower
-bounds apply when approximation success includes both feasibility and its
-stated ratio. This observation does not assert hardness for the usual
-explicit-input approximation problem: chain-graph covers are easy once
-their representation is available.
-
-The correct catalogue conclusion is therefore representation-sensitive.
-Published $O(v+e)$ adjacency-list algorithms resolve that input-size interpretation. They do not prove a bound linear in vertices for the source's unspecified representation; the literal catalogue question therefore remains open.
-An $O(v)$ guarantee for arbitrary labelled adjacency-entry input is false,
-with a quadratic lower bound even under the promises above. No consequence
-for the optimum end-to-end complexity of galled-tree reconstruction from
-binary sequences is claimed. The original passage does not identify which
-stronger compressed or implicit representation, if any, it intended.
-
-\section{Formalization, checks and provenance}
-
-The Lean project defines the actual graphs on finite labelled sets, interval
-orders by injective natural-valued ranks, connectedness by finite walks,
-cover numbers by matching lower certificates and explicit covers, and
-literal binary query trees. Probability in the formal statements is exactly
-the finite weighted model of Section 3. There are no graph-realization,
-query-stability or desired-optimum assumptions hidden in the definitions.
-The background algorithms in Section 1 are cited literature; they are not
-reimplemented as Lean algorithms. Counts read directly from the displayed
-edge lists, standard input-model interpretations and the final output
-postprocessing are explanatory applications, not separate Palomar targets.
-
-\begin{center}\small
-\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
 \toprule
-Paper result & Lean declarations in namespace \texttt{BiconvexInput}\\
+Input & Recognition & Minimum cover on biconvex graphs\\
 \midrule
-Theorem~\ref{thm:cover-family} & \texttt{cover\_family}\\
-Theorem~\ref{thm:recognition-family} & \texttt{recognition\_family}\\
-Lemma~\ref{lem:stability} & \texttt{transcript\_stability}\\
-Lemma~\ref{lem:deterministic} & \texttt{deterministic\_query\_bound}\\
-Theorem~\ref{thm:randomized} & \texttt{randomized\_query\_bound}\\
-Corollary~\ref{cor:graphs} & \texttt{cover\_deterministic\_bound},
- \texttt{recognition\_deterministic\_bound}, \texttt{cover\_randomized\_bound},
- \texttt{recognition\_randomized\_bound}\\
-Corollary~\ref{cor:approximation} & \texttt{approximation\_gap}\\
+Ordinary adjacency lists & $O(v+e)$ & $O(v+e)$\\
+Dense unordered lists & $\Theta(v^2)$ & $\Theta(v^2)$\\
+Dense lists sorted by label & $\Theta(v^2)$ & $O(v+e)$\\
+Individual adjacency entries & $\Theta(v^2)$ & $\Theta(v^2)$\\
+One ordered side and endpoints & $O(v)$ & $O(v)$\\
 \bottomrule
-\end{tabularx}
+\end{tabular}
 \end{center}
 
-The independent Challenge imports only Mathlib and contains the literal
-definitions and ten theorem targets. The Solution restates their signatures
-and uses the proof library. Source comparison and an executable axiom audit
-are provided, together with independent finite graph and query checks.
-The pinned Lean 4.37.0-rc1 build and all ten original compared targets pass
-NanoDa and the default Lean kernel. The enforcing audit covers all 235
-public and private declarations of the four library modules and Solution;
-only \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound} occur.
-All 42 original theorem and lemma statements and the definitions are preserved.
-Only Challenge contains intentional theorem holes. No external registry
-submission or human specialist review is claimed.
+Entries in the table are worst-case bounds. Linear in the size of an
+ordinary list input is possible for both tasks. Linear in vertices
+alone is impossible for either task on arbitrary lists. For cover,
+the list lower bound uses arbitrary order within each list. Recognition
+allows simultaneous access to both sorted lists and adjacency entries.
+The cover lower bound for lists concerns neighbor probes without
+adjacency tests. In both list models the degrees and total edge count
+may be known. A probe returns one neighbor at a chosen position in a
+chosen list on either side.
 
-The original published p.~189 and the primary Abbas--Stewart Section~3
-were rechecked during integration. The former measures graph size by vertices
-without fixing a representation; the latter credits $O(v+e)$ algorithms.
-Consequently this is a Partial contribution to the literal source question,
-with a verified advance under the stated entry-query model. No duplicate
-whole contribution or published statement of these exact sparse promise
-families was located in the bounded review. Indistinguishability is credited
-as a standard method, and no publication-priority guarantee is claimed.
-The maintainer directed the work; OpenAI Codex drafted and verified the
-proof package. No cited author has endorsed it.
+\paragraph{Prior work.}
+Booth and Lueker~\cite{BL} give an input-size-linear test for the
+consecutive-ones property. Apply it to the bipartite adjacency relation
+in each direction. The algorithm can produce an order as well, so a
+convex side supplies endpoints by scanning each row for its first and
+last neighbor. The ordering and matching literature includes Lipski
+and Preparata~\cite{LP}, Abbas and Stewart~\cite{AS} and the compact
+matching algorithm of Steiner and Yeomans~\cite{SY}. A maximum matching
+yields a minimum cover by alternating reachability in $O(v+e)$ time.
+The interval method below gives the cover directly without expanding
+the compact input. Its recognition criterion uses the structure of
+biconvex orders studied by Abbas and Stewart~\cite{AS} and Uehara
+and Uno~\cite{UU}.
+
+\section{An endpoint test for biconvexity}
+
+Suppose the columns are $0,\ldots,n-1$ in a given order. A row is empty
+or given by an inclusive integer interval $[l_i,r_i]$. Only the column
+order is given. For example, the whole interval $[0,2]$ together with
+the three singleton intervals is a negative instance. Set aside isolated
+vertices. Process each component separately and concatenate the answers.
+To find the components, bucket rows by left endpoint. Start a new component
+when the next left endpoint exceeds all right endpoints of the current
+one. Otherwise the new row overlaps a previous row. A split separates
+the column sets. This takes $O(v)$ time.
+
+Within a component every cut between successive occupied columns is
+bridged. In formulas, if $l_i\le j<r_k$, some row $u$ has
+$l_u\le j<r_u$. Indeed the absence of such a row would split the
+component. Write $x\le_t y$ when the proposed row rank of $x$ is at most
+that of $y$.
+
+\begin{lemma}[Shape of an interval order]\label{lem:shape}
+For nonempty rows with the bridge property, an injective row rank $t$
+makes all column neighborhoods intervals if and only if for every
+$x\le_t y\le_t z$,
+\[
+ l_y\le\max(l_x,l_z),\qquad r_y\ge\min(r_x,r_z).
+\]
+The inequalities are sufficient even without the bridge property.
+\end{lemma}
+\begin{proof}
+A column in both outer rows belongs to the middle row by the inequalities.
+Conversely, suppose the columns have interval neighborhoods. For any
+$j<l_y$, rows covering column $j$ must all be on the same side of $y$
+in the row order. If $l_x\le j<l_y$, a row covering $j$ is on the same
+side as $x$. To see this, start at $l_x$ and proceed one column at a
+time. A bridge row covers both columns of each step, so the side cannot
+change. Taking $j=\max(l_x,l_z)$ rules out $l_y>j$ because $x,z$ are on
+opposite sides. Reverse the columns to get the right-endpoint inequality.
+\end{proof}
+
+Choose anchor $a$ with minimum left endpoint, breaking ties by largest
+right endpoint. Choose $b$ with largest right endpoint, breaking ties
+by smallest left endpoint. Write $x\prec y$ for
+$l_x<l_y$ and $r_x<r_y$. Form the set
+\[
+ W=\{a,b\}\cup\{i:r_i<r_a\ \text{or}\ l_i>l_b\ \text{or}\
+        \exists w,\ l_w<l_i\ \text{and}\ r_i<r_w\}.
+\]
+Strict inequalities at both ends of the containment test are essential.
+
+\begin{theorem}[Endpoint criterion]\label{thm:criterion}
+A component is biconvex exactly when $W$ contains no
+$x\prec y\prec z$. On success, partition $W$ into the minimal elements
+$P$ of $\prec$ within $W$ and the remaining elements $Q$. Order $P$
+by increasing $r_i-l_i$, then the rows outside $W$ by increasing
+$l_i+r_i$, then $Q$ by decreasing $r_i-l_i$. Break ties by row label.
+This gives an interval order for the columns.
+\end{theorem}
+\begin{proof}
+In a valid order reverse the rows if necessary to put $a$ before $b$
+or at the same position. Lemma~\ref{lem:shape} implies that any
+row $i$ strictly between them satisfies $r_i\ge r_a$ and $l_i\le l_b$.
+If a row $w$ strictly contains it at both ends, then $w$ before $i$
+violates the right-endpoint inequality on $w,i,b$. A later $w$ violates
+the left-endpoint inequality on $a,i,w$. Thus every element of $W$ is
+at or before $a$ or at or after $b$. The rows up to $a$ are nested by
+inclusion. For $x\le_t y\le_t a$, use the shape inequalities on
+$x,y,a$ and $x,y,b$ to get $l_y\le l_x$ and $r_y\ge r_x$. The rows
+from $b$ onward are nested in the other direction. A rising triple
+consists of pairwise incomparable intervals and cannot fit into these
+two chains.
+
+Conversely, if there is no rising triple, both $P$ and $Q$ are nested.
+Indeed, incomparability by inclusion is exactly a strict rise in one
+direction, and any rise within $Q$ would extend a previous rise.
+Each row in $P$ has $r_i\le r_a$, since otherwise $a\prec i$ by the
+tie rule. Each in $Q$ has $l_i\ge l_b$, since $l_i<l_b$ would give
+$i\prec b$ and hence a triple. Rows outside $W$ have both endpoints
+nondecreasing in the specified middle order. A strict decrease in
+one coordinate with a strict increase in the other would be strict
+containment. Equal sums can therefore tie only at identical endpoints.
+
+In the proposed order the left endpoints decrease weakly in $P$ and
+increase weakly from the start of the middle through $Q$, because
+$l_i\le l_b$ in the middle. The right endpoints increase weakly through
+$P$ and the middle and decrease weakly inside $Q$. Here $r_i\ge r_a$
+in the middle. Whichever direction the step at each unconstrained
+boundary takes, the inequalities of Lemma~\ref{lem:shape} hold. This
+argument allows empty parts and coincident anchors.
+\end{proof}
+
+\paragraph{Linear implementation.}
+Scan by increasing left endpoint, processing equal values as a batch.
+The largest right endpoint of earlier batches detects strict containment.
+Among earlier members of $W$, keep the least right endpoint and a row
+attaining it. This detects a predecessor. Keep the same minimum restricted
+to rows already having a predecessor. A value below the current right
+endpoint detects a triple and the stored rows recover it. Commit the
+updates only at the end of the batch. The output keys are integer sums
+or differences bounded, after translation, by twice the component's
+column span. Bucket sorting them is linear in rows plus span. Component
+spans are disjoint. This proves the $O(v)$ bound including the order
+itself.
+
+\section{A cover from compact input}
+
+This construction needs only the supplied interval representation.
+Process rows in nondecreasing order of $r_i$. Assign the smallest free
+column $j\ge l_i$ if $j\le r_i$ and delete it from the free set.
+Otherwise skip the row. Denote the assignment by $f(i)$, with sentinel
+$n$ for a skipped row.
+
+\begin{lemma}[Scheduling certificate]\label{lem:schedule}
+Assigned cells form a matching. For every $j\in[l_i,r_i]$ with
+$j<f(i)$, some row $y$ satisfies $f(y)=j$ and $r_y\le r_i$.
+\end{lemma}
+\begin{proof}
+The empty schedule has the property. On appending a row of largest
+right endpoint, every earlier assignment is preserved. A new assignment
+uses an available column in its interval. Each smaller column there was
+already assigned, and in the skip case this holds for the whole interval.
+Its owner has no larger right endpoint by the processing order.
+\end{proof}
+
+Mark all columns in skipped rows. Whenever $f(i)$ is marked, mark
+$[l_i,f(i))$ as well. Use the least set closed under these rules.
+
+\begin{theorem}[Backward cover sweep]\label{thm:cover}
+The marked columns together with the assigned rows whose assigned
+columns are unmarked form a minimum vertex cover. Its size is the number
+of assignments.
+\end{theorem}
+\begin{proof}
+Each marked column $j$ has an owner $y$, and every column from $j$ to
+$r_y$ is marked. For an initial mark from a skipped row $i$ this follows
+from Lemma~\ref{lem:schedule}, since $r_y\le r_i$. If a mark at $f(i)$
+produces a new mark at $j<f(i)$, the same lemma supplies an owner $y$
+with $r_y\le r_i$. The rule marks through $f(i)-1$ and the induction
+hypothesis covers the rest up to $r_i$. Uniqueness of the owner follows
+from the matching property.
+
+Thus each omitted row has its entire interval marked, including the
+portion to the right of its assignment. Every marked column corresponds
+to exactly one assignment, and all remaining assignments contribute one
+row. The resulting size is necessary since the assigned edges have
+disjoint endpoints.
+\end{proof}
+
+\paragraph{Computing the marks.}
+At each column $j$, store the minimum left endpoint of a skipped interval
+ending at $j$, using $n$ for an empty minimum. Scan from right to left
+with a boundary initially $n$. Minimize it with the stored value. Mark
+$j$ exactly if it is at least this boundary. If marked, minimize the
+boundary again with the left endpoint of its owner. The boundary is
+the least start of any marking interval triggered so far. Their ends
+are all at or to the right of the column being tested, so this implements
+the rules in linear time.
+
+\paragraph{Successor queries.}
+The greedy matching is classical~\cite{LP,SY}. For clarity, a linear
+implementation on a word RAM uses blocks of
+$b=\max(1,\lfloor(1+\lfloor\log_2 n\rfloor)/2\rfloor)$ columns
+for $n>0$. Each block stores the free bits of one
+word. Masking the first block below the requested position and finding
+the least set bit takes constant time. A table of size $2^b$ suffices
+for the latter operation. If the eligible suffix is empty, find the
+next nonempty block or a final sentinel block.
+
+Maintain consecutive sets of exhausted blocks grouped with the next
+nonempty block, initially singleton sets. When a block empties, unite
+its set with the next set. Store the greatest block index of each set
+at its root. This implements the successor operation by a find on the
+block following the first. Use union by size and full path compression.
+With $B=O(1+n/b)$ blocks, a vertex's parent can change by compression
+only $O(\log B)$ times. Indeed, give each root the floor logarithm of
+its set size, freezing this rank when the root becomes a child. Ranks
+strictly increase on parent edges and every changed parent has strictly
+larger rank than the previous one. Each find costs a constant plus the
+number of such changes. The total cost including endpoint buckets is
+$O(v+B\log B)=O(v)$. This assumes words of $\Theta(\log(v+2))$ bits
+with indexing, shifts, masking and integer arithmetic in constant time.
+
+\section{Adaptive access and sparse witnesses}
+
+A query tree may use unlimited computation between reads. A leaf gives
+an answer and an internal node selects a location and branches on its
+contents. A transcript lists queries with repetitions. Randomization
+chooses a tree with any finite probability distribution. Error is bounded
+by $\epsilon$ on each input, with $\epsilon<1/2$ fixed for the asymptotic
+conclusions. Deterministic exact algorithms are included at $\epsilon=0$.
+A bound on a restricted family permits the algorithm to know that family.
+
+\begin{lemma}[Distinct changed locations]\label{lem:queries}
+If another input agrees on the transcript of the first, the transcript
+and output coincide. Suppose each alternative $i\in I$ differs from a
+baseline only at a location $c_i$, with the locations distinct, and
+requires a different answer from the baseline. A correct deterministic
+tree reads at least $|I|$ locations on the baseline. A randomized tree
+with per-input error at most $\epsilon$ uses at least
+$(1-2\epsilon)|I|$ expected reads there.
+\end{lemma}
+\begin{proof}
+Induct on the tree. Equal answers to the first query give the same
+subtree, so agreement on the remaining transcript suffices. At a leaf
+there are no reads. An exact algorithm must therefore see every
+$c_i$. Couple two randomized executions using the same seed. Unless the
+baseline visits $c_i$, at least one execution errs. Thus the probability
+of visiting $c_i$ is at least $1-2\epsilon$. Sum over $i$ and use that
+the number of distinct visited locations is bounded by the transcript
+length.
+\end{proof}
+
+\begin{lemma}[Graph certificates]\label{lem:cert}
+Walks from one vertex to every vertex certify connectivity, which persists
+under edge addition. A matching of size $k$ and a cover of size $k$
+certify that the cover number is $k$, and this number is unique.
+\end{lemma}
+\begin{proof}
+Reverse one of the walks and concatenate. The same walks suffice under
+edge addition. A cover must meet the matched edges in distinct vertices,
+so cannot have size below $k$. Any two attained minima bound one another.
+\end{proof}
+
+Write $a_1,\ldots,a_p$ for left vertices and $b_1,\ldots,b_q$ for
+right vertices, where $p,q\ge2$. Consider the following graphs and the
+alternatives obtained by inserting $a_i b_j$.
+
+\begin{lemma}[Sparse connected graphs]\label{lem:entry}
+The double star with extra left vertex $u$, extra right vertex $s$ and
+edges $us,a_i s,ub_j$ is a chain graph of cover number two. Each
+alternative is a chain graph of cover number three. All are connected
+and biconvex.
+
+The graph with extra left vertices $u,w$, extra right vertices $s,t$
+and edges $a_i s,us,ut,wt,wb_j$ is connected and biconvex.
+Each alternative is connected and fails biconvexity.
+\end{lemma}
+\begin{proof}
+The base graphs have paths from every vertex to $u$, so
+Lemma~\ref{lem:cert} gives connectivity throughout. In the double
+star the left neighborhoods are nested, and remain nested after
+insertion. Place $u$ and $s$ first on their respective sides and the
+inserted endpoints second. All neighborhoods are initial intervals.
+The vertices $u,s$ cover the baseline, with matching $a_1s,ub_1$.
+Adding $a_i$ to that cover suffices after insertion, and
+$a_{i'}s,a_i b_j,ub_{j'}$ are disjoint when $i'\ne i,j'\ne j$.
+Apply Lemma~\ref{lem:cert}.
+
+For the second graph the orders $(a_1,\ldots,a_p,u,w)$ and
+$(s,t,b_1,\ldots,b_q)$ work. After insertion the rows $a_i,u,w$
+restricted to $s,t,b_j$ give every two-element subset. One pair
+must skip the middle column. Restriction preserves consecutiveness,
+so no full order is possible.
+\end{proof}
+
+\begin{theorem}[Individual adjacency entries]\label{thm:entry}
+On each of these insertion families, distinguishing the baseline from
+an insertion takes at least $pq$ deterministic reads on the baseline,
+or $(1-2\epsilon)pq$ expected reads with error at most $\epsilon$.
+\end{theorem}
+\begin{proof}
+Each ordered choice $(i,j)$ maps injectively to its changed cell.
+All other entries agree. Apply Lemma~\ref{lem:queries}.
+\end{proof}
+
+Thus Lemma~\ref{lem:entry} gives quadratic obstructions on sparse
+connected instances for recognition and for the exact cover value.
+It also gives one for any cover approximation of factor
+$\rho<3/2$. On success a baseline output has size at most
+$2\rho<3$, while any feasible alternative cover has size at least three.
+These entry oracles supply no auxiliary degrees or exact edge count,
+which would disclose the insertion. Reading the full matrix and applying
+the list algorithms gives the corresponding quadratic upper bound.
+
+\subsection{Binary sequence matrices}
+
+In the rooted conflict test of~\cite[Definitions 2.1 and 2.3]{GEL}, two
+sites conflict when their joint observations include $11$, $10$ and
+$01$. Assume the input is a binary matrix with no repeated columns and
+with at least one $1$ per column. For each baseline edge $xy$, include
+a row with ones at exactly $x,y$. Include as well a singleton row for
+each site. For an alternative $xy$, change the singleton row for $x$
+by setting its $y$ entry to one.
+
+\begin{theorem}[Hidden sequence entry]\label{thm:sites}
+For a baseline with no isolated left vertex and a proposed absent edge
+$xy$, these matrices have exactly the baseline and alternative conflict
+graphs. For the sparse families, the deterministic and randomized bounds
+of Theorem~\ref{thm:entry} hold for individual sequence-entry reads,
+even though both matrix dimensions are linear in $p+q$.
+\end{theorem}
+\begin{proof}
+Each column has a one. Left columns are separated by the rows indexed
+by left sites, and every right singleton separates its column from
+every other. Two sites on the same side never occur together. A cross
+pair has a joint one exactly for an edge, and every right singleton
+witnesses $01$. For $10$, use the left singleton, unless it has been
+modified to contain this right endpoint. In that case use the row for a
+baseline edge at $x$, whose right endpoint differs from $y$.
+
+Both baseline families have a neighbor at every left site. Each
+candidate pair of Theorem~\ref{thm:entry} gives a distinct changed
+matrix position. Lemma~\ref{lem:queries} applies directly. There is a
+row for each vertex and each baseline edge, and both numbers are linear
+in $p+q$.
+\end{proof}
+
+For site consistency, a minimum set of sites to delete determines the
+cover size. These matrices realize the graph questions as binary
+conflict problems. They carry no promise of a galled-tree realization.
+
+\section{Recognition with sorted adjacency lists}
+
+Take left vertices $(i,s)$ with $0\le i<p$, $s\in\{0,1\}$ and a hub
+$u$. Right vertices are $(j,t)$ with $0\le j<q$ and $t\in\{0,1\}$.
+The hub is adjacent to every right vertex. Let $F$ be a $p$ by $q$
+Boolean array. The remaining adjacency rule is
+\[
+ (i,s)\sim(j,t)\quad\Longleftrightarrow\quad t=s\mathbin{\oplus}F_{ij},
+\]
+where $\oplus$ denotes exclusive or. Label the hub zero and other left
+vertices $1+2i+s$. Use labels $2j+t$ on the right.
+
+\begin{lemma}[A degree-preserving switch]\label{lem:twins}
+For $p,q\ge2$ the graphs are connected, with degrees $2q$ at the hub,
+$q$ on the other left vertices and $p+1$ on the right. A nonhub row
+lists exactly one neighbor per successive $j$. A column lists the hub
+then one neighbor per successive $i$. These lists are sorted by label.
+The all-zero array gives a biconvex graph. An array with exactly one
+one gives a graph that fails biconvexity.
+\end{lemma}
+\begin{proof}
+Exclusive or is its own inverse in either input bit, giving the listed
+neighbors. Their labels increase with the respective indices. Every
+row reaches the hub through a right vertex. For the zero array, order
+each side by bit in blocks, placing the hub between the left blocks.
+All neighborhoods are intervals.
+
+For a single switch at $(i,j)$ choose $i'\ne i,j'\ne j$. On the right set
+\[
+ a=(j',0),\quad b=(j,0),\quad c=(j',1),\quad d=(j,1).
+\]
+Rows $(i',0),(i,1),(i',1),(i,0)$ meet these columns in exactly
+$\{a,b\},\{b,c\},\{c,d\},\{d,a\}$ respectively. These four pairs form an
+induced eight-cycle on the selected vertices. In an order of four
+columns only three pairs can be consecutive.
+\end{proof}
+
+\begin{theorem}[Sorted neighbor probes]\label{thm:sorted}
+Even with degrees, edge count, sorted random-access lists on both sides
+and individual adjacency tests, recognizing biconvexity on these graphs
+costs at least $pq$ probes on the baseline, or $(1-2\epsilon)pq$ in
+expectation with per-input error at most $\epsilon$.
+\end{theorem}
+\begin{proof}
+Use Lemma~\ref{lem:twins}. Every nonconstant probe reads a function of
+a single array cell. A row position specifies $j$ and a column position
+after the hub specifies $i$. The output label is determined by that
+index, the queried vertex and $F_{ij}$. The same cell answers a pair
+test. Replace each such query by a Boolean query branching to the
+corresponding subtree and answer constant queries for free. Induction
+on the tree preserves answers and the number of nonconstant probes.
+The required answers differ by Lemma~\ref{lem:twins}, so apply
+Lemma~\ref{lem:queries} to the array.
+\end{proof}
+
+There are $2p+2q+1$ vertices and $2pq+2q$ edges. Balanced parameters
+give the quadratic bound. The negative instance contains an induced
+cycle, so this argument alone says nothing about minimum cover under
+a biconvex promise.
+
+\section{Minimum cover with unordered adjacency lists}
+
+The following family preserves the degrees and the biconvex promise
+simultaneously. It even admits a common column order. The endpoint
+descriptions in the construction are used to prove the properties of
+the graphs. The input supplies individual neighbors in arbitrary order.
+
+\subsection{Moving four intervals}
+
+Fix $k\ge1$ and $N=24k$. Index rows and columns from $0$ to $N-1$.
+For each row $x$ use the following baseline endpoints, where residues
+are nonnegative.
+\[
+ r_x=\max(x,8k-1),\qquad
+ l_x=\begin{cases}
+ 0&x<8k,\\
+ x-8k-\lfloor(x\bmod 4)/2\rfloor&8k\le x<16k,\\
+ x-8k+1+(x\bmod2)&16k\le x.
+ \end{cases}
+\]
+For $0\le i<k$ put $t=4i$, $a=8k+t$ and $c=16k+t$.
+Alternative $i$ translates the indicated rows, moving both endpoints
+by one unit and leaving all other rows fixed.
+\[
+\begin{array}{c|cc|cc}
+ &\multicolumn{2}{c|}{\text{interval}}&
+       \multicolumn{2}{c}{\text{column}}\\
+ x & \text{baseline} & \text{alternative} & \text{lost} & \text{gained}\\\hline
+ a &[t,a]&[t+1,a+1]&t&a+1\\
+ c &[a+1,c]&[a+2,c+1]&a+1&c+1\\
+ c+1 &[a+3,c+1]&[a+2,c]&c+1&a+2\\
+ a+2 &[t+1,a+2]&[t,a+1]&a+2&t
+\end{array}
+\]
+
+\begin{theorem}[Staircase graphs]\label{thm:stair}
+The baseline and all alternatives are connected biconvex graphs.
+Their cover numbers are $N$ and $N-1$, respectively.
+\end{theorem}
+\begin{proof}
+In the baseline both endpoints are nondecreasing in row order, as is
+seen by considering residues in each block. In the alternative,
+interchange rows $a,a+2$ and rows $c,c+1$. The first interchange
+puts three rows with right endpoint $a+1$ in order of their left
+endpoints $t,t+1,t+1$. The second puts two rows with left endpoint
+$a+2$ in order of their right endpoints $c,c+1$. The adjacent rows
+outside these groups respect the order by substitution. Equivalently,
+$l_x<l_y$ implies $r_x\le r_y$, so sorting by endpoint sum works.
+Lemma~\ref{lem:shape} gives biconvexity.
+
+Row zero contains column zero. Every other row $x$ contains column
+$x-1$, and when $x\ge2$ it contains $x-2$ as well. The last row
+contains the last column. These inclusions follow from the displayed
+endpoints and show that all vertices are reachable from row zero.
+
+In the baseline the diagonal is a perfect matching and all rows form a
+cover. In alternative $i$, every row through $a+2$ ends at or before
+$a+1$. Take all columns through $a+1$ and all rows strictly after
+$a+2$. Their total is $N-1$. Omit row $a+2$ from the diagonal
+matching, and match rows $c,c+1$ to columns $c+1,c$, respectively.
+All other diagonal edges used are still present. Lemma~\ref{lem:cert}
+proves the two cover values and the connectivity assertion.
+\end{proof}
+
+\subsection{Hiding the switch}
+
+Call the changed rows and columns for $i$ the lists of group $i$.
+Their order within each side is the table order of the row and lost
+column. Every affected list loses one neighbor and gains one. The gain
+is the next lost column in cyclic table order for rows, and the preceding
+row in cyclic order for columns.
+
+\begin{lemma}[List prefixes]\label{lem:ports}
+The groups are pairwise disjoint, all degrees are fixed, and the lists
+can be presented with an arbitrary common permutation of $k+1$ positions
+in each group. One position per list holds its exchanged neighbor.
+The other positions and the entire suffix agree in the two graphs.
+\end{lemma}
+\begin{proof}
+The changes in Theorem~\ref{thm:stair} use distinct rows and columns
+for distinct $i$, since the offsets within each block have distinct
+residues modulo four. Each side exchanges one neighbor per affected
+list. Choose common padding neighbors with indices $b+j$ for
+$0\le j<k$, using the following starts $b$ in table order.
+\[
+ \begin{array}{c|rrrr}
+ \text{row lists}&4k&12k&12k&4k\\
+ \text{column lists}&4k&12k&20k&12k
+ \end{array}
+\]
+For rows, these positions lie inside both displayed intervals. For
+columns, rows starting at $4k$ lie in the first block, whose intervals
+contain $t$. Those starting at $12k$ have left endpoints at most $5k-1$
+and right endpoints at least $12k$, hence contain $a+1,a+2$. Those
+starting at $20k$ have left endpoints at most $13k+1$ and right
+endpoints at least $20k$, hence contain $c+1$. The padding sets
+avoid every exchanged vertex on the corresponding side.
+They therefore give distinct common neighbors in each list.
+Put the exchanged neighbor and the padding in the prefix and list
+all remaining neighbors in a fixed order. The remaining sets are equal,
+and the same prefix permutation can be used throughout a group.
+\end{proof}
+
+Write $T=\{\star,0,\ldots,k-1\}$, with $\star$ denoting the exchanged
+neighbor. A layout $\sigma$ consists of a bijection $\sigma_i$ from the
+prefix slots to $T$ for each $i$. Put the same layout on the baseline
+and every alternative. Degrees, suffixes and unaffected lists are public.
+On the baseline record $(i,\sigma_i(j))$ for a read at slot $j$ of
+any list in group $i$. Let $H_{iu}$ indicate whether $(i,u)$ occurs.
+Write $Q$ for the number of prefix probes, including repetitions.
+
+\begin{lemma}[Permutation bound]\label{lem:exchange}
+For a fixed deterministic tree and a uniform layout,
+\[
+ (k+2)\sum_{i=0}^{k-1}\E_\sigma H_{i\star}
+ \le 2\E_\sigma Q .
+\]
+If $H_{i\star}=0$, execution on alternative $i$ has the same answer.
+\end{lemma}
+\begin{proof}
+Until the marker is visited in group $i$, all responses there agree
+with the alternative. For $u\ne\star$ let $\sigma'$ exchange the tokens
+$u,\star$ only in group $i$. Pointwise,
+\[
+ H_{i\star}(\sigma)\le H_{iu}(\sigma)+H_{iu}(\sigma').
+\]
+Indeed, if the baseline path in layout $\sigma$ hits the marker without
+reading $u$, the path in layout $\sigma'$ follows precisely the same
+queries up to that hit and reads $u$ there. This uses the same permutation
+across the affected lists. Swapping is an involution, so averaging
+bounds the marker probability by twice the probability of visiting $u$.
+Sum over the $k$ nonmarker tokens and add twice the marker probability
+on both sides. Summing over groups gives the result because distinct
+visited pairs are at most the transcript length.
+\end{proof}
+
+\begin{theorem}[Minimum cover with arbitrary list order]\label{thm:hidden}
+For every randomized algorithm returning the exact cover value with
+error at most $\epsilon$ on each of these list inputs, some baseline
+layout requires at least
+\[
+ (1-2\epsilon)\,\frac{k(k+2)}{2}
+\]
+expected neighbor probes. The same holds for returning an actual minimum
+cover, and for a correct deterministic algorithm with $\epsilon=0$.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:stair} and Lemma~\ref{lem:cert} give different unique
+optimum values. Lemma~\ref{lem:ports} gives legal list inputs for every
+layout, with all nonprefix answers independent of layout and switch.
+Answer these fixed queries for free. Fix a layout and an index $i$.
+Use the same seed on the baseline and alternative $i$. By
+Lemma~\ref{lem:exchange}, if both answers are correct then the
+baseline hits the marker in group $i$. Thus the hit probability is at
+least $1-2\epsilon$. Average first over layouts and sum over $i$.
+Apply the permutation bound separately to each tree and average over
+seeds. The mean probe count over layouts is at least the claimed bound,
+so some layout attains it. A successful cover can be counted without
+further probes.
+\end{proof}
+
+The graph has $48k$ vertices and contains a complete $8k$ by $8k$
+subgraph. Thus the list lower bound is quadratic in vertices and linear
+in input size on this family. It applies even with the column order
+known, since an order alone does not reveal interval boundaries.
+Randomly accessing a sorted list, testing arbitrary pairs, and reading
+packed words of adjacency bits are different access models.
+
+\section{Scope}
+
+The graph subroutines admit vertex-linear algorithms on the endpoint
+representation. Obtaining those endpoints from an ordinary graph can
+require examining a quadratic number of entries. The bounds concern
+the specified graph and sequence representations. Additional promises
+about which sites can lie on a gall, or a supplied realization of the
+network, can change the information available to an algorithm.
+Reconstructing the entire network is a separate task.
 
 \begin{thebibliography}{9}
 \bibitem{GEL}
@@ -341,5 +660,17 @@ N. Abbas and L. K. Stewart.
 Biconvex graphs: ordering and algorithms.
 \emph{Discrete Applied Mathematics} 103 (2000), 1--19.
 \href{https://doi.org/10.1016/S0166-218X(99)00217-6}{doi:10.1016/S0166-218X(99)00217-6}.
+\bibitem{SY}
+G. Steiner and J. S. Yeomans.
+A linear time algorithm for maximum matchings in convex, bipartite graphs.
+\emph{Computers \& Mathematics with Applications} 31 (1996), 91--96.
+\href{https://doi.org/10.1016/0898-1221(96)00079-X}{doi:10.1016/0898-1221(96)00079-X}.
+
+\bibitem{UU}
+R. Uehara and Y. Uno.
+On computing longest paths in small graph classes.
+\emph{International Journal of Foundations of Computer Science}
+18 (2007), 911--930.
+\href{https://doi.org/10.1142/S0129054107005054}{doi:10.1142/S0129054107005054}.
 \end{thebibliography}
 \end{document}

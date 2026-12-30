@@ -1,0 +1,290 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\score}{\operatorname{WSP}}
+\newcommand{\occ}{\operatorname{occ}}
+\title{Exact singleton refinement for residue-annotated sum-of-pairs alignment}
+\author{Formal Phylogenetics Project}
+\date{Research draft}
+\begin{document}
+\maketitle
+\begin{abstract}
+Gotoh proposed combining iterative weighted sum-of-pairs optimization with
+position- and residue-specific gap penalties, divergence-dependent
+substitution matrices, and site-specific substitution preferences.
+We give an exact sequence-to-alignment update accommodating all three
+in one fixed objective. The algorithm scans the profile columns for each
+query residue and uses range additions and maxima on the position of the
+preceding query-consuming step. For $r$ retained rows, profile width $L$,
+and query length $m$, it takes $O(rLm\log(L+1))$ arithmetic operations
+for positive dimensions. Repeated strict improvement terminates at an
+alignment locally optimal for every singleton reinsertion.
+\end{abstract}
+
+\section{Objective and scope}
+
+Gotoh's divide-and-conquer refinement relies on an induced pair alignment
+remaining unchanged when both rows stay in the same group \cite[p.~825]{Gotoh96}.
+The Discussion \cite[pp.~833--834]{Gotoh96} proposes applying this refinement to
+scores that incorporate local gap costs, matrices selected by sequence
+divergence, and site-dependent substitution preferences. His experiments
+compare fixed-cost SP and WSP refinement with Clustal W, which applies some
+of those modulations during progressive merging. The experiments leave the
+combined iterative scoring system to further work. We use a maximizing
+score, equivalent to minimizing its negative.
+
+An alignment lists labelled sequences in rows, in order, with gaps and with no
+all-gap column. For each unordered pair $a,b$ we give one orientation and
+delete every double-gap column to obtain its projected pair alignment.
+Let $(p,q)$ record the number of residues consumed in rows $a,b$ after the
+current projected column. A column with two residues contributes
+$M_{ab}(p,q)$. One way to combine the requested substitution terms is
+\[
+M_{ab}(p,q)=S_{\tau_{ab}}(x_{a,p},x_{b,q})
+           +H_{ab}(\xi_{a,p},\xi_{b,q}).
+\]
+Here $\tau_{ab}$ is a fixed divergence estimate for that pair, $\xi$ are fixed
+per-residue site features, and $H$ is any fixed correction based on those
+features. The algorithm also allows any directly supplied $M_{ab}$ table.
+
+For a single-residue column write $P$ when only the first row advances
+and $Q$ when only the second advances. For $X\in\{P,Q\}$ the score of a
+type-$X$ column is
+\[
+-E^X_{ab}(p,q)
+-\mathbf 1\{\text{previous projected column has a different type or is absent}\}
+ O^X_{ab}(p,q).
+\]
+The four nonnegative functions can depend on the pair, the residue
+consumed, and the boundary in the gapped row. For constant $O$ and $E$
+this charges $O+E\ell$ for a gap of length $\ell$. Terminal discounts are
+available through the gapped row's boundary. Double gaps disappear before
+identifying runs. Thus a double-gap column between two $P$ columns leaves
+them in the same gap run. Pair weights $w_{ab}\ge0$ multiply the whole
+projected pair score, and the objective $\score(A)$ sums those weighted
+scores over pairs \cite[p.~544]{Gotoh95}. SP uses unit weights.
+
+Every annotation and weight is fixed in residue coordinates through all
+refinement sweeps. They may come from a supplied tree or a fixed
+preprocessing calculation. Scores tied to a changing alignment column,
+or recomputed distances with no acceptance test on a common objective,
+fall outside this fixed-score guarantee.
+
+\section{An exact sequence-to-alignment update}
+
+Remove one query row and suppress columns now containing only gaps. The
+remaining profile $B$ has $r$ rows and width $L$. Any reinsertion is a
+monotone path on profile-by-query prefix coordinates. A $P$ step
+consumes a profile column alone, a $Q$ step consumes a query residue alone,
+and a $D$ step consumes both. Project a step to row $t$ of the profile and
+the query. At an occupied row entry, $P$ stays $P$ and $D$ is a match $M$.
+A blank row entry makes $P$ a double gap and $D$ a $Q$. A $Q$ step always
+projects to $Q$. Use the pair scores in the profile-row-first orientation
+when describing the procedure, absorbing the fixed weight into each term.
+
+Let $b_t(i)$ be the number of occupied columns of row $t$ through
+column $i$ and $h_t(i)$ its last occupied column through $i$, or $0$ if
+none. Both arrays can be computed in $O(rL)$ time. A query-consuming
+step has an endpoint $(k,j)$ and mode $D$ or $Q$. Let $F_j(k,\mu)$
+be the best cross-pair score of a prefix ending at a query-consuming
+step of this mode. At $j=0$ represent the empty prefix by the special
+candidate $(k,\mu)=(0,D)$ with score zero. The remaining entries at
+$j=0$ are infeasible. There is no actual diagonal step in column zero.
+
+Fix a query coordinate $j$ and sweep $i=0,\ldots,L$. For every previous
+candidate $(k,\mu)$ with $k\le i$, maintain its best score at the
+end of the query step plus the score of the profile-only run from
+column $k+1$ through $i$. The stored values are indexed by $k$ in two
+range-add, maximum trees, one per mode. Install the candidate for column
+$i$ when the sweep reaches $i$, after updating earlier candidates.
+
+\begin{lemma}[Gap opening ranges]\label{lem:opens}
+For a projected profile-only column at occupied row entry $(t,i+1)$,
+the gap opens exactly when $k\ge h_t(i)$.
+For a projected query-only column at profile boundary $i$, the gap opens
+exactly when $k<h_t(i)$, or when $k=h_t(i)$ and $\mu=D$.
+Both statements include the empty-prefix convention.
+\end{lemma}
+\begin{proof}
+After the last query-consuming step at $k$, the projected pair has a
+$P$ event through boundary $i$ exactly when $k<h_t(i)$, and its last
+projected event is then $P$. If $k\ge h_t(i)$, every intervening step is
+a double gap for this pair. A real preceding $Q$ step emits $Q$.
+A real preceding $D$ step emits a match if row $t$ is occupied at $k$,
+and $Q$ otherwise. For $k\ge h_t(i)$, occupancy at $k$ amounts to
+$k=h_t(i)>0$. The sentinel $k=h_t(i)=0$, $\mu=D$ has no last pair event,
+which also opens a query gap. These cases give the two rules.
+\end{proof}
+
+Advancing the sweep from $i$ to $i+1$ uses one $P$ step. For each
+occupied row at column $i+1$, subtract its extension penalty from every
+active entry and its opening penalty on $[h_t(i),i]$ in both trees.
+Use residue coordinate $b_t(i+1)$ and query boundary $j$. Add the new
+candidates at $k=i+1$ after these updates. For rows with a blank at
+$i+1$ the $P$ step adds zero.
+
+At fixed boundary $i$, compute the best next $Q$ step (one new query
+residue $j+1$) by collecting its extension costs, which are independent
+of $k$, and temporarily subtracting the opening penalty for each row
+on $[0,h_t(i)-1]$ in both trees and at position $h_t(i)$ in the $D$ tree.
+Use boundary $b_t(i)$ and position $j+1$ to look up both costs.
+The empty interval when $h_t(i)=0$ makes no update. Read the maximum
+over both trees, add the common score, and undo these temporary updates.
+
+For a next $D$ step at column $i+1$, use exactly the same temporary
+updates for the rows blank there. For the occupied rows add their
+match scores $M_t(b_t(i+1),j+1)$ to the common score. This yields
+$F_{j+1}(i+1,D)$, whereas the $Q$ case yields $F_{j+1}(i,Q)$.
+At the last query coordinate $j=m$, perform the sweep with no succeeding
+query step and read the maximum at $i=L$. This includes the final
+profile-only run.
+
+\begin{theorem}[Exact update and complexity]\label{thm:update}
+For a fixed profile and query, the sweep computes the maximum weighted
+cross-pair score of all legal reinsertions and recovers a maximizing
+path. With constant-time score lookup it uses
+$O((r+1)(L+1)(m+1)\log(L+2))$ arithmetic operations and
+$O((r+m+1)(L+1))$ working cells for one traceback. These bounds
+exclude storage for the supplied score functions.
+\end{theorem}
+\begin{proof}
+A prefix ending with a query step has three parts. First comes the prefix
+through the previous query step, then a run of profile columns alone, and
+then the last query step. For the first query residue, the previous prefix
+is empty.
+
+For each row, every projected event during the intervening run and at
+the final step has the charge specified by the pair objective. Lemma
+\ref{lem:opens} proves that its dependence on the previous prefix is
+entirely via $(k,\mu)$, so the best prefix for these coordinates suffices.
+The sweep updates accumulate exactly the run charges as $i$ increases.
+Its temporary updates add the candidate-specific final-step charges.
+The maximum over the active entries is therefore the best prefix of the
+target endpoint and mode. Induction on the number of query residues
+proves exactness, and the last sweep treats the trailing run by the same
+argument. Backtracking the maximizing predecessor in each entry recovers
+the intervening profile run and final query step. The $m=0$ case is just
+a profile-only run, and $L=0$ is all query-only steps.
+
+There are $m+1$ sweeps and $L+1$ boundaries per sweep.
+Each boundary uses $O(r+1)$ candidate installations, range operations,
+lookups, and maximum queries. A lazy segment tree performs a range add
+or a point installation in $O(\log(L+2))$ time and reports an
+argmax at its root. Store the two trees and the current and next
+score layers in $O(L+1)$ cells, the row occupancy data in
+$O(r(L+1))$ cells, and the traceback predecessors in $O((m+1)(L+1))$
+cells.
+\end{proof}
+
+\section{Refinement of the full objective}
+
+\begin{theorem}[Monotonicity and singleton local optimality]\label{thm:refine}
+Keep all pair scoring functions and weights fixed. Starting with any
+valid alignment, repeatedly sweep the rows, solving their reinsertion
+problems exactly. Accept a new alignment only if it strictly improves
+the objective. The method terminates when a sweep changes no alignment.
+The final alignment maximizes the objective over each of its singleton
+reinsertion neighborhoods.
+\end{theorem}
+\begin{proof}
+For a removed row, every within-profile pair projection is the same
+before and after any reinsertion. Its contribution to the objective is
+therefore unchanged. All changed contributions appear in the weighted
+cross score optimized by Theorem~\ref{thm:update}. The old alignment is a
+legal reinsertion, and a strict cross-score increase is exactly the same
+increase in the full score. There are finitely many legal alignments for
+fixed input sequences because every column consumes at least one residue.
+A strict increase prevents revisiting an alignment. On a sweep with no
+accepted move every one-row neighborhood is examined on the same fixed
+alignment, and its optimum cannot improve the objective.
+\end{proof}
+
+A two-row example makes the effect of the objective explicit. Align
+$AB$ against $A$, with a site annotation supporting homology between the
+second site of $AB$ and the query site. With match score $3$, mismatch
+score $-2$, and opening and extension each $1$, aligning the query to
+the first site scores $1$ and aligning it to the second scores $-4$.
+Use instead divergence-specific mismatch score $0$, a site match bonus
+$2$ for the specified feature match, and a gap opening of $4$ when
+the second residue lies opposite a gap. The scores are $-2$ and $0$,
+respectively. Every path with no paired residues has a lower score. The preferred homology changes in this worked example.
+The proof guarantees optimization of the fixed alignment objective.
+Whether a particular choice of annotations improves agreement with
+structural alignment on real proteins is a separate empirical question.
+
+\section{Prior algorithms}
+
+Gotoh defined projected gap scoring and used group alignment in
+iterative SP optimization \cite{Gotoh93}, and extended weighted
+refinement in \cite{Gotoh95,Gotoh96}. Kececioglu and Zhang
+\cite[Section 3.2, Theorem 3]{KZ98} give an exact sequence-to-alignment
+algorithm with an ordinary substitution matrix and constant affine gap costs.
+They use the preceding query-step mode and a run boundary, and evaluate
+candidate envelopes using affine gap counts. Our range-update sweep
+uses the same boundary information with general fixed residue-coordinate costs. Kececioglu and Starrett
+\cite[Theorem 1 and Section 3]{KS04} prove hardness for unrestricted
+pairs of gapped profiles and give a shape-based exact algorithm.
+Wheeler and Kececioglu \cite[Sections 3 and 5]{WK07} study exact
+merge-based refinement and use fixed affine cost parameters for the
+merges. Larkin et al.\ \cite[Section 2]{Larkin07} use remove-first
+refinement accepted by WSP. Thompson et al.\ \cite{Thompson94} apply
+position-sensitive gap costs and divergence-dependent matrix choice in
+progressive Clustal W profile alignment. Kececioglu, Kim and Wheeler
+\cite[Sections 2 and 5.2, Figures 3--4]{KKW10} test predicted-structure
+substitution and gap modifiers in Opal with the BLOSUM62 base matrix.
+Their mixed-context model prices an opening using the insertion boundary
+and sums per-residue extensions from the deleted positions. These costs fit
+the fixed residue-coordinate objective. The separate deletion-context model
+uses a maximum over the deleted segment as its opening term. The Opal
+experiments use mixed-context gaps and one BLOSUM62 base matrix. Wheeler's dissertation
+\cite[Section 2.8 and Table 2.8]{Wheeler09} also treats position-specific
+substitution and gap modifications from consistency in progressive merges,
+followed by polishing with unmodified costs. DeBlasio and Kececioglu
+\cite{DBK18} adapt parameters in local realignment and accept
+candidates using an estimated accuracy score. The algorithm here
+establishes exact singleton refinement of a single projected-pair
+objective with arbitrary fixed residue-coordinate substitution and
+opening/extension scores. The earlier method exploits uniform affine costs to reduce the dependence on
+the number of rows in its main query-length term.
+
+\begin{thebibliography}{99}
+\bibitem{Gotoh93} O. Gotoh. Optimal alignment between groups of sequences and
+its application to multiple sequence alignment. \emph{CABIOS} 9:361--370, 1993.
+\href{https://doi.org/10.1093/bioinformatics/9.3.361}{doi:10.1093/bioinformatics/9.3.361}.
+\bibitem{Gotoh95} O. Gotoh. A weighting system and algorithm for aligning
+many phylogenetically related sequences. \emph{CABIOS} 11:543--551, 1995.
+\href{https://doi.org/10.1093/bioinformatics/11.5.543}{doi:10.1093/bioinformatics/11.5.543}.
+\bibitem{Gotoh96} O. Gotoh. Significant improvement in accuracy of multiple
+protein sequence alignments by iterative refinement as assessed by reference
+to structural alignments. \emph{J. Mol. Biol.} 264:823--838, 1996.
+\href{https://doi.org/10.1006/jmbi.1996.0679}{doi:10.1006/jmbi.1996.0679}.
+\bibitem{KZ98} J. Kececioglu and W. Zhang. Aligning alignments.
+\emph{CPM 1998}, LNCS 1448:189--208.
+\href{https://doi.org/10.1007/BFb0030790}{doi:10.1007/BFb0030790}.
+\bibitem{KS04} J. Kececioglu and D. Starrett. Aligning alignments exactly.
+\emph{RECOMB 2004}, 85--96.
+\href{https://www2.cs.arizona.edu/~kece/Research/papers/KS04.pdf}{Author paper}.
+\bibitem{WK07} T. J. Wheeler and J. D. Kececioglu.
+Multiple alignment by aligning alignments. \emph{Bioinformatics} 23:i559--i568, 2007.
+\href{https://doi.org/10.1093/bioinformatics/btm226}{doi:10.1093/bioinformatics/btm226}.
+\bibitem{Larkin07} M. A. Larkin et al. Clustal W and Clustal X version 2.0.
+\emph{Bioinformatics} 23:2947--2948, 2007.
+\href{https://doi.org/10.1093/bioinformatics/btm404}{doi:10.1093/bioinformatics/btm404}.
+\bibitem{Thompson94} J. D. Thompson, D. G. Higgins and T. J. Gibson.
+CLUSTAL W. \emph{Nucleic Acids Research} 22:4673--4680, 1994.
+\href{https://doi.org/10.1093/nar/22.22.4673}{doi:10.1093/nar/22.22.4673}.
+\bibitem{KKW10} J. Kececioglu, E. Kim and T. Wheeler.
+Aligning protein sequences with predicted secondary structure.
+\emph{J. Comput. Biol.} 17:561--580, 2010.
+\href{https://doi.org/10.1089/cmb.2009.0222}{doi:10.1089/cmb.2009.0222}.
+\bibitem{Wheeler09} T. J. Wheeler. Efficient construction of accurate
+multiple alignments and large-scale phylogenies. PhD thesis,
+University of Arizona, 2009.
+\href{https://wheelerlab.org/files/dissertation_wheeler_final.pdf}{Author dissertation}.
+\bibitem{DBK18} D. DeBlasio and J. Kececioglu. Adaptive local realignment
+of protein sequences. \emph{J. Comput. Biol.} 25:780--793, 2018.
+\href{https://doi.org/10.1089/cmb.2018.0045}{doi:10.1089/cmb.2018.0045}.
+\end{thebibliography}
+\end{document}

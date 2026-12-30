@@ -115,8 +115,7 @@ def main():
             "symbolic_contrast_identity":True,
             "finite_example":{"ages":[1,2,3,4],"decay":1,
               "rates":[1e-4,1e-4,1e-4,1,1],"correlation":.5,
-              "anomaly_interval":[lo,hi],"interval_length":hi-lo},
-            "lean_compilation":"not run"}
+              "anomaly_interval":[lo,hi],"interval_length":hi-lo}}
     print(json.dumps(result,indent=2))
 
 

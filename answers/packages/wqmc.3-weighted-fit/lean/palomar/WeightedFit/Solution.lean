@@ -7,7 +7,7 @@ open scoped BigOperators
 
 -- Same signatures, proved from the library. The Challenge is never imported.
 
-theorem weightedFit_one_iff {Q : Type*} [Fintype Q] [Nonempty Q]
+theorem weightedFit_one_iff {Q : Type*} [finite : Fintype Q] [nonempty : Nonempty Q]
     (a b : Q → Fin 3) (u v : Q → ℝ)
     (hu : ∀ q, 0<u q) (hv : ∀ q, 0<v q) :
     weightedFit a b u v=1 ↔ ∀ q, a q=b q ∧ u q=v q := by

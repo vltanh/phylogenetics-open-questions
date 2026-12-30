@@ -1,6 +1,6 @@
 import SteinerTopology.Solution
 
-/-! Prepared axiom audit; it has not been executed. -/
+/-! Kernel axiom audit. -/
 
 #print axioms SteinerTopology.Tree.sample_rep_mem
 #print axioms SteinerTopologyChallenge.sample_rep_mem
@@ -26,3 +26,23 @@ import SteinerTopology.Solution
 #print axioms SteinerTopologyChallenge.edge_candidate_bound
 #print axioms SteinerTopology.Tree.edge_algorithm_ratio
 #print axioms SteinerTopologyChallenge.edge_algorithm_ratio
+#print axioms SteinerTopology.Tree.adaptiveFactor_lt_two
+#print axioms SteinerTopologyChallenge.adaptiveFactor_lt_two
+#print axioms SteinerTopology.Tree.leaf_estimate
+#print axioms SteinerTopologyChallenge.leaf_estimate
+#print axioms SteinerTopology.Tree.adaptive_witness
+#print axioms SteinerTopologyChallenge.adaptive_witness
+#print axioms SteinerTopology.Tree.adaptive_candidate_bound
+#print axioms SteinerTopologyChallenge.adaptive_candidate_bound
+#print axioms SteinerTopology.Tree.adaptive_algorithm_bound
+#print axioms SteinerTopologyChallenge.adaptive_algorithm_bound
+#print axioms SteinerTopology.Tree.adaptive_algorithm_ratio
+#print axioms SteinerTopologyChallenge.adaptive_algorithm_ratio
+#print axioms SteinerTopology.Tree.adaptive_edge_candidate
+#print axioms SteinerTopologyChallenge.adaptive_edge_candidate
+#print axioms SteinerTopology.Tree.adaptive_edge_bound
+#print axioms SteinerTopologyChallenge.adaptive_edge_bound
+#print axioms SteinerTopology.Tree.adaptive_edge_guarantee
+#print axioms SteinerTopologyChallenge.adaptive_edge_guarantee
+#print axioms SteinerTopology.Tree.fan_gap
+#print axioms SteinerTopologyChallenge.fan_gap

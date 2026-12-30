@@ -1,10 +1,12 @@
-#!/usr/bin/env python3
-"""Exact sparse clade-invariant hybrid. Standard library only; no subset enumeration."""
+"""Infer a hierarchy from a sparse table of exact clade frequencies."""
+
 from __future__ import annotations
+
 import argparse
 import json
-from fractions import Fraction
 from collections import defaultdict
+from fractions import Fraction
+from math import isqrt
 from pathlib import Path
 
 
@@ -22,19 +24,25 @@ def bits(mask: int):
 
 def tree_clades(tree, positions):
     found = set()
-    def visit(node):
-        if isinstance(node, str):
+    values = []
+    pending = [(tree, False)]
+    while pending:
+        node, combine = pending.pop()
+        if combine:
+            b, a = values.pop(), values.pop()
+            if a & b:
+                raise ValueError("duplicate leaf in tree")
+            found.add(a | b)
+            values.append(a | b)
+        elif isinstance(node, str):
             if node not in positions:
                 raise ValueError(f"unknown leaf {node!r}")
-            return 1 << positions[node]
-        if not isinstance(node, list) or len(node) != 2:
+            values.append(1 << positions[node])
+        elif isinstance(node, list) and len(node) == 2:
+            pending.extend([(node, True), (node[1], False), (node[0], False)])
+        else:
             raise ValueError("each internal node must have exactly two children")
-        a, b = map(visit, node)
-        if a & b:
-            raise ValueError("duplicate leaf in tree")
-        found.add(a | b)
-        return a | b
-    root = visit(tree)
+    (root,) = values
     if root != (1 << len(positions)) - 1:
         raise ValueError("every gene tree must contain every taxon")
     found.discard(root)
@@ -55,7 +63,7 @@ def summarize(taxa, trees):
 
 
 def invariant_range(freq, candidate):
-    """All valid outside fibres: max_a bucket(a) minus min_a bucket(a).
+    """Maximum range across nonempty outside keys.
 
     Missing candidate coordinates have value zero. Empty outside fibres are
     excluded. Zero-frequency clades are removed before calling this function.
@@ -118,11 +126,16 @@ def infer(freq, n, tolerance):
             low.add(candidate)
     preliminary = anchors | low
     answer = {a for a in preliminary if all(compatible(a, b) for b in preliminary)}
-    return {"clades": sorted(answer), "anchors": sorted(anchors),
-            "discarded_conflicts": sorted(preliminary - answer),
-            "scores": scores, "positive_clades": len(clean),
-            "coordinate_additions": additions, "nonzero_buckets": bucket_count,
-            "tolerance": str(tau)}
+    return {
+        "clades": sorted(answer),
+        "anchors": sorted(anchors),
+        "discarded_conflicts": sorted(preliminary - answer),
+        "scores": scores,
+        "positive_clades": len(clean),
+        "coordinate_additions": additions,
+        "nonzero_buckets": bucket_count,
+        "tolerance": str(tau),
+    }
 
 
 def hierarchy_newick(clades, taxa):
@@ -131,31 +144,69 @@ def hierarchy_newick(clades, taxa):
     family = set(clades) | {full} | {1 << i for i in range(n)}
     if not all(compatible(a, b) for a in family for b in family):
         raise ValueError("output is not a hierarchy")
+
     def quote(s):
         return "'" + s.replace("'", "''") + "'"
-    def render(a):
-        if a.bit_count() == 1:
-            return quote(taxa[a.bit_length() - 1])
-        subs = [b for b in family if b != a and b & a == b]
-        children = [b for b in subs if not any(b != c and b & c == b for c in subs)]
-        return "(" + ",".join(render(b) for b in sorted(children)) + ")"
-    return render(full) + ";"
+
+    ordered = sorted(family, key=lambda c: (c.bit_count(), c))
+    children = defaultdict(list)
+    for j, a in enumerate(ordered[:-1]):
+        parent = next(b for b in ordered[j + 1 :] if b & a == a)
+        children[parent].append(a)
+    pieces = []
+    stack = [full]
+    while stack:
+        node = stack.pop()
+        if isinstance(node, str):
+            pieces.append(node)
+        elif node.bit_count() == 1:
+            pieces.append(quote(taxa[node.bit_length() - 1]))
+        else:
+            pieces.append("(")
+            stack.append(")")
+            first = True
+            for child in sorted(children[node], reverse=True):
+                if not first:
+                    stack.append(",")
+                stack.append(child)
+                first = False
+    return "".join(pieces) + ";"
+
+
+def cutoff(m):
+    """Rational tolerance for independent gene trees."""
+    if m < 1:
+        raise ValueError("positive locus count required")
+    return Fraction(1, isqrt(isqrt(m)))
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", type=Path)
-    parser.add_argument("--tolerance", required=True,
-                        help="nonnegative rational invariant and anchor tolerance, e.g. 1/100")
+    parser.add_argument(
+        "--tolerance",
+        help="rational threshold such as 1/100, required for a frequency table",
+    )
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
-    data = json.loads(args.input.read_text())
+    data = json.loads(args.input.read_text(), parse_float=Fraction)
     taxa = data["taxa"]
-    if len(set(taxa)) != len(taxa) or len(taxa) < 3 or not all(isinstance(x, str) for x in taxa):
+    if (
+        len(set(taxa)) != len(taxa)
+        or len(taxa) < 3
+        or not all(isinstance(x, str) for x in taxa)
+    ):
         raise ValueError("taxa must be a list of at least three distinct strings")
+    if ("trees" in data) == ("frequencies" in data):
+        parser.error("supply either trees or frequencies")
+    tolerance = args.tolerance
     if "trees" in data:
         freq = summarize(taxa, data["trees"])
+        if tolerance is None:
+            tolerance = cutoff(len(data["trees"]))
     else:
+        if tolerance is None:
+            parser.error("supply --tolerance for a frequency table")
         pos = {s: i for i, s in enumerate(taxa)}
         freq = {}
         for row in data["frequencies"]:
@@ -165,15 +216,17 @@ def main():
             if mask in freq:
                 raise ValueError("duplicate clade row")
             freq[mask] = Fraction(row["frequency"])
-    result = infer(freq, len(taxa), args.tolerance)
+    result = infer(freq, len(taxa), tolerance)
     result["newick"] = hierarchy_newick(result["clades"], taxa)
-    result["clade_labels"] = [[taxa[i] for i in range(len(taxa)) if c & (1 << i)]
-                              for c in result["clades"]]
+    result["clade_labels"] = [
+        [taxa[i] for i in range(len(taxa)) if c & (1 << i)] for c in result["clades"]
+    ]
     text = json.dumps(result, indent=2) + "\n"
     if args.output:
         args.output.write_text(text)
     else:
         print(text, end="")
+
 
 if __name__ == "__main__":
     main()

@@ -1,9 +1,27 @@
-# Exact width on Yule and uniform phylogenetic trees
+# Exact width distributions for uniform and Yule phylogenetic trees
 
-**Claimed for fischer2023-balance.49.** The manuscript gives the mean, variance and full finite distribution of maximum all-vertex width at every positive leaf count. At four leaves, the Yule mean and variance are 8/3 and 8/9. Under the uniform labelled law they are 12/5 and 16/25. [TeX](docs/paper.tex) · [PDF](docs/paper.pdf)
+This package computes the exact distribution, mean and variance of the maximum number of vertices at a level of a full binary tree. The uniform model uses a recurrence on available positions and remaining forks. The Yule model uses the leaf counts of the subtrees on successive levels.
 
-The survey lists four open moment questions and plots exact distributions at 14 leaves. The methods here compute the general law. The uniform recurrence tracks available child slots and remaining forks. The Yule recurrence tracks the leaf counts of the subtrees crossing a level. The all-vertex statistic is twice the width of the internal skeleton for every tree with at least two leaves. This also transfers the published asymptotics of Drmota–Gittenberger and Chauvin–Drmota–Jabbour-Hattab to the survey's statistic. PR #357 concerns deterministic extremal width/height feasibility. [Survey, §23.5](https://doi.org/10.1007/978-3-031-39800-1_23) · [Conditioned trees, Theorem 2](https://dmtcs.episciences.org/articles/323) · [Search trees](https://doi.org/10.1214/aoap/1015345394) · [PR #357](https://github.com/vltanh/phylogenetics-open-questions/pull/357)
+## Evaluate the moments
 
-Run `python3 checks/width.py 20 yule` or `python3 checks/width.py 20 uniform` for exact rational moments. Run `python3 checks/verify.py` for direct leaf-growth enumeration of every plane shape through eleven leaves under both laws and a comparison of the two uniform algorithms at every cap through twenty leaves. Further evaluations ran at 26 leaves under Yule and 64 leaves under the uniform law.
+```sh
+python3 checks/width.py 4 uniform
+python3 checks/width.py 4 yule
+```
 
-The [Lean library](lean/WidthProfiles/Results.lean) and [Palomar package](lean/palomar/WidthProfiles) are uncompiled drafts. Nine of eleven implementation proofs contain an explicit hole. The complexity bounds and probability-preserving bridges to the plane models have paper proofs. The search-tree target is a deterministic transfer along paths satisfying the cited almost-sure limit. Two TeX passes, the Python checks, static registry source inspection, metadata validation and comparison of the three theorem signatures for each target ran. Lean, the axiom audit and Comparator execution are deferred.
+The uniform mean and variance are `12/5` and `16/25`. The Yule values are `8/3` and `8/9`.
+
+## Manuscript and Lean
+
+[Manuscript](docs/paper.pdf) · [LaTeX source](docs/paper.tex)
+
+Lean verifies the exact width identity, the adjacent cumulative counts and moment formulas, the one-leaf and four-leaf laws, and both transfers at four leaves. The general transfer equalities and the uniform and Yule asymptotic arguments are given in the manuscript. The Lean asymptotic implication takes the internal width limit as a premise.
+
+```sh
+cd lean
+lake build
+```
+
+[Lean results](lean/WidthProfiles/Results.lean) · [Palomar metadata](lean/palomar/WidthProfiles/formalization.yaml) · [Standalone archive](submission.zip)
+
+The-Anh Vu-Le directed the work. OpenAI Codex contributed the mathematical arguments, implementation and Lean formalization. [Apache-2.0](LICENSE)

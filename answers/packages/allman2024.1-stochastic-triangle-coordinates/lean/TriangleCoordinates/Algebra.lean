@@ -1,5 +1,8 @@
-import TriangleCoordinates.Defs
+module
 
+public import TriangleCoordinates.Defs
+
+@[expose] public section
 namespace TriangleCoordinates
 
 noncomputable section

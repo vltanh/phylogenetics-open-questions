@@ -1,0 +1,317 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\emergencystretch=2em
+\title{Diagnosing parallel rate variation and correcting JC distances from quartets}
+\author{Formal Phylogenetics}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Parallel rate changes can make ordinary Jukes--Cantor distances
+nonadditive. We show how to detect the offending dependence and
+remove its effect without knowing the affected terminal edges.
+Independent rate blocks can contain one edge or a pair of terminal
+edges. Quartet Fourier moments identify the ratio of each affected
+pair's mean product fidelity to the product of its means. Dividing
+the observed pair coefficients by these ratios restores an additive
+tree metric. One quartet per pair suffices, so the correction uses
+quadratic time in the number of taxa per site. In Susko, Inagaki
+and Roger's model the correction recovers the true quartet even when
+the raw distances favor the two parallel branches as sisters.
+\end{abstract}
+
+\section{Parallel rates and earlier corrections}
+
+Susko, Inagaki and Roger \cite[Parallel Rates-Across-Sites Variation,
+Table 3 and concluding remarks, pp.~1634--1635, 1641]{susko}
+show that two jointly varying terminal edges can give inconsistent
+distance inference. They propose diagnosing the problem from a
+pilot tree and adjusting distances or using likelihood. In their
+four-taxon example with true split \(AC|BD\), only edges leading
+to \(A,B\) vary. Each receives rate zero with probability \(\pi\)
+and rate \(1/(1-\pi)\) otherwise. They use
+\(\pi_{00}>\pi^2\) to produce positive dependence.
+
+Susko et al.\ \cite[Methods]{test} give tests and confidence
+intervals for a bivariate rate shift between chosen subtrees.
+Wu and Susko \cite[Methods and Figures 3--7]{paha} fit
+pair-specific gamma shapes and obtain improved NJ accuracy on
+heterotachous examples. Their model notes a two-sequence
+nonidentifiability under JC69, where only one distinct nonzero
+substitution eigenvalue is available. Later tests of heterotachy
+using multiple sequence pairs \cite{wu} and mixed branch-length
+likelihood fits \cite{pagel} diagnose or fit other model classes.
+Our adjustment uses triple and quartet moments to estimate the
+specific multiplicative distortion of each pairwise coefficient.
+Lake's linear invariant \cite{lake} provides the needed quartet
+topology independently of that correction. Its robustness to
+branch-length mixtures is established in, for example,
+\cite{casanellas,close}. Casanellas and Fern\'andez-S\'anchez
+\cite{invariant} compare invariant-based and classical quartet methods
+under heterogeneous sites and lineages.
+
+\section{Fourier moments}
+
+Write \(f_e=\exp(-4\ell_e/3)\) for a JC69 edge fidelity,
+where \(\ell_e\) is its site-specific expected substitutions per
+site. At each site draw a vector of positive fidelities in
+\((0,1]\). Conditional on this vector, independent JC69
+increments on the edges generate the states from a uniform
+ancestral state. Identify the states with the group
+\((\mathbb Z/2)^2\). Its three nontrivial characters take values
+\(\pm1\). Each character's conditional expectation across an edge
+is multiplied by \(f_e\).
+
+Take a quartet whose true split is \(S|S^c\).
+The effective fidelity of each induced edge is the product of
+the original fidelities along its suppressed path. Denote the
+terminal products by \(x_1,\ldots,x_4\) and the central product
+by \(t\). For a nonempty subset \(J\) write
+\(U_J=\mathbb E[\prod_{i\in J}x_i]\), and
+\(F=U_{\{1,2,3,4\}}\). A coefficient below is the mean across
+sites of the product of the assigned characters of the leaf states.
+For a pair \(J=\{i,j\}\) assign one fixed nontrivial character
+to both leaves, and write its coefficient \(c_J\). For a triple
+\(J\) assign the three distinct nontrivial characters, and write
+\(h_J\). For any proposed split \(W|W^c\) assign one nontrivial
+character to both leaves on one side and a different one to the
+other side, and write \(Q_W\). Unmentioned leaves contribute
+the trivial character.
+
+\begin{proposition}[Quartet and central fidelity]\label{prop:spectral}
+On an arbitrary distribution of quartet fidelities,
+\(Q_S=F\) and \(Q_W=\mathbb E[t\prod_i x_i]\) for every
+wrong split. Thus the true split has the strictly greatest
+coefficient whenever \(\mathbb E[(1-t)\prod_i x_i]>0\).
+If \(t\) is independent of the terminal vector, write
+\(\theta= \mathbb E[t]=Q_W/Q_S\). Then
+\[
+ c_J=\theta^{\,{\bf1}\{J\text{ crosses }S|S^c\}} U_J
+     \quad(|J|=2),
+ \qquad h_J=\theta U_J\quad(|J|=3).
+ \tag{1}
+\]
+\end{proposition}
+\begin{proof}
+The assignments have total group sum zero. In the product
+of leaf characters each edge increment contributes the
+character indexed by the sum of labels downstream of that edge.
+Conditional on the fidelities this gives \(f_e\) if the sum
+is nonzero and one otherwise. In the split assignment every
+terminal sum is nonzero. The internal sum is zero precisely when
+the assigned split equals the true split. The contrast is
+a Fourier-coordinate form of Lake's test. In each triple
+the internal edge separates one from two labelled leaves, so
+its sum is always nonzero. In a pair the central sum is nonzero
+exactly for a crossing pair. Integrating and using the optional
+independence gives the claimed identities.
+\end{proof}
+
+\section{Recovering the correlated pair correction}
+
+Assume the law of the original edges is a product over blocks.
+Each internal edge and each unpaired terminal edge forms
+its own block. The remaining blocks are disjoint pairs of
+terminal edges; within each such pair the joint law is arbitrary.
+Fixed values are included. On each induced quartet, the
+suppressed paths are edge-disjoint. Independence of the
+internal edges implies that its central \(t\) is independent
+of its terminal products. The terminal distribution still factors
+into singleton and disjoint two-leaf blocks. A two-leaf block
+survives only when both endpoints are sampled. Any internal
+edges on their pendant paths add independent factors.
+
+For each pair of leaves \(i,j\) in a quartet define
+\[
+ K_{ij}=\frac{F\,U_{\overline{\{i,j\}}}}
+                   {U_{\overline{\{i\}}}U_{\overline{\{j\}}}},
+ \tag{2}
+\]
+with complements within that quartet. All these \(U\)'s
+are observable from Proposition~\ref{prop:spectral}.
+No pairing or marginal rate law is supplied.
+
+\begin{theorem}[Model diagnosis and corrected tree metric]\label{thm:correct}
+Let \(i,j\) be any distinct leaves in an \(n\)-leaf tree with
+\(n\ge4\) and the stated independent-block model. Assume each
+internal mean fidelity is strictly between zero and one.
+For every quartet containing \(i,j\), (2) is one if their
+original terminal edges lie in distinct blocks. If the
+two edges form a block, (2) equals
+\[
+ K_{ij}=\frac{\mathbb E[f_i f_j]}
+                   {\mathbb E[f_i]\,\mathbb E[f_j]},
+ \tag{3}
+\]
+where \(f_i,f_j\) refer to their original terminal edges.
+Under either condition the corrected distance, using the full
+tree pair coefficient \(c_{ij}\), obeys
+\[
+ -\frac34\log(c_{ij}/K_{ij})
+       =\sum_{e\in\mathrm{path}(i,j)}
+                 -\frac34\log\mathbb E[f_e].
+ \tag{4}
+\]
+Moreover \(K_{ij}\ne1\) identifies every terminal block with
+a nonzero fidelity covariance. Any two-leaf block with ratio
+one has the same leaf pattern law as independent edges with
+the corresponding mean fidelities.
+\end{theorem}
+\begin{proof}
+For an induced quartet put \(\mu_i=\mathbb E[x_i]\) and let
+\(\kappa_{ij}=\mathbb E[x_ix_j]/(\mu_i\mu_j)\) if \(i,j\)
+are in one of its blocks. Every terminal subset moment has the
+factorization
+\[
+ U_J=\prod_{i\in J}\mu_i
+       \prod_{\{i,j\}\,\text{block},\,\{i,j\}\subseteq J}\kappa_{ij}.
+\]
+In (2) each single factor cancels. A block disjoint from
+\(\{i,j\}\) appears twice in the numerator and twice in the
+denominator. A block intersecting \(\{i,j\}\) in exactly one
+leaf appears once in each. A block equal to \(\{i,j\}\)
+appears only in \(F\), giving the claimed ratio. Independence
+of the other edges on the two pendant paths cancels their means
+from (3).
+
+On any \(i,j\) path, the only potentially joint factors are
+the two terminal fidelities. The expectation of the path
+product is \(K_{ij}\) times the product of all its marginal
+means. Taking a logarithm proves (4). The sum of edge lengths
+has strictly positive internal terms by assumption.
+Lastly each conditional site probability is multi-affine in
+the edge fidelities: each summand contains one JC69 transition
+entry on each edge and each entry is affine in that edge's
+fidelity. Averaging a two-edge block therefore uses only its
+two marginal means and its mixed product moment. If these
+factor, replacing the block by independent mean fidelities
+leaves every site probability unchanged.
+\end{proof}
+
+In a quartet, \(F/U_{\overline{\{i\}}}\) is
+\(\mu_i\prod_{j\ne i}K_{ij}\), so the same calculation
+recovers the individual effective pendant fidelities there.
+For the original model let \(u\) be the terminal fidelity
+in the positive rate class. Then
+\[
+ \operatorname{Cov}(x_A,x_B)=(1-u)^2(\pi_{00}-\pi^2).
+\]
+The sign of \(K_{AB}-1\) gives the sign of that dependence,
+including its direction if the model is negatively associated.
+With true split \(AC|BD\), known central fidelity \(\theta\)
+and \(K_{AB}>1/\theta^2\), the raw pair products favor
+\(AB|CD\). Dividing by (2) restores the strict true split.
+The rational example in the code uses \(\pi=1/2\),
+\(\pi_{00}=9/20\), \(u=1/100\), and \(\theta=9/10\)
+with both remaining pendant fidelities \(9/10\).
+All rate assignment cells have positive mass.
+
+\section{Estimator, validation, and limits}
+
+For each pair choose any two distinct auxiliary taxa.
+Estimate the three split coefficients and the ten pair and triple
+coefficients from one pass through the aligned sites. Choose the
+largest split coefficient, average the two rival coefficients
+and divide by the largest for the estimator of \(\theta\).
+Use (1) and (2) and then reconstruct from (4), for example by
+neighbor joining. The procedure needs at most \(\binom n2\)
+quartet scans, so scores an alignment of length \(L\) in
+\(O(n^2L)\) time before tree construction. No pilot tree or
+pair-group assignment is necessary.
+
+For a confidence interval, the 13 empirical means per scanned
+quartet are averages of signs in \([-1,1]\). For independent
+sites, Hoeffding and a union bound give maximum error at most
+\(\varepsilon\) with probability at least
+\(1-26\binom n2\exp(-L\varepsilon^2/2)\).
+The split can be certified whenever its lower bound exceeds all
+rivals' upper bounds. Intersect the rival intervals for their
+common population coefficient when the model is imposed, and
+propagate positive intervals for the divisions and logarithm.
+A ratio interval excluding one certifies nonzero covariance.
+The procedure can withhold a conclusion when a denominator
+interval contains zero or a split remains unseparated. Every
+specified quartet has positive population denominators and
+gap under the hypotheses. With finitely many taxa, convergence
+of the moment estimates gives consistent recovery. For a
+direct finite topology certificate one may check that every
+distance interval contains only matrices in the
+neighbor-joining safety radius \cite{atteson} of a supplied
+additive candidate, or simply use passing topology certificates
+on a quartet set determining the tree. The exact rates
+themselves are outside the effective metric: generally
+\(-\log\mathbb E[f_e]\) differs from
+\(\mathbb E[-\log f_e]\). An unpaired edge's leaf distribution
+depends only on its mean fidelity. Even its mean physical
+length can vary at fixed mean fidelity by moving positive
+probability towards zero fidelity while holding the mean.
+
+The checker enumerates all 256 site patterns directly under
+rational edge mixtures for 30 cases across the three quartet
+topologies. These include positive and negative dependencies,
+two separate terminal blocks and a random independent central
+edge. It also checks the explicit long-branch example.
+The results concern the source's JC setting and its disjoint
+paired-terminal extension. Correlated internal edges,
+larger joint rate blocks and general substitution matrices
+need additional information. The formula can be evaluated
+on a different group model only if its relevant eigenvalues
+and independence relations satisfy the required moment identities.
+
+\paragraph{Credit.}
+Edward Susko, Yuji Inagaki and Andrew J. Roger posed the
+distance adjustment question. The quartet split method builds on
+James Lake's invariants. The-Anh Vu-Le directed the research
+and OpenAI Codex developed the ratio correction, proofs,
+checks and Lean draft. Lean compilation and Comparator were
+deferred.
+
+\begingroup\raggedright
+\begin{thebibliography}{9}
+\bibitem{susko} E. Susko, Y. Inagaki, and A. J. Roger.
+On inconsistency of the neighbor-joining, least squares,
+and minimum evolution estimation when substitution processes are
+incorrectly modeled. \emph{Mol. Biol. Evol.} 21, 1629--1642,
+2004. \href{https://doi.org/10.1093/molbev/msh159}{DOI}.
+\bibitem{test} E. Susko, Y. Inagaki, C. Field, M. E. Holder, and
+A. J. Roger. Testing for differences in rates-across-sites
+distributions in phylogenetic subtrees.
+\emph{Mol. Biol. Evol.} 19, 1514--1523, 2002.
+\href{https://doi.org/10.1093/oxfordjournals.molbev.a004214}{DOI}.
+\bibitem{paha} J. Wu and E. Susko. General heterotachy and distance
+method adjustments. \emph{Mol. Biol. Evol.} 26, 2689--2697,
+2009. \href{https://doi.org/10.1093/molbev/msp184}{DOI}.
+\bibitem{wu} J. Wu and E. Susko. A test for heterotachy using
+multiple pairs of sequences. \emph{Mol. Biol. Evol.} 28,
+1661--1673, 2011. \href{https://doi.org/10.1093/molbev/msq346}{DOI}.
+\bibitem{pagel} M. Pagel and A. Meade. Modelling heterotachy
+in phylogenetic inference by reversible-jump Markov chain Monte Carlo.
+\emph{Philos. Trans. R. Soc. B} 363, 3955--3964, 2008.
+\href{https://doi.org/10.1098/rstb.2008.0178}{DOI}.
+\bibitem{lake} J. A. Lake. A rate-independent technique for analysis
+of nucleic acid sequences. Evolutionary parsimony.
+\emph{Mol. Biol. Evol.} 4, 167--191, 1987.
+\href{https://doi.org/10.1093/oxfordjournals.molbev.a040433}{DOI}.
+\bibitem{casanellas} M. Casanellas and M. Steel. Phylogenetic
+mixtures and linear invariants for equal input models.
+\emph{J. Math. Biol.} 74, 1107--1138, 2017.
+\href{https://doi.org/10.1007/s00285-016-1055-8}{DOI}.
+\bibitem{close} E. S. Allman, J. A. Rhodes, and S. Sullivant.
+When do phylogenetic mixture models mimic other phylogenetic models?
+\emph{Syst. Biol.} 61, 1049--1059, 2012.
+\href{https://doi.org/10.1093/sysbio/sys064}{DOI}.
+\bibitem{invariant} M. Casanellas and J. Fern\'andez-S\'anchez.
+Invariant versus classical approach when evolution is heterogeneous
+across sites and lineages. \emph{Syst. Biol.} 65, 280--291, 2016.
+\href{https://doi.org/10.1093/sysbio/syv086}{DOI}.
+\bibitem{atteson} K. Atteson. The performance of neighbor-joining
+methods of phylogenetic reconstruction.
+\emph{Algorithmica} 25, 251--278, 1999.
+\href{https://doi.org/10.1007/PL00008277}{DOI}.
+\end{thebibliography}
+\endgroup
+\end{document}

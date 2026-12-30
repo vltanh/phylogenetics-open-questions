@@ -1,4 +1,10 @@
-import StarMoments.Obstructions
+module
+
+public import StarMoments.Obstructions
+
+@[expose] public section
+
+noncomputable section
 
 namespace StarMoments
 
@@ -13,9 +19,9 @@ lemma realSign_sq (b : Bool) : realSign b * realSign b = 1 := by
 lemma character_as_product {n : ℕ} (A : Finset (Fin n)) (z : Fin n → Bool) :
     character A z = ∏ i ∈ A, realSign (z i) := by
   classical
-  simp [character, Finset.prod_ite]
+  simp [character]
 
-/-- Product-sum factorization proves Walsh orthogonality at every order. -/
+/-- `lem:walsh` Walsh products on sign patterns are orthogonal. -/
 theorem character_orthogonal {n : ℕ} (A B : Finset (Fin n)) :
     (∑ z : Fin n → Bool, character A z * character B z) =
       if A = B then (2 : ℝ) ^ n else 0 := by
@@ -44,7 +50,7 @@ theorem character_orthogonal {n : ℕ} (A B : Finset (Fin n)) :
     _ = if A = B then (2 : ℝ)^n else 0 := by
       by_cases hAB : A = B
       · subst B; simp
-      · rw [if_neg hAB]
+      · rw [ite_eq_right hAB]
         have hd : ∃ i : Fin n, ¬ (i ∈ A ↔ i ∈ B) := by
           simpa only [Finset.ext_iff, not_forall] using hAB
         rcases hd with ⟨i, hi⟩
@@ -86,10 +92,10 @@ lemma pair_fourier {n : ℕ} (i j : Fin n) (A : Finset (Fin n)) :
   classical
   by_cases hij : i = j
   · simp [fourier, pairCharacter, hij, character_sum]
-  · simp only [fourier, pairCharacter, if_neg hij]
+  · simp only [fourier, pairCharacter, ite_eq_right hij]
     simpa [eq_comm] using character_orthogonal {i, j} A
 
-/-- The empty character occurs n times; each two-set occurs twice. -/
+/-- The empty character occurs n times and each two-set occurs twice. -/
 lemma ordered_pair_count {n : ℕ} (A : Finset (Fin n)) (C : ℝ) :
     (∑ i : Fin n, ∑ j : Fin n,
       if i = j then (if A = ∅ then C else 0)
@@ -100,7 +106,7 @@ lemma ordered_pair_count {n : ℕ} (A : Finset (Fin n)) (C : ℝ) :
   · subst A
     have hempty (i j : Fin n) : (∅ : Finset (Fin n)) ≠ {i, j} :=
       (Finset.insert_nonempty i {j}).ne_empty.symm
-    simp [hempty, Fintype.sum_ite_eq]
+    simp [hempty]
   · simp only [ite_eq_right hA]
     by_cases hcard : A.card = 2
     · rw [ite_eq_left hcard]
@@ -135,7 +141,7 @@ lemma ordered_pair_count {n : ℕ} (A : Finset (Fin n)) (C : ℝ) :
             by_cases hj : j = b
             · simp [hj, hab]
             · simp [hpair, hj, hab]
-          simp [hterm, hab, Fintype.sum_ite_eq']
+          simp [hterm, hab]
         · by_cases hib : i = b
           · subst i
             have hterm (j : Fin n) :
@@ -144,10 +150,10 @@ lemma ordered_pair_count {n : ℕ} (A : Finset (Fin n)) (C : ℝ) :
               by_cases hj : j = a
               · simp [hj, Ne.symm hab, Finset.pair_comm a b]
               · simp [hpair, hj, Ne.symm hab]
-            simp [hterm, hia, Fintype.sum_ite_eq']
+            simp [hterm, hia]
           · simp [hia, hib, hpair]
       simp_rw [hrow]
-      simp [Finset.sum_add_distrib, Fintype.sum_ite_eq']
+      simp [Finset.sum_add_distrib]
       ring
     · rw [ite_eq_right hcard]
       apply Finset.sum_eq_zero
@@ -155,13 +161,14 @@ lemma ordered_pair_count {n : ℕ} (A : Finset (Fin n)) (C : ℝ) :
       apply Finset.sum_eq_zero
       intro j hj
       by_cases hij : i = j
-      · simp [hij, hA]
+      · simp [hij]
       · have hneq : A ≠ {i, j} := by
           intro heq
           apply hcard
           simp [heq, hij]
         simp [hij, hneq]
 
+/-- `lem:density` The density has exactly the specified flat profile. -/
 theorem degree_two_fourier (n : ℕ) (x : ℝ) (A : Finset (Fin n)) :
     fourier (degreeTwoDensity n x) A = flatProfile x A := by
   classical
@@ -181,12 +188,14 @@ theorem degree_two_fourier (n : ℕ) (x : ℝ) (A : Finset (Fin n)) :
     apply (div_eq_iff hpow).2
     ring
   · by_cases hcard : A.card = 2 <;>
-      simp [hA, hcard, hpow] <;> field_simp <;> ring
+      simp [hA, hcard]
+    field_simp
 
 theorem degree_two_normalized (n : ℕ) (x : ℝ) :
     (∑ z : Fin n → Bool, degreeTwoDensity n x z) = 1 := by
   simpa [fourier, flatProfile] using degree_two_fourier n x ∅
 
+/-- `lem:density` The spin-sum expression equals the Walsh density. -/
 theorem degree_two_density_formula (n : ℕ) (x : ℝ) (z : Fin n → Bool) :
     degreeTwoDensity n x z =
       densityNumerator n x (∑ i : Fin n, realSign (z i)) / (2 : ℝ)^n := by
@@ -215,7 +224,7 @@ theorem hidden_probability_law {n : ℕ} (hn : 6 ≤ n) :
   funext A
   simp [restrictProfile, flatProfile]
 
-/-- The restriction operation is the Fourier transform of the actual marginal law. -/
+/-- `lem:walsh` Restriction of coordinates gives ordinary marginals. -/
 theorem fourier_marginal {n k : ℕ} (f : Fin k ↪ Fin n)
     (p : (Fin n → Bool) → ℝ) (A : Finset (Fin k)) :
     fourier (marginal f p) A = restrictProfile f (fourier p) A := by

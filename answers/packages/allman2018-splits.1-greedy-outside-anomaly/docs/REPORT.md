@@ -1,0 +1,7 @@
+# Source and scope
+
+[Allman, Degnan and Rhodes](https://arxiv.org/abs/1704.04268) ask immediately after inequality (3) whether the too-greedy zones for larger trees are contained in their anomaly zones. The preceding paragraph distinguishes rooted and unrooted gene trees. The rooted comparison refers to [greedy clade consensus](https://doi.org/10.1093/sysbio/syp008). The unrooted comparison uses nontrivial splits. Both procedures continue down the list without a frequency cutoff, accepting compatible features. A strict matching mode excludes an anomaly in either convention.
+
+The examples use one sampled lineage per species, unranked gene topologies and positive proper internal lengths. Equations for the finite pair histories follow the [coalescent history method](https://doi.org/10.1111/j.0014-3820.2005.tb00891.x). The manuscript derives the branch weights from exponential holding times, explains the equivalence of compatible triples and binary trees and uses independence of population processes to interpret the enlarged law. The open-set conclusion uses continuity of the finite probabilities. Sampling convergence uses ordinary frequency convergence.
+
+The [Lean statements](FORMALIZATION.md) compute all topology and feature comparisons from the finite histories and prove sharp stability bounds. The larger-tree model checks the hierarchy correspondence and the event implications for a given conditional mass identity. The [tests](../checks/VERIFICATION.md) check that identity directly for an added cherry in each model.

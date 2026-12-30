@@ -1,11 +1,9 @@
 #!/usr/bin/env python3
 """Exact certificate prototype for fixed-order, all-weight Kalmanson resistance.
 
-The witness search enumerates simple paths. It is intentionally a small-instance
-reference implementation, not the polynomial two-disjoint-paths algorithm cited
-in the paper. No third-party packages are required.
+The witness search enumerates simple paths on small networks.
 
-Input JSON: {"n": 5, "edges": [[0,1],...], "terminals": [0,1,2,3]}.
+An example input is {"n": 5, "edges": [[0,1],...], "terminals": [0,1,2,3]}.
 Use `python checks/classify_uniform.py input.json`.
 """
 from __future__ import annotations
@@ -19,8 +17,10 @@ import sys
 
 
 def normalize(n, edges):
-    result = tuple(sorted({tuple(sorted(e)) for e in edges}))
-    if any(len(e) != 2 or e[0] == e[1] or min(e) < 0 or max(e) >= n for e in result):
+    result = tuple(sorted(tuple(sorted(e)) for e in edges))
+    if len(set(result)) != len(result) or any(
+        len(e) != 2 or e[0] == e[1] or min(e) < 0 or max(e) >= n for e in result
+    ):
         raise ValueError("Edges must be distinct unordered pairs of vertices 0,...,n-1.")
     return result
 

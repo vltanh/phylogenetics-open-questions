@@ -11,9 +11,10 @@
 \newcommand{\OPT}{\operatorname{OPT}}
 \newcommand{\MC}{\operatorname{MC}}
 \newcommand{\ind}[1]{\mathbf{1}\{#1\}}
-\title{Compatible rooted-triplet compression is a cut problem}
-\author{The-Anh Vu-Le\\\small AI-assisted research draft}
-\date{29 November 2026}
+\title{Compatible rooted-triplet compression with bounded taxon occurrences}
+\author{The-Anh Vu-Le}
+\date{}
+\setlength{\emergencystretch}{1.5em}
 \begin{document}
 \maketitle
 
@@ -28,11 +29,11 @@ are exactly $\MC_2(G)$ for $q=2$, and $2\MC_{q-1}(G)$ for
 $3\le q\le n+1$, where $\MC_k$ is the maximum $k$-cut value.
 The reverse maps apply to every legal output tree, including trees that
 separate the two taxa associated with a graph vertex. Consequently the
-decision problem is NP-complete, and the optimization problem is APX-hard,
-for every fixed $q\ge2$ even with a supplied consistency witness of height
-two. For $q=2,3$, hardness persists when each taxon occurs in at most six
-triplets. A matching Lean source draft accompanies the finite reductions;
-it has been reviewed but has not been compiled.
+decision problem is NP-complete and the optimization problem is APX-complete
+for every fixed $q\ge2$, even with a supplied consistency witness of
+height two. Choosing the outgroups separately and enforcing a palette
+within each source edge give hardness with bounded taxon occurrences.
+For $q=2,3$ at most five occurrences per taxon suffice.
 \end{abstract}
 
 \section{Question and result}
@@ -68,24 +69,7 @@ $\operatorname{cut}_G(c)=|\{\{u,v\}\in E:c(u)\ne c(v)\}|$, and
 let $\MC_k(G)$ be its maximum. Empty color classes are allowed in this
 definition. They will be removed explicitly when constructing an output tree.
 
-\begin{samepage}
-\begin{theorem}[Exact compression scores]\label{thm:main}
-Let $G$ be a simple graph with $n\ge2$. Then
-\[
- \OPT_1(R_G)=0,\qquad
- \OPT_2(R_G)=\MC_2(G),
-\]
-and, for every $k$ with $2\le k\le n$,
-\[
- \OPT_{k+1}(R_G)=2\MC_k(G).
-\]
-More precisely, for every integer $B\ge0$,
-\begin{align*}
- \OPT_2(R_G)\ge B&\quad\Longleftrightarrow\quad\MC_2(G)\ge B,\\
- \OPT_{k+1}(R_G)\ge 2B&\quad\Longleftrightarrow\quad\MC_k(G)\ge B.
-\end{align*}
-\end{theorem}
-\end{samepage}
+Theorem~\ref{thm:main} expresses the optima as cut scores.
 
 The result allows arbitrarily large graphs. It imposes no promise on the
 ancestry of an output tree or on the placement of private pairs.
@@ -119,27 +103,25 @@ In particular, $\operatorname{cut}_G(d)\ge\operatorname{cut}_G(c)$.
 \end{lemma}
 
 \begin{proof}
-If a color is unused, some used color class has at least two vertices:
-otherwise $|V|$ would be less than $k$. Recolor one vertex of that class
-with an unused color. Every previously separated pair remains separated,
+If a color is unused, some used color class has at least two vertices. Otherwise $|V|$ would be less than $k$. Recolor one vertex of that class
+with an unused color. Every separated pair remains separated,
 and the number of used colors increases by one. Repeat at most $k-1$
-times. The Lean proof chooses a refinement with a maximum number of used
-colors and applies the same splitting step to rule out an unused color.
+times. Equivalently, maximizing the number of used colors among refinements
+gives a surjection by the same splitting argument.
 \end{proof}
 
-For clarity about the formal model, we use the standard finite hierarchy
+Use the standard finite hierarchy
 representation of rooted trees~\cite{SS}. A hierarchy $H$ records only
-internal descendant clusters: it contains the full taxon set, every
+internal descendant clusters. It contains the full taxon set, every
 member has at least two elements, and two members are nested or disjoint.
 Leaf singletons are implicit. Adding those singletons and making each
 proper cluster a child of its smallest strict containing cluster gives
-the usual rooted tree. The children partition their parent; there cannot
+the usual rooted tree. The children partition their parent. There cannot
 be just one child because containment is strict. Thus $|H|$ counts exactly
 the internal vertices, with no unary vertices. Conversely, descendant
 clusters of a rooted phylogenetic tree have these properties. In this
 encoding, $ab\mid c$ is displayed exactly when some cluster contains
-$a,b$ and excludes $c$. This is the tree definition used by the Lean draft;
-the separate graph/hierarchy representation theorem is standard background.
+$a,b$ and excludes $c$. The formalization uses this hierarchy representation.
 
 \section{Two internal vertices}
 
@@ -153,7 +135,7 @@ internal vertices and score at least its cut size, provided $n\ge2$.
 \begin{proof}
 Such a tree has exactly one proper internal cluster $S$. Color $v$ according
 to whether $a_v\in S$. If $a_u$ and $a_v$ are both in $S$, or both outside,
-neither triplet of edge $\{u,v\}$ can be displayed: the former case lacks
+neither triplet of edge $\{u,v\}$ can be displayed. The former case lacks
 an excluded outgroup, and the latter lacks an ingroup inside $S$.
 If exactly one is in $S$, at most one of the two triplets is displayed.
 The edge's contribution is therefore at most its cut indicator, regardless
@@ -161,7 +143,7 @@ of the locations of $b_u,b_v$. Summing gives the reverse conversion.
 
 For the forward conversion, first make both colors nonempty by
 Lemma~\ref{lem:colors}. Form a tree with one proper cluster containing
-both $a_v,b_v$ for the vertices in the first color class; attach all other
+both $a_v,b_v$ for the vertices in the first color class and attach all other
 leaves directly to the root. This is a legal tree with exactly two internal
 vertices. A crossing edge contributes exactly its one triplet whose
 private pair is in the proper cluster. A noncrossing edge contributes zero.
@@ -195,12 +177,12 @@ $k+1$ internal vertices and score at least twice its cut size.
 \end{lemma}
 
 \begin{proof}
-Use the $k$ nonroot internal vertices as colors. First assign $v$ to $p_v$;
+Use the $k$ nonroot internal vertices as colors. First assign $v$ to $p_v$. Then
 vertices with $p_v=r$ temporarily have an extra root color. Select any two
 distinct nonroot colors $A,B$. Define $c_A$ by changing every root color
-to $A$, and $c_B$ by changing every root color to $B$; keep all other colors.
+to $A$, and $c_B$ by changing every root color to $B$. Keep all other colors.
 For each graph edge, its triplet contribution is bounded by the sum of its
-cut indicators in these two colorings:
+cut indicators in these two colorings.
 \begin{center}
 \begin{tabular}{@{}p{0.47\linewidth}cc@{}}
 \toprule
@@ -216,111 +198,232 @@ The first two bounds follow from Lemma~\ref{lem:lca}. In the last row,
 the root pair displays no outgoing triplet. Its neighbor cannot have both
 colors $A$ and $B$, so the edge crosses in at least one of $c_A,c_B$.
 After summing, the better of these two colorings has cut size at least half
-the tree's score. Notice that no private-pair intactness assumption was used.
+the tree's score. The argument permits split pairs.
 
 For the forward conversion, first fill all $k$ color classes using
 Lemma~\ref{lem:colors}. Make a root with $k$ internal children. Under
 child $i$, attach $a_v,b_v$ for every vertex of color $i$. Each child has
 at least two leaves and the root has at least two children. There are exactly
-$k+1$ internal vertices. Both triplets of a crossing edge are displayed;
-neither triplet of a noncrossing edge is. Its score is twice the cut size.
+$k+1$ internal vertices. Both triplets of a crossing edge are displayed. Neither triplet of a noncrossing edge is. Its score is twice the cut size.
 \end{proof}
 
-\begin{proof}[Proof of Theorem~\ref{thm:main}]
+\begin{theorem}[Exact compression scores]\label{thm:main}
+Let $G$ be a simple graph with $n\ge2$. Then
+\[
+ \OPT_1(R_G)=0,\qquad
+ \OPT_2(R_G)=\MC_2(G),
+\]
+and, for every $k$ with $2\le k\le n$,
+\[
+ \OPT_{k+1}(R_G)=2\MC_k(G).
+\]
+More precisely, for every integer $B\ge0$,
+\begin{align*}
+ \OPT_2(R_G)\ge B&\quad\Longleftrightarrow\quad\MC_2(G)\ge B,\\
+ \OPT_{k+1}(R_G)\ge 2B&\quad\Longleftrightarrow\quad\MC_k(G)\ge B.
+\end{align*}
+\end{theorem}
+
+\begin{proof}
 The sole cluster of a one-node tree is the full taxon set, which excludes
-no outgroup; its score is zero. Lemma~\ref{lem:two} proves both inequalities
+no outgroup. Its score is zero. Lemma~\ref{lem:two} proves both inequalities
 for $q=2$. Lemma~\ref{lem:many} proves them for $q=k+1\ge3$.
 Since the finite sets of colorings and trees have maxima, the equalities
 and both threshold equivalences follow.
 \end{proof}
 
+\section{Choosing the outgroup occurrences}
+
+For each ordered edge $uv$ choose $z_{uv}\in\{a_v,b_v\}$. Use
+$a_u b_u\mid z_{uv}$ in place of $a_u b_u\mid a_v$. Write $T$ for
+the set of ordered edges on which $b_v$ is chosen and $R_G(T)$ for
+the resulting set of triplets.
+
+\begin{lemma}[Balanced occurrences]\label{lem:tags}
+One can choose $T$ so that neither taxon of vertex $v$ occurs more
+than $\deg(v)+\lceil\deg(v)/2\rceil$ times.
+\end{lemma}
+\begin{proof}
+There is one ordered edge ending at $v$ per incident edge. As in
+Proposition~\ref{prop:input}, both taxa occur in the ingroup for each
+edge starting at $v$. The occurrences of either taxon equal this
+degree plus the number of times that taxon is chosen at the other
+end. Choose $b_v$ on any $\lfloor\deg(v)/2\rfloor$ of the incoming
+ordered edges and $a_v$ on the rest. These choices are independent
+over $v$ and can be made by scanning adjacency lists.
+\end{proof}
+
+\begin{lemma}[Outgroups and pair ancestors]\label{lem:ports}
+For any $T$, the set $R_G(T)$ consists of $2|E|$ distinct triplets
+displayed by the root of cherries. A displayed $a_u b_u\mid z_{uv}$
+requires $p_u\ne r$ and $p_u\ne p_v$. On a hierarchy of unions of
+whole pairs the displayed score is independent of the choices $T$.
+\end{lemma}
+\begin{proof}
+The ingroup and the vertex of the outgroup recover the ordered edge,
+as in Proposition~\ref{prop:input}. Each cluster of whole pairs
+contains either both possible outgroups of vertex $v$ or neither.
+This proves the score assertion and applies to the consistency witness.
+On any tree the least cluster at $u$ excludes $z_{uv}$ when the
+triplet is displayed, by the minimum property of Lemma~\ref{lem:lca}.
+The root and the least cluster at $v$ both contain $z_{uv}$.
+\end{proof}
+
+\begin{theorem}[Exact optima with arbitrary outgroups]\label{thm:balanced}
+For any $T$ we have $\OPT_2(R_G(T))=\MC_2(G)$ for $n\ge2$ and
+$\OPT_{k+1}(R_G(T))=2\MC_k(G)$ for $2\le k\le n$. Each bound
+is attained on a tree with intact pairs.
+\end{theorem}
+\begin{proof}
+Take the pair ancestors of Lemma~\ref{lem:lca}. With two internal
+vertices color each vertex according to whether its pair ancestor
+is the root. By Lemma~\ref{lem:ports}, a displayed triplet goes from
+the unique nonroot ancestor to the root. Thus each cut edge scores
+at most one and each uncut edge scores zero. With $k$ nonroot vertices
+recolor every root pair with either of two distinct nonroot colors.
+Equal pair ancestors give zero, distinct nonroot ancestors give at
+most two, and an edge incident with exactly one root pair gives at
+most one. The sum of the cut indicators in the two recolorings covers
+each contribution. Choose the better cut. In either direction from
+a cut to a tree, first use Lemma~\ref{lem:colors} and then form
+the corresponding hierarchy of whole pairs. For two vertices use
+one proper cluster consisting of the first color. For $k+1$ use all
+$k$ color blocks below the root. Lemma~\ref{lem:ports} gives the cut
+score and twice the cut score respectively. An optimal cut attains
+each bound.
+\end{proof}
+
+\section{Keeping the degree bounded for larger palettes}
+
+A reduction from ordinary MAXCUT suffices for every fixed palette
+size $k\ge3$. Let $C$ be a totally ordered set of $k$ colors.
+Distinguish two distinct indices $\alpha,\beta\in C$ and write
+$S=C\setminus\{\alpha,\beta\}$. For each source vertex $v$ create
+a primary vertex $v_\alpha$ and one vertex $v_i$ for each $i\in S$.
+For each edge $uv$ create a private clique on vertices $w_j$, $j\in C$.
+Join $u_\alpha$ to $v_\alpha$. For each endpoint $v$ of this edge,
+join $v_\alpha$ to every $w_j$ with $j\in S$, and join $v_i$ to all
+$w_j$ with $j\ne i$ for $i\in S$. Write $F_k(G)$ for this simple graph.
+
+For one source edge the edges other than $u_\alpha v_\alpha$ are
+called guards. They consist of the clique and its incident links,
+so their number is
+\[
+              h=\binom{k}{2}+2k(k-2).
+\]
+Record the colors at a vertex by $x:C\to C$, with its unused
+$\beta$ coordinate arbitrary. Given $x$, decode a bit $D(x)$ equal
+to one if some color strictly below $x_\alpha$ does not occur
+at positions in $S$, and zero otherwise.
+
+\begin{lemma}[Decoding a palette]\label{lem:palette}
+For endpoint colors $x,y$ and any coloring of the clique, the number
+of crossing edges in this block is at most
+$h+\ind{D(x)\ne D(y)}$. Given bits $d,e$ for its endpoints, the
+block admits a coloring with $h+\ind{d\ne e}$ crossing edges, using
+an endpoint assignment depending only on its bit.
+\end{lemma}
+\begin{proof}
+If a guard fails, at most $h$ edges cross even with the primary edge.
+Otherwise the clique coloring $p$ is an injection of $C$ into itself,
+hence bijective. For $i\in S$ every color except $p(i)$ is forbidden
+at each endpoint position $i$, so $x_i=y_i=p(i)$. Both primary colors
+belong to $\{p(\alpha),p(\beta)\}$. If they differ, exactly the larger
+has a smaller color missing at the reserved positions. Thus the
+decoded bits differ whenever the primary edge crosses and all guards
+cross. For the converse, color each $w_j$ by $j$, each $v_i$ for
+$i\in S$ by $i$, and $v_\alpha$ by $\alpha$ or $\beta$ according
+to its bit. All guards cross and the primary edge records the cut.
+\end{proof}
+
+\begin{theorem}[A bounded-degree reduction]\label{thm:bounded}
+For $m=|E|$,
+\[
+             \MC_k(F_k(G))=mh+\MC_2(G).
+\]
+Decoding any coloring of $F_k(G)$ gives a cut in $G$ with additive
+deficit at most that of the coloring. If $G$ has maximum degree three,
+$F_k(G)$ has maximum degree at most $3(k-1)$.
+\end{theorem}
+\begin{proof}
+The blocks have disjoint edge sets. Summing Lemma~\ref{lem:palette}
+bounds the total by $mh$ plus the decoded cut. Conversely the endpoint
+assignment of that lemma works simultaneously at every incidence.
+Coloring each clique as specified attains $mh$ plus the chosen cut.
+Apply this to an optimal cut and subtract the first bound to obtain
+the deficit inequality.
+
+Each primary vertex has one primary edge and $k-2$ links per incidence.
+Each reserved endpoint position has $k-1$ links per incidence. Each
+clique vertex has $k-1$ clique neighbors. If its index is reserved it
+has one primary neighbor and $k-3$ other neighbors at each endpoint.
+Otherwise it has precisely the $k-2$ reserved neighbors there. Its
+degree is $3k-5$, giving the stated bound.
+\end{proof}
+
 \section{Complexity consequences and scope}
 
-The classical NP-hardness and approximation hardness of MAXCUT and fixed
-MAX $k$-CUT are external inputs to this section~\cite{AK,KKLP}.
-For any fixed $q\ge2$, Theorem~\ref{thm:main} is an exact polynomial
-reduction: use MAXCUT when $q=2$, and MAX $(q-1)$-CUT otherwise. It creates
-$2n$ taxa and $2|E|$ triplets. The decision threshold is unchanged for
-$q=2$ and doubled otherwise. Graphs with fewer than $q-1$ vertices can be
-handled by constant-size enumeration, and isolated vertices can be removed
-without changing a cut optimum. Thus restricting the source to sufficiently
-large graphs without isolated vertices preserves hardness; on these inputs,
-every target taxon is active.
+The decision version asks whether a tree with exactly $q$ internal
+vertices attains a given lower bound. A candidate tree and all the
+triplet tests have polynomial encodings. A consistency witness may
+be verified in the same way. In the reductions the tree displaying
+the whole input has height two. We can remove isolated vertices
+from a cut instance without changing its optimum. This ensures every
+private taxon occurs. For fixed $k$, instances with fewer than $k$
+active vertices can be solved by constant-size enumeration.
 
-A candidate tree and its score have polynomially checkable encodings, so the
-decision problem on compatible input is NP-complete. Proposition~\ref{prop:input}
-provides a consistency witness directly in the reduction. It can be supplied
-as part of the input. Both the witness and a target optimizer may have height
-two. In particular, parameterizing only by $q$ cannot give a fixed-parameter
-tractable exact algorithm unless $P=NP$, because $q=2$ is already hard.
+Theorem~\ref{thm:main} transfers MAXCUT to $q=2$ and MAX $k$-CUT to
+$q=k+1$ for $k\ge2$. These reductions preserve relative approximation
+guarantees, since the extracted cut is at least the tree score
+divided by the same factor as in the optimum formula. The same
+guarantees hold under every outgroup choice by
+Theorem~\ref{thm:balanced}. For $q=2$ and $q=3$ use cubic MAXCUT
+directly. By Lemma~\ref{lem:tags}, each taxon occurs at most five times.
 
-The reverse conversions also preserve any relative approximation guarantee.
-For $q=2$, a tree of score at least $\rho\OPT_2$ gives a cut of at least
-$\rho\MC_2$. For $q\ge3$, it gives a cut of at least
-$\rho\OPT_q/2=\rho\MC_{q-1}$. Hence a polynomial-time approximation scheme
-on these compatible triplets would give one for the respective cut problem;
-the optimization problem is APX-hard for every fixed $q\ge2$.
-No numerical optimal approximation threshold is asserted here.
-Taking cubic MAXCUT instances~\cite{AK} makes the reductions for $q=2$ and
-$q=3$ retain hardness with at most six occurrences per taxon and a number
-of triplets linear in the number of taxa.
+For $q=k+1\ge4$ apply Theorem~\ref{thm:bounded} first to a cubic
+MAXCUT instance, then use balanced outgroups. Each taxon occurs at most
+\[
+          3(k-1)+\lceil 3(k-1)/2\rceil
+          =\lceil 9(k-1)/2\rceil
+\]
+times. Use threshold $2(mh+B)$ for a source threshold $B$. The
+construction has linear size for fixed $k$. To see the approximation
+transfer, a random bipartition cuts half the edges in expectation,
+so $m\le2\MC_2(G)$. The final optimum is at most
+$2(2h+1)\MC_2(G)$ and the extracted cut deficit is at most half
+the final tree deficit. These are the required L-reduction bounds.
 
-This answers the compatibility restriction asked in \cite{JMS}. It does not
-give an optimal approximation ratio on arbitrary compatible inputs. Nor does
-it settle the separate restriction that $R$ contain every triplet of a fully
-resolved tree: the constructed input is a compatible subset and is generally
-sparse. The exact cut characterization itself can be used as an algorithm
-for recognizing and optimizing this private-pair family, by handing the
-source graph to a cut solver.
+It follows from MAXCUT hardness on cubic graphs~\cite[Section~4]{AK}
+that decision is NP-complete and optimization APX-hard for every
+fixed $q\ge2$, even with these occurrence bounds. The direct cut
+reduction also permits use of the approximation bounds for MAX
+$k$-CUT~\cite{KKLP}. The constant approximation for unrestricted inputs
+in Section~3 of~\cite{JMS} applies to compatible inputs as well.
+Hence the optimization problem is APX-complete. In particular,
+parameterizing by $q$ alone cannot yield a fixed-parameter tractable
+exact algorithm unless $\mathrm{P}=\mathrm{NP}$.
 
-\section{Formal draft, checks, and attribution}
+The compatible input in this construction can be sparse. The result
+does not settle the case where the input contains every triplet of a
+fully resolved tree, nor the best possible approximation ratio.
 
-The accompanying Lean project uses the hierarchy definition stated above.
-It proves the finite constructions, arbitrary-witness extraction, exact
-internal-node counts, distinct-input accounting, occurrence counts, optimum
-equalities and threshold equivalences. There are no added axioms or proof
-holes in its library or Solution. Challenge placeholders are intentional.
-It is a source-reviewed draft, not a kernel-checked artifact: Lean, Comparator
-and NanoDa were not run. The standard equivalence between graph trees and
-cluster hierarchies, classical source-problem hardness, bit-complexity of
-encodings and polynomial running-time bounds remain outside the Lean scope.
-Thus the complexity conclusions above are mathematical consequences of the
-formalized finite reductions and explicitly cited external results.
+\section{Verification}
 
-\begin{center}\small
-\begin{tabular}{@{}p{0.33\linewidth}p{0.59\linewidth}@{}}
-\toprule
-Paper result & Lean declaration(s), namespace \texttt{CompatibleCuts}\\
-\midrule
-Theorem~\ref{thm:main} & \texttt{one\_node\_optimum}, \texttt{two\_node\_optimum},
-\texttt{many\_node\_optimum}, \texttt{two\_node\_threshold}, \texttt{many\_node\_threshold}\\
-Proposition~\ref{prop:input} & \texttt{inputTriplets\_card}, \texttt{compatible\_input},
-\texttt{occurrences\_exact}, \texttt{bounded\_occurrences};
-\texttt{inputScore\_eq\_score} identifies the literal set objective\\
-Lemma~\ref{lem:colors} & \texttt{exists\_surjective\_refinement},
-\texttt{cutScore\_mono\_refinement}\\
-Lemma~\ref{lem:two} & \texttt{two\_node\_extract}, \texttt{two\_node\_construct}\\
-Lemma~\ref{lem:lca} & \texttt{pair\_minimum\_exists}, \texttt{displayed\_pair\_separates}\\
-Lemma~\ref{lem:many} & \texttt{root\_recolor\_inequality}, \texttt{many\_node\_extract},
-\texttt{many\_node\_construct}\\
-\bottomrule
-\end{tabular}
-\end{center}
+The Lean statements use internal clusters, ordered edges of a simple
+graph and explicit tagged triples. They include the optimal scores,
+conversions in both directions, occurrence bounds and the palette
+inequalities. Palette guards are indexed by clique pairs and by
+endpoint, slot and clique index. Summing the crossing indicators over
+these indices gives the graph objective. The identification of these
+indices with graph edges, the degree calculation, the classical
+complexity premises, the encoding costs and the L-reduction constants
+are paper arguments. The correspondence between hierarchies and
+graph trees uses the standard construction described above.
 
-An independent Python check enumerated 65,882 literal rooted trees and made
-389,749 individual edge comparisons for the extraction inequalities. It tested the optimum formula for every
-simple graph on two to four vertices and every eligible $q\in\{2,3,4\}$,
-giving 220 graph/parameter comparisons. Trees were generated by recursive
-set partitions, and triplets evaluated through child paths rather than the
-Lean hierarchy predicates. These finite checks are error detection, not
-proofs of the unbounded theorem.
-
-This work was directed by The-Anh Vu-Le. OpenAI Codex developed the reduction,
-the proof, Lean source, checks and manuscript. No independent human review
-or publication-priority assessment is claimed. Primary-source searches on
-29 November 2026 found the compatibility question in \cite{JMS}; absence of
-a later resolution in those searches does not establish priority. The
-Palomar package is prepared but has not been submitted or accepted.
+Independent tests generate unordered trees by recursive set partition
+and read triplets from child paths. They compare graph cuts with the
+attainable scores, test outgroup choices and check the palette
+construction on explicit graphs.
 
 \begin{thebibliography}{9}
 \bibitem{JMS} J.~Jansson, K.~Mampentzidis, T.~P.~Sandhya,

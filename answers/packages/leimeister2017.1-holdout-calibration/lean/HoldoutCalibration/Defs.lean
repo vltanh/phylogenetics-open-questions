@@ -30,22 +30,22 @@ def acceptedMass {ζ α : Type*} [Fintype ζ] (π : ℝ) (H B keep : ζ → ℝ)
     (P Q : α → ℝ) (x y : α) : ℝ :=
   ∑ z, keep z * candidateMass π H B P Q z x y
 
-def selectedJoint {ζ α : Type*} [Fintype ζ] (π : ℝ) (H B keep : ζ → ℝ)
+noncomputable def selectedJoint {ζ α : Type*} [Fintype ζ] (π : ℝ) (H B keep : ζ → ℝ)
     (P Q : α → ℝ) (x y : α) : ℝ :=
   acceptedMass π H B keep P Q x y /
     (keptMass π H keep + keptMass (1 - π) B keep)
 
-def joint {α : Type*} (h b : ℝ) (P Q : α → ℝ) (x y : α) : ℝ :=
+noncomputable def joint {α : Type*} (h b : ℝ) (P Q : α → ℝ) (x y : α) : ℝ :=
   (h * P x * P y + b * Q x * Q y) / (h + b)
 
-def marginal (h b p q : ℝ) : ℝ := (h * p + b * q) / (h + b)
+noncomputable def marginal (h b p q : ℝ) : ℝ := (h * p + b * q) / (h + b)
 
-def cross (h b p r q s : ℝ) : ℝ :=
+noncomputable def cross (h b p r q s : ℝ) : ℝ :=
   (h * p * r + b * q * s) / (h + b)
 
-def recover (mx ma c qa : ℝ) : ℝ := (c - qa * mx) / (ma - qa)
+noncomputable def recover (mx ma c qa : ℝ) : ℝ := (c - qa * mx) / (ma - qa)
 
-def recoverWeight (ma ca qa : ℝ) : ℝ :=
+noncomputable def recoverWeight (ma ca qa : ℝ) : ℝ :=
   (ma - qa)^2 / (ca - 2 * qa * ma + qa^2)
 
 def productBackground {α β : Type*} (μ : α → ℝ) (ν : β → ℝ) (x : α × β) : ℝ :=
@@ -57,7 +57,7 @@ def tableRow {α β : Type*} [Fintype β] (P : α × β → ℝ) (a : α) : ℝ 
 def tableCol {α β : Type*} [Fintype α] (P : α × β → ℝ) (b : β) : ℝ :=
   ∑ a, P (a, b)
 
-def observedTable {α β : Type*} (h b : ℝ) (P Q : α × β → ℝ) (x : α × β) : ℝ :=
+noncomputable def observedTable {α β : Type*} (h b : ℝ) (P Q : α × β → ℝ) (x : α × β) : ℝ :=
   marginal h b (P x) (Q x)
 
 def inferredProduct {α β : Type*} [Fintype α] [Fintype β]
@@ -66,7 +66,7 @@ def inferredProduct {α β : Type*} [Fintype α] [Fintype β]
 
 abbrev DNA := Fin 4
 
-def dnaPairLaw (p : ℝ) (x : DNA × DNA) : ℝ :=
+noncomputable def dnaPairLaw (p : ℝ) (x : DNA × DNA) : ℝ :=
   if x.1 = x.2 then p / 4 else (1 - p) / 12
 
 def matchPairs : Finset (DNA × DNA) :=
@@ -74,15 +74,15 @@ def matchPairs : Finset (DNA × DNA) :=
 
 def bernoulliWeight (p : ℝ) (x : Bool) : ℝ := if x then p else 1 - p
 
-def leakedMass (x y : Bool) : ℝ :=
+noncomputable def leakedMass (x y : Bool) : ℝ :=
   if x = y then bernoulliWeight (1/2) x * bernoulliWeight (1/2) y else 0
 
-def leakedTotal : ℝ := ∑ x : Bool, ∑ y : Bool, leakedMass x y
+noncomputable def leakedTotal : ℝ := ∑ x : Bool, ∑ y : Bool, leakedMass x y
 
-def leakedFirst : ℝ := (∑ y : Bool, leakedMass true y) / leakedTotal
+noncomputable def leakedFirst : ℝ := (∑ y : Bool, leakedMass true y) / leakedTotal
 
-def leakedSecond : ℝ := (∑ x : Bool, leakedMass x true) / leakedTotal
+noncomputable def leakedSecond : ℝ := (∑ x : Bool, leakedMass x true) / leakedTotal
 
-def leakedBoth : ℝ := leakedMass true true / leakedTotal
+noncomputable def leakedBoth : ℝ := leakedMass true true / leakedTotal
 
 end HoldoutCalibration

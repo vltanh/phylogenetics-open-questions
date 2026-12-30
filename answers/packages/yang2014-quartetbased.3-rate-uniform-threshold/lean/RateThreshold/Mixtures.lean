@@ -1,4 +1,8 @@
-import RateThreshold.Rates
+module
+
+public import RateThreshold.Rates
+
+@[expose] public section
 
 set_option autoImplicit false
 

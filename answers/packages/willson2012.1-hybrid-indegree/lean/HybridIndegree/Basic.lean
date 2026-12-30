@@ -25,7 +25,7 @@ namespace Network
 
 lemma parent_ne_root {p v : Vertex n} (hp : p ∈ N.parents v) : v ≠ 0 := by
   intro hv
-  simpa [hv, N.rootParents] using hp
+  simp [hv, N.rootParents] at hp
 
 lemma ancestor_le {a b : Vertex n} (h : N.Ancestor a b) : a ≤ b := by
   induction h with

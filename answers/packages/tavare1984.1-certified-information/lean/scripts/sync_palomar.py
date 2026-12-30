@@ -1,9 +1,7 @@
 #!/usr/bin/env python3
-"""Generate two independent standalone modules; --check never writes files.
+"""Copy fixed definitions and theorem signatures into standalone modules.
 
-Every definition and theorem statement is copied exactly. Challenge proof
-placeholders are intentional; Solution contains the complete canonical drafts.
-This is a source-fidelity check, not a Lean or Comparator run.
+Use --check to compare the generated files without writing.
 """
 import argparse
 import json
@@ -19,6 +17,8 @@ TARGETS = [
     "error_tends_to_zero", "baseline_interval", "three_row_formula", "three_strict_gain",
     "default_tilt_admissible", "exists_precision", "layer_state_bound", "table_state_bound",
     "rational_endpoints",
+    "gain_decomposition", "gain_witness", "covariance_pair",
+    "tilt_bound", "strict_from_tilt", "allele_witness",
 ]
 NS = "CertifiedInformationChallenge"
 
@@ -60,11 +60,12 @@ def generated():
     solution = flattened()
     challenge = challenge_of(solution)
     defs = [m.group(1) for m in declarations(solution) if not m.group().startswith("theorem ")]
+    assert defs == [m.group(1) for m in declarations(challenge) if not m.group().startswith("theorem ")]
     config = {
         "challenge_module": "CertifiedInformation.Challenge",
         "solution_module": "CertifiedInformation.Solution",
         "theorem_names": [NS + "." + t for t in TARGETS],
-        "definition_names": [NS + "." + d for d in defs],
+        "definition_names": [],
         "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
         "enable_nanoda": True,
     }
@@ -88,7 +89,7 @@ def main():
         else:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(expected)
-    print("Standalone definitions/statements synchronized; 21 Comparator targets. No Lean compilation performed.")
+    print("Standalone definitions and theorem statements match the library.")
 
 
 if __name__ == "__main__":

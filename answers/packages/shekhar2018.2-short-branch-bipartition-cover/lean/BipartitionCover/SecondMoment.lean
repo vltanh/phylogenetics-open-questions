@@ -6,7 +6,7 @@ open scoped BigOperators
 
 /-- Cauchy--Schwarz for the exact nonzero-event indicator, by a nonnegative square. -/
 theorem positive_functional_second_moment {X : Type*} (F : PositiveFunctional X)
-    (Y : X → ℝ) (hY : ∀ x, 0 ≤ Y x)
+    (Y : X → ℝ) (_hY : ∀ x, 0 ≤ Y x)
     (hsecond : 0 < F.apply (fun x => Y x ^ 2)) :
     (F.apply Y)^2 ≤
       F.apply (fun x => if Y x = 0 then 0 else 1) * F.apply (fun x => Y x ^ 2) := by
@@ -22,14 +22,15 @@ theorem positive_functional_second_moment {X : Type*} (F : PositiveFunctional X)
       (fun x => c^2 * (Y x)^2 + (-2*c) * Y x +
         (if Y x = 0 then 0 else 1)) := by
     funext x
-    by_cases hx : Y x = 0 <;> simp [hx] <;> ring
+    by_cases hx : Y x = 0 <;> simp [hx]
+    ring
   rw [heq, F.add, F.add, F.smul, F.smul] at hsq
   change 0 ≤ c^2*m₂ + (-2*c)*m₁+p at hsq
   have hz : m₂ ≠ 0 := ne_of_gt hsecond
   have hid : m₂ * (c^2*m₂ + (-2*c)*m₁+p) = m₂*p-m₁^2 := by
     dsimp [c]
     field_simp [hz]
-    <;> ring
+    ring
   have hm := mul_nonneg hsecond.le hsq
   rw [hid] at hm
   change m₁^2 ≤ p*m₂

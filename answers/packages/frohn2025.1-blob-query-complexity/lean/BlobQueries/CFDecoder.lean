@@ -14,7 +14,7 @@ namespace BlobQueries
 theorem exactCF_first (p : ConcordanceFactors)
     (heq : p 1 = p 2) (hne : p 0 ≠ p 1) : exactCF p = .first := by
   have hne' : p 0 ≠ p 2 := by simpa [← heq] using hne
-  simp [exactCF, decodeEqualities, heq, hne, hne']
+  simp [exactCF, decodeEqualities, heq, hne']
 
 /-- A deterministic error certificate recovers every equality in the CF triple.
 The strict coordinate error permits equality in the two margin conditions. -/
@@ -50,7 +50,7 @@ theorem thresholdCF_stable (p observed : ConcordanceFactors)
     cf_gap_stability p observed margin error threshold hsep herr hlow hhigh 0 2,
     cf_gap_stability p observed margin error threshold hsep herr hlow hhigh 1 2]
 
-/-- An error below one quarter of the nonzero CF gap is sufficient. -/
+/-- `lem:margin` Coordinate errors below one quarter of the gap preserve the strict-cut pattern. -/
 theorem thresholdCF_quarter_margin (p observed : ConcordanceFactors)
     (margin : ℝ) (hsep : CFSeparated margin p)
     (herr : ∀ i, |observed i - p i| < margin / 4) :
@@ -58,8 +58,7 @@ theorem thresholdCF_quarter_margin (p observed : ConcordanceFactors)
   apply thresholdCF_stable p observed margin (margin / 4) (margin / 2) hsep herr
   all_goals linarith
 
-/-- Only CF errors on the fixed exact execution's requests need be controlled.
-Adaptive requests and reuse of the same gene-tree data cause no extra condition. -/
+/-- `lem:margin` Reference-trace accuracy preserves the complete concordance-factor execution. -/
 theorem cf_program_replay {κ α : Type} (program : OracleProgram κ α)
     (trueCF observedCF : κ → ConcordanceFactors) (margin : ℝ)
     (hsep : ∀ q ∈ (evalOracle (fun q => exactCF (trueCF q)) program).queries,

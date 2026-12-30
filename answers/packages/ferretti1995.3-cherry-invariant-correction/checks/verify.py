@@ -74,7 +74,29 @@ def complete(c, F, y):
     return G
 
 
+def check_coordinate_order(c):
+    q,s4,B,E,A,D,x,y,z,p,r,f1,f3,f9,f6,f16 = variables = s.symbols(
+        'q s B E A D x y z p r f1 f3 f9 f6 f16')
+    f2, f5, f7, f10 = A+f3, D+f9, f6-x, f6-z
+    f11 = f10-y
+    def solve(first, third, projected):
+        return (first-(c-1)*third-projected)/c
+    f = [None, f1, f2, f3, solve(f1,f3,B),
+         f5, f6, f7, solve(f5,f7,p), f9, f10, f11, solve(f9,f11,q),
+         solve(f1,f9,E), solve(f2,f10,r), solve(f3,f11,s4), f16]
+    forms = [s.Poly(s.cancel(expr), *variables, domain=s.QQ) for expr in source_q(c, f)]
+    leading = [h.monoms(order="lex")[0] for h in forms]
+    for h, m in zip(forms, (-B*x, A*q, -E*z, D*s4)):
+        assert h.LT(order="lex")[0].as_expr() * h.LC(order="lex") == m
+        assert h.degree(f16) == 0
+    for i,j in product(range(4),repeat=2):
+        if i < j:
+            assert all(min(a,b) == 0 for a,b in zip(leading[i],leading[j]))
+    assert s.cancel(s.Matrix(f[1:]).jacobian(variables).det()) != 0
+
+
 def main():
+    check_coordinate_order(s.symbols('c'))
     c=s.symbols('c'); ff=s.symbols('f1:17'); F=mat(ff); f=[None,*ff]
     q,R,C=vals(c,F)
     assert all(s.expand(a-b)==0 for a,b in zip(q,source_q(c,f)))
@@ -156,7 +178,7 @@ def main():
         'rational_completion_roundtrips':done,
         'positive_normalized_perturbations':positive_cases,
         'c2_t_1_over_1000_Q5':str(vals(Fr(2),altered)[0][4]),
-        'scope':'exact cross-checks, not a substitute for the proofs'
+        'leading_monomials':'pairwise coprime'
     }
     print(json.dumps(report,indent=2))
 

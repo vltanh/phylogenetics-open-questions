@@ -1,11 +1,13 @@
-import CommonOutgroup.Defs
+module
 
+public import CommonOutgroup.Defs
+
+@[expose] public section
 namespace CommonOutgroup
 
 open Finset
 
-variable {V : Type*} [Fintype V] [DecidableEq V]
-
+variable {V : Type*}
 theorem displays_symm {H : Hierarchy V} {x y z : Taxon V}
     (h : Displays H x y z) : Displays H y x z := by
   rcases h with ⟨C, hC, hx, hy, hz⟩
@@ -15,6 +17,8 @@ theorem displays_ne_right {H : Hierarchy V} {x y z : Taxon V}
     (h : Displays H x y z) : x ≠ z ∧ y ≠ z := by
   rcases h with ⟨C, hC, hx, hy, hz⟩
   constructor <;> intro heq <;> subst z <;> contradiction
+
+variable [Fintype V] [DecidableEq V]
 
 theorem distinctPairs_card :
     Fintype.card (DistinctPairs V) = Fintype.card V * (Fintype.card V - 1) := by
@@ -88,19 +92,16 @@ noncomputable def canonicalEquiv : DistinctPairs V ≃ Displayed (canonical (V :
   · rcases t with ⟨⟨x, y, z⟩, hxy, ht⟩
     cases x with
     | none =>
-        exact False.elim (by simpa only [canonical_display, reduceCtorEq,
-          exists_false, false_and] using ht)
+        simp [canonical_display] at ht
     | some x =>
       cases y with
       | none =>
-          exact False.elim (by simpa only [canonical_display, reduceCtorEq,
-            exists_false, false_and, and_false] using ht)
+          simp [canonical_display] at ht
       | some y =>
         cases z with
         | none => exact ⟨(x, y), fun h => hxy (congrArg some h)⟩
         | some z =>
-            exact False.elim (by simpa only [canonical_display, reduceCtorEq,
-              and_false] using ht)
+            simp [canonical_display] at ht
   · intro p
     apply Subtype.ext
     rfl

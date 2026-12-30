@@ -67,7 +67,7 @@ theorem histogram_extensions (f : ℕ → List ℕ) (es : List (ℕ × ℕ)) (d 
 
 theorem histogram_base (v d : ℕ) : histogram (baseWeights v) d = baseCount v d := by
   by_cases hv : v = 0 <;> by_cases hd : d = 0 <;>
-    simp [baseWeights, baseCount, histogram, hv, hd] <;> omega
+    simp [baseWeights, baseCount, histogram, hv, hd]; omega
 
 theorem histogram_recurrence (ins : Incoming) (fuel v d : ℕ) :
     histogram (pathWeights ins (fuel + 1) v) d = baseCount v d +
@@ -143,7 +143,7 @@ theorem pathWeights_stable (ins : Incoming) (h : Ordered ins) (fuel v : ℕ)
     have he' := h v e he
     rw [ih e.1 (by omega)]
 
-/-- Topological vertex index is sufficient fuel; larger unrollings add no walks. -/
+/-- Topological vertex index is sufficient fuel. Larger unrollings add no walks. -/
 theorem pathWeights_complete (ins : Incoming) (h : Ordered ins) (fuel v : ℕ)
     (hv : v ≤ fuel) : pathWeights ins fuel v = pathWeights ins v v := by
   induction fuel generalizing v with

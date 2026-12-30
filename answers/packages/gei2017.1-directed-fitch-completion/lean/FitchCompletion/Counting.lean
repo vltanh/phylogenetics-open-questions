@@ -1,4 +1,8 @@
-import FitchCompletion.Construction
+module
+
+public import FitchCompletion.Construction
+
+@[expose] public section
 
 namespace FitchCompletion
 

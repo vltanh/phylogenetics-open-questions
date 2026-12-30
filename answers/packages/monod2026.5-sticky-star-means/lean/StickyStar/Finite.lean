@@ -1,4 +1,8 @@
-import StickyStar.Defs
+module
+
+public import StickyStar.Defs
+
+@[expose] public section
 
 namespace StickyStar
 variable {I X : Type*} [Fintype I] [Nonempty I] [Fintype X] [DecidableEq X] [Nontrivial X]
@@ -75,6 +79,7 @@ theorem support_abs_bound (v : Array X) {r a b : X} (h : Active r a b) :
   rw [heq]
   exact abs_difference_le_oscillation v h.2.2 (Ne.symm hx)
 
+omit [Fintype X] [DecidableEq X] [Nontrivial X] in
 theorem active_rotate {r a b : X} : Active r a b ↔ Active a b r := by
   constructor
   · rintro ⟨hra,hrb,hab⟩
@@ -82,6 +87,7 @@ theorem active_rotate {r a b : X} : Active r a b ↔ Active a b r := by
   · rintro ⟨hab,har,hbr⟩
     exact ⟨Ne.symm har,Ne.symm hbr,hab⟩
 
+omit [DecidableEq X] [Nontrivial X] in
 theorem tripleSum_congr (f g : X → X → X → ℝ)
     (h : ∀ r a b, Active r a b → f r a b = g r a b) : tripleSum f = tripleSum g := by
   classical
@@ -93,19 +99,22 @@ theorem tripleSum_congr (f g : X → X → X → ℝ)
   apply Finset.sum_congr rfl
   intro b _
   by_cases ha : Active r a b
-  · simp only [if_pos ha, h r a b ha]
-  · simp only [if_neg ha]
+  · simp only [ite_eq_left ha, h r a b ha]
+  · simp only [ite_eq_right ha]
 
+omit [DecidableEq X] [Nontrivial X] in
 theorem tripleSum_add (f g : X → X → X → ℝ) :
     tripleSum (fun r a b => f r a b + g r a b) = tripleSum f + tripleSum g := by
   classical
   simp only [tripleSum, ite_add_zero, Finset.sum_add_distrib]
 
+omit [DecidableEq X] [Nontrivial X] in
 theorem tripleSum_smul (c : ℝ) (f : X → X → X → ℝ) :
     tripleSum (fun r a b => c * f r a b) = c * tripleSum f := by
   classical
   simp only [tripleSum, mul_ite, mul_zero, Finset.mul_sum]
 
+omit [DecidableEq X] [Nontrivial X] in
 theorem tripleSum_sub (f g : X → X → X → ℝ) :
     tripleSum (fun r a b => f r a b - g r a b) = tripleSum f - tripleSum g := by
   calc
@@ -119,6 +128,7 @@ theorem tripleSum_sub (f g : X → X → X → ℝ) :
     _ = tripleSum f + (-1) * tripleSum g := by rw [tripleSum_smul]
     _ = tripleSum f - tripleSum g := by ring
 
+omit [DecidableEq X] [Nontrivial X] in
 theorem tripleSum_mono (f g : X → X → X → ℝ)
     (h : ∀ r a b, Active r a b → f r a b ≤ g r a b) : tripleSum f ≤ tripleSum g := by
   classical
@@ -129,14 +139,16 @@ theorem tripleSum_mono (f g : X → X → X → ℝ)
   apply Finset.sum_le_sum
   intro b _
   by_cases ha : Active r a b
-  · simpa only [if_pos ha] using h r a b ha
-  · simp only [if_neg ha, le_refl]
+  · simpa only [ite_eq_left ha] using h r a b ha
+  · simp only [ite_eq_right ha, le_refl]
 
+omit [DecidableEq X] [Nontrivial X] in
 theorem tripleSum_nonneg (f : X → X → X → ℝ)
     (h : ∀ r a b, Active r a b → 0 ≤ f r a b) : 0 ≤ tripleSum f := by
   have hh := tripleSum_mono (fun _ _ _ => 0) f h
   simpa [tripleSum] using hh
 
+omit [DecidableEq X] [Nontrivial X] in
 theorem term_le_tripleSum (f : X → X → X → ℝ)
     (h : ∀ r a b, Active r a b → 0 ≤ f r a b)
     {r a b : X} (ha : Active r a b) : f r a b ≤ tripleSum f := by
@@ -156,8 +168,9 @@ theorem term_le_tripleSum (f : X → X → X → ℝ)
   have h₃ : (∑ x, ∑ c, g r x c) ≤ ∑ y, ∑ x, ∑ c, g y x c :=
     Finset.single_le_sum (fun y _ => Finset.sum_nonneg (fun x _ =>
       Finset.sum_nonneg (fun c _ => hg y x c))) (Finset.mem_univ r)
-  simpa only [g, if_pos ha, tripleSum] using h₁.trans (h₂.trans h₃)
+  simpa only [g, ite_eq_left ha, tripleSum] using h₁.trans (h₂.trans h₃)
 
+omit [DecidableEq X] [Nontrivial X] in
 theorem tripleSum_rotate (f : X → X → X → ℝ) :
     tripleSum f = tripleSum (fun r a b => f b r a) := by
   classical

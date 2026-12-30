@@ -1,4 +1,8 @@
-import LogDetAnomalies.Network
+module
+
+public import LogDetAnomalies.Network
+
+@[expose] public section
 
 noncomputable section
 
@@ -12,8 +16,10 @@ theorem uniform_contrast_bound {e0 e1 k gap eps alpha budget q : ℝ}
     (hbudget : budget ≤ (1 - alpha) * gap * eps * (1 - eps) / 4) :
     contrast e0 e1 ((1 - alpha) * k) q ≤
       -((1 - alpha) * gap * eps * (1 - eps)) / 4 := by
-  have hqnonneg : 0 ≤ q := heps0.le.trans hq0
-  have hqle : q ≤ 1 := by linarith
+  have width : eps ∈ Set.Ioo (0:ℝ) (1/2) := ⟨heps0,heps1⟩
+  have corr : alpha ∈ Set.Ico (0:ℝ) 1 := ⟨ha0,ha1⟩
+  have hqnonneg : 0 ≤ q := width.1.le.trans hq0
+  have hqle : q ≤ 1 := hq1.trans (sub_le_self _ width.1.le)
   have hprod0 : 0 ≤ q * (1 - q) := mul_nonneg hqnonneg (sub_nonneg.mpr hqle)
   have hepsprod : eps * (1 - eps) ≤ q * (1 - q) := by
     have ht := mul_nonneg (sub_nonneg.mpr hq0) (sub_nonneg.mpr hq1)
@@ -23,7 +29,7 @@ theorem uniform_contrast_bound {e0 e1 k gap eps alpha budget q : ℝ}
     nlinarith
   have hw0 := mul_le_mul_of_nonneg_left he0 (sub_nonneg.mpr hqle)
   have hw1 := mul_le_mul_of_nonneg_left he1 hqnonneg
-  have hm1 := mul_le_mul_of_nonneg_left hkhalf (sub_nonneg.mpr ha1.le)
+  have hm1 := mul_le_mul_of_nonneg_left hkhalf (sub_nonneg.mpr corr.2.le)
   have hm2 := mul_le_mul_of_nonneg_right hm1 hprod0
   have hm3 := mul_le_mul_of_nonneg_left hepsprod
     (mul_nonneg (sub_nonneg.mpr ha1.le) (div_nonneg hg.le (by norm_num : (0:ℝ) ≤ 2)))

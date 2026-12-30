@@ -53,7 +53,7 @@ theorem recognition_oneChange (p q : ℕ) :
   apply decide_eq_decide.mpr
   simp only [recognitionPlus, hnot, or_false]
 
-/-- The complete connected chain-graph witness family. -/
+/-- The connected chain-graph witness family. -/
 theorem cover_family {p q : ℕ} (hp : 2 ≤ p) (hq : 2 ≤ q) :
     Connected (coverBase p q) ∧ Chain (coverBase p q) ∧
       Biconvex (coverBase p q) ∧ CoverNumber (coverBase p q) 2 ∧
@@ -66,7 +66,7 @@ theorem cover_family {p q : ℕ} (hp : 2 ≤ p) (hq : 2 ≤ q) :
   exact ⟨coverPlus_connected a b, coverPlus_chain a b, coverPlus_biconvex a b,
     coverPlus_number hp hq a b⟩
 
-/-- The complete connected biconvex-recognition witness family. -/
+/-- The connected biconvex-recognition witness family. -/
 theorem recognition_family (p q : ℕ) :
     Connected (recognitionBase p q) ∧ Biconvex (recognitionBase p q) ∧
       (∀ a : Fin p, ∀ b : Fin q,

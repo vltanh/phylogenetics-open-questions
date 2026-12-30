@@ -1,7 +1,8 @@
-import RootBlobImage.ContinuousDefs
+module
 
-/-! A stronger obstruction within the continuous-time K2P cone.
-No limiting argument and no zero transition probability is used here. -/
+public import RootBlobImage.ContinuousDefs
+
+@[expose] public section
 namespace RootBlobImage
 
 theorem squareGap_mul (a b : Channel) :

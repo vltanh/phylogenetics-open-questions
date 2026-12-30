@@ -3,13 +3,13 @@
 
 Input JSON gives ten complement-pooled informative pair weights in the order
 12,13,14,15,23,24,25,34,35,45. Rational strings are accepted and weights are
-normalized internally. This is an inverse for exact model observations, not
-a statistical estimator for noisy frequencies. Fidelity squares are exact;
-displayed square roots are numerical conveniences.
+normalized internally. The inverse assumes exact model observations.
+Fidelity squares are exact. The displayed square roots are numerical conveniences.
 
 For a singular observation, the output gives the complete open parameter
-interval, with exact rational endpoints, and a feasible point. Ten affine
-inequalities determine the interval. --parameter evaluates a proposed point.
+interval, with exact rational endpoints, and a feasible point. Affine inequalities determine the interval.
+Use --parameter to evaluate a proposed point and --clock to restrict the inverse
+to positive binary clocks with a root inside an edge.
 """
 from __future__ import annotations
 import argparse
@@ -111,7 +111,7 @@ def _point(q,reflected):
 
 def infer(data,parameter=None):
     """Return an exact singleton, an empty fiber, or the full open interval."""
-    if set(data) != set(PAIRS):
+    if not isinstance(data,dict) or set(data) != set(PAIRS):
         raise ValueError("input must have exactly the ten keys: "+",".join(PAIRS))
     p = [Q(str(data[k])) for k in PAIRS]
     if min(p) <= 0:
@@ -176,14 +176,67 @@ def infer(data,parameter=None):
         result["evaluated_point"] = _point(q,reflected)
     return result
 
+def clock_inverse(result):
+    """Restrict the exact inverse to roots in open edges with equal tip heights."""
+    case = result.get("cherry_case")
+    if result["kind"] in ("empty_fiber", "outside_supported_strata"):
+        return {"kind": "empty", "points": []}
+    if case != "both_equal":
+        points = []
+        if result["kind"] == "unique":
+            f = {k: Q(v) for k,v in result["fidelity_squares"].items()}
+            # A pendant outgroup has strictly smaller path fidelity than its sister.
+            for out, sister, far, near, far_edge in (
+                    ("a","b","d","u","v"), ("b","a","d","u","v"),
+                    ("d","e","a","v","u"), ("e","d","a","v","u")):
+                if (f[out] < f[sister] and f[sister] == f["c"] * f[near]
+                        and f["c"] == f[far] * f[far_edge]):
+                    points.append({"root_edge": out, "parameter": result["parameter"],
+                                   "fidelity_squares": result["fidelity_squares"]})
+        return {"kind": "finite" if points else "empty", "points": points}
+    r = {key: Q(val) for key,val in result["invariants"].items()}
+    R,S,T,H = (r[key] for key in ("rho","sigma","tau","eta"))
+    if R <= 1 or S <= 1:
+        return {"kind": "empty", "points": []}
+    if R == S and not H:
+        # The two gaps coincide, so only the middle outgroup is possible.
+        bound = max(S, (T-S)/(S-1))
+        z = bound + 1
+        _, q = _chart(r,z)
+        assert _domain(q) and q["A"] == q["Cd"] < q["Bd"]
+        return {"kind": "open_ray", "root_edge": "c", "lower": str(bound),
+                "witness": str(z), "witness_point": _point(q,False)}
+    candidates = [("u",(T-S-H)/(R-1)),
+                  ("v",(S*(T-R+H)/(S-1)-H)/R)]
+    if S != R:
+        candidates.append(("c",S+(S+1)*H/(S-R)))
+    points = []
+    for edge,z in candidates:
+        if z <= 1 or H+R*z <= S:
+            continue
+        _,q = _chart(r,z)
+        if not _domain(q):
+            continue
+        A,B,C = (q[k] for k in ("A","Bd","Cd"))
+        if {"u": A == B < C, "v": C == B < A, "c": A == C < B}[edge]:
+            points.append({"root_edge":edge,"parameter":str(z),**_point(q,False)})
+    return {"kind":"finite" if points else "empty","points":points}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input",type=Path,help="JSON with ten rational pair weights")
     parser.add_argument("--parameter",help="rational z at which to evaluate a nonunique fiber")
+    parser.add_argument("--clock",action="store_true",
+                        help="list the compatible binary clock models on this tree")
     args = parser.parse_args()
+    if args.clock and args.parameter is not None:
+        parser.error("evaluate individual parameters without the clock restriction")
     try:
-        result = infer(json.loads(args.input.read_text()),args.parameter)
-    except (ValueError,ZeroDivisionError,KeyError) as exc:
+        result = infer(json.loads(args.input.read_text(),parse_float=str),args.parameter)
+        if args.clock:
+            result = clock_inverse(result)
+    except (ValueError,ZeroDivisionError,KeyError,TypeError,OSError) as exc:
         parser.error(str(exc))
     print(json.dumps(result,indent=2))
 

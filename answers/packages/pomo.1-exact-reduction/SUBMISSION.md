@@ -39,12 +39,9 @@ one separator on the same split. It does not exclude faster propagation
 at the same dimension, approximate reductions or arbitrary alternative
 topologies.
 
-## Pending formal acceptance gates
+## Local verification
 
-Compilation was not required for the requested proof draft. No Lean
-elaboration, kernel check, runtime axiom audit, Comparator execution or
-NanoDa execution has been performed. The package is ready for those
-checks; passing them must not be inferred from source review.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 
 From the project path:
 

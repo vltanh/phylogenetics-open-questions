@@ -1,7 +1,13 @@
-import Mathlib
+module
 
-/-! Literal binary partial-character matrices and vertex-deletion paths.
-This source is a reviewed draft; it has not been compiled. -/
+public import Mathlib.Data.Fintype.EquivFin
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Data.Fintype.Sum
+public import Mathlib.Data.Fintype.Prod
+public import Mathlib.Data.Fintype.Powerset
+public import Mathlib.Tactic.DeriveFintype
+
+@[expose] public section
 
 namespace MissingSeparators
 
@@ -25,8 +31,7 @@ def parent {n : ℕ} : Column n → Column n
   | .source => .target
   | _ => .source
 
-/-- Every row observes two different characters. The witness rows make both
-states occur in every character, without creating new zero-state paths. -/
+/-- Every row observes two characters. Each witness supplies a pendant one-state. -/
 def matrix {n : ℕ} : Row n → Column n → Option Bool
   | .start i, c => if c = .source ∨ c = .left i then some false else none
   | .middle i, c => if c = .left i ∨ c = .right i then some false else none
@@ -38,7 +43,7 @@ noncomputable def observedColumns {n : ℕ} (r : Row n) : Finset (Column n) := b
   classical
   exact Finset.univ.filter (fun c => matrix r c ≠ none)
 
-/-- The actual partition-intersection graph: co-observation in one row. -/
+/-- Distinct columns are adjacent on their observed state pairs. -/
 def piAdj {n : ℕ} (u v : Vertex n) : Prop :=
   u.1 ≠ v.1 ∧ ∃ r : Row n,
     matrix r u.1 = some u.2 ∧ matrix r v.1 = some v.2

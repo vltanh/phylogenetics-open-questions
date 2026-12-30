@@ -7,7 +7,7 @@ public import HaplotypeCuts.Haplotypes
 
 namespace HaplotypeCuts
 
-/-- The general LB_sha bound: no compatibility-clique assumption. -/
+/-- `thm:main` The general lower bound holds for distinct nontrivial rows. -/
 theorem general_lbsha {E V J : Type*} [Fintype E] [Fintype V]
     [DecidableEq V] [Nonempty V]
     {g : E → Genotype J} {h : V → Haplotype J} {a b : E → V} {ℓ : ℕ}
@@ -18,8 +18,7 @@ theorem general_lbsha {E V J : Type*} [Fintype E] [Fintype V]
   obtain ⟨cert⟩ := cutCertificate_exists a b ℓ (coordinate_small_separation res hh bound)
   exact haplotype_certificate_lower_bound res nt hg cert
 
-/-- Compare any used resolution with any other distinct-haplotype resolution.
-In particular the latter may be optimal; no optimization oracle is assumed. -/
+/-- `cor:approx` Every used resolution satisfies the strict size comparison. -/
 theorem used_resolution_approximation {E V W J : Type*}
     [Fintype E] [Fintype V] [Fintype W] [DecidableEq W] [Nonempty W]
     {g : E → Genotype J} {h₁ : V → Haplotype J} {h₂ : W → Haplotype J}

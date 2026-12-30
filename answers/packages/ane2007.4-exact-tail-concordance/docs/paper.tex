@@ -1,0 +1,112 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\TV}{\operatorname{TV}}
+\title{Exact joint concordance updates with a bounded likelihood tail}
+\author{Formal Phylogenetics}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+An\'e et al. asked whether Bayesian concordance analysis can sample directly from locus data using its Dirichlet process topology prior. We give an exact Gibbs update that scores a chosen candidate set and currently occupied topologies, then integrates the remaining topologies by bounded rejection. Candidate sets affect work without restricting the posterior. We give an exact expression for expected tail evaluations, an implicit uniform sampler of unscreened binary trees, and a geometric convergence bound under a likelihood-ratio criterion. A synthetic example shows that tiny excluded single-gene posterior mass can coexist with almost complete loss of joint mass under a hard cutoff. The sampler permits shared continuous parameters when loci factor conditionally on them.
+\end{abstract}
+
+\section{Joint target}
+An\'e et al. use finite single-gene MCMC summaries in their second-stage concordance sampler \cite[pp.~414--416]{ane}. Their discussion \cite[p.~422]{ane} asks for a one-step sampler to avoid support errors and to allow intermediate linkage among the locus models. BUCKy \cite{bucky} retains the two stages. BEST~2.0 \cite{best} merges two stages in a species-tree coalescent model. Our target uses the Dirichlet process on topologies from An\'e et al.
+
+Let $G\ge2$ be the number of genes, $\mathcal T$ a finite topology set, $b$ a positive probability mass function on $\mathcal T$, and $\alpha>0$ the concentration. Let $z=(z_1,\ldots,z_G)$ denote the gene-to-tree map. Given shared parameters $\eta$, assume that locus data and locus-specific nuisance parameters factor across loci conditional on $z$ and $\eta$. Write $L_i(t;\eta)$ for the marginal likelihood of locus $i$ at topology $t$ after any locus-specific integration. These quantities can be calculated when needed from the underlying likelihood and prior. Fix a prior $p(\eta)$ independent of the topology prior. The joint target is
+\[
+ \pi(z,\eta\mid X)\ \propto\ p(\eta)\prod_{t\in\mathcal T}(\alpha b(t))_{n_t(z)}
+                     \prod_{i=1}^G L_i(z_i;\eta),
+\]
+where $(a)_k=\prod_{j=0}^{k-1}(a+j)$ and $n_t(z)$ is the number of genes assigned topology $t$. The factor $(\alpha)_G$ is constant since $\alpha$ is fixed. Conditional on $z_{-i}$ and $\eta$, let $n_t$ count the other loci and abbreviate $L_i(t;\eta)$ to $L(t)$. The unnormalized topology weight is
+\begin{equation}\label{eq:cond}
+ w(t)=(n_t+\alpha b(t))L(t),\qquad W=\sum_{t\in\mathcal T}w(t)>0.
+\end{equation}
+This is the finite-base P\'olya urn predictive distribution \cite{blackwell,ane} multiplied by the locus likelihood. With independent locus nuisance parameters and fixed hyperparameters, exact two-stage integration would recover the same topology target by the prior correction in An\'e et al.'s Eq.~(1). Finite sample truncation and dependence through $\eta$ are the differences addressed here.
+
+\section{Candidate scores and exact tail sampling}
+\begin{theorem}[Full conditional without a hard cutoff]\label{thm:tail}
+At an update, choose $B\subseteq\mathcal T$ containing every currently occupied topology of the other loci. It may also contain candidates from any source. Calculate $w(t)$ for $t\in B$ and let $W_B=\sum_{t\in B}w(t)$. Let $U$ be a proved upper bound on $L(t)$ for every $t\notin B$, and put $E=\alpha U b(B^c)$. Repeat these steps until returning a topology.
+\begin{enumerate}
+\item Choose the scored branch with weight $W_B$ or the tail branch with weight $E$.
+\item On the scored branch, draw from the normalized weights on $B$ and return the draw.
+\item On the tail branch, draw $t$ from $b(\cdot\mid B^c)$ and return it with probability $L(t)/U$. Otherwise repeat.
+\end{enumerate}
+Branches with weight zero are never selected. The returned law is $w/W$, and the expected number of tail likelihood evaluations is $E/W$.
+\end{theorem}
+\begin{proof}
+A trial returns any scored topology $t$ with probability $w(t)/(W_B+E)$. For an unscored topology it returns
+\[
+ \frac{E}{W_B+E}\frac{b(t)}{b(B^c)}\frac{L(t)}{U}
+ =\frac{\alpha b(t)L(t)}{W_B+E}=\frac{w(t)}{W_B+E},
+\]
+using $n_t=0$. This gives total success probability $W/(W_B+E)$ and the returned law by summing repeated failures. If $A$ is the expected count of tail evaluations, first-trial conditioning gives $A=E/(W_B+E)+(1-W/(W_B+E))A$. This yields the stated bound, also when $E=0$.
+\end{proof}
+
+The setup takes at most $|B|$ fresh likelihood evaluations and the expected subsequent cost is exactly $E/W$. Evaluating probabilities of observed data gives the universal envelope $U=1$. Tighter certified bounds are valuable when likelihoods are small. The update can use single-locus screening or reuse scores calculated for a fixed $\eta$. If the current state is used to select $B$, the accepted conditional law still evaluates \eqref{eq:cond} for that state of the other loci. This is an ordinary rejection envelope, specialized to the decomposition of the finite-base urn into occupied atoms and prior mass. Unlike an MH proposal based solely on hard candidate sets, every positive-weight unscored topology can be reached.
+
+\paragraph{Uniform topology base.}
+For labelled unrooted binary trees, start with the unique three-tip tree. Insert each next taxon on one of the $2k-3$ edges at $k$ tips, listing those edges in a deterministic split order. Removing the tips in reverse order recovers the unique insertion history. A mixed-radix rank is therefore a bijection from $\mathcal T$ to $0,\ldots,N-1$, where $N=\prod_{k=3}^{n-1}(2k-3)$. Write the excluded ranks of $B$ as $b_0<\cdots<b_{m-1}$. If $r$ is uniform in $\{0,\ldots,N-m-1\}$, its rank in the full space after skipping all of $B$ is
+\[
+ r+\#\{j:b_j-j\le r\}.
+\]
+Indeed, $b_j-j$ counts allowed ranks strictly below $b_j$, so $b_j$ is below the $r$-th allowed rank exactly when $b_j-j\le r$, with ranks starting at zero. Binary search therefore samples the complement in logarithmic time after sorting and ranking the excluded set. This arithmetic count omits integer bit complexity and the encoding or decoding of trees.
+
+One can alternate the topology updates with any kernel preserving the conditional law of $\eta$ given $z$. For example, a Metropolis update of a continuous shared branch-length scale uses $p(\eta)\prod_i L_i(z_i;\eta)$ as its unnormalized density. The topology prior has no $\eta$ factor. This gives a one-stage joint chain under conditional locus factorization and induces dependence of locus nuisance parameters through $\eta$. An updated shared parameter requires recalculating or certifying scores under that parameter. These statements concern invariance. The next theorem is a mixing guarantee only for the fixed-parameter block.
+
+\section{Mixing at fixed shared parameters}
+Let $m_i=\min_t L_i(t)$, $M_i=\max_t L_i(t)$, and $Z_i=\sum_t b(t)L_i(t)>0$. Define
+\[
+ c=\max_i\frac{M_i}{\alpha Z_i+(G-2)m_i+M_i}.
+\]
+\begin{theorem}[Contraction condition]\label{thm:mix}
+If $(G-1)c<1$, random-scan Gibbs for the topology block, which selects one of the $G$ loci uniformly at each step, obeys
+\[
+ \TV(\mathcal L(z^{(k)}),\pi(\cdot\mid X,\eta))
+ \le G\left(1-\frac{1-(G-1)c}{G}\right)^k.
+\]
+The criterion is satisfied if $\alpha Z_i>(G-2)(M_i-m_i)$ for every locus.
+\end{theorem}
+\begin{proof}
+Change just one other locus's topology from $u$ to $v$. The two unnormalized laws for locus $i$ share a common measure of mass $S=\alpha Z_i+\sum_{j\ne i,\,j\ne j_0}L_i(z_j)$, where $j_0$ denotes the changed locus. The extra measures are atoms of mass $L_i(u)$ and $L_i(v)$. After normalization both distributions dominate the common measure divided by $S+M_i$, so their total variation is at most $M_i/(S+M_i)\le c$. For two assignments at Hamming distance $h$, changing the other coordinates one at a time bounds the total variation of the conditionals for locus $i$ by $c(h-\mathbf1\{z_i\ne z'_i\})$. Couple the update indices and use a maximal coupling of the selected conditionals. The expected distance after one update is at most $(1-1/G+(G-1)c/G)h$. Iterating the coupling with a stationary chain yields the bound. The sufficient inequality is obtained by rearranging $(G-1)M_i<\alpha Z_i+(G-2)m_i+M_i$.
+\end{proof}
+
+The condition is useful for mildly informative topology likelihoods or sufficiently diffuse concordance priors. It makes no assertion about strongly separated posterior modes or the speed of updating shared nuisance parameters.
+
+\section{Hard cutoffs can discard most of the joint posterior}
+Suppose $S_i$ is a retained set at locus $i$, and $P$ is the joint posterior for fixed $\eta$. Let $S=\prod_i S_i$ and assume $P(S)>0$. Keeping exact likelihoods but using only the candidate sets gives $P(\cdot\mid S)$, at total variation distance exactly $P(S^c)$ from $P$. The following bound can be used when reliable single-gene omitted mass and likelihood bounds are available. Define
+\[
+ \delta_i=\frac{\sum_{t\notin S_i} b(t)L_i(t)}{Z_i},
+ \qquad M_i^{\mathrm{out}}=\max_{t\notin S_i}L_i(t),
+\]
+using $M_i^{\mathrm{out}}=0$ for an empty complement.
+\begin{theorem}[Cutoff bound and separation]\label{thm:cut}
+The omitted joint probability satisfies
+\[
+ P(S^c)\le \min\left(1,\sum_{i=1}^G
+ \frac{\alpha Z_i\delta_i+(G-1)M_i^{\mathrm{out}}}
+      {\alpha Z_i+(G-1)M_i^{\mathrm{out}}}\right).
+\]
+There are strictly positive two-locus likelihood tables for which both $\delta_i$ tend to zero while $P(S^c)$ tends to one.
+\end{theorem}
+\begin{proof}
+For every fixed configuration of the other loci, the excluded weight of locus $i$ is at most $\alpha Z_i\delta_i+(G-1)M_i^{\mathrm{out}}$, and the included weight is at least $\alpha Z_i(1-\delta_i)$. Using these bounds in the conditional probability, then averaging and applying the union bound, gives the displayed inequality. The total variation identity follows by summing absolute differences on and off $S$.
+
+For the example, take three topologies $a,b,c$ with uniform base and two retained sets $\{a\}$ and $\{b\}$. Their likelihood rows, in that order, are $(1,\epsilon^4,\epsilon)$ and $(\epsilon^4,1,\epsilon)$ for $0<\epsilon<1$, and $\alpha=\epsilon^3$. Both single-locus omitted masses are $(\epsilon+\epsilon^4)/(1+\epsilon+\epsilon^4)$. Relative to the prior mass of a distinct-topology assignment, each same-topology assignment gets a factor $1+3/\alpha$. Thus the weight of $(c,c)$ is $(1+3/\alpha)\epsilon^2\to\infty$, whereas the other same-topology weights are $(1+3/\alpha)\epsilon^4\to0$, and every distinct-topology weight is bounded by one. It follows that $P(c,c)\to1$.
+\end{proof}
+
+\section{Synthetic quartet implementation}
+The reference implementation draws exact rational conditional weights. To exercise raw-data likelihoods, it computes homogeneous stationary binary CFN probabilities for folded four-sign patterns. The likelihood for each site is a polynomial in the five edge fidelities. Its Walsh coefficient for an even leaf subset is the product over edges separating an odd number of its leaves \cite[Appendix]{matsen}. Multiply site polynomials and replace every edge monomial of degree $k$ by $\eta/(\eta+k)$ for an independent $\mathrm{Beta}(\eta,1)$ fidelity. This integrates the conditional branch prior exactly on a quartet. In a synthetic example with three loci, a common shape $\eta$ takes one of two values. Its conditional update uses exact finite weights and the topology update consults the corresponding likelihood on demand. Enumeration checks the topology conditionals against the joint law. This example tests the mathematical update; the polynomial evidence calculation is intended for small loci and fixed quartets.
+
+\paragraph{Credits.} C\'ecile An\'e, Bret Larget, David A. Baum, Stacey D. Smith and Antonis Rokas posed the question. The-Anh Vu-Le directed the work. OpenAI Codex developed the mathematical argument, prototype, synthetic checks and draft Lean statements. Lean compilation and Comparator execution were deferred.
+\begin{thebibliography}{9}
+\bibitem{ane} C. An\'e, B. Larget, D. A. Baum, S. D. Smith and A. Rokas. Bayesian estimation of concordance among gene trees. \emph{Mol. Biol. Evol.} 24, 412--426 (2007). doi:10.1093/molbev/msl170.
+\bibitem{bucky} B. Larget, S. K. Kotha, C. N. Dewey and C. An\'e. BUCKy: Gene tree/species tree reconciliation with the Bayesian concordance analysis. \emph{Bioinformatics} 26, 2910--2911 (2010). doi:10.1093/bioinformatics/btq539.
+\bibitem{best} L. Liu. BEST: Bayesian estimation of species trees under the coalescent model. \emph{Bioinformatics} 24, 2542--2543 (2008). doi:10.1093/bioinformatics/btn484.
+\bibitem{blackwell} D. Blackwell and J. B. MacQueen. Ferguson distributions via P\'olya urn schemes. \emph{Ann. Stat.} 1, 353--355 (1973). doi:10.1214/aos/1176342372.
+\bibitem{matsen} F. A. Matsen and M. Steel. Phylogenetic mixtures on a single tree can mimic a tree of another topology. \emph{Syst. Biol.} 56, 767--775 (2007). doi:10.1080/10635150701627304.
+\end{thebibliography}
+\end{document}

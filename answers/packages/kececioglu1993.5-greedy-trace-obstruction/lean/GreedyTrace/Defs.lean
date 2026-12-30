@@ -1,22 +1,20 @@
-import Mathlib
+module
 
-/-!
-# Canonical definitions for the frontier-cut counterexample
+public import Mathlib.Data.Finset.Powerset
+public import Mathlib.Data.Nat.Choose.Basic
+public import Mathlib.Data.Finset.Interval
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.Order.Ring.Int
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Tauto
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.NormNum
 
-There are `n` one-character sequences, indexed by `0,...,n-1`, and one
-two-character sequence `Y`.  Every pair of singleton characters has weight
-`n`.  Singleton `i` has one further edge, of weight `3*n+i+1`, to position
-`i % 2` of `Y`.  Each sequence pair therefore has at most one alignment edge.
-
-The definitions below contain no theorem assumptions.  `Run` is a literal
-sequence of legal alignment columns; `GreedyRun` additionally minimizes the
-weight of edges lost at each frontier.  `ControlledRun` requires this rule
-only while the frontier is an untouched suffix with at least ten singleton
-characters.  This larger class permits arbitrary behavior afterwards and
-captures the source algorithm, whose frontier then has one component and
-one source strongly connected supercomponent.
--/
-
+@[expose] public section
 namespace GreedyTrace
 
 open Finset
@@ -107,9 +105,6 @@ inductive GreedyRun (n : ℕ) : State → ℤ → Prop
 def budget (n : ℕ) (R : Finset ℕ) : ℤ :=
   (n : ℤ) * (R.card.choose 2 : ℤ) + ∑ i ∈ R, matchWeight n i
 
-/- A column assignment is an ordinary alignment after empty columns are removed.
-   The singleton sequences impose no order relation; the two Y positions must
-   occur in increasing order. -/
 structure Alignment (n : ℕ) where
   singletonColumn : Fin n → ℕ
   yColumn : Fin 2 → ℕ

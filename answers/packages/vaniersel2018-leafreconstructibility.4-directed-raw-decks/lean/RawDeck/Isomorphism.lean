@@ -1,4 +1,8 @@
-import RawDeck.Witness
+module
+
+public import RawDeck.Witness
+
+@[expose] public section
 
 namespace RawDeck
 
@@ -21,7 +25,7 @@ theorem IsIso.total {e : Equiv.Perm ℕ} {G H : Diagram} (he : IsIso e G H) :
     intro x hx
     have hp := he.leafParent x (he.labels.symm ▸ hx)
     simpa only [Multiset.map_singleton] using congrArg (fun v => ({v} : Multiset ℕ)) hp
-  simpa [allParents,Multiset.map_add,hc,hl]
+  simp [allParents,Multiset.map_add,hc,hl]
 
 theorem IsIso.indegree {e : Equiv.Perm ℕ} {G H : Diagram} (he : IsIso e G H)
     {v : ℕ} (hv : v ∈ G.vertices) : indegree G v = indegree H (e v) := by
@@ -78,11 +82,11 @@ theorem extend_permutation (e : Equiv.Perm ℕ) (A B : Finset ℕ) (p q : ℕ)
         have hepq : e p ≠ q := by
           intro hh
           exact hvep (hvq.trans hh.symm)
-        simp [f,Equiv.swap_apply_def,hvp,hvep,hvq,hnv,hep,hepq]
+        simp [f,hvp,hvq,hnv,hep,hepq]
       · simpa [f,Equiv.swap_apply_def,hvp,hvep,hvq] using he v
 
 theorem lift_retained {G H : Diagram} {e : Equiv.Perm ℕ} {x : ℕ}
-    (hG : Valid G) (hH : Valid H) (hl : G.labels = H.labels)
+    (_hG : Valid G) (_hH : Valid H) (hl : G.labels = H.labels)
     (hg : ¬ suppresses G x) (hh : ¬ suppresses H x)
     (he : IsIso e (card G x) (card H x))
     (hp : e (G.leafParent x) = H.leafParent x) : IsIso e G H := by
@@ -137,7 +141,7 @@ theorem two_children_shape (G : Diagram) {x y : ℕ}
     rw [heq] at hc
     simpa only [Finset.mem_insert,Finset.mem_singleton] using hc.symm
 
-theorem sibling_card_parents (G : Diagram) (hG : Valid G) {x y v : ℕ}
+theorem sibling_card_parents (G : Diagram) (_hG : Valid G) {x y v : ℕ}
     (hx : x ∈ G.labels) (hy : y ∈ G.labels) (hxy : x ≠ y)
     (hsib : Siblings G x y) (hs : suppresses G x)
     (hv : v ∈ G.vertices) (hvp : v ≠ G.leafParent x) :
@@ -152,4 +156,3 @@ theorem sibling_card_parents (G : Diagram) (hG : Valid G) {x y v : ℕ}
   simpa [card,hs,hv,hvp] using hfix
 
 end RawDeck
-

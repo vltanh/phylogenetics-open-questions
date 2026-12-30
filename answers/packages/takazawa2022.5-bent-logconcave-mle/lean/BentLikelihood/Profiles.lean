@@ -41,7 +41,7 @@ def envelopeProfile {κ δ q m d : ℝ} (hκ : 1 ≤ κ)
     convert affine_concave (m + (-δ - q) * d) (-(1 - δ) * d) using 1 <;>
       ext t <;> simp only [envelopeMinus, slopeMinus] <;> ring
   origin := by simp [envelopePlus, envelopeMinus, slopePlus, slopeMinus]
-  u_one := by simp [envelopePlus, slopePlus]; ring
+  u_one := by simp [envelopePlus, slopePlus] <;> ring_nf <;> simp
   v_one := by simp [envelopeMinus, slopeMinus]; ring
   bend := by
     intro s hs t ht
@@ -74,7 +74,7 @@ theorem profile_center_lower {κ δ q m d : ℝ} (hκ : 1 ≤ κ)
     rcases hp with hp | hp
     · nlinarith
     · exact hp
-  apply (mul_le_mul_left (by linarith : 0 < κ + 1)).mp
+  apply (mul_le_mul_iff_right₀ (by linarith : 0 < κ + 1)).mp
   have hrel' := congrArg (fun z : ℝ => z * d) hrel
   nlinarith
 
@@ -83,13 +83,13 @@ theorem profile_envelope_lower {κ δ q m d : ℝ} (hκ : 1 ≤ κ)
     (P : TwoArmProfile κ q m d) {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) :
     envelopePlus δ q m d t ≤ P.u t ∧ envelopeMinus δ q m d t ≤ P.v t := by
   have hc := profile_center_lower hκ hrel hd P
-  have hu := P.u_conc.2 (x := 0) (y := 1) (a := 1 - t) (b := t)
-    (by simp) (by simp) (by linarith) ht.1 (by ring)
-  have hv := P.v_conc.2 (x := 0) (y := 1) (a := 1 - t) (b := t)
-    (by simp) (by simp) (by linarith) ht.1 (by ring)
+  have hu := P.u_conc.2 (show (0 : ℝ) ∈ Icc (0 : ℝ) 1 by simp)
+    (show (1 : ℝ) ∈ Icc (0 : ℝ) 1 by simp) (sub_nonneg.mpr ht.2) ht.1 (by ring)
+  have hv := P.v_conc.2 (show (0 : ℝ) ∈ Icc (0 : ℝ) 1 by simp)
+    (show (1 : ℝ) ∈ Icc (0 : ℝ) 1 by simp) (sub_nonneg.mpr ht.2) ht.1 (by ring)
   simp only [smul_eq_mul, mul_zero, mul_one, zero_add, P.u_one, P.v_one, ← P.origin] at hu hv
   have hmult := mul_nonneg (sub_nonneg.mpr ht.2) (sub_nonneg.mpr hc)
-  constructor <;> unfold envelopePlus envelopeMinus slopePlus slopeMinus <;> nlinarith
+  constructor <;> simp only [envelopePlus, envelopeMinus, slopePlus, slopeMinus] <;> nlinarith
 
 theorem profile_mass_lower {κ δ q m d : ℝ} (hκ : 1 ≤ κ)
     (hrel : (κ + 1) * δ = κ - 1) (hd : 0 ≤ d) (P : TwoArmProfile κ q m d) :
@@ -100,8 +100,8 @@ theorem profile_mass_lower {κ δ q m d : ℝ} (hκ : 1 ≤ κ)
     apply intervalIntegral.integral_mono_on (by norm_num)
       ((by unfold envelopePlus envelopeMinus slopePlus slopeMinus; fun_prop :
         Continuous (fun t => Real.exp (envelopePlus δ q m d t) +
-          Real.exp (envelopeMinus δ q m d t))).intervalIntegrable)
-      ((P.u_cont.exp.add P.v_cont.exp).intervalIntegrable_of_Icc (by norm_num))
+          Real.exp (envelopeMinus δ q m d t))).intervalIntegrable 0 1)
+      (((Real.continuous_exp.comp_continuousOn P.u_cont).add (Real.continuous_exp.comp_continuousOn P.v_cont)).intervalIntegrable_of_Icc (by norm_num))
     intro t ht
     obtain ⟨hu, hv⟩ := profile_envelope_lower hκ hrel hd P ht
     exact add_le_add (Real.exp_le_exp.mpr hu) (Real.exp_le_exp.mpr hv)
@@ -155,10 +155,11 @@ theorem profile_equality {κ δ q m d : ℝ} (hκ : 1 ≤ κ)
     have hInt := intervalIntegral.integral_lt_integral_of_continuousOn_of_le_of_exists_lt
       (by norm_num : (0 : ℝ) < 1)
       (by unfold envelopePlus envelopeMinus slopePlus slopeMinus; fun_prop)
-      (P.u_cont.exp.add P.v_cont.exp)
+      ((Real.continuous_exp.comp_continuousOn P.u_cont).add (Real.continuous_exp.comp_continuousOn P.v_cont))
       (fun t ht => hle t ⟨ht.1.le, ht.2⟩) ⟨t, ht, hstrict⟩
     rw [he] at hInt
     unfold densityMass at hnorm
+    simp only [Pi.add_apply, Function.comp_apply] at hInt
     linarith [P.remainder_nonneg]
   have hIntEq : (∫ t in (0 : ℝ)..1, Real.exp (P.u t) + Real.exp (P.v t)) = 1 := by
     calc
@@ -167,7 +168,7 @@ theorem profile_equality {κ δ q m d : ℝ} (hκ : 1 ≤ κ)
         apply intervalIntegral.integral_congr
         intro t ht
         have ht' : t ∈ Icc (0 : ℝ) 1 := by simpa using ht
-        rw [(hEq t ht').1, (hEq t ht').2]
+        simp only [(hEq t ht').1, (hEq t ht').2]
       _ = 1 := he
   have hrem : P.remainder = 0 := by
     unfold densityMass at hnorm
@@ -198,8 +199,9 @@ def swapProfile {κ q m d : ℝ} (hκ : 0 < κ) (P : TwoArmProfile κ q m d) :
 theorem swap_mass {κ q m d : ℝ} (hκ : 0 < κ) (P : TwoArmProfile κ q m d) :
     densityMass (swapProfile hκ P).u (swapProfile hκ P).v (swapProfile hκ P).remainder =
       densityMass P.u P.v P.remainder := by
-  simp only [densityMass, swapProfile]
-  congr 1
+  change (∫ t in (0 : ℝ)..1, Real.exp (P.v t) + Real.exp (P.u t)) + P.remainder = _
+  unfold densityMass
+  apply congrArg (· + P.remainder)
   apply intervalIntegral.integral_congr
   intro t ht
   exact add_comm _ _
@@ -211,7 +213,7 @@ theorem feasible_swap {κ q m d : ℝ} (hκ : 0 < κ) :
     exact ⟨swapProfile hκ P, (swap_mass hκ P).trans hP⟩
   · rintro ⟨P, hP⟩
     have h := (swap_mass hκ P).trans hP
-    have P' := swapProfile hκ P
+    let P' := swapProfile hκ P
     have hf : FeasibleHeight κ (-(-q)) m (-(-d)) := ⟨P', h⟩
     simpa using hf
 

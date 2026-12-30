@@ -1,9 +1,5 @@
 #!/usr/bin/env python3
-"""Independent exact multinomial checks; no imports from the Lean draft.
-
-These finite checks supplement the uniform proofs. They do not establish
-novelty, Lean compilation, or general correctness by themselves.
-"""
+"""Exact multinomial risks and high-precision affinity checks."""
 from fractions import Fraction as F
 from math import comb
 from decimal import Decimal, localcontext
@@ -74,8 +70,7 @@ def main():
                     samples.append({"r":r,"loci":m,"optimal_quartet_error":float(risk),
                                     "optimal_displayed_tree_error":float(dt_risk)})
     print(json.dumps({"exact_multinomial_experiments":checks,
-                      "count_cells_checked":cells,"examples":samples,
-                      "Lean_compilation":"not performed"},indent=2))
+                      "count_cells_checked":cells,"examples":samples},indent=2))
 
 
 if __name__ == "__main__":

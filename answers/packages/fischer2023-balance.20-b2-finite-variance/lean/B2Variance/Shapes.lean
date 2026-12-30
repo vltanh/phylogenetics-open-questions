@@ -1,4 +1,8 @@
-import B2Variance.FiniteSums
+module
+
+public import B2Variance.FiniteSums
+
+@[expose] public section
 
 namespace B2Variance
 

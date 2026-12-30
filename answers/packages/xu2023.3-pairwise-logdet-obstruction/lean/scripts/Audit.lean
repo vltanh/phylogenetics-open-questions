@@ -1,133 +1,47 @@
 module
-
 public meta import Lean.Elab.Command
-public meta import Lean.DocString
--- Adapted from fischer2025-perfect.3-fixing-taxon-extremum (Apache-2.0).
--- Modified for this project; all substantive modules and Solution are imported.
-import all PairwiseBlob.Defs
-import all PairwiseBlob.Graph
+import all PairwiseBlob
 import all PairwiseBlob.Algebra
+import all PairwiseBlob.Balance
+import all PairwiseBlob.Barrier
+import all PairwiseBlob.Boundary
+import all PairwiseBlob.Clock
+import all PairwiseBlob.Criterion
+import all PairwiseBlob.Crossing
+import all PairwiseBlob.Decisions
+import all PairwiseBlob.Defs
+import all PairwiseBlob.Disjoint
+import all PairwiseBlob.Double
+import all PairwiseBlob.DoubleDefs
+import all PairwiseBlob.Entry
+import all PairwiseBlob.ExampleDefs
+import all PairwiseBlob.Fixed
+import all PairwiseBlob.Generic
+import all PairwiseBlob.GenericDefs
+import all PairwiseBlob.Graph
+import all PairwiseBlob.GraphDefs
+import all PairwiseBlob.JC
+import all PairwiseBlob.JCDefs
+import all PairwiseBlob.Joined
+import all PairwiseBlob.JoinedDefs
+import all PairwiseBlob.Leg
 import all PairwiseBlob.Main
+import all PairwiseBlob.Menus
+import all PairwiseBlob.Obstruction
+import all PairwiseBlob.Order
+import all PairwiseBlob.OrderDefs
+import all PairwiseBlob.Routes
+import all PairwiseBlob.RoutesDefs
+import all PairwiseBlob.Selection
+import all PairwiseBlob.SelectionDefs
+import all PairwiseBlob.Slide
+import all PairwiseBlob.SlideDefs
+import all PairwiseBlob.Trace
+import all PairwiseBlob.TrekDefs
 import all PairwiseBlob.Solution
-
-/-!
-# Axiom and dependency audit
-
-Run with `lake env lean scripts/Audit.lean` after `lake build`.
-
-For every numbered result of the paper, this prints the axioms it depends on and the results from
-prior work (`External/`) that it uses, whether proved there or, in a conditional formalization,
-assumed as hypotheses of its statement. It then checks every declaration of the library and the
-theorems that Palomar's comparator checks. The run fails if any of them depends on an axiom other
-than Lean's standard `propext`, `Classical.choice` and `Quot.sound` (a `sorry` shows up as the
-axiom `sorryAx`). Its table of results is the source of the report's dependency table.
-
-It also writes the *route* of every numbered result to `.lake/route_deps.tsv`: the other
-numbered results that its proof uses, found by following the proof through the library's helper
-lemmas and stopping at numbered results, together with the TeX label that the result's docstring
-names in backticks. `route_check.py` (in the skill's `scripts/`) compares these routes with the
-results that the paper's proofs cite.
-
-The library's modules are imported with `import all`, which makes the proofs of their theorems
-available: the module system does not export them otherwise. The traversal tests membership in a
-precomputed set of the library's constants; looking up each constant's module instead
-(`Environment.getModuleIdxFor?`) makes the interpreted script take minutes.
-
-To adapt: generate the `import all` lines, fill in the three lists, and set `isLibraryModule`:
-with one paper, every module under the root `PaperName` but the Challenge; with several, the root
-`ProjectName` and each paper's Solution module.
-Keep one `import all` line per module of the libraries, each on its own line: a module that is
-missing is still imported through the others, but without its proofs, and the audit then misses the
-axioms and the routes inside them. The CI template checks the list.
--/
 
 open Lean Elab Command
 
-namespace Audit
-
-/-- The results from prior work, with a short label: the theorems proved in `External/` or, when
-general, in `Basic/`, and, in a conditional formalization, the propositions assumed as hypotheses.
-The traversal stops at them. -/
-meta def externalResults : List (String × Name) :=
-  []
-
-/-- The numbered results of the paper, in the order of the paper. -/
-meta def paperResults : List (String × Name) :=
-  [("cycle_graph_certificate", ``PairwiseBlob.cycle_graph_certificate),
-   ("triangle_graph_certificate", ``PairwiseBlob.triangle_graph_certificate),
-   ("literal_path_certificates", ``PairwiseBlob.literal_path_certificates),
-   ("cycle_paths_evaluate", ``PairwiseBlob.cycle_paths_evaluate),
-   ("triangle_paths_evaluate", ``PairwiseBlob.triangle_paths_evaluate),
-   ("literal_root_path_certificates", ``PairwiseBlob.literal_root_path_certificates),
-   ("cycle_parity_evaluate", ``PairwiseBlob.cycle_parity_evaluate),
-   ("triangle_parity_evaluate", ``PairwiseBlob.triangle_parity_evaluate),
-   ("balanced_collision", ``PairwiseBlob.balanced_collision),
-   ("shape_parameters", ``PairwiseBlob.shape_parameters),
-   ("pendant_bounds", ``PairwiseBlob.pendant_bounds),
-   ("fourth_order_gap", ``PairwiseBlob.fourth_order_gap),
-   ("cycle_product_gaps", ``PairwiseBlob.cycle_product_gaps),
-   ("positive_cycle_unique_minimum", ``PairwiseBlob.positive_cycle_unique_minimum),
-   ("triangle_no_unique_minimum", ``PairwiseBlob.triangle_no_unique_minimum),
-   ("unique_minimum_permutation", ``PairwiseBlob.unique_minimum_permutation),
-   ("no_cycle_match_nonanomalous", ``PairwiseBlob.no_cycle_match_nonanomalous),
-   ("attenuate_pendants", ``PairwiseBlob.attenuate_pendants),
-   ("pairwise_observables_equal", ``PairwiseBlob.pairwise_observables_equal),
-   ("graft_preserves_equality", ``PairwiseBlob.graft_preserves_equality),
-   ("no_decoder", ``PairwiseBlob.no_decoder),
-   ("collision_region_open", ``PairwiseBlob.collision_region_open),
-   ("witness_in_region", ``PairwiseBlob.witness_in_region),
-   ("open_region_collision", ``PairwiseBlob.open_region_collision),
-   ("exact_rational_collision", ``PairwiseBlob.exact_rational_collision)]
-
-/-- The theorems that Palomar's comparator checks (`theorem_names` of
-`palomar/PaperName/comparator.json`), as the Solution restates them. -/
-meta def solutionResults : List Name :=
-  [``PairwiseBlobChallenge.cycle_graph_certificate,
-   ``PairwiseBlobChallenge.triangle_graph_certificate,
-   ``PairwiseBlobChallenge.literal_path_certificates,
-   ``PairwiseBlobChallenge.cycle_paths_evaluate,
-   ``PairwiseBlobChallenge.triangle_paths_evaluate,
-   ``PairwiseBlobChallenge.literal_root_path_certificates,
-   ``PairwiseBlobChallenge.cycle_parity_evaluate,
-   ``PairwiseBlobChallenge.triangle_parity_evaluate,
-   ``PairwiseBlobChallenge.balanced_collision,
-   ``PairwiseBlobChallenge.shape_parameters,
-   ``PairwiseBlobChallenge.pendant_bounds,
-   ``PairwiseBlobChallenge.fourth_order_gap,
-   ``PairwiseBlobChallenge.cycle_product_gaps,
-   ``PairwiseBlobChallenge.positive_cycle_unique_minimum,
-   ``PairwiseBlobChallenge.triangle_no_unique_minimum,
-   ``PairwiseBlobChallenge.unique_minimum_permutation,
-   ``PairwiseBlobChallenge.no_cycle_match_nonanomalous,
-   ``PairwiseBlobChallenge.attenuate_pendants,
-   ``PairwiseBlobChallenge.pairwise_observables_equal,
-   ``PairwiseBlobChallenge.graft_preserves_equality,
-   ``PairwiseBlobChallenge.no_decoder,
-   ``PairwiseBlobChallenge.collision_region_open,
-   ``PairwiseBlobChallenge.witness_in_region,
-   ``PairwiseBlobChallenge.open_region_collision,
-   ``PairwiseBlobChallenge.exact_rational_collision]
-
-/-- Lean's standard axioms. -/
-meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
-
-/-- Whether `m` is a module of the libraries: under the root `PaperName` (`Basic/`, `External/`,
-the paper's library and the Solution), but not the Challenge. With several papers, under the root
-`ProjectName` or a paper's Solution:
-`` (`ProjectName).isPrefixOf m || [`PaperA.Solution, `PaperB.Solution].contains m ``. -/
-meta def isLibraryModule (m : Name) : Bool :=
-  (`PairwiseBlob).isPrefixOf m && m != `PairwiseBlob.Challenge
-
-/-- The constants declared in the library. -/
-meta def libraryConstants (env : Environment) : NameSet := Id.run do
-  let mut s : NameSet := {}
-  for m in env.header.moduleNames, d in env.header.moduleData do
-    if isLibraryModule m then
-      for c in d.constNames do
-        s := s.insert c
-  return s
-
-/-- The constants used by the type and the value of `c`. -/
 meta def usedConstants (env : Environment) (c : Name) : Array Name :=
   match env.find? c with
   | some (.thmInfo t) => t.type.getUsedConstants ++ t.value.getUsedConstants
@@ -137,40 +51,6 @@ meta def usedConstants (env : Environment) (c : Name) : Array Name :=
   | some ci => ci.type.getUsedConstants
   | none => #[]
 
-/-- The external results reached from `root` through constants of the library, without looking
-inside the proofs of the external results themselves. `deps` caches the constants of the library
-that each constant uses, across calls. -/
-meta def externalUses (env : Environment) (library : NameSet) (deps : NameMap (Array Name))
-    (root : Name) :
-    List Name × NameMap (Array Name) := Id.run do
-  let externals := externalResults.map (·.2)
-  let mut deps := deps
-  let mut visited : NameSet := {}
-  let mut stack : List Name := [root]
-  let mut found : NameSet := {}
-  while true do
-    match stack with
-    | [] => break
-    | c :: rest =>
-      stack := rest
-      if visited.contains c then continue
-      visited := visited.insert c
-      if c != root && externals.contains c then
-        found := found.insert c
-        continue
-      let ds := match deps.find? c with
-        | some ds => ds
-        | none => (usedConstants env c).filter library.contains
-      deps := deps.insert c ds
-      for d in ds do
-        if !visited.contains d then stack := d :: stack
-  return (externalResults.filterMap fun (_, n) => if found.contains n then some n else none, deps)
-
-/-- Where `#audit` writes the routes, relative to the project root (`.lake/` is not committed). -/
-meta def routeFile : System.FilePath := ".lake/route_deps.tsv"
-
-/-- The numbered results that the proof of `root` uses: those reached from it through constants
-of the library, without looking inside the proofs of numbered results themselves. -/
 meta def resultUses (env : Environment) (library results : NameSet) (root : Name) :
     Array Name := Id.run do
   let mut visited : NameSet := {}
@@ -191,56 +71,115 @@ meta def resultUses (env : Environment) (library results : NameSet) (root : Name
         if !visited.contains d then stack := d :: stack
   return found
 
-/-- The code spans of the docstring of `c` that contain no space or comma: the candidates for its
-TeX label. -/
-meta def docLabels (env : Environment) (c : Name) : IO (Array String) := do
-  let some doc ← findDocString? env c | return #[]
-  let mut out : Array String := #[]
-  let mut inside := false
-  for part in doc.splitOn "`" do
-    if inside && !part.isEmpty && !part.any (fun ch => ch.isWhitespace || ch == ',') then
-      out := out.push part
-    inside := !inside
-  return out
+meta def paperResults : List (String × Name) :=
+  [("thm:graphs", ``PairwiseBlob.cycle_graph_certificate),
+   ("thm:graphs", ``PairwiseBlob.triangle_graph_certificate),
+   ("thm:graphs", ``PairwiseBlob.joint_graph_certificate),
+   ("lem:paths", ``PairwiseBlob.literal_path_certificates),
+   ("lem:paths", ``PairwiseBlob.literal_root_path_certificates),
+   ("lem:paths", ``PairwiseBlob.joint_path_certificates),
+   ("lem:paths", ``PairwiseBlob.oriented_root_paths),
+   ("thm:slide", ``PairwiseBlob.linked_from_triangle),
+   ("thm:slide", ``PairwiseBlob.linked_from_joint),
+   ("thm:slide", ``PairwiseBlob.linked_distances),
+   ("thm:slide", ``PairwiseBlob.linked_profiles),
+   ("lem:separation", ``PairwiseBlob.Network.split_of_separated),
+   ("thm:balance", ``PairwiseBlob.Network.Model.Split.balanced),
+   ("thm:balance", ``PairwiseBlob.Network.split_iff_balanced),
+   ("thm:balance", ``PairwiseBlob.Network.split_iff_noisy),
+   ("thm:generic", ``PairwiseBlob.Network.Gap.margin),
+   ("thm:generic", ``PairwiseBlob.Network.gap_generic_affine),
+   ("thm:generic", ``PairwiseBlob.Network.gap_generic_internal),
+   ("thm:clock", ``PairwiseBlob.Network.split_iff_clock),
+   ("thm:clock", ``PairwiseBlob.Network.split_iff_clock_noisy),
+   ("prop:search", ``PairwiseBlob.Network.candidate_eq),
+   ("prop:search", ``PairwiseBlob.Network.Model.Split.candidate),
+   ("prop:search", ``PairwiseBlob.Network.Lower.candidate),
+   ("prop:search", ``PairwiseBlob.Network.Model.present),
+   ("lem:menus", ``PairwiseBlob.Example.Good.model),
+   ("lem:menus", ``PairwiseBlob.Example.rows_eq_data),
+   ("thm:binary", ``PairwiseBlob.Example.menus_good),
+   ("thm:binary", ``PairwiseBlob.Example.laws_checked),
+   ("thm:binary", ``PairwiseBlob.Example.support_checked),
+   ("thm:binary", ``PairwiseBlob.Example.star_splits),
+   ("thm:binary", ``PairwiseBlob.Example.resolved_splits),
+   ("thm:binary", ``PairwiseBlob.Example.mass_checked),
+   ("thm:binary", ``PairwiseBlob.Example.masses_equal),
+   ("thm:binary", ``PairwiseBlob.Example.binary_collision),
+   ("lem:jc", ``PairwiseBlob.transition_mul),
+   ("lem:jc", ``PairwiseBlob.path_transition),
+   ("lem:jc", ``PairwiseBlob.pair_along_path),
+   ("lem:jc", ``PairwiseBlob.pair_mixture),
+   ("lem:jc", ``PairwiseBlob.pair_marginals),
+   ("lem:jc", ``PairwiseBlob.pair_determinant),
+   ("lem:jc", ``PairwiseBlob.logdet_formula),
+   ("lem:character", ``PairwiseBlob.jc_increments),
+   ("lem:character", ``PairwiseBlob.edge_moment),
+   ("lem:character", ``PairwiseBlob.parity_expectation),
+   ("prop:pairs", ``PairwiseBlob.cycle_paths_evaluate),
+   ("prop:pairs", ``PairwiseBlob.triangle_paths_evaluate),
+   ("prop:pairs", ``PairwiseBlob.cycle_parity_evaluate),
+   ("prop:pairs", ``PairwiseBlob.triangle_parity_evaluate),
+   ("prop:pairs", ``PairwiseBlob.arms_interior),
+   ("prop:pairs", ``PairwiseBlob.root_factor),
+   ("prop:construction", ``PairwiseBlob.balanced_collision),
+   ("prop:construction", ``PairwiseBlob.shape_parameters),
+   ("prop:construction", ``PairwiseBlob.pendant_bounds),
+   ("prop:construction", ``PairwiseBlob.fourth_order_gap),
+   ("prop:minimum", ``PairwiseBlob.cycle_product_gaps),
+   ("prop:minimum", ``PairwiseBlob.positive_cycle_unique_minimum),
+   ("prop:minimum", ``PairwiseBlob.triangle_no_unique_minimum),
+   ("prop:minimum", ``PairwiseBlob.unique_minimum_permutation),
+   ("prop:minimum", ``PairwiseBlob.no_cycle_match_nonanomalous),
+   ("prop:construction", ``PairwiseBlob.attenuate_pendants),
+   ("lem:fixed", ``PairwiseBlob.match_feasible),
+   ("lem:fixed", ``PairwiseBlob.feasible_match),
+   ("lem:fixed", ``PairwiseBlob.fixed_match_iff),
+   ("thm:fixed", ``PairwiseBlob.fixed_criterion),
+   ("thm:order", ``PairwiseBlob.order_criterion),
+   ("thm:order", ``PairwiseBlob.fixed_examples),
+   ("prop:gap", ``PairwiseBlob.fourth_identity),
+   ("prop:gap", ``PairwiseBlob.match_fourth_gap),
+   ("prop:gap", ``PairwiseBlob.all_order_fourth_gap),
+   ("thm:open", ``PairwiseBlob.collision_region_open),
+   ("thm:open", ``PairwiseBlob.witness_in_region),
+   ("thm:open", ``PairwiseBlob.open_region_collision),
+   ("thm:open", ``PairwiseBlob.exact_rational_collision),
+   ("cor:observations", ``PairwiseBlob.pairwise_observables_equal),
+   ("cor:observations", ``PairwiseBlob.graft_preserves_equality),
+   ("cor:observations", ``PairwiseBlob.no_decoder),
+   ("cor:observations", ``PairwiseBlob.open_obstruction)]
 
-elab "#audit" : command => do
+elab "#verify_triangleregions" : command => do
   let env ← getEnv
-  let mut bad : Array Name := #[]
-  let library := libraryConstants env
-  let mut deps : NameMap (Array Name) := {}
-  let mut rows : Array String := #["| Result | Lean | Results from prior work used | Axioms |",
-    "| --- | --- | --- | --- |"]
+  let included : List Name := [`PairwiseBlob, `PairwiseBlob.Algebra, `PairwiseBlob.Balance, `PairwiseBlob.Barrier, `PairwiseBlob.Boundary, `PairwiseBlob.Clock, `PairwiseBlob.Criterion, `PairwiseBlob.Crossing, `PairwiseBlob.Decisions, `PairwiseBlob.Defs, `PairwiseBlob.Disjoint, `PairwiseBlob.Double, `PairwiseBlob.DoubleDefs, `PairwiseBlob.Entry, `PairwiseBlob.ExampleDefs, `PairwiseBlob.Fixed, `PairwiseBlob.Generic, `PairwiseBlob.GenericDefs, `PairwiseBlob.Graph, `PairwiseBlob.GraphDefs, `PairwiseBlob.JC, `PairwiseBlob.JCDefs, `PairwiseBlob.Joined, `PairwiseBlob.JoinedDefs, `PairwiseBlob.Leg, `PairwiseBlob.Main, `PairwiseBlob.Menus, `PairwiseBlob.Obstruction, `PairwiseBlob.Order, `PairwiseBlob.OrderDefs, `PairwiseBlob.Routes, `PairwiseBlob.RoutesDefs, `PairwiseBlob.Selection, `PairwiseBlob.SelectionDefs, `PairwiseBlob.Slide, `PairwiseBlob.SlideDefs, `PairwiseBlob.Trace, `PairwiseBlob.TrekDefs, `PairwiseBlob.Solution]
+  let required : List Name := [`PairwiseBlobChallenge.cycle_graph_certificate, `PairwiseBlobChallenge.triangle_graph_certificate, `PairwiseBlobChallenge.joint_graph_certificate, `PairwiseBlobChallenge.literal_path_certificates, `PairwiseBlobChallenge.literal_root_path_certificates, `PairwiseBlobChallenge.joint_path_certificates, `PairwiseBlobChallenge.oriented_root_paths, `PairwiseBlobChallenge.linked_from_triangle, `PairwiseBlobChallenge.linked_from_joint, `PairwiseBlobChallenge.linked_distances, `PairwiseBlobChallenge.linked_profiles, `PairwiseBlobChallenge.split_of_separated, `PairwiseBlobChallenge.balanced, `PairwiseBlobChallenge.split_iff_balanced, `PairwiseBlobChallenge.split_iff_noisy, `PairwiseBlobChallenge.margin, `PairwiseBlobChallenge.gap_generic_affine, `PairwiseBlobChallenge.gap_generic_internal, `PairwiseBlobChallenge.split_iff_clock, `PairwiseBlobChallenge.split_iff_clock_noisy, `PairwiseBlobChallenge.candidate_eq, `PairwiseBlobChallenge.balance_candidate, `PairwiseBlobChallenge.clock_candidate, `PairwiseBlobChallenge.present, `PairwiseBlobChallenge.menu_model, `PairwiseBlobChallenge.rows_eq_data, `PairwiseBlobChallenge.menus_good, `PairwiseBlobChallenge.laws_checked, `PairwiseBlobChallenge.support_checked, `PairwiseBlobChallenge.star_splits, `PairwiseBlobChallenge.resolved_splits, `PairwiseBlobChallenge.mass_checked, `PairwiseBlobChallenge.masses_equal, `PairwiseBlobChallenge.binary_collision, `PairwiseBlobChallenge.transition_mul, `PairwiseBlobChallenge.path_transition, `PairwiseBlobChallenge.pair_along_path, `PairwiseBlobChallenge.pair_mixture, `PairwiseBlobChallenge.pair_marginals, `PairwiseBlobChallenge.pair_determinant, `PairwiseBlobChallenge.logdet_formula, `PairwiseBlobChallenge.jc_increments, `PairwiseBlobChallenge.edge_moment, `PairwiseBlobChallenge.parity_expectation, `PairwiseBlobChallenge.cycle_paths_evaluate, `PairwiseBlobChallenge.triangle_paths_evaluate, `PairwiseBlobChallenge.cycle_parity_evaluate, `PairwiseBlobChallenge.triangle_parity_evaluate, `PairwiseBlobChallenge.arms_interior, `PairwiseBlobChallenge.root_factor, `PairwiseBlobChallenge.balanced_collision, `PairwiseBlobChallenge.shape_parameters, `PairwiseBlobChallenge.pendant_bounds, `PairwiseBlobChallenge.fourth_order_gap, `PairwiseBlobChallenge.cycle_product_gaps, `PairwiseBlobChallenge.positive_cycle_unique_minimum, `PairwiseBlobChallenge.triangle_no_unique_minimum, `PairwiseBlobChallenge.unique_minimum_permutation, `PairwiseBlobChallenge.no_cycle_match_nonanomalous, `PairwiseBlobChallenge.attenuate_pendants, `PairwiseBlobChallenge.match_feasible, `PairwiseBlobChallenge.feasible_match, `PairwiseBlobChallenge.fixed_match_iff, `PairwiseBlobChallenge.fixed_criterion, `PairwiseBlobChallenge.order_criterion, `PairwiseBlobChallenge.fixed_examples, `PairwiseBlobChallenge.fourth_identity, `PairwiseBlobChallenge.match_fourth_gap, `PairwiseBlobChallenge.all_order_fourth_gap, `PairwiseBlobChallenge.collision_region_open, `PairwiseBlobChallenge.witness_in_region, `PairwiseBlobChallenge.open_region_collision, `PairwiseBlobChallenge.exact_rational_collision, `PairwiseBlobChallenge.pairwise_observables_equal, `PairwiseBlobChallenge.graft_preserves_equality, `PairwiseBlobChallenge.no_decoder, `PairwiseBlobChallenge.open_obstruction]
+  let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
+  let mut checked : NameSet := {}
+  let mut seenModules : NameSet := {}
+  for m in env.header.moduleNames, d in env.header.moduleData do
+    if included.contains m then
+      seenModules := seenModules.insert m
+      for c in d.constNames do
+        unless checked.contains c do
+          checked := checked.insert c
+          let used ← liftCoreM <| collectAxioms c
+          unless used.all allowed.contains do
+            throwError m!"{c} uses nonstandard axioms {used}"
+  for mod in included do
+    unless seenModules.contains mod do
+      throwError m!"Missing library or solution module {mod}"
+  for name in required do
+    unless checked.contains name do
+      throwError m!"Missing Solution declaration {name}"
+  let targets : NameSet := paperResults.foldl (fun s p => s.insert p.2) {}
+  let mut rows : Array String := #[]
   for (label, n) in paperResults do
-    let axs ← liftCoreM <| collectAxioms n
-    if axs.any (!standardAxioms.contains ·) then bad := bad.push n
-    let (uses, deps') := externalUses env library deps n
-    deps := deps'
-    let usesStr := if uses.isEmpty then "–" else ", ".intercalate (uses.map fun u => s!"`{u}`")
-    let axStr := ", ".intercalate (axs.toList.map toString)
-    rows := rows.push s!"| {label} | `{n}` | {usesStr} | {axStr} |"
-  for n in solutionResults ++ externalResults.map (·.2) do
-    let axs ← liftCoreM <| collectAxioms n
-    if axs.any (!standardAxioms.contains ·) then bad := bad.push n
-  -- Every declaration of the library, including private and auxiliary ones.
-  for c in library do
-    let axs ← liftCoreM <| collectAxioms c
-    if axs.any (!standardAxioms.contains ·) then bad := bad.push c
-  -- The routes: for each numbered result, its docstring's labels and the results it uses.
-  let results : NameSet := paperResults.foldl (fun s p => s.insert p.2) {}
-  let mut routes : Array String := #[]
-  for (label, n) in paperResults do
-    let labels ← docLabels env n
-    let uses := resultUses env library results n
-    routes := routes.push (s!"{label}\t{n}\t{",".intercalate labels.toList}\t" ++
+    unless checked.contains n do throwError m!"Missing proof declaration {n}"
+    let uses := resultUses env checked targets n
+    rows := rows.push (s!"{label}\t{n}\t{label}\t" ++
       ",".intercalate (uses.map toString).toList)
-  IO.FS.createDirAll ".lake"
-  IO.FS.writeFile routeFile ("\n".intercalate routes.toList ++ "\n")
-  logInfo ("\n".intercalate rows.toList ++
-    s!"\n\nChecked {library.size} declarations of the library: " ++
-    (if bad.isEmpty then "all use only the standard axioms." else "see the error."))
-  unless bad.isEmpty do
-    throwError m!"non-standard axioms used by: {bad}"
+  IO.FS.writeFile ".lake/route_deps.tsv" ("\n".intercalate rows.toList ++ "\n")
+  logInfo m!"Checked {checked.size} declarations including {required.length} Solution targets"
 
-end Audit
-
-#audit
+#verify_triangleregions

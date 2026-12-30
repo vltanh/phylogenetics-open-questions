@@ -1,309 +1,61 @@
-import Mathlib
+module
 
-/-! Independent Challenge. Only model definitions are copied.
-Target holes below are intentional. -/
+public import SpectralRecovery.Parameters
+public import SpectralRecovery.Funnel
+public import SpectralRecovery.MarkedData
+public import SpectralRecovery.SiteData
+public import SpectralRecovery.Reading
 
--- BEGIN SHARED DEFINITIONS
+set_option autoImplicit false
 
-noncomputable section KernelModel
-open scoped BigOperators
-namespace SpectralRecovery
-namespace Kernel
-variable {E : Type*} [Fintype E] [DecidableEq E]
-abbrev PairState (E : Type*) := E → E → ℝ
-abbrev PairKernel (E : Type*) := E → E → E → E → ℝ
-def Nonnegative (P : PairState E) : Prop := ∀ i j, 0 ≤ P i j
-def Supported (S : Finset E) (P : PairState E) : Prop :=
-  ∀ i j, i ∉ S ∨ j ∉ S → P i j = 0
-def DiagonalPositive (S : Finset E) (P : PairState E) : Prop :=
-  ∀ i ∈ S, 0 < P i i
-def initial (h : E) : PairState E :=
-  fun i j => if i = h ∧ j = h then 1 else 0
-def mask (S : Finset E) (P : PairState E) : PairState E :=
-  fun i j => if i ∈ S ∧ j ∈ S then P i j else 0
-def survive (κ : E → ℝ) (t : ℝ) (P : PairState E) : PairState E :=
-  fun i j => P i j * if i = j then Real.exp (-κ i * t) else 1
-def push (P : PairState E) (K : PairKernel E) : PairState E :=
-  fun u v => ∑ i : E, ∑ j : E, P i j * K i j u v
-def epochDensity (κ : E → ℝ) (P : PairState E) (t : ℝ) : ℝ :=
-  ∑ e : E, κ e * P e e * Real.exp (-κ e * t)
-def leftMass (γ ρ : ℝ) : ℝ := γ ^ 2 + ρ * γ * (1 - γ)
-def rightMass (γ ρ : ℝ) : ℝ := (1 - γ) ^ 2 + ρ * γ * (1 - γ)
-def crossMass (γ ρ : ℝ) : ℝ := (1 - ρ) * γ * (1 - γ)
-def splitJoint (l r : E) (γ ρ : ℝ) (u v : E) : ℝ :=
-  if u = l ∧ v = l then leftMass γ ρ
-  else if u = r ∧ v = r then rightMass γ ρ
-  else if (u = l ∧ v = r) ∨ (u = r ∧ v = l) then crossMass γ ρ
-  else 0
-def splitRoute (c l r : E) (γ : ℝ) (i u : E) : ℝ :=
-  if i = c then
-    if u = l then γ else if u = r then 1 - γ else 0
-  else if u = i then 1 else 0
-def splitKernel (c l r : E) (γ ρ : ℝ) : PairKernel E :=
-  fun i j u v => if i = c ∧ j = c then splitJoint l r γ ρ u v
-    else splitRoute c l r γ i u * splitRoute c l r γ j v
-def mergeRoute (C : Finset E) (p : E) (i u : E) : ℝ :=
-  if i ∈ C then if u = p then 1 else 0
-  else if u = i then 1 else 0
-def mergeKernel (C : Finset E) (p : E) : PairKernel E :=
-  fun i j u v => mergeRoute C p i u * mergeRoute C p j v
-inductive Evolved (κ : E → ℝ) (h : E) : Finset E → PairState E → Prop
-  | seed : Evolved κ h {h} (initial h)
-  | flow (S : Finset E) (P : PairState E) (t : ℝ)
-      (prev : Evolved κ h S P) (ht : 0 < t) :
-      Evolved κ h S (survive κ t P)
-  | join (S C : Finset E) (P : PairState E) (p : E)
-      (prev : Evolved κ h S P) (hC : C.Nonempty) (hCS : C ⊆ S)
-      (hp : p ∉ S) :
-      Evolved κ h ((S \ C) ∪ {p})
-        (mask ((S \ C) ∪ {p}) (push P (mergeKernel C p)))
-  | branch (S : Finset E) (P : PairState E) (c l r : E) (γ ρ : ℝ)
-      (prev : Evolved κ h S P) (hc : c ∈ S) (hl : l ∉ S) (hr : r ∉ S)
-      (hlr : l ≠ r) (hγ : 0 < γ) (hγ' : γ < 1)
-      (hρ : 0 ≤ ρ) (hρ' : ρ ≤ 1) :
-      Evolved κ h ((S \ {c}) ∪ {l, r})
-        (mask ((S \ {c}) ∪ {l, r}) (push P (splitKernel c l r γ ρ)))
-end Kernel
-end SpectralRecovery
-end KernelModel
-
-noncomputable section SpectrumModel
-open scoped BigOperators
-namespace SpectralRecovery
-end SpectralRecovery
-end SpectrumModel
-
-noncomputable section RecoveryModel
-open scoped BigOperators
-namespace SpectralRecovery
-@[ext]
-structure ExpEdge where
-  rate : ℝ
-  birth : ℝ
-  death : Option ℝ
-  amplitude : ℝ
-def ExpEdge.Active (e : ExpEdge) (t : ℝ) : Prop :=
-  e.birth < t ∧ match e.death with
-    | none => True
-    | some d => t < d
-def ExpEdge.Valid (e : ExpEdge) : Prop :=
-  0 < e.rate ∧ 0 < e.amplitude ∧
-    ∀ d, e.death = some d → e.birth < d
-def ExpEdge.coeff (e : ExpEdge) (t : ℝ) : ℝ :=
-  by
-    classical
-    exact if e.Active t then e.amplitude else 0
-def profileDensity {ι : Type*} [Fintype ι] (E : ι → ExpEdge) (t : ℝ) : ℝ :=
-  ∑ i, (E i).coeff t * Real.exp (-(E i).rate * t)
-def rateCoefficient {ι : Type*} [Fintype ι] (E : ι → ExpEdge) (r t : ℝ) : ℝ :=
-  ∑ i, if (E i).rate = r then (E i).coeff t else 0
-def profileRates {ι : Type*} [Fintype ι] (E : ι → ExpEdge) : Finset ℝ :=
-  Finset.univ.image (fun i => (E i).rate)
-def profileEndpoints {ι : Type*} [Fintype ι] (E : ι → ExpEdge) : Finset ℝ :=
-  Finset.univ.image (fun i => (E i).birth) ∪
-    Finset.univ.biUnion (fun i => match (E i).death with
-      | none => ∅
-      | some d => {d})
-def ExpEdge.Follows (e f : ExpEdge) : Prop := e.death = some f.birth
-end SpectralRecovery
-end RecoveryModel
-
-noncomputable section HistoryModel
-open scoped BigOperators
-namespace SpectralRecovery
-namespace History
-open Kernel
-variable {E : Type*} [Fintype E] [DecidableEq E]
-inductive Persists (κ : E → ℝ) (e : E) (b : ℝ) (B : PairState E) :
-    ℝ → PairState E → Prop
-  | born : Persists κ e b B b B
-  | flow (t s : ℝ) (P : PairState E) (prev : Persists κ e b B t P)
-      (hs : 0 ≤ s) : Persists κ e b B (t + s) (survive κ s P)
-  | split (t : ℝ) (P : PairState E) (c l r : E) (γ ρ : ℝ)
-      (prev : Persists κ e b B t P) (hec : e ≠ c) (hel : e ≠ l) (her : e ≠ r) :
-      Persists κ e b B t (push P (splitKernel c l r γ ρ))
-  | merge (t : ℝ) (P : PairState E) (C : Finset E) (p : E)
-      (prev : Persists κ e b B t P) (heC : e ∉ C) (hep : e ≠ p) :
-      Persists κ e b B t (push P (mergeKernel C p))
-def edgeFromBirth (κ : E → ℝ) (birth : E → ℝ) (death : E → Option ℝ)
-    (B : E → PairState E) (e : E) : ExpEdge where
-  rate := κ e
-  birth := birth e
-  death := death e
-  amplitude := κ e * B e e e * Real.exp (κ e * birth e)
-end History
-end SpectralRecovery
-end HistoryModel
-
-noncomputable section HybridModel
-namespace SpectralRecovery
-namespace Hybrid
-open Kernel
-def decodeGamma (u v : ℝ) : ℝ := (1 + u - v) / 2
-def decodeRho (u v : ℝ) : ℝ :=
-  1 - (1 - u - v) / (2 * decodeGamma u v * (1 - decodeGamma u v))
-def massAt (A κ t : ℝ) : ℝ := A / κ * Real.exp (-κ * t)
-end Hybrid
-end SpectralRecovery
-end HybridModel
-
-noncomputable section AssemblyModel
-open scoped BigOperators
-namespace SpectralRecovery
-abbrev EdgeGeometry := ℝ × ℝ × Option ℝ
-def ExpEdge.geometry (e : ExpEdge) : EdgeGeometry := (e.rate, e.birth, e.death)
-end SpectralRecovery
-end AssemblyModel
-
-noncomputable section SequenceRecurrenceModel
-namespace SpectralRecovery.Sequence
-abbrev Sequence := ℕ → ℝ
-def delta (x : ℝ) (f : Sequence) : Sequence :=
-  fun k => f (k + 1) - x * f k
-def applyFactors : List ℝ → Sequence → Sequence
-  | [], f => f
-  | x :: xs, f => delta x (applyFactors xs f)
-def deltaPower (x : ℝ) (n : ℕ) (f : Sequence) : Sequence :=
-  applyFactors (List.replicate n x) f
-def affineMul (a b : ℝ) (f : Sequence) : Sequence :=
-  fun k => (a + b * (k : ℝ)) * f k
-def factorProduct (x : ℝ) : List (ℝ × ℝ) → Sequence
-  | [] => fun k => x ^ k
-  | (a, b) :: fs => affineMul a b (factorProduct x fs)
-structure ExpTerm where
-  node : ℝ
-  coeff : ℝ
-  factors : List (ℝ × ℝ)
-def ExpTerm.value (t : ExpTerm) : Sequence :=
-  fun k => t.coeff * t.node ^ k *
-    (t.factors.map (fun p => p.1 + p.2 * (k : ℝ))).prod
-def ExpTerm.annihilator (t : ExpTerm) : List ℝ :=
-  List.replicate (t.factors.length + 1) t.node
-def termSum : List ExpTerm → Sequence
-  | [] => 0
-  | t :: ts => fun k => t.value k + termSum ts k
-def totalFactors : List ExpTerm → List ℝ
-  | [] => []
-  | t :: ts => t.annihilator ++ totalFactors ts
-end SpectralRecovery.Sequence
-end SequenceRecurrenceModel
-
-noncomputable section SequenceObservationModel
-open scoped BigOperators
-namespace SpectralRecovery.Sequence
-def jcPairProbability (z : ℝ) (a b : Fin 4) : ℝ :=
-  if a = b then (1 + 3*z)/16 else (1-z)/16
-def matchProbability (z : ℝ) (b : Bool) : ℝ :=
-  if b then (1 + 3*z)/4 else 3*(1-z)/4
-def matchScore (b : Bool) : ℝ := if b then 1 else -(1/3)
-def binaryWords : ℕ → List (List Bool)
-  | 0 => [[]]
-  | n+1 => (binaryWords n).map (false :: ·) ++ (binaryWords n).map (true :: ·)
-def patternProbability (z : ℝ) : List Bool → ℝ
-  | [] => 1
-  | b :: w => matchProbability z b * patternProbability z w
-def patternScore : List Bool → ℝ
-  | [] => 1
-  | b :: w => matchScore b * patternScore w
-def conditionalMoment (z : ℝ) (n : ℕ) : ℝ :=
-  ((binaryWords n).map fun w => patternProbability z w * patternScore w).sum
-end SpectralRecovery.Sequence
-end SequenceObservationModel
-
-noncomputable section SequenceLaplaceModel
-namespace SpectralRecovery.Sequence
-structure LaplacePiece where
-  rate : ℝ
-  leftCoeff : ℝ
-  leftNode : ℝ
-  rightCoeff : ℝ
-  rightNode : ℝ
-def LaplacePiece.sample (p : LaplacePiece) (k : ℕ) : ℝ :=
-  (p.leftCoeff * p.leftNode^k - p.rightCoeff * p.rightNode^k) /
-    ((k:ℝ) + p.rate)
-def sampleSum : List LaplacePiece → Sequence
-  | [] => 0
-  | p :: ps => fun k => p.sample k + sampleSum ps k
-def commonDenominator : List LaplacePiece → Sequence
-  | [] => fun _ => 1
-  | p :: ps => fun k => ((k:ℝ) + p.rate) * commonDenominator ps k
-def endpointFactors : List LaplacePiece → List (ℝ × ℝ)
-  | [] => []
-  | p :: ps => (p.rate,1) :: endpointFactors ps
-def prependFactor (r : ℝ) (t : ExpTerm) : ExpTerm :=
-  { t with factors := (r,1) :: t.factors }
-def clearedTerms : List LaplacePiece → List ExpTerm
-  | [] => []
-  | p :: ps =>
-      ⟨p.leftNode, p.leftCoeff, endpointFactors ps⟩ ::
-      ⟨p.rightNode, -p.rightCoeff, endpointFactors ps⟩ ::
-      (clearedTerms ps).map (prependFactor p.rate)
-def negatePiece (p : LaplacePiece) : LaplacePiece :=
-  { p with leftCoeff := -p.leftCoeff, rightCoeff := -p.rightCoeff }
-def pieceFromEdge (ν : ℝ) (e : ExpEdge) : LaplacePiece where
-  rate := e.rate / ν
-  leftCoeff := (e.amplitude/ν) * Real.exp (-e.rate*e.birth)
-  leftNode := Real.exp (-ν*e.birth)
-  rightCoeff := match e.death with
-    | none => 0
-    | some d => (e.amplitude/ν) * Real.exp (-e.rate*d)
-  rightNode := match e.death with
-    | none => 1
-    | some d => Real.exp (-ν*d)
-def edgeLaplaceIntegralFormula (ν : ℝ) (e : ExpEdge) (k : ℕ) : ℝ :=
-  e.amplitude / (e.rate + ν*(k:ℝ)) *
-    (Real.exp (-(e.rate+ν*(k:ℝ))*e.birth) -
-      match e.death with
-      | none => 0
-      | some d => Real.exp (-(e.rate+ν*(k:ℝ))*d))
-def profileSamples (ν : ℝ) (es : List ExpEdge) : Sequence :=
-  sampleSum (es.map (pieceFromEdge ν))
-def rescaledEdge (ν : ℝ) (e : ExpEdge) : ExpEdge where
-  rate := e.rate / ν
-  birth := ν * e.birth
-  death := e.death.map (fun d => ν*d)
-  amplitude := e.amplitude / ν
-end SpectralRecovery.Sequence
-end SequenceLaplaceModel
--- END SHARED DEFINITIONS
+@[expose] public section
 
 namespace SpectralRecoveryChallenge
-
 open SpectralRecovery SpectralRecovery.Kernel SpectralRecovery.History SpectralRecovery.Hybrid
-open SpectralRecovery.Sequence
-open scoped BigOperators
+open SpectralRecovery.Sequence SpectralRecovery.Marked MeasureTheory
+open scoped Classical
+
+section
 variable {E : Type*} [Fintype E] [DecidableEq E]
-
-/-- Lemma 1: reachable-state positivity and support. -/
-theorem evolved_invariants (κ : E → ℝ) (h : E) (S : Finset E)
-    (P : PairState E) (hrun : Evolved κ h S P) :
-    Nonnegative P ∧ Supported S P ∧ DiagonalPositive S P := by
-  sorry
-
-/-- Equation 3: hybrid transition normalization. -/
 theorem split_kernel_total (c l r i j : E) (γ ρ : ℝ) (hlr : l ≠ r) :
     (∑ u : E, ∑ v : E, splitKernel c l r γ ρ i j u v) = 1 := by
   sorry
+end
 
-/-- Equation 3: tree transition normalization. -/
+section
+variable {E : Type*} [Fintype E] [DecidableEq E]
 theorem merge_kernel_total (C : Finset E) (p i j : E) :
     (∑ u : E, ∑ v : E, mergeKernel C p i j u v) = 1 := by
   sorry
+end
 
-/-- Equation 3: hybrid support preserves all probability. -/
+section
+variable {E : Type*} [Fintype E] [DecidableEq E]
 theorem split_mask_is_identity (S : Finset E) (P : PairState E)
     (c l r : E) (γ ρ : ℝ) (hP : Supported S P) :
     mask ((S \ {c}) ∪ {l, r}) (push P (splitKernel c l r γ ρ)) =
       push P (splitKernel c l r γ ρ) := by
   sorry
+end
 
-/-- Equation 3: tree support preserves all probability. -/
+section
+variable {E : Type*} [Fintype E] [DecidableEq E]
 theorem merge_mask_is_identity (S C : Finset E) (P : PairState E)
     (p : E) (hP : Supported S P) :
     mask ((S \ C) ∪ {p}) (push P (mergeKernel C p)) = push P (mergeKernel C p) := by
   sorry
+end
 
-/-- Theorem 4: actual fresh-hybrid diagonal probabilities. -/
+section
+variable {E : Type*} [Fintype E] [DecidableEq E]
+theorem evolved_invariants (κ : E → ℝ) (h : E) (S : Finset E)
+    (P : PairState E) (hrun : Evolved κ h S P) :
+    Nonnegative P ∧ Supported S P ∧ DiagonalPositive S P := by
+  sorry
+end
+
+section
+variable {E : Type*} [Fintype E] [DecidableEq E]
 theorem evolved_hybrid_diagonals (κ : E → ℝ) (h : E) (S : Finset E)
     (P : PairState E) (hrun : Evolved κ h S P)
     (c l r : E) (γ ρ : ℝ) (hc : c ∈ S) (hl : l ∉ S) (hr : r ∉ S)
@@ -311,14 +63,18 @@ theorem evolved_hybrid_diagonals (κ : E → ℝ) (h : E) (S : Finset E)
     push P (splitKernel c l r γ ρ) l l = P c c * leftMass γ ρ ∧
     push P (splitKernel c l r γ ρ) r r = P c c * rightMass γ ρ := by
   sorry
+end
 
-/-- Lemma 1: arbitrary intervening-event history. -/
+section
+variable {E : Type*} [Fintype E] [DecidableEq E]
 theorem persistent_diagonal (κ : E → ℝ) (e : E) (b : ℝ) (B : PairState E)
     (t : ℝ) (P : PairState E) (hh : Persists κ e b B t P) :
     P e e = B e e * Real.exp (-κ e * (t - b)) := by
   sorry
+end
 
-/-- Lemma 1: positive model-derived edge records. -/
+section
+variable {E : Type*} [Fintype E] [DecidableEq E]
 theorem records_from_reachable_births_valid (κ : E → ℝ) (h : E)
     (birth : E → ℝ) (death : E → Option ℝ) (B : E → PairState E)
     (S : E → Finset E) (hκ : ∀ e, 0 < κ e)
@@ -326,8 +82,10 @@ theorem records_from_reachable_births_valid (κ : E → ℝ) (h : E)
     (hlife : ∀ e d, death e = some d → birth e < d) :
     ∀ e, (edgeFromBirth κ birth death B e).Valid := by
   sorry
+end
 
-/-- Lemma 1: actual two-lineage density equals the edge profile. -/
+section
+variable {E : Type*} [Fintype E] [DecidableEq E]
 theorem density_from_actual_histories (κ : E → ℝ)
     (birth : E → ℝ) (death : E → Option ℝ) (B : E → PairState E)
     (P : PairState E) (t : ℝ)
@@ -336,8 +94,126 @@ theorem density_from_actual_histories (κ : E → ℝ)
     (hz : ∀ e, ¬ (edgeFromBirth κ birth death B e).Active t → P e e = 0) :
     (∑ e : E, κ e * P e e) = profileDensity (edgeFromBirth κ birth death B) t := by
   sorry
+end
 
-/-- Theorem 4: complete model-derived lifetime recovery. -/
+theorem evolved {E : Type*} [Fintype E] (G : Dated E)
+    (t : ℝ) (ht : 0 ≤ t) :
+    Evolved G.rate G.leaf (G.live t) (G.post t) := by
+  sorry
+
+theorem persists {E : Type*} [Fintype E] (G : Dated E)
+    (t : ℝ) (ht : 0 ≤ t) (i : E) (hi : i ∈ G.live t) :
+    Persists G.rate i (G.birth i) (G.post (G.birth i)) t (G.post t) := by
+  sorry
+
+theorem hazard_density {E : Type*} [Fintype E] (G : Dated E)
+    (t : ℝ) (ht : t ∉ ages G.birth) :
+    G.hazard t = profileDensity G.records t := by
+  sorry
+
+theorem probability {E : Type*} [Fintype E] (G : Dated E)
+    : Integrable G.hazard ∧ 0 ≤ G.hazard ∧ (∫ x, G.hazard x) = 1 := by
+  sorry
+
+theorem finite_power_coefficients_unique {n : ℕ} (x c : Fin n → ℝ)
+    (hx : Function.Injective x)
+    (hm : ∀ j : Fin n, (∑ i : Fin n, c i * x i ^ (j : ℕ)) = 0) :
+    c = 0 := by
+  sorry
+
+theorem finite_exp_coefficients_unique_fintype {ι : Type*} [Fintype ι]
+    (rates c : ι → ℝ) (hRates : Function.Injective rates) {a b : ℝ} (hab : a < b)
+    (hf : ∀ t ∈ Set.Ioo a b, (∑ i : ι, c i * Real.exp (rates i * t)) = 0) :
+    c = 0 := by
+  sorry
+
+theorem jc_pair_match_marginal (z : ℝ) (s : Bool) :
+    (∑ a : Fin 4, ∑ b : Fin 4,
+      if decide (a = b) = s then jcPairProbability z a b else 0) =
+      matchProbability z s := by
+  sorry
+
+theorem linked_score_moment (z : ℝ) (n : ℕ) : conditionalMoment z n = z^n := by
+  sorry
+
+theorem conditional_laplace_sample (ν t : ℝ) (k : ℕ) :
+    conditionalMoment (Real.exp (-ν*t)) k = Real.exp (-(ν*(k:ℝ))*t) := by
+  sorry
+
+theorem pattern_score_bound (w : List Bool) : |patternScore w| ≤ 1 := by
+  sorry
+
+theorem mask_moments {f : ℝ → ℝ} {ν : ℝ}
+    (hf : Integrable f) (hs : ∀ t < 0, f t = 0) (hν : 0 < ν)
+    (L : ℕ) (hz : ∀ w : List Bool, w.length = L → maskLaw f ν w = 0)
+    (k : ℕ) (hk : k ≤ L) : (∫ t, f t * Real.exp (-ν*t)^k) = 0 := by
+  sorry
+
+theorem edge_sample_integral_formula (ν : ℝ) (e : ExpEdge)
+    (hν : 0 < ν) (he : 0 < e.rate) (k : ℕ) :
+    (pieceFromEdge ν e).sample k = edgeLaplaceIntegralFormula ν e k := by
+  sorry
+
+theorem edge_power_integral (e : ExpEdge) (he : e.Valid)
+    {ν : ℝ} (hν : 0 < ν) (k : ℕ) :
+    (∫ t, e.coeff t * Real.exp (-e.rate*t) * Real.exp (-ν*t)^k) =
+    (pieceFromEdge ν e).sample k := by
+  sorry
+
+theorem profile_power_integral {ι : Type*} [Fintype ι]
+    (E : ι → ExpEdge) (he : ∀ i, (E i).Valid)
+    {ν : ℝ} (hν : 0 < ν) (k : ℕ) :
+    (∫ t, profileDensity E t * Real.exp (-ν*t)^k) = profileSamples ν (flatten E) k := by
+  sorry
+
+theorem continuous_moments {f : ℝ → ℝ} {ν : ℝ}
+    (hf : Integrable f) (hs : ∀ t < 0, f t = 0) (hν : 0 < ν)
+    (hm : ∀ k : ℕ, (∫ t, f t * Real.exp (-ν*t)^k) = 0)
+    {φ : ℝ → ℝ} (hφ : Continuous φ) :
+    (∫ t, f t * φ (Real.exp (-ν*t))) = 0 := by
+  sorry
+
+theorem clock_moment_unique {f : ℝ → ℝ} {ν : ℝ}
+    (hf : Integrable f) (hs : ∀ t < 0, f t = 0) (hν : 0 < ν)
+    (hm : ∀ k : ℕ, (∫ t, f t * Real.exp (-ν*t)^k) = 0)
+    {x : ℝ} (hx : ContinuousAt f x) : f x = 0 := by
+  sorry
+
+theorem all_samples_profile {ι κ : Type*} [Fintype ι] [Fintype κ] {ν : ℝ}
+    (E : ι → ExpEdge) (F : κ → ExpEdge)
+    (hE : ∀ i, (E i).Valid) (hF : ∀ j, (F j).Valid)
+    (hs : ∀ i, 0 ≤ (E i).birth) (ht : ∀ j, 0 ≤ (F j).birth)
+    (hν : 0 < ν)
+    (hz : profileSamples ν (flatten E) = profileSamples ν (flatten F))
+    (t : ℝ) (h : t ∉ profileEndpoints E ∪ profileEndpoints F) :
+    profileDensity E t = profileDensity F t := by
+  sorry
+
+theorem time_iff_spectrum {ι κ : Type*} [Fintype ι] [Fintype κ]
+    (E : ι → ExpEdge) (F : κ → ExpEdge)
+    (hE : ∀ i, (E i).Valid) (hF : ∀ j, (F j).Valid)
+    (hs : ∀ i, 0 ≤ (E i).birth) (ht : ∀ j, 0 ≤ (F j).birth) :
+    SameTimeLaw E F ↔ spectrum E = spectrum F := by
+  sorry
+
+theorem same_rates {E F : Type*} [Fintype E] [Fintype F]
+    (P : E → ExpEdge) (Q : F → ExpEdge)
+    (hP : ∀ i, (P i).Valid) (hQ : ∀ j, (Q j).Valid) (he : spectrum P = spectrum Q) :
+    profileRates P = profileRates Q := by
+  sorry
+
+theorem separated_profiles_identifiable {ι κ : Type*} [Fintype ι] [Fintype κ]
+    (E : ι → ExpEdge) (F : κ → ExpEdge)
+    (hE : ∀ i, (E i).Valid) (hF : ∀ j, (F j).Valid)
+    (hEs : Function.Injective (fun i => (E i).rate))
+    (hFs : Function.Injective (fun j => (F j).rate))
+    (heq : ∀ t, t ∉ profileEndpoints E ∪ profileEndpoints F →
+      profileDensity E t = profileDensity F t) :
+    (∀ i, ∃! j, E i = F j) ∧ (∀ j, ∃! i, F j = E i) := by
+  sorry
+
+section
+variable {E : Type*} [Fintype E] [DecidableEq E]
 theorem model_derived_profiles_identifiable
     {F : Type*} [Fintype F] [DecidableEq F]
     (κ : E → ℝ) (κ' : F → ℝ)
@@ -368,51 +244,30 @@ theorem model_derived_profiles_identifiable
     (∀ e, ∃! f, edgeFromBirth κ b d B e = edgeFromBirth κ' b' d' B' f) ∧
     (∀ f, ∃! e, edgeFromBirth κ' b' d' B' f = edgeFromBirth κ b d B e) := by
   sorry
+end
 
-/-- Lemma 2: finite Vandermonde uniqueness. -/
-theorem finite_power_coefficients_unique {n : ℕ} (x c : Fin n → ℝ)
-    (hx : Function.Injective x)
-    (hm : ∀ j : Fin n, (∑ i : Fin n, c i * x i ^ (j : ℕ)) = 0) :
-    c = 0 := by
-  sorry
-
-/-- Lemma 2: local spectral uniqueness. -/
-theorem finite_exp_coefficients_unique_fintype {ι : Type*} [Fintype ι]
-    (λ c : ι → ℝ) (hλ : Function.Injective λ) {a b : ℝ} (hab : a < b)
-    (hf : ∀ t ∈ Set.Ioo a b, (∑ i : ι, c i * Real.exp (λ i * t)) = 0) :
-    c = 0 := by
-  sorry
-
-/-- Theorem 3: arbitrary finite positive separated edge-family recovery. -/
-theorem separated_profiles_identifiable {ι κ : Type*} [Fintype ι] [Fintype κ]
+theorem tracked_identification {ι κ : Type*} [Fintype ι] [Fintype κ]
     (E : ι → ExpEdge) (F : κ → ExpEdge)
     (hE : ∀ i, (E i).Valid) (hF : ∀ j, (F j).Valid)
-    (hEs : Function.Injective (fun i => (E i).rate))
-    (hFs : Function.Injective (fun j => (F j).rate))
-    (heq : ∀ t, t ∉ profileEndpoints E ∪ profileEndpoints F →
-      profileDensity E t = profileDensity F t) :
+    (ht : Trackable E) (hs : Trackable F) (heq : spectrum E = spectrum F) :
     (∀ i, ∃! j, E i = F j) ∧ (∀ j, ∃! i, F j = E i) := by
   sorry
 
-/-- Theorem 4: recovered endpoints determine incidence. -/
 theorem recovered_incidence (e₁ e₂ f₁ f₂ : ExpEdge)
     (h₁ : e₁ = f₁) (h₂ : e₂ = f₂) : e₁.Follows e₂ ↔ f₁.Follows f₂ := by
   sorry
 
-/-- Equation 5: endpoint mass from the observed amplitude. -/
 theorem boundary_mass_from_amplitude (κ p b t : ℝ) (hκ : κ ≠ 0) :
     massAt (κ * p * Real.exp (κ * b)) κ t =
       p * Real.exp (-κ * (t - b)) := by
   sorry
 
-/-- Equation 6: joint inheritance and correlation inverse. -/
 theorem diagonal_ratio_inverse (p γ ρ : ℝ) (hp : p ≠ 0)
     (hγ : γ ≠ 0) (hγ1 : γ ≠ 1) :
     decodeGamma ((p * leftMass γ ρ) / p) ((p * rightMass γ ρ) / p) = γ ∧
     decodeRho ((p * leftMass γ ρ) / p) ((p * rightMass γ ρ) / p) = ρ := by
   sorry
 
-/-- Theorem 4: uniqueness of inheritance and correlation. -/
 theorem pair_inheritance_injective (γ ρ γ' ρ' : ℝ)
     (hγ : γ ≠ 0) (hγ1 : γ ≠ 1)
     (hL : leftMass γ ρ = leftMass γ' ρ')
@@ -420,7 +275,19 @@ theorem pair_inheritance_injective (γ ρ γ' ρ' : ℝ)
     γ = γ' ∧ ρ = ρ' := by
   sorry
 
-/-- Corollary 5: full labelled-network assembly from leaf-wise geometry. -/
+theorem decode_iff {E : Type*} [Fintype E] (G : Dated E)
+    (t : ℝ) (c l r : E) (γ ρ : ℝ) :
+    G.HybridAt t c l r γ ρ ↔ G.Geometry t c l r ∧
+      decode (G.records c) (G.records l) (G.records r) t = (γ,ρ) := by
+  sorry
+
+theorem time_identification {E F : Type*} [Fintype E] [Fintype F] (G : Dated E)
+    (H : Dated F)
+    (hG : Trackable G.records) (hH : Trackable H.records)
+    (h : ∀ s : Set ℝ, MeasurableSet s →
+      (∫ t in s, G.hazard t) = ∫ t in s, H.hazard t) : G.Identical H := by
+  sorry
+
 theorem leafwise_geometry_assembly {H E F : Type*}
     (A : E → EdgeGeometry) (B : F → EdgeGeometry)
     (a : H → E → Prop) (b : H → F → Prop)
@@ -434,60 +301,79 @@ theorem leafwise_geometry_assembly {H E F : Type*}
     (∀ e f, A e = B f → ∀ h, a h e ↔ b h f) := by
   sorry
 
-/-- Corollary 6: one of the first three local jets detects each binary event. -/
 theorem at_most_three_rate_jump_detected {n : ℕ} (hn : n ≤ 3)
-    (λ c : Fin n → ℝ) (hλ : Function.Injective λ) (hc : c ≠ 0) :
+    (rates c : Fin n → ℝ) (hRates : Function.Injective rates) (hc : c ≠ 0) :
     (∑ i : Fin n, c i) ≠ 0 ∨
-    (∑ i : Fin n, c i * λ i) ≠ 0 ∨
-    (∑ i : Fin n, c i * λ i ^ 2) ≠ 0 := by
+    (∑ i : Fin n, c i * rates i) ≠ 0 ∨
+    (∑ i : Fin n, c i * rates i ^ 2) ≠ 0 := by
   sorry
 
-/-- Lemma 7: actual JC pair kernel gives the match marginal. -/
-theorem jc_pair_match_marginal (z : ℝ) (s : Bool) :
-    (∑ a : Fin 4, ∑ b : Fin 4,
-      if decide (a = b) = s then jcPairProbability z a b else 0) =
-      matchProbability z s := by
+theorem full_support {E : Type*} [Fintype E] (G : Dated E)
+    (hm : G.Mixing) (t : ℝ) (ht : 0 ≤ t) :
+    PairPositive (G.live t) (G.post t) := by
   sorry
 
-/-- Lemma 7: literal linked-block score expectation. -/
-theorem linked_score_moment (z : ℝ) (n : ℕ) : conditionalMoment z n = z^n := by
+theorem split_jump {E : Type*} [Fintype E] (G : Dated E)
+    (t : ℝ) (ht : 0 < t) (ha : t ∈ ages G.birth)
+    (c l r : E) (γ ρ : ℝ) (he : G.event t = .split c l r γ ρ) :
+    jumpMass G.records t = -(2 * G.pre t ht c c * crossMass γ ρ) := by
   sorry
 
-/-- Equation 7: known-clock conditional Laplace sample. -/
-theorem conditional_laplace_sample (ν t : ℝ) (k : ℕ) :
-    conditionalMoment (Real.exp (-ν*t)) k = Real.exp (-(ν*(k:ℝ))*t) := by
+theorem join_jump {E : Type*} [Fintype E] (G : Dated E)
+    (t : ℝ) (ht : 0 < t) (ha : t ∈ ages G.birth)
+    (C : Finset E) (p : E) (he : G.event t = .join C p) :
+    jumpMass G.records t = (∑ i ∈ C, ∑ j ∈ C, G.pre t ht i j) -
+      ∑ i ∈ C, G.pre t ht i i := by
   sorry
 
-/-- Section 5: observed linked score has absolute value at most one. -/
-theorem pattern_score_bound (w : List Bool) : |patternScore w| ≤ 1 := by
+theorem hybrid_detection {E : Type*} [Fintype E] (G : Dated E)
+    (t : ℝ) (ht : 0 < t) :
+    jumpMass G.records t < 0 ↔ G.HybridAge t ∧ (G.event t).Mixing := by
   sorry
 
-/-- Lemma 8: monic filter recurrence propagates prefix zeros. -/
+theorem merge_detection {E : Type*} [Fintype E] (G : Dated E)
+    (hm : G.Mixing) (t : ℝ) (ht : 0 < t) :
+    0 < jumpMass G.records t ↔ G.MergeAge t := by
+  sorry
+
+theorem same_size {E F : Type*} [Fintype E] [Fintype F] (G : Dated E)
+    (H : Dated F) (hm : G.Mixing) (hn : H.Mixing)
+    (hr : G.Reduced) (hs : H.Reduced) (he : spectrum G.records = spectrum H.records) :
+    ages G.birth = ages H.birth ∧ Fintype.card E = Fintype.card F := by
+  sorry
+
+theorem same_records {E : Type*} [Fintype E] (G H : Dated E)
+    {q : ℝ} (hq : q < 1) (hg : G.Fixed q) (hh : H.Fixed q)
+    (he : spectrum G.records = spectrum H.records)
+    (h₀ : G.leaf = H.leaf) (h₁ : G.birth = H.birth)
+    (h₂ : G.death = H.death) (h₃ : G.rate = H.rate)
+    (hdir : ∀ t ∈ ages G.birth, (G.event t).direction = (H.event t).direction) :
+    G.records = H.records := by
+  sorry
+
+theorem finite_fiber {F : Type*} [Fintype F]
+    (G : Dated F) (E : Type*) [Fintype E]
+    (q : ℝ) (hq : q < 1) (hr : G.Reduced) (hf : G.Fixed q) :
+    (G.Alternatives q E).Finite ∧
+      ((G.Alternatives q E).Nonempty → Fintype.card F = Fintype.card E) := by
+  sorry
+
+theorem clearing_identity (ps : List LaplacePiece)
+    (hpos : ∀ p ∈ ps, 0 < p.rate) (k : ℕ) :
+    commonDenominator ps k * sampleSum ps k = termSum (clearedTerms ps) k := by
+  sorry
+
 theorem factors_zero_of_prefix (xs : List ℝ) (f : Sequence)
     (hf : applyFactors xs f = 0)
     (hinit : ∀ k < xs.length, f k = 0) : f = 0 := by
   sorry
 
-/-- Lemma 8: derived endpoint annihilator has order at most 8B squared. -/
 theorem bounded_endpoint_zero (B M : ℕ) (ts : List ExpTerm)
     (hM : M ≤ 2 * B) (hcount : ts.length ≤ 2 * M)
     (hdeg : ∀ t ∈ ts, t.factors.length < M)
     (hinit : ∀ k < 8 * B * B, termSum ts k = 0) : termSum ts = 0 := by
   sorry
 
-/-- Lemma 8: literal endpoint fractions give the cleared sequence. -/
-theorem clearing_identity (ps : List LaplacePiece)
-    (hpos : ∀ p ∈ ps, 0 < p.rate) (k : ℕ) :
-    commonDenominator ps k * sampleSum ps k = termSum (clearedTerms ps) k := by
-  sorry
-
-/-- Equation 8: actual edge records give normalized endpoint samples. -/
-theorem edge_sample_integral_formula (ν : ℝ) (e : ExpEdge)
-    (hν : 0 < ν) (he : 0 < e.rate) (k : ℕ) :
-    (pieceFromEdge ν e).sample k = edgeLaplaceIntegralFormula ν e k := by
-  sorry
-
-/-- Theorem 9 finite core: first 8B squared profile samples determine all samples. -/
 theorem finite_profile_laplace_extension (B : ℕ) (ν : ℝ)
     (es fs : List ExpEdge) (hν : 0 < ν)
     (he : es.length ≤ B) (hf : fs.length ≤ B)
@@ -496,10 +382,411 @@ theorem finite_profile_laplace_extension (B : ℕ) (ν : ℝ)
     profileSamples ν es = profileSamples ν fs := by
   sorry
 
-/-- Corollary 10 finite core: one global unknown clock preserves normalized edge samples. -/
+theorem grouped_determination (ps qs : List LaplacePiece) (xs : List ℝ)
+    (hp : ∀ p ∈ ps, 0 < p.rate ∧ p.leftNode ∈ xs ∧ p.rightNode ∈ xs)
+    (hq : ∀ q ∈ qs, 0 < q.rate ∧ q.leftNode ∈ xs ∧ q.rightNode ∈ xs)
+    (hinit : ∀ k < xs.length * (ps.length + qs.length), sampleSum ps k = sampleSum qs k) :
+    sampleSum ps = sampleSum qs := by
+  sorry
+
+theorem fixed_mask_profile {ι κ : Type*} [Fintype ι] [Fintype κ]
+    (E : ι → ExpEdge) (F : κ → ExpEdge)
+    (hE : ∀ i, (E i).Valid) (hF : ∀ j, (F j).Valid)
+    (hs : ∀ i, 0 ≤ (E i).birth) (ht : ∀ j, 0 ≤ (F j).birth)
+    (hL : Linked E) (hR : Linked F) (ν : ℝ) (hν : 0 < ν) (L : ℕ)
+    (hsize : (births E ∪ births F).card * (Fintype.card ι + Fintype.card κ) ≤ L+1)
+    (hz : ∀ w : List Bool, w.length = L →
+      maskLaw (profileDensity E) ν w = maskLaw (profileDensity F) ν w) :
+    ∀ t, t ∉ profileEndpoints E ∪ profileEndpoints F →
+      profileDensity E t = profileDensity F t := by
+  sorry
+
+theorem masks_iff_spectrum {ι κ : Type*} [Fintype ι] [Fintype κ]
+    (E : ι → ExpEdge) (F : κ → ExpEdge)
+    (hE : ∀ i, (E i).Valid) (hF : ∀ j, (F j).Valid)
+    (hs : ∀ i, 0 ≤ (E i).birth) (ht : ∀ j, 0 ≤ (F j).birth)
+    (hL : Linked E) (hR : Linked F) (ν : ℝ) (hν : 0 < ν) (B : ℕ)
+    (hp : Fintype.card ι ≤ B) (hq : Fintype.card κ ≤ B) :
+    (∀ w : List Bool, w.length = (2*B-1)*(2*B)-1 →
+      maskLaw (profileDensity E) ν w = maskLaw (profileDensity F) ν w) ↔
+      spectrum E = spectrum F := by
+  sorry
+
+theorem block_identification {E F : Type*} [Fintype E] [Fintype F] (G : Dated E)
+    (H : Dated F)
+    (hG : Trackable G.records) (hH : Trackable H.records)
+    (ν : ℝ) (hν : 0 < ν) (B : ℕ) (hp : Fintype.card E ≤ B) (hq : Fintype.card F ≤ B)
+    (hz : ∀ w : List Bool, w.length = (2*B-1)*(2*B)-1 →
+      maskLaw G.hazard ν w = maskLaw H.hazard ν w) : G.Identical H := by
+  sorry
+
+theorem mask_event_ages {E F : Type*} [Fintype E] [Fintype F] (G : Dated E)
+    (H : Dated F) (hm : G.Mixing) (hn : H.Mixing)
+    (ν : ℝ) (hν : 0 < ν) (B : ℕ) (hp : Fintype.card E ≤ B) (hq : Fintype.card F ≤ B)
+    (hz : ∀ w : List Bool, w.length = (2*B-1)*(2*B)-1 →
+      maskLaw G.hazard ν w = maskLaw H.hazard ν w) :
+    G.HybridAge = H.HybridAge ∧ G.MergeAge = H.MergeAge := by
+  sorry
+
 theorem rescaled_edge_sample (ν : ℝ) (e : ExpEdge) (hν : 0 < ν) (k : ℕ) :
     (pieceFromEdge 1 (rescaledEdge ν e)).sample k =
       (pieceFromEdge ν e).sample k := by
   sorry
+
+theorem scale_mask {E : Type*} [Fintype E] (G : Dated E) {ν : ℝ}
+    (hν : 0 < ν) (w : List Bool) :
+    maskLaw (G.scale hν).hazard 1 w = maskLaw G.hazard ν w := by
+  sorry
+
+theorem unknown_clock {E F : Type*} [Fintype E] [Fintype F] (G : Dated E)
+    (H : Dated F)
+    (hG : Trackable G.records) (hH : Trackable H.records)
+    (ν ω : ℝ) (hν : 0 < ν) (hω : 0 < ω) (B : ℕ)
+    (hp : Fintype.card E ≤ B) (hq : Fintype.card F ≤ B)
+    (hz : ∀ w : List Bool, w.length = (2*B-1)*(2*B)-1 →
+      maskLaw G.hazard ν w = maskLaw H.hazard ω w) :
+    (G.scale hν).Identical (H.scale hω) := by
+  sorry
+
+theorem cross_profile (p s m r k a b : ℝ) (hp : 0 < p) (hp' : p < 1)
+    (hm : s < m) (hr : m < r) (hk : 0 < k) (ha : 0 < a) (hb : 0 < b) :
+    (∀ i, (crossProfile p s m r k a b i).Valid) ∧
+    Onset (crossProfile p s m r k a b) s ∧
+    (∫ t, profileDensity (crossProfile p s m r k a b) t) = 1 := by
+  sorry
+
+theorem first_contact {E F : Type*} [Fintype E] [Fintype F]
+    (P : E → ExpEdge) (Q : F → ExpEdge)
+    (hP : ∀ i, (P i).Valid) (hQ : ∀ j, (Q j).Valid)
+    (s t : ℝ) (hs : 0 ≤ s) (ht : 0 ≤ t) (h₁ : Onset P s) (h₂ : Onset Q t)
+    (ν : ℝ) (hν : 0 < ν) (L B : ℕ) (hB : 8*B*B ≤ L+1)
+    (hE : Fintype.card E ≤ B) (hF : Fintype.card F ≤ B)
+    (hz : ∀ w : List Bool, w.length = L →
+      maskLaw (profileDensity P) ν w = maskLaw (profileDensity Q) ν w) :
+    s = t := by
+  sorry
+
+theorem birth_embedding {E F : Type*} [Fintype E] [Fintype F] (G : Dated E) (H : Dated F)
+    (hg : Trackable G.records) (he : spectrum G.records = spectrum H.records) :
+    ∃ f : E ↪ F, ∀ i, H.rate (f i) = G.rate i ∧ H.birth (f i) = G.birth i := by
+  sorry
+
+theorem minimal_identification {E F : Type*} [Fintype E] [Fintype F] (G : Dated E) (H : Dated F)
+    (hg : Trackable G.records) (he : spectrum G.records = spectrum H.records)
+    (hc : Fintype.card F ≤ Fintype.card E) : G.Identical H := by
+  sorry
+
+theorem mixing_identification {E F : Type*} [Fintype E] [Fintype F] (G : Dated E) (H : Dated F)
+    (hg : Trackable G.records) (hm : G.Mixing) (hn : H.Mixing)
+    (hs : H.Reduced) (he : spectrum G.records = spectrum H.records) : G.Identical H := by
+  sorry
+
+theorem mixing_block {E F : Type*} [Fintype E] [Fintype F] (G : Dated E) (H : Dated F)
+    (hg : Trackable G.records) (hm : G.Mixing) (hn : H.Mixing)
+    (hs : H.Reduced) (ν : ℝ) (hν : 0 < ν) (B : ℕ)
+    (hp : Fintype.card E ≤ B) (hq : Fintype.card F ≤ B)
+    (hz : ∀ w : List Bool, w.length = (2*B-1)*(2*B)-1 →
+      maskLaw G.hazard ν w = maskLaw H.hazard ν w) : G.Identical H := by
+  sorry
+
+section
+open SpectralRecovery.Funnel
+theorem witnesses :
+    check false false = true ∧ level false = 1 ∧
+    check true true = true ∧ check true false = true ∧ level true = 3 := by
+  sorry
+end
+
+section
+open SpectralRecovery.Funnel
+theorem common_collapse {X : Type*} (K : ℝ → X → X) (hk : SemigroupLaw K) (evaluate : X → ℝ)
+    (F : Bool → X) (T : Bool → ℝ) (R : Route) (u : ℝ) (hu : 0 ≤ u)
+    (ht : R.clock T u) :
+    R.common K evaluate F (K u) =
+      R.prob true * evaluate (K (T true) (F true)) +
+      R.prob false * evaluate (K (T false) (F false)) := by
+  sorry
+end
+
+section
+open SpectralRecovery.Funnel
+theorem common_examples {X : Type*} (K : ℝ → X → X) (hk : SemigroupLaw K) (evaluate : X → ℝ)
+    (F : Bool → X) (γ p : ℝ) :
+    (pulse γ p).common K evaluate F (K 0) = (simple γ).common K evaluate F (K 0) ∧
+    (extended γ p).common K evaluate F (K 0) = (simple γ).common K evaluate F (K 0) := by
+  sorry
+end
+
+section
+open SpectralRecovery.Funnel
+theorem pulse_all_samples (γ p : ℝ) (n : ℕ) (F : List Bool → ℝ) :
+    (pulse γ p).independent n F = (simple γ).independent n F := by
+  sorry
+end
+
+section
+open SpectralRecovery.Switch
+theorem graph_checks :
+    check false = true ∧ check true = true ∧ twins false = true ∧ twins true = false ∧
+    certificate false = true ∧ certificate true = true ∧
+    (∀ g : Bool, ∀ i : Lane, routeWeight g i = 1/6) := by
+  sorry
+end
+
+section
+open SpectralRecovery.Switch
+theorem pair_indistinguishable (f : (Bool × Bool) × List Bool → ℝ) :
+    recordsLaw false f = recordsLaw true f := by
+  sorry
+end
+
+section
+open SpectralRecovery.Switch
+theorem triple_distinguishable (r : ℝ) (hr : 0 < r) (hr' : r < 1) :
+    survival true r < survival false r := by
+  sorry
+end
+
+theorem triple_contrast {Ω Ψ : Type*} [MeasurableSpace Ω] [MeasurableSpace Ψ]
+    (μ : Measure Ω) (ν : Measure Ψ) [IsFiniteMeasure μ] [IsFiniteMeasure ν]
+    (X Y Z : Contrast Ω) (U V W : Contrast Ψ) (q : ℝ)
+    (hm : ∀ a b c, scoreTest μ X Y Z a b c = scoreTest ν U V W a b c) :
+    tailTest μ X Y Z q = tailTest ν U V W q := by
+  sorry
+
+theorem linked_triple {Ω Ψ : Type*} [MeasurableSpace Ω] [MeasurableSpace Ψ]
+    (μ : Measure Ω) (ν : Measure Ψ) [IsFiniteMeasure μ] [IsFiniteMeasure ν]
+    (X Y Z : Contrast Ω) (U V W : Contrast Ψ) (q r : ℝ) (hr : 0 < r) (hr' : r < 1)
+    (hg : tailTest μ X Y Z q = Switch.survival false r)
+    (hh : tailTest ν U V W q = Switch.survival true r) :
+    ∃ a b c, scoreTest μ X Y Z a b c ≠ scoreTest ν U V W a b c := by
+  sorry
+
+theorem rate_drop (κ n other u v : ℝ) (hk : 0 < κ) (hn : 2 ≤ n) (hw : v ≤ u) :
+    κ*((n-1)*(n-2)/2) + other + v < κ*(n*(n-1)/2) + other + u := by
+  sorry
+
+theorem path_expansion {P : Finset ℝ} {f : ℝ → ℝ}
+    (h : Path P f) : Expansion P f := by
+  sorry
+
+theorem axis_fractions {X R : Finset ℝ}
+    {f : Sequence} (pos : ∀ r ∈ R, 0 < r) (h : Axis X R f) :
+    Fractions X R f := by
+  sorry
+
+theorem axis_identification {X Y R S : Finset ℝ} {f g : Sequence}
+    (hr : ∀ r ∈ R, 0 < r) (hs : ∀ r ∈ S, 0 < r)
+    (h : Axis X R f) (j : Axis Y S g)
+    (init : ∀ k < (X ∪ Y).card * (R ∪ S).card, f k = g k) : f = g := by
+  sorry
+
+theorem grid_identification {ι : Type*} [Fintype ι]
+    (F G : (ι → ℕ) → ℝ) (A H : ℕ) (hf : Histories A H F)
+    (hg : Histories A H G)
+    (grid : ∀ m, (∀ i, m i < (2*A)*(2*H)) → F m = G m) : F = G := by
+  sorry
+
+theorem scores_iff_law {ι Ω Ψ : Type*} [Fintype ι] [MeasurableSpace Ω] [MeasurableSpace Ψ]
+    (μ : Measure Ω) (ν : Measure Ψ) [IsFiniteMeasure μ] [IsFiniteMeasure ν]
+    (X : ι → Contrast Ω) (Y : ι → Contrast Ψ) :
+    scores μ X = scores ν Y ↔
+      μ.map (fun w i => (X i).z w) = ν.map (fun w i => (Y i).z w) := by
+  sorry
+
+theorem joint_identification {ι Ω Ψ : Type*} [Fintype ι] [MeasurableSpace Ω] [MeasurableSpace Ψ]
+    (μ : Measure Ω) (ν : Measure Ψ) [IsFiniteMeasure μ] [IsFiniteMeasure ν]
+    (X : ι → Contrast Ω) (Y : ι → Contrast Ψ) (A H : ℕ)
+    (hx : Histories A H (scores μ X)) (hy : Histories A H (scores ν Y)) :
+    (∀ k, (∀ i, k i < (2*A)*(2*H)) → scores μ X k = scores ν Y k) ↔
+      μ.map (fun w i => (X i).z w) = ν.map (fun w i => (Y i).z w) := by
+  sorry
+
+section
+open SpectralRecovery.Switch
+theorem site_score (a b c : ℝ) (i : Fin 4) : cherryScore a b c i = a^2*b*c := by
+  sorry
+end
+
+section
+open SpectralRecovery.Switch
+theorem mode_calendar : ∀ p : Triple, classCheck p = true := by
+  sorry
+end
+
+section
+open SpectralRecovery.Switch
+theorem term_formula (k m : ℝ) (hk : 0 < k) (hm : 0 < m) (e l : ℕ) :
+    term k m e l = base₃ k m *
+    ((1-(decay k*decay m)^e) * ((decay m^l)^2+(decay m^12)^2)/2 +
+      decay k^e * decay m^l * (decay m^12)^2) := by
+  sorry
+end
+
+section
+open SpectralRecovery.Switch
+theorem one_site (k m : ℝ) (hk : 0 < k) (hm : 0 < m) (f : List ℕ → ℝ) :
+    meanSite k m true f < meanSite k m false f := by
+  sorry
+end
+
+section
+open Finset SpectralRecovery.Packets
+theorem box_coefficients {ι R S : Type*} [Fintype ι] [Fintype R] [Fintype S]
+    (x : R → ι → ℝ) (c : R → ℝ)
+    (y : S → ι → ℝ) (d : S → ℝ) (u a b : ι → ℝ) (hle : ∀ i, a i < b i)
+    (h : BoxLaw a b (density x c) (density y d)) :
+    coefficient x c u = coefficient y d u := by
+  sorry
+end
+
+section
+open Finset SpectralRecovery.Packets
+theorem power_coefficients {ι R S : Type*} [Fintype ι] [Fintype R] [Fintype S]
+    (x : R → ι → ℝ) (c : R → ℝ)
+    (y : S → ι → ℝ) (d : S → ℝ) (u : ι → ℝ) (K : ℕ) (hk : 0 < K)
+    (bound : ∀ i, (univ.image (fun r => x r i) ∪ univ.image (fun s => y s i)).card ≤ K)
+    (eq : ∀ t : ι → ℕ, (∀ i, t i < K) → powers x c t = powers y d t) :
+    coefficient x c u = coefficient y d u := by
+  sorry
+end
+
+section
+open Finset SpectralRecovery.Packets
+theorem waiting_product (a b h : ℝ) (ls : List (ℝ × ℝ)) :
+    waits a b h ls = Real.exp (h*a-lastHazard h ls*b) * decays h ls := by
+  sorry
+end
+
+section
+open Finset SpectralRecovery.Packets
+theorem common_path {ι R S : Type} [Fintype ι] [Fintype R] [Fintype S]
+    (n : ι → ℕ) (hn : ∀ i, 2 ≤ n i) (a b : ι → ℝ)
+    (x : R → ι → ℝ) (c : R → ℝ) (y : S → ι → ℝ) (d : S → ℝ)
+    (u : ι → ℝ) (hu : ∀ i, 0 < u i)
+    (lo hi : ι → ℝ) (hab : ∀ i, lo i < hi i)
+    (h : BoxLaw lo hi (pathLaw n a b x c) (pathLaw n a b y d)) :
+    coefficient x c u = coefficient y d u := by
+  sorry
+end
+
+section
+open Finset SpectralRecovery.Packets
+theorem packet_sizes (n m : ℕ) (hm : 0 < m) (h : 3*m ≤ n) :
+    ∃ s : Fin m → ℕ, (∀ i, 3 ≤ s i) ∧ Nonempty (Fin n ≃ (Σ i, Fin (s i))) := by
+  sorry
+end
+
+section
+open Finset SpectralRecovery.Packets
+theorem adjacent_sizes (K d x y : ℕ) (hd : 0 < d) (hx : x < K) (hy : y < K) :
+    3 ≤ 4^d*K+y ∧ 3*(4^d*K+y) ≤ 4^(d+1)*K+x ∧
+    4^(d+1)*K+x ≤ (4^(d+1)+1)*K := by
+  sorry
+end
+
+section
+open Finset SpectralRecovery.Packets
+theorem packet_order {P E : Type} [Fintype P] [Fintype E]
+    (x : P → E) (a : E → P) (ha : ∀ e, x (a e) = e) (B : Batch P) :
+    ∃ (_ : LinearOrder P) (r : E ≃ Fin (Fintype.card E)), B.Ordered (r ∘ x) (a ∘ r.symm) := by
+  sorry
+end
+
+section
+open Finset SpectralRecovery.Packets
+theorem load_classes {P F : Type} [Fintype P] [LinearOrder P] {n : ℕ} (B : Batch P)
+    (x : P → Fin n) (a : Fin n → P) (y : P → F)
+    (hx : B.Ordered x a) (h : B.load x = B.load y) :
+    Function.Injective (fun b => y (a b)) ∧ ∀ i, y i = y (a (x i)) := by
+  sorry
+end
+
+section
+open Finset SpectralRecovery.Packets
+theorem slope_load {P E F : Type} [Fintype P] [LinearOrder P] (B : Batch P)
+    (x : P → E) (y : P → F) (r t : P → ℝ)
+    (hr : ∀ i, 0 < r i) (h : B.slope x r = B.slope y t) :
+    r = t ∧ B.load x = B.load y := by
+  sorry
+end
+
+section
+open Finset SpectralRecovery.Packets
+theorem selected_placements {E F I P : Type} [Fintype P] [LinearOrder P] [Fintype E] {G : Layers E} {C : Cover G I} {n : I → ℕ} (A : Plan C n P) (H : Layers F)
+    (y : P → F) :
+    A.eligible H y ∧ A.slopes H y = A.slopes G A.atPop ↔
+    ∃ f : Placement G H, f.val ∘ A.atPop = y := by
+  sorry
+end
+
+section
+open Finset SpectralRecovery.Packets
+theorem trial_coefficient {E F I P : Type} [Fintype P] [LinearOrder P] [Fintype E] [Fintype I] [Fintype F] {G : Layers E} {C : Cover G I} {n : I → ℕ} (A : Plan C n P) (H : Layers F)
+    :
+    coefficient (A.slopes H) (A.weight H) (A.slopes G A.atPop) =
+    A.kernel G A.atPop * C.trials H n := by
+  sorry
+end
+
+section
+open Finset SpectralRecovery.Packets
+theorem observed_trials {E F I P : Type} [Fintype P] [LinearOrder P] [Fintype E] [Fintype I] [Fintype F] {G : Layers E} {C : Cover G I} {n : I → ℕ} (A : Plan C n P) (H : Layers F)
+    (h : A.Visible H) : C.trials G n = C.trials H n := by
+  sorry
+end
+
+section
+open Finset SpectralRecovery.Packets
+theorem matched_transitions {E F I : Type} [Fintype E] [Fintype F] [Fintype I] {G : Layers E} (C : Cover G I) (H : Layers F)
+    (K : ℕ) (L : I → ℕ) (hk : 0 < K)
+    (bound : (Fintype.card E)^2 + (Fintype.card F)^2 ≤ K) (h : C.Observed H K L) :
+    C.Carries H := by
+  sorry
+end
+
+section
+open Finset SpectralRecovery.Packets
+theorem recover_layers {E F I J : Type} [Fintype E] [Fintype F]
+    [Fintype I] [Fintype J] (G : Layers E) (H : Layers F)
+    (C : Cover G I) (D : Cover H J) (K : ℕ) (L : I → ℕ) (M : J → ℕ)
+    (hk : 0 < K) (bound : (Fintype.card E)^2 + (Fintype.card F)^2 ≤ K)
+    (h : C.Observed H K L) (j : D.Observed G K M) : Exact G H := by
+  sorry
+end
+
+section
+open Finset SpectralRecovery.Packets
+theorem sequence_curves {ι J Ω Ψ : Type} [Fintype ι] [Fintype J] [MeasurableSpace Ω] [MeasurableSpace Ψ]
+    {R S : Type} [Fintype R] [Fintype S]
+    (n : J → ℕ) (hn : ∀ i, 2 ≤ n i) (a b : J → ℝ)
+    (x : R → J → ℝ) (c : R → ℝ) (y : S → J → ℝ) (d : S → ℝ)
+    (μ : Measure Ω) (ν : Measure Ψ) [IsFiniteMeasure μ] [IsFiniteMeasure ν]
+    (X : ι → Contrast Ω) (Y : ι → Contrast Ψ) (A H : ℕ)
+    (hx : Histories A H (scores μ X)) (hy : Histories A H (scores ν Y))
+    (obs : Reading ι J)
+    (h₁ : obs.HasDensity (contrastLaw μ X) (pathLaw n a b x c))
+    (h₂ : obs.HasDensity (contrastLaw ν Y) (pathLaw n a b y d))
+    (grid : ∀ k, (∀ i, k i < (2*A)*(2*H)) → scores μ X k = scores ν Y k)
+    (u : J → ℝ) (hu : ∀ i, 0 < u i) : coefficient x c u = coefficient y d u := by
+  sorry
+end
+
+section
+open Finset SpectralRecovery.Packets
+theorem sequence_layers {ι J Ω Ψ E F I : Type} [Fintype ι] [Fintype J] [MeasurableSpace Ω] [MeasurableSpace Ψ] [Fintype E] [Fintype F]
+    [Fintype I]
+    (G : Layers E) (T : Layers F) (C : Cover G I) (D : Cover T J)
+    (K : ℕ) (L : I → ℕ) (M : J → ℕ) (hk : 0 < K)
+    (bound : (Fintype.card E)^2 + (Fintype.card F)^2 ≤ K)
+    (μ : Measure Ω) (ν : Measure Ψ) [IsFiniteMeasure μ] [IsFiniteMeasure ν]
+    (X : ι → Contrast Ω) (Y : ι → Contrast Ψ) (A H : ℕ)
+    (hx : Histories A H (scores μ X)) (hy : Histories A H (scores ν Y))
+    (h₁ : C.Design T K L (contrastLaw μ X) (contrastLaw ν Y))
+    (h₂ : D.Design G K M (contrastLaw ν Y) (contrastLaw μ X))
+    (grid : ∀ k, (∀ i, k i < (2*A)*(2*H)) → scores μ X k = scores ν Y k) :
+    Exact G T := by
+  sorry
+end
 
 end SpectralRecoveryChallenge

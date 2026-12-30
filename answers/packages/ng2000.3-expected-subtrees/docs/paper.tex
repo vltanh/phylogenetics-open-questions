@@ -1,8 +1,8 @@
 \documentclass[11pt]{article}
-\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[letterpaper,margin=1in,top=0.9in,bottom=0.9in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,booktabs,array,microtype}
 \usepackage[hidelinks]{hyperref}
-\hypersetup{pdftitle={High-confidence expected rooted subtrees are NP-complete},pdfauthor={The-Anh Vu-Le},pdfsubject={Research draft: an exact finite reduction verified in Lean}}
+\hypersetup{pdftitle={High-confidence expected rooted subtrees are NP-complete},pdfauthor={The-Anh Vu-Le},pdfsubject={Exact finite reductions for expected subtrees}}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
@@ -13,8 +13,8 @@
 \newcommand{\Disp}{\mathsf{Displays}}
 \newcommand{\Three}{\mathsf{3Color}}
 \title{High-confidence expected rooted subtrees\\are NP-complete}
-\author{Research draft for The-Anh Vu-Le}
-\date{November 29, 2026}
+\author{The-Anh Vu-Le}
+\date{}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -22,12 +22,13 @@ Ng, Steel and Wormald (2000) asked whether prescribed probabilities of rooted
 subtrees can be lifted to a distribution on complete rooted binary trees when
 every prescribed probability is at least a fixed confidence $c>0$.
 We give an exact reduction from graph three-coloring that settles the
-question for rationally encoded inputs: every fixed rational $0<c<1$
-gives an NP-complete problem, whereas $c=1$ is the known polynomial
-rooted-compatibility case. Hardness persists when every input subtree has
-three or six leaves, all input subtrees are jointly compatible, every taxon
-occurs in an input subtree, and the only prescribed probabilities are
-$a$, $(1+2a)/3$, and $1$, for a fixed rational $c\leq a<1$.
+question for rationally encoded inputs. Every fixed rational $0<c<1$
+gives an NP-complete problem, whereas $c=1$ gives the polynomial
+rooted-compatibility case. For any fixed rational $c\leq a<1$, hardness
+holds with prescribed probabilities restricted to $a$ and $(1+2a)/3$.
+The queries have three, four or six leaves, are jointly compatible, and
+collectively use all taxa. A second construction uses three or six leaves
+and allows certainty queries.
 Every yes-instance produced by the reduction has a distribution on at most
 four trees sharing one fixed backbone. Lean verifies the finite reduction
 for arbitrary candidate tree distributions, the input promises and size
@@ -49,7 +50,7 @@ on $\mathcal R(L)$ satisfying
   \sum_{T:\,T\text{ displays }t}\mu(T)=f(t)\qquad(t\in S).
 \]
 These are exact marginal equalities. The lower bound $f(t)\geq c$ is an
-input promise; it does not replace the equalities by inequalities.
+input promise. It does not replace the equalities by inequalities.
 
 Ng, Steel and Wormald~\cite{NSW} proved hardness when zero probabilities are
 allowed and noted tractability when all probabilities equal one. Their
@@ -66,38 +67,29 @@ subtree/probability records such that
 \[
  I(G,a)\text{ has a lift}\quad\Longleftrightarrow\quad G\text{ is three-colorable}.
 \]
-The equivalence holds for arbitrary finite distributions on complete
-binary trees, not just for the explicitly constructed witnesses.
+Every lift on complete binary trees yields a coloring.
 \end{theorem}
 
-For rational inputs, the usual finite probability distributions and
-real-valued distributions agree on feasibility: the linear system has
-rational coefficients and a nonnegative real solution if and only if it
-has a nonnegative rational solution. The finite reduction itself is proved
+Rational and real weights give the same feasibility criterion on rational
+inputs by the basic solution argument below. The finite reduction itself is proved
 over any linearly ordered field. Thus its reverse implication also applies
-directly to real weights; it does not require rationality of a proposed lift.
-
-\paragraph{Contribution and review status.}
-The proof is a direct graph-coloring reduction, rather than an invocation
-of a correlation-polytope oracle. A search for the original question and
-later work did not locate a resolution, but this search is not an
-exhaustive priority guarantee. This manuscript is a research draft, with
-machine-checked finite statements and independent computational checks.
-It has not received a recorded human line-by-line review or an endorsement
-from the original authors.
+directly to real weights. It does not require rationality of a proposed lift.
 
 \section{Literal binary trees and the conjunction gadget}
-The formal tree type has two constructors: a labeled leaf and a fork of
-two trees. A tree is valid when its leaf labels are distinct and are exactly
+A formal tree is a labeled leaf or a fork of two trees. A tree is valid when its leaf labels are distinct and are exactly
 the taxon set. A rooted triple $xy\mid z$ means that a clade contains $x,y$
 and excludes $z$, with all three labels distinct and present.
 
 \begin{lemma}[Display and actual restriction]\label{lem:restriction}
-For finite binary trees $T,t$ with distinct leaf labels, the following are
-equivalent: $T$ preserves every label and rooted triple of $t$; $T$ displays
-$t$ under the recursive branching criterion; and deleting from $T$ all
-labels absent from $t$, suppressing unary vertices, gives a tree equal to
-$t$ up to independent child swaps.
+For finite binary trees $T,t$ with distinct leaf labels, consider the
+following conditions.
+\begin{enumerate}
+\item $T$ preserves every label and rooted triple of $t$.
+\item $T$ displays $t$ under the recursive branching criterion.
+\item Deleting from $T$ all labels absent from $t$ and suppressing unary
+vertices gives $t$ up to independent child swaps.
+\end{enumerate}
+These conditions are equivalent.
 \end{lemma}
 \begin{proof}
 Restriction is defined recursively, returning an empty result for a deleted
@@ -108,12 +100,11 @@ labels are preserved. The recursive display criterion is equivalent to
 preserving every rooted triple, by induction on the query.
 For the converse from preserved triples to equal restricted trees, consider
 two distinct-leaf trees with the same leaf set. If one displays the other,
-its root split cannot cut across a child clade of the other: otherwise a
+its root split cannot cut across a child clade of the other. Otherwise a
 rooted triple required inside that child would straddle the split.
 Consequently the two root splits agree up to interchange. Apply the same
 argument to the two children. This proves equality up to child swaps by
-induction, including the singleton base case. The Lean development proves
-the entire implication, rather than assuming a tree-realization oracle.
+induction, including the singleton base case.
 \end{proof}
 
 For each Boolean index $i$, introduce three distinct taxa $i0,i1,i2$ and
@@ -124,10 +115,10 @@ write
 \]
 Add a distinct anchor taxon $\rho$. For a Boolean assignment $x$, attach the
 chosen trees $t_i$ or $\bar t_i$ successively along a rooted caterpillar
-backbone ending at $\rho$; denote the result by $C(x)$. The backbone and all
+backbone ending at $\rho$. Denote the result by $C(x)$. The backbone and all
 three-leaf blocks have the same positions for every assignment.
 
-Force the following triples with probability one:
+Prescribe probability one to the triples
 \begin{equation}\label{eq:sep}
  ip\,iq\mid jr\qquad
  (i\ne j;\ p,q,r\in\{0,1,2\};\ p\ne q).
@@ -152,7 +143,7 @@ The rooted triples of $(t_i,t_j)$ are its two within-block true triples
 and the cross-block triples in~\eqref{eq:sep}. Their preservation gives
 exactly the stated conjunction, using Lemma~\ref{lem:restriction}.
 The third possible rooted topology on a block need not be excluded from
-an arbitrary candidate tree: its Boolean value is simply false.
+an arbitrary candidate tree. It gives the Boolean value false.
 \end{proof}
 
 \section{High-confidence moments encode three-coloring}
@@ -171,7 +162,7 @@ The required Boolean moments are
 
 \begin{lemma}[Moment equivalence]\label{lem:moments}
 For $0\leq a<1$, a finite distribution satisfying
-\eqref{eq:singles}--\eqref{eq:edge} exists if and only if $G$ is
+\eqref{eq:singles} through \eqref{eq:edge} exists if and only if $G$ is
 three-colorable. A coloring gives a distribution on four outcomes with
 weights $a,d,d,d$.
 \end{lemma}
@@ -194,8 +185,8 @@ Set $Y_{v,k}=X_{v,k}\land\neg Z$. Then
  \Prb(Y_{v,k})=b-a=d.
 \]
 For any pair in~\eqref{eq:vertex} or~\eqref{eq:edge}, the gate is contained
-in the intersection on the positive support. Both have probability $a$;
-therefore the intersection outside the gate has probability zero.
+in the intersection on the positive support. Both have probability $a$.
+Therefore the intersection outside the gate has probability zero.
 The three $Y$ events at a vertex are consequently pairwise disjoint on
 positive outcomes. Their union has probability $3d=1-a$, equal to that of
 $\neg Z$, and is contained in $\neg Z$. Hence every positive outcome with
@@ -207,12 +198,12 @@ vertex-dependent selection of outcomes is used.
 \end{proof}
 
 \section{The complete input and its promises}
-There are $m=3n+1$ Boolean blocks. Block $0$ represents $Z$; block
+There are $m=3n+1$ Boolean blocks. Block $0$ represents $Z$. block
 $3v+k+1$ represents $X_{v,k}$ when vertices are indexed from zero.
 There are $3m+1=9n+4$ taxa including the anchor.
 
 For every indicator in~\eqref{eq:singles}, use the corresponding query
-$t_i$. For every conjunction in~\eqref{eq:gate}--\eqref{eq:edge}, use
+$t_i$. For every conjunction in~\eqref{eq:gate} through \eqref{eq:edge}, use
 $(t_i,t_j)$. Add all certainty triples~\eqref{eq:sep} and one further
 certainty query
 \[
@@ -232,7 +223,7 @@ distribution is a lift.
 Given any lift, every positive-weight tree satisfies the separator
 queries. Its three-leaf display indicators therefore satisfy the exact
 pair identities in Lemma~\ref{lem:gadget}. The marginal equations become
-\eqref{eq:singles}--\eqref{eq:edge}; Lemma~\ref{lem:moments} extracts a
+\eqref{eq:singles} through \eqref{eq:edge}. Lemma~\ref{lem:moments} extracts a
 proper coloring. Candidate trees are not assumed to have the constructed
 backbone or to use only the two chosen block topologies.
 \end{proof}
@@ -247,7 +238,7 @@ $[c,1]$ whenever $c\leq a\leq1$.
 \item All input queries are displayed by one complete tree, namely the
 canonical all-true tree.
 \item A feasible constructed instance has a four-entry weighted witness
-list; thus its support has size at most four. Each witness tree has
+list. Thus its support has size at most four. Each witness tree has
 exactly $9n+4$ distinct leaves and the same fixed backbone.
 \item The concrete list enumerated by the implementation has length at most
 \[
@@ -258,19 +249,18 @@ exactly $9n+4$ distinct leaves and the same fixed backbone.
 \begin{proof}
 The source graph is loopless, so every pair query uses two different
 blocks. Distinct colors at the same vertex also give different blocks.
-The explicit leaf labels prove validity and the stated sizes; the anchor
+The explicit leaf labels prove validity and the stated sizes. The anchor
 query establishes activity of the final taxon. Since
 $0\leq(1-a)/3\leq1-a$, one has $a\leq b\leq1$.
 The all-true canonical tree displays every single, every pair and every
 certainty triple.
 
 The four-entry witness is the list from Lemma~\ref{lem:moments}, pushed
-through the canonical-tree constructor. Entries of weight zero or equal
-trees may be merged or removed, so ``four-entry'' does not mean that four
-distinct trees are necessary. For the list bound, there are at most
-$27m^2$ separator records; the single and gate-pair lists have at most
-$3n$ records each; the vertex-pair list has at most $9n$; the edge-pair
-list has at most $3n^2$; and there are two distinguished records. Summing
+through the canonical-tree constructor. Zero weights can be dropped and weights on equal
+trees can be summed. For the list bound, there are at most
+$27m^2$ separator records. The single and gate-pair lists have at most
+$3n$ records each. The vertex-pair list has at most $9n$. The edge-pair
+list has at most $3n^2$. The gate single and anchor triple contribute one record each. Summing
 these bounds gives the displayed expression. Filters and repetitions do
 not increase it.
 \end{proof}
@@ -280,21 +270,63 @@ Identical rooted subtrees carry identical prescribed probabilities,
 so duplicate records may be removed to obtain the original formulation
 with a function on a set of subtrees. The same statement holds after
 identifying child order. Three-leaf separator queries involve different
-blocks, or the anchor; a Boolean single involves just one block.
+blocks, or the anchor. A Boolean single involves just one block.
 Gate and vertex singles use disjoint labels. Six-leaf queries all have
 probability $a$. These observations exclude any conflict between the
 three probability classes.
 
+\section{Hardness without certainty queries}
+\begin{theorem}[Interior probabilities]\label{thm:interior}
+For a loopless graph $G$ and $0\leq a<1$, an instance $J(G,a)$ on the
+same taxa has a lift if and only if $G$ is three-colorable. All prescribed
+values belong to $\{a,b\}$ and hence are strictly below one. Each query
+has three, four or six distinct leaves. All queries are jointly compatible,
+all taxa occur, and repeated queries agree up to child swaps. A coloring
+gives the same four-tree lift as for $I(G,a)$.
+\end{theorem}
+\begin{proof}
+Keep the singles and pairs of $I(G,a)$ and omit its certainty queries.
+For every block $i$ and every label $x$ outside that block, including the
+anchor, prescribe the probability of the \emph{guard} $(t_i,x)$ to equal
+that of $t_i$. In a canonical tree each block is a clade, so this guard
+is displayed exactly when the single is displayed. Thus the coloring
+construction realizes all marginals, and the all-true canonical tree
+displays the whole query family. The singles cover the blocks and a guard
+of the gate covers the anchor. A guard has a unique three-leaf child,
+so equivalent guards inherit the same value from equivalent singles.
+The leaf counts distinguish guards from singles and pairs.
+
+In an arbitrary lift the guard event is contained in the single event by
+literal restriction. Their probabilities are equal. Thus on each tree
+of positive weight, $X_i$ implies display of \emph{every} guard for $i$.
+If $X_i$ and $X_j$ hold for distinct indices, the guards for $i$ against
+the three labels of $j$ give all the required cross triples in that
+direction, and the guards for $j$ give the reverse direction. Together
+with $t_i$ and $t_j$ these imply display of $(t_i,t_j)$ by
+Lemma~\ref{lem:restriction}. Conversely, pair display implies both
+singles. Hence the pair probabilities give precisely the intersections in
+Lemma~\ref{lem:moments}, which yields a proper coloring.
+\end{proof}
+
+There are $m(3m-2)$ guards since each block excludes its own three labels
+from the $3m+1$ taxa. Enumerating them and the retained records takes
+polynomial time. For $a>0$ and $n>0$ the support bound is sharp for either
+construction. At any fixed vertex, the gate and the three off-gate color
+events are disjoint on the positive support and have masses $a,d,d,d>0$.
+Each requires a distinct tree. This last observation concerns support
+after merging repeated outcomes.
+
 \section{Complexity consequence and the endpoint}
 \begin{complexity}
 For every fixed rational $0<c<1$, rational $c$-EXPECTED SUBTREES is
-NP-complete, with all restrictions in Proposition~\ref{prop:promises}.
+NP-complete, even under the restrictions of Theorem~\ref{thm:interior},
+or under those of Proposition~\ref{prop:promises}.
 For $c=1$ it is polynomial-time solvable.
 \end{complexity}
 \begin{proof}
 Choose any fixed rational $c\leq a<1$, for example $a=c$.
-Graph three-colorability is NP-complete~\cite{GJS}. Theorem~\ref{thm:main}
-and the explicit list construction give a polynomial reduction: each
+Graph three-colorability is NP-complete~\cite{GJS}. Theorems~\ref{thm:main}
+and~\ref{thm:interior} give polynomial reductions. Each
 record has at most six labels, the taxon set has linear size, the record
 count is quadratic, and the two nontrivial rational probabilities are
 fixed constants. Loopless simple graphs suffice for the source problem.
@@ -305,13 +337,13 @@ a nonnegative linear system with $M$ marginal equations and one
 normalization equation, whose matrix entries are zero or one. A feasible
 basic solution uses at most $M+1$ trees. Clearing input denominators and
 applying Cramer's rule to a nonsingular basic submatrix gives rational
-weights with polynomially many bits; a determinant bound, such as
+weights with polynomially many bits. A determinant bound, such as
 Hadamard's bound, supplies the required bit estimate. A certificate lists
 these trees and weights. Each display relation and every exact rational
 marginal can be checked in polynomial time.
 
 When $c=1$, all prescribed values are one. A lift exists exactly when
-one tree displays every input subtree: every positive-weight tree of a
+one tree displays every input subtree. Every positive-weight tree of a
 lift must do so, and conversely that tree gives a point mass. Rooted-tree
 compatibility is polynomial-time decidable by the classical algorithm of
 Aho, Sagiv, Szymanski and Ullman~\cite{Aho}, as already observed in the
@@ -325,19 +357,17 @@ requires comparing rational inputs against an arbitrary uncomputable
 real threshold. The stated NP-completeness dichotomy uses rational
 thresholds, or the usual promised-input interpretation.
 
-The complexity consequence invokes the cited source hardness, ordinary
-encoding analysis, rational linear algebra, and the known endpoint
-algorithm. These are not represented by new axioms in the Lean project,
-and a Turing-machine definition of NP is not claimed to be formalized.
+The complexity arguments use the cited source hardness and endpoint
+algorithm, explicit encoding bounds and rational linear algebra.
 
 \section{Formalization and reproducibility}
-Lean~4.37.0-rc1 and the pinned Mathlib version check the new finite
-mathematics. Finite probability distributions are lists of weighted
-outcomes; repeated outcomes are allowed. Nonnegativity and normalization
-are explicit hypotheses. All almost-sure statements mean statements
-about each positive-weight entry, so there are no hidden measure-theoretic
-assumptions. The scalar field is generic, covering rational and real
-weights. The key declarations are shown below; namespaces are omitted.
+Lean represents a distribution by a list of outcomes and weights in a
+linearly ordered field, with nonnegativity and normalization. Almost-sure
+implications hold for every positive entry. The first construction uses an
+explicit list. The second specifies membership by the inductive predicate
+\texttt{InteriorQuery}. The guard enumeration bound, sharpness observation
+and complexity arguments above are paper deductions. The following table
+identifies the finite results proved in the library.
 
 \begin{center}\small
 \begin{tabular}{>{\raggedright\arraybackslash}p{0.30\linewidth}>{\raggedright\arraybackslash}p{0.63\linewidth}}
@@ -353,31 +383,21 @@ Proposition~\ref{prop:promises}, confidence & \texttt{query\_confidence}, \textt
 Proposition~\ref{prop:promises}, compatibility & \texttt{queries\_jointly\_compatible} \\
 Duplicate-query probabilities & \texttt{query\_values\_same} \\
 Proposition~\ref{prop:promises}, witnesses and size & \texttt{four\_tree\_lift}, \texttt{witnessLaw\_length}, \texttt{witnessTree\_size}, \texttt{input\_size\_bound} \\
+Theorem~\ref{thm:interior}, guards & \texttt{canonical\_guard}, \texttt{interior\_guard}, \texttt{interior\_pair\_mass} \\
+Theorem~\ref{thm:interior}, equivalence & \texttt{interior\_reduction} \\
+Theorem~\ref{thm:interior}, promises & \texttt{interior\_promises}, \texttt{interior\_active}, \texttt{interior\_unordered} \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-The package includes an independent Palomar Challenge with copied
-definitions, a Solution importing the proof library, a comparator
-configuration, statement mappings, a definition-copy checker and an
-axiom audit. The Challenge's theorem placeholders are intentional; the
-proof library and Solution contain no admitted proof.
+The Challenge states the results independently of the proof library.
+The Solution instantiates them from that library. The package provides a
+transitive axiom audit and a Comparator configuration. The independent
+pruning check enumerates rooted binary trees on seven leaves to test both
+conjunction arguments. On small graphs it checks exact rational marginals,
+joint compatibility and activity directly by deletion and unary suppression.
 
-The independent Python audit uses actual leaf deletion and unary
-suppression rather than the Lean rooted-triple predicate. It checks all
-10,395 seven-leaf binary trees for the conjunction gadget, including
-all 99 satisfying the separation conditions. It also checks 18 exact
-rational four-tree distributions, 15,138 marginal equations, joint
-compatibility, activity of every taxon and the four-clique obstruction.
-These finite checks supplement the general Lean proof.
-
-\paragraph{Submission execution.}
-The normal comparator must be run in a compatible execution environment.
-The package records the observed attempt in \texttt{docs/comparator-log.txt}.
-Compilation and a successful axiom audit do not by themselves establish
-Palomar comparator or NanoDa acceptance. No submission or acceptance is
-claimed in this draft.
-
+\small
 \begin{thebibliography}{9}
 \bibitem{NSW}
 M.~P. Ng, M. Steel and N.~C. Wormald.

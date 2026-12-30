@@ -1,4 +1,8 @@
-import FastTree.Order
+module
+
+public import FastTree.Order
+
+@[expose] public section
 
 namespace FastTree
 
@@ -55,7 +59,7 @@ theorem step_succ (r : Ranking V) (e : Edge V) (t : ℕ) (he : (r e).val = t)
         simpa [time, h.1, he] using ht
       exact Or.inr ((pair_endpoints h.1 e).mp hp)
   · rintro (h | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
-    · exact ⟨h.1, Nat.lt.step h.2⟩
+    · exact ⟨h.1, Nat.lt_succ_of_lt h.2⟩
     · exact ⟨ne_of_lt e.property, by rw [time_edge, he]; omega⟩
     · refine ⟨(ne_of_lt e.property).symm, ?_⟩
       rw [time_symm, time_edge, he]
@@ -136,6 +140,7 @@ theorem output_displays_iff (r : Ranking V) (x y z : V) :
       (mem_component r t.val x y).mpr hxy,
       fun h => hxz ((mem_component r t.val x z).mp h)⟩
 
+omit [LinearOrder V] in
 theorem levels_isTree (L : V → ℕ) [Nonempty V] : IsTree (levels L) := by
   classical
   refine ⟨?_, ?_, ?_⟩
@@ -151,6 +156,7 @@ theorem levels_isTree (L : V → ℕ) [Nonempty V] : IsTree (levels L) := by
     · right; left; intro x hx
       simpa using le_trans (mem_filter.mp hx).2 h
 
+omit [LinearOrder V] in
 theorem levels_displays (L : V → ℕ) (x y z : V) (t : ℕ)
     (hx : L x ≤ t) (hy : L y ≤ t) (hz : t < L z) : Displays (levels L) x y z := by
   classical

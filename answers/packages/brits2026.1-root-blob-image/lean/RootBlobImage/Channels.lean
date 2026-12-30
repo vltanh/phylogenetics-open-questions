@@ -1,5 +1,8 @@
-import RootBlobImage.Defs
+module
 
+public import RootBlobImage.Defs
+
+@[expose] public section
 namespace RootBlobImage
 
 theorem p0_pos {a : Channel} (h : Admissible a) : 0 < p0 a := by
@@ -42,8 +45,8 @@ theorem convolution_coordinate_pos
     (ha : 0 < a) (hA : 0 < A)
     (hb : 0 ≤ b) (hc : 0 ≤ c) (hd : 0 ≤ d)
     (hB : 0 ≤ B) (hC : 0 ≤ C) (hD : 0 ≤ D)
-    (hbc : 0 < b+c) (hbd : 0 < b+d)
-    (hBC : 0 < B+C) (hBD : 0 < B+D) :
+    (hbc : 0 < b+c) (_hbd : 0 < b+d)
+    (_hBC : 0 < B+C) (hBD : 0 < B+D) :
     0 < a*B + b*A + c*D + d*C := by
   have h0 := mul_nonneg ha.le hB
   have h1 := mul_nonneg hb hA.le

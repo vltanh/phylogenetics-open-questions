@@ -1,48 +1,78 @@
-#!/usr/bin/env python3
-"""Static source/statement checks; intentionally does not invoke Lean."""
-from pathlib import Path
+"""Validate the package metadata and exact statements."""
+
 import json
 import re
+import subprocess
+import sys
+from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-PALOMAR = ROOT / "lean" / "palomar" / "TraceCut"
+import jsonschema
+import yaml
 
+root = Path(__file__).resolve().parents[1]
+pal = root / "lean" / "palomar" / "TraceCut"
+subprocess.run(
+    [sys.executable, "-B", str(root / "checks/generate_palomar.py"), "--check"],
+    check=True,
+)
+y = yaml.safe_load((pal / "formalization.yaml").read_text())
+jsonschema.validate(
+    y, json.loads((root / "checks/palomar-v0.4.schema.json").read_text())
+)
+targets = json.loads((pal / "comparator.json").read_text())["theorem_names"]
+assert targets == [a["lean"] for a in y["alignment"]["statements"]]
+assert len(set(targets)) == len(targets)
+assert y["status"]["sorry_count"] == y["status"]["sorry_in_definitions"] == 0
+assert (pal / "Challenge.lean").read_text().count("  sorry\n") == len(targets)
 
-def declarations(path):
-    content = path.read_text()
-    return {m.group(1): " ".join(m.group(2).split())
-            for m in re.finditer(r"^theorem\s+(\w+)(.*?)\s*:=\s*by", content, re.M | re.S)}
-
-
-def without_comments(text):
-    # These sources have nonnested block comments.
-    text = re.sub(r"/-.*?-/", "", text, flags=re.S)
-    return re.sub(r"--[^\n]*", "", text)
-
-
-def main():
-    challenge = declarations(PALOMAR / "Challenge.lean")
-    solution = declarations(PALOMAR / "Solution.lean")
-    assert challenge == solution, "Challenge and Solution statements differ"
-    cfg = json.loads((PALOMAR / "comparator.json").read_text())
-    assert cfg["theorem_names"] == [f"TraceCutChallenge.{n}" for n in challenge]
-    assert len(challenge) == 8
-    for path in (ROOT / "lean").rglob("*.lean"):
-        code = without_comments(path.read_text())
-        if path.name == "Challenge.lean":
-            assert len(re.findall(r"\bsorry\b", code)) == 8
-        else:
-            assert not re.search(r"\b(sorry|admit|axiom)\b", code), str(path)
-    defs = without_comments((ROOT / "lean/TraceCut/Defs.lean").read_text())
-    assert not re.search(r"^(theorem|lemma)\s", defs, re.M)
-    imports = re.findall(r"^import\s+(\S+)", defs, re.M)
-    assert imports == ["Mathlib"]
-    assert (PALOMAR / "Challenge.lean").read_text().splitlines()[0] == "import TraceCut.Defs"
-    print(json.dumps({"exact_matching_targets": len(challenge),
-                      "proof_placeholders": "Challenge only",
-                      "challenge_local_dependency": "theorem-free TraceCut.Defs",
-                      "scope": "static checks"}, indent=2))
+library = root / "lean" / "TraceCut"
 
 
-if __name__ == "__main__":
-    main()
+def uncommented(path):
+    raw = path.read_text()
+    return re.sub(r"--[^\n]*", "", re.sub(r"/-.*?-/", "", raw, flags=re.DOTALL))
+
+
+def imports(path):
+    return set(
+        re.findall(
+            r"^(?:public )?import (?:all )?TraceCut\.(\w+)$",
+            uncommented(path),
+            re.MULTILINE,
+        )
+    )
+
+
+models = {"Defs", "GridDefs"}
+needed = imports(pal / "Challenge.lean")
+visited = set()
+while needed:
+    name = needed.pop()
+    assert name in models, name
+    path = library / (name + ".lean")
+    assert not re.search(
+        r"\b(?:theorem|lemma|axiom|sorry|admit)\b", uncommented(path)
+    ), name
+    visited.add(name)
+    needed.update(imports(path) - visited)
+assert visited == models
+for path in [
+    *library.glob("*.lean"),
+    library.with_suffix(".lean"),
+    pal / "Solution.lean",
+]:
+    assert "Challenge" not in imports(path), path
+    assert not re.search(r"\b(?:axiom|sorry|admit)\b", uncommented(path)), path
+local = {
+    (f.stem, n)
+    for f in library.glob("*.lean")
+    for n in re.findall(
+        r"^(?:@\[simp\] )?(?:theorem|lemma) ([\w.]+)", uncommented(f), re.MULTILINE
+    )
+}
+mapping = json.loads((root / "checks/target-map.json").read_text())
+assert local >= {(i["module"], i["source"]) for i in mapping}
+assert [(a["source"], a["lean"]) for a in y["alignment"]["statements"]] == [
+    (i["paper"], "TraceCutChallenge." + i["target"]) for i in mapping
+]
+print("Metadata, definition imports, proof coverage and exported interfaces passed.")

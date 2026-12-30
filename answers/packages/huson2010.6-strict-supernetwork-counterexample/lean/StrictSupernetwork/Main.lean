@@ -1,26 +1,29 @@
-import StrictSupernetwork.Defs
+module
 
-/-! Strict supernetwork counterexample with finite certificates checked by kernel
-    reduction, plus the general persistence, inflation, and coverage proofs. -/
+public import StrictSupernetwork.Defs
+
+@[expose] public section
+
+/-! The explicit example and the effect of replacing a leaf by a star. -/
 namespace StrictSupernetwork
 set_option maxRecDepth 1000000
 set_option maxHeartbeats 1000000
 
-/-- Paper Theorem 1: every input is the complete split encoding of a quartet. -/
+/-- Every input is the complete split encoding of a quartet. -/
 theorem input_trees_valid :
     (∀ T ∈ profile, TreeEncoding T ∧ NoSingletonDomain T) ∧
     InitialEncoding profile initial ∧ initial.length = 16 ∧
     initial.Pairwise (fun p q => ¬ SameSplit p q) := by
   decide +kernel
 
-/-- Paper Theorem 1: the literal fixed-array Z trace is productive and valid. -/
+/-- The literal fixed-array Z trace is productive and valid. -/
 theorem source_algorithm_trace :
     ValidTrace initial witnessTrace ∧ witnessTrace.length = 14 ∧
     runTrace initial witnessTrace = terminal ∧
     (∀ p ∈ terminal, ValidSplit p ∧ FullOn «universe» p) := by
   decide +kernel
 
-/-- Paper Theorem 1: the two incompatible splits survive the strict filter. -/
+/-- The two incompatible splits survive the strict filter. -/
 theorem strict_counterexample :
     StrictOccurs «universe» profile terminal firstTarget ∧
     StrictOccurs «universe» profile terminal secondTarget ∧
@@ -50,7 +53,7 @@ private theorem mem_outputCandidates {p : Split Taxon}
     exact add_orientations _ (List.mem_append_right _
       (List.mem_map_of_mem (List.mem_finRange x))) hs
 
-/-- Paper Theorem 1: exactly the five pendants and the two crossing splits remain. -/
+/-- Exactly the five pendants and the two crossing splits remain. -/
 theorem exact_strict_output :
     ∀ p : Split Taxon, StrictOccurs «universe» profile terminal p ↔
       ∃ q ∈ strictSeven, SameSplit p q := by
@@ -70,7 +73,7 @@ theorem exact_strict_output :
 section General
 variable {α : Type*} [DecidableEq α]
 
-/-- Paper Lemma 2: a complete first split cannot be enlarged by a valid Z move. -/
+/-- A complete first split cannot be enlarged by a valid Z move. -/
 theorem full_first_persists (U : Finset α) (p q : Split α)
     (hp : FullOn U p) (hq : support q ⊆ U) (hz : RawZ p q) :
     zFirst p q = p := by
@@ -87,7 +90,7 @@ theorem full_first_persists (U : Finset α) (p q : Split α)
   · rfl
   · exact Finset.union_eq_left.mpr hsub
 
-/-- Paper Lemma 2: a complete second split cannot be enlarged either. -/
+/-- A complete second split cannot be enlarged either. -/
 theorem full_second_persists (U : Finset α) (p q : Split α)
     (hp : support p ⊆ U) (hq : FullOn U q) (hz : RawZ p q) :
     zSecond p q = q := by
@@ -113,7 +116,7 @@ theorem tree_encoding_compatible_occurrences (T : InputTree α) (hT : TreeEncodi
   rcases hp with hp | hp <;> rcases hq with hq | hq <;> rw [hp, hq] <;>
     simp only [Compatible, flip] at h ⊢ <;> tauto
 
-/-- Paper Theorem 4: four-cell taxon coverage restores the strict guarantee. -/
+/-- Four-cell taxon coverage restores the strict guarantee. -/
 theorem four_cell_coverage_suffices (U : Finset α) (P : List (InputTree α))
     (hcover : FourCellCoverage U P)
     (htrees : ∀ T ∈ P, TreeEncoding T)
@@ -154,6 +157,7 @@ end General
 section Inflation
 variable {α β : Type*} [DecidableEq α] [DecidableEq β] [Fintype α]
 
+omit [DecidableEq α] in
 @[simp] theorem mem_liftSet (f : α → β) (A : Finset β) (x : α) :
     x ∈ liftSet f A ↔ f x ∈ A := by simp [liftSet]
 
@@ -163,7 +167,8 @@ variable {α β : Type*} [DecidableEq α] [DecidableEq β] [Fintype α]
 @[simp] theorem lift_inter (f : α → β) (A B : Finset β) :
     liftSet f (A ∩ B) = liftSet f A ∩ liftSet f B := by ext x; simp
 
- theorem lift_nonempty_iff (f : α → β) (hs : Function.Surjective f) (A : Finset β) :
+omit [DecidableEq α] in
+theorem lift_nonempty_iff (f : α → β) (hs : Function.Surjective f) (A : Finset β) :
     (liftSet f A).Nonempty ↔ A.Nonempty := by
   constructor
   · rintro ⟨x, hx⟩
@@ -172,7 +177,8 @@ variable {α β : Type*} [DecidableEq α] [DecidableEq β] [Fintype α]
     obtain ⟨x, rfl⟩ := hs y
     exact ⟨x, (mem_liftSet f A x).mpr hy⟩
 
- theorem lift_disjoint_iff (f : α → β) (hs : Function.Surjective f) (A B : Finset β) :
+omit [DecidableEq α] in
+theorem lift_disjoint_iff (f : α → β) (hs : Function.Surjective f) (A B : Finset β) :
     Disjoint (liftSet f A) (liftSet f B) ↔ Disjoint A B := by
   simp only [Finset.disjoint_left]
   constructor
@@ -182,34 +188,37 @@ variable {α β : Type*} [DecidableEq α] [DecidableEq β] [Fintype α]
   · intro h x hxA hxB
     exact h ((mem_liftSet f A x).mp hxA) ((mem_liftSet f B x).mp hxB)
 
- theorem lift_valid_iff (f : α → β) (hs : Function.Surjective f) (p : Split β) :
+omit [DecidableEq α] in
+theorem lift_valid_iff (f : α → β) (hs : Function.Surjective f) (p : Split β) :
     ValidSplit (liftSplit f p) ↔ ValidSplit p := by
   simp only [ValidSplit, liftSplit, lift_nonempty_iff f hs, lift_disjoint_iff f hs]
 
- theorem lift_compatible_iff (f : α → β) (hs : Function.Surjective f) (p q : Split β) :
+omit [DecidableEq α] in
+theorem lift_compatible_iff (f : α → β) (hs : Function.Surjective f) (p q : Split β) :
     Compatible (liftSplit f p) (liftSplit f q) ↔ Compatible p q := by
   simp only [Compatible, liftSplit, lift_disjoint_iff f hs]
 
- theorem lift_rawZ_iff (f : α → β) (hs : Function.Surjective f) (p q : Split β) :
+theorem lift_rawZ_iff (f : α → β) (hs : Function.Surjective f) (p q : Split β) :
     RawZ (liftSplit f p) (liftSplit f q) ↔ RawZ p q := by
   simp only [RawZ, liftSplit, ← lift_inter, lift_nonempty_iff f hs,
     lift_disjoint_iff f hs]
 
- theorem lift_full (f : α → β) (U : Finset β) (p : Split β) (hp : FullOn U p) :
+theorem lift_full (f : α → β) (U : Finset β) (p : Split β) (hp : FullOn U p) :
     FullOn (liftSet f U) (liftSplit f p) := by
   simpa only [FullOn, support, liftSplit, ← lift_union] using congrArg (liftSet f) hp
 
- theorem lift_same (f : α → β) (p q : Split β) (h : SameSplit p q) :
+omit [DecidableEq α] in
+theorem lift_same (f : α → β) (p q : Split β) (h : SameSplit p q) :
     SameSplit (liftSplit f p) (liftSplit f q) := by
   rcases h with h | h
   · left; exact congrArg (liftSplit f) h
   · right; simpa only [liftSplit, flip] using congrArg (liftSplit f) h
 
- theorem lift_restrict (f : α → β) (p : Split β) (U : Finset β) :
+theorem lift_restrict (f : α → β) (p : Split β) (U : Finset β) :
     restrict (liftSplit f p) (liftSet f U) = liftSplit f (restrict p U) := by
   simp [restrict, liftSplit]
 
- theorem inflate_support (f : α → β) (hs : Function.Surjective f)
+theorem inflate_support (f : α → β) (hs : Function.Surjective f)
     (T : InputTree β) (p : Split β) (h : Supported T p) :
     Supported (inflateTree f T) (liftSplit f p) := by
   intro hr
@@ -223,14 +232,16 @@ variable {α β : Type*} [DecidableEq α] [DecidableEq β] [Fintype α]
     rw [lift_restrict]
     exact lift_same f _ _ heq
 
- theorem compatible_symm (p q : Split α) (h : Compatible p q) : Compatible q p := by
+omit [DecidableEq α] [Fintype α] in
+theorem compatible_symm (p q : Split α) (h : Compatible p q) : Compatible q p := by
   rcases h with h | h | h | h
   · exact Or.inl h.symm
   · exact Or.inr (Or.inr (Or.inl h.symm))
   · exact Or.inr (Or.inl h.symm)
   · exact Or.inr (Or.inr (Or.inr h.symm))
 
- theorem compatible_pendant (p : Split α) (hp : ValidSplit p)
+omit [Fintype α] in
+theorem compatible_pendant (p : Split α) (hp : ValidSplit p)
     (U : Finset α) (x : α) : Compatible p ({x}, U.erase x) := by
   by_cases hx : x ∈ p.1
   · right; right; left
@@ -242,7 +253,8 @@ variable {α β : Type*} [DecidableEq α] [DecidableEq β] [Fintype α]
   · left
     simpa only [Finset.disjoint_singleton_right] using hx
 
- theorem pendant_valid (U : Finset α) (x : α) (hx : x ∈ U)
+omit [Fintype α] in
+theorem pendant_valid (U : Finset α) (x : α) (hx : x ∈ U)
     (hy : ∃ y ∈ U, y ≠ x) :
     ValidSplit ({x}, U.erase x) ∧ FullOn U ({x}, U.erase x) := by
   obtain ⟨y, hy, hne⟩ := hy
@@ -293,8 +305,7 @@ theorem inflate_tree_encoding (f : α → β) (hs : Function.Surjective f)
 
 end Inflation
 
-/-- Paper Theorem 3: arbitrary nonempty blocks preserve all decisive features of
-    the two-step counterexample prefix, including the genuine input trees. -/
+/-- Nonempty taxon blocks preserve the generating relations and strict support. -/
 theorem arbitrary_block_counterexample {α : Type*} [DecidableEq α] [Fintype α]
     (f : α → Taxon) (hs : Function.Surjective f) :
     (∀ T ∈ profile.map (inflateTree f), TreeEncoding T) ∧

@@ -1,27 +1,29 @@
-#!/usr/bin/env python3
 """Linear graph traversal for prescribed simultaneous switching pruning.
 
 Input JSON: {"root": "r", "arcs": [["r","a"], ...],
              "leaves": ["x", ...], "forbidden": ["v", ...]}.
 All vertices are inferred from arcs and the root. Labelled leaves must be
 exactly the graph's sinks. The output distinguishes leaf pruning from the
-subsequent suppression of unary vertices. No optimization claim is made.
+subsequent suppression of unary vertices.
 """
+
 from __future__ import annotations
 
-from collections import deque
 import json
-from pathlib import Path
 import sys
+from collections import deque
+from pathlib import Path
 
 
 def prepare(root, arcs, leaves):
     nodes = {root} | {v for e in arcs for v in e}
     out = {v: [] for v in nodes}
     incoming = {v: [] for v in nodes}
+    seen = set()
     for u, v in arcs:
-        if v in out[u]:
+        if (u, v) in seen:
             raise ValueError("Duplicate arc")
+        seen.add((u, v))
         out[u].append(v)
         incoming[v].append(u)
     if incoming[root] or any(not incoming[v] for v in nodes - {root}):
@@ -77,23 +79,32 @@ def prune_avoiding(root, arcs, leaves, forbidden):
     reached, predecessor = reachable(root, out, forbidden)
     missing = set(leaves) - reached
     if root in forbidden or missing:
-        return {"feasible": False,
-                "unreachable_leaf": next(iter(sorted(missing)), None),
-                "reachable_after_deletion": sorted(reached)}
-    parent = {v: predecessor[v] if v in reached else incoming[v][0]
-              for v in order if v != root}
+        return {
+            "feasible": False,
+            "unreachable_leaf": next((x for x in leaves if x in missing), None),
+            "reachable_after_deletion": [x for x in order if x in reached],
+        }
+    parent = {
+        v: predecessor[v] if v in reached else incoming[v][0]
+        for v in order
+        if v != root
+    }
     live = live_vertices(parent, leaves)
     assert not live & forbidden
     live_children = {u: 0 for u in live}
     for v in live:
         if v in parent:
             live_children[parent[v]] += 1
-    return {"feasible": True, "parent": parent,
-            "pruned_vertices": sorted(nodes - live),
-            "live_before_suppression": sorted(live),
-            "unary_vertices_for_subsequent_suppression": sorted(
-                u for u in live if live_children[u] == 1),
-            "scope": "One pruning witness; marked-survival optimization is not performed."}
+    return {
+        "feasible": True,
+        "parent": parent,
+        "pruned_vertices": [x for x in order if x not in live],
+        "live_before_suppression": [x for x in order if x in live],
+        "unary_vertices_for_subsequent_suppression": [
+            u for u in order if u in live and live_children[u] == 1
+        ],
+        "scope": "Witness for the prescribed pruning set.",
+    }
 
 
 def cubic_network(n, edges):
@@ -110,10 +121,16 @@ def cubic_network(n, edges):
     arcs = []
     for i in range(n - 1):
         arcs.append((f"s:{i}", f"v:{i}"))
-        arcs.append((f"s:{i}", f"s:{i+1}" if i < n - 2 else f"v:{n-1}"))
+        arcs.append((f"s:{i}", f"s:{i + 1}" if i < n - 2 else f"v:{n - 1}"))
     for v, (a, b, c) in enumerate(ports):
-        arcs.extend([(f"v:{v}", f"b:{v}"), (f"v:{v}", f"r:{a}"),
-                     (f"b:{v}", f"r:{b}"), (f"b:{v}", f"r:{c}")])
+        arcs.extend(
+            [
+                (f"v:{v}", f"b:{v}"),
+                (f"v:{v}", f"r:{a}"),
+                (f"b:{v}", f"r:{b}"),
+                (f"b:{v}", f"r:{c}"),
+            ]
+        )
     leaves = [f"l:{e}" for e in range(len(edges))]
     arcs.extend((f"r:{e}", f"l:{e}") for e in range(len(edges)))
     return "s:0", arcs, leaves, ports
@@ -123,8 +140,17 @@ def main():
     if len(sys.argv) != 2:
         raise SystemExit("Usage: python checks/solver.py checks/example.json")
     instance = json.loads(Path(sys.argv[1]).read_text())
-    print(json.dumps(prune_avoiding(instance["root"], instance["arcs"],
-                                   instance["leaves"], instance["forbidden"]), indent=2))
+    print(
+        json.dumps(
+            prune_avoiding(
+                instance["root"],
+                instance["arcs"],
+                instance["leaves"],
+                instance["forbidden"],
+            ),
+            indent=2,
+        )
+    )
 
 
 if __name__ == "__main__":

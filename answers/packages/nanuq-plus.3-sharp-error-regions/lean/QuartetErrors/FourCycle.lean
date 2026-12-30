@@ -1,4 +1,8 @@
-import QuartetErrors.Margins
+module
+
+public import QuartetErrors.Margins
+
+@[expose] public section
 
 namespace QuartetErrors
 
@@ -33,10 +37,11 @@ theorem four_cycle_inverse {q : Vec} (hq : Prob q)
     linarith
   have hga : (1 - g) * a = 3 * q 2 / 2 := by
     dsimp [g, a]
-    field_simp [ne_of_gt hda] <;> ring
+    field_simp [ne_of_gt hda]
+    ring
   have hgb : g * b = 3 * q 2 / 2 := by
     dsimp [g, b]
-    field_simp [ne_of_gt hdb] <;> ring
+    field_simp [ne_of_gt hdb]
   have hgdef : 2 * g = 1 + q 1 - q 0 := by dsimp [g]; ring
   refine ⟨hg0, hg1, ha0, ha1, hb0, hb1, ?_⟩
   funext j

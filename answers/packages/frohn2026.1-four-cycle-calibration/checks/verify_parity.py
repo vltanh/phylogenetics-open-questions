@@ -67,8 +67,7 @@ def main():
 
     report = dict(status='passed', arithmetic='exact rational',
                   literal_fourth_moment_laws=checked, null_fixtures=2,
-                  seven_frequency_perturbations=perturbations,
-                  lean_compilation='not run')
+                  seven_frequency_perturbations=perturbations)
     (ROOT / 'checks/parity_results.json').write_text(json.dumps(report, indent=2) + '\n')
     print(json.dumps(report, indent=2))
 

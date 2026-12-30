@@ -1,49 +1,27 @@
-# MDC anomalies invisible to every NNI move
+# Anomaly zones for minimizing deep coalescences on rooted species trees
 
-**Verification, 29 November 2026.** The pinned Lean build and axiom audit passed. Sandboxed Comparator accepted all 7 targets. The draft notes below record the original review.
+**than2011.1** · Claimed · AI reviewed and Lean verified
 
-**Question:** `than2011.1` (Than–Rosenberg 2011). **Status:** partial advance; original anomaly-zone classification remains open. **Lean:** complete proof scripts supplied, not compiled.
+For any rooted binary species tree with one sample per taxon, the expected number of extra lineages can be minimized by computing a weight for each candidate clade and comparing optimal splits. The [paper](docs/paper.pdf) gives necessary and sufficient tests for strict anomalies, optimal ties and unique recovery at every vector of positive internal branch lengths. It describes the comparison regions by rational polynomial signs in survival coordinates. Varying a branch above a clade of $m$ leaves gives at most $m-1$ positive zeros per comparison unless it vanishes identically.
 
-For the five-taxon species tree `S=(((a,b),(c,d)),e)`, choose the three internal branch survival parameters
+On a balanced four-leaf clade with an outgroup the test reduces to the signs of $J$ and $P$ after ordering the cherries. As the survival on the branch above the balanced clade increases, the species tree goes from a unique optimum through a tie to a strict anomaly. In the region $J>0>P$ every rooted nearest-neighbor interchange raises the cost while a more distant tree attains a strictly lower global minimum. The [block construction](EXTENSIONS.md) gives strict local obstructions at every larger size.
 
-`exp(−t_ab)=7/10`, `exp(−t_cd)=99/100`, `exp(−t_abcd)=9/10`.
+## Exact calculator
 
-Every rooted nearest-neighbor interchange increases expected MDC cost, by at least
-
-`1668441817/60000000000 ≈ 0.02780736`.
-
-Nevertheless `R=(((a,b),d),(e,c))` has smaller expected cost by
-
-`651578183/60000000000 ≈ 0.01085964`.
-
-Thus checking all NNI neighbors can miss an MDC anomaly. The separate [extension note](EXTENSIONS.md) proves by hand that this obstruction persists for every number of taxa `n≥5`, with explicit finite positive branch lengths, by replacing `e` with a monophyletic block. That note also gives five polynomials characterizing the region where this specific competitor beats an NNI-local optimum.
-
-## Files
-
-- [Draft paper](docs/paper.pdf), [manuscript text](docs/paper.md), [LaTeX source](docs/paper.tex).
-- [Finite model definitions](lean/MDCAnomaly/Defs.lean): actual binary trees, pair-merger coalescent recursion, MDC cost, and NNI moves.
-- [Proof drafts](lean/MDCAnomaly/Main.lean): exact finite obstruction, rational margins, real mixture-robustness lemma.
-- [Palomar package](lean/palomar/MDCAnomaly/): standalone Challenge, Solution, comparator configuration, metadata.
-- [Independent checker](checks/verify.py), [exact coalescent implementation](checks/coalescent.py).
-
-## Scope and verification
-
-The Lean definitions generate the five-taxon probability distribution from the finite coalescent recurrence; the result is not a conditional theorem assuming an unverified table of probabilities. The continuous-time interpretation of that recurrence is proved in the paper. The arbitrary-`n` block-substitution, stochastic coupling, and symbolic region are in the separate extension note; only the scalar robustness step is in Lean. Every numbered main-manuscript statement has a corresponding Lean statement, and the manuscript gives the exact claim-to-declaration map.
-
-Exact Python checks passed. All 105 gene-tree probabilities are positive and sum to one. All six NNI margins and the global improvement agree with the reported fractions. All 11,025 five-taxon gene/species cost pairs agree with a separate LCA reconciliation, and the four-taxon probabilities agree with the published formulas. The pinned Lean build and axiom audit passed for all seven Solution targets.
+Run [anomaly.py](anomaly.py) with Python 3.11 or later. The [example](examples/local.json) gives the species tree as binary pairs of distinct leaf names. Each proper internal clade gets its survival $q=\exp(-t)$ as a quoted rational number strictly between zero and one. Use no entry for a terminal branch or the root.
 
 ```sh
-python checks/verify.py
-python lean/scripts/sync_challenge_defs.py
-cd lean
-lake exe cache get
-lake build
-lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/MDCAnomaly/comparator.json
+python3 -B anomaly.py examples/local.json
+python3 -B anomaly.py examples/local.json --census
+python3 -B anomaly.py examples/local.json --axis a b c d
 ```
 
-The challenge alone contains intentional theorem placeholders. `Defs.lean`, `Main.lean`, and `Solution.lean` contain no `sorry`, `admit`, or added axioms. Finite proof scripts use `decide`, not native evaluation. Lean and Mathlib are pinned at `v4.37.0-rc1`.
+The default output includes an optimal tree, the optimum count, the improvement over the species tree and the least gap among rooted nearest-neighbor interchanges. In the example the improvement is $651578183/60000000000$ and the least local gap is $1668441817/60000000000$. The census compares all topologies with the reference, including the reference itself in the equality count. The axis option gives the contrast polynomials for the named clade grouped by equal coefficient vectors, with multiplicities. These optional enumerations can use substantially more memory than the minimum calculation.
 
-## What remains open
+## Reading and verification
 
-A full characterization of MDC anomaly zones, a general efficient detection algorithm, and the complete Lean formalization of arbitrary-size block persistence. The contribution here is an explicit obstruction to local diagnostics, with an infinite family supplied by the paper. Prior MDC dynamic programming and cost decompositions are credited rather than claimed as new.
+- [Mathematical guide](docs/paper.md), [manuscript source](docs/paper.tex) and [source question](docs/REPORT.md)
+- [Paper to Lean correspondence](docs/FORMALIZATION.md) and [formalization metadata](lean/palomar/MDCAnomaly/formalization.yaml)
+- [Verification instructions](VERIFICATION.md) and [independent calculations](checks/VERIFICATION.md)
+
+The finite mathematical results use prescribed merger weights and a bounded residual mixture for block substitution. The manuscript derives their interpretation in the continuous-time coalescent.

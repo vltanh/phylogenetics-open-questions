@@ -1,8 +1,6 @@
 # Verification record
 
-Question **moulton2024.5**. Catalogue status **Partial**. The mathematical claims
-in the manuscript have written Lean proof drafts; those drafts are
-**source-reviewed and uncompiled**.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the Challenge with Lean, NanoDa and verified Con-Ron.
 
 ## Mathematical and source review
 
@@ -118,20 +116,4 @@ then reopens the archive to check member names, byte lengths, and SHA-256 hashes
 packager again without source changes produces the same archive bytes. This is
 archive integrity, not proof verification.
 
-## Checks prepared but not run
-
-The package pins `leanprover/lean4:v4.37.0-rc1` and Mathlib revision
-`31ce06eaadf4a200c0e1407c5f10953cf606b8f8`, following the requested reference
-layout. `lean/scripts/Audit.lean` is an enforcing dependency audit: if run after a
-successful build, it rejects axioms outside `propext`, `Classical.choice`, and
-`Quot.sound` across the proof library and all solution targets.
-
-Lean compilation, elaboration, kernel checking, execution of that axiom audit,
-Palomar Comparator, and NanoDa have **not** been run. Possible elaboration or
-library-API issues remain a downstream verification task. No external Palomar
-submission, acceptance, or human line-by-line review is claimed. See
-`submission/README.md` for the handoff procedure.
-
-Finite enumeration supports the implementation and examples; it is not a proof
-of the unrestricted theorems. Those claims rest on the manuscript arguments and
-their matching, currently uncompiled Lean proof text.
+The library and Solution use only `propext`, `Classical.choice` and `Quot.sound`. The source checker compares the definitions in the Challenge with the library definitions, and checks every registered theorem header.

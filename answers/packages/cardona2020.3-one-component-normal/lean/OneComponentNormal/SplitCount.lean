@@ -29,7 +29,7 @@ theorem mem_leafSplits_iff_min (U A : Finset ℕ) (hU : U.Nonempty) :
     have hne : U.min' hU ≠ b := by rintro rfl; exact hbA hm
     omega
 
-/-- Exact binomial coefficient for every nonempty proper leaf-split size. -/
+/-- `lem:codes` The least ordinary leaf fixes the side of the split. -/
 theorem card_leafSplits_fiber (U : Finset ℕ) (a : ℕ)
     (ha : 1 ≤ a) (haU : a < U.card) :
     ((leafSplits U).filter (fun A => A.card = a)).card =

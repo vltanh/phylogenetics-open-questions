@@ -1,11 +1,19 @@
-import Mathlib
+module
 
-/-!
-Concrete finite weighted partitions and their signed generating polynomial.
-The definitions between the markers are copied verbatim into the independent
-Palomar Challenge. The universe has `c` elements and there are `r` ordered slots;
-empty blocks may be allowed and their costs need not be zero in the generic core.
--/
+public import Mathlib.Combinatorics.Enumerative.InclusionExclusion
+public import Mathlib.Algebra.Polynomial.Coeff
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Data.Fintype.Lattice
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Data.Finset.Powerset
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Data.Fintype.Powerset
+public import Mathlib.Data.Nat.Choose.Basic
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+
+@[expose] public section
 
 open scoped BigOperators
 
@@ -14,7 +22,6 @@ namespace PartitionIE
 noncomputable section
 attribute [local instance] Classical.propDecidable
 
--- BEGIN SHARED DEFINITIONS
 abbrev Plan (c r : ℕ) := Fin r → Finset (Fin c)
 abbrev Families (c r : ℕ) := Fin r → Finset (Finset (Fin c))
 abbrev Weights (c r : ℕ) := Fin r → Finset (Fin c) → ℕ
@@ -89,7 +96,6 @@ def mergeBlocks {α : Type*} [DecidableEq α] {c : ℕ}
 def permittedBlocks {α : Type*} [DecidableEq α] {c : ℕ}
     (S : Finset α) (blocks : Fin c → Finset α) : Finset (Finset (Fin c)) :=
   Finset.univ.filter fun B => B = ∅ ∨ mergeBlocks blocks B ⊂ S
--- END SHARED DEFINITIONS
 
 end
 end PartitionIE

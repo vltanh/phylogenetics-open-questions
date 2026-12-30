@@ -1,7 +1,10 @@
-import InheritanceMoments.Defs
-import Mathlib.MeasureTheory.Integral.Prod
+module
 
-/-! Additional theorem-free definitions for continuous genealogies and interior quadrature. -/
+public import InheritanceMoments.Defs
+public import Mathlib.MeasureTheory.Integral.Prod
+
+@[expose] public section
+/-! Continuous genealogies and interior quadrature. -/
 
 noncomputable section
 

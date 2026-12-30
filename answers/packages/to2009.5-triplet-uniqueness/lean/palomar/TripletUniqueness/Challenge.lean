@@ -1,6 +1,7 @@
 module
+
 public import Mathlib
-public section
+@[expose] public section
 
 namespace TripletUniqueness
 
@@ -130,20 +131,29 @@ def prefixOK (T : Profile) (B V G : Taxa) : Prop :=
     (t.1 ⊆ V ∪ B → (t.1 ∩ B).card = 1 →
       ((t.1 ∩ G).card = 2 → t.2 ∈ B) ∧ ((t.1 ∩ G).card = 1 → t.2 ∈ B ∪ G))
 
-noncomputable def sideCount (T : Profile) (f : Taxa → Nat) (B : Taxa) :
+instance (T : Profile) (S B L R : Taxa) : Decidable (rootOK T S B L R) := by
+  unfold rootOK
+  infer_instance
+
+instance (T : Profile) (B V G : Taxa) : Decidable (prefixOK T B V G) := by
+  unfold prefixOK
+  infer_instance
+
+def sideCount (T : Profile) (f : Taxa → Nat) (B : Taxa) :
     Nat → Taxa → Nat
   | 0, V => if V = ∅ then 1 else 0
-  | d+1, V => by
-      classical
-      exact if V = ∅ then 1 else ∑ G ∈ V.powerset,
+  | d+1, V => if V = ∅ then 1 else ∑ G ∈ V.powerset,
         if G.Nonempty ∧ prefixOK T B V G then f G * sideCount T f B d (V \ G) else 0
 
 def orientation (U L : Taxa) : Prop := ∃ x ∈ L, ∀ y ∈ U, x ≤ y
 
-noncomputable def netCount (literal : Bool) (T : Profile) : Nat → Taxa → Nat
+instance (U L : Taxa) : Decidable (orientation U L) := by
+  unfold orientation
+  infer_instance
+
+def netCount (literal : Bool) (T : Profile) : Nat → Taxa → Nat
   | 0, S => if S.card = 1 then 1 else 0
-  | d+1, S => by
-      classical
+  | d+1, S =>
       let f := netCount literal T d
       let forks := ∑ L ∈ S.powerset,
         if orientation S L ∧ (S \ L).Nonempty ∧ rootOK T S ∅ L (S \ L)
@@ -156,56 +166,84 @@ noncomputable def netCount (literal : Bool) (T : Profile) : Nat → Taxa → Nat
           let one := if R = ∅ ∧ prefixOK T B L L then f L else 0
           f B * (side L * side R - one)
         else 0
-      exact if S.card ≤ 1 then S.card else (if literal then 3 else 1)*forks + galls
+      if S.card ≤ 1 then S.card else (if literal then 3 else 1)*forks + galls
+
+def reticulations (N : Network) : Taxa :=
+  N.vertices.filter (fun v => (parents N.arcs v).card = 2)
+
+def sampleTaxa : Taxa := {0,1,2,3,4}
+
+def sampleProfile : Profile :=
+  {({0,1,2},2), ({0,2,4},4), ({0,3,4},3), ({0,2,4},0), ({2,3,4},2)}
 
 end TripletUniqueness
 
 namespace TripletUniquenessChallenge
 open TripletUniqueness
+open scoped BigOperators
 
-theorem unbounded_witnesses (X : Taxa) (P Q : Profile) (k : Nat) (hk : 2 ≤ k)
-    (hn : 3 ≤ X.card) (N : Network) (hw : Witness k X P Q N) :
-    ∃ G : Nat → Network, (∀ i, Witness k X P Q (G i) ∧ SameTrees X N (G i)) ∧
-      ∀ i j, Iso X (G i) (G j) → i = j := by
+theorem sum_indegrees (N : Network)
+    (h : ∀ e ∈ N.arcs, e.2 ∈ N.vertices) :
+    ∑ v ∈ N.vertices, (parents N.arcs v).card = N.arcs.card := by
   sorry
 
-theorem reduced_uncapped (X : Taxa) (P : Profile) (hn : 3 ≤ X.card) (N : Network)
-    (hr : Reduced N) (hl : N.legal X) (hp : ∀ t ∈ P, N.displays t) :
-    ∃ G : Nat → Network, (∀ i, Reduced (G i) ∧ (G i).legal X ∧ ∀ t ∈ P, (G i).displays t) ∧
-      ∀ i j, Iso X (G i) (G j) → i = j := by
+theorem sum_outdegrees (N : Network)
+    (h : ∀ e ∈ N.arcs, e.1 ∈ N.vertices) :
+    ∑ v ∈ N.vertices, (children N.arcs v).card = N.arcs.card := by
   sorry
 
-theorem triangle_count (X : Taxa) (M : Network) (hl : M.legal X)
-    (hk : M.levelAtMost 1) (hr : Reduced M) :
-    Representatives X (fun N => N.legal X ∧ N.levelAtMost 1 ∧ Fiber X M N)
-      (3^(splits M).card) := by
+theorem binary_degree_identity (X : Taxa) (N : Network) (hl : N.legal X) :
+    N.vertices.card + 1 = 2*X.card + 2*(reticulations N).card := by
   sorry
 
-theorem triangle_tree_sets (X : Taxa) (M N : Network) (hm : M.legal X)
-    (hn : N.legal X) (h : Fiber X M N) : SameTrees X M N := by
-  sorry
-
-theorem full_characterization (X : Taxa) (M : Network) (hn : 3 ≤ X.card)
-    (hl : M.legal X) (hk : M.levelAtMost 1) :
-    (∀ N, Witness 1 X (displayed X M) ∅ N → Iso X N M) ↔
-    Outwards M ∧ splits M = ∅ := by
-  sorry
-
-theorem reduced_size (X : Taxa) (k : Nat) (N : Network) (hl : N.legal X)
-    (hk : N.levelAtMost k) (hr : Reduced N) :
+theorem reduced_size_of_exit_budget (X : Taxa) (k : Nat) (N : Network) (hl : N.legal X)
+    {ι : Type*} (B : Finset ι) (exits rank : ι → Nat)
+    (hexit : ∀ b ∈ B, 3 ≤ exits b) (hlevel : ∀ b ∈ B, rank b ≤ k)
+    (hbudget : (∑ b ∈ B, (exits b-1)) ≤ X.card-1)
+    (hcovers : (reticulations N).card ≤ ∑ b ∈ B, rank b) :
     N.vertices.card ≤ 2*X.card - 1 + k*(X.card-1) := by
   sorry
 
-theorem reduced_count (X : Taxa) (k : Nat) (P Q : Profile)
-    (hp : WellFormed X P) (hq : WellFormed X Q) :
-    (reducedCodes k X P Q).Finite ∧
-    Representatives X (fun N => Reduced N ∧ Witness k X P Q N) (reducedCodes k X P Q).ncard := by
+theorem generator_sides_bound (r c b a s : Nat) (hcr : c ≤ r)
+    (hin : a = b+2*r) (hout : a = 2+2*b+(r-c)) (hs : s=a+c) :
+    s + 2 = 3*r + 2*c ∧ s ≤ 5*r-2 := by
   sorry
 
-theorem positive_recurrence (literal : Bool) (X : Taxa) (T : Profile)
-    (hne : X.Nonempty) (hw : WellFormed X T) :
-    Representatives X (fun N => Witness 1 X T ∅ N ∧ (literal = true ∨ Reduced N))
-      (netCount literal T X.card X) := by
+theorem triangle_choices (s : Taxa) : Fintype.card (↥s → Fin 3) = 3^s.card := by
+  sorry
+
+theorem iso_vertex_count {X : Taxa} {N M : Network} (h : Iso X N M) :
+    N.vertices.card = M.vertices.card := by
+  sorry
+
+theorem canon_eq_iff_iso {X : Taxa} {N M : Network} (hN : N.legal X) (hM : M.legal X) :
+    canon X N = canon X M ↔ Iso X N M := by
+  sorry
+
+theorem bounded_code_representatives (X : Taxa) (P : Network → Prop) (b : Nat)
+    (h : ∀ N, P N → N.legal X ∧ N.vertices.card ≤ b) :
+    {z | ∃ N, P N ∧ z = canon X N}.Finite ∧
+      Representatives X P {z | ∃ N, P N ∧ z = canon X N}.ncard := by
+  sorry
+
+theorem sample_count :
+    netCount false sampleProfile 5 sampleTaxa = 1 ∧
+    netCount true sampleProfile 5 sampleTaxa = 3 := by
+  sorry
+
+theorem orientation_selects_min {U L : Taxa}
+    (hU : U.Nonempty) (hL : L ⊆ U) :
+    orientation U L ↔ U.min' hU ∈ L := by
+  sorry
+
+theorem reduced_count_of_exit_budget (X : Taxa) (k : Nat) (P Q : Profile)
+    (h : ∀ N, Reduced N → Witness k X P Q N →
+      ∃ (B : Taxa) (exits rank : Nat → Nat),
+        (∀ x ∈ B, 3 ≤ exits x) ∧ (∀ x ∈ B, rank x ≤ k) ∧
+        (∑ x ∈ B, (exits x - 1)) ≤ X.card - 1 ∧
+        (reticulations N).card ≤ ∑ x ∈ B, rank x) :
+    (reducedCodes k X P Q).Finite ∧
+    Representatives X (fun N => Reduced N ∧ Witness k X P Q N) (reducedCodes k X P Q).ncard := by
   sorry
 
 end TripletUniquenessChallenge

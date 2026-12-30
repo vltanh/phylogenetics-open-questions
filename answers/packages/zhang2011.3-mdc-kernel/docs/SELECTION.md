@@ -1,20 +1,6 @@
-# Selection and priority
+# Literature and scope
 
-The selected rows are theoretical questions in **Other summary methods**.
-The starting catalogue has 74 such rows. Main-branch status alone was not used
-as evidence that a question was untouched: existing and historical branches,
-all-state PRs, research ledgers, and primary literature were screened first.
-The exact snapshot and final duplicate recheck are in `selection-audit.json`.
-
-| Priority | Question | Reason for selection |
-| --- | --- | --- |
-| 1 | `zhang2011.3` (2011) | A small exact kernel and a single-exponential parameter algorithm for all complete singly labelled binary profiles; a known hardness boundary explains the incomplete case. |
-| 2 | `allman2011-clades.5` (2011) | A concrete sparse implementation of the authors' hybrid, with an arbitrary-taxon recovery theorem and an exact example beyond greedy consensus. |
-| 3 | `helmkamp2012.3` (2012) | Exact finite mutation-collapse analysis strengthened to a globally optimal heterogeneous site-allocation algorithm. |
-
-All three are **Partial** for their original broad questions. The positive
-results are research claims supported by source review and exact finite
-checks; their Lean sources were not compiled. They were developed in parallel.
+The positive results require rooted binary genes with no repeated taxon per tree. The coverage parameter permits an incomplete profile with a nearly complete gene. General incomplete profiles inherit the published MINRTI hardness under induced-subtree scoring.
 
 ## Existing repository work excluded
 
