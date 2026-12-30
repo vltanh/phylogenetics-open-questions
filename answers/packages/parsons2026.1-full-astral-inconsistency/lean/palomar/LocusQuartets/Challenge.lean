@@ -476,7 +476,7 @@ open LocusQuartets.Geometry Root
 open scoped Classical
 
 /-- An ordered list of four different species. -/
-@[ext] structure Frame (α : Type*) where
+structure Frame (α : Type*) where
   x : α
   y : α
   z : α
@@ -494,9 +494,10 @@ variable {α : Type*}
 
 instance [Finite α] : Finite (Frame α) :=
   Finite.of_injective (fun f : Frame α => (f.x,f.y,f.z,f.w)) (by
-    rintro f g h
+    rintro ⟨x,y,z,w,hxy,hzw,hxz,hxw,hyz,hyw⟩ ⟨a,b,c,d,_,_,_,_,_,_⟩ h
     simp only [Prod.mk.injEq] at h
-    exact Frame.ext h.1 h.2.1 h.2.2.1 h.2.2.2)
+    obtain ⟨rfl,rfl,rfl,rfl⟩ := h
+    rfl)
 
 instance [Finite α] : Fintype (Frame α) := Fintype.ofFinite _
 
