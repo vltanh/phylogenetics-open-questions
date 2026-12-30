@@ -1,0 +1,209 @@
+version: v0.4
+project:
+  name: Root asymmetry and identifiability of strand-symmetric phylogenies
+  description: For the interior two-taxon DNA model, simple complement ratios at the root are necessary and
+    sufficient for identifiability up to hidden permutations. On branching trees, simplicity at the root suffices
+    for rooted reconstruction from pair and outgroup triple data, allowing repeated ratios at nonroot marginals.
+    Row-order anchors fix literal labels.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+sources:
+- title: Root asymmetry and identifiability of strand-symmetric phylogenies
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.tex
+  relationship: other
+  note: Lean represents the rooted tree by its clade hierarchy with stochastic path matrices and the pair and
+    outgroup triple equations. Graph marginalization, translation to edge diagrams and the independent Python
+    programs lie outside the proof. The result assumes a branching root, invertible paths and a fixed complement
+    permutation.
+- title: Full reconstruction of non-stationary strand-symmetric models on rooted phylogenies
+  authors:
+  - Benjamin D. Kaehler
+  id: doi:10.1016/j.jtbi.2017.03.007
+  type: article
+  location: https://doi.org/10.1016/j.jtbi.2017.03.007
+  relationship: background
+  note: Definition 3.2 and Lemma 3.1 supply the DNA asymmetry condition and its two-taxon sufficiency. Corollary
+    3.1 and Theorem 3.1 impose all-node asymmetry. Section 5 asks about limits of inference and broader conditions.
+  author_endorsement: not-contacted
+- title: 'Full reconstruction of Markov models on evolutionary trees: identifiability and consistency'
+  authors:
+  - Joseph T. Chang
+  id: doi:10.1016/S0025-5564(96)00075-2
+  type: article
+  location: https://doi.org/10.1016/S0025-5564(96)00075-2
+  relationship: background
+  note: Triples and ordered rows in Markov model reconstruction.
+  author_endorsement: not-contacted
+classification:
+  arxiv:
+  - q-bio.PE
+  - math.ST
+  msc2020:
+  - 62B10
+  - 92D15
+related_formalizations: []
+status:
+  scope: Two-taxon perturbation and identifiability, finite view separation, intensity score, outgroup conditionals,
+    full clade and path correspondence, anchored identification and an explicit DNA tree beyond the all-node
+    asymmetry condition.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+  question_status: Claimed
+  result_status: Claimed
+  compiled: true
+automation:
+  methods:
+  - method: agent
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lean and Mathlib, dependency audit, Comparator, exact matrix tests and direct tree pruning.
+    prompting_notes: Check root asymmetry, strand symmetry, path rank, marginalization and state ordering.
+  notes: Challenge imports the shared definitions. Solution imports the proof library.
+fidelity:
+  divergences: Lean represents the rooted tree by its clade hierarchy with stochastic path matrices and the
+    pair and outgroup triple equations. Graph marginalization, translation to edge diagrams and the independent
+    Python programs lie outside the proof. The result assumes a branching root, invertible paths and a fixed
+    complement permutation.
+review:
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: Compared the hypotheses with Section 3 and the claims with Section 5. Tested collision strata, inverse
+    mixing, the linear contrast system and outgroup equations by exact arithmetic.
+alignment:
+  namespace: StrandFibresChallenge
+  statements:
+  - source: thm:identity
+    lean: StrandFibresChallenge.observation_invariant
+    module: StrandFibres.Solution
+    status: formalized
+  - source: thm:interior
+    lean: StrandFibresChallenge.perturb_interior
+    module: StrandFibres.Solution
+    status: formalized
+  - source: thm:distinct
+    lean: StrandFibresChallenge.perturb_not_relabelled
+    module: StrandFibres.Solution
+    status: formalized
+  - source: thm:limit
+    lean: StrandFibresChallenge.perturb_tendsto
+    module: StrandFibres.Solution
+    status: formalized
+  - source: thm:channels
+    lean: StrandFibresChallenge.extended_observation_invariant
+    module: StrandFibres.Solution
+    status: formalized
+  - source: lem:collision
+    lean: StrandFibresChallenge.collision_iff_not_asymmetric
+    module: StrandFibres.Solution
+    status: formalized
+  - source: lem:collision
+    lean: StrandFibresChallenge.collision_involution
+    module: StrandFibres.Solution
+    status: formalized
+  - source: lem:collision
+    lean: StrandFibresChallenge.dna_simple
+    module: StrandFibres.Solution
+    status: formalized
+  - source: thm:exception
+    lean: StrandFibresChallenge.exceptional_family
+    module: StrandFibres.Solution
+    status: formalized
+  - source: lem:columns
+    lean: StrandFibresChallenge.flow_separated
+    module: StrandFibres.Solution
+    status: formalized
+  - source: thm:views
+    lean: StrandFibresChallenge.identify_views
+    module: StrandFibres.Solution
+    status: formalized
+  - source: cor:pair
+    lean: StrandFibresChallenge.identify_pair
+    module: StrandFibres.Solution
+    status: formalized
+  - source: thm:criterion
+    lean: StrandFibresChallenge.interior_criterion
+    module: StrandFibres.Solution
+    status: formalized
+  - source: lem:products
+    lean: StrandFibresChallenge.neutral
+    module: StrandFibres.Solution
+    status: formalized
+  - source: lem:products
+    lean: StrandFibresChallenge.channel_product
+    module: StrandFibres.Solution
+    status: formalized
+  - source: lem:products
+    lean: StrandFibresChallenge.mixing_serial
+    module: StrandFibres.Solution
+    status: formalized
+  - source: lem:decrease
+    lean: StrandFibresChallenge.intensity_difference
+    module: StrandFibres.Solution
+    status: formalized
+  - source: lem:decrease
+    lean: StrandFibresChallenge.intensity_strict
+    module: StrandFibres.Solution
+    status: formalized
+  - source: thm:observable
+    lean: StrandFibresChallenge.solve_contrast
+    module: StrandFibres.Solution
+    status: formalized
+  - source: thm:observable
+    lean: StrandFibresChallenge.score_maximum
+    module: StrandFibres.Solution
+    status: formalized
+  - source: thm:root
+    lean: StrandFibresChallenge.root_resolution
+    module: StrandFibres.Solution
+    status: formalized
+  - source: thm:branches
+    lean: StrandFibresChallenge.resolve_branches
+    module: StrandFibres.Solution
+    status: formalized
+  - source: lem:clade
+    lean: StrandFibresChallenge.pair_clade
+    module: StrandFibres.Solution
+    status: formalized
+  - source: thm:topology
+    lean: StrandFibresChallenge.recover_topology
+    module: StrandFibres.Solution
+    status: formalized
+  - source: thm:paths
+    lean: StrandFibresChallenge.recover_channels
+    module: StrandFibres.Solution
+    status: formalized
+  - source: thm:paths
+    lean: StrandFibresChallenge.labels_commute
+    module: StrandFibres.Solution
+    status: formalized
+  - source: lem:order
+    lean: StrandFibresChallenge.dlc_order
+    module: StrandFibres.Solution
+    status: formalized
+  - source: lem:order
+    lean: StrandFibresChallenge.identify_order
+    module: StrandFibres.Solution
+    status: formalized
+  - source: thm:rooted
+    lean: StrandFibresChallenge.rooted_identification
+    module: StrandFibres.Solution
+    status: formalized
+  - source: ex:strict
+    lean: StrandFibresChallenge.edge_witness
+    module: StrandFibres.Solution
+    status: formalized
+  - source: ex:strict
+    lean: StrandFibresChallenge.strict_example
+    module: StrandFibres.Solution
+    status: formalized
+acknowledgements: Lean 4 and Mathlib

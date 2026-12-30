@@ -1,0 +1,7 @@
+# Verification record
+
+[Lean 4.37.0-rc1](../lean/lean-toolchain) and its [pinned dependencies](../lean/lake-manifest.json) compile the proof library and exported Solution. The [axiom report](axiom-audit.txt) lists the dependencies of library results and their exported counterparts. The proof audit checks all declarations of the local library and Solution. The exported statements pass Comparator with the default Lean kernel, verified Con-Ron and NanoDa.
+
+[Independent tests](../checks/verify.py) enumerate labelled rooted trees, calculate displays from descendant sets, and minimize over all supporting trees. They cover all common-outgroup pair graphs without isolated vertices through six ingroup leaves, all compatible input sets with full leaf union through five leaves, probes through four leaves, and the exact balanced examples at larger sizes. The tests read Newick output on numeric labels and check incompatibility, duplicate triplets and quoted apostrophes separately.
+
+For the label-cut construction, the tests traverse all feasible trees on a small path gadget, compute source sides directly and check that every marker of each crossing label displays with every pair of anchors. A separate calculation evaluates the scaled witness by clade sizes on edge-labelled graph examples. The results are compared with the [regression data](../checks/verification.json). See the [proof map](FORMALIZATION.md) and [commands](../VERIFICATION.md).

@@ -1,0 +1,451 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tikz,hyperref}
+\definecolor{deep}{RGB}{19,72,83}
+\definecolor{rust}{RGB}{151,69,27}
+\hypersetup{colorlinks=true,linkcolor=deep,citecolor=deep,urlcolor=deep}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\W}{\mathcal{W}}
+\title{The smallest ranked wicked forests\\and their exact interval region}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A pair of ranked species trees is wicked if each generates the other's
+ranked gene topology more often than its own. Five taxa are necessary
+and sufficient in the common-clock multispecies coalescent. At that
+size the forest has exactly two members. Up to simultaneous relabeling,
+the rankings are unique. Their three-taxon clades differ, so forgetting
+ranks still distinguishes the trees. A polynomial inequality specifies
+the allowed intervals independently on each tree. The time from the
+penultimate speciation to the root can take exactly the values
+$0<t<\log((1+\sqrt7)/3)$ in coalescent units. The proofs use finite sums
+over ordered merger histories and certificates for the signs of their
+differences on the full parameter domain.
+\end{abstract}
+
+\section{A pair of ranked trees}
+
+Consider the following trees on $a,b,c,d,e$. We list the clades created
+by their mergers in time order, from youngest to oldest.
+\[
+ L=(de,ab,abc,abcde),\qquad R=(ab,de,cde,abcde).
+\]
+The permutation $(a\,d)(b\,e)$ interchanges the trees while fixing $c$.
+The clades $ab$ and $de$ trade places in the ranking, and $c$ moves
+from the $ab$ side of the root to the $de$ side.
+\begin{center}
+\begin{tikzpicture}[x=0.88cm,y=0.54cm,line cap=round,line join=round]
+\foreach \s/\lab in {0/L,6/R}{
+\begin{scope}[xshift=\s cm]
+\foreach \y in {1,...,4} \draw[deep!23,dotted] (-.3,\y)--(4.3,\y);
+\foreach \x/\k in {0/a,1/b,2/c,3/d,4/e} \node[below] at (\x,0) {$\k$};
+\node[above,text=deep] at (2,4.3){$\lab$};
+\end{scope}}
+\draw[deep,thick] (0,0)--(0,2)--(1,2)--(1,0)
+ (3,0)--(3,1)--(4,1)--(4,0) (.5,2)--(.5,3) (2,0)--(2,3)
+ (1.25,3)--(1.25,4)--(3.5,4)--(3.5,1);
+\draw[rust,very thick] (.5,3)--(2,3);
+\begin{scope}[xshift=6cm]
+\draw[deep,thick] (0,0)--(0,1)--(1,1)--(1,0)
+ (3,0)--(3,2)--(4,2)--(4,0) (3.5,2)--(3.5,3) (2,0)--(2,3)
+ (.5,1)--(.5,4)--(2.75,4)--(2.75,3);
+\draw[rust,very thick] (2,3)--(3.5,3);
+\end{scope}
+\foreach \y in {1,...,4} \node[left,text=deep] at (-.5,\y){\small $\y$};
+\end{tikzpicture}
+
+\small Internal heights indicate rank. The colored bars mark the
+three-taxon clades.
+\end{center}
+
+A ranked tree is a rooted binary tree on labeled leaves with a total order
+of the internal vertices respecting ancestry. A species tree has in addition
+a strictly positive time interval between consecutive internal vertices.
+We use one sampled lineage per species and the same coalescent clock
+across populations. An unordered lineage pair in a common population
+coalesces at rate one. Distinct populations evolve independently.
+For ranked species and gene trees $s,g$ on $n$ taxa write $P_s(g;u)$
+for the ranked gene probability, with $u_e=\exp(-t_e)$ for the interval
+of length $t_e$ following merger $e+1$ of $s$. The first index is $e=0$.
+An interval before the youngest vertex has no effect. Above the root
+the population continues indefinitely. We allow $u$ to be any sequence
+in $(0,1)$, using only the first $\max(n-2,0)$ entries.
+
+Define $\W(s,t;u,v)$ for distinct rankings by the strict inequalities
+\[
+ P_s(t;u)>P_s(s;u),\qquad P_t(s;v)>P_t(t;v).
+\]
+A \emph{ranked wicked forest} has at least two members, with this property
+for each distinct pair at their assigned intervals. The comparisons
+require no global mode. Distinct members cannot have the same ranking
+since that would make the compared events identical.
+
+Degnan and Rhodes \cite[Section 4]{DR15} give a ten-taxon example and
+ask for the smallest number of taxa. We apply their Definition~5
+size requirement to the ranked question. The word \emph{nonempty} in
+the discussion would also admit a vacuous singleton if read literally.
+Their Figure~3 allows members with the same unranked topology.
+The pair above works even with distinct unranked topologies.
+Our lower bound recovers the small-tree exclusion of
+\cite[Sections 5.1 and 5.2]{DRSmbs}. Theorem~\ref{thm:min}
+settles the minimum. Theorem~\ref{thm:classification} classifies the
+forests at the minimum and Theorem~\ref{thm:projection} gives the sharp
+constraint on the last interval.
+
+\section{A finite likelihood}
+
+A clade is the sum of its leaf bits $1,2,4,\ldots$. To enumerate ranked
+trees, start with the singleton partition, choose each unordered pair of
+blocks in turn, record their union and recurse on the partition obtained
+by merging them. Stop at one block. This generates every ranking once,
+since a merger clade identifies the two blocks it joins at that stage.
+The empty taxon set has no rankings.
+
+For a fixed target $g$, state $j$ records that the gene mergers so far
+are exactly its first $j$ entries. In interval $e$, the populations are
+the blocks after the first $e+1$ species mergers. Each active gene block
+must be contained in a population. Write $r_{jb}$ for the number of
+active gene blocks in population $b$ and $q_j=\sum_b\binom{r_{jb}}2$
+for the total merger rate. The next prescribed merger is allowed if its
+union clade lies in a single population. Any other merger leaves the
+target path permanently.
+
+For $0\le j\le k<n$ put $T_e(j,k)=0$ if the starting state is infeasible
+or any prescribed merger along the path is forbidden. Otherwise put
+\begin{equation}\label{eq:transfer}
+ T_e(j,k)=\sum_{i=j}^k
+ \frac{u_e^{q_i}}{\prod_{h=j,\ h\ne i}^k(q_h-q_i)} .
+\end{equation}
+Indeed, each prescribed pair has rate one. The contribution of successive
+waiting times is the convolution of $t\mapsto e^{-q_i t}$ for $i=j,\ldots,k$,
+where the last factor is survival after reaching $k$. A merger in a
+population with $r$ active blocks lowers the total rate by $r-1>0$.
+Thus the poles of $\prod_{i=j}^k(p+q_i)^{-1}$ are distinct, and partial
+fractions give \eqref{eq:transfer}, including a possible final rate zero.
+
+Start with $v_0=1$ and all other entries zero. In each successive interval
+replace $v$ by the row with entries $\sum_{j=0}^k v_j T_e(j,k)$.
+At the root every pair is available with equal probability, giving
+\begin{equation}\label{eq:root}
+ P_s(g;u)=\sum_{j=0}^{n-1}v_j
+ \prod_{r=2}^{n-j}\binom r2^{-1}.
+\end{equation}
+These finite formulas are the probability definition in Lean. The waiting
+time argument interprets them under the coalescent \cite{DRSmbs}.
+
+\begin{lemma}[Evaluation of finite expressions]\label{lem:polys}
+Represent a rational polynomial by a list of terms $(m,c)$ with $m$ a
+list of variable indices. Its value at a real sequence $u$ is
+$\sum_{(m,c)}c\prod_{i\in m}u_i$ with multiplicities. Grouping terms
+by identical lists over any finite superset of the support preserves the
+value. Equal grouped coefficients on the union of supports imply equal
+values. Concatenation, coefficient scaling and appending the negative of
+a list evaluate to addition, scalar multiplication and subtraction.
+\end{lemma}
+\begin{proof}
+For each key $m$ sum the terms whose index list equals $m$, assigning
+zero to the other terms. Summing over the finite superset counts every
+term once. Factor out the common monomial and use linearity of finite sums.
+The two supports can use the same superset. The list operations follow
+by splitting sums and distributing the scalar.
+\end{proof}
+
+For $d=(d_0,\ldots,d_{\ell-1})$, the Bernstein certificate of
+$F=\sum_{\alpha\le d}c_\alpha u^\alpha$ consists of the identity
+\begin{equation}\label{eq:bern}
+ F=\sum_{i\le d}\beta_i\prod_{r=0}^{\ell-1}
+  \binom{d_r}{i_r}u_r^{i_r}(1-u_r)^{d_r-i_r},
+ \qquad
+ \beta_i=\sum_{\alpha\le i}c_\alpha
+   \prod_{r=0}^{\ell-1}\frac{\binom{i_r}{\alpha_r}}{\binom{d_r}{\alpha_r}}
+\end{equation}
+and the inequalities $\beta_i\ge0$. The formula for $\beta_i$ follows
+by expanding $u_r^{\alpha_r}(u_r+(1-u_r))^{d_r-\alpha_r}$.
+
+\begin{lemma}[Small-tree dominance]\label{lem:small}
+For $n<5$, every difference $F_{s,g}=P_s(s)-P_s(g)$ has a certificate
+of degree $(1,3)$ with unused variables allowed. Every such certificate
+implies nonnegativity throughout the closed unit square. In particular
+the matching ranking weakly dominates every rival for positive intervals.
+\end{lemma}
+\begin{proof}
+Enumerate $s$ and $g$ independently by the partition recursion.
+For each pair use \eqref{eq:transfer} and \eqref{eq:root} twice and
+subtract the lists. For $i_0=0,1$ and $i_1=0,1,2,3$ form $\beta_i$ by
+\eqref{eq:bern}, expand the right side and compare the grouped
+coefficients. Exact rational evaluation gives agreement and every
+$\beta_i\ge0$. The finite check is \texttt{small\_certificates}.
+Lemma~\ref{lem:polys} transfers the identities and subtraction to real
+evaluation. Each summand in \eqref{eq:bern} is nonnegative on the square.
+\end{proof}
+
+\section{Attaining the minimum}
+
+Write $u=(x,y,z)$ for the three relevant coordinates on five taxa.
+Define polynomials $A,B$ by
+\begin{align*}
+ 180 A={}&xy^2(-4z^4-20z+45)+x(60z-90)\\
+         &{}+y(10z^3+60z-120)-120z+180,\\
+ 180 B={}&xy^2(6z^4+25z^2-10z)-50xyz^2+30xz,
+\end{align*}
+and let $D=B-A$.
+
+\begin{proposition}[Likelihoods of the two rankings]\label{prop:formulas}
+The grouped coefficients of $P_L(L)$ and $P_R(R)$ are those of $A$.
+Those of $P_L(R)$ and $P_R(L)$ are those of $B$.
+\end{proposition}
+\begin{proof}
+Use $L=[24,3,7,31]$ and $R=[3,24,28,31]$. For species ranking $L$,
+the row for gene ranking $L$ after the first interval starts with
+$(x,1-x)$, while that for $R$ starts with $(x,0)$. In the latter
+case a merger of $de$ before $ab$ leaves the target path. The successive
+rates in the second interval are $2,1,0$. Consequently the rows at its
+end, omitting trailing zeros, are
+\[
+ \begin{aligned}
+ V_R&=x\big(y^2,y-y^2,(1-y)^2/2\big),\\
+ V_L&=V_R+(1-x)(0,y,1-y).
+ \end{aligned}
+\]
+In the last interval the populations are $abc,de$. The successive rates
+on the $L$ path are $(4,3,1,0)$, and on the $R$ path they are $(4,2,1)$
+with the merger of $cde$ forbidden. Apply \eqref{eq:transfer} to the
+corresponding sublists of these rates and multiply by the root weights
+$(1/180,1/18,1/3,1)$ for the entries $j=0,\ldots,3$. Collecting the
+coefficients gives $A$ and $B$. Interchanging the labels by
+$(a\,d)(b\,e)$ gives the same rows for the matching and rival targets
+of $R$. The reduction \texttt{five\_polynomials} computes the grouped
+coefficient equalities for all these choices directly.
+\end{proof}
+
+\begin{theorem}[Reciprocal interval region]\label{thm:region}
+For independently chosen parameter vectors $u,v$ in the open unit cube,
+\[
+ \W(L,R;u,v)\quad\Longleftrightarrow\quad D(u)>0\ \text{ and }\ D(v)>0.
+\]
+\end{theorem}
+\begin{proof}
+The merger lists are valid and different. Evaluate the identities in
+Proposition~\ref{prop:formulas} using Lemma~\ref{lem:polys}. The two
+probability differences defining reciprocity are $D(u)$ and $D(v)$.
+\end{proof}
+
+\begin{proposition}[A rational witness]\label{prop:witness}
+Take $u_*= (999/1000,999/1000,9/10)$. For each of $L,R$ the matching
+probability and the probability of the other ranking are respectively
+\[
+ \frac{468682306229}{50000000000000},\qquad
+ \frac{941691802563}{100000000000000}.
+\]
+In particular $\W(L,R;u_*,u_*)$ holds.
+\end{proposition}
+\begin{proof}
+All entries lie strictly between zero and one. Substitute into the
+polynomials of Proposition~\ref{prop:formulas}, using Lemma~\ref{lem:polys}
+to evaluate them. Subtracting the first fraction from the second gives
+$865438021/20000000000000>0$ in each direction.
+\end{proof}
+
+\begin{theorem}[Minimum taxon count]\label{thm:min}
+The least $n$ admitting a ranked wicked forest is five.
+\end{theorem}
+\begin{proof}
+Every such forest contains a reciprocal pair, and any such pair forms a
+forest. Lemma~\ref{lem:small} excludes a strict comparison below five
+taxa. Proposition~\ref{prop:witness} gives the required pair on five.
+\end{proof}
+
+\section{Classification on five taxa}
+
+To compare arbitrary rankings, relabel the first member and carry the
+same relabeling over to the second. Use the following set of representatives.
+\[
+ \mathcal C=\big\{L,\ [24,6,25,31],\ [24,6,30,31],\
+ [24,28,3,31],\ [24,28,30,31]\big\}.
+\]
+
+\begin{lemma}[Simultaneous relabeling]\label{lem:transport}
+Every permutation of the five leaves acts injectively on rankings and
+preserves the likelihood list and the reciprocal comparison when applied
+to both trees. Each ranking has a relabeling in $\mathcal C$.
+\end{lemma}
+\begin{proof}
+Exchange adjacent leaf bits. This involution preserves containment on
+masks below $32$ and sends each merger to the corresponding merger.
+The partition at each prefix agrees with the relabeled partition up
+to ordering. These facts are checked over all rankings and prefix
+lengths. Hence feasibility, permitted mergers and the sum of the
+pair counts agree. The order of the rates and the transfer lists are
+unchanged. Root weights are label independent. Iterate the argument
+over words in adjacent exchanges, which generate all permutations.
+The comparison is preserved since the parameter vectors stay fixed
+and distinct rankings stay distinct.
+
+For the representative assertion, put the first cherry at $de$.
+The next merger either forms a disjoint cherry or adds a leaf to $de$.
+In the first case the third merger joins the cherries or attaches the
+remaining leaf to one of them. These cases give the first three entries
+of $\mathcal C$ after renaming the other leaves. In the second case
+name the new leaf $c$. The third merger forms $ab$ or adds $b$ to $cde$.
+These give the last two entries. The finite check in
+\texttt{normalize\_rank} uses an explicit exchange word for each ranking.
+\end{proof}
+
+\begin{lemma}[Excluding other partners]\label{lem:screen}
+If $s\in\mathcal C$ and $t$ is a ranked tree on the same taxa, then for
+valid parameters
+\[
+ \W(s,t;u,v)\quad\Longleftrightarrow\quad
+ s=L,\quad t=R,\quad D(u)>0,\quad D(v)>0 .
+\]
+In particular a representative has at most one partner ranking.
+\end{lemma}
+\begin{proof}
+For each $s\in\mathcal C$, compute the following set of candidates,
+starting with the empty set. For every $t\ne s$ from the merger recursion,
+form $F_{s,t}$ and $F_{t,s}$ by \eqref{eq:transfer} and \eqref{eq:root}.
+Use \eqref{eq:bern} with $d=(1,3,6)$ on each difference. Insert $t$
+precisely when \emph{each} difference has a negative coefficient in that
+basis. The degree bound follows because after $e+1$ species mergers
+there are at most $e+1$ gene lineages in excess of one per population.
+Concentrating the excess in one population maximizes the pair count
+and gives $\binom{e+2}2$. Exact rational arithmetic yields
+\[
+ \begin{array}{c|ccccc}
+ s&L &[24,6,25,31]&[24,6,30,31]&[24,28,3,31]&[24,28,30,31]\\ \hline
+ \text{candidates}&\{R\}&\varnothing&\varnothing&\varnothing&\varnothing .
+ \end{array}
+\]
+For a discarded pair at least one matching probability dominates its
+rival on the full cube, which rules out reciprocity even at different
+parameters.
+
+For an explicit certificate of this finite calculation, the proof files
+\texttt{Sign} and \texttt{Coverage} group equal comparisons. For each
+discarded pair one orientation occurs in their table. Its difference
+is checked by coefficient equality and polynomial expansion to have
+the form
+\[
+ \sum_{\alpha,\gamma} a_{\alpha,\gamma}
+ \prod_{r=0}^2 u_r^{\alpha_r}(1-u_r)^{\gamma_r},
+ \qquad a_{\alpha,\gamma}\ge0,\qquad \alpha+\gamma\le d .
+\]
+Terms of lower degree extend to the full basis by multiplying by powers
+of $u_r+(1-u_r)$. Lemma~\ref{lem:polys} justifies evaluating the grouped
+differences. Each summand has the required sign. For the remaining
+pair Theorem~\ref{thm:region} gives the equivalence.
+\end{proof}
+
+\begin{theorem}[All minimum forests]\label{thm:classification}
+For ranked trees $s,t$ on five taxa with valid parameters $u,v$,
+$\W(s,t;u,v)$ holds exactly when some simultaneous permutation takes
+$(s,t)$ to $(L,R)$ and $D(u),D(v)>0$. A fixed member has at most one
+partner ranking. The maximum forest size on five taxa is two.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:transport} choose a permutation taking $s$ into
+$\mathcal C$. If the pair is reciprocal, Lemma~\ref{lem:screen}
+identifies the images as $L,R$ and gives the signs. Conversely the
+images with these signs are reciprocal by Theorem~\ref{thm:region},
+and simultaneous relabeling preserves the comparison in both directions.
+Apply the same permutation to any two partners of the fixed member.
+Their images must both equal $R$, so injectivity identifies them.
+Removing one member therefore leaves at most one other member.
+Proposition~\ref{prop:witness} attains the bound.
+\end{proof}
+
+\section{Which intervals are possible?}
+
+Suppose $x,y,z$ are the survival parameters of a member in the unique
+pair. The first interval enters $D$ linearly. To isolate its effect set
+\begin{align*}
+ C(z)&=10z^4+25z^2+10z-45,\\
+ S(y,z)&=y^2 C(z)-50yz^2-30z+90,\\
+ N(y,z)&=180-120z+y(10z^3+60z-120).
+\end{align*}
+
+\begin{proposition}[Threshold and boundary identity]\label{prop:boundary}
+For $0<y,z<1$ one has $0<S(y,z)\le90$, and
+\[
+ 180 D(x,y,z)=xS(y,z)-N(y,z),\qquad
+ D(x,y,z)>0\ \Longleftrightarrow\ x>N(y,z)/S(y,z).
+\]
+At the limit of vanishing initial intervals define
+\[
+ d(z)=D(1,1,z)=\frac{(z-1)^2(2z^2+2z-3)}{36}.
+\]
+The difference from this boundary value satisfies
+\[
+ \begin{aligned}
+ 180(d(z)-D(x,y,z))&=(1-x)S(y,z)+(1-y)H(y,z),\\
+ H(y,z)&=(1+y)C(z)-50z^2-10z^3-60z+120 .
+ \end{aligned}
+\]
+\end{proposition}
+\begin{proof}
+Collect the coefficients of $x$ and the constant terms in $180(B-A)$.
+Evaluation at $x=y=1$ and subtraction give the factorizations.
+Since $C(z)\le0$, one has $S(y,z)\le90$ and
+\[
+ S(y,z)\ge S(1,z)=10z^4+45-25z^2-20z>0 .
+\]
+Division by the positive slope gives the threshold.
+\end{proof}
+
+\begin{theorem}[Projection onto the final interval]\label{thm:projection}
+Fix $0<z<1$. Some $x,y$ in the open unit interval satisfy $D(x,y,z)>0$
+exactly when $2z^2+2z-3>0$. This is also the condition for a reciprocal
+pair $L,R$ with the same vector $(x,y,z)$ on both members. Equivalently,
+the final time interval must satisfy $0<t_2<\log((1+\sqrt7)/3)$.
+\end{theorem}
+\begin{proof}
+Use Proposition~\ref{prop:boundary}. If $2z^2+2z-3\le0$, then
+$z\le5/6$ and $d(z)\le0$. Since $C(z)\le0$,
+\[
+ H(y,z)\ge H(1,z)=(1-z)(30-10z-10z^2-20z^3)\ge0,
+\]
+where the last factor is positive even at $5/6$ and decreases up to
+that point. It follows that $D(x,y,z)<d(z)\le0$ for every valid pair
+of initial coordinates.
+
+Conversely, if $2z^2+2z-3>0$, then $0<d(z)\le1$. Choose
+$x=y=1-d(z)/4$. Both coordinates belong to $(0,1)$.
+Since $H(y,z)\le120$ and $S(y,z)\le90$,
+\[
+ 180(d(z)-D(x,y,z))\le(90+120)d(z)/4<180d(z).
+\]
+This gives a positive margin at genuinely positive intervals.
+Theorem~\ref{thm:region} gives the common-vector assertion.
+The positive root of the quadratic is $(\sqrt7-1)/2$. Substituting
+$z=e^{-t_2}$ gives the stated interval.
+\end{proof}
+
+\paragraph{Verification and scope.}
+The Lean project starts from the finite likelihood and proves the
+comparisons, classification and parameter tests. Its final condition
+uses the quadratic in $z$. The continuous-time interpretation and the
+conversion to logarithmic time are given above. The accompanying exact
+calculation tests the Bernstein criterion over all labeled pairs without
+reducing by symmetry and verifies normalization for every five-taxon
+species ranking. An independent numerical check propagates a Markov chain
+on all merger prefixes at the witness. The classification concerns five
+taxa and a common coalescent clock.
+
+\begin{thebibliography}{9}
+\bibitem{DR15} J. H. Degnan and J. A. Rhodes.
+There are no caterpillars in a wicked forest.
+\emph{Theoretical Population Biology} 105 (2015), 17\textendash{}23.
+\href{https://doi.org/10.1016/j.tpb.2015.08.007}{doi:10.1016/j.tpb.2015.08.007}.
+\bibitem{DRSmbs} J. H. Degnan, N. A. Rosenberg, and T. Stadler.
+The probability distribution of ranked gene trees on a species tree.
+\emph{Mathematical Biosciences} 235 (2012), 45\textendash{}55.
+\href{https://doi.org/10.1016/j.mbs.2011.10.006}{doi:10.1016/j.mbs.2011.10.006}.
+\end{thebibliography}
+\end{document}

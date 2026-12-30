@@ -1,0 +1,452 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\Exp}{\mathbb{E}}
+\title{Certified quartet scoring for fragment insertion and deletion}
+\author{Formal Phylogenetics}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Metzler and colleagues propose fitting quartet trees to unaligned
+words and using a puzzling consensus as the guide for joint
+alignment and tree estimation. We give an exact, reusable silent
+closure and a certified restricted-prefix computation for their
+flank-marked fragment model. First-exit probability gives
+a likelihood interval, including when conditioning on lengths.
+Certified score intervals can eliminate quartet fits and certify
+puzzling insertions before all scores are known. Separately, in
+the finite ancestral-word fragment process, a fragmentation redraw
+at a suppressed degree-two vertex strictly increases the expected
+descendant length. The latter result explains why a one-edge
+replacement with the summed length need not preserve the marginal
+of a larger tree in the edge-redraw model.
+\end{abstract}
+
+\section{Quartet scoring conventions}
+
+Section~4 of Metzler, Flei\ss ner, Wakolbinger and von Haeseler
+\cite[pp.~265--266]{mfw} proposes finding each quartet's
+maximum-likelihood topology using the multiple alignment
+recursion, combining the quartet estimates with quartet
+puzzling, running progressive alignment on the consensus
+guide, and refining the resulting state by simulated annealing.
+Section~3.5 treats the single-site TKF model and its critical
+form. Section~3.6 replaces the single-site bookkeeping by a
+finite state that retains the last event mark at each node,
+as needed for edge-specific geometric fragmentation. Its
+equation~(18) couples the scores at equal prefixes through
+events that emit to no leaf.
+
+We use the underlying stochastic tree-indexed heirs-line
+chain from Sect.~3.6. For each topology choose an existing
+vertex as root, for example the same designated leaf in
+all three candidates. Its states are the active and last-mark
+configurations, with initial state \(i_0\) given by the
+left homologous flank. An event \(e\) has a transition
+probability \(p(i,e,j)\) from state \(i\) to state \(j\),
+a leaf mask \(v(e)\in\{0,1\}^4\), and a character
+distribution \(g_e\) on that mask. The distribution is
+the substitution pruning probability of the event's leaf
+letters. For the empty mask its weight is one. The right
+flank is the event \(h\) originating at the root and marked
+\(H\) at every other node. It consumes no data when it is
+evaluated as the right flank. If it occurs before that
+boundary, it is an ordinary full-mask emission. We take the
+normalized chain as input to the algorithm. These rules
+use Definition~4(b) and Sect.~3.6, with the terminal
+factor applied only at the end. The same algorithm applies
+to the stationary TKF chain using its End transition in
+place of the flank.
+
+Let \(n\) be the vector of observed lengths and \(w\) the
+four observed words. The raw flank score is the probability
+that a path emits precisely \(w\) and its next event is the
+right flank. The analogous score \(D\) for just \(n\) sets
+every substitution weight to one. To compare word probabilities
+conditional on the given lengths and right flank, use
+\(L/D\) where \(L\) is the raw word score and \(D>0\).
+A comparison uses one convention for every topology. The
+conditional and raw objectives can have different maximizers.
+
+\section{A shared silent closure}
+
+Use row vectors for distributions. Let \(A\) be the matrix
+of all silent transitions, so
+\[
+ A_{ij}=\sum_{e:v(e)=0}p(i,e,j).
+\]
+Let \(b_i=\sum_j p(i,h,j)\) be the right-flank weight,
+or the probability of End in the TKF case. Positive finite
+edge times, positive finite indel rates and \(0\le\rho<1\)
+give a strictly positive FID flank probability in each
+reachable state. To see this, the critical chain can
+choose no prior insertion at each active nonroot node,
+make the obligatory root birth, and select a surviving
+heir along every edge. Each nonroot probability of no
+additional insertion is positive for a geometric fragment
+with finite expected size and a finite branch. The survival
+factor is positive even after a change of fragment, with
+positive boundary and survival probabilities. A finite
+state space gives \(\delta=\min_i b_i>0\).
+The matrix \(A\) therefore has maximum row sum at most
+\(1-\delta\), since the full-mask event \(h\) is disjoint
+from a silent transition. Under stationary TKF the End
+probability gives the same bound. A lower bound uniform
+on a compact positive parameter box follows by continuity
+and finiteness. In particular,
+\[
+ C=(I-A)^{-1}=\sum_{r\ge 0}A^r,\qquad
+ \left\|C-\sum_{r=0}^{M}A^r\right\|_\infty
+ \le \frac{(1-\delta)^{M+1}}{\delta}.
+\]
+The inverse and the series are the usual transient-chain
+fundamental matrix. Hein, Jensen and Pedersen obtain the
+corresponding solvability observation for TKF91
+\cite[eqs.~(18), (22)]{hjp}. We use the unconditioned
+stochastic transitions of the FID scan to get a reusable
+positive operator and to account for omitted histories.
+
+For every nonzero mask \(v\) and compatible position \(k\),
+let \(E_v(k)\) be the transition matrix for events with
+mask \(v\) that emit the letters ending at \(k\). A
+finite table of \(E_v\) can be stored by mask and letter
+tuple, independently of the prefix. Set \(u_0\) to the
+point mass at \(i_0\) and let \(u_k=0\) initially at other
+prefixes. Process prefixes in increasing total length.
+At \(k\), let \(z_k=u_k C\). For each allowed
+\(k+v\le n\), add \(z_k E_v(k+v)\) to \(u_{k+v}\).
+The score is \(z_n b\). In the length computation replace
+the substitution-weighted \(E_v(k)\) by the bare
+transition matrix for mask \(v\).
+
+Each path has a unique decomposition into a run of silent
+steps before every nonempty emission and a final run
+before the flank. The update sums precisely these paths.
+Monotone consumption prevents repeats of the terminal
+event at the same target. This derivation uses the chain
+before weighting states by their final-flank probabilities,
+as in Sect.~3.4, and avoids divisions by a state-specific
+terminal weight. It also includes silent paths before the
+first observed character.
+
+With \(s\) states the dense linear-algebra bound is
+\(O(s^3+16s^2\prod_i(n_i+1))\) arithmetic operations
+after construction of event matrices. Storing two consecutive
+slices along the longest coordinate uses
+\(O(s\min_i\prod_{j\ne i}(n_j+1)+s^2)\) working words
+apart from the input and cached event tables. All masks
+increase that coordinate by zero or one. The closure can
+be reused for every observation table with identical
+ordered quartet parameters, for bare length evaluation, and
+for any sequence of restricted prefix computations.
+
+\section{Certified restriction of the alignment grid}
+
+Let \(U\subseteq\prod_i[0,n_i]\) contain the start and
+target. Process only prefixes in \(U\). In addition to
+the score \(L_U\), sum the total weight \(F_U\) of
+updates from \(k\in U\) to \(k+v\notin U\) while
+\(k+v\le n\), with their substitution factors.
+These updates leave \(U\) for the first time because the
+recursion only counts paths still in \(U\). Overshoots
+beyond \(n\) can never complete and need no accounting.
+
+\begin{theorem}[First-exit certificate]\label{thm:flux}
+The exact raw score satisfies \(L_U\le L\le L_U+F_U\).
+Write \(D_U\) and \(G_U\) for the analogous bare length
+score and first-exit weight. If \(D_U>0\), the
+length-conditional score lies in
+\[
+ \left[\frac{L_U}{D_U+G_U},
+       \frac{L_U+G_U}{D_U+G_U}\right].
+\]
+The computation uses one silent closure and a number of
+per-prefix steps proportional to \(|U|\). The full grid
+gives the exact two scores.
+\end{theorem}
+\begin{proof}
+Every excluded successful path has a unique first exit
+on a nonempty emission. Given its state and prefix after
+that exit, the completion probability is at most one.
+The event of reaching the target and then observing the
+right flank can happen at most once because that flank
+consumes a character in every word. End for stationary TKF
+is itself a stopping event. This proves the first bound.
+The bare length computation supplies
+\(0\le L-L_U\le D-D_U\le G_U\): ignoring letters
+preserves the same path partition and each match weight
+is a probability. Put \(x=L-L_U\), \(y=D-D_U\).
+The minimum of \((L_U+x)/(D_U+y)\) over
+\(0\le x\le y\le G_U\) is obtained at
+\((0,G_U)\), and the maximum at \((G_U,G_U)\)
+since \(0\le L_U\le D_U\). This also covers a band
+with holes or one in which the target is unreachable
+through retained paths, by enlarging it until \(D_U>0\).
+\end{proof}
+
+A band around a provisional alignment can be expanded only
+on boundary cells carrying substantial first-exit weight.
+One can also fall back to the full grid and reach exactness
+without relying on a probabilistic model of band width.
+The upper bound is absolute and may remain wide relative
+to a small likelihood. In particular, the result makes
+no uniform subquartic time claim for equal-length words.
+
+\section{Fitting and assembling quartet guides}
+
+For fixed parameters, use the intervals of
+Theorem~\ref{thm:flux} to discard any quartet topology
+whose upper score is below a competing lower score.
+For a specified finite parameter grid per topology the
+profile interval is the maximum of its pointwise lower
+bounds and the maximum of its pointwise upper bounds.
+Evaluate the most competitive fits to higher accuracy
+only when needed. A rational transition model allows exact
+comparisons at the full grid.
+
+The same approach yields a certified approximation of the
+three profiled scores on compact positive parameter boxes.
+Use outward interval evaluation of the finite transition
+and substitution functions, and either interval inversion
+of \(I-A\) or the displayed geometric-tail bound with
+a common lower bound on \(\delta\). Take maxima of upper
+bounds across parameter boxes and lower bounds at
+evaluated points. A grid in parameter space with mesh
+tending to zero, a full prefix grid when necessary, and
+arithmetic precision tending to infinity produce vanishing
+errors under the following hypotheses. The transition
+functions are given by interval-evaluable continuous
+expressions and the conditional denominator, if used,
+is positive on the box. Compactness then gives uniform
+continuity and a positive minimum denominator. Each
+evaluation uses finitely many arithmetic operations,
+and the geometric series can be truncated uniformly.
+Consequently a positive separation of the best profiled
+topology from the other two is certified in finite time.
+A tie can remain unresolved. This result gives no bound
+on the number of continuous parameter cells needed to
+resolve a small separation.
+
+To use the original puzzling stage \cite[pp.~965--966]{qp},
+fix its taxon permutations and tie decisions. When placing
+a new taxon \(x\) in an intermediate tree, each old
+triple supplies the topology of its quartet with \(x\).
+Every candidate edge receives a unit penalty if insertion
+on that edge would violate the supplied topology.
+For every old triple \(q\), let \(C_q\) be the nonempty
+set of quartet topologies whose profile upper bound is
+at least the largest profile lower bound. With no fit
+it is the set of all three. For a candidate insertion edge
+\(a\), let \(J_{q,a}(t)\) be its unit penalty for topology
+\(t\). Its score is between the sums over \(q\) of
+\(\min_{t\in C_q}J_{q,a}(t)\) and
+\(\max_{t\in C_q}J_{q,a}(t)\).
+
+\begin{corollary}[Certified puzzling insertion]\label{cor:puzzle}
+If an edge's upper penalty is strictly below every other
+edge's lower penalty, it is the unique insertion edge
+for every choice of the true profiled quartet winners.
+For any fixed permutations and tie choices, a run that
+certifies the unique steps this way and resolves the
+initial quartet and remaining votes exactly reproduces the fully
+evaluated puzzling run and its majority-rule consensus.
+\end{corollary}
+\begin{proof}
+Every true winner is in its \(C_q\), so summing the
+per-triple bounds brackets the true penalty for every
+edge. The strict comparison certifies the unique
+minimizer. Induct through the insertion order in each
+run, and then use the same consensus on the same
+intermediate trees.
+\end{proof}
+
+Intervals can be cached across permutations and across
+insertions that use a repeated quartet. The method
+avoids exact likelihood evaluation for a quartet whenever
+its remaining ambiguity cannot change the step. In the
+worst case all \(\binom{n}{4}\) fits may be needed, and
+unresolved continuous ties can require a guide convention
+based on an explicitly chosen tolerance. This implements
+the source's score and guide stages mathematically.
+Progressive alignment and simulated annealing can take
+that guide as input. Their own runtime and convergence
+are separate from the quartet certificates.
+
+\section{A projection obstruction for finite FID branches}
+
+This section concerns the finite ancestral-word transition
+defined by Metzler \cite[Sect.~2, p.~490]{metzler}: independently
+put a fragment boundary between each pair of adjacent
+ancestral letters with probability \(1-\rho\), and fix
+the right endpoint as a boundary. During one branch each
+fragment gives birth and dies at equal rate \(\lambda\).
+An immortal left end supplies new fragments at rate
+\(\lambda\). Every newborn fragment has independent
+geometric length of mean \(m=(1-\rho)^{-1}\). At the next
+branch, independently redraw the fragmentation of the
+incoming word as in the edge-specific construction of
+\cite[Sect.~3.6, p.~263]{mfw}. We consider the unconditioned
+finite ancestral-word length transition, separate from
+conditioning on the right homologous flank in the previous
+sections.
+
+\begin{lemma}[Finite-branch mean]\label{lem:mean}
+For starting length \(n\ge0\), the descendant length
+\(N_t\) has conditional mean
+\[
+ \Exp_n N_t=n+m\lambda t+(m-1)(1-e^{-\lambda t})\mathbf 1_{n>0}.
+\]
+\end{lemma}
+\begin{proof}
+One starting fragment has expected one living descendant
+fragment at time \(t\) in the critical birth--death process.
+The original survives with probability \(a=e^{-\lambda t}\).
+It contributes its own length if alive. All other living
+fragments have mean length \(m\) because birth and death
+rates ignore length. Conditional on the drawn starting
+fragmentation, the expected length from the original
+fragments is \(an+m(1-a)K\) for \(K\) starting
+fragments. Immigration contributes \(m\lambda t\) by
+integrating the expected size of each immigrant family.
+Since \(K\) is zero for the empty word and has mean
+\(1+(n-1)(1-\rho)\) otherwise, substitution proves the
+claim.
+\end{proof}
+
+\begin{theorem}[Strict change under a redraw]\label{thm:redraw}
+Suppose \(0<\rho<1\), \(\lambda>0\), and \(s,t>0\).
+The finite ancestral-word length kernel run on a branch
+of time \(t+s\) differs from the kernel run for time \(t\),
+redrawn, and then run for time \(s\). For every initial
+length the expected length difference, in the direction
+of the two-branch construction, is strictly positive and equals
+\[
+ (m-1)(1-e^{-\lambda s})
+       \bigl(\Prob_n(N_t>0)-e^{-\lambda t}\mathbf 1_{n>0}\bigr).
+\]
+\end{theorem}
+\begin{proof}
+Apply Lemma~\ref{lem:mean} conditionally after time \(t\)
+and subtract the single-branch mean at time \(t+s\).
+For \(n>0\), choose the ancestral fragment containing the
+first letter. It certainly makes the word nonempty if
+it survives. With positive probability it dies and at
+least one temporally later immigrant survives, making
+the inequality strict. Independence of immigrant and
+ancestral families follows from the critical branching
+construction. From the empty word an immigrant survives
+with positive probability, yielding strictness there as well.
+\end{proof}
+
+For an exact numerical check of this distinction, put
+\(q=1-\rho\), \(u=\lambda t\), and
+\[
+ g(z)=\frac{qz}{1-\rho z},\quad
+ f(w)=1-\frac{1-w}{1+u(1-w)},\quad
+ i(w)=\frac{1}{1+u(1-w)}.
+\]
+Here \(f\) and \(i\) are the fragment-count generating
+functions from a single initial fragment and from
+immigrants. The backward equation for \(f\) is
+\(\partial_t f=\lambda(f-1)^2\), \(f_0(w)=w\).
+Integrating the independent Poisson immigrant family
+contributions gives \(i\).
+Hence the descendant-empty probability for \(n=0\) is
+\(i(0)\). For \(n>0\) it is
+\(i(0)f(0)(\rho+q f(0))^{n-1}\); once every fragment
+family is extinct the word is empty, regardless of its
+ancestral fragment lengths. These formulas make the
+strict defect computable without choosing words or a
+substitution model.
+
+Suppressing a degree-two vertex of the view of a larger
+tree replaces a product of finite FID kernels by a
+single kernel at the summed time. The theorem shows why
+this operation can change the observed law even after
+forgetting all letters. Unretained subtrees integrate to one
+in this finite rooted model. One can retain redraw vertices
+and compose their kernels to get the exact marginal there.
+Quartet fitting with a fresh one-edge model can instead
+be used as the guide heuristic proposed in the source.
+For single-site critical TKF, as for fixed inherited
+fragmentations observed on the fragment state space, the
+underlying time process has the usual semigroup property.
+
+\section{Relation to earlier work and attribution}
+
+The fixed-parameter TKF91 raw-word scoring recursion of
+Hein, Jensen and Pedersen \cite{hjp} was implemented for
+four words. Lunter et al.\ \cite{lms} reduce the
+dependence on the number of leaves for TKF91 through
+inclusion--exclusion. Lunter et al.\ compare all three TKF91 quartet topologies
+on four globin words in Sect.~5 and Fig.~3 using corner
+cutting. The present
+certificates apply to the flank-marked FID score. Earlier
+repository work uses the general first-exit inequality to
+accelerate a star-rule Gibbs leaf draw \cite{prband} and
+extends the signed one-state recursion to inherited
+fragments \cite{prfrag}.
+Strimmer and von Haeseler \cite{qp} give the puzzling
+vote and consensus on already inferred quartet topologies.
+Flei\ss ner et al.\ \cite{fmh} develop variable-fragment
+TKF2 proposals on trees and optimize joint histories by
+annealing. Their local quartet moves address a different
+stage than profiling the marginal four-word likelihood.
+Holmes and Bruno \cite{hb} develop progressive statistical
+alignment under a single-site model. The speed of the full
+joint pipeline on large data and its statistical convergence
+remain outside the present claims.
+
+Dirk Metzler, Roland Flei\ss ner, Anton Wakolbinger and
+Arndt von Haeseler posed the question and developed its
+indel model. The-Anh Vu-Le directed the work for Formal
+Phylogenetics. OpenAI Codex developed the proofs,
+reference calculations and Lean drafts. Lean and Comparator
+execution were deferred.
+
+\begin{thebibliography}{9}
+\bibitem{mfw} D. Metzler, R. Flei\ss ner, A. Wakolbinger and
+A. von Haeseler. Stochastic insertion-deletion processes and
+statistical sequence alignment. In \emph{Interacting Stochastic
+Systems}, 247--267, Springer, 2005.
+\href{https://doi.org/10.1007/3-540-27110-4_11}{doi:10.1007/3-540-27110-4\_11}.
+\bibitem{metzler} D. Metzler. Statistical alignment based on
+fragment insertion and deletion models. \emph{Bioinformatics}
+19 (2003), 490--499.
+\href{https://doi.org/10.1093/bioinformatics/btg026}{doi:10.1093/bioinformatics/btg026}.
+\bibitem{hjp} J. Hein, J. L. Jensen and C. N. S. Pedersen.
+Recursions for statistical multiple alignment.
+\emph{Proc. Natl. Acad. Sci. USA} 100 (2003), 14960--14965.
+\href{https://doi.org/10.1073/pnas.2036252100}{doi:10.1073/pnas.2036252100}.
+\bibitem{lms} G. A. Lunter, I. Mikl\'os, Y. S. Song and J. Hein.
+An efficient algorithm for statistical multiple alignment on
+arbitrary phylogenetic trees. \emph{J. Comput. Biol.} 10
+(2003), 869--889.
+\href{https://doi.org/10.1089/106652703322756122}{doi:10.1089/106652703322756122}.
+\bibitem{qp} K. Strimmer and A. von Haeseler. Quartet puzzling:
+A quartet maximum-likelihood method for reconstructing tree
+topologies. \emph{Mol. Biol. Evol.} 13 (1996), 964--969.
+\href{https://doi.org/10.1093/oxfordjournals.molbev.a025664}{doi:10.1093/oxfordjournals.molbev.a025664}.
+\bibitem{fmh} R. Flei\ss ner, D. Metzler and A. von Haeseler.
+Simultaneous statistical multiple alignment and phylogeny
+reconstruction. \emph{Syst. Biol.} 54 (2005), 548--561.
+\href{https://doi.org/10.1080/10635150590950371}{doi:10.1080/10635150590950371}.
+\bibitem{hb} I. Holmes and W. J. Bruno. Evolutionary HMMs:
+A Bayesian approach to multiple alignment.
+\emph{Bioinformatics} 17 (2001), 803--820.
+\href{https://doi.org/10.1093/bioinformatics/17.9.803}{doi:10.1093/bioinformatics/17.9.803}.
+\bibitem{prband} Formal Phylogenetics. Certify exact banded Gibbs
+draws, pull request 973.
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/973}{repository draft}.
+\bibitem{prfrag} Formal Phylogenetics. Signed one-state likelihood
+for whole-fragment indels, pull request 1077.
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/1077}{repository draft}.
+\end{thebibliography}
+\end{document}

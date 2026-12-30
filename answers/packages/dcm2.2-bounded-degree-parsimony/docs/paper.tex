@@ -1,0 +1,553 @@
+\documentclass[11pt]{article}
+\usepackage[hmargin=1in,vmargin=0.9in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Optimal parsimony refinement at degree four},pdfauthor={The-Anh Vu-Le}}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}[lemma]{Theorem}
+\newcommand{\score}{\operatorname{score}}
+\newcommand{\cost}{\operatorname{cost}}
+\newcommand{\opt}{\operatorname{OPT}}
+\newcommand{\cut}{\operatorname{cut}}
+\newcommand{\fals}{\operatorname{false}}
+\newcommand{\bits}{\{0,1\}}
+\title{Optimal parsimony refinement at degree four}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+The decision version of optimal parsimony refinement is NP-complete
+even for a path of degree-four vertices with a pair of pendant
+cherries at each vertex. The hard instances have $4n+2$ taxa with
+distinct sequences and $2n$ distinct balanced binary sites. Every
+site differs from a common reference at exactly four taxa. Every
+cherry taxon differs from its constant reference sequence at
+exactly two sites. On the same tree family, arbitrary sites within
+distance three of the reference give a linear-time problem. The
+underlying decomposition yields an exact algorithm parameterized
+by a vertex cover of the interactions. For any fixed site radius,
+a stability bound gives an efficient polynomial-time approximation
+scheme for total score.
+\end{abstract}
+
+\section{The refinement problem}
+
+For each of the observed binary characters on the leaves of a
+phylogenetic tree, assign a state to each internal vertex and charge
+one unit per edge with unequal endpoint states. Parsimony minimizes
+the sum over the characters. Optimal parsimony refinement (OPR)
+minimizes this score over trees whose internal edges can be
+contracted to recover the input. The decision problem asks if the
+minimum is at most a supplied budget. All sites have unit weight.
+A binary refinement suffices, since an internal vertex can be split
+with its state copied to every new vertex for each site.
+
+Huson, Vawter and Warnow~\cite[p.~124]{dcm2} asked about bounded
+degree. Wu, Moulton and Steel~\cite[Section~7]{wu} singled out degree
+four. Earlier hardness results for parsimony refinement allow
+unbounded degree~\cite{bonet}. The algorithm of
+\cite[Theorem~1.1]{wu} has a parameter dependence on the number of
+characters, which grows in the instances here. Although the update
+to PC4 in~\cite{steel} cites this algorithm as a solution, PC4 asks
+for polynomial dependence on the number of characters at fixed
+degree. Local search within a specified rearrangement distance of
+a binary tree~\cite{local} gives a different feasible set.
+
+This paper gives a reduction from Boolean clauses and specializes it
+to cuts in regular graphs. A single variable controls a choice of
+local resolution shared by every character. The key is that the
+Fitch state on a suffix of the path can carry a bit of information
+without the cost of the suffix depending on that bit.
+
+\section{Edge costs and local resolutions}
+
+Write $(P,Q)$ for a rooted binary fork. Fitch's rule~\cite{fitch}
+returns a score $s$ and a nonempty subset $S$ of $\bits$. A leaf
+gives cost zero and its observed singleton. Combine $S_1,S_2$ by
+taking their intersection when nonempty and otherwise their union.
+Add the child costs and an extra unit for an empty intersection.
+
+\begin{lemma}\label{lem:fitch}
+For a parent state $b$, the minimum including the attachment edge
+is $s+[b\notin S]$, where brackets denote indicators. The minimum
+on the tree itself is $s$. Inserting a root on the edge incident
+to a distinguished leaf preserves the minimum. Site minima add to
+the attained minimum on a fixed tree, both for arbitrary binary
+profiles and for profiles specified by clauses.
+\end{lemma}
+\begin{proof}
+The attachment formula holds at a leaf. At a fork with root state
+$x$ the child formulas reduce the extra cost to
+\[
+ [x\notin S_1]+[x\notin S_2]+[b\ne x].
+\]
+If the sets meet, choosing a common state gives zero when $b$ is
+common and one otherwise, which is best possible. For disjoint
+sets the first two terms sum to one and $x=b$ attains one. The
+induction supplies assignments attaining the child costs.
+Choosing a parent in $S$ gives the unrestricted minimum, since an
+assignment could always put its own root state at the parent.
+Attaching the observed state $b$ of a distinguished leaf directly
+to the remaining subtree costs exactly its attachment minimum.
+Fitch's combination with $\{b\}$ gives that same value on inserting
+the root. Independent sitewise choices attain the sum. A list of
+clauses evaluated as binary sites gives the same fixed-tree sum.
+\end{proof}
+
+Let $v_1,\ldots,v_n$ be distinct variables. In the unrooted tree
+$U_n$ join leaves $L,R$ by a path with these variables as its
+internal vertices. At $v$ attach cherries
+$A_v=(a_v^0,a_v^1)$ and $B_v=(b_v^0,b_v^1)$.
+Root on the edge at $L$. With $T$ denoting the remaining suffix
+ending at $R$, the choices at $v$ are
+\[
+ +\ \ (A_v,(B_v,T)),\qquad
+ -\ \ (B_v,(A_v,T)),\qquad
+ 0\ \ ((A_v,B_v),T).
+\]
+Let $T_\rho$ be the rooted binary tree specified by these choices
+for a mode assignment $\rho$. For $n=0$ the construction is a single
+edge rooted between its ends.
+
+\begin{lemma}\label{lem:ports}
+At a trichotomy every binary tree on the three child ports is one
+of these choices up to child swaps. Every $T_\rho$ refines $U_n$,
+has the same leaf multiset, and the family covers every binary
+refinement up to child swaps at the indicated rooting.
+\end{lemma}
+\begin{proof}
+The root split of a three-leaf binary tree has parts of sizes
+one and two, and the latter is a cherry. Its singleton determines
+the displayed choice. Applying this classification from the suffix
+toward $L$ works because each variable occurs once, so choices on
+the suffix extend to the current vertex. Each choice grafts every
+port once and contracting its added edge restores the trichotomy.
+Grafting preserves child-swap equivalence of the subtrees, and
+Fitch's sum and set rule are symmetric.
+\end{proof}
+
+To see the connection with edge contraction directly, orient the
+edges away from the auxiliary root. Each input vertex is the image
+of a connected component of contracted edges. Such a component
+has one parent incidence and one child incidence per child of the
+image vertex. Replacing these child incidences by formal leaves
+exhibits exactly a binary tree on the child ports. The parent
+incidence at the first vertex is the one toward $L$. Conversely the
+internal edges of any chosen expansions contract independently.
+This is the identification of the graph problem with the port
+model.
+
+\begin{lemma}\label{lem:input}
+The unrooted $U_n$ has $4n+2$ distinctly labelled leaves and
+$7n+2$ vertices. Its maximum degree is at most four and exactly
+$n$ vertices have degree four. An alignment of $m$ sites has
+$m(4n+2)$ entries.
+\end{lemma}
+\begin{proof}
+Each variable contributes one path vertex and a pair of cherries,
+each with a degree-three parent and two tips. The tips are labelled
+by variable, side and copy. The endpoints have different labels
+from these tips and each other. Suppressing the auxiliary root
+leaves the degrees at the ends of its edge unchanged.
+\end{proof}
+
+\section{A clause encoded by one site}
+
+A clause $C$ is a partial map from the listed variables to $\bits$,
+asking for the value $C(v)$ at a present variable. A matching
+mode is $+$ for value one and $-$ for value zero. The neutral mode
+$0$ matches neither. Call a clause met when at least one literal
+matches. Repeated clauses and empty clauses are allowed.
+At site $\chi_C$ set $L=0$, $R=1$ and assign the pendant states
+in copy order as follows.
+\[
+\begin{array}{ccc}
+\toprule
+C(v)& A_v & B_v\\
+\midrule
+\text{absent}&01&01\\
+1&00&11\\
+0&11&00\\
+\bottomrule
+\end{array}
+\]
+The empty clause defines the common reference $\chi_*$.
+Write $d(\chi)$ for Hamming distance to $\chi_*$.
+Set $b_C=2n-|\operatorname{dom} C|$ and $B=\sum_C b_C$.
+
+\begin{lemma}\label{lem:clause}
+The subtree below the left endpoint has Fitch cost $b_C$ and set
+$\bits$ if the clause is met, $\{1\}$ otherwise. Attaching $L$
+gives the site cost $b_C+[C\text{ unmet}]$. The profile score on
+$T_\rho$ therefore equals $B$ plus the number of unmet clauses.
+Each bit occurs $2n+1$ times per site and
+$d(\chi_C)=2|\operatorname{dom} C|$.
+\end{lemma}
+\begin{proof}
+Start at $R$ with set $\{1\}$ and cost zero. An absent variable
+adds two mixed cherries. Each has set $\bits$ and contributes one
+change, preserving the suffix set in every mode.
+A present variable supplies opposite singleton messages. With
+input $\bits$, every mode yields $\bits$ at extra cost one.
+With input $\{1\}$, the neutral mode combines the opposite
+singletons first and returns $\{1\}$ at extra cost one. In the
+other modes the inner singleton either agrees with $\{1\}$, in
+which case the outer singleton gives $\bits$, or disagrees, in
+which case the outer singleton returns $\{1\}$. Both cases cost
+one and the first is precisely a matching literal. This proves
+the suffix rule and the baseline. The left zero costs one exactly
+when the final suffix set excludes it. Every variable block
+contains each bit twice and a present variable changes one tip
+of each cherry from its reference. The endpoints give one of
+each bit.
+\end{proof}
+
+\begin{theorem}\label{thm:budget}
+For every nonnegative integer $k$, there is a Boolean assignment
+falsifying at most $k$ clauses if and only if some binary refinement has
+ancestral assignments of cost at most $B+k$. Completing all neutral
+choices as negative never raises the score. In particular $B$ is
+attainable exactly for satisfiable lists.
+\end{theorem}
+\begin{proof}
+A Boolean assignment takes its matching modes. The score formula
+of Lemma~\ref{lem:clause} and the refinement and attainment
+properties of Lemmas~\ref{lem:ports} and~\ref{lem:fitch} give the
+forward implication. Conversely these lemmas turn a feasible
+witness into a mode assignment with at most $k$ unmet clauses.
+Changing every neutral mode to negative preserves all matched
+literals. The resulting Boolean assignment works.
+\end{proof}
+
+The standard MAX-2-SAT reduction~\cite{gjs} gives hardness with
+$d\le4$. Similarly 3-SAT~\cite{karp} gives hardness of attaining
+$B$ with $d\le6$. Repeated occurrences of a literal collapse to
+one and tautological clauses may be discarded without affecting
+the number falsified. The baseline is specific to the constructed
+objective. The following specialization gives extra restrictions
+on both the sites and the taxon sequences.
+
+\section{Signed graphs and sparse alignments}
+
+Let $G$ be a simple graph on the $n\ge5$ listed variables,
+with an edge sign $b\in\bits$ such that each vertex has two
+incident edges of each sign. For an edge $uv$ of sign $b$, use
+the clause asking that $u$ or $v$ take value $b$.
+For a Boolean assignment $a$, let $F(a)$ count falsified clauses
+and $c(a)$ count edges whose endpoints differ.
+
+\begin{lemma}\label{lem:double}
+There are $2n$ edges. Each edge gives a balanced site of distance
+exactly four and $B=2n(2n-2)$. For every $a$,
+\[
+                 2F(a)+c(a)=2n .
+\]
+\end{lemma}
+\begin{proof}
+Each vertex contributes two false literal incidences. Each
+falsified clause contributes two, each crossing edge one and
+every remaining edge zero. This proves the identity. Summing
+degrees gives $2n$ edges, equivalently one can apply the identity
+to the two constant assignments. Every edge has distinct
+endpoints, so Lemma~\ref{lem:clause} gives all site assertions.
+\end{proof}
+
+\begin{lemma}\label{lem:distinct}
+The site vectors are pairwise distinct. The taxon sequences are
+pairwise distinct as well. Each cherry tip differs from its
+constant reference sequence at exactly two sites. Both endpoint
+sequences are constant.
+\end{lemma}
+\begin{proof}
+The homogeneous blocks identify an edge's endpoints, hence the
+edge by simplicity. For a tip of variable $v$, side $s$ ($A=0$,
+$B=1$) and copy $j$, the exceptions to the constant bit $j$ are
+precisely the edges incident with $v$ of sign $[s\ne j]$.
+There are two such edges. As the length is $2n$ by
+Lemma~\ref{lem:double}, the majority determines $j$ and the
+number of exceptions separates the tips from $L,R$. Two distinct
+edges in a simple graph sharing $v$ have no other common vertex.
+Thus the exception positions determine $v$, and their sign
+determines the side.
+\end{proof}
+
+\begin{theorem}\label{thm:cut}
+For $0\le k\le2n$, the graph has a cut of size at least $k$
+exactly when the refinement instance is feasible at budget
+\[
+               2n(2n-2)+\left\lfloor(2n-k)/2\right\rfloor .
+\]
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:double}, a cut of the required size is precisely
+a Boolean assignment with $F(a)\le\lfloor(2n-k)/2\rfloor$.
+Apply Theorem~\ref{thm:budget}.
+\end{proof}
+
+\paragraph{Complexity consequence.}
+Use the hardness of Max Cut on simple cubic graphs
+\cite[Section~4]{ak}. For a nonempty cubic graph $H$ on $h$
+vertices, join corresponding vertices of two disjoint copies by
+a perfect matching. This simple four-regular graph has maximum
+cut $2\opt(H)+h$. The separate copy optima and the matching
+give the upper bound. An optimum cut and its complement attain
+it, so a source threshold $t$ becomes $2t+h$.
+Each component has an even number of edges by the degree sum.
+Alternate signs around an Euler circuit of the component.
+Every arrival and following departure pair opposite signs,
+including at closure, giving exactly two incidences per sign
+at each vertex.
+
+This is a polynomial construction of the input to
+Theorem~\ref{thm:cut}. The alignment and tree have the sizes
+in Lemmas~\ref{lem:input} and~\ref{lem:double} and the
+distinctness properties of Lemma~\ref{lem:distinct}.
+A certificate supplies a binary expansion of each unresolved
+vertex and the internal states of every site. Checking the child
+ports, leaf data and changed edges takes polynomial time. This
+gives NP-completeness on the stated family, and hence for maximum
+degree four. Degree three leaves the tree resolved. A polynomial
+algorithm for bounded degree alone would imply $\mathrm P=\mathrm{NP}$.
+
+For example, take $H=K_4$. Its maximum cut has size four. The
+doubled graph on eight vertices has maximum cut twelve, giving a
+baseline of $224$ and an optimum of $226$. A putative cut of size
+five in $K_4$ would require score at most $225$.
+
+\section{Conditional optimization}
+
+Here the alignment is an arbitrary list of binary sites on
+$U_n$. Both endpoint states may vary freely. Put
+$S(\rho)=\sum_\chi \score_\chi(T_\rho)$. Call a variable
+\emph{active} at a site if each of its two cherries is
+homogeneous. Let $A_\chi$ be the active set.
+
+\begin{lemma}\label{lem:influence}
+At a passive variable all modes give the same Fitch message,
+including cost, for any suffix. The site score depends only on
+the choices on $A_\chi$, and $2|A_\chi|\le d(\chi)$.
+\end{lemma}
+\begin{proof}
+One cherry at a passive variable gives $\bits$ at cost one.
+Combining this set with any nonempty set leaves the latter
+unchanged without a further charge. Removing this neutral
+operation leaves the other cherry combined with the suffix in
+every mode. Induction up the path proves the dependence claim.
+Each homogeneous cherry must differ somewhere from its mixed
+reference, and the active cherries occupy disjoint positions.
+\end{proof}
+
+\begin{theorem}\label{thm:unary}
+If each site has at most one active variable then
+\[
+                     S(\rho)=C+\sum_v Q_v(\rho(v)).
+\]
+Independent minimizers of these three-entry tables give a
+refinement whose score tests feasibility at every budget. This
+holds in particular if every site has distance at most three.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:influence}, sites without an active variable
+give a constant $C$. Assign every other site to its sole active
+variable. Evaluate it on the three uniform mode assignments
+and add these scores to that variable's table. Choosing any
+entry at its owner gives the exact site cost. Regrouping is
+valid for any list of such constant and unary terms because
+each listed owner occurs once in the variable list. Select a
+minimum in each table, breaking ties in order $+,-,0$.
+Lemmas~\ref{lem:ports} and~\ref{lem:fitch} give equivalence
+between the computed score test and existence of a refinement
+with ancestral states meeting the budget. The distance bound
+forces the unary condition.
+\end{proof}
+
+With indexed taxa, $m$ sites take $O((n+1)(m+1))$ time and
+$O(n+1)$ working words when the sites are streamed. This bound
+uses word arithmetic for scores and one pass over the input
+plus the output of the modes. A witness for every ancestral
+state can be recovered by a further traversal per site. The
+distance-three and distance-four distinction concerns the
+particular family $U_n$ and reference $\chi_*$.
+
+For sites with more interactions, connect any pair of variables
+active together in some site. A set $P$ covers these edges
+exactly when $|A_\chi\setminus P|\le1$ for every site. For
+assignments $\sigma,\rho$ let $\sigma\triangleright_P\rho$ use
+$\sigma$ on $P$ and $\rho$ elsewhere.
+
+\begin{lemma}\label{lem:conditional}
+Given a cover $P$ and an assignment $\sigma$ on it, the function
+$S(\sigma\triangleright_P\rho)$ is a sum of constant and unary
+terms in $\rho$. Its minimum is attained by independently
+minimizing the residual tables.
+\end{lemma}
+\begin{proof}
+Replace the uniform test assignments by
+$\sigma\triangleright_P\rho_m$ for the constant maps
+$\rho_m(v)=m$. The site has at most one free active
+variable. Lemma~\ref{lem:influence} makes the evaluated table
+exact, so the regrouping and minimization in
+Theorem~\ref{thm:unary} apply.
+\end{proof}
+
+\begin{theorem}\label{thm:cover}
+Search the modes on the supplied cover, returning a conditional
+minimizer from the best branch. The search returns its attained
+score. It optimizes over every refinement and tests feasibility
+with ancestral witnesses.
+\end{theorem}
+\begin{proof}
+For any objective on assignments, recursively trying each mode
+at the first listed position, searching the remainder and taking
+a best return gives a value at most that of any overwrite of
+the initial assignment on the list. At a leaf store the objective value
+with the assignment. At a branch return the pair with least stored
+value. Induction preserves equality of the stored and actual
+values and compares the result to the branch using the desired
+first mode.
+Use as objective the conditional minimum of
+Lemma~\ref{lem:conditional}. Any competing assignment supplies
+a branch, and the branch optimum is no larger than its score.
+Use Lemmas~\ref{lem:ports} and~\ref{lem:fitch} for the
+all-refinement decision statement.
+\end{proof}
+
+For a cover of size $p$, indexed membership and successive site
+scans give $O(3^p(n+1)(m+1))$ time. A cover of size at most $p$
+can itself be found, if one exists, by branching on the ends of
+an uncovered pair. A scan finds such a pair or certifies
+coverage. This adds $O(2^p(n+1)(m+1))$ time. These bounds use a
+depth-first implementation and direct indexing of modes and
+buckets. They concern the algorithms, independently of the
+evaluation strategy for functional lists in Lean.
+
+\section{Approximation at bounded site radius}
+
+Put $M=m(2n+1)$ and $D=\sum_\chi d(\chi)$. This section concerns
+total parsimony score, including the cost forced by the observed
+states.
+
+\begin{lemma}\label{lem:stability}
+On a fixed binary tree, the difference of two site scores is
+bounded in absolute value by the number of differing leaf states.
+On $U_n$ each site score is within $d(\chi)$ of $2n+1$, and
+$|S(\rho)-M|\le D$ for every $\rho$. A uniform site radius $r$
+gives $D\le mr$. For every positive integer $q$, if
+$(2q+1)D\le M$, then for all $\rho,\sigma$,
+\[
+                 q S(\rho)\le(q+1)S(\sigma).
+\]
+\end{lemma}
+\begin{proof}
+Take an optimal extension from Lemma~\ref{lem:fitch}. Keep
+its internal states and change the differing observations.
+For an attached subtree this increases the cost by at most
+one per altered tip, including the attachment itself for a
+single leaf. The unrestricted bound follows by using the root
+state of the original extension as parent state and dropping
+the attachment. Interchange the profiles for the reverse bound.
+
+By Lemma~\ref{lem:clause} the reference is an unmet empty
+clause of baseline $2n$. Lemma~\ref{lem:ports} ensures that the
+leaf discrepancies are counted on exactly the input taxa.
+Summing gives the bounds on $S$ and $D$. Finally
+$S(\rho)\le S(\sigma)+2D$ and
+$2qD\le M-D\le S(\sigma)$.
+\end{proof}
+
+\begin{theorem}\label{thm:approx}
+Suppose each site has distance at most $r$ and $q$ is a positive
+integer. Return the neutral resolution everywhere if
+$(2q+1)r\le2n+1$. Otherwise, search with the full variable
+list as cover. The resulting score is at most $1+1/q$ times
+the cost of any ancestral assignment on any binary refinement.
+\end{theorem}
+\begin{proof}
+The first condition implies $(2q+1)D\le M$ by
+Lemma~\ref{lem:stability}. Its ratio bound applies to a
+representative of the competing tree by Lemma~\ref{lem:ports},
+and Lemma~\ref{lem:fitch} bounds the representative's minimum
+by the competing cost. In the other branch no free variables
+remain, so Theorem~\ref{thm:cover} gives an exact optimum.
+\end{proof}
+
+For $0<\varepsilon\le1$ take $q=\lceil1/\varepsilon\rceil$.
+In the exact branch $2n+1<(2q+1)r$. The running time is
+$3^{O(r/\varepsilon)}(n+1)(m+1)$ with indexed input. This
+gives an efficient polynomial-time approximation scheme at
+each fixed radius. At radius four, a fully polynomial scheme
+would give an exact algorithm by taking
+$\varepsilon=1/(1+m(8n+2))$, since the binary tree with
+auxiliary root has $8n+2$ edges and all costs are integral.
+Thus such a scheme would imply $\mathrm P=\mathrm{NP}$.
+
+\paragraph{Scope of the formalization.}
+The Lean development treats vertex expansions by binary trees on
+ports and assignments of internal states on the resulting trees.
+It verifies the numbered statements for explicit lists, including
+the signed graph hypotheses, matrix properties and integer
+approximation guarantee. The contraction interpretation, source
+hardness theorems, cubic graph transformation, Euler signing,
+complexity classifications, running times and approximation
+scheme deductions are mathematical arguments outside the Lean
+statements. Executable comparisons use independent edge counts
+and dynamic programming.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{ak}
+P. Alimonti and V. Kann.
+\href{https://doi.org/10.1016/S0304-3975(98)00158-3}{Some
+APX-completeness results for cubic graphs}.
+\emph{Theoretical Computer Science} 237 (2000), 123--134.
+
+\bibitem{bonet}
+M. Bonet, M. Steel, T. Warnow and S. Yooseph.
+\href{https://doi.org/10.1089/cmb.1998.5.391}{Better methods
+for solving parsimony and compatibility}.
+\emph{Journal of Computational Biology} 5 (1998), 391--407.
+
+\bibitem{fitch}
+W. M. Fitch.
+\href{https://doi.org/10.1093/sysbio/20.4.406}{Toward defining
+the course of evolution: minimum change for a specific tree topology}.
+\emph{Systematic Zoology} 20 (1971), 406--416.
+
+\bibitem{gjs}
+M. R. Garey, D. S. Johnson and L. Stockmeyer.
+\href{https://doi.org/10.1016/0304-3975(76)90059-1}{Some
+simplified NP-complete graph problems}.
+\emph{Theoretical Computer Science} 1 (1976), 237--267.
+
+\bibitem{dcm2}
+D. H. Huson, L. Vawter and T. Warnow.
+\href{https://cdn.aaai.org/ISMB/1999/ISMB99-015.pdf}{Solving large scale
+phylogenetic problems using DCM2}. \emph{ISMB} (1999), 118--129.
+
+\bibitem{karp}
+R. M. Karp.
+\href{https://doi.org/10.1007/978-1-4684-2001-2_9}{Reducibility
+among combinatorial problems}. In \emph{Complexity of Computer
+Computations} (1972), 85--103.
+
+\bibitem{local}
+C. Komusiewicz, S. Linz, N. Morawietz and J. Schestag.
+\href{https://doi.org/10.4230/LIPIcs.CPM.2023.18}{On the complexity
+of parameterized local search for the maximum parsimony problem}.
+\emph{CPM} (2023), article 18.
+
+\bibitem{steel}
+M. Steel.
+\href{https://www.math.canterbury.ac.nz/~m.steel/Non_UC/files/research/conjectures_updated.pdf}{Phylogenetics:
+challenges and conjectures}. Question PC4, July 2018.
+
+\bibitem{wu}
+T. Wu, V. Moulton and M. Steel.
+\href{https://pubmed.ncbi.nlm.nih.gov/19179705/}{Refining phylogenetic
+trees given additional data: an algorithm based on parsimony}.
+\emph{IEEE/ACM Transactions on Computational Biology and Bioinformatics}
+6 (2009), 118--125.
+\end{thebibliography}
+\end{document}

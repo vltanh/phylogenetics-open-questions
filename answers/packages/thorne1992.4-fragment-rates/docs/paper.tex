@@ -1,0 +1,469 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\op}{O_{\Prb}}
+\title{Detecting inherited rate variation from unaligned sequences}
+\author{}
+\date{Research draft}
+\begin{document}
+\maketitle
+\begin{abstract}
+An ordered list of indivisible fragments evolves by birth, death and
+substitution. A fragment keeps its rate class in all surviving copies.
+The length distribution of an unaligned descendant determines the
+indel parameters for a fixed nonempty ancestor. Marking a letter by its
+distances from both ends recovers the hidden boundaries and the rate at
+each ancestral site. Pairs of descendants sharing a stem reveal rate
+variation even if only one class occurs at the root. All results include
+single-base fragments. A private insertion on a terminal edge gives a
+positive lower bound on classification error for a modern residue.
+\end{abstract}
+
+\section{Model and question}
+Thorne, Kishino and Felsenstein \cite[Section 4.2, p.~15]{tkf}
+propose using multiple sequences to detect rate variation when
+fragments are short. They also ask about individual sites. There are
+different statistical targets here. A fixed ancestor can carry only
+one rate even when new fragments draw from a nontrivial mixture.
+An observed residue can be younger than its leaf's last split.
+
+Use the fixed fragments of \cite[Sections 2.1 to 2.3 and Appendix]{tkf}.
+Each ordinary link carries a fragment of positive length, drawn at
+birth with mass $h(d)=(1-r)r^{d-1}$, $0\le r<1$. A link gives birth
+on its right at rate $\lambda$ and dies at rate $\mu$, with
+$0<\lambda<\mu$. An immortal left link gives birth at the same rate.
+The length and class of a fragment persist until death. At a split
+both daughters inherit the entire marked sequence and evolve
+independently. The slow class has probability $q$ and the fast class
+probability $1-q$ at each independent birth. These draws are
+independent of length and of indels. Bases at creation are independent
+with common strictly positive distribution $\pi$.
+
+In class $c$, at rate $g_c>0$ a base is redrawn from $\pi$, and at
+rate $w_c\ge0$ it is redrawn conditionally on its purine or pyrimidine
+group. These clocks are independent between sites. In the heterogeneous
+model both rates are multiplied by a common factor greater than one
+in the fast class, with $0<q<1$. The null uses a single rate pair.
+Times are given in a common unit. Without a time scale only products
+with time can be inferred.
+
+\begin{theorem}\label{th}
+Condition on an arbitrary fixed finite marked root in the support
+of this model. Its contents, boundaries and rates are hidden.
+\begin{enumerate}
+\item The law of a raw descendant word at time $t>0$ determines the
+root word, boundaries and realized substitution rates. For a nonempty
+root it determines $\lambda,\mu,r,\pi$ as well. These targets admit
+consistent estimates on growing stars with edge length $t$.
+\item Take independent branches from this same root. Each runs for
+$t>0$ and then splits into a pair of leaves, both at distance $jt$
+from the split. Observe $n$ pairs for each $j=1,2,3$.
+There is a consistent test of rate homogeneity, including for an
+empty root. Under the alternative the test statistics determine
+the general substitution rates, the mixing probability and the
+classes of all ancestral sites in the limit.
+\end{enumerate}
+There is no requirement to know the root length, indel rates, $r$,
+$\pi$, mixture proportion or substitution rates in either experiment.
+\end{theorem}
+The procedures are pointwise in the parameters and root. No lower
+bound on positive $r$ is needed. No uniform sample size claim is made.
+The pair design can use just $j=1,2$ for the test if the indel
+parameters are available or the root is nonempty.
+
+\section{Joint likelihood on a supplied tree}\label{tree}
+At fixed parameters, use a stationary root with geometric link count
+of ratio $\lambda/\mu$, independent lengths, classes and stationary
+letters. Apply the TKF91 tree recursion \cite{hein} to links, with
+fixed fragments as in \cite[Section 1.4.1]{lunter}. This model carries
+the same boundaries through a split. Redrawing boundaries on daughter
+edges changes the likelihood.
+
+For each visible homology of fragments, let $D$ be its nonempty
+descendant tip set. Try positive lengths $d$ through the minimum
+remaining length in $D$ and consume $d$ consecutive bases in each such
+tip. Let $L_{ic}$ be the ordinary pruning probability for offset $i$
+on the surviving genealogy in class $c$. It starts at stationarity,
+so an unobserved path above the first surviving split integrates out.
+The weight in addition to the link history is
+\[
+           h(d)\sum_c q_c\prod_{i=1}^d L_{ic},
+           \qquad (q_s,q_f)=(q,1-q).
+\]
+Indeed the offsets are independent conditional on class and genealogy.
+Expanding the product of sums assigns a single class to each fragment.
+For an invisible fragment the length, class and letters integrate to
+one. Retain its history probability in the silent transition sum.
+After elimination of silent transitions a visible step
+increases at least one prefix index. The ordinary forward sum on the
+finite prefix lattice therefore gives the joint probability.
+
+For a specified residue of a tip, restrict the class in the unique
+covering emission of each path. Sum over all such paths, including
+all possible boundaries. Divide by the unrestricted probability when
+positive. The class events partition the paths, so these posterior
+probabilities sum to one. The model gives likelihoods under equal and
+distinct rates on a supplied tree. The mixture under the null has
+redundant parameters. The test below avoids a likelihood ratio
+calibration.
+
+\section{Information in length and composition}\label{length}
+Return to the fixed hidden root. Let $m$ be its fragment count and
+$N$ its base count. Write $d+1$ for the size of an individual root
+fragment. At time $t$, set
+\[
+ E=e^{-(\mu-\lambda)t},\quad \beta=\frac{1-E}{\mu-\lambda E},\quad
+ k=\lambda\beta,\quad a=\mu\beta,\quad s=e^{-\mu t},\quad b=1-a-s .
+\]
+In particular $0<k<a<1$ and $b\ge0$.
+For a new fragment and for a geometric run of new fragments the length
+generating functions are respectively
+\[
+ H(z)=\frac{(1-r)z}{1-rz},\qquad
+ J(z)=\frac{1-k}{1-kH(z)}=\frac{I(z)}{B(z)},
+\]
+where
+\[
+ I(z)=(1-k)(1-rz),\quad B(z)=1-\theta z,\quad \theta=r+k(1-r).
+\]
+The independent descendant blocks occur in the original order.
+The immortal link contributes $J$. By \cite[Eqns.~(1) to (3)]{tkf}
+an ordinary link contributes nothing with probability $a$, dies
+leaving a nonempty run of law $HJ$ with probability $b$, or survives
+followed by a run of law $J$ with probability $s$. Hence
+\begin{align*}
+ F_d(z)&=a+(bH(z)+s z^{d+1})J(z)=A_d(z)/B(z),\\
+ A_d(z)&=aB(z)+b(1-r)(1-k)z+s z^{d+1}I(z),\\
+ L(z)&=\E z^{|Y|}=J(z)\prod_i F_{d_i}(z)=U(z)/B(z)^e,
+ \qquad U=I\prod_i A_{d_i},\quad e=m+1.
+\end{align*}
+At $\rho=1/\theta$, $I(\rho)>0$ since $\theta>r$, and
+$A_d(\rho)>0$ even when $d=0$. Thus the unique pole and its order
+give $\theta$ and $m$. Only cleared polynomials are evaluated at this
+pole. In particular no divergent empirical moment is required.
+
+If $r=0$ all $d_i=0$, so $\deg U\le m$. The degree can drop
+when $a+k=1$. For positive $r$, the term of degree $d+2$ in $A_d$
+has coefficient $-s(1-k)r$. Consequently
+\[
+ D=\deg U=N+m+1,\qquad |[z^D]U|=((1-k)r)^{m+1}s^m.
+\]
+This distinguishes the regimes and gives $N$ in both ($N=m$ at
+$r=0$). For $m>0$, given a candidate $r$ the relations
+\begin{equation}\label{eq:solve}
+ k=\frac{\theta-r}{1-r},\qquad
+ a=\left(\frac{L(0)}{1-k}\right)^{1/m},\qquad
+ \mu t=a\,\frac{\log(1-k)-\log(1-a)}{a-k},\qquad
+ \lambda t=(k/a)\mu t
+\end{equation}
+follow from $L(0)=(1-k)a^m$ and $E=(1-a)/(1-k)$.
+As $r$ increases at fixed $\theta,L(0)$, both $k$ and $a$ decrease.
+The divided difference in (\ref{eq:solve}) increases with either
+endpoint by convexity of $-\log(1-x)$. Equivalently it is the average
+of $1/(1-x)$ on the interval. Thus $s$ increases and the displayed
+absolute leading coefficient is strictly increasing on the positive
+admissible range. This identifies $r$. For $m=0$, $k=1-L(0)$
+determines $r$ via $\theta$.
+
+For a letter event of stationary probability $p$ let
+$T(z)=\E[\#\{\text{hits in }Y\}z^{|Y|-1}]$, with zero contribution
+for an empty word. Inserted positions are stationary even given the
+indel history. Thus $T-pL'$ consists of terms from surviving original
+positions only. Each such term has the factors $J$ from the immortal
+link and from the surviving link, a monomial for its other positions,
+and $F$ from every other link. The denominator divides $B^e$. Hence
+\begin{equation}\label{eq:pi}
+      p=\frac{[B^{e+1}T](\rho)}{e\theta U(\rho)} .
+\end{equation}
+Indeed $B^{e+1}L'=BU'+e\theta U$ and the residual vanishes at $\rho$.
+Use singleton events to find $\pi$.
+
+\section{Recovering the ordered fragments}\label{peel}
+Let $p$ be the purine frequency and
+$\phi(x)=\ind_{\{x\text{ purine}\}}-p$. For a root site with base
+$x$ in class $c$, its conditional contrast given survival is
+$v=\phi(x)e^{-g_c t}$. Only a general redraw destroys the group
+signal. In particular $v\ne0$. For each fragment count offsets $j$
+from the right, starting at zero, and set
+\[
+ C_i(z,w)=\sum_{j=0}^{d_i}v_{ij}z^{d_i-j}w^j,\qquad
+ M(z,w)=\E\sum_{h=1}^{|Y|}\phi(Y_h)z^{h-1}w^{|Y|-h}.
+\]
+The coefficient of $z^u w^v$ uses a single observed position in
+words of length $u+v+1$. Inserted positions contribute zero. If the
+marked fragment survives, the immortal run is on its left and its own
+new run on its right. Independence of the blocks gives, for $0<z,w<1$,
+\[
+ G(z,w)=\frac{M(z,w)}{sJ(z)J(w)}
+ =\sum_i\left(\prod_{\ell<i} F_{d_\ell}(z)\right)
+ C_i(z,w)\left(\prod_{\ell>i} F_{d_\ell}(w)\right).
+\]
+For a nonempty root form $P=U/I$ and
+$Q=(B(z)B(w))^{m-1}G$. For an empty list set $P=1,Q=0$.
+Appending a last fragment of size $d+1$ to a prefix of size $m-1$
+in fragments yields
+\begin{align*}
+ P(z)&=A_d(z)P_0(z),\\
+ Q(z,w)&=B(z)A_d(w)Q_0(z,w)+P_0(z)B(w)^{m-1}C_m(z,w),
+\end{align*}
+where the subscript zero denotes the prefix. Consequently
+\[
+   Q(\rho,w)/B(w)^{m-1}=P_0(\rho)C_m(\rho,w).
+\]
+Its degree in $w$ is exactly $d$ by the nonzero leftmost contrast
+and $P_0(\rho)>0$. This determines $A_d$, then $P_0=P/A_d$ and
+every $v_{mj}$ by division by $P_0(\rho)\rho^{d-j}$.
+Subtract the recovered term from $Q$ and divide by $B(z)A_d(w)$
+to get $Q_0$. Repeating recovers the entire order. All divisions
+can use power series at zero since $B(0)=1$ and $A_d(0)=a>0$.
+The functions on any infinite subset of $(0,1)$ and its Cartesian
+square suffice, since the cleared polynomials are then unique by
+univariate interpolation in each variable.
+
+The sign gives the group of $x$, then $g_c=-\log(v/\phi(x))/t$.
+For each group $D$ choose a base $x_D$ in it. Use the additional
+contrast
+$\psi_D(y)=\ind_{\{y=x_D\}}-\pi(x_D)\ind_{\{y\in D\}}/\pi(D)$.
+Its surviving expectation is $\psi_D(x)e^{-(g_c+w_c)t}$ since either
+redraw centers it. With sizes known the same subtraction works
+for zero coefficients. In the true group the sign determines the
+letter and the magnitude determines $w_c$. Alternatively use
+$\phi+\epsilon\psi_D$ with sufficiently small positive $\epsilon$:
+$|\psi_D|\le1$ and $w_c\ge0$ ensure all its surviving contrasts
+are nonzero for $\epsilon<\min(p,1-p)$. Subtract the first set of
+contrasts and divide by $\epsilon$. This also fits the nonzero
+coefficient hypothesis of the formal inverse.
+
+\section{From probabilities to samples}\label{samples}
+For independent leaves at time $t$, use empirical length frequencies
+and empirical averages for the marked coefficients. The following
+details ensure that the pole calculation works without any given
+bound on the size of the root. Set $\eta=n^{-1/2}$.
+Each fixed coefficient has error $\op(\eta)$. For the length
+histogram even the supremum error is $\op(\eta)$ since its expected
+sum of squared errors is at most $1/n$.
+
+Consider integer pairs $(e',d')$ with $e'\ge1$ and $d'\ge e'-1$,
+ordered by increasing sum with deterministic tie breaking.
+Through index $K=\lceil\log(n+1)\rceil$, minimize the largest absolute
+coefficient above degree $d'$ of
+$(1-xz)^{e'}\widehat L(z)$ over $0\le x\le1$. Use the first pair with
+minimum at most $\sqrt\eta$, and its minimizer. A maximum over an
+empty tail is zero. The population target is
+$(e,d_*)$ with $d_*=\max(m,\deg U)$. It passes with probability
+tending to one because its coefficient errors are at most $2^e$
+times the supremum histogram error.
+
+Every earlier pair fails in the limit. Otherwise compactness gives
+a limiting $x$ canceling the population tail at every fixed index.
+Since $U(\rho)>0$, the pole forces $x=\theta$ and $e'\ge e$.
+The numerator then has degree $\deg U+e'-e$, contradicting
+the order and the lower bound on $d'$. More explicitly, for a
+false pair the closed sets giving exact fits through index $K$
+are nested with empty intersection. Some finite $K$ already
+gives positive minimum residual. The same argument outside any
+neighborhood of $\theta$ proves consistency of the minimizer.
+At the target pair, the derivative in $x$ at $\theta$ of the
+coefficient of degree $d_*+1$ is
+\[
+      -e[z^{d_*}]\frac{U(z)}{1-\theta z}
+      =-e\theta^{d_*}U(\rho)\ne0 .
+\]
+The empirical minimum is at most the residual at the true parameter.
+The mean value theorem therefore gives error $\op(\eta)$ for the
+pole parameter, including when the degree drops at $r=0$.
+
+Use $d_*=m$ to select $r=0$, and otherwise set $N=d_*-m-1$.
+For $m>0$ and $r>0$ solve the leading coefficient equation using
+(\ref{eq:solve}). Its derivative in $r$ is strictly positive,
+since $(1-k)r$ has strictly positive derivative, and $s$ has
+nonnegative derivative. The true parameters are interior and
+the logarithms are smooth there. The empirical solution exists
+locally with probability tending to one, is unique among admissible
+solutions by monotonicity, and has error $\op(\eta)$.
+Use arbitrary defaults for infeasible samples throughout.
+
+The remaining operations use finitely many empirical coefficients
+once the sizes are fixed. For instance $B^{e+1}T$ has degree at
+most $N+m+1$ by the product description in Section~\ref{length}.
+Each variable of $Q$ has degree at most $N+m$ by Section~\ref{peel}.
+Compute its coefficients in this rectangle by formal division and
+discard the exterior. For each last fragment take the highest
+index through $N-1$ with absolute coefficient above $\sqrt\eta$
+in the series for $Q(\rho,w)/B(w)^{m-1}$. Use the recovered degree
+to truncate the letter polynomial. At each step the operations
+along the correct discrete choices are locally smooth, and
+the true highest coefficient is nonzero. Thus errors are
+$\op(\eta)$ and the choices succeed with probability tending to
+one by finite induction. The same threshold on estimated rate
+differences distinguishes all realized rates. Very small signals
+or large polynomial degrees can make this procedure ill-conditioned.
+
+\paragraph{Shared ancestry.}
+The same conclusions for root recovery hold on supplied trees
+of common root-to-tip time $t$ if
+$\eta^2=1/n+n^{-2}\sum_{i\ne j} u_{ij}\to0$, where $u_{ij}$ is
+the time shared by paths to leaves $i,j$. Use this $\eta$ in the
+thresholds. Conditional on the marked root, couple a leaf pair to
+independent copies by replacing the shared segment with independent
+segments and reusing the independent suffix randomness. The probability
+of an event on any of the original or replacement initial segments
+is at most a constant times $u_{ij}$ by the finite first event rate
+at the root. This bounds the covariance of bounded coefficients
+by $O(u_{ij})$. For the expected squared histogram error summed over
+all lengths the corresponding cross term is the difference of
+length coincidence probabilities, with the same bound by the coupling.
+Summing diagonal and off-diagonal terms proves the asserted error
+bounds. This argument also permits an informative subset of leaves.
+
+\section{Detecting a mixture from sister pairs}\label{pairs}
+In a star, conditional on the entire root, each surviving new base
+has its stationary distribution independently of the class drawn at
+birth. Thus rates absent at the root leave no signal in this experiment.
+A fragment born on a shared stem can instead contribute to both
+leaves of a pair.
+
+Use one leaf per pair at $j=1$ for the preceding estimates at time
+$2t$. For an empty root recover $k(2t),k(4t)$ from the empty-word
+frequencies for $j=1,3$. Indeed, with $c=(\mu-\lambda)/\lambda$,
+\[
+ D(u)=1/k(u)-1=\frac{c}{1-e^{-(\mu-\lambda)u}},\qquad
+ D(2t)/D(4t)-1=e^{-2(\mu-\lambda)t}.
+\]
+This gives $\mu-\lambda$, then $c$ and both rates.
+
+Put $Z(Y)=\sum_i\phi(Y_i)$. Write $S$ for the random sequence at
+the split and $h=jt$ for a terminal time. Given $S$ including its
+classes, each leaf has conditional mean
+\[
+  \E[Z(Y)\mid S]=s_h\sum_{i\in S}\phi(S_i)e^{-g_i h},
+        \qquad s_h=e^{-\mu h}.
+\]
+Conditional independence gives the product moment by squaring
+and averaging. The part from root survivors inside this expected
+square, before multiplication by $s_h^2$, is computable. Write
+$v_i=\phi(x_i)e^{-g_i t}$ for root position $i$ and let $\sigma_{i\ell}$
+be $s_t$ for positions in one fragment and $s_t^2$ for distinct
+fragments. It equals
+\[
+ R_j=s_t\sum_i e^{-2g_i h}\{p(1-p)+(1-2p)v_i\}
+ +\sum_{i\ne\ell}\sigma_{i\ell}e^{-(g_i+g_\ell)h}v_i v_\ell .
+\]
+The diagonal uses the second moment of a centered Bernoulli
+variable with success probability $p+v_i$. Off the diagonal the
+substitutions are independent given survival, including within
+a fragment.
+
+All cross terms involving a new site vanish by centering and
+independence conditional on lengths, indel history and classes.
+Write $W$ for the mean number of inserted bases at the split.
+At stem time $t$ it is
+\[
+ W=J'(1)+m\{(1-a)J'(1)+bH'(1)\}>0 .
+\]
+This follows by differentiating the length formula and subtracting
+$s_t N$. A new site's class has the birth proportions even under
+length weighting. Its second moment before the decay factor is
+$p(1-p)$. For leaf words $Y,Y'$ of a pair, the observable residuals
+therefore satisfy
+\[
+ m_j=\frac{\E[Z(Y)Z(Y')]/s_h^2-R_j}{Wp(1-p)}
+     = q x^j+(1-q)y^j,\quad
+ x=e^{-2g_s t},\quad y=e^{-2g_f t}.
+\]
+In particular $\Delta=m_2-m_1^2=q(1-q)(x-y)^2$. When positive,
+\[
+ x+y=\frac{m_3-m_1m_2}{\Delta},\qquad xy=(x+y)m_1-m_2,\qquad
+ q=\frac{m_1-y}{x-y}.
+\]
+Order the quadratic roots by $x>y$. This determines the speeds
+and labels the recovered root rates by proximity.
+
+The word lengths have exponential tails by the generating functions
+near one. Products of the contrasts have finite variance by the
+fourth moment bound on lengths. With $n$ independent pairs per group,
+the empirical moments have errors $\op(n^{-1/2})$. Estimating $p$
+inside $Z$ preserves this order since the empirical mean length
+product is bounded in probability. All other inputs have this order
+on the event of correct discrete choices, whose probability tends
+to one. Reject for $\widehat\Delta>n^{-1/4}$. The probability of
+error tends to zero under either fixed hypothesis. This proves
+Theorem~\ref{th}. For a stationary random root the same conclusion
+for the mixture test follows by bounded convergence over the root.
+When the root is nonempty, equal tip dates are possible by taking
+stems of lengths $(4-j)t$ and using the corresponding stem parameters
+in $W,R_j$. The marginal time is then always $4t$.
+
+\section{Individual residues}\label{limits}
+With a single observed ancestral base $a_0$ and a star of $n$ leaves
+at time $t$, consider whether each entire word equals $a_0$.
+Under Jukes–Cantor substitution at total rate $u_c$ the probability is
+\[
+ q_c=B_0+S_0\left(\tfrac14+\tfrac34e^{-4u_ct/3}\right).
+\]
+Here $S_0=s(1-k)^2>0$ is the chance of survival and no extra links.
+$B_0$ is the chance of loss and the specified output by insertion.
+Both are class independent. For known parameters and $u_s<u_f$,
+the midpoint rule on the sample proportion has conditional error
+at most $\exp(-n(q_s-q_f)^2/2)$ by Hoeffding's inequality.
+More generally, an observed tip at distance tending to zero from
+the root in the pair design inherits the entire root unchanged
+with probability tending to one. The recovered labels then classify
+its sites consistently.
+
+For a focal modern leaf at fixed positive time on a star and an
+index $j\ge1$, consider the event that every ordinary root link
+leaves no output and the immortal link contributes exactly $j$
+new singleton fragments. Its probability is
+$a^m(1-k)k^j(1-r)^j>0$. Even given this event, all leaf words
+and the marked root, the last new class has the birth prior.
+Thus any rule has error probability on words with site $j$ at
+least the displayed mass times $\min(q,1-q)$, also after conditioning
+on site existence. Adding leaves cannot remove this obstruction.
+It cannot raise the minimum expected error for a fixed target either,
+since a decision rule can ignore them.
+
+\section{Context and formal scope}
+Fan and Roch \cite{fr} study dense sampling for ancestral reconstruction
+under TKF91. Xue, Legried and Fan \cite{xlf} give joint identifiability
+results in that model. The target here includes indivisible fragments,
+inherited substitution classes and a test using shared insertions.
+The sampling design establishes possibility for short fragments.
+Power for particular biological trees with branch lengths fitted from
+the same data requires separate analysis.
+
+The Lean library proves the finite class-sum identities, link algebra,
+pole uniqueness and parameter comparisons, extraction of the stationary
+probability from the cleared identity, and ordered inversion from the
+normalized length and marked functions. It also proves the covariance
+sum inequality, the pair moment algebra and the private-event risk
+inequality. The stochastic representation, conditional moments,
+pruning recursion and asymptotic arguments are mathematical arguments
+in this manuscript. The package index maps formal statements to
+the corresponding sections.
+
+\begin{thebibliography}{9}
+\bibitem{tkf} J. L. Thorne, H. Kishino and J. Felsenstein.
+\href{https://doi.org/10.1007/BF00163848}{Inching toward reality:
+an improved likelihood model of sequence evolution}. J. Mol. Evol. (1992).
+\bibitem{hein} J. Hein, J. L. Jensen and C. N. S. Pedersen.
+\href{https://doi.org/10.1073/pnas.2036252100}{Recursions for statistical
+multiple alignment}. PNAS (2003).
+\bibitem{lunter} G. Lunter, A. J. Drummond, I. Miklós and J. Hein.
+\href{https://doi.org/10.1007/0-387-27733-1_14}{Statistical alignment:
+recent progress, new applications, and challenges}.
+Statistical Methods in Molecular Evolution (2005).
+\bibitem{fr} W.-T. L. Fan and S. Roch.
+\href{https://arxiv.org/abs/1707.05711}{Statistically consistent and
+computationally efficient inference of ancestral DNA sequences in
+the TKF91 model under dense taxon sampling}.
+\bibitem{xlf} A. Xue, B. Legried and W.-T. L. Fan.
+\href{https://arxiv.org/abs/2410.09620}{Joint identifiability of
+ancestral sequence, phylogeny and mutation rates under the TKF91 model}.
+\end{thebibliography}
+\end{document}
