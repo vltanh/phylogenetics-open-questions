@@ -1,151 +1,63 @@
 module
 
-public import LocusQuartets.Defs
-import all LocusQuartets.Defs
-
-set_option autoImplicit false
+public import LocusQuartets.Main
 
 public noncomputable section
 
 namespace LocusQuartetsChallenge
 
-open LocusQuartets
+open LocusQuartets LocusQuartets.Six Filter Topology MeasureTheory
+open scoped Classical
 
-open Filter
-open scoped Interval
+theorem root_calculation :
+    Root.count 255 = 1587600 ∧
+    Root.votes Root.doubles true .xy 255 = 145794 ∧
+    Root.votes Root.doubles true .xz 255 = 126662 ∧
+    Root.votes Root.doubles false .xy 255 = 262848 ∧
+    Root.votes Root.doubles false .xz 255 = 195420 := by
+  exact LocusQuartets.root_calculation
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-theorem six_lineage_class_totals :
-    twoTwoHistories.length = 2700 ∧
-    twoTwoTotal Split.ab_cd = 452 ∧
-    twoTwoTotal Split.ac_bd = 420 ∧
-    twoTwoTotal Split.ad_bc = 420 := by
-  decide +kernel
+theorem normalization (p : Rates) (agg : Bool) (v : View) (d : Continuation)
+    (t : ℝ) (ht : 0 < t) : p.events agg v d t Set.univ = 1 := by
+  exact LocusQuartets.normalization p agg v d t ht
 
-theorem group_advantage :
-    ((twoTwoTotal Split.ab_cd : ℚ) - twoTwoTotal Split.ac_bd) /
-      twoTwoHistories.length = 8/675 := by
-  obtain ⟨hlen, htrue, halt, _⟩ := six_lineage_class_totals
-  rw [hlen, htrue, halt]
-  norm_num
+theorem transversal (p : Rates) (agg : Bool) (d : ℝ → Continuation)
+    (q : Profile) (s : Root.Split) :
+    Leading 2 (fun t => p.contrast t agg (.transversal q s) (d t)) (p.crossTerm agg q s) := by
+  exact p.cross_leading agg d q s
 
-private theorem exp_integral (a : ℝ) (ha : a ≠ 0) :
-    (∫ x in (0 : ℝ)..1, Real.exp (a*x)) = (Real.exp a - 1) / a := by
-  have h := intervalIntegral.mul_integral_comp_mul_left
-    (f := Real.exp) (a := (0 : ℝ)) (b := 1) (c := a)
-  rw [mul_zero, mul_one, integral_exp, Real.exp_zero] at h
-  exact (eq_div_iff ha).2 (by simp [mul_comm, h])
+theorem sisters (p : Rates) (agg two : Bool) (d : ℝ → Continuation) :
+    Leading 1 (fun t => p.contrast t agg (.sisters two) (d t)) (p.sistersTerm agg two) := by
+  exact p.sisters_leading agg d two
 
-private theorem shifted_integral_gap (d : ℝ) (hd : 0 ≤ d) :
-     (1 : ℝ)/8 < (∫ x in (0 : ℝ)..1, Real.exp ((d-1)*x)) -
-      (∫ x in (0 : ℝ)..1, Real.exp ((d-2)*x)) := by
-  have integrable (a : ℝ) : IntervalIntegrable (fun x => Real.exp (a*x))
-      MeasureTheory.volume 0 1 := by
-    exact (by fun_prop : Continuous (fun x => Real.exp (a*x))).intervalIntegrable 0 1
-  have base : (∫ x in (0 : ℝ)..1, Real.exp (-x) - Real.exp (-2*x)) =
-      (1 - Real.exp (-1))^2 / 2 := by
-    have eq : (∫ x in (0 : ℝ)..1, Real.exp (-x) - Real.exp (-2*x)) =
-        ∫ x in (0 : ℝ)..1, Real.exp ((-1)*x) - Real.exp (-2*x) := by
-      simp only [neg_mul, one_mul]
-    rw [eq, intervalIntegral.integral_sub (integrable _) (integrable _),
-      exp_integral (-1) (by norm_num), exp_integral (-2) (by norm_num)]
-    rw [show Real.exp (-2) = Real.exp (-1) * Real.exp (-1) by
-      rw [← Real.exp_add]; congr 1; norm_num]
-    ring
-  have he : Real.exp (-1) < 1/2 := by
-    rw [Real.exp_neg]
-    simpa only [one_div] using one_div_lt_one_div_of_lt
-      (by norm_num : 0 < (2 : ℝ)) Real.exp_one_gt_two
-  have hbase : (1 : ℝ)/8 < (∫ x in (0 : ℝ)..1, Real.exp (-x) - Real.exp (-2*x)) := by
-    rw [base]
-    have h := pow_lt_pow_left₀ (show (1 : ℝ)/2 < 1 - Real.exp (-1) by linarith)
-      (by norm_num) (show (2 : ℕ) ≠ 0 by decide)
-    linarith
-  apply hbase.trans_le
-  rw [← intervalIntegral.integral_sub (integrable (d-1)) (integrable (d-2))]
-  apply intervalIntegral.integral_mono_on (by norm_num)
-  · exact (by fun_prop : Continuous (fun x : ℝ => Real.exp (-x) - Real.exp (-2*x))).intervalIntegrable 0 1
-  · exact (integrable (d-1)).sub (integrable (d-2))
-  · intro x hx
-    have hdiff : 0 ≤ Real.exp (-x) - Real.exp (-2*x) :=
-      sub_nonneg.mpr (Real.exp_le_exp.mpr (by linarith [hx.1]))
-    have hexp := Real.one_le_exp (mul_nonneg hd hx.1)
-    rw [show (d-1)*x = d*x + (-x) by ring,
-      show (d-2)*x = d*x + (-2*x) by ring, Real.exp_add, Real.exp_add, ← mul_sub]
-    exact le_mul_of_one_le_left hdiff hexp
+theorem wrong_optimum (p : Rates) (h : p.u = 0) :
+    ∃ B T : Tree, TrueTree B ∧ FalseTree T ∧ T ≠ B ∧ ∀ r, Predicts p r B T := by
+  exact Six.counterexample p h
 
-theorem reference_class_lower (d : ℝ) (positive : 0 < d) (small : d ≤ 1/10^7) :
-    d^2 / 10800 < classContrast d := by
-  let gap := (∫ x in (0 : ℝ)..1, Real.exp ((d-1)*x)) -
-    (∫ x in (0 : ℝ)..1, Real.exp ((d-2)*x))
-  have hgap : 1/8 < gap := shifted_integral_gap d positive.le
-  have hsq : 1/64 < gap^2 := by
-    have h := pow_lt_pow_left₀ hgap (by norm_num : (0 : ℝ) ≤ 1/8) (by decide : 2 ≠ 0)
-    norm_num at h ⊢
-    exact h
-  have hexp : 1/2 < Real.exp (-6*d) := by
-    linarith only [Real.add_one_le_exp (-6*d), small]
-  have hprod : 1/128 < gap^2 * Real.exp (-6*d) := by
-    calc
-      (1 : ℝ)/128 = (1/64)*(1/2) := by norm_num
-      _ < gap^2 * Real.exp (-6*d) :=
-        mul_lt_mul'' hsq hexp (by norm_num) (by norm_num)
-  have hfactor : Real.exp (-2*d)^3 = Real.exp (-6*d) := by
-    rw [pow_succ, pow_two, ← Real.exp_add, ← Real.exp_add]
-    congr 1
-    ring
-  have hexact : classContrast d = (8/675) * d^2 * (gap^2 * Real.exp (-6*d)) := by
-    unfold classContrast separation
-    rw [← mul_sub, ← hfactor]
-    change (8/675) * Real.exp (-2*d) * (d * Real.exp (-2*d) * gap)^2 = _
-    ring
-  rw [hexact]
-  have hp := mul_lt_mul_of_pos_left hprod
-    (show 0 < (8/675 : ℝ) * d^2 by positivity)
-  linarith only [hp]
+theorem below_threshold (p : Rates) (agg : Bool) (B T : Tree) (ht : FalseTree T)
+    (h : p.u < p.threshold agg) : Predicts p agg B T := by
+  exact Six.threshold_low p agg ht h
 
-theorem positive_loss_class_gap (d : ℝ) (positive : 0 < d) (small : d ≤ 1/10^7)
-    (m : CoupledMeans d (d^3) (d^4)) :
-    d^2 / 30000 < m.withLossResolved := by
-  have h3 : d^3 ≤ d^2 / 10^7 := by
-    calc
-      d^3 = d^2 * d := by ring
-      _ ≤ d^2 * (1/10^7) := mul_le_mul_of_nonneg_left small (sq_nonneg d)
-      _ = _ := by ring
-  have h4 : d^4 ≤ d^2 / 10^14 := by
-    calc
-      d^4 = d^3 * d := by ring
-      _ ≤ (d^2 / 10^7) * (1/10^7) :=
-        mul_le_mul h3 small positive.le (by positivity)
-      _ = _ := by ring
-  have hcond : (1/10800 - 241/10^7) * d^2 < m.conditionalResolved := by
-    linarith only [reference_class_lower d positive small, m.conditionalBound,
-      m.truncatedFormula, h3]
-  have hpos : 0 ≤ m.conditionalResolved := by
-    have hp : 0 ≤ (1/10800 - 241/10^7 : ℝ) * d^2 :=
-      mul_nonneg (by norm_num) (sq_nonneg d)
-    exact hp.trans hcond.le
-  have hmass : 1/2 ≤ m.noInternalBirth := by
-    rw [m.noBirthMass]
-    have he := Real.add_one_le_exp (-2*d*d^3)
-    linarith only [he, h4, show d^2 ≤ 1 from
-      calc
-        d^2 ≤ (1/10^7 : ℝ)^2 := pow_le_pow_left₀ positive.le small 2
-        _ ≤ 1 := by norm_num]
-  have hweighted := mul_le_mul_of_nonneg_right hmass hpos
-  have hinner : m.noInternalBirth * m.conditionalResolved - 22*d^4 ≤ m.pureBirthResolved := by
-    convert m.internalBirthBound using 1
-    ring
-  have margin : (0 : ℝ) < (1/2)*(1/10800 - 241/10^7) - 8214/10^14 - 1/30000 := by
-    norm_num
-  have hmargin := mul_pos margin (sq_pos_of_pos positive)
-  linarith only [hweighted, hcond, h4, hinner, m.lossBound, hmargin]
+theorem above_threshold (p : Rates) (agg : Bool) (B : Tree) (hb : TrueTree B)
+    (h : p.threshold agg < p.u) : Predicts p agg B B := by
+  exact Six.threshold_high p agg hb h
 
-theorem eventual_discordant_preference (scoreGap : ℕ → ℝ) (g : ℝ) (positive : 0 < g)
-    (converges : Filter.Tendsto scoreGap Filter.atTop (nhds g)) :
-    ∀ᶠ n in Filter.atTop, 0 < scoreGap n := by
-  exact (tendsto_order.mp converges).1 0 positive
+theorem thresholds (p : Rates) : 0 < p.threshold true ∧ p.threshold true < p.threshold false := by
+  exact ⟨p.threshold_pos true, p.threshold_order⟩
 
+theorem separation (b m c : ℝ) (hb : 0 < b) (hm : 0 ≤ m) (hc : 0 < c) :
+    ∃ u : ℝ, ∃ hu : 0 ≤ u,
+      let r : Rates := ⟨6,b,m,c,u,le_rfl,hb,hm,hc,hu,.inr rfl⟩
+      r.threshold true < u ∧ u < r.threshold false ∧
+        ∃ B T : Tree, TrueTree B ∧ FalseTree T ∧ T ≠ B ∧
+          Predicts r true B B ∧ Predicts r false B T := by
+  exact Six.separation_exists b m c hb hm hc
+
+theorem forced_grouping {α ι Ω : Type*} [Finite α] [MeasurableSpace Ω]
+    (p : Rates) (agg : Bool) (e : Pairs ι α) (B : LocusQuartets.Geometry.Topology α)
+    (h : p.u = 0) (ha : (Set.range e).Nonempty) (hb : (Set.range e)ᶜ.Nonempty) :
+    ∀ᶠ t in 𝓝[>] 0, ∀ (μ : Measure Ω) [IsProbabilityMeasure μ]
+      (W : ℕ → Ω → Weights α), p.Observations agg e B t μ W → Selects μ W e.Groups := by
+  exact p.grouping agg e B h ha hb
 
 end LocusQuartetsChallenge
