@@ -1,22 +1,27 @@
-# Palomar draft package
+# Local verification
 
-Extract `submission.zip` into an independent directory. The project in `lean/` pins the toolchain, mathlib, and transitive dependencies. Challenge and Solution use the same finite law and loss definitions. All twelve proofs are unfinished. Lean and Comparator were deferred.
+The project uses the toolchain in [lean-toolchain](lean/lean-toolchain) and the dependencies pinned in the [manifest](lean/lake-manifest.json). The [comparator](lean/palomar/CalibratedGap/comparator.json), [Challenge](lean/palomar/CalibratedGap/Challenge.lean), [Solution](lean/palomar/CalibratedGap/Solution.lean) and [metadata](lean/palomar/CalibratedGap/formalization.yaml) share the statement order in the [proof map](docs/FORMALIZATION.md).
 
-| Declaration in `CalibratedGapChallenge` | Manuscript correspondence |
-| --- | --- |
-| `reference_shift` | Theorem 1, common reference shift |
-| `histogram_convolution` | Theorem 1, convolution of relative score histograms |
-| `bank_reuse_variance` | Proposition 2, variance with reused saved banks |
-| `mismatch_gap` | Proposition 3, MDC mismatch gap on a rooted triple |
-| `triple_mean_monotone` | Proposition 3, monotonicity of the exact mean gap |
-| `orbit_tilt_tail` | Theorem 4, conditional stochastic dominance of the orbit reference |
-| `exact_permutation_level` | Theorem 4, finite exact permutation level |
-| `monte_carlo_permutation_level` | Theorem 4, finite Monte Carlo permutation level |
-| `prescribed_kingman_path` | Theorem 6, prescribed genealogy mergers on a Kingman edge |
-| `finite_channel_tail_polynomial` | Theorem 6, summing finite bank channels yields the tail polynomial |
-| `grid_upper_bound` | Theorem 7, nearest grid nuisance bound |
-| `composite_null_level` | Theorem 7, finite composite-null test level |
+Run the following commands from this package using Python 3.11 or later. The metadata schema check uses [requirements.txt](checks/requirements.txt). The manuscript check uses `pdftotext`. Comparator requires local `leanexport`, `comparator`, `con-ron` and `nanoda_bin` tools compatible with the pinned toolchain. Set `LEAN_NUM_THREADS` as needed.
 
-The draft states the conditioned orbit laws directly. A nondecreasing function of the latent topology's reported count on a finite orbit can be extended monotonically to all natural counts, as the Lean definition requires. The full species-edge genealogy enumeration, operation bounds and singleton power corollary are left in the paper.
+```sh
+(cd lean && lake build)
+python3 -B checks/catalogue.py --schema
+python3 -B checks/check_package.py
+python3 -B checks/verify.py
+python3 -B checks/comparator.py
+python3 -B checks/check_routes.py
+```
 
-[Lean toolchain](lean/lean-toolchain) · [Lake manifest](lean/lake-manifest.json) · [Comparator](lean/palomar/CalibratedGap/comparator.json) · [Palomar metadata](lean/palomar/CalibratedGap/formalization.yaml)
+Comparator invokes the declaration audit and writes the proof dependencies to `lean/.lake/route_deps.tsv`. Its local export configuration uses verified Con-Ron and NanoDa in addition to Lean. No network service is involved in the proof comparison.
+
+## Source distribution
+
+The [archive](palomar-source.zip) contains the source, manuscript and local checks. Verify the archive and [manifest](MANIFEST.sha256) in the repository copy using
+
+```sh
+python3 -B checks/build_archive.py --check
+sha256sum --quiet -c MANIFEST.sha256
+```
+
+See the [verification record](checks/VERIFICATION.md) for the scope of each check.

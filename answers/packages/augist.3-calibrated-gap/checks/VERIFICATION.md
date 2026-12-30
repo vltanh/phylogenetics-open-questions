@@ -1,0 +1,7 @@
+# Verification scope
+
+The [local commands](../SUBMISSION.md) build the library and compare the proof exports against a separate Challenge importing definitions. The placeholder bodies are confined to the Challenge. The audit checks transitive axioms, and the route check compares explicit citations inside numbered proofs with direct dependencies between labelled Lean groups.
+
+[Exact arithmetic checks](verify.py) compare histogram convolution with complete tuple enumeration, verify conditional permutation size on finite orbits and evaluate an equivariant counterexample. The coalescent checks enumerate forests, compare a prescribed merger polynomial, test normalization on a grid and derive the singleton tail. The posterior checks use a finite asymmetric likelihood, exact posterior rows, the induced stationary transition, and a full enumeration of data outcomes for the retention test. The marginal example with rewards zero, one and three has weights one, two and one. Pooling one unit of mass at one with the mass at three attains the threshold two with probability one half.
+
+Lean takes the loss vectors, compatible history tables and probability factorizations as mathematical inputs. It checks the ordered edge integral, degree bounds, numerical grid guarantee and probabilistic statements. The Python code, complexity estimates and assumptions about particular data sources are separate from that proof boundary.

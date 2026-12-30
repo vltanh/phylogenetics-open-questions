@@ -116,12 +116,18 @@ def topology_polynomials(species_tree):
 
 def bank_tail(topologies, dimension, channels, statistic, observed):
     """Independent rational finite channels, all with the same edge coordinates."""
+    if not channels or not topologies:
+        raise ValueError("Provide nonempty channel and topology tables")
+    if any(len(key) != dimension for table in topologies.values() for key in table):
+        raise ValueError("Topology polynomial dimensions differ")
     unit = {(0,) * dimension: Q(1)}
     bank_laws = []
     for channel in channels:
         law = defaultdict(dict)
         for topology, polynomial in topologies.items():
-            if sum(channel[topology].values()) != 1 or min(channel[topology].values()) < 0:
+            row = channel.get(topology, {})
+            if (any(not isinstance(p, (Q, int)) for p in row.values())
+                    or sum(row.values()) != 1 or min(row.values()) < 0):
                 raise ValueError("Each channel row must be a probability distribution")
             for bank, probability in channel[topology].items():
                 plus(law[bank], polynomial, probability)
@@ -139,7 +145,7 @@ def bank_tail(topologies, dimension, channels, statistic, observed):
 
 def tail_upper_bound(polynomial, dimension, subdivisions):
     """Rational uniform upper bound on the polynomial's maximum on the cube."""
-    if subdivisions < 1:
+    if type(subdivisions) is not int or subdivisions < 1:
         raise ValueError("A positive number of subdivisions is required")
     axis = [Q(j, subdivisions) for j in range(subdivisions + 1)]
     grid_max = max(evaluate(polynomial, x) for x in product(axis, repeat=dimension))
