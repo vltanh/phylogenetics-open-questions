@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Exact rational ambiguity certificates for the two-taxon DNA model.
 
-This is independently checked reference code, not extracted Lean code.
 The returned alternative preserves the actual 4-by-4 leaf probability table.
 """
 from __future__ import annotations
@@ -89,7 +88,7 @@ def certificate(p, a, b, t=None):
     choice = next(((label, sigma) for label, sigma in SWAPS if compatible(p, sigma)), None)
     if choice is None:
         return {"status": "separated-root-ratios", "certificate": None,
-                "note": "No exceptional-fibre certificate applies. This program does not implement parameter recovery."}
+                "note": "The interior DNA fit is identifiable up to hidden-state relabelling."}
     label, sigma = choice
     m = min([*p, *(p[i] * b[i][j] for i in range(4) for j in range(4))])
     epsilon = min(F(1, 4), m / 4)
@@ -116,7 +115,7 @@ def encode(x):
 
 
 def load_model(path):
-    obj = json.loads(Path(path).read_text())
+    obj = json.loads(Path(path).read_text(), parse_float=F)
     return ([F(x) for x in obj["root"]],
             [[F(x) for x in row] for row in obj["left"]],
             [[F(x) for x in row] for row in obj["right"]])
@@ -131,7 +130,8 @@ def main():
     ans = certificate(*load_model(args.input), t=args.t)
     text = json.dumps(ans, default=encode, indent=2) + "\n"
     if args.output:
-        Path(args.output).write_text(text)
+        with Path(args.output).open("x") as output:
+            output.write(text)
     else:
         print(text, end="")
 

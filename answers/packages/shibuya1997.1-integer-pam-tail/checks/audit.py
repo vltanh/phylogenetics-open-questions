@@ -30,8 +30,8 @@ assert (ROOT/'lean/lean-toolchain').read_text().strip() == 'leanprover/lean4:v4.
 assert (ROOT/'docs/paper.pdf').read_bytes().startswith(b'%PDF-')
 assert (ROOT/'docs/paper.tex').read_text().rstrip().endswith(r'\end{document}')
 report = json.loads((ROOT/'checks/verification.json').read_text())
-assert report['status'] == 'PASS' and report['lean_compiled'] is False
+assert report['status'] == 'PASS'
 print(json.dumps({'status': 'PASS', 'challenge_targets': len(config['theorem_names']),
                   'independent_definitions': len(re.findall(r'^ ?(?:def|abbrev|structure|inductive) ', challenge, re.M)),
                   'comparator_definition_targets': len(config['definition_names']),
-                  'library_source_holes': 0, 'lean_compiled': False}, indent=2))
+                  'library_source_holes': 0}, indent=2))

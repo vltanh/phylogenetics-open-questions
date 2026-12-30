@@ -1,10 +1,12 @@
-import FitchCompletion.Certificates
+module
+
+public import FitchCompletion.Certificates
+
+@[expose] public section
 
 namespace FitchCompletion
 
-/-- An integer-scaled approximation-transfer inequality. For positive q,t and
-p>=1 it states that a/q approximation loses at most the factor 1+1/t when
-M>=t*n^2. No optimization hardness axiom is involved. -/
+/-- `cor:scale` Integer-scaled approximation bound. -/
 theorem approximation_transfer {n M : Nat} (G : Digraph (Fin n))
     (H : Digraph (Fin n ⊕ Fin M)) (hF : Fitch H)
     (hsuper : ∀ x y, amplify G x y → H x y) (hM : 0 < M)
@@ -30,6 +32,7 @@ theorem approximation_transfer {n M : Nat} (G : Digraph (Fin n))
   rw [he3] at h4
   exact Nat.le_of_mul_le_mul_left (Nat.le_trans h2 h4) hM
 
+/-- `cor:scale` Relative error transfer with a quadratic scale. -/
 theorem approximation_ratio {n M : Nat} (G : Digraph (Fin n))
     (H : Digraph (Fin n ⊕ Fin M)) (hF : Fitch H)
     (hsuper : ∀ x y, amplify G x y → H x y) (hM : 0 < M)

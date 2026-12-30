@@ -31,14 +31,26 @@ theorem three_gene_reversal :
   constructor
   · intro t ht
     fin_cases t
-    · rw [h0,h1]; norm_num
+    · change likelihood witnessReliability (1/2) (witnessPanel 1) 0 <
+        likelihood witnessReliability (1/2) (witnessPanel 1) 1
+      rw [h0,h1]
+      norm_num
     · exact False.elim (ht rfl)
-    · rw [h2,h1]; norm_num
+    · change likelihood witnessReliability (1/2) (witnessPanel 1) 2 <
+        likelihood witnessReliability (1/2) (witnessPanel 1) 1
+      rw [h2,h1]
+      norm_num
   · intro t ht
     fin_cases t
     · exact False.elim (ht rfl)
-    · rw [g1,g0]; norm_num
-    · rw [g2,g0]; norm_num
+    · change likelihood witnessReliability (19/20) (witnessPanel 1) 1 <
+        likelihood witnessReliability (19/20) (witnessPanel 1) 0
+      rw [g1,g0]
+      norm_num
+    · change likelihood witnessReliability (19/20) (witnessPanel 1) 2 <
+        likelihood witnessReliability (19/20) (witnessPanel 1) 0
+      rw [g2,g0]
+      norm_num
 
 /-- A single fixed score vector cannot agree with both actual likelihood decisions. -/
 theorem witness_no_common_weights (w : Fin 3 → ℝ) :
@@ -108,7 +120,8 @@ theorem witness_low_posterior (k : ℕ) :
       1/(1+(32/35 : ℝ)^k+(16/49 : ℝ)^k) := by
   obtain ⟨h0,h1,h2⟩ := witness_low_likelihoods
   unfold posterior
-  simp only [Fin.sum_univ_succ,Fin.sum_univ_zero,add_zero,witness_repeat,h0,h1,h2]
+  rw [Fin.sum_univ_three, add_assoc, witness_repeat (1/2) 0 k,
+    witness_repeat (1/2) 1 k, witness_repeat (1/2) 2 k, h0, h1, h2]
   have ha : (28/675 : ℝ)^k = (32/35 : ℝ)^k*(49/1080 : ℝ)^k := by
     rw [← mul_pow]
     norm_num
@@ -129,7 +142,8 @@ theorem witness_high_posterior (k : ℕ) :
       1/(1+(89056/93217 : ℝ)^k+(22103/186434 : ℝ)^k) := by
   obtain ⟨h0,h1,h2⟩ := witness_high_likelihoods
   unfold posterior
-  simp only [Fin.sum_univ_succ,Fin.sum_univ_zero,add_zero,witness_repeat,h0,h1,h2]
+  rw [Fin.sum_univ_three, add_assoc, witness_repeat (19/20) 0 k,
+    witness_repeat (19/20) 1 k, witness_repeat (19/20) 2 k, h0, h1, h2]
   have hb : (2783/84375 : ℝ)^k = (89056/93217 : ℝ)^k*(93217/2700000 : ℝ)^k := by
     rw [← mul_pow]
     norm_num

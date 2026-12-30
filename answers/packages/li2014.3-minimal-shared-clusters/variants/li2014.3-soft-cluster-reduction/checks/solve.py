@@ -1,16 +1,13 @@
-#!/usr/bin/env python3
 """Exact common soft-cluster closure and reduction.
 
-Input JSON: {"trees": [["a", ["b", "c"]], [["a", "b"], "c"]]}.
-A leaf is a string; an internal tree is a list of at least two children.
-The complete trees must have the same distinct leaf labels.
-This implementation is independently checked Python, not extracted Lean.
+Each leaf in the input is a string. Each internal tree is a list of children.
+All trees must have the same distinct leaf labels.
 """
 
 import argparse
+import json
 from collections import deque
 from itertools import combinations
-import json
 from pathlib import Path
 
 
@@ -19,16 +16,14 @@ def compatible(a, b):
 
 
 def close(n, family, seed, certificate=False):
-    """Worklist least compatible superset; every taxon is added at most once.
+    """Worklist least compatible superset.
 
-    Counts avoid repeated intersections: at most m*n membership updates,
-    m*(n+1) compatibility tests and m queue pops. Bit masks are the I/O
-    representation; these bounds count indexed taxon/cluster operations.
+    The trace counts indexed taxon and cluster operations.
     """
+    family = list(dict.fromkeys(family))
     universe = (1 << n) - 1
     if seed & ~universe or any(c & ~universe for c in family):
         raise ValueError("cluster outside the taxon universe")
-    family = list(dict.fromkeys(family))
     sizes = [c.bit_count() for c in family]
     inside = [(c & seed).bit_count() for c in family]
     scheduled = [False] * len(family)
@@ -67,20 +62,28 @@ def close(n, family, seed, certificate=False):
             enqueue_crossed()
     assert all(compatible(current, c) for c in family)
     if certificate:
-        return current, {"trace": trace, "membership_updates": updates,
-                         "compatibility_tests": tests, "queue_pops": pops}
+        return current, {
+            "trace": trace,
+            "membership_updates": updates,
+            "compatibility_tests": tests,
+            "queue_pops": pops,
+        }
     return current
 
 
 def pair_candidates(n, family):
-    return sorted({close(n, family, (1 << a) | (1 << b))
-                   for a, b in combinations(range(n), 2)},
-                  key=lambda c: (c.bit_count(), c))
+    family = tuple(family)
+    return sorted(
+        {close(n, family, (1 << a) | (1 << b)) for a, b in combinations(range(n), 2)},
+        key=lambda c: (c.bit_count(), c),
+    )
 
 
 def minimal_clusters(n, family):
     candidates = pair_candidates(n, family)
-    return [c for c in candidates if not any(d != c and not (d & ~c) for d in candidates)]
+    return [
+        c for c in candidates if not any(d != c and not (d & ~c) for d in candidates)
+    ]
 
 
 def reduce_greedily(n, family):
@@ -102,7 +105,9 @@ def reduce_greedily(n, family):
         new_blocks = [b for i, b in enumerate(blocks) if i not in indices] + [expanded]
         position = {}
         for old, block in enumerate(blocks):
-            position[old] = len(new_blocks) - 1 if old in indices else new_blocks.index(block)
+            position[old] = (
+                len(new_blocks) - 1 if old in indices else new_blocks.index(block)
+            )
         quotient = []
         for c in current_family:
             image = 0
@@ -115,58 +120,73 @@ def reduce_greedily(n, family):
     return reductions
 
 
+def postorder(tree):
+    """Yield descendants before their parent. Reject unary nodes."""
+    stack = [(tree, False)]
+    while stack:
+        node, visited = stack.pop()
+        if visited or isinstance(node, str):
+            yield node
+        elif not isinstance(node, list) or len(node) < 2:
+            raise ValueError("each internal tree node must have at least two children")
+        else:
+            stack.append((node, True))
+            stack.extend((child, False) for child in reversed(node))
+
+
 def tree_labels(tree):
-    if isinstance(tree, str):
-        return [tree]
-    if not isinstance(tree, list) or len(tree) < 2:
-        raise ValueError("each internal tree node must have at least two children")
-    result = []
-    for child in tree:
-        result.extend(tree_labels(child))
-    return result
+    return [node for node in postorder(tree) if isinstance(node, str)]
 
 
 def tree_clusters(tree, index):
-    result = []
-
-    def visit(node):
+    result, pending = [], []
+    for node in postorder(tree):
         if isinstance(node, str):
             mask = 1 << index[node]
         else:
             mask = 0
-            for child in node:
-                mask |= visit(child)
+            for _ in node:
+                mask |= pending.pop()
+        pending.append(mask)
         result.append(mask)
-        return mask
-
-    visit(tree)
     return result
 
 
-def solve(data):
-    trees = data["trees"]
-    if not trees:
-        raise ValueError("supply at least one complete rooted tree")
+def profile(data):
+    trees = data.get("trees") if isinstance(data, dict) else None
+    if not isinstance(trees, list) or not trees:
+        raise ValueError("supply a list of complete rooted trees")
     labels = sorted(tree_labels(trees[0]))
     if len(labels) != len(set(labels)):
         raise ValueError("a tree repeats a leaf label")
-    for tree in trees:
-        leaves = tree_labels(tree)
-        if sorted(leaves) != labels or len(leaves) != len(set(leaves)):
+    for tree in trees[1:]:
+        if sorted(tree_labels(tree)) != labels:
             raise ValueError("all trees must have the same distinct leaf labels")
-    index = {a: i for i, a in enumerate(labels)}
-    family = sorted(set(c for tree in trees for c in tree_clusters(tree, index)))
-    decode = lambda c: [a for i, a in enumerate(labels) if c & (1 << i)]
+    return trees, labels, {label: i for i, label in enumerate(labels)}
+
+
+def solve(data):
+    trees, labels, index = profile(data)
+    family = sorted({c for tree in trees for c in tree_clusters(tree, index)})
+
+    def decode(c):
+        return [a for i, a in enumerate(labels) if c & (1 << i)]
+
     candidates = pair_candidates(len(labels), family)
     minimal = minimal_clusters(len(labels), family)
     reductions = reduce_greedily(len(labels), family)
-    return {"taxa": labels, "input_trees": len(trees), "input_clusters": len(family),
-            "minimum_size": candidates[0].bit_count() if candidates else None,
-            "minimum_clusters": [decode(c) for c in candidates
-                                 if c.bit_count() == candidates[0].bit_count()],
-            "inclusion_minimal_clusters": [decode(c) for c in minimal],
-            "reduction_sequence": [decode(c) for c in reductions],
-            "reductions_including_final_root": len(reductions)}
+    return {
+        "taxa": labels,
+        "input_trees": len(trees),
+        "input_clusters": len(family),
+        "minimum_size": candidates[0].bit_count() if candidates else None,
+        "minimum_clusters": [
+            decode(c) for c in candidates if c.bit_count() == candidates[0].bit_count()
+        ],
+        "inclusion_minimal_clusters": [decode(c) for c in minimal],
+        "reduction_sequence": [decode(c) for c in reductions],
+        "reductions_including_final_root": len(reductions),
+    }
 
 
 if __name__ == "__main__":

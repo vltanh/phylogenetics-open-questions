@@ -1,32 +1,24 @@
-#!/usr/bin/env python3
-"""Independent exact checks on literal alignment graphs, not on score formulas.
+"""Check the cut obstructions using literal weighted graphs and alignment DP."""
 
-The optimum uses the complete three-row alignment dynamic program. The heuristic
-builds exposed components and their source SCCs, computes cuts from input edges,
-and chooses a least-cut column over all source SCCs. Both immediate-successor and
-full-row-precedence conventions are checked. No third-party packages are needed.
-"""
 from __future__ import annotations
 
 import argparse
+import json
 from dataclasses import dataclass
 from functools import lru_cache
-from itertools import combinations, product
-import json
+from itertools import combinations, pairwise, product
 
 Vertex = tuple[int, int]
-State = tuple[int, int, int]
+Column = frozenset[Vertex]
 
 
 @dataclass(frozen=True)
 class Instance:
-    lengths: State
+    lengths: tuple[int, ...]
     edges: tuple[tuple[Vertex, Vertex, int], ...]
 
-    def reversed(self) -> "Instance":
-        def rev(v: Vertex) -> Vertex:
-            return (v[0], self.lengths[v[0]] - 1 - v[1])
-        return Instance(self.lengths, tuple((rev(u), rev(v), w) for u, v, w in self.edges))
+    def vertices(self):
+        return frozenset((i, j) for i, n in enumerate(self.lengths) for j in range(n))
 
 
 def family(p: tuple[int, ...], a: int, b: int) -> Instance:
@@ -36,183 +28,275 @@ def family(p: tuple[int, ...], a: int, b: int) -> Instance:
     return Instance((n + 2, n + 2, 1), tuple(edges))
 
 
-def subsets(items):
-    items = tuple(items)
-    for k in range(1, len(items) + 1):
-        for selected in combinations(items, k):
-            yield frozenset(selected)
+def grid(n: int, p: int, w: int) -> Instance:
+    edges = [((i, 0), (n + j, 2), p) for i, j in product(range(n), repeat=2)]
+    for i in range(n):
+        for k in range(2):
+            edges.extend([((i, k + 1), (2 * n, k), w), ((n + i, k), (2 * n, k), w)])
+    return Instance((3,) * (2 * n) + (2,), tuple(edges))
 
 
-def frontier(I: Instance, s: State):
-    return frozenset((r, s[r]) for r in range(3) if s[r] < I.lengths[r])
-
-
-def advance(s: State, C: frozenset[Vertex]) -> State:
-    rows = {v[0] for v in C}
-    return tuple(s[r] + (r in rows) for r in range(3))
-
-
-def gain(I: Instance, C):
-    return sum(w for u, v, w in I.edges if u in C and v in C)
-
-
-def loss(I: Instance, s: State, C):
-    return sum(w for u, v, w in I.edges
-               if u[1] >= s[u[0]] and v[1] >= s[v[0]] and ((u in C) != (v in C)))
-
-
-def optimum(I: Instance):
-    @lru_cache(None)
-    def dp(s):
-        F = frontier(I, s)
-        if not F:
-            return 0
-        return max(gain(I, C) + dp(advance(s, C)) for C in subsets(F))
-    return dp((0, 0, 0))
-
-
-def components(vertices, edges):
-    pending = set(vertices)
-    output = []
-    while pending:
-        todo = [min(pending)]
-        C = set()
-        while todo:
-            u = todo.pop()
-            if u not in pending:
-                continue
-            pending.remove(u)
-            C.add(u)
-            for x, y, _ in edges:
-                if x == u and y in pending:
-                    todo.append(y)
-                if y == u and x in pending:
-                    todo.append(x)
-        output.append(frozenset(C))
-    return output
-
-
-def component_graph(I: Instance, s: State, convention: str):
-    comps = components(frontier(I, s), I.edges)
-    extended = []
-    for C in comps:
-        E = set(C)
-        for u, v, _ in I.edges:
-            if u in C and v[1] >= s[v[0]]:
-                E.add(v)
-            if v in C and u[1] >= s[u[0]]:
-                E.add(u)
-        extended.append(E)
-    arcs = set()
-    for i, X in enumerate(extended):
-        for j, Y in enumerate(extended):
-            if any(u[0] == v[0] and
-                   (u[1] + 1 == v[1] if convention == "immediate" else u[1] < v[1])
-                   for u in X for v in Y):
-                arcs.add((i, j))
-    return comps, arcs
-
-
-def source_components(k: int, arcs):
-    reach = {(i, i) for i in range(k)} | set(arcs)
-    for m in range(k):
-        for i in range(k):
-            for j in range(k):
-                if (i, m) in reach and (m, j) in reach:
-                    reach.add((i, j))
-    return {i for i in range(k)
-            if not any((j, i) in reach and (i, j) not in reach for j in range(k))}
-
-
-def greedy_options(I: Instance, s: State, convention: str):
-    comps, arcs = component_graph(I, s, convention)
-    sources = source_components(len(comps), arcs)
-    cols = set()
-    for i in sources:
-        for C in subsets(comps[i]):
-            if len(components(C, I.edges)) == 1:
-                cols.add(C)
-    if not cols:
-        return ()
-    best = min(loss(I, s, C) for C in cols)
-    return tuple(sorted((C for C in cols if loss(I, s, C) == best), key=lambda C: sorted(C)))
-
-
-def greedy(I: Instance, convention: str):
-    s = (0, 0, 0)
-    score = 0
-    trace = []
-    while s != I.lengths:
-        opts = greedy_options(I, s, convention)
-        assert len(opts) == 1, ("unexpected tie", s, opts, I)
-        C = opts[0]
-        score += gain(I, C)
-        trace.append(sorted(C))
-        s = advance(s, C)
-    return score, trace
-
-
-def structural_checks(I: Instance):
-    adj = {}
+def structural_checks(ins: Instance, forest=False):
     by_pair = {}
-    for u, v, _ in I.edges:
-        assert u[0] < v[0]
-        adj.setdefault(u, set()).add(v)
-        adj.setdefault(v, set()).add(u)
+    graph = {}
+    vertices = ins.vertices()
+    for u, v, w in ins.edges:
+        assert u in vertices and v in vertices and u[0] < v[0] and w >= 0
+        graph.setdefault(u, set()).add(v)
+        graph.setdefault(v, set()).add(u)
         by_pair.setdefault((u[0], v[0]), []).append((u[1], v[1]))
-    assert max(map(len, adj.values()), default=0) <= 2
-    for u, v, _ in I.edges:
-        assert len(adj[u]) == 1 or len(adj[v]) == 1
+    if forest:
+        assert all(len(neighbors) <= 2 for neighbors in graph.values())
+        assert all(len(graph[u]) == 1 or len(graph[v]) == 1 for u, v, _ in ins.edges)
     for matches in by_pair.values():
         lefts, rights = zip(*sorted(matches))
         assert len(set(lefts)) == len(lefts)
-        assert all(x < y for x, y in zip(rights, rights[1:]))
-    assert all(not (v in adj.get(v, set())) for v in adj)
+        assert all(x < y for x, y in pairwise(rights))
+
+
+def subsets(items, zero=False):
+    items = tuple(sorted(items))
+    for k in range(int(not zero), len(items) + 1):
+        for choice in combinations(items, k):
+            yield frozenset(choice)
+
+
+def frontier(live: Column, reverse: bool):
+    order = max if reverse else min
+    rows = {}
+    for i, j in live:
+        rows[i] = order(j, rows.get(i, j))
+    return frozenset(rows.items())
+
+
+def gain(ins: Instance, C: Column):
+    return sum(w for u, v, w in ins.edges if u in C and v in C)
+
+
+def loss(ins: Instance, live: Column, C: Column):
+    return sum(
+        w for u, v, w in ins.edges if u in live and v in live and ((u in C) != (v in C))
+    )
+
+
+def optimum(ins: Instance):
+    @lru_cache(None)
+    def score(live):
+        if not live:
+            return 0
+        return max(
+            gain(ins, C) + score(live - C) for C in subsets(frontier(live, False))
+        )
+
+    return score(ins.vertices())
+
+
+def components(ins: Instance, S: Column):
+    unseen = set(S)
+    while unseen:
+        todo = [unseen.pop()]
+        found = set()
+        while todo:
+            u = todo.pop()
+            found.add(u)
+            for v, w, _ in ins.edges:
+                z = w if v == u else v if w == u else None
+                if z in unseen:
+                    todo.append(z)
+                    unseen.remove(z)
+        yield frozenset(found)
+
+
+def graph(ins, live, reverse, immediate, extend_tail):
+    parts = list(components(ins, frontier(live, reverse)))
+    extended = []
+    for S in parts:
+        block = set(S)
+        for u, v, _ in ins.edges:
+            if u in S and v in live:
+                block.add(v)
+            if v in S and u in live:
+                block.add(u)
+        extended.append(block)
+
+    def before(u, v):
+        diff = (v[1] - u[1]) * (-1 if reverse else 1)
+        return u[0] == v[0] and (diff == 1 if immediate else diff > 0)
+
+    tails = extended if extend_tail else parts
+    arcs = {
+        (i, j)
+        for i, X in enumerate(tails)
+        for j, Y in enumerate(extended)
+        if any(before(u, v) for u in X for v in Y)
+    }
+    return parts, arcs
+
+
+def sources(parts, arcs):
+    reach = [{i} for i in range(len(parts))]
+    for i, j in arcs:
+        reach[i].add(j)
+    for m in range(len(parts)):
+        for r in reach:
+            if m in r:
+                r.update(reach[m])
+    unseen = set(range(len(parts)))
+    while unseen:
+        i = min(unseen)
+        scc = {j for j in reach[i] if i in reach[j]}
+        unseen -= scc
+        if not any(i in r and j not in scc for j, r in enumerate(reach)):
+            yield tuple(parts[j] for j in sorted(scc))
+
+
+def choices(ins, live, reverse, immediate, extend_tail, policy):
+    parts, arcs = graph(ins, live, reverse, immediate, extend_tail)
+    candidates = []
+    for scc in sources(parts, arcs):
+        local = [
+            (loss(ins, live, C), C)
+            for S in scc
+            for C in subsets(S)
+            if len(list(components(ins, C))) == 1
+        ]
+        if policy == "any":
+            candidates.extend(local)
+        else:
+            least = min(w for w, _ in local)
+            candidates.extend((w, C) for w, C in local if w == least)
+    if policy == "least":
+        least = min(w for w, _ in candidates)
+        return [C for w, C in candidates if w == least]
+    return [C for _, C in candidates]
+
+
+def walk(ins, reverse=False, immediate=True, extend_tail=True):
+    live = ins.vertices()
+    total = 0
+    trace = []
+    while live:
+        opts = choices(ins, live, reverse, immediate, extend_tail, "least")
+        assert len(opts) == 1, opts
+        C = opts[0]
+        total += gain(ins, C)
+        live -= C
+        trace.append(sorted(C))
+    return total, trace
+
+
+def outcomes(ins, immediate, policy, lookahead=1):
+    @lru_cache(None)
+    def options(live):
+        mode = policy if lookahead == 1 else "any"
+        return set().union(
+            *(
+                choices(ins, live, rev, immediate, t, mode)
+                for rev, t in product([False, True], repeat=2)
+            )
+        )
+
+    @lru_cache(None)
+    def future(live, d):
+        if not live or not d:
+            return 0
+        return min(loss(ins, live, C) + future(live - C, d - 1) for C in options(live))
+
+    @lru_cache(None)
+    def scores(live):
+        if not live:
+            return {0}
+        allowed = options(live)
+        if lookahead > 1:
+            target = future(live, lookahead)
+            allowed = [
+                C
+                for C in allowed
+                if loss(ins, live, C) + future(live - C, lookahead - 1) == target
+            ]
+        return {gain(ins, C) + r for C in allowed for r in scores(live - C)}
+
+    return scores(ins.vertices())
+
+
+def grid_sources(n):
+    ins = grid(n, 1, 1)
+    left = frozenset((i, 0) for i in range(n))
+    right = frozenset((n + j, 2) for j in range(n))
+    for a, b in product(subsets(left), subsets(right)):
+        live = ins.vertices() - (left - a) - (right - b)
+        for rev, t in product([False, True], repeat=2):
+            parts, arcs = graph(ins, live, rev, True, t)
+            found = list(sources(parts, arcs))
+            assert all(len(g) == len(g[0]) == 1 for g in found)
+            assert set().union(*(g[0] for g in found)) == (b if rev else a)
 
 
 def run_checks():
-    exact_cases = 0
-    greedy_cases = 0
     for n in range(5):
         for p in product(range(3), repeat=n):
             for a, b in product(range(4), repeat=2):
-                I = family(p, a, b)
-                structural_checks(I)
-                expected = max(a + b, sum(p) + max(a, b))
-                assert optimum(I) == expected, (p, a, b)
-                exact_cases += 1
-                if a > 0 and b > 0 and all(w < min(a, b) for w in p):
-                    for direction in (I, I.reversed()):
-                        for convention in ("immediate", "full"):
-                            observed, _ = greedy(direction, convention)
-                            assert observed == a + b, (p, a, b, convention)
-                            greedy_cases += 1
+                ins = family(p, a, b)
+                structural_checks(ins, True)
+                assert optimum(ins) == max(a + b, sum(p) + max(a, b))
+                if all(w < min(a, b) for w in p) and min(a, b) > 0:
+                    for rev, immediate, ext in product([False, True], repeat=3):
+                        assert walk(ins, rev, immediate, ext)[0] == a + b
                     for i in range(n):
-                        _, immediate = component_graph(I, (i, 0, 0), "immediate")
-                        _, full = component_graph(I, (i, 0, 0), "full")
-                        assert immediate == set()
-                        assert (0, 1) in full and (1, 0) in full
-    examples = []
+                        live = ins.vertices() - {(0, j) for j in range(i)}
+                        for ext in (False, True):
+                            assert graph(ins, live, False, True, ext)[1] == set()
+                            assert {(0, 1), (1, 0)} <= graph(
+                                ins, live, False, False, ext
+                            )[1]
     for n in (5, 10, 25, 100):
-        I = family((1,) * n, 2, 2)
-        values = [greedy(J, c)[0] for J in (I, I.reversed()) for c in ("immediate", "full")]
-        assert values == [4] * 4
-        examples.append({"n": n, "greedy": 4, "optimum": n + 2})
-    return {"exact_dp_cases": exact_cases, "greedy_direction_convention_cases": greedy_cases,
-            "large_examples": examples, "lean_compilation": "not run"}
+        ins = family((1,) * n, 2, 2)
+        assert all(
+            walk(ins, rev, imm)[0] == 4 for rev, imm in product([False, True], repeat=2)
+        )
+    for n in (3, 5, 9):
+        ins = family((1,) * n, 2, 2)
+        assert max(outcomes(ins, True, "least")) == 4
+        assert max(outcomes(ins, False, "source")) == 4
+        assert max(outcomes(ins, True, "source")) == n + 2
+        for H in (2, 3):
+            g = family((1,) * n, H + 1, H + 1)
+            assert max(outcomes(g, False, "any", H)) <= 2 * (H + 1)
+    for n in range(1, 6):
+        grid_sources(n)
+    for n in (1, 2, 3):
+        for p, w in ((1, 1), (7, 1), (1, 3)):
+            ins = grid(n, p, w)
+            structural_checks(ins, n == 1)
+            assert optimum(ins) == max(4 * n * w, n * (n * p + 2 * w))
+            assert max(outcomes(ins, True, "source")) == 4 * n * w
+            if n <= 2:
+                assert max(outcomes(ins, True, "any")) == 4 * n * w
+    print("PASS order, degree, exact alignment, exposed components and cut tables")
+    print("PASS every tested source, scan direction, lookahead and source restriction")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--example", type=int)
     args = parser.parse_args()
-    if args.example is not None:
+    if args.example is None:
+        run_checks()
+    else:
         n = args.example
         if n < 0:
             parser.error("example size must be nonnegative")
-        I = family((1,) * n, 2, 2)
-        observed, trace = greedy(I, "immediate")
-        print(json.dumps({"lengths": I.lengths, "edges": I.edges, "trace": trace,
-                          "greedy": observed, "optimum": max(4, n + 2)}, indent=2))
-    else:
-        print(json.dumps(run_checks(), indent=2))
+        ins = family((1,) * n, 2, 2)
+        observed, trace = walk(ins)
+        print(
+            json.dumps(
+                {
+                    "lengths": ins.lengths,
+                    "edges": ins.edges,
+                    "trace": trace,
+                    "greedy": observed,
+                    "optimum": max(4, n + 2),
+                },
+                indent=2,
+            )
+        )

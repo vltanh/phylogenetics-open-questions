@@ -1,5 +1,9 @@
-import RateThreshold.BalancedCertificate
-import RateThreshold.Separation
+module
+
+public import RateThreshold.BalancedCertificate
+public import RateThreshold.Separation
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 100000
@@ -84,7 +88,7 @@ theorem balanced_ordered_separation {u v y : ℝ}
   have hv' : v < 1 := lt_of_le_of_lt hvu hu'
   have hx' : u^6 ≤ 1 := (pow_lt_one₀ hu.le hu' (by norm_num : 6 ≠ 0)).le
   have hzx : v^6 ≤ u^6 := pow_le_pow_left₀ hv.le hvu 6
-  have hy1 : y ≤ 1 := le_trans hy' (mul_le_one₀ hu'.le hv.le hv'.le)
+  have hy1 : y ≤ 1 := le_trans hy' ((mul_le_of_le_one_left hv.le hu'.le).trans hv'.le)
   have hc := balanced_cross_separation hu hu' hv hv' hy hy'
   have hs := balanced_switched_separation hu hu' hv hvu hy hy'
   have hm := balanced_mean_le_cross (u^6) (v^6) y

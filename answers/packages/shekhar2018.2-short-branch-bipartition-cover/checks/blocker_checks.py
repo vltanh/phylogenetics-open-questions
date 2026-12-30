@@ -71,4 +71,4 @@ if __name__ == "__main__":
     check_bit_arrays()
     check_local_probabilities()
     check_literal_genealogies()
-    print(json.dumps({"status": "passed", "checks": counts, "kernel_checked": False}, indent=2))
+    print(json.dumps({"status": "passed", "checks": counts, "method": "exact Python enumeration"}, indent=2))

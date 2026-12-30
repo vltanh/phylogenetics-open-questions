@@ -3,7 +3,7 @@ public import FastMulRFS.Defs
 
 @[expose] public section
 
-/-! Pure definitions for the seven-taxon birth--death counterexample.
+/-! Pure definitions for the seven-taxon birth-death counterexample.
 The finite genealogy enumeration is the ordinary backward pair-merger
 description of the Yule--Harding--Kingman topology law. -/
 
@@ -114,7 +114,7 @@ noncomputable def scoreCategory (o : Observation Split) : Outcome :=
   if scoreDifference o = 1 then .good
   else if scoreDifference o = -1 then .bad else .neutral
 
-/-- Explicit finite pushforward contract for the classical birth--death
+/-- Explicit finite pushforward contract for the classical birth-death
 construction. Its event and split marginals are derived in the manuscript
 from pure-birth thinning, independent terminal deaths, and the cited YHK
 sampling/exchangeability theorem. No positive score drift is assumed.

@@ -1,153 +1,500 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
-version: "v0.4"
+version: v0.4
 project:
-  name: "Sharp low-order moment tests for star mixtures and invisible marginal obstructions"
-  description: >-
-    Partial progress on Matsen–Mossel–Steel's 2008 H-description question.
-    A uniform exact pair/fourth-moment projection, constructive three-cardinality
-    certificates, a full flat-profile threshold, and positive probability laws
-    whose every proper marginal is a closed CFN star mixture while the full law is not.
-    The Lean build and both kernels accepted the formalization.
-  authors: ["The-Anh Vu-Le"]
-  license: "Apache-2.0"
-  responsible_maintainers: ["The-Anh Vu-Le"]
-classification:
-  arxiv: ["math.CO", "q-bio.PE"]
-  msc2020: ["52B12", "92D15", "62R01"]
+  name: Facets and size bounds for CFN star mixtures
+  description: For closed CFN star mixtures, parity balance on inclusion-minimal supports gives all facets.
+    If F is the facet count and n ≥ 3, the exact minimum number of affine inequalities on positive probability
+    laws is F + 2, or F − 2^(n−1) + 1 under sign symmetry. For d ≥ 1 and n ≥ 8d at least 2^binom(8d−2,4d−1)
+    tests are necessary even with positivity and symmetry. The averaged pair and fourth moments have a linear-size
+    test. Every proper marginal can pass while the full law fails.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
 sources:
-  - title: "Sharp low-order moment tests for star mixtures and obstructions invisible to every proper marginal"
-    authors: ["The-Anh Vu-Le"]
-    type: original-proof
-    location: "docs/paper.pdf"
-    relationship: other
-    note: "Matching manuscript and verified Lean formalization."
-  - title: "Mixed-up Trees: the Structure of Phylogenetic Mixtures"
-    authors: ["Frederick A. Matsen", "Elchanan Mossel", "Mike Steel"]
-    id: "doi:10.1007/s11538-007-9293-y"
-    type: article
-    location: "Bulletin of Mathematical Biology 70 (2008), 1115–1139"
-    relationship: background
-    note: "Endpoint model and Fourier vertex formula; the open H-description question is in the conclusion on p. 1138."
-    author_endorsement: not-contacted
+- title: Facets and size bounds for CFN star mixtures
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.tex
+  relationship: other
+  note: The parity rule is uniform in the leaf count. The output can be large. The bounds do not apply to extended
+    formulations, or to the cost of testing one input. The quintet orbit enumeration, reference programs and
+    their costs are separate from the formal proofs.
+- title: 'Mixed-up Trees: the Structure of Phylogenetic Mixtures'
+  authors:
+  - Frederick A. Matsen
+  - Elchanan Mossel
+  - Mike Steel
+  id: doi:10.1007/s11538-007-9293-y
+  type: article
+  location: https://doi.org/10.1007/s11538-007-9293-y
+  relationship: background
+  note: The conclusion asks for simple halfspace descriptions of larger stars. The endpoint representation
+    and quartet analysis specify the model.
+  author_endorsement: not-contacted
+- title: Optimizing the double description method for normal surface enumeration
+  authors:
+  - Benjamin A. Burton
+  id: doi:10.1090/S0025-5718-09-02282-0
+  type: article
+  location: https://doi.org/10.1090/S0025-5718-09-02282-0
+  relationship: background
+  note: Algorithm 3.1 and Lemma 3.4 present the double description method and the combinatorial adjacency criterion.
+    Complementing the zero sets gives the support test.
+  author_endorsement: not-contacted
+- title: The typical structure of maximal triangle-free graphs
+  authors:
+  - József Balogh
+  - Hong Liu
+  - Šárka Petříčková
+  - Maryam Sharifzadeh
+  id: doi:10.1017/fms.2015.22
+  type: article
+  location: https://doi.org/10.1017/fms.2015.22
+  relationship: background
+  note: The lower bound construction in Figure 1(a) uses a matching and a choice of spokes. The profile witnesses
+    use the triangle formed by two different choices.
+  author_endorsement: not-contacted
+classification:
+  arxiv:
+  - math.CO
+  - q-bio.PE
+  msc2020:
+  - 52B12
+  - 92D15
+  - 62R01
 related_formalizations: []
 status:
-  scope: >-
-    Proof sources cover every numbered result, including the full positive-law
-    obstruction through arbitrary-n Walsh orthogonality, actual normalization,
-    all Fourier moments, literal finite probability marginals, and full endpoint-star
-    membership. InStar takes the published endpoint Fourier model as its definition.
-    The unrestricted full H-description remains open. Lean and NanoDa accepted
-    all 16 Comparator targets.
+  scope: Full halfspace description for every leaf count, from the uniform root and the binary branch law with
+    fidelities in the closed unit interval. Facets are maximal proper endpoint equality sets. The size results
+    concern direct affine inequalities in the observed coordinates with unit mass given. The positive-input
+    minima distinguish whether sign symmetry is given.
   sorry_count: 0
   sorry_in_definitions: 0
-  axioms: ["propext", "Quot.sound", "Classical.choice"]
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+  question_status: Claimed
+  result_status: Claimed
+  compiled: true
 automation:
   methods:
-    - method: agent
-      models: ["GPT-6 Astra Pro"]
-      framework: "OpenAI Codex"
-      tool_setup: "Parallel research, mathematical review, exact rational Python checks, Lean build and audit, and Comparator replay with Lean and NanoDa."
-      cost:
-        wall_time: "not tracked"
-        spend_usd: "not tracked"
-        hardware: "shared execution environment"
-      prompting_notes: "Develop identifiability results with matching Lean formalization, paper and Palomar package."
-  spend_usd: "not tracked"
-  notes: "AI-assisted formalization with agent mathematical review."
+  - method: agent
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lean and Mathlib, declaration audit, Comparator, integer and rational cross-checks.
+    prompting_notes: Check the endpoint reduction, elimination, facet supports, probability tests, odd shifts,
+      layer assignments, graph witnesses and marginals against the actual branch model.
+  notes: Challenge imports the shared definitions. Solution imports the proof library.
 fidelity:
-  divergences: >-
-    The formal model is the closed endpoint Fourier polytope of the original paper;
-    continuous-time Markov process construction is background. Normalized four/five
-    tests are projection statements. Exchangeable interpretation and the reference
-    program's O(n) arithmetic-operation loop count are explained in prose, without
-    claiming a separate permutation-averaging library or RAM-cost formalization.
+  divergences: The parity rule is uniform in the leaf count. The output can be large. The bounds do not apply
+    to extended formulations, or to the cost of testing one input. The quintet orbit enumeration, reference
+    programs and their costs are separate from the formal proofs.
 review:
-  status: "agent-reviewed and kernel-verified"
-  reviewers: ["AI source review only"]
-  notes: "Mathematical and source review completed. Axiom audit covered 229 project declarations. Lean and NanoDa accepted all 16 Comparator targets."
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: Checked normalization, both directions of elimination, facet maximality, positive separating laws,
+    odd perturbations, midpoint closure, forced deletions, formal series, subset averages, assignment growth
+    and proper marginal quantifiers. Cross-checked with exact enumeration.
 alignment:
-  namespace: "StarMomentsChallenge"
+  namespace: StarMomentsChallenge
   statements:
-    - source: "Theorem 1: uniform H-description"
-      lean: "StarMomentsChallenge.projection_iff_halfspaces"
-      module: "StarMoments.Solution"
-      status: proved
-      note: "Accepted by Lean and NanoDa."
-    - source: "Theorem 1: explicit at-most-three-cardinality reconstruction"
-      lean: "StarMomentsChallenge.halfspaces_certificate"
-      module: "StarMoments.Solution"
-      status: proved
-      note: "Accepted by Lean and NanoDa."
-    - source: "Four-taxon exact projected test"
-      lean: "StarMomentsChallenge.normalized_four"
-      module: "StarMoments.Solution"
-      status: proved
-      note: "Accepted by Lean and NanoDa."
-    - source: "Five-taxon exact projected test"
-      lean: "StarMomentsChallenge.normalized_five"
-      module: "StarMoments.Solution"
-      status: proved
-      note: "Accepted by Lean and NanoDa."
-    - source: "Theorem 2: full-star flat-profile threshold"
-      lean: "StarMomentsChallenge.full_flat_iff"
-      module: "StarMoments.Solution"
-      status: proved
-      note: "Accepted by Lean and NanoDa."
-    - source: "Theorem 2: actual full-star construction"
-      lean: "StarMomentsChallenge.flat_star_of_threshold"
-      module: "StarMoments.Solution"
-      status: proved
-      note: "Accepted by Lean and NanoDa."
-    - source: "Walsh identity in Section 4"
-      lean: "StarMomentsChallenge.character_orthogonal"
-      module: "StarMoments.Solution"
-      status: proved
-      note: "Accepted by Lean and NanoDa."
-    - source: "All Fourier moments of the actual density"
-      lean: "StarMomentsChallenge.degree_two_fourier"
-      module: "StarMoments.Solution"
-      status: proved
-      note: "Accepted by Lean and NanoDa."
-    - source: "Compatibility with ordinary finite probability marginals"
-      lean: "StarMomentsChallenge.fourier_marginal"
-      module: "StarMoments.Solution"
-      status: proved
-      note: "Accepted by Lean and NanoDa."
-    - source: "Theorem 3: full positive probability-law obstruction"
-      lean: "StarMomentsChallenge.every_proper_marginal_obstruction"
-      module: "StarMoments.Solution"
-      status: proved
-      note: "Accepted by Lean and NanoDa."
-    - source: "Proposition 4: raw five-taxon probability law"
-      lean: "StarMomentsChallenge.five_mass_probability"
-      module: "StarMoments.Solution"
-      status: proved
-      note: "Accepted by Lean and NanoDa."
-    - source: "Proposition 4: raw five-taxon Fourier verification"
-      lean: "StarMomentsChallenge.five_moments_exact"
-      module: "StarMoments.Solution"
-      status: proved
-      note: "Accepted by Lean and NanoDa."
-    - source: "Proposition 4: quartet full-star membership"
-      lean: "StarMomentsChallenge.quintet_four_marginal_star"
-      module: "StarMoments.Solution"
-      status: proved
-      note: "Accepted by Lean and NanoDa."
-    - source: "Proposition 4: full quintet nonmembership"
-      lean: "StarMomentsChallenge.quintet_full_not_star"
-      module: "StarMoments.Solution"
-      status: proved
-      note: "Accepted by Lean and NanoDa."
-    - source: "Proposition 5: deterministic perturbation certificate"
-      lean: "StarMomentsChallenge.robust_nonmembership"
-      module: "StarMoments.Solution"
-      status: proved
-      note: "Accepted by Lean and NanoDa."
-
-    - source: "Theorem 1: exact projection of the full endpoint-star model"
-      lean: "StarMomentsChallenge.full_projection_iff_halfspaces"
-      module: "StarMoments.Solution"
-      status: proved
-      note: "Lean and NanoDa accepted both directions of the cardinality/full-star bridge."
-
-acknowledgements: "Lean 4, Mathlib, and the endpoint representation of Matsen–Mossel–Steel (2008)."
+  - source: lem:walsh
+    lean: StarMomentsChallenge.character_orthogonal
+    module: StarMoments.Solution
+    status: formalized
+  - source: lem:walsh
+    lean: StarMomentsChallenge.reconstruct
+    module: StarMoments.Solution
+    status: formalized
+  - source: lem:walsh
+    lean: StarMomentsChallenge.fourier_marginal
+    module: StarMoments.Solution
+    status: formalized
+  - source: prop:model
+    lean: StarMomentsChallenge.site_transform
+    module: StarMoments.Solution
+    status: formalized
+  - source: prop:model
+    lean: StarMomentsChallenge.bernoulli_table
+    module: StarMoments.Solution
+    status: formalized
+  - source: prop:model
+    lean: StarMomentsChallenge.closed_law
+    module: StarMoments.Solution
+    status: formalized
+  - source: prop:model
+    lean: StarMomentsChallenge.closed_iff_star
+    module: StarMoments.Solution
+    status: formalized
+  - source: lem:inversion
+    lean: StarMomentsChallenge.inverse_upper
+    module: StarMoments.Solution
+    status: formalized
+  - source: lem:inversion
+    lean: StarMomentsChallenge.upper_inverse
+    module: StarMoments.Solution
+    status: formalized
+  - source: lem:inversion
+    lean: StarMomentsChallenge.star_completion
+    module: StarMoments.Solution
+    status: formalized
+  - source: lem:join
+    lean: StarMomentsChallenge.feasible_shift
+    module: StarMoments.Solution
+    status: formalized
+  - source: lem:join
+    lean: StarMomentsChallenge.rows_spec
+    module: StarMoments.Solution
+    status: formalized
+  - source: lem:adjacent
+    lean: StarMomentsChallenge.surviving_pair
+    module: StarMoments.Solution
+    status: formalized
+  - source: lem:adjacent
+    lean: StarMomentsChallenge.next_rows
+    module: StarMoments.Solution
+    status: formalized
+  - source: thm:full
+    lean: StarMomentsChallenge.balanced_odd
+    module: StarMoments.Solution
+    status: formalized
+  - source: thm:full
+    lean: StarMomentsChallenge.full_rows_iff
+    module: StarMoments.Solution
+    status: formalized
+  - source: thm:full
+    lean: StarMomentsChallenge.full_iff_halfspaces
+    module: StarMoments.Solution
+    status: formalized
+  - source: thm:full
+    lean: StarMomentsChallenge.score_endpoints
+    module: StarMoments.Solution
+    status: formalized
+  - source: thm:full
+    lean: StarMomentsChallenge.closed_iff_halfspaces
+    module: StarMoments.Solution
+    status: formalized
+  - source: thm:facet
+    lean: StarMomentsChallenge.facet_iff
+    module: StarMoments.Solution
+    status: formalized
+  - source: thm:facet
+    lean: StarMomentsChallenge.normal_facet
+    module: StarMoments.Solution
+    status: formalized
+  - source: thm:facet
+    lean: StarMomentsChallenge.facet_form
+    module: StarMoments.Solution
+    status: formalized
+  - source: lem:packing
+    lean: StarMomentsChallenge.outside_normalized
+    module: StarMoments.Solution
+    status: formalized
+  - source: lem:packing
+    lean: StarMomentsChallenge.outside_not_star
+    module: StarMoments.Solution
+    status: formalized
+  - source: lem:packing
+    lean: StarMomentsChallenge.average_star
+    module: StarMoments.Solution
+    status: formalized
+  - source: thm:size
+    lean: StarMomentsChallenge.rejection_count
+    module: StarMoments.Solution
+    status: formalized
+  - source: thm:size
+    lean: StarMomentsChallenge.halfspace_count
+    module: StarMoments.Solution
+    status: formalized
+  - source: thm:size
+    lean: StarMomentsChallenge.rows_lower_bound
+    module: StarMoments.Solution
+    status: formalized
+  - source: thm:size
+    lean: StarMomentsChallenge.rows_upper_bound
+    module: StarMoments.Solution
+    status: formalized
+  - source: thm:essential
+    lean: StarMomentsChallenge.irredundant
+    module: StarMoments.Solution
+    status: formalized
+  - source: thm:positive
+    lean: StarMomentsChallenge.bad_pattern
+    module: StarMoments.Solution
+    status: formalized
+  - source: thm:positive
+    lean: StarMomentsChallenge.positive_count
+    module: StarMoments.Solution
+    status: formalized
+  - source: cor:optimal
+    lean: StarMomentsChallenge.packing_exponent_le
+    module: StarMoments.Solution
+    status: formalized
+  - source: cor:optimal
+    lean: StarMomentsChallenge.packing_exponent
+    module: StarMoments.Solution
+    status: formalized
+  - source: cor:optimal
+    lean: StarMomentsChallenge.rejection_floor
+    module: StarMoments.Solution
+    status: formalized
+  - source: cor:optimal
+    lean: StarMomentsChallenge.halfspace_floor
+    module: StarMoments.Solution
+    status: formalized
+  - source: cor:optimal
+    lean: StarMomentsChallenge.rows_floor
+    module: StarMoments.Solution
+    status: formalized
+  - source: cor:optimal
+    lean: StarMomentsChallenge.positive_floor
+    module: StarMoments.Solution
+    status: formalized
+  - source: lem:monochrome
+    lean: StarMomentsChallenge.monochromatic_weight
+    module: StarMoments.Solution
+    status: formalized
+  - source: lem:monochrome
+    lean: StarMomentsChallenge.site_support
+    module: StarMoments.Solution
+    status: formalized
+  - source: thm:auto
+    lean: StarMomentsChallenge.site_row_unique
+    module: StarMoments.Solution
+    status: formalized
+  - source: thm:auto
+    lean: StarMomentsChallenge.site_row_mem
+    module: StarMoments.Solution
+    status: formalized
+  - source: thm:auto
+    lean: StarMomentsChallenge.automatic_rows_iff
+    module: StarMoments.Solution
+    status: formalized
+  - source: thm:auto
+    lean: StarMomentsChallenge.automatic_site_score
+    module: StarMoments.Solution
+    status: formalized
+  - source: thm:auto
+    lean: StarMomentsChallenge.automatic_rows_card
+    module: StarMoments.Solution
+    status: formalized
+  - source: thm:auto
+    lean: StarMomentsChallenge.positive_rows_card
+    module: StarMoments.Solution
+    status: formalized
+  - source: lem:expose
+    lean: StarMomentsChallenge.positive_site_count
+    module: StarMoments.Solution
+    status: formalized
+  - source: lem:expose
+    lean: StarMomentsChallenge.full_profile_count
+    module: StarMoments.Solution
+    status: formalized
+  - source: lem:expose
+    lean: StarMomentsChallenge.through_origin_count
+    module: StarMoments.Solution
+    status: formalized
+  - source: lem:expose
+    lean: StarMomentsChallenge.through_profile_count
+    module: StarMoments.Solution
+    status: formalized
+  - source: thm:symmetric
+    lean: StarMomentsChallenge.positive_site_iff
+    module: StarMoments.Solution
+    status: formalized
+  - source: thm:symmetric
+    lean: StarMomentsChallenge.normalized_site_minimum
+    module: StarMoments.Solution
+    status: formalized
+  - source: thm:allsite
+    lean: StarMomentsChallenge.tight_count
+    module: StarMoments.Solution
+    status: formalized
+  - source: thm:allsite
+    lean: StarMomentsChallenge.all_site_count
+    module: StarMoments.Solution
+    status: formalized
+  - source: thm:allsite
+    lean: StarMomentsChallenge.all_site_minimum
+    module: StarMoments.Solution
+    status: formalized
+  - source: thm:midpoint
+    lean: StarMomentsChallenge.common_profiles
+    module: StarMoments.Solution
+    status: formalized
+  - source: thm:midpoint
+    lean: StarMomentsChallenge.midpoint_profiles
+    module: StarMoments.Solution
+    status: formalized
+  - source: thm:midpoint
+    lean: StarMomentsChallenge.midpoint_positive
+    module: StarMoments.Solution
+    status: formalized
+  - source: lem:jump
+    lean: StarMomentsChallenge.force_step
+    module: StarMoments.Solution
+    status: formalized
+  - source: lem:layers
+    lean: StarMomentsChallenge.terminal_layer
+    module: StarMoments.Solution
+    status: formalized
+  - source: lem:layers
+    lean: StarMomentsChallenge.attach_layer
+    module: StarMoments.Solution
+    status: formalized
+  - source: lem:propagate
+    lean: StarMomentsChallenge.lift_layer
+    module: StarMoments.Solution
+    status: formalized
+  - source: lem:propagate
+    lean: StarMomentsChallenge.descend_support
+    module: StarMoments.Solution
+    status: formalized
+  - source: lem:distinguish
+    lean: StarMomentsChallenge.row_family
+    module: StarMoments.Solution
+    status: formalized
+  - source: lem:extract
+    lean: StarMomentsChallenge.row_at
+    module: StarMoments.Solution
+    status: formalized
+  - source: thm:subsetcount
+    lean: StarMomentsChallenge.subset_row_count
+    module: StarMoments.Solution
+    status: formalized
+  - source: cor:growth
+    lean: StarMomentsChallenge.central_bound
+    module: StarMoments.Solution
+    status: formalized
+  - source: cor:growth
+    lean: StarMomentsChallenge.double_exponential_rows
+    module: StarMoments.Solution
+    status: formalized
+  - source: cor:growth
+    lean: StarMomentsChallenge.double_exponential_profile_count
+    module: StarMoments.Solution
+    status: formalized
+  - source: cor:growth
+    lean: StarMomentsChallenge.double_exponential_positive_count
+    module: StarMoments.Solution
+    status: formalized
+  - source: lem:scalar
+    lean: StarMomentsChallenge.oscillating_scalar
+    module: StarMoments.Solution
+    status: formalized
+  - source: lem:averages
+    lean: StarMomentsChallenge.radial_parity
+    module: StarMoments.Solution
+    status: formalized
+  - source: lem:averages
+    lean: StarMomentsChallenge.shell_balance_core
+    module: StarMoments.Solution
+    status: formalized
+  - source: lem:averages
+    lean: StarMomentsChallenge.forced_shells
+    module: StarMoments.Solution
+    status: formalized
+  - source: lem:mark
+    lean: StarMomentsChallenge.marked_layer
+    module: StarMoments.Solution
+    status: formalized
+  - source: lem:markedforce
+    lean: StarMomentsChallenge.marked_family
+    module: StarMoments.Solution
+    status: formalized
+  - source: thm:marked
+    lean: StarMomentsChallenge.marked_row_count
+    module: StarMoments.Solution
+    status: formalized
+  - source: cor:central
+    lean: StarMomentsChallenge.central_marked
+    module: StarMoments.Solution
+    status: formalized
+  - source: cor:central
+    lean: StarMomentsChallenge.central_marked_estimate
+    module: StarMoments.Solution
+    status: formalized
+  - source: cor:central
+    lean: StarMomentsChallenge.central_profile_count
+    module: StarMoments.Solution
+    status: formalized
+  - source: cor:central
+    lean: StarMomentsChallenge.central_symmetric_count
+    module: StarMoments.Solution
+    status: formalized
+  - source: thm:polygon
+    lean: StarMomentsChallenge.projection_iff_halfspaces
+    module: StarMoments.Solution
+    status: formalized
+  - source: thm:polygon
+    lean: StarMomentsChallenge.halfspaces_certificate
+    module: StarMoments.Solution
+    status: formalized
+  - source: thm:polygon
+    lean: StarMomentsChallenge.certificate_projection
+    module: StarMoments.Solution
+    status: formalized
+  - source: thm:polygon
+    lean: StarMomentsChallenge.full_projection_iff_halfspaces
+    module: StarMoments.Solution
+    status: formalized
+  - source: cor:small
+    lean: StarMomentsChallenge.normalized_four
+    module: StarMoments.Solution
+    status: formalized
+  - source: cor:small
+    lean: StarMomentsChallenge.normalized_five
+    module: StarMoments.Solution
+    status: formalized
+  - source: prop:robust
+    lean: StarMomentsChallenge.robust_nonmembership
+    module: StarMoments.Solution
+    status: formalized
+  - source: thm:flat
+    lean: StarMomentsChallenge.flat_star_of_threshold
+    module: StarMoments.Solution
+    status: formalized
+  - source: thm:flat
+    lean: StarMomentsChallenge.full_flat_iff
+    module: StarMoments.Solution
+    status: formalized
+  - source: lem:density
+    lean: StarMomentsChallenge.degree_two_fourier
+    module: StarMoments.Solution
+    status: formalized
+  - source: lem:density
+    lean: StarMomentsChallenge.degree_two_density_formula
+    module: StarMoments.Solution
+    status: formalized
+  - source: prop:five
+    lean: StarMomentsChallenge.five_mass_probability
+    module: StarMoments.Solution
+    status: formalized
+  - source: prop:five
+    lean: StarMomentsChallenge.five_moments_exact
+    module: StarMoments.Solution
+    status: formalized
+  - source: prop:five
+    lean: StarMomentsChallenge.quintet_mass
+    module: StarMoments.Solution
+    status: formalized
+  - source: prop:five
+    lean: StarMomentsChallenge.quintet_four_marginal_star
+    module: StarMoments.Solution
+    status: formalized
+  - source: prop:five
+    lean: StarMomentsChallenge.quintet_full_not_star
+    module: StarMoments.Solution
+    status: formalized
+  - source: thm:hidden
+    lean: StarMomentsChallenge.every_proper_marginal_obstruction
+    module: StarMoments.Solution
+    status: formalized
+  - source: thm:hidden
+    lean: StarMomentsChallenge.closed_obstruction
+    module: StarMoments.Solution
+    status: formalized
+acknowledgements: Lean 4 and Mathlib

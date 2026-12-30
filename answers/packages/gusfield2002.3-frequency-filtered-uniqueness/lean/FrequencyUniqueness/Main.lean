@@ -1,4 +1,9 @@
-import FrequencyUniqueness.Matching
+module
+
+public import FrequencyUniqueness.Matching
+
+@[expose] public section
+noncomputable section
 
 namespace FrequencyUniqueness
 
@@ -46,7 +51,7 @@ theorem filtered_uniqueness_exact_bound {n m : ℕ} (H : Matrix n m)
     have hnot : ¬∀ A ∈ W, Hit (moved A σ) := by
       intro hall
       exact hσ (hitting_moved_witnesses_unique H hH σ hall)
-    push_neg at hnot
+    push Not at hnot
     obtain ⟨A, hA, hmiss⟩ := hnot
     exact Finset.mem_biUnion.mpr ⟨A, hA, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hmiss⟩⟩
   calc

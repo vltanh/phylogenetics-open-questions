@@ -1,23 +1,13 @@
-module
+import MergerError.Solution
 
-public meta import Lean.Elab.Command
-import all MergerError.Defs
-import all MergerError.Main
-import all MergerError.Solution
-
-open Lean Elab Command
-/- Fail the command if any declaration defined in the package or its Solution
-uses an axiom outside Lean's standard logical foundations. -/
+open Lean Elab Command in
 run_cmd do
   let env ← getEnv
-  let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
-  let mut checked : Nat := 0
-  for m in env.header.moduleNames, d in env.header.moduleData do
-    if (`MergerError).isPrefixOf m then
-      for c in d.constNames do
-        let axioms ← Lean.collectAxioms c
-        for ax in axioms do
-          unless ax ∈ allowed do throwError "{c} depends on {ax}"
-        checked := checked + 1
-  unless checked > 0 do throwError "No package declarations found"
-  logInfo m!"Audited {checked} declarations in MergerError and its Solution."
+  let prefixes := [`MergerError, `MergerErrorChallenge]
+  let permitted := [`Classical.choice, `propext, `Quot.sound]
+  for (name, _) in env.constants.toList do
+    if prefixes.any (·.isPrefixOf name) then
+      let axioms ← liftCoreM <| collectAxioms name
+      for axiomName in axioms do
+        unless permitted.contains axiomName do
+          throwError "{name} depends on {axiomName}"

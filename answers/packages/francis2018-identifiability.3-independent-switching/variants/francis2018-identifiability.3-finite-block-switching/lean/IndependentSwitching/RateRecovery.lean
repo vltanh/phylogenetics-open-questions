@@ -1,11 +1,14 @@
-import IndependentSwitching.RateDefs
+module
 
-/-! Source-reviewed, uncompiled proof draft. The square matrix is derived from
-the actual product switching kernel. No HMM or graph-identifiability theorem is
-assumed in this matrix-level development. -/
+public import IndependentSwitching.Defs
+
+@[expose] public section
 
 open scoped BigOperators
 noncomputable section
+
+/- The finite-law interface fixes the same decision procedures throughout. -/
+set_option linter.unusedSectionVars false
 
 namespace IndependentSwitching
 
@@ -25,7 +28,7 @@ theorem bit_transition_positive (p : ℝ) (hp : 0 < p ∧ p < 1) (a b : Bool) :
 theorem bit_transition_square (p : ℝ) (a b : Bool) :
     (∑ z : Bool, bitTransition p a z * bitTransition p z b) =
       bitTransition (squaredRate p) a b := by
-  cases a <;> cases b <;> simp [Fintype.sum_bool, bitTransition, squaredRate] <;> ring
+  cases a <;> cases b <;> simp [bitTransition, squaredRate] <;> ring
 
 theorem squared_rate_range (p : ℝ) (hp : 0 < p ∧ p < 1) (hh : p ≠ 1 / 2) :
     0 < squaredRate p ∧ squaredRate p < 1 / 2 := by
@@ -98,7 +101,7 @@ theorem cube_interval_iff (p : I → ℝ) (hp : ∀ i, 0 < p i ∧ p i < 1 / 2)
   · intro he
     by_contra hn
     unfold cubeBetween at hn
-    push_neg at hn
+    push Not at hn
     obtain ⟨i, hxy, hz⟩ := hn
     have hneq : bitTransition (p i) (x i) (z i) * bitTransition (p i) (z i) (y i) ≠
         bitTransition (p i) (x i) (x i) * bitTransition (p i) (x i) (y i) := by
@@ -163,7 +166,7 @@ theorem cube_edge_iff (p : I → ℝ) (hp : ∀ i, 0 < p i ∧ p i < 1 / 2)
   · rintro ⟨hne, hedge⟩
     have hex : ∃ i, x i ≠ y i := by
       by_contra hn
-      push_neg at hn
+      push Not at hn
       exact hne (funext hn)
     obtain ⟨i, hi⟩ := hex
     have hb : cubeBetween x y (cubeFlip x i) := (flip_between_iff x y i).mpr hi
@@ -203,7 +206,7 @@ theorem edge_rate_recovers (p : I → ℝ) (hp : ∀ i, 0 < p i ∧ p i < 1)
   let c : ℝ := ∏ j ∈ Finset.univ.erase i, (1 - p j)
   have hc : 0 < c := Finset.prod_pos fun j _ => by linarith [(hp j).2]
   have hdiag : cubeTransition p x x = (1 - p i) * c := by
-    simp only [cubeTransition, bitTransition, if_true]
+    simp only [cubeTransition, bitTransition, ite_true]
     exact (Finset.mul_prod_erase Finset.univ (fun j => 1 - p j) (Finset.mem_univ i)).symm
   have hedge : cubeTransition p x (cubeFlip x i) = p i * c := by
     unfold cubeTransition

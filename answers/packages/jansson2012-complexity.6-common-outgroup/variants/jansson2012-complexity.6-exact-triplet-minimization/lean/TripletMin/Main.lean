@@ -1,10 +1,9 @@
-import TripletMin.Defs
-import PartitionIE.Core
+module
 
-/-! New finite claims for the minimum-induced-triplet application.
-The standard Aho-component recurrence is cited mathematical background.
-This source-reviewed draft has not been compiled or kernel checked.
--/
+public import TripletMin.Defs
+public import PartitionIE.Core
+
+@[expose] public section
 
 open scoped BigOperators
 
@@ -154,8 +153,7 @@ theorem planBlocks_partition {c r : ℕ} (p : PartitionIE.Plan c r)
     exact Finset.mem_biUnion.mpr
       ⟨p i, (mem_planBlocks p (p i)).mpr ⟨i, ⟨x, hi⟩, rfl⟩, hi⟩
 
-/-- Choose a representative component from each block as its slot; all other
-slots are empty. Disjointness makes these representatives injective. -/
+/-- Choose a representative component from each block as its slot. Unused slots are empty. Disjointness makes these representatives injective. -/
 theorem unordered_partition_padding {c : ℕ} (Q : Finset (Finset (Fin c)))
     (hQ : UnorderedPartition Q) :
     ∃ p : PartitionIE.Plan c c,
@@ -175,7 +173,7 @@ theorem unordered_partition_padding {c : ℕ} (Q : Finset (Finset (Fin c)))
   have hplaced (B : Q) : p (rep B) = B.1 := by
     have hex : ∃ C : Q, rep C = rep B := ⟨B, rfl⟩
     dsimp only [p]
-    rw [dif_pos hex]
+    rw [dite_eq_left hex]
     exact congrArg Subtype.val (hinj (Classical.choose_spec hex))
   have hcases (i : Fin c) :
       p i = ∅ ∨ ∃ B : Q, p i = B.1 ∧ rep B = i := by
@@ -183,10 +181,10 @@ theorem unordered_partition_padding {c : ℕ} (Q : Finset (Finset (Fin c)))
     · right
       refine ⟨Classical.choose hex, ?_, Classical.choose_spec hex⟩
       dsimp only [p]
-      rw [dif_pos hex]
+      rw [dite_eq_left hex]
     · left
       dsimp only [p]
-      exact dif_neg hex
+      exact dite_eq_right hex
   have hmembership (i x : Fin c) (hx : x ∈ p i) :
       ∃ B : Q, x ∈ B.1 ∧ rep B = i := by
     rcases hcases i with hempty | ⟨B, hB, hr⟩
@@ -308,7 +306,7 @@ theorem allowed_local_iff_blocks_proper {α : Type*} [DecidableEq α] {c r : ℕ
     by_cases hempty : p i = ∅
     · exact Or.inl hempty
     · exact Or.inr (h (p i) ((mem_planBlocks p (p i)).mpr
-        ⟨i, Finset.nonempty_iff_ne_empty.mpr hempty, rfl⟩))
+        ⟨i, Finset.ne_empty_iff_nonempty.mp hempty, rfl⟩))
 
 /-- Zero-cost empty padding and uniqueness of nonempty slots preserve the sum. -/
 theorem joinScore_eq_sum_planBlocks {α : Type*} [DecidableEq α] {c r : ℕ}
@@ -339,7 +337,7 @@ theorem joinScore_eq_sum_planBlocks {α : Type*} [DecidableEq α] {c r : ℕ}
   rw [Finset.sum_image hinj]
   exact hsum
 
-/-- The full finite bridge used in the MinIS specialization: padding and
+/-- The full finite bridge used in the MinIS specialization. Padding and
 unpadding preserve exactly the recurrence's unordered root partitions and cost. -/
 theorem local_plan_iff_unordered_partition {α : Type*} [DecidableEq α] {c : ℕ}
     (S : Finset α) (blocks : Fin c → Finset α) (opt : Finset α → ℕ)

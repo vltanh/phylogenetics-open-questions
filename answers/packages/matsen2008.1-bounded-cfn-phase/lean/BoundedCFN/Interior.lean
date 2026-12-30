@@ -35,7 +35,7 @@ theorem bump_absolute (d e c : ℝ) (h : Moments) (i : Fin 16) :
       ring
     _ ≤ |∑ j, alpha e c h j*pairs i j| + |beta d e c h*fourSign i| := abs_add_le _ _
     _ ≤ (∑ j, |alpha e c h j*pairs i j|) + |beta d e c h*fourSign i| :=
-      add_le_add_right (Finset.abs_sum_le_sum_abs _ _) _
+      add_le_add_left (Finset.abs_sum_le_sum_abs _ _) _
     _ = budget d e c h := by simp [budget,abs_mul,pair_sign_abs,four_sign_abs]
 
 theorem raw_bump_moments (a b c : ℝ) (u : Fin 6 → ℝ) (v : ℝ) (j : Fin 8) :
@@ -64,12 +64,12 @@ theorem bump_moments {a b c : ℝ} (hab : a < b) (hc : c ≠ 0)
       fourier T (endpoint a b c i) j) = h j := by
   have he : halfwidth a b ≠ 0 := by dsimp [halfwidth]; linarith [hab]
   have hh0 : relabel T h 0 = 0 := by rw [relabel_zero,h0]
-  have hrec := lifted_recovery he hc (relabel T h) hh0
+  have hrec := lifted_recovery (d := midpoint a b) he hc (relabel T h) hh0
   have hlocal : (fun k => ∑ i : Fin 16,
       bump (midpoint a b) (halfwidth a b) c (relabel T h) i *
         base (endpoint a b c i) k) = relabel T h := by
     funext k
-    rw [bump,raw_bump_moments]
+    simp only [bump, raw_bump_moments]
     exact congrFun hrec k
   change (∑ i : Fin 16, bump (midpoint a b) (halfwidth a b) c (relabel T h) i *
     relabel T (base (endpoint a b c i)) j) = h j
@@ -122,8 +122,7 @@ theorem alpha_bound {e c eps : ℝ} (he : 0 < e) (hc : 0 < c)
   have h5 := div_le_div_of_nonneg_right (hh 5 (by decide)) hce2.le
   have h6 := div_le_div_of_nonneg_right (hh 6 (by decide)) he2.le
   have heq : 2*(eps/e^2)+4*(eps/(c*e^2)) = eps*(2+4/c)/e^2 := by
-    field_simp [ne_of_gt he,ne_of_gt hc]
-    ring
+    field_simp [ne_of_gt he,ne_of_gt hc] <;> ring
   rw [← heq]
   norm_num [alpha,Fin.sum_univ_succ,abs_div,abs_of_pos he2,abs_of_pos hce2]
   linarith
@@ -150,10 +149,10 @@ theorem budget_bound {d e c eps : ℝ} (he : 0 < e) (hc : 0 < c)
       _ ≤ eps+d^2*e^2*A := add_le_add (hh 7 (by decide))
         (mul_le_mul_of_nonneg_left hsum hds)
   calc
-    budget d e c h ≤ A+(eps+d^2*e^2*A)/e^4 := add_le_add_left hbeta A
+    budget d e c h ≤ A+(eps+d^2*e^2*A)/e^4 := add_le_add_right hbeta A
     _ ≤ eps*(2+4/c)/e^2+(eps+d^2*e^2*(eps*(2+4/c)/e^2))/e^4 := by
       exact add_le_add hA (div_le_div_of_nonneg_right
-        (add_le_add_left (mul_le_mul_of_nonneg_left hA hds) eps) he4.le)
+        (add_le_add_right (mul_le_mul_of_nonneg_left hA hds) eps) he4.le)
     _ = eps*(1+(d^2+e^2)*(2+4/c))/e^4 := by
       field_simp [ne_of_gt he,ne_of_gt hc]
       ring
@@ -198,7 +197,7 @@ theorem explicit_common_cube {a b lo c : ℝ} (hband : Band a b lo c)
   intro h h0 hh
   apply common_cube hband hth heps.le _ h h0 hh
   have heq : uniformShare a b c/(2*cubeConstant a b c)*cubeConstant a b c =
-      uniformShare a b c/2 := by field_simp [ne_of_gt hK]; ring
+      uniformShare a b c/2 := by field_simp [ne_of_gt hK] <;> ring
   rw [heq]
   linarith
 

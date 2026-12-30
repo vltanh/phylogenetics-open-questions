@@ -1,12 +1,14 @@
-import Mathlib
+module
 
-/-! Definitions only. A quartet is represented by two walks in complementary
-vertex sets; deleting loops from each walk gives the usual two disjoint paths.
-The graph operations below are literal adjacency relations, not oracle axioms. -/
+public import Mathlib
+
+@[expose] public section
 
 namespace QuartetOracle
 
 abbrev Graph (V : Type) := V → V → Prop
+
+abbrev Symmetry {V : Type} (E : Graph V) := ∀ ⦃x y : V⦄, E x y → E y x
 
 inductive Reach {V : Type} (E : Graph V) (P : V → Prop) : V → V → Prop
   | refl {x : V} : P x → Reach E P x x
@@ -42,7 +44,7 @@ def StarFour {V A B C D : Type} (E : Graph V) (FA : Graph A) (FB : Graph B)
   Glue (Glue (Glue (Glue E FA pa qa) FB (.inl pb) qb)
     FC (.inl (.inl pc)) qc) FD (.inl (.inl (.inl pd))) qd
 
-/-- The old vertices have adjacency `E`; `none` is the one new vertex. -/
+/-- The vertices in the image of `some` have adjacency `E`. The subdivision vertex is `none`. -/
 def Subdivided {V : Type} (E : Graph V) (p q : V) : Graph (Option V)
   | some x, some y => E x y
   | some x, none => x = p ∨ x = q
@@ -71,8 +73,7 @@ def Query.valid (Q : Query) : Prop := Quartet Q.E Q.a Q.b Q.c Q.d
 
 def query {V : Type} (E : Graph V) (a b c d : V) : Query := ⟨V, E, a, b, c, d⟩
 
-/-- Each constructor is a checkable adjacency-level rewrite.  In particular,
-`rename` requires an actual bijection, not a promise that answers coincide. -/
+/-- The rewrite `rename` requires an adjacency-preserving bijection. -/
 inductive Reduction : Query → Query → Prop
   | suppress {V : Type} (E : Graph V) (p q a b c d : V) :
       Reduction (query (Subdivided E p q) (some a) (some b) (some c) (some d))
@@ -89,9 +90,9 @@ inductive Reduction : Query → Query → Prop
       (hE : ∀ x y, Q.E x y ↔ R.E (e x) (e y))
       (ha : e Q.a = R.a) (hb : e Q.b = R.b)
       (hc : e Q.c = R.c) (hd : e Q.d = R.d) : Reduction Q R
-  | flipFirst (Q : Query) (hE : Symmetric Q.E) :
+  | flipFirst (Q : Query) (hE : Symmetry Q.E) :
       Reduction Q (query Q.E Q.b Q.a Q.c Q.d)
-  | flipSecond (Q : Query) (hE : Symmetric Q.E) :
+  | flipSecond (Q : Query) (hE : Symmetry Q.E) :
       Reduction Q (query Q.E Q.a Q.b Q.d Q.c)
   | swapPairs (Q : Query) : Reduction Q (query Q.E Q.c Q.d Q.a Q.b)
 
@@ -108,7 +109,7 @@ def Exhaustive {V : Type} [Fintype V] [DecidableEq V]
     (E : Graph V) (a b c d : V) : Prop :=
   ∃ S ∈ (Finset.univ : Finset V).powerset, SubsetCertificate E a b c d S
 
-/-- These are checked integer counts, not a definition of a network. -/
+/-- Degree and rank data of a blob. -/
 structure BlobCounts where
   degreeTwo : ℕ
   degreeThree : ℕ

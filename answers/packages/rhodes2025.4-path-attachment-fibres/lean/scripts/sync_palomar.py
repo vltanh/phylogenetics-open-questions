@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate independent Challenge definitions and exact theorem interfaces.
 
-The Challenge imports Mathlib only. Its model declarations retain the library's
+The Challenge uses independent definition modules rooted in Mathlib. Its model declarations retain the library's
 fully qualified names, so Comparator can compare two independently loaded
 environments. Solution imports the proof library and proves the same targets.
 """
@@ -12,7 +12,7 @@ import re
 
 ROOT=Path(__file__).resolve().parents[1]
 MODULES=['Defs','Fibres','Covers','Runs','Decoder','Feasibility','Splitting','Dense',
-         'NetworkCount','Physical','Routing','LadderRouting','AtomLadder','NetworkLink','Spectrum','Main']
+         'NetworkCount','Physical','Routing','LadderRouting','AtomLadder','NetworkLink','Spectrum','Joint','Main']
 TARGETS=[
  'atom_physical_distance','physicalAtom_spec','same_profile_iff','recover_decode',
  'reconstruct_profile','raw_profile_realization','raw_profile_necessity',
@@ -34,8 +34,7 @@ def declarations(text):
     for k,m in enumerate(matches):
         block=text[m.start():matches[k+1].start() if k+1<len(matches) else len(text)]
         block=re.sub(r'^end(?: PathAttachment)?\s*$','',block,flags=re.M).strip()
-        # Remove trailing comments describing the next declaration; comments
-        # inside the declaration are retained without affecting its interface.
+        block=block.split('/--',1)[0].rstrip()
         yield m.group(1),m.group(2),block
 
 
@@ -63,22 +62,32 @@ def arguments(header):
 
 
 def products():
-    definitions=[];theorems={};locations={}
+    definitions={};theorems={};locations={}
     for module in MODULES:
         path=ROOT/'PathAttachment'/f'{module}.lean'
         if not path.exists():continue
         for kind,name,block in declarations(path.read_text()):
             if kind in {'theorem','lemma'}:
-                header=block.split(':= by',1)[0].rstrip()
+                header=block.split(':= by',1)[0].rstrip().replace('(_hn :', '(hn :')
                 if kind=='lemma':header='theorem'+header[len('lemma'):]
                 theorems[name]=header;locations[name]=module
-            else:definitions.append(block)
-    extra_path=ROOT/'scripts'/'additional_targets.json'
-    targets=TARGETS+(json.loads(extra_path.read_text()) if extra_path.exists() else [])
+            else:definitions.setdefault(module, []).append(block)
+    targets=TARGETS+["joint_ladder_realizes","gap_inverse","joint_fibre","joint_necessary","gap_reconstruct","refined_quartet","joint_spectrum","gap_stability","gap_selection"]
     missing=[x for x in targets if x not in theorems]
     if missing:raise ValueError(('missing targets',missing))
-    intro='module\n\npublic import Mathlib\n\n@[expose] public section\n\nnoncomputable section\n\n'
-    challenge=intro+'namespace PathAttachment\n\n'+'\n\n'.join(definitions)+'\n\nend PathAttachment\n\n'
+    copies = {}
+    previous = ''
+    for module, blocks in definitions.items():
+        if not previous:
+            intro = (ROOT / 'PathAttachment/Defs.lean').read_text().split('/-!')[0]
+        else:
+            intro = ('module\n\npublic import ' + previous +
+                     '\n\n@[expose] public section\n\n')
+        intro += 'noncomputable section\n\nnamespace PathAttachment\n\n'
+        key = 'palomar/PathAttachment/Statement' + module + '.lean'
+        copies[key] = intro + '\n\n'.join(blocks) + '\n\nend PathAttachment\n'
+        previous = 'PathAttachment.Statement' + module
+    challenge = 'module\n\npublic import ' + previous + '\n\n@[expose] public section\n\nnoncomputable section\n\n'
     challenge+='namespace PathAttachmentChallenge\n\nopen PathAttachment\n\n'
     solution='module\n\npublic import PathAttachment.Main\n\n@[expose] public section\n\nnoncomputable section\n\nnamespace PathAttachmentChallenge\n\nopen PathAttachment\n\n'
     for name in targets:
@@ -91,11 +100,9 @@ def products():
        'theorem_names':['PathAttachmentChallenge.'+x for x in targets],
        'definition_names':[], 'permitted_axioms':['propext','Quot.sound','Classical.choice'],
        'enable_nanoda':True}
-    audit='import PathAttachment.Main\n\n'+'\n'.join('#print axioms PathAttachment.'+x for x in targets)+'\n'
-    return {'palomar/PathAttachment/Challenge.lean':challenge,
+    return {**copies, 'palomar/PathAttachment/Challenge.lean':challenge,
             'palomar/PathAttachment/Solution.lean':solution,
             'palomar/PathAttachment/comparator.json':json.dumps(config,indent=2)+'\n',
-            'scripts/Audit.lean':audit,
             'scripts/targets.json':json.dumps([{'name':x,'module':locations[x]} for x in targets],indent=2)+'\n'}
 
 

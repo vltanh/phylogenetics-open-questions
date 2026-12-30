@@ -1,6 +1,8 @@
-import ExpectedSubtrees.Promises
+module
 
-set_option linter.unusedSectionVars false
+public import ExpectedSubtrees.Promises
+
+@[expose] public section
 
 namespace ExpectedSubtrees
 variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
@@ -22,6 +24,7 @@ private theorem flatMap_bound' {α β : Type} (l : List α) (f : α → List β)
     (l.flatMap f).length ≤ m*k :=
   (flatMap_bound l f k h).trans (Nat.mul_le_mul_right k hl)
 
+omit [LinearOrder K] [IsStrictOrderedRing K] in
 theorem sepRecords_size (n : Nat) :
     (sepRecords n : List (Record n K)).length ≤ 27*(3*n+1)*(3*n+1) := by
   unfold sepRecords
@@ -46,6 +49,7 @@ theorem sepRecords_size (n : Nat) :
     _ ≤ (3*n+1)*((3*n+1)*27) := h
     _ = _ := by ring1
 
+omit [LinearOrder K] [IsStrictOrderedRing K] in
 theorem singleRecords_size (n : Nat) (a : K) : (singleRecords n a).length ≤ 3*n := by
   unfold singleRecords
   have h := flatMap_bound' (List.finRange n)
@@ -53,6 +57,7 @@ theorem singleRecords_size (n : Nat) (a : K) : (singleRecords n a).length ≤ 3*
     n 3 (by simp) (by intro v hv; simp)
   simpa [Nat.mul_comm] using h
 
+omit [Field K] [LinearOrder K] [IsStrictOrderedRing K] in
 theorem gateRecords_size (n : Nat) (a : K) : (gateRecords n a).length ≤ 3*n := by
   unfold gateRecords
   have h := flatMap_bound' (List.finRange n)
@@ -60,6 +65,7 @@ theorem gateRecords_size (n : Nat) (a : K) : (gateRecords n a).length ≤ 3*n :=
     n 3 (by simp) (by intro v hv; simp)
   simpa [Nat.mul_comm] using h
 
+omit [Field K] [LinearOrder K] [IsStrictOrderedRing K] in
 theorem vertexRecords_size (n : Nat) (a : K) : (vertexRecords n a).length ≤ 9*n := by
   unfold vertexRecords
   have h : ((List.finRange n).flatMap fun v =>
@@ -74,6 +80,7 @@ theorem vertexRecords_size (n : Nat) (a : K) : (vertexRecords n a).length ≤ 9*
     exact (List.length_filter_le _ _).trans (by simp)
   simpa [Nat.mul_comm] using h
 
+omit [Field K] [LinearOrder K] [IsStrictOrderedRing K] in
 theorem edgeRecords_size {n : Nat} (E : Fin n → Fin n → Prop) (a : K) :
     (edgeRecords E a).length ≤ 3*n*n := by
   unfold edgeRecords
@@ -91,6 +98,7 @@ theorem edgeRecords_size {n : Nat} (E : Fin n → Fin n → Prop) (a : K) :
     _ ≤ n*(n*3) := h
     _ = _ := by ring1
 
+omit [LinearOrder K] [IsStrictOrderedRing K] in
 /-- A verified quadratic upper bound for the concrete record list. -/
 theorem input_size_bound {n : Nat} (E : Fin n → Fin n → Prop) (a : K) :
     (inputList E a).length ≤ 27*(3*n+1)*(3*n+1) + 15*n + 3*n*n + 2 := by

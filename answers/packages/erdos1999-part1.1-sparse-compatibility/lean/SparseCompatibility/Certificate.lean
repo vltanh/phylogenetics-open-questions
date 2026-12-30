@@ -8,7 +8,7 @@ variable {A : Type*} [DecidableEq A]
 
 private theorem partition_sum (S R : Finset A) (c : A → ℕ) :
     (∑ a ∈ S, c a) = (∑ a ∈ S \ R, c a) + ∑ a ∈ S ∩ R, c a := by
-  have heq : S = (S \ R) ∪ (S ∩ R) := by ext a; simp; tauto
+  have heq : S = (S \ R) ∪ (S ∩ R) := by ext a; simp
   have hd : Disjoint (S \ R) (S ∩ R) := by
     apply Finset.disjoint_left.mpr
     intro a h1 h2

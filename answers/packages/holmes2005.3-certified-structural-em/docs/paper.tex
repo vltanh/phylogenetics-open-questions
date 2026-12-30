@@ -1,0 +1,333 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,bottom=.87in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{Certified structural EM for TKF91 trees and indel rates}
+\author{OpenAI Codex\thanks{Draft AI-assisted research for the Phylogenetic
+Open Questions catalogue. The question is due to Ian Holmes. The
+structural EM construction is due to Nir Friedman, Matan Ninio, Itsik
+Pe'er and Tal Pupko. Repository maintenance by The-Anh Vu-Le. Lean
+compilation and proofs are deferred.}}
+\date{December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We couple a structural EM topology step with the TKF91 rate EM step
+for unaligned leaf sequences at positive branch times. Whole ancestral
+strings give a shared hidden space across local tree moves. A length-based
+tail bound certifies a structural score from a finite ancestral sieve,
+and a second length-only pruning calculation tightens the bound.
+Differentiating the finite endpoint likelihood recovers the expected
+insertion and deletion counts and mortal exposure without time
+quadrature. Under an equilibrium root, the rate update reduces to the
+unique interior root of a quadratic. A rational quartet example
+certifies a strict likelihood-increasing nearest-neighbor interchange.
+\end{abstract}
+
+\section{Question and model}
+
+At p.~2295 Holmes~\cite{holmes} proposes coupling the TKF91 indel-rate
+EM algorithm with Friedman et al.'s structural EM for topology
+optimization~\cite[Theorem 4.2]{friedman}. Holmes's E-step uses
+counts and dwell times of hidden continuous-time histories. Friedman
+et al. use aligned substitutions and keep internal labels fixed so
+the inferred ancestral sequences can score several trees. We retain
+their shared space, with arbitrary-length ancestral strings and
+TKF91 transition factors. The earlier statistical alignment
+literature treats branch transducers and Bayesian tree moves
+\cite{westesson,redelings}. Our local rule targets the unaligned
+observed likelihood, with a deterministic truncation certificate.
+
+Let \(0<\lambda<\mu\), \(\kappa=\mu-\lambda\), and \(\rho=\lambda/\mu\).
+Take a finite alphabet with positive composition \(\pi\), and fixed
+reversible substitution kernels stationary for \(\pi\). Use the
+stationary equilibrium root law
+\[
+ \Pi_\rho(x)=(1-\rho)\rho^{|x|}\prod_{a\in x}\pi_a .
+\]
+All edge times are positive and specified for any topology proposal.
+The TKF91 transition \(K_t(x,y)\) integrates over all indel histories,
+ancestral homologies, and substitutions on the edge. The reversible
+model permits rerooting at any fixed vertex for probability
+calculations~\cite[p.~118]{tkf}. We optimize topology and common indel
+rates with times held fixed in the rate step. Times may change in the
+structural proposals if the changed edge factors are included.
+
+\section{A structural surrogate and its tail certificate}
+
+Label internal vertices once and keep those labels under each
+nearest-neighbor interchange (NNI). For \(T\) the complete state
+\(\boldsymbol x\) is one finite string per vertex, subject to the
+observed leaf tuple \(y\). Its weight is
+\(p_T(\boldsymbol x)=\Pi_\rho(x_r)\prod_{uv}K_{t_{uv}}(x_u,x_v)\)
+with edges directed away from a common root label \(r\).
+This space is countable and shared by all candidates. If instead
+one copied complete histories on changed edges, the old history
+could start or end at a different string than required by the
+candidate edge. The endpoint model avoids this support mismatch.
+
+For old and proposed tree-rate states 0 and 1 define
+\(d(\boldsymbol x)=\log p_1(\boldsymbol x)-\log p_0(\boldsymbol x)\)
+and \(Z_i=\Pr_i(y)\). Jensen's inequality gives
+\begin{equation}
+ \log Z_1-\log Z_0\ \ge\
+ \frac{\mathcal N}{Z_0},\qquad
+ \mathcal N=\sum_{\boldsymbol x:\,\mathrm{tips}=y}p_0(\boldsymbol x)d(\boldsymbol x).
+ \label{eq:em}
+\end{equation}
+The finite expectations needed below also justify the countable
+Jensen calculation. In an NNI with rate and time held on unmodified
+edges, \(d\) depends only on the two new and two removed edge factors.
+
+\subsection{An affine bound for each log edge factor}
+
+Put \(z_t=e^{-\kappa t}\),
+\(d_t=(1-z_t)/(1-\rho z_t)\) and \(b_t=\rho d_t\).
+These are the all-deleted mortal link probability and the immortal
+geometric continuation parameter, respectively, in Holmes's
+notation~\cite[Equations (2)--(3)]{holmes}.
+One way to obtain \(y\) from \(x\) is for all \(|x|\) mortal links
+to have no descendants and for the immortal link to produce exactly
+\(y\). Consequently
+\begin{equation}
+ K_t(x,y)\ge d_t^{|x|}(1-b_t)b_t^{|y|}
+                   \prod_{a\in y}\pi_a .
+ \label{eq:lower}
+\end{equation}
+With \(\pi_{\min}=\min_a\pi_a\), this implies
+\(0\le-\log K_t(x,y)\le -\log(1-b_t)-|x|\log d_t
+-|y|\log(b_t\pi_{\min})\).
+The root log probability has a corresponding affine bound.
+Thus \(d(\boldsymbol x)\ge-H_+(\boldsymbol x)\) where
+\(H_+=c+\sum_v a_v|x_v|\), with all coefficients nonnegative,
+by summing the bounds of the added or changed candidate factors.
+Removed factors have a favorable sign. An analogous \(H_-\)
+from the removed or changed old factors gives \(d\le H_-\).
+Stationary lengths have finite mean, and fixing tip observations
+can only decrease these unnormalized expectations.
+
+\subsection{Computable old-tree bounds}
+
+Let \(\mathcal B\) retain all internal words up to given lengths
+\(B_w\), and let \(\mathcal N_B\) be the numerator in
+\eqref{eq:em} restricted to that box. Write \(m=\rho/(1-\rho)\)
+and \(D_0(u,v)\) for old-tree path time.
+
+\begin{theorem}[Certified structural step]\label{thm:cert}
+For \(H=c+\sum_v a_v|x_v|\) with nonnegative coefficients, define
+\begin{equation}
+ U_B(H)=\sum_{w\text{ internal}}\rho^{B_w+1}
+ \left[c+\sum_v a_v\left(m+(B_w+1)e^{-\kappa D_0(w,v)}\right)\right].
+ \label{eq:union}
+\end{equation}
+Then
+\(\mathcal N_B-U_B(H_+)\le \mathcal N\le
+  \mathcal N_B+U_B(H_-)\).
+If the lower bound is positive, the proposal strictly improves the
+observed likelihood. Every fixed proposal of strictly positive true
+surrogate gain eventually passes this test as all cutoffs increase.
+\end{theorem}
+\begin{proof}
+Under the old prior, reroot at \(w\). The length process along the
+path to \(v\) has birth intensity \(\lambda(\ell+1)\) and
+death intensity \(\mu\ell\) at length \(\ell\). Solving the first-moment
+equation gives \(m+(|x_w|-m)e^{-\kappa D_0(w,v)}\) for the conditional
+mean of \(|x_v|\). Under the geometric stationary law, the event
+\(|x_w|>B_w\) has probability \(\rho^{B_w+1}\) and conditional
+mean \(m+B_w+1\). This gives the expectation of \(H\) on that event
+exactly. The union bound gives \eqref{eq:union}. In bounding omitted
+terms, dropping the leaf-word constraint can only increase the
+expectation of \(H\). Use the two affine bounds for \(d\) to obtain
+both inequalities. All omitted terms vanish as the finite collection
+of cutoffs tends to infinity. Equation \eqref{eq:em} then proves
+the acceptance guarantee.
+\end{proof}
+
+\begin{corollary}[Length-conditioned refinement]\label{cor:len}
+For a second box \(R\ge B\), let \(\Phi_C(H)\) be the old-model
+expectation of \(H\) restricted to internal length box \(C\) and
+the observed leaf \emph{lengths}. One may replace \(U_B(H)\) by
+\[
+ \min\{U_B(H),\ \Phi_R(H)-\Phi_B(H)+U_R(H)\}.
+\]
+\end{corollary}
+\begin{proof}
+Within the outer box, the leaf-length event contains the leaf-word
+event and \(H\ge0\). Beyond the outer box use \eqref{eq:union}.
+Finite length-state pruning gives \(\Phi_C\) with no enumeration of
+letters. The length kernel is the TKF91 word kernel on a one-symbol
+alphabet, since the length process is independent of residue states.
+\end{proof}
+
+\paragraph{Local evaluation.}
+Pruning on the finite ancestral word sets computes unnormalized
+node and edge marginals of the restricted old joint law. Marginals
+for a proposed edge are obtained by propagating along its old tree
+path. Its endpoints are at distance two in an NNI, so at most one
+extra ancestor state must be summed. If \(S\) bounds the number of
+retained words per node, pruning takes \(O(|E|S^2)\) arithmetic
+operations once transition entries are available. Each NNI uses
+\(O(S^3)\) more for the changed marginals. One can reuse the old
+tables for a list of local moves. The length-only bounds use one
+state per retained length rather than one per retained word.
+Finite-word probabilities and logarithms can be enclosed
+numerically before applying the strict inequality. For independent
+loci, sum bounds on the normalized surrogate gains. The finite
+observed weights and the tail bound with \(H=1\) enclose each
+normalizing constant.
+
+\section{A rate step without time quadrature}
+
+For a single history of duration \(t\), let \(I\) and \(D\) be
+insertion and deletion counts, and \(Z=\int_0^t L_s\,ds\)
+the mortal exposure. The immortal exposure is \(t\).
+Substitution parameters and \(\pi\) remain fixed.
+Write \(G_\lambda=\partial_\lambda\log K_t(x,y)\) and
+\(G_\mu=\partial_\mu\log K_t(x,y)\).
+
+\begin{proposition}[Endpoint scores determine the bridge rewards]\label{prop:bridge}
+For the bridge between any endpoint words \(x,y\), let \(i,d,z\)
+be the conditional expectations of \(I,D,Z\). Then
+\[
+ z=\frac{\lambda t+\lambda G_\lambda-\mu G_\mu-(|y|-|x|)}
+          {\mu-\lambda},\qquad
+ i=\lambda(G_\lambda+z+t),\qquad d=\mu(G_\mu+z).
+\]
+The three quantities can be computed together by differentiating
+the geometric TKF91 forward recurrence.
+\end{proposition}
+\begin{proof}
+The path-dependent rate terms in the log density are
+\(I\log\lambda+D\log\mu-\lambda(Z+t)-\mu Z\).
+Expected complete scores conditional on the two words give
+\(G_\lambda=i/\lambda-z-t\) and \(G_\mu=d/\mu-z\).
+This differentiation is valid locally in the positive rate region.
+For fixed \(x,t\), the births are dominated by a linear pure-birth
+process with immigration at a bounded rate. Its finite-time counts
+have an exponential moment in a neighborhood of zero. Deletions
+are bounded by initial length plus births, and exposure by time
+times that same length bound. Hence the likelihood-ratio derivative
+has a local integrable bound. Use the path identity
+\(I-D=|y|-|x|\) to solve the two conditional score identities.
+
+For completeness, set \(\alpha=e^{-\mu t}\), \(b=b_t\) and \(d_0=d_t\).
+For one source letter \(x_i\) emitting a block ending at \(y_j\),
+the positive-emission running sum has recurrence
+\[
+ B_i(j)=b\pi_{y_j}B_i(j-1)+F_{i-1}(j-1)
+ \left[\alpha P_t(x_i,y_j)+(1-\alpha-d_0)\pi_{y_j}\right].
+\]
+Then \(F_i(j)=d_0 F_{i-1}(j)+(1-b)B_i(j)\), with
+\(B_i(0)=0\) and \(F_0(j)=(1-b)b^j\prod_{\ell\le j}\pi_{y_\ell}\).
+The two positive terms distinguish surviving and deleted parent
+residues, as in the original link laws. Induction sums all ways of
+partitioning \(y\) into link outputs. Running the recurrence on
+values and the two partial derivatives uses \(O((1+|x|)(1+|y|))\)
+arithmetic operations.
+\end{proof}
+
+\begin{theorem}[Stationary-root rate maximization]\label{thm:rate}
+For \(R\) independent loci let \(S,I,D,Z\) be the summed conditional
+means of root length, insertion count, deletion count and mortal
+exposure, and \(T\) the sum of edge times across loci. Assume
+\(R>0,\ Z>0,\ A=S+I>0,\ C=I+D>0\). Put \(B=Z+T\).
+With the equilibrium tie \(\rho=\lambda/\mu\), the unique maximizer
+of the rate surrogate in \(0<\lambda<\mu\) is
+\[
+ \mu^*=\frac{C}{Z+B\rho^*},\qquad \lambda^*=\rho^*\mu^*,
+\]
+where \(\rho^*\) is the unique root in \((0,1)\) of
+\[
+ AZ+[B(A-C)-Z(A+R)]\rho+B(C-A-R)\rho^2=0.
+\]
+\end{theorem}
+\begin{proof}
+Holmes~\cite[\S3.3]{holmes} gives the complete rate score as
+\(S\log g+R\log(1-g)+I\log\lambda+D\log\mu
+ -\lambda(Z+T)-\mu Z\) up to a constant. His displayed marginal
+stationary points optimize \(g,\lambda,\mu\) independently.
+Enforcing \(g=\rho\) and profiling over \(\mu\) leaves
+\(A\log\rho+R\log(1-\rho)-C\log(Z+B\rho)\) up to a constant.
+The derivative has the sign of the displayed quadratic. This
+polynomial is positive at zero and negative at one. It therefore
+has exactly one interior root, since its degree is at most two.
+The profiled objective tends to minus infinity at both endpoints,
+so that root gives the unique maximum.
+\end{proof}
+
+\paragraph{Combining the steps.}
+Accept a local topology proposal only after Theorem~\ref{thm:cert}
+certifies it. Recompute endpoint pairs and bridge statistics on the
+accepted topology before using Theorem~\ref{thm:rate}. With exact
+posterior statistics the usual path-EM inequality bounds the
+observed likelihood change from below by the increase of its
+surrogate. Finite-sieve statistics may instead provide a rate proposal.
+Certify that proposal with the same endpoint test, including the
+root probability ratio and all edges whose rates changed. The
+endpoint surrogate gain is at least the path surrogate gain on a
+fixed topology, by conditional Jensen at given endpoint words.
+Thus both updates can use certified finite decisions. A full
+positive rate-surrogate gain is eventually detected for proposals
+converging to the interior rate maximizer, since the path moments
+converge under expanding word sieves and the omitted log-cost bounds
+are uniform in a compact interior neighborhood. An undecided move
+can be left unchanged. These are monotonic local updates for the
+joint likelihood.
+
+\section{A strict quartet move}
+
+Take \(\lambda=1/7,\ \mu=8/7\), a two-letter alphabet of equal
+composition, and the symmetric substitution generator with off-diagonal
+rate \(1/14\). The branch times are \(-7\log b\), with \(b=99/100\)
+on the short branches and \(b=4/5\) elsewhere. The old split is
+\(13|24\), with labels 1 and 4 on the respective short branches.
+Observe \(A,A,C,C\). Swapping tips 2 and 3 preserves their times
+and gives \(12|34\). The length-four word sieve gives a rational lower
+bound on \(\mathcal N_B\) above \(2.16\cdot10^{-5}\).
+The length-only envelope with outer cutoff twelve bounds the omitted
+loss by \(2\cdot10^{-9}\). Here each endpoint probability is
+rational and logarithms are enclosed by the convergent atanh
+series with explicit remainder, so the comparison is strict.
+On the new topology, the cutoff-four endpoint and bridge calculation
+proposes rates approximately \((0.22459,0.45356)\). Rounding to the
+nearest multiples of \(1/7\) gives \((2/7,3/7)\) and preserves rational
+transition entries at these times. With the root factor included,
+the finite surrogate numerator for this rate proposal exceeds
+\(1.8\cdot10^{-4}\), and its omitted loss is below \(1.5\cdot10^{-8}\).
+The two steps therefore strictly increase the same observed
+likelihood in succession. The companion checks also use an independent quadrature of an
+empty-to-empty bridge exposure and a two-observed-endpoint rate update.
+
+\paragraph{Scope.}
+The results require positive branch times, a fixed reversible substitution
+process and a common equilibrium length law. Whole-word support sizes
+grow exponentially with the cutoff. The method provides a certified
+local search. Global likelihood maximization and
+scaling to long multi-taxon sequence sets remain open.
+
+\begin{thebibliography}{9}
+\bibitem{holmes} I. Holmes. Using evolutionary expectation maximization
+to estimate indel rates. \emph{Bioinformatics}, 21(10), 2294--2300, 2005.
+\href{https://doi.org/10.1093/bioinformatics/bti177}{DOI 10.1093/bioinformatics/bti177}.
+\bibitem{friedman} N. Friedman, M. Ninio, I. Pe'er and T. Pupko. A
+structural EM algorithm for phylogenetic inference. \emph{J. Comput.
+Biol.}, 9(2), 331--353, 2002.
+\href{https://doi.org/10.1089/10665270252935494}{DOI 10.1089/10665270252935494}.
+\bibitem{tkf} J. L. Thorne, H. Kishino and J. Felsenstein. An evolutionary
+model for maximum likelihood alignment of DNA sequences. \emph{J. Mol.
+Evol.}, 33, 114--124, 1991.
+\href{https://doi.org/10.1007/BF02193625}{DOI 10.1007/BF02193625}.
+\bibitem{westesson} O. Westesson, G. Lunter, B. Paten and I. Holmes.
+Accurate reconstruction of insertion-deletion histories by
+statistical phylogenetics. \emph{PLOS ONE}, 7(4), e34572, 2012.
+\href{https://doi.org/10.1371/journal.pone.0034572}{DOI 10.1371/journal.pone.0034572}.
+\bibitem{redelings} B. D. Redelings and M. A. Suchard. Joint Bayesian
+estimation of alignment and phylogeny. \emph{Syst. Biol.}, 54(3),
+401--418, 2005.
+\href{https://doi.org/10.1080/10635150590947041}{DOI 10.1080/10635150590947041}.
+\end{thebibliography}
+\end{document}

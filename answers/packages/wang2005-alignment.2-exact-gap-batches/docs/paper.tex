@@ -1,0 +1,320 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\hypersetup{hidelinks}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\title{Exact score reuse and safe gap-block batches for EGMA}
+\author{OpenAI Codex\\Research direction by The-Anh Vu-Le}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Wang and Li ask whether exhaustive greedy multiple alignment can carry
+information between iterations and apply several nonoverlapping
+improvements in one round. Their fixed-library objective gives an
+exact quadratic formula for simultaneous gap-block rotations with
+disjoint writes. The same mixed terms refresh still-valid cached gains
+after a round. Disjoint column windows admit an exactly optimal batch by
+interval scheduling. Disjoint rows alone give no monotonicity guarantee,
+and selecting the best unrestricted batch of supplied single-row
+gap-block moves is NP-complete.
+\end{abstract}
+
+\section{The EGMA objective and moves}
+
+Wang and Li's EGMA~\cite{egma} builds a fixed library of global pairwise
+alignments (\S 2.1) and uses it to score a multiple alignment (\S 2.3).
+Its discussion on p.~252 proposes using results of preceding iterations
+and accepting several nonoverlapping moves. Iteration I inserts a gap
+block in a single row and pads other rows at the end. Iteration D
+deletes a row-gap block, pads that row and removes trailing all-gap
+columns. Iteration M finds existing rectangular gap blocks and tries to
+relocate each within a user-defined neighborhood. The participating
+rows need not be adjacent, as Fig.~2 explains. The paper uses a neighborhood
+of 40 amino acid residues in its benchmarks, and considers moves one
+subregion at a time in \S 2.6. We focus on M. Our score identities also
+apply to padded representations of individual I and D proposals when
+one computes the actual next length separately.
+
+A matrix cell holds an original residue index in its row, or a gap.
+Let $f_{ij}(x,y)$ be $w_{ij}$ if residue indices $x,y$ occur as a match in
+the fixed library for rows $i,j$, and zero otherwise, including when
+either argument is a gap. Orient the arguments by row. Write
+\[
+ P(A)=\sum_c\sum_{i<j} f_{ij}(A_{ic},A_{jc}),\qquad
+ Q(A)=\frac{P(A)}{W L},\quad W=\sum_{i<j}w_{ij}>0,
+\]
+where $L>0$ is the declared alignment length. This is Wang--Li
+Eq.~(1). Its denominator uses the full multiple-alignment length.
+The older COFFEE Eq.~(1) uses the lengths of individual pairwise
+projections~\cite{coffee}.
+
+Represent an eligible M move $u$ by the actual row intervals it
+rewrites. On its selected rows it transposes the common edge block of
+gaps and the intervening segment, including any intervening gaps.
+The residue subsequence of each row is preserved. Fixed intervals
+allow each move to be represented as a patch whose values are computed
+from the current alignment. Its changed cells are its writes. Its reads
+include all cells needed for its rotation and for checking its
+eligibility. The move source can impose the original neighborhood and
+destination rules. We use disjoint row rewrite intervals when deciding
+whether multiple M rotations can be combined. Calculating their patches
+from the same matrix then gives a valid alignment and preserves every
+row word. If the reads of each edit also avoid the writes of the other
+edits, eligibility is unchanged during a sequential replay of the batch.
+
+\section{Exact interactions and normalization}
+
+For a patch $u$, write $A^u$ for its application and
+$d_A(u)=P(A^u)-P(A)$. For two patches with disjoint writes, a changed
+cell $(i,c)$ of $u$ and a changed cell $(j,c)$ of $v$ contribute a mixed
+term whenever $i\ne j$. With $x=A_{ic}$, $y=A_{jc}$ and replacement
+entries $x',y'$, this term is
+\begin{equation}
+ f_{ij}(x',y')-f_{ij}(x',y)-f_{ij}(x,y')+f_{ij}(x,y).
+ \label{eq:term}
+\end{equation}
+For $i>j$ use the transposed argument order. Let $H_A(u,v)$ be the
+sum of these terms. Its value is symmetric in the two patches. Patches
+with disjoint changed columns have $H_A(u,v)=0$.
+
+\begin{theorem}[Joint numerator]\label{t:quad}
+For a finite family $B$ of patches with pairwise disjoint writes, let
+$A^B$ be their joint application to the common snapshot. Then
+\[
+ P(A^B)-P(A)=\sum_{u\in B}d_A(u)+
+       \sum_{\{u,v\}\subseteq B}H_A(u,v).
+\]
+\end{theorem}
+
+\begin{proof}
+Consider one column and one row pair. With neither cell written there is
+no change. One patch holding all writes to those two cells contributes
+the full change to its individual difference. If two different patches
+write the cells, their individual differences together with
+\eqref{eq:term} give exactly the new minus the old pair contribution.
+No third patch contributes to this entry because each cell has at most
+one writer. Sum over columns and row pairs.
+\end{proof}
+
+The formula separates scoring from normalization. With numerator change
+$D$ and next length $L'>0$, the strict improvement test is exactly
+\begin{equation}
+                 LD>P(A)(L'-L).
+ \label{eq:ratio}
+\end{equation}
+This follows by cross multiplication and $W>0$. Under fixed width,
+one only tests $D>0$. If terminal cleanup is part of a step, one may
+maintain per-column occupancy counts and take the new rightmost occupied
+column. A common coordinate frame can contain unused all-gap columns
+without changing $P$, and the formula uses the actual declared length
+for each proposal. In particular, a cached normalized score difference
+cannot generally be added to another if length changes.
+
+\section{Reusing work across rounds}
+
+\begin{theorem}[Refreshing a valid gain]\label{t:cache}
+Suppose a batch $B$ has pairwise disjoint writes. A cached proposal $u$
+is still eligible after $B$ and has the same replacement values and
+writes, with its writes disjoint from those of $B$. Then
+\begin{equation}
+                 d_{A^B}(u)=d_A(u)+\sum_{v\in B}H_A(u,v).
+ \label{eq:cache}
+\end{equation}
+In particular, proposals that remain eligible and whose write columns
+are unchanged retain their cached numerator gains.
+\end{theorem}
+
+\begin{proof}
+Apply Theorem~\ref{t:quad} to $B\cup\{u\}$ and subtract its application
+to $B$. The common joint patch model gives $(A^B)^u=A^{B\cup\{u\}}$.
+Only the singleton for $u$ and the mixed terms between $u$ and $B$
+remain.
+\end{proof}
+
+An exact implementation indexes candidates by their read cells and by
+the columns and rows of their writes. When a batch commits, mark every
+candidate reading a changed cell dirty. Rebuild that candidate's
+eligibility, patch and singleton gain against the new matrix. The
+same process discovers newly eligible specifications if they are in the
+indexed menu. An upstream generator whose specification set changes
+must register new candidates and retire obsolete ones. Every clean
+candidate's rotation and eligibility test sees the same inputs. Use the
+change list by column to apply \eqref{eq:cache} to those clean
+candidates and leave untouched entries in the cache.
+
+With $k$ rows, a singleton gain with $s$ changed cells needs
+$O(ks)$ pair lookups, considering each affected pair once.
+Let $d_c$ be the number of actual writes by the committed batch in
+column $c$ and let $t_c$ be the number of cached candidate write
+entries in that column, counted with multiplicity across candidates.
+Given the indices, mixed-term work is at most
+$O(\sum_c d_ct_c)$, plus the cost of reading the invalidation index,
+rebuilding dirty proposals and changing their index entries.
+Candidates whose write or eligibility footprint can change with length
+are regenerated or reindexed as needed. The update is exact even
+when the previous winner changes the score of an eligible move on
+another row. Retaining the original winner order and ties recovers
+the same decisions as fresh enumeration under the same move generator.
+
+\section{An optimal safe batch}
+
+\begin{theorem}[Disjoint column windows]\label{t:interval}
+Suppose every allowed move has a designated half-open column window
+that contains its writes and row rewrite intervals. In a fixed-width
+round the maximum-score batch with mutually disjoint windows can be
+found in $O(m\log(m+1))$ time given the gains of $m$ moves. The batch
+includes a strict improvement whenever a strict singleton improvement
+exists and the maximized batch is applied.
+\end{theorem}
+
+\begin{proof}
+Disjoint windows imply disjoint row intervals and zero mixed terms,
+so the numerator gain is the sum of the selected gains. Sort the
+windows by right endpoint. For window $j$, binary search the largest
+earlier index $p(j)$ whose right endpoint is at most the start of $j$,
+or use zero if none. Let $F(0)=0$ and use the weighted interval
+scheduling recurrence
+\[
+                    F(j)=\max\{F(j-1),d_A(j)+F(p(j))\}.
+\]
+The first term excludes $j$ and the second uses it and an optimum
+compatible earlier collection. Backtracking returns an optimum
+batch. The empty batch and every singleton were eligible in this
+optimization. A fixed $L$ makes any positive batch gain a strict
+score improvement. If the windows are fixed, their order and
+predecessors can also be reused, reducing subsequent scheduling passes to
+$O(m)$ arithmetic operations.
+\end{proof}
+
+If width is kept by preserving an occupied last column, one can use
+the same algorithm with terminal cleanup enabled. Using windows
+covering eligibility reads as well as writes gives a sequential replay
+in which each positive selected move remains improving. For the same
+fixed-width candidate-generator regime, repeated strictly improving
+rounds terminate because there are finitely many alignments of this
+width. If the search stops after optimizing the current menu,
+no improving singleton in it remains. Different choices of batch
+can change the final local optimum.
+
+\section{Disjoint rows alone and computational hardness}
+
+\begin{proposition}[Two improving moves can regress]\label{p:fail}
+Two eligible disjoint-row moves, each moving its leading gap to the
+end of a six-residue row, can each improve $Q$ and lower $Q$ together.
+\end{proposition}
+
+\begin{proof}
+Use three rows initially with one leading gap and six residues, with
+the third row fixed. Give the library between rows 1 and 2 the residue
+pairs $(1,0)$ and $(3,4)$, using zero-based indices.
+For each of rows 1 and 2 against the stationary row, give the library
+pairs $(0,0)$ and $(3,5)$.
+All these lists are strictly increasing in both coordinates, so each
+comes from a valid full pairwise alignment. Set the first weight
+to two units and the other weights to one unit. These relative
+identities can be obtained by using six copies of the same letter
+in the moving rows, and changing the stationary row's residue at index
+five. Each library alignment can have the same ten columns by placing
+all nonmatched residues in separate columns.
+
+The reward between rows 1 and 2 is two if exactly one moves, since a
+move shifts that row left by one position. It is zero before the moves
+and after both. Against the stationary row, the supported pair $(0,0)$
+contributes one only when the moving row is unshifted, and $(3,5)$
+never contributes. The four possible numerators are consequently
+$2,3,3,0$, with the same length and fixed weights.
+\end{proof}
+
+\begin{theorem}[Unrestricted supplied batch]\label{t:hard}
+Testing whether a supplied menu of disjoint-row gap-block moves has a
+batch attaining a given EGMA score is NP-complete. This holds with
+fixed alignment length seven, one candidate per moving row, blocks of
+one gap, and pairwise library matches given by noncrossing pairs.
+\end{theorem}
+
+\begin{proof}
+A set of moves and its score are checkable in polynomial time. Reduce
+from Simple Max Cut~\cite[Theorem~1.5]{maxcut}. Start with one row of
+six residues with a leading gap for each graph vertex. Its one candidate
+moves the leading gap right past its six residues. Use one additional
+stationary row with a residue in the final column to set the fixed
+width. Use the same residue letter throughout.
+
+For ordered vertex rows $i<j$, give the pairwise library two matches.
+For an edge use $(1,0),(3,4)$, and for a nonedge use $(2,0),(4,2)$.
+Both lists are increasing in each coordinate. All such pairwise
+alignments can be completed with ten columns and two identical
+matched residue pairs. Thus their percent identity weights have a
+common positive value $w$. Against the stationary row's sole residue
+use the match $(0,0)$, which is never realized, since the moving row's
+residue zero only occupies column zero or one.
+
+In the joint update, a vertex residue $x$ lies at column $x$ if the
+row was selected and column $x+1$ otherwise. Nonedge matches are two
+positions apart and never contribute. An edge contributes exactly one
+of its two library matches if one endpoint was selected, and zero
+otherwise. Thus the numerator is $w$ times the cut size. Every choice has the same alignment length and denominator. The library
+and move menu are supplied inputs in this reduction.
+\end{proof}
+
+\section{Related work and scope}
+
+The locality of an individual library score update follows from
+its additive numerator. Wang and Li's AIMSA~\cite[\S\S 2.2--2.4]{aimsa}
+uses the same full-length normalization, searches distant subregions in
+sequence, and protects regions with a local COFFEE evaluation. EGMA's
+\S 2.6 also exploits distant subregions. GenAlignRefine~\cite{genalign} scores local gap mutations
+with COFFEE and distributes a regional genetic refinement. Zafalon
+et al.~\cite{parallelcoffee} parallelize COFFEE scoring in a separate
+multiple-alignment genetic algorithm. Repository PR
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/1446}{1446}
+also gives exact score updates for a local HGA profile mutation.
+The results here address retention of other valid move gains after
+committing a round, and the exact interactions of moves that share
+score columns. The preceding
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/432}{432}
+package addresses escaping local optima by adding coordinated moves,
+under a metric pair score.
+
+The accompanying program uses a fixed menu of row-window rotations
+and explicit local source and destination checks. It compares live
+cached gains and actual batch scores with complete projection scoring.
+A synthetic sparse round with 300 candidate specifications rebuilds one
+and uses two mixed terms. Reproducing historical Java candidate
+enumeration and measuring native end-to-end speed remain open.
+
+\begin{thebibliography}{9}
+\bibitem{egma}
+Y. Wang and K.-B. Li.
+Multiple sequence alignment using an exhaustive and greedy algorithm.
+\emph{J. Bioinform. Comput. Biol.} 3(2), 243--255, 2005.
+\href{https://doi.org/10.1142/S021972000500103X}{DOI}.
+\bibitem{coffee}
+C. Notredame, L. Holm and D. G. Higgins.
+COFFEE: an objective function for multiple sequence alignments.
+\emph{Bioinformatics} 14(5), 407--422, 1998.
+\href{https://doi.org/10.1093/bioinformatics/14.5.407}{DOI}.
+\bibitem{maxcut}
+M. R. Garey, D. S. Johnson and L. Stockmeyer.
+Some simplified NP-complete graph problems.
+\emph{Theor. Comput. Sci.} 1(3), 237--267, 1976.
+\href{https://doi.org/10.1016/0304-3975(76)90059-1}{DOI}.
+\bibitem{aimsa}
+Y. Wang and K.-B. Li.
+An adaptive and iterative algorithm for refining multiple sequence alignment.
+\emph{Comput. Biol. Chem.} 28(2), 141--148, 2004.
+\href{https://doi.org/10.1016/j.compbiolchem.2004.02.001}{DOI}.
+\bibitem{genalign}
+C. Wang and E. J. Lefkowitz.
+Genomic multiple sequence alignments: refinement using a genetic algorithm.
+\emph{BMC Bioinformatics} 6, 200, 2005.
+\href{https://doi.org/10.1186/1471-2105-6-200}{DOI}.
+\bibitem{parallelcoffee}
+G. F. D. Zafalon et al.
+A parallel approach of COFFEE objective function to multiple sequence alignment.
+\emph{J. Phys. Conf. Ser.} 633, 012084, 2015.
+\href{https://doi.org/10.1088/1742-6596/633/1/012084}{DOI}.
+\end{thebibliography}
+\end{document}

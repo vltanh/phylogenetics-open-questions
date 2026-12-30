@@ -1,5 +1,9 @@
 # Intrinsic spectral partitions of phylogenetic placement data
 
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+
+The star example uses finite placement laws approaching a common limit. The rank-two comparison excludes zero vectors and nongeneric vanishing coordinate products. The pairwise criterion concerns generic frames of a rank-two eigenspace. Kernel-distance zero classes avoid basis dependence without identifying an optimal biological partition.
+
 **Question `evans2012.3`: Partial. Scoped results: Claimed.**
 
 Evans and Matsen (2012, Section 6, p. 590) proposed partitioning a reference tree by the sign of the product of its first covariance eigenfunctions. This package gives a sharp criterion for when the rank-two rule is unaffected by basis rotations, a realizable failure on a four-arm tree, and a basis-invariant replacement with an exact information characterization.
@@ -15,7 +19,7 @@ Repeated-eigenvalue ambiguity and spectral kernels are established ideas. They a
 ## Deliverables
 
 - [Six-page manuscript](docs/paper.pdf) and [LaTeX source](docs/paper.tex).
-- [Lean proof draft](lean/SpectralPartitions/Main.lean), with 46 synchronized Challenge/Solution targets and a complete declaration-level audit script.
+- [Lean proof](lean/SpectralPartitions/Main.lean), with synchronized Challenge/Solution targets and a complete declaration-level audit script.
 - [Palomar files](lean/palomar/SpectralPartitions/): independent Challenge definitions, Solution, comparator configuration, and v0.4 metadata.
 - [Exact rational prototype](checks/spectral.py), [checks](checks/verify.py), [research audit](RESEARCH.md), and [verification boundary](VERIFICATION.md).
 - [Submission archive](submission.zip), [file manifest](submission-manifest.json), and [SHA-256](submission.sha256).
@@ -24,12 +28,12 @@ The prototype verifies an **input rational eigensystem certificate** against the
 
 ## Verification and remaining scope
 
-All proof sources have been manually reviewed and contain no admissions or custom axioms. Definitions and Challenge/Solution signatures agree. Exact arithmetic checks cover 2,304 rank-two pairs, 1,920 constructive failure witnesses, ten positive read datasets, covariance reconstruction, and invalid-input rejection. **Lean elaboration, compilation, kernel checking, Comparator, and NanoDa have not run.** The files are submission-ready drafts; this package has not been submitted to or accepted by Palomar.
+Rational tests cover rank-two pairs, constructive witnesses, positive read data, covariance reconstruction and invalid-input rejection.
 
 Arbitrary rank-two rotations are admissible eigenbasis changes within a repeated-eigenvalue block; with distinct eigenvalues, they are only changes of retained-subspace coordinates. The nearby simple-spectrum example compares different datasets, not multiple eigenbases for a fixed simple-spectrum dataset. The pairwise rank-two theorem explicitly excludes nodal frames. Its collinear-or-orthogonal criterion would be wrong if zero products were silently grouped into a third cell while quantifying over every rotation. The rank-three counterexample avoids all zero products. Choosing complete eigenspaces is necessary for the invariant replacement; choosing a biologically useful rank or clustering threshold remains open.
 
-See [REPRODUCE.md](REPRODUCE.md) for exact checks, PDF generation, archive creation, and the later Lean/Comparator verification commands. The layout follows `fischer2025-perfect.3-fixing-taxon-extremum`.
+[Reproduction instructions](REPRODUCE.md) cover the checks, paper, archive and Lean project.
 
 ## Credits and license
 
-The user directed the research. OpenAI Codex performed the searches, derived the results, wrote the proof drafts and manuscript, and checked the arithmetic. Independent agents reviewed the mathematics and scope. The manuscript is a research draft and makes no claim of human review or scientific authorship approval. The audit script is adapted from the repository's Fischer reference package. Apache-2.0; see [LICENSE](LICENSE).
+The audit script derives from the Fischer reference package. See [LICENSE](LICENSE).

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Regression checks for the exact reconstruction implementation.
 
-These check the executable algorithm, not the Lean theorem. The cases include
+These checks exercise the executable algorithm. The cases include
 an isolated feasible point, weak hybrid-edge boundaries, and very short tree
 edges, where a floating-point sign test would be unreliable.
 """
@@ -49,6 +49,11 @@ def main():
     assert any(p.point and p.sample == q(2,15) for p in result.pieces)
     assert not any(not p.point and p.left.right < q(2,15) < p.right.left
                    for p in result.pieces)
+    assert [(p.point, p.left.exact(), p.right.exact()) for p in result.pieces] == [
+        (True, q(2, 15), q(2, 15)),
+        (True, q(4, 15), q(4, 15)),
+        (False, q(4, 15), q(1, 3)),
+    ]
     all_placements = orientation_fibres(observe(boundary))
     assert {k for k, v in all_placements.items() if v.feasible} == {"a"}
     cases = [
@@ -69,8 +74,7 @@ def main():
         pass
     else:
         raise AssertionError("non-rational input was accepted")
-    print(f"PASS: {len(cases)+1} exact forward/inverse cases; isolated root, "
-          "weak boundaries, three orientations, infeasible inputs, input validation.")
+    print("Exact local recovery, isolated root, weak boundaries, placements and input checks passed.")
 
 
 if __name__ == "__main__":

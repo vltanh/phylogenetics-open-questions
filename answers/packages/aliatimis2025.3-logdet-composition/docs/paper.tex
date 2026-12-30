@@ -1,0 +1,351 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\tr}{\operatorname{tr}}
+\title{LogDet distances with nonstationary substitutions under the multispecies coalescent}
+\author{Formal Phylogenetics research draft\\
+\small Research direction: The-Anh Vu-Le.}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For a single deterministic population-specific finite-state mutation process under
+the multispecies coalescent, we show that the logDet distance is exactly additive
+on the population tree. The substitution generators can be nonreversible and
+can change base composition. A four-taxon example gives strict topology bias
+for both Hamming and Jukes--Cantor-corrected distances within their saturation
+limits, while logDet recovers the split. We also give a locus covariance
+based bias correction with \(O(m^{-2})\) residual sampling bias away from
+singularity, allowing sites within a locus to share a genealogy.
+\end{abstract}
+
+\section{Setting}
+
+Aliatimis et al.\ \cite[Discussion, p.~20]{aliatimis} propose exploring
+logDet as an alternative to reduce bias in distance estimation. Their citation
+is Allman, Long and Rhodes \cite{allman}, who prove logDet identifiability
+for several coalescent mixture models. Their Theorem 4 handles a single
+substitution class on a nonultrametric population tree. It assumes one GTR
+generator with edge- and time-dependent scalar multipliers. We consider
+the related single-schedule problem in which even the generator can change
+between populations, with coherent ancestral state distributions.
+
+Fix a rooted demographic tree, with a pairwise multispecies coalescent
+within each extant population. Label ancestral population points as well
+as vertices, and write \(P_{uv}\) for the row-stochastic transition
+matrix from an older point \(u\) to a younger descendant \(v\).
+Concatenation along a population path means
+\(P_{uw}=P_{uv}P_{vw}\).
+The matrices arise from a deterministic schedule of finite-state Markov
+generators, identical across loci and along all lineages occupying
+the same population at the same time. All finite population-path transitions
+are invertible with positive determinant, as holds for finite-time CTMC
+transition matrices with integrable rates. No commutation or reversible
+form is required. Put \(q\) for the alphabet size.
+
+At each population point \(u\) suppose there is a positive row
+distribution \(\pi_u\) with \(\pi_v=\pi_uP_{uv}\) whenever
+\(v\) descends from \(u\). An example starts with a stationary
+composition in an indefinitely long root population and propagates
+that distribution forward through arbitrary population generators.
+At the realized gene-tree root \(T\), start the mutation at
+\(\pi_T\). The state along any fixed gene lineage at \(u\) then
+has marginal \(\pi_u\), even when conditioning on the entire genealogy.
+That fact also applies to the most recent common ancestor of any
+subsample of leaves. Coalescent times are assumed finite almost
+surely. Let \(D_u=\diag(\pi_u)\).
+
+For any internal vertex \(v\), let \(\mathcal T_v\) be the coalescence
+point of two lineages placed at \(v\), following the ancestral
+population path. Define the frequency matrix
+\[
+ F_v=\E\bigl[P_{\mathcal T_v v}^{\mathsf T} D_{\mathcal T_v}
+                         P_{\mathcal T_v v}\bigr].
+ \tag{1}\label{eq:Fv}
+\]
+At any leaf \(v\) set \(F_v=D_v\). Each matrix in the expectation is
+positive definite and has row and column sums \(\pi_v\); so does
+\(F_v\). Positivity follows by invertibility and positivity of each
+diagonal distribution; no lower bound on eigenvalues at arbitrarily
+old coalescence times is required. Denote by \(F_{ab}\) the
+population pair frequency matrix for the observed leaves \(a,b\).
+Its marginal-normalized logDet distance is
+\[
+ d_{ab}=\frac1q\left[-\log\det F_{ab}
+          +\tfrac12\bigl(\log\det D_a+\log\det D_b\bigr)\right].
+ \tag{2}\label{eq:distance}
+\]
+
+\begin{theorem}\label{thm:add}
+For every pair \(a,b\) with species MRCA \(v\),
+\[
+ F_{ab}=P_{va}^{\mathsf T}F_vP_{vb}.
+ \tag{3}\label{eq:factor}
+\]
+The distance in \eqref{eq:distance} is additive on the population
+tree with effective edge lengths
+\[
+ w_{uv}=\frac{1}{2q}
+     \log\frac{\det F_v}{(\det P_{uv})^2\det F_u}\ \geq 0
+ \tag{4}\label{eq:edge}
+\]
+for a parent \(u\) and child \(v\). For an internal child the
+length is positive if there is positive probability of coalescence
+on the edge and either \(D_u\ne F_u\) or the transition from \(u\) to
+the within-edge coalescence point has a nondeterministic row with
+positive probability on that event. Thus the unrooted topology is
+identified when its internal effective edges are positive.
+\end{theorem}
+\begin{proof}
+The two ancestral lineages of \(a,b\) first enter a common
+population at \(v\). Their marginal two-lineage history thereafter
+has the coalescent law in (1). Other sampled lineages can be pruned:
+a coalescence with a pruned lineage leaves the tracked partition
+unchanged, and the deterministic population transitions preserve
+the required marginal. Below \(v\), the two transition products are
+deterministic along their respective paths. Given both states at
+\(v\), the leaf states have independent mutation on those paths.
+This gives (3).
+
+For a row-stochastic matrix \(P\) and an older distribution \(\pi\),
+\[
+ \diag(\pi P)-P^{\mathsf T}\diag(\pi)P
+       =\sum_i \pi_i\bigl(\diag(P_{i\cdot})
+                         -P_{i\cdot}^{\mathsf T}P_{i\cdot}\bigr)
+       \succeq 0.
+ \tag{5}\label{eq:var}
+\]
+Each summand is a one-hot covariance matrix. The sum is nonzero
+when the positive-mass rows include a nondeterministic one. In
+particular \(D_u\succeq F_u\) by applying (5) on the ancestral
+path up to the coalescence point and averaging.
+
+Let two lineages enter the population edge at \(v\) and trace them
+back to \(u\). When they reach \(u\) without coalescing, their
+contribution to \(F_v\) conditional on this event is
+\(P_{uv}^{\mathsf T}F_uP_{uv}\).
+When they coalesce at \(s\) on the edge, their contribution is
+\(P_{sv}^{\mathsf T}D_sP_{sv}\). Its difference from the former
+contribution is
+\[
+ P_{sv}^{\mathsf T}
+ \bigl[D_s-P_{us}^{\mathsf T}D_uP_{us}
+         +P_{us}^{\mathsf T}(D_u-F_u)P_{us}\bigr]P_{sv}.
+\]
+This is positive semidefinite by (5), and nonzero under either
+strictness condition on the coalescence event. Hence
+\(F_v\succeq P_{uv}^{\mathsf T}F_uP_{uv}\).
+For a leaf the same inequality follows by applying (5) to \(P_{uv}\)
+and adding the congruence of \(D_u-F_u\).
+Determinants are monotone on positive definite matrices under
+this ordering, with strict inequality for a nonzero difference.
+Indeed, congruence by the inverse square root of the smaller
+matrix reduces the claim to the determinant of \(I+H\) for
+\(H\succeq0\). This proves (4).
+
+Summing (4) along the two downward paths from \(v\) telescopes
+the log determinants of the vertex matrices. The remaining
+transition determinants multiply along the two paths, giving
+(2) by (3). Positive internal lengths yield the strict four-point
+condition for each displayed quartet.
+\end{proof}
+
+In particular, node-specific ancestral compositions and
+noncommuting generators do not disrupt additivity under the
+coherent single schedule. Example 3 of \cite{allman} concerns a
+different case, in which averaging over substitution classes changes
+the pair matrix before taking its determinant and can destroy the
+four-point condition. The theorem identifies topology and the
+effective lengths in (4). Those lengths include a coalescent
+contribution.
+
+\paragraph{Computing frequencies.}
+If a population epoch has constant generator \(Q\) and pair
+coalescence rate \(c\), let \(t\) increase forward from its older
+endpoint. Let \(\pi(t)\) be the one-lineage composition and
+\(F(t)\) the two-lineage frequency matrix with both lineages
+entering at \(t\). Conditioning on a coalescence in the last
+increment of length \(dt\) gives
+\[
+ \dot\pi(t)=\pi(t)Q,\qquad
+ \dot F(t)=Q^{\mathsf T}F(t)+F(t)Q-cF(t)+c\diag(\pi(t)).
+ \tag{6}\label{eq:ode}
+\]
+Indeed with probability \(1-c\,dt+o(dt)\) the old state
+evolves independently along both increments, and with probability
+\(c\,dt+o(dt)\) the coalesced pair has the source composition
+to first order. Thus a matrix exponential on \(q+q^2\)
+coordinates gives the edge update. For a constant root epoch
+with \(c>0\) and stationary \(\pi\), the starting \(F\) is the
+solution of
+\[
+ (Q^{\mathsf T}-cI/2)F+F(Q-cI/2)=-c\diag(\pi).
+\]
+All eigenvalues of \(Q-cI/2\) have negative real part, so this
+Sylvester equation has a unique solution. The expected Gram matrix
+in (1) satisfies the equation by integrating the exponential root
+waiting-time density.
+
+\section{A quartet with compositional attraction}
+
+\begin{proposition}\label{prop:example}
+There is a four-taxon nonstationary MSC model with positive
+coalescence rates and positive substitution durations such that
+the population Hamming and Jukes--Cantor-corrected distances
+strictly favor the wrong unrooted quartet. Each mismatch
+probability is below \(3/4\), and population logDet yields exactly
+the true split.
+\end{proposition}
+\begin{proof}
+Use the balanced species quartet \(ab|cd\). The ancestral
+population above the root and both internal edges have
+coalescence rate \(1\) and uniform JC mutation with nontrivial
+decay rate \(1/4\). Give both internal edges length \(T\) with
+\(e^{-T/2}=31/32\). The two-lineage ancestral attenuation at the
+root and cherry vertices is
+\(\E[e^{-2(1/4)W}]=2/3\) with \(W\) exponential of rate one.
+This holds at the cherries too because the two lineages
+encounter the same rates along the entire ancestral path.
+
+On the terminal edges, each of unit time with coalescence rate one,
+use reset generators to compositions
+\[
+ p=(3/8,1/8,1/4,1/4),\qquad
+ p'=(1/8,3/8,1/4,1/4),
+\]
+with \(p\) on \(a,c\), and \(p'\) on \(b,d\). Specifically the
+terminal kernel is \(P_x=\tfrac12 I+\tfrac12\mathbf1p_x\);
+it is the exponential of \((\log 2)(\mathbf1p_x-I)\) at unit
+time. The terminal leaf marginals are
+\(\pi_x=\tfrac12(1/4,\ldots,1/4)+\tfrac12p_x\).
+Two leaves of the same composition have
+\(\pi_a\pi_c^{\mathsf T}=1/4+1/128\).
+Opposite compositions have dot product \(1/4-1/128\).
+
+At the relevant cherry vertices the ancestral JC matching
+probability exceeds \(1/4\) by \((3/4)(2/3)=1/2\).
+For paths from the population root to different cherries this
+excess is multiplied by \(e^{-T/2}=31/32\). The terminal kernels
+shrink the excess over the marginal dot product by \(1/4\),
+since each acts as \(\tfrac12 I\) on the centered joint matrix. Writing \(Y_x\) for the state at taxon \(x\), we get
+\begin{align*}
+ \Pr(Y_a=Y_b)&=\Pr(Y_c=Y_d)=47/128,\\
+ \Pr(Y_a=Y_c)&=\Pr(Y_b=Y_d)=97/256,\\
+ \Pr(Y_a=Y_d)&=\Pr(Y_b=Y_c)=93/256.
+\end{align*}
+A mismatch is one minus its matching probability. Within each
+pairing the two mismatch probabilities coincide, and increasing
+the matching probability strictly decreases both Hamming and
+its JC correction. Thus those distances favor \(ac|bd\).
+All three matching probabilities exceed \(1/4\), so their JC
+corrections are defined. The logDet condition in
+Theorem~\ref{thm:add} is strict on both internal population edges.
+\end{proof}
+
+\section{Sampling bias with linked sites}
+
+Let \(X_1,\ldots,X_m\) be independent identically distributed normalized
+pair-frequency tables, one per locus. There may be arbitrary site
+dependence within a locus. Let \(F=\E X_i\), and let \(f\) be the distance
+in (2) as a function of a single table, with row and column sums
+used for the two marginal distributions. If \(F\) has a positive
+determinant and strictly positive row and column sums, set a fixed
+cutoff \(\eta>0\) strictly smaller than all its marginal entries and
+its smallest singular value. Evaluate \(f\) and its derivatives where
+the table satisfies these strict cutoff tests and has positive
+determinant. On the complementary event extend the estimator
+by zero. This convention supplies bounded finite-sample statistics,
+while the cutoff event fails with probability exponentially small
+in \(m\) for fixed \(F,\eta\).
+
+\begin{theorem}\label{thm:bias}
+Put \(\overline X=m^{-1}\sum_i X_i\) for \(m\ge2\). Define the
+curvature-adjusted estimator on the admissible event by
+\[
+ \widehat d_{\rm c}=f(\overline X)
+   -\frac{1}{2m(m-1)}
+     \sum_i D^2 f(\overline X)[X_i-\overline X,X_i-\overline X].
+ \tag{7}\label{eq:bias}
+\]
+Then \(\E\widehat d_{\rm c}-f(F)=O(m^{-2})\). The unadjusted
+bounded estimator has bias
+\[
+ \frac{1}{2m}\E D^2 f(F)[X_1-F,X_1-F]+O(m^{-2}).
+\]
+For a perturbation \(Z\), with table \(A\) and margins \(r=A\mathbf1\)
+and \(s=A^{\mathsf T}\mathbf1\), the Hessian is
+\[
+ D^2 f(A)[Z,Z]=\frac1q\left[
+   \tr((A^{-1}Z)^2)-
+   \frac12\sum_i\frac{(Z\mathbf1)_i^2}{r_i^2}
+   -\frac12\sum_i\frac{(Z^{\mathsf T}\mathbf1)_i^2}{s_i^2}
+ \right].
+\]
+\end{theorem}
+\begin{proof}
+The Hessian formula follows by twice differentiating the
+log determinant and the marginal logarithms.
+Write \(Y_i=X_i-F\), and let \(S=(m-1)^{-1}
+\sum_i(X_i-\overline X)^{\otimes2}\). Independence and centering
+give \(\E S=\E Y_1^{\otimes2}\),
+\(\E\overline Y^{\otimes3}=m^{-2}\E Y_1^{\otimes3}\), and
+\(\E(\overline Y\otimes S)=m^{-1}\E Y_1^{\otimes3}\).
+The latter identity follows by expanding \(S\) as
+\((m-1)^{-1}(\sum_iY_i^{\otimes2}-m\overline Y^{\otimes2})\).
+The fourth absolute moment of \(\|\overline Y\|\) is
+\(O(m^{-2})\) by independence and boundedness.
+A Taylor expansion of \(f(\overline X)\) around \(F\) through
+degree three gives the stated leading bias. An expansion of
+\(D^2 f(\overline X)\) through degree one, contracted with \(S\),
+has expectation \(D^2 f(F):\E S+O(m^{-1})\), using the mixed
+moment identity and the boundedness of \(S\).
+These expansions hold on a fixed neighborhood of \(F\);
+concentration follows by a scalar bounded-sum inequality on
+each table entry. Outside that neighborhood the capped
+estimators, their curvature terms and the Taylor polynomials
+are bounded, so their contributions are exponentially small.
+Subtracting the two expansions proves the result.
+\end{proof}
+
+Gu and Li \cite{guli} derive finite-site bias corrections for
+paralinear and LogDet distances using site-pattern sampling
+variance. Equation (7) estimates the corresponding curvature
+contribution using loci as the independent observations. For
+conditionally independent sites on common genealogies, locus
+variation includes both shared genealogy variation and a finite-site
+term. The correction targets the population logDet outcome. It
+does not convert the population distance into demographic
+time or ensure a smaller error for every finite sample.
+
+\paragraph{Checks and attribution.}
+The accompanying code checks the general nonstationary edge update against
+direct numerical quadrature, reproduces the quartet matching probabilities, and uses binomial enumeration of a synthetic locus
+distribution to check the bias correction. Georgios Aliatimis,
+Ruriko Yoshida, Burak Boyac{\i} and James A. Grant formulated the
+question. The cited works give the published special cases and
+sampling framework. Lean verifies the conditional variance identity,
+weak and strict determinant comparisons, the endpoint distance identity,
+path telescoping, and the quartet probability and Jukes--Cantor inequalities.
+The coalescent factorization and the bias correction use the arguments above.
+
+\begin{thebibliography}{9}
+\bibitem{aliatimis} G. Aliatimis, R. Yoshida, B. Boyac{\i}, and J. A. Grant.
+Covariance decomposition for distance based species tree estimation.
+\emph{BMC Bioinformatics} 27:228, 2026.
+\href{https://doi.org/10.1186/s12859-026-06495-z}{doi:10.1186/s12859-026-06495-z}.
+\bibitem{allman} E. S. Allman, C. Long, and J. A. Rhodes.
+Species tree inference from genomic sequences using the log-det distance.
+\emph{SIAM J.\ Appl.\ Algebra Geometry} 3(1):107--127, 2019.
+\href{https://doi.org/10.1137/18M1194134}{doi:10.1137/18M1194134}.
+\bibitem{guli} X. Gu and W.-H. Li. Bias-corrected paralinear and LogDet
+distances and tests of molecular clocks and phylogenies under
+nonstationary nucleotide frequencies. \emph{Mol.\ Biol.\ Evol.}
+13(10):1375--1383, 1996.
+\href{https://academic.oup.com/mbe/article/13/10/1375/1020361}{Publisher copy}.
+\end{thebibliography}
+\end{document}

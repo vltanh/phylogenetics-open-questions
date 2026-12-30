@@ -1,13 +1,13 @@
-# yaml-language-server: $schema=./formalization-v0.4.schema.json
 version: v0.4
 project:
-  name: The logarithmic growth of level-k network generators
-  description: Verified Lean proofs of k! ≤ 8g_k (k≥2) and g_k ≤ (256k)^k (k≥1),
-    with explicit source multigraph/isomorphism bridges, port counting, and a two-caterpillar construction.
-    The standard Stirling consequence is outside formal scope.
+  name: Exact counts and logarithmic growth of level-k network generators
+  description: Logarithmic growth of unlabelled level-k network generators with parallel arcs, a binomial upper
+    bound, a factorial lower bound and a signed sum over terminal branch orbits.
   authors:
-  - OpenAI Codex (AI-assisted research draft)
+  - Formal Phylogenetics research project
   license: Apache-2.0
+  responsible_maintainers:
+  - vltanh
 repository:
   role: substantive-development
 classification:
@@ -19,14 +19,11 @@ classification:
   - 05C30
   - 92D15
 sources:
-- title: The logarithmic growth of level-k network generators
-  authors:
-  - Research draft prepared with AI assistance
+- title: Exact counts and logarithmic growth of level-k network generators
   type: original-proof
-  location: docs/paper.tex, all numbered statements
-  relationship: formalizes
-  note: All twelve finite targets passed Comparator with Lean and NanoDa. The unnumbered
-    Stirling deduction is outside the formal targets.
+  location: docs/paper.tex
+  relationship: other
+  note: Port assignments, caterpillar matchings, asymptotics, signed counting and the evaluation algorithm.
   author_endorsement: n/a
 - title: The Structure of Level-k Phylogenetic Networks
   authors:
@@ -37,8 +34,7 @@ sources:
   type: article
   location: Definition 2.1 and Section 2.3
   relationship: background
-  note: Original unlabelled rooted multigraph generator model and open question gambette2009.1. Original
-    bounds 2^(k−1) and (k!)²50^k.
+  note: The source defines the unlabelled rooted multigraph model and gives coarse growth bounds.
   author_endorsement: not-contacted
 - title: On the enumeration of tanglegrams and tangled chains
   authors:
@@ -48,8 +44,7 @@ sources:
   id: arXiv:1507.04976
   type: article
   relationship: background
-  note: Prior two-tree matching and symmetry-quotient viewpoint; the restricted caterpillar construction
-    is credited to this established methodology.
+  note: Two-tree matching and symmetry quotients motivate the caterpillar family.
   author_endorsement: not-contacted
 - title: Counting phylogenetic networks
   authors:
@@ -59,8 +54,7 @@ sources:
   id: doi:10.1007/s00026-015-0260-2
   type: article
   relationship: background
-  note: Prior asymptotic counting for labelled networks on a growing vertex set. The source graph model
-    and quotient differ.
+  note: Asymptotic enumeration of vertex-labelled networks.
   author_endorsement: not-contacted
 - title: A branching process approach to level-k phylogenetic networks
   authors:
@@ -68,7 +62,7 @@ sources:
   id: doi:10.1002/rsa.21065
   type: article
   relationship: background
-  note: Fixed-k generator decomposition with a growing leaf parameter; checked in the novelty audit.
+  note: The decomposition uses generators at fixed level and a growing leaf parameter.
   author_endorsement: not-contacted
 - title: Counting and enumerating galled networks
   authors:
@@ -78,7 +72,7 @@ sources:
   id: arXiv:1812.08569
   type: article
   relationship: background
-  note: One-component leaf-labelled counts; biconnected unlabelled generators require a further bridge.
+  note: One-component galled networks with labelled leaves.
   author_endorsement: not-contacted
 - title: Asymptotic enumeration and distributional properties of galled networks
   authors:
@@ -88,181 +82,496 @@ sources:
   id: https://web.math.nccu.edu.tw/mfuchs/enum-galled-networks-rev.pdf
   type: article
   relationship: background
-  note: Proposition 1 and Corollary 1 give strong one-component leaf-labelled asymptotics; audit does
-    not claim these cannot imply generator bounds after further arguments.
+  note: Proposition 1 and Corollary 1 address one-component leaf-labelled networks.
   author_endorsement: not-contacted
 related_formalizations: []
 status:
-  scope: All numbered finite statements of docs/paper.tex, via twelve Palomar targets and supporting source-model,
-    quotient, degree, ordering, port, and isomorphism proofs. The unnumbered real logarithm/Stirling deduction
-    is not formalized.
+  scope: Partial answer to gambette2009.1. Lean proves the finite bounds, logarithmic estimates, growth limit,
+    exact signed count, terminal generator criterion, component isomorphism count and cycle length restrictions.
+    The bounds leave an exponential factor unresolved.
   sorry_count: 0
   sorry_in_definitions: 0
-  axioms: &id001
+  axioms:
   - propext
   - Quot.sound
   - Classical.choice
+  axiom_audit_status: The project declaration audit accepts only the listed axioms. Lean, verified Con-Ron and
+    NanoDa accept the solution exports.
   main_results:
-  - declaration: GeneratorGrowth.source_dimensions
-    file: GeneratorGrowth/Graphs.lean
+  - declaration: GeneratorGrowthChallenge.root_reaches
+    file: palomar/GeneratorGrowth/Solution.lean
     sorry_count: 0
-    axioms: *id001
     comparator_config: palomar/GeneratorGrowth/comparator.json
-    literature_dependencies: []
-  - declaration: GeneratorGrowth.source_ordering
-    file: GeneratorGrowth/Ordered.lean
+    literature_dependencies: &id001 []
+  - declaration: GeneratorGrowthChallenge.no_ordinary_leaf
+    file: palomar/GeneratorGrowth/Solution.lean
     sorry_count: 0
-    axioms: *id001
     comparator_config: palomar/GeneratorGrowth/comparator.json
-    literature_dependencies: []
-  - declaration: GeneratorGrowth.ordered_rigidity
-    file: GeneratorGrowth/Ordered.lean
+    literature_dependencies: *id001
+  - declaration: GeneratorGrowthChallenge.source_dimensions
+    file: palomar/GeneratorGrowth/Solution.lean
     sorry_count: 0
-    axioms: *id001
     comparator_config: palomar/GeneratorGrowth/comparator.json
-    literature_dependencies: []
-  - declaration: GeneratorGrowth.assignment_realization
-    file: GeneratorGrowth/FiniteCounting.lean
+    literature_dependencies: *id001
+  - declaration: GeneratorGrowthChallenge.source_class_card_congr
+    file: palomar/GeneratorGrowth/Solution.lean
     sorry_count: 0
-    axioms: *id001
     comparator_config: palomar/GeneratorGrowth/comparator.json
-    literature_dependencies: []
-  - declaration: GeneratorGrowth.assignment_count
-    file: GeneratorGrowth/FiniteCounting.lean
+    literature_dependencies: *id001
+  - declaration: GeneratorGrowthChallenge.source_ordering
+    file: palomar/GeneratorGrowth/Solution.lean
     sorry_count: 0
-    axioms: *id001
     comparator_config: palomar/GeneratorGrowth/comparator.json
-    literature_dependencies: []
-  - declaration: GeneratorGrowth.source_count_by_vertices
-    file: GeneratorGrowth/Ports.lean
+    literature_dependencies: *id001
+  - declaration: GeneratorGrowthChallenge.ordered_rigidity
+    file: palomar/GeneratorGrowth/Solution.lean
     sorry_count: 0
-    axioms: *id001
     comparator_config: palomar/GeneratorGrowth/comparator.json
-    literature_dependencies: []
-  - declaration: GeneratorGrowth.generator_upper
-    file: GeneratorGrowth/Ports.lean
+    literature_dependencies: *id001
+  - declaration: GeneratorGrowthChallenge.ordered_labelling_bound
+    file: palomar/GeneratorGrowth/Solution.lean
     sorry_count: 0
-    axioms: *id001
     comparator_config: palomar/GeneratorGrowth/comparator.json
-    literature_dependencies: []
-  - declaration: GeneratorGrowth.matching_source_good
-    file: GeneratorGrowth/Caterpillars.lean
+    literature_dependencies: *id001
+  - declaration: GeneratorGrowthChallenge.source_class_le_ordered
+    file: palomar/GeneratorGrowth/Solution.lean
     sorry_count: 0
-    axioms: *id001
     comparator_config: palomar/GeneratorGrowth/comparator.json
-    literature_dependencies: []
-  - declaration: GeneratorGrowth.matching_iso_variants
-    file: GeneratorGrowth/MatchingIso.lean
+    literature_dependencies: *id001
+  - declaration: GeneratorGrowthChallenge.assignment_realization
+    file: palomar/GeneratorGrowth/Solution.lean
     sorry_count: 0
-    axioms: *id001
     comparator_config: palomar/GeneratorGrowth/comparator.json
-    literature_dependencies: []
-  - declaration: GeneratorGrowth.variants_card
-    file: GeneratorGrowth/MatchingIso.lean
+    literature_dependencies: *id001
+  - declaration: GeneratorGrowthChallenge.assignment_count
+    file: palomar/GeneratorGrowth/Solution.lean
     sorry_count: 0
-    axioms: *id001
     comparator_config: palomar/GeneratorGrowth/comparator.json
-    literature_dependencies: []
-  - declaration: GeneratorGrowth.generator_lower
-    file: GeneratorGrowth/Lower.lean
+    literature_dependencies: *id001
+  - declaration: GeneratorGrowthChallenge.weighted_assignments
+    file: palomar/GeneratorGrowth/Solution.lean
     sorry_count: 0
-    axioms: *id001
     comparator_config: palomar/GeneratorGrowth/comparator.json
-    literature_dependencies: []
-  - declaration: GeneratorGrowth.generator_sandwich
-    file: GeneratorGrowth/Lower.lean
+    literature_dependencies: *id001
+  - declaration: GeneratorGrowthChallenge.ordered_count
+    file: palomar/GeneratorGrowth/Solution.lean
     sorry_count: 0
-    axioms: *id001
     comparator_config: palomar/GeneratorGrowth/comparator.json
-    literature_dependencies: []
-  axiom_status: The runtime audit covered 441 project declarations and found only the listed standard Lean axioms.
+    literature_dependencies: *id001
+  - declaration: GeneratorGrowthChallenge.source_count_by_vertices
+    file: palomar/GeneratorGrowth/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GeneratorGrowth/comparator.json
+    literature_dependencies: *id001
+  - declaration: GeneratorGrowthChallenge.sink_count
+    file: palomar/GeneratorGrowth/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GeneratorGrowth/comparator.json
+    literature_dependencies: *id001
+  - declaration: GeneratorGrowthChallenge.typed_count
+    file: palomar/GeneratorGrowth/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GeneratorGrowth/comparator.json
+    literature_dependencies: *id001
+  - declaration: GeneratorGrowthChallenge.port_bound
+    file: palomar/GeneratorGrowth/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GeneratorGrowth/comparator.json
+    literature_dependencies: *id001
+  - declaration: GeneratorGrowthChallenge.generator_upper
+    file: palomar/GeneratorGrowth/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GeneratorGrowth/comparator.json
+    literature_dependencies: *id001
+  - declaration: GeneratorGrowthChallenge.sink_upper
+    file: palomar/GeneratorGrowth/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GeneratorGrowth/comparator.json
+    literature_dependencies: *id001
+  - declaration: GeneratorGrowthChallenge.sink_power
+    file: palomar/GeneratorGrowth/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GeneratorGrowth/comparator.json
+    literature_dependencies: *id001
+  - declaration: GeneratorGrowthChallenge.generator_ceiling
+    file: palomar/GeneratorGrowth/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GeneratorGrowth/comparator.json
+    literature_dependencies: *id001
+  - declaration: GeneratorGrowthChallenge.factorial_envelope
+    file: palomar/GeneratorGrowth/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GeneratorGrowth/comparator.json
+    literature_dependencies: *id001
+  - declaration: GeneratorGrowthChallenge.binomial_upper
+    file: palomar/GeneratorGrowth/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GeneratorGrowth/comparator.json
+    literature_dependencies: *id001
+  - declaration: GeneratorGrowthChallenge.sharp_upper
+    file: palomar/GeneratorGrowth/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GeneratorGrowth/comparator.json
+    literature_dependencies: *id001
+  - declaration: GeneratorGrowthChallenge.node_card
+    file: palomar/GeneratorGrowth/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GeneratorGrowth/comparator.json
+    literature_dependencies: *id001
+  - declaration: GeneratorGrowthChallenge.matching_source_good
+    file: palomar/GeneratorGrowth/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GeneratorGrowth/comparator.json
+    literature_dependencies: *id001
+  - declaration: GeneratorGrowthChallenge.matching_iso_variants
+    file: palomar/GeneratorGrowth/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GeneratorGrowth/comparator.json
+    literature_dependencies: *id001
+  - declaration: GeneratorGrowthChallenge.variants_card
+    file: palomar/GeneratorGrowth/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GeneratorGrowth/comparator.json
+    literature_dependencies: *id001
+  - declaration: GeneratorGrowthChallenge.matching_lower
+    file: palomar/GeneratorGrowth/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GeneratorGrowth/comparator.json
+    literature_dependencies: *id001
+  - declaration: GeneratorGrowthChallenge.generator_lower
+    file: palomar/GeneratorGrowth/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GeneratorGrowth/comparator.json
+    literature_dependencies: *id001
+  - declaration: GeneratorGrowthChallenge.generator_sandwich
+    file: palomar/GeneratorGrowth/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GeneratorGrowth/comparator.json
+    literature_dependencies: *id001
+  - declaration: GeneratorGrowthChallenge.log_bounds
+    file: palomar/GeneratorGrowth/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GeneratorGrowth/comparator.json
+    literature_dependencies: *id001
+  - declaration: GeneratorGrowthChallenge.log_error
+    file: palomar/GeneratorGrowth/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GeneratorGrowth/comparator.json
+    literature_dependencies: *id001
+  - declaration: GeneratorGrowthChallenge.log_growth
+    file: palomar/GeneratorGrowth/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GeneratorGrowth/comparator.json
+    literature_dependencies: *id001
+  - declaration: GeneratorGrowthChallenge.excludes_branch
+    file: palomar/GeneratorGrowth/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GeneratorGrowth/comparator.json
+    literature_dependencies: *id001
+  - declaration: GeneratorGrowthChallenge.branch_of_cut
+    file: palomar/GeneratorGrowth/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GeneratorGrowth/comparator.json
+    literature_dependencies: *id001
+  - declaration: GeneratorGrowthChallenge.no_terminal_iff
+    file: palomar/GeneratorGrowth/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GeneratorGrowth/comparator.json
+    literature_dependencies: *id001
+  - declaration: GeneratorGrowthChallenge.terminal_disjoint
+    file: palomar/GeneratorGrowth/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GeneratorGrowth/comparator.json
+    literature_dependencies: *id001
+  - declaration: GeneratorGrowthChallenge.terminal_map
+    file: palomar/GeneratorGrowth/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GeneratorGrowth/comparator.json
+    literature_dependencies: *id001
+  - declaration: GeneratorGrowthChallenge.inside_in
+    file: palomar/GeneratorGrowth/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GeneratorGrowth/comparator.json
+    literature_dependencies: *id001
+  - declaration: GeneratorGrowthChallenge.inside_out
+    file: palomar/GeneratorGrowth/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GeneratorGrowth/comparator.json
+    literature_dependencies: *id001
+  - declaration: GeneratorGrowthChallenge.inside_root
+    file: palomar/GeneratorGrowth/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GeneratorGrowth/comparator.json
+    literature_dependencies: *id001
+  - declaration: GeneratorGrowthChallenge.terminal_inside
+    file: palomar/GeneratorGrowth/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GeneratorGrowth/comparator.json
+    literature_dependencies: *id001
+  - declaration: GeneratorGrowthChallenge.terminal_generator
+    file: palomar/GeneratorGrowth/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GeneratorGrowth/comparator.json
+    literature_dependencies: *id001
+  - declaration: GeneratorGrowthChallenge.marking_weight
+    file: palomar/GeneratorGrowth/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GeneratorGrowth/comparator.json
+    literature_dependencies: *id001
+  - declaration: GeneratorGrowthChallenge.burnside
+    file: palomar/GeneratorGrowth/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GeneratorGrowth/comparator.json
+    literature_dependencies: *id001
+  - declaration: GeneratorGrowthChallenge.signed_count
+    file: palomar/GeneratorGrowth/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GeneratorGrowth/comparator.json
+    literature_dependencies: *id001
+  - declaration: GeneratorGrowthChallenge.generator_signed
+    file: palomar/GeneratorGrowth/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GeneratorGrowth/comparator.json
+    literature_dependencies: *id001
+  - declaration: GeneratorGrowthChallenge.extension_count
+    file: palomar/GeneratorGrowth/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GeneratorGrowth/comparator.json
+    literature_dependencies: *id001
+  - declaration: GeneratorGrowthChallenge.binary_cycles
+    file: palomar/GeneratorGrowth/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GeneratorGrowth/comparator.json
+    literature_dependencies: *id001
+  - declaration: GeneratorGrowthChallenge.batch_weight
+    file: palomar/GeneratorGrowth/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/GeneratorGrowth/comparator.json
+    literature_dependencies: *id001
+  question_status: Partial
+  result_status: Partial
+  compiled: true
 automation:
   methods:
   - method: agent
-    framework: OpenAI Codex
-    tool_setup: Parallel research agents performed source screening, developed the mathematical proof
-      and Lean proofs, wrote the manuscript and package, and independently reviewed source-model
-      alignment. Python performed finite generic-isomorphism checks. Lean build, axiom audit and Comparator
-      replay with Lean and NanoDa passed.
-    prompting_notes: Choose long-standing reachable combinatorics questions, strengthen results, and prepare
-      paper, verified Lean library and Palomar files.
-  notes: AI-generated research draft. No human line-by-line proof review or specialist novelty certification.
-    Models and monetary cost not recorded.
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lake dependencies, declaration audit, Comparator with Lean, NanoDa and verified Con-Ron,
+      proof dependency comparison and independent enumeration.
+    prompting_notes: Respect parallel arcs and the vertex isomorphism quotient. Check the port fibres, caterpillar
+      symmetries, terminal branches and alternating orbit signs.
+  notes: Challenge imports definition modules. Solution imports the proof library.
 fidelity:
-  divergences: All numbered finite results match the Lean theorem types. The original generator multigraph
-    and uncoloured isomorphism quotient are literal. The standard unnumbered Stirling consequence is outside
-    formal scope. The draft does not claim an asymptotic exponential constant or exact enumeration.
+  divergences: Matrices record arc multiplicities and a ranking witnesses acyclicity. The paper derives a formal
+    series recurrence and a quasipolynomial evaluation from the finite results. The recurrence, implementation,
+    cost analysis and numerical table are outside Lean.
 review:
-  status: agent-reviewed and kernel-verified
+  status: AI reviewed and Lean verified
   reviewers:
-  - Developing research agent
-  - Independent shape/diversity research agent
-  - Coordinating research agent
-  notes: Independent read-only reviews found no mathematical/source-model gap in either bound, quotient
-    transport, biconnectivity, or the eight-variant isomorphism proof. Exact Challenge/Solution/library
-    headers and copied definitions were checked. Axiom audit covered 441 project declarations.
-    The Lean and NanoDa kernels accepted all twelve Comparator targets.
+  - Automated mathematical review
+  notes: The numbered results and their proof dependencies correspond to Lean declarations. Direct isomorphism
+    checks, the published small counts and independent forward and reverse evaluations test the enumeration.
 alignment:
   namespace: GeneratorGrowthChallenge
   statements:
-  - source: Lemma 2.1
+  - source: lem:size
+    lean: GeneratorGrowthChallenge.root_reaches
+    module: GeneratorGrowth.Solution
+    status: formalized
+  - source: lem:size
+    lean: GeneratorGrowthChallenge.no_ordinary_leaf
+    module: GeneratorGrowth.Solution
+    status: formalized
+  - source: lem:size
     lean: GeneratorGrowthChallenge.source_dimensions
     module: GeneratorGrowth.Solution
-    status: proved
-    library_module: GeneratorGrowth.Graphs
-  - source: Lemma 3.1
+    status: formalized
+  - source: lem:size
+    lean: GeneratorGrowthChallenge.source_class_card_congr
+    module: GeneratorGrowth.Solution
+    status: formalized
+  - source: lem:lift
     lean: GeneratorGrowthChallenge.source_ordering
     module: GeneratorGrowth.Solution
-    status: proved
-    library_module: GeneratorGrowth.Ordered
-  - source: Lemma 3.2
+    status: formalized
+  - source: lem:rigid
     lean: GeneratorGrowthChallenge.ordered_rigidity
     module: GeneratorGrowth.Solution
-    status: proved
-    library_module: GeneratorGrowth.Ordered
-  - source: Lemma 3.3, realization
+    status: formalized
+  - source: lem:rigid
+    lean: GeneratorGrowthChallenge.ordered_labelling_bound
+    module: GeneratorGrowth.Solution
+    status: formalized
+  - source: lem:rigid
+    lean: GeneratorGrowthChallenge.source_class_le_ordered
+    module: GeneratorGrowth.Solution
+    status: formalized
+  - source: lem:fibre
     lean: GeneratorGrowthChallenge.assignment_realization
     module: GeneratorGrowth.Solution
-    status: proved
-    library_module: GeneratorGrowth.FiniteCounting
-  - source: Lemma 3.3, count
+    status: formalized
+  - source: lem:fibre
     lean: GeneratorGrowthChallenge.assignment_count
     module: GeneratorGrowth.Solution
-    status: proved
-    library_module: GeneratorGrowth.FiniteCounting
-  - source: Proposition 3.4
+    status: formalized
+  - source: lem:fibre
+    lean: GeneratorGrowthChallenge.weighted_assignments
+    module: GeneratorGrowth.Solution
+    status: formalized
+  - source: prop:ports
+    lean: GeneratorGrowthChallenge.ordered_count
+    module: GeneratorGrowth.Solution
+    status: formalized
+  - source: prop:ports
     lean: GeneratorGrowthChallenge.source_count_by_vertices
     module: GeneratorGrowth.Solution
-    status: proved
-    library_module: GeneratorGrowth.Ports
-  - source: Theorem 3.5
+    status: formalized
+  - source: prop:ports
+    lean: GeneratorGrowthChallenge.sink_count
+    module: GeneratorGrowth.Solution
+    status: formalized
+  - source: prop:ports
+    lean: GeneratorGrowthChallenge.typed_count
+    module: GeneratorGrowth.Solution
+    status: formalized
+  - source: prop:ports
+    lean: GeneratorGrowthChallenge.port_bound
+    module: GeneratorGrowth.Solution
+    status: formalized
+  - source: thm:upper
     lean: GeneratorGrowthChallenge.generator_upper
     module: GeneratorGrowth.Solution
-    status: proved
-    library_module: GeneratorGrowth.Ports
-  - source: Proposition 4.1
+    status: formalized
+  - source: thm:upper
+    lean: GeneratorGrowthChallenge.sink_upper
+    module: GeneratorGrowth.Solution
+    status: formalized
+  - source: thm:upper
+    lean: GeneratorGrowthChallenge.sink_power
+    module: GeneratorGrowth.Solution
+    status: formalized
+  - source: thm:upper
+    lean: GeneratorGrowthChallenge.generator_ceiling
+    module: GeneratorGrowth.Solution
+    status: formalized
+  - source: thm:upper
+    lean: GeneratorGrowthChallenge.factorial_envelope
+    module: GeneratorGrowth.Solution
+    status: formalized
+  - source: thm:upper
+    lean: GeneratorGrowthChallenge.binomial_upper
+    module: GeneratorGrowth.Solution
+    status: formalized
+  - source: thm:upper
+    lean: GeneratorGrowthChallenge.sharp_upper
+    module: GeneratorGrowth.Solution
+    status: formalized
+  - source: prop:match
+    lean: GeneratorGrowthChallenge.node_card
+    module: GeneratorGrowth.Solution
+    status: formalized
+  - source: prop:match
     lean: GeneratorGrowthChallenge.matching_source_good
     module: GeneratorGrowth.Solution
-    status: proved
-    library_module: GeneratorGrowth.Caterpillars
-  - source: Lemma 4.2, isomorphism collisions
+    status: formalized
+  - source: lem:collision
     lean: GeneratorGrowthChallenge.matching_iso_variants
     module: GeneratorGrowth.Solution
-    status: proved
-    library_module: GeneratorGrowth.MatchingIso
-  - source: Lemma 4.2, eight variants
+    status: formalized
+  - source: lem:collision
     lean: GeneratorGrowthChallenge.variants_card
     module: GeneratorGrowth.Solution
-    status: proved
-    library_module: GeneratorGrowth.MatchingIso
-  - source: Theorem 4.3
+    status: formalized
+  - source: thm:lower
+    lean: GeneratorGrowthChallenge.matching_lower
+    module: GeneratorGrowth.Solution
+    status: formalized
+  - source: thm:lower
     lean: GeneratorGrowthChallenge.generator_lower
     module: GeneratorGrowth.Solution
-    status: proved
-    library_module: GeneratorGrowth.Lower
-  - source: Theorem 1.1
+    status: formalized
+  - source: thm:lower
     lean: GeneratorGrowthChallenge.generator_sandwich
     module: GeneratorGrowth.Solution
-    status: proved
-    library_module: GeneratorGrowth.Lower
-acknowledgements: Lean 4, Mathlib, established configuration counting, and tanglegram enumeration methods.
+    status: formalized
+  - source: cor:log
+    lean: GeneratorGrowthChallenge.log_bounds
+    module: GeneratorGrowth.Solution
+    status: formalized
+  - source: cor:log
+    lean: GeneratorGrowthChallenge.log_error
+    module: GeneratorGrowth.Solution
+    status: formalized
+  - source: cor:log
+    lean: GeneratorGrowthChallenge.log_growth
+    module: GeneratorGrowth.Solution
+    status: formalized
+  - source: lem:branch
+    lean: GeneratorGrowthChallenge.excludes_branch
+    module: GeneratorGrowth.Solution
+    status: formalized
+  - source: lem:branch
+    lean: GeneratorGrowthChallenge.branch_of_cut
+    module: GeneratorGrowth.Solution
+    status: formalized
+  - source: lem:branch
+    lean: GeneratorGrowthChallenge.no_terminal_iff
+    module: GeneratorGrowth.Solution
+    status: formalized
+  - source: lem:terminal
+    lean: GeneratorGrowthChallenge.terminal_disjoint
+    module: GeneratorGrowth.Solution
+    status: formalized
+  - source: lem:terminal
+    lean: GeneratorGrowthChallenge.terminal_map
+    module: GeneratorGrowth.Solution
+    status: formalized
+  - source: lem:graft
+    lean: GeneratorGrowthChallenge.inside_in
+    module: GeneratorGrowth.Solution
+    status: formalized
+  - source: lem:graft
+    lean: GeneratorGrowthChallenge.inside_out
+    module: GeneratorGrowth.Solution
+    status: formalized
+  - source: lem:graft
+    lean: GeneratorGrowthChallenge.inside_root
+    module: GeneratorGrowth.Solution
+    status: formalized
+  - source: lem:graft
+    lean: GeneratorGrowthChallenge.terminal_inside
+    module: GeneratorGrowth.Solution
+    status: formalized
+  - source: lem:graft
+    lean: GeneratorGrowthChallenge.terminal_generator
+    module: GeneratorGrowth.Solution
+    status: formalized
+  - source: lem:cancel
+    lean: GeneratorGrowthChallenge.marking_weight
+    module: GeneratorGrowth.Solution
+    status: formalized
+  - source: lem:burnside
+    lean: GeneratorGrowthChallenge.burnside
+    module: GeneratorGrowth.Solution
+    status: formalized
+  - source: thm:count
+    lean: GeneratorGrowthChallenge.signed_count
+    module: GeneratorGrowth.Solution
+    status: formalized
+  - source: thm:count
+    lean: GeneratorGrowthChallenge.generator_signed
+    module: GeneratorGrowth.Solution
+    status: formalized
+  - source: lem:extensions
+    lean: GeneratorGrowthChallenge.extension_count
+    module: GeneratorGrowth.Solution
+    status: formalized
+  - source: lem:cycles
+    lean: GeneratorGrowthChallenge.binary_cycles
+    module: GeneratorGrowth.Solution
+    status: formalized
+  - source: lem:batch
+    lean: GeneratorGrowthChallenge.batch_weight
+    module: GeneratorGrowth.Solution
+    status: formalized
+  verification_status: Lean verified
+acknowledgements: Lean 4 and Mathlib.

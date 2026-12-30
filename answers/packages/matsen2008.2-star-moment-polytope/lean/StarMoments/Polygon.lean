@@ -1,4 +1,10 @@
-import StarMoments.Defs
+module
+
+public import StarMoments.Defs
+
+@[expose] public section
+
+noncomputable section
 
 namespace StarMoments
 
@@ -55,7 +61,7 @@ lemma upper_vertex {k n : ℕ} (hn : 4 ≤ n) (hkn : k ≤ n) :
   · have h : (4 : ℝ) ≤ n := by exact_mod_cast hn
     have h₂ : 0 ≤ (n : ℝ) - 2 := by linarith
     have h₃ : 0 ≤ (n : ℝ) - 3 := by linarith
-    interval_cases k <;> simp [fourCount, pairCount, raySlope] <;> positivity
+    interval_cases k <;> simp [fourCount, pairCount, raySlope]; positivity
   · rw [four_factor, mul_comm (raySlope n)]
     exact mul_le_mul_of_nonneg_left
       (ray_mono (Nat.le_of_not_gt hk) hkn) (pair_nonneg k)
@@ -157,10 +163,10 @@ lemma weight_algebra (m : ℕ) (hm : 3 ≤ m) (X Y : ℝ) :
   simp only [pairCount, fourCount, raySlope, edgeSlope, edgeOffset,
     Nat.cast_add, Nat.cast_one]
   constructor
-  · field_simp [hm0, hm1, hm2, hmp] <;> ring
+  · field_simp [hm0, hm1, hm2, hmp]; ring
   constructor <;> field_simp [hm0, hm1, hm2, hmp] <;> ring
 
-/-- Explicit fan triangulation: only cardinalities 0, m, m+1 are needed. -/
+/-- `thm:polygon` Adjacent rays yield explicit barycentric weights. -/
 theorem halfspaces_certificate {n : ℕ} (hn : 4 ≤ n) {X Y : ℝ}
     (h : Halfspaces n X Y) : Nonempty (FanCertificate n X Y) := by
   rcases h with ⟨hX, hXN, hY, hYX, hlower⟩
@@ -201,6 +207,7 @@ theorem halfspaces_certificate {n : ℕ} (hn : 4 ≤ n) {X Y : ℝ}
   have := hlower m hm hmn
   linarith
 
+/-- `thm:polygon` Each fan certificate yields a mixture. -/
 theorem certificate_projection {n : ℕ} {X Y : ℝ}
     (c : FanCertificate n X Y) : InProjection n X Y := by
   refine ⟨3, ![1 - c.a - c.b, c.a, c.b], ![0, c.m, c.m + 1], ?_, ?_, ?_, ?_, ?_⟩
@@ -219,7 +226,7 @@ theorem certificate_projection {n : ℕ} {X Y : ℝ}
   · simpa [Fin.sum_univ_succ, pairCount] using c.pair_eq
   · simpa [Fin.sum_univ_succ, fourCount] using c.four_eq
 
-/-- Complete, uniform, constructive H-description. -/
+/-- `thm:polygon` Cardinality mixtures have an exact halfspace description. -/
 theorem projection_iff_halfspaces {n : ℕ} (hn : 4 ≤ n) (X Y : ℝ) :
     InProjection n X Y ↔ Halfspaces n X Y := by
   constructor
@@ -228,6 +235,7 @@ theorem projection_iff_halfspaces {n : ℕ} (hn : 4 ≤ n) (X Y : ℝ) :
     rcases halfspaces_certificate hn h with ⟨c⟩
     exact certificate_projection c
 
+/-- `cor:small` The normalized quartet projection. -/
 theorem normalized_four (x y : ℝ) :
     NormalizedProjection 4 x y ↔
       0 ≤ x ∧ x ≤ 1 ∧ 0 ≤ y ∧ y ≤ x ∧ 2 * x - 1 ≤ y := by
@@ -248,6 +256,7 @@ theorem normalized_four (x y : ℝ) :
     norm_num [edgeSlope, edgeOffset]
     linarith
 
+/-- `cor:small` The normalized quintet projection. -/
 theorem normalized_five (x y : ℝ) :
     NormalizedProjection 5 x y ↔
       0 ≤ x ∧ x ≤ 1 ∧ 0 ≤ y ∧ y ≤ x ∧

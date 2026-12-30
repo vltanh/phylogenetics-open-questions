@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
 """Exact transversal STAR distances in O(M n^2) arithmetic operations per locus.
 
-Input: rooted binary gene trees, one Newick tree per nonempty line, and a JSON
+Supply rooted binary gene trees, one Newick tree per nonempty line, and a JSON
 mapping from individual labels to species. Every locus must represent every
 species. Branch lengths and internal labels are ignored. Only the Python
 standard library is used. --float trades exact fractions for floating point.
 
-Example:
     python3 transversal_star.py genes.nwk species.json --tree
 
 The library function supports fixed nonnegative individual sampling weights.
@@ -19,9 +18,10 @@ from __future__ import annotations
 import argparse
 import itertools
 import json
+import math
+import random
 import re
 import sys
-from collections import Counter
 from fractions import Fraction
 
 
@@ -33,53 +33,56 @@ def leaves(tree):
         if isinstance(node, str):
             result.append(node)
         else:
+            if len(node) != 2:
+                raise ValueError("Each internal vertex must have two children")
             stack.append(node[1])
             stack.append(node[0])
     return result
 
 
 def parse_newick(text):
-    """Read a rooted binary Newick tree, including quoted individual labels."""
-    tokens = re.findall(r"'(?:[^']|'')*'|[^\s(),:;]+|[(),:;]", text)
+    """Read a rooted binary tree iteratively, including Newick-quoted labels."""
+    tokens = re.findall(r"'(?:[^']|'')*'|[^\s'(),:;]+|[(),:;]|'", text)
     pos = 0
+
+    def label():
+        nonlocal pos
+        if pos == len(tokens) or tokens[pos] in {"(", ")", ",", ":", ";", "'"}:
+            raise ValueError("Expected a leaf or node label")
+        value = tokens[pos]
+        pos += 1
+        return value[1:-1].replace("''", "'") if value.startswith("'") else value
 
     def suffix():
         nonlocal pos
         if pos < len(tokens) and tokens[pos] == ":":
             pos += 1
-            if pos == len(tokens) or tokens[pos] in "(),:;":
-                raise ValueError("Missing branch length after ':'")
-            float(tokens[pos])
+            if pos == len(tokens) or not math.isfinite(float(tokens[pos])):
+                raise ValueError("Expected a finite branch length")
             pos += 1
 
-    def subtree():
-        nonlocal pos
-        if pos == len(tokens):
-            raise ValueError("Unexpected end of Newick")
-        if tokens[pos] == "(":
+    stack = []
+    while True:
+        while pos < len(tokens) and tokens[pos] == "(":
+            stack.append(None)
             pos += 1
-            left = subtree()
-            if pos == len(tokens) or tokens[pos] != ",":
-                raise ValueError("A rooted binary node must have two children")
-            pos += 1
-            right = subtree()
-            if pos == len(tokens) or tokens[pos] != ")":
-                raise ValueError("Only rooted binary Newick input is supported")
-            pos += 1
-            if pos < len(tokens) and tokens[pos] not in {",", ")", ":", ";"}:
-                pos += 1  # Ignore an internal label or support value.
-            suffix()
-            return (left, right)
-        label = tokens[pos]
-        if label in {",", ")", ":", ";"}:
-            raise ValueError(f"Unexpected token {label!r}")
-        pos += 1
+        tree = label()
         suffix()
-        if label.startswith("'"):
-            label = label[1:-1].replace("''", "'")
-        return label
+        while stack and stack[-1] is not None:
+            if pos == len(tokens) or tokens[pos] != ")":
+                raise ValueError("A rooted binary node must have exactly two children")
+            pos += 1
+            tree = (stack.pop(), tree)
+            if pos < len(tokens) and tokens[pos] not in {",", ")", ":", ";"}:
+                label()
+            suffix()
+        if not stack:
+            break
+        if pos == len(tokens) or tokens[pos] != ",":
+            raise ValueError("Expected a second child")
+        pos += 1
+        stack[-1] = tree
 
-    tree = subtree()
     if pos < len(tokens) and tokens[pos] == ";":
         pos += 1
     if pos != len(tokens):
@@ -114,12 +117,47 @@ def products_excluding_pairs(factors, one):
     return out
 
 
+def individual_weights(labels, sample_weights):
+    if sample_weights is None:
+        return {a: Fraction(1) for a in labels}
+    missing = set(labels) - set(sample_weights)
+    if missing:
+        raise ValueError(f"Missing weights for individuals {sorted(missing)}")
+    raw = {a: Fraction(sample_weights[a]) for a in labels}
+    if any(w < 0 for w in raw.values()):
+        raise ValueError("Individual sampling weights must be nonnegative")
+    return raw
+
+
+def random_selector(tree, species_of, sample_weights, rng):
+    """Draw one representative per species with exact rational probabilities."""
+    labels = leaves(tree)
+    raw = individual_weights(labels, sample_weights)
+    groups = {}
+    for a in labels:
+        groups.setdefault(species_of[a], []).append(a)
+    chosen = dict.fromkeys(labels, 0)
+    for group in groups.values():
+        scale = math.lcm(*(raw[a].denominator for a in group))
+        masses = [int(raw[a] * scale) for a in group]
+        total = sum(masses)
+        if total == 0:
+            raise ValueError("Every species needs positive total sampling weight")
+        draw = rng.randrange(total)
+        for a, mass in zip(group, masses):
+            draw -= mass
+            if draw < 0:
+                chosen[a] = 1
+                break
+    return chosen
+
+
 def transversal_star(tree, species_of, species=None, sample_weights=None, exact=True):
     """Return (species_order, distance_matrix) for one fully covered locus.
 
     Tree is a leaf string or a pair of trees. Mapping species_of assigns each
     individual to a species. Uniform within-species choice is the default.
-    Optional weights are normalized within each species, not across species.
+    Optional weights are normalized within each species.
     """
     labels = leaves(tree)
     if len(set(labels)) != len(labels):
@@ -142,25 +180,28 @@ def transversal_star(tree, species_of, species=None, sample_weights=None, exact=
     if n < 2:
         raise ValueError("At least two species are required")
     index = {s: i for i, s in enumerate(species)}
-    weights = {a: number(1 if sample_weights is None else sample_weights[a]) for a in labels}
-    if any(w < 0 for w in weights.values()):
-        raise ValueError("Individual sampling weights must be nonnegative")
-    totals = [zero for _ in species]
+    weights = individual_weights(labels, sample_weights)
+    totals = [Fraction(0)] * n
     for a in labels:
         totals[index[species_of[a]]] += weights[a]
     if any(t == 0 for t in totals):
         raise ValueError("Every species needs positive total sampling weight")
-    leafmass = {a: weights[a] / totals[index[species_of[a]]] for a in labels}
+    leafmass = {a: number(weights[a] / totals[index[species_of[a]]]) for a in labels}
     depth = [[zero for _ in species] for _ in species]
 
-    def visit(node):
+    work = [(tree, False)]
+    values = []
+    while work:
+        node, ready = work.pop()
         if isinstance(node, str):
-            v = [zero for _ in species]
+            v = [zero] * n
             v[index[species_of[node]]] = leafmass[node]
-            return v
-        if len(node) != 2:
-            raise ValueError("Only binary rooted trees are supported")
-        left, right = visit(node[0]), visit(node[1])
+            values.append(v)
+            continue
+        if not ready:
+            work.extend([(node, True), (node[1], False), (node[0], False)])
+            continue
+        right, left = values.pop(), values.pop()
         avoid_right = products_excluding_pairs([one - p for p in right], one)
         avoid_left = products_excluding_pairs([one - p for p in left], one)
         for i in range(n):
@@ -169,41 +210,48 @@ def transversal_star(tree, species_of, species=None, sample_weights=None, exact=
                 term += right[i] * right[j] * (one - avoid_left[i][j])
                 depth[i][j] += term
                 depth[j][i] += term
-        return [left[i] + right[i] for i in range(n)]
-
-    visit(tree)
+        values.append([min(one, left[i] + right[i]) for i in range(n)])
     distances = [[zero if i == j else 2 * (n - depth[i][j])
                   for j in range(n)] for i in range(n)]
     return species, distances
 
 
-def average_loci(trees, species_of, locus_weights=None, exact=True):
-    """Average locus matrices with deterministic nonnegative locus weights."""
+def average_loci(trees, species_of, locus_weights=None, exact=True,
+                 sample_weights=None, rng=None):
+    """Combine loci with deterministic weights and optional representative draws."""
     trees = list(trees)
     if not trees:
         raise ValueError("At least one gene tree is required")
-    species = sorted({species_of[a] for a in leaves(trees[0])})
+    species = sorted(set(species_of.values()))
     number = Fraction if exact else float
-    weights = ([number(1) for _ in trees] if locus_weights is None
-               else [number(w) for w in locus_weights])
+    weights = ([Fraction(1)] * len(trees) if locus_weights is None
+               else [Fraction(w) for w in locus_weights])
     if len(weights) != len(trees) or any(w < 0 for w in weights) or sum(weights) <= 0:
         raise ValueError("Supply one nonnegative locus weight per tree, with positive total")
     weight_sum = sum(weights)
     n = len(species)
     result = [[number(0) for _ in species] for _ in species]
     for tree, weight in zip(trees, weights):
-        _, matrix = transversal_star(tree, species_of, species=species, exact=exact)
+        missing = set(leaves(tree)) - set(species_of)
+        if missing:
+            raise ValueError(f"Unmapped individuals {sorted(missing)}")
+        sampling = sample_weights
+        if rng is not None:
+            sampling = random_selector(tree, species_of, sample_weights, rng)
+        _, matrix = transversal_star(tree, species_of, species=species, exact=exact,
+                                     sample_weights=sampling)
+        share = number(weight / weight_sum)
         for i in range(n):
             for j in range(n):
-                result[i][j] += weight * matrix[i][j] / weight_sum
+                result[i][j] += share * matrix[i][j]
     return species, result
 
 
 def upgma(species, distances):
-    """A deterministic rooted topology; ties use the species ordering.
+    """A deterministic rooted topology with ties resolved by species ordering.
 
     This conventional O(n^3) assembly is separate from the O(M n^2) locus step.
-    Edge lengths are omitted: STAR distances are not coalescent-unit lengths.
+    The output gives only the topology.
     """
     def quote(label):
         return "'" + str(label).replace("'", "''") + "'"
@@ -234,6 +282,9 @@ def main():
     parser.add_argument("gene_trees", help="one rooted binary Newick tree per line")
     parser.add_argument("species_map", help="JSON map from individual labels to species")
     parser.add_argument("--weights", help="JSON list of deterministic locus weights")
+    parser.add_argument("--individual-weights", help="JSON map from individuals to fixed weights")
+    parser.add_argument("--sample", action="store_true", help="draw one representative per species")
+    parser.add_argument("--seed", type=int, help="random seed for --sample")
     parser.add_argument("--float", action="store_true", help="use floating point instead of exact fractions")
     parser.add_argument("--tree", action="store_true", help="write an UPGMA topology to stderr")
     args = parser.parse_args()
@@ -244,8 +295,17 @@ def main():
     weights = None
     if args.weights:
         with open(args.weights, encoding="utf-8") as handle:
-            weights = json.load(handle)
-    names, matrix = average_loci(trees, mapping, weights, exact=not args.float)
+            weights = json.load(handle, parse_float=Fraction)
+    samples = None
+    if args.individual_weights:
+        with open(args.individual_weights, encoding="utf-8") as handle:
+            samples = json.load(handle, parse_float=Fraction)
+    if args.seed is not None and not args.sample:
+        parser.error("--seed requires --sample")
+    names, matrix = average_loci(
+        trees, mapping, weights, exact=not args.float, sample_weights=samples,
+        rng=random.Random(args.seed) if args.sample else None,
+    )
     print("species\t" + "\t".join(names))
     for name, row in zip(names, matrix):
         print(name + "\t" + "\t".join(str(x) for x in row))

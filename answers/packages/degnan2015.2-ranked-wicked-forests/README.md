@@ -1,62 +1,14 @@
-# Five taxa are sufficient and necessary for a ranked wicked forest
+# The smallest ranked wicked forests and their exact interval region
 
-**Question:** `degnan2015.2`, posed in Section 4 of [Degnan–Rhodes (2015)](https://doi.org/10.1016/j.tpb.2015.08.007). The published example has ten taxa; the minimum was left open.
+[Manuscript](docs/paper.pdf) · [TeX](docs/paper.tex) · [Proof map](docs/FORMALIZATION.md) · [Verification](VERIFICATION.md)
 
-**Result:** the exact minimum is **five**. Two species trees with different unranked labeled topologies form a reciprocal pair:
+The minimum in [Degnan and Rhodes, Section 4](https://doi.org/10.1016/j.tpb.2015.08.007) (`degnan2015.2`) is **five taxa**. A forest at this minimum has exactly two members. Every such pair, up to simultaneous relabeling, has merger clades
 
-- `S = (((a,b),c),(d,e))`, with mergers ordered youngest first as `de, ab, abc, abcde`.
-- `T = ((a,b),(c,(d,e)))`, with mergers ordered youngest first as `ab, de, cde, abcde`.
+| Ranking | Youngest | Next | Next | Root |
+| --- | --- | --- | --- | --- |
+| L | de | ab | abc | abcde |
+| R | ab | de | cde | abcde |
 
-Both use consecutive speciation intervals `log(1000/999), log(1000/999), log(10/9)`. All are strictly positive. Each tree generates the other's matching ranked topology with probability `941691802563/100000000000000`, exceeding its own matching probability `468682306229/50000000000000` by exactly **`865438021/20000000000000 > 0`**. The probability gap is about `0.00004327190105`.
+At consecutive intervals log(1000/999), log(1000/999), log(10/9) each tree generates the other's ranked gene topology more often than its own. The exact difference is 865438021/20000000000000. Their unranked labeled topologies differ as well.
 
-The entire three-variable region for this pair is also characterized by an explicit polynomial inequality, separately applicable to each member's interval vector. The construction therefore persists on an open set of positive branch lengths. The definition requires the rival to beat the matching ranked gene tree; it does not require it to be the globally most probable gene tree.
-
-[Draft paper](docs/paper.pdf) · [Paper source](docs/paper.tex) · [Lean definitions](lean/RankedForests/Defs.lean) · [Lean draft proofs](lean/RankedForests/Main.lean) · [Independent exact checker](checks/verify.py)
-
-## Verification status
-
-The mathematical calculations were checked with exact rational arithmetic. A separate 431-state continuous-time Markov chain agreed on all 180 ranked-gene-tree probabilities for both species trees. Both distributions also sum **symbolically** to one. All **335** ordered comparisons through four taxa have exact nonnegative Bernstein certificates, so the minimum theorem includes the complete lower bound.
-
-The pinned Lean build and axiom audit passed for 94 project declarations. Lean and NanoDa accepted all nine Comparator targets. The finite certificates use kernel reduction. The manuscript records the initial source review.
-
-The formal probability definition is the standard finite ranked-history likelihood, computed from lineage partitions and allowed coalescent mergers. The paper derives its continuous-time interpretation. A separate measure-theoretic coalescent process and its equivalence to this finite likelihood have not been formalized.
-
-## Paper–Lean correspondence
-
-| Paper claim | Lean declaration |
-|---|---|
-| Four general five-taxon likelihood polynomials | `five_polynomials` |
-| Explicit positive-length parameters and exact probabilities | `witness_parameters`, `witness_values`, `five_wicked` |
-| Complete finite lower certificates | `small_certificates` |
-| Nonnegative-basis certificate soundness | `certificate_nonneg` |
-| Every ranked gene tree is dominated by the matching tree for `n < 5` | `small_dominance` |
-| Exact minimum of five taxa | `minimum_taxa` |
-| Exact three-variable reciprocal region | `pair_region` |
-| Boundary factorization | `collapsed_margin` |
-
-The small-order exclusion is established in earlier literature; this package gives a separate complete finite certificate. The contribution is the five-taxon construction and its exact parameter region. A targeted literature check found no later source giving this minimum, but this is not a publication-priority guarantee.
-
-## Reproduce
-
-```sh
-python3 checks/verify.py
-python3 checks/verify.py --full-ctmc  # additionally requires numpy and scipy
-cd lean
-lake exe cache get
-lake build
-lake env lean scripts/Audit.lean
-python3 scripts/sync_challenge_defs.py --check
-lake env lake comparator --config=palomar/RankedForests/comparator.json
-```
-
-Run the pinned checks from the Lean project directory. Lean and Mathlib are pinned to `v4.37.0-rc1`.
-
-## Palomar package
-
-`lean/palomar/RankedForests/` contains the standalone Challenge, Solution, comparator configuration, and formalization metadata. The submission project path is `degnan2015.2-ranked-wicked-forests/lean`. The Challenge imports shared theorem-free definitions. The Solution imports the proof library. The synchronization script reproduces both theorem interfaces.
-
-## Remaining questions
-
-The minimum-taxon question is answered in the stated standard coalescent model. A classification of all ranked wicked forests, their maximum cardinalities, and corresponding results with heterogeneous population clocks are not claimed here.
-
-The-Anh Vu-Le directed the work. OpenAI Codex wrote the draft, formalization, and computations. Apache-2.0, following the repository license.
+The manuscript gives a necessary and sufficient polynomial condition independently on each member. The time from the penultimate merger to the root ranges over the open interval from 0 to log((1+√7)/3) in coalescent units. The [model](docs/REPORT.md) uses one lineage per species with a common population clock and a nontrivial forest.

@@ -1,404 +1,1117 @@
 \documentclass[11pt]{article}
 \usepackage[T1]{fontenc}
-\usepackage[utf8]{inputenc}
 \usepackage{lmodern}
-\usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm,booktabs,array}
-\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
-\usepackage{microtype}
-\newtheorem{theorem}{Theorem}
-\newtheorem{proposition}[theorem]{Proposition}
+\usepackage[left=1in,right=1in,top=.93in,bottom=.93in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,tikz,hyperref}
+\hypersetup{colorlinks=true,allcolors=blue}
+\setlength{\emergencystretch}{1.5em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
 \newcommand{\E}{\mathbb E}
 \newcommand{\R}{\mathbb R}
 \newcommand{\Var}{\operatorname{Var}}
-\title{Finite-lineage limits and exact likelihood reduction\protect\\
-for locus-varying introgression}
-\author{The-Anh Vu-Le\thanks{Research and formalization draft prepared with OpenAI Codex.
-The statements have not received external mathematical review.}}
-\date{November 29, 2026}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\act}{\operatorname{act}}
+\newcommand{\DNA}{\mathcal D}
+\newcommand{\fl}{\mathcal F}
+\newcommand{\Exp}{\operatorname{Exp}}
+\title{Locus-specific introgression in the multispecies coalescent\\[3pt]
+\large An exact DNA likelihood and a sharp moment bound}
+\author{The-Anh Vu-Le}
+\date{December 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-Flouri and colleagues proposed extending the multispecies coalescent with
-introgression to allow inheritance probabilities to vary among loci. We study
-one pulse whose locus-specific probability has an arbitrary law on $[0,1]$,
-with demography and observation mechanisms independent of that probability.
-The full routing-count distribution of $n$ lineages identifies exactly the
-first $n$ moments. These moments also suffice for complete-history likelihoods,
-including continuous genealogy integrals under explicit integrability
-conditions. For two hybrid-descendant lineages, every observation likelihood
-has an exact positive two-evaluation rule. A second rule keeps both nodes
-strictly inside $(0,1)$ when the moments are interior. Two coalescence-time
-observations identify the mean and variance when demography is known, while
-distinct, strictly interior inheritance laws remain indistinguishable under
-every two-lineage observation kernel. All numbered mathematical results are
-checked in Lean for genuine probability measures. The binomial moment
-criterion is classical; our contribution is its explicit coalescent and
-observation interface, constructive evaluation rules, and formal verification.
-This is partial progress toward the proposed model implementation, not a new
-implementation of BPP or a full identifiability theorem for sequence data.
+Genomic regions can differ in how readily introgressed alleles persist.
+We let the inheritance probabilities in a network vary among loci.
+Each locus draws a vector of probabilities shared by its ancestral
+lineages. We give a reference implementation that integrates over
+routes, gene trees, continuous coalescence times and these random
+effects from aligned DNA. Under a Jukes--Cantor clock, the likelihood is
+a finite sum of exponentials with rational coefficients for rational
+inputs and mixtures of beta laws and point masses. The program compares
+genome-wide models and estimates local inheritance probabilities.
+With at most $n$ choices at a pulse, the data depend on its independent
+random effect only through its first $n$ moments. This bound is sharp
+even for sequence observations. A finite, known-demography design
+recovers these moments from expected products of nucleotide contrasts.
 \end{abstract}
 
-\section{Question, prior work, and model boundary}
+\section{Which probability varies?}
 
-Flouri et al.\ \cite{flouri2020}, in their discussion of variable introgression
-across the genome, propose a model in which the introgression probability
-varies among loci. The catalogue labels this question \texttt{flouri2020.5}.
-An older related question of Jin et al.\ \cite{jin2006} asks about distributions
-of reticulation probabilities and their computational cost. We screened that
-question first. A single displayed-tree choice at one reticulation is affine
-in its inheritance probability, so averaging that choice only retains its
-mean. That observation alone does not settle either question. In particular,
-several lineages at the same locus share the same random probability and make
-separate choices. Likewise, several sites that share a random probability
-cannot in general be averaged independently.
+Suppose two lineages from a hybrid population reach the same pulse of
+introgression. If they share a random inheritance probability $P$, their
+chance of both choosing the left parent is $\E P^2$. Assigning each its
+own independent draw gives $(\E P)^2$. Even infinitely many loci need not
+resolve heterogeneity if only one lineage per locus reaches the pulse.
 
-The dependence of a binomial mixture on finitely many moments, and the
-resulting nonparametric nonidentifiability, are classical; see
-Holzmann, Munk and Zucchini \cite{holzmann2006}, who discuss the earlier work
-of Teicher. We claim no novelty for that algebra. We also distinguish
-\emph{locus-specific random effects} from a Bayesian prior on one probability
-shared by all loci. Recent BPP work already uses beta conjugacy for the latter
-\cite{flouri2026}. Our narrower objective is a useful, verified reduction for
-the locus-specific model, together with an explicit statement of what a
-sampling design can and cannot reveal.
+Flouri et al.~\cite{flouri2020} ask on p.~1218 for an implementation of
+the multispecies coalescent with introgression (MSci) in which the
+introgression probability varies among loci. Their example is selection
+against introgressed material in some genomic regions. A stratum in our
+model can designate such a region. Its inheritance law describes effective
+gene flow. The law alone cannot establish a selective cause.
 
-At each locus, draw $P\sim\mu$, where $\mu$ is any probability measure on
-$[0,1]$. Conditional on $P=p$, each ancestral lineage arriving at the selected
-pulse chooses the left parent with probability $p$, independently of the other
-arriving lineages. This is the backward-lineage routing rule of the MSci
-model \cite{flouri2020,thaworn2023}. Fix the other demographic parameters and
-condition on any other random effects. All coalescence and sequence-evolution
-terms, conditional on a complete routing history, must be independent of $p$.
-The following results do not cover dependence of population sizes or
-substitution mechanisms on $P$, recombination creating additional independent
-genealogies within the modeled locus, or a shared random $P$ across all loci.
+Let $I$ index pulse events. Conditional on a genome-wide model $m$, a locus
+$\ell$ in a specified stratum draws $P_\ell\in[0,1]^I$ from its stratum law.
+Draws at distinct loci are independent given $m$. A single shared draw
+across the genome would put the integral outside the product of locus
+likelihoods. That distinction matters even with a beta distribution,
+which serves as a conjugate prior in the shared-parameter calculation
+of Flouri et al.~\cite{flouri2026}.
 
-The Lean model starts at this explicit routing and conditional-observation
-interface. It includes actual probability measures, actual Bochner integrals,
-normalized finite routing processes, and the continuous-history likelihood
-defined below. It does not construct every network topology, derive the
-Kingman process, or mechanize a sequence substitution model. The published
-MSci factorization motivates the interface; its application to a particular
-software likelihood requires checking that interface.
+Each locus has a single genealogy. We work backwards in time through a
+finite list of epochs. Within each population of an epoch, every unordered
+pair merges at rate $2/\theta$ with $\theta>0$. In the units of
+\cite{flouri2020}, time is in expected substitutions per site at the
+reference rate. At an epoch boundary a lineage either enters its designated
+older population or, at pulse $i$, chooses the left population with probability
+$P_{\ell i}$ and the right with probability $1-P_{\ell i}$. Conditional
+on the vector, all choices are independent. Several populations may join
+one older population. Simultaneous rules act on the entering lineages,
+and a zero-duration epoch can encode a further boundary at that age.
+An infinite ancestral population with positive finite pair rate follows
+the last boundary.
 
-\section{The finite-lineage information limit}
+\begin{figure}[t]
+\centering
+\begin{minipage}[c]{.46\linewidth}
+\centering
+\begin{tikzpicture}[x=.85cm,y=.85cm,thick]
+\draw[gray!55,thin] (-.2,1.5) -- (5.1,1.5);
+\draw[gray!55,thin] (-.2,3.5) -- (5.1,3.5);
+\draw (0,0) node[below] {$A$} -- (0,1.5) -- (2,3.5) -- (2,4.1);
+\draw (4,0) node[below] {$B$} -- (4,1.5) -- (2,3.5);
+\draw (2,0) node[below] {$C$} -- (2,1.5);
+\draw[blue!70!black,->] (2,1.5) -- node[below,pos=.50] {$P$} (0,1.5);
+\draw[blue!70!black,->] (2,1.5) -- node[below,pos=.50] {$1-P$} (4,1.5);
+\fill[blue!70!black] (2,1.5) circle (2pt);
+\node[left] at (1,2.5) {$L$};
+\node[right] at (3,2.5) {$R$};
+\node[right] at (2,3.9) {$Z$};
+\node[right] at (5,1.5) {$\tau$};
+\node[right] at (5,3.5) {$\tau+\Delta$};
+\end{tikzpicture}
+\end{minipage}
+\begin{minipage}[c]{.51\linewidth}
+\centering\small
+\begin{tabular}{lcc}
+\toprule
+Locus & Samples & $\E(P_\ell\mid Y)$\\
+\midrule
+West & $A,C,C$ & $0.65467$\\
+East & $B,C,C$ & $0.46954$\\
+Island & $A,C,C$ & $0.26041$\\
+\bottomrule
+\end{tabular}
 
-For nonnegative integers $a,b$, write
+\vspace{7pt}
+\begin{tabular}{lc}
+\toprule
+Model & $\Pr(m\mid Y)$\\
+\midrule
+Fixed & $0.19154$\\
+Variable & $0.29887$\\
+Barrier & $0.50960$\\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\caption{One pulse in a synthetic alignment. Arrows show the choices at age
+$\tau$ as time runs upwards.
+The arms join after an interval $\Delta$. The tables give posterior means
+and posterior model probabilities for the data in \texttt{checks/loci.json}.}
+\label{fig:pulse}
+\end{figure}
+
+In Figure~\ref{fig:pulse}, $\tau=1/20$, $\Delta=3/4$ and
+$(\theta_A,\theta_B,\theta_C,\theta_L,\theta_R,\theta_Z)=
+(1/2,1/4,3/4,1/2,2/3,1/2)$. The sampled DNA strings in table order are
+\texttt{(AAA,AAA,AAA)}, \texttt{(GTT,GTA,GTA)} and
+\texttt{(AG,CT,CT)}. The fixed candidate takes $P=1/2$.
+The variable candidate draws $P$ uniformly at each locus.
+The barrier candidate uses the same uniform law except at Island, where
+$P\sim\mathrm{Beta}(1,7)$. Each candidate has prior probability $1/3$.
+The example uses a unit mutation rate multiplier. The chance of the data
+under the barrier model is about $2.66$ times that under the fixed model.
+These are model comparisons on synthetic data.
+
+The algorithm integrates full DNA blocks under a Jukes--Cantor clock.
+Related coalescent calculations for biallelic markers include SNAPP
+\cite{bryant2012} and SnappNet \cite{rabier}. Our calculation uses the
+Hadamard transform for group-based substitution models
+\cite{bryant2009}. Its key feature here is that a merger strictly lowers
+the combined coalescence and character attenuation rate. This permits
+exact exponential integration with the same routes and genealogy across
+all sites. The known network and population sizes are inputs. The
+implementation targets small samples on specified networks.
+
+
+\section{Routing choices and inheritance laws}
+
+\subsection{One pulse}
+
+For any probability measure $\mu$ on $[0,1]$, define
 \[
- m_k(\mu)=\int_0^1p^k\,d\mu(p),\qquad
- M_{a,b}(\mu)=\int_0^1p^a(1-p)^b\,d\mu(p).
+ m_k(\mu)=\int p^k\,d\mu(p), \qquad
+ M_{a,b}(\mu)=\int p^a(1-p)^b\,d\mu(p).
 \]
-These integrals exist because their integrands are continuous on a compact
-interval. Define the complete count distribution for $n$ arriving lineages by
-\[
- B_{n,k}(\mu)=\binom nk M_{k,n-k}(\mu),\qquad 0\leq k\leq n.
-\]
-It describes the number choosing the left parent; this count is latent in
-ordinary sequence data.
+Exponents are nonnegative integers. Every continuous function on this
+interval is integrable under $\mu$. In particular $m_0=1$. A latent count
+of left choices among $n$ arrivals has masses
+$B_{n,k}(\mu)=\binom nk M_{k,n-k}(\mu)$. The following classical binomial
+mixture criterion is discussed in \cite{holzmann2006}.
 
 \begin{theorem}[Complete routing counts]\label{thm:counts}
-For every probability law $\mu$, the numbers $B_{n,k}(\mu)$ are nonnegative
-and sum to one. For any two probability laws $\mu,\nu$,
-\[
- B_{n,k}(\mu)=B_{n,k}(\nu)\ \ (0\leq k\leq n)
- \quad\Longleftrightarrow\quad
- m_k(\mu)=m_k(\nu)\ \ (0\leq k\leq n).
-\]
+The count masses are nonnegative and sum to one. Two laws agree on the
+distribution of the complete count for $n$ arrivals exactly when they
+agree in power moments through degree $n$.
 \end{theorem}
 \begin{proof}
-The binomial theorem gives normalization before integration, and all factors
-are nonnegative. The elementary identity
+Apply the binomial theorem at each $p\in[0,1]$, where all terms are
+nonnegative, and integrate the finite sum. The relations
 \[
  M_{a,b}=M_{a+1,b}+M_{a,b+1},\qquad M_{a,0}=m_a
 \]
-gives both directions. Equality of the first $n$ moments propagates to every
-$M_{a,b}$ with $a+b\leq n$, by induction on $b$ using subtraction.
-Conversely, equality on the diagonal $a+b=n$ propagates down to the diagonal
-$n-1$ using addition, and hence to all lower diagonals. The binomial
-coefficients on the top diagonal are positive, so count equality is
-equivalent to equality of its mixed moments.
+follow by multiplying by $p+(1-p)$ and using the zeroth power,
+respectively. Power moments through degree $n$ determine every
+$M_{a,b}$ with $a+b\le n$ by induction on $b$ using subtraction.
+Conversely, divide by the positive binomial coefficients to recover the
+diagonal $a+b=n$. Addition gives every lower diagonal and hence the
+power moments.
 \end{proof}
 
-A complete history $g$ may record topology, routing flags and continuous
-coalescence times. Let $\rho$ be an $s$-finite measure on its measurable space,
-and suppose its observation-weighted density has the explicit form
-\[
- f(p,g)=C(g)p^{a(g)}(1-p)^{b(g)},\qquad a(g)+b(g)\leq n.             \tag{1}
-\]
-The coefficient $C$ contains the remaining coalescence density and the
-conditional likelihood of the observed data. Define
-\[
- L(p)=\int f(p,g)\,d\rho(g),\qquad
- \overline L_\mu=\int L(p)\,d\mu(p).
-\]
-For a finite history set the corresponding definition is a finite sum.
+\begin{lemma}[Labelled choices]\label{lem:flags}
+Write $\fl_k=\{L,R\}^k$ and let $a(\sigma),b(\sigma)$ count the left
+and right flags of $\sigma$. The counts sum to $k$, and the product of
+the individual choice probabilities is $p^{a(\sigma)}(1-p)^{b(\sigma)}$.
+These products sum to one over all $\sigma$, both at fixed $p$ and
+after integrating over $\mu$.
+\end{lemma}
+\begin{proof}
+The flag positions partition into the two classes. Group the factors by
+class and distribute the product of the $k$ sums $p+(1-p)$. Integrate the
+finite sum using the compact-interval integrability in
+Theorem~\ref{thm:counts}.
+\end{proof}
 
-\begin{theorem}[Observation-likelihood reduction]\label{thm:bridge}
-For a finite history set,
+A history $g$ can include the genealogy, continuous event times and
+parent choices. Let $\rho$ be an $s$-finite measure on its measurable
+space. For a specified observation assume the weighted density is
 \[
- \overline L_\mu=\sum_g C(g)M_{a(g),b(g)}(\mu).
+ f(p,g)=C(g)p^{a(g)}(1-p)^{b(g)},\qquad a(g)+b(g)\le n .
 \]
-For the continuous-history model (1), if $f$ is jointly integrable for
-$\mu\times\rho$, then
+For a single random pulse all the remaining demographic and observation
+factors in $C$ must be independent of $p$ given the history.
+
+\begin{theorem}[Observation likelihood]\label{thm:bridge}
+For a finite set of histories the average of $\sum_g f(p,g)$ equals
+$\sum_g C(g) M_{a(g),b(g)}(\mu)$. For an $s$-finite history space and
+jointly integrable $f$ under $\mu\times\rho$,
 \[
- \overline L_\mu=\int C(g)M_{a(g),b(g)}(\mu)\,d\rho(g).
+ \int\!\left(\int f(p,g)\,d\rho(g)\right)d\mu(p)
+   =\int C(g) M_{a(g),b(g)}(\mu)\,d\rho(g).
 \]
-Thus equality of moments through $n$ implies equality of the two likelihoods.
-In the continuous case joint integrability is required under both laws.
+Laws agreeing through degree $n$ therefore give equal likelihoods,
+assuming joint integrability for both in the continuous case.
 \end{theorem}
 \begin{proof}
-In the finite case interchange a finite sum and an integral, then take the
-constant coefficient outside the integral. In the continuous case apply
-Fubini under the stated integrability assumption and do the same
-factorization. Apply the mixed-moment implication in the proof of
-Theorem~\ref{thm:counts} pointwise in $g$.
+Exchange the finite sum and integral or apply Fubini to the product
+measure. Pull $C(g)$ outside the $p$ integral and apply the mixed-moment
+relation of Theorem~\ref{thm:counts} pointwise.
 \end{proof}
 
-This is a sufficiency theorem for observed data. The converse in
-Theorem~\ref{thm:counts} concerns complete routing counts only; an observation
-channel may discard information. A random number of arriving lineages does
-not invalidate the upper bound when every complete history satisfies
-$a(g)+b(g)\leq n$. Increasing the number of sites on one fixed genealogy
-changes $C(g)$, not its routing degree.
+The bound uses the maximum number of choices. The actual number may
+depend on preceding mergers. More sites can refine inference about a
+genealogy without raising its routing degree.
 
-\section{A genuine two-lineage pulse and its observation kernels}
+\subsection{Several pulses and model classes}
 
-Take two hybrid-descendant lineages. Let $c\in[0,1]$ be their probability of
-coalescing before the pulse. If they merge, their one surviving lineage makes
-one routing choice. If they do not merge, they make two choices. The six
-complete routing classes and their conditional probabilities are:
+For count vectors $a,b\in\mathbb N^I$ and a joint law $\nu$ write
+\[
+ U_{a,b}(p)=\prod_{i\in I}p_i^{a_i}(1-p_i)^{b_i},\qquad
+ J_{a,b}(\nu)=\int U_{a,b}\,d\nu.
+\]
+We use a tilt $U_{j,0}$ to compute raw moments in the posterior.
+
+\begin{lemma}[Joint moments]\label{lem:joint}
+Routing monomials are continuous, nonnegative and integrable. Their
+products add exponents. For any finite list of real coefficients $c_q$,
+exposures $u_q$ and count pairs $(a_q,b_q)$,
+\[
+ \int\left(\sum_q c_q e^{-u_q} U_{a_q,b_q}(p)\right)
+ U_{j,0}(p)\,d\nu(p)=\sum_q c_q e^{-u_q} J_{a_q+j,b_q}(\nu).
+\]
+For $\nu=\bigotimes_i\mu_i$,
+$J_{a,b}=\prod_i M_{a_i,b_i}(\mu_i)$. The tilted average then depends
+only on the marginal moments through $n_i$ whenever
+$a_{qi}+j_i+b_{qi}\le n_i$ for every $q,i$.
+\end{lemma}
+\begin{proof}
+All factors are continuous on the compact cube and nonnegative there.
+Apply the power law in each coordinate and integrate term by term.
+For product measures the integrals of the rectangular products factor.
+Apply Theorem~\ref{thm:counts} to each marginal.
+\end{proof}
+
+\begin{lemma}[Beta and point masses]\label{lem:beta}
+A fixed effect at $x$ contributes $x^a(1-x)^b$. For
+$\mathrm{Beta}(\alpha,\beta)$ with $\alpha,\beta>0$, the mixed moment
+$R_{a,b}=B(\alpha+a,\beta+b)/B(\alpha,\beta)$ satisfies
+\[
+ R_{0,0}=1,\quad
+ R_{a+1,b}=R_{a,b}\frac{\alpha+a}{\alpha+\beta+a+b},\quad
+ R_{a,b+1}=R_{a,b}\frac{\beta+b}{\alpha+\beta+a+b}.
+\]
+\end{lemma}
+\begin{proof}
+For a point mass evaluate the integrand at its atom. For a beta law use
+the density $p^{\alpha-1}(1-p)^{\beta-1}/B(\alpha,\beta)$ on $(0,1)$
+and zero elsewhere. It is nonnegative and its integral is one. Projecting
+the real line to the unit interval leaves the integrand unchanged wherever
+the density is positive. Multiplication by the routing factor gives
+$R_{a,b}$ times the density of the shifted law. Integrate and use
+$\Gamma(z+1)=z\Gamma(z)$ in the beta function for the recurrences.
+\end{proof}
+
+\begin{lemma}[Local class mixture]\label{lem:mixture}
+Let $w_c\ge0$ sum to one over a finite class set. The measure
+$\nu=\sum_c w_c\bigotimes_i\mu_{ci}$ is a probability law with
+\[
+ J_{a,b}(\nu)=\sum_c w_c\prod_i M_{a_i,b_i}(\mu_{ci}).
+\]
+\end{lemma}
+\begin{proof}
+Each product measure has mass one. Integrate the monomial against the
+finite sum and use Lemma~\ref{lem:joint} inside each class.
+\end{proof}
+
+A class is drawn once per locus. For example, the distributions uniform
+on $\{(0,0),(1,1)\}$ and on $\{(0,1),(1,0)\}$ have the same marginals.
+If a lineage at each pulse routes into the same pair of parental
+populations, the probability that they enter one population together is
+one for the former law and zero for the latter. Marginal moments alone
+need not suffice for dependent pulses.
+
+
+\section{A DNA block on a shared genealogy}
+
+Take $N\ge1$ contemporaneous sequences and $L\ge1$ sites. Encode
+$\DNA=\{A,C,G,T\}$ by the binary pairs $00,01,10,11$ in that order,
+with bitwise addition $\oplus$. Write
+$\chi_k(x)=(-1)^{k\cdot x}$ and $\act(k)=\ind_{\{k\ne 0\}}$.
+A locus with mutation multiplier $\eta>0$ has character decay rate
+$d=4\eta/3$. The substitution matrix for duration $v$ is
+\[
+ Q_t(x,y)=\frac{1-e^{-t}}4+\ind_{\{x=y\}}e^{-t},\qquad t=dv.
+\]
+Sites evolve independently conditional on a gene tree with independent
+uniform ancestral bases.
+
+\begin{lemma}[Single-site characters]\label{lem:sites}
+For $t\ge0$, $Q_t$ is stochastic. The constant character is one and
+$\chi_a\chi_b=\chi_{a\oplus b}$, with
+$\act(a\oplus b)\le\act(a)+\act(b)$. Moreover
+\[
+ \sum_x\chi_k(x)=4\ind_{\{k=0\}},\quad
+ \sum_k\chi_k(x)\chi_k(y)=4\ind_{\{x=y\}},\quad
+ \sum_y Q_t(x,y)\chi_k(y)=e^{-t\act(k)}\chi_k(x).
+\]
+\end{lemma}
+\begin{proof}
+The matrix is a convex combination of uniform and identity transitions.
+Multiplication adds sign exponents modulo two. Summing over either bit
+whose coefficient is nonzero cancels the two signs. This proves the
+first two sums and diagonalizes the two parts of $Q_t$. A nonzero
+combined label requires a nonzero summand.
+\end{proof}
+
+For a finite coordinate set $J$, put
+$\chi_k(x)=\prod_{i\in J}\chi_{k_i}(x_i)$ and
+$A(k)=\sum_{i\in J}\act(k_i)$. Use $J$ equal to the sites on a single
+branch or to all sample and site pairs for an entire alignment.
+For any real array $P$ on $\DNA^J$ define
+$\widehat P(k)=\sum_x P(x)\chi_k(x)$.
+
+\begin{lemma}[Blocks and inversion]\label{lem:blocks}
+Multiplication adds labels coordinatewise by $\oplus$, and
+$A(a\oplus b)\le A(a)+A(b)$. Independent transitions with the same $t$
+multiply the conditional character by $e^{-t A(k)}$. At a uniform root
+its expectation is $\ind_{\{k=0\}}$. For the full transform,
+\[
+ \sum_k\chi_k(x)\chi_k(y)=4^{|J|}\ind_{\{x=y\}},\qquad
+ P(y)=4^{-|J|}\sum_k \widehat P(k)\chi_k(y).
+\]
+For a given $a$ the unique $b$ with $a\oplus b=0$ is $a$.
+\end{lemma}
+\begin{proof}
+Factor each sum or product by coordinate and use Lemma~\ref{lem:sites}.
+For inversion, substitute the definition of the transform and exchange
+the finite sums. Orthogonality leaves just the entry at $y$.
+The cancellation rule follows bit by bit.
+\end{proof}
+
+A fixed labelled genealogy is built from tips, branch segments and binary
+forks. A tip carries its assigned block label. A branch segment leaves the
+label unchanged, and a fork adds its child labels by $\oplus$. Denote the
+result at the top of a subtree $g$ by $K_g$. Its cost $C_g$ is the sum
+over its segments of integrated character rate times $A$ of the segment
+label. A tip has cost zero.
+
+\begin{theorem}[Character on a genealogy]\label{thm:tree}
+On the fixed tree $g$, the conditional expectation of the product of the
+tip characters given the sequence $x$ at its top is
+$e^{-C_g}\chi_{K_g}(x)$. Its uniform-root expectation vanishes unless
+$K_g=0$, in which case it is $e^{-C_g}$.
+\end{theorem}
+\begin{proof}
+Use structural induction. At a tip the identity is direct. On a segment
+take the conditional expectation under the block transition, bringing the
+child's constant cost outside the sum. At a fork the two child subtrees
+are conditionally independent, so costs add and characters multiply.
+Lemma~\ref{lem:blocks} supplies the transition, label product and final
+root average.
+\end{proof}
+
+\subsection{Compressing across sites}
+
+For each site it suffices to enumerate $4^{N-1}$ assignments. The last
+label is forced by the zero sum. A lineage subtends a nonempty sample
+subset $B$ and carries the sum of the labels in $B$. Its complement has
+the same sum. Let $h_B$ be the number of sites with nonzero sum on $B$.
+Store the profile $h$ on subsets excluding the last sample. The empty
+subset has value zero. For all routing and merger histories the cost
+depends on the assignment only through $h$. In particular the active
+loss rate of a set of lineages is $d\sum_B h_B$, summing with multiplicity
+over its blocks.
+
+\begin{lemma}[Profile grouping and convolution]\label{lem:profile}
+For an assignment index $i$ with weight $u_i$ and tag $a_i$, set
+$U_p=\sum_{i:a_i=p}u_i$. Then $\sum_i u_i V(a_i)=\sum_p U_p V(p)$.
+Given another index $j$ with weights $w_j$, tags $b_j$ and grouped weights
+$W_q$, one has
+\[
+ \sum_{i,j} u_i w_j V(a_i+b_j)=\sum_{p,q}U_p W_q V(p+q).
+\]
+\end{lemma}
+\begin{proof}
+Partition the first index set into fibres of its tag and take the common
+value of $V$ outside each sum. Apply this identity successively to the
+two index sets.
+\end{proof}
+
+Use the sign $\chi_k(y)$ of an observed column $y$ as its weight.
+Convolve the signed profiles from successive sites and integrate each
+resulting profile once. This ordering retains the shared genealogy. At
+fixed $N$, even the crude bound $(L+1)^{2^{N-1}-1}$ on the number of
+profiles is polynomial in $L$. It grows rapidly with the sample size.
+
+\section{Continuous time and a finite likelihood expansion}
+
+Fix one zero-total assignment or its profile. A state consists of sample
+blocks with population labels. For each pair $e$ in one population write
+$r_e=2/\theta_e$ and denote by $s_e$ the state after union of the two
+blocks. With $s$ the current state, define
+\[
+ \lambda_s=\sum_e r_e+d\sum_{B\in s}h_B .
+\]
+The first term is the total merger hazard. The other is the rate of
+character decay from Theorem~\ref{thm:tree}.
+
+\begin{lemma}[Strict decrease at a merger]\label{lem:drop}
+Every allowed merger within an epoch gives $\lambda_{s_e}<\lambda_s$.
+\end{lemma}
+\begin{proof}
+If there are $j$ other lineages in the population, the hazard there
+falls from $r_e(j+2)(j+1)/2$ to $r_e(j+1)j/2$. The decrease is
+$r_e(j+1)>0$. The activity of the combined block is at most the sum for
+its two children by Lemma~\ref{lem:blocks}. All other terms are unchanged.
+\end{proof}
+
+Let $v_s$ be the expected contribution from older layers conditional on
+state $s$ at the upper boundary. If $t$ units of this epoch remain,
+conditioning on the first merger gives
+\begin{equation}\label{eq:first}
+ F_s(t)=v_s e^{-\lambda_s t}
+   +\sum_e r_e\int_0^t e^{-\lambda_s u} F_{s_e}(t-u)\,du .
+\end{equation}
+Indeed survival to $u$ contributes the exponential of minus the first
+term of $\lambda_s$ times $u$. Each hazard density multiplies this by
+$r_e$. The character cost up to that time supplies the remaining factor.
+The first term of \eqref{eq:first} is survival through the whole epoch.
+The recursion may be stopped after $N-1$ mergers, since then only one
+lineage remains. For a general state space we use a budget $n$, retaining
+only the boundary term at budget zero.
+
+\begin{lemma}[Waiting-time integration]\label{lem:wait}
+Finite mode lists $(g,a)$ evaluate to continuous functions
+$\sum a e^{-gt}$. Concatenation adds their values. For $g<\lambda$,
+\[
+ r\int_0^t e^{-\lambda u}a e^{-g(t-u)}\,du
+   =\frac{ra}{\lambda-g}(e^{-gt}-e^{-\lambda t}).
+\]
+The replacement extends termwise to a list of such modes.
+At an unbounded root interval, for $\lambda>0$ and constant child
+contribution $a$,
+$\int_0^\infty e^{-\lambda u} r a\,du=ra/\lambda$.
+\end{lemma}
+\begin{proof}
+Factor out $a e^{-gt}$ and integrate $e^{(g-\lambda)u}$.
+For the list identities use induction and additivity of the interval
+integral on continuous functions. The root formula follows by integrating
+the decaying exponential on the positive half-line.
+\end{proof}
+
+\begin{theorem}[Finite epoch expansion]\label{thm:epoch}
+For any state system with a finite list of jumps from each state and
+strictly decreasing losses along them, the following recursion evaluates
+\eqref{eq:first} with the same merger budget. Start the mode list with
+$(\lambda_s,v_s)$. At positive budget recurse with budget one smaller
+on each child $s_e$. For every returned $(g,a)$ append
+\[
+ (g,r_e a/(\lambda_s-g)),\qquad
+ (\lambda_s,-r_e a/(\lambda_s-g)).
+\]
+All output rates are at most $\lambda_s$.
+\end{theorem}
+\begin{proof}
+Induct on the budget. The initial mode gives the boundary term.
+The rate bound on the child implies $g\le\lambda_{s_e}<\lambda_s$, so
+the denominators are positive. Both appended rates obey the bound.
+Apply Lemma~\ref{lem:wait} to each child list and use the induction
+hypothesis to obtain the integral in \eqref{eq:first}.
+\end{proof}
+
+Lemma~\ref{lem:drop} checks the strict decrease for these sample blocks.
+In the infinite root population define the continuation of a single
+lineage to be one, since its total label vanishes. For multiple lineages
+sum $r_e a_e/\lambda_s$ over the pairs, with $a_e$ the recursively
+computed continuation of the merged state. The rate is strictly positive
+here. This recursion uses the unbounded case of Lemma~\ref{lem:wait}.
+For rational rates the root values are rational.
+
+
+\subsection{Layer composition}
+
+Represent a transition term by $(a,b,c,u)$ and a destination state.
+Its scalar value at $p$ is $c e^{-u} U_{a,b}(p)$. A layer supplies a
+finite list of terms at each state. Acting on an older continuation means
+summing the products of each term value with the continuation at its
+destination.
+
+A routing layer lists each labelled assignment of parent choices with
+its counts, $c=1$ and $u=0$. Deterministic transitions have zero counts.
+For a time layer keep the boundary state attached to each mode.
+Specifically, at state $s$ start with $(\lambda_s,1,s)$. On lifting a
+child mode, carry its destination through both terms in
+Theorem~\ref{thm:epoch}. At duration $t$ convert $(g,c,s')$ into
+$(0,0,c,gt)$ with destination $s'$.
+
+\begin{lemma}[Compiling layers]\label{lem:layers}
+A routing layer acts by the weighted sum over its assignments.
+For decreasing losses, the time layer acts by \eqref{eq:first} on any
+boundary vector. A finite sequence of layers followed by a root vector
+can be compiled into a list of terms $(a,b,c,u)$ for each starting state.
+The sum of their values equals successive action on the root vector.
+\end{lemma}
+\begin{proof}
+The routing assertion uses the specified counts. To read a time mode,
+multiply its coefficient by the boundary value at its destination.
+This commutes with each linear child replacement, so induction on the
+budget produces the mode list in Theorem~\ref{thm:epoch}. For general
+composition start with one term per state carrying the root value and
+zero counts and exposure. Prepend a layer by pairing each of its terms
+with every term already compiled at the destination. Add counts and
+exposures and multiply coefficients. By Lemma~\ref{lem:joint} and the
+exponential addition rule this operation multiplies values. Distribute
+over finite sums and induct on the layers.
+\end{proof}
+
+For an observed block $y$ on coordinates $J$, let $P_p(y)$ denote its
+conditional probability given the routing vector. Write $\mathcal A_k$
+for the compiled terms at label $k$ and suppress the starting state.
+Use an empty expansion for coordinates with nonzero total label.
+For $q=(a,b,c,u)$ put
+$H_j(q,\nu)=c e^{-u}J_{a+j,b}(\nu)$.
+
+\begin{theorem}[Integrated DNA likelihood]\label{thm:msci}
+The layer computation at fixed $p$, multiplied by $U_{j,0}(p)$ and
+integrated against any joint law $\nu$, evaluates to
+$\sum_{q\in\mathcal A_k}H_j(q,\nu)$.
+Suppose that for each $p,k$ the conditional Fourier coordinate
+$\widehat P_p(k)$ is the layer computation at $k$. Then for the finite
+mixtures above,
+\begin{equation}\label{eq:dna}
+ \int P_p(y)U_{j,0}(p)\,d\nu(p)
+ =4^{-|J|}\sum_k \chi_k(y)\sum_{q\in\mathcal A_k} H_j(q,\nu).
+\end{equation}
+The moment in every $H_j$ is a class-weighted sum of products of
+univariate moments. In particular $j=0$ gives the likelihood.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:layers} expresses each value as a finite exponential and
+monomial sum. Lemma~\ref{lem:joint} gives continuity and the integral
+against $\nu$. For a class mixture substitute Lemma~\ref{lem:mixture}.
+Apply inversion from Lemma~\ref{lem:blocks} at fixed $p$, multiply by
+the tilt and integrate. Each integrand in the finite sum is continuous
+on the compact cube, so termwise integration is valid.
+\end{proof}
+
+\section{From nucleotide probabilities to the layer computation}
+
+We derive the Fourier hypothesis in Theorem~\ref{thm:msci} from a
+recursion on DNA probabilities. This gives a separate check of the
+integrations in \eqref{eq:first}. Let $J$ index all sample and site
+pairs. At a state $s$ use a map $\rho_s:J\to B$ to record which lineage
+and site contribute to each coordinate. Descendants of one lineage at
+one site share the same index. We can use a common finite set $B$ for
+all states by allowing unused indices.
+
+For any $\rho:J\to B$ and $z\in\DNA^B$ let
+$T_z y=y\oplus(z\circ\rho)$. Write $k^\rho_b$ for the sum by $\oplus$
+of the labels $k_i$ with $\rho(i)=b$, using zero for an empty fibre.
+For hazard $r$ and decay $d$ define
+\[
+ (\mathcal B_{\rho,r,d,t}V)(y)=e^{-rt}
+   \sum_{z\in\DNA^B}\left(\prod_{b\in B} Q_{dt}(0,z_b)\right)V(T_z y).
+\]
+Each $z_b$ is a substitution increment shared across descendants of the
+corresponding lineage at that site. Survival through the interval has
+probability $e^{-rt}$. At the top, let $U_\rho$ be the distribution of
+$z\circ\rho$ for a uniform word $z\in\DNA^B$.
+
+\begin{lemma}[Substitution increments]\label{lem:shift}
+$Q_t(x,y)=Q_t(0,x\oplus y)$, $T_z$ is an involution and
+$\chi_k(T_z y)=\chi_k(y)\chi_{k^\rho}(z)$. Consequently
+\[
+ \widehat{\mathcal B_{\rho,r,d,t}V}(k)
+   =e^{-(r+dA(k^\rho))t}\widehat V(k), \qquad
+ \widehat U_\rho(k)=\ind_{\{k^\rho=0\}}.
+\]
+\end{lemma}
+\begin{proof}
+Bitwise cancellation and the diagonal and off-diagonal probabilities
+of Lemma~\ref{lem:sites} give the transition identity. Each increment
+is its own inverse. Expand the character and group its factors by
+fibres of $\rho$. The sign on each fibre is the character of its
+combined label. Reindex the sum over $y$ by $T_z$. The inner sum then
+contributes $\widehat V(k)\chi_{k^\rho}(z)$. The sum over increments
+is the block transition from zero in Lemma~\ref{lem:blocks}. Averaging
+$\chi_{k^\rho}(z)$ at the uniform root gives the last formula.
+\end{proof}
+
+\begin{lemma}[Exchanging transforms and integration]\label{lem:exchange}
+The transform commutes with addition and finite weighted sums of arrays.
+For an array-valued function $V(u)$ it commutes with interval integration
+when all its transformed coordinates are continuous, and with integration
+against any real-line measure when they are integrable.
+\end{lemma}
+\begin{proof}
+Expand the finite sums and distribute. Inversion from Lemma~\ref{lem:blocks}
+expresses each original coordinate as a finite linear combination of
+transformed coordinates. Thus continuity or integrability of the latter
+gives the corresponding property of every original coordinate. On a
+bounded interval, continuity suffices for integration. Exchange the
+finite sums and the integrals.
+\end{proof}
+
+Let $r_s=\sum_e r_e$ and abbreviate
+$\mathcal B_s(u)=\mathcal B_{\rho_s,r_s,d,u}$. For boundary arrays $V_s$
+the nucleotide recursion in a finite epoch is
+\begin{equation}\label{eq:nuc}
+ P_s(t)=\mathcal B_s(t)V_s+
+    \sum_e r_e\int_0^t\mathcal B_s(u)P_{s_e}(t-u)\,du .
+\end{equation}
+The second term is absent at zero budget. In the unbounded root population
+use $P_s=U_{\rho_s}$ at a state with no jumps or at zero budget, and
+otherwise use
+\[
+ P_s=\sum_e r_e\int_0^\infty \mathcal B_s(u)P_{s_e}\,du .
+\]
+Every recursive call reduces the budget by one. These are first-event
+probabilities on words. The parent-choice boundary operation sums the
+older arrays with the probability of each labelled assignment. The
+merger changes the map for the older state, where the two descendant
+blocks receive the same increments. No observed base is resampled at a
+merger. The specified biological history uses budget $N-1$ in each
+epoch and in the root, so the zero-budget clause never suppresses an
+available merger.
+
+\begin{lemma}[Transforms of finite and root recursions]\label{lem:epochs}
+Set $\lambda_s(k)=r_s+d A(k^{\rho_s})$. Suppose these losses decrease
+strictly at each jump in the finite epoch for every $k$. The transform
+of \eqref{eq:nuc} is \eqref{eq:first} with this loss and boundary
+$\widehat V_s(k)$. In the root suppose the losses are positive whenever
+a jump is available, as holds for positive total hazard and $d\ge0$.
+The transform there is $\ind_{\{k^{\rho_s}=0\}}$ at termination, and
+otherwise $\sum_e r_e \widehat P_{s_e}(k)/\lambda_s(k)$.
+\end{lemma}
+\begin{proof}
+Induct on the budget. For a boundary term or terminal word use
+Lemma~\ref{lem:shift}. For a finite interval the transformed child
+functions are continuous by induction, Theorem~\ref{thm:epoch} and the
+continuity in Lemma~\ref{lem:wait}. Multiplying by the exponential
+preserves this property. Thus Lemma~\ref{lem:exchange} moves the
+transform through the integral. Apply the substitution identity to
+obtain the scalar waiting integral. In the unbounded population each
+transformed integrand is a constant times a decaying exponential, hence
+integrable. Exchange the integral as before and evaluate it by the root
+formula in Lemma~\ref{lem:wait}.
+\end{proof}
+
+\begin{theorem}[Direct nucleotide likelihood]\label{thm:direct}
+Take any finite sequence of the nucleotide epochs and routing operations
+above followed by the root recursion. Assume decreasing finite-epoch
+losses and positive root losses where jumps occur. At each label $k$,
+the Fourier transform of the resulting array equals the compiled layer
+value with the specified root transform. In particular \eqref{eq:dna}
+evaluates its integrated entries and tilted moments for any finite
+mixture of product laws.
+\end{theorem}
+\begin{proof}
+Induct from the root through the list. Lemma~\ref{lem:epochs} gives the
+root and the finite-epoch actions. At a pulse Lemma~\ref{lem:exchange}
+commutes the transform with the weighted sum over choices. The actions
+are precisely the ones in Lemma~\ref{lem:layers}, so the induction gives
+the hypothesis of Theorem~\ref{thm:msci}. Apply its integration identity.
+\end{proof}
+
+For the population-labelled partitions, $A(k^{\rho_s})=\sum_{B\in s}h_B$.
+Lemma~\ref{lem:drop} verifies the finite-epoch hypothesis. At the single
+ancestral lineage each fibre contains all samples at one site, recovering
+the zero-total test. Lemma~\ref{lem:profile} collects identical
+continuations before the layer calculation. Finally Lemma~\ref{lem:beta}
+shows that for rational inputs the implementation can combine all
+coefficients and exposures by rational arithmetic, retaining the
+exponentials symbolically.
+
+\section{Inference across loci}
+
+For a finite set of candidate models let $\pi_m>0$ be the prior masses.
+At locus $\ell$, write $L_{m\ell}$ for \eqref{eq:dna} at $j=0$ and
+$W_{m\ell}$ for the same integral at a specified tilt. Put
+\[
+ Z=\sum_m\pi_m\prod_\ell L_{m\ell},\qquad
+ O_{m\ell}=\pi_m\prod_{h\ne\ell}L_{mh}.
+\]
+A single tilted coordinate $j_i=1$ or $2$ gives a first or second
+inheritance moment at pulse $i$.
+
+\begin{lemma}[Posterior calculation]\label{lem:posterior}
+For positive evidence $Z$, the model weights
+$\gamma_m=\pi_m\prod_\ell L_{m\ell}/Z$ sum to one.
+If all $L_{m\ell}$ at the chosen locus are positive, its posterior
+moment is
+\[
+ \sum_m\gamma_m\,\frac{W_{m\ell}}{L_{m\ell}}
+  =\frac{\sum_m O_{m\ell} W_{m\ell}}{Z}.
+\]
+\end{lemma}
+\begin{proof}
+Normalization follows by summing the numerators. In the conditional
+expectation given $m$, independence cancels every locus except $\ell$.
+Factor $\pi_m\prod_h L_{mh}=O_{m\ell}L_{m\ell}$ and cancel that remaining
+likelihood in the weighted average.
+\end{proof}
+
+For the complete DNA input, each finite pair rate and the continuous
+waiting times give strictly positive terminal branch lengths almost
+surely for samples of size at least two. Instantaneous parent choices do
+not merge lineages. The positive mutation rate then gives positive
+conditional probability to every tip word. A single sample is uniform.
+Thus each model likelihood is positive even when parent choices are
+deterministic. The program computes $O_{m\ell}$ by multiplying prefix
+and suffix products.
+
+\begin{lemma}[Numerical enclosures]\label{lem:bands}
+For $0\le x\le1$ and integer $n>0$ let
+\[
+ S_n(x)=\sum_{h=0}^{n-1}\frac{(-x)^h}{h!},\qquad
+ E_n(x)=\frac{x^n}{n!}\frac{n+1}{n}.
+\]
+Then $e^{-x}\in[S_n-E_n,S_n+E_n]$. The following operations preserve
+containment. Add intervals endpointwise. For scalar multiplication sort
+the two scaled endpoints. For nonnegative intervals multiply endpointwise,
+and divide $[a,b]$ by $[c,d]$ with $c>0$ using $[a/d,b/c]$. Squaring a
+nonnegative interval enclosing $e^{-x}$ encloses $e^{-2x}$.
+For grid denominator $D>0$ round a lower endpoint $a$ to
+$\lfloor Da\rfloor/D$ and an upper endpoint $b$ to $-\lfloor-D b\rfloor/D$.
+If the first and second moments lie in nonnegative intervals $[a,b]$ and
+$[c,d]$, with $m_1^2\le m_2\le m_1$, the variance belongs to
+\[
+ [\max(0,c-b^2),\ \min(1/4,d-a^2)] .
+\]
+\end{lemma}
+\begin{proof}
+In the absolute exponential tail after the first omitted term, successive
+ratios are bounded by $1/(n+1)$. Summing the geometric bound gives $E_n$.
+The endpoint rules follow by monotonicity, the exponential addition law
+and the floor inequality. For the variance use $0\le m_2-m_1^2\le
+m_1-m_1^2=1/4-(m_1-1/2)^2$ and the interval product rule.
+\end{proof}
+
+The program halves each nonnegative exposure until it is at most one,
+intersects the Taylor enclosure with $[0,1]$ and squares back with outward
+rounding. It combines signed terms before intersecting a probability or
+raw moment with $[0,1]$. All interval arithmetic uses rational numbers.
+If a model's evidence interval reaches zero or fails the precision test,
+the program increases its internal precision. For finite input, each term
+has a fixed number of halvings and all interval errors tend to zero as
+precision increases. Positivity of the likelihoods ensures the divisions
+eventually succeed. The enclosures describe arithmetic error. Posterior variance
+measures uncertainty in the local inheritance probability.
+
+
+\section{What can two lineages reveal?}
+
+We return to the one-pulse law $\mu$, using $m=m_1(\mu)$ and
+$s=m_2(\mu)$ throughout this section.
+
+\begin{lemma}[Moment bounds]\label{lem:moment}
+Power moments are nonnegative, $0\le m\le1$ and $m^2\le s\le m$.
+The average of $A+Bp+Dp^2$ is $A+Bm+Ds$, and
+$\Var(P)=s-m^2=\int(p-m)^2\,d\mu(p)$.
+\end{lemma}
+\begin{proof}
+Use $0\le p^2\le p\le1$ and nonnegativity of powers. By the
+integrability in Theorem~\ref{thm:counts}, linearity applies to the
+quadratic. Apply it to $(p-m)^2$ to obtain the variance and its
+nonnegativity.
+\end{proof}
+
+Suppose two hybrid-descendant lineages merge before the pulse with
+probability $c$. Conditional on $p$, the weights $W_h(c,p)$ of their
+routing classes are given below. The initial $M$ denotes a merger.
 \begin{center}
-\begin{tabular}{lll}
+\begin{tabular}{cccccc}
 \toprule
-History $h$ & Description & $W_h(c,p)$\\
+$ML$ & $MR$ & $LL$ & $LR$ & $RL$ & $RR$\\
 \midrule
-$ML$ & merged, then left & $cp$\\
-$MR$ & merged, then right & $c(1-p)$\\
-$LL$ & separate, both left & $(1-c)p^2$\\
-$LR$ & separate, left then right & $(1-c)p(1-p)$\\
-$RL$ & separate, right then left & $(1-c)(1-p)p$\\
-$RR$ & separate, both right & $(1-c)(1-p)^2$\\
+$cp$ & $c(1-p)$ & $(1-c)p^2$ & $(1-c)p(1-p)$ &
+$(1-c)(1-p)p$ & $(1-c)(1-p)^2$\\
 \bottomrule
 \end{tabular}
 \end{center}
-For a fixed observation, let $K_h$ be its conditional likelihood given class
-$h$. All continuous conditional history and sequence evolution can be
-integrated into $K_h$, provided this conditional mechanism is $p$-independent.
-Set $L_{c,K}(p)=\sum_h W_h(c,p)K_h$.
+For an observation let $K_h$ denote its likelihood given class $h$,
+including any further coalescent or sequence integration. The $K_h$ must
+be independent of $p$. Write $L_{c,K}(p)=\sum_h W_h(c,p)K_h$.
 
-\begin{proposition}[Valid process and moment sufficiency]\label{prop:pulse}
-For $c,p\in[0,1]$ the six weights are nonnegative and sum to one. If
-$K_h(o)$ is a nonnegative normalized finite observation channel, then
-$L_{c,K(\cdot,o)}(p)$ is a nonnegative normalized observation law.
-Its $\mu$-average depends only on $m=m_1(\mu)$ and $s=m_2(\mu)$.
-For any finite number of independent loci with possibly different $c$ and
-$K$, two laws with the same $m,s$ give the same product likelihood.
-With just one arriving lineage, every conditional observation likelihood
-averages to its value at $m$.
-\end{proposition}
+\begin{lemma}[Two-lineage pulse]\label{lem:pulse}
+For $c,p\in[0,1]$ the weights form a probability law. Composing with
+a nonnegative finite observation channel whose rows sum to one gives
+a probability law on observations. The average of $L_{c,K}$ depends only
+on $m,s$, and laws matching these moments give equal finite products
+of independent-locus averages. For one arrival the average equals the
+fixed-$p$ likelihood at $m$.
+\end{lemma}
 \begin{proof}
-Expand the six weights; they sum to $c+(1-c)=1$. Multiplying by a
-nonnegative channel preserves nonnegativity, and summing over observations
-uses the normalization of each channel row. Each weight is a quadratic
-$A_h+B_hp+D_hp^2$, whose integral is $A_h+B_hm+D_hs$.
-Equality at each locus gives equality of finite products. The one-lineage
-likelihood is $pK_L+(1-p)K_R$, so its average equals $mK_L+(1-m)K_R$.
+Every weight is nonnegative and the sum is $c+(1-c)=1$.
+Sum over observations first to obtain normalization. Each weight is
+a continuous quadratic, integrable as in Theorem~\ref{thm:counts}.
+Evaluate each term by Lemma~\ref{lem:moment} and multiply the resulting
+equalities across loci. With one arrival use the affine expression
+$p K_L+(1-p)K_R$.
 \end{proof}
-
-\section{Exact likelihood evaluation with at most two calls}
-
-The moment domain is
-\[
- 0\leq m\leq1,\qquad m^2\leq s\leq m.
-\]
-Indeed $p^2\leq p$, while $s-m^2=\int(p-m)^2\,d\mu\geq0$.
 
 \begin{theorem}[Positive quadrature]\label{thm:quadrature}
-Every probability law on $[0,1]$ admits a two-point probability law
-$(1-w)\delta_0+w\delta_x$ with the same first two moments. Explicitly set
+Set $(x,w)=(0,0)$ for $m=0$, and $(x,w)=(s/m,m^2/s)$ for $m>0$.
+Then $x,w\in[0,1]$, and $(1-w)\delta_0+w\delta_x$ has the same moments
+through order two. In particular
 \[
- (x,w)=\begin{cases}(0,0),&m=0,\\
- (s/m,m^2/s),&m>0.
- \end{cases}
+ \E L_{c,K}(P)=(1-w)L_{c,K}(0)+w L_{c,K}(x).
 \]
-Then $x,w\in[0,1]$, $wx=m$, $wx^2=s$, and for every $c,K$,
-\[
- \E_\mu L_{c,K}(P)=(1-w)L_{c,K}(0)+wL_{c,K}(x).                 \tag{2}
-\]
-If $s=m^2$, the average is just $L_{c,K}(m)$.
+If $s=m^2$, the expectation is $L_{c,K}(m)$.
 \end{theorem}
 \begin{proof}
-If $m=0$, the bounds force $s=0$. Otherwise $s\geq m^2>0$.
-The bounds $s\leq m$ and $m^2\leq s$ put $x,w$ in $[0,1]$;
-direct cancellation gives their two moment identities. The two-point law is
-a genuine probability measure, so Proposition~\ref{prop:pulse} gives (2).
-When $s=m^2$, integrate the quadratic representation to obtain its value at
-$m$.
+Lemma~\ref{lem:moment} forces $s=0$ for $m=0$ and $s\ge m^2>0$
+otherwise. Its bounds give $0\le x,w\le1$ so projection to the unit
+interval fixes both numbers. In either case $wx=m$ and $wx^2=s$.
+Integrating against the two atoms yields these power moments and the
+zeroth moment one as in Theorem~\ref{thm:counts}. Apply
+Lemma~\ref{lem:pulse}. For zero variance evaluate the average of each
+weight using $s=m^2$.
 \end{proof}
-
-Evaluation at zero may require a fixed-inheritance engine to accept a
-degenerate network or its continuous boundary extension. The following
-constructive alternative avoids that requirement for interior moments.
 
 \begin{theorem}[Strictly interior quadrature]\label{thm:interior}
-Suppose $0<m<1$ and $m^2<s<m$. Put
+For $0<m<1$ and $m^2<s<m$, define
 \[
  \ell=\frac{m-s}{2(1-m)},\qquad
- u=m+\frac{s-m^2}{m-\ell},\qquad
- w=\frac{m-\ell}{u-\ell}.
+ u=m+\frac{s-m^2}{m-\ell},\qquad w=\frac{m-\ell}{u-\ell}.
 \]
-Then $0<\ell<m<u<1$, $0<w<1$,
+Then $0<\ell<m<u<1$, $0<w<1$, and $(1-w)\delta_\ell+w\delta_u$
+matches the moments through order two. Thus
 \[
- w u+(1-w)\ell=m,\qquad w u^2+(1-w)\ell^2=s,
-\]
-and $(1-w)\delta_\ell+w\delta_u$ has the same moments through order two.
-For every $c,K$,
-\[
- \E_\mu L_{c,K}(P)=(1-w)L_{c,K}(\ell)+wL_{c,K}(u).              \tag{3}
+ \E L_{c,K}(P)=(1-w)L_{c,K}(\ell)+w L_{c,K}(u).
 \]
 \end{theorem}
 \begin{proof}
-The inequalities on $m,s$ give $0<\ell<m$ and $u>m$.
-The identity $2(1-m)\ell=m-s$ gives
-$(1-u)(m-\ell)=(m-s)/2>0$, hence $u<1$.
-The barycentric weight is strictly between zero and one. Its mean is $m$.
-For its second moment, use
-$(u-m)(m-\ell)=s-m^2$ and expand the barycentric expression.
-The equality of all two-lineage likelihoods follows as before.
+Since $0<m-s<m(1-m)$, we have $0<\ell<m$ and $u>m$.
+Also $(1-u)(m-\ell)=(m-s)/2>0$. Hence $u<1$ and the barycentric
+weight lies in $(0,1)$. The mean is $m$ and the second moment equals
+$m(u+\ell)-u\ell=s$, since $(u-m)(m-\ell)=s-m^2$.
+Use the normalization in Theorem~\ref{thm:counts} for the zeroth moment,
+then apply Lemma~\ref{lem:pulse}.
 \end{proof}
 
-Equations (2)--(3) give a practical wrapper once $m,s$ and a compatible
-fixed-$p$ likelihood evaluator are available: compute the nodes and weights,
-evaluate the same locus twice, and add the weighted values. The exact
-reference implementation uses rational arithmetic for supplied rational
-moments. The theorem bounds the number of evaluator calls; it does not bound
-the cost of the underlying network likelihood. The general genealogy result
-also transfers moment-matched measures under its explicit integrability
-conditions. We provide no empirical runtime claim or integration with BPP.
+The wrapper in \texttt{checks/likelihood\_wrapper.py} uses these rules
+to call a compatible fixed-probability evaluator at most twice. When
+an endpoint is required the evaluator must accept the boundary value
+or its continuous extension.
 
-\section{What coalescence observations identify}
+\subsection{Coalescence observations}
 
-To connect moments with observations rather than with unobserved routing
-flags, consider two known-demography sampling designs. Let $a,b\in[0,1]$
-be the probabilities of an early coalescence, conditional on two lineages
-sharing the left or the right parental population. A hybrid--left-donor pair
-has early-coalescence probability $a p$. This is the route-revealing
-coalescence mechanism discussed by Thawornwattana et al.\ \cite{thaworn2023}.
-For two hybrid samples, merging before the pulse already satisfies the event;
-otherwise only $LL$ and $RR$ can satisfy it before the parental populations
-rejoin. The emission values for $(ML,MR,LL,LR,RL,RR)$ are therefore
-$(1,1,a,0,0,b)$. The event is defined from the genealogy and coalescence time,
-not from a directly observed parent-choice flag.
+Let $a,b$ be the probabilities of coalescing before the parental populations
+join, given that a pair enters the left or right arm together.
+For a hybrid and a left donor, the probability of such early coalescence
+is $ap$ in the design of Figure~\ref{fig:pulse}. This is the
+route-revealing event studied in \cite{thaworn2023}. For two hybrid
+samples a merger before the pulse also counts. The emissions in the
+order of the table are $(1,1,a,0,0,b)$. Write $Q_c,Q_w$ for the averaged
+cross and within probabilities, respectively.
 
-The actual routing process gives
+\begin{theorem}[Genealogical observations and variance]\label{thm:observations}
+At fixed $p$ the within probability is
+$q_w(p)=c+(1-c)\{ap^2+b(1-p)^2\}$. The averaged values satisfy
 \[
- q_{\rm cross}(p)=ap,\qquad
- q_{\rm within}(p)=c+(1-c)\{ap^2+b(1-p)^2\}.
+ Q_c=am,\qquad Q_w=c+(1-c)\{as+b(1-2m+s)\}.
 \]
-Let $Q_{\rm cross},Q_{\rm within}$ denote their averages under $\mu$.
-
-\begin{theorem}[Observable moments and variance effect]\label{thm:observations}
-The averaged observations are
+For $c<1$, $a>0$ and $b\ge0$, equality of the observations is equivalent
+to equality of $m,s$. Whenever $a(1-c)(a+b)\ne0$ the inversion is
 \[
- Q_{\rm cross}=am,\qquad
- Q_{\rm within}=c+(1-c)\{as+b(1-2m+s)\}.                      \tag{4}
+ m=Q_c/a,\qquad s=\frac{(Q_w-c)/(1-c)-b+2bQ_c/a}{a+b}.
 \]
-If $c<1$, $a>0$, and $b\geq0$, equality of these two observations under
-two laws is equivalent to equality of their first two moments. Explicitly,
-\[
- m=\frac{Q_{\rm cross}}a,\qquad
- s=\frac{(Q_{\rm within}-c)/(1-c)-b+2bQ_{\rm cross}/a}{a+b}.    \tag{5}
-\]
-Moreover, for arbitrary real $c,a,b$,
-\[
- Q_{\rm within}-q_{\rm within}(m)=(1-c)(a+b)\Var_\mu(P).       \tag{6}
-\]
-If $c<1$ and $a+b>0$, equality with the fixed-mean observation holds if and
-only if the variance is zero.
+The difference $Q_w-q_w(m)$ equals $(1-c)(a+b)\Var(P)$, so if $c<1$
+and $a+b>0$ this difference vanishes exactly at zero variance.
 \end{theorem}
 \begin{proof}
-Sum the six history weights against the stated emission, then integrate its
-quadratic expression. Formula (5) follows from (4), with nonzero
-denominators under the stated conditions. Equivalently, cancel $a$ in the
-cross equation and $(1-c)(a+b)$ in the difference of the within equations.
-Subtract the fixed-mean within probability from (4) to obtain (6). Its
-coefficient is positive under the final assumptions.
+Sum the class weights of Lemma~\ref{lem:pulse} against the emissions,
+and use the affine and quadratic averages from Lemma~\ref{lem:moment}.
+Solve the cross equation for $m$ and substitute into the within equation.
+Subtracting the fixed-mean value gives the stated variance coefficient.
 \end{proof}
 
-This theorem concerns the probability laws of observable genealogical events
-when demographic probabilities are known. It does not establish their exact
-recovery from a finite alignment, or joint identifiability with unknown
-demography. The arbitrary observation-kernel sufficiency result remains
-valid when mutation obscures the genealogy, but a converse needs a separate
-analysis of that observation channel.
-
-\begin{proposition}[Distinct interior laws remain indistinguishable]\label{prop:example}
-The genuine probability laws
+\begin{lemma}[Indistinguishable interior laws]\label{lem:example}
+The laws
 \[
  \mu_A=\tfrac12\delta_{1/4}+\tfrac12\delta_{3/4},\qquad
  \mu_B=\tfrac4{13}\delta_{1/8}+\tfrac9{13}\delta_{2/3}
 \]
-are distinct and have identical moments through order two. All displayed
-atoms and weights are strictly between zero and one. Every two-lineage
-likelihood $\E_\mu L_{c,K}$ is the same under these laws, as is any finite
-product of independent-locus likelihoods.
-\end{proposition}
+are distinct and have all weights and atoms in $(0,1)$. They give
+the same averaged likelihood in this two-lineage model for every
+$c,K$ and for independent products of such likelihoods.
+\end{lemma}
 \begin{proof}
-Rational arithmetic gives $m=1/2$ and $s=5/16$ for both laws.
-Their third moments are $7/32$ and $79/384$, respectively, so the laws are
-different. Apply Proposition~\ref{prop:pulse} at each locus.
+Both have $m=1/2$, $s=5/16$, but their third moments are $7/32$ and
+$79/384$, respectively. Apply Lemma~\ref{lem:pulse} at each locus.
 \end{proof}
 
-The example separates detecting heterogeneity from identifying its entire
-distribution. More independent loci improve estimation within the observed
-moment class; they do not break this exact equivalence. Increasing the
-number of lineages reaching a pulse is a way to increase the degree bound.
-Theorem~\ref{thm:counts} precisely identifies the information in complete
-counts; which additional moments survive a particular sequence observation
-model remains a separate question.
 
-\section{Formalization, reproducibility, and remaining work}
+\section{A sharp bound from observable sequences}
 
-The development uses Lean~4.37.0-rc1 with a pinned Mathlib revision.
-The package manifest records the exact dependency commit. Laws are
-\texttt{ProbabilityMeasure unitInterval}, not assumed moment vectors.
-Theorem~\ref{thm:bridge} uses Mathlib's Fubini theorem with explicit product
-integrability. Two-point examples and quadrature laws use actual Bernoulli
-measures on the interval. No theorem assumes its own desired characterization,
-and no new axioms or proof placeholders occur in the library or Solution.
+Can a DNA distribution retain all the information in the unobserved
+routing counts? We give a known-demography design for each finite order
+$n$. Consider the pulse in Figure~\ref{fig:pulse} with adjustable rates
+and arm lengths. At order $1\le k\le n$, sample $k$ lineages from $C$
+and a donor from $A$. Use $k$ sites sharing the genealogy. Choose a
+nonconstant character $\chi$ and form the statistic
+\begin{equation}\label{eq:stat}
+ H_k=\prod_{i=1}^k \chi(Y_{C_i,i})\chi(Y_{A,i}).
+\end{equation}
+Its expectation is a linear functional of the observed alignment law.
+Here $s=8\eta/3$ is twice the edge decay rate. Each pair uses a distinct
+site even though all pairs share the donor.
 
-\begin{center}\small
-\begin{tabular}{>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.68\textwidth}}
-\toprule
-Paper statement & Principal Lean declarations in \texttt{InheritanceMoments}\\
-\midrule
-Theorem~\ref{thm:counts} & \texttt{counts\_iff\_moments}, \texttt{countMass\_nonneg}, \texttt{countMass\_total}\\
-Theorem~\ref{thm:bridge} & \texttt{routingAverage\_eq}, \texttt{routingAverage\_eq\_of\_sameMoments}, \texttt{genealogyAverage\_eq}, \texttt{genealogyAverage\_eq\_of\_sameMoments}\\
-Proposition~\ref{prop:pulse} & \texttt{historyWeight\_total}, \texttt{historyWeight\_nonneg}, \texttt{pulseLikelihood\_total}, \texttt{pulseLikelihood\_nonneg}, \texttt{pulseAverage\_eq}, \texttt{oneAverage\_eq}, \texttt{multilocus\_equivalence}\\
-Theorem~\ref{thm:quadrature} & \texttt{two\_atom\_representation}, \texttt{two\_call\_reduction}, \texttt{compressed\_mean}, \texttt{compressed\_second}, \texttt{zero\_variance\_single\_call}\\
-Theorem~\ref{thm:interior} & \texttt{interior\_bounds}, \texttt{interior\_moments}, \texttt{interior\_two\_call\_reduction}\\
-Theorem~\ref{thm:observations} & \texttt{withinProbability\_from\_history}, \texttt{crossProbability\_from\_route}, \texttt{crossAverage\_eq}, \texttt{withinAverage\_eq}, \texttt{observables\_iff\_moments}, \texttt{recover\_moments}, \texttt{variance\_effect}, \texttt{variance\_detectable}\\
-Proposition~\ref{prop:example} & \texttt{examples\_sameMoments}, \texttt{examples\_distinct}, \texttt{example\_atoms\_interior}, \texttt{distinct\_indistinguishable\_laws}, \texttt{multilocus\_equivalence}\\
-\bottomrule
-\end{tabular}
+\begin{lemma}[Pair response]\label{lem:response}
+Given the pair coalescence ages $t_i$ and bases at the corresponding
+pair ancestors, the conditional character calculation yields
+$\exp(-s\sum_i t_i)$. In the class where all $k$ hybrids survive to
+the pulse at age $\tau$ and take flags $\sigma$, put
+$Z_\sigma=\sum_i(t_i-\tau)$. The conditional response is
+\[
+ K_\sigma=e^{-sk\tau}R_\sigma,\qquad
+ R_\sigma=\E e^{-sZ_\sigma}.
+\]
+\end{lemma}
+\begin{proof}
+At each site the two paths from the pair ancestor have integrated rate
+$st_i/2$ each. The expectation of their character product is the product
+of the two conditional expectations. By Lemma~\ref{lem:sites}, the
+ancestral sign squares to one and the exponentials multiply to $e^{-st_i}$.
+Multiply over the conditionally independent sites. The value depends on
+the genealogy only through the ages, so averaging over any remaining
+genealogical information leaves it unchanged. Extract the common
+pulse-age factor.
+\end{proof}
+
+\subsection{A sufficient separation of time scales}
+
+For each full routing let the nonnegative post-pulse lags
+$z_i(\sigma)=t_i-\tau$ be measurable functions on a common probability
+space. Different conditional laws may be realized on separate factors
+of a product space. Fix $T>0$ and assume the following properties.
+\begin{itemize}
+\item If any flag is right, at least one lag is at least $3kT$.
+\item There are independent $W_j\sim\Exp(r_j)$, $1\le j\le k$, with
+$r_j\ge ks$. If $\sum_j W_j\le T$, every all-left lag is at most $T$.
+\end{itemize}
+Only the all-left continuation uses these waiting times. Write $L^k$
+for its flag vector.
+
+\begin{lemma}[Separation of lag transforms]\label{lem:lag}
+Let $k\ge1$, $s>0$ and $u=e^{-sT}$. The lag transforms exist and
+\[
+ R_{L^k}\ge (u(1-u))^k,\qquad
+ |R_\sigma|\le u^{3k}\quad(\sigma\ne L^k).
+\]
+\end{lemma}
+\begin{proof}
+The integrands lie in $[0,1]$. Independence and the exponential
+distribution function give
+\[
+ \Pr(\forall j,\ W_j\le T/k)=\prod_j(1-e^{-r_jT/k})\ge(1-u)^k.
+\]
+On this event $\sum_jW_j\le T$, hence $Z_{L^k}\le kT$.
+Integrate the lower bound $u^k$ times the event indicator. For any
+other routing, nonnegativity and the long lag imply $Z_\sigma\ge3kT$
+pointwise.
+\end{proof}
+
+\begin{lemma}[Positive top coefficient]\label{lem:positive}
+If $sT>1$, the full-routing coefficient
+\[
+ D(K)=\sum_{\sigma\in\fl_k} (-1)^{b(\sigma)} K_\sigma
+\]
+is strictly positive.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:response} it suffices to show positivity with $R$
+in place of $K$. Since $e^{sT}\ge1+sT>2$, we have $0<u<1/2$.
+By Lemma~\ref{lem:lag}, the absolute contribution of all other
+routings is at most $2^k u^{3k}$. The strict inequality
+$2u^3<u(1-u)$ puts this below the all-left term.
+\end{proof}
+
+These assumptions hold in a finite network with ordinary positive
+population sizes. Choose the arm duration $\Delta\ge3nT$ and a
+left-arm pair rate $r\ge ns$. Any hybrid that goes right stays separated
+from the donor until the arms join. In the all-left continuation, run
+the left coalescent as if the arm continued indefinitely, coupling it
+to the actual one up to age $\tau+\Delta$. Starting with $k+1$
+lineages, its successive waiting times are independent exponentials
+with rates $\binom{j+1}{2}r$ for $j=k,k-1,\ldots,1$. Completion within
+$T$ therefore gives the required bound for every donor pair. For
+example, take $\eta=1$, $T=1/2$, $\Delta=3n/2$ and
+$\theta_L=3/(4n)$. The remaining sizes and $\tau$ can be any positive
+finite values.
+
+\subsection{Triangular recovery}
+
+Write $w_k$ for the probability of no hybrid merger before age $\tau$.
+Here $w_k=\exp(-\binom{k}{2}(2/\theta_C)\tau)>0$. If instead $j<k$
+hybrid lineages arrive, order them by their least descendant index.
+For each $\sigma\in\fl_j$ absorb the probability of this arrival class
+and the conditional expectation under the specified flags into a real
+coefficient $C_{k,j,\sigma}$. A class of probability zero contributes
+zero. These coefficients are independent of $p$. The expectation of
+\eqref{eq:stat} is thus
+\begin{equation}\label{eq:score}
+ S_k(\mu)=
+ \sum_{j<k}\ \sum_{\sigma\in\fl_j} C_{k,j,\sigma}M_{a(\sigma),b(\sigma)}(\mu)
+ +w_k\sum_{\sigma\in\fl_k}K_\sigma M_{a(\sigma),b(\sigma)}(\mu).
+\end{equation}
+The conditional laws at the full routing use the arm hypotheses.
+Lower-degree terms may have arbitrary real coefficients.
+
+\begin{lemma}[Difference at the highest degree]\label{lem:top}
+If $\mu,\nu$ agree in power moments below degree $k$, then for
+$a+b=k$,
+\[
+ M_{a,b}(\mu)-M_{a,b}(\nu)=(-1)^b\{m_k(\mu)-m_k(\nu)\}.
+\]
+Consequently $S_k(\mu)-S_k(\nu)=w_k D(K)\{m_k(\mu)-m_k(\nu)\}$.
+\end{lemma}
+\begin{proof}
+At $b=0$ this is the definition. Apply the mixed-moment recursion of
+Theorem~\ref{thm:counts}. The difference at $(a,b+1)$ is the negative of
+that at $(a+1,b)$ because the lower degree cancels. This proves the
+sign by induction. In \eqref{eq:score} the class with $j$ arrivals has
+total degree $j$ by Lemma~\ref{lem:flags}. The lower classes cancel
+by Theorem~\ref{thm:bridge}, leaving the displayed coefficient.
+\end{proof}
+
+\begin{theorem}[Observable moment recovery]\label{thm:design}
+Suppose the lag hypotheses and $w_k>0$ hold for $1\le k\le n$, with
+$s,T>0$ and $sT>1$. For the same known coefficients under both laws,
+\[
+ S_k(\mu)=S_k(\nu)\quad(1\le k\le n)
+ \quad\Longleftrightarrow\quad
+ m_k(\mu)=m_k(\nu)\quad(0\le k\le n).
+\]
+\end{theorem}
+\begin{proof}
+The zeroth moments equal one by Theorem~\ref{thm:counts}.
+Proceed by induction. If all lower moments agree, Lemma~\ref{lem:top}
+expresses the difference of the scores as a multiple of the difference
+of the next moments. By Lemma~\ref{lem:positive} and $w_k>0$ this
+multiple is positive. This gives both implications at each step.
+\end{proof}
+
+In particular the laws in Lemma~\ref{lem:example} are separated by
+the order-three DNA contrast in this design. Agreement of all the
+specified alignment distributions implies agreement of the scores.
+Conversely the moments suffice for those distributions by
+Theorem~\ref{thm:bridge}, since each design uses at most $n$ choices.
+This is an identifiability statement about exact probability laws.
+The diagonal factors may be small, especially when survival is unlikely.
+The result supplies no finite-sample error guarantee or joint identification
+of unknown demography and random effects.
+
+
+\section{Implementation and verification}
+
+The standard-library Python program \texttt{checks/msci.py} reads the
+network, population sizes, mutation multipliers, alignments and candidate
+laws. The example command is
+\begin{center}
+\texttt{python3 -B checks/msci.py checks/loci.json -{}-digits 8}
 \end{center}
+The option \texttt{-{}-terms} reports the conditional expansion before
+averaging over the local effects. This permits reuse across inheritance
+laws. Each likelihood calculation uses complete aligned DNA, with no
+recombination within a locus. Separate loci are unlinked conditional on
+the model. Both the stratum and the demographic history are treated as
+known. There is no genotype phasing, missing-data model or continuous
+migration component.
 
-The Palomar Challenge imports only the theorem-free model definitions;
-Solution imports the proved library and never imports Challenge. A source
-check enforces identical theorem signatures and the definition dependency
-boundary. The axiom audit reports only the standard foundational axioms
-\texttt{propext}, \texttt{Quot.sound}, and \texttt{Classical.choice}.
-The accompanying exact-rational checks exercise normalization, quadrature,
-moment recovery, and the indistinguishable-law example.
+The running time depends on the numbers of reachable population-labelled
+partitions, assignments at boundaries, distinct rate sums and activity
+profiles. The evaluation memoizes the continuation at each state for a
+given profile. The sum over assignments to a single site is exponential in $N$.
 
-The original implementation question remains open in its full scope. The
-deliverable provides an exact moment parameterization and an evaluator
-wrapper for the stated single-pulse, bounded-lineage model. Remaining work
-includes integration into a production likelihood or MCMC engine; explicit
-continuous genealogical implementations for arbitrary networks; joint
-demographic and mixing-law inference from sequences; multiple correlated
-inheritance probabilities; and empirical accuracy and runtime evaluation.
+As an independent numerical check, \texttt{checks/verify\_msci.py}
+computes small fixed-probability likelihoods directly on DNA words. In
+backwards time, each substitution changes a base to each alternative
+at rate $\eta/3$. A merger kills a term when its two words disagree and
+replaces them by one copy when they agree. These rules are the backwards
+likelihood operations for the symmetric transition and copying at a fork.
+The check uses Poisson uniformization on finite intervals, the jump
+chain in the infinite root and a uniform root word. It tests simultaneous
+and successive pulses as well as a single pulse. Other checks include
+exact cancellation across observations, beta moments, the designed
+character scores and an analytic donor-pair posterior. These numerical
+checks supplement the proofs.
+
+The Lean development uses probability measures and integrals for the
+routing laws. It verifies the character recursion on a fixed genealogy,
+the first-merger expansion for decreasing losses and the layer identities.
+It derives \eqref{eq:dna} directly from the nucleotide recursions
+including the infinite root integrals. It checks the
+scalar interval rules and the observable design under the stated lag and
+survival hypotheses. The interpretation of the recursions by conditioning
+the Kingman process, construction of the conditional probability spaces
+for the design, enumeration of states in Python and numerical stopping
+logic lie outside the kernel proofs. The declaration map and reproduction
+commands are in \texttt{docs/FORMALIZATION.md} and
+\texttt{VERIFICATION.md}.
 
 \begin{thebibliography}{9}
 \bibitem{flouri2020}
@@ -426,10 +1139,23 @@ On identifiability in capture--recapture models.
 \emph{Biometrics} 62 (2006), 934--936.
 \href{https://doi.org/10.1111/j.1541-0420.2006.00637_1.x}{doi:10.1111/j.1541-0420.2006.00637\_1.x}.
 
-\bibitem{jin2006}
-G. Jin, L. Nakhleh, S. Snir and T. Tuller.
-Maximum likelihood of phylogenetic networks.
-\emph{Bioinformatics} 22 (2006), 2604--2611.
-\href{https://doi.org/10.1093/bioinformatics/btl452}{doi:10.1093/bioinformatics/btl452}.
+\bibitem{bryant2009}
+D. Bryant.
+Hadamard phylogenetic methods and the $n$-taxon process.
+\emph{Bulletin of Mathematical Biology} 71 (2009), 339--351.
+\href{https://doi.org/10.1007/s11538-008-9364-8}{doi:10.1007/s11538-008-9364-8}.
+
+\bibitem{bryant2012}
+D. Bryant, R. Bouckaert, J. Felsenstein, N. A. Rosenberg and A. RoyChoudhury.
+Inferring species trees directly from biallelic genetic markers:
+bypassing gene trees in a full coalescent analysis.
+\emph{Molecular Biology and Evolution} 29 (2012), 1917--1932.
+\href{https://doi.org/10.1093/molbev/mss086}{doi:10.1093/molbev/mss086}.
+
+\bibitem{rabier}
+C.-E. Rabier et al.
+On the inference of complex phylogenetic networks by Markov Chain Monte-Carlo.
+\emph{PLoS Computational Biology} 17 (2021), e1008380.
+\href{https://doi.org/10.1371/journal.pcbi.1008380}{doi:10.1371/journal.pcbi.1008380}.
 \end{thebibliography}
 \end{document}

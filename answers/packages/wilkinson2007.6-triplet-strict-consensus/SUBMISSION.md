@@ -1,41 +1,25 @@
-# Palomar submission bundle
+# Local verification
 
-Question: `wilkinson2007.6`. Project: `TripletStar`.
-
-[Download the complete bundle](submission.zip). It contains this directory,
-its paper and sources, independent checks, pinned Lean project, and the
-repository license. The archive preserves the repository directory layout.
-
-## Entry points
-
-- Project path after extraction: `wilkinson2007.6-triplet-strict-consensus/lean`.
-- Statement file: `palomar/TripletStar/Challenge.lean`.
-- Proof file: `palomar/TripletStar/Solution.lean`.
-- Comparator configuration: `palomar/TripletStar/comparator.json`.
-- Registry metadata: `palomar/TripletStar/formalization.yaml`.
-- Manuscript: `../docs/paper.pdf`, with `../docs/paper.tex` as source.
-
-There are **18 target statements**. Challenge imports the shared theorem-free
-model; Solution supplies matching proof scripts from the proof library.
-Only Challenge contains intentional proof placeholders.
-
-## Review state
-
-The pinned Lake build and elaborated axiom audit passed. Comparator accepted all 18 targets in both the Lean and NanoDa kernels. Exact independent computations, static package checks, and v0.4 metadata validation also passed.
-
-The source manifest records the reviewed file hashes. Palomar submission is pending.
-
-## Validation commands
-
-From this directory, run `python3 lean/scripts/check_alignment.py` for the source
-checks. From `lean/`, run the Lean and Palomar checks.
+Use the [pinned Lean toolchain](lean/lean-toolchain), [Lake dependencies](lean/lake-manifest.json) and Python 3.11 or later with [the schema dependencies](checks/requirements.txt). Run from the package directory.
 
 ```sh
-lake update
-lake exe cache get
-lake build
-lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/TripletStar/comparator.json
+(cd lean && lake build)
+python3 -B checks/comparator.py
+python3 -B checks/check_package.py
+python3 -B checks/check_routes.py
+python3 -B checks/verify.py
 ```
 
-The project pins both Lean and Mathlib.
+The [Challenge](lean/palomar/TripletStar/Challenge.lean) imports shared definitions and contains statement placeholders. The [Solution](lean/palomar/TripletStar/Solution.lean) invokes the library proofs. The [driver](checks/comparator.py) runs the [audit](lean/scripts/Audit.lean) and compares fresh exports in Lean, verified Con-Ron and NanoDa using the [target configuration](lean/palomar/TripletStar/comparator.json). The permitted axioms are `propext`, `Quot.sound` and `Classical.choice`. The route check reads `lean/.lake/route_deps.tsv` from the audit. Package checks validate the [metadata](lean/palomar/TripletStar/formalization.yaml), exported statements and [proof map](docs/theorem-map.tsv).
+
+The [tests](checks/verify.py) recompute split budgets and packed codes, enumerate binary and multifurcating trees and compare exact optimum scores across profiles. Run with assertions enabled. Typeset a separate copy using `tectonic docs/paper.tex`.
+
+The catalogue copy includes the [source archive](palomar-source.zip). Verify the outer checksums and archive contents there.
+
+```sh
+sha256sum -c MANIFEST.sha256
+sha256sum -c palomar-source.zip.sha256
+python3 -B checks/build_archive.py --check
+```
+
+For a clean replay unpack the archive under `wilkinson2007.6-triplet-strict-consensus` and run the local commands there. The archive omits generated Lake files, the outer manifest and its own checksum.

@@ -1,5 +1,9 @@
-import LogDetAnomalies.Hazard
-import LogDetAnomalies.Phase
+module
+
+public import LogDetAnomalies.Hazard
+public import LogDetAnomalies.Phase
+
+@[expose] public section
 
 noncomputable section
 
@@ -10,6 +14,7 @@ theorem literal_network_display :
     (∀ route : Bool, ∃ v : Fin 7,
       ancestor route v 0 ∧ ancestor route v 1 ∧ ¬ancestor route v 2) ∧
     ¬displaysPair 0 2 1 ∧ ¬displaysPair 1 2 0 := by
+  unfold displaysPair ancestor
   decide
 
 /-- The explicit seven-vertex network is acyclic and has the advertised degree pattern. -/
@@ -21,6 +26,7 @@ theorem literal_network_edges :
       if v = 6 then (0,2) else if v = 4 then (2,1)
       else if v = 3 ∨ v = 5 then (1,2) else (1,0)) ∧
     (∀ v : Fin 7, ancestor true 6 v ∧ ancestor false 6 v) := by
+  unfold ancestor
   decide
 
 theorem routing_weights {q alpha : ℝ} (hq0 : 0 ≤ q) (hq1 : q ≤ 1)
@@ -66,13 +72,13 @@ theorem physical_transforms_positive (c : Clock) (r : Rates) {s q alpha : ℝ}
 
 theorem jc_determinant (x : ℝ) : Matrix.det (jcMatrix x) = x ^ 3 / 256 := by
   rw [Matrix.det_succ_row_zero]
-  norm_num [Fin.sum_univ_succ, Matrix.det_fin_three, Matrix.submatrix_apply, jcMatrix]
-  <;> ring
+  norm_num [Fin.sum_univ_succ, Matrix.det_fin_three, Matrix.submatrix_apply, jcMatrix, Fin.succAbove, Fin.castSucc, Fin.succ]
+  ring
 
 theorem jc_logdet (x : ℝ) (hx : 0 < x) : populationLogDet x = jcDistance x := by
   unfold populationLogDet jcDistance
   rw [jc_determinant, Real.log_div (pow_ne_zero _ (ne_of_gt hx)) (by norm_num), Real.log_pow]
-  norm_num [Real.log_div] <;> ring
+  norm_num [Real.log_div]; ring
 
 theorem jc_order_iff {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
     jcDistance y < jcDistance x ↔ x < y := by
@@ -94,6 +100,6 @@ theorem network_anomaly_iff (c : Clock) (r : Rates) {s q alpha : ℝ}
   obtain ⟨hw,hx⟩ := physical_transforms_positive c r hs hq0 hq1 ha0 ha1
   dsimp
   rw [jc_logdet _ hx, jc_logdet _ hw, jc_order_iff hw hx, ← routing_identity]
-  exact (sub_neg : _ - _ < 0 ↔ _ < _).symm
+  exact sub_neg.symm
 
 end LogDetAnomalies

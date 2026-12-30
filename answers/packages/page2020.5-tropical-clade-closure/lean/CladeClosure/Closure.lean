@@ -68,11 +68,11 @@ theorem treeClosure_internal_bound (u : Dissimilarity X) (hu : IsUltrametric u)
   · by_cases hbx : b = x
     · subst b
       rw [hu.1 a x]
-      exact hxa.resolve_left hax.symm
+      exact hxa.resolve_left (Ne.symm hax)
     · have htri := hu.2 a b x hab hax hbx
       rw [hu.1 a x, hu.1 b x] at htri
-      exact htri.trans (max_le (hxa.resolve_left hax.symm)
-        (hxb.resolve_left hbx.symm))
+      exact htri.trans (max_le (hxa.resolve_left (Ne.symm hax))
+        (hxb.resolve_left (Ne.symm hbx)))
 
 theorem treeClosure_is_clade (u : Dissimilarity X) (hu : IsUltrametric u)
     (C : Finset X) : IsClade u (treeClosure u C) := by
@@ -152,7 +152,7 @@ theorem hullClosure_idempotent (U : I → Dissimilarity X)
 
 theorem realizable_iff_hullClosure (U : I → Dissimilarity X)
     (hU : ∀ j, IsUltrametric (U j)) {C : Finset X} (hC : HasPair C) :
-    (∃ λ, IsClade (tropical U λ) C) ↔ hullClosure U C = C := by
+    (∃ weights, IsClade (tropical U weights) C) ↔ hullClosure U C = C := by
   rw [realizable_iff_canonical U hC, canonical_clade_iff U hC]
   constructor
   · intro h
@@ -197,7 +197,7 @@ theorem closure_eq_iff_intersection (U : I → Dissimilarity X)
 
 theorem clade_hull_characterization (U : I → Dissimilarity X)
     (hU : ∀ j, IsUltrametric (U j)) {C : Finset X} (hC : HasPair C) :
-    (∃ λ, IsClade (tropical U λ) C) ↔
+    (∃ weights, IsClade (tropical U weights) C) ↔
       ∃ D : I → Finset X, (∀ j, IsClade (U j) (D j)) ∧
         ∀ x, x ∈ C ↔ ∀ j, x ∈ D j := by
   rw [realizable_iff_hullClosure U hU hC, closure_eq_iff_intersection U hU C]
@@ -206,7 +206,7 @@ theorem realizability_topology_invariant (U V : I → Dissimilarity X)
     (hU : ∀ j, IsUltrametric (U j)) (hV : ∀ j, IsUltrametric (V j))
     (hUV : ∀ j D, IsClade (U j) D ↔ IsClade (V j) D)
     {C : Finset X} (hC : HasPair C) :
-    (∃ λ, IsClade (tropical U λ) C) ↔ (∃ λ, IsClade (tropical V λ) C) := by
+    (∃ weights, IsClade (tropical U weights) C) ↔ (∃ weights, IsClade (tropical V weights) C) := by
   rw [clade_hull_characterization U hU hC, clade_hull_characterization V hV hC]
   constructor
   · rintro ⟨D, hD, heq⟩
@@ -219,13 +219,13 @@ theorem clade_in_hull_iff (U : I → Dissimilarity X)
     (∃ w, InHull U w ∧ IsClade w C) ↔ hullClosure U C = C := by
   rw [← realizable_iff_hullClosure U hU hC]
   constructor
-  · rintro ⟨w, ⟨λ, hλ⟩, hcl⟩
-    refine ⟨λ, ?_⟩
+  · rintro ⟨w, ⟨weights, weightCondition⟩, hcl⟩
+    refine ⟨weights, ?_⟩
     intro a ha b hb hab x hx y hy
     have hxy : x ≠ y := fun e => hy (e ▸ hx)
-    rw [← hλ a b hab, ← hλ x y hxy]
+    rw [← weightCondition a b hab, ← weightCondition x y hxy]
     exact hcl a ha b hb hab x hx y hy
-  · rintro ⟨λ, hλ⟩
-    exact ⟨tropical U λ, ⟨λ, fun _ _ _ => rfl⟩, hλ⟩
+  · rintro ⟨weights, weightCondition⟩
+    exact ⟨tropical U weights, ⟨weights, fun _ _ _ => rfl⟩, weightCondition⟩
 
 end CladeClosure

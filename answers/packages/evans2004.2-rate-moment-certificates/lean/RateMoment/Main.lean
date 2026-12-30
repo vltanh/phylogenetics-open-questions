@@ -1,4 +1,8 @@
-import RateMoment.Witnesses
+module
+
+public import RateMoment.Witnesses
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators
@@ -8,7 +12,7 @@ namespace RateMoment
 
 variable {ι κ : Type*} [Fintype ι] [Fintype κ]
 
-/-- Exact image at a fixed length, including the invariant-rate boundary. -/
+/-- `thm:image` Exact nonnegative image for a moment cap. -/
 theorem attainable_iff {M t c : ℝ} (hM : 1 ≤ M) :
     Attainable M t c ↔ 0 ≤ t ∧ Real.exp (-t) ≤ c ∧ c ≤ upperEnvelope M t := by
   constructor
@@ -24,7 +28,7 @@ theorem attainable_iff {M t c : ℝ} (hM : 1 ≤ M) :
       (by simpa [spike_correlation] using hup)
     exact ⟨ht, n, μ, hm, hc⟩
 
-/-- With strictly positive rates the upper endpoint is a supremum, not a maximum. -/
+/-- `thm:image` Exact positive image for a moment cap. -/
 theorem positive_attainable_iff {M t c : ℝ} (hM : 1 < M) (ht : 0 < t) :
     PositiveAttainable M t c ↔ Real.exp (-t) ≤ c ∧ c < upperEnvelope M t := by
   constructor
@@ -41,6 +45,7 @@ theorem positive_attainable_iff {M t c : ℝ} (hM : 1 < M) (ht : 0 < t) :
       (by simpa [unit_correlation] using hlo) ha.le
     exact ⟨ht.le, n, μ, hp unit_positive (positiveSpike_positive hM ha0 ha1), hm, hc⟩
 
+/-- `thm:image` Unit second-moment cap forces the lower endpoint. -/
 theorem moment_one_iff {t c : ℝ} :
     Attainable 1 t c ↔ 0 ≤ t ∧ c = Real.exp (-t) := by
   rw [attainable_iff (by norm_num : (1 : ℝ) ≤ 1)]
@@ -67,7 +72,7 @@ lemma exp_upper_iff {M t z : ℝ} (hM : 0 < M) (hz : 0 < z) :
   rw [← Real.log_le_iff_le_exp hz, le_div_iff₀ hM]
   constructor <;> intro h <;> nlinarith
 
-/-- The complete length interval, with a finite/unbounded endpoint decided algebraically. -/
+/-- `thm:times` Closed or unbounded length interval. -/
 theorem length_region_iff {M t c : ℝ} (hM : 1 ≤ M) (hc : 0 < c) (hc1 : c < 1) :
     Attainable M t c ↔
       -Real.log c ≤ t ∧ (1 - M * (1 - c) ≤ 0 ∨
@@ -89,7 +94,7 @@ theorem length_region_iff {M t c : ℝ} (hM : 1 ≤ M) (hc : 0 < c) (hc1 : c < 1
       · exact hz.trans (Real.exp_nonneg _)
       · exact (exp_upper_iff hMpos (lt_of_not_ge hz)).2 ht
 
-/-- Exact feasible set for an absolute error certificate on the observed correlation. -/
+/-- `thm:noise` Exact observation-error certificate. -/
 theorem noisy_attainable_iff {M t y ε : ℝ} (hM : 1 ≤ M) (hε : 0 ≤ ε) :
     NoisyAttainable M t y ε ↔
       0 ≤ t ∧ Real.exp (-t) ≤ y + ε ∧ y - ε ≤ upperEnvelope M t := by
@@ -113,17 +118,18 @@ theorem noisy_attainable_iff {M t y ε : ℝ} (hM : 1 ≤ M) (hε : 0 ≤ ε) :
     rw [hmc]
     exact abs_le.mpr ⟨by linarith, by linarith⟩
 
+/-- `thm:image` Feasibility persists under a larger cap. -/
 theorem attainable_mono {M N t c : ℝ} (hMN : M ≤ N)
     (h : Attainable M t c) : Attainable N t c := by
   obtain ⟨ht, n, μ, hm, hc⟩ := h
   exact ⟨ht, n, μ, hm.trans hMN, hc⟩
 
-/-- The largest local inverse condition number is exactly exp(MT). -/
+/-- `thm:conditioning` The maximal local inverse condition is attained. -/
 theorem optimal_local_condition {M T : ℝ} (hM : 1 ≤ M) (hT : 0 ≤ T) :
     IsGreatest {C : ℝ | ∃ (n : ℕ) (μ : RateLaw (Fin n)),
       secondMoment μ ≤ M ∧ C = 1 / tiltedSlope μ T} (Real.exp (M * T)) := by
   have hexp : Real.exp (M * T) * Real.exp (-M * T) = 1 := by
-    rw [← Real.exp_add]; convert Real.exp_zero using 1 <;> ring
+    rw [← Real.exp_add, neg_mul, add_neg_cancel, Real.exp_zero]
   constructor
   · refine ⟨2, spike M hM, ?_, ?_⟩
     · rw [spike_moment]
@@ -139,7 +145,7 @@ theorem optimal_local_condition {M T : ℝ} (hM : 1 ≤ M) (hT : 0 ≤ T) :
       _ ≤ Real.exp (M * T) * tiltedSlope μ T :=
         mul_le_mul_of_nonneg_left hl (Real.exp_nonneg _)
 
-/-- Data error and externally controlled rate-law error add before inverse conditioning. -/
+/-- `cor:error` Separate model and observation errors. -/
 theorem inverse_error_with_law_mismatch (μ : RateLaw ι) (ν : RateLaw κ)
     {M T s t ε η : ℝ} (hM : 1 ≤ M) (h2 : secondMoment μ ≤ M)
     (hs : s ∈ Icc 0 T) (ht : t ∈ Icc 0 T)
@@ -156,6 +162,7 @@ theorem inverse_error_with_law_mismatch (μ : RateLaw ι) (ν : RateLaw κ)
   exact (inverse_error_bound μ hM h2 hs ht).trans
     (mul_le_mul_of_nonneg_left hsum (Real.exp_nonneg _))
 
+/-- `prop:binary` The binary observation probabilities recover the contrast. -/
 theorem binary_contrast_valid (μ : RateLaw ι) {t : ℝ} (ht : 0 ≤ t) :
     0 ≤ sameProbability μ t ∧ 0 ≤ differentProbability μ t ∧
       sameProbability μ t + differentProbability μ t = 1 ∧
@@ -169,7 +176,7 @@ theorem binary_contrast_valid (μ : RateLaw ι) {t : ℝ} (ht : 0 ≤ t) :
   · linarith
   constructor <;> ring
 
-/-- A concrete obstruction to uniform inversion without a rate-law bound. -/
+/-- `prop:nonuniform` The mean alone gives no uniform inverse bound. -/
 theorem arbitrarily_close_readouts {ε : ℝ} (hε : 0 < ε) :
     ∃ (n : ℕ) (μ : RateLaw (Fin n)), |correlation μ 1 - correlation μ 2| < ε := by
   let M : ℝ := max 1 (2 / ε)

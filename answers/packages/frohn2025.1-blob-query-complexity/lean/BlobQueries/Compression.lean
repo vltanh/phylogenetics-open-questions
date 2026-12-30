@@ -6,9 +6,7 @@ public import BlobQueries.Defs
 
 namespace BlobQueries
 
-/-- A persistent cut separating the new leaf and `target` from the other
-two representatives forces the first split. Cyclic covariance then gives
-exactly the response contract required by the branch tournament. -/
+/-- `lem:tournament` A cyclic split oracle satisfies the response rule on a persistent branch. -/
 theorem responsive_of_cut {α : Type} (query : α → α → α → Answer) (target : α)
     (hcyclic : ∀ a b c, query b c a = rotate (query a b c))
     (hcut : ∀ b c, target ≠ b → target ≠ c → b ≠ c → query target b c = .first) :
@@ -29,13 +27,7 @@ theorem responsive_of_cut {α : Type} (query : α → α → α → Answer) (tar
     rw [hfirst] at hrot
     simp [hrot, rotate, picked]
 
-/-- Exact compression of a universal fixed-side split test.
-
-The hypotheses state the two consequences of a persistent pendant cut:
-tests with two taxa in the anchor's component are automatic, and replacing
-a taxon in any other component by its representative preserves the answer.
-The representative of each taxon remains on the tested side.
--/
+/-- `lem:compression` Automatic tests and representative substitution preserve a fixed-side test. -/
 theorem compressed_test_iff {α : Type} (Q : α → Prop) (A : α → Prop)
     (rep : α → α) (anchor : α)
     (hside : ∀ z, A z → A (rep z))
@@ -51,11 +43,10 @@ theorem compressed_test_iff {α : Type} (Q : α → Prop) (A : α → Prop)
     · exact hautomatic z hz hne hr
     · exact (hsubstitute z hz hr).mpr (h z hz hr)
 
-/-- A continuing compressed centroid search has at least four active
-leaves. The retained side contains at most half of them, and one boundary
-representative is added. This is a three-quarter contraction. -/
+/-- `lem:contraction` Halving followed by one boundary representative contracts a continuing search. -/
 theorem compressed_size_contraction (old next : Nat)
     (hlarge : 4 ≤ old) (hhalf : 2 * next ≤ old + 2) :
-    4 * next ≤ 3 * old := by omega
+    4 * next ≤ 3 * old := by
+  omega
 
 end BlobQueries

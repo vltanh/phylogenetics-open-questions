@@ -1,13 +1,15 @@
-import IndependentSwitching.Defs
+module
 
-/-!
-Source-reviewed Lean draft. No Lean compiler, kernel, or Palomar comparator has
-been run for this revision. There are no proof placeholders or custom axioms.
--/
+public import IndependentSwitching.Defs
+
+@[expose] public section
 
 open scoped BigOperators
 
 noncomputable section
+
+/- The finite-law interface fixes the same decision procedures throughout. -/
+set_option linter.unusedSectionVars false
 
 namespace IndependentSwitching
 
@@ -124,7 +126,7 @@ theorem dual_score (P : T → FiniteLaw A) (t : T)
   simp_rw [centered_factor_mean]
   by_cases hst : s = t
   · subst s
-    rw [indicator, if_pos rfl]
+    simp only [indicator, ite_true]
     apply Finset.prod_eq_one
     intro i _
     exact div_self (sub_ne_zero.mpr (hsep i))
@@ -134,6 +136,14 @@ theorem dual_score (P : T → FiniteLaw A) (t : T)
       apply Finset.prod_eq_zero (Finset.mem_univ i)
       simp [hi]
     simpa [indicator, hst] using hz
+
+theorem dual_expectation (P : T → FiniteLaw A) (t : T)
+    (rival : I → T) (probe : I → A → ℝ)
+    (hsep : ∀ i, mean (P t) (probe i) ≠ mean (P (rival i)) (probe i))
+    (hcover : ∀ s, s ≠ t → ∃ i, rival i = s) (s : T) :
+    (∑ x : I → A, emissionWeight P (fun _ => s) x *
+      productScore (centeredFactor P t rival probe) x) = indicator s t := by
+  rw [product_moment, dual_score P t rival probe hsep hcover s]
 
 theorem score_bound_nonneg (P : T → FiniteLaw A) (t : T)
     (rival : I → T) (probe : I → A → ℝ) :
@@ -202,7 +212,7 @@ theorem change_mass_nonneg (W : FiniteLaw O) (initial : O → T)
 
 theorem score_perturbation (W : FiniteLaw O) (P : T → FiniteLaw A)
     (initial : O → T) (state : O → I → T) (t : T) (g : I → A → ℝ)
-    (B : ℝ) (hB : 0 ≤ B)
+    (B : ℝ) (_hB : 0 ≤ B)
     (hdual : ∀ s, conditionalScore P g (fun _ => s) = indicator s t)
     (hbound : ∀ s : I → T, |conditionalScore P g s| ≤ B) :
     |observedScore W P state g - initialMass W initial t| ≤
@@ -271,7 +281,7 @@ theorem noisy_support_threshold (a ahat w m e eta : ℝ) (hm : 0 < m)
     m / 2 < ahat ↔ 0 < w := by
   apply support_threshold ahat w m (e + eta) hm hgap _ he
   calc
-    |ahat - w| = |(ahat - a) + (a - w)| := by congr 1 <;> ring
+    |ahat - w| = |(ahat - a) + (a - w)| := by congr 1; ring
     _ ≤ |ahat - a| + |a - w| := abs_add_le _ _
     _ ≤ eta + e := add_le_add hdata herr
     _ = e + eta := add_comm _ _
@@ -296,7 +306,7 @@ section SwitchBudgets
 variable {J : Type u} [Fintype J] [DecidableEq J]
 
 theorem bernoulli_total (p : ℝ) : (∑ b : Bool, bernoulliMass p b) = 1 := by
-  simp [bernoulliMass, Fintype.sum_bool]
+  simp [bernoulliMass]
 
 theorem switches_total (p : J → ℝ) : (∑ b : J → Bool, switchMass p b) = 1 := by
   unfold switchMass
@@ -371,22 +381,21 @@ theorem independent_initial_mass (rho : FiniteLaw S) (p : J → ℝ)
   apply Finset.sum_congr rfl
   intro s _
   by_cases hs : label s = t
-  · simp only [hs, if_true, hW, ← Finset.mul_sum, switches_total, mul_one]
+  · simp only [hs, ite_true, hW, ← Finset.mul_sum, switches_total, mul_one]
   · simp [hs]
 
-theorem independent_change_budget (rho : FiniteLaw S) (p : J → ℝ)
-    (hp : ∀ j, 0 ≤ p j ∧ p j ≤ 1)
+theorem independent_change_exact (rho : FiniteLaw S) (p : J → ℝ)
     (W : FiniteLaw (S × (J → Bool)))
     (hW : ∀ s b, W.mass (s, b) = rho.mass s * switchMass p b)
     (label : S → T) (trace : S × (J → Bool) → I → T)
     (hzero : ∀ s i, trace (s, fun _ => false) i = label s) :
-    changeMass W (fun o => label o.1) trace ≤ switchBudget p := by
+    changeMass W (fun o => label o.1) trace ≤ 1 - noSwitchMass p := by
   classical
   let z : J → Bool := fun _ => false
   have hgood : (∑ o : S × (J → Bool), if o.2 = z then W.mass o else 0) =
       noSwitchMass p := by
     rw [Fintype.sum_prod_type]
-    simp only [Finset.sum_ite_eq', Finset.mem_univ, if_true]
+    simp only [Finset.sum_ite_eq', Finset.mem_univ, ite_true]
     simp_rw [hW]
     rw [← Finset.sum_mul, rho.total, one_mul]
     exact zero_switch_mass p
@@ -413,8 +422,17 @@ theorem independent_change_budget (rho : FiniteLaw S) (p : J → ℝ)
     · by_cases hc : ∀ i, trace o i = label o.1
       · simp [hz, hc, W.nonneg]
       · simp [hz, hc]
-  have hb := heterogeneous_switch_budget p hp
   linarith
+
+theorem independent_change_budget (rho : FiniteLaw S) (p : J → ℝ)
+    (hp : ∀ j, 0 ≤ p j ∧ p j ≤ 1)
+    (W : FiniteLaw (S × (J → Bool)))
+    (hW : ∀ s b, W.mass (s, b) = rho.mass s * switchMass p b)
+    (label : S → T) (trace : S × (J → Bool) → I → T)
+    (hzero : ∀ s i, trace (s, fun _ => false) i = label s) :
+    changeMass W (fun o => label o.1) trace ≤ switchBudget p := by
+  exact (independent_change_exact rho p W hW label trace hzero).trans
+    (heterogeneous_switch_budget p hp)
 
 theorem initial_support_floor (rho : FiniteLaw S) (label : S → T) (t : T)
     (m : ℝ) (hfloor : ∀ s, m ≤ rho.mass s) :
@@ -496,6 +514,31 @@ variable {S : Type u} {J : Type v} {T : Type w} {I : Type z} {A : Type*}
   [Fintype S] [Fintype J] [DecidableEq J] [Fintype I] [DecidableEq I]
   [DecidableEq T] [Fintype A]
 
+theorem independent_support_exact
+    (rho : FiniteLaw S) (p : J → ℝ)
+    (W : FiniteLaw (S × (J → Bool)))
+    (hW : ∀ s b, W.mass (s, b) = rho.mass s * switchMass p b)
+    (label : S → T) (trace : S × (J → Bool) → I → T)
+    (hzero : ∀ s i, trace (s, fun _ => false) i = label s)
+    (P : T → FiniteLaw A) (t : T) (rival : I → T) (probe : I → A → ℝ)
+    (hprobe : ∀ i a, 0 ≤ probe i a ∧ probe i a ≤ 1)
+    (hsep : ∀ i, mean (P t) (probe i) ≠ mean (P (rival i)) (probe i))
+    (hcover : ∀ s, s ≠ t → ∃ i, rival i = s)
+    (m : ℝ) (hm : 0 < m) (hfloor : ∀ s, m ≤ rho.mass s)
+    (hsmall : (scoreBound P t rival probe + 1) * (1 - noSwitchMass p) < m / 2) :
+    m / 2 < observedScore W P trace (centeredFactor P t rival probe) ↔
+      0 < initialMass rho label t := by
+  have hmass := independent_initial_mass rho p W hW label t
+  have hbudget := independent_change_exact rho p W hW label trace hzero
+  have hnonneg : 0 ≤ scoreBound P t rival probe + 1 := by
+    linarith [score_bound_nonneg P t rival probe]
+  have hsmall' : (scoreBound P t rival probe + 1) *
+      changeMass W (fun o => label o.1) trace < m / 2 :=
+    (mul_le_mul_of_nonneg_left hbudget hnonneg).trans_lt hsmall
+  rw [← hmass]
+  exact centered_support_recovery W P _ trace t rival probe hprobe hsep hcover m hm
+    (by rw [hmass]; exact initial_support_floor rho label t m hfloor) hsmall'
+
 theorem independent_support_recovery
     (rho : FiniteLaw S) (p : J → ℝ) (hp : ∀ j, 0 ≤ p j ∧ p j ≤ 1)
     (W : FiniteLaw (S × (J → Bool)))
@@ -510,16 +553,10 @@ theorem independent_support_recovery
     (hsmall : (scoreBound P t rival probe + 1) * switchBudget p < m / 2) :
     m / 2 < observedScore W P trace (centeredFactor P t rival probe) ↔
       0 < initialMass rho label t := by
-  have hmass := independent_initial_mass rho p W hW label t
-  have hbudget := independent_change_budget rho p hp W hW label trace hzero
-  have hnonneg : 0 ≤ scoreBound P t rival probe + 1 := by
-    linarith [score_bound_nonneg P t rival probe]
-  have hsmall' : (scoreBound P t rival probe + 1) *
-      changeMass W (fun o => label o.1) trace < m / 2 :=
-    (mul_le_mul_of_nonneg_left hbudget hnonneg).trans_lt hsmall
-  rw [← hmass]
-  exact centered_support_recovery W P _ trace t rival probe hprobe hsep hcover m hm
-    (by rw [hmass]; exact initial_support_floor rho label t m hfloor) hsmall'
+  apply independent_support_exact rho p W hW label trace hzero P t rival probe
+    hprobe hsep hcover m hm hfloor
+  exact (mul_le_mul_of_nonneg_left (heterogeneous_switch_budget p hp)
+    (by linarith [score_bound_nonneg P t rival probe])).trans_lt hsmall
 
 end IntegratedRecovery
 
@@ -536,6 +573,46 @@ theorem vertex_switch_budget {r L : ℕ} (p : Fin r → ℝ) :
   unfold switchBudget vertexSwitchProbability
   rw [Fintype.sum_prod_type]
   simp [Finset.sum_const, nsmul_eq_mul]
+
+theorem vertex_no_switch {r L : ℕ} (p : Fin r → ℝ) :
+    noSwitchMass (vertexSwitchProbability (L := L) p) = (∏ i, (1 - p i)) ^ (L-1) := by
+  simp [noSwitchMass, Fintype.prod_prod_type, vertexSwitchProbability]
+
+theorem rm_exact {r R L : ℕ} {T : Type u} {A : Type v}
+    [DecidableEq T] [Fintype A]
+    (hr : r ≤ R)
+    (rho : FiniteLaw (Fin r → Bool))
+    (hrho : ∀ s, rho.mass s = 1 / (2 : ℝ) ^ r)
+    (p : Fin r → ℝ)
+    (W : FiniteLaw ((Fin r → Bool) × ((Fin (L - 1) × Fin r) → Bool)))
+    (hW : ∀ s b, W.mass (s, b) =
+      rho.mass s * switchMass (vertexSwitchProbability (L := L) p) b)
+    (label : (Fin r → Bool) → T) (P : T → FiniteLaw A)
+    (t : T) (rival : Fin L → T) (probe : Fin L → A → ℝ)
+    (hprobe : ∀ i a, 0 ≤ probe i a ∧ probe i a ≤ 1)
+    (hsep : ∀ i, mean (P t) (probe i) ≠ mean (P (rival i)) (probe i))
+    (hcover : ∀ s, s ≠ t → ∃ i, rival i = s)
+    (hsmall : (scoreBound P t rival probe + 1) *
+        (1 - (∏ i, (1 - p i)) ^ (L-1)) < (1 / (2 : ℝ) ^ R) / 2) :
+    (1 / (2 : ℝ) ^ R) / 2 <
+        observedScore W P (fun o i => label (xorState o i))
+          (centeredFactor P t rival probe) ↔
+      ∃ s, label s = t := by
+  have hfloor : ∀ s, 1 / (2 : ℝ) ^ R ≤ rho.mass s := by
+    intro s
+    rw [hrho]
+    exact uniform_floor_of_reticulation_bound r R hr
+  have hinitpos : ∀ s, 0 < rho.mass s := by
+    intro s
+    rw [hrho]
+    positivity
+  have hrecover := independent_support_exact rho
+    (vertexSwitchProbability (L := L) p) W hW label
+    (fun o i => label (xorState o i))
+    (by intro s i; rw [xor_state_zero]) P t rival probe hprobe hsep hcover
+    (1 / (2 : ℝ) ^ R) (by positivity) hfloor
+    (by simpa only [vertex_no_switch] using hsmall)
+  exact hrecover.trans (positive_initial_support rho label t hinitpos)
 
 theorem rm_support_recovery {r R L : ℕ} {T : Type u} {A : Type v}
     [DecidableEq T] [Fintype A]

@@ -1,6 +1,9 @@
-import LogDetBound.MatrixBound
-import LogDetBound.LogDefs
+module
 
+public import LogDetBound.MatrixBound
+public import LogDetBound.LogDefs
+
+@[expose] public section
 namespace LogDetBound
 
 open Matrix
@@ -10,6 +13,7 @@ noncomputable section
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι]
 
+omit [Nonempty ι] in
 theorem replicated_det_pos {A B : Mat ι} {p : ι → ℝ}
     (hp : ∀ i, 0 < p i) (hB : 0 < B.det)
     (h : Replicable A B (Matrix.diagonal p)) : 0 < A.det := by
@@ -48,7 +52,7 @@ theorem normalized_sister_le_half {A B : Mat ι} {p : ι → ℝ}
   have hh := replicated_logDet_bound hp hB h
   linarith
 
-/-- An exact compatibility obstruction, not a calibrated finite-sample test. -/
+/-- An exact compatibility obstruction. -/
 theorem beyond_half_not_replicable {A B : Mat ι} {p : ι → ℝ}
     (hp : ∀ i, 0 < p i) (hB : 0 < B.det)
     (hden : 0 < logDet p A + 2 * logDet p B)

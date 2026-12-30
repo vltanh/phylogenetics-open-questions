@@ -1,86 +1,15 @@
-# Formal scope and correspondence
+# Formal scope
 
-Status: source-reviewed, uncompiled draft. Every listed declaration has a complete proof body, and independent Challenge/Solution copies are generated literally. No kernel verification is claimed.
+Lean proves empirical and moment identities, an iid vector central limit theorem given matching Gaussian projections, weak-limit transformations including the drifting minimum, coalescent density comparisons, likelihood second-moment and testing bounds, and the finite-sample largest-frequency bound for independent labels. Density integration, construction of the Gaussian laws, triangular-array limits, stochastic remainders, recurrence, conditional bootstrap arguments, product likelihood identification and restriction to triples use the manuscript proofs.
 
-## Proved interfaces
+The [formalization metadata](../lean/palomar/CoalescentPCA/formalization.yaml) maps the Challenge declarations to their paper arguments. The proof library uses the `CoalescentPCA` namespace. The Solution replays the library in `CoalescentPCAChallenge`.
 
-- The finite observations are actual Fin3-labelled radii and their normalized sums. Projection coordinates, original anchor scores, centered variance, and their identities are proved.
-- The explicit MSC moment table, covariance forms, exponential parameter relation, threshold, critical jump, and star decomposition are algebraically linked. The table is not a hidden promise about a custom probability object.
-- `iid_vector_clt` applies Mathlib’s scalar iid CLT and Cramér–Wold to real finite-dimensional inner-product-space observations. Scalar Gaussian laws specify the proposed limit with matching variances; no vector CLT is assumed. Folded and three-way mappings prove actual weak convergence.
-- The two-atom law is an actual integral and weak-convergence theorem, including transport from an almost-sure approximation and positive quadratic variation. The displayed majority probabilities and approximation are explicit inputs.
-- Bootstrap CDF transport is an actual weak-convergence implication, and the probability-integral transform is an actual measure CDF identity. The shifted-fold algebra makes the centering distinction explicit.
+| Argument | Hypotheses and conclusions |
+|---|---|
+| Projection | `pairCoordinate` gives the signed coordinate. `empirical_centering_identity` removes the anchor exactly. |
+| Limits | `iid_vector_clt` applies scalar convergence to each linear functional. `score_two_atom_limit` takes a majority probability limit and a two-state approximation. `bootstrap_probability_limit` takes the CDF approximation. |
+| Star | `local_star_scores` subtracts the population centers. `local_star_limit` maps a joint weak limit of the displacement and fluctuations. `local_star_order` gives strict change when ray zero wins. |
+| Testing | `concordant_density_ratio` and `discordant_density_ratio` compare the explicit densities. `bounded_likelihood_second` and `local_second_moment` control an integral and its power. `testing_floor` takes the bound for the sample likelihood ratio and an event of probability at most one under the alternative. |
+| Confidence | `label_confidence` derives the largest-frequency inequality directly for independent label observations using Mathlib's Hoeffding inequalities. `score_frequency_identity` transfers the label parameter to the population residual and recentred score. |
 
-## Mathematical bridges not mechanized here
-
-The paper supplies or cites the MSC clock construction/density integration, metric projection and geodesic product interpretation, Gaussian covariance-law construction and zero-covariance independence, strong laws, the particular anchor-ratio and centering stochastic remainders, conditional empirical bootstrap CLT, count/triangular Bernoulli CLT, recurrence, and adaptive-selector asymptotics. These are not custom axioms in the Lean source. The formal theorem conclusions match their stated hypotheses; they should not be described as a fully mechanized MSC or bootstrap library.
-
-The source-prior density and generic probability principles are existing background. The proposed model-specific conclusions and their complete paper proofs remain subject to independent human review.
-
-## Public targets
-
-- `pair_coordinate_difference`
-- `pair_coordinate_square`
-- `sample_mean_centered_square`
-- `empirical_projection_mean_eq`
-- `empirical_projection_second_eq`
-- `empirical_projected_score_eq`
-- `empirical_centering_identity`
-- `empirical_centered_pair_score_eq`
-- `fixed_center_remainder`
-- `max_folded_identity`
-- `min_folded_identity`
-- `ray_zero_score_is_maximum`
-- `ray_zero_score_folded`
-- `origin_score_complement`
-- `origin_score_when_concordant_largest`
-- `residual_minimum_when_concordant_largest`
-- `moment_mass_one`
-- `moment_first_difference`
-- `moment_total_second`
-- `concordant_second_gap`
-- `concordant_second_strict`
-- `majority_threshold`
-- `population_pair_score_polynomial`
-- `critical_concordant_probability`
-- `critical_conditional_mean`
-- `critical_origin_score`
-- `critical_majority_score`
-- `critical_score_jump`
-- `critical_score_jump_positive`
-- `frechet_anchor_score`
-- `critical_frechet_score`
-- `centered_population_score`
-- `centered_population_preference`
-- `critical_centered_score`
-- `discordant_average_difference_covariance`
-- `discordant_average_variance`
-- `discordant_half_difference_variance`
-- `root_score_average_variance`
-- `root_score_average_difference_covariance`
-- `anchored_discordant_half_difference_variance`
-- `centered_symmetric_variance`
-- `conditional_mean_equation`
-- `star_covariance_entries`
-- `star_covariance_decomposition`
-- `minimum_common_shift`
-- `star_score_decomposition`
-- `nonnegative_affine_velocity_eq_zero`
-- `coalescent_exp_bounds`
-- `critical_exponential`
-- `coalescent_majority_threshold`
-- `coalescent_concordant_preference`
-- `actual_critical_jump_positive`
-- `iid_vector_clt`
-- `iid_folded_clt`
-- `iid_threeway_clt`
-- `sampling_limit_with_remainder`
-- `binary_score_integral`
-- `binary_score_weak_limit`
-- `score_two_atom_limit`
-- `binary_score_variation`
-- `binary_score_variation_pos`
-- `probability_integral_transform`
-- `bootstrap_probability_limit`
-- `shifted_fold_identity`
-- `symmetrized_fold_identity`
-- `shifted_fold_not_constant`
+The manuscript derives the distribution-estimation obstruction by reducing estimation to testing. It gives the nominal radius, native score set and family coverage across triples. The executable implements the interval and candidate label rules.

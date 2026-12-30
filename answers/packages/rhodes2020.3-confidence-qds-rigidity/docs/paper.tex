@@ -1,334 +1,485 @@
 \documentclass[11pt]{article}
 \usepackage[T1]{fontenc}
-\usepackage{lmodern}
+\usepackage[utf8]{inputenc}
 \usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm,booktabs,array,hyperref,microtype}
-\hypersetup{hidelinks}
-\setlength{\emergencystretch}{3em}
-\newtheorem{theorem}{Theorem}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tikz,hyperref}
+\definecolor{deep}{RGB}{19,72,83}
+\definecolor{rust}{RGB}{151,69,27}
+\hypersetup{colorlinks=true,linkcolor=deep,citecolor=deep,urlcolor=deep}
+\newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{corollary}[theorem]{Corollary}
-\newcommand{\binomX}{\binom{X}{4}}
+\newcommand{\one}{\mathbf{1}}
 \newcommand{\D}{D_w}
-\title{Confidence weights in quartet-distance inference:\\
-rigidity and a sharp neighbor-joining obstruction}
-\author{The-Anh Vu-Le\\\small AI-assisted research draft}
-\date{November 29, 2026}
-
+\newcommand{\sets}{\binom{X}{4}}
+\newcommand{\loss}{\mathcal L}
+\title{Confidence weighting for the quartet distance supertree}
+\author{The-Anh Vu-Le}
+\date{}
 \begin{document}
 \maketitle
 \begin{abstract}
-Rhodes asked how confidence weights could be incorporated into Quartet Distance
-Supertree (QDS). We characterize an obstruction to the direct weighted-count
-extension. For any number of taxa, even requiring only the cherry four-point
-equalities on binary caterpillars forces every four-taxon-set weight to be
-equal. Two explicit caterpillars on each ordered choice of five taxa give a
-finite certificate: the difference of their cherry defects is twice the
-difference of two adjacent quartet weights. The obstruction survives arbitrary
-additive pendant corrections. We also give a six-taxon example in which every
-input quartet is correct but neighbor joining necessarily returns the wrong
-topology. A single quartet has weight $t$ and all others weight one; the first
-merge is forced to be incorrect exactly when $t>7$. Scaling all weights into
-$(0,1]$ preserves the failure. These results constrain direct confidence
-weighting; they do not rule out calibrated, nonlinear, or topology-dependent
-weighting methods. Lean sources mirror the proofs and finite certificate, but
-have not been compiled in this work.
+How should a quartet distance supertree use confidence in individual
+quartets? We choose each quartet resolution by minimizing the weighted
+cost of disagreement with its five-leaf extensions. We then apply
+the ordinary quartet distance formula to the decoded resolutions.
+The rule recovers the exact distance matrix on correct data for arbitrary
+positive confidences. A partition of the local weights gives a sharp
+error threshold for every target quartet. Unit weights give the classical
+global bound of fewer than $(n-3)/2$ errors. An observable score gap can
+certify the unique tree of maximum total agreement. In contrast, any
+nonconstant system of direct multipliers on the distances violates
+additivity on some correct input. A single large multiplier can force
+a wrong neighbor-joining merge even when every quartet is correct.
 \end{abstract}
 
-\section{The question and the precise scope}
+\section{Confidence in a quartet}
+Let $X$ be a set of $n\ge4$ taxa. A resolution of $A\in\sets$ partitions
+$A$ into two pairs. Each report gives a resolution $y_A$ and a confidence
+$w_A\ge0$. Use a placeholder resolution of weight zero for a missing call.
+A binary unrooted tree $T$ displays a table $z$ given by restriction to
+each $A$ and suppression of degree-two vertices. Its disagreement cost is
+\[
+ \loss(y,z)=\sum_{A\in\sets}w_A\one\{y_A\ne z_A\}.
+\]
+Minimizing this cost among trees maximizes the total weight of displayed
+reports. The weights can express confidence in maximum-likelihood calls,
+as in the question of Rhodes \cite[Remark 14]{rhodes}. Their interpretation
+does not require independence or probabilistic calibration. The setting
+differs from that of Yourdkhani and Rhodes \cite{yourdkhani}, where the
+weights encode internal branch lengths.
 
-For a binary unrooted tree $T$ on $X$, let $Q_T(A)$ be the quartet it displays on
-$A\in\binomX$. A quartet separates $x,y$ if they lie in different pairs. Write
-$I_T(A;x,y)$ for the indicator that $x,y\in A$ and that $Q_T(A)$ separates them.
-With $n=|X|$, QDS forms
+For any complete table $r$ let $I_r(A;x,y)$ indicate that $x,y\in A$ lie
+in different pairs of $r_A$. Use zero diagonal and set
 \begin{equation}\label{eq:qds}
- d_Q(x,y)=2\sum_{A\in\binomX}I_T(A;x,y)+2n-4\qquad(x\ne y).
+ d_r(x,y)=2\sum_{A\in\sets}I_r(A;x,y)+2n-4 \qquad (x\ne y).
 \end{equation}
-Rhodes's metrization theorem proves that this is a tree metric on $T$.
-Remark 14 asks for a way to incorporate confidence weights
-\cite{rhodes}. The immediate extension, studied here, is
+By the QDS metrization theorem \cite[Theorem 2]{rhodes}, $d_z$ is a tree
+metric with positive internal edges on $T$. We use the confidences to
+choose $r$ and then reconstruct from \eqref{eq:qds}. This order matters.
+Multiplying the summands by $w_A$ can destroy the metric even for $y=z$.
+
+The procedure is a form of quartet cleaning. The global edge cleaning
+bound of Berry et al.\ \cite{berry} requires fewer than
+$(|U|-1)(|V|-1)/2$ errors across each internal split $U\mid V$. In
+particular, the global unit-weight guarantee below is classical, since
+$(|U|-1)(|V|-1)\ge n-3$. Our analysis covers arbitrary confidence
+weights, the exact amount of information in a target's neighborhood
+and an optimality certificate computed from the same scores.
+
+\section{A rule based on five-leaf restrictions}
+Fix $A$, identify its leaves with $0,1,2,3$ in any fixed order, and let
+$E=X\setminus A$. Encode a resolution $q$ by the matching $m_q$ that
+sends each leaf to its mate. Write $q=0,1,2$ when $m_q(0)=1,2,3$,
+respectively. The neighborhood contains the direct report on $A$ and
+the reports obtained by replacing $i\in A$ by $e\in E$. Encode the latter
+by the leaf $y_{ei}$ paired with $e$, with confidence $w_{ei}$. The
+indices are distinct because the set difference in each direction
+identifies the replacement.
+
+Place $e$ by subdividing a single edge of the resolved quartet. Write
+$p=*$ for the central edge or $p=x$ for the pendant edge of $x$. After
+deleting $i$, the predicted mate of $e$ is
+\begin{equation}\label{eq:mate}
+ P(q,p,i)=
+ \begin{cases}
+ m_q(i)&p=*\ \text{or}\ p=i,\\
+ p&\text{otherwise}.
+ \end{cases}
+\end{equation}
+
+\begin{center}
+\begin{tikzpicture}[line width=.9pt,draw=deep,scale=.88]
+\begin{scope}
+\draw (-2,1) node[left]{$0$} -- (-1,0) -- (-2,-1) node[left]{$1$};
+\draw (-1,0) -- (1,0) -- (2,1) node[right]{$2$};
+\draw (1,0) -- (2,-1) node[right]{$3$};
+\draw[rust] (0,0) -- (0,1) node[above]{$e$};
+\node at (0,-1.65) {$p=*$};
+\node at (0,-2.23) {$(1,0,3,2)$};
+\end{scope}
+\begin{scope}[xshift=7cm]
+\draw (-2,1) node[left]{$0$} -- (-1,0) -- (-2,-1) node[left]{$1$};
+\draw (-1,0) -- (1,0) -- (2,1) node[right]{$2$};
+\draw (1,0) -- (2,-1) node[right]{$3$};
+\draw[rust] (-1.5,.5) -- (-.6,1.25) node[above]{$e$};
+\node at (0,-1.65) {$p=0$};
+\node at (0,-2.23) {$(1,0,0,0)$};
+\end{scope}
+\end{tikzpicture}
+
+\small Predicted mates in deletion order $0,1,2,3$ for $01\mid23$.
+\end{center}
+
+\begin{lemma}[Placements]\label{lem:placements}
+The five-leaf cherry configurations are exactly those of the placements.
+Deletion of $e$ gives $q$, and deletion of $i$ gives the mate in
+\eqref{eq:mate}, which is distinct from $i$. Thus a table of such
+restrictions comes from one target and a choice of placement for each $e$
+whenever their direct resolutions agree.
+\end{lemma}
+\begin{proof}
+The internal vertices of a binary five-leaf tree form a path. The cherries
+at its ends are disjoint and determine the tree. If $e$ is the remaining
+leaf, both cherries are those of $q$ and the placement is central.
+Otherwise $e$ forms a cherry with some $x$, and the opposite cherry
+determines $q$ on deleting $e$. Conversely these rules specify two
+disjoint cherries for each placement. A surviving cherry determines every
+four-leaf restriction. With a central placement, removing $i$ leaves the
+opposite cherry intact, forcing $e$ to pair with $m_q(i)$. At $x$, the
+cherry $ex$ survives unless $i=x$, in which case the opposite cherry
+determines the same mate as in the central case. Apply this argument
+separately for each $e$.
+\end{proof}
+
+In graph terms these choices can all be realized simultaneously.
+Subdivide each edge once per leaf assigned to that edge, in any order,
+and attach the leaves at the successive vertices. Restricting to a single
+external leaf suppresses the unused subdivisions.
+
+For an assignment $a:E\to A\cup\{*\}$ let $L_A(q,a)$ be the cost of
+mismatches on the neighborhood against $q$ and the predictions
+$P(q,a(e),i)$. Compute
+\begin{equation}\label{eq:score}
+ S_A(q)=w_A\one\{y_A\ne q\}+
+   \sum_{e\in E}\min_{p\in A\cup\{*\}}
+    \sum_{i\in A}w_{ei}\one\{y_{ei}\ne P(q,p,i)\}.
+\end{equation}
+Choose $r_A$ to minimize $S_A$ independently for every target. Ties may be
+broken arbitrarily. Use the original reports at every target.
+
+\begin{lemma}[Scoring]\label{lem:score}
+The score is the attained minimum of $L_A(q,a)$ over assignments.
+A minimizing resolution exists.
+\end{lemma}
+\begin{proof}
+Group the sum over the distinct slots into the direct cost and a block
+for each $e$. Every assignment pays at least the displayed minimum for
+each block. Choosing a cheapest placement independently in each finite
+nonempty block attains the sum. The set of resolutions is finite and
+nonempty.
+\end{proof}
+
+For each target, \eqref{eq:score} costs $O(n)$ arithmetic and comparison
+operations with indexed reports. Evaluating the scores for the full
+table takes $O(n^5)$ operations and $O(n^4)$ space. Each decoded quartet
+increments the matrix entries of its separated pairs. Neighbor joining
+\cite{saitou} on that matrix gives a tree. A final check compares its
+quartets with $r$. For incompatible decoded data the tree is a heuristic
+output and the certificate below is withheld.
+
+\paragraph{The weights can change the topology.}
+Take the right-hand placement in the diagram. Report $02\mid13$
+directly and $(1,0,0,0)$ in deletion order. Give the direct report
+weight $u$, the report omitting $0$ weight $v$ and the others weight $4$.
+For $u,v\in\{1,3\}$, an optimum of cost at most $1$ when $u\ne v$
+must preserve the reports of weight $4$. Those reports force the cherry
+$e0$. Its placement gives the remaining competing costs $u$ for
+$01\mid23$ and $v$ for $02\mid13$. The other resolution costs $u+v$.
+On five taxa each target neighborhood is the full table, so for
+$(u,v)=(1,3)$ and $(3,1)$ the decoded trees differ.
+
+\section{An exact local threshold}
+Use group set $G=\{\bullet\}\cup E$. Define
+\[
+ c_\bullet=w_A,\qquad c_e=\min_i w_{ei},\qquad
+ c(H)=\sum_{g\in H}c_g,\qquad
+ \rho_A=\min_{H\subseteq G}\max\{c(H),c(G\setminus H)\}.
+\]
+The partition value $\rho_A$ is an analysis tool. The decoder needs
+only \eqref{eq:score}.
+
+\begin{lemma}[Cost of a disagreement]\label{lem:group}
+Distinct resolutions with arbitrary placements differ in each group.
+For any observed reports, one of the two costs in group $g$ is at least
+$c_g$. Both costs are nonnegative. In each external group the predictions
+can differ at precisely a slot of minimum weight.
+\end{lemma}
+\begin{proof}
+The direct predictions differ. In an external block a central prediction
+is a permutation, whereas a pendant prediction repeats its attachment
+leaf three times. Two central predictions determine their matchings.
+Equal pendant predictions would force the same repeated leaf $x$ and
+the same mate of $x$ at the exceptional slot, hence the same matching.
+Some disagreement therefore forces a mismatch on at least one side,
+of cost at least $c_g$. All other terms are nonnegative.
+Choose a minimizing slot $x$ in the finite block. Attaching both
+predictions at $x$ makes them agree off $x$ and differ at $x$, since
+distinct matchings of four leaves share no pair.
+\end{proof}
+
+\begin{theorem}[Local identifiability]\label{thm:threshold}
+For every budget $B\ge0$, all possible neighborhood reports admit at
+most one resolution of score at most $B$ if and only if $B<\rho_A$.
+When $B\ge\rho_A$, any specified distinct resolutions can produce
+the same observations within budget.
+\end{theorem}
+\begin{proof}
+Take assignments attaining the two scores by Lemma~\ref{lem:score}.
+Put in $H$ each group where the first cost is at least $c_g$.
+Lemma~\ref{lem:group} forces the second cost to reach $c_g$ on
+the complement. If both scores are at most $B$, each part has mass
+at most $B$, so $\rho_A\le B$.
+
+Conversely take a partition with both masses at most $B$. Use the
+common pendant placements of Lemma~\ref{lem:group} in all external
+blocks. Report the second prediction on $H$ and the first elsewhere.
+These are valid labels by Lemma~\ref{lem:placements}. Against the
+first and second assignments the costs are exactly $c(H)$ and
+$c(G\setminus H)$. Minimizing cannot increase either cost.
+\end{proof}
+
+The necessity concerns decisions using this neighborhood. Other quartet
+reports can supply more information about the tree. A convenient sufficient
+condition avoids the partition search.
+
+\begin{corollary}[Half of the group mass]\label{cor:half}
+If $2B<c(G)$ then $B<\rho_A$. Under unit weights $c(G)=n-3$.
+\end{corollary}
+\begin{proof}
+The two parts sum to $c(G)$, so the larger part exceeds $B$.
+For unit weights there is one direct contribution and $n-4$ external
+contributions, all equal to one.
+\end{proof}
+
+\begin{theorem}[Recovery of the QDS matrix]\label{thm:recovery}
+Suppose the reference table $z$ has the five-leaf restrictions of a binary
+tree at every target. At a target $A$, if the disagreement cost against
+its true neighborhood is at most $B_A<\rho_A$, every minimizing call is
+$z_A$. In particular if $\loss(y,z)\le B<\rho_A$ for all $A$, then
+$r=z$ and $d_r=d_z$. It suffices that $2B<c(G)$ at every target.
+For unit weights, fewer than $(n-3)/2$ errors suffice.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:placements} gives a true assignment. Its neighborhood
+cost is bounded by $\loss(y,z)$ since the slots are distinct, the
+relabeling cannot create disagreements and the omitted costs are
+nonnegative. By Lemma~\ref{lem:score} the true score is at most the
+neighborhood cost. Every minimizer has score at most that value, hence
+equals the true resolution by Theorem~\ref{thm:threshold}. Apply this
+pointwise and substitute into \eqref{eq:qds}. The last assertions use
+Corollary~\ref{cor:half}.
+\end{proof}
+
+When all positive-weight reports are correct and at least one group has
+positive floor at each target, take $B=0$. This covers arbitrary positive
+confidence on complete, correct data and permits some missing reports.
+For any tree $T$ satisfying the recovery assumptions, the QDS theorem and
+exact tree-metric recovery by neighbor joining \cite{rhodes,atteson}
+then give its topology.
+
+\begin{theorem}[Certificate of weighted agreement]\label{thm:cert}
+Let $r$ be compatible with a binary tree. If
+\[
+   \loss(y,r)<\min_{A,\ q\ne r_A} S_A(q),
+\]
+then $r$ has strictly smaller loss than any distinct tree table. The
+certificate holds for the recovered true tree under the global budget
+condition of Theorem~\ref{thm:recovery}.
+\end{theorem}
+\begin{proof}
+Any different table $z$ has $z_A\ne r_A$ somewhere. Its true assignment
+at $A$ costs at most $\loss(y,z)$ by the restriction argument of
+Theorem~\ref{thm:recovery}. Lemma~\ref{lem:score} gives
+$S_A(z_A)\le\loss(y,z)$. This proves the strict comparison.
+Under the global condition the true score is at most $B$ at each target.
+Theorem~\ref{thm:threshold} forces all alternatives above $B$, which
+is at least the recovered loss.
+\end{proof}
+
+A binary tree is determined by its quartet table, for instance by
+\eqref{eq:qds} and exact reconstruction. Thus the certificate proves
+unique maximum weighted agreement among binary topologies. Failure of
+the test leaves optimality undecided.
+
+\begin{theorem}[Sharp unit-weight bound]\label{thm:sharp}
+Put $k=n-3\ge1$. Two different binary caterpillar tables disagree
+on exactly $k$ quartets. Some report table has respective unit losses
+$\lfloor k/2\rfloor$ and $\lceil k/2\rceil$ against them.
+\end{theorem}
+\begin{proof}
+Use ranks $0,\ldots,k+2$ and reverse the final three to obtain a second
+injective order. In a caterpillar the first two of any four ranks form
+a pair. For $a<b<c<d$ this pair remains $ab$ if $b<k$. Otherwise
+$(b,c,d)=(k,k+1,k+2)$ and the new pair is $ad$. The changed sets are
+exactly $\{a,k,k+1,k+2\}$, one per $a<k$. Use the reversed call on
+$\lfloor k/2\rfloor$ of these sets and the original call elsewhere.
+\end{proof}
+
+Consequently no decoder using even the full table can guarantee recovery
+at $\lceil(n-3)/2\rceil$ unit errors.
+
+\section{Why direct multiplication fails}
+For a correct input $z$ from $T$, consider instead
 \begin{equation}\label{eq:weighted}
- \D^T(x,y)=2\sum_{A\in\binomX}w_A I_T(A;x,y)+2n-4,
- \qquad \D^T(x,x)=0.
+ \D^T(x,y)=2\sum_{A\in\sets}w_A I_z(A;x,y)+2n-4\qquad(x\ne y),
+ \quad \D^T(x,x)=0.
 \end{equation}
-The same weight $w_A$ is used for all four separated pairs of the reported
-quartet on $A$.
+Here the weights may even be signed. A caterpillar has an internal path,
+a cherry at each end and one leaf at each intermediate vertex. List
+the leaves along the path. Restricting to any four preserves their order,
+so the two earliest leaves pair against the latest two. An injective
+rank function specifies such a list.
 
-The distinction from the weighted metric-quartet method of Yourdkhani and
-Rhodes is essential: their weights are induced internal branch lengths of a
-metric tree, rather than arbitrary confidence numbers \cite{yourdkhani}.
-Our result is a partial answer to catalogue question \texttt{rhodes2020.3}.
-It settles the universal additivity requirement for the direct extension
-\eqref{eq:weighted}, and exhibits an actual inference failure. It does not
-settle the general design question.
-
-Throughout, weights are fixed on four-subsets before a topology is chosen.
-The rigidity result permits arbitrary real weights. The inference
-counterexample uses strictly positive weights and, after normalization, weights
-at most one. No model claiming that these numbers are calibrated probabilities
-is imposed. The conclusions are deterministic; no claim about statistical
-inconsistency under the multispecies coalescent is made.
-
-\section{A local switch that detects unequal weights}
-
-An order $x_1,\ldots,x_n$ specifies a binary caterpillar with extreme cherries
-$\{x_1,x_2\}$ and $\{x_{n-1},x_n\}$. Its displayed quartet pairs the two
-earliest of four leaves against the two latest. This description is our formal
-tree representation. Any injective rank map into the natural numbers supplies
-such an order, with no graph realization assumption needed.
-
-Fix distinct $a,b,r,s,t\in X$ and place all remaining taxa in an arbitrary
-fixed middle order $M$. Consider the two genuine binary caterpillars
+For distinct $a,b,r,s,t$, put the remaining taxa in a fixed middle order
+$M$, for example their label order. Consider
 \[
  T_1=(a,b,M,t,r,s),\qquad T_2=(a,b,M,s,r,t).
 \]
-In both, $a,b$ are a cherry. Define its four-point defect, tested against $r,s$,
-by
+Both have cherry $ab$. The defect
 \[
  E_i=\D^{T_i}(a,r)+\D^{T_i}(b,s)
-      -\D^{T_i}(a,s)-\D^{T_i}(b,r).
+      -\D^{T_i}(a,s)-\D^{T_i}(b,r)
 \]
-Any distance additive on $T_i$, even with arbitrary real edge lengths, has
-$E_i=0$: each path from $a$ or $b$ to another leaf passes through their common
-neighbor, so the difference $D(a,z)-D(b,z)$ is independent of $z$.
+vanishes for any distance additive on $T_i$, even with real edge lengths.
+Indeed every path from $a$ or $b$ to another leaf goes through their
+common neighbor, so $D(a,z)-D(b,z)$ is independent of the other leaf $z$.
 
-\begin{lemma}[Exact switch identity]\label{lem:switch}
-For every real weight system and every such ordered choice of five taxa,
-\begin{equation}\label{eq:switch}
+\begin{lemma}[Switch identity]\label{lem:switch}
+For arbitrary real weights, the displayed orders have first cherry $ab$
+and satisfy
+\[
  E_2-E_1=2\bigl(w_{\{a,r,s,t\}}-w_{\{b,r,s,t\}}\bigr).
-\end{equation}
-Consequently, if these two weights differ, at least one of $T_1,T_2$ has a
-nonzero cherry defect.
+\]
+Unequal weights here force at least one nonzero defect.
 \end{lemma}
 \begin{proof}
 For $x=a$ or $x=b$, every quartet containing $x,r$ separates them in both
-trees. There cannot be two other leaves earlier than $x$, nor two later than
-$r$. Thus $D^{T_1}_w(x,r)=D^{T_2}_w(x,r)$.
-
-Every quartet containing $x,s$ separates them in $T_1$. In $T_2$, the only
-exception is $\{x,s,r,t\}$: its displayed quartet is $xs\mid rt$. Therefore
-\[
- D^{T_1}_w(x,s)-D^{T_2}_w(x,s)=2w_{\{x,r,s,t\}}.
-\]
-Subtract the two cherry defects. Their common $2n-4$ offsets cancel.
-The resulting expression is \eqref{eq:switch}. If both defects vanished,
-the two weights would be equal.
+trees. There cannot be two other leaves earlier than $x$ or two later
+than $r$. Thus $\D^{T_1}(x,r)=\D^{T_2}(x,r)$.
+Every quartet containing $x,s$ separates them in $T_1$. In $T_2$, the
+only exception is $\{x,s,r,t\}$, which displays $xs\mid rt$. Therefore
+$\D^{T_1}(x,s)-\D^{T_2}(x,s)=2w_{\{x,r,s,t\}}$. Subtracting the defects
+gives the formula.
 \end{proof}
 
-\begin{theorem}[Finite certificate and universal rigidity]\label{thm:rigidity}
-The following statements hold on every finite taxon set.
-\begin{enumerate}
-\item All four-subset weights are equal if and only if $E_2-E_1=0$ for every
-ordered choice of five distinct taxa in the construction above.
-\item If \eqref{eq:weighted} satisfies the cherry four-point equality for
-every binary caterpillar and every test pair of other taxa, all four-subset
-weights are equal.
-\item If the weights are nonuniform, some pair of explicitly constructed
-caterpillars from Lemma~\ref{lem:switch} contains a tree on which
-\eqref{eq:weighted} violates a necessary equality for additivity on that tree.
-\end{enumerate}
-In particular, for $n\ge5$ nonuniform confidence weights cannot preserve the
-input topology's exact additive metrization for every binary input tree.
+\begin{theorem}[Universal rigidity]\label{thm:rigidity}
+All four-set weights are equal if and only if $E_2-E_1=0$ for every
+ordered choice of five distinct taxa. Requiring just the first-cherry
+equalities for all binary caterpillars forces uniformity. For nonuniform
+weights a switch supplies a tree on which \eqref{eq:weighted} fails
+a necessary equality for additivity.
 \end{theorem}
 \begin{proof}
-By Lemma~\ref{lem:switch}, zero switch differences are equivalent to
-\[
- w_{R\cup\{a\}}=w_{R\cup\{b\}}
- \quad (|R|=3,\ a,b\notin R).
-\]
-For any two four-subsets $S,T$, repeatedly replace one element of $S\setminus T$
-by one element of $T\setminus S$. Cardinality remains four and each replacement
-decreases $|S\setminus T|$ by one. The process reaches $T$ in at most four
-steps, so all weights are equal. The converse follows immediately from
-\eqref{eq:switch}. If both cherry equalities hold, their difference is zero;
-this proves the second assertion. Taking the contrapositive of the first
-assertion and using Lemma~\ref{lem:switch} proves the third.
-For fewer than five taxa, there is at most one four-subset, so uniformity is
-automatic.
+By Lemma~\ref{lem:switch}, zero differences are equivalent to equality
+of adjacent weights $w_{R\cup\{a\}}=w_{R\cup\{b\}}$ for $|R|=3$ and
+$a,b\notin R$. For any four-sets $S,T$, repeatedly replace an element
+of $S\setminus T$ by one of $T\setminus S$. Each replacement decreases
+$|S\setminus T|$ by one, giving a path to $T$. Thus adjacent equalities
+force uniformity, which conversely gives every switch equality.
+The first-cherry hypothesis makes both defects vanish. If weights differ,
+some step of a replacement path has unequal weights, and the switch on
+their union supplies a nonzero defect.
 \end{proof}
 
-This is a uniform result for unbounded $n$, with a fixed five-taxon proof
-pattern. It is also constructive. Given unequal weights on $S,T$, the
-replacement path above contains two adjacent sets of unequal weight. Their
-union supplies $a,b,r,s,t$, and the two caterpillars supply the certificate.
-All quartet topologies in each input are correct.
-
-\begin{corollary}[Pendant corrections do not repair the obstruction]\label{cor:pendant}
-For arbitrary numbers $h_x$, replacing every off-diagonal entry by
-$\D^T(x,y)+h_x+h_y$ leaves every cherry defect unchanged. Hence the
-nonuniform-weight obstruction persists after such corrections, even if the
-corrections depend on the tree and the weights.
+\begin{corollary}[Pendant adjustments]\label{cor:pendant}
+Adding $h_x+h_y$ to each off-diagonal distance preserves each cherry
+defect for arbitrary real $h$.
 \end{corollary}
 \begin{proof}
-Expand the four terms in $E_i$. Each of $h_a,h_b,h_r,h_s$ occurs once with
-each sign.
+Each of $h_a,h_b,h_r,h_s$ appears once with each sign.
 \end{proof}
 
-\paragraph{Published converse.}
-Positive constant weights retain the topology. In fact, if $w_A=c>0$, then
-$D_c=c\,d_Q+(1-c)(2n-4)$ off the diagonal. Rhodes's internal edge lengths are
-positive and are multiplied by $c$. A pendant edge originally has length
-$|B||C|$, where $B,C$ partition the other $n-1$ leaves, and becomes
-$c|B||C|+(1-c)(n-2)\ge n-2>0$. Thus, together with the published
-metrization theorem, the obstruction gives an exact characterization of the
-positive topology-independent weights that preserve additivity on every
-binary tree. This converse uses the published theorem; it is not advertised
-as a new formalized result.
+For the converse about tree metrics, let $w_A=c>0$. Off the diagonal,
+$\D^T=c\,d_z+(1-c)(2n-4)$. The internal edge lengths from Rhodes's
+metrization \cite{rhodes} are multiplied by $c$. The pendant length at
+a leaf whose neighbor subtends groups of sizes $u,v$ changes from $uv$
+to $cuv+(1-c)(n-2)\ge n-2$, since $u+v=n-1$ and $u,v\ge1$. Thus precisely
+the positive constant multipliers preserve additivity on every binary tree.
 
-\section{Correct quartets can force an incorrect NJ tree}
-
-Failure of a four-point equality alone does not prove that a reconstruction
-algorithm errs. The following example does. Take the six-taxon caterpillar
-with order $0,1,2,3,4,5$, whose true cherries are $01$ and $45$. Supply all
-15 displayed quartets correctly. Set
-\[
- w_A=\begin{cases}t,&A=\{1,2,3,5\},\\1,&\text{otherwise.}\end{cases}
-\]
-Neighbor joining chooses a pair minimizing
-\[
- J_{ij}=4D_{ij}-\sum_{z=0}^5D_{iz}-\sum_{z=0}^5D_{jz}.
-\]
-This is the usual six-taxon NJ criterion \cite{saitou}. Direct evaluation
-from the displayed quartets gives Table~\ref{tab:nj}.
-
-\begin{table}[ht]
-\centering
-\begin{tabular}{ll}
+\section{A forced neighbor-joining error}
+Consider the caterpillar in order $0,1,2,3,4,5$, with cherries $01,45$.
+Supply all quartets correctly, giving weight $t$ to $1235$ and weight
+one to every other quartet. Write $D=\D^T$. Neighbor joining
+\cite{saitou} minimizes $J_{ij}=4D_{ij}-\sum_z D_{iz}-\sum_z D_{jz}$.
+\begin{center}
+\begin{tabular}{lr@{\qquad}lr}
 \toprule
-Pairs & NJ criterion\\
+Pairs & $J_{ij}$ & Pairs & $J_{ij}$\\
 \midrule
-$01,45$ & $-4t-124$\\
-$02,34$ & $-4t-100$\\
-$03,24$ & $-4t-84$\\
-$04,15$ & $-80$\\
-$05,14$ & $-4t-76$\\
-$12,35$ & $-8t-96$\\
-$13,25$ & $-88$\\
-$23$ & $-96$\\
-\bottomrule
-\end{tabular}
-\caption{All 15 NJ criteria, computed from the actual weighted quartet
-distance, including its off-diagonal constant 8.}\label{tab:nj}
-\end{table}
-
-\begin{theorem}[Sharp first-merge threshold]\label{thm:nj}
-For $t>0$, the full set of minimizing pairs is
-\[
-\begin{cases}
-\{01,45\},&0<t<7,\\
-\{01,45,12,35\},&t=7,\\
-\{12,35\},&t>7.
-\end{cases}
-\]
-For every $t>7$, any NJ tie-breaking rule therefore makes an incorrect first
-merge, and its final tree differs from the input tree.
-\end{theorem}
-\begin{proof}
-Table~\ref{tab:nj} follows by counting, for each pair, the displayed quartets
-that separate it. For example,
-$D_{01}=D_{45}=8$, $D_{12}=D_{35}=14$, and the overweight quartet adds
-$2(t-1)$ to precisely $D_{13},D_{15},D_{23},D_{25}$.
-Substitution into the NJ criterion gives all table entries.
-The only competing lower envelopes for $t>0$ are $-4t-124$ and
-$-8t-96$; their difference changes sign at $t=7$.
-The other entries are strictly larger than the smaller envelope. Neither
-$12$ nor $35$ is a cherry of the input caterpillar. The first pair selected
-by NJ becomes a cherry in its final tree, so the final topology is incorrect.
-The Lean certificate checks the complete table and the three sets of
-minimizers. The last observation is the defining first-merge behavior of NJ,
-not a formalization of its subsequent iterations.
-\end{proof}
-
-\begin{corollary}[{All weights can lie in $(0,1]$}]\label{cor:normalized}
-For $t>7$, replace each weight by $w_A/t$. Every normalized weight lies in
-$(0,1]$, and the NJ minimizing pairs remain exactly $12,35$.
-\end{corollary}
-\begin{proof}
-The new off-diagonal distances are $D'_{ij}=(D_{ij}-8)/t+8$.
-Since each row has five off-diagonal entries, the new criteria are
-\[
- J'_{ij}=\frac{J_{ij}+48}{t}-48.
-\]
-This is the same strictly increasing affine transformation for every pair.
-The positivity and upper bound of the weights are immediate.
-\end{proof}
-
-For the concrete choice $t=8$, the weights are one on $1235$ and $1/8$ on
-each other quartet. The incorrect minima are $-62$; the two correct-cherry
-criteria are $-123/2$. Thus even the tie between the two incorrect pairs
-cannot permit a correct first merge.
-
-\section{What remains open}
-
-The hypotheses identify exactly what the result rules out: fixed, unnormalized
-confidence multipliers inserted into QDS's separated-pair count, with a
-guarantee of exact additivity for every correct input tree. The result allows
-all $n$ and all real multipliers, and the six-taxon failure uses only positive
-confidence weights. It does not imply that every nonuniform weighting causes
-NJ to fail on every tree, nor that nonadditivity alone entails failure.
-
-The original design question remains open beyond this direct extension.
-Topology-dependent normalization, calibration under an explicit error model,
-and a different distance construction can evade the theorem's hypotheses.
-Unknown or biased confidence estimates need their own analysis. A useful next
-step is an explicit estimator with a stated error model and an end-to-end
-recovery guarantee; no such general estimator is claimed here.
-
-\section{Formalization and verification status}
-
-The project uses Lean 4 and Mathlib pinned to \texttt{v4.37.0-rc1}.
-Its finite leaf set is \texttt{Fin n}, for arbitrary $n$; real weights are
-functions on finite subsets. The code uses the same rank definition of a
-caterpillar as this paper. A quartet $xy\mid uv$ is displayed exactly when
-both ranks of $x,y$ precede both ranks of $u,v$, or conversely.
-The distance sums over ordered completions $u,v$, thereby providing exactly
-the factor two in \eqref{eq:weighted}. Its cherry statements omit the
-off-diagonal constant, which cancels. The NJ example includes that constant.
-
-\begin{center}\small
-\begin{tabular}{>{\raggedright\arraybackslash}p{0.23\linewidth}>{\raggedright\arraybackslash}p{0.68\linewidth}}
-\toprule
-Paper result & Lean declaration(s)\\
-\midrule
-Lemma~\ref{lem:switch} & \texttt{local\_defect\_identity}, \texttt{local\_witness}\\
-Theorem~\ref{thm:rigidity} & \texttt{uniform\_iff\_switches}, \texttt{universal\_rigidity},
-\texttt{nonuniform\_has\_caterpillar\_witness}\\
-Corollary~\ref{cor:pendant} & \texttt{pendant\_corrections\_cancel}\\
-Table~\ref{tab:nj}, Theorem~\ref{thm:nj} & \texttt{nj\_table}, \texttt{nj\_minimum\_below},
-\texttt{nj\_minimum\_tie}, \texttt{nj\_minimum\_above}, \texttt{wrong\_pairs\_are\_noncherries}\\
-Corollary~\ref{cor:normalized} & \texttt{normalized\_weights\_valid},
-\texttt{normalized\_criterion\_formula}, \texttt{normalized\_wrong\_first\_merge}\\
+$01,45$ & $-4t-124$ & $05,14$ & $-4t-76$\\
+$02,34$ & $-4t-100$ & $12,35$ & $-8t-96$\\
+$03,24$ & $-4t-84$ & $13,25$ & $-88$\\
+$04,15$ & $-80$ & $23$ & $-96$\\
 \bottomrule
 \end{tabular}
 \end{center}
 
-The code supplies complete draft proof scripts with no admitted research lemmas.
-It was reviewed against the arguments above but was not compiled, as requested
-for this work. Therefore kernel verification, axiom audit, and Comparator
-acceptance are pending; none is claimed. Palomar Challenge files intentionally
-contain theorem placeholders; their corresponding Solutions import the proof
-library and restate the same statements. The Challenge imports only the pure
-definitions module, never a module proving a challenge result.
+\begin{theorem}[First merge]\label{thm:nj}
+The displayed table gives every first-step criterion. For $t>0$, the
+minimizing pairs are exactly
+\[
+ \begin{cases}
+ \{01,45\}&0<t<7,\\
+ \{01,45,12,35\}&t=7,\\
+ \{12,35\}&t>7.
+ \end{cases}
+\]
+Neither $12$ nor $35$ is a cherry.
+\end{theorem}
+\begin{proof}
+For unit weights, counting the completions of each pair gives the upper
+triangle in lexicographic order
+\[
+ (8,14,18,20,20,\ 14,18,20,20,\ 16,18,18,\ 14,14,\ 8).
+\]
+Indeed for $i<j$ subtract $\binom{i}{2}+\binom{5-j}{2}$ same-side
+completions from $\binom{4}{2}$, double and add eight.
+The exceptional quartet displays $12\mid35$, adding $2(t-1)$ to exactly
+$D_{13},D_{15},D_{23},D_{25}$. Substitution gives the table.
+Only $-4t-124$ and $-8t-96$ can attain its lower envelope for $t>0$.
+Their difference is $4(t-7)$. The last assertion follows from the order.
+\end{proof}
 
-The independent standard-library Python checker extracts quartets from actual
-binary graph distances, separately from the rank predicate in Lean. It checks
-uniform metrizations on all binary trees through six taxa, signed-weight local
-switches through twelve taxa, exact switch-matrix ranks on five and six taxa,
-and every symbolic entry of the NJ table. These finite calculations corroborate
-the draft; they are not substitutes for its unbounded proof or a Lean build.
+\begin{corollary}[Normalized weights]\label{cor:normalized}
+For $t>7$, dividing each weight by $t$ puts every weight in $(0,1]$
+and leaves exactly $12,35$ as minimizing pairs.
+\end{corollary}
+\begin{proof}
+The weights become $1$ and $1/t$. For $t\ne0$, off-diagonal distances
+satisfy $D'_{ij}=(D_{ij}-8)/t+8$. Each row has five such entries,
+so $J'_{ij}=(J_{ij}+48)/t-48$. This preserves the minimizers of
+Theorem~\ref{thm:nj} for positive $t$.
+\end{proof}
 
-\paragraph{Credits and review.}
-The-Anh Vu-Le directed the research. OpenAI's GPT-6 Astra Pro developed this
-argument, draft formalization, and manuscript, with a separate agent checking
-the six-taxon arithmetic. No independent human review, original-author
-endorsement, Palomar submission, or acceptance is claimed.
+At $t=8$, the normalized incorrect minima are $-62$, while the
+true-cherry criteria are $-123/2$. The first pair selected becomes
+a cherry in the output, so no tie rule can recover the correct topology.
+On the same input, \eqref{eq:score} recovers every quartet and the
+ordinary QDS metric.
+
+\paragraph{Scope of the formalization.}
+The finite model uses cherry pairs for five-leaf trees, matchings for
+quartets, injective neighborhood indices and ranks for caterpillars.
+It proves the numbered statements in those representations. The passage
+from graph restrictions to the finite model, simultaneous subdivision
+of edges, the published QDS metrization, the graph interpretation of
+neighbor joining and its reconstruction guarantee are mathematical
+inputs to the application. The executable uses rational arithmetic.
+The guarantee is deterministic and gives no statistical model for
+the confidence values.
 
 \begin{thebibliography}{9}
+\raggedright
+\bibitem{atteson}
+K. Atteson.
+The performance of neighbor-joining methods of phylogenetic reconstruction.
+\emph{Algorithmica} 25 (1999), 251\textendash{}278.
+\href{https://doi.org/10.1007/PL00008277}{doi:10.1007/PL00008277}.
+
+\bibitem{berry}
+V. Berry, T. Jiang, P. Kearney, M. Li and T. Wareham.
+Quartet cleaning: improved algorithms and simulations.
+\emph{European Symposium on Algorithms} (1999), 313\textendash{}324.
+\href{https://doi.org/10.1007/3-540-48481-7_28}{doi:10.1007/3-540-48481-7\_28}.
+See also \href{https://www.lirmm.fr/~vberry/Recherche/HDR/hdr.pdf}{Berry's
+survey}, Section 4 on quartet cleaning.
+
 \bibitem{rhodes}
 J.~A. Rhodes.
 Topological metrizations of trees, and new quartet methods of tree inference.
 \emph{IEEE/ACM Transactions on Computational Biology and Bioinformatics}
-17(6):2107--2118, 2020.
+17(6):2107\textendash{}2118, 2020.
 \href{https://doi.org/10.1109/TCBB.2019.2917204}{doi:10.1109/TCBB.2019.2917204}.
 
 \bibitem{yourdkhani}
@@ -340,7 +491,7 @@ Inferring metric trees from weighted quartets via an intertaxon distance.
 \bibitem{saitou}
 N. Saitou and M. Nei.
 The neighbor-joining method: a new method for reconstructing phylogenetic trees.
-\emph{Molecular Biology and Evolution} 4(4):406--425, 1987.
+\emph{Molecular Biology and Evolution} 4(4):406\textendash{}425, 1987.
 \href{https://doi.org/10.1093/oxfordjournals.molbev.a040454}{doi:10.1093/oxfordjournals.molbev.a040454}.
 \end{thebibliography}
 \end{document}

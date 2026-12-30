@@ -1,292 +1,227 @@
-import Mathlib
+module
 
-/-! Independent Palomar challenge for the literal switching graph, cluster
-count and one-query decoder. Only Mathlib is imported. The elementary endpoint
-inequality copied below makes the explicitly constructed multigraph loopless;
-no counting or graph-interpretation theorem is imported or assumed.
-The eight target holes are intentional. Solution and the library have none.
-This source package has not been compiled or kernel checked. -/
+public import SoftwiredCounting.Defs
+public import SoftwiredCounting.WeightDefs
+public import SoftwiredCounting.ReductionDefs
+public import SoftwiredCounting.HierarchyDefs
+public import SoftwiredCounting.WitnessDefs
+public import SoftwiredCounting.PanelDefs
+public import SoftwiredCounting.FormulaDefs
+public import SoftwiredCounting.TraceDefs
 
--- BEGIN SHARED DEFINITIONS
-namespace SoftwiredCounting
-
-/-- A loopless multigraph: edge occurrences, including parallel occurrences, are named. -/
-structure EdgeData (n m : ℕ) where
-  left : Fin m → Fin n
-  right : Fin m → Fin n
-  distinct : ∀ e, left e ≠ right e
-
-inductive Label (n m : ℕ)
-  | anchor (side : Bool)
-  | marker (vertex : Fin n)
-  | edge (occurrence : Fin m)
-  deriving DecidableEq, Fintype
-
-/-- Endpoints `top b n` and `track i m` are labelled leaves. -/
-inductive Vertex (n m : ℕ)
-  | root
-  | top (side : Bool) (position : Fin (n + 1))
-  | selector (vertex : Fin n)
-  | track (vertex : Fin n) (position : Fin (m + 1))
-  | join (occurrence : Fin m)
-  | edge (occurrence : Fin m)
-  deriving DecidableEq, Fintype
-
-def leafVertex {n m : ℕ} : Label n m → Vertex n m
-  | .anchor b => .top b (Fin.last n)
-  | .marker i => .track i (Fin.last m)
-  | .edge e => .edge e
-
-def selected {n m : ℕ} (G : EdgeData n m) (q : Fin m → Bool) (e : Fin m) : Fin n :=
-  if q e then G.right e else G.left e
-
-/-- Literal arcs after both stages of incoming-parent selection. -/
-inductive Step {n m : ℕ} (G : EdgeData n m) (a : Fin n → Bool) (q : Fin m → Bool) :
-    Vertex n m → Vertex n m → Prop
-  | rootTop (b : Bool) : Step G a q .root (.top b 0)
-  | topNext (b : Bool) (i : Fin n) :
-      Step G a q (.top b i.castSucc) (.top b i.succ)
-  | topSelector (i : Fin n) :
-      Step G a q (.top (a i) i.castSucc) (.selector i)
-  | selectorTrack (i : Fin n) : Step G a q (.selector i) (.track i 0)
-  | trackNext (i : Fin n) (e : Fin m) :
-      Step G a q (.track i e.castSucc) (.track i e.succ)
-  | trackJoin (e : Fin m) :
-      Step G a q (.track (selected G q e) e.castSucc) (.join e)
-  | joinLeaf (e : Fin m) : Step G a q (.join e) (.edge e)
-
-def Reaches {n m : ℕ} (G : EdgeData n m) (a : Fin n → Bool) (q : Fin m → Bool)
-    (v : Vertex n m) (l : Label n m) : Prop :=
-  Relation.ReflTransGen (Step G a q) v (leafVertex l)
-
-/-- Explicit candidate descendant relation; its equality with paths is proved. -/
-def Desc {n m : ℕ} (G : EdgeData n m) (a : Fin n → Bool) (q : Fin m → Bool) :
-    Vertex n m → Label n m → Prop
-  | .root, _ => True
-  | .top b _, .anchor c => c = b
-  | .top b i, .marker v => i.val ≤ v.val ∧ a v = b
-  | .top b i, .edge e => i.val ≤ (selected G q e).val ∧ a (selected G q e) = b
-  | .selector i, .marker v => v = i
-  | .selector i, .edge e => selected G q e = i
-  | .selector _, .anchor _ => False
-  | .track i _, .marker v => v = i
-  | .track i j, .edge e => j.val ≤ e.val ∧ selected G q e = i
-  | .track _ _, .anchor _ => False
-  | .join e, .edge f => f = e
-  | .join _, _ => False
-  | .edge e, .edge f => f = e
-  | .edge _, _ => False
-
-noncomputable def cluster {n m : ℕ} (G : EdgeData n m)
-    (a : Fin n → Bool) (q : Fin m → Bool) (v : Vertex n m) : Finset (Label n m) := by
-  classical
-  exact Finset.univ.filter (Desc G a q v)
-
-/-- Proper clusters follow the original edge-induced convention: the full set is absent. -/
-def IsProperCluster {n m : ℕ} (G : EdgeData n m) (C : Finset (Label n m)) : Prop :=
-  C ≠ Finset.univ ∧ ∃ a q v, C = cluster G a q v
-
-noncomputable def properClusters {n m : ℕ} (G : EdgeData n m) :
-    Finset (Finset (Label n m)) := by
-  classical
-  exact Finset.univ.powerset.filter (IsProperCluster G)
-
-def cut {n m : ℕ} (G : EdgeData n m) (a : Fin n → Bool) : Finset (Fin m) :=
-  Finset.univ.filter (fun e => a (G.left e) ≠ a (G.right e))
-
-def incident {n m : ℕ} (G : EdgeData n m) (i : Fin n) : Finset (Fin m) :=
-  Finset.univ.filter (fun e => G.left e = i ∨ G.right e = i)
-
-def partitionFunction {n m : ℕ} (G : EdgeData n m) : ℕ :=
-  ∑ a : Fin n → Bool, 2 ^ (cut G a).card
-
-abbrev MainCode {n m : ℕ} (G : EdgeData n m) :=
-  Σ a : Fin n → Bool, ({e : Fin m // e ∈ cut G a} → Bool)
-
-abbrev LocalCode {n m : ℕ} (G : EdgeData n m) :=
-  Σ i : Fin n, ({e : Fin m // e ∈ incident G i} → Bool)
-
-abbrev ClusterCode {n m : ℕ} (G : EdgeData n m) :=
-  (Bool × MainCode G) ⊕ (LocalCode G ⊕ Fin m)
-
-def mainEdge {n m : ℕ} (G : EdgeData n m) (c : MainCode G) (e : Fin m) : Bool :=
-  if h : e ∈ cut G c.1 then c.2 ⟨e, h⟩ else c.1 (G.left e)
-
-def localEdge {n m : ℕ} (G : EdgeData n m) (c : LocalCode G) (e : Fin m) : Bool :=
-  if h : e ∈ incident G c.1 then c.2 ⟨e, h⟩ else false
-
-def Encoded {n m : ℕ} (G : EdgeData n m) : ClusterCode G → Label n m → Prop
-  | .inl (b, _), .anchor c => c = b
-  | .inl (_, code), .marker v => code.1 v = true
-  | .inl (_, code), .edge e => mainEdge G code e = true
-  | .inr (.inl code), .marker v => v = code.1
-  | .inr (.inl code), .edge e => localEdge G code e = true
-  | .inr (.inl _), .anchor _ => False
-  | .inr (.inr e), .edge f => f = e
-  | .inr (.inr _), _ => False
-
-noncomputable def encode {n m : ℕ} (G : EdgeData n m) (c : ClusterCode G) :
-    Finset (Label n m) := by
-  classical
-  exact Finset.univ.filter (Encoded G c)
-
-section ArcDefinition
-variable {n m : ℕ} (G : EdgeData n m)
-def Arc (u v : Vertex n m) : Prop := ∃ a q, Step G a q u v
-end ArcDefinition
-
-section ContractionDefinitions
-variable {W L : Type*} [DecidableEq W]
-def contractedArc (R : W → W → Prop) (x : W)
-    (u v : {w : W // w ≠ x}) : Prop :=
-  R u.val v.val ∨ (R u.val x ∧ R x v.val)
-
-/-- A removed unary vertex is represented by its unique retained successor. -/
-def collapseVertex (x y : W) (hy : y ≠ x) (u : W) : {w : W // w ≠ x} :=
-  if hu : u = x then ⟨y, hy⟩ else ⟨u, hu⟩
-end ContractionDefinitions
-
-end SoftwiredCounting
-
-namespace SoftwiredAmplification
-variable {α : Type*} [DecidableEq α]
-
-def topCount (s : Finset α) (score : α → ℕ) (D : ℕ) : ℕ :=
-  (s.filter (fun a => score a = D)).card
-
-def cutBit (a b : Bool) : ℕ := if a = b then 0 else 1
-
-def triangleWeight (pivot a b : Bool) : ℕ :=
-  cutBit pivot a + cutBit a b + cutBit b pivot
-
-end SoftwiredAmplification
-
-namespace SoftwiredCounting
-open SoftwiredAmplification
-variable {n m : ℕ} (H : EdgeData n m)
-
-def independentAssignments : Finset (Fin n → Bool) :=
-  Finset.univ.filter (fun a => ∀ e : Fin m,
-    ¬(a (H.left e) = true ∧ a (H.right e) = true))
-
-abbrev Spin (n : ℕ) := Bool × (Fin n → Bool)
-
-def triangleScore (p : Spin n) : ℕ :=
-  ∑ e : Fin m, triangleWeight p.1 (p.2 (H.left e)) (p.2 (H.right e))
-
-def replicatedEdgeEquiv (m k : ℕ) : ((Fin m × Fin 3) × Fin k) ≃ Fin (m * 3 * k) :=
-  (Equiv.prodCongr finProdFinEquiv (Equiv.refl (Fin k))).trans finProdFinEquiv
-
-def triangleLeft (e : Fin m) (t : Fin 3) : Fin (n + 1) :=
-  if t.val = 0 then Fin.last n
-  else if t.val = 1 then (H.left e).castSucc else (H.right e).castSucc
-
-def triangleRight (e : Fin m) (t : Fin 3) : Fin (n + 1) :=
-  if t.val = 0 then (H.left e).castSucc
-  else if t.val = 1 then (H.right e).castSucc else Fin.last n
-
-theorem triangle_distinct (e : Fin m) (t : Fin 3) :
-    triangleLeft H e t ≠ triangleRight H e t := by
-  fin_cases t
-  · intro h
-    have hv := congrArg Fin.val h
-    have := (H.left e).isLt
-    simp [triangleLeft, triangleRight] at hv
-    omega
-  · simpa [triangleLeft, triangleRight] using H.distinct e
-  · intro h
-    have hv := congrArg Fin.val h
-    have := (H.right e).isLt
-    simp [triangleLeft, triangleRight] at hv
-    omega
-
-/-- One labelled triangle per source edge, with k parallel copies of each triangle edge. -/
-def amplifiedData (k : ℕ) : EdgeData (n + 1) (m * 3 * k) where
-  left e :=
-    let p := (replicatedEdgeEquiv m k).symm e
-    triangleLeft H p.1.1 p.1.2
-  right e :=
-    let p := (replicatedEdgeEquiv m k).symm e
-    triangleRight H p.1.1 p.1.2
-  distinct e := triangle_distinct H _ _
-
-end SoftwiredCounting
--- END SHARED DEFINITIONS
-
+@[expose] public section
 namespace SoftwiredCountingChallenge
-open SoftwiredCounting SoftwiredAmplification
+open SoftwiredCounting
+open SoftwiredAmplification Relation
 
-section
-variable {n m : ℕ} (G : EdgeData n m) (a : Fin n → Bool) (q : Fin m → Bool)
+theorem subtree_order {V X : Type} [PartialOrder V] [Fintype X] (leaf : X → V)
+    (H : Hierarchy leaf) (u v : V) : subtree leaf v ⊆ subtree leaf u ↔ u ≤ v := by
+  sorry
 
-theorem reaches_iff_desc (v : Vertex n m) (l : Label n m) :
+theorem subtree_injective {V X : Type} [PartialOrder V] [Fintype X] (leaf : X → V)
+    (H : Hierarchy leaf) : Function.Injective (subtree leaf) := by
+  sorry
+
+theorem hierarchy_key {V W X : Type} [PartialOrder V] [PartialOrder W]
+    [Fintype V] [Fintype W] [Fintype X] (f : X → V) (g : X → W)
+    (H : Hierarchy f) (J : Hierarchy g) :
+    treeKey f = treeKey g ↔ ∃ e : V ≃o W, ∀ i, e (f i) = g i := by
+  sorry
+
+theorem distinct_count {α β : Type} [DecidableEq β] (S : Finset α) (key : α → β) :
+    (∑ i ∈ S, (multiplicity S key (key i) : ℚ)⁻¹) = ((S.image key).card : ℚ) := by
+  sorry
+
+theorem sole_intersection {V X : Type} (N : WitnessNet V X) (f : V → V) {u w z : V}
+    (h : ReflTransGen (sole N.link) u z) (hf : Chooses N f)
+    (hw : ReflTransGen (kept N f) w z) :
+    ReflTransGen (kept N f) w u ∨ N.time u < N.time w ∧ ReflTransGen (kept N f) u w := by
+  sorry
+
+theorem forced_mark {V X : Type} (N : WitnessNet V X) {f : V → V} (hf : Chooses N f) (v u : V) :
+    markedVertex N v (cladeOf N f v) u ↔ ReflTransGen (kept N f) v u := by
+  sorry
+
+theorem witness_criterion {V X : Type} (N : WitnessNet V X) (v : V) (C : Set X) :
+    Accepts N v C ↔ ∃ f, Chooses N f ∧ cladeOf N f v = C := by
+  sorry
+
+theorem choice_unique {V X : Type} (N : WitnessNet V X) (hN : Incomparable N) (f g : V → V) (hf : Chooses N f)
+    (hg : Chooses N g) (he : familyOf N f = familyOf N g) : f = g := by
+  sorry
+
+theorem temporal_incomparable {V X : Type} (N : WitnessNet V X) (age : V → ℕ) (hybrid : V → Prop)
+    (tree : ∀ u v, N.link u v → ¬ hybrid v → age u < age v)
+    (net : ∀ u v, N.link u v → hybrid v → age u = age v ∧ ¬ hybrid u)
+    (parents : ∀ v p q, N.link p v → N.link q v → p ≠ q → hybrid v) :
+    Incomparable N := by
+  sorry
+
+theorem reaches_iff_desc {n m : ℕ} (G : EdgeData n m) (a : Fin n → Bool) (q : Fin m → Bool) (v : Vertex n m) (l : Label n m) :
     Reaches G a q v l ↔ Desc G a q v l := by
   sorry
-end
 
-section
-variable {n m : ℕ} (G : EdgeData n m)
-
-theorem exact_cluster_count :
-    (properClusters G).card =
-      2 * partitionFunction G + (∑ i : Fin n, 2 ^ (incident G i).card) + m := by
+theorem cluster_membership_iff_path {n m : ℕ} (G : EdgeData n m) (a : Fin n → Bool) (q : Fin m → Bool) (v : Vertex n m) (l : Label n m) :
+    l ∈ cluster G a q v ↔ Reaches G a q v l := by
   sorry
-end
 
-section
-variable {n m : ℕ} (G : EdgeData n m)
-
-theorem root_inclusive_count :
-    (insert Finset.univ (properClusters G)).card =
-      2 * partitionFunction G + (∑ i : Fin n, 2 ^ (incident G i).card) + m + 1 := by
+theorem cluster_nonempty {n m : ℕ} (G : EdgeData n m) (a : Fin n → Bool) (q : Fin m → Bool) (v : Vertex n m) : (cluster G a q v).Nonempty := by
   sorry
-end
 
-section
-variable {n m : ℕ} (G : EdgeData n m)
-
-theorem acyclic (v : Vertex n m) : ¬ Relation.TransGen (Arc G) v v := by
-  sorry
-end
-
-section
-variable {n m : ℕ} (G : EdgeData n m)
-
-theorem no_shortcut {u v w : Vertex n m} (huv : Arc G u v) (huw : Arc G u w)
-    (hne : w ≠ v) : ¬ Relation.ReflTransGen (Arc G) w v := by
-  sorry
-end
-
-section
-variable {W L : Type*} [DecidableEq W]
-
-theorem contraction_preserves_cluster_family (R : W → W → Prop) (leaf : L → W)
+theorem contraction_preserves_cluster_family {W L : Type*} [DecidableEq W] (R : W → W → Prop) (leaf : L → W)
     (x y : W) (hy : y ≠ x) (hxy : R x y) (only : ∀ z, R x z → z = y)
     (leaf_kept : ∀ l, leaf l ≠ x) (C : Set L) :
     (∃ u : W, C = {l | Relation.ReflTransGen R u (leaf l)}) ↔
       (∃ u : {w : W // w ≠ x},
         C = {l | Relation.ReflTransGen (contractedArc R x) u ⟨leaf l, leaf_kept l⟩}) := by
   sorry
-end
 
-section
-variable {n m : ℕ} (H : EdgeData n m)
+theorem arc_clock {n m : ℕ} (G : EdgeData n m) {u v : Vertex n m} (h : Arc G u v) :
+    (reticulate v = true → clock u = clock v ∧ reticulate u = false) ∧
+    (reticulate v = false → clock u < clock v) := by
+  sorry
 
-theorem triangle_top_count :
+theorem leaf_clock {n m : ℕ} (l : Label n m) : clock (leafVertex l) = n + m + 3 := by
+  sorry
+
+theorem acyclic {n m : ℕ} (G : EdgeData n m) (v : Vertex n m) : ¬ Relation.TransGen (Arc G) v v := by
+  sorry
+
+theorem tree_parent_unique {n m : ℕ} (G : EdgeData n m) {u w v : Vertex n m} (hu : Arc G u v) (hw : Arc G w v)
+    (ht : reticulate v = false) : u = w := by
+  sorry
+
+theorem no_shortcut {n m : ℕ} (G : EdgeData n m) {u v w : Vertex n m} (huv : Arc G u v) (huw : Arc G u w)
+    (hne : w ≠ v) : ¬ Relation.ReflTransGen (Arc G) w v := by
+  sorry
+
+theorem encode_injective {n m : ℕ} (G : EdgeData n m) : Function.Injective (encode G) := by
+  sorry
+
+theorem properClusters_eq_image {n m : ℕ} (G : EdgeData n m) :
+    properClusters G = Finset.univ.image (encode G) := by
+  sorry
+
+theorem exact_cluster_count {n m : ℕ} (G : EdgeData n m) :
+    (properClusters G).card =
+      2 * partitionFunction G + (∑ i : Fin n, 2 ^ (incident G i).card) + m := by
+  sorry
+
+theorem root_inclusive_count {n m : ℕ} (G : EdgeData n m) :
+    (insert Finset.univ (properClusters G)).card =
+      2 * partitionFunction G + (∑ i : Fin n, 2 ^ (incident G i).card) + m + 1 := by
+  sorry
+
+theorem triangle_distinct {n m : ℕ} (H : EdgeData n m) (e : Fin m) (t : Fin 3) :
+    triangleLeft H e t ≠ triangleRight H e t := by
+  sorry
+
+theorem triangleScore_eq_top_iff {n m : ℕ} (H : EdgeData n m) (p : Spin n) :
+    triangleScore H p = 2 * m ↔
+      ∀ e : Fin m, ¬(p.2 (H.left e) = p.1 ∧ p.2 (H.right e) = p.1) := by
+  sorry
+
+theorem triangle_top_count {n m : ℕ} (H : EdgeData n m) :
     topCount Finset.univ (triangleScore H) (2 * m) =
       2 * (independentAssignments H).card := by
   sorry
-end
 
-section
-variable {n m : ℕ} (H : EdgeData n m)
+theorem amplified_partition {n m : ℕ} (H : EdgeData n m) (k : ℕ) :
+    partitionFunction (amplifiedData H k) =
+      weightedSum Finset.univ (fun p : Spin n => k * triangleScore H p) 2 := by
+  sorry
 
-theorem cluster_count_recovers_independent_sets :
+theorem partition_recovers_independent_sets {n m : ℕ} (H : EdgeData n m) :
+    partitionFunction (amplifiedData H (n + 2)) /
+      2 ^ ((n + 2) * (2 * m) + 1) = (independentAssignments H).card := by
+  sorry
+
+theorem cluster_count_recovers_independent_sets {n m : ℕ} (H : EdgeData n m) :
     let G := amplifiedData H (n + 2)
     ((properClusters G).card - (∑ i : Fin (n + 1), 2 ^ (incident G i).card)
       - m * 3 * (n + 2)) / 2 ^ (2 * (n + 2) * m + 2) =
         (independentAssignments H).card := by
   sorry
-end
+
+theorem pair_select (f : Bool → Bool → Bool) (h : ∀ u : Bool, ∃ b c, f b c = u) :
+    ∃ p : Bool → Bool, ∀ u : Bool, ∃ b, f b (p b) = u := by
+  sorry
+
+theorem panel_realization {n d m t : ℕ} (G : Panel n d m) (a : Fin n → Bool)
+    (h : ∀ e, Mixed G a e) (y : Lamps m t) : (view G a, y) ∈ readings G t := by
+  sorry
+
+theorem fixed_output {n d m t : ℕ} (G : Panel n d m) (a : Fin n → Bool)
+    (h : ¬ ∀ e, Mixed G a e) :
+    ∃ e, ∀ (p : Taps m) (r : Lamps m t) i,
+      (panelRead G a p r).2 e i = marked G a e false false := by
+  sorry
+
+theorem forced_row_bound {n d m t : ℕ} (G : Panel n d m) (B : Finset (Pattern d m t))
+    (hB : ∀ w ∈ B, w ∈ readings G t ∧ w.1 ∉ projections G) :
+    B.card * 2 ^ t ≤ 2 ^ n * (2 ^ t) ^ m := by
+  sorry
+
+theorem panel_decode {n d m : ℕ} (G : Panel n d m) (t : ℕ) (ht : n < t) :
+    (readings G t).card / (2 ^ t) ^ m = (projections G).card := by
+  sorry
+
+theorem signed_reconstruction {x d c : ℕ} (H : Formula x d c) (b : Fin (x + x) → Bool)
+    (hb : ∀ e, Mixed (doubledPanel H) b e) :
+    signedAssignment (fun i => b (i.castAdd x)) = b := by
+  sorry
+
+theorem signed_satisfaction {x d c : ℕ} (H : Formula x d c) (a : Fin x → Bool) :
+    (∀ e, Mixed (doubledPanel H) (signedAssignment a) e) ↔ Satisfies H a := by
+  sorry
+
+theorem projected_models {x d c : ℕ} (H : Formula x d c) :
+    projections (doubledPanel H) = models H := by
+  sorry
+
+theorem side_code_injective {d m t q : ℕ} :
+    Function.Injective (fun x : Bool × Pattern d m t × (Fin q → Bool) =>
+      sideTape x.1 x.2.1 x.2.2) := by
+  sorry
+
+theorem local_tape_bound {d m t q : ℕ} (U : Finset (Tape d m t q))
+    (h : ∀ c ∈ U, LocalTape c) :
+    U.card ≤ 2 ^ (2 + d + m * t) + q := by
+  sorry
+
+theorem spine_decode {n d m t q : ℕ} (G : Panel n d m)
+    (F : Finset (Tape d m t q)) (hr : Routed G t q F) (hq : 2 + d + m * t ≤ q) :
+    F.card / (2 * 2 ^ q) = (readings G t).card := by
+  sorry
+
+theorem routed_decode {n d m t q : ℕ} (G : Panel n d m)
+    (F : Finset (Tape d m t q)) (hr : Routed G t q F) (ht : n < t)
+    (hq : 2 + d + m * t ≤ q) :
+    F.card / (2 * 2 ^ q) / (2 ^ t) ^ m = (projections G).card := by
+  sorry
+
+theorem marker_row {n d m t q : ℕ} {V : Type} (G : Panel n d m)
+    (A : Interior V n d m t q) (a : Fin n → Bool) (p : Taps m)
+    (r : Lamps m t) (b : Bool) (z : Fin q → Bool) :
+    sideTape b (panelRead G a p r) z ∈ traceFamily G A := by
+  sorry
+
+theorem trace_routes {n d m t q : ℕ} {V : Type} (G : Panel n d m)
+    (A : Interior V n d m t q) : Routed G t q (traceFamily G A) := by
+  sorry
+
+theorem model_decoder {x d c t q : ℕ} (H : Formula x d c)
+    (F : Finset (Tape d ((x + c) + (x + c)) t q))
+    (hr : Routed (doubledPanel H) t q F) (ht : x + x < t)
+    (hq : 2 + d + ((x + c) + (x + c)) * t ≤ q) :
+    F.card / (2 * 2 ^ q) / (2 ^ t) ^ ((x + c) + (x + c)) = (models H).card := by
+  sorry
+
+theorem trace_decoder {x d c t q : ℕ} {V : Type} (H : Formula x d c)
+    (A : Interior V (x + x) d ((x + c) + (x + c)) t q) (ht : x + x < t)
+    (hq : 2 + d + ((x + c) + (x + c)) * t ≤ q) :
+    (traceFamily (doubledPanel H) A).card / (2 * 2 ^ q) /
+        (2 ^ t) ^ ((x + c) + (x + c)) = (models H).card := by
+  sorry
 
 end SoftwiredCountingChallenge

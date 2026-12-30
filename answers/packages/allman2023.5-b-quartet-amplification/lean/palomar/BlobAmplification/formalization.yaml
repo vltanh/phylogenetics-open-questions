@@ -1,137 +1,369 @@
-version: "v0.4"
-
+version: v0.4
 project:
-  name: "Sharp seed bounds and sparse kernels for B-quartet inference"
-  description: >-
-    Draft formalization of a sharp arbitrary-table B-rule closure bound:
-    s initial B-quartets produce at most C(s+3,4) B-quartets. Complete collapse
-    requires at least n-3 total seeds, and this minimum is attained on the
-    correct quartet table of a binary caterpillar. A support kernel has at
-    most 4s taxa, giving at most 16s C(s+3,4) replacement-neighbour scans.
-    These are total-seed statements. They are not lower bounds on false labels
-    when correct B seeds are already present: one false 2+2 quartet saturates
-    the true B set of any two-polytomy tree. Lean compilation and kernel
-    acceptance have not been performed; the user requested reviewed draft code.
-  authors: ["The-Anh Vu-Le"]
-  license: "Apache-2.0"
-  responsible_maintainers: ["The-Anh Vu-Le"]
-
+  name: Sharp seed bounds and packed algorithms for B-quartet inference
+  description: The largest closure of s B seeds in a fixed quartet split table on n taxa is C(min(n,s+3),4).
+    A prescribed anchor pair suffices for optimal seed construction. A false quartet can erase a bridge. A
+    packed queue and a matrix procedure compute closure.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
 classification:
-  arxiv: ["math.CO", "q-bio.PE"]
-  msc2020: ["05C65", "68R10", "92D15"]
-
+  arxiv:
+  - math.CO
+  - q-bio.PE
+  msc2020:
+  - 05C65
+  - 68R10
+  - 92D15
 sources:
-  - title: "Sharp seed bounds and sparse kernels for B-quartet inference"
-    authors: ["The-Anh Vu-Le"]
-    type: original-proof
-    location: "docs/paper.tex"
-    relationship: other
-    note: "Accompanying research draft. Mathematical proof and source reviewed; kernel check pending."
-  - title: "The tree of blobs of a species network: identifiability under the coalescent"
-    authors: ["Elizabeth S. Allman", "Hector Banos", "Jonathan D. Mitchell", "John A. Rhodes"]
-    id: "doi:10.1007/s00285-022-01838-9"
-    type: article
-    location: "Journal of Mathematical Biology 86 (2023), 10"
-    relationship: background
-    note: "Theorem 2 supplies the B-quartet inference rule; question allman2023.5 asks about its computational control."
-    author_endorsement: not-contacted
-  - title: "TINNiK: inference of the tree of blobs of a species network under the coalescent model"
-    authors: ["Elizabeth S. Allman", "Hector Banos", "Jonathan D. Mitchell", "John A. Rhodes"]
-    id: "doi:10.1186/s13015-024-00266-2"
-    type: article
-    location: "Algorithms for Molecular Biology 19 (2024), 23"
-    relationship: background
-    note: "Already implements arbitrary-table B-rule closure in O(n^5). That baseline is prior art, not a new result of this package."
-    author_endorsement: not-contacted
-
+- title: Sharp seed bounds and packed algorithms for B-quartet inference
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.tex
+  relationship: other
+  note: Lean uses quartet tables, branch labels, finite probability weights and scan states. The proofs count
+    block probes and reports and verify the bit test and common-neighbor characterization. Graph interpretations,
+    RAM costs and the cost of Strassen's algorithm are paper arguments. The Python programs are tested implementations.
+- title: 'The tree of blobs of a species network: identifiability under the coalescent'
+  authors:
+  - Elizabeth S. Allman
+  - Hector Baños
+  - Jonathan D. Mitchell
+  - John A. Rhodes
+  id: doi:10.1007/s00285-022-01838-9
+  type: article
+  location: Journal of Mathematical Biology 86 (2023), 10
+  relationship: background
+  note: Theorem 2 on B-quartet inference and the computational problem in step 3.
+  author_endorsement: not-contacted
+- title: 'TINNiK: inference of the tree of blobs of a species network under the coalescent model'
+  authors:
+  - Elizabeth S. Allman
+  - Hector Baños
+  - Jonathan D. Mitchell
+  - John A. Rhodes
+  id: doi:10.1186/s13015-024-00266-2
+  type: article
+  location: Algorithms for Molecular Biology 19 (2024), 23
+  relationship: background
+  note: The worklist algorithm and its O(n^5) bound for repeated B-quartet inference.
+  author_endorsement: not-contacted
+- title: Gaussian elimination is not optimal
+  authors:
+  - Volker Strassen
+  id: doi:10.1007/BF02165411
+  type: article
+  relationship: background
+  note: Matrix product cost for the bounded-depth algorithm.
+  author_endorsement: not-contacted
 related_formalizations: []
-
 status:
-  scope: >-
-    Eight draft proof targets for concrete finite sets and the literal B-rule:
-    arbitrary-table cardinal bound, complete-collapse total-seed lower bound,
-    exact ordered-caterpillar minimum, attainment, support locality, active
-    taxon bound, symbolic scan count for non-repeating processed quartets, and
-    a uniform one-false-seed collapse theorem for two-polytomy truth.
-    Kernel checking, Comparator, and NanoDa have not been run. Source admission
-    counts exclude intentional Challenge placeholders. Graph-to-quartet
-    extraction and Python implementation refinement are not separately formalized.
+  scope: Finite B-quartet inference with arbitrary tables for the upper bounds and queue. Matching tables admit
+    sharp seeded and unseeded extremal formulas and a product simulation of synchronous inference. Independent
+    errors in a two-group tree give an exact collapse probability.
   sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
-
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+  question_status: Solved
+  result_status: Claimed
+  compiled: true
 automation:
   methods:
-    - method: agent
-      models: ["GPT-6.2"]
-      framework: "OpenAI Codex"
-      tool_setup: "Parallel research, direct source inspection, primary-source literature search, and exact standard-library Python checks. Lean compilation was explicitly omitted."
-      cost:
-        wall_time: "not tracked"
-        spend_usd: "not tracked"
-        hardware: "shared execution environment"
-      prompting_notes: "Choose theoretical tree-of-blobs questions and provide paper, reviewed Lean draft, and submission bundle; no compilation needed."
-  spend_usd: "not tracked"
-  notes: "No human proof review, source-author endorsement, external submission, or kernel acceptance is claimed."
-
+  - method: agent
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lean and Mathlib, declaration audit, Comparator and independent exact tests.
+    prompting_notes: Compare the source model and the named claims. Verify proofs, dependency routes and model
+      boundaries.
+  notes: Challenge imports shared definitions and pinned external mathematics. Solution imports the proof library.
 fidelity:
-  divergences: >-
-    The finite mathematical statements and proof structure match the paper.
-    A binary caterpillar is encoded by its ordered quartet table, with the
-    graph interpretation explained in the paper. The scan theorem counts
-    neighbours of a non-repeating processed family; Python-to-Lean refinement
-    is not supplied. The three-round observation is not a separate formal
-    execution-trace theorem. The one-error saturation theorem is formalized;
-    the elementary count of 2+2 quartets is a paper corollary.
-
+  divergences: Lean uses quartet tables, branch labels, finite probability weights and scan states. The proofs
+    count block probes and reports and verify the bit test and common-neighbor characterization. Graph interpretations,
+    RAM costs and the cost of Strassen's algorithm are paper arguments. The Python programs are tested implementations.
 review:
-  status: self-assessed
-  reviewers: ["OpenAI Codex source review"]
-  notes: "Draft mathematical/source review only. Compilation, Comparator, NanoDa, and human review remain pending."
-
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: The proof library and Solution are audited. Exact tests compare queue traces, product passes and seed
+    construction with direct inference, and check branch loss and independent error weights.
 alignment:
-  namespace: "BlobAmplificationChallenge"
+  namespace: BlobAmplificationChallenge
   statements:
-    - source: "Theorem 1.1: sharp arbitrary-table output bound"
-      lean: "BlobAmplificationChallenge.closure_card_bound"
-      module: "BlobAmplification.Solution"
-      status: proved
-      note: "Complete draft proof body supplied; not compiled or kernel checked."
-    - source: "Theorem 1.1: complete-collapse total-seed lower bound"
-      lean: "BlobAmplificationChallenge.complete_collapse_requires_seeds"
-      module: "BlobAmplification.Solution"
-      status: proved
-      note: "Complete draft proof body supplied; not compiled or kernel checked."
-    - source: "Theorem 1.1 and Lemma 4.1: exact caterpillar minimum"
-      lean: "BlobAmplificationChallenge.caterpillar_minimum"
-      module: "BlobAmplification.Solution"
-      status: proved
-      note: "Correct ordered-caterpillar quartet table; all initial seeds are false on binary-tree truth. Draft proof, not kernel checked."
-    - source: "Theorem 1.1: attainment at every positive seed count"
-      lean: "BlobAmplificationChallenge.output_bound_attained"
-      module: "BlobAmplification.Solution"
-      status: proved
-      note: "Complete draft proof body supplied; not compiled or kernel checked."
-    - source: "Theorem 1.2: support locality"
-      lean: "BlobAmplificationChallenge.support_locality"
-      module: "BlobAmplification.Solution"
-      status: proved
-      note: "Complete draft proof body supplied; not compiled or kernel checked."
-    - source: "Theorem 1.2: at most 4s active taxa"
-      lean: "BlobAmplificationChallenge.activeTaxa_card_bound"
-      module: "BlobAmplification.Solution"
-      status: proved
-      note: "Complete draft proof body supplied; not compiled or kernel checked."
-    - source: "Theorem 1.2: sparse worklist scan bound"
-      lean: "BlobAmplificationChallenge.sparse_scan_bound"
-      module: "BlobAmplification.Solution"
-      status: proved
-      note: "Symbolic no-repeat worklist scan model; Python refinement is a paper argument. Draft proof, not kernel checked."
-
-    - source: "Theorem 5.1: one false seed saturates two-polytomy truth"
-      lean: "BlobAmplificationChallenge.one_false_seed_collapse"
-      module: "BlobAmplification.Solution"
-      status: proved
-      note: "Literal three-B rule and pair replacements, with false seed membership checked. Uniform draft proof, not kernel checked."
-
-acknowledgements: "Lean 4 and Mathlib."
+  - source: lem:least
+    lean: BlobAmplificationChallenge.closure_closed
+    module: BlobAmplification.Solution
+    status: formalized
+  - source: lem:least
+    lean: BlobAmplificationChallenge.closure_least
+    module: BlobAmplification.Solution
+    status: formalized
+  - source: lem:least
+    lean: BlobAmplificationChallenge.closure_idempotent
+    module: BlobAmplification.Solution
+    status: formalized
+  - source: lem:envelope
+    lean: BlobAmplificationChallenge.stable_envelope_exists
+    module: BlobAmplification.Solution
+    status: formalized
+  - source: lem:shell
+    lean: BlobAmplificationChallenge.stable_shell_closed
+    module: BlobAmplification.Solution
+    status: formalized
+  - source: lem:shell
+    lean: BlobAmplificationChallenge.amplification_superadd
+    module: BlobAmplification.Solution
+    status: formalized
+  - source: lem:shell
+    lean: BlobAmplificationChallenge.amplification_lt_succ
+    module: BlobAmplification.Solution
+    status: formalized
+  - source: lem:shell
+    lean: BlobAmplificationChallenge.shell_card_bound
+    module: BlobAmplification.Solution
+    status: formalized
+  - source: thm:bound
+    lean: BlobAmplificationChallenge.closure_card_bound
+    module: BlobAmplification.Solution
+    status: formalized
+  - source: thm:bound
+    lean: BlobAmplificationChallenge.closure_card_universe_bound
+    module: BlobAmplification.Solution
+    status: formalized
+  - source: thm:bound
+    lean: BlobAmplificationChallenge.complete_collapse_requires_seeds
+    module: BlobAmplification.Solution
+    status: formalized
+  - source: thm:bound
+    lean: BlobAmplificationChallenge.support_locality
+    module: BlobAmplification.Solution
+    status: formalized
+  - source: thm:bound
+    lean: BlobAmplificationChallenge.activeTaxa_card_bound
+    module: BlobAmplification.Solution
+    status: formalized
+  - source: lem:valid
+    lean: BlobAmplificationChallenge.matching_splits
+    module: BlobAmplification.Solution
+    status: formalized
+  - source: lem:valid
+    lean: BlobAmplificationChallenge.matching_ordered
+    module: BlobAmplification.Solution
+    status: formalized
+  - source: lem:fan
+    lean: BlobAmplificationChallenge.fan_two
+    module: BlobAmplification.Solution
+    status: formalized
+  - source: lem:fan
+    lean: BlobAmplificationChallenge.fan_levels
+    module: BlobAmplification.Solution
+    status: formalized
+  - source: lem:fan
+    lean: BlobAmplificationChallenge.fan_forces
+    module: BlobAmplification.Solution
+    status: formalized
+  - source: thm:fan
+    lean: BlobAmplificationChallenge.endpoint_separation
+    module: BlobAmplification.Solution
+    status: formalized
+  - source: thm:fan
+    lean: BlobAmplificationChallenge.caterpillar_fan_full
+    module: BlobAmplification.Solution
+    status: formalized
+  - source: thm:fan
+    lean: BlobAmplificationChallenge.caterpillar_minimum
+    module: BlobAmplification.Solution
+    status: formalized
+  - source: thm:fan
+    lean: BlobAmplificationChallenge.output_bound_attained
+    module: BlobAmplification.Solution
+    status: formalized
+  - source: lem:pick
+    lean: BlobAmplificationChallenge.champion_mem
+    module: BlobAmplification.Solution
+    status: formalized
+  - source: lem:pick
+    lean: BlobAmplificationChallenge.champion_forces
+    module: BlobAmplification.Solution
+    status: formalized
+  - source: lem:attach
+    lean: BlobAmplificationChallenge.one_step
+    module: BlobAmplification.Solution
+    status: formalized
+  - source: lem:basis
+    lean: BlobAmplificationChallenge.basis_size
+    module: BlobAmplification.Solution
+    status: formalized
+  - source: lem:basis
+    lean: BlobAmplificationChallenge.basis_spec
+    module: BlobAmplification.Solution
+    status: formalized
+  - source: thm:extra
+    lean: BlobAmplificationChallenge.extra_bound
+    module: BlobAmplification.Solution
+    status: formalized
+  - source: thm:extra
+    lean: BlobAmplificationChallenge.need_extra
+    module: BlobAmplification.Solution
+    status: formalized
+  - source: thm:min
+    lean: BlobAmplificationChallenge.anchored_extension
+    module: BlobAmplification.Solution
+    status: formalized
+  - source: thm:min
+    lean: BlobAmplificationChallenge.extension_minimum
+    module: BlobAmplification.Solution
+    status: formalized
+  - source: thm:min
+    lean: BlobAmplificationChallenge.minimum_for_table
+    module: BlobAmplification.Solution
+    status: formalized
+  - source: thm:max
+    lean: BlobAmplificationChallenge.extension_growth
+    module: BlobAmplification.Solution
+    status: formalized
+  - source: thm:max
+    lean: BlobAmplificationChallenge.exact_growth
+    module: BlobAmplification.Solution
+    status: formalized
+  - source: thm:one
+    lean: BlobAmplificationChallenge.one_false_seed_collapse
+    module: BlobAmplification.Solution
+    status: formalized
+  - source: thm:one
+    lean: BlobAmplificationChallenge.missing_count
+    module: BlobAmplification.Solution
+    status: formalized
+  - source: thm:one
+    lean: BlobAmplificationChallenge.false_output
+    module: BlobAmplification.Solution
+    status: formalized
+  - source: thm:noise
+    lean: BlobAmplificationChallenge.polytomy_closed
+    module: BlobAmplification.Solution
+    status: formalized
+  - source: thm:noise
+    lean: BlobAmplificationChallenge.collapse_iff
+    module: BlobAmplification.Solution
+    status: formalized
+  - source: thm:noise
+    lean: BlobAmplificationChallenge.mass_total
+    module: BlobAmplification.Solution
+    status: formalized
+  - source: thm:noise
+    lean: BlobAmplificationChallenge.collapse_probability
+    module: BlobAmplification.Solution
+    status: formalized
+  - source: thm:noise
+    lean: BlobAmplificationChallenge.common_error_rate
+    module: BlobAmplification.Solution
+    status: formalized
+  - source: thm:edge
+    lean: BlobAmplificationChallenge.card_bridgeRows
+    module: BlobAmplification.Solution
+    status: formalized
+  - source: thm:edge
+    lean: BlobAmplificationChallenge.bridge_erasure
+    module: BlobAmplification.Solution
+    status: formalized
+  - source: thm:edge
+    lean: BlobAmplificationChallenge.bridge_loss
+    module: BlobAmplification.Solution
+    status: formalized
+  - source: lem:word
+    lean: BlobAmplificationChallenge.word_iff
+    module: BlobAmplification.Solution
+    status: formalized
+  - source: lem:scan
+    lean: BlobAmplificationChallenge.fresh_unseen
+    module: BlobAmplification.Solution
+    status: formalized
+  - source: lem:scan
+    lean: BlobAmplificationChallenge.fresh_sound
+    module: BlobAmplification.Solution
+    status: formalized
+  - source: lem:scan
+    lean: BlobAmplificationChallenge.advance_complete
+    module: BlobAmplification.Solution
+    status: formalized
+  - source: thm:trace
+    lean: BlobAmplificationChallenge.report_bound
+    module: BlobAmplification.Solution
+    status: formalized
+  - source: thm:trace
+    lean: BlobAmplificationChallenge.trace_spec
+    module: BlobAmplification.Solution
+    status: formalized
+  - source: thm:solve
+    lean: BlobAmplificationChallenge.solve_spec
+    module: BlobAmplification.Solution
+    status: formalized
+  - source: thm:solve
+    lean: BlobAmplificationChallenge.solve_bounds
+    module: BlobAmplification.Solution
+    status: formalized
+  - source: thm:solve
+    lean: BlobAmplificationChallenge.sparse_scan_bound
+    module: BlobAmplification.Solution
+    status: formalized
+  - source: thm:solve
+    lean: BlobAmplificationChallenge.singleton_bound
+    module: BlobAmplification.Solution
+    status: formalized
+  - source: lem:round
+    lean: BlobAmplificationChallenge.round_closed
+    module: BlobAmplification.Solution
+    status: formalized
+  - source: lem:round
+    lean: BlobAmplificationChallenge.round_sandwich
+    module: BlobAmplification.Solution
+    status: formalized
+  - source: lem:round
+    lean: BlobAmplificationChallenge.finite_rounds
+    module: BlobAmplification.Solution
+    status: formalized
+  - source: lem:product
+    lean: BlobAmplificationChallenge.entry_positive
+    module: BlobAmplification.Solution
+    status: formalized
+  - source: lem:product
+    lean: BlobAmplificationChallenge.squareEntry_iff
+    module: BlobAmplification.Solution
+    status: formalized
+  - source: thm:square
+    lean: BlobAmplificationChallenge.square_to_round
+    module: BlobAmplification.Solution
+    status: formalized
+  - source: thm:square
+    lean: BlobAmplificationChallenge.round_to_squares
+    module: BlobAmplification.Solution
+    status: formalized
+  - source: thm:square
+    lean: BlobAmplificationChallenge.square_closed
+    module: BlobAmplification.Solution
+    status: formalized
+  - source: thm:square
+    lean: BlobAmplificationChallenge.iter_compare
+    module: BlobAmplification.Solution
+    status: formalized
+  - source: thm:square
+    lean: BlobAmplificationChallenge.square_rounds
+    module: BlobAmplification.Solution
+    status: formalized
+  - source: cor:depth
+    lean: BlobAmplificationChallenge.fan_depth
+    module: BlobAmplification.Solution
+    status: formalized
+  - source: cor:depth
+    lean: BlobAmplificationChallenge.caterpillar_depth
+    module: BlobAmplification.Solution
+    status: formalized
+  - source: cor:depth
+    lean: BlobAmplificationChallenge.caterpillar_square_depth
+    module: BlobAmplification.Solution
+    status: formalized
+acknowledgements: Lean 4 and Mathlib

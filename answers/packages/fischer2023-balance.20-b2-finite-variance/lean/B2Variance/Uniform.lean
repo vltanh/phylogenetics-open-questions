@@ -1,4 +1,8 @@
-import B2Variance.UniformSeries
+module
+
+public import B2Variance.UniformSeries
+
+@[expose] public section
 
 namespace B2Variance
 open PowerSeries
@@ -14,7 +18,7 @@ theorem coeff_nat_succ (n k : ℕ) : coeff (n + 1) (k : PowerSeries ℚ) = 0 := 
 theorem coeff_count_sq (n : ℕ) :
     coeff n (countSeries ^ 2) = (catalan (n + 1) : ℚ) := by
   have h := congrArg (coeff (n + 1)) count_series_equation
-  simpa only [map_add, coeff_one, Nat.succ_ne_zero, if_false, zero_add,
+  simpa only [map_add, coeff_one, Nat.succ_ne_zero, ite_false, zero_add,
     coeff_succ_X_mul, coeff_count] using h.symm
 
 theorem treeTotal_entropy (n : ℕ) :

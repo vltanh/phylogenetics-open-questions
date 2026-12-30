@@ -67,8 +67,9 @@ theorem finite_union_bound {Ω ι : Type*} [Fintype Ω] [Fintype ι]
       (f := fun j => if A j x then p x else 0)
       (fun j _ => by split_ifs <;> first | exact hp x | positivity)
       (Finset.mem_univ i)
+    rw [ite_eq_left (show ∃ j, A j x from ⟨i, hi⟩)]
     simpa [hi] using hh
-  · simp only [hx, if_false]
+  · simp only [hx, ite_false]
     exact Finset.sum_nonneg (fun j _ => by split_ifs <;> first | exact hp x | positivity)
 
 /-- Generic probability transfer from coordinate bounds. Concentration.lean

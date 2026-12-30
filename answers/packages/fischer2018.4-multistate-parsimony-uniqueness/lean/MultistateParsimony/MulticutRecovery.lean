@@ -2,8 +2,10 @@ import MultistateParsimony.MulticutSingleton
 import MultistateParsimony.Relabel
 
 namespace MultistateParsimony
+
+universe u v w
 open Finset
-variable {α : Type*} [Fintype α] [DecidableEq α]
+variable {α : Type u} [Fintype α] [DecidableEq α]
 
 /-- Nonempty complementary sides exclude the full side. -/
 theorem proper_splits_nontrivial (S : SplitSystem α) (hp : ProperSplits S) :

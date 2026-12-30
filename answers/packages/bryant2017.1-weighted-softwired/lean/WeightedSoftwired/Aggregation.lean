@@ -1,8 +1,8 @@
-import WeightedSoftwired.Defs
+module
 
-/-! A finite quotient theorem for aggregating switching probabilities by displayed tree.
-The pushforward rule itself is standard probability; the multiplicity bound quantifies the
-error from replacing a tree's total probability by its largest individual switching weight. -/
+public import WeightedSoftwired.Defs
+
+@[expose] public section
 
 noncomputable section
 
@@ -57,7 +57,7 @@ theorem fibre_value_bound {α β : Type*} [DecidableEq β] (Ω : Finset α)
     _ ≤ (M : ℝ) * V := mul_le_mul_of_nonneg_right (by exact_mod_cast hcard) hV
 
 /-- L_switch ≤ L_tree ≤ M L_switch when no tree has more than M switchings.
-The bound is about maximum-over-tree profiling, not marginal mixture likelihood. -/
+Both maxima are over individual candidates. -/
 theorem aggregation_bound {α β : Type*} [DecidableEq β] (Ω : Finset α)
     (d : α → β) (w : α → ℝ) (v : β → ℝ) (M : ℕ)
     (hn : ∀ a ∈ Ω, 0 ≤ w a) (hv : ∀ t ∈ Ω.image d, 0 ≤ v t)

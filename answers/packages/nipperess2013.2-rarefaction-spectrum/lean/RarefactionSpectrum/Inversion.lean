@@ -61,7 +61,7 @@ theorem transform_injective (n : ℕ) (u v : ℕ → ℝ)
 theorem rooted_curve_deficit (N m : ℕ) (w : ℕ → ℝ) :
     rootedCurve N w m = total N w - binomialTransform N w m / (N.choose m : ℝ) := by
   unfold rootedCurve total binomialTransform
-  simp_rw [mul_sub, mul_one, mul_div_assoc]
+  simp_rw [mul_sub, mul_one, ← mul_div_assoc]
   rw [sum_sub_distrib, ← sum_div]
 
 theorem rooted_curve_full (N : ℕ) (w : ℕ → ℝ) :
@@ -120,7 +120,7 @@ theorem unrooted_curve_deficit (N h m : ℕ) (w : ℕ → ℝ) (hm : 0 < m) :
       total h w - unrootedDeficit N h w m / (N.choose m : ℝ) := by
   unfold unrootedCurve unrootedKernel total unrootedDeficit
   simp only [if_neg hm.ne']
-  simp_rw [mul_sub, mul_one, mul_add, mul_div_assoc]
+  simp_rw [mul_sub, mul_one, mul_add, ← mul_div_assoc]
   rw [sum_sub_distrib, sum_sub_distrib, sum_add_distrib, ← sum_div, ← sum_div]
   ring
 
@@ -180,7 +180,7 @@ theorem unrooted_tail_equivalence (N h : ℕ) (u v : ℕ → ℝ)
     have hp : ∀ j, j+1 < h → u j = v j := by
       intro j
       induction j using Nat.strong_induction_on with
-      | h j ih =>
+      | ind j ih =>
         intro hj
         let m := N-(j+1)
         have hm0 : 0 < m := by dsimp [m]; omega

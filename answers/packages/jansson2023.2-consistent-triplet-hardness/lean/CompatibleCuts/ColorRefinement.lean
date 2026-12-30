@@ -1,5 +1,8 @@
-import CompatibleCuts.Defs
+module
 
+public import CompatibleCuts.Defs
+
+@[expose] public section
 namespace CompatibleCuts
 
 open Finset
@@ -69,7 +72,7 @@ theorem exists_surjective_refinement (c : V → C)
         by_cases vx : v = x
         · refine mem_image.mpr ⟨y, mem_univ _, ?_⟩
           have hyx : y ≠ x := Ne.symm hne
-          simp only [d', if_neg hyx]
+          simp only [d', ite_eq_right hyx]
           exact hxy.symm.trans (vx ▸ hv)
         · exact mem_image.mpr ⟨v, mem_univ _, by simpa [d', vx] using hv⟩
   have bigger : (univ.image d').card = (univ.image d).card + 1 := by
@@ -77,6 +80,7 @@ theorem exists_surjective_refinement (c : V → C)
   have := hmax d' d'mem
   omega
 
+omit [Fintype V] [DecidableEq V] [Fintype C] in
 theorem cutScore_mono_refinement (E : Finset (V × V)) {c d : V → C}
     (h : RefinesColoring c d) : cutScore E c ≤ cutScore E d := by
   classical
@@ -92,6 +96,7 @@ theorem exists_surjective_cut (E : Finset (V × V)) (c : V → C)
   obtain ⟨d, hd, href⟩ := exists_surjective_refinement c hcard
   exact ⟨d, hd, cutScore_mono_refinement E href⟩
 
+omit [Fintype V] [DecidableEq V] [Fintype C] in
 /-- Relabel a finite palette by `Fin k`; this preserves every crossing edge. -/
 theorem encode_colors (E : Finset (V × V)) (D : Finset C) {k : ℕ}
     (hcard : D.card = k) (c : V → C) (hc : ∀ v, c v ∈ D) :

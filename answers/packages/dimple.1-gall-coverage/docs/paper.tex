@@ -1,0 +1,1766 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Which selected subnetworks identify a rooted network?},pdfauthor={The-Anh Vu-Le}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\lsa}{\operatorname{lsa}}
+\newcommand{\res}[2]{#1{\mid}#2}
+\newcommand{\calF}{\mathcal F}
+\newcommand{\comb}[2]{\binom{#1}{#2}}
+\newcommand{\topo}{\tau}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\suf}{\operatorname{suf}}
+\newcommand{\sig}{\operatorname{sig}}
+\newcommand{\ex}{\operatorname{ex}}
+\setlength{\emergencystretch}{1.8em}
+\title{Which selected subnetworks identify a rooted network?}
+\author{The-Anh Vu-Le}
+\date{December 2026 \\ Research draft}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+A divide-and-conquer reconstruction observes exact rooted network
+topologies on selected sets of taxa. For a given tree of blobs, uniform
+identification of its recoverable binary expansions of level at most $k$
+is equivalent to finite tests at its branching vertices. The tests work
+even when the guide hides arbitrarily long chains of one-exit blobs.
+Across all guides, identifiability is equivalent to covering every
+$d$-set, where $d$ is computable from simple networks on at most
+$k$ ports when $k\ge4$. In particular, triples suffice through level two,
+and quadruples are necessary and sufficient at levels three and four. The upper
+bound uses a symmetry estimate for directed binary generators.
+For each $m\ge4$, distinct simple networks of level $3m-9$ on $m$
+labels agree on every proper restriction.
+Together the bounds give $d=\Theta(\min(n,k))$.
+For auxiliary information, a criterion in terms of minimal distinguishing
+sets accommodates both nuisance parameters and joint constraints. Exact
+rooted gene-tree laws yield a smaller coverage test at level one.
+For fixed $d$, the optimal order of the number of capacity-$s$ grouping
+runs on $n$ unit items is $(n/s)^{d-1}$.
+\end{abstract}
+
+\section{Question and observations}
+
+Guang et al.~\cite[Section 5, pp.~15--16]{dimple} ask when accurate
+subnetworks on the taxon subsets in a divide-and-conquer analysis,
+together with the guide and auxiliary information, determine the network.
+The answer depends on which networks can compete, which subsets are
+actually used and what the other observations mean. Even a true guide
+can collapse a reticulation into a vertex indistinguishable from a tree
+split. On the other hand, suitable exact distributions can distinguish
+different arm orders without a single topological observation. The
+cleaned seed topology in Section~\ref{sec:seed} can lose information
+even when all subsets are observed.
+
+Here are the coverage rules for the rooted topology experiment. A family
+\emph{covers} a set if some member contains that set. Unless otherwise
+stated, the target is the labelled topology, the networks are recoverable
+and binary, $n\ge3$, and the statements are uniform over all candidates.
+\begin{itemize}
+\item For a given true guide, replace each selected set by the child
+branches it meets at each vertex. Test these masks on the simple local
+candidates (Theorem~\ref{thm:guide}). At level one this asks for port
+triples at vertices of degree at least three and the port pair at binary vertices.
+\item Across all guides, whether or not the true guide is supplied, use the
+order $d_k(n)$ of Section~\ref{sec:order} for level bound $k\ge1$.
+Its computation depends on $n$ only through truncation. The bound
+$d_k(n)\le\min(\max(3,k+1),\max(4,k))$ follows from
+Sections~\ref{sec:sym} and~\ref{sec:sharp}.
+\item For arbitrary classes and additional data, use the distinguishing
+sets of Theorem~\ref{thm:ideal} within each fibre of the additional data.
+Section~\ref{sec:laws} treats coalescent input. Section~\ref{sec:groups}
+tests the capacity constraint on the actual post-pruning items.
+\end{itemize}
+
+\paragraph{Rooted networks.}
+Use the binary degrees of \cite[Section 2.1]{dimple}. A network on $X$
+is a finite simple directed acyclic graph with a unique root of
+outdegree two, leaves labelled bijectively by $X$ of indegree one,
+and internal vertices other than the root of degree pairs
+$(1,2)$ (split) or $(2,1)$ (reticulation), listing indegree first.
+All vertices are reachable from the root. Equality means isomorphism
+preserving root, directions and labels. A cut arc is a bridge of the
+underlying undirected graph. Delete the cut arcs to get the blobs,
+allowing singletons. Every edge within a nonsingleton blob lies on a
+cycle. As the maximum degree is three, two nontrivial biconnected
+components cannot share a vertex. The level is the largest number of
+reticulations in any blob. Level $k$ means level \emph{at most} $k$.
+
+Contracting the blobs gives a rooted tree. Suppress its unary nodes,
+including a unary root, to obtain the true tree of blobs $T$. We use
+the unmarked rooted tree. If a vertex is known to represent a nontrivial
+blob, that fact can restrict the local candidates. Uncertainty in the
+guide can instead be part of a joint observation model.
+
+\paragraph{Exact restriction.}
+To specify the homeomorphic restriction in \cite[Section 2.1]{dimple},
+use \cite[Definition 2]{algorithm}. A vertex dominates another if it lies
+on every path from the root to that vertex. Dominators of a fixed vertex
+are linearly ordered along each such path. For nonempty $Y\subseteq X$,
+let $\lsa(Y)$ be the deepest common dominator of the leaves of $Y$.
+Keep all paths from $\lsa(Y)$ to those leaves. Repeatedly suppress
+$(1,1)$ vertices and merge parallel arcs until neither operation applies.
+The result $\res{N}{Y}$ carries no edge lengths. Singletons give their
+leaf and the empty observation is constant. A network is recoverable if
+$\lsa(X)$ is the root. A binet or trinet is a restriction to a pair or
+triple, respectively. These records keep internal one-exit blobs when
+their entry and exit remain on the selected paths.
+
+\paragraph{Projection.}
+For $A\subseteq Y$, one has
+$\res{(\res{N}{Y})}{A}=\res{N}{A}$. For $|A|\ge2$, the paths from
+$\lsa(A)$ to $A$ belong to the larger path union, and the lowest
+common dominator is unchanged there. Series contractions and merging
+parallel arcs preserve paths avoiding any surviving vertex. The lowest
+common dominator survives, since a single distinct child there would be
+a deeper common dominator. Each contraction or merge either induces the
+corresponding reduction on the smaller path union or has no effect on
+it. Indeed, if both ends of a shortcut are in the smaller path union,
+the path between them also belongs to that union. The terminal reduction
+is unique. Two eligible series contractions commute or shorten the same
+chain, parallel merges agree after further merging, and a series vertex
+cannot be incident to a parallel pair when degrees count multiplicity.
+These local diamonds and termination prove uniqueness by induction.
+The singleton and empty conventions give the remaining cases.
+A nontrivial restriction is recoverable and has no higher level.
+Each cycle lifts into a single original blob, series contraction cannot
+cross a surviving bridge to create a cycle, and the reductions introduce
+no reticulations.
+
+\paragraph{Why recoverability matters.}
+Above the root of any recoverable network put a fresh root $r$, vertices
+$p,h,g$ and arcs
+$r\to p,h$, $p\to h,g$, $h\to g$, with $g$ pointing to the former
+root. The new level-two blob has one exit. All lowest-stable-ancestor
+observations, even on $X$, ignore this addition and the guide suppresses
+it. Thus the unrestricted binary class at level $k\ge2$ has no uniform
+topology guarantee with just these observations. Internal one-exit blobs
+present a different problem, addressed in Section~\ref{sec:guide}.
+
+\section{Coverage for classes and auxiliary information}
+
+A world $w$ consists of a candidate topology $\topo(w)$ and any
+parameters or admissible choices of observations. Fix a family
+$\calF\subseteq2^X$. Write $z(w)$ for all information supplied alongside
+the selected records $R(w,Y)$, $Y\in\calF$. In the topology experiment
+$R(w,Y)=\res{\topo(w)}{Y}$. A system is \emph{hereditary} if equality
+of two records on $Y$ implies equality on every $A\subseteq Y$.
+For worlds $u,v$, let $\mathcal D(u,v)$ consist of the
+inclusion-minimal $A$ such that $R(u,A)\ne R(v,A)$. A topology is
+identified if any worlds giving the same data have the same topology.
+Restricting one world to the actual input gives the pointwise version.
+
+\begin{lemma}[Minimal witnesses]\label{lem:witness}
+Every disagreement on $Y$ contains a member of $\mathcal D(u,v)$.
+\end{lemma}
+\begin{proof}
+Descend to a strict subset with disagreement while possible. The set
+size decreases at every step.
+\end{proof}
+
+\begin{theorem}[Ideal data]\label{thm:ideal}
+For hereditary records the family identifies the topology exactly when,
+for all $u,v$ with $z(u)=z(v)$ and $\topo(u)\ne\topo(v)$, it covers
+some $A\in\mathcal D(u,v)$.
+\end{theorem}
+\begin{proof}
+Such a pair must disagree on some selected record. Apply
+Lemma~\ref{lem:witness} to it. Conversely, equality on any covering set
+forces equality on the member it covers, contradicting its definition.
+\end{proof}
+
+This is a set cover problem on the competing pairs. A mask covers a pair
+if it contains one of the pair's witnesses. An empty witness family makes
+separation of that pair impossible. The population of worlds can be
+infinite. For finite catalogues the test is effective by enumeration.
+For adaptive selection, include the selected indices in $z$ and apply
+the test separately at each attainable transcript of indices. If a
+record format has additional cleanup for which projection is unavailable,
+test direct disagreement on selected records in place of containment.
+There is no general inheritance assertion for such cleanup.
+
+\begin{lemma}[Transfer from a full deck]\label{lem:transfer}
+If every competing pair differs on some set of size at most $d$, coverage
+of all $\min(d,n)$-sets suffices under heredity. In particular, a
+composable restriction encoded by its complete trinet deck transfers to
+every triple cover.
+\end{lemma}
+\begin{proof}
+Extend a distinguishing set to the indicated size and use heredity on
+a selected superset. For trinets the same calculation projects each
+selected record onto every triple it contains.
+\end{proof}
+
+\begin{theorem}[Bounded certificates]\label{thm:bounded}
+If every disagreement on every $Y$ contains a disagreement on at most
+$d$ elements, the ideal-data test may keep just the witnesses of size
+at most $d$.
+\end{theorem}
+\begin{proof}
+A smaller disagreement inside a minimal witness must equal the witness.
+Apply Theorem~\ref{thm:ideal}.
+\end{proof}
+
+\begin{lemma}[Common support]\label{lem:fibre}
+Suppose worlds with the same $z$ always admit a common value of an
+extra observation. Appending this observation cannot change uniform
+zero-error identification.
+\end{lemma}
+\begin{proof}
+Extend any indistinguishable pair by a common admissible value.
+In the other direction simply forget the extra observation.
+\end{proof}
+
+\begin{theorem}[An ideal score]\label{thm:score}
+Fix a world $u$. Among compatible candidates with the same $z$,
+$\topo(u)$ is the unique maximizing topology for a score $s(z,\topo)$
+if and only if every different topology with the same $z$ scoring at
+least as high disagrees on a selected record.
+\end{theorem}
+\begin{proof}
+Exactly those competitors that agree on all selected records remain in
+the feasible set. A tie with a different feasible topology already
+violates uniqueness.
+\end{proof}
+
+For \cite[Definition 3]{dimple}, this describes the ideal compatibility
+merger when the truth is feasible and the score compared for each
+topology is specified. If one requires attainment of a fitted score,
+existence of the fit must be checked too. Overlap consistency alone
+does not ensure feasibility. Event provenance and the choice of
+records to discard in \cite[Definition 4]{dimple} concern potentially
+erroneous inputs. The coverage experiment here uses exact records.
+
+\section{Gall obstructions}
+
+A simple gall has two directed arms from the entry to one
+reticulation. A label $h$ lies below the reticulation and all other
+ports attach individually along the arms. Write their orders from the
+entry as words $L,R$, up to exchanging the whole arms. An empty arm
+means a direct arc. For a label set $Y$ write $L[Y]$ for its filtered
+subsequence.
+
+\begin{lemma}[Terminal swap]\label{lem:gall}
+For distinct $h,x,y$ there are valid galls with hybrid $h$ distinguished
+precisely by sets containing $\{h,x,y\}$. More generally, swapping the
+last two letters of an arm is invisible when the hybrid or either
+letter is absent.
+\end{lemma}
+\begin{proof}
+When $h$ and some ordinary label occur, the path union keeps both
+routes to the reticulation and the arms become $L[Y],R[Y]$. If $h$
+is absent, each nonempty arm becomes a caterpillar ending in an
+unordered cherry when at least two labels remain on it. Its clusters of
+size at least two are exactly the label sets of its suffixes of length
+at least two. Add $Y$ itself for the root. This formula gives the tree
+whether one or both arms occur. A singleton gives its own leaf.
+Omitting either letter erases the swap. Without $h$, the surviving
+terminal pair is a cherry and all the suffix clusters agree.
+Conversely, put $x,y$ alone on one arm in opposite orders, with all
+remaining ordinary labels in any fixed order on the other. With
+$h,x,y$ present the different ordered words cannot be identified by
+exchanging the arms.
+\end{proof}
+
+\begin{theorem}[Allowed hybrid ports]\label{thm:coverage}
+For a simple gall with at least three ports and hybrid in an arbitrary
+allowed set $H$, uniform identification is equivalent to covering every
+triple meeting $H$. A known hybrid requires exactly the triples through
+it. With unknown hybrid every triple is required.
+\end{theorem}
+\begin{proof}
+For necessity take the witnesses of Lemma~\ref{lem:gall} with $h$ in
+the allowed part of a missing triple. Their guides are the same star.
+Conversely, for any actual $h$, a record containing it and two ordinary
+ports identifies the hybrid. Such records compare every pair of ordinary
+ports. Fix one ordinary pivot and call its arm the first. Pair tests
+with this pivot assign all ports to arms. On each arm every pair is
+ordered by a record containing both and $h$. A word of distinct letters
+is determined by its letters and those comparisons.
+\end{proof}
+
+The same triple condition with unknown hybrid is sharp for binary
+tree-child and binary orchard networks. The witnesses are tree-child
+and hence orchard. For the converse use the full-deck results
+\cite[Theorem 4]{trinet}, \cite[Theorem 1.3]{orchard} and
+Lemma~\ref{lem:transfer}. For a fixed gall, fewer observations can
+suffice. If $h$ is known and every selected set contains $h$, join
+ordinary labels seen together. Consistent observations determine the
+arms exactly when this graph is connected and the observed orders on
+each arm have unique linear extensions. In a disconnected graph one
+can flip a component and interleave the component orders arbitrarily.
+In a connected graph the same-arm and opposite-arm relations propagate
+from one pivot, leaving exactly the linear extension problem. This
+criterion allows a sparse choice that contains all consecutive pairs
+on each arm and one cross-arm pair when both arms are occupied.
+
+\section{A local test for a given guide}\label{sec:guide}
+
+At a branching vertex $v$ of $T$, its child edges are called ports.
+The leaves below port $p$ form a clade $C_p$. The branching component
+$S_v$ is the corresponding blob with just its exits, each terminating
+in a leaf named for the port. It is either a split with two leaves or
+a \emph{simple} network whose internal graph is one nontrivial blob.
+Each port is followed by an ordered word $U_p$ of one-exit blobs hidden
+on the guide edge, ending at the next branching component or a leaf.
+A letter is the isomorphism type of a blob with entry and sole exit.
+The entry of a blob is the head of its unique incoming bridge, or
+the root for the top blob. The bridge tree gives this description
+uniquely, and gluing the pieces recovers the network. Its root component
+is branching by recoverability.
+
+The entry of a branching component is the lowest stable ancestor of its
+ports. Otherwise a proper descendant would dominate all exits. Every
+strict descendant of such a vertex is then accessible only through that
+vertex, since it can be continued to an exit. A split's incoming arc,
+or a reticulation's outgoing arc, would be an internal bridge. This is
+impossible. For a fixed $p$ there is some $q\ne p$ with
+$\lsa(p,q)$ equal to the entry. Indeed, take the highest $\lsa(p,q)$
+over $q\ne p$ along the dominator chain of $p$. It dominates every
+port.
+
+For $Y\in\calF$ use the mask $K_v(Y)=\{p:C_p\cap Y\ne\varnothing\}$,
+discarding empty masks. Say that \emph{sibling pairs are covered} if
+each pair of distinct ports at each vertex occurs in some mask there.
+The ordinary local record for a nonempty mask $K$ is
+$R_v(K)=\res{S_v}{K}$. The issue with a direct local test is that
+$Y$ may include leaves above or outside $v$, exposing more paths
+than this record does.
+
+\subsection{Paths from a component entry}
+
+The \emph{stem restriction} on $K$ keeps the paths from the entry to
+$K$, followed by the usual reductions and suppression of a unary root.
+Equivalently add a parent with an outside leaf, restrict to $K$ and
+the outside leaf, then discard that leaf and its parent. It consists
+of a word $D_v(K)$ of unary blobs followed by $R_v(K)$. For a singleton
+$p$ denote the entire word by $W_v(p)$.
+
+Here and below, cutting a path union at a bridge lets us normalize each
+part separately. A series contraction across the bridge only shortens
+the connection, and a parallel pair cannot straddle the cut. In
+particular an entire one-exit blob on selected paths between successive
+cuts survives with its shape unchanged. Each of its edges belongs to
+an entry-to-exit path and no reduction starts inside it. More generally
+a dominator in a path union to a single leaf splits that union into
+an upper and a lower part. No path connects the two while avoiding the
+dominator. If the junction is a tree vertex its incoming edge is a
+bridge, and if a reticulation its outgoing edge is a bridge. If
+suppressed, the junction just shortens a connecting path. Thus the
+normalized words concatenate, including the cases of an empty word or
+a junction at an endpoint.
+
+For local ports $p\ne q$ write $B(p,q)=\res{S_v}{\{p,q\}}$.
+Let $E(p,q)$ be the terminal chain of unary blobs leading solely to
+$p$ in this binet, and $F(p,q)$ the entire word obtained by keeping
+all paths from the binet root to $p$ and normalizing as a stem.
+The latter can include blobs created by forgetting $q$.
+The following path facts adapt the shortest-chain argument of
+\cite[Lemma 1]{trace} to pairs with possibly different representatives.
+\begin{enumerate}
+\item For each $p$, some $q$ has $E(p,q)$ empty. This holds for
+a plain split. Otherwise let $u$ be the tail of the exit to $p$.
+The entry has both outgoing edges inside the nontrivial blob,
+so $u$ has a lowest strict dominator $b$ in the blob.
+Some other port $q$ is reachable from $b$. If none were, then $b$
+would differ from the entry and every descendant of $b$ within the
+blob could reach $u$. A path to any strict descendant avoiding $b$
+would extend to $u$ avoiding $b$. A split's entering edge or a
+reticulation's outgoing edge at $b$ would therefore be an internal
+bridge. For such a $q$, a surviving unary blob solely toward $p$
+would have entry strictly above $u$ dominating $u$. Indeed every
+path to $u$ extends to $p$, its part below $\lsa(p,q)$ survives
+in the path union, and normalization preserves avoidance of a
+surviving vertex. An entry at $u$ leaves no room for a blob before
+the exit. The supposed entry is thus at or above $b$ and still reaches
+$q$, a contradiction.
+\item For each $p$, $F(p,q)$ is a suffix of $W_v(p)$, with equality
+for some $q$. Cut the one-leaf path union at $\lsa(p,q)$ and use the
+concatenation property. Taking a $q$ that attains the entry gives
+equality. For any $p\in K$, the same cut at $\lsa(K)$ gives
+\[
+ W_v(p)=D_v(K)\,W_{R_v(K)}(p),
+\]
+where the last word uses the root of the local record as entry.
+These path operations commute with normalization by the projection
+argument above.
+\end{enumerate}
+
+\begin{lemma}[Cancellation on a guide edge]\label{lem:cancel}
+Suppose that for each ordered pair of different ports the words
+$E(p,q)U_p$ and $F(p,q)U_p$ are given. Under the path facts above,
+these data determine $U_p$ and $W_v(p)$ for every $p$.
+\end{lemma}
+\begin{proof}
+A shortest word of the first kind is $U_p$. Cancel it on the right
+in the second kind. A longest remaining word is $W_v(p)$.
+Equivalently, any two possible values in either comparison are
+suffixes of each other and hence equal.
+\end{proof}
+
+\begin{lemma}[Recovering the stem]\label{lem:stem}
+If the masks cover all port pairs, their ordinary local records determine
+their stem restrictions.
+\end{lemma}
+\begin{proof}
+Projection within the ordinary records gives every binet. For each $p$
+a longest $F(p,q)$ gives $W_v(p)$. For nonempty $K$, choose $p\in K$
+and cancel the known right factor $W_{R_v(K)}(p)$ in the displayed
+factorization. This determines $D_v(K)$.
+\end{proof}
+
+\begin{theorem}[Factorization]\label{thm:factor}
+Fix a guide and a family covering sibling pairs. Two recoverable
+expansions agree on the selected rooted restrictions exactly when they
+have equal hidden words on every edge and equal ordinary local records
+on every observed mask.
+\end{theorem}
+\begin{proof}
+Work from the bottom up. For $x\in C_p$, the one-leaf word from the
+entry of the child at the far end of edge $p$ down to $x$ is known
+inductively. It is empty for a leaf and otherwise concatenates the
+child's corresponding $W$, the next edge word and the continuation.
+Choose representatives $x\in C_p$ and $y\in C_q$ occurring together
+in a selected set and project it to $\{x,y\}$. Its root lies in $S_v$.
+Read the terminal unary chain toward $x$, and separately the whole
+one-leaf word toward $x$ from this root. Cancel the child's known
+word on the right in both. The results are $E(p,q)U_p$ and
+$F(p,q)U_p$ by bridge concatenation. The representatives may vary
+with the pair. Lemma~\ref{lem:cancel} recovers all edge words here
+and supplies $W_v$ to the parent.
+
+For a mask of size at least two, project the selected record to one
+representative per occupied port. Remove the certified terminal words
+below the component, including each $U_p$, and relabel the leaves
+by their ports. This gives $R_v(K)$, even when restriction created
+other unary blobs immediately before the removed suffixes. Singleton
+records are prescribed. Conversely, Lemma~\ref{lem:stem} supplies
+the stem restrictions needed for gluing. For a nonsingleton $Y$ start
+at the lowest guide vertex where $Y$ meets different children, taking
+its ordinary record. At each occupied exit append the edge word and
+the child's stem restriction, continuing recursively. The selected
+path union separates at exactly these cuts before reduction.
+Thus the glued result is $\res{N}{Y}$.
+\end{proof}
+
+\begin{theorem}[Local and joint criteria]\label{thm:guide}
+Assume sibling-pair coverage. If the branching candidates are independent,
+uniform identification is equivalent to injectivity at each vertex of
+the map
+\[
+ S\longmapsto(\res{S}{K}: K\text{ an observed mask at that vertex}).
+\]
+Here independence requires that each allowed pair at one vertex can
+occur with all other components and all edge words common to the two
+expansions. With joint constraints or additional data, the exact test
+is to separate by some local record every distinct admissible pair
+having the same additional data and the same hidden words.
+\end{theorem}
+\begin{proof}
+Equal local records with common words give identical global records,
+including the stems by Lemma~\ref{lem:stem}. A failing local test
+therefore supplies conflicting expansions under independence.
+Conversely Theorem~\ref{thm:factor} recovers the words and the local
+records. These identify the expansion under local injectivity and
+give precisely the pair test under joint constraints.
+\end{proof}
+
+\paragraph{A finite decision at every level.}
+For all recoverable expansions of a fixed true guide at level $k\ge1$,
+the local injectivity tests alone are necessary and sufficient.
+A missing sibling pair at a vertex of degree at least three hides the
+terminal swap using any third port as hybrid. At degree two compare a
+plain split with a gall having just one ordinary letter. All singleton
+stem restrictions in these witnesses are single leaves, since when
+only the hybrid survives its parallel routes collapse. The swap agrees
+on the required larger stem restrictions too, by the same arm argument.
+Thus missing a pair violates both the global and the local tests.
+Every other vertex admits an independent choice of a split or gall as
+appropriate, and empty words are legal. For a degree-$b$ vertex each
+candidate with $j\le k$ reticulations has $2(b+j)-1$ vertices by
+equating the degree sums. Enumerate just these simple components,
+including the plain split for $b=2$. No enumeration of hidden chains
+is needed. At level zero the true guide already specifies a tree.
+
+For an individual compatible instance with covered pairs, the proof of
+Theorem~\ref{thm:factor} fixes the actual hidden words. One can enumerate
+the Cartesian product of the compatible branching candidates and impose
+any joint filters on these expansions. At level one a nontrivial blob
+is a gall, so Theorem~\ref{thm:coverage} gives the port triple rule
+and the hybrid-informed version at vertices of degree at least three.
+A binary vertex requires its pair if a split and gall, or both hybrid
+directions, can compete. For example, nested large galls require only
+local port triples. The representatives of different occurrences of a
+port need not coincide.
+
+\section{A bound for all levels}\label{sec:sym}
+
+The next goal is a uniform upper bound even when the guide is unknown.
+Van Iersel and Moulton \cite{trinet} give full trinet encoding through
+level two. Nipius \cite{nipius} treats quarnets at level three.
+Janisse \cite{janisse} discusses the $(k+1)$-net conjecture, proves
+an asymmetric case and gives a six-leaf bound for level four.
+Here we compare two networks each of level at most $k$. A difficulty
+is that for every small set a \emph{different} generator symmetry
+might match the records. The available observations must force one
+simultaneous match.
+
+\subsection{Exposing a simple component}
+
+Consider a simple network of rank $\ell\ge2$, meaning it contains
+$\ell$ reticulations. Remove its leaves and their arcs and suppress the
+resulting $(1,1)$ vertices \emph{without merging parallel arcs}. This is
+its directed generator. Each suppressed attachment gives an ordinary
+label on an arc occurrence, ordered from tail to head. A reticulation
+with no output in the generator is a \emph{tip} carrying its former leaf
+label. No split can lose both outputs, since it would have been
+separated by a bridge. The generator has a root split, other splits
+of indegree one, and reticulations of indegree two with one or zero
+outputs. It is bridgeless and every vertex reaches a tip.
+
+Let $t$ be the number of tips and $w$ the number of parallel pairs.
+A parallel pair starts at a split and ends at a non-tip reticulation.
+Indeed, if it ended at a tip its tail would have a single entering
+bridge unless it were the root, in which case $\ell=1$. Distinct
+pairs have distinct heads. Each pair has some ordinary label on at
+least one member, because the original network is simple. Take as
+anchors $A$ all tip labels and one such ordinary label per pair. Write
+\[
+ a=|A|=t+w\le\ell,\qquad h=\ell-a.
+\]
+Let $M$ consist of the remaining ordinary labels.
+
+\paragraph{Exposure property.}
+Every $A\cup B$ with $B\subseteq M$ and $|A\cup B|\ge2$ retains the
+whole generator and rank $\ell$. To see this, first consider the paths
+to all tip labels from the root. They cover every generator arc.
+Any proper common dominator in the generator other than a tip would
+force an internal bridge, by the entering or exiting edge argument
+for branching components. An attachment on a side cannot dominate
+all tips either, since its side would be a bridge. A sole tip cannot
+dominate another selected label. Thus the lowest stable ancestor is
+the root. Suppressing unused attachments leaves all parallel pairs
+protected by anchors, so there is no parallel merge.
+
+Compare with another simple network of rank at most $\ell$, under
+equality of these exposed records. Its rank must be $\ell$. Losing a
+tip, discarding a reticulation above the chosen root, or merging a
+parallel pair would strictly reduce rank. In particular all of its tips
+are present. All generator arcs are therefore present too, since every
+arc lies on a root-to-tip path and the entry argument applies to this
+network as well. Removing leaves and suppressing attachments in either
+record gives the same generator with the same tip labels and the same
+anchored arc occurrences. Use $A$ itself for this comparison when
+$a\ge2$. For $a=1$ include one further ordinary label to obtain the
+comparison, then forget its position. Such a label exists whenever
+the whole topology is not already an observed record.
+
+Use one resulting identification of the generators. Let $G$ be the
+automorphism group of the generator preserving the tip labels and the
+arc positions of the ordinary anchors. Arc occurrences are part of the
+action. Every occurrence in a parallel pair is fixed, as one is marked
+and its mate is unique. In particular the action on vertices is faithful.
+Write $f(x),g(x)$ for the positions of an ordinary label $x$ in the
+two networks. Equality on $A\cup B$ for a nonempty $B\subseteq M$
+implies that some $\gamma\in G$ sends $f(x)$ to $g(x)$ for every
+$x\in B$. The ordinary anchors themselves match under every such
+$\gamma$.
+
+\subsection{Aligning positions under a group action}
+
+\begin{lemma}[Halving]\label{lem:halving}
+Let a finite group $G$ act on a position set. Write $P(B)$ for the
+group elements matching two assignments on $B$. If $B\subseteq C$
+and $P(C)\subsetneq P(B)$, then $2|P(C)|\le|P(B)|$.
+\end{lemma}
+\begin{proof}
+For nonempty $P(C)$ take $u\in P(C)$ and $v\in P(B)\setminus P(C)$.
+Left multiplication by $vu^{-1}$ injects $P(C)$ into
+$P(B)\setminus P(C)$, since the resulting action on the assigned
+positions in $C$ is that of $v$.
+\end{proof}
+
+\begin{theorem}[Small alignment tests]\label{thm:align}
+If $|G|\le2^h$ and every set of at most $h+1$ constraints admits a
+match, there is a simultaneous match for the whole finite family.
+\end{theorem}
+\begin{proof}
+Otherwise start with all elements and repeatedly take a constraint
+violated by some remaining element. Each step at least halves the
+number left by Lemma~\ref{lem:halving}, giving an inconsistent set
+of at most $h+1$ constraints.
+\end{proof}
+
+\subsection{Counting generator symmetries}
+
+An orbit of $s$ splits has one incoming arc orbit of size $s$,
+using a dummy input at the root. Its outgoing arcs form either two
+orbits of size $s$ (\emph{separate}) or one orbit of size $2s$
+(\emph{folded}). Indeed the numbers of occurrences over each vertex
+are constant in an orbit. Reticulation orbits have the dual description,
+with a dummy output at each fixed tip. An orbit is moving if $s>1$.
+For every vertex use as depth the maximum path length from the root,
+so that a vertex orbit has constant depth and every edge increases
+depth. For the count define
+\[
+\begin{array}{ll}
+ F &\text{number of split vertices in folded orbits},\\
+ e &\text{number of fixed folded splits},\\
+ L &\sum (s-2)_+\text{ over separate split orbits},\\
+ b &\text{number of moving reticulation orbits with separate inputs},\\
+ r &\text{number of fixed reticulations in excess of }a .
+\end{array}
+\]
+The $a$ guaranteed fixed reticulations are the tips and the heads of
+parallel pairs. Call a fixed folded split a source in the orbit
+calculation below.
+
+\begin{lemma}[Orientation bits]\label{lem:bits}
+The group has size at most $2^F$. If a folded split and a distinct
+vertex at the same depth have a common child, its size is at most
+$2^{F-1}$.
+\end{lemma}
+\begin{proof}
+Choose an ordering of the outgoing slots of each split. At each folded
+split record one bit specifying which slot at its image receives the
+first arc. At separate splits the arc orbits determine the assignment.
+At a reticulation there is at most one output. From the fixed root,
+induction on depth therefore determines all vertex images and hence
+the automorphism. In the second case omit the bit of the indicated
+split. Its image and the image of the other parent are still determined
+by earlier depths. The latter parent's outgoing assignment fixes the
+child's image, forcing the omitted bit, because a folded split has
+distinct children. Parallel occurrences have been fixed individually.
+\end{proof}
+
+\begin{lemma}[Orbit balance]\label{lem:orbit}
+For the incidence data above,
+\[
+                 F+L+a+r+2b=\ell+e .
+\]
+\end{lemma}
+\begin{proof}
+Weight an arc orbit of size $m$ by $(m-2)_+$. Sum output weight minus
+input weight at splits. A folded orbit contributes $s$ for $s\ge2$
+and zero for $s=1$. A separate orbit contributes $(s-2)_+$. The total
+is $F-e+L$. At reticulations take input minus output weight. A fixed
+vertex contributes zero, a moving orbit with folded inputs contributes
+$s$, and a moving orbit with separate inputs contributes $s-2$.
+This total is $\ell-a-r-2b$. The two totals agree because each actual
+arc orbit is counted once at each end and the dummy slots have weight
+zero.
+\end{proof}
+
+\begin{lemma}[First encounters]\label{lem:channels}
+Either $e\le r+2b$ or $e=1$ and $r=b=0$. In the exceptional case
+the sole source is the root and the only fixed reticulations are tips.
+\end{lemma}
+\begin{proof}
+From each source follow the moving arc orbits forward on every branch.
+Stop at a fixed reticulation or at a moving reticulation orbit with
+separate inputs. The latter gives a separate encounter slot for
+each incoming orbit. A fixed reticulation reached this way has a
+single incoming orbit of size two. It cannot be the head of a parallel
+pair because both occurrences there are fixed. Count a fixed non-tip
+encounter as one slot and a fixed tip as no slot. There are $r+2b$
+available slots.
+
+Before stopping, every visited moving vertex orbit has a unique
+incoming orbit and only moving outgoing orbits. No moving arc can
+enter a fixed split. Tracing backwards from an encounter slot thus
+reaches at most one source. If every source can reach a slot, choose
+one per source to obtain the bound.
+
+Otherwise a source reaches only fixed tips as stopping points.
+Consider the union of that source and all reached vertex orbits,
+including those tips. Every incoming orbit at a reached vertex
+belongs to this region, by uniqueness, and no edge leaves. Hence an
+edge entering the source would be a bridge. The source must be the
+root. Its region is then the entire generator by reachability.
+There are no other fixed splits, no fixed non-tip reticulations
+and no separate moving reticulation orbits. In particular $e=1$ and
+$r=b=0$. Conversely if $e=1$ and $r=b=0$ no slot exists, so this
+description applies.
+\end{proof}
+
+\begin{theorem}[Generator symmetry bound]\label{thm:group}
+Either $|G|\le 2^{\ell-a}$, or $a=\ell$, $e=1$ and $|G|\le2$.
+\end{theorem}
+\begin{proof}
+By Lemmas~\ref{lem:orbit} and~\ref{lem:channels}, $F\le\ell-a$
+unless the exceptional region occurs. Use Lemma~\ref{lem:bits}.
+In that region $F+L=\ell-a+1$. When $a=\ell$ the second alternative
+follows. Suppose $a<\ell$. There is a moving reticulation. Choose
+one of minimum depth and let $s\ge2$ be its orbit size. Its incoming
+arcs form one orbit of size $2s\ge4$. Their tails are splits because
+every reticulation upstream would be moving and earlier. The two
+parents of the chosen vertex are distinct, since a parallel pair
+would be fixed, and they lie in the same orbit. If these splits
+are separate, their orbit has size $2s$, so $L>0$. Otherwise the
+parents are folded and of equal depth, and the sharper bit bound
+of Lemma~\ref{lem:bits} applies. In either case $|G|\le 2^{\ell-a}$.
+\end{proof}
+
+\subsection{The root reflection and the orders}
+
+Suppose $a=\ell$ and $e=1$. Every reticulation is fixed, so $r=b=0$.
+By the exceptional region description all reticulations are tips.
+There are no parallel pairs. Above the tips the generator consists of
+a binary tree with its terminal occurrences paired at the tips. An
+automorphism exchanges the two root arms, called wings here. Each tip
+has exactly one incoming occurrence on each wing, because the exchange
+fixes every tip. The group has size two. Every arc has at most one
+image in each wing.
+
+The trinet on any distinct ordinary $x,y$ and any tip label $z$
+tells whether $x,y$ are on the same wing. Indeed $z$ is reached from
+both wings, and each ordinary attachment from only its own wing.
+The root remains the lowest stable ancestor. At least one route to
+$z$ retains a split where a selected ordinary label attaches or
+branches off. Thus the two routes cannot collapse to parallel arcs
+at the root and disappear. The root child or children reaching the
+ordinary labels still record the wing test.
+
+\begin{lemma}[Wing test]\label{lem:wings}
+Suppose an action preserves same-wing relations, each position orbit
+contains at most one position per wing, the two assignments agree on
+which labels share a wing, and each single placement can be matched.
+Then one element matches all placements.
+\end{lemma}
+\begin{proof}
+For nonempty assignments choose an element aligning one pivot. Every
+other image must then lie on the correct wing by its relation to that
+pivot. In its orbit there is only one choice there. The empty case is
+immediate.
+\end{proof}
+
+\begin{theorem}[Simultaneous side alignment]\label{thm:sides}
+For the exposed generator, equality on sets of at most $\ell+1$
+labels implies the existence of a single symmetry aligning all ordinary
+positions.
+\end{theorem}
+\begin{proof}
+Exposure tests every group of at most $\ell-a+1$ non-anchor labels
+together with $A$. The first alternative of Theorem~\ref{thm:group}
+therefore suffices by Theorem~\ref{thm:align}. In the other case,
+each single placement can be matched and the trinet wing tests are
+available since $\ell\ge2$. Apply Lemma~\ref{lem:wings}. All ordinary
+anchor positions are fixed by construction.
+\end{proof}
+
+\begin{lemma}[Order on an arc]\label{lem:words}
+For two matched assignments, if every pair of letters on a common
+arc is observed in the same relative order, corresponding arc words
+are equal.
+\end{lemma}
+\begin{proof}
+Fixed anchor positions and the alignment of the remaining positions
+give an alignment on their union. Each word has distinct letters
+and matching gives the same set of letters. Different first letters would be a reversed pair. Remove the
+common first letter and repeat.
+\end{proof}
+
+The required comparisons are available from trinets. For $x,y$ on
+one arc take a tip $z$ reachable below that arc. The paths to $x,y,z$
+retain the attachment splits of $x,y$, because each is a parent of
+its leaf and continues toward $z$. The ancestral order of those
+parents gives the comparison. Once positions match, the corresponding
+arc reaches the same tip in both generators. Its order test therefore
+uses the very same trinet.
+
+\begin{theorem}[Bounded word deck]\label{thm:worddeck}
+Under the exposure, incidence, encounter, wing and order properties
+above, equality of the records on sets of size at most $\ell+1$
+determines all arc words up to one generator symmetry.
+\end{theorem}
+\begin{proof}
+Apply Theorem~\ref{thm:sides} for the positions and
+Lemma~\ref{lem:words} for each corresponding arc. The words restore
+the subdivisions and their pendant leaves, and the tip labels restore
+the remaining leaves.
+\end{proof}
+
+\paragraph{Rooted encoding at all levels.}
+Two recoverable binary networks on $X$ of level at most $k$ with the
+same restrictions on all $\min(n,\max(3,k+1))$-sets are equal.
+Indeed projection gives all smaller restrictions. For $n\le 3$
+or an observed full set this is immediate. Otherwise, the trinet
+table determines the compressed guide by \cite[Theorem 1]{trinet}.
+Specifically a proper nonempty $C$ is a bridge cluster precisely when
+every pair in $C$ forms a bridge cluster in every trinet with third
+leaf outside $C$. The distinct bridge clusters together with $X$
+form the hierarchy of $T$. All sibling pairs are covered.
+Theorem~\ref{thm:factor} gives identical edge words and identical
+local records on all port sets of the indicated sizes or smaller,
+using one representative per port. At a vertex with few enough ports
+the component itself is observed. At a larger vertex compare the
+simple components starting with the one of larger rank $\ell$.
+If $\ell=1$ use Theorem~\ref{thm:coverage}, and a plain split has
+only two ports. Otherwise apply Theorem~\ref{thm:worddeck}. This
+identifies all the pieces and hence the network.
+
+\section{Removing the last label from the bound}\label{sec:sharp}
+
+When $k\ge4$ the preceding bound can be improved to $k$. For a
+minimal disagreement on $m\ge4$ labels, the two restrictions there
+have a common guide by the bridge-cluster test, since all their
+proper restrictions agree. All sibling pairs are covered. Factorization
+gives equal hidden words, and every branching component with fewer
+than $m$ ports agrees by taking one representative per port. Thus
+a disagreement requires different \emph{simple} components on $m$
+ports at the root, agreeing on all proper port sets. The original
+restrictions themselves may have unary chains on the pendant edges.
+
+Consider such a simple pair with $m=k+1\ge5$. Its larger rank must
+be $k$ by the preceding bound applied to level $k-1$. Use the
+exposure construction with $\ell=k$, identifying the generators
+on a proper restriction. In this section $M$ contains the ordinary
+labels other than the anchors, so $|M|=h+1$ with $h=k-a$. Every
+proper subset of these positions admits a simultaneous match.
+This holds trivially for the empty set and follows otherwise by
+including all anchors. A full match would make the graphs equal
+by the order tests. We show that an obstruction to a full match
+is impossible.
+
+\subsection{The case of moving positions}
+
+For a position $i$, its stabilizer is the set of group elements
+fixing it. Two positions within one orbit of size two have the same
+stabilizer, since a permutation fixes one point of a pair precisely
+when it fixes the other.
+
+\begin{lemma}[Critical orbits]\label{lem:critical}
+Suppose $h\ge1$, $|G|\le2^h$, and $h+1$ position constraints are
+inconsistent though every proper subfamily is consistent. Each
+initial position has orbit size two. For $h\ge2$ these positions
+have pairwise different stabilizers.
+\end{lemma}
+\begin{proof}
+From any proper list of constraints, adding another one strictly
+reduces the possible matches. Indeed a match of all constraints
+except the added one is lost. Start with any singleton constraint
+and add another $h-1$ constraints. The final set of matches is
+nonempty, so the initial singleton has at least $2^{h-1}$ matches
+by Lemma~\ref{lem:halving}. Each attainable target of the same
+initial position has the same number of matches by left translation.
+There is another target, witnessed by a match of all remaining
+constraints. Thus the orbit has size exactly two.
+
+For $h\ge2$, choose any two constraints and a match $u$ of both.
+Take a match $v$ of everything except the first. The element $u^{-1}v$
+fixes the second position and moves the first.
+\end{proof}
+
+\begin{lemma}[Sources of two-element actions]\label{lem:motion}
+At most $e+c$ distinct stabilizers occur on arc orbits of size two,
+where $c$ is the number of size-two reticulation orbits with folded
+inputs. For $h\ge2$, $e+c\le h$.
+\end{lemma}
+\begin{proof}
+Trace a size-two arc orbit backwards. At a split, it either starts at a
+fixed folded split or comes from a size-two separate split orbit.
+In the latter case the incoming orbit maps equivariantly and bijectively
+to this outgoing orbit via the vertices and therefore has the same
+stabilizer. At a reticulation its tail orbit has size two. With
+separate inputs one may again follow either size-two incoming orbit
+with the same stabilizer. Otherwise stop and charge this orbit to $c$.
+The depth decreases at each continuation. This proves the first bound.
+
+Counting reticulations gives $a+r+2b+2c\le k$. By
+Lemma~\ref{lem:channels}, either $e\le r+2b$ or $e=1$ and $b=r=0$.
+In the latter case use $1+\lfloor h/2\rfloor\le h$.
+\end{proof}
+
+\begin{theorem}[Alignment with a positive gap]\label{thm:tight}
+For $h\ge1$, the $h+1$ positions admit a simultaneous match.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:group} gives $|G|\le2^h$. An obstruction for
+$h\ge2$ would require $h+1$ different stabilizers by
+Lemma~\ref{lem:critical}, contrary to Lemma~\ref{lem:motion}.
+
+For $h=1$ all reticulations are fixed, since at most one lies outside
+the guaranteed fixed set. Under an obstruction both ordinary labels
+move. There is a fixed folded split, by tracing a moving arc back
+through split vertices. It is unique by the encounter bound, since
+$r=1$ and $b=0$. Its two outgoing arcs cannot go straight to a
+fixed reticulation, as they would be a fixed parallel pair. They
+lead to moving splits. From this source to the first reticulations
+the moving vertices thus form two trees, exchanged by the action.
+Each reached reticulation takes exactly one input from each tree,
+by the exchange and indegree two. There are at least two reached
+reticulations because each tree branches. None can be a head of a
+fixed parallel pair. At most one is a non-tip, so some reached
+reticulation is a tip $z$.
+
+Every moving side lies in these wings, including the arcs entering
+the reached reticulations. The trinet on the two moving labels and
+$z$ has this source as its root and records whether the labels are
+on the same wing. Both routes to $z$ survive since at least one
+wing retains an ordinary attachment or its branch point. No side
+orbit meets a wing twice as $|G|\le2$ and the exchange is nontrivial.
+Lemma~\ref{lem:wings} gives the desired match.
+\end{proof}
+
+\subsection{Locating one extra attachment when all reticulations are fixed}
+
+Suppose $a=k$. Every reticulation is a tip or the head of a parallel
+pair. There is one extra ordinary label $x$. The following elementary
+facts will be useful.
+
+\begin{lemma}[Marked trees]\label{lem:marker}
+A label represented on both sides of a split with at most two
+occurrences in total occurs exactly once on each side. For rooted
+binary trees with distinct labels, agreement of rooted triples
+determines an isomorphism, carrying any marked edge to the edge
+with the same descendant set. Include the entering edge of the
+whole tree among the possible marks.
+\end{lemma}
+\begin{proof}
+The occurrence statement follows by adding the positive multiplicities.
+Represent each tree edge by its descendant cluster. The smallest
+cluster containing $i,j$ contains a third label $l$ exactly when
+the displayed triple is not $ij\mid l$. For a repeated label take the
+singleton cluster. Include the generating labels in each case.
+Every cluster is generated by such a pair, taking leaves from
+opposite children or the same singleton twice. Thus corresponding
+clusters coincide. Their inclusion covers are the tree edges'
+parent relations. This matches the marked position as well.
+\end{proof}
+
+\paragraph{Positions on parallel pairs.}
+For a parallel pair let $p$ mark one member and choose a tip $z$
+reachable below its head. The trinet on $p,x,z$ detects whether $x$
+is on this pair and where. Indeed the pair survives. If $x$ is
+external, the other child of the parent of $p$ is the reticulation
+and the grandparent of $p$ points directly to it. If $x$ follows
+$p$ on the same member, that other child is the parent of $x$.
+If $x$ precedes $p$ instead, the grandparent of $p$ is the parent
+of $x$ and does not point directly to the reticulation. On opposite
+members the parents of $p$ and $x$ are incomparable and both point
+to the same reticulation. These configurations are distinct. Thus
+we may assume $x$ is outside all parallel pairs.
+
+\paragraph{The underlying tree.}
+Collapse each parallel pair to a path and suppress the resulting
+series vertices, remembering its anchor as a mark along the resulting
+edge. The tail of a pair cannot be the root, since the sole continuation
+from its non-tip head would be a bridge. Split each tip into two
+terminal occurrences carrying the same label. This produces a rooted
+binary tree with two occurrences of each tip label and an ordered
+sequence of marks on each edge. Omitting all marks in an observation
+collapses their parallel routes, so for observations of $x$ and tip
+labels one can work directly with this tree, rejoining each selected
+pair of occurrences at its reticulation before normalization.
+
+For a tree edge $i$ let $C(i)$ be the labels with exactly one
+occurrence below it. This set is nonempty. Otherwise the descendant
+part is closed under the tip pairings, so the original edge entering
+it, or a connecting edge along its sequence of marked pairs, is a
+bridge. An attachment of $x$ on $i$ gives a gall on $x,z$ precisely
+for $z\in C(i)$. With no occurrence or both occurrences below $i$
+the two paths to $z$ collapse after suppressing unselected branches.
+With one occurrence, the $x$-split keeps the two paths distinct.
+
+Consequently the two possible locations of $x$ have the same
+nonempty crossing set. Fix $z$ in it. In a record on $x,z$ and
+any other label, the parent of $x$ survives because it leads also
+to $z$. Thus one can test whether that parent reaches each other
+label, including each mark. If the locations are comparable along
+one directed path, equal reachability forces them to coincide.
+Indeed a mark between them is detected immediately. If they are
+on different comparable tree edges, a side subtree between them
+contains an occurrence. Equal crossing sets imply that the removed
+occurrences between the edges come in complete pairs, so some
+tip is reachable only from the higher location.
+
+\paragraph{Incomparable locations.}
+Let $u$ be their lowest common ancestor in the underlying tree.
+One occurrence of $z$ is below each location. In both networks
+$\lsa(x,z)=u$, which is identifiable in any restriction containing
+$x,z$. Its two children are distinguishable by which leads to $x$.
+For each other label $l$, the trinet on $x,z,l$ therefore tells
+whether it is reachable via the child on the $x$ side, and via
+the other child. These reachabilities are preserved since both
+children lead toward $z$ and just one toward $x$. The two possible
+locations interchange these sides. It follows that every label below
+$u$, apart from $x$, must occur under both children. In particular
+there is no parallel-pair mark below $u$ and every represented tip
+occurs once per side. This part is closed under pairing, so $u$ must
+be the root by bridgelessness.
+
+The two root wings are ordinary trees on the entire tip set.
+In a record containing $x$ and any three tips, one can read the
+wing containing $x$ on those tips. Cut each terminal reticulation
+into its two labelled occurrences, then remove $x$ and suppress
+unary tree vertices. Both wings retain a route to each of the
+three tips and no two such routes to the same tip collapse because
+each wing branches. As $m\ge5$, every such record is proper.
+The wing trees must therefore have identical rooted triples.
+By Lemma~\ref{lem:marker} they are isomorphic, matching the edges
+bearing $x$ because their descendant clusters are precisely their
+equal crossing sets. Exchanging the wings gives the required
+generator symmetry. This settles the terminal case $h=0$.
+
+\begin{theorem}[Reduced bound]\label{thm:reduced}
+Within the class of recoverable binary networks of level at most $k$,
+restrictions of size at most $\max(4,k)$ determine every network. In particular the
+full quarnet deck suffices through level four on at least four taxa.
+\end{theorem}
+\begin{proof}
+Take a minimal witness by Lemma~\ref{lem:witness}. If it exceeds
+$\max(4,k)$, the preceding $(k+1)$ bound and the reduction at the
+start of this section require a simple pair on $k+1\ge5$ ports.
+Theorem~\ref{thm:tight} aligns the remaining positions when $a<k$.
+For $a=k$ the terminal argument matches the sole remaining label.
+The ordinary anchors were already aligned. The trinet order
+comparisons and Lemma~\ref{lem:words} then give identical words,
+a contradiction.
+\end{proof}
+
+\section{Exact uniform order across guides}\label{sec:order}
+
+The encoding bounds give a finite computation of the
+\emph{least} uniform order. Let $n\ge3$, $k\ge1$. For each
+integer $m$ with $4\le m\le\min(n,k+1,\max(4,k))$, enumerate the simple networks on $m$ labelled
+ports at level $k$. Test for a pair of distinct networks giving the
+same restrictions after deletion of any one label. Let $d_k(n)$ be
+the largest $m$ passing this test, or $3$ if none passes.
+The enumeration is finite by the binary vertex bound. In particular
+one may compute the list for a given $k$ once and use it for every
+input size.
+
+\begin{theorem}[Uniform order]\label{thm:threshold}
+For recoverable binary level-$k$ networks on $X$, the exact condition
+for uniform identification is coverage of every $d_k(n)$-set. This
+holds both without a guide and when the true guide is always supplied
+but the guarantee must hold across all guides.
+
+More generally for hereditary records, suppose the full record separates
+competing pairs, all their minimal witnesses have size at most $d\le n$,
+and for every $d$-set $A$ there is a competing pair agreeing on every
+set not containing $A$. Then the exact condition is $d$-set coverage.
+\end{theorem}
+\begin{proof}
+In the general statement take a minimal witness within the full record
+by Lemma~\ref{lem:witness} and apply Lemma~\ref{lem:transfer}.
+The prescribed pairs prove necessity.
+
+For the network application, consider a minimal witness $A$ with
+$m=|A|\ge4$. The networks restricted to $A$ differ but agree on all
+proper restrictions by projection. They are themselves recoverable,
+of level at most $k$. The rooted encoding bound and Theorem~\ref{thm:reduced} give
+$m\le\min(k+1,\max(4,k))$.
+They have the same compressed guide by their trinet decks and the
+bridge-cluster test. On this guide all sibling pairs are observed
+in proper restrictions. The factorization by covered pairs gives equal
+edge words, and any component having fewer than $m$ ports is identical
+by taking one representative per port. Thus there must be a vertex
+with $m$ ports. It is the root and all its children in the guide are
+leaves. The two simple components there differ and agree on all proper
+masks, even if the networks on $A$ themselves have unary chains. Hence
+$m$ passed the finite test.
+
+For the converse let $A$ be any $d_k(n)$-set. On $A$ use an enumerated
+pair or, for size three, a gall swap. The pair agrees on every proper
+mask by projection. Its proper masks cover all port pairs, so the
+ordinary agreements imply agreement of their stems as well by the
+one-leaf word calculation. If $A=X$ this already suffices. Otherwise
+graft each network on $A$ below one child of a root split and the same
+tree on the remaining labels below the other child. The guides coincide.
+An observation meeting both sides uses the stem at the graft, and
+an observation contained in $A$ uses the ordinary restriction there.
+Thus all sets failing to contain $A$ give identical data, as required.
+\end{proof}
+
+For $k=0$ without a guide the order is three by the rooted tree case
+and the same graft of two different rooted triples. For two taxa and
+$k\ge1$, the full pair is necessary by the different hybrid directions
+and sufficient by recoverability. These edge cases assume the family
+consists of subsets of $X$.
+
+\paragraph{Sharp low levels.}
+The orders through level two are three. For $k\in\{3,4\}$ and $n\ge4$
+the order is four. To see the lower bound, take the example of
+\cite[Figure 1]{algorithm}. From a root with children $L,R$, put
+\[
+ L\to B,Q,\qquad R\to D,P,\qquad
+ P\to B,C,\qquad Q\to C,D
+\]
+with tips $B,C,D$ carrying $b,c,d$. Attach $a$ on the root arc to
+$L$ or instead on the root arc to $R$. The arms differ since one leads
+immediately to $B$ and the other to $D$. Dropping $a$ gives the same
+network. Dropping any tip and suppressing the resulting series vertices
+leaves both wings feeding both remaining tips, so exchanging the wings
+matches the surviving attachment of $a$. The pair has a common star
+guide. Thus every quadruple is necessary at all levels $k\ge3$ for
+$n\ge4$. At level two the projected trinet deck may be passed to
+\cite[Algorithm 1 and Theorem 3]{algorithm}.
+
+\paragraph{Parity examples.}
+Section~\ref{sec:chain} gives a linear bound by coupling successive
+rows of a simple network. A different mechanism uses bit strings.
+The parity construction of Huber et al.~\cite[Theorem 2]{parity}
+gives a quantitative lower bound. For $4\le m\le n$,
+\[
+       k\ge m(2^{m-2}-1)\quad\Longrightarrow\quad d_k(n)\ge m .
+\]
+For clarity, build one graph for each parity of length-$m$ bit strings.
+A binary prefix tree branches through the first $m-1$ bits, the last
+bit being forced. Delete the zero row if present and suppress series
+vertices. For each row branch by a caterpillar to its set of ones in
+coordinate order, with one incidence for each such coordinate. For
+coordinate $i$ join all incident rows by a reversed binary prefix tree
+on those rows, whose output carries label $i$. Prefix trees keep
+nonempty prefixes of the specified set of strings and compress unary
+paths. For a singleton incidence on a row use a single continuing arc.
+There are $2^{m-2}$ rows per coordinate and hence $m(2^{m-2}-1)$
+reticulations. The construction is binary and simple. In particular
+a split within a row sends its branches to different coordinates,
+and two singleton rows cannot have the same sole coordinate. The root
+is the common lowest stable ancestor, since the two prefix branches
+are disjoint until the coordinate trees, each of which leads to only
+one leaf.
+
+On omitting coordinate $i$, flip bit $i$ to match rows of opposite
+parity. Rows without remaining incidences disappear on both sides.
+The flip preserves prefix trees up to exchanging children, preserves
+the ordered surviving coordinates within a row and matches every
+remaining reversed tree. The path unions and their reductions thus
+agree. In the full graph the proper branching prefixes reaching all
+labels are the empty prefix and the all-one prefixes through length
+$m-2$. Indeed a fixed zero excludes its coordinate, and at least two
+free bits permit either value at any remaining coordinate. In just
+one parity the all-one row contributes one more vertex reaching all
+labels, namely its first split. A later split omits a coordinate.
+This distinguishes the graphs. The argument for minimal witnesses in
+Theorem~\ref{thm:threshold} therefore gives the bound. In particular
+there is no fixed order working for arbitrary levels.
+
+\paragraph{Reconstruction for fixed $k$.}
+A deck of size $\min(n,\max(3,k+1))$ admits direct reconstruction in polynomial
+time in the encoded input size for fixed $k$. For the guide, form
+implications $\{x,y\}\Rightarrow z$ whenever the trinet on $x,y,z$
+has no cut arc below which the leaves are exactly $x,y$. Its nonempty
+closed sets are the guide clusters by the bridge-cluster test. Generate
+them by closing each pair, adding singletons. A pair from different
+children of a cluster generates that cluster since the clusters are
+nested or disjoint. The cancellations in Section~\ref{sec:guide} then
+extract the required local decks by graph scans. The paths need not
+be listed individually. Reachability gives the path unions and
+intersection of parent dominator sets in topological order gives
+dominators.
+
+For a large simple component the largest observed rank is its actual
+rank by exposure. Rank one uses the gall decoder. For larger rank take
+a smallest observed label set of size at least two realizing that rank.
+Every tip and a representative of each parallel pair must be present,
+and they suffice subject to the size condition. The generator read
+from this record thus gives the anchors by keeping the tips and one
+representative per pair. In the sole-tip, no-pair case forget the extra
+ordinary position. All generator isomorphisms can be tried in time
+depending only on $k$, since the generator has $\ell+t-1$ splits by
+degree counting.
+
+Maintain placed pivots and the subgroup fixing their positions.
+For a new ordinary label inspect the record on anchors, pivots and
+that label. Its identifications with the generator respecting the
+pivots give exactly one orbit of positions under the current subgroup.
+Inductively the chosen pivots agree with some identification of the
+true network, and every position in this orbit extends that agreement
+by composing with a subgroup element. A singleton position requires no
+new pivot. Otherwise choose a position and add the label to the pivots,
+at least halving the subgroup. At most $\ell-a$ pivots are needed in
+the small-group case. In the reflection case choose a single
+representative orientation, then use the wing tests for the others.
+The arc comparisons by trinets finish the reconstruction.
+This algorithm assumes true data.
+
+\begin{lemma}[Extending a smaller deck]\label{lem:extend}
+Suppose hereditary records are supplied on a $d$-cover and that on
+each set $Y$ of size at most $b$ the records on subsets of $Y$ of
+size at most $d$ determine the record on $Y$. If $d\le n$, the
+selected records determine the full deck through size $b$.
+\end{lemma}
+\begin{proof}
+Extend each desired subset of size at most $d$ to a $d$-set in $X$,
+then use heredity on a covering set. The assumed reconstruction
+on $Y$ applies.
+\end{proof}
+
+In particular the reconstruction for fixed $k$ is polynomial even
+given only a cover of order $d_k(n)$. Use Lemma~\ref{lem:extend}
+with $b=\max(3,k+1)$. For $|Y|\le b$ the required smaller order
+$d_k(|Y|)$, when defined, is at most $d_k(n)$. For sets of size at
+most $d_k(n)$ simply project directly. For the others recover the
+guide using trinets, extract the words and compatible local records,
+and enumerate the possible simple components of each guide vertex.
+All these vertices have at most $b$ ports. The cost of enumerating
+and restricting their candidates is bounded in terms of $k$ alone.
+Hidden words of unbounded length are read from the input by graph
+scans. Uniqueness follows from Theorem~\ref{thm:threshold}. Repeating
+for at most $\sum_{i\le b}\binom ni$ sets gives the larger deck
+needed for the generator algorithm.
+
+\section{What auxiliary gene trees can tell us}\label{sec:laws}
+
+Use the network multispecies coalescent with independent inheritance
+as in \cite{nmsc}. In each population a pair of lineages merges at
+rate one in coalescent units. Backward through a reticulation each
+lineage chooses a parent independently with the specified probability.
+Assume finite positive edge lengths, probabilities strictly between
+zero and one, one sample per chosen taxon and a common ancestral
+population above the root. Use the rooted gene-tree topology only.
+These hypotheses specify an ideal information experiment.
+
+\paragraph{Finite samples.}
+Any finite list of independent gene trees has full topological support.
+There is positive probability of no coalescence before reaching the
+root, and in that population any prescribed binary merger history has
+positive probability. Therefore finite samples and deterministic
+summaries thereof cannot improve a uniform zero-error guarantee
+by Lemma~\ref{lem:fibre}, for a fixed sampling design. This includes
+scores computed from such samples when the only additional input
+to their computation is common to the competing worlds.
+Statistical consistency with growing samples is a different criterion.
+
+\paragraph{Exact topology laws.}
+For a finite topology catalogue, compatibility of exact gene-tree
+laws on any specified taxon subsets can be decided over the reals.
+For each edge of length $t$ put $u=\exp(-t)$ and use $0<u<1$.
+The probability of going from $j$ lineages to $i$ on that edge is
+a polynomial in $u$ with rational coefficients
+\cite[equation (1)]{coalescent}. Indeed, writing
+$\lambda_i=\comb i2$, the forward equations are
+$p_i'=-\lambda_i p_i+\lambda_{i+1}p_{i+1}$ for $1\le i\le j$,
+starting with $p_j(0)=1$, the others zero and $p_{j+1}=0$.
+The rates are distinct integers, so successive integration gives a
+rational linear combination of $\exp(-\lambda_i t)$ and the modes
+with larger index. An empty edge contributes one. Conditional on
+the number of mergers, the ordered pair choices have rational
+probabilities. Routing specified lineages has polynomial probabilities
+in the inheritance parameters. Sum over finitely many histories,
+including the rational pair probabilities at the root. Thus all
+topology probabilities are polynomials.
+
+For each pair of distinct topologies still agreeing on the required
+subnetwork records, introduce separate parameter variables, equate
+all supplied law coordinates and impose the admissibility constraints.
+Uniform identification is equivalent to infeasibility for every such
+pair. For specified data compare each candidate with those coordinates
+instead. Real quantifier elimination \cite{qe} decides these tests for
+effectively given semialgebraic constraints and rational or real
+algebraic constants in the transformed coordinates. Free positive
+coalescent lengths are allowed. A finite catalogue follows, for example,
+from a reticulation bound, exclusion of unary blobs at bounded level,
+or the observed edge words in a compatible instance with covered
+sibling pairs. This decision argument does not require generic
+parameters. It does require an effective finite candidate list.
+
+\subsection{An explicit local rule at level one}
+
+Suppose the guide is true and the extra data are rooted gene-tree
+laws, each on representatives of three distinct ports at one guide
+vertex. The samples are taken on the full network with these chosen
+taxa. Below the vertex a single lineage per occupied port reaches it.
+If three lineages reach the entry without a merger, exchangeability
+makes each first pair equally likely, including with an ancestral
+network above that entry. Thus each of these laws depends only on
+the local component and its parameters.
+
+For a simple gall fix the hybrid $h$ and an ordinary pivot $x$.
+Let $q$ be the probability that the lineage of $h$ chooses the pivot
+arm. For each ordinary port $i$ let $v_i=1-e^{-t_i}$, where $t_i$
+is the length from the entry along its arm to its attachment. These
+values increase strictly along each arm. Order the pair coordinates
+as $hx,hy,xy$, with $y$ another ordinary port, and write
+\[
+ P(a,b,c)=(a,b,c)+\frac{1-a-b-c}{3}(1,1,1).
+\]
+Classify $y$ as early or late according as it precedes or follows
+$x$ on its arm, or across if on the opposite arm. The law is
+$P(a,b,c)$ with
+\[
+\begin{array}{c|ccc}
+ &a&b&c\\ \hline
+\text{early}&q(v_x-v_y)/(1-v_y)&0&(1-q)v_y\\
+\text{late}&0&q(v_y-v_x)/(1-v_x)&(1-q)v_x\\
+\text{across}&qv_x&(1-q)v_y&0
+\end{array}
+\]
+For example, in the early case, conditional on the pivot route,
+$h,x$ may coalesce before the lineage of $y$ joins them, with
+probability $1-\exp(-(t_x-t_y))$. On the other route $x,y$ may
+coalesce together before the entry. All remaining probability
+splits equally when the three lineages first occupy the same
+population. The late case interchanges the earlier and later ports,
+while across the two routes allow $hx$ or $hy$ to coalesce first.
+
+\begin{lemma}[Reading a triple]\label{lem:signals}
+The minimum coordinate is unique, in position $hy,hx,xy$ respectively
+for early, late, across. Subtract this minimum from coordinate $xy$
+in the early case and from $hy$ otherwise. The resulting signal
+increases strictly with depth within each class. An ordinary rooted
+tree law has a tie at the minimum.
+\end{lemma}
+\begin{proof}
+Exactly one displayed excess is zero and the others are strictly
+positive. The signal is $(1-q)v_y$ in the early and across cases,
+and $q(v_y-v_x)/(1-v_x)$ in the late case. Each is strictly
+increasing within its class. On a tree a single pair has a positive
+exclusive coalescence interval, giving only one positive excess.
+\end{proof}
+
+\begin{theorem}[Pivot laws]\label{thm:star}
+Given $h$, the laws on all $h,x,y$ for one fixed ordinary pivot $x$
+determine the two ordered arms up to exchange. With at least four
+ports, all representative triple laws identify the hybrid too.
+With three ports the law can be ambiguous.
+\end{theorem}
+\begin{proof}
+Apply Lemma~\ref{lem:signals} to sort each class. The pivot arm is
+the early list, then $x$, then the late list. The opposite arm is the
+across list. Every triple containing $h$ has a unique minimum.
+Every triple omitting it has the tree pattern. The triples containing
+a given label distinguish it from any other when there are at least
+four ports, by taking a triple containing one and omitting the other.
+
+For three ports put $y$ late, $q=v_x=1/2$ and $v_y=3/4$. The law
+is $(1/6,5/12,5/12)$, unchanged by exchanging $h$ and $x$.
+The topologies differ in their hybrid labels.
+\end{proof}
+
+Only linearly many adaptive laws are needed at a large vertex. Choose
+$p,q$ and test all triples $p,q,y$. If just one has a strict minimum,
+its $y$ is the hybrid. Otherwise every one has a strict minimum,
+and a triple containing $p$ but omitting $q$ resolves which is
+hybrid. Finish by the pivot test.
+
+\paragraph{Exact mixed-data criterion.}
+For all level-one expansions of a fixed unmarked guide with free
+positive coalescent lengths, suppose the auxiliary data consist of
+all these local representative triple laws and no other observation.
+The additional selected network topologies are sufficient exactly when
+at every vertex of degree two or three some mask contains a pair.
+Indeed at degree three a pair identifies $h$ directly when it shows
+a reticulation, and by omission otherwise. The law then supplies the
+arm order. At degree two a pair observes the entire component.
+One can read each pair by projecting to representatives since level
+one has no nontrivial unary blobs, even after restriction. For necessity
+use the ambiguous law at a degree-three vertex or the different binary
+expansions at degree two. An absent local pair leaves only singleton
+stem restrictions there, and changing these components leaves all
+the other local laws unchanged. The parameters in the examples can
+be realized with arbitrary positive edge durations compatible with
+ancestry by choosing population sizes separately. Additional laws
+spanning several ports inside one child may impose further constraints.
+
+\section{Capacity-limited grouping}\label{sec:groups}
+
+Algorithm S2 of \cite{dimple} groups the post-pruning items after
+splitting oversized items. In the raw first-fit step, scan a permutation
+of the items. Put each in the earliest bin with enough space, opening a
+new bin if needed. A prescribed initial greedy attempt may precede the
+runs below. Removing duplicate partitions does not affect coverage.
+The results on realizable permutations and probabilities concern this
+raw step. Any subsequent bin repair or other selection rule needs its
+own realization argument.
+
+\subsection{Weighted items}
+
+Each item $i$ has weight $w_i$ and supplies a set $L_i$ of labels.
+Weights are nonnegative integers at most the positive capacity $s$.
+For actual taxon items the labels are their taxa. Port labels can be
+used directly when the observation depends only on occupied ports.
+Call $B$ feasible if $\sum_{i\in B}w_i\le s$ and write
+$L(B)=\bigcup_{i\in B}L_i$.
+
+\begin{lemma}[Prescribed prefix]\label{lem:prefix}
+For three item weights $x,y,z$ with sum at most $s$, putting them
+first passes the successive capacity checks.
+\end{lemma}
+\begin{proof}
+The inequalities are $x\le s$, $y\le s-x$, $z\le s-x-y$.
+\end{proof}
+
+\begin{lemma}[Reachable subsets]\label{lem:force}
+$B$ is feasible if and only if some permutation packs it within the
+first bin. For hereditary records the menu of all $L(B)$ for feasible
+$B$ identifies exactly when every competing pair has a witness
+contained in some such $L(B)$.
+\end{lemma}
+\begin{proof}
+List $B$ first. Induction along the list keeps the remaining total
+within the remaining capacity. Necessity is the bin bound. The menu
+assertion is Theorem~\ref{thm:ideal} applied to that finite family.
+\end{proof}
+
+\begin{theorem}[Weighted design]\label{thm:weighted}
+Some finite collection of first-fit permutations identifies the target
+if and only if every competing pair has a minimal witness contained
+in $L(B)$ for some feasible $B$. The same condition holds when only
+first bins may be used.
+\end{theorem}
+\begin{proof}
+Every bin is feasible, so necessity follows from
+Theorem~\ref{thm:ideal}. For sufficiency use one permutation for
+each feasible subset as in Lemma~\ref{lem:force}. A larger first
+bin still contains the chosen witness.
+\end{proof}
+
+For distinct items confined to individual ports, a required set of
+ports is reachable precisely when the sum of the smallest available
+item weights per required port fits. This yields a sharp test for the
+allowed hybrid triples of Theorem~\ref{thm:coverage}, including with
+fixed pendant taxa at the ports. No choice of a legal partition can
+repair a failed capacity inequality for a required witness.
+
+\subsection{Unit items}
+
+Let $1\le d\le s\le n$, $q=\lfloor n/s\rfloor$ and $r=n-qs$.
+A raw permutation gives $q$ full bins then a remainder of size $r$,
+omitted for $r=0$. Conversely any such partition is realized by
+listing its bins consecutively.
+
+\begin{lemma}[Partition bound]\label{lem:partition}
+For any disjoint capacity-$s$ partition $\mathcal B$ of $X$,
+\[
+ \sum_{B\in\mathcal B}\comb{|B|}d \le q\comb sd+\comb rd=:C.
+\]
+\end{lemma}
+\begin{proof}
+Transfer a label from a smaller nonempty partial bin of size $u$ to
+a larger partial bin of size $v\ge u$. The gain is
+$\comb v{d-1}-\comb{u-1}{d-1}\ge0$. Repeat until at most one
+partial bin remains. Each transfer increases the sum of squared sizes
+and that sum is bounded.
+\end{proof}
+
+\begin{theorem}[Run lower bound]\label{thm:lower}
+Any $K$ disjoint capacity-$s$ partitions covering every $d$-set
+satisfy $\comb nd\le KC$.
+\end{theorem}
+\begin{proof}
+Bound the union by the sum of the per-partition counts and apply
+Lemma~\ref{lem:partition}.
+\end{proof}
+
+For independent uniform permutations a fixed $d$-set is covered in a
+run with probability $C/\comb nd$ by label symmetry. After $K$ such
+runs, the probability that any $d$-set is missed is at most
+$\comb nd(1-C/\comb nd)^K$ by independence and a union bound.
+
+\begin{lemma}[Padding]\label{lem:pack}
+At most $q$ disjoint prescribed groups, each of size at most $s$, can
+be extended simultaneously to full bins of a permutation.
+\end{lemma}
+\begin{proof}
+For $j$ groups of total size $u$ there are $n-u\ge js-u$ unused labels.
+Use them to fill the deficits, then chop the remainder into full bins
+and the possible final short bin.
+\end{proof}
+
+\begin{lemma}[Capacity coloring]\label{lem:colour}
+The $d$-sets of $m$ points can be colored into matchings of size at most
+$q$ with at most
+\[
+          d\comb{m-1}{d-1}+\left\lfloor\comb md/q\right\rfloor+1
+\]
+colors.
+\end{lemma}
+\begin{proof}
+Process the sets in any order. A set meets earlier sets of at most
+$d\comb{m-1}{d-1}$ colors by summing through its points.
+At most $\lfloor\comb md/q\rfloor$ colors are full.
+A color avoiding both obstructions remains.
+\end{proof}
+
+\begin{theorem}[Deterministic schedules]\label{thm:schedule}
+Let $m=\lceil n/\lfloor s/d\rfloor\rceil$. There is a deterministic
+schedule covering all $d$-sets with at most
+$d\comb{m-1}{d-1}+\lfloor\comb md/q\rfloor+1$ permutations.
+\end{theorem}
+\begin{proof}
+Split the labels into $m$ blocks of size at most $\lfloor s/d\rfloor$.
+There are at least $d$ blocks. Any $d$ labels are contained in a union
+of $d$ blocks, by padding their set of occupied blocks. Such unions fit
+the capacity. Apply Lemma~\ref{lem:colour} on the blocks and realize
+each matching of block unions by Lemma~\ref{lem:pack}.
+\end{proof}
+
+Since $m=O_d(n/s)$ and $q\ge n/(2s)$, the bound is
+$O_d((n/s)^{d-1})$. Conversely
+$C\le (n/s)\comb sd$, since $\comb rd/r\le\comb sd/s$
+for positive $r$. Thus Theorem~\ref{thm:lower} requires at least
+$(n/s)^{d-1}$ runs, using
+$(n-i)/(s-i)\ge n/s$ for $0\le i<d$.
+Taking $d=d_k(n)$ gives the sharp order for the all-guide
+level-$k$ experiment at fixed $k$. Below the required order in bin
+capacity no such schedule exists.
+
+\begin{theorem}[Triple schedule]\label{thm:triple}
+For $d=3$ the bound is at most $4m^2$, hence also at most $16m^2$.
+\end{theorem}
+\begin{proof}
+Here $s\le5\lfloor s/3\rfloor$ and $n<(q+1)s$ imply $3\le m\le10q$.
+In Theorem~\ref{thm:schedule} the first term is at most $3m^2/2$
+and the second at most $10m^2/6$. Adding one still gives at most
+$4m^2$.
+\end{proof}
+
+\begin{lemma}[Field coloring]\label{lem:field}
+For distinct block labels in a field, coloring triples
+$\{a,b,c\}$ by $(a+b+c,ab+ac+bc)$ gives matchings.
+\end{lemma}
+\begin{proof}
+If the same color occurs for $\{a,x,y\}$, the remaining pairs have
+equal sum and product. Thus $(b-x)(b-y)=0$ and the unordered pairs
+are equal.
+\end{proof}
+
+\section{Cleaned seed topologies}\label{sec:seed}
+
+Consider the topology returned by the DIMPLE utility
+\texttt{extract\_subnetwork\_by\_leaves} at the specified commit
+\cite{native}. Use a planted input with a vertex \texttt{seed} above
+the network root \texttt{node\_0}. Ignore the planting edge, internal
+names and all attributes. Consider a gall with one empty arm and
+other arm $I p$, where $I$ is a word of distinct ordinary labels and
+$p$ is the final ordinary label. Write $h$ for its hybrid label.
+
+\begin{lemma}[Cleaned one-arm seeds]\label{lem:seed}
+Exchange $p,h$, making $p$ the hybrid and $h$ the final ordinary
+label. The cleaned topologies on a nonempty set $Y$ differ exactly
+when $Y$ includes just one of $p,h$ and at least two letters of $I$.
+\end{lemma}
+\begin{proof}
+The cleaned seed of the first gall is a caterpillar with word
+\[
+ \begin{cases}
+    h\,I[Y] & h\in Y,\ p\notin Y,\\
+    (I p h)[Y] & \text{otherwise}.
+ \end{cases}
+\]
+In fact, without $h$ pruning to ancestors of $Y$ leaves a tree.
+With $h$ and $p$, both original parents of the reticulation survive
+series suppression. The utility deletes the incoming edge from the
+ancestor of the other parent, namely the direct root edge. This leaves
+$h$ last. With $h$ but without $p$, the original parent at the end
+of the ordinary arm is suppressed. If an ordinary label survives,
+the replacement parent is new, while the root is an original parent.
+The utility drops the new edge before checking for ancestral parents,
+so $h$ is the outgroup. In each case with both a hybrid and some
+ordinary label the gall has several exits until this edge deletion.
+If only $h$ survives, the paths merge and give the singleton tree.
+The final pruning and suppression give the stated words.
+
+With both or neither of $p,h$ present, the two orders agree up to
+the terminal cherry. With exactly one present, say $z$, compare
+$z I[Y]$ with $I[Y] z$. For at most one other label these trees
+agree. Otherwise the first tree has a cluster of size at least two
+omitting $z$, while every such cluster of the second contains $z$.
+\end{proof}
+
+For $I=x$ this gives nonisomorphic three-port galls with the same
+true guide and identical cleaned topologies on \emph{every} subset.
+Thus even exhaustive seed topology data can fail at level one.
+For $I=01$, $p=2$, $h=3$, the full cleaned topologies agree but
+those on $\{0,1,3\}$ differ. Equality therefore need not project for
+this utility. This example concerns the specified cleanup alone.
+Other data passed to the merger can distinguish the two worlds.
+
+\section{A linear lower bound on the observation order}\label{sec:chain}
+
+A single component can require an observation containing all its
+labels even when the level grows only linearly with their number.
+To see this, put $r\ge0$ and take the labels
+\[
+ x,\quad y_0,\ldots,y_{r-1},\quad b,c,d .
+\]
+Use rows $U_i^a$ for $0\le i\le r$ and $a\in\{0,1\}$, writing
+$\bar a=1-a$. In $N_s$ for $s\in\{0,1\}$, the root has children
+$E,U_0^{\bar s}$, and $E$ has children $x,U_0^s$.
+In each stage $0\le i<r$ the child lists are
+\[
+\begin{array}{ll}
+ U_i^a\to V_i^a,R_i^{\bar a}, & V_i^a\to Y_i,R_i^a,\\
+ R_i^a\to U_{i+1}^a, & Y_i\to y_i .
+\end{array}
+\]
+End with the wings of the level-three example of
+\cite[Figure 1]{algorithm}, using
+\[
+ U_r^0\to B,F^0,\qquad U_r^1\to D,F^1,\qquad
+ F^0\to C,D,\qquad F^1\to C,B .
+\]
+Here $B,C,D$ have sole children $b,c,d$, respectively.
+
+\begin{lemma}\label{lem:rank}
+Each $N_s$ is simple, recoverable and binary on $m=r+4$ labels,
+of level $3r+3=3m-9$. Its guide is a star.
+\end{lemma}
+\begin{proof}
+The lists give a directed acyclic graph in stage order.
+The vertices with distinct parents are exactly the $R_i^a,Y_i$
+and $B,C,D$. Each has two parents and one child. Every other nonleaf has two children and,
+except at the root, one parent. In a stage the two rows and two $R$'s
+form an undirected cycle through the $V$'s. The path through
+$Y_i$ joins the two $V$'s. At the end the paths between $F^0$ and $F^1$
+through $C$, through $U_r^0,B$, and through $D,U_r^1$ form a theta.
+Consecutive pieces are joined by two edges, each on a cycle. The root
+and $E$ form a path between the initial rows. Thus no internal edge
+is a bridge. The internal graph has maximum degree three, so a cut
+vertex would force a bridge. It is a single blob. The only stable
+ancestors of $x$ other than itself are $E$ and the root, and a path
+from the other row to a terminal tip avoids $E$. Hence the root is
+the lowest stable ancestor of the labels.
+\end{proof}
+
+\begin{lemma}\label{lem:distinct}
+The labelled networks $N_0,N_1$ are not isomorphic.
+\end{lemma}
+\begin{proof}
+An isomorphism fixes $E$, the $Y_i$ and $B,C,D$ as parents of
+labels. It must send $U_0^0$ to $U_0^1$. If $U_i^0$ goes to $U_i^1$
+with $i<r$, their unique children feeding $Y_i$ must correspond.
+The other children of those $V$'s are $R_i^0$ and $R_i^1$.
+Their sole children give the same correspondence at row $i+1$.
+This is impossible at row $r$ since just $U_r^0$ feeds $B$ directly.
+\end{proof}
+
+\begin{lemma}\label{lem:deletion}
+Deleting any single label gives isomorphic ordinary restrictions.
+\end{lemma}
+\begin{proof}
+The lowest stable ancestor stays at the root. When $x$ survives,
+there is still a terminal tip reachable on a path avoiding $E$.
+When $x$ is deleted, the paths from the root down the respective
+rows, using the corresponding $V$'s and $R$'s and then $B$ on one
+side and $D$ on the other, share only the root.
+
+Deleting $x$ suppresses $E$, erasing the choice of $s$.
+Deleting $y_j$ removes $Y_j$ and suppresses $V_j^0,V_j^1$.
+Both rows of stage $j$ then lead directly to both $R_j$'s.
+Exchange the two rows through index $j$ inclusive, and exchange
+the two $V$'s and the two $R$'s for each $i<j$. Keep the rest fixed.
+The complete bipartite incidence at stage $j$ makes this a
+label-preserving isomorphism.
+
+Deleting a terminal label removes its parent. On each wing one
+of the row vertex and the fork becomes a series vertex. Its
+suppression leaves a split directly to both remaining terminal
+parents. Exchange the wings and exchange the two sides of every
+earlier stage. In every case the stated operations leave no
+parallel arcs or series vertices. These explicit maps preserve
+all surviving arcs in both directions.
+\end{proof}
+
+\begin{theorem}\label{thm:linear}
+For $n\ge3$ and $k\ge1$,
+\[
+ \min\{n,3+\lfloor k/3\rfloor\}\ \le\ d_k(n)\
+ \le\ \min\{n,\max(3,k+1),\max(4,k)\}.
+\]
+In particular $d_k(n)=\Theta(\min(n,k))$ with absolute constants.
+If $k\ge 3n-9$, uniform identification requires the full set, even
+with the true guide supplied.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:threshold} and its finite test give the upper bound
+and the lower bound three. Let $m=\min\{n,3+\lfloor k/3\rfloor\}$.
+If $m\ge4$ use $r=m-4$. By Lemma~\ref{lem:rank} the pair belongs
+to the simple catalogue at level at most $k$ since $3m-9\le k$.
+It passes the deletion test by Lemmas~\ref{lem:distinct}
+and~\ref{lem:deletion}. The inequalities give the stated order
+since the lower bound is at least $\min(n,k)/3$ and the upper
+bound is at most $3\min(n,k)$.
+\end{proof}
+
+\section{Scope of the verification}
+
+The Lean library proves the finite record, word, group-counting,
+signal and grouping arguments. The path model of a network, its
+translation into the guide equations and generator action hypotheses,
+the coalescent interpretations, the seed utility's behavior and the reconstruction complexity
+arguments are mathematical proofs in this paper. In particular the
+generator bound for rooted graphs uses the incidence and path facts
+verified here. The graph applications are separate from the kernel
+proofs under those hypotheses. The executable checks use exact small
+instances. The conclusions concern topological identification and
+specified ideal auxiliary experiments. They give no accuracy guarantee
+for a probabilistic inference heuristic.
+
+\begin{thebibliography}{99}
+\raggedright
+
+\bibitem{dimple}
+Z.~Guang, N.~Sapoval, Z.~Yan, M.~Kessler and L.~Nakhleh.
+DIMPLE: A tree-guided divide-and-conquer framework for ILS-aware
+phylogenetic network inference on large-scale data.
+bioRxiv, 2026.
+\href{https://doi.org/10.64898/2026.10.12.758494}{doi:10.64898/2026.10.12.758494}.
+
+\bibitem{native}
+Nakhleh Lab.
+\href{https://github.com/NakhlehLab/DIMPLE/blob/ba481d859c0b43d567ff3309d7bb08fd872b3d55/src/dimple/utils/network_util.py#L128-L311}{DIMPLE network utility},
+commit \texttt{ba481d859c0b43d567ff3309d7bb08fd872b3d55},
+lines 128--311.
+
+\bibitem{algorithm}
+L.~van Iersel, S.~Kole, V.~Moulton and L.~Nipius.
+An algorithm for reconstructing level-2 phylogenetic networks from trinets.
+\emph{Inf. Process. Lett.} 178, 106300, 2022.
+\href{https://doi.org/10.1016/j.ipl.2022.106300}{doi:10.1016/j.ipl.2022.106300}.
+
+\bibitem{trinet}
+L.~van Iersel and V.~Moulton.
+Trinets encode tree-child and level-2 phylogenetic networks.
+\emph{J. Math. Biol.} 68, 1707--1729, 2014.
+\href{https://doi.org/10.1007/s00285-013-0683-5}{doi:10.1007/s00285-013-0683-5}.
+
+\bibitem{orchard}
+C.~Semple and G.~Toft. Trinets encode orchard phylogenetic networks.
+\emph{J. Math. Biol.} 83, 28, 2021.
+\href{https://doi.org/10.1007/s00285-021-01654-7}{doi:10.1007/s00285-021-01654-7}.
+
+\bibitem{trace}
+Formal Phylogenetics research project.
+\href{https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/vaniersel2014.3-trinet-decomposition}{Recovering the cut-arc decomposition from trinets}.
+Research draft.
+
+\bibitem{nipius}
+L.~Nipius.
+\href{https://repository.tudelft.nl/file/File_7d7a36c2-10ed-4d74-a194-7e8d547c39e3}{Rooted binary level-3 phylogenetic networks are encoded by quarnets}.
+Bachelor's thesis, TU Delft, 2020.
+
+\bibitem{janisse}
+F.~J.~A.~Janisse.
+\href{https://repository.tudelft.nl/record/uuid:11939b58-b834-4073-8de8-b61d9a5f9a81}{Encoding level-$k$ phylogenetic networks}.
+Master's thesis, TU Delft, 2021.
+
+\bibitem{parity}
+K.~T.~Huber, L.~van Iersel, V.~Moulton and T.~Wu.
+How much information is needed to infer reticulate evolutionary histories?
+\emph{Syst. Biol.} 64, 102--111, 2015.
+\href{https://doi.org/10.1093/sysbio/syu076}{doi:10.1093/sysbio/syu076}.
+
+\bibitem{nmsc}
+E.~S.~Allman, C.~An\'e, H.~Ba\~nos and J.~A.~Rhodes.
+Beyond level-1: Identifiability of a class of galled tree-child networks.
+\emph{Bull. Math. Biol.}, 2025.
+\href{https://doi.org/10.1007/s11538-025-01545-8}{doi:10.1007/s11538-025-01545-8}.
+
+\bibitem{coalescent}
+J.~H.~Degnan and L.~A.~Salter.
+\href{https://best.phylolab.net/papers/2005Degnan_Salter.pdf}{Gene tree distributions under the coalescent process}.
+\emph{Evolution} 59, 24--37, 2005.
+
+\bibitem{qe}
+S.~Basu. Algorithms in real algebraic geometry: A survey.
+\href{https://arxiv.org/abs/1409.1534}{arXiv:1409.1534}.
+
+\end{thebibliography}
+\end{document}

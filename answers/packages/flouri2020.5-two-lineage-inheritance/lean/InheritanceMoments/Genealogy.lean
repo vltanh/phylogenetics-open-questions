@@ -1,14 +1,16 @@
-import InheritanceMoments.ExtendedDefs
-import InheritanceMoments.Moments
+module
 
+public import InheritanceMoments.ExtendedDefs
+public import InheritanceMoments.Moments
+
+@[expose] public section
 noncomputable section
 
 open MeasureTheory
 
 namespace InheritanceMoments
 
-/-- The full continuous genealogy integral admits the same moment reduction.
-Joint integrability is explicit, so the use of Fubini is not hidden. -/
+/-- Joint integrability allows the genealogy and inheritance integrals to be interchanged. -/
 theorem genealogyAverage_eq {G : Type*} [MeasurableSpace G] (μ : Law)
     (ρ : Measure G) [SFinite ρ] (left right : G → ℕ) (coefficient : G → ℝ)
     (hi : Integrable (Function.uncurry (genealogyDensity left right coefficient))

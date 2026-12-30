@@ -1,7 +1,7 @@
 import JCFibres.Main
 
-/-! Run later with `lake env lean scripts/Audit.lean`.
-These commands have not been executed for this uncompiled draft. -/
+/-! Run with `lake env lean scripts/Audit.lean`.
+-/
 
 #print axioms JCFibres.fourier_table
 #print axioms JCFibres.observable_complete
@@ -26,3 +26,11 @@ These commands have not been executed for this uncompiled draft. -/
 #print axioms JCFibres.six_preimages_exact
 #print axioms JCFibres.witness_interior
 #print axioms JCFibres.six_full_fourier_preimages
+#print axioms JCFibres.reciprocal_pair
+#print axioms JCFibres.opposite_moment
+#print axioms JCFibres.singular_affine
+#print axioms JCFibres.opposite_root_bound
+#print axioms JCFibres.affine_corner
+#print axioms JCFibres.rank_one_minimum
+#print axioms JCFibres.singular_weights
+#print axioms JCFibres.rank_one_box

@@ -1,5 +1,8 @@
-import TomCompletion.Order
+module
 
+public import TomCompletion.Order
+
+@[expose] public section
 namespace TomCompletion
 
 theorem min_close {a b c d η : ℝ} (ha : |a - c| ≤ η) (hb : |b - d| ≤ η) :

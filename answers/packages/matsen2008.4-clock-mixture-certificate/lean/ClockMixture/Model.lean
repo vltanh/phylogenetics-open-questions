@@ -3,7 +3,7 @@ import ClockMixture.Algebra
 namespace ClockMixture
 
 lemma moment_pos (s : Shape) {p : Edges} (hp : Positive p) (S : Finset (Fin 6)) :
-    0<moment s p S := by
+    0 < moment s p S := by
   rcases hp with ⟨hpend,hl,hl',hc,hc',hr,hr'⟩
   have hprod : 0<∏ i ∈ S, p.pendant i := by
     apply Finset.prod_pos
@@ -46,7 +46,7 @@ lemma crossed0_left {p : Edges} (hp : Positive p) (hc : Clock crossed0 p)
     (h : Peak0 (leftVec crossed0 p)) : cross crossed0 p=leftVec crossed0 p 0 := by
   rcases h with ⟨he,ht⟩
   change pair crossed0 p 0 2=pair crossed0 p 1 2 at he
-  change pair crossed0 p 1 2<pair crossed0 p 0 1 at ht
+  change pair crossed0 p 1 2 < pair crossed0 p 0 1 at ht
   have hu := hc 0 2 5 (by decide) (by decide)
   rw [he] at hu
   exact wrong_quartet (moment_pos crossed0 hp _) (moment_pos crossed0 hp _) ht hu
@@ -56,7 +56,7 @@ lemma crossed1_left {p : Edges} (hp : Positive p) (hc : Clock crossed1 p)
     (h : Peak1 (leftVec crossed1 p)) : cross crossed1 p=leftVec crossed1 p 1 := by
   rcases h with ⟨he,ht⟩
   change pair crossed1 p 0 1=pair crossed1 p 1 2 at he
-  change pair crossed1 p 1 2<pair crossed1 p 0 2 at ht
+  change pair crossed1 p 1 2 < pair crossed1 p 0 2 at ht
   have hu := hc 0 1 5 (by decide) (by decide)
   rw [he] at hu
   exact wrong_quartet (moment_pos crossed1 hp _) (moment_pos crossed1 hp _) ht hu
@@ -66,7 +66,7 @@ lemma crossed0_right {p : Edges} (hp : Positive p) (hc : Clock crossed0 p)
     (h : Peak1 (rightVec crossed0 p)) : cross crossed0 p=rightVec crossed0 p 1 := by
   rcases h with ⟨he,ht⟩
   change pair crossed0 p 4 5=pair crossed0 p 3 4 at he
-  change pair crossed0 p 3 4<pair crossed0 p 3 5 at ht
+  change pair crossed0 p 3 4 < pair crossed0 p 3 5 at ht
   have hu := ultra_reverse (hc 0 4 5 (by decide) (by decide))
   rw [he] at hu
   exact wrong_quartet (moment_pos crossed0 hp _) (moment_pos crossed0 hp _) ht hu
@@ -76,7 +76,7 @@ lemma crossed1_right {p : Edges} (hp : Positive p) (hc : Clock crossed1 p)
     (h : Peak0 (rightVec crossed1 p)) : cross crossed1 p=rightVec crossed1 p 0 := by
   rcases h with ⟨he,ht⟩
   change pair crossed1 p 3 5=pair crossed1 p 3 4 at he
-  change pair crossed1 p 3 4<pair crossed1 p 4 5 at ht
+  change pair crossed1 p 3 4 < pair crossed1 p 4 5 at ht
   have hu := ultra_reverse (hc 0 3 5 (by decide) (by decide))
   rw [he] at hu
   exact wrong_quartet (moment_pos crossed1 hp _) (moment_pos crossed1 hp _) ht hu
@@ -84,7 +84,7 @@ lemma crossed1_right {p : Edges} (hp : Positive p) (hc : Clock crossed1 p)
 
 /-- No positive two-class clock CFN mixture on the crossed pair passes the certificate. -/
 theorem crossed_certificate_impossible {w : ℝ} {p q : Edges}
-    (hw : 0<w) (hw' : w<1) (hp : Positive p) (hq : Positive q)
+    (hw : 0 < w) (hw' : w < 1) (hp : Positive p) (hq : Positive q)
     (hcp : Clock crossed0 p) (hcq : Clock crossed1 q) :
     ¬Certificate (dataL w crossed0 crossed1 p q) (dataR w crossed0 crossed1 p q)
       (dataM w crossed0 crossed1 p q) (dataZ w crossed0 crossed1 p q) := by

@@ -1,9 +1,53 @@
-import RankedForests.PolynomialDefs
+module
 
-/-! Ranked tree probabilities are defined by the finite spectral formula for the
-standard multispecies coalescent with one lineage per taxon and a common
-coalescent clock. Ranks are ordered from youngest to oldest. -/
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Algebra.BigOperators.GroupWithZero.Finset
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.GCongr
+
+public import Mathlib.LinearAlgebra.Matrix.Notation
+public import Mathlib.Data.Finset.Lattice.Fold
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Tactic.Push
+
+@[expose] public section
+
 namespace RankedForests
+
+abbrev Poly := List (List ℕ × ℚ)
+
+def coeff (p : Poly) (m : List ℕ) : ℚ :=
+  (p.map fun t => if t.1 = m then t.2 else 0).sum
+
+def support (p : Poly) : Finset (List ℕ) :=
+  (p.map Prod.fst).toFinset
+
+noncomputable def monomial (m : List ℕ) (x : ℕ → ℝ) : ℝ :=
+  (m.map x).prod
+
+noncomputable def peval (p : Poly) (x : ℕ → ℝ) : ℝ :=
+  (p.map fun t => (t.2 : ℝ) * monomial t.1 x).sum
+
+def samePoly (p q : Poly) : Prop :=
+  ∀ m ∈ support p ∪ support q, coeff p m = coeff q m
+
+instance (p q : Poly) : Decidable (samePoly p q) := by
+  unfold samePoly
+  infer_instance
+
+
 
 abbrev Ranking := List ℕ
 def pscale (c : ℚ) (p : Poly) : Poly :=
@@ -139,5 +183,40 @@ instance (p : Poly) : Decidable (smallCertificate p) := by
   infer_instance
 
 noncomputable def margin (x : ℕ → ℝ) : ℝ := peval crossPoly x - peval selfPoly x
+
+
+/-- Representatives of the ranked binary shapes on five labels. -/
+def canonical : List Ranking :=
+  [leftTree, [24, 6, 25, 31], [24, 6, 30, 31], [24, 28, 3, 31], [24, 28, 30, 31]]
+
+end RankedForests
+
+namespace RankedForests
+
+/-- Exchange two adjacent taxon bits. -/
+def exchange (i : Fin 4) (a : ℕ) : ℕ :=
+  if a.testBit i.val = a.testBit (i.val + 1) then a else a ^^^ (3 <<< i.val)
+
+def swapLabels (i : Fin 4) (s : Ranking) : Ranking := s.map (exchange i)
+
+def relabel (w : List (Fin 4)) (s : Ranking) : Ranking :=
+  w.foldl (fun t i => swapLabels i t) s
+
+def equivalent (s t : Ranking) : Prop :=
+  ∃ w, relabel w s = leftTree ∧ relabel w t = rightTree
+
+end RankedForests
+
+namespace RankedForests
+
+noncomputable def curvature (z : ℝ) : ℝ := 10*z^4 + 25*z^2 + 10*z - 45
+
+noncomputable def slope (y z : ℝ) : ℝ :=
+  y^2 * curvature z - 50*y*z^2 - 30*z + 90
+
+noncomputable def thresholdNumerator (y z : ℝ) : ℝ :=
+  180 - 120*z + y * (10*z^3 + 60*z - 120)
+
+noncomputable def boundary (z : ℝ) : ℝ := (z - 1)^2 * (2*z^2 + 2*z - 3) / 36
 
 end RankedForests

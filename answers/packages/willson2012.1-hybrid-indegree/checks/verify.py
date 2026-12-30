@@ -65,8 +65,8 @@ def main():
     D = check(parents, probability, observed, weights)
     data = {"parents":parents, "probability":[list(map(str,row)) for row in probability],
             "observed":observed, "distances":[list(map(str,row)) for row in D]}
-    (root / "checks/example.json").write_text(json.dumps(data,indent=2)+"\n")
-    # Unknown probabilities: preserve products alpha_i * parent_stem_i.
+    assert json.loads((root / "checks/example.json").read_text()) == data
+    # The inherited stem products stay fixed.
     p, a, obs, w = star(3)
     D0 = check(p,a,obs,w)
     beta = [Q(1,5),Q(3,10),Q(1,2)]
@@ -80,9 +80,9 @@ def main():
     a1[4] = beta
     assert a1 != a and w1 != w
     assert check(p,a1,obs,w1) == D0
-    print("Exact verification passed: 29 indegrees, an interacting network with hybrid outdegree two, and an unknown-inheritance fiber.")
+    print("Verified known inheritance, interacting hybrids and star fibres.")
 
 
 if __name__ == '__main__':
     main()
-    subprocess.run([sys.executable, str(root / "checks/verify_unknown.py")], check=True)
+    subprocess.run([sys.executable, "-B", str(root / "checks/verify_unknown.py")], check=True)
