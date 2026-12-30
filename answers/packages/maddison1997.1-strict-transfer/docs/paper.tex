@@ -1,0 +1,448 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\cl}{\mathcal C}
+\newcommand{\ep}{\mathcal E}
+\newcommand{\ord}{\mathcal O}
+\title{Minimum contemporaneous replacements without a species ranking}
+\author{The-Anh Vu-Le}
+\date{December 2026 \quad Draft for \texttt{maddison1997.1}}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We count replacement transfers explaining a rooted gene tree on a
+rooted species tree with one gene per sampled species. Each transfer
+acts between live branches. A single time order must accommodate all
+transfers and speciations. A test on the ordered endpoints eliminates
+the need to enumerate species rankings. The induced gene clades are
+independent of the compatible choice of dates. We give a bounded
+search, an obstruction from discordant rooted triples, and an extension
+optimizing over unspecified unsampled lineages. In either version a
+budget $k$ permits a decision algorithm in $f(k)n$ time by bounded
+treewidth and monadic second order logic. The executable search uses
+explicit branch choices. A four-species calculation illustrates the
+effect of allowing unsampled donors.
+\end{abstract}
+
+\section{Problem}
+Maddison~\cite[Fig.~3, pp.~528–529 and Table~1]{mad} asks for the
+minimum number of branch moves explaining discordance by horizontal
+transfer subject to a common time order. We use the single-copy
+interpretation in that figure. The donor's copy persists. The recipient
+copy immediately after transfer descends from the donor, and the
+indigenous copy has no continuation across that point in the sampled
+genealogy. This rule permits repeated transfers involving the same
+branches.
+
+Let $S,G$ be rooted binary trees on the same nonempty set $L$ of
+$n$ labels, with arcs directed away from the root. Neither input
+has internal dates. The sampled model uses exactly $S$. The extension
+allows a rooted binary tree $T$ restricting to $S$ on $L$ after
+pruning and suppressing unary vertices. Extra leaves represent
+unsampled lineages. Extending an extinct branch to an unsampled tip
+without further events has the same sampled effect. Speciations and
+extra leaves have cost zero and each transfer costs one. We optimize
+over histories for a single gene tree.
+
+A history assigns a common present to the tips and strictly older
+dates to ancestors. Its transfers join interiors of distinct
+contemporaneous edges. Use distinct dates for transfers and internal
+vertices, with ties on independent events resolved in an admissible
+order. Following the sampled copies back to their common ancestor,
+pruning empty ancestry and suppressing unary vertices must give $G$.
+
+Hasi\'c and Tannier~\cite{ht} give an $O(3^k n)$ bounded search for
+a supplied species ranking in a replacement model permitting diagonal
+transfers. A diagonal move need not be contemporaneous in our sense.
+Doyon et al.~\cite{doyon} allow additive events, duplication and loss.
+Tannier et al.~\cite{ghost} show that projecting individual transfers
+through a ghost clade to sampled-tree rearrangements can give the wrong
+gene tree. Here all events act on one actual species tree, possibly
+extended. A move to a branch with no current sampled ancestry is legal.
+
+\section{Which endpoint lists admit times?}
+Use the order $x\le y$ when vertex $x$ is a descendant of $y$, including
+equality. Name a branch by its younger endpoint. Write $o$ for the
+root. An event list $w=((r_i,d_i))_{0\le i<k}$ runs from the present
+into the past. At $i$ the recipient's ancestry jumps from $r_i$ to
+the donor $d_i$. Require distinct nonroot endpoints at every step.
+Write $E_i=\{r_i,d_i\}$. Consider the test
+\[
+ \ord(w):\quad i\le j,\ x\in E_i,\ y\in E_j\quad\Longrightarrow\quad
+ y\not<x .
+\]
+In particular the endpoints of one event are incomparable.
+Equality across events is allowed.
+
+A calendar $g$ assigns each vertex a gap in $\{0,\ldots,k\}$, the
+number of earlier transfers in backward order. It is nondecreasing
+towards the root. For $x\in E_i$ it must satisfy
+$g(x)\le i$ and $i<g(y)$ for every strict ancestor $y$ of $x$.
+
+\begin{theorem}[Earliest calendar]\label{thm:chronology}
+The order test is equivalent to existence of a calendar. The least
+calendar under pointwise comparison is
+\[
+ g_*(x)=\max\big(\{0\}\cup\{i+1:\exists y\in E_i,\ y<x\}\big).
+\]
+In particular $g_*(x)\le m$ exactly when all events strictly below
+$x$ have indices less than $m$.
+\end{theorem}
+\begin{proof}
+If $y<x$ in a forbidden pair, a calendar would require
+$j<g(x)\le i\le j$. For the converse take the displayed maximum.
+Its upper-bound characterization follows by inspecting the terms.
+It is at most $k$ and is nondecreasing by transitivity of ancestry.
+For $x\in E_i$ the test rules out a strict descendant endpoint at
+any $j\ge i$, so $g_*(x)\le i$. At an ancestor of $x$ the maximum
+includes $i+1$. Any calendar must dominate each term of this maximum.
+\end{proof}
+
+\begin{proposition}[Strict times]\label{prop:times}
+Choose a strictly increasing positive integer rank $h$ along the
+ancestry order and $H>\max h$. Then the test is equivalent to existence
+of strictly increasing transfer dates and strictly increasing vertex
+times along ancestry, with endpoints inside their edges. A calendar
+gives vertex times $Hg(x)+h(x)$ and transfer dates $H(i+1)$.
+Injective ranks give distinct vertex times.
+\end{proposition}
+\begin{proof}
+A timed violation would require the date of transfer $j$ to precede
+vertex $x$, which precedes transfer $i$. Conversely take a calendar
+by Theorem~\ref{thm:chronology}. The bounds $0<h(x)<H$ put each
+vertex in its assigned open interval. Monotonicity of $g$ and the
+strict rank give strict ancestry inequalities. Reduction modulo $H$
+recovers an injective rank.
+\end{proof}
+
+A linear extension of the finite vertex order supplies such ranks.
+The earliest calendar has all tips in gap zero. Give tips a common
+rank below the internal ranks, or move them all to time zero in this
+construction. Thus the test respects a common present as well.
+
+\section{Reading a gene tree without choosing dates}
+For each $t\in L$ initialize $p_0(t)$ at its species leaf. Define
+\[
+ p_{i+1}(t)=
+ \begin{cases}
+ d_i & p_i(t)\le r_i,\\
+ p_i(t)&\text{otherwise}.
+ \end{cases}
+\]
+These are lower endpoints from which ancestry runs up the tree.
+The position can stay at a descendant through many speciations. At a
+calendar gap $g(x)$ put
+\[
+ C_g(x)=\{t:p_{g(x)}(t)\le x\},\qquad
+ D_i=\{t:p_i(t)\le r_i\ \text{or}\ p_i(t)\le d_i\}.
+\]
+Let $F_g(w)$ consist of all these sets with duplicates and the empty
+set removed. Write $\cl(G)$ for the vertex clades of $G$, including
+singletons and the root.
+
+\paragraph{Genealogical interpretation.}
+Immediately before each backward transfer, the path for $t$ runs
+vertically from its leaf or most recent jump. Since the transfer's
+edges are live, it meets either edge precisely when its position is
+below that edge's lower endpoint or equal to it. A jump that lands
+in an edge starts above its lower endpoint, but the landing time is
+younger than the next examined event. The same path test therefore
+applies. For a vertex $x$ examined at its gap, an earlier landing on
+the edge of $x$ itself is impossible by the gap inequalities.
+Consequently $C_g(x)$ is the sampled set passing through $x$, and
+$D_i$ is the set leaving the transfer on the older donor segment.
+These are all possible branch points, and a sampled tip contributes
+its singleton. An empty set marks a pruned branch and repeated clades
+mark unary continuation. A rooted tree without unary vertices is
+recovered from its nonempty clades by immediate inclusion.
+
+\begin{theorem}[Calendar invariance]\label{thm:clades}
+Assume the ancestors of each vertex form a chain. After step $i$,
+the labels at or below $d_i$ are exactly $D_i$. The sets $C_g(x)$
+are identical for all calendars. In particular, existence of a proper
+word with a given endpoint list, compatible calendar and target family
+is equivalent to proper endpoints, $\ord(w)$ and
+$F_{g_*}(w)=\cl(G)$.
+\end{theorem}
+\begin{proof}
+The first claim follows by splitting the update on recipient
+membership. Suppose $g(x)\le i<h(x)$ for calendars $g,h$.
+An endpoint strictly below $x$ contradicts the calendar $g$.
+One equal to or above $x$ contradicts $h$. Thus both endpoints
+are incomparable with $x$. Any position below $r_i$ cannot be
+below $x$ as well, by the chain hypothesis. The jump goes to a
+position still outside $x$. Other positions stay fixed. Iteration
+between the gaps in either order proves invariance. Apply
+Theorem~\ref{thm:chronology} to use the earliest calendar.
+\end{proof}
+
+\begin{theorem}[Exact bounded search]\label{thm:search}
+For a fixed species tree and budget $b$, test the finite sets of
+endpoint words of length $j=0,\ldots,b$. Take the minimum successful
+length with sentinel $b+1$. For each $m\le b$ this value is at most
+$m$ exactly when a displaying calendar exists with at most $m$
+transfers. The result is either the sentinel with no solution up to
+$b$, or the global minimum together with existence at that cost.
+\end{theorem}
+\begin{proof}
+For each length, testing the finite words recognizes exactly
+existence by Theorem~\ref{thm:clades}. The minimum belongs to the
+candidate set. At or below $m$ it cannot be the sentinel. Conversely,
+any feasible length at most $m$ occurs among the candidates. Lengths
+above the budget cannot improve a successful minimum.
+\end{proof}
+
+For $n\ge2$, $n-2$ always suffices on the sampled tree.
+Work on pendant edges before any backward speciation. Within each of
+the two child subtrees of the gene root, process the internal vertices
+in postorder. Merge each sibling pair by transferring one active
+representative to the other. The recipient is vacant thereafter.
+Only the two child representatives remain. They meet vertically at
+their species common ancestor. Other branches carry no sampled copy,
+so this realizes exactly the target. The singleton instance costs zero.
+
+\section{Pruning and unsampled tips}
+
+\begin{proposition}[Discordant triples]\label{prop:packing}
+Take $y\le x$ with sampled leaves $a,b$ below $y$ and $c$ below $x$
+but outside $y$. Suppose every target clade containing $a,b$ contains
+$c$. Then some recipient occurs strictly below $x$ on the path from
+$a,b$ or $c$ to $x$. If $p$ such requirements have disjoint sets of
+possible recipient edges, at least $p$ transfers are necessary.
+\end{proposition}
+\begin{proof}
+In the absence of those recipients each designated leaf keeps its
+initial position until gap $g(x)$. Indeed the first step changing that
+position must use a recipient above or equal to its leaf. Such a
+recipient is comparable with $x$ by the chain property. If it were
+at or above $x$, the calendar would require $g(x)\le i$, too late
+for this change. Hence the membership of each of the three leaves at
+any vertex below $x$ is unchanged at that vertex's gap. The nonempty
+clade at $y$ would contain $a,b$ and exclude $c$, a contradiction.
+Choosing a hitting event per disjoint requirement injects the
+requirements into the event indices.
+\end{proof}
+
+\paragraph{Search implementation.}
+At a fixed budget, the program rejects any further endpoint strictly
+below an earlier one. It tracks locations and tests the union $D_i$
+immediately. By the time event $i$ is reached, all vertices at or
+below its endpoints have fixed clades. A future endpoint strictly
+below any such vertex is forbidden. For a newly fixed vertex the
+membership test can be applied just before the event. Since its
+earliest gap all intervening endpoints have been incomparable with
+it. A comparable endpoint below it would postpone the earliest gap,
+and one at or above it would already have fixed it. The same argument
+applies to the remaining vertices at the end. Reject a nonempty clade
+absent from the target and check equality at termination. Greedily pack
+the triple requirements and compare the unhit ones with the remaining
+budget. An event with vacant recipient changes no sampled path.
+Omitting it preserves the sampled genealogy and saves a transfer,
+so skipping these events is safe in increasing-budget search.
+
+\begin{lemma}[Donor witnesses]\label{lem:donors}
+Suppose each recipient has sampled ancestry at its event. For each
+donor choose a descendant leaf in the full species tree. Among the
+sampled leaves and these witnesses, at least one is below each
+endpoint. At most $k$ leaves beyond the sample are required.
+\end{lemma}
+\begin{proof}
+Induction on the updates shows that every position is its initial
+leaf or a donor from an earlier event. For a recipient choose a label
+whose current position lies below it. If that position is an earlier
+donor, use the witness of that donor. Otherwise use the initial leaf.
+The donor endpoints have their own witnesses. The additional leaves
+form a subset of the image of the witness map on event indices.
+\end{proof}
+
+\paragraph{Reduction of the ghost model.}
+Take a minimum history and keep the paths from the sampled leaves and
+the donor witnesses up to their common ancestor. Both endpoints of
+each transfer lie on these paths. They are on separate branches at
+that instant and their common ancestor is retained. Every sampled
+path is a sequence of vertical segments starting at a sample or at
+a donor, so the restriction retains it. Suppressing unary
+speciations concatenates the vertical intervals while keeping all
+transfer points and their order. A cut through a transfer still
+separates its two endpoints. The retained species tree restricts to
+$S$ and produces the same $G$. Thus it suffices to search extensions
+with at most $k$ extra tips. Inserting new tips one by one above any
+vertex, including the current root, generates every such extension
+up to names of extra tips. Removing the last inserted tip and
+suppressing its parent proves this by induction. Conversely each
+generated extension is permitted.
+
+On $N$ species tips the explicit search tests at most
+$(2N)^{2j}$ words of length $j$. Each test is polynomial in $N+j$
+using sets or bit vectors. At most $(2(n+k))^h$ insertion choices
+suffice for $h\le k$ ghosts. This direct algorithm can be practical
+for small budgets. Its exponent depends on $k$.
+
+\section{A four-species instance}
+In a parenthesized tree $A(B(CD))$ the root separates $A$ from
+$B,C,D$. Consider $S=B(C(AD))$ and $G=A(B(CD))$.
+
+\begin{proposition}[A donor outside the sampled root]\label{prop:examples}
+On $S$ the minimum is two. On $T=X(B(C(AD)))$ with $X$ unsampled,
+the minimum is one.
+\end{proposition}
+\begin{proof}
+The clade $AD$ excludes cost zero in each tree. On $S$, backwards
+jumps from $C$ to $D$ and then from $B$ to $D$ give first $CD$ and
+then $BCD$ before any species join. On $T$, the single backwards jump
+from $A$ to $X$ leaves $B(CD)$ on the sampled side and puts $A$ alone
+on the other. All indicated endpoints are live.
+
+To exclude one move on $S$, a transfer within a root side retains
+the incompatible root split. Across sides, if the recipient is $B$,
+the restriction to $A,C,D$ retains $AD$. In the other direction the
+donor is $B$. The remaining sampled set on its opposite side must
+then be exactly $A$, which would require the recipient to be $CD$,
+an absent branch. The finite check evaluates all proper incomparable
+ordered pairs using Theorem~\ref{thm:clades}. The witnesses and
+failed smaller budgets give the asserted optima by
+Theorem~\ref{thm:search}.
+\end{proof}
+
+Interchanging $C$ and $D$ gives the same conclusion for $B(D(AC))$.
+These are instances in the first gene column of
+Maddison's Table~1. The table marks ghost alternatives in a different
+column. Under the free-extension rule the first-column optima for
+these species trees drop as well. For the marked example
+$S=A(B(CD))$, $G=C(A(BD))$, the jumping label is $C$, with an
+unsampled outgroup as donor. Across the displayed species trees,
+using gene multiplicities $3,3,4$ and separately optimizing each
+gene, the minimum total remains six at $C(A(BD))$ with either rule.
+Independent minimization imposes a common order within a gene's
+history. It does not couple dates between histories of different
+genes.
+
+\section{Parameter dependence}
+There is a fixed-parameter algorithm for the decision version in
+both models. We give the reduction explicitly. It uses the display
+graph method of Kelk et al.~\cite{kelk}. The input graph $D$ has the
+disjoint species and gene trees with matching edges between copies of
+each sampled leaf. Relations mark the two directed child relations
+and the matching. Its underlying graph has $O(n)$ vertices and edges.
+
+\begin{lemma}[Doubling bags]\label{lem:width}
+Suppose tree-indexed bags cover a vertex set and the indices
+containing each vertex are connected. Put both copies of each bag
+in the corresponding new bag, along with a fixed set of second-layer
+vertices $U$ in every bag. Traces stay connected and nonempty.
+An original bag of size $m$ gives size at most $2m+|U|$. Each
+original covered edge is covered in both layers, as are pairs of
+copies of the same vertex and every second-layer edge with an end in
+$U$.
+\end{lemma}
+\begin{proof}
+Membership of a copy is membership of the original vertex in the
+bag, or membership of a second-layer vertex in $U$. Thus the trace
+is unchanged or is the entire index tree. The size bound follows by
+subadditivity of union and the image cardinality bound. Use a bag of
+the original edge, of the matched vertex, or of the other endpoint
+of the second-layer edge, respectively.
+\end{proof}
+
+\paragraph{Width of positive instances.}
+On a witness species tree subdivide the vertical edges at all event
+points. A tree has a decomposition with bags of size at most two,
+one bag per vertex containing it and its parent if present, indexed
+by the tree. Double these bags and include every donor point of the
+gene layer in every bag. This covers both vertical copies, matching
+leaf edges, and the horizontal event edges in the gene layer. The
+width is at most $k+3$. In the species layer delete unsampled branches
+and contract subdivisions to get $S$. In the gene layer cut the
+ancestral vertical input of each recipient at its transfer point.
+Following the remaining single parent at each vertex terminates at the
+root because ancestry runs backwards, with a horizontal step followed
+by vertical ascent. Restrict to sampled ancestry and contract unary
+paths to get $G$. Leaf matching edges remain in place. Hence $D$ is a
+minor and has treewidth at most $k+3$.
+
+\paragraph{Formula on the input graph.}
+For fixed $j\le k$ quantify the $2j$ endpoints in the species sort.
+The descendant relation is expressible in monadic second order logic
+(MSO). For example, $a\le b$ if every set containing $b$ and closed
+under taking children contains $a$. Proper endpoints and the order
+test are finite conjunctions. Express $g_*(x)=u$ for a specified
+$0\le u\le j$ by forbidding endpoints below $x$ at indices
+$i\ge u$ and, if $u>0$, requiring one strictly below $x$ at $u-1$.
+For each $i$ define a formula $P_i(t,z)$ saying the position of
+sample $t$ is $z$. Start with equality to its species tip. For
+$P_{i+1}$ existentially quantify the previous position and apply
+the two cases of the update. Since $i\le j$, these formulas unroll
+to fixed length depending only on $k$.
+
+Each clade predicate is therefore expressible with a sampled leaf
+argument. Require every nonempty species or event clade to equal the
+descendant leaf set of a gene vertex via the matching. Conversely
+each gene vertex must have such a representative. Set equality here
+means agreement for all matched leaves. The disjunction over
+$j=0,\ldots,k$ expresses the required decision.
+
+For the ghost version also disjoin over insertion lists of length
+$h\le j$. An insertion adds a fork above a chosen vertex and a
+new leaf. A chosen vertex is either an original vertex variable or
+one of the finitely many earlier formal vertices. At step $s$, for
+chosen $a$ and new fork $b$ with tip $z$, replace the old child
+relation $R$ by
+\[
+ R'(u,v)\ \Longleftrightarrow\
+ (R(u,v)\land v\ne a)\ \lor\
+ (R(u,a)\land v=b)\ \lor\
+ (u=b\land(v=a\lor v=z)).
+\]
+Here $R$ is false on new vertices. This also handles insertion above
+the root, which is recognized by absence of a parent. Eliminate
+quantification over extra vertices by finite cases and over extra
+set memberships by bit choices. Matching still names only sampled
+tips. This yields a formula on the original graph of length bounded
+in terms of $k$ alone.
+
+\paragraph{Decision and minimization.}
+Use Bodlaender's algorithm~\cite{bod} with width $k+3$. Rejection
+of this width rules out a witness. Otherwise apply Courcelle's
+theorem~\cite{cour} to the formula. Directed relations can equally
+be encoded by colored incidence paths, subdividing edges with distinct
+tail and head colors at width at most $\max(2,k+3)$. These steps
+take $f(k)n$ time for a computable function $f$. Trying budgets in
+increasing order takes $f'(k^*)n$ for optimum $k^*$. This is an
+existence bound for an algorithm with parameter-dependent constants.
+The explicit enumerator uses the direct bounds above.
+
+\section{Verification boundary}
+The numbered statements have Lean proofs. These include the finite
+search with an arbitrary budget, the order criterion, the clade
+invariance and the concrete minima. The interpretation as a
+genealogy, the universal pendant-edge construction, restriction to
+a witness species tree, the display-graph minor and the MSO reduction
+are paper arguments. The program returns a tree, a word and a
+calendar. Its independent checker explores live branches by shortest
+paths, charging a replacement and allowing compatible species joins
+for free. It compares every ordered pair of rooted binary four-leaf
+topologies, considers a free extra tip for potential improvements,
+and reconstructs the reported clades from each witness.
+
+\begin{thebibliography}{9}
+\bibitem{mad} W. P. Maddison. Gene trees in species trees.
+\href{https://doi.org/10.1093/sysbio/46.3.523}{\nolinkurl{doi:10.1093/sysbio/46.3.523}}.
+\bibitem{ht} D. Hasić, E. Tannier. Gene tree reconciliation including transfers with replacement is NP-hard and FPT.
+\href{https://doi.org/10.1007/s10878-019-00396-z}{\nolinkurl{doi:10.1007/s10878-019-00396-z}}.
+\bibitem{doyon} J.-P. Doyon et al. An efficient algorithm for gene/species trees parsimonious reconciliation with losses, duplications and transfers.
+\href{https://doi.org/10.1007/978-3-642-16181-0_9}{\nolinkurl{doi:10.1007/978-3-642-16181-0_9}}.
+\bibitem{ghost} E. Tannier, T. Tricou, S. Benali, D. M. de Vienne. HGTs are not SPRs: In the presence of ghost lineages, series of horizontal gene transfers do not result in series of subtree pruning and regrafting.
+\href{https://doi.org/10.1093/molbev/msaf128}{\nolinkurl{doi:10.1093/molbev/msaf128}}.
+\bibitem{kelk} S. Kelk, L. van Iersel, C. Scornavacca, M. Weller. Phylogenetic incongruence through the lens of Monadic Second Order logic.
+\href{https://doi.org/10.7155/jgaa.00390}{\nolinkurl{doi:10.7155/jgaa.00390}}.
+\bibitem{bod} H. L. Bodlaender. A linear-time algorithm for finding tree-decompositions of small treewidth.
+\href{https://doi.org/10.1137/S0097539793251219}{\nolinkurl{doi:10.1137/S0097539793251219}}.
+\bibitem{cour} B. Courcelle. The monadic second-order logic of graphs. I. Recognizable sets of finite graphs.
+\href{https://doi.org/10.1016/0890-5401(90)90043-H}{\nolinkurl{doi:10.1016/0890-5401(90)90043-H}}.
+\end{thebibliography}
+\end{document}
