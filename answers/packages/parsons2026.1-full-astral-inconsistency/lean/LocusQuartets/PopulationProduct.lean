@@ -40,11 +40,11 @@ theorem population_product [Finite α] (h : IntegrableWeights μ Y) (i : ℕ) :
 
 namespace Six
 
-/-- On the independent product, positive probability of a single
-family realizing all true disagreements suffices for the joint test. -/
+/-- The comparison across entire families is independent even when
+the quartet weights within a family are dependent. -/
 theorem joint_product (B T : Tree) (Y : Ω → Weights Taxon) (hY : ∀ A C, Measurable fun ω => Y ω A C)
-    (hp : 0 < μ {ω | ∀ f ∈ disagreements B T,
-      f.weight (Y ω) - (Frame.cross f).weight (Y ω) = 1}) :
+    (hp : ¬ (∀ᵐ ω ∂μ, ∑ f ∈ disagreements B T,
+      (f.weight (Y ω) - (Frame.cross f).weight (Y ω)) = 0)) :
     Joint (Measure.infinitePi (fun _ : ℕ => μ)) (fun i ω => Y (ω i)) B T := by
   let d (f : Frame Taxon) (ω : Ω) := f.weight (Y ω) - (Frame.cross f).weight (Y ω)
   have hd (f : Frame Taxon) : Measurable (d f) := (hY _ _).sub (hY _ _)
@@ -57,13 +57,12 @@ theorem joint_product (B T : Tree) (Y : Ω → Weights Taxon) (hY : ∀ A C, Mea
   refine ⟨iIndepFun_infinitePi (X := fun _ => X) (fun _ => hx),
     fun i => ⟨(hx.comp (measurable_pi_apply i)).aemeasurable,
       (hx.comp (measurable_pi_apply 0)).aemeasurable,(hm i).trans (hm 0).symm⟩,?_⟩
-  let E := {ω | ∀ f ∈ disagreements B T, d f ω = 1}
-  have he : MeasurableSet E := by
-    rw [show E = ⋂ f, ⋂ _ : f ∈ disagreements B T, {ω | d f ω = 1} by ext; simp [E]]
-    exact MeasurableSet.iInter fun f => MeasurableSet.iInter fun _ =>
-      measurableSet_eq_fun (hd f) measurable_const
-  change 0 < Measure.infinitePi (fun _ : ℕ => μ) ((Function.eval 0) ⁻¹' E)
-  rwa [← Measure.map_apply (measurable_pi_apply 0) he, Measure.infinitePi_map_eval]
+  intro he
+  apply hp
+  have hh := (ae_map_iff ((measurable_pi_apply (0 : ℕ) : Measurable (Function.eval 0 : (ℕ → Ω) → Ω)).aemeasurable (μ := ν))
+    (p := fun ω => X ω = 0) (measurableSet_eq_fun hx measurable_const)).mpr he
+  rw [show ν = Measure.infinitePi (fun _ : ℕ => μ) by rfl,Measure.infinitePi_map_eval] at hh
+  exact hh
 
 end Six
 

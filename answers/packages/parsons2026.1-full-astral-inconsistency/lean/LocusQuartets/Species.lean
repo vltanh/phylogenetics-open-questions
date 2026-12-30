@@ -82,8 +82,8 @@ namespace Full
 
 variable [DecidableEq α] (B : Full α) {t : Tree α} {f : Frame α}
 
-/-- The first pair in the daughter always supports the displayed species
-split, also when only a rooted triple is present. -/
+/-- The resolving pair of the restricted species subtree supports the
+displayed split, including when the restriction is a rooted triple. -/
 theorem daughter_side (hs : f.Shows B.topology) (ht : t.Below B.tree)
     (hm : t.count (focus f) = 3 ∨ t.count (focus f) = 4) (ν : Counts α) :
     Side f (Tree.restrict ν (ht.valid B.valid) hm).1 :=

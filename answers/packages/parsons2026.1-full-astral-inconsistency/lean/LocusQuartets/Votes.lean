@@ -10,6 +10,60 @@ namespace LocusQuartets.Six
 open LocusQuartets.Frame Filter Topology MeasureTheory ProbabilityTheory
 open scoped Classical
 
+section
+open Rates
+variable {Ω : Type*}
+
+def vote (W : ℕ → Ω → Weights Taxon) (B T : Tree) (i : ℕ) (ω : Ω) :=
+  ∑ f ∈ disagreements B T, difference W f i ω
+
+variable [MeasurableSpace Ω]
+
+/-- Assumptions for the centered limit theorem. In a single-family
+trial, the event of no proposals rules out a zero vote almost surely. -/
+def Joint (μ : Measure Ω) (W : ℕ → Ω → Weights Taxon) (B T : Tree) :=
+  iIndepFun (vote W B T) μ ∧
+    (∀ i, IdentDistrib (vote W B T i) (vote W B T 0) μ μ) ∧
+    ¬ (∀ᵐ ω ∂μ, vote W B T 0 ω = 0)
+
+def Marginals (μ : Measure Ω) (W : ℕ → Ω → Weights Taxon)
+    (B : Tree) (b : Frame Taxon → Family) (z : ℝ) :=
+  (∀ i A C, Measurable (fun ω => W i ω A C)) ∧
+  ∀ f : Frame Taxon, f.Shows B → Replicates μ (difference W f) ((b f).events z)
+
+/-- Project the score observations to true-versus-alternative frames.
+The resolving branches for a quartet containing sisters have length at
+least t. All other frames use the two transversal contrasts. -/
+def Experiment (p : Rates) (agg : Bool) (g j : Curve) (B T : Tree)
+    (t s : ℝ) {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
+    (W : ℕ → Ω → Weights Taxon) :=
+  ∃ b, Marginals μ W B b (p.rate * span t s) ∧
+    ∀ f, f.Shows B → if pairs.Whole f then Reduced agg (p.clock * span t s) (p.coal*t) (b f)
+      else b f = if (cross f).Shows T then g t s else j t s
+
+/-- The exact outcome at every positive central length in the given range. -/
+def Phase (p : Rates) (agg : Bool) (g j : Curve) (B T : Tree) (q : ℝ → ℝ) (t : ℝ) :=
+  ∀ s, 0 < s → s ≤ t → ∀ (Ω : Type) [MeasurableSpace Ω] (μ : Measure Ω)
+    [IsProbabilityMeasure μ] (W : ℕ → Ω → Weights Taxon), Experiment p agg g j B T t s μ W →
+      (s < q t → Selects μ W (fun U => U = T)) ∧
+      (q t < s → Selects μ W (fun U => U = B)) ∧
+      (s = q t → Joint μ W B T → Selects μ W (fun U => U = B ∨ U = T) ∧ Half μ W B ∧ Half μ W T)
+
+/-- All optimizers of the expected objective at every allowed central
+length. At equality the empirical optimizers eventually lie among them. -/
+def PopulationPhase (p : Rates) (agg : Bool) (g j : Curve) (B T : Tree)
+    (q : ℝ → ℝ) (t : ℝ) :=
+  ∀ s, 0 < s → s ≤ t → ∀ (Ω : Type) [MeasurableSpace Ω] (μ : Measure Ω)
+    [IsProbabilityMeasure μ] (W : ℕ → Ω → Weights Taxon), Experiment p agg g j B T t s μ W →
+      CopyBound μ (W 0) (p.rate * span t s) →
+      (∀ U, Integrable (fun ω => objective (W 0 ω) U) μ) ∧
+      (s < q t → ∀ U, Optimal (population μ (W 0)) U ↔ U = T) ∧
+      (q t < s → ∀ U, Optimal (population μ (W 0)) U ↔ U = B) ∧
+      (s = q t → (∀ U, Optimal (population μ (W 0)) U ↔ U = B ∨ U = T) ∧
+        Selects μ W (fun U => U = B ∨ U = T))
+
+end
+
 variable {B T : Tree} {Ω : Type*} {W : ℕ → Ω → Weights Taxon}
 
 theorem vote_mean (B T : Tree) (ω : Ω) (W : ℕ → Ω → Weights Taxon) (n : ℕ) :
@@ -18,17 +72,6 @@ theorem vote_mean (B T : Tree) (ω : Ω) (W : ℕ → Ω → Weights Taxon) (n :
   rw [Finset.sum_comm]
 
 variable [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
-
-omit [IsProbabilityMeasure μ] in
-theorem Joint.nonzero (h : Joint μ W B T) (hne : T ≠ B) :
-    ¬(∀ᵐ ω ∂μ, vote W B T 0 ω = 0) := by
-  intro h₀
-  obtain ⟨f,hf,hg⟩ := Frame.witness hne.symm
-  apply h.2.2.ne'
-  apply measure_mono_null _ (ae_iff.mp h₀)
-  intro ω hω
-  exact (Finset.sum_pos (fun i hi => (hω i hi).symm ▸ zero_lt_one)
-    ⟨f,mem_disagreements.mpr ⟨hf,hg⟩⟩ : 0 < vote W B T 0 ω).ne'
 
 variable {b : Frame Taxon → Family} {z F J : ℝ}
 

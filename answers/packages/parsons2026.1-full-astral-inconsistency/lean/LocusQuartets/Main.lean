@@ -1,7 +1,7 @@
 module
 
 public import LocusQuartets.Sharp
-public import LocusQuartets.PopulationTrial
+public import LocusQuartets.TrialWitness
 public import LocusQuartets.FocalObservation
 public import LocusQuartets.FamilyProjection
 public import LocusQuartets.GrowthEvent

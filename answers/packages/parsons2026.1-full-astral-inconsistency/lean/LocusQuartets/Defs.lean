@@ -824,22 +824,7 @@ open scoped Classical
 
 variable {Ω : Type*}
 
-def vote (W : ℕ → Ω → Weights Taxon) (B T : Tree) (i : ℕ) (ω : Ω) :=
-  ∑ f ∈ disagreements B T, difference W f i ω
-
 variable [MeasurableSpace Ω]
-
-/-- At a tie use joint i.i.d. family comparisons. A gene tree displaying
-all true quartets witnesses the last event. -/
-def Joint (μ : Measure Ω) (W : ℕ → Ω → Weights Taxon) (B T : Tree) :=
-  iIndepFun (vote W B T) μ ∧
-    (∀ i, IdentDistrib (vote W B T i) (vote W B T 0) μ μ) ∧
-    0 < μ {ω | ∀ f ∈ disagreements B T, difference W f 0 ω = 1}
-
-def Marginals (μ : Measure Ω) (W : ℕ → Ω → Weights Taxon)
-    (B : Tree) (b : Frame Taxon → Family) (z : ℝ) :=
-  (∀ i A C, Measurable (fun ω => W i ω A C)) ∧
-  ∀ f : Frame Taxon, f.Shows B → Replicates μ (difference W f) ((b f).events z)
 
 /-- Limiting probability of being the unique maximizer. -/
 def Half (μ : Measure Ω) (W : ℕ → Ω → Weights Taxon) (B : Tree) :=
@@ -851,36 +836,34 @@ def Other (p : Rates) (agg : Bool) (j : Curve) :=
   p.Extends agg j ∧ ∀ t, 0 < t → ∀ k f,
     (j t 0 k).run f = (j t 0 k).run (fun x => f (-x))
 
-/-- Project the score observations to true-versus-alternative frames.
-The resolving branches for a quartet containing sisters have length at
-least t. All other frames use the two transversal contrasts. -/
-def Experiment (p : Rates) (agg : Bool) (g j : Curve) (B T : Tree)
-    (t s : ℝ) {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
-    (W : ℕ → Ω → Weights Taxon) :=
-  ∃ b, Marginals μ W B b (p.rate * span t s) ∧
-    ∀ f, f.Shows B → if pairs.Whole f then Reduced agg (p.clock * span t s) (p.coal*t) (b f)
-      else b f = if (cross f).Shows T then g t s else j t s
+/-- The law of a single family, by proposal count. One common count
+applies to all quartets. Complete cherries have resolving length at
+least t. The other quartets use the two transversal comparisons. -/
+structure Trial (p : Rates) (agg : Bool) (g j : Curve) (B T : Tree)
+    (t s : ℝ) (μ : Measure Ω) (Y : Ω → Weights Taxon) (K : Ω → ℕ) : Prop where
+  counts : ProposalCounts μ K (p.rate * span t s)
+  votes : ∀ A C, Measurable fun ω => Y ω A C
+  copies : ∀ f : Frame Taxon, ∀ᵐ ω ∂μ, |f.weight (Y ω)| ≤ ((K ω:ℝ)+1)^4
+  tests : ∃ b : Frame Taxon → Family, ∀ f, f.Shows B →
+    (if pairs.Whole f then Reduced agg (p.clock * span t s) (p.coal*t) (b f)
+      else b f = if (cross f).Shows T then g t s else j t s) ∧
+    ∀ k (A : Set ℝ), MeasurableSet A →
+      μ.real {ω | K ω = k ∧ f.weight (Y ω) - (cross f).weight (Y ω) ∈ A} =
+        p.mass t s k * (b f k).run (A.indicator 1)
 
-/-- The exact outcome at every positive central length in the given range. -/
-def Phase (p : Rates) (agg : Bool) (g j : Curve) (B T : Tree) (q : ℝ → ℝ) (t : ℝ) :=
-  ∀ s, 0 < s → s ≤ t → ∀ (Ω : Type) [MeasurableSpace Ω] (μ : Measure Ω)
-    [IsProbabilityMeasure μ] (W : ℕ → Ω → Weights Taxon), Experiment p agg g j B T t s μ W →
-      (s < q t → Selects μ W (fun U => U = T)) ∧
-      (q t < s → Selects μ W (fun U => U = B)) ∧
-      (s = q t → Joint μ W B T → Selects μ W (fun U => U = B ∨ U = T) ∧ Half μ W B ∧ Half μ W T)
-
-/-- All optimizers of the expected objective at every allowed central
-length. At equality the empirical optimizers eventually lie among them. -/
-def PopulationPhase (p : Rates) (agg : Bool) (g j : Curve) (B T : Tree)
+/-- Population and empirical maximizers for independent families. -/
+def TrialPhase (p : Rates) (agg : Bool) (g j : Curve) (B T : Tree)
     (q : ℝ → ℝ) (t : ℝ) :=
   ∀ s, 0 < s → s ≤ t → ∀ (Ω : Type) [MeasurableSpace Ω] (μ : Measure Ω)
-    [IsProbabilityMeasure μ] (W : ℕ → Ω → Weights Taxon), Experiment p agg g j B T t s μ W →
-      CopyBound μ (W 0) (p.rate * span t s) →
-      (∀ U, Integrable (fun ω => objective (W 0 ω) U) μ) ∧
-      (s < q t → ∀ U, Optimal (population μ (W 0)) U ↔ U = T) ∧
-      (q t < s → ∀ U, Optimal (population μ (W 0)) U ↔ U = B) ∧
-      (s = q t → (∀ U, Optimal (population μ (W 0)) U ↔ U = B ∨ U = T) ∧
-        Selects μ W (fun U => U = B ∨ U = T))
+    [IsProbabilityMeasure μ] (Y : Ω → Weights Taxon) (K : Ω → ℕ),
+      Trial p agg g j B T t s μ Y K →
+      let ν := Measure.infinitePi (fun _ : ℕ => μ)
+      let W := fun i (ω : ℕ → Ω) => Y (ω i)
+      (∀ U, Integrable (fun ω => objective (Y ω) U) μ) ∧
+      (s < q t → (∀ U, Optimal (population μ Y) U ↔ U = T) ∧ Selects ν W (fun U => U = T)) ∧
+      (q t < s → (∀ U, Optimal (population μ Y) U ↔ U = B) ∧ Selects ν W (fun U => U = B)) ∧
+      (s = q t → (∀ U, Optimal (population μ Y) U ↔ U = B ∨ U = T) ∧
+        Selects ν W (fun U => U = B ∨ U = T) ∧ Half ν W B ∧ Half ν W T)
 
 end LocusQuartets.Six
 

@@ -1,6 +1,7 @@
 module
 
 public import LocusQuartets.SpeciesBirthScores
+public import LocusQuartets.FamilyProjection
 
 set_option autoImplicit false
 
@@ -138,24 +139,11 @@ theorem product (f : Frame α) (hf : f.Shows B.topology) :
   obtain ⟨d,hd⟩ := h.rows f hf
   let X (ω : Ω) := f.weight (Y ω) - (cross f).weight (Y ω)
   have hx : Measurable X := (h.votes _ _).sub (h.votes _ _)
-  refine ⟨d,fun i => hx.comp (measurable_pi_apply i),?_,?_⟩
-  · intro i A hA
-    let S (k : ℕ) := {ω | K ω = k ∧ X ω ∈ A}
-    have hdj : Pairwise (fun i j => Disjoint (S i) (S j)) :=
-      fun _ _ h => Set.disjoint_left.mpr fun _ a b => h (a.1.symm.trans b.1)
-    have hm : ∀ k, MeasurableSet (S k) :=
-      fun k => (h.count (measurableSet_singleton k)).inter (hx hA)
-    have he : X ⁻¹' A = ⋃ k, S k := by ext; simp [S]
-    change ((Measure.infinitePi (fun _ : ℕ => μ))
-      ((Function.eval i) ⁻¹' (X ⁻¹' A))).toReal = _
-    rw [← Measure.map_apply (measurable_pi_apply i) (hx hA),
-      Measure.infinitePi_map_eval,he,measure_iUnion hdj hm,
-      ENNReal.tsum_toReal_eq (fun k => measure_ne_top μ (S k))]
-    exact tsum_congr fun k => by rw [p.run_eq]; exact hd k A hA
-  · have hi : iIndepFun (fun (i : ℕ) (ω : ℕ → Ω) => X (ω i))
-        (Measure.infinitePi (fun _ : ℕ => μ)) :=
-      iIndepFun_infinitePi (X := fun _ => X) (fun _ => hx)
-    exact fun _ _ h => hi.indepFun h
+  refine ⟨d,product_strata h.count hx
+    (fun k A => LocusQuartets.proposals p.load k * (p.family hf agg d k).run (A.indicator 1)) ?_⟩
+  intro k A hA
+  rw [p.run_eq]
+  exact hd k A hA
 
 theorem recovery (hn : 4 ≤ B.tree.tips.card)
     (hs : p.load ≤ 1/32) (hH : 2*p.lower*B.tree.height ≤ 1)

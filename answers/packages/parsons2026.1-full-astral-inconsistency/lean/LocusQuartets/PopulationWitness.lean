@@ -17,9 +17,9 @@ open scoped Classical
 def Counts (k : ℕ) (x : Vector) : Prop :=
   ∀ i, ∃ j : ℕ, j ≤ (k+1)^4 ∧ x i = (j:ℝ)
 
-private theorem zero_counts (k : ℕ) : Counts k 0 := fun _ => ⟨0,Nat.zero_le _,by simp⟩
+theorem zero_counts (k : ℕ) : Counts k 0 := fun _ => ⟨0,Nat.zero_le _,by simp⟩
 
-private theorem centered_counts (s : Split) : Counts 0 (centered s) := by
+theorem centered_counts (s : Split) : Counts 0 (centered s) := by
   intro i
   by_cases h : s = i
   · exact ⟨1,by decide,by simp [centered,h]⟩
@@ -40,7 +40,7 @@ private theorem ancestral_support (p : Root.Pattern) (m k : ℕ) (agg : Bool)
 
 variable (p : Rates) (agg : Bool) (t : ℝ) (ht : 0 < t)
 
-private theorem solo_support (F : Vector → ℝ)
+theorem solo_support (F : Vector → ℝ)
     (hf : ∀ x, Counts 1 x → F x = 0) (a : Bool) : solo agg a F = 0 :=
   ancestral_support _ _ 1 _ _ _ hf (fun _ h i => (Root.central_bound h _ i).trans (by decide))
 
@@ -48,7 +48,7 @@ private theorem twin_support (F : Vector → ℝ)
     (hf : ∀ x, Counts 2 x → F x = 0) (a b : Bool) (i : Split) : twin agg a b i F = 0 :=
   ancestral_support _ _ 2 _ _ _ hf (fun _ h j => (Root.doubles_bound h _ j).trans (by decide))
 
-private theorem pairs_support (F : Vector → ℝ)
+theorem pairs_support (F : Vector → ℝ)
     (hf : ∀ x, Counts 2 x → F x = 0) : sixPairs agg F = 0 := by
   simp only [sixPairs,twin_support agg F hf,mul_zero,add_zero]
 
@@ -94,43 +94,51 @@ theorem vectors_support (c : Option Bool) (k : ℕ) (F : Vector → ℝ)
 
 section Law
 
-variable [MeasurableSpace (Space (joint p agg t ht))]
-    [DiscreteMeasurableSpace (Space (joint p agg t ht))]
+variable {d : ℕ → Species.Draw Record} [MeasurableSpace (Space d)]
+    [DiscreteMeasurableSpace (Space d)] {z : ℝ}
 
-theorem sample_counts (c : Option Bool) :
-    ∀ᵐ u ∂sample (joint p agg t ht) (p.load t), Counts u.1 (readout (joint p agg t ht) u c) := by
-  let d := joint p agg t ht
-  let μ := sample d (p.load t)
-  have : IsProbabilityMeasure μ := probability d _ (p.load_pos ht).le
+theorem marginal_counts (hz : 0 ≤ z) (c : Option Bool)
+    (hs : ∀ k (F : Vector → ℝ), (∀ x, Counts k x → F x = 0) →
+      proposals z k * (d k).mean (fun r => F (r c)) = 0) :
+    ∀ᵐ u ∂sample d z, Counts u.1 (readout d u c) := by
+  let μ := sample d z
+  have : IsProbabilityMeasure μ := probability d _ hz
   let bad (k : ℕ) (x : Vector) := if Counts k x then (0:ℝ) else 1
   let S (k : ℕ) := {u : Space d | u.1 = k ∧ bad k (readout d u c) ∈ ({1} : Set ℝ)}
   have hn (k : ℕ) : μ (S k) = 0 := by
     apply (measureReal_eq_zero_iff (measure_ne_top μ _)).mp
-    have he := marginal d _ (p.load_pos ht).le k (fun r => bad k (r c)) {1}
+    have he := marginal d _ hz k (fun r => bad k (r c)) {1}
     let F (x : Vector) := ({1} : Set ℝ).indicator (1 : ℝ → ℝ) (bad k x)
-    exact he.trans ((conditional p agg t ht c k F).trans
-      (vectors_support p agg t c k F (by intro x hx; simp [F,bad,hx])))
+    exact he.trans (hs k F (by intro x hx; simp [F,bad,hx]))
   apply ae_iff.mpr
   apply measure_mono_null _ (measure_iUnion_null hn)
   intro u hu
   change ¬ Counts u.1 (readout d u c) at hu
   exact Set.mem_iUnion.mpr ⟨u.1,rfl,ite_eq_right hu⟩
 
-theorem sample_copy_bound :
-    CopyBound (sample (joint p agg t ht) (p.load t))
-      (fun u => toWeights (readout (joint p agg t ht) u)) (p.load t) := by
-  let d := joint p agg t ht
-  refine ⟨Sigma.fst,⟨fun _ _ => MeasurableSet.of_discrete,fun k => ?_⟩,fun f => ?_⟩
-  · simpa [Species.Draw.mean_const] using
-      (marginal d _ (p.load_pos ht).le k (fun _ => 0) Set.univ)
+theorem sample_bound (hz : 0 ≤ z)
+    (hs : ∀ c k (F : Vector → ℝ), (∀ x, Counts k x → F x = 0) →
+      proposals z k * (d k).mean (fun r => F (r c)) = 0) :
+    ProposalCounts (sample d z) Sigma.fst z ∧
+    ∀ f : Frame Taxon, ∀ᵐ u ∂sample d z,
+      |f.weight (toWeights (readout d u))| ≤ ((u.1:ℝ)+1)^4 := by
+  refine ⟨⟨fun _ _ => MeasurableSet.of_discrete,fun k => ?_⟩,fun f => ?_⟩
+  · simpa [Species.Draw.mean_const] using (marginal d _ hz k (fun _ => 0) Set.univ)
   · let i := key {f.x,f.y} {f.z,f.w}
-    filter_upwards [sample_counts p agg t ht i.1] with u hu
+    filter_upwards [marginal_counts hz i.1 (hs _)] with u hu
     obtain ⟨a,ha,he⟩ := hu i.2
     change |readout d u i.1 i.2| ≤ _
     rw [he,abs_of_nonneg (Nat.cast_nonneg _)]
     exact_mod_cast ha
 
 end Law
+
+theorem sample_copy_bound [MeasurableSpace (Space (joint p agg t ht))]
+    [DiscreteMeasurableSpace (Space (joint p agg t ht))] :
+    CopyBound (sample (joint p agg t ht) (p.load t))
+      (fun u => toWeights (readout (joint p agg t ht) u)) (p.load t) :=
+  ⟨Sigma.fst,sample_bound (d := joint p agg t ht) (p.load_pos ht).le
+    (fun c k F hf => (conditional p agg t ht c k F).trans (vectors_support p agg t c k F hf))⟩
 
 include ht in
 /-- A common family vector realizes the projected rows, with symmetric

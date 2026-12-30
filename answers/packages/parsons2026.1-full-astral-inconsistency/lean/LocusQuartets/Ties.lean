@@ -89,7 +89,7 @@ theorem Marginals.boundary (h : Marginals μ W B b z) (hz : 0 ≤ z) (hs : z ≤
     by_contra! hne
     exact (not_lt.mpr (hu B)) (hn U hne.1 hne.2)
   obtain ⟨h₂,h₀⟩ := h.tie hz hs hc ht
-  obtain ⟨hpos,hneg⟩ := balanced_sign h₂ hi.1 hi.2.1 h₀ (hi.nonzero he)
+  obtain ⟨hpos,hneg⟩ := balanced_sign h₂ hi.1 hi.2.1 h₀ hi.2.2
   have hm (n : ℕ) : Measurable fun ω => sampleMean (vote W B T) ω n := by
     simp only [sampleMean,vote,difference,Frame.weight]
     exact (Finset.measurable_fun_sum _ fun _ _ => Finset.measurable_fun_sum _

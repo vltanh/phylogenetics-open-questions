@@ -74,9 +74,17 @@ theorem transition (p : Rates) (agg : Bool) (B T : Tree) (g j : Curve)
     (hp : p.u = 0) (hb : TrueTree B) (ht : FalseTree T)
     (hg : p.Calibrated agg g) (hj : Other p agg j) :
     ∃ q, Leading 2 q (p.threshold agg) ∧ ∀ᶠ t in 𝓝[>] 0,
-      Crossing (p.response g) q t ∧ PopulationPhase p agg g j B T q t ∧
-      Phase p agg g j B T q t := by
-  exact exact_population_transition hp hb ht hg hj
+      Crossing (p.response g) q t ∧ TrialPhase p agg g j B T q t := by
+  exact exact_trial_transition hp hb ht hg hj
+
+theorem trial_witness (p : Rates) (agg : Bool) (B T : Tree)
+    (hp : p.u = 0) (hb : TrueTree B) (ht : FalseTree T) :
+    ∃ g j, p.Calibrated agg g ∧ Other p agg j ∧
+      ∀ t s, 0 < t → 0 ≤ s → s ≤ t →
+        ∃ (Ω : Type) (_ : MeasurableSpace Ω) (μ : Measure Ω) (_ : IsProbabilityMeasure μ)
+          (Y : Ω → Weights Taxon) (K : Ω → ℕ),
+            Trial p agg g j B T t s μ Y K ∧ ∀ ω A C, Y ω A C = Y ω C A := by
+  exact Coupling.trial_witness p agg hb ht hp
 
 theorem thresholds (p : Rates) : 0 < p.threshold true ∧ p.threshold true < p.threshold false := by
   exact ⟨p.threshold_pos true, p.threshold_order⟩
