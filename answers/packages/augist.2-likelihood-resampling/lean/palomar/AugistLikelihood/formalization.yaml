@@ -1,69 +1,294 @@
-version: "v0.4"
+version: v0.4
 project:
-  name: "Gene-topology likelihoods for AUGIST resampling"
-  description: "Coalescent topology likelihoods and exact finite replicate-wise decisions."
-  authors: ["Formal Phylogenetics research draft"]
-  license: "Apache-2.0"
-  responsible_maintainers: ["The-Anh Vu-Le"]
-classification:
-  arxiv: ["q-bio.PE", "stat.CO"]
-  msc2020: ["60J28", "62P10", "92D15"]
+  name: Gene-topology likelihoods for AUGIST resampling
+  description: A finite ancestral-configuration model gives the multispecies coalescent score of a rooted gene
+    topology. Grouping proportional score vectors computes the entire replicate law. Marginal constraints give
+    attained support intervals. A Mesquite tree block filler searches finite panels and outputs weighted winners.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
 sources:
-  - title: "Gene-topology likelihoods for AUGIST resampling"
-    authors: ["Formal Phylogenetics research draft"]
-    type: original-proof
-    location: "../../../docs/paper.pdf"
-    relationship: other
-    note: "Manuscript and executable checks are bundled."
-  - title: "AUGIST: inferring species trees while accommodating gene tree uncertainty"
-    authors: ["Jeffrey C. Oliver"]
-    type: published
-    location: "Sections 2 and 3, pp. 2932–2933"
-    relationship: background
-    note: "Defines draw-and-optimize resampling and asks for a coalescent likelihood criterion."
-    author_endorsement: not-contacted
+- title: Gene-topology likelihoods for AUGIST resampling
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.tex
+  relationship: other
+  note: The model takes the first-event and uniform-pair laws as inputs. The parent map and species leaf assignments
+    encode the trees. The checks on implementations, NEXUS handling, numerical precision, simplex search and
+    biological applicability are outside Lean.
+- title: 'AUGIST: inferring species trees while accommodating gene tree uncertainty'
+  authors:
+  - Jeffrey C. Oliver
+  type: article
+  location: https://doi.org/10.1093/bioinformatics/btn556
+  relationship: background
+  note: Sections 2 and 3 define the resampling procedure and ask for a coalescent likelihood criterion.
+  author_endorsement: not-contacted
+  id: doi:10.1093/bioinformatics/btn556
+- title: 'Estimating Species Phylogeny from Gene-Tree Probabilities Despite Incomplete Lineage Sorting: An
+    Example from Melanoplus Grasshoppers'
+  authors:
+  - Bryan C. Carstens
+  - L. Lacey Knowles
+  id: doi:10.1080/10635150701405560
+  type: article
+  location: https://doi.org/10.1080/10635150701405560
+  relationship: background
+  author_endorsement: not-contacted
+  note: Page 403 gives the ESP-COAL product likelihood.
+- title: Gene Tree Distributions under the Coalescent Process
+  authors:
+  - James H. Degnan
+  - Laura A. Salter
+  id: doi:10.1111/j.0014-3820.2005.tb00891.x
+  type: article
+  location: https://doi.org/10.1111/j.0014-3820.2005.tb00891.x
+  relationship: background
+  author_endorsement: not-contacted
+  note: Count transitions and coalescent histories for a gene topology.
+- title: Coalescent-Based Species Tree Inference from Gene Tree Topologies under Incomplete Lineage Sorting
+    by Maximum Likelihood
+  authors:
+  - Yufeng Wu
+  id: doi:10.1111/j.1558-5646.2011.01476.x
+  type: article
+  location: https://doi.org/10.1111/j.1558-5646.2011.01476.x
+  relationship: background
+  author_endorsement: not-contacted
+  note: The STELLS ancestral-configuration algorithm.
+- title: 'The Influence of Sampling Design on Species Tree Inference: A New Relationship for the New World
+    Chickadees (Aves: Poecile)'
+  authors:
+  - Rebecca B. Harris
+  - Matthew D. Carling
+  - Irby J. Lovette
+  id: doi:10.1111/evo.12280
+  type: article
+  location: https://doi.org/10.1111/evo.12280
+  relationship: background
+  author_endorsement: not-contacted
+  note: Page 505 describes likelihood analysis of resampled blocks with STEM and STELLS.
+classification:
+  arxiv:
+  - q-bio.PE
+  - stat.CO
+  msc2020:
+  - 60J28
+  - 62P10
+  - 90C05
+  - 92D15
+related_formalizations: []
 status:
-  scope: "Six theorem targets with explicit proof placeholders."
-  sorry_count: 6
+  scope: A coalescent topology criterion within AUGIST. The finite rate recurrence, compatible history and
+    species recursions, rational evaluation, exact grouping, tie weights, posterior identity, attainable expectations,
+    envelope certificates and sharp triplet example.
+  sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+  question_status: Claimed
+  result_status: Claimed
+  compiled: true
 automation:
   methods:
-    - method: agent
-      models: ["GPT-6.2"]
-      framework: "OpenAI Codex"
-      tool_setup: "Source audit, derivations, Python and Java implementation, exact and native checks, manuscript and Lean drafts."
+  - method: agent
+    framework: Lean 4, Python and Java
+    tool_setup: Pinned Lean and Mathlib, dependency audit, Comparator and exact rational calculations.
+    prompting_notes: Check the count transitions, compatible histories, profile order, ties and marginal constraints.
+      Compare Mesquite output with exact scores.
+  notes: Challenge imports shared definitions. Solution imports the proof library.
 fidelity:
-  divergences: "The Lean targets abstract over compatible coalescent paths and finite score tables. The full population recursion, the repeated-locus induction, the Java numerical approximation and the Mesquite API are given in the manuscript and executable source."
+  divergences: The model takes the first-event and uniform-pair laws as inputs. The parent map and species
+    leaf assignments encode the trees. The checks on implementations, NEXUS handling, numerical precision,
+    simplex search and biological applicability are outside Lean.
 review:
-  status: self-assessed
-  reviewers: ["OpenAI Codex"]
-  notes: "Source pins, archive and test outputs were checked. Lean and Comparator compilation were deferred."
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: The review covers the model, ancestry recursion, projective law, coupling certificates and the effect
+    of tied weights in real Mesquite projects.
 alignment:
-  namespace: "AugistLikelihoodChallenge"
+  namespace: AugistLikelihoodChallenge
   statements:
-    - source: "Theorem 1, factorization of branch path mass by the lineage count"
-      lean: "AugistLikelihoodChallenge.branchConfigurationMass"
-      module: "AugistLikelihood.Solution"
-      status: draft
-    - source: "Theorem 2, integrate the first coalescent event"
-      lean: "AugistLikelihoodChallenge.deathTransitionIntegral"
-      module: "AugistLikelihood.Solution"
-      status: draft
-    - source: "Theorem 3, normalization commutes with score product"
-      lean: "AugistLikelihoodChallenge.normalizeProduct"
-      module: "AugistLikelihood.Solution"
-      status: draft
-    - source: "Theorem 3, exact independent-locus convolution"
-      lean: "AugistLikelihoodChallenge.groupedReplicateLaw"
-      module: "AugistLikelihood.Solution"
-      status: draft
-    - source: "Theorem 3, uniform weight over distinct maximizing topologies"
-      lean: "AugistLikelihoodChallenge.topologyTieMass"
-      module: "AugistLikelihood.Solution"
-      status: draft
-    - source: "Section 3, coupling changes winning frequencies at fixed marginals"
-      lean: "AugistLikelihoodChallenge.coupledMarginals"
-      module: "AugistLikelihood.Solution"
-      status: draft
-acknowledgements: "Jeffrey C. Oliver, Yufeng Wu, the Mesquite project, Lean and Mathlib."
+  - source: thm:integral
+    lean: AugistLikelihoodChallenge.deathTransitionIntegral
+    module: AugistLikelihood.Solution
+    status: formalized
+  - source: lem:bounds
+    lean: AugistLikelihoodChallenge.termBounds
+    module: AugistLikelihood.Solution
+    status: formalized
+  - source: thm:recursion
+    lean: AugistLikelihoodChallenge.countRecursion
+    module: AugistLikelihood.Solution
+    status: formalized
+  - source: lem:diagonal
+    lean: AugistLikelihoodChallenge.countDiagonal
+    module: AugistLikelihood.Solution
+    status: formalized
+  - source: thm:rational
+    lean: AugistLikelihoodChallenge.countRational
+    module: AugistLikelihood.Solution
+    status: formalized
+  - source: thm:stochastic
+    lean: AugistLikelihoodChallenge.countStochastic
+    module: AugistLikelihood.Solution
+    status: formalized
+  - source: thm:rootcount
+    lean: AugistLikelihoodChallenge.rootCount
+    module: AugistLikelihood.Solution
+    status: formalized
+  - source: lem:factor
+    lean: AugistLikelihoodChallenge.branchConfigurationMass
+    module: AugistLikelihood.Solution
+    status: formalized
+  - source: lem:merge
+    lean: AugistLikelihoodChallenge.mergeCard
+    module: AugistLikelihood.Solution
+    status: formalized
+  - source: lem:layers
+    lean: AugistLikelihoodChallenge.pathCard
+    module: AugistLikelihood.Solution
+    status: formalized
+  - source: lem:pathrange
+    lean: AugistLikelihoodChallenge.pathRange
+    module: AugistLikelihood.Solution
+    status: formalized
+  - source: lem:expansion
+    lean: AugistLikelihoodChallenge.pathExpansion
+    module: AugistLikelihood.Solution
+    status: formalized
+  - source: thm:history
+    lean: AugistLikelihoodChallenge.forwardHistory
+    module: AugistLikelihood.Solution
+    status: formalized
+  - source: thm:branch
+    lean: AugistLikelihoodChallenge.branchValue
+    module: AugistLikelihood.Solution
+    status: formalized
+  - source: lem:root
+    lean: AugistLikelihoodChallenge.rootHistory
+    module: AugistLikelihood.Solution
+    status: formalized
+  - source: lem:branchrange
+    lean: AugistLikelihoodChallenge.branchRange
+    module: AugistLikelihood.Solution
+    status: formalized
+  - source: thm:range
+    lean: AugistLikelihoodChallenge.geneRange
+    module: AugistLikelihood.Solution
+    status: formalized
+  - source: lem:dual
+    lean: AugistLikelihoodChallenge.branchExpansion
+    module: AugistLikelihood.Solution
+    status: formalized
+  - source: thm:species
+    lean: AugistLikelihoodChallenge.speciesTable
+    module: AugistLikelihood.Solution
+    status: formalized
+  - source: thm:kernel
+    lean: AugistLikelihoodChallenge.speciesRoot
+    module: AugistLikelihood.Solution
+    status: formalized
+  - source: thm:gene
+    lean: AugistLikelihoodChallenge.topologyRational
+    module: AugistLikelihood.Solution
+    status: formalized
+  - source: thm:triplet
+    lean: AugistLikelihoodChallenge.tripletScore
+    module: AugistLikelihood.Solution
+    status: formalized
+  - source: thm:projective
+    lean: AugistLikelihoodChallenge.normalizeProduct
+    module: AugistLikelihood.Solution
+    status: formalized
+  - source: lem:winners
+    lean: AugistLikelihoodChallenge.scaleWinners
+    module: AugistLikelihood.Solution
+    status: formalized
+  - source: lem:ties
+    lean: AugistLikelihoodChallenge.topologyTieMass
+    module: AugistLikelihood.Solution
+    status: formalized
+  - source: thm:minimal
+    lean: AugistLikelihoodChallenge.minimalState
+    module: AugistLikelihood.Solution
+    status: formalized
+  - source: lem:regroup
+    lean: AugistLikelihoodChallenge.expectRegroup
+    module: AugistLikelihood.Solution
+    status: formalized
+  - source: lem:combine
+    lean: AugistLikelihoodChallenge.expectProduct
+    module: AugistLikelihood.Solution
+    status: formalized
+  - source: thm:grouped
+    lean: AugistLikelihoodChallenge.groupedReplicateLaw
+    module: AugistLikelihood.Solution
+    status: formalized
+  - source: thm:resample
+    lean: AugistLikelihoodChallenge.replicateLaw
+    module: AugistLikelihood.Solution
+    status: formalized
+  - source: lem:unit
+    lean: AugistLikelihoodChallenge.replicateMass
+    module: AugistLikelihood.Solution
+    status: formalized
+  - source: lem:reported
+    lean: AugistLikelihoodChallenge.reportedMass
+    module: AugistLikelihood.Solution
+    status: formalized
+  - source: thm:decision
+    lean: AugistLikelihoodChallenge.winnerLaw
+    module: AugistLikelihood.Solution
+    status: formalized
+  - source: thm:unit
+    lean: AugistLikelihoodChallenge.winnerMass
+    module: AugistLikelihood.Solution
+    status: formalized
+  - source: thm:majority
+    lean: AugistLikelihoodChallenge.majorityCompatible
+    module: AugistLikelihood.Solution
+    status: formalized
+  - source: lem:bayes
+    lean: AugistLikelihoodChallenge.interimIdentity
+    module: AugistLikelihood.Solution
+    status: formalized
+  - source: lem:mix
+    lean: AugistLikelihoodChallenge.admissibleMixture
+    module: AugistLikelihood.Solution
+    status: formalized
+  - source: thm:interval
+    lean: AugistLikelihoodChallenge.attainedInterval
+    module: AugistLikelihood.Solution
+    status: formalized
+  - source: thm:dual
+    lean: AugistLikelihoodChallenge.dualBounds
+    module: AugistLikelihood.Solution
+    status: formalized
+  - source: thm:vote
+    lean: AugistLikelihoodChallenge.majorityVote
+    module: AugistLikelihood.Solution
+    status: formalized
+  - source: prop:coupled
+    lean: AugistLikelihoodChallenge.coupledMarginals
+    module: AugistLikelihood.Solution
+    status: formalized
+  - source: prop:independent
+    lean: AugistLikelihoodChallenge.independentMajority
+    module: AugistLikelihood.Solution
+    status: formalized
+  - source: lem:layersharp
+    lean: AugistLikelihoodChallenge.layerWitness
+    module: AugistLikelihood.Solution
+    status: formalized
+  - source: thm:sharp
+    lean: AugistLikelihoodChallenge.sharpMajority
+    module: AugistLikelihood.Solution
+    status: formalized
+acknowledgements: Lean 4 and Mathlib
