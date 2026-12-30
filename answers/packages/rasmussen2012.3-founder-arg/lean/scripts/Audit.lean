@@ -1,0 +1,14 @@
+module
+import FounderARG.Solution
+
+#print axioms FounderARGChallenge.ancestry_mass_bound
+#print axioms FounderARGChallenge.ancestry_preserves_site_union
+#print axioms FounderARGChallenge.kingman_merger_rate
+#print axioms FounderARGChallenge.zero_crossover_full_masks
+#print axioms FounderARGChallenge.next_normalizes
+#print axioms FounderARGChallenge.positive_founder_path
+#print axioms FounderARGChallenge.conditional_trace_exact
+#print axioms FounderARGChallenge.kernel_stochastic
+#print axioms FounderARGChallenge.truncation_bound
+#print axioms FounderARGChallenge.two_site_generator_terms
+#print axioms FounderARGChallenge.two_site_ratio_coefficient

@@ -1,0 +1,193 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Varp}{\mathcal X}
+\newcommand{\Potts}{M_{q,\lambda}}
+\newcommand{\TV}{d_{\mathrm{TV}}}
+\title{Robust reconstruction of critical Potts broadcasts on regular trees}
+\author{The-Anh Vu-Le\thanks{Research direction and supervision. OpenAI Codex developed the proof and prepared the draft.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We classify robust reconstruction at the Kesten--Stigum equality for symmetric
+Potts channels on every admissible regular rooted tree. Nonzero signal survives
+arbitrarily strong boundary noise for at least five states, and for four
+antiferromagnetic states at degrees 9 through 24. In the other cases sufficiently
+strong boundary noise removes the root signal. All three perturbations of Janson
+and Mossel are covered, including marked erasures and channels with a zero
+diagonal. The four-state calculation uses a cubic posterior drift after
+correcting for the transient third and fourth moments.
+\end{abstract}
+
+\section{Model and statement}
+
+Fix integers $q,B\ge2$ and the symmetric stochastic matrix
+\[
+\Potts=\lambda I+(1-\lambda)J_q,\qquad
+J_q(i,j)=1/q,\qquad -1/(q-1)\le\lambda\le1 .
+\]
+Each child independently applies this matrix to its parent's state, starting with a uniform root. Use the ordered $B$-ary tree with observations at depth $n$ through independent copies of a given leaf channel. Janson and Mossel's Definition~1.1 \cite{JM} calls the problem robust-solvable if for every finite $k$ some fixed root pair has a positive lower limit of the total variation distance with leaf channel $\Potts^k$. Their $\nu$-robust and erasure-robust variants use leaf reset to a full-support law $\nu$ or marked erasure, respectively, at every fixed rate below one.
+
+\begin{theorem}\label{thm:classification}
+Assume $B\lambda^2=1$. For each of the three perturbations in Definition~1.1 the critical symmetric Potts channel is robust-solvable exactly in the following cases:
+\[
+q\ge5,\qquad\text{or}\qquad
+q=4,\quad \lambda<0,\quad 9\le B\le24.
+\]
+The admissible endpoints $\lambda=-1/(q-1)$ are included. In the positive cases the lower limit is positive for every distinct root pair. In the remaining cases, total variation tends to zero for all root pairs when $k$ is sufficiently large, or when the reset or erasure rate is sufficiently close to one.
+\end{theorem}
+
+\section{Posterior recursion and a uniform quadratic estimate}
+
+For an experiment with state $i$ and observation $Y$, let $P_i$ denote the observation law given $i$, and let $P=q^{-1}\sum_i P_i$ denote the marginal. Each observation with positive marginal probability defines the posterior perturbation $u_i(Y)=dP_i/dP(Y)-1$. Write $\langle z\rangle=q^{-1}\sum_i z_i$, $\|z\|^2=\langle z^2\rangle$, where products and powers inside angle brackets are coordinatewise. The vector $u$ belongs to the compact convex set
+\[
+K=\{u\in\mathbb R^q:\langle u\rangle=0,\quad u_i\ge-1\}.
+\]
+Taken under the marginal, $\E u=0$. Put $x=\Varp(u)=\E\|u\|^2$, and $y_p=\E\|u\|^p$. An experiment is symmetric here when the marginal law of $u$ is invariant under all permutations of its coordinates. The identity
+$\TV(P_i,P_j)=\tfrac12\E|u_i-u_j|$ gives the upper bound $\sqrt{qx}$ for every pair. For a symmetric experiment the second moment of $u_i-u_j$ is $2qx/(q-1)$ for each $i\ne j$. Since $|u_i-u_j|\le q$, every such pair has distance at least $x/(q-1)$.
+
+Consider child experiments, independent given their respective child states, with marginal posterior vectors $u_1,\dots,u_B$. Their product marginal is a reference law under which the $u_j$ are independent. The parent observation law relative to this reference has density $D$, and the parent posterior perturbation is $u'$ on the event $D>0$, where
+\[
+a_j=\lambda u_j,\quad P_i^*=\prod_{j=1}^B(1+a_{ji}),\quad
+D=\langle P^*\rangle,\quad u'_i=P_i^*/D-1 .
+\]
+If the child experiments are symmetric, so is the parent, by simultaneous permutation in these formulas. Consequently parent moments are reference expectations of $D$ times the corresponding functions of $u'$, with integrand zero at $D=0$. Retaining only child $j$ yields posterior $a_j$, so conditional Jensen gives $x'\ge\lambda^2\max_j \Varp(u_j)$.
+
+\begin{lemma}\label{lem:quadratic}
+Take independent, possibly nonidentically distributed symmetric child experiments with common $\Varp(u_j)=x$ and put $Y_p=\max_j\E\|u_j\|^p$. There is a constant $C=C(q,B,\lambda)$ such that at every admissible critical channel
+\begin{align}
+|x'-B\lambda^2x|&\le Cx^2,\\
+\left|x'-B\lambda^2x-{B\choose2}\lambda^4\frac{q-4}{q-1}x^2\right|
+ &\le C(x^{3/2}\sqrt{Y_4}+x^3),\\
+y_4' &\le B\lambda^4Y_4+Cx^2 .
+\end{align}
+\end{lemma}
+
+\begin{proof}
+First suppose every entry of $\Potts$ is positive. Then all factors $1+a_{ji}$ are uniformly positive on $K^B$, and the moment integrands extend smoothly to a neighborhood of this product. For the zero-diagonal case $\lambda=-1/(q-1)$, take a small fixed radius $r>0$. If $\|u_j\|\le r$, every factor is uniformly positive. Each of the other children has at most one coordinate where its factor falls below $q/(2(q-1))$, since $1+a_{ji}=q(1-p_{ji})/(q-1)$ for child posterior $p_{ji}=(1+u_{ji})/q$. With fewer than $q$ children outside radius $r$, there is a coordinate with all factors uniformly positive, giving $D\ge c>0$. Use a smooth cutoff in $D$ which is zero on $D\le c/2$ and one on $D\ge c$. On the support of the cutoff the same smooth integrand is available. The discarded expectation of each bounded integrand is $O(x^q)$ by independence and the second moment bound, and one-child integrands are unaffected. At criticality with $B\ge2$, a zero diagonal can only occur if $q\ge3$.
+
+Here is the Taylor estimate used for this proof and subsequently. For any smooth integrand $F$ of the child vectors, write it as a sum of terms indexed by subsets $S$ of children, by successively taking the value at zero in each vector or subtracting that value. In reference expectation, the contribution of $S$ can be computed by replacing each subtraction in $S$ by subtraction of both its value and its linear part at zero in that variable. The added linear part has expectation zero by independence and centering, irrespective of the other variables. Taylor's formula applied twice per variable then bounds that expectation by a constant times $\prod_{j\in S}\E\|a_j\|^2$. If $F$ vanishes to degree $L$ at zero, the bound can also retain the factor $(\sum_{j\in S}\|a_j\|)^{(L-2|S|)_+}$ inside the expectation. Indeed the integrated mixed derivative has order $2|S|$ and vanishes to order $(L-2|S|)_+$ at zero, with all necessary higher derivatives bounded on the compact product. This reasoning applies to the remainder after subtracting any given multivariate Taylor polynomial. Thus an expected Taylor monomial with an active child to degree one vanishes, and any remaining Taylor error keeps at least two powers in every active child.
+
+For $x'$ the empty term vanishes and the singleton sum is $B\lambda^2x$. Subsets with at least two children contribute $O(x^2)$. For its leading pair term, take two vectors $a,b$ and set
+\[
+s=a+b,\quad h=\langle ab\rangle,\quad c=ab-h.
+\]
+The integrand is $\langle(s+c)^2\rangle/(1+h)$. The degree-four terms with both children to degree two have expectation
+\[
+\E\langle a^2b^2\rangle-3\E h^2
+   =\lambda^4x^2\left(1-\frac{3}{q-1}\right).
+\]
+The first equality follows from $\langle c^2\rangle=\langle a^2b^2\rangle-h^2$ and the $-2h^2$ term of $-h\langle s^2\rangle$. For the second, each child has coordinate variance $\lambda^2x$ and off-diagonal covariance $-\lambda^2x/(q-1)$, by permutation symmetry and zero coordinate sum. The Taylor remainder for a pair is bounded by $O(x\max_j\E\|a_j\|^3)=O(x^{3/2}\sqrt{Y_4})$. All sets of at least three children and the zero-diagonal cutoff error give $O(x^3)$. For the fourth moment the singleton terms are exactly $\sum_j\lambda^4\E\|u_j\|^4$ and the other terms are $O(x^2)$ by the same mixed derivative estimate. This proves all three bounds.
+\end{proof}
+
+\section{Moment bounds along the recursion}
+
+For the rest of the proof the child experiments at each step have the same law. Denote by $x_n,y_{p,n}$ the moments after $n$ upward steps. In the four-state case we also use a signed third moment $m_n$. Identify the four states with the group $(\mathbb Z/2\mathbb Z)^2$ and express $u=U_1\chi_1+U_2\chi_2+U_3\chi_3$ in its three nonconstant Walsh characters. They form an orthonormal basis for the mean-zero space. Each permutation of the states acts by some permutation and an even number of sign changes of the three coordinates; translations give the four choices of signs, and automorphisms give all permutations. Put $m=\E U_1U_2U_3$. Permutation invariance means the covariance of $U$ is scalar, equal to $(x/3)I_3$, and the only potentially nonzero moments of total degree three are the permutations of $m$.
+
+\begin{lemma}\label{lem:bounds}
+For each channel of Theorem~\ref{thm:classification} there are constants $K_4>0$ and $\eta>0$ as follows. Start with any symmetric experiment with $0<x_0\le\eta$. There is an integer $T=O(1+\log(1/x_0))$ such that $x_t\in[x_0/2,2x_0]$ for $0\le t\le T$, and
+\[
+ y_{4,n}\le K_4 x_n^2 \qquad(n\ge T).
+\]
+For $q=4$ there are also constants $K_6,K_m$ such that $y_{6,n}\le K_6x_n^3$ and $|m_n|\le K_m x_n^2$ for $n\ge T$. The constants are independent of the starting experiment.
+\end{lemma}
+
+\begin{proof}
+For $q=4$ the anchored estimate in Lemma~\ref{lem:quadratic} also gives
+\begin{equation}\label{eq:higher-controls}
+ y_6'\le \alpha_6 y_6+C(xy_4+x^3),\qquad
+ |m'|\le |\lambda|\,|m|+Cx^2,
+ \qquad \alpha_6=B\lambda^6.
+\end{equation}
+Indeed the sixth-moment integrand vanishes to order six at zero. For two active children the extra factor $(\|a\|+\|b\|)^2$ gives contributions bounded by $C(xy_4+ (\E\|u\|^3)^2)$, with $(\E\|u\|^3)^2\le xy_4$. Three or more active children contribute $O(x^3)$ for $x\le1$. Singleton terms give the exact sixth-moment multiplier. For the signed third moment the singleton multiplier is $B\lambda^3=\lambda$. All other subsets contribute $O(x^2)$. The zero-diagonal cutoff contributes $O(x^4)$ in both bounds, within the displayed errors. By increasing constants, the inequalities hold for the full bounded range of $x$.
+
+Let $\alpha_4=B\lambda^4=1/B$, and when applicable $\alpha_6=1/B^2$. All the multipliers in the moment bounds have modulus less than one. Fix $r\in(0,1)$ larger than $\alpha_4,\alpha_6,|\lambda|$. All initial moments in the lemma are $O(x_0)$ by bounded support. Choose $T$ an integer proportional to $1+\log(1/x_0)$ large enough to make $r^T\le x_0^2$. The estimate $|x'-x|\le Cx^2$ implies that $x_t\in[x_0/2,2x_0]$ up through $T$ for sufficiently small $x_0$: while that interval holds, the total variation over $T$ steps is at most $4CTx_0^2<x_0/2$, which prevents the first exit. The fourth-moment recurrence and the signed bound give $y_{4,t},|m_t|\le C(r^t x_0+x_0^2)$ throughout this period. For the sixth moment, substitute the fourth-moment bound into \eqref{eq:higher-controls} and sum the geometric convolution. Since $r>\alpha_6$, the result is $y_{6,t}\le C(r^t x_0+x_0^3)$. Thus the required ratios are bounded at time $T$ by constants independent of the initial law.
+
+For propagation fix $\delta\in(0,1)$ small enough that
+\[
+(1-C\delta)^2>\max(\alpha_4,|\lambda|),\qquad
+(1-C\delta)^3>\alpha_6,qquad 1-C\delta>0
+\]
+using the constant in $|x'-x|\le Cx^2$. In a step with $x\le\delta$, the fourth-moment bound is invariant with a sufficiently large $K_4$, since $y_4'\le(\alpha_4K_4+C)x^2$ and $x'\ge(1-C\delta)x$. With $K_4$ fixed, the sixth and third bounds follow in the same way from \eqref{eq:higher-controls} with larger constants $K_6,K_m$. If $x>\delta$, the next value is $x'\ge\lambda^2\delta$ and the output posterior lies in $K$, so all next ratios are bounded by a constant. Choose the constants also to cover these steps and the ratios at $T$. Induction gives the claims.
+\end{proof}
+
+\section{Four states at cubic order}
+
+Assume $q=4$ and the moment bounds established above. Put $s=x/3$, $A=y_4/3$, $m=\E U_1U_2U_3$, $C_j={B\choose j}$ and $\alpha_4=B\lambda^4$. The following recursions use a constant in each error which is uniform over the moment bounds in Lemma~\ref{lem:bounds}:
+\begin{align}
+ m'&=\lambda m +6 C_2\lambda^4s^2+O(x^{5/2}),\\
+ A'&=\alpha_4 A +10 C_2\lambda^4s^2+O(x^{5/2}),\\
+ x'&=x+C_2(6\lambda^6s A-24\lambda^5s m)
+                -42 C_3\lambda^6s^3+O(x^{7/2}).\label{eq:cubic}
+\end{align}
+Here is the derivation. Under the product reference law let $N$ denote the three nonconstant Walsh coefficients of $P^*$, so the parent Walsh coordinates are $N/D$. The three integrands for $m',A',x'$ are respectively $N_1N_2N_3/D^2$, $|N|^4/(3D^3)$, and $|N|^2/D$. For all singleton terms the coefficients are exact. For two active children with edge vectors $w,z\in\mathbb R^3$, put
+\[
+ H=w\cdot z,\qquad S=w+z,\qquad Q_i=w_jz_k+w_kz_j
+ \quad(\{i,j,k\}=\{1,2,3\}).
+\]
+Then $D=1+H$, $N=S+Q$. Each edge vector has scalar covariance $v I_3$ with $v=\lambda^2s$, signed third moment $t=\lambda^3m$, and fourth moment $\E|w|^4/3=\lambda^4 A$. The degree-four pair contribution to $m'$ is $\sum_i\E Q_i S_j S_k=6v^2$, since for each $i$ the surviving terms have expectation $2v^2$. For $A'$ it is $(2\E|w|^2\E|z|^2+4\E H^2)/3=10v^2$. The two estimates have error $O(x^{5/2})$ after the anchored Taylor bound through degree four, since terms with three or more children are $O(x^3)$.
+
+For $x'$ the degree-four pair term has zero expectation by Lemma~\ref{lem:quadratic}. The degree-five pair term is $-2H S\cdot Q$ and its expectation is $-24vt$: the $w_iw_jz_k$ terms of $S\cdot Q$ with distinct indices occur twice each for a given $k$, and multiplying by $H$ forces its $z$ index to be $k$. The symmetric terms with two $z$ coordinates contribute equally. The degree-six terms are $H^2|S|^2-H|Q|^2$. The expectation of $H^2(|w|^2+|z|^2)$ is $6v\lambda^4 A$. The remaining terms have block degrees $(3,3)$ and contribute $O(m^2)=O(x^4)$.
+
+For three active children only the multidegree $(2,2,2)$ survives at total degree six. Its expectation depends only on the common scalar covariance. To compute it, use edge vectors equal to independently signed coordinate axes uniformly, so $v=1/3$. In the full degree-six formula subtract the three pair terms. Scale every vector by a formal variable $z$, then take the coefficient of $z^6$ and average the signs. Write $N=zS+z^2Q+z^3R$ and $D=1+z^2H+z^3L$. The coefficient before subtracting pair terms is
+\[
+ |R|^2-(|Q|^2+2S\cdot R)H-2(S\cdot Q)L+|S|^2H^2 .
+\]
+For clarity, the contributions can be counted by the relative axes; in the table $a,b,c\in\{-1,1\}$ are their respective signs, $e_i$ are coordinate axes, and displayed cases are representatives of all relabelings.
+\[
+\begin{array}{c|c|c|c|c|c|r|r}
+\text{Axes}&S&Q&R&H&L&\text{Count}&\text{Residual mean}\\\hline
+111 &(a+b+c)e_1&0&abc e_1&ab+ac+bc&0&3&10\\
+112 &(a+b)e_1+c e_2&c(a+b)e_3&abc e_2&ab&0&18&-2\\
+123 &(a,b,c)&(bc,ac,ab)&0&0&abc&6&-6
+\end{array}
+\]
+For $111$ the full sign average is $16$ and the three pair averages are $2$ each. For $112$ they are $0$ and $2,0,0$, respectively. For $123$ the full average is $-6$ and the pairs vanish. Therefore the expected triple coefficient at $v=1/3$ is $(30-36-36)/27=-42/27$, or $-42v^3$ at arbitrary $v$. This gives the cubic term for each triple.
+
+For each pair or triple the Taylor error of order seven, with two factors from every active block, has expectation $O(x^{7/2})$. This follows by expanding $(\sum\|a_j\|)^{7-2|S|}$ in the anchored bound and using $\E\|u\|^k=O(x^{k/2})$ for $2\le k\le6$ by Lemma~\ref{lem:bounds} and Cauchy--Schwarz. Four or more active blocks and the possible cutoff contribute $O(x^4)$. This proves \eqref{eq:cubic} and its error order.
+
+A scalar incorporating the decaying moments gives a usable sign even if the third or fourth moment has yet to track its limiting ratio. Define
+\[
+ k_A=6C_2\lambda^6,\qquad k_m=-24C_2\lambda^5,\qquad
+ F=x+\frac{k_A}{1-\alpha_4}s A+\frac{k_m}{1-\lambda}s m.
+\]
+Here $F=x+O(x^3)$ and replacing $s'$ by $s$ in the change of the two correction terms costs $O(x^4)$, since $|x'-x|\le Cx^2$ and $A',|m'|=O(x^2)$. Substituting the recursions cancels both terms linear in $A,m$. Using $B\lambda^2=1$ gives
+\[
+\begin{aligned}
+F'-F&=\bigl(-42C_3\lambda^6+5 k_A+3(1+\lambda)k_m\bigr)s^3+O(x^{7/2})\\
+&=-2C_2\lambda^6\bigl[7(B+1)+36/\lambda\bigr]s^3+O(x^{7/2}).
+\end{aligned}
+\]
+For $\lambda>0$ the coefficient is negative. For $\lambda<0$ admissibility is $B\ge9$, and the coefficient is positive when $7(B+1)<36\sqrt B$. Squaring gives $49(B+1)^2-1296 B<0$. This polynomial is strictly increasing for $B\ge 13$, is negative at both $9$ and $24$, and is positive at $25$. Convexity gives strict negativity for all integers $9\le B\le24$ and positivity for $B\ge25$.
+
+\section{From the small-information sign to robust reconstruction}
+
+Use $F=x$ when $q\ne4$. By Lemmas~\ref{lem:quadratic} and \ref{lem:bounds}, and by the four-state calculation, there are constants $c,\delta_*>0$ such that $0<x_n\le\delta_*$ and $n\ge T$ entail $x_n/2\le F_n\le 2x_n$. The drift satisfies $F_{n+1}-F_n\ge c x_n^p$ in the positive cases of Theorem~\ref{thm:classification}, and $F_{n+1}-F_n\le-c x_n^p$ in the negative ones. Here $p=2$ for $q\ne4$ and $p=3$ for $q=4$. All constants can be chosen independently of the initial symmetric experiment with sufficiently small $x_0$.
+
+In a positive case, at every entry into $x_n\le\delta_*$ after a step outside it we have $x_n\ge\lambda^2\delta_*$ by the one-child inequality. During each consecutive run inside this set, $F_n$ is nondecreasing and hence $x_n$ remains bounded below by one quarter of the entry value. The run beginning at time $T$, if any, also starts at a positive value because $x_T\ge x_0/2$. The trajectory consequently has a positive lower bound. In a negative case take $\delta_*$ small enough that $x'\le(1+C\delta_*)x\le 2x$ for $x\le\delta_*$. Choose $x_0$ sufficiently small that $x_T\le\delta_*/8$, so $F_T\le\delta_*/4$. At any first exit from $x_n\le\delta_*$, the previous value must be strictly larger than $\delta_*/2$, which entails $F_{n-1}>\delta_*/4$ contrary to monotonic decrease from $T$. Thus $F_n$ stays nonnegative, decreases, and has limit zero: a positive limit, together with $F_n\le 2x_n$, would give a constant strict decrement. This proves $x_n\to0$.
+
+For the positive cases, it suffices to obtain a symmetric weak but nonzero experiment from each prescribed leaf perturbation by stochastic postprocessing. With the power channel or any $\nu$-reset of strength below one, write the observed channel as an invertible matrix $R=aI+(1-a)\mathbf1\nu$ with $a\ne 0$. For a power, $a=\lambda^k$ and $\nu$ is uniform, and for reset $a=1-\varepsilon>0$. To garble to $Q_b=bI+(1-b)J_q$ with $b>0$ small, use $R^{-1}Q_b$. Its rows sum to one, and it is strictly positive for $b$ sufficiently close to zero since $R^{-1}J_q=J_q$. At a marked erasure leaf of rate $e<1$, replace the erasure symbol by an independent uniform symbol and then apply additional uniform reset, obtaining $Q_b$ for any $0<b\le1-e$. The variance of $Q_b$ is $(q-1)b^2$. Thus the symmetric positive result with every fixed pair transfers to each observation protocol by contraction of total variation under independent leaf postprocessing.
+
+For the negative cases, the weak symmetric result applies directly to the power channels for sufficiently large $k$, and to the marked erasure channel for $e$ close to one, since their initial variances are $(q-1)\lambda^{2k}$ and $(q-1)(1-e)$ respectively. For each full-support $\nu$, fix a small $b>0$ for which the weak symmetric experiment $Q_b$ has vanishing root separation. When $\varepsilon$ is close enough to one, $Q_b^{-1}[(1-\varepsilon)I+\varepsilon\mathbf1\nu]$ is row-stochastic and positive by continuity at $\mathbf1\nu$. It garbles $Q_b$ to the required reset. Every fixed pair therefore has vanishing separation, proving Theorem~\ref{thm:classification} in all of the stated cases.
+
+\section{Scope and related results}
+
+Janson and Mossel \cite[\S1.2, p.~2635]{JM} ask for the critical case of their robust-solvability problem for an ergodic channel on a regular tree. Theorem~\ref{thm:classification} treats every symmetric Potts channel, including the prescribed power, reset and marked-erasure variants. It also shows that the equality cannot have a single robust-solvability outcome across ergodic channels. A classification of arbitrary nonsymmetric channels remains open here.
+
+Sly \cite[\S\S2--3]{Sly} finds the quadratic $q-4$ term in ordinary reconstruction for the symmetric Potts model. Mossel, Sly and Sohn \cite[\S4, Proposition 4.12 and Theorem 1.13]{MSS} derive an ordinary-reconstruction cubic expansion and the cutoff between antiferromagnetic degrees $24$ and $25$ on regular trees. Their reconstruction statements concern the uncorrupted boundary. The present argument gives a fixed-degree local proof with general weak symmetric input experiments, uses the scalar $F$ to avoid a limiting moment hypothesis, and applies the estimates to all three noise types in Definition~1.1. The exact three-state and ferromagnetic four-state ordinary thresholds in the 2026 OpenAI preprints \cite{OAI3,OAI4} imply nonreconstruction for every corrupted boundary in their critical cases by data processing. The local argument above also treats four-state antiferromagnetic cases and symmetric coloring endpoints. For $q=2$ ordinary critical nonreconstruction already follows from the Ising result of Pemantle and Peres \cite[Theorem 2.1]{PP}. At criticality every unit flow expends at least one unit of energy per level, so the capacity vanishes. Flipping state labels on odd levels transfers the positive binary parameter to the negative one.
+
+\paragraph{Credits.} Svante Janson and Elchanan Mossel posed the question. The-Anh Vu-Le directed this research. OpenAI Codex developed the argument and drafted the Lean statements. A separate OpenAI Codex agent independently checked the moment estimates, the critical sign calculation and the observation garblings.
+
+\begin{thebibliography}{9}
+\bibitem{JM} S. Janson and E. Mossel. Robust reconstruction on trees is determined by the second eigenvalue. \emph{Annals of Probability} 32 (2004), 2630--2649. \href{https://doi.org/10.1214/009117904000000153}{DOI}.
+\bibitem{Sly} A. Sly. Reconstruction for the Potts model. \emph{Annals of Probability} 39 (2011), 1365--1406. \href{https://doi.org/10.1214/10-AOP584}{DOI}.
+\bibitem{MSS} E. Mossel, A. Sly and Y. Sohn. Exact phase transitions for stochastic block models and reconstruction on trees. \emph{Annals of Probability} 53 (2025), 967--1018. \href{https://doi.org/10.1214/24-AOP1723}{DOI}.
+\bibitem{OAI3} OpenAI. The exact reconstruction threshold for the three-state symmetric channel. Preprint, September 2026. \href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-exact-reconstruction-threshold-for-the-three-state-symmetric-channel-September-25-2026}{Source}.
+\bibitem{OAI4} OpenAI. The reconstruction threshold for the ferromagnetic four-state Potts model. Preprint, October 2026. \href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-Reconstruction-Threshold-for-the-Ferromagnetic-Four-State-Potts-Model-October-5-2026}{Source}.
+\bibitem{PP} R. Pemantle and Y. Peres. The critical Ising model on trees, concave recursions and nonlinear capacity. \emph{Annals of Probability} 38 (2010), 184--206. \href{https://doi.org/10.1214/09-AOP482}{DOI}.
+\end{thebibliography}
+\end{document}

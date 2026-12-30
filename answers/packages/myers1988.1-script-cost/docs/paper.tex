@@ -1,0 +1,291 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,geometry,hyperref}
+\geometry{margin=1in}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{The cost of returning an alignment as an integer script}
+\author{Formal Phylogenetics research project}
+\date{Draft}
+\begin{document}
+\maketitle
+\begin{abstract}
+For the script interface of Myers and Miller, the time for returning
+one optimum can exceed the time for computing its value by an
+unbounded factor. Even with strictly positive mismatch costs on a
+packed binary alphabet the separation holds at positive optimum.
+For general affine costs a midpoint algorithm can stream a script
+using space linear in the shorter length, including its control stack.
+\end{abstract}
+
+\section{Which complexity is preserved?}
+Myers and Miller~\cite[pp.~11, 12, 17]{mm} discuss both recovering an
+alignment in linear space and preserving the asymptotic time and
+space of an algorithm returning its cost. We take the latter question
+literally, with the output convention of their program. Our answer
+to this universal question is negative. The linear space question
+has an affirmative answer for their affine objective.
+
+The input consists of read-only strings $A,B$ of lengths $m,n$
+given with the strings. A path from $(0,0)$ to $(m,n)$ consumes
+letters in order. A diagonal step replacing $a$ by $b$ costs
+$w(a,b)$ with $w(a,a)=0$. Consuming $k>0$ letters of just one
+string costs $g+hk$ for $g,h\ge 0$. Costs are fixed nonnegative
+integers on a fixed finite alphabet. Each replacement, including
+an exact match, writes one integer zero. Each insertion or deletion
+writes a single integer $+k$ or $-k$, respectively.
+We ask for any minimum-cost script. The program's additional tie
+preference on p.~17 is unnecessary. Lower bounds hold even without
+that restriction.
+
+Put $L=m+n+2$. Use a RAM with $\Theta(\log L)$ bits per word,
+enough for indices, signed commands and costs, and constant time
+for word operations and random access. Charge time for each output
+word, including in a stream. Exclude the input and delivered output
+from work space, as suggested on p.~16 of~\cite{mm}. Inputs are
+already in the stipulated representation. Charge for accesses
+actually made. In particular a routine is free to use just the lengths.
+
+\section{An obstruction with unpacked input}
+\begin{theorem}
+For $w$ identically zero and $g=h=1$, the scalar optimum takes
+constant time and constant work space on all inputs. For $m=n$,
+every optimal script has $n$ commands.
+\end{theorem}
+\begin{proof}
+The difference between the total deletion and insertion lengths is
+$m-n$. Thus the total gap length is at least $|m-n|$, with at least
+one opening for unequal lengths. Pair $\min(m,n)$ letters and
+use a single gap for any excess. The minimum is therefore zero for
+equal lengths and $1+|m-n|$ otherwise. At zero cost every command
+is a replacement. The script consequently has one entry per input
+letter of $A$. For any proposed constant bound take both strings
+to be longer than that bound.
+\end{proof}
+This also gives a matching streaming upper bound linear in one plus
+the output length, using constant work space. No traceback strategy,
+including Hirschberg's, can remove the output cost.
+
+\section{A nonzero mismatch penalty}
+Use a binary alphabet, $w(a,b)=2$ for $a\ne b$, $g=1$ and $h=0$.
+A gap is charged for opening only. Write $A\succ B$ when $A=PXS$
+and $B=PS$ for strings $P,S$ and nonempty $X$.
+\begin{lemma}
+The cost is zero for identical strings, one if $A\succ B$ or
+$B\succ A$, and two otherwise. Every script of cost one has
+$\min(m,n)+1$ commands.
+\end{lemma}
+\begin{proof}
+A zero-cost script pairs identical letters throughout. A unit-cost
+script contains precisely one gap and otherwise pairs identical
+letters. Such a script is exactly a witness to one of the displayed
+relations. Each letter of the shorter string gives a replacement.
+In the remaining case both strings are nonempty. Insert the whole
+target and delete the whole source to attain cost two.
+\end{proof}
+
+\begin{lemma}
+For $m\ge n$ let $\ell,r$ denote the lengths of the longest common
+prefix and suffix. Then $A\succ B$ holds exactly when $m>n$ and
+$\ell+r\ge n$.
+\end{lemma}
+\begin{proof}
+A witness has $|P|\le\ell$ and $|S|\le r$ with $|P|+|S|=n$.
+Conversely take the common prefix of length $\ell$ and only the
+last $n-\ell$ symbols of the common suffix. These pieces partition
+$B$, even if the longest matches overlap. They leave $m-n>0$
+consecutive symbols of $A$ between them.
+\end{proof}
+
+\begin{theorem}
+With input packed into words of $b=\Theta(\log L)$ bits, the cost
+can be computed in $O(1+L/\log L)$ time and constant work space
+on every input. Even for instances with cost one the running time
+cannot be preserved when returning a script.
+\end{theorem}
+\begin{proof}
+Order the strings by length. For equal lengths the longest common
+prefix tests equality. Otherwise apply the preceding lemma. Scan
+from either end in chunks of at most $b$ letters. Extract a chunk
+by reading at most two adjacent words and using shifts and masks,
+with a separate full-word case to avoid shifting by the word width.
+Compare by exclusive or. At the first disagreement of a scan, inspect
+bits in scan order within that chunk. The work is
+$O(1+\min(m,n)/b+b)$, which gives the stated bound. All indices,
+masks and chunks use constant work space.
+
+Take any $B$ of length $2^k$ and $A=aB$ for one letter $a$. The
+minimum is one and every optimal script writes $2^k+1$ words.
+For $k\ge4$, $k^2\le2^k$ by induction. Thus
+\[
+ k\big(\lfloor 2^k/k\rfloor+k+1\big)\le3\cdot 2^k .
+\]
+For any positive integer $C$, taking $k>3C$ as well makes the
+number of commands exceed $C(\lfloor 2^k/k\rfloor+k+1)$.
+This expression absorbs arbitrary constant factors of the scan
+by appropriate choice of $C$, since $\log L=\Theta(k)$.
+\end{proof}
+Here too a script can be streamed in the scan time plus linear time
+in its length. Emit the matching prefix, the excess gap and the
+remaining matches in the unit-cost case. Use all pairs at cost zero
+and the two whole-string operations at cost two.
+
+\section{Limits of the separation}
+In a representation with one letter per word, the same scan takes
+linear time. On $A=B=a^n$, changing any one target letter to $b\ne a$
+forces positive cost. A deterministic exact scalar algorithm must
+therefore probe every target letter on the unchanged input, since
+missing a probe would leave the execution unchanged on the modified
+input. Output length alone gives no superlinear bound here.
+
+A particular implementation choice can nevertheless cost a logarithmic
+factor. Consider a midpoint routine that always halves the first
+length, writes a fresh entry for every cut column, recurses on both
+pieces and stops only at bounded dimensions. For identical constant
+strings the unique zero-cost path is diagonal. Every optimal cut is
+central on lengths $u2^d$ with integer $u$ larger than the stopping
+threshold and $d>0$. Both children are identical squares of half
+the side length. Counting just the forced profile entries, a lower
+bound $G(d)$ obeys $G(0)=0$ and
+$G(d+1)=2^{d+1}+2G(d)$, since $u\ge1$. Hence
+$G(d)\ge d2^d$ by induction. With fixed $u$ this gives
+$\Omega(n\log n)$. Implicit profiles or shortcutting a subproblem
+can avoid this argument.
+
+The universal counterexamples depend on explicit scripts and on
+charging only actual input accesses. They leave open more restrictive
+questions with a compulsory linear charge, implicit output such as
+match runs, or other lower bounds on the time budget. Neither example
+imposes a space penalty.
+
+\section{A bound including the stack}
+\begin{theorem}
+For the affine objective in Section 1 an optimal integer script
+can be streamed in $O(mn+m+n+1)$ time and
+$O(1+\min(m,n))$ working words.
+\end{theorem}
+\begin{proof}
+Orient the rectangle so $m\ge n$ at the root, transposing $w$
+and reversing gap signs on output if necessary. Keep these axes
+throughout. Expand gaps to unit steps. Use states $M,D,I$
+recording a preceding pair, deletion or insertion, starting at $M$.
+A pair costs its table entry and sets $M$. A deletion sets $D$,
+costing $h$ plus $g$ unless already in $D$. Use $I$ symmetrically.
+A path encodes a script by grouping maximal gap runs. Conversely
+expanding a script gives a path costing at most as much, since
+contiguous like gaps may share an opening. Thus the minima agree.
+
+A subproblem has a fixed entry state and either a prescribed exit
+state or a free exit. Work only with feasible subproblems. On an
+axis there is just one path. Otherwise put $i=\max(1,\lfloor m/2\rfloor)$,
+using local dimensions. Compute minima at each cell and state in
+row order by extending all possible predecessor states and keeping
+one minimizer. Carry with each finite value the column and state of
+the first step arriving in row $i$ on its chosen path, once reached.
+Such a step is a deletion or pair. Horizontal steps propagate the
+label. This is forward checkpointing~\cite{pad}. Induction in row
+order shows that the value and label describe a cheapest path
+to that cell and state. Select the required final state or one
+minimizing the unrestricted final cost. Release both rows after
+reading its label $(j,q)$.
+
+For $m=1$ that step is the only one consuming a row letter. Emit
+$j-1$ insertions before a pair, or $j$ before a deletion, and
+$n-j$ insertions afterwards, grouping runs. For $m\ge2$ split at
+$(i,j,q)$. The first child ends in $q$ and the second starts
+there. Replacing either piece by a cheaper feasible one would
+improve the whole path, since the state determines every cost
+across the join. With a free exit the suffix can use any final
+state. Thus both children are feasible and independent optimal
+solutions concatenate optimally, even in a gap.
+
+Process the first child before the second. Keep a stack of tasks
+with positive column width and markers for pending deletion runs.
+Push the second child first. If its width is zero, record just
+its row length as a deletion marker, adding it to the top marker
+if present. A first child of width zero is consumed immediately.
+Markers need no boundary states because the path on an axis is
+forced. Non-marker tasks refer to disjoint column intervals,
+since splitting partitions the parent interval. If their total
+width is $v$, there are at most $v$ such tasks, separated or
+flanked by at most $v+1$ markers, as adjacent markers coalesce.
+Thus at most $2n+1$ records are needed. An initial empty axis
+can be handled directly. Row storage is $O(n+1)$ and is never
+retained at a split. This gives the claimed space bound also
+when $n$ is small compared with $\log m$. The activation stack
+in the recursive implementation of~\cite[p.~15]{mm} contributes
+$O(\log m)$ separately.
+
+To emit integer commands, accumulate insertion and deletion lengths
+in original coordinates between pairs. Flush insertions then deletions
+before a pair and at the end. This keeps the paired symbols and
+total gap lengths and can only reduce the number of openings.
+By optimality the cost is unchanged.
+
+At every internal node the row pass takes time proportional to area.
+Both child heights are at most $2m/3$ for $m\ge2$. The widths sum
+to $n$, so child areas sum to at most $2mn/3$. Induction bounds
+the sum of internal areas by $3mn$. The base rectangles divide up
+the original lengths, and their number is at most one more than the
+number of internal nodes. Their scans, emissions and all stack
+operations fit the stated time.
+\end{proof}
+
+\section{Comparison with profile and wavefront bounds}
+For a cut indexed by feasible states $t$, suppose optimum prefix
+and suffix costs $F(t),R(t)$ can be attained jointly at that state
+and every path meets the cut. Then $\min_t(F(t)+R(t))$ is optimal,
+by splitting an arbitrary path and joining minimizers. Negating
+the order gives the maximization version. For additive scoring this
+is the profile condition in Yamano and Shibuya~\cite[Theorem 5]{ys}.
+Their subquadratic result uses a separate analysis of block costs.
+A scalar optimum does not give this interface for free.
+
+For comparison, Marco-Sola et al.~\cite[Sections 2.3 to 2.6]{bi}
+use a score-balanced cut. Here is the arithmetic of the induction
+even allowing one duplicated gap opening. Let $s$ be the score,
+$p$ a fixed positive bound on a step and on the opening charge,
+and $f,b$ the child scores. Suppose $f+b\le s+p$, $|f-b|\le p$
+and the child combined lengths $x,y$ satisfy $x+y\le l$ for
+parent combined length $l$. Then $2\max(f,b)\le s+2p$.
+For $s\ge6p$ we get
+\[
+ sl+3fx+3by\le3sl.
+\]
+Thus a local cost at most $csl$ and a linear small-score base bound
+$dl$ give $3csl+dl$ by induction for positive lengths. This
+conditional estimate concerns the recursion only. The wavefront
+construction and its penalty assumptions are those of~\cite{bi}.
+
+\section{Scope of the formalization}
+The Lean relation \texttt{Script} tracks both cost and command count.
+\texttt{optimum}, \texttt{obstruction} and \texttt{no\_constant}
+give Section 2. \texttt{classified}, \texttt{one\_gap},
+\texttt{test}, \texttt{scan}, \texttt{positiveScore} and
+\texttt{packed} prove the cost formulas, prefix and suffix criterion
+and quantitative separation of Section 3.
+\texttt{positive} and \texttt{profiles} give the changed-letter
+and recurrence lemmas in Section 4.
+\texttt{work} and \texttt{space} bound abstract split trees and
+stacks with the stated invariants. \texttt{vertex}, \texttt{balance}
+and \texttt{wave} prove the conditional minimum and arithmetic
+inequalities of Section 6. The RAM cost interpretation, algorithmic
+invariants connecting the implementations to these objects, and
+the published algorithms are outside the kernel proofs.
+
+\begin{thebibliography}{9}
+\bibitem{mm} E. W. Myers and W. Miller.
+\href{https://doi.org/10.1093/bioinformatics/4.1.11}{Optimal alignments in linear space}.
+CABIOS 4 (1988), 11--17.
+\bibitem{pad} D. R. Powell, L. Allison and T. I. Dix.
+\href{https://allisons.org/ll/Publications/1999IPL/paper.pdf}{A versatile divide and conquer technique for optimal string alignment}.
+Information Processing Letters 70 (1999), 127--139.
+\bibitem{ys} R. Yamano and T. Shibuya.
+\href{https://doi.org/10.4230/LIPIcs.WABI.2025.21}{Linear-space subquadratic-time string alignment algorithm for arbitrary scoring matrices}.
+WABI (2025), article 21.
+\bibitem{bi} S. Marco-Sola et al.
+\href{https://doi.org/10.1093/bioinformatics/btad074}{Optimal gap-affine alignment in $O(s)$ space}.
+Bioinformatics 39 (2023), btad074.
+\end{thebibliography}
+\end{document}

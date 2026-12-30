@@ -1,0 +1,13 @@
+module
+
+import LabelledColless.Solution
+
+#print axioms LabelledCollessChallenge.uniquePolynomials
+#print axioms LabelledCollessChallenge.offset_degree
+#print axioms LabelledCollessChallenge.slotSpectrum_eval
+#print axioms LabelledCollessChallenge.slotSpectrum_outside
+#print axioms LabelledCollessChallenge.collision_bound
+#print axioms LabelledCollessChallenge.variation_bound
+#print axioms LabelledCollessChallenge.approximation
+#print axioms LabelledCollessChallenge.offsetFour_count
+#print axioms LabelledCollessChallenge.offsetFour

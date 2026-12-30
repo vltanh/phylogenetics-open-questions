@@ -1,0 +1,291 @@
+version: v0.4
+project:
+  name: Exact coalescent likelihood with weighted counts and signed product tables
+  description: Exact probability of an unranked gene topology by completion counts, branch integrals and signed
+    products. A Vandermonde solve separates dependence on the lineage total and number of events. Polynomial
+    cut volumes and bounded numbers of intervening branches and input cuts permit polynomial time with unbounded
+    populations and fragmentation.
+  authors:
+  - The-Anh Vu-Le
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+classification:
+  arxiv:
+  - q-bio.PE
+  - cs.DS
+  msc2020:
+  - 92D15
+  - 68W32
+  - 60J28
+sources:
+- title: Exact coalescent likelihood with weighted counts and signed product tables
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.tex
+  relationship: other
+  note: Lean proves the numbered statements on residual shapes and assembly plans, including agreement of prescribed
+    waiting integrals and divided differences, weighted compression, product separation, cut invariance and
+    row bounds. The construction from raw labelled tree pairs, the stochastic interpretation, the operation
+    and bit counts and the Python implementation are outside the formal statements.
+- title: An algorithm for computing the gene tree probability under the multispecies coalescent and its application
+    in the inference of population tree
+  authors:
+  - Yufeng Wu
+  id: doi:10.1093/bioinformatics/btw261
+  type: article
+  location: https://doi.org/10.1093/bioinformatics/btw261
+  relationship: background
+  author_endorsement: not-contacted
+  note: Section 6 asks for efficient computation with many populations.
+- title: 'STELLS2: Fast and accurate coalescent-based maximum likelihood inference of species trees from gene
+    tree topologies'
+  authors:
+  - Jingwen Pei
+  - Yufeng Wu
+  id: doi:10.1093/bioinformatics/btx079
+  type: article
+  location: https://doi.org/10.1093/bioinformatics/btx079
+  relationship: background
+  author_endorsement: not-contacted
+  note: Sections 3.1 to 3.3 describe compact ancestral configurations and their approximate transitions.
+- title: Computing the probability of gene trees concordant with the species tree in the multispecies coalescent
+  authors:
+  - Jakub Truszkowski
+  - Celine Scornavacca
+  - Fabio Pardi
+  id: doi:10.1016/j.tpb.2020.12.002
+  type: article
+  location: https://doi.org/10.1016/j.tpb.2020.12.002
+  relationship: background
+  author_endorsement: not-contacted
+  note: Polynomial time for monophyletically concordant topologies.
+- title: Gene tree distributions under the coalescent process
+  authors:
+  - James H. Degnan
+  - Laura A. Salter
+  type: article
+  id: doi:10.1111/j.0014-3820.2005.tb00891.x
+  location: https://doi.org/10.1111/j.0014-3820.2005.tb00891.x
+  relationship: background
+  author_endorsement: not-contacted
+- title: Coalescent-based species tree inference from gene tree topologies under incomplete lineage sorting
+    by maximum likelihood
+  authors:
+  - Yufeng Wu
+  type: article
+  id: doi:10.1111/j.1558-5646.2011.01476.x
+  location: https://doi.org/10.1111/j.1558-5646.2011.01476.x
+  relationship: background
+  author_endorsement: not-contacted
+- title: A polynomial time algorithm for calculating the probability of a ranked gene tree given a species
+    tree
+  authors:
+  - Tanja Stadler
+  - James H. Degnan
+  type: article
+  id: doi:10.1186/1748-7188-7-7
+  location: https://doi.org/10.1186/1748-7188-7-7
+  relationship: background
+  author_endorsement: not-contacted
+- title: Fast algorithms and heuristics for phylogenomics under ILS and hybridization
+  authors:
+  - Yun Yu
+  - Luay Nakhleh
+  type: article
+  id: doi:10.1186/1471-2105-14-S15-S6
+  location: https://doi.org/10.1186/1471-2105-14-S15-S6
+  relationship: background
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: Partial answer to wu2016.1. The fine integral program equals the scheduled evaluator for annotated
+    binary trees. Within a region having h branches and b incoming cuts of volume at most V, the number of
+    signed rows is at most (n+1)^(2h) V^b for capacities and cutoffs bounded by n. There is no polynomial bound
+    here for all tree pairs.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+  question_status: Partial
+  result_status: Partial
+  compiled: true
+automation:
+  methods:
+  - method: agent
+    framework: Lean 4 and Python
+    tool_setup: Pinned Mathlib, transitive axiom audit, route checks, Comparator and exact rational tests.
+    prompting_notes: Check event multiplicity, total rates, assembly, interpolation and the match between paper
+      and proof.
+  notes: The Challenge imports shared definition modules. The Solution imports the proof library.
+fidelity:
+  divergences: Lean proves the numbered statements on residual shapes and assembly plans, including agreement
+    of prescribed waiting integrals and divided differences, weighted compression, product separation, cut
+    invariance and row bounds. The construction from raw labelled tree pairs, the stochastic interpretation,
+    the operation and bit counts and the Python implementation are outside the formal statements.
+review:
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: Checks include the same-tree counterexample, support and rates at zero and unit survival, the inverse
+    matrix orientation, signed cancellation and cut sizes. An independent set-valued history enumerator uses
+    partial fractions. The axiom audit follows dependencies throughout the library and Solution.
+alignment:
+  namespace: FragmentationChallenge
+  statements:
+  - source: thm:first
+    lean: FragmentationChallenge.first_event_size
+    module: Fragmentation.Solution
+    status: formalized
+  - source: thm:first
+    lean: FragmentationChallenge.first_event_history
+    module: Fragmentation.Solution
+    status: formalized
+  - source: thm:finite
+    lean: FragmentationChallenge.finite_history_transfer
+    module: Fragmentation.Solution
+    status: formalized
+  - source: thm:branch
+    lean: FragmentationChallenge.branch_transfer
+    module: Fragmentation.Solution
+    status: formalized
+  - source: thm:assembly
+    lean: FragmentationChallenge.assembly_counts
+    module: Fragmentation.Solution
+    status: formalized
+  - source: thm:assembly
+    lean: FragmentationChallenge.assembly_weight
+    module: Fragmentation.Solution
+    status: formalized
+  - source: thm:exact
+    lean: FragmentationChallenge.exact_compression
+    module: Fragmentation.Solution
+    status: formalized
+  - source: cor:likelihood
+    lean: FragmentationChallenge.likelihood_exact
+    module: Fragmentation.Solution
+    status: formalized
+  - source: prop:unique
+    lean: FragmentationChallenge.history_weight_unique
+    module: Fragmentation.Solution
+    status: formalized
+  - source: thm:clock
+    lean: FragmentationChallenge.clock_integral
+    module: Fragmentation.Solution
+    status: formalized
+  - source: thm:clock
+    lean: FragmentationChallenge.history_integral
+    module: Fragmentation.Solution
+    status: formalized
+  - source: prop:root
+    lean: FragmentationChallenge.stop_early
+    module: Fragmentation.Solution
+    status: formalized
+  - source: prop:root
+    lean: FragmentationChallenge.root_history
+    module: Fragmentation.Solution
+    status: formalized
+  - source: prop:root
+    lean: FragmentationChallenge.root_coefficients
+    module: Fragmentation.Solution
+    status: formalized
+  - source: prop:root
+    lean: FragmentationChallenge.single_root
+    module: Fragmentation.Solution
+    status: formalized
+  - source: ex:weights
+    lean: FragmentationChallenge.unequal_weights
+    module: Fragmentation.Solution
+    status: formalized
+  - source: lemma:shuffle
+    lean: FragmentationChallenge.shuffle
+    module: Fragmentation.Solution
+    status: formalized
+  - source: prop:volume
+    lean: FragmentationChallenge.state_count
+    module: Fragmentation.Solution
+    status: formalized
+  - source: prop:volume
+    lean: FragmentationChallenge.volume_le_active_power
+    module: Fragmentation.Solution
+    status: formalized
+  - source: prop:volume
+    lean: FragmentationChallenge.work_bound
+    module: Fragmentation.Solution
+    status: formalized
+  - source: lemma:series
+    lean: FragmentationChallenge.tagged_series
+    module: Fragmentation.Solution
+    status: formalized
+  - source: lemma:moments
+    lean: FragmentationChallenge.moment_identity
+    module: Fragmentation.Solution
+    status: formalized
+  - source: lemma:moments
+    lean: FragmentationChallenge.kernel_moment
+    module: Fragmentation.Solution
+    status: formalized
+  - source: thm:grid
+    lean: FragmentationChallenge.branch_separation
+    module: Fragmentation.Solution
+    status: formalized
+  - source: lemma:axes
+    lean: FragmentationChallenge.read_step
+    module: Fragmentation.Solution
+    status: formalized
+  - source: lemma:axes
+    lean: FragmentationChallenge.read_fuse
+    module: Fragmentation.Solution
+    status: formalized
+  - source: lemma:axes
+    lean: FragmentationChallenge.tensor_plan
+    module: Fragmentation.Solution
+    status: formalized
+  - source: prop:mixture
+    lean: FragmentationChallenge.mass_combine
+    module: Fragmentation.Solution
+    status: formalized
+  - source: prop:mixture
+    lean: FragmentationChallenge.mass_advance
+    module: Fragmentation.Solution
+    status: formalized
+  - source: prop:mixture
+    lean: FragmentationChallenge.mass_pack
+    module: Fragmentation.Solution
+    status: formalized
+  - source: thm:schedule
+    lean: FragmentationChallenge.schedule_exact
+    module: Fragmentation.Solution
+    status: formalized
+  - source: thm:schedule
+    lean: FragmentationChallenge.schedule_likelihood
+    module: Fragmentation.Solution
+    status: formalized
+  - source: cor:calendar
+    lean: FragmentationChallenge.duration_exact
+    module: Fragmentation.Solution
+    status: formalized
+  - source: cor:calendar
+    lean: FragmentationChallenge.calendar_likelihood
+    module: Fragmentation.Solution
+    status: formalized
+  - source: lemma:box
+    lean: FragmentationChallenge.schedule_fits
+    module: Fragmentation.Solution
+    status: formalized
+  - source: lemma:box
+    lean: FragmentationChallenge.packed_bound
+    module: Fragmentation.Solution
+    status: formalized
+  - source: thm:width
+    lean: FragmentationChallenge.scheduled_bound
+    module: Fragmentation.Solution
+    status: formalized
+  - source: ex:cherries
+    lean: FragmentationChallenge.wide_example
+    module: Fragmentation.Solution
+    status: formalized
+acknowledgements: Lean 4 and Mathlib

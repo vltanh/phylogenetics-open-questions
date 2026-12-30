@@ -1,0 +1,31 @@
+import NJError.Main
+
+#print axioms NJError.nj_identity
+#print axioms NJError.reduced_linear
+#print axioms NJError.reduced_expansion
+#print axioms NJError.nj_uniform_bound
+#print axioms NJError.coefficient_mass
+#print axioms NJError.coefficient_energy
+#print axioms NJError.infinity_sharp
+#print axioms NJError.variance_bound
+#print axioms NJError.singleton_variance
+#print axioms NJError.cherry_leaf_variance
+#print axioms NJError.quadratic_bound
+#print axioms NJError.quadratic_identity
+#print axioms NJError.budget_bound
+#print axioms NJError.cherry_exact
+#print axioms NJError.correlation_threshold
+#print axioms NJError.witness_psd
+#print axioms NJError.witness_attains
+#print axioms NJError.witness_diagonal
+#print axioms NJError.witness_offdiagonal
+#print axioms NJError.witness_quadratic
+#print axioms NJError.balanced_q
+#print axioms NJError.balanced_v
+#print axioms NJError.balanced_pair_variance
+#print axioms NJError.comb_q
+#print axioms NJError.comb_v
+#print axioms NJError.comb_persistent
+#print axioms NJError.variance_change
+#print axioms NJError.dissipation_iff
+#print axioms NJError.nonmonotone

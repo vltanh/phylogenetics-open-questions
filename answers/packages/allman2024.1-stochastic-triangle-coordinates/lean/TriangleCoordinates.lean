@@ -1,0 +1,7 @@
+module
+
+public import TriangleCoordinates.Example
+public import TriangleCoordinates.Sampling
+public import TriangleCoordinates.Capacity
+public import TriangleCoordinates.Incidence
+public import TriangleCoordinates.Forest

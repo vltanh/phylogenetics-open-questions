@@ -1,0 +1,11 @@
+import GlobalGlocalOdds.Solution
+
+#print axioms GlobalGlocalOdds.finite_path_factorization
+#print axioms GlobalGlocalOdds.global_single_window
+#print axioms GlobalGlocalOdds.forward_scan_bounds
+#print axioms GlobalGlocalOdds.emission_normalization
+#print axioms GlobalGlocalOdds.unit_tilt_masses
+#print axioms GlobalGlocalOdds.nonunit_logarithmic_rates
+#print axioms GlobalGlocalOdds.global_normal_limit
+#print axioms GlobalGlocalOdds.raw_length_offset
+#print axioms GlobalGlocalOdds.null_prefix_probability

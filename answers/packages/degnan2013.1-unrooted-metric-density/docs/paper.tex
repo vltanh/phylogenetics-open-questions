@@ -1,0 +1,485 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\R}{\mathbb R}
+\newcommand{\NN}{\mathbb N}
+\newcommand{\Hh}{\mathcal H}
+\newcommand{\push}{_{*}}
+\newcommand{\dd}{\,\mathrm d}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\supp}{supp}
+\setlength{\emergencystretch}{4em}
+\title{A reference measure for unrooted coalescent branch lengths}
+\author{The-Anh Vu-Le}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Degnan's question about unrooted gene trees with branch lengths requires a
+reference measure. With a fixed species tree and positive deterministic mutation
+rates shared by lineages in a population, their edge-length law is singular in
+the full unrooted orthant when there are at least three sampled lineages. We give
+an explicit coordinate density on its lower-dimensional strata. For a rooted
+binary gene topology with root subtrees $L,R$, the geometric factor from
+suppressing the root is $2\sqrt{D(L)D(R)}$, where two positive integer messages
+compute $D$ in linear arithmetic work. Population-specific mutation rates add
+the product of the rates at the coalescent events. An exact-rational prototype
+recovers coalescent times from calibrated unrooted metrics and evaluates the
+resulting density. The determinant follows by factoring the actual edge matrix
+through triangular shears. On a finite dated population network,
+different inheritance choices can give the same metric. Each route
+determines edge offsets on the gene tree and contributes its density on
+the corresponding chart. Summing these contributions accounts for overlap.
+The model concerns exact lengths conditional on population parameters.
+\end{abstract}
+
+\section{Question, scope, and prior work}
+
+In the introduction of \emph{Anomalous Unrooted Gene Trees}, Degnan
+\cite{degnan} distinguishes the known density for rooted genealogies from the
+less developed setting of unrooted gene trees with branch lengths. The rooted event-time density is
+due to Rannala and Yang \cite{ry}. Dasarathy, Mossel, Nowak, and Roch
+\cite{farris} use a stochastic Farris transform and prove rooted species-tree
+identifiability from the metric gene tree distribution without a strict molecular clock.
+Calibration uses that leaf correction and the fact that a positive
+ultrametric tree is rooted at its metric centre.
+
+The root suppression factor transfers the rooted density to unrooted
+edge lengths. An ordinary density on $2n-3$ independent
+edge-length coordinates cannot be used for $n\geq 3$. A
+reference measure on an $(n-1)$-dimensional stratum is needed. This distinction
+also prevents treating coalescent times, rooted edge lengths, and unrooted edge
+lengths as interchangeable integration coordinates.
+
+Throughout, the species tree and its population intervals are fixed. Mutation
+rates are positive and deterministic, constant on each of finitely many
+population intervals. Every lineage in one such interval has the same
+rate. Coalescence rates may likewise depend on the population and interval.
+There may be several uniquely labelled sampled gene copies per species. The
+gene tree is binary and all its edges are positive, as occurs almost surely
+under the usual nondegenerate continuous-time model. Events on interval
+boundaries are irrelevant to a density version. The implementation uses
+binary species trees and rates constant on each species branch.
+
+\section{Actual edge coordinates and their inverse}
+
+A binary shape is a leaf or a fork $T=(L,R)$. The plane order only fixes
+coordinate order. Let $h_v\in\R$ be the coordinate of each internal vertex,
+and assign a fixed value $a_i$ to each leaf. For a subtree $T$, write
+$\operatorname{top}_a(T)$ for its root coordinate if it is internal, and for
+$a_i$ if it is a leaf. The ordinary rooted edge encoding assigns
+$h_u-h_v$ to an edge joining two internal vertices and $h_u-a_i$ to a pendant
+edge.
+
+For a full root with subtrees $L,R$, root suppression replaces its two edges
+by the single edge
+\begin{equation}\label{eq:rootedge}
+ b_0=2h_\rho-\operatorname{top}_a(L)-\operatorname{top}_a(R),
+\end{equation}
+and keeps all edges inside $L$ and $R$. Denote this affine map by $U_a$.
+There is no omitted pendant edge and no stem above the root.
+
+To decode an ordinary subtree from its edges, decode both
+children, and recover the parent height by adding the left child edge to its
+decoded top height. For a suppressed root, first decode the two subtrees and
+then use
+\begin{equation}\label{eq:inverse}
+ h_\rho=\frac{b_0+\operatorname{top}_a(L)+\operatorname{top}_a(R)}2.
+\end{equation}
+The decoder is defined on all edge vectors. Its inverse property is asserted
+on the image.
+
+\begin{theorem}[Encoding, dimensions, and calibration]\label{thm:codec}
+For every binary shape $T$ with $n$ leaves, there are $n-1$ internal
+coordinates and $2n-2$ ordinary rooted edges. For $T=(L,R)$, $U_a$ has $2n-3$
+output coordinates, and the decoder in \eqref{eq:inverse} is a left inverse.
+Consequently $U_a$ is injective. If $C_a$ adds $a_i$ to the pendant edge of
+leaf $i$, then
+\[
+ C_a(U_a(h))=U_0(h).
+\]
+For $n=2$, both leaf corrections are added to the one suppressed edge.
+For $n\geq3$ the output dimension exceeds the input dimension.
+\end{theorem}
+
+\begin{proof}
+The leaf and fork recurrences for the numbers of leaves, internal vertices,
+and edges give the dimension assertions by induction. In a decoded subtree,
+the child values are recovered by induction, after which
+$(h_u-h_v)+h_v=h_u$. Equation~\eqref{eq:inverse} recovers the suppressed root.
+The calibration identity follows because each pendant edge is $h_u-a_i$.
+All other edges remain unchanged. If the root is incident to a leaf, its
+contribution $-a_i$ occurs in \eqref{eq:rootedge}, so the same cancellation
+applies. These identities hold for arbitrary real coordinates and leaf values,
+before any positivity or coalescent constraints are imposed.
+\end{proof}
+
+\section{Population-specific rates}
+
+Choose a continuous scalar potential $\Phi$ on the species tree by integrating
+the mutation rate along its unique paths. Its additive constant is immaterial.
+On a population/time interval $p$ it has the form
+\[
+ \Phi_p(t)=r_p t+c_p,\qquad r_p>0.
+\]
+Continuity at speciation and rate-change boundaries determines the constants.
+For a gene lineage crossing several populations, the sum of its mutation
+lengths telescopes to the potential at the older endpoint minus that at the
+younger endpoint. Thus its weighted gene edges are exactly the encoding of
+the internal potential heights, with leaf values $a_i=\Phi(i,0)$.
+Shift $\Phi$ so the least leaf value is zero. The corrections in
+Theorem~\ref{thm:codec} then extend pendant edges by nonnegative amounts.
+The corrected metric is ultrametric. These observations are the deterministic
+geometry behind the cited Farris construction \cite{farris}.
+
+Fix a cell specifying the population/time interval of each internal event.
+The event-time vector $t$ is transformed coordinatewise by
+\begin{equation}\label{eq:cellmap}
+ z_v=r_v t_v+c_v,\qquad F(t)=U_a(z).
+\end{equation}
+The cell consists of the usual interval and ancestry inequalities. Its
+interior is an open polyhedron. There are finitely many such cells for a
+finite interval partition and a fixed number of samples. Rates in the
+ancestral population above the species root are also specified.
+
+\begin{proposition}[Rate-scaled inverse]\label{prop:rateinverse}
+For any positive internal-coordinate rates $r_v$, the map $F$ in
+\eqref{eq:cellmap} is injective on the entire coordinate space. An explicit
+left inverse is obtained by first applying the decoder for $U_a$, then
+replacing each coordinate $z_v$ by $(z_v-c_v)/r_v$. The product
+$\prod_v r_v$ is positive.
+\end{proposition}
+\begin{proof}
+Theorem~\ref{thm:codec} recovers $z$. At every internal vertex,
+$(r_vt_v+c_v-c_v)/r_v=t_v$. Induction over the two children proves the
+simultaneous assertion for the recursive coordinate vector. Positivity of
+the product follows by the same recursion.
+\end{proof}
+
+To determine the cell from a genealogy in the tree model, correct the
+pendant edges and use midpoint rooting. Each internal potential height can
+then be inverted along the ancestral species path of its descendant samples.
+The potential is strictly increasing on that path, so its population interval
+and original time are unique. This last graph and population-path procedure
+is implemented and checked independently.
+
+\section{The root-suppression factor}
+
+Define positive integer messages by
+\begin{align}\label{eq:messages}
+ D(\bullet)&=E(\bullet)=1,\\
+ D((L,R))&=D(L)E(R)+E(L)D(R),\nonumber\\
+ E((L,R))&=D((L,R))+E(L)E(R).\nonumber
+\end{align}
+Let $q_T=D(T)/E(T)$. For a subtree with coordinate vector $h$ and an external
+parent at height $s$, let $Q_T(s,h)$ be the sum of squared edge differences
+within the subtree including the parent stem. A leaf gives $Q_\bullet=s^2$.
+An internal root at $x$ gives
+\[
+ Q_{(L,R)}(s,h)=(s-x)^2+Q_L(x,h_L)+Q_R(x,h_R).
+\]
+Let $Q^0_T(h)$ omit the parent stem. It is zero for a leaf. Define a residual
+recursively by $R_\bullet=0$ and
+\[
+ R_{(L,R)}(s,h)=p_T(x-s/p_T)^2+R_L(x,h_L)+R_R(x,h_R),
+ \qquad p_T=1+q_L+q_R.
+\]
+
+\begin{theorem}[Exact square completion and pivot products]\label{thm:pivots}
+The messages in \eqref{eq:messages} are positive, and
+\[
+ q_{(L,R)}=\frac{q_L+q_R}{1+q_L+q_R},\qquad
+ Q_T(s,h)=q_Ts^2+R_T(s,h).
+\]
+At a free internal root,
+\[
+ Q^0_{(L,R)}(h)=(q_L+q_R)x^2+R_L(x,h_L)+R_R(x,h_R).
+\]
+The product of the square-completion pivots is $E(T)$ when a parent stem is
+present and $D(T)$ when it is absent, with the empty product equal to one.
+For the suppressed root the squared Euclidean norm of the actual edge
+encoding is
+\begin{equation}\label{eq:suppenergy}
+ \|U_0(h)\|^2=
+ 4\left(h_\rho-\frac{\operatorname{top}_0(L)+\operatorname{top}_0(R)}2\right)^2
+ +Q^0_L(h_L)+Q^0_R(h_R).
+\end{equation}
+Its pivot product is $4D(L)D(R)$.
+\end{theorem}
+
+\begin{proof}
+All messages are positive by induction. The rational identity for $q_T$
+follows directly from \eqref{eq:messages}. Substitute the two inductive
+identities into $Q_T$. Completing the one square in $x$ gives
+\[
+ (s-x)^2+(q_L+q_R)x^2
+ =\frac{q_L+q_R}{1+q_L+q_R}s^2+
+ (1+q_L+q_R)\left(x-\frac{s}{1+q_L+q_R}\right)^2.
+\]
+The children's residuals are unchanged. Omitting the stem gives the free-root
+identity. The products obey
+\[
+ p_TE(L)E(R)=E(T),\qquad(q_L+q_R)E(L)E(R)=D(T).
+\]
+Finally the collapsed edge is \eqref{eq:rootedge} with zero leaf values,
+whose square is the first term of \eqref{eq:suppenergy}. The two subtrees
+retain precisely their ordinary edges. This also proves that the energy being
+diagonalized is the actual encoded edge norm.
+\end{proof}
+
+\begin{theorem}[Gram determinant]\label{thm:matrix}
+Let $A$ be the $(2n-3)\times(n-1)$ matrix of $U_0$, in parent-first
+order. The squared norm of $Ah$ equals that of the encoded edge vector,
+and
+\begin{equation}\label{eq:gram}
+ \det(A^\mathsf TA)=4D(L)D(R),\qquad
+ J_{L,R}=\sqrt{\det(A^\mathsf TA)}=2\sqrt{D(L)D(R)}>0.
+\end{equation}
+\end{theorem}
+\begin{proof}
+A row below the root has a one at the parent and a minus one at an
+internal child. There is no column for a leaf. The first row has a two
+at the root and subtracts the internal child coordinates. Summing
+squared row products gives \eqref{eq:suppenergy} of
+Theorem~\ref{thm:pivots}.
+
+For the stem residual on $T$ construct a matrix $P_T$ of determinant one,
+a weight vector $w_T$ and a vector $u_T$ so that the residual is the
+sum of the weighted squares of $P_T h-s u_T$. At a leaf the matrix is
+empty. At a fork its first row reads the top coordinate $x$. The child
+rows read $P_L h_L-xu_L$ and $P_R h_R-xu_R$. This is block lower
+triangular with diagonal blocks $1,P_L,P_R$. Take the top weight $p_T$
+and $u_T=(1/p_T,0,0)$ for the stem, using the two child weight vectors
+on the other rows. For a free root, use top weight $q_L+q_R$ and no
+external shift. These choices realize the square completions of
+Theorem~\ref{thm:pivots}.
+
+At the suppressed root, use weight four and subtract half the two
+subtree top coordinates in the first row. The remaining rows are the
+two free matrices. This block upper triangular matrix $P$ again has
+determinant one. Consequently $A^\mathsf TA$ and
+$P^\mathsf T\diag(w)P$ give equal quadratic forms. Both are symmetric,
+so evaluating on $x+y$, $x$ and $y$ yields equality by polarization.
+The determinant is the product of the weights, which is $4D(L)D(R)$.
+Positivity follows from the integer messages.
+\end{proof}
+
+\begin{proposition}[Rate scaling]\label{prop:grams}
+For any real rectangular matrix $A$ with finitely many rows and columns and
+any diagonal column-scaling vector $r$,
+\[
+ \det\big((A\diag r)^\mathsf T(A\diag r)\big)
+   =\left(\prod_v r_v\right)^2\det(A^\mathsf TA).
+\]
+For positive event rates, the cell factor
+$J_c=2\sqrt{D(L)D(R)}\prod_v r_v$ is positive and its square is the determinant of the scaled edge Gram matrix.
+\end{proposition}
+\begin{proof}
+The Gram matrix is $(\diag r)(A^\mathsf TA)(\diag r)$.
+Determinant multiplicativity and the determinant of a diagonal matrix give
+the identity. Apply Theorem~\ref{thm:matrix} to the unscaled
+matrix. The product of the rate entries in parent-first order agrees
+with the recursive product by induction. Proposition~\ref{prop:rateinverse}
+gives positivity of that product.
+\end{proof}
+
+The messages require a constant number of integer operations per vertex,
+so $J_{L,R}^2$ takes $O(n)$ arithmetic operations. The bit cost depends on the size of the integers.
+For a rooted quartet, the balanced shape has $J=4$, whereas the caterpillar
+has $J=2\sqrt5$. A single root-independent constant is therefore incorrect
+even on the same unrooted quartet topology.
+
+\section{A measure-level density statement}
+
+For a measurable map $F$, write $F_*\mu$ for its pushforward. For a
+nonnegative measurable $f$, write $f\mu$ for the measure having density $f$
+with respect to $\mu$. Extended nonnegative values are allowed.
+
+\begin{theorem}[Chart density transfer]\label{thm:transfer}
+Let $F:X\to Y$ and $B:Y\to X$ be measurable, with $B\circ F$ the identity.
+Let $f,J:X\to[0,\infty]$ be measurable and $0<J(x)<\infty$ everywhere.
+For any measure $\mu$ on $X$, define $\nu=F_*(J\mu)$. Then
+\begin{equation}\label{eq:transfer}
+ F_*(f\mu)=\left(\frac{f\circ B}{J\circ B}\right)\nu.
+\end{equation}
+This applies to the actual tree map $F$ in \eqref{eq:cellmap}, its explicit
+decoder, and the positive constant $J_c$ above. Addition over finitely many
+cells preserves the equality of measures.
+\end{theorem}
+
+\begin{proof}
+For any measurable $g:Y\to[0,\infty]$, restriction of a pushforward and the
+change of variables in a nonnegative integral give
+$g(F_*\mu)=F_*((g\circ F)\mu)$. Set $g=(f\circ B)/(J\circ B)$ and replace
+$\mu$ by $J\mu$. The pullback weight is $J(x)f(x)/J(x)=f(x)$, since $J(x)$
+is finite and nonzero. This proves the equality on every measurable set.
+The explicit tree inverse was proved in Proposition~\ref{prop:rateinverse}.
+The constant Jacobian is positive by Proposition~\ref{prop:grams}.
+All its coordinate operations are measurable. Finite sums preserve equality.
+\end{proof}
+
+\paragraph{Application to the MSC.}
+On a cell $c$ let $\mu_c$ be Lebesgue measure on event times restricted to its
+legal domain. The standard rooted MSC density \cite{ry} is
+\begin{equation}\label{eq:msc}
+ f_c(t)=\left(\prod_v\lambda_{p(v)}\right)
+ \exp\left[-\sum_p\lambda_p\int\binom{k_p(s)}2\dd s\right],
+\end{equation}
+where $\lambda_p$ is the specified-pair coalescence rate and $k_p(s)$ is the
+number of lineages in population/time interval $p$ at time $s$. Population
+changes and coalescent events partition the integral into finitely many
+constant-count intervals. The factors correspond to labelled mergers. An
+extra $\binom{k}{2}$ factor must not be inserted at a specified merger.
+
+Take $\nu_c=F_{c*}(J_c\mu_c)$. Theorem~\ref{thm:transfer} gives the unrooted
+cell law with density
+\begin{equation}\label{eq:finaldensity}
+ g_c(b)=\frac{f_c(B_c(b))}
+ {2\sqrt{D(L)D(R)}\prod_v r_{p(v)}}
+ \quad\hbox{relative to }\nu_c.
+\end{equation}
+The ordinary linear area formula \cite{federer}, together with
+\eqref{eq:gram} and Proposition~\ref{prop:grams}, identifies $\nu_c$ with
+normalized $(n-1)$-dimensional Hausdorff measure on the image of the cell.
+The normalization is the convention that agrees with ordinary Euclidean
+Lebesgue measure on an $(n-1)$-plane.
+
+The global law is the finite sum of these cell laws over rooted topologies
+and compatible population/time assignments. The formal finite-sum statement
+sums \emph{measures}, so it remains valid without assumptions about disjoint
+images. In the fixed tree model, correcting the known leaf offsets recovers
+the rooted gene metric, and strict monotonicity of $\Phi$ recovers the cell.
+Thus interiors of distinct legal cells are disjoint after this identification.
+Boundary sets have zero intrinsic measure. In the full $(2n-3)$-dimensional
+orthant the law is singular for $n\geq3$, since it is supported on finitely
+many affine images of dimension $n-1$. The two-tip case has dimension one
+in both coordinate systems.
+
+\section{Overlapping histories on a species network}
+
+A finite rooted, dated, acyclic population network can have different
+integrated rates on two routes between the same vertices. In general
+there is no single species potential. Fix a labelled rooted gene
+topology, the route of every lineage at each reticulation, the intervals
+of its mergers and the event order. Assume strictly positive rates
+constant within each population interval, shared by the lineages in it.
+The rooted density on this cell includes the discrete choices. Under
+independent parent choices, multiply \eqref{eq:msc} by the product of
+the chosen inheritance probabilities, once per lineage choice, as in
+the network coalescent of Yu et al.~\cite{yu}. The survival integral
+still counts pairs in the same population. Take an ancestral population
+of infinite duration and positive pair rate above the root.
+
+\begin{proposition}[Offsets and overlapping images]\label{prop:overlay}
+Arbitrary real constants on rooted gene edges are differences of vertex
+offsets with any prescribed root offset. For a finite family of charts
+as in \eqref{eq:transfer}, possibly with different source spaces, suppose
+the reference of chart $c$ equals the restriction of a common measure
+$\nu$ to a measurable set $U_c$. Then the sum of chart laws has density
+\[
+  g(b)=\sum_c \mathbf{1}_{U_c}(b)
+       \frac{f_c(B_c(b))}{J_c(B_c(b))}
+  \quad\text{relative to }\nu .
+\]
+Here an excluded term is defined to be zero, independently of the
+decoder value outside the chart.
+\end{proposition}
+\begin{proof}
+Assign a child its parent offset minus the constant on their edge.
+Recursion down the two subtrees assigns every vertex exactly once.
+For the measure statement apply Theorem~\ref{thm:transfer} separately
+to each chart. Weighting a restricted measure equals weighting the
+original measure by the density restricted to the set and extended by
+zero. The integral of the finite sum is the sum of the integrals.
+\end{proof}
+
+On a fixed route, integration along a gene edge $u\to v$ gives
+$r_u t_u-r_v t_v+d_{uv}$, with the younger term zero for a leaf at
+time zero. All intermediate crossing times are fixed, so $d_{uv}$
+is constant. At a merger the adjacent edges have the same local
+mutation rate. The offset construction therefore gives \eqref{eq:cellmap}
+on the gene tree. Apply \eqref{eq:gram} and the column scaling to this
+chart. Its supporting set is the affine image of the legal event
+polyhedron. In a fixed unrooted orthant, take $\nu$ to be normalized
+Hausdorff measure of dimension $n-1$ on the union of the images.
+The linear area formula gives exactly the required restrictions, also
+when images overlap in positive measure. Reorder edge coordinates by
+the labelled splits before adding the terms. Sum only over distinct
+latent histories, with one ordering convention for the children.
+A finite network and sample yield finitely many histories because every
+lineage follows a directed acyclic route and every merger reduces the
+number of lineages. Thus the singularity result holds here as well.
+
+For example, let a hybrid sample $A$ choose between the populations
+of $B$ and $C$ at time one, with probabilities $\gamma$ and $1-\gamma$.
+The parents join at time three. Use mutation rate one throughout,
+pair rates one and two respectively in the parental populations,
+and pair rate one above them. For the gene tree $((A,B),C)$ with
+events at four and five, either path yields the same observed lengths.
+The hazards are $2+3+1$ and $4+3+1$. The density is therefore
+$(\gamma e^{-6}+(1-\gamma)e^{-8})/(2\sqrt{2})$.
+If the first merger instead occurs at time two, only the path via
+$B$ is legal.
+
+\section{Implementation and scope}
+
+The rational routines in \texttt{checks/density.py} integrate mutation
+rates, calibrate pendant edges and recover the root from a diameter.
+They check ultrametricity and event order and evaluate the rooted
+hazard and squared Jacobian. The tree example uses a single rate on
+each population branch. The routine in \texttt{checks/histories.py}
+takes a finite list of compatible history specifications. Each supplies
+its event rates, route probability, edge constants, legality test and
+integrated hazard. The evaluator tests membership in each image and
+returns the exact factors for every contributing term, together with
+a floating-point log density. Generating histories from a network is
+separate from this calculation.
+
+Direct rational Gram matrices test both unscaled and rate-scaled
+determinants. Round trips include multiple samples per species. An
+independent sweep computes the integrated hazard from active lineages.
+Tests on the hybrid trio check overlapping supports, exclusion of an
+incompatible route, nonzero edge constants and event-specific rates.
+In the three-tip single-population example, the density for each specified
+first pair is $e^{-3x-y}$ for the first waiting time $x$ and final waiting time
+$y$, and integrates to $1/3$. The metric factor $2\sqrt2\,r^2$ cancels
+exactly between density and surface measure, giving total mass one over the
+three rooted topologies.
+
+
+The formal results include the recursive coordinates, matrix energy
+and determinants, edge offsets and transfer of densities to overlapping
+images. Identifying the chart reference with normalized Hausdorff measure
+uses the classical area formula. The rooted coalescent law, the biological
+interpretation of the cells, their graph enumeration and the implementation
+are outside the Lean proofs. The law is conditional on the model parameters.
+Changing leaf offsets can change the supporting planes. Estimates of
+gene lengths with error or stochastic lineage-specific rate paths require
+an observation model and an appropriate reference measure.
+
+\begin{thebibliography}{9}
+\bibitem{degnan} J.~H. Degnan. Anomalous unrooted gene trees.
+\emph{Systematic Biology} 62 (2013), 574--590.
+\href{https://doi.org/10.1093/sysbio/syt023}{doi:10.1093/sysbio/syt023}.
+\bibitem{ry} B. Rannala and Z. Yang. Bayes estimation of species divergence
+times and ancestral population sizes using DNA sequences from multiple loci.
+\emph{Genetics} 164 (2003), 1645--1656.
+\href{https://doi.org/10.1093/genetics/164.4.1645}{doi:10.1093/genetics/164.4.1645}.
+\bibitem{farris} G. Dasarathy, E. Mossel, R. Nowak, and S. Roch.
+A stochastic Farris transform for genetic data under the multispecies
+coalescent with applications to data requirements.
+\emph{Journal of Mathematical Biology} 84 (2022), article 36.
+\href{https://doi.org/10.1007/s00285-022-01731-5}{doi:10.1007/s00285-022-01731-5}.
+\bibitem{federer} H. Federer. \emph{Geometric Measure Theory}.
+Springer, 1969, reprint 1996, Section 3.2.
+\href{https://doi.org/10.1007/978-3-642-62010-2}{doi:10.1007/978-3-642-62010-2}.
+\bibitem{yu} Y. Yu et al. Maximum likelihood inference of reticulate
+evolutionary histories. \emph{PNAS} 111 (2014), 16448--16453.
+\href{https://doi.org/10.1073/pnas.1407950111}{doi:10.1073/pnas.1407950111}.
+\end{thebibliography}
+\end{document}

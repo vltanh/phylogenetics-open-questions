@@ -1,0 +1,351 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\pair}{\mathrm{pair}}
+\newcommand{\cross}{\mathrm{cross}}
+\title{Direct QUBO coefficients and reusable clique batches for QUANTA}
+\author{The-Anh Vu-Le}
+\date{December 2026 \\ Research draft}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+QUANTA asks how to avoid explicit quartet files, repeat minor embeddings less
+often, and reduce remote requests. Its released experiments already build
+QUBOs directly from complete gene trees, including subproblems with
+weighted artificial taxa. We extend the coefficient calculation to
+incomplete multifurcating gene trees and characterize when a direct
+per-gene sum agrees with the original quartet-file recursion.
+A five-taxon example proves that aggregation cannot be additive under
+the native support-dependent averaging rule in general. We also give a
+request-count bound for batching ready disjoint subproblems using one
+cached clique embedding. These results concern exact coefficients and
+request counts, with native floating-point and hardware performance
+remaining to be measured.
+\end{abstract}
+
+\section{Source objective and the released algorithms}
+For each weighted resolved quartet $ab|cd$, QUANTA's Eq.~(8) adds
+$(A-2B)w$ to each of the four diagonal coefficients, $-2Aw$ to the
+two sibling pairs and $2Bw$ to the four cross pairs~\cite{quanta}.
+The objective uses one binary variable per current taxon, including
+the artificial taxa of recursive partitions. Its main implementation
+filters out samples with fewer than two taxa on either side. Any
+optional balance penalty may be added after the quartet coefficients.
+Section~3.4 identifies coefficient construction, repeated embedding
+and communication as targets for reducing overhead.
+
+Han and Molloy's path and LCA formulas compute good (cross) and bad
+(sibling) edge counts directly from gene trees~\cite[Fig.~6]{treeqmc}.
+The QUANTA release includes a quadratic-time complete-coverage root
+calculation in a Python script, and a recursive
+\texttt{QuboBuilder.java} based on per-leaf artificial-taxon
+weights, path prefixes and unresolved-quartet corrections~\cite{native}.
+The latter requires complete leaf coverage and uses the constants
+appropriate when each current unit contributes total weight one in
+every tree. The original quartet-file path sets
+its dummy-normalization flag and takes an arithmetic
+mean over existing parent quartet records that collapse to each
+new quartet. That distinction determines when the two paths can
+produce the same matrix.
+
+\section{Incomplete gene trees and weighted units}
+Fix a recursive subproblem, a map $u$ from original taxon names to
+its current units, and nonnegative leaf weights $w_x$ which may
+include factors from earlier merges. A tree may omit any taxon and
+may have multifurcations. Each observed four-leaf set with four
+distinct units contributes weight $\prod_x w_x$ if resolved.
+Independent nonnegative locus scalars multiply these contributions.
+For a component or forest of leaves $H$, let $m_i(H)$ be the total
+weight of leaves of unit $i$ in $H$, and $m(H)=\sum_i m_i(H)$.
+Define
+\begin{align*}
+ F(H)&=\tfrac12\bigl(m(H)^2-\textstyle\sum_i m_i(H)^2\bigr),\\
+ G_i(H)&=m_i(H)(m(H)-m_i(H)),&
+ P_{ij}(H)&=m_i(H)m_j(H).
+\end{align*}
+By inclusion and exclusion the weighted mass of distinct-unit pairs
+in $H$ with both units different from $i,j$ is
+\begin{equation}
+ F(H)-G_i(H)-G_j(H)+P_{ij}(H). \label{eq:available}
+\end{equation}
+This formula applies even when $H$ contains other leaves from
+the same units as the queried endpoints.
+
+For distinct-unit endpoint leaves $a,b$, consider the unique path
+from $a$ to $b$ in the unrooted gene tree. An off-path subtree belongs
+to the unique path vertex it attaches to. Leaves $c,d$ in one such
+subtree give the resolved quartet $ab|cd$. If their off-path
+subtrees are distinct but attach to the same vertex, the quartet
+is unresolved. If the subtrees attach to different vertices,
+$i=u(a)$ and $j=u(b)$ are a cross pair. These facts follow by
+contracting unary vertices in the subtree on the four leaves.
+For a given path vertex, sum Eq.~\eqref{eq:available} over its
+off-path subtrees to get sibling-pair mass. Evaluate that same equation
+on their union and subtract the sum to get unresolved pair mass.
+Multiplying by $w_a w_b$ and accumulating gives
+$S_{ij}$ (sibling) and $U_{ij}$ (unresolved).
+
+For a locus write $m_i=m_i(\text{all leaves})$ and let
+\begin{equation}
+ T_{ij}=m_i m_j
+ \frac{(\sum_{r\notin\{i,j\}}m_r)^2-\sum_{r\notin\{i,j\}}m_r^2}{2}.
+ \label{eq:allpairs}
+\end{equation}
+This is the total pair incidence for $i,j$ among all four-unit sets,
+resolved or unresolved. A missing unit has mass zero. The resolved
+cross incidence is $T_{ij}-U_{ij}-S_{ij}$, and the resolved incidence
+at a single unit $i$ is
+$\frac13\sum_{j\ne i}(T_{ij}-U_{ij})$. The latter counts each resolved
+quartet containing $i$ three times. Consequently the exact Eq.~(8)
+coefficients are
+\begin{align*}
+ Q_{ij}&=-2A S_{ij}+2B(T_{ij}-U_{ij}-S_{ij}),\\
+ Q_{ii}&=\tfrac13(A-2B)\sum_{j\ne i}(T_{ij}-U_{ij})
+\end{align*}
+for a locus, and they sum across loci with their specified scalars.
+
+\begin{theorem}[Direct coefficient cost]\label{thm:cost}
+Let a locus tree have $v$ vertices and $n$ leaves, with $q$ current
+units occurring at two or more leaves. In exact arithmetic all
+its QUANTA coefficients can be added to the output without
+enumerating quartets in
+\[
+ O\!\left(v(1+q^2)+n^2+
+  (1+q)\sum_z\binom{\operatorname{outdeg}(z)}2\right)
+\]
+operations and $O(v(1+q^2)+n^2)$ working space, where the sum is
+over vertices of any rooting. For a rooted binary tree the time
+simplifies to $O(v(1+q^2)+n^2)$. With every current unit occurring
+at most once per tree, the cost is $O(v+n^2)$ even for polytomies.
+\end{theorem}
+\begin{proof}
+Store for each subtree the total mass, aggregate square weight of
+its singleton-unit leaves, and the masses of global repeated units.
+These additive profiles give $F$ in $O(1+q)$ operations. For a
+sum of signatures $(F,G,P)$, only the repeated units need explicit
+$G$ and $P$ entries, since an endpoint's singleton unit cannot
+occur in any off-path subtree. For each child edge of a node $z$,
+compute the signature sum of the other child branches, and the
+signature of their union minus that sum. These are precisely the
+contributions below an LCA for sibling and unresolved incidences;
+store both root-to-vertex prefix sums. Precomputation costs
+$O(v(1+q^2))$ operations and space.
+
+Visit each pair of leaves at its LCA, in the nested loops over
+two child branches $c,d$. Two prefix differences give the
+contributions from both sides up to, and excluding, the LCA.
+At the LCA subtract signatures of $c,d$ from their parent's
+child sum, then add the signature of the entire outside subtree.
+For unresolved incidences also form the profile of the
+union of those off-path branches by subtracting profiles of $c,d$
+from the whole locus profile. Its $F$ costs $O(1+q)$ once per
+child pair and its relevant $G$ and $P$ entries are constant-time
+lookups. Each endpoint evaluation costs a constant number of
+operations. Subtree leaf ranges allow direct iteration through the
+pair blocks. Formula~\eqref{eq:allpairs} costs $O(n^2)$ in total
+using the total and square total of the represented unit masses.
+Every child pair has at least one leaf pair, so the last term is
+$O(n^2)$ at $q=0$. For a binary tree the last term costs $O(v(1+q))$.
+The output itself can be quadratic in the number of current units.
+\end{proof}
+
+\section{Exact agreement with the original recursion}
+Assume the weighted quartet file initially has one positive record per
+present resolved topology, with weights given by additive gene-tree
+counts. In a recursive child subproblem, parent records with all four
+units retained pass through unchanged. Records with exactly three
+units retained replace the remaining unit by a new dummy. All other
+records disappear. These operations are just the native blank and
+deferred cases, with the other side collapsed into one unit.
+For a parent record that maps to four distinct child units, its
+topology maps by that relabeling. A previously dropped record
+cannot later regain four units, since the original labels are only
+merged, never split.
+
+\begin{theorem}[When recursive weights agree]\label{thm:recursive}
+Under native summation of colliding records, the direct gene-tree
+matrix with unchanged leaf weights agrees at every node of any
+fixed partition recursion. Under native averaging, it also agrees if
+every original four-taxon set has positive root support for each
+of its three resolved topologies and a merge of $d$ current units
+multiplies the original leaf weights in those units by $1/d$.
+This averaging agreement holds more generally whenever the number
+of existing parent records for every nonzero projected record
+involving a given new dummy is the same known constant for that merge,
+with that constant used in place of $d$.
+\end{theorem}
+\begin{proof}
+In sum mode one can project all original contributions at each
+subproblem, dropping repetitions of a current unit, because projection
+is associative on survivors and addition commutes with projection.
+In mean mode, full support persists for four distinct units:
+select one original leaf from each and use positive support for
+every topology. A child quartet containing the new dummy has exactly
+one parent topology for each of the $d$ merged labels, and each
+record is present. Thus the denominator is $d$, independent of the
+other three units and the topology. Each original contribution to
+this record has exactly one label affected by the merge, so multiplying
+all its merged original leaves by $1/d$ implements the denominator
+under direct aggregation. Untouched quartets have no such factor.
+Induction through the recursion proves the claim. If the existing
+parent-record count is known and constant among present projected
+records with the dummy, the identical argument uses that count.
+\end{proof}
+
+\begin{theorem}[Native averaging can be nonadditive]\label{thm:obstruction}
+There is no per-gene additive QUBO construction for the native
+support-dependent averaging rule on general inputs, even when
+the genes are binary and have identical leaf sets.
+\end{theorem}
+\begin{proof}
+Take five leaves $a,b,c,d,e$ and merge $\{d,e\}$ to $z$. Let the
+two unrooted gene topologies be represented by the Newick strings
+\texttt{((a,b),(c,(d,e)))} and \texttt{(a,(b,e),(c,d))}.
+The first gene contains $ab|cd$ and $ab|ce$, each of weight one.
+The second contains $ab|cd$ and $ac|be$ among these two four-taxon
+sets. Consequently the child quartet $ab|cz$ has average weight one
+from either single gene and average weight $(2+1)/2=3/2$ when
+their records are pooled before projection. The competing
+child topology $ac|bz$ has weight one both when the second gene is
+used alone and when pooled. There are no other four-unit sets in
+this child. Hence the difference in the $(a,b)$ coefficient is
+$A\ne0$ for the paper's $A>0$, which contradicts additivity.
+\end{proof}
+
+This obstruction applies to a fixed recursion, even with known merges.
+It leaves open a faster nonadditive construction for the usual case
+where many quartet topologies have zero support and their surviving
+record counts vary.
+
+\section{One reusable clique and batched ready subproblems}
+The released direct hardware method constructs a fresh sampler and an
+automatic embedding for every request~\cite{native}.
+Ocean supplies cached clique embeddings and fixed or parallel embedding
+composites~\cite{ocean}, and parallel quantum annealing already
+embeds independent problems at once~\cite{parallel}. We specialize that
+approach to the recursive client and bound requests explicitly.
+
+Fix the hardware graph, a clique minor of size $K$, and compatible
+solver settings for jobs that share a request. Each logical index
+has a connected physical branch set, disjoint from other branch sets,
+and each pair has a representative physical coupling. Store these
+connections with the clique cache. Restrict the clique embedding
+to any injected subset of indices for a job of size at most $K$.
+Leaving an available physical coupler unprogrammed contributes no
+term to the ideal Hamiltonian. Larger jobs still use the existing
+alternative solver.
+
+At a ready frontier, use disjoint clique slots for several independent
+jobs in any batch whose total size is at most $K$. Choose an
+independently positive scale $\lambda_i$ for each job's coefficients
+if needed. Put no couplings between jobs and use the identical
+hardware request settings for all jobs batched together.
+The logical joint energy is $\sum_i\lambda_i E_i(x_i)$.
+Its constrained minima on the product of valid job assignments
+are exactly the Cartesian product of the individual minima.
+For a collection of returned samples, inspect projections job by job.
+Applying the original side-size filter and selecting the best
+local projection by its original coefficients is exact among
+the returned projections. Selecting one globally best row is
+unnecessary and can lose a better independent projection.
+If a job has no valid projection, retain the original per-job
+fallback or retry rule.
+
+\begin{lemma}[Ideal embedding energy]
+Choose one representative physical qubit for each linear term
+and one available inter-chain coupler for each quadratic term.
+Add a penalty $J\, [x_u\ne x_v]$ at every edge of a spanning tree
+of each branch set. If $J$ exceeds the sum of absolute values of
+all programmed logical coefficients, every unconstrained ground
+state is constant on each branch set. Restricting the physical
+energy to those constant states reproduces the joint logical
+energy exactly. The same conclusion for constrained minimization
+holds with the feasible set requiring each representative block
+to be valid and at least one feasible chain-constant state.
+\end{lemma}
+\begin{proof}
+The range of the physical polynomial before penalties is at most
+the sum of the coefficient magnitudes, since each product or
+linear term lies in $\{0,1\}$ before multiplication. A broken
+branch set incurs at least one penalty, placing that assignment
+above every unbroken assignment. Unbroken states incur zero
+penalty and reproduce their logical blocks. The proof applies
+also after restricting to any admissible representative assignments
+that have an unbroken representative.
+\end{proof}
+
+\begin{theorem}[Request count]\label{thm:request}
+On a ready frontier of $k$ eligible jobs with total size $W$, next-fit
+packing needs at most $\min(k,\lceil 2W/K\rceil)$ requests. It is
+optimal on that frontier when every eligible job has the same size.
+For a fixed recursion, visiting frontiers in depth order preserves
+all dependencies, and request counts add across frontiers. If
+a request has fixed header cost $H$ and the model payloads are
+charged additively per job, batching saves exactly $H(k-b)$
+in request-header cost on a frontier with $b$ batches.
+\end{theorem}
+\begin{proof}
+Next fit closes a batch only when the next job does not fit.
+The sizes of any consecutive two closed or final batch loads
+therefore sum to more than $K$. Pairing disjoint consecutive
+batches gives $b<2W/K+1$ when there are at least two batches,
+hence $b\le\lceil2W/K\rceil$. The same inequality is immediate
+for zero or one batch. Each batch contains at least one job, giving
+$b\le k$. Equal-size jobs fill each batch except possibly the last
+to the number of jobs that can fit at all, proving optimality.
+The frontier dependencies lie only in earlier depths.
+Count distinct requests for the header claim. Coefficients of each
+job remain independent payloads.
+\end{proof}
+
+These are logical, ideal-energy and request-count guarantees. They do
+not imply the same sample distribution, fewer programmed coefficient
+bytes on a physical network protocol, or a particular end-to-end
+speedup. Quantization, allowed ranges, crosstalk, chain breaks, solver
+queueing, and differing read counts may affect performance. Any
+reduction in request count is conditional on jobs being ready
+and sharing hardware settings.
+
+\paragraph{Verification and credit.}
+The synthetic reference checks exact role matrices and QUBO
+coefficients against independent quartet enumeration, recursive
+sum and mean examples, capacity and sample decoding, and a finite
+physical chain program. Mondal and Bayzid posed the question.
+The-Anh Vu-Le directed this work. OpenAI Codex drafted the
+argument, reference, checks and Lean statements.
+
+\begin{thebibliography}{9}
+\bibitem{quanta}
+N. K. Mondal and M. S. Bayzid.
+\emph{QUANTA: A quantum annealing framework for species tree estimation using weighted quartet amalgamation}.
+bioRxiv, 2026.
+\href{https://doi.org/10.64898/2026.11.05.764558}{doi:10.64898/2026.11.05.764558}.
+
+\bibitem{treeqmc}
+Y. Han and E. K. Molloy.
+Improving quartet graph construction for scalable and accurate species tree estimation from gene trees.
+\emph{Genome Research} 33(7), 1042--1051, 2023.
+\href{https://doi.org/10.1101/gr.277629.122}{doi:10.1101/gr.277629.122}.
+
+\bibitem{native}
+N. K. Mondal and M. S. Bayzid.
+QUANTA-Phylogenomics, release source consulted at
+\href{https://github.com/QuitttCat/QUANTA-Phylogenomics/tree/f45c7ee5d571d77b31a5b84fae4331069565a40f}{revision \texttt{f45c7ee5}}.
+
+\bibitem{parallel}
+E. Pelofske, G. Hahn, and H. Djidjev.
+Parallel quantum annealing.
+\emph{Scientific Reports} 12, 4499, 2022.
+\href{https://doi.org/10.1038/s41598-022-08394-8}{doi:10.1038/s41598-022-08394-8}.
+
+\bibitem{ocean}
+D-Wave Systems.
+Ocean SDK documentation, \emph{Clique Embedding} and \emph{Composites}.
+\href{https://docs.dwavequantum.com/en/latest/ocean/api_ref_minorminer/source/clique_embedding.html}{Clique Embedding},
+\href{https://docs.dwavequantum.com/en/latest/ocean/api_ref_system/composites.html}{Composites}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,161 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\V}{\operatorname{Var}}
+\newcommand{\cov}{\operatorname{Cov}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\T}{\mathsf T}
+\newcommand{\tr}{\operatorname{tr}}
+\title{Quartet-variance reduction for neighbor joining with subtree weights}
+\author{Formal Phylogenetics}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Levy, Yoshida and Pachter reduce estimated $m$-subtree weights to a dissimilarity matrix before running neighbor joining. We optimize the common agglomeration weight by minimizing the total variance of the reduced quartet contrasts. This excludes pendant shifts and accounts for covariance between new and retained entries. For independent subtree-weight errors, the first reduction has a closed formula depending only on the variance totals of subsets containing exactly one of the proposed neighbors. Later reductions preserve a factorization indexed by the original subsets. With five taxa and independent Gaussian triple-weight errors invariant among the three unjoined taxa, the same rule maximizes the probability of the correct final split after a fixed true cherry. A common additive edge-noise component has no effect on the optimal choice at a true cherry.
+\end{abstract}
+
+\section{Dissimilarity transformation and reduction}
+Let $X$ be a set of $n$ taxa and let $D_R$ denote the total edge length in the subtree spanning $R\in\binom Xm$. Levy, Yoshida and Pachter's Eq.~(1) and Algorithm~1 \cite{lyp} map a table of estimates to
+\[
+ S_{ij}=\sum_{R\supseteq\{i,j\}} \widehat D_R.
+\]
+Their Theorem~6 describes the transformed tree metric. The topology agrees with the source on all internal edges when $n\ge 2m-1$. Algorithm~1 then performs ordinary neighbor joining on the $S_{ij}$. The discussion on p.~495 proposes incorporating the variances of the $S_{ij}$ into agglomeration, following BIONJ.
+
+For a proposed pair $x,y$, replace them by $u$ and retain all other entries. We use the topology-equivalent reduction
+\[
+                 (R_\lambda S)_{ui}=\lambda S_{xi}+(1-\lambda)S_{yi},
+                 \qquad 0\le\lambda\le1.
+\]
+This is the common-weight family of Gascuel's Eq.~(4) \cite{bio} with a constant in the new row and column omitted. Such constants are pendant shifts. For a pair table $d$, write $Bz$ for the pendant shifts $(Bz)_{ij}=z_i+z_j$. The NJ selection score
+\[
+ Q_{ij}=(r-2)d_{ij}-\sum_{k\ne i}d_{ik}-\sum_{k\ne j}d_{jk}
+\]
+at $r$ active taxa changes by the same constant $-2\sum_k z_k$ for every pair on adding $Bz$. Under reduction the shift becomes the same shift on retained leaves and the new shift $z_u=\lambda z_x+(1-\lambda)z_y$. Thus branch-length subtractions that affect only the new row and column can be ignored for all topology comparisons. For exact additive input and a true cherry, the change from NJ's equal-weight reduction is again only a pendant shift, since $S_{xi}-S_{yi}$ is constant over retained $i$.
+
+BIONJ selects $\lambda$ by minimizing the sum of new row-entry variances, using their covariances. Its Eq.~(7) uses a first-order sequence approximation in which two pair estimates have covariance proportional to the length common to their two paths. Eqs.~(9)--(10) specialize the choice and variance update to that model. The sum-over-subsets map above induces covariances even when the $\widehat D_R$ are independent. We minimize a different loss, based on four-point contrasts of the entire reduced table.
+
+\section{Variance in the quartet contrasts}
+Let $r$ denote the number of leaves of a pair table. Its vector space has the Euclidean inner product over unordered pairs. For $r\ge4$, write $P_r$ for the orthogonal projector onto the complement of $\operatorname{im}B$, as
+\[
+ P_r=I-B(B^{\T}B)^{-1}B^{\T},\qquad B^{\T}B=(r-2)I+\one\one^{\T}.
+\]
+For each unordered quartet, take the three unordered differences between its three complementary pair sums. Orient each difference arbitrarily and write $L_r$ for the linear map collecting them.
+
+\begin{lemma}[Quartet loss]\label{lem:loss}
+$L_r^{\T}L_r=(r-1)(r-2)P_r$. Consequently the sum of the variances of all complementary-sum differences of a pair table is $(r-1)(r-2)$ times its expected squared projected error about the mean.
+\end{lemma}
+\begin{proof}
+The diagonal coefficient of $L_r^{\T}L_r$ is $2\binom{r-2}{2}$ since an edge appears in two comparisons for each quartet containing it. Two distinct incident edges appear in different pairings of each of $r-3$ quartets, producing $-(r-3)$. Disjoint edges appear together in one pairing of one quartet and produce $2$. The inverse of $B^{\T}B$ is $I/(r-2)-\one\one^{\T}/(2(r-1)(r-2))$. Substituting this inverse gives the same three coefficients for $(r-1)(r-2)P_r$. Apply the matrix identity to the centered error and take expectations.
+\end{proof}
+
+Fix a proposed pair $x,y$ at a stage with $r+1$ leaves and let $\epsilon$ denote the centered error in the current pair table. The loss
+\[
+ \mathcal V(\lambda)=\E\|P_rR_\lambda\epsilon\|^2
+                      =A\lambda^2+2J\lambda+K
+\]
+is a convex quadratic. If $v=P_rR_0\epsilon$ and $w=P_r(R_1-R_0)\epsilon$, then $A=\E\|w\|^2$, $J=\E\langle v,w\rangle$ and $K=\E\|v\|^2$. It is constant if $A=0$. Otherwise its minimizer is $-J/A$ clipped to $[0,1]$. The definition includes covariance between the reduced row and the retained entries. It refers to the sampling law for fixed linear reductions, or the conditional law of an independent evaluation panel after a pilot has supplied the previous joins and weights.
+
+\section{Independent subtree weights}
+Assume the centered errors of the original $m$-subtree estimates are uncorrelated with variances $v_R$. The sums $S_{ij}$ still have correlated errors. For the first join, put
+\[
+ V_x=\sum_{R:x\in R,\,y\notin R}v_R,\qquad
+ V_y=\sum_{R:y\in R,\,x\notin R}v_R.
+\]
+
+\begin{theorem}[Closed first-step weight]\label{thm:first}
+Let $n\ge5$, $2\le m\le n-2$ and $V_x+V_y>0$. The optimal first reduction is
+\[
+ \lambda_*=
+ \frac{\tau V_x+(1-\tau)V_y}{V_x+V_y},
+ \qquad \tau=\frac{m-2}{n-4}.
+\]
+The reduction in projected loss relative to equal weights is exactly
+\[
+ a(V_x+V_y)(\lambda_*-1/2)^2,\qquad
+ a=\frac{(q-2)s(q-s)}{q(q-1)},\quad q=n-2,\quad s=m-1.
+\]
+It is strictly positive if and only if $V_x\ne V_y$ and $n\ne 2m$. If both totals vanish every weight is optimal.
+\end{theorem}
+\begin{proof}
+Let $q$ be the retained taxa besides $u$. A raw error from a subset containing neither or both of $x,y$ contributes the same vector to the reduced table for every $\lambda$. If a subset contains only $x$, let $W$ be its $s$ other taxa. Its contribution is $g_W+\lambda h_W$, where $g_W$ is the clique on $W$ and $h_W$ is the star from $u$ to $W$. For a subset containing only $y$, substitute $1-\lambda$ for $\lambda$.
+
+Here $r=q+1$. The degree vectors $B^{\T}h_W,B^{\T}g_W$ have respective sums $2s$ and $s(s-1)$. The first has entry $s$ at $u$ and $1$ on $W$. The second has entry $s-1$ on $W$ and zero elsewhere. The dot product of the two pair indicators is zero. The projection formula gives
+\[
+ \langle h_W,P_rh_W\rangle
+     =a,\qquad
+ \langle g_W,P_rh_W\rangle
+     =-\frac{s(s-1)(q-s)}{q(q-1)}
+     =-a\frac{s-1}{q-2}.
+\]
+Thus the projected norm of $g_W+t h_W$ is a constant plus $a(t-\tau)^2$. Uncorrelated errors make their expected squared contributions additive, giving
+\[
+ \mathcal V(\lambda)=\text{constant}
+       +a\{V_x(\lambda-\tau)^2+V_y(1-\lambda-\tau)^2\}.
+\]
+Since $a>0$ and $\tau\in[0,1]$, the stated minimizer needs no clipping. Completing the square gives the improvement and conditions for strictness.
+\end{proof}
+
+\begin{theorem}[Covariance after repeated agglomerations]\label{thm:cov}
+For a fixed sequence of common-weight reductions, let $p_i$ be the probability vector on original leaves associated with active cluster $i$. Initially $p_i$ is a coordinate unit vector. At a join, put $p_u=\lambda p_x+(1-\lambda)p_y$. Write $z_i(R)=\sum_{a\in R}p_i(a)$. Then the active error in entry $ij$ is
+\[
+ \sum_R z_i(R)z_j(R)\epsilon_R,
+ \qquad \cov(S_{ij},S_{kl})=\sum_R v_R z_i(R)z_j(R)z_k(R)z_l(R).
+\]
+The next optimal scalar weight can be computed in $O(r\binom{n}{m})$ arithmetic operations at a stage with $r+1$ active taxa, using the active $z_i(R)$ and no dense pair covariance matrix.
+\end{theorem}
+\begin{proof}
+The error expansion holds at the singletons since both indicators must be one. For a retained pair its formula is unchanged. For a new entry $ui$, use linearity and replace $z_u(R)$ by the corresponding convex combination. This proves the expansion and yields the covariance by uncorrelatedness.
+
+For any one $R$, evaluated at a proposed weight, the coefficient vector in the reduced pair table has entries $g_{ij}=z_i z_j$. Put $T_1=\sum_i z_i$, $T_2=\sum_i z_i^2$, and $d_i=z_i(T_1-z_i)$. Then
+\[
+ \|P_rg\|^2
+ =\tfrac12\bigl(T_2^2-\sum_i z_i^4\bigr)
+  -\frac{\sum_i d_i^2}{r-2}
+  +\frac{(\sum_i d_i)^2}{2(r-1)(r-2)} .
+\]
+Indeed $B^{\T}g=d$, and the first term is $\|g\|^2$. It takes $O(r)$ operations to compute these sums. Evaluate the loss at weights $0,1/2,1$ by summing $v_R\|P_rg(R)\|^2$ over $R$. These three numbers determine its quadratic. The update of all new $z_u(R)$ is one more pass, so the total has the stated time. When only three taxa remain, all quartet losses are zero.
+\end{proof}
+
+\section{From variance to final topology in a finite model}
+\begin{theorem}[Five-taxon split success]\label{thm:prob}
+Let $n=5$ and $m=3$, and fix a true first cherry $x,y$ of a positive binary tree. Assume the subtree-weight errors are independent centered Gaussian variables, with variances invariant under permutations of the other three taxa. The weight of Theorem~\ref{thm:first} maximizes the probability that NJ selects the correct remaining quartet split. The improvement over equal weights is strict when $V_x\ne V_y$.
+\end{theorem}
+\begin{proof}
+The mean reduced table is additive for the correct quartet up to a pendant shift. Indeed, the transformation preserves all internal edges at $n=2m-1$, and the first join is a cherry. The clean pair sums have means $\mu,\mu+g,\mu+g$ in correct-split order, up to a constant common to all sums, with $g>0$. For four leaves NJ chooses the split having the smallest pair sum, as follows by directly substituting $r=4$ into its score.
+
+Let $M$ be the plane orthogonal to $(1,1,1)$ in the space of three pair sums. Permutations of the three retained taxa give all permutations of these pair-sum coordinates. The centered error vector is Gaussian and its covariance has a common diagonal entry and a common off-diagonal entry. On $M$ its covariance is $\sigma^2 I_M$ for some $\sigma^2\ge0$. The sum of the squared pair-sum contrasts of a centered vector is three times its squared norm. Lemma~\ref{lem:loss} gives $3\operatorname{tr}(\sigma^2 I_M)=6\mathcal V(\lambda)$, so $\sigma^2=\mathcal V(\lambda)$.
+
+The symmetric Gaussian error in the plane has the law of projecting three independent $N(0,\sigma^2)$ coordinates onto it. Projection subtracts a common scalar and leaves their ranking unchanged. For $\sigma>0$ the success event therefore has probability
+\[
+     \Pr\{Z_0-Z_1<g/\sigma,\ Z_0-Z_2<g/\sigma\},
+\]
+where the $Z_i$ are independent standard normals. The bivariate difference has an everywhere positive density, so this probability is strictly decreasing in $\sigma>0$. It equals one at $\sigma=0$. Theorem~\ref{thm:first} now proves optimality and the strict claim.
+\end{proof}
+
+For example, take variance $4$ on each triple containing $x$ alone, $1$ on each containing $y$ alone and zero otherwise. Then $V_x=12$, $V_y=3$, $\tau=1$ and $\lambda_*=4/5$. For $r=4$ the clique of three taxa is a pendant shift, so the constant in the loss vanishes in this example. The plane variance is $4/5$ at $\lambda_*$ and $5/4$ at equal weights.
+
+\section{Shared additive edge errors}
+If the errors of the $D_R$ arise instead by adding shared random length errors to tree edges, weighting a true cherry has no effect on the quartet contrasts of this component. For an edge with sides $A,B$, set $M=\binom{n-2}{m-2}$ and $c_H=\binom{|H|-2}{m-2}$ for $|H|\ge2$ and zero otherwise. The coefficient of that edge in $S_{ij}$ is $M-c_A$ for $i,j\in A$, $M-c_B$ for $i,j\in B$, and $M$ across sides. This equals the path contribution with coefficient $(c_A+c_B)/2$ plus the two pendant shifts with values $(M-c_H)/2$ on side $H$. For each realization, the resulting signed edge-length perturbation plus pendant shifts gives a constant row difference across a true cherry. Reweighting that difference changes only the pendant shift of the new leaf, which persists under subsequent reductions. Hence if the uncorrelated errors of Theorems~\ref{thm:first} and \ref{thm:cov} also have an independent such additive component, that component adds a constant to the variance loss at a true join after a fixed sequence of true joins.
+
+The results do not assume that overlapping subtree estimates computed from the same alignment have independent noise. For arbitrary correlated initial errors the quadratic loss remains valid with the corresponding covariance, while the fast factorized formula uses the stated model. Phase-by-phase minimization concerns the current reduced table. It gives no general claim about adaptive cherry selection or the final topology for more than five leaves.
+
+\paragraph{Credits.}
+Dan Levy, Ruriko Yoshida and Lior Pachter posed the agglomeration question. Olivier Gascuel developed BIONJ. The-Anh Vu-Le directed this work for Formal Phylogenetics, and OpenAI Codex developed the proofs, exact checks and draft Lean statements. Lean compilation and Comparator execution were deferred.
+
+\begin{thebibliography}{9}
+\bibitem{lyp} D. Levy, R. Yoshida and L. Pachter.
+Beyond pairwise distances: Neighbor-Joining with phylogenetic diversity estimates.
+\emph{Molecular Biology and Evolution} 23 (2006), 491--498.
+\href{https://doi.org/10.1093/molbev/msj059}{doi:10.1093/molbev/msj059}.
+\bibitem{bio} O. Gascuel.
+BIONJ: An improved version of the NJ algorithm based on a simple model of sequence data.
+\emph{Molecular Biology and Evolution} 14 (1997), 685--695.
+\href{https://doi.org/10.1093/oxfordjournals.molbev.a025808}{doi:10.1093/oxfordjournals.molbev.a025808}.
+\end{thebibliography}
+\end{document}

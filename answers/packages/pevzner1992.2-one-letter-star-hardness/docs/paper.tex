@@ -1,0 +1,795 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[left=.94in,right=.94in,top=.84in,bottom=.87in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,tikz,hyperref}
+\hypersetup{colorlinks=true,allcolors=blue!55!black}
+\setlength{\emergencystretch}{1.5em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\OPT}{\operatorname{OPT}}
+\newcommand{\Ham}{\operatorname{Ham}}
+\newcommand{\bad}{\operatorname{bad}}
+\newcommand{\I}{\mathbf 1}
+\newcommand{\gap}{\mathtt{-}}
+\definecolor{navy}{RGB}{33,69,109}
+\definecolor{pine}{RGB}{0,115,99}
+\title{Optimal star guides are hard even for\\binary words of weight two}
+\author{The-Anh Vu-Le}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+For every fixed $\ell\ge4$, the decision version of Pevzner's optimal
+$\ell$-star search is NP-complete under the unit edit metric. The words
+are distinct, binary, of equal length at most $3(k-1)$ for $k$ sequences,
+and each has exactly two ones. The ungapped alignment minimizes every
+pair cost simultaneously. The unique best center is easy to find.
+Hardness persists when both are supplied. For distinct words of weight at
+most one the problem is elementary. A second reduction uses
+one-letter strings over an input alphabet and a metric of arbitrarily
+small relative spread. For the communication-weighted objective,
+a median-center construction gives an efficient polynomial-time
+approximation scheme. A fully polynomial scheme would imply
+$\mathrm P=\mathrm{NP}$.
+\end{abstract}
+
+\section{Which optimization is hard?}
+
+Pevzner~\cite[Sections~4--7]{pevzner} groups sequences into cliques
+sharing one center. For a fixed guide he minimizes the cost of the
+alignment weighted by communication in the guide. He then minimizes
+over all guides. The question on p.~1773 asks for a polynomial
+algorithm for this outer search when $\ell>3$. The motivation was
+an approximation guarantee $2-\ell/k$ for the ordinary sum of pairs.
+Bafna, Lawler and Pevzner~\cite{blp} obtain that guarantee for fixed
+$\ell$ using a balanced family of guides. General intractability of
+the outer search is stated in course notes~\cite[slide~83]{lecture}
+by reference to three-dimensional matching. A reduction for the
+sequence problem needs to realize the difficult grouping costs with
+actual words, handle gap shifts, and allow the center to move.
+
+Theorem~\ref{thm:hard} proves an exact cost identity for binary inputs
+under one fixed scoring rule. Theorem~\ref{thm:binary} gives a variant
+in which every optimal alignment is ungapped after empty columns are
+removed. Theorem~\ref{thm:single} gives a different restriction with
+one-letter strings and a supplied metric. The approximation scheme in
+Theorem~\ref{thm:approx} concerns the weighted search objective itself.
+
+\paragraph{Notation.}
+Write $r=\ell-1$, $N=tr$, $k=N+1$, and suppose $r\ge3$, $t\ge2$
+unless specified otherwise. Each of $t$ cliques consists of the center
+and a block of $r$ leaves. Label the rows by $\{h\}\cup V$, where
+$V=[t]\times[r]$. The label $h$ is an input row. Any row can be made
+the center by choosing a permutation $p$ of the labels, with center
+$c=p(h)$ and blocks $B_b=\{p(b,i):i\in[r]\}$. Write $p_s$ for the
+guide fixing $h$ and permuting $V$ by $s$.
+
+An alignment inserts gaps into each word while preserving the order of
+its letters. Pair costs add column by column. All-gap columns can be
+deleted at zero cost. For any pair table $f$, put
+\[
+ S_p(f)=\sum_{v\ne c} f(c,v),\qquad
+ W_p(f)=\sum_b\sum_{\substack{u,v\in B_b\\u\ne v}} f(u,v).
+\]
+The second sum uses ordered pairs. Our score for a symmetric induced
+pair table $f$ is twice Pevzner's $F$ in equation~(7) of~\cite{pevzner}.
+
+\begin{lemma}[Communication and incidence]\label{lem:guide}
+With $\lambda=N-r+1$ and $M=N(r-1)$ the doubled score is
+$C_p(f)=2\lambda S_p(f)+W_p(f)$. The within-block sum has $M$ terms
+and the contribution of $g(u)+g(v)$ is
+$2(r-1)\sum_{v\ne c}g(v)$. Every guide centered at $h$ is $p_s$ for
+a permutation $s$ of $V$. If $c\ne h$, exactly one leaf is $h$.
+Moreover $N>0$, $\lambda>0$ and $M<2N(N-r)$.
+\end{lemma}
+\begin{proof}
+The path between different leaves goes through the center exactly
+when the blocks differ. Each shortest path is unique. The edge to
+a leaf carries its own path and a path for each of the $N-r$
+outside leaves. Each edge between leaves carries just its own path.
+Each leaf occurs $r-1$ times in either position of the ordered sum.
+The permutation properties follow by deleting the fixed position or
+locating the unique preimage of $h$. Finally $N\ge2r$ gives the
+inequalities.
+\end{proof}
+
+For a simple graph $G$ on $V$, write $m(u,v)$ for the indicator of
+distinct nonadjacent vertices in $V$, set to zero on pairs involving
+$h$. Define $\bad(p)=W_p(m)$.
+\begin{lemma}[Score comparison]\label{lem:score}
+Within-block sums are nonnegative on nonnegative inputs. All score
+components are monotone in the pair table, with a strict increase of
+the total if some spoke strictly increases and no entry decreases.
+Also $0\le\bad(p)\le M$. The condition $\bad(p_s)=0$ is equivalent
+to a partition into $r$-cliques in that order.
+\end{lemma}
+\begin{proof}
+All coefficients in Lemma~\ref{lem:guide} are positive on the scored
+pairs. Each ordered missing-edge indicator is between zero and one,
+and each is bounded by their sum. Thus the sum vanishes exactly when
+every pair of different positions in each block gives adjacent vertices.
+\end{proof}
+
+
+\section{Regular triples and bipartite incidence}
+
+The starting problem has a nonempty universe $X$ and an indexed family
+$J$ of triples. Each element occurs in exactly three triples. An exact
+cover chooses indices so each element belongs to exactly one chosen
+triple. This is the restricted exact cover problem of
+Gonzalez~\cite[Appendix~A]{gonzalez}. NP-hardness also follows from
+cubic planar monotone one-in-three satisfiability~\cite{mr}. Take
+clauses as elements and variables as indices, with incidence given by
+occurrence. A true variable chooses its triple of clauses. Empty
+instances are decidable immediately.
+
+\begin{lemma}[Uniform padding and counts]\label{lem:pad}
+We have $|X|=|J|$. For each $r\ge3$ there is an equivalent exact
+cover problem with ground set $Y$ and indexed family $K$ of
+$r$-element sets, each element occurring at most three times.
+Their sizes are
+\[
+ |Y|=r\bigl(|X|+(r-3)|J|\bigr),\qquad |K|=r|J|+(r-3)|J|.
+\]
+\end{lemma}
+\begin{proof}
+For a finite predicate its selected set contains just the satisfying
+elements. Its cardinality is the sum of the indicators. In particular a
+fiber counts equality with its index, a conjunction multiplies the
+indicators, and false contributes zero. Counting incidences in either
+order gives $3|X|=3|J|$.
+
+Make $r$ layers indexed by $i$. For each triple $j$ in layer $i$,
+extend its copy by the elements $(i,j,d)$ for $1\le d\le r-3$.
+For each $(j,d)$ include the set of its new elements across all layers.
+Original elements have degree three, new ones degree two. The sizes
+follow by summing over the layers and the extra indices. Given a cover,
+use its extended triples in every layer and the cross-layer sets for
+all omitted triples. Conversely, only extended triples in a given
+layer can cover its original elements. Reading those choices in one
+layer recovers a cover.
+\end{proof}
+
+\paragraph{The graph.}
+Use $Y$ as the left vertices of a simple bipartite graph. For every
+set in $K$ make a right vertex incident to its elements. For each
+$y\in Y$ of degree $a_y$ append $r+1-a_y$ private neighbors. For a
+uniform indexing reserve the right labels $(y,d)$ with $0\le d<r+1$
+and use the initial $r+1-a_y$ labels, leaving unused labels isolated.
+Let $L(v),R(v)$ be the endpoints of edge $v$. Write $L_y$ and $R_j$
+for their fibers. Index the edges by $V$ so $N=(r+1)|Y|$.
+The graph $G$ is the line graph on $V$. Distinct edges are adjacent in
+$G$ if and only if they share an endpoint.
+
+\begin{lemma}[Incidence board]\label{lem:incidence}
+Every $L_y$ has size $r+1$ and contains an edge with a private right
+endpoint. Every $R_j$ has size at most $r$. An exact cover of $Y$
+exists if and only if one can select right vertices of degree $r$
+so that each left vertex has exactly one edge to a selected vertex.
+\end{lemma}
+\begin{proof}
+Count as in Lemma~\ref{lem:pad}. The initial segment of length
+$r+1-a_y$ contributes that many distinct private edges, at least one.
+Each set vertex has degree $r$, and each private label degree at most
+one. The Cartesian product of positions can index the edges because
+the sum of the left degrees is $N$. Projection to the other endpoint
+is a bijection from each fiber to the corresponding neighbors by
+simplicity. Thus selecting set indices is precisely selecting the
+eligible right vertices with the stated incidence property.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,scale=.93]
+  \node[navy] at (1.9,1.7) {Incidences at $y$};
+  \node[navy] at (8.8,1.7) {Words as pairs of markers};
+  \foreach \y/\lab/\col in {1.12/1/navy,.38/2/pine,-.36/3/navy,-1.10/4/navy} {
+    \draw[very thick,\col] (.55,.01) -- (3.05,\y);
+    \fill[\col] (3.05,\y) circle (2.4pt);
+    \node[\col,anchor=west] at (3.16,\y)
+       {\ifnum\lab=4 private\else $j_{\lab}$\fi};
+    \node[\col,anchor=east] at (6.15,\y) {$v_{\lab}$};
+    \draw[gray!45] (6.26,\y) -- (11.58,\y);
+    \fill[\col] (6.78,\y) circle (2.8pt);
+    \fill[\col] ({7.4+.91*\lab},\y) circle (2.8pt);
+  }
+  \fill[navy] (.55,.01) circle (3pt);
+  \node[anchor=east] at (.45,0) {$y$};
+  \node[anchor=north] at (6.78,-1.33) {$y$};
+  \foreach \i in {1,2,3}
+    \node[anchor=north] at ({7.4+.91*\i},-1.33) {$j_{\i}$};
+  \node[anchor=north] at (11.04,-1.33) {private};
+\end{tikzpicture}
+\caption{A left star for $r=3$. The private edge forces a left block.
+If $v_2$ goes to the block at $j_2$, the remaining edges at $y$ form
+one block. Each dot on the right is a one at an endpoint coordinate.
+The separating zero positions are omitted.}
+\end{figure}
+
+\begin{lemma}[Block representation]\label{lem:decompose}
+A family of $r$-cliques covering each member of $V$ exactly once can
+be represented by a permutation $s$. In a clique partition, each
+fiber of the block index $b(v)$ of $s^{-1}(v)$ has size $r$ and lies
+in a single left or right star.
+\end{lemma}
+\begin{proof}
+Enumerate the members of each clique. The map from pairs of clique
+and position to $V$ is bijective by unique membership. Counting the
+fibers as in Lemma~\ref{lem:pad} gives exactly $t$ cliques since
+$r>0$. Conversely the $r$ positions of any given block enumerate its
+fiber bijectively. Edges there touch pairwise. If two have different
+left endpoints they share a right endpoint. Every other edge of that
+block must use this same right endpoint, since otherwise it would need
+both distinct left endpoints.
+\end{proof}
+
+\begin{lemma}[Residual edge]\label{lem:residual}
+Suppose every left star has size $r+1$ and a private edge, and every
+right star has size at most $r$. In a clique partition each left star
+contains a full block. Its remaining edge lies in a full right star
+equal to a block. The right stars equal to blocks meet every left
+vertex exactly once.
+\end{lemma}
+\begin{proof}
+The block of a private edge cannot fit in its right star. By
+Lemma~\ref{lem:decompose} it lies in its left star. Fiber counting
+from Lemma~\ref{lem:pad} leaves exactly one edge there. Its block
+cannot fit into this singleton and must therefore be a right block.
+The degree bound makes it the whole right star. An edge in the
+reserved left block cannot belong to such a right block, since then
+the blocks coincide and all their edges have the same endpoints.
+Simplicity would give size at most one.
+\end{proof}
+
+\begin{theorem}[Line graph factor]\label{thm:factor}
+With the stated degree bounds and private edges, $G$ has a
+$K_r$-factor if and only if there is a selection of right vertices as
+in the incidence board condition. Each $v$ has at least $N-2r$
+distinct nonneighbors other than itself, hence at least $r$ for $t\ge3$.
+\end{theorem}
+\begin{proof}
+The forward direction is Lemma~\ref{lem:residual}. Conversely use
+every selected right star and, at each left vertex, all edges except
+the unique one going to a selected right vertex. Every resulting row
+has size $r$ and every edge belongs to exactly one row, by the
+selection condition and the fiber counts of Lemma~\ref{lem:pad}.
+They are cliques, so Lemma~\ref{lem:decompose} applies. The closed
+neighborhood of $v$ is $L_{L(v)}\cup R_{R(v)}$, of size at most
+$(r+1)+r-1=2r$ since both fibers contain $v$.
+\end{proof}
+
+\begin{lemma}[Size and an unused incidence]\label{lem:size}
+The construction has $t=(r+1)(|X|+(r-3)|J|)\ge3$. Write $m$ for the
+total number of left and right labels, including unused labels.
+Then $2m\le3N$. There is a pair $(x,j)$ consisting of a left vertex
+and a degree-$r$ right vertex with no edge between them.
+\end{lemma}
+\begin{proof}
+The formulas in Lemmas~\ref{lem:pad} and~\ref{lem:incidence} give
+$tr=(r+1)|Y|$ and $|K|\le |Y|$. Hence
+$m=|Y|+|K|+(r+1)|Y|\le N+2|Y|\le3N/2$.
+Choose an original element in one layer and an extended triple in
+another. Such a triple exists since $|X|=|J|>0$.
+\end{proof}
+
+
+\section{Binary words and gap shifts}
+
+Use the discrete metric on $\{0,1,\gap\}$, so a substitution, an
+insertion or a deletion costs one. For a row $u$ of length $n$, let
+$D_u\subseteq\{0,\ldots,n-1\}$ be its support. An alignment $A$ of
+width $a$ places the letters by a strictly increasing map
+$\alpha_u$ from the positions to $\{0,\ldots,a-1\}$. Put
+$O_u=\operatorname{im}(\alpha_u)$ and $H_u=\alpha_u(D_u)$. A cell
+is a gap outside $O_u$, one on $H_u$, and zero elsewhere. Write
+$f_A(u,v)$ for the number of unequal cells of the rows, and
+$f_0(u,v)=\Ham(u,v)$ for their Hamming distance.
+
+\begin{lemma}[Column counts]\label{lem:bits}
+We have $|O_u|=n$, $H_u\subseteq O_u$ and $|H_u|=|D_u|$. With
+$g=|O_u\setminus O_v|=|O_v\setminus O_u|$,
+\[
+ f_A(u,v)\ge2g,\qquad f_A(u,v)\ge |H_u\mathbin\triangle H_v|.
+\]
+If $\alpha_u(i)=\alpha_v(j)$ then $|i-j|\le g$.
+Equal occupied sets give identical placement maps.
+\end{lemma}
+\begin{proof}
+Strict increase gives injectivity. By the counting convention of
+Lemma~\ref{lem:pad}, the sum of the unequal-cell indicators is the
+cardinality of the mismatch set. Each of the symmetric differences
+of the occupied sets and of the hit sets is contained in that set.
+The occupied sets have equal size. Strictly before a common column
+there are respectively $i$ and $j$ occupied positions. At most $g$
+of either row's occupied positions are missing from the other row.
+This bounds the offset. For $g=0$ every letter column is common and
+has the same index in both rows.
+\end{proof}
+
+\begin{lemma}[Spacing]\label{lem:spacing}
+Suppose every support has size at most $d$ and all distinct positions
+in the union of the supports are at distance at least $d$.
+For every alignment, $f_A\ge f_0$ entry by entry. Identical
+placements attain equality. The ungapped alignment minimizes both
+the ordinary sum of pairs and the score of every fixed guide.
+\end{lemma}
+\begin{proof}
+For a pair $u,v$ use Lemma~\ref{lem:bits}. If $g\ge d$, the gap
+bound gives $f_A(u,v)\ge2d\ge f_0(u,v)$. If $g<d$, any ones
+aligned together must have come from the same position. Hence
+$|H_u\cap H_v|\le|D_u\cap D_v|$. By the finite counts in
+Lemma~\ref{lem:pad},
+\[
+ |H_u\mathbin\triangle H_v|=|D_u|+|D_v|-2|H_u\cap H_v|
+ \ \ge\ |D_u|+|D_v|-2|D_u\cap D_v|=f_0(u,v).
+\]
+This expression is symmetric. Identical placements map the support
+difference bijectively to the mismatches. Sum directly for the
+ordinary objective, and use the positive coefficients and score
+comparison of Lemmas~\ref{lem:guide} and~\ref{lem:score} for a guide.
+\end{proof}
+
+\begin{lemma}[An all-zero row]\label{lem:zero}
+Under the spacing condition, if a row $u$ is zero then a pair
+$(u,v)$ attaining $f_0(u,v)$ has identical placements. In particular
+ordinary optimum forces identical placements of every row. So does
+a guide optimum with $u$ at its center.
+\end{lemma}
+\begin{proof}
+All hits of $v$ mismatch $u$. Lemmas~\ref{lem:pad}
+and~\ref{lem:bits} count exactly $|D_v|$ such hits. At equality these
+are all mismatches. Thus $O_u\setminus O_v$ is empty, so the
+occupied sets and placements coincide. By Lemma~\ref{lem:spacing}
+there is no compensating gain on another pair. A strict loss on such
+a pair increases the ordinary sum and, for a spoke, strictly increases
+the weighted score by Lemmas~\ref{lem:guide} and~\ref{lem:score}.
+Identical placements attain the minimum in either case.
+\end{proof}
+
+\begin{theorem}[Weight at most one]\label{thm:light}
+For distinct equal-length binary words of Hamming weight at most one,
+a guide admits a globally optimal alignment exactly when its center
+has minimum weight. Any grouping of the remaining words works with
+the ungapped alignment.
+\end{theorem}
+\begin{proof}
+Use $d=1$ in Lemma~\ref{lem:spacing}. Distinct supports are disjoint,
+so $f_0(u,v)=w_u+w_v$ for $u\ne v$, where $w_u=|D_u|$. Substitution
+in Lemma~\ref{lem:guide} gives
+\[
+ C_p(f_0)=2N\left(\sum_u w_u+(N-r)w_c\right).
+\]
+Since $N>r$, this is minimized precisely at the stated centers.
+\end{proof}
+
+Spacing cannot simply be dropped from the pair argument for weight
+two. The words $1010$ and $0101$ have Hamming distance four and
+edit distance two.
+
+
+\section{The all-zero center}
+
+Index the $m$ endpoint labels by $0,\ldots,m-1$ in any order. A
+marker for label $z$ is a one in position twice its index. For each
+edge $v$ make a word of length $2m$ with markers for $L(v)$ and
+$R(v)$, all other positions zero. In this section use a zero word
+for $h$.
+
+\begin{lemma}[Endpoint words]\label{lem:words}
+The words are distinct, meet the spacing condition with $d=2$, and
+have at most $r+1$ ones in each column. For distinct rows
+\[
+ f_0(u,v)=2+2m(u,v),
+\]
+where $m(u,v)$ denotes the missing-edge indicator.
+\end{lemma}
+\begin{proof}
+The left and right label sets are disjoint and the marker map is
+injective. Each edge word has weight two and all markers are even.
+Counting by Lemma~\ref{lem:pad}, a column receives markers from
+at most one endpoint fiber. Two edge words intersect in
+$\I[L(u)=L(v)]+\I[R(u)=R(v)]$ positions. For distinct edges
+simplicity makes this at most one, and it equals one exactly for
+adjacency. Apply the Hamming formula of Lemma~\ref{lem:spacing}.
+Every edge word has distance two to the zero row. Positive distances
+give distinctness.
+\end{proof}
+
+Put $B_0=4\lambda N+2M$.
+\begin{lemma}[Hub comparison]\label{lem:hub}
+For the table $f$ with zero diagonal and off-diagonal entries
+$2+2m(u,v)$,
+\[
+ W_p(f)=2M+2\bad(p),\qquad S_p(f)=2N+2\sum_v m(c,v).
+\]
+Hence $C_{p_s}(f)=B_0+2\bad(p_s)$. If every graph vertex has at
+least $r$ nonneighbors other than itself, every $h$-centered guide
+strictly beats every other center on this table.
+\end{lemma}
+\begin{proof}
+Count the ordered pairs and permute the spoke terms as in
+Lemma~\ref{lem:guide}. For a vertex center the sum of its missing
+indicators counts exactly its nonneighbors by Lemma~\ref{lem:pad}.
+Its score is at least $B_0+4\lambda r$, whereas any $h$-centered
+score is at most $B_0+2M$ by Lemma~\ref{lem:score}.
+Since $N\ge2r$, we have
+$2\lambda r-M=r(N-2r)+N+2r>0$.
+\end{proof}
+
+\begin{theorem}[Zero-center threshold]\label{thm:binary}
+For the constructed words and every integer $z$,
+\[
+ \exists p,A:\ C_p(f_A)\le B_0+2z
+ \quad\Longleftrightarrow\quad
+ \exists s:\ \bad(p_s)\le z .
+\]
+A global optimum exists. Its guides are precisely the $p_s$
+minimizing $\bad(p_s)$, and its alignments precisely the common
+placements. The threshold $B_0$ is feasible if and only if the
+original triples admit an exact cover.
+\end{theorem}
+\begin{proof}
+Lemmas~\ref{lem:pad}, \ref{lem:incidence} and~\ref{lem:size} give
+the uniform instance, the degrees and $t\ge3$. Thus
+Theorem~\ref{thm:factor} supplies the nonneighbor condition.
+Lemma~\ref{lem:words} identifies the ungapped table, and
+Lemma~\ref{lem:spacing} makes that table optimal for every guide.
+The comparison of Lemma~\ref{lem:hub} therefore allows any solution
+to be replaced, without increasing cost, by a common placement and
+a guide $p_s$ as in Lemma~\ref{lem:guide}. This proves both threshold
+directions. A minimizing permutation exists by finiteness. The strict
+center comparison and Lemma~\ref{lem:zero} force the stated form
+of all minimizers. At $z=0$, Lemma~\ref{lem:score} gives a clique
+factor. The equivalences of Theorem~\ref{thm:factor} and the
+incidence and padding constructions take this exactly back to the
+input cover.
+\end{proof}
+
+\section{Every word has weight two}
+
+Use the unused incidence $(x,j)$ from the size lemma. Replace the zero
+word by the word with markers at $x$ and $j$, leaving all edge words
+unchanged. Call this row the anchor $h$. Denote its ungapped pair
+table with all the rows by $f$.
+
+\begin{lemma}[Anchor distances]\label{lem:anchored}
+All words are distinct, have weight two and satisfy the spacing
+condition for $d=2$. Every column has at most $r+2$ ones. All
+off-diagonal distances are between two and four. On pairs of edge
+words $f$ agrees with the zero-center table, and
+\[
+ f(h,v)=4-2\bigl(\I[L(v)=x]+\I[R(v)=j]\bigr).
+\]
+\end{lemma}
+\begin{proof}
+The marker count of Lemma~\ref{lem:words} increases by at most one
+per column. The Hamming formula and symmetry in Lemma~\ref{lem:spacing}
+together with indicator counting from Lemma~\ref{lem:pad} give the
+displayed expression. At most one indicator is true by the unused
+incidence condition. All other off-diagonal entries obey the bounds
+by the binary indicators of Lemma~\ref{lem:score}. The positive
+distances imply distinctness.
+\end{proof}
+
+Write $S_*=4N-2(2r+1)$ and $B_*=2\lambda S_*+2M$.
+\begin{lemma}[Unique median]\label{lem:spokes}
+We have $S_{p_s}(f)=S_*$ and $C_{p_s}(f)=B_*+2\bad(p_s)$.
+If $p(h)\ne h$ then $S_p(f)\ge S_*+2$.
+\end{lemma}
+\begin{proof}
+In Lemma~\ref{lem:anchored} the indicator sums are $r+1$ and $r$
+by Lemma~\ref{lem:pad} and the endpoint degrees. This gives $S_*$.
+The within-block terms for $p_s$ are unchanged, so use
+Lemma~\ref{lem:hub}. With a vertex as center, the distance to $h$
+is at least the former two, and that vertex has at least $N-2r$
+nonneighbors by Theorem~\ref{thm:factor}. The spoke sum is at
+least $2N+2(N-2r)=S_*+2$. By Lemma~\ref{lem:spacing} these
+spoke minima can be attained simultaneously.
+\end{proof}
+
+\begin{lemma}[Center exchange]\label{lem:swap}
+For any $p$ centered away from $h$, interchanging its center and $h$
+strictly reduces the ungapped score. Every optimum has center $h$.
+\end{lemma}
+\begin{proof}
+Only the leaf position occupied by $h$ changes. By
+Lemma~\ref{lem:guide} this affects $2(r-1)$ ordered within-block
+terms. Each can rise by at most two by Lemma~\ref{lem:anchored}.
+The weighted spoke part falls by at least $4\lambda$ by
+Lemma~\ref{lem:spokes}. Since $\lambda>r-1$ the net improvement is
+strict. The ungapped table is optimal for each guide by
+Lemma~\ref{lem:spacing}, so a different center cannot occur at
+optimum.
+\end{proof}
+
+\begin{theorem}[Constant-weight threshold]\label{thm:hard}
+For the anchored words and each integer $z$,
+\[
+ \exists p,A:\ C_p(f_A)\le B_*+2z
+ \quad\Longleftrightarrow\quad
+ \exists s:\ \bad(p_s)\le z .
+\]
+The guides admitting some optimal alignment are precisely the $p_s$
+minimizing $\bad(p_s)$. The threshold $B_*$ is feasible exactly for
+yes-instances of the regular exact cover problem.
+\end{theorem}
+\begin{proof}
+The construction of Lemmas~\ref{lem:pad}, \ref{lem:incidence}
+and~\ref{lem:size} supplies the board and missing incidence.
+Lemmas~\ref{lem:anchored} and~\ref{lem:spacing} allow the ungapped
+table in both directions. Lemma~\ref{lem:swap} and the permutation
+description of Lemma~\ref{lem:guide} reduce minimization to $p_s$.
+Substitute Lemma~\ref{lem:spokes} to obtain the equivalence and
+the characterization. At $z=0$ the right side is the same one as
+in Theorem~\ref{thm:binary}, which is equivalent to exact cover.
+\end{proof}
+
+\paragraph{Computational consequence.}
+For each fixed $\ell\ge4$ the threshold problem is NP-complete.
+The sizes above are linear in the exact cover input size before
+writing out the binary matrix, which takes quadratic space and time.
+A permutation and an alignment without all-gap columns are polynomial certificates,
+since each column contains a letter and the integer score is computed
+by summation. This proves membership even outside these reductions.
+Finding just an optimal guide is NP-hard because its cost on the
+constructed inputs can be read from the ungapped alignment. Even
+requiring that alignment and prescribing $h$ leaves the same
+threshold question. This works on any fixed larger alphabet with
+the unit metric by using only two letters.
+
+\paragraph{An example with $\ell=4$.}
+Take the following triple systems on $\{0,1,2,3,4,5\}$. Each row
+of the table defines a separate input and each digit string denotes a
+set.
+\begin{center}
+\begin{tabular}{@{}llc@{}}
+\toprule
+Triples & Complementary pair & $B_*$ feasible\\
+\midrule
+$012,\ 013,\ 014,\ 235,\ 245,\ 345$ & $012,\ 345$ & yes\\
+$012,\ 013,\ 045,\ 145,\ 234,\ 235$ & none & no\\
+\bottomrule
+\end{tabular}
+\end{center}
+A cover must consist of a complementary pair. With $r=3$ there
+are no fresh elements, so the layers are separate copies. Each
+left vertex uses one private edge. In the first example select
+the right stars of $012$ and $345$ in each layer. Each left vertex
+has its private edge and two other edges left, giving a triangle.
+In the second example each layer lacks a cover. Both encodings
+have $N=72$, word length $216$, $\lambda=70$ and $S_*=274$.
+The doubled anchored threshold is $38\,648$. The failure in the
+second example occurs entirely in the grouping step.
+
+
+\section{One-letter strings with a supplied metric}
+
+There is a separate way to isolate guide choice from alignment
+complexity. Start with any simple graph $G$ on $V$. Give every
+row its own symbol, including $h$, and let its input word be that
+single letter. The gap is an additional symbol. Fix an integer
+$D\ge2$. Equal symbols cost zero. Distinct symbols cost $D$ if
+either is the gap or $h$. For distinct graph symbols use
+$D+1+m(u,v)$. Denote the resulting table on letters by $d_D$.
+
+\begin{lemma}[Metric spread]\label{lem:metric}
+This is a metric on the extended alphabet. All positive distances
+lie in $[D,D+2]$ and for $D=2q+3$, $q\ge1$ an integer, their ratio
+is at most $1+1/q$. On distinct letters
+\[
+ D+1\le d_D(u,v)+\I[u=h]+\I[v=h].
+\]
+\end{lemma}
+\begin{proof}
+The missing indicators are symmetric and between zero and one as
+in Lemma~\ref{lem:score}. The table has zero diagonal, is symmetric
+and has the indicated positive bounds. When the intermediate symbol
+differs from both endpoints, the detour costs at least $2D\ge D+2$.
+Otherwise the triangle inequality holds by equality. The spread
+follows from $q(D+2)\le(q+1)D$. The last bound follows by separating
+pairs meeting $h$.
+\end{proof}
+
+\begin{lemma}[One-column alignment]\label{lem:column}
+The one-column alignment attains the minimum for every guide.
+\end{lemma}
+\begin{proof}
+A row has length one, so an alignment specifies its unique occupied
+column. A pair placed together contributes $d_D(u,v)$. If separated
+it contributes $D+D$ on its two occupied columns. All other columns
+contribute zero. Thus the one-column table is minimal by
+Lemma~\ref{lem:metric}, including when $D=2$ and a tie is possible.
+The score comparison of Lemmas~\ref{lem:guide} and~\ref{lem:score}
+gives the result.
+\end{proof}
+
+Put $B_D=2\lambda ND+(D+1)M$.
+\begin{lemma}[One-letter center gap]\label{lem:gap}
+The one-column score of $p_s$ is $B_D+\bad(p_s)$. A guide with
+another center has score at least $B_D+2N(N-r)$ for every alignment.
+Every solution therefore admits a weakly better one-column solution
+with center $h$.
+\end{lemma}
+\begin{proof}
+The first identity follows by summing the table. By
+Lemma~\ref{lem:column} it suffices to bound the one-column cost
+of other centers. The correction in Lemma~\ref{lem:metric} and
+the incidence count in Lemma~\ref{lem:guide} give
+$S_p(d_D)\ge N(D+1)-1$ and
+$W_p(d_D)\ge (D+1)M-2(r-1)$ since exactly one leaf is $h$.
+Subtracting $B_D$ leaves at least
+\[
+ 2\lambda(N-1)-2(r-1)=2N(N-r)>M.
+\]
+This exceeds every missing count by Lemma~\ref{lem:score}. If the
+center is already $h$, the one-column choice alone suffices.
+\end{proof}
+
+\begin{theorem}[One-letter threshold]\label{thm:single}
+For each integer $z$, the threshold $B_D+z$ is feasible if and only if
+some $p_s$ has $\bad(p_s)\le z$.
+In particular the threshold $B_D$ is feasible exactly when $G$
+has a $K_r$-factor. An optimum exists, every optimum has center $h$,
+and a one-column solution with guide $p_s$ is optimal exactly when
+$s$ minimizes $\bad(p_s)$.
+\end{theorem}
+\begin{proof}
+Use the normalization and score identity of Lemma~\ref{lem:gap} for
+necessity. The one-column choice of Lemma~\ref{lem:column} attains
+the indicated value. Apply Lemma~\ref{lem:score} at $z=0$. The
+center comparison is strict, and a minimizing permutation exists
+on the finite set of choices.
+\end{proof}
+
+The threshold problem is NP-complete for every fixed $r\ge3$ and
+every fixed $D\ge2$. A graph with order divisible by $r$ can be
+padded by disjoint copies of $K_r$ to ensure $t\ge2$. No clique spans
+components. Nondivisible orders are immediate negative instances and
+can be sent to an edgeless graph on $2r$ vertices. The reduction
+writes a quadratic table and uses the fixed clique-factor hardness
+theorem of Kirkpatrick and Hell~\cite{kh}. Alternatively, the line
+graphs in Theorem~\ref{thm:factor} supply hard divisible instances.
+Here the alphabet and table grow with the input even for a fixed
+choice of $D$.
+
+
+\section{Approximating the weighted search objective}
+
+Return to general sequences with a nonnegative symmetric metric on
+letters and the gap. Assume integer costs. Rational input costs can
+be scaled by a common denominator of polynomial bit length.
+Let $d(u,v)$ be the minimum pair alignment cost and write
+$S(c)=\sum_v d(c,v)$.
+
+\begin{lemma}[Gluing along a center]\label{lem:glue}
+Suppose a family of alignments uses a common center word and
+otherwise disjoint groups of rows. They admit one alignment of
+their union preserving every within-group pair cost, including all
+costs to the center.
+\end{lemma}
+\begin{proof}
+Represent a column by its cell on each row, padding irrelevant
+rows by gaps. For two alignments, use the cells on one group from
+its own columns and likewise on the other, keeping only one copy
+of the center. If either leading column has a gap at the center,
+take that column and pad the other group's rows with gaps. This
+preserves the other group's words and adds zero to all its pair
+costs. Otherwise both leading columns must have the next same
+center letter. Take them together. If one alignment is exhausted,
+all remaining center cells on the other side are gaps.
+Induction on the remaining columns proves the claim for two
+groups, since row words concatenate and column costs add.
+Induction over the groups preserves all earlier restrictions.
+\end{proof}
+
+\begin{theorem}[Median guarantee]\label{thm:approx}
+Pick a center $c$ minimizing $S(c)$ and combine optimal pair
+alignments to $c$. For any grouping of the leaves, the resulting
+doubled score $C$ and the best doubled score $\OPT$ satisfy
+\[
+ \lambda C\le N\OPT.
+\]
+\end{theorem}
+\begin{proof}
+For any guide and alignment put $S=S_p(f_A)$. The column triangle
+inequalities and symmetry give
+$f_A(u,v)\le f_A(c,u)+f_A(c,v)$. By the incidence identity of
+Lemma~\ref{lem:guide} the within-block sum is at most $2(r-1)S$.
+Nonnegativity as in Lemma~\ref{lem:score} gives
+\[
+ 2\lambda S\le C_p(f_A)\le 2NS .
+\]
+By Lemma~\ref{lem:glue}, singleton leaf groups with their pairwise
+optima give a single alignment realizing all the spoke minima.
+The sum is $S(c)$ since the diagonal cost vanishes. Every other
+guide and alignment has spoke sum at least $S(c)$ by pairwise
+optimality and the choice of $c$. Combine the two inequalities.
+\end{proof}
+
+\paragraph{Efficient polynomial-time approximation scheme.}
+For fixed $\ell$ compute pairwise costs by the usual edit recurrence
+and use the median construction if
+$(r-1)/\lambda\le\varepsilon$. Its factor is at most
+$N/\lambda=1+(r-1)/\lambda$, with the inequality of the theorem
+covering zero optimum as well. Otherwise
+$N<(r-1)(1+1/\varepsilon)$. Enumerate all center and block choices.
+For each guide optimize each clique independently, charging its
+spokes with weight $\lambda$ and each internal edge with weight one.
+Any global alignment restricts to a feasible choice in each clique,
+and gluing realizes the sum of their independent minima. For a clique
+use prefix lengths as states. Each nonempty subset of rows may advance
+by one letter in the last column, while the others contribute gaps.
+Charge that column's weighted cost and minimize over the possible
+predecessors. This takes at most $(n_{\max}+1)^\ell$ states and
+$2^\ell-1$ transitions per state, where $n_{\max}$ is the longest
+word length. Traceback and gluing recover the alignment. The case
+$t=1$ can be handled directly by the same clique recurrence.
+The running time is $g_\ell(1/\varepsilon)$ times a polynomial in
+input size whose degree is independent of $\varepsilon$.
+
+\paragraph{Why a fully polynomial scheme cannot follow.}
+On the constant-weight family, every guide has an ungapped integer
+score at most $U=8\lambda N+4M$. The optimum is at most $U$, so
+a factor $1+1/(2U)$ would force an integral feasible value to be
+optimal. Even for an algorithm returning only a guide, its ungapped
+value can be evaluated directly. Since $U$ is polynomial in the
+instance size, a fully polynomial scheme would solve the NP-complete
+threshold problem. This separation concerns the communication
+objective. The ordinary sum of pairs admits an exact ungapped
+solution on the hard instances.
+
+
+\paragraph{Formal scope.}
+The Lean development uses finite incidence relations, permutations
+of the guide positions, strictly increasing letter placements for
+binary words and literal columns for single letters. It proves the
+finite reductions for any indexing of the specified incidences and
+marker coordinates. General alignments in the gluing argument are
+lists of columns. The median inequality takes pairwise minima with
+attainment and lower bounds as hypotheses. Graph path interpretation,
+the cited complexity results, encoding and running-time analysis,
+and the complexity-class consequences are mathematical arguments
+outside the formalization.
+
+\small
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{pevzner}
+P.~A.~Pevzner.
+Multiple alignment, communication cost, and graph matching.
+\emph{SIAM Journal on Applied Mathematics} 52 (1992), 1763--1779.
+\href{https://doi.org/10.1137/0152101}{doi:10.1137/0152101}.
+
+\bibitem{blp}
+V.~Bafna, E.~L.~Lawler and P.~A.~Pevzner.
+Approximation algorithms for multiple sequence alignment.
+\emph{Theoretical Computer Science} 182 (1997), 233--244.
+\href{https://doi.org/10.1016/S0304-3975(97)00023-6}{doi:10.1016/S0304-3975(97)00023-6}.
+
+\bibitem{lecture}
+T.~Jiang, instructor.
+\href{https://www.cs.ucr.edu/~jiang/cs215/compbiol-dragonstar.pdf}{Algorithmic
+techniques in computational biology}, CS 238, Lecture 6, slide 83.
+Notes typeset by G.~Lin and T.~Jiang.
+
+\bibitem{gonzalez}
+T.~F.~Gonzalez.
+Clustering to minimize the maximum intercluster distance.
+\emph{Theoretical Computer Science} 38 (1985), 293--306.
+\href{https://doi.org/10.1016/0304-3975(85)90224-5}{doi:10.1016/0304-3975(85)90224-5}.
+
+\bibitem{mr}
+C.~Moore and J.~M.~Robson.
+Hard tiling problems with simple tiles.
+\emph{Discrete \& Computational Geometry} 26 (2001), 573--590.
+\href{https://doi.org/10.1007/s00454-001-0047-6}{doi:10.1007/s00454-001-0047-6}.
+
+\bibitem{kh}
+D.~G.~Kirkpatrick and P.~Hell.
+On the complexity of general graph factor problems.
+\emph{SIAM Journal on Computing} 12 (1983), 601--609.
+\href{https://doi.org/10.1137/0212040}{doi:10.1137/0212040}.
+\end{thebibliography}
+\end{document}

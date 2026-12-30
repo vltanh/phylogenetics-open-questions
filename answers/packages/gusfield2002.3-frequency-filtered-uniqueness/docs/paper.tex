@@ -1,0 +1,702 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\W}{\mathcal W}
+\newcommand{\Shores}{\mathcal S}
+\newcommand{\Prb}{\mathbb P}
+
+\newcommand{\E}{\mathbb E}
+\newcommand{\ind}{\mathbf 1}
+\title{When is perfect phylogeny haplotyping unique under the coalescent?}
+\author{The-Anh Vu-Le}
+\date{Research draft}
+\begin{document}
+\maketitle
+\begin{abstract}
+Does the perfect phylogeny of a sample determine each individual's haplotypes
+with high probability once the number $n$ of individuals exceeds $m\log m$
+for $m$ segregating sites? In the unfiltered Kingman model, even $n=m^2$
+can fail. When $m$ mutations are placed independently by branch length on
+a random genealogy, the probability of unique phase tends to zero whenever
+$m\to\infty$ and $\log n=o(m)$. For mutations at a fixed Poisson rate,
+conditional on observing $m$ sites, the probability of ambiguity has lower
+limit at least $1/36$ along the quadratic sequence. In both experiments a
+private mutation and a second heterozygous site can destroy uniqueness even
+with a known ancestor. If instead both alleles at every site have frequency
+at least $\rho>0$, uniform pairing gives failure probability at most
+$\rho^{-1}\exp(-\rho^2 n/2)$ for $\rho n\ge1$, independently of $m$.
+\end{abstract}
+
+\section{The sample size question}
+Gusfield~\cite[pp.~168, 172]{gusfield2002} considered a known all-zero
+ancestor, no recombination and the infinite-sites model. The conjecture
+asks whether more than $m\log m$ individuals suffice for high probability
+of a unique perfect-phylogeny haplotyping (PPH) solution. We take high
+probability to mean convergence to one as $m$ grows. The conjecture does
+not specify how to fix $m$. Hudson's simulator manual~\cite[p.~6]{hudson}
+distinguishes the following experiments.
+\begin{itemize}
+\item Draw a genealogy and place exactly $m$ mutations independently on it
+in proportion to length. The tree distribution is unchanged.
+\item Place Poisson mutations at a fixed rate on a random genealogy, then
+condition the joint experiment on a total of $m$. This reweights the trees.
+\end{itemize}
+Theorem~\ref{thm:counter} and Corollary~\ref{cor:poisson} give negative
+answers in these experiments. Both use the constant-size, panmictic Kingman
+coalescent on labelled chromosomes. No event requires recurrent mutation.
+Distinct sites can have identical carrier sets.
+
+Chung and Gusfield~\cite[Sections 4 and 6.1]{chung2003} randomly paired
+haplotypes and reported low uniqueness without a frequency restriction.
+They described a 5\% rule in terms of both descendant counts and the
+least frequent allele. We use the latter, requiring a floor on each side
+of every split. A lower bound on descendants alone need not bound the
+complement. Theorem~\ref{thm:main} gives a finite guarantee under the
+two-sided restriction for every compatible matrix, independently of its
+genealogy. The estimate need not locate the transition seen in simulations.
+
+The deterministic criterion in Theorem~\ref{thm:homo} is due to Bafna
+et al.~\cite[Theorem 13]{bafna2003}. Damaschke~\cite{damaschke2003}
+studied probabilistic haplotype reconstruction. Halperin and
+Karp~\cite{halperin2004} impose frequency conditions on complete haplotypes
+and allow masking. Our allele floor permits rare complete haplotypes.
+Barzuza et al.~\cite[Section 2.3]{barzuza2004} observed weak dependence
+on site count in simulations of the related XOR-genotype problem.
+
+\section{Chromosomes and phases}
+Let $U=[n]\times\{0,1\}$ consist of $2n$ labelled copies. A haplotype
+matrix $H:U\times[m]\to\{0,1\}$ can have repeated rows. Write
+$x_i=(i,0)$ and $y_i=(i,1)$. The observed dosage is
+\[
+ G(i,c)=H(x_i,c)+H(y_i,c)\in\{0,1,2\}.
+\]
+Thus $1$ denotes a heterozygote, and $0,2$ denote homozygotes.
+For a column $c$ and state $b$ write $S_{c,b}=\{x:H(x,c)=b\}$.
+
+In the \emph{rooted} model the one-shores $S_{c,1}$ are laminar, meaning
+that any two are disjoint or nested. For segregating columns this is exactly
+the known-zero perfect phylogeny criterion~\cite{gusfield2002}. Descendant
+sets of edges are laminar. Conversely, adjoin the singletons and $U$,
+put each proper member below its least strict superset and label its incoming
+edge by every column with that one-shore. This realizes each row on its
+root path, including when distinct copies have identical rows. In the
+\emph{unrooted} model call $H$ compatible if every pair of columns omits
+some binary gamete~\cite[Theorem 1]{barzuza2004}.
+
+A resolution is a matrix satisfying the specified criterion and having
+the observed dosages. The phase of a valid $H$ is unique if each resolution
+gives the same unordered pair of complete rows for each individual.
+Independent swaps within pairs have no effect. Unlabelled refinements of
+the genealogy are irrelevant. We specify rooted uniqueness explicitly
+and otherwise use the unrooted criterion.
+
+\section{Uniform pairing under an allele floor}
+Let $\Shores(H)$ be the collection of distinct
+state shores, and let $\W(H)$ consist of its inclusion-minimal members. The
+frequency hypothesis is
+\begin{equation}\label{eq:balanced}
+ |S_{c,b}|\ge s\qquad\text{for every $c,b$},\qquad s>0.
+\end{equation}
+For a fixed pairing, a set $A\subseteq U$ is \emph{hit} when some individual has
+both chromosome copies in $A$.
+
+Random pairing is represented by a uniformly random permutation $\sigma$ of $U$,
+followed by the fixed pairing of positions $(i,0),(i,1)$. Equivalently, use the
+matrix $H^\sigma(x,c)=H(\sigma^{-1}x,c)$. Each unordered perfect matching has the
+same $2^n n!$ preimages under this operation, so this is uniform pairing without
+replacement. The finite pairing probabilities are ratios of permutation counts.
+
+\subsection{Sufficient witnesses}
+\begin{lemma}[Minimal-shore structure]\label{lem:shores}
+Every member of a finite family of sets contains an inclusion-minimal member of
+that family. If the family is complement-closed and its splits are pairwise
+compatible, its distinct minimal members are disjoint. Consequently, for a
+compatible $H$ satisfying~\eqref{eq:balanced},
+\[
+ s|\W(H)|\le 2n,\qquad |\W(H)|\le\lfloor2n/s\rfloor.
+\]
+Here split compatibility means that for any two shores $A,B$, one of
+$A\cap B=\varnothing$, $A\subseteq B$, $B\subseteq A$, or $A\cup B=U$ holds.
+\end{lemma}
+\begin{proof}
+Among the family members contained in a given member, select one of least
+cardinality. Any strictly smaller contained family member would contradict that
+choice, proving the first assertion.
+
+Let $A,B$ be distinct minimal members. If $A\subseteq B$ or $B\subseteq A$,
+minimality makes them equal. If $A\cup B=U$, then $B^c\subseteq A$.
+Complement closure places $B^c$ in the family, so minimality of $A$ gives
+$A\subseteq B^c$. Thus $A\cap B=\varnothing$ in this case as well. The remaining
+split-compatibility case already states disjointness.
+
+The state-shore family contains both sides of every split. The absence of a
+gamete on two columns says that one of their four intersections is empty, which
+is precisely one of the four relations above. Thus the general argument applies.
+Disjointness and~\eqref{eq:balanced} give
+$s|\W|\le\sum_{A\in\W}|A|=|\bigcup\W|\le2n$. Integer division by $s>0$
+gives the final assertion.
+\end{proof}
+
+\begin{theorem}[Both-homozygotes criterion, Bafna et al.]\label{thm:homo}
+If a compatible matrix $H$ has a homozygous individual of each allele at every
+column, then its perfect-phylogeny phase is unique.
+\end{theorem}
+\begin{proof}
+Let $K$ be any compatible resolution of the same genotypes. A homozygous genotype
+fixes both alleles in every resolution. Fix columns $c,d$ and an absent gamete
+$(a,b)$ of $H$. An individual homozygous for $a$ at $c$ must also be homozygous for
+$1-b$ at $d$, since $(a,b)$ is absent. Hence $K$ contains $(a,1-b)$. Similarly,
+an individual homozygous for $b$ at $d$ forces $(1-a,b)$ in $K$.
+
+Consider an individual heterozygous at both columns. There are exactly two
+possible unordered phases at these columns. If its relative phase changed
+between $H$ and $K$, the phase in $K$ would contain $(a,b)$ and $(1-a,1-b)$.
+Together with the two forced gametes just obtained, this would violate the
+four-gamete condition for $K$. Thus relative phase between every two heterozygous
+columns is fixed. For each individual with a heterozygous column, orient one
+such column. This fixes all other heterozygous columns.
+Homozygous columns are fixed already. If no column is heterozygous, both rows are
+fixed directly. This gives precisely the allowed independent row swaps.
+\end{proof}
+
+\begin{corollary}[Minimal-shore certificate]\label{cor:certificate}
+If $H$ is compatible and every $A\in\W(H)$ is hit, then its phase is unique.
+\end{corollary}
+\begin{proof}
+By Lemma~\ref{lem:shores}, each $S_{c,b}$ contains a minimal shore. An internal pair in that smaller shore
+is a homozygote for allele $b$ at $c$. Theorem~\ref{thm:homo} applies.
+\end{proof}
+
+\subsection{A finite bound}
+Define, for nonnegative integers $n,a$,
+\[
+ q(n,a)=
+ \begin{cases}
+ 2^a\binom na/\binom{2n}a,&0\le a\le n,\\
+ 0,&a>n.
+ \end{cases}
+\]
+The total rational binomial ratio in Lean
+vanishes for $a>n$, including when the denominator is zero.
+
+\begin{lemma}[A fixed shore]\label{lem:matching}
+For a shore $A$ of size $a\le2n$, the probability that $\sigma(A)$ is not hit is
+$q(n,a)$. For $a\le n$,
+\begin{equation}\label{eq:product}
+ q(n,a)=\prod_{i=0}^{a-1}\left(1-\frac{i}{2n-i}\right).
+\end{equation}
+For $n>0$ and every $a\ge0$,
+\begin{equation}\label{eq:envelope}
+ q(n,a)\le\exp\left(-\frac{a(a-1)}{2(2n-1)}\right).
+\end{equation}
+Also $q(n,a)\le q(n,s)$ whenever $s\le a\le2n$.
+\end{lemma}
+\begin{proof}
+The restriction of a uniform permutation to the $a$ labelled members of $A$ is
+uniform among injections into $U$. To see this directly, extend a bijection
+between the images of two injections to a permutation of $U$ and postcompose.
+This bijects their permutation fibres.
+
+An injection avoids an internal pair precisely when its $a$ images have distinct
+individual indices. Choose an injection into $[n]$ and then choose one of the
+two homologous positions for each image. There are $(n)_a2^a$ such injections,
+among $(2n)_a$ total injections, where $(t)_a$ is a falling factorial. The count
+is zero when $a>n$. Cancelling $a!$ gives the binomial ratio, and expanding the
+falling factorials gives~\eqref{eq:product}.
+
+For $a\le n$, the factors are nonnegative. For $i\ge1$,
+$i/(2n-i)\ge i/(2n-1)$. The $i=0$ factors agree. Applying
+$1-x\le e^{-x}$ factorwise and summing $\sum_{i<a}i=a(a-1)/2$ proves
+\eqref{eq:envelope}. For $a>n$ the left side is zero. Finally, fix any
+$s$-element subset $B\subseteq A$. Failure to hit $A$ implies failure to hit
+$B$. The event inclusion proves monotonicity without an independence assumption.
+\end{proof}
+
+\begin{theorem}[Finite frequency-filtered uniqueness]\label{thm:main}
+For every compatible matrix $H$ on $2n$ labelled copies,
+\begin{equation}\label{eq:data}
+ \Prb(H^\sigma\text{ has nonunique phase})
+ \le\sum_{A\in\W(H)}q(n,|A|).
+\end{equation}
+If~\eqref{eq:balanced} holds, then
+\begin{equation}\label{eq:uniform}
+ \Prb(H^\sigma\text{ has nonunique phase})
+ \le\left\lfloor\frac{2n}{s}\right\rfloor q(n,s).
+\end{equation}
+\end{theorem}
+\begin{proof}
+Permuting the copies preserves compatibility. If every $\sigma(A)$ for
+$A\in\W(H)$ is hit, Lemma~\ref{lem:shores} gives an internal
+pair in the image of each shore. Theorem~\ref{thm:homo} then gives uniqueness
+for $H^\sigma$. The nonuniqueness event is therefore contained in the union of the
+no-hit events indexed by $\W(H)$. The union bound and
+Lemma~\ref{lem:matching} give~\eqref{eq:data}. Under the frequency restriction,
+each term is at most $q(n,s)$, and Lemma~\ref{lem:shores} bounds the number of
+terms by $\lfloor2n/s\rfloor$. This proves~\eqref{eq:uniform}.
+\end{proof}
+
+
+\begin{corollary}[Known ancestor]\label{cor:root}
+A rooted matrix is compatible. Unrooted uniqueness implies rooted uniqueness,
+and the rooted failure event is a subset of the unrooted failure event.
+For rooted $H$ satisfying~\eqref{eq:balanced}, the rooted failure probability
+is at most $\lfloor2n/s\rfloor q(n,s)$.
+\end{corollary}
+\begin{proof}
+Disjointness or nesting forbids one of $11,10,01$. Every rooted resolution
+therefore satisfies the four-gamete criterion. Restricting the set of
+resolutions gives the implication pointwise, including after each permutation.
+Apply Theorem~\ref{thm:main}.
+\end{proof}
+
+\begin{corollary}[Exponential envelope]\label{cor:exp}
+For $n>0$, a compatible $H$ satisfying~\eqref{eq:balanced} obeys
+\[
+ \Prb(H^\sigma\text{ has nonunique phase})\le
+ \left\lfloor\frac{2n}{s}\right\rfloor
+ \exp\left(-\frac{s(s-1)}{2(2n-1)}\right).
+\]
+\end{corollary}
+\begin{proof}
+Combine Theorem~\ref{thm:main} with Lemma~\ref{lem:matching}.
+\end{proof}
+
+
+\begin{corollary}[Fixed allele frequency]\label{cor:rate}
+If $H$ is compatible, satisfies~\eqref{eq:balanced} and
+$s\ge 2\rho n$ with $\rho>0$ and $\rho n\ge 1$, the failure probability is
+at most $\rho^{-1}\exp(-\rho^2 n/2)$. Along any sequence with the
+compatibility and frequency hypotheses eventually valid for a fixed $\rho$,
+the failure probability tends to zero, regardless of the number of sites.
+\end{corollary}
+\begin{proof}
+In Corollary~\ref{cor:exp} the prefactor is at most $1/\rho$,
+$s-1\ge\rho n$ and $2(2n-1)\le 4n$. These inequalities give the rate.
+Eventually $\rho n\ge1$, so the limit follows by squeezing.
+\end{proof}
+
+The bounds survive averaging over any distribution of valid matrices
+followed by independent uniform pairing. For instance, a 5\% floor at
+$n=3000$ gives $s=300$. Evaluating~\eqref{eq:uniform} gives failure
+probability less than $0.007631$.
+
+\section{Private mutations}
+\begin{proposition}[Moving a private mutation]\label{prop:private}
+Replacing a column by a singleton one-shore preserves compatibility and
+preserves rootedness when present. In a compatible matrix, distinct sites
+private to $x_i$ and $y_i$ respectively imply nonunique phase. In a rooted
+matrix it suffices that a column $c$ be private to $x_i$ and that individual
+$i$ be heterozygous at another column $d$. Then even rooted phase is nonunique.
+\end{proposition}
+\begin{proof}
+A singleton with carrier $x$ omits the gamete $(1,1-H(x,d))$ against
+each unchanged column $d$. It is nested in or disjoint from every one-shore.
+Move the singleton at $c$ to $y_i$. All dosages are unchanged. The rows
+of $i$ change at $c$, and swapping them cannot restore the original rows
+because their distinct entries at $d$ have stayed fixed. Opposite private
+mutations give exactly such a distinguishing column in the unrooted case.
+\end{proof}
+
+This obstruction changes a pair of columns from having disjoint derived
+sets to having nested ones or conversely. In particular the possible
+solutions differ even at the level of the observed mutation clusters.
+
+\subsection{Independent mutations on a tree}
+Represent a rooted tree by nonnegative lengths $t_A$ indexed by
+$A\subseteq U$. Assume $L=\sum_A t_A>0$ and that positive entries
+are on nonempty proper sets forming a laminar family. Define
+\[
+ D(x,y)=\sum_{A:\,x\in A,\ y\notin A}t_A.
+\]
+For a genealogy this is the length on the $x$ side to the common ancestor
+with $y$. A site drawn by length has one-shore $A$ with probability $t_A/L$.
+
+\begin{lemma}[Clades and pendant lengths]\label{lem:clades}
+Every list of positive-length clades gives a rooted matrix. For each
+$x=x_i$ there is a $y\ne x$ with $D(x,y)=t_{\{x\}}$.
+\end{lemma}
+\begin{proof}
+The first claim is laminarity. If there is a positive-length nonsingleton
+containing $x$, choose a minimal such set and take $y$ in it distinct from
+$x$. Every positive-length nonsingleton containing $x$ contains that set.
+If none exists, take $y=y_i$. Only the singleton can contribute to $D(x,y)$.
+\end{proof}
+
+\begin{lemma}[Missing a class of clades]\label{lem:weights}
+The weights $\prod_{j=1}^k (t_{A_j}/L)$
+sum to one over ordered lists. For a class $F$ of clades let
+$M(F)=\sum_{A\in F}t_A$. The probability $Q_k(F)$ of missing $F$ satisfies
+\[
+ 0\le Q_k(F)=(1-M(F)/L)^k\le1,\qquad kM(F)Q_k(F)\le L.
+\]
+\end{lemma}
+\begin{proof}
+Sum the product over all choices, then over those avoiding $F$.
+The single-site sums are $1$ and $1-z$, where $z=M(F)/L\in[0,1]$.
+By Bernoulli's inequality $kz\le(1+z)^k$, so
+$kz(1-z)^k\le(1-z^2)^k\le1$.
+\end{proof}
+
+Split $m=a+b$ independent sites into consecutive blocks. Write $S(t)$ for
+the conditional probability of rooted uniqueness. For $\delta>0$ call
+individual $i$ good if
+\[
+ t_{\{x_i\}}\ge \delta/(2n),\qquad D(x_i,y_i)\ge\delta .
+\]
+Write $g$ for the number of good individuals, $F$ for their singleton clades
+$\{x_i\}$ and $p_i$ for the sum of the indicators of the two strict failures.
+
+\begin{lemma}[Finding a second site]\label{lem:blocks}
+We have $M(F)\ge g\delta/(2n)$ and $0\le S(t)\le1$. For $b>0$,
+\[
+ S(t)\le Q_a(F)+\frac L{b\delta}.
+\]
+\end{lemma}
+\begin{proof}
+The singletons are distinct. Lemma~\ref{lem:weights} gives the range of
+$S(t)$. By Lemma~\ref{lem:clades}, every positive-weight
+outcome is rooted. If the first block hits $F$, choose its first such
+site, private to some $x_i$. For uniqueness, Proposition~\ref{prop:private}
+requires the second block to miss every clade containing $x_i$ and
+excluding $y_i$. Their length is $D(x_i,y_i)\ge\delta$. Conditional on
+the first block the second draws are independent, so Lemma~\ref{lem:weights}
+bounds success by $L/(b\delta)$. On missing $F$ use the bound one.
+\end{proof}
+
+\begin{theorem}[Conditional uniqueness]\label{thm:tree}
+For $n>0$ and $0<a\le b$,
+\[
+ n\le g+\sum_i p_i,\qquad
+ S(t)\le\frac{1}{n}\sum_i p_i+\frac{3L}{a\delta}.
+\]
+\end{theorem}
+\begin{proof}
+Each individual outside the good set incurs at least one penalty.
+Put $Q=Q_a(F)$. Lemmas~\ref{lem:weights} and~\ref{lem:blocks} give
+$aQ g\delta/(2n)\le L$. Thus
+$Q=Qg/n+Q(1-g/n)\le 2L/(a\delta)+\sum_i p_i/n$.
+Substitute this into the block bound and use $b\ge a$.
+\end{proof}
+
+\section{Fixed segregating sites under Kingman's coalescent}
+Use units in which each unordered pair of lineages merges at rate one.
+With $j$ lineages the holding time $C_j$ is exponential of rate
+$\binom j2$. Choose a pair uniformly and merge it, independently of the
+holding time. Use independent choices at successive epochs and stop at the
+common ancestor~\cite[Chapters 1 and 2]{song}. During an epoch, add $C_j$
+to the length of each current descendant set. This gives measurable
+lengths on a finite merger history and positive real clocks. We may
+restrict to positive clocks since a zero clock has probability zero.
+Exchangeability of the chromosome labels means the fixed pairing
+$(x_i,y_i)$ has the same law of phases as independent uniform pairing.
+
+In this construction $L=\sum_{j=2}^{2n}jC_j$ and each $C_j$ has mean
+$2/(j(j-1))$. For distinct $x,y$, the delay $D(x,y)$ is the time until
+their ancestral lineages coincide. As long as they are separate, precisely
+one pair of current lineages merges them. Its rate is one in every state.
+Indeed, over an interval $h$ the conditional probability of this merger
+is $h+O(h^2)$, uniformly since the state space is finite and rates bounded.
+The survival probability solves $f'=-f$ with $f(0)=1$. Thus
+\[
+ \Prb(D(x,y)<u)=1-e^{-u}\qquad(u>0).
+\]
+We state the argument below for arbitrary random lengths satisfying
+these clock facts or their stated marginal consequences. Write
+$H_r=\sum_{j=1}^r 1/j$.
+
+\begin{lemma}[Clock marginals]\label{lem:clock}
+For measurable rooted lengths with integrable clocks, the length identity,
+clock means and pair law above imply the following marginal conditions.
+The total length is integrable with $\E L=2H_{2n-1}$ and each distinct
+pair has the displayed delay law.
+\end{lemma}
+\begin{proof}
+The sum for $L$ is finite and each term integrable. Summing the means
+$j\E C_j=2/(j-1)$ gives the stated expectation. The pair law is an input.
+\end{proof}
+
+\begin{lemma}[Short branches]\label{lem:short}
+Under the marginal conditions, for distinct $x,y$ and $u>0$,
+\[
+ \Prb(D(x,y)<u)\le u,\qquad
+ \Prb(t_{\{x_i\}}<\delta/(2n))\le\delta,\qquad \E p_i\le2\delta.
+\]
+\end{lemma}
+\begin{proof}
+Use $1-e^{-u}\le u$. By Lemma~\ref{lem:clades}, a short pendant
+length implies a short delay to some other copy. Sum the pair bound at
+$u=\delta/(2n)$ over the $2n-1$ possibilities. The partner delay adds
+at most $\delta$ to the expected penalty.
+\end{proof}
+
+\begin{theorem}[Unfiltered fixed-site experiment]\label{thm:fixed}
+Suppose $n>0$, $0<a\le b$ and the random rooted lengths satisfy the
+marginal conditions. For independent placement by length, let
+$U_{a,b}=\E S(t)$. For every $\delta>0$,
+\[
+ 0\le U_{a,b}\le 2\delta+\frac{6H_{2n-1}}{a\delta},
+ \qquad U_{a,b}\le 4\sqrt{\frac{3(1+\log(2n-1))}{a}}.
+\]
+\end{theorem}
+\begin{proof}
+The finite sum for $S(t)$ uses measurable ratios with positive denominator
+and fixed indicators for the possible lists. Lemma~\ref{lem:blocks}
+bounds it between zero and one. Integrate Theorem~\ref{thm:tree}, use
+Lemma~\ref{lem:short} and substitute the mean total length. Then use
+$H_r\le1+\log r$ for $r\ge1$ and choose
+$\delta=\sqrt{3(1+\log(2n-1))/a}$.
+\end{proof}
+
+\begin{corollary}[Subexponential samples]\label{cor:scale}
+Along any sequence eventually satisfying these hypotheses, $U_{a,b}\to0$
+if $(1+\log(2n-1))/a\to0$.
+\end{corollary}
+\begin{proof}
+Apply the square root bound in Theorem~\ref{thm:fixed} and continuity at zero.
+\end{proof}
+Taking $a=\lfloor m/2\rfloor$ and $b=m-a$ gives this conclusion for
+$m\to\infty$ and $\log n=o(m)$.
+
+\begin{theorem}[A quadratic counterexample]\label{thm:counter}
+Set $m=2k$, $n=m^2$, $a=b=k$ for integers $k\ge1$. Then
+$m\log m<n$ and $m\log m/n\to0$. For $c\in\{0,1,2\}$,
+$(1+\log(2n-c))/k\to0$. In the fixed-site experiment under the clock
+or marginal conditions, rooted uniqueness has probability tending to zero.
+\end{theorem}
+\begin{proof}
+The first claims follow from $\log m\le m-1$ and
+$\log m/m\to0$. Since $1\le2n-c\le m^3$, the second ratio is bounded
+by $1/k+6\log m/m$. Lemma~\ref{lem:clock} supplies the marginal conditions
+from the clock assumptions. Apply Corollary~\ref{cor:scale} with $c=1$.
+\end{proof}
+
+\section{Poisson mutations conditioned on the site count}
+Suppose $n,m\ge2$. Mutations arrive independently at rate $\theta/2$ per
+unit of lineage length for fixed $\theta>0$. Write $j$ for the epoch
+with $j$ lineages. Given the clocks the counts are independent Poisson
+variables with means $\theta j C_j/2$. Conditional on the counts, the
+merger choices remain uniform because the count likelihood depends only
+on the clocks. In each epoch the equal length segments receive each
+mutation independently and uniformly. Index the columns by epoch and
+within each epoch by an order independent of the chosen lineages.
+Reordering columns preserves phase uniqueness since it transports every
+resolution and its inverse permutes them back.
+
+\subsection{A private column and a separating column}
+For a fixed count allocation let $P$ be the resulting probability mass
+function on matrices, supported on rooted matrices. Write $B(P)$ for
+the mass of nonunique rooted phases. Suppose there is a column $c$
+from epoch $k>2$ and a column $d$ from epoch $2$. For an individual $i$
+let $W_i$ mean that $c$ is private to $x_i$ and $d$ separates $x_i,y_i$.
+
+The following projected probabilities describe the part of the merger
+history needed for $W_i$. Starting at $u_i(2n)=1$, the probability of
+$x_i$ still being a singleton at epoch $j-1$ is
+$u_i(j-1)=u_i(j)(1-2/j)$ for $k<j\le2n$, since $j-1$ pairs touch it.
+At epoch $k$, the probability of this survival and selection by the
+mutation is $v_i(k)=u_i(k)/k$. At this point $x_i,y_i$ are separate.
+Track the event just selected together with continued separation. At
+a transition from $j$ to $j-1$, exactly one pair joins their lineages, so
+\[
+ v_i(j-1)=v_i(j)\left(1-\frac{2}{j(j-1)}\right)
+ \qquad(2<j\le k).
+\]
+At epoch $2$ every mutation separates the pair precisely when the lineages
+are still distinct. Thus $P(W_i)=v_i(2)$. Call these initial values,
+recurrences and terminal identities a \emph{trace} for $P$ and distinct
+columns $c,d$. This definition makes sense abstractly for $2\le k\le2n$.
+
+\begin{lemma}[Epoch marginals]\label{lem:epochs}
+For $2\le k\le N$ let
+\[
+ s(N,k)=\prod_{j=k+1}^N\left(1-\frac2j\right)
+       =\frac{k(k-1)}{N(N-1)},\qquad
+ r(k)=\prod_{j=3}^k\left(1-\frac{2}{j(j-1)}\right)
+       =\frac{k+1}{3(k-1)}.
+\]
+A trace at $k$ implies the epoch marginal condition for the same columns,
+$P(W_i)=s(2n,k)r(k)/k$ for each $i$.
+\end{lemma}
+\begin{proof}
+Telescope $(j-2)/j$ in the first product and
+$(j-2)(j+1)/(j(j-1))$ in the second. Iterating the recurrences gives
+$u_i(k)=s(2n,k)$ and $v_i(2)=u_i(k)r(k)/k$.
+\end{proof}
+
+\begin{proposition}[Ambiguity given the epochs]\label{prop:dual}
+For any rooted matrix law $P$ with the epoch marginal condition for
+$n<k\le 2n$,
+\[
+ B(P)\ge \frac{k+1}{6(2n-1)}\ge\frac1{12}.
+\]
+\end{proposition}
+\begin{proof}
+The $W_i$ are disjoint since $c$ cannot be private to distinct copies.
+Each forces ambiguity by Proposition~\ref{prop:private}. Summing the
+probabilities and applying Lemma~\ref{lem:epochs} gives
+$n s(2n,k)r(k)/k=(k+1)/(6(2n-1))$. Use $k>n$.
+\end{proof}
+
+\subsection{How conditioning changes the allocation}
+For epochs $3,\ldots,2n$, write $z_j$ for the counts and set
+$J=\sum_{j=3}^{2n}z_j$. The finite set $\mathcal B$ consists of the
+nonnegative integer vectors with $J\le m$. Epoch $2$ receives $m-J$ sites.
+Put
+\[
+ q_j=\frac{\theta+1}{\theta+j-1},\qquad
+ w(z)=\prod_{j=3}^{2n}q_j^{z_j},\qquad Z=\sum_{z\in\mathcal B}w(z).
+\]
+Write $P_z$ for the law given the allocation. The conditional probability
+of nonuniqueness is the ratio of the total joint masses of ambiguity and
+$m$ sites to the total mass of $m$ sites.
+
+\begin{lemma}[Exponential mixture and likelihood]\label{lem:mixture}
+For $r>0$ the probability of $h$ Poisson mutations with mean $\theta X$
+mixed over $X\sim\mathrm{Exp}(r)$ is
+\[
+ p_r(h)=\frac{r}{r+\theta}\left(\frac{\theta}{r+\theta}\right)^h.
+\]
+Thus the likelihood of an allocation including epoch $2$ is
+\[
+ p_1(m-J)\prod_{j=3}^{2n}p_{j-1}(z_j)=
+ \left(\frac{\theta}{1+\theta}\right)^m
+ \left(\prod_{j=2}^{2n}\frac{j-1}{j-1+\theta}\right) w(z).
+\]
+The conditional ambiguity probability is $\sum_z w(z)B(P_z)/Z$.
+\end{lemma}
+\begin{proof}
+Integrate $r\exp(-rx)\exp(-\theta x)(\theta x)^h/h!$ on $x>0$,
+using $\int_0^\infty x^h e^{-tx}\,dx=h!/t^{h+1}$ for $t>0$.
+Here $X=jC_j/2$ has rate $j-1$ and the epoch clocks are independent.
+Factor out $\theta/(1+\theta)$ for each mutation. The remaining factors
+give $w(z)$ and the positive common constant cancels in the ratio.
+\end{proof}
+
+\begin{lemma}[Mean outside the oldest epoch]\label{lem:mean}
+We have $Z>0$ and
+$\sum_{z\in\mathcal B}Jw(z)\le (\theta+1)H_{2n-2}Z$.
+\end{lemma}
+\begin{proof}
+The zero vector has weight one. For $S_j=\sum_z z_j w(z)$,
+remove one occurrence in coordinate $j$ from each vector with $z_j>0$.
+This is injective into $\mathcal B$, and the original weight is $q_j$
+times its image weight. Hence $S_j\le q_j(S_j+Z)$, which gives
+$S_j\le(\theta+1)Z/(j-2)$. Sum over $j$.
+\end{proof}
+
+Call an allocation eligible if $J<m$ and $z_j>0$ for some $j>n$.
+Let $A$ be the total weight of eligible allocations.
+
+\begin{lemma}[Eligibility]\label{lem:active}
+For $m,n\ge2$,
+\[
+ 3A\ge\left(1-\frac{2(\theta+1)H_{2n-2}}{m}\right)Z.
+\]
+\end{lemma}
+\begin{proof}
+Allocations with $J\ge m/2$ have weight at most
+$2(\theta+1)H_{2n-2}Z/m$ in total by Lemma~\ref{lem:mean}.
+For each remaining ineligible vector all coordinates $j>n$ vanish.
+Add one occurrence to any of these $n$ coordinates. The new load is
+less than $m$ since $J<m/2$ and $m\ge2$. The result is eligible, and
+its unique positive coordinate above $n$ recovers the choice and the
+preimage. Each image has weight at least $1/(2n)$ times the preimage
+weight. Summing over the $n$ choices bounds the mass of the remaining
+ineligible vectors by $2A$. Together with the eligible mass this yields
+the inequality.
+\end{proof}
+
+\begin{theorem}[Conditioned ambiguity]\label{thm:conditioned}
+Let $P_z$ be rooted matrix laws. Suppose each eligible allocation has the
+epoch marginal condition at some $n<k\le 2n$. Then
+\[
+ \frac{\sum_{z\in\mathcal B}w(z)B(P_z)}{Z}
+ \ge \frac1{36}\left(1-\frac{2(\theta+1)H_{2n-2}}{m}\right).
+\]
+\end{theorem}
+\begin{proof}
+Proposition~\ref{prop:dual} bounds the eligible contribution below by
+$A/12$, and the rest is nonnegative. Use Lemma~\ref{lem:active} and
+divide by $Z>0$ from Lemma~\ref{lem:mean}.
+\end{proof}
+
+\begin{corollary}[Quadratic samples with Poisson mutations]\label{cor:poisson}
+Fix $\theta>0$ and let $m=2k$, $n=m^2$. For each $\varepsilon>0$,
+eventually the weighted ambiguity probability under the preceding
+hypotheses is at least $1/36-\varepsilon$. The same conclusion holds
+for the Poisson likelihood ratio under the trace assumption on eligible
+allocations, in particular for the conditioned Kingman experiment.
+\end{corollary}
+\begin{proof}
+Since $H_{2n-2}\le1+\log(2n-2)$, Theorem~\ref{thm:counter}
+gives $H_{2n-2}/m\to0$. Apply Theorem~\ref{thm:conditioned}.
+For the Poisson law, an eligible allocation provides a mutation at some
+epoch above $n$ and another at epoch $2$. The trace calculation gives
+the hypothesis of Lemma~\ref{lem:epochs}. Use the resulting marginal
+condition and the likelihood identity of Lemma~\ref{lem:mixture}.
+\end{proof}
+
+\section{Scope of verification}
+The Lean statements use the matrix criteria, the permutation experiment,
+and explicit conditional probabilities. The fixed-site proofs start from
+measurable lengths with the clock identities and pair law, or directly
+from the marginal conditions. The Poisson proofs use the exponential
+mixture integral and rooted matrix laws with the trace identities or
+epoch marginals. The arguments relating the Kingman construction to
+these inputs, exchangeability, and the tree interpretation of the matrix
+criteria are given here on paper. The proof map records the declarations
+for each numbered result. Exact finite checks enumerate resolutions,
+matchings, merger histories and mutation allocations on small instances.
+
+\begin{thebibliography}{9}
+\bibitem{gusfield2002}
+D. Gusfield. Haplotyping as Perfect Phylogeny: Conceptual Framework and Efficient
+Solutions. \emph{RECOMB 2002}, 166--175.
+\url{https://www.cs.columbia.edu/4761/papers/gusfield-hap.pdf}.
+
+\bibitem{chung2003}
+R. H. Chung and D. Gusfield. Empirical Exploration of Perfect Phylogeny
+Haplotyping and Haplotypers. \emph{COCOON 2003}, LNCS 2697, 5--19.
+Author version, Sections 4 and 6.1, pages 8--10.
+\url{https://csiflabs.cs.ucdavis.edu/~gusfield/llncshap.pdf}.
+
+\bibitem{bafna2003}
+V. Bafna, D. Gusfield, G. Lancia, and S. Yooseph.
+Haplotyping as Perfect Phylogeny: A Direct Approach.
+\emph{Journal of Computational Biology} 10 (2003), 323--340.
+Theorem 13. \url{https://doi.org/10.1089/10665270360688048}.
+
+\bibitem{damaschke2003}
+P. Damaschke. Fast Perfect Phylogeny Haplotype Inference.
+\emph{FCT 2003}, LNCS 2751, 183--194.
+\url{https://doi.org/10.1007/978-3-540-45077-1_18}.
+
+\bibitem{halperin2004}
+E. Halperin and R. M. Karp. Perfect Phylogeny and Haplotype Assignment.
+\emph{RECOMB 2004}, 10--19. Appendix, Theorem 5.
+\url{https://doi.org/10.1145/974614.974617}.
+
+\bibitem{barzuza2004}
+T. Barzuza, J. S. Beckmann, R. Shamir, and I. Pe'er.
+Computational Problems in Perfect Phylogeny Haplotyping: Xor-Genotypes and Tag SNPs.
+\emph{CPM 2004}, LNCS 3109, 14--31. Theorem 1 and Section 2.3.
+\url{https://acgt.cs.tau.ac.il/wp-content/uploads/2017/02/xpph-cpm.pdf}.
+
+\bibitem{hudson}
+R. R. Hudson. \emph{ms, a program for generating samples under neutral models}.
+Manual, November 10, 2012.
+\url{https://gtpb.github.io/PGDH19/assets/msdoc.pdf}.
+
+\bibitem{song}
+Y. S. Song. \emph{Lecture Notes on Computational and Mathematical Population
+Genetics}. University of California, Berkeley, May 5, 2021.
+\url{https://people.eecs.berkeley.edu/~yss/Pub/CMPG_lecture_notes.pdf}.
+\end{thebibliography}
+\end{document}

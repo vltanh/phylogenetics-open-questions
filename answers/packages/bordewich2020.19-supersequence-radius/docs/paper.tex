@@ -1,0 +1,515 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\subw}{\mathrel{\preceq}}
+\title{Supersequences, centers and medians at bounded edit distance}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+The maximum number of edits from any input to the answer gives
+different parameterizations for string consensus problems.
+For shortest common supersequence, single insertions give a search
+tree of branching factor at most one plus the largest insertion
+budget and depth at most the smallest budget.
+For Center String in unit edit distance, we construct a bounded
+subfamily preserving every feasible center and obtain a
+fixed-parameter algorithm in the radius. For Median String, finding
+a minimum sum is $\mathrm{W}[1]$-hard even when all input strings
+are distinct and have length equal to the maximum distance from
+every optimum. This reduction allows the alphabet to grow.
+\end{abstract}
+
+\section{Problem and earlier results}
+Write $U\subw V$ if $U$ is obtained by deleting zero or more symbols of $V$. Let $\mathcal F$ be a nonempty finite list of words, allowing empty words and repetitions. Set $m=\min |T|$, $M=\max |T|$ over its members. We seek $X$ with $T\subw X$ for all $T\in\mathcal F$ and $|X|\le L$. Reject $L<M$. For $L\ge M$ put $\Delta=L-m$ and $\delta=L-M$. These measure the largest and smallest insertion budgets. Neither prescribes particular insertion positions. The empty family has the empty witness.
+
+The independent Dagstuhl working-group list asks for fixed-parameter tractability in the maximum per-input distance for shortest common supersequence (SCS), center string and median string~\cite[\S4.1, p.~146]{dag}. Its authors subsequently proved the deletion analogue for longest common subsequence by enumerating maximal common subsequences~\cite[Thm.~1]{cpm}. We give the insertion algorithm anticipated by the working group. Its proof needs no enumeration of complete pairwise merges. For background on the supersequence problem see Barish and Shibuya~\cite{editing}. The bound here depends on the cap above a shortest input, not just the cap above a longest input. Nicolas and Rivals~\cite[\S2]{nr} study full edit distance and prove hardness with respect to the number of strings. Maji and Izumi enumerate edit-distance centers in a bound exponential in both radius and input count~\cite{mi}. Here the alphabet is unrestricted and the number of inputs is outside the parameter. Sections~\ref{sec:center} and~\ref{sec:median} treat unit edit distance.
+
+\section{A single-insertion search rule}
+For a current word $W$ choose any input $T\not\subw W$. Assume $|W|<L$ and $|T|\le L$. Scan both words from the left, keeping $i$ consumed positions in $W$, $j$ in $T$ and a counter $s$ initialized to zero. While $j<|T|$ and $s\le L-|T|$, do the following.
+\begin{enumerate}
+\item If $i=|W|$, emit $W T[j]$ and stop. We number symbols starting at zero.
+\item If the current heads agree, consume both.
+\item If the heads differ, emit $W[0:i]\,T[j]\,W[i:]$, then consume only the head of $W$ and increment $s$.
+\end{enumerate}
+Consumption changes scan pointers only. Every candidate emitted is obtained from the original $W$ by inserting exactly one symbol. Let $C_L(W,T)$ denote the resulting list.
+
+\begin{lemma}\label{lem}
+If $T\not\subw W$, $|W|<L$ and $|T|\le L$, the list has at most $L-|T|+1$ entries. For every $X$ with $W,T\subw X$ and $|X|\le L$, some $V\in C_L(W,T)$ satisfies $W\subw V\subw X$.
+\end{lemma}
+\begin{proof}
+An emission uses one of the successive counter values $0,\ldots,L-|T|$, at most once. To see why these choices suffice, scan $X$ from the left, advancing the greedy embeddings of $W$ and $T$ whenever their next symbol is read. Discard positions used by neither. When both heads agree, their next advance is simultaneous. At unequal heads, the first advance reads either the $W$ head or the $T$ head. If $T$ never advances alone, the positions used by $T$ are a subset of those used by $W$ and $T\subw W$, contrary to the choice of $T$. Just before the first $T$-only advance, the deterministic scan above has consumed exactly the same prefixes as this joint scan, since it has followed each earlier $W$-only or joint advance. There are at most $|X|-|T|$ positions in $X$ outside the greedy embedding of $T$. The counter is therefore still within its limit. Inserting the current $T$ head between the matched prefix of $W$ and its remaining suffix gives the emitted word, embedded in $X$ at the indicated positions.
+\end{proof}
+The local bound can be attained even with two letters. For $W=a^q$, $T=b$, $L=q+1$, all $q+1$ placements of $b$ are possible global witnesses. Each witness contains exactly one of the candidates of length $q+1$.
+
+\begin{theorem}\label{alg}
+A witness of length at most $L$ can be found, or infeasibility decided, in $O((\delta+1)(\Delta+1)^\delta\,k(L+1))$ elementary symbol operations for $k\ge1$ input strings of length at most $L$, after reading the input. Depth-first search uses polynomial space. The optimum SCS is fixed-parameter tractable in the maximum number of insertions needed by an optimal solution.
+\end{theorem}
+\begin{proof}
+Start at any longest input $W$. Accept it when it covers all inputs. At an uncovered node of length $L$, reject the branch. Otherwise pick one uncovered $T$ and recurse on the entries of $C_L(W,T)$. If a feasible $X$ extends the node, Lemma~\ref{lem} preserves this property in a child. All reachable nodes extend the anchor, each step adds one symbol, and any feasible $X$ extends the anchor. Induction on the remaining length proves completeness. The acceptance test gives soundness.
+
+Each level has at most $(\Delta+1)^\delta$ nodes and there are at most $\delta+1$ levels. The coverage tests and scan take $O(k(L+1))$ per node. Materializing a child costs $O(L+1)$ per edge, charged to the child. Store scan positions and generate siblings on demand. Replacing $L$ by the smaller of $L$ and the sum of the input lengths preserves feasibility, so depth and stored word sizes are polynomial in the explicit input. Alternatively, if the budget covers the concatenation simply output it. To optimize, increase $L$ from $M$ until the first feasible call. The number of trials is at most $\delta_*+1$ for the optimum cap, and the bound is monotone up to that cap.
+\end{proof}
+
+\begin{corollary}
+If $L\ge M$ and no solution exists, there is a subfamily with no solution of length $L$ or less consisting of at most $1+\sum_{j=0}^{\delta}(\Delta+1)^j$ inputs.
+\end{corollary}
+\begin{proof}
+Collect the anchor and the violated input from each failed node, including terminal nodes. A witness for these collected words extends the anchor, hence must extend a child at every nonterminal node by Lemma~\ref{lem}. At length $L$ an extension of length at most $L$ is the node itself and violates its recorded input. If a node has no children, Lemma~\ref{lem} already rules out a witness. The search tree size gives the bound.
+\end{proof}
+
+\section{Center string}\label{sec:center}
+
+For an input family $\mathcal F$ of strings, let $d$ denote unit-cost
+Levenshtein distance. We ask whether some string $X$ satisfies
+$d(T,X)\le r$ for all $T\in\mathcal F$. There is no length restriction
+on the answer. The alphabet may be part of the input.
+
+\begin{theorem}\label{th:center}
+Center String is fixed-parameter tractable in $r$. In time $f(r)\,|I|^{O(1)}$ on input $I$ one can retain a subfamily of size bounded
+solely by $r$ with exactly the same set of radius-$r$ centers.
+\end{theorem}
+
+The difficulty with insertions and deletions in this problem is that
+even intermediate strings on shortest edit paths need not form a
+bounded list. Between $(ab)^n$ and $(ab)^{n-1}$ there are at least
+$n$ distinct intermediate strings at distance one from both ends,
+obtained by deleting an $a$ at an arbitrary repetition. The proof
+uses periodicity to move edits while preserving an upper bound on the
+cost of an alignment.
+
+\subsection{Choosing representatives}
+
+\begin{lemma}\label{lem:represent}
+Each object $T$ in a finite family has a profile and a set $K(T)$
+of at most $b$ keys. Each query $X$ has a set $Q(X)$ of at most $d_0$
+keys. Suppose that within any profile, whenever
+\[
+             K(S)\cap Q(X)\subseteq K(T),
+\]
+acceptance of $X$ by $S$ implies acceptance by $T$. Then one can
+retain at most $\sum_{j=0}^{d_0} b^j$ objects per profile without
+changing the queries accepted by every object.
+\end{lemma}
+\begin{proof}
+At a nonempty node choose an arbitrary member $S$ and retain it.
+For each key in $K(S)$ recurse on the members of this node missing
+that key. Stop after $d_0$ exclusions on a path. For any fixed $T,X$,
+start in the profile of $T$. If inclusion fails, a key witnessing
+failure gives a child still containing $T$. This excludes a new key
+of $Q(X)$. After at most $d_0$ such steps the inclusion holds, so a
+retained member tests $X$ on behalf of $T$.
+\end{proof}
+
+\subsection{Coordinates and periodic segments}
+
+The empty family is trivial, and radius zero calls for equality.
+Choose an anchor $W\in\mathcal F$ and retain it. If an input is at
+distance greater than $2r$ from $W$, retain just that input and
+$W$. They have no common center. Otherwise fix a shortest edit
+alignment from $W$ to each input. We need only consider queries
+$X$ within $r$ of $W$. Fix a shortest alignment to each such query
+for the proof.
+
+An event is an insertion, deletion or substitution in the alignment.
+Use zero-based coordinates. An event at coordinate $i$ occurs after
+consuming $i$ symbols of $W$, before consuming the next one.
+Insertions at the end have coordinate $|W|$. Number the events of
+each input in alignment order. Put
+\[
+ D=4r+1,\qquad B=10D,\qquad G=20D,\qquad H=100D^2.
+\]
+Suppose an input $S$ is within $r$ of $X$. Fix an alignment witnessing
+this. At a paired column, the coordinates of the two output symbols
+in their alignments from $W$ differ by less than $D$. Indeed, the
+displacements from $W$ to $S$, from $S$ to $X$ and from $X$ to $W$
+are bounded by $2r,r,r$. This bound applies also at cuts between
+columns, with the choices of coordinates given by the paths.
+
+Partition $W$ greedily from the left. A string has period $p>0$ if
+symbols $p$ positions apart always agree within the string. Take
+the longest remaining prefix with some period at most $D$ if its
+length is at least $B$. Otherwise take $B$ symbols or the entire
+remainder if shorter. In a long periodic segment use the least such
+period $p$. Assign an event to the segment of its coordinate, assigning
+the end coordinate to the final segment. Use one empty segment for
+an empty anchor. No interval of period at most $D$ contains two
+consecutive complete nonempty segments. Otherwise the first segment
+could have been extended, or its first $B$ letters would already have
+admitted a short period.
+
+\begin{lemma}\label{lem:cuts}
+Consider the alignment of $S$ with $X$.
+\begin{enumerate}
+\item Within $G$ consecutive segments free of events of either word,
+one can cut at a common anchor coordinate.
+\item In a periodic segment of least period $p\le D$, consider an
+interval of $H$ consecutive anchor positions whose $D$-neighbourhood
+is in the same segment and is free of events of either word. One can
+cut in that interval at a period boundary on the $S$ side so that
+the corresponding cut on the $X$ side is also a period boundary.
+Boundaries are measured from the beginning of the segment.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+For the first assertion, discard the outermost segments and a
+possible short final segment with its neighbour. On the $S$ side
+mark segments touched by an edit of the comparison alignment,
+marking both sides of an insertion at a boundary. At most $2r$
+segments are marked. Among the interior segments there
+are at least $2r+1$ disjoint consecutive pairs, so a complete pair
+is unmarked. Their symbols match an uninterrupted string on the $X$ side
+in the event-free interval, by the displacement bound. Thus they
+are copied from $W$ with a constant shift of magnitude less than $D$.
+A nonzero shift would give the two segments a common period equal to
+its magnitude, which the partition forbids.
+
+For the second assertion, split off $r+1$ disjoint
+blocks of $3D$ positions, possible since $H\ge 3D(r+1)$.
+Mark a substitution or deletion at its position and an insertion
+at the next position when there is one. Some block has no mark
+and therefore consists of consecutive exact matches.
+If $U$ is the first period of the segment, then a matched run of
+length at least $p$ contains a full rotation of $U$. Equality with
+the shifted copy forces the displacement to be a multiple of $p$.
+Indeed a nonzero residue giving the same rotation would be a smaller
+period of the entire segment. A boundary in the run therefore works
+on both sides.
+\end{proof}
+
+\subsection{The profile and keys}
+
+Group the ordered events of an input into maximal consecutive groups
+by joining neighbours whose segment indices differ by at most $4G$.
+Within each group join neighbouring events at coordinate distance at
+most $6H$ into clusters. The profile records the following data.
+\begin{itemize}
+\item Record the ordered event types and the group and cluster
+boundaries. Record the segment-index differences within each group
+and the coordinate differences within each cluster.
+\item For each event record its distances to the ends of its segment
+whenever at most $3H$, with a separate out-of-range symbol for
+larger distances. For an event in a long periodic segment record $p$
+and the residue of its coordinate relative to the segment start
+modulo $p$. Use a special symbol for other segments.
+\item For each insertion or substitution at $i$, record a Boolean
+mask indexed by $-D,\ldots,D$. Entry $a$ says whether the emitted
+symbol equals $W[i+a]$, taking entries outside the anchor to be false.
+\end{itemize}
+There are at most $2r$ events. Every recorded field has range bounded
+in terms of $r$ alone, including the masks. In particular, the profile
+does not contain an unrestricted symbol or an absolute position.
+
+Give each event keys for its segment index and its exact coordinate,
+and a key for its emitted symbol when it has one. Tag each key with
+its kind and the event number, so $b=6r$ suffices. For each query
+event include in $Q(X)$ the segment indices within $2G$ of its
+segment, the coordinates within $4H$ of its coordinate, and its
+emitted symbol if present. Include these keys with every possible
+input event number. Thus one can take
+$d_0=2r^2(4G+8H+3)$. The search tree of Lemma~\ref{lem:represent}
+can be built without knowing any queries.
+
+One may prune a path if its exclusions cannot all belong to a
+single $Q(X)$. The implementation tests whether the excluded letter
+keys use more than $r$ distinct symbols. For positional exclusions
+it tests whether $r$ intervals of width $8H$ can cover their
+coordinates, and similarly uses width $4G$ for segment indices.
+For a joint test, each excluded position constrains a query event
+to the segment range intersecting its $4H$ neighbourhood. An
+excluded segment imposes its $2G$ neighbourhood. More than $r$
+points needed to hit these ranges rules out the path. Both tests
+are greedy. Start an interval at the first uncovered coordinate,
+or choose the least remaining right endpoint to hit ranges.
+Moving the first necessary interval or point to this position
+cannot lose coverage of any remaining requirement.
+
+\subsection{Transporting an alignment}
+
+\begin{lemma}\label{lem:transport}
+Suppose $S,T$ have the same profile and $K(S)\cap Q(X)\subseteq K(T)$.
+If $d(S,X)\le r$, then $d(T,X)\le r$.
+\end{lemma}
+\begin{proof}
+Use a shortest comparison alignment of $S,X$. Keep its original
+column costs as a budget.
+
+Call a group fixed if some event of $S$ in the group has a segment
+key in $Q(X)$. In a fixed group all segment indices agree with
+those in $T$, by the recorded differences. Within a fixed group a
+cluster is fixed in position if some event has a coordinate key in
+$Q(X)$ or lies within $3H$ of a segment end. Then all coordinates
+in that cluster agree by the profile. Change the emitted symbols
+only in these position-fixed clusters. An exact match against a symbol emitted by
+an event of $X$ is preserved by the symbol key. A match against an
+unchanged symbol of $X$ uses an anchor coordinate within $D$ of
+the emission. Since the emission stays in position, its mask
+preserves this match as well. No other column increases in cost.
+
+\paragraph{Groups outside the query.}
+For a group that is not fixed, there are no events of $X$ in its
+span of segments or within $2G$ segments on either side. Indeed
+each intervening segment is within $2G$ of a group event.
+Cut on each side at equal anchor coordinates using the nearest $G$
+exterior segments and Lemma~\ref{lem:cuts}. Use the word boundary
+if fewer than $G$ segments are available. These intervals are
+disjoint and contain no other groups, since distinct groups have
+a gap greater than $4G$. The $X$ piece between cuts is a plain
+substring of $W$. Replace the corresponding $S$ piece by this
+substring. The original comparison cost there is at least the
+number of events of the group, because the alignment from $W$ to
+$S$ is shortest, hence shortest between its cuts. Set aside that
+many units to apply the corresponding events of $T$ later.
+Thus the group has been removed and the comparison on its interval
+costs zero.
+
+\paragraph{Moving a cluster within a fixed group.}
+Every cluster that is not position-fixed lies in a single long
+periodic segment. Crossing a segment boundary in a step of size
+at most $6H$ would put some event within $3H$ of a boundary.
+Its events are more than $3H$ from the segment ends. The corresponding
+cluster in $T$ is a translate by a multiple of the period, with
+the same margins. The source span contains no event of $X$, and
+the same holds within $4H$ of either end, by the coordinate keys
+and the bound $6H$ on successive gaps.
+
+Take a cut between $H$ and $2H$ positions before the first event
+and another between $H$ and $2H$ after the last. Use the period
+boundaries of Lemma~\ref{lem:cuts}. These windows and their
+$D$-neighbourhoods avoid all events. Write the intervening anchor
+piece as $U^a$ and the matched span on the $X$ side as $U^c$, where
+$U$ is the period word. The intervening $S$ piece, say $A$, is
+obtained from $U^a$ by the cluster. Replace $A$ by $U^c$, setting
+aside the original comparison cost of this interval. The target
+cluster between translated cuts gives a word $A'$ at distance from
+$U^c$ at most that cost. Replay the same columns, since unchanged
+symbols repeat after translation and the masks preserve every match
+of an emitted symbol to the periodic comparison piece. In detail,
+if an event at coordinate $i$ matched $W[i+s]$, then $|s|<D$.
+Its translated event at $i'$ emits $W[i'+s]=W[i+s]$. Both coordinates
+lie in the same periodic segment.
+
+\paragraph{Reassembly.}
+Call the string after these replacements $Y$. Its distance to $X$
+costs at most the original alignment cost less the amounts set aside.
+The replaced intervals are disjoint, since the cuts for a moving
+cluster lie in its own segment and separate clusters are more than
+$6H$ apart. The same disjointness holds for the translated cuts
+in $T$.
+
+Start instead from $T$ and undo its groups corresponding to removed
+groups, using at most their event counts. Replace each $A'$ by
+$U^c$ at the translated cuts. The resulting string is exactly $Y$.
+Indeed, both constructions start from the anchor with identical
+position-fixed changes. A moving cluster has replaced $a$ full
+periods by $c$ full periods in either construction. Between
+successive fixed changes and segment boundaries, the phase stays
+the same and the length changes by the sum of the same quantities
+$(c-a)|U|$, regardless of the locations of the cuts. More explicitly, enclose consecutive moves between
+unchanged cuts at the earlier first period boundary and the later
+last period boundary in the two layouts. Neither enclosure crosses
+a fixed change. Within the enclosure, the total number of untouched
+periods agrees between layouts because the removed powers have
+equal exponents $a$ term by term. Inserting the same powers $U^c$
+therefore gives identical strings. The triangle
+inequality through $Y$ proves the claim.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:center}]
+Apply Lemma~\ref{lem:represent} with the profiles and keys above,
+using Lemma~\ref{lem:transport} for acceptance at radius $r$.
+Include the anchor. Greedy segmentation, pairwise alignments,
+profiles and keys take time $g(r)\,|I|^{O(1)}$.
+Each node of the bounded search tree needs only a scan of its members.
+
+For clarity, the retained family can be solved directly. Suppose
+there are $q$ retained strings. A state records the length $h$
+of a proposed center prefix and for each input its consumed length
+and cost so far. Start with zeros. One may consume one input
+symbol alone at cost one on that input. Alternatively emit a
+center symbol and advance any nonempty subset of the input heads.
+Pay one for each nonadvancing input and for each unequal advancing
+head. It suffices to emit a symbol among the advancing heads, since
+a different symbol would match none. A position advancing no input
+could be dropped. Discard states exceeding any budget. For a decision formulation one can allow
+every symbol of any nonempty finite alphabet covering the inputs
+and allow empty advancing sets. Mapping other letters of a witness
+to a fixed alphabet symbol preserves every match. The paths
+describe alignments to a common word, and conversely alignments can
+be interleaved between successive center emissions. Thus a state
+consuming all inputs is a certificate and backtracking returns a
+center. At length $h$, each consumed length lies in $[h-r,h+r]$.
+Consequently at most $((2r+1)(r+1))^q$ states occur per length.
+The anchor bounds $h$ by $|W|+r$, and each state has at most
+$q+q2^q$ transitions using the advancing-head optimization.
+This proves the time bound. Trying successive
+radii from zero yields the optimization result.
+\end{proof}
+
+\section{Median string}\label{sec:median}
+
+For a nonempty input family let $P(X)=\sum_T d(X,T)$. A median
+minimizes $P$. Such a word exists by well-ordering. Even if there
+are ties, the following construction fixes the maximum distance
+to an input at every optimum.
+
+\begin{theorem}\label{th:median}
+Over an input alphabet, Median String with a sum threshold is
+$\mathrm{W}[1]$-hard in the maximum distance from a median to an
+input. The hardness holds for distinct equal-length inputs and
+also if the decision witness is required to stay within a specified
+radius, parameterized by that radius. In particular, a fixed-parameter
+algorithm returning a median in the former parameter would imply
+$\mathrm{FPT}=\mathrm{W}[1]$.
+\end{theorem}
+
+\paragraph{Construction.}
+Take an instance of Clique with a nonempty simple undirected graph on
+$V$ and target $2\le k\le |V|$. Put $m=k+1$. Use a separate letter
+$(i,v)$ for each $0\le i<m$ and $v\in V$. Call these letters codes.
+Each row has length $m$ and a private filler letter used at all
+unspecified positions of that row. No filler is a code. Use the following rows.
+\begin{itemize}
+\item For $0\le i<j<k$ and an ordered adjacent pair $(u,v)$,
+make an edge row with $(i,u)$ in position $i+1$ and $(j,v)$ in
+position $j+1$. Include both orientations of every edge.
+Write $E$ for the number of edge rows.
+\item For each code $(i,v)$ make $b=m(E+1)+1$ vote rows with the
+code in position $i$.
+\item Make $n=(m+1)(b+E+1)+1$ neutral rows consisting entirely of
+their own filler.
+\end{itemize}
+The last slot in a proposed word allows the shift at $j=k-1$.
+Write $N$ for the total number of rows. Every row uses its private
+symbol since $m\ge3$, so these are distinct strings. The construction
+has polynomial size. In particular $E\le k^2 |V|^2$, and distinct
+symbols can be represented by polynomially bounded integers.
+
+An alignment between a length-$l$ word and a row is a strictly
+increasing partial matching of positions. If it pairs $a$ positions
+and has $z$ exact matches, its cost is
+\[
+ (l-a)+(m-a)+(a-z)=l+m-a-z.
+\]
+The unpaired positions give deletions and insertions. Conversely
+the pairs can be traversed with those gaps, so minimization gives
+unit edit distance. For $l=m$ a matching of size $m$ is the identity.
+
+\begin{lemma}\label{lem:prices}
+For a choice word $X[i]=(i,f(i))$ with $f(i)\in V$ for $0\le i<m$,
+let $e(f)$ count pairs $0\le i<j<k$ with $f(i),f(j)$ adjacent. Then
+\[
+               P(X)=Nm-mb-e(f).
+\]
+Every row is at distance at most $m$, with equality on the neutral rows.
+\end{lemma}
+\begin{proof}
+Use the diagonal cost $m$ with no matches as a baseline. The word
+contains no filler. Each vote for a chosen code saves one unit on
+the diagonal and no alignment can save more. The other votes and
+all neutral rows save zero. In an edge row every possible match is
+shifted by one. Making any such match forfeits at least one pair
+relative to the diagonal. Thus a saving requires both codes to match,
+and the saving is at most one. When both match, pairing position
+$h$ to $h+1$ for $0\le h<m-1$ achieves that saving. For each pair
+of slots exactly one row saves a unit if the chosen vertices are
+adjacent, and none does otherwise.
+\end{proof}
+
+\begin{lemma}\label{lem:force}
+Every word $X$ of any length with $P(X)\le Nm-mb$ is a choice word.
+\end{lemma}
+\begin{proof}
+Let $l=|X|$. Count an occurrence of a code as eligible if $l\ne m$
+or its slot index agrees with its position in $X$. Write $c$ for the
+number of eligible occurrences. The following bound makes no
+restriction on repetitions or the use of private letters.
+\[
+          N\max(l,m)\le P(X)+ l(E+1)+ cb.                     \tag{1}
+\]
+To prove it, give each position of $X$ a unit of credit for every
+edge row, another unit for the owner of its symbol if it is a
+filler, and a unit for each vote for its code if eligible.
+For a row the saving from $\max(l,m)$ is at most
+$z-(\min(l,m)-a)$. Every exact match uses a credited position,
+except possibly a match to a vote code at the wrong position when
+$l=m$. Each vote row admits at most one such match, and if it
+occurs then $a<m$. The pairing deficit pays for this exception.
+Summing the credits proves (1).
+
+If $l>m$, (1) and $c\le l$ imply
+$(l-m)N\le l(b+E+1)$. This contradicts $N>(m+1)(b+E+1)$ since
+$l\le(l-m)(m+1)$. Thus $l\le m$ and
+$mb\le m(E+1)+cb$. As $b>m(E+1)$, one has $c\ge m$, so $c=l=m$.
+All letters are codes in their own slots.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:median}]
+The threshold is $Nm-mb-\binom{k}{2}$. By the lemmas it is met
+exactly when some assignment realizes every pair among the first
+$k$ slots. A loopless graph forces these vertices to be distinct.
+A clique gives the assignment, using any vertex in the last slot.
+A choice word always exists and meets $Nm-mb$, even on a negative
+instance. Hence every optimum is a choice word, and its maximum
+distance is exactly $m$ by the neutral rows. The threshold equivalence
+persists under the extra bound $d(X,T)\le m$ for every row.
+The result follows from the parameterized completeness of
+Clique~\cite[Corollary~3.2]{df}. The construction uses an alphabet
+growing with the instance and leaves the fixed-alphabet median
+problem separate.
+\end{proof}
+
+\section{Proof scope and finite tests}
+
+The Lean search uses lists and the same children as the iterator
+in Section~2. It proves the insertion lemma, the decision and witness
+properties, the node bound and the subfamily corollary.
+
+For Center String, \texttt{Path} describes alignment columns with a
+cost bound. The representative lemma, the free-window count, zero
+displacement on an aperiodic interval and the period-boundary
+calculation are separate theorems. The certificate \texttt{transport}
+specifies a comparison split into fixed spans, erased groups and
+periodic moves, together with the cost of undoing groups in the
+destination. The lemma \texttt{slide\_cost} factors a periodic
+region through a common power. The proof of \texttt{transport\_cost}
+reserves the erased costs and composes the remaining alignments.
+In \texttt{center\_sample} the hypothesis \texttt{cuts} requires
+these certificates for the profile and key comparison in
+Lemma~\ref{lem:transport}. The construction from greedy segments,
+including localization of the cuts and the profile bounds, is
+the argument of Section~\ref{sec:center} on paper.
+The theorem \texttt{center\_decision} verifies the bounded search
+with deletions grouped before an emission and trailing deletions
+paid at termination, over any covering nonempty alphabet.
+
+The median proof uses finite increasing partial matchings.
+The library proves the score formula, exclusion of all nonchoice words
+meeting the baseline, distinctness, the threshold equivalence and both
+bounds on the optimum radius. The graph relation in Lean is ordered.
+For Clique take the symmetric loopless relation on the vertex set.
+The parameterized complexity of Clique and all running-time analyses
+are external to the Lean statements.
+
+Direct enumeration checks binary supersequence decisions for every
+family of words of length at most three and tests candidate embeddings
+with input lengths at most four and witness lengths at most seven.
+A separate edit-distance recurrence checks center optima for all
+binary families through length two. Longer examples test sampling
+across distinct segments and within a periodic segment. The median
+tests compare row distances with predicted clique scores on simple
+graphs on three vertices and include examples using private letters.
+
+\begin{thebibliography}{9}
+\bibitem{df} R. G. Downey, M. R. Fellows. Fixed-parameter tractability and completeness II. On completeness for W[1]. \href{https://homepages.ecs.vuw.ac.nz/~downey/publications/2.pdf}{Corollary 3.2}.
+\bibitem{dag} L. Bulteau, M. E. L. Jones, R. Niedermeier, T. Tantau. Longest Common Subsequence for similar strings. In \emph{Algorithms and Complexity in Phylogenetics}, Dagstuhl Reports 9(10), 146. \href{https://doi.org/10.4230/DagRep.9.10.134}{Seminar 19443}.
+\bibitem{cpm} L. Bulteau, M. Jones, R. Niedermeier, T. Tantau. An FPT-algorithm for longest common subsequence parameterized by the maximum number of deletions. \emph{CPM 2022}, 6:1--6:11. \href{https://doi.org/10.4230/LIPIcs.CPM.2022.6}{doi:10.4230/LIPIcs.CPM.2022.6}.
+\bibitem{editing} R. Barish, T. Shibuya. String editing under pattern constraints. \emph{Theoretical Computer Science} 1022 (2024), 114889. \href{https://doi.org/10.1016/j.tcs.2024.114889}{doi:10.1016/j.tcs.2024.114889}.
+\bibitem{mi} H. Maji, T. Izumi. Listing center strings under the edit distance metric. \href{https://tk-www.elcom.nitech.ac.jp/WTCS2015/WTCS2015_Proceedings.pdf}{WTCS 2015}, Algorithm ListCenter.
+\bibitem{nr} F. Nicolas, E. Rivals. Hardness results for the center and median string problems under the weighted and unweighted edit distances. \emph{Journal of Discrete Algorithms} 3 (2005), 390--415. \href{https://doi.org/10.1016/j.jda.2004.08.015}{doi:10.1016/j.jda.2004.08.015}.
+\end{thebibliography}
+\end{document}

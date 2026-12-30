@@ -1,0 +1,233 @@
+version: v0.4
+project:
+  name: A quadratic approximation gap for the minimum-cut trace heuristic
+  description: For n singleton rows and one row of length two, the minimum-loss heuristic earns 24n - 10 for
+    n at least five, even with a choice of direction at each step. The optimum for n at least seven is n times
+    binomial(n,2) plus h(4n + 1 - h), where h is the ceiling of n/2. All edge weights lie between n and 4n.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - cs.DS
+  - q-bio.QM
+  msc2020:
+  - 68W25
+  - 05C85
+  - 92D20
+sources:
+- title: A quadratic approximation gap for the minimum-cut trace heuristic
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.tex
+  relationship: other
+  note: The paper proves the minimum-loss thresholds, exact greedy and optimum scores, the best continuation
+    with nine singletons left and failure of every constant approximation factor for the specified rule.
+- title: The Maximum Weight Trace Problem in Multiple Sequence Alignment
+  authors:
+  - John D. Kececioglu
+  id: doi:10.1007/BFb0029800
+  type: article
+  location: Combinatorial Pattern Matching, LNCS 684 (1993), 106–119
+  relationship: background
+  note: Pages 108–109 define traces. Sections 4.1 and 4.2 describe source selection and the cut rule. Section
+    6 poses the approximation question.
+  author_endorsement: not-contacted
+- title: Ein metaheuristischer Lösungsansatz für das Multiple Sequence Alignment Problem
+  authors:
+  - Janosch Fauster
+  type: other
+  location: https://ac.tuwien.ac.at/files/pub/fauster_03.pdf
+  relationship: background
+  note: Section 4.1, pp. 35–37, describes precedence to the right and contraction of future neighbors to a
+    sink.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: Partial for kececioglu1993.5. The gap holds for minimum immediate loss and for adaptive choices of
+    end. The question includes other simple variants. The construction supplies no hardness bound on maximum
+    weight trace.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  question_status: Partial
+  result_status: Partial
+  compiled: true
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+automation:
+  methods:
+  - method: agent
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lean and Mathlib, declaration axiom audit, Comparator and independent tests.
+    prompting_notes: Check literal cuts, frontier connectivity, end choices, the best continuation and exact
+      optimum against rank scores.
+  notes: Challenge imports shared definitions. Solution imports the proof library.
+fidelity:
+  divergences: The model defines the family by its clique and matching scores. Lean proves a common neighbor
+    property on the frontiers, the column comparisons, the run bounds and the scores of explicit rank assignments.
+    The paper interprets the published algorithm on a connected frontier, assembles the columns from alternating
+    ends and derives the asymptotic ratio. Literature interpretation and numerical diagnostics are outside
+    Lean.
+review:
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: The library and Solution pass axiom and dependency audits. Comparator checks statements with the
+    Lean kernel, verified Con-Ron and NanoDa. The literal graph checker enumerates end choices and optimizes
+    small instances by dynamic programming.
+alignment:
+  namespace: GreedyTraceClaims
+  statements:
+  - source: prop:instance
+    lean: GreedyTraceClaims.bounded_matching_weights
+    module: GreedyTrace.Solution
+    status: kernel-verified
+  - source: prop:instance
+    lean: GreedyTraceClaims.interval_balanced
+    module: GreedyTrace.Solution
+    status: kernel-verified
+  - source: prop:instance
+    lean: GreedyTraceClaims.frontier_centre
+    module: GreedyTrace.Solution
+    status: kernel-verified
+  - source: prop:termination
+    lean: GreedyTraceClaims.greedy_exists
+    module: GreedyTrace.Solution
+    status: kernel-verified
+  - source: prop:termination
+    lean: GreedyTraceClaims.initial_greedy_exists
+    module: GreedyTrace.Solution
+    status: kernel-verified
+  - source: lem:rectangle
+    lean: GreedyTraceClaims.rectangle_cut_bound
+    module: GreedyTrace.Solution
+    status: kernel-verified
+  - source: lem:rectangle
+    lean: GreedyTraceClaims.no_y_cut_bound
+    module: GreedyTrace.Solution
+    status: kernel-verified
+  - source: lem:prefix
+    lean: GreedyTraceClaims.unique_minimum
+    module: GreedyTrace.Solution
+    status: kernel-verified
+  - source: lem:prefix
+    lean: GreedyTraceClaims.minimum_iff_singleton
+    module: GreedyTrace.Solution
+    status: kernel-verified
+  - source: lem:prefix
+    lean: GreedyTraceClaims.suffix_minimum
+    module: GreedyTrace.Solution
+    status: kernel-verified
+  - source: prop:budget
+    lean: GreedyTraceClaims.run_le_budget
+    module: GreedyTrace.Solution
+    status: kernel-verified
+  - source: prop:budget
+    lean: GreedyTraceClaims.small_tail_bound
+    module: GreedyTrace.Solution
+    status: kernel-verified
+  - source: prop:budget
+    lean: GreedyTraceClaims.controlled_bound
+    module: GreedyTrace.Solution
+    status: kernel-verified
+  - source: prop:budget
+    lean: GreedyTraceClaims.clique_alignment_lower
+    module: GreedyTrace.Solution
+    status: kernel-verified
+  - source: thm:robust
+    lean: GreedyTraceClaims.quantitative_obstruction
+    module: GreedyTrace.Solution
+    status: kernel-verified
+  - source: thm:robust
+    lean: GreedyTraceClaims.ratio_certificate
+    module: GreedyTrace.Solution
+    status: kernel-verified
+  - source: thm:robust
+    lean: GreedyTraceClaims.no_constant_factor
+    module: GreedyTrace.Solution
+    status: kernel-verified
+  - source: lem:threshold
+    lean: GreedyTraceClaims.mismatch_bound
+    module: GreedyTrace.Solution
+    status: kernel-verified
+  - source: lem:threshold
+    lean: GreedyTraceClaims.loss_lower
+    module: GreedyTrace.Solution
+    status: kernel-verified
+  - source: lem:threshold
+    lean: GreedyTraceClaims.suffix_threshold
+    module: GreedyTrace.Solution
+    status: kernel-verified
+  - source: lem:five
+    lean: GreedyTraceClaims.five_cost
+    module: GreedyTrace.Solution
+    status: kernel-verified
+  - source: lem:five
+    lean: GreedyTraceClaims.five_minimum
+    module: GreedyTrace.Solution
+    status: kernel-verified
+  - source: prop:ends
+    lean: GreedyTraceClaims.end_threshold
+    module: GreedyTrace.Solution
+    status: kernel-verified
+  - source: prop:ends
+    lean: GreedyTraceClaims.end_split
+    module: GreedyTrace.Solution
+    status: kernel-verified
+  - source: prop:ends
+    lean: GreedyTraceClaims.last_whole
+    module: GreedyTrace.Solution
+    status: kernel-verified
+  - source: prop:ends
+    lean: GreedyTraceClaims.greedy_to_ends
+    module: GreedyTrace.Solution
+    status: kernel-verified
+  - source: thm:exact
+    lean: GreedyTraceClaims.split_value
+    module: GreedyTrace.Solution
+    status: kernel-verified
+  - source: thm:exact
+    lean: GreedyTraceClaims.endpoints_score
+    module: GreedyTrace.Solution
+    status: kernel-verified
+  - source: thm:exact
+    lean: GreedyTraceClaims.exact_greedy
+    module: GreedyTrace.Solution
+    status: kernel-verified
+  - source: thm:exact
+    lean: GreedyTraceClaims.witness_score
+    module: GreedyTrace.Solution
+    status: kernel-verified
+  - source: lem:partition
+    lean: GreedyTraceClaims.partition_bound
+    module: GreedyTrace.Solution
+    status: kernel-verified
+  - source: lem:partition
+    lean: GreedyTraceClaims.run_optimum_bound
+    module: GreedyTrace.Solution
+    status: kernel-verified
+  - source: lem:closed
+    lean: GreedyTraceClaims.best_suffix
+    module: GreedyTrace.Solution
+    status: kernel-verified
+  - source: thm:tail
+    lean: GreedyTraceClaims.exact_continuation
+    module: GreedyTrace.Solution
+    status: kernel-verified
+  - source: thm:opt
+    lean: GreedyTraceClaims.alignment_bound
+    module: GreedyTrace.Solution
+    status: kernel-verified
+  - source: thm:opt
+    lean: GreedyTraceClaims.alignment_optimum
+    module: GreedyTrace.Solution
+    status: kernel-verified
+  - source: cor:gap
+    lean: GreedyTraceClaims.no_endpoint_factor
+    module: GreedyTrace.Solution
+    status: kernel-verified

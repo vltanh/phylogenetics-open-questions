@@ -1,0 +1,327 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\emergencystretch=2em
+\title{Fragment mixtures and rate heterogeneity for variable-fragmentation tree inference}
+\author{Formal Phylogenetics}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We give a variable-fragmentation extension of the simultaneous
+alignment and tree model of Flei\ss ner, Metzler and von Haeseler.
+It combines geometric fragment mixtures with either persistent site
+rates or reversible covarion substitutions. The stationary residue
+length needed for gluing edge histories is available in linear time
+in the number of mixture classes and maximum length. The pair
+history score sums over fragment boundaries and orders of unmatched
+columns in gap rectangles, without forming a quadratic transition
+matrix in the mixture classes. A joint tree score is independent
+of the computational root. A finite exact reference computation
+integrates over ancestral residue lengths and homology structures
+with a stationary tail certificate.
+\end{abstract}
+
+\section{Source and model}
+
+Flei\ss ner, Metzler and von Haeseler \cite[Discussion and Outlook,
+p.~559]{f} propose both rate heterogeneity and a mixture of
+geometric fragment lengths. Their variable-fragmentation score
+\cite[Likelihood Computation, Eqs.~(1)--(3)]{f} integrates
+ancestral characters and glues pair histories by shared residue
+lengths. Their progressive proposals also use fixed fragmentation.
+Flei\ss ner gives the equilibrium pair HMM with geometric
+mixtures in \cite[Appendix C.2, Table C.1]{thesis}, with a
+quadratic dependence on the number of fragment classes per full
+dynamic-programming entry as described there. Large and Holmes
+\cite[Sections 2.6, 3.1.1 and Appendix A.6]{large} give a pair model
+with mixtures of both fragments and site classes, including
+fragment-class-specific substitution mixtures. Redelings and
+Suchard \cite[EF-1$\alpha$/Tu example, pp.~411--413]{rs}
+implement among-site rates in joint alignment and phylogeny under
+an affine-gap model. Here we combine the two extensions on a tree
+with independent fragmentations at each branch boundary. We use
+substitution classes independent of fragment class so that
+repartitioning never resets an inherited site's substitution class.
+
+Fix $0<\lambda<\mu$, $r=\lambda/\mu$, and a probability vector
+$(w_c)_{c=1}^K$. Each newly inserted fragment has length law
+\[
+ g_\ell=\sum_c w_c(1-\rho_c)\rho_c^{\ell-1},\qquad
+ \ell\ge1,\quad 0\le\rho_c<1.
+ \tag{1}
+\]
+On one branch each gap in the ordered fragment list, including its
+two ends, has birth rate $\lambda$, with a single gap when empty.
+Each fragment has deletion rate $\mu$ and is indivisible on that
+branch. The clock rates are independent of length and class. Class
+and length of a surviving fragment stay fixed. Let $q_n$ be the
+stationary law of total residue length. At a vertex of residue
+length $n$, independently draw a fresh ordered fragmentation from
+the stationary fragment-list distribution conditional on length
+$n$ for each outgoing branch. Observed characters keep their
+positions. The equilibrium root draws its length from $q$.
+
+For the character model use a finite hidden state space $S$ with
+stationary law $\pi$, an observation map to letters, and on each
+edge a stochastic kernel $P_e$ reversible with respect to $\pi$.
+At each newly born residue and at the species root draw an
+independent state from $\pi$. Matched residues propagate through
+$P_e$ along an edge. Because births have the stationary state law
+and are independent of the fragment process, the states of newly
+inserted residues surviving to the edge end still have law $\pi$.
+Persistent site rates are the case $S=\mathcal A\times \mathcal R$
+with a fixed inherited class. For a covarion example, take a
+reversible letter generator $Q$, a reversible class generator
+$H$, and the joint rates $r_i Q_{ab}$ for $(a,i)\to(b,i)$ and
+$H_{ij}$ for $(a,i)\to(a,j)$. These satisfy detailed balance under
+the product stationary law. This gives a reversible Markov class
+that can change along each edge, as in the covarion direction of
+\cite{penny}. An independently resampled fragment boundary affects
+neither model.
+
+\section{Stationary lengths and edge homology}
+
+\begin{proposition}[Stationary length normalization]\label{prop:length}
+For an ordered list of $k$ fragments with lengths $\ell_1,\ldots,\ell_k$,
+the reversible law is $(1-r)r^k\prod_j g_{\ell_j}$.
+Thus $q_0=1-r$ and
+\[
+ q_n=r\sum_{\ell=1}^n g_\ell q_{n-\ell}\quad(n\ge1).
+\]
+For $U_{0c}=0$, the recursions
+\[
+ U_{nc}=w_c(1-\rho_c)q_{n-1}+\rho_c U_{n-1,c},
+ \qquad q_n=r\sum_c U_{nc}
+ \tag{2}
+\]
+compute all $q_n$ up to $N$ in $O(KN)$ arithmetic operations.
+\end{proposition}
+\begin{proof}
+Each positional insertion of length $\ell$ satisfies detailed
+balance with its positional deletion since $r\mu=\lambda$.
+If several positions yield the same list, summing the marked event
+rates preserves balance. The total list mass is one by the
+geometric series. The count process has rates linear in the count
+and is nonexplosive, so detailed balance gives a stationary law.
+For the convolution, split a nonempty list at its first fragment.
+For (2), set $U_{nc}$ to the convolution with component $c$ and
+peel off the $\ell=1$ term. Positivity of $q_n$ follows from
+$g_1>0$ and $r>0$.
+\end{proof}
+
+On edge $e$ let $J_e(n,m;C)$ be the equilibrium joint mass of
+residue lengths $n,m$ and exactly the ordered survivor pairs $C$.
+Here $C$ is an increasing partial matching of indices. It specifies
+the homology between adjacent vertices, with no ordering imposed
+between a parent-only and child-only residue within a match-free
+gap. The TKF convention encodes the descendants of an ancestral
+fragment consecutively in its family. A directed HMM path records
+this extra information. Reversing time can change the order of
+opposite unmatched columns even with the same homology
+\cite[Section 2.3, Fig.~1]{m}. We sum all such orders.
+
+\begin{proposition}[Linear class update with gap rectangles]\label{prop:edge}
+If the match-free rectangles of the supplied matching have
+side lengths $(a_i,b_i)$, including both ends, the joint score
+takes
+\[
+ O\!\left(K\left(1+|C|+\sum_i(a_i+1)(b_i+1)\right)\right)
+\]
+arithmetic operations with the branch probabilities supplied.
+In addition,
+\[
+ J_e(n,m;C)=J_e(m,n;C^{\mathsf T}),\qquad
+ \sum_{m,C}J_e(n,m;C)=q_n.
+ \tag{3}
+\]
+\end{proposition}
+\begin{proof}
+Write $M,D,I$ for match, parent-only and child-only, with start
+$S$ and end $E$. Let $\alpha,\beta,\gamma$ have the semantics
+in \cite[Appendix C.2]{thesis}. At the fragment level, from previous
+kind $u$, put $p_u=\gamma$ for $u=D$ and $p_u=\beta$ otherwise.
+The transitions $\tau_{uv}$ to $M,D,I,E$ are
+\[
+ ((1-p_u)r\alpha,\ (1-p_u)r(1-\alpha),\ p_u,\
+ (1-p_u)(1-r)).
+\]
+These are Table C.1 before adding the geometric continuation
+within a fragment. Table 4.1 of \cite{thesis} gives
+\(r(1-\alpha)(1-\gamma)=\beta\). At a zero-time edge
+the degeneration \(\alpha=1,\beta=\gamma=0\) gives the identity.
+The finite reference accepts exact rational probabilities satisfying
+the balance relation. In a residue HMM, at a predecessor grid cell
+let $F_{u,c}$ be the mass after the last emitted residue of kind
+$u$ and class $c$. Write
+$G_u=\sum_c(1-\rho_c)F_{u,c}$ and set $G_S$ to its separate start
+mass. For an allowed step of kind $v$, its arrival vector is
+\[
+ F'_{v,c}=\rho_c F_{v,c}+w_c\sum_u \tau_{uv}G_u.
+ \tag{4}
+\]
+The first summand extends the same fragment. The second ends
+the old fragment and opens a new one. Terminal probability is
+$\sum_u\tau_{uE}G_u$. Formula (4) uses a single class reduction
+per kind and predecessor cell, including when two successive
+fragments have the same kind and class.
+
+A path with the required survivor pairs passes through all its
+match steps at prescribed coordinates. Between them only the
+horizontal and vertical steps of a match-free rectangle are
+allowed. Each step has a unique predecessor coordinate for its
+kind. Summing all arrivals by this recursion gives precisely the
+selected event, and processing each rectangle followed by its
+single match step gives the time bound. Two neighboring grid
+rows suffice for a rectangle.
+
+For (3), reverse the equilibrium continuous-time history with
+positional jump labels. Detailed balance from Proposition~\ref{prop:length}
+preserves its distribution. Surviving residue pairs transpose.
+Fragmentations and the order of unmatched residues are integrated
+out on both sides, so time reversal preserves the event under
+that transposition. The marginal over length and every possible
+matching is the equilibrium parent length, giving the second
+identity.
+\end{proof}
+
+\section{Exact joint tree score}
+
+An augmented history $h$ records the length $n_v$ at every vertex
+and an increasing partial matching $C_e$ on each edge. This is the
+source's edge decomposition at the level of homologous positions,
+with directed orders of unmatched positions marginalized.
+In the graph on all pairs $(v,j)$, edges link matched residues.
+Its connected components are site homology classes. Each has at
+most one residue per vertex: any path between different residues
+at the same vertex would have to backtrack on an edge of the
+tree, and the inverse matching at that step returns to the
+same residue. Each component consequently lies on a connected
+subtree, with a unique vertex closest to the current root.
+
+\begin{theorem}[Joint score and root invariance]\label{thm:tree}
+For a supplied tree and histories, the joint mass of the observed
+words $s$ and an augmented history $h$ is
+\[
+ \Pr(s,h)=
+ \frac{\prod_e J_e(n_u,n_v;C_e)}
+      {\prod_v q_{n_v}^{\deg(v)-1}}
+ \ \prod_{B}\Pr_{\pi,P}(\text{observed letters on }B),
+ \tag{5}
+\]
+where $B$ ranges over the site homology classes. In each factor
+use the residue observation map and ordinary finite-state pruning
+on the class subtree. The score is invariant to computational
+rerooting. At a given history character pruning costs at most
+$O(|S|^2\sum_v n_v)$ operations in addition to the edge sums and
+stationary lengths.
+\end{theorem}
+\begin{proof}
+Given parent length $n_u$, the branch experiments use the
+equilibrium starting fragments conditional on that length. The
+child length and matching have conditional mass $J_e/q_{n_u}$ by
+(3). Multiplying those transitions by the root mass and counting
+how many children each vertex has yields the fraction in (5).
+If the tree has no edges, the same expression is the root length
+mass. The fraction is orientation-independent by (3).
+Every site component starts from $\pi$ at its uppermost vertex.
+Conditional on $h$, all site components evolve independently.
+Pruning sums internal states and any unobserved components
+contribute one. Reversibility of $P_e$ with respect to $\pi$
+gives the same site factor after moving a component root across
+any one edge by detailed balance. Each matched edge in the site
+graph is visited once. There are at most $\sum_v n_v$ such
+edges, proving the cost bound.
+\end{proof}
+
+The score replaces the likelihood in joint topology and alignment
+search. For any proper prior on tree, branch lengths and model
+parameters, an exact reference posterior draw is obtained by
+drawing these parameters, simulating the rooted length and
+matching process, and retaining a candidate with probability
+zero for an incorrect leaf length vector and otherwise the
+character product in (5). The retained law is the joint posterior
+given the unaligned words, provided their prior predictive
+probability is positive. This follows directly by multiplying
+the prior and history probabilities by the conditional probability
+of the words. Proposals with finite local realignments can
+instead use (5) in their Metropolis--Hastings ratio, including
+any Hastings correction for their proposal law.
+The reference rejection method establishes exact joint inference
+but can have a very small acceptance probability.
+
+\begin{theorem}[Certified finite summation]\label{thm:cap}
+For a supplied tree and parameters, let $L_B$ sum (5) over the
+lengths $0,\ldots,B$ of every unobserved vertex and all compatible
+edge matchings at the chosen lengths. If there are $H$ unobserved
+vertices, write $\Delta_B=H(1-\sum_{n=0}^B q_n)$. The unaligned
+likelihood is in $[L_B,\min(1,L_B+\Delta_B)]$. If $L_B>0$,
+the posterior conditional on the cap differs from the full
+history posterior by at most $\Delta_B/(L_B+\Delta_B)$ in total
+variation. For a finite set of candidate trees with fixed
+parameters, prior averaging of these bounds also certifies their
+joint tree and history posterior, with $L_B$ and $\Delta_B$ replaced
+by their prior averages.
+\end{theorem}
+\begin{proof}
+The root is stationary and the marginal of the edge transition
+is stationary by (3) and its symmetry. Thus each vertex has
+length law $q$. A union bound controls the probability that any
+unobserved vertex exceeds the cap before imposing the data.
+Hence the omitted joint probability is between zero and
+$\Delta_B$. There are finitely many matchings at fixed lengths.
+The probability of the omitted set conditional on the data is
+its joint probability divided by the sum of that probability
+and $L_B$. This is also the total variation distance to the
+conditional law restricted to the retained set. Prior averaging
+preserves the two bounds on joint probability and the same
+argument applies. Since $q$ is a probability law, the tail goes
+to zero. The exact enumeration is intended for small trees.
+\end{proof}
+
+The reference checks compare the recursive pair likelihood with
+direct sums over fragment segmentations and gap orders. They check
+pair reversal, the stationary marginal and the capped unaligned
+likelihood under rerooting. The reference implementation uses
+independent site and fragment classes.
+
+\paragraph{Credit.}
+Roland Flei\ss ner, Dirk Metzler and Arndt von Haeseler posed the
+question. Flei\ss ner developed the pair fragment-mixture HMM.
+Annabel Large and Ian Holmes gave a pair model with both mixtures.
+The-Anh Vu-Le directed the work.
+
+\begingroup\raggedright
+\begin{thebibliography}{8}
+\bibitem{f} R. Flei\ss ner, D. Metzler, and A. von Haeseler.
+Simultaneous statistical multiple alignment and phylogeny
+reconstruction. \emph{Systematic Biology} 54, 548--561, 2005.
+\href{https://doi.org/10.1080/10635150590950371}{doi:10.1080/10635150590950371}.
+\bibitem{thesis} R. Flei\ss ner. \emph{Sequence Alignment and
+Phylogenetic Inference}. Logos, Berlin, 2004.
+\href{https://d-nb.info/971844704/34}{Archived dissertation}.
+\bibitem{m} D. Metzler, R. Flei\ss ner, A. Wakolbinger, and
+A. von Haeseler. Stochastic insertion-deletion processes and
+statistical sequence alignment. In \emph{Statistical Methods
+in Molecular Evolution}, 2005.
+\href{https://www.math.uni-frankfurt.de/~ismi/wakolbinger/research/MFWvH04.pdf}{Author manuscript}.
+\bibitem{large} A. Large and I. Holmes. Nested birth-death processes
+are competitive with neural networks as time-dependent models of
+protein evolution. \emph{ICML}, PMLR 306, 62677--62705, 2026.
+\href{https://proceedings.mlr.press/v306/large26a.html}{Proceedings and paper}.
+\bibitem{rs} B. D. Redelings and M. A. Suchard. Joint Bayesian
+estimation of alignment and phylogeny. \emph{Systematic Biology}
+54, 401--418, 2005.
+\href{https://doi.org/10.1080/10635150590947041}{doi:10.1080/10635150590947041}.
+\bibitem{penny} D. Penny, B. J. McComish, M. A. Charleston, and
+M. D. Hendy. Mathematical elegance with biochemical realism:
+the covarion model of molecular evolution. \emph{Journal of
+Molecular Evolution} 53, 711--723, 2001.
+\href{https://doi.org/10.1007/s002390010258}{doi:10.1007/s002390010258}.
+\end{thebibliography}
+\endgroup
+\end{document}

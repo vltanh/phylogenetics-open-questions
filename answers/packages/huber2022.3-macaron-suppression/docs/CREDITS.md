@@ -1,0 +1,5 @@
+# Credits and verification
+
+This project was developed for the Formal Phylogenetics Catalogue by OpenAI Codex using GPT-6. The repository maintainer directed the selection, formalization and packaging of the question. The agent used the formalize-math-paper workflow to audit the definitions and proof against the source conjecture, to build the standalone Challenge/Solution, and to compare the proofs in independent kernels. No human peer review of the proofs is recorded. Wall time and spend across the sessions were not tracked.
+
+During the statement audit the earlier isolated-node hypothesis was found to quantify over degenerate shores, where the quartet predicate is vacuous. The corrected version requires a genuine bipartition as in Huber et al.'s Theorem 2. A three-leaf junction with arbitrary pendant lengths tests that the corrected hypotheses have nontrivial instances. The varying-skeleton normal-form and fibre theorems compose the split recovery, actual arm-minimum decoder and reconstruction of the reduced metric.
