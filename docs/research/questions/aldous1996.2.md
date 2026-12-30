@@ -6,7 +6,7 @@
 
 Give a labelled tree on $n\ge2$ leaves with root child sizes $a,b$ probability $8ab/(2^n n!)$. Summing over possible grafts of the prescribed clade leaves the same weighting on the surviving tree. This law gives the particular balanced quartet $((1,2),(3,4))$ probability $1/12$. The comb, uniform and Yule laws give it $0$, $1/15$ and $1/9$, respectively. A uniform order with a marker gives another counterexample supported on bicombs.
 
-[Paper](../../../answers/packages/aldous1996.2-two-comb-counterexample/docs/paper.pdf) · [Source and checks](../../../answers/packages/aldous1996.2-two-comb-counterexample/README.md) · [Lean proofs on labelled trees](../../../answers/packages/aldous1996.2-two-comb-counterexample/CLAIM_MAP.md)
+[Hexagon preprint](https://hexagonmath.org/abs/2612.12089v1) · [Preprint source and Lean proofs](https://hexagonmath.org/src/2612.12089v1) · [Paper](../../../answers/packages/aldous1996.2-two-comb-counterexample/docs/paper.pdf) · [Source and checks](../../../answers/packages/aldous1996.2-two-comb-counterexample/README.md) · [Lean proofs on labelled trees](../../../answers/packages/aldous1996.2-two-comb-counterexample/CLAIM_MAP.md)
 
 ## What pair deletion determines
 
@@ -14,4 +14,8 @@ Assume exchangeability and sampling consistency. Under [Markov branching](../../
 
 In the unrestricted setting a full-support perturbation of the Yule law passes every pair test through eight leaves but fails a four-leaf deletion test at that size. Pair elimination at every size forces at least logarithmic growth of the mean cherry count outside the comb and marked-order families. It remains open whether pair elimination at every size implies group elimination and whether the known examples exhaust the solutions.
 
-[Splitting rule proofs](../../../answers/packages/aldous1996.2-group-elimination/CLAIM_MAP.md) · [Lean comparison](../../../answers/packages/aldous1996.2-two-comb-counterexample/lean/palomar/Bicomb/comparator.json)
+[Splitting rule proofs](../../../answers/packages/aldous1996.2-group-elimination/CLAIM_MAP.md)
+
+## Standalone Lean projects
+
+The [labelled tree project](https://github.com/vltanh/phylogenetics-open-questions/blob/4d004b1d8eb2c6a89b28a7858131a95cf0016aa0/lean/palomar/Bicomb/comparator.json) formalizes the counterexamples and the extensions for finite tree distributions. The [splitting rule project](https://github.com/vltanh/phylogenetics-open-questions/blob/6943de280c94bec047cd336cf92a6f9517f5f887/lean/palomar/GroupElimination/comparator.json) covers the recursion and the algebra of Section 6. Each link points to the comparator at the checked commit. The Lake project path is `lean` and the formalization metadata is beside the comparator.

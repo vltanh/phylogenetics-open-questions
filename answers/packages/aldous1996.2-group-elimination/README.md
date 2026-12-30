@@ -1,6 +1,6 @@
 # Pair elimination for Markov branching cladograms
 
-[Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Proof guide](CLAIM_MAP.md) · [Credits](docs/CREDITS.md)
+[Hexagon preprint](https://hexagonmath.org/abs/2612.12089v1) · [Preprint source and Lean proofs](https://hexagonmath.org/src/2612.12089v1) · [Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Proof guide](CLAIM_MAP.md) · [Credits](docs/CREDITS.md)
 
 For an exchangeable, sampling-consistent Markov branching family, conditioning a specified pair to be a cherry preserves the survivor law at every size exactly for the comb, uniform and Yule families. For every $N\ge 8$, the tests through $N$ force agreement through $N$ with a member of this list. A strictly positive splitting rule passes every group test through seven leaves but disagrees with the list on four leaves and fails a pair test at eight.
 
@@ -8,7 +8,7 @@ Aldous's [Conjecture 2](https://www.stat.berkeley.edu/~aldous/Papers/me69.pdf#pa
 
 ## Formal statements
 
-[Definitions](lean/GroupElimination/Defs.lean) · [Challenge](lean/palomar/GroupElimination/Challenge.lean) · [Solution](lean/palomar/GroupElimination/Solution.lean) · [Comparator](lean/palomar/GroupElimination/comparator.json) · [Metadata](lean/palomar/GroupElimination/formalization.yaml)
+[Definitions](lean/GroupElimination/Defs.lean) · [Challenge](lean/palomar/GroupElimination/Challenge.lean) · [Solution](lean/palomar/GroupElimination/Solution.lean) · [Comparator](lean/palomar/GroupElimination/comparator.json) · [Metadata](lean/palomar/GroupElimination/formalization.yaml) · [Standalone project](https://github.com/vltanh/phylogenetics-open-questions/tree/6943de280c94bec047cd336cf92a6f9517f5f887)
 
 The splitting probabilities describe a prescribed unordered partition. In particular `split W 2 2` is the probability of a single labelled balanced quartet, which is a third of the probability of the balanced shape. The Pascal table records `W.q i j` at child sizes $i+1,j+1$.
 

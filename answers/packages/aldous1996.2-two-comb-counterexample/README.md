@@ -1,6 +1,6 @@
 # Counterexamples to Aldous's group-elimination conjecture
 
-[Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Proof guide](CLAIM_MAP.md) · [Credits](docs/CREDITS.md)
+[Hexagon preprint](https://hexagonmath.org/abs/2612.12089v1) · [Preprint source and Lean proofs](https://hexagonmath.org/src/2612.12089v1) · [Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Proof guide](CLAIM_MAP.md) · [Credits](docs/CREDITS.md)
 
 In [Conjecture 2](https://www.stat.berkeley.edu/~aldous/Papers/me69.pdf#page=9), David Aldous asked whether exchangeability and group elimination single out the Yule, uniform and comb models. The group is fixed before the tree is sampled. Conditioning on that group being a clade must preserve the entire labelled tree law on the complement.
 
@@ -12,7 +12,7 @@ The general classification and the implication from pair tests at all sizes to g
 
 ## Formal statements
 
-[Model](lean/Bicomb/Model.lean) · [Challenge](lean/palomar/Bicomb/Challenge.lean) · [Solution](lean/palomar/Bicomb/Solution.lean) · [Comparator](lean/palomar/Bicomb/comparator.json) · [Metadata](lean/palomar/Bicomb/formalization.yaml)
+[Model](lean/Bicomb/Model.lean) · [Challenge](lean/palomar/Bicomb/Challenge.lean) · [Solution](lean/palomar/Bicomb/Solution.lean) · [Comparator](lean/palomar/Bicomb/comparator.json) · [Metadata](lean/palomar/Bicomb/formalization.yaml) · [Standalone project](https://github.com/vltanh/phylogenetics-open-questions/tree/4d004b1d8eb2c6a89b28a7858131a95cf0016aa0)
 
 The principal statement is `BicombChallenge.product_counterexample`. The project uses the [splitting rules](https://github.com/vltanh/phylogenetics-open-questions/blob/main/answers/packages/aldous1996.2-group-elimination/README.md) from the adjacent package. The standalone [Lean archive](submission.zip) includes that library. The [source archive](palomar-source.zip) includes the paper, checks, documentation and standalone project. [Published background](https://github.com/vltanh/phylogenetics-open-questions/blob/main/answers/packages/aldous1996.2-published-elimination-and-bicombs/README.md) gives the source conventions and earlier results.
 
