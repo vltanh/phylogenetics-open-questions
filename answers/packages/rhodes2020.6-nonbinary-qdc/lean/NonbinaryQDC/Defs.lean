@@ -25,7 +25,7 @@ def resolvedLaw (r : Quartet) (g : ℝ) : Frequencies :=
 def ProbabilityVector (p : Frequencies) : Prop :=
   (∀ i, 0 ≤ p i) ∧ (∑ i, p i) = 1
 
-/-- Closed coordinatewise error ball; no independence is implicit. -/
+/-- Closed coordinatewise error ball. -/
 def Close (h p : Frequencies) (ε : ℝ) : Prop := ∀ i, |h i - p i| ≤ ε
 
 /-- A coordinate is called only when its lower confidence endpoint exceeds one third. -/
@@ -61,6 +61,17 @@ def RobustAt (decide : Frequencies → Option Quartet) (p : Frequencies)
 def eventMass {Ω : Type*} [Fintype Ω] (weight : Ω → ℝ) (event : Ω → Prop) : ℝ := by
   classical
   exact ∑ ω, if event ω then weight ω else 0
+
+/-- Only a downward deviation matters for the major coordinate. -/
+def deviation (truth : Option Quartet) (i : Quartet) (h p : ℝ) : ℝ :=
+  if truth = some i then p - h else h - p
+
+def average {Ω : Type*} {m : ℕ} (X : Fin m → Ω → ℝ) (ω : Ω) : ℝ :=
+  (∑ j, X j ω) / m
+
+def expectedAverage {Ω : Type*} [MeasurableSpace Ω] (μ : MeasureTheory.Measure Ω)
+    {m : ℕ} (X : Fin m → Ω → ℝ) : ℝ :=
+  (∑ j, ∫ ω, X j ω ∂μ) / m
 
 end NonbinaryQDC
 end

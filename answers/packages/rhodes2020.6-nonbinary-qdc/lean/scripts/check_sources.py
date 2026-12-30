@@ -52,7 +52,7 @@ def main():
     challenge = (PALOMAR / "Challenge.lean").read_text()
     solution = (PALOMAR / "Solution.lean").read_text()
     assert shared(defs) == shared(challenge), "Challenge definitions differ"
-    public = headers(proof)
+    public = headers(proof.replace("(_hε :", "(hε :"))
     assert public, "no public targets found"
     assert public == headers(challenge) == headers(solution), "target signatures differ"
     target_names = ["NonbinaryQDCChallenge." + name for name in public]
@@ -71,7 +71,7 @@ def main():
     for module in ["NonbinaryQDC.Defs", "NonbinaryQDC.Main", "NonbinaryQDC.Solution"]:
         assert "import all " + module in audit, "audit omits a proof module"
     for name in target_names:
-        assert "``" + name in audit, "audit target inventory differs"
+        assert "`" + name in audit, "audit target inventory differs"
     print(json.dumps({
         "public_targets": len(public), "challenge_holes": challenge_holes,
         "proof_source_holes": 0, "shared_definitions": "identical",

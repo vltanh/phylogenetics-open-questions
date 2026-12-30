@@ -1,40 +1,24 @@
-# Palomar submission package
+# Local verification
 
-**Question:** `rhodes2020.6`. **Partial result.**
-
-The archive `submission.zip` contains this question directory, including the paper, checked algorithm, pinned Lean project, and complete Palomar inputs. `manifest.json` records source hashes and `submission.sha256` records the archive hash.
-
-## Project and targets
-
-- Project path: `answers/packages/rhodes2020.6-nonbinary-qdc/lean`.
-- Challenge module: `NonbinaryQDC.Challenge`.
-- Solution module: `NonbinaryQDC.Solution`.
-- Comparator: `lean/palomar/NonbinaryQDC/comparator.json`.
-- Metadata: `lean/palomar/NonbinaryQDC/formalization.yaml`.
-
-The Challenge imports Mathlib and includes an exact copy of the statement definitions. The Solution imports the proof library and has matching theorem signatures. The metadata identifies the external inputs to the MSC application.
-
-## Completed checks
-
-Exact arithmetic checks validate the local cutoff, sharp boundary, independently calculated metrics, and all nonbinary trees on four through seven taxa. Definition synchronization, theorem-signature comparison, package integrity, and absence of proof admissions outside the Challenge are checked by the provided scripts.
-
-## Local verification
-
-The pinned Lake build passes. The transitive axiom audit of the library and Solution found no dependencies outside `propext`, `Classical.choice` and `Quot.sound`. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+Run these commands in the package directory with Python 3.11 or later
+and the [pinned Lean toolchain](lean/lean-toolchain).
 
 ```sh
-cd lean
-lake exe cache get
-lake build
-lake env lean scripts/Audit.lean
-python scripts/sync_challenge_defs.py --check
-lake comparator --config=palomar/NonbinaryQDC/comparator.json
+python3 -B checks/static_package.py
+python3 -B checks/verify.py
+python3 -B checks/sampling.py
+(cd lean && lake build)
+python3 -B checks/comparator.py
 ```
 
-From the question directory, reproduce the non-Lean checks and archive with:
+[Challenge](lean/palomar/NonbinaryQDC/Challenge.lean) imports Mathlib
+and shares the definitions in the proof library. The
+[solution](lean/palomar/NonbinaryQDC/Solution.lean) imports the proofs.
+The [comparator configuration](lean/palomar/NonbinaryQDC/comparator.json)
+and [metadata](lean/palomar/NonbinaryQDC/formalization.yaml) identify
+the targets. The project audit checks transitive axioms before comparing
+the exports with Lean, NanoDa and verified Con-Ron.
 
-```sh
-python checks/verify.py
-python checks/static_package.py
-python checks/package.py
-```
+Use `sha256sum -c submission.sha256` to check the archive and
+`python3 -B checks/package.py` to rebuild it in a directory with the
+package name. The source hashes are in [manifest.json](manifest.json).
