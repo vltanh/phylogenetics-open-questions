@@ -1,0 +1,32 @@
+module
+
+import ConditionalLocarna.Solution
+
+#print axioms ConditionalLocarna.arc_perturbation
+#print axioms ConditionalLocarna.optimal_score_perturbation
+#print axioms ConditionalLocarna.clipped_distance_perturbation
+#print axioms ConditionalLocarna.update_distance_perturbation
+#print axioms ConditionalLocarna.margin_preserves_merge
+#print axioms ConditionalLocarna.clipped_zero_pattern
+#print axioms ConditionalLocarna.profile_is_uniform
+#print axioms ConditionalLocarna.conservative_rank_count
+#print axioms ConditionalLocarna.selected_cluster_rank
+#print axioms ConditionalLocarna.independent_edge_replay_understates_max
+#print axioms ConditionalLocarna.first_true_holm_threshold
+#print axioms ConditionalLocarna.confirmed_paths_stay_within_classes
+#print axioms ConditionalLocarna.order_statistic_perturbation
+#print axioms ConditionalLocarna.selected_cluster_rank_count
+#print axioms ConditionalLocarnaChallenge.arc_perturbation
+#print axioms ConditionalLocarnaChallenge.optimal_score_perturbation
+#print axioms ConditionalLocarnaChallenge.clipped_distance_perturbation
+#print axioms ConditionalLocarnaChallenge.update_distance_perturbation
+#print axioms ConditionalLocarnaChallenge.margin_preserves_merge
+#print axioms ConditionalLocarnaChallenge.clipped_zero_pattern
+#print axioms ConditionalLocarnaChallenge.profile_is_uniform
+#print axioms ConditionalLocarnaChallenge.conservative_rank_count
+#print axioms ConditionalLocarnaChallenge.selected_cluster_rank
+#print axioms ConditionalLocarnaChallenge.independent_edge_replay_understates_max
+#print axioms ConditionalLocarnaChallenge.first_true_holm_threshold
+#print axioms ConditionalLocarnaChallenge.confirmed_paths_stay_within_classes
+#print axioms ConditionalLocarnaChallenge.order_statistic_perturbation
+#print axioms ConditionalLocarnaChallenge.selected_cluster_rank_count

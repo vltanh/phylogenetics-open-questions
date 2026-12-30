@@ -1,0 +1,220 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,hmargin=22mm,vmargin=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype,xcolor}
+\setlength{\emergencystretch}{1.5em}
+\definecolor{ink}{RGB}{26,66,98}
+\definecolor{rust}{RGB}{158,70,32}
+\definecolor{teal}{RGB}{0,112,109}
+\usepackage[colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Reg}{\operatorname{Reg}_2}
+\newcommand{\lca}{\operatorname{lca}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\Fam}{\mathcal C}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\sprel}{\trianglelefteq}
+\title{When sparse LCA comparisons determine the 2-regularization}
+\author{The-Anh Vu-Le}
+\date{}
+\makeatletter
+\renewcommand{\@maketitle}{\begin{center}
+  {\color{ink}\LARGE\bfseries\@title\par}\smallskip
+  {\large\@author\par}
+\end{center}}
+\makeatother
+\begin{document}
+\maketitle
+\begin{abstract}
+The sparse LCA relation records the ancestor comparisons between defined pairwise least common ancestors whose pairs share exactly one label. For a given leaf set we characterize when those data determine the 2-regularization among all finite directed acyclic graphs. Construct a least cluster table and test each possible extra pair and each enlargement of a forced row by one leaf followed by closure. Uniqueness holds exactly when every test fails. The same criterion decides uniqueness of the full non-strict relation. Every subset of the individually feasible extra pairs is realizable, and different choices give witnesses with different regularizations. Individual leaf enlargements need not be jointly feasible. The tests and the construction of explicit witnesses take polynomial time.
+\end{abstract}
+
+\section{Observations and the question}
+
+Write $X$ for a nonempty set of $n$ leaf labels. A finite directed acyclic graph (DAG) on $X$ has precisely these leaves, with no restriction on its number of roots. Write $v\preceq w$ when $v$ is a descendant of $w$, allowing equality. The cluster $C_G(w)$ consists of the leaf descendants of $w$. A singleton or doubleton $p$ of labels is \emph{defined} if it has a unique minimal common ancestor, written $\lca_G(p)$. Every singleton is defined at its leaf. Write $ab$ for $\{a,b\}$, allowing $aa$ for a singleton.
+
+The full non-strict relation contains $(p,q)$ when both are defined and $\lca_G(p)\preceq\lca_G(q)$. The input
+\[
+ R=\sprel_G^3=\{(ab,ac):a,b,c\text{ distinct},\
+                \lca_G(ab),\lca_G(ac)\text{ defined},\
+                \lca_G(ab)\preceq\lca_G(ac)\}
+\]
+is exact. An absent ordered comparison allows an undefined LCA, a reverse strict comparison, or incomparability. No promise about unobserved pairs is imposed.
+
+Hellmuth, Lindeberg and Moulton \cite[Definition 7.1 and Section 8, p.~15]{hellmuth} ask when $R$ together with $X$ determines $\Reg(G)$. We test invariance up to leaf-fixing isomorphism among \emph{all} DAGs on $X$ with these data. Their Proposition 7.6 reconstructs the full relation under a promise that every pair is defined. Even if the input DAG has that property, competing realizations in the present problem can lack it. For example, on two labels the sparse relation is empty for a cherry and for two isolated leaves.
+
+The 2-regularization retains the vertices which are unique LCAs of singletons or doubletons and removes shortcuts \cite[Definition 4.2, Theorem 4.5]{hellmuth}. Deleting a vertex outside this set and joining its parents to its children preserves reachability among the survivors. Each shortcut can be replaced by a longer path between the same endpoints, and maximal path lengths are finite. The resulting shortcut-free graph is the Hasse DAG of the retained reachability order, with arcs from greater to smaller elements. An order isomorphism fixing each labelled leaf is thus exactly a leaf-fixing graph isomorphism of the regularizations.
+
+\section{From DAGs to tables and back}
+
+A table $T$ has a support $S$ of doubletons, called pairs below, and a row $T_p\subseteq X$ for each $p\in S$. Undefined rows are absent. Call the table closed if
+\[
+ p\subseteq T_p,\qquad
+ p\subseteq T_q\Longrightarrow T_p\subseteq T_q
+ \qquad(p,q\in S).
+\]
+The first condition is anchoring. The sparse relation and cluster family of $T$ are
+\[
+ R_T=\{(p,q)\in S^2:|p\cap q|=1,\ p\subseteq T_q\},
+ \qquad
+ \Fam(T)=\{\{x\}:x\in X\}\cup\{T_p:p\in S\}.
+\]
+Call $T$ exact for $R$ if it is closed and $R_T=R$.
+
+\begin{lemma}[Reading the table]\label{lem:read}
+In a finite DAG a unique minimal common ancestor is precisely a least common ancestor in the reachability order. The table $T(G)$ of defined pairs with rows $C_G(\lca_G(p))$ is closed and exact for $\sprel_G^3$.
+\end{lemma}
+\begin{proof}
+Below each common ancestor there is a minimal common ancestor, by finiteness. Uniqueness therefore implies leastness, and leastness gives uniqueness. A defined $p$ lies in $C_G(v)$ exactly when $\lca_G(p)\preceq v$. Taking $v=\lca_G(p)$ gives anchoring. Taking $v=\lca_G(q)$ gives the comparison test and implies inclusion of the two clusters. Restriction to overlapping distinct pairs gives the sparse assertion.
+\end{proof}
+
+\begin{lemma}[Realizing tables]\label{lem:realize}
+A table is closed exactly when it is $T(G)$ for some DAG on $X$. It is exact for $R$ exactly when such a realization exists with $\sprel_G^3=R$.
+\end{lemma}
+\begin{proof}
+Necessity follows from Lemma~\ref{lem:read}. For sufficiency make one vertex per member of $\Fam(T)$ and two vertices with label set $p$ for each unsupported pair $p$. Order vertices by strict inclusion of label sets or equality of vertices. Distinct vertices with the same label set are incomparable. The Hasse DAG has precisely the singleton vertices as leaves, and the cluster of each vertex is its label set. Indeed every set used is nonempty and a singleton lies below the vertex exactly when its label occurs there.
+
+For a supported pair $p$, each common ancestor must be an original row vertex. A singleton cannot contain $p$, and an unsupported pair cannot contain a different pair. Closure makes the row vertex for $T_p$ least among those ancestors. For an unsupported $p$ its two copies are incomparable minimal common ancestors. This realizes exactly $T$, and Lemma~\ref{lem:read} identifies the sparse relation.
+\end{proof}
+
+This duplicates a missing pair in the manner of Lindeberg et al.\ \cite[Lemma~43]{lindeberg}. A common root can be placed above all maximal vertices without changing any defined pair or resolving the competing minima of a missing pair. Thus exact tables have rooted witnesses too. The canonical realization and closure in \cite[Theorems~31 and~44]{lindeberg} concern specified LCA comparisons. Their Theorem~53 treats required incomparability between defined LCAs. Here the entire sparse projection must match, including all omissions.
+
+\begin{lemma}[Two comparison invariants]\label{lem:iso}
+The retained orders of $G,H$ are isomorphic fixing the labels exactly when $\Fam(T(G))=\Fam(T(H))$. Their full non-strict LCA relations agree exactly when $T(G)=T(H)$.
+\end{lemma}
+\begin{proof}
+Send each retained vertex to its leaf cluster. This maps onto the indicated family because the singleton vertices and defined pair LCAs exhaust the retained vertices. The map preserves order. If the cluster of $v=\lca_G(p)$ is contained in that of $w$, then $w$ contains $p$ and $v\preceq w$ by Lemma~\ref{lem:read}. This holds for singletons too. Thus it reflects order and is injective. Equal families identify the two orders through this map, fixing all singleton labels. Conversely a leaf-fixing order isomorphism preserves all leaf descendants and hence all clusters.
+
+For the full relation, $(p,p)$ detects definedness. For a defined pair $p$, $(xx,p)$ detects membership of $x$ in its row. Conversely use the singleton's own label set for every singleton row. A comparison $(p,q)$ then holds exactly when both rows exist and the row of $q$ contains $p$.
+\end{proof}
+
+\section{The least table}
+
+Let $S_0$ consist of all pairs appearing on either side of $R$. For $q\in S_0$ let
+\[
+ A_q=q\cup\bigcup_{(p,q)\in R} p.
+\]
+A set obeys a table if for each supported $p$ it contains the whole row whenever it contains $p$. For the seeds $A$ the rules are $p\to A_p$. Write $\cl_A(B)$ for the intersection of all sets containing $B$ and obeying these rules, and set $D_q=\cl_A(A_q)$ on $S_0$. A table extends another if it contains each supported pair with at least the same row contents.
+
+\begin{lemma}[Least forced rows]\label{lem:forced}
+In a closed table $T$ the test $p\subseteq T_q$ is equivalent to $T_p\subseteq T_q$ for supported $p,q$. Sets obeying a table are closed under intersection, and closure lies in every obeying superset of its seed. The table $D$ is closed, every exact table extends it, and if an exact table exists then $D$ itself is exact.
+\end{lemma}
+\begin{proof}
+The row equivalence is anchoring and closure. A premise contained in an intersection lies in each member, and hence so does its conclusion. This proves the assertion on closure. If $p\subseteq D_q$ and $p\in S_0$, then $A_p\subseteq D_q$, whence $D_p\subseteq D_q$ by leastness. Anchoring follows from the seeds.
+
+Every exact table supports $S_0$ and contains $A_q$ in row $q$ because a listed comparison forces containment of its source pair. Each such row obeys all seed rules by closure, so it contains $D_q$. The sparse relation is monotone under extension. Thus no comparison in $R_D$ can be absent from any exact table. If an exact table exists, every input comparison has overlap one, and its source pair belongs to the target seed. This gives $R\subseteq R_D$.
+\end{proof}
+
+\begin{theorem}[Consistency]\label{thm:consistent}
+There is a DAG on $X$ with sparse relation $R$ if and only if $D$ is exact for $R$.
+\end{theorem}
+\begin{proof}
+An input DAG gives an exact table by Lemma~\ref{lem:read}, so Lemma~\ref{lem:forced} applies. In the other direction use Lemma~\ref{lem:realize} on $D$.
+\end{proof}
+
+For the rest of the paper take consistent data. Any closed table between two exact tables in extension order is exact, by monotonicity of the sparse relation.
+
+\section{Which changes are possible?}
+
+\begin{lemma}[Optional support]\label{lem:support}
+For $p\notin S_0$ write $D+p$ for adding the row $p$ with value $p$ itself. This gives a new cluster. The addition preserves the relation exactly when there is no $q\in S_0$ with $|p\cap q|=1$ and $p\subseteq D_q$. It succeeds exactly when some exact table supports $p$.
+\end{lemma}
+\begin{proof}
+An anchored table missing $p$ cannot already have the cluster $p$. It is not a singleton, and a row equal to $p$ must be anchored at $p$. Adding this row preserves closure. A containing row already contains its value, and no other pair lies in $p$. No sparse comparison can enter the new row since the only pair contained in it is itself. Outgoing comparisons are exactly the obstructions in the statement. This last comparison test works for any table with the row absent.
+
+If an exact table supports $p$, it extends $D$ by Lemma~\ref{lem:forced} and contains $p$ in its own row. Hence $D+p$ is between exact tables and is exact. Conversely a successful addition itself supplies the table.
+\end{proof}
+
+\begin{theorem}[All possible supports]\label{thm:spectrum}
+Let $U$ consist of the individually feasible additions outside $S_0$. The supports of DAGs with sparse data $R$ are exactly $S_0\cup B$ for $B\subseteq U$. Simultaneously adding the rows $p\mapsto p$ for $p\in B$ gives exact tables, and distinct choices of $B$ in this construction give distinct cluster families.
+\end{theorem}
+\begin{proof}
+A DAG with the prescribed data has an exact table by Lemma~\ref{lem:read}. Each extra supported pair passes Lemma~\ref{lem:support}. Conversely add the pairs of $B$ one by one. Each addition retains closure and preserves the relation. Indeed the only possible new obstructions beyond the original rows would come from the added rows, and a distinct pair cannot fit inside one of those rows. Lemma~\ref{lem:realize} realizes the resulting table. A chosen pair is a cluster in this table and cannot occur in the family of any table omitting the pair, by Lemma~\ref{lem:support}.
+\end{proof}
+
+Consequently there are $2^{|U|}$ supports and at least that many distinct regularizations. The support alone need not determine the regularization.
+
+\begin{lemma}[One more leaf]\label{lem:expand}
+For $q\in S_0$ and $x\in X$ add the single implication $q\to\{x\}$ to the rules $p\to D_p$, and close each old row under these rules. The resulting table $D'$ has the same support and
+\[
+ D'_p=\begin{cases}
+ \cl_D(D_p\cup\{x\}) & q\subseteq D_p,\\
+ D_p & q\nsubseteq D_p.
+ \end{cases}
+\]
+It is exact if and only if some exact table has $x$ in row $q$. When $x\notin D_q$, the cluster $D_q$ disappears from $\Fam(D')$.
+\end{lemma}
+\begin{proof}
+Each old row already obeys the old rules. Without the new premise it is unchanged. If the premise holds, every closed enlargement must include $x$. Closing the old row with $x$ under the old implications suffices by Lemma~\ref{lem:forced}, since the added implication then holds automatically. This argument applies to any seed already obeying the old rules. Every changed row contains $x$.
+
+The table $D'$ is closed. If $r\subseteq D'_p$ for a supported $r$, then $D_r\subseteq D'_p$ by the old rule and $D'_r\subseteq D'_p$ by closure of $D'_p$ under the enlarged rule set. Suppose some exact table $T$ has $x\in T_q$. Its rows on $S_0$ contain those of $D$ by Lemma~\ref{lem:forced}. They obey the old rules by closure of $T$. A row containing $q$ contains $T_q$, so it also obeys the new rule. Hence $D'$ is between $D$ and $T$ and is exact. Conversely $D'_q$ contains $x$, proving feasibility whenever $D'$ is exact.
+
+Suppose $x\notin D_q$. Every old row equal to $D_q$ contains the premise $q$ and hence changes. All changed rows contain $x$, so none equals $D_q$. Since $D_q$ has size at least two it cannot persist as a singleton either. This disappearance argument only requires the same support, a change in every copy of the old row and the presence of the fresh leaf in every changed row.
+\end{proof}
+
+\section{Uniqueness}
+
+Say the tests fail if no missing pair can be added exactly and no forced row $D_q$ can acquire a leaf outside $D_q$ by an exact enlargement as above. Both tests compare against the entire observed relation, with all unlisted comparisons absent.
+
+\begin{theorem}[Table criterion]\label{thm:table}
+All exact tables have the same cluster family if and only if the tests fail. In that case every exact table equals $D$.
+\end{theorem}
+\begin{proof}
+A successful test gives an exact table with a different family by Lemmas~\ref{lem:support} and~\ref{lem:expand}. Conversely every exact table extends $D$ by Lemma~\ref{lem:forced}. If an extra pair occurs its support test succeeds. If a forced row gains a leaf its membership test succeeds. Failure of all tests therefore forces the support and every row value. Equal supports and equal row values give equal families. The argument applies to any exact table known to be extended by every exact table.
+\end{proof}
+
+\begin{theorem}[Regularization from sparse observations]\label{thm:criterion}
+For a DAG $G$ on $X$, the data $R=\sprel_G^3$ and $X$ determine $\Reg(G)$ among all DAGs on $X$ precisely when the tests fail.
+\end{theorem}
+\begin{proof}
+The given DAG provides an exact table by Lemma~\ref{lem:read}, so $D$ is exact by Lemma~\ref{lem:forced}. By Lemma~\ref{lem:realize} every exact table occurs among the DAGs with these data. By Lemma~\ref{lem:iso} all their retained labelled orders agree up to isomorphism exactly when their cluster families agree. Apply Theorem~\ref{thm:table}.
+\end{proof}
+
+\begin{corollary}[Full comparisons]\label{cor:full}
+The same test failure characterizes uniqueness of the full non-strict LCA relation over the set of exact sparse realizations.
+\end{corollary}
+\begin{proof}
+If the full relations agree, their tables agree by Lemma~\ref{lem:iso}, so their regularizations agree by the same lemma. Theorem~\ref{thm:criterion} implies failure of the tests. Conversely, every realizing DAG has an exact table by Lemma~\ref{lem:read}. Under failure of the tests Theorem~\ref{thm:table} forces all these tables to equal $D$, and Lemma~\ref{lem:iso} gives equality of the full relations.
+\end{proof}
+
+\section{Implementation and examples}
+
+For unique data return the Hasse DAG of $\Fam(D)$ with the singletons identified by their leaf labels. In case of ambiguity, use $D$ and a successful alteration to construct different regularizations and explicit realizing DAGs. The realization may include every strict inclusion arc among the original masks. This does not change its reachability order. The pair of copies for a missing $p$ lies below each original mask containing $p$ and above its two leaves.
+
+\paragraph{Cost.}
+Use leaf bitsets and let $s=|S_0|\le\binom{n}{2}$. A queue of reached leaves and a count of missing premises per rule compute a closure. Each leaf enters the queue at most once and each rule fires at most once. This takes $O(s+n)$ leaf bitset operations using lists of the rules incident to each leaf. Test consistency by computing the sparse relation of $D$, and test each absent pair against every forced row. The total for these steps is $O(n^4)$ leaf bitset operations.
+
+Cache the closure of $D_p\cup\{x\}$ and whether it would add an unlisted incoming comparison to $p$. There are $O(sn)$ such closures. Each row has at most $2n-4$ overlapping pairs when $n\ge2$. For each proposed $(q,x)$ inspect the $s$ rows, using the cached results only when $q\subseteq D_p$ and $x\notin D_p$. Testing all changes and recording the feasible individual memberships costs $O(n^5)$ operations on leaf bitsets. Each witness has $O(n^2)$ vertices. To compute Hasse arcs, test for an intermediate vertex by intersecting precomputed strict upper and lower vertex sets. This costs $O(n^4)$ operations on vertex bitsets. A constant number of explicit DAGs takes $O(n^4)$ arcs. Charging $O(n)$ and $O(n^2)$ bit operations for leaf and vertex bitsets respectively yields $O(n^6)$ bit work for these operations. The algorithm reports the optional pairs and individual memberships without enumerating the possible supports.
+
+\paragraph{Unique with an undefined pair.}
+On $X=\{a,b,c\}$ let the only observation be $(ab,ac)$. The forced masks are $ab$ and $abc$, writing a string for its label set. Defining $bc$ would force $(bc,ac)$, and enlarging $D_{ab}$ would force $(ac,ab)$. The regularization is unique although $bc$ is undefined.
+
+\paragraph{Ambiguity at fixed support.}
+On $\{a,b,c,d\}$ take
+\[
+ R=\{(bc,cd),(ad,bd),(ad,cd),(bd,cd)\}.
+\]
+The least rows for $bc,ad,bd,cd$ are $bc,ad,abd,abcd$. Both unsupported pairs are blocked, yet the row $bc$ may enlarge to $abc$. The cluster $bc$ disappears without a new sparse comparison.
+
+\paragraph{Individual and joint membership.}
+On $\{a,b,c,d,e,f\}$ take $R=\{(ab,af),(ae,af),(ce,cd)\}$. The least rows for $ab,af,ae,ce,cd$ are $ab,abef,ae,ce,cde$. Either $c$ or $d$ can enter row $ab$ alone. In each case the same leaf enters row $af$ and no new sparse comparison occurs. If both entered row $ab$, the premise $cd$ would force $e$ into that row and produce the absent comparison $(ae,ab)$. The union of possible memberships therefore need not be an attainable row.
+
+\paragraph{Verification scope.}
+The Lean development works with finite reachability orders, labelled minimal elements and exact table equality. It verifies the numbered assertions including the construction with duplicated missing pairs, the retained order isomorphism, the support choices and the uniqueness criteria. The passage between graph arcs and reachability orders, complexity analysis, examples and program are manuscript or executable arguments. The tests exhaust closed tables through four leaves, compare the predicted supports and individual memberships with all realizations in each resulting table class, and extract unique LCAs by direct DAG reachability. They check every three-leaf sparse input and independently generated DAGs.
+
+\begin{thebibliography}{9}\small
+\bibitem{hellmuth}
+M.~Hellmuth, A.~Lindeberg and V.~Moulton.
+Encoding phylogenetic networks with least common ancestor constraints.
+\href{https://arxiv.org/abs/2606.16963v1}{arXiv:2606.16963v1}, 2026.
+\bibitem{lindeberg}
+A.~Lindeberg, A.~Alfonsson, V.~Moulton, G.~E.~Scholz and M.~Hellmuth.
+Inferring DAGs and phylogenetic networks from least common ancestors.
+\emph{Theoretical Computer Science} 1082, 116114 (2026).
+\href{https://doi.org/10.1016/j.tcs.2026.116114}{doi:10.1016/j.tcs.2026.116114}.
+\href{https://arxiv.org/abs/2511.07965}{Preprint}.
+\end{thebibliography}
+\end{document}

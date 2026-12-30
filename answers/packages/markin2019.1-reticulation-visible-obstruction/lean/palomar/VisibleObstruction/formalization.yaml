@@ -1,0 +1,236 @@
+version: v0.4
+project:
+  name: Reticulation-order rigidity in an optimal reticulation-visible orchard network
+  description: An optimal reticulation-visible orchard network on five leaves displays three trees sharing
+    a cluster, yet no sequence of reticulation orderings can separate it. Every incoming reticulation arc
+    is essential. The minimum weighted RF cost is $\min(4w_e,2w_r)$, and the rigid network is optimal exactly
+    for $w_r\le 2w_e$. For arbitrary inputs and fixed reticulation number, the excess over the unrestricted
+    majority-vote minimum bounds the number of omitted consensus clusters across nearest displays.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - math.CO
+  - q-bio.PE
+  msc2020:
+  - 05C20
+  - 05C85
+  - 92D15
+sources:
+- title: Reticulation-order rigidity in an optimal reticulation-visible orchard network
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.tex
+  relationship: other
+  note: Lean checks the graph, displayed clades, essential arcs, orchard reductions, rigidity, exact cost,
+    separated competitor, nearest displays, and voting bound. The grafting argument for larger leaf sets belongs
+    to the paper.
+  author_endorsement: n/a
+- title: Consensus Clusters in Robinson-Foulds Reticulation Networks
+  authors:
+  - Alexey Markin
+  - Oliver Eulenstein
+  id: doi:10.4230/LIPIcs.WABI.2019.12
+  type: paper
+  location: WABI 2019, Definitions 1 and 12, Theorem 13 and Corollary 14
+  relationship: background
+  note: The tree-child RF objective and reticulation orderings.
+  author_endorsement: not-contacted
+- title: Generation of Orchard and Tree-Child Networks
+  authors:
+  - Gabriel Cardona
+  - Gerard Ribas
+  - Joan Carles Pons
+  id: doi:10.1007/s11538-023-01239-z
+  type: paper
+  location: Bulletin of Mathematical Biology 86 (2024), article 10, Sections 2 and 3
+  relationship: background
+  note: Planted binary networks and orchard reductions.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: On the given inputs a separated optimum exists for all nonnegative integer weights, and every nearest
+    display of an optimum preserves consensus when $w_e>0$. For general inputs the latter conclusion holds
+    at equality in the voting bound. Existence of separated optima and consensus in nearest displays without
+    this condition remain open.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+  question_status: Partial
+  result_status: Partial
+  compiled: true
+  axiom_audit: Only propext, Quot.sound and Classical.choice occur in the library and Solution.
+automation:
+  methods:
+  - method: agent
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lean and Mathlib, declaration axiom audit, Comparator, graph traversal and decoder
+      enumeration.
+    prompting_notes: Check arc deletion, orchard reductions, rigidity, exact cost and consensus in all tied
+      optima.
+  notes: Challenge imports shared definitions. Solution imports the proof library.
+fidelity:
+  divergences: Lean checks the graph, displayed clades, essential arcs, orchard reductions, rigidity, exact
+    cost, separated competitor, nearest displays, and voting bound. The grafting argument for larger leaf
+    sets belongs to the paper.
+review:
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: The audit covers the library and Solution. Independent tests use literal switching, pruning, orchard
+    reductions and enumeration of votes.
+alignment:
+  namespace: VisibleObstructionChallenge
+  statements:
+  - source: lem:graph
+    lean: VisibleObstructionChallenge.witness_valid
+    module: VisibleObstruction.Solution
+    status: formalized
+  - source: lem:graph
+    lean: VisibleObstructionChallenge.witness_reticulation_visible
+    module: VisibleObstruction.Solution
+    status: formalized
+  - source: lem:graph
+    lean: VisibleObstructionChallenge.exactly_two_reticulations
+    module: VisibleObstruction.Solution
+    status: formalized
+  - source: lem:graph
+    lean: VisibleObstructionChallenge.witness_not_tree_child
+    module: VisibleObstruction.Solution
+    status: formalized
+  - source: lem:graph
+    lean: VisibleObstructionChallenge.witness_display
+    module: VisibleObstruction.Solution
+    status: formalized
+  - source: lem:graph
+    lean: VisibleObstructionChallenge.witness_displays_inputs
+    module: VisibleObstruction.Solution
+    status: formalized
+  - source: lem:graph
+    lean: VisibleObstructionChallenge.common_cluster_in_inputs
+    module: VisibleObstruction.Solution
+    status: formalized
+  - source: lem:graph
+    lean: VisibleObstructionChallenge.distinct_inputs
+    module: VisibleObstruction.Solution
+    status: formalized
+  - source: lem:graph
+    lean: VisibleObstructionChallenge.input_rf_distances
+    module: VisibleObstruction.Solution
+    status: formalized
+  - source: lem:capacity
+    lean: VisibleObstructionChallenge.display_count_bound
+    module: VisibleObstruction.Solution
+    status: formalized
+  - source: lem:capacity
+    lean: VisibleObstructionChallenge.rf_triangle
+    module: VisibleObstruction.Solution
+    status: formalized
+  - source: lem:capacity
+    lean: VisibleObstructionChallenge.zero_bit_error_lower
+    module: VisibleObstruction.Solution
+    status: formalized
+  - source: lem:capacity
+    lean: VisibleObstructionChallenge.one_bit_error_lower
+    module: VisibleObstruction.Solution
+    status: formalized
+  - source: lem:capacity
+    lean: VisibleObstructionChallenge.weighted_lower
+    module: VisibleObstruction.Solution
+    status: formalized
+  - source: lem:rigid
+    lean: VisibleObstructionChallenge.witness_not_separated
+    module: VisibleObstruction.Solution
+    status: formalized
+  - source: lem:rigid
+    lean: VisibleObstructionChallenge.no_long_order_path
+    module: VisibleObstruction.Solution
+    status: formalized
+  - source: lem:rigid
+    lean: VisibleObstructionChallenge.all_order_sequences_fixed
+    module: VisibleObstruction.Solution
+    status: formalized
+  - source: lem:rigid
+    lean: VisibleObstructionChallenge.no_separated_reordering
+    module: VisibleObstruction.Solution
+    status: formalized
+  - source: prop:orchard
+    lean: VisibleObstructionChallenge.orchard_states_valid
+    module: VisibleObstruction.Solution
+    status: formalized
+  - source: prop:orchard
+    lean: VisibleObstructionChallenge.orchard_complete_reduction
+    module: VisibleObstruction.Solution
+    status: formalized
+  - source: prop:orchard
+    lean: VisibleObstructionChallenge.witness_is_orchard
+    module: VisibleObstruction.Solution
+    status: formalized
+  - source: thm:opt
+    lean: VisibleObstructionChallenge.networkCost_attained
+    module: VisibleObstruction.Solution
+    status: formalized
+  - source: thm:opt
+    lean: VisibleObstructionChallenge.at_least_two_reticulations
+    module: VisibleObstruction.Solution
+    status: formalized
+  - source: thm:opt
+    lean: VisibleObstructionChallenge.exact_network_optimum
+    module: VisibleObstruction.Solution
+    status: formalized
+  - source: thm:opt
+    lean: VisibleObstructionChallenge.source_optimal_iff
+    module: VisibleObstruction.Solution
+    status: formalized
+  - source: cor:negative
+    lean: VisibleObstructionChallenge.unit_weight_counterexample
+    module: VisibleObstruction.Solution
+    status: formalized
+  - source: cor:negative
+    lean: VisibleObstructionChallenge.essential_incoming
+    module: VisibleObstruction.Solution
+    status: formalized
+  - source: cor:negative
+    lean: VisibleObstructionChallenge.rigid_optimum
+    module: VisibleObstruction.Solution
+    status: formalized
+  - source: thm:sep
+    lean: VisibleObstructionChallenge.separated_optimum
+    module: VisibleObstruction.Solution
+    status: formalized
+  - source: thm:sep
+    lean: VisibleObstructionChallenge.consensus_nearest
+    module: VisibleObstruction.Solution
+    status: formalized
+  - source: thm:votes
+    lean: VisibleObstructionChallenge.vote_sum
+    module: VisibleObstruction.Solution
+    status: formalized
+  - source: thm:votes
+    lean: VisibleObstructionChallenge.majority_exact
+    module: VisibleObstruction.Solution
+    status: formalized
+  - source: thm:votes
+    lean: VisibleObstructionChallenge.omissions_paid
+    module: VisibleObstruction.Solution
+    status: formalized
+  - source: thm:votes
+    lean: VisibleObstructionChallenge.best_decoder
+    module: VisibleObstruction.Solution
+    status: formalized
+  - source: thm:budget
+    lean: VisibleObstructionChallenge.nearest_budget
+    module: VisibleObstruction.Solution
+    status: formalized
+  - source: thm:budget
+    lean: VisibleObstructionChallenge.tight_consensus
+    module: VisibleObstruction.Solution
+    status: formalized
+acknowledgements: Lean 4 and Mathlib

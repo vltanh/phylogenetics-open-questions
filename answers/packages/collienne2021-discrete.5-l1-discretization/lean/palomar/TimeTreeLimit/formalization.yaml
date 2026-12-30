@@ -1,0 +1,193 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+project:
+  name: 'What discrete coalescent distances converge to: an exact L1 algorithm and sharp Euclidean bounds'
+  description: Exact rank-staircase conjugacy, expansion into unit grid walks, quantitative finite-walk transfer,
+    intrinsic L1 identification, sharp corrected rounding and Euclidean norm comparison, height clipping and
+    zero-time refinement invariance. Integer FindPath+ shortestness for the fixed schedule is an explicit premise.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - math.CO
+  - q-bio.PE
+  msc2020:
+  - 05C12
+  - 05C85
+  - 68R10
+  - 92D15
+sources:
+- title: 'What discrete coalescent distances converge to: an exact L1 algorithm and sharp Euclidean bounds'
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.pdf
+  relationship: other
+  note: Companion manuscript; its new metric transfer, exact decomposition, sharp rounding and norm results
+    are developed here. Runtime accounting and Python correspondence are prose arguments.
+- title: Discrete coalescent trees
+  authors:
+  - Lena Collienne
+  - Kieran Elmes
+  - Mareike Fischer
+  - David Bryant
+  - Alex Gavryushkin
+  id: doi:10.1007/s00285-021-01685-0
+  type: article
+  location: https://pmc.ncbi.nlm.nih.gov/articles/PMC8571255/
+  relationship: background
+  author_endorsement: not-contacted
+  note: Defines DCT_m and FindPath+; Algorithm 3 and Theorem 1 supply shortestness and the target-prefix invariant.
+    Section 5 asks the discretization question.
+- title: The space of ultrametric phylogenetic trees
+  authors:
+  - Alex Gavryushkin
+  - Alexei J. Drummond
+  id: doi:10.1016/j.jtbi.2016.05.001
+  type: article
+  location: https://arxiv.org/html/1410.3544v5
+  relationship: background
+  author_endorsement: not-contacted
+  note: 'Published version, Section 5.1: ranked ordered-time chambers, equal-time face gluing, and the original
+    piecewise Euclidean metric.'
+- title: Computing nearest neighbour interchange distances between ranked phylogenetic trees
+  authors:
+  - Lena Collienne
+  - Alex Gavryushkin
+  id: doi:10.1007/s00285-021-01567-5
+  type: article
+  location: https://doi.org/10.1007/s00285-021-01567-5
+  relationship: background
+  author_endorsement: not-contacted
+  note: Ranked FindPath, its shortestness, and the consecutive-rank topology schedule.
+- title: Computing discrete coalescent distances without iterating over time
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/collienne2021-discrete.2-compressed-distances
+  relationship: background
+  note: Companion AI-assisted research draft in the same project, not an independently published result. Stable-gap
+    compression and array bookkeeping are reused with attribution; this package is standalone.
+- title: Spaces of ranked tree-child networks
+  authors:
+  - Vincent Moulton
+  - Andreas Spillner
+  id: doi:10.1007/s00285-025-02265-2
+  type: article
+  location: https://link.springer.com/article/10.1007/s00285-025-02265-2
+  relationship: background
+  author_endorsement: not-contacted
+  note: 'After Theorem 3.2 and Fact 4.1: the precise maximal-coalescent-chain tree encoding and one-partition
+    rNNI adjacency, attributed to the 2021 DCT supplement.'
+related_formalizations: []
+status:
+  scope: Exact rank-staircase conjugacy, expansion into unit grid walks, quantitative finite-walk transfer,
+    intrinsic L1 identification, sharp corrected rounding and Euclidean norm comparison, height clipping and
+    zero-time refinement invariance. Integer FindPath+ shortestness for the fixed schedule is an explicit premise.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+  - declaration: TimeTreeLimit.execute_stair
+    file: TimeTreeLimit/Program.lean
+    sorry_count: 0
+    comparator_config: palomar/TimeTreeLimit/comparator.json
+  - declaration: TimeTreeLimit.ranked_l1_from_unit
+    file: TimeTreeLimit/Main.lean
+    sorry_count: 0
+    comparator_config: palomar/TimeTreeLimit/comparator.json
+    literature_dependencies:
+    - statement: FindPath+ has minimum length in the literal unit DCT graph for all valid integer clock pairs,
+        using the fixed ranked FindPath topology schedule.
+      source: Discrete coalescent trees, Algorithm 3 and Theorem 1; ranked FindPath shortestness.
+  - declaration: TimeTreeLimit.exact_scaled_decomposition
+    file: TimeTreeLimit/Main.lean
+    sorry_count: 0
+    comparator_config: palomar/TimeTreeLimit/comparator.json
+  - declaration: TimeTreeLimit.ranked_corrected_grid_error
+    file: TimeTreeLimit/Main.lean
+    sorry_count: 0
+    comparator_config: palomar/TimeTreeLimit/comparator.json
+  - declaration: TimeTreeLimit.sharp_rounding_coefficient
+    file: TimeTreeLimit/Sharp.lean
+    sorry_count: 0
+    comparator_config: palomar/TimeTreeLimit/comparator.json
+  - declaration: TimeTreeLimit.ranked_euclidean_certificate
+    file: TimeTreeLimit/Main.lean
+    sorry_count: 0
+    comparator_config: palomar/TimeTreeLimit/comparator.json
+  - declaration: TimeTreeLimit.no_scalar_conversion
+    file: TimeTreeLimit/Norms.lean
+    sorry_count: 0
+    comparator_config: palomar/TimeTreeLimit/comparator.json
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+automation:
+  methods:
+  - method: agent
+    framework: OpenAI Codex
+fidelity:
+  divergences: The correspondence between ranked topology and coalescent chains comes from the cited sources.
+    Lean verifies the transfer from the explicit integer shortestness premise. The arithmetic-operation count
+    and the extraction to a Python array implementation are proved in the manuscript.
+review:
+  status: source reviewed and kernel verified
+  reviewers:
+  - OpenAI Codex
+  notes: Lean, NanoDa and verified Con-Ron accepted all 125 original theorem statements.
+alignment:
+  namespace: TimeTreeLimit
+  statements:
+  - source: 'Lemma 1: rank-staircase conjugacy, continuity, scaling and translation'
+    lean:
+    - TimeTreeLimit.execute_stair
+    - TimeTreeLimit.continuous_value
+    - TimeTreeLimit.value_scale
+    - TimeTreeLimit.value_translate
+    module: TimeTreeLimit.Solution
+    status: proved
+  - source: 'Theorem 1: legal integer expansion and exact unit/macro equivalence'
+    lean:
+    - TimeTreeLimit.integer_manhattan_expansion
+    - TimeTreeLimit.grid_minimum_iff_unit_minimum
+    module: TimeTreeLimit.Solution
+    status: proved
+  - source: 'Theorem 1: intrinsic L1 identification and exact finite-grid decomposition'
+    lean:
+    - TimeTreeLimit.ranked_l1_from_unit
+    - TimeTreeLimit.exact_scaled_decomposition
+    module: TimeTreeLimit.Solution
+    status: proved
+  - source: 'Proposition 1: zero-time refinement independence'
+    lean: TimeTreeLimit.zero_refinement_invariance
+    module: TimeTreeLimit.Solution
+    status: proved
+  - source: 'Theorem 2: sharp corrected rounding and uncorrected interval'
+    lean:
+    - TimeTreeLimit.ranked_corrected_grid_error
+    - TimeTreeLimit.uncorrected_grid_interval
+    - TimeTreeLimit.sharp_rounding_family
+    - TimeTreeLimit.sharp_rounding_coefficient
+    module: TimeTreeLimit.Solution
+    status: proved
+  - source: 'Theorem 3: sharp Euclidean comparison and scalar obstruction'
+    lean:
+    - TimeTreeLimit.distance_norm_comparison
+    - TimeTreeLimit.sharp_dimension_example
+    - TimeTreeLimit.sharp_single_coordinate
+    - TimeTreeLimit.no_scalar_conversion
+    - TimeTreeLimit.ranked_euclidean_certificate
+    module: TimeTreeLimit.Solution
+    status: proved
+  - source: 'Section 1: optional common root-height ceiling'
+    lean:
+    - TimeTreeLimit.clip_l1_le
+    - TimeTreeLimit.clip_l2_le
+    - TimeTreeLimit.bounded_competitor
+    module: TimeTreeLimit.Solution
+    status: proved
+acknowledgements: Lean 4, Mathlib, and the authors of t-space, FindPath, and FindPath+.

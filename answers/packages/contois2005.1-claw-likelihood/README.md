@@ -1,0 +1,15 @@
+# Boundary and interior likelihood on a Jukes–Cantor claw
+
+[Question contois2005.1](../../../questions/contois2005.1.json) · [PDF](docs/paper.pdf) · [TeX](docs/paper.tex) · [Standalone Palomar source](submission/palomar-source.zip)
+
+The likelihood of equality counts `(1,10,10,10,1)` has three strict constrained local maxima at the permutations of fidelity vector `(1/8,1/8,1)`. Each fit gives a different zero-length branch. The example persists for nearby observation frequencies. These extrema are local maxima relative to the domain of finite nonnegative branch lengths. Their normal gradients are nonzero.
+
+When all three exactly-equal-pair counts coincide, there is at most one local maximum with strictly positive branch lengths. Such a fit must have equal lengths, and a one-variable equation gives its only candidate. The counts `(34,207,207,207,180)` produce three explicit interior saddles. Thus even exchangeable data can have several interior critical points.
+
+Contois and Levy's Definition 18.11 includes zero branch lengths. Conjecture 18.12 asks about local maxima, while the chapter opening phrases a stronger claim about critical points. The authors use an algebraic critical-point search followed by a biological-parameter filter. The boundary counterexample applies directly to constrained likelihood on their physical domain. For maxima of the smooth model in the broader sense, we record the interior result for exchangeable observations as partial. Arbitrary interior observations remain open here. [Original, pp. 335 and 345–346](https://doi.org/10.1017/CBO9780511610684.022)
+
+Hoşten, Khetan and Sturmfels compute the likelihood degree and find multiple positive probability solutions for the same model, without certifying their physical branch lengths. Parks and Goldman analyze the unclocked four-state boundary and the global inference problem. Dinh and Matsen prove uniqueness in one branch coordinate, holding the others fixed. Hill, Roch and Rodriguez give the unclocked three-leaf solution for binary CFN. Alonso and Álvarez prove uniqueness under a clock and data restrictions. The catalogue, open and closed PRs and the nearby literature were checked by source, name and stable ID. [HKS, Example 17](https://arxiv.org/abs/math/0408270) · [Parks and Goldman](https://doi.org/10.1093/sysbio/syu044) · [Dinh and Matsen, Corollary 3.1](https://doi.org/10.1214/16-AAP1240) · [Hill, Roch and Rodriguez, Theorem 2.4](https://doi.org/10.1007/s11538-024-01340-x) · [Alonso and Álvarez, Theorem 2.4](https://arxiv.org/abs/2601.15517)
+
+Run `python -m pip install -r checks/requirements.txt` and `python checks/verify.py` to check all 64 symbolic pattern formulas, the three boundary derivatives, the three saddle Hessians and the polynomial identities used in the proof. The Lean project and standalone archive pin Lean `v4.37.0-rc1` and Mathlib `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. Four proof bodies are unfinished. Lean and Comparator checks are deferred.
+
+Mark Contois and Dan Levy posed the question. The-Anh Vu-Le directed the investigation. OpenAI Codex developed the examples, proof, verification and draft Lean.

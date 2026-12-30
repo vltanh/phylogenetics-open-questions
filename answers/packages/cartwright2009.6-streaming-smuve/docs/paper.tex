@@ -1,0 +1,169 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\tv}{\operatorname{TV}}
+\title{Faster likelihood and expectation calculations for zeta-SMUVE}
+\author{OpenAI Codex, directed by The-Anh Vu-Le}
+\date{Draft, December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+The zeta-SMUVE alignment model sums over gap lengths with a power-law kernel. Causal convolution lowers the exact operation count of the likelihood and its fixed-dimensional expectation step from cubic to near quadratic. A positive exponential approximation reduces working memory to the shorter sequence length times a polylogarithmic factor. A first-exit bound gives a certificate for using an alignment corridor, including paths that leave and re-enter during one indel. The same approximation handles the expected sum of log indel lengths used by the original expectation step.
+\end{abstract}
+
+\section{Model and earlier methods}
+
+Cartwright~\cite[Fig.~1, Limitations and Future Directions, pp.~474 and 479]{cartwright}
+asks to reduce the cubic time and quadratic memory of zeta-SMUVE and
+suggests processing shorter regions by a stepping-stone strategy. Meyer
+and Durbin~\cite[Stepping Stone algorithm, pp.~1313--1314]{meyer} introduced such a strategy for a banded Viterbi calculation. A band for a likelihood must also account for the aggregate weight of alignments that leave it. The original geometric SMUVE uses a cached gap recurrence. Cartwright's Emdel~\cite[\texttt{src/models.cpp} and \texttt{src/em.cpp}]{emdel} uses cubic lookbacks for the zeta variant, including the expected sum of the logs of gap lengths. De Maio's adaptive
+banding for a cumulative indel pair HMM uses geometric cumulative gap
+lengths~\cite[Geometric approximation and adaptive banding]{demaio}.
+Wygoda et al.~\cite[Materials and methods]{wygoda} compare indel-length
+models using approximate Bayesian computation, which avoids evaluating
+the likelihood. Here the forward target remains the original zeta
+likelihood.
+
+Let the lengths of the two strings be $m,n$, and put $L=\max(2,m,n)$ and $B=m+n$. SMUVE chooses a match event with probability $a$, a gap in each direction with probability $b$, and termination with probability $c$, independently of the previous event type, with $a+2b+c=1$. A gap emits $k\ge1$ residues independently under equilibrium frequencies and uses
+\[
+ g_s(k)= k^{-s}/\zeta(s),\qquad s>1.
+\]
+Assume positive equilibrium frequencies. Divide every path weight by the product of equilibrium frequencies for all observed residues. This common factor leaves the posterior unchanged. The normalized match edge from $(i-1,j-1)$ to $(i,j)$ has weight $M_{ij}=aR_{ij}$, where $R_{ij}$ is the match-pair emission divided by the product equilibrium emission. A gap of length $k$ then has weight $b g_s(k)$. Marginalization over ambiguous observations can be folded into the same match ratios and local count vectors. The usual K2P uniform equilibrium is an instance.
+
+Write $Z_{ij}$ for the normalized weight of paths that end at $(i,j)$ after an event, before multiplying by $c$. Treat coordinates below zero as absent. Then $Z_{00}=1$ and at every other coordinate
+\begin{equation}\label{eq:folded}
+ Z_{ij}=M_{ij} Z_{i-1,j-1}
+  +b\sum_{k=1}^i g_s(k) Z_{i-k,j}
+  +b\sum_{k=1}^j g_s(k) Z_{i,j-k}.
+\end{equation}
+The likelihood is $cZ_{mn}$ times the removed emission factor. Consecutive gaps, including consecutive gaps of the same kind, are distinct events as in the original model.
+
+For an additive feature of the hidden event sequence, mark an edge $e$ with feature $u_e$ and track the weight of the accumulated feature as well. The update from an edge of weight $w_e$ is $(W,C)\mapsto(w_e W,w_e C+w_e u_e W)$. This gives counts of substitution categories, counts of gaps, and the statistic obtained by marking a gap edge with $\log k$. In the latter case the additional kernel is $g_s(k)\log k$.
+
+\section{Exact computation with causal convolution}
+
+\begin{theorem}[Operation count]\label{thm:exact}
+In an arithmetic model with polynomial multiplication of length $h$ in $O(h\log(2h))$ operations, the zeta-SMUVE likelihood and any fixed number of these expectation numerators can be computed in
+\[
+ O((m+1)(n+1)\log^2 L)
+\]
+operations and $O((m+1)(n+1))$ working words. The computation includes the exact logarithmic gap kernel supplied as input. Fixed-dimensional second moments are also allowed by taking product updates and the corresponding marked kernels, for example $g_s(k)(\log k)^2$.
+\end{theorem}
+\begin{proof}
+For each row and column maintain an online convolution with lag inputs $g_s(k)$ and, for the marked kernel, $g_s(k)\log k$. At index $t$ the requested contribution only uses sources at indices strictly less than $t$. The row-major sweep can therefore query both streams, compute the diagonal term and new accumulated values, then append them to both streams.
+
+For a line padded to a power of two, use its binary interval tree. Upon finishing the left half $[l,l+h)$ of $[l,l+2h)$, multiply the just-completed length-$h$ source block by the kernel for lags up to $2h-1$ and add the outputs to the pending right half. Each source-target pair is handled once, at its least common interval, and every contribution arrives before its target is read. A line of length $d$ costs $O(d\log^2(2d))$ because the total work at a level is $O(d\log(2h))$. Source and pending arrays are linear in the line length. Apply this schedule to each required convolution in the weight and moment recurrences. Sum over rows and columns, keeping only one current row stream and all active column streams. This includes zero-length strings by the one-dimensional version.
+\end{proof}
+
+This is online polynomial convolution applied to the two-dimensional dependency pattern, a form of relaxed multiplication~\cite{vdhoeven}. The exact operation count allows exact arithmetic; a floating-point FFT alone does not give a numerical relative-error guarantee.
+
+\section{Positive gap approximation and low working memory}
+
+\begin{lemma}[Globally dominated geometric kernel]\label{lem:sums}
+For $s>1$, $L\ge2$ and $0<\epsilon<1/2$, there is a kernel
+\[
+ \widetilde g_s(k)=\sum_{\ell=1}^r d_\ell q_\ell^{k-1},
+ \qquad d_\ell>0,\quad 0<q_\ell<1,
+\]
+such that $\widetilde g_s(k)\le g_s(k)$ for every $k\ge1$ and
+\[
+ A g_s(k)\le\widetilde g_s(k)\quad(1\le k\le L),\qquad
+ A=(1-\epsilon)/(1+\epsilon).
+\]
+The rank is $O_s(\log(1/\epsilon)(\log L+\log(1/\epsilon)))$, with constants uniform for $s$ in a compact subinterval of $(1,\infty)$. In particular
+$\sum_\ell d_\ell/(1-q_\ell)\le1$.
+\end{lemma}
+\begin{proof}
+Use the positive exponential approximation of Beylkin and Monz\'on~\cite[Theorems~3 and 5]{bm} and McLean~\cite[Sections~2--3]{mclean}. We record the global domination because it is needed for the escape certificate below. Under $x=e^t$ the Gamma integral gives
+\[
+  k^{-s}=\frac1{\Gamma(s)}\int_{\mathbb R} e^{st-ke^t}\,dt .
+\]
+For any fixed $0<u<\pi/2$, moving the Fourier integral to height $u$ or $-u$ bounds its absolute value at frequency $\omega$ by $\Gamma(s)k^{-s}(\cos u)^{-s}e^{-u|\omega|}$. Poisson summation therefore bounds the relative error of the infinite step-$h$ trapezoidal rule by $2(\cos u)^{-s}/(\exp(2\pi u/h)-1)$, uniformly for $k>0$. Choose $h$ so this is at most $\epsilon/3$.
+
+For $k\le L$, the normalized discarded left tail before index $J$ is at most $L^s e^{sJh}/(s\Gamma(s))$. For the right tail from index $K$ with $e^{Kh}>s$, the ratio of successive terms is at most $\exp[-h(e^{Kh}-s)]$. Since $k^s e^{-k e^{Kh}}\le e^{-e^{Kh}}$ for $k\ge1$, the normalized right tail is bounded by
+\[
+ \frac{h\,e^{sKh-e^{Kh}}}
+   {\Gamma(s)(1-\exp[-h(e^{Kh}-s)])}.
+\]
+Choose $Jh$ sufficiently negative of order $-\log L-\log(1/\epsilon)$ and $Kh$ positive of order $\log(1+\log(1/\epsilon))$ so each tail is at most $\epsilon/3$. This yields the stated rank, with constants uniform on compact shape intervals. The unscaled truncated rule is at least $(1-\epsilon)k^{-s}$ on the required lengths and is bounded above by $(1+\epsilon)k^{-s}$ for every $k\ge1$, since all terms are positive. Divide by $(1+\epsilon)\zeta(s)$. Each retained term is an exponential of $-k e^{jh}$ with positive coefficient. Writing it in powers of $q_\ell$ starting at degree zero gives the display, and summing the global domination over all $k$ gives the final claim.
+\end{proof}
+
+For a row, the running contribution of one gap term is updated from its value at the preceding column by multiplication by $q_\ell$ and addition of $b d_\ell$ times the preceding state weight. Columns use the same update. Every component is maintained as a vector for the carry-through of expectation numerators. This uses $O(r(m+1)(n+1))$ work and $O(r(\min(m,n)+1))$ working words by choosing the orientation of the sweep. It applies to all local count features. For a gap count the new mark is one, so its additional term is simply the total gap weight arriving there.
+
+\begin{lemma}[Log-gap statistic]\label{lem:log}
+For any $0<\delta<1/2$, there is a signed sum of exponentials $\widetilde H$ of rank $O_s(\log((1+\log L)/\delta)(\log L+\log((1+\log L)/\delta)))$ satisfying
+\[
+ \left|\widetilde H(k)-g_s(k)\log k\right|\le\delta g_s(k),
+ \qquad 1\le k\le L .
+\]
+Thus the original log-gap feature can be accumulated by one more family of streaming convolution states.
+\end{lemma}
+\begin{proof}
+Choose $d=\min((s-1)/4,\delta/[4(1+\log L)^2])$. Centered differencing of the unnormalized power kernels of shape $s-d$ and $s+d$, divided by $\zeta(s)$, replaces $\log k$ by $\sinh(d\log k)/d$. The error relative to $g_s(k)$ is at most $d^2(\log L)^3 e^{d\log L}/6<\delta/2$. Approximate both unnormalized power kernels by finite exponential sums with relative error at most $\delta d/(4e)$ on $[1,L]$ using the same quadrature. Their subtraction divided by $2d$ adds error at most $\delta/4$ relative to $k^{-s}$, since $d\log L<1$. The rank bound follows from Lemma~\ref{lem:sums}.
+\end{proof}
+
+The approximation changes the weight of a path by a factor in $[A^B,1]$. For a fixed finite set of independent pairs, dividing each log likelihood by the corresponding common emission product if desired, a total log likelihood difference is at most $-\sum_{\rm pairs} B\log A$. The error bound is uniform over the evaluated model parameters whenever the same tolerance is used. This also bounds the true objective deficit of a surrogate maximizer by the same quantity, since the surrogate likelihood is a lower bound. It requires neither a claim about exact EM iteration trajectories nor a bit-complexity bound for floating-point logarithms.
+
+\section{A certified corridor}
+
+Let $\mathcal C$ include $(0,0)$ and $(m,n)$ and be given by one contiguous interval of columns per row, with empty intervals allowed. A path is retained only if it stays in $\mathcal C$ at every emitted residue, including all interior positions of each gap. We allow a later adaptive widening. The positive approximation has a useful expanded hidden chain. On choosing a gap direction, first select $\ell$ with probability $d_\ell/(1-q_\ell)$ conditional on that gap choice, emit one residue, then at each step close the gap with probability $1-q_\ell$ or emit one additional residue with probability $q_\ell$. Any unused initial probability is failure. Summing the phases gives exactly $\widetilde g_s$ when ignoring the phase labels.
+
+Let $\widetilde Z_{\mathcal C}$ be the restricted aggregate. When a single consuming step takes a retained prefix outside $\mathcal C$, add the weight of that first-exit prefix multiplied by
+\[
+ U(i,j)=C^{\min(m-i,n-j)}, \qquad C=\max(1,\sup R_{uv})
+\]
+where $(i,j)$ is the exit coordinate. The maximum may be taken over the whole alphabet. If $2b<1$, a smaller valid bound is $\max(1,aC/(1-2b))^{\min(m-i,n-j)}$. Discount each consuming step in the direction of the shorter suffix by $\max(1,aC/(1-2b))$; the tilted outgoing weight of any closed state is at most $aC/\max(1,aC/(1-2b))+2b\le1$, and the tilted ongoing gap transitions remain substochastic. Every completed path receives the same total discount in that direction. We sum only exits landing within the full rectangle. Call the resulting sum $E_{\mathcal C}$. A cheaper coordinate-specific improvement is available when residues have a finite alphabet: instead bound each match by the maximum ratio for its first residue over all second residues, and also in the other direction. Multiply these maxima, clipped below at one, over each remaining suffix and take the smaller product. Either choice bounds any product of remaining match ratios.
+
+\begin{theorem}[First-exit certificate and posterior accuracy]\label{thm:escape}
+For the untruncated exact normalized likelihood $Z=Z_{mn}$ and the truncated geometric approximation,
+\[
+ \widetilde Z_{\mathcal C}\le Z
+     \le A^{-B}(\widetilde Z_{\mathcal C}+E_{\mathcal C}).
+\]
+If $\widetilde Z_{\mathcal C}>0$, the posterior law of retained approximate event paths, with phase labels erased, differs from the exact posterior by total variation at most
+\[
+   1-A^B+\frac{E_{\mathcal C}}{\widetilde Z_{\mathcal C}+E_{\mathcal C}}.
+\]
+For an additive nonnegative feature bounded by $H$ on every path, the corresponding expected feature differs by at most $H$ times this bound when measured using the same marks. If the marks for $\log k$ are computed using Lemma~\ref{lem:log}, add at most $B(\delta+(1-A)\log L)/A$ to the error of that feature. The computation costs $O(rK)$ for likelihood and leakage, with $O(r(w+1))$ working words, where $K$ is the number of visited cells and $w$ the maximum row-interval size. Reading the corridor and preparing the suffix bound uses $O(m+n)$ additional time. Include the log-feature rank for the corresponding extra state work.
+\end{theorem}
+\begin{proof}
+Under the expanded process, with the normalized emission ratios suppressed, the remaining weights form a substochastic process. Any completion reaching the final cell as a closed event prefix does so at most once. The total future normalized weight from the exit is at most $U(i,j)$, since at most $\min(m-i,n-j)$ matches occur, and the unweighted probability of all successful continuations is at most one. The unique first exit partitions all discarded complete paths, so their total weight is bounded by $E_{\mathcal C}$. This includes long gaps whose two endpoints lie in the corridor but whose interior leaves it. Termination and removed equilibrium frequencies are global factors.
+
+The pointwise gap inequalities give $A^B W(\pi)\le\widetilde W(\pi)\le W(\pi)$ for every complete event path $\pi$ when untruncated. Summing and applying the exit bound proves the likelihood inequalities. The unrestricted approximate posterior has probability mass at least $A^B$ times the exact posterior pointwise. Its distance is therefore at most $1-A^B$. Relative to that approximate law, deleting paths that exit the corridor has total variation equal to their posterior probability, at most $E_{\mathcal C}/(\widetilde Z_{\mathcal C}+E_{\mathcal C})$. Apply the triangle inequality and the range bound for expectations. Replacing $\widetilde g_s(k)\log k$ in a marked convolution by $\widetilde H(k)$ is equivalent to using mark $\widetilde H(k)/\widetilde g_s(k)$ at that event. Its error is at most $(\delta+(1-A)\log L)/A$ per gap by the two kernel bounds. The moment contribution of that marked kernel is reset on exiting a visited run in exactly the same way as the positive states.
+
+For the implementation, the standard running geometric state is the weight of closing its gap at the current cell. Divide by $1-q_\ell$ to recover the weight of its still-open prefix. When the next cell in that direction is outside, a new extension of an existing gap has weight $q_\ell$ times that open prefix weight, and a new start has weight $b d_\ell/(1-q_\ell)$ times the current closed weight. Use these quantities in the exit sum. For a match exit use $M_{ij}$ times the closed weight. All such updates take $O(r)$ per visited cell. Keep the preceding row's states only on its interval. A column absent from that row has zero preceding state; restarting a column does not recover a gap that previously exited. Similarly, reset the horizontal states at the first visited column. Therefore the row-interval storage bound holds, excluding inputs and optional precomputed suffix products.
+\end{proof}
+
+For a diagonal band of width $w$ on two comparable-length inputs, a passing certificate gives time linear in length times $w$ and the kernel rank. The results give a worst-case improvement on the full table and an accuracy test for sparse computations. Guarantees that a narrow corridor passes on specified whole-genome models, benchmarking on whole-genome data, and stable interval implementations at that scale remain open.
+
+\paragraph{Attribution.} Reed A.~Cartwright posed the question and developed zeta-SMUVE. Irmtraud M.~Meyer and Richard Durbin introduced the stepping-stone strategy cited by Cartwright. OpenAI Codex derived and drafted the results under research direction from The-Anh Vu-Le.
+
+\begin{thebibliography}{9}
+\bibitem{cartwright} R.~A.~Cartwright. Problems and solutions for estimating indel rates and length distributions.
+\emph{Molecular Biology and Evolution} 26(2), 473--480, 2009.
+\url{https://doi.org/10.1093/molbev/msn275}.
+\bibitem{emdel} R.~A.~Cartwright. Emdel, revision \texttt{58ea9d4db89c4a1852ba5405ef73c2eca6539ce3}.
+\url{https://github.com/reedacartwright/emdel/tree/58ea9d4db89c4a1852ba5405ef73c2eca6539ce3}.
+\bibitem{meyer} I.~M.~Meyer and R.~Durbin. Comparative ab initio prediction of gene structures using pair HMMs.
+\emph{Bioinformatics} 18(10), 1309--1318, 2002.
+\url{https://doi.org/10.1093/bioinformatics/18.10.1309}.
+\bibitem{vdhoeven} J.~van der Hoeven. New algorithms for relaxed multiplication.
+\emph{Journal of Symbolic Computation} 42, 792--802, 2007.
+\url{https://www.sciencedirect.com/science/article/pii/S0747717107000454}.
+\bibitem{bm} G.~Beylkin and L.~Monz\'on. Approximation by exponential sums revisited.
+\emph{Applied and Computational Harmonic Analysis} 28(2), 131--149, 2010.
+\url{https://amath.colorado.edu/faculty/beylkin/papers/BEY-MON-2010.pdf}.
+\bibitem{mclean} W.~McLean. Exponential sum approximations for $t^{-\beta}$.
+In \emph{Contemporary Computational Mathematics}, 911--930, 2018.
+\url{https://arxiv.org/abs/1606.00123}.
+\bibitem{demaio} N.~De Maio. The cumulative indel model: Fast and accurate statistical evolutionary alignment.
+\emph{Systematic Biology} 70(2), 236--257, 2021.
+\url{https://doi.org/10.1093/sysbio/syaa050}.
+\bibitem{wygoda} E.~Wygoda, G.~Loewenthal, A.~Moshe, M.~Alburquerque, I.~Mayrose, and T.~Pupko.
+Statistical framework to determine indel-length distribution.
+\emph{Bioinformatics} 40(2), btae043, 2024.
+\url{https://doi.org/10.1093/bioinformatics/btae043}.
+\end{thebibliography}
+\end{document}

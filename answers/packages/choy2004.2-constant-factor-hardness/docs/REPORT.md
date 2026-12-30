@@ -1,0 +1,29 @@
+# Scope of the verification
+
+## Source question and interpretations
+
+[Choy et al.](https://doi.org/10.1016/j.entcs.2003.12.009) ask about polynomial-time approximation for two networks of unbounded level in §5, p. 146. The ratio is unspecified. A common leaf is always feasible when the common label set is nonempty. The fixed-factor question has a negative answer unless P equals NP, and the stronger subgraph obstruction depends on the order of the operations.
+
+The literal interpretation comes from the subgraph condition on p. 136. The display interpretation uses post-selection suppression, as suggested by the recurrence in §3 and the [deletion and contraction definition of Jansson and Sung](https://www.df.lth.se/~jj/Publications/nested12_NTTCS2008_corrected090224.pdf#page=3). In the display model, a selected branch can omit unused vertices. There is no requirement of a spanning tree. The triangle and cherry in the paper separate the scores. [Theorem 14 of the extended chapter](https://www.df.lth.se/~jj/Publications/nested12_NTTCS2008_corrected090224.pdf#page=16) establishes exact hardness for the tree and network setting.
+
+## Display model
+
+The [path definition](../lean/MasnHardness/Draft.lean) allows a root image below the original root. [Paths](../lean/MasnHardness/Paths.lean) assign each noninitial vertex of an arc route to the child endpoint. [Regions](../lean/MasnHardness/Region.lean) use these assignments to read disjoint branching spans from a common tree. [Sketches](../lean/MasnHardness/Sketch.lean) build disjoint route lists from a span, and [canonical trees](../lean/MasnHardness/Canonical.lean) realize the labelled forms as finite graphs. [Numbering](../lean/MasnHardness/Code.lean) supplies natural vertex identifiers.
+
+The matching proof uses an array per axis. [Group construction](../lean/MasnHardness/Groups.lean) assigns distinct ranks within each coordinate batch. [Extraction](../lean/MasnHardness/Extract.lean) retains each slot contributing a full triple. The proof of separation uses the existence of a retained guard and the [fit relation](../lean/MasnHardness/Fit.lean) in the first tree. If the guard is absent the size of the remaining label set suffices. [Rows and columns](../lean/MasnHardness/Routes.lean) and [disjoint reservations](../lean/MasnHardness/Reservations.lean) produce the reverse witness. The presentation with spare singletons works even for empty matching families. The explicit compact construction has $k=q+1$ and total cost $6k^2+80k-2$.
+
+In the graft argument, [projection](../lean/MasnHardness/Prune.lean) does not assume that an inner block contains a branching vertex. A singleton or the whole common tree can be a block. Empty common label sets give zero. The [power construction](../lean/MasnHardness/Power.lean) uses an index one less than the exponent and requires roots with two children to preserve reducedness.
+
+## Literal model
+
+A [restriction](../lean/MasnHardness/Restriction.lean) retains exactly the vertices that reach chosen labels, then may suppress any vertex with one child and at most one parent. Current arcs are paths whose internal vertices have been removed. Alternative routes with the same endpoints give a single arc. [Shortcuts](../lean/MasnHardness/Shortcuts.lean) include a termination argument, a sufficient survival condition, a lemma for chains of unary vertices and a bound on the change of a vertex potential across a current arc.
+
+The [lower witness](../lean/MasnHardness/CoreTracks.lean) uses the original frame on the chosen labels and works in every terminal restriction order. The [upper bound](../lean/MasnHardness/LiteralBound.lean) uses the size of the first input to bound the potential increase along an agreement path. The [protected vertices](../lean/MasnHardness/Locked.lean) rely on two retained adjacent labels, regardless of any additional labels in the restriction. The image of the agreement root need not be an input root. The copy construction takes an arbitrary bijection from the switch indices to the original vertices with two bits. Its permutations are defined in [Replicate](../lean/MasnHardness/Replicate.lean).
+
+## Complexity assumptions and tests
+
+Lean proves the numbered statements in the [proof map](FORMALIZATION.md), including finite size bounds and rational separation. The machine-time bounds, asymptotic extrapolation, verbal comparison with the source operations and transfers from external NP-hardness theorems are in the [paper](paper.pdf). The external theorems are not local axioms. [Petrank, Theorem 4.4](https://csaws.cs.technion.ac.il/~erez/Papers/gap.pdf) concerns elements covered exactly once. A matching of size $s$ in equal parts of size $q$ gives quality $s/q$, which suffices for the negative promise. The literal result uses [Zuckerman, Theorem 1.1](https://theoryofcomputing.org/articles/v003a006/v003a006.pdf#page=2) on the complement graph.
+
+The [checks](../checks/verify.py) enumerate the full displayed trees at $q=1$ and compare them by an independent tree agreement dynamic program. At $q=2$ the checks enumerate degree-three families and their matchings and test the parent choices for both guard lengths. They exercise grafts with unequal or disjoint label sets. For the literal construction, they enumerate all nonempty restriction sets for simple graphs of order at most two and sample restrictions for each graph of order three. For adjacent retained labels the reverse distance balls in the second restriction must be disjoint. The marker and an independent set must admit the direct frame in both inputs. These are finite tests of the executable implementation. The Lean proofs apply for arbitrary admissible sizes.
+
+[Reproduction commands](../VERIFICATION.md) include the all-declaration axiom audit, labelled proof dependencies, schema validation and the independent kernel checks.

@@ -1,0 +1,516 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,tikz,hyperref}
+\definecolor{deep}{RGB}{19,72,83}
+\definecolor{rust}{RGB}{151,69,27}
+\hypersetup{colorlinks=true,linkcolor=deep,citecolor=deep,urlcolor=deep}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\D}{\mathcal D}
+\newcommand{\diag}{\operatorname{diag}}
+\title{Quartet topology ambiguity from expected $k$-mer distances\\
+\large A sharp distinction between known and uncertain population size}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+For every fixed $k\ge2$, the quartet splits $12|34$ and $14|23$ have
+overlapping open sets of expected squared $k$-mer count distances in the
+Jukes\textendash Cantor coalescent model of Durden and Sullivant. Both fits can have
+positive finite branch lengths and population parameters arbitrarily close
+to any prescribed positive value, on opposite sides of it. This remains true
+with arbitrarily short internal branches and arbitrarily long pendant branches.
+The image intersection has dimension six, which disproves generic topology
+identifiability in the sense of the source question. A known common population
+parameter separates the topologies for every $k\ge1$, and $k=1$ separates
+them even with an unknown population. The proof uses a pair of contrasts
+to find a common direction into the positive domains of local inverse maps.
+\end{abstract}
+
+\section{The observation model}
+
+Each leaf supplies a sequence of length $m$. Write $X_i$ for its vector
+of counts of contiguous words of length $k$, with $1\le k\le m$.
+The data here are the six expectations $\mathbb E\|X_i-X_j\|_2^2$, in
+the order
+\[
+ 12,\quad 13,\quad 14,\quad 23,\quad 24,\quad 34 .
+\]
+Durden and Sullivant~\cite{DS} use arbitrary edge lengths on an unrooted
+binary species tree, without a molecular clock. For edge length $w_e$
+in substitution units let $a_e=\exp(-4w_e/3)$. The path product $x_{ij}$
+is the product of the $a_e$ along the path from $i$ to $j$.
+The scaled population $\theta>0$ is common to all pairs in a fit.
+A competing fit may have its own value of $\theta$.
+
+Corollary~2.3 and equation~(2) of~\cite{DS} give the expectation as
+\begin{equation}\label{eq:source}
+ D_{k,m}(x,\theta)=
+ 2(m-k+1)\left(1-\frac{1}{4^k}
+ \sum_{j=0}^k \binom{k}{j}\frac{3^j x^j}{1+8j\theta/3}\right).
+\end{equation}
+We take this formula as the model. Let $M_{12}$ and $M_{14}$ denote its
+images for $12|34$ and $14|23$, with branch fidelities in $(0,1]$ and
+$\theta>0$. Definition~4.1 of~\cite{DS} requires
+\[
+ \dim(M_{12}\cap M_{14})<\min\{\dim M_{12},\dim M_{14}\}
+\]
+for this pair and for every other pair of distinct topologies. The quartet
+case $k\ge2$ is the question raised just before Proposition~4.4 there.
+Theorem~\ref{thm:dimension} gives equality. The stronger overlap statement
+in Theorem~\ref{thm:distance} allows any open interval of population values.
+
+The question differs from uniqueness of numerical parameters on a fixed
+tree, as in Example~3.5 of~\cite{DS}. It concerns one $k$ at a time.
+Section~5 of~\cite{DS} studies observations at multiple word lengths.
+Fan, Legried and Roch~\cite{FLR} study statistical consistency using whole
+sequence counts in a two-state model. The present observation is an exact
+vector of expectations in a four-state model. Equality of these expectations
+does not imply equality of the underlying sequence laws.
+
+\subsection{Coordinates for a resolved tree}
+
+Let $a_1,\ldots,a_4$ denote the pendant fidelities and write $1-h$ for
+the internal fidelity. The population coordinate is $s=8\theta/3$.
+Define
+\[
+ p=(a_1,a_2,a_3,a_4,h,s),\qquad
+ \D=(0,1)^5\times(0,\infty).
+\]
+Thus $p\in\D$ means strictly positive finite branch lengths.
+The common star boundary is $h=0$. For $T=12$ or $14$, let $c^T_{ij}$
+be one if the path crosses the internal edge and zero otherwise. Put
+\[
+ x^T_{ij}(p)=a_i a_j(1-h)^{c^T_{ij}},\qquad
+ F_{k,s}(x)=\sum_{j=1}^k\binom{k}{j}\frac{3^j x^j}{1+js}.
+\]
+Write $f_T(p)=(F_{k,s}(x^T_{ij}(p)))_{ij}$, suppressing $k$.
+For a vector $z\in\R^6$, define affine maps coordinatewise by
+\[
+ L_k(z)=\frac{4^k-1-z}{4^k},\qquad
+ H_{k,m}(z)=2(m-k+1)L_k(z).
+\]
+
+\begin{lemma}[Distance transformation]\label{lem:distance}
+For $s=8\theta/3$, applying $H_{k,m}$ to the signals gives
+\eqref{eq:source} on each pair. Both $L_k$ and $H_{k,m}$ preserve equality
+in both directions and carry open sets to open sets.
+\end{lemma}
+\begin{proof}
+The $j=0$ summand in \eqref{eq:source} is one. Separating it gives
+$H_{k,m}$. Both affine maps have continuous affine inverses because
+$4^k>0$ and $m-k+1>0$.
+\end{proof}
+
+\begin{lemma}[Realization in the source model]\label{lem:source}
+Take $p\in\D$. On either split $T$, the source parameter
+$(a_1,a_2,a_3,a_4,1-h,3s/8)$ gives the vector $H_{k,m}(f_T(p))$.
+\end{lemma}
+\begin{proof}
+All five fidelities are in $(0,1)$, so their lengths $-3\log(a_e)/4$
+are finite and positive. Products along each path are exactly $x^T_{ij}$.
+Apply Lemma~\ref{lem:distance} with $\theta=3s/8$.
+\end{proof}
+
+\subsection{When the split is determined}
+
+\begin{lemma}[Opposite path products]\label{lem:paths}
+All path products are positive on $\D$. For $T=12$ they satisfy
+$x_{12}x_{34}>x_{14}x_{23}$, while for $T=14$ the reverse inequality holds.
+\end{lemma}
+\begin{proof}
+Each cherry product pair contributes $\prod_i a_i$.
+Each crossing product pair contributes $(1-h)^2\prod_i a_i$.
+The strict inequality follows from $0<1-h<1$.
+\end{proof}
+
+\begin{proposition}[Separation at a known population and for single letters]\label{prop:known}
+For $k\ge1$, $p,q\in\D$ and $p_s=q_s$ one has $f_{12}(p)\ne f_{14}(q)$.
+For $k=1$ this conclusion holds for any $p,q\in\D$.
+\end{proposition}
+\begin{proof}
+For a given $s>0$ the function $F_{k,s}$ is strictly increasing on
+$[0,\infty)$. All terms are nondecreasing and the linear coefficient is
+$3k/(1+s)>0$. Equal signals at the same population would force identical
+path products, contradicting Lemma~\ref{lem:paths}. For $k=1$, every
+path product within a fit is multiplied by the same positive $3/(1+s)$.
+The strict product ordering survives this multiplication even when the
+two fits have different factors.
+\end{proof}
+
+\section{Turning a common boundary point into open overlap}
+
+\begin{lemma}[Inward inverse directions]\label{lem:inverse}
+Let $f,g:E\to F$ have invertible strict derivatives $J,K$ at $a,b$,
+respectively, with $E$ a real Banach space and $F$ a real normed space.
+Suppose $f(a)=g(b)=y$. Let $U,V$ be open neighborhoods of $a,b$.
+For continuous linear functionals $\ell_1,\ell_2,m_1,m_2$ on $E$ set
+\[
+ U_+=\{u\in U:\ell_1(u)>\ell_1(a),\ m_1(u)>m_1(a)\},
+ \quad
+ V_+=\{u\in V:\ell_2(u)>\ell_2(b),\ m_2(u)>m_2(b)\}.
+\]
+If some $v\in F$ satisfies
+\[
+ \ell_1(J^{-1}v),\ m_1(J^{-1}v),\ \ell_2(K^{-1}v),\ m_2(K^{-1}v)>0 ,
+\]
+then $f(U_+)\cap g(V_+)$ contains a nonempty open subset. The one-constraint
+case follows by taking $m_i=\ell_i$.
+\end{lemma}
+\begin{proof}
+The inverse function theorem for strict derivatives gives local
+homeomorphisms of open neighborhoods, with inverse derivatives $J^{-1}$
+and $K^{-1}$ at $y$. For small $t>0$ the point $y+tv$ is in both
+local images. Its inverse under $f$ is $a+tJ^{-1}v+o(t)$, so both
+inequalities defining $U_+$ hold and the inverse lies in $U$ by continuity.
+The inverse under $g$ satisfies the corresponding inequalities for $V_+$.
+Restrict the local homeomorphisms to these open conditions. Their images
+are open, and their intersection contains the chosen point.
+\end{proof}
+
+\begin{lemma}[Ambiguity in parameter space]\label{lem:parameters}
+Suppose $D$ is open, $f$ is continuous on $D$ and
+$W\subset f(D)\cap g(D')$ is nonempty and open. Then a nonempty open
+subset of $D$ consists of points $p$ for which $f(p)=g(q)$ for some
+$q\in D'$.
+\end{lemma}
+\begin{proof}
+Take $D\cap f^{-1}(W)$. Relative continuity makes it open in $D$,
+hence open in the ambient space. Inclusion in $f(D)$ gives nonemptiness
+and inclusion in $g(D')$ supplies a competitor.
+\end{proof}
+
+\section{The derivative at a star}
+
+Fix $k\ge2$ and a population cut $c>0$. At $s=c$ define
+\[
+ A(x)=\partial_x F_{k,c}(x),\qquad
+ C(x)=\left.x^{-1}\partial_s F_{k,s}(x)\right|_{s=c},\qquad
+ w(x)=C(x)/A(x).
+\]
+The common $x$ factor in $\partial_s F$ cancels term by term,
+giving a polynomial $C$ even at $x=0$.
+
+\begin{lemma}[Population derivative]\label{lem:tangent}
+For $x\ge0$, $A(x)>0$. The function $w$ satisfies
+\[
+ w(0)=-\frac{1}{1+c},\qquad
+ w'(0)=\frac{3(k-1)c}{(1+2c)^2}>0.
+\]
+In particular $w'(0)=(k-1)/3$ at $c=1$.
+\end{lemma}
+\begin{proof}
+The terms of $A$ are nonnegative on the indicated domain, with positive
+constant term. The coefficients of degrees one and two in $F$ give
+\[
+\begin{array}{c|cc}
+ &\text{value at }0&\text{derivative at }0\\ \hline
+ A &3k/(1+c)&9k(k-1)/(1+2c)\\
+ C &-3k/(1+c)^2&-9k(k-1)/(1+2c)^2 .
+\end{array}
+\]
+Higher powers contribute zero to these entries. Substitution into
+$(C'A-CA')/A^2$ gives the result.
+\end{proof}
+
+Use pendant fidelities $a_i=i\varepsilon$ and write
+\[
+ p_*=(\varepsilon,2\varepsilon,3\varepsilon,4\varepsilon,0,c),\qquad
+ x^*=\varepsilon^2 (2,3,4,6,8,12).
+\]
+For $y\in\R^6$ take the opposite-pair contrasts
+\[
+ Q_1 y=y_{12}+y_{34}-y_{13}-y_{24},\qquad
+ Q_2 y=y_{12}+y_{34}-y_{14}-y_{23}.
+\]
+Let $\omega=(w(x^*_{ij}))_{ij}$, $\alpha=Q_1\omega$ and $\beta=Q_2\omega$.
+
+\begin{lemma}[Ordering at small fidelities]\label{lem:scales}
+For any function $w$ differentiable at zero with positive derivative
+and any $\rho>0$, some $0<\varepsilon<\rho$ gives
+$\beta>\alpha>0$. In particular the population derivative above yields
+these inequalities with $4\varepsilon<\min(1,\eta)$ for every $\eta>0$.
+\end{lemma}
+\begin{proof}
+Regard the two differences $\alpha$ and $\beta-\alpha$ as functions of
+$t=\varepsilon^2$. They vanish at zero and have derivatives there
+\[
+ (2+12-3-8)w'(0)=3w'(0),\qquad (3+8-4-6)w'(0)=w'(0).
+\]
+They are both positive for sufficiently small $t>0$. Choose such
+$t<\rho^2$ and take $\varepsilon=\sqrt t$. For the application use
+Lemma~\ref{lem:tangent} and $\rho=\min(1,\eta)/4$.
+\end{proof}
+
+\begin{lemma}[Derivative factorization]\label{lem:derivatives}
+The maps $f_{12},f_{14}$ agree at $p_*$. Their strict derivatives there
+for $\varepsilon>0$ are $J_T=R N_T(\omega)P$, with
+\[
+ R=\diag(x^*_{ij}A(x^*_{ij})),\qquad
+ P=\diag(a_1^{-1},a_2^{-1},a_3^{-1},a_4^{-1},1,1).
+\]
+For $b=(b_1,\ldots,b_4)$ the normalized linear map satisfies
+\[
+ \big(N_T(\omega)(b,r,t)\big)_{ij}=b_i+b_j-c^T_{ij}r+\omega_{ij}t .
+\]
+At $c=1$ the two slope polynomials in $R,\omega$ have denominators
+$j+1$ and $(j+1)^2$ for the terms arising from $x^j$ in $F$.
+\end{lemma}
+\begin{proof}
+All path products reduce to $a_i a_j$ at $h=0$. The formulas extend
+smoothly to a neighborhood allowing signed $h$, since $1+jc>0$.
+For pendant perturbations $u_i$, internal perturbation $r$ and population
+perturbation $t$, the path product differential is
+$a_j u_i+a_i u_j-c^T_{ij}x^*_{ij}r$. Multiply by $A(x^*_{ij})$ and add
+$x^*_{ij} C(x^*_{ij})t$. By Lemma~\ref{lem:tangent}, division by the
+diagonal entry of $R$ is legitimate, giving the stated row with
+$b_i=u_i/a_i$. Substituting $c=1$ gives the denominators.
+\end{proof}
+
+\begin{lemma}[Contrast equations]\label{lem:quotient}
+For any population column $\omega$, writing $Q=(Q_1,Q_2)$, the normalized
+maps satisfy
+\[
+ \begin{aligned}
+ Q N_{12}(\omega)(b,r,t)&=(2r+\alpha t,\ 2r+\beta t),\\
+ Q N_{14}(\omega)(b,r,t)&=(\alpha t,\ -2r+\beta t).
+ \end{aligned}
+\]
+Both maps are invertible if $\beta>\alpha>0$.
+For $\bar v=(0,-1,-1,-1,-1,0)$ and $\alpha\ne0$, any solution
+of $N_{14}(\omega)(b,r,t)=\bar v$ has
+$r=(\beta-\alpha)/\alpha$ and $t=2/\alpha$.
+\end{lemma}
+\begin{proof}
+Each pendant column has zero contrast. Substitution of the internal
+and population columns gives the displayed equations, with determinants
+$2(\beta-\alpha)$ and $2\alpha$ in the variables $(r,t)$.
+In a kernel vector these force $r=t=0$, leaving $b_i+b_j=0$
+for every pair. Using the pairs $12,13,23$ gives $b_1=b_2=b_3=0$
+and pair $14$ gives $b_4=0$. Injectivity of a square map gives
+invertibility. For the specified right side $Q\bar v=(2,2)$.
+Solving the second system gives the asserted coordinates.
+\end{proof}
+
+\begin{lemma}[Opposite population velocities]\label{lem:inward}
+For positive $\varepsilon$ and $\beta>\alpha>0$ both $J_T$ are
+invertible. Some common observation velocity has inverse velocities
+with positive $h$ components on both splits, negative $s$ component
+on $12|34$ and positive $s$ component on $14|23$.
+\end{lemma}
+\begin{proof}
+The factors $R,P$ are invertible by positivity of the pendant
+fidelities and Lemma~\ref{lem:tangent}. Apply Lemma~\ref{lem:quotient}
+to the middle factors. The vector $\bar v$ is the internal column of
+$N_{12}$. Since $P$ fixes the last two coordinates, the inverse
+velocities for $R\bar v$ have $(h,s)$ components
+$(1,0)$ and $((\beta-\alpha)/\alpha,2/\alpha)$, respectively.
+The population column $R\omega$ is common to both derivatives.
+Subtracting $\alpha^{-1}R\omega$ from $R\bar v$ leaves both internal
+components fixed and sets the population components to
+$-1/\alpha$ and $1/\alpha$.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=1.25,>=stealth]
+ \fill[deep!9] (0,0) -- (2.65,2.65) -- (2.65,-.95) -- (0,-.95) -- cycle;
+ \draw[->,gray] (-.3,0) -- (3.05,0) node[right] {$Q_1$};
+ \draw[->,gray] (0,-1.15) -- (0,3.02) node[above] {$Q_2$};
+ \draw[gray,dashed] (0,0) -- (2.72,2.72);
+ \draw[->,very thick,rust] (0,0) -- (2,2) node[above right] {$(2,2)$};
+ \draw[->,thick,deep] (2,2) -- (1,.6667);
+ \draw[->,very thick,deep] (0,0) -- (1,.6667);
+ \node[deep,anchor=west] at (1.03,.60) {$(1,2-\beta/\alpha)$};
+ \node[anchor=east] at (-.07,1.42) {$Q_2=Q_1$};
+ \draw[gray] (-.05,1.3) -- (.63,.63);
+ \node[deep] at (1.35,-.5) {$Q_1>0,\quad Q_2<Q_1$};
+\end{tikzpicture}
+\caption{Contrasts after row normalization, drawn for $\beta/\alpha=4/3$.
+The internal column of split $12|34$ projects to $(2,2)$.
+Subtracting the scaled population column moves this point into the shaded
+region. There both inverse internal velocities are positive and the
+population velocities have opposite signs.}
+\end{figure}
+
+\section{An open set for every population cut}
+
+For $c,\delta,\eta>0$ define $\D_-$ and $\D_+$ by intersecting
+$\D$ with
+\[
+ \max(a_1,a_2,a_3,a_4,h)<\eta,\qquad
+ \begin{cases}
+ c-\delta<s<c &\text{for }\D_-,\\
+ c<s<c+\delta &\text{for }\D_+.
+ \end{cases}
+\]
+As $\eta$ tends to zero the internal length tends to zero and the
+pendant lengths tend to infinity. All lengths are positive and finite
+at every point of either set.
+
+\begin{theorem}[Overlap across a population cut]\label{thm:band}
+For every $k\ge2$ and every $c,\delta,\eta>0$ the intersection
+$f_{12}(\D_-)\cap f_{14}(\D_+)$ contains a nonempty open set in $\R^6$.
+\end{theorem}
+\begin{proof}
+Choose $\varepsilon$ by Lemma~\ref{lem:scales}. At $p_*$ the signals
+coincide and their derivatives are the maps of Lemma~\ref{lem:derivatives}.
+Use the common velocity of Lemma~\ref{lem:inward}. Take $U=V$ to be the
+open domain given by the pendant bounds, $h<\min(1,\eta)$, $s>0$ and
+$|s-c|<\delta$, with $h$ unrestricted below. This contains $p_*$.
+Apply Lemma~\ref{lem:inverse} with $\ell_1=\ell_2=h$,
+$m_1=-s$ and $m_2=s$ as coordinate functionals.
+The resulting constrained domains are exactly $\D_-$ and $\D_+$.
+\end{proof}
+
+\begin{corollary}[Ambiguous parameter sets]\label{cor:signals}
+For $k\ge2$, a nonempty open subset of $\D_-$ consists of points with
+a competitor in $\D_+$ on the other split, and conversely.
+The signal images on $\D$ overlap on a nonempty open set and $\D$ contains
+a nonempty open set of ambiguous source points.
+\end{corollary}
+\begin{proof}
+Both maps are continuous on their open domains. Apply
+Lemma~\ref{lem:parameters} to the intersection from Theorem~\ref{thm:band}
+in both orders. Inclusion of each domain in $\D$ gives the remaining
+claims.
+\end{proof}
+
+\begin{theorem}[Expected distances for a single word length]\label{thm:distance}
+For $1\le k\le m$ and any positive $c,\delta,\eta$, the intersection
+\[
+ H_{k,m}(f_{12}(\D_-))\cap H_{k,m}(f_{14}(\D_+))
+\]
+contains a nonempty open subset of $\R^6$ if and only if $k\ge2$.
+For $k\ge2$ the normalized distance images on $\D$ intersect in a set containing
+a nonempty open subset, hence an exact collision.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:distance} carries the open set of Theorem~\ref{thm:band}
+to the required distance set, and the unrestricted signal overlap of
+Corollary~\ref{cor:signals} to the normalized distance set.
+For $k=1$, any common point would yield equal signals, contradicting
+Proposition~\ref{prop:known}.
+\end{proof}
+
+For a semialgebraic set $X\subset\R^6$ use dimension by coordinate
+projection, the largest number of coordinates onto which $X$ projects
+with nonempty interior. The source images are semialgebraic since the
+parametrizations are rational on semialgebraic domains with positive
+denominators. In the full-dimensional case only the identity projection
+is needed.
+
+\begin{theorem}[Failure of generic quartet identification]\label{thm:dimension}
+For $2\le k\le m$ the source images satisfy
+\[
+ \dim(M_{12}\cap M_{14})=\dim M_{12}=\dim M_{14}=6 .
+\]
+In particular Definition~4.1 of Durden and Sullivant fails.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:distance} and Lemma~\ref{lem:source} put a common
+nonempty open set inside $M_{12}\cap M_{14}$. Each of the three sets
+projects onto all six coordinates with nonempty interior. A projection
+onto distinct coordinates uses at most six coordinates. Thus all three
+dimensions equal six and the required strict inequality is false.
+\end{proof}
+
+Taking $c$ inside a prescribed open interval and choosing $\delta$
+small enough keeps both fits inside that interval. The same holds for
+$\theta$ by rescaling. Permuting the leaf labels carries any ordered pair
+of distinct quartet splits to the pair treated here. The proof gives
+pairwise overlap and makes no assertion about a simultaneous fit on all
+three splits.
+
+\section{An exact rational example for two-mers}
+
+The uniform argument uses sufficiently small $\varepsilon$.
+For $k=2$ the star $p_0=(1/5,2/5,3/5,4/5,0,1)$ gives a direct
+calculation. Write $J,K$ for the derivatives on $12|34,14|23$
+at this star. Let $e_h=(0,0,0,0,1,0)$ and set
+\[
+ \begin{aligned}
+ v&=(0,-279,-396,-666,-984,0)/625,\\
+ u&=\left(\tfrac{179392381}{13092750},\tfrac{182519659}{7339875},
+ \tfrac{172150409}{4893250},\tfrac{293395262}{6546375},
+ \tfrac{1421}{3663},\tfrac{3612182}{13225}\right).
+ \end{aligned}
+\]
+
+\begin{lemma}[Rational star certificate]\label{lem:certificate}
+The signal for $k=2$ is $6x/(1+s)+9x^2/(1+2s)$, with normalized
+distance $(15-z)/16$ at signal $z$. The split signals coincide at
+$p_0$, both derivatives there are nonsingular, and $Je_h=Ku=v$ with
+$(e_h)_h,u_h>0$.
+\end{lemma}
+\begin{proof}
+The binomial terms give the stated signal and $4^2=16$ gives the
+normalization. At $h=0$ the path products agree. At $s=1$ the signal
+has derivatives $3+6x$ and $-3x/2-2x^2$ in $x$ and $s$.
+Differentiating the products gives
+\[
+ \small
+ J=\begin{pmatrix}
+ 174/125&87/125&0&0&0&-83/625\\
+ 279/125&0&93/125&0&-279/625&-261/1250\\
+ 396/125&0&0&99/125&-396/625&-182/625\\
+ 0&333/125&222/125&0&-666/625&-297/625\\
+ 0&492/125&0&246/125&-984/625&-428/625\\
+ 0&0&588/125&441/125&0&-738/625
+ \end{pmatrix}.
+\]
+The matrix $K$ differs only in column five, which equals
+$(-174,-279,0,0,-984,-1764)^{\mathsf T}/625$.
+Direct multiplication yields the velocity identities, with positive
+internal components $1$ and $1421/3663$. For nonsingularity, elimination
+gives
+\[
+ \det J=-\frac{420860821248}{3814697265625},\qquad
+ \det K=-\frac{1084879090944}{3814697265625}.
+\]
+Equivalently the rational inverse matrices in the accompanying definitions
+multiply to the identity on both sides.
+\end{proof}
+
+\begin{proposition}[Two-mer overlap from the certificate]\label{prop:example}
+For $k=2$ the images $f_{12}(\D),f_{14}(\D)$ overlap on a nonempty open set.
+A nonempty open subset of $\D$ on the first split has competitors
+on the second. The normalized distances agree at some such pair.
+\end{proposition}
+\begin{proof}
+Use the velocity in Lemma~\ref{lem:certificate} and the single constraint
+$h>0$ in Lemma~\ref{lem:inverse}. The other inequalities of $\D$
+hold strictly at $p_0$. Apply Lemma~\ref{lem:parameters} to the resulting
+nonempty open set of signals. The affine function $(15-z)/16$ is
+injective and equal signals give equal normalized distances.
+\end{proof}
+
+\paragraph{Scope of the formal proof.}
+The starting point in Lean is equation~\eqref{eq:source} in transformed
+edge coordinates. The proof covers its rescaling, the derivatives,
+the inverse function argument, the population bounds and the dimension
+comparison by coordinate projection. The stochastic derivation belongs
+to~\cite{DS}. The source files use the coordinate order in Section~1.
+The accompanying correspondence table maps each numbered result to
+the formal statements.
+
+\begin{thebibliography}{9}
+\bibitem{DS}
+C.~Durden and S.~Sullivant.
+Identifiability of phylogenetic parameters from $k$-mer data under the coalescent.
+\emph{Bulletin of Mathematical Biology} 81 (2019), 431\textendash451.
+\href{https://doi.org/10.1007/s11538-018-0399-1}{doi:10.1007/s11538-018-0399-1}.
+\href{https://arxiv.org/abs/1705.06993}{arXiv:1705.06993}.
+\bibitem{FLR}
+W.-T.~L.~Fan, B.~Legried and S.~Roch.
+Impossibility of phylogeny reconstruction from $k$-mer counts.
+\emph{Annals of Applied Probability} 32 (2022), 4893\textendash4913.
+\href{https://doi.org/10.1214/22-aap1805}{doi:10.1214/22-aap1805}.
+\end{thebibliography}
+\end{document}

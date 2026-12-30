@@ -1,0 +1,101 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\newtheorem{result}{Result}
+\title{Exact conditional probabilities for Ewens's sample information statistic}
+\author{Formal Phylogenetics research project}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Ewens asked for the conditional null distribution of the Shannon information of observed allele counts. We index its atoms by positive integers. A divisor recurrence gives the mass at a specified information value, and a second recurrence gives both inclusive tail probabilities using integer floor division. The recurrences sum exactly over distinct count profiles with equal information. For a single tail threshold $h$, the number of different threshold arguments in the recursion is at most $2\lfloor\sqrt h\rfloor+1$.
+\end{abstract}
+
+\paragraph{Status and formal scope.}
+This is a claimed complete finite computational answer to the original
+conditional information-distribution question, not a published literature
+resolution. On December 1, 2026 the pinned Lean build and all ten original
+targets passed, both NanoDa and Lean kernels accepted the Solution, and
+the exhaustive axiom audit checked 118 library/Solution declarations.
+The conditional sampling law is credited statistical input from Ewens;
+the formal library proves the recurrences and finite probability identities.
+Its test levels are rational. Algorithm refinement and operation-count
+claims are outside Lean, and no polynomial-time bound in sample size is claimed.
+
+\section{Conditional neutrality}
+Fix a sample of $n\ge1$ gene copies with $k$ observed allelic classes, $1\le k\le n$. In the infinite-alleles neutral model, put the $k$ classes in an independent uniform random order. The counts $r=(r_1,\ldots,r_k)$ then range over the positive ordered compositions $\mathcal C_{k,n}$ of $n$. Ewens's conditional sampling formula, equation (30) on p.~102 of \cite{ewens}, assigns probability proportional to
+\[
+ w(r)=\prod_{i=1}^k\frac1{r_i}.
+\]
+The common factor in Ewens's notation is $n!/(k!\,[{n\atop k}])$, where the bracket is an unsigned Stirling number of the first kind. His sample size $2n$ is denoted here by $n$. The mutation parameter has disappeared on conditioning. The order has no effect on the statistic. An unordered profile containing $a_j$ classes of size $j$ appears $k!/\prod_j a_j!$ times in the ordered sum.
+
+Ewens gave the exact conditional configuration law, noted that it determines any statistic in principle, and asked on p.~103 for an exact test based on information. He computed the first two moments and proposed an approximate beta calibration. Watterson's test orders configurations by homozygosity \cite{watterson}. Slatkin studied the exact ordering by configuration probability \cite{slatkin}, correcting the ordered-versus-unordered calculation in \cite{correction}. Our calculation orders by sample information and aggregates all ties.
+
+\section{Integer indices and probabilities}
+Write
+\[
+ B_n(r)=-\sum_i(r_i/n)\log(r_i/n),\qquad H(r)=\prod_i r_i^{r_i}.
+\]
+\begin{result}[Integer key]
+For fixed $n$, $B_n(r)=\log n-n^{-1}\log H(r)$. Hence $B_n(s)\le B_n(r)$ exactly when $H(r)\le H(s)$.
+\end{result}
+\begin{proof}
+Expand each logarithm and sum $r_i\log n$ using $\sum_i r_i=n$. The remaining term is $\log\prod_i r_i^{r_i}$. All factors are positive, so the logarithm strictly preserves their order.
+\end{proof}
+
+Define three unnormalized tables $Z_{k,n}$, $A_{k,n}(h)$, and $F_{k,n}(h)$ for integers $h\ge0$. At $k=0$ they are respectively $[n=0]$, $[n=0,\ h=1]$, and $[n=0,\ h\ge1]$. At $k\ge1$ put
+\begin{align*}
+ Z_{k,n}&=\sum_{j=1}^n \frac{Z_{k-1,n-j}}j,\\
+ A_{k,n}(h)&=\sum_{\substack{1\le j\le n\\j^j\mid h}}\frac{A_{k-1,n-j}(h/j^j)}j,\\
+ F_{k,n}(h)&=\sum_{j=1}^n\frac{F_{k-1,n-j}(\lfloor h/j^j\rfloor)}j .
+\end{align*}
+\begin{result}[Normalization]
+$Z_{k,n}=\sum_{r\in\mathcal C_{k,n}} w(r)$, and $Z_{k,n}>0$ when $1\le k\le n$.
+\end{result}
+\begin{proof}
+Split the compositions by their first part $j$ and remove it. Reattaching $j$ multiplies the weight by $1/j$. This gives the recursion and its empty-composition base. The composition $(n-k+1,1,\ldots,1)$ has positive weight.
+\end{proof}
+
+\begin{result}[Exact conditional distribution and both tails]
+For an observed $r\in\mathcal C_{k,n}$, let $h=H(r)$ and let $R$ have Ewens's conditional law. Then
+\begin{align*}
+ \Pr\{B_n(R)=B_n(r)\}&=A_{k,n}(h)/Z_{k,n},\\
+ \Pr\{B_n(R)\ge B_n(r)\}&=F_{k,n}(h)/Z_{k,n},\\
+ \Pr\{B_n(R)\le B_n(r)\}&=(Z_{k,n}-F_{k,n}(h-1))/Z_{k,n}.
+\end{align*}
+\end{result}
+\begin{proof}
+Reattaching a first part $j$ multiplies the key by $j^j$. For a key to equal $h$, $j^j$ must divide $h$ and the remaining key must equal the quotient. For a key to be at most $h$, its remaining key must be at most $\lfloor h/j^j\rfloor$. This proves the two recurrences count their events with weights $w$. The second and third formulas follow from Result 1 and complementation at $h-1$. Consequently both tails include the full mass at the observed information.
+\end{proof}
+
+\begin{result}[Conditional test size]
+For any real score $S$ of the counts, let $p(r)=\Pr\{S(R)\le S(r)\}$. For $\alpha\ge0$, $\Pr\{p(R)\le\alpha\}\le\alpha$. Taking $S=B_n$ or $S=-B_n$ calibrates the two tails.
+\end{result}
+\begin{proof}
+If the rejection set is nonempty, choose a rejected composition with largest score. The rejection set lies in its inclusive lower tail, of probability at most $\alpha$. An empty rejection set has probability zero.
+\end{proof}
+
+\begin{result}[A tie between different profiles]
+At $n=16$ and $k=6$, the profiles $(2,2,2,2,2,6)$ and $(1,1,3,3,4,4)$ both have key $47{,}775{,}744$, and hence equal information.
+\end{result}
+\begin{proof}
+Compute $2^{10}6^6=3^6 4^8$ and apply Result 1.
+\end{proof}
+For a smaller numerical example, $n=6$, $k=2$ gives the unordered profiles $(1,5),(2,4),(3,3)$ in increasing information order. Their masses are $72/137,45/137,20/137$. The observed profile $(2,4)$ therefore has lower tail $117/137$ and upper tail $65/137$.
+
+\section{Cost of a query}
+\begin{result}[Quotient states]
+Every threshold reached from $h$ by successive integer divisions belongs to a set of at most $2\lfloor\sqrt h\rfloor+1$ integers.
+\end{result}
+\begin{proof}
+Successive floors give $\lfloor h/D\rfloor$ for the product $D$ of the divisors. Set $s=\lfloor\sqrt h\rfloor$. Divisors $1\le D\le s$ give at most $s$ quotients. For $D\ge s+1$, the inequality $h<(s+1)^2$ gives $0\le\lfloor h/D\rfloor\le s$.
+\end{proof}
+With memoization, the tail recursion uses at most $(k+1)(n+1)(2\lfloor\sqrt h\rfloor+1)$ states for an initial threshold $h$. For a positive point query, each reachable threshold divides $h$, so its threshold factor is bounded by the number of divisors of $h$. Each state sums at most $n$ terms. These counts concern rational arithmetic operations. Their bit cost depends on the sizes of the operands. The key can be as large as $n^n$, so the bounds do not give a polynomial running time in $n$. The accompanying implementation uses exact integers and rational numbers. Independent enumeration of unordered profiles checks every atom and both inclusive tails for all samples through size 20.
+
+\begin{thebibliography}{9}
+\bibitem{ewens} W. J. Ewens. The sampling theory of selectively neutral alleles. \emph{Theoretical Population Biology} 3 (1972), 87--112. \href{https://doi.org/10.1016/0040-5809(72)90035-4}{doi:10.1016/0040-5809(72)90035-4}.
+\bibitem{watterson} G. A. Watterson. The homozygosity test of neutrality. \emph{Genetics} 88 (1978), 405--417. \href{https://doi.org/10.1093/genetics/88.2.405}{doi:10.1093/genetics/88.2.405}.
+\bibitem{slatkin} M. Slatkin. An exact test for neutrality based on the Ewens sampling distribution. \emph{Genetical Research} 64 (1994), 71--74. \href{https://doi.org/10.1017/S0016672300032560}{doi:10.1017/S0016672300032560}.
+\bibitem{correction} M. Slatkin. A correction to the exact test based on the Ewens sampling distribution. \emph{Genetical Research} 68 (1996), 259--260. \href{https://doi.org/10.1017/S0016672300034236}{doi:10.1017/S0016672300034236}.
+\end{thebibliography}
+\end{document}

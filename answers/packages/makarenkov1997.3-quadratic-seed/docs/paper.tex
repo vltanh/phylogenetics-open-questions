@@ -1,0 +1,227 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{Quadratic search over starting pairs for Yushmanov tree fitting}
+\author{Formal Phylogenetics Project}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Makarenkov and Leclerc's Algorithms 4 and 5 fit a tree in quadratic
+time once the first and last labels are chosen. Their exhaustive choice
+of these labels takes quartic time. For Algorithm 4 we give a quadratic
+search over starting pairs obtained from one baseline order. It evaluates
+every legal cut and orientation of the nonanchor cycle on which the
+Algorithm 4 insertions are unclipped. It also evaluates the baseline
+fit, with clipping when needed. The selected fit never increases
+the all-pair squared residual compared with the baseline. A strict
+five-label metric shows both improvement over a diameter seed and a
+remaining gap to exhaustive search.
+\end{abstract}
+
+\section{The order and the fit}
+Let $d$ be a symmetric nonnegative dissimilarity on $X$, with zero
+diagonal and $n\ge 3$ labels. In Makarenkov and Leclerc's Algorithm~1
+\cite[\S3.1]{ml}, the order is $r,x_2,\ldots,x_n$. The seed consists of
+$r=x_1$ and $s=x_n$. After fixing a priority order for ties, build the
+backward walk $(s=x_n,x_{n-1},\ldots,x_2)$ by moving from the current
+label $u$ to the unvisited nonanchor label $v$ maximizing
+$d(r,v)-d(u,v)$. Call any walk generated this way legal. Write
+$h_v=d(r,v)$ and $g(u,v)=(h_u+h_v-d(u,v))/2$. At a fixed $u$, maximizing
+$g(u,v)$ gives the same comparisons and ties.
+
+Algorithm~4 \cite[Problem $P_{1,k}$ and Algorithm~4, \S4.1]{ml} starts
+with $rx_2$ of length $h_{x_2}$ and inserts in the forward order.
+We use the specified attachment point at depth $\alpha$ and the
+insertion range $2\le k\le n-1$ from the construction in \S4.1.
+With $u$ the previous label and $v$ the next label, let $L$ be the
+fitted distance from $r$ to $u$. If $\alpha$ is the distance from $r$
+to the attachment point on the $r$--$u$ path and $\gamma$ the length
+from that point to $v$, the objective is
+\[
+  (\alpha+\gamma-h_v)^2+(L-\alpha+\gamma-d(u,v))^2,
+  \quad 0\le\alpha\le L,\quad \gamma\ge 0.
+\]
+Completing the squares gives its unique minimizer by clipping
+$(L+h_v-d(u,v))/2$ to $[0,L]$ and clipping
+$(h_v+d(u,v)-L)/2$ below at zero, independently. Keeping labels as
+leaves at endpoint attachments can be done by splitting off a zero
+length edge, which preserves all fitted distances.
+
+Say a nonanchor edge $uv$ satisfies the anchor inequalities when
+\[
+     |h_u-h_v|\le d(u,v)\le h_u+h_v,
+     \qquad\text{or equivalently}\qquad
+     0\le g(u,v)\le\min(h_u,h_v).
+\]
+If every consecutive nonanchor edge of the walk satisfies these
+inequalities, induction gives $L=h_u$ at each insertion: the bounds
+allow $\alpha=g(u,v)$ and $\gamma=h_v-g(u,v)$, making the new
+fitted distance from $r$ to $v$ equal to $h_v$. The condition is
+automatic for a metric. For arbitrary dissimilarities one can test
+it on the actual path.
+
+\begin{lemma}[Distance along an unclipped walk]\label{l:path}
+For an order whose consecutive nonanchor edges satisfy the anchor
+inequalities, the fitted distance from $r$ to $v$ is $h_v$. For
+distinct nonanchor labels $u,v$ it is
+\[
+    \widehat d(u,v)=h_u+h_v-2\min_{e\in P(u,v)}g(e),
+\]
+where $P(u,v)$ is the segment of the walk between $u$ and $v$.
+\end{lemma}
+\begin{proof}
+Root the constructed tree at $r$. At each insertion the last common
+point on the routes from $r$ to the previous and new labels lies at
+depth $g(u,v)$. For any earlier label $a$, its root route overlaps
+the previous label's route up to their last common depth. Since
+the new route extends the previous route up to the attachment
+point, the new common depth is the minimum of that old depth and
+the attachment depth. This gives the segment minimum by induction.
+Reversing the list exchanges the directions of the segments and
+preserves the formula.
+\end{proof}
+
+\section{Screening and scoring every cut}
+Close the backward walk for a baseline seed $(r,s)$ into a cycle of
+the $m=n-1$ nonanchor labels. In a given orientation write these as
+$v_0,\ldots,v_{m-1}$ and use subscripts modulo $m$. The cut $c$ deletes
+edge $v_cv_{c+1}$ and starts the backward walk at $v_{c+1}$,
+ending at $v_c$. The orientation fixes which successor is used. If
+$m=2$ the two cycle edge indices denote two occurrences of the same
+undirected edge, and each cut leaves one occurrence.
+
+\begin{lemma}[Legality of cuts]\label{l:legal}
+At $v_i$ let $q$ be the least offset in $\{2,\ldots,m-1\}$ for which
+$v_{i+q}$ is preferred to $v_{i+1}$ by the greedy comparison including
+the fixed tie priority. If it exists, cuts forbidden by this vertex
+are exactly the edge indices in the circular half-open interval
+$[i+q,i+m)$ modulo $m$. If it does not exist this vertex forbids
+no cut.
+\end{lemma}
+\begin{proof}
+If the walk ends at $v_i$ there is no outgoing step to test.
+Otherwise the still unvisited labels at that step are exactly those
+starting with $v_{i+1}$ and ending at $v_c$ in that orientation.
+The successor is selected if and only if this list stops before
+the first preferred competitor. The asserted interval consists of
+exactly the ends for which that competitor is still unvisited.
+\end{proof}
+
+Scan the competitors in order for each $i$. A difference array adds
+one over each forbidden interval, splitting a wrapped interval at
+index $0$. A prefix sum obtains the total number of forbidden
+witnesses at every cut. Each interval takes at most two range updates,
+and all scans take $O(n^2)$ comparisons. Separately count cycle edges
+violating the anchor inequalities. Keep a cut precisely when its
+witness count is zero and deleting its edge leaves no violations.
+
+For two nonanchor labels $v_i,v_j$ with $i<j$, let
+$M_{ij}$ be the minimum edge weight $g$ on arc $[i,j)$ and $N_{ij}$
+the minimum on its complement $[j,i+m)$. If the cut lies in the
+first arc the surviving path uses $N_{ij}$, otherwise it uses
+$M_{ij}$. By Lemma~\ref{l:path}, its squared residual is respectively
+$4(g(v_i,v_j)-N_{ij})^2$ or $4(g(v_i,v_j)-M_{ij})^2$.
+Add these two constants over the two cut intervals in a second
+difference array. Root pairs have zero residual. When $i$ is
+fixed and $j$ increases, $M_{ij}$ is a running minimum.
+For $N_{ij}$ combine the precomputed minimum on $[j,m)$ with a
+running minimum on $[0,i)$, ignoring the latter if empty.
+This scores every cut in $O(n^2)$ operations and $O(n)$
+working space. Either orientation uses the same score with the same
+deleted undirected edge occurrence. It has its own legality test.
+
+\begin{theorem}[Baseline improvement in quadratic time]\label{t:main}
+For any given baseline seed, the baseline and all legal unclipped
+cuts of its nonanchor cycle in either orientation can be compared
+by their exact sum of squared residuals using $O(n^2)$ arithmetic
+and comparison operations and $O(n)$ auxiliary space beyond the
+input and the output tree. The selected seed is an actual original
+Algorithm~4 seed for the same tie rule and gives residual no
+greater than the baseline. The same bounds hold when starting with
+any fixed finite number of baseline seeds, including a seed selected
+by a diameter scan.
+\end{theorem}
+\begin{proof}
+Form the baseline order by the original quadratic ordering algorithm.
+Evaluate its clipped or unclipped fit by original Algorithm~4. Its
+tree has $O(n)$ edges, so one tree traversal per label gives the
+baseline sum of squared residuals in $O(n^2)$ operations. Lemma
+\ref{l:legal} detects precisely the orders that arise from their
+specified seeds. Lemma~\ref{l:path} and the two-arc calculation give
+their scores whenever their consecutive anchor inequalities hold.
+Take the minimum over them and the baseline. Reconstruct only the
+winning tree if it differs from the baseline. The construction can
+retain the present anchor path and at most one newly added latent
+vertex per insertion, hence needs linear space. A fixed number of
+independent applications followed by selection preserves the
+bounds. Finding a diameter pair by scanning all input distances
+takes quadratic time. Either orientation of that starting pair
+can be used as a baseline.
+\end{proof}
+
+The scoring computation also supports any constant-time pair-additive
+residual cost that vanishes at zero, by replacing the squared
+contribution in each update. In that version compare the baseline
+with the same cost.
+
+\section{A strict improvement and its limit}
+Consider
+\[
+d=\begin{pmatrix}
+0&60&95&73&114\\
+60&0&81&110&64\\
+95&81&0&62&93\\
+73&110&62&0&72\\
+114&64&93&72&0
+\end{pmatrix},
+\]
+indexed by $0,1,2,3,4$. It has strict triangle inequalities because
+every off-diagonal entry lies between $60$ and $114$. The diameter
+pair is uniquely $\{0,4\}$. With anchor $0$, no greedy step has a
+tie between remaining candidates. The backward walk from seed $4$
+is $(4,2,3,1)$ with squared residual $10{,}251$. Of the cuts of
+its nonanchor cycle in either orientation, the only other legal
+walk is $(1,4,2,3)$, with residual $8{,}266$. The same anchor and
+seed $3$ give the walk $(3,4,2,1)$, with residual $3{,}978$.
+That walk uses a different nonanchor cycle. Thus even on a strict
+metric, all rotations of one cycle can improve the diameter baseline
+while leaving a better seed undiscovered.
+
+\section{Relation to the original question}
+Section~4.2 of Makarenkov and Leclerc identifies initial labels as
+the quartic bottleneck and uses a later fixed-topology length refit
+in its exhaustive Methods~1 and~2. Section~4.3 compares all-pair
+squared deviations via explained variance. The present search uses
+that residual before the refit, and addresses the quadratic goal of
+\S5 for Algorithm~4 with a stated search neighborhood. Their
+Proposition~2.3 and Algorithm~3 give distance recurrences for
+recognition on circular tree orders. The path formula here applies
+to Algorithm~4 on the stated dissimilarities even when the matrix is
+not a tree metric. Leclerc and Makarenkov \cite[\S\S4.2.3, 4.2.4,
+5.3]{two} study other 2-tree constructions and a general least-squares
+insertion. Gu\'{e}noche and Leclerc \cite[\S3]{tri} give greedy 2-tree
+selection for completing partial dissimilarities. These use different
+sets of selected distance entries and do not evaluate cuts of a
+single Yushmanov walk under the original Algorithm~4 residual.
+Optimization over all initial pairs, a quadratic extension of the
+same guarantee to Algorithm~5, and general performance relative to
+the fixed-topology length refit remain open here.
+
+\begin{thebibliography}{9}
+\bibitem{ml} V. Makarenkov and B. Leclerc.
+Circular orders of tree metrics, and their uses for the reconstruction
+and fitting of phylogenetic trees. In \emph{Mathematical Hierarchies and Biology},
+183--208, 1997. \href{https://doi.org/10.1090/dimacs/037/11}{DOI}.
+\bibitem{two} B. Leclerc and V. Makarenkov. On some relations between
+2-trees and tree metrics. \emph{Discrete Mathematics} 192, 223--249,
+1998. \href{https://doi.org/10.1016/S0012-365X(98)00073-9}{DOI}.
+\bibitem{tri} A. Gu\'{e}noche and B. Leclerc. The triangles method to
+build $X$-trees from incomplete distance matrices. \emph{RAIRO
+Operations Research} 35, 283--300, 2001.
+\href{https://www.numdam.org/item/RO_2001__35_2_283_0/}{Article}.
+\end{thebibliography}
+\end{document}

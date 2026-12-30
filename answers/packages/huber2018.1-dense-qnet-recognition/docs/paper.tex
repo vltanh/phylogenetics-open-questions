@@ -1,0 +1,500 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs,array}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\usepackage[colorlinks=true,allcolors=blue!50!black]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Q}{\mathcal Q}
+\newcommand{\Hh}{\mathcal H}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\title{Optimal recognition of dense undirected level-one quarnets}
+\author{The-Anh Vu-Le}
+\date{November 29, 2026\quad---\quad research draft}
+\begin{document}
+\maketitle
+\begin{abstract}
+Huber, Moulton, Semple and Wu asked whether the $O(n^5)$ bound for recognizing
+a minimally dense collection of undirected level-one quarnets can be improved.
+We give an $O(n^4)$ algorithm, linear in the dense input size, that constructs
+the unique binary level-one network or rejects the input. It retains triangles.
+An anchor recovers the tree of blobs by $O(n^3)$ cluster tests; local trinet
+flags and betweenness orders decorate its vertices; a constant-time median
+formula checks each of the $\bin n4$ entries. The bound is optimal in the
+query model, including $\Omega(n^4)$ queries for bounded-error randomized
+algorithms. An independent implementation checks literal graph restrictions
+against the median formula. Lean proves exact hierarchy recovery, arbitrary port-label order recovery,
+the actual median-array decoder, complete coordinate reconstruction and
+serialization, and deterministic and randomized query lower bounds. The
+identification with literal cactus restrictions is explicitly taken from the
+published representation theorem. Running-time counts are given in prose.
+The drafts were source-reviewed without compilation or kernel replay.
+\end{abstract}
+
+\section{Problem, result, and evidence boundary}
+
+A binary undirected level-one network is a connected simple graph whose leaves
+are the labelled taxa, whose other vertices have degree three, and whose
+nontrivial blobs are vertex-disjoint cycles. We use the restriction operation
+of Huber et al.~\cite{HMSW}: keep the union of paths between retained leaves,
+then suppress degree-two vertices and parallel edges exhaustively. On four
+taxa there are fifteen quarnets: three split pairings with two independent
+triangle flags, and three circular orders. A minimally dense input has exactly
+one such quarnet on each four-set. Compatibility means equality to the full
+restriction table of a network, rather than merely containment of its displayed
+quartet trees. In particular, replacing the input by bare displayed quartets
+would discard information used here.
+
+\begin{quote}\textbf{Dense recognition (corollary in the published representation).}
+For $n\ge4$, a minimally dense table of undirected binary level-one quarnets
+can be recognized in $O(n^4)$ time. If it is compatible, the algorithm returns
+its unique binary level-one network, including all triangles. Otherwise it
+rejects. With random-access input storage, its auxiliary space is $O(n^2)$. For two or three taxa the table is empty and compatibility is immediate.
+For $n\ge5$, every deterministic correct algorithm requires $\bin n4$ queries in the
+worst case. A randomized algorithm with error at most
+$\delta<1/2$ on every input requires at least
+$(1-2\delta)\bin n4$ expected queries on a particular compatible input.
+\end{quote}
+
+The upper bound improves the explicit recognition bound following Theorem~4
+of~\cite{HMSW}; it does not give a faster algorithm for computing the full
+closure of an arbitrary non-dense quarnet system. Anchor-based reconstruction
+is itself older: Keijsper and Pendavingh~\cite{KP} gave an $O(n^3)$ method
+from the displayed quartets containing a fixed taxon. Bare displayed quartets
+do not retain the triangle flags in the present source problem, and recognizing
+an arbitrary table still requires validation of its remaining entries.
+Semi-directed promise
+reconstruction~\cite{Frohn} concerns a different input and does not by itself
+give rejection of incompatible, undirected dense tables. The elementary
+ingredients here are classical tree hierarchies, betweenness and a final
+certificate check. The contribution is their complete triangle-preserving assembly,
+constant-time implementation of the published restriction formula, and sharp query analysis
+for this exact source problem. A bounded literature search is not an exhaustive
+priority determination.
+
+The numbered new results below use the same finite decorated-hierarchy
+coordinates as Lean. The graph corollary above invokes the existing
+representation and restriction characterization in
+\cite[proof of Theorem~2, Claims~1--3 and the four-type case analysis]{HMSW}.
+Those pages identify precisely the flags, local circles and medians used here;
+we do not assert that raw graph paths have been formalized. The RAM cost model
+and its counts are separate from the mathematical inverse theorem.
+
+\section{A concrete representation and its restrictions}
+
+Contract every cycle of a network to a vertex. The resulting tree $T$ has no
+degree-two vertices. Each vertex of degree three is marked either tree or
+cycle; every vertex of degree at least four is marked cycle and given a
+circular order of its incident edges. Conversely, replace a cycle vertex by
+a cycle with those ports in order. This is the blow-up representation used
+in~\cite[Section~2 and proof of Theorem~2]{HMSW}. It is a concrete encoding
+of the network, not a choice of a refinement tree. Write $\gamma(v)$ for its
+cycle flag.
+
+\paragraph{Published restriction characterization.}\label{lem:restriction}
+The proof of Theorem~2 of~\cite{HMSW}, manuscript pp.~8--12, establishes the
+following description (Claims~1--3 give representative independence).
+Let $a,b,c,d$ be distinct leaves of a decorated tree, and let
+$m(x,y,z)$ be the median of three leaves in its underlying tree.
+If all four triple medians are the same vertex $v$, the induced quarnet is
+the four-cycle in the circular order of the four occupied ports at $v$.
+Otherwise there is a unique pairing, say $ab\mid cd$, for which
+\[
+ m(a,b,c)=m(a,b,d)=u\ne v=m(a,c,d)=m(b,c,d).
+\]
+The induced quarnet has that split and triangle flags $\gamma(u),\gamma(v)$.
+In particular, its exhibited cut split is precisely the split in
+$T|_{\{a,b,c,d\}}$ when that restriction is resolved.
+\par
+To recall why the description holds, the minimal subtree of $T$ connecting the four leaves, after suppression, is
+either a star or a resolved quartet. A vertex at which only two occupied
+directions remain contributes a path after restriction: if it was a cycle,
+the two arcs between the occupied ports become parallel edges, which are
+suppressed. A vertex with three occupied directions contributes a triangle
+exactly when it was marked cycle, since its three surviving arcs contract to
+three distinct edges. With four occupied directions, its surviving arcs
+form a four-cycle in their original order. Tree vertices have degree three,
+so the four-direction case is necessarily a cycle vertex. No other vertices
+survive except the labelled leaves. Applying these observations along the
+minimal subtree proves both cases and the cut-split assertion. They also
+prove that retaining any three distinct occupied directions detects the
+cycle flag independently of the chosen representatives and fourth leaf.
+This is cited background, not a new graph lemma.
+
+Root $T$ at the neighbour of a fixed taxon $r$, and omit $r$ from its leaf
+set $Y=X\setminus\{r\}$. Its vertices are represented by their nonempty
+descendant clusters. The cluster family $\Hh$ contains $Y$ and every
+singleton and is laminar. It determines the tree by connecting each cluster
+to its smallest strict supercluster. All children partition their parent;
+there are at least two children at every internal vertex. Thus a reduced
+hierarchy on $m$ leaves has at most $2m-1$ clusters. These are the standard
+finite cluster coordinates for a rooted tree.
+
+\section{Recovering the hierarchy without a promise}
+
+For $a,b,c\in Y$ distinct, let $ab\mid c$ mean that the input quarnet on
+$r,a,b,c$ exhibits $ab\mid rc$. Under compatibility, the published restriction characterization
+identifies this with the rooted triple relation of the hierarchy:
+there is $D\in\Hh$ containing $a,b$ but not $c$. Define
+\[
+ C_{ab}=\{a,b\}\cup\{c\in Y\setminus\{a,b\}:ab\mid c
+                         \text{ is absent}\}.
+\]
+The implementation makes these sets directly from the input and never assumes
+that its triples form a tree.
+
+\begin{lemma}[Exact hierarchy recovery]\label{lem:cluster}
+Let $\Hh$ be a finite nonempty-cluster laminar family on $Y$ containing $Y$
+and all singletons. Define $ab\mid c$ by a separating member of $\Hh$ as
+above. Then $C_{ab}$ is the smallest member of $\Hh$ containing $a,b$.
+Every nonsingleton member is $C_{ab}$ for some distinct $a,b$, and
+\[
+ \Hh=\{\{a\}:a\in Y\}\cup\{C_{ab}:a,b\in Y,\ a\ne b\}.
+\]
+\end{lemma}
+\begin{proof}
+Among clusters containing $a,b$, choose one of minimum cardinality, $C$.
+All such clusters meet at $a$, so laminarity and minimal cardinality imply
+$C\subseteq D$ for every such $D$. A taxon outside $C$ is separated from
+$a,b$ by $C$; a taxon inside $C$ is separated by none. Hence $C_{ab}=C$.
+For a nonsingleton cluster $C$, choose $a\in C$ and a largest proper
+subcluster $A\subsetneq C$ containing $a$, which exists because $\{a\}$
+is available. Choose $b\in C\setminus A$. If a proper subcluster $D$ of
+$C$ contained $a,b$, then $A,D$ would meet and be comparable. The inclusion
+$D\subseteq A$ contradicts $b\notin A$; the inclusion $A\subseteq D$
+contradicts maximality unless $A=D$, which gives the same contradiction.
+Thus $C$ is the smallest cluster containing $a,b$. This proves the formula.
+\end{proof}
+
+Collect distinct $C_{ab}$, singletons and $Y$. Reject as soon as their number
+exceeds $2|Y|-1$. Check laminarity of the remaining family and reject if it
+fails. Otherwise build the inclusion tree and attach $r$ at its root. On
+compatible input Lemma~\ref{lem:cluster} proves that this step returns the
+actual tree of blobs. On arbitrary input it returns a concrete tree whose
+correctness is still subject to the final validation. In particular, neither
+laminarity alone nor the anchor slice alone is used as an acceptance test.
+
+\section{Decorating vertices by local observations}
+
+For each internal vertex choose one taxon from each incident component.
+Take any three representatives and any fourth distinct taxon. Delete the
+fourth label from that input quarnet. By the published restriction characterization, its
+trinet is a triangle exactly when the vertex is a cycle. For a degree-three
+vertex this determines its flag. A degree-at-least-four vertex with a false
+flag is rejected. Notice that the fourth taxon may be in one of the three
+occupied components; density and $n\ge4$ suffice. No additional outgroup is
+required.
+
+At a cycle vertex of degree $d\ge4$, fix a representative $z$ as an anchor
+port. The circular order of the other $k=d-1$ representatives becomes a
+linear order, up to reversal. A query on $z,a,b,c$ determines its middle
+element: it is the representative opposite $z$ in the four-cycle. If the
+queried input is not a four-cycle, reject. This is a complete betweenness
+oracle on compatible input.
+
+\begin{lemma}[Endpoint scan]\label{lem:endpoint}
+In natural-number coordinates for a strict linear order, start with two
+endpoints $\ell<u$. For a new element $x$, replace $\ell$ by $x$ if
+$\ell$ is between $u,x$; replace $u$ by $x$ if $u$ is between $\ell,x$;
+otherwise change neither. The new pair is
+$(\min\{\ell,x\},\max\{u,x\})$. After any finite scan, the resulting
+strictly ordered pair bounds the starting endpoints and all scanned elements.
+\end{lemma}
+\begin{proof}
+If $x<\ell$, the first condition holds; if $u<x$, the second holds;
+if $\ell\le x\le u$, neither holds. Induction on the scan proves the claim.
+Starting with either orientation merely reverses the final circular order.
+\end{proof}
+
+Choose one recovered endpoint $e$. Give it rank zero. For every other
+representative $a$, give it rank
+\[
+ 1+|\{b:\ b\text{ is between }e\text{ and }a\}|.
+\]
+Reject if the ranks do not form $0,\ldots,k-1$. Otherwise take $z$ followed
+by representatives in rank order as the local circular order.
+
+\begin{lemma}[Recovery on actual port labels]\label{lem:rank}
+Let $P$ be a finite set of port labels and $p:P\to\mathbb N$ injective.
+Choose distinct initial labels $\ell,u$ and the orientation with $p(\ell)<p(u)$.
+Run the preceding endpoint scan using only betweenness of $p$-coordinates.
+The returned label $e$ belongs to $P$ and has least coordinate. For every
+$a\in P$, the recovered rank is
+$|\{b\in P:p(b)<p(a)\}|$. The rank image is precisely
+$\{0,\ldots,|P|-1\}$, and for all $a,b\in P$,
+$\operatorname{rank}(a)<\operatorname{rank}(b)$ if and only if $p(a)<p(b)$.
+\end{lemma}
+\begin{proof}
+Mapping each step to its coordinates commutes with the scan, so the endpoint
+claim follows from Lemma~\ref{lem:endpoint}; each retained endpoint is an
+actual input label. For $a=e$ both sets are empty. Otherwise the predecessors
+of $a$ are the disjoint union of $\{e\}$ and the labels strictly between
+$e,a$. Strictly ordered coordinates have properly nested predecessor sets.
+The rank of $a$ is less than $|P|$ because $a$ is not its own predecessor;
+strictness makes the rank map injective. An injection of $|P|$ labels into
+$|P|$ possible ranks is onto, proving the permutation assertion.
+\end{proof}
+
+The scan uses $O(d)$ queries and the ranks use $O(d^2)$ queries. It remains
+valid as a candidate-construction procedure on inconsistent data: any local
+or global errors it fails to detect will be caught by the exhaustive check.
+
+\section{Exact coordinate assembly and serialization}
+
+Here are the precise finite objects of the proof. Relabel the anchor by
+$\mathtt{none}$ and the other taxa by distinct positive integers. A coordinate
+object $D=(\Hh,\gamma,p)$ consists of a hierarchy and, at each internal
+cluster $C$, a cycle flag and injective positions on its child ports.
+The parent port has reserved label zero. A child port is labelled by its least
+descendant taxon; equivalently, for $a\in C$, take the union of all proper
+subclusters of $C$ containing $a$ and then its least element. Laminarity makes
+that union the maximal proper subcluster containing $a$. The set $P_C$ of
+child ports is computed from these labels. A tree flag requires $|P_C|=2$.
+The two least child-port labels are used to start the scan; reflect the
+positions, if necessary, so their coordinates increase. This orientation
+convention does not change the undirected cycle.
+
+A triple containing the anchor has its pair-LCA cluster as median. For a
+triple not containing it, the median is the smallest of the three pair-LCA
+clusters. For an ordered quartet let $m_i$ be the median after deleting label
+$i$. These are concrete finite-set formulas in the hierarchy, shared by the
+paper and the Lean definitions. Write $\operatorname{emit}(D,q)$ for the
+following constant-size decoder. If all $m_i$ agree, use the circle positions
+of the four occupied ports to find the port opposite index zero. Otherwise
+test the three two-and-two equality patterns, and read the two flags at the
+distinct median vertices. A malformed median pattern returns failure.
+
+\begin{lemma}[Actual median-array decoder]\label{lem:codec}
+For a split pairing $s$ and distinct vertices $u,v$, give deletion index $i$
+median $v$ when $i$ belongs to the left pair of $s$, and median $u$ otherwise.
+The decoder returns split $s$ with flags $\gamma(u),\gamma(v)$, regardless
+of its unused opposite-port input. For a constant median array it returns
+the cycle specified by that input. In the split case, deleting any label
+reads exactly the flag of its associated triple median; in the cycle case
+it does so when the common vertex is flagged cycle.
+\end{lemma}
+\begin{proof}
+The three split pairings give the arrays
+$(v,v,u,u)$, $(v,u,v,u)$ and $(v,u,u,v)$. Since $u\ne v$, exactly their own
+two-and-two equality test succeeds. The retained triple lies on the opposite
+side from the deleted label, giving the stated flag. The constant array
+satisfies the decoder's first test. These are the direct finite case proofs
+in Lean, with arbitrary distinct vertex values and arbitrary flags.
+\end{proof}
+
+Define $\operatorname{observe}(D)$ to contain its separating rooted triples,
+local cycle flags and port betweenness. The preceding source characterization
+specifies how to extract these observations from actual qnets after the
+hierarchy is recovered: anchored exhibited cuts, trinet projection at three
+ports, and the vertex opposite the circular anchor at four ports.
+Define $\operatorname{reconstruct}$ explicitly by the pair-cluster formula,
+copying the observed flags, and the endpoint/rank algorithms at every
+recovered internal cluster. This definition contains no reconstruction oracle.
+
+\begin{theorem}[Complete coordinate inverse]\label{thm:inverse}
+Let $D$ be an admissible coordinate object as above, and put
+$D'=\operatorname{reconstruct}(\operatorname{observe}(D))$.
+Then $D'$ is admissible, has exactly the hierarchy and flags of $D$, and at
+every internal cluster its rank positions form a permutation of
+$0,\ldots,|P_C|-1$ with exactly the original order comparisons.
+For every supported quartet whose common median, if any, is an internal
+cluster,
+\[
+ \operatorname{emit}(D',q)=\operatorname{emit}(D,q).
+\]
+Consequently the recognizer that constructs $D'$, checks admissibility and
+compares every emitted input row accepts every table with its correct
+coordinate observations. Every accepted table has the explicitly constructed
+admissible coordinate witness.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:cluster} recovers the actual hierarchy, so all deterministic
+port sets, pair-LCAs and median arrays coincide. Flags are the observed
+flags. Lemma~\ref{lem:rank} recovers each rank permutation and all strict
+comparisons, hence preserves injectivity and the orientation convention;
+the tree-degree condition is unchanged. Thus admissibility is preserved.
+Adding the reserved parent port with position zero, and shifting every child
+position by one, also preserves all comparisons. The opposite-port test is
+expressed entirely by these comparisons, so its result is unchanged. In the
+all-equal median case this proves equality of emitted cycles. Otherwise the
+median-array decoder ignores that test and returns the same split and flags,
+or the same failure value. This proves the displayed identity for the actual
+serialization functions. Applying it to every row proves completeness;
+acceptance itself supplies the assembled witness for soundness.
+\end{proof}
+
+\section{Validation, graph corollary and cost}
+
+Precompute a table of least common ancestors of pairs of leaves in the
+rooted inclusion tree. A simple upward scan for every pair costs $O(n^3)$
+time and $O(n^2)$ space. The median of $a,b,c$ is the deepest of their three
+pairwise least common ancestors. For each internal vertex $v$ and leaf $x$,
+precompute the first edge on the $v$--$x$ path, using one traversal from each
+vertex. This costs $O(n^2)$. Store inverse circular-order indices at cycle
+vertices. The published restriction characterization now computes a candidate quarnet in
+constant time: four medians, a test of three pairings, and a sort of four
+port indices. Compare it with each input entry. Reject at the first mismatch;
+otherwise expand the decorated tree to its literal cactus.
+
+\paragraph{Derivation of the graph corollary.}
+If the input comes from a network, its cut quartets recover the hierarchy
+by Lemma~\ref{lem:cluster}. The flag queries recover exactly the original
+cycle flags by the published restriction characterization. The endpoint and rank lemmas
+recover every circular order up to its immaterial reversal. Theorem~\ref{thm:inverse} therefore gives the same coordinate serialization
+for every quartet. By the cited graph correspondence, the candidate is the
+original network and every validation query succeeds.
+Conversely, whenever the procedure accepts, it has explicitly built a binary
+cactus and the published restriction characterization shows that every actual four-leaf
+restriction is exactly the input entry. Thus acceptance implies compatibility.
+Uniqueness follows either from the same recovery of all coordinates or from
+\cite[Theorem~2]{HMSW}.
+
+The pair clusters take $O(n^3)$ time. Until early rejection, only $O(n)$
+distinct clusters are retained, each of size $O(n)$, so the laminarity and
+inclusion checks also cost $O(n^3)$. The tree has $O(n)$ vertices and total
+degree $O(n)$, giving $\sum_v d(v)^2=O(n^2)$ for the local order work.
+The preprocessing costs $O(n^3)$; the final $\bin n4$ constant-time
+comparisons dominate. The input table itself uses $O(n^4)$ storage, while
+the cluster family, ancestor table and port table use $O(n^2)$ auxiliary
+space. We count constant-size qnet records and word-sized taxon indices in
+the RAM model; bit complexity adds the ordinary index-word factor.
+
+\subsection{Sharp query lower bounds}
+Take the restriction table $F_0$ of any fixed binary tree on $n\ge5$ taxa.
+For each four-set $q$, change that entry to a double-triangle quarnet,
+forming $F_q$. Each $F_q$ is incompatible: choose three of its four labels
+and a taxon outside $q$. The changed quarnet restricts to a triangle on the
+three labels, while the unchanged overlapping tree quarnet restricts to a
+tree. This violates the necessary three-taxon consistency from
+\cite[Section~3]{HMSW}. No such conflict is possible in the restrictions
+of a single network.
+
+\begin{theorem}[Sharp query bounds]\label{thm:queries}
+On a finite coordinate set $I$, a deterministic decision tree accepting the
+all-zero input and rejecting every one-coordinate mutation queries all of $I$
+on the all-zero input. If a finite probability distribution of decision trees
+accepts that input with probability at least $1-\delta$ and accepts each
+one-coordinate mutation with probability at most $\delta$, its expected
+number of distinct queried coordinates on the base input is at least
+$(1-2\delta)|I|$.
+\end{theorem}
+\begin{proof}
+A deterministic recognizer accepting $F_0$ must query every coordinate:
+otherwise an unqueried one-cell mutant has the same complete transcript.
+For a randomized recognizer, couple its runs on $F_0,F_q$ with the same
+random bits. Their transcripts agree unless the $F_0$ run queries $q$.
+Thus $p_0-p_q\le h_q$, where $p_0$ and $p_q$ are their acceptance
+probabilities and $h_q$ is the probability of querying $q$ on $F_0$.
+Correctness with error at most $\delta$ gives $p_0\ge1-\delta$ and
+$p_q\le\delta$. Summing,
+\[
+ (1-2\delta)|I|\le\sum_q h_q
+ =\mathbb E[\text{distinct coordinates queried on }F_0].
+\]
+The finite weighted coupling inequality is proved from the actual decision-tree
+traces in Lean, as is the identity between summed query probabilities and
+expected distinct queries. This proves both assertions.
+\end{proof}
+For the qnet tables above, $I$ is the set of four-taxon subsets, so the
+bound has $|I|=\bin n4$. For $n=4$, compatibility of a promised valid qnet
+is constant true; this lower bound is for $n\ge5$. It also bounds total queries. A randomized algorithm
+on this finite input domain can remove repeated queries and use a finite
+probability distribution over the finitely many resulting deterministic
+query trees; its probabilities may be arbitrary real numbers. Thus the
+finite-distribution statement covers adaptive bounded-query randomized
+recognizers. The published trinet consistency condition and the explicit
+one-cell obstruction give the required rejected mutants.
+
+\section{Implementation and formal scope}\label{sec:formal}
+
+The exact Python recognizer accepts JSON with integer taxon labels. It emits
+the recovered cluster family, cycle-port orders, and the complete edge list
+of the cactus, or a rejection explanation. It implements the method above,
+including full input-type checking and final validation; it is not a
+promise-only oracle routine.
+
+The independent checker constructs every decorated tree on four, five and six
+taxa, expands it to a literal graph, and implements the source restriction
+definition by enumerating all simple paths and suppressing degree-two vertices
+and parallel edges. This deliberately avoids the median formula. All
+3,657 networks and 52,725 literal restrictions agree with the constant-time
+codec. The reconstructed profiles are pairwise distinct: 15, 192, and 3,450
+on four, five and six taxa. A further 5,070 one-entry mutations are checked
+against those complete profile lists, so accepted mutations are not
+incorrectly treated as necessarily incompatible. Finally, all $15^5=759{,}375$
+possible five-taxon qnet tables were classified and compared with the complete
+192-network profile census, with no disagreement.
+
+\begin{center}\small
+\begin{tabular}{p{0.36\linewidth}p{0.55\linewidth}}
+\toprule
+Mathematical statement & Lean declarations\\
+\midrule
+Lemma~\ref{lem:cluster} & \code{pairCluster\_eq\_minimal}, \code{hierarchy\_recovered}\\
+Lemma~\ref{lem:endpoint} & \code{endpoint\_step\_exact}, \code{endpoint\_fold\_bounds}\\
+Lemma~\ref{lem:rank} & \code{local\_order\_recovery}\\
+Lemma~\ref{lem:codec} & \code{median\_decode\_split}, \code{median\_decode\_cycle}, \code{split\_projection\_reads\_flag}\\
+Theorem~\ref{thm:inverse} & \code{reconstruct\_admissible}, \code{reconstructed\_local\_orders}, \code{reconstruction\_serialization}, \code{recognition\_complete}, \code{recognition\_sound}\\
+Theorem~\ref{thm:queries} & \code{every\_coordinate\_required}, \code{randomized\_distinct\_query\_lower\_bound}\\
+Trinet mutation certificate & \code{one\_cell\_trinet\_obstruction}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The new coordinate reconstruction and its inverse composition are proved,
+not assumed through an abstract oracle or validator interface. The separate
+published graph correspondence is not a custom Lean axiom: the formal objects
+are the finite coordinates just defined. The raw graph corollary uses
+\cite[Theorem~2, proof pp.~8--12]{HMSW}, including its trinet representative
+invariance and four-median cases. Runtime counts and the literal Python
+implementation are not kernel-verified.
+
+The pinned Lean build and sandboxed Comparator with Lean's default kernel
+accepted all 21 targets. An enforcing audit verified the axiom dependencies of
+668 library and Solution declarations. The independent Challenge contains the
+intentional theorem placeholders. NanoDa was disabled in the local run.
+
+\section{Selection record and remaining work}
+
+The first candidate was the multi-blob NANUQ circularity conjecture from
+Holtgrefe et al.~\cite{Holtgrefe}. The search found a September 2026 public
+all-level claim with a pinned repository and explicit incomplete full-Lean
+scope~\cite{Sodelin}; its stated result already covers both level-two
+multi-blob and level-three circularity. We therefore stopped that route
+instead of claiming a duplicate discovery, and prioritized this older 2018
+recognition question.
+
+The non-dense compatibility problem, error-tolerant maximum compatibility,
+closure computation on inconsistent tables and semi-directed orientation
+inference are separate questions. A possible further formalization would encode the published raw graph
+restriction theorem itself and formally verify the Python runtime.
+Human mathematical review and a fuller priority search are also outstanding.
+
+\begin{thebibliography}{9}
+\bibitem{HMSW} K. T. Huber, V. Moulton, C. Semple and T. Wu.
+Quarnet inference rules for level-1 networks. \emph{Bulletin of Mathematical
+Biology} 80 (2018), 2137--2153.
+\href{https://doi.org/10.1007/s11538-018-0450-2}{doi:10.1007/s11538-018-0450-2}.
+Primary author manuscript:\newline
+\url{https://www.math.canterbury.ac.nz/~c.semple/papers/HMSW18.pdf}.
+\bibitem{KP} J. C. M. Keijsper and R. A. Pendavingh.
+Reconstructing a phylogenetic level-1 network from quartets.
+\emph{Bulletin of Mathematical Biology} 76 (2014), 2517--2541.
+\href{https://doi.org/10.1007/s11538-014-0022-z}{doi:10.1007/s11538-014-0022-z}.
+\bibitem{Frohn} M. Frohn, N. Holtgrefe, L. van Iersel et al.
+Reconstructing semi-directed level-1 networks using few quarnets. 2025.
+\url{https://repository.tudelft.nl/record/uuid:032a2657-4d25-4bff-b59b-7577c1fb8a2e}.
+\bibitem{Holtgrefe} N. Holtgrefe et al.
+Distinguishing phylogenetic level-2 networks with quartets and inter-taxon
+quartet distances. \emph{Bulletin of Mathematical Biology} 87 (2025), 168.
+\href{https://doi.org/10.1007/s11538-025-01549-4}{doi:10.1007/s11538-025-01549-4}.
+\bibitem{Sodelin} Sodelin, public research repository.
+All-level NANUQ package, September 29, 2026, source-result ledger at
+commit \code{cba23504ec7c63936ab60e5c3beb65d296c2e9c5}.
+\url{https://github.com/Sodelin/Work-on-Samuel-Alexander-Research-/tree/cba23504ec7c63936ab60e5c3beb65d296c2e9c5/research/nanuq-all-level-2026-09-29}.
+\end{thebibliography}
+\end{document}

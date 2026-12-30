@@ -1,0 +1,497 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tikz,hyperref}
+\definecolor{deep}{RGB}{19,72,83}
+\definecolor{rust}{RGB}{151,69,27}
+\hypersetup{colorlinks=true,linkcolor=deep,citecolor=deep,urlcolor=deep}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\D}{D_w}
+\newcommand{\sets}{\binom{X}{4}}
+\newcommand{\loss}{\mathcal L}
+\title{Confidence weighting for the quartet distance supertree}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+How should a quartet distance supertree use confidence in individual
+quartets? We choose each quartet resolution by minimizing the weighted
+cost of disagreement with its five-leaf extensions. We then apply
+the ordinary quartet distance formula to the decoded resolutions.
+The rule recovers the exact distance matrix on correct data for arbitrary
+positive confidences. A partition of the local weights gives a sharp
+error threshold for every target quartet. Unit weights give the classical
+global bound of fewer than $(n-3)/2$ errors. An observable score gap can
+certify the unique tree of maximum total agreement. In contrast, any
+nonconstant system of direct multipliers on the distances violates
+additivity on some correct input. A single large multiplier can force
+a wrong neighbor-joining merge even when every quartet is correct.
+\end{abstract}
+
+\section{Confidence in a quartet}
+Let $X$ be a set of $n\ge4$ taxa. A resolution of $A\in\sets$ partitions
+$A$ into two pairs. Each report gives a resolution $y_A$ and a confidence
+$w_A\ge0$. Use a placeholder resolution of weight zero for a missing call.
+A binary unrooted tree $T$ displays a table $z$ given by restriction to
+each $A$ and suppression of degree-two vertices. Its disagreement cost is
+\[
+ \loss(y,z)=\sum_{A\in\sets}w_A\one\{y_A\ne z_A\}.
+\]
+Minimizing this cost among trees maximizes the total weight of displayed
+reports. The weights can express confidence in maximum-likelihood calls,
+as in the question of Rhodes \cite[Remark 14]{rhodes}. Their interpretation
+does not require independence or probabilistic calibration. The setting
+differs from that of Yourdkhani and Rhodes \cite{yourdkhani}, where the
+weights encode internal branch lengths.
+
+For any complete table $r$ let $I_r(A;x,y)$ indicate that $x,y\in A$ lie
+in different pairs of $r_A$. Use zero diagonal and set
+\begin{equation}\label{eq:qds}
+ d_r(x,y)=2\sum_{A\in\sets}I_r(A;x,y)+2n-4 \qquad (x\ne y).
+\end{equation}
+By the QDS metrization theorem \cite[Theorem 2]{rhodes}, $d_z$ is a tree
+metric with positive internal edges on $T$. We use the confidences to
+choose $r$ and then reconstruct from \eqref{eq:qds}. This order matters.
+Multiplying the summands by $w_A$ can destroy the metric even for $y=z$.
+
+The procedure is a form of quartet cleaning. The global edge cleaning
+bound of Berry et al.\ \cite{berry} requires fewer than
+$(|U|-1)(|V|-1)/2$ errors across each internal split $U\mid V$. In
+particular, the global unit-weight guarantee below is classical, since
+$(|U|-1)(|V|-1)\ge n-3$. Our analysis covers arbitrary confidence
+weights, the exact amount of information in a target's neighborhood
+and an optimality certificate computed from the same scores.
+
+\section{A rule based on five-leaf restrictions}
+Fix $A$, identify its leaves with $0,1,2,3$ in any fixed order, and let
+$E=X\setminus A$. Encode a resolution $q$ by the matching $m_q$ that
+sends each leaf to its mate. Write $q=0,1,2$ when $m_q(0)=1,2,3$,
+respectively. The neighborhood contains the direct report on $A$ and
+the reports obtained by replacing $i\in A$ by $e\in E$. Encode the latter
+by the leaf $y_{ei}$ paired with $e$, with confidence $w_{ei}$. The
+indices are distinct because the set difference in each direction
+identifies the replacement.
+
+Place $e$ by subdividing a single edge of the resolved quartet. Write
+$p=*$ for the central edge or $p=x$ for the pendant edge of $x$. After
+deleting $i$, the predicted mate of $e$ is
+\begin{equation}\label{eq:mate}
+ P(q,p,i)=
+ \begin{cases}
+ m_q(i)&p=*\ \text{or}\ p=i,\\
+ p&\text{otherwise}.
+ \end{cases}
+\end{equation}
+
+\begin{center}
+\begin{tikzpicture}[line width=.9pt,draw=deep,scale=.88]
+\begin{scope}
+\draw (-2,1) node[left]{$0$} -- (-1,0) -- (-2,-1) node[left]{$1$};
+\draw (-1,0) -- (1,0) -- (2,1) node[right]{$2$};
+\draw (1,0) -- (2,-1) node[right]{$3$};
+\draw[rust] (0,0) -- (0,1) node[above]{$e$};
+\node at (0,-1.65) {$p=*$};
+\node at (0,-2.23) {$(1,0,3,2)$};
+\end{scope}
+\begin{scope}[xshift=7cm]
+\draw (-2,1) node[left]{$0$} -- (-1,0) -- (-2,-1) node[left]{$1$};
+\draw (-1,0) -- (1,0) -- (2,1) node[right]{$2$};
+\draw (1,0) -- (2,-1) node[right]{$3$};
+\draw[rust] (-1.5,.5) -- (-.6,1.25) node[above]{$e$};
+\node at (0,-1.65) {$p=0$};
+\node at (0,-2.23) {$(1,0,0,0)$};
+\end{scope}
+\end{tikzpicture}
+
+\small Predicted mates in deletion order $0,1,2,3$ for $01\mid23$.
+\end{center}
+
+\begin{lemma}[Placements]\label{lem:placements}
+The five-leaf cherry configurations are exactly those of the placements.
+Deletion of $e$ gives $q$, and deletion of $i$ gives the mate in
+\eqref{eq:mate}, which is distinct from $i$. Thus a table of such
+restrictions comes from one target and a choice of placement for each $e$
+whenever their direct resolutions agree.
+\end{lemma}
+\begin{proof}
+The internal vertices of a binary five-leaf tree form a path. The cherries
+at its ends are disjoint and determine the tree. If $e$ is the remaining
+leaf, both cherries are those of $q$ and the placement is central.
+Otherwise $e$ forms a cherry with some $x$, and the opposite cherry
+determines $q$ on deleting $e$. Conversely these rules specify two
+disjoint cherries for each placement. A surviving cherry determines every
+four-leaf restriction. With a central placement, removing $i$ leaves the
+opposite cherry intact, forcing $e$ to pair with $m_q(i)$. At $x$, the
+cherry $ex$ survives unless $i=x$, in which case the opposite cherry
+determines the same mate as in the central case. Apply this argument
+separately for each $e$.
+\end{proof}
+
+In graph terms these choices can all be realized simultaneously.
+Subdivide each edge once per leaf assigned to that edge, in any order,
+and attach the leaves at the successive vertices. Restricting to a single
+external leaf suppresses the unused subdivisions.
+
+For an assignment $a:E\to A\cup\{*\}$ let $L_A(q,a)$ be the cost of
+mismatches on the neighborhood against $q$ and the predictions
+$P(q,a(e),i)$. Compute
+\begin{equation}\label{eq:score}
+ S_A(q)=w_A\one\{y_A\ne q\}+
+   \sum_{e\in E}\min_{p\in A\cup\{*\}}
+    \sum_{i\in A}w_{ei}\one\{y_{ei}\ne P(q,p,i)\}.
+\end{equation}
+Choose $r_A$ to minimize $S_A$ independently for every target. Ties may be
+broken arbitrarily. Use the original reports at every target.
+
+\begin{lemma}[Scoring]\label{lem:score}
+The score is the attained minimum of $L_A(q,a)$ over assignments.
+A minimizing resolution exists.
+\end{lemma}
+\begin{proof}
+Group the sum over the distinct slots into the direct cost and a block
+for each $e$. Every assignment pays at least the displayed minimum for
+each block. Choosing a cheapest placement independently in each finite
+nonempty block attains the sum. The set of resolutions is finite and
+nonempty.
+\end{proof}
+
+For each target, \eqref{eq:score} costs $O(n)$ arithmetic and comparison
+operations with indexed reports. Evaluating the scores for the full
+table takes $O(n^5)$ operations and $O(n^4)$ space. Each decoded quartet
+increments the matrix entries of its separated pairs. Neighbor joining
+\cite{saitou} on that matrix gives a tree. A final check compares its
+quartets with $r$. For incompatible decoded data the tree is a heuristic
+output and the certificate below is withheld.
+
+\paragraph{The weights can change the topology.}
+Take the right-hand placement in the diagram. Report $02\mid13$
+directly and $(1,0,0,0)$ in deletion order. Give the direct report
+weight $u$, the report omitting $0$ weight $v$ and the others weight $4$.
+For $u,v\in\{1,3\}$, an optimum of cost at most $1$ when $u\ne v$
+must preserve the reports of weight $4$. Those reports force the cherry
+$e0$. Its placement gives the remaining competing costs $u$ for
+$01\mid23$ and $v$ for $02\mid13$. The other resolution costs $u+v$.
+On five taxa each target neighborhood is the full table, so for
+$(u,v)=(1,3)$ and $(3,1)$ the decoded trees differ.
+
+\section{An exact local threshold}
+Use group set $G=\{\bullet\}\cup E$. Define
+\[
+ c_\bullet=w_A,\qquad c_e=\min_i w_{ei},\qquad
+ c(H)=\sum_{g\in H}c_g,\qquad
+ \rho_A=\min_{H\subseteq G}\max\{c(H),c(G\setminus H)\}.
+\]
+The partition value $\rho_A$ is an analysis tool. The decoder needs
+only \eqref{eq:score}.
+
+\begin{lemma}[Cost of a disagreement]\label{lem:group}
+Distinct resolutions with arbitrary placements differ in each group.
+For any observed reports, one of the two costs in group $g$ is at least
+$c_g$. Both costs are nonnegative. In each external group the predictions
+can differ at precisely a slot of minimum weight.
+\end{lemma}
+\begin{proof}
+The direct predictions differ. In an external block a central prediction
+is a permutation, whereas a pendant prediction repeats its attachment
+leaf three times. Two central predictions determine their matchings.
+Equal pendant predictions would force the same repeated leaf $x$ and
+the same mate of $x$ at the exceptional slot, hence the same matching.
+Some disagreement therefore forces a mismatch on at least one side,
+of cost at least $c_g$. All other terms are nonnegative.
+Choose a minimizing slot $x$ in the finite block. Attaching both
+predictions at $x$ makes them agree off $x$ and differ at $x$, since
+distinct matchings of four leaves share no pair.
+\end{proof}
+
+\begin{theorem}[Local identifiability]\label{thm:threshold}
+For every budget $B\ge0$, all possible neighborhood reports admit at
+most one resolution of score at most $B$ if and only if $B<\rho_A$.
+When $B\ge\rho_A$, any specified distinct resolutions can produce
+the same observations within budget.
+\end{theorem}
+\begin{proof}
+Take assignments attaining the two scores by Lemma~\ref{lem:score}.
+Put in $H$ each group where the first cost is at least $c_g$.
+Lemma~\ref{lem:group} forces the second cost to reach $c_g$ on
+the complement. If both scores are at most $B$, each part has mass
+at most $B$, so $\rho_A\le B$.
+
+Conversely take a partition with both masses at most $B$. Use the
+common pendant placements of Lemma~\ref{lem:group} in all external
+blocks. Report the second prediction on $H$ and the first elsewhere.
+These are valid labels by Lemma~\ref{lem:placements}. Against the
+first and second assignments the costs are exactly $c(H)$ and
+$c(G\setminus H)$. Minimizing cannot increase either cost.
+\end{proof}
+
+The necessity concerns decisions using this neighborhood. Other quartet
+reports can supply more information about the tree. A convenient sufficient
+condition avoids the partition search.
+
+\begin{corollary}[Half of the group mass]\label{cor:half}
+If $2B<c(G)$ then $B<\rho_A$. Under unit weights $c(G)=n-3$.
+\end{corollary}
+\begin{proof}
+The two parts sum to $c(G)$, so the larger part exceeds $B$.
+For unit weights there is one direct contribution and $n-4$ external
+contributions, all equal to one.
+\end{proof}
+
+\begin{theorem}[Recovery of the QDS matrix]\label{thm:recovery}
+Suppose the reference table $z$ has the five-leaf restrictions of a binary
+tree at every target. At a target $A$, if the disagreement cost against
+its true neighborhood is at most $B_A<\rho_A$, every minimizing call is
+$z_A$. In particular if $\loss(y,z)\le B<\rho_A$ for all $A$, then
+$r=z$ and $d_r=d_z$. It suffices that $2B<c(G)$ at every target.
+For unit weights, fewer than $(n-3)/2$ errors suffice.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:placements} gives a true assignment. Its neighborhood
+cost is bounded by $\loss(y,z)$ since the slots are distinct, the
+relabeling cannot create disagreements and the omitted costs are
+nonnegative. By Lemma~\ref{lem:score} the true score is at most the
+neighborhood cost. Every minimizer has score at most that value, hence
+equals the true resolution by Theorem~\ref{thm:threshold}. Apply this
+pointwise and substitute into \eqref{eq:qds}. The last assertions use
+Corollary~\ref{cor:half}.
+\end{proof}
+
+When all positive-weight reports are correct and at least one group has
+positive floor at each target, take $B=0$. This covers arbitrary positive
+confidence on complete, correct data and permits some missing reports.
+For any tree $T$ satisfying the recovery assumptions, the QDS theorem and
+exact tree-metric recovery by neighbor joining \cite{rhodes,atteson}
+then give its topology.
+
+\begin{theorem}[Certificate of weighted agreement]\label{thm:cert}
+Let $r$ be compatible with a binary tree. If
+\[
+   \loss(y,r)<\min_{A,\ q\ne r_A} S_A(q),
+\]
+then $r$ has strictly smaller loss than any distinct tree table. The
+certificate holds for the recovered true tree under the global budget
+condition of Theorem~\ref{thm:recovery}.
+\end{theorem}
+\begin{proof}
+Any different table $z$ has $z_A\ne r_A$ somewhere. Its true assignment
+at $A$ costs at most $\loss(y,z)$ by the restriction argument of
+Theorem~\ref{thm:recovery}. Lemma~\ref{lem:score} gives
+$S_A(z_A)\le\loss(y,z)$. This proves the strict comparison.
+Under the global condition the true score is at most $B$ at each target.
+Theorem~\ref{thm:threshold} forces all alternatives above $B$, which
+is at least the recovered loss.
+\end{proof}
+
+A binary tree is determined by its quartet table, for instance by
+\eqref{eq:qds} and exact reconstruction. Thus the certificate proves
+unique maximum weighted agreement among binary topologies. Failure of
+the test leaves optimality undecided.
+
+\begin{theorem}[Sharp unit-weight bound]\label{thm:sharp}
+Put $k=n-3\ge1$. Two different binary caterpillar tables disagree
+on exactly $k$ quartets. Some report table has respective unit losses
+$\lfloor k/2\rfloor$ and $\lceil k/2\rceil$ against them.
+\end{theorem}
+\begin{proof}
+Use ranks $0,\ldots,k+2$ and reverse the final three to obtain a second
+injective order. In a caterpillar the first two of any four ranks form
+a pair. For $a<b<c<d$ this pair remains $ab$ if $b<k$. Otherwise
+$(b,c,d)=(k,k+1,k+2)$ and the new pair is $ad$. The changed sets are
+exactly $\{a,k,k+1,k+2\}$, one per $a<k$. Use the reversed call on
+$\lfloor k/2\rfloor$ of these sets and the original call elsewhere.
+\end{proof}
+
+Consequently no decoder using even the full table can guarantee recovery
+at $\lceil(n-3)/2\rceil$ unit errors.
+
+\section{Why direct multiplication fails}
+For a correct input $z$ from $T$, consider instead
+\begin{equation}\label{eq:weighted}
+ \D^T(x,y)=2\sum_{A\in\sets}w_A I_z(A;x,y)+2n-4\qquad(x\ne y),
+ \quad \D^T(x,x)=0.
+\end{equation}
+Here the weights may even be signed. A caterpillar has an internal path,
+a cherry at each end and one leaf at each intermediate vertex. List
+the leaves along the path. Restricting to any four preserves their order,
+so the two earliest leaves pair against the latest two. An injective
+rank function specifies such a list.
+
+For distinct $a,b,r,s,t$, put the remaining taxa in a fixed middle order
+$M$, for example their label order. Consider
+\[
+ T_1=(a,b,M,t,r,s),\qquad T_2=(a,b,M,s,r,t).
+\]
+Both have cherry $ab$. The defect
+\[
+ E_i=\D^{T_i}(a,r)+\D^{T_i}(b,s)
+      -\D^{T_i}(a,s)-\D^{T_i}(b,r)
+\]
+vanishes for any distance additive on $T_i$, even with real edge lengths.
+Indeed every path from $a$ or $b$ to another leaf goes through their
+common neighbor, so $D(a,z)-D(b,z)$ is independent of the other leaf $z$.
+
+\begin{lemma}[Switch identity]\label{lem:switch}
+For arbitrary real weights, the displayed orders have first cherry $ab$
+and satisfy
+\[
+ E_2-E_1=2\bigl(w_{\{a,r,s,t\}}-w_{\{b,r,s,t\}}\bigr).
+\]
+Unequal weights here force at least one nonzero defect.
+\end{lemma}
+\begin{proof}
+For $x=a$ or $x=b$, every quartet containing $x,r$ separates them in both
+trees. There cannot be two other leaves earlier than $x$ or two later
+than $r$. Thus $\D^{T_1}(x,r)=\D^{T_2}(x,r)$.
+Every quartet containing $x,s$ separates them in $T_1$. In $T_2$, the
+only exception is $\{x,s,r,t\}$, which displays $xs\mid rt$. Therefore
+$\D^{T_1}(x,s)-\D^{T_2}(x,s)=2w_{\{x,r,s,t\}}$. Subtracting the defects
+gives the formula.
+\end{proof}
+
+\begin{theorem}[Universal rigidity]\label{thm:rigidity}
+All four-set weights are equal if and only if $E_2-E_1=0$ for every
+ordered choice of five distinct taxa. Requiring just the first-cherry
+equalities for all binary caterpillars forces uniformity. For nonuniform
+weights a switch supplies a tree on which \eqref{eq:weighted} fails
+a necessary equality for additivity.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:switch}, zero differences are equivalent to equality
+of adjacent weights $w_{R\cup\{a\}}=w_{R\cup\{b\}}$ for $|R|=3$ and
+$a,b\notin R$. For any four-sets $S,T$, repeatedly replace an element
+of $S\setminus T$ by one of $T\setminus S$. Each replacement decreases
+$|S\setminus T|$ by one, giving a path to $T$. Thus adjacent equalities
+force uniformity, which conversely gives every switch equality.
+The first-cherry hypothesis makes both defects vanish. If weights differ,
+some step of a replacement path has unequal weights, and the switch on
+their union supplies a nonzero defect.
+\end{proof}
+
+\begin{corollary}[Pendant adjustments]\label{cor:pendant}
+Adding $h_x+h_y$ to each off-diagonal distance preserves each cherry
+defect for arbitrary real $h$.
+\end{corollary}
+\begin{proof}
+Each of $h_a,h_b,h_r,h_s$ appears once with each sign.
+\end{proof}
+
+For the converse about tree metrics, let $w_A=c>0$. Off the diagonal,
+$\D^T=c\,d_z+(1-c)(2n-4)$. The internal edge lengths from Rhodes's
+metrization \cite{rhodes} are multiplied by $c$. The pendant length at
+a leaf whose neighbor subtends groups of sizes $u,v$ changes from $uv$
+to $cuv+(1-c)(n-2)\ge n-2$, since $u+v=n-1$ and $u,v\ge1$. Thus precisely
+the positive constant multipliers preserve additivity on every binary tree.
+
+\section{A forced neighbor-joining error}
+Consider the caterpillar in order $0,1,2,3,4,5$, with cherries $01,45$.
+Supply all quartets correctly, giving weight $t$ to $1235$ and weight
+one to every other quartet. Write $D=\D^T$. Neighbor joining
+\cite{saitou} minimizes $J_{ij}=4D_{ij}-\sum_z D_{iz}-\sum_z D_{jz}$.
+\begin{center}
+\begin{tabular}{lr@{\qquad}lr}
+\toprule
+Pairs & $J_{ij}$ & Pairs & $J_{ij}$\\
+\midrule
+$01,45$ & $-4t-124$ & $05,14$ & $-4t-76$\\
+$02,34$ & $-4t-100$ & $12,35$ & $-8t-96$\\
+$03,24$ & $-4t-84$ & $13,25$ & $-88$\\
+$04,15$ & $-80$ & $23$ & $-96$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{theorem}[First merge]\label{thm:nj}
+The displayed table gives every first-step criterion. For $t>0$, the
+minimizing pairs are exactly
+\[
+ \begin{cases}
+ \{01,45\}&0<t<7,\\
+ \{01,45,12,35\}&t=7,\\
+ \{12,35\}&t>7.
+ \end{cases}
+\]
+Neither $12$ nor $35$ is a cherry.
+\end{theorem}
+\begin{proof}
+For unit weights, counting the completions of each pair gives the upper
+triangle in lexicographic order
+\[
+ (8,14,18,20,20,\ 14,18,20,20,\ 16,18,18,\ 14,14,\ 8).
+\]
+Indeed for $i<j$ subtract $\binom{i}{2}+\binom{5-j}{2}$ same-side
+completions from $\binom{4}{2}$, double and add eight.
+The exceptional quartet displays $12\mid35$, adding $2(t-1)$ to exactly
+$D_{13},D_{15},D_{23},D_{25}$. Substitution gives the table.
+Only $-4t-124$ and $-8t-96$ can attain its lower envelope for $t>0$.
+Their difference is $4(t-7)$. The last assertion follows from the order.
+\end{proof}
+
+\begin{corollary}[Normalized weights]\label{cor:normalized}
+For $t>7$, dividing each weight by $t$ puts every weight in $(0,1]$
+and leaves exactly $12,35$ as minimizing pairs.
+\end{corollary}
+\begin{proof}
+The weights become $1$ and $1/t$. For $t\ne0$, off-diagonal distances
+satisfy $D'_{ij}=(D_{ij}-8)/t+8$. Each row has five such entries,
+so $J'_{ij}=(J_{ij}+48)/t-48$. This preserves the minimizers of
+Theorem~\ref{thm:nj} for positive $t$.
+\end{proof}
+
+At $t=8$, the normalized incorrect minima are $-62$, while the
+true-cherry criteria are $-123/2$. The first pair selected becomes
+a cherry in the output, so no tie rule can recover the correct topology.
+On the same input, \eqref{eq:score} recovers every quartet and the
+ordinary QDS metric.
+
+\paragraph{Scope of the formalization.}
+The finite model uses cherry pairs for five-leaf trees, matchings for
+quartets, injective neighborhood indices and ranks for caterpillars.
+It proves the numbered statements in those representations. The passage
+from graph restrictions to the finite model, simultaneous subdivision
+of edges, the published QDS metrization, the graph interpretation of
+neighbor joining and its reconstruction guarantee are mathematical
+inputs to the application. The executable uses rational arithmetic.
+The guarantee is deterministic and gives no statistical model for
+the confidence values.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{atteson}
+K. Atteson.
+The performance of neighbor-joining methods of phylogenetic reconstruction.
+\emph{Algorithmica} 25 (1999), 251\textendash{}278.
+\href{https://doi.org/10.1007/PL00008277}{doi:10.1007/PL00008277}.
+
+\bibitem{berry}
+V. Berry, T. Jiang, P. Kearney, M. Li and T. Wareham.
+Quartet cleaning: improved algorithms and simulations.
+\emph{European Symposium on Algorithms} (1999), 313\textendash{}324.
+\href{https://doi.org/10.1007/3-540-48481-7_28}{doi:10.1007/3-540-48481-7\_28}.
+See also \href{https://www.lirmm.fr/~vberry/Recherche/HDR/hdr.pdf}{Berry's
+survey}, Section 4 on quartet cleaning.
+
+\bibitem{rhodes}
+J.~A. Rhodes.
+Topological metrizations of trees, and new quartet methods of tree inference.
+\emph{IEEE/ACM Transactions on Computational Biology and Bioinformatics}
+17(6):2107\textendash{}2118, 2020.
+\href{https://doi.org/10.1109/TCBB.2019.2917204}{doi:10.1109/TCBB.2019.2917204}.
+
+\bibitem{yourdkhani}
+S. Yourdkhani and J.~A. Rhodes.
+Inferring metric trees from weighted quartets via an intertaxon distance.
+\emph{Bulletin of Mathematical Biology} 82:97, 2020.
+\href{https://doi.org/10.1007/s11538-020-00773-4}{doi:10.1007/s11538-020-00773-4}.
+
+\bibitem{saitou}
+N. Saitou and M. Nei.
+The neighbor-joining method: a new method for reconstructing phylogenetic trees.
+\emph{Molecular Biology and Evolution} 4(4):406\textendash{}425, 1987.
+\href{https://doi.org/10.1093/oxfordjournals.molbev.a040454}{doi:10.1093/oxfordjournals.molbev.a040454}.
+\end{thebibliography}
+\end{document}

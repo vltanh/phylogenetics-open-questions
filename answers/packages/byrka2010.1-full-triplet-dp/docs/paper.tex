@@ -1,0 +1,781 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,hmargin=24mm,vmargin=23mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype,tikz,needspace}
+\usetikzlibrary{arrows.meta,positioning}
+\setlength{\emergencystretch}{1.5em}
+\definecolor{ink}{RGB}{26,66,98}
+\definecolor{rust}{RGB}{158,70,32}
+\definecolor{teal}{RGB}{0,112,109}
+\usepackage[colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\bb}[1]{\binom{#1}{2}}
+\newcommand{\ttt}[1]{\binom{#1}{3}}
+\newcommand{\A}{\mathsf{A}}
+\newcommand{\B}{\mathsf{B}}
+\newcommand{\C}{\mathsf{C}}
+\newcommand{\D}{\mathsf{D}}
+\newcommand{\G}{\mathsf{G}}
+\newcommand{\ex}{\operatorname{ex}}
+\newcommand{\val}{\operatorname{val}}
+\newcommand{\den}{\operatorname{den}}
+\title{Optimal level-two networks for the full triplet set}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+An optimal binary level-two topology on any given number of leaves can be
+built as a chain of copies of the generator used by Byrka et al.\ for their
+$0.61$ guarantee. Only the bottom reticulation needs to carry a recursive
+subnetwork. The proof moves a largest attachment to that position, then
+replaces the other attachments by individual leaves. In fact every optimal
+topology, after suppressing redundant blocks, has at most one nontrivial child
+per block. An upper envelope of lines computes all optima through size
+$N$ in $O(N^2)$ arithmetic operations. The exact finite fractions converge from above to the root
+$0.610426439486259105\ldots$ of a sextic. We give a proof of the limit using
+a single quartic inequality.
+\end{abstract}
+
+\section{The full input and its optimal shape}
+A rooted triplet $xy\mid z$ pairs $x$ with $y$ below their common ancestor
+with $z$. For $n$ distinct labels the full input contains $3\ttt n$ triplets.
+A network displays a triplet if it contains a subdivision of that triplet.
+Different triplets may use different subdivisions. Write $T(N)$ for the
+number displayed by $N$. Every binary network displays at least one
+resolution per triple. We maximize the \emph{excess} $T(N)-\ttt n$.
+
+Byrka, Gawrychowski, Huber and Kelk \cite[Section 4, p.~71]{byrka}
+ask for an optimal full-input topology at level two. Their level-one algorithm
+uses a chain of galls. For level two their Theorem~3 uses a recursively
+populated generator to obtain a lower bound. Here the positions of the
+leaves in an optimal chain are determined by an integer recursion.
+Define $F(0)=F(1)=0$ and for $n\ge2$ put
+\begin{align}
+ K(a,b,c,d)&=d\left[\bb{a+b+c}+a(b+c)\right]+c\left[\bb a+ab\right],\label{eq:link}\\
+ F(n)&=\max_{\substack{a+b+c+d=n\\1\le d<n}}\{K(a,b,c,d)+F(d)\}.\label{eq:best}
+\end{align}
+The variables are nonnegative integers. Theorem~\ref{thm:chain} gives
+the optimum $\ttt n+F(n)$. In a maximizing link with $n\ge3$, hang individual
+leaves on the indicated arcs of Figure~1 and use an optimal chain of size
+$d$ below the sink. Finish with a leaf or a cherry.
+
+For instance, $(a,b,c,d)=(4,1,2,3)$ at $n=10$ gives
+$K=119$, then $F(3)=2$. The resulting topology displays $241$ of $360$
+triplets. After relabeling it guarantees the fraction $241/360$ of any
+input on these labels. Maximizing the score for one specified input is a different
+optimization problem.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=Stealth,
+    arc/.style={->,line width=0.85pt,ink},
+    v/.style={circle,draw=ink,fill=white,minimum size=5.3mm,inner sep=0pt,font=\small},
+    r/.style={v,fill=teal!12,draw=teal}]
+\node[v] (o) at (0,1.3) {0};
+\node[v] (i) at (-1.65,0) {1};
+\node[r] (j) at (1.65,0) {2};
+\node[r] (k) at (0,-1.45) {3};
+\draw[arc] (o) edge (i) (o) edge (j);
+\draw[arc] (i) to node[above,text=rust] {$a$} (j);
+\draw[arc] (i) to node[below left,text=rust] {$b$} (k);
+\draw[arc] (j) to node[below right,text=rust] {$c$} (k);
+\draw[arc] (k) to (0,-2.25);
+\node[below,text=teal] at (0,-2.25) {$d$ leaves};
+\begin{scope}[shift={(6.0,0)}]
+\node[v] (o) at (0,1.3) {0};
+\node[v] (i) at (-1.35,0.25) {1};
+\node[r] (j) at (-1.35,-1.05) {2};
+\node[r] (k) at (0,-1.7) {3};
+\draw[arc] (o) edge (i) (o) edge[bend left=28] (k);
+\draw[arc] (i) to[bend right=45] node[left,text=rust] {$a$} (j);
+\draw[arc] (i) to[bend left=45] node[right,text=rust] {$b$} (j);
+\draw[arc] (j) to node[below left,text=rust] {$c$} (k);
+\draw[arc] (k) to (0,-2.25);
+\node[below,text=teal] at (0,-2.25) {$d$ leaves};
+\end{scope}
+\node[text=ink] at (-2.55,1.2) {$\A$};
+\node[text=ink] at (3.6,1.2) {$\D$};
+\end{tikzpicture}
+\caption{The compressed forms. Shaded vertices are reticulations.
+On the left the masses $a,b,c$ correspond to arcs $C,D,E$ in
+\cite[Fig.~4]{byrka}. A chain uses the left form at every link.
+In the right form a parallel pair must be subdivided on at least one arc.}
+\end{figure}
+
+\section{From a network to a block count}
+The source convention is a finite directed acyclic graph with a unique
+root of degree $(0,2)$, splits of degree $(1,2)$, reticulations of degree
+$(2,1)$, and leaves of degree $(1,0)$, with indegree first.
+A single leaf is allowed as a recursive base. A block is a maximal
+biconnected subgraph of the underlying undirected graph. At level two
+each block contains at most two reticulations. A switching keeps one parent
+of each reticulation. It gives a rooted tree, possibly with unlabelled
+tips or unary vertices. Pruning and suppressing these does not affect
+triplets. Every subdivision extends to a switching since it prescribes at
+most one incoming arc at any reticulation. The converse follows by reading
+off the paths in the tree.
+
+The generator description is standard \cite[preprint, Definition~3 and
+Lemmas~6 and~13]{generators}. Here are details of its use. The two parents
+of a reticulation are connected to the root by paths avoiding that
+reticulation, so neither incoming arc is a bridge. Below a bridge the head
+is therefore a split or a leaf. Distinct nontrivial blocks cannot share a
+vertex since that would require degree at least four. At the top, either
+the root is an ordinary binary split into bridge children or its outgoing
+arcs lie in a nontrivial block. Every exit from that block is a bridge. A
+block with one exit can be deleted, preserving triplet displays since it
+has only one continuing subtree. Suppress these redundancies recursively.
+If the convention requires at least three exits, replace a two-exit block
+by a binary split. In every switching the two continuing subtrees are
+joined by just one split after suppression. Hence this replacement also
+preserves displays.
+
+Replace the subtrees at the exits by leaves. Removing those leaves and
+suppressing the resulting unary paths gives a generator, allowing parallel
+arcs. Its arc sides receive ordered lists of children on successive
+subdivision vertices. Each sink side receives one child. The assignments
+reverse the reduction provided no parallel pair is left unsubdivided.
+A bridge child has fewer leaves than its parent block. The catalogue uses
+the following numbering, with $ij$ denoting the arc from $i$ to $j$.
+\begin{center}
+\begin{tabular}{@{}clcl@{}}
+\toprule
+Generator & Arc sides in order & Sinks & Parallel constraint\\
+\midrule
+$\G$ & $01,01$ & $1$ & side 0 or 1 occupied\\
+$\A$ & $01,02,12,13,23$ & $3$ & \\
+$\D$ & $01,03,12,12,23$ & $3$ & side 2 or 3 occupied\\
+$\C$ & $01,02,13,14,23,24$ & $3,4$ &\\
+$\B$ & $01,03,12,14,23,24$ & $3,4$ &\\
+\bottomrule
+\end{tabular}
+\end{center}
+The arc and sink sides are numbered from zero, in that order. An ordinary split has two singleton
+lists of children and zero cross-child excess.
+
+Write $S_i$ for the mass of side $i$, the sum of its child sizes.
+Let $G_i$ be the sum of their excesses and
+$P_i=\sum_{h<k}x_{ih}x_{ik}$ for child sizes $x_{ih}$.
+For leaves from two different children on $i$ and one on $j$, let
+$1+e_{ij}$ be the number of supported resolutions. Use $e_{ii}=0$
+and zero rows for sinks. Write $1+e_{ijk}$ for distinct sides $i<j<k$.
+These counts depend only on the indicated sides. Indeed, in a switching
+mark the chosen exits, ignore branches without marks and suppress
+unmarked unary paths along each side. The remaining marks have just
+their original relative order. Choices inside any single marked child
+cannot change how it meets outside marks. With two leaves in one child
+and the third outside, the pair inside that child is forced. Three distinct
+marks on one arc form a fixed caterpillar.
+
+\begin{lemma}[Allocation count]\label{lem:count}
+Put $B_i=\sum_j e_{ij}S_j$. Direct counting gives $\ttt{\sum_i S_i}$
+plus the excess
+\begin{equation}
+ \sum_i(G_i+B_iP_i)+\sum_{i<j<k} e_{ijk} S_i S_j S_k.\label{eq:count}
+\end{equation}
+The allocation identity holds for arbitrary lists of sides with the
+stated multiplicities and zero diagonal.
+\end{lemma}
+\begin{proof}
+For the first side of mass $m$ and the remaining sides of total mass $n$,
+partition pairs and triples by side. This gives
+$\bb{m+n}=\bb m+\bb n+mn$ and
+$\ttt{m+n}=\ttt m+\ttt n+n\bb m+m\bb n$.
+Iteration on a list $X$ of child sizes yields
+$\bb{\sum X}=\sum_{x\in X}\bb x+P_X$.
+In the category with two leaves on a given side, exactly the $P_i$
+pairs from different children can gain additional resolutions. Subtract
+one per triple across all the categories. Triples within an individual
+child leave its excess, the two-side terms give $B_iP_i$, and triples on
+three sides give the final sum. Equivalently, when prefixing $x$ to a
+list of mass $m$, the side score increases by the child excess plus
+$B_i x m$.
+\end{proof}
+
+\begin{lemma}[Literal coefficients]\label{lem:probes}
+The probes in \texttt{checks/coefficients.json} are simple, acyclic
+binary graphs of level at most two. Their switching counts give the
+listed multiplicities. For a block $g$ the direct count equals
+$\ttt{n(g)}+\ex(g)$, where $\ex(g)$ uses these probe tables in
+\eqref{eq:count}.
+\end{lemma}
+\begin{proof}
+Put three successive single leaves on each arc and a fixed three-leaf
+tree below each sink. The recorded order places each tail before its
+head. Checking degrees identifies the root, tips and at most two
+reticulations. Enumerate binary parent assignments. Each vertex other
+than the root retains one incoming arc. For a proposed pair test whether
+a common ancestor is absent from the outside leaf's ancestor list. A
+resolution counts once if any assignment passes. Use the first two marks
+on a repeated arc and the first mark on every other selected side.
+This is a finite certificate checked by reduction in Lean. The order
+argument above transports these values to the allocation categories.
+Apply Lemma~\ref{lem:count} for the count.
+\end{proof}
+
+\section{An exchange argument}
+\begin{lemma}[Chain recursion]\label{lem:chain}
+The maximum in \eqref{eq:best} is attained for every $n\ge2$.
+We have $F(n)\le2\ttt n$, $F(2)=0$, and $F(n+1)>F(n)$ for $n\ge2$.
+For $n\ge3$ a maximizing link has $a+b+c\ge2$. Iteration therefore gives
+a chain ending at a leaf or cherry.
+\end{lemma}
+\begin{proof}
+The feasible vectors are exactly those in $\{0,\ldots,n\}^4$ satisfying
+the displayed constraints, a finite set containing $(n-1,0,0,1)$.
+All recursive arguments are smaller. For $s=a+b+c$ the partitions in
+Lemma~\ref{lem:count} give
+$a(b+c)\le\bb s$ and $c(\bb a+ab)\le\ttt s$.
+Hence $K+2\ttt d\le2\ttt{s+d}$, proving the bound by induction.
+Increasing $a$ by one strictly increases the contribution
+$d\bb s$ and decreases no other term. This proves strict growth by
+using an attaining vector at $n$. A link with $s=1$ has zero bonus, so
+it loses to the optimum when $n\ge3$.
+\end{proof}
+
+For the compressed forms write $X,Y,Z$ for the arm lists, with masses
+$a,b,c$ and pair masses $A,B,C$. The sink child has size $d$. Set
+\[
+ U=A+B+C+ab+ac+bc,\qquad
+ \begin{aligned}
+ M_\A&=d[U+a(b+c)]+c(A+ab),\\
+ M_\D&=d[U+ab]+c(A+B+ab).
+ \end{aligned}
+\]
+The value of a form is its $M$ plus all child excesses.
+
+\Needspace{9\baselineskip}
+\begin{lemma}[Concatenating sides]\label{lem:fold}
+Every block can be mapped to a compressed form with the same multiset
+of children and with value at least the original excess. The gain is
+the nonnegative margin in the table below.
+\end{lemma}
+\begin{proof}
+Write lists in their catalogue order, followed by the sink children. Juxtaposition
+concatenates lists. Use lower case for masses and $P_X$ for pair mass.
+For the fork use $([p],\varnothing,\varnothing;q)$ of type $\A$.
+For $\G$ with inputs $X,Y;w$ use $(XY,\varnothing,\varnothing;w)$ of
+type $\A$. Both margins are zero. For the other inputs the table gives
+the output and the margin. In the last rows $W=UVXYZT$, $h$ is the mass
+of child $p$ and $d$ that of $w$.
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Input & Output & Margin\\
+\midrule
+$\A(U,V,X,Y,Z;w)$ & $\A(UVX,Y,Z;w)$ & $(u+v)d(y+z)$\\
+$\D(U,V,X,Y,Z;w)$ & $\D(X,Y,UVZ;w)$ & $(u+v)(P_X+P_Y+xy)$\\
+$\C(U,V,X,Y,Z,T;p,w)$ & $\A(W,\varnothing,[p];w)$ &
+ $h(P_T+P_Y)+d(P_X+P_Z)$\\
+$\B(U,V,X,Y,Z,T;p,w)$ & $\A(W,\varnothing,[p];w)$ & $R$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\[
+ R=h(P_T+P_Y)+d(P_U+P_V+P_Z)+hd(t+u+v+y+z)
+   +d[(u+v)(t+x+y+z)+uv].
+\]
+Indeed $P_{XY}=P_X+P_Y+xy$ by Lemma~\ref{lem:count}. Mass and gains
+add under concatenation. Substituting these identities into $M$ and
+subtracting the probe expression of Lemma~\ref{lem:probes} gives the
+displayed polynomials. The child permutation in the $\D$ row moves
+$UV$ past $XY$. No feasibility condition is needed on the intermediate
+forms.
+\end{proof}
+
+\begin{lemma}[Moving a largest child to the sink]\label{lem:exchange}
+An attachment of size $h\ge d$ can be exchanged with the sink without
+decreasing value. Thus the sink may be made largest while preserving
+the child multiset and total size.
+\end{lemma}
+\begin{proof}
+The pair partition used in Lemma~\ref{lem:fold} makes the value
+independent of the order on each arm. Remove the selected attachment
+from its arm, write $t$ for that arm's remaining mass, and let $A,B,C$
+refer to the pair masses after removal. The other arms keep their
+original masses. Put $L=A+B+C$. Reinserting mass $u$ adds $ut$ to the
+affected pair mass. Substitution with $u=h$ and $u=d$ gives the change
+in value as $(h-d)$ times the entry below.
+\begin{center}
+\begin{tabular}{@{}cll@{}}
+\toprule
+Arm & $\A$ & $\D$\\
+\midrule
+$X$ & $L+2bt+ct$ & $L+2bt$\\
+$Y$ & $L+ac+2at+ct$ & $L+2at$\\
+$Z$ & $B+C+ab+2at+bt$ & $C+ab+at+bt$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The child gains cancel. Every entry is nonnegative, and the bag of
+children has a maximum since it contains at least the sink.
+\end{proof}
+
+\begin{lemma}[Cost of splitting children]\label{lem:cost}
+Suppose every arm child of size $x$ has excess $g\le F(x)$ and
+$1\le x\le d$. Replacing each arm child by its individual leaves cannot
+decrease the value. The increase is strict if any arm child has size
+greater than one.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:chain} we have $g\le2\ttt x$. The elementary
+identities $x\bb x=3\ttt x+2\bb x$ and $2\bb x+x=x^2$ follow by
+induction. Hence $g\le d\bb x$, strictly if $x>1$.
+Put $I_X=\sum_{x\in X}\bb x$, and similarly for $Y,Z$. By
+Lemma~\ref{lem:count} the pair mass on $X$ increases by $I_X$, since
+a list of $a$ singleton leaves has pair mass $\bb a$ as in
+Lemma~\ref{lem:fold}. The increase of the cross-child bonus is exactly
+\[
+ d(I_X+I_Y+I_Z)+c(I_X+\mathbf{1}_{\D}I_Y).
+\]
+Its first term pays for every lost child gain.
+\end{proof}
+
+\Needspace{14\baselineskip}
+For the singleton arms the respective bonuses are $K$ and
+\[
+ K_\D(a,b,c,d)=d\left[\bb{a+b+c}+ab\right]+c\bb{a+b}.
+\]
+
+\begin{lemma}[Comparison of the compressed forms]\label{lem:comparison}
+For $s=a+b+c>0$ and $d>0$, either singleton-arm bonus plus $F(d)$
+is at most $F(s+d)$.
+\end{lemma}
+\begin{proof}
+For $\A$ this is Lemma~\ref{lem:chain}. In $\D$ suppose $a\ge b$ by
+symmetry. If $d\ge b$ then $K-K_\D=c(ad-\bb b)\ge0$. If $d<b$,
+the identities of Lemmas~\ref{lem:count} and~\ref{lem:cost} give
+\[
+ K(a,d,c,b)-K_\D(a,b,c,d)=
+ (b-d)\left[\bb a+\bb c-\frac{bd}{2}\right]+c\left[ab-\bb b\right].
+\]
+Here $2\bb a\ge b(b-1)\ge bd$. This comparison replaces the link
+by a feasible one with sink size $b$ and the same total. By monotonicity
+from Lemma~\ref{lem:chain}, $F(b)\ge F(d)$.
+\end{proof}
+
+\begin{lemma}[The block bound]\label{lem:bound}
+If each child of a reduced block of size $n$ has positive size $x<n$
+and gain at most $F(x)$, the block has excess at most $F(n)$. Equality
+forces zero concatenation margin and a child multiset consisting of
+$s>0$ leaves and one child of size $d>0$ with gain $F(d)$, where $s+d=n$.
+Every derivation in the binary catalogue therefore has excess at most $F(n)$.
+\end{lemma}
+\begin{proof}
+Apply Lemma~\ref{lem:fold}, followed by Lemma~\ref{lem:exchange}.
+All arm children satisfy the conditions of Lemma~\ref{lem:cost}.
+Split them into leaves, then bound the remaining sink excess by $F(d)$.
+Since $d<n$, Lemma~\ref{lem:comparison} applies. Equality throughout
+requires zero initial margin, only leaves on the arms and equality at
+the sink. Both rearrangements preserve the child multiset. The general
+bound follows by induction starting with a leaf.
+\end{proof}
+
+\begin{theorem}[Finite optimal topology]\label{thm:chain}
+For every $n\ge1$ the maximum full-input score of a binary level-two
+network is $\ttt n+F(n)$. A chain of $\A$ links attains it. In every
+optimal network, once redundant one-exit blocks have been suppressed,
+at most one child of any block is larger than a leaf. That child must
+itself be optimal.
+\end{theorem}
+\begin{proof}
+In the catalogue a cherry is a fork of leaves. Use the chain from
+Lemma~\ref{lem:chain}. At each link put empty lists on sides $0,1$
+and singleton leaves on $2,3,4$. The $\A$ row of Lemma~\ref{lem:fold}
+has zero margin. Its formula and the pair identity in
+Lemma~\ref{lem:count} give exactly $K$ plus the sink gain. This realizes
+$F(n)$ by induction. The link has at least three exits and its generator
+has no parallel arcs. Joining at bridges thus gives an admissible
+network under either exit convention. Lemma~\ref{lem:bound} supplies
+optimality and the assertion about children, recursively down the
+optimal attachment. The graph interpretation in Section~2 transfers
+the catalogue result to networks.
+\end{proof}
+
+The assertion about all optima does not specify a unique generator at
+every link. For instance at $n=3$, either compressed form with
+$(a,b,c,d)=(1,1,0,1)$ displays all resolutions.
+
+\Needspace{15\baselineskip}
+\section{The worst input at a fixed size}
+\begin{theorem}[Optimal universal guarantee]\label{thm:guarantee}
+At $n\ge3$ the best fraction guaranteed against any nonempty input on
+$n$ labels is
+\[
+ p_n=\frac{\ttt n+F(n)}{3\ttt n}.
+\]
+The same bound holds for nonnegative weights of positive total.
+\end{theorem}
+\begin{proof}
+Take an attaining chain in Theorem~\ref{thm:chain}. Represent a
+triplet by the two injections of three ordered positions that exchange
+its first two labels. There are $6\ttt n$ injections by the falling
+factorial count. Let $f$ be the display indicator on injections, so
+$\sum f=2(\ttt n+F(n))$. Split the weight of each input triplet
+between its two orders. For a fixed injection $i$ the sum
+$\sum_{\sigma} f(\sigma i)$ over label permutations is independent
+of $i$. Any bijection between the ordered images of two injections
+extends to a permutation, and right multiplication permutes the
+summands. Summing over $i$ gives $n!\sum f$. Thus the average weighted
+score is $p_n$ times the total weight, and some permutation attains
+at least the average. The full input with unit weights gives the reverse
+inequality by the same theorem.
+\end{proof}
+
+A chain has $O(n)$ vertices. Theorem~1 of \cite{byrka} gives a
+deterministic labeling in $O(n^3+n|T|)$ time for input $T$. In
+\texttt{checks/chain.py}, ordered display queries use the highest link
+touched by the triple. If two leaves continue below the sink they
+pair together. Otherwise map each occupied side to its probe marks
+in relative order. This costs constant time from the precomputed leaf
+positions. For each subset of fixed positions and their assigned slots
+store the counts of supported completions with all free slots in each
+suffix of the leaf order. For a nonempty free set, bucket each supported
+ordered triple by its first free slot and take suffix sums. Fully fixed
+queries use the display test directly. These tables cost $O(n^3)$ work
+and space.
+
+At the next slot the conditional display probability equals the
+applicable count divided by the number of injections of the remaining
+free positions. For each input triplet all candidates outside its
+labels have the same contribution. Compute this baseline once and add
+only the corrections for its unassigned labels. If no outside candidate
+is available, any baseline works, including zero. Choosing a maximal
+total correction cannot decrease conditional expectation. The resulting
+$O(n|T|+n^2)$ work after preprocessing counts arithmetic operations.
+The implementation takes integer weights and clears the falling
+factorial denominators at each step.
+
+\section{Computing the optimal links}
+\begin{theorem}[Upper envelopes]\label{thm:sweep}
+For $s=a+b+c$, fix $a$ and put $q=s-a$. Define
+\[
+ u=\min\left(q,\left\lfloor\frac{a+2q+1}{4}\right\rfloor\right),
+ \qquad I(a,q)=u\left[\bb a+a(q-u)\right].
+\]
+Then $F(n)$ for $n\ge2$ is the maximum over positive $s+d=n$ of
+\[
+ F(d)+d\bb s+\max_{0\le a\le s}\{I(a,s-a)+d\,a(s-a)\}.
+\]
+The envelope can be evaluated by the line deletion rules below.
+\end{theorem}
+\begin{proof}
+The objective depending on $c$ has twice its value equal to
+$a c(a+2q-1-2c)$ by Lemma~\ref{lem:cost}. For $0\le c<u$ we have
+$1+2c+2u\le a+2q$, while for $u<c\le q$ the inequality reverses.
+Subtracting the two quadratic values proves the choice $c=u$.
+Conversely each such choice is feasible. Apply Lemma~\ref{lem:chain}
+and maximize first over $a$ and then over the size split.
+
+For fixed $s$, candidates $i,s-i$ have the same slope. Keep the
+larger intercept. The slopes $i(s-i)$ increase strictly up to
+$\lfloor s/2\rfloor$ since the increment is $s-2i-1$.
+For consecutive lines with slopes $p<q<r$ and intercepts $u,v,w$,
+discard the middle one if
+\[
+ (u-v)(r-q)\ge(v-w)(q-p).
+\]
+It cannot exceed both neighbors, by comparing the two crossing points.
+Insert in slope order and repeat this test on the final three lines
+until consecutive crossing points increase strictly. Query in increasing
+$d$. Whenever the next line meets or beats the first, discard the first,
+since their slopes preserve this order at all later arguments.
+At termination the first remaining line is maximal by the ordered
+crossings.
+\end{proof}
+
+Each line is inserted once and discarded at most once. For each $s<N$,
+construct the envelope in $O(s)$ work and update it while $d$ increases
+from $1$ through $N-s$. Process totals $n$ in increasing order so $F(d)$
+is already known. This gives $O(N^2)$ arithmetic operations and
+$O(N^2)$ words including the active envelopes. The coefficients and
+cross products have polynomial magnitude. Record the maximizing split
+and line to reconstruct the topology in linear output time.
+The algorithm can start at $n=3$ with $s\ge2$ by strict growth.
+
+\section{The limiting guarantee}
+The catalogue manuscript \cite{related} gives the exact limiting
+fraction by bounding the generators directly. The finite exchange
+argument permits a proof using only the optimal chain. Define
+$\lambda_n=F(n)/\ttt n$ for $n\ge3$, extend it by $2$ at smaller
+sizes, and put $\lambda=\inf_n\lambda_n$.
+
+\begin{lemma}[Deleting a leaf]\label{lem:delete}
+For $n\ge1$,
+\[
+ (n-3)F(n)\le n F(n-1).
+\]
+\end{lemma}
+\begin{proof}
+With $v=(a,b,c,d)$ and $n=\sum_i v_i$, the identities of
+Lemmas~\ref{lem:count} and~\ref{lem:cost} give
+\[
+ \sum_i v_i K(v-e_i)=(n-3)K(v),
+\]
+where zero terms are omitted. Each monomial counts selections of three
+distinct leaves, using binomial coefficients for repeated sides.
+Exactly $n-3$ deletions spare each selection. The recursion inequality
+$K(v)+F(d)\le F(n)$ extends to $s=0$ by equality and to $d=0$ by
+comparing $K(a,b,c,0)$ with $K(a,b,0,c)$ if $a,c>0$. In the remaining
+cases with $d=0$ the bonus vanishes.
+Choose a maximizing link by Lemma~\ref{lem:chain}. Sum the recursion
+inequality after each deletion. The sink terms contribute
+$sF(d)+dF(d-1)\ge(n-3)F(d)$ by induction. Adding the displayed
+identity proves the bound, starting with $F(1)=0$.
+\end{proof}
+
+\begin{lemma}[Normalized limits]\label{lem:limit}
+The sequence $\lambda_n$ is nonincreasing and tends to $\lambda$.
+For every positive integer $m$,
+$\lim_{k\to\infty}6F(km)/k^3=\lambda m^3$.
+\end{lemma}
+\begin{proof}
+From Lemma~\ref{lem:cost} one obtains
+$6\ttt n=n^3-3n^2+2n$. Thus $(n-3)\ttt n=n\ttt{n-1}$.
+Use Lemma~\ref{lem:delete} for $n>3$ and the upper bound from
+Lemma~\ref{lem:chain} at the small sizes. The ratios are nonnegative,
+so converge to their infimum. Multiplication by
+$6\ttt{km}/k^3=m^3-3m^2/k+2m/k^2$ gives the second claim.
+\end{proof}
+
+Write
+\[
+ H(a,b,c,d)=3\{d[(a+b+c)^2+2a(b+c)]+c(a^2+2ab)\}.
+\]
+\begin{theorem}[Variational formula]\label{thm:variational}
+The number $\lambda$ is the least $r$ satisfying
+\begin{equation}
+ H(a,b,c,d)\le r[(a+b+c+d)^3-d^3]\label{eq:variational}
+\end{equation}
+for nonnegative integers with $a+b+c>0$, $d>0$.
+The inequality at $r=\lambda$ extends to real $a,d>0$ and $b,c\ge0$.
+It suffices for an upper bound to establish it on
+$(x,1-x-z,z,t)$ for $0\le x\le1$ and arbitrary real $z,t$.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:cost} gives
+$6K=H-3[d(a+b+c)+ac]$.
+Apply Lemma~\ref{lem:chain} at the vector multiplied by $k$, divide
+by $k^3$ and apply Lemma~\ref{lem:limit}. This gives
+\eqref{eq:variational} for $\lambda$. For the real extension take floors
+of $k$ times the components and divide by $k^3$. The scaled floors
+converge to the prescribed vector and the required positive components
+are eventually positive.
+
+Conversely, any such $r$ is nonnegative. Induction on an attaining
+link gives $6F(n)\le rn^3$, so taking limits gives $\lambda\le r$.
+Normalization by $a+b+c$ proves sufficiency of the indicated test.
+For example, the integer vector
+$(3874368186,665505207,2602689300,2857437307)$ in
+\eqref{eq:variational} gives $(1+\lambda_n)/3>0.610426439486259105$
+for every $n$.
+\end{proof}
+
+\Needspace{16\baselineskip}
+\section{A quartic certificate}
+Put
+\[
+ J(x)=3+6x-6x^2,\quad U(x)=3x(2-x)^2/8,\quad
+ L(r,x)=12r(r-U(x))-(J(x)-3r)^2.
+\]
+To seek equality in the square bound below, first require a double
+root of $L(r,x)$ in $x$. The derivative equation gives $r=\alpha(x)$.
+The condition $L(\alpha(x),x)=0$ then leads to $P(x)=0$, where
+\begin{align*}
+ P(p)&=18p^6+210p^5+731p^4-1888p^3+360p^2+608p-208,\\
+ D(p)&=3p^2+8p-4,\qquad
+ \alpha(p)=\frac{-8(2p-1)(2p^2-2p-1)}{D(p)}.
+\end{align*}
+Take the interval
+$I=[54243390671549121551,54243390671549121552]/10^{20}$.
+
+\begin{lemma}[A sharp square bound]\label{lem:stationary}
+There is a root $p$ of $P$ in $I$. For any such $p$, put $r=\alpha(p)$.
+Then
+\[
+ 831279318458777316<10^{18}r<831279318458777317.
+\]
+For $0\le x\le1$ and all real $z,t$,
+\[
+ H(x,1-x-z,z,t)\le r[(1+t)^3-t^3].
+\]
+Equality holds precisely when
+\[
+ x=p,\qquad z=(2-p)/4,\qquad t=(J(p)-3r)/(6r).
+\]
+\end{lemma}
+\begin{proof}
+At the left endpoint of $I$ the polynomial $P$ is positive, at the right
+negative. Continuity gives a root. Write $l,u$ for these endpoints.
+The denominator is positive throughout. Lower bound $r$ by
+$8(2l-1)(1+2l-2u^2)/D(u)$ and upper bound it by
+$8(2u-1)(1+2u-2l^2)/D(l)$. These rational bounds imply the stated
+interval.
+
+For arbitrary $r$ the following identity completes the squares in
+$t$ and $z$.
+\begin{align*}
+ &12r\{r[(1+t)^3-t^3]-H(x,1-x-z,z,t)\}\\
+ &\qquad =[6rt-(J(x)-3r)]^2 + L(r,x)
+            +\tfrac92 rx(4z-2+x)^2.
+\end{align*}
+For $r=\alpha(p)$ expand the remaining term as
+\begin{align*}
+ L(r,x)&=(x-p)^2 V(p,r,x)
+             +3(2p^2-2p-1)P(p)/D(p)^2,\\
+ V(p,r,x)&=-108p^2-9pr+144p-18r-36x^2
+               +x(-72p-9r/2+72).
+\end{align*}
+The second term of $L$ vanishes. On
+$0.54\le p\le0.55$, $0.83\le r\le0.84$, the linear coefficient in $x$
+is at least $28$. Since $x^2\le x\le1$,
+\[
+ V\ge -108(0.55)^2-9(0.55)(0.84)+144(0.54)-18(0.84)-8>0.
+\]
+All terms in the completed identity are nonnegative. Equality first
+forces $x=p>0$, then both remaining squares to vanish, as claimed.
+\end{proof}
+
+\Needspace{16\baselineskip}
+\begin{theorem}[Exact limiting fraction]\label{thm:sharp}
+The infimum $\tau=\lim_{n\to\infty}p_n$ is the unique root in
+$[0.61,0.62]$ of
+\begin{align*}
+ Q(y)={}&59049y^6-5095710y^5+110524257y^4+207716616y^3\\
+ &\quad -212930640y^2-6938112y+21413824.
+\end{align*}
+It lies strictly between $0.610426439486259105$ and
+$0.610426439486259106$.
+\end{theorem}
+\begin{proof}
+The upper bound in Lemma~\ref{lem:stationary} gives $\lambda\le r$
+by Theorem~\ref{thm:variational}. Its equality vector has
+$p>0$, $z>0$, $1-p-z>0$ and $t>0$ by the given intervals.
+The real inequality of the same theorem gives $r\le\lambda$.
+By Lemma~\ref{lem:limit}, $\tau=(1+\lambda)/3$ is the limit and infimum. Substitution gives the stated rational bounds.
+For the polynomial identity, direct expansion gives
+$D(p)^6 Q((1+\alpha(p))/3)=64P(p)W(p)$ with
+\begin{align*}
+ W(p)={}&75497472p^{12}+229638144p^{11}-1519403008p^{10}\\
+ &-3401540608p^9+16533609480p^8-10728773616p^7\\
+ &-13278534690p^6+16351120782p^5-2868953205p^4\\
+ &-2325813888p^3+773687208p^2+71324960p-35307472.
+\end{align*}
+Finally $Q'$ is positive on $[0.61,0.62]$.
+Indeed, replacing $y$ by $0.61$ in its positive terms and by $0.62$
+in its negative terms gives a positive lower bound. Thus the interval
+isolates the root.
+\end{proof}
+
+\section{Arbitrary fixed level}
+The following representation results apply when more reticulations
+are allowed. They also give an independent way to compute the finite
+optimum from the complete generator catalogue.
+
+\begin{lemma}[Side optimization]\label{lem:side}
+For any child value function $E$ on the nonnegative integers, let
+$H_B(s)$ maximize $\sum_i E(x_i)+B\sum_{i<j}x_i x_j$ over positive
+compositions of $s$. Allow the empty list at zero. Then
+\[
+ H_B(0)=0,\qquad
+ H_B(s)=\max_{1\le a\le s}\{E(a)+H_B(s-a)+Ba(s-a)\}\quad(s>0).
+\]
+The maximum is attained. Permuting a side list preserves the score,
+and given the side masses and coefficients the maxima for all edge sides
+can be attained simultaneously.
+\end{lemma}
+\begin{proof}
+The enumeration starting with the empty list and prefixing every
+allowed $a$ gives precisely the compositions by induction. Each such
+space is finite and nonempty. Lemma~\ref{lem:count} gives the displayed
+recursion by conditioning on the first entry, and shows that the pair
+mass depends only on the sum and the sum of the within-child binomials.
+Both are invariant under permutation. The term involving three sides
+is fixed at the given masses. Choose a maximizing list on each side
+independently.
+\end{proof}
+
+\begin{theorem}[Finite recipe recursion]\label{thm:recipe}
+A recipe consists of child sizes $s_i$ and a nonnegative bonus $b$.
+Let $\mathcal R_n$ be finite nonempty recipe families for $n\ge2$,
+with $s_i<n$. Start at zero value for $n\le1$ and put
+\[
+ V(n)=\max_{\rho\in\mathcal R_n}
+         \left(b(\rho)+\sum_i V(s_i(\rho))\right).
+\]
+This equation has a recursively defined optimum. At every size a
+finite derivation attains it, and it bounds any derivation, allowing
+children of equal sizes to have different values.
+\end{theorem}
+\begin{proof}
+The smaller sizes make recursion well founded. Replacing recursive
+calls outside the smaller range by zero leaves every candidate
+unchanged, giving the stated equation. Induction on a derivation
+bounds each child by its optimum and the result by the root maximum.
+Conversely choose an attaining root recipe and apply strong induction
+on size to choose finite attaining derivations for its children.
+\end{proof}
+
+\Needspace{13\baselineskip}
+\begin{proposition}[Finite state bounds]\label{prop:bounds}
+If $S<n$, each entry of a positive composition of $S$ lies between
+$1$ and $n-1$. If $\sum_i S_i\le n$ and $0\le e_{ij}\le2$, then
+$B_i\le2n$. A binary generator with $k\ge1$ reticulations has at most
+$5k-2$ sides. Through size $N$ there are at most $(N+1)^m$ mass
+vectors for $m$ sides and at most $(N+1)^2(2N+1)$ side transitions.
+\end{proposition}
+\begin{proof}
+Each entry is at most the sum, and each coefficient term at most twice
+the corresponding mass. Write $u$ for the number of nonroot splits and
+$v$ for the number of sinks. The arc count is
+$2+2u+(k-v)=u+2k$ by degree balance. Thus $u=k+v-2$, and adding $v$
+sink sides gives $3k+2v-2\le5k-2$. The last bounds count vectors
+in $\{0,\ldots,N\}^m$ and transitions $(s,B,a)$ with $0\le s\le N$,
+$0\le B\le 2N$ and $1\le a\le s$.
+\end{proof}
+
+At fixed positive level $k$ the degree bound makes the generator list
+finite. Enumerate the binary split and admissible mass vectors,
+requiring positive sink masses and subdividing parallel pairs on at
+least one arc. Compute $V(n)$ from smaller child sizes, using the side
+tables and the three-side term. Then compute the side table at $n$.
+Each mass vector is used only at its own total. The resulting bounds
+are $O_k(N^{5k-2}+N^3)$ arithmetic operations and $O_k(N^2)$ words
+with reconstruction pointers. At level two this gives a full-catalogue
+check against the quadratic chain algorithm.
+
+\paragraph{Verification boundary.}
+The Lean model uses the generator lists, labelled probe graphs and
+recursive derivations described here. It proves the numbered results
+in that representation, including the algebraic bounds and the
+transitive averaging inequality. The passage from arbitrary network
+graphs to the representation uses the cited decomposition and the
+switching argument in Section~2. The algorithmic work estimates and
+the graph implementation are mathematical and executable checks.
+The theorem map and audit instructions accompany the source.
+
+\begin{thebibliography}{9}
+\bibitem{byrka}
+J.~Byrka, P.~Gawrychowski, K.~T.~Huber and S.~Kelk.
+Worst-case optimal approximation algorithms for maximizing triplet
+consistency within phylogenetic networks.
+\emph{Journal of Discrete Algorithms} 8 (2010), 65\textendash{}75.
+\href{https://doi.org/10.1016/j.jda.2009.01.004}{doi:10.1016/j.jda.2009.01.004}.
+\bibitem{generators}
+L.~van Iersel, J.~Keijsper, S.~Kelk, L.~Stougie, F.~Hagen and T.~Boekhout.
+Constructing level-2 phylogenetic networks from triplets.
+\emph{IEEE/ACM Transactions on Computational Biology and Bioinformatics}
+6 (2009), 667\textendash{}681.
+\href{https://doi.org/10.1109/TCBB.2009.22}{doi:10.1109/TCBB.2009.22}.
+The generator lemma numbers refer to the
+\href{https://arxiv.org/abs/0707.2890v1}{preprint}.
+\bibitem{related}
+\emph{The exact level-two guarantee for rooted triplet consistency}.
+Catalogue manuscript for
+\href{https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/vaniersel2009.7-exact-level-two}{\texttt{vaniersel2009.7}}.
+\end{thebibliography}
+\end{document}
