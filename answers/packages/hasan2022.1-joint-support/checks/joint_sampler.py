@@ -1,13 +1,8 @@
 #!/usr/bin/env python3
-"""Tree-linear joint score sampler under an explicit finite-state Markov model.
-
-The streaming sampler exactly realizes the model's one-site covariance, not its
-non-Gaussian distribution. Averaging and distance correction are explicit options.
-Exact Fraction routines below are small-instance verification/reference routines;
-they intentionally form factors/dense matrices and are NOT the streaming algorithm.
-"""
+"""Joint score sampling by finite state counts or a Gaussian covariance factor."""
 from __future__ import annotations
 import argparse
+from bisect import bisect_right
 from fractions import Fraction as Q
 import itertools
 import json
@@ -20,14 +15,14 @@ def frac(x):
 
 
 def load_model(obj):
-    r = int(obj['states'])
+    r = obj['states']
     parents = obj['parents']
-    if r < 1 or not parents or parents[0] is not None:
+    if type(r) is not int or r < 1 or not parents or parents[0] is not None:
         raise ValueError('positive state count and root with null parent required')
-    if any(not isinstance(p, int) or not 0 <= p < v for v,p in enumerate(parents[1:],1)):
+    if any(type(p) is not int or not 0 <= p < v for v,p in enumerate(parents[1:],1)):
         raise ValueError('parents must precede their children')
     refs = obj['references']
-    if any(not isinstance(v,int) or not 0 <= v < len(parents) for v in refs):
+    if any(type(v) is not int or not 0 <= v < len(parents) for v in refs):
         raise ValueError('reference indices must be existing vertices')
     cats = []
     for c in obj['classes']:
@@ -35,10 +30,12 @@ def load_model(obj):
         root = list(map(frac,c['root']))
         cp = c.get('parents',parents)
         cr = c.get('references',refs)
-        if not cp or cp[0] is not None or any(not isinstance(p,int) or not 0<=p<v for v,p in enumerate(cp[1:],1)):
+        if not cp or cp[0] is not None or any(type(p) is not int or not 0<=p<v for v,p in enumerate(cp[1:],1)):
             raise ValueError('each class requires parent-before-child order')
-        if len(cr)!=len(refs) or any(not isinstance(v,int) or not 0<=v<len(cp) for v in cr):
+        if len(cr)!=len(refs) or any(type(v) is not int or not 0<=v<len(cp) for v in cr):
             raise ValueError('each class must map every output reference to a vertex')
+        if not c['transitions'] or c['transitions'][0] is not None:
+            raise ValueError("the root transition must be null")
         P = [None]+[[list(map(frac,row)) for row in a] for a in c['transitions'][1:]]
         if len(root)!=r or any(x<0 for x in root) or sum(root)!=1 or weight<0:
             raise ValueError('invalid class/root probabilities')
@@ -58,7 +55,7 @@ def load_model(obj):
 
 
 def expand_classes(model):
-    """Condition on query nucleotide; C includes this expansion."""
+    """Condition each category on the query nucleotide."""
     r=model['r']
     out=[]
     for category,cat in enumerate(model['cats']):
@@ -76,7 +73,7 @@ def expand_classes(model):
 
 
 def moments_factor(model):
-    """Exact rational weighted factor (verification only, not scalable sampling)."""
+    """Build the dense reference factor for small examples."""
     r,n,m=model['r'],len(model['parents']),len(model['refs'])
     classes=expand_classes(model)
     mu=[sum(c['weight']*c['mu'][i] for c in classes) for i in range(m)]
@@ -122,7 +119,7 @@ def source_moments(model):
 
 
 class JointSampler:
-    """Preprocess/draw O(sum_c r^2 n_c + C r m); no dense output matrix.
+    """Preprocess/draw O(sum_c r^2 n_c + C r m) arithmetic operations.
 
     Model storage O(sum_c r^2 n_c + C r m), O(max_c n_c r+m) working storage.
     C counts query-state-conditioned classes. Distinct reference vertices give
@@ -189,24 +186,146 @@ def dumpable(obj):
     return obj
 
 
+def tickets(probabilities):
+    """Cumulative integer endpoints for one rational categorical law."""
+    d = math.lcm(*(p.denominator for p in probabilities))
+    cuts = tuple(itertools.accumulate(int(p*d) for p in probabilities))
+    if not cuts or cuts[-1] != d or any(p < 0 for p in probabilities):
+        raise ValueError("invalid probabilities")
+    return cuts
+
+
+def tally(rng, cuts, n):
+    row = [0] * len(cuts)
+    for _ in range(n):
+        row[bisect_right(cuts, rng.randrange(cuts[-1]))] += 1
+    return row
+
+
+class FiniteSampler:
+    """Sample score averages from the finite model using integer counts."""
+
+    def __init__(self, model):
+        self.model = model
+        self.weights = tickets([cat["weight"] for cat in model["cats"]])
+        self.tables = []
+        for cat in model["cats"]:
+            edges = [None] + [[tickets(row) for row in P] for P in cat["P"][1:]]
+            self.tables.append((tickets(cat["root"]), edges))
+
+    def draw(self, rng, sites=1, class_scope="site", *, split=tally):
+        if type(sites) is not int or sites <= 0:
+            raise ValueError("sites must be a positive integer")
+        if class_scope == "site":
+            sizes = split(rng, self.weights, sites)
+        elif class_scope == "alignment":
+            sizes = [sites*k for k in split(rng, self.weights, 1)]
+        else:
+            raise ValueError("invalid class scope")
+        r = self.model["r"]
+        total = [Q(0)] * len(self.model["refs"])
+        for n, cat, (root, edges) in zip(sizes, self.model["cats"], self.tables):
+            if not n:
+                continue
+            for q, count in enumerate(split(rng, root, n)):
+                if not count:
+                    continue
+                rows = [[count if q == j else 0 for j in range(r)]]
+                for v, parent in enumerate(cat["parents"][1:], 1):
+                    child = [0] * r
+                    for a, k in enumerate(rows[parent]):
+                        if k:
+                            batch = split(rng, edges[v][a], k)
+                            for b, amount in enumerate(batch):
+                                child[b] += amount
+                    rows.append(child)
+                for i, v in enumerate(cat["refs"]):
+                    total[i] += sum(s*c for s, c in zip(self.model["scores"][i][q], rows[v]))
+        return [x/sites for x in total]
+
+
+def placement_support(sampler, decide, rng, sites, replicates, class_scope="site"):
+    """Count every decision, including any tie or failure label returned by decide."""
+    if type(replicates) is not int or replicates <= 0:
+        raise ValueError("replicates must be a positive integer")
+    counts = {}
+    for _ in range(replicates):
+        result = decide(sampler.draw(rng, sites, class_scope))
+        counts[result] = counts.get(result, 0) + 1
+    return {label: Q(count, replicates) for label, count in counts.items()}
+
+
+def jc_placement(parents, references, lengths):
+    """Root the supplied parent-first placement at the query, with null root length."""
+    if not lengths or lengths[0] is not None or len(lengths) != len(parents):
+        raise ValueError("give a null root length and each child edge length")
+    if any(not math.isfinite(x) or x < 0 for x in lengths[1:]):
+        raise ValueError("lengths must be finite and nonnegative")
+    kernels = [None] + [jc(Q(math.exp(-4 * float(d) / 3))) for d in lengths[1:]]
+    return load_model(dict(states=4, parents=parents, references=references,
+                           classes=[dict(weight=1, root=[Q(1, 4)]*4, transitions=kernels)]))
+
+
+def jc_distance(h):
+    """Return a saturation flag outside the finite JC domain."""
+    h = Q(h)
+    if h < 0 or h > 1:
+        raise ValueError("expected mismatch proportion")
+    if 4*h >= 3:
+        return None
+    if 4*h < 2:
+        return -0.75 * math.log1p(-float(4*h/3)) if h else 0.0
+    remaining = 1 - 4*h/3
+    return 0.75 * (math.log(remaining.denominator) - math.log(remaining.numerator))
+
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('model');p.add_argument('--replicates',type=int,default=5)
     p.add_argument('--sites',type=int,default=1000);p.add_argument('--seed',type=int,default=7)
     p.add_argument('--class-scope',choices=['site','alignment'],default='site',help='resample class each site, or choose once for the whole alignment')
     p.add_argument('--exact-moments',action='store_true',help='small-instance dense reference calculation')
-    p.add_argument('--jc-linearization',action='store_true',help='scale score noise by 1/(1-4h/3); mismatch scores only')
-    args=p.parse_args();model=load_model(json.load(open(args.model)))
+    p.add_argument('--jc-linearization',action='store_true',help='scale score noise by 1/(1-4h/3) for mismatch scores')
+    p.add_argument('--sampler', choices=['gaussian', 'finite'], default='gaussian')
+    p.add_argument('--jc-distances', action='store_true', help='JC transform with null for saturation')
+    args = p.parse_args()
+    with open(args.model) as source:
+        obj = json.load(source, parse_float=Q)
+    if 'lengths' in obj:
+        if set(obj) != {'lengths', 'parents', 'references'}:
+            p.error('JC placement input requires just lengths, parents and references')
+        model = jc_placement(obj['parents'], obj['references'], obj['lengths'])
+    else:
+        model = load_model(obj)
+    if min(args.sites, args.replicates) < 1:
+        p.error('positive site and replicate counts required')
+    if args.jc_linearization and args.sampler != 'gaussian':
+        p.error('linearization applies to Gaussian draws')
+    if args.jc_distances and args.sampler != 'finite':
+        p.error('exact mismatch correction applies to finite draws')
+    if args.jc_distances or args.jc_linearization:
+        if model['r'] != 4 or any(s[q][b] != int(q != b)
+                for s in model['scores'] for q in range(4) for b in range(4)):
+            p.error('JC correction requires four states and mismatch scores')
+    if args.sampler == 'finite':
+        rng = random.Random(args.seed)
+        finite = FiniteSampler(model)
+        draws = [finite.draw(rng, args.sites, args.class_scope) for _ in range(args.replicates)]
+        out = dict(sampler='finite', class_scope=args.class_scope, replicates=dumpable(draws))
+        if args.jc_distances:
+            out['jc_distances'] = [[jc_distance(h) for h in draw] for draw in draws]
+        if args.exact_moments:
+            mu, cov, _ = moments_factor(model)
+            out.update(exact_mean=dumpable(mu), exact_site_covariance=dumpable(cov))
+        print(json.dumps(out, indent=2))
+        return
     sampler=JointSampler(model);rng=random.Random(args.seed)
     scale=center=None
     if args.jc_linearization:
-        if model['r'] != 4 or any(model['scores'][i][q][b] != int(q != b)
-            for i in range(len(model['refs'])) for q in range(4) for b in range(4)):
-            raise ValueError('JC linearization requires four states and mismatch scores')
         if any(not 0<=h<.75 for h in sampler.mean): raise ValueError('JC correction requires model mismatch means below 3/4')
         scale=[1/(1-4*h/3) for h in sampler.mean]
         center=[-.75*math.log1p(-4*h/3) for h in sampler.mean]
-    out={'status':'Gaussian covariance surrogate; no calibrated placement support claim',
+    out={'status':'Gaussian covariance surrogate',
          'class_scope':args.class_scope,'expanded_classes':len(sampler.classes),'mean_scores':sampler.mean,
          'replicates':[sampler.draw(rng,args.sites,scale,center,args.class_scope) for _ in range(args.replicates)]}
     if args.exact_moments:

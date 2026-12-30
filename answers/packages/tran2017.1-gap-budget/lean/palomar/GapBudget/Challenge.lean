@@ -54,7 +54,7 @@ def interpolate (a b : List ℕ) (p d : ℕ) : List ℕ :=
 
 def widthBlend (w v p d : ℕ) : ℕ := ((d - p) * w + p * v) / d
 
-/-- Missing slots mean zero; any terminal extra slots are concatenated.
+/-- Missing slots mean zero. Any terminal extra slots are concatenated.
 For valid row encodings there are exactly word.length + 1 slots. -/
 def render {α : Type*} : List α → List ℕ → List (Option α)
   | [], gs => List.replicate gs.sum none
@@ -69,13 +69,36 @@ def swarmWidth (w personal global p₁ d₁ p₂ d₂ pc dc : ℕ) : ℕ :=
     (widthBlend w global p₂ d₂) pc dc
 
 /-- All widths obtainable from initial particles by finite corrected mappings.
-Selecting an archived state introduces no new width; all three update stages
+Selecting an archived state introduces no new width. All three update stages
 are applications of the blend constructor. -/
 inductive GeneratedWidth (initial : List ℕ) : ℕ → Prop
   | seed (w : ℕ) (hw : w ∈ initial) : GeneratedWidth initial w
   | blend {w v : ℕ} (p d : ℕ) (hd : 0 < d) (hp : p ≤ d)
       (hw : GeneratedWidth initial w) (hv : GeneratedWidth initial v) :
       GeneratedWidth initial (widthBlend w v p d)
+
+def rowChoices {α : Type*} : ℕ → List α → List (List (Option α))
+  | 0, [] => [[]]
+  | 0, _ :: _ => []
+  | w+1, [] => [List.replicate (w+1) none]
+  | w+1, x :: xs =>
+    (rowChoices w xs).map (List.cons (some x)) ++
+    (rowChoices w (x :: xs)).map (List.cons none)
+
+def layouts {α : Type*} (w : ℕ) : List (List α) → List (List (List (Option α)))
+  | [] => [[]]
+  | x :: xs => (rowChoices w x).flatMap fun r => (layouts w xs).map (List.cons r)
+
+def sweep {α : Type*} (cap : ℕ) (xs : List (List α)) :=
+  (List.range (cap+1)).flatMap fun w => (layouts w xs).map (Prod.mk w)
+
+def admissible {α : Type*} (cap : ℕ) (xs : List (List α))
+    (z : ℕ × List (List (Option α))) : Prop :=
+  z.1 ≤ cap ∧ z.2.map ungap = xs ∧ ∀ r ∈ z.2, r.length = z.1
+
+def best {β : Type*} {S : Type*} [LinearOrder S] (f : β → S) (b : β) : List β → β
+  | [] => b
+  | x :: xs => best f (if f b < f x then x else b) xs
 
 theorem merge_count_bounds (k p d : ℕ) (hk : 0 < k) (hd : 0 < d)
     (hp : p ≤ d) :
@@ -207,6 +230,61 @@ theorem swarm_width_bound (w personal global cap p₁ d₁ p₂ d₂ pc dc : ℕ
 theorem generated_width_bound (initial : List ℕ) (cap : ℕ)
     (hinit : ∀ w ∈ initial, w ≤ cap) {w : ℕ} (hw : GeneratedWidth initial w) :
     w ≤ cap := by
+  sorry
+
+theorem row_choices_exact {α : Type*} (w : ℕ) (x : List α) (r : List (Option α)) :
+    r ∈ rowChoices w x ↔ ungap r = x ∧ r.length = w := by
+  sorry
+
+theorem row_choices_count {α : Type*} (w : ℕ) (x : List α) :
+    (rowChoices w x).length = w.choose x.length ∧ (rowChoices w x).Nodup := by
+  sorry
+
+theorem layouts_exact {α : Type*} (w : ℕ) (xs : List (List α)) (rs : List (List (Option α))) :
+    rs ∈ layouts w xs ↔ rs.map ungap = xs ∧ ∀ r ∈ rs, r.length = w := by
+  sorry
+
+theorem layouts_count {α : Type*} (w : ℕ) (xs : List (List α)) :
+    (layouts w xs).length = (xs.map fun x => w.choose x.length).prod ∧
+    (layouts w xs).Nodup := by
+  sorry
+
+theorem sweep_exact {α : Type*} (cap : ℕ) (xs : List (List α))
+    (z : ℕ × List (List (Option α))) :
+    z ∈ sweep cap xs ↔ admissible cap xs z := by
+  sorry
+
+theorem sweep_count {α : Type*} (cap : ℕ) (xs : List (List α)) :
+    (sweep cap xs).length =
+        ((List.range (cap+1)).map fun w => (xs.map fun x => w.choose x.length).prod).sum ∧
+    (sweep cap xs).Nodup := by
+  sorry
+
+theorem best_spec {β : Type*} {S : Type*} [LinearOrder S] (f : β → S) (b : β)
+    (l : List β) :
+    best f b l ∈ b :: l ∧ ∀ x ∈ b :: l, f x ≤ f (best f b l) := by
+  sorry
+
+theorem sweep_optimal {α S : Type*} [LinearOrder S] (cap : ℕ) (xs : List (List α))
+    (f : ℕ × List (List (Option α)) → S) (b : ℕ × List (List (Option α)))
+    (l : List (ℕ × List (List (Option α)))) (hb : admissible cap xs b)
+    (hl : ∀ a ∈ l, admissible cap xs a) (hs : sweep cap xs ⊆ l) :
+    admissible cap xs (best f b l) ∧
+      ∀ z, admissible cap xs z → f z ≤ f (best f b l) := by
+  sorry
+
+theorem block_escape {α S : Type*} [LinearOrder S] (w : ℕ) (xs : List (List α))
+    (f : List (List (Option α)) → S) (b z : List (List (Option α)))
+    (hb : b.map ungap = xs) (hw : ∀ r ∈ b, r.length = w)
+    (hz : z.map ungap = xs) (hv : ∀ r ∈ z, r.length = w) (hf : f b < f z) :
+    (best f b (layouts w xs)).map ungap = xs ∧
+    (∀ r ∈ best f b (layouts w xs), r.length = w) ∧
+    f b < f (best f b (layouts w xs)) := by
+  sorry
+
+theorem block_cost {α : Type*} (w s : ℕ) (xs : List (List α))
+    (hs : ∀ x ∈ xs, w - x.length ≤ s) :
+    (layouts w xs).length ≤ ((w+1)^s)^xs.length := by
   sorry
 
 end GapBudgetChallenge

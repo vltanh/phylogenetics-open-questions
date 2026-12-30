@@ -1,11 +1,15 @@
-import SharedClusters.Trees
+module
 
+public import SharedClusters.Trees
+
+@[expose] public section
 namespace SharedClusters
 
 open Finset
 
 variable {X : Type*} [Fintype X] [DecidableEq X]
 
+omit [Fintype X] [DecidableEq X] in
 theorem compatible_symm {A B : Finset X} (h : Compatible A B) : Compatible B A := by
   rcases h with h | h | h
   · exact Or.inr (Or.inl h)
@@ -27,7 +31,7 @@ theorem child_above (T : PhyloTree X) {u C : Finset X}
   have hm := hmax E heF
   omega
 
-theorem leaf_in_child (T : PhyloTree X) {u : Finset X} (hu : u ∈ T.clades)
+theorem leaf_in_child (T : PhyloTree X) {u : Finset X} (_hu : u ∈ T.clades)
     (hc : 2 ≤ u.card) {x : X} (hx : x ∈ u) :
     ∃ C, Child T u C ∧ x ∈ C := by
   have hxu : ({x} : Finset X) ⊂ u := by
@@ -102,7 +106,6 @@ theorem soft_siblingUnion (T : PhyloTree X) {S : Finset X}
     rcases mem_biUnion.mp hx with ⟨C, hC, hxC⟩
     exact (mem_filter.mp hC).2 hxC
 
-/-- The compatibility description is derived from literal tree children. -/
 theorem shared_iff_soft (T U : PhyloTree X) {S : Finset X} (hcard : 2 ≤ S.card) :
     Shared T U S ↔ Soft (T.clades ∪ U.clades) S := by
   constructor
@@ -117,6 +120,7 @@ theorem shared_iff_soft (T U : PhyloTree X) {S : Finset X} (hcard : 2 ≤ S.card
       (fun C hC => hS C (mem_union.mpr (Or.inr hC)))
     exact ⟨u, hu, v, hv, hST, hSU⟩
 
+omit [Fintype X] in
 theorem compatible_inter {A B C : Finset X} (hA : Compatible A C)
     (hB : Compatible B C) : Compatible (A ∩ B) C := by
   rcases hA with hA | hA | hA
@@ -127,6 +131,7 @@ theorem compatible_inter {A B C : Finset X} (hA : Compatible A C)
     · exact Or.inr (Or.inr (hB.mono_left inter_subset_right))
   · exact Or.inr (Or.inr (hA.mono_left inter_subset_left))
 
+omit [Fintype X] in
 theorem compatible_union_of_meet {A B C : Finset X}
     (hA : Compatible A C) (hB : Compatible B C) (hmeet : (A ∩ B).Nonempty) :
     Compatible (A ∪ B) C := by
@@ -144,6 +149,7 @@ theorem compatible_union_of_meet {A B C : Finset X}
     · exact Or.inr (Or.inl (hB.trans subset_union_right))
     · exact Or.inr (Or.inr (disjoint_union_left.mpr ⟨hA, hB⟩))
 
+omit [Fintype X] in
 theorem compatible_sdiff_of_outside {A B C : Finset X}
     (hA : Compatible A C) (hB : Compatible B C) (hout : (B \ A).Nonempty) :
     Compatible (A \ B) C := by
@@ -161,16 +167,19 @@ theorem compatible_sdiff_of_outside {A B C : Finset X}
       exact mem_sdiff.mpr ⟨hA hxC, fun hxB => (disjoint_left.mp hB) hxB hxC⟩
   · exact Or.inr (Or.inr (hA.mono_left sdiff_subset))
 
+omit [Fintype X] in
 theorem soft_inter {H : Finset (Finset X)} {A B : Finset X}
     (hA : Soft H A) (hB : Soft H B) : Soft H (A ∩ B) := by
   intro C hC
   exact compatible_inter (hA C hC) (hB C hC)
 
+omit [Fintype X] in
 theorem soft_union_of_meet {H : Finset (Finset X)} {A B : Finset X}
     (hA : Soft H A) (hB : Soft H B) (hmeet : (A ∩ B).Nonempty) : Soft H (A ∪ B) := by
   intro C hC
   exact compatible_union_of_meet (hA C hC) (hB C hC) hmeet
 
+omit [Fintype X] in
 theorem soft_sdiff_of_outside {H : Finset (Finset X)} {A B : Finset X}
     (hA : Soft H A) (hB : Soft H B) (hout : (B \ A).Nonempty) : Soft H (A \ B) := by
   intro C hC

@@ -38,8 +38,8 @@ private theorem small_cross_charge_zero (g : α → G) (b : α → Bool)
         · exact h
         · omega
       have htail : closedCross b C < 2 := by omega
-      simp [List.filter_append, wordCharge_append,
-        filtered_charge_zero g b l hb₁ hzero, ih hb₂ htail]
+      simp only [List.flatten_cons, List.filter_append, wordCharge_append,
+        filtered_charge_zero g b l hb₁ hzero, ih hb₂ htail, add_zero]
 
 private theorem filter_sublist_perm (L A : List α) (hL : L.Nodup) (hA : A.Nodup)
     (hsub : ∀ a ∈ A, a ∈ L) : (L.filter (fun a => decide (a ∈ A))).Perm A := by
@@ -118,7 +118,8 @@ private theorem flow_square (g : α → G) (E : List (List α × ℝ)) :
   induction E with
   | nil => simp [flow]
   | cons e E ih =>
-      by_cases hz : wordCharge g e.1 = 0 <;> simp [flow, hz, ← ih, mul_pow]
+      unfold flow at ih
+      by_cases hz : wordCharge g e.1 = 0 <;> simp [flow, hz, ih, mul_pow]
 
 theorem flow_nonneg (g : α → G) (t : Tree α) (hw : t.UnitWeights) :
     0 ≤ flow g t.edges := by

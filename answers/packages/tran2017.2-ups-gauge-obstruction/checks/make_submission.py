@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Deterministic source archive, checksum manifest, and byte-for-byte readback."""
 from pathlib import Path
+import argparse
 import hashlib
 import io
 import json
@@ -32,9 +33,21 @@ def archive_bytes(payload):
     return buffer.getvalue()
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--check", action="store_true")
+    check = parser.parse_args().check
+
+    def artifact(name, data):
+        path = ROOT / name
+        if check:
+            if path.read_bytes() != data:
+                raise SystemExit("Stale artifact " + name)
+        else:
+            path.write_bytes(data)
+
     payload = {p.relative_to(ROOT).as_posix(): p.read_bytes() for p in source_files()}
     manifest = ''.join(f'{digest(data)}  {name}\n' for name, data in sorted(payload.items())).encode()
-    (ROOT/'MANIFEST.sha256').write_bytes(manifest)
+    artifact('MANIFEST.sha256', manifest)
     payload['MANIFEST.sha256'] = manifest
     archive = archive_bytes(payload)
     assert archive == archive_bytes(payload), 'Archive serialization is not deterministic'
@@ -43,9 +56,9 @@ def main():
         assert z.namelist() == sorted(payload)
         for name, data in payload.items():
             assert z.read(name) == data
-    (ROOT/'submission.zip').write_bytes(archive)
+    artifact('submission.zip', archive)
     archive_hash = digest(archive)
-    (ROOT/'submission.zip.sha256').write_text(f'{archive_hash}  submission.zip\n')
+    artifact('submission.zip.sha256', f'{archive_hash}  submission.zip\n'.encode())
     print(json.dumps({'archive': 'submission.zip', 'entries': len(payload),
                       'bytes': len(archive), 'sha256': archive_hash,
                       'determinism': 'passed', 'readback': 'all bytes matched'}, indent=2))

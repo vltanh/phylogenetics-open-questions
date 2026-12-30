@@ -1,0 +1,808 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype,tikz}
+\usetikzlibrary{arrows.meta}
+\definecolor{ink}{RGB}{20,66,87}
+\definecolor{copper}{RGB}{168,76,29}
+\usepackage[colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink]{hyperref}
+\setlength{\emergencystretch}{1.5em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\tot}[1]{\lvert #1\rvert}
+\newcommand{\lo}{\mathrm{lo}}
+\newcommand{\hi}{\mathrm{hi}}
+\title{Biallelic marker likelihoods under continuous migration}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A lineage can migrate repeatedly before it coalesces. This prevents the
+separate calculation of partial likelihoods for descendant populations
+in SNAPP. We compute a joint table indexed by the numbers of lineages
+still requiring each allele in each population. A mutation can remove
+a requirement, and an incompatible event contributes zero. The resulting
+substochastic chain gives the recurrent two-state marker likelihood
+through epochs of continuous migration, population joins and admixture
+pulses. Its ancestral boundary can itself have migration. A weighted
+drift inequality bounds the error from a finite ancestral horizon.
+Together with a Poisson tail bound it gives rational likelihood
+intervals of arbitrarily small width for rational input. The state
+space is polynomial in the number of populations for fixed sample size,
+but can be large when both increase.
+\end{abstract}
+
+\section{Gene flow and the observation}
+
+Bryant et al.~\cite[Discussion, p.~1930]{snapp} ask how to incorporate
+gene flow into the likelihood of unlinked biallelic markers. Under
+isolation, lineages from different daughter populations cannot meet
+before the split. Migration removes that independence even on a species
+tree. The ancestors of samples taken in different populations
+can meet and coalesce while those populations are still distinct.
+
+For each marker, observe allele counts among the sampled gene
+copies in each population. Take a finite set $D$ of population names.
+Use the same names across epochs, allowing unused populations. The
+demographic history specifies rates on time intervals and a parental
+probability matrix at each older endpoint. Time runs backward from
+sampling in the recursion. A split in forward time gives a join
+backward, and a pulse gives a random parental assignment. Within an
+interval a lineage can change populations any number of times. A final
+constant epoch extends indefinitely into the past. We seek the
+probability of the observed counts given this history. The product over
+conditionally independent markers is a likelihood for comparing
+histories and estimating their parameters.
+
+\paragraph{Related calculations.}
+Zhu et al.~\cite[Algorithm~1]{zhu} and Rabier et al.~\cite[Rules 3 and 4]{rabier}
+propagate partial likelihoods across reticulations. These specify
+instantaneous mixtures. De Iorio and Griffiths~\cite{deiorio} use
+structured coalescent histories with migration and Markov mutation in
+importance sampling. Kermany et al.~\cite{kermany} study stationary
+moments in a two-island diffusion. In frequency spectrum calculations,
+migration couples different allocations of sample sizes.
+Jouganous et al.~\cite[Eq.~(7)]{moments} explain this coupling and
+approximate it by a jackknife. Dilber et al.~\cite{dilber} compute
+expected joint spectra with pulse and continuous migration.
+
+Here the sample size in each population is allowed to vary in the
+table. Only the total is bounded. We use the neutral structured
+coalescent with recurrent mutation, keep monomorphic observations
+until any conditioning step, and sum over histories with explicit
+control of the truncation error. The method combines structured
+sampling recursions with ordinary uniformization~\cite{uniform}.
+It does not require integrating a density over a frequency grid.
+
+\section{Lineages with allele requirements}
+
+In a constant epoch let $m_{dj}$ be the backward jump rate of one
+lineage from $d$ to $j$, with $m_{dd}=0$. Let $c_d$ be the coalescence
+rate of each unordered pair currently together in $d$. Use
+a common time unit for these rates and the mutation rates below.
+Backward jump rates refer to ancestry. Population sizes can
+matter when translating a forward migration parameter into these rates.
+
+On a lineage segment in $d$ place independent Poisson marks of types
+$b\in\{0,1\}$ at rates $r_{db}$. Read forward, such a mark sets the allele
+to $b$ regardless of its previous state. Thus the transition rate
+$0\to1$ is $r_{d1}$, and $1\to0$ has rate $r_{d0}$. Marks that set the
+existing allele leave it unchanged. Rates are finite and nonnegative,
+and mutation marks are conditionally independent given the
+genealogy. There is no selection or within-marker recombination.
+
+Start by specifying the allele of each sampled copy. Trace its
+requirement backward. The most recent mark either supplies that
+allele or makes the specification impossible. In the former case the
+older lineage has no remaining requirement. At coalescence the
+requirements must agree and the parent then has that common
+requirement. A lineage without a requirement can be ignored. Indeed,
+for any function of just the required ancestors, migration or mutation
+of other lineages leaves the function unchanged. A merger with one
+unrequired lineage preserves the required lineage's position and
+allele. A merger between unrequired lineages is invisible. Every
+event involving only required ancestors has the same rate before
+and after this restriction. The projected generator therefore closes.
+Independent parental draws have the same restriction property.
+
+
+Write $i=(d,b)$, $\bar i=(d,1-b)$ and $x_i$ for the number of
+requirements of type $i$. Set $|x|=\sum_i x_i$ and fix a sample bound
+$n$. For $x_i>0$ write $x^{-i}=x-e_i$ and $x^{i\to j}=x^{-i}+e_{(j,b)}$.
+For a continuation payoff $f$ on $|x|\le n$, define
+\begin{align*}
+ a_i&=r_i+\tfrac12 c_d(x_i-1)_+,&
+ b_i&=r_{\bar i}+\tfrac12 c_d x_{\bar i},\\
+ h_i&=a_i+b_i+\sum_jm_{dj},&
+ H(x)&=\sum_i x_i h_i,\\
+ B_i f(x)&=a_i f(x^{-i})+\sum_jm_{dj} f(x^{i\to j}),&
+ G f(x)&=\sum_i x_i\{B_i f(x)-h_i f(x)\}.
+\end{align*}
+Every sum weighted by $x_i$ omits empty classes. Death at rate
+$x_i b_i$ goes to a cemetery state of value zero. Choose a clock
+$\lambda>0$ with $H(x)\le\lambda$ throughout the table. One tick acts by
+\[
+ T f(x)=\frac{(\lambda-H(x)) f(x)+\sum_i x_i B_i f(x)}{\lambda}.
+\]
+
+\begin{lemma}[Clock and mass]\label{lem:clock}
+If $A\ge r_i+r_{\bar i}+\sum_j m_{dj}$ and $C\ge c_d$ for all
+classes, with $A,C\ge0$, then $H(x)\le n(A+C(n-1)_+/2)$.
+A release removes one requirement and a jump preserves the total.
+The operator $T$ preserves order, takes the unit interval into itself
+and satisfies $T\ind=1-\sum_i x_i b_i/\lambda$ for the constant
+function $\ind=1$. Its powers do not increase uniform errors.
+\end{lemma}
+\begin{proof}
+A release subtracts a unit vector at a positive coordinate, and a
+jump replaces that unit at its destination. For an occupied class,
+$x_i-1+x_{\bar i}\le n-1$. Sum the resulting hazard bound with
+weights $x_i$. The clock makes every coefficient in $T$ nonnegative.
+Substitution gives the row mass. For $|f-g|\le\epsilon$ apply
+positivity and linearity to $g-\epsilon\ind\le f\le g+\epsilon\ind$
+and iterate.
+\end{proof}
+
+\begin{theorem}[Labelled and count histories]\label{thm:labels}
+With fixed label slots, index active slots by population and required
+allele. Inactive slots are empty. Give each ordered pair of distinct
+active slots in the same population coalescence rate $c_d/2$ and erase
+the first slot on a compatible merger. The total hazard is $H(x)$.
+For any payoff depending only on counts, the labelled recursion
+agrees with $T$ after one tick, after any fixed number of ticks and
+after mixing the number of ticks with a Poisson law.
+\end{theorem}
+\begin{proof}
+For each slot of type $i$ there are $x_i-1$ other matching slots and
+$x_{\bar i}$ conflicting slots in the population. The two orientations
+give the prescribed unordered rate. The hazard per slot is $h_i$.
+Erasing a slot decrements its class, and changing its population
+decrements the source and increments the target. Summing compatible
+events gives $B_i f(x)$ per slot, with zero for every conflict.
+The hold term is identical. Iteration and termwise averaging give
+the assertions.
+\end{proof}
+
+For duration $t\ge0$ take an independent Poisson clock of rate $\lambda$.
+Its first effective event has the required law. In fact, until the
+state changes, the probability of no effective event in $[0,t]$
+is $e^{-\lambda t}\sum_k(\lambda t-H(x)t)^k/k!=e^{-H(x)t}$.
+Conditional on an effective event, its type is proportional to its
+rate. The same argument starts afresh in each state. Thus the payoff
+for a finite epoch is
+\[
+ U_t f(x)=e^{-\lambda t}\sum_{k\ge0}\frac{(\lambda t)^k}{k!} T^k f(x).
+\]
+The genealogy interpretation uses a finite-rate Markov chain and
+these independent Poisson marks. The algebraic results below apply
+directly to the displayed operators.
+
+
+\section{Ancestral populations with continuing migration}
+
+Call a table a boundary if $0\le f\le1$ and $f(0)=1$. For the last
+epoch assume there are weights $v_d\ge1$ and $0<\rho\le\lambda$ with
+\begin{equation}\label{eq:loss}
+ (r_{d0}+r_{d1})v_d+\sum_jm_{dj}(v_d-v_j)\ \ge\ \rho v_d
+ \qquad(d\in D).
+\end{equation}
+Taking $v_d=1$ works if the total reset rate has a positive lower
+bound. A population without mutation can satisfy the condition
+through migration. For example, with a unit jump from the first
+population to the second, no reverse jump and total reset rates
+zero and one respectively, take $v=(2,1)$ and $\rho=1/2$.
+
+A way to find weights is to set the left side of~\eqref{eq:loss}
+equal to one and solve for a vector $w$. If every entry is positive,
+use $v=w/\min w$ and $\rho=\min(\lambda,1/\max w)$. This is a
+directly testable certificate. It exists if every population has a
+positive-rate path to a population with a positive reset rate.
+Indeed, for the homogeneous system a positive maximum forces zero
+local reset and the same maximum at every outgoing neighbour.
+Following the path gives a contradiction. Apply the same argument
+to the negative to obtain invertibility. For right side one, a
+nonpositive minimum contradicts its own equation. A closed class
+without reset is excluded. At a minimum of $v$ in such a class the
+left side of~\eqref{eq:loss} would be nonpositive.
+
+\begin{lemma}[Drift]\label{lem:drift}
+Write $V(x)=\sum_{i=(d,b)}x_i v_d$ and $\alpha=1-\rho/\lambda$.
+Then $T f=(\lambda f+G f)/\lambda$ and $TV\le\alpha V$.
+For unit weights $V(x)=|x|$ and a uniform lower bound $\rho$ on the
+total reset rate suffices for the inequality.
+\end{lemma}
+\begin{proof}
+Expand $H$. A release at $i$ costs $v_d$ in $V$, death costs $V(x)$,
+and a jump to $j$ costs $v_d-v_j$. When $x_i>0$, $V(x)\ge v_d$.
+Thus $a_i v_d+b_i V(x)+\sum_jm_{dj}(v_d-v_j)$ is at least
+the left side of~\eqref{eq:loss}. Multiply by $x_i$, sum, and obtain
+$GV\le-\rho V$. When the weights are all one the jump term vanishes.
+\end{proof}
+
+The test applies to every population in the last epoch. Give
+unused names isolated positive reset rates and exclude routing
+and jumps to them from reachable states.
+
+Let $z(x)=\ind_{\{x=0\}}$, where $0$ denotes the empty configuration
+and is different from the cemetery state.
+
+\begin{lemma}[Ancestral bracket]\label{lem:bracket}
+For every admissible clock the limit $F(x)=\lim_{k\to\infty}T^kz(x)$
+exists, is a boundary and satisfies
+\[
+ T^k z(x)\le F(x)\le T^k\ind(x).
+\]
+\end{lemma}
+\begin{proof}
+The empty configuration stays empty. By Lemma~\ref{lem:clock},
+$z\le Tz$, and its iterates increase and are bounded by one.
+For any $j\ge k$, apply $T^k$ to $T^{j-k}z\le\ind$ and pass to the limit.
+\end{proof}
+
+\begin{theorem}[Ancestral likelihood]\label{thm:root}
+Under~\eqref{eq:loss}, $F$ is the unique boundary satisfying $GF=0$
+or equivalently $TF=F$. For any boundaries $f,g$,
+\[
+ |T^k f(x)-T^k g(x)|\le\alpha^k V(x).
+\]
+The ancestral bracket has at most this width, and $T^k f\to F$
+pointwise. In particular, $F$ is independent of the remote boundary
+law and of the admissible clock satisfying the rate condition.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:bracket} take limits in the finite row sums to get
+$TF=F$. Lemma~\ref{lem:drift} gives the generator equation. Initially
+$|f-g|\le V$ because the values agree at zero and $V\ge1$ elsewhere.
+By Lemma~\ref{lem:clock}, $|T f-T g|\le T|f-g|$. Iterate and apply
+the drift bound. Take $f=\ind,g=z$ for the width. Comparing any
+boundary with $z$ gives convergence since $0\le\alpha<1$. A solution
+of the generator equation is unchanged at every tick, so convergence
+implies uniqueness. That equation does not involve the clock.
+\end{proof}
+
+This identifies a probability in the infinite past construction.
+The lower table counts histories that have reached the empty state
+without conflict, and the upper table also credits those still
+undecided. The latter excess tends to zero. An infinite time horizon
+contains arbitrarily many ticks almost surely. No assumption that
+the populations eventually join is required.
+
+\begin{corollary}[Isolated ancestral populations]\label{cor:isolated}
+With no migration and positive total reset rate in every population,
+let $[a]_{c,k}=\prod_{j=0}^{k-1}(a+cj/2)$. Then
+\[
+ F(x)=\prod_{d\in D}
+ \frac{[r_{d0}]_{c_d,x_{d0}}[r_{d1}]_{c_d,x_{d1}}}
+ {[r_{d0}+r_{d1}]_{c_d,x_{d0}+x_{d1}}}.
+\]
+\end{corollary}
+\begin{proof}
+Starting at one, adding a requirement of type $i$ multiplies the
+expression by $a_i/(a_i+b_i)$, evaluated at the enlarged state.
+These factors lie in $[0,1]$. Each occupied row therefore satisfies
+$a_i F(x^{-i})=(a_i+b_i)F(x)$ for the proposed product. Its generator
+vanishes term by term. Use unit weights from Lemma~\ref{lem:drift}
+and uniqueness in Theorem~\ref{thm:root}.
+\end{proof}
+
+For positive mutation rates and $c_d>0$ this gives the usual beta
+mixture of Bernoulli draws in each population, with shape parameters
+$2r_{d1}/c_d$ and $2r_{d0}/c_d$ for the frequency of allele one.
+The product formula covers zero coalescence rates as well.
+
+
+\section{Sampling consistency and population histories}
+
+Call a table consistent if, whenever $|x|<n$,
+\[
+ f(x+e_{(d,0)})+f(x+e_{(d,1)})=f(x)\qquad(d\in D).
+\]
+This condition says that summing out one unobserved allele leaves
+the likelihood unchanged.
+
+\begin{lemma}[Forgetting a sample]\label{lem:marginal}
+Both $G$ and all powers of $T$ preserve consistency. The ancestral
+likelihood $F$ is consistent under~\eqref{eq:loss}.
+\end{lemma}
+\begin{proof}
+Sum the generator at $x+e_{(d,0)}$ and $x+e_{(d,1)}$.
+For an original occupied class, all contributions involving just
+the original requirements sum to the original generator terms
+by consistency. This uses the size identities in Lemma~\ref{lem:clock}
+also at the state after an original jump or release.
+For each original lineage in $d$ there is an additional ordered
+merger with the extra sample as partner. One allele choice contributes
+the compatible value $f(x)$. Subtracting the two holding costs gives
+zero because the two augmented values sum to $f(x)$.
+
+For events initiated by the extra lineage, the compatible reset
+terms sum to $(r_{d0}+r_{d1}) f(x)$. Each original lineage in $d$
+matches one choice of the new allele, contributing $c_df(x)/2$.
+Each possible jump to $j$ contributes $m_{dj} f(x)$ by consistency
+at $j$. Their sum cancels the hazard of the extra lineage.
+Thus $G$ preserves consistency. The formula in Lemma~\ref{lem:drift}
+passes this property to $T$ and its powers. The boundary
+$f(x)=2^{-|x|}$ is consistent, and Theorem~\ref{thm:root}
+passes consistency to its limit.
+\end{proof}
+
+\begin{lemma}[Finite epochs]\label{lem:epoch}
+The weights $w_k(q)=q^k/k!$ sum to $e^q$. For $q\ge0$ a sequence
+in $[0,1]$ is summable against these weights. The normalized operator
+$U_t$ takes boundaries to boundaries, preserves their consistency
+and does not increase uniform errors.
+\end{lemma}
+\begin{proof}
+Use the exponential series and comparison. Each term applied to
+a boundary stays in $[0,1]$ and is one at the empty configuration,
+by Lemma~\ref{lem:clock} and the absence of events at zero.
+Average the uniform error inequality from that lemma. For consistency,
+average the identity in Lemma~\ref{lem:marginal}. Absolute convergence
+allows the addition.
+\end{proof}
+
+\begin{theorem}[Clock independence]\label{thm:clock}
+For $0\le f\le1$, $U_t f$ is independent of the admissible clock.
+More precisely, with $T_\lambda$ denoting one tick, for $s\ge0$,
+\[
+ w_k((\lambda+s)t)T_{\lambda+s}^k f =
+ \sum_{j=0}^{k}w_j(\lambda t)T_\lambda^j f\, w_{k-j}(st).
+\]
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:drift}, $(\lambda+s)T_{\lambda+s}=\lambda T_\lambda+sI$.
+The operators commute. Expand the $k$th power and multiply by $t^k/k!$
+to obtain the identity. Lemmas~\ref{lem:clock} and~\ref{lem:epoch}
+give nonnegativity and convergence. Summing the convolution multiplies
+the unnormalized series by $e^{st}$, exactly cancelled by normalization.
+Two admissible clocks can both be increased to their sum.
+\end{proof}
+
+\paragraph{Population boundaries.}
+Let $P$ have nonnegative entries with row sums one. At a boundary
+each active lineage independently moves from $d$ to $j$ with
+probability $P_{dj}$ and keeps its required allele. Write $R_P f(x)$
+for the expectation of $f$ at the resulting counts. An admixture
+pulse can use nontrivial rows and a join uses deterministic rows.
+A retained population uses its identity row.
+
+\begin{lemma}[Routing]\label{lem:route}
+For any list of requirements with counts $x$, start an accumulator
+$y$ at zero. Processing $(d,b)$ replaces the continuation by its
+average at $y+e_{(j,b)}$ with weights $P_{dj}$. The resulting expectation
+of $f$ equals $R_P f(x)$ in every list order. Deterministic routing
+along a map $p$ sends every $(d,b)$ to $(p(d),b)$ and preserves size.
+Routing preserves boundaries and consistency. It maps enclosing
+tables in $[0,1]$ to enclosing tables without increasing a uniform
+bound on interval width.
+\end{lemma}
+\begin{proof}
+Swapping successive requirements interchanges two finite sums.
+Their increments commute. Lists with the same multiplicities differ
+by a permutation, proving the first claim. A deterministic row
+leaves a single summand. The averages are positive and preserve
+constants. An empty input makes no draws. For consistency, place the
+extra sample last. Conditional on all earlier assignments, sum its
+two allele values at each destination and use consistency there.
+The resulting value is independent of this destination. For interval
+width, average the two endpoints with the same probabilities.
+\end{proof}
+
+A schedule is a finite list of epochs in order from young to old,
+each ending in a boundary matrix. Evaluate a terminal table $f$ by
+\[
+ L_{\varnothing}f=f,\qquad
+ L_{s::S}f=U^{(s)}_{t_s} R_{P_s}(L_S f).
+\]
+The rates in $U^{(s)}$ are those of epoch $s$. Put $L=L_S F$.
+
+\begin{theorem}[Sampling law]\label{thm:law}
+A schedule preserves consistent boundaries. Under~\eqref{eq:loss}
+in the ancestral epoch, $L$ is a consistent boundary.
+\end{theorem}
+\begin{proof}
+Start from any consistent boundary. Induct from the oldest finite
+epoch toward sampling using Lemmas~\ref{lem:route} and~\ref{lem:epoch}.
+The ancestral table qualifies by Lemmas~\ref{lem:bracket}
+and~\ref{lem:marginal}.
+\end{proof}
+
+
+\paragraph{Comparison with forward mutation probabilities.}
+There is another way to form a recursion on the same table.
+Retain the ancestral allele when a substitution occurs. The forward
+generator in a column for observed allele $b$ receives a contribution
+at rate $r_{db}$ from the other allele and loses one at rate
+$r_{d,1-b}$ from $b$. Put $x^{*i}=x^{-i}+e_{\bar i}$. The resulting
+operator is $\widetilde G f(x)=\sum_i x_i D_i f(x)$, where
+\begin{align*}
+ D_i f(x)={}& r_i f(x^{*i})-r_{\bar i} f(x)\\
+ &+\tfrac12 c_d\left((x_i-1)\{f(x^{-i})-f(x)\}-x_{\bar i} f(x)\right)\\
+ &+\sum_jm_{dj}\{f(x^{i\to j})-f(x)\}.
+\end{align*}
+Here a same-allele coalescence removes one lineage, a discordant
+coalescence contributes zero, and migration changes the source of
+the ancestral allele. Use $\widetilde T=I+\widetilde G/\lambda$ and
+the same series and parental matrices to define $\widetilde U$ and
+$\widetilde L_S$. The operator $\widetilde T$ need not have row
+sums bounded by one.
+
+\begin{theorem}[Finite-sites identity]\label{thm:dual}
+For a consistent table $f$, $\widetilde G f=G f$ and
+$\widetilde T^k f=T^k f$. The epoch series agree termwise.
+For a consistent boundary, $\widetilde L_S f=L_S f$.
+In particular, under~\eqref{eq:loss},
+$\widetilde G F=0$ for the ancestral rates and
+$\widetilde L_S F=L$.
+\end{theorem}
+\begin{proof}
+An occupied class gives $f(x^{-i})=f(x)+f(x^{*i})$ by consistency.
+Substituting in the reset part of $G$ gives exactly the forward
+mutation terms in $D_i$. The remaining terms already agree.
+Lemmas~\ref{lem:drift} and~\ref{lem:marginal} give the one-step
+identity and iteration. The size restrictions from Lemma~\ref{lem:clock}
+ensure that equality on the bounded table suffices.
+For a schedule, induct on its length. By Theorem~\ref{thm:law}
+the older continuation is a consistent boundary. Lemma~\ref{lem:route}
+preserves consistency through routing, so the series agree for
+the next epoch. For the last assertions take the boundary from
+Lemma~\ref{lem:bracket}, use Lemma~\ref{lem:marginal} for its
+consistency and apply Theorem~\ref{thm:root} to the ancestral generator.
+\end{proof}
+
+
+\begin{corollary}[SNAPP branch and join]\label{cor:snapp}
+Take a single population with $g$ green and $r$ red requirements,
+$n'=g+r$. Use allele one for red, $r_{0}=u$, $r_{1}=v$ and
+$c=2/\theta$ for $\theta>0$. Put $W(g,r)=\binom{g+r}{r}$ and
+$p(g,r)=W(g,r)f(g,r)$. Then
+$W\widetilde G f=Qp$ where the following row of $Q$ is
+equation~(15) of~\cite[p.~1922]{snapp} in $(g,r)$ coordinates.
+\begin{align*}
+ (Qp)(g,r)={}&(r+1)u\,p(g-1,r+1)+(g+1)v\,p(g+1,r-1)\\
+ &+\frac{n'(g-1)}{\theta}p(g-1,r)
+ +\frac{n'(r-1)}{\theta}p(g,r-1)\\
+ &-\left(\frac{n'(n'-1)}{\theta}+gv+ru\right)p(g,r).
+\end{align*}
+Omit any term with a negative argument. For consistent tables
+$WG f$ has the same value. At a deterministic join of samples
+$(a,b)$ and $(g,r)$ the count payoff at the pooled profile
+is multiplied by
+\[
+ \frac{W(a,b)W(g,r)}{W(a+g,b+r)},
+\]
+the hypergeometric factor in equation~(19) of~\cite[p.~1923]{snapp}.
+\end{corollary}
+\begin{proof}
+For $g>0$, $gW(g,r)=(r+1)W(g-1,r+1)=n'W(g-1,r)$,
+by factorial cancellation. Use the analogous identities for $r>0$.
+Applying these to the flip and release terms in $\widetilde G$
+gives the displayed off-diagonal entries. The diagonal accounts for
+all unordered pairs and the mutation outflow. Theorem~\ref{thm:dual}
+identifies the consistent-table operator. By Lemma~\ref{lem:route}
+a join simply adds counts for a labelled assignment. Multiplying
+by the daughter multiplicities and dividing by the pooled
+multiplicity gives the stated factor.
+\end{proof}
+
+On positive sample sizes the row cannot transfer to the empty state.
+Conjugation by $W$ therefore carries the branch exponential to the
+usual SNAPP exponential. Summing the weighted join over allocations
+gives the usual split recursion. The isolated boundary supplies
+the corresponding normalized root probabilities.
+
+\section{Rational enclosures}
+
+Let $q=\lambda t$, and choose an integer $K\ge0$ with $r=q/(K+2)<1$.
+For a sequence $a=(a_k)$ write
+\[
+ A=\sum_{k=0}^K w_k(q),\quad B(a)=\sum_{k=0}^K w_k(q)a_k,\quad
+ D_K=\frac{w_{K+1}(q)}{1-r},\quad Z=A+D_K,\quad \delta=D_K/Z .
+\]
+
+\begin{lemma}[Poisson tail]\label{lem:tail}
+We have $0\le e^q-A\le D_K$. For fixed $q\ge0$, $r$ and $\delta$
+tend to zero as $K\to\infty$.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:epoch} the difference is the omitted series.
+Starting at $K+1$, the next weight is the current weight times
+$q/(k+1)\le r$. This also works at $q=0$. Sum the geometric majorant.
+The ratio tends to zero and the first omitted term tends to zero
+by convergence of the series. Finally $Z\ge A\ge1$.
+\end{proof}
+
+\begin{lemma}[Enclosing a mixture]\label{lem:enclose}
+Suppose $0\le l_k\le a_k\le u_k\le1$ and
+$u_k-l_k\le\epsilon$ for every $k$. Then
+\[
+ 0\le \frac{B(l)}{Z}
+ \le e^{-q}\sum_{k\ge0}w_k(q)a_k
+ \le\frac{B(u)+D_K}{Z}\le1.
+\]
+The outer computed endpoints have distance at most
+$\epsilon+\delta$ and exactly $\delta$ if $l=u$.
+\end{lemma}
+\begin{proof}
+The numerator of the lower bound omits nonnegative terms and
+$Z\ge e^q$ by Lemma~\ref{lem:tail}. Apply the same inequality
+to $1-a$ with lower sequence $1-u$. The normalized mixture of
+$1-a$ is the complement of the mixture of $a$ by Lemma~\ref{lem:epoch}.
+This proves the upper bound including its denominator. Subtract
+the endpoints and use $B(u)-B(l)\le A\epsilon$.
+\end{proof}
+
+\begin{theorem}[Likelihood interval]\label{thm:certificate}
+Take the terminal lower and upper tables $T^k z$ and $T^k\ind$
+for the ancestral epoch. In order from the oldest finite epoch to
+the youngest, route the endpoints separately. For the current
+epoch use $l_j=T^j l$ and $u_j=T^j u$ on its routed endpoints
+and replace them by the bounds of Lemma~\ref{lem:enclose} at each
+state. Under~\eqref{eq:loss}, the resulting tables satisfy
+\[
+ 0\le L_{\lo}(x)\le L(x)\le L_{\hi}(x)\le1,\qquad
+ L_{\hi}(x)-L_{\lo}(x)\le
+ \alpha^k n M+\sum_{s\in S}\delta_s
+\]
+where $M\ge0$ bounds all $v_d$ and the periods are counted with
+multiplicity. The same procedure adds at most $\sum_s\delta_s$
+to any supplied uniform terminal width.
+\end{theorem}
+\begin{proof}
+The initial enclosure follows from Lemma~\ref{lem:bracket}, and
+Theorem~\ref{thm:root} bounds its width by $\alpha^k V(x)$.
+Use $V(x)\le nM$. By Lemma~\ref{lem:route} the routing step
+preserves enclosure and does not increase its width bound.
+By Lemma~\ref{lem:clock} the same holds for the tick powers.
+Lemma~\ref{lem:enclose} then adds at most the current $\delta_s$.
+Induct over the schedule.
+\end{proof}
+
+For rational input all finite endpoint operations are rational.
+Lemma~\ref{lem:tail} and $\alpha<1$ allow any positive absolute
+error target. One may stop the ancestral iteration as soon as its
+actual bracket is sufficiently narrow.
+
+
+\section{Observed counts and inference}
+
+Let $S_0$ be a set of sampled copies, with $|S_0|\le n$,
+and let $c(l)$ be the population of copy $l$. A subset $A\subseteq S_0$
+lists the copies carrying allele one. Write $x(A)$ for its profile of
+allele counts and $n_d$ for the sample size in population $d$.
+
+\begin{theorem}[Count probabilities]\label{thm:observation}
+For any consistent boundary $f$ the masses $f(x(A))$ sum to one.
+If $x_{d0}+x_{d1}=n_d$ for each $d$, put
+\[
+ M_x=\prod_d {n_d\choose x_{d1}}.
+\]
+Exactly $M_x$ subsets have profile $x$. Their total mass is
+$p_x=M_x f(x)$ and these count probabilities sum to one.
+If $l\le f\le u$ are tables in $[0,1]$ of uniform width bound
+$\epsilon$, then $p_x$ lies in
+$[M_x l(x),\min(1,M_x u(x))]$ of width at most $M_x\epsilon$.
+\end{theorem}
+\begin{proof}
+The empty sample has mass one. When a copy is added, partition
+the subsets according to its allele and use consistency to recover
+each old mass. For a given profile, independently choose $x_{d1}$
+members of each population's sample. Union and intersection with
+the population classes give inverse maps between these choices
+and the subsets in the profile. Count this product and sum the
+constant mass on each class. Summing over profiles is summing
+over all subsets. Multiplication by $M_x$ preserves the bounds and
+clipping the upper endpoint retains the true probability.
+\end{proof}
+
+Apply the theorem with the labelled payoff $L$. For ascertainment
+suppose only markers variable in the whole sample are retained.
+Let $p_0,p_1$ be the probabilities of the two constant profiles for
+this sampling scheme. This conditioning is per site, with the number
+of discarded sites unobserved. Other filters require their own event
+probabilities.
+
+\begin{corollary}[Variable sites and model comparison]\label{cor:inference}
+Assume all input probability intervals lie in $[0,1]$.
+Write $[l,u]$ for bounds on a variable profile probability $a$, and
+$[l_b,u_b]$ for bounds on $p_b$. If $u_0+u_1<1$, then
+\[
+ \frac{a}{1-p_0-p_1}\ \in\
+ \left[\frac{l}{1-l_0-l_1},\
+       \min\left(1,\frac{u}{1-u_0-u_1}\right)\right].
+\]
+For conditionally independent markers multiply corresponding
+endpoints to enclose their product. For a finite model set with
+nonnegative prior weights $\pi_i$ and panel likelihood intervals
+$[l_i,u_i]$, assume $\sum_i\pi_i l_i>0$. The posterior of model
+$i$ lies between
+\[
+ \frac{\pi_i l_i}{\sum_j\pi_j u_j}
+ \quad\text{and}\quad
+ \min\left(1,\frac{\pi_i u_i}{\sum_j\pi_j l_j}\right).
+\]
+\end{corollary}
+\begin{proof}
+The variable assignment and the constant assignments have distinct
+profiles. Their total probability is at most one by
+Theorem~\ref{thm:observation}. This justifies the upper clip.
+Bound the numerator and positive denominator in opposite directions.
+Multiplication preserves the bounds because each factor is
+nonnegative. For the posterior, sum the weighted bounds to enclose
+the evidence and use the same division rule. Each weighted
+likelihood is at most the evidence.
+\end{proof}
+
+\section{Evaluation}
+
+For a particular observation one can propagate a sparse row vector
+instead of a full table. Begin with unit mass at $x$. In each finite
+epoch, let $\mu$ denote the entering row. Form
+\[
+ \nu=\sum_{j=0}^K \frac{w_j(q)}{Z}\mu T^j .
+\]
+Add $\delta\sum_y\mu(y)$ to an upper error account. Route $\nu$
+by the parental draws, combining equal states after each draw.
+The exact equivalence with the endpoint recursion follows by
+distributivity. Pairing $\mu$ with a lower endpoint gives the pairing
+of $\nu$ with the continuation. Pairing with an upper endpoint adds
+the indicated error before routing. Continue into the last epoch
+with the routed row. After $k$ ancestral ticks the mass at zero is the
+lower pairing and total remaining mass is the upper pairing. Add
+the accumulated error to the latter, multiply by the profile
+multiplicity and clip. With isolated ancestral populations use
+Corollary~\ref{cor:isolated} for both pairings instead.
+
+If there are $s$ finite epochs and the requested count tolerance is
+$\eta>0$, the reference implementation allows at most
+$\eta/((s+1)M_x)$ for each $\delta$ and for the final unscaled bracket.
+Every entering row has mass at most one. This budget guarantees the
+requested tolerance for an unconditional count observation.
+After conditioning or taking products and ratios the endpoints
+themselves give the error interval. Refinement may be needed to
+certify a positive denominator.
+
+\paragraph{Cost.}
+With $p=|D|$ the table has $\binom{n+2p}{2p}$ possible states, by
+adding a slack coordinate to the weak compositions of $n$.
+A row has at most $2p$ release contributions and $2p(p-1)$ jumps
+in addition to holding. With indexed states a tick takes at most
+$O(p^2\binom{n+2p}{2p})$ arithmetic operations. A pulse from a
+single input state uses at most $n$ assignment stages with at most
+$p$ successors per intermediate state, and may require processing
+many input states. Sparsity can help when migration is restricted.
+These are arithmetic bounds. The cost of manipulating long rational
+numerators and denominators is additional. The procedure does not
+give a uniform polynomial bound in both $p$ and $n$.
+
+
+\section{A check with two populations}
+
+Take one copy in each daughter population. The populations join at
+$t=1/4$ in the past. Throughout the history use $c=6$ and
+$r_0=r_1=1/2$. Let $m$ be the symmetric backward migration rate
+between the daughters. In the ancestral population use the isolated
+boundary. Encode alleles by signs $-1,+1$. Let $S(t),D(t)$ be the
+expected products of the signs when sampling together and apart,
+respectively, at duration $t$ from the split.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[>=Stealth,font=\small]
+\fill[ink!6] (0,0) rectangle (5,2.2);
+\draw[ink,very thick] (.85,0)--(.85,2.2)--(4.15,2.2)--(4.15,0);
+\draw[ink,very thick] (2.5,2.2)--(2.5,3.2);
+\draw[ink,->] (-.4,0)--(-.4,3.2) node[midway,left,rotate=90,anchor=south]{past};
+\draw[->,copper,thick] (1,1.48)--(4,1.48) node[midway,above]{$m$};
+\draw[<-,copper,thick] (1,.72)--(4,.72) node[midway,below]{$m$};
+\fill[ink] (.85,0) circle (2.8pt) node[below=3pt]{$A$, allele 0};
+\fill[copper] (4.15,0) circle (2.8pt) node[below=3pt]{$B$, allele 1};
+\node[right] at (4.25,2.2){$t=1/4$};
+\node[right] at (2.6,2.92){ancestor};
+\begin{scope}[shift={(7,0)}]
+\draw[ink!45] (0,0) -- (0,3.12) (0,0)--(5,0);
+\foreach \h/\a in {1/0.05,2/0.10,3/0.15}{
+  \draw[ink!14] (0,\h)--(4.9,\h);
+  \node[left] at (0,\h){\a};
+}
+\fill[ink] (.45,0) rectangle (2.12,2.72551);
+\fill[copper] (2.75,0) rectangle (4.42,2.30209);
+\node[below] at (1.285,0){$m=0$};
+\node[below] at (3.585,0){$m=2$};
+\node[above,ink] at (1.285,2.72551){$0.13628$};
+\node[above,copper] at (3.585,2.30209){$0.11510$};
+\node at (2.45,3.52){Probability of $(0,1)$};
+\end{scope}
+\end{tikzpicture}
+\caption{A specified discordant observation is less likely with migration
+in this example. Both samples can then share a more recent ancestor.}
+\end{figure}
+
+The ancestral correlation is $3/4$ by Corollary~\ref{cor:isolated}.
+A merger sets the product to one, a reset has mean zero, and a
+migration toggles whether the lineages are together. Conditioning
+on the first event gives
+\[
+ S'=6-(8+2m)S+2mD,\qquad D'=2mS-(2+2m)D,\qquad
+ S(0)=D(0)=3/4 .
+\]
+For $m=0$, $D(t)=3e^{-2t}/4$. For $m=2$,
+\[
+ D(t)=3/7+(3/10)e^{-4t}+(3/140)e^{-14t}.
+\]
+Indeed the homogeneous exponents are $-4,-14$, the equilibrium
+value is $3/7$ and $D'(0)=-3/2$.
+By symmetry the probability of $(0,1)$ is $(1-D(t))/4$.
+The input in \texttt{checks/example.json} gives the following
+outward-rounded intervals with equal prior weights.
+\begin{center}
+\small
+\begin{tabular}{ccc}
+\toprule
+$m$ & Likelihood & Posterior probability\\
+\midrule
+0 & $[0.136275501303,0.136275501304]$ & $[0.542109745092,0.542109745093]$\\
+2 & $[0.115104413072,0.115104413073]$ & $[0.457890254907,0.457890254908]$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Conditioning on variability makes either ordered discordance
+equally probable in both models. In this example that filter erases
+the information about $m$.
+
+\paragraph{Verification scope.}
+The Lean statements concern the finite event operators, their series
+and limits, the routing and sampling laws, and deterministic interval
+inequalities. The structured coalescent interpretation, the construction
+of weights by solving a linear system, implementation costs and the
+illustrative differential equations are mathematical arguments in this
+paper. The executable checks enumerate labelled events and parental
+assignments, solve independent equations for all-one ancestral moments
+and use inclusion and exclusion for mixed observations. They compare
+the displayed example with rational alternating-series bounds
+and a separate tree calculation with the original SNAPP matrix.
+The Python program is a reference implementation. Its execution is
+separate from the Lean proofs.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{snapp} D. Bryant, R. Bouckaert, J. Felsenstein, N. A. Rosenberg and A. RoyChoudhury.
+Inferring species trees directly from biallelic genetic markers: Bypassing gene trees in a full coalescent analysis.
+\emph{Molecular Biology and Evolution} 29 (2012), 1917--1932.
+\href{https://doi.org/10.1093/molbev/mss086}{doi:10.1093/molbev/mss086}.
+\bibitem{zhu} J. Zhu, D. Wen, Y. Yu, H. M. Meudt and L. Nakhleh.
+Bayesian inference of phylogenetic networks from bi-allelic genetic markers.
+\emph{PLOS Computational Biology} 14 (2018), e1005932.
+\href{https://doi.org/10.1371/journal.pcbi.1005932}{doi:10.1371/journal.pcbi.1005932}.
+\bibitem{rabier} C.-E. Rabier, V. Berry, M. Stoltz, J. D. Santos, W. Wang, J.-C. Glaszmann, F. Pardi and C. Scornavacca.
+On the inference of complex phylogenetic networks by Markov Chain Monte-Carlo.
+\emph{PLOS Computational Biology} 17 (2021), e1008380.
+\href{https://doi.org/10.1371/journal.pcbi.1008380}{doi:10.1371/journal.pcbi.1008380}.
+\bibitem{deiorio} M. De Iorio and R. C. Griffiths.
+Importance sampling on coalescent histories. II: Subdivided population models.
+\emph{Advances in Applied Probability} 36 (2004), 434--454.
+\href{https://doi.org/10.1239/aap/1086957580}{doi:10.1239/aap/1086957580}.
+\bibitem{kermany} A. R. R. Kermany, X. Zhou and D. A. Hickey.
+Joint stationary moments of a two-island diffusion model of population subdivision.
+\emph{Theoretical Population Biology} 74 (2008), 226--232.
+\href{https://doi.org/10.1016/j.tpb.2008.07.004}{doi:10.1016/j.tpb.2008.07.004}.
+\bibitem{moments} J. Jouganous, W. Long, A. P. Ragsdale and S. Gravel.
+Inferring the joint demographic history of multiple populations: Beyond the diffusion approximation.
+\emph{Genetics} 206 (2017), 1549--1567.
+\href{https://doi.org/10.1534/genetics.117.200493}{doi:10.1534/genetics.117.200493}.
+\bibitem{dilber} E. Dilber, J. Liang, J. Tan and J. Terhorst.
+Faster inference of complex demographic models from large allele frequency spectra.
+\emph{Bioinformatics} 42 (2026), btag511.
+\href{https://doi.org/10.1093/bioinformatics/btag511}{doi:10.1093/bioinformatics/btag511}.
+\bibitem{uniform} N. M. van Dijk, S. P. J. van Brummelen and R. J. Boucherie.
+Uniformization: Basics, extensions and applications.
+\emph{Performance Evaluation} 118 (2018), 8--32.
+\href{https://doi.org/10.1016/j.peva.2017.09.008}{doi:10.1016/j.peva.2017.09.008}.
+\end{thebibliography}
+\end{document}

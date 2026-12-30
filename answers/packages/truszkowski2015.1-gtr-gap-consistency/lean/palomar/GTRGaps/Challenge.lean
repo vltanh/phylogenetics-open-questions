@@ -214,4 +214,30 @@ theorem joint_pair_identifiable
     π = ρ ∧ t = s ∧ generator π (spectral U a) = generator ρ (spectral V b) := by
   sorry
 
+theorem quartet_perturbation {δ : ℝ} (hd : 0 < δ) (hu : δ < 1) :
+    ∃ a b c d e : ℝ, 0 < a ∧ 0 < b ∧ 0 < c ∧ 0 < d ∧ 0 < e ∧
+      a + c = 3 - δ ∧ b + d = 3 ∧ a + e + d = 3 ∧
+      b + e + c = 3 ∧ c + e + d = 2 ∧ a + e + b = 4 := by
+  sorry
+
+theorem quartet_contrast {C : Type*} (i j k l : C) (p q : C → ℝ)
+    {t : ℝ} (hp : 4 * t ≤ p i + p j - p k - p l)
+    (hq : q i + q j = q k + q l) :
+    ∃ c ∈ ({i, j, k, l} : Set C), t ≤ |p c - q c| := by
+  sorry
+
+theorem separated_score {C : Type*} [Fintype C] {A : C → Type*} [∀ c, Fintype (A c)]
+    (c : C) {k : C → ℝ} {r p q : ∀ c, A c → ℝ} {t η : ℝ}
+    (hk : ∀ i, 0 ≤ k i) (hr : ∀ i, IsProbability (r i))
+    (hp : ∀ i, IsPositiveProbability (p i)) (hq : ∀ i, IsPositiveProbability (q i))
+    (ht : 0 ≤ t) (hsep : t ≤ l1 (p c) (q c))
+    (hsmall : 16 * regret k r p + 8 * η < k c * t ^ 2) :
+    score k r q < score k r p - η := by
+  sorry
+
+theorem tilted_event {Ω : Type*} [Fintype Ω] (s : Finset Ω)
+    (p q : Ω → ℝ) (hp : ∀ x, 0 < p x) (hq : (1 : ℝ) / 2 ≤ ∑ x ∈ s, q x) :
+    1 ≤ 4 * (∑ x ∈ s, p x) * ∑ x, (q x) ^ 2 / p x := by
+  sorry
+
 end GTRGapsChallenge

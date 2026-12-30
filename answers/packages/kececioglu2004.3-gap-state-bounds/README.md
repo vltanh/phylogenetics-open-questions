@@ -1,8 +1,6 @@
 # Exact gap-state counts and probabilistic bounds for aligning alignments
 
-**Catalogue question:** `kececioglu2004.3` (2004). **Overall result: Partial.**
-The precise theorems below are research claims supported by complete,
-source-reviewed Lean proof drafts. **Lean has not been compiled or kernel-checked.**
+Partial answer to `kececioglu2004.3`. The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 
 Kececioglu and Starrett asked why exact profile alignment keeps small shape lists
 under dominance pruning, even when the row count grows. This package identifies
@@ -53,12 +51,12 @@ distribution after dominance pruning remain open here.
 
 - [Paper PDF](docs/paper.pdf) and [LaTeX source](docs/paper.tex).
 - [Lean project](lean/) with literal shape, row-block, and finite probability
-  semantics; [paper correspondence](STATEMENTS.md).
+  semantics. See [paper correspondence](STATEMENTS.md).
 - Independent [Palomar Challenge/Solution](lean/palomar/GapShapes/), comparator
   configuration, pinned dependencies, and v0.4 metadata.
 - [Research and literature audit](RESEARCH.md), [status](STATUS.md), and
   [verification record](VERIFICATION.md).
-- Deterministic `submission.zip` and [submission instructions](SUBMISSION.md).
+- Deterministic `submission.zip` and [local verification](SUBMISSION.md).
 
 ## Run the useful tool and independent checks
 
@@ -71,31 +69,14 @@ python3 lean/scripts/sync_interfaces.py --check
 python3 checks/package.py --check
 ```
 
-The exact literal-merge check covers 8,256 profile pairs and 364,480 merges,
-including empty-row and null-column cases. Additional tests cover sharp gap
-families and recent-window bounds. Separate rational checks cover 144 finite
-probability laws, 3,024 joint tails, 576 moment identities/inequalities, and
-17,028 last-column/window bridges. These are independent finite checks;
-the general statements are proved in the manuscript and drafted in Lean.
+The merge checker enumerates column interleavings and compares their decoded row blocks with the exact count. The rational checker tests conditional probabilities, joint tails and moment inequalities.
 
-## What remains
+## Scope
 
-This does not fully solve the source's expected dominance-pruning question.
-It gives upper bounds applicable to the retained lists, without a formula for
-their distribution, an exact constant ceiling under arbitrary random gaps,
-or a biological model of correlated gaps. The algorithmic interpretation uses
-the published dynamic program; there is no refinement of its C++ implementation
-or of the supplied Python utility to Lean.
+The count concerns raw states. It bounds the retained lists from above. Determining their distribution under dominance pruning and modeling correlated biological gaps remain open. The algorithmic interpretation uses the published dynamic program. The C++ implementation and Python utility lie outside the Lean theorem.
 
-The ordered-partition states, the original exact algorithm and its correctness,
-the original worst-case Delannoy count, and the fixed within-profile block order
-are credited prior work. Nearby fixed-gap hardness and metric Gap-0-1 PTAS
-results found while screening older questions are documented in `RESEARCH.md`;
-they are not presented as new results.
+The ordered partitions, the original algorithm and its correctness, the worst case Delannoy count and the fixed block order are prior work. See [the research notes](RESEARCH.md).
 
-## Provenance and license
+## License
 
-The-Anh Vu-Le directed the research. OpenAI agents developed and
-independently reviewed the mathematical arguments, draft formalization,
-computations and manuscript. No independent human review or publication-priority
-certification is claimed. Apache-2.0, as in the parent repository.
+Apache-2.0.

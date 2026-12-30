@@ -1,14 +1,12 @@
-import Fragmentation.Aggregation
+module
 
-open scoped BigOperators
+public import Fragmentation.Aggregation
 
-/-!
-An annotation at a species-tree join is a finite sequence of adjacent swaps and
-of glues of sibling gene components. A glue introduces a pending gene-tree
-connector; it is not a coalescent event. These operations have total definitions,
-so every assembly theorem is unconditional. Biological annotations glue only
-siblings in the fixed gene tree.
--/
+@[expose] public section
+
+noncomputable section
+open Finset
+
 namespace Fragmentation
 
 @[simp] theorem counts_append (F H : Forest) :
@@ -80,6 +78,7 @@ theorem weight_applyOp (op : AssemblyOp) (F : Forest) :
   | swap n => simpa [applyOp, opFactor] using weight_swapAt n F
   | glue n => exact weight_glueAt n F
 
+/-- `thm:assembly` The count action follows every swap and glue. -/
 theorem counts_assemble (plan : AssemblyPlan) (F : Forest) :
     counts (assemble plan F) = assembleCounts plan (counts F) := by
   induction plan generalizing F with
@@ -87,7 +86,7 @@ theorem counts_assemble (plan : AssemblyPlan) (F : Forest) :
   | cons op plan ih =>
       simp only [assemble, assembleCounts, ih, counts_applyOp]
 
-/-- Paper Theorem 4: history weights convert by the explicit shuffle factors. -/
+/-- `thm:assembly` Each glue contributes a binomial shuffle factor. -/
 theorem assembly_weight (plan : AssemblyPlan) (F : Forest) :
     weight (assemble plan F) = assemblyFactor plan (counts F) * weight F := by
   induction plan generalizing F with

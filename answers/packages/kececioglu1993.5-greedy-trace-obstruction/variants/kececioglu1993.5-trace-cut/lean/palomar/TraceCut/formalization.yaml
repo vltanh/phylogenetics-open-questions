@@ -1,126 +1,308 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
-version: "v0.4"
-
+version: v0.4
 project:
-  name: "A three-sequence obstruction to least-cut trace heuristics"
-  description: >-
-    A draft formalization of an infinite counterexample family for a precise
-    least-cut source policy in maximum weight trace. The optimum is
-    max(a+b, sum(p)+max(a,b)), while the policy retains only a+b whenever every
-    good weight is smaller than both anchor weights. Unit good weights and
-    anchor weights two give greedy value four and optimum max(4,n+2), even
-    on three sequences with pairwise-compatible input and a forest of degree
-    at most two. Both directions fail. Literal immediate-successor source
-    selection is distinguished from full-row precedence. This is a partial
-    answer to question kececioglu1993.5, not a general inapproximability claim.
-  authors: ["The-Anh Vu-Le"]
-  license: "Apache-2.0"
-  responsible_maintainers: ["The-Anh Vu-Le"]
-
+  name: Source selection and least-cut obstructions for maximum weight trace
+  description: On pairwise trace inputs the minimum-loss heuristic has no constant factor. Full order fails
+    on three rows even when each step may choose either direction. With immediate succession even arbitrary
+    choices restricted to sources can lose every cross edge on unit-weight instances with rows of length at
+    most three.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
 classification:
-  arxiv: ["cs.DS", "q-bio.QM"]
-  msc2020: ["68R15", "68W25", "92D20"]
-
+  arxiv:
+  - cs.DS
+  - q-bio.QM
+  msc2020:
+  - 68R15
+  - 68W25
+  - 92D20
 sources:
-  - title: "A three-sequence obstruction to least-cut trace heuristics"
-    authors: ["The-Anh Vu-Le"]
-    type: original-proof
-    location: "https://github.com/vltanh/phylogenetics-open-questions/tree/research/hardness-round2-20261129/kececioglu1993.5-greedy-trace-obstruction"
-    relationship: other
-    note: "The matching draft manuscript in docs/paper.tex and docs/paper.pdf."
-  - title: "The maximum weight trace problem in multiple sequence alignment"
-    authors: ["John Kececioglu"]
-    id: "doi:10.1007/BFb0029800"
-    type: article
-    location: "Combinatorial Pattern Matching, LNCS 684 (1993), 106-119"
-    relationship: background
-    note: "Defines maximum weight trace and the source-SCC minimum-cut-column heuristic; Section 6 poses its approximation question."
-    author_endorsement: not-contacted
-  - title: "Ein metaheuristischer Lösungsansatz für das Multiple Sequence Alignment Problem"
-    authors: ["Janosch Fauster"]
-    type: other
-    location: "https://www.ac.tuwien.ac.at/files/pub/fauster_03.pdf"
-    relationship: background
-    note: "Diploma thesis, TU Wien, title-page date 24 February 2004. Section 4.1 p.36 uses full row order in its source-component construction."
-    author_endorsement: not-contacted
-
+- title: Source selection and least-cut obstructions for maximum weight trace
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.tex
+  relationship: other
+  note: The proofs include exact attained optima, literal cut values, structural certificates, rank-based
+    walks from either end, a residual budget for bounded lookahead and a source restriction defined by frontier
+    connectivity and directed reachability.
+- title: The maximum weight trace problem in multiple sequence alignment
+  authors:
+  - John Kececioglu
+  id: doi:10.1007/BFb0029800
+  type: article
+  location: Combinatorial Pattern Matching, LNCS 684 (1993), 106–119
+  relationship: background
+  note: Pages 108–109 define traces. Sections 4.1 and 4.2 describe source selection and the cut rule. Section
+    6 poses the approximation question.
+  author_endorsement: not-contacted
+- title: Ein metaheuristischer Lösungsansatz für das Multiple Sequence Alignment Problem
+  authors:
+  - Janosch Fauster
+  type: other
+  location: https://ac.tuwien.ac.at/files/pub/fauster_03.pdf
+  relationship: background
+  note: Section 4.1, pp. 35–37, describes precedence to the right and contraction of future neighbors to a
+    sink.
+  author_endorsement: not-contacted
 related_formalizations: []
-
 status:
-  scope: >-
-    Written proofs for the exact attained optimum over column-rank alignments;
-    degree and pairwise-order certificates; the literal input-edge cut table;
-    empty immediate-precedence graph and the two full-order arcs; unique
-    least-cut decisions; recursive burn-prefix execution; final anchor-cut
-    uniqueness; explicit unbounded approximation ratios and equal forward/
-    reverse scores.
-    The pinned Lean build and transitive axiom audit passed. Comparator accepted
-    all 8 targets using Lean and NanoDa. The standalone Challenge retains
-    intentional theorem placeholders.
+  scope: Partial for kececioglu1993.5. These counterexamples apply to the source policies and lookahead rules
+    in the paper. The question includes other simple variants. They give no inapproximability bound on the
+    optimum itself.
   sorry_count: 0
   sorry_in_definitions: 0
-
+  question_status: Partial
+  result_status: Partial
+  compiled: true
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
 automation:
   methods:
-    - method: agent
-      models: ["GPT-6 Astra Pro"]
-      framework: "OpenAI Codex"
-      tool_setup: "Parallel research agents; primary-source inspection; mathematical proof review; independent Python exact dynamic programming and frontier/SCC implementation. Lean compilation was omitted as requested."
-      cost:
-        wall_time: "not tracked"
-        spend_usd: "not tracked"
-        hardware: "local workspace"
-      prompting_notes: "Select an older hardness question; strengthen a genuine result and provide a paper, Lean draft and Palomar package without compilation."
-  spend_usd: "not tracked"
-  notes: "No human peer review, Lean kernel acceptance, external submission or acceptance is claimed."
-
+  - method: agent
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lean and Mathlib, declaration axiom audit, Comparator and independent tests.
+    prompting_notes: Compare rank assignments, literal cuts, source eligibility, reversal, residual windows,
+      budget and approximation inequalities.
+  notes: Challenge imports shared definitions. Solution imports the proof library.
 fidelity:
-  divergences: >-
-    The paper's complete policy-run conclusion is assembled from the same
-    finite frontier certificates, recursive prefix, spacer steps and final
-    anchor cut. Lean does not encode a generic graph algorithm's operational
-    semantics or a full arbitrary-input loop-refinement theorem. The explicit
-    family-specific rank objective, vertex positions and edge cuts are shared
-    verbatim by the Challenge through the theorem-free Defs module.
-
+  divergences: The three-row model uses explicit frontier components and column tables. The manuscript identifies
+    them with the source construction, assembles the spacer steps and relates the lookahead objective to the
+    budget hypotheses. The short-row model defines the source condition on actual exposed vertices. Mixed
+    extraction times relax the condition that an output must form a legal alignment. The manuscript explains
+    why a scan from either end satisfies this relaxation. Finite tests and literature interpretation are outside
+    Lean.
 review:
-  status: agent-reviewed
-  reviewers: ["OpenAI Codex agent team; no independent human reviewer"]
-  notes: "Pinned Lean build, axiom audit, and both Comparator kernels passed for all 8 targets."
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: The library and Solution pass axiom and dependency audits. Comparator checks statements with the
+    Lean kernel, verified Con-Ron and NanoDa. The literal graph checker compares dynamic programming with
+    the exact optima and explores source, direction and planning choices.
 alignment:
-  namespace: "TraceCutChallenge"
+  namespace: TraceCutChallenge
   statements:
-    - source: "Theorem 3.1: exact optimum"
-      lean: "TraceCutChallenge.optimum_exact"
-      module: "TraceCut.Solution"
-      status: "Lean and NanoDa checked"
-    - source: "Lemma 4.1 and Theorem 4.2: frontier certificate and output score"
-      lean: "TraceCutChallenge.greedy_certificate"
-      module: "TraceCut.Solution"
-      status: "Lean and NanoDa checked"
-    - source: "Theorem 4.2: recursive forced prefix"
-      lean: "TraceCutChallenge.burn_prefix_all_left"
-      module: "TraceCut.Solution"
-      status: "Lean and NanoDa checked"
-    - source: "Theorem 4.2: final anchor cut"
-      lean: "TraceCutChallenge.anchor_minimum_unique"
-      module: "TraceCut.Solution"
-      status: "Lean and NanoDa checked"
-    - source: "Corollary 4.3: no constant factor"
-      lean: "TraceCutChallenge.no_constant_factor"
-      module: "TraceCut.Solution"
-      status: "Lean and NanoDa checked"
-    - source: "Corollary 4.4: scores in both directions"
-      lean: "TraceCutChallenge.forward_reverse_scores"
-      module: "TraceCut.Solution"
-      status: "Lean and NanoDa checked"
-    - source: "Corollary 4.4: no bidirectional constant factor"
-      lean: "TraceCutChallenge.no_constant_factor_bidirectional"
-      module: "TraceCut.Solution"
-      status: "Lean and NanoDa checked"
-    - source: "Proposition 2.1: pairwise and degree certificates"
-      lean: "TraceCutChallenge.structural_certificate"
-      module: "TraceCut.Solution"
-      status: "Lean and NanoDa checked"
-
-acknowledgements: "Lean 4 and Mathlib; the original maximum weight trace literature."
+  - source: prop:structure
+    lean: TraceCutChallenge.structural_certificate
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: thm:opt
+    lean: TraceCutChallenge.score_upper_bound
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: thm:opt
+    lean: TraceCutChallenge.greedy_score
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: thm:opt
+    lean: TraceCutChallenge.left_witness_score
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: thm:opt
+    lean: TraceCutChallenge.right_witness_score
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: thm:opt
+    lean: TraceCutChallenge.optimum_exact
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: lem:cuts
+    lean: TraceCutChallenge.immediate_component_graph_empty
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: lem:cuts
+    lean: TraceCutChallenge.full_order_left_to_anchors
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: lem:cuts
+    lean: TraceCutChallenge.full_order_anchors_to_left
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: lem:cuts
+    lean: TraceCutChallenge.cut_left
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: lem:cuts
+    lean: TraceCutChallenge.cut_right
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: lem:cuts
+    lean: TraceCutChallenge.cut_bridge
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: lem:cuts
+    lean: TraceCutChallenge.cut_rightBridge
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: lem:cuts
+    lean: TraceCutChallenge.minimum_column_unique
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: lem:cuts
+    lean: TraceCutChallenge.choose_column_is_minimum
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: thm:policy
+    lean: TraceCutChallenge.burn_prefix_all_left
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: thm:policy
+    lean: TraceCutChallenge.anchor_minimum_unique
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: thm:policy
+    lean: TraceCutChallenge.greedy_certificate
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: cor:no-factor
+    lean: TraceCutChallenge.unit_total
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: cor:no-factor
+    lean: TraceCutChallenge.unit_optimum
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: cor:no-factor
+    lean: TraceCutChallenge.unit_greedy_score
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: cor:no-factor
+    lean: TraceCutChallenge.no_constant_factor
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: cor:no-factor
+    lean: TraceCutChallenge.unit_goods_small
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: cor:reverse
+    lean: TraceCutChallenge.forward_reverse_scores
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: cor:reverse
+    lean: TraceCutChallenge.no_constant_factor_bidirectional
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: cor:reverse
+    lean: TraceCutChallenge.reversed_weights_small
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: thm:walk
+    lean: TraceCutChallenge.canonical_step
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: thm:walk
+    lean: TraceCutChallenge.canonical_walk
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: thm:walk
+    lean: TraceCutChallenge.walk_separates
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: thm:walk
+    lean: TraceCutChallenge.walk_bound
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: thm:walk
+    lean: TraceCutChallenge.adaptive_anchor_cost
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: thm:walk
+    lean: TraceCutChallenge.adaptive_anchor_gap
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: thm:horizon
+    lean: TraceCutChallenge.horizon_candidate
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: thm:horizon
+    lean: TraceCutChallenge.horizon_bound
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: thm:horizon
+    lean: TraceCutChallenge.horizon_run
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: thm:horizon
+    lean: TraceCutChallenge.horizon_cost
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: thm:horizon
+    lean: TraceCutChallenge.horizon_gap
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: prop:pair
+    lean: TraceCutChallenge.grid_pairwise
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: prop:pair
+    lean: TraceCutChallenge.grid_reverse
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: thm:grid
+    lean: TraceCutChallenge.grid_pair_bound
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: thm:grid
+    lean: TraceCutChallenge.grid_totals
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: thm:grid
+    lean: TraceCutChallenge.schedule_scores
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: thm:grid
+    lean: TraceCutChallenge.alternative_scores
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: thm:grid
+    lean: TraceCutChallenge.grid_optimal
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: lem:source
+    lean: TraceCutChallenge.lead_unreachable
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: lem:source
+    lean: TraceCutChallenge.grid_sources
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: thm:source
+    lean: TraceCutChallenge.forced_prefix
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: thm:source
+    lean: TraceCutChallenge.forced_score
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: thm:source
+    lean: TraceCutChallenge.grid_attain
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: thm:source
+    lean: TraceCutChallenge.grid_cost
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: thm:flexible
+    lean: TraceCutChallenge.guard_barrier
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: thm:flexible
+    lean: TraceCutChallenge.adaptive_separation
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: thm:flexible
+    lean: TraceCutChallenge.adaptive_cost
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: cor:gap
+    lean: TraceCutChallenge.unity_gap
+    module: TraceCut.Solution
+    status: kernel-verified
+  - source: cor:gap
+    lean: TraceCutChallenge.fixed_size_gap
+    module: TraceCut.Solution
+    status: kernel-verified

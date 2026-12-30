@@ -1,16 +1,9 @@
-#!/usr/bin/env python3
-"""Raw directed deck reconstruction and independent finite checks.
+"""Raw deck decoder and exact checks against iterative graph suppression."""
 
-Run from the question directory: python3 checks/raw_decks.py.
-Uses only the standard library. The verifier has a separate literal graph
-implementation and exact label-preserving isomorphism backtracking.
-"""
+import random
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 from itertools import combinations, product
-import json
-from pathlib import Path
-import random
 
 
 @dataclass
@@ -35,8 +28,10 @@ class Diagram:
         if any(not set(ps) <= vertices for ps in self.parents.values()):
             return False
         incoming, outgoing = self.degrees()
-        if any(outgoing[v] == 0 or (incoming[v] == 1 and outgoing[v] == 1)
-               for v in vertices):
+        if any(
+            outgoing[v] == 0 or (incoming[v] == 1 and outgoing[v] == 1)
+            for v in vertices
+        ):
             return False
         todo = {v: len(ps) for v, ps in self.parents.items()}
         children = defaultdict(list)
@@ -66,62 +61,58 @@ class Diagram:
                 v: tuple(q if u == p else u for u in ps)
                 for v, ps in result.parents.items()
             }
-            result.leaves = {y: q if u == p else u
-                             for y, u in result.leaves.items()}
+            result.leaves = {y: q if u == p else u for y, u in result.leaves.items()}
         return result
 
     def renamed(self, rng):
         old = list(self.parents)
         new = rng.sample(range(100, 100 + 20 * max(1, len(old))), len(old))
         mp = dict(zip(old, new))
-        return Diagram({mp[v]: tuple(mp[p] for p in ps)
-                        for v, ps in self.parents.items()},
-                       {x: mp[p] for x, p in self.leaves.items()})
+        return Diagram(
+            {mp[v]: tuple(mp[p] for p in ps) for v, ps in self.parents.items()},
+            {x: mp[p] for x, p in self.leaves.items()},
+        )
 
 
 def reconstruct(cards):
-    """Return reconstructed graph and the at most three cards actually used.
-
-    Input is a promised valid complete deck; keys are deleted taxon labels.
-    Internal vertex names may differ arbitrarily between input cards.
-    """
-    degree_cache = {}
+    """Return the diagram and a certificate for a promised complete valid deck."""
+    if len(cards) < 4:
+        raise ValueError("At least four leaf labels are required")
     for x, card in cards.items():
-        incoming, outgoing = card.degrees()
-        degree_cache[x] = incoming, outgoing
+        _, outgoing = card.degrees()
         sinks = [v for v in card.parents if outgoing[v] == 0]
         if sinks:
             assert len(sinks) == 1
             result = card.copy()
             result.leaves[x] = sinks[0]
             return result, (x,)
-    witnesses = defaultdict(list)
-    for z, card in cards.items():
-        groups = defaultdict(list)
-        for x, p in card.leaves.items():
-            groups[p].append(x)
-        for group in groups.values():
-            for x, y in combinations(sorted(group), 2):
-                witnesses[x, y].append(z)
-                if len(witnesses[x, y]) == 2:
-                    w, z = witnesses[x, y]
-                    pz = cards[z].leaves[x]
-                    pw = cards[w].leaves[x]
-                    iz, oz = degree_cache[z]
-                    iw, ow = degree_cache[w]
-                    assert iz[pz] == iw[pw]
-                    suppressed = iz[pz] == 1 and oz[pz] == ow[pw] == 2
-                    result = cards[x].copy()
-                    parent = result.leaves[y]
-                    if suppressed:
-                        fresh = max(result.parents, default=-1) + 1
-                        result.parents[fresh] = (parent,)
-                        result.leaves[y] = fresh
-                        result.leaves[x] = fresh
-                    else:
-                        result.leaves[x] = parent
-                    return result, (x, z, w)
-    raise ValueError("Input is not a complete valid raw deck with at least four taxa")
+
+    sample = list(cards)[:4]
+    for z, w in combinations(sample, 2):
+        seen = {}
+        for x in cards:
+            if x in (z, w):
+                continue
+            key = cards[z].leaves[x], cards[w].leaves[x]
+            if key in seen:
+                y = seen[key]
+                pz, pw = key
+                iz, oz = cards[z].degrees()
+                iw, ow = cards[w].degrees()
+                assert iz[pz] == iw[pw]
+                suppressed = iz[pz] == 1 and oz[pz] == ow[pw] == 2
+                result = cards[x].copy()
+                parent = result.leaves[y]
+                if suppressed:
+                    fresh = max(result.parents, default=-1) + 1
+                    result.parents[fresh] = (parent,)
+                    result.leaves[y] = fresh
+                    result.leaves[x] = fresh
+                else:
+                    result.leaves[x] = parent
+                return result, (x, z, w)
+            seen[key] = x
+    raise ValueError("No determining witness in the supplied cards")
 
 
 @dataclass
@@ -159,8 +150,15 @@ def literal_card(graph, x):
     result = graph.copy()
     result.remove(("l", x))
     while True:
-        unary = next((v for v in result.nodes if result.nodes[v] is None
-                      and result.indegree(v) == result.outdegree(v) == 1), None)
+        unary = next(
+            (
+                v
+                for v in result.nodes
+                if result.nodes[v] is None
+                and result.indegree(v) == result.outdegree(v) == 1
+            ),
+            None,
+        )
         if unary is None:
             return result
         parent = next(u for (u, w), n in result.edges.items() if w == unary and n)
@@ -172,43 +170,74 @@ def literal_card(graph, x):
 def equivalent(g, h):
     if len(g.nodes) != len(h.nodes) or sum(g.edges.values()) != sum(h.edges.values()):
         return False
-    # Joint colour refinement is only pruning; the final adjacency check is exact.
-    signatures = [{v: (G.nodes[v], G.indegree(v), G.outdegree(v)) for v in G.nodes}
-                  for G in (g, h)]
+    # Joint colour refinement prunes the exact adjacency search.
+    signatures = [
+        {v: (G.nodes[v], G.indegree(v), G.outdegree(v)) for v in G.nodes}
+        for G in (g, h)
+    ]
     colours = None
     for _ in range(len(g.nodes) + 1):
         palette = {}
         new_colours = []
         for sig in signatures:
-            new_colours.append({v: palette.setdefault(s, len(palette)) for v, s in sig.items()})
+            new_colours.append(
+                {v: palette.setdefault(s, len(palette)) for v, s in sig.items()}
+            )
         if Counter(new_colours[0].values()) != Counter(new_colours[1].values()):
             return False
-        if colours is not None and len(palette) == len(set(colours[0].values()) | set(colours[1].values())):
+        if colours is not None and len(palette) == len(
+            set(colours[0].values()) | set(colours[1].values())
+        ):
             colours = new_colours
             break
         colours = new_colours
         signatures = []
         for G, col in zip((g, h), colours):
-            signatures.append({v: (col[v],
-                tuple(sorted((col[u], n) for (u, w), n in G.edges.items() if w == v)),
-                tuple(sorted((col[w], n) for (u, w), n in G.edges.items() if u == v)))
-                for v in G.nodes})
-    candidates = {v: [w for w in h.nodes if colours[0][v] == colours[1][w]] for v in g.nodes}
+            signatures.append(
+                {
+                    v: (
+                        col[v],
+                        tuple(
+                            sorted(
+                                (col[u], n) for (u, w), n in G.edges.items() if w == v
+                            )
+                        ),
+                        tuple(
+                            sorted(
+                                (col[w], n) for (u, w), n in G.edges.items() if u == v
+                            )
+                        ),
+                    )
+                    for v in G.nodes
+                }
+            )
+    candidates = {
+        v: [w for w in h.nodes if colours[0][v] == colours[1][w]] for v in g.nodes
+    }
+
     def search(mapping, used):
         if len(mapping) == len(g.nodes):
-            return all(g.edges[u, v] == h.edges[mapping[u], mapping[v]]
-                       for u in g.nodes for v in g.nodes)
-        u = min((v for v in g.nodes if v not in mapping),
-                key=lambda v: sum(w not in used for w in candidates[v]))
+            return all(
+                g.edges[u, v] == h.edges[mapping[u], mapping[v]]
+                for u in g.nodes
+                for v in g.nodes
+            )
+        u = min(
+            (v for v in g.nodes if v not in mapping),
+            key=lambda v: sum(w not in used for w in candidates[v]),
+        )
         for w in candidates[u]:
             if w in used:
                 continue
-            if any(g.edges[u, v] != h.edges[w, z] or g.edges[v, u] != h.edges[z, w]
-                   for v, z in mapping.items()):
+            if any(
+                g.edges[u, v] != h.edges[w, z] or g.edges[v, u] != h.edges[z, w]
+                for v, z in mapping.items()
+            ):
                 continue
             if search({**mapping, u: w}, used | {w}):
                 return True
         return False
+
     return search({}, set())
 
 
@@ -224,25 +253,34 @@ def verify_one(diagram, rng, totals):
         assert graph_of(c).nodes == literal.nodes
         cards[x] = c.renamed(rng)
         totals["literal_card_checks"] += 1
-    decoded, selected = reconstruct(cards)
+    shuffled = rng.sample(list(cards), len(cards))
+    decoded, selected = reconstruct({i: cards[i] for i in shuffled})
+    assert set(selected[1:]) <= set(shuffled[:4])
     assert len(selected) <= 3
     assert decoded.valid()
     assert equivalent(graph, graph_of(decoded))
     totals["decoder_round_trips"] += 1
     totals["one_card" if len(selected) == 1 else "three_cards"] += 1
     for x, y in combinations(labels, 2):
-        witnesses = [z for z in labels if z not in (x, y)
-                     and cards[z].leaves[x] == cards[z].leaves[y]]
+        witnesses = [
+            z
+            for z in labels
+            if z not in (x, y) and cards[z].leaves[x] == cards[z].leaves[y]
+        ]
         sibling = diagram.leaves[x] == diagram.leaves[y]
         assert len(witnesses) == len(labels) - 2 if sibling else len(witnesses) <= 1
         totals["sibling_pair_checks"] += 1
         if sibling:
             original_in, original_out = diagram.degrees()
-            flag = original_in[diagram.leaves[x]] == 1 and original_out[diagram.leaves[x]] == 2
+            flag = (
+                original_in[diagram.leaves[x]] == 1
+                and original_out[diagram.leaves[x]] == 2
+            )
             for z, w in combinations(witnesses, 2):
                 iz, oz = cards[z].degrees()
                 iw, ow = cards[w].degrees()
                 pz, pw = cards[z].leaves[x], cards[w].leaves[x]
+                assert iz[pz] == iw[pw]
                 assert flag == (iz[pz] == 1 and oz[pz] == ow[pw] == 2)
                 totals["suppression_checks"] += 1
 
@@ -266,8 +304,9 @@ def random_examples(rng, totals, target=200):
     while done < target:
         n = rng.randrange(4, 10)
         m = rng.randrange(4, 13)
-        parents = {v: tuple(u for u in range(v) if rng.random() < .35)
-                   for v in range(m)}
+        parents = {
+            v: tuple(u for u in range(v) if rng.random() < 0.35) for v in range(m)
+        }
         leaves = {x: rng.randrange(m) for x in range(n)}
         d = Diagram(parents, leaves)
         if d.valid():
@@ -282,10 +321,13 @@ def main():
     exhaustive(5, 3, 1, rng, totals)
     exhaustive(4, 3, 2, rng, totals)
     random_examples(rng, totals)
-    out = {"status": "passed", "seed": 20261129, **dict(sorted(totals.items()))}
-    print(json.dumps(out, indent=2))
-    Path(__file__).with_name("results.json").write_text(json.dumps(out, indent=2) + "\n")
+    assert all(totals[key] for key in ("one_card", "three_cards", "suppression_checks"))
+    print(
+        "PASS independently renamed raw decks, suppression, siblings and sample decoding"
+    )
 
 
 if __name__ == "__main__":
+    if not __debug__:
+        raise SystemExit("Use Python with assertions enabled.")
     main()

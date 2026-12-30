@@ -1,4 +1,8 @@
-import ExtraTaxon.Defs
+module
+
+public import ExtraTaxon.Defs
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators Classical
@@ -16,13 +20,13 @@ theorem cluster_pos (π : State k → ℝ) (hπ : ∀ s, 0 < π s)
     (P : Partition k) (χ : Pattern k) (h : P ≤ Setoid.ker χ) :
     0 < cluster π P χ := by
   classical
-  rw [cluster, dif_pos h]
+  rw [cluster, dite_eq_left h]
   exact Finset.prod_pos fun _ _ => hπ _
 
 theorem cluster_bot (π : State k → ℝ) (χ : Pattern k) :
     cluster π ⊥ χ = ∏ x, π (χ x) := by
   classical
-  rw [cluster, dif_pos bot_le]
+  rw [cluster, dite_eq_left bot_le]
   calc
     _ = ∏ B : Quotient (⊥ : Partition k),
         π (χ (Setoid.quotientBotEquiv B)) := by
@@ -38,7 +42,7 @@ theorem cluster_kernel_of_surjective (π : State k → ℝ) (χ : Pattern k)
     (hχ : Function.Surjective χ) :
     cluster π (Setoid.ker χ) χ = ∏ s, π s := by
   classical
-  rw [cluster, dif_pos le_rfl]
+  rw [cluster, dite_eq_left le_rfl]
   exact (Setoid.quotientKerEquivOfSurjective χ hχ).prod_comp π
 
 theorem block_label_exists (P : Partition k) (hP : P ≠ ⊥) :
@@ -62,7 +66,7 @@ theorem representative_kernel (P : Partition k) (hP : P ≠ ⊥) :
     Setoid.ker (representative P) = P := by
   classical
   have he := block_label_exists P hP
-  rw [representative, dif_pos he]
+  rw [representative, dite_eq_left he]
   apply Setoid.ext
   intro x y
   change he.some (Quotient.mk P x) = he.some (Quotient.mk P y) ↔ P x y
@@ -74,8 +78,6 @@ theorem pair_ne_bot (a : State k) : pairPartition a ≠ ⊥ := by
   rw [h] at hrel
   cases hrel
 
-/-- The only refinements of a partition with one doubleton and all other
-blocks singleton are itself and the discrete partition. -/
 theorem below_pair (P : Partition k) (a : State k)
     (h : P ≤ pairPartition a) : P = ⊥ ∨ P = pairPartition a := by
   by_cases hpair : P none (some a)
@@ -166,8 +168,7 @@ theorem assemble_at_pair (π : State k → ℝ) (c : Coefficients k)
     · exact hP.2 h1
   rw [cluster_zero_of_not_refines π P χ hn, mul_zero]
 
-/-- The extra character contrast isolates precisely the discrete-partition
-coefficient.  No generic-frequency assumption is used. -/
+/-- `lem:special` The contrast isolates the discrete coefficient. -/
 theorem contrast_assemble (π : State k → ℝ) (hπ : ∀ s, 0 < π s)
     (a b : State k) (hab : π a ≠ π b) (c : Coefficients k) :
     contrast π a b (assemble π c) = c ⊥ := by
@@ -183,10 +184,8 @@ theorem contrast_assemble (π : State k → ℝ) (hπ : ∀ s, 0 < π s)
     exact cluster_kernel_of_surjective π _ (relabelled_surjective a b)
   rw [contrast, hd, hr, cluster_bot_duplicate, cluster_bot_relabelled, hqd, hqr]
   field_simp [hdiff, hprod]
-  <;> ring
+  ring
 
-/-- Triangular evaluation is proved from the actual compatibility condition in
-the probability table. -/
 theorem triangular_evaluation (π : State k → ℝ) (c : Coefficients k)
     (P : Partition k) (hP : P ≠ ⊥) :
     assemble π c (representative P) =
@@ -211,7 +210,7 @@ theorem triangular_evaluation (π : State k → ℝ) (c : Coefficients k)
           exact fun hle => hlt (lt_of_le_of_ne hle heq)
         simp [heq, hlt, cluster_zero_of_not_refines π Q _ hn]
   rw [hsplit]
-  simp only [Finset.sum_ite_eq', Finset.mem_univ, if_true]
+  simp only [Finset.sum_ite_eq', Finset.mem_univ, ite_true]
   congr 1
   rw [← Finset.sum_filter]
   exact Finset.sum_subtype (Finset.univ.filter (fun Q : Partition k => Q < P))

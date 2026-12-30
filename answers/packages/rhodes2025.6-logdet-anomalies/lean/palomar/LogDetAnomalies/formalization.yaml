@@ -1,10 +1,13 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: v0.4
 project:
-  name: Exact inheritance intervals for logDet anomalies on a three-cycle
-  description: 'Catalogue status: Partial. Scoped phase-diagram result: Claimed. Complete finite-parameter JC/logDet anomaly interval for a literal ultrametric 3_2 network,
-    sharp common/independent-inheritance correlation threshold, and constructive uniform conditional coverage
-    at every fixed positive clock. Lean, NanoDa and verified con-ron accepted all 34 targets.'
+  name: Which phylogenetic networks admit logDet anomalies?
+  description: On a binary ultrametric network displaying $ab\mid c$ but lacking $ac\mid b$, a population
+    logDet reversal $d_{ab}>d_{ac}$ is attainable exactly when a switching routes $a$ through an edge and
+    a compatible switching routes $c$ but not $b$ through it. The switchings must agree at hybrids with compulsory
+    common inheritance. A cubic test decides the criterion. For a fixed triple, some anomaly has positive
+    probability under every full support joint prior precisely when some eligible comparison passes. Its probability
+    is then strictly below one. On a JC three-cycle the exact conditional inheritance interval can approach
+    unit length.
   authors:
   - The-Anh Vu-Le
   license: Apache-2.0
@@ -19,14 +22,17 @@ classification:
   - 60J28
   - 62B99
 sources:
-- title: Exact inheritance intervals for logDet anomalies on a three-cycle
+- title: Which phylogenetic networks admit logDet anomalies?
   authors:
   - The-Anh Vu-Le
   type: original-proof
-  location: ../../../docs/paper.pdf
+  location: docs/paper.tex
   relationship: other
-  note: Accompanying manuscript. Numbered statements use the same explicit first-merger normal form as
-    the verified Lean formalization.
+  note: Lean verifies the cycle law and thresholds, edge bounds, ranked pointer and search recurrences, route
+    criterion, simultaneous positive modes, nonnegative determinant polynomial comparison, open-set probability
+    tests, joint comparison lemmas and JC slices. The manuscript derives the biological pair law and spectral
+    expansion, interprets paths and runtime, and proves the switching-cube argument, prior construction and
+    integration formula.
 - title: Identifying circular orders for blobs in phylogenetic networks
   authors:
   - John A. Rhodes
@@ -37,8 +43,7 @@ sources:
   type: article
   location: Advances in Applied Mathematics 163 (2025), 102804
   relationship: background
-  note: Definition 16 and Section 6.3 pose the logDet-anomaly structural and prevalence question, catalogue
-    rhodes2025.6. General topology classification remains open.
+  note: Definition 16 and Section 6.3 give the anomaly test and question.
   author_endorsement: not-contacted
 - title: Identifiability of species network topologies from genomic sequences using the logDet distance
   authors:
@@ -49,184 +54,345 @@ sources:
   type: article
   location: Journal of Mathematical Biology 84 (2022), 35
   relationship: background
-  note: Section 2.2 provides the standard process interpretation. Proposition 9 already gives 3_2-cycle
-    anomalies and the rare-coalescence mechanism; those are credited, not claimed as new.
+  note: Section 2.2 supplies the pair process and Proposition 9 the rare-coalescence example.
   author_endorsement: not-contacted
 related_formalizations: []
 status:
-  scope: The 34 verified targets cover the literal
-    finite graph, real bounded-edge hazard integrals, coefficients, JC matrix determinant/logDet, exact
-    phase interval and constructive uniform finite-rate result. Full stochastic NMSC construction, its
-    sampling consistency, and the infinite exponential-tail identification are cited background; the uniform
-    probability/supremum wording is the numerical interpretation of the exact interval and quantified
-    coverage statements.
+  scope: The topology, strictly positive edge lengths, ancestral hazard, common-inheritance probabilities
+    and finite mixture of stationary reversible clocks with a nonzero decay are fixed. Inheritance probabilities
+    and finite positive population hazards vary freely. Full support is on their joint open domain. The distances
+    use expected site frequencies. A numerical prevalence requires a specified prior.
   sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+  question_status: Claimed
+  result_status: Claimed
+  compiled: true
 automation:
   methods:
   - method: agent
-    models:
-    - GPT-6 Astra Pro
-    framework: OpenAI Codex
-    tool_setup: Parallel question research; an independent root agent reviewed the mathematics and source,
-      checked original publications and wrote a separate first-event quadrature checker. Python/SymPy/SciPy
-      checks, literal graph enumeration, LaTeX rendering, the pinned Lean build and independent kernel replay.
-    cost:
-      wall_time: not tracked
-      spend_usd: not tracked
-      hardware: shared Linux workspace
-    prompting_notes: Choose unworked tree-of-blobs theoretical questions, pursue strong results, and create
-      one question directory per PR with manuscript, matching Lean draft and Palomar package.
-  spend_usd: not tracked
-  notes: The user directed the research.
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lean and Mathlib, declaration axiom audit, Comparator and independent tests.
+    prompting_notes: Check switching support, a ranked path splice, strict edge gains at positive rates, determinant
+      order, probability quantifiers and the exact interval.
+  notes: Challenge imports shared definitions. Solution imports the proof library.
 fidelity:
-  divergences: The numbered deterministic pair-law statements match the Lean definitions and proof arguments.
-    Standard biological process construction/sampling consistency and the elementary infinite exponential-tail
-    law are cited model interpretations rather than claimed Lean theorems. The interval length is formalized;
-    its conditional uniform-probability interpretation and supremum wording are not separate measure-theoretic
-    declarations. Full GTR and arbitrary network topology classification are outside scope.
+  divergences: Lean verifies the cycle law and thresholds, edge bounds, ranked pointer and search recurrences,
+    route criterion, simultaneous positive modes, nonnegative determinant polynomial comparison, open-set
+    probability tests, joint comparison lemmas and JC slices. The manuscript derives the biological pair law
+    and spectral expansion, interprets paths and runtime, and proves the switching-cube argument, prior construction
+    and integration formula.
 review:
-  status: source reviewed and kernel verified
-  notes: All 34 target statements were checked against the manuscript. The transitive axiom scan accepted
-    187 declarations. Lean, NanoDa and verified con-ron accepted the proofs.
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: The proof audit covers the library and Solution. Independent tests compare the cubic walk with exhaustive
+    switching pairs, numerical integration with the analytic bounds and reversible conditional pair arrays
+    with the determinant expansion.
 alignment:
   namespace: LogDetAnomaliesChallenge
   statements:
-  - source: Lemma 2, survival bound
-    lean: LogDetAnomaliesChallenge.survival_bounds
-    module: LogDetAnomalies.Solution
-    status: kernel verified
-  - source: Lemma 2, first-merger mass
-    lean: LogDetAnomaliesChallenge.hazard_mass
-    module: LogDetAnomalies.Solution
-    status: kernel verified
-  - source: Lemma 2, closed form
-    lean: LogDetAnomaliesChallenge.early_closed
-    module: LogDetAnomalies.Solution
-    status: kernel verified
-  - source: Lemma 2, integral comparison
-    lean: LogDetAnomaliesChallenge.early_bounds
-    module: LogDetAnomalies.Solution
-    status: kernel verified
-  - source: Lemma 2, stage ordering and gain
-    lean: LogDetAnomaliesChallenge.stage_bounds
-    module: LogDetAnomalies.Solution
-    status: kernel verified
-  - source: Lemma 3, ancestral transform
-    lean: LogDetAnomaliesChallenge.root_bounds
-    module: LogDetAnomalies.Solution
-    status: kernel verified
-  - source: Lemma 3, coefficient positivity
-    lean: LogDetAnomaliesChallenge.physical_coefficients
-    module: LogDetAnomalies.Solution
-    status: kernel verified
-  - source: Lemma 3, coefficient bounds
-    lean: LogDetAnomaliesChallenge.physical_gain_bounds
-    module: LogDetAnomalies.Solution
-    status: kernel verified
-  - source: Theorem 4, exact contrast
-    lean: LogDetAnomaliesChallenge.routing_identity
-    module: LogDetAnomalies.Solution
-    status: kernel verified
-  - source: Theorem 4, square identity
-    lean: LogDetAnomaliesChallenge.square_decomposition
-    module: LogDetAnomalies.Solution
-    status: kernel verified
-  - source: Theorem 4, threshold obstruction
-    lean: LogDetAnomaliesChallenge.no_zone_below_threshold
-    module: LogDetAnomalies.Solution
-    status: kernel verified
-  - source: Theorem 4, exact phase
-    lean: LogDetAnomaliesChallenge.zone_exists_iff
-    module: LogDetAnomalies.Solution
-    status: kernel verified
-  - source: Theorem 4, common routing
-    lean: LogDetAnomaliesChallenge.common_inheritance_positive
-    module: LogDetAnomalies.Solution
-    status: kernel verified
-  - source: Theorem 4, sharp correlation
-    lean: LogDetAnomaliesChallenge.correlation_threshold_iff
-    module: LogDetAnomalies.Solution
-    status: kernel verified
-  - source: Theorem 5, discriminant
-    lean: LogDetAnomaliesChallenge.discriminant_positive
-    module: LogDetAnomalies.Solution
-    status: kernel verified
-  - source: Theorem 5, polynomial factorization
-    lean: LogDetAnomaliesChallenge.root_factorization
-    module: LogDetAnomalies.Solution
-    status: kernel verified
-  - source: Theorem 5, interval endpoints
-    lean: LogDetAnomaliesChallenge.roots_inside
-    module: LogDetAnomalies.Solution
-    status: kernel verified
-  - source: Theorem 5, complete negative set
-    lean: LogDetAnomaliesChallenge.full_interval
-    module: LogDetAnomalies.Solution
-    status: kernel verified
-  - source: Theorem 5, exact length
-    lean: LogDetAnomaliesChallenge.interval_width
-    module: LogDetAnomalies.Solution
-    status: kernel verified
-  - source: Theorem 4, monotonicity
-    lean: LogDetAnomaliesChallenge.correlation_monotone
-    module: LogDetAnomalies.Solution
-    status: kernel verified
-  - source: Lemma 1
+  - source: lem:graph
     lean: LogDetAnomaliesChallenge.literal_network_display
     module: LogDetAnomalies.Solution
-    status: kernel verified
-  - source: Lemma 1
+    status: formalized
+  - source: lem:graph
     lean: LogDetAnomaliesChallenge.literal_network_edges
     module: LogDetAnomalies.Solution
-    status: kernel verified
-  - source: Model routing weights
+    status: formalized
+  - source: lem:hazard
+    lean: LogDetAnomaliesChallenge.survival_bounds
+    module: LogDetAnomalies.Solution
+    status: formalized
+  - source: lem:hazard
+    lean: LogDetAnomaliesChallenge.hazard_mass
+    module: LogDetAnomalies.Solution
+    status: formalized
+  - source: lem:hazard
+    lean: LogDetAnomaliesChallenge.early_closed
+    module: LogDetAnomalies.Solution
+    status: formalized
+  - source: lem:hazard
+    lean: LogDetAnomaliesChallenge.early_bounds
+    module: LogDetAnomalies.Solution
+    status: formalized
+  - source: lem:hazard
+    lean: LogDetAnomaliesChallenge.stage_bounds
+    module: LogDetAnomalies.Solution
+    status: formalized
+  - source: lem:hazard
+    lean: LogDetAnomaliesChallenge.root_bounds
+    module: LogDetAnomalies.Solution
+    status: formalized
+  - source: lem:coeff
+    lean: LogDetAnomaliesChallenge.physical_coefficients
+    module: LogDetAnomalies.Solution
+    status: formalized
+  - source: lem:coeff
+    lean: LogDetAnomaliesChallenge.physical_gain_bounds
+    module: LogDetAnomalies.Solution
+    status: formalized
+  - source: lem:coeff
+    lean: LogDetAnomaliesChallenge.routing_identity
+    module: LogDetAnomalies.Solution
+    status: formalized
+  - source: lem:coeff
     lean: LogDetAnomaliesChallenge.routing_weights
     module: LogDetAnomalies.Solution
-    status: kernel verified
-  - source: Lemma 3, transform positivity
+    status: formalized
+  - source: lem:coeff
     lean: LogDetAnomaliesChallenge.physical_transforms_positive
     module: LogDetAnomalies.Solution
-    status: kernel verified
-  - source: Lemma 3, determinant
+    status: formalized
+  - source: lem:coeff
     lean: LogDetAnomaliesChallenge.jc_determinant
     module: LogDetAnomalies.Solution
-    status: kernel verified
-  - source: Lemma 3, logDet identity
+    status: formalized
+  - source: lem:coeff
     lean: LogDetAnomaliesChallenge.jc_logdet
     module: LogDetAnomalies.Solution
-    status: kernel verified
-  - source: Lemma 3, observable ordering
+    status: formalized
+  - source: lem:coeff
     lean: LogDetAnomaliesChallenge.jc_order_iff
     module: LogDetAnomalies.Solution
-    status: kernel verified
-  - source: Lemma 3, anomaly equivalence
+    status: formalized
+  - source: lem:coeff
     lean: LogDetAnomaliesChallenge.network_anomaly_iff
     module: LogDetAnomalies.Solution
-    status: kernel verified
-  - source: Theorem 6, uniform margin
-    lean: LogDetAnomaliesChallenge.uniform_contrast_bound
+    status: formalized
+  - source: thm:phase
+    lean: LogDetAnomaliesChallenge.square_decomposition
     module: LogDetAnomalies.Solution
-    status: kernel verified
-  - source: Theorem 6, sufficient finite bound
-    lean: LogDetAnomaliesChallenge.network_uniform_interval
+    status: formalized
+  - source: thm:phase
+    lean: LogDetAnomaliesChallenge.no_zone_below_threshold
     module: LogDetAnomalies.Solution
-    status: kernel verified
-  - source: Theorem 6, constructive quantified coverage
-    lean: LogDetAnomaliesChallenge.arbitrary_conditional_coverage
+    status: formalized
+  - source: thm:phase
+    lean: LogDetAnomaliesChallenge.zone_exists_iff
     module: LogDetAnomalies.Solution
-    status: kernel verified
-  - source: Theorem 4, population logDet phase
+    status: formalized
+  - source: thm:phase
+    lean: LogDetAnomaliesChallenge.common_inheritance_positive
+    module: LogDetAnomalies.Solution
+    status: formalized
+  - source: thm:phase
+    lean: LogDetAnomaliesChallenge.correlation_threshold_iff
+    module: LogDetAnomalies.Solution
+    status: formalized
+  - source: thm:phase
+    lean: LogDetAnomaliesChallenge.correlation_monotone
+    module: LogDetAnomalies.Solution
+    status: formalized
+  - source: thm:phase
     lean: LogDetAnomaliesChallenge.network_zone_exists_iff
     module: LogDetAnomalies.Solution
-    status: kernel verified
-  - source: Theorem 5, network interval
-    lean: LogDetAnomaliesChallenge.network_interval
-    module: LogDetAnomalies.Solution
-    status: kernel verified
-  - source: Theorem 4, network common routing
+    status: formalized
+  - source: thm:phase
     lean: LogDetAnomaliesChallenge.network_common_inheritance
     module: LogDetAnomalies.Solution
-    status: kernel verified
-acknowledgements: Lean 4, Mathlib; the primary authors credited above.
+    status: formalized
+  - source: thm:interval
+    lean: LogDetAnomaliesChallenge.discriminant_positive
+    module: LogDetAnomalies.Solution
+    status: formalized
+  - source: thm:interval
+    lean: LogDetAnomaliesChallenge.root_factorization
+    module: LogDetAnomalies.Solution
+    status: formalized
+  - source: thm:interval
+    lean: LogDetAnomaliesChallenge.roots_inside
+    module: LogDetAnomalies.Solution
+    status: formalized
+  - source: thm:interval
+    lean: LogDetAnomaliesChallenge.full_interval
+    module: LogDetAnomalies.Solution
+    status: formalized
+  - source: thm:interval
+    lean: LogDetAnomaliesChallenge.interval_width
+    module: LogDetAnomalies.Solution
+    status: formalized
+  - source: thm:interval
+    lean: LogDetAnomaliesChallenge.network_interval
+    module: LogDetAnomalies.Solution
+    status: formalized
+  - source: thm:coverage
+    lean: LogDetAnomaliesChallenge.uniform_contrast_bound
+    module: LogDetAnomalies.Solution
+    status: formalized
+  - source: thm:coverage
+    lean: LogDetAnomaliesChallenge.network_uniform_interval
+    module: LogDetAnomalies.Solution
+    status: formalized
+  - source: thm:coverage
+    lean: LogDetAnomaliesChallenge.arbitrary_conditional_coverage
+    module: LogDetAnomalies.Solution
+    status: formalized
+  - source: lem:paths
+    lean: LogDetAnomaliesChallenge.path_bounds
+    module: LogDetAnomalies.Solution
+    status: formalized
+  - source: lem:paths
+    lean: LogDetAnomaliesChallenge.path_comparison
+    module: LogDetAnomalies.Solution
+    status: formalized
+  - source: lem:paths
+    lean: LogDetAnomaliesChallenge.path_estimate
+    module: LogDetAnomalies.Solution
+    status: formalized
+  - source: lem:paths
+    lean: LogDetAnomaliesChallenge.mean_estimate
+    module: LogDetAnomalies.Solution
+    status: formalized
+  - source: lem:paths
+    lean: LogDetAnomaliesChallenge.mean_positive
+    module: LogDetAnomalies.Solution
+    status: formalized
+  - source: lem:paths
+    lean: LogDetAnomaliesChallenge.mean_order
+    module: LogDetAnomalies.Solution
+    status: formalized
+  - source: lem:paths
+    lean: LogDetAnomaliesChallenge.edge_reversal
+    module: LogDetAnomalies.Solution
+    status: formalized
+  - source: lem:pointer
+    lean: LogDetAnomaliesChallenge.pointer_change
+    module: LogDetAnomalies.Solution
+    status: formalized
+  - source: lem:pointer
+    lean: LogDetAnomaliesChallenge.splice_pointers
+    module: LogDetAnomalies.Solution
+    status: formalized
+  - source: lem:pointer
+    lean: LogDetAnomaliesChallenge.route_splice
+    module: LogDetAnomalies.Solution
+    status: formalized
+  - source: lem:weights
+    lean: LogDetAnomaliesChallenge.law_nonneg
+    module: LogDetAnomalies.Solution
+    status: formalized
+  - source: lem:weights
+    lean: LogDetAnomaliesChallenge.switch_distribution
+    module: LogDetAnomalies.Solution
+    status: formalized
+  - source: lem:weights
+    lean: LogDetAnomaliesChallenge.switch_allowed
+    module: LogDetAnomalies.Solution
+    status: formalized
+  - source: lem:weights
+    lean: LogDetAnomaliesChallenge.forced_hit
+    module: LogDetAnomalies.Solution
+    status: formalized
+  - source: lem:weights
+    lean: LogDetAnomaliesChallenge.face_gap
+    module: LogDetAnomalies.Solution
+    status: formalized
+  - source: lem:weights
+    lean: LogDetAnomaliesChallenge.hit_continuous
+    module: LogDetAnomalies.Solution
+    status: formalized
+  - source: lem:weights
+    lean: LogDetAnomaliesChallenge.interior_gap
+    module: LogDetAnomalies.Solution
+    status: formalized
+  - source: thm:witness
+    lean: LogDetAnomaliesChallenge.structure_iff
+    module: LogDetAnomalies.Solution
+    status: formalized
+  - source: thm:witness
+    lean: LogDetAnomaliesChallenge.common_obstruction
+    module: LogDetAnomalies.Solution
+    status: formalized
+  - source: thm:witness
+    lean: LogDetAnomaliesChallenge.network_structure_iff
+    module: LogDetAnomalies.Solution
+    status: formalized
+  - source: thm:mixture
+    lean: LogDetAnomaliesChallenge.coordinate_order
+    module: LogDetAnomalies.Solution
+    status: formalized
+  - source: thm:mixture
+    lean: LogDetAnomaliesChallenge.joint_rates
+    module: LogDetAnomalies.Solution
+    status: formalized
+  - source: thm:mixture
+    lean: LogDetAnomaliesChallenge.minor_comparison
+    module: LogDetAnomalies.Solution
+    status: formalized
+  - source: thm:mixture
+    lean: LogDetAnomaliesChallenge.mixture_structure_iff
+    module: LogDetAnomalies.Solution
+    status: formalized
+  - source: thm:slice
+    lean: LogDetAnomaliesChallenge.inheritance_slice
+    module: LogDetAnomalies.Solution
+    status: formalized
+  - source: thm:slice
+    lean: LogDetAnomaliesChallenge.slice_distance
+    module: LogDetAnomalies.Solution
+    status: formalized
+  - source: thm:prevalence
+    lean: LogDetAnomaliesChallenge.strict_path
+    module: LogDetAnomalies.Solution
+    status: formalized
+  - source: thm:prevalence
+    lean: LogDetAnomaliesChallenge.corner_mean
+    module: LogDetAnomalies.Solution
+    status: formalized
+  - source: thm:prevalence
+    lean: LogDetAnomaliesChallenge.path_continuous
+    module: LogDetAnomalies.Solution
+    status: formalized
+  - source: thm:prevalence
+    lean: LogDetAnomaliesChallenge.score_continuous
+    module: LogDetAnomalies.Solution
+    status: formalized
+  - source: thm:prevalence
+    lean: LogDetAnomaliesChallenge.zone_open
+    module: LogDetAnomalies.Solution
+    status: formalized
+  - source: thm:prevalence
+    lean: LogDetAnomaliesChallenge.supported_zone
+    module: LogDetAnomalies.Solution
+    status: formalized
+  - source: thm:prevalence
+    lean: LogDetAnomaliesChallenge.interior_strict
+    module: LogDetAnomalies.Solution
+    status: formalized
+  - source: thm:prevalence
+    lean: LogDetAnomaliesChallenge.positive_anomaly_iff
+    module: LogDetAnomalies.Solution
+    status: formalized
+  - source: thm:prevalence
+    lean: LogDetAnomaliesChallenge.positive_reverse
+    module: LogDetAnomalies.Solution
+    status: formalized
+  - source: lem:search
+    lean: LogDetAnomaliesChallenge.traces_before
+    module: LogDetAnomalies.Solution
+    status: formalized
+  - source: lem:search
+    lean: LogDetAnomaliesChallenge.traces_below
+    module: LogDetAnomalies.Solution
+    status: formalized
+  - source: lem:search
+    lean: LogDetAnomaliesChallenge.search_step
+    module: LogDetAnomalies.Solution
+    status: formalized
+  - source: thm:joint
+    lean: LogDetAnomaliesChallenge.strict_average
+    module: LogDetAnomalies.Solution
+    status: formalized
+  - source: thm:joint
+    lean: LogDetAnomaliesChallenge.diagonal_mass
+    module: LogDetAnomalies.Solution
+    status: formalized
+  - source: thm:joint
+    lean: LogDetAnomaliesChallenge.two_comparisons
+    module: LogDetAnomalies.Solution
+    status: formalized
+acknowledgements: Lean 4 and Mathlib

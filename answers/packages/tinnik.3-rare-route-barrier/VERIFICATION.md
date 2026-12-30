@@ -1,34 +1,19 @@
-# Verification report
+# Verification
 
-## Completed
+Run from the package root. Use Python 3.10 or later with PyYAML and jsonschema. The [Lean toolchain](lean/lean-toolchain) and [Lake manifest](lean/lake-manifest.json) pin the dependencies.
 
-- Independent mathematical review of the graph family, route law, clock
-  realization, quartet formulas and probability bounds by collaborating agents.
-- Source review of the Lean drafts, including the literal graph and the exact
-  selected-parent/contraction/distance chain.
-- Literal graph check for `r=1,...,8`: 8 graph pairs, 16 one-blob checks,
-  510 full displayed metric-tree comparisons, and 24 exact quartet laws
-  derived using three rational edge-survival choices.
-- Exact multinomial check: 80 experiments across `r=1,...,8` and ten sample
-  sizes, covering 21,360 count cells. The count-contrast test equals the exact
-  optimal likelihood test in every cell; all stated error bounds pass.
-- Independent Challenge/Solution generation and source-level interface checks.
-- PDF generated with LaTeX; the coordinating agent visually reviewed all six
-  final pages, with no clipping, overlapping text or layout defects found.
-- Final metadata passed the official Palomar v0.4 JSON Schema; all 37
-  Challenge/Solution interfaces passed the source-level matching audit.
+```sh
+python3 -B checks/verify.py
+python3 -B checks/quartet_test.py 16 5 4
+python3 -B checks/check_package.py
+(cd lean && lake build && lake env lean scripts/Audit.lean)
+python3 -B checks/check_routes.py
+python3 -B checks/comparator.py
+tectonic docs/paper.tex
+```
 
-## Not performed
+The [graph checker](checks/independent_graph_check.py) deletes core vertices and contracts switchings. The [risk checker](checks/verify_statistics.py) evaluates multinomial risks. The [merger enumeration](checks/verify.py) tracks the target leaf clades on each edge and tests both rooted and unrooted reports, replacement noise, and the dated decision.
 
-Lean compilation, kernel replay, executable `#print axioms`, Comparator,
-NanoDa, external Palomar submission and human peer review were not performed.
-Source text containing complete proofs is not a substitute for those checks.
+The [generator](checks/generate_palomar.py) extracts the statement signatures and checks both exports. The [audit](lean/scripts/Audit.lean) applies `collectAxioms` across the proof library and Solution. The permitted axioms are `propext`, `Classical.choice` and `Quot.sound`. Only the Challenge contains proof placeholders. The [Comparator driver](checks/comparator.py) uses Lean exports and the Lean, NanoDa and verified con-ron kernels.
 
-The Challenge's proof holes are deliberate. The implementation library and
-Solution contain no admissions, custom axioms or native-evaluation shortcuts.
-Metadata lists the standard axioms permitted for a later runtime audit;
-that list is not the result of an executed audit.
-
-The continuous NMSC process is not implemented. Its connection to the proved
-finite channel theorem is the explicit one-lineage conditional-tree argument
-in the paper and `COVERAGE.md`.
+Run `python3 -B checks/build_archive.py --check` and `sha256sum -c palomar-source.zip.sha256` on the catalogue copy before rebuilding the PDF. The [archive builder](checks/build_archive.py) packages the manuscript, proof sources and executable checks.

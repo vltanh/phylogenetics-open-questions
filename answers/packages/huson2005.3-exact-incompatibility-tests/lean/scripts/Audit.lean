@@ -1,95 +1,47 @@
 module
 public meta import Lean.Elab.Command
-public meta import Lean.DocString
+import all SplitTest
+import all SplitTest.BlockDefs
+import all SplitTest.Blocks
+import all SplitTest.BoundedSample
+import all SplitTest.Calibration
+import all SplitTest.Cell
+import all SplitTest.CircleDefs
+import all SplitTest.Complete
+import all SplitTest.Covariance
+import all SplitTest.DecisionDefs
 import all SplitTest.Defs
+import all SplitTest.EqualInput
+import all SplitTest.Example
+import all SplitTest.FourPoint
+import all SplitTest.Intervals
+import all SplitTest.Law
+import all SplitTest.Likelihood
+import all SplitTest.LocalTable
+import all SplitTest.LowerBound
 import all SplitTest.Main
+import all SplitTest.Mixture
+import all SplitTest.MixtureDefs
+import all SplitTest.Polygon
+import all SplitTest.Precision
+import all SplitTest.Products
+import all SplitTest.RateDefs
+import all SplitTest.Rates
+import all SplitTest.RefreshDefs
+import all SplitTest.Resample
+import all SplitTest.Retained
+import all SplitTest.ScaleDefs
+import all SplitTest.Scan
+import all SplitTest.Sequence
+import all SplitTest.SiteDefs
+import all SplitTest.SplitDefs
+import all SplitTest.Threshold
+import all SplitTest.ThresholdDefs
 import all SplitTest.Triangulation
 import all SplitTest.Solution
 
-/-!
-# Axiom and dependency audit
-
-Run with `lake env lean scripts/Audit.lean` after `lake build`.
-
-For every numbered result of the paper, this prints the axioms it depends on and the results from
-prior work (`External/`) that it uses, whether proved there or, in a conditional formalization,
-assumed as hypotheses of its statement. It then checks every declaration of the library and the
-theorems that Palomar's comparator checks. The run fails if any of them depends on an axiom other
-than Lean's standard `propext`, `Classical.choice` and `Quot.sound` (a `sorry` shows up as the
-axiom `sorryAx`). Its table of results is the source of the report's dependency table.
-
-It also writes the *route* of every numbered result to `.lake/route_deps.tsv`: the other
-numbered results that its proof uses, found by following the proof through the library's helper
-lemmas and stopping at numbered results, together with the TeX label that the result's docstring
-names in backticks. `route_check.py` (in the skill's `scripts/`) compares these routes with the
-results that the paper's proofs cite.
-
-The library's modules are imported with `import all`, which makes the proofs of their theorems
-available: the module system does not export them otherwise. The traversal tests membership in a
-precomputed set of the library's constants; looking up each constant's module instead
-(`Environment.getModuleIdxFor?`) makes the interpreted script take minutes.
-
-To adapt: generate the `import all` lines, fill in the three lists, and set `isLibraryModule`:
-with one paper, every module under the root `SplitTest` but the Challenge; with several, the root
-`ProjectName` and each paper's Solution module.
-Keep one `import all` line per module of the libraries, each on its own line: a module that is
-missing is still imported through the others, but without its proofs, and the audit then misses the
-axioms and the routes inside them. The CI template checks the list.
--/
-
 open Lean Elab Command
 
-namespace Audit
-
-/-- The results from prior work, with a short label: the theorems proved in `External/` or, when
-general, in `Basic/`, and, in a conditional formalization, the propositions assumed as hypotheses.
-The traversal stops at them. -/
-meta def externalResults : List (String × Name) :=
-  []
-
-/-- The numbered results of the paper, in the order of the paper. -/
-meta def paperResults : List (String × Name) :=
-  [("saturation_probability", ``SplitTest.saturation_probability),
-   ("exact_null_envelope", ``SplitTest.exact_null_envelope),
-   ("independent_outside_probability", ``SplitTest.independent_outside_probability),
-   ("independent_null_envelope", ``SplitTest.independent_null_envelope),
-   ("uniform_null_envelope_max", ``SplitTest.uniform_null_envelope_max),
-   ("uniform_null_envelope", ``SplitTest.uniform_null_envelope),
-   ("pair_power_lower_bound", ``SplitTest.pair_power_lower_bound),
-   ("bellman_exact", ``SplitTest.bellman_exact)]
-
-/-- The theorems that Palomar's comparator checks (`theorem_names` of
-`palomar/SplitTest/comparator.json`), as the Solution restates them. -/
-meta def solutionResults : List Name :=
-  [``SplitTestChallenge.saturation_probability,
-   ``SplitTestChallenge.exact_null_envelope,
-   ``SplitTestChallenge.independent_outside_probability,
-   ``SplitTestChallenge.independent_null_envelope,
-   ``SplitTestChallenge.uniform_null_envelope_max,
-   ``SplitTestChallenge.uniform_null_envelope,
-   ``SplitTestChallenge.pair_power_lower_bound,
-   ``SplitTestChallenge.bellman_exact]
-
-/-- Lean's standard axioms. -/
-meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
-
-/-- Whether `m` is a module of the libraries: under the root `SplitTest` (`Basic/`, `External/`,
-the paper's library and the Solution), but not the Challenge. With several papers, under the root
-`ProjectName` or a paper's Solution:
-`` (`ProjectName).isPrefixOf m || [`PaperA.Solution, `PaperB.Solution].contains m ``. -/
-meta def isLibraryModule (m : Name) : Bool :=
-  (`SplitTest).isPrefixOf m && m != `SplitTest.Challenge
-
-/-- The constants declared in the library. -/
-meta def libraryConstants (env : Environment) : NameSet := Id.run do
-  let mut s : NameSet := {}
-  for m in env.header.moduleNames, d in env.header.moduleData do
-    if isLibraryModule m then
-      for c in d.constNames do
-        s := s.insert c
-  return s
-
-/-- The constants used by the type and the value of `c`. -/
 meta def usedConstants (env : Environment) (c : Name) : Array Name :=
   match env.find? c with
   | some (.thmInfo t) => t.type.getUsedConstants ++ t.value.getUsedConstants
@@ -99,40 +51,6 @@ meta def usedConstants (env : Environment) (c : Name) : Array Name :=
   | some ci => ci.type.getUsedConstants
   | none => #[]
 
-/-- The external results reached from `root` through constants of the library, without looking
-inside the proofs of the external results themselves. `deps` caches the constants of the library
-that each constant uses, across calls. -/
-meta def externalUses (env : Environment) (library : NameSet) (deps : NameMap (Array Name))
-    (root : Name) :
-    List Name × NameMap (Array Name) := Id.run do
-  let externals := externalResults.map (·.2)
-  let mut deps := deps
-  let mut visited : NameSet := {}
-  let mut stack : List Name := [root]
-  let mut found : NameSet := {}
-  while true do
-    match stack with
-    | [] => break
-    | c :: rest =>
-      stack := rest
-      if visited.contains c then continue
-      visited := visited.insert c
-      if c != root && externals.contains c then
-        found := found.insert c
-        continue
-      let ds := match deps.find? c with
-        | some ds => ds
-        | none => (usedConstants env c).filter library.contains
-      deps := deps.insert c ds
-      for d in ds do
-        if !visited.contains d then stack := d :: stack
-  return (externalResults.filterMap fun (_, n) => if found.contains n then some n else none, deps)
-
-/-- Where `#audit` writes the routes, relative to the project root (`.lake/` is not committed). -/
-meta def routeFile : System.FilePath := ".lake/route_deps.tsv"
-
-/-- The numbered results that the proof of `root` uses: those reached from it through constants
-of the library, without looking inside the proofs of numbered results themselves. -/
 meta def resultUses (env : Environment) (library results : NameSet) (root : Name) :
     Array Name := Id.run do
   let mut visited : NameSet := {}
@@ -153,56 +71,80 @@ meta def resultUses (env : Environment) (library results : NameSet) (root : Name
         if !visited.contains d then stack := d :: stack
   return found
 
-/-- The code spans of the docstring of `c` that contain no space or comma: the candidates for its
-TeX label. -/
-meta def docLabels (env : Environment) (c : Name) : IO (Array String) := do
-  let some doc ← findDocString? env c | return #[]
-  let mut out : Array String := #[]
-  let mut inside := false
-  for part in doc.splitOn "`" do
-    if inside && !part.isEmpty && !part.any (fun ch => ch.isWhitespace || ch == ',') then
-      out := out.push part
-    inside := !inside
-  return out
+meta def paperResults : List (String × Name) :=
+  [("thm:scan", ``SplitTest.scan_level),
+   ("thm:scan", ``SplitTest.scan_miss),
+   ("cor:budget", ``SplitTest.level_for),
+   ("cor:budget", ``SplitTest.power_for),
+   ("thm:scaled", ``SplitTest.scaled_level),
+   ("thm:scaled", ``SplitTest.scaled_miss),
+   ("thm:cuts", ``SplitTest.tree_ties),
+   ("thm:cuts", ``SplitTest.signal_margin),
+   ("thm:cuts", ``SplitTest.ties_iff_tree),
+   ("thm:model", ``SplitTest.mutation_law),
+   ("thm:model", ``SplitTest.scores_bounded),
+   ("thm:model", ``SplitTest.score_mean),
+   ("thm:model", ``SplitTest.tree_level),
+   ("thm:model", ``SplitTest.split_power),
+   ("cor:example", ``SplitTest.quartet_example),
+   ("cor:example", ``SplitTest.mixture_means),
+   ("cor:example", ``SplitTest.dna_miss),
+   ("lem:profiles", ``SplitTest.corr_bounded),
+   ("lem:profiles", ``SplitTest.star_null),
+   ("lem:profiles", ``SplitTest.change_margin),
+   ("lem:profiles", ``SplitTest.ratio_chi),
+   ("thm:lower", ``SplitTest.forward_bound),
+   ("thm:lower", ``SplitTest.reverse_bound),
+   ("thm:lower", ``SplitTest.necessary),
+   ("cor:rates", ``SplitTest.binary_sufficient),
+   ("cor:rates", ``SplitTest.binary_necessary),
+   ("thm:general", ``SplitTest.saturation_probability),
+   ("thm:general", ``SplitTest.exact_null_envelope),
+   ("thm:independent", ``SplitTest.independent_outside_probability),
+   ("thm:independent", ``SplitTest.independent_null_envelope),
+   ("cor:homogeneous", ``SplitTest.uniform_null_envelope_max),
+   ("cor:homogeneous", ``SplitTest.uniform_null_envelope),
+   ("prop:power", ``SplitTest.pair_power_lower_bound),
+   ("lem:polygon", ``SplitTest.crossing_criterion),
+   ("lem:polygon", ``SplitTest.diagonal_card),
+   ("lem:polygon", ``SplitTest.maximal_complete),
+   ("lem:polygon", ``SplitTest.excluded),
+   ("cor:circle", ``SplitTest.uniform_circle),
+   ("thm:bellman", ``SplitTest.bellman_exact),
+   ("thm:bellman", ``SplitTest.finite_table),
+   ("thm:retained", ``SplitTest.optimal_retained),
+   ("thm:calibration", ``SplitTest.exact_circle)]
 
-elab "#audit" : command => do
+elab "#verify_splittest" : command => do
   let env ← getEnv
-  let mut bad : Array Name := #[]
-  let library := libraryConstants env
-  let mut deps : NameMap (Array Name) := {}
-  let mut rows : Array String := #["| Result | Lean | Results from prior work used | Axioms |",
-    "| --- | --- | --- | --- |"]
+  let included : List Name := [`SplitTest, `SplitTest.BlockDefs, `SplitTest.Blocks, `SplitTest.BoundedSample, `SplitTest.Calibration, `SplitTest.Cell, `SplitTest.CircleDefs, `SplitTest.Complete, `SplitTest.Covariance, `SplitTest.DecisionDefs, `SplitTest.Defs, `SplitTest.EqualInput, `SplitTest.Example, `SplitTest.FourPoint, `SplitTest.Intervals, `SplitTest.Law, `SplitTest.Likelihood, `SplitTest.LocalTable, `SplitTest.LowerBound, `SplitTest.Main, `SplitTest.Mixture, `SplitTest.MixtureDefs, `SplitTest.Polygon, `SplitTest.Precision, `SplitTest.Products, `SplitTest.RateDefs, `SplitTest.Rates, `SplitTest.RefreshDefs, `SplitTest.Resample, `SplitTest.Retained, `SplitTest.ScaleDefs, `SplitTest.Scan, `SplitTest.Sequence, `SplitTest.SiteDefs, `SplitTest.SplitDefs, `SplitTest.Threshold, `SplitTest.ThresholdDefs, `SplitTest.Triangulation, `SplitTest.Solution]
+  let required : List Name := [`SplitTestChallenge.scan_level, `SplitTestChallenge.scan_miss, `SplitTestChallenge.level_for, `SplitTestChallenge.power_for, `SplitTestChallenge.scaled_level, `SplitTestChallenge.scaled_miss, `SplitTestChallenge.tree_ties, `SplitTestChallenge.signal_margin, `SplitTestChallenge.ties_iff_tree, `SplitTestChallenge.mutation_law, `SplitTestChallenge.scores_bounded, `SplitTestChallenge.score_mean, `SplitTestChallenge.tree_level, `SplitTestChallenge.split_power, `SplitTestChallenge.quartet_example, `SplitTestChallenge.mixture_means, `SplitTestChallenge.dna_miss, `SplitTestChallenge.corr_bounded, `SplitTestChallenge.star_null, `SplitTestChallenge.change_margin, `SplitTestChallenge.ratio_chi, `SplitTestChallenge.forward_bound, `SplitTestChallenge.reverse_bound, `SplitTestChallenge.necessary, `SplitTestChallenge.binary_sufficient, `SplitTestChallenge.binary_necessary, `SplitTestChallenge.saturation_probability, `SplitTestChallenge.exact_null_envelope, `SplitTestChallenge.independent_outside_probability, `SplitTestChallenge.independent_null_envelope, `SplitTestChallenge.uniform_null_envelope_max, `SplitTestChallenge.uniform_null_envelope, `SplitTestChallenge.pair_power_lower_bound, `SplitTestChallenge.crossing_criterion, `SplitTestChallenge.diagonal_card, `SplitTestChallenge.maximal_complete, `SplitTestChallenge.excluded, `SplitTestChallenge.uniform_circle, `SplitTestChallenge.bellman_exact, `SplitTestChallenge.finite_table, `SplitTestChallenge.optimal_retained, `SplitTestChallenge.exact_circle]
+  let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
+  let mut checked : NameSet := {}
+  let mut seenModules : NameSet := {}
+  for m in env.header.moduleNames, d in env.header.moduleData do
+    if included.contains m then
+      seenModules := seenModules.insert m
+      for c in d.constNames do
+        unless checked.contains c do
+          checked := checked.insert c
+          let used ← liftCoreM <| collectAxioms c
+          unless used.all allowed.contains do
+            throwError m!"{c} uses nonstandard axioms {used}"
+  for mod in included do
+    unless seenModules.contains mod do
+      throwError m!"Missing library or solution module {mod}"
+  for name in required do
+    unless checked.contains name do
+      throwError m!"Missing Solution declaration {name}"
+  let targets : NameSet := paperResults.foldl (fun s p => s.insert p.2) {}
+  let mut rows : Array String := #[]
   for (label, n) in paperResults do
-    let axs ← liftCoreM <| collectAxioms n
-    if axs.any (!standardAxioms.contains ·) then bad := bad.push n
-    let (uses, deps') := externalUses env library deps n
-    deps := deps'
-    let usesStr := if uses.isEmpty then "–" else ", ".intercalate (uses.map fun u => s!"`{u}`")
-    let axStr := ", ".intercalate (axs.toList.map toString)
-    rows := rows.push s!"| {label} | `{n}` | {usesStr} | {axStr} |"
-  for n in solutionResults ++ externalResults.map (·.2) do
-    let axs ← liftCoreM <| collectAxioms n
-    if axs.any (!standardAxioms.contains ·) then bad := bad.push n
-  -- Every declaration of the library, including private and auxiliary ones.
-  for c in library do
-    let axs ← liftCoreM <| collectAxioms c
-    if axs.any (!standardAxioms.contains ·) then bad := bad.push c
-  -- The routes: for each numbered result, its docstring's labels and the results it uses.
-  let results : NameSet := paperResults.foldl (fun s p => s.insert p.2) {}
-  let mut routes : Array String := #[]
-  for (label, n) in paperResults do
-    let labels ← docLabels env n
-    let uses := resultUses env library results n
-    routes := routes.push (s!"{label}\t{n}\t{",".intercalate labels.toList}\t" ++
+    unless checked.contains n do throwError m!"Missing proof declaration {n}"
+    let uses := resultUses env checked targets n
+    rows := rows.push (s!"{label}\t{n}\t{label}\t" ++
       ",".intercalate (uses.map toString).toList)
-  IO.FS.createDirAll ".lake"
-  IO.FS.writeFile routeFile ("\n".intercalate routes.toList ++ "\n")
-  logInfo ("\n".intercalate rows.toList ++
-    s!"\n\nChecked {library.size} declarations of the library: " ++
-    (if bad.isEmpty then "all use only the standard axioms." else "see the error."))
-  unless bad.isEmpty do
-    throwError m!"non-standard axioms used by: {bad}"
+  IO.FS.writeFile ".lake/route_deps.tsv" ("\n".intercalate rows.toList ++ "\n")
+  logInfo m!"Checked {checked.size} declarations including {required.length} Solution targets"
 
-end Audit
-
-#audit
+#verify_splittest

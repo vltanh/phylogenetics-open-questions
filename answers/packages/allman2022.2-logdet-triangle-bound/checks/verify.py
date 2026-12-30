@@ -1,15 +1,14 @@
-#!/usr/bin/env python3
-"""Independent regression checks; this script is not a Lean proof.
+"""Independent regression checks for the pattern inequalities.
 
 The exact checks enumerate genuine replicated site laws. The numerical checks
 use the pairwise coalescent recursion on a temporal one-triangle species network,
 including mixtures of GTR classes with different stationary distributions.
 """
 
-from fractions import Fraction as Q
-from itertools import product
 import json
 import math
+from fractions import Fraction as Q
+from itertools import product
 from pathlib import Path
 
 import numpy as np
@@ -47,8 +46,7 @@ def exact_checks():
             for u, v in product(range(2), repeat=2):
                 assert sum(w for (s, c), w in law.items() if s[i] == u and c == v) == B[u][v]
         x, y = (Q(-3, 2), Q(7, 3)), (Q(2, 5), Q(-4, 7))
-        lhs = sum(w * (sum(x[t] for t in s) + n * y[c]) ** 2
-                  for (s, c), w in law.items())
+        lhs = sum(w * (sum(x[t] for t in s) + n * y[c]) ** 2 for (s, c), w in law.items())
         rhs = n * n * (bilinear(A, x, x) + 2 * bilinear(B, x, y) + bilinear(D, y, y))
         rhs += n * (bilinear(D, x, x) - bilinear(A, x, x))
         assert lhs == rhs
@@ -59,8 +57,10 @@ def exact_checks():
     # Merely having two exchangeable sisters is insufficient. A strictly positive
     # three-bit law has correlations a=1/10, b=1/2 and violates a >= b^2.
     a, b = Q(1, 10), Q(1, 2)
-    bad = {(x, y, z): (1 + a * x * y + b * x * z + b * y * z) / 8
-           for x, y, z in product((-1, 1), repeat=3)}
+    bad = {
+        (x, y, z): (1 + a * x * y + b * x * z + b * y * z) / 8
+        for x, y, z in product((-1, 1), repeat=3)
+    }
     assert min(bad.values()) > 0 and sum(bad.values()) == 1
     assert all(bad[x, y, z] == bad[y, x, z] for x, y, z in bad)
     assert a < b * b
@@ -69,15 +69,16 @@ def exact_checks():
 def segment(laplace_rate, start, end, coalescence_rate, tail):
     """E[exp(-s T)] on one population interval, with an unconditional tail."""
     s, rate, length = laplace_rate, coalescence_rate, end - start
-    return (math.exp(-s * start) * rate / (rate + s)
-            * (-math.expm1(-(rate + s) * length))
-            + math.exp(-rate * length) * tail)
+    return (
+        math.exp(-s * start) * rate / (rate + s) * (-math.expm1(-(rate + s) * length))
+        + math.exp(-rate * length) * tail
+    )
 
 
 def pair_transforms(s, times, rates, gamma):
     """Two hybrid-descendant sisters (A) and one sister/outgroup pair (B).
 
-    times=(sister split, hybrid event, lower triangle node, root);
+    times=(sister split, hybrid event, lower triangle node, root)
     rates=(shared below hybrid, upper hybrid route, lower hybrid route,
            shared with outgroup, above root).
     """
@@ -87,16 +88,18 @@ def pair_transforms(s, times, rates, gamma):
     shared_transform = segment(s, lower, root, shared, tail)
     lower_transform = segment(s, hybrid, lower, lower_rate, shared_transform)
     upper_transform = segment(s, hybrid, root, upper, tail)
-    sisters_at_hybrid = (gamma ** 2 * lower_transform
-                         + (1 - gamma) ** 2 * upper_transform
-                         + 2 * gamma * (1 - gamma) * tail)
+    sisters_at_hybrid = (
+        gamma**2 * lower_transform
+        + (1 - gamma) ** 2 * upper_transform
+        + 2 * gamma * (1 - gamma) * tail
+    )
     a = segment(s, split, hybrid, common, sisters_at_hybrid)
     b = gamma * shared_transform + (1 - gamma) * tail
     return a, b
 
 
 def gtr_patterns(pi, exchangeabilities, times, rates, gamma):
-    """Spectral integration of an arbitrary four-state reversible rate matrix."""
+    """Spectral integration of an arbitrary finite-state reversible rate matrix."""
     q = exchangeabilities * pi[np.newaxis, :]
     np.fill_diagonal(q, 0)
     np.fill_diagonal(q, -q.sum(axis=1))
@@ -104,8 +107,7 @@ def gtr_patterns(pi, exchangeabilities, times, rates, gamma):
     root_pi = np.sqrt(pi)
     sym = root_pi[:, None] * q / root_pi[None, :]
     eigenvalues, vectors = np.linalg.eigh(sym)
-    pair = [pair_transforms(max(0.0, -2 * eig), times, rates, gamma)
-            for eig in eigenvalues]
+    pair = [pair_transforms(max(0.0, -2 * eig), times, rates, gamma) for eig in eigenvalues]
     matrices = []
     for coordinate in (0, 1):
         transformed = vectors @ np.diag([t[coordinate] for t in pair]) @ vectors.T
@@ -114,7 +116,6 @@ def gtr_patterns(pi, exchangeabilities, times, rates, gamma):
 
 
 def check_matrices(A, B, p):
-    D = np.diag(p)
     assert np.max(np.abs(A.sum(axis=1) - p)) < 2e-12
     assert np.max(np.abs(B.sum(axis=1) - p)) < 2e-12
     residual = A - B @ np.diag(1 / p) @ B.T
@@ -126,7 +127,7 @@ def check_matrices(A, B, p):
     assert sa > 0 and sb > 0
     ld = np.log(p).sum()
     da, db = -(la - ld) / len(p), -(lb - ld) / len(p)
-    assert da <= 2 * db + 3e-10
+    assert 0 < da < 2 * db
     return da / (da + 2 * db), minimum
 
 
@@ -158,9 +159,12 @@ def numerical_checks():
     a, b = pair_transforms(1.0, times, rates, 0.999)
     endpoint = -math.log(a) / (-math.log(a) - 2 * math.log(b))
     assert 0.499 < endpoint < 0.5
-    assert a >= b * b
-    return {"mixture_networks": 120, "largest_random_normalized_sister": largest,
-            "finite_parameter_near_endpoint": endpoint}
+    assert a > b * b
+    return {
+        "mixture_networks": 120,
+        "largest_random_normalized_sister": largest,
+        "finite_parameter_near_endpoint": endpoint,
+    }
 
 
 def screen_checks():
@@ -173,12 +177,21 @@ def screen_checks():
     H = ((1, 1, 1, 1), (1, -1, 1, -1), (1, 1, -1, -1), (1, -1, -1, 1))
 
     def hadamard_pattern(eigenvalues):
-        return [[str(sum(Q(H[i][t] * H[j][t], 16) * eigenvalues[t] for t in range(4)))
-                 for j in range(4)] for i in range(4)]
+        return [
+            [
+                str(sum(Q(H[i][t] * H[j][t], 16) * eigenvalues[t] for t in range(4)))
+                for j in range(4)
+            ]
+            for i in range(4)
+        ]
 
-    stronger = screen({"p": ["1/4"] * 4,
-                       "A": hadamard_pattern((Q(1), Q(1, 10), Q(2, 5), Q(2, 5))),
-                       "B": hadamard_pattern((Q(1), Q(2, 5), Q(2, 5), Q(2, 5)))})
+    stronger = screen(
+        {
+            "p": ["1/4"] * 4,
+            "A": hadamard_pattern((Q(1), Q(1, 10), Q(2, 5), Q(2, 5))),
+            "B": hadamard_pattern((Q(1), Q(2, 5), Q(2, 5), Q(2, 5))),
+        }
+    )
     assert Q(stronger["determinant_margin"]) > 0
     assert not stronger["compatible_necessary_conditions"]
 
@@ -186,7 +199,15 @@ def screen_checks():
 if __name__ == "__main__":
     exact_checks()
     screen_checks()
-    print(json.dumps({"exact_replicated_laws": 5, "second_moment_identity": "exact",
-                      "finite_exchangeability_counterexample": "exact",
-                      "exact_screen_regressions": 3,
-                      **numerical_checks()}, indent=2))
+    print(
+        json.dumps(
+            {
+                "exact_replicated_laws": 5,
+                "second_moment_identity": "exact",
+                "finite_exchangeability_counterexample": "exact",
+                "exact_screen_regressions": 3,
+                **numerical_checks(),
+            },
+            indent=2,
+        )
+    )

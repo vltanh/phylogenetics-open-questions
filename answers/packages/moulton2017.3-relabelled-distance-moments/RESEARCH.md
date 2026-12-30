@@ -1,7 +1,7 @@
-# Final selection screen
+# Distance conventions and probability laws
 
-The coordinating agent's final target-specific search across open, closed and merged pull requests returned **zero matches for `moulton2017.3`**. This supplements the initial main-tree and PR-inventory screen recorded in `STATUS.md`.
+[Moulton, Oldman and Wu](https://doi.org/10.1016/j.ipl.2017.03.002) use the labelled trinet symmetric difference in Section 2 and the full multiset cluster symmetric difference in Section 5. Section 6 asks for analytical expectations and variances. The [paper](docs/paper.pdf) treats both distances and the sum of the binet and trinet symmetric differences. For a comparison based on trees see [Steel and Penny](https://doi.org/10.1093/sysbio/42.2.126).
 
-The parallel candidate `asano2012.2` was **discarded from publication** after prior work in [PR #10](https://github.com/vltanh/phylogenetics-open-questions/pull/10) was found. It is not included in this question's deliverable.
+The conditional null law fixes the shapes. A common uniform relative permutation acts on every restriction and cluster, so the variance uses ordered pairs with their joint incidence data. The shape mixture includes variation between conditional means. For the uniform labelled model each unlabelled shape receives weight inversely proportional to the order of its automorphism group. The model uses a bifurcating root and permits triangles.
 
-The source scope, bounded literature screen, mathematical contribution and parked `choy2004.2` / `choy2004.3` attempts are documented in `STATUS.md`. No exhaustive historical novelty claim is made.
+The [restriction calculator](checks/local_moments.py) implements the lowest stable ancestor and suppression definition and treats labels as positions. The [shape calculator](checks/uniform.py) uses the root decomposition and the [tests](checks/check_local.py) compare direct labelled enumeration with the weighted calculation.

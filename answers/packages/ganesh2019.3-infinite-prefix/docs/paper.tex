@@ -16,16 +16,16 @@
 \newcommand{\R}{\mathbb R}
 \title{Large insertion bias can require almost-linear prefixes\newline for phylogenetic reconstruction}
 \author{The-Anh Vu-Le}
-\date{Research draft: November 29, 2026}
+\date{November 29, 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-Ganesh and Zhang asked whether phylogenies can be reconstructed from short prefixes of infinitely long sequences, potentially removing restrictions imposed to prevent finite sequences from becoming empty. We give a negative answer to an unrestricted polylogarithmic-prefix extension under large insertion--deletion asymmetry. For every $0\leq\gamma<1$, there are fixed, known, homogeneous mutation probabilities strictly below their Kesten--Stigum threshold, with positive substitution probability and no deletions, for which prefixes of length $O(n^\gamma)$ do not permit uniformly consistent reconstruction. The trees are perfectly balanced and have logarithmic depth. The obstruction comes from expansion of the first ancestral site's descendants, not from extinction: with high probability, every observed prefix lies within this one genealogical family. Two distinct top-level quartet arrangements then share an observation component of fixed positive mass. We prove an explicit finite-prefix testing bound, including the concrete exponent $\frac14\log_2(32/19)\approx0.1880$ for insertion probability $3/4$ and substitution probability $1/64$. The full catalogue question remains \textbf{Partial}; the scoped lower bounds are \textbf{Claimed}. A matching Lean proof draft uses actual finite word channels and a projectively consistent prefix experiment. It is source-reviewed, uncompiled, and not kernel-verified.
+Ganesh and Zhang asked whether phylogenies can be reconstructed from short prefixes of infinitely long sequences, potentially removing restrictions imposed to prevent finite sequences from becoming empty. We give a negative answer to an unrestricted polylogarithmic-prefix extension under large insertion--deletion asymmetry. For every $0\leq\gamma<1$, there are fixed, known, homogeneous mutation probabilities strictly below their Kesten--Stigum threshold, with positive substitution probability and no deletions, for which prefixes of length $O(n^\gamma)$ do not permit uniformly consistent reconstruction. The trees are perfectly balanced and have logarithmic depth. The obstruction comes from expansion of the first ancestral site's descendants, not from extinction: with high probability, every observed prefix lies within this one genealogical family. Two distinct top-level quartet arrangements then share an observation component of fixed positive mass. We prove an explicit finite-prefix testing bound, including the concrete exponent $\frac14\log_2(32/19)\approx0.1880$ for insertion probability $3/4$ and substitution probability $1/64$. The finite model uses actual word channels and a projectively consistent prefix experiment.
 \end{abstract}
 
 \section{Question, model and scope}
 
-The catalogue question \texttt{ganesh2019.3} comes from the future-directions section of Ganesh and Zhang~\cite{GZ19}. Their finite-sequence algorithm works with polylogarithmic root length when depth is polylogarithmic, edge lengths are discretized and below the reconstruction threshold, and insertion and deletion probabilities differ sufficiently little. They explicitly propose infinitely long bitstrings as a way to investigate both greater depth and larger insertion--deletion asymmetry. They also explain that their asymmetric algorithm uses observed finite sequence lengths to locate corresponding blocks. Those lengths are absent in a fixed-prefix experiment.
+Ganesh and Zhang~\cite{GZ19} ask about infinite sequences. Their finite-sequence algorithm works with polylogarithmic root length when depth is polylogarithmic, edge lengths are discretized and below the reconstruction threshold, and insertion and deletion probabilities differ sufficiently little. They explicitly propose infinitely long bitstrings as a way to investigate both greater depth and larger insertion--deletion asymmetry. They also explain that their asymmetric algorithm uses observed finite sequence lengths to locate corresponding blocks. Those lengths are absent in a fixed-prefix experiment.
 
 Our result isolates an information-theoretic obstruction in the proposed observation model. It does not contradict their finite-sequence theorem: our fixed insertion bias violates its small-asymmetry hypothesis. It does not prove nonidentifiability from the entire infinite sequence, nor inconsistency when a fixed tree is observed through prefixes tending to infinity. The asymptotic regime here is a growing number $n$ of leaves and a restricted prefix length $k(n)$.
 
@@ -183,7 +183,7 @@ The rates are fixed after choosing $\gamma$; they do not vary with $n$. The posi
 
 \section{Finite word construction and formal correspondence}
 
-The proof draft defines a finite probability experiment as a binary tree of independent coin draws. Its expectation is defined recursively; all channel laws are shown to have probabilities in $[0,1]$. This avoids an assumed central limit theorem, an assumed coupling inequality, or an assumed moment formula.
+The Lean model defines a finite probability experiment as a binary tree of independent coin draws. Its expectation is defined recursively; all channel laws are shown to have probabilities in $[0,1]$. This avoids an assumed central limit theorem, an assumed coupling inequality, or an assumed moment formula.
 
 The site channel returns either a substituted singleton or that singleton followed by a fair inserted bit. The word channel concatenates independent site outputs. The exact append identity, together with commutation of independent expectations, identifies grouping random draws by ancestral family with the original edge-and-site construction. The rooted quartet program explicitly assigns two clades to each of the two top children. Its two assignments give the two labelled splits above. Each complete clade recursively applies the same actual word channel.
 
@@ -205,7 +205,7 @@ Corollary~\ref{cor:near} & \texttt{near\_parameter\_bounds}, \texttt{near\_contr
 \end{tabular}
 \end{center}
 
-The finite inequalities and the integer exponent choice are the formal targets. The logarithmic notation for the edge metric and the conversion from geometric decay to asymptotic order are elementary interpretations of those exact inequalities, not separate probabilistic assumptions. The proof scripts have been inspected against the pinned Mathlib source. They have not been elaborated or checked by Lean's kernel. Intentional Challenge placeholders are separate from the proof library and supplied Solution. Comparator and NanoDa have not been run.
+The finite inequalities and the integer exponent choice are the formal targets. The logarithmic notation for the edge metric and the conversion from geometric decay to asymptotic order are elementary interpretations of those exact inequalities, not separate probabilistic assumptions. The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 
 \section{Prior work, verification and remaining questions}
 
@@ -216,9 +216,6 @@ An all-state repository PR search for the Ganesh question and infinite-prefix te
 Independent checks verify 93 literal word-transition laws, 387 exact append identities, 720 one-step inverse-moment bounds, 336 branching moment bounds, 1,976 chord instances and 22 parameter-family certificates. Exact first-bit broadcast enumeration covers 32,896 histories. A separate literal-word implementation checks 320 common-randomness and suffix-extension cases. These checks test formulas and the model implementation; the all-size conclusions rest on the written proof, not numerical extrapolation.
 
 The original question remains partial. We do not determine optimal prefix lengths for a fixed subthreshold channel, provide a matching reconstruction algorithm, handle strictly positive deletion probability, or settle arbitrary-depth reconstruction. The almost-linear statement ranges over fixed channels with increasingly large insertion bias and increasingly small threshold margin. The result does establish that infinite inputs and a Kesten--Stigum bound alone cannot support a general polylogarithmic-prefix theorem, even for homogeneous balanced trees.
-
-\paragraph{Research and authorship status.}
-The manuscript and Lean draft were prepared with AI assistance at the maintainer's direction. They are proposed research claims for independent specialist review. No original-author endorsement, external Palomar submission, acceptance or kernel verification is claimed.
 
 \begingroup\small
 \begin{thebibliography}{9}

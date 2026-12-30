@@ -1,4 +1,8 @@
-import FullTripletDP.Defs
+module
+
+public import FullTripletDP.Defs
+
+@[expose] public section
 
 namespace FullTripletDP
 
@@ -79,8 +83,7 @@ private theorem one_three (f : Side → Side → ℕ) (xs : List Side) :
       ring
 
 /-- Exact compositional counting for every number of sides, arbitrary
-attachment sizes and arbitrary multiplicities. This is the new transport
-identity in the generator representation, not merely a generic optimizer. -/
+attachment sizes and arbitrary multiplicities. -/
 theorem compositional_count (c : Multiplicities) (xs : List Side) :
     rawCount c xs = choose3 (massTotal xs) + extraCount c xs := by
   induction xs with

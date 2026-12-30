@@ -1,219 +1,822 @@
-{
-  "version": "v0.4",
-  "project": {
-    "name": "Optimal l-star guides are hard for one-letter strings and nearly uniform metrics",
-    "description": "Exact reduction from fixed-size clique-factor partitioning to optimal communication-weighted l-star guide selection. All strings have length one. The supplied alphabet and scoring table grow with the input. Positive metric costs are D, D+1, D+2 for any fixed integer D at least 2. Every fixed guide has a trivial optimal alignment; all global optimizers have the distinguished hub as center, and the objective equals an explicit baseline plus ordered nonedges in the partition. General l-star intractability is prior art. This draft claims the restricted reduction and exact objective correspondence, with no fixed-alphabet or multiplicative APX-hardness claim.",
-    "authors": [
-      "The-Anh Vu-Le"
-    ],
-    "license": "Apache-2.0",
-    "responsible_maintainers": [
-      "The-Anh Vu-Le"
-    ]
-  },
-  "classification": {
-    "arxiv": [
-      "cs.DS",
-      "q-bio.QM"
-    ],
-    "msc2020": [
-      "68Q25",
-      "68W25",
-      "05C70",
-      "92D20"
-    ]
-  },
-  "sources": [
-    {
-      "title": "Optimal l-star guides are hard for one-letter strings and nearly uniform metrics",
-      "authors": [
-        "The-Anh Vu-Le"
-      ],
-      "type": "original-proof",
-      "location": "docs/paper.pdf",
-      "relationship": "other",
-      "note": "Accompanying research draft; source-reviewed and uncompiled. No human mathematical review or priority certification is claimed."
-    },
-    {
-      "title": "Multiple Alignment, Communication Cost, and Graph Matching",
-      "authors": [
-        "Pavel A. Pevzner"
-      ],
-      "id": "doi:10.1137/0152101",
-      "type": "article",
-      "location": "SIAM Journal on Applied Mathematics 52(6), 1763-1779 (1992)",
-      "relationship": "background",
-      "note": "Source of catalogue question pevzner1992.2. The exact communication-weighted model is also checked against the author’s 2000 textbook.",
-      "author_endorsement": "not-contacted"
-    },
-    {
-      "title": "Computational Molecular Biology: An Algorithmic Approach",
-      "authors": [
-        "Pavel A. Pevzner"
-      ],
-      "type": "book",
-      "location": "MIT Press, 2000, Chapter 7, Sections 7.3-7.5, pages 126-130",
-      "relationship": "background",
-      "note": "Primary authored source for l-star structure, weighted pair objective and center-edge communication weight k-l+1.",
-      "author_endorsement": "not-contacted"
-    },
-    {
-      "title": "Approximation algorithms for multiple sequence alignment",
-      "authors": [
-        "Vineet Bafna",
-        "Eugene L. Lawler",
-        "Pavel A. Pevzner"
-      ],
-      "id": "doi:10.1016/S0304-3975(97)00023-6",
-      "type": "article",
-      "location": "Theoretical Computer Science 182, 233-244 (1997)",
-      "relationship": "background",
-      "note": "The balanced-family approximation bypasses optimization over all guides; this prior result is explicitly credited.",
-      "author_endorsement": "not-contacted"
-    },
-    {
-      "title": "Algorithmic Techniques in Computational Biology",
-      "authors": [
-        "Tao Jiang",
-        "Guohui Lin"
-      ],
-      "type": "other",
-      "location": "https://www.cs.ucr.edu/~jiang/cs215/compbiol-dragonstar.pdf",
-      "relationship": "background",
-      "note": "Undated course notes, Lecture 6 slide 83, already state general intractability of optimal l-star selection for l>3.",
-      "author_endorsement": "not-contacted"
-    },
-    {
-      "title": "On the Complexity of General Graph Factor Problems",
-      "authors": [
-        "David G. Kirkpatrick",
-        "Pavol Hell"
-      ],
-      "id": "doi:10.1137/0212040",
-      "type": "article",
-      "location": "SIAM Journal on Computing 12(3), 601-609 (1983); primary report https://www.cs.ubc.ca/tr/1981/tr-81-07",
-      "relationship": "background",
-      "note": "Published NP-completeness of H-factor for every fixed connected H with at least three vertices. Used only in the paper’s complexity corollary, not postulated as a Lean axiom.",
-      "author_endorsement": "not-contacted"
-    }
-  ],
-  "related_formalizations": [],
-  "status": {
-    "scope": "All finite reduction statements of Theorems 1-3: literal one-letter column scores, metric and ratio bounds, one-column optimality, all-center forcing, exact hub cost, normalization, every additive threshold, clique-factor equivalence, characterization and existence of optima. Corollary 4 uses the cited classical clique-factor NP-completeness theorem and a polynomial-time encoding argument outside the formalized complexity scope. The proof sources are source-reviewed and uncompiled.",
-    "sorry_count": 0,
-    "sorry_in_definitions": 0
-  },
-  "automation": {
-    "methods": [
-      {
-        "method": "agent",
-        "models": [
-          "GPT-6 Astra Pro"
-        ],
-        "framework": "OpenAI Codex",
-        "tool_setup": "One research agent screened alignment/parameterized-complexity questions, derived the restricted reduction, and wrote the proof, manuscript and package. The coordinating agent independently audited all six-vertex graphs and reviewed the root-gap and source arguments; separate source review was requested for the Lean/model correspondence. No compiler or runtime axiom audit was used.",
-        "cost": {
-          "wall_time": "not tracked",
-          "spend_usd": "not tracked",
-          "hardware": "shared workspace"
-        },
-        "prompting_notes": "Continue other longstanding hardness questions, avoid prior PR duplication, strengthen concrete results, supply source-reviewed Lean and a Palomar package."
-      }
-    ],
-    "spend_usd": "not tracked",
-    "notes": "AI-assisted research draft. Human review, compilation, runtime axiom audit, Comparator and NanoDa remain pending."
-  },
-  "fidelity": {
-    "divergences": "The finite reduction statements match the paper, using the same doubled score convention. The Graph and Alignment structures are shared theorem-free definitions; the Challenge imports no proof library. Runtime complexity classes and the published clique-factor NP-hardness proof are not formalized or assumed as axioms. A bijective block-slot representation is used for clique factors and guides."
-  },
-  "review": {
-    "status": "self-assessed",
-    "reviewers": [
-      "AI agents; no human reviewer"
-    ],
-    "notes": "Pinned Lake build, axiom audit of 175 declarations and all eleven Lean and NanoDa Comparator targets passed."
-  },
-  "alignment": {
-    "namespace": "StarGuideChallenge",
-    "statements": [
-      {
-        "source": "Theorem 1: metric scoring",
-        "lean": "StarGuideChallenge.scoring_is_metric",
-        "module": "StarGuide.Solution",
-        "status": "kernel-verified",
-        "note": "Accepted by Lean and NanoDa in Comparator replay."
-      },
-      {
-        "source": "Theorem 1: arbitrarily near-uniform positive distances",
-        "lean": "StarGuideChallenge.near_uniform",
-        "module": "StarGuide.Solution",
-        "status": "kernel-verified",
-        "note": "Accepted by Lean and NanoDa in Comparator replay."
-      },
-      {
-        "source": "Section 3: exact literal-column interpretation",
-        "lean": "StarGuideChallenge.pairScore_is_column_sum",
-        "module": "StarGuide.Solution",
-        "status": "kernel-verified",
-        "note": "Accepted by Lean and NanoDa in Comparator replay."
-      },
-      {
-        "source": "Theorem 1: one-column optimality for every guide",
-        "lean": "StarGuideChallenge.canonical_is_minimum",
-        "module": "StarGuide.Solution",
-        "status": "kernel-verified",
-        "note": "Accepted by Lean and NanoDa in Comparator replay."
-      },
-      {
-        "source": "Theorem 2: exact hub score",
-        "lean": "StarGuideChallenge.hub_score_identity",
-        "module": "StarGuide.Solution",
-        "status": "kernel-verified",
-        "note": "Accepted by Lean and NanoDa in Comparator replay."
-      },
-      {
-        "source": "Theorem 2: lower bound for every nonhub guide and alignment",
-        "lean": "StarGuideChallenge.nonhub_score_gap",
-        "module": "StarGuide.Solution",
-        "status": "kernel-verified",
-        "note": "Accepted by Lean and NanoDa in Comparator replay."
-      },
-      {
-        "source": "Theorem 3: exact equivalence at every additive threshold",
-        "lean": "StarGuideChallenge.exact_threshold",
-        "module": "StarGuide.Solution",
-        "status": "kernel-verified",
-        "note": "Accepted by Lean and NanoDa in Comparator replay."
-      },
-      {
-        "source": "Theorem 3: clique-factor equivalence at the baseline",
-        "lean": "StarGuideChallenge.factor_threshold",
-        "module": "StarGuide.Solution",
-        "status": "kernel-verified",
-        "note": "Accepted by Lean and NanoDa in Comparator replay."
-      },
-      {
-        "source": "Theorem 2: every global optimizer uses the distinguished hub",
-        "lean": "StarGuideChallenge.optimal_center",
-        "module": "StarGuide.Solution",
-        "status": "kernel-verified",
-        "note": "Accepted by Lean and NanoDa in Comparator replay."
-      },
-      {
-        "source": "Theorem 3: characterization of optimal partitions",
-        "lean": "StarGuideChallenge.optimal_hub_iff",
-        "module": "StarGuide.Solution",
-        "status": "kernel-verified",
-        "note": "Accepted by Lean and NanoDa in Comparator replay."
-      },
-      {
-        "source": "Theorem 3: existence of an optimal guide and alignment",
-        "lean": "StarGuideChallenge.optimizer_exists",
-        "module": "StarGuide.Solution",
-        "status": "kernel-verified",
-        "note": "Accepted by Lean and NanoDa in Comparator replay."
-      }
-    ]
-  },
-  "acknowledgements": "Lean 4, Mathlib, and the primary-source authors."
-}
+version: v0.4
+project:
+  name: Optimal star guides are hard even for binary words of weight two
+  description: For every fixed clique order above three, optimal communication-weighted star-guide search
+    is NP-hard on distinct equal-length binary words of weight two with the unit edit metric. It is polynomial
+    for distinct equal-length words of weight at most one.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - cs.DS
+  - q-bio.QM
+  msc2020:
+  - 68Q25
+  - 68W25
+  - 05C70
+  - 92D20
+sources:
+- title: Optimal star guides are hard even for binary words of weight two
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.tex
+  relationship: other
+  note: Lean proves the regular-triple and line-graph constructions, binary support and alignment bounds,
+    center forcing, exact thresholds and guide characterizations, the one-letter reduction, panel gluing and
+    the finite median inequality.
+- title: Multiple Alignment, Communication Cost, and Graph Matching
+  authors:
+  - Pavel A. Pevzner
+  id: doi:10.1137/0152101
+  type: article
+  location: SIAM Journal on Applied Mathematics 52(6), 1763-1779 (1992)
+  relationship: background
+  note: Sections 2 to 7 define alignment, communication costs and optimal configuration search. Section 7
+    asks for polynomial optimal star search.
+  author_endorsement: not-contacted
+- title: 'Computational Molecular Biology: An Algorithmic Approach'
+  authors:
+  - Pavel A. Pevzner
+  type: book
+  location: MIT Press, 2000, Chapter 7, Sections 7.3-7.5, pages 126-130
+  relationship: background
+  note: Chapter 7 discusses star guides and the communication weights.
+  author_endorsement: not-contacted
+- title: Approximation algorithms for multiple sequence alignment
+  authors:
+  - Vineet Bafna
+  - Eugene L. Lawler
+  - Pavel A. Pevzner
+  id: doi:10.1016/S0304-3975(97)00023-6
+  type: article
+  location: Theoretical Computer Science 182, 233-244 (1997)
+  relationship: background
+  note: Balanced families suffice for the ordinary sum-of-pairs guarantee.
+  author_endorsement: not-contacted
+- title: Algorithmic Techniques in Computational Biology
+  authors:
+  - Tao Jiang
+  type: other
+  location: https://www.cs.ucr.edu/~jiang/cs215/compbiol-dragonstar.pdf
+  relationship: background
+  note: Lecture 6, slide 83 states general intractability. The notes credit Guohui Lin and Tao Jiang for typesetting.
+  author_endorsement: not-contacted
+- title: On the Complexity of General Graph Factor Problems
+  authors:
+  - David G. Kirkpatrick
+  - Pavol Hell
+  id: doi:10.1137/0212040
+  type: article
+  location: SIAM Journal on Computing 12 (1983), 601–609
+  relationship: background
+  note: Fixed clique-factor hardness for the one-letter construction.
+  author_endorsement: not-contacted
+- title: Clustering to minimize the maximum intercluster distance
+  authors:
+  - Teofilo F. Gonzalez
+  id: doi:10.1016/0304-3975(85)90224-5
+  type: article
+  location: Theoretical Computer Science 38 (1985), 293–306
+  relationship: background
+  author_endorsement: not-contacted
+  note: Appendix A, Theorem A.1 on restricted exact cover.
+- title: Hard tiling problems with simple tiles
+  authors:
+  - Cristopher Moore
+  - John Michael Robson
+  id: doi:10.1007/s00454-001-0047-6
+  type: article
+  location: Discrete & Computational Geometry 26 (2001), 573–590
+  relationship: background
+  author_endorsement: not-contacted
+  note: Cubic planar monotone one-in-three satisfiability supplies regular exact cover instances.
+related_formalizations: []
+status:
+  scope: Claimed for pevzner1992.2. Exact cost reductions for binary words and for one-letter sequences over
+    a supplied near-uniform metric. Median-center approximation for the weighted objective.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  question_status: Claimed
+  result_status: Claimed
+  compiled: true
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+automation:
+  methods:
+  - method: agent
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lean and Mathlib, declaration axiom audit, Comparator and independent tests.
+    prompting_notes: Verify the communication weights, all guide centers, gap-shift bounds and overlap counts,
+      and test both exact-cover reductions and the supplied metric construction.
+  notes: Challenge imports shared definitions. Solution imports the proof library.
+fidelity:
+  divergences: Guide costs are doubled. The binary proof uses strictly increasing letter placements and any
+    indexing of the stated incidences and coordinates. The median bound assumes attainable pairwise minima
+    and lower bounds, with integer costs. Shortest-path interpretation, external NP-completeness results,
+    algorithmic complexity including the approximation schemes, and the Python implementation are outside
+    Lean.
+review:
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: Axiom and dependency audits cover the library and Solution. Comparator checks the statements in the
+    Lean kernel, verified Con-Ron and NanoDa. Independent tests compare clique factors and literal edit and
+    alignment costs.
+alignment:
+  namespace: StarGuideChallenge
+  statements:
+  - source: lem:guide
+    lean: StarGuideChallenge.weight_outside
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:guide
+    lean: StarGuideChallenge.sum_offdiag_const
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:guide
+    lean: StarGuideChallenge.total_offdiag_const
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:guide
+    lean: StarGuideChallenge.endpoint_incidence
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:guide
+    lean: StarGuideChallenge.guide_distinct
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:guide
+    lean: StarGuideChallenge.leaf_distinct
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:guide
+    lean: StarGuideChallenge.hub_indicator_total
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:guide
+    lean: StarGuideChallenge.hub_leaf_count
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:guide
+    lean: StarGuideChallenge.fixed_hub_some
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:guide
+    lean: StarGuideChallenge.fixed_hub_optionCongr
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:guide
+    lean: StarGuideChallenge.parameter_bounds
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:guide
+    lean: StarGuideChallenge.positive_weight
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:score
+    lean: StarGuideChallenge.guideScore_mono
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:score
+    lean: StarGuideChallenge.within_nonneg
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:score
+    lean: StarGuideChallenge.within_mono
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:score
+    lean: StarGuideChallenge.strict_spoke
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:score
+    lean: StarGuideChallenge.missing_nonneg
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:score
+    lean: StarGuideChallenge.missing_le_one
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:score
+    lean: StarGuideChallenge.bad_count_bounds
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:score
+    lean: StarGuideChallenge.bad_term_le
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:score
+    lean: StarGuideChallenge.zero_bad_iff_clique_partition
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:pad
+    lean: StarGuideChallenge.mem_selected
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:pad
+    lean: StarGuideChallenge.mem_fiber
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:pad
+    lean: StarGuideChallenge.count_eq
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:pad
+    lean: StarGuideChallenge.count_and
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:pad
+    lean: StarGuideChallenge.mark_eq
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:pad
+    lean: StarGuideChallenge.mark_false
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:pad
+    lean: StarGuideChallenge.pad_iff
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:pad
+    lean: StarGuideChallenge.pad_uniform
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:pad
+    lean: StarGuideChallenge.regular_size
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:incidence
+    lean: StarGuideChallenge.prefix_count
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:incidence
+    lean: StarGuideChallenge.extended_left
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:incidence
+    lean: StarGuideChallenge.extended_right
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:incidence
+    lean: StarGuideChallenge.extended_private
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:incidence
+    lean: StarGuideChallenge.represent_exists
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:incidence
+    lean: StarGuideChallenge.left_count
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:incidence
+    lean: StarGuideChallenge.right_count
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:incidence
+    lean: StarGuideChallenge.extended_balanced
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:incidence
+    lean: StarGuideChallenge.extended_cover_iff
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:decompose
+    lean: StarGuideChallenge.partition_factor
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:decompose
+    lean: StarGuideChallenge.owner_count
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:decompose
+    lean: StarGuideChallenge.factor_touch
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:decompose
+    lean: StarGuideChallenge.star_block
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:residual
+    lean: StarGuideChallenge.left_reservation
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:residual
+    lean: StarGuideChallenge.residual_iff
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:residual
+    lean: StarGuideChallenge.right_of_factor
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: thm:factor
+    lean: StarGuideChallenge.row_count
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: thm:factor
+    lean: StarGuideChallenge.row_unique
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: thm:factor
+    lean: StarGuideChallenge.line_factor_iff
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: thm:factor
+    lean: StarGuideChallenge.many_misses
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: thm:factor
+    lean: StarGuideChallenge.line_sparse
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:size
+    lean: StarGuideChallenge.total_edges
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:size
+    lean: StarGuideChallenge.bit_width
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:size
+    lean: StarGuideChallenge.many_blocks
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:size
+    lean: StarGuideChallenge.instance_exists
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:size
+    lean: StarGuideChallenge.root_exists
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:bits
+    lean: StarGuideChallenge.occupied_size
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:bits
+    lean: StarGuideChallenge.hits_size
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:bits
+    lean: StarGuideChallenge.hits_occupied
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:bits
+    lean: StarGuideChallenge.bit_one
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:bits
+    lean: StarGuideChallenge.bit_gap
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:bits
+    lean: StarGuideChallenge.unit_eq_sum
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:bits
+    lean: StarGuideChallenge.diff_lower
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:bits
+    lean: StarGuideChallenge.gap_lower
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:bits
+    lean: StarGuideChallenge.hit_lower
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:bits
+    lean: StarGuideChallenge.before_count
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:bits
+    lean: StarGuideChallenge.shift_count
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:bits
+    lean: StarGuideChallenge.equal_columns
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:spacing
+    lean: StarGuideChallenge.small_shift
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:spacing
+    lean: StarGuideChallenge.hit_inter
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:spacing
+    lean: StarGuideChallenge.ham_formula
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:spacing
+    lean: StarGuideChallenge.ham_symm
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:spacing
+    lean: StarGuideChallenge.aligned_lower
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:spacing
+    lean: StarGuideChallenge.ungapped_eq
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:spacing
+    lean: StarGuideChallenge.packed_eq
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:spacing
+    lean: StarGuideChallenge.bit_lower
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:spacing
+    lean: StarGuideChallenge.unshifted_score
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:spacing
+    lean: StarGuideChallenge.ordinary_min
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:zero
+    lean: StarGuideChallenge.zero_stem
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:zero
+    lean: StarGuideChallenge.ordinary_rigidity
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:zero
+    lean: StarGuideChallenge.best_zero_ungapped
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: thm:light
+    lean: StarGuideChallenge.light_apart
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: thm:light
+    lean: StarGuideChallenge.light_distance
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: thm:light
+    lean: StarGuideChallenge.light_identity
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: thm:light
+    lean: StarGuideChallenge.light_optimal
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:words
+    lean: StarGuideChallenge.place_inj
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:words
+    lean: StarGuideChallenge.cross_ne
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:words
+    lean: StarGuideChallenge.weight_two
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:words
+    lean: StarGuideChallenge.encode_even
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:words
+    lean: StarGuideChallenge.encode_apart
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:words
+    lean: StarGuideChallenge.pair_inter
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:words
+    lean: StarGuideChallenge.encode_common
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:words
+    lean: StarGuideChallenge.ham_encode
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:words
+    lean: StarGuideChallenge.encode_distinct
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:words
+    lean: StarGuideChallenge.coordinate_bound
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:hub
+    lean: StarGuideChallenge.binary_within
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:hub
+    lean: StarGuideChallenge.binary_spokes
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:hub
+    lean: StarGuideChallenge.binary_hub
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:hub
+    lean: StarGuideChallenge.count_misses
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:hub
+    lean: StarGuideChallenge.binary_gap
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:hub
+    lean: StarGuideChallenge.binary_center
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: thm:binary
+    lean: StarGuideChallenge.normalize_binary
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: thm:binary
+    lean: StarGuideChallenge.binary_threshold
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: thm:binary
+    lean: StarGuideChallenge.best_binary_iff
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: thm:binary
+    lean: StarGuideChallenge.binary_exists
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: thm:binary
+    lean: StarGuideChallenge.binary_factor
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: thm:binary
+    lean: StarGuideChallenge.exact_binary
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:anchored
+    lean: StarGuideChallenge.anchored_weight
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:anchored
+    lean: StarGuideChallenge.anchored_apart
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:anchored
+    lean: StarGuideChallenge.anchored_coordinate
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:anchored
+    lean: StarGuideChallenge.root_distance
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:anchored
+    lean: StarGuideChallenge.leaf_distance
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:anchored
+    lean: StarGuideChallenge.root_bounds
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:anchored
+    lean: StarGuideChallenge.anchored_bounds
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:anchored
+    lean: StarGuideChallenge.anchored_distinct
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:spokes
+    lean: StarGuideChallenge.root_spokes
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:spokes
+    lean: StarGuideChallenge.other_spokes
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:spokes
+    lean: StarGuideChallenge.root_score
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:swap
+    lean: StarGuideChallenge.swap_center
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:swap
+    lean: StarGuideChallenge.swap_leaf
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:swap
+    lean: StarGuideChallenge.swap_within
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:swap
+    lean: StarGuideChallenge.swap_improves
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:swap
+    lean: StarGuideChallenge.root_normalize
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:swap
+    lean: StarGuideChallenge.best_root
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: thm:hard
+    lean: StarGuideChallenge.root_threshold
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: thm:hard
+    lean: StarGuideChallenge.exact_anchored
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: thm:hard
+    lean: StarGuideChallenge.optimal_guide_iff
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:metric
+    lean: StarGuideChallenge.missing_symm
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:metric
+    lean: StarGuideChallenge.letter_self
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:metric
+    lean: StarGuideChallenge.letter_symm
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:metric
+    lean: StarGuideChallenge.letter_bounds
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:metric
+    lean: StarGuideChallenge.letter_le_twice
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:metric
+    lean: StarGuideChallenge.symbol_self
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:metric
+    lean: StarGuideChallenge.symbol_symm
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:metric
+    lean: StarGuideChallenge.symbol_bounds
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:metric
+    lean: StarGuideChallenge.scoring_is_metric
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:metric
+    lean: StarGuideChallenge.near_uniform
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:metric
+    lean: StarGuideChallenge.letter_hub
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:metric
+    lean: StarGuideChallenge.letter_real
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:metric
+    lean: StarGuideChallenge.hub_indicator_nonneg
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:metric
+    lean: StarGuideChallenge.letter_with_hub_correction
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:column
+    lean: StarGuideChallenge.words_have_length_one
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:column
+    lean: StarGuideChallenge.pairScore_is_column_sum
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:column
+    lean: StarGuideChallenge.pairScore_lower
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:column
+    lean: StarGuideChallenge.canonical_is_minimum
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:column
+    lean: StarGuideChallenge.one_column_attains
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:gap
+    lean: StarGuideChallenge.hub_score_identity
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:gap
+    lean: StarGuideChallenge.nonhub_spoke_lower
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:gap
+    lean: StarGuideChallenge.nonhub_within_lower
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:gap
+    lean: StarGuideChallenge.nonhub_score_gap
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:gap
+    lean: StarGuideChallenge.every_hub_beats_nonhub
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:gap
+    lean: StarGuideChallenge.normalize_guide
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: thm:single
+    lean: StarGuideChallenge.exact_threshold
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: thm:single
+    lean: StarGuideChallenge.factor_threshold
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: thm:single
+    lean: StarGuideChallenge.optimal_center
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: thm:single
+    lean: StarGuideChallenge.optimal_hub_iff
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: thm:single
+    lean: StarGuideChallenge.optimizer_exists
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:glue
+    lean: StarGuideChallenge.raw_cons
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:glue
+    lean: StarGuideChallenge.cost_cons
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:glue
+    lean: StarGuideChallenge.agrees_cons
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:glue
+    lean: StarGuideChallenge.agrees_gap
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:glue
+    lean: StarGuideChallenge.piece_left
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:glue
+    lean: StarGuideChallenge.piece_right
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:glue
+    lean: StarGuideChallenge.glue_pair
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:glue
+    lean: StarGuideChallenge.agrees_trans
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: lem:glue
+    lean: StarGuideChallenge.glue_family
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: thm:approx
+    lean: StarGuideChallenge.panel_properties
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: thm:approx
+    lean: StarGuideChallenge.within_bound
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: thm:approx
+    lean: StarGuideChallenge.guide_sandwich
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: thm:approx
+    lean: StarGuideChallenge.spoke_total
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: thm:approx
+    lean: StarGuideChallenge.guide_ratio
+    module: StarGuide.Solution
+    status: kernel-verified
+  - source: thm:approx
+    lean: StarGuideChallenge.median_bound
+    module: StarGuide.Solution
+    status: kernel-verified
+acknowledgements: Lean 4, Mathlib, and the primary-source authors.

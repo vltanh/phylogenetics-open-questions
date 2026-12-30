@@ -1,5 +1,8 @@
-import SwitchingPruning.Defs
+module
 
+public import SwitchingPruning.Defs
+
+@[expose] public section
 namespace SwitchingPruning
 
 theorem Walk.trans {V : Type*} {E : V → V → Prop} {u v w : V}
@@ -43,8 +46,6 @@ theorem switching_arc_subgraph {V : Type*} {N : RankedNetwork V}
   rw [← h.2]
   exact p.valid v h.1
 
-/-- Every switching is root-connected BEFORE pruning; arbitrary choices outside
-the reachable set cannot create a second root or a cycle. -/
 theorem switching_root_walk {V : Type*} {N : RankedNetwork V}
     (p : Switching N) (v : V) : Walk p.arc N.root v := by
   have h : ∀ k, ∀ v : V, N.rank v = k → Walk p.arc N.root v := by
@@ -68,7 +69,6 @@ theorem reachable_predecessor {V : Type*} {N : RankedNetwork V} {S : Set V}
   obtain ⟨u, hpath, huv⟩ := h.2.last hv.symm
   exact ⟨u, huv.1, huv.2.1, hpath⟩
 
-/-- A literal predecessor construction, with no reachability oracle assumption. -/
 theorem reachable_implies_prunable {V : Type*} (N : RankedNetwork V)
     (L S : Set V) (h : LeavesReachable N L S) :
     ∃ p : Switching N, Prunes p.arc L S := by
@@ -84,11 +84,11 @@ theorem reachable_implies_prunable {V : Type*} (N : RankedNetwork V)
   have valid : ∀ v, v ≠ N.root → N.arc (par v) v := by
     intro v hv
     by_cases hr : ReachAvoid N S v
-    · simpa only [par, dif_neg hv, dif_pos hr] using (good v hv hr).choose_spec.1
-    · simpa only [par, dif_neg hv, dif_neg hr] using (N.parent_exists v hv).choose_spec
+    · simpa only [par, dite_eq_right hv, dite_eq_left hr] using (good v hv hr).choose_spec.1
+    · simpa only [par, dite_eq_right hv, dite_eq_right hr] using (N.parent_exists v hv).choose_spec
   have keeps : ∀ v, v ≠ N.root → ReachAvoid N S v → ReachAvoid N S (par v) := by
     intro v hv hr
-    simpa only [par, dif_neg hv, dif_pos hr] using (good v hv hr).choose_spec.2
+    simpa only [par, dite_eq_right hv, dite_eq_left hr] using (good v hv hr).choose_spec.2
   let p : Switching N := ⟨par, valid⟩
   have backwards : ∀ u v, Walk p.arc u v → ReachAvoid N S v → ReachAvoid N S u := by
     intro u v hp
@@ -119,7 +119,6 @@ theorem prunable_implies_reachable {V : Type*} (N : RankedNetwork V)
     exact ⟨fun hs => hfree l hs (.nil l),
       (switching_root_walk p l).avoid S (fun _ _ he => switching_arc_subgraph p he) hfree⟩
 
-/-- Simultaneous pruning of ANY prescribed set is a reachability question. -/
 theorem simultaneous_pruning_iff {V : Type*} (N : RankedNetwork V)
     (L S : Set V) (hL : L.Nonempty) :
     (∃ p : Switching N, Prunes p.arc L S) ↔ LeavesReachable N L S := by
@@ -128,7 +127,6 @@ theorem simultaneous_pruning_iff {V : Type*} (N : RankedNetwork V)
     exact prunable_implies_reachable N L S hL p hp
   · exact reachable_implies_prunable N L S
 
-/-- The familiar visibility/dominator condition is the singleton specialization. -/
 theorem unavoidable_vertex_iff {V : Type*} (N : RankedNetwork V)
     (L : Set V) (hL : L.Nonempty) (v : V) :
     (∀ p : Switching N, Live p.arc L v) ↔ ¬LeavesReachable N L {v} := by

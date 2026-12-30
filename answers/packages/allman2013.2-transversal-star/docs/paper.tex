@@ -1,388 +1,596 @@
 \documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
 \usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm,booktabs,array,hyperref}
-\setlength{\emergencystretch}{3em}
-\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue}
-\newtheorem{theorem}{Theorem}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tikz,hyperref}
+\definecolor{deep}{RGB}{19,72,83}
+\definecolor{rust}{RGB}{151,69,27}
+\hypersetup{colorlinks=true,linkcolor=deep,citecolor=deep,urlcolor=deep}
+\newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
 \newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
 \newcommand{\Var}{\operatorname{Var}}
-\newcommand{\Cov}{\operatorname{Cov}}
-\newcommand{\one}{\mathbf 1}
 \newcommand{\depth}{\operatorname{depth}}
 \newcommand{\mrca}{\operatorname{MRCA}}
-\newcommand{\pr}{\operatorname{Pr}}
-\title{Exact STAR averaging for unequal sampling across species}
-\author{The-Anh Vu-Le\\\small AI-assisted working draft}
-\date{29 November 2026}
+\newcommand{\one}{\mathbf 1}
+\title{How much weight should a densely sampled locus receive in STAR?}
+\author{The-Anh Vu-Le}
+\date{}
 \begin{document}
 \maketitle
 \begin{abstract}
-STAR turns a rooted gene tree into a species distance matrix by assigning node
-numbers according to depth. With unequal numbers of individuals, a single
-oversampled locus can change different pairwise contrasts by different amounts.
-We compute the exact average of the ordinary, one-sample-per-species STAR
-matrix over every transversal of the individuals in a locus. A surviving-ancestor
-identity gives an algorithm using $O(Mn^2)$ arithmetic operations for $M$
-individuals from $n$ represented species. The formula permits nonuniform,
-independent choices within species and handles zero occupancy factors exactly.
-Under the multispecies coalescent, sampling consistency makes its expectation
-independent of the locus's sampling multiplicities. Conditional averaging reduces
-the mean squared error of every linear contrast relative to random downsampling;
-this does not assert a uniform improvement in topology error. A five-individual,
-four-species example shows that no scalar weight and common offset, even chosen
-after observing that tree, can reproduce the correction. This gives a concrete
-partial algorithmic answer to question \texttt{allman2013.2}. The accompanying Lean
-proofs are manually reviewed drafts, not compiled or kernel-verified in this work.
+Consider a collection of loci with one individual per species except
+for a locus with many individuals of one species. For that locus we
+average STAR distances after pruning and reranking for each choice
+of representatives. Under the multispecies coalescent, this gives the
+same expected matrix as an ordinary locus. Giving the corrected locus
+equal weight strictly improves on any smaller nonnegative weight in
+mean squared error for every nonconstant linear contrast. Equal weights
+are minimax over unknown variance savings, and the optimal weight for
+a known contrast can be larger. A product formula computes the conditional
+average in $O(Mn^2)$ arithmetic operations for $M$ individuals and $n$
+species. An exact quartet calculation shows why a scalar and a common
+offset applied to full-tree STAR cannot in general recover even the
+expected target. A separate randomized rule preserves the finite-sample
+distribution of any tree-selection method applied to ordinary loci.
 \end{abstract}
 
-\section{Question and scope}
+\section{The sampling problem}
 
-Allman, Degnan and Rhodes asked how a locus with an anomalous number of samples
-from one species should contribute to STAR without overemphasizing some
-relationships and suppressing others~\cite{adr2013}. They had already established
-consistency of the usual multi-individual STAR construction. The present work
-addresses equality of the expected distance contribution across sampling schemes.
-It does not claim to remove every finite-sample topology bias, to optimize
-arbitrary locus weights, or to account for erroneous gene trees.
+Allman, Degnan and Rhodes~\cite[Section~4]{adr2013} ask how to use
+an unusually sampled locus in a STAR analysis. Its gene tree may have
+a high root number simply because one species contributes many samples.
+The degree of distortion of distances between other species depends
+on the genealogy. Downweighting the entire locus can discard useful
+information.
 
-For a rooted binary tree on $n$ leaves, standard STAR gives the root number $n$
-and decreases the number by one at each internal edge. Thus, for distinct leaves
-$i,j$, its distance is
-\begin{equation}\label{eq:star}
- D_T(i,j)=2\{n-\depth_T(\mrca(i,j))\}.
-\end{equation}
-The diagonal is zero. Depth is counted from zero at the root. Every off-diagonal
-entry lies in $[4,2n]$. Node numbers are combinatorial and these distances are not
-species branch lengths in coalescent or substitution units.
+Our target is the expected ordinary STAR matrix $D$ from a single
+individual per species. This specifies what unbiased distance estimation
+means. Even ordinary STAR can have finite-sample tree-shape preferences.
+Preserving its entire output distribution is a distinct objective.
+We give a rule for each objective.
 
-Let $G$ be a rooted binary gene tree whose $M$ individually labelled leaves are
-partitioned into nonempty species sample sets $A_1,\ldots,A_n$. A transversal
-$U=(U_1,\ldots,U_n)$ chooses one leaf in each $A_s$. Choices are independent;
-$q_s(a)$ denotes the probability of choosing individual $a$. Uniform sampling
-means $q_s(a)=1/|A_s|$ on $A_s$ and zero elsewhere. Write $G|U$ for the rooted
-tree obtained by deleting unchosen leaves and suppressing all unary vertices,
-including any unary root. Define
-\begin{equation}\label{eq:projection}
- \overline D_G(i,j)=\E_U[D_{G|U}(i,j)\mid G].
-\end{equation}
-The number of transversals can be $\prod_s |A_s|$. We evaluate this exact average
-without enumerating them.
+\paragraph{Recommendation.}
+Choose one representative per species at each locus according to fixed
+within-species probabilities. For distance estimation, integrate out
+those choices \emph{after} restricting and numbering each gene tree.
+Give the resulting locus matrices equal weights in the absence of
+variance information. For the specific sampling design in the question,
+a smaller weight on the exceptional locus increases the risk of every
+contrast with positive variance. To reproduce the finite-sample law of
+ordinary STAR, draw the representatives independently and apply the same
+tree-selection rule to their restricted trees.
 
-\paragraph{Relation to prior averaging methods.}
-The original multi-individual STAR averages distances obtained by metrizing the
-full gene tree. Allman, Degnan and Rhodes also analyzed averaging full-tree
-USTAR distances within a locus and then across loci~\cite{adr2018}. Our order of
-operations is different: restrict to one sample per species, suppress unary
-vertices, remetrize the restricted tree, and average the resulting matrix.
-Subsampling itself, STAR consistency, and the variance benefit of conditional
-averaging~\cite{blackwell1947} are background. The contribution here is the exact
-occupancy formula, its polynomial evaluation, the sampling-invariant target it
-provides for the source question, and the scalar-correction obstruction.
+The full-tree multi-individual STAR procedure discussed in~\cite{adr2013}
+averages distances between individuals on trees numbered before reduction
+to species. Its consistency under repeated designs does not require its
+expectation to equal $D$. Related choices of averaging order for unrooted
+methods appear in~\cite[Section~6]{adr2018}. The scalar obstruction in
+Section~\ref{sec:scalar} concerns recovery of $D$, and is compatible with
+consistency of those methods.
 
-\section{A formula for all transversals}
+Throughout, the observed gene trees are correctly determined, rooted,
+binary and individually labelled. Every species is present at every
+locus. The sampling design, selection probabilities and locus weights
+are fixed independently of the observed genealogies. Loci may use
+different sampling designs, even if no design repeats. For the
+coalescent applications they have the same one-representative law.
+Independence across loci is used for the joint distribution and
+concentration results. Zero cross-covariances suffice for the risk
+calculations.
 
-For a set $C$ of individual leaves, put
+\section{Numbering after restriction}
+
+Let $G$ be a rooted binary gene tree with $M$ distinctly labelled
+individuals partitioned into nonempty samples $S_s$ of $n\ge2$ species.
+Independently draw $U_s$ with probabilities $q_s(a)$ supported on $S_s$.
+A choice $u=(u_s)_s$ is a transversal. Write $G|u$ for the tree obtained
+by deleting every unchosen leaf, suppressing unary vertices including a
+unary root, and labelling the survivors by species. The root has depth
+zero. The STAR distance between distinct species $i,j$ is
 \[
- p_s(C)=\sum_{a\in C}q_s(a).
+ D_{G|u}(i,j)=2\bigl(n-\depth_{G|u}(\mrca(i,j))\bigr).
 \]
-In the uniform case this is $|A_s\cap C|/|A_s|$. If an internal vertex $v$ has
-left and right descendant leaf sets $L_v,R_v$, put
-\begin{align}
- B_{ij}(L,R)
- &=p_i(L)p_j(L)\left[1-\prod_{s\ne i,j}(1-p_s(R))\right].\label{eq:local}
-\end{align}
-An empty product is one.
+Diagonal distances are zero. Write $\overline D_G=\E_U D_{G|U}$ with
+$G$ fixed.
 
-\begin{lemma}[Literal pruning and surviving ancestors]\label{lem:path}
-For any fixed transversal $U$ and distinct species $i,j$,
-\begin{align*}
- \depth_{G|U}(\mrca(U_i,U_j))
- =\sum_{v\text{ internal}}
- &\one\{U_i,U_j\in L_v,\ \exists s\ne i,j:U_s\in R_v\}\\[-1mm]
- +&\one\{U_i,U_j\in R_v,\ \exists s\ne i,j:U_s\in L_v\}.
-\end{align*}
-The root in $G|U$ is the first retained branching vertex; ancestors suppressed
-as unary vertices do not contribute.
+\begin{lemma}[Surviving ancestors]\label{lem:path}
+For each internal vertex let $L,R$ be the sets of descendant leaves
+of its children. The depth of the selected pair's MRCA in $G|u$ is
+the sum over internal vertices of
+\[
+ I_{ij}(L,R;u)+I_{ij}(R,L;u),\quad
+ I_{ij}(L,R;u)=\one\{u_i,u_j\in L,\ \exists s\ne i,j:\ u_s\in R\}.
+\]
 \end{lemma}
 \begin{proof}
-Follow the path from the root of $G$ to the common ancestor of the two chosen
-leaves. An internal vertex on this path lies strictly above that ancestor exactly
-when both chosen leaves lie in the same child. It remains a branching vertex
-after restriction exactly when its other child contains a chosen leaf. Since the
-two endpoint leaves lie in the first child, that additional leaf must belong to
-a species other than $i,j$. Every such surviving branching ancestor contributes
-one to depth, and every other vertex contributes zero.
-
-Equivalently, recurse on $G$. If both endpoints lie in the left child, recurse
-there and add one precisely when the right child is occupied; use the symmetric
-rule on the right; if they lie on opposite sides, return zero. The same recursion
-results from literal leaf deletion followed by unary suppression. The Lean proof
-first proves the literal-pruning correspondence and then the all-vertices sum.
+Recurse into a child containing both selected leaves, adding one if
+and only if the other child contains a selected leaf. If the endpoints
+separate, the contribution at that vertex and below is zero. The same
+recursion computes depth after deleting leaves and suppressing unary
+vertices. The disjoint child leaf sets ensure that the selected leaf
+on the opposite side belongs to a different species. Expanding the
+recursion therefore gives the stated sum.
 \end{proof}
 
+For a set of leaves $C$ put $p_s(C)=\sum_{a\in C}q_s(a)$. Define
+\[
+ B_{ij}(L,R)=p_i(L)p_j(L)
+ \left(1-\prod_{s\ne i,j}(1-p_s(R))\right).
+\]
 \begin{theorem}[Exact occupancy formula]\label{thm:formula}
-For every valid individually labelled rooted binary tree and every product
-sampling law as above,
-\begin{align}
- H_G(i,j)&:=\E_U[\depth_{G|U}(\mrca(U_i,U_j))\mid G]\notag\\
- &=\sum_{v\text{ internal}}\{B_{ij}(L_v,R_v)+B_{ij}(R_v,L_v)\},\label{eq:depth}\\
- \overline D_G(i,j)&=2\{n-H_G(i,j)\}\qquad(i\ne j).\label{eq:distance}
-\end{align}
-For uniform choices, every occupancy mass is the corresponding descendant
-sample count divided by the total sample count of that species.
+For $i\ne j$,
+\[
+ \overline D_G(i,j)=2\left(n-\sum_{v\text{ internal}}
+  \bigl(B_{ij}(L_v,R_v)+B_{ij}(R_v,L_v)\bigr)\right).
+\]
+Uniform sampling gives $p_s(C)=|S_s\cap C|/|S_s|$.
 \end{theorem}
 \begin{proof}
-By Lemma~\ref{lem:path}, it is enough to take the expectation of one oriented
-vertex event. The choices of $U_i,U_j$, and of all other species, are independent.
-The probability that the pair is in $L$ is $p_i(L)p_j(L)$. Conditional on these
-two choices, the probability that no other chosen individual is in $R$ is
-$\prod_{s\ne i,j}(1-p_s(R))$. Subtraction gives~\eqref{eq:local}; summing gives
-\eqref{eq:depth}. Linearity of expectation in~\eqref{eq:star} gives
-\eqref{eq:distance}. For uniform choices, summing $1/|A_s|$ over $A_s\cap C$
-gives the stated count formula.
-
-The finite Lean calculation expands a branch indicator as the difference of two
-products of single-species indicators. Distributivity of finite products over
-finite sums proves its expectation without an independence axiom.
+In Lemma~\ref{lem:path} the endpoint event in $L$ has probability
+$p_i(L)p_j(L)$. Its intersection with avoidance of $R$ by all remaining
+species has probability $p_i(L)p_j(L)\prod_{s\ne i,j}(1-p_s(R))$.
+Subtract and sum. Equivalently, the finite sum of each product of
+indicators against $\prod_s q_s(u_s)$ factors into single-species sums.
+Uniform choices assign mass $1/|S_s|$ to each individual of species $s$,
+giving the stated ratio.
 \end{proof}
 
-\subsection*{Algorithm and arithmetic cost}
+\begin{lemma}[Distance range]\label{lem:range}
+Every supported choice has $4\le D_{G|u}(i,j)\le 2n$ for $i\ne j$.
+The same bounds hold for $\overline D_G(i,j)$.
+\end{lemma}
+\begin{proof}
+Each counted ancestor in Lemma~\ref{lem:path} uses at least one
+additional selected leaf in its opposite child. These child subtrees
+are disjoint and omit the endpoints. Thus depth is between zero and
+$n-2$. Averaging the literal distances as in Theorem~\ref{thm:formula}
+preserves both inequalities.
+\end{proof}
 
-Use a postorder traversal to compute the $n$ occupancy masses below each child.
-At each internal vertex compute all products excluding a pair for the vectors
-$x_s=1-p_s(L_v)$ and $x_s=1-p_s(R_v)$. Let $z$ be the number of zero coordinates,
-and let $P$ be the product of the nonzero coordinates. For distinct $i,j$,
+\begin{lemma}[Excluding a pair from a product]\label{lem:skip}
+Let $z$ be the number of zeros in a vector $x$ and let $y_s=x_s$
+when $x_s\ne0$, $y_s=1$ otherwise. For $i\ne j$,
 \[
  \prod_{s\ne i,j}x_s=
  \begin{cases}
  0,&z>\one\{x_i=0\}+\one\{x_j=0\},\\
- P\big/\displaystyle\prod_{k\in\{i,j\}:x_k\ne0}x_k,&\text{otherwise}.
+ \displaystyle\frac{\prod_s y_s}{y_i y_j},&\text{otherwise}.
  \end{cases}
 \]
-Every denominator actually used is nonzero. The formula works when there are
-zero, one, two, or more zero factors; replacing it by unconditional division
-would be incorrect. Computing $P,z$ costs $O(n)$, and the table costs $O(n^2)$.
-Equation~\eqref{eq:depth} therefore requires $O(Mn^2)$ arithmetic operations.
-The recursive implementation uses $O(M+nh+n^2)$ working space for tree height
-$h$, including individual weights and the input. Exact rational arithmetic has an additional
-integer bit cost; the arithmetic bound is not a unit-bit complexity claim.
-
-The supplied Python implementation accepts binary rooted Newick trees and an
-individual-to-species map. It outputs the exact rational average matrix and can
-assemble a topology by ordinary UPGMA, whose separate implementation costs
-$O(n^3)$. An optional floating-point mode is available; no certified floating-point
-error bound is claimed. The Lean development establishes the formula that the
-algorithm evaluates. The optimized zero-count implementation and operation count
-are supplied as code and a hand argument, not as a compiled Lean program refinement.
-
-\section{Finite probability and sampling schemes}
-
-The next statement isolates exactly the finite probabilistic bridge. Let
-$\Omega,\mathcal U,\mathcal T$ be finite, let $p(\omega)$ be a probability law,
-let $q_\omega(u)$ be conditional probabilities, and let $r(\omega,u)\in\mathcal T$
-be the result of restriction and relabelling. Define the induced law
-\[
- P_r(t)=\sum_\omega p(\omega)\sum_u q_\omega(u)\one\{r(\omega,u)=t\}.
-\]
-
-\begin{theorem}[Common restriction law]\label{thm:law}
-For every real statistic $f$ on $\mathcal T$,
-\[
- \sum_\omega p(\omega)\sum_u q_\omega(u)f(r(\omega,u))
- =\sum_t P_r(t)f(t).
-\]
-Consequently, sampling schemes with the same induced law have the same expected
-projected statistic. If all locus expectations equal $\mu$, deterministic weights
-$w_\ell$ with $\sum_\ell w_\ell=1$ preserve that expectation.
-\end{theorem}
-\begin{proof}
-Expand $P_r$ and interchange finite sums. For fixed $\omega,u$, only the term
-$t=r(\omega,u)$ remains. For the last assertion,
-$\sum_\ell w_\ell\mu=\mu$.
-\end{proof}
-
-\paragraph{MSC interpretation (published model property, not a formalized CTMC).}
-The multispecies coalescent is consistent under restriction to a fixed subset of
-individuals. One way to see this is to mark the retained ancestral lineages.
-Within a population, each pair of marked lineages merges at the same unit rate
-as in the process run with only those lineages; mergers involving an unmarked
-lineage do not change the restricted genealogy. Population mergers occur at the
-same species divergence times. Thus the restricted genealogy has the ordinary
-one-individual-per-species MSC law. This uses the actual correctly observed gene
-trees and the usual MSC sampling model; it does not model gene tree inference
-error or post hoc selection of individuals by their genealogy.
-
-Apply Theorem~\ref{thm:law} with $f=D_T(i,j)$. Every locus has the same target
-$D_\sigma=\E_\sigma D_T$, even if its vector of positive sampling multiplicities
-is unique or grows without bound. The target strongly fits the species tree
-ultrametrically by the published STAR theorem~\cite[Theorem 3.2]{adr2013}.
-Repeated use of each sampling scheme is therefore unnecessary for this corrected
-estimator. Neither the construction of the continuous-time MSC nor the published
-STAR fitting theorem is re-proved in Lean here.
-
-\paragraph{Concentration consequence (external Hoeffding inequality).}
-Suppose $n\ge3$, loci are independent, and their deterministic weights are
-nonnegative and sum to one. No common sampling multiplicity is required.
-Since every off-diagonal matrix entry lies in $[4,2n]$, Hoeffding's inequality
-and a union bound~\cite{hoeffding1963} give
-\begin{equation}\label{eq:hoeffding}
- \pr\!\left(\max_{i<j}|\widehat D(i,j)-D_\sigma(i,j)|\ge\varepsilon\right)
- \le n(n-1)\exp\!\left\{-\frac{2\varepsilon^2}
- {(2n-4)^2\sum_\ell w_\ell^2}\right\}.
-\end{equation}
-The right side may be replaced by its minimum with one. For equal weights the
-denominator contains $1/k$, where $k$ is the number of loci. More generally the
-effective sample count is $1/\sum w_\ell^2$. This boundedness calculation is
-included to explain the design implication; the probabilistic concentration
-inequality is not a Palomar target or a new theorem of this paper.
-
-\begin{lemma}[Deterministic triple margin]\label{lem:margin}
-If $a+g\le b$, $2\varepsilon<g$, $|\widehat a-a|\le\varepsilon$, and
-$|\widehat b-b|\le\varepsilon$, then $\widehat a<\widehat b$.
 \end{lemma}
 \begin{proof}
-$\widehat a\le a+\varepsilon<b-\varepsilon\le\widehat b$.
+In the first case a zero survives. In the second, all remaining
+coordinates agree with $y$ and the denominator is nonzero.
 \end{proof}
-For the rooted triple $ij|k$, use $a=D_\sigma(i,j)$ and $b=D_\sigma(i,k)$ or
-$D_\sigma(j,k)$. With a positive minimum triple gap, \eqref{eq:hoeffding} and
-Lemma~\ref{lem:margin} imply consistent recovery of all rooted triples. This is
-also compatible with using a standard tree-selection method continuous at the
-target ultrametric, as in the published STAR consistency result.
 
-\section{Variance and the limit of scalar weighting}
+\paragraph{Evaluation.}
+Visit the vertices in postorder, adding the child occupancy vectors.
+At each child set $x_s=1-p_s(C)$, compute its zero count and nonzero
+product, and apply Lemma~\ref{lem:skip}. Each internal vertex costs
+$O(n^2)$ arithmetic operations, for $O(Mn^2)$ per locus. A stack of
+pending vertices and child vectors costs $O(M+nh+n^2)$ space including
+input and output on a tree of height $h$. Bit costs depend on the
+rational inputs. UPGMA assembly, when requested, is a separate $O(n^3)$
+calculation.
 
-Write $X_{\omega u}$ for any real statistic of the randomly selected subtree,
-$m_\omega=\sum_u q_\omega(u)X_{\omega u}$ for its conditional average, and $\mu$
-for any real target.
+\section{What the correction preserves}
 
-\begin{theorem}[All contrast risk domination]\label{thm:risk}
-For finite probability weights $p,q$,
+For finite sample spaces, let $p(g)$ be the genealogy law and $q_g(u)$
+a conditional choice law. Write $r(g,u)$ for the relabelled result and
+\[
+ P_r(t)=\sum_g p(g)\sum_u q_g(u)\one\{r(g,u)=t\}.
+\]
+
+\begin{theorem}[Law and expected distances]\label{thm:law}
+For every real statistic $f$, the expectation of
+$m_g=\sum_u q_g(u)f(r(g,u))$ is $\sum_t P_r(t)f(t)$.
+If $q_g=q$ and every supported fixed choice induces law $P$, then
+$P_r=P$. In particular a common fixed-choice law gives
+$\E\overline D_G=D$ at each locus. Any deterministic weights summing
+to one preserve the common mean.
+\end{theorem}
+\begin{proof}
+Expand $P_r(t)$ and interchange sums. For fixed $g,u$ the indicator
+selects exactly $f(r(g,u))$. With $q$ independent of $g$, interchanging
+the $u$ and $g$ sums in $P_r$ gives the weighted average of the
+fixed-choice laws. For a distance entry, Theorem~\ref{thm:formula}
+identifies the conditional mean with the computed entry. Linearity
+gives $\E\sum_j w_j m_{G_j}=\sum_j w_j\E m_{G_j}$, the common mean
+if $\sum_j w_j=1$.
+\end{proof}
+
+\paragraph{Why the coalescent supplies the law.}
+In Kingman's coalescent~\cite{kingman} mark the ancestral lineages of the
+selected leaves. Each pair of marked lineages in the same population
+merges at rate one in coalescent units. Mergers involving unmarked
+lineages leave the restricted partition unchanged. The projected process
+therefore has the same pair rates as a process started from the selected
+leaves alone. Apply this reasoning in each species population, carrying
+the marks across population mergers. The resulting topology has the
+one-individual-per-species law for every fixed choice. The expected
+distance matrix strongly fits the species tree ultrametrically by
+Theorem~3.2 of~\cite{adr2013} under its branch-length hypotheses.
+It need not give the original branch lengths.
+
+\begin{theorem}[Finite-sample output law]\label{thm:outputs}
+Suppose the pairs $(G_j,U_j)$ are independent across loci and their
+restricted outputs have laws $P_j$. For every real statistic $F$ of
+the entire list of restricted trees,
+\[
+ \E F((r_j(G_j,U_j))_j)=\sum_{(t_j)_j} F((t_j)_j)\prod_j P_j(t_j).
+\]
+In particular sampled representatives reproduce the output law of
+ordinary STAR on independent one-representative loci with those laws.
+\end{theorem}
+\begin{proof}
+The indicator of a specified list is a product of single-locus
+indicators. The finite sum factors across loci, first over choices
+and then over genealogies, giving $\prod_j P_j(t_j)$. Apply
+Theorem~\ref{thm:law} to this joint law. For a specified output tree
+take $F$ to be its indicator, or its conditional probability given
+the list when the selection rule uses random ties.
+\end{proof}
+
+Averaging the restricted matrices before selecting a tree gives a
+different estimator. Its guarantee is a statement about distances
+and their linear contrasts.
+
+\section{Choosing the locus weights}
+
+For a statistic $Y=Y(G,U)$ write $m_G=\E[Y\mid G]$. The following
+finite version of conditional averaging is classical~\cite{blackwell}.
+
+\begin{theorem}[Conditional risk]\label{thm:risk}
+For every real target $\mu$,
+\[
+ \E(Y-\mu)^2=\E(m_G-\mu)^2+\E(Y-m_G)^2.
+\]
+The risk reduction is strict precisely when some positive-probability
+pair $(g,u)$ satisfies $Y(g,u)\ne m_g$. For a vector of distances,
+conditional averaging reduces squared risk weakly for every linear
+contrast, giving covariance domination at the common mean.
+\end{theorem}
+\begin{proof}
+Expand the square around $m_G$. Conditional on $G$ the cross term
+vanishes because $\E[Y-m_G\mid G]=0$. The residual sum consists of
+nonnegative terms, giving the strictness criterion. Finite conditional
+averages commute with linear combinations. The inequalities at the
+mean for all linear contrasts give the covariance ordering.
+\end{proof}
+
+\begin{lemma}[Variance savings]\label{lem:saving}
+Fix a contrast of ordinary STAR distances with mean $\mu$ and variance
+$V$. If the restricted tree at locus $j$ has the ordinary law, then
+the corrected contrast $X_j$ has mean $\mu$ and variance $V-R_j$, where
+$R_j=\E(Y_j-X_j)^2\in[0,V]$ and $Y_j$ is the sampled contrast.
+\end{lemma}
+\begin{proof}
+Theorem~\ref{thm:law} applied to the contrast and to its squared
+deviation gives the required mean and the sampled risk $V$.
+Use Theorem~\ref{thm:risk} with $X_j=\E[Y_j\mid G_j]$.
+\end{proof}
+
+Let $N\ge1$ be the number of loci, $a=1/N$ and $\sum_j w_j=1$.
+The usual weights are nonnegative, though the following identities
+hold for real weights.
+
+\begin{lemma}[Risk of a weighted estimate]\label{lem:weights}
+If the $X_j$ have common mean $\mu$, variances $V-R_j$ and zero
+cross-covariances, then
 \begin{align*}
- \sum_\omega p(\omega)\sum_u q_\omega(u)(X_{\omega u}-\mu)^2
- ={}&\sum_\omega p(\omega)(m_\omega-\mu)^2\\
- &+\sum_\omega p(\omega)\sum_u q_\omega(u)(X_{\omega u}-m_\omega)^2.
+ S(w,R)&:=\E\left(\sum_j w_jX_j-\mu\right)^2
+       =\sum_j w_j^2(V-R_j)\\
+       &=aV+V\sum_j(w_j-a)^2-\sum_jw_j^2 R_j.
 \end{align*}
-In particular, conditional averaging cannot increase the mean squared error.
-If $X$ is a vector of pairwise distances, this conclusion holds simultaneously
-for every linear contrast $c^\mathsf{T}X$. With the common mean as target,
-$\Cov(m)\preceq\Cov(X)$ in Loewner order. The improvement in a contrast is
-strict exactly when that contrast has positive conditional variance with
-positive probability.
-\end{theorem}
+\end{lemma}
 \begin{proof}
-Expand $(X_{\omega u}-\mu)^2$ around $m_\omega$. The cross term vanishes because
-$\sum_u q_\omega(u)(X_{\omega u}-m_\omega)=0$; the remaining constant term uses
-$\sum_u q_\omega(u)=1$. Multiply by $p(\omega)$ and sum. The last summand is
-nonnegative. Conditional expectation commutes with a finite linear combination,
-so the same identity holds for each contrast, which is the definition of the
-covariance ordering. The strictness criterion follows from nonnegativity of the
-finite summands. This is the standard conditional-averaging argument, applied
-to the exactly computable matrix in Theorem~\ref{thm:formula}; it is not claimed
-as a new general probability theorem.
+Center each term using $\sum_j w_j=1$. Upon expanding the square the
+mixed terms vanish. The second identity follows from
+$\sum_j(w_j-a)^2=\sum_jw_j^2-a$.
 \end{proof}
 
-The comparison is with choosing one individual randomly per species, not with
-every possible estimator or with the uncorrected full-tree average. A nonlinear
-tree-selection rule need not inherit a uniform topology-error improvement.
-
-\begin{theorem}[No scalar correction]\label{thm:scalar}
-Let
-\[
- G=(((A_1,B),A_2),(C,D)).
-\]
-Metrize the full five-individual tree by standard STAR and average pairs of
-individuals within each species pair, obtaining $D_G^{\mathrm{raw}}$. There
-are no real numbers $w,c$ such that
-\[
- wD_G^{\mathrm{raw}}(i,j)+c=\overline D_G(i,j)
- \quad\text{for all distinct species }i,j.
-\]
-This holds even when $w,c$ can be chosen specifically for this observed tree.
+\begin{theorem}[Equal weighting and the cost of downweighting]\label{thm:minimax}
+Suppose $V>0$. Equal weights uniquely minimize worst-case risk over
+$0\le R_j\le V$, with value $V/N$. This holds for any nonempty family
+of such savings vectors admitting simultaneous arbitrarily small savings.
+If $|w_j|\le a$ whenever $R_j>0$, then every unequal weight vector has
+strictly higher risk than equal weights at that same $R$.
 \end{theorem}
 \begin{proof}
-The two choices of $A$ both prune to the balanced species topology
-$((A,B),(C,D))$. The values are
+By Lemma~\ref{lem:weights}, fixed $w$ has worst-case risk
+$V\sum_j w_j^2$. Indeed $R=0$ gives equality on the box, and
+$R_j\le\epsilon$ for all $j$ approximates this value to within
+$\epsilon\sum_j w_j^2$. The squared deviations give uniqueness.
+For the last claim the difference from equal-weight risk is
+\[
+ V\sum_j(w_j-a)^2+\sum_j(a^2-w_j^2)R_j.
+\]
+The first sum with its positive multiplier is strictly positive and
+the second is nonnegative.
+\end{proof}
+
+In the sampling design of~\cite[Section~4]{adr2013}, all ordinary loci
+have $R_j=0$. Give the unusual locus any nonnegative weight below $1/N$
+and the last part of Theorem~\ref{thm:minimax} applies, even if the
+ordinary weights are unequal. This includes omitting that locus.
+For $V=0$ every corrected contrast equals its mean almost surely.
+
+The simultaneous small-savings condition has a coalescent interpretation.
+Fix the internal populations and sampling designs and increase all
+terminal population durations. The ordinary law stays fixed. For a
+finite sample in a terminal population, the time to one lineage is a
+finite sum of almost surely finite exponential waits. With probability
+tending to one, every species contributes a single lineage above its
+terminal population at every locus. On this event pruning gives the
+same topology for every representative choice. Boundedness of the
+contrast then gives $R_j\to0$ simultaneously. Thus the minimax statement
+holds over unknown terminal durations at fixed ordinary law.
+
+\begin{corollary}[Contrast-specific optimal share]\label{cor:oracle}
+For $K\ge1$ ordinary loci sharing weight $1-w$ equally and one
+exceptional locus with saving $R\in[0,V]$, $V>0$, put
+\[
+ S(w)=\frac{(1-w)^2V}{K}+w^2(V-R),\qquad A=(K+1)V-KR.
+\]
+Its unique minimizer is $w_*=V/A\in[1/(K+1),1]$.
+\end{corollary}
+\begin{proof}
+Since $V\le A\le(K+1)V$, the bounds hold. Expansion gives
+\[ S(w)=S(w_*)+(A/K)(w-w_*)^2. \qedhere \]
+\end{proof}
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[x=9cm,y=4.2cm]
+ \draw[black!25] (0,.25) -- (1,.25);
+ \draw[black!25] (0,.5) -- (1,.5);
+ \draw[black!25] (0,.75) -- (1,.75);
+ \draw[dashed] (.25,0) -- (.25,.92);
+ \node[above,font=\small] at (.25,.92) {equal share};
+ \draw[->] (0,0) -- (1.06,0) node[right] {$w$};
+ \draw[->] (0,0) -- (0,1.11) node[above] {$S(w)/V$};
+ \foreach \t in {0,0.25,0.50,0.75,1} {
+   \draw (\t,0) -- (\t,-.016) node[below,font=\small] {\t}; }
+ \foreach \t in {0.25,0.50,0.75,1} {
+   \draw (0,\t) -- (-.01,\t) node[left,font=\small] {\t}; }
+ \draw[deep,very thick,domain=0:1,samples=60] plot (\x,{(1-\x)^2/3+\x^2});
+ \draw[rust,very thick,domain=0:1,samples=60] plot (\x,{(1-\x)^2/3+.5*\x^2});
+ \draw[black!55,thick,domain=0:1,samples=60] plot (\x,{(1-\x)^2/3});
+ \fill[deep] (.25,.25) circle (2pt);
+ \fill[rust] (.4,.2) circle (2pt);
+ \fill[black!55] (1,0) circle (2pt);
+ \node[deep,anchor=west,font=\small] at (1.01,1) {$R=0$};
+ \node[rust,anchor=west,font=\small] at (1.01,.5) {$R=V/2$};
+ \node[black!70,anchor=west,font=\small] at (.84,.11) {$R=V$};
+\end{tikzpicture}
+\caption{With $K=3$ ordinary loci, all risk curves decrease up to equal
+share. Positive savings shift the minimum to the right.}
+\end{figure}
+
+\section{Finite error bounds for rooted triples}
+
+\begin{lemma}[Entrywise margin]\label{lem:margin}
+If $a+g\le b$, $2\epsilon<g$, $|\hat a-a|\le\epsilon$ and
+$|\hat b-b|\le\epsilon$, then $\hat a<\hat b$.
+\end{lemma}
+\begin{proof}
+$\hat a\le a+\epsilon<b-\epsilon\le\hat b$.
+\end{proof}
+
+For independent loci, $n\ge3$, Lemma~\ref{lem:range} and Hoeffding's
+inequality~\cite{hoeffding} give, for $\epsilon>0$,
+\[
+ \Prob\!\left(\max_{i<j}|\widehat D(i,j)-D(i,j)|\ge\epsilon\right)
+ \le n(n-1)\exp\left(-\frac{2\epsilon^2}{(2n-4)^2\sum_jw_j^2}\right).
+\]
+Here $\widehat D$ is the weighted corrected matrix. The range length
+for the contribution from locus $j$ is at most $|w_j|(2n-4)$.
+The bound follows by summing the two-sided inequality over unordered
+pairs. A positive minimum triple gap and $\sum_jw_j^2\to0$ suffice
+for simultaneous recovery by Lemma~\ref{lem:margin}.
+
+A variance-sensitive bound uses one contrast for each required
+comparison. For $ij|k$ these are $D(i,k)-D(i,j)$ and
+$D(j,k)-D(i,j)$. Index them by $b$.
+
+\begin{theorem}[One-sided comparison errors]\label{thm:tail}
+For each $b$, assume the locus contrasts have common mean $\mu_b>0$,
+variances $V_b-R_{bj}$ and zero cross-covariances across loci.
+Let $S_b=\sum_jw_j^2(V_b-R_{bj})$.
+The probability of any wrong or tied comparison is at most
+\[
+ \sum_b\frac{S_b}{S_b+\mu_b^2}.
+\]
+\end{theorem}
+\begin{proof}
+The weighted contrast $Y$ has mean $\mu=\mu_b$ and variance $S=S_b$
+by Theorem~\ref{thm:law} and Lemma~\ref{lem:weights}. Put $d=S/\mu$.
+On $Y\le0$, $(Y-\mu-d)^2\ge(\mu+d)^2$. Its expectation is $S+d^2$.
+Dividing gives $(S+d^2)/(\mu+d)^2=S/(S+\mu^2)$. Sum over comparisons.
+\end{proof}
+
+Each term increases with its variance. Equal weighting therefore
+improves this bound over downweighting the exceptional locus whenever
+a comparison has positive variance. The risk and bound comparisons
+do not order the actual error probabilities of nonlinear tree rules.
+
+\section{Why the full-tree distances cannot simply be rescaled}\label{sec:scalar}
+
+Let $D^{\rm raw}_G$ be the matrix obtained by numbering the full
+individual tree with root number $M$, then averaging across all
+individual pairs of each pair of species.
+
+\begin{theorem}[A single genealogy]\label{thm:scalar}
+On $G=(((A_1,B),A_2),(C,D))$, no affine transformation $z\mapsto wz+c$
+maps every off-diagonal entry of $D^{\rm raw}_G$ to the corresponding
+uniformly corrected entry.
+\end{theorem}
+\begin{proof}
+For either choice of $A$ the pruning in Lemma~\ref{lem:path} gives
+$((A,B),(C,D))$. The entries are
 \[
 \begin{array}{c|ccc}
- & AB&CD&AC\\\hline
- D_G^{\mathrm{raw}}&7&8&10\\
+ &AB&CD&AC\\ \hline
+ D^{\rm raw}_G&7&8&10\\
  \overline D_G&6&6&8
 \end{array}
 \]
-The first two matching equations force $w=0$ and $c=6$, contradicting the third.
-The Lean file computes the literal pruned trees and these distances before
-proving the contradiction. The statement concerns exact reproduction of the
-correction on a tree; it does not say that every scalar-weighted STAR estimator
-is asymptotically inconsistent.
+Matching $AB$ and $CD$ forces $w=0,c=6$, which fails on $AC$.
 \end{proof}
 
-\section{Formal scope and reproducibility}
+Pointwise failure leaves open whether a scalar might recover the target
+in expectation. Consider the species tree $((A,B),(C,D))$ with equal
+internal population durations $t>0$ in coalescent units. Write $x=e^{-t}$.
+Let $a_k$ be the expected depth of a specified entering lineage in
+a Kingman tree on $k$ lineages and $b_k$ the expected depth of the
+MRCA of a specified pair. Depths count branching ancestors within
+the ancestral population.
 
-The archive follows the reference project's separation of canonical definitions,
-proof library, independent Challenge, and Solution. The Challenge imports only
-\texttt{TransversalSTAR.Defs}; it contains the eight intentional statement
-placeholders. The Solution imports the proof library and has no admitted proofs.
-Lean and Mathlib are pinned to \texttt{v4.37.0-rc1}. No Lean compilation, kernel
-axiom audit, or Comparator run was performed for this draft. Consequently, the
-source is not represented as a kernel-verified proof or an accepted Palomar
-submission. The paper-to-code correspondence has been manually reviewed.
+\begin{lemma}[Ancestral and branch states]\label{lem:states}
+With $a_1=0$ and $b_2=0$ the recursions are
+\[
+ a_k=a_{k-1}+\frac2k\quad(k\ge2),\qquad
+ b_k=b_{k-1}+\frac{2(a_{k-1}-b_{k-1})}{k(k-1)}\quad(k\ge3).
+\]
+Starting a branch of duration $t$ with three lineages, the probabilities
+of leaving one, two and three lineages respectively are
+\[
+ 1-x^3-y,\quad y=\tfrac32(x-x^3),\quad x^3 .
+\]
+These masses are positive and sum to one.
+\end{lemma}
+\begin{proof}
+A specified lineage participates in the first merger with probability
+$2/k$. After it merges, its path gains a vertex. A specified pair
+merges first with probability $2/(k(k-1))$. In that event its MRCA has
+the attachment depth of the merged lineage. Otherwise the two tags
+remain distinct in the smaller tree. For the branch calculation, no
+merger has probability $e^{-3t}$. Exactly one merger has probability
+$\int_0^t3e^{-3s}e^{-(t-s)}\,ds=y$. The remaining mass is
+$(1-x)^2(2+x)/2$.
+\end{proof}
 
-\begin{center}\small
-\begin{tabular}{>{\raggedright\arraybackslash}p{0.30\textwidth}>{\raggedright\arraybackslash}p{0.61\textwidth}}
-\toprule
-Paper result & Lean declarations (namespace \texttt{TransversalSTAR})\\
-\midrule
-Lemma~\ref{lem:path} & \texttt{depth\_after\_literal\_pruning}, \texttt{prunedDepth\_eq\_eventDepth}\\
-Theorem~\ref{thm:formula} & \texttt{projection\_formula}, \texttt{star\_literal\_average}, \texttt{star\_formula}, \texttt{uniformChoice\_region}\\
-Theorem~\ref{thm:law} & \texttt{pushforward\_expectation}, \texttt{mean\_from\_common\_restriction\_law}, \texttt{weighted\_common\_mean}\\
-Lemma~\ref{lem:margin} & \texttt{triple\_margin}\\
-Theorem~\ref{thm:risk} & \texttt{risk\_decomposition}, \texttt{risk\_domination}, \texttt{conditional\_mean\_contrast}, \texttt{contrast\_domination}\\
-Theorem~\ref{thm:scalar} & \texttt{witness\_values}, \texttt{scalar\_reweighting\_impossible}\\
-\bottomrule
-\end{tabular}
-\end{center}
-The covariance wording is the all-linear-contrasts formulation, not a separate
-matrix library. The strictness sentence is an elementary reading of the finite
-sum-of-squares identity, not an additional exported Lean declaration.
-The CTMC restriction property, published STAR fitting theorem, Hoeffding bound,
-operation-count argument, Python refinement, and UPGMA implementation lie outside
-the formal scope.
+With $i,j$ lineages entering the ancestral population from $AB,CD$,
+write $a=a_{i+j}$ and $b=b_{i+j}$. For ordinary sampling the conditional
+depth for $AB$ is $a$ if $i=1$, otherwise $b$. The $CD$ rule uses
+$j=1$, and $AC$ always gives $b$. If $A_1,A_2,B$ enter the $AB$ branch,
+the conditional depth of $A_1B$ is instead
+\[
+ \begin{array}{c|ccc}
+ i &1&2&3\\ \hline
+ \text{depth in expectation}&a+1/3&(a+2b)/3&b .
+ \end{array}
+\]
+Indeed the first pair is uniform independently of the waiting times.
+For $i=1$ the extra depth is one when $A_1B$ merges first. For
+$i=2$ that event puts the pair in the same entering lineage.
+The branch masses in Lemma~\ref{lem:states} determine the averages.
 
-Independent exact rational checks compare the fast formula to literal pruning
-and exhaustive transversal enumeration on 2,118 gene trees through six
-individuals, test 210 trees with nonuniform or zero individual weights, check
-1,089 zero-factor vectors, verify the scalar obstruction, and verify the full
-mean-square decomposition for 40 linear contrasts. Every one of those contrasts
-has a strict improvement for the tested genealogy distribution. These checks
-are reproducible by \texttt{python3 checks/verify.py}; they do not substitute for
-formal compilation or establish an empirical advantage on biological data.
+\begin{theorem}[An obstruction in expectation]\label{thm:population}
+With two samples from $A$ and one each from $B,C,D$, let $u>0$
+be the probability that both $A$ lineages survive their pendant
+population. Then
+\begin{gather*}
+ D_{AB}=D_{CD}, \qquad D_{AC}-D_{AB}=\frac{2(1-x)(x+3)}{3},\\
+ \E D^{\rm raw}_{CD}-\E D^{\rm raw}_{AB}
+ =\frac{u(1-x)^2(5x^2+6x+12)}{18}>0 .
+\end{gather*}
+No deterministic scalar and common offset recover $D$ in expectation,
+even if chosen for this species tree and these branch lengths.
+\end{theorem}
+\begin{proof}
+For ordinary sampling average the conditional depths over independent
+$i,j$ with masses $(1-x,x)$ each. The cherry depths have equal means.
+The excess of the $AB$ depth over the $AC$ depth is
+$(1-x)^2+(1-x)x(a_3-b_3)=(1-x)(x+3)/3$.
+If the $A$ lineages have merged before entering $AB$, the cherry
+contrast still vanishes. Otherwise use the displayed conditional table
+for $A_1B$ and the ordinary $CD$ rule. The same calculation applies
+to $A_2B$ by symmetry. The mean depth difference is
+\[
+ (1-x^3-y)\left(\tfrac13+x(a_3-b_3)\right)
+ + y\left(-\tfrac23(1-x)(a_3-b_3)+\tfrac13 x(a_4-b_4)\right)
+ -x^3(1-x)(a_4-b_4).
+\]
+Here $a_3-b_3=4/3$ and $a_4-b_4=29/18$. Substitute and multiply
+by $2u$ for the distance difference. Matching the cherry entries
+would force the scale to vanish, contradicting the strictly positive
+ordinary gap to $AC$.
+\end{proof}
 
-The remaining research questions include informative missing-species sampling,
-genealogy-dependent quality weights, robust treatment of gene tree error, and
-finite-sample topology comparisons with existing STAR implementations. These are
-not needed for the exact full-coverage algorithm proved here, and are not claimed
-solved by it.
+\begin{theorem}[Arbitrary excess sampling]\label{thm:many}
+For any $r\ge2$ samples from $A$, one each from $B,C,D$ and finite
+pendant durations, the same obstruction holds if $x<1/(12r+16)$.
+\end{theorem}
+\begin{proof}
+Condition on the partition of the $A$ samples entering $AB$. If a
+single lineage enters, the expected depth difference between $A_1B$
+and $CD$ is zero by symmetry. Otherwise let $m\ge2$ be the entering
+count from $A$. With probability $1-p$ both internal populations
+coalesce completely before reaching the root. On this event the
+expected depth difference is $b_{m+1}\ge1/3$. Indeed $A_1$ marks one
+entering lineage, and pair choices are independent of merger times.
+The recursions give $a_3\ge b_3=1/3$ and preserve $a_k\ge b_k\ge1/3$
+by induction. On failure, the depth difference is at least $-(r+1)$
+because the tree has $r+3$ leaves.
+
+To bound $p$, the last merger wait in $AB$ has rate one. Let $Z$ be
+the sum of the preceding independent waits, of rates
+$\binom{\ell}{2}$ for $3\le\ell\le m+1$. Conditional on $Z$, failure
+has probability at most $e^{Z-t}$. Its expectation is bounded by
+\[
+ x\prod_{\ell=3}^{m+1}
+ \frac{\ell(\ell-1)}{(\ell+1)(\ell-2)}
+ =x\,\frac{3m}{m+2}<3x.
+\]
+The $CD$ failure probability is $x$, so $p\le4x$. The conditional
+mean difference is at least
+$(1-p)/3-p(r+1)\ge(1-4x(3r+4))/3>0$.
+A finite pendant duration gives positive probability of multiple
+survivors. Average over partitions and use exchangeability within
+$A$ to obtain the strict raw cherry contrast. The ordinary target
+in Theorem~\ref{thm:population} then rules out an affine correction.
+\end{proof}
+
+\paragraph{Scope of the formalization.}
+Lean covers the tree restrictions, occupancy and exclusion formulas,
+finite laws, risk calculations, optimization and comparison bounds.
+For the population obstruction it checks the finite recursions,
+conditional moment arithmetic, product and sign inequalities. The
+continuous-time interpretation, waiting-time integrals, coalescent
+restriction argument, published STAR fitting theorem, Hoeffding bound,
+operation costs and Python implementation are outside the formal proof.
+The accompanying exact calculation enumerates labelled merger histories
+independently of the moment recursions. Gene-tree error, missing species
+and genealogy-dependent sampling require separate models.
 
 \begingroup\small
 \begin{thebibliography}{9}
-\setlength{\itemsep}{2pt}
-\bibitem{adr2013} E. S. Allman, J. H. Degnan and J. A. Rhodes.
+\bibitem{adr2013}
+E.~S. Allman, J.~H. Degnan and J.~A. Rhodes.
 Species tree inference by the STAR method and its generalizations.
-\emph{Journal of Computational Biology} 20 (2013), 50--61.
+\emph{Journal of Computational Biology} 20 (2013), 50\textendash61.
 \href{https://doi.org/10.1089/cmb.2012.0101}{doi:10.1089/cmb.2012.0101}.
-\bibitem{adr2018} E. S. Allman, J. H. Degnan and J. A. Rhodes.
+\bibitem{adr2018}
+E.~S. Allman, J.~H. Degnan and J.~A. Rhodes.
 Species tree inference from gene splits by Unrooted STAR methods.
 \emph{IEEE/ACM Transactions on Computational Biology and Bioinformatics}
-15 (2018), 337--342; online 2016.
+15 (2018), 337\textendash342.
 \href{https://doi.org/10.1109/TCBB.2016.2604812}{doi:10.1109/TCBB.2016.2604812}.
-\bibitem{blackwell1947} D. Blackwell.
-Conditional expectation and unbiased sequential estimation.
-\emph{Annals of Mathematical Statistics} 18 (1947), 105--110.
+\bibitem{blackwell}
+D. Blackwell. Conditional expectation and unbiased sequential estimation.
+\emph{Annals of Mathematical Statistics} 18 (1947), 105\textendash110.
 \href{https://doi.org/10.1214/aoms/1177730497}{doi:10.1214/aoms/1177730497}.
-\bibitem{hoeffding1963} W. Hoeffding.
-Probability inequalities for sums of bounded random variables.
-\emph{Journal of the American Statistical Association} 58 (1963), 13--30.
+\bibitem{kingman}
+J.~F.~C. Kingman. The coalescent.
+\emph{Stochastic Processes and their Applications} 13 (1982), 235\textendash248.
+\href{https://doi.org/10.1016/0304-4149(82)90011-4}{doi:10.1016/0304-4149(82)90011-4}.
+\bibitem{hoeffding}
+W. Hoeffding. Probability inequalities for sums of bounded random variables.
+\emph{Journal of the American Statistical Association} 58 (1963), 13\textendash30.
 \href{https://doi.org/10.1080/01621459.1963.10500830}{doi:10.1080/01621459.1963.10500830}.
 \end{thebibliography}
 \endgroup

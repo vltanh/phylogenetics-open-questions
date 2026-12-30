@@ -13,11 +13,11 @@ theorem crossing_cherry_pairs {α : Type*} [DecidableEq α]
   rcases hc with dis|sub|sub|un
   · exact Finset.disjoint_left.mp dis (by simp : a ∈ ({a,b}:Finset α)) (by simp)
   · have hb := sub (by simp : b ∈ ({a,b}:Finset α))
-    simpa [Ne.symm hab,hbc] using hb
+    simp [Ne.symm hab,hbc] at hb
   · have hc' := sub (by simp : c ∈ ({a,c}:Finset α))
-    simpa [Ne.symm hac,Ne.symm hbc] using hc'
+    simp [Ne.symm hac,Ne.symm hbc] at hc'
   · have hu : d ∈ ({a,b}:Finset α) ∪ {a,c} := by rw [un]; exact hd
-    simpa [hda,hdb,hdc] using hu
+    simp [hda,hdb,hdc] at hu
 
 lemma coin_run_const (q c : ℝ) (k : ℕ) : coinRun q k (fun _ => c) = c := by
   induction k with
@@ -32,7 +32,8 @@ theorem coin_row_survival (q c : ℝ) (k : ℕ) :
   induction k with
   | zero => simp [coinRun]
   | succ k ih =>
-    simp [coinRun, ih, coin_run_const, pow_succ] <;> ring
+    simp [coinRun, ih, coin_run_const, pow_succ]
+    ring
 
 /-- Exact independent-block obstruction, derived from the finite bit experiment. -/
 theorem independent_blocker_failure (q : ℝ) (k M : ℕ) :

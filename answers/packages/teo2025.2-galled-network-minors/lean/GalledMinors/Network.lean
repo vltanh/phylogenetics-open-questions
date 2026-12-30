@@ -1,5 +1,8 @@
-import GalledMinors.Local
+module
 
+public import GalledMinors.Local
+
+@[expose] public section
 namespace GalledMinors
 
 open Vertex
@@ -36,7 +39,7 @@ theorem all_reachable (hn : 0 < n) (v : Vertex n) :
         exact (ih (rank u) (hw ▸ rank_increases hu) u rfl).tail hu
   exact aux (rank v) v rfl
 
-/-- The construction is an actual finite rooted binary phylogenetic network. -/
+/-- The construction satisfies the rooted binary network conditions. -/
 theorem binary_network (hn : 0 < n) : BinaryNetwork (@Arc n) (root n hn) := by
   refine ⟨acyclic, all_reachable hn, root_no_parent hn, spine_two_children _, ?_⟩
   intro v hv

@@ -1,8 +1,12 @@
-import RawDeck.Inverse
+module
+
+public import RawDeck.Inverse
+
+@[expose] public section
 
 namespace RawDeck
 
-theorem witness_transport {G H : Diagram} (hG : Valid G) (hH : Valid H)
+theorem witness_transport {G H : Diagram} (hG : Valid G) (_hH : Valid H)
     {e : Equiv.Perm ℕ} {x y z : ℕ} (hl : G.labels = H.labels)
     (hx : x ∈ G.labels) (hy : y ∈ G.labels) (hz : z ∈ G.labels)
     (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z)
@@ -82,7 +86,6 @@ theorem two_outsiders (L : Finset ℕ) {x y : ℕ} (hn : 4 ≤ L.card)
   exact ⟨z,hzD.2.2,w,hwD'.2.2,Ne.symm hzD.2.1,Ne.symm hwD'.2.1,
     Ne.symm hzD.1,Ne.symm hwD'.1,hzw⟩
 
-/-- Main theorem, directly from finite graph validity and actual raw cards. -/
 theorem three_card_reconstruction (G : Diagram) (hG : Valid G) (hn : 4 ≤ G.labels.card) :
     ∃ D : Finset ℕ, D ⊆ G.labels ∧ D.card ≤ 3 ∧ Determines G D := by
   have hnon : G.labels.Nonempty := Finset.card_pos.mp (by omega)
@@ -106,4 +109,3 @@ theorem full_deck_reconstruction (G H : Diagram) (hG : Valid G) (hH : Valid H)
   exact ⟨hdeck.1,fun x hx => hdeck.2 x (hD hx)⟩
 
 end RawDeck
-

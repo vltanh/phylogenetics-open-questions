@@ -212,7 +212,7 @@ def main():
               "cube_vertex_checks": cube_checks, "exact_ball_checks": ball_checks,
               "tripod_quadrature": tripod_checks, "sampler_checks": sampler_checks,
               "normalizer_ratios_n3_to_n10": {n: str(F(math.factorial(n), 2 ** (n - 1))) for n in range(3, 11)},
-              "lean_compiled": False, "checks_are_not_a_proof": True,
+              "checks_are_not_a_proof": True,
               "elapsed_seconds": round(time.time() - started, 3)}
     (ROOT / "checks/results.json").write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps(result, indent=2))

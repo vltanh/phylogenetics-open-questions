@@ -24,7 +24,7 @@ theorem integer_window_parameters (m : ℕ) (hm : 4096 ≤ m) :
   have hpow : 16*(r+1)^2 ≤ (r+1)^4 := by
     have h := Nat.mul_le_mul_right ((r+1)^2) hL
     nlinarith [h]
-  exact ⟨by omega, hrr, hlin, by omega⟩
+  exact ⟨by omega, hrr, hlin, le_trans hup.le hpow⟩
 
 /-- Interior binomial coefficients are at least the number of labels. -/
 theorem interior_binomial_lower (n d : ℕ) (hd : 1 ≤ d) (hdn : d < n) :
@@ -52,7 +52,7 @@ theorem collision_to_window_bound {p r u m C : ℝ}
 
 /-- The square-root window preserves a quarter of the logarithm of the taxon parameter. -/
 theorem logarithmic_window_size {m L : ℝ}
-    (hm : 0 < m) (hL : 0 < L) (hpow : m ≤ L^4) :
+    (hm : 0 < m) (_hL : 0 < L) (hpow : m ≤ L^4) :
     Real.log m/4 ≤ Real.log L := by
   have h := Real.log_le_log hm hpow
   rw [Real.log_pow] at h
@@ -76,7 +76,7 @@ theorem central_window_obstruction {Ω : Type*} [Fintype Ω]
   let r := Nat.sqrt m/4
   let L : ℝ := r+1
   obtain ⟨hL, hsq, hlin, hpow⟩ := integer_window_parameters m hm
-  have hmR : (0:ℝ) < m := by exact_mod_cast (by omega : 0<m)
+  have hmR : (0:ℝ) < m := by exact_mod_cast (show 0 < m by omega)
   have hchoose : (0:ℝ) < (2*m).choose m := by
     exact_mod_cast Nat.choose_pos (show m ≤ 2*m by omega)
   have hchoose1 : (1:ℝ) ≤ (2*m).choose m := by
@@ -96,8 +96,10 @@ theorem central_window_obstruction {Ω : Type*} [Fintype Ω]
     · rw [hmarg]
       have hi : i.val ≤ r := by have := i.isLt; dsimp [r]; omega
       have hisq : 16*i.val*i.val ≤ m := by
-        have hmono := Nat.mul_self_le_mul_self hi
-        nlinarith
+        calc
+          16*i.val*i.val = 16*(i.val*i.val) := Nat.mul_assoc _ _ _
+          _ ≤ 16*(r*r) := Nat.mul_le_mul_left 16 (Nat.mul_self_le_mul_self hi)
+          _ ≤ m := by simpa only [← Nat.mul_assoc] using hsq
       have h := star_split_window m i.val hm hisq
       linarith
     · exact hvalid i

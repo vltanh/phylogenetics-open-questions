@@ -1,0 +1,5 @@
+# Site-rate classes in the triplet equality experiment
+
+Neyman proposes distinguishing hot and cold sites in the sample space of triplet equality counts. Separate class labels give independent count rows conditional on the labels and the model parameters. Independent hidden class draws instead give a single multinomial with averaged cell probabilities. Both formulas sum labelled triple probabilities within the same equality categories. [Neyman, Section 3, p. 11](https://doi.org/10.1016/b978-0-12-307550-5.50005-8) · [Yang, Eqs. (11) and (12)](https://scispace.com/pdf/maximum-likelihood-phylogenetic-estimation-from-dna-368ndqbgd9.pdf#page=3)
+
+The formulation includes empty observed classes and alphabets that exclude some outcomes. Lean proves the finite count laws with histogram multiplicities. An exact rational oracle compares those masses against direct enumeration of labelled triples, observed classes and hidden draws. [Model and verification](../../../answers/packages/neyman1971.2-site-rate-categories/README.md) · [Lean statements](../../../answers/packages/neyman1971.2-site-rate-categories/lean/NeymanSiteClasses/Main.lean)

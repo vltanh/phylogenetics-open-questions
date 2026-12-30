@@ -2,90 +2,193 @@ module
 
 public meta import Lean.Elab.Command
 public meta import Lean.DocString
--- One `import all` line per module of the libraries, so that proofs are visible to the dependency
--- traversal (the module system hides them from a plain `import`): every module of `PaperName/`
--- (`Basic/`, `External/` and the paper's library) and the paper's Solution in `palomar/`, but no
--- Challenge, which holds a copy of the paper's definitions under the library's names. Generate the
--- lines with
---   { find PaperName -name '*.lean'; cd palomar && find . -name Solution.lean; } |
---     sed 's#^\./##; s/\.lean$//; s#/#.#g; s/^/import all /' | sort
--- With several papers (references/multi-paper.md), `find ProjectName` in place of `find PaperName`
--- lists every paper's modules and `Common/`, and the second `find` every paper's Solution.
-import all TripletPareto.Defs
+import all TripletPareto.Agreement
+import all TripletPareto.Anchor
+import all TripletPareto.AnchorCertificate
+import all TripletPareto.AnchorData
 import all TripletPareto.Certificate
+import all TripletPareto.Classification
+import all TripletPareto.Combinatorics
+import all TripletPareto.Comparisons
+import all TripletPareto.Counterexample
+import all TripletPareto.Counts
+import all TripletPareto.Coverage
+import all TripletPareto.Defs
+import all TripletPareto.Distinct
+import all TripletPareto.Dominance
+import all TripletPareto.Examples
+import all TripletPareto.Faithful
+import all TripletPareto.Five
+import all TripletPareto.FiveData
+import all TripletPareto.FiveFacts
+import all TripletPareto.FiveHierarchy
+import all TripletPareto.Forced
+import all TripletPareto.Grown
+import all TripletPareto.Hierarchy
+import all TripletPareto.HierarchyData
+import all TripletPareto.LiftData
 import all TripletPareto.Main
+import all TripletPareto.MaxScore
+import all TripletPareto.Minimal
+import all TripletPareto.PackData
+import all TripletPareto.Packing
+import all TripletPareto.Patterns
+import all TripletPareto.Profiles
+import all TripletPareto.Refine
+import all TripletPareto.Refinement
+import all TripletPareto.Rows3
+import all TripletPareto.Rows4
+import all TripletPareto.Rows5
+import all TripletPareto.Rows6a
+import all TripletPareto.Rows6b
+import all TripletPareto.Rows6c
+import all TripletPareto.ScoreData
+import all TripletPareto.ShapeData
+import all TripletPareto.Skeleton
+import all TripletPareto.SmallCodes
+import all TripletPareto.SmallData
+import all TripletPareto.TableCheck
+import all TripletPareto.Ties
+import all TripletPareto.Tiny
+import all TripletPareto.Unique
+import all TripletPareto
 import all TripletPareto.Solution
 
 /-!
 # Axiom and dependency audit
 
-Run with `lake env lean scripts/Audit.lean` after `lake build`.
-
-For every numbered result of the paper, this prints the axioms it depends on and the results from
-prior work (`External/`) that it uses, whether proved there or, in a conditional formalization,
-assumed as hypotheses of its statement. It then checks every declaration of the library and the
-theorems that Palomar's comparator checks. The run fails if any of them depends on an axiom other
-than Lean's standard `propext`, `Classical.choice` and `Quot.sound` (a `sorry` shows up as the
-axiom `sorryAx`). Its table of results is the source of the report's dependency table.
-
-It also writes the *route* of every numbered result to `.lake/route_deps.tsv`: the other
-numbered results that its proof uses, found by following the proof through the library's helper
-lemmas and stopping at numbered results, together with the TeX label that the result's docstring
-names in backticks. `route_check.py` (in the skill's `scripts/`) compares these routes with the
-results that the paper's proofs cite.
-
-The library's modules are imported with `import all`, which makes the proofs of their theorems
-available: the module system does not export them otherwise. The traversal tests membership in a
-precomputed set of the library's constants; looking up each constant's module instead
-(`Environment.getModuleIdxFor?`) makes the interpreted script take minutes.
-
-To adapt: generate the `import all` lines, fill in the three lists, and set `isLibraryModule`:
-with one paper, every module under the root `PaperName` but the Challenge; with several, the root
-`ProjectName` and each paper's Solution module.
-Keep one `import all` line per module of the libraries, each on its own line: a module that is
-missing is still imported through the others, but without its proofs, and the audit then misses the
-axioms and the routes inside them. The CI template checks the list.
+Each library module and the Solution are imported with proof bodies visible.
+The audit follows the constants used by every declaration, checks the standard
+axiom list and records target dependencies in `.lake/route_deps.tsv`.
 -/
 
 open Lean Elab Command
 
 namespace Audit
 
-/-- The results from prior work, with a short label: the theorems proved in `External/` or, when
-general, in `Basic/`, and, in a conditional formalization, the propositions assumed as hypotheses.
-The traversal stops at them. -/
 meta def externalResults : List (String × Name) :=
   []
 
 /-- The numbered results of the paper, in the order of the paper. -/
 meta def paperResults : List (String × Name) :=
-  [("Lemma 2", ``TripletPareto.fitScore_le_rawScore),
-   ("Lemma 3", ``TripletPareto.split_certificate),
-   ("Lemma 4", ``TripletPareto.rawScore_le_upper),
-   ("Theorem 1", ``TripletPareto.pareto_counterexample),
-   ("Theorem 1 score", ``TripletPareto.witness_score),
-   ("Input scores", ``TripletPareto.input_scores),
-   ("Input counts", ``TripletPareto.input_triple_counts)]
+  [("agreement_profile", ``TripletPareto.agreement_profile),
+   ("weights_correct", ``TripletPareto.weights_correct),
+   ("fitScore_eq_score", ``TripletPareto.fitScore_eq_score),
+   ("fitScore_le_rawScore", ``TripletPareto.fitScore_le_rawScore),
+   ("split_certificate", ``TripletPareto.split_certificate),
+   ("rawScore_le_upper", ``TripletPareto.rawScore_le_upper),
+   ("fitScore_le_36", ``TripletPareto.fitScore_le_36),
+   ("witness_score", ``TripletPareto.witness_score),
+   ("input_scores", ``TripletPareto.input_scores),
+   ("input_triple_counts", ``TripletPareto.input_triple_counts),
+   ("pareto_counterexample", ``TripletPareto.pareto_counterexample),
+   ("two_inputs", ``TripletPareto.two_inputs),
+   ("force_cluster", ``TripletPareto.force_cluster),
+   ("same_from_triples", ``TripletPareto.same_from_triples),
+   ("six_refinement", ``TripletPareto.six_refinement),
+   ("anchor_certificate", ``TripletPareto.anchor_certificate),
+   ("adjusted_bound", ``TripletPareto.adjusted_bound),
+   ("projected_bounds", ``TripletPareto.projected_bounds),
+   ("grown_binary", ``TripletPareto.grown_binary),
+   ("copy_display", ``TripletPareto.copy_display),
+   ("extra_display", ``TripletPareto.extra_display),
+   ("extra_size", ``TripletPareto.extra_size),
+   ("input_properties", ``TripletPareto.input_properties),
+   ("profile_distinct", ``TripletPareto.profile_distinct),
+   ("score_formula", ``TripletPareto.score_formula),
+   ("listed_nodup", ``TripletPareto.listed_nodup),
+   ("supported_list", ``TripletPareto.supported_list),
+   ("fit_formula", ``TripletPareto.fit_formula),
+   ("score_bound", ``TripletPareto.score_bound),
+   ("witness_attains", ``TripletPareto.witness_attains),
+   ("first_attains", ``TripletPareto.first_attains),
+   ("witness_maximizes", ``TripletPareto.witness_maximizes),
+   ("exclusion_bound", ``TripletPareto.exclusion_bound),
+   ("exact_loss", ``TripletPareto.exact_loss),
+   ("robust_reversal", ``TripletPareto.robust_reversal),
+   ("optimal_pinned", ``TripletPareto.optimal_pinned),
+   ("force_front", ``TripletPareto.force_front),
+   ("force_shape", ``TripletPareto.force_shape),
+   ("unique_shape", ``TripletPareto.unique_shape),
+   ("shared_shape", ``TripletPareto.shared_shape),
+   ("star_reversal", ``TripletPareto.star_reversal),
+   ("family_counterexample", ``TripletPareto.family_counterexample),
+   ("seven_scores", ``TripletPareto.seven_scores),
+   ("triplet_fit_counterexample", ``TripletPareto.triplet_fit_counterexample),
+   ("sharp_deficit", ``TripletPareto.sharp_deficit),
+   ("pattern_mem", ``TripletPareto.pattern_mem),
+   ("pattern_realized", ``TripletPareto.pattern_realized),
+   ("dominating_mixture", ``TripletPareto.dominating_mixture),
+   ("small_dominance", ``TripletPareto.small_dominance),
+   ("small_exception", ``TripletPareto.small_exception),
+   ("optimal_inputs", ``TripletPareto.optimal_inputs),
+   ("balanced_iff", ``TripletPareto.balanced_iff),
+   ("unsupported_improves", ``TripletPareto.unsupported_improves),
+   ("five_checked", ``TripletPareto.five_checked),
+   ("five_bound", ``TripletPareto.five_bound),
+   ("unsupported_five", ``TripletPareto.unsupported_five)]
 
-/-- The theorems that Palomar's comparator checks (`theorem_names` of
-`palomar/PaperName/comparator.json`), as the Solution restates them. -/
 meta def solutionResults : List Name :=
-  [``TripletParetoChallenge.fitScore_le_rawScore,
+  [``TripletParetoChallenge.agreement_profile,
+   ``TripletParetoChallenge.weights_correct,
+   ``TripletParetoChallenge.fitScore_eq_score,
+   ``TripletParetoChallenge.fitScore_le_rawScore,
    ``TripletParetoChallenge.split_certificate,
    ``TripletParetoChallenge.rawScore_le_upper,
    ``TripletParetoChallenge.fitScore_le_36,
    ``TripletParetoChallenge.witness_score,
    ``TripletParetoChallenge.input_scores,
    ``TripletParetoChallenge.input_triple_counts,
-   ``TripletParetoChallenge.pareto_counterexample]
+   ``TripletParetoChallenge.pareto_counterexample,
+   ``TripletParetoChallenge.two_inputs,
+   ``TripletParetoChallenge.force_cluster,
+   ``TripletParetoChallenge.same_from_triples,
+   ``TripletParetoChallenge.six_refinement,
+   ``TripletParetoChallenge.anchor_certificate,
+   ``TripletParetoChallenge.adjusted_bound,
+   ``TripletParetoChallenge.projected_bounds,
+   ``TripletParetoChallenge.grown_binary,
+   ``TripletParetoChallenge.copy_display,
+   ``TripletParetoChallenge.extra_display,
+   ``TripletParetoChallenge.extra_size,
+   ``TripletParetoChallenge.input_properties,
+   ``TripletParetoChallenge.profile_distinct,
+   ``TripletParetoChallenge.score_formula,
+   ``TripletParetoChallenge.listed_nodup,
+   ``TripletParetoChallenge.supported_list,
+   ``TripletParetoChallenge.fit_formula,
+   ``TripletParetoChallenge.score_bound,
+   ``TripletParetoChallenge.witness_attains,
+   ``TripletParetoChallenge.first_attains,
+   ``TripletParetoChallenge.witness_maximizes,
+   ``TripletParetoChallenge.exclusion_bound,
+   ``TripletParetoChallenge.exact_loss,
+   ``TripletParetoChallenge.robust_reversal,
+   ``TripletParetoChallenge.optimal_pinned,
+   ``TripletParetoChallenge.force_front,
+   ``TripletParetoChallenge.force_shape,
+   ``TripletParetoChallenge.unique_shape,
+   ``TripletParetoChallenge.shared_shape,
+   ``TripletParetoChallenge.star_reversal,
+   ``TripletParetoChallenge.family_counterexample,
+   ``TripletParetoChallenge.seven_scores,
+   ``TripletParetoChallenge.triplet_fit_counterexample,
+   ``TripletParetoChallenge.sharp_deficit,
+   ``TripletParetoChallenge.pattern_mem,
+   ``TripletParetoChallenge.pattern_realized,
+   ``TripletParetoChallenge.dominating_mixture,
+   ``TripletParetoChallenge.small_dominance,
+   ``TripletParetoChallenge.small_exception,
+   ``TripletParetoChallenge.optimal_inputs,
+   ``TripletParetoChallenge.balanced_iff,
+   ``TripletParetoChallenge.unsupported_improves,
+   ``TripletParetoChallenge.five_checked,
+   ``TripletParetoChallenge.five_bound,
+   ``TripletParetoChallenge.unsupported_five]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
 
-/-- Whether `m` is a module of the libraries: under the root `PaperName` (`Basic/`, `External/`,
-the paper's library and the Solution), but not the Challenge. With several papers, under the root
-`ProjectName` or a paper's Solution:
-`` (`ProjectName).isPrefixOf m || [`PaperA.Solution, `PaperB.Solution].contains m ``. -/
 meta def isLibraryModule (m : Name) : Bool :=
   (`TripletPareto).isPrefixOf m && m != `TripletPareto.Challenge
 
@@ -140,7 +243,7 @@ meta def externalUses (env : Environment) (library : NameSet) (deps : NameMap (A
 /-- Where `#audit` writes the routes, relative to the project root (`.lake/` is not committed). -/
 meta def routeFile : System.FilePath := ".lake/route_deps.tsv"
 
-/-- The numbered results that the proof of `root` uses: those reached from it through constants
+/-- The numbered results the proof of `root` reaches from it through constants
 of the library, without looking inside the proofs of numbered results themselves. -/
 meta def resultUses (env : Environment) (library results : NameSet) (root : Name) :
     Array Name := Id.run do
@@ -162,8 +265,7 @@ meta def resultUses (env : Environment) (library results : NameSet) (root : Name
         if !visited.contains d then stack := d :: stack
   return found
 
-/-- The code spans of the docstring of `c` that contain no space or comma: the candidates for its
-TeX label. -/
+/-- A code span without spaces or commas in the docstring of `c` can be its TeX label. -/
 meta def docLabels (env : Environment) (c : Name) : IO (Array String) := do
   let some doc ← findDocString? env c | return #[]
   let mut out : Array String := #[]
@@ -186,7 +288,7 @@ elab "#audit" : command => do
     if axs.any (!standardAxioms.contains ·) then bad := bad.push n
     let (uses, deps') := externalUses env library deps n
     deps := deps'
-    let usesStr := if uses.isEmpty then "–" else ", ".intercalate (uses.map fun u => s!"`{u}`")
+    let usesStr := if uses.isEmpty then "none" else ", ".intercalate (uses.map fun u => s!"`{u}`")
     let axStr := ", ".intercalate (axs.toList.map toString)
     rows := rows.push s!"| {label} | `{n}` | {usesStr} | {axStr} |"
   for n in solutionResults ++ externalResults.map (·.2) do
@@ -196,7 +298,7 @@ elab "#audit" : command => do
   for c in library do
     let axs ← liftCoreM <| collectAxioms c
     if axs.any (!standardAxioms.contains ·) then bad := bad.push c
-  -- The routes: for each numbered result, its docstring's labels and the results it uses.
+  -- Each route lists the docstring labels and dependencies of a numbered result.
   let results : NameSet := paperResults.foldl (fun s p => s.insert p.2) {}
   let mut routes : Array String := #[]
   for (label, n) in paperResults do

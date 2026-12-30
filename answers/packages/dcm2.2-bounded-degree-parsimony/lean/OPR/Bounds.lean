@@ -1,27 +1,12 @@
-import OPR.Structural
+module
+
+public import OPR.Structural
+
+@[expose] public section
 
 namespace OPR
-namespace Skeleton
 
-def leaves : Skeleton α → List α
-  | .leaf a => [a]
-  | .fork l r => l.leaves ++ r.leaves
-  | .triple p q t => p.leaves ++ q.leaves ++ t.leaves
-
-/-- Vertex degrees in the underlying rooted tree, including the parent edge
-when `parent=true`. -/
-def degrees (parent : Bool) : Skeleton α → List Nat
-  | .leaf _ => [if parent then 1 else 0]
-  | .fork l r => (if parent then 3 else 2) :: (degrees true l ++ degrees true r)
-  | .triple p q t => (if parent then 4 else 3) ::
-      (degrees true p ++ degrees true q ++ degrees true t)
-
-end Skeleton
-
-/-- Degrees after suppressing the artificial binary root between the left
-endpoint and the comb. Its removal changes neither remaining vertex degree. -/
-def unrootedDegrees (vars : List α) : List Nat :=
-  1 :: (skeletonComb vars).degrees true
+variable {α β : Type}
 
 theorem skeletonComb_leaf_length (vars : List α) :
     (skeletonComb vars).leaves.length = 4 * vars.length + 1 := by
@@ -85,7 +70,7 @@ theorem comb_degree_four_count (vars : List α) :
   | nil => rfl
   | cons v vs ih => simp [skeletonComb, skeletonCherry, Skeleton.degrees, ih]
 
-/-- There is exactly one degree-four vertex for each variable. -/
+/-- `lem:input` Degree-four vertices correspond in number to variables. -/
 theorem degree_four_count (vars : List α) :
     (unrootedDegrees vars).count 4 = vars.length := by
   simpa [unrootedDegrees] using comb_degree_four_count vars
@@ -99,7 +84,7 @@ theorem comb_vertex_count (vars : List α) :
       List.length_append, List.length_cons, List.length_nil] at *
     omega
 
-/-- The input has linear size: 7n+2 vertices after suppressing the root. -/
+/-- The input has 7n+2 vertices after suppressing the root. -/
 theorem input_vertex_count (vars : List α) :
     (unrootedDegrees vars).length = 7 * vars.length + 2 := by
   simp only [unrootedDegrees, List.length_cons, comb_vertex_count]
@@ -117,11 +102,6 @@ theorem tree_leaf_length (vars : List α) (ρ : α → Mode) :
     List.length_nil, hcomb]
   omega
 
-
-/-- The number of distinct variables listed in a clause. -/
-def clauseSize (vars : List α) (c : Clause α) : Nat :=
-  (vars.filter (fun v => (c v).isSome)).length
-
 theorem baseCost_add_clauseSize (vars : List α) (c : Clause α) :
     baseCost vars c + clauseSize vars c = 2 * vars.length := by
   induction vars with
@@ -132,14 +112,11 @@ theorem baseCost_add_clauseSize (vars : List α) (c : Clause α) :
         hc, Option.isSome_none, Option.isSome_some, Bool.false_eq_true, ↓reduceIte,
         List.length_cons] at * <;> omega
 
+/-- `lem:clause` The baseline at a site depends only on its clause size. -/
 theorem baseCost_formula (vars : List α) (c : Clause α) :
     baseCost vars c = 2 * vars.length - clauseSize vars c := by
   have h := baseCost_add_clauseSize vars c
   omega
-
-/-- Explicit output matrix: one binary character row per clause. -/
-def outputMatrix (vars : List α) (cs : List (Clause α)) : List (List Bool) :=
-  cs.map (fun c => (skeleton vars).leaves.map (character c))
 
 theorem output_matrix_rows (vars : List α) (cs : List (Clause α)) :
     (outputMatrix vars cs).length = cs.length := by

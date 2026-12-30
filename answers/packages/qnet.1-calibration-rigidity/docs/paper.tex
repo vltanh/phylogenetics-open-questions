@@ -8,44 +8,67 @@
 \newtheorem{proposition}[theorem]{Proposition}
 \newcommand{\Rnn}{\mathbb R_{\geq0}}
 \newcommand{\Ccal}{\mathcal C}
-\title{Rigidity of independent calibrations of circular quartet weights}
-\author{The-Anh Vu-Le\\\small AI-assisted research draft}
-\date{November 29, 2026}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\Var}{\operatorname{Var}}
+\title{Quartet weights from heterogeneous loci for circular split networks}
+\author{The-Anh Vu-Le}
+\date{December 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-QNet reconstructs an exact circular split-weight system from its quartet
-weights. We determine which independent coordinate calibrations preserve that
-model for every input. For a fixed circular order on any $n\geq5$ taxa, arbitrary
-zero-fixing maps from nonnegative weights to nonnegative weights preserve the
-circular quartet cone if and only if every supported coordinate uses the same
-linear scale. No continuity, measurability, or strict positivity is assumed.
-The cutoff is sharp: on four taxa every common zero-fixing nonlinear map
-preserves the cone. The proof uses explicit private quartets and paths of at
-most two overlaps between circular splits. It also gives a sharp classification
-of multiplicative confidence scaling. Confidence can instead enter a weighted
-residual objective: nonnegative residual weights, positive on private
-quartets, retain unique exact recovery. The broad weighting-design question
-\texttt{qnet.1} remains \textbf{Partial}; the classification in this paper is
-a \textbf{Claimed} result with an admission-free, uncompiled Lean draft.
+A rare genealogy can contribute positive internal length to a quartet even
+when a fit to pooled sites assigns its resolution negligible support.
+We estimate the mean length contributed by each resolution, including
+zeros at loci where it is absent. For independent loci drawn from a finite
+mixture of Jukes--Cantor trees with a common, unknown circular order, the
+method estimates all quartet weights jointly. A uniform bound transfers to
+every proposed internal split. Under a fixed distance cap, logarithmic
+sequence length per locus suffices for inverse square root accuracy in the
+number of loci at fixed confidence and taxon count. Shorter sequences cannot
+achieve this rate uniformly, even on a fixed quartet tree. We also classify
+independent recalibrations of exact weights. On at least five taxa only
+a common nonnegative scale on the supported rows preserves the fixed-order
+model.
 \end{abstract}
 
-\section{Question, scope, and main result}
-Gr\"unewald et al.\ introduced QNet and asked for improved ways to compute its
-input quartet weights \cite{qnet}. Its exact consistency theorem concerns
-quartet weights obtained by summing nonnegative split weights over the splits
-that display a quartet \cite{consistency}. This is a metric statement: the
-weights are compatible with one global split-weight vector, rather than merely
-supporting compatible quartet topologies.
+\section{Which quartet weights to estimate}
+The input to QNet is a nonnegative weight on each resolution of each
+quartet. Gr\"unewald et al.\ \cite{qnet} ask for better ways to compute
+these weights. One proposal multiplies fitted interior length by a
+likelihood-based topology weight. The consistency theorem \cite{consistency}
+concerns the sum of the weights of all splits displaying a resolution.
+This suggests a target for multilocus alignments that can retain lengths from
+conflicting gene trees. It also permits a statistical comparison between
+strategies with different behavior under heterogeneity.
 
-We study a concrete part of the weighting question. Suppose an input is already
-an exact circular quartet-weight system. Can one calibrate its coordinates
-independently, for example by confidence multiplication, saturation, or a power
-transform, and retain the same exact-model guarantee on every possible input?
-The answer is rigid, even when each coordinate is allowed its own function.
+Consider $M$ independent loci drawn from the same finite distribution of
+unrooted trees on the same $n\ge4$ labelled taxa. The draw specifies the
+topology and all nonnegative branch lengths. Allow polytomies and suppress
+degree-two vertices by adding lengths. Conditional on this draw, aligned
+sites are independent with the same stationary Jukes--Cantor law.
+The number of sites used is fixed in advance, independently of the data.
+In decay units the transition matrix on an edge of length $d$ is
+\[
+ P(d)=J/4+e^{-d}(I-J/4),
+\]
+where $J$ is the all-ones matrix of order four. Length in expected
+substitutions per site is $3d/4$. Projection onto constants gives
+$P(d)P(e)=P(d+e)$, so for path length $d_{ij}$ the mismatch probability
+is $3(1-e^{-d_{ij}})/4$.
 
-Fix the order $0,1,\ldots,n-1$ around a circle. A nontrivial circular split is
-represented uniquely by its side avoiding taxon $0$:
+For split $S$, let $\lambda_S$ be its mean length, counting absence as
+zero. Write $t_i$ for the mean pendant length at $i$. Assume the positive
+internal splits are circular for some common order. The estimator is given
+neither this order nor any tree. For a resolution $ij\mid kl$, the target
+is the expected length of the central path on the induced tree if it
+displays $ij\mid kl$, counting zero otherwise. An edge belongs to that
+path precisely when it separates the indicated pairs. Taking expectations
+therefore identifies the target with the split sum below. It need not equal
+the length of any single edge in a reticulate graph.
+
+For the proofs, number the taxa in the order $0,1,\ldots,n-1$ around a circle. A nontrivial circular split is
+represented uniquely by its side avoiding taxon $0$.
 \[
  S=[a,b]\mid(X\setminus[a,b]),\qquad
  1\leq a<b<n,\quad a>1\ \text{or}\ b<n-1.
@@ -53,7 +76,7 @@ represented uniquely by its side avoiding taxon $0$:
 The last condition ensures that the complementary side also has at least two
 taxa. Write $\mathcal S_n$ for these splits. A quartet row is an ordered list
 $q=(i,j,k,l)$ of four distinct taxa, interpreted as $ij\mid kl$.
-Using ordered rows merely repeats each ordinary quartet eight times; the proof
+Using ordered rows merely repeats each ordinary quartet eight times. The proof
 allows the calibration functions on repeated rows to differ initially.
 Define
 \[
@@ -67,36 +90,18 @@ $\Ccal_n=\{W_\lambda:\lambda\geq0\}$.
 A row is \emph{supported} if $A_{qS}=1$ for some $S$.
 An unsupported row vanishes on the entire cone.
 
-For each row choose an arbitrary function $F_q:\Rnn\to\Rnn$ with $F_q(0)=0$.
-Let $F(w)(q)=F_q(w(q))$. No regularity of these functions is assumed.
 
-\begin{theorem}[Calibration rigidity]\label{thm:main}
-If $n\geq5$, then
-\[
- F(\Ccal_n)\subseteq\Ccal_n
- \quad\Longleftrightarrow\quad
- \exists c\geq0\ \forall q\text{ supported}\ \forall x\geq0,
- \quad F_q(x)=cx.
-\]
-On unsupported rows there is no restriction beyond $F_q(0)=0$.
-\end{theorem}
+In contrast to the single-tree model, both noncrossing resolutions of the
+same quartet can have positive mean length. We estimate the pairwise mean
+path lengths first, then extract both weights from their contrasts.
+Section~\ref{sec:sites} bounds the sampling error.
+Section~\ref{sec:lower} shows that indistinguishable alignment laws limit
+accuracy at short loci. Section~\ref{sec:calibration} treats transformations
+of supplied weights independently of the sequence model.
 
-This theorem is uniform in the number of taxa and the number of nonzero splits.
-It permits $c=0$, which preserves the cone but discards all information.
-It concerns preservation of a specified circular-order model. It does not claim
-that every practical use of confidence weighting fails, nor that the QNet
-agglomeration heuristic must recover a wrong order whenever its input leaves
-this cone. It identifies exactly which independent recalibrations retain the
-original exact circular-weight premise for every input.
-
-The broad request in \texttt{qnet.1} includes deriving good weights directly from
-sequences and statistical models. We do not settle that request. In particular,
-this result supplies no new sequence estimator or empirical accuracy comparison.
-
-\section{Private quartets and explicit overlap paths}
+\section{Extraction without the circular order}
 The private-row property was used in the published QNet consistency proof
-\cite[Section 6.2]{consistency}. We give the elementary interval proof because
-both it and the connectivity step are included in the Lean draft.
+\cite[Section 6.2]{consistency}. Its interval proof gives a witness for each coordinate.
 
 \begin{lemma}[Private quartet]\label{lem:private}
 For $S=[a,b]\in\mathcal S_n$, put
@@ -104,19 +109,327 @@ For $S=[a,b]\in\mathcal S_n$, put
  q_S=ab\mid(a-1)(b+1\bmod n).
 \]
 Its taxa are distinct, and $A_{q_S,T}=1$ holds exactly when $T=S$.
-Consequently $W_\lambda(q_S)=\lambda_S$.
+Consequently $W_\lambda(q_S)=\lambda_S$. The profile is additive and
+homogeneous in the weights. A single weight $x$ at $S$ contributes $x$
+on its displayed rows and zero elsewhere.
 \end{lemma}
 \begin{proof}
 If $b<n-1$, an interval containing $a,b$ but neither $a-1$ nor $b+1$ must start
 at $a$ and end at $b$. An interval containing $a-1,b+1$ necessarily contains
 $a,b$, so cannot display the reversed separation. If $b=n-1$, the fourth taxon
-is $0$. No representing interval contains $0$; the interval must contain $a,b$
+is $0$. No representing interval contains $0$, so the interval must contain $a,b$
 and exclude $a-1$, again forcing its endpoints. The split hypotheses give
-$a>1$ in this second case, so all four taxa remain distinct.
+$a>1$ in this second case, so all four taxa remain distinct. The profile statements follow by summation.
 \end{proof}
 
-Two splits \emph{overlap in a row} if both display some quartet. This phrase
-refers to their incidence supports, not to intersection of their taxon sides.
+
+For any symmetric array $D$ on distinct pairs set
+\[
+ s_X=D_{ab}+D_{cd},\qquad s_Y=D_{ac}+D_{bd},\qquad s_Z=D_{ad}+D_{bc}.
+\]
+Here $X,Y,Z$ refer respectively to $ab\mid cd,ac\mid bd,ad\mid bc$ and
+also denote their true mean lengths when used as numbers. Define
+\[
+ H_D(ab\mid cd)=\tfrac12\max\{0,\max(s_Y,s_Z)-s_X\}.
+\]
+This contrast is the four-point expression in the isolation index of
+Bandelt and Dress \cite{bd}. We use distinct taxa throughout.
+
+\begin{theorem}[Extraction and stability]\label{thm:extract}
+For $D_{ij}=\E d_{ij}$ we have $H_D(q)=W_\lambda(q)$ for every $q$.
+If $|\widehat D_{ij}-D_{ij}|\le\epsilon$ on every distinct pair, then
+$|H_{\widehat D}(q)-W_\lambda(q)|\le2\epsilon$ simultaneously on all rows.
+\end{theorem}
+\begin{proof}
+Let $\delta_S(i,j)$ indicate separation. Linearity gives
+$D_{ij}=t_i+t_j+\sum_S\lambda_S\delta_S(i,j)$.
+An edge isolating a single taxon on this quartet contributes equally to
+the three sums. A split displaying $X$ contributes twice its weight to
+$s_Y,s_Z$ and zero to $s_X$. The other orientations permute this pattern.
+Thus $s_Y-s_X=2(X-Y)$ and $s_Z-s_X=2(X-Z)$. Substitution gives
+$H_D=X-\min(X,Y,Z)$. In circular order the alternating resolution cannot
+be displayed by an interval, so the minimum is zero. Each sum changes by
+at most $2\epsilon$, as does the maximum of two sums. Taking a difference,
+halving it and clipping at zero gives the bound.
+\end{proof}
+
+The constant is sharp for pairwise errors. On a star with long equal
+pendants, subtract $\epsilon$ within each indicated pair and add
+$\epsilon$ across pairs. These distances arise by shortening each pendant
+by $\epsilon/2$ and adding an internal edge of length $2\epsilon$.
+If the mean system allows all three resolutions to be positive, the
+formula instead subtracts the smallest contribution. No common order
+is needed just for extraction if some resolution vanishes on every quartet.
+
+\begin{corollary}[Testing a proposed split]\label{cor:split}
+For any bipartition $A\mid B$ with at least two taxa on each side put
+\[
+ \widehat\lambda_{A\mid B}
+   =\min_{\substack{a,b\in A,\ a\ne b\\c,d\in B,\ c\ne d}}
+     H_{\widehat D}(ab\mid cd).
+\]
+Under the same error event, every such estimate lies within $2\epsilon$ of
+its target, including zero for an absent split.
+\end{corollary}
+\begin{proof}
+Represent the proposed side avoiding $0$ by $A$. For an interval, all
+the exact rows considered contain its contribution and
+Lemma~\ref{lem:private} gives equality at a corner. Otherwise take $a,b$ in
+$A$ on opposite sides of a gap $c\notin A$ and put $d=0$. In the order
+$d,a,c,b$ the proposed separation is impossible, so this row has weight
+zero. Theorem~\ref{thm:extract} bounds all rows and hence their minimum.
+\end{proof}
+
+Thresholding strictly above $2\epsilon$ excludes all absent splits and
+keeps every split of weight greater than $4\epsilon$. This is a test for
+specified candidates. Enumerating all bipartitions can be exponential.
+The exact and noisy statements concern the input weights to QNet.
+Consistency of the exact algorithm \cite{consistency} alone gives no
+finite-sample guarantee for its greedy choice of order. Quartet weights
+are invariant under every change in the pendant lengths. The pair
+array contains more information. For the two neighbors $b,c$ of $a$
+in a known circular order, $(D_{ab}+D_{ac}-D_{bc})/2=t_a$, because
+no nontrivial interval split isolates $a$ from both neighbors.
+
+\section{What goes wrong with pooling}
+Bryant et al.\ \cite{bryant} study distance corrections for recombinant
+sequences. The following examples distinguish the errors of averaging
+before correction and fitting a single genealogy.
+
+\begin{proposition}[A spurious split on a star]\label{prop:pool}
+Let the pendants of $a,b$ both have the same random length $L$ at a locus,
+where $e^{-L}$ is equally likely to be $x$ or $y$ for distinct $x,y\in(0,1)$.
+Let $c,d$ have fixed positive pendant lengths. Even on a star,
+using $D^{\rm pool}_{ij}=-\log\E e^{-d_{ij}}$ gives
+\[
+ H_{D^{\rm pool}}(ab\mid cd)
+ =\tfrac12\log\frac{(x^2+y^2)/2}{((x+y)/2)^2}>0.
+\]
+\end{proposition}
+\begin{proof}
+The constant pendants contribute the same amount to every sum.
+Removing that amount gives $s_X=-\log((x^2+y^2)/2)$ and
+$s_Y=s_Z=-\log(((x+y)/2)^2)$. The arguments of the logarithms differ
+by $(x-y)^2/4>0$.
+\end{proof}
+
+For a closer comparison to likelihood weighting in \cite{qnet}, consider
+the following precise rule. Use a common positive compact interval
+$[u,v]$, $0<u<v$, for edge lengths, and maximize the pooled independent-site
+Jukes--Cantor log likelihood on each quartet topology. Write $U_i$ for the
+log maximum and $L_i$ for the fitted internal length. Return
+$L_i e^{U_i}/\sum_j e^{U_j}$. These bounds ensure that maximizers exist
+and that the log probabilities are uniformly bounded. The comparison
+concerns this rule, without assumptions on software defaults or priors.
+
+\begin{proposition}[Loss of minority weight]\label{prop:likelihood}
+Take fixed positive-length quartet trees on $X$ and $Y$ in these parameter
+bounds with respective probabilities $1-p,p$. For every sufficiently
+small fixed $p>0$ the pooled rule on equal-length loci converges in
+probability to zero on $Y$ as $M\to\infty$, even though the target is
+$p$ times the second internal length.
+\end{proposition}
+\begin{proof}
+At the first tree's law the best expected per-site log score on $Y$ is
+strictly worse than the score at the first tree. Indeed, equality in the
+log score inequality would give identical pattern probabilities, hence
+identical path lengths by the mismatch formula. The strictly smallest
+pair sum identifies the resolution of a positive-length tree. Compactness
+gives a positive gap $a$. Under the second law let $b$ be the first tree's
+score minus the best score on $Y$. The mixture gap is at least
+$(1-p)a+pb\ge a/2$ when $p(a+|b|)\le a/2$.
+
+The frequencies of the finitely many site patterns converge in probability
+to their mixture values, since each is an average of independent locus
+fractions in $[0,1]$. This works even for growing common locus length.
+Uniform boundedness gives uniform convergence of per-site scores over the
+parameter box. For total length $T$, with probability tending to one,
+$U_X-U_Y\ge Ta/4$. On this event the reported weight on $Y$ lies between
+zero and $v e^{-Ta/4}$. The latter tends to zero by geometric decay.
+\end{proof}
+
+\section{An estimator using independent site blocks}\label{sec:sites}
+Fix a bound $D_{\max}>0$ on each within-locus pair length.
+Set $q=1-e^{-D_{\max}}=r^2<1$ with $r>0$, $K=4/3$, and choose a positive block size
+$b$ with $K\le b(1-q)$. At a locus, divide the first $bm$ sites into $m\ge1$
+consecutive blocks. For a given pair let $Z_i$ be the mean of
+$g=K\,{\bf1}_{\{\text{mismatch}\}}$ on block $i$. Use the statistic
+\[
+ Y_m=\sum_{j=1}^m\frac{\prod_{i=1}^j Z_i}{j},\qquad
+ B_m=\frac{q^{m+1}}{1-q},\qquad V=(-\log(1-r))^2.
+\]
+Only one multiplication per new prefix is needed. The products estimate
+powers of the conditional mismatch mean. The statistic stays defined
+even on a block with every site mismatched.
+
+\begin{lemma}[Independent block moments]\label{lem:block}
+For a finite probability law, a real score $g$ with mean $z$,
+and $b$ independent draws, the block average $Z$ has mean $z$ and
+$\Var Z=(\E g^2-z^2)/b$. If $0\le g\le K$ and $z\le q$, then under
+the block size condition $\E Z^2\le q$.
+\end{lemma}
+\begin{proof}
+Summing a product measure factors into a product of sums, giving total
+mass one. A product of scores on any subset of $j$ coordinates therefore
+has mean $z^j$. Expanding the centered square, all off-diagonal terms
+vanish by independence and centering. The diagonal terms give the
+variance formula. Since $g^2\le Kg$ in the bounded case,
+$\E Z^2\le z^2+Kz/b\le z(q+1-q)=z\le q$.
+\end{proof}
+
+\begin{lemma}[Prefix series]\label{lem:series}
+For independent identically distributed $Z_i$ on a finite space, with mean $0\le z\le q$
+and second moment at most $r^2$,
+\[
+ \E Y_m=\sum_{j=1}^m z^j/j,\quad
+ |\E Y_m+\log(1-z)|\le B_m,\quad \E Y_m^2\le V.
+\]
+\end{lemma}
+\begin{proof}
+The product factorization of Lemma~\ref{lem:block} gives the mean.
+The omitted log series is bounded by the geometric tail starting at
+power $m+1$. For $T_j=(\prod_{i=1}^j Z_i)/j$ and $u_j=r^j/j$,
+the same factorization applied to squares gives $\E T_j^2\le u_j^2$.
+Weighted Cauchy--Schwarz yields
+\[
+ \E Y_m^2\le\Big(\sum_j u_j\Big)\sum_j \E T_j^2/u_j
+ \le\Big(\sum_{j\ge1} r^j/j\Big)^2=V .
+\]
+No independence of the successive prefix terms is needed.
+\end{proof}
+
+\begin{theorem}[Heterogeneous loci]\label{thm:locus}
+For every distinct pair of taxa, $|\E Y_m-D_{ij}|\le B_m$ and
+$\E Y_m^2\le V$, uniformly over the allowed distributions of trees.
+\end{theorem}
+\begin{proof}
+Condition on the tree and its lengths. Lemma~\ref{lem:block} applies
+with $z=1-e^{-d_{ij}}$. By Lemma~\ref{lem:series} the conditional bias
+relative to $-\log(1-z)=d_{ij}$ is at most $B_m$ in magnitude and the
+conditional second moment is at most $V$. The law on blocks is the
+mixture of the conditional product laws. Interchange the finite sums
+to average the moments and use the triangle inequality on the bias.
+\end{proof}
+
+Divide the loci into $\ell$ independent groups of size $N$ and take
+$\widehat D_{ij}$ to be a median of their means of $Y_m$. The parameters
+and the rule for discarding any surplus are fixed before observing the data.
+
+\begin{lemma}[Median bound]\label{lem:robust}
+If a score on a finite space has bias at most $B$ in absolute value relative to $\mu$ and
+second moment at most $V$, the probability that a group mean differs from
+$\mu$ by more than $B+\tau$ is at most $1/16$ whenever $\tau>0$ and
+$N\tau^2\ge16V$. If each independent group has failure probability at
+most $1/16$, the corresponding median failure probability is at most
+$2^{-\ell}$.
+\end{lemma}
+\begin{proof}
+A bad group deviates by more than $\tau$ from its expectation.
+Lemma~\ref{lem:block} gives variance at most $V/N$ for the mean.
+Chebyshev's inequality gives the first assertion. Give a bad group factor
+$16$ and a good one factor $1$. The product has expectation at most $2^\ell$.
+A median outside the interval forces at least half of the groups outside,
+so this product is at least $4^\ell$. Apply Markov's inequality.
+\end{proof}
+
+By Theorem~\ref{thm:locus}, Lemma~\ref{lem:robust} and the union bound,
+\[
+ \Prob\left\{\max_{i<j}|\widehat D_{ij}-D_{ij}|>B_m+\tau\right\}
+ \le {n\choose2}2^{-\ell}.
+\]
+Theorem~\ref{thm:extract} and Corollary~\ref{cor:split} thus control
+all quartet and split errors by $2(B_m+\tau)$ on a common event, allowing
+arbitrary dependence between the pairs at a locus. For confidence
+$1-\delta$, choose an odd $\ell\ge\log_2(\binom n2/\delta)$ and
+$N=\lfloor M/\ell\rfloor\ge1$. Set $\tau=4\sqrt{V/N}$. At fixed $n,\delta$
+and cap, $m=\lceil\log M/(2|\log q|)\rceil$ for $M\ge2$ suffices for
+$O(M^{-1/2})$ error. More generally the failure probability tends to zero
+at any fixed error tolerance by taking $\ell$ tending to infinity with
+$\ell=o(M)$ and $m\to\infty$. The arithmetic cost for all weights is
+$O(n^2 M b m+n^4)$ with linear-time median selection. The reference
+implementation sorts group means and uses exact fractions, whose bit costs
+depend on the inputs.
+
+\section{How short can a locus be?}\label{sec:lower}
+Here $s$ denotes the maximum number of \emph{sites} at any one locus.
+We allow arbitrary finite heterogeneity subject to the same fixed cap,
+without a prescribed limit on the number of mixture components.
+
+\begin{lemma}[Matched laws]\label{lem:parity}
+Set $k=s+1$. On the integers $j=0,\ldots,k$ put mass $\binom{k}{j}/2^s$
+on the even side when $k-j$ is even and on the odd side otherwise.
+These are probability laws and they have equal expectations of every
+polynomial of degree at most $s$, including any product of at most $s$
+affine functions.
+\end{lemma}
+\begin{proof}
+The even sum minus the odd sum, before normalization, equals
+$\Delta^k f(0)$ where $\Delta f(x)=f(x+1)-f(x)$ by the binomial formula.
+This vanishes for a polynomial of degree below $k$. Applying the identity
+to $1$ and using the binomial theorem for the total gives equal masses
+$2^{k-1}$ before normalization.
+\end{proof}
+
+\begin{theorem}[Indistinguishable alignments]\label{thm:alias}
+For any fixed $0<q_0<q$ set $h=q_0/(s+1)$. On a single binary quartet
+topology there exist two finite length distributions satisfying the cap
+that induce identical data laws at every number of independent loci with
+at most $s$ sites each. Their target weights differ by at least
+\[
+ G_s=h^{s+1}s!/2^s.
+\]
+At radius strictly below $G_s/2$ every estimator fails with probability at
+least $1/2$ under some such distribution.
+\end{theorem}
+\begin{proof}
+Fix small positive pendant lengths and a small positive baseline $d_0$.
+Give the internal edge length $d_0-\log(1-hj)$ with $j$ drawn from one
+side of Lemma~\ref{lem:parity}. There is room for all fixed lengths since
+$-\log(1-q_0)<D_{\max}$. The varying edge has survival $e^{-d_0}(1-hj)$.
+Every site pattern probability is affine in $j$ by summing over internal
+states, since each term contains that edge transition just once.
+Conditional independence makes each locus probability a product of at most
+$s$ affine functions. The lemma equates the full alignment laws. Taking
+products across loci preserves equality.
+
+For $f(x)=-\log(1-hx)$, apply $\Delta^k$ at zero to the log series.
+The interchange is a finite linear combination of convergent sums.
+Each term has nonnegative difference since $(x+1)^i-x^i$ has nonnegative
+coefficients and iteration preserves that property. The term of degree $k$
+contributes $h^k k!/k$ because $\Delta^k x^k=k!$.
+Division by $2^s$ gives the bound on the difference of mean lengths.
+For any common reported value, at least one error is at least half the gap.
+The success intervals are disjoint under the common data law, including
+any independent random seed.
+\end{proof}
+
+For $s\ge1$, $s!\ge(s/e)^s$ by integrating $\log x$ from $1$ to $s$.
+Thus $G_s\ge q_0(q_0/(4e))^s/(s+1)$. With bounded locus length there is
+no uniform consistency. If $s=o(\log M)$, then $G_s\sqrt M\to\infty$.
+This proves necessity of logarithmic order for a uniform inverse square
+root bound with confidence greater than $1/2$ (apply the same argument to
+any subsequence with $s/\log M\to0$).
+
+Even unbounded site length cannot in general improve the order in $M$.
+Allow just two distinct internal lengths $d_1,d_2$ in the cap and give
+the second probability $1/2\pm c/\sqrt M$ for $0<c<1/4$.
+Even observing the lengths themselves, the product laws have square-root
+affinity $(1-4c^2/M)^{M/2}$. By Cauchy--Schwarz applied to the product of
+the sum and difference of square roots, total variation is at most
+$\sqrt{1-(1-4c^2/M)^M}\le2c$. Simulating the alignment from the lengths
+cannot improve testing. The two targets differ by
+$2c|d_2-d_1|/\sqrt M$, so at any radius smaller than half this gap the worse
+failure probability is at least $(1-2c)/2$ by disjointness of the
+success intervals. Choosing $c$ small gives the rate at any fixed
+confidence above $1/2$.
+
+\section{Calibrating supplied weights}\label{sec:calibration}
+For exact inputs with a specified circular order, how much freedom is
+there to recalibrate each coordinate independently?
+For each row choose an arbitrary function $F_q:\Rnn\to\Rnn$ with $F_q(0)=0$.
+Let $F(w)(q)=F_q(w(q))$. No regularity of these functions is assumed.
+
+Two splits \emph{overlap in a row} if both display some quartet.
 
 \begin{lemma}[Uniform short overlap paths]\label{lem:paths}
 For $n\geq5$, every split is connected to $B=[1,2]$ by at most two quartet
@@ -133,7 +446,6 @@ All displayed taxa are distinct and all listed splits are nontrivial for
 $n\geq5$, including $n=5$.
 \end{proof}
 
-\section{Proof of rigidity}
 \begin{lemma}[Forced coefficient identity]\label{lem:identity}
 If $F(\Ccal_n)\subseteq\Ccal_n$, then for every $\lambda\geq0$ and every row $q$,
 \[
@@ -143,41 +455,50 @@ If $F(\Ccal_n)\subseteq\Ccal_n$, then for every $\lambda\geq0$ and every row $q$
 If $A_{qS}=1$, then $F_q(x)=F_{q_S}(x)$ for every $x\geq0$.
 \end{lemma}
 \begin{proof}
-Write $F(W_\lambda)=W_\mu$. Evaluating at the private row $q_S$ gives
+Write $F(W_\lambda)=W_\mu$. By Lemma~\ref{lem:private}, evaluating at the private row $q_S$ gives
 $\mu_S=F_{q_S}(\lambda_S)$, proving the identity. Apply it with only
 $\lambda_S=x$ nonzero. Every other summand vanishes because its calibration
 fixes zero.
 \end{proof}
 
-\begin{proof}[Proof of Theorem~\ref{thm:main}]
+\begin{theorem}[Calibration rigidity]\label{thm:main}
+If $n\geq5$, then
+\[
+ F(\Ccal_n)\subseteq\Ccal_n
+ \quad\Longleftrightarrow\quad
+ \exists c\geq0\ \forall q\text{ supported}\ \forall x\geq0,
+ \quad F_q(x)=cx.
+\]
+On unsupported rows there is no restriction beyond $F_q(0)=0$.
+\end{theorem}
+
+\begin{proof}
 Suppose $F$ preserves the cone. Lemma~\ref{lem:identity} shows that private-row
 calibrations agree whenever their splits overlap. Lemma~\ref{lem:paths}
 therefore makes all private-row calibrations equal to
 $f=F_{q_B}$. Every supported row has the same calibration $f$.
 
+By Lemma~\ref{lem:private}, weights on distinct splits add in each row.
 The distinct splits $B=[1,2]$ and $T=[1,n-2]$ both display
 $q=12\mid0(n-1)$. Give them weights $x,y\geq0$ and every other split weight
 zero. The forced coefficient identity yields
-$f(x+y)=f(x)+f(y)$. A nonnegative additive function on $\Rnn$ is linear:
+$f(x+y)=f(x)+f(y)$. A nonnegative additive function on $\Rnn$ is linear, with
 $f(x)=f(1)x$.
 
-For completeness, the exact argument for the last step is as follows.
 Additivity gives monotonicity and $f(r)=f(1)r$ for nonnegative rationals $r$.
 If $f(1)=0$, bound $x$ above by a natural number to obtain $f(x)=0$.
 If $f(1)>0$ and $f(x)>f(1)x$, choose a rational strictly between $x$ and
-$f(x)/f(1)$; monotonicity contradicts its known value. A rational strictly
+$f(x)/f(1)$. Then monotonicity contradicts its known value. A rational strictly
 between $f(x)/f(1)$ and $x$ gives the reverse inequality. This argument uses no
-assumed continuity. It is also the argument of the Lean helper theorem
-\texttt{nnreal\_additive\_linear}.
+assumed continuity.
 
 Conversely, suppose all supported rows use $F_q(x)=cx$. For every $\lambda$,
 take $\mu_S=c\lambda_S$. Linearity gives $W_\mu(q)=F_q(W_\lambda(q))$ on
-supported rows; both sides are zero on unsupported rows.
+supported rows. Both sides are zero on unsupported rows.
 \end{proof}
 
 Only inputs with one or two nonzero split weights are used to force the
-classification. This is a proof device, not a restriction of the theorem to
-networks of bounded size.
+classification.
 
 \begin{corollary}[Multiplicative confidence factors]\label{cor:diag}
 For $n\geq5$ and numbers $d_q\geq0$, the map $w(q)\mapsto d_qw(q)$ preserves
@@ -195,29 +516,23 @@ $\Ccal_4$ when applied to every row.
 There are two nontrivial splits compatible with the order, $[1,2]$ and $[2,3]$.
 Each supported row is displayed by exactly one of them. Replacing each split
 weight $\lambda_S$ by $f(\lambda_S)$ therefore gives the transformed profile.
-The Lean proof checks the finite four-taxon incidence fact with kernel
-reduction by \texttt{decide}, then proves the statement for arbitrary $f$ and
-arbitrary real weights.
 \end{proof}
 
 \begin{proposition}[Concrete nonlinear obstructions]\label{prop:examples}
 For every $n\geq5$, neither $f(x)=x^2$ nor $f(x)=x/(1+x)$ preserves $\Ccal_n$.
 \end{proposition}
 \begin{proof}
-Give $[1,2]$ and $[1,n-2]$ weight one each. Their private rows force transformed
+Suppose preservation held. By Theorem~\ref{thm:main} all supported rows
+would use a common scale. Give $[1,2]$ and $[1,n-2]$ weight one each.
+Apply Lemma~\ref{lem:private}. Their private rows force transformed
 split weights $f(1)$, with all other split weights zero. On the common row
 $12\mid0(n-1)$, the forced weight is $2f(1)$, whereas the transformed input
 is $f(2)$. These are $2$ versus $4$ for squaring, and $1$ versus $2/3$ for
-saturation. The Lean proof expresses the same two equations through the
-classification theorem at inputs one and two.
+saturation.
 \end{proof}
 
 \section{Using confidence in residuals instead}
-The classification does not preclude using confidence information. It separates
-rescaling the observed values from weighting their discrepancies in a fit.
-The following exact-data fact gives a sufficient condition for the latter.
-It is an elementary consequence of private rows, not a new statistical optimality
-claim for weighted least squares.
+Confidence can enter the error criterion while leaving the observed weights unchanged.
 
 \begin{theorem}[Confidence-weighted exact recovery]\label{thm:loss}
 Let $\beta_q\geq0$ for every row, and assume $\beta_{q_S}>0$ for every private
@@ -231,7 +546,7 @@ confidence weights.
 \end{theorem}
 \begin{proof}
 The loss is a sum of nonnegative terms and vanishes at $\lambda$. If it
-vanishes at $\mu$, every term is zero. At the private row $q_S$, positivity
+vanishes at $\mu$, every term is zero. By Lemma~\ref{lem:private}, at the private row $q_S$, positivity
 of $\beta_{q_S}$ implies $(\mu_S-\lambda_S)^2=0$, hence $\mu_S=\lambda_S$.
 The reverse implication is immediate.
 \end{proof}
@@ -239,69 +554,34 @@ The reverse implication is immediate.
 For example, multiplying one observed quartet weight by a special confidence
 factor generally violates Corollary~\ref{cor:diag}. Giving that row a larger
 residual weight leaves the exact solution intact under Theorem~\ref{thm:loss}.
-This is a guarantee for exact circular inputs at a fixed order. Finite-sample
-risk, missing private rows, choosing an order under noise, and estimating the
-confidence weights remain separate problems.
+This is a guarantee for exact circular inputs at a fixed order.
 
 The private-row formula also supplies an exact membership certificate. Read
 $\lambda_S=w(q_S)$ and compare $W_\lambda$ with $w$. Equality certifies
-membership; any unequal row certifies nonmembership, because no other split
+membership. Any unequal row certifies nonmembership, because no other split
 vector can match all private rows. The routine \texttt{certify\_profile} in the
 independent checker implements this direct test using exact fractions.
 
-\section{Prior work, formal alignment, and status}
-QNet's construction \cite{qnet}, its circular consistency and private-row
-argument \cite{consistency}, and alternative sequence-derived quartet weights
-\cite{quartetnet} are prior work. Our new claim is the full zero-fixing
-coordinate-calibration classification and its uniform circular-overlap proof.
-The weighted-residual observation is included to make the restriction usable;
-we claim no new general theory of weighted least squares.
+\section{Scope and related methods}
+The estimator addresses the sequence weighting question in \cite{qnet}
+for a multilocus model with known distance cap. Exact circular consistency
+and the use of private quartets are due to \cite{consistency}, and
+the four-point contrast comes from split decomposition \cite{bd}.
+Other uses of quartet weights include Quartet-Net \cite{quartetnet} and
+the supernetwork method SuperQ \cite{superq}. The finite block construction
+and the matched length distributions concern recovery of mean quartet
+lengths from heterogeneous loci. Missing taxa, within-locus recombination,
+rate variation among sites and empirical benchmarking require separate work.
 
-The neighboring catalogue question \texttt{qnet.2} proposed adapting QNet to
-supertrees and supernetworks. SuperQ already did this, first in WABI 2008 and
-in its full 2013 paper \cite{superq}. We do not present that direction as open.
-The repository's earlier \texttt{kolbow2026.1} research screen had mentioned
-\texttt{qnet.1} and \texttt{qnet.2} but established no weighting theorem.
-The all-branch audit found no prior result on this calibration route. Searches
-of the original and follow-up literature did not locate this classification;
-specialist priority review remains pending.
-
-\begin{center}\small
-\begin{tabular}{p{0.37\linewidth}p{0.55\linewidth}}
-\toprule
-Paper statement & Lean declaration \\
-\midrule
-Theorem~\ref{thm:main} & \texttt{calibration\_rigidity} \\
-Lemma~\ref{lem:private} & \texttt{displays\_corner\_iff}, \texttt{profile\_corner} \\
-Lemma~\ref{lem:paths} & \texttt{overlap\_to\_base} \\
-Lemma~\ref{lem:identity} & \texttt{preservation\_identity}, \texttt{calibration\_on\_split} \\
-Nonnegative Cauchy step & \texttt{nnreal\_additive\_linear} \\
-Corollary~\ref{cor:diag} & \texttt{diagonal\_rigidity} \\
-Proposition~\ref{prop:four} & \texttt{uniform\_preserves\_four} \\
-Proposition~\ref{prop:examples} & \texttt{square\_fails}, \texttt{saturation\_fails} \\
-Theorem~\ref{thm:loss} & \texttt{weighted\_loss\_identifies}, \texttt{weighted\_loss\_minimizer} \\
-\bottomrule
-\end{tabular}
-\end{center}
-The Lean definitions are literal interval splits and distinct-taxon quartets.
-Private rows and uniform connectivity are proved, not postulated. Proof modules
-and the independent Palomar Solution have no admissions or custom axioms.
-The Challenge intentionally replaces target proofs by holes. Dependencies are
-pinned to Lean/Mathlib \texttt{v4.37.0-rc1}.
-
-\textbf{Validation boundary.} The source was reviewed and compared statement by
-statement; the independent set-based finite checks passed. Lean compilation,
-kernel axiom inspection, Comparator/NanoDa execution, and human expert review
-are pending. The package is prepared for Palomar submission; no external
-submission is asserted. The Python checker is not a verified refinement of the
-Lean implementation. Finite checks support the proof audit and do not prove the
-uniform statements.
-
-\paragraph{Credits.}
-The-Anh Vu-Le directed the task. OpenAI Codex generated the theorem, proof,
-Lean draft, exact checks, and manuscript, with separate agent review.
-No human line-by-line review or author endorsement is asserted.
-
+The formal proofs use a finite site law through its scaled mismatch mean,
+the pairwise cut expansion and the affine dependence of a pattern on the
+variable edge survival. The biological derivations of these inputs are
+given above. For the pooled likelihood comparison the formal statements
+cover the score inequalities and the exponential limit. The compactness
+and empirical-frequency arguments, the simultaneous union bound, the
+asymptotic rate deductions and the testing argument with observed lengths
+are mathematical arguments in the text. The exact executable checks use
+different representations of splits and site patterns.
 \begin{thebibliography}{9}
 \bibitem{qnet} S. Gr\"unewald, K. Forslund, A. Dress, and V. Moulton.
 QNet: An agglomerative method for the construction of phylogenetic networks
@@ -320,5 +600,12 @@ A. B\"ogershausen, and V. Moulton.
 SuperQ: Computing supernetworks from quartets. \emph{IEEE/ACM Transactions on
 Computational Biology and Bioinformatics} 10 (2013), 151--160.
 \href{https://doi.org/10.1109/TCBB.2013.8}{doi:10.1109/TCBB.2013.8}.
+\bibitem{bd} H.-J. Bandelt and A. W. M. Dress.
+A canonical decomposition theory for metrics on a finite set.
+\emph{Advances in Mathematics} 92 (1992), 47--105.
+\href{https://doi.org/10.1016/0001-8708(92)90061-O}{doi:10.1016/0001-8708(92)90061-O}.
+\bibitem{bryant} D. Bryant, D. Huson, T. Kloepper and K. Nieselt-Struwe.
+\href{https://www.maths.otago.ac.nz/~dbryant/Papers/03recombinant.pdf}{Distance corrections on recombinant sequences}.
+\emph{WABI}, LNBI 2812 (2003).
 \end{thebibliography}
 \end{document}

@@ -1,52 +1,67 @@
 #!/usr/bin/env python3
-"""Text-only package audit. Does not import, invoke, or compile Lean."""
-from pathlib import Path
+"""Check the exported headers and source hygiene."""
 import json
 import re
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PAL = ROOT / 'palomar' / 'CorrelatedToB'
-TARGETS = json.loads((ROOT / 'scripts' / 'targets.json').read_text())
+PALOMAR = ROOT / "palomar" / "CorrelatedToB"
 
-def shared(text):
-    return text.split('-- BEGIN SHARED DEFINITIONS\n', 1)[1].split('-- END SHARED DEFINITIONS', 1)[0]
-
-def header(text, name):
-    begin = text.index('theorem ' + name)
-    return ' '.join(text[begin:text.index(':=', begin)].split())
 
 def strip_comments(text):
-    text = re.sub(r'/\-.*?\-/', '', text, flags=re.S)
-    return re.sub(r'--[^\n]*', '', text)
+    text = re.sub(r"/-[\s\S]*?-/", "", text)
+    return re.sub(r"--[^\n]*", "", text)
+
+
+def headers(text):
+    return {
+        m.group(1): re.sub(r"\s+", " ", m.group(0).split(" := by")[0]).strip()
+        for m in re.finditer(r"theorem\s+(\w+)\b[\s\S]*? := by", strip_comments(text))
+    }
+
 
 def main():
-    defs = (ROOT / 'CorrelatedToB' / 'Defs.lean').read_text()
-    challenge = (PAL / 'Challenge.lean').read_text()
-    solution = (PAL / 'Solution.lean').read_text()
-    assert shared(defs) == shared(challenge), 'Definition block mismatch'
-    for row in TARGETS:
-        source = (ROOT / 'CorrelatedToB' / (row['module'] + '.lean')).read_text()
-        expected = header(source, row['name'])
-        assert expected == header(challenge, row['name']), row['name']
-        assert expected == header(solution, row['name']), row['name']
-    holes = re.findall(r'\bsorry\b', strip_comments(challenge))
-    assert len(holes) == len(TARGETS)
-    checked = list((ROOT / 'CorrelatedToB').glob('*.lean')) + [PAL / 'Solution.lean']
-    forbidden = re.compile(r'\b(?:sorry|admit|axiom|unsafe)\b|\b(?:Lean\.ofReduceBool|Lean\.ofReduceNat)\b')
-    for path in checked:
-        assert not forbidden.search(strip_comments(path.read_text())), str(path)
-    comparator = json.loads((PAL / 'comparator.json').read_text())
-    names = ['CorrelatedToBChallenge.' + row['name'] for row in TARGETS]
-    assert comparator['theorem_names'] == names
-    meta = json.loads((PAL / 'formalization.yaml').read_text().split('\n', 1)[1])
-    assert [s['lean'] for s in meta['alignment']['statements']] == names
-    assert meta['status']['sorry_count'] == len(TARGETS)
-    result = {'status':'passed', 'targets':len(TARGETS), 'definition_blocks_equal':True,
-              'headers_equal':True, 'challenge_holes':len(holes), 'proof_admissions':0,
-              'additional_source_axioms':0, 'lean_executed':False,
-              'note':'Text checks only; no type checking, elaboration, kernel, Comparator or NanoDa run.'}
-    print(json.dumps(result, indent=2))
-    (ROOT / 'scripts' / 'source-audit.json').write_text(json.dumps(result, indent=2) + '\n')
+    challenge = (PALOMAR / "Challenge.lean").read_text()
+    solution = (PALOMAR / "Solution.lean").read_text()
+    imports = re.findall(r"^public import (\S+)$", challenge, re.M)
+    assert imports and all(i.startswith('CorrelatedToB.') and i.endswith('Defs') for i in imports)
+    cfg = json.loads((PALOMAR / "comparator.json").read_text())
+    names = [n.split(".")[-1] for n in cfg["theorem_names"]]
+    ch, sh = headers(challenge), headers(solution)
+    assert set(ch) == set(sh) == set(names)
+    for name in names:
+        assert ch[name] == sh[name], name
+    files = sorted((ROOT / "CorrelatedToB").glob("*.lean")) + [PALOMAR / "Solution.lean"]
+    declarations = 0
+    for path in files:
+        raw = path.read_text()
+        clean = strip_comments(raw)
+        assert not re.search(r"\b(sorry|admit|axiom|unsafe|native_decide)\b", clean), path
+        assert all(line.rstrip() == line for line in raw.splitlines()), path
+        declarations += len(re.findall(r"(?m)^(?:noncomputable )?(?:def|abbrev|theorem|lemma)\s", clean))
+    placeholders = len(re.findall(r"\bsorry\b", strip_comments(challenge)))
+    assert placeholders == len(names)
+    manifest = json.loads((ROOT / "lake-manifest.json").read_text())
+    assert manifest["name"] == "CorrelatedToB"
+    targets = json.loads((ROOT / "scripts/targets.json").read_text())
+    assert names == [row["name"] for row in targets]
+    for row in targets:
+        source = (ROOT / "CorrelatedToB" / (row["module"]+".lean")).read_text()
+        assert "theorem " + row["name"] + " " in source
+        assert chr(96) + row["source"] + chr(96) in source
+    result = {
+        "status": "passed",
+        "kind": "static source consistency",
+        "proof_files": len(files),
+        "declarations": declarations,
+        "independent_statement_headers": len(names),
+        "shared_definition_modules": imports,
+        "proof_library_and_solution_admissions": 0,
+        "intentional_challenge_placeholders": placeholders,
+    }
+    assert result == json.loads((ROOT / "scripts/source-audit.json").read_text())
+    print("PASS statement headers and source inventory")
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     main()

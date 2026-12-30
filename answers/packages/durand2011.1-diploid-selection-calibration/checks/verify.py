@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent exact checks: genotype enumeration, spectra, doses, and word laws.
+"""Enumerate genotypes, spectra, doses and word laws.
 
 All arithmetic uses Fraction. Finite checks do not prove the general theorems.
 The exported binomial_upper_tail function is an exact model-conditional calculator.
@@ -142,7 +142,7 @@ def main():
         counts['no_migration_contrast_realizations']+=1
     print(json.dumps({'status':'PASS','arithmetic':'exact rational','checks':dict(counts),
         'example_tail':{'m':8,'k':6,'dose':2,'value':str(binomial_upper_tail(8,6,F(2)))},
-        'limits':'Finite checks only; Lean not compiled.'},indent=2))
+        'limits':'Finite rational examples of the algebraic identities.'},indent=2))
 
 if __name__=='__main__':
     main()

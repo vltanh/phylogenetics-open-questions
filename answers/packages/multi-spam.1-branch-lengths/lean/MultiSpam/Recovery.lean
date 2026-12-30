@@ -13,7 +13,10 @@ theorem block_score_replace {I V S : Type*} [Fintype I] [DecidableEq I]
     blockScore s offset (Function.update x i z) a b =
       remainder s offset x i a b + s (z a) (z b) := by
   rw [block_score_split s offset (Function.update x i z) i]
-  simp [remainder, Function.update_of_ne]
+  simp [remainder]
+  apply Finset.sum_congr rfl
+  intro j _
+  rw [Function.update_of_ne j.property]
 
 theorem block_accepts_replace {I V S : Type*} [Fintype I] [DecidableEq I]
     (s : S → S → ℤ) (t : ℤ) (offset : V → V → ℤ)
@@ -53,6 +56,7 @@ theorem dna_safe_rest_exists_iff {V : Type*} [Nontrivial V]
         _ ≤ ∑ _j : Fin n, (100 : ℤ) := Finset.sum_le_sum (fun j _ => (score_bounds _ _).2)
         _ = _ := by simp; ring
     have h := ha b hba
+    dsimp only at h
     omega
   · intro h
     refine ⟨fun _ _ => .C, Classical.arbitrary V, ?_⟩
@@ -92,11 +96,11 @@ theorem retained_jc_distance {I V S : Type*}
     (s : S → S → ℤ) (minimum t : ℤ) (lower : ∀ a b, minimum ≤ s a b)
     (offset : V → V → ℤ) (p : (V → S) → ℝ) (hp : ∑ z, p z = 1)
     (a b : V) (length : ℝ) (hJC : siteMean p (mismatch a b) = jcMismatch length)
-    (hden : selectedMean p (blockAccepts s t offset)
+    (hden : selectedMean (I := I) p (blockAccepts s t offset)
       (retained (keep s minimum t offset) (fun _ => 1)) ≠ 0) :
-    jcInverse (selectedMean p (blockAccepts s t offset)
+    jcInverse (selectedMean (I := I) p (blockAccepts s t offset)
       (retained (keep s minimum t offset) (mismatch a b)) /
-      selectedMean p (blockAccepts s t offset)
+      selectedMean (I := I) p (blockAccepts s t offset)
         (retained (keep s minimum t offset) (fun _ => 1))) = length := by
   rw [pooled_recovery s minimum t lower offset p hp (mismatch a b) hden, hJC, jc_inverse]
 

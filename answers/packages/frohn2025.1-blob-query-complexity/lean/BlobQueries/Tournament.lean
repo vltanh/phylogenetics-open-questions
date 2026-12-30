@@ -97,6 +97,7 @@ theorem reduce_calls {α : Type} (query : α → α → α → Answer)
       simp only [reduce, List.length_cons]
       omega
 
+/-- `lem:tournament` A responsive target survives elimination into a list of length at most two. -/
 theorem tournament_certificate {α : Type} (query : α → α → α → Answer)
     (xs : List α) (target : α) (hquery : Responsive query target)
     (hnd : xs.Nodup) (htarget : target ∈ xs) :

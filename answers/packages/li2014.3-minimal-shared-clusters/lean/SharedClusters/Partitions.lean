@@ -1,5 +1,9 @@
-import SharedClusters.Soft
+module
 
+public import SharedClusters.Soft
+public import Mathlib.Data.Finset.Powerset
+
+@[expose] public section
 namespace SharedClusters
 
 open Finset
@@ -12,12 +16,14 @@ theorem blocks_equal_of_meet (hP : BlockPartition H P) {B C : Finset X}
   by_contra hne
   exact (disjoint_left.mp (hP.2.1 B hB C hC hne)) hxB hxC
 
+omit [Fintype X] in
 theorem blockUnion_mono {A B : Finset (Finset X)} (hAB : A ⊆ B) :
     blockUnion A ⊆ blockUnion B := by
   intro x hx
   rcases mem_biUnion.mp hx with ⟨C, hC, hxC⟩
   exact mem_biUnion.mpr ⟨C, hAB hC, hxC⟩
 
+omit [Fintype X] in
 theorem subset_blockUnion {A : Finset (Finset X)} {C : Finset X} (hC : C ∈ A) :
     C ⊆ blockUnion A := by
   intro x hx
@@ -44,12 +50,14 @@ theorem blockUnion_injective (hP : BlockPartition H P) (hA : A ⊆ P) (hB : B �
   · exact (blockUnion_subset_iff hP hA hB).mp (by rw [heq])
   · exact (blockUnion_subset_iff hP hB hA).mp (by rw [heq])
 
+omit [Fintype X] in
 @[simp] theorem blockUnion_union (A B : Finset (Finset X)) :
     blockUnion (A ∪ B) = blockUnion A ∪ blockUnion B := by
   ext x
   simp [blockUnion, mem_biUnion]
   aesop
 
+omit [Fintype X] in
 @[simp] theorem blockUnion_insert (C : Finset X) (A : Finset (Finset X)) :
     blockUnion (insert C A) = C ∪ blockUnion A := by
   simp [blockUnion, biUnion_insert]
@@ -166,6 +174,7 @@ theorem merge_partition (hP : BlockPartition H P) (hA : Legal H P A) :
     · exact hA.2.2
     · exact hP.2.2.2 C (mem_sdiff.mp hC).1
 
+omit [Fintype X] in
 theorem minimal_exists_inside (hA : Legal H P A) :
     ∃ B, Minimal H P B ∧ B ⊆ A := by
   classical
@@ -179,7 +188,7 @@ theorem minimal_exists_inside (hA : Legal H P A) :
   have hcF : C ∈ F := mem_filter.mpr ⟨mem_powerset.mpr (hCB.trans hbA), hC⟩
   exact eq_of_subset_of_card_le hCB (hmin C hcF)
 
-/-- A two-current-leaf move is automatically inclusion-minimal. -/
+omit [Fintype X] in
 theorem pair_minimal (hA : Legal H P A) (hc : A.card = 2) : Minimal H P A := by
   refine ⟨hA, ?_⟩
   intro B hB hBA

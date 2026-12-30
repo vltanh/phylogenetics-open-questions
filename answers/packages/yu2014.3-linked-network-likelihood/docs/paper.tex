@@ -1,0 +1,920 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Joint likelihood search on species networks with recombination between ordered sites},pdfauthor={The-Anh Vu-Le}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\I}{\mathbf 1}
+\newcommand{\E}{\mathbb E}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\lo}{\mathrm{lo}}
+\newcommand{\up}{\mathrm{hi}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\title{Joint likelihood search on species networks with recombination between ordered sites}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+At a hybridization, sites on a common ancestral chromosome must travel
+to the same parent. Recombination below the hybridization can separate
+them, and coalescence can join them again. This observation leads to a
+likelihood for a whole finite alignment on a population network. A
+partition of sample and site labels records the ancestry. Uniform
+nucleotide refreshes determine bases while the process runs backward.
+We prove normalization, a factorial error bound on finite edges, and
+both a geometric bound and an exact finite linear system above the
+root. For a finite set of candidate networks we give a finite search
+within any positive absolute likelihood tolerance over bounded
+rectangles of branch times, inheritance probabilities, crossover
+rates and positive refresh rates. No locus boundaries or Markov
+assumption along the sequence are required.
+\end{abstract}
+
+\section{The spatial question}
+
+Yu, Dong, Liu and Nakhleh~\cite{yu} integrate over gene trees within
+each locus and multiply over loci in their equation (1). Their Discussion
+on page 16453 asks how to allow dependence between loci and
+recombination within them. A likelihood with a preassigned common tree
+inside each region cannot express both effects. Here the input is
+a finite set of observed nucleotides at ordered sites. A gap can be
+inside a gene or between genes. Its rate has the same interpretation
+in either case.
+
+Liu et al.~\cite{liu} use a hidden Markov model with states for
+parental histories and local genealogies. They distinguish their
+transition parameters from a mechanistic recombination model and
+discuss a search over network hypotheses in their Conclusions. Mailund
+et al.~\cite{mailund} obtain transitions from a two-position
+coalescent with migration and approximate a genome by a Markov
+chain. Kamm et al.~\cite{kamm} give exact two-locus sampling
+probabilities under variable population size. Generating functions of
+ancestral states have a history in coalescent likelihood
+calculations~\cite{lohse}. Guo, Carbone and Rasmussen~\cite{scar}
+study structured coalescence with recombination using ancestral
+recombination graphs.
+
+Our answer integrates a specified ancestral process for arbitrary
+finite site sets. The input to the likelihood is an alignment, with
+no ancestral graph supplied. Theorem~\ref{thm:global} searches over
+unknown population networks and continuous parameters. Its error is
+in likelihood units. The state space can be large even for a short
+alignment. The guarantee concerns the mathematical possibility of this
+extension, with no promise of a fast genome scan or statistical
+identifiability.
+
+\section{Chromosomes and routes}
+
+Use $n$ distinct labels, called tokens. Token $i$ records a sampled
+chromosome $s_i$, an ordered site $z_i\in\{0,\ldots,b\}$ and a letter
+$Y_i\in\cA=\{0,1,2,3\}$. The biological application uses one token per
+observed sample and site pair. Missing entries contribute no token.
+The model permits multiple chromosomes per population. Candidates
+share the observations and site map. If positions are physically
+spaced, the gap rate describes the total crossover intensity between
+positions.
+
+Number population vertices from $0$ to $v$, increasing backward in
+time. Each nonroot vertex $i$ has one parent $p$, or distinct parents
+$p,q$, with larger numbers. The root is $v$. Every sampled chromosome has
+an origin vertex. At a two-parent vertex a chromosome chooses $p$
+with probability $\gamma_i\in[0,1]$ and $q$ otherwise, independently
+of the other chromosomes conditional on the arrivals. The entire
+chromosome takes that route. Arc $(i,p)$ lasts $t_{ip}\geq 0$ in
+units of coalescent time. Clocks run separately on the arcs.
+There is no migration during an arc. Parent choices model pulses,
+and the population above the root is infinite in duration.
+
+A state $S$ records a family identifier, a place, a pending flag and
+a stored base for each token. A place is $(i,i)$ while waiting at
+vertex $i$, or $(i,p)$ while travelling to $p$. Equal family and place
+define a chromosome. Equality of chromosome and site defines a site
+group. Initially the family is $s_i$, the place is the corresponding
+origin, each flag is pending and the stored base is zero. A resolved
+token still participates in the genealogy. Its base is fixed.
+
+\begin{lemma}\label{lem:representatives}
+Each token belongs to exactly one chromosome with a least
+representative and one site group with a least representative.
+\end{lemma}
+\begin{proof}
+For either tag, take the finite fibre of the tag of the token. It
+contains the token. Its minimum belongs to the fibre and has the
+same fibre, and two minima must be equal by antisymmetry.
+\end{proof}
+
+Each chromosome can break at gap $g$ between $g$ and $g+1$, at rate
+$\rho_g\geq0$. Only the event indexed by its least representative
+acts. A cut gives the tokens strictly to the right a common fresh
+identifier, one larger than the maximum identifier. A cut leaving
+one side empty does not change the partition. Each unordered pair
+of distinct chromosomes in the same population can also merge at
+rate one. The increasing pair of representatives indexes this event.
+The second chromosome takes the first identifier.
+
+\begin{lemma}\label{lem:cuts}
+Within the chosen chromosome, two tokens belong to the same
+chromosome after a cut exactly when they lie on the same side of
+the gap. Identifiers outside it are unchanged.
+\end{lemma}
+\begin{proof}
+Left tokens retain their identifier and right tokens share the new
+one. The latter exceeds every existing identifier. The update is
+restricted to the chosen family at its place.
+\end{proof}
+
+\begin{lemma}\label{lem:fusion}
+An eligible coalescence forms the union of the selected chromosomes
+at their common place. Disjoint sets of sites are allowed.
+\end{lemma}
+\begin{proof}
+A token on the second chromosome acquires the first label at the
+common place. Every other token belongs to the resulting chromosome
+exactly when it already belonged to the first.
+\end{proof}
+
+A vertex is visited after all its children. Send its chromosomes
+onto the parental branches, run the population process on each branch,
+and deliver the arrivals to the waiting place of the corresponding
+parent. A single-parent dispatch is a bulk relocation. With two
+parents scan token indices once and give each a Bernoulli draw. The
+draw acts only if that token is a chromosome representative waiting at
+the vertex. All nucleotide proposals below leave family and place
+unchanged.
+
+\begin{lemma}\label{lem:separate}
+A family occupies one place initially. This property is preserved by
+whole-place relocation, representative dispatch and every proposal.
+\end{lemma}
+\begin{proof}
+The initial sample determines its origin. Relocation applies the same
+place map to every member. A representative moves the whole family
+since its members already share one place. A merge combines families
+only at a common place, while a new identifier on a cut has no
+outside members. All other proposals preserve the property directly.
+\end{proof}
+
+\begin{lemma}\label{lem:dispatch}
+Suppose each family occupies one place. Fix any list of potential
+parental choices, one larger parent per token. After a full scan every
+token initially waiting at the vertex has taken the branch chosen by
+its representative. Other tokens have kept their places.
+\end{lemma}
+\begin{proof}
+A dispatch preserves family membership and hence every
+representative. Only the representative of a token's family can act
+on it. For a partial scan the family moves exactly if it starts at the
+vertex and that representative is scanned. Indeed the first such draw
+moves it off the waiting place and later draws cannot send it again.
+This proves the assertion by induction on the scan.
+\end{proof}
+
+\begin{theorem}\label{thm:rootplace}
+For every realization of the parental draws and finite lists of branch
+proposals, processing the vertices in increasing order ends with every
+token waiting at $v$ and each family at a single place.
+\end{theorem}
+\begin{proof}
+After the first $i$ visits, each token is waiting at some vertex
+numbered at least $i$. The property holds at the origins.
+Lemma~\ref{lem:separate} maintains the family condition.
+Lemmas~\ref{lem:representatives} and~\ref{lem:dispatch} send each
+family due at $i$ to one outgoing branch, with a bulk move for a
+single parent. Proposals leave places fixed and the two possible
+destinations have distinct branch tags. The delivery operations
+therefore leave every token waiting at a vertex at least $i+1$.
+After $v$ visits only the root is possible.
+\end{proof}
+
+\section{Proposal clocks and bases}
+
+At rate $\mu>0$ each site group refreshes to a uniformly drawn
+nucleotide. In the backward calculation a refresh writes this letter
+to all still pending tokens of the group and clears their pending
+flags. These rules have an implementation by a constant rate
+proposal clock. Use the following disjoint list of events.
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Index & Rate per index & Condition for action\\
+\midrule
+Dummy & $\mu$ & never\\
+Ordered tokens $i,j$ & $1$ & eligible pair with $i<j$\\
+Token $i$, gap $g$ & $\rho_g$ & chromosome representative\\
+Token $i$, letter $a$ & $\mu/4$ & site representative\\
+\bottomrule
+\end{tabular}
+\end{center}
+For a finite arc, all acting chromosomes must be on that arc. At the
+root all are eligible for the place test, with coalescence still
+requiring equal places. Every failed test leaves the state unchanged.
+The dummy keeps the clock positive even on an empty alignment.
+Write $w_e$ for these rates, $U_e$ for the updates, and set
+\[
+ \Lambda=\sum_e w_e,\qquad
+ KF(S)=\Lambda^{-1}\sum_e w_e F(U_e S).
+\]
+The operator $P$ denotes the root version of $K$. Let
+$h=\mu/\Lambda$, and let $B_i$ be the pending indicator of token $i$.
+
+\begin{lemma}\label{lem:final}
+Once a token is resolved, each proposal preserves both its stored
+letter and its resolved status.
+\end{lemma}
+\begin{proof}
+Only refreshes touch these fields. They clear flags on their site
+group and write to pending members only.
+\end{proof}
+
+\begin{theorem}\label{thm:survival}
+For any state and token $i$, $PB_i\leq(1-h)B_i$.
+\end{theorem}
+\begin{proof}
+For a resolved token apply Lemma~\ref{lem:final}. Otherwise take
+the site representative supplied by Lemma~\ref{lem:representatives}.
+Its letter events have total weight $\mu$ and all clear $i$.
+The rest contribute at most their weight to the pending indicator.
+\end{proof}
+
+\begin{lemma}\label{lem:marks}
+For an initially pending token and a finite list of proposals, the
+token remains pending with unchanged stored letter if no accepted
+refresh hits it. Otherwise the first such refresh in backward order
+determines its final letter.
+\end{lemma}
+\begin{proof}
+Inspect the first proposal. If it hits, Lemma~\ref{lem:final}
+fixes the result throughout the remaining list. Otherwise the
+induction hypothesis applies from the updated state. Membership is
+tested at the time of each proposal.
+\end{proof}
+
+To see the substitution law on a fixed ancestral path, write $x$
+for an integrated clock intensity and $h$ for the per-proposal
+refresh probability. Conditional on $k$ trials the no-refresh
+probability is $(1-h)^k$. On a hit the letter is uniform. For letters
+$a,c$ write
+\[
+ d_k(a,c)=\I_{a=c}(1-h)^k+\frac{1-(1-h)^k}{4},
+ \qquad c_k(x)=\frac{x^k}{k!}.
+\]
+
+\begin{lemma}\label{lem:jc}
+Poisson averaging yields the Jukes and Cantor transition
+\[
+ \sum_{k\geq0} e^{-x} c_k(x)d_k(a,c)
+ =\I_{a=c} e^{-xh}+\frac{1-e^{-xh}}4.
+\]
+\end{lemma}
+\begin{proof}
+Use the absolutely convergent exponential series at $x$ and at
+$x(1-h)$. Dividing by $e^x$ gives $1$ and $e^{-xh}$. Substitute
+these sums in the indicator and uniform terms.
+\end{proof}
+
+Thus for a segment of length $t$, $x=\Lambda t$ gives attenuation
+$e^{-\mu t}$. The rate of actual letter change is $3\mu/4$. The
+ancestral partition evolves independently of all refreshes. Equivalently,
+independent clocks for the proposal indices merge into the single
+Poisson clock by exponential competition. Conditional on the
+genealogical events, each extant chromosome and site uses a distinct
+letter clock on each fixed interval between events. A change of
+representative simply uses another independent increment. This
+explains how the path calculation gives independent substitutions
+on disjoint paths and common letters on a shared path.
+
+\begin{lemma}\label{lem:clock}
+The total rate is
+$\Lambda=(n+1)\mu+n^2+n\sum_g\rho_g>0$.
+\end{lemma}
+\begin{proof}
+Sum by index type. The four letters contribute $\mu$ per token
+and the dummy contributes another $\mu$. There are $n^2$ ordered
+pairs and each gap appears once per token.
+\end{proof}
+
+\begin{theorem}\label{thm:generator}
+The operator $\Lambda(K-I)$ is the sum of the population's event
+increments. Each eligible unordered pair contributes
+$F(S^{ij})-F(S)$ for its merged state, each eligible chromosome and
+gap contributes $\rho_g(F(S^{ig})-F(S))$ for its cut state, and
+each eligible site group and letter contributes
+$\mu(F(S^{ia})-F(S))/4$ for its refreshed state.
+\end{theorem}
+\begin{proof}
+Expand $\Lambda KF(S)-\Lambda F(S)$ into the sum over indices of
+$w_e(F(U_e S)-F(S))$. Every failed test and the dummy give zero.
+The surviving indices are exactly those specified by the
+eligibility tests in the table.
+\end{proof}
+
+\section{Integrating finite arcs}
+
+Call a payoff $F$ a unit payoff if $0\leq F\leq1$. A finite averaging
+operator is monotone, additive and fixes constants. Deterministic
+moves, Bernoulli choices and finite draws with normalized
+nonnegative weights have these properties.
+
+\begin{lemma}\label{lem:contract}
+Such an operator $K$ preserves unit payoffs. If $|F-G|\leq d$
+pointwise then $|KF-KG|\leq d$ pointwise.
+\end{lemma}
+\begin{proof}
+Compare $F$ with the constants zero and one for the first claim.
+Apply monotonicity to $F\leq G+d$ and $G\leq F+d$, then use
+additivity and preservation of constants.
+\end{proof}
+
+For an arc with $x=\Lambda t$, use the exact and truncated averages
+\[
+ A_x F=e^{-x}\sum_{j\geq0}c_j(x)K^j F,\qquad
+ A_{x,m}F=\frac{\sum_{j=0}^m c_j(x)K^j F}{S_m(x)},\qquad
+ S_m(x)=\sum_{j=0}^m c_j(x).
+\]
+These are the Poisson count law and its conditioning on at most
+$m$ proposals. Conditioning is done before looking at the
+alignment. The denominator is independent of which histories
+satisfy the observations.
+
+\begin{lemma}\label{lem:tail}
+For $x\geq0$ and $k\geq0$,
+$e^x-\sum_{j<k}c_j(x)\leq c_k(x)e^x$.
+\end{lemma}
+\begin{proof}
+The product $j!k!$ divides $(j+k)!$, so
+$c_{j+k}(x)\leq c_j(x)c_k(x)$. Sum over $j\geq0$.
+\end{proof}
+
+\begin{theorem}\label{thm:edge}
+For $x\geq0$, $A_{x,m}$ is a finite averaging operator and
+$A_x$ preserves unit payoffs. For a unit payoff,
+\[
+ |A_x F-A_{x,m}F|\leq c_{m+1}(x).
+\]
+\end{theorem}
+\begin{proof}
+Iteration preserves the averaging properties and $S_m(x)\geq1$.
+The exact series for unit payoffs is bounded by the exponential
+series before normalization. At a state put $y=A_{x,m}F(S)$.
+Subtract $e^x y$ from the exact numerator. The prefix cancels, and
+the remaining terms have absolute sum bounded by
+$\sum_{j>m}c_j(x)$ since $K^j F(S),y\in[0,1]$. Apply
+Lemma~\ref{lem:tail} with $k=m+1$ and divide by $e^x$.
+\end{proof}
+
+A plan $H$ is a finite sequence of instantaneous moves and arc
+averages, the first move acting first on the state. On payoffs their
+composition is written $HF$, with the first operator outermost.
+Let $H_m$ use the finite averages and set
+\[
+ E_m(H)=\sum_{\text{arcs in }H}c_{m+1}(\Lambda t).
+\]
+
+\begin{theorem}\label{thm:compose}
+For a plan with nonnegative intensities and averaging steps, $H_m$
+is a finite averaging operator. If $F$ is a unit payoff and
+$|F-G|\leq d$, then $HF$ is a unit payoff and
+$|HF-H_mG|\leq E_m(H)+d$.
+\end{theorem}
+\begin{proof}
+Induct from the empty plan. At the first stage keep the exact
+continuation fixed while replacing its operator by the finite one.
+Theorem~\ref{thm:edge} bounds this cost and preserves the unit
+range for an arc. An instantaneous move costs zero. Then
+Lemma~\ref{lem:contract} passes through the bound for the suffix.
+Composition preserves the averaging properties.
+\end{proof}
+
+\begin{lemma}\label{lem:vanishing}
+For every fixed finite plan, $E_m(H)\to0$.
+\end{lemma}
+\begin{proof}
+Each summand tends to zero as a term of a convergent exponential
+series. The number of terms is fixed.
+\end{proof}
+
+\section{The root and the alignment law}
+
+Let $U$ indicate that at least one token is pending. Given a requested
+alignment $Y$, let $O_Y$ indicate that the stored letters equal $Y$,
+including any default values. Put $L_Y=(1-U)O_Y$. Define the
+infinite-root score by
+\[
+ F_Y(S)=\sup_{k\geq0} P^k L_Y(S),\qquad
+ D_k=n(1-h)^k.
+\]
+
+\begin{theorem}\label{thm:absorption}
+From every state $P^k U\leq D_k$, and $D_k\to0$.
+\end{theorem}
+\begin{proof}
+Iterate Theorem~\ref{thm:survival} by monotonicity and homogeneity
+of the finite draw, obtaining $P^k B_i\leq(1-h)^k B_i$.
+Since $U\leq\sum_i B_i$, sum these inequalities. The refresh
+intensity is positive and no greater than the clock intensity, so
+$0\leq1-h<1$.
+\end{proof}
+
+\begin{theorem}\label{thm:root}
+The payoff $F_Y$ is a unit payoff. For every $k$,
+$|F_Y-P^k O_Y|\leq D_k$.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:final} a finished state preserves its stored
+letters, so $L_Y\leq P L_Y$. The iterates increase in the unit
+interval. Every $P^j L_Y$ is at most $L_Y+U$, by inspection on
+finished and unfinished states. Applying $P^k$ and taking suprema
+therefore gives
+\[
+ P^k L_Y\leq F_Y\leq P^k L_Y+P^k U.
+\]
+The same bounds hold for $P^k O_Y$. Theorem~\ref{thm:absorption}
+bounds the width.
+\end{proof}
+
+\begin{theorem}\label{thm:harmonic}
+The payoff $F_Y$ is the unique unit payoff $F$ satisfying
+$PF=F$ and $F=O_Y$ on finished states.
+\end{theorem}
+\begin{proof}
+The boundary condition follows from Lemma~\ref{lem:final}.
+Theorem~\ref{thm:root} and Lemma~\ref{lem:contract} give
+$|PF_Y-F_Y|\leq D_k+D_{k+1}$ by comparison with $P^{k+1}O_Y$.
+This tends to zero by Theorem~\ref{thm:absorption}. Conversely,
+$L_Y\leq F\leq L_Y+U$ for any unit solution. Apply $P^k$ to place
+$F$ in the same shrinking interval as $F_Y$.
+\end{proof}
+
+For the population network take the plan of the increasing vertex
+schedule, including a routing draw per token at each hybridization,
+and the initial state $S_0$. Define
+\[
+ \mathcal L(Y)=HF_Y(S_0),\qquad
+ \widehat{\mathcal L}_{m,k}(Y)=H_m P^k O_Y(S_0).
+\]
+
+\begin{theorem}\label{thm:likelihood}
+The likelihood belongs to $[0,1]$ and
+\[
+ |\mathcal L(Y)-\widehat{\mathcal L}_{m,k}(Y)|
+ \leq E_m(H)+D_k.
+\]
+The bound tends to zero along $m=k\to\infty$.
+\end{theorem}
+\begin{proof}
+The arc test determines the population for each proposal and the
+network restrictions make every instantaneous step an averaging
+operator. Apply Theorem~\ref{thm:compose} to the root comparison in
+Theorem~\ref{thm:root}. Theorem~\ref{thm:absorption} and
+Lemma~\ref{lem:vanishing} give convergence.
+\end{proof}
+
+\begin{theorem}\label{thm:mass}
+The finite scores are unit probabilities. Both the finite and exact
+scores sum to one over $Y\in\cA^n$.
+\end{theorem}
+\begin{proof}
+Theorems~\ref{thm:compose} and~\ref{thm:root} give the finite
+averaging construction with the admissible root continuation.
+In particular $H_mP^k$ preserves the unit range and finite sums.
+Exactly one $O_Y$ is one at each state, even at an unfinished state.
+Thus the finite scores sum to one. Pass to the limit in that finite
+sum by Theorem~\ref{thm:likelihood}.
+\end{proof}
+
+\section{Finite elimination above the root}
+
+Although a fresh identifier can be arbitrarily large, its value
+does not matter. Fix a place vector $p$ and encode a state by
+replacing each family identifier by the least token of that family.
+Store these indices, flags and letters in a record $q$. Let $d_pq$
+decode by using the indices as identifiers, with places $p$, and
+let $\pi$ be the encoding. Set
+\[
+ T_e(q)=\pi(U_e(d_p q)).
+\]
+The index vector has entries in the token set, so the space of all
+records is finite. It is convenient to allow even noncanonical index
+vectors on input.
+
+\begin{theorem}\label{thm:records}
+For fixed $p$ the real system
+\[
+ V(q)=\Lambda^{-1}\sum_e w_e V(T_e(q)),\qquad
+ V(q)=O_Y(d_pq)\quad\text{if }d_pq\text{ is finished}
+\]
+has the unique solution $V(q)=F_Y(d_pq)$. For every state with place
+vector $p$, $V(\pi S)=F_Y(S)$.
+\end{theorem}
+\begin{proof}
+Call states equivalent if they agree on places, flags, bases and the
+equivalence relation of family equality. A proposal preserves this
+equivalence between two inputs. Indeed the tests and representatives
+are the same. A merge replaces the selected identifier on the
+selected tokens, a cut introduces a fresh identifier on the same
+subset in both states, and a refresh updates the same flags and
+letters. Thus $P^kL_Y$ agrees on equivalent inputs, by induction on
+$k$, and so does $F_Y$. A state and its encoding decoded at the
+original places are equivalent. The places themselves are unchanged
+by proposals. Theorem~\ref{thm:harmonic} therefore supplies a
+solution and the stated recovery property.
+
+Subtract two solutions. Among records maximizing the difference pick
+one with fewest pending tokens. Every positive-weight successor
+must still maximize, by the averaging equation. If some token is
+pending, the corresponding site representative of
+Lemma~\ref{lem:representatives} has a positive-weight refresh which
+clears it. Lemma~\ref{lem:final} prevents any compensating revival.
+Encoding preserves all flags, contradicting minimality. The maximum
+is thus attained on the zero boundary. Reversing the subtraction
+gives equality everywhere.
+\end{proof}
+
+\begin{corollary}\label{cor:exactroot}
+Using exact root values, $|\mathcal L(Y)-H_m F_Y(S_0)|\leq E_m(H)$.
+\end{corollary}
+\begin{proof}
+Apply Theorem~\ref{thm:compose} with the same continuation on both
+sides and zero input error. Its unit property is
+Theorem~\ref{thm:root}.
+\end{proof}
+
+With rational rates the linear system has rational coefficients and
+a unique solution, so Gaussian elimination gives rational root
+values. The implementation retains records consistent with the
+requested letters and sums incompatible histories as zero. It
+eliminates in increasing order of the pending set, solving at fixed
+mask because a nontrivial refresh reduces that mask. This can save
+space, although the possible partitions alone can be numerous.
+
+\section{A bound over a continuous box}
+
+Fix a network and token design. Let $l,x,u$ denote settings of the
+rates, times and inheritance probabilities with $l\leq x\leq u$
+coordinatewise. Subscripts denote evaluation at a setting.
+Only the elementary proposal weights, arc means and Bernoulli
+probabilities change. The required ordering on rates can even be
+imposed directly on the elementary weights. Use
+\[
+ d=1-\Lambda_l/\Lambda_u,\qquad
+ a_{ip}(x)=\Lambda_x t_{ip}(x).
+\]
+The following estimates keep a common list of potential events,
+including those of weight zero at a boundary.
+
+\begin{lemma}\label{lem:average}
+For finite nonnegative weights $a_i\leq c_i$ of totals $A>0$ and
+$C$, and $0\leq f_i\leq1$,
+\[
+ \left|\frac{\sum_i c_i f_i}{C}-
+             \frac{\sum_i a_i f_i}{A}\right|\leq 1-A/C.
+\]
+\end{lemma}
+\begin{proof}
+Write $y$ for the second average. After multiplying the difference
+by $C$ the numerator becomes $\sum_i(c_i-a_i)(f_i-y)$.
+Each $|f_i-y|$ is at most one.
+\end{proof}
+
+\begin{lemma}\label{lem:mean}
+For $0\leq a\leq c$,
+$1-S_m(a)/S_m(c)\leq c-a$.
+\end{lemma}
+\begin{proof}
+The coefficient increment
+$c_{j+1}(c)-c_{j+1}(a)$ is at most $(c-a)c_j(c)$.
+Indeed, in $c^{j+1}-a^{j+1}$ each term after factoring $c-a$ is
+at most $c^j$, and there are $j+1$ terms. Equivalently one can
+induct using $(j+1)c_{j+1}(c)=c\,c_j(c)$. Sum the increments,
+noting that the constant coefficient cancels. The numerator is
+bounded by $(c-a)S_m(c)$.
+\end{proof}
+
+Give each action $\alpha$ an allowance $w_\alpha$ for variation.
+Take zero for relocation, $\gamma_i(u)-\gamma_i(l)$ for each
+individual parental draw at $i$, and
+\[
+ w_{ip}=a_{ip}(u)-a_{ip}(l)+m d
+\]
+for the finite average on arc $(i,p)$.
+
+\begin{lemma}\label{lem:phase}
+At a fixed unit continuation the finite operator for any action
+at $x$ differs from that at $l$ by at most $w_\alpha$.
+\end{lemma}
+\begin{proof}
+Relocations agree. For a Bernoulli draw factor the probability
+change times the difference between two unit values.
+For one proposal the bound is $d$ by Lemma~\ref{lem:average}
+since all updates agree and $\Lambda_x\leq\Lambda_u$.
+Lemma~\ref{lem:contract} gives a bound $jd$ after $j$ proposals
+by induction. Conditional on at most $m$ proposals this costs
+at most $md$. Keeping the continuation values for each count
+fixed, apply Lemma~\ref{lem:average} to the exponential
+coefficients and Lemma~\ref{lem:mean} to the ratio of their
+partial sums. This costs at most the increase in the mean.
+\end{proof}
+
+\begin{theorem}\label{thm:boxes}
+The finite score at the low corner satisfies
+\[
+ |\mathcal L_x(Y)-\widehat{\mathcal L}_{m,k,l}(Y)|
+ \leq E_m(H_u)+n(1-\mu_l/\Lambda_u)^k
+       +\sum_\alpha w_\alpha + kd.
+\]
+Denote the right side by $W(l,u)$, suppressing $m,k$.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:likelihood} at $x$ costs at most the first two
+terms by monotonicity of the finite arc means and by
+$\mu_x/\Lambda_x\geq\mu_l/\Lambda_u$. Compare finite evaluations
+starting at the root. Lemma~\ref{lem:average} applies to each
+root step, and Lemma~\ref{lem:contract} adds the costs to at most
+$kd$. Propagate this error backward through the plan, adding
+Lemma~\ref{lem:phase} at each action by the same contraction.
+\end{proof}
+
+\section{Simultaneous search}
+
+A domain consists of a network, a fixed sample and position design
+and a parameter rectangle $R$ with finite corners $l,u$.
+Require nonnegative times and gap rates, $0\leq\gamma_i\leq1$,
+and $\mu_l>0$. Parametrize each coordinate by
+$l_i+z_i(u_i-l_i)$ with $z_i\in[0,1]$. This includes degenerate
+coordinates. Split each unit interval into $r+1$ closed intervals
+of width $\eta=1/(r+1)$. The grid consists of the left corners.
+The right corner of a cell is used for its bound.
+
+\begin{lemma}\label{lem:cover}
+Every continuous parameter point belongs to a cell of this grid.
+\end{lemma}
+\begin{proof}
+For each $z_i$ take $j=\min(r,\lfloor (r+1)z_i\rfloor)$.
+Then $j\eta\leq z_i\leq(j+1)\eta$, including at one. The
+coordinate interpolations preserve order, as do the proposal
+weights.
+\end{proof}
+
+Put $C=\Lambda_u/\Lambda_l$ for the entire rectangle. Give each
+relocation cost zero, each individual routing draw cost one, and
+each arc cost $2a_{ip}(u)+mC$. Let $B$ be the sum of these
+costs plus $kC$. Define
+\[
+ T_R(m,k,r)=E_m(H_u)+n(1-\mu_l/\Lambda_u)^k+\eta B.
+\]
+
+\begin{theorem}\label{thm:mesh}
+For every grid cell with corners $l',u'$,
+$W(l',u')\leq T_R(m,k,r)$.
+\end{theorem}
+\begin{proof}
+Each elementary rate difference within a cell is $\eta$ times the
+corresponding whole-rectangle difference. The same holds for the
+sum $\Lambda$. Hence
+\[
+ 1-\Lambda_{l'}/\Lambda_{u'}
+ =\eta(\Lambda_u-\Lambda_l)/\Lambda_{u'}\leq\eta C.
+\]
+The increment of each arc mean is
+$(\Lambda_{u'}-\Lambda_{l'})t_{ip}(u')
++\Lambda_{l'}(t_{ip}(u')-t_{ip}(l'))$.
+Each term is bounded by $\eta a_{ip}(u)$. The inheritance
+increment is at most $\eta$. Sum these bounds and enlarge the
+edge and root truncation terms to their whole-rectangle bounds.
+\end{proof}
+
+\begin{theorem}\label{thm:prune}
+For a competitor $w$ with finite score $\widehat{\mathcal L}_w$
+and radius $E_m(H_w)+D_k(w)$, the strict test
+\[
+ \widehat{\mathcal L}_{m,k,l}+W(l,u)<
+ \widehat{\mathcal L}_w-E_m(H_w)-D_k(w)
+\]
+excludes the entire box from maximization. The competitor may use a
+different topology.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:boxes} bounds every likelihood in the box by the
+left side from above. Theorem~\ref{thm:likelihood} bounds the
+competitor by the right side from below.
+\end{proof}
+
+\begin{theorem}\label{thm:precision}
+For every finite family of domains and $\varepsilon>0$, some
+common $m=k$ and $r$ give $T_R(m,m,r)<\varepsilon$ for every
+domain.
+\end{theorem}
+\begin{proof}
+The edge term vanishes by Lemma~\ref{lem:vanishing}. The root
+term vanishes because $0<\mu_l/\Lambda_u\leq1$. Choose a
+common sufficiently large $m=k$ for the finite family. The
+remaining coefficients $B$ are then fixed and finite, so a
+sufficiently small common mesh makes up the remaining tolerance.
+\end{proof}
+
+\begin{theorem}\label{thm:fit}
+Suppose $T_R(m,k,r)<\varepsilon$ throughout a finite family.
+Every maximizer $c$ of the finite score on the union of the grids
+satisfies $\mathcal L_x(Y)<\mathcal L_c(Y)+2\varepsilon$ for
+every continuous competitor $x$ in every domain.
+\end{theorem}
+\begin{proof}
+Choose a cell containing $x$ by Lemma~\ref{lem:cover}.
+Theorems~\ref{thm:boxes} and~\ref{thm:mesh} place the exact
+likelihood of $x$ within $\varepsilon$ of that cell's finite left
+score. This score is at most the finite score of $c$, which is
+within $\varepsilon$ of its own exact likelihood by the same
+cell bounds.
+\end{proof}
+
+\begin{theorem}\label{thm:global}
+For every nonempty finite family of domains, alignment $Y$ and
+$\delta>0$, there exist common finite horizons $m=k$, resolution
+$r$ and a finite-score grid maximizer $c$ such that every
+$T_R(m,m,r)<\delta/2$ and, simultaneously,
+\[
+ \mathcal L_x(Y)<\mathcal L_c(Y)+\delta
+ \qquad\text{for every setting of every domain.}
+\]
+\end{theorem}
+\begin{proof}
+Apply Theorem~\ref{thm:precision} with tolerance $\delta/2$.
+The grid union is nonempty and finite and hence admits a
+maximizer. Apply Theorem~\ref{thm:fit}.
+\end{proof}
+
+For rational inputs and a rational tolerance, increase $m=k$
+until the edge and root terms sum to less than $\delta/4$ in
+each domain. Then take $r$ at least the largest
+$\lfloor 4B/\delta\rfloor$. The grid, finite scores and inequalities
+require only rational arithmetic. In particular the exponential
+normalizers have disappeared from the search. Arbitrary finite
+topology families are allowed. A bound on vertex number and fixed
+sampling design, for example, give finitely many parent tables.
+Admissible tables may be filtered for biological restrictions.
+Independent arc times do not encode a requirement of common
+calendar dates. A coupled time constraint would require its own
+feasible trials and coverage argument.
+
+\section{Checking the linkage signal}
+
+Consider two chromosomes at two sites in the ancestral population.
+Write $r$ here for the gap rate per chromosome and $\beta=2\mu$.
+The coalescence time at one site has exponential rate one. While
+its copies are separate, exactly one pair can unite them, regardless
+of the other site. Its Laplace moment at $\beta$ is
+$M=1/(1+\beta)$. Conditional on this time $T$, a given letter in
+both samples has probability $(1+3e^{-\beta T})/16$ under the
+stationary uniform refresh model.
+
+For comparison with the full calculation, reduce the genealogy
+before either site's copies have coalesced. The possible numbers of
+chromosomes carrying both sites are $2,1,0$. Denote the joint
+Laplace moments at $(\beta,\beta)$ in those states by $a,b,c$.
+Until the first site coalesces, the transform discounts waiting
+time at rate $2\beta$. With two double chromosomes, merging
+completes both sites and either chromosome can split. With one
+double chromosome, either single can join it to complete a site,
+the singles can merge with one another, or the double can split.
+With no doubles, two pairs can complete a site and four disjoint
+pairs can form a double. Each completion of just one site leaves
+the remaining moment $M$. These first-event balances are
+\[
+\begin{aligned}
+ (1+2\beta+2r)a&=1+2rb,\\
+ (3+2\beta+r)b&=2M+a+rc,\\
+ (6+2\beta)c&=2M+4b.
+\end{aligned}
+\]
+This reduction gives an independent check on the record calculation.
+The formal calculation of the reduced moments starts at these
+equations. Put
+\[
+ A=(3+2\beta)(3+\beta)+r(1+\beta),\qquad
+ D=1+2\beta+2r(1-(3+\beta)/A).
+\]
+
+\begin{lemma}\label{lem:balance}
+For $\beta>0$ and $r\geq0$, the displayed balances force
+$a=J(r)=M^2(1+\beta^2/D)$.
+\end{lemma}
+\begin{proof}
+Eliminating $c$ gives $Ab=(6+2\beta+r)M+(3+\beta)a$.
+Eliminating $b$ gives $ADa=A+2r(6+2\beta+r)M$.
+Substitution of $M=(1+\beta)^{-1}$ and expansion identify this
+right side with $M^2 A(D+\beta^2)$. Both $A$ and $D$ are positive.
+\end{proof}
+
+The constant alignment with a specified letter at all entries has
+reduced probability $Q(r)=(1+6M+9J(r))/256$, by multiplying
+the conditional site probabilities before integrating their
+coalescence times.
+
+\begin{theorem}\label{thm:linkage}
+For $\beta>0$ and $0\leq r<s$,
+\[
+ \left(\frac{1+3M}{16}\right)^2<Q(s)<Q(r),\qquad
+ J(s)-M^2\leq\frac{M^2\beta^2}{1+2\beta+s}.
+\]
+\end{theorem}
+\begin{proof}
+The factor $1-(3+\beta)/A$ is nondecreasing and at least $1/2$.
+Thus $D$ increases strictly and $D(s)\geq1+2\beta+s$.
+The excess $M^2\beta^2/D$ is positive and strictly decreasing.
+Substitute in $Q$.
+\end{proof}
+
+\begin{example}\label{ex:pair}
+At $\mu=1/2$ the values $Q(0)$ and $Q(1)$ are $7/256$ and
+$229/8704$. The independent-site value is $25/1024$.
+\end{example}
+\begin{proof}
+Set $\beta=1$ in the rational expressions. Then $M=1/2$,
+$J(0)=1/3$ and $J(1)=31/102$. Direct substitution gives the
+values.
+\end{proof}
+
+\subsection*{A finite topology comparison}
+
+Take rows \texttt{AA} and \texttt{AC} at vertices $0,1$.
+Send $0$ to $2$ and $1$ to $3$ on arcs of duration $1/5$.
+Vertex $2$ can immediately enter $3$ or $4$. Each of $3,4$ leads to
+root $5$ in time $1/2$. The alternatives are a single parent $3$,
+a single parent $4$, and both parents with equal probabilities.
+Use $\mu=1/2$. The following synthetic scores use $m=65$ and
+exact root elimination. The printed values are rounded.
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule
+Gap rate & Parent $3$ & Parent $4$ & Equal pulse\\
+\midrule
+$0$ & $0.004485979324$ & $0.004882766953$ & $0.004684373138$\\
+$4$ & $0.005074041960$ & $0.005113108587$ & $0.005134855567$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The finite-edge bound is below $1.6\cdot10^{-11}$ in each case.
+Without a crossover the two tokens on the first chromosome make a
+single parental choice, giving the exact average of the two endpoint
+scores. At rate four they can reach the pulse separately. The equal
+pulse beats either specified tree in this comparison.
+
+A second calculation at rate four uses $m=65$, $k=1400$. Each
+positive duration, gap rate, refresh rate and interior inheritance
+probability can increase independently by $10^{-10}$. The upper
+bounds of both tree boxes are below the lower bound of the trial at
+the pulse corner. The deficit bound for that trial against the
+union of these narrow boxes is less than $7.3\cdot10^{-8}$.
+These examples illustrate the choice of a dependence model and
+the meaning of the certificates. They do not identify a biological
+history from a short observation.
+
+\begin{thebibliography}{9}
+\bibitem{yu}
+Y. Yu, J. Dong, K. J. Liu and L. Nakhleh.
+Maximum likelihood inference of reticulate evolutionary histories.
+\emph{PNAS} 111 (2014), 16448--16453.
+\doi{10.1073/pnas.1407950111}.
+
+\bibitem{liu}
+K. J. Liu, J. Dai, K. Truong, Y. Song, M. H. Kohn and L. Nakhleh.
+An HMM-based comparative genomic framework for detecting
+introgression in eukaryotes.
+\emph{PLoS Computational Biology} 10 (2014), e1003649.
+\doi{10.1371/journal.pcbi.1003649}.
+
+\bibitem{mailund}
+T. Mailund et al.
+A new isolation with migration model along complete genomes infers
+very different divergence processes among closely related great ape
+species. \emph{PLoS Genetics} 8 (2012), e1003125.
+\doi{10.1371/journal.pgen.1003125}.
+
+\bibitem{kamm}
+J. A. Kamm, J. P. Spence, J. Chan and Y. S. Song.
+Two-locus likelihoods under variable population size and fine-scale
+recombination rate estimation.
+\emph{Genetics} 203 (2016), 1381--1399.
+\doi{10.1534/genetics.115.184820}.
+
+\bibitem{lohse}
+K. Lohse, R. J. Harrison and N. H. Barton.
+A general method for calculating likelihoods under the coalescent process.
+\emph{Genetics} 189 (2011), 977--987.
+\doi{10.1534/genetics.111.129569}.
+
+\bibitem{scar}
+F. Guo, I. Carbone and D. A. Rasmussen.
+Recombination-aware phylogeographic inference using the structured
+coalescent with ancestral recombination.
+\emph{PLoS Computational Biology} 18 (2022), e1010422.
+\doi{10.1371/journal.pcbi.1010422}.
+\end{thebibliography}
+\end{document}

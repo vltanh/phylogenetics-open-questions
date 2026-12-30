@@ -1,0 +1,7 @@
+# Verification record
+
+[Lean 4.37.0-rc1](../lean/lean-toolchain) and its [pinned dependencies](../lean/lake-manifest.json) compile the proof library and exported Solution. The [axiom report](axiom-audit.txt) lists the dependencies of library results and their exported counterparts. The proof audit checks all declarations of the local library and Solution. The exported statements pass Comparator with the default Lean kernel, verified Con-Ron and NanoDa.
+
+[Independent tests](../checks/verify.py) compute unit edit distances by dynamic programming on spaced supports and compare the generated words with exact clique partitions. The tests enumerate simple regular triple systems on six elements, solve the original question by complementary pairs and the encoded question by covering the line graph with cliques found from Hamming distances alone. The worked positive and negative examples exercise further block sizes, both center constructions and exchanges of the center with each leaf.
+
+[One-letter checks](../checks/check_reduction.py) compute communication weights from actual shortest paths, enumerate all graphs and guides on six leaves with block size three, and test literal alignment columns and metric inequalities on sample inputs. The results are compared with the [regression data](../checks/verification.json). See the [proof map](FORMALIZATION.md) and [commands](../VERIFICATION.md).

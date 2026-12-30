@@ -1,4 +1,8 @@
-import QuartetOracle.Reach
+module
+
+public import QuartetOracle.Reach
+
+@[expose] public section
 
 namespace QuartetOracle
 

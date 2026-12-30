@@ -1,5 +1,8 @@
-import LeafBudget.Hierarchy
+module
 
+public import LeafBudget.Hierarchy
+
+@[expose] public section
 namespace LeafBudget
 
 theorem score_le_mass {ι : Type*} (I : Finset ι) (t : ι → Triplet)
@@ -12,7 +15,7 @@ theorem score_le_mass {ι : Type*} (I : Finset ι) (t : ι → Triplet)
   intro i hi
   by_cases hd : Displays S H (t i)
   · simp [hd, hd.1]
-  · simp only [hd, if_false]
+  · simp only [hd, ite_false]
     split_ifs
     · exact hw i hi
     · exact le_rfl

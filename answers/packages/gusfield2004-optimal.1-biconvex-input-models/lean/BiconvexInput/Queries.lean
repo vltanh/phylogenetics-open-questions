@@ -80,12 +80,12 @@ private theorem indicator_coupling {Cell I Out : Type*}
   by_cases hq : cell i ∈ D.transcript base
   · have h₀ := bit_nonneg (D.eval base ≠ answer₀)
     have h₁ := bit_nonneg (D.eval (changed i) ≠ answer i)
-    simp only [bit, if_pos hq]
+    simp only [bit, ite_eq_left hq]
     simpa only [bit] using (show (1 : ℝ) ≤ 1 + bit (D.eval base ≠ answer₀) +
       bit (D.eval (changed i) ≠ answer i) by linarith)
   by_cases he₀ : D.eval base ≠ answer₀
   · have h₁ := bit_nonneg (D.eval (changed i) ≠ answer i)
-    simp only [bit, if_neg hq, if_pos he₀, zero_add]
+    simp only [bit, ite_eq_right hq, ite_eq_left he₀, zero_add]
     simpa only [bit] using (show (1 : ℝ) ≤ 1 + bit (D.eval (changed i) ≠ answer i) by
       linarith)
   by_cases he₁ : D.eval (changed i) ≠ answer i
@@ -150,7 +150,7 @@ theorem randomized_query_bound {Seed Cell I Out : Type*}
   calc
     (1-2*ε) * (Fintype.card I : ℝ) = ∑ i : I, (1-2*ε) := by
       simp [mul_comm]
-      <;> ring
+      ring
     _ ≤ ∑ i : I, expectation weight
         (fun s => bit (cell i ∈ (algorithm s).transcript base)) :=
       Finset.sum_le_sum (fun i _ => hi i)

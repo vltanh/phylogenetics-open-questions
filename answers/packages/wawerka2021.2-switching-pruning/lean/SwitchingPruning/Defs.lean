@@ -1,9 +1,13 @@
-import Mathlib
+module
 
-/-! Canonical theorem-free definitions. Source-reviewed draft, not compiled.
-The graph relation is literal; a switching picks one actual incoming arc at
-each nonroot vertex. `Live` refers to leaf pruning BEFORE unary suppression. -/
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Data.Fintype.Sum
+public import Mathlib.Data.Nat.Find
+public import Mathlib.Tactic.DeriveFintype
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Tactic.NormNum
 
+@[expose] public section
 namespace SwitchingPruning
 
 open scoped BigOperators
@@ -42,8 +46,7 @@ def ReachAvoid {V : Type*} (N : RankedNetwork V) (S : Set V) (v : V) : Prop :=
 def LeavesReachable {V : Type*} (N : RankedNetwork V) (L S : Set V) : Prop :=
   N.root ∉ S ∧ ∀ l ∈ L, ReachAvoid N S l
 
-/-- An ordinary loop-free cubic graph given by endpoints and three distinct
-incident-edge ports at each vertex. This is input data, not a result oracle. -/
+/-- The ports list the distinct incident edges at each vertex of a loop-free cubic graph. -/
 structure CubicGraph (n m : ℕ) where
   tail : Fin m → Fin n
   head : Fin m → Fin n

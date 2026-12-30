@@ -1,215 +1,394 @@
 \documentclass[11pt]{article}
-\usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm,booktabs,longtable,array}
+\usepackage[hmargin=1in,vmargin=0.9in]{geometry}
 \usepackage[T1]{fontenc}
-\usepackage{lmodern}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype}
 \usepackage[hidelinks]{hyperref}
-\newtheorem{theorem}{Theorem}
-\newtheorem{lemma}[theorem]{Lemma}
-\newcommand{\st}{\,|\,}
-\title{An exponential output-size obstruction for\protect\\legal separators with missing character data}
+\hypersetup{pdftitle={Enumerating legal minimal separators with missing character data},pdfauthor={The-Anh Vu-Le}}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}[lemma]{Theorem}
+\newcommand{\splitset}{\operatorname{split}}
+\title{Enumerating legal minimal separators\\with missing character data}
 \author{The-Anh Vu-Le}
-\date{Research draft, 29 November 2026}
+\date{}
 \begin{document}
 \maketitle
 \begin{abstract}
-Gusfield asked whether the polynomial bound, for fixed state alphabet, on
-enumerating legal minimal separators of complete character data extends to
-missing data. For every integer $r\geq 1$, we give a binary partial-character
-matrix with $2r+2$ characters and $5r+2$ taxa whose partition-intersection graph
-has exactly $2^r$ minimal separators of one specified vertex pair. Every one
-of those separators is legal. Every row observes exactly two characters, both
-states occur in every character, the graph is connected, and the data admit
-an explicit perfect-phylogeny completion. Thus feasibility and a fixed binary
-alphabet do not rescue an algorithm that explicitly lists all legal minimal
-separators. The construction is the standard parallel-path separator example
-encoded as nondegenerate binary character data; no novelty claim is made for
-the underlying graph example. The accompanying Lean source is a reviewed
-draft, not a compiled or kernel-verified development.
+Gusfield asked whether the complete-data bound for listing legal
+minimal separators extends to missing data. For $n$ taxa, $m$
+characters, at most $k$ states and at most $h$ missing entries per
+column, the list has size at most $m2^{k+h}$ and can be computed in
+$O(2^{k+h}nm^2)$ time. Without the bound on missing entries the
+answer is negative. A compatible binary matrix with $5r+2$ taxa
+and $2r+2$ characters has exactly $2^r+1$ legal minimal separators
+of the states of a single character for $r\ge1$. The $2^r$ branch
+choices each occur in an inclusion-minimal parallel cover of all
+same-character pairs. We give the exact crossing count within this
+family.
 \end{abstract}
 
-\section{Question and scope}
-For a partial matrix $M$ with entries in $\{0,1,?\}$, the
-partition-intersection graph $G(M)$ has a vertex $(c,b)$ for each observed
-state $b$ of character $c$. Distinct characters' state vertices are adjacent
-exactly when some taxon observes both states. A vertex set is \emph{legal} if
-it contains at most one state of each character. A minimal $s,t$ separator
-avoids $s,t$, disconnects them, and has no proper subset that disconnects
-them. Such a set is a minimal separator in the convention used in
-\cite{gusfield}.
+\section{Missing entries and row splits}
 
-The catalogue question \texttt{gusfield2010.2} refers to Section 4.3.1,
-Theorem 7, of the journal version of \cite{gusfield}. The corresponding
-statement and question are Theorem 5 and the following paragraph of the
-public RECOMB version \cite{recomb}. For complete data the running-time
-bound is $O(2^k n m^2)$, with $k$ states, $n$ taxa and $m$ characters. We
-address explicit enumeration in the presence of missing entries. We do
-not infer hardness of the compatibility decision problem or rule out a
-compact formulation that avoids enumeration. Later algorithms with
-running time polynomial in the \emph{number of separators} are consistent
-with this obstruction \cite{gysel}.
+A taxon is a row of a partial character matrix $M$. The
+partition-intersection graph has one vertex $(c,b)$ for each
+observed state $b$ of character $c$. Distinct columns' state
+vertices are adjacent exactly when they occur in some common row.
+Each row therefore induces a clique, possibly empty. A set $K$
+\emph{separates} $s,t$ if it avoids them and leaves no walk from
+$s$ to $t$. It is a minimal $s,t$ separator if every proper subset
+restores a walk. A minimal separator is minimal for some pair.
+It is legal if it contains at most one state per character.
 
-\section{A literal binary matrix}
-Use the characters
-\[
- C_r=\{s,t\}\cup\{a_i,b_i:1\leq i\leq r\}.
-\]
-Write $p(s)=t$ and $p(c)=s$ for every $c\neq s$. All entries not explicitly
-specified below are missing. For each $i$, include three taxa observing,
-respectively,
-\[
- (s=0,a_i=0),\qquad(a_i=0,b_i=0),\qquad(b_i=0,t=0).
-\]
-For every $c\in C_r$, include one further taxon $w_c$ observing
-$(c=1,p(c)=0)$. The rows are distinct. There are $3r+(2r+2)=5r+2$ rows and
-$2r+2$ columns. Each row observes precisely two different characters.
+Theorem 7 of Gusfield~\cite[p.~394]{gusfield} lists all legal
+minimal separators of size less than $m$ in $O(2^k nm^2)$ time
+when the data are complete. Section 4.3.1 asks about missing
+entries in connection with a smaller integer linear program.
+The conference version~\cite[Theorem 5]{recomb} poses the same
+question. We use the strict size cutoff throughout.
 
-\begin{lemma}\label{lem:matrix}
-The zero-state vertices of $G(M_r)$ induce precisely the $r$ internally
-disjoint paths
-\[
- (s,0)-(a_i,0)-(b_i,0)-(t,0).
-\]
-Each one-state vertex $(c,1)$ has precisely the single neighbor $(p(c),0)$.
-Both states of every character occur. For $r\geq1$ the graph is connected.
+A component of the surviving graph is full if it has a neighbour
+of each member of $K$. Define $\splitset(P)$ for a set of taxa $P$
+to consist of all state vertices observed both in $P$ and outside it.
+
+\begin{lemma}\label{lem:full}
+A set $K$ is a minimal $s,t$ separator exactly when $s,t$ survive
+in distinct full components.
 \end{lemma}
 \begin{proof}
-The three taxa of branch $i$ contribute precisely its three zero-state
-edges. The row $w_c$ contributes only the edge from $(c,1)$ to $(p(c),0)$.
-No row contains any other observed pair. The witness rows supply every
-one-state. The zero-states of $s,t$ occur in $w_t,w_s$, and those of
-$a_i,b_i$ occur on their branch rows. The paths join all zero-states and
-the remaining vertices are pendant.
+For $z\in K$, restore just $z$. Minimality gives a walk from
+$s$ to $t$ that must use $z$. Its initial segment before the
+first visit to $z$ reaches a neighbour of $z$ from $s$ outside
+$K$. Reversing the walk gives such a neighbour on the $t$ side.
+Conversely, when a proper subset is removed, choose any restored
+$z$. Concatenate surviving walks to its neighbours in the two
+components through $z$. This is the full-component criterion
+used in~\cite[Theorem 6]{gusfield}.
 \end{proof}
 
-\begin{lemma}\label{lem:completion}
-Replacing every missing entry of $M_r$ by zero gives a perfect phylogeny
-on a star with the taxa as its leaves.
+For column $c$, put all taxa observed in a common state into
+one block per state. Give each missing entry its own singleton
+block. Write $k_c$ and $h_c$ for the respective numbers of observed
+states and missing entries. Thus there are $k_c+h_c$ blocks.
+
+\begin{lemma}\label{lem:split}
+Let $K$ be a minimal $s,t$ separator and let $P$ be the rows
+meeting the surviving component of $s$. Then $\splitset(P)=K$.
+For any column $c$ with no state in $K$, the set $P$ is a union
+of blocks of $c$.
 \end{lemma}
 \begin{proof}
-Label the center by the all-zero vector and each leaf by its completed
-row. In character $c$ the one-state occurs only at leaf $w_c$; its fibre
-is connected. The zero-state fibre is the center together with every
-other leaf, also connected. These assignments agree with all observed
-entries. Hence every character has connected state fibres on the same
-tree, which is precisely the required convexity condition.
+If $z\in K$, Lemma~\ref{lem:full} gives neighbours of $z$ in the
+components of $s$ and $t$. Rows witnessing these adjacencies
+contain $z$. The first row lies in $P$, the second outside $P$
+because the surviving entries of a row are a clique. Conversely,
+all rows containing a surviving vertex belong to $P$ together or
+lie outside $P$ together. No surviving vertex is split. This
+argument also proves the block assertion for every observed state
+of $c$. A missing entry can take either side independently.
+Rows that lose all their entries lie outside $P$.
 \end{proof}
 
-\section{All minimal separators of the distinguished pair}
-Let $s_0=(s,0)$ and $t_0=(t,0)$. For a function
-$f:\{1,\ldots,r\}\to\{0,1\}$ define
-\[
- S_f=\{(a_i,0):f(i)=0\}\cup\{(b_i,0):f(i)=1\}.
-\]
+Choose a set $D$ of columns. For each $c\in D$ and each binary
+assignment to its blocks, form the rows $P$ on the first side and
+produce $\splitset(P)$ as a candidate.
 
-\begin{theorem}\label{thm:exact}
-A set $S$ is a minimal $s_0,t_0$ separator of $G(M_r)$ if and only if
-$S=S_f$ for a unique binary function $f$. Every such separator is legal.
-In particular, the number of these minimal separators is exactly $2^r$,
-and each contains $r$ vertices.
+\begin{lemma}\label{lem:coverage}
+The candidates include every minimal separator of size below $|D|$.
+\end{lemma}
+\begin{proof}
+Such a separator uses fewer than $|D|$ columns. Some $c\in D$
+is untouched, so the assignment in Lemma~\ref{lem:split}
+produces this separator.
+\end{proof}
+
+\begin{theorem}\label{thm:enumerate}
+Retain candidates of size below $|D|$ that are legal and leave
+at least two full components. Discard duplicates. This returns
+exactly the legal minimal separators below that cutoff. Taking
+all columns gives the list requested in Theorem 7.
 \end{theorem}
 \begin{proof}
-First consider any deleted set $D$ avoiding $s_0,t_0$, including sets
-containing one-state vertices. If a branch retains both of its internal
-zero-state vertices, that three-edge path survives. Conversely, if every
-branch loses at least one of its two internal vertices, there is no path
-between the endpoints. To see the converse without assuming a simple
-path in advance, place $s_0$ and all $(a_i,0)$ on one side and $t_0$ and
-all $(b_i,0)$ on the other; place each pendant vertex on its neighbor's
-side. The only edges between sides are the branch middle edges, and
-none survives. Thus
-\[
- s_0\not\leftrightarrow t_0\text{ in }G(M_r)-D
- \quad\Longleftrightarrow\quad
- \forall i,\ (a_i,0)\in D\text{ or }(b_i,0)\in D.\tag{1}
-\]
-Each $S_f$ meets every branch, so it separates. Restoring its selected
-vertex on any branch restores the entire branch path. Any proper subset
-therefore fails to separate, establishing minimality.
-
-If $S$ is minimal, (1) lets us choose one vertex of $S$ on every branch,
-giving $S_f\subseteq S$. The set $S_f$ already separates, so minimality
-forces equality. Different choices give different sets, since the
-presence of $(a_i,0)$ recovers $f(i)$. Finally, these sets use only
-zero-states of pairwise distinct characters; they are legal. There are
-two independent choices on each of $r$ branches.
+Lemma~\ref{lem:coverage} gives coverage. Lemma~\ref{lem:full}
+makes the test necessary and sufficient, using an observed state
+vertex of each full component as representative. This includes
+the empty separator when the graph is disconnected.
 \end{proof}
 
-The enumeration consequence is unconditional: for fixed $k=2$, the proposed
-complete-data time bound would be polynomial in $r$ on this family, while
-the required explicit output has at least $2^r$ distinct sets. Even writing
-one record per set exceeds any polynomial bound. This argument concerns
-the literal enumeration extension, not every way to exploit legal
-separators. The examples have many missing entries; they do not rule out
-bounds under additional coverage hypotheses or probabilistic explanations
-for the smaller separator counts observed in applications.
+\begin{theorem}\label{thm:bound}
+Column $c$ produces at most $2^{k_c+h_c}$ distinct candidates.
+The number of retained sets is at most
+$\sum_{c\in D}2^{k_c+h_c}$. With $D$ all columns, $k_c\le k$
+and $h_c\le h$, the bound on candidates and outputs is $m2^{k+h}$.
+\end{theorem}
+\begin{proof}
+There is one bit per observed state and one per missing taxon
+of the chosen column. Each assignment gives one set. Taking
+unions adds at most the sum of the list sizes, and filtering can
+only lower this bound. For the uniform estimate replace each
+exponent by its upper bound.
+\end{proof}
 
-\section{Lean correspondence and reproducibility}
-The source follows the proof above. \texttt{matrix} is a genuine partial
-matrix, and \texttt{piAdj} is defined by co-observation of entries.
-\texttt{Avoid} is an inductively defined finite walk in the graph after
-vertex deletion. \texttt{MinimalSeparator} quantifies over every proper
-subset, rather than defining minimality by the desired branch condition.
-\texttt{ConvexStarCompletion} checks agreement with observations and
-connected state fibres on the explicit star.
+\paragraph{Running time.}
+Use integer labels for taxa and observed states, storing the two
+directions of the incidence lists between them. Each observation
+contributes one incidence. For one assignment mark membership in
+$P$ and record the sides on which each state occurs. This computes
+the splitting set and the legality test in $O(nm)$ time.
+To test fullness, traverse the surviving state vertices through
+their incident rows. Process each such row once. It belongs to
+one component through its surviving states. Each deleted state
+in that row has a neighbour in this component. Count distinct
+deleted states per component by stamping them with the component
+index. Ignore rows without surviving states. This takes another
+$O(nm)$ time even when many observed pairs occur together.
 
-\begin{center}\small
-\begin{tabular}{p{0.32\linewidth}p{0.59\linewidth}}
+A binary trie on the incidence vectors of candidate sets over
+the observed state vertices removes duplicates within the same
+per-candidate time. For nonempty dimensions the total time with
+all columns is therefore
+\[
+ O\!\left(nm\sum_c 2^{k_c+h_c}\right)
+ \ \subseteq\ O(2^{k+h}nm^2)
+\]
+in the indexed word model. For cutoff $\ell<m$ inclusive, one
+can select the $\ell+1$ columns with smallest $k_c+h_c$.
+At $h=0$ the complete-data time bound follows. Any fixed bound
+on missing entries per column preserves that dependence on $n,m,k$.
+
+\section{Binary matrices with large output}
+
+For $r\ge1$, take columns $s,t,a_i,b_i$ with $1\le i\le r$ and
+put $p(s)=t$, $p(c)=s$ for $c\ne s$. Specify the observed entries
+of the following rows, leaving all others missing.
+\begin{center}
+\begin{tabular}{@{}lll@{}}
 \toprule
-Paper assertion & Lean declarations in \texttt{MissingSeparators}\\
+Row & First observation & Second observation\\
 \midrule
-Matrix size and observations & \texttt{column\_card}, \texttt{row\_card},
-\texttt{row\_support\_two}, \texttt{both\_states\_observed}\\
-Lemma~\ref{lem:matrix}, adjacency & \texttt{piAdj\_iff}\\
-Lemma~\ref{lem:completion} & \texttt{completion\_true\_iff},
-\texttt{convex\_star\_completion}\\
-Equation (1) & \texttt{separation\_iff}\\
-Theorem~\ref{thm:exact}, minimality and classification &
-\texttt{cut\_minimal}, \texttt{minimal\_iff\_choice}, \texttt{cut\_injective}\\
-Theorem~\ref{thm:exact}, legality and count &
-\texttt{cut\_legal}, \texttt{family\_sound}, \texttt{separator\_family\_card}\\
-Theorem~\ref{thm:exact}, separator size & \texttt{cutFin\_card}\\
-Distinct rows and graph connectivity & \texttt{matrix\_injective}, \texttt{piAdj\_connected}\\
+Start of branch $i$ & $s=0$ & $a_i=0$\\
+Middle of branch $i$ & $a_i=0$ & $b_i=0$\\
+End of branch $i$ & $b_i=0$ & $t=0$\\
+Witness $w_c$ for each column $c$ & $c=1$ & $p(c)=0$\\
 \bottomrule
 \end{tabular}
 \end{center}
-The proof modules \texttt{Main} and \texttt{Extras} cover every finite
-construction claim above, including connectedness, distinct rows and
-separator sizes. The output-writing complexity consequence is a mathematical
-argument in the text; machine-cost semantics are not formalized.
-There are no problem-specific
-axioms or admitted proofs in the library or solution. Intentional
-\texttt{sorry} placeholders appear only in the independent Challenge.
-No compiler, kernel, comparator, or NanoDa run is claimed; these files
-require replay before being called machine verified.
 
-The independent Python check constructs the matrix, derives its graph
-from the observed entries, and uses ordinary graph searches. It exhausts
-all endpoint-avoiding deleted sets for $0\leq r\leq3$, checks every
-constructed separator for $0\leq r\leq10$, and checks the star's literal
-state fibres. The finite computations are supplementary evidence; the
-argument proves the assertions for every $r$.
+\begin{lemma}\label{lem:matrix}
+The matrix $M_r$ has $2r+2$ columns and $5r+2$ distinct rows.
+Every row observes exactly two columns and every column exhibits
+both states.
+\end{lemma}
+\begin{proof}
+The branches supply $2r$ internal columns in addition to $s,t$
+and $3r$ rows. There is one witness per column. The branch rows
+have distinct pairs of observed columns. Each witness is identified
+by its unique one and $p(c)\ne c$. The witness rows give every
+one-state and give zeros for $s,t$ in $w_t,w_s$, respectively.
+Each internal column occurs at zero on its branch.
+\end{proof}
 
-\section*{Attribution and review}
-Parallel paths are a standard exponential-separator construction in graph
-algorithms. Our contribution here is the explicit translation to binary
-partial-character matrices satisfying the promises above and the
-source-level formalization of that translation. We have not established
-publication priority for this particular application. The original and
-later sources were checked for scope; absence of a matching statement in
-the material examined is not a proof of novelty. The-Anh Vu-Le directed
-the project. OpenAI Codex drafted the mathematics, code, and manuscript.
-No human mathematical review is claimed.
+Write $c_j$ for vertex $(c,j)$ and abbreviate $(a_i,0),(b_i,0)$
+by $A_i,B_i$.
 
+\begin{lemma}\label{lem:graph}
+The zero-state vertices induce paths
+$s_0,A_i,B_i,t_0$ with no further edges. Each $c_1$ is pendant
+at $p(c)_0$. The graph is connected for $r\ge1$.
+\end{lemma}
+\begin{proof}
+A branch row contributes exactly its indicated zero-state edge.
+A witness contributes just the edge from its one-state to its
+designated zero-state. Every zero-state reaches $s_0$ using a
+branch, and each one-state reaches a zero-state.
+\end{proof}
+
+\begin{lemma}\label{lem:star}
+Filling every missing entry with zero gives a perfect phylogeny
+on a star with one leaf per taxon.
+\end{lemma}
+\begin{proof}
+Use a centre labelled by the all-zero vector and leaves labelled
+by their completed rows. The star is connected and acyclic. Its
+leaves are exactly the taxa since the centre degree is $5r+2$
+by Lemma~\ref{lem:matrix}. For each column $c$ the one-state
+fibre consists solely of leaf $w_c$. The zero-state fibre contains
+the centre and every other leaf. Both fibres are connected and
+the labels agree with all observations. Distinct taxa can have
+the same completed vector.
+\end{proof}
+
+\begin{lemma}\label{lem:hit}
+For any deleted set avoiding $s_0,t_0$, those vertices are
+disconnected iff every branch loses $A_i$ or $B_i$.
+\end{lemma}
+\begin{proof}
+An untouched branch gives a surviving walk by
+Lemma~\ref{lem:graph}. Put $s_0$ and all $A_i$ on one side,
+$t_0$ and all $B_i$ on the other. Put each pendant vertex on
+its neighbour's side. Only middle edges cross, and none survives
+if every branch is hit. Thus every surviving walk stays on one side.
+\end{proof}
+
+For a bit vector $f$ of length $r$, define
+\[
+ S_f=\{A_i:f_i=0\}\cup\{B_i:f_i=1\}.
+\]
+This is the parallel-path construction of
+Berry, Pogorelcnik and Simonet~\cite[Figure 3]{berry} on the
+zero-state vertices.
+
+\begin{theorem}\label{thm:paths}
+The minimal $s_0,t_0$ separators are exactly the $2^r$ distinct
+sets $S_f$. Each is legal and has size $r$.
+\end{theorem}
+\begin{proof}
+Every choice hits all branches by construction, so separates by
+Lemma~\ref{lem:hit}. Restoring a chosen vertex restores its
+branch path of Lemma~\ref{lem:graph}. Conversely, a separator
+contains a choice since it hits every branch. Minimality forces
+equality. Membership of $A_i$ recovers the bit $f_i$. The chosen
+vertices have distinct columns and there is one per branch.
+\end{proof}
+
+\begin{theorem}\label{thm:mono}
+For $r\ge1$ the minimal separators of the two states $s_0,s_1$
+of one character are exactly $\{t_0\}$ and all $S_f$. All
+$2^r+1$ are legal and smaller than the column count.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:graph}, the sole neighbour of $s_1$ is $t_0$.
+Thus $\{t_0\}$ separates and is minimal by connectivity. A minimal
+separator containing $t_0$ must be this singleton. When both
+$s_1$ and $t_0$ survive, a walk from $s_0$ reaches one iff it
+reaches the other, by the pendant edge. This remains true after
+restoring any removed vertices. Theorem~\ref{thm:paths} gives
+precisely the choices for the other minimal separators. All sets
+are legal and have size $1$ or $r$, below $2r+2$ by
+Lemma~\ref{lem:matrix}.
+\end{proof}
+
+\section{Crossing pairs and parallel covers}
+
+A separator $S$ crosses $T$ if it separates two vertices of $T$.
+A parallel family has no crossing pair. Gusfield's Theorem MSPN
+\cite[Theorem 3]{gusfield} asks for a parallel family of legal
+minimal separators covering every same-character pair, meaning
+that some member separates that pair.
+
+\begin{theorem}\label{thm:cover}
+For $r\ge1$, each $Q_f=\{\{s_0\},S_f\}$ is an inclusion-minimal
+such cover. The $Q_f$ are distinct.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:mono} handles the pair of $s$. Every other
+one-state is pendant at $s_0$ by Lemma~\ref{lem:graph}. Deleting
+$s_0$ therefore separates each other pair and is minimal by
+connectivity. The singleton cannot be crossed. On removing it
+all vertices of $S_f$ can still reach $t_0$ along their branches,
+so it does not cross $S_f$ either.
+
+Only $S_f$ can cover the pair of $s$, since deleting $s_0$ removes
+an endpoint. Only the singleton can cover the pair of $a_1$.
+Indeed, $S_f$ either removes $A_1$ or leaves the walk from $A_1$
+through $s_0$ to $(a_1,1)$. Both members are therefore necessary.
+Theorem~\ref{thm:paths} makes the families distinct, since no
+choice contains $s_0$.
+\end{proof}
+
+\begin{lemma}\label{lem:cross}
+$S_f$ crosses $S_g$ iff $f_i=1,g_i=0$ for some $i$ and
+$f_j=0,g_j=1$ for some $j$.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:graph}, after removing $S_f$ each surviving
+$A_i$ reaches $s_0$ and each surviving $B_i$ reaches $t_0$.
+No middle edge survives, and the pendants cannot connect these
+sides. A crossing therefore needs a surviving vertex of $S_g$
+on each side. These are exactly the two stated differences.
+\end{proof}
+
+\begin{theorem}\label{thm:count}
+The number of ordered crossing pairs among the choices is
+$4^r-2\cdot3^r+2^r$.
+\end{theorem}
+\begin{proof}
+There are $4^r$ ordered pairs. By Lemma~\ref{lem:cross} the
+noncrossing ones lie in the union of the coordinatewise relations
+$f\le g$ and $g\le f$. Each relation admits three bit pairs
+per position and thus $3^r$ pairs. Their intersection consists
+of $2^r$ equal pairs. Subtract the union size.
+\end{proof}
+
+\section{Output size}
+
+\begin{lemma}\label{lem:size}
+The full filtered list for $M_r$ contains the same-character
+family above and has size at least $2^r+1$ for $r\ge1$.
+\end{lemma}
+\begin{proof}
+The endpoints are observed by Lemma~\ref{lem:matrix}.
+Theorem~\ref{thm:mono} gives minimality, legality and the strict
+size bound. Apply Theorem~\ref{thm:enumerate}.
+\end{proof}
+
+\begin{lemma}\label{lem:growth}
+For nonnegative integers $a,d,r$ with
+$r\ge(d+1)a(d+1)^d$, one has $a(r+1)^d<2^r$.
+\end{lemma}
+\begin{proof}
+Put $q=\lfloor r/(d+1)\rfloor$. Then $a(d+1)^d\le q<2^q$,
+$r+1\le(d+1)(q+1)$ and $q+1\le2^q$. Thus
+\[
+ a(r+1)^d\le a(d+1)^d(q+1)^d
+ < 2^q(2^q)^d\le2^r .
+\]
+\end{proof}
+
+\begin{theorem}\label{thm:obstruction}
+For every fixed $a,d$ the output eventually exceeds $a(r+1)^d$.
+In particular it exceeds every constant multiple of $2^k nm^2$
+on this binary family.
+\end{theorem}
+\begin{proof}
+Combine Lemmas~\ref{lem:size} and~\ref{lem:growth}. By
+Lemma~\ref{lem:matrix},
+$2^k nm^2=4(5r+2)(2r+2)^2\le80(r+1)^3$.
+Apply the first assertion to degree three, rounding a constant
+multiple up to an integer.
+\end{proof}
+
+Writing even one record per separator precludes the proposed
+explicit enumeration time. The obstruction persists when only
+separators of a single same-character pair are requested. It
+also affects formulations that introduce a variable per eligible
+separator and an inequality per crossing pair. It does not rule
+out an implicit representation or a smaller formulation that
+avoids listing this family. Algorithms polynomial in the number
+of minimal separators~\cite{gysel} have a different guarantee.
+
+\paragraph{Verification scope.}
+Lean proves the labelled finite statements, including the
+candidate and fullness criteria, the count and growth inequalities,
+the star with connected state fibres and the parallel-cover
+witnesses. The indexed implementation, its time and output costs,
+and the interpretation of MSPN as a criterion for compatibility
+are outside the kernel proofs. Small-instance checks compare the
+listing algorithm with explicit graph searches over deleted sets.
+
+\small
 \begin{thebibliography}{9}
+\raggedright
 \bibitem{gusfield} D. Gusfield.
 The Multi-State Perfect Phylogeny Problem with Missing and Removable Data:
 Solutions via Integer-Programming and Chordal Graph Theory.
 \emph{Journal of Computational Biology} 17 (2010), 383--399.
-\href{https://doi.org/10.1089/cmb.2009.0200}{doi:10.1089/cmb.2009.0200}.
-\bibitem{recomb} D. Gusfield. Conference version of the preceding article.
+\url{https://doi.org/10.1089/cmb.2009.0200}.
+\bibitem{recomb} D. Gusfield. Conference version.
 \emph{RECOMB 2009}, LNCS 5541, 294--310.
 \url{https://csiflabs.cs.ucdavis.edu/~gusfield/recomb09galleys.pdf}.
+\bibitem{berry} A. Berry, R. Pogorelcnik and G. Simonet.
+An Introduction to Clique Minimal Separator Decomposition.
+\emph{Algorithms} 3 (2010), 197--215.
+\url{https://doi.org/10.3390/a3020197}.
 \bibitem{gysel} R. Gysel. Potential Maximal Clique Algorithms for Perfect
 Phylogeny Problems. 2013. \url{https://arxiv.org/abs/1303.3931}.
 \end{thebibliography}

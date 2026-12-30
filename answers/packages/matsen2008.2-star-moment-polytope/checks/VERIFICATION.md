@@ -1,45 +1,31 @@
 # Verification record
 
-## Status
+## Model and claims
 
-- Built the package with the pinned Lean and Mathlib versions.
-- Audited 229 project declarations. The proof dependencies were limited to
-  `propext`, `Quot.sound`, and `Classical.choice`.
-- Replayed all 16 Palomar Comparator targets from the Challenge and Solution
-  exports. The Lean and NanoDa kernels both accepted the Solution.
+The [manuscript](../docs/paper.pdf) starts from the conditional branch probabilities with a uniform root. Its endpoint reduction uses the [CFN model of Matsen, Mossel and Steel](https://doi.org/10.1007/s11538-007-9293-y). The closed fidelities include copying and complete randomization. Strict positivity in the lower bound and marginal examples describes the site law.
 
-The exact algebra and constructive certificate identities were independently
-reviewed. The independent Challenge contains 16 intentional statement
-placeholders.
+The elimination argument distinguishes odd coordinates of an auxiliary subset sum from the observed odd Fourier entries, which vanish. Support minimality concerns nonnegative normalized balanced rows. Facet tests are compared on the affine space of unit mass and zero odd coordinates. The exact minima for midpoint-closed rejection sets apply on this affine space and on strictly positive symmetric laws. On strictly positive laws the minimum counts arbitrary affine halfspaces in the original probabilities. A symmetry promise supplies the odd-coordinate equations. With only unit mass given, the inequalities enforcing symmetry enter the minimum.
 
-## Exact implementation checks
+The marginal obstruction is a statement about ordinary probability marginals along arbitrary injections. The small projected tests use averages, so an arbitrary full input still requires a full membership test.
 
-`python checks/verify.py` passed with integer/rational arithmetic:
+## Lean and manuscript
 
-| Check | Count |
-|---|---:|
-| Vertex inequalities and exact factorization | 69,977 |
-| Rational mixture reconstruction, at most three cardinalities | 2,910 |
-| Four-/five-taxon exact grid comparison | 4,050 |
-| Five-taxon raw probability/Fourier coordinates | 32 |
-| All proper marginal tests, n=6 through 200 | 19,305 |
-| Direct full Fourier computations, n=6 through 9 | 960 |
+The [local instructions](../SUBMISSION.md) reproduce the pinned build, declaration audit and comparison. Lean, NanoDa and Con-Ron in verified mode accept the Solution exports. The audit restricts the proof library to `propext`, `Classical.choice` and `Quot.sound`. The statement placeholders are confined to the independent Challenge. The Solution imports the proof library.
 
-These computations check the formulas independently. The Lean library and
-manuscript prove the infinite family uniformly.
+The [map](../docs/FORMALIZATION.md) identifies the proof module for each target. The route checker compares the numbered results cited inside each proof with the dependencies extracted from the proof terms, grouping declarations by manuscript label. The PDF check compares the source and rendered digests and checks the text for unresolved references.
 
-## Formal scope
+## Executable checks
 
-`InStar` is the exact finite convex hull of endpoint Fourier profiles from Matsen–Mossel–Steel (2008). The original continuous-time star process is represented through that established endpoint model. Both directions between the full model's moment projection and finite cardinality mixtures are proved by `full_star_projection` and `projection_realizable`, assembled as `full_projection_iff_halfspaces`. The Lean library proves full-law normalization, full Fourier moments, the ordinary finite marginal identity, uniform-active-triple membership, and full nonmembership for the infinite family.
+Run `python3 -B checks/verify.py` from the package directory. It calls [verify_full.py](verify_full.py) and [verify_layers.py](verify_layers.py) and checks the projection, reconstruction, degree-two densities and marginal examples in exact arithmetic.
 
-`normalized_four` and `normalized_five` are stated for the projection. The interpretation as exchangeable slices follows by symmetrizing active sets; no separate general permutation-averaging library is claimed. The O(n) arithmetic-operation count is the transparent loop count of the reference algorithm, not a formal RAM-cost proof or a bit-complexity theorem.
+* Through five leaves, compare the adjacency generator with direct pairing and support minimization of normalized rational rows. Reverse the odd-column order and compare final normals. For each normal check the endpoint slacks and the rank of the tight endpoints by integer elimination. Perturb a signed endpoint mixture to test each nonempty facet in isolation.
+* Compare the [quintet representatives](quintet_orbits.tsv) to the printed table and expand by all leaf permutations. Verify orbit sizes, disjointness and equality with the generated family.
+* Evaluate the conditional branch product directly on sign patterns. Test the Fourier transform and reconstruct the profile from the returned mixture weights. Include endpoint patterns and failures of normalization and symmetry.
+* Enumerate the graph witnesses for `(k,m) = (2,1)`, `(2,2)` and `(2,3)`. Compute their signed site tables, count strictly positive cases, check the edge obstruction and construct a nonnegative endpoint mixture for each distinct pair's midpoint by replacing a triangle.
+* For leaf counts from 3 through 128, maximize the packing exponent over all admissible integer pairs and check the rounded formula. From 6 onward, check the positive-input bound as well.
+* Match the omitted normals to endpoint evaluations at nonconstant sign patterns. Check equal masses and opposite slacks for the midpoint construction. Test every retained normal on a strictly positive table designed to violate only that test. Perturb the uniform law with odd characters to isolate each symmetry inequality.
+* Construct the signed monomial expansions of the recursive layers and evaluate them by subset summation. Check positivity, odd balance, the zero at the full marked set and the unique allowed deletion. Enumerate the final choices in small cases and check the central binomial bound.
+* Generate the scalar weights by solving the odd equations in pairs with rational arithmetic. Check the signs and vanishing conditions independently of the power series. Evaluate fixed-core rows by direct binomial formulas and subset transforms, then check the support and every odd equation.
+* Test the projected inequalities at cardinality vertices, reconstruct rational convex combinations, check small normalized grids, sum raw sign tables and test the explicit marginal witnesses.
 
-The polytope is closed: endpoint fidelities 0 and 1 are admitted. No positive-finite-component branch-length refinement is claimed.
-
-## Integration review
-
-The coordinating agent checked the mathematical scope and source correspondence,
-validated metadata against the official v0.4 schema, and checked written
-Challenge/Solution signature identity and definition independence. The manuscript
-PDF was rendered and visually reviewed. The archive is generated with a static
-source report and per-file SHA-256 manifest. Archive byte identity is checked.
+The Python programs and the quintet enumeration provide finite checks. The uniform Lean theorems concern the mathematical definitions in the [proof map](../docs/FORMALIZATION.md). The programs' arithmetic costs and memory use are outside their scope.

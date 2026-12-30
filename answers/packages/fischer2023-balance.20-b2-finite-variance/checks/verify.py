@@ -1,9 +1,5 @@
 #!/usr/bin/env python3
-"""Independent exact checks; this does not invoke Lean or prove the all-n claims.
-
-The reference moments use the source Markov root-split kernels. Small tree
-statistics are computed from leaf depths, independently of the Lean recursion.
-"""
+"""Check the formulas against root-split laws and depths of individual tree leaves."""
 from collections import defaultdict
 from fractions import Fraction as F
 from functools import lru_cache
@@ -96,11 +92,17 @@ def main():
         assert ym[n] == sum((F(1, j) for j in range(1, n)), F(0))
         if n > 1:
             assert pda_step(n, prev) == uv[n], ('PDA step', n)
+        if n < 4:
+            assert uv[n] == yv[n] == 0
+        else:
+            assert yv[n] > yv[n-1] and uv[n] > uv[n-1]
+            assert (uv[n] < yv[n]) if n <= 5 else (yv[n] < uv[n])
+        if n >= 6:
+            assert yv[n] <= 2 - 2*F(63, 256)*F(11, n+5) - F(5269, 3600) - F(1, 6) + F(1, n)
         prev = uv[n]
         assert catalan(n-1)*us[n] == catalan(n-1)-catalan(n)+catalan(n+1)-4*d_closed(n)
-    print('Both exact formulas, means, PDA recurrence, and second-moment coefficients: n=1..120.')
 
-    count = 0
+
     for k in range(10):
         ts = trees(k)
         assert len(ts) == len(set(ts)) == catalan(k)
@@ -116,8 +118,6 @@ def main():
             assert sum((entropy(u) for u in es), F(0)) == n*h+1
             assert sum((collision(u) for u in es), F(0)) == (n-F(1, 2))*q
             assert sum((entropy(u)**2 for u in es), F(0)) == n*h*h+2*h+q
-        count += len(ts)
-    print(f'Leaf-depth statistics, unique enumeration, and all leaf-growth identities: {count} plane trees, up to 10 leaves.')
 
     law = {(): F(1)}
     for n in range(1, 10):
@@ -132,11 +132,11 @@ def main():
             for u in grow(t):
                 nxt[u] += p/n
         law = dict(nxt)
-    print('Direct finite leaf-growth law matches root-split law, mean, variance, and collision moment: n=1..9.')
+
     out = Path(__file__).with_name('values.tsv')
-    out.write_text('n\tyule_mean\tyule_variance\tpda_mean\tpda_variance\n'+''.join(
+    assert out.read_text() == ('n\tyule_mean\tyule_variance\tpda_mean\tpda_variance\n'+''.join(
         f'{n}\t{ym[n]}\t{yv[n]}\t{um[n]}\t{uv[n]}\n' for n in range(1, 21)))
-    print('No Lean compilation, kernel checking, or Comparator run was performed.')
+    print("Exact root splits, depth averages, growth identities and variance ordering passed.")
 
 
 if __name__ == '__main__':

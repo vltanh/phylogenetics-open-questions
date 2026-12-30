@@ -1,5 +1,7 @@
-import GuideDegradation.Main
+module
+public import GuideDegradation.Main
 
+@[expose] public section
 namespace GuideDegradationChallenge
 open GuideDegradation Finset
 
@@ -218,6 +220,109 @@ theorem extremalSequence_valid {m : ℕ} (hm : 1 ≤ m) :
       (extremalSequence m n)) ∧
     (∀ n, loss (extremalSequence m (n+1)) (extremalSequence m 0) = 2*m) := by
   exact GuideDegradation.extremalSequence_valid hm
+
+end
+
+section
+
+
+theorem segment_size (k : ℕ) (p : BlockOrder) (a b : ℕ) (hb : b ≤ 4*k) :
+    (segment k p a b).card = b - a := by
+  exact GuideDegradation.segment_size k p a b hb
+
+end
+
+section
+
+
+theorem spine_size (k : ℕ) (hk : 3 ≤ k) (p : BlockOrder) :
+    (spine k p).card = 4*k-3 := by
+  exact GuideDegradation.spine_size k hk p
+
+end
+
+section
+
+
+theorem segment_is_block (k : ℕ) (p : BlockOrder) (b : Fin 4) :
+    segment k p (k*(p b).val) (k*((p b).val+1)) = univ.filter fun x => x.1 = b := by
+  exact GuideDegradation.segment_is_block k p b
+
+end
+
+section
+
+
+theorem forced_centroids (k : ℕ) (hk : 3 ≤ k) (p : BlockOrder) :
+    fourDecomposition k (spine k p) := by
+  exact GuideDegradation.forced_centroids k hk p
+
+end
+
+section
+
+
+theorem block_traces (k : ℕ) (p : BlockOrder) (b : Fin 4) :
+    traces k p b = (Icc 0 k).image fun t => (univ : Finset (Fin k)).filter fun i => i.val < t := by
+  exact GuideDegradation.block_traces k p b
+
+end
+
+section
+
+
+theorem no_blending (k : ℕ) (p : BlockOrder) (s : Finset (BlockLeaf k)) (hs : s ∈ spine k p)
+    (b c : Fin 4) (hb : splitsBlock k s b) (hc : splitsBlock k s c) : b = c := by
+  exact GuideDegradation.no_blending k p s hs b c hb hc
+
+end
+
+section
+
+
+theorem no_shared_split (k : ℕ) (hk : 3 ≤ k) :
+    Disjoint (spine k 1) (spine k crossed) := by
+  exact GuideDegradation.no_shared_split k hk
+
+end
+
+section
+
+
+theorem full_loss (k : ℕ) (hk : 3 ≤ k) :
+    loss (spine k crossed) (spine k 1) = 4*k-3 ∧
+    loss (spine k 1) (spine k crossed) = 4*k-3 := by
+  exact GuideDegradation.full_loss k hk
+
+end
+
+section
+
+
+theorem guide_selected (k : ℕ) (hk : 3 ≤ k) (C : Finset (BlockTree k))
+    (hC : mergerFamily k C) (R : BlockTree k) :
+    Optimal C (spine k crossed) R ↔ R = spine k crossed := by
+  exact GuideDegradation.guide_selected k hk C hC R
+
+end
+
+section
+
+
+theorem block_run_valid (k : ℕ) (hk : 3 ≤ k) (i : ℕ) :
+    blockStep k (blockRun k i) (blockRun k (i+1)) := by
+  exact GuideDegradation.block_run_valid k hk i
+
+end
+
+section
+
+
+theorem complete_degradation (k : ℕ) (hk : 3 ≤ k) (T : ℕ → BlockTree k)
+    (h0 : T 0 = spine k 1) (hstep : ∀ i, blockStep k (T i) (T (i+1))) (i : ℕ) :
+    T (i+1) = spine k crossed ∧ loss (T (i+1)) (T 0) = 4*k-3 ∧
+      loss (T 0) (T (i+1)) = 4*k-3 := by
+  exact GuideDegradation.complete_degradation k hk T h0 hstep i
 
 end
 

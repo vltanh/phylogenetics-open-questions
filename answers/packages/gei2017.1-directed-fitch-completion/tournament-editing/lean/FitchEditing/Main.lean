@@ -1,10 +1,10 @@
-import FitchEditing.Defs
+module
 
-/-! Source-reviewed Lean draft. It has not been compiled in this research run. -/
+public import FitchEditing.Defs
+
+@[expose] public section
 
 namespace FitchEditing
-
-open scoped BigOperators
 
 theorem tournament_pull {V W : Type*} (f : V → W) (hf : Function.Injective f)
     (T : Rel W) (hT : Tournament T) : Tournament (pull f T) := by
@@ -19,6 +19,7 @@ theorem symmetric_pull {V W : Type*} (f : V → W) (w : Weight W)
   intro x y
   exact hw (f x) (f y)
 
+/-- `lem:order` An ordered cotree has no series node. -/
 theorem ordered_noSeries {s : Shape} (c : Cotree s) (hc : c.Ordered) : c.NoSeries := by
   revert hc
   induction c with
@@ -29,6 +30,7 @@ theorem ordered_noSeries {s : Shape} (c : Cotree s) (hc : c.Ordered) : c.NoSerie
     · exact ⟨ihl hc.1, ihr hc.2⟩
     · exact ⟨ihl hc.1, ihr hc.2⟩
 
+/-- `lem:order` Ordered cotrees satisfy the Fitch restrictions. -/
 theorem ordered_fitch {s : Shape} (c : Cotree s) (hc : c.Ordered) : c.Fitch := by
   revert hc
   induction c with
@@ -39,6 +41,7 @@ theorem ordered_fitch {s : Shape} (c : Cotree s) (hc : c.Ordered) : c.Fitch := b
     · exact ⟨ihl hc.1, ihr hc.2, ordered_noSeries l hc.1⟩
     · exact ⟨ihl hc.1, ihr hc.2, ordered_noSeries r hc.2⟩
 
+/-- `lem:order` Ordered cotrees define tournaments. -/
 theorem ordered_tournament {s : Shape} (c : Cotree s) (hc : c.Ordered) :
     Tournament c.arc := by
   revert hc
@@ -88,6 +91,7 @@ theorem ordered_tournament {s : Shape} (c : Cotree s) (hc : c.Ordered) :
           | inl y => rfl
           | inr y => exact hr.reverse x y (by intro h; exact hxy (congrArg Sum.inr h))
 
+/-- `lem:order` Ordered cotrees are transitive. -/
 theorem ordered_transitive {s : Shape} (c : Cotree s) (hc : c.Ordered) :
     ∀ x y z, c.arc x y = true → c.arc y z = true → c.arc x z = true := by
   revert hc
@@ -123,6 +127,7 @@ theorem ordered_transitive {s : Shape} (c : Cotree s) (hc : c.Ordered) :
       · rfl
       · exact hr _ _ _ hxy hyz
 
+/-- `lem:price` The two backward block sums partition the cross weight. -/
 theorem back_partition {a b : Shape} (T : Rel (Shape.fork a b).Leaf)
     (w : Weight (Shape.fork a b).Leaf) (hT : Tournament T) :
     backLR T w + backRL T w = crossWeight w := by
@@ -173,7 +178,7 @@ private theorem cross_literal {a b : Shape} (m : Mode)
     rw [hT.reverse (.inl x) (.inr y) (by simp), hw (.inr y) (.inl x)]
     cases T (.inl x) (.inr y) <;> simp [mismatch, Mode.lr, Mode.rl, two_mul]
 
-/-- Lemma 2.1: the recursive evaluation counts the actual edited arcs. -/
+/-- `lem:price` The recursive cost counts literal directed edits. -/
 theorem editCost_eq_literal {s : Shape} (T : Rel s.Leaf) (w : Weight s.Leaf)
     (c : Cotree s) (hT : Tournament T) (hw : SymmetricWeight w) :
     editCost T w c = literalCost T w c := by
@@ -203,6 +208,7 @@ theorem editCost_eq_literal {s : Shape} (T : Rel s.Leaf) (w : Weight s.Leaf)
     rw [ihl (pull Sum.inl T) (pull Sum.inl w) hl wl,
       ihr (pull Sum.inr T) (pull Sum.inr w) hr wr]
 
+/-- `thm:round` Rounding gives an ordered cotree. -/
 theorem round_ordered {s : Shape} (T : Rel s.Leaf) (w : Weight s.Leaf)
     (c : Cotree s) : (round T w c).Ordered := by
   induction c with
@@ -236,7 +242,7 @@ private theorem round_recursive_le {s : Shape} (T : Rel s.Leaf) (w : Weight s.Le
     · simp only [editCost, crossCost]
       omega
 
-/-- Theorem 2.2: an explicit order costs no more than the input cotree. -/
+/-- `thm:round` Rounding does not increase the cost. -/
 theorem round_literal_le {s : Shape} (T : Rel s.Leaf) (w : Weight s.Leaf)
     (c : Cotree s) (hT : Tournament T) (hw : SymmetricWeight w) :
     literalCost T w (round T w c) ≤ literalCost T w c := by
@@ -257,7 +263,7 @@ private theorem ordered_pair_error {s : Shape} (T : Rel s.Leaf) (w : Weight s.Le
     rw [hT.reverse x y hxy, ho.reverse x y hxy, hw y x]
     cases T x y <;> cases c.arc x y <;> simp [mismatch]
 
-/-- Lemma 2.3: reversing an input arc requires exactly two arc edits. -/
+/-- `lem:double` Order cost is twice its backward weight. -/
 theorem ordered_cost_twice {s : Shape} (T : Rel s.Leaf) (w : Weight s.Leaf)
     (c : Cotree s) (hT : Tournament T) (hw : SymmetricWeight w)
     (hc : c.Ordered) : literalCost T w c = 2 * backwardCost T w c := by
@@ -271,14 +277,14 @@ theorem ordered_cost_twice {s : Shape} (T : Rel s.Leaf) (w : Weight s.Leaf)
   unfold backwardCost
   omega
 
-/-- The cost bound needed for extracting a feedback-arc solution. -/
+/-- `lem:double` The rounded order has backward weight at most half of the original price. -/
 theorem round_feedback_bound {s : Shape} (T : Rel s.Leaf) (w : Weight s.Leaf)
     (c : Cotree s) (hT : Tournament T) (hw : SymmetricWeight w) :
     2 * backwardCost T w (round T w c) ≤ literalCost T w c := by
   rw [← ordered_cost_twice T w (round T w c) hT hw (round_ordered T w c)]
   exact round_literal_le T w c hT hw
 
-/-- Theorem 3.1: all budgets, all sizes, and every cotree class containing orders. -/
+/-- `thm:budgets` Each cotree class containing the orders has the same thresholds. -/
 theorem all_budget_equivalence {V : Type*} (C : CotreeClass) (hC : ContainsOrders C)
     (T : Rel V) (w : Weight V) (hT : Tournament T) (hw : SymmetricWeight w)
     (budget : ℕ) :
@@ -298,20 +304,21 @@ theorem all_budget_equivalence {V : Type*} (C : CotreeClass) (hC : ContainsOrder
     rw [ordered_cost_twice (pull lab T) (pull lab w) c ht htW ho]
     omega
 
-/-- Theorem 3.2: the identity-instance reduction for directed Fitch editing. -/
+/-- `thm:budgets` The Fitch threshold at twice the ranking budget is exact. -/
 theorem fitch_edit_iff_ranking {V : Type*} (T : Rel V) (w : Weight V)
     (hT : Tournament T) (hw : SymmetricWeight w) (k : ℕ) :
     EditFeasible fitchClass T w (2 * k) ↔ RankingFeasible T w k := by
   have hc : ContainsOrders fitchClass := fun _ c ho => ordered_fitch c ho
   simpa using all_budget_equivalence fitchClass hc T w hT hw (2 * k)
 
+/-- `thm:budgets` The directed cograph threshold at twice the ranking budget is exact. -/
 theorem cograph_edit_iff_ranking {V : Type*} (T : Rel V) (w : Weight V)
     (hT : Tournament T) (hw : SymmetricWeight w) (k : ℕ) :
     EditFeasible cographClass T w (2 * k) ↔ RankingFeasible T w k := by
   have hc : ContainsOrders cographClass := fun _ _ _ => trivial
   simpa using all_budget_equivalence cographClass hc T w hT hw (2 * k)
 
-/-- The exact optimum, with existence stated explicitly by `IsLeast`. -/
+/-- `thm:budgets` A least ordering cost doubles to the least edit cost. -/
 theorem optimum_doubles {V : Type*} (C : CotreeClass) (hC : ContainsOrders C)
     (T : Rel V) (w : Weight V) (hT : Tournament T) (hw : SymmetricWeight w)
     (opt : ℕ) (hopt : IsLeast (RankingValues T w) opt) :
@@ -332,23 +339,27 @@ theorem optimum_doubles {V : Type*} (C : CotreeClass) (hC : ContainsOrders C)
     dsimp [d] at hlo
     omega
 
-/-- Theorem 3.3: the extraction preserves every rational approximation factor. -/
+/-- `cor:ratio` Rounding preserves each rational approximation factor. -/
 theorem approximation_transfer {s : Shape} (T : Rel s.Leaf) (w : Weight s.Leaf)
     (c : Cotree s) (hT : Tournament T) (hw : SymmetricWeight w)
     (p q opt : ℕ) (happrox : q * literalCost T w c ≤ p * (2 * opt)) :
     q * backwardCost T w (round T w c) ≤ p * opt := by
   have hb := Nat.mul_le_mul_left q (round_feedback_bound T w c hT hw)
-  nlinarith
+  have d := hb.trans happrox
+  rw [Nat.mul_left_comm q 2,Nat.mul_left_comm p 2] at d
+  omega
 
+/-- `cor:ratio` An ordered solution transfers its approximation guarantee to editing. -/
 theorem approximation_lift {s : Shape} (T : Rel s.Leaf) (w : Weight s.Leaf)
     (c : Cotree s) (hT : Tournament T) (hw : SymmetricWeight w)
     (hc : c.Ordered) (p q opt : ℕ)
     (happrox : q * backwardCost T w c ≤ p * opt) :
     q * literalCost T w c ≤ p * (2 * opt) := by
   rw [ordered_cost_twice T w c hT hw hc]
-  nlinarith
+  rw [Nat.mul_left_comm q 2,Nat.mul_left_comm p 2]
+  exact Nat.mul_le_mul_left _ happrox
 
-/-- Lemma 4.1: an explicit marked caterpillar explains every comb order. -/
+/-- `lem:comb` A marked comb realizes the comb order. -/
 theorem marked_comb_explains (n : ℕ) :
     ∀ x y, (markedComb n).xenology x y = (combOrder n).arc x y := by
   induction n with
@@ -357,11 +368,13 @@ theorem marked_comb_explains (n : ℕ) :
     intro x y
     cases x <;> cases y <;> first | rfl | exact ih _ _
 
+/-- `lem:comb` The comb gives an ordered cotree. -/
 theorem comb_ordered (n : ℕ) : (combOrder n).Ordered := by
   induction n with
   | zero => trivial
   | succ n ih => exact ⟨trivial, ih⟩
 
+/-- `lem:comb` The comb with n forks has n plus one leaves. -/
 theorem comb_leaf_count (n : ℕ) : Fintype.card (combShape n).Leaf = n + 1 := by
   induction n with
   | zero =>

@@ -12,52 +12,49 @@
 \newcommand{\C}{\mathbb C}
 \newcommand{\norm}[1]{\left\lVert#1\right\rVert_2}
 \DeclareMathOperator{\diag}{diag}
-\title{Exact conditioning and certified split weights\\for NeighborNet}
-\author{The-Anh Vu-Le\\\small AI-assisted research draft; independent review pending}
-\date{November 29, 2026}
+\title{Exact conditioning and sparse split weighting\\for NeighborNet}
+\author{The-Anh Vu-Le}
+\date{}
 \begin{document}
 \maketitle
+
 \begin{abstract}
 For the full circular-split design matrix on $n\ge2$ taxa we give an explicit
 unitary diagonalization and all singular values. Its inverse is one half of
 the second compound of an antiperiodic cyclic difference matrix. In particular,
 the Euclidean condition number is $2/(1-\cos(\pi/n))-1$ when $n$ is even and
-$2/(1-\cos(\pi/n))-2$ when $n$ is odd. This answers the exact-conditioning
-question stated by Bryant and Huson in 2023. The smallest singular value stays
-above $1/2$, despite a condition number of quadratic order. We also give an
-exact rational certificate for a proposed nonnegative split-weight vector:
-quadratically many arithmetic operations provide an objective-gap bound,
-coefficient-error bounds and safe exclusion of zero-weight splits.
-The 2004 efficiency programme already has published algorithmic advances.
-Our status for that broader catalogue question is \textbf{Partial}; we do
-not assert a faster general NNLS optimizer. The mathematics and Lean source
-have been reviewed by agents; Lean compilation has not been performed.
+$2/(1-\cos(\pi/n))-2$ when $n$ is odd. This gives the formula left open
+by Bryant and Huson in 2023. The smallest singular value stays
+above $1/2$, despite a condition number of quadratic order.
+We derive a rational certificate for a proposed nonnegative fit and use
+it to identify both positive and zero split weights. A sparse dual
+system then separates into independent blocks. In a block of size $k$
+with $u$ unresolved coordinates, exact recovery takes
+$O(k^3 + (1+u)^3 2^u)$ arithmetic operations. The preparation cost is
+quadratic in the number of taxa. The search can be exponential when
+the proposal gives little information.
+
 \end{abstract}
 
-\section{Question, scope, and prior work}
-Question \texttt{neighbor-net.1} asks for substantial improvements to
-NeighborNet's nonnegative least-squares edge-weighting step
-\cite{bm2004}. Bryant and Huson \cite{bh2023} already give quadratic-time
-matrix operations and several optimized NNLS strategies. The 2026
-\texttt{fast-nnt} implementation reports further practical improvements
-\cite{fastnnt}. Those are prior answers to the original algorithmic request,
-and are not contributions of this draft. The four-point inverse used below
-is likewise classical; see Chepoi and Fichet \cite{cf1998} and the explicit
-inverse discussion in \cite{hms2024}.
+\section{Question, scope and prior work}
+Bryant and Moulton \cite{bm2004} ask how to accelerate the nonnegative
+least-squares weighting step in NeighborNet. Bryant and Huson \cite{bh2023}
+give quadratic matrix operations and efficient NNLS strategies.
+The \texttt{fast-nnt} implementation reports further practical improvements
+\cite{fastnnt}. The circular four-point inverse is classical
+\cite{cf1998,hms2024}.
 
-Section 4.1.3 of \cite{bh2023} explicitly leaves an analytical formula for
-the Euclidean condition number unavailable. We address that remaining
-question by identifying the inverse as a compound matrix. A repository
-history note had previously screened the 2004 request and stopped after
-finding the 2023 algorithms. We found no earlier repository derivation of
-the spectrum or conditioning formula. The search record and exact prior
-note are in \texttt{research/selection.md}. Publication priority remains
-subject to specialist review.
+Section 4.1.3 of \cite{bh2023} reports numerical conditioning estimates
+and leaves the analytical formula open. We obtain it by recognizing
+a compound matrix. The inverse also controls the error in each proposed
+weight. We exploit this to reduce exact NNLS to a search involving
+only coordinates that resist certification. This gives an alternative
+when relatively few weights remain uncertain in any one block.
+We make no uniform speed comparison with numerical solvers.
 
-We fix the circular ordering throughout. The results do not certify that
-the selected order is optimal, identify a reticulation history, or give a
-statistical significance test. Runtime statements count exact arithmetic
-operations; arbitrary-precision bit costs are separate.
+The circular order is fixed. Neither the quality of the selected order
+nor a reticulation history is inferred by the optimization. We count
+exact arithmetic operations and comparisons, excluding bit costs.
 
 \section{A concrete inverse as a second compound}
 Fix an integer $n\ge2$ throughout. Let $P_n=\{(i,j):0\le i<j<n\}$ and
@@ -85,6 +82,7 @@ taken cyclically,
  (Bd)_{ij}=\tfrac12(d_{ij}+d_{i+1,j+1}-d_{i,j+1}-d_{i+1,j}).
 \end{equation}
 \end{theorem}
+
 \begin{proof}
 Give a split $S_{ab}$ the sign vector $s_x=1$ on its interval side and
 $s_x=-1$ elsewhere. Its distance is $\delta(x,y)=(1-s_xs_y)/2$.
@@ -101,7 +99,7 @@ To identify its matrix, use the symmetric coordinate array that is one
 at $(p,q),(q,p)$ and zero elsewhere. In a nonwrapping row pair, the four
 terms of \eqref{eq:inverse} are the $2\times2$ minor of the corresponding
 difference rows. For the last row, cyclic reordering of a pair changes
-the exterior-coordinate sign; $e_{n-1}+e_0$ produces exactly this sign.
+the exterior-coordinate sign. The row $e_{n-1}+e_0$ produces exactly this sign.
 The diagonal entries vanish, including when two successive indices
 coincide. Expansion therefore gives $B=\tfrac12 C^{[2]}$ also for adjacent
 pairs and $n=2$.
@@ -131,6 +129,7 @@ Consequently the complete multiset of singular values of $A$ is
 \end{equation}
 Multiplicity in this expression is retained.
 \end{theorem}
+
 \begin{proof}
 The ratio of two distinct $\zeta$'s is a nontrivial $n$th root of unity.
 The geometric-series identity therefore gives $F^*F=nI$. Directly from
@@ -169,19 +168,21 @@ and
  \end{cases}
 \end{equation}
 \end{corollary}
+
 \begin{proof}
-The two smallest values among $2\sin((2k+1)\pi/(2n))$ are both
+By Theorem~\ref{thm:spectrum}, the singular values of $B$ are half the
+pairwise products of the sine factors below. The smallest two among $2\sin((2k+1)\pi/(2n))$ are both
 $2\sin(\pi/(2n))$. Their product divided by two is $\alpha_n$.
 For even $n$, the two largest are both $2\cos(\pi/(2n))$, giving
 $\beta_n=1+\cos(\pi/n)$. For odd $n$, the largest is the single value
 $2$, and the next largest is $2\cos(\pi/n)$, giving
-$\beta_n=2\cos(\pi/n)$. These are the extreme singular values of $B$;
-inversion yields the assertions for $A$ and \eqref{eq:condition}.
+$\beta_n=2\cos(\pi/n)$. These are the extreme singular values of $B$.
+Inversion yields the assertions for $A$ and \eqref{eq:condition}.
 \end{proof}
 
 The formula gives $\kappa_2(A)\sim4n^2/\pi^2$. Quadratic relative
-conditioning comes from the largest singular value; absolute inverse
-amplification remains below two. These facts are compatible: relative
+conditioning comes from the largest singular value. Absolute inverse
+amplification remains below two. These facts reflect different error criteria. Relative
 error also depends on the ratio between data and coefficient norms.
 Normal equations have condition number $\kappa_2(A)^2$.
 
@@ -194,9 +195,23 @@ For a real $r\times m$ matrix $M$, let
 \]
 A vector $w$ is feasible if $w\ge0$ coordinatewise. The KKT conditions
 are $w\ge0$, $g_d(w)\ge0$ and $w_i g_d(w)_i=0$ for every $i$.
-For the invertible $A$ above, coercivity gives existence and strict
-convexity gives uniqueness of the NNLS minimizer; the KKT conditions
-characterize it.
+
+\begin{proposition}[Existence and necessity]\label{prop:existence}
+Every NNLS minimizer satisfies KKT. When $M$ is square and invertible
+a minimizer exists.
+\end{proposition}
+\begin{proof}
+At a minimum $w$ and any feasible $v$, the derivative along the
+segment from $w$ to $v$ gives $g_d(w)^\top(v-w)\ge0$. Indeed the
+change in loss at $w+t(v-w)$ is this inner product times $t$ plus
+$t^2\norm{M(v-w)}^2/2$, which would be negative for sufficiently small
+$t>0$ if the derivative were negative. Take $v=w+e_i$ to see
+$g_d(w)_i\ge0$. Taking $v=0$ gives $w^\top g_d(w)\le0$, so each
+nonnegative summand vanishes.
+For invertible $M$, the feasible fitted vectors form the nonempty
+closed set $\{x:M^{-1}x\ge0\}$. A nearest point to $d$ exists in
+finite dimension and its inverse image gives a minimizer.
+\end{proof}
 
 \begin{proposition}[Generic exact certificates]\label{prop:certificates}
 For all $M,d,w,y$,
@@ -214,6 +229,7 @@ $\mu\norm{w-z}^2\le2G_d(w,y)$.
 Let $s=M^\top y$ and $c_i=\sum_jM_{ji}^2$. If $s_i>0$ and
 $s_i^2>2G_d(w,y)c_i$, then $z_i=0$.
 \end{proposition}
+
 \begin{proof}
 Expand both sides of \eqref{eq:gap} and use
 $w^\top M^\top y=(Mw)^\top y$. Feasibility makes the right side
@@ -234,28 +250,31 @@ $c_i\norm{y-(Mz-d)}^2\le2Gc_i$ by Cauchy--Schwarz. This contradicts
 the strict screening test.
 \end{proof}
 
-To use this proposition for circular splits, start with any $w\ge0$ and
-compute
+\begin{corollary}[Circular certificate]\label{cor:circular}
+For circular splits and any $w\ge0$, form
 \begin{equation}\label{eq:algorithm}
  r=Aw-d,\qquad g=A^\top r,\qquad s_i=\max(g_i,0),\qquad y=B^\top s.
 \end{equation}
-Because $BA=I$, $A^\top y=s\ge0$ exactly. Formula \eqref{eq:gap}
-gives a nonnegative rational $G$ for rational inputs, without subtracting
-two nearly equal objective values. Proposition~\ref{prop:certificates}
-and Corollary~\ref{cor:conditioning} imply
+Then $A^\top y=s\ge0$. For a KKT fit $w^*$ and $G=G_d(w,y)$,
 \[
- f_d(w)-f_d(w^*)\le G,\qquad
- \norm{Aw-Aw^*}^2\le2G,\qquad
- \norm{w-w^*}^2\le2\beta_n^2G<8G\quad(G>0).
+ f_d(w)-f_d(w^*)\le G,\quad
+ \norm{Aw-Aw^*}^2\le2G,\quad
+ \norm{w-w^*}^2\le2\norm{B}^2 G .
 \]
-The universally valid bound is $\norm{w-w^*}^2\le8G$, including $G=0$.
-Column $(i,j)$ separates exactly $(j-i)(n-j+i)$ taxon pairs, giving
-the explicit safe screening test
-\[
- s_{ij}>0,\qquad s_{ij}^2>2G(j-i)(n-j+i).
-\]
-This certifies that a weight is zero at the optimizer, rather than merely
-small at the current iterate. At an exact optimum, $s=g$, $y=r$ and $G=0$.
+\end{corollary}
+\begin{proof}
+Theorem~\ref{thm:inverse} gives $A^\top B^\top=I$ and
+$w-w^*=B(Aw-Aw^*)$. The inequality $\norm{Bx}\le\norm{B}\norm{x}$
+holds for real vectors by their isometric embedding into complex
+Euclidean space. Apply Proposition~\ref{prop:certificates}.
+\end{proof}
+
+In particular $\norm{B}=\beta_n<2$, so $8G$ always bounds the
+squared coefficient error. For rational data the gap in \eqref{eq:gap}
+is a sum of nonnegative rationals. It is zero at a KKT proposal
+since $s=g$ and $B^\top g=r$. Column $(i,j)$ separates exactly
+$(j-i)(n-j+i)$ pairs. A strict test $s_{ij}^2>2G(j-i)(n-j+i)$
+therefore certifies a zero weight.
 
 \begin{proposition}[Fixed-order stability]\label{prop:stability}
 Let $w_d$ and $w_e$ be the NNLS minimizers for distance vectors $d$ and $e$
@@ -266,20 +285,21 @@ in the same circular order. Then
 \]
 Both inequalities allow zero weights and changes in the active set.
 \end{proposition}
+
 \begin{proof}
-The two KKT variational inequalities, tested at each other's feasible
+The KKT variational inequalities, tested at each other's feasible
 point and added, give
 \[
  \norm{A(w_d-w_e)}^2
  \le \langle A(w_d-w_e),d-e\rangle
  \le \norm{A(w_d-w_e)}\norm{d-e}.
 \]
-Cancellation (or the zero case) gives the first bound. Apply the proved
-inverse $B$ and its exact norm $\beta_n$ for the second.
+Cancellation (or the zero case) gives the first bound. Apply the inverse energy inequality in
+Corollary~\ref{cor:circular} with $\norm B=\beta_n$ for the second.
 \end{proof}
 
 \paragraph{Quadratic arithmetic cost.}
-Store the weights in a strictly upper-triangular array $U_{ij}=w_{ij}$.
+Store the weights in a strictly upper triangular array $U_{ij}=w_{ij}$.
 For $p<q$,
 \[
  (Aw)_{pq}=\sum_{i<p,\ p\le j<q}U_{ij}
@@ -296,45 +316,179 @@ These again use two rectangle sums per split. The product $B^\top s$
 uses four signed updates per split from \eqref{eq:inverse}, omitting
 diagonal entries. Thus \eqref{eq:algorithm}, the gap and every screening
 test use $O(n^2)$ arithmetic and memory. This does not bound the iterations
-needed to produce a good candidate. The operations and their classical
-quadratic-cost principle are credited to prior work; the reference
-implementation makes the resulting certificate exact over rationals.
+needed to produce a good candidate.
 
-\section{Verification and formal correspondence}
-The project follows the repository's Fischer reference layout. Its
-\texttt{Core.lean} defines the literal interval-split matrix and proves
-Theorem~\ref{thm:inverse}. The spectral source proves the compound and
-Fourier identities used by Theorem~\ref{thm:spectrum}; the precise
-declaration map and any remaining source boundary are recorded in
-\texttt{docs/paper-lean-map.md}. The generic certificate statements in
-\texttt{Certificates.lean} carry exactly the feasibility, KKT and
-curvature hypotheses of Proposition~\ref{prop:certificates}. They do not
-assume the desired error bound or a successful NNLS algorithm.
+\section{Exact recovery on independent blocks}
 
-The standard equivalence of KKT and optimality, existence of the finite
-NNLS optimum, scalar consequences of the spectral formulas, and arithmetic
-operation counting are distinguished from the formal targets in the map.
-No numerical experiment substitutes for an all-$n$ proof. Independent
-checks compare literal matrices with all four fast products, verify both
-inverse identities with exact integers, and compare the complete spectrum
-numerically. Exhaustive exact active-set enumeration on small instances
-supplies independent optimizers for testing every certificate and screen.
+Here $M$ is an arbitrary invertible square real matrix and $N=M^{-1}$.
+Fix $w\ge0$, $s=M^\top y\ge0$ and $G=G_d(w,y)$. We reserve $s$ for
+the supplied certificate and $t$ for a possible optimal gradient.
 
-The supplied Lean proof bodies have no intentional admissions. Only the
-independent Challenge file contains the expected proof holes. Compilation,
-kernel checking, Comparator, NanoDa and external Palomar submission have
-not been run. ``Claimed'' describes the mathematical assertion, not a
-kernel-certified or peer-reviewed result. The overall catalogue status
-remains \textbf{Partial} because a generally faster weighting optimizer
-has not been established here.
+\begin{proposition}[Positive weights]\label{prop:positive}
+If $w_i^2>2G\norm{N_{i,:}}^2$, every KKT fit $z$ satisfies
+$z_i>0$ and $g_d(z)_i=0$.
+\end{proposition}
+\begin{proof}
+The $i$th entry of $w-z$ is the scalar product of row $i$ of $N$
+with $M(w-z)$. Proposition~\ref{prop:certificates} and the
+Cauchy--Schwarz inequality give $(w_i-z_i)^2\le 2G\norm{N_{i,:}}^2$.
+The strict inequality excludes $z_i=0$. Use KKT for the gradient.
+\end{proof}
 
-\paragraph{Credits and availability.}
-The-Anh Vu-Le directed the research. OpenAI ChatGPT agents developed and
-cross-reviewed the proof, source and implementation. No human line-by-line
-review or original-author endorsement is asserted. Source, reproduction
-commands, exact scope and a Palomar archive accompany this draft.
+Put $b=Nd$, $H=NN^\top$ and $R(t)=b+Ht$. Let $Z$ contain all
+indices where the positive test fails. Write $D\subseteq Z$ for
+any indices certified zero by $s_i>0$ and $s_i^2>2G c_i$. We can
+use a subset of either screen.
+
+\begin{lemma}[Inverse representation]\label{lem:recover}
+For any $z$, $R(g_d(z))=z$. If
+$(t-t')^\top(R(t)-R(t'))\le0$, then $t=t'$.
+\end{lemma}
+\begin{proof}
+Expand $N M=I$ and $N^\top M^\top=I$ in the first expression.
+The inner product is $\norm{N^\top(t-t')}^2$. It can be nonpositive
+only when $N^\top(t-t')=0$, hence $t=t'$.
+\end{proof}
+
+Consider the restricted conditions
+\begin{equation}\label{eq:restrict}
+ \begin{aligned}
+ t_i&=0 &&(i\notin Z),\\
+ R(t)_i&=0 &&(i\in D),\\
+ t_i,\ R(t)_i&\ge0,\qquad t_i R(t)_i=0 &&(i\in Z\setminus D).
+ \end{aligned}
+\end{equation}
+In particular we allow arbitrary signs for $t_i$ on $D$ and for
+$R(t)_i$ outside $Z$.
+
+\begin{lemma}[Restricted uniqueness]\label{lem:unique}
+At most one vector satisfies \eqref{eq:restrict}.
+\end{lemma}
+\begin{proof}
+For solutions $t,t'$ the contribution of coordinate $i$ to
+$(t-t')^\top(R(t)-R(t'))$ vanishes outside $Z$ and on $D$.
+Elsewhere the contribution is $-t_iR(t')_i-t'_i R(t)_i\le0$.
+Apply Lemma~\ref{lem:recover}.
+\end{proof}
+
+\begin{theorem}[Screened recovery]\label{thm:recovery}
+The restricted system has a solution. Every solution $t$ gives the
+unique NNLS minimizer $R(t)$ and satisfies $g_d(R(t))=t$.
+\end{theorem}
+\begin{proof}
+Take any minimizer $z$, which exists and satisfies KKT by
+Proposition~\ref{prop:existence}. Lemma~\ref{lem:recover} gives
+$R(g_d(z))=z$. By Proposition~\ref{prop:positive} its gradient
+vanishes off $Z$. Proposition~\ref{prop:certificates} forces
+$z$ to vanish on $D$. Elsewhere KKT gives the remaining
+conditions. Thus $g_d(z)$ is a solution, and
+Lemma~\ref{lem:unique} identifies it with $t$. This holds for
+every minimizer, including any feasible point with loss at most
+$f_d(R(t))$.
+\end{proof}
+
+Connect distinct $i,j\in Z$ when $H_{ij}\ne0$. A block may be any
+union of connected components. A local vector for a block $C$ has
+zero entries outside $C$ and is tested in \eqref{eq:restrict} only
+on $C$.
+
+\begin{lemma}[Assembly]\label{lem:assembly}
+For a partition of $Z$ into blocks, local solutions on each block
+give a solution of \eqref{eq:restrict} by taking their union and
+putting zero off $Z$.
+\end{lemma}
+\begin{proof}
+In row $i\in C$ of $Ht$ the terms from outside $Z$ vanish because
+$t_j=0$. For $j\in Z\setminus C$ the entry $H_{ij}$ vanishes.
+The row value therefore agrees with its local value, as does $t_i$.
+\end{proof}
+
+\begin{lemma}[Faces in a block]\label{lem:faces}
+A block $C$ has a local solution supported on a set
+$D\cap C\subseteq J\subseteq C$ with $R(t)_J=0$. For any fixed
+$J$, the equalities $t_{J^c}=0$ and $R(t)_J=0$ have at most
+one solution, even without sign conditions.
+\end{lemma}
+\begin{proof}
+Choose a KKT fit $z$ by Proposition~\ref{prop:existence} and take
+its gradient on $C$, extended by zero. The full gradient vanishes
+off $Z$ by Proposition~\ref{prop:positive}. Entries of $H$ linking
+$C$ with $Z\setminus C$ vanish, so Lemma~\ref{lem:recover} gives
+$R(t)_C=z_C$. Set $J=\{i\in C:z_i=0\}$. It contains $D\cap C$
+by Proposition~\ref{prop:certificates}, and KKT forces $t$ to
+vanish outside $J$. For two solutions of the same face equalities
+every summand in the inner product of Lemma~\ref{lem:recover}
+is zero, giving uniqueness.
+\end{proof}
+
+\subsection{An exact rational algorithm}
+For $M=A$ and $N=B$, the second-compound multiplication identity gives
+$H=\frac14(CC^\top)^{[2]}$, with $C$ here denoting the cyclic
+difference matrix. Each row of $CC^\top$ is supported on the row
+index and its two cyclic neighbours. Every possible column of row
+$(i,j)$ of $H$ is an unordered pair chosen from the corresponding
+two neighbourhoods. This gives at most nine entries. For each pair
+of choices $(p,q)$ omit $p=q$, and accumulate the product divided
+by four with a positive sign for $p<q$ and a negative sign otherwise.
+Coincident terms are combined before testing for zero. At $n=2$
+the two off-diagonal contributions to $CC^\top$ cancel and $H=[1]$.
+
+For a supplied proposal $w$ or the default $w=(Bd)_+$, compute
+its certificate by \eqref{eq:algorithm}. Construct the sparse rows, apply
+both screens and take connected components in the induced graph
+on $Z$. Consider one component $K$ of size $k$. Write $F=D\cap K$
+and $U=K\setminus F$ with $u=|U|$. Eliminate $t_F$ by
+\[
+ t_F=-H_{FF}^{-1}(b_F+H_{FU}t_U),\qquad
+ R(t)_U=S t_U-r,
+\]
+\[
+ S=H_{UU}-H_{UF}H_{FF}^{-1}H_{FU},\qquad
+ r=-b_U+H_{UF}H_{FF}^{-1}b_F .
+\]
+Use the empty system for the corresponding subsystem if $F$ or $U$ is empty. All principal
+submatrices of $H$ are positive definite. The same holds for $S$,
+since its quadratic form at $x$ is that of $H_{KK}$ on
+$(-H_{FF}^{-1}H_{FU}x,x)$. Thus elimination uses positive pivots.
+
+Enumerate $E\subseteq U$. Solve $S_{EE}x_E=r_E$, put
+$x_{U\setminus E}=0$, and accept if $x\ge0$ and $Sx-r\ge0$.
+For the face supplied by Lemma~\ref{lem:faces}, $E=J\setminus F$
+must pass. Every accepted vector satisfies complementarity on $U$,
+so back substitution on $F$ gives a local solution, even without
+a sign test on the eliminated coordinates. Lemma~\ref{lem:assembly}
+and Theorem~\ref{thm:recovery} give the exact optimum. Equality at a
+screening threshold leaves the coordinate in the search. This
+covers ties where both complementary coordinates vanish.
+
+Screening, graph construction and final verification take $O(n^2)$
+operations. Each block needs $O(k^3)$ operations for elimination and
+at most $2^u$ systems costing $O((1+u)^3)$ each. Processing components
+in sequence gives overall cost
+\[
+ O\!\left(n^2+\sum_K\left(|K|^3+(1+u_K)^3 2^{u_K}\right)\right)
+\]
+and $O(n^2+\max_K |K|^2)$ storage, with maximum zero for an empty
+graph. The bound includes dense elimination within each block.
+It gives quadratic work for bounded block sizes. Without useful
+screens a single unresolved block may occupy the full index set.
+
+\section{Verification}
+The formalization represents the spectrum by a unitary diagonalization
+of the Gram matrix with explicitly indexed positive diagonal entries.
+It proves the norms and condition numbers, KKT and certificate
+properties, restricted recovery, local faces and block assembly.
+The use of nearest points, the sufficient KKT inequality and the
+inverse representation cover existence, optimality and uniqueness.
+The sparse construction, Schur elimination, arithmetic costs and
+code are justified separately here. The rational implementation
+checks the final zero gap. Independent tests compare dense primal
+enumeration on small inputs, the literal inverse and Gram products,
+numerical singular values and exact fits constructed from complementary
+weights and gradients.
 
 \begin{thebibliography}{9}
+\raggedright
 \bibitem{bm2004} D. Bryant and V. Moulton.
 Neighbor-Net: An agglomerative method for the construction of phylogenetic networks.
 \emph{Molecular Biology and Evolution} 21 (2004), 255--265.
@@ -355,4 +509,5 @@ Phylogenetic diversity indices from an affine and projective viewpoint.
 Python, and CLI. \emph{Bioinformatics} 42 (2026), btag577.
 \href{https://doi.org/10.1093/bioinformatics/btag577}{doi:10.1093/bioinformatics/btag577}.
 \end{thebibliography}
+
 \end{document}

@@ -1,4 +1,8 @@
-import ReversibleTimes.Matrices
+module
+
+public import ReversibleTimes.Matrices
+
+@[expose] public section
 
 noncomputable section
 open Set MeasureTheory
@@ -7,6 +11,7 @@ namespace ReversibleTimes
 
 variable {κ : Type*} [Fintype κ] [DecidableEq κ]
 
+omit [DecidableEq κ] in
 /-- Detailed balance and the ordinary Markov semigroup reduce two-tip pruning. -/
 theorem gene_pair_semigroup (π : κ → ℝ) (K : ℝ → Matrix κ κ ℝ)
     (hrev : ∀ u i j, π i * K u i j = π j * K u j i)
@@ -20,6 +25,7 @@ theorem gene_pair_semigroup (π : κ → ℝ) (K : ℝ → Matrix κ κ ℝ)
   simp_rw [he]
   rw [← Finset.mul_sum, hsemi, show t + t = 2 * t by ring]
 
+omit [DecidableEq κ] in
 theorem gene_pair_marginal (π : κ → ℝ) (K : Matrix κ κ ℝ)
     (hrow : ∀ i, ∑ j, K i j = 1)
     (hstat : ∀ j, ∑ i, π i * K i j = π j) (i : κ) :
@@ -29,17 +35,20 @@ theorem gene_pair_marginal (π : κ → ℝ) (K : Matrix κ κ ℝ)
   simp_rw [← Finset.mul_sum, hrow, mul_one]
   exact hstat i
 
+omit [Fintype κ] [DecidableEq κ] in
 theorem symmetrize_inverse (π : κ → ℝ) (hπ : ∀ i, 0 < π i)
     (Q : Matrix κ κ ℝ) : unsymmetrize π (symmetrize π Q) = Q := by
   ext i j
   dsimp [unsymmetrize, symmetrize]
-  field_simp [(Real.sqrt_pos.2 (hπ i)).ne', (Real.sqrt_pos.2 (hπ j)).ne'] <;> ring
+  field_simp [(Real.sqrt_pos.2 (hπ i)).ne', (Real.sqrt_pos.2 (hπ j)).ne']
 
+omit [Fintype κ] [DecidableEq κ] in
 theorem symmetrize_diagonal (π : κ → ℝ) (hπ : ∀ i, 0 < π i)
     (Q : Matrix κ κ ℝ) (i : κ) : symmetrize π Q i i = Q i i := by
   dsimp [symmetrize]
   field_simp [(Real.sqrt_pos.2 (hπ i)).ne']
 
+omit [DecidableEq κ] in
 theorem normalized_rate_preserved (π : κ → ℝ) (hπ : ∀ i, 0 < π i)
     (Q : Matrix κ κ ℝ) : weightedRate π (symmetrize π Q) = weightedRate π Q := by
   unfold weightedRate
@@ -52,7 +61,11 @@ theorem cfc_entry (S : Matrix κ κ ℝ) (hS : S.IsHermitian)
       (hS.eigenvectorUnitary : Matrix κ κ ℝ) i k * f (hS.eigenvalues k) *
         (hS.eigenvectorUnitary : Matrix κ κ ℝ) j k := by
   rw [hS.cfc_eq, Matrix.IsHermitian.cfc, Unitary.conjStarAlgAut_apply]
-  simp [Matrix.mul_apply, Matrix.mul_diagonal, Function.comp_def, Matrix.star_apply]
+  rw [Matrix.mul_apply]
+  apply Finset.sum_congr rfl
+  intro k _
+  rw [Matrix.mul_diagonal]
+  simp [Function.comp_def, Matrix.star_apply]
 
 theorem integrate_cfc_entry (S : Matrix κ κ ℝ) (hS : S.IsHermitian)
     (f : ℝ → ℝ → ℝ)
@@ -74,9 +87,8 @@ theorem pair_density_integrable {c z : ℝ} (hc : 0 < c) (hz : z ≤ 0) (t : ℝ
   have he : (fun x : ℝ => c * Real.exp (-c * x) * Real.exp (2 * (t + x) * z)) =
       (fun x => (c * Real.exp (2 * t * z)) * Real.exp ((-c + 2 * z) * x)) := by
     funext x
-    rw [mul_assoc, ← Real.exp_add, mul_assoc, ← Real.exp_add]
-    congr 2
-    ring
+    rw [mul_assoc, ← Real.exp_add]
+    rw [show -c*x + 2*(t+x)*z = 2*t*z + (-c+2*z)*x by ring, Real.exp_add, ← mul_assoc]
   rw [he]
   exact (integrableOn_exp_mul_Ioi (by linarith : -c + 2 * z < 0) 0).const_mul _
 
@@ -173,6 +185,7 @@ theorem observed_pair_exact (π : κ → ℝ) (hπ : ∀ i, 0 < π i)
     integrated_pair_exact S hθ hs]
   field_simp [hi, hj]
 
+omit [DecidableEq κ] in
 /-- The one-tip frequencies are the marginals of the observed pair distribution.
 Integrability is obtained, for reversible finite-state kernels, by the preceding finite spectral
 sum and `pair_density_integrable`; the statement also applies to any integrable stationary kernel. -/
@@ -187,8 +200,8 @@ theorem observed_pair_marginal (π : κ → ℝ) (K : ℝ → Matrix κ κ ℝ)
   unfold observedPair
   rw [← integral_finsetSum Finset.univ (fun j hj => hint j)]
   simp_rw [← Finset.mul_sum, gene_pair_marginal π _ (hrow _) (hstat _)]
-  rw [integral_mul_const, integral_const_mul,
-    exponential_tail (div_pos (by norm_num) hθ)]
+  have hcpos : 0 < coalescentRate θ := div_pos (by norm_num) hθ
+  rw [integral_mul_const, integral_const_mul, exponential_tail hcpos]
   have hc : coalescentRate θ ≠ 0 := ne_of_gt (div_pos (by norm_num) hθ)
   field_simp [hc]
 

@@ -26,4 +26,4 @@ assert (root/'lean/lean-toolchain').read_text().strip()=='leanprover/lean4:v4.37
 print(json.dumps({'status':'passed','targets':18,'definition_and_signature_sync':True,
                   'source_admission_scan':'clean outside deliberate Challenge holes',
                   'metadata_schema':'official v0.4','pins':'consistent',
-                  'Lean_elaboration_compilation_kernel':'not run'},indent=2))
+                  'scope':'declarations, metadata and pins'},indent=2))

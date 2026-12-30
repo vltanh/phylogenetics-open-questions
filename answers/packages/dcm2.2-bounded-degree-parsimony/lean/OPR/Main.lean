@@ -1,13 +1,15 @@
-import OPR.Semantic
-import OPR.Structural
-import OPR.Bounds
-import OPR.Budget
+module
+
+public import OPR.Semantic
+public import OPR.Structural
+public import OPR.Bounds
+public import OPR.Budget
+
+@[expose] public section
 
 namespace OPR
 
-/-- Parsimony of the binary characters on an arbitrary candidate tree. -/
-def treeScore (cs : List (Clause α)) (t : BTree (Taxon α)) : Nat :=
-  (cs.map (fun c => (fitch (t.map (character c))).1)).sum
+variable {α β : Type}
 
 theorem same_treeScore {t u : BTree (Taxon α)} (h : BTree.Same t u)
     (cs : List (Clause α)) : treeScore cs t = treeScore cs u := by
@@ -17,20 +19,6 @@ theorem same_treeScore {t u : BTree (Taxon α)} (h : BTree.Same t u)
     have hc := (h.map (character c)).fitch
     simp only [treeScore, List.map_cons, List.sum_cons] at ih ⊢
     rw [hc, ih]
-
-/-- Independent ancestral assignments for every character of the profile. -/
-inductive ProfileExtension : List (Clause α) → BTree (Taxon α) → Type where
-  | nil {t} : ProfileExtension [] t
-  | cons {c cs t} : Extension (t.map (character c)) → ProfileExtension cs t →
-      ProfileExtension (c :: cs) t
-
-namespace ProfileExtension
-
-def cost : {cs : List (Clause α)} → {t : BTree (Taxon α)} → ProfileExtension cs t → Nat
-  | _, _, .nil => 0
-  | _, _, .cons e es => e.cost + cost es
-
-end ProfileExtension
 
 /-- Every assignment has cost at least the sum of the Fitch scores. -/
 theorem profile_lower {cs : List (Clause α)} {t : BTree (Taxon α)}
@@ -80,12 +68,7 @@ theorem refinement_budget_iff [DecidableEq α] (vars : List α) (hn : vars.Nodup
     rw [heq] at hscore
     exact ⟨ρ, hscore⟩
 
-/-- Feasibility stated only with refinements and explicit ancestral assignments. -/
-def OPRFeasible (vars : List α) (cs : List (Clause α)) (budget : Nat) : Prop :=
-  ∃ t : BTree (Taxon α), Skeleton.Refines (skeleton vars) t ∧
-    ∃ es : ProfileExtension cs t, es.cost ≤ budget
-
-/-- Full semantic reduction: every CNF error budget is preserved exactly. -/
+/-- Every CNF error budget is preserved exactly. -/
 theorem sat_to_OPR [DecidableEq α] (vars : List α) (hn : vars.Nodup)
     (cs : List (Clause α)) (budget : Nat) :
     (∃ a : α → Bool, booleanUnsatisfied vars cs a ≤ budget) ↔
@@ -93,7 +76,7 @@ theorem sat_to_OPR [DecidableEq α] (vars : List α) (hn : vars.Nodup)
   simp only [OPRFeasible, profile_extension_budget_iff]
   exact refinement_budget_iff vars hn cs budget
 
-/-- Zero-excess version, in the familiar SAT form with all clauses satisfied. -/
+/-- `thm:budget` Attaining the baseline is equivalent to satisfiability. -/
 theorem satisfiable_iff_OPR [DecidableEq α] (vars : List α) (hn : vars.Nodup)
     (cs : List (Clause α)) :
     (∃ a : α → Bool, ∀ c ∈ cs, clauseTrue vars c a = true) ↔

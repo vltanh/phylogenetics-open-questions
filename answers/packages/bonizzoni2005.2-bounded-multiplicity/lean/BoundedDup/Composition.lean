@@ -58,7 +58,7 @@ theorem flatten_copies {α : Type*} [DecidableEq α] (b : Tree (Tree α)) (a : �
 theorem leafSum_le {α : Type*} (b : Tree α) (f : α → ℕ) (k : ℕ)
     (h : All (fun a => f a ≤ k) b) : leafSum f b ≤ leafCount b * k := by
   induction b with
-  | leaf a => simpa only [leafSum, leafCount, one_mul] using h
+  | leaf a => simpa only [leafSum, leafCount, one_mul, All] using h
   | fork l r il ir =>
     calc
       leafSum f (.fork l r) ≤ leafCount l * k + leafCount r * k :=

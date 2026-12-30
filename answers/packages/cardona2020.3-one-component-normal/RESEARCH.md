@@ -1,0 +1,9 @@
+# Research context for `cardona2020.3`
+
+The question occurs in Section 5.3, page 102, of [Cardona and Zhang](https://doi.org/10.1016/j.jcss.2020.06.001) and in Section 5.4 of their [preprint](https://arxiv.org/abs/1908.01917). Their convention uses a stem root and unordered children. Every reticulation has a leaf child. Tree-child rules permit at most one reticulation child per parent, and normality forbids directed paths between the two parents.
+
+[Gunawan, Rathin and Zhang](https://arxiv.org/abs/1812.08569) relate one-component networks to trees with duplicated labels. [Zhang](https://arxiv.org/abs/2611.16186) describes a fully doubled representation with twin cherries for ordinary leaves. The [graph proof](lean/OneComponentNormal/GraphCount.lean) works directly with the adjacency rows of the tree-child subclass and identifies the normality test by [directed reachability](lean/OneComponentNormal/GraphPaths.lean). The completed terms represent the graph classes bijectively.
+
+[Zhang](https://doi.org/10.1186/s12859-019-3209-3) treats generation by leaf insertion. [Fuchs, Huang and Yu](https://doi.org/10.1016/j.dam.2022.03.026) and [Fuchs, Steel and Zhang](https://doi.org/10.1007/s11538-025-01444-y) discuss enumeration with few reticulations. The recurrence here uses no asymptotic hypothesis and applies through the extremal row of the one-component subclass.
+
+The [incidence test](checks/incidence.py) enumerates topological parent assignments, allocates reticulation arcs, checks incomparability and minimizes over internal vertex permutations. The [folded terms](checks/verify.py) give exactly those isomorphism keys on the recorded small examples. The independent [labelled evaluator](checks/labelled_dp.py), scalar recursion, [paired table](checks/paired.py) and [Lean examples](lean/scripts/RunScalar.lean) supply arithmetic cross-checks.

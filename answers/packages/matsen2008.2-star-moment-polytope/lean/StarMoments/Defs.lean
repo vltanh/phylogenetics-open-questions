@@ -1,9 +1,26 @@
-import Mathlib
+module
+
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Data.Fin.VecNotation
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Data.Fintype.Powerset
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.Nat.Choose.Cast
+public import Mathlib.Data.Nat.Choose.Sum
+public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.IntervalCases
+public import Mathlib.Tactic.FinCases
+
+@[expose] public section
 
 noncomputable section
-
-/-! Canonical theorem-free definitions. This is a manually reviewed Lean draft;
-no compiler or proof-kernel run is claimed. -/
 
 namespace StarMoments
 
@@ -30,12 +47,12 @@ def InProjection (n : ℕ) (X Y : ℝ) : Prop :=
     X = ∑ i, w i * pairCount (k i) ∧
     Y = ∑ i, w i * fourCount (k i)
 
-/-- A finite H-description; the explicit X bounds are convenient redundancies. -/
+/-- The explicit X bounds are redundant in the projected halfspace test. -/
 def Halfspaces (n : ℕ) (X Y : ℝ) : Prop :=
   0 ≤ X ∧ X ≤ pairCount n ∧ 0 ≤ Y ∧ Y ≤ raySlope n * X ∧
     ∀ m : ℕ, 3 ≤ m → m < n → edgeSlope m * X - edgeOffset m ≤ Y
 
-/-- An explicit three-vertex mixture certificate. The zero vertex is implicit. -/
+/-- The certificate places any unused weight at the zero vertex. -/
 structure FanCertificate (n : ℕ) (X Y : ℝ) where
   m : ℕ
   lower : 3 ≤ m
@@ -56,7 +73,7 @@ def rightWeight (m : ℕ) (X Y : ℝ) : ℝ :=
   (Y - raySlope m * X) /
     (pairCount (m + 1) * (raySlope (m + 1) - raySlope m))
 
-/-- Normalized pair/fourth moments; x and y are averaged Fourier coordinates. -/
+/-- The variables x and y are the averaged pair and fourth Fourier coordinates. -/
 def NormalizedProjection (n : ℕ) (x y : ℝ) : Prop :=
   InProjection n (pairCount n * x) (fourCount n * y)
 

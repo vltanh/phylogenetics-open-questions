@@ -1,4 +1,8 @@
-import RateThreshold.Defs
+module
+
+public import RateThreshold.Defs
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 100000
@@ -73,22 +77,22 @@ theorem marginal_missing_right (x y : ℝ) (a b : Base) :
     norm_num [joint, kernel, Fin.sum_univ_succ] <;> ring
 
 theorem raw_true_formula (x y : ℝ) : rawTrue x y = trueWeight x y := by
-  norm_num [rawTrue, joint, kernel, trueWeight, Fin.sum_univ_succ] <;> ring
+  norm_num [rawTrue, joint, kernel, trueWeight, Fin.sum_univ_succ]; ring
 
 theorem raw_false_formula (x y : ℝ) : rawFalse x y = falseWeight x y := by
-  norm_num [rawFalse, joint, kernel, falseWeight, Fin.sum_univ_succ] <;> ring
+  norm_num [rawFalse, joint, kernel, falseWeight, Fin.sum_univ_succ]; ring
 
 theorem raw_other_false_formula (x y : ℝ) : rawFalseOther x y = falseWeight x y := by
-  norm_num [rawFalseOther, joint, kernel, falseWeight, Fin.sum_univ_succ] <;> ring
+  norm_num [rawFalseOther, joint, kernel, falseWeight, Fin.sum_univ_succ]; ring
 
 theorem triplet_cross_formula (x y : ℝ) :
     tripletCross x y - rawFalse x y = pendantWeight x y := by
-  norm_num [tripletCross, rawFalse, joint, kernel, pendantWeight, Fin.sum_univ_succ] <;> ring
+  norm_num [tripletCross, rawFalse, joint, kernel, pendantWeight, Fin.sum_univ_succ]; ring
 
 theorem triplet_same_formula (x y : ℝ) :
     tripletSame x y - rawTrue x y =
       pendantWeight x y + 3*x^2*(1-x^2)*(1-y)/8 := by
-  norm_num [tripletSame, rawTrue, joint, kernel, pendantWeight, Fin.sum_univ_succ] <;> ring
+  norm_num [tripletSame, rawTrue, joint, kernel, pendantWeight, Fin.sum_univ_succ]; ring
 
 theorem raw_pendant_formula {x y : ℝ} (hx : 0 ≤ x) (hx' : x ≤ 1) (hy : y ≤ 1) :
     rawPendant x y = pendantWeight x y := by
@@ -106,15 +110,15 @@ theorem actual_pendant_formula (i : Fin 4) {x y : ℝ}
   have hs : (∑ a : Base, ∑ b : Base, if a = b then 0 else
       (∑ d : Base, joint x x x x y a d b b) - joint x x x x y a a b b) =
       pendantWeight x y + 3*x^2*(1-x^2)*(1-y)/8 := by
-    norm_num [joint, kernel, pendantWeight, Fin.sum_univ_succ] <;> ring
+    norm_num [joint, kernel, pendantWeight, Fin.sum_univ_succ]; ring
   have hc₁ : (∑ a : Base, ∑ b : Base, if a = b then 0 else
       (∑ d : Base, joint x x x x y a b b d) - joint x x x x y a b b a) =
       pendantWeight x y := by
-    norm_num [joint, kernel, pendantWeight, Fin.sum_univ_succ] <;> ring
+    norm_num [joint, kernel, pendantWeight, Fin.sum_univ_succ]; ring
   have hc₂ : (∑ a : Base, ∑ b : Base, if a = b then 0 else
       (∑ d : Base, joint x x x x y a b d b) - joint x x x x y a b a b) =
       pendantWeight x y := by
-    norm_num [joint, kernel, pendantWeight, Fin.sum_univ_succ] <;> ring
+    norm_num [joint, kernel, pendantWeight, Fin.sum_univ_succ]; ring
   rw [hs,hc₁,hc₂,min_self]
   apply min_eq_right
   have h₁ : 0 ≤ 1-x^2 := by nlinarith
@@ -127,7 +131,7 @@ theorem actual_mean_pendant_formula {x y : ℝ}
     actualMeanPendant x y = pendantWeight x y := by
   unfold actualMeanPendant
   simp_rw [actual_pendant_formula _ hx hx' hy]
-  norm_num [Fin.sum_univ_succ] <;> ring
+  norm_num [Fin.sum_univ_succ]
 
 theorem quartet_gap (x y : ℝ) :
     trueWeight x y - falseWeight x y = 3*x^2*(1+x^2)*(1-y)/8 := by
@@ -149,7 +153,7 @@ theorem exact_threshold_interval {p f d θ : ℝ} (hd : 0 < d) :
   · rintro ⟨hf,hp⟩
     exact ⟨(div_lt_iff₀ hd).1 hf, (le_div_iff₀ hd).1 hp⟩
 
-/-- Explicit asymmetric JC quartet: no scalar threshold can retain just the true split. -/
+/-- An asymmetric JC quartet for which no scalar threshold retains just the true split. -/
 theorem unequal_pendant_obstruction :
     let p := ∑ a : Base, ∑ b : Base, if a = b then 0 else
       joint (1/10) (9/10) (1/10) (9/10) (1/2) a a b b

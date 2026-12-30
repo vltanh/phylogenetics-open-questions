@@ -1,4 +1,8 @@
-import ExtraTaxon.Table
+module
+
+public import ExtraTaxon.Table
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators Classical
@@ -21,8 +25,7 @@ theorem recover_equation (π : State k → ℝ) (a b : State k)
     simp [recoverStep, hP, contrastMap, contrast, recover, recoverMap,
       recoverCoordinate, div_eq_mul_inv, mul_comm, LinearMap.sum_apply]
 
-/-- The recursion is a left inverse on the complete partition-probability
-table, not merely on a matrix assumed to be triangular. -/
+/-- `thm:inverse` The refinement recursion is a left inverse. -/
 theorem recover_assemble (π : State k → ℝ) (hπ : ∀ s, 0 < π s)
     (a b : State k) (hab : π a ≠ π b) (c : Coefficients k) :
     recover π a b (assemble π c) = c := by
@@ -35,7 +38,7 @@ theorem recover_assemble (π : State k → ℝ) (hπ : ∀ s, 0 < π s)
   by_cases hP : P = ⊥
   · subst P
     simp [contrast_assemble π hπ a b hab c]
-  · rw [if_neg hP, triangular_evaluation π c P hP]
+  · rw [ite_eq_right hP, triangular_evaluation π c P hP]
     have hs :
         (∑ Q : {Q : Partition k // Q < P},
           recover π a b (assemble π c) Q.val * cluster π Q.val (representative P)) =
@@ -51,8 +54,7 @@ theorem recover_assemble (π : State k → ℝ) (hπ : ∀ s, 0 < π s)
       rw [representative_kernel P hP]
     exact mul_div_cancel_right₀ _ hn
 
-/-- Every partition column is needed once the stationary distribution is
-nonuniform and the number of leaves is one greater than the number of states. -/
+/-- `cor:rank` The full partition table has independent columns. -/
 theorem columns_independent (π : State k → ℝ) (hπ : ∀ s, 0 < π s)
     (a b : State k) (hab : π a ≠ π b) :
     LinearIndependent ℝ (cluster π) := by
@@ -67,11 +69,13 @@ theorem columns_independent (π : State k → ℝ) (hπ : ∀ s, 0 < π s)
   rw [hz] at h
   simpa [recover] using h.symm
 
+/-- `cor:rank` The partition span has Bell dimension. -/
 theorem mixtureSpan_finrank (π : State k → ℝ) (hπ : ∀ s, 0 < π s)
     (a b : State k) (hab : π a ≠ π b) :
     Module.finrank ℝ (mixtureSpan π) = Fintype.card (Partition k) := by
   exact finrank_span_eq_card (columns_independent π hπ a b hab)
 
+/-- `cor:rank` The affine dimension is one less than the Bell number. -/
 theorem affine_dimension (π : State k → ℝ) (hπ : ∀ s, 0 < π s)
     (a b : State k) (hab : π a ≠ π b) :
     Module.finrank ℝ (vectorSpan ℝ (Set.range (cluster π))) + 1 =
@@ -96,8 +100,7 @@ theorem range_assembleMap (π : State k → ℝ) :
     ext χ
     simp [assembleMap, assemble]
 
-/-- These explicit homogeneous linear equations cut out exactly the linear
-span of all random-cluster distributions. -/
+/-- `thm:residual` The reconstruction residual detects span membership. -/
 theorem residual_iff_mem (π : State k → ℝ) (hπ : ∀ s, 0 < π s)
     (a b : State k) (hab : π a ≠ π b) (X : Point k) :
     residual π a b X = 0 ↔ X ∈ mixtureSpan π := by
@@ -111,9 +114,7 @@ theorem residual_iff_mem (π : State k → ℝ) (hπ : ∀ s, 0 < π s)
     change assemble π c - assemble π (recover π a b (assemble π c)) = 0
     rw [recover_assemble π hπ a b hab c, sub_self]
 
-/-- A functional is a model invariant exactly when it factors through the
-residual map.  In particular the residual coordinates generate all linear
-model invariants, with no unproved sufficiency assumption. -/
+/-- `thm:residual` Linear forms vanishing on every partition column factor through reconstruction error. -/
 theorem invariant_factorization (π : State k → ℝ) (hπ : ∀ s, 0 < π s)
     (a b : State k) (hab : π a ≠ π b) (L : Point k →ₗ[ℝ] ℝ) :
     (∀ P, L (cluster π P) = 0) ↔ L = L.comp (residualMap π a b) := by

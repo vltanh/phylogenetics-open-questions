@@ -1,8 +1,10 @@
 version: v0.4
 project:
-  name: 'Switching pruning: reachability certificates and cubic-graph hardness'
-  description: ' proving prescribed-set pruning by literal reachability, and a binary reticulation-visible
-    network reduction with exact weighted Vertex Cover / Independent Set objectives.'
+  name: A deep-coalescence lower bound for general binary phylogenetic networks
+  description: For a surviving arc, the least possible charge for another active branch is determined by deleting
+    its sibling. This yields a dynamic program for the minimum over unfolded scenarios and a reachability
+    test for exactness of a specified trace. A separate construction transfers weighted cubic graph objectives
+    to the survival and pruning of marks.
   authors:
   - The-Anh Vu-Le
   license: Apache-2.0
@@ -19,13 +21,16 @@ classification:
   - 68Q25
   - 92D15
 sources:
-- title: 'Switching pruning: reachability certificates and cubic-graph hardness'
+- title: A deep-coalescence lower bound for general binary phylogenetic networks
   authors:
   - The-Anh Vu-Le
   type: original-proof
   location: docs/paper.tex
   relationship: other
-  note: AI-assisted draft; publication priority and independent human review outstanding.
+  note: Lean proves the removal criteria, sharp local charge, path and LCA identities, length after unary
+    suppression, the signed lower bound, the exactness certificate and the extension to taxon-spanning subdivisions.
+    The executable Lean functions run and certify use lists, topological sweeps and permitted-arc tests. Separate
+    proofs cover all switchings of the incidence network and the weighted objective transfers.
 - title: Conflict Resolution Algorithms for Deep Coalescence Phylogenetic Networks
   authors:
   - Marcin Wawerka
@@ -62,124 +67,633 @@ sources:
   location: Theoretical Computer Science 237 (2000), 123–134
   relationship: background
   author_endorsement: not-contacted
-  note: Section 3, pp. 126–129, including the explicit degree-exactly-three extension after Figure 4 on
-    p. 129. External NP/APX-hardness source; complexity classes are not formalized.
+  note: Section 3 gives APX hardness for Vertex Cover and Independent Set, including the cubic case after
+    Figure 4.
+- title: Linear-Time Algorithms for Dominators and Other Path-Evaluation Problems
+  authors:
+  - Adam L. Buchsbaum
+  - Loukas Georgiadis
+  - Haim Kaplan
+  - Anne Rogers
+  - Robert E. Tarjan
+  - Jeffery R. Westbrook
+  id: doi:10.1137/070693217
+  type: article
+  location: SIAM Journal on Computing 38 (2008), 1533–1573
+  relationship: background
+  author_endorsement: not-contacted
+  note: Linear dominator preprocessing for the binary case.
+- title: On the Complexity of Target Set Selection in Simple Geometric Networks
+  authors:
+  - Michal Dvořák
+  - Dušan Knop
+  - Šimon Schierreich
+  id: doi:10.46298/dmtcs.11591
+  type: article
+  location: Discrete Mathematics & Theoretical Computer Science 26(2) (2024), article 11
+  relationship: background
+  author_endorsement: not-contacted
+  note: Theorem 7 gives NP-completeness of Independent Set on cubic unit disk graphs.
 related_formalizations: []
 status:
-  scope: Covers actual directed walks and switches, explicit binary-network promises, complete switching
-    representation, joint pruning, nonnegative integer weights, exact thresholds/optima and ratio inequalities.
-    Intentional Challenge holes excluded.
+  scope: Claimed for wawerka2021.2 and wawerka2022.2. The bound applies to every displayed tree of a binary
+    network, including those with reticulation stacks and tree vertices having two reticulation children.
+    A trace that passes the test witnesses its own score. The test checks a supplied trace and does not decide
+    whether some tied trace will pass.
   sorry_count: 0
   sorry_in_definitions: 0
+  question_status: Claimed
+  result_status: Claimed
+  compiled: true
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
 automation:
   methods:
   - method: agent
-    models:
-    - GPT-6 Astra Pro
-    framework: OpenAI Codex
-    tool_setup: Parallel primary-source research, mathematical derivation, Lean source review, independent
-      literal graph enumeration, manuscript and Palomar packaging.
-    prompting_notes: Choose a new hardness question, strengthen the concrete representation, and provide
-      matching paper and reviewed Lean source without compilation.
-  notes: No Lean compilation, executed axiom audit, Comparator or NanoDa replay, or external submission.
-    Standard permitted axioms are a comparator policy, not an audited dependency list.
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lean and Mathlib, declaration axiom audit, Comparator and independent tests.
+    prompting_notes: Check sibling visibility, suppression, the split condition, signed costs, an explicit
+      table and exactness test, subdivision coverage and the cubic reductions.
+  notes: Challenge imports shared definitions. Solution imports the proof library.
 fidelity:
-  divergences: Pruning is leaf reachability before unary suppression. The marker objective is auxiliary
-    and does not equal deep-coalescence cost. Source hardness, runtime/bit analysis and the elementary
-    iterative-pruning equivalence are paper-level arguments. The general reconciliation dynamic-programming
-    extension remains open.
+  divergences: A trace omits the common stem of the gene-root image. The paper interprets these traces in
+    the unfolding, identifies iterative leaf pruning with live paths and analyzes runtime. Linear dominator
+    preprocessing and the NP and APX hardness theorems for cubic graphs are external. The Python implementation
+    uses a dominator tree and recovers a trace. The formalized program uses deletion tests and computes the
+    optimum value.
 review:
-  status: self-assessed
+  status: AI reviewed and Lean verified
   reviewers:
-  - none
-  notes: The pinned Lean build and axiom audit passed for 411 project declarations. Lean and NanoDa accepted
-    all 17 Comparator targets.
+  - Automated mathematical review
+  notes: The axiom audit covers the library and Solution. Finite checks enumerate switchings, unfolded assignments
+    and marked profiles independently of the dynamic program.
 alignment:
   namespace: SwitchingPruningChallenge
   statements:
-  - source: Theorem 1, prescribed simultaneous pruning
+  - source: lem:walk
+    lean: SwitchingPruningChallenge.Walk_trans
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:walk
+    lean: SwitchingPruningChallenge.Walk_mono
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:walk
+    lean: SwitchingPruningChallenge.Walk_last
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:walk
+    lean: SwitchingPruningChallenge.Walk_avoid
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:walk
+    lean: SwitchingPruningChallenge.switching_arc_subgraph
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:walk
+    lean: SwitchingPruningChallenge.switching_root_walk
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: thm:avoid
+    lean: SwitchingPruningChallenge.reachable_predecessor
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: thm:avoid
+    lean: SwitchingPruningChallenge.reachable_implies_prunable
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: thm:avoid
+    lean: SwitchingPruningChallenge.prunable_implies_reachable
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: thm:avoid
     lean: SwitchingPruningChallenge.simultaneous_pruning_iff
     module: SwitchingPruning.Solution
-    status: kernel-verified
-    note: Accepted by Lean and NanoDa in Comparator replay.
-  - source: Singleton visibility consequence of Theorem 1
+    status: formalized
+  - source: thm:avoid
     lean: SwitchingPruningChallenge.unavoidable_vertex_iff
     module: SwitchingPruning.Solution
-    status: kernel-verified
-    note: Accepted by Lean and NanoDa in Comparator replay.
-  - source: Theorem 2, literal binary degrees
+    status: formalized
+  - source: lem:allowed
+    lean: SwitchingPruningChallenge.walk_order
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:allowed
+    lean: SwitchingPruningChallenge.arc_nonroot
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:allowed
+    lean: SwitchingPruningChallenge.respecting_switching
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:allowed
+    lean: SwitchingPruningChallenge.respecting_active
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:allowed
+    lean: SwitchingPruningChallenge.active_implies_reaches
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:allowed
+    lean: SwitchingPruningChallenge.allowed_iff
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:allowed
+    lean: SwitchingPruningChallenge.active_extension
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:allowed
+    lean: SwitchingPruningChallenge.active_possible
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: thm:branch
+    lean: SwitchingPruningChallenge.keep_iff
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: thm:branch
+    lean: SwitchingPruningChallenge.keep_prefix
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: thm:branch
+    lean: SwitchingPruningChallenge.keep_suffix
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: thm:branch
+    lean: SwitchingPruningChallenge.unary_iff
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: thm:branch
+    lean: SwitchingPruningChallenge.flag_le_charge
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: thm:branch
+    lean: SwitchingPruningChallenge.flag_sharp
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: thm:branch
+    lean: SwitchingPruningChallenge.retained_on_arc
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: thm:branch
+    lean: SwitchingPruningChallenge.reaches_taxon
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: thm:branch
+    lean: SwitchingPruningChallenge.removal_iff
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:sibling
+    lean: SwitchingPruningChallenge.sibling_flag
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:sibling
+    lean: SwitchingPruningChallenge.tree_child_live
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:sibling
+    lean: SwitchingPruningChallenge.sibling_visibility
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:lca
+    lean: SwitchingPruningChallenge.route_walk
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:lca
+    lean: SwitchingPruningChallenge.route_mono
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:lca
+    lean: SwitchingPruningChallenge.route_of_walk
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:lca
+    lean: SwitchingPruningChallenge.selected_order
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:lca
+    lean: SwitchingPruningChallenge.selected_no_return
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:lca
+    lean: SwitchingPruningChallenge.compare_ancestors
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:lca
+    lean: SwitchingPruningChallenge.first_match
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:lca
+    lean: SwitchingPruningChallenge.selected_unique
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:lca
+    lean: SwitchingPruningChallenge.split_iff_lca
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:lca
+    lean: SwitchingPruningChallenge.split_exists
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:trace
+    lean: SwitchingPruningChallenge.trace_exists
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:trace
+    lean: SwitchingPruningChallenge.trace_unique
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:trace
+    lean: SwitchingPruningChallenge.trace_mono
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:trace
+    lean: SwitchingPruningChallenge.route_live
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:trace
+    lean: SwitchingPruningChallenge.trace_retained
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:length
+    lean: SwitchingPruningChallenge.transit_compressed
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:length
+    lean: SwitchingPruningChallenge.fee_compressed
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:length
+    lean: SwitchingPruningChallenge.display_cost
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: thm:comparison
+    lean: SwitchingPruningChallenge.transit_comparison
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: thm:comparison
+    lean: SwitchingPruningChallenge.fee_comparison
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: thm:comparison
+    lean: SwitchingPruningChallenge.cost_comparison
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: thm:comparison
+    lean: SwitchingPruningChallenge.switching_bound
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: thm:certificate
+    lean: SwitchingPruningChallenge.route_used
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: thm:certificate
+    lean: SwitchingPruningChallenge.trace_used
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: thm:certificate
+    lean: SwitchingPruningChallenge.forced_route
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: thm:certificate
+    lean: SwitchingPruningChallenge.forced_trace
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: thm:certificate
+    lean: SwitchingPruningChallenge.exact_certificate
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:bellman
+    lean: SwitchingPruningChallenge.optimum_attained
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:bellman
+    lean: SwitchingPruningChallenge.optimum_le
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:bellman
+    lean: SwitchingPruningChallenge.finite_min
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:bellman
+    lean: SwitchingPruningChallenge.tip_value
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:bellman
+    lean: SwitchingPruningChallenge.transit_step
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:bellman
+    lean: SwitchingPruningChallenge.advance_sound
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:bellman
+    lean: SwitchingPruningChallenge.advance_complete
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:bellman
+    lean: SwitchingPruningChallenge.fork_step
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:table
+    lean: SwitchingPruningChallenge.sweep_spec
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:table
+    lean: SwitchingPruningChallenge.cache_spec
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:table
+    lean: SwitchingPruningChallenge.row_spec
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:table
+    lean: SwitchingPruningChallenge.table_spec
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:table
+    lean: SwitchingPruningChallenge.value_spec
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:detection
+    lean: SwitchingPruningChallenge.reachable_correct
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:detection
+    lean: SwitchingPruningChallenge.single_child_correct
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:detection
+    lean: SwitchingPruningChallenge.charges_correct
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: thm:lower
+    lean: SwitchingPruningChallenge.transit_agrees
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: thm:lower
+    lean: SwitchingPruningChallenge.fee_agrees
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: thm:lower
+    lean: SwitchingPruningChallenge.cost_agrees
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: thm:lower
+    lean: SwitchingPruningChallenge.run_spec
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: thm:lower
+    lean: SwitchingPruningChallenge.lower_bound
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: thm:lower
+    lean: SwitchingPruningChallenge.tight_iff
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: thm:lower
+    lean: SwitchingPruningChallenge.inside_used
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: thm:lower
+    lean: SwitchingPruningChallenge.accept_spec
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: thm:lower
+    lean: SwitchingPruningChallenge.certify_spec
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:subdivision
+    lean: SwitchingPruningChallenge.supported_walk
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:subdivision
+    lean: SwitchingPruningChallenge.active_span
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:subdivision
+    lean: SwitchingPruningChallenge.select_span
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:subdivision
+    lean: SwitchingPruningChallenge.extra_above
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:subdivision
+    lean: SwitchingPruningChallenge.span_switching
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: thm:span
+    lean: SwitchingPruningChallenge.span_trace
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: thm:span
+    lean: SwitchingPruningChallenge.span_bound
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:network
+    lean: SwitchingPruningChallenge.endpointSlot_spec
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:network
+    lean: SwitchingPruningChallenge.port_arc
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:network
+    lean: SwitchingPruningChallenge.incidenceParent_arc
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:network
+    lean: SwitchingPruningChallenge.vertexTag_portParent
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:network
+    lean: SwitchingPruningChallenge.vertexTag_incidenceParent
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:network
+    lean: SwitchingPruningChallenge.incidenceParents_ne
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:network
+    lean: SwitchingPruningChallenge.portParent_eq_incidenceParent
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:network
+    lean: SwitchingPruningChallenge.arc_retic_ports
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:network
+    lean: SwitchingPruningChallenge.arc_retic_iff
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:network
+    lean: SwitchingPruningChallenge.no_arc_to_root
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:network
+    lean: SwitchingPruningChallenge.arc_mark_parent
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:network
+    lean: SwitchingPruningChallenge.arc_branch_parent
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:network
+    lean: SwitchingPruningChallenge.arc_leaf_parent
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:network
+    lean: SwitchingPruningChallenge.arc_spine_parent
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:network
+    lean: SwitchingPruningChallenge.spine_outdegree
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:network
     lean: SwitchingPruningChallenge.constructed_binary
     module: SwitchingPruning.Solution
-    status: kernel-verified
-    note: Accepted by Lean and NanoDa in Comparator replay.
-  - source: Theorem 2, acyclic rank
+    status: formalized
+  - source: lem:network
     lean: SwitchingPruningChallenge.arc_increases
     module: SwitchingPruning.Solution
-    status: kernel-verified
-    note: Accepted by Lean and NanoDa in Comparator replay.
-  - source: Theorem 2, complete switching parameterization
-    lean: SwitchingPruningChallenge.all_switchings
+    status: formalized
+  - source: lem:network
+    lean: SwitchingPruningChallenge.incoming_unique_nonretic
     module: SwitchingPruning.Solution
-    status: kernel-verified
-    note: Accepted by Lean and NanoDa in Comparator replay.
-  - source: Theorem 2, root connectivity
-    lean: SwitchingPruningChallenge.constructed_root_connected
-    module: SwitchingPruning.Solution
-    status: kernel-verified
-    note: Accepted by Lean and NanoDa in Comparator replay.
-  - source: Theorem 2, leaf-child and stack-free property
+    status: formalized
+  - source: lem:network
     lean: SwitchingPruningChallenge.reticulation_leaf_child
     module: SwitchingPruning.Solution
-    status: kernel-verified
-    note: Accepted by Lean and NanoDa in Comparator replay.
-  - source: Theorem 2, literal reticulation visibility
+    status: formalized
+  - source: lem:network
     lean: SwitchingPruningChallenge.reticulation_visible
     module: SwitchingPruning.Solution
-    status: kernel-verified
-    note: Accepted by Lean and NanoDa in Comparator replay.
-  - source: Theorem 2, equation (1)
+    status: formalized
+  - source: lem:switch
+    lean: SwitchingPruningChallenge.tag_portParent
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:switch
+    lean: SwitchingPruningChallenge.tag_incidenceParent
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:switch
+    lean: SwitchingPruningChallenge.selected_retic_iff
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:switch
+    lean: SwitchingPruningChallenge.selected_nonretic_iff
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:switch
+    lean: SwitchingPruningChallenge.selected_is_switching
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:switch
+    lean: SwitchingPruningChallenge.all_switchings
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:switch
+    lean: SwitchingPruningChallenge.switching_root_connected
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: lem:switch
+    lean: SwitchingPruningChallenge.constructed_root_connected
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: thm:independent
+    lean: SwitchingPruningChallenge.selected_preserves_tag
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: thm:independent
+    lean: SwitchingPruningChallenge.walk_preserves_tag
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: thm:independent
+    lean: SwitchingPruningChallenge.owner_incident
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: thm:independent
     lean: SwitchingPruningChallenge.mark_reaches_leaf
     module: SwitchingPruning.Solution
-    status: kernel-verified
-    note: Accepted by Lean and NanoDa in Comparator replay.
-  - source: Theorem 2, marked survival set
+    status: formalized
+  - source: thm:independent
+    lean: SwitchingPruningChallenge.mark_live_iff
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: thm:independent
     lean: SwitchingPruningChallenge.survivors_eq_used
     module: SwitchingPruning.Solution
-    status: kernel-verified
-    note: Accepted by Lean and NanoDa in Comparator replay.
-  - source: Theorem 3, joint pruning family
+    status: formalized
+  - source: thm:independent
+    lean: SwitchingPruningChallenge.survivors_cover
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: thm:independent
+    lean: SwitchingPruningChallenge.cover_lifts
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: thm:independent
+    lean: SwitchingPruningChallenge.pruned_independent
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: thm:independent
+    lean: SwitchingPruningChallenge.complement_cover
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: thm:independent
+    lean: SwitchingPruningChallenge.independent_lifts
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: thm:independent
+    lean: SwitchingPruningChallenge.prunes_marked_iff
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: thm:independent
     lean: SwitchingPruningChallenge.marked_joint_pruning_iff
     module: SwitchingPruning.Solution
-    status: kernel-verified
-    note: Accepted by Lean and NanoDa in Comparator replay.
-  - source: Theorem 4, minimum-survival thresholds
+    status: formalized
+  - source: thm:independent
+    lean: SwitchingPruningChallenge.each_mark_prunable
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: thm:independent
+    lean: SwitchingPruningChallenge.adjacent_marks_not_jointly_prunable
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: thm:weighted
+    lean: SwitchingPruningChallenge.weight_mono
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: thm:weighted
+    lean: SwitchingPruningChallenge.weight_unit
+    module: SwitchingPruning.Solution
+    status: formalized
+  - source: thm:weighted
     lean: SwitchingPruningChallenge.survival_budget_iff
     module: SwitchingPruning.Solution
-    status: kernel-verified
-    note: Accepted by Lean and NanoDa in Comparator replay.
-  - source: Theorem 4, maximum-pruning thresholds
+    status: formalized
+  - source: thm:weighted
     lean: SwitchingPruningChallenge.pruning_budget_iff
     module: SwitchingPruning.Solution
-    status: kernel-verified
-    note: Accepted by Lean and NanoDa in Comparator replay.
-  - source: Theorem 4, exact minimum value
+    status: formalized
+  - source: thm:weighted
     lean: SwitchingPruningChallenge.minimum_survival_eq_cover
     module: SwitchingPruning.Solution
-    status: kernel-verified
-    note: Accepted by Lean and NanoDa in Comparator replay.
-  - source: Theorem 4, exact maximum value
+    status: formalized
+  - source: thm:weighted
     lean: SwitchingPruningChallenge.maximum_pruning_eq_independent
     module: SwitchingPruning.Solution
-    status: kernel-verified
-    note: Accepted by Lean and NanoDa in Comparator replay.
-  - source: Theorem 4, minimization approximation transfer
+    status: formalized
+  - source: thm:weighted
     lean: SwitchingPruningChallenge.survival_ratio_transfer
     module: SwitchingPruning.Solution
-    status: kernel-verified
-    note: Accepted by Lean and NanoDa in Comparator replay.
-  - source: Theorem 4, maximization approximation transfer
+    status: formalized
+  - source: thm:weighted
     lean: SwitchingPruningChallenge.pruning_ratio_transfer
     module: SwitchingPruning.Solution
-    status: kernel-verified
-    note: Accepted by Lean and NanoDa in Comparator replay.
+    status: formalized
 acknowledgements: Lean 4, Mathlib, the source authors, and the independent reviewing agents.

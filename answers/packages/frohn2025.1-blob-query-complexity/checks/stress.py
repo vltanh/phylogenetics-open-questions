@@ -1,6 +1,6 @@
 """Targeted deterministic checks for repeated compression and large stems.
 
-Trees are constructed directly, not enumerated. The oracle uses four-point
+Trees are constructed directly. The oracle uses four-point
 comparisons of independently computed graph distances. Expected output is
 the intersection of the original trees' edge splits. Oracle preparation
 and expected-output computation are test work, outside reconstruction.
@@ -59,7 +59,7 @@ def balanced(n):
 
 def relocation_family(n):
     # The first n-2 taxa have one common caterpillar. Taxon n-2 occurs at
-    # opposite ends in the two trees; inserting it last among these taxa
+    # opposite ends in the two trees. Inserting it last among these taxa
     # contracts the entire old internal path. Taxon n-1 then tests insertion
     # at the resulting high-degree vertex.
     original = caterpillar(n - 2)
@@ -145,14 +145,13 @@ def main():
                 if name == "relocation" and order == list(range(n)):
                     assert rec.max_contracted == n - 5
                     assert rec.max_degree == n - 1
-    # Assert the intended coverage, not just final topology agreement.
     assert max_rounds >= 4
     assert max_contracted >= 59
     assert max_degree >= 63
-    print(f"Verified {cases} targeted stress cases at 16,32,64 taxa; "
-          f"largest query count {max_calls}.")
-    print(f"Coverage: {max_rounds} search rounds in one insertion; "
-          f"{max_contracted} weak edges contracted in one insertion; "
+    print(f"Verified {cases} targeted stress cases at 16, 32 and 64 taxa. "
+          f"Largest query count {max_calls}.")
+    print(f"Peak values were {max_rounds} search rounds in one insertion, "
+          f"{max_contracted} weak edges contracted in one insertion, "
           f"maximum degree {max_degree}.")
 
 

@@ -10,7 +10,7 @@ from pathlib import Path
 import tarfile
 
 ROOT = Path(__file__).resolve().parents[1]
-REPO = ROOT.parent
+REPO = next(p for p in ROOT.parents if (p / "LICENSE").is_file())
 ARCHIVE = ROOT / "submission.tar.gz"
 MANIFEST = ROOT / "submission-manifest.sha256"
 CHECKSUM = ROOT / "submission.tar.gz.sha256"

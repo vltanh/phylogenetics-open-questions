@@ -15,17 +15,18 @@ private theorem cross_gate (g : Gate K X Y W) (x : X) (y : Y) :
   · rename_i h
     have ha := DFunLike.congr_fun h.choose_spec x
     simp only [LinearMap.smul_apply,smul_eq_mul] at ha
-    simp [evalList,Gate.eval,ha,←add_smul,←sub_smul]
+    simp [evalList,Gate.eval,ha,←sub_smul]
     module
   · split
     · rename_i h
       have hc := DFunLike.congr_fun h.choose_spec x
       simp only [LinearMap.smul_apply,smul_eq_mul] at hc
-      simp [evalList,Gate.eval,hc,←add_smul,←sub_smul]
+      simp [evalList,Gate.eval,hc,←sub_smul]
       module
     · simp [evalList,Gate.eval,Gate.cross1,Gate.cross2,←add_smul,←sub_smul]
       module
 
+omit [AddCommGroup W] [Module K W] in
 private theorem cross_count (g : Gate K X Y W) :
     g.cross.length ≤ 2 ∧ (g.proportional → g.cross.length ≤ 1) ∧ Separated g.cross := by
   classical
@@ -105,5 +106,70 @@ theorem half_bound [FiniteDimensional K X] (F : X →ₗ[K] Y →ₗ[K] W)
   obtain ⟨U,H,A,dim,sz,_,res⟩ := eliminate F faithful g S realizes (finrank K X-M) (by omega)
   obtain ⟨b,sep,ev,len,_⟩ := residual F g U H A res
   exact ⟨U,b,by omega,sep,ev,by omega⟩
+
+/-- The pure first-input quadratic terms sum to zero. Translating the evaluation
+point along the retained subspace therefore preserves the mixed contribution. -/
+theorem dimension_bound [FiniteDimensional K X] (F : X →ₗ[K] Y →ₗ[K] W)
+    (faithful : Function.Injective F) (g : ι → Gate K X Y W) (S : Finset ι)
+    (realizes : ∀ x y, F x y = circuit S g x y) (M : ℕ) (hM : M ≤ finrank K X) :
+    ∃ (U : Submodule K X) (b : List (Gate K U Y W)),
+      finrank K U = M ∧ Separated b ∧ (∀ (u : U) y, F (u:X) y = evalList b u y) ∧
+      b.length + 2 * finrank K X ≤ 2 * S.card + M := by
+  classical
+  obtain ⟨U,H,A,dim,sz,_,res⟩ := eliminate F faithful g S realizes (finrank K X-M) (by omega)
+  let r := fun i => (g i).restrict U H
+  have source (u : U) (y : Y) : ∑ i ∈ A, (r i).eval u y = F ((u:X)+H y) y := by
+    simp only [r,eval_restrict]
+    exact (res u y).symm
+  let B := A ×ˢ (Finset.univ : Finset Bool)
+  let q : ι × Bool → Gate K U Y W := fun p =>
+    let t := r p.1
+    if p.2 then ⟨t.c,t.e,t.a,t.b,t.w⟩ else t
+  have mixed (x v : U) (y : Y) :
+      F (x:X) y = ∑ p ∈ B, ((q p).a x * ((q p).c v + (q p).e y)) • (q p).w := by
+    have diff (t : Gate K U Y W) :
+        t.eval (x+v) y - t.eval v y - t.eval x 0 =
+          (t.c x * (t.a v + t.b y)) • t.w + (t.a x * (t.c v + t.e y)) • t.w := by
+      simp [Gate.eval]
+      module
+    calc
+      _ = (∑ i ∈ A, (r i).eval (x+v) y) - (∑ i ∈ A, (r i).eval v y) -
+            (∑ i ∈ A, (r i).eval x 0) := by simp [source,add_assoc]
+      _ = _ := by
+        rw [←Finset.sum_sub_distrib,←Finset.sum_sub_distrib,Finset.sum_product]
+        apply Finset.sum_congr rfl
+        intro i _
+        simpa [q,Fintype.sum_bool] using diff (r i)
+  have sep (v : U) (zero : ∀ p ∈ B, (q p).c v = 0) : v = 0 := by
+    apply Subtype.ext
+    change (v:X) = 0
+    apply faithful
+    ext y
+    rw [mixed v 0]
+    simp only [map_zero,LinearMap.zero_apply]
+    apply Finset.sum_eq_zero
+    rintro ⟨i,b⟩ hi
+    have mem := (Finset.mem_product.mp hi).1
+    have ha : (r i).a v = 0 := zero (i,true) (by simp [B,mem])
+    have hc : (r i).c v = 0 := zero (i,false) (by simp [B,mem])
+    cases b <;> simp [q,ha,hc]
+  obtain ⟨J,C,sub,size,van⟩ := cancel_forms B (fun p => (q p).c) (fun p => (q p).e) sep
+  let term : ι × Bool → Gate K U Y W := fun p =>
+    ⟨(q p).a,0,0,(q p).c.comp J + (q p).e,(q p).w⟩
+  refine ⟨U,C.val.toList.map term,by omega,?_,?_,?_⟩
+  · intro t ht
+    obtain ⟨i,_,rfl⟩ := List.mem_map.mp ht
+    exact ⟨rfl,rfl⟩
+  · intro x y
+    rw [mixed x (J y) y,←Finset.sum_subset sub]
+    · simp only [evalList,List.map_map,Function.comp_def,Multiset.sum_map_toList,
+        term,Gate.eval,LinearMap.zero_apply,add_zero,zero_add,LinearMap.add_apply,
+        LinearMap.comp_apply]
+      rfl
+    · intro p hp h
+      rw [van p hp h y,mul_zero,zero_smul]
+  · have count : B.card = A.card * 2 := by simp [B]
+    simp only [List.length_map,Multiset.length_toList,Finset.card_val]
+    omega
 
 end MixedCompression

@@ -1,6 +1,9 @@
-import RootBlobImage.Continuous
-import RootBlobImage.Quartet
+module
 
+public import RootBlobImage.Continuous
+public import RootBlobImage.Quartet
+
+@[expose] public section
 namespace RootBlobImage
 
 theorem continuous_is_strict {a : Channel} (ha : Admissible a)
@@ -70,7 +73,7 @@ theorem amplified_rate_interior {a : Channel} {c : ℝ}
     have := (div_lt_iff₀ hy).1 hr
     nlinarith
   have hgap : a.y/c-(a.x/c)^2 = (a.y*c-a.x^2)/(c^2) := by
-    field_simp [ne_of_gt hc] <;> ring
+    field_simp [ne_of_gt hc]
   have hpos : 0 < a.y/c-(a.x/c)^2 := by
     rw [hgap]
     exact div_pos hnum (by positivity)

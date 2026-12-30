@@ -1,141 +1,69 @@
-import Mathlib
+module
 
-/-! Literal binary partial-character matrices and vertex-deletion paths.
-This source is a reviewed draft; it has not been compiled. -/
+public import MissingSeparators.CountDefs
 
-namespace MissingSeparators
+set_option autoImplicit false
 
-inductive Column (n : ℕ)
-  | source
-  | target
-  | left (i : Fin n)
-  | right (i : Fin n)
-  deriving DecidableEq, Fintype
-
-inductive Row (n : ℕ)
-  | start (i : Fin n)
-  | middle (i : Fin n)
-  | finish (i : Fin n)
-  | witness (c : Column n)
-  deriving DecidableEq, Fintype
-
-abbrev Vertex (n : ℕ) := Column n × Bool
-
-def parent {n : ℕ} : Column n → Column n
-  | .source => .target
-  | _ => .source
-
-/-- Every row observes two different characters. The witness rows make both
-states occur in every character, without creating new zero-state paths. -/
-def matrix {n : ℕ} : Row n → Column n → Option Bool
-  | .start i, c => if c = .source ∨ c = .left i then some false else none
-  | .middle i, c => if c = .left i ∨ c = .right i then some false else none
-  | .finish i, c => if c = .right i ∨ c = .target then some false else none
-  | .witness d, c => if c = d then some true
-      else if c = parent d then some false else none
-
-noncomputable def observedColumns {n : ℕ} (r : Row n) : Finset (Column n) := by
-  classical
-  exact Finset.univ.filter (fun c => matrix r c ≠ none)
-
-/-- The actual partition-intersection graph: co-observation in one row. -/
-def piAdj {n : ℕ} (u v : Vertex n) : Prop :=
-  u.1 ≠ v.1 ∧ ∃ r : Row n,
-    matrix r u.1 = some u.2 ∧ matrix r v.1 = some v.2
-
-def skeleton {n : ℕ} : Column n → Column n → Prop
-  | .source, .left _ => True
-  | .left _, .source => True
-  | .left i, .right j => i = j
-  | .right i, .left j => i = j
-  | .right _, .target => True
-  | .target, .right _ => True
-  | _, _ => False
-
-/-- A theta graph on zero-states, with one private pendant one-state per column. -/
-def expandedAdj {n : ℕ} (u v : Vertex n) : Prop :=
-  match u.2, v.2 with
-  | false, false => skeleton u.1 v.1
-  | true, false => v.1 = parent u.1
-  | false, true => u.1 = parent v.1
-  | true, true => False
-
-/-- A finite walk all of whose vertices avoid the deleted set. -/
-inductive Avoid {V : Type*} (R : V → V → Prop) (S : Set V) : V → V → Prop
-  | here {u} : u ∉ S → Avoid R S u u
-  | step {u v w} : u ∉ S → R u v → Avoid R S v w → Avoid R S u w
-
-def MinimalSeparator {V : Type*} (R : V → V → Prop) (S : Set V) (s t : V) : Prop :=
-  s ∉ S ∧ t ∉ S ∧ ¬Avoid R S s t ∧
-    ∀ T : Set V, T ⊂ S → Avoid R T s t
-
-def Legal {n : ℕ} (S : Set (Vertex n)) : Prop :=
-  ∀ u ∈ S, ∀ v ∈ S, u.1 = v.1 → u = v
-
-def chosen {n : ℕ} (f : Fin n → Bool) : Column n → Prop
-  | .left i => f i = false
-  | .right i => f i = true
-  | _ => False
-
-def cut {n : ℕ} (f : Fin n → Bool) : Set (Vertex n) :=
-  {v | v.2 = false ∧ chosen f v.1}
-
-def baseSide {n : ℕ} : Column n → Bool
-  | .source => false
-  | .left _ => false
-  | .target => true
-  | .right _ => true
-
-def side {n : ℕ} (v : Vertex n) : Bool :=
-  if v.2 then baseSide (parent v.1) else baseSide v.1
-
-noncomputable def cutFin {n : ℕ} (f : Fin n → Bool) : Finset (Vertex n) := by
-  classical
-  exact Finset.univ.filter (fun v => v ∈ cut f)
-
-noncomputable def separatorFamily (n : ℕ) : Finset (Finset (Vertex n)) := by
-  classical
-  exact Finset.univ.image (fun f : Fin n → Bool => cutFin f)
-
-/-- Set every missing entry to zero. -/
-def completion {n : ℕ} (r : Row n) (c : Column n) : Bool :=
-  (matrix r c).getD false
-
-abbrev StarVertex (n : ℕ) := Option (Row n)
-
-def starAdj {n : ℕ} : StarVertex n → StarVertex n → Prop
-  | none, some _ => True
-  | some _, none => True
-  | _, _ => False
-
-def starValue {n : ℕ} : StarVertex n → Column n → Bool
-  | none, _ => false
-  | some r, c => completion r c
-
-/-- The completed data have connected state fibres on the explicit star tree. -/
-def ConvexStarCompletion (n : ℕ) : Prop :=
-  (∀ (r : Row n) (c : Column n) (b : Bool),
-    matrix r c = some b → starValue (some r) c = b) ∧
-  ∀ (c : Column n) (b : Bool) (u v : StarVertex n),
-    starValue u c = b → starValue v c = b →
-      Avoid starAdj {w | starValue w c ≠ b} u v
-
-end MissingSeparators
+@[expose] public section
+noncomputable section
 
 namespace MissingSeparatorsChallenge
-
 open MissingSeparators
+open Finset
+open scoped Classical
 
-variable {n : ℕ}
-
-theorem piAdj_iff (u v : Vertex n) : piAdj u v ↔ expandedAdj u v := by
+theorem full_criterion {V : Type} {R : V → V → Prop}
+    (symm : ∀ a b, R a b → R b a) (S : Set V) (s t : V) :
+    MinimalSeparator R S s t ↔
+      s ∉ S ∧ t ∉ S ∧ ¬Avoid R S s t ∧ FullAt R S s ∧ FullAt R S t := by
   sorry
 
-theorem both_states_observed (c : Column n) (b : Bool) :
-    ∃ r : Row n, matrix r c = some b := by
+theorem split_iff {A C B : Type} {M : A → C → Option B} {S : Set (C × B)} {x y : C × B}
+    (h : MinimalSeparator (Cooccurs M) S x y) (z : C × B) :
+    Split M (touches M S x) z ↔ z ∈ S := by
   sorry
 
-theorem row_support_two (r : Row n) : (observedColumns r).card = 2 := by
+theorem encode_rows {A C B : Type} {M : A → C → Option B} {S : Set (C × B)}
+    {c : C} (out : ∀ b, (c,b) ∉ S) (x : C × B) :
+    ∃ f : Block M c → Bool, ∀ r, f (blockAt M c r) = true ↔ touches M S x r := by
+  sorry
+
+theorem local_coverage {A C B : Type} {M : A → C → Option B} {x y : C × B} [Fintype A] [Fintype C] [Fintype B] {U : Finset (C × B)}
+    (D : Finset C) (size : U.card < D.card)
+    (h : MinimalSeparator (Cooccurs M) (U : Set (C × B)) x y) :
+    U ∈ D.biUnion (candidates M) := by
+  sorry
+
+theorem local_iff {A C B : Type} [Fintype A] [Fintype C] [Fintype B]
+    (M : A → C → Option B) (D : Finset C) (U : Finset (C × B)) :
+    U ∈ limited M D ↔ U.card < D.card ∧ requested M U := by
+  sorry
+
+theorem enumeration_iff {A C B : Type} [Fintype A] [Fintype C] [Fintype B]
+    (M : A → C → Option B) (U : Finset (C × B)) :
+    U ∈ listed M ↔ requested M U := by
+  sorry
+
+theorem candidate_count {A C B : Type} [Fintype A] [Fintype C] [Fintype B]
+    (M : A → C → Option B) (c : C) :
+    (candidates M c).card ≤ 2 ^ (arity M c + holes M c) := by
+  sorry
+
+theorem local_count {A C B : Type} [Fintype A] [Fintype C] [Fintype B]
+    (M : A → C → Option B) (D : Finset C) :
+    (limited M D).card ≤ ∑ c ∈ D, 2 ^ (arity M c + holes M c) := by
+  sorry
+
+theorem all_count {A C B : Type} [Fintype A] [Fintype C] [Fintype B]
+    (M : A → C → Option B) :
+    (listed M).card ≤ (allCandidates M).card ∧
+    (allCandidates M).card ≤ ∑ c, 2 ^ (arity M c + holes M c) := by
+  sorry
+
+theorem uniform_bound {A C B : Type} [Fintype A] [Fintype C] [Fintype B]
+    (M : A → C → Option B) (k h : ℕ)
+    (left : ∀ c, arity M c ≤ k) (right : ∀ c, holes M c ≤ h) :
+    (listed M).card ≤ Fintype.card C * 2 ^ (k+h) := by
   sorry
 
 theorem column_card (n : ℕ) : Fintype.card (Column n) = 2 * n + 2 := by
@@ -144,37 +72,135 @@ theorem column_card (n : ℕ) : Fintype.card (Column n) = 2 * n + 2 := by
 theorem row_card (n : ℕ) : Fintype.card (Row n) = 5 * n + 2 := by
   sorry
 
+theorem both_states_observed {n : ℕ}
+    (c : Column n) (b : Bool) :
+    ∃ r : Row n, matrix r c = some b := by
+  sorry
+
+theorem row_support_two {n : ℕ}
+    (r : Row n) : (observedColumns r).card = 2 := by
+  sorry
+
+theorem matrix_injective {n : ℕ}
+    : Function.Injective (matrix (n := n)) := by
+  sorry
+
+theorem piAdj_iff {n : ℕ}
+    (u v : Vertex n) : piAdj u v ↔ expandedAdj u v := by
+  sorry
+
+theorem piAdj_connected {n : ℕ}
+    (hn : 1 ≤ n) (u v : Vertex n) :
+    Avoid piAdj (∅ : Set (Vertex n)) u v := by
+  sorry
+
 theorem convex_star_completion (n : ℕ) : ConvexStarCompletion n := by
   sorry
 
-theorem separation_iff (S : Set (Vertex n))
+theorem star_model (n : ℕ) :
+    (SimpleGraph.starGraph (none : StarVertex n)).IsTree ∧
+    (∀ x y, (SimpleGraph.starGraph (none : StarVertex n)).Adj x y ↔ starAdj x y) ∧
+    (∀ x, (SimpleGraph.starGraph (none : StarVertex n)).degree x = 1 ↔ ∃ r : Row n, x = some r) ∧
+    ConvexStarCompletion n := by
+  sorry
+
+theorem separation_iff {n : ℕ}
+    (S : Set (Vertex n))
     (hs : (Column.source, false) ∉ S) (ht : (Column.target, false) ∉ S) :
     ¬Avoid piAdj S (Column.source, false) (Column.target, false) ↔
       ∀ i : Fin n, (Column.left i, false) ∈ S ∨ (Column.right i, false) ∈ S := by
   sorry
 
-theorem minimal_iff_choice (S : Set (Vertex n)) :
+theorem minimal_iff_choice {n : ℕ}
+    (S : Set (Vertex n)) :
     MinimalSeparator piAdj S (Column.source, false) (Column.target, false) ↔
       ∃ f : Fin n → Bool, S = cut f := by
+  sorry
+
+theorem cut_injective {n : ℕ}
+    : Function.Injective (cut (n := n)) := by
   sorry
 
 theorem separator_family_card (n : ℕ) : (separatorFamily n).card = 2 ^ n := by
   sorry
 
-theorem family_sound (S : Finset (Vertex n)) (hS : S ∈ separatorFamily n) :
+theorem family_sound {n : ℕ}
+    (S : Finset (Vertex n)) (hS : S ∈ separatorFamily n) :
     Legal (S : Set (Vertex n)) ∧
       MinimalSeparator piAdj (S : Set (Vertex n))
         (Column.source, false) (Column.target, false) := by
   sorry
 
-theorem cutFin_card (f : Fin n → Bool) : (cutFin f).card = n := by
+theorem cutFin_card {n : ℕ}
+    (f : Fin n → Bool) : (cutFin f).card = n := by
   sorry
 
-theorem matrix_injective : Function.Injective (matrix (n := n)) := by
+theorem mono_cut {n : ℕ}
+    (f : Fin n → Bool) :
+    MinimalSeparator piAdj (cut f) (Column.source,false) (Column.source,true) := by
   sorry
 
-theorem piAdj_connected (hn : 1 ≤ n) (u v : Vertex n) :
-    Avoid piAdj (∅ : Set (Vertex n)) u v := by
+theorem mono_iff {n : ℕ}
+    (hn : 1 ≤ n) (S : Set (Vertex n)) :
+    MinimalSeparator piAdj S (Column.source,false) (Column.source,true) ↔
+      S = {(Column.target,false)} ∨ ∃ f, S = cut f := by
+  sorry
+
+theorem mono_family {n : ℕ}
+    (hn : 1 ≤ n) (U : Finset (Vertex n)) :
+    U ∈ monoFamily n ↔ Legal (U : Set (Vertex n)) ∧
+      MinimalSeparator piAdj (U : Set (Vertex n)) (Column.source,false) (Column.source,true) := by
+  sorry
+
+theorem mono_small {n : ℕ}
+    (hn : 1 ≤ n) (U : Finset (Vertex n)) (h : U ∈ monoFamily n) :
+    U.card < Fintype.card (Column n) := by
+  sorry
+
+theorem mono_size (n : ℕ) : (monoFamily n).card = 2 ^ n + 1 := by
+  sorry
+
+theorem cut_solution {n : ℕ}
+    (hn : 1 ≤ n) (f : Fin n → Bool) : MSPN (solution f) := by
+  sorry
+
+theorem cut_essential {n : ℕ}
+    (hn : 1 ≤ n) (f : Fin n → Bool) : essential (solution f) := by
+  sorry
+
+theorem solution_injective {n : ℕ}
+    : Function.Injective (solution (n := n)) := by
+  sorry
+
+theorem cross_iff {n : ℕ}
+    (f g : Fin n → Bool) :
+    Cross piAdj (cut f) (cut g) ↔ opposed f g := by
+  sorry
+
+theorem cross_count (n : ℕ) :
+    (crossingPairs n).card + 2 * 3^n = 4^n + 2^n := by
+  sorry
+
+theorem matrix_listed {n : ℕ}
+    (hn : 1 ≤ n) :
+    monoFamily n ⊆ listed (@matrix n) := by
+  sorry
+
+theorem output_size {n : ℕ}
+    (hn : 1 ≤ n) :
+    2 ^ n + 1 ≤ (listed (@matrix n)).card := by
+  sorry
+
+theorem powers_win (a d n : ℕ) (big : (d+1)*(a*(d+1)^d) ≤ n) :
+    a * (n+1)^d < 2^n := by
+  sorry
+
+theorem obstruction (a d : ℕ) :
+    ∃ N, ∀ n ≥ N, a * (n+1)^d < (listed (@matrix n)).card := by
+  sorry
+
+theorem no_complete_bound (a : ℕ) :
+    ∃ N, ∀ n ≥ N, a * completeBound n < (listed (@matrix n)).card := by
   sorry
 
 end MissingSeparatorsChallenge

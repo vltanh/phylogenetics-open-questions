@@ -1,5 +1,11 @@
-import FoldingGap.Defs
+module
+
+public import FoldingGap.Defs
+
+@[expose] public section
+
 namespace FoldingGap
+open scoped Classical
 
 variable {V S : Type*}
 
@@ -186,10 +192,10 @@ lemma realizes_pad_contains {k : ℕ} {N : Graph V (Species k)}
     (t : Tree (Species k)) (j : ℕ) {x : V} (h : Realizes N (pad t j) x) :
     ∃ y, Realizes N t y := by
   by_cases hj : j < k
-  · rw [pad, dif_pos hj] at h
+  · rw [pad, dite_eq_left hj] at h
     cases h with
     | node _ hr _ => exact realizes_pad_contains t (j+1) hr
-  · rw [pad, dif_neg hj] at h
+  · rw [pad, dite_eq_right hj] at h
     exact ⟨x,h⟩
 termination_by k-j
 decreasing_by omega
