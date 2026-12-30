@@ -1,17 +1,9 @@
-# Palomar review package
+# Palomar project
 
-**Question status: Partial.** The two-quota subclass is completely characterized. Sources are complete, source-reviewed **uncompiled drafts**.
+[Project coordinates](PALOMAR_SUBMISSION.json) · [Source archive](submission.zip) · [Checksum](submission.zip.sha256) · [Manifest](MANIFEST.sha256)
 
-- Project directory: `lean/`
-- Challenge: `lean/palomar/QuotaConsensus/Challenge.lean`
-- Solution: `lean/palomar/QuotaConsensus/Solution.lean`
-- Comparator: `lean/palomar/QuotaConsensus/comparator.json`
-- Metadata: `lean/palomar/QuotaConsensus/formalization.yaml`
-- Main paper: `docs/paper.pdf`
-- Reproducible archive: `submission.zip`, with `submission.zip.sha256`
+The Lean project is `answers/packages/huber2023-computing.5-quota-axioms/lean` in the catalogue and `lean` in the extracted archive. The [metadata](lean/palomar/QuotaConsensus/formalization.yaml) identifies the [paper](docs/paper.pdf) and scope. The [statement table](docs/theorem-map.tsv) lists declarations by paper result.
 
-There are seven matching targets. The Challenge imports only Mathlib and includes independent copies of the real definitions and literal counterexample inputs. It does not import the proof library. The Solution imports the proof library and proves the identical targets. Only the Challenge has intentional holes.
+[Challenge](lean/palomar/QuotaConsensus/Challenge.lean) imports the shared definitions of the domain, voting rules, quotas and edit costs. [Solution](lean/palomar/QuotaConsensus/Solution.lean) uses the [proof library](lean/QuotaConsensus.lean). The [Comparator configuration](lean/palomar/QuotaConsensus/comparator.json) selects the theorems and permitted axioms. Use `python3 -B checks/comparator.py` after `lake build` in the Lean project, running the Python command from the package root.
 
-Suggested receiving-stage procedure: inspect the paper and theorem map; run `lake build` from `lean/`; execute the included axiom audit and the configured Comparator/NanoDa checks. Those formal verification stages were not executed for this handoff. No submission, acceptance, author endorsement, or human review is represented as completed.
-
-The archive builder uses fixed timestamps, includes source, manuscript, code and metadata, and writes a per-file SHA-256 manifest. It excludes caches, LaTeX temporary files, prior archives and the archive checksum itself. Rebuild with `python checks/build_submission.py` from this directory.
+See the [proof map](docs/FORMALIZATION.md), [source conventions](docs/REPORT.md) and [verification commands](docs/VERIFICATION.md).

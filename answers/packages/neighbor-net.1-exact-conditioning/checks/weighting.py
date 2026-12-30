@@ -1,8 +1,7 @@
-"""Exact circular-split products and NNLS certificates; standard library only.
+"""Exact circular-split products and NNLS certificates.
 
 Coordinates are (i,j), 0 <= i < j < n, with interval side (i,j].
-All public computations use rational arithmetic.  The reference routines
-certify an existing candidate; they do not claim a faster NNLS optimizer.
+The certificate and the products use exact rational arithmetic.
 """
 from fractions import Fraction as Q
 from itertools import combinations
@@ -33,7 +32,7 @@ def _rect(p, i, j, k, ell):
 
 
 def split_product(n, weights):
-    """A @ weights, using two rectangle sums per pair: O(n^2) arithmetic."""
+    """A @ weights, using two rectangle sums per pair in O(n^2) arithmetic."""
     weights = _check(n, weights)
     w = [[Q(0) for _ in range(n)] for _ in range(n)]
     for (i, j), value in zip(pairs(n), weights):
@@ -67,7 +66,7 @@ def inverse_product(n, distances):
 
 
 def inverse_transpose_product(n, values):
-    """B.T @ values: four sparse updates per split, including coincidences."""
+    """B.T @ values using four sparse updates per split, including coincidences."""
     values = _check(n, values)
     indices = pairs(n)
     out = {p: Q(0) for p in indices}
@@ -84,7 +83,7 @@ def certificate(n, distances, weights):
 
 The squared coefficient-error bound 8*gap uses the universal ||B||_2 <= 2.
 The sharp constant in the paper improves it to 2*beta_n^2*gap.
-Input floats, if used, denote their exact binary rational values; for exact
+Input floats, if used, denote their exact binary rational values. For exact
 decimal semantics pass decimal strings or Fraction values.
 """
     distances, weights = _check(n, distances), _check(n, weights)

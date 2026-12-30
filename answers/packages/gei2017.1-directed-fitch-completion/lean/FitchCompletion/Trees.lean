@@ -1,4 +1,8 @@
-import FitchCompletion.Defs
+module
+
+public import FitchCompletion.Defs
+
+@[expose] public section
 
 namespace FitchCompletion
 
@@ -83,8 +87,7 @@ theorem anchor_rank {V : Type} (T : MarkedTree V) (a : V) :
   change (q x).length < (q y).length
   omega
 
-/-- The key reverse-reduction certificate is extracted from any actual
-edge-labelled tree, with no forest-characterization hypothesis. -/
+/-- Unreached vertices are ranked by the marked-tree certificate. -/
 theorem nonneighbors_ranked {V : Type}
     (H : Digraph V) (hF : Fitch H) (a : V) (S : V → Bool)
     (ha : S a = false) (hS : ∀ x, S x = true → ¬ H a x) : RankedOn H S := by

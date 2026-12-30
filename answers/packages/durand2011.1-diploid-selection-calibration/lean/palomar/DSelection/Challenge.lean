@@ -1,115 +1,319 @@
-import Mathlib
+module
 
--- BEGIN SHARED DEFINITIONS
-noncomputable section
-namespace DSelection
+public import DSelection.Defs
+public import DSelection.ProcessDefs
+public import DSelection.PositionDefs
+public import DSelection.LinkedDefs
+public import DSelection.BoundsDefs
 
-def ancestral (a h x : ℝ) : ℝ := a * (1 - x) + h * x
-def derived (h b x : ℝ) : ℝ := h * (1 - x) + b * x
-def meanFitness (a h b x : ℝ) : ℝ :=
-  a * (1 - x)^2 + 2 * h * x * (1 - x) + b * x^2
-def selected (a h b x : ℝ) : ℝ :=
-  (h * x * (1 - x) + b * x^2) / meanFitness a h b x
-def abba (a h b x z : ℝ) : ℝ := z * (1 - x) * selected a h b x
-def baba (a h b x z : ℝ) : ℝ := z * x * (1 - selected a h b x)
-def exposure (a h b x z : ℝ) : ℝ := z * x * (1 - x) / meanFitness a h b x
-def contrast (A B : ℝ) : ℝ := (A - B) / (A + B)
-def localD (a h b x : ℝ) : ℝ :=
-  (derived h b x - ancestral a h x) / (derived h b x + ancestral a h x)
-def leftEnd (a h : ℝ) : ℝ := (h - a) / (h + a)
-def rightEnd (h b : ℝ) : ℝ := (b - h) / (b + h)
-def momentD (a h b U V : ℝ) : ℝ :=
-  ((h - a) * U + (b - h) * V) / ((h + a) * U + (b + h) * V)
-
-def oddsTilt (r x : ℝ) : ℝ := r * x / (1 - x + r * x)
-def cumulativeSelection : List ℝ → ℝ → ℝ
-  | [], x => x
-  | r :: rs, x => oddsTilt r (cumulativeSelection rs x)
-def doseD (r : ℝ) : ℝ := (r - 1) / (r + 1)
-def tiltAbba (r x z : ℝ) : ℝ := z * (1 - x) * oddsTilt r x
-def tiltBaba (r x z : ℝ) : ℝ := z * x * (1 - oddsTilt r x)
-def twoSidedAbba (r s x z : ℝ) : ℝ := z * (1 - oddsTilt r x) * oddsTilt s x
-def twoSidedBaba (r s x z : ℝ) : ℝ := z * oddsTilt r x * (1 - oddsTilt s x)
-def pairAbba (a b c d x z : ℝ) : ℝ :=
-  z * (1 - selected a 1 b x) * selected c 1 d x
-def pairBaba (a b c d x z : ℝ) : ℝ :=
-  z * selected a 1 b x * (1 - selected c 1 d x)
-def pairPolynomial (a b c d K x : ℝ) : ℝ :=
-  ((1 - x) + d * x) * (a * (1 - x) + x) -
-    K * ((1 - x) + b * x) * (c * (1 - x) + x)
-def pairExposure (a b c d x z : ℝ) : ℝ :=
-  z * x * (1 - x) / (meanFitness a 1 b x * meanFitness c 1 d x)
-
-/-- Exact mass of an ordered sequence of independent informative outcomes.
-`true` means ABBA and `false` means BABA. -/
-def wordMass (p : ℝ) : List Bool → ℝ
-  | [] => 1
-  | true :: xs => p * wordMass p xs
-  | false :: xs => (1 - p) * wordMass p xs
-
-/-- A locus is specified by its ABBA and BABA probabilities. -/
-abbrev Trial := ℝ × ℝ
-def trialInfo (p : Trial) : ℝ := p.1 + p.2
-def trialDelta (p : Trial) : ℝ := p.1 - p.2
-def trialNull (p : Trial) : ℝ := 1 - p.1 - p.2
-def validTrial (p : Trial) : Prop := 0 ≤ p.1 ∧ 0 ≤ p.2 ∧ p.1 + p.2 ≤ 1
-abbrev PatternCounts := ℕ × ℕ
-def countA (c : PatternCounts) : PatternCounts := (c.1 + 1, c.2)
-def countB (c : PatternCounts) : PatternCounts := (c.1, c.2 + 1)
-
-/-- Sum of payoff times probability over the complete independent ternary experiment.
-The third outcome is uninformative; it leaves both counts unchanged. -/
-def countEval : List Trial → (PatternCounts → ℝ) → ℝ
-  | [], f => f (0, 0)
-  | p :: ps, f => trialNull p * countEval ps f +
-      p.1 * countEval ps (fun c => f (countA c)) +
-      p.2 * countEval ps (fun c => f (countB c))
-
-/-- The corresponding finite count table, with equal count states merged. -/
-noncomputable def countPMF : List Trial → PatternCounts →₀ ℝ
-  | [] => Finsupp.single (0, 0) 1
-  | p :: ps => trialNull p • countPMF ps +
-      p.1 • (countPMF ps).mapDomain countA +
-      p.2 • (countPMF ps).mapDomain countB
-
-/-- Independent Bernoulli count expectation, including the empty outcome. -/
-def bernEval : List ℝ → (ℕ → ℝ) → ℝ
-  | [], f => f 0
-  | p :: ps, f => (1 - p) * bernEval ps f +
-      p * bernEval ps (fun m => f (m + 1))
-def reciprocalCount (ps : List ℝ) (k : ℕ) : ℝ :=
-  bernEval ps (fun m => 1 / ((k : ℝ) + (m : ℝ)))
-def reciprocalGap (ps : List ℝ) : ℝ :=
-  bernEval ps (fun m => 1 / (((m : ℝ) + 1) * ((m : ℝ) + 2)))
-
-/-- Every positional deletion, including repeated loci as distinct occurrences. -/
-def leaveOne {α : Type} : List α → List (α × List α)
-  | [] => []
-  | p :: ps => (p, ps) :: (leaveOne ps).map (fun q => (q.1, p :: q.2))
-def influenceSum (ps : List Trial) (r s : ℝ) (f : ℕ → ℝ) : ℝ :=
-  ((leaveOne ps).map (fun q => (r * q.1.1 + s * q.1.2) *
-    bernEval (q.2.map trialInfo) (fun m => f (m + 1)))).sum
-def noData (ps : List Trial) : ℝ := (ps.map trialNull).prod
-def ratioPayoff (c : PatternCounts) : ℝ :=
-  ((c.1 : ℝ) - (c.2 : ℝ)) / ((c.1 : ℝ) + (c.2 : ℝ))
-/-- The ratio is assigned zero only to define an unconditional sum at (0,0).
-The reported mean divides by P(M>0), so it excludes that outcome. -/
-def sampledMean (ps : List Trial) : ℝ := countEval ps ratioPayoff / (1 - noData ps)
-def expectedCountContrast (ps : List Trial) : ℝ :=
-  contrast ((ps.map Prod.fst).sum) ((ps.map Prod.snd).sum)
-def conditionalTail (ps : List Trial) (d : ℝ) : ℝ :=
-  countEval ps (fun c => if c.1 + c.2 = 0 then 0
-    else if d ≤ ratioPayoff c then 1 else 0) / (1 - noData ps)
-def overdominantPair (x z : ℝ) : List Trial :=
-  [(abba 1 2 1 (1/10) z, baba 1 2 1 (1/10) z),
-   (abba 1 2 1 x z, baba 1 2 1 x z)]
-
-end DSelection
--- END SHARED DEFINITIONS
-
-open scoped BigOperators
-open DSelection
+@[expose] public section
 namespace DSelectionChallenge
+open DSelection Finset
+
+theorem avg_reweight {S : Type*} [Fintype S] (p w f : S → ℝ) :
+    avg (reweight p w) f = avg p (fun x => w x * f x) / avg p w := by
+  sorry
+
+theorem reweight_law {S : Type*} [Fintype S] (p w : S → ℝ) (hp : Law p)
+    (hw : ∀ x, 0 ≤ w x) (pos : 0 < avg p w) :
+    Law (reweight p w) := by
+  sorry
+
+theorem general_reweight {S : Type*} [Fintype S] (p q : S → ℝ) (hp : Law p) (hq : Law q)
+    (supp : ∀ y, p y = 0 → q y = 0) :
+    (∀ y, 0 ≤ q y / p y) ∧ avg p (fun y => q y / p y) = 1 ∧
+      reweight p (fun y => q y / p y) = q := by
+  sorry
+
+theorem any_joint_laws {S : Type*} [Fintype S] (p q : S → ℝ)
+    (hp : Law p) (hq : Law q) :
+    ∃ b w t : S → ℝ, Law b ∧ (∀ x, 0 ≤ w x) ∧ (∀ x, 0 ≤ t x) ∧ avg b w = 1 ∧
+      avg b t = 1 ∧ reweight b w = p ∧ reweight b t = q := by
+  sorry
+
+theorem marginal_viability {H : Type*} [Fintype H] (p : H → ℝ) (W : H → H → ℝ) :
+    diploidMarginal p W = reweight p (fun y => avg p (W y)) := by
+  sorry
+
+theorem additive_viability {H : Type*} [Fintype H] (p u : H → ℝ) (hp : Law p)
+    (mean : avg p u = 0) :
+    diploidMarginal p (fun y t => 1 + u y + u t) = reweight p (fun y => 1 + u y) := by
+  sorry
+
+theorem selected_change {S : Type*} [Fintype S] (p w f : S → ℝ) (h : 0 < avg p w) :
+    avg (reweight p w) f - avg p f = covar p w f / avg p w := by
+  sorry
+
+theorem offspring_choices {H : Type*} [Fintype H] (n : ℕ) (p w : H → ℝ)
+    (hp : Law p) (hw : ∀ x, 0 ≤ w x) (pos : 0 < avg p w) :
+    let P := fun a : Fin n → H => ∏ i, p (a i)
+    let W := fun a : Fin n → H => ∏ i, w (a i)
+    Law P ∧ (∀ a, 0 ≤ W a) ∧ avg P W = (avg p w)^n ∧ 0 < avg P W ∧
+      ∀ a, reweight P W a = ∏ i, reweight p w (a i) := by
+  sorry
+
+theorem transition_law {S : Type*} [Fintype S] (s : Stage S) (hs : s.valid) (x : S)
+    (on : Bool) : Law (s.row on x) := by
+  sorry
+
+theorem history_law {S : Type*} [Fintype S] (ss : List (Stage S)) (ok : ∀ s ∈ ss, s.valid)
+    (on : Bool) (f : S → ℝ) (hf : ∀ x, 0 ≤ f x) (x : S) :
+    0 ≤ value on ss f x ∧ value on ss (fun _ => 1) x = 1 := by
+  sorry
+
+theorem history_center {S : Type*} [Fintype S] (on : Bool) (ss : List (Stage S))
+    (f g : S → ℝ) (c : ℝ) (x : S) :
+    value on ss (fun y => f y - c * g y) x = value on ss f x - c * value on ss g x := by
+  sorry
+
+theorem payoff_response {S : Type*} [Fintype S] (ss : List (Stage S))
+    (ok : ∀ s ∈ ss, s.valid) (f : S → ℝ) (x : S) :
+    value true ss f x - value false ss f x = response ss f x := by
+  sorry
+
+theorem ratio_response {S : Type*} [Fintype S] (ss : List (Stage S)) (ok : ∀ s ∈ ss, s.valid)
+    (u v : S → ℝ) (x : S) (h0 : 0 < value false ss v x) (h1 : 0 < value true ss v x) :
+    ratio true ss u v x - ratio false ss u v x =
+      response ss (fun y => u y - ratio false ss u v x * v y) x / value true ss v x := by
+  sorry
+
+theorem conditioning_response {S : Type*} [Fintype S] (ss : List (Stage S))
+    (ok : ∀ s ∈ ss, s.valid) (C : S → PatternCounts) (f : ℝ → ℝ)
+    (x : S) (a : 0 < value false ss (observed ∘ C) x)
+    (b : 0 < value true ss (observed ∘ C) x) :
+    let r := ratio false ss (report f ∘ C) (observed ∘ C) x
+    ratio true ss (report f ∘ C) (observed ∘ C) x - r =
+      response ss (fun y => observed (C y) * (f (ratioPayoff (C y)) - r)) x /
+        value true ss (observed ∘ C) x := by
+  sorry
+
+theorem centered_comparison {S : Type*} [Fintype S] (p q u v : S → ℝ)
+    (a : 0 < avg p v) (b : 0 < avg q v) :
+    avg q u / avg q v - avg p u / avg p v =
+      (∑ x, ∑ y, p x * q y * (u y * v x - u x * v y)) / (avg p v * avg q v) := by
+  sorry
+
+theorem terminal_response {S : Type*} [Fintype S] (p q : S → ℝ)
+    (C : S → PatternCounts) (f : ℝ → ℝ)
+    (a : 0 < avg p (observed ∘ C)) (b : 0 < avg q (observed ∘ C)) :
+    conditional q C f - conditional p C f =
+      (∑ x, ∑ y, p x * q y * observed (C x) * observed (C y) *
+        (f (ratioPayoff (C y)) - f (ratioPayoff (C x)))) /
+        (avg p (observed ∘ C) * avg q (observed ∘ C)) := by
+  sorry
+
+theorem upper_set_test {S : Type*} [Fintype S] (R : S → S → Prop) (p w g : S → ℝ)
+    (hp : Law p) (hw : ∀ x, 0 ≤ w x) (inc : Increasing R w)
+    (pos : 0 < avg p w) (gain : 0 ≤ avg p (fun x => w x * g x)) :
+    ∃ u : S → ℝ, Increasing R u ∧ (∀ y, u y = 0 ∨ u y = 1) ∧
+      0 < avg p u ∧ 0 ≤ avg p (fun x => u x * g x) := by
+  sorry
+
+theorem fitness_threshold {S : Type*} [Fintype S] (R : S → S → Prop) (p w f : S → ℝ)
+    (hp : Law p) (hw : ∀ x, 0 ≤ w x) (inc : Increasing R w) (pos : 0 < avg p w) :
+    ∃ u : S → ℝ, Increasing R u ∧ (∀ y, u y = 0 ∨ u y = 1) ∧ 0 < avg p u ∧
+      avg (reweight p w) f ≤ avg (reweight p u) f := by
+  sorry
+
+theorem threshold_policy {S : Type*} [Fintype S] (R : S → S → S → Prop)
+    (ss : List (Stage S)) (ok : ∀ s ∈ ss, upgrades R s) (f : S → ℝ) :
+    ∃ ts, cutVersion R ss ts ∧ ∀ x, value true ss f x ≤ value true ts f x := by
+  sorry
+
+theorem history_zero {S : Type*} [Fintype S] (ss : List (Stage S))
+    (ok : ∀ s ∈ ss, s.valid) (u v : S → ℝ) (hv : ∀ x, 0 ≤ v x)
+    (hu : ∀ x, v x = 0 → u x = 0) (x : S) (hz : value true ss v x = 0) :
+    value true ss u x = 0 := by
+  sorry
+
+theorem threshold_ratio {S : Type*} [Fintype S] (R : S → S → S → Prop)
+    (ss : List (Stage S)) (u v : S → ℝ) (hv : ∀ x, 0 ≤ v x)
+    (hu : ∀ x, v x = 0 → u x = 0) (x : S) (r : ℝ) :
+    (∃ ts, ts.map Stage.base = ss.map Stage.base ∧ (∀ s ∈ ts, upgrades R s) ∧
+      0 < value true ts v x ∧ r < ratio true ts u v x) ↔
+    (∃ ts, cutVersion R ss ts ∧ 0 < value true ts v x ∧ r < ratio true ts u v x) := by
+  sorry
+
+theorem finite_policies {S : Type*} [Fintype S] (R : S → S → S → Prop)
+    (ss : List (Stage S)) :
+    ∃ L : Finset (List (Stage S)), ∀ ts, ts ∈ L ↔ cutVersion R ss ts := by
+  sorry
+
+theorem optimal_policy {S : Type*} [Fintype S] (R : S → S → S → Prop)
+    (ss : List (Stage S)) (ok : ∀ s ∈ ss, upgrades R s)
+    (u v : S → ℝ) (hv : ∀ x, 0 ≤ v x) (hu : ∀ x, v x = 0 → u x = 0)
+    (x : S) (pos : 0 < value true ss v x) :
+    ∃ ts, cutVersion R ss ts ∧ 0 < value true ts v x ∧
+      ∀ ws, ws.map Stage.base = ss.map Stage.base → (∀ s ∈ ws, upgrades R s) →
+        0 < value true ws v x → ratio true ws u v x ≤ ratio true ts u v x := by
+  sorry
+
+theorem more_derived {I : Type*} [Fintype I] (x y y' z : I → Bool)
+    (inc : alleleOrder y y') :
+    (patterns x y z).1 ≤ (patterns x y' z).1 ∧ (patterns x y' z).2 ≤ (patterns x y z).2 := by
+  sorry
+
+theorem ratio_bounds (c : PatternCounts) : -1 ≤ ratioPayoff c ∧ ratioPayoff c ≤ 1 := by
+  sorry
+
+theorem ratio_monotone (c d : PatternCounts) (aa : c.1 ≤ d.1) (bb : d.2 ≤ c.2)
+    (hc : c.1 + c.2 ≠ 0) (hd : d.1 + d.2 ≠ 0) :
+    ratioPayoff c ≤ ratioPayoff d := by
+  sorry
+
+theorem centered_order (c d : PatternCounts) (aa : c.1 ≤ d.1) (bb : d.2 ≤ c.2)
+    (f : ℝ → ℝ) (hf : Monotone f) (r : ℝ) (lo : f (-1) ≤ r) (hi : r ≤ f 1) :
+    report f c - r * observed c ≤ report f d - r * observed d := by
+  sorry
+
+theorem conditional_monotone {S : Type*} [Fintype S] (p : S → ℝ) (hp : Law p)
+    (C D : S → PatternCounts) (aa : ∀ x, (C x).1 ≤ (D x).1)
+    (bb : ∀ x, (D x).2 ≤ (C x).2) (f : ℝ → ℝ) (hf : Monotone f)
+    (a : 0 < avg p (observed ∘ C)) (b : 0 < avg p (observed ∘ D)) :
+    conditional p C f ≤ conditional p D f := by
+  sorry
+
+theorem directional_response {I S : Type*} [Fintype I] [Fintype S] (p : S → ℝ) (hp : Law p)
+    (x y y' z : S → I → Bool) (inc : ∀ s, alleleOrder (y s) (y' s))
+    (f : ℝ → ℝ) (hf : Monotone f)
+    (a : 0 < avg p (fun s => observed (patterns (x s) (y s) (z s))))
+    (b : 0 < avg p (fun s => observed (patterns (x s) (y' s) (z s)))) :
+    conditional p (fun s => patterns (x s) (y s) (z s)) f ≤
+      conditional p (fun s => patterns (x s) (y' s) (z s)) f := by
+  sorry
+
+theorem ratio_uninformative (c : PatternCounts) (h : c.1 + c.2 = 0) :
+    ratioPayoff c = 0 := by
+  sorry
+
+theorem conditional_tail_order {S : Type*} [Fintype S] (p : S → ℝ) (hp : Law p)
+    (C D : S → PatternCounts) (aa : ∀ x, (C x).1 ≤ (D x).1)
+    (bb : ∀ x, (D x).2 ≤ (C x).2) (r : ℝ)
+    (a : 0 < avg p (observed ∘ C)) (b : 0 < avg p (observed ∘ D)) :
+    conditional p C (fun t => if r ≤ t then 1 else 0) ≤
+      conditional p D (fun t => if r ≤ t then 1 else 0) := by
+  sorry
+
+theorem shares (c : PatternCounts) :
+    plusShare c + minusShare c = observed c ∧
+    report id c = 2 * plusShare c - observed c := by
+  sorry
+
+theorem panel_bound {S : Type*} [Fintype S] (n : ℕ) (a b Z r : ℝ)
+    (p : S → ℝ) (C : S → PatternCounts) (h : panelMoments n a b Z r p C)
+    (pos : 0 < Z) :
+    feasible n a b Z r ∧ conditional p C id = 2*r/Z - 1 := by
+  sorry
+
+theorem sharp_panel (n : ℕ) (size : 1 ≤ n) (a b Z r : ℝ) (h : feasible n a b Z r) :
+    panelMoments n a b Z r (endpointMass n a b Z r) (endpoints n) := by
+  sorry
+
+theorem attainable_panel (n : ℕ) (size : 1 ≤ n) (a b Z r : ℝ) (pos : 0 < Z) :
+    (∃ p : Fin 5 → ℝ, ∃ C : Fin 5 → PatternCounts, panelMoments n a b Z r p C) ↔
+      feasible n a b Z r := by
+  sorry
+
+theorem antisymmetric_average {H : Type*} [Fintype H] (p w : H → ℝ) (g : H → H → ℝ)
+    (anti : ∀ x y, g y x = -g x y) :
+    paired p (reweight p w) g =
+      paired p p (fun x y => (w y - w x) * g x y) / (2 * avg p w) := by
+  sorry
+
+theorem tally_bound {I : Type*} [Fintype I] (x y z : I → Bool) :
+    tally x y z + tally y x z ≤ ∑ i, if z i then 1 else 0 := by
+  sorry
+
+theorem tally_difference {I : Type*} [Fintype I] (x y z : I → Bool) :
+    (tally x y z : ℝ) - tally y x z =
+      ∑ i, if z i then (if y i then (1:ℝ) else 0) - (if x i then 1 else 0) else 0 := by
+  sorry
+
+theorem zero_tally_order {I : Type*} [Fintype I] (x y z : I → Bool)
+    (all : ∀ i, z i = true) (h : tally y x z = 0) : alleleOrder x y := by
+  sorry
+
+theorem score_antisymmetric {I : Type*} [Fintype I] (x y z : I → Bool) :
+    ratioPayoff (patterns y x z) = -ratioPayoff (patterns x y z) := by
+  sorry
+
+theorem full_mask_pair {I H : Type*} [Fintype I] (small : Fintype.card I ≤ 2)
+    (Y : H → I → Bool) (z : I → Bool) (all : ∀ i, z i = true) (w : H → ℝ)
+    (inc : ∀ x y, alleleOrder (Y x) (Y y) → w x ≤ w y) (x y : H) :
+    0 ≤ (w y - w x) * ratioPayoff (patterns (Y x) (Y y) z) := by
+  sorry
+
+theorem paired_marginal {I H : Type*} [Fintype I] [Fintype H] (Y : H → I → Bool)
+    (p q : H → ℝ) (hp : Law p) (hq : Law q) (z : I → Bool) :
+    paired p q (fun x y => (tally (Y x) (Y y) z : ℝ) - tally (Y y) (Y x) z) =
+      ∑ i, if z i then avg q (fun y => if Y y i then 1 else 0) -
+        avg p (fun x => if Y x i then 1 else 0) else 0 := by
+  sorry
+
+theorem one_active {I : Type*} [Fintype I] (x y z : I → Bool)
+    (few : (∑ i, if z i then (1:ℕ) else 0) ≤ 1) :
+    ratioPayoff (patterns x y z) = (tally x y z : ℝ) - tally y x z := by
+  sorry
+
+theorem short_panel {I H : Type*} [Fintype I] [Fintype H] (small : Fintype.card I ≤ 2)
+    (Y : H → I → Bool) (p w : H → ℝ) (hp : Law p)
+    (hw : ∀ x, 0 ≤ w x) (pos : 0 < avg p w)
+    (inc : ∀ x y, alleleOrder (Y x) (Y y) → w x ≤ w y)
+    (marg : ∀ i, avg p (fun x => if Y x i then 1 else 0) ≤
+      avg (reweight p w) (fun y => if Y y i then 1 else 0)) (z : I → Bool) :
+    0 ≤ paired p (reweight p w) (fun x y => ratioPayoff (patterns (Y x) (Y y) z)) := by
+  sorry
+
+theorem viability_positive (e : ℝ) (lo : 0 ≤ e) (hi : e < 5/24) (x y : Fin 3 → Bool) :
+    0 < viability e x y := by
+  sorry
+
+theorem viability_increasing (e : ℝ) (lo : 0 < e) (x x' y : Fin 3 → Bool)
+    (inc : alleleOrder x x') (ne : x ≠ x') :
+    viability e x y < viability e x' y := by
+  sorry
+
+theorem linked_law (e : ℝ) (lo : 0 ≤ e) (hi : e < 5/24) :
+    Law linkedBase ∧ Law (linkedLaw e) ∧
+    diploidMarginal linkedBase (linkedViability e) = linkedLaw e ∧
+    reweight linkedBase (linkedFitness e) = linkedLaw e := by
+  sorry
+
+theorem linked_marginal (e : ℝ) (i : Fin 3) :
+    avg (linkedLaw e) (fun y => if linkedGenome y i then 1 else 0) -
+      avg linkedBase (fun x => if linkedGenome x i then 1 else 0) =
+      if i = 2 then 3*e/8 else e/16 := by
+  sorry
+
+theorem linked_identities (e r : ℝ) :
+    linkedPay e r (fun c => (c.1:ℝ) - c.2) = e * (1 + 3*r)/8 ∧
+    linkedPay e r (fun c => (c.1:ℝ) + c.2) = (12 + 6*r + e*(1 - 3*r))/16 ∧
+    linkedPay e r observed = (9-e)/16 ∧
+    linkedPay e r ratioPayoff = e*(17*r-1)/64 := by
+  sorry
+
+theorem linked_response (e r : ℝ) (lo : 0 ≤ e) (hi : e < 5/24) (r0 : 0 ≤ r) (r1 : r ≤ 1) :
+    0 < linkedPay e r observed ∧
+    linkedPopulation e r = 2*e*(1 + 3*r)/(12 + 6*r + e*(1-3*r)) ∧
+    linkedMean e r = e*(17*r-1)/(4*(9-e)) := by
+  sorry
+
+theorem linked_reversal (e r : ℝ) (lo : 0 < e) (hi : e < 5/24) (r0 : 0 ≤ r) (r1 : r ≤ 1) :
+    (∀ i, avg linkedBase (fun x => if linkedGenome x i then 1 else 0) <
+      avg (linkedLaw e) (fun y => if linkedGenome y i then 1 else 0)) ∧
+    linkedPopulation 0 r = 0 ∧ linkedMean 0 r = 0 ∧ 0 < linkedPopulation e r ∧
+    (linkedMean e r < 0 ↔ r < 1/17) := by
+  sorry
+
+theorem diploid_frequency (x a h b : ℝ) :
+    diploidMarginal (fun t : Bool => if t then x else 1-x)
+      (fun i j => if i then (if j then b else h) else (if j then h else a)) true =
+    selected a h b x := by
+  sorry
+
+theorem scale_invariance (x a h b c : ℝ) (pos : 0 < c) :
+    selected (c*a) (c*h) (c*b) x = selected a h b x := by
+  sorry
 
 theorem pattern_factorization {a h b x z : ℝ} (hw : meanFitness a h b x ≠ 0) :
     abba a h b x z = exposure a h b x z * derived h b x ∧
@@ -119,6 +323,12 @@ theorem pattern_factorization {a h b x z : ℝ} (hw : meanFitness a h b x ≠ 0)
 theorem local_contrast {a h b x z : ℝ} (ha : 0 < a) (hh : 0 < h) (hb : 0 < b)
     (hx : 0 < x) (hx1 : x < 1) (hz : 0 < z) :
     contrast (abba a h b x z) (baba a h b x z) = localD a h b x := by
+  sorry
+
+theorem ordered_pair_sign {a h b x z : ℝ} (ha : 0 < a) (hh : 0 < h) (hb : 0 < b)
+    (hx : 0 < x) (hx1 : x < 1) (hz : 0 < z) :
+    abba a h b x z - baba a h b x z = z*(selected a h b x-x) ∧
+    (0 < localD a h b x ↔ x < selected a h b x) := by
   sorry
 
 theorem finite_spectrum_reduction {ι : Type*} (s : Finset ι) (a h b : ℝ)
@@ -141,6 +351,16 @@ theorem spectrum_moments_pos {ι : Type*} (s : Finset ι) (x t : ι → ℝ)
     (hx : ∀ i ∈ s, 0 < x i ∧ x i < 1) (ht : ∀ i ∈ s, 0 ≤ t i)
     (he : ∃ i ∈ s, 0 < t i) :
     0 < (∑ i ∈ s, t i * (1 - x i)) ∧ 0 < (∑ i ∈ s, t i * x i) := by
+  sorry
+
+theorem moments_realized {U V : ℝ} (hU : 0 < U) (hV : 0 < V) :
+    0 < V / (U + V) ∧ V / (U + V) < 1 ∧
+      (U + V) * (1 - V / (U + V)) = U ∧ (U + V) * (V / (U + V)) = V := by
+  sorry
+
+theorem moment_to_locus {a h b U V : ℝ} (ha : 0 < a) (hh : 0 < h) (hb : 0 < b)
+    (hU : 0 < U) (hV : 0 < V) :
+    momentD a h b U V = localD a h b (V / (U + V)) := by
   sorry
 
 theorem endpoint_gaps {a h b U V : ℝ} (ha : 0 < a) (hh : 0 < h) (hb : 0 < b)
@@ -168,14 +388,10 @@ theorem interpolate_endpoints {a h b θ : ℝ} (ha : 0 < a) (hh : 0 < h) (hb : 0
     0 < U ∧ 0 < V ∧ momentD a h b U V = (1 - θ) * leftEnd a h + θ * rightEnd h b := by
   sorry
 
-theorem moments_realized {U V : ℝ} (hU : 0 < U) (hV : 0 < V) :
-    0 < V / (U + V) ∧ V / (U + V) < 1 ∧
-      (U + V) * (1 - V / (U + V)) = U ∧ (U + V) * (V / (U + V)) = V := by
-  sorry
-
-theorem moment_to_locus {a h b U V : ℝ} (ha : 0 < a) (hh : 0 < h) (hb : 0 < b)
-    (hU : 0 < U) (hV : 0 < V) :
-    momentD a h b U V = localD a h b (V / (U + V)) := by
+theorem interval_witness {a h b d : ℝ} (ha : 0 < a) (hh : 0 < h) (hb : 0 < b)
+    (between : (leftEnd a h < d ∧ d < rightEnd h b) ∨
+      (rightEnd h b < d ∧ d < leftEnd a h)) :
+    ∃ x, 0 < x ∧ x < 1 ∧ contrast (abba a h b x 1) (baba a h b x 1) = d := by
   sorry
 
 theorem spectrum_independent_iff {a h b : ℝ} (ha : 0 < a) (hh : 0 < h) (hb : 0 < b) :
@@ -241,12 +457,20 @@ theorem every_interior_contrast {d : ℝ} (hd0 : -1 < d) (hd1 : d < 1) :
     0 < (1 + d) / (1 - d) ∧ doseD ((1 + d) / (1 - d)) = d := by
   sorry
 
+theorem attainable_dose {d : ℝ} (lo : -1 < d) (hi : d < 1) :
+    ∃ r, 0 < r ∧ contrast (tiltAbba r (1/2) 1) (tiltBaba r (1/2) 1) = d := by
+  sorry
+
 theorem informative_probability {r A B : ℝ} (hr : 0 < r) (hB : 0 < B) (hA : A = r * B) :
     A / (A + B) = r / (1 + r) := by
   sorry
 
 theorem word_mass_formula (p : ℝ) (xs : List Bool) :
     wordMass p xs = p ^ xs.count true * (1 - p) ^ xs.count false := by
+  sorry
+
+theorem ordered_odds {r x z : ℝ} (hr : 0 < r) (hx : 0 < x) (hi : x < 1) (hz : 0 < z) :
+    tiltAbba r x z / (tiltAbba r x z + tiltBaba r x z) = r / (1+r) := by
   sorry
 
 theorem pair_pattern_difference {a b c d K x z : ℝ}
@@ -327,11 +551,6 @@ theorem count_generating_function (ps : List Trial) (u v : ℝ) :
       (ps.map (fun p => trialNull p + p.1 * u + p.2 * v)).prod := by
   sorry
 
-theorem finite_score_identity (ps : List Trial) (r s : ℝ) (f : ℕ → ℝ) :
-    countEval ps (fun c => (r * (c.1 : ℝ) + s * (c.2 : ℝ)) * f (c.1 + c.2)) =
-      influenceSum ps r s f := by
-  sorry
-
 theorem signed_count_step (p : Trial) (ps : List Trial) (f : ℕ → ℝ) :
     countEval (p :: ps) (fun c => ((c.1 : ℝ) - (c.2 : ℝ)) * f (c.1 + c.2)) =
       trialNull p * countEval ps
@@ -339,6 +558,11 @@ theorem signed_count_step (p : Trial) (ps : List Trial) (f : ℕ → ℝ) :
       trialInfo p * countEval ps
         (fun c => ((c.1 : ℝ) - (c.2 : ℝ)) * f (c.1 + c.2 + 1)) +
       trialDelta p * bernEval (ps.map trialInfo) (fun m => f (m + 1)) := by
+  sorry
+
+theorem finite_score_identity (ps : List Trial) (r s : ℝ) (f : ℕ → ℝ) :
+    countEval ps (fun c => (r * (c.1 : ℝ) + s * (c.2 : ℝ)) * f (c.1 + c.2)) =
+      influenceSum ps r s f := by
   sorry
 
 theorem sampled_mean_formula (ps : List Trial) :
@@ -392,6 +616,35 @@ theorem local_contrast_difference {a h b x y : ℝ}
 theorem common_contrast_sample_mean (ps : List Trial) (d : ℝ)
     (hd : ∀ p ∈ ps, trialDelta p = d * trialInfo p) (hZ : 1 - noData ps ≠ 0) :
     sampledMean ps = d := by
+  sorry
+
+theorem positional_difference (ps : List Trial) (i j : Slot ps) :
+    slotE ps i - slotE ps j = (slotT ps i - slotT ps j) * slotK ps i j := by
+  sorry
+
+theorem position_positive (ps : List Trial) (valid : ∀ p ∈ ps, validTrial p)
+    (i j : Slot ps) : 0 < slotE ps i ∧ 0 < slotK ps i j := by
+  sorry
+
+theorem position_total (ps : List Trial) :
+    (∑ i, slotT ps i * slotE ps i) = 1 - noData ps := by
+  sorry
+
+theorem position_mean (ps : List Trial) (valid : ∀ p ∈ ps, validTrial p) :
+    sampledMean ps = (∑ i, slotT ps i * slotD ps i * slotE ps i) /
+      (∑ i, slotT ps i * slotE ps i) := by
+  sorry
+
+theorem position_count (ps : List Trial) (valid : ∀ p ∈ ps, validTrial p) :
+    expectedCountContrast ps = (∑ i, slotT ps i * slotD ps i) / (∑ i, slotT ps i) := by
+  sorry
+
+theorem positional_bias (ps : List Trial) (valid : ∀ p ∈ ps, validTrial p)
+    (info : ∃ p ∈ ps, 0 < trialInfo p) :
+    sampledMean ps - expectedCountContrast ps =
+      (∑ i, ∑ j, slotT ps i * slotT ps j * (slotD ps i - slotD ps j) *
+        ((slotT ps i - slotT ps j) * slotK ps i j)) /
+      (2 * (∑ i, slotT ps i) * (1 - noData ps)) := by
   sorry
 
 theorem two_locus_sample_mean (A B C D : ℝ) :

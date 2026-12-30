@@ -1,4 +1,8 @@
-import NetworkFit.Defs
+module
+
+public import NetworkFit.Defs
+
+@[expose] public section
 
 namespace NetworkFit
 
@@ -18,7 +22,7 @@ theorem binomial_tangent_bound (k l : ℕ) (b s : ℝ)
   have hident : (k : ℝ) * (s / b - 1) + (l : ℝ) * ((1-s)/(1-b)-1) =
       (s-b) * ((k : ℝ) - ((k : ℝ) + (l : ℝ))*b) / (b*(1-b)) := by
     field_simp [hb0.ne', (sub_pos.mpr hb1).ne']
-    <;> ring
+    ring
   have htangent : (k : ℝ) * (s / b - 1) + (l : ℝ) * ((1-s)/(1-b)-1) ≤ 0 := by
     rw [hident]
     exact div_nonpos_of_nonpos_of_nonneg ht (mul_nonneg hb0.le (sub_pos.mpr hb1).le)
@@ -47,7 +51,7 @@ theorem rayFit_bounds (k l : ℕ) : 1/3 ≤ rayFit k l ∧ rayFit k l ≤ 1 := b
     · have hd : 0 < (k : ℝ) + (l : ℝ) := by exact_mod_cast (Nat.pos_of_ne_zero hz)
       apply max_le
       · norm_num
-      · exact (div_le_one hd).2 (by positivity)
+      · exact (div_le_one hd).2 (le_add_of_nonneg_right (by positivity))
 
 theorem rayFit_lt_one (k l : ℕ) (hl : 0 < l) : rayFit k l < 1 := by
   have hlr : (0 : ℝ) < l := by exact_mod_cast hl
@@ -111,23 +115,23 @@ theorem tree_ray_envelope (c : Counts) (j : Fin 3) (s : ℝ)
     (hs0 : 1/3 ≤ s) (hs1 : s ≤ 1) :
     quartetLikelihood c (treeRay j s) ≤ treeEnvelope c := by
   rcases c with ⟨a, b, c⟩
-  fin_cases j
+  fin_cases j <;> norm_num
   · have h := ray_maximum a (b+c) s hs0 hs1
     have hi : quartetLikelihood (a,b,c) (treeRay 0 s) = rayLikelihood a (b+c) s := by
       simp [quartetLikelihood, treeRay, rayLikelihood, pow_add]
-      <;> ring
+      ring
     rw [hi]
     exact h.trans (le_max_left _ _)
   · have h := ray_maximum b (a+c) s hs0 hs1
     have hi : quartetLikelihood (a,b,c) (treeRay 1 s) = rayLikelihood b (a+c) s := by
       simp [quartetLikelihood, treeRay, rayLikelihood, pow_add]
-      <;> ring
+      ring
     rw [hi]
     exact h.trans ((le_max_left _ _).trans (le_max_right _ _))
   · have h := ray_maximum c (a+b) s hs0 hs1
     have hi : quartetLikelihood (a,b,c) (treeRay 2 s) = rayLikelihood c (a+b) s := by
       simp [quartetLikelihood, treeRay, rayLikelihood, pow_add]
-      <;> ring
+      ring
     rw [hi]
     exact h.trans ((le_max_right _ _).trans (le_max_right _ _))
 

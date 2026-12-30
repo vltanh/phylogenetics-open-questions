@@ -1,11 +1,11 @@
-# Paper–Lean correspondence
+# Paper and Lean correspondence
 
 The library namespace is `StochasticConsensus`; literal tree declarations use
 its `FourTaxon` subnamespace. The independent Palomar files replace the outer
 namespace by `StochasticConsensusChallenge`.
 
 | Paper | Lean | Content |
-| --- | --- | --- |
+|. |. |. |
 | Definition before Theorem 3.1 | `Kernel`, `point` | Nonnegative real tables, total mass one, commutativity, exact diagonal, independent-call associativity |
 | Lemma 2.1 | `joint_eigenvectors_complete` | Finite projection splitting without a diagonalization assumption |
 | Lemma 2.2 | `convex_boolean_extreme`, `projection_mixture_support` | Positive weights in a Boolean average and rigidity of a projection mixture |
@@ -66,11 +66,9 @@ that weaker relation. Nor is optimality of the `1/12` lower bound claimed.
 
 Challenge and Solution each import only `Mathlib`, and both use identical literal
 definitions. The Solution concatenates all proof modules. The Challenge keeps
-the same definitions and support lemmas but replaces exactly 36 target proof
+the same definitions and support lemmas but replaces the target proof
 bodies with intentional placeholders. `lean/scripts/sync_palomar.py --check`
 checks these generated copies. The target headers and fully qualified names
 are also checked against the Comparator and v0.4 metadata.
 
-No Lean compilation or kernel replay has run. Source review and exact Python
-checks are distinct from machine verification. No proof-library or Solution
-admissions are permitted by the textual audit.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.

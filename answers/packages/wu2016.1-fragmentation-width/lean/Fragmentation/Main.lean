@@ -1,13 +1,12 @@
-import Fragmentation.Assembly
+module
 
-open scoped BigOperators
+public import Fragmentation.Assembly
 
-/-!
-Exactness of the complete dynamic program on an annotated species tree.
-`seed` records the residual gene-component forest at a sampled population;
-`branch` supplies universal ordered-history weights; and `join` independently
-combines descendants and performs their gene-component assembly.
--/
+@[expose] public section
+
+noncomputable section
+open Finset
+
 namespace Fragmentation
 
 theorem fineStep_scale (a : ℝ) (f : Forest → ℝ) :
@@ -38,8 +37,7 @@ theorem fineEval_scale (P : Program) (a : ℝ) (f : Forest → ℝ) :
   | join plan P Q ihP ihQ =>
       simp only [fineEval, ihQ, ihP]
 
-/-- Paper Theorem 5. This is the entire likelihood computation, for arbitrary
-    numbers of sampled populations, components and ordered coalescences. -/
+/-- `thm:exact` The fine and weighted evaluators agree for lifted tests. -/
 theorem exact_compression (P : Program) (f : Counts → ℝ) :
     fineEval P (lift f) = compressedEval P f := by
   induction P generalizing f with
@@ -84,7 +82,7 @@ theorem completed_lift : completed = lift completedCounts := by
             simp [completed, lift, completedCounts, ht, hs]
       | cons u F => simp [completed, lift, completedCounts]
 
-/-- Paper Corollary 6: the final accepting weight is the ordinary likelihood. -/
+/-- `cor:likelihood` Accept precisely the completed root lineage. -/
 theorem likelihood_exact (P : Program) :
     fineEval P completed = compressedEval P completedCounts := by
   rw [completed_lift]

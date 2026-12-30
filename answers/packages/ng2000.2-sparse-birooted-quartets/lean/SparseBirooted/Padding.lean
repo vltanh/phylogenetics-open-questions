@@ -1,6 +1,11 @@
-import SparseBirooted.Trees
+module
+
+public import SparseBirooted.Trees
+
+@[expose] public section
 
 namespace SparseBirooted
+
 variable {α : Type}
 
 @[simp] theorem mem_padTree_inl (T : Tree α) (p : Nat) (a : α) :
@@ -24,6 +29,7 @@ variable {α : Type}
     Sum.inr (i,b) ∈ padTaxa L p ↔ i < p := by
   cases b <;> simp [padTaxa]
 
+/-- `thm:anchor` Appending cherries preserves uniqueness. -/
 theorem unique_padTree (T : Tree α) (h : T.Unique) (p : Nat) :
     (padTree T p).Unique := by
   induction p with
@@ -46,12 +52,14 @@ theorem display_fork_left (l r : Tree α) (q : Quartet α) (h : Displays l q) :
   · exact Or.inl (Or.inr (Or.inl h))
   · exact Or.inr (Or.inr (Or.inl h))
 
+/-- `thm:anchor` The padded tree displays the tagged input quartets. -/
 theorem display_old (T : Tree α) (q : Quartet α) (h : Displays T q) (p : Nat) :
     Displays (padTree T p) (q.map Sum.inl) := by
   induction p with
   | zero => exact (displays_map_inl T q).2 h
   | succ p ih => exact display_fork_left _ _ _ ih
 
+/-- `thm:anchor` The padded tree displays each added quartet. -/
 theorem display_new (T : Tree α) (x a : α) (hx : T.Mem x) (ha : T.Mem a)
     (p i : Nat) (hi : i < p) : Displays (padTree T p) (padQuartet x a i) := by
   induction p with
@@ -72,7 +80,6 @@ theorem display_new (T : Tree α) (x a : α) (hx : T.Mem x) (ha : T.Mem a)
         left
         simp [padQuartet,Tree.Mem]
 
-
 theorem mem_padInput_old (Q : List (Quartet α)) (x a : α) (p : Nat)
     (q : Quartet α) (hq : q ∈ Q) : q.map Sum.inl ∈ padInput Q x a p := by
   unfold padInput
@@ -83,7 +90,7 @@ theorem mem_padInput_new (Q : List (Quartet α)) (x a : α) (p i : Nat)
   unfold padInput
   exact List.mem_append_right _ (List.mem_map.mpr ⟨i,List.mem_range.mpr hi,rfl⟩)
 
-/-- Exact semantic reduction: the witnesses are literal binary trees. -/
+/-- `thm:anchor` Cherry padding preserves and reflects consistency. -/
 theorem padding_iff (L : List α) (Q : List (Quartet α)) (x a : α)
     (hx : x ∈ L) (ha : a ∈ L) (p : Nat) :
     Consistent (padTaxa L p) (padInput Q x a p) ↔ Consistent L Q := by

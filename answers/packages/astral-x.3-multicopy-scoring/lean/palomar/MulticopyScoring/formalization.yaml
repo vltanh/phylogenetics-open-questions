@@ -1,0 +1,267 @@
+version: v0.4
+project:
+  name: Multicopy quartet inference with ASTRAL-X
+  description: Compute static ASTRAL-Pro weights by sparse signed events and exterior propagation. Project
+    each speciation subtree into a complete species guide and run ASTRAL-X local inference on the resulting
+    transitions. A class margin and finite witness bound give sufficient conditions for recovery.
+  authors:
+  - The-Anh Vu-Le
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+classification:
+  arxiv:
+  - math.CO
+  - q-bio.PE
+  msc2020:
+  - 05C05
+  - 92D15
+sources:
+- title: Multicopy quartet inference with ASTRAL-X
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.tex
+  relationship: other
+  author_endorsement: n/a
+  note: Lean proves the numbered results for labelled trees, explicit local selections, search expressions
+    and finite samples. The quartet interpretation and pure-model property use ASTRAL-Pro. Leaf-order construction
+    of the LCA queries, graph unfolding, complexity, software, and the statistical application are outside
+    the formal statements.
+- title: 'ASTRAL-X: Scaling Coalescent-Based Species Tree Inference to 300,000 Taxa'
+  authors:
+  - Anik Saha
+  - Md. Shamsuzzoha Bayzid
+  id: doi:10.64898/2026.07.31.742122
+  type: preprint
+  location: https://doi.org/10.64898/2026.07.31.742122
+  relationship: background
+  author_endorsement: not-contacted
+  note: Discussion and Sections 2.4 and 2.10.6 on candidate scoring.
+- title: 'ASTRAL-Pro: Quartet-Based Species-Tree Inference despite Paralogy'
+  authors:
+  - Chao Zhang
+  - Céline Scornavacca
+  - Erin K. Molloy
+  - Siavash Mirarab
+  id: doi:10.1093/molbev/msaa139
+  type: article
+  location: https://doi.org/10.1093/molbev/msaa139
+  relationship: background
+  author_endorsement: not-contacted
+  note: Definitions 1 to 5, Lemmas 2 to 4 and Proposition 3 on per-locus classes and the pure duplication and
+    loss model.
+- title: 'ASTRAL-Pro 2: ultrafast species tree reconstruction from multi-copy gene family trees'
+  authors:
+  - Chao Zhang
+  - Siavash Mirarab
+  type: article
+  id: doi:10.1093/bioinformatics/btac620
+  location: https://doi.org/10.1093/bioinformatics/btac620
+  relationship: background
+  author_endorsement: not-contacted
+- title: Applications of path compression on balanced trees
+  authors:
+  - Robert Endre Tarjan
+  type: article
+  id: doi:10.1145/322154.322161
+  location: https://doi.org/10.1145/322154.322161
+  relationship: background
+  author_endorsement: not-contacted
+- title: ASTRAL-X Java CPU inference
+  type: software
+  relationship: background
+  location: https://github.com/aaniksahaa/ASTRAL-X/tree/bca7c23a26a60ca04cbc344a6396054828f1e458/src
+  author_endorsement: not-contacted
+- title: ASTER tag export
+  type: software
+  relationship: background
+  location: https://github.com/chaoszhang/ASTER/tree/ddc3dc6b28b20cecfec18cede8c6247decc82b77/src
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: Claimed answer to astral-x.3 for rooted binary families with fixed valid speciation and duplication
+    tags. The CPU adapter extends the ASTRAL-X local search with exact per-locus scoring. Optimality is relative
+    to the represented tree set. Tag estimation, unrestricted search on sparse inputs and GPU throughput have
+    no guarantee.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+  question_status: Claimed
+  result_status: Claimed
+  compiled: true
+automation:
+  methods:
+  - method: agent
+    framework: Lean 4, Python and Java
+    tool_setup: Pinned Mathlib, transitive axiom audit, route checks, Comparator and independent quartet enumeration.
+    prompting_notes: Check copy multiplicity, tagged exteriors, the score formula, guide transitions, scaling
+      and coverage.
+  notes: The Challenge imports shared definition modules. The Solution imports the proof library.
+fidelity:
+  divergences: Lean proves the numbered results for labelled trees, explicit local selections, search expressions
+    and finite samples. The quartet interpretation and pure-model property use ASTRAL-Pro. Leaf-order construction
+    of the LCA queries, graph unfolding, complexity, software, and the statistical application are outside
+    the formal statements.
+review:
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: Checks compare events to explicit sets, slot products to leaf quartet classes, guide coverage and
+    optima to exhaustive search, and native traceback to exact transitions. The axiom audit follows transitive
+    dependencies throughout the library and Solution.
+alignment:
+  namespace: MulticopyScoringDraft
+  statements:
+  - source: lem:inside
+    lean: MulticopyScoringDraft.interior_adjacent_occurrences
+    module: MulticopyScoring.Solution
+    status: formalized
+  - source: lem:inside
+    lean: MulticopyScoringDraft.descendant_signed_coefficient
+    module: MulticopyScoring.Solution
+    status: formalized
+  - source: lem:inside
+    lean: MulticopyScoringDraft.descendant_colored_sum
+    module: MulticopyScoring.Solution
+    status: formalized
+  - source: lem:crossing
+    lean: MulticopyScoringDraft.correction_count
+    module: MulticopyScoring.Solution
+    status: formalized
+  - source: lem:crossing
+    lean: MulticopyScoringDraft.adjacent_count
+    module: MulticopyScoring.Solution
+    status: formalized
+  - source: lem:crossing
+    lean: MulticopyScoringDraft.sparse_events
+    module: MulticopyScoring.Solution
+    status: formalized
+  - source: thm:inside
+    lean: MulticopyScoringDraft.signed_identity
+    module: MulticopyScoring.Solution
+    status: formalized
+  - source: thm:inside
+    lean: MulticopyScoringDraft.inside_exact
+    module: MulticopyScoring.Solution
+    status: formalized
+  - source: prop:tags
+    lean: MulticopyScoringDraft.tag_cardinality_test
+    module: MulticopyScoring.Solution
+    status: formalized
+  - source: prop:tags
+    lean: MulticopyScoringDraft.valid_iff_checked
+    module: MulticopyScoring.Solution
+    status: formalized
+  - source: lem:outside
+    lean: MulticopyScoringDraft.exterior_pairwise_disjoint
+    module: MulticopyScoring.Solution
+    status: formalized
+  - source: lem:outside
+    lean: MulticopyScoringDraft.exterior_color_pass
+    module: MulticopyScoring.Solution
+    status: formalized
+  - source: lem:outside
+    lean: MulticopyScoringDraft.exterior_safe
+    module: MulticopyScoring.Solution
+    status: formalized
+  - source: prop:classes
+    lean: MulticopyScoringDraft.class_distinct
+    module: MulticopyScoring.Solution
+    status: formalized
+  - source: prop:classes
+    lean: MulticopyScoringDraft.local_classes
+    module: MulticopyScoring.Solution
+    status: formalized
+  - source: lem:double
+    lean: MulticopyScoringDraft.unbalanced_weight_equivalence
+    module: MulticopyScoring.Solution
+    status: formalized
+  - source: lem:double
+    lean: MulticopyScoringDraft.doubled_weight
+    module: MulticopyScoring.Solution
+    status: formalized
+  - source: thm:score
+    lean: MulticopyScoringDraft.batch_exact
+    module: MulticopyScoring.Solution
+    status: formalized
+  - source: thm:score
+    lean: MulticopyScoringDraft.forest_exact
+    module: MulticopyScoring.Solution
+    status: formalized
+  - source: prop:symmetry
+    lean: MulticopyScoringDraft.permute_weight
+    module: MulticopyScoring.Solution
+    status: formalized
+  - source: prop:symmetry
+    lean: MulticopyScoringDraft.permute_forest
+    module: MulticopyScoring.Solution
+    status: formalized
+  - source: lem:prune
+    lean: MulticopyScoringDraft.pruned_names
+    module: MulticopyScoring.Solution
+    status: formalized
+  - source: lem:prune
+    lean: MulticopyScoringDraft.pruned_proper
+    module: MulticopyScoring.Solution
+    status: formalized
+  - source: lem:prune
+    lean: MulticopyScoringDraft.complete_guide
+    module: MulticopyScoring.Solution
+    status: formalized
+  - source: thm:guides
+    lean: MulticopyScoringDraft.guide_transition
+    module: MulticopyScoring.Solution
+    status: formalized
+  - source: thm:guides
+    lean: MulticopyScoringDraft.generated_transition
+    module: MulticopyScoring.Solution
+    status: formalized
+  - source: thm:guides
+    lean: MulticopyScoringDraft.candidate_count
+    module: MulticopyScoring.Solution
+    status: formalized
+  - source: thm:dp
+    lean: MulticopyScoringDraft.transfer_optimality
+    module: MulticopyScoring.Solution
+    status: formalized
+  - source: thm:dp
+    lean: MulticopyScoringDraft.optimal_search
+    module: MulticopyScoring.Solution
+    status: formalized
+  - source: thm:dp
+    lean: MulticopyScoringDraft.packed_optimal
+    module: MulticopyScoring.Solution
+    status: formalized
+  - source: cor:native
+    lean: MulticopyScoringDraft.doubled_score
+    module: MulticopyScoring.Solution
+    status: formalized
+  - source: cor:native
+    lean: MulticopyScoringDraft.native_optimal
+    module: MulticopyScoring.Solution
+    status: formalized
+  - source: thm:margin
+    lean: MulticopyScoringDraft.missed_classes
+    module: MulticopyScoring.Solution
+    status: formalized
+  - source: thm:margin
+    lean: MulticopyScoringDraft.recover
+    module: MulticopyScoring.Solution
+    status: formalized
+  - source: thm:coverage
+    lean: MulticopyScoringDraft.seed_success_bound
+    module: MulticopyScoring.Solution
+    status: formalized
+  - source: thm:coverage
+    lean: MulticopyScoringDraft.independent_miss
+    module: MulticopyScoring.Solution
+    status: formalized
+  - source: thm:coverage
+    lean: MulticopyScoringDraft.coverage_bound
+    module: MulticopyScoring.Solution
+    status: formalized
+acknowledgements: Lean 4 and Mathlib

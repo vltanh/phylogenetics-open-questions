@@ -1,25 +1,529 @@
-import CommonOutgroup.Main
+module
+public meta import Lean.Elab.Command
+import all CommonOutgroup
+import all CommonOutgroup.Base
+import all CommonOutgroup.Blocks
+import all CommonOutgroup.Budget
+import all CommonOutgroup.Build
+import all CommonOutgroup.Calls
+import all CommonOutgroup.Charge
+import all CommonOutgroup.Classes
+import all CommonOutgroup.Closure
+import all CommonOutgroup.Common
+import all CommonOutgroup.Consensus
+import all CommonOutgroup.ConsensusCut
+import all CommonOutgroup.Counts
+import all CommonOutgroup.Cut
+import all CommonOutgroup.Defs
+import all CommonOutgroup.Deletion
+import all CommonOutgroup.Instances
+import all CommonOutgroup.LowerBound
+import all CommonOutgroup.Main
+import all CommonOutgroup.Parity
+import all CommonOutgroup.Ratio
+import all CommonOutgroup.Reduction
+import all CommonOutgroup.Sharp
+import all CommonOutgroup.Size
+import all CommonOutgroup.Solution
+import all CommonOutgroup.Split
+import all CommonOutgroup.Total
+import all CommonOutgroup.Weights
+import all CommonOutgroup.Witness
 
--- Intended later axiom audit; not run in this session.
-#print axioms CommonOutgroup.score_eq_sorted
-#print axioms CommonOutgroup.input_size_eq_sorted
-#print axioms CommonOutgroup.fallback_display
-#print axioms CommonOutgroup.encodePair_injective
-#print axioms CommonOutgroup.common_outgroup_oriented_lower_bound
-#print axioms CommonOutgroup.common_outgroup_optimum
-#print axioms CommonOutgroup.common_outgroup_extra_optimum
-#print axioms CommonOutgroup.dense_covered
-#print axioms CommonOutgroup.sparse_covered
-#print axioms CommonOutgroup.dense_build
-#print axioms CommonOutgroup.sparse_build
-#print axioms CommonOutgroup.dense_build_score
-#print axioms CommonOutgroup.sparse_build_score
-#print axioms CommonOutgroup.dense_input_size
-#print axioms CommonOutgroup.sparse_input_size
-#print axioms CommonOutgroup.dense_extra_scores
-#print axioms CommonOutgroup.total_ratio_identity
-#print axioms CommonOutgroup.dense_extra_unbounded
-#print axioms CommonOutgroup.dense_consensus_input
-#print axioms CommonOutgroup.dense_consensus_feasible
-#print axioms CommonOutgroup.two_tree_consensus_optimum
-#print axioms CommonOutgroup.sparse_total_unbounded
+open Lean Elab Command
+
+meta def usedConstants (env : Environment) (c : Name) : Array Name :=
+  match env.find? c with
+  | some (.thmInfo t) => t.type.getUsedConstants ++ t.value.getUsedConstants
+  | some (.defnInfo d) => d.type.getUsedConstants ++ d.value.getUsedConstants
+  | some (.opaqueInfo o) => o.type.getUsedConstants ++ o.value.getUsedConstants
+  | some (.inductInfo i) => i.type.getUsedConstants ++ i.ctors.toArray
+  | some ci => ci.type.getUsedConstants
+  | none => #[]
+
+meta def resultUses (env : Environment) (library results : NameSet) (root : Name) :
+    Array Name := Id.run do
+  let mut visited : NameSet := {}
+  let mut stack : List Name := (usedConstants env root).toList
+  let mut found : Array Name := #[]
+  while true do
+    match stack with
+    | [] => break
+    | c :: rest =>
+      stack := rest
+      if visited.contains c || c == root then continue
+      visited := visited.insert c
+      if results.contains c then
+        found := found.push c
+        continue
+      if !library.contains c then continue
+      for d in usedConstants env c do
+        if !visited.contains d then stack := d :: stack
+  return found
+
+meta def paperResults : List (String × Name) :=
+  [("lem:basic", ``CommonOutgroup.displays_symm),
+   ("lem:basic", ``CommonOutgroup.displays_ne_right),
+   ("lem:basic", ``CommonOutgroup.mem_shown),
+   ("lem:basic", ``CommonOutgroup.proper_shown),
+   ("lem:basic", ``CommonOutgroup.swap_shown),
+   ("lem:basic", ``CommonOutgroup.laminar_overlap),
+   ("lem:basic", ``CommonOutgroup.minimal_cluster),
+   ("lem:basic", ``CommonOutgroup.different_split),
+   ("lem:count", ``CommonOutgroup.option_lt_or_gt),
+   ("lem:count", ``CommonOutgroup.option_lt_asymm),
+   ("lem:count", ``CommonOutgroup.card_eq_twice_half),
+   ("lem:count", ``CommonOutgroup.oriented_score_twice_sorted),
+   ("lem:count", ``CommonOutgroup.score_eq_sorted),
+   ("lem:count", ``CommonOutgroup.oriented_input_twice_sorted),
+   ("lem:count", ``CommonOutgroup.input_size_eq_sorted),
+   ("lem:count", ``CommonOutgroup.mem_listed),
+   ("lem:count", ``CommonOutgroup.listed_iff),
+   ("lem:count", ``CommonOutgroup.listed_card),
+   ("lem:count", ``CommonOutgroup.shown_card),
+   ("lem:count", ``CommonOutgroup.shown_twice),
+   ("lem:count", ``CommonOutgroup.listed_twice),
+   ("lem:count", ``CommonOutgroup.listed_extra),
+   ("lem:count", ``CommonOutgroup.distinctPairs_card),
+   ("lem:path", ``CommonOutgroup.mem_piece),
+   ("lem:path", ``CommonOutgroup.path_symm),
+   ("lem:path", ``CommonOutgroup.member_center),
+   ("lem:path", ``CommonOutgroup.child_subset),
+   ("lem:path", ``CommonOutgroup.call_subset),
+   ("lem:path", ``CommonOutgroup.comparable_calls),
+   ("lem:path", ``CommonOutgroup.mem_relatives),
+   ("lem:path", ``CommonOutgroup.path_cluster),
+   ("lem:path", ``CommonOutgroup.proper_class),
+   ("lem:path", ``CommonOutgroup.proper_piece),
+   ("thm:run", ``CommonOutgroup.mem_run),
+   ("thm:run", ``CommonOutgroup.run_tree),
+   ("thm:run", ``CommonOutgroup.run_aho),
+   ("thm:run", ``CommonOutgroup.aho_fits),
+   ("thm:run", ``CommonOutgroup.run_fits),
+   ("thm:extra", ``CommonOutgroup.loss_witness),
+   ("thm:extra", ``CommonOutgroup.loss_gain),
+   ("thm:extra", ``CommonOutgroup.compare_sets),
+   ("thm:extra", ``CommonOutgroup.aho_bound),
+   ("thm:extra", ``CommonOutgroup.run_bound),
+   ("lem:classes", ``CommonOutgroup.in_class),
+   ("lem:classes", ``CommonOutgroup.class_subset),
+   ("lem:classes", ``CommonOutgroup.class_symm),
+   ("lem:classes", ``CommonOutgroup.class_nested),
+   ("lem:classes", ``CommonOutgroup.class_equal),
+   ("lem:classes", ``CommonOutgroup.class_refinement),
+   ("lem:classes", ``CommonOutgroup.mem_assigned),
+   ("lem:classes", ``CommonOutgroup.mem_node),
+   ("lem:classes", ``CommonOutgroup.node_sound),
+   ("lem:classes", ``CommonOutgroup.cover_shown),
+   ("lem:classes", ``CommonOutgroup.node_disjoint),
+   ("lem:classes", ``CommonOutgroup.node_card),
+   ("lem:classes", ``CommonOutgroup.sum_classes),
+   ("lem:weights", ``CommonOutgroup.push_weight),
+   ("lem:weights", ``CommonOutgroup.split_identity),
+   ("lem:weights", ``CommonOutgroup.balanced_product),
+   ("lem:weights", ``CommonOutgroup.half_product_bound),
+   ("lem:weights", ``CommonOutgroup.product_gain),
+   ("lem:weights", ``CommonOutgroup.split_bound),
+   ("thm:total", ``CommonOutgroup.largest_class),
+   ("thm:total", ``CommonOutgroup.local_comparison),
+   ("thm:total", ``CommonOutgroup.node_comparison),
+   ("thm:total", ``CommonOutgroup.total_bound),
+   ("thm:total", ``CommonOutgroup.run_total),
+   ("thm:common", ``CommonOutgroup.ingroup_mem),
+   ("thm:common", ``CommonOutgroup.ingroup_card),
+   ("thm:common", ``CommonOutgroup.canonical_tree),
+   ("thm:common", ``CommonOutgroup.canonical_display),
+   ("thm:common", ``CommonOutgroup.canonical_fits),
+   ("thm:common", ``CommonOutgroup.canonical_oriented_score),
+   ("thm:common", ``CommonOutgroup.canonical_score),
+   ("thm:common", ``CommonOutgroup.fallback_display),
+   ("thm:common", ``CommonOutgroup.encodePair_displayed),
+   ("thm:common", ``CommonOutgroup.encodePair_injective),
+   ("thm:common", ``CommonOutgroup.common_outgroup_oriented_lower_bound),
+   ("thm:common", ``CommonOutgroup.common_outgroup_lower_bound),
+   ("thm:common", ``CommonOutgroup.common_outgroup_optimum),
+   ("thm:common", ``CommonOutgroup.common_outgroup_extra_optimum),
+   ("lem:component", ``CommonOutgroup.link_edge),
+   ("lem:component", ``CommonOutgroup.root_path),
+   ("lem:component", ``CommonOutgroup.lifted_path),
+   ("lem:component", ``CommonOutgroup.root_piece),
+   ("lem:component", ``CommonOutgroup.big_child),
+   ("lem:component", ``CommonOutgroup.common_run),
+   ("lem:split", ``CommonOutgroup.mem_batch),
+   ("lem:split", ``CommonOutgroup.batch_card),
+   ("lem:split", ``CommonOutgroup.batch_disjoint),
+   ("lem:split", ``CommonOutgroup.two_clade_score),
+   ("lem:split", ``CommonOutgroup.two_clade_input),
+   ("lem:split", ``CommonOutgroup.disjoint_images),
+   ("lem:split", ``CommonOutgroup.two_clade_count),
+   ("lem:split", ``CommonOutgroup.split_covered),
+   ("lem:split", ``CommonOutgroup.split_reach),
+   ("lem:split", ``CommonOutgroup.split_component),
+   ("lem:split", ``CommonOutgroup.split_run),
+   ("lem:split", ``CommonOutgroup.split_consensus),
+   ("lem:split", ``CommonOutgroup.split_score),
+   ("thm:sharp", ``CommonOutgroup.exact_counts),
+   ("thm:sharp", ``CommonOutgroup.sharp_simultaneous),
+   ("lem:blocks", ``CommonOutgroup.none_not_side),
+   ("lem:blocks", ``CommonOutgroup.some_mem_side),
+   ("lem:blocks", ``CommonOutgroup.separated_none_first),
+   ("lem:blocks", ``CommonOutgroup.separated_none_second),
+   ("lem:blocks", ``CommonOutgroup.side_card),
+   ("lem:blocks", ``CommonOutgroup.side_disjoint),
+   ("lem:blocks", ``CommonOutgroup.separated_tree),
+   ("lem:blocks", ``CommonOutgroup.separated_display),
+   ("lem:blocks", ``CommonOutgroup.separated_some_none),
+   ("lem:blocks", ``CommonOutgroup.separated_some_some),
+   ("lem:blocks", ``CommonOutgroup.separated_oriented_score),
+   ("lem:blocks", ``CommonOutgroup.separated_score),
+   ("lem:blocks", ``CommonOutgroup.two_block_optimum_score),
+   ("lem:blocks", ``CommonOutgroup.sparse_sub_dense),
+   ("lem:blocks", ``CommonOutgroup.sparse_covered),
+   ("lem:blocks", ``CommonOutgroup.dense_covered),
+   ("lem:blocks", ``CommonOutgroup.dense_fits_separated),
+   ("lem:blocks", ``CommonOutgroup.sparse_fits_separated),
+   ("lem:blocks", ``CommonOutgroup.Reach.mono),
+   ("lem:blocks", ``CommonOutgroup.dense_reach_side),
+   ("lem:blocks", ``CommonOutgroup.sparse_reach_iff),
+   ("lem:blocks", ``CommonOutgroup.dense_reach_iff),
+   ("lem:blocks", ``CommonOutgroup.component_eq_side),
+   ("lem:blocks", ``CommonOutgroup.build_eq_separated),
+   ("lem:blocks", ``CommonOutgroup.dense_build),
+   ("lem:blocks", ``CommonOutgroup.sparse_build),
+   ("lem:blocks", ``CommonOutgroup.dense_build_score),
+   ("lem:blocks", ``CommonOutgroup.sparse_build_score),
+   ("lem:blocks", ``CommonOutgroup.dense_input_size),
+   ("lem:blocks", ``CommonOutgroup.nonzero_fin_card),
+   ("lem:blocks", ``CommonOutgroup.sparse_input_size),
+   ("thm:stars", ``CommonOutgroup.dense_extra_scores),
+   ("thm:stars", ``CommonOutgroup.dense_extra_ratio),
+   ("thm:stars", ``CommonOutgroup.total_ratio_identity),
+   ("thm:stars", ``CommonOutgroup.dense_extra_unbounded),
+   ("thm:stars", ``CommonOutgroup.dense_consensus_input),
+   ("thm:stars", ``CommonOutgroup.dense_consensus_feasible),
+   ("thm:stars", ``CommonOutgroup.two_tree_consensus_optimum),
+   ("thm:stars", ``CommonOutgroup.sparse_total_unbounded),
+   ("thm:stars", ``CommonOutgroup.sharp_build),
+   ("lem:delete", ``CommonOutgroup.mem_colors),
+   ("lem:delete", ``CommonOutgroup.deletion_iff),
+   ("lem:delete", ``CommonOutgroup.budget_iff),
+   ("lem:delete", ``CommonOutgroup.mem_mandatory),
+   ("lem:delete", ``CommonOutgroup.mandatory_test),
+   ("lem:delete", ``CommonOutgroup.residual_colors),
+   ("lem:delete", ``CommonOutgroup.residual_avoidable),
+   ("lem:delete", ``CommonOutgroup.residual_cost),
+   ("lem:delete", ``CommonOutgroup.residual_transfer),
+   ("lem:input", ``CommonOutgroup.node_inj),
+   ("lem:input", ``CommonOutgroup.marker_ne_node),
+   ("lem:input", ``CommonOutgroup.node_ne_anchor),
+   ("lem:input", ``CommonOutgroup.demands_proper),
+   ("lem:input", ``CommonOutgroup.demands_sparse),
+   ("lem:input", ``CommonOutgroup.demands_cover),
+   ("lem:input", ``CommonOutgroup.leaf_count),
+   ("lem:lower", ``CommonOutgroup.req_anchor),
+   ("lem:lower", ``CommonOutgroup.req_edge),
+   ("lem:lower", ``CommonOutgroup.mem_extract),
+   ("lem:lower", ``CommonOutgroup.extract_separates),
+   ("lem:lower", ``CommonOutgroup.crossing_display),
+   ("lem:lower", ``CommonOutgroup.anchor_extra),
+   ("lem:lower", ``CommonOutgroup.cut_lower),
+   ("lem:lower", ``CommonOutgroup.excludes_empty),
+   ("lem:lower", ``CommonOutgroup.excludes_demands),
+   ("lem:witness", ``CommonOutgroup.mem_block),
+   ("lem:witness", ``CommonOutgroup.anchor_not_block),
+   ("lem:witness", ``CommonOutgroup.marker_not_block),
+   ("lem:witness", ``CommonOutgroup.mem_core),
+   ("lem:witness", ``CommonOutgroup.mem_anchor),
+   ("lem:witness", ``CommonOutgroup.mem_marker),
+   ("lem:witness", ``CommonOutgroup.core_disjoint),
+   ("lem:witness", ``CommonOutgroup.fork_laminar),
+   ("lem:witness", ``CommonOutgroup.realize_tree),
+   ("lem:witness", ``CommonOutgroup.display_filter),
+   ("lem:witness", ``CommonOutgroup.realize_fits),
+   ("lem:witness", ``CommonOutgroup.compatible_demands),
+   ("lem:witness", ``CommonOutgroup.anchor_region),
+   ("lem:witness", ``CommonOutgroup.outside_core),
+   ("lem:witness", ``CommonOutgroup.excludes_forced),
+   ("lem:upper", ``CommonOutgroup.count_region),
+   ("lem:upper", ``CommonOutgroup.anchor_count),
+   ("lem:upper", ``CommonOutgroup.outgroup_count),
+   ("lem:upper", ``CommonOutgroup.residual_bound),
+   ("lem:upper", ``CommonOutgroup.witness_upper),
+   ("thm:transfer", ``CommonOutgroup.scale_gap),
+   ("thm:transfer", ``CommonOutgroup.threshold),
+   ("thm:transfer", ``CommonOutgroup.transfer),
+   ("thm:probes", ``CommonOutgroup.forced_iff),
+   ("thm:probes", ``CommonOutgroup.group_complement),
+   ("thm:probes", ``CommonOutgroup.resolve_other),
+   ("thm:probes", ``CommonOutgroup.probe_size),
+   ("thm:probes", ``CommonOutgroup.probe_sound),
+   ("thm:probes", ``CommonOutgroup.probe_contains),
+   ("thm:probes", ``CommonOutgroup.mem_shared),
+   ("thm:probes", ``CommonOutgroup.mem_forced),
+   ("thm:probes", ``CommonOutgroup.probe_intersection),
+   ("thm:consensus", ``CommonOutgroup.consensus_family),
+   ("thm:consensus", ``CommonOutgroup.residual_extract),
+   ("thm:consensus", ``CommonOutgroup.consensus_transfer)]
+
+elab "#verify_commonoutgroup" : command => do
+  let env ← getEnv
+  let included : List Name := [`CommonOutgroup,
+    `CommonOutgroup.Base,
+    `CommonOutgroup.Blocks,
+    `CommonOutgroup.Budget,
+    `CommonOutgroup.Build,
+    `CommonOutgroup.Calls,
+    `CommonOutgroup.Charge,
+    `CommonOutgroup.Classes,
+    `CommonOutgroup.Closure,
+    `CommonOutgroup.Common,
+    `CommonOutgroup.Consensus,
+    `CommonOutgroup.ConsensusCut,
+    `CommonOutgroup.Counts,
+    `CommonOutgroup.Cut,
+    `CommonOutgroup.Defs,
+    `CommonOutgroup.Deletion,
+    `CommonOutgroup.Instances,
+    `CommonOutgroup.LowerBound,
+    `CommonOutgroup.Main,
+    `CommonOutgroup.Parity,
+    `CommonOutgroup.Ratio,
+    `CommonOutgroup.Reduction,
+    `CommonOutgroup.Sharp,
+    `CommonOutgroup.Size,
+    `CommonOutgroup.Solution,
+    `CommonOutgroup.Split,
+    `CommonOutgroup.Total,
+    `CommonOutgroup.Weights,
+    `CommonOutgroup.Witness]
+  let required : List Name := [`CommonOutgroupChallenge.displays_symm,
+    `CommonOutgroupChallenge.displays_ne_right,
+    `CommonOutgroupChallenge.mem_shown,
+    `CommonOutgroupChallenge.proper_shown,
+    `CommonOutgroupChallenge.swap_shown,
+    `CommonOutgroupChallenge.laminar_overlap,
+    `CommonOutgroupChallenge.minimal_cluster,
+    `CommonOutgroupChallenge.different_split,
+    `CommonOutgroupChallenge.option_lt_or_gt,
+    `CommonOutgroupChallenge.option_lt_asymm,
+    `CommonOutgroupChallenge.card_eq_twice_half,
+    `CommonOutgroupChallenge.oriented_score_twice_sorted,
+    `CommonOutgroupChallenge.score_eq_sorted,
+    `CommonOutgroupChallenge.oriented_input_twice_sorted,
+    `CommonOutgroupChallenge.input_size_eq_sorted,
+    `CommonOutgroupChallenge.mem_listed,
+    `CommonOutgroupChallenge.listed_iff,
+    `CommonOutgroupChallenge.listed_card,
+    `CommonOutgroupChallenge.shown_card,
+    `CommonOutgroupChallenge.shown_twice,
+    `CommonOutgroupChallenge.listed_twice,
+    `CommonOutgroupChallenge.listed_extra,
+    `CommonOutgroupChallenge.distinctPairs_card,
+    `CommonOutgroupChallenge.mem_piece,
+    `CommonOutgroupChallenge.path_symm,
+    `CommonOutgroupChallenge.member_center,
+    `CommonOutgroupChallenge.child_subset,
+    `CommonOutgroupChallenge.call_subset,
+    `CommonOutgroupChallenge.comparable_calls,
+    `CommonOutgroupChallenge.mem_relatives,
+    `CommonOutgroupChallenge.path_cluster,
+    `CommonOutgroupChallenge.proper_class,
+    `CommonOutgroupChallenge.proper_piece,
+    `CommonOutgroupChallenge.mem_run,
+    `CommonOutgroupChallenge.run_tree,
+    `CommonOutgroupChallenge.run_aho,
+    `CommonOutgroupChallenge.aho_fits,
+    `CommonOutgroupChallenge.run_fits,
+    `CommonOutgroupChallenge.loss_witness,
+    `CommonOutgroupChallenge.loss_gain,
+    `CommonOutgroupChallenge.compare_sets,
+    `CommonOutgroupChallenge.aho_bound,
+    `CommonOutgroupChallenge.run_bound,
+    `CommonOutgroupChallenge.in_class,
+    `CommonOutgroupChallenge.class_subset,
+    `CommonOutgroupChallenge.class_symm,
+    `CommonOutgroupChallenge.class_nested,
+    `CommonOutgroupChallenge.class_equal,
+    `CommonOutgroupChallenge.class_refinement,
+    `CommonOutgroupChallenge.mem_assigned,
+    `CommonOutgroupChallenge.mem_node,
+    `CommonOutgroupChallenge.node_sound,
+    `CommonOutgroupChallenge.cover_shown,
+    `CommonOutgroupChallenge.node_disjoint,
+    `CommonOutgroupChallenge.node_card,
+    `CommonOutgroupChallenge.sum_classes,
+    `CommonOutgroupChallenge.push_weight,
+    `CommonOutgroupChallenge.split_identity,
+    `CommonOutgroupChallenge.balanced_product,
+    `CommonOutgroupChallenge.half_product_bound,
+    `CommonOutgroupChallenge.product_gain,
+    `CommonOutgroupChallenge.split_bound,
+    `CommonOutgroupChallenge.largest_class,
+    `CommonOutgroupChallenge.local_comparison,
+    `CommonOutgroupChallenge.node_comparison,
+    `CommonOutgroupChallenge.total_bound,
+    `CommonOutgroupChallenge.run_total,
+    `CommonOutgroupChallenge.ingroup_mem,
+    `CommonOutgroupChallenge.ingroup_card,
+    `CommonOutgroupChallenge.canonical_tree,
+    `CommonOutgroupChallenge.canonical_display,
+    `CommonOutgroupChallenge.canonical_fits,
+    `CommonOutgroupChallenge.canonical_oriented_score,
+    `CommonOutgroupChallenge.canonical_score,
+    `CommonOutgroupChallenge.fallback_display,
+    `CommonOutgroupChallenge.encodePair_displayed,
+    `CommonOutgroupChallenge.encodePair_injective,
+    `CommonOutgroupChallenge.common_outgroup_oriented_lower_bound,
+    `CommonOutgroupChallenge.common_outgroup_lower_bound,
+    `CommonOutgroupChallenge.common_outgroup_optimum,
+    `CommonOutgroupChallenge.common_outgroup_extra_optimum,
+    `CommonOutgroupChallenge.link_edge,
+    `CommonOutgroupChallenge.root_path,
+    `CommonOutgroupChallenge.lifted_path,
+    `CommonOutgroupChallenge.root_piece,
+    `CommonOutgroupChallenge.big_child,
+    `CommonOutgroupChallenge.common_run,
+    `CommonOutgroupChallenge.mem_batch,
+    `CommonOutgroupChallenge.batch_card,
+    `CommonOutgroupChallenge.batch_disjoint,
+    `CommonOutgroupChallenge.two_clade_score,
+    `CommonOutgroupChallenge.two_clade_input,
+    `CommonOutgroupChallenge.disjoint_images,
+    `CommonOutgroupChallenge.two_clade_count,
+    `CommonOutgroupChallenge.split_covered,
+    `CommonOutgroupChallenge.split_reach,
+    `CommonOutgroupChallenge.split_component,
+    `CommonOutgroupChallenge.split_run,
+    `CommonOutgroupChallenge.split_consensus,
+    `CommonOutgroupChallenge.split_score,
+    `CommonOutgroupChallenge.exact_counts,
+    `CommonOutgroupChallenge.sharp_simultaneous,
+    `CommonOutgroupChallenge.none_not_side,
+    `CommonOutgroupChallenge.some_mem_side,
+    `CommonOutgroupChallenge.separated_none_first,
+    `CommonOutgroupChallenge.separated_none_second,
+    `CommonOutgroupChallenge.side_card,
+    `CommonOutgroupChallenge.side_disjoint,
+    `CommonOutgroupChallenge.separated_tree,
+    `CommonOutgroupChallenge.separated_display,
+    `CommonOutgroupChallenge.separated_some_none,
+    `CommonOutgroupChallenge.separated_some_some,
+    `CommonOutgroupChallenge.separated_oriented_score,
+    `CommonOutgroupChallenge.separated_score,
+    `CommonOutgroupChallenge.two_block_optimum_score,
+    `CommonOutgroupChallenge.sparse_sub_dense,
+    `CommonOutgroupChallenge.sparse_covered,
+    `CommonOutgroupChallenge.dense_covered,
+    `CommonOutgroupChallenge.dense_fits_separated,
+    `CommonOutgroupChallenge.sparse_fits_separated,
+    `CommonOutgroupChallenge.Reach_mono,
+    `CommonOutgroupChallenge.dense_reach_side,
+    `CommonOutgroupChallenge.sparse_reach_iff,
+    `CommonOutgroupChallenge.dense_reach_iff,
+    `CommonOutgroupChallenge.component_eq_side,
+    `CommonOutgroupChallenge.build_eq_separated,
+    `CommonOutgroupChallenge.dense_build,
+    `CommonOutgroupChallenge.sparse_build,
+    `CommonOutgroupChallenge.dense_build_score,
+    `CommonOutgroupChallenge.sparse_build_score,
+    `CommonOutgroupChallenge.dense_input_size,
+    `CommonOutgroupChallenge.nonzero_fin_card,
+    `CommonOutgroupChallenge.sparse_input_size,
+    `CommonOutgroupChallenge.dense_extra_scores,
+    `CommonOutgroupChallenge.dense_extra_ratio,
+    `CommonOutgroupChallenge.total_ratio_identity,
+    `CommonOutgroupChallenge.dense_extra_unbounded,
+    `CommonOutgroupChallenge.dense_consensus_input,
+    `CommonOutgroupChallenge.dense_consensus_feasible,
+    `CommonOutgroupChallenge.two_tree_consensus_optimum,
+    `CommonOutgroupChallenge.sparse_total_unbounded,
+    `CommonOutgroupChallenge.sharp_build,
+    `CommonOutgroupChallenge.mem_colors,
+    `CommonOutgroupChallenge.deletion_iff,
+    `CommonOutgroupChallenge.budget_iff,
+    `CommonOutgroupChallenge.mem_mandatory,
+    `CommonOutgroupChallenge.mandatory_test,
+    `CommonOutgroupChallenge.residual_colors,
+    `CommonOutgroupChallenge.residual_avoidable,
+    `CommonOutgroupChallenge.residual_cost,
+    `CommonOutgroupChallenge.residual_transfer,
+    `CommonOutgroupChallenge.node_inj,
+    `CommonOutgroupChallenge.marker_ne_node,
+    `CommonOutgroupChallenge.node_ne_anchor,
+    `CommonOutgroupChallenge.demands_proper,
+    `CommonOutgroupChallenge.demands_sparse,
+    `CommonOutgroupChallenge.demands_cover,
+    `CommonOutgroupChallenge.leaf_count,
+    `CommonOutgroupChallenge.req_anchor,
+    `CommonOutgroupChallenge.req_edge,
+    `CommonOutgroupChallenge.mem_extract,
+    `CommonOutgroupChallenge.extract_separates,
+    `CommonOutgroupChallenge.crossing_display,
+    `CommonOutgroupChallenge.anchor_extra,
+    `CommonOutgroupChallenge.cut_lower,
+    `CommonOutgroupChallenge.excludes_empty,
+    `CommonOutgroupChallenge.excludes_demands,
+    `CommonOutgroupChallenge.mem_block,
+    `CommonOutgroupChallenge.anchor_not_block,
+    `CommonOutgroupChallenge.marker_not_block,
+    `CommonOutgroupChallenge.mem_core,
+    `CommonOutgroupChallenge.mem_anchor,
+    `CommonOutgroupChallenge.mem_marker,
+    `CommonOutgroupChallenge.core_disjoint,
+    `CommonOutgroupChallenge.fork_laminar,
+    `CommonOutgroupChallenge.realize_tree,
+    `CommonOutgroupChallenge.display_filter,
+    `CommonOutgroupChallenge.realize_fits,
+    `CommonOutgroupChallenge.compatible_demands,
+    `CommonOutgroupChallenge.anchor_region,
+    `CommonOutgroupChallenge.outside_core,
+    `CommonOutgroupChallenge.excludes_forced,
+    `CommonOutgroupChallenge.count_region,
+    `CommonOutgroupChallenge.anchor_count,
+    `CommonOutgroupChallenge.outgroup_count,
+    `CommonOutgroupChallenge.residual_bound,
+    `CommonOutgroupChallenge.witness_upper,
+    `CommonOutgroupChallenge.scale_gap,
+    `CommonOutgroupChallenge.threshold,
+    `CommonOutgroupChallenge.transfer,
+    `CommonOutgroupChallenge.forced_iff,
+    `CommonOutgroupChallenge.group_complement,
+    `CommonOutgroupChallenge.resolve_other,
+    `CommonOutgroupChallenge.probe_size,
+    `CommonOutgroupChallenge.probe_sound,
+    `CommonOutgroupChallenge.probe_contains,
+    `CommonOutgroupChallenge.mem_shared,
+    `CommonOutgroupChallenge.mem_forced,
+    `CommonOutgroupChallenge.probe_intersection,
+    `CommonOutgroupChallenge.consensus_family,
+    `CommonOutgroupChallenge.residual_extract,
+    `CommonOutgroupChallenge.consensus_transfer]
+  let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
+  let mut checked : NameSet := {}
+  let mut seenModules : NameSet := {}
+  for m in env.header.moduleNames, d in env.header.moduleData do
+    if included.contains m then
+      seenModules := seenModules.insert m
+      for c in d.constNames do
+        unless checked.contains c do
+          checked := checked.insert c
+          let used ← liftCoreM <| collectAxioms c
+          unless used.all allowed.contains do
+            throwError m!"{c} uses nonstandard axioms {used}"
+  for mod in included do
+    unless seenModules.contains mod do
+      throwError m!"Missing library or solution module {mod}"
+  for name in required do
+    unless checked.contains name do
+      throwError m!"Missing Solution declaration {name}"
+  let targets : NameSet := paperResults.foldl (fun s p => s.insert p.2) {}
+  let mut rows : Array String := #[]
+  for (label, n) in paperResults do
+    unless checked.contains n do throwError m!"Missing proof declaration {n}"
+    let uses := resultUses env checked targets n
+    rows := rows.push (s!"{label}\t{n}\t{label}\t" ++
+      ",".intercalate (uses.map toString).toList)
+  IO.FS.writeFile ".lake/route_deps.tsv" ("\n".intercalate rows.toList ++ "\n")
+  logInfo m!"Checked {checked.size} declarations including {required.length} Solution targets"
+
+#verify_commonoutgroup

@@ -4,15 +4,59 @@ public import JointSupport.Main
 
 @[expose] public section
 
-/-! Literal Challenge interfaces, proved by the source-reviewed uncompiled library.
-This file does not import Challenge. -/
+/-! The library supplies the proofs of the Challenge statements.
+-/
 namespace JointSupportChallenge
 open JointSupport
 open scoped BigOperators
 noncomputable section
 
 section
-variable {Ω S : Type*} [Fintype Ω] [Fintype S] [DecidableEq S]
+variable {Ω S : Type*} [Fintype Ω] [Fintype S]
+theorem edge_reorder (P : Kernel S) (xs ys : List S) (h : xs.Perm ys)
+    (f : Multiset S → ℝ) :
+    passEdge P xs f = passEdge P ys f := by
+  exact JointSupport.edge_reorder P xs ys h f
+end
+
+section
+variable {Ω S : Type*} [Fintype Ω] [Fintype S]
+theorem edge_histogram (p : Law Ω) (X : Ω → S) (P : Kernel S) (n : ℕ)
+    (f : RepSpace Ω n → Multiset S → ℝ) :
+    mean (repeatLaw (extendLaw p X P) n)
+      (fun h => f (historyPart n h) (repList Prod.snd n h)) =
+    mean (repeatLaw p n)
+      (fun h => passEdge P (repList X n h) (f h)) := by
+  exact JointSupport.edge_histogram p X P n f
+end
+
+section
+variable {Ω S : Type*} [Fintype Ω] [Fintype S]
+theorem compressed_step {T : Type*} (p : Law Ω) (X : Ω → S) (P : Kernel S) (n : ℕ)
+    (record : RepSpace Ω n → T) (parent : T → Multiset S)
+    (run : (T → ℝ) → ℝ)
+    (hp : ∀ h, parent (record h) = (repList X n h : Multiset S))
+    (hr : ∀ g, run g = mean (repeatLaw p n) (fun h => g (record h)))
+    (f : T → Multiset S → ℝ) :
+    run (fun t => passEdge P (parent t).toList (f t)) =
+    mean (repeatLaw (extendLaw p X P) n)
+      (fun h => f (record (historyPart n h)) (repList Prod.snd n h)) := by
+  exact JointSupport.compressed_step p X P n record parent run hp hr f
+end
+
+section
+variable {Ω S : Type*} [Fintype Ω] [Fintype S]
+theorem support_accuracy (p : Law Ω) (d : Ω → Bool) (n : ℕ) (hn : 0 < n)
+    (ε : ℝ) (he : 0 < ε) :
+    mean (repeatLaw p n) (repeatedAverage (hit d) n) = mean p (hit d) ∧
+    mean (repeatLaw p n) (fun x =>
+      if ε ≤ |repeatedAverage (hit d) n x - mean p (hit d)| then (1 : ℝ) else 0)
+      ≤ 1 / (4 * n * ε^2) := by
+  exact JointSupport.support_accuracy p d n hn ε he
+end
+
+section
+variable {Ω S : Type*} [Fintype Ω] [Fintype S]
 theorem extend_old_mean (p : Law Ω) (X : Ω → S) (P : Kernel S) (f : Ω → ℝ) :
     mean (extendLaw p X P) (fun x => f x.1) = mean p f := by
   exact JointSupport.extend_old_mean p X P f
@@ -35,7 +79,7 @@ theorem extend_marginal (p : Law Ω) (X : Ω → S) (P : Kernel S) (b : S) :
 end
 
 section
-variable {Ω S : Type*} [Fintype Ω] [Fintype S] [DecidableEq S]
+variable {Ω S : Type*} [Fintype Ω] [Fintype S]
 theorem extend_old_covariance (p : Law Ω) (X : Ω → S) (P : Kernel S)
     (f g : Ω → ℝ) :
     covariance (extendLaw p X P) (fun x => f x.1) (fun x => g x.1) =

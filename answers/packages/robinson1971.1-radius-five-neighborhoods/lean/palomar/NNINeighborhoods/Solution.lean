@@ -131,7 +131,7 @@ theorem profiles_five_count : profilesFive.card = 19 := by
 
 theorem fixed_walk_forget (f : V → Finset E) (shared : Finset E)
     {k : ℕ} {a b : V} (w : WalkN (FixedStep R f shared) k a b) : WalkN R k a b := by
-  apply NNINeighborhoods.fixed_walk_forget <;> assumption
+  exact NNINeighborhoods.fixed_walk_forget f shared w
 
 theorem radius_five_ball_transport (f : V → Finset E) (C : E → E → Prop)
     (hcoherent : ∀ v, Coherent C (f v)) (hcomplete : ∀ v, Complete C (f v))

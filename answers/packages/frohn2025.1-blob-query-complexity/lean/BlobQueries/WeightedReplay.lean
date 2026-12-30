@@ -15,7 +15,7 @@ theorem eventMass_nonneg {Ω : Type} [Fintype Ω] (weight : Ω → ℝ)
     (hw : ∀ ω, 0 ≤ weight ω) (event : Ω → Bool) : 0 ≤ eventMass weight event := by
   apply Finset.sum_nonneg
   intro ω _
-  cases h : event ω <;> simp [h, hw ω]
+  cases event ω <;> simp [hw ω]
 
 theorem eventMass_mono {Ω : Type} [Fintype Ω] (weight : Ω → ℝ)
     (hw : ∀ ω, 0 ≤ weight ω) (p q : Ω → Bool)
@@ -24,8 +24,8 @@ theorem eventMass_mono {Ω : Type} [Fintype Ω] (weight : Ω → ℝ)
   apply Finset.sum_le_sum
   intro ω _
   cases hp : p ω with
-  | false => cases hq : q ω <;> simp [hp, hq, hw ω]
-  | true => simp [hp, hsub ω hp]
+  | false => cases q ω <;> simp [hw ω]
+  | true => simp [hsub ω hp]
 
 theorem eventMass_or_le {Ω : Type} [Fintype Ω] (weight : Ω → ℝ)
     (hw : ∀ ω, 0 ≤ weight ω) (p q : Ω → Bool) :
@@ -34,7 +34,8 @@ theorem eventMass_or_le {Ω : Type} [Fintype Ω] (weight : Ω → ℝ)
   rw [← Finset.sum_add_distrib]
   apply Finset.sum_le_sum
   intro ω _
-  cases hp : p ω <;> cases hq : q ω <;> simp [hp, hq] <;> linarith [hw ω]
+  cases hp : p ω <;> cases hq : q ω <;> simp [hp, hq]
+  linarith [hw ω]
 
 /-- The weighted finite union bound does not require independence of events. -/
 theorem eventMass_any_le_sum {Ω κ : Type} [Fintype Ω] (weight : Ω → ℝ)
@@ -81,7 +82,7 @@ private theorem real_map_sum_le_length_mul {κ : Type} (queries : List κ)
       Nat.cast_one, add_mul, one_mul]
     linarith
 
-/-- A per-request error bound multiplies by the length of the exact trace. -/
+/-- `lem:replay` A weighted union bound on the reference trace permits dependent estimates. -/
 theorem oracle_failure_mass_le_product {Ω κ α : Type} [Fintype Ω] [DecidableEq α]
     (weight : Ω → ℝ) (hw : ∀ ω, 0 ≤ weight ω)
     (reference : κ → Answer) (observed : Ω → κ → Answer)

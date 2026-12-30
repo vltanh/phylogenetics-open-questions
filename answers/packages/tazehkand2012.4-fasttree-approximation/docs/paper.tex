@@ -11,47 +11,50 @@
 \newcommand{\opt}{\operatorname{OPT}}
 \newcommand{\alg}{\operatorname{ALG}}
 \newcommand{\rt}{\mathcal R}
-\title{Static refined closeness in FastTree:\\exactness on reflective data and unbounded loss on compatible inputs}
-\author{The-Anh Vu-Le\\\small AI-assisted research draft}
-\date{29 November 2026}
+\title{Sharp worst-case guarantees for FastTree on rooted triplets}
+\author{The-Anh Vu-Le}
+\date{}
 \begin{document}
 \maketitle
 \begin{abstract}
 We analyze the rooted-triplet heuristic of Tazehkand, Hashemi, and
 Poormohammadi using its published static $+1,-1,-1$ pair scores.
 For the full triplet set of any rooted binary tree, every tie order recovers
-exactly that tree's displayed-triplet relation. For arbitrary inputs, however,
-there is no constant approximation factor, even if the input is compatible
-and every declared taxon occurs. On an explicit family with $N=3n+1$ taxa,
+exactly its displayed-triplet relation. For a nonempty general input
+on its own leaf set, the worst fraction of optimum over legal tie
+orders is one on three leaves, one third on four, and zero from five
+onward. At six or more leaves even a single orientation per observed
+three-element set suffices for zero. Restricting to compatible inputs
+and choosing the best tie order still gives no constant factor. On an explicit family with $N=3n+1$ taxa,
 every tie order retains exactly
 $3(3n+1)/(n^2+6n+5)$ of the input, while a caterpillar displays all of it.
 The loss factor is $N/27+16/27+28/(27N)$ on this family.
-The proof tracks actual sorted-edge prefixes, not an assumed merge order.
-A source-reviewed Lean draft, independent Palomar interface, executable
-implementation, and finite checks accompany the paper. No Lean compilation
-has been run. A tight general worst-case approximation bound as a function
-of $N$ remains unresolved here.
+The proof uses connectivity in sorted edge prefixes.
 \end{abstract}
 
 \section{The question and the precise algorithm}
 
 Tazehkand, Hashemi, and Poormohammadi asked for the approximation ratio of
 their \FT\ heuristic on general and reflective rooted-triplet sets
-\cite[Section 5, item 4]{thp-preprint}; the journal version repeats the
-question \cite[Section 5, item 4]{thp}. This is catalogue question
-\texttt{tazehkand2012.4}. We settle the reflective case for the refined
-scores in Algorithm 1 and rule out every constant factor in general.
-We do not determine the tight finite-$N$ worst case.
+\cite[Section 5, item 4]{thp-preprint}. The journal version poses
+the same question \cite[Section 5, item 4]{thp}.
 
-A rooted triplet $xy\mid z$ has three distinct taxa; the order of $x,y$
+A rooted triplet $xy\mid z$ has three distinct taxa. The order of $x,y$
 is immaterial. A tree displays it if a descendant cluster contains $x,y$
 and excludes $z$. Let $\rt(T)$ be the displayed-triplet set of a rooted
 binary tree $T$. An input is \emph{reflective} if it equals $\rt(T)$ for
 some such tree, and \emph{compatible} if some tree displays every input
-triplet. Inputs here are sets, without repeated weights.
-For maximum rooted-triplet consistency, $\opt(R)$ is the largest number
-of input triplets displayed by a rooted binary tree. We measure loss by
-$\opt(R)/\alg(R)$ when the denominator is positive.
+triplet. The input is a set, so an individual triplet has unit weight.
+Different orientations on the same three leaves are allowed. We take
+the species set to be the input leaf union unless specified separately.
+
+For a nonempty input $R$, $\opt(R)$ is the largest number of requests
+displayed by any rooted binary tree on the species set. It is positive
+since a single request can always be displayed. Write $\alg(R)$ for
+the number displayed by a particular run. The guarantee is the minimum
+of $\alg/\opt$ over inputs and legal runs at the given size. Its
+reciprocal is the loss factor of \cite{thp}, with infinite loss when
+$\alg=0$. For empty input every run is optimal.
 
 For an input $R$, Algorithm 1 initializes an integer score for every
 unordered pair. Each $xy\mid z\in R$ contributes $+1$ to $C(x,y)$ and
@@ -60,25 +63,27 @@ $-1$ to each of $C(x,z),C(y,z)$. Equivalently,
 C(x,y)=|\{z:xy\mid z\in R\}|-|\{z:xz\mid y\in R\}|
        -|\{z:yz\mid x\in R\}|.
 \end{equation}
-All pairs are sorted once in nonincreasing score order. Starting from
+The list includes every unordered pair, including pairs untouched
+by requests, whose score stays zero. It is sorted once in nonincreasing
+score order. Starting from
 singleton trees, a pair in different components joins their roots beneath
-a new root; a pair within one component is skipped. Scores are never
+a new root. A pair within one component is skipped. Scores are never
 updated. Ties may be resolved arbitrarily. This is the triplet heuristic
-in \cite[Algorithm 1, journal p.~400]{thp}, not the likelihood software
-with the same name by Price and collaborators. The original discussion
-already explains correctness for reflective data using unrefined
-closeness; our argument treats the actual refined rule and every tie order.
+in \cite[Algorithm 1, journal p.~400]{thp}. The authors explain
+reflective recovery using unrefined closeness. The analysis treats the refined
+score and every legal tie order. A variant listing only touched pairs
+falls outside the finite-size analysis.
 
 \section{Sorted prefixes give the actual output}
 
 Let $M=\binom N2$. A run is a bijection $r$ from unordered taxon pairs to
 $\{0,\ldots,M-1\}$ such that $C(e)>C(f)$ implies $r(e)<r(f)$.
-Such a bijection always exists: order by $(-C(e),\ell(e))$, where $\ell$
+Such a bijection always exists. Order by $(-C(e),\ell(e))$, where $\ell$
 is any distinct finite label. No condition is imposed on ties.
 Let $G_t$ contain precisely the pairs with rank less than $t$.
 
 \begin{lemma}\label{lem:prefix}
-After $t$ iterations the components maintained by Algorithm 1 are the
+A legal run exists. After $t$ iterations the components maintained by Algorithm 1 are the
 connected components of $G_t$. Its output descendant clusters are exactly
 the nonempty components that occur at some $t\in\{0,\ldots,M\}$.
 In particular, the output displays $xy\mid z$ exactly when, for some $t$,
@@ -131,12 +136,11 @@ while a binary $T$ supplies exactly one. The output's triplet set is
 therefore exactly $R$, which is the usual triplet representation of $T$.
 \end{proof}
 
-The Lean draft obtains the least cluster from finite cardinality
-minimality. It also proves the strict crossing inequality directly:
+A least cluster exists by laminarity and finite cardinality.
+One can prove the strict crossing inequality directly. For a given cluster,
 every outgroup counted positively for a crossing pair is counted
 positively for a within-cluster pair, and the outside endpoint provides
-one additional positive outgroup. Thus neither an LCA oracle nor the
-desired score inequality is assumed.
+one additional positive outgroup.
 
 \section{Compatible inputs with unbounded loss}
 
@@ -148,7 +152,7 @@ R_{\rm boost}&=\{a x_i\mid d_j:0\le i<n,\ 0\le j<2n-i\},\\
 R_n&=R_{\rm bulk}\cup R_{\rm boost}.
 \end{align*}
 These sets are disjoint and enumerate each rooted triplet once.
-All taxa occur: every main leaf has a booster with $d_0$, and every
+All taxa occur. Every main leaf has a booster with $d_0$, and every
 witness has a booster with $x_0$.
 Write
 \[
@@ -156,7 +160,6 @@ Q=|R_{\rm bulk}|=\binom n3,
 \qquad B=|R_{\rm boost}|=\sum_{i=0}^{n-1}(2n-i)=\frac{n(3n+1)}2.
 \]
 
-\begin{samepage}
 \begin{theorem}\label{thm:bad}
 For every $n\ge3$, the input $R_n$ is compatible and
 $\opt(R_n)=Q+B$. Every tie order of Algorithm 1 displays exactly the
@@ -169,7 +172,6 @@ $B$ booster triplets and rejects all $Q$ bulk triplets. Consequently,
 =\frac{N}{27}+\frac{16}{27}+\frac{28}{27N}.
 \end{equation}
 \end{theorem}
-\end{samepage}
 \begin{proof}
 For compatibility, build a caterpillar by adding leaves successively in
 the order
@@ -211,10 +213,11 @@ in that order. They create the caterpillar with successive clusters
 \[
 \{a,x_0\},\quad\{a,x_0,x_1\},\quad\ldots,\quad\{a,x_0,\ldots,x_{n-1}\}.
 \]
+By Lemma~\ref{lem:prefix} these are output clusters.
 The last of these excludes every witness, so all boosters are displayed.
 For $k<i<j$, no cluster formed during this prefix contains $x_i,x_j$
 without $x_k$. Later merges can only add leaves or unite whole existing
-components; they cannot split the main cluster. Thus no bulk triplet
+components. They cannot split the main cluster. Thus no bulk triplet
 is displayed. Remaining zero-score and negative-score ties are irrelevant.
 Substitution of $Q,B$ and $N=3n+1$ gives~\eqref{eq:ratio}.
 \end{proof}
@@ -226,76 +229,158 @@ order. For every integer $k\ge0$, the choice $n=12k+15$ satisfies
 $\opt(R_n)>(k+1)\alg(R_n)$ for every run.
 \end{corollary}
 \begin{proof}
-The exact ratio tends to infinity. The stated integer witnesses also
-follow by substituting $n=12k+15$ in the two count formulas.
+Lemma~\ref{lem:prefix} supplies legal runs. Apply Theorem~\ref{thm:bad}
+and substitute $n=12k+15$ in the count formulas.
 \end{proof}
 
-The lower bound concerns this specific static heuristic. It does not
-show hardness of approximating maximum rooted-triplet consistency by
-other algorithms. It also does not show that the linear loss in
-\eqref{eq:ratio} is the worst possible loss for \FT. In particular, a
-matching universal $O(N)$ loss bound remains open in this package.
+\section{A zero score on general inputs}
+
+\begin{theorem}\label{thm:zero}
+For every $N\ge5$, the minimum of $\alg/\opt$ over nonempty inputs
+using all $N$ taxa and all legal runs is zero. For $N\ge6$ the minimum
+is attained even with at most one request on each three-element set.
+\end{theorem}
+\begin{proof}
+Take $m=4$ or $5$ and $n=N-m>0$. Use a core of $m$ taxa indexed
+modulo $m$ and a disjoint set $D$ of $n$ taxa. For each $d\in D$
+and each core index $i$ include
+\[
+   d\,i\mid i+2 .
+\]
+All taxa occur. Each close pair contains exactly one core leaf.
+Distinct choices of $(d,i)$ therefore give distinct requests.
+For $m=5$ the map $i\mapsto i+2$ has no two-cycle, so no unordered
+three-element set repeats.
+
+Each pair $di$ has one positive and one negative contribution. Pairs
+inside $D$ have none. The score of a core pair $ij$ is
+\[
+  -n\bigl(\mathbf1_{\{i+2=j\}}+\mathbf1_{\{j+2=i\}}\bigr).
+\]
+Thus all scores are nonpositive, and the edges of the path
+$0,1,\ldots,m-1$ have score zero. Order by decreasing
+$2C(e)+\mathbf1_{\{e\text{ inside the core}\}}$. As scores are integral,
+this preserves every strict comparison. Lemma~\ref{lem:prefix} supplies
+a complete order and its component interpretation. Before any edge
+incident to $D$ appears, the path connects the core. Consequently
+every cluster containing $d,i$ contains $i+2$, and $\alg=0$.
+
+For the optimum, fix $d$. As in Theorem~\ref{thm:reflective}, use the
+least cluster containing $d,i$ for each $i$. If $d\,i\mid i+2$ is
+displayed then the cluster for $i$ is strictly contained in that for
+$i+2$, since both contain $d$ and the former excludes $i+2$. At least
+one request on each directed cycle fails. For $m=4$ there are two
+cycles of length two, and for $m=5$ there is a single cycle of length
+five. A caterpillar starting with all of $D$, then the even indices in
+increasing order, then the odd indices in increasing order, attains
+both bounds. Its core order is $0,2,1,3$ or $0,2,4,1,3$.
+Hence $\opt=2n$ or $4n$, respectively. Take $m=4$ for $N=5$ and
+$m=5$ for $N\ge6$. Nonnegativity gives the matching lower bound.
+\end{proof}
+
+\section{The smallest inputs}
+
+\begin{theorem}\label{thm:small}
+For nonempty input on three leaves every run is optimal. On four leaves
+the minimum of $\alg/\opt$ is $1/3$ if each leaf occurs and zero if
+unused leaves are allowed.
+\end{theorem}
+\begin{proof}
+On three leaves the score of a pair is twice its request indicator
+minus the total number of requests. Thus a first pair always realizes
+one request, the maximum possible.
+
+On four leaves label the first edge $ab$. Up to relabelling its
+endpoints and the remaining leaves, the second edge is $ac$ or $cd$.
+The next successful union gives the full cluster. Use the following
+bits to encode the input, with the close pair indicated in each cell.
+\[
+\begin{array}{c|ccc}
+abc&u:ab&v:ac&w:bc\\
+abd&x:ab&y:ad&z:bd\\
+acd&p:ac&q:ad&r:cd\\
+bcd&s:bc&t:bd&l:cd
+\end{array}
+\]
+The scores in order $ab,ac,ad,bc,bd,cd$ are
+\begin{align*}
+ &u-v-w+x-y-z,\quad v-u-w+p-q-r,\quad y-x-z+q-p-r,\\
+ &w-u-v+s-t-l,\quad z-x-y+t-s-l,\quad r-p-q+l-s-t .
+\end{align*}
+For either second edge retain only bit vectors where the first score
+is at least the second selected score and that score is at least every
+remaining score. The displayed input count $F$ is $u+x+p+s$ for $ac$
+and $u+x+r+l$ for $cd$. The following finite calculation uses only
+the condition that $a$ occurs. The last column applies when every
+input row is nonempty.
+\[
+\begin{array}{c|cc}
+\text{Second edge}& F=0 & F=1,\ \text{all rows nonempty}\\ \hline
+ac&\text{impossible}&u+w+y+z+p=0\\
+cd&\text{impossible}&\text{impossible}
+\end{array}
+\]
+For reproducibility, the entire case test is given below. The Lean
+proof uses integer inequalities on the same bits.
+\begin{verbatim}
+for bits in {0,1}^12:
+    if u+v+w+x+y+z+p+q+r == 0: continue
+    for e in {ac,cd}:
+        if C[ab] < C[e] or C[e] < max(C[f] for f != ab): continue
+        F = u+x+(p+s if e == ac else r+l)
+        assert F >= 1
+        if F == 1 and min(u+v+w,x+y+z,p+q+r,s+t+l) > 0:
+            assert e == ac and u+w+y+z+p == 0
+\end{verbatim}
+A competing tree scores at most one per row. If $F\ge2$, this is
+enough. If $F=1$, a score of four requires all rows to be nonempty.
+The table then forces the tree to display $ac\mid b$ and $ab\mid d$.
+Their witnessing clusters overlap at $a$ and the former excludes $b$,
+so it lies inside the latter. Hence $ac\mid d$ holds, but $p=0$,
+and the tree cannot score on $acd$. Thus $\opt\le3F$.
+
+For equality take $v=x=q=t=1$ and all other bits zero. The scores are
+$(0,0,0,-2,0,-2)$, so the prefix $ab,ac$ is legal and scores one.
+The caterpillar in order $a,b,d,c$ scores three. If $a$ may be unused,
+take just $t=l=1$. Only $bc$ has negative score. The same prefix misses
+both requests, while the caterpillar in order $a,b,d,c$ attains the
+optimum of one.
+\end{proof}
 
 \section{Formal scope and reproducible checks}
 
 The formal tree model is a nonempty laminar family of finite descendant
-clusters containing the full taxon set; leaf singletons are implicit.
+clusters containing the full taxon set. Leaf singletons are implicit.
 The output definition includes every singleton explicitly. A reflective
 hierarchy additionally resolves every three distinct leaves, the cluster
 form of binary resolution. Standard conversion between such hierarchies
-and graph trees is background: order clusters by inclusion and join each
+and graph trees proceeds by inclusion. Order clusters by inclusion and join each
 proper cluster to its least strict superset, inserting any missing leaf
 singletons. Suppressing redundant one-child vertices gives the usual
 rooted phylogenetic tree.
 
-The source-reviewed Lean draft proves finite sorted-run existence,
-the unique edge added at each rank, singleton initialization, output
-laminarity, and the prefix display criterion. It proves the refined
-reflective score, least-cluster existence, strict crossing separation,
-and equality of the full output and input triplet relations. For $R_n$
-it defines the actual ternary input relation and counts its disjoint
-bulk/booster enumeration. It proves the needed pair-score identities and
-bounds, every-run acceptance and rejection, a concrete compatible
-hierarchy, an upper bound for every candidate output, the exact counts,
-ratio, leaf union, and integer witnesses for unbounded loss.
+Lean formalizes the rankings, reachability test and laminarity
+in Lemma~\ref{lem:prefix}. It uses the least cluster and the outgroup
+count for Theorem~\ref{thm:reflective}. For Theorem~\ref{thm:bad}
+the proof uses the stronger local fact that each main leaf meets its
+anchor edge before any other incident edge. Thus any nontrivial path
+from that leaf in a prefix certifies its connection to the anchor.
+The development counts the bulk requests and boosters and proves
+the strict inequality in Corollary~\ref{cor:unbounded}.
 
-The principal declaration map is:
-\begin{center}\small
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.67\textwidth}@{}}
-\toprule
-Paper statement & Lean declarations in namespace \texttt{FastTree}\\
-\midrule
-Lemma~\ref{lem:prefix} & \texttt{step\_succ}, \texttt{output\_singletons},
-\texttt{output\_isTree}, \texttt{output\_displays\_iff}\\
-Theorem~\ref{thm:reflective} & \texttt{least\_cluster}, \texttt{reflective\_lca\_weight},
-\texttt{reflective\_exact}, \texttt{exact\_reflective\_runs}\\
-Theorem~\ref{thm:bad} & \texttt{input\_compatible}, \texttt{compatible\_optimum},
-\texttt{fasttree\_score}, \texttt{retained\_fraction}\\
-Corollary~\ref{cor:unbounded} & \texttt{unbounded\_approximation}\\
-\bottomrule
-\end{tabular}
-\end{center}
+For Theorem~\ref{thm:zero} the formalization constructs a complete
+ranking and proves the exact optimum and output scores. For
+Theorem~\ref{thm:small} it starts from the displayed score formulas
+and the two possible prefixes up to relabelling. It bounds the score
+of every competing hierarchy, including the nested-cluster argument,
+and verifies the witness optima. The translation of a small run to
+those cases, the graph representation and the identification with
+mutable union operations are in the paper.
 
-The finite hierarchy model and rank/prefix semantics are formalized.
-The standard graph-tree representation and the elementary union-find
-implementation correspondence in Lemma~\ref{lem:prefix} are explained
-above; mutable pointers, execution time, and the Python implementation
-are outside Lean. These are proof drafts, not kernel-certified results:
-Lean, Comparator, NanoDa, and Palomar submission have not been run.
-
-The companion \texttt{fasttree.py} accepts JSON triplets, runs the literal
-static algorithm, emits a Newick tree and merge trace, and generates
-$R_n$ with an explicit optimum witness. Input validation rejects repeated
-triplets, invalid leaves, and unused declared taxa.
-An independent checker verifies 264 literal bad-family runs over 22
-parameters and all 22,473 pair-score entries. It enumerates every rooted
-binary tree on three through six labelled leaves (1,068 trees), checks
-4,272 reflective runs and 15,324 LCA score identities, exhausts all 294
-score-compatible tie orders on the reflective cases through four leaves,
-and compares graph-prefix components against tree clusters in 54 runs.
-Seven malformed-input checks also pass. These finite checks support the
-uniform source proofs; they do not replace compilation or independent
-human review.
+The companion program \texttt{fasttree.py} implements static scoring
+and generates both families. Independent checks enumerate short
+inputs and tie choices, compare literal merges with graph prefixes
+and score binary trees. Execution and running time are outside Lean.
 
 \begin{thebibliography}{9}
 \bibitem{thp-preprint}

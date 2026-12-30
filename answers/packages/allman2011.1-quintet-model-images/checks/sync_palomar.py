@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Synchronize independent Challenge/Solution statements; does not invoke Lean."""
+"""Synchronize independent Challenge/Solution statements and the target list."""
 from pathlib import Path
 import json
 import re
@@ -10,18 +10,6 @@ PAL = ROOT / "lean/palomar/QuintetImages"
 MODULES = ("Codec", "Balanced", "OtherShapes", "Fibres", "Witnesses")
 
 
-def source_label(name):
-    if "decode_encode" in name or "encode_mass" in name:
-        return "Theorem 1: affine coordinates and normalization"
-    if "reconstruction" in name:
-        return "Theorem 3: constructive recovery"
-    if "image" in name:
-        return "Theorem 2: complete semialgebraic membership"
-    if "fibre" in name:
-        return "Theorem 4: all fixed-shape fibres"
-    return "Proposition 5: strict false positives"
-
-
 def main():
     PAL.mkdir(parents=True, exist_ok=True)
     headers = []
@@ -30,14 +18,17 @@ def main():
             r"^theorem\s+(\w+)\b.*?(?= := by)",
             (LIB / (module + ".lean")).read_text(), re.M | re.S))
     names = [m.group(1) for m in headers]
-    assert len(names) == 33 and len(set(names)) == 33
+    assert names and len(set(names)) == len(names)
     challenge = ["import QuintetImages.Defs\n\nnoncomputable section\n"
                  "open QuintetImages\nnamespace QuintetImagesChallenge\n"]
     solution = ["import QuintetImages.Witnesses\n\nnoncomputable section\n"
                 "open QuintetImages\nnamespace QuintetImagesChallenge\n"]
     for m in headers:
         name, header = m.group(1), m.group(0)
-        if name == "balanced_reconstruction":
+        bindings = {'prime_nodes': 'p hp hinj', 'sample_open': 'p hp i e', 'sparse_zero': 'p hp hinj s b', 'group_powers': 'a b c', 'invariant_test': 'a b c p hp hinj D hD', 'sample_lower_bound': 's hr x', 'six_contrast': 'x y z t', 'six_average': 'x y z t a b c d', 'balanced_nontrivial': 'x y z hy hz'}
+        if name in bindings:
+            arguments = bindings[name]
+        elif name == "balanced_reconstruction":
             arguments = "d h hx hr"
         elif name in ("caterpillar_reconstruction", "pseudo_reconstruction"):
             arguments = "d h hx hy"
@@ -68,11 +59,7 @@ def main():
     audit.parent.mkdir(parents=True, exist_ok=True)
     audit.write_text("import QuintetImages.Witnesses\n\n" + "\n".join(
         "#print axioms QuintetImages." + n for n in names) + "\n")
-    alignment = [dict(source=source_label(n), lean="QuintetImagesChallenge." + n,
-                      module="QuintetImages.Solution", status="proved",
-                      note="Complete source-reviewed proof draft; not compiled.") for n in names]
-    return alignment
 
 
 if __name__ == "__main__":
-    print("synchronized", len(main()), "targets")
+    main()

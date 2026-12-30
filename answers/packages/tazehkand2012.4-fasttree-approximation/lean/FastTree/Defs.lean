@@ -1,4 +1,8 @@
-import Mathlib
+module
+
+public import Mathlib
+
+@[expose] public section
 
 /-! Theorem-free definitions. The independent Palomar interface copies this file.
 The rooted tree representation is its family of nonempty descendant clusters;
@@ -103,5 +107,31 @@ def Reflective (H : Hierarchy V) : Prop :=
 
 def reflected (H : Hierarchy V) (x y z : V) : Prop :=
   x ≠ y ∧ x ≠ z ∧ y ≠ z ∧ Displays H x y z
+
+abbrev Orbit (m n : ℕ) := Fin m ⊕ Fin n
+
+noncomputable instance orbitOrder (m n : ℕ) : LinearOrder (Orbit m n) :=
+  LinearOrder.lift' (Fintype.equivFin (Orbit m n)) (Fintype.equivFin (Orbit m n)).injective
+
+def orbitInput (m n : ℕ) [NeZero m] : Orbit m n → Orbit m n → Orbit m n → Prop
+  | .inl i, .inr _, .inl j => i + 2 = j
+  | .inr _, .inl i, .inl j => i + 2 = j
+  | _, _, _ => False
+
+noncomputable def orbitScore {m n : ℕ} [NeZero m] (H : Hierarchy (Orbit m n)) : ℕ := by
+  classical
+  exact ∑ d : Fin n, ∑ i : Fin m,
+    if Displays H (.inr d) (.inl i) (.inl (i+2)) then 1 else 0
+
+def orbitLevel {m n : ℕ} (v : Orbit m n) : ℕ :=
+  match v with
+  | .inr d => d.val
+  | .inl i => n + (if i.val % 2 = 0 then i.val else m + i.val)
+
+/-- On abc the coefficients count ab|c, ac|b and bc|a, respectively. -/
+noncomputable def row {V : Type*} (H : Hierarchy V) (a b c : V) (u v w : ℤ) : ℤ := by
+  classical
+  exact (if Displays H a b c then u else 0) + (if Displays H a c b then v else 0) +
+    (if Displays H b c a then w else 0)
 
 end FastTree

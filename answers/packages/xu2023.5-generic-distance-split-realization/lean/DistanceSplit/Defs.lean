@@ -1,6 +1,10 @@
 module
 
-public import Mathlib
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Algebra.MvPolynomial.Eval
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.Fin.VecNotation
+public import Mathlib.Data.Fintype.Pi
 
 @[expose] public section
 
@@ -21,7 +25,7 @@ abbrev LocalCrossing (c : Fin 5 → Bool) (i : Fin 5) : Prop :=
   ((Finset.univ.erase i).filter (fun j => c j = true)).card = 2
 
 /-- The five-taxon inference calculus. The third-B constructor permits an already
-derived B-face; the published rule is the subcase where that face is an initial seed. -/
+derived B-face. The published rule is the subcase where that face is an initial seed. -/
 inductive BClosure {α : Type*} [DecidableEq α]
     (seed : Finset α → Prop) (separated : (Fin 5 ↪ α) → Fin 5 → Prop) :
     Finset α → Prop

@@ -26,7 +26,7 @@ def ExpansionLoads {ε κ : Type} (n : Nat) : ExpansionPlan ε κ → Prop
   | .branch _ _ below rest =>
       expansionLoad below ≤ n ∧ ExpansionLoads n below ∧ ExpansionLoads n rest
 
-/-- Test each incident side once. Persisting sides are boundaries; a failed
+/-- Test each incident side once. Persisting sides are boundaries. A failed
 side is a weak edge, so the algorithm visits its child and records the edge.
 The returned list is precisely the edges selected for contraction. -/
 def programExpansion {ε κ : Type} : ExpansionPlan ε κ → OracleProgram κ (List ε)
@@ -40,8 +40,7 @@ structure InsertionResult (γ : Type) where
   state : γ
   removed : Nat
 
-/-- One insertion: counted stem search, concrete weak-edge expansion, then a
-pure update. A strong-edge result uses the empty expansion plan. The fallback
+/-- An insertion runs a counted search, weak expansion and a pure update. A strong-edge result uses the empty expansion plan. The fallback
 is unreachable under the certified search hypotheses. -/
 def programInsertion {σ β ρ κ ε γ : Type} (I : QueryInterface σ β ρ κ)
     (fuel : Nat) (s : σ) (expand : ρ → ExpansionPlan ε κ)

@@ -1,0 +1,602 @@
+version: v0.4
+project:
+  name: Biallelic marker likelihoods under continuous migration
+  description: A joint count recursion computes the finite-sites likelihood of unlinked biallelic markers
+    under piecewise constant continuous migration, independent admixture pulses and population joins. The
+    ancestral epoch may retain migration. A drift test and Poisson bounds give rational intervals of arbitrarily
+    small width for rational parameters. The count law is normalized and yields likelihoods for variable sites
+    and posterior bounds for a finite set of models.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - q-bio.PE
+  - cs.DS
+  - math.ST
+  msc2020:
+  - 92D15
+  - 62F10
+  - 68W40
+sources:
+- title: Biallelic marker likelihoods under continuous migration
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.tex
+  relationship: other
+  note: Lean checks labelled counting, the forward substitution generator, SNAPP branch and join coefficients,
+    ancestral convergence and uniqueness under the weighted inequality, epoch and pulse composition, normalization,
+    binomial readout and interval bounds. The paper interprets the genealogy and Poisson construction, derives
+    weights from migration paths, analyses arithmetic costs and solves the example. The Python evaluator is
+    tested separately.
+- title: 'Inferring species trees directly from biallelic genetic markers: Bypassing gene trees in a full
+    coalescent analysis'
+  authors:
+  - D. Bryant
+  - R. Bouckaert
+  - J. Felsenstein
+  - N. A. Rosenberg
+  - A. RoyChoudhury
+  type: published
+  location: https://doi.org/10.1093/molbev/mss086
+  id: doi:10.1093/molbev/mss086
+  relationship: background
+  author_endorsement: not-contacted
+  note: The discussion on page 1930 poses the gene flow problem for SNAPP.
+- title: Bayesian inference of phylogenetic networks from bi-allelic genetic markers
+  authors:
+  - J. Zhu
+  - D. Wen
+  - Y. Yu
+  - H. M. Meudt
+  - L. Nakhleh
+  type: published
+  location: https://doi.org/10.1371/journal.pcbi.1005932
+  id: doi:10.1371/journal.pcbi.1005932
+  relationship: background
+  author_endorsement: not-contacted
+  note: Parental allocation at a reticulation models pulse gene flow.
+- title: On the inference of complex phylogenetic networks by Markov Chain Monte-Carlo
+  authors:
+  - C.-E. Rabier
+  - V. Berry
+  - M. Stoltz
+  - J. D. Santos
+  - W. Wang
+  - J.-C. Glaszmann
+  - F. Pardi
+  - C. Scornavacca
+  type: published
+  location: https://doi.org/10.1371/journal.pcbi.1008380
+  id: doi:10.1371/journal.pcbi.1008380
+  relationship: background
+  author_endorsement: not-contacted
+  note: SnappNet propagates joint partial likelihoods across network interfaces.
+- title: 'Importance sampling on coalescent histories. II: Subdivided population models'
+  authors:
+  - M. De Iorio
+  - R. C. Griffiths
+  type: published
+  location: https://doi.org/10.1239/aap/1086957580
+  id: doi:10.1239/aap/1086957580
+  relationship: background
+  author_endorsement: not-contacted
+  note: Structured sample configurations, Markov mutation and migration support importance sampling.
+- title: Joint stationary moments of a two-island diffusion model of population subdivision
+  authors:
+  - A. R. R. Kermany
+  - X. Zhou
+  - D. A. Hickey
+  type: published
+  location: https://doi.org/10.1016/j.tpb.2008.07.004
+  id: doi:10.1016/j.tpb.2008.07.004
+  relationship: background
+  author_endorsement: not-contacted
+  note: Stationary mixed moments describe samples from two islands.
+- title: 'Inferring the joint demographic history of multiple populations: Beyond the diffusion approximation'
+  authors:
+  - J. Jouganous
+  - W. Long
+  - A. P. Ragsdale
+  - S. Gravel
+  type: published
+  location: https://doi.org/10.1534/genetics.117.200493
+  id: doi:10.1534/genetics.117.200493
+  relationship: background
+  author_endorsement: not-contacted
+  note: The migration term in equation (7) changes the per-population sample sizes.
+- title: Faster inference of complex demographic models from large allele frequency spectra
+  authors:
+  - E. Dilber
+  - J. Liang
+  - J. Tan
+  - J. Terhorst
+  type: published
+  location: https://doi.org/10.1093/bioinformatics/btag511
+  id: doi:10.1093/bioinformatics/btag511
+  relationship: background
+  author_endorsement: not-contacted
+  note: The moment calculation includes continuous migration for demographic inference from joint spectra.
+- title: 'Uniformization: Basics, extensions and applications'
+  authors:
+  - N. M. van Dijk
+  - S. P. J. van Brummelen
+  - R. J. Boucherie
+  type: published
+  location: https://doi.org/10.1016/j.peva.2017.09.008
+  id: doi:10.1016/j.peva.2017.09.008
+  relationship: background
+  author_endorsement: not-contacted
+  note: Uniformization represents a continuous-time chain by a Poisson mixture of discrete steps.
+related_formalizations: []
+status:
+  question_status: Claimed
+  result_status: Claimed
+  scope: The neutral structured coalescent has a finite set of populations, finite samples, asymmetric recurrent
+    mutation and piecewise constant rates. In the final constant epoch every population must have a migration
+    path, possibly empty, to positive total mutation. Samples are exchangeable within each population. The
+    joint table can be expensive for large samples from many populations. The result is a likelihood algorithm
+    with a reference implementation, independent of BEAST.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+  compiled: true
+automation:
+  methods:
+  - method: agent
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lean and Mathlib, declaration axiom audit, Comparator and independent tests.
+    prompting_notes: Derive the count operators by summing labelled events. Check the terminal boundary, SNAPP
+      generator, normalization, routing and error estimates.
+  notes: Challenge imports shared definitions. Solution imports the proof library.
+review:
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: The finite operator proofs and their dependencies were checked against the manuscript. Direct labelled
+    enumeration, independent moment systems, an original SNAPP tree calculation and a closed-form example
+    test the implementation.
+fidelity:
+  divergences: Lean checks labelled counting, the forward substitution generator, SNAPP branch and join coefficients,
+    ancestral convergence and uniqueness under the weighted inequality, epoch and pulse composition, normalization,
+    binomial readout and interval bounds. The paper interprets the genealogy and Poisson construction, derives
+    weights from migration paths, analyses arithmetic costs and solves the example. The Python evaluator is
+    tested separately.
+alignment:
+  namespace: MigrationCountsChallenge
+  verification_status: Lean verified
+  statements:
+  - source: lem:clock
+    lean: MigrationCountsChallenge.size_lose
+    module: MigrationCounts.Solution
+    status: formalized
+  - source: lem:clock
+    lean: MigrationCountsChallenge.size_move
+    module: MigrationCounts.Solution
+    status: formalized
+  - source: lem:clock
+    lean: MigrationCountsChallenge.intensity_bound
+    module: MigrationCounts.Solution
+    status: formalized
+  - source: lem:clock
+    lean: MigrationCountsChallenge.step_mass
+    module: MigrationCounts.Solution
+    status: formalized
+  - source: lem:clock
+    lean: MigrationCountsChallenge.step_mono
+    module: MigrationCounts.Solution
+    status: formalized
+  - source: lem:clock
+    lean: MigrationCountsChallenge.step_range
+    module: MigrationCounts.Solution
+    status: formalized
+  - source: lem:clock
+    lean: MigrationCountsChallenge.chain_close
+    module: MigrationCounts.Solution
+    status: formalized
+  - source: thm:labels
+    lean: MigrationCountsChallenge.lump_rate
+    module: MigrationCounts.Solution
+    status: formalized
+  - source: thm:labels
+    lean: MigrationCountsChallenge.lump_step
+    module: MigrationCounts.Solution
+    status: formalized
+  - source: thm:labels
+    lean: MigrationCountsChallenge.lump_chain
+    module: MigrationCounts.Solution
+    status: formalized
+  - source: thm:labels
+    lean: MigrationCountsChallenge.lump_epoch
+    module: MigrationCounts.Solution
+    status: formalized
+  - source: thm:clock
+    lean: MigrationCountsChallenge.tick_convolution
+    module: MigrationCounts.Solution
+    status: formalized
+  - source: thm:clock
+    lean: MigrationCountsChallenge.change_clock
+    module: MigrationCounts.Solution
+    status: formalized
+  - source: lem:drift
+    lean: MigrationCountsChallenge.first_event
+    module: MigrationCounts.Solution
+    status: formalized
+  - source: lem:drift
+    lean: MigrationCountsChallenge.unit_weights
+    module: MigrationCounts.Solution
+    status: formalized
+  - source: lem:drift
+    lean: MigrationCountsChallenge.unit_potential
+    module: MigrationCounts.Solution
+    status: formalized
+  - source: lem:drift
+    lean: MigrationCountsChallenge.drift
+    module: MigrationCounts.Solution
+    status: formalized
+  - source: lem:bracket
+    lean: MigrationCountsChallenge.root_limit
+    module: MigrationCounts.Solution
+    status: formalized
+  - source: lem:bracket
+    lean: MigrationCountsChallenge.root_boundary
+    module: MigrationCounts.Solution
+    status: formalized
+  - source: lem:bracket
+    lean: MigrationCountsChallenge.root_bracket
+    module: MigrationCounts.Solution
+    status: formalized
+  - source: thm:root
+    lean: MigrationCountsChallenge.root_equation
+    module: MigrationCounts.Solution
+    status: formalized
+  - source: thm:root
+    lean: MigrationCountsChallenge.root_generator
+    module: MigrationCounts.Solution
+    status: formalized
+  - source: thm:root
+    lean: MigrationCountsChallenge.forget
+    module: MigrationCounts.Solution
+    status: formalized
+  - source: thm:root
+    lean: MigrationCountsChallenge.root_width
+    module: MigrationCounts.Solution
+    status: formalized
+  - source: thm:root
+    lean: MigrationCountsChallenge.root_convergence
+    module: MigrationCounts.Solution
+    status: formalized
+  - source: thm:root
+    lean: MigrationCountsChallenge.root_unique
+    module: MigrationCounts.Solution
+    status: formalized
+  - source: cor:isolated
+    lean: MigrationCountsChallenge.isolated_root
+    module: MigrationCounts.Solution
+    status: formalized
+  - source: lem:marginal
+    lean: MigrationCountsChallenge.generator_consistency
+    module: MigrationCounts.Solution
+    status: formalized
+  - source: lem:marginal
+    lean: MigrationCountsChallenge.chain_consistency
+    module: MigrationCounts.Solution
+    status: formalized
+  - source: lem:marginal
+    lean: MigrationCountsChallenge.root_consistency
+    module: MigrationCounts.Solution
+    status: formalized
+  - source: lem:epoch
+    lean: MigrationCountsChallenge.weights
+    module: MigrationCounts.Solution
+    status: formalized
+  - source: lem:epoch
+    lean: MigrationCountsChallenge.weighted
+    module: MigrationCounts.Solution
+    status: formalized
+  - source: lem:epoch
+    lean: MigrationCountsChallenge.epoch_boundary
+    module: MigrationCounts.Solution
+    status: formalized
+  - source: lem:epoch
+    lean: MigrationCountsChallenge.epoch_close
+    module: MigrationCounts.Solution
+    status: formalized
+  - source: lem:epoch
+    lean: MigrationCountsChallenge.epoch_consistency
+    module: MigrationCounts.Solution
+    status: formalized
+  - source: lem:route
+    lean: MigrationCountsChallenge.route_exact
+    module: MigrationCounts.Solution
+    status: formalized
+  - source: lem:route
+    lean: MigrationCountsChallenge.join_exact
+    module: MigrationCounts.Solution
+    status: formalized
+  - source: lem:route
+    lean: MigrationCountsChallenge.size_send
+    module: MigrationCounts.Solution
+    status: formalized
+  - source: lem:route
+    lean: MigrationCountsChallenge.route_boundary
+    module: MigrationCounts.Solution
+    status: formalized
+  - source: lem:route
+    lean: MigrationCountsChallenge.route_consistency
+    module: MigrationCounts.Solution
+    status: formalized
+  - source: lem:route
+    lean: MigrationCountsChallenge.route_tube
+    module: MigrationCounts.Solution
+    status: formalized
+  - source: thm:law
+    lean: MigrationCountsChallenge.schedule_law
+    module: MigrationCounts.Solution
+    status: formalized
+  - source: thm:law
+    lean: MigrationCountsChallenge.likelihood_law
+    module: MigrationCounts.Solution
+    status: formalized
+  - source: thm:dual
+    lean: MigrationCountsChallenge.duality
+    module: MigrationCounts.Solution
+    status: formalized
+  - source: thm:dual
+    lean: MigrationCountsChallenge.site_chain
+    module: MigrationCounts.Solution
+    status: formalized
+  - source: thm:dual
+    lean: MigrationCountsChallenge.site_epoch
+    module: MigrationCounts.Solution
+    status: formalized
+  - source: thm:dual
+    lean: MigrationCountsChallenge.site_schedule
+    module: MigrationCounts.Solution
+    status: formalized
+  - source: thm:dual
+    lean: MigrationCountsChallenge.site_likelihood
+    module: MigrationCounts.Solution
+    status: formalized
+  - source: cor:snapp
+    lean: MigrationCountsChallenge.pairs_multiplicity
+    module: MigrationCounts.Solution
+    status: formalized
+  - source: cor:snapp
+    lean: MigrationCountsChallenge.snapp_branch
+    module: MigrationCounts.Solution
+    status: formalized
+  - source: cor:snapp
+    lean: MigrationCountsChallenge.count_branch
+    module: MigrationCounts.Solution
+    status: formalized
+  - source: cor:snapp
+    lean: MigrationCountsChallenge.daughters_send
+    module: MigrationCounts.Solution
+    status: formalized
+  - source: cor:snapp
+    lean: MigrationCountsChallenge.snapp_join
+    module: MigrationCounts.Solution
+    status: formalized
+  - source: lem:tail
+    lean: MigrationCountsChallenge.omitted_mass
+    module: MigrationCounts.Solution
+    status: formalized
+  - source: lem:tail
+    lean: MigrationCountsChallenge.ratio_limit
+    module: MigrationCounts.Solution
+    status: formalized
+  - source: lem:tail
+    lean: MigrationCountsChallenge.allowance_limit
+    module: MigrationCounts.Solution
+    status: formalized
+  - source: lem:enclose
+    lean: MigrationCountsChallenge.enclosure
+    module: MigrationCounts.Solution
+    status: formalized
+  - source: lem:enclose
+    lean: MigrationCountsChallenge.enclosure_width
+    module: MigrationCounts.Solution
+    status: formalized
+  - source: lem:enclose
+    lean: MigrationCountsChallenge.enclosure_exact_width
+    module: MigrationCounts.Solution
+    status: formalized
+  - source: thm:certificate
+    lean: MigrationCountsChallenge.epoch_tube
+    module: MigrationCounts.Solution
+    status: formalized
+  - source: thm:certificate
+    lean: MigrationCountsChallenge.schedule_tube
+    module: MigrationCounts.Solution
+    status: formalized
+  - source: thm:certificate
+    lean: MigrationCountsChallenge.certified
+    module: MigrationCounts.Solution
+    status: formalized
+  - source: thm:observation
+    lean: MigrationCountsChallenge.normalized
+    module: MigrationCounts.Solution
+    status: formalized
+  - source: thm:observation
+    lean: MigrationCountsChallenge.event_card
+    module: MigrationCounts.Solution
+    status: formalized
+  - source: thm:observation
+    lean: MigrationCountsChallenge.readout_exact
+    module: MigrationCounts.Solution
+    status: formalized
+  - source: thm:observation
+    lean: MigrationCountsChallenge.count_total
+    module: MigrationCounts.Solution
+    status: formalized
+  - source: thm:observation
+    lean: MigrationCountsChallenge.readout_interval
+    module: MigrationCounts.Solution
+    status: formalized
+  - source: cor:inference
+    lean: MigrationCountsChallenge.ascertainable
+    module: MigrationCounts.Solution
+    status: formalized
+  - source: cor:inference
+    lean: MigrationCountsChallenge.ascertainment
+    module: MigrationCounts.Solution
+    status: formalized
+  - source: cor:inference
+    lean: MigrationCountsChallenge.panel
+    module: MigrationCounts.Solution
+    status: formalized
+  - source: cor:inference
+    lean: MigrationCountsChallenge.posterior
+    module: MigrationCounts.Solution
+    status: formalized
+theorems:
+- id: size_lose
+  lean: MigrationCounts.size_lose
+- id: size_move
+  lean: MigrationCounts.size_move
+- id: intensity_bound
+  lean: MigrationCounts.intensity_bound
+- id: step_mass
+  lean: MigrationCounts.step_mass
+- id: step_mono
+  lean: MigrationCounts.step_mono
+- id: step_range
+  lean: MigrationCounts.step_range
+- id: chain_close
+  lean: MigrationCounts.chain_close
+- id: lump_rate
+  lean: MigrationCounts.lump_rate
+- id: lump_step
+  lean: MigrationCounts.lump_step
+- id: lump_chain
+  lean: MigrationCounts.lump_chain
+- id: lump_epoch
+  lean: MigrationCounts.lump_epoch
+- id: tick_convolution
+  lean: MigrationCounts.tick_convolution
+- id: change_clock
+  lean: MigrationCounts.change_clock
+- id: first_event
+  lean: MigrationCounts.first_event
+- id: unit_weights
+  lean: MigrationCounts.unit_weights
+- id: unit_potential
+  lean: MigrationCounts.unit_potential
+- id: drift
+  lean: MigrationCounts.drift
+- id: root_limit
+  lean: MigrationCounts.root_limit
+- id: root_boundary
+  lean: MigrationCounts.root_boundary
+- id: root_bracket
+  lean: MigrationCounts.root_bracket
+- id: root_equation
+  lean: MigrationCounts.root_equation
+- id: root_generator
+  lean: MigrationCounts.root_generator
+- id: forget
+  lean: MigrationCounts.forget
+- id: root_width
+  lean: MigrationCounts.root_width
+- id: root_convergence
+  lean: MigrationCounts.root_convergence
+- id: root_unique
+  lean: MigrationCounts.root_unique
+- id: isolated_root
+  lean: MigrationCounts.isolated_root
+- id: generator_consistency
+  lean: MigrationCounts.generator_consistency
+- id: chain_consistency
+  lean: MigrationCounts.chain_consistency
+- id: root_consistency
+  lean: MigrationCounts.root_consistency
+- id: weights
+  lean: MigrationCounts.weights
+- id: weighted
+  lean: MigrationCounts.weighted
+- id: epoch_boundary
+  lean: MigrationCounts.epoch_boundary
+- id: epoch_close
+  lean: MigrationCounts.epoch_close
+- id: epoch_consistency
+  lean: MigrationCounts.epoch_consistency
+- id: route_exact
+  lean: MigrationCounts.route_exact
+- id: join_exact
+  lean: MigrationCounts.join_exact
+- id: size_send
+  lean: MigrationCounts.size_send
+- id: route_boundary
+  lean: MigrationCounts.route_boundary
+- id: route_consistency
+  lean: MigrationCounts.route_consistency
+- id: route_tube
+  lean: MigrationCounts.route_tube
+- id: schedule_law
+  lean: MigrationCounts.schedule_law
+- id: likelihood_law
+  lean: MigrationCounts.likelihood_law
+- id: duality
+  lean: MigrationCounts.duality
+- id: site_chain
+  lean: MigrationCounts.site_chain
+- id: site_epoch
+  lean: MigrationCounts.site_epoch
+- id: site_schedule
+  lean: MigrationCounts.site_schedule
+- id: site_likelihood
+  lean: MigrationCounts.site_likelihood
+- id: pairs_multiplicity
+  lean: MigrationCounts.pairs_multiplicity
+- id: snapp_branch
+  lean: MigrationCounts.snapp_branch
+- id: count_branch
+  lean: MigrationCounts.count_branch
+- id: daughters_send
+  lean: MigrationCounts.daughters_send
+- id: snapp_join
+  lean: MigrationCounts.snapp_join
+- id: omitted_mass
+  lean: MigrationCounts.omitted_mass
+- id: ratio_limit
+  lean: MigrationCounts.ratio_limit
+- id: allowance_limit
+  lean: MigrationCounts.allowance_limit
+- id: enclosure
+  lean: MigrationCounts.enclosure
+- id: enclosure_width
+  lean: MigrationCounts.enclosure_width
+- id: enclosure_exact_width
+  lean: MigrationCounts.enclosure_exact_width
+- id: epoch_tube
+  lean: MigrationCounts.epoch_tube
+- id: schedule_tube
+  lean: MigrationCounts.schedule_tube
+- id: certified
+  lean: MigrationCounts.certified
+- id: normalized
+  lean: MigrationCounts.normalized
+- id: event_card
+  lean: MigrationCounts.event_card
+- id: readout_exact
+  lean: MigrationCounts.readout_exact
+- id: count_total
+  lean: MigrationCounts.count_total
+- id: readout_interval
+  lean: MigrationCounts.readout_interval
+- id: ascertainable
+  lean: MigrationCounts.ascertainable
+- id: ascertainment
+  lean: MigrationCounts.ascertainment
+- id: panel
+  lean: MigrationCounts.panel
+- id: posterior
+  lean: MigrationCounts.posterior
+acknowledgements: Lean 4 and Mathlib

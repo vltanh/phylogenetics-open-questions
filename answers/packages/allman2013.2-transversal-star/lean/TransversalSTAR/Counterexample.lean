@@ -1,5 +1,8 @@
-import TransversalSTAR.Projection
+module
 
+public import TransversalSTAR.Projection
+
+@[expose] public section
 namespace TransversalSTAR
 
 open scoped BigOperators

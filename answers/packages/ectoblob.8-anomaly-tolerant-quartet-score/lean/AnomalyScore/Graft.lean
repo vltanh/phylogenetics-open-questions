@@ -1,4 +1,8 @@
-import AnomalyScore.Metric
+module
+
+public import AnomalyScore.Metric
+
+@[expose] public section
 
 namespace AnomalyScore
 
@@ -12,10 +16,12 @@ lemma insideScore_graft (W : BridgeWeights A B) (d : A ⊕ B → A ⊕ B → ℝ
     (a : A) (b : B) : insideScore W (graftDist d a b) = insideScore W d := by
   simp only [insideScore, topology_inside_left, topology_inside_right]
 
+omit [Fintype B] in
 lemma leftScore_graft (W : BridgeWeights A B) (d : A ⊕ B → A ⊕ B → ℝ)
     (a : A) (b v : B) : leftScore W (graftDist d a b) v = leftScore W d b := by
   simp only [leftScore, topology_three_left]
 
+omit [Fintype A] in
 lemma rightScore_graft (W : BridgeWeights A B) {d : A ⊕ B → A ⊕ B → ℝ}
     (hd : IsTreeMetric d) (a v : A) (b : B) :
     rightScore W (graftDist d a b) v = rightScore W d a := by
@@ -36,28 +42,26 @@ lemma graft_score_formula (W : BridgeWeights A B) {d : A ⊕ B → A ⊕ B → �
   simp_rw [leftScore_graft, rightScore_graft W hd]
   simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
 
-/-- Exact averaging identity.  The right-hand deficit is the sum of the
-advantages of the crossing quartets after a literal tree graft. -/
+/-- `thm:average` Averaging all grafts gives the exact crossing deficit. -/
 theorem graft_sum_identity (W : BridgeWeights A B) {d : A ⊕ B → A ⊕ B → ℝ}
     (hd : IsTreeMetric d) :
     (∑ a : A, ∑ b : B, score W (graftDist d a b)) =
       (Fintype.card A : ℝ) * (Fintype.card B : ℝ) *
         (score W d + crossMaximum W - crossScore W d) := by
   simp_rw [graft_score_formula W hd]
-  simp only [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.sum_mul,
+  simp only [Finset.sum_add_distrib, ← Finset.mul_sum,
     Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
   unfold score
   ring
 
-/-- Some actual graft achieves at least the average gain, not just a
-qualitative improvement. -/
+/-- `thm:average` Some pair of proxies attains at least the mean gain. -/
 theorem exists_graft_ge_gain [Nonempty A] [Nonempty B]
     (W : BridgeWeights A B) {d : A ⊕ B → A ⊕ B → ℝ} (hd : IsTreeMetric d) :
     ∃ a : A, ∃ b : B, score W d + crossMaximum W - crossScore W d ≤
       score W (graftDist d a b) := by
   classical
   by_contra h
-  push_neg at h
+  push Not at h
   let a₀ : A := Classical.choice inferInstance
   let b₀ : B := Classical.choice inferInstance
   have inner (a : A) :
@@ -78,7 +82,7 @@ lemma crossScore_lt_maximum (W : BridgeWeights A B) (hW : CrossDominant W)
     crossScore W d < crossMaximum W := by
   classical
   unfold DisplaysBridge at hbad
-  push_neg at hbad
+  push Not at hbad
   obtain ⟨q₀, r₀, h₀⟩ := hbad
   have pointwise (q : Fin 2 ↪ A) (r : Fin 2 ↪ B) :
       W.cross q r (topology d (.inl (q 0)) (.inl (q 1)) (.inr (r 0)) (.inr (r 1))) ≤
@@ -110,9 +114,7 @@ lemma crossScore_lt_maximum (W : BridgeWeights A B) (hW : CrossDominant W)
       ⟨q₀, Finset.mem_univ q₀, inner⟩
   exact div_lt_div_of_pos_right total (by norm_num)
 
-/-- Every global optimizer contains the specified bridge.  Singleton
-replacement is encoded explicitly by `BridgeWeights`; crossing dominance is
-the hypothesis proved for centered-square scores in `Algebra.lean`. -/
+/-- `cor:optimizer` Every maximizing tree metric contains the prescribed bridge. -/
 theorem optimizer_contains_bridge [Nonempty A] [Nonempty B]
     (W : BridgeWeights A B) (hW : CrossDominant W)
     {d : A ⊕ B → A ⊕ B → ℝ} (hd : IsTreeMetric d)
@@ -124,8 +126,7 @@ theorem optimizer_contains_bridge [Nonempty A] [Nonempty B]
   have hupper := hmax (graftDist d a b) (graft_isTreeMetric hd a b)
   linarith
 
-/-- A quantitative extension to an approximate optimizer of a uniformly
-perturbed objective.  It needs no sign assumption on the other quartets. -/
+/-- `thm:robust` Uniform perturbation and optimization error control the crossing deficit. -/
 theorem approximate_optimizer_deficit [Nonempty A] [Nonempty B]
     (W : BridgeWeights A B) {d : A ⊕ B → A ⊕ B → ℝ} (hd : IsTreeMetric d)
     (empirical : (A ⊕ B → A ⊕ B → ℝ) → ℝ) (E η : ℝ)

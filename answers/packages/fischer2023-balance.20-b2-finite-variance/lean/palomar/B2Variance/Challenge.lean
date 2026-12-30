@@ -1,6 +1,9 @@
-import Mathlib
+module
 
--- BEGIN SHARED DEFINITIONS
+public import Mathlib
+
+@[expose] public section
+
 namespace B2Variance
 
 inductive Tree where
@@ -22,7 +25,7 @@ def leaves : Tree → ℕ
   | .leaf => 1
   | .fork a b => leaves a + leaves b
 
-/-- Base-two B₂; the root decomposition of Shannon entropy. -/
+/-- Base-two B₂ by the root decomposition of Shannon entropy. -/
 def entropy : Tree → ℚ
   | .leaf => 0
   | .fork a b => 1 + (entropy a + entropy b) / 2
@@ -55,12 +58,11 @@ def shapes : ℕ → List Tree
 termination_by n => n
 decreasing_by
   all_goals simp_wf
-  all_goals omega
+  omega
 
 def treeTotal (n : ℕ) (f : Tree → ℚ) : ℚ := total (shapes n) f
 
-/-- Uniform law on plane trees. The independent source PDA law is defined below;
-    PDABridge proves equality after taking a random orientation. -/
+/-- Uniform law on plane binary trees. -/
 def uniform (n : ℕ) (f : Tree → ℚ) : ℚ :=
   treeTotal n f / (catalan n : ℚ)
 
@@ -111,7 +113,6 @@ noncomputable def branchSeries : PowerSeries ℚ := PowerSeries.X * countSeries
 def dSeries : PowerSeries ℚ := PowerSeries.mk dRec
 
 end B2Variance
--- END SHARED DEFINITIONS
 
 namespace B2VarianceChallenge
 
@@ -174,6 +175,38 @@ theorem pda_variance_step (n : ℕ) :
       (n + 2 : ℚ) / (4 * (2 * n + 1)) * variance (pda n) := by
   sorry
 theorem entropy_iso {a b : Tree} (h : Iso a b) : entropy a = entropy b := by
+  sorry
+
+theorem central_lower (k : ℕ) :
+    (63 / 256 : ℚ) * 11 / (k + 11 : ℚ) ≤ centralFactor (k + 5) := by
+  sorry
+
+theorem harmonic2_lower (k : ℕ) :
+    (5269 / 3600 : ℚ) + (1 / 6 - 1 / (k + 6 : ℚ)) ≤ harmonic2 (k + 5) := by
+  sorry
+
+theorem yule_envelope (k : ℕ) :
+    variance (yule (k + 5)) ≤
+      2 - 2 * ((63 / 256 : ℚ) * 11 / (k + 11 : ℚ)) -
+       (5269 / 3600 + (1 / 6 - 1 / (k + 6 : ℚ))) := by
+  sorry
+
+theorem pda_exceeds_yule (k : ℕ) :
+    variance (yule (k + 5)) < variance (pda (k + 5)) := by
+  sorry
+
+theorem variance_crossing (n : ℕ) :
+    (n ≤ 2 → variance (yule n) = variance (pda n)) ∧
+    (3 ≤ n → n ≤ 4 → variance (pda n) < variance (yule n)) ∧
+    (5 ≤ n → variance (yule n) < variance (pda n)) := by
+  sorry
+
+theorem yule_strict (k : ℕ) :
+    variance (yule (k + 2)) < variance (yule (k + 3)) := by
+  sorry
+
+theorem pda_strict (k : ℕ) :
+    variance (pda (k + 2)) < variance (pda (k + 3)) := by
   sorry
 
 end B2VarianceChallenge

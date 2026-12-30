@@ -38,16 +38,16 @@ def trans {X : Finset ℕ} {G H K : Graph} (f : Iso X G H)
   inv_vertex := fun v hv => f.inv_vertex _ (g.inv_vertex v hv)
   left_inv := by
     intro v hv
-    simp [Function.comp_def, g.left_inv _ (f.map_vertex v hv), f.left_inv v hv]
+    simp [g.left_inv _ (f.map_vertex v hv), f.left_inv v hv]
   right_inv := by
     intro v hv
-    simp [Function.comp_def, f.right_inv _ (g.inv_vertex v hv), g.right_inv v hv]
+    simp [f.right_inv _ (g.inv_vertex v hv), g.right_inv v hv]
   map_arc := by
     intro u hu v hv
     exact (g.map_arc _ (f.map_vertex u hu) _ (f.map_vertex v hv)).trans
       (f.map_arc u hu v hv)
-  fix := by intro x hx; simp [Function.comp_def, f.fix x hx, g.fix x hx]
-  inv_fix := by intro x hx; simp [Function.comp_def, f.inv_fix x hx, g.inv_fix x hx]
+  fix := by intro x hx; simp [f.fix x hx, g.fix x hx]
+  inv_fix := by intro x hx; simp [f.inv_fix x hx, g.inv_fix x hx]
 
 def forget {X Y : Finset ℕ} {G H : Graph} (f : Iso X G H) (h : Y ⊆ X) :
     Iso Y G H := { f with
@@ -176,8 +176,9 @@ def insertionDescend {X : Finset ℕ} {C D : Graph}
       have hea := f.delta_map (Finset.mem_union_left _ hv) (Finset.mem_union_left _ g.a_mem)
       have heb := f.delta_map (Finset.mem_union_left _ hv) (Finset.mem_union_left _ g.b_mem)
       rcases insertion_endpoints_map hc hd g h f with ⟨ha, hb⟩ | ⟨ha, hb⟩
-      · simpa [edge, ha, hb] using congrArg₂ (fun z w : ℤ × ℤ => z.1*w.2+z.2*w.1)
-          (Prod.ext hda hdb) (Prod.ext hea heb)
+      · simp only [ha, hb] at hda hdb hea heb
+        simp only [edge]
+        rw [hda, heb, hdb, hea]
       · simp only [ha, hb] at hda hdb hea heb
         simp only [edge]
         rw [hdb, hea, hda, heb]

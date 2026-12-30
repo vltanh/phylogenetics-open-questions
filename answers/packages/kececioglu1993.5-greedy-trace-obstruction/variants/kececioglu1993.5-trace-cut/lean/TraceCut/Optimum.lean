@@ -1,5 +1,8 @@
-import TraceCut.Defs
+module
 
+public import TraceCut.Defs
+
+@[expose] public section
 namespace TraceCut
 
 theorem goodsScore_le_total {n : ℕ} (p : Fin n → ℕ) (A : Alignment n) :
@@ -24,7 +27,7 @@ theorem both_anchors_zero_goods {n : ℕ} (p : Fin n → ℕ) (A : Alignment n)
     goodsScore p A = 0 := by
   apply Finset.sum_eq_zero
   intro i hi
-  simp only [if_neg (both_anchors_exclude_goods A hl hr i)]
+  simp only [ite_eq_right (both_anchors_exclude_goods A hl hr i)]
 
 theorem score_upper_bound {n : ℕ} (p : Fin n → ℕ) (a b : ℕ)
     (A : Alignment n) : score p a b A ≤ optimumFormula p a b := by
@@ -36,14 +39,14 @@ theorem score_upper_bound {n : ℕ} (p : Fin n → ℕ) (a b : ℕ)
   by_cases hl : A.anchorLeftRank = A.bridgeRank
   · by_cases hr : A.anchorRightRank = A.bridgeRank
     · have hz := both_anchors_zero_goods p A hl hr
-      simp only [score, if_pos hl, if_pos hr, hz, zero_add]
+      simp only [score, ite_eq_left hl, ite_eq_left hr, hz, zero_add]
       exact hfirst
-    · simp only [score, if_pos hl, if_neg hr, add_zero]
+    · simp only [score, ite_eq_left hl, ite_eq_right hr, add_zero]
       omega
   · by_cases hr : A.anchorRightRank = A.bridgeRank
-    · simp only [score, if_neg hl, if_pos hr, add_zero]
+    · simp only [score, ite_eq_right hl, ite_eq_left hr, add_zero]
       omega
-    · simp only [score, if_neg hl, if_neg hr, add_zero]
+    · simp only [score, ite_eq_right hl, ite_eq_right hr, add_zero]
       omega
 
 theorem greedy_score {n : ℕ} (p : Fin n → ℕ) (a b : ℕ) :
@@ -56,7 +59,7 @@ theorem greedy_score {n : ℕ} (p : Fin n → ℕ) (a b : ℕ) :
   have hg : goodsScore p (greedyAlignment n) = 0 := by
     apply Finset.sum_eq_zero
     intro i hi
-    simp only [if_neg (h i)]
+    simp only [ite_eq_right (h i)]
   unfold score
   rw [hg]
   simp [greedyAlignment]

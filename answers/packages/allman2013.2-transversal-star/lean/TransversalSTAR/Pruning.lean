@@ -1,5 +1,8 @@
-import TransversalSTAR.Finite
+module
 
+public import TransversalSTAR.Finite
+
+@[expose] public section
 namespace TransversalSTAR
 
 open scoped BigOperators
@@ -56,7 +59,7 @@ theorem retain_none_iff (S : Finset α) (T : Tree α) :
 
 section Selected
 
-variable {σ : Type*} [Fintype σ] [DecidableEq σ]
+variable {σ : Type*} [Fintype σ]
 
 theorem mem_selected (u : σ → α) (s : σ) : u s ∈ selected u := by
   exact Finset.mem_image.mpr ⟨s, Finset.mem_univ s, rfl⟩
@@ -67,7 +70,7 @@ theorem retain_none_iff_no_choice (T : Tree α) (u : σ → α) :
   constructor
   · intro he ⟨s, hs⟩
     have hm : u s ∈ T.leaves ∩ selected u := Finset.mem_inter.mpr ⟨hs, mem_selected u s⟩
-    simpa [he] using hm
+    simp [he] at hm
   · intro he
     apply Finset.eq_empty_iff_forall_notMem.mpr
     intro a ha

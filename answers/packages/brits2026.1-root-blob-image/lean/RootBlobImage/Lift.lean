@@ -1,5 +1,8 @@
-import RootBlobImage.Channels
+module
 
+public import RootBlobImage.Channels
+
+@[expose] public section
 namespace RootBlobImage
 
 theorem margin_pos {a : Channel} (h : Strict a) : 0 < margin a := by
@@ -60,15 +63,15 @@ theorem contraction_gap {a : Channel} (h : Strict a) :
 theorem amplify_p1 (a : Channel) {c : ℝ} (hc : c ≠ 0) :
     p1 (amplify a c) = (c+a.x-a.y-a.z)/(4*c) := by
   dsimp [p1,amplify]
-  field_simp [hc] <;> ring
+  field_simp [hc]
 theorem amplify_p2 (a : Channel) {c : ℝ} (hc : c ≠ 0) :
     p2 (amplify a c) = (c-a.x+a.y-a.z)/(4*c) := by
   dsimp [p2,amplify]
-  field_simp [hc] <;> ring
+  field_simp [hc]
 theorem amplify_p3 (a : Channel) {c : ℝ} (hc : c ≠ 0) :
     p3 (amplify a c) = (c-a.x-a.y+a.z)/(4*c) := by
   dsimp [p3,amplify]
-  field_simp [hc] <;> ring
+  field_simp [hc]
 
 theorem amplified_strict_of_gap {a : Channel} {c : ℝ} (h : Strict a)
     (hc0 : 0 < c) (hc : 1-margin a < c) : Strict (amplify a c) := by

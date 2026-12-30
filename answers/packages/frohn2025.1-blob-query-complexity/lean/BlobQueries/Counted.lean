@@ -72,6 +72,7 @@ theorem programSelect_queries {β κ : Type} (oracle : κ → Answer)
         Bool.false_eq_true, ↓reduceIte, evalOracle, List.append_nil, List.length_append,
         List.length_cons, Nat.succ_mul] <;> omega
 
+/-- `lem:tournament` The query program realizes the elimination list and its exact request count. -/
 theorem programTournament_execution {β κ : Type} (oracle : κ → Answer)
     (request : β → β → β → κ) (fuel : Nat) (xs : List β) :
     (evalOracle oracle (programTournament request fuel xs)).value =
@@ -90,6 +91,7 @@ theorem programTournament_execution {β κ : Type} (oracle : κ → Answer)
       simp only [programTournament, evalOracle, reduce, List.length_cons]
       exact ⟨h.1, congrArg (fun n => n + 1) h.2⟩
 
+/-- `lem:compression` The two side lists have total length equal to the old leaf count minus two. -/
 theorem quartetSideTests_length {τ : Type} (x a b : τ) (as bs : List τ) :
     (quartetSideTests x a b as bs).awaySide.length +
       (quartetSideTests x a b as bs).pivotSide.length + 2 =
@@ -97,7 +99,7 @@ theorem quartetSideTests_length {τ : Type} (x a b : τ) (as bs : List τ) :
   simp only [quartetSideTests, List.length_map, List.length_cons]
   omega
 
-/-- The concrete fixed-side plans ask only four-distinct-taxon queries. -/
+/-- `lem:compression` Each fixed-side request uses distinct taxa. -/
 theorem quartetSideTests_valid {τ : Type} (x a b : τ) (as bs : List τ)
     (hsides : ((a :: as) ++ (b :: bs)).Nodup)
     (hnew : x ∉ (a :: as) ++ (b :: bs)) :
@@ -176,8 +178,7 @@ theorem programRun_value {σ β ρ κ : Type} (I : QueryInterface σ β ρ κ)
     | done a => simp [evalOracle, run, h]
     | more t => simp [evalOracle_bind, evalOracle, run, h, ih]
 
-/-- The trace counts the actual primitive requests, accumulated along the
-executed path rather than assigned afterward to abstract stages. -/
+/-- Primitive requests accumulate along the executed path. -/
 theorem programRun_queries {σ β ρ κ : Type} (I : QueryInterface σ β ρ κ)
     (oracle : κ → Answer) (fuel : Nat) (s : σ) :
     (evalOracle oracle (programRun I fuel s)).queries.length =
@@ -193,9 +194,7 @@ theorem programRun_queries {σ β ρ κ : Type} (I : QueryInterface σ β ρ κ)
     | more t =>
       simp [evalOracle_bind, evalOracle, List.length_append, runCost, h, ih]
 
-/-- The executable adaptive protocol returns the certified answer and makes
-at most `12 * size s` primitive oracle requests. Classification costs follow
-from the provided lists of fixed-side requests; they are not opaque charges. -/
+/-- `thm:linear` The branch search issues at most twelve requests per unit of initial size. -/
 theorem counted_linear_search {σ β ρ κ : Type} (I : QueryInterface σ β ρ κ)
     (oracle : κ → Answer) (Valid : σ → Prop) (Correct : ρ → Prop) (size : σ → Nat)
     (hsound : LinearStepSound (localStep (abstractInterface I oracle)) Valid Correct size)

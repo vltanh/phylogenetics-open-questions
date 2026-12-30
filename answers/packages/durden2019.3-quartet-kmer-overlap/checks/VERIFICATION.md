@@ -1,63 +1,17 @@
-# Verification record
+# Independent calculations
 
-Date: 2026-11-29. Revision: uniform theorem for every fixed finite k≥2.
+Use the commands in [Verification](../VERIFICATION.md). The tests use exact arithmetic and take their path order from the [manuscript](../docs/paper.tex).
 
-## Completed
+## Rational example
 
-- Read the original Durden–Sullivant model and question (arXiv:1705.06993;
-  DOI 10.1007/s11538-018-0399-1), including its arbitrary unrooted branch
-  lengths and the expected-distance formula.
-- Targeted searches for the precise four-taxon/k-mer question found no direct
-  later resolution. This is not an exhaustive publication-priority audit.
-- Checked the related Fan–Legried–Roch 2022 impossibility result and cited its
-  distinct two-state, whole-sequence-count, long-sequence consistency scope.
-- Two-agent mathematical and source review of the uniform low-coefficient
-  derivative, opposite-pair quotient geometry, actual strict chart derivatives,
-  small-fidelity ordering, and inverse-function overlap argument.
-- Exact symbolic all-k coefficient identities, quotient maps and determinant
-  factors, inverse resolving-edge coordinate, and normalized-row formula.
-- Diagnostic exact k=2,...,9 checks, explicitly not used to infer the universal
-  result. The proof for all k is the positive-derivative argument.
-- Independent exact reconstruction of both original k=2 6-by-6 Jacobians;
-  four left/right inverse identities, determinant values, and inward directions.
-- Mathlib API source review at the pinned revision. This review corrected
-  inherited constant-derivative argument order and made derivative conversion
-  tactics insensitive to whether definitional equalities close automatically.
-- Source scan excluding deliberate Challenge goals found no `sorry`, `admit`,
-  or custom `axiom` declarations in the proof library or Solution.
-- All 16 Challenge/Solution declaration headers and configured target names
-  compared exactly. Challenge imports only theorem-free canonical definitions.
-- Palomar v0.4 metadata validated against the official JSON schema.
-- Six-page manuscript compiled with pdfLaTeX; every page rendered and visually
-  checked. No overfull boxes or unresolved references remain.
+[verify.py](verify.py) differentiates the two-mer signal maps at the star with pendant fidelities i/5 and s = 1. It compares the resulting matrices to the entries in [Defs](../lean/QuartetKmer/Defs.lean), multiplies by the proposed inverses on both sides, computes the signed determinants and evaluates the inward directions. It scans the proof sources for placeholders.
 
-- The pinned Lake build passed. The elaborated axiom audit checked 404
-  project declarations using only the three standard permitted axioms.
-- Palomar Comparator accepted all 16 theorem targets in Lean and NanoDa.
-  Both modules import the shared concrete model definitions.
+## Symbolic derivatives and contrasts
 
-External review, publication-priority certification, and submission remain pending.
+[verify_all_k.py](verify_all_k.py) checks the derivative of the population ratio at zero with symbolic k and positive population. It tests the normalized derivative rows, the contrast equations and the inverse velocity identities. Direct binomial differentiation at sample word lengths and exact rational evaluations test the small-fidelity ordering. The general result uses the derivative argument in [AllKExpansion](../lean/QuartetKmer/AllKExpansion.lean) and [SmallFidelity](../lean/QuartetKmer/SmallFidelity.lean). The script compares statement headers and target names as a separate consistency check.
 
-## Reproduce
+## Competing fits by rational intervals
 
-From the question directory:
+[check_fits.py](check_fits.py) generates exact expected distances on 12|34 at a population just below a cut. For a trial population above the cut it recovers each candidate path product x by bisection on (0,1) after clearing denominators. The distance decreases strictly with x and increases strictly with population. Hence each recovered x is continuous and increasing on the bracket whenever both endpoints admit roots.
 
-```bash
-python checks/verify.py
-python checks/verify_all_k.py
-```
-
-The first verifies the retained exact k=2 certificate and scans all proof
-sources. The second verifies symbolic all-k identities, finite diagnostics,
-and all 16 matching target headers. Neither invokes Lean.
-
-## Pins and boundary
-
-- Lean: `v4.37.0-rc1`.
-- Mathlib: `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`.
-
-The formalization concerns every fixed finite k≥2, with unknown population and
-non-ultrametric branch lengths, and positive finite parameters in the open
-overlap. Full sequence laws, observations at multiple k simultaneously, and
-clock restrictions are outside its scope. The published coalescent expectation
-formula remains an explicit external model interface.
+Opposite signs of x₁₂x₃₄ − x₁₃x₂₄ at the ends of a bracket force equality inside it. At equality, split 14|23 has squared internal fidelity x₁₂x₃₄/(x₁₄x₂₃). The squared pendant fidelities are x₁₄ times the ratios x₁₂/x₂₄ and x₂₄/x₁₂, and x₂₃ times x₁₂/x₁₃ and x₁₃/x₁₂. Their positive square roots reproduce the path products. Interval bounds over the bracket keep every fidelity in (0,1), the pendant fidelities below 1/4 and the internal fidelity above 3/4. The printed intervals use s = 8θ/3. These examples test the existence of actual competitors independently of the local inverse proof.

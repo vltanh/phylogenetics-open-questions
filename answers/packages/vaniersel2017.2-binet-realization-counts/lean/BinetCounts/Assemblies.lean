@@ -1,42 +1,12 @@
 module
 
-public import BinetCounts.Defs
+public import BinetCounts.BridgeDefs
 
 @[expose] public section
 
 namespace BinetCounts
 
 variable {α : Type}
-
-/-- All actual vertex/stem positions of a binary tree. `false` selects the left child. -/
-def BTree.slots : BTree α → List (List Bool)
-  | .leaf _ => [[]]
-  | .fork l r => [] :: (l.slots.map (false :: ·) ++ r.slots.map (true :: ·))
-
-/-- Graft a new leaf at an actual tree position, placing the old subtree on the left.
-An invalid address is ignored; all bridge theorems below require membership in `slots`. -/
-def BTree.insertAt (x : α) : BTree α → List Bool → BTree α
-  | t, [] => .fork t (.leaf x)
-  | .leaf a, _ :: _ => .leaf a
-  | .fork l r, false :: p => .fork (l.insertAt x p) r
-  | .fork l r, true :: p => .fork l (r.insertAt x p)
-
-/-- Delete every occurrence of a label and suppress unary vertices. Under the
-distinct-leaf hypotheses this deletes exactly one leaf and its parent. -/
-def BTree.eraseLabel [DecidableEq α] (x : α) : BTree α → Option (BTree α)
-  | .leaf a => if a = x then none else some (.leaf a)
-  | .fork l r =>
-      match l.eraseLabel x, r.eraseLabel x with
-      | none, none => none
-      | none, some r' => some r'
-      | some l', none => some l'
-      | some l', some r' => some (.fork l' r')
-
-/-- The actual addresses of occurrences of a leaf label. -/
-def BTree.locations [DecidableEq α] (x : α) : BTree α → List (List Bool)
-  | .leaf a => if a = x then [[]] else []
-  | .fork l r => (l.locations x).map (false :: ·) ++
-      (r.locations x).map (true :: ·)
 
 @[simp] theorem nil_mem_slots (t : BTree α) : [] ∈ t.slots := by
   cases t <;> simp [BTree.slots]
@@ -186,7 +156,7 @@ theorem insertAt_frontier [DecidableEq α] (x : α) (t : BTree α)
     cases p with
     | nil =>
       ext v
-      simp [BTree.insertAt, BTree.frontier, or_comm, or_left_comm, or_assoc]
+      simp [BTree.insertAt, BTree.frontier]
     | cons b p =>
       cases b with
       | false =>
@@ -194,19 +164,13 @@ theorem insertAt_frontier [DecidableEq α] (x : α) (t : BTree α)
         simp only [BTree.insertAt, BTree.frontier, List.toFinset_append]
         rw [h]
         ext v
-        simp [or_assoc]
+        simp
       | true =>
         have h := ihR p ((right_mem_slots l r p).mp hp)
         simp only [BTree.insertAt, BTree.frontier, List.toFinset_append]
         rw [h]
         ext v
-        simp [or_assoc, or_left_comm]
-
-/-- Canonical left/right orientation of an actual labelled binary assembly tree. -/
-def BTree.Ordered : BTree ℕ → Prop
-  | .leaf _ => True
-  | .fork l r => l.Ordered ∧ r.Ordered ∧
-      MinBefore l.frontier.toFinset r.frontier.toFinset
+        simp
 
 /-- Fresh-largest-leaf grafts preserve the canonical unordered-tree representative. -/
 theorem ordered_insertAt (x : ℕ) (t : BTree ℕ) (ht : t.Ordered)

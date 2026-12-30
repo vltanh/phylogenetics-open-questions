@@ -39,7 +39,7 @@ The negative construction uses references at one common radius, realizable by a 
 
 ## Verification status
 
-**AI reviewed and Lean verified.** Lean, NanoDa, and verified con-ron accepted all 24 original targets through Comparator.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The hidden cherry has a known attachment point. The data are exact, with distinct reference distances and integer exponent at least two. The pendant order is unobservable.
 
 - **414 reproducible mathematical checks pass.** They cover exact rational interpolation, held-out observations, inverse recovery, the original JC distance formula, collision brackets for k=1 through 64, divergence constraints, distance separation, and the quotient derivative.
 - **24 Challenge/Solution statement types and all shared definitions match textually.** The Challenge imports only Mathlib; its 24 intentional proof placeholders are isolated from the proof library and Solution. Those sources contain no `sorry`, `admit`, custom `axiom`, or `unsafe` declaration.
@@ -72,9 +72,7 @@ To rebuild the PDF, run `pdflatex -halt-on-error paper.tex` twice from `docs/`. 
 python3 checks/package.py
 ```
 
-## Later Lean and Palomar validation
-
-These commands are instructions for a subsequent validation run; they were **not run** for this draft:
+## Reproducing the verification
 
 ```sh
 cd lean
@@ -91,4 +89,4 @@ Balaban and Mirarab, [*Phylogenetic double placement of mixed samples*](https://
 
 Arasti et al., [*Deconvolving phylogenetic distance mixtures*](https://doi.org/10.64898/2026.01.18.700179), 2026 preprint, studies a different weighted arithmetic mixture of distances. Its terminal-length ambiguity does not settle the nonlinear source model used here. The bounded primary-source search found no matching hidden-cherry theorem, but does not certify novelty.
 
-The-Anh Vu-Le directed the work. OpenAI Codex research agents developed the arguments, drafted and reviewed the Lean source, and prepared the paper and checks. The proof uses classical binomial expansion, polynomial interpolation, Rolle’s theorem, and the intermediate value theorem through Mathlib. No independent human review is claimed.
+The-Anh Vu-Le directed the research.

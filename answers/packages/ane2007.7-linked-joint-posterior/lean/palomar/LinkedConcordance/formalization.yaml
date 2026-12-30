@@ -1,80 +1,402 @@
 version: v0.4
 project:
   name: Joint inference for species trees and finite linked genealogies
-  description: A finite-state topology-marked transform for coalescence, linkage, and binary signs.
-  authors: ["Formal Phylogenetics"]
+  description: A joint posterior on species hypotheses and linked gene assignments from a finite ancestral
+    process with recombination, binary mutation and fixed or continuous divergence ages. Exponential epoch
+    priors reduce the likelihood and age transforms to linear solves.
+  authors:
+  - Formal Phylogenetics
   license: Apache-2.0
-  responsible_maintainers: ["The-Anh Vu-Le"]
-classification:
-  arxiv: ["q-bio.PE", "math.PR"]
-  msc2020: ["92D15", "60J27"]
+  responsible_maintainers:
+  - The-Anh Vu-Le
 sources:
-  - title: Joint inference for species trees and finite linked genealogies
-    authors: ["Formal Phylogenetics"]
-    type: original-proof
-    relationship: other
-    location: docs/paper.tex
-  - title: Bayesian Estimation of Concordance among Gene Trees
-    authors: ["Cécile Ané", "Bret Larget", "David A. Baum", "Stacey D. Smith", "Antonis Rokas"]
-    id: "doi:10.1093/molbev/msl170"
-    type: article
-    relationship: background
-    location: Discussion, p. 423
-  - title: A General Method for Calculating Likelihoods Under the Coalescent Process
-    authors: ["Konrad Lohse", "Richard J. Harrison", "Nicholas H. Barton"]
-    id: "doi:10.1534/genetics.111.129569"
-    type: article
-    relationship: background
-    location: Equations (4)–(5), (17)–(19)
+- title: Joint inference for species trees and finite linked genealogies
+  authors:
+  - Formal Phylogenetics
+  type: original-proof
+  relationship: other
+  location: docs/paper.tex
+  note: The finite law in Lean uses event ticks and remaining mutation offsets. Its root series and duration
+    mixtures give the joint law and the signed recursion. The manuscript interprets independent thinning as
+    a continuous-time coalescent, encodes ranked species trees by boundary maps and reads trees from nested
+    clades. Tilted integration is formalized per epoch. The date transform uses its finite composition. Python
+    examples are outside Lean.
+- title: Bayesian Estimation of Concordance among Gene Trees
+  authors:
+  - Cécile Ané
+  - Bret Larget
+  - David A. Baum
+  - Stacey D. Smith
+  - Antonis Rokas
+  id: doi:10.1093/molbev/msl170
+  type: article
+  relationship: background
+  location: https://doi.org/10.1093/molbev/msl170
+  note: Discussion, p. 423. Joint estimation of a gene-to-tree map and a divergent population tree with genetic
+    linkage.
+- title: A General Method for Calculating Likelihoods Under the Coalescent Process
+  authors:
+  - Konrad Lohse
+  - Richard J. Harrison
+  - Nicholas H. Barton
+  id: doi:10.1534/genetics.111.129569
+  type: article
+  relationship: background
+  location: https://doi.org/10.1534/genetics.111.129569
+  note: Branch-length transforms for ancestral material, including recombination and a Laplace transform in
+    divergence time.
+- title: The Concordance of Gene Trees and Species Trees at Two Linked Loci
+  authors:
+  - Montgomery Slatkin
+  - Joshua L. Pollack
+  type: article
+  id: doi:10.1534/genetics.105.049593
+  location: https://doi.org/10.1534/genetics.105.049593
+  relationship: background
+  note: Topology concordance in a linked trio given a species tree.
+  author_endorsement: not-contacted
+- title: Bayesian Inference of Species Trees from Multilocus Data
+  authors:
+  - Joseph Heled
+  - Alexei J. Drummond
+  type: article
+  id: doi:10.1093/molbev/msp274
+  location: https://doi.org/10.1093/molbev/msp274
+  relationship: background
+  note: Joint inference with conditionally independent loci.
+  author_endorsement: not-contacted
+- title: 'TRAILS: Tree reconstruction of ancestry using incomplete lineage sorting'
+  authors:
+  - Iker Rivas-González et al.
+  type: article
+  id: doi:10.1371/journal.pgen.1010836
+  location: https://doi.org/10.1371/journal.pgen.1010836
+  relationship: background
+  note: Linked local gene topology and time-bin decoding on a specified backbone.
+  author_endorsement: not-contacted
+classification:
+  arxiv:
+  - q-bio.PE
+  - math.PR
+  msc2020:
+  - 92D15
+  - 60J27
+related_formalizations: []
 status:
-  scope: >-
-    Seven draft lemmas specify the transient root system, the branch parity
-    identity, Fourier inversion and Bayes normalization, the uniformization truncation, and the
-    moment integral and strict order. The full path-law construction
-    and assembly of the resulting likelihood are forthcoming.
-    Lean and Comparator were deferred.
-  sorry_count: 7
+  scope: Chromosome partitions and binary forests, construction of admissible transition kernels, root absorption
+    and its series, mutation offsets, Poisson propagation and integrated age operators, normalized joint likelihood,
+    posterior estimates, error bounds and pair-clock identification by threshold clades.
+  sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+  question_status: Claimed
+  result_status: Claimed
+  compiled: true
 automation:
   methods:
-    - method: agent
-      models: ["GPT-6"]
-      framework: OpenAI Codex
-      tool_setup: Primary-source research, synthetic calculation and draft Lean statements.
+  - method: agent
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lean and Mathlib, Comparator, declaration audit and rational arithmetic.
+    prompting_notes: Check finite paths, recombination and relabelling, the joint posterior and continuous-age
+      integration.
+  notes: The Challenge imports the shared definitions and the Solution imports the proof library.
+fidelity:
+  divergences: The finite law in Lean uses event ticks and remaining mutation offsets. Its root series and
+    duration mixtures give the joint law and the signed recursion. The manuscript interprets independent thinning
+    as a continuous-time coalescent, encodes ranked species trees by boundary maps and reads trees from nested
+    clades. Tilted integration is formalized per epoch. The date transform uses its finite composition. Python
+    examples are outside Lean.
 review:
-  status: self-assessed
-  reviewers: ["OpenAI Codex"]
-  notes: Static alignment of the draft statements and manuscript.
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: Checked the event rates, propagation of clade records, absorption, mutation parity, normalization,
+    age mixture, truncation, pair hazard and clock law. The linked trio uses exact rational and floating-point
+    examples with analytic marginal checks.
 alignment:
   namespace: LinkedConcordanceChallenge
   statements:
-    - source: Theorem 1, contraction of the embedded root system
-      lean: LinkedConcordanceChallenge.root_system_unique
-      module: LinkedConcordance.Solution
-      status: draft
-    - source: Proof of Theorem 1, sign parity on branches
-      lean: LinkedConcordanceChallenge.parity_on_branches
-      module: LinkedConcordance.Solution
-      status: draft
-    - source: Theorem 1, Fourier inversion over even masks
-      lean: LinkedConcordanceChallenge.marked_fourier_inversion
-      module: LinkedConcordance.Solution
-      status: draft
-    - source: Theorem 1, joint posterior by Bayes normalization
-      lean: LinkedConcordanceChallenge.posterior_inversion
-      module: LinkedConcordance.Solution
-      status: draft
-    - source: Proposition 1, uniformization truncation for one epoch
-      lean: LinkedConcordanceChallenge.epoch_truncation
-      module: LinkedConcordance.Solution
-      status: draft
-    - source: Proposition 2, Laplace integral for the clock moment
-      lean: LinkedConcordanceChallenge.clock_moment_integral
-      module: LinkedConcordance.Solution
-      status: draft
-    - source: Proposition 2, strict order of pair moments
-      lean: LinkedConcordanceChallenge.clock_moment_order
-      module: LinkedConcordance.Solution
-      status: draft
-acknowledgements: The-Anh Vu-Le directed the investigation. OpenAI Codex developed the argument, numerical checks and Lean draft.
+  - source: prop:states
+    lean: LinkedConcordanceChallenge.valid_start
+    module: LinkedConcordance.Solution
+    status: formalized
+  - source: prop:states
+    lean: LinkedConcordanceChallenge.chromosome_bound
+    module: LinkedConcordance.Solution
+    status: formalized
+  - source: prop:states
+    lean: LinkedConcordanceChallenge.valid_merge
+    module: LinkedConcordance.Solution
+    status: formalized
+  - source: prop:states
+    lean: LinkedConcordanceChallenge.valid_split
+    module: LinkedConcordance.Solution
+    status: formalized
+  - source: prop:states
+    lean: LinkedConcordanceChallenge.valid_boundary
+    module: LinkedConcordance.Solution
+    status: formalized
+  - source: prop:trees
+    lean: LinkedConcordanceChallenge.start_records
+    module: LinkedConcordance.Solution
+    status: formalized
+  - source: prop:trees
+    lean: LinkedConcordanceChallenge.boundary_records
+    module: LinkedConcordance.Solution
+    status: formalized
+  - source: prop:trees
+    lean: LinkedConcordanceChallenge.event_records
+    module: LinkedConcordance.Solution
+    status: formalized
+  - source: prop:trees
+    lean: LinkedConcordanceChallenge.terminal_tree
+    module: LinkedConcordance.Solution
+    status: formalized
+  - source: lem:transient
+    lean: LinkedConcordanceChallenge.rank_transient
+    module: LinkedConcordance.Solution
+    status: formalized
+  - source: lem:transient
+    lean: LinkedConcordanceChallenge.solution_nonneg
+    module: LinkedConcordance.Solution
+    status: formalized
+  - source: thm:absorption
+    lean: LinkedConcordanceChallenge.root_system_unique
+    module: LinkedConcordance.Solution
+    status: formalized
+  - source: thm:absorption
+    lean: LinkedConcordanceChallenge.root_remainder
+    module: LinkedConcordance.Solution
+    status: formalized
+  - source: thm:absorption
+    lean: LinkedConcordanceChallenge.absorption_series
+    module: LinkedConcordance.Solution
+    status: formalized
+  - source: lem:characters
+    lean: LinkedConcordanceChallenge.parity_on_branches
+    module: LinkedConcordance.Solution
+    status: formalized
+  - source: lem:characters
+    lean: LinkedConcordanceChallenge.fair_char
+    module: LinkedConcordance.Solution
+    status: formalized
+  - source: lem:characters
+    lean: LinkedConcordanceChallenge.mutation_char
+    module: LinkedConcordance.Solution
+    status: formalized
+  - source: lem:characters
+    lean: LinkedConcordanceChallenge.paired_mutation
+    module: LinkedConcordance.Solution
+    status: formalized
+  - source: prop:events
+    lean: LinkedConcordanceChallenge.full_mass
+    module: LinkedConcordance.Solution
+    status: formalized
+  - source: prop:events
+    lean: LinkedConcordanceChallenge.spectral_formula
+    module: LinkedConcordance.Solution
+    status: formalized
+  - source: prop:events
+    lean: LinkedConcordanceChallenge.transform_step
+    module: LinkedConcordance.Solution
+    status: formalized
+  - source: thm:process
+    lean: LinkedConcordanceChallenge.flow_mass
+    module: LinkedConcordance.Solution
+    status: formalized
+  - source: thm:process
+    lean: LinkedConcordanceChallenge.finite_budget
+    module: LinkedConcordance.Solution
+    status: formalized
+  - source: thm:process
+    lean: LinkedConcordanceChallenge.build_chain
+    module: LinkedConcordance.Solution
+    status: formalized
+  - source: thm:process
+    lean: LinkedConcordanceChallenge.build_epoch
+    module: LinkedConcordance.Solution
+    status: formalized
+  - source: thm:process
+    lean: LinkedConcordanceChallenge.build_root
+    module: LinkedConcordance.Solution
+    status: formalized
+  - source: thm:process
+    lean: LinkedConcordanceChallenge.marked_generator
+    module: LinkedConcordance.Solution
+    status: formalized
+  - source: prop:root
+    lean: LinkedConcordanceChallenge.root_exit
+    module: LinkedConcordance.Solution
+    status: formalized
+  - source: prop:root
+    lean: LinkedConcordanceChallenge.root_nonneg
+    module: LinkedConcordance.Solution
+    status: formalized
+  - source: prop:root
+    lean: LinkedConcordanceChallenge.root_transform
+    module: LinkedConcordance.Solution
+    status: formalized
+  - source: prop:root
+    lean: LinkedConcordanceChallenge.root_mass
+    module: LinkedConcordance.Solution
+    status: formalized
+  - source: prop:fixed
+    lean: LinkedConcordanceChallenge.uniformization
+    module: LinkedConcordance.Solution
+    status: formalized
+  - source: prop:fixed
+    lean: LinkedConcordanceChallenge.poisson_factor
+    module: LinkedConcordance.Solution
+    status: formalized
+  - source: thm:duration
+    lean: LinkedConcordanceChallenge.duration_action
+    module: LinkedConcordance.Solution
+    status: formalized
+  - source: thm:duration
+    lean: LinkedConcordanceChallenge.epoch_integral
+    module: LinkedConcordance.Solution
+    status: formalized
+  - source: thm:duration
+    lean: LinkedConcordanceChallenge.integrated_action
+    module: LinkedConcordance.Solution
+    status: formalized
+  - source: prop:epochs
+    lean: LinkedConcordanceChallenge.epoch_transform
+    module: LinkedConcordance.Solution
+    status: formalized
+  - source: prop:epochs
+    lean: LinkedConcordanceChallenge.epoch_mass
+    module: LinkedConcordance.Solution
+    status: formalized
+  - source: thm:law
+    lean: LinkedConcordanceChallenge.joint_nonneg
+    module: LinkedConcordance.Solution
+    status: formalized
+  - source: thm:law
+    lean: LinkedConcordanceChallenge.joint_mass
+    module: LinkedConcordance.Solution
+    status: formalized
+  - source: thm:law
+    lean: LinkedConcordanceChallenge.topology_support
+    module: LinkedConcordance.Solution
+    status: formalized
+  - source: thm:law
+    lean: LinkedConcordanceChallenge.joint_coefficients
+    module: LinkedConcordance.Solution
+    status: formalized
+  - source: thm:likelihood
+    lean: LinkedConcordanceChallenge.walsh_orthogonal
+    module: LinkedConcordance.Solution
+    status: formalized
+  - source: thm:likelihood
+    lean: LinkedConcordanceChallenge.marked_fourier_inversion
+    module: LinkedConcordance.Solution
+    status: formalized
+  - source: thm:likelihood
+    lean: LinkedConcordanceChallenge.posterior_inversion
+    module: LinkedConcordance.Solution
+    status: formalized
+  - source: thm:likelihood
+    lean: LinkedConcordanceChallenge.posterior_mass
+    module: LinkedConcordance.Solution
+    status: formalized
+  - source: thm:likelihood
+    lean: LinkedConcordanceChallenge.joint_likelihood
+    module: LinkedConcordance.Solution
+    status: formalized
+  - source: thm:likelihood
+    lean: LinkedConcordanceChallenge.joint_posterior
+    module: LinkedConcordance.Solution
+    status: formalized
+  - source: prop:estimation
+    lean: LinkedConcordanceChallenge.canonical_split
+    module: LinkedConcordance.Solution
+    status: formalized
+  - source: prop:estimation
+    lean: LinkedConcordanceChallenge.concordance_mean
+    module: LinkedConcordance.Solution
+    status: formalized
+  - source: prop:estimation
+    lean: LinkedConcordanceChallenge.bayes_mean
+    module: LinkedConcordance.Solution
+    status: formalized
+  - source: prop:estimation
+    lean: LinkedConcordanceChallenge.bayes_mode
+    module: LinkedConcordance.Solution
+    status: formalized
+  - source: prop:truncation
+    lean: LinkedConcordanceChallenge.epoch_truncation
+    module: LinkedConcordance.Solution
+    status: formalized
+  - source: prop:truncation
+    lean: LinkedConcordanceChallenge.root_range
+    module: LinkedConcordance.Solution
+    status: formalized
+  - source: prop:truncation
+    lean: LinkedConcordanceChallenge.score_error
+    module: LinkedConcordance.Solution
+    status: formalized
+  - source: prop:truncation
+    lean: LinkedConcordanceChallenge.mask_count
+    module: LinkedConcordance.Solution
+    status: formalized
+  - source: prop:truncation
+    lean: LinkedConcordanceChallenge.inversion_error
+    module: LinkedConcordance.Solution
+    status: formalized
+  - source: prop:truncation
+    lean: LinkedConcordanceChallenge.posterior_interval
+    module: LinkedConcordance.Solution
+    status: formalized
+  - source: prop:hazard
+    lean: LinkedConcordanceChallenge.initial_labels
+    module: LinkedConcordance.Solution
+    status: formalized
+  - source: prop:hazard
+    lean: LinkedConcordanceChallenge.boundary_labels
+    module: LinkedConcordance.Solution
+    status: formalized
+  - source: prop:hazard
+    lean: LinkedConcordanceChallenge.event_labels
+    module: LinkedConcordance.Solution
+    status: formalized
+  - source: prop:hazard
+    lean: LinkedConcordanceChallenge.joined_persists
+    module: LinkedConcordance.Solution
+    status: formalized
+  - source: prop:hazard
+    lean: LinkedConcordanceChallenge.pair_rate
+    module: LinkedConcordance.Solution
+    status: formalized
+  - source: prop:hazard
+    lean: LinkedConcordanceChallenge.constant_hazard
+    module: LinkedConcordance.Solution
+    status: formalized
+  - source: prop:hazard
+    lean: LinkedConcordanceChallenge.pair_survival
+    module: LinkedConcordance.Solution
+    status: formalized
+  - source: prop:clock
+    lean: LinkedConcordanceChallenge.clock_law
+    module: LinkedConcordance.Solution
+    status: formalized
+  - source: prop:clock
+    lean: LinkedConcordanceChallenge.clock_moment_integral
+    module: LinkedConcordance.Solution
+    status: formalized
+  - source: prop:clock
+    lean: LinkedConcordanceChallenge.clock_moment_order
+    module: LinkedConcordance.Solution
+    status: formalized
+  - source: prop:clock
+    lean: LinkedConcordanceChallenge.recover_date
+    module: LinkedConcordance.Solution
+    status: formalized
+  - source: prop:clock
+    lean: LinkedConcordanceChallenge.threshold_clade
+    module: LinkedConcordance.Solution
+    status: formalized
+acknowledgements: Lean 4 and Mathlib

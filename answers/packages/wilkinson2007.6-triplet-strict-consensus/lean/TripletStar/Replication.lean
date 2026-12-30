@@ -5,25 +5,19 @@ public import TripletStar.Topology
 @[expose] public section
 namespace TripletStar
 
-private theorem map_sum_add {α : Type} (xs : List α) (f g : α → Nat) :
-    (xs.map fun x => f x + g x).sum = (xs.map f).sum + (xs.map g).sum := by
-  induction xs with
-  | nil => simp
-  | cons x xs ih => simp only [List.map_cons, List.sum_cons, ih]; omega
-
 theorem support_append (P Q : List Tree) (q : Triple) :
     supportFor (P ++ Q) q = supportFor P q + supportFor Q q := by
   simp [supportFor, List.map_append, List.sum_append]
 
 theorem profileScore_append (P Q : List Tree) (t : Tree) :
     profileScore (P ++ Q) t = profileScore P t + profileScore Q t := by
-  simp only [profileScore, support_append, Nat.add_mul, map_sum_add]
+  simp only [profileScore, support_append, Nat.add_mul, sum_map_add]
 
 theorem repeatedProfile_succ (k : Nat) :
     repeatedProfile (k + 1) = profile ++ repeatedProfile k := by
   simp [repeatedProfile, List.replicate_succ]
 
-/-- Replication is performed on the input profile, not only on an abstract score. -/
+/-- Concatenating copies of the input profile scales each tree score. -/
 theorem repeated_score (k : Nat) (t : Tree) :
     profileScore (repeatedProfile k) t = k * fitScore t := by
   induction k with

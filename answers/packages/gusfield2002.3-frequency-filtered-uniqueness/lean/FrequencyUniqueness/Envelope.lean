@@ -1,4 +1,9 @@
-import FrequencyUniqueness.Main
+module
+
+public import FrequencyUniqueness.Main
+
+@[expose] public section
+noncomputable section
 
 namespace FrequencyUniqueness
 
@@ -51,7 +56,7 @@ theorem no_hit_product (n s : ℕ) (hs : s ≤ n) :
         have : (i : ℝ) < n := by exact_mod_cast hin
         have : (0 : ℝ) ≤ n := by positivity
         linarith
-      field_simp [hd] <;> ring
+      field_simp [hd]; ring
 
 theorem no_hit_exponential (n s : ℕ) (hn : 0 < n) :
     (noHitProbability n s : ℝ) ≤

@@ -1,45 +1,72 @@
-import GaussianBoundary.Main
+module
 
-#print axioms GaussianBoundary.scalar_gap_nonneg
-#print axioms GaussianBoundary.scalar_gap_zero_iff
-#print axioms GaussianBoundary.sqrt_gap
-#print axioms GaussianBoundary.sqrt_deviation
-#print axioms GaussianBoundary.eigenvalue_deviation
-#print axioms GaussianBoundary.eigenvalue_interval
-#print axioms GaussianBoundary.scalar_sublevel_bounds
-#print axioms GaussianBoundary.spectral_bound_tendsto
-#print axioms GaussianBoundary.stein_spectral
-#print axioms GaussianBoundary.stein_nonneg
-#print axioms GaussianBoundary.eigenvalue_gap_le
-#print axioms GaussianBoundary.sqrt_positive
-#print axioms GaussianBoundary.whitened_positive
-#print axioms GaussianBoundary.whitened_trace
-#print axioms GaussianBoundary.whitened_det
-#print axioms GaussianBoundary.quadratic_nonneg
-#print axioms GaussianBoundary.excess_decomposition
-#print axioms GaussianBoundary.gaussian_excess_nonneg
-#print axioms GaussianBoundary.approximate_minimum_exists
-#print axioms GaussianBoundary.likelihood_certificate
-#print axioms GaussianBoundary.likelihood_eigenvalue_certificate
-#print axioms GaussianBoundary.likelihood_eigenvalue_sublevel
-#print axioms GaussianBoundary.spectral_entry_bound
-#print axioms GaussianBoundary.likelihood_entry_certificate
-#print axioms GaussianBoundary.covariance_reconstruction
-#print axioms GaussianBoundary.mean_coordinate_bound
-#print axioms GaussianBoundary.excess_at_truth_tendsto
-#print axioms GaussianBoundary.inverse_tendsto
-#print axioms GaussianBoundary.sqrt_tendsto
-#print axioms GaussianBoundary.whitened_tendsto
-#print axioms GaussianBoundary.covariance_consistency
-#print axioms GaussianBoundary.mean_consistency
-#print axioms GaussianBoundary.ae_moment_consistency
-#print axioms GaussianBoundary.clade_covariance_psd
-#print axioms GaussianBoundary.clade_trace
-#print axioms GaussianBoundary.weight_le_trace
-#print axioms GaussianBoundary.clade_covariance_continuous
-#print axioms GaussianBoundary.clade_distance_identity
-#print axioms GaussianBoundary.covariance_from_augmented_distance
-#print axioms GaussianBoundary.augmented_distance_tendsto
-#print axioms GaussianBoundary.clade_cone_closed
-#print axioms GaussianBoundary.finite_clade_family_closed
-#print axioms GaussianBoundary.eventual_topology
+public meta import Lean.Elab.Command
+import all GaussianBoundary.Clades
+import all GaussianBoundary.Consistency
+import all GaussianBoundary.Defs
+import all GaussianBoundary.Main
+import all GaussianBoundary.Matrix
+import all GaussianBoundary.Scalar
+import all GaussianBoundary.Solution
+
+open Lean Elab Command
+
+run_cmd do
+  let env ← getEnv
+  let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
+  let checkedTargets : List Name := [
+    `GaussianBoundaryChallenge.scalar_gap_nonneg,
+    `GaussianBoundaryChallenge.scalar_gap_zero_iff,
+    `GaussianBoundaryChallenge.sqrt_gap,
+    `GaussianBoundaryChallenge.sqrt_deviation,
+    `GaussianBoundaryChallenge.eigenvalue_deviation,
+    `GaussianBoundaryChallenge.eigenvalue_interval,
+    `GaussianBoundaryChallenge.scalar_sublevel_bounds,
+    `GaussianBoundaryChallenge.spectral_bound_tendsto,
+    `GaussianBoundaryChallenge.stein_spectral,
+    `GaussianBoundaryChallenge.stein_nonneg,
+    `GaussianBoundaryChallenge.eigenvalue_gap_le,
+    `GaussianBoundaryChallenge.sqrt_positive,
+    `GaussianBoundaryChallenge.whitened_positive,
+    `GaussianBoundaryChallenge.whitened_trace,
+    `GaussianBoundaryChallenge.whitened_det,
+    `GaussianBoundaryChallenge.quadratic_nonneg,
+    `GaussianBoundaryChallenge.excess_decomposition,
+    `GaussianBoundaryChallenge.gaussian_excess_nonneg,
+    `GaussianBoundaryChallenge.approximate_minimum_exists,
+    `GaussianBoundaryChallenge.likelihood_certificate,
+    `GaussianBoundaryChallenge.likelihood_eigenvalue_certificate,
+    `GaussianBoundaryChallenge.likelihood_eigenvalue_sublevel,
+    `GaussianBoundaryChallenge.spectral_entry_bound,
+    `GaussianBoundaryChallenge.likelihood_entry_certificate,
+    `GaussianBoundaryChallenge.covariance_reconstruction,
+    `GaussianBoundaryChallenge.mean_coordinate_bound,
+    `GaussianBoundaryChallenge.excess_at_truth_tendsto,
+    `GaussianBoundaryChallenge.inverse_tendsto,
+    `GaussianBoundaryChallenge.sqrt_tendsto,
+    `GaussianBoundaryChallenge.whitened_tendsto,
+    `GaussianBoundaryChallenge.covariance_consistency,
+    `GaussianBoundaryChallenge.mean_consistency,
+    `GaussianBoundaryChallenge.ae_moment_consistency,
+    `GaussianBoundaryChallenge.clade_covariance_psd,
+    `GaussianBoundaryChallenge.clade_trace,
+    `GaussianBoundaryChallenge.weight_le_trace,
+    `GaussianBoundaryChallenge.clade_covariance_continuous,
+    `GaussianBoundaryChallenge.clade_distance_identity,
+    `GaussianBoundaryChallenge.covariance_from_augmented_distance,
+    `GaussianBoundaryChallenge.augmented_distance_tendsto,
+    `GaussianBoundaryChallenge.clade_cone_closed,
+    `GaussianBoundaryChallenge.finite_clade_family_closed,
+    `GaussianBoundaryChallenge.eventual_topology]
+  let mut seen : NameSet := {}
+  for moduleName in env.header.moduleNames, moduleData in env.header.moduleData do
+    if (`GaussianBoundary).isPrefixOf moduleName then
+      for declaration in moduleData.constNames do
+        unless seen.contains declaration do
+          seen := seen.insert declaration
+          for axiomName in ← liftCoreM (collectAxioms declaration) do
+            unless allowed.contains axiomName do
+              throwError m!"{declaration} uses {axiomName}"
+  for target in checkedTargets do
+    unless seen.contains target do throwError m!"Missing solution target {target}"
+  logInfo m!"Checked {seen.size} declarations, including {checkedTargets.length} targets."

@@ -9,17 +9,6 @@ namespace OneComponentNormal.Core
 
 open scoped BigOperators
 
-/-- A single-mark split and a three-way split of double marks. -/
-def markCodes (S D : Finset ℕ) : Finset (Finset ℕ × (Finset ℕ × Finset ℕ)) :=
-  S.powerset ×ˢ D.powerset.biUnion (fun L => (D \ L).powerset.image (fun R => (L, R)))
-
-def encodeMarks (D : Finset ℕ) (p : Finset ℕ × (Finset ℕ × Finset ℕ)) : Multiset ℕ :=
-  p.1.val + p.2.1.val + p.2.1.val + ((D \ p.2.1) \ p.2.2).val
-
-def decodeMarks (S D : Finset ℕ) (B : Multiset ℕ) : Finset ℕ × (Finset ℕ × Finset ℕ) :=
-  (S.filter (fun x => B.count x = 1),
-    D.filter (fun x => B.count x = 2), D.filter (fun x => B.count x = 0))
-
 @[simp] theorem mem_markCodes (S D : Finset ℕ) (p : Finset ℕ × (Finset ℕ × Finset ℕ)) :
     p ∈ markCodes S D ↔ p.1 ⊆ S ∧ p.2.1 ⊆ D ∧ p.2.2 ⊆ D \ p.2.1 := by
   rcases p with ⟨A, L, R⟩
@@ -51,6 +40,7 @@ theorem encodeMarks_le (S D : Finset ℕ) (hSD : Disjoint S D)
   simp only [Multiset.count_add, Multiset.count_eq_of_nodup (Finset.nodup _), Finset.mem_val]
   split_ifs <;> simp_all
 
+/-- `lem:codes` Multiplicities recover the locations of all endpoint labels. -/
 theorem decode_encodeMarks (S D : Finset ℕ) (hSD : Disjoint S D)
     (p : Finset ℕ × (Finset ℕ × Finset ℕ)) (hp : p ∈ markCodes S D) :
     decodeMarks S D (encodeMarks D p) = p := by
@@ -84,6 +74,7 @@ theorem decodeMarks_mem (S D : Finset ℕ) (B : Multiset ℕ) :
   simp only [decodeMarks, Finset.mem_filter, Finset.mem_sdiff] at hx ⊢
   exact ⟨hx.1, by omega⟩
 
+/-- `lem:codes` Every mark submultiset is recovered from its locations. -/
 theorem encode_decodeMarks (S D : Finset ℕ) (hSD : Disjoint S D)
     (B : Multiset ℕ) (hB : B ≤ S.val + D.val + D.val) :
     encodeMarks D (decodeMarks S D B) = B := by
@@ -141,7 +132,7 @@ theorem sum_markCodes (S D : Finset ℕ)
     obtain ⟨R', _, hr'⟩ := Finset.mem_image.mp hq
     exact hLL (Prod.mk.inj (hr.trans hr'.symm)).1
 
-/-- Collapse weighted mark-location sums to three binomial factors. -/
+/-- `lem:codes` Subset sizes supply the mark binomial coefficients. -/
 theorem sum_markCodes_apply_card (S D : Finset ℕ) (f : ℕ → ℕ → ℕ → ℕ) :
     ∑ p ∈ markCodes S D, f p.1.card p.2.1.card p.2.2.card =
       ∑ b ∈ Finset.range (S.card + 1), S.card.choose b *

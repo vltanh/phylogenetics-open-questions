@@ -1,38 +1,19 @@
-# Source audit and remaining work
+# Source question and scope
 
-## Selection
+[Döcker, Linz and Semple (2019)](https://doi.org/10.1016/j.tcs.2019.09.003) ask in Section 5, page 145, for the complexity of Common-Tree-Containment on two level-one networks. Their Section 2 specifies a simple rooted binary acyclic digraph. A switching keeps one incoming arc per reticulation. Suppress unary vertices, discard unlabelled dead ends and remove unary roots. Observation 2.2 equates switching trees with the full display set. The embedding root may lie below the network root. All inputs have the same leaf labels.
 
-The older candidate routes inspected were `jin2007.1` (fixed-tree parsimony network augmentation), `phipps2012.1/.2` (minimum-face circular split networks), and `bordewich2020.9` / `huber2023-orienting.2` (stack-free orientation). No reduction or algorithm was established for those targets in this pass. None is being marked solved or claimed by this package.
+The [2024 display-set characterization](https://doi.org/10.1016/j.aam.2023.102595) in Theorem 5.1 tests the structure of an explicit tree set. Observation 5.2 treats trivial reticulations and the size of an individual display set. The intersection problem starts from graphs whose sets may be exponentially large. A common tree for each pair need not give any tree shared by the family. The [paper](docs/paper.pdf) gives a three-taxon example.
 
-`docker2019.1` was selected because its level-one hypothesis yields an explicit finite structural route with a complete algorithm: every triple encounters a first separating block, and each block has only two local switching outcomes. The 2019 source specifically asks the two-network complexity question at the end of Section 5. Existing open PRs in this repository did not cover this question at selection.
+## From a gall to a signed graph
 
-## Primary sources inspected
+[Tarjan's block decomposition](https://doi.org/10.1137/0201010) locates each gall. Both parent choices use every outgoing bridge exactly once. The resulting frames substitute the same child label sets. At an internal fork of a frame a cluster spans whole child sets. A cluster strictly inside one child can only originate there. Recursing locates the unique block that can affect the cluster. Thus all possible clusters are covered by the all-zero and all-one trees.
 
-- Döcker, Linz, Semple, *Displaying trees across two phylogenetic networks*, TCS 796 (2019), 129–146, DOI 10.1016/j.tcs.2019.09.003. Author manuscript https://www.math.canterbury.ac.nz/~c.semple/papers/DLS19a.pdf. Section 2 supplies the binary graph/display conventions; Section 5 leaves common-tree containment for two level-one networks open.
-- Döcker, Linz, Semple, *Hypercubes and Hamilton cycles of display sets of rooted phylogenetic networks*, AAM 152 (2024), 102595, DOI 10.1016/j.aam.2023.102595; https://arxiv.org/html/2211.06549v2. This establishes display-set hypercube structure and reconstruction from explicit collections. Observation 5.2 credits prior work for removal of trivial reticulations and the `2^k` display-set size. Those are not claimed as new here.
-- Aho, Sagiv, Szymanski, Ullman, *Inferring a tree from lowest common ancestors...*, SIAM J. Comput. 10 (1981), 405–421, DOI 10.1137/0210030. Classical lineage/triple reconstruction background.
-- Hellmuth, Schaller, Stadler, *Clustering systems of phylogenetic networks* (2023), https://pmc.ncbi.nlm.nih.gov/articles/PMC10564800/. Primary-source discussion explicitly credits the tree determination by rooted triples and describes level-one cluster structure.
+A cluster present in both extremes gives the constant one, and absence in both gives zero. A difference gives the supplying switch or its complement. The [interval method for comparing trees](https://doi.org/10.1007/BF01908061) lets each pair of extreme trees from the reference and another input be compared without listing each cluster's members. Grouping interval keys by stable bucket passes gives linear work per network comparison. Agreement of indicators is an XOR equation. An odd closed walk certifies infeasibility. Otherwise propagate a witness, count free components visible in the reference, and minimize the sum of switching costs one component at a time.
 
-A primary-source search found no intervening common-intersection parity algorithm. This search is not a certification of novelty or an exhaustive review of every later paper.
+## Why the family can be returned as one network
 
-## Established mathematical route
+For each reticulation the clusters that change between its choices are connected by crossings. On a gall with both sides occupied, the bottom attachment on either side joined to the sink child gives a crossing pair. Every changing cluster crosses a member of that pair. On a gall with one occupied side the analogous pair uses the entire side and the last attachment joined to the sink child. A triangular gall changes no cluster.
 
-1. Concrete two-frame substitution model includes every binary gall by the two retained-arc frames; ordinary forks have identical frames.
-2. Three-taxon restriction fold agrees with ordinary realization followed by pruning and unary suppression.
-3. Disjoint child labels imply disjoint query supports.
-4. A full-support child absorbs the query; otherwise all child restrictions are fixed by supports of size at most two.
-5. Each triple is therefore constant or unary in a single switch.
-6. Comparing unary state indicators yields signed parity edges. An arbitrary number of networks is handled by comparison to one reference network.
-7. Active switch values characterize equality of the resulting readout; odd signed walks are no-certificates.
+Crossing clusters that can both occur in a network must depend on the same switch. Otherwise some assignment would display both. The crossing connections therefore let any combination of successful bit values in the reference be realized independently in every other network. This gives the fixed-coordinate description and a level-one network representing the intersection. It applies to independent graph inputs. The reduction and cost arguments also permit deliberate sharing of switch names, where this description need not hold.
 
-Items 2–7 are covered by Lean proof drafts, with item 1 as the explicit graph-to-model background boundary. No theorem assumes the desired unary dependency as a hypothesis.
-
-## Remaining obligations
-
-- Compile and repair the draft Lean source, run the axiom audit, and run the sandboxed Comparator. None was run in this pass, as requested.
-- Formalize a raw labelled DAG, Tarjan block extraction, the gall-to-frame conversion, and the classical triple-to-isomorphism interface.
-- Refine the Python LCA implementation and signed-component counting/optimization into formal algorithms. Their global claims currently have hand proofs plus exact finite tests, not kernel proofs.
-- Independent specialist and novelty review.
-- Higher-level/nonbinary/unrooted/missing-taxon variants are not settled here.
-
-The solver's `2^c` count is for distinct common trees, not switching tuples: only free constraint components visible in the first network contribute. Visibility uses unequal rooted restriction values, so child swaps and triangle galls do not create false degrees of freedom.
+The alternative compiler compares rooted-triple readouts. [Aho and coauthors](https://doi.org/10.1137/0210030) give classical reconstruction background. [Hellmuth, Schaller and Stadler](https://pmc.ncbi.nlm.nih.gov/articles/PMC10564800/) discuss clustering systems of phylogenetic networks. The paper gives the direct triple argument and uses cluster isomorphism for the linear algorithm. Higher-level blocks, varying taxon sets and nonbinary input graphs lie outside the decision result.

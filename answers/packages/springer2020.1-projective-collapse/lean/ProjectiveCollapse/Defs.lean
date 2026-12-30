@@ -101,7 +101,7 @@ def balancedScore (s t : ℝ) (q : Fin 3) (h : Weight) : ℝ≥0∞ :=
   if q = 0 then balancedEarly s t h else 0
 
 def thresholdWeight (τ : ℝ) : Weight := fun l => if τ ≤ l then 1 else 0
-def poissonWeight (λ : ℝ) : Weight := fun l => ENNReal.ofReal (1 - Real.exp (-λ*l))
+def poissonWeight (rate : ℝ) : Weight := fun l => ENNReal.ofReal (1 - Real.exp (-rate*l))
 
 def tailPositive (h : Weight) : Prop :=
   ∃ K : ℝ, 0 ≤ K ∧ ∃ η : ℝ≥0∞, 0 < η ∧ ∀ l : ℝ, K ≤ l → η ≤ h l
@@ -110,7 +110,7 @@ def rootWitness (K : ℝ) (η : ℝ≥0∞) : ℝ≥0∞ :=
   (1/3 : ℝ≥0∞) * (η * ProbabilityTheory.expMeasure 1 (Ioo (K+1) (K+2))) *
     ProbabilityTheory.expMeasure 3 (Ioo 0 1)
 
-def collapseProbability (λ l : ℝ) : ℝ := Real.exp (-λ*l)
+def collapseProbability (rate l : ℝ) : ℝ := Real.exp (-rate*l)
 def pathUnresolved (c : ℝ → ℝ) (ls : List ℝ) : ℝ := (ls.map c).prod
 def subdivisionCompatible (c : ℝ → ℝ) : Prop :=
   ∀ ls : List ℝ, (∀ l ∈ ls, 0 ≤ l) → pathUnresolved c ls = c ls.sum

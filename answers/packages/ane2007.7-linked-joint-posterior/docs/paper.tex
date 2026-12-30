@@ -1,242 +1,715 @@
 \documentclass[11pt]{article}
 \usepackage[T1]{fontenc}
-\usepackage{amsmath,amssymb,amsthm}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
 \usepackage[margin=1in]{geometry}
 \usepackage[hidelinks]{hyperref}
 \newtheorem{theorem}{Theorem}
-\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
 \newcommand{\E}{\mathbb E}
-\newcommand{\Prob}{\mathbb P}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\Exp}{\operatorname{Exp}}
+\newcommand{\F}{\mathcal F}
+\newcommand{\V}{\mathcal V}
+\newcommand{\Y}{\mathcal Y}
+\newcommand{\un}{\mathbf 1}
+\newcommand{\kt}{\mathsf K}
+\newcommand{\rv}{\mathsf R}
+\newcommand{\up}{\mathsf U}
+\setlength{\emergencystretch}{1.5em}
 \title{Joint inference for species trees and finite linked genealogies}
 \author{Formal Phylogenetics}
-\date{3 December 2026}
+\date{}
 \begin{document}
 \maketitle
+
 \begin{abstract}
-For a finite menu of dated species trees and a finite collection of linked
-loci, we compute the joint posterior of the species tree and the rooted
-gene-to-tree map from binary symmetric observations. We keep labelled
-descendant sets and record clades in a finite coalescent-with-recombination
-state space. A mutation-weighted version of its generator gives all
-topology-marked Fourier coefficients. An absorbing linear system and
-finite-epoch matrix exponentials evaluate these coefficients without
-coalescence-time bins or a product approximation across linked loci.
-We give truncation bounds and a three-species, two-locus example.
+How can one infer a divergent population tree and assign a topology to
+each linked gene from one alignment? A finite ancestral process tracks
+which samples each chromosome carries at each locus. Recording every
+local merger gives the joint law of the gene topologies and the observed
+sites. A sign transform turns sequence evolution into a diagonal loss on
+this process. We obtain a posterior over all ranked species trees and
+gene assignments, including a posterior transform of the continuous split
+ages under independent exponential epoch lengths. This case requires
+only linear systems and admits rational arithmetic. Fixed ages use matrix
+exponentials with explicit error bounds. A trio calculation separates
+support for a species split from the expected fraction of genes that
+display it.
 \end{abstract}
 
-\section{Model}
-An\'e et al.\ \cite[p.~423]{ane} proposed simultaneous estimation of an
-underlying divergent population tree and the gene-to-tree map (GTM), and asked
-for biologically realistic incorporation of coalescence and linkage.
-The GTM here consists of one rooted labelled topology for each locus.
-It does not specify the fully timed ancestral recombination graph.
+\section{Joint inference under linkage}
 
-Let $[n]$ label contemporaneous samples, one per species, and let $[m]$ label
-ordered loci. Each locus has one genealogy. Between consecutive loci there
-may be recombination. A candidate species tree $s$ is a rooted binary tree
-with deterministic divergence times that increase strictly along internal
-branches. Its populations merge backwards at these times; migration is
-absent. In each of finitely many epochs the recombination rate for each cut
-and the pair coalescence rate for each population are finite constants. Both
-rates are allowed to vary across epochs and populations. The final ancestral
-population has a strictly positive pair coalescence rate. Rates, durations,
-and $s$ are supplied as a finite menu of joint hypotheses, with prior mass
-$\pi_s$, so distinct menu entries can represent the same topology. Sum their
-posterior masses for the species topology.
+An\'e et al.\ \cite[p.~423]{ane} proposed using coalescent theory to
+estimate both a gene-to-tree map (GTM) and a divergent population tree.
+Their discussion identifies genetic linkage as a further source of
+dependence to model. These tasks interact. A group of genes supporting
+a split may share most of their ancestral history. Its size alone says
+little about the amount of independent evidence for that split.
 
-On each locus $j$ there are $k_j$ binary sign columns, independent conditional
-on all the marginal genealogies. Each has a uniform root sign. For column
-$a$ of locus $j$, the sign flips at known rate $\nu_{ja}$ along its
-genealogy. We assume root signs independent across columns and loci. Denote
-the total number of observed signs by $N=n\sum_j k_j$ and the observed array
-by $y$. All likelihoods below refer to these signs, including invariant
-columns.
+Here the data consist of finitely many labelled, ordered loci on a
+chromosome. The GTM gives the topology at each locus, including the locus
+labels. We compute its posterior jointly with the species tree. Rooted
+trees are convenient for the recursion. Forgetting the root gives the
+posterior for unrooted gene assignments and their concordance factors.
+The calculation integrates out recombination histories, ancestral
+coalescence times and mutation paths.
 
-\section{The topology-marked ancestral process}
-A state lists chromosomes. A chromosome consists of its population and a
-vector $(D_1,\dots,D_m)$ of subsets of $[n]$, with at least one nonempty
-entry. For each $j$, the nonempty entries partition $[n]$. Initially
-the $i$th chromosome has $D_j=\{i\}$ at all loci. At a recombination cut,
-a chromosome becomes two chromosomes carrying its material on opposite sides
-of the cut. Ignore cuts with an empty side. Two chromosomes in the same
-population merge at the pair rate, including pairs with disjoint material.
-The new vector is the coordinatewise union. If both entries at locus $j$
-were nonempty, record their union if its size lies between 2 and $n-1$.
-The records never erase previous clades. At a population boundary update
-population labels without merging the chromosomes. Stop on reaching one
-chromosome carrying all loci. At that time the recorded clades, augmented
-with the singleton clades and $[n]$, determine the rooted topology in each
-locus uniquely. Populations and records take finitely many values. There
-are at most $nm$ chromosomes because each carries at least one of the $nm$
-sample--locus labels and the nonempty entries at a locus partition the labels.
+\paragraph{Population model.}
+Take $n\ge1$ contemporaneous samples, one per species, and $m\ge1$ loci.
+A hypothesis $s$ specifies a sequence of population mergers backwards
+in time. Initially the tips occupy their labelled populations. At each
+boundary relabel the populations by a deterministic map $\phi$, keeping
+chromosomes separate. Merging population pairs down to one describes
+a ranked rooted binary species tree. Ties between disjoint mergers can
+use a common map. No migration occurs. A prior $\pi_s$ on the finite
+set of hypotheses may give mass to every ranking of every labelled
+tree. Sum over rankings to obtain unranked topology probabilities.
+A hypothesis can also specify rate classes or fixed dates.
 
-For an array $A=(A_{ja}\subseteq[n])$, define
+In an epoch, each pair of distinct chromosomes in population $p$ merges
+at rate $c_p\ge0$. Each chromosome in that population can recombine at
+a cut $d$ between loci at rate $\rho_{pd}\ge0$. Loci are internally
+nonrecombining. All rates are finite and piecewise constant, and the
+single final population has a positive pair rate. The finite epochs have
+fixed lengths or independent exponential lengths conditional on $s$.
+The latter give continuous ages by cumulative sums. These increment
+priors are part of the model.
+
+\paragraph{Observations.}
+Let $\ell(j)$ be the locus of column $j$, $1\le j\le k$. Conditional on the
+genealogies, columns have independent fair ancestral bits. A bit toggles
+on each branch at Poisson rate $\nu_j\ge0$. All sites, including invariant
+sites, enter the likelihood. Write $\Y=\{0,1\}^{k\times n}$, with
+addition $\oplus$ modulo two, and $N=nk$. The resulting sign in position
+$(j,i)$ of $y$ is $(-1)^{y_{ji}}$.
+
+The central computation is Theorem~\ref{thm:likelihood}. For each even
+mask it needs one ancestral linear system and one operator per earlier
+epoch. Theorem~\ref{thm:duration} explains why a continuous age prior can
+make the calculation simpler than conditioning on known dates.
+
+\section{What a chromosome must remember}
+
+A chromosome $b$ has a population and descendant sets $D_b(l)\subseteq[n]$
+at the loci. A state $u$ comprises a finite set of chromosomes and a
+record $h_l$ of internal clades at each locus. The state space $\V$
+requires that each chromosome carry material somewhere and that each
+sample at each locus occur on exactly one chromosome. The initial state
+$u_0$ has one chromosome per tip carrying that singleton at every locus,
+and empty records.
+
+At a cut $d$ replace the chromosome by its restrictions to the loci
+before $d$ and the loci at or after $d$. Ignore a cut with an empty
+side. A coalescence replaces two chromosomes by their coordinatewise
+union in the same population, even if the chromosomes carry disjoint
+material. At locus $l$, if the merging blocks are both nonempty,
+insert their union into $h_l$ when its size is between $2$ and $n-1$.
+Stop at one chromosome. We retain all ancestral material up to this
+common stopping rule, including full blocks above their local roots.
+
+\begin{proposition}[Finite states]\label{prop:states}
+The initial state is valid. Coalescence, a legal cut and population
+relabelling preserve validity. A merge decreases the chromosome count
+and preserves all existing records. Relabelling preserves the count.
+There are at most $nm$ chromosomes.
+\end{proposition}
+\begin{proof}
+Each of the $nm$ labelled sample and locus pairs has a unique initial
+carrier. A merger sends all pairs from its two inputs to their union.
+A legal cut sends each pair to the restriction containing its locus.
+Every output has some pair, which prevents coincidences with any other
+output. Relabelling leaves carriers distinct for the same reason.
+Thus the map from pairs to carriers remains surjective. The record
+update only inserts clades. All labels and sets used in a state are
+finite.
+\end{proof}
+
+\begin{proposition}[Topology records]\label{prop:trees}
+At each locus the current partition and records describe a forest
+obtained by binary unions from singletons. At termination the records,
+with the tips and full set restored, specify the rooted gene tree.
+\end{proposition}
+\begin{proof}
+Index the current blocks by assigning to each tip the block containing it.
+The initial forest consists of singleton leaves. Relabelling and cutting
+leave this assignment unchanged. A merger involving an empty entry at
+the locus leaves it unchanged too. Otherwise the two entries are nonempty
+disjoint blocks. Give all their tips the union as their block and join
+their forest roots under the new clade. This records precisely every
+proper internal node. At termination every tip has the full block.
+In a tree formed by these unions, the parent of each proper clade is
+its smallest strict superset among the clades. This reconstructs the
+tree, with a single leaf when $n=1$.
+\end{proof}
+
+\section{Finite absorbing systems}
+
+Matrices act on column vectors. Call $P$ substochastic if its entries
+are nonnegative and $P\un\le\un$. Call it transient if
+$P^b\un\le r\un$ for some integer $b\ge0$ and $r<1$.
+
+\begin{lemma}[Rank and comparison]\label{lem:transient}
+Suppose $P$ is substochastic. If every row has sum less than one or a
+positive entry leading to a strictly smaller nonnegative integer rank,
+then $P$ is transient. For any transient substochastic $P$,
+$f\ge Pf$ implies $f\ge0$.
+\end{lemma}
+\begin{proof}
+Powers are substochastic by multiplication. Induct on $b$ to see that
+$(P^b\un)_i<1$ whenever the rank of $i$ is less than $b$. At the induction
+step a deficient row suffices. In a full row, the positive weight on a
+smaller rank makes the inequality strict. Choose $b$ larger than every
+rank and take the maximum row sum. The empty space is vacuous.
+For comparison, iterate the inequality to $f\ge P^bf$. At a negative
+minimum $a$ of $f$ this would give $a\ge ra>a$.
+\end{proof}
+
+\begin{theorem}[Absorbing payoff]\label{thm:absorption}
+For a transient substochastic $P$ and any payoff $g$, the equation
+$f=g+Pf$ has a unique solution $\rv(P,g)$. For every $b\ge0$,
 \[
- \chi_A(y)=\prod_{j,a}\prod_{i\in A_{ja}}y_{jai},\qquad
- v_A(u)=2\sum_{j,a}\nu_{ja}\sum_{\text{chromosomes }b\text{ in }u}
-                 \mathbf 1\{|D_{bj}\cap A_{ja}|\text{ is odd}\}.
+ f-\sum_{j=0}^{b-1}P^jg=P^bf.
 \]
-Only arrays with all $|A_{ja}|$ even are used. Then $v_A$ vanishes on
-terminal states. In an epoch with row generator $Q$ on the marked states,
-write $B_A=Q-\operatorname{diag}(v_A)$. At the start of the final epoch put
-terminal boundary values equal to $1$ on states with the desired GTM $h$
-and $0$ on other terminal states. On the states with more than one chromosome
-solve the linear system obtained by setting $B_A f=0$. Propagate these values
-back to the initial state, using each earlier epoch's $e^{tB_A}$ and
-pullbacks under the deterministic population relabellings. Write the result
-as $F_s(A,h)$.
-
-\begin{theorem}[Joint likelihood]
-\label{thm:likelihood}
-The root system has a unique solution. The resulting coefficients and
-the joint likelihood under candidate $s$ satisfy
-\[
- F_s(A,h)=\E_s[\mathbf 1\{H=h\}\chi_A(Y)],\qquad
- \Prob_s(Y=y,H=h)=2^{-N}\sum_{A:\ |A_{ja}|\text{ all even}}
-                              \chi_A(y) F_s(A,h).
-\]
-Thus if $Z=\sum_{s,h}\pi_s\Prob_s(Y=y,H=h)>0$, the normalized weights
-$\pi_s\Prob_s(Y=y,H=h)/Z$ are the joint posterior on species-tree
-hypotheses and GTMs.
+For $g\ge0$ the nonnegative series $\sum_{j\ge0}P^jg$ sums to $f$.
 \end{theorem}
 \begin{proof}
-On each marginal genealogy, each sign is the root sign times independent
-sign changes along its ancestral path. An edge contributes its sign
-multiplier to $\chi_A$ exactly when an odd number of selected descendants
-use it. The multiplier has mean $e^{-2\nu_{ja}t}$ on length $t$.
-An odd-sized $A_{ja}$ gives zero conditional expectation by averaging the
-root sign. For even subsets, the conditional expectation over all signs
-is $\exp(-\int v_A(U_t)\,dt)$, because between events the recorded
-descendants remain constant. Above its marginal root a locus has every
-descendant in one lineage and contributes no killing. The product formula
-uses independence of mutations conditional on the genealogies; the
-genealogies themselves follow one shared ancestral process.
-
-The rate-weighted conditional expectation over a finite epoch obeys the
-backward equation with generator $B_A$. This follows by conditioning on
-the first infinitesimal step, including an additional killing event at
-rate $v_A$. The deterministic relabelling contributes the pullback.
-At the root, from each transient state there is a positive probability
-of making only coalescences until termination in at most $nm-1$ jumps.
-The minimum over the finitely many states of these positive path
-probabilities is positive. The transient chain therefore exits almost
-surely; the version with killing also exits almost surely. First-step
-conditioning gives the stated root system. In the homogeneous root epoch
-its embedded transient transition matrix has a power with maximum row
-sum strictly less than one, so the first-step equations have a unique
-solution. They are equivalent to the generator equations after dividing
-by the positive total rates. These identities yield the coefficient.
-Fourier inversion on the $N$ sign coordinates and Bayes' formula give
-the remainder.
+Apply Lemma~\ref{lem:transient} to a null vector of $I-P$ and its
+negative. A square injective linear map is surjective. Substitution
+gives the remainder identity. For $g\ge0$, comparison gives $f\ge0$,
+so the increasing partial sums are bounded by $f$. Their limit satisfies
+the same equation by finite row summation and hence equals $f$.
 \end{proof}
 
-\begin{proposition}[Truncation]
-\label{prop:truncation}
-In each finite epoch choose $\Lambda\ge\max_u(-B_A(u,u))$ with
-$\Lambda>0$, and approximate $e^{tB_A}$ by
+\section{Recording mutations without storing the history}
+
+For a mask $A=(A_j)_{j=1}^k$ of subsets of $[n]$, write
 \[
- T_b=e^{-\Lambda t}\sum_{r=0}^b\frac{(\Lambda t)^r}{r!}
-                                  (I+B_A/\Lambda)^r .
+ \chi_A(y)=\prod_j\prod_{i\in A_j}(-1)^{y_{ji}},\qquad
+ (\F_A f)(u)=\sum_{y\in\Y} f(u,y)\chi_A(y).
 \]
-The coefficient error from these replacements is at most the sum of their
-Poisson tails, plus any certified uniform error in the root boundary values.
-If these bounds are at most $\varepsilon$ for every even array, each joint
-probability in Theorem~\ref{thm:likelihood} has absolute error at most
-$2^{-\sum_j k_j}\varepsilon$.
+A mask is even when every $|A_j|$ is even. A mutation on a chromosome
+toggles all descendant bits at the appropriate locus and column. Its
+offset $d$ in $\Y$ is zero elsewhere. Let $\eta$ be the distribution of
+the array constant down each column with independent fair column bits.
+
+\begin{lemma}[Branch parity]\label{lem:characters}
+In a product of selected leaf signs, an edge multiplier in column $j$
+appears precisely when its descendant block $D$ meets $A_j$ in odd
+cardinality. For the toggle offset $d$,
+\[
+ 1-\chi_A(d)=2\ind\{|D\cap A_j|\text{ odd}\},\qquad
+ \sum_y\eta(y)\chi_A(y)=\ind\{A\text{ even}\}.
+\]
+For a simultaneous toggle in two columns on the same block the loss
+is two exactly when the two parities differ, and zero otherwise.
+\end{lemma}
+\begin{proof}
+Multiply the ancestral sign and path multipliers for each selected tip,
+then collect by edge. Each squared sign equals one. The ancestral sign
+has exponent $|A_j|$, so independent averaging leaves precisely the even
+masks. The sign of the double toggle is the product of its two signs.
+\end{proof}
+
+Consider a discrete event clock. Let $G$ be its substochastic graph
+matrix, including idle ticks, and let $w_u(d)\ge0$ be the probabilities
+assigned to mutation offsets out of the diagonal budget. Require
+$2\sum_d w_u(d)\le G_{uu}$. An idle tick has zero offset. Define
+\[
+ \begin{aligned}
+ R_{uv}(d)&=\ind\{d=0\}G_{uv}
+ +\ind\{u=v\}\biggl(w_u(d)-\ind\{d=0\}\sum_e w_u(e)\biggr),\\
+ K_{(u,y),(v,z)}&=R_{uv}(y\oplus z),\qquad P_A(u,v)=\sum_d R_{uv}(d)\chi_A(d).
+ \end{aligned}
+\]
+For an outcome at the far end of the next tick with pattern $z$, the
+pattern before the tick is $z\oplus d$. Thus $K$ propagates the law of
+the remaining pattern backwards through the recursion. It gives a direct
+nonnegative calculation against which to interpret $P_A$.
+
+\begin{proposition}[One tick]\label{prop:events}
+The matrices $K$ and $P_A$ are substochastic. The row sum of $K$ at
+$(u,y)$ is the row sum of $G$ at $u$, and
+\[
+ P_A=G-\diag\!\left(\sum_d w_u(d)(1-\chi_A(d))\right),\qquad
+ \F_A(K f)=P_A\F_A f .
+\]
 \end{proposition}
 \begin{proof}
-$P=I+B_A/\Lambda$ is nonnegative with row sums at most one, and thus
-$\|P^r\|_\infty\le1$. Expanding the exponential proves the tail bound.
-All the exact epoch, truncated epoch, and relabelling operators are
-contractions in the supremum norm. Telescope the propagators on boundary
-values in $[0,1]$. The absolute signed sum after inversion has
-$2^{N-\sum_j k_j}$ terms. This proves the claimed bound.
+The budget makes $R$ nonnegative, and summing over offsets gives $G$.
+Translation by a fixed pattern permutes $\Y$, yielding the row sum.
+The signed diagonal loss lies between zero and $2\sum_d w_u(d)$.
+For the transform, fix $v,z$ in the sum over $y$ and substitute
+$d=y\oplus z$. Since $\chi_A(y)=\chi_A(d)\chi_A(z)$, summing over
+$d$ gives the indicated entry of $P_A$.
 \end{proof}
 
-For rational rates the root system can be solved in rational arithmetic.
-With computable durations the Poisson tails and exponential factors can
-be enclosed to arbitrarily small precision. Given nonnegative lower and
-upper enclosures $\ell_{s,h}, u_{s,h}$ for the unnormalized posterior
-weights, the ratio lies between $\ell_{s,h}/\sum u_{s',h'}$ and
-$u_{s,h}/\sum\ell_{s',h'}$ whenever $\sum\ell_{s',h'}>0$.
 
-\begin{proposition}[An identifiable clock subclass]
-\label{prop:clock}
-Suppose the pair coalescence rate is the same $c>0$ in all populations,
-and one column has flip rate $\nu>0$. Let $d_{i\ell}$ denote the
-species divergence time of samples $i\ne\ell$. Then
+\section{The coalescent kernel}
+
+For any ordered pair $b\ne b'$ give the merge half the unordered rate,
+zero for different populations. Give each allowed cut its prescribed
+rate. Let $a_{uv}$ sum the intensities of all events from $u$ to $v$,
+and $a_u$ sum all legal intensities at $u$. In a nonterminal row use
 \[
- \E[Y_iY_\ell]=e^{-4\nu d_{i\ell}}\frac{c}{c+4\nu}.
+ Q_{uv}=a_{uv}-\ind\{u=v\}a_u,\qquad
+ v_A(u)=2\sum_j\nu_j\sum_{b\in u}
+          \ind\{|D_b(\ell(j))\cap A_j|\text{ odd}\}.
 \]
-The pair moments identify the rooted species topology when internal branch
-lengths are positive, even if $c$ and $\nu$ are unknown. They identify the
-dated tree if $c$ and $\nu$ are known.
+Here $b\in u$ ranges over chromosomes. Put $Q=0$ on terminal rows.
+Use a common clock rate $L>0$ within the epoch satisfying
+\[
+ L\ge a_u+2\sum_j\sum_{b\in u}\nu_j
+ \quad\text{for every state }u.
+\]
+At an active state set $G=I+Q/L$. Give each chromosome and column
+toggle weight $\nu_j/L$, adding weights for coincident offsets. Empty
+blocks give idle toggles. A terminal row has no flips. Use the identity
+there in a finite epoch and a zero row in the final absorbing system.
+At the final epoch all reachable chromosomes are in one population.
+For matrix rows indexed by unreachable states the same positive pair
+rate can be used regardless of stored labels.
+
+\begin{theorem}[Construction of the marked kernel]\label{thm:process}
+The clock exists and gives admissible event probabilities. The
+population map at the end of each finite epoch acts by pullback. For an
+even mask, with $B_A=Q-\diag(v_A)$,
+\[
+ P_A=I+B_A/L
+\]
+in finite epochs and on active rows in the final epoch. In the final
+population each active state has a positive graph entry to a smaller
+chromosome count.
+\end{theorem}
+\begin{proof}
+Every legal event has exactly one valid destination by
+Proposition~\ref{prop:states}, so $\sum_v a_{uv}=a_u$. A finite common
+bound exists even when all rates vanish. Each idle diagonal covers twice
+the flip budget and all other weights are nonnegative. Relabelling is
+a deterministic map between valid states, so a continuation value at
+a boundary is evaluated at the relabelled state. By
+Proposition~\ref{prop:events} and Lemma~\ref{lem:characters}, the
+diagonal loss is $v_A/L$. A single carrier contains every sample at
+every locus, giving zero loss for even masks. At the root any distinct
+pair merges with positive probability and decreases the rank.
+\end{proof}
+
+Running independent Poisson ticks at rate $L$ realizes the specified
+coalescent and mutation clocks. Conditional on a state, independently
+mark each tick by the event probabilities until the next effective
+change. Thinning gives the prescribed rates. Every bounded interval has
+finitely many ticks almost surely. Conditional on the chromosome paths,
+the toggles are independent Poisson changes along the marginal branches.
+Toggles above a local root shift a whole fair column and do not affect
+its law. Thus the process on patterns implements the finite-site model.
+The same algebra permits a pair of bits per site with separate rates for
+each single toggle and for their simultaneous toggle. This gives the
+symmetric four-state group model by assigning these offsets a sufficient
+diagonal budget.
+
+\paragraph{Ancestral boundary.}
+Write $H$ for the GTM and $h$ for a proposed value. Allow all finite
+clade records as possible labels. At state $u$ set $g_h(u)=1$ if
+$u$ is terminal and has record $h$, and zero otherwise. In the final
+population form
+\[
+ f_h=\rv(K,g_h\eta),\qquad F_{A,h}=\rv(P_A,g_h),
+ \qquad (g_h\eta)(u,y)=g_h(u)\eta(y).
+\]
+
+\begin{proposition}[Root law]\label{prop:root}
+These solutions exist uniquely. The entries of $f_h$ are nonnegative,
+$\sum_{h,y}f_h(u,y)=1$ for each $u$, and
+$\F_A f_h=\ind\{A\text{ even}\}F_{A,h}$.
+For even masks the masked system on active rows is $B_AF_{A,h}=0$
+with terminal values given by the desired topology indicator.
 \end{proposition}
 \begin{proof}
-At the column's locus the focal ancestors cannot coalesce before
-$d_{i\ell}$. After that time they remain in the same population. As long as
-they are distinct the two chromosomes carrying the focal ancestral copies
-are one eligible pair, merging at rate $c$. Other events may change
-their carriers but do not change this rate. The waiting time after
-$d_{i\ell}$ is exponential with rate $c$, independent of the recombination
-rates. The path across the two samples has length twice the focal
-coalescence time. Averaging its sign expectation proves the formula.
-The strictly decreasing map of divergence times preserves every rooted
-triple comparison. For a rooted binary tree, these comparisons specify
-the tree: the equivalence classes from all thresholds of the divergence
-time matrix are exactly the clades. The same classes can be read in
-reverse threshold order from the pair moments, including simultaneous
-splits at disjoint branches.
+Terminal rows have zero mass. At any active row the positive move to a
+smaller rank has zero offset and changes chromosome state, so it survives
+in both $K$ and $P_A$. Lemma~\ref{lem:transient} and
+Theorem~\ref{thm:absorption} give uniqueness and nonnegativity.
+Transform the full equation using Proposition~\ref{prop:events} and
+average the terminal signs by Lemma~\ref{lem:characters}. The transformed
+payoff vanishes on odd masks. Uniqueness gives the asserted formula.
+For the empty mask $P_A=G$. Sum over marks. The constant one solves
+the resulting equation because terminal rows pay one and all other
+rows have mass one. Finally write the active equation as
+$F_{A,h}=(I+B_A/L)F_{A,h}$.
 \end{proof}
 
-\section{Relation to earlier work and limits}
-Slatkin and Pollack \cite[pp.~1980--1982]{slatkin} derive two-locus
-gene-topology concordance probabilities for a known three-species
-tree. Lohse, Harrison, and Barton \cite[Eq.~(5), Eqs.~(17)--(19)]{lohse}
-use ancestral-material states to compute the branch-length Laplace
-transform, including coupled linear equations for recombination.
-Our construction uses that generator idea, retains enough history to
-select every GTM, treats deterministic population boundaries exactly, and
-specializes the transform to even sign moments for finite-site likelihoods.
-It explicitly normalizes across candidate species topologies and GTMs.
+\section{Fixed and continuous split dates}
 
-The \texttt{*BEAST} posterior of Heled and Drummond \cite[p.~572,
-Eq.~(1)]{beast} jointly estimates the species topology and gene trees,
-with free interlocus recombination. TRAILS \cite[Fig.~1D and
-Methods]{trails} uses linked observations and decodes local gene topology
-and binned coalescence times relative to a specified three-species
-backbone and outgroup. The MS-SMC of McKenzie and Eaton
-\cite[Discussion]{mckenzie} fits species tree parameters from ARG
-waiting distances, and identifies joint inference from sequence
-data as a remaining challenge.
+Write $p_j(x)=e^{-x}x^j/j!$ for the Poisson weights. Matrices in this
+section are finite and real.
 
-The state space, topology marks and Fourier sum all grow rapidly. The
-construction does not establish a scalable genome-wide method, a general
-identifiability result, continuous parameter inference or a method for
-placing breakpoints within a locus. The clock calculation concerns
-population moments rather than convergence of an in-sample estimate under
-genome-scale dependence.
-\paragraph{Synthetic check.}
-The accompanying Python calculation uses three species, two linked loci,
-one sign column at each locus, split times $0.25$ and $0.9$, coalescence
-rate $1$ and flip rate $0.4$. The candidates assign the two split times
-to each rooted trio in turn. At recombination rate $0.7$, with observation
-$(+,+,-)$ at both loci and uniform prior on candidates, the posterior
-mass on the species cherry $\{1,2\}$ is about $0.50726$; the other
-two candidates have mass about $0.24637$ each. Under the first candidate,
-the unconditional probability of equal locus topologies is about $0.67088$.
-At zero recombination both GTM entries are necessarily equal. The product
-of separate one-locus distributions would assign about $0.51437$ to
-disagreement for the same divergence times. The program uses floating-point
-arithmetic and checks the pair-moment formula and the known single-locus
-three-species topology law.
+\begin{proposition}[Fixed interval]\label{prop:fixed}
+For $P=I+B/L$ and $L>0$,
+\[
+ \exp(tB)=\sum_{j\ge0}p_j(Lt)P^j,\qquad
+ \sum_{j\ge0}p_j(x)y^j=\exp(x(y-1)).
+\]
+\end{proposition}
+\begin{proof}
+The matrices $-LtI$ and $LtP$ commute and add to $tB$. Multiply
+their exponentials and expand the second one by its absolutely
+convergent power series. The scalar identity follows by expanding
+$\exp(xy)$.
+\end{proof}
 
-\paragraph{Credits.} Original question by C\'ecile An\'e, Bret Larget,
-David A. Baum, Stacey D. Smith, and Antonis Rokas. The-Anh Vu-Le directed
-the catalogue investigation. OpenAI Codex developed this draft argument,
-synthetic implementation, and Lean statement draft.
+For a substochastic $P$ denote the fixed operator by
+$\up_x(P)=\exp(x(P-I))$, $x\ge0$. For $0\le q<1$ write
+$\kt_q(P)v=\rv(qP,(1-q)v)$. The weights of these operators are
+$p_j(x)$ and $(1-q)q^j$, respectively.
+
+\begin{theorem}[Duration mixtures and tilted ages]\label{thm:duration}
+For any finite continuation vector $v$, each operator sends $v$ to the
+sum of $P^jv$ against its weights. For an independent epoch length
+$T\sim\Exp(\lambda)$, $\lambda>0$, and $r\ge0$, set
+$q=L/(L+\lambda+r)$. Then
+\[
+ \begin{aligned}
+ \E[e^{-rT}p_j(LT)]&=\frac{\lambda}{L+\lambda+r}\,q^j,\\
+ \E[e^{-rT}\up_{LT}(P)v]&=\frac{\lambda}{\lambda+r}\,\kt_q(P)v.
+ \end{aligned}
+\]
+\end{theorem}
+\begin{proof}
+The fixed formula is Proposition~\ref{prop:fixed}. Since
+$\|P^jv\|_\infty\le\|v\|_\infty$, the geometric series converges
+absolutely. Separating its initial term yields the equation with
+payoff $(1-q)v$ and kernel $qP$, unique by
+Theorem~\ref{thm:absorption}. For the integral of a single term use
+\[
+ \frac{\lambda L^j}{j!}
+ \int_0^\infty t^j e^{-(L+\lambda+r)t}\,dt
+ =\frac{\lambda L^j}{(L+\lambda+r)^{j+1}}.
+\]
+After multiplication by $\|v\|_\infty$ these integrals give a summable
+majorant. Interchange sum and integral and use
+$\lambda/(L+\lambda+r)=\lambda(1-q)/(\lambda+r)$.
+\end{proof}
+
+For each earlier epoch pull back by its relabelling $\phi$, leaving $y$
+unchanged in the full law. Apply its duration operator with $K$ or
+$P_A$ respectively. A known length $t$ uses $\up_{Lt}$ and an
+exponential length uses $\kt_{L/(L+\lambda)}$.
+
+\begin{proposition}[Propagation]\label{prop:epochs}
+For every continuation, transforming its propagated full array is the
+same as propagating its transform by the corresponding masked operator.
+Each epoch preserves unit mass over marks and patterns.
+\end{proposition}
+\begin{proof}
+Relabelling acts on the chromosome index alone. Iterate
+Proposition~\ref{prop:events} for any given number of ticks and sum by
+Theorem~\ref{thm:duration}. For the empty mask the graph matrix has
+row sums one in every finite epoch, so each power preserves the constant
+one. The mixing weights sum to one.
+\end{proof}
+
+\section{Likelihood, posterior and estimates}
+
+For a hypothesis $s$ begin with $f_h$ and $F_{A,h}$ in the root
+population. Apply the finite epochs in reverse order, from the oldest to
+the youngest, and evaluate at $u_0$. Denote the results by $J_s(y,h)$
+and $C_s(A,h)$, respectively.
+
+\begin{theorem}[Joint law]\label{thm:law}
+The array $J_s$ is a probability distribution supported on valid
+gene trees at all loci. Its coefficients are
+\[
+ \sum_y J_s(y,h)\chi_A(y)=
+ \begin{cases}C_s(A,h)&A\text{ even},\\0&\text{otherwise}.\end{cases}
+\]
+In particular $C_s(A,h)=\E_s[\ind\{H=h\}\chi_A(Y)]$ for even $A$.
+\end{theorem}
+\begin{proof}
+At the root, Theorem~\ref{thm:absorption} expresses the law as a sum
+over the number of steps before the terminal payoff.
+Proposition~\ref{prop:root} gives the mass and transformed values there.
+By Proposition~\ref{prop:events} every nonzero full transition keeps
+the chromosome state or follows an allowed event. The mixtures in
+Theorem~\ref{thm:duration} therefore propagate nonnegative probabilities
+over sequences of events. Starting at the tips, the records are valid
+forests along every such sequence and the terminal payoff requires
+complete trees by Proposition~\ref{prop:trees}. Equivalently, for an
+impossible mark the payoff vanishes on states with valid forests. Every
+power used in the recursion then vanishes there on that payoff.
+Induct over the finite epochs using Proposition~\ref{prop:epochs} for
+mass and coefficients. Zero coefficients stay zero.
+\end{proof}
+
+\begin{theorem}[Joint likelihood and posterior]\label{thm:likelihood}
+For observed $y$, define
+\[
+ \widehat J_s(y,h)=2^{-N}\sum_{A\text{ even}}\chi_A(y) C_s(A,h).
+\]
+Then $\widehat J_s(y,h)=J_s(y,h)$. If
+$Z(y)=\sum_{s,h}\pi_s\widehat J_s(y,h)>0$, the weights
+\[
+ W_y(s,h)=\frac{\pi_s\widehat J_s(y,h)}{Z(y)}
+\]
+sum to one and give the posterior of the species hypothesis and GTM.
+\end{theorem}
+\begin{proof}
+Summing over all masks independently selects or skips each bit. Hence
+\[
+ \sum_A\chi_A(y)\chi_A(z)
+ =\prod_{j,i}\bigl(1+(-1)^{y_{ji}+z_{ji}}\bigr)
+ =2^N\ind\{y=z\}.
+\]
+For any marked array with vanishing odd coefficients, insert its full
+coefficient sum, exchange finite sums and apply this identity at fixed
+mark. The omitted coefficients are zero. Theorem~\ref{thm:law} supplies
+this condition and the coefficients for $J_s$. Substituting the
+recovered entries in Bayes' formula and summing gives the claim.
+\end{proof}
+
+\paragraph{Inference on dates.}
+To obtain the joint posterior Laplace transform at arguments $r_i\ge0$
+for the epoch lengths $T_i$, use the tilted operators of
+Theorem~\ref{thm:duration}, including their scalar factors. For fixed
+lengths include $e^{-r_iT_i}$. The resulting numerator divided by the
+\emph{untilted} evidence is
+\[
+ \E\!\left[\ind\{S=s,H=h\}
+     \exp\!\left(-\sum_i r_iT_i\right)\,\middle|\,Y=y\right].
+\]
+Indeed each independent duration is integrated with its own factor in
+the finite composition. To transform the age of a split, use a common
+argument for all increments from the tips to that split and zero
+elsewhere. This gives continuous date information even after summing
+over marks. With rational rates, prior weights and exponential
+parameters, the untilted calculation and transforms at rational arguments
+require only rational operations.
+
+\begin{proposition}[Estimates and concordance]\label{prop:estimation}
+A posterior mode of a finite label minimizes the probability of an
+incorrect choice. For unrooted trees choose a reference tip and represent
+each split by its side excluding that tip, discarding trivial splits.
+This identifies precisely complementary sides. For a proper split $B$
+let $I_l(B,h)$ indicate its presence at locus $l$. The estimator
+\[
+ \frac1m\sum_l\sum_{s,h} W_y(s,h) I_l(B,h)
+\]
+minimizes posterior squared error for the fraction of sampled genes
+displaying $B$.
+\end{proposition}
+\begin{proof}
+An incorrect choice has probability one minus the selected label's
+posterior mass. The two sides of a split give the same side excluding
+the reference, and only a set and its complement can give that side.
+In particular the two edges adjacent to a binary root yield at most one
+copy of a split. Exchange the sums to obtain the posterior mean of
+$m^{-1}\sum_l I_l(B,H)$. For any scalar $X$ with mean $a$ under a
+finite probability law,
+$\E[(X-z)^2]=\E[(X-a)^2]+(z-a)^2$ by expansion.
+\end{proof}
+
+One can take a mode of $(s,h)$ or sum posterior mass over nuisance
+variables before taking a mode. In particular, summing over rooted
+refinements before maximizing gives a mode for the unrooted GTM.
+
+
+\section{Numerical error}
+
+\begin{proposition}[Truncation and normalization]\label{prop:truncation}
+In a fixed epoch take any $L>0$ making $P=I+B/L$ substochastic.
+For $t\ge0$, $\|v\|_\infty\le1$,
+\[
+ \left\|\left(e^{tB}-\sum_{j=0}^b p_j(Lt)P^j\right)v\right\|_\infty
+ \le 1-\sum_{j=0}^b p_j(Lt).
+\]
+For an even mask the error in a score is at most the uniform error at
+the root plus the sum of all discarded epoch masses, including geometric
+tails if used. If this bound is at most $\varepsilon$ for every even mask,
+the absolute error of each joint entry is at most $2^{-k}\varepsilon$.
+For any nonnegative intervals $l_i\le w_i\le u_i$ enclosing unnormalized
+posterior weights, with $\sum_i l_i>0$,
+\[
+ \frac{l_i}{\sum_j u_j}\le\frac{w_i}{\sum_j w_j}
+                   \le\frac{u_i}{\sum_j l_j}.
+\]
+\end{proposition}
+\begin{proof}
+Each power of a substochastic matrix contracts the supremum norm.
+Proposition~\ref{prop:fixed} bounds the fixed tail by summing its
+nonnegative weights. An even root score has absolute value at most
+one by Proposition~\ref{prop:root}, since each character has modulus
+one. The substochastic kernels of Proposition~\ref{prop:events} and
+the mixtures of Theorem~\ref{thm:duration} preserve this bound on exact
+continuations. For each epoch first truncate on the exact continuation
+and then replace it by its approximation. The truncated operator and
+the relabelling both have norm at most one. Induction adds the errors.
+For $n\ge1$, in each column the numbers of even and odd subsets agree
+by toggling a fixed tip, or by expanding $(1-1)^n$. The inversion
+uses $(2^n/2)^k$ terms with coefficient magnitude $2^{-nk}$.
+Monotonicity in each numerator and denominator gives the intervals.
+\end{proof}
+
+For an even mask one can choose $L$ individually for the killed matrix
+by bounding $-B_{uu}$ from above. The larger budget in the stochastic
+construction has the separate purpose of realizing all masks on the
+same event clock. For rational rates solve the root system exactly or
+bound a truncated root sum by the maximum surviving row mass using
+Theorem~\ref{thm:absorption}. With computable durations enclose the
+exponential factors as well as the Poisson tails. A floating-point
+summation alone does not certify rounding error.
+
+\section{A clock identifiable from one-column moments}
+
+Assume all within-population pair rates are $c>0$ and one column has
+constant flip rate $\nu>0$. Fix a dated species tree. Let $d_{ij}$ be
+the divergence age of samples $i\ne j$. At the column's locus call a
+pair joined if both samples have the same carrier.
+
+\begin{proposition}[Pair hazard]\label{prop:hazard}
+Before joining, a pair joins at rate zero up to its divergence age and
+at rate $c$ thereafter. Joining persists. The waiting time beyond
+$d_{ij}$ is exponential with rate $c$ for any recombination rates.
+\end{proposition}
+\begin{proof}
+Assign each sample its current population by composing the population
+maps from its tip. Every carrier of that sample at every locus has the
+assigned label. This holds initially, survives within-population mergers
+and cuts, and commutes with relabelling. A cut leaves both samples on
+the same restriction once joined. By Proposition~\ref{prop:states},
+before joining there are distinct unique carriers at the locus. Only merging these carriers can join the
+pair. The two orders contribute half rates, summing to the stated rate.
+
+Let $v$ indicate that the pair is still separate and
+$P$ denote the tick matrix on chromosome states. On the closed set of
+states with the assigned labels, $Pv=(1-c/L)v$ whenever the labels
+agree. Use an idle terminal row for this survival calculation.
+Induction gives $P^jv=(1-c/L)^jv$ there. The Poisson factor in
+Proposition~\ref{prop:fixed} yields $e^{-ct}v$ over an interval of
+length $t$. Before the labels agree the factor is one. Boundaries
+preserve separation and multiply the survival factors over successive
+epochs, giving the asserted wait.
+\end{proof}
+
+For a pair with most recent common ancestor at time $d_{ij}+t$, the
+two paths have total length $2(d_{ij}+t)$. Each Poisson sign multiplier
+on a length $a$ has expectation $e^{-2\nu a}$ by the scalar generating
+function at $-1$. Combining this observation with
+Proposition~\ref{prop:hazard} gives the integral below.
+
+\begin{proposition}[Moment inversion]\label{prop:clock}
+Writing $Y_i$ for the sign in the chosen column, the pair moment is
+\[
+ \E[Y_iY_j]=M(d_{ij}),\qquad
+ M(d)=\int_0^\infty e^{-4\nu(d+t)}ce^{-ct}\,dt
+      =e^{-4\nu d}\frac{c}{c+4\nu}.
+\]
+For $d\ge0$ this belongs to $(0,1]$. The pair moments identify the
+rooted topology when internal branches have positive lengths even if
+$c$ and $\nu$ are unknown. With these rates known they recover the
+dated tree.
+\end{proposition}
+\begin{proof}
+Factor out $ce^{-4\nu d}$ and integrate the exponential of
+$-(c+4\nu)t$. The stated range follows and $M$ is strictly decreasing.
+For any distinct $i,j$ the clade of their common ancestor is the ball
+$\{i\}\cup\{a\ne i:d_{ia}\le d_{ij}\}$. Its moment description uses
+$M(d_{ia})\ge M(d_{ij})$. A tip outside the clade diverges strictly
+earlier because internal branches have positive length. Every internal
+node admits a pair across its children. Together with the tips these
+balls give all clades, including when disjoint splits have equal ages.
+For calibrated rates the age is
+$\log(M(d)(c+4\nu)/c)/(-4\nu)$.
+\end{proof}
+
+This is identification from a population law conditional on a dated
+tree. It makes no assertion of consistency from one linked realization.
+
+\section{A linked trio}
+
+Take species $A,B,C$, two loci, a single binary column per locus, and
+observation $(+,+,-)$ twice. Each candidate cherry has prior $1/3$.
+Set $c=1$, $\nu=2/5$ and the cut rate to $7/10$ throughout.
+For fixed ages take $1/4$ and $9/10$. For continuous ages take
+independent lengths with rates $4$ and $20/13$, giving the same prior
+mean ages. The table compares the two inferences.
+
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Quantity & Fixed ages & Continuous ages\\
+\midrule
+Posterior species cherry $AB$ & 0.5072622 & 0.4850559\\
+Posterior species cherry $AC$ or $BC$, each & 0.2463689 & 0.2574721\\
+Prior probability of equal gene trees & 0.6708827 & 0.7015118\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Under the continuous prior, the joint mode has $AB$ as the species
+cherry and as both gene cherries, with mass $0.3307260$. Posterior
+agreement between the two loci is $0.7138810$. The expected fraction
+of genes with rooted cherry $AB$ is $0.5549574$. Thus a gene fraction
+above one half can coexist with species support below one half.
+For species root age $R$, the posterior mean of $e^{-R}$ is $0.4512068$.
+With only three leaves the unrooted topology is trivial, so these
+comparisons use rooted records.
+
+At zero recombination the two gene trees agree almost surely.
+Multiplying independent one-locus laws at the fixed ages would put
+probability $0.5143732$ on disagreement. As marginal checks, at
+internal length $t$ the species cherry has gene probability
+$1-2e^{-t}/3$ and each other cherry has probability $e^{-t}/3$.
+Indeed the sister pair survives the internal branch with probability
+$e^{-t}$, after which each pair is first with probability $1/3$.
+For a length with prior rate $\lambda$ replace $e^{-t}$ by
+$\lambda/(\lambda+1)$.
+
+The accompanying programs solve forward flow equations in blocks of
+fixed marginal partitions and populations. Within a block, crossovers
+and mergers of disjoint material can cycle. A merger that joins
+marginal blocks strictly reduces their total count, so subsequent blocks
+can be processed in decreasing order. For boundary rate $\lambda$,
+the integrated residence vector $x$ on a block solves
+$(\lambda I-B_{\rm block}^{\mathsf T})x=b$ for incoming column mass $b$.
+Route the boundary mass $\lambda x$ to the next epoch and route exits
+to smaller blocks using the individual rates times residence.
+At the root solve on active states with $\lambda=0$ and collect
+terminal arrivals directly. The fixed-date program uses floating-point
+Poisson sums in the earlier epochs. The exponential-date program uses
+fractions throughout and checks exact residuals, unit mass, the
+one-locus law and the pair moments. The reported decimals are rounded.
+
+\section{Relation to earlier work and scope}
+
+Slatkin and Pollack \cite{slatkin} computed concordance probabilities
+for two linked loci conditional on a species trio. Lohse, Harrison and
+Barton \cite{lohse} derived recursions for transforms of branch lengths,
+including recombination of ancestral material and a Laplace transform
+in divergence time with an exponential-prior interpretation. Here the
+state records the entire GTM, the transform is evaluated at losses for
+finite-site data, and its inversion supplies a joint posterior over
+gene assignments, species topologies and ages.
+
+BEST \cite{best} and \texttt{*BEAST} \cite{beast} infer gene trees
+jointly with a species tree. The latter factors the conditional gene
+density across freely recombining loci. TRAILS \cite{trails} models
+linkage and decodes local genealogies with discretized times for a
+specified species trio and an outgroup. VICAR \cite{vicar} conditions
+its parameter inference on a species topology. McKenzie and Eaton
+\cite{mckenzie} fit demographic parameters from waiting distances in
+a known ancestral recombination graph. For a survey of approaches
+using genomic position see Rivas-Gonz\'alez et al.\ \cite{survey}.
+
+The finite model supplies a joint inference strategy for the question
+of An\'e et al. Its state space, clade records, mask sum and possible
+rankings grow rapidly. It presumes known locus boundaries, one sample
+per species, and the stated mutation and population models. It offers
+no general genome-scale complexity guarantee or inference of breakpoints
+inside a locus. Rate classes and age priors must be specified, and the
+clock result concerns a particular homogeneous submodel.
 
 \begin{thebibliography}{9}
+\raggedright
 \bibitem{ane} C. An\'e, B. Larget, D. A. Baum, S. D. Smith, A. Rokas.
 Bayesian estimation of concordance among gene trees.
 \emph{Mol. Biol. Evol.} 24 (2007), 412--426.
@@ -249,15 +722,27 @@ The concordance of gene trees and species trees at two linked loci.
 A general method for calculating likelihoods under the coalescent process.
 \emph{Genetics} 189 (2011), 977--987.
 \href{https://doi.org/10.1534/genetics.111.129569}{doi:10.1534/genetics.111.129569}.
+\bibitem{best} L. Liu.
+BEST: Bayesian estimation of species trees under the coalescent model.
+\emph{Bioinformatics} 24 (2008), 2542--2543.
+\href{https://doi.org/10.1093/bioinformatics/btn484}{doi:10.1093/bioinformatics/btn484}.
 \bibitem{beast} J. Heled and A. J. Drummond. Bayesian inference of species
 trees from multilocus data. \emph{Mol. Biol. Evol.} 27 (2010), 570--580.
 \href{https://doi.org/10.1093/molbev/msp274}{doi:10.1093/molbev/msp274}.
 \bibitem{trails} I. Rivas-Gonz\'alez et al. TRAILS: tree reconstruction of
 ancestry using incomplete lineage sorting. \emph{PLoS Genet.} 20 (2024),
 e1010836. \href{https://doi.org/10.1371/journal.pgen.1010836}{doi:10.1371/journal.pgen.1010836}.
+\bibitem{vicar} X. Liu, H. A. Ogilvie and L. Nakhleh.
+Variational inference using approximate likelihood under the coalescent with recombination.
+\emph{Genome Res.} 31 (2021), 2107--2119.
+\href{https://doi.org/10.1101/gr.273631.120}{doi:10.1101/gr.273631.120}.
 \bibitem{mckenzie} P. F. McKenzie and D. A. R. Eaton. Estimating waiting
 distances between genealogy changes under a multi-species extension of the
 sequentially Markov coalescent. \emph{Syst. Biol.} 75 (2026), 366--388.
 \href{https://doi.org/10.1093/sysbio/syaf059}{doi:10.1093/sysbio/syaf059}.
+\bibitem{survey} I. Rivas-Gonz\'alez, S. Mirarab and E. L. Braun.
+Phylogenomics beyond the ``bag-of-genes'' model.
+\emph{Trends Genet.} 42 (2026).
+\href{https://doi.org/10.1016/j.tig.2026.05.003}{doi:10.1016/j.tig.2026.05.003}.
 \end{thebibliography}
 \end{document}

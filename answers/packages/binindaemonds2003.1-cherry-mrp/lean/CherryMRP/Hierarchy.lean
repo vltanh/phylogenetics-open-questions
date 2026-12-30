@@ -134,16 +134,16 @@ theorem with_clade_hierarchy {X C : Finset α} {M : Family α}
     · exact ⟨hC, hCX⟩
     · exact hH.2.2.1 A hA
   · intro A hA B hB
-    rcases Finset.mem_insert.mp hA with rfl | hA
+    rcases Finset.mem_insert.mp hA with rfl | hAstar
     · rcases Finset.mem_insert.mp hB with rfl | hB
       · exact Or.inl (Finset.Subset.refl _)
       · exact compat B hB
     · rcases Finset.mem_insert.mp hB with rfl | hB
-      · rcases compat A hA with h | h | h
+      · rcases compat A hAstar with h | h | h
         · exact Or.inr (Or.inl h)
         · exact Or.inl h
         · exact Or.inr (Or.inr h.symm)
-      · exact hH.2.2.2 A hA B hB
+      · exact hH.2.2.2 A hAstar B hB
 
 /-- A prescribed matching survives the addition of its noncrossing clade. -/
 theorem matching_subset_with_clade_cherries {X C : Finset α} {M : Family α}

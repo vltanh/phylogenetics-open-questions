@@ -1,6 +1,6 @@
-# Paper–Lean correspondence
+# Paper and Lean correspondence
 
-All production declarations are in namespace `QuartetDesign`. The 24 submission targets have the same names under `QuartetDesignChallenge`. No proof uses an assumed statistical coverage statement or assumed CFN probability identity.
+All production declarations are in namespace `QuartetDesign`. The submission targets have the same names under `QuartetDesignChallenge`. No proof uses an assumed statistical coverage statement or assumed CFN probability identity.
 
 | Paper statement or explicit ingredient | Production declaration(s) | Module |
 |---|---|---|
@@ -20,8 +20,14 @@ All production declarations are in namespace `QuartetDesign`. The 24 submission 
 | Theorem 4, sufficient mesh for epsilon accuracy | `grid_error_le_epsilon` | `Design` |
 | Theorem 5, shared boundary law and lower bound | `sample_zero`, `common_law_lower_bound`, `minimax_lower_bound` | `Design` |
 | Theorem 5, attaining rule for every N | `minimax_attainment` | `Design` |
+| Lemma 6, squared grid | `posterior_grid`, `bernstein_grid` | `Design` |
+| Theorem 7, uniform risk and weighted objective | `sample_bernstein`, `square_grid_transfer`, `square_risk`, `square_mesh`, `square_design` | `Design` |
+| Theorem 8, pairwise regret | `regret_transfer`, `regret_lower` | `Design` |
+| Theorem 9, one-site constraints | `oracle_envelope`, `regret_one_lower`, `regret_one_witness` | `Design` |
 
 ## Exact formal boundary
+
+Lean derives nonnegative coefficients from the quartet experiment, proves the multiplicative risk and weighted design bounds and transfers each regret comparison. It verifies the one-site envelope inequalities and symmetric witness conditions. The law-by-law reduction, interpolation of oracle witnesses and linear program implementation are outside these targets.
 
 The statistical statements are proved for a general finite encoding `encode : List Outcome → S`, with one physical rule `S → Fin 3 → ℝ`. For topology `i`, the model first maps the base observations through `relabel i`, then uses this same encoder and rule. The count-based paper uses the ordinary parsimony-count encoder. Outside length N, its finite extension may be arbitrary; the length-N experiment never evaluates it there.
 
@@ -31,4 +37,4 @@ Standard finite multinomial counting, existence/bit complexity of rational LP op
 
 The formal development defines the model with root state zero. The observed parsimony class is unchanged by complementing all leaves, so the same observation experiment applies to an arbitrary root distribution. This elementary semantic observation is stated in the paper; no root-distribution identifiability claim is made.
 
-**Verification:** source-reviewed, uncompiled. Static equality of definitions/signatures and absence of source admissions are distinct from Lean elaboration or kernel replay.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.

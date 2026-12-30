@@ -1,4 +1,8 @@
-import SparseSeptet.FullDefs
+module
+
+public import SparseSeptet.FullDefs
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 0
@@ -6,12 +10,12 @@ set_option maxHeartbeats 0
 namespace SparseSeptet
 
 theorem finite_min_mem (S : Finset ℚ) (hS : S.Nonempty) : finiteMin S ∈ S := by
-  rw [finiteMin, dif_pos hS]
+  rw [finiteMin, dite_eq_left hS]
   exact Finset.min'_mem S hS
 
 theorem finite_min_le (S : Finset ℚ) (v : ℚ) (hv : v ∈ S) : finiteMin S ≤ v := by
   have hS : S.Nonempty := ⟨v,hv⟩
-  rw [finiteMin, dif_pos hS]
+  rw [finiteMin, dite_eq_left hS]
   exact Finset.min'_le S v hv
 
 theorem right_minimum_le {α : Type*} [DecidableEq α]

@@ -1,13 +1,14 @@
-import Mathlib
+module
+
+public import Mathlib
 
 open scoped BigOperators
 
-/-! Finite directed multigraphs: internal names and labels are separate sorts.
-A label has exactly one parent. Internal parallel arcs are retained as repeated
-entries of the parent multiset. -/
--- BEGIN SHARED DEFINITIONS
+@[expose] public section
+
 namespace RawDeck
 
+/-- Internal names and taxon labels are separate sorts. Incoming arcs carry multiplicity. -/
 structure Diagram where
   vertices : Finset ℕ
   labels : Finset ℕ
@@ -82,5 +83,3 @@ def remainder (G : Diagram) (x : ℕ) : Multiset ℕ :=
     ∑ y ∈ G.labels.erase x, {G.leafParent y}
 
 end RawDeck
--- END SHARED DEFINITIONS
-

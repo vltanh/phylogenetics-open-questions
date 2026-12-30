@@ -1,7 +1,7 @@
 import LocusSymmetry.Patterns
 
 noncomputable section
-attribute [local instance] Classical.propDecidable
+open scoped Classical
 open scoped BigOperators
 namespace LocusSymmetry
 
@@ -17,6 +17,7 @@ theorem rank_count_bound {A B : Type*} [Fintype A] [LinearOrder B]
       intro b hb
       exact Finset.mem_filter.mpr ⟨Finset.mem_univ b, hmin b hb⟩
     have hcard : (R.card : ℝ) ≤ (tailCount f (f a) : ℝ) := by
+      unfold tailCount
       exact_mod_cast Finset.card_le_card hsub
     have ha' : (tailCount f (f a) : ℝ) ≤ c := (Finset.mem_filter.mp ha).2
     exact hcard.trans ha'
@@ -44,7 +45,7 @@ theorem tailCount_equiv {A B : Type*} [Fintype A] [LinearOrder B]
     tailCount (fun a => f (e a)) t = tailCount f t := by
   classical
   have h := e.sum_comp (fun a => if t ≤ f a then (1 : ℕ) else 0)
-  simpa [tailCount] using h
+  simpa [tailCount] using! h
 
 theorem orbitP_after_flip {k : ℕ} {L : Type*} [Fintype L] {lengths : L → ℕ}
     (s : Signs L) (x : Data k L lengths) :
@@ -108,7 +109,7 @@ theorem invariant_law_size {k : ℕ} {L : Type*} [Fintype L] {lengths : L → �
         intro x hx
         exact mul_le_mul_of_nonneg_left (count_bound x) (wnonneg x)
       _ = N * alpha := by rw [← Finset.sum_mul, wnorm]; ring
-  exact (mul_le_mul_left hN).mp hbound
+  exact (mul_le_mul_iff_right₀ hN).mp hbound
 
 theorem productLaw_invariant {k : ℕ} {L : Type*} [Fintype L] {lengths : L → ℕ}
     (w : (i : L) → Locus k (lengths i) → ℝ)

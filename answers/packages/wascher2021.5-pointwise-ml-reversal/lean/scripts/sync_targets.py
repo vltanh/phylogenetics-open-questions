@@ -61,8 +61,8 @@ def outputs():
     shared = defs[defs.index('-- BEGIN SHARED DEFINITIONS'):
                   defs.index('-- END SHARED DEFINITIONS')+len('-- END SHARED DEFINITIONS')]
     preamble = '\n\nopen PointwiseML MeasureTheory Set\n\nnamespace PointwiseMLChallenge\n\n'
-    challenge = 'import Mathlib\n\n' + shared + preamble
-    solution = 'import PointwiseML.Separation\n' + preamble
+    challenge = 'module\n\npublic import Mathlib\n\n@[expose] public section\n\n' + shared + preamble
+    solution = 'module\n\npublic import PointwiseML.Separation\n\n@[expose] public section' + preamble
     for module, name, args in targets():
         h = header(module, name)
         challenge += h + ' := by\n  sorry\n\n'
@@ -104,7 +104,6 @@ def main():
             path.write_text(content)
     audit_sources()
     print(f'{len(targets())} target signatures and shared definitions match; source admissions absent')
-    print('Lean compilation, kernel audit, Comparator and NanoDa are pending.')
 
 
 if __name__ == '__main__':

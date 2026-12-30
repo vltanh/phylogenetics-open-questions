@@ -1,96 +1,295 @@
-\documentclass[10pt]{article}
+\documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm,hyperref}
-\newtheorem{theorem}{Theorem}\newtheorem{lemma}[theorem]{Lemma}\newtheorem{corollary}[theorem]{Corollary}
-\newcommand{\cut}{\delta}\newcommand{\Sg}{\Sigma}
-\title{Orderly split bases through eleven taxa and a necessary four-block obstruction}
-\author{Research draft for \texttt{bordewich2020.17}}\date{}
-\begin{document}\maketitle
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\cut}{\delta}
+\newcommand{\Sg}{\Sigma}
+\newcommand{\cc}[1]{\overline{#1}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\fork}{\Phi}
+\title{Orderly split bases are exactly the circular bases}
+\author{}
+\date{}
+\begin{document}
+\maketitle
 \begin{abstract}
-The order distance compares distance rankings at different taxa. We prove by certified finite enumeration that a maximum linearly independent split system is orderly precisely when it is circular for $6\le n\le11$, extending the published five-taxon case. At arbitrary size a noncircular orderly independent system must contain three cuts displaying the three pairings of the same four nonempty blocks. Their ordered sizes satisfy a product inequality. We give noncircular orderly independent examples of unbounded size without the maximality condition, and polynomial-bit certificates of non-orderliness. The classification for larger bases remains open.
+A basis of split distances generates a cone of dissimilarities. We prove that the order distance preserves this cone precisely when the basis is circular. On at least five taxa the pairwise closedness condition of Moulton and Spillner already suffices. The key is to find a two-taxon side by testing a linear functional against the basis. The cuts separating its endpoints then form a chain that orders the taxa. A separate calculation with ties settles the four-taxon boundary. We also characterize circularity among orderly independent systems, construct noncircular examples of unbounded size below full rank, and bound the integral weights needed to certify a failure of orderliness.
 \end{abstract}
-\section{The question}
-On a set $X$ of $n$ taxa let $\delta_A(x,y)$ indicate that exactly one of $x,y$ belongs to $A$. A proper split $A\mid(X\setminus A)$ gives the same column for either choice of side. The columns are indexed by unordered pairs of distinct taxa. A maximum independent system $\Sigma$ is a basis of this $\binom n2$-dimensional real space. A system is circular if some cyclic order of the taxa makes each split side an interval. Let $K(\Sigma)$ be the nonnegative cone of its cut columns. For $D\in K(\Sigma)$, including pseudometrics with zero distances, put
+
+\section{Order distances and the classification}
+
+Let $X$ be a finite set of $n$ taxa. A proper split $A\mid\cc A$ has two nonempty sides, where $\cc A=X\setminus A$. Write $\cut_A(x,y)$ for the indicator that exactly one of $x,y$ belongs to $A$. Thus $\cut_A=\cut_{\cc A}$ and $\cut_\varnothing=0$. A split system $\Sg$ has one column per split in the real vector space indexed by unordered pairs of distinct taxa. A side is \emph{present} if its split belongs to $\Sg$. A maximum linearly independent system is a basis, with $\binom n2$ columns. Write $K(\Sg)$ for their nonnegative cone.
+
+Given $D\in K(\Sg)$, put
 \[
- P_{uv}=\{x:D(x,u)<D(x,v)\},\qquad
- \Delta(D)=\sum_{u\ne v}\delta_{P_{uv}} .
+ P_{uv}=\{x\in X:D(x,u)<D(x,v)\},\qquad
+ \Delta(D)=\sum_{u\ne v}\cut_{P_{uv}} .
 \]
-A constant cut contributes zero. The ordered pair sum includes both directions and retains ties, following \cite[Eq.~(1)]{ms}. A system is orderly if $\Delta(D)\in K(\Sigma)$ for every $D\in K(\Sigma)$.
-Moulton's Dagstuhl Problem~4 \cite[\S3.6, p.~140]{dag} asks whether maximum independent systems are orderly exactly when circular. The originating authors specify the intended range $n\ge5$, note the four-taxon exception, and ask about $n\ge6$ explicitly in the final section of their journal article \cite{ms}. Their Theorem~1 proves the circular direction, Proposition~2 settles $n=5$, and Theorem~3 proves the equivalence for maximum flat systems at every $n\ge5$. Flatness is a genuine extra hypothesis.
-\section{Corner closures}
-For an incompatible pair of splits $S,T$, their four intersections form nonempty blocks $A,B,C,D$ (the corners). Write $V$ for the third two-versus-two bipartition of these blocks. In equations we identify each corner with its split against the other three. On these blocks one has
+Both directions occur in the sum. A strict reversal contributes two to the disagreement of two rankings. A tie in just one ranking contributes one. These conventions follow \cite[Eq.~(1)]{ms}. In particular the weighting may vanish on any subset of $\Sg$. Call $\Sg$ \emph{orderly} if $\Delta(D)\in K(\Sg)$ for every $D\in K(\Sg)$. A system is \emph{circular} if some cyclic order of $X$ makes every side an interval. Equivalently, in a linear listing around that circle at least one side of each split is an ordinary interval.
+
+\begin{theorem}\label{main}
+A maximum linearly independent split system is orderly if and only if it is circular. For $n\ge5$ these conditions are equivalent to closedness as defined in Section~\ref{closure}.
+\end{theorem}
+
+This answers Moulton's Problem~4 \cite[\S3.6, p.~140]{dag}. Moulton and Spillner prove the circular direction, the five-taxon case and the characterization for maximum flat systems \cite[Theorem~1, Proposition~2 and Theorem~3]{ms}. Their question for larger bases concerns arbitrary systems. The remark following their Proposition~2 singles out four taxa as an exception. Section~\ref{four} gives the calculation for that case under their nonnegative weighting and tie conventions.
+
+Sections~\ref{closure} and~\ref{four} derive obstructions from concrete input distances. Section~\ref{rooted} treats systems of arbitrary rank and resolves $n\le4$. For larger bases, Sections~\ref{pair} and~\ref{line} construct the order using closedness alone. Section~\ref{converse} completes the proof.
+
+\section{What a crossing forces}\label{closure}
+
+Write $AB$ for the union of disjoint blocks. Two sides $S,T$ cross if all four blocks
+\[
+ A=S\cap T,\quad B=S\setminus T,\quad C=T\setminus S,\quad D=X\setminus(S\cup T)
+\]
+are nonempty. Thus $S=AB$ and $T=AC$. A \emph{crossing triple} consists of the three pairings $AB,AC,BC$ of a partition into nonempty blocks. Write $a,b,c,d$ for the block sizes. The circuit
 \begin{equation}\label{circuit}
-\delta_A+\delta_B+\delta_C+\delta_D=\delta_S+\delta_T+\delta_V .
+ \cut_A+\cut_B+\cut_C+\cut_D=\cut_{AB}+\cut_{AC}+\cut_{BC}
 \end{equation}
-Both sides have value two between different blocks and zero within any block. Call a system corner-closed if it includes all four corner splits of each incompatible pair. Call the three two-versus-two splits on a common four-block partition a crossing triple.
-\begin{lemma}\label{icc}
-Every corner-closed independent split system is circular.
+has value two between different blocks and zero within each block.
+
+Call $\Sg$ \emph{closed} if whenever $AB,AC$ are present and $A$ is absent, $AD$ is present and $ad\le bc$. Apply the rule in every orientation. In particular if any corner is absent, the third pairing is present. Both corners of a strictly heavier diagonal must be present. This is the closedness condition of \cite[Lemma~5]{ms}.
+
+\begin{lemma}\label{necessary}
+Every orderly system is closed. In a closed system, if $AB,AC$ are present and $A$ is absent, then $a\le b$ and $a\le c$.
 \end{lemma}
 \begin{proof}
-Adjoin the trivial splits and take both sides, with the empty and full set added if required by convention. This family is symmetric and closed under intersection and union of crossing pairs. Adjoining trivial sides preserves this property because they cannot cross anything. By the symmetric crossing-family decomposition \cite[Theorem~3]{bhr}, the quotient at each node of a single unrooted tree is prime, circular, or complete. The incident branches partition the leaf set. At a complete node any union of branches is available, at a circular node precisely the consecutive unions are available, and prime nodes supply only trivial quotient splits.
-
-A complete node of degree at least four would permit a partition of its branches into four nonempty groups. All three two-versus-two splits are nontrivial on the full taxon set, so belonged to the original system. Corner closure for two of them gives the four group splits in the original system as well. Equation~\eqref{circuit} contradicts independence. Complete nodes of degree three have all sets consecutive. Choose the prescribed rotation at each circular node and arbitrary rotations at other nodes. The resulting plane tree induces one cyclic order of leaves in which every tree-edge split and every allowed consecutive union of incident branches is a cyclic interval. This includes the original system.
-\end{proof}
-\begin{theorem}\label{struct}
-An orderly independent split system is circular if and only if it contains no crossing triple. In every crossing triple of such a system the block sizes $a\le b\le c\le d$ satisfy $ad\le bc$.
-\end{theorem}
-\begin{proof}
-Circularity excludes the three pairings on four representatives. For the converse apply Moulton and Spillner's Lemma~5 \cite{ms} ($n\ge4$). For any two incompatible splits an orderly independent system must either contain all four corners, or contain the third pairing. In the latter alternative, whenever one product of opposite corner sizes is strictly larger than the other, both corners on the larger diagonal must also be present. Thus in the absence of a crossing triple all pairs are corner-closed; apply Lemma~\ref{icc}. For fewer than four taxa every system is circular.
-
-If a crossing triple is present, at least one of the four corners is missing by \eqref{circuit}. Apply the published closure condition to each of the three pairs in the triple. In each comparison the missing corner cannot lie on the strictly larger diagonal. If $ad>bc$, the pairs of blocks with sizes $(a,d)$, $(b,d)$ and $(c,d)$ each strictly outweigh their complementary pair. All four corners would therefore be forced, a contradiction.
-\end{proof}
-The theorem gives a polynomial screening condition for any proposed noncircular orderly basis. For example a basis consisting entirely of trivial and two-taxon-side splits cannot be orderly for $n\ge6$: two incompatible two-taxon sides have block sizes $(1,1,1,n-3)$, while every maximum circular system at $n\ge6$ includes a split with both sides of size at least three.
-\section{Excluding small counterexamples}
-\begin{theorem}\label{bounded}
-For $5\le n\le11$ a maximum independent system is orderly exactly when circular.
-\end{theorem}
-\begin{proof}
-We give the full constraints of a reproducible computer-assisted proof. Suppose a maximum independent system is orderly and noncircular. By \cite[Theorem~3]{ms} it is nonflat. The maximum-flat characterization \cite[Theorem~15]{flat}, also used in the proof of \cite[Proposition~1]{ms}, implies that some quartet has a number of proper restricted split types different from six. Here a proper restricted split has two nonempty parts and can have a singleton part. On each quartet the restriction of the cut columns spans the six-dimensional space of pair coordinates, since the unrestricted columns span the entire space. Thus each quartet realizes at least six of the seven proper quartet splits, and some quartet realizes all seven. Relabel the latter as $0,1,2,3$.
-
-Give each proper split a Boolean variable, using the nonempty side omitting taxon $n-1$ as its binary mask. Impose the following constraints.
-\begin{enumerate}
-\item Exactly $\binom n2$ variables are true.
-\item For each incompatible pair $s,t$, let $v$ be the third pairing, and compare the products of opposite corner sizes. Conditional on $s,t$, require each corner on the strictly larger diagonal; for each remaining corner $h$ require $h\lor v$. In a tie use $h\lor v$ for every corner. These clauses are exactly the published necessary closedness condition.
-\item Forbid all seven splits in \eqref{circuit} for each incompatible pair.
-\item On every quartet, for any two distinct proper restriction types enforce the disjunction of all variables realizing either type. For the designated quartet, enforce the disjunction realizing each individual proper type.
-\end{enumerate}
-Every putative counterexample satisfies all these clauses. Clause~1 is encoded with a binary tree of unary counters truncated at $k+1$, $k=\binom n2$. At a node the predicate at position $j$ means its subtree contains at least $j$ true leaves. For counts $i,j$ in the two children, the forward implication forces position $i+j$ at the parent, and upper bounds $i,j$ force the negation of position $i+j+1$. True at parent position $k$ and false at $k+1$ establish the root condition. The source emits all these implications, including the boundary constants.
-
-The table reports the resulting CNFs. Glucose generated an unsatisfiability certificate in each case, independently verified by DRAT-trim \cite{drat} with only reverse unit propagation permitted. The accompanying source regenerates the formulas and certificates and invokes the checker. No numerical tolerances or sampled configurations enter this classification.
+Fix representatives $x,y,z,w$ in $A,B,C,D$, respectively. For a dissimilarity $M$ set
 \[
-\begin{array}{r|rrrrrrr}
- n&5&6&7&8&9&10&11\\ \hline
- \text{variables}&70&170&380&837&1788&3755&7873\\
- \text{clauses}&568&2282&8853&34812&139517&566867&2317306
+ \fork_x(y,z;M)=M(x,y)+M(x,z)-M(y,z).
+\]
+On a cut this is two if it separates $x$ from both $y,z$ and zero otherwise. Use the input $M=\cut_{AB}+\cut_{AC}$. It has identical rows within each block, so $\Delta(M)$ vanishes within each block. Each positive term in a nonnegative representation of $\Delta(M)$ must therefore be constant on every block.
+
+For $u\in A,v\in D$ the strict side is $A$. Interchanging $u,v$ gives $D$. The other opposite pair gives $B,C$ in the same way. Adjacent blocks give one of the original pairings and two points in the same block give an empty strict side. Consequently
+\[
+ \fork_x(y,z;\Delta(M))=2ad,\qquad \fork_y(x,w;\Delta(M))=2bc .
+\]
+Only the cuts of $A$ and $AD$ can contribute to the first expression. If $A$ is absent, the $AD$ cut must contribute, and it contributes equally to the second. This proves closedness. Applying the rule to $AB,AD$ gives $ac\le bd$. Addition gives $a(c+d)\le b(c+d)$. Exchange $B,C$ for the remaining inequality.
+\end{proof}
+
+For a closed independent system containing a crossing triple, order the blocks by $a\le b\le c\le d$. Then $ad\le bc$. Otherwise each of the diagonals $AD,BD,CD$ outweighs its opposite in the corresponding comparison. All corners are forced, contrary to~\eqref{circuit}. Orderliness gives a sharper conclusion.
+
+\section{A weighting that detects ties}\label{four}
+
+\begin{theorem}\label{equal}
+In an orderly independent system every crossing triple has $a=b=c=d$, and none of its corner splits is present.
+\end{theorem}
+\begin{proof}
+Suppose the corner $D$ is present. Consider
+\[
+ M=3\cut_{AB}+\cut_{AC}+\cut_{BC}+\cut_D .
+\]
+Rows of $M$ are constant on the blocks. The table on representatives and the strict sides for opposite directions of each block pair are
+\[
+\begin{array}{c|rrrr}
+ & A&B&C&D\\\hline
+ A&0&2&4&5\\
+ B&2&0&4&5\\
+ C&4&4&0&3\\
+ D&5&5&3&0
+\end{array}
+\qquad
+\begin{array}{c|cc}
+ (u,v)\text{ in}&P_{uv}&P_{vu}\\\hline
+ A,B&A&B\\
+ C,D&ABC&D\\
+ AB,CD&AB&CD
 \end{array}
 \]
-The contradiction proves the nontrivial direction. Maximum circular systems are orderly by \cite[Theorem~1]{ms}.
+In the last row $u$ is anywhere in $AB$ and $v$ anywhere in $CD$. The first row depends on the ties at $C$ and $D$. Summing gives
+\begin{equation}\label{probe}
+ \Delta(M)=ab(\cut_A+\cut_B)+2cd\cut_D+2(a+b)(c+d)\cut_{AB}.
+\end{equation}
+Hence $\fork_x(y,w;\Delta(M))=2ab$ but $\fork_z(y,w;\Delta(M))=0$. Each positive cut in a representation by $\Sg$ is constant on each block. Only $A$ or $AC$ could contribute to the first expression, and $AC$ would contribute to the second. This forces $A$. Permuting $A,B,C$ forces all corners, contradicting~\eqref{circuit}. Any corner could have played the role of $D$. Lemma~\ref{necessary} in both orientations for any two blocks gives equality of their sizes.
 \end{proof}
-\section{Weight certificates and independent systems}
-\begin{theorem}\label{witness}
-For any $m\ge1$-split system, failure of orderliness has a nonnegative integral witness whose individual weights are at most $m^{m/2}$. Orderliness of an explicitly listed system belongs to coNP.
-\end{theorem}
-\begin{proof}
-Take any failing weighting. Record all signs of the linear forms $D(x,u)-D(x,v)$; these forms have coefficients in $\{-1,0,1\}$. Keep zeros as equalities and impose the lower bound one on each signed nonzero form, along with nonnegative weights. A common scaling makes this system feasible. If all comparisons were zero then $\Delta=0$, so that case cannot fail. The nonempty polyhedron lies in a nonnegative orthant and contains no line, hence has a vertex. Choose $m$ independent tight rows. The entries of their matrix and right-hand side have absolute value at most one. By Cramer's rule and Hadamard's bound, multiplying the vertex by the absolute determinant yields nonnegative integer coordinates at most $m^{m/2}$. All comparisons and hence $\Delta$ are unchanged in sign. The witness has polynomial bit length. Compute the integer order distance and check its membership in the rational cut cone by polynomial-time linear programming. For a basis ordinary rational elimination suffices.
-\end{proof}
-\begin{theorem}\label{walsh}
-On $G=\mathbb F_2^h$, $h\ge2$, the $2^h-1$ nonconstant character cuts form an orderly independent noncircular system.
-\end{theorem}
-\begin{proof}
-Write $\chi_s(x)=(-1)^{s\cdot x}$. The cut of a nonzero $s$ on a pair $x,y$ is $(1-\chi_s(x+y))/2$. Fourier orthogonality on $G$, with normalized counting measure, gives independence by evaluating at $(0,y)$ and taking each nonconstant coefficient. The three characters $s,t,s+t$ for independent $s,t$ give the three pairings of four nonempty fibers, so the family is noncircular.
 
-Every input distance is translation invariant. Its order distance is translation invariant by reindexing all ordered pairs in the definition of $\Delta$. Every translation-invariant sum of nonnegative cuts has a nonnegative character-cut expansion: average each generating cut under translation. For a cut of indicator $f$, the averaged value at $(0,y)$ is
+\paragraph{Four taxa.}
+The seven proper splits satisfy~\eqref{circuit} for singleton blocks. A basis omits exactly one split. If it omits a pairing the others are circular, by placing the omitted pair at opposite positions. If it omits the singleton $A$, use~\eqref{probe} with all block sizes one. Eliminating $\cut_A$ by~\eqref{circuit} gives the unique expansion
 \[
- \mathbb E_x\,(f(x)-f(x+y))^2
-   =2\sum_{s\in G}\widehat f(s)^2(1-\chi_s(y)).
+ \Delta(M)=9\cut_{AB}+\cut_{AC}+\cut_{BC}-\cut_C+\cut_D .
 \]
-This follows by expanding in the orthonormal character basis. Equation~(1) in \cite{ms} supplies the requisite nonnegative cut sum for $\Delta$. Thus the system is orderly. Its size is strictly less than $\binom{|G|}{2}$.
+The coefficient of $C$ is negative. Thus such a basis fails orderliness. The same basis satisfies closedness since it contains every pairing and the diagonal products are tied. This distinguishes the boundary for the closedness test from the equivalence between circularity and orderliness.
+
+\section{Systems below full rank}\label{rooted}
+
+Call a system \emph{corner-closed} if all four corners of any crossing are present. We give a direct ordering argument.
+
+\begin{lemma}\label{cc}
+Every corner-closed independent system is circular.
+\end{lemma}
+\begin{proof}
+Set aside a taxon $r$ and orient sides away from $r$. For any proper $Y\subset X$, we will linearly order $Y$ so that every present side contained in $Y$ is an interval. Taking $Y=X\setminus\{r\}$ and placing $r$ first then suffices. The empty universe is immediate.
+
+Use induction on $|Y|$. If no present side is properly contained in $Y$, any order works. Otherwise choose a maximal such side $Q$ and put $L=Y\setminus Q$. Whenever two sides inside $Y$ overlap without inclusion, they cross since $Y$ is proper. Their intersection, differences and union are present, the last by complementation. Thus a present $S\subseteq Y$ meeting both $L$ and $Q$ must contain $L$. Indeed, if $Q\subseteq S$ then $S=Y$ by maximality. Otherwise $S\cup Q$ is present and must equal $Y$.
+
+Form the family $\mathcal R$ of sides inside $Y$ containing $L$, and include $L$ itself. It is a chain. For suppose $S,T\in\mathcal R$ are incomparable. Then $S,T$ are present and cross, so $I=S\cap T$ and $W=S\cup T$ are present. For each $V\in\{S,T,I,W\}$ the set $V\cap Q$ is present or empty. This follows from corner closure when $V$ crosses $Q$, and directly if $V$ contains or misses $Q$. Since $S,T$ agree outside $Q$,
+\begin{align*}
+ \cut_S+\cut_T+\cut_{I\cap Q}+\cut_{W\cap Q}
+ =\cut_I+\cut_W+\cut_{S\cap Q}+\cut_{T\cap Q}.
+\end{align*}
+For two points of $Q$ the terms cancel in pairs. For a point of $Q$ and a point outside it, use $\one_S+\one_T=\one_I+\one_W$. The remaining pairs give equality directly. Every set in this identity misses the outside taxon, and $S$ is distinct from the other sets, in particular from projections which miss $L$. The identity contradicts independence.
+
+Group taxa of $Y$ by the number of members of $\mathcal R$ missing them, in increasing order of that number. These ranks make each member of $\mathcal R$ an initial segment. Different ranks are separated by a member containing the earlier taxon. Each group is smaller than $Y$ since $L$ separates $L$ from $Q$. Apply induction within groups.
+
+Suppose a present $S\subseteq Y$ has a gap $x<y<z$ with $x,z\in S$ and $y\notin S$. If $S$ is contained in $L$, it lies within one group. A member of $\mathcal R$ has no gap. The remaining possibility is $S\subseteq Q$. If the rank of $y$ is less than that of $z$, take $U\in\mathcal R$ containing $y$ but missing $z$. It contains $x$, hence is present, and crosses $S$. Then $U\setminus S\in\mathcal R$ contains $y$ but misses $x$. If the rank of $x$ is less than that of $y$, take $U$ containing $x$ but missing $y$. It misses $z$, and $U\cup S\in\mathcal R$ contains $z$ but misses $y$. Both contradict the rank order. Thus any such bracketing of $y$ by points of $S$ has equal ranks. Using each point of $S$ with one of $x,z$ places all of $S$ in one group, contrary to induction.
 \end{proof}
-For $n\ge12$ the argument does not exclude all closed bases containing a crossing triple of the permitted block sizes, or determine whether any is orderly.
-\begin{thebibliography}{8}\small
+
+\begin{corollary}\label{triple}
+An orderly independent system is circular if and only if it contains no crossing triple.
+\end{corollary}
+\begin{proof}
+On four representatives of blocks, at most two of the three pairings can be circular in the same order. Conversely, without a crossing triple Lemma~\ref{necessary} forces all corners. Apply Lemma~\ref{cc}.
+\end{proof}
+For $n<4$ no crossing triple is possible. For $n=4$ an orderly independent system containing a crossing triple has no singleton splits by Theorem~\ref{equal}, hence cannot span. In particular the functional $\fork_x(y,w;\cdot)-\fork_z(y,w;\cdot)$ vanishes on the pairings but not on $\cut_{\{x\}}$. This gives the forward implication of Theorem~\ref{main} for $n\le4$.
+
+\section{Finding a two-taxon side}\label{pair}
+
+Assume throughout this section that $\Sg$ is a closed basis on $n\ge5$ taxa. We use spanning in a form that controls both sides of a cut.
+
+\begin{lemma}\label{compare}
+Let $B,C$ be disjoint nonempty sets of the same size and let $x,y$ be distinct taxa outside them. Some split separates $x,y$ and has a side $T$ with $|B\cap T|\ne|C\cap T|$.
+\end{lemma}
+\begin{proof}
+Test a column $M$ with the functional
+\[
+ \sum_{b\in B}(M(x,b)-M(y,b))-
+ \sum_{c\in C}(M(x,c)-M(y,c)).
+\]
+On $\cut_T$ this is $2(\one_T(x)-\one_T(y))(|C\cap T|-|B\cap T|)$. It is nonzero on the cut of $\{x,b\}$ for $b\in B$, hence on a basis column. Taking singleton $B,C$ shows that any two disjoint pairs can be simultaneously separated.
+\end{proof}
+
+\begin{lemma}\label{smallest}
+Some present side has size two.
+\end{lemma}
+\begin{proof}
+Call a split nontrivial if each side has size at least two. Such a split exists by Lemma~\ref{compare} applied to two pairs. Choose a smallest side $A$ of any nontrivial split. Set $m=|A|$ and $O=\cc A$, so $m\le |O|$. Suppose $m>2$.
+
+Any present $T$ crossing $A$ bisects both $A$ and $O$. To see this, orient $T$ so that $I=A\cap T$ is at least as large as $J=A\setminus T$. Then $|I|\ge2$ and $I$ must be absent by minimality. Lemma~\ref{necessary} gives $|I|\le|J|$, so both parts have size $m/2$ and both are absent. The closedness inequalities for the two absent parts give equality of the two outside sizes as well.
+
+Take a crossing $R$ by simultaneously separating a pair in $A$ and a pair in $O$. Put $I=A\cap R$, $B=O\cap R$, $C=O\setminus R$. Since $|I|\ge2$, Lemma~\ref{compare} supplies $T$ separating two members of $I$ and meeting $B,C$ in unequal numbers. This forces $T$ to cross $A$, so it too bisects both sets.
+
+The sizes of the four intersections of $R,\cc R$ with $T,\cc T$, measured separately in $A$ and $O$, have the form
+\[
+ \begin{pmatrix} u&v\\v&u\end{pmatrix}
+ \qquad\text{and}\qquad
+ \begin{pmatrix} p&q\\q&p\end{pmatrix},
+ \qquad u,v>0,\quad p>q\ge0.
+\]
+Equal margins give the displayed symmetries. Complement $R$ if needed for the last inequality. In particular $R,T$ cross. The corner $R\cap T$ meets $A$ in $u<m/2$ points and meets $O$ in $p>0$ but fewer than $|O|$ points. It cannot be present, since it would have to bisect $A$. Lemma~\ref{necessary} gives $u+p\le v+q$. If $q=0$ this is impossible since $p=|O|/2\ge m/2>v$. Consequently the union of the two diagonal corners crosses $A$. Closedness forces this union to be present. Its parts in $O$ have sizes $2p,2q$, contradicting bisection. This proves $m=2$.
+\end{proof}
+
+\section{The chain of separating sides}\label{line}
+
+Fix a present pair $\{x,y\}$ and put $O=X\setminus\{x,y\}$. A separator is a present side containing $x$ and missing $y$. For $P\subseteq O$ write $xP$ for $\{x\}\cup P$, and similarly for $yP$.
+
+\begin{lemma}\label{swap}
+For a nonempty proper $B\subset O$, the sides $xB,yB$ cannot both be present.
+\end{lemma}
+\begin{proof}
+Suppose both are present. Write $C=O\setminus B$. The pairings on $\{x\},\{y\},B,C$ form a crossing triple. The product bound of Section~\ref{closure} gives $|B|=|C|=m$, where $m\ge2$ since $n\ge5$.
+
+First exclude $xP$ for every nonempty proper $P\subset B$. Crossing it with the pair forces $H=(B\setminus P)\cup C$, since $|H|>|P|$ and the opposite singleton corners have the same size. Cross $\cc H$ with $yB$. The corner $yP$ is opposite $C$ and the other corners are $\{x\},B\setminus P$. Since $(1+|P|)m>m-|P|$, $yP$ is present. This would be a crossing triple on singleton tips and unequal outside parts $P,H$. The argument also excludes $yP$.
+
+By Lemma~\ref{compare} there is a separator $T$ distinguishing two points of $B$. Write $k=|T\cap B|$, $\ell=|T\cap C|$. We have $0<k<m$. By complementing $T$ and exchanging $x,y$ if necessary, take $k\ge\ell$. If $\ell=0$ this is already excluded. Otherwise $T$ crosses $xB$. Its corner $x(T\cap B)$ is larger than the adjacent corner $T\cap C$. By Lemma~\ref{necessary} it must be present, again impossible.
+\end{proof}
+
+A separator $xP$ with $\varnothing\ne P\ne O$ exists by simultaneous separation. For every such separator the crossing with $\{x,y\}$ must have all corners present by Lemma~\ref{swap}. Hence both singleton tips are present and $\cut_P$ belongs to the system for every separator $xP$, with the convention that $P=\varnothing$ contributes zero. For $P=O$ use the pair itself.
+
+\begin{lemma}\label{chain}
+The separators are nested.
+\end{lemma}
+\begin{proof}
+For a separator $S$ set $r(S)=\cut_S-\cut_{S\setminus\{x\}}$. These vectors are linearly independent. Indeed, a functional extracting the coordinate of $\cut_S$ in the basis vanishes on every projected column because projections do not separate $x,y$. The vector $r(S)$ is supported on pairs incident with $x$, and
+\[
+ r(S)(x,z)=1-2\one_S(z)\qquad(z\ne x).
+\]
+Suppose $S,T$ are incomparable. Partition $O$ into $A=(S\cap T)\setminus\{x\}$, $B=S\setminus T$, $C=T\setminus S$ and $D=O\setminus(S\cup T)$. Both $B$ and $C$ are nonempty.
+
+When $A\ne\varnothing$, cross $S$ with $T\setminus\{x\}$. Either the corner $xB$ is present or the third pairing $x(B\cup C)$ is present. Interchanging $S,T$ gives the alternative $xC$ or $x(B\cup C)$. The simultaneous presence of $xB,xC$ would give
+\[
+ r(S)+r(xC)=r(T)+r(xB),
+\]
+contrary to independence since $A,B,C$ are nonempty. Therefore $U=x(B\cup C)$ is a separator. If $D=\varnothing$ we have
+\[
+ r(S)+r(T)+r(U)=2r(xO)+r(\{x\}),
+\]
+which is impossible as well. The equality holds also at the coordinate $(x,y)$, where each vector has value one.
+
+When $D\ne\varnothing$, apply the same argument to the complemented separators and exchanged tips. It rules out $A=\varnothing$ and forces $y(B\cup C)$ when $A\ne\varnothing$. Having both $x(B\cup C)$ and $y(B\cup C)$ violates Lemma~\ref{swap}. Finally if $A=D=\varnothing$, $S$ and $\cc T$ already violate that lemma.
+\end{proof}
+
+List the taxa by increasing number of separators missing them. The singleton tips put $x$ first and $y$ last. Every two points in $O$ are distinguished by a separator by Lemma~\ref{compare}. Nesting therefore gives a strict order, and each separator is a prefix. For any other split take its side $Z$ avoiding both tips. If $a<b<c$ with $a,c\in Z$ and $b\notin Z$, take a separator $S$ containing $b$ but missing $c$. It contains $a$ as well. The crossing of $S,Z$ forces either $S\setminus Z$ or the third pairing $(S\setminus Z)\cup(Z\setminus S)$. Either is a separator containing $b$ but missing $a$, which is impossible. Thus $Z$ is an interval and the system is circular.
+
+\section{Why the order suffices}\label{converse}
+
+Fix a circular basis. Cut its circle at $v$ to list $v$ first. Each split has a unique interval side avoiding $v$. These intervals are nonempty, and no two coincide since the cut columns are independent. Exactly $\binom n2$ nonempty intervals avoid the first position. Each is specified by its immediate predecessor and its last element. Thus all such intervals occur.
+
+For a comparison with $u$, write $D$ as a nonnegative sum of these oriented interval cuts. A cut whose interval misses $u$ contributes zero to $D(x,v)-D(x,u)$. For an interval containing $u$ the contribution per unit weight is $+1$ on the interval and $-1$ elsewhere. Hence the difference is nondecreasing on the way from $v$ to $u$ and nonincreasing thereafter. Its strictly positive set $P_{uv}$ avoids $v$ and is an interval or empty. Summing the corresponding cuts proves orderliness, including when some $D(u,v)$ vanish. The same reasoning is vacuous for an empty universe. This completes Theorem~\ref{main}.
+
+For a promised basis on at least five taxa one can therefore decide orderliness in polynomial time by checking the crossing pairs, looking up corners and pairings up to complement and comparing integer products. No real weights are needed for this test. For $n\ge6$, a circular basis contains a side of size three whose complement has size at least three, by fullness. This excludes orderly bases in which every split has a side of size at most two.
+
+\section{Integral certificates for arbitrary systems}\label{witness}
+
+\begin{theorem}
+For a system with $m>0$ splits, any nonnegative real weighting admits a nonnegative integer weighting with the same strict sides and with each weight $w_i$ satisfying $w_i^2\le m^m$. In particular a failure of orderliness has such a witness.
+\end{theorem}
+\begin{proof}
+Write each comparison $D(x,v)-D(x,u)$ as a row applied to the weight vector. The row entries lie in $\{-1,0,1\}$. Keep rows evaluating nonnegatively, including both orientations at a tie. Include the coordinate rows. Give each strictly positive row lower bound one and each zero row lower bound zero. Scaling the input by the reciprocal of its smallest positive row value gives a feasible point. If no such value exists use the input itself. Call the system $Mz\ge b$.
+
+We construct a feasible point with $m$ independent tight rows. Start with the identity submatrix $A$ of $M$. Suppose some positions of $A$ have been made tight. For an unmarked position $i$, choose $v$ with $Av=e_i$. Move from $z$ to $z-tv$ with
+\[
+ t=\min_{r:(Mv)_r>0}\frac{(Mz)_r-b_r}{(Mv)_r}.
+\]
+The row at position $i$ ensures the set is nonempty. The step preserves feasibility and all marked equalities, even if $t=0$. Replace row $i$ of $A$ by a minimizing row and mark that position. All the other rows annihilate $v$, whereas the new one does not, so the matrix remains nonsingular. Continue until all positions are marked.
+
+Multiply the resulting point by $|\det A|$. Cramer's rule gives each coordinate as the absolute determinant of a matrix $B$ with one column replaced by the corresponding right-hand side. Its entries are integers of magnitude at most one. The eigenvalues of $B^{\mathsf T}B$ are nonnegative and sum to at most $m^2$. By the arithmetic and geometric mean inequality their product $(\det B)^2$ is at most $m^m$. Scaling by the positive determinant magnitude preserves strict inequalities, and a zero comparison stays zero because of its two opposite constraints.
+\end{proof}
+
+For an explicitly listed system this gives membership of orderliness in coNP. A witness has polynomial bit length, its order distance can be computed exactly, and membership of that integer vector in the cut cone is rational linear feasibility, decidable in polynomial time \cite[\S5.4]{lp}. The system with no splits is orderly.
+
+\section{Independent examples without spanning}\label{walsh}
+
+\begin{theorem}
+On $G=\mathbb F_2^h$, $h\ge2$, the sides $H_s=\{x:s\cdot x=1\}$ indexed by $s\ne0$ form a proper independent orderly system of size $2^h-1$ that is not circular.
+\end{theorem}
+\begin{proof}
+Put $N=2^h$ and $\chi_s(x)=(-1)^{s\cdot x}$. Each nonzero $s$ excludes zero and includes some coordinate vector, and membership of coordinate vectors determines $s$. The cut $\cut_{H_s}(x,y)$ is $(1-\chi_s(x+y))/2$. For $s\ne0$ the sum of $\chi_s$ vanishes by translation by a coordinate vector on which it is negative. Thus the transform
+\[
+ \widehat f(s)=\sum_{x\in G}\chi_s(x) f(x)
+\]
+of $\cut_{H_t}(0,\cdot)$ at $s\ne0$ is $-N/2$ for $s=t$ and zero otherwise. This proves independence. The indices $e_1,e_2,e_1+e_2$ give all pairings of the four nonempty blocks indexed by the first two bits. This excludes circularity.
+
+Each input $D$ is translation invariant. Translating both comparison points in the sum defining $\Delta(D)$ shows that $M=\Delta(D)$ is translation invariant as well. Set $f(y)=M(0,y)$. For $s\ne0$,
+\[
+ N\widehat f(s)=\sum_{x,y}\chi_s(x)\chi_s(y)M(x,y)\le0.
+\]
+The contribution of a cut $\cut_P$ to the sum is
+$-\tfrac12(\sum_x\chi_s(x)(1-2\one_P(x)))^2$. Interchanging sums gives $\sum_s\chi_s(z)\widehat f(s)=Nf(z)$ by orthogonality in the $s$ variable. Subtracting the inversion at zero, where $f(0)=0$, gives
+\[
+ M(x,y)=\sum_{s\ne0}\frac{-2\widehat f(s)}{N}\cut_{H_s}(x,y).
+\]
+This is the desired nonnegative expansion. For $N\ge4$, $N-1<\binom N2$.
+\end{proof}
+
+\section{Restrictions and finite cross-checks}\label{sat}
+
+On any subset $Q\subseteq X$ the restrictions of a basis span the entire space of unordered pair coordinates on $Q$. Extend any vector of those coordinates to $X$ and restrict its basis expansion back to $Q$. The columns that vanish can be discarded and equal columns combined. Thus at least $\binom{|Q|}2$ distinct proper split types occur.
+
+Here is a separate finite check of the classification for $5\le n\le11$. For an orderly noncircular basis, the maximum flat case of \cite[Theorem~3]{ms} and the quartet criterion of \cite[Theorem~15]{flat} would imply a quartet with a number of proper types different from six. By the restriction bound it would have all seven. The universal proof excludes the antecedent directly.
+
+The generator \texttt{checks/certify.py} uses one Boolean variable per proper split, encoded by the mask of its side omitting the last taxon. It requires exactly $\binom n2$ true variables. For each crossing it imposes closedness in every orientation and forbids simultaneous presence of all columns in~\eqref{circuit}. For every quartet it requires at least one type from each pair of distinct types. On a designated quartet it requires every type, using relabeling symmetry.
+
+The cardinality constraint uses a binary tree of unary counts truncated at $k+1$ for $k=\binom n2$. Position $j$ means that at least $j$ leaves are true. Child lower bounds $a,b$ imply the parent lower bound $a+b$, and child upper bounds $a,b$ exclude position $a+b+1$ whenever represented. The root requires position $k$ and excludes position $k+1$. The resulting formulas have refutations using reverse unit propagation, with digests in \texttt{checks/certificates.tsv} and replay by DRAT-trim \cite{drat}.
+
+The direct checks in \texttt{checks/verify.py} enumerate the quartet bases and compute~\eqref{probe} in each applicable labeling. They also test five-taxon systems, the unary counts and Fourier reconstruction. The Lean proof of Theorem~\ref{main} uses the structural arguments of Sections~\ref{closure} through~\ref{converse} independently of these computations. The computational complexity statements concern the algorithms described in the text.
+
+\begin{thebibliography}{9}\small
 \bibitem{dag} V. Moulton. Some open problems in phylogenetic split theory. In M. Bordewich et al., \emph{Algorithms and Complexity in Phylogenetics}, Dagstuhl Reports, p.~140. \href{https://doi.org/10.4230/DagRep.9.10.134}{DOI}.
-\bibitem{ms} V. Moulton and A. Spillner. Order distances and split systems. \emph{Order} 39 (2022), 291--308. \href{https://doi.org/10.1007/s11083-021-09579-y}{Journal version}.
+\bibitem{ms} V. Moulton and A. Spillner. Order distances and split systems. \emph{Order} 39 (2022), 291--308. \href{https://doi.org/10.1007/s11083-021-09579-y}{Journal version}. The four-taxon remark follows Proposition~9 of the \href{https://arxiv.org/pdf/1910.10119\#page=15}{preprint}.
 \bibitem{flat} M. Balvo\v ci\=ut\.e, D. Bryant and A. Spillner. When can splits be drawn in the plane? \emph{SIAM J. Discrete Math.} 31 (2017), 839--856. \href{https://doi.org/10.1137/15M1040852}{DOI}.
-\bibitem{bhr} B.-M. Bui-Xuan, M. Habib and M. Rao. Tree-representation of set families and applications to combinatorial decompositions. \emph{European J. Combin.} 33 (2012), 688--711. \href{https://doi.org/10.1016/j.ejc.2011.09.032}{DOI}.
-\bibitem{drat} N. Wetzler, M. J. H. Heule and W. A. Hunt, Jr. DRAT-trim: Efficient checking and trimming using expressive clausal proofs. SAT 2014. \href{https://github.com/marijnheule/drat-trim}{Checker source}.
-\end{thebibliography}\end{document}
+\bibitem{lp} A. Ben-Tal and A. Nemirovski. \href{https://www2.isye.gatech.edu/~nemirovs/lmco_run.pdf}{Lectures on Modern Convex Optimization}, 2000.
+\bibitem{drat} N. Wetzler, M. J. H. Heule and W. A. Hunt, Jr. DRAT-trim. SAT 2014. \href{https://github.com/marijnheule/drat-trim}{Checker source}.
+\end{thebibliography}
+\end{document}

@@ -1,4 +1,4 @@
-"""Exact finite checks for the parked dual-coordinate route; no Lean invocation."""
+"""Exact finite checks for dual coordinate descent."""
 from fractions import Fraction as Q
 from itertools import combinations
 from random import Random

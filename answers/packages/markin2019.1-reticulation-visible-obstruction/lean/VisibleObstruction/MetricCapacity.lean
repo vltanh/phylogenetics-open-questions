@@ -4,12 +4,7 @@ public import VisibleObstruction.Defs
 @[expose] public section
 
 /-!
-Source-reviewed, uncompiled draft.  This file is deliberately independent of
-network graph lemmas.  A binary network with k reticulations supplies a map F
-from its k switching bits to clade families; no validity/cardinality assumption
-on those clade families is needed for the lower bound.
-
-The literal graph decoder `display` from Defs instantiates F in Main.
+The lower bound applies to any map from switching bits to clade families.
 -/
 
 open scoped symmDiff
@@ -24,11 +19,6 @@ theorem rf_triangle {l : ℕ} (A B C : Clades l) :
     simp only [Finset.mem_symmDiff, Finset.mem_union] at hx ⊢
     tauto
   exact (Finset.card_le_card hsub).trans (Finset.card_union_le _ _)
-
-/-- The total RF error for any chosen switchings, not necessarily nearest ones. -/
-def chosenError {l k : ℕ} (F : (Fin k → Bool) → Clades l)
-    (Q : Fin 3 → Clades l) (s : Fin 3 → (Fin k → Bool)) : ℕ :=
-  rf (Q 0) (F (s 0)) + rf (Q 1) (F (s 1)) + rf (Q 2) (F (s 2))
 
 /-- Three functions on a singleton Boolean coordinate cannot all be distinct. -/
 theorem one_bit_collision (s : Fin 3 → (Fin 1 → Bool)) :
@@ -45,7 +35,7 @@ theorem one_bit_collision (s : Fin 3 → (Fin 1 → Bool)) :
   have hle := Finset.card_le_card
     (Finset.subset_univ ({s 0, s 1, s 2} : Finset (Fin 1 → Bool)))
   have huniv : (Finset.univ : Finset (Fin 1 → Bool)).card = 2 := by
-    simp [Fintype.card_fun]
+    simp
   omega
 
 /-- With no switching bits, one center must serve both endpoint trees. -/
@@ -98,8 +88,7 @@ theorem one_bit_error_lower {l : ℕ} (F : (Fin 1 → Bool) → Clades l)
     dsimp [chosenError]
     omega
 
-/-- The exact lower envelope used by the witness; all nonnegative integer
-weights are allowed.  The network-free statement is stronger than needed. -/
+/-- The lower envelope for nonnegative integer weights. -/
 theorem weighted_lower {l k : ℕ} (F : (Fin k → Bool) → Clades l)
     (Q : Fin 3 → Clades l) (s : Fin 3 → (Fin k → Bool))
     (we wr : ℕ) (h02 : rf (Q 0) (Q 2) = 4)

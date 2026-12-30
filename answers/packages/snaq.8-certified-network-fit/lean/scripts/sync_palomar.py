@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate or check independent definitions and literally identical target headers."""
+"""Generate matching Challenge and Solution theorem statements from the proof modules."""
 from pathlib import Path
 import argparse
 import json
@@ -43,6 +43,12 @@ TARGETS = {
     "relaxation_gap": "Proposition 4.2: unbounded row-relaxation gap",
     "saturated_no_power": "Proposition 4.2: exact no-power certificate",
     "mixture_dominated": "Proposition 4.2: finite-mixture envelope bound",
+    "grid_rows": "lem:gridrows, One grid point per topology retains the quantitative lower bound on all word probabilities",
+    "grid_minimum": "thm:grid, For a finite network family and finite coordinates the grid minimum is attained",
+    "grid_certificate": "thm:grid, Discounting the fitted grid score gives a lower certificate against the entire continuous family",
+    "grid_bracket": "thm:grid, The discounted and ordinary grid minima bracket the continuous profile",
+    "grid_validity": "thm:grid, The lower bound controls type I error for any choice of precision based on the fixed data",
+    "grid_convergence": "thm:converge, Both grid endpoints tend to the full profile for each fixed observation",
 }
 
 
@@ -68,8 +74,6 @@ def explicit_arguments(header):
 
 
 def generated():
-    defs = (ROOT / "NetworkFit/Defs.lean").read_text()
-    shared = defs.split("-- BEGIN SHARED DEFINITIONS\n", 1)[1].split("-- END SHARED DEFINITIONS", 1)[0]
     headers = {}
     for path in sorted((ROOT / "NetworkFit").glob("*.lean")):
         text = path.read_text()
@@ -78,16 +82,14 @@ def generated():
                 headers[name] = f"theorem {name} {header}"
     if set(headers) != set(TARGETS):
         raise AssertionError(f"Missing target headers: {set(TARGETS)-set(headers)}")
-    common = "\nnamespace NetworkFitChallenge\n\nopen NetworkFit\nopen scoped BigOperators\n\n"
-    challenge = "import Mathlib\n\n-- Independent definitions: no project proof import.\n" + shared + common
-    solution = "import NetworkFit.Main\n" + common
-    audit = "import NetworkFit.Main\n\n"
+    common = "\nnamespace NetworkFitChallenge\n\nopen NetworkFit WholeGeneML\nopen scoped BigOperators\n\n"
+    challenge = "module\n\npublic import NetworkFit.GridDefs\n\npublic section\n"+common
+    solution = "module\n\npublic import NetworkFit.Main\n\npublic section\n"+common
     for name, label in TARGETS.items():
         header = headers[name]
         args = " ".join(explicit_arguments(header[len('theorem ')+len(name):]))
         challenge += f"/-- {label}. -/\n{header} := by\n  sorry\n\n"
         solution += f"/-- {label}. -/\n{header} := by\n  exact NetworkFit.{name} {args}\n\n"
-        audit += f"#print axioms NetworkFit.{name}\n"
     challenge += "end NetworkFitChallenge\n"
     solution += "end NetworkFitChallenge\n"
     comparator = {
@@ -102,7 +104,6 @@ def generated():
         ROOT / "palomar/NetworkFit/Challenge.lean": challenge,
         ROOT / "palomar/NetworkFit/Solution.lean": solution,
         ROOT / "palomar/NetworkFit/comparator.json": json.dumps(comparator, indent=2) + "\n",
-        ROOT / "scripts/Audit.lean": audit,
     }
 
 

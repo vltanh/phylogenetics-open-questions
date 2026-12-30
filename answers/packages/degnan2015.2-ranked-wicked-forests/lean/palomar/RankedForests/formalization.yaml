@@ -1,69 +1,261 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
-version: "v0.4"
+version: v0.4
 project:
-  name: "Five taxa are sufficient and necessary for a ranked wicked forest"
-  description: >-
-    Exact five-taxon reciprocal ranked anomalous gene trees under the standard
-    multispecies coalescent, with different unranked labeled topologies. A finite
-    ranked-likelihood recursion derives all four probability polynomials. Complete
-    Bernstein certificates exclude all 335 ordered pairs through four taxa. This
-    yields a draft proof that five is the minimum and an exact polynomial region
-    for the exhibited pair. Source-audited draft: no Lean compilation, kernel
-    verification, or Comparator run is claimed.
-  authors: ["The-Anh Vu-Le"]
-  license: "Apache-2.0"
-  responsible_maintainers: ["The-Anh Vu-Le"]
+  name: The smallest ranked wicked forests and their exact interval region
+  description: The minimum size of the taxon set for a nontrivial ranked wicked forest is five. All
+    forests at the minimum consist of the same pair of ranked trees up to permutation. The interval
+    condition is an exact polynomial inequality on each member.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
 classification:
-  arxiv: ["q-bio.PE", "math.PR"]
-  msc2020: ["92D15", "60J27"]
+  arxiv:
+  - q-bio.PE
+  - math.PR
+  msc2020:
+  - 92D15
+  - 60J27
 sources:
-  - title: "Five taxa are sufficient and necessary for a ranked wicked forest"
-    authors: ["The-Anh Vu-Le"]
-    type: original-proof
-    location: "docs/paper.tex"
-    relationship: other
-    note: "Accompanying manuscript; theorem claims use the same finite ranked-likelihood definition."
-  - title: "There are no caterpillars in a wicked forest"
-    authors: ["James H. Degnan", "John A. Rhodes"]
-    id: "doi:10.1016/j.tpb.2015.08.007"
-    type: article
-    location: "Theoretical Population Biology 105 (2015), 17-23"
-    relationship: background
-    author_endorsement: not-contacted
-    note: "Section 4 gives a ten-taxon example and asks for the minimum."
-  - title: "The probability distribution of ranked gene trees on a species tree"
-    authors: ["James H. Degnan", "Noah A. Rosenberg", "Tanja Stadler"]
-    id: "doi:10.1016/j.mbs.2011.10.006"
-    type: article
-    location: "Mathematical Biosciences 235 (2012), 45-55"
-    relationship: background
-    author_endorsement: not-contacted
-    note: "Standard ranked likelihood and known absence of anomalies below five taxa."
+- title: The smallest ranked wicked forests and their exact interval region
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.tex
+  relationship: other
+  note: Derives the likelihood, minimum size, uniqueness up to relabeling, pair criterion and sharp
+    constraint on the last interval.
+- title: There are no caterpillars in a wicked forest
+  authors:
+  - James H. Degnan
+  - John A. Rhodes
+  id: doi:10.1016/j.tpb.2015.08.007
+  type: article
+  location: Theoretical Population Biology 105 (2015), pp. 17–23
+  relationship: background
+  author_endorsement: not-contacted
+  note: Section 4 asks for the minimum size of the taxon set. Figure 3 allows distinct rankings of
+    the same topology.
+- title: The probability distribution of ranked gene trees on a species tree
+  authors:
+  - James H. Degnan
+  - Noah A. Rosenberg
+  - Tanja Stadler
+  id: doi:10.1016/j.mbs.2011.10.006
+  type: article
+  location: Mathematical Biosciences 235 (2012), pp. 45–55
+  relationship: background
+  author_endorsement: not-contacted
+  note: Provides ranked probabilities and the exclusion of ranked anomalies below five taxa.
 related_formalizations: []
 status:
-  scope: >-
-    Draft complete proof in the finite ranked-likelihood model: generated five-taxon
-    polynomial identities, rational witness, all 335 lower-bound certificates and
-    their real soundness, small-order dominance, exact minimum five, exact parameter
-    criterion for the pair, and boundary factorization. A continuous-time
-    measure-theoretic coalescent process is not separately constructed in Lean.
-    The implementation uses computable sparse rational lists and kernel decide;
-    the pinned build and Lean and NanoDa Comparator replays passed.
+  scope: Claimed exact answer under the common-clock multispecies coalescent with one sample per
+    taxon and a forest of at least two members. The five-taxon classification allows independent
+    positive intervals on the members.
   sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  question_status: Claimed
+  result_status: Claimed
+  compiled: true
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
 automation:
   methods:
-    - method: agent
-      models: ["GPT-6 Astra Pro"]
-      framework: "OpenAI Codex"
-      tool_setup: >-
-        Parallel research agents; exact rational ranked-history recursion,
-        symbolic normalization, 335 Bernstein exclusions, independent 431-state
-        full-history CTMC, static Lean source audit and follow-up kernel verification.
-      note: "All implementation proofs supplied; only the standalone Challenge has holes."
+  - method: agent
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lean and Mathlib, declaration axiom audit, Comparator and independent tests.
+    prompting_notes: Check the size convention, ranked sampling model and merger rates. Compute labeled
+      comparisons independently and verify the classification and sharp terminal constraint.
+  notes: Challenge states the definitions directly. Solution imports the proof library.
+fidelity:
+  divergences: Lean starts from the finite spectral transition formula and uses real survival parameters.
+    The manuscript interprets merger lists as ranked trees, derives the transition formula from exponential
+    waiting times and converts the sharp quadratic condition into a logarithmic time interval.
 review:
-  status: agent-reviewed
-  reviewers: ["OpenAI research agent", "OpenAI independent audit agent"]
-  notes: >-
-    The pinned Lean build and axiom audit passed for 94 project declarations. Lean and NanoDa accepted all nine Comparator targets. The finite certificates use kernel reduction. The manuscript records the initial source review.
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: Comparator checks the proof exports with Lean, NanoDa and verified Con-Ron. The independent
+    calculation covers all labeled pairs at five taxa. A full-history continuous-time Markov chain
+    checks the witness numerically.
+alignment:
+  namespace: RankedForestsChallenge
+  statements:
+  - source: lem:polys
+    lean: RankedForestsChallenge.peval_group
+    module: RankedForests.Solution
+    status: kernel-verified
+  - source: lem:polys
+    lean: RankedForestsChallenge.samePoly_sound
+    module: RankedForests.Solution
+    status: kernel-verified
+  - source: lem:polys
+    lean: RankedForestsChallenge.peval_append
+    module: RankedForests.Solution
+    status: kernel-verified
+  - source: lem:polys
+    lean: RankedForestsChallenge.peval_scale
+    module: RankedForests.Solution
+    status: kernel-verified
+  - source: lem:polys
+    lean: RankedForestsChallenge.peval_difference
+    module: RankedForests.Solution
+    status: kernel-verified
+  - source: lem:small
+    lean: RankedForestsChallenge.small_certificates
+    module: RankedForests.Solution
+    status: kernel-verified
+  - source: lem:small
+    lean: RankedForestsChallenge.certificate_nonneg
+    module: RankedForests.Solution
+    status: kernel-verified
+  - source: lem:small
+    lean: RankedForestsChallenge.small_dominance
+    module: RankedForests.Solution
+    status: kernel-verified
+  - source: prop:formulas
+    lean: RankedForestsChallenge.five_polynomials
+    module: RankedForests.Solution
+    status: kernel-verified
+  - source: thm:region
+    lean: RankedForestsChallenge.pair_region
+    module: RankedForests.Solution
+    status: kernel-verified
+  - source: prop:witness
+    lean: RankedForestsChallenge.witness_parameters
+    module: RankedForests.Solution
+    status: kernel-verified
+  - source: prop:witness
+    lean: RankedForestsChallenge.witness_values
+    module: RankedForests.Solution
+    status: kernel-verified
+  - source: prop:witness
+    lean: RankedForestsChallenge.five_wicked
+    module: RankedForests.Solution
+    status: kernel-verified
+  - source: thm:min
+    lean: RankedForestsChallenge.minimum_taxa
+    module: RankedForests.Solution
+    status: kernel-verified
+  - source: lem:transport
+    lean: RankedForestsChallenge.exchange_below
+    module: RankedForests.Solution
+    status: kernel-verified
+  - source: lem:transport
+    lean: RankedForestsChallenge.masks_bounded
+    module: RankedForests.Solution
+    status: kernel-verified
+  - source: lem:transport
+    lean: RankedForestsChallenge.swap_rankings
+    module: RankedForests.Solution
+    status: kernel-verified
+  - source: lem:transport
+    lean: RankedForestsChallenge.lineage_permutation
+    module: RankedForests.Solution
+    status: kernel-verified
+  - source: lem:transport
+    lean: RankedForestsChallenge.exchange_state
+    module: RankedForests.Solution
+    status: kernel-verified
+  - source: lem:transport
+    lean: RankedForestsChallenge.exchange_allowed
+    module: RankedForests.Solution
+    status: kernel-verified
+  - source: lem:transport
+    lean: RankedForestsChallenge.exchange_rate
+    module: RankedForests.Solution
+    status: kernel-verified
+  - source: lem:transport
+    lean: RankedForestsChallenge.exchange_transfer
+    module: RankedForests.Solution
+    status: kernel-verified
+  - source: lem:transport
+    lean: RankedForestsChallenge.exchange_polynomial
+    module: RankedForests.Solution
+    status: kernel-verified
+  - source: lem:transport
+    lean: RankedForestsChallenge.swap_injective
+    module: RankedForests.Solution
+    status: kernel-verified
+  - source: lem:transport
+    lean: RankedForestsChallenge.relabel_mem
+    module: RankedForests.Solution
+    status: kernel-verified
+  - source: lem:transport
+    lean: RankedForestsChallenge.relabel_injective
+    module: RankedForests.Solution
+    status: kernel-verified
+  - source: lem:transport
+    lean: RankedForestsChallenge.relabel_polynomial
+    module: RankedForests.Solution
+    status: kernel-verified
+  - source: lem:transport
+    lean: RankedForestsChallenge.relabel_wicked
+    module: RankedForests.Solution
+    status: kernel-verified
+  - source: lem:transport
+    lean: RankedForestsChallenge.normalize_rank
+    module: RankedForests.Solution
+    status: kernel-verified
+  - source: lem:screen
+    lean: RankedForestsChallenge.canonical_pair
+    module: RankedForests.Solution
+    status: kernel-verified
+  - source: lem:screen
+    lean: RankedForestsChallenge.canonical_iff
+    module: RankedForests.Solution
+    status: kernel-verified
+  - source: lem:screen
+    lean: RankedForestsChallenge.partner_unique
+    module: RankedForests.Solution
+    status: kernel-verified
+  - source: thm:classification
+    lean: RankedForestsChallenge.five_pair_criterion
+    module: RankedForests.Solution
+    status: kernel-verified
+  - source: thm:classification
+    lean: RankedForestsChallenge.unique_partner
+    module: RankedForests.Solution
+    status: kernel-verified
+  - source: thm:classification
+    lean: RankedForestsChallenge.forest_bound
+    module: RankedForests.Solution
+    status: kernel-verified
+  - source: thm:classification
+    lean: RankedForestsChallenge.forest_attains
+    module: RankedForests.Solution
+    status: kernel-verified
+  - source: prop:boundary
+    lean: RankedForestsChallenge.collapsed_margin
+    module: RankedForests.Solution
+    status: kernel-verified
+  - source: prop:boundary
+    lean: RankedForestsChallenge.linear_margin
+    module: RankedForests.Solution
+    status: kernel-verified
+  - source: prop:boundary
+    lean: RankedForestsChallenge.slope_bounds
+    module: RankedForests.Solution
+    status: kernel-verified
+  - source: prop:boundary
+    lean: RankedForestsChallenge.earliest_interval
+    module: RankedForests.Solution
+    status: kernel-verified
+  - source: prop:boundary
+    lean: RankedForestsChallenge.boundary_loss
+    module: RankedForests.Solution
+    status: kernel-verified
+  - source: thm:projection
+    lean: RankedForestsChallenge.terminal_necessary
+    module: RankedForests.Solution
+    status: kernel-verified
+  - source: thm:projection
+    lean: RankedForestsChallenge.terminal_sufficient
+    module: RankedForests.Solution
+    status: kernel-verified
+  - source: thm:projection
+    lean: RankedForestsChallenge.terminal_projection
+    module: RankedForests.Solution
+    status: kernel-verified

@@ -1,4 +1,8 @@
-import FitchCompletion.Counting
+module
+
+public import FitchCompletion.Counting
+
+@[expose] public section
 
 namespace FitchCompletion
 
@@ -29,12 +33,29 @@ theorem selected_le_n {n : Nat} (S : Fin n → Bool) : selectedCount S ≤ n := 
   have h := List.countP_le_length (p := S) (l := List.finRange n)
   simpa [selectedCount] using h
 
+/-- `lem:mark` The leaves missed by an anchor have increasing ranks on all induced arcs. -/
+theorem anchor_chain {V : Type} (T : MarkedTree V) (a : V) :
+    ∃ r : V → Nat, ∀ x y, x ≠ a → y ≠ a →
+      ¬ T.arc a x → ¬ T.arc a y → T.arc x y → r x < r y := by
+  exact anchor_rank T a
+
+/-- `lem:forward` Any ranked subset gives a marked-tree completion with explicit cost bound. -/
+theorem forward_realization {n M : Nat} (G : Digraph (Fin n)) (hT : Tournament G)
+    (S : Fin n → Bool) (r : Fin n → Nat)
+    (hr : ∀ x y, S x = true → S y = true → G x y → r x < r y) :
+    ∃ H : Digraph (Fin n ⊕ Fin M), Fitch H ∧
+      (∀ x y, amplify G x y → H x y) ∧
+      blockCost (vertices n M) (vertices n M) (amplify G) H ≤
+        n*n+M*(n-selectedCount S) := by
+  exact ⟨constructed S r, constructed_fitch S r,
+    constructed_preserves G hT S r hr, constructed_cost_bound G S r⟩
+
 theorem forward_bound {n M : Nat} (G : Digraph (Fin n)) (hT : Tournament G)
     (k : Nat) (hs : TransitiveSubset G k) :
     Completion (@amplify n M G) (M*(n-k)+n*n) := by
   obtain ⟨S, hk, r, hr⟩ := hs
-  refine ⟨constructed S r, constructed_fitch S r, constructed_preserves G hT S r hr, ?_⟩
-  have h := constructed_cost_bound (M := M) G S r
+  obtain ⟨H,hF,hS,h⟩ := forward_realization (M := M) G hT S r hr
+  refine ⟨H,hF,hS,?_⟩
   have hd : n-selectedCount S ≤ n-k := by omega
   have hm := Nat.mul_le_mul_left M hd
   omega
@@ -45,7 +66,7 @@ theorem anchor_ranked {n M : Nat} (G : Digraph (Fin n))
     RankedOn G (anchorSet H a) := by
   classical
   obtain ⟨T, hT⟩ := hF
-  obtain ⟨r, hr⟩ := anchor_rank T (.inr a)
+  obtain ⟨r, hr⟩ := anchor_chain T (.inr a)
   refine ⟨fun v => r (.inl v), ?_⟩
   intro x y hx hy hxy
   apply hr (.inl x) (.inl y) (by simp) (by simp)
@@ -78,8 +99,7 @@ theorem exists_minOn {V : Type} (xs : List V) (f : V → Nat) (hne : xs ≠ []) 
         · omega
         · exact hmin x hx
 
-/-- Every feasible completion yields a source feedback vertex set whose
-cardinality, multiplied by the number of anchors, is at most its cost. -/
+/-- `lem:extract` A completion yields a ranked subset with an anchor lower bound. -/
 theorem completion_extract {n M : Nat} (G : Digraph (Fin n))
     (H : Digraph (Fin n ⊕ Fin M)) (hF : Fitch H)
     (hsuper : ∀ x y, amplify G x y → H x y) (hM : 0 < M) :
@@ -103,7 +123,7 @@ theorem completion_extract {n M : Nat} (G : Digraph (Fin n))
   rw [cross_expansion] at hc
   exact Nat.le_trans hlo hc
 
-/-- Exact all-threshold reduction; M may be any integer larger than n^2. -/
+/-- `thm:add` Exact threshold reduction for arbitrary sufficiently many anchors. -/
 theorem reduction_iff {n M : Nat} (G : Digraph (Fin n)) (hT : Tournament G)
     (k : Nat) (hk : k ≤ n) (hM : n*n < M) :
     TransitiveSubset G k ↔ Completion (@amplify n M G) (M*(n-k)+n*n) := by
@@ -120,6 +140,7 @@ theorem reduction_iff {n M : Nat} (G : Digraph (Fin n)) (hT : Tournament G)
     rw [Nat.mul_add, Nat.mul_one] at hm
     omega
 
+/-- `thm:add` A quadratic choice of anchor count suffices. -/
 theorem quadratic_reduction {n : Nat} (G : Digraph (Fin n)) (hT : Tournament G)
     (k : Nat) (hk : k ≤ n) :
     TransitiveSubset G k ↔

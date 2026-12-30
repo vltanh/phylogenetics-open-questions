@@ -1,5 +1,8 @@
-import TraceCut.Defs
+module
 
+public import TraceCut.Defs
+
+@[expose] public section
 namespace TraceCut
 
 theorem max_degree_two {n : ℕ} (v : Vertex n) : (neighbors v).card ≤ 2 := by
@@ -14,6 +17,6 @@ theorem every_edge_has_leaf {n : ℕ} (e : Edge n) :
 theorem pairwise_compatible (n : ℕ) : PairwiseCompatible n := by
   intro e f hleft hright
   cases e <;> cases f <;>
-    simp [endpoints, row, position] at hleft hright ⊢ <;> omega
+    simp [endpoints, row, position] at hleft hright ⊢
 
 end TraceCut

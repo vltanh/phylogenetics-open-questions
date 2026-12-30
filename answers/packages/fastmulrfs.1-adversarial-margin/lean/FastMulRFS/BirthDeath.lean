@@ -66,7 +66,7 @@ theorem bd_one_count_sum (mass : ℕ → ℝ) (x : ℝ) :
     (∑' k, mass k * (if k = 1 then x else 0)) = mass 1*x := by
   exact (tsum_eq_single 1 (fun k hk => by simp [hk])).trans (by simp)
 
-/-- Derive all four new branch recurrences from the classical endpoint
+/-- Derive the branch recurrences from the classical endpoint
 formulas. Only the explicitly listed single-edge distribution identities
 are premises: the global marginal recursion is not assumed. Formal part of `thm:rates`. -/
 theorem bd_endpoint_recursion (e : BDEdge) (count lossFree : ℕ → ℝ)
@@ -156,7 +156,7 @@ theorem familyExpectation_all (μ : FamilyLaw Ω) (P : Ω → Prop) (k : ℕ) :
       indicator (P x)*indicator (∀ y ∈ xs, P y) := by
     intro x xs
     by_cases hx : P x <;> by_cases hs : ∀ y ∈ xs, P y <;>
-      simp [indicator, List.forall_mem_cons, hx, hs]
+      simp [indicator, hx, hs]
   induction k with
   | zero => simp [familyExpectation, indicator]
   | succ k ih =>
@@ -164,7 +164,8 @@ theorem familyExpectation_all (μ : FamilyLaw Ω) (P : Ω → Prop) (k : ℕ) :
     simp_rw [hi]
     simp_rw [familyExpectation_mul_left]
     rw [ih]
-    simp only [← mul_assoc, ← Finset.sum_mul, eventMass, pow_succ] <;> ring
+    simp only [← mul_assoc, ← Finset.sum_mul, eventMass, pow_succ]
+    ring
 
 
 theorem eventMass_nonneg (μ : FamilyLaw Ω) (P : Ω → Prop) :
@@ -380,7 +381,7 @@ theorem conditioned_accepted_event (μ : FamilyLaw Ω) (accept W : Ω → Prop)
   apply Finset.sum_congr rfl
   intro x _
   have hh : (accept x ∧ W x) ↔ W x := ⟨And.right, fun hw => ⟨hW x hw, hw⟩⟩
-  simp [eventMass, hh]
+  simp [hh]
 
 /-- Every witness survives the filter. Potentially adverse rejected families
 can only decrease the numerator of the bad probability. Formal part of `thm:ascertainment`. -/

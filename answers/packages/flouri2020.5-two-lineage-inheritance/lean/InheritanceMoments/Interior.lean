@@ -1,14 +1,16 @@
-import InheritanceMoments.ExtendedDefs
-import InheritanceMoments.Compression
+module
 
+public import InheritanceMoments.ExtendedDefs
+public import InheritanceMoments.Compression
+
+@[expose] public section
 noncomputable section
 
 open MeasureTheory ProbabilityTheory
 
 namespace InheritanceMoments
 
-/-- Strictly interior moments admit a quadrature whose two nodes and weights
-are strictly interior. This avoids evaluating a degenerate endpoint network. -/
+/-- Strictly interior moments allow both evaluator calls at nondegenerate networks. -/
 theorem interior_bounds {m s : ℝ} (hm0 : 0 < m) (hm1 : m < 1)
     (hv : m ^ 2 < s) (hs : s < m) :
     0 < interiorLower m s ∧ interiorLower m s < m ∧
@@ -18,7 +20,9 @@ theorem interior_bounds {m s : ℝ} (hm0 : 0 < m) (hm1 : m < 1)
   have hl0 : 0 < interiorLower m s := div_pos (sub_pos.mpr hs) hd
   have hlm : interiorLower m s < m := by
     apply (div_lt_iff₀ hd).mpr
-    nlinarith [mul_pos hm0 (sub_pos.mpr hm1)]
+    calc
+      m - s < m - m ^ 2 := sub_lt_sub_left hv m
+      _ < m * (2 * (1 - m)) := by nlinarith only [mul_pos hm0 (sub_pos.mpr hm1)]
   have hδ : 0 < m - interiorLower m s := sub_pos.mpr hlm
   have hlu : m < interiorUpper m s := by
     exact lt_add_of_pos_right m (div_pos (sub_pos.mpr hv) hδ)
@@ -51,14 +55,14 @@ theorem interior_moments {m s : ℝ} (hm0 : 0 < m) (hm1 : m < 1)
   constructor
   · unfold interiorWeight
     field_simp [hden]
-    <;> ring
+    ring
   · have he : interiorWeight m s * interiorUpper m s ^ 2 +
         (1 - interiorWeight m s) * interiorLower m s ^ 2 =
         m * (interiorUpper m s + interiorLower m s) -
           interiorUpper m s * interiorLower m s := by
       unfold interiorWeight
       field_simp [hden]
-      <;> ring
+      ring
     rw [he]
     nlinarith [hroot]
 

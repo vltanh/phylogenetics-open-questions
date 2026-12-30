@@ -1,3 +1,6 @@
-import LinkedParsimony.Structure
-import LinkedParsimony.Trees
-import LinkedParsimony.Subdivision
+module
+
+public import LinkedParsimony.Structure
+public import LinkedParsimony.Trees
+public import LinkedParsimony.Chains
+public import LinkedParsimony.Joint

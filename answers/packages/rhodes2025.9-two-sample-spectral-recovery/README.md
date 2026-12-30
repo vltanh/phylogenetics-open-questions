@@ -1,130 +1,27 @@
-# Two-sample spectral recovery of ancestral phylogenetic networks
+# What repeated sampling reveals inside a phylogenetic blob
 
-**Catalogue status: Partial. Scoped-result status: Claimed.** The broad question
-is not declared solved. The manuscript's reconstruction claims apply to the
-stated separated constant-rate class; all Lean proofs remain uncompiled drafts.
+[Manuscript](docs/paper.pdf) · [TeX source](docs/paper.tex) · [Lean statements](lean/palomar/SpectralRecovery/Challenge.lean) · [Proof map](docs/FORMALIZATION.md) · [Verification](VERIFICATION.md)
 
-**Question:** `rhodes2025.9`, from Section 7.3 of Rhodes, Baños, Xu and Ané,
-[Identifying circular orders for blobs in phylogenetic networks](https://doi.org/10.1016/j.aam.2024.102804).
+[Rhodes, Baños, Xu and Ané, Section 7.3](https://doi.org/10.1016/j.aam.2024.102804) describe a four-taxon network in which a single copy from the hybrid taxon can conceal a funnel of arbitrary level. The question is what repeated sampling reveals.
 
-Two gene copies from a hybrid taxon identify its entire finite ancestral
-population DAG from the **exact distribution of their coalescence time**, within
-the following class: positive edge durations, distinct internal event ages,
-positive constant coalescent rates that are different on every edge, and
-nondegenerate inheritance probabilities. The result allows arbitrary network
-level and size. It recovers event ages, edge rates, inheritance probabilities,
-and the local correlation of the two inheritance choices.
+| Inheritance | Identifiable structure with enough hybrid copies and one copy per exterior taxon |
+| --- | --- |
+| Independent | The populations ancestral to the hybrid in each time interval, their rates, the stochastic transitions between intervals and the exterior contact locations. With positive durations these give the full directed, dated blob even for tied rates or simultaneous events. |
+| Common | The probability distribution of rate curves along the shared path, marked by the exit port. Different positive-duration networks can have the same distribution. |
+| Displayed tree | The exit mixture and exterior geometry. The hybrid copies travel together. |
 
-The sequence-data extension removes the need to observe metric genealogies.
-With a common known Jukes–Cantor clock, conditionally independent sites sharing
-one genealogy per locus, and at most **B ancestral population edges per
-candidate, including the root stem**, the exact population distribution of a
-linked block of **8B²−1 sites** determines the same network and parameters.
-The proof derives a finite recurrence from the actual edgewise Laplace terms.
-No finite number of realised loci or stable numerical reconstruction is
-guaranteed. Empirical prefix products estimate all required moments in O(mL)
-arithmetic operations for m loci of length L, with a standard concentration
-bound stated in the paper.
-If the mutation rate is one unknown global positive constant, topology and
-inheritance parameters remain identifiable; event ages and coalescent rates
-are identified in mutation-time units, up to the common absolute scale.
+Zero-duration hybrid edges can obscure branching within an instantaneous transition. With independent inheritance, the effective transition probabilities remain observable. The [switched networks](lean/SpectralRecovery/SwitchData.lean) illustrate a separate limitation of pair sampling. They agree for two hybrid copies on entire metric genealogies with the exterior samples, yet a single nucleotide site separates them with three hybrid copies.
 
-The key observation is that every active ancestral edge contributes a positive
-exponential component to the pair-time density. Its distinct rate labels that
-edge across epochs. Recovering the component's lifetime gives both endpoints;
-distinct event ages then recover the incidence relation. Exact local transition
-ratios recover both inheritance parameters. Within-taxon pair laws for every
-leaf consequently assemble into the full leaf-labelled network.
+## Pair law
 
-This is a partial resolution of the catalogue question. It does not cover equal
-or time-varying population rates, simultaneous vertices, zero-length edges, or
-finite sequence data with unknown mutation variation. A single taxon's law does
-not label unsampled exterior branches. The comparison class is essential:
-IICR equivalence permits a time-varying panmictic population to mimic a
-structured pair-time law. The paper credits this obstruction and earlier
-multiple-sampling examples.
+For positive durations and distinct event ages, the signed jumps in the exponential coefficients characterize the pair-time law. In the independent model they detect every hybrid age and genuine population join even at equal rates. With unchanged unary subdivisions suppressed, only finitely many alternatives share the law. A trackable source has a unique minimal realization. In particular, distinct rates suffice for reconstruction even against reduced mixing competitors with rate ties.
 
-## Contents
+Given at most $B$ ancestral population edges including the root stem, a linked block of $(2B-1)(2B)-1$ sites determines this pair spectrum. The [exact decoder](checks/spectral_decoder.py) illustrates the local Prony calculation on equally spaced rational density values within a known epoch.
 
-- `docs/paper.tex`, `docs/paper.pdf`: manuscript, including all assumptions,
-  the model-to-spectrum argument, reconstruction theorem, all-leaf assembly,
-  event detection using the first three one-sided density derivatives, and
-  fixed finite linked-block sequence identifiability.
-- `lean/SpectralRecovery/`: complete Lean source proof drafts.
-- `lean/palomar/SpectralRecovery/`: independent Challenge definitions,
-  matching Solution, Comparator configuration and v0.4 metadata.
-- `COVERAGE.md`: exact mapping from paper statements to proof declarations and
-  explicit formalization boundaries.
-- `checks/spectral_decoder.py`: exact algebraic Prony stage for a known epoch.
-- `checks/verify.py`: independent rational pair-state enumeration and
-  reconstruction checks.
-- `checks/verify_sequence.py`: exact JC linked-pattern moments, physical
-  population-chain Laplace profiles, denominator clearing and annihilators.
-- `checks/audit_sources.py`: source-interface, dependency and metadata audit.
-- `RESEARCH_RECORD.md`, `SELECTION.md`, `VERIFICATION.md`: novelty review,
-  selection rationale and verification status.
+## Observation model and formal scope
 
-## Reproduce the completed checks
+The criteria concern exact population laws under fixed positive population rates and a common clock. The sequence statements use conditionally independent Jukes–Cantor sites sharing the same genealogy. A global unknown clock leaves ages and rates in mutation-time units. The general sample and block bounds are sufficient and can be very large. They give no accuracy guarantee for an inferred network from finitely many loci.
 
-From this directory, with the packages in `checks/requirements.txt` installed:
+Lean verifies the pair recursion, integration and inversion, finite mixed-moment tests, switch and site calculations, and extraction of the marked population system from ordered merger experiments. The [sequence implications](lean/SpectralRecovery/JointLayers.lean) take the ordered waiting histories and shared measurable prefix readings as inputs. The paper derives those inputs from the coalescent, constructs the path cohorts, bounds the required number of copies and interprets the recovered graph. The [formalization metadata](lean/palomar/SpectralRecovery/formalization.yaml) records the precise scope.
 
-```bash
-python checks/verify.py
-python checks/verify_sequence.py
-python checks/audit_sources.py
-python checks/spectral_decoder.py
-```
-
-The reconstruction checks use 12 finite event networks, 72 epochs, 370 pair
-transitions, 30 hybrid inversions and 102 recovered edge intervals. Another
-180 rational cases check the parameter inverse, including independent and
-common inheritance. These finite checks are independent evidence, not a proof
-of the arbitrary-size theorem.
-
-The sequence checks cover 1,275 patterns, 40 conditional and eight mixed
-moments, six physical profiles, 288 clearing samples and six annihilators
-with order up to 72. Repeated rates, repeated nodes, zero endpoint coefficients
-and the infinite root stem are included.
-
-The decoder receives exact algebraic samples on a **known event-free interval**
-and a component bound. It is not a finite-data estimator, event-location solver,
-or exact implementation for arbitrary real-valued observations. The theoretical
-procedure has exact population-law access and makes no uniform sample claim.
-
-## Lean and Palomar status
-
-**Source-reviewed, not compiled.** No Lean compilation, kernel replay,
-executable axiom audit, Comparator/NanoDa acceptance, external submission or
-human peer review is claimed. There are no admissions or custom axioms in the
-implementation or Solution. The independent Challenge deliberately contains
-one target hole for each of its 29 statements. The library supplies 130
-theorem/lemma source drafts.
-
-The toolchain is Lean `v4.37.0-rc1`; the lockfile pins Mathlib to
-`31ce06eaadf4a200c0e1407c5f10953cf606b8f8` and pins its transitive dependencies.
-The v0.4 metadata records the draft status and permitted standard axioms.
-
-After a reviewer chooses to compile, the intended commands from `lean/` are:
-
-```bash
-lake build SpectralRecovery Palomar
-lake env lean scripts/Audit.lean
-```
-
-The submission entry points are `SpectralRecovery.Challenge` and
-`SpectralRecovery.Solution`; their exact target list is in `comparator.json`.
-Run `python lean/scripts/sync_palomar.py --check` after source changes to verify
-that the independent model and all interfaces remain synchronized.
-
-The model-to-spectrum bridge is proved for literal chronological edge
-histories. The sequence modules prove the actual finite JC identity, endpoint
-normalization and finite-to-all Laplace sample extension. A separate continuous
-probability-space implementation, Hausdorff measure-uniqueness formalization
-and parser from an external graph format are outside the package. The paper
-supplies and credits those standard interfaces; see `COVERAGE.md`.
-
-## Attribution
-
-Research directed by The-Anh Vu-Le and developed with OpenAI ChatGPT agents.
-The draft's novelty assessment is provisional pending expert review. Layout
-follows `fischer2025-perfect.3-fixing-taxon-extremum`. License: Apache-2.0.
+The-Anh Vu-Le directed the research.

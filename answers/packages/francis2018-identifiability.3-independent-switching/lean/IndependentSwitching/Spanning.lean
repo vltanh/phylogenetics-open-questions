@@ -1,4 +1,9 @@
-import IndependentSwitching.Defs
+module
+
+public import IndependentSwitching.Defs
+public import Mathlib.LinearAlgebra.Matrix.DotProduct
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators
@@ -8,10 +13,11 @@ namespace IndependentSwitching
 
 variable {S T A W : Type*} [Fintype S] [Fintype T] [Fintype A]
 
+omit [Fintype A] in
 @[simp] theorem diagonalMap_apply [DecidableEq S]
     (E : S → A → ℝ) (a : A) (v : S → ℝ) (i : S) :
     diagonalMap E a v i = E i a * v i := by
-  simp [diagonalMap, Matrix.mulVecLin_apply, Matrix.mulVec_diagonal]
+  simp [diagonalMap, Matrix.mulVec_diagonal]
 
 @[simp] theorem observationMap_apply [DecidableEq S]
     (M : Model S A) (a : A) (v : S → ℝ) (i : S) :
@@ -24,6 +30,7 @@ variable {S T A W : Type*} [Fintype S] [Fintype T] [Fintype A]
   funext i
   simp [wordVector]
 
+omit [Fintype S] in
 theorem exists_distinguishing_coordinate (E : S → A → ℝ)
     (hE : Function.Injective E) {i j : S} (hij : i ≠ j) :
     ∃ a, E i a ≠ E j a := by
@@ -69,7 +76,7 @@ theorem diagonal_invariant_top [DecidableEq S] (E : S → A → ℝ)
       by_cases h : j = i
       · subst j
         simpa using hvi
-      · simp [Pi.single_apply, h, hvt j (by simp [h])]
+      · simp [h, hvt j (by simp [h])]
     simpa [hv'] using hv
   apply top_unique
   intro v _
@@ -98,7 +105,7 @@ theorem word_span_top [DecidableEq S] (M : Model S A)
     · rintro x ⟨w, rfl⟩
       rw [observationMap_word]
       exact hw (a :: w)
-    · simpa using V.zero_mem
+    · simp
     · intro x y _ _ hx hy
       simpa only [map_add] using V.add_mem hx hy
     · intro c x _ hx
@@ -116,7 +123,7 @@ theorem word_span_top [DecidableEq S] (M : Model S A)
     rw [← huv]
     exact ho a u hu
 
-/-- The shifted word vectors span without assuming a full-rank emission matrix. -/
+/-- `lem:span` The word features span the hidden coordinate space. -/
 theorem feature_span_top [DecidableEq S] (M : Model S A)
     (hP : Nonsingular M) (hE : Separated M) :
     Submodule.span ℝ (Set.range (feature M)) = ⊤ := by

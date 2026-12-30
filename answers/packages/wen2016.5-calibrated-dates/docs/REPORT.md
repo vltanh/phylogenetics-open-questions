@@ -1,0 +1,19 @@
+# Scope and assumptions
+
+[Wen, Yu and Nakhleh](https://doi.org/10.1371/journal.pgen.1006006) explain how small inferred coalescence times constrain network estimation. [Yu and coauthors](https://doi.org/10.1073/pnas.1407950111) treat dated gene-tree likelihoods and averaging over estimates. [Wen and Nakhleh](https://doi.org/10.1093/sysbio/syx085) and [Zhang and coauthors](https://doi.org/10.1093/molbev/msx307) infer latent genealogy times jointly from alignments. The [paper](paper.pdf) uses only reported genealogies. It specifies a stochastic measurement mechanism whose adequacy for any particular estimation pipeline requires empirical validation.
+
+Every positive true age is strictly compressed by a common unknown factor in the open unit interval. A nonnegative geometric number of known time steps is subtracted from each compressed age at a locus, followed by clipping at zero. This random loss is independent across loci and independent of their true genealogies. The common step and a positive latent calibration coordinate identify the geometric parameter from the zero mass and the probability of a reading within one step. The inverse determines compressed test means. A coalescent clock or external information is needed for absolute time. The paper exhibits two distinct split dates with identical reported laws when the bias is unrestricted.
+
+## Whole-tree procedure
+
+A binned topology and age record contributes the latent probability of its preimage, averaged over shifts. Calculating one preimage probability uses a finite recursion across intervals between species events and bin boundaries. Allowed first mergers have unit rate, and forbidden mergers contribute zero while remaining in the total rate. The operator on a state with known successors and decreasing integer rates, its integral, the finite posterior approximation and Metropolis balance are proved in Lean. Connecting this operator to the population forest under Kingman mergers and applying population pooling and hybrid assignments are model constructions in the paper and executable. The implementation evaluates rational probabilities on the specified logarithmic grid.
+
+The truncation theorem applies to a finite prior support and requires positive partial evidence. The Markov chain result is a stationarity statement. Neither result bounds mixing time, parameter discretization error or arbitrary topology error.
+
+## Inference from pair ages
+
+The network class has a hybrid population formed from two parental branches, with the hybrid node younger than either parental attachment and both attachments younger than the root. The pair coalescence clock is one. The data include repeated samples in each species so that the within-hybrid pair is available whichever label is hybrid. All pair ages can be read from the same estimated genealogy. Their dependence is unrestricted subject to the stated marginals.
+
+The primary stochastic assumption on the latent genealogy is the specified compressed pair laws. The paper explains their projection from a coalescent with independent lineage routing at the hybrid. Lean evaluates the waiting-time integrals and proves identifiability, simultaneous coverage and consistency under those marginals and the measurement law. Consistency holds at a fixed admissible network inside a compact set of legal candidates. It covers an unknown hybrid label, root, parental and hybridization times, inheritance probability, compression and geometric error parameter. Unknown population scales, topology errors that corrupt selected pair ages outside the measurement model, arbitrary contamination and additional reticulations are outside the network identification result.
+
+The confidence guarantee concerns the set of fitted candidates. The algebraic point diagnostic can be unstable at finite sample sizes. In particular, small differences in pair moments can cause large changes in date estimates.

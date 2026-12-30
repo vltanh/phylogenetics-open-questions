@@ -1,144 +1,582 @@
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm,booktabs,array,longtable}
 \usepackage[T1]{fontenc}
-\usepackage{lmodern}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs}
 \usepackage[hidelinks]{hyperref}
 \newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{corollary}[theorem]{Corollary}
 \newcommand{\E}{\mathbb E}
 \newcommand{\R}{\mathbb R}
-\title{Sharp two-moment certificates for a phylogenetic Laplace readout}
-\author{The-Anh Vu-Le\\\small AI-assisted research draft}
-\date{29 November 2026}
+\newcommand{\calC}{\mathcal C}
+\title{Which rate features does a phylogenetic tripod identify?}
+\author{The-Anh Vu-Le}
+\date{}
 \begin{document}
 \maketitle
 \begin{abstract}
-We apply classical two-moment Laplace bounds to a quantitative part of
-Evans and Warnow's question about the rate-law features needed to recover a
-divergence time.  For an arbitrary finite mean-one nonnegative rate law with
-second moment at most $M$, we give the exact possible-length interval from one
-Laplace correlation, including its finite-to-unbounded transition.  Three rate
-categories suffice to attain every feasible value.  Requiring strictly positive
-rates removes precisely the nontrivial upper endpoint.  We also give exact
-observation-error feasibility certificates and the optimal local inverse
-condition number $e^{MT}$ on a time horizon $T$.  The Laplace envelopes themselves
-are classical, in particular in Eckberg's work; our contribution is a
-self-contained formalization draft and the resulting inverse certificates.
-The second-moment bound is supplied, not inferred from the same data, and a
-single contrast is not the full joint tree distribution.  The accompanying Lean
-proof sources have been reviewed but have not been compiled or kernel checked.
+Consider the known-root binary tripod of Evans and Warnow, with
+positive site rates $R$ of unknown law. A statistic of this law is
+uniformly identifiable from the population table over all unknown
+edges exactly when it depends only on $\E e^{-4R}$ and whether the
+rate is constant. This characterization requires no regularity. When
+the first $d$ raw moments are supplied, an identifiable law statistic
+continuous along mixtures factors through those moments and $\E e^{-4R}$.
+The identifiable expectations have integrands in the span of the powers
+through degree $d$ and $e^{-4R}$. An identifiable statistic of the
+edge depends only on whether its length is below, equal to or above
+one. The continuous-statistic and edge classifications hold even under
+mean one and any second-moment cap $M>1$. For every prescribed
+$0<c<1$, some table at any given edge allows an interval of inverse
+arguments $L^{-1}(c)$ with the supplied moments fixed. For a single
+contrast we give sharp inverse intervals and conditioning bounds.
 \end{abstract}
 
-\section{Scope and observation model}
+\section{The population observation}
 
-Evans and Warnow \cite{evans} demonstrate nonidentifiable divergence times under
-rates across sites and ask how accurately the features of a rate law relevant to
-time recovery can be learned.  Their discussion concerns the \emph{functional
-inverse} of its Laplace transform: solving $L(t)=c$, rather than inverting a
-Laplace transform to reconstruct a density.  The sharp mean--second-moment
-Laplace bounds used below predate that paper \cite{eckberg}.  We do not claim a
-new transform inequality or a resolution of joint phylogenetic identifiability.
+Evans and Warnow \cite[Section~1]{evans} exhibit ambiguity for smooth
+rate densities and ask which features of the scale distribution can
+be recovered. Solving $L(u)=c$ for $u$ requires the functional inverse
+of $L(t)=\E e^{-tR}$. A contrast at an unknown argument gives the
+value $c$, but the location of that value depends on the law of $R$.
+We classify all law statistics when no other information is supplied,
+then identify the role of continuity along mixtures when moments are
+given. We also classify statistics depending only on the edge. These population questions
+allow arbitrary positive probability laws, including discrete mixtures.
+The rate need not belong to the parametric families in \cite{evans}.
 
-A finite rate law consists of rates $r_i\geq0$ and weights $w_i\geq0$, with
-$\sum_iw_i=\sum_iw_ir_i=1$.  Its number of categories is unrestricted.  Set
+The root has known sign $+1$. Its child $w$ has children $X,Y$ at
+distance one, and the root has a leaf $Z$ at distance $\sigma+1$.
+The edge to $w$ has unknown length $\sigma>0$. Write $u=2(\sigma+1)>2$.
+At a site with rate $r>0$, a branch of length $\ell$ transmits sign $a$
+to sign $b$ with probability $(1+ab e^{-2\ell r})/2$. Sites draw their
+rates independently from the same law $\mu$. Let $P_{\mu,u}$ be the
+population table on $(X,Y,Z)$ obtained by summing over the hidden sign
+at $w$ and averaging over $r$. We write $L_\mu(t)=\int e^{-tr}\,d\mu(r)$
+and $m_k(\mu)=\int r^k\,d\mu(r)$, with $m_0=1$. When moments through
+$d$ are supplied, each is finite. The choice $d=0$ supplies only total
+probability.
+
+\begin{proposition}[Tripod contrasts]\label{prop:readout}
+Two parameter pairs give identical population tables if and only if the
+ordered lists of transform values at their respective nodes
 \[
- m_2=\sum_iw_ir_i^2,\qquad
- L(t)=\sum_iw_i e^{-tr_i},\qquad
- D(t)=\sum_iw_ir_i e^{-tr_i}=-L'(t).
+ N(u)=(4,u,2u,u+4)
 \]
-The mean normalization fixes rate--time scale.  Write $\mathcal C_M$ for all
-such finite laws with $m_2\leq M$, where $M\geq1$.  Write
-$\mathcal C_M^+$ for its subclass with $r_i>0$ whenever $w_i>0$.
-Thus zero-weight categories are harmless and the nonnegative class permits
-invariant sites.
-
-For the binary symmetric contrast, the probabilities of agreement and
-disagreement are $(1+L(t))/2$ and $(1-L(t))/2$.  They are nonnegative, sum to one,
-and have difference $L(t)$.  With the usual Neyman rate convention, $t$ is twice
-the physical path length.  In the clocklike tripod of \cite{evans}, the known-root
-to outgroup contrast is $L(2(\sigma+1))$.  Under our additional mean normalization,
-any bound for its exponent distance transfers to $\sigma$ by $\sigma=t/2-1$,
-intersected with its allowed range.  Other joint-pattern observations can impose
-additional constraints; our attainable sets concern one contrast only.
-
-\section{Classical bounds and their boundary}
-
-Define
+agree. This holds for finite mixtures and arbitrary positive laws.
+\end{proposition}
+\begin{proof}
+For signs $x,y,z$, multiply the branch probabilities and sum over $w$.
+After integration the resulting identity is
 \[
- U_M(t)=1-\frac1M+\frac{e^{-Mt}}M.
+ 8P_{\mu,u}(x,y,z)=1+(x+y+z)L_\mu(u)+xyL_\mu(4)
+ +(x+y)zL_\mu(2u)+xyzL_\mu(u+4).
+\]
+Every exponential here is bounded by one on positive rates. The products
+$xy,z,xz,xyz$ have expectations equal to the entries of the stated list,
+as follows by summing each against the table. The referee observation reported in
+\cite[Section~3]{evans} gives the exponential terms. These sign products
+recover each coefficient from the population table.
+\end{proof}
+
+\begin{proposition}[Comparison with the sister pair]\label{prop:order}
+Equality $P_{\mu,u}=P_{\nu,t}$ implies that $u-4$ and $t-4$ have the
+same sign, including equality to zero.
+\end{proposition}
+\begin{proof}
+The transform decreases strictly on $[0,\infty)$ since its integrand
+does so almost surely. Compare $L_\mu(u)$ and $L_\mu(4)$ using
+Proposition~\ref{prop:readout}.
+\end{proof}
+
+\section{Moving transform arguments at fixed moments}
+
+For a signed list of weights $q_b$ and positive rates $r_b$ use the
+same symbols $L_q$ and $m_k(q)$ for signed sums. Let $J$ be a finite
+index set and $v_j$ distinct positive arguments. Fix $d\geq0$,
+$0<\delta<1$, and let $I$ consist of $d+1$ auxiliary coordinates and
+one coordinate per element of $J$. Put $n=|I|$ and
+\[
+ a_0=(1+\delta)/n,\qquad a_1=(1-\delta)/n,\qquad
+ r_b=\sum_{i\in I}a_{b_i}\quad(b\in\{0,1\}^I).
+\]
+Repeated rates are allowed. Define $s_t(0)=-e^{-t a_1}$ and
+$s_t(1)=e^{-t a_0}$. For each $j\in J$, assign $t_i=0$ on the
+auxiliary coordinates and at $j$, and $t_i=v_i$ elsewhere. Set
+$q_j(v)_b=\prod_i s_{t_i}(b_i)$.
+
+\begin{lemma}[Signed products]\label{lem:mask}
+For $k\leq d$, $m_k(q_j(v))=0$. The transform of $q_j(v)$ vanishes at
+every $v_i$ with $i\ne j$ and is nonzero at $v_j$.
+\end{lemma}
+\begin{proof}
+Each term of the expansion of $r_b^k$ uses at most $k$ coordinates.
+Flip an unused auxiliary bit. This leaves the term unchanged and
+reverses the weight, giving cancellation. The transform factors as
+\[
+ L_{q_j(v)}(x)=\prod_i
+ \left(e^{-t_i a_0-x a_1}-e^{-t_i a_1-x a_0}\right).
+\]
+Since $a_0\ne a_1$, a factor vanishes exactly at $x=t_i$.
+\end{proof}
+
+\begin{theorem}[Exact matching near distinct arguments]\label{thm:transform}
+Fix $d\geq0$, $M>1$ and a list $u=(u_j)_{j\in J}$ of distinct positive
+arguments. There exists a finite positive law $\mu$ of mean one and
+$m_2(\mu)<M$ such that for every $v$ sufficiently close to $u$ there
+is a positive law $\nu$ on the same list of rates, with
+\[
+ \E_\nu R=1,\quad m_2(\nu)<M,\quad m_k(\nu)=m_k(\mu)\ (k\leq d),
+ \qquad L_\nu(v_j)=L_\mu(u_j)\ (j\in J).
+\]
+All weights of both lists are strictly positive.
+\end{theorem}
+\begin{proof}
+Use the grid with degree parameter $d+1$ to preserve the mean even
+if $d=0$. Choose $\delta$ so that $(1+\delta)^2<M$. Uniform weights
+$p_b=2^{-n}$ give mean one by pairing complementary strings. For $v$
+near $u$, take
+\[
+ p'_b=p_b+\sum_{j\in J}
+ \frac{L_p(u_j)-L_p(v_j)}{L_{q_j(v)}(v_j)} q_j(v)_b .
+\]
+Lemma~\ref{lem:mask} gives nonzero denominators at $u$ and diagonal
+transform responses. Hence the required transform equations hold, and
+moments through $d+1$, including total mass, are unchanged. Continuity
+and $p'=p$ at $v=u$ give strict positivity near $u$. Every grid rate
+lies in $[1-\delta,1+\delta]$, giving the strict moment bound.
+\end{proof}
+
+\begin{theorem}[Local ambiguity at a prescribed edge]\label{thm:local}
+For every $u>2$ other than $4$, every $M>1$ and every $d\geq0$ there is
+a finite positive mean-one law $\mu$ with $m_2(\mu)<M$ such that for
+all $t$ in a neighborhood of $u$ there exists such a law $\nu$ on
+the same rates with strictly positive weights, the same moments through
+$d$ and $P_{\mu,u}=P_{\nu,t}$.
+\end{theorem}
+\begin{proof}
+The entries of $N(u)$ are distinct under these hypotheses.
+Apply Theorem~\ref{thm:transform} at $N(u)$ and vary the arguments
+along the continuous curve $N(t)$ with $t>2$.
+Proposition~\ref{prop:readout} gives equality of tables.
+\end{proof}
+
+The law in this assertion is chosen for the prescribed edge. The
+construction fixes the rate support even as the unknown edge moves.
+
+\section{Which features can be learned?}
+
+Call the expectation of $h:(0,\infty)\to\R$ \emph{identified} if
+$\E_\mu h(R)=\E_\nu h(R)$ whenever $P_{\mu,u}=P_{\nu,t}$, $u,t>2$,
+and $m_k(\mu)=m_k(\nu)$ for $k\leq d$. We compare laws for which $h$
+is integrable. Identification is uniform over the indicated class of
+laws and all choices of edge.
+
+\begin{theorem}[Classification of expectation features]\label{thm:feature}
+On arbitrary positive laws, the expectation of $h$ is identified exactly
+when on $r>0$
+\[
+ h(r)=\sum_{k=0}^d c_k r^k + b e^{-4r}.
+\]
+The same equivalence holds for finite positive laws. For $d\geq1$ it
+holds even on the finite positive laws of mean one with second moment
+at most any fixed $M>1$.
+\end{theorem}
+\begin{proof}
+The stated form suffices by linearity and Proposition~\ref{prop:readout}.
+For necessity, arbitrary laws include all finite mixtures as sums of
+weighted point masses. The integral of any real function against such
+a law is its weighted sum. Work first at a single edge $u$.
+
+Let $w_i$ be signed weights on positive rates $r_i$ such that $m_k(w)=0$
+for $k\leq d$ and $L_w$ vanishes on $N(u)$. We show that
+$\sum_i w_i h(r_i)=0$. Write $p_i=|w_i|+w_i$ and $q_i=|w_i|$.
+Both are nonnegative with common total $S$. For small $\epsilon>0$ use
+weights $\epsilon p$ and $\epsilon q$, in each case adding mass
+$1-\epsilon S$ at
+\[
+ a=\frac{1-\epsilon m_1(p)}{1-\epsilon S}.
+\]
+This rate is positive for small $\epsilon$. The second moments tend
+to one, so any required cap $M>1$ holds. When $d\geq1$ both means are
+one. When $d=0$ the unrestricted class requires no mean constraint.
+The resulting laws agree in the supplied moments and, by the readout,
+in the full table at $u$. Subtract their expectations of $h$ and
+divide by $\epsilon$.
+
+We can drop all transform conditions except $L_w(4)=0$. Indeed, take
+the signed product of Lemma~\ref{lem:mask} with arguments
+$(4,6,12,10,8)$ and distinguished argument $8$. Call it $q$.
+It vanishes on $N(6)$, hence integrates $h$ to zero by the preceding
+argument. Given any $w$ with the vanishing moments and $L_w(4)=0$,
+put
+\[
+ W=w-\frac{L_w(8)}{L_q(8)}q
+\]
+on the disjoint union of the lists. Its transform vanishes at $4$ and $8$,
+precisely the distinct nodes at $u=4$. Thus $W$ integrates $h$ to
+zero, and so does $w$.
+
+Consequently every finite linear relation among the vectors
+$(1,r,\ldots,r^d,e^{-4r})$ is obeyed by the corresponding values $h(r)$.
+Assigning each vector its value defines a linear functional on their span.
+Extend the functional to the ambient vector space and take its coordinates.
+\end{proof}
+
+\begin{corollary}[Fixed transform values]\label{cor:fixed}
+For $s>0$, the feature $L(s)$ is identified on finite positive laws
+exactly when $s=4$, for every $d$.
+\end{corollary}
+\begin{proof}
+Sufficiency follows from Proposition~\ref{prop:readout}. If $s\ne4$,
+use Lemma~\ref{lem:mask} with arguments $(4,s)$ and distinguished
+argument $s$. Its signed sum vanishes on the supplied powers and
+at $4$, yet is nonzero at $s$. The signed-weight argument above,
+using the readout at $u=6$ and $u=4$, rules out identification.
+\end{proof}
+
+The obstruction persists for arbitrary positive laws since the witnesses
+are finite. It concerns a transform at a \emph{fixed} argument. A table
+contrast such as $L(u)$ is observable at the unknown argument $u$.
+We will use the same distinction to study the inverse at a prescribed
+level $c$.
+
+\section{The effect of a second-moment bound}
+
+Write $\calC_M$ for the finite \emph{nonnegative} rate laws with
+$\E R=1$ and $m_2\leq M$, $M\geq1$. Its subclass $\calC_M^+$ requires
+every rate of positive mass to be strictly positive. These additional
+assumptions are external information. For a single contrast at
+exponent distance $t\geq0$ set
+\[
+ D(t)=\E[R e^{-tR}]=-L'(t),\qquad U_M(t)=1-\frac1M+\frac{e^{-Mt}}M .
 \]
 
-\begin{proposition}[Classical two-moment envelope]\label{prop:envelope}
-For $\mu\in\mathcal C_M$ and $t\geq0$,
+\begin{proposition}[Moment bounds]\label{prop:envelope}
+For $\mu\in\calC_M$ and $t\geq0$,
 \[
  e^{-t}\leq L_\mu(t)\leq U_M(t),\qquad D_\mu(t)\geq e^{-Mt}.
 \]
-If $M>1$, $t>0$, and $\mu\in\mathcal C_M^+$, then
-$L_\mu(t)<U_M(t)$.
+For $t>0$ the lower transform bound is strict if $m_2>1$, and the
+upper transform bound is strict if $\mu\in\calC_M^+$ and $M>1$.
 \end{proposition}
-
 \begin{proof}
-The tangent inequality
-$e^x(1+y-x)\leq e^y$, strict when $x\ne y$, gives finite weighted Jensen by
-multiplying by nonnegative weights and summing.  Applied to $w_i$ it yields
-$L(t)\geq e^{-t}$.  Applied to the size-biased weights $w_ir_i$, which sum to
-one, it yields
-\[
- D(t)\geq\exp(-t m_2)\geq e^{-Mt}.
-\]
-The derivative of $L(t)-U_M(t)$ is therefore nonpositive for $t\geq0$.
-Its value at zero is zero, proving the upper bound.
-
-For strictness, if $m_2<M$ the second inequality for $D$ is strict for $t>0$.
-If $m_2=M>1$ and every active category has positive rate, at least one active
-rate differs from $M$: otherwise the ordinary mean would be $M$, not one.
-That category has positive size-biased weight, so the tangent Jensen inequality
-is strict.  Consequently $L-U_M$ is strictly decreasing on $[0,\infty)$.
+These transform bounds belong to classical moment theory \cite{eckberg}.
+The exponential lies above its tangent at the mean of $-tR$. Averaging
+gives the lower bound. If $m_2>1$ there is positive mass away from
+$R=1$, so the tangent is strict there for $t>0$. The size-biased weights
+$w_i r_i$ sum to one with average rate $m_2$. Apply the same argument
+to get $D(t)\geq e^{-tm_2}\geq e^{-tM}$. Consequently $L-U_M$ has
+nonpositive derivative and starts at zero. For a positive law with
+$M>1$ the slope inequality is strict at every $t>0$. This follows
+directly if $m_2<M$, and if $m_2=M$ some active rate differs from $M$
+by the mean constraint. Its size-biased weight is positive.
 \end{proof}
 
-\section{The complete identified set}
-
-\begin{theorem}[Exact finite-law image]\label{thm:image}
-For $M\geq1$ and $t\geq0$,
-\[
- \{L_\mu(t):\mu\in\mathcal C_M\}=[e^{-t},U_M(t)].
-\]
-Every value in this interval is attained by a law supported on $\{0,1,M\}$.
-If $M>1$ and $t>0$, then
-\[
- \{L_\mu(t):\mu\in\mathcal C_M^+\}=[e^{-t},U_M(t)).
-\]
-Every value in the second interval is attained with at most three strictly
-positive rates.  If $M=1$, both images are $\{e^{-t}\}$; at $t=0$ both images
-are $\{1\}$.
+\begin{theorem}[Universal recovery of the edge]\label{thm:clock}
+Fix $u>2$ and $d\geq0$. Over arbitrary positive laws, equality of
+the table and moments through $d$ always forces $t=u$ precisely when
+$u=4$. Over $\calC_M^+$ the criterion is $u=4$ or $M=1$.
+The quantifier ranges over all pairs of laws agreeing in the moments,
+without fixing their numerical values in advance.
 \end{theorem}
-
 \begin{proof}
-The law $\delta_1$ has second moment one and transform $e^{-t}$.
-The two-point law
-\[
- \mu_M=(1-M^{-1})\delta_0+M^{-1}\delta_M
-\]
-has mean one, second moment $M$, and transform $U_M$.  Mixtures
-$(1-\theta)\delta_1+\theta\mu_M$, $0\leq\theta\leq1$, fill the closed interval;
-their second moments equal $1+\theta(M-1)\leq M$.
-
-For strictly positive rates, take $0<a<1$ and set
-\[
- b_a=\frac{M-a}{1-a}>1,\qquad
- q_a=\frac{1-a}{b_a-a},\qquad
- \nu_a=(1-q_a)\delta_a+q_a\delta_{b_a}.
-\]
-Here $0<q_a<1$.  Direct calculation gives $\E R=1$ and $\E R^2=M$.
-As $a\downarrow0$, $b_a\to M$, $q_a\to1/M$, and
-$L_{\nu_a}(t)\to U_M(t)$.  Given $e^{-t}\leq c<U_M(t)$, choose $a$ so small
-that $L_{\nu_a}(t)>c$, and interpolate between $\delta_1$ and $\nu_a$.
-Proposition~\ref{prop:envelope} excludes the upper endpoint.
-For $M=1$ the two envelope functions coincide.  The zero-time assertion follows
-from normalization.
+Proposition~\ref{prop:order} resolves the collision $u=4$, which means
+$\sigma=1$. For $M=1$, Proposition~\ref{prop:envelope} gives $L(x)=e^{-x}$
+for $x\geq0$, so Proposition~\ref{prop:readout} recovers $u$. Otherwise
+Theorem~\ref{thm:local} supplies a distinct nearby choice of $t$ in
+the capped class. The same examples with $M=2$ suffice in the unrestricted
+class.
 \end{proof}
+
+\section{Edge statistics and nonlinear features of the law}
+
+Fix $d\geq0$. Let $\mathcal A$ be the positive probability laws with
+finite moments through degree $d$, optionally restricted to finite
+support. Independently, one may impose $\E R=1$ and $m_2\leq M$ for
+a fixed $M\geq1$, even at $d=0$. In the absence of this constraint no
+mean normalization is required. Each choice gives a convex class.
+Call $h(u)$ or $H(\mu)$ \emph{identified} on $\mathcal A$ if its value
+is the same for any $\mu,\nu\in\mathcal A$ and $u,t>2$ with equal
+tables and equal moments through $d$. This permits comparisons at
+the same edge.
+
+\begin{proposition}[Constant rates]\label{prop:atom}
+For a positive law and $u>0$, $L_\mu(2u)=L_\mu(u)^2$ holds exactly
+when $\mu$ is a point mass. If $u,t>2$, $\mu$ is a point mass and
+$P_{\mu,u}=P_{\nu,t}$, then $\nu=\mu$ and $t=u$. For the mean-one
+class with $M=1$, the only law is $\delta_1$.
+\end{proposition}
+\begin{proof}
+The difference $L_\mu(2u)-L_\mu(u)^2$ is the variance of $e^{-uR}$,
+an injective function of $R$. If this variance is zero, the exponential
+and hence the rate is constant almost surely. By
+Proposition~\ref{prop:readout} the same test holds for the second
+pair. The common value at $4$ determines the common rate $a>0$, then
+$e^{-au}=e^{-at}$ gives $u=t$. For $M=1$ the variance of $R$ is zero
+by the cap and the mean is one.
+\end{proof}
+
+\begin{theorem}[Edge statistics]\label{thm:edge}
+For an arbitrary set $Y$ and $h:(2,\infty)\to Y$, identification of
+$h(u)$ on $\mathcal A$ is equivalent to either imposing the mean-one
+cap $M=1$ or requiring $h$ to be constant separately on $(2,4)$ and
+$(4,\infty)$. The value at $4$ is unrestricted.
+\end{theorem}
+\begin{proof}
+Propositions~\ref{prop:atom} and~\ref{prop:order} give sufficiency.
+If the cap is absent use $M=2$ for the construction. For each
+$u>2$ other than $4$, Theorem~\ref{thm:local} forces any identified
+$h$ to equal $h(u)$ on a neighborhood of $u$. On each of the stated
+intervals every level set and its complement are therefore relatively
+open. Connectedness gives constancy.
+\end{proof}
+
+In physical units the classes are $0<\sigma<1$, $\sigma=1$ and
+$\sigma>1$. Constancy within a class follows by linking local
+comparisons. It does not require a single table compatible with every
+edge in that class.
+
+For the law, consider the summary
+\[
+ S_d(\mu)=\big((m_k(\mu))_{k=0}^d,L_\mu(4)\big).
+\]
+Write $\mu\oplus_a\nu=(1-a)\mu+a\nu$ for $0\leq a\leq1$.
+The next step links different laws with the same summary.
+
+\begin{lemma}[Varying an unobserved transform]\label{lem:bridge}
+Suppose the cap is absent or $M>1$. For $u>2$ and $x>0$ outside
+the entries of $N(u)$, there are finite laws $\rho,\eta\in\mathcal A$
+with equal moments through $d$, equal transforms on $N(u)$ and
+$L_\rho(x)<L_\eta(x)$. In particular, they can agree on $N(6)$
+and differ at $8$.
+\end{lemma}
+\begin{proof}
+Apply Theorem~\ref{thm:transform} to the distinct entries of $N(u)$
+together with $x$, using $M=2$ if there is no cap. Move only $x$ to
+a sufficiently close $y>x$. The resulting laws satisfy
+$L_\rho(x)=L_\eta(y)<L_\eta(x)$. The specialization uses
+$8\notin\{4,6,12,10\}$.
+\end{proof}
+
+\begin{theorem}[Agreement after a common mixture]\label{thm:smooth}
+Suppose the cap is absent or $M>1$. There is a finite law
+$\tau\in\mathcal A$ such that for every $\mu,\nu\in\mathcal A$
+with $S_d(\mu)=S_d(\nu)$, every $0<\varepsilon\leq1$ and every
+identified statistic $H$ of the law, with values in any set,
+\[
+ H(\mu\oplus_\varepsilon\tau)=H(\nu\oplus_\varepsilon\tau).
+\]
+\end{theorem}
+\begin{proof}
+Use $\rho,\eta$ from Lemma~\ref{lem:bridge} at $u=6$, $x=8$, and
+take $\tau=\rho\oplus_{1/2}\eta$. At a fixed $\varepsilon$ put
+\[
+ Q(s,a)=(\mu\oplus_s\nu)\oplus_\varepsilon(\rho\oplus_a\eta),
+ \qquad s,a\in[0,1].
+\]
+By linearity all these laws have the same summary. For fixed $s$
+they agree on $N(6)$, so Proposition~\ref{prop:readout} and
+identification make $H(Q(s,a))$ independent of $a$. For $t$ close
+to $s$ choose
+\[
+ a(t)=\frac12+
+ \frac{(1-\varepsilon)(t-s)(L_\nu(8)-L_\mu(8))}
+      {\varepsilon(L_\eta(8)-L_\rho(8))}.
+\]
+This lies in $(0,1)$ near $s$ and makes $Q(s,a(t))$ and $Q(t,1/2)$
+agree at $8$. Together with $4$ this exhausts the distinct entries
+of $N(4)$. The same readout at $4$ gives
+$H(Q(s,1/2))=H(Q(s,a(t)))=H(Q(t,1/2))$. Thus $s\mapsto H(Q(s,1/2))$
+is locally constant on $[0,1]$. Its endpoint values agree by
+connectedness.
+\end{proof}
+
+\begin{theorem}[Mixture-continuous law statistics]\label{thm:statistic}
+Let $Y$ be Hausdorff. Suppose $H:\mathcal A\to Y$ satisfies
+\[
+ \lim_{\varepsilon\downarrow0} H(\mu\oplus_\varepsilon\nu)=H(\mu)
+ \qquad(\mu,\nu\in\mathcal A).
+\]
+Then $H$ is identified if and only if there is a function
+$g:\R^{d+1}\times\R\to Y$ with $H(\mu)=g(S_d(\mu))$ throughout
+$\mathcal A$.
+\end{theorem}
+\begin{proof}
+The summary is identified by Proposition~\ref{prop:readout}.
+Conversely, for an identified $H$ take laws with equal summaries.
+They coincide in the unit-cap case by Proposition~\ref{prop:atom}.
+Otherwise Theorem~\ref{thm:smooth} gives equal values after mixing
+with the same $\tau$ at every positive weight up to one. Taking the
+limit at zero gives equal values by uniqueness in $Y$. This defines
+$g$ on the image of $S_d$ and one may use $H(\delta_1)$ elsewhere.
+\end{proof}
+
+No regularity of $g$ is asserted. The continuity hypothesis on $H$
+cannot be discarded, even for finite laws.
+
+\begin{proposition}[A discontinuous identified property]\label{prop:boundary}
+The indicator of a constant rate is identified for every $\mathcal A$.
+Without the cap and with $d=0$ it does not factor through $S_0$
+and fails the mixture continuity condition.
+\end{proposition}
+\begin{proof}
+Propositions~\ref{prop:readout} and~\ref{prop:atom} give an observable
+variance test. Set $z=e^{-4}$ and $a=1/(1+z)$. The laws $\delta_2$
+and $\delta_1\oplus_a\delta_3$ give the same value
+$z^2=(1-a)z+az^3$ at $4$, but only the first is a point mass.
+Theorem~\ref{thm:statistic} therefore rules out mixture continuity.
+\end{proof}
+
+\subsection*{All law statistics without auxiliary information}
+
+Take $d=0$ and no cap, with either finite or arbitrary support.
+Adding the point-mass indicator to the summary suffices to describe
+every identified law statistic, with no continuity requirement.
+
+\begin{lemma}[Interior transform pairs]\label{lem:open}
+If $\mu$ is not a point mass then $z=L_\mu(4)$ and $w=L_\mu(8)$
+satisfy $z^2<w<z$. Every such pair is attained by a finite positive
+law.
+\end{lemma}
+\begin{proof}
+Strict decrease gives $w<z$. The difference $w-z^2$ is a variance
+and is positive by Proposition~\ref{prop:atom}. Conversely,
+$z^2<w<z$ implies $0<z<1$. Put
+\[
+ x=\frac{z-w}{2(1-z)},\qquad
+ y=\frac{w-xz}{z-x},\qquad a=\frac{z-x}{y-x}.
+\]
+Then $0<x<z<y<1$. Indeed, $z-w<z(1-z)$ gives $x<z$,
+$w>z^2$ gives $y>z$, and $x(1-z)<z-w$ gives $y<1$.
+Assign probabilities $1-a,a$ to $x,y$ as values of $e^{-4R}$.
+The corresponding rates $-\log(x)/4,-\log(y)/4$ are positive.
+The first moment of this exponential is $z$ and its second is
+$x^2+(z-x)(x+y)=w$.
+\end{proof}
+
+\begin{theorem}[Unrestricted law statistics]\label{thm:all}
+Let $I(\mu)$ equal one for a point mass and zero otherwise. For
+$d=0$ and no cap, a statistic $H$ of the law with values in any
+set is identified exactly when
+\[
+ H(\mu)=g\big(L_\mu(4),I(\mu)\big)
+\]
+for some function $g$.
+\end{theorem}
+\begin{proof}
+Propositions~\ref{prop:readout} and~\ref{prop:boundary} give
+sufficiency. Conversely, let $H$ be identified and compare two laws
+$\mu,\nu$ with the same $z=L(4)$ and the same indicator. If both
+are point masses their rates equal $-\log(z)/4$.
+
+Otherwise take $\tau$ from Theorem~\ref{thm:smooth} and put
+$p=L_\tau(4)$, $q=L_\tau(8)$. For $w$ equal to either $L_\mu(8)$
+or $L_\nu(8)$, the pair
+\[
+ z'=\frac{z-\varepsilon p}{1-\varepsilon},\qquad
+ w'=\frac{w-\varepsilon q}{1-\varepsilon}
+\]
+satisfies $(z')^2<w'<z'$ for all sufficiently small
+$\varepsilon>0$ by Lemma~\ref{lem:open} and continuity at zero.
+Choose the same such $\varepsilon<1$ for both. The lemma gives finite
+laws $\alpha,\beta$ realizing their respective pairs. They have the
+same $S_0$, since their first coordinates both equal $z'$.
+
+The law $\alpha\oplus_\varepsilon\tau$ agrees with $\mu$ at $4,8$,
+and $\beta\oplus_\varepsilon\tau$ agrees with $\nu$ there. At edge
+argument $4$ these values determine the table by the readout. Hence
+\[
+ H(\mu)=H(\alpha\oplus_\varepsilon\tau)
+       =H(\beta\oplus_\varepsilon\tau)=H(\nu),
+\]
+where the middle equality is the common-mixture assertion. This defines
+$g$ on the attainable pairs and we may assign it any value elsewhere.
+\end{proof}
+
+\section{Attainable contrasts and inverse intervals}
+
+These results can be applied to the contrast $L(u)$ by requiring $u>2$
+and converting to $\sigma=u/2-1$. Simultaneous observations at the other
+nodes may further reduce the feasible set.
+
+\begin{theorem}[Image under a cap]\label{thm:image}
+For $t\geq0$, the image of $\calC_M$ under $L(t)$ is $[e^{-t},U_M(t)]$.
+For $M>1$ and $t>0$ the image of $\calC_M^+$ is $[e^{-t},U_M(t))$.
+At $M=1$ both images reduce to $\{e^{-t}\}$, and at $t=0$ both are
+$\{1\}$. Enlarging the cap preserves feasibility.
+\end{theorem}
+\begin{proof}
+Proposition~\ref{prop:envelope} gives the bounds. The point mass at
+one realizes the lower endpoint. The law placing $1/M$ at $M$ and
+the remaining mass at zero realizes the upper endpoint. For $M>1$
+and $0<a<1$, take rates and weights
+\[
+ a,\quad b=\frac{M-a}{1-a},\qquad
+ 1-q,\quad q=\frac{1-a}{b-a}.
+\]
+Here $b>1$ and $0<q<1$. The mean is $a+q(b-a)=1$ and the second
+moment is $a^2+(1-a)(a+b)=M$. Its transform $F(a)$ tends to $U_M(t)$
+as $a$ decreases to zero. Mixing with the point mass at one fills
+each interval to the constructible endpoint. The cap constraint
+is monotone by inclusion.
+\end{proof}
+
+\begin{theorem}[Exact second moment and small support]\label{thm:exact}
+Fix $t>0$ and $M>1$. Under $m_2=M$ and mean one the nonnegative image
+is $(e^{-t},U_M(t)]$ and the positive image is $(e^{-t},U_M(t))$.
+For either a cap or an exact moment every feasible value can be attained
+with at most two rates. Under a cap, any value strictly above $e^{-t}$
+admits such a witness with $m_2=M$.
+\end{theorem}
+\begin{proof}
+Use Proposition~\ref{prop:envelope} for necessity. The preceding
+two-rate formula is continuous in $a$ on $[0,1)$, with $F(0)=U_M(t)$.
+Since both rates are at least $a$, $F(a)\leq e^{-ta}$.
+For $e^{-t}<c<U_M(t)$, choose $a$ close enough to one to make
+$F(a)<c$ and use the intermediate value theorem on $[0,a]$.
+The upper endpoint uses $a=0$. Under a cap the lower endpoint uses
+the point mass at one, including the cases $t=0$ or $M=1$.
+\end{proof}
+
+\begin{theorem}[Inverse values at a known edge]\label{thm:level}
+Fix $0<c<1$, $d\geq0$, $M>1$ and any $u>2$, including $u=4$.
+There are $\mu\in\calC_M^+$ and $0<s<t$ with $L_\mu(s)=c$ such
+that for every $y\in[s,t]$ some $\nu\in\calC_M^+$ satisfies
+\[
+ m_k(\nu)=m_k(\mu)\ (k\leq d),\qquad
+ P_{\nu,u}=P_{\mu,u},\qquad L_\nu(y)=c .
+\]
+\end{theorem}
+\begin{proof}
+Let $A=-\log c>0$. The law with mass $1/M$ at $M$ and the rest
+at zero has second moment $M$. Proposition~\ref{prop:envelope}
+therefore gives $U_M(A)>e^{-A}=c$. Choose $x>A$ close enough that
+$e^{-x}<c<U_M(x)$ and avoid the finitely many entries of $N(u)$.
+Theorem~\ref{thm:image} supplies positive laws in $\calC_M^+$ with
+values strictly below and strictly above $c$ at $x$.
+
+Choose $\rho,\eta$ by Lemma~\ref{lem:bridge} with this cap and this
+$x$, so $L_\rho(x)<L_\eta(x)$. Take a law $\zeta$ from the preceding
+bracketing pair on the other side of $c$ from $L_\eta(x)$.
+For some $0\leq b<1$, the law $\beta=\eta\oplus_b\zeta$ has
+$L_\beta(x)=c$, taking $b=0$ if equality already holds. For
+$\mu=\rho\oplus_b\zeta$ we have $L_\mu(x)<c$. The laws $\mu,\beta$
+share the supplied moments and the table at $u$ by linearity and
+Proposition~\ref{prop:readout}.
+
+Since $L_\mu(0)=1$, continuity gives $s\in(0,x)$ with $L_\mu(s)=c$.
+For $s\leq y\leq x$, monotonicity gives
+$L_\mu(y)\leq c\leq L_\beta(y)$. Interpolate between $\mu$ and $\beta$
+to achieve $c$ at $y$ while keeping the common observations. Set $t=x$.
+\end{proof}
+
+By strict decrease these $y$ are inverse values $L_\nu^{-1}(c)$. The level $c$ is prescribed before
+choosing the table. At a known edge the inverse of a contrast read
+at one of its observed nodes is fixed. The assertion concerns
+a table chosen for $c$, with the inverse evaluated away from those
+nodes.
 
 \begin{theorem}[Exact length interval]\label{thm:times}
 Fix $0<c<1$, $M\geq1$, and put
@@ -167,8 +605,7 @@ inequality proves the positive-rate assertion.
 \end{proof}
 
 For example, $c=4/5$ and $M=2$ give endpoints approximately
-$0.2231435513$ and $0.2554128119$.  These decimals are illustrative; the program
-below returns exact rational enclosures.  At $c\leq1/2$ and $M=2$, no finite
+$0.2231435513$ and $0.2554128119$.  At $c\leq1/2$ and $M=2$, no finite
 upper endpoint follows from this contrast and moment bound.
 
 \begin{theorem}[Observation-error feasibility]\label{thm:noise}
@@ -189,11 +626,6 @@ $e^{-t}\leq c\leq U_M(t)$ and $y-\varepsilon\leq c\leq y+\varepsilon$.
 Theorem~\ref{thm:image} supplies the required law.
 \end{proof}
 
-Increasing $M$ can only enlarge every attainable set, since the original law
-remains feasible.  A supplied interval for the second moment can therefore be
-used conservatively through its upper endpoint; this statement does not estimate
-that moment from the observed contrast.
-
 \section{Conditioning and model error}
 
 \begin{theorem}[Uniform and optimal local conditioning]\label{thm:conditioning}
@@ -206,7 +638,7 @@ is exactly
 \[
  \max_{\mu\in\mathcal C_M}\frac{1}{D_\mu(T)}=e^{MT}.
 \]
-The two-point law $\mu_M$ attains the maximum.
+The law $\mu_M$ assigning mass $1/M$ at $M$ and the rest at zero attains the maximum.
 \end{theorem}
 
 \begin{proof}
@@ -233,96 +665,61 @@ then $|s-t|\leq e^{MT}(\eta+\varepsilon)$.
 Apply the triangle inequality followed by Theorem~\ref{thm:conditioning}.
 \end{proof}
 
-\begin{proposition}[No uniform inversion over the nonnegative mean-one class]\label{prop:nonuniform}
-For every $\varepsilon>0$ there is a finite mean-one nonnegative rate law $\mu$
-such that $|L_\mu(1)-L_\mu(2)|<\varepsilon$.
+\begin{proposition}[Binary probabilities]\label{prop:binary}
+For a finite mean-one nonnegative law and $t\geq0$,
+$(1+L(t))/2$ and $(1-L(t))/2$ are nonnegative, sum to one and
+have difference $L(t)$.
 \end{proposition}
 \begin{proof}
-Use $\mu_M$ with $M=\max\{1,2/\varepsilon\}$.  Both correlations lie in
-$[1-1/M,1]$, and $1/M<\varepsilon$.
+Use $L(t)\ge e^{-t}$ from Proposition~\ref{prop:envelope} and
+$e^{-tr_i}\le1$ for the upper bound. The identities are immediate.
 \end{proof}
-This construction includes a zero-rate atom.  It is not presented as a separate
-strictly-positive-class theorem.  It shows why no uniform error conversion can
-be inferred from the mean normalization alone, even if the law used for
-inversion is known.
 
-\section{Reference algorithm and formal scope}
+\begin{proposition}[No uniform inversion from the mean alone]\label{prop:nonuniform}
+For every $\varepsilon>0$ there is a finite mean-one nonnegative law
+$\mu$ with $|L_\mu(1)-L_\mu(2)|<\varepsilon$.
+One can require strictly positive rates and at most two atoms.
+\end{proposition}
+\begin{proof}
+For $\mu_M$ with $M=\max(1,2/\varepsilon)$ both values lie in
+$[1-1/M,1]$. For the positive version take $M=1+2/\varepsilon$.
+In the two-rate formula, $L(2)$ tends to $U_M(2)>1-\varepsilon$ as
+$a$ tends to zero. Choose $a>0$ small enough to keep the strict
+inequality. Proposition~\ref{prop:envelope} gives $D>0$, so
+$L(2)\le L(1)\le1$.
+\end{proof}
 
-\texttt{checks/infer.py} implements the endpoint formulas for rational input
-$(y,M,\varepsilon)$.  It uses alternating Taylor bounds for $e^{-x}$ after
-halving $x$ into $[0,1]$, then squares interval endpoints using exact fractions.
-Bisection encloses $-\log c$.  When a comparison interval straddles $c$, a
-positive rational lower bound for the slope on the current bracket converts
-the uncertainty into a smaller time interval; no floating-point equality test
-is needed.  Finite endpoint brackets and whether an endpoint is included are
-reported separately.  The implementation is independently checked reference
-code, not a formally verified refinement of Lean.
-
-\begin{verbatim}
-python checks/infer.py --correlation 4/5 --moment-bound 2 --positive
-python checks/infer.py --correlation 4/5 --moment-bound 2 --error 1/100
-python checks/verify.py
-python lean/scripts/sync_challenge.py --check
-\end{verbatim}
-
-The Lean draft covers finite laws with unrestricted numbers of categories.  It
-derives the envelopes rather than assuming them, constructs attainment laws,
-and proves the stated feasibility and conditioning results.  There are no
-proof placeholders or new axioms in the library or supplied Solution.  The
-independent Challenge contains the expected statement placeholders and copies
-the canonical theorem-free definitions exactly.  Lean and the Palomar comparator
-have not been run.  Mathematical/source review, exact witness checks, and
-high-precision regression checks do not constitute kernel verification.
-
-\newpage
-\small
-\begin{longtable}{p{0.32\textwidth}p{0.62\textwidth}}
-\toprule
-Manuscript result & Lean declaration in namespace \texttt{RateMoment}\\
-\midrule
-Proposition~\ref{prop:envelope} & \texttt{correlation\_lower}, \texttt{slope\_lower},
-\texttt{correlation\_upper}, \texttt{correlation\_upper\_strict}\\
-Theorem~\ref{thm:image} & \texttt{attainable\_iff}, \texttt{positive\_attainable\_iff},
-\texttt{moment\_one\_iff}; constructors and interpolation in \texttt{Witnesses.lean}\\
-Theorem~\ref{thm:times} & \texttt{length\_region\_iff}; strict endpoint follows from
-\texttt{positive\_attainable\_iff}\\
-Theorem~\ref{thm:noise} & \texttt{noisy\_attainable\_iff}\\
-Moment-bound monotonicity & \texttt{attainable\_mono}\\
-Theorem~\ref{thm:conditioning} & \texttt{inverse\_error\_bound}, \texttt{optimal\_local\_condition}\\
-Corollary~\ref{cor:error} & \texttt{inverse\_error\_with\_law\_mismatch}\\
-Proposition~\ref{prop:nonuniform} & \texttt{arbitrarily\_close\_readouts}\\
-Binary probabilities & \texttt{binary\_contrast\_valid}\\
-\bottomrule
-\end{longtable}
-\normalsize
-
-The remaining Evans--Warnow question includes learning useful bounds on moments
-or rate-law error from actual joint tree data.  Continuous-law formalization,
-joint use of several correlations, and full tree-pattern feasibility are also
-outside this draft.  No claim of original-author endorsement, independent human
-review, or publication priority is made.
-
-\paragraph{Provenance.}
-This manuscript, source proofs, and checks were prepared with OpenAI Codex and
-GPT-6 Astra Pro; another agent reviewed the mathematical scope.  The source
-inequalities are credited to prior work.  The package is prepared for review,
-not submitted or accepted by Palomar.
+\section{Scope and reproducibility}
+The observation model is the population table on a specific rooted tree.
+The classifications quantify over pairs that agree in the supplied
+moments. The witnesses choose their common moment values. A given
+table or moment vector may determine more. With auxiliary constraints we do
+not classify all discontinuous properties. We do not compute the largest
+possible gap between edges compatible with a given table. There is no sampling error model.
+For a single contrast with an external moment bound the program
+\texttt{checks/infer.py} encloses its endpoints by rational arithmetic.
+It uses alternating Taylor bounds after range reduction for $e^{-x}$,
+then bisection for $-\log c$. If a comparison interval contains $c$,
+a lower bound on the magnitude of the derivative across the bracket
+controls the remaining uncertainty. The program is independent of the
+Lean proofs. The correspondence between the numbered results and their
+Lean declarations is in \texttt{docs/FORMALIZATION.md}.
 
 \begin{thebibliography}{9}
+\raggedright
 \bibitem{evans}
 S.~N. Evans and T.~Warnow.
 Unidentifiable divergence times in rates-across-sites models.
 \emph{IEEE/ACM Transactions on Computational Biology and Bioinformatics}
-1(3):130--134, 2004.
+1(3), 130--134, 2004.
 \href{https://doi.org/10.1109/TCBB.2004.34}{doi:10.1109/TCBB.2004.34}.
-Accessible author preprint:
-\url{https://www.stat.berkeley.edu/users/evans/668.pdf}.
+\href{https://www.stat.berkeley.edu/users/evans/668.pdf}{Author manuscript}.
 
 \bibitem{eckberg}
 A.~E. Eckberg, Jr.
 Sharp bounds on Laplace--Stieltjes transforms, with applications to various
 queueing problems.
-\emph{Mathematics of Operations Research} 2(2):135--142, 1977.
+\emph{Mathematics of Operations Research} 2(2), 135--142, 1977.
 \href{https://doi.org/10.1287/moor.2.2.135}{doi:10.1287/moor.2.2.135}.
 \end{thebibliography}
 \end{document}

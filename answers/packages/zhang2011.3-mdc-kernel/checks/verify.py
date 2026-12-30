@@ -2,13 +2,14 @@
 """Independent literal LCA scores audit the kernel, factor lifts and subset DP."""
 from __future__ import annotations
 from functools import lru_cache
-from itertools import combinations_with_replacement, product
+from itertools import combinations, combinations_with_replacement, product
 from random import Random
 from collections import Counter
 import json
 from mdc_kernel import (freeze, canonical, leaves, clusters as clades, proper, lineage_count,
                         dc, total, profile, factorize, kernel, local_dp, solve,
-                        lift, graft, children, lift_kernel_solution)
+                        lift, graft, children, lift_kernel_solution, solve_incomplete,
+                        representative, terminal_cost, validate)
 
 @lru_cache(None)
 def trees(xs):
@@ -51,6 +52,81 @@ def lca_cost(g,s):
         return ls,r
     gg(g)
     return value-(2*len(descendants)-2)
+
+
+def restrict_species(s, observed):
+    if isinstance(s, str):
+        return s if s in observed else None
+    a, b = (restrict_species(child, observed) for child in s)
+    if a is None:
+        return b
+    if b is None:
+        return a
+    return canonical(a, b)
+
+
+def test_incomplete(rng, counts):
+    def check(gs):
+        xs = tuple(sorted(frozenset().union(*(leaves(g) for g in gs))))
+        def score(s):
+            return sum(lca_cost(g, restrict_species(s, leaves(g))) for g in gs)
+        values = [score(s) for s in trees(xs)]
+        opt = min(values)
+        for k in {max(0, opt - 1), opt, opt + 1}:
+            for h in {None, 1, len(gs)}:
+                got = solve_incomplete(gs, k, h)
+                assert (got['kind'] == 'yes') == (opt <= k)
+                if opt <= k:
+                    assert score(got['tree']) == got['score'] == opt
+                    assert leaves(got['tree']) == frozenset(xs)
+                    assert got['number_of_optima'] == values.count(opt)
+                counts['incomplete_budget_checks'] += 1
+
+    def pool(xs):
+        return [g for i in range(1, len(xs) + 1)
+                for subset in combinations(xs, i) for g in trees(subset)]
+
+    for gs in combinations_with_replacement(pool('abcd'), 2):
+        check(gs)
+    larger = pool('abcde')
+    for _ in range(100):
+        check([rng.choice(larger) for _ in range(rng.randint(1, 6))])
+    check([('a', ('b', 'c')), ('b', ('c', 'a')), ('c', ('a', 'b')), 'd', 'e'])
+    # Repeated labels can charge terminal branches even at the optimum.
+    check([('x', 'x')])
+    check([(('a', 'b'), ('a', 'c'))])
+    check([(('a', 'b'), ('a', 'c')), (('c', 'd'), ('b', 'd')), 'e'])
+    check([(('a', 'a'), ('b', 'b')), (('a', 'b'), ('a', 'b'))])
+
+    def copy_tree():
+        labels = [rng.choice('abcde') for _ in range(rng.randint(1, 10))]
+        while len(labels) > 1:
+            rng.shuffle(labels)
+            labels.append(canonical(labels.pop(), labels.pop()))
+        return labels[0]
+
+    for _ in range(150):
+        gs = [copy_tree() for _ in range(rng.randint(1, 5))]
+        check(gs)
+        for g in gs:
+            t = representative(g)
+            validate(t)
+            assert leaves(t) == leaves(g)
+            xs = tuple(sorted(leaves(g)))
+            for j in range(len(xs) + 1):
+                for subset in combinations(xs, j):
+                    assert lineage_count(t, subset) <= lineage_count(g, subset)
+            for s in trees(xs):
+                assert lca_cost(t, s) + terminal_cost(g) <= lca_cost(g, s)
+                counts['multicopy_cost_checks'] += 1
+
+    for genes, k, h in [([], 0, None), (['a'], -1, None), ([('x',)], 1, 1),
+                        (['a'], 1, 0), (['a'], 0, 2)]:
+        try:
+            solve_incomplete(genes, k, h)
+        except ValueError:
+            continue
+        raise AssertionError('invalid incomplete profile accepted')
 
 
 def run():
@@ -144,6 +220,7 @@ def run():
             kernel(gs,case.get('budget',0))
         except ValueError:counts['invalid_inputs_rejected']+=1
         else:raise AssertionError('invalid input accepted')
+    test_incomplete(rng, counts)
     print(json.dumps(dict(sorted(counts.items())),indent=2))
 
 if __name__=='__main__':run()

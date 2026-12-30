@@ -1,25 +1,28 @@
-import Mathlib.Basic.Real.Basic
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Data.Fintype.Basic
-import Mathlib.Data.Finset.Card
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.SplitIfs
+module
 
-/-! Definitions shared by the verified library and the independent challenge.
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.SplitIfs
+
+/-! Star reticulations and the attachment model.
 
 The model has a sampled root `root`, a stem of length `trunk`, and one
 reticulation with arbitrary finite parent set `I`. Parent `i` has an incoming
 arm and a private sampled anchor. A subset `C` of parents also has a second
-private sampled leaf. Reticulation edges have zero length; its unique outgoing
+private sampled leaf. Reticulation edges have zero length. The unique outgoing
 edge has length `child`. `displayedDistance` is the path metric of the displayed
 tree selecting parent `chosen`, written explicitly for every pair of tips.
 -/
 
--- BEGIN SHARED DEFINITIONS
-noncomputable section
+@[expose] public section
 namespace MultiParent
+
+noncomputable section
 
 open scoped BigOperators
 
@@ -154,5 +157,6 @@ def recoverPendant (p : I → ℝ) (D : AttachmentData I) (i : I) : ℝ :=
 def recoverAttachmentChild (p : I → ℝ) (D : AttachmentData I) : ℝ :=
   D.rootHybrid - (∑ i, p i * D.rootAnchor i) + ∑ i, p i * recoverPendant p D i
 
+end
+
 end MultiParent
--- END SHARED DEFINITIONS

@@ -1,112 +1,113 @@
 #!/usr/bin/env python3
-"""Exact independent four-label enumeration. No third-party dependencies.
+"""Exact finite tree checks from path distances and rational matrix elimination."""
 
-This checks the finite-allocation formula, not all possible phylogenetic networks.
-All fractions below are exact; the deterministic list of cases is reproducible.
-"""
-from collections import Counter
 from fractions import Fraction as F
+from functools import lru_cache
 from itertools import product
-from pathlib import Path
-import json
-import random
 
 
-def kernel(a, r):
-    """P(A1 A2 | B1 B2), given the four attachment indices a.
+@lru_cache(None)
+def shapes(n):
+    if n == 1:
+        return (None,)
+    return tuple((a, b) for k in range(1, n)
+                 for a in shapes(k) for b in shapes(n-k))
 
-    r[i] = 1 - exp(-t_i). The core is a star with one population edge per
-    attachment. Any occupancy 3+1 or 4 is exchangeable on at least three
-    lineages and gives probability 1/3. Otherwise each occupied pair can
-    resolve the quartet before the four lineages reach the root.
-    """
-    counts = Counter(a)
-    if max(counts.values()) >= 3:
+
+def paths(tree, prefix=()):
+    if tree is None:
+        return [prefix]
+    return paths(tree[0], prefix+(0,)) + paths(tree[1], prefix+(1,))
+
+
+def lca(a, b):
+    return next((i for i, (x, y) in enumerate(zip(a, b)) if x != y),
+                min(len(a), len(b)))
+
+
+def distance(a, b):
+    return len(a) + len(b) - 2*lca(a, b)
+
+
+def quartet(a, b, c, d):
+    sums = (distance(a, b)+distance(c, d),
+            distance(a, c)+distance(b, d),
+            distance(a, d)+distance(b, c))
+    if sums[0] == sums[1] == sums[2]:
         return F(1, 3)
-    pairs = [i for i, n in counts.items() if n == 2]
-    if not pairs:
+    assert sum(s == min(sums) for s in sums) == 1
+    return F(sums[0] == min(sums))
+
+
+def triple(a, b, c):
+    depths = (lca(a, b), lca(a, c), lca(b, c))
+    if depths[0] == depths[1] == depths[2]:
         return F(1, 3)
-    survive = F(1)
-    for i in pairs:
-        survive *= 1 - r[i]
-    # With occupancy 2+2, either both pairs are matching or both are discordant.
-    matching = a[0] == a[1] or a[2] == a[3]
-    return (F(1) if matching else F(0)) * (1 - survive) + survive / 3
+    return F(depths[0] == max(depths))
 
 
-def enumerate_cf(r, g, d):
-    return sum((g[i] * g[j] * d[k] * d[l] * kernel((i, j, k, l), r)
-                for i, j, k, l in product(range(len(r)), repeat=4)), F(0))
+def assert_psd(matrix):
+    """Exact rational LDL elimination, with the zero-pivot condition checked."""
+    a = [row[:] for row in matrix]
+    for k in range(len(a)):
+        pivot = a[k][k]
+        assert pivot >= 0, (k, pivot, matrix)
+        if pivot == 0:
+            assert all(a[k][j] == 0 for j in range(k+1, len(a)))
+            continue
+        for i in range(k+1, len(a)):
+            for j in range(i, len(a)):
+                a[i][j] -= a[i][k]*a[k][j]/pivot
+                a[j][i] = a[i][j]
 
 
-def moments(r, g, d):
-    A = sum((x * y * y for x, y in zip(r, g)), F(0))
-    B = sum((x * y * y for x, y in zip(r, d)), F(0))
-    C = sum((x * y * z for x, y, z in zip(r, g, d)), F(0))
-    L = sum((x * (y - z) ** 2 for x, y, z in zip(r, g, d)), F(0))
-    return A, B, C, L
+def average(leaves, mu, nu):
+    return sum(mu[a]*mu[b]*nu[c]*nu[d]*quartet(leaves[a], leaves[b],
+                                                leaves[c], leaves[d])
+               for a, b, c, d in product(range(len(leaves)), repeat=4))
 
 
-def check(r, g, d):
-    assert sum(g) == sum(d) == 1
-    assert all(0 <= x <= 1 for x in r + g + d)
-    A, B, C, L = moments(r, g, d)
-    q = enumerate_cf(r, g, d)
-    closed = F(1, 3) + F(2, 3) * (L - A * B + C * C)
-    certified = F(1, 3) + F(2, 3) * ((1 - A) * L + (C - A) ** 2)
-    assert q == closed == certified, (r, g, d, q, closed, certified)
-    assert F(1, 3) <= q <= 1
-    return q
+def verify():
+    tree_count = matrix_count = collision_count = 0
+    for n in range(1, 6):
+        for tree in shapes(n):
+            leaves = paths(tree)
+            for a, b, c, d in product(leaves, repeat=4):
+                q = quartet(a, b, c, d)
+                assert q == quartet(b, a, c, d)
+                assert q == quartet(a, b, d, c)
+                assert q == quartet(c, d, a, b)
+                assert q + quartet(a, c, b, d) + quartet(a, d, b, c) == 1
+            for a in leaves:
+                assert_psd([[triple(c, d, a) for d in leaves] for c in leaves])
+            for a, b in product(leaves, repeat=2):
+                k = [[quartet(a, b, c, d) for d in leaves] for c in leaves]
+                residual = [[k[i][j]-triple(a, b, c)*triple(a, b, d)
+                             for j, d in enumerate(leaves)]
+                            for i, c in enumerate(leaves)]
+                assert_psd(k)
+                assert_psd(residual)
+                matrix_count += 2
+            mu = [F(i+1, n*(n+1)//2) for i in range(n)]
+            nu = list(reversed(mu))
+            assert average(leaves, mu, nu) >= F(1, 3)
+            tree_count += 1
 
-
-def compositions(n, k):
-    if k == 1:
-        yield (n,)
-    else:
-        for x in range(n + 1):
-            for rest in compositions(n - x, k - 1):
-                yield (x,) + rest
-
-
-def main():
-    counts = {}
-    for m in (1, 2, 3):
-        vecs = [tuple(F(x, 3) for x in a) for a in compositions(3, m)]
-        count = 0
-        for r in product((F(0), F(1, 2), F(1)), repeat=m):
-            for g, d in product(vecs, repeat=2):
-                check(r, g, d)
-                count += 1
-        counts[str(m)] = count
-    rng = random.Random(20261129)
-    for m in (4, 5, 6, 8):
-        for _ in range(12):
-            r = tuple(F(rng.randrange(11), 10) for _ in range(m))
-            gi = [rng.randrange(1, 9) for _ in range(m)]
-            di = [rng.randrange(1, 9) for _ in range(m)]
-            g = tuple(F(x, sum(gi)) for x in gi)
-            d = tuple(F(x, sum(di)) for x in di)
-            check(r, g, d)
-        counts[str(m)] = 12
-    r = (F(1, 2), F(2, 3), F(3, 4))
-    g = (F(1, 2), F(1, 3), F(1, 6))
-    d = (F(1, 6), F(1, 3), F(1, 2))
-    q = check(r, g, d)
-    report = {
-        "method": "exact rational four-label enumeration versus grouped moment and square formulas",
-        "cases_by_attachments": counts,
-        "total_cases": sum(counts.values()),
-        "three_attachment_witness": {
-            "r": list(map(str, r)), "gamma": list(map(str, g)), "delta": list(map(str, d)),
-            "cf": str(q), "excess_over_one_third": str(q - F(1, 3))
-        },
-        "lean_compiled": False,
-        "scope": "Finite-allocation polynomial identity; not exhaustive over networks or all probabilities."
-    }
-    dest = Path(__file__).with_name("results.json")
-    dest.write_text(json.dumps(report, indent=2) + "\n")
-    print(json.dumps(report, indent=2))
+    for m in (2, 3):
+        for tree in shapes(2*m):
+            leaves = paths(tree)
+            mu = [F(1, m)]*m + [F(0)]*m
+            nu = [F(0)]*m + [F(1, m)]*m
+            distinct = sum(quartet(leaves[a], leaves[b], leaves[c], leaves[d])
+                           for a in range(m) for b in range(m) if a != b
+                           for c in range(m, 2*m) for d in range(m, 2*m)
+                           if c != d) / F(m*m*(m-1)*(m-1))
+            collision = F(2, m)-F(1, m*m)
+            assert average(leaves, mu, nu) == collision+(1-collision)*distinct
+            collision_count += 1
+    print(f"PASS {tree_count} rooted shapes, {matrix_count} exact PSD matrices, "
+          f"{collision_count} collision identities, quartet symmetries and normalization.")
 
 
 if __name__ == "__main__":
-    main()
+    verify()

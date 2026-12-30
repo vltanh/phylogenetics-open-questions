@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Future enforcing axiom audit. Not executed during source-only preparation."""
+"""Check the exported theorem dependencies against the permitted axioms."""
 
 from pathlib import Path
 import json

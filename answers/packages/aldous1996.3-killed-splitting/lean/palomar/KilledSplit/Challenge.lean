@@ -53,8 +53,8 @@ theorem rotation_criterion (P : Tree → ℝ) (s : ℕ → ℝ) (hs : ∀ k, 0<s
     (right : ∀ k, P (.fork .leaf (.fork .leaf (comb k))) ≠ 0) :
     Preserved P s ↔ ∀ k, s k=s 0 := by sorry
 
-theorem rate_ratio (λ κ : ℕ → ℝ) (hλ : ∀ k, 0<λ k) (hκ : ∀ k, 0≤κ k) (k : ℕ) :
-    race (λ k) (κ k) = race (λ 0) (κ 0) ↔ κ k / λ k = κ 0 / λ 0 := by sorry
+theorem rate_ratio (splitRate κ : ℕ → ℝ) (hSplit : ∀ k, 0<splitRate k) (hκ : ∀ k, 0≤κ k) (k : ℕ) :
+    race (splitRate k) (κ k) = race (splitRate 0) (κ 0) ↔ κ k / splitRate k = κ 0 / splitRate 0 := by sorry
 
 theorem comb_exception (P : Tree → ℝ) (s : ℕ → ℝ)
     (support : ∀ t, P t ≠ 0 → Spinal t) : Preserved P s := by sorry

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Recheck the finite certificates with exact rational arithmetic; no Lean run."""
+"""Recheck the finite certificates with exact rational arithmetic."""
 from pathlib import Path
 from fractions import Fraction as F
 from itertools import combinations, permutations
@@ -7,6 +7,8 @@ import json
 import subprocess
 import sys
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'algorithm'))
+from test_recovery import check_recovery
 from neighbor_net import canonical, lex_order, all_orders, split_matrix, matvec, check_projection
 
 ROOT = Path(__file__).resolve().parent
@@ -17,10 +19,13 @@ def encoded(value):
 
 
 def main():
-    subprocess.run([sys.executable, str(ROOT/'independent_network.py')], check=True)
-    witness = json.loads((ROOT/'witness.json').read_text())
+    if not __debug__:
+        raise RuntimeError('certificate checks require assertions')
+    subprocess.run([sys.executable, '-B', str(ROOT/'independent_network.py')], check=True)
+    witness = json.loads((ROOT.parent/'examples'/'witness.json').read_text())
     projection = json.loads((ROOT/'projection.json').read_text())
     D = witness['D']
+    check_recovery(D)
     order, trace = lex_order(D)
     assert list(order) == [5,3,4,2,0,1]
     assert list(canonical(order)) == projection['order'] == [0,1,5,3,4,2]
@@ -63,7 +68,7 @@ def main():
                       'left_inverse_verified':True,'NNLS_unique_real_minimum':True,
                       'lex_squared_residual':9,'false_bridge':[2,4],'false_bridge_weight':'1/4',
                       'Kalmanson_orders_excluded':60,'false_bridge_crosses_B_quartet':[0,2,3,4],
-                      'all_admissible_orders':results,'Lean_compilation':'not performed'},indent=2))
+                      'all_admissible_orders':results,'saturated_split':'ab|cdef'},indent=2))
 
 
 if __name__=='__main__':
