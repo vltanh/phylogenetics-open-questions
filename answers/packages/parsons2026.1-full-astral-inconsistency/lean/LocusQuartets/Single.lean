@@ -1,6 +1,7 @@
 module
 
 public import LocusQuartets.RootBirth
+public import LocusQuartets.RootRecombine
 public import LocusQuartets.KingmanBoundedLaw
 public import LocusQuartets.Family
 
@@ -21,14 +22,13 @@ structure SharedBirth where
   right : 1 ∈ lineages S
   other : Split
   alternative : other ≠ .xy
-  eligible : Tree → Bool
   daughter : Kingman.Bounded.Schedule
   labels : Numbering
   deadline : Horizon
 
 def SharedBirth.atTree (a : SharedBirth) (agg : Bool) (t : Tree) (f : ℝ → ℝ) :=
   let y := (score (birth a.S) agg .xy t 0 1 : ℝ) - score (birth a.S) agg a.other t 0 1
-  if a.eligible t then
+  if Birth.eligible a.S t then
     conditional a.labels a.deadline a.daughter a.other (fun x => f (y+x))
   else f y
 

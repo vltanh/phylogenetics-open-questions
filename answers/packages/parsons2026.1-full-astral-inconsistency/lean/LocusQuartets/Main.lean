@@ -1,6 +1,8 @@
 module
 
 public import LocusQuartets.Recovery
+public import LocusQuartets.Joint
+public import LocusQuartets.Species
 public import LocusQuartets.RootBirthSymmetry
 public import LocusQuartets.KingmanFair
 public import LocusQuartets.KingmanPhysical
