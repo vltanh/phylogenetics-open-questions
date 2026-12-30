@@ -40,6 +40,15 @@ def check(p, g, m):
     observed = sum(w*value(q, g) for q, w in generation.items())
     assert observed == expected
     assert sum(w*(value(q, g) - observed)**2 for q, w in generation.items()) == variance
+    effects = [sum(q * x for q, x in zip(p, row)) - mu for row in g]
+    d = [[x - mu - effects[i] - effects[j] for j, x in enumerate(row)]
+         for i, row in enumerate(g)]
+    D = sum(q*d[i][i] for i, q in enumerate(p))
+    Vc = sum(q*(d[i][i]-D)**2 for i, q in enumerate(p))
+    Vd = value(p, [[x*x for x in row] for row in d])
+    projection = sum(w*m*(value(q, g) - mu - 2*sum(a*b for a, b in zip(effects, q)))**2
+                     for q, w in generation.items())
+    assert projection == (D**2 + Vc/m + 2*(1-F(1,m))*Vd)/m
     homo = sum(q * g[i][i] for i, q in enumerate(p))
     for t in (2, 3):
         following = {}
@@ -65,4 +74,4 @@ if __name__ == "__main__":
         for m in range(1, 6):
             check(p, g, m)
             count += 1
-    print(f"{count} exact moment and three-generation checks passed.")
+    print(f"{count} exact moment, projection error and three-generation checks passed.")

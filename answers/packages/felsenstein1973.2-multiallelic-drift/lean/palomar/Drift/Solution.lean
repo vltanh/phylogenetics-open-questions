@@ -1,9 +1,10 @@
 module
-public import Drift.Main
+public import Drift.Gaussian
 
 public noncomputable section
 
 namespace DriftChallenge
+open Filter Topology
 open Drift
 open scoped BigOperators
 variable {A : Type} [Fintype A]
@@ -53,5 +54,43 @@ theorem finite_horizon (p : Law A) (g : A → A → ℝ) (m t : ℕ) :
 theorem zero_drift_iff (g : A → A → ℝ) (hs : ∀ i j, g i j = g j i) :
     (∀ p : Law A, diag p g = 0) ↔ ∀ i j, 2 * g i j = g i i + g j j := by
   exact Drift.zero_drift_iff g hs
+
+theorem projection_error (p : Law A) (g : A → A → ℝ) (hs : ∀ i j, g i j = g j i)
+    (u : ℝ) (m : ℕ) (hm : 0 < m) :
+    iid p m (fun xs => (u * Real.sqrt m * (offspring m g xs - mean p g) -
+        2 * u * linearSum (effect p g) xs / Real.sqrt m)^2) =
+      u^2 * ((diag p g)^2 + diagonalVariance p g / m +
+        2 * (1 - 1 / (m : ℝ)) * dominanceVariance p g) / m := by
+  exact Drift.projection_error p g hs u m hm
+
+theorem branch_limit (p : Law A) (r : ℕ → Law A) (g : A → A → ℝ)
+    (hs : ∀ i j, g i j = g j i)
+    (hr : ∀ i, Tendsto (fun n => (r n).mass i) atTop (𝓝 (p.mass i))) (u : ℝ) :
+    Tendsto (fun n : ℕ => charSample (r n) n (fun xs => Complex.exp (Complex.I *
+      ((u * Real.sqrt n * (offspring n g xs - mean (r n) g) : ℝ) : ℂ))))
+      atTop (𝓝 (Complex.exp ((-additiveVariance p g * u^2 : ℝ) : ℂ))) := by
+  exact Drift.branch_limit p r g hs hr u
+
+theorem contrast_limit (p q : Law A) (left right : ℕ → Law A) (g : A → A → ℝ)
+    (hs : ∀ i j, g i j = g j i)
+    (hl : ∀ i, Tendsto (fun n => (left n).mass i) atTop (𝓝 (p.mass i)))
+    (hr : ∀ i, Tendsto (fun n => (right n).mass i) atTop (𝓝 (q.mass i)))
+    (u : ℝ) :
+    Tendsto (fun m => charSample (left m) m (fun xs => charSample (right m) m (fun ys =>
+      Complex.exp (Complex.I * (u : ℂ) * (Real.sqrt m : ℂ) *
+        ((offspring m g xs - mean (left m) g - (offspring m g ys - mean (right m) g) : ℝ) : ℂ)))))
+      atTop (𝓝 (Complex.exp ((-(additiveVariance p g + additiveVariance q g) * u^2 : ℝ) : ℂ))) := by
+  exact Drift.contrast_limit p q left right g hs hl hr u
+
+theorem gaussian_contrast (p : Law A) (left right : ℕ → Law A) (g : A → A → ℝ)
+    (hs : ∀ i j, g i j = g j i)
+    (hl : ∀ i, Filter.Tendsto (fun n => (left n).mass i) Filter.atTop (nhds (p.mass i)))
+    (hr : ∀ i, Filter.Tendsto (fun n => (right n).mass i) Filter.atTop (nhds (p.mass i)))
+    (u : ℝ) :
+    Filter.Tendsto (fun m => charSample (left m) m (fun xs => charSample (right m) m (fun ys =>
+      Complex.exp (Complex.I * (u : ℂ) * (Real.sqrt m : ℂ) *
+        ((offspring m g xs - mean (left m) g - (offspring m g ys - mean (right m) g) : ℝ) : ℂ)))))
+      Filter.atTop (nhds (Complex.exp ((-2 * additiveVariance p g * u^2 : ℝ) : ℂ))) := by
+  exact Drift.gaussian_contrast p left right g hs hl hr u
 
 end DriftChallenge

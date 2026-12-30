@@ -1,9 +1,11 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: v0.4
 project:
   name: Dominance and neutral drift of a quantitative character
-  description: Exact single-generation Wright–Fisher moments for multiallelic diploid genotype values,
-    local heritability correction, exact branch mean, and a criterion for zero drift.
+  description: The ordered-sample model, exact moments, heritability limit, differential bias, backward
+    pair recurrence, zero-drift criterion and exact projection error hold for arbitrary finite allele
+    laws and symmetric genotype values. Lean proves characteristic-function convergence for a single increment
+    and for independent contrasts with possibly different limiting founder laws. Weak convergence follows
+    by the continuity theorem in the manuscript. A long-term Brownian process requires extra hypotheses.
   authors:
   - The-Anh Vu-Le
   license: Apache-2.0
@@ -24,7 +26,7 @@ sources:
   type: article
   location: https://pmc.ncbi.nlm.nih.gov/articles/PMC1762641/
   relationship: background
-  note: Original multiple-allele extension on p. 486.
+  note: Felsenstein poses the multiallelic extension on p. 486.
   author_endorsement: not-contacted
 - title: Quantitative genetic variation in an ecological setting
   authors:
@@ -58,60 +60,167 @@ sources:
   author_endorsement: not-contacted
 related_formalizations: []
 status:
-  scope: Exact moments, heritability scaling, differential bias, branch means, and the criterion for
-    zero drift. The characteristic-function convergence in manuscript Theorem 4 is a draft Lean statement
-    in Drift.Gaussian.
+  scope: The ordered-sample model, exact moments, heritability limit, differential bias, backward pair
+    recurrence, zero-drift criterion and exact projection error hold for arbitrary finite allele laws
+    and symmetric genotype values. Lean proves characteristic-function convergence for a single increment
+    and for independent contrasts with possibly different limiting founder laws. Weak convergence follows
+    by the continuity theorem in the manuscript. A long-term Brownian process requires extra hypotheses.
   sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+  axiom_audit_status: The project declaration audit accepts only the listed axioms. Lean, verified Con-Ron
+    and NanoDa accept the solution exports.
+  main_results:
+  - declaration: DriftChallenge.bias_component
+    file: palomar/Drift/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/Drift/comparator.json
+    literature_dependencies: []
+  - declaration: DriftChallenge.sample_centered
+    file: palomar/Drift/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/Drift/comparator.json
+    literature_dependencies: []
+  - declaration: DriftChallenge.exact_mean
+    file: palomar/Drift/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/Drift/comparator.json
+    literature_dependencies: []
+  - declaration: DriftChallenge.exact_variance
+    file: palomar/Drift/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/Drift/comparator.json
+    literature_dependencies: []
+  - declaration: DriftChallenge.heritability_limit
+    file: palomar/Drift/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/Drift/comparator.json
+    literature_dependencies: []
+  - declaration: DriftChallenge.near_frequency
+    file: palomar/Drift/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/Drift/comparator.json
+    literature_dependencies: []
+  - declaration: DriftChallenge.coalescence_step
+    file: palomar/Drift/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/Drift/comparator.json
+    literature_dependencies: []
+  - declaration: DriftChallenge.finite_horizon
+    file: palomar/Drift/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/Drift/comparator.json
+    literature_dependencies: []
+  - declaration: DriftChallenge.zero_drift_iff
+    file: palomar/Drift/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/Drift/comparator.json
+    literature_dependencies: []
+  - declaration: DriftChallenge.projection_error
+    file: palomar/Drift/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/Drift/comparator.json
+    literature_dependencies: []
+  - declaration: DriftChallenge.branch_limit
+    file: palomar/Drift/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/Drift/comparator.json
+    literature_dependencies: []
+  - declaration: DriftChallenge.contrast_limit
+    file: palomar/Drift/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/Drift/comparator.json
+    literature_dependencies: []
+  - declaration: DriftChallenge.gaussian_contrast
+    file: palomar/Drift/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/Drift/comparator.json
+    literature_dependencies: []
+  question_status: Claimed
+  result_status: Claimed
+  compiled: true
 automation:
   methods:
   - method: agent
-    tool_setup: Lean, Lake, exact rational count enumeration, and Tectonic.
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lean toolchain and Mathlib, axiom audit and kernel comparison.
+    prompting_notes: The proof uses diagonal and pair orthogonality, a second-moment bound for the characteristic-function
+      error and a finite sum of complex Taylor limits. Count enumeration checks the identities at boundary
+      laws and at zero additive variance. The audit traces library and Solution dependencies and the comparator
+      checks each declaration in the proof map.
 fidelity:
-  divergences: The sampled phenotype is the Hardy–Weinberg mean of empirical gamete frequencies.
-    The manuscript proves the Gaussian contrast for independent one-generation descendants with converging
-    founding frequencies. Long-time constant-rate Brownian motion requires additional assumptions.
+  divergences: The ordered-sample model, exact moments, heritability limit, differential bias, backward
+    pair recurrence, zero-drift criterion and exact projection error hold for arbitrary finite allele
+    laws and symmetric genotype values. Lean proves characteristic-function convergence for a single increment
+    and for independent contrasts with possibly different limiting founder laws. Weak convergence follows
+    by the continuity theorem in the manuscript. A long-term Brownian process requires extra hypotheses.
 review:
-  status: agent-reviewed
-  notes: The exact-moment and branch-mean proofs match the Wright–Fisher sampling model of the manuscript.
-    The theorem map records the formal scope.
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: The proof uses diagonal and pair orthogonality, a second-moment bound for the characteristic-function
+    error and a finite sum of complex Taylor limits. Count enumeration checks the identities at boundary
+    laws and at zero additive variance. The audit traces library and Solution dependencies and the comparator
+    checks each declaration in the proof map.
 alignment:
   namespace: DriftChallenge
+  verification_status: Lean verified
   statements:
-  - source: Manuscript, Theorem 1, bias component
+  - source: mom
     lean: DriftChallenge.bias_component
     module: Drift.Solution
-    status: proved
-  - source: Manuscript, Theorem 1, sample decomposition
+    status: formalized
+  - source: mom
     lean: DriftChallenge.sample_centered
     module: Drift.Solution
-    status: proved
-  - source: Manuscript, Theorem 1, mean
+    status: formalized
+  - source: mom
     lean: DriftChallenge.exact_mean
     module: Drift.Solution
-    status: proved
-  - source: Manuscript, Theorem 1, variance
+    status: formalized
+  - source: mom
     lean: DriftChallenge.exact_variance
     module: Drift.Solution
-    status: proved
-  - source: Manuscript, Theorem 2, variance rate
+    status: formalized
+  - source: rate
     lean: DriftChallenge.heritability_limit
     module: Drift.Solution
-    status: proved
-  - source: Manuscript, Theorem 2, nearby founders
+    status: formalized
+  - source: rate
     lean: DriftChallenge.near_frequency
     module: Drift.Solution
-    status: proved
-  - source: Manuscript, Theorem 3, sampling and ancestry
+    status: formalized
+  - source: finite
     lean: DriftChallenge.coalescence_step
     module: Drift.Solution
-    status: proved
-  - source: Manuscript, Theorem 3, branch mean
+    status: formalized
+  - source: finite
     lean: DriftChallenge.finite_horizon
     module: Drift.Solution
-    status: proved
-  - source: Manuscript, Theorem 3, exact centering
+    status: formalized
+  - source: finite
     lean: DriftChallenge.zero_drift_iff
     module: Drift.Solution
-    status: proved
+    status: formalized
+  - source: gauss
+    lean: DriftChallenge.projection_error
+    module: Drift.Solution
+    status: formalized
+  - source: gauss
+    lean: DriftChallenge.branch_limit
+    module: Drift.Solution
+    status: formalized
+  - source: gauss
+    lean: DriftChallenge.contrast_limit
+    module: Drift.Solution
+    status: formalized
+  - source: gauss
+    lean: DriftChallenge.gaussian_contrast
+    module: Drift.Solution
+    status: formalized
+repository:
+  role: substantive-development
+acknowledgements: Lean 4 and Mathlib.
