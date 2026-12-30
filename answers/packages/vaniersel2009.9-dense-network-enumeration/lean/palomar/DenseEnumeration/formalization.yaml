@@ -1,9 +1,9 @@
 version: v0.4
 project:
-  name: Counting and enumerating every bounded-level network consistent with dense
-    rooted triplets
-  description: Polynomial counting, indexed access and polynomial-delay enumeration
-    under dense positive observations.
+  name: Counting and enumerating bounded-level networks consistent with dense rooted triplets
+  description: For any fixed level cap and dense required triplets, the algorithm counts reduced leaf-labelled
+    networks up to isomorphism with polynomial preprocessing and enumerates them with polynomial delay. Indexed
+    access and uniform sampling allow forbidden triplets and an exact or minimum total reticulation count.
   authors:
   - Formal Phylogenetics research project
   responsible_maintainers:
@@ -17,85 +17,154 @@ classification:
   - 05C85
   - 68Q25
 sources:
-- title: Counting and enumerating every bounded-level network consistent with dense
-    rooted triplets
+- title: Counting and enumerating bounded-level networks consistent with dense rooted triplets
   type: original-proof
   relationship: other
-  location: ../../../docs/paper.pdf
+  location: docs/paper.tex
+  note: Lean proves pair generation, SN-set bounds, home and descendant localization directly on networks,
+    and indexing of disjoint choices and products by total reticulation count. The representative theorem
+    takes a bijective assembly of decorated networks up to isomorphism as a hypothesis. The paper supplies
+    that bijection, interprets the side suffixes, and proves polynomial delay. The Boolean circuit size specification
+    in Specification.lean has no formal proof.
 - title: Constructing level-2 phylogenetic networks from triplets
   type: article
   relationship: background
   id: doi:10.1109/TCBB.2009.22
+  note: Section 2 gives the exit convention and Section 5 asks for enumeration.
+  location: https://doi.org/10.1109/TCBB.2009.22
 - title: Constructing the simplest possible phylogenetic network from triplets
   type: article
   relationship: background
   id: doi:10.1007/s00453-009-9333-0
-- title: Level-k Phylogenetic Networks Are Constructable from a Dense Triplet Set
-    in Polynomial Time
+  note: Enumeration of simple networks.
+  location: https://doi.org/10.1007/s00453-009-9333-0
+- title: Level-k Phylogenetic Networks Are Constructable from a Dense Triplet Set in Polynomial Time
   type: article
   relationship: background
   id: doi:10.1007/978-3-642-02441-2_25
+  note: Dense feasibility at fixed level.
+  location: https://doi.org/10.1007/978-3-642-02441-2_25
 - title: Constructing a minimum phylogenetic network from a dense triplet set
   type: article
   relationship: background
   id: doi:10.1142/S0219720012500138
+  note: Reticulation minimization.
+  location: https://doi.org/10.1142/S0219720012500138
 - title: The structure of level-k phylogenetic networks
   type: article
   relationship: background
   id: doi:10.1007/978-3-642-02441-2_24
+  note: Binary generators and sides.
+  location: https://doi.org/10.1007/978-3-642-02441-2_24
 related_formalizations: []
 status:
-  scope: Seven draft targets cover laminarity, home and suffix localization, candidate
-    bounds and polynomial-size ranked access.
-  sorry_count: 7
+  scope: The networks are simple, rooted and binary. Each nontrivial blob has at least three exits. Each required
+    triplet can use its own switching. The graph decomposition, the bijection from accepted decorations to
+    networks and the running-time bound are paper proofs.
+  sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+  question_status: Claimed
+  result_status: Claimed
+  compiled: true
 automation:
   methods:
   - method: agent
-    models:
-    - GPT-6
-    framework: OpenAI Codex
-    tool_setup: Mathematical proof review, independent finite verification and static
-      metadata and source inspection.
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lean and Mathlib, declaration axiom audit, Comparator and independent tests.
+    prompting_notes: Check cut vertices of the root blob, forced paths in switchings, suffix membership, and
+      rank access by cost.
+  notes: Challenge imports shared definitions. Solution imports the proof library.
 fidelity:
-  divergences: The final circuit target captures input-specific indexed graph decoding.
-    The uniform preprocessing algorithm, its delay and the extension to reticulation-marked
-    counts are established in the manuscript. The executable implements the unweighted
-    count and unranking.
+  divergences: Lean proves pair generation, SN-set bounds, home and descendant localization directly on networks,
+    and indexing of disjoint choices and products by total reticulation count. The representative theorem
+    takes a bijective assembly of decorated networks up to isomorphism as a hypothesis. The paper supplies
+    that bijection, interprets the side suffixes, and proves polynomial delay. The Boolean circuit size specification
+    in Specification.lean has no formal proof.
 review:
-  status: agent-reviewed
-  notes: Independent review checked home localization, empty sets, suffix differences,
-    automorphism stabilizers and recursive uniqueness. Graph unfolding and full switching
-    checks validated finite outputs.
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: The library and Solution pass a transitive axiom audit and independent kernel replay. Graph tests
+    compare cost classes and switching masks with a separate DAG enumeration.
 alignment:
   namespace: DenseEnumerationChallenge
+  verification_status: Lean verified
   statements:
-  - source: Lemma 1, laminarity
+  - source: sn
     lean: DenseEnumerationChallenge.laminar
     module: DenseEnumeration.Solution
-    status: draft
-  - source: Lemma 1, number of SN-sets
+    status: formalized
+  - source: sn
     lean: DenseEnumerationChallenge.sn_count
     module: DenseEnumeration.Solution
-    status: draft
-  - source: Lemma 2, number of ordered home candidates
+    status: formalized
+  - source: sn
+    lean: DenseEnumerationChallenge.sn_count_total
+    module: DenseEnumeration.Solution
+    status: formalized
+  - source: sn
+    lean: DenseEnumerationChallenge.generating_pair
+    module: DenseEnumeration.Solution
+    status: formalized
+  - source: home
     lean: DenseEnumerationChallenge.home_choice_bound
     module: DenseEnumeration.Solution
-    status: draft
-  - source: Lemma 2, realization by the actual root-blob homes
+    status: formalized
+  - source: home
+    lean: DenseEnumerationChallenge.homes_for_profile
+    module: DenseEnumeration.Solution
+    status: formalized
+  - source: home
     lean: DenseEnumerationChallenge.home_localization
     module: DenseEnumeration.Solution
-    status: draft
-  - source: Lemma 3, arc-side suffix candidates
+    status: formalized
+  - source: side
+    lean: DenseEnumerationChallenge.side_for_profile
+    module: DenseEnumeration.Solution
+    status: formalized
+  - source: side
     lean: DenseEnumerationChallenge.side_localization
     module: DenseEnumeration.Solution
-    status: draft
-  - source: Lemma 3, candidate differences
+    status: formalized
+  - source: side
     lean: DenseEnumerationChallenge.side_candidates
     module: DenseEnumeration.Solution
-    status: draft
-  - source: Theorem 4, polynomial-size ranked graph access at fixed cap
-    lean: DenseEnumerationChallenge.polynomial_rank_access
+    status: formalized
+  - source: rank
+    lean: DenseEnumerationChallenge.rank_bijection
     module: DenseEnumeration.Solution
-    status: draft
+    status: formalized
+  - source: rank
+    lean: DenseEnumerationChallenge.cost_bijection
+    module: DenseEnumeration.Solution
+    status: formalized
+  - source: rank
+    lean: DenseEnumerationChallenge.mixed_radix
+    module: DenseEnumeration.Solution
+    status: formalized
+  - source: rank
+    lean: DenseEnumerationChallenge.reachable_cost
+    module: DenseEnumeration.Solution
+    status: formalized
+  - source: rank
+    lean: DenseEnumerationChallenge.ranked_models
+    module: DenseEnumeration.Solution
+    status: formalized
+  - source: rank
+    lean: DenseEnumerationChallenge.iso_hybrid_count
+    module: DenseEnumeration.Solution
+    status: formalized
+  - source: rank
+    lean: DenseEnumerationChallenge.ranked_by_cost
+    module: DenseEnumeration.Solution
+    status: formalized
+  coverage: Lean proves pair generation, SN-set bounds, home and descendant localization directly on networks,
+    and indexing of disjoint choices and products by total reticulation count. The representative theorem
+    takes a bijective assembly of decorated networks up to isomorphism as a hypothesis. The paper supplies
+    that bijection, interprets the side suffixes, and proves polynomial delay. The Boolean circuit size specification
+    in Specification.lean has no formal proof.
+acknowledgements: Lean 4 and Mathlib

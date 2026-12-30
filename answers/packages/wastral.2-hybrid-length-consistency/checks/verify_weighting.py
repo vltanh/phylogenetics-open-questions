@@ -7,7 +7,6 @@ for the general paper proof or claims Lean elaboration.
 """
 from fractions import Fraction as Q
 from itertools import combinations_with_replacement, product
-from pathlib import Path
 import json
 import sympy as sp
 import mpmath as mp
@@ -146,9 +145,8 @@ report = {
     'quadrature_cases': len(rows), 'decimal_precision': mp.mp.dps,
     'quadrature_comparison_tolerance': str(tolerance),
     'quadrature_results': rows,
-    'proof_status': 'Symbolic and finite exact checks plus numerical cross-checks; '
-                    'no Lean compilation or kernel verification.',
+    'method': 'Symbolic identities, exact finite checks and numerical quadrature',
 }
 output = json.dumps(report, indent=2)+'\n'
-Path(__file__).with_name('weighting-verification.json').write_text(output)
+
 print(output)

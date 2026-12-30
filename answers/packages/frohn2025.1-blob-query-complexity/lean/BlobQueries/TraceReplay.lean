@@ -6,8 +6,7 @@ public import BlobQueries.CountedDefs
 
 namespace BlobQueries
 
-/-- Agreement is needed only on the reference execution's requests. The observed
-execution then has exactly the same returned value and the same request trace. -/
+/-- `lem:replay` Agreement along the fixed reference trace implies identical runs. -/
 theorem evalOracle_replay {κ α : Type} (reference observed : κ → Answer)
     (program : OracleProgram κ α) :
     (∀ q ∈ (evalOracle reference program).queries, observed q = reference q) →
@@ -65,7 +64,7 @@ theorem countP_any_le_sum {Ω κ : Type} (samples : List Ω) (queries : List κ)
 
 /-- Finite-sample failures of a complete adaptive program are bounded using only
 the requests on the exact reference execution. The same sample may determine
-every oracle answer; no independence of request errors is required. -/
+every oracle answer. Request errors may be dependent. -/
 theorem oracle_failure_count_le_sum {Ω κ α : Type} [DecidableEq α]
     (reference : κ → Answer) (observed : Ω → κ → Answer)
     (program : OracleProgram κ α) (samples : List Ω) :

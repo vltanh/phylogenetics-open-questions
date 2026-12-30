@@ -63,7 +63,8 @@ projection in the polynomial reduction. -/
     have et := (hd a z t).mp ht
     have eu := (hd z b u).mp hu
     have er := (hd x z r).mp hr
-    subst L t u r
+    rw [et, eu, eL] at hs
+    rw [eL, er] at hmin
     refine ⟨hs, ?_⟩
     intro w hw
     by_contra h
@@ -102,7 +103,8 @@ assume that projected observations remain inside the original data ball. -/
   intro i
   have hs : dist (sample i) (projected i) ^ 2 ≤
       ∑ j, dist (sample j) (projected j) ^ 2 :=
-    Finset.single_le_sum (fun j _ => sq_nonneg _) (Finset.mem_univ i)
+    Finset.single_le_sum (f := fun j => dist (sample j) (projected j) ^ 2)
+      (fun j _ => sq_nonneg _) (Finset.mem_univ i)
   have hn := dist_nonneg (x := sample i) (y := projected i)
   have hr : dist (sample i) (projected i) ≤ C :=
     (sq_le_sq₀ hn hC).mp (hs.trans hloss)

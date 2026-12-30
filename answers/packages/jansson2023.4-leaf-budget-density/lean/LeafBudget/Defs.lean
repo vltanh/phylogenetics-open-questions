@@ -1,8 +1,17 @@
-import Mathlib
+module
 
-/-! Finite cluster hierarchies represent rooted phylogenetic trees exactly.
-The graph/hierarchy representation theorem is standard background. -/
-namespace LeafBudget
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Data.Finset.Powerset
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.Order.Ring.Rat
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.Positivity
+
+@[expose] public section
+
+namespace LeafBudgetChallenge
 
 structure Triplet where
   left : ℕ
@@ -70,4 +79,9 @@ noncomputable def edgeMass (E : Finset (ℕ × ℕ)) (w : (ℕ × ℕ) → ℚ)
   classical
   exact ∑ p ∈ E, if p.1 ∈ V ∧ p.2 ∈ V then w p else 0
 
+end LeafBudgetChallenge
+
+namespace LeafBudget
+export LeafBudgetChallenge (Triplet Proper support Laminar TreeOn Displays restrict complete
+  suffixes caterpillar score mass hyperMass Compatible BudgetFeasible PairTriplet lift unlift edgeMass)
 end LeafBudget

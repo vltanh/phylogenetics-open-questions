@@ -1,77 +1,19 @@
-# Audit and disposition — 29 November 2026
+# Placement support and rooted networks
 
-## Original question
+[De Maio, Ly-Trong, Martin, Minh and Goldman](https://doi.org/10.1038/s41586-025-09567-x) propose using alternative SPRTA placements to summarize phylogenetic trees in the Discussion, page 478. Their [Methods and Figure 1](https://pmc.ncbi.nlm.nih.gov/articles/PMC12611777/) describe moving a whole rooted descendant subtree, retaining the remainder of the topology, and comparing the likelihoods within the search for that branch. A placement can move an internal clade. A summary limited to mobile tips would miss those cases.
 
-`sprta.2` asks for a network based on the maximum-likelihood backbone and additional
-supported SPR placements, to summarize many possible trees. Source: De Maio,
-Ly-Trong, Martin, Minh, Goldman, *Assessing phylogenetic confidence at pandemic
-scales*, Nature 647 (2025), 472–478, Discussion, p. 478.
-DOI: https://doi.org/10.1038/s41586-025-09567-x.
+## From a record to a move
 
-**Disposition: Partial.** Existing output already provides alternative-placement
-metadata. This draft contributes an exact fixed-point compatibility/optimization
-formulation and a free-order pendant construction, not a new generic network
-exporter or a calibrated tree posterior.
+The [MAPLE documentation](https://github.com/NicolaDM/MAPLE#sprta) describes alternative placements as network information. In the [MAPLE 0.7.6 writer](https://github.com/NicolaDM/MAPLE/blob/main/MAPLEv0.7.6.py#L12167-L12220), `defineSupportedNodes` reverses the alternatives so they can be queried by destination. The [row formatter](https://github.com/NicolaDM/MAPLE/blob/main/MAPLEv0.7.6.py#L11202-L11244) encodes them as comma-separated name and support pairs. The reader uses the row as the destination branch and each listed name as the moved branch. When a group of identical sequences is represented by a clade, the clade name must identify that incoming branch in the Newick tree. Branch names with list separators need unambiguous remapping in both inputs.
 
-## Repository exclusion check
+[IQ-TREE](https://iqtree.github.io/doc/Command-Reference) offers SPRTA output through CMAPLE. The packaged parser targets the labelled Newick and MAPLE table fields in the example. The mathematics takes a rooted binary topology and a list of legal placements independent of file format.
 
-The investigation started from main commit
-`0960bcc7` of `vltanh/phylogenetics-open-questions`. Searches covered file paths,
-drafts.tsv, non-catalogue text, and commit messages for `sprta`, `SPRTA`,
-`unrooted SPR`, `maximum acyclic`, `feedback arc`, and backbone augmentation.
-No prior directory or result for the SPRTA questions was found. The coordinating
-agent also checked all 286 PR bodies and remote branches and found no
-Incremental reconstruction question already approached.
+Each branch search has its own normalization. Thresholds and comparisons with the current placement therefore select individual alternatives. The summary stores each score on a move index. Duplicate displayed topologies may have different witnesses. Multiplying scores across branches does not give a calibrated distribution on trees.
 
-The existing `patro2012.1-minimum-flips` directory uses feedback arc sets for a
-different ancestral-interaction-history problem. That technique is not novel
-here and does not answer the proposed placement-network formulation.
+## Related graph problems
 
-## Literature checked
+[Francis and Steel](https://doi.org/10.1093/sysbio/syv037) characterize tree-based networks using spanning support trees. [Bordewich and Semple](https://arxiv.org/abs/1707.08274) study universal networks with every rooted binary tree as a base. [Döcker, Linz and Semple](https://doi.org/10.1016/j.aam.2023.102595) analyze hypercubes in display sets. Here each move has its own scored arc, the backbone has a spanning support tree and the designated switches realize the requested placements. Additional switchings can produce trees outside the request.
 
-| Source | What already exists | Relationship to this draft |
-| --- | --- | --- |
-| De Maio et al., SPRTA (2025), DOI above | Placement support and a network-summary direction; two-sided unrooted recipe is already explicitly described | Motivation, not a new unrooted-normalization claim |
-| MAPLE repository README, https://github.com/NicolaDM/MAPLE | Alternative-placement output already described as interpretable as a phylogenetic network | We do not claim to invent such output |
-| IQ-TREE 3 (2026), https://doi.org/10.1093/molbev/msag117; official command reference https://iqtree.github.io/doc/Command-Reference | Existing SPRTA implementation through CMAPLE | Implementation availability does not by itself imply a globally acyclic alternative-arc union |
-| Francis and Steel (2015), https://doi.org/10.1093/sysbio/syv037 | Tree-based networks obtained through acyclic additions between subdivided tree arcs; recognition of tree-based networks | Foundational network model, credited |
-| Cao, Zhu, Nakhleh (2019), https://doi.org/10.4230/LIPIcs.WABI.2019.21 | Empirical tree-to-network augmentation under MDC and pseudolikelihood | Different optimization input/objective, not a fixed-weight proposal retention theorem |
-| van Iersel, Moulton, de Swart, Wu (2017), https://doi.org/10.1007/s11538-017-0275-4, Theorem 6 | NP-complete maximum compatible binet subset via tournament feedback arc set | Close methodological prior; not the same fixed-backbone prescribed-port terminal-SPR problem |
-| Karp (1972), https://doi.org/10.1007/978-1-4684-2001-2_9 | Feedback arc/node set complexity | External classical premise; not re-proved or assumed as an axiom in Lean |
+[Cao, Zhu and Nakhleh](https://doi.org/10.4230/LIPIcs.WABI.2019.21) study inference by augmenting a tree under deep-coalescence and pseudolikelihood objectives. [Van Iersel, Moulton, de Swart and Wu](https://doi.org/10.1007/s11538-017-0275-4) give a related feedback arc reduction for compatible binets. For prescribed direct attachment points, [Karp's feedback arc set problem](https://doi.org/10.1007/978-1-4684-2001-2_9) supplies the classical complexity premise. The weight-preserving correspondence concerns supplied scores. Realizability of arbitrary scores as likelihoods from a common alignment lies outside the reduction.
 
-Searches included `SPRTA unrooted`, `SPRTA network cycles`, `SPRTA normalization`,
-`phylogenetic maximum acyclic subgraph`, `phylogenetic network feedback arc`,
-`tree-based network acyclic weight`, `phylogenetic alternative placements cycle`,
-and fixed-backbone augmentation variants, using both search systems and primary
-papers/software documentation. The CMAPLE source was inspected for SPRTA and
-unrooted support. No source found states this exact fixed-versus-free formulation;
-priority remains unconfirmed beyond this audit.
-
-## Why the scope matters
-
-A directed cycle in a union of fixed arcs need not mean the corresponding
-branch-level alternatives cannot coexist in some other network. For pendant
-stems, freely ordering outgoing ports before incoming ports always gives a
-linear-size binary tree-based network containing every proposal. The hardness
-result is explicitly restricted to immutable points/order.
-
-The proposals and weights are input. The draft does not prove that arbitrary
-hard instances arise as likelihood scores from one alignment. It also does not
-identify product proposal weights with the likelihood or posterior of a joint
-tree, and does not claim distinct selections have distinct displayed trees.
-
-## Lean and computational audit
-
-The graph proof explicitly models zero-length walks and forbids nonempty closed
-walks. It does not define acyclicity as the existence of a ranking or assume a
-path/rank correspondence. Main implementation declarations contain no `sorry`,
-`admit`, or additional `axiom`. Challenge placeholders are intentional and are
-kept separate from the Solution build. Compilation, axiom output, and Comparator
-have not been run and are not claimed successful.
-
-The coordinating task's independent reviewer checked the interaction proof,
-line-digraph/port reduction, and Python solver. Binary scaffold translation and
-suppression, generic complexity, and runtime conclusions remain manuscript
-arguments; source metadata identifies that boundary. The independent Python
-checker constructs connected binary graphs, rather than only the formal port
-chains, and compares exact retention with exhaustive search.
+The lower tree construction allows auxiliary links. A fixed direct-port optimizer instead preserves the given positions. Its hardness does not limit construction of a network displaying individual alternatives. A separate objective would be to minimize extra reticulations or exclude every unrequested topology.

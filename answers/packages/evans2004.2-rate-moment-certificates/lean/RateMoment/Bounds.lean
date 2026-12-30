@@ -1,4 +1,8 @@
-import RateMoment.Defs
+module
+
+public import RateMoment.Defs
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators
@@ -65,7 +69,8 @@ lemma correlation_zero (μ : RateLaw ι) : correlation μ 0 = 1 := by
 lemma secondMoment_nonneg (μ : RateLaw ι) : 0 ≤ secondMoment μ := by
   exact Finset.sum_nonneg fun i _ => mul_nonneg (μ.weight_nonneg i) (sq_nonneg _)
 
-lemma correlation_lower (μ : RateLaw ι) (t : ℝ) :
+/-- `prop:envelope` Ordinary exponential lower bound. -/
+theorem correlation_lower (μ : RateLaw ι) (t : ℝ) :
     Real.exp (-t) ≤ correlation μ t := by
   have hmean : (∑ i, μ.weight i * (-t * μ.rate i)) = -t := by
     calc
@@ -99,7 +104,8 @@ lemma slope_jensen (μ : RateLaw ι) (t : ℝ) :
     (fun i => mul_nonneg (μ.weight_nonneg i) (μ.rate_nonneg i)) μ.mean
   simpa only [hmean, tiltedSlope] using h
 
-lemma slope_lower (μ : RateLaw ι) {M t : ℝ} (hM : secondMoment μ ≤ M)
+/-- `prop:envelope` The size-biased lower bound controls the inverse. -/
+theorem slope_lower (μ : RateLaw ι) {M t : ℝ} (hM : secondMoment μ ≤ M)
     (ht : 0 ≤ t) : Real.exp (-M * t) ≤ tiltedSlope μ t := by
   calc
     Real.exp (-M * t) ≤ Real.exp (-t * secondMoment μ) := by
@@ -130,9 +136,9 @@ lemma hasDerivAt_upper {M : ℝ} (hM : M ≠ 0) (t : ℝ) :
   convert h using 1
   · rfl
   · simp only [id_eq, mul_one]
-    field_simp [hM] <;> ring
+    field_simp [hM]
 
-/-- Classical two-moment Laplace upper envelope (Eckberg, 1977). -/
+/-- `prop:envelope` Sharp upper envelope. -/
 theorem correlation_upper (μ : RateLaw ι) {M t : ℝ}
     (hM : 1 ≤ M) (h2 : secondMoment μ ≤ M) (ht : 0 ≤ t) :
     correlation μ t ≤ upperEnvelope M t := by
@@ -159,7 +165,7 @@ theorem correlation_upper (μ : RateLaw ι) {M t : ℝ}
 lemma exists_active_ne (μ : RateLaw ι) {M : ℝ} (hM : 1 < M) :
     ∃ i, 0 < μ.weight i ∧ μ.rate i ≠ M := by
   by_contra h
-  push_neg at h
+  push Not at h
   have heq : ∀ i, μ.weight i * μ.rate i = μ.weight i * M := by
     intro i
     rcases (μ.weight_nonneg i).eq_or_lt with hi | hi
@@ -201,6 +207,7 @@ lemma slope_lower_strict (μ : RateLaw ι) (hp : Positive μ) {M t : ℝ}
       (mul_pos hkw (hp k hkw)) hne
     simpa only [hmean, tiltedSlope] using h
 
+/-- `prop:envelope` Strict upper bound for positive rates. -/
 theorem correlation_upper_strict (μ : RateLaw ι) (hp : Positive μ) {M t : ℝ}
     (hM : 1 < M) (h2 : secondMoment μ ≤ M) (ht : 0 < t) :
     correlation μ t < upperEnvelope M t := by
@@ -247,7 +254,7 @@ lemma correlation_drop (μ : RateLaw ι) {M s t : ℝ}
   exact (mul_le_mul_of_nonneg_left (slope_lower μ h2 (hs.trans hst))
     (sub_nonneg.mpr hst)).trans hsum
 
-/-- Uniform inverse-Laplace conditioning with a second-moment bound. -/
+/-- `thm:conditioning` Inverse error on a bounded time horizon. -/
 theorem inverse_error_bound (μ : RateLaw ι) {M T s t : ℝ}
     (hM : 1 ≤ M) (h2 : secondMoment μ ≤ M)
     (hs : s ∈ Icc 0 T) (ht : t ∈ Icc 0 T) :
@@ -263,7 +270,7 @@ theorem inverse_error_bound (μ : RateLaw ι) {M T s t : ℝ}
       (mul_le_mul_of_nonneg_left hexp (sub_nonneg.mpr hab)).trans hdrop
     have h := mul_le_mul_of_nonneg_left hlow (Real.exp_nonneg (M * T))
     have hinv : Real.exp (M * T) * Real.exp (-M * T) = 1 := by
-      rw [← Real.exp_add]; convert Real.exp_zero using 1 <;> ring
+      rw [← Real.exp_add, neg_mul, add_neg_cancel, Real.exp_zero]
     have hcancel : Real.exp (M * T) * ((b - a) * Real.exp (-M * T)) = b - a := by
       calc
         _ = (b - a) * (Real.exp (M * T) * Real.exp (-M * T)) := by ring

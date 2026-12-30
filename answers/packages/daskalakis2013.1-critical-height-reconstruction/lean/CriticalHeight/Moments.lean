@@ -95,7 +95,7 @@ theorem average_moment_bound {J : Type*} [Fintype J]
   calc
     _ ≤ B * (C * L ^ 2) / (B * L) ^ 2 :=
       div_le_div_of_nonneg_right hsum (sq_nonneg _)
-    _ = C / B := by field_simp [ne_of_gt hB, ne_of_gt hL]; ring
+    _ = C / B := by field_simp [ne_of_gt hB, ne_of_gt hL] <;> ring
 
 theorem fourth_moment_recurrence (m κ : ℝ) :
     m * κ + 3 * m * (m - 1) + 6 * m + κ =
@@ -118,18 +118,16 @@ theorem average_bias {J : Type*} [Fintype J] (S : J → ℝ)
     nlinarith [mul_le_mul_of_nonneg_left hh hq0]
   have hl : B * (L * p * q - r) ≤ ∑ i, q * S i := by
     have h := Finset.sum_le_sum (s := Finset.univ) (fun i _ => hlo i)
-    simpa [hcard] using h
+    simpa only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, hcard] using h
   have hh : (∑ i, q * S i) ≤ B * (L * p * q + r) := by
     have h := Finset.sum_le_sum (s := Finset.univ) (fun i _ => hhi i)
-    simpa [hcard] using h
+    simpa only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, hcard] using h
   have hl' := div_le_div_of_nonneg_right hl (le_of_lt (mul_pos hB hL))
   have hh' := div_le_div_of_nonneg_right hh (le_of_lt (mul_pos hB hL))
   have el : B * (L * p * q - r) / (B * L) = p * q - r / L := by
-    field_simp [ne_of_gt hB, ne_of_gt hL]
-    ring
+    field_simp [ne_of_gt hB, ne_of_gt hL] <;> ring
   have eh : B * (L * p * q + r) / (B * L) = p * q + r / L := by
-    field_simp [ne_of_gt hB, ne_of_gt hL]
-    ring
+    field_simp [ne_of_gt hB, ne_of_gt hL] <;> ring
   rw [el] at hl'
   rw [eh] at hh'
   apply abs_le.mpr

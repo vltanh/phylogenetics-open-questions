@@ -15,7 +15,7 @@ We give a nonrecursive finite sum for the number of unordered, unlabelled rooted
 \end{abstract}
 
 \section{The extremal problem}
-Write $s(n)$ for the number of isomorphism classes at the minimum of the sum of the leaf depths among full binary rooted trees on $n\ge1$ leaves. Children carry no order and leaves carry no labels. Fischer's Theorem~2 characterizes the minimizers, and Theorem~3 counts them by a recursion over smaller leaf counts \cite{fischer}. The survey \cite[p.~49, Theorem~5.3]{survey} asks for a closed formula. The related binary $B_2$ count is the same by the survey's Proposition~11.5. For general rooted trees the $B_2$ maximizer count is a separate question.
+Write $s(n)$ for the number of isomorphism classes at the minimum of the sum of the leaf depths among full binary rooted trees on $n\ge1$ leaves. Children carry no order and leaves carry no labels. Fischer's Theorem~2 characterizes the minimizers, and Theorem~3 counts them by a recursion over smaller leaf counts \cite{fischer}. The survey \cite[p.~49]{survey} records the closed-form question and gives the recurrence in Theorem~5.3. The related binary $B_2$ count is the same by the survey's Proposition~11.5. For general rooted trees the $B_2$ maximizer count is a separate question.
 
 Let $h=\lfloor\log_2 n\rfloor$, $N=2^h$, and $k=\min(n-N,2N-n)$. A perfect tree of height $h$ has $N$ leaves, which we regard as positions available for marking. Write $A(h,j)$ for the number of orbits of $j$-element subsets of these positions under rooted tree automorphisms. Put $A(h,j)=0$ if $j>N$.
 
@@ -64,7 +64,24 @@ For $R_h=\sum_{j=1}^{2^h}s(2^h+j)$, one has $R_0=1$ and $R_{h+1}=R_h(R_h+3)/2$.
 \begin{proof}
 For $j=2,3,4,5$, the lists $a_0,\ldots,a_{j-1}$ from the product formula are $(0,1)$, $(0,0,1)$, $(0,0,1,5)$ and $(0,0,0,3,17)$, respectively. Taking forward differences gives the four formulas. For the row sum remove the empty marking from $P_h(1)$ and substitute $x=1$ in the unordered-pair recurrence.
 \end{proof}
-The third and fourth columns in the irregular triangle are triangular numbers and sums of squares, since $\ch h2+2\ch h3=(h-1)h(2h-1)/6$. The fifth is the quartic sequence A212415 shifted to its first positive term (its fifth difference vanishes and the initial values agree). The row recurrence gives A006893 from its first term. Together these settle O.\ E.\ Pol's conjectures~1--4 in Fischer's A299037 entry \cite{oeis}. For example, there are $499500$ minimizers with $2^{1000}+3$ leaves.
+The third and fourth columns in the irregular triangle are triangular numbers and sums of squares, since $\ch h2+2\ch h3=(h-1)h(2h-1)/6$. For $h\ge1$ the fifth column equals $h(h-1)(h-2)(5h-3)/24$, which is A212415 at $h-1$. The row recurrence and seed give $R_h=\mathrm{A006893}(h+1)$. The initial one-leaf row supplies a leading $1$ in A299037. Together these settle O.\ E.\ Pol's conjectures~1--4 in Fischer's A299037 entry \cite{oeis}. For example, there are $499500$ minimizers with $2^{1000}+3$ leaves.
+
+\section{Lean formalization}
+Lean verifies the extremal criterion on actual binary trees. For every
+$h\ge0$ their Sackin index $S$ and leaf count $n$ satisfy
+$S+2^{h+1}\ge(h+2)n$, with equality precisely when every leaf has
+depth $h$ or $h+1$. Every leaf count in $[2^h,2^{h+1}]$ is attained
+by such a tree. Lean also verifies the marked-tree construction and
+its surjectivity onto the extremal codes, rooted shape equality,
+uniqueness at powers of two, complement symmetry, and the
+binary branching rule on three distinct positions. The
+finite-difference result assumes the binomial expansion.
+The proofs above establish the quotient correspondence, the Burnside
+count, the exact column and row-sum identities and the evaluator bounds.
+
+\paragraph{Contributions.}
+The-Anh Vu-Le directed the research. OpenAI Codex contributed the proof,
+implementation and Lean formalization.
 
 \begin{thebibliography}{9}
 \bibitem{fischer} M. Fischer, \emph{Extremal values of the Sackin tree balance index}, Ann. Comb. 25 (2021), 515--541, Theorems 2--3. \href{https://doi.org/10.1007/s00026-021-00539-2}{doi:10.1007/s00026-021-00539-2}.

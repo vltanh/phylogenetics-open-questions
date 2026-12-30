@@ -1,50 +1,23 @@
-# Counting distinct softwired clusters
+# Counting distinct trees and clusters in a phylogenetic network
 
-**Catalogue status: Partial. Scoped result: Claimed. Lean: source-reviewed and uncompiled.**
+[Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Proof map](docs/FORMALIZATION.md) · [Source conventions](PRIOR_WORK.md) · [Verification](VERIFICATION.md)
 
-Question `nakhleh2005-networks.1` asks to count the trees and clusters induced by a phylogenetic network. The tree-counting half already has a published hardness result. This package supplies a new proposed result for **distinct softwired clusters**:
+Descendant-set keys enumerate the distinct rooted trees and nonempty proper clusters of a network. On binary temporal tree-child inputs, r reticulations give 2^r trees. Counting distinct proper softwired clusters is #P-complete even for temporal normal inputs of reticulation depth at most two. On general binary networks the cluster count is #·NP-complete, even for temporal inputs without reticulation stacks and with reticulation depth at most three.
 
-> Exact counting is #P-complete even for simple binary temporal normal networks, with contemporaneous leaves and at most two reticulations on any root-to-leaf path.
+## Enumerate a network
 
-The result gives #P-hardness for arbitrary networks. Membership of the unrestricted problem in #P is **not** asserted. That remaining distinction, and the already-published tree result, are why the catalogue question remains Partial.
-
-## Exact construction and reduction
-
-For a loopless multigraph `G` with `n` vertices and `m` named edge occurrences, a concrete network `N_G` has `n+m+2` leaves and `n+m` reticulations. Its number of distinct nonempty proper clusters is
-
-```
-2 * sum_{A subset V(G)} 2^{cut_G(A)} + sum_{v in V(G)} 2^{degree_G(v)} + m.
+```sh
+python3 -B checks/enumerate_outputs.py checks/example.json --sets
 ```
 
-This counts taxon sets once, regardless of how many switchings realize them. Root-inclusive counts add one. The proper-cluster convention matches the original paper's clusters induced by tree edges.
+The [input](checks/example.json) gives each vertex a list of children, empty at a leaf. Supply distinct strings in the label map exactly at the leaves. The [enumerator](checks/enumerate_outputs.py) accepts rooted acyclic inputs with arbitrary parent counts. It visits all inheritance profiles, so large networks can require exponential time and space. It prunes empty descendant sets and collapses equal sets along unary chains. The full set identifies the root in a tree key and is omitted from the proper cluster dictionary.
 
-A triangle construction turns a source graph `H` into `G`; parallel occurrences in `G` become different reticulation/leaf gadgets, so the resulting network has no parallel arcs. With `k=|V(H)|+2`, one count `C` recovers the number of independent sets of `H` by
+## Counting reductions
 
-```
-floor((C - sum_v 2^{degree_G(v)} - 3*k*|E(H)|) / 2^{2*k*|E(H)|+2}).
-```
+For the temporal normal construction the number of proper clusters is
+$2\sum_A 2^{|\delta(A)|}+\sum_v 2^{\deg(v)}+m$.
+The [graph tests](checks/verify.py) evaluate this formula on labelled edge occurrences and decode independent sets by integer division.
 
-The construction, integer sizes, and decoding all take polynomial time. Polynomial Cluster Containment for tree-child networks gives #P membership on the restricted class; the reduction supplies hardness.
+In the [projected construction](checks/projected.py), each input has a positive and a negative bit. Gate rows test complementation and clause satisfaction. The low-order bits of the oracle count absorb clusters below the marker spines and readings with a forced row. The quotient counts visible assignments that admit a full satisfying assignment.
 
-## Deliverables
-
-- `docs/paper.tex` and `docs/paper.pdf`: complete mathematical argument, source conventions, explicit scope and theorem map.
-- `lean/SoftwiredCounting/`: literal switching arcs, path/descendant equivalence, time and acyclicity certificates, shortcut exclusion, exact unary-contraction transfer, duplicate-free cluster coding, and one-query reduction.
-- `checks/verify.py`: independent adjacency-list construction and all-switching oracle; `checks/results.json` records the results.
-- `STATUS.md`, `PRIOR_WORK.md`, `SELECTION.md`, and `PROOF_SCOPE.md`: research and verification boundaries.
-- `lean/palomar/SoftwiredCounting/`: standalone Challenge/Solution and registry metadata.
-- `SUBMISSION.md` and the deterministic submission archive: reproducible Palomar handoff.
-- [Submission archive](palomar-submission.zip), [source hashes](SHA256SUMS), and
-  [independent review](REVIEW.md), including a second all-switching checker.
-
-The layout follows `fischer2025-perfect.3-fixing-taxon-extremum`.
-
-## Verification
-
-Run `python checks/verify.py --output checks/results.json` from this directory. It checks 86 graph instances, 48,238 actual switchings, and 1,100 independent-set reductions. The graph oracle does not evaluate the claimed counting formula. Binary degree profiles, acyclicity, tree-child status, absence of shortcuts, temporal times and suppression invariance are checked independently.
-
-Lean was reviewed mathematically and at source level. **No Lean compilation, kernel check, executed axiom audit, Comparator/NanoDa run, or external Palomar submission is claimed.** The proof library contains no `sorry`, `admit`, or added axioms. `PROOF_SCOPE.md` identifies the standard external complexity facts and the compact-network interpretation.
-
-## Primary sources
-
-Nakhleh and Wang (2005), [original question and network definitions](https://www.cs.rice.edu/~nakhleh/Papers/LNCS_TCSB05.pdf); Linz, St. John and Semple (2013), [published tree-counting hardness](https://doi.org/10.1137/12089394X); van Iersel, Semple and Steel (2010), [polynomial tree-child cluster membership](https://www.math.canterbury.ac.nz/~c.semple/papers/ISSa10.pdf); Gambette, Huber and Kelk, [earlier level-one cluster counts](https://doi.org/10.1007/s00285-016-1068-3). The novelty search and already-solved older candidates are documented in `PRIOR_WORK.md`.
+Lean proves the hierarchy key and multiplicity formula, tree-child membership, distinct parent choices under incomparability, the explicit switching paths and contraction argument, the independent-set decoder and the projected-model decoder for arbitrary interior traces below the marker spines. Realization of the traces by binary fan-outs, general pruning semantics, bit costs and complexity-class foundations are manuscript arguments.

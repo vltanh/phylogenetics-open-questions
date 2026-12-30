@@ -1,5 +1,8 @@
-import GreedyTrace.Numeric
+module
 
+public import GreedyTrace.Numeric
+
+@[expose] public section
 namespace GreedyTrace
 
 open Finset
@@ -57,10 +60,35 @@ lemma with_y_loss {n : ℕ} {R C : Finset ℕ} (hn : 0 < n) (hC : C ⊆ R)
       (C.card : ℤ) * ((R.card : ℤ) - (C.card : ℤ)) +
         3 * (((early R \ C) ∪ late C).card : ℤ) := by
     rw [← hR, ← hCcard, hcount]
-    convert hrect using 1 <;> ring
+    convert hrect using 1
+    ring
   have hmul := mul_lt_mul_of_pos_left hnum (show 0 < (n : ℤ) by exact_mod_cast hn)
   simp only [loss, lostMatches, ↓reduceIte] at *
   nlinarith
+
+lemma unique_without_y {n k : ℕ} {R : Finset ℕ} (hn : 0 < n)
+    (hk : k ∈ R) (hmin : ∀ i ∈ R, k ≤ i) (hmax : ∀ i ∈ R, i < n)
+    {C : Finset ℕ} (hv : Valid ⟨R, 0⟩ ⟨C, false⟩)
+    (hne : (⟨C, false⟩ : Column) ≠ singletonColumn k) :
+    loss n ⟨R, 0⟩ (singletonColumn k) < loss n ⟨R, 0⟩ ⟨C, false⟩ := by
+  have hkBound := singleton_loss_upper R (hmax k hk)
+  have hnon : C.Nonempty := by simpa using hv.2.1
+  have hpos := card_pos.mpr hnon
+  by_cases hc : C.card = 1
+  · obtain ⟨i, rfl⟩ := card_eq_one.mp hc
+    have hi : i ∈ R := hv.1 (by simp)
+    have hik : i ≠ k := by
+      intro heq
+      subst i
+      exact hne rfl
+    have hki : k < i := by have h := hmin i hi; omega
+    change loss n ⟨R, 0⟩ (singletonColumn k) <
+      loss n ⟨R, 0⟩ (singletonColumn i)
+    simp only [singleton_loss]
+    have hw : matchWeight n k < matchWeight n i := weight_strict hki
+    omega
+  · have htwo : 2 ≤ C.card := by omega
+    exact lt_of_le_of_lt hkBound (many_no_y_loss hn hv.1 htwo)
 
 theorem unique_minimum {n k : ℕ} {R : Finset ℕ} (hn : 0 < n)
     (hk : k ∈ R) (hmin : ∀ i ∈ R, k ≤ i) (hmax : ∀ i ∈ R, i < n)
@@ -76,23 +104,7 @@ theorem unique_minimum {n k : ℕ} {R : Finset ℕ} (hn : 0 < n)
   | true =>
     exact lt_of_le_of_lt hkBound (with_y_loss hn hv.1 hp hq hpq hqp)
   | false =>
-    have hnon : C.Nonempty := by simpa using hv.2.1
-    have hpos := card_pos.mpr hnon
-    by_cases hc : C.card = 1
-    · obtain ⟨i, rfl⟩ := card_eq_one.mp hc
-      have hi : i ∈ R := hv.1 (by simp)
-      have hik : i ≠ k := by
-        intro heq
-        subst i
-        exact hne rfl
-      have hki : k < i := by have h := hmin i hi; omega
-      change loss n ⟨R, 0⟩ (singletonColumn k) <
-        loss n ⟨R, 0⟩ (singletonColumn i)
-      simp only [singleton_loss]
-      have hw : matchWeight n k < matchWeight n i := weight_strict hki
-      omega
-    · have htwo : 2 ≤ C.card := by omega
-      exact lt_of_le_of_lt hkBound (many_no_y_loss hn hv.1 htwo)
+    exact unique_without_y hn hk hmin hmax hv hne
 
 theorem minimum_iff_singleton {n k : ℕ} {R : Finset ℕ} (hn : 0 < n)
     (hk : k ∈ R) (hmin : ∀ i ∈ R, k ≤ i) (hmax : ∀ i ∈ R, i < n)

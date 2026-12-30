@@ -1,5 +1,8 @@
-import RootBlobImage.Defs
+module
 
+public import RootBlobImage.Defs
+
+@[expose] public section
 noncomputable section
 
 namespace RootBlobImage
@@ -30,14 +33,14 @@ def steps : List (Vertex × Vertex) :=
    (.left,.a),(.a,.left),(.left,.b),(.b,.left),
    (.right,.c),(.c,.right),(.right,.d),(.d,.right)]
 
-def Step (a b : Vertex) : Prop := (a,b) ∈ steps
-def InCore (v : Vertex) : Prop := v = .u ∨ v = .v
+def Step (i j : Vertex) : Prop := (i,j) ∈ steps
+def InCore (z : Vertex) : Prop := z = .u ∨ z = .v
 
 inductive Reach : Vertex → Vertex → Prop
-  | refl (a : Vertex) : Reach a a
-  | step {a b c : Vertex} : Step a b → Reach b c → Reach a c
+  | refl (i : Vertex) : Reach i i
+  | step {i j k : Vertex} : Step i j → Reach j k → Reach i k
 
 def RootReachable (e : RootEdge) : Prop :=
-  ∀ v, Reach (ends e).1 v ∨ Reach (ends e).2 v
+  ∀ z, Reach (ends e).1 z ∨ Reach (ends e).2 z
 
 end RootBlobImage

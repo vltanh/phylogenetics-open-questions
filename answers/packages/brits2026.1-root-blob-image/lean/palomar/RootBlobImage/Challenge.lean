@@ -1,282 +1,37 @@
-import Mathlib
+module
 
-noncomputable section
+public import RootBlobImage.Defs
+public import RootBlobImage.GraphDefs
+public import RootBlobImage.ContinuousDefs
+public import RootBlobImage.SemidirectedDefs
+public import RootBlobImage.PathDefs
+public import RootBlobImage.PortDefs
+public import RootBlobImage.ResponseDefs
+public import RootBlobImage.RouteRateDefs
+public import RootBlobImage.BranchDefs
+public import RootBlobImage.CutGraphDefs
+public import RootBlobImage.OpenDefs
+public import RootBlobImage.StepDefs
 
-/-! The literal finite Fourier parameterization of the rooted diamond in the paper.
-No identifiability or graph-reduction hypothesis is built into these definitions. -/
-namespace RootBlobImage
-
-@[ext] structure Channel where
-  x : ℝ
-  y : ℝ
-  z : ℝ
-
-def p0 (a : Channel) : ℝ := (1 + a.x + a.y + a.z) / 4
-def p1 (a : Channel) : ℝ := (1 + a.x - a.y - a.z) / 4
-def p2 (a : Channel) : ℝ := (1 - a.x + a.y - a.z) / 4
-def p3 (a : Channel) : ℝ := (1 - a.x - a.y + a.z) / 4
-
-structure Admissible (a : Channel) : Prop where
-  x_pos : 0 < a.x
-  x_lt : a.x < 1
-  y_pos : 0 < a.y
-  y_lt : a.y < 1
-  z_pos : 0 < a.z
-  z_lt : a.z < 1
-  p1_nonneg : 0 ≤ p1 a
-  p2_nonneg : 0 ≤ p2 a
-  p3_nonneg : 0 ≤ p3 a
-
-structure Strict (a : Channel) : Prop where
-  adm : Admissible a
-  p1_pos : 0 < p1 a
-  p2_pos : 0 < p2 a
-  p3_pos : 0 < p3 a
-
-def mul (a b : Channel) : Channel := ⟨a.x * b.x, a.y * b.y, a.z * b.z⟩
-def blend (w : ℝ) (a b : Channel) : Channel :=
-  ⟨w * a.x + (1-w) * b.x, w * a.y + (1-w) * b.y,
-    w * a.z + (1-w) * b.z⟩
-def jc (t : ℝ) : Channel := ⟨t,t,t⟩
-def amplify (a : Channel) (c : ℝ) : Channel := ⟨a.x/c,a.y/c,a.z/c⟩
-
-inductive Family where
-  | JC | K2P | K3P
-  deriving DecidableEq
-
-def InFamily : Family → Channel → Prop
-  | .JC, a => a.x = a.y ∧ a.y = a.z
-  | .K2P, a => a.x = a.z
-  | .K3P, _ => True
-
-/- The two reticulations choose parent U with probabilities leftWeight and
-rightWeight. The other parent is V. outL/outR lead to the cherry vertices. -/
-structure Blob where
-  rootU : Channel
-  rootV : Channel
-  uL : Channel
-  vL : Channel
-  uR : Channel
-  vR : Channel
-  outL : Channel
-  outR : Channel
-  leftWeight : ℝ
-  rightWeight : ℝ
-
-structure Valid (b : Blob) : Prop where
-  rootU_adm : Admissible b.rootU
-  rootV_adm : Admissible b.rootV
-  uL_adm : Admissible b.uL
-  vL_adm : Admissible b.vL
-  uR_adm : Admissible b.uR
-  vR_adm : Admissible b.vR
-  outL_adm : Admissible b.outL
-  outR_adm : Admissible b.outR
-  left_pos : 0 < b.leftWeight
-  left_lt : b.leftWeight < 1
-  right_pos : 0 < b.rightWeight
-  right_lt : b.rightWeight < 1
-
-def HasFamily (f : Family) (b : Blob) : Prop :=
-  InFamily f b.rootU ∧ InFamily f b.rootV ∧
-  InFamily f b.uL ∧ InFamily f b.vL ∧
-  InFamily f b.uR ∧ InFamily f b.vR ∧
-  InFamily f b.outL ∧ InFamily f b.outR
-
-def pathUU (b : Blob) : Channel := mul (mul b.outL b.outR) (mul b.uL b.uR)
-def pathUV (b : Blob) : Channel :=
-  mul (mul b.outL b.outR) (mul (mul b.uL (mul b.rootU b.rootV)) b.vR)
-def pathVU (b : Blob) : Channel :=
-  mul (mul b.outL b.outR) (mul (mul b.vL (mul b.rootV b.rootU)) b.uR)
-def pathVV (b : Blob) : Channel := mul (mul b.outL b.outR) (mul b.vL b.vR)
-
-def effective (b : Blob) : Channel :=
-  blend b.leftWeight (blend b.rightWeight (pathUU b) (pathUV b))
-    (blend b.rightWeight (pathVU b) (pathVV b))
-
-def margin (a : Channel) : ℝ :=
-  min (1-a.x) (min (1-a.y) (min (1-a.z)
-    (min (1+a.x-a.y-a.z) (min (1-a.x+a.y-a.z) (1-a.x-a.y+a.z)))))
-def liftTime (a : Channel) : ℝ := 1 - margin a / 8
-def contraction (t : ℝ) : ℝ := (t^3 + t^5) / 2
-def liftAt (a : Channel) (t : ℝ) : Blob :=
-  { rootU := jc t, rootV := jc t, uL := jc t, vL := jc t,
-    uR := jc t, vR := jc t, outL := amplify a (contraction t),
-    outR := jc t, leftWeight := 1/2, rightWeight := 1/2 }
-def lift (a : Channel) : Blob := liftAt a (liftTime a)
-
-inductive State where
-  | A | C | G | T
-  deriving DecidableEq, Fintype
-
-def xor : State → State → State
-  | .A, a => a
-  | a, .A => a
-  | .C, .C => .A
-  | .G, .G => .A
-  | .T, .T => .A
-  | .C, .G => .T
-  | .G, .C => .T
-  | .C, .T => .G
-  | .T, .C => .G
-  | .G, .T => .C
-  | .T, .G => .C
-
-def eval (a : Channel) : State → ℝ
-  | .A => 1
-  | .C => a.x
-  | .G => a.y
-  | .T => a.z
-
-def quartet (a b c d e : Channel) (i j k l : State) : ℝ :=
-  if xor i j = xor k l then
-    eval a i * eval b j * eval c k * eval d l * eval e (xor i j)
-  else 0
-
-/- An explicit mixture of the four retained-parent trees, before collecting
-the internal-edge polynomial. This is the network's defining Fourier map. -/
-def network (a b c d : Channel) (n : Blob) (i j k l : State) : ℝ :=
-  n.leftWeight *
-    (n.rightWeight * quartet a b c d (pathUU n) i j k l +
-      (1-n.rightWeight) * quartet a b c d (pathUV n) i j k l) +
-  (1-n.leftWeight) *
-    (n.rightWeight * quartet a b c d (pathVU n) i j k l +
-      (1-n.rightWeight) * quartet a b c d (pathVV n) i j k l)
-
-def boundary : Channel := ⟨3/5,1/5,3/5⟩
-
-end RootBlobImage
-
-namespace RootBlobImage
-
-inductive Vertex where
-  | u | v | hL | hR | left | right | a | b | c | d
-  deriving DecidableEq
-
-/-- Only undirected candidate edges. Directed reticulation edges are all in the core. -/
-inductive RootEdge where
-  | uv | hL_left | hR_right | left_a | left_b | right_c | right_d
-  deriving DecidableEq
-
-def ends : RootEdge → Vertex × Vertex
-  | .uv => (.u,.v)
-  | .hL_left => (.hL,.left)
-  | .hR_right => (.hR,.right)
-  | .left_a => (.left,.a)
-  | .left_b => (.left,.b)
-  | .right_c => (.right,.c)
-  | .right_d => (.right,.d)
-
-/- Directed hybrid edges occur only in their forward direction; the other
-edges may be traversed both ways while testing potential root positions. -/
-def steps : List (Vertex × Vertex) :=
-  [(.u,.v),(.v,.u),(.u,.hL),(.v,.hL),(.u,.hR),(.v,.hR),
-   (.hL,.left),(.left,.hL),(.hR,.right),(.right,.hR),
-   (.left,.a),(.a,.left),(.left,.b),(.b,.left),
-   (.right,.c),(.c,.right),(.right,.d),(.d,.right)]
-
-def Step (a b : Vertex) : Prop := (a,b) ∈ steps
-def InCore (v : Vertex) : Prop := v = .u ∨ v = .v
-
-inductive Reach : Vertex → Vertex → Prop
-  | refl (a : Vertex) : Reach a a
-  | step {a b c : Vertex} : Step a b → Reach b c → Reach a c
-
-def RootReachable (e : RootEdge) : Prop :=
-  ∀ v, Reach (ends e).1 v ∨ Reach (ends e).2 v
-
-end RootBlobImage
-
-namespace RootBlobImage
-
-/-- In the K2P convention x=z, nonnegative continuous-time rates are equivalent
-to y >= x^2, once the positive eigenvalue requirements are imposed. -/
-def squareGap (a : Channel) : ℝ := a.y - a.x ^ 2
-
-def RateCompatible (a : Channel) : Prop := a.x ^ 2 ≤ a.y
-
-def RateInterior (a : Channel) : Prop := a.x ^ 2 < a.y
-
-def ContinuousK2P (a : Channel) : Prop := InFamily .K2P a ∧ RateCompatible a
-
-def RateBlob (b : Blob) : Prop :=
-  RateCompatible b.rootU ∧ RateCompatible b.rootV ∧
-  RateCompatible b.uL ∧ RateCompatible b.vL ∧
-  RateCompatible b.uR ∧ RateCompatible b.vR ∧
-  RateCompatible b.outL ∧ RateCompatible b.outR
-
-def ContinuousBlob (b : Blob) : Prop := HasFamily .K2P b ∧ RateBlob b
-
-/-- Strictly positive transition entries, but one continuous-time rate is zero. -/
-def continuousBoundary : Channel := ⟨1/2,1/4,1/2⟩
-
-def rateMargin (a : Channel) : ℝ := min (margin a) (1-a.x^2/a.y)
-def rateTime (a : Channel) : ℝ := 1-rateMargin a/8
-def rateLift (a : Channel) : Blob := liftAt a (rateTime a)
-
-end RootBlobImage
-
-namespace RootBlobImage
-
-/- In the source's semidirected Fourier model the edge UV is one arbitrary
-channel. In these coordinates it is represented by rootU * rootV; neither
-factor individually is constrained. Every channel is represented by itself
-times (1,1,1). This avoids assuming that stochastic boundary channels split. -/
-structure SemiValid (b : Blob) : Prop where
-  center_adm : Admissible (mul b.rootU b.rootV)
-  uL_adm : Admissible b.uL
-  vL_adm : Admissible b.vL
-  uR_adm : Admissible b.uR
-  vR_adm : Admissible b.vR
-  outL_adm : Admissible b.outL
-  outR_adm : Admissible b.outR
-  left_pos : 0 < b.leftWeight
-  left_lt : b.leftWeight < 1
-  right_pos : 0 < b.rightWeight
-  right_lt : b.rightWeight < 1
-
-def SemiFamily (f : Family) (b : Blob) : Prop :=
-  InFamily f (mul b.rootU b.rootV) ∧
-  InFamily f b.uL ∧ InFamily f b.vL ∧
-  InFamily f b.uR ∧ InFamily f b.vR ∧
-  InFamily f b.outL ∧ InFamily f b.outR
-
-def SemiRateBlob (b : Blob) : Prop :=
-  RateCompatible (mul b.rootU b.rootV) ∧
-  RateCompatible b.uL ∧ RateCompatible b.vL ∧
-  RateCompatible b.uR ∧ RateCompatible b.vR ∧
-  RateCompatible b.outL ∧ RateCompatible b.outR
-
-end RootBlobImage
-
-namespace RootBlobImage
-
-/-! Literal finite mixtures of two-terminal paths. Every path has one common
-amplifier and `length i` further edges, all carrying the same JC channel. -/
-
-def pathCoefficient {ι : Type*} [Fintype ι]
-    (weight : ι → ℝ) (length : ι → ℕ) (t : ℝ) : ℝ :=
-  Finset.univ.sum (fun i => weight i * t ^ length i)
-
-def pathMixture {ι : Type*} [Fintype ι]
-    (weight : ι → ℝ) (length : ι → ℕ) (t : ℝ) (b : Channel) : Channel :=
-  ⟨Finset.univ.sum (fun i => weight i * (b.x * t ^ length i)),
-   Finset.univ.sum (fun i => weight i * (b.y * t ^ length i)),
-   Finset.univ.sum (fun i => weight i * (b.z * t ^ length i))⟩
-
-def pathTime (a : Channel) (bound : ℕ) : ℝ :=
-  1 - margin a / (2 * ((bound : ℝ) + 1))
-
-def pathAmplifier {ι : Type*} [Fintype ι] (a : Channel)
-    (weight : ι → ℝ) (length : ι → ℕ) (bound : ℕ) : Channel :=
-  amplify a (pathCoefficient weight length (pathTime a bound))
-
-end RootBlobImage
-
+@[expose] public section
 namespace RootBlobImageChallenge
 open RootBlobImage
 
 theorem root_reachability_iff (e : RootEdge) : RootReachable e ↔ e = .uv := by
+  sorry
+
+theorem center_is_arbitrary (e : Channel) : mul e ⟨1,1,1⟩ = e := by
+  sorry
+
+theorem network_depends_only_on_center (a b c d : Channel) (n : Blob)
+    (rU rV : Channel) (h : mul rU rV = mul n.rootU n.rootV)
+    (i j k l : State) :
+    network a b c d {n with rootU := rU, rootV := rV} i j k l =
+      network a b c d n i j k l := by
+  sorry
+
+theorem network_reduction (a b c d : Channel) (n : Blob) (i j k l : State) :
+    network a b c d n i j k l = quartet a b c d (effective n) i j k l := by
   sorry
 
 theorem kernel_sum (a : Channel) : p0 a + p1 a + p2 a + p3 a = 1 := by
@@ -295,14 +50,6 @@ theorem lift_valid {a : Channel} (h : Strict a) : Valid (lift a) := by
 theorem lift_effective {a : Channel} (h : Strict a) : effective (lift a) = a := by
   sorry
 
-theorem semi_effective_image_iff (f : Family) {a : Channel} (hf : InFamily f a) :
-    (∃ b : Blob, SemiValid b ∧ SemiFamily f b ∧ effective b = a) ↔ Strict a := by
-  sorry
-
-theorem network_reduction (a b c d : Channel) (n : Blob) (i j k l : State) :
-    network a b c d n i j k l = quartet a b c d (effective n) i j k l := by
-  sorry
-
 theorem scalar_ratio (a b c d e : ℝ) :
     (a*c*e)*(b*d*e) = (a*b)*(c*d)*e^2 := by
   sorry
@@ -314,6 +61,10 @@ theorem internal_unique
     (h : ∀ i j k l, quartet a b c d e i j k l = quartet A B C D E i j k l) : e = E := by
   sorry
 
+theorem semi_effective_image_iff (f : Family) {a : Channel} (hf : InFamily f a) :
+    (∃ b : Blob, SemiValid b ∧ SemiFamily f b ∧ effective b = a) ↔ Strict a := by
+  sorry
+
 theorem semi_quartet_image_iff (f : Family)
     {a b c d e : Channel}
     (ha : Admissible a) (hb : Admissible b) (hc : Admissible c) (hd : Admissible d)
@@ -323,32 +74,12 @@ theorem semi_quartet_image_iff (f : Family)
       Strict e := by
   sorry
 
-theorem boundary_admissible : Admissible boundary := by
-  sorry
-
-theorem boundary_not_product :
-    ¬ ∃ a b : Channel, Admissible a ∧ Admissible b ∧ mul a b = boundary := by
-  sorry
-
-theorem semi_boundary_not_network
-    {a b c d : Channel}
-    (ha : Admissible a) (hb : Admissible b) (hc : Admissible c) (hd : Admissible d) :
-    ¬ ∃ A B C D : Channel, ∃ n : Blob, SemiValid n ∧
-      (∀ i j k l, quartet a b c d boundary i j k l = network A B C D n i j k l) := by
-  sorry
-
 theorem jc_all_realized {t : ℝ} (ht0 : 0 < t) (ht1 : t < 1) :
     ∃ b : Blob, Valid b ∧ HasFamily .JC b ∧ effective b = jc t := by
   sorry
 
 theorem semi_effective_rate_strict (b : Blob) (hv : SemiValid b)
     (hc : SemiRateBlob b) : RateInterior (effective b) := by
-  sorry
-
-theorem continuous_boundary_strict : Strict continuousBoundary := by
-  sorry
-
-theorem continuous_boundary_valid : ContinuousK2P continuousBoundary := by
   sorry
 
 theorem rateLift_valid {a : Channel} (ha : Admissible a)
@@ -378,22 +109,32 @@ theorem semi_continuous_quartet_image_iff
       RateInterior e := by
   sorry
 
+theorem boundary_admissible : Admissible boundary := by
+  sorry
+
+theorem boundary_not_product :
+    ¬ ∃ a b : Channel, Admissible a ∧ Admissible b ∧ mul a b = boundary := by
+  sorry
+
+theorem semi_boundary_not_network
+    {a b c d : Channel}
+    (ha : Admissible a) (hb : Admissible b) (hc : Admissible c) (hd : Admissible d) :
+    ¬ ∃ A B C D : Channel, ∃ n : Blob, SemiValid n ∧
+      (∀ i j k l, quartet a b c d boundary i j k l = network A B C D n i j k l) := by
+  sorry
+
+theorem continuous_boundary_strict : Strict continuousBoundary := by
+  sorry
+
+theorem continuous_boundary_valid : ContinuousK2P continuousBoundary := by
+  sorry
+
 theorem semi_continuous_boundary_not_network
     {a b c d : Channel}
     (ha : Admissible a) (hb : Admissible b) (hc : Admissible c) (hd : Admissible d) :
     ¬ ∃ A B C D : Channel, ∃ n : Blob, SemiValid n ∧ SemiRateBlob n ∧
       (∀ i j k l,
         quartet a b c d continuousBoundary i j k l = network A B C D n i j k l) := by
-  sorry
-
-theorem center_is_arbitrary (e : Channel) : mul e ⟨1,1,1⟩ = e := by
-  sorry
-
-theorem network_depends_only_on_center (a b c d : Channel) (n : Blob)
-    (rU rV : Channel) (h : mul rU rV = mul n.rootU n.rootV)
-    (i j k l : State) :
-    network a b c d {n with rootU := rU, rootV := rV} i j k l =
-      network a b c d n i j k l := by
   sorry
 
 theorem path_coefficient_gap {ι : Type*} [Fintype ι]
@@ -433,6 +174,182 @@ theorem jc_path_lift {ι : Type*} [Fintype ι]
     (∀ i, Strict (jc (pathTime (jc q) bound ^ length i))) ∧
     pathMixture weight length (pathTime (jc q) bound)
       (pathAmplifier (jc q) weight length bound) = jc q := by
+  sorry
+
+theorem jc_marginal {ι : Type*} [Fintype ι] (weight q : ι → ℝ)
+    (hs : Finset.univ.sum weight = 1) (g : Fin 4 → Fin 4 → ℝ) :
+    ∑ i, weight i * jcResponse (q i) g = jcResponse (∑ i, weight i * q i) g := by
+  sorry
+
+theorem jc_glue {ι : Type*} [Fintype ι]
+    (weight : ι → ℝ) (length : ι → ℕ) (bound : ℕ)
+    (hw : ∀ i, 0 < weight i) (hs : Finset.univ.sum weight = 1)
+    (hlen : ∀ i, 1 ≤ length i) (hbound : ∀ i, length i ≤ bound)
+    {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1) (g : Fin 4 → Fin 4 → ℝ) :
+    ∑ i, weight i * jcResponse ((pathAmplifier (jc q) weight length bound).x *
+      pathTime (jc q) bound ^ length i) g = jcResponse q g := by
+  sorry
+
+theorem port_orientation {V : Type*} [Fintype V] (G : Region V) (u v a b : V)
+    (H : TwoPorts G u v a b) : oriented G u v a b := by
+  sorry
+
+theorem switching_tree {V : Type*} [Fintype V] (G : Region V) (u v a b : V)
+    (H : TwoPorts G u v a b) :
+    ∃ z, ∀ S : V → V → Prop, Chooses G S → spans G S z := by
+  sorry
+
+theorem graph_tree {V : Type*} [Fintype V] (G : Region V) (u v a b : V)
+    (H : TwoPorts G u v a b) (S : V → V → Prop) (hS : Chooses G S) :
+    (cutGraph G S).IsTree := by
+  sorry
+
+theorem graph_paths {V I : Type*} [Fintype V] (G : Region V) (u v a b : V)
+    (H : TwoPorts G u v a b) (S : I → V → V → Prop) (hS : ∀ i, Chooses G (S i)) :
+    ∃! paths, traces H S paths := by
+  sorry
+
+theorem transition_product (a b : Channel) (x y : State) :
+    ∑ z, transition a x z * transition b z y = transition (mul a b) x y := by
+  sorry
+
+theorem serial_product {E : Type*} (c : E → Channel) (r : Channel) (path : List E)
+    (x y : State) : passage c r path x y = transition (serial c r path) x y := by
+  sorry
+
+theorem collapse {I E : Type*} [Fintype I] (R : RouteData I E) (c : Assignment E)
+    (g : State → State → ℝ) :
+    observable R c g = attach (combined R c) g := by
+  sorry
+
+theorem mean_strict {I : Type*} [Fintype I] (w : I → ℝ)
+    (h : ∀ i, 0 < w i) (hw : ∑ i, w i = 1) (s : I → Channel)
+    (hs : ∀ i, Strict (s i)) : Strict (bary w s) := by
+  sorry
+
+theorem combined_strict {I E : Type*} [Fintype I] (R : RouteData I E)
+    (c : Assignment E) (f : Family) (h : legal f c) :
+    Strict (combined R c) ∧ InFamily f (combined R c) := by
+  sorry
+
+theorem serial_uniform {E : Type*} (t : ℝ) (p : List E) :
+    serial (fun _ => jc t) (jc t) p = jc (t ^ (p.length + 1)) := by
+  sorry
+
+theorem route_image {I E : Type*} [Fintype I] (R : RouteData I E)
+    (f : Family) (a : Channel) :
+    (∃ c, legal f c ∧ combined R c = a) ↔ Strict a ∧ InFamily f a := by
+  sorry
+
+theorem response_image {I E : Type*} [Fintype I] (R : RouteData I E)
+    (f : Family) (P : (State → State → ℝ) → ℝ) :
+    (∃ c, legal f c ∧ observable R c = P) ↔
+    ∃ a, Strict a ∧ InFamily f a ∧ attach a = P := by
+  sorry
+
+theorem jc_suppression {I E : Type*} [Fintype I] (R : RouteData I E)
+    (P : (State → State → ℝ) → ℝ) :
+    (∃ c, legal .JC c ∧ observable R c = P) ↔
+    ∃ a, accepted .JC a ∧ attach a = P := by
+  sorry
+
+theorem graph_image {V I : Type*} [Fintype V] [Fintype I] (G : Region V) (u v a b : V)
+    (H : TwoPorts G u v a b) (S : I → V → V → Prop) (hS : ∀ i, Chooses G (S i))
+    (w : I → ℝ) (hw : ∀ i, 0 < w i) (hs : ∑ i, w i = 1)
+    (f : Family) (P : (State → State → ℝ) → ℝ) :
+    cutLaw H S w f P ↔ ∃ e, Strict e ∧ InFamily f e ∧ attach e = P := by
+  sorry
+
+theorem graph_jc {V I : Type*} [Fintype V] [Fintype I] (G : Region V) (u v a b : V)
+    (H : TwoPorts G u v a b) (S : I → V → V → Prop) (hS : ∀ i, Chooses G (S i))
+    (w : I → ℝ) (hw : ∀ i, 0 < w i) (hs : ∑ i, w i = 1)
+    (P : (State → State → ℝ) → ℝ) :
+    cutLaw H S w .JC P ↔ ∃ e, accepted .JC e ∧ attach e = P := by
+  sorry
+
+theorem gap_identity {I : Type*} [Fintype I] (w : I → ℝ) (s : I → Channel)
+    (hw : ∑ i, w i = 1) :
+    squareGap (bary w s) =
+      ∑ i, w i * (squareGap (s i) + ((s i).x - (bary w s).x)^2) := by
+  sorry
+
+theorem gap_condition {I E : Type*} [Fintype I] (R : RouteData I E)
+    (c : Assignment E) (hc : k2Legal c) :
+    RateCompatible (combined R c) ∧ (RateInterior (combined R c) ∨ levelLengths R) := by
+  sorry
+
+theorem k2_face_lift {I E : Type*} [Fintype I] (R : RouteData I E)
+    (h : levelLengths R) (u : ℝ) (hu : 0 < u) (hu' : u < 1) :
+    ∃ c, k2Legal c ∧ combined R c = face u := by
+  sorry
+
+theorem k2_open_lift {I E : Type*} [Fintype I] (R : RouteData I E)
+    (a : Channel) (ha : accepted .K2P a) (hi : RateInterior a) :
+    ∃ c, k2Legal c ∧ combined R c = a := by
+  sorry
+
+theorem k2_route_image {I E : Type*} [Fintype I] (R : RouteData I E) (a : Channel) :
+    (∃ c, k2Legal c ∧ combined R c = a) ↔
+    accepted .K2P a ∧ RateCompatible a ∧ (RateInterior a ∨ levelLengths R) := by
+  sorry
+
+theorem k3_rate_image_iff (a : Channel) :
+    (∃ b : Blob, SemiValid b ∧ K3Edges b ∧ effective b = a) ↔ Strict a := by
+  sorry
+
+theorem k3_binary_image {I J : Type*} [Fintype I] [Fintype J] (L : Branch I) (R : Branch J)
+    (e : Channel) :
+    (∃ p t : ℝ, ∃ a b : Channel, 0 < p ∧ p < 1 ∧ 0 < t ∧ t < 1 ∧
+      Admissible a ∧ K3Rates a ∧ Admissible b ∧ K3Rates b ∧ binaryMean L R p t a b = e) ↔
+    Strict e := by
+  sorry
+
+theorem joint_factor {X : Type*} [Fintype X] [Nonempty X]
+    (G : Set (Equiv.Perm X)) (J : X → X → ℝ) (h : PositiveJoint G J) :
+    ∃ μ M, PositiveLaw G μ ∧ OpenKernel G M ∧ ∀ x y, μ x * M x y = J x y := by
+  sorry
+
+theorem refresh_open {X : Type*} [Fintype X] [DecidableEq X]
+    (G : Set (Equiv.Perm X)) (μ : X → ℝ) (h : PositiveLaw G μ)
+    (t : ℝ) (hp : 0 < t) (hu : t < 1) : OpenKernel G (refresh μ t) := by
+  sorry
+
+theorem refresh_balance {X : Type*} [DecidableEq X]
+    (μ : X → ℝ) (t : ℝ) (x y : X) :
+    μ x * refresh μ t x y = μ y * refresh μ t y x := by
+  sorry
+
+theorem refresh_product {X : Type*} [Fintype X] [DecidableEq X]
+    (μ : X → ℝ) (h : ∑ z, μ z = 1) (s t : ℝ) (x y : X) :
+    composeK (refresh μ s) (refresh μ t) x y = refresh μ (s*t) x y := by
+  sorry
+
+theorem equivariant_lift {I X : Type*} [Fintype I] [Fintype X] [Nonempty X] [DecidableEq X]
+    (G : Set (Equiv.Perm X)) (w : I → ℝ) (hw : ∀ i, 0 ≤ w i) (hs : ∑ i, w i = 1)
+    (d : I → ℕ) (J : X → X → ℝ) (h : PositiveJoint G J) :
+    ∃ μ t B, PositiveLaw G μ ∧ 0 < t ∧ t < 1 ∧ OpenKernel G (refresh μ t) ∧
+      OpenKernel G B ∧ ∀ x y, outletLaw w d μ t B x y = J x y := by
+  sorry
+
+theorem fork_joint {I X : Type*} [Fintype I] [Fintype X] [Nonempty X]
+    (G : Set (Equiv.Perm X)) (w : I → ℝ) (hw : ∀ i, 0 ≤ w i) (hs : ∑ i, w i = 1)
+    (p : I → X → ℝ) (A B : I → X → X → ℝ)
+    (hp : ∀ i, PositiveLaw G (p i)) (ha : ∀ i, OpenKernel G (A i))
+    (hb : ∀ i, OpenKernel G (B i)) :
+    PositiveJoint G (fun x y => ∑ i, w i * ∑ z, p i z * A i z x * B i z y) := by
+  sorry
+
+theorem step_obstruction (a b : Channel) (h : NonidentityKernel a) (k : NonidentityKernel b) : mul a b ≠ boundary := by
+  sorry
+
+theorem step_factor (n : Blob) (h : StepBlob n) :
+    ∃ b, NonidentityKernel b ∧ effective n = mul n.outL b := by
+  sorry
+
+theorem step_quartet_exclusion (a b c d : Channel)
+    (ha : Admissible a) (hb : Admissible b) (hc : Admissible c) (hd : Admissible d) :
+    ¬ ∃ A B C D : Channel, ∃ n : Blob, StepBlob n ∧
+      (∀ i j k l, quartet a b c d boundary i j k l = network A B C D n i j k l) := by
   sorry
 
 end RootBlobImageChallenge

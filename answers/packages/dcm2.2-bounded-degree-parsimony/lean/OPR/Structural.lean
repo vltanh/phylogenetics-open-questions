@@ -1,19 +1,14 @@
-import OPR.Defs
+module
+
+public import OPR.Defs
+
+@[expose] public section
 
 namespace OPR
 
+variable {α β : Type}
+
 namespace BTree
-
-def bind (t : BTree α) (f : α → BTree β) : BTree β :=
-  match t with
-  | .leaf a => f a
-  | .fork l r => .fork (bind l f) (bind r f)
-
-/-- Equality of unordered, leaf-labelled rooted binary trees. -/
-inductive Same : BTree α → BTree α → Prop where
-  | leaf (a : α) : Same (.leaf a) (.leaf a)
-  | fork {l r l' r'} : Same l l' → Same r r' → Same (.fork l r) (.fork l' r')
-  | swap {l r l' r'} : Same l r' → Same r l' → Same (.fork l r) (.fork l' r')
 
 namespace Same
 
@@ -104,20 +99,7 @@ theorem three_leaves (t : BTree α) (h : t.leaves.length = 3) :
 
 end BTree
 
-/-- The three incident child subtrees at a polytomy. -/
-inductive Port where
-  | p | q | t
-  deriving DecidableEq, Repr
-
-def graft (shape : BTree Port) (p q t : BTree α) : BTree α :=
-  shape.bind (fun x => match x with | .p => p | .q => q | .t => t)
-
-/-- The local shape is any binary tree using each child port exactly once. -/
-def ValidShape (shape : BTree Port) : Prop :=
-  shape.leaves.Perm [.p, .q, .t]
-
-/-- Structural completeness: every legal three-port binary tree has one of
-three resolutions, up to unordered-tree equality. -/
+/-- `lem:ports` Arbitrary binary expansions of a trichotomy have local modes. -/
 theorem valid_shape_classification (shape : BTree Port) (h : ValidShape shape)
     (p q t : BTree α) :
     ∃ m : Mode, BTree.Same (graft shape p q t) (resolve m p q t) := by
@@ -145,29 +127,6 @@ theorem valid_shape_classification (shape : BTree Port) (h : ValidShape shape)
       | exact ⟨.positive, .swap (.swap (.refl _) (.refl _)) (.refl _)⟩
       | exact ⟨.negative, .swap (.swap (.refl _) (.refl _)) (.refl _)⟩
       | exact ⟨.neutral, .swap (.refl _) (.swap (.refl _) (.refl _))⟩
-
-/-- A partially resolved rooted tree. Arity three means unrooted degree four. -/
-inductive Skeleton (α : Type) where
-  | leaf : α → Skeleton α
-  | fork : Skeleton α → Skeleton α → Skeleton α
-  | triple : Skeleton α → Skeleton α → Skeleton α → Skeleton α
-  deriving Repr
-
-namespace Skeleton
-
-/-- Complete binary refinement by arbitrary binary expansions at the
-polytomies, with child order immaterial. -/
-inductive Refines : Skeleton α → BTree α → Prop where
-  | leaf (a) : Refines (.leaf a) (.leaf a)
-  | fork {l r l' r'} : Refines l l' → Refines r r' →
-      Refines (.fork l r) (.fork l' r')
-  | triple {p q t p' q' t'} (shape : BTree Port) :
-      ValidShape shape → Refines p p' → Refines q q' → Refines t t' →
-      Refines (.triple p q t) (graft shape p' q' t')
-  | same {s t u} : Refines s t → BTree.Same t u → Refines s u
-
-end Skeleton
-
 
 /-- Finite canonical local resolutions, used only after the arbitrary-shape classification. -/
 inductive NormalResolution : Skeleton α → BTree α → Prop where
@@ -224,17 +183,6 @@ theorem normal_refines {s : Skeleton α} {t : BTree α}
       exact .triple (.fork (.fork (.leaf .p) (.leaf .q)) (.leaf .t))
         (by unfold ValidShape; decide) ihp ihq iht
 
-/-- The unresolved input has two fixed cherries at every degree-four vertex. -/
-def skeletonCherry (v : α) (side : Bool) : Skeleton (Taxon α) :=
-  .fork (.leaf (.cherry v side false)) (.leaf (.cherry v side true))
-
-def skeletonComb : List α → Skeleton (Taxon α)
-  | [] => .leaf .right
-  | v :: vs => .triple (skeletonCherry v false) (skeletonCherry v true) (skeletonComb vs)
-
-def skeleton (vars : List α) : Skeleton (Taxon α) :=
-  .fork (.leaf .left) (skeletonComb vars)
-
 theorem comb_normal (vars : List α) (ρ : α → Mode) :
     NormalResolution (skeletonComb vars) (comb vars ρ) := by
   induction vars with
@@ -242,6 +190,7 @@ theorem comb_normal (vars : List α) (ρ : α → Mode) :
   | cons v vs ih =>
     exact .triple (ρ v) (.fork (.leaf _) (.leaf _)) (.fork (.leaf _) (.leaf _)) ih
 
+/-- `lem:ports` Each assignment of modes constructs a refinement. -/
 theorem tree_refines (vars : List α) (ρ : α → Mode) :
     Skeleton.Refines (skeleton vars) (tree vars ρ) :=
   normal_refines (.fork (.leaf _) (comb_normal vars ρ))
@@ -282,8 +231,7 @@ theorem comb_normal_complete [DecidableEq α] (vars : List α) (hn : vars.Nodup)
       have hwv : w ≠ v := by intro hh; subst w; exact hn.1 hw
       simp [hwv]
 
-/-- All binary refinements of the actual input skeleton are represented by modes;
-the conclusion permits all orientations of the children. -/
+/-- `lem:ports` Every refinement has a mode representative up to child swaps. -/
 theorem all_refinements [DecidableEq α] (vars : List α) (hn : vars.Nodup)
     {t : BTree (Taxon α)} (h : Skeleton.Refines (skeleton vars) t) :
     ∃ ρ : α → Mode, BTree.Same t (tree vars ρ) := by

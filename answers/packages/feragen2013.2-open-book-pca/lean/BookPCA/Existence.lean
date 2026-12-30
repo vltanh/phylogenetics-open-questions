@@ -50,7 +50,7 @@ theorem normalized_identity (a c r t : ℝ) (h : a ^ 2 + c ^ 2 = 1) :
 
 theorem frameLoss_continuous (D : Sample I K) (j k : K) : Continuous (frameLoss D j k) := by
   unfold frameLoss
-  apply continuous_finset_sum
+  apply continuous_finsetSum
   intro i _
   unfold pairCost
   split_ifs <;> fun_prop
@@ -115,7 +115,7 @@ theorem compact_frame_minimum (D : Sample I K) (j k : K)
     have hd := hdata i₀
     have hdw := mul_le_mul_of_nonneg_left hd (le_of_lt hwi)
     have hr2 : p.2.1 ^ 2 ≤ M ^ 2 := by
-      apply (mul_le_mul_left hwi).mp
+      apply (mul_le_mul_iff_right₀ hwi).mp
       dsimp [Y] at hsmall
       nlinarith [sq_nonneg (p.2.2 i₀), mul_nonneg (le_of_lt hwi) (sq_nonneg (p.2.2 i₀))]
     have hr : |p.2.1| ≤ M :=
@@ -172,7 +172,7 @@ theorem exists_frame_minimum (D : Sample I K) (j k : K)
   have hdata : ∀ i, D.x i ^ 2 + D.y i ^ 2 ≤ R ^ 2 := by
     intro i
     have hsum : |D.x i| + |D.y i| ≤ ∑ t, (|D.x t| + |D.y t|) :=
-      Finset.single_le_sum (fun t _ => add_nonneg (abs_nonneg _) (abs_nonneg _)) (Finset.mem_univ i)
+      Finset.single_le_sum (fun t _ => add_nonneg (abs_nonneg (D.x t)) (abs_nonneg (D.y t))) (Finset.mem_univ i)
     have hp := mul_nonneg (abs_nonneg (D.x i)) (abs_nonneg (D.y i))
     have hx := abs_nonneg (D.x i)
     have hy := abs_nonneg (D.y i)

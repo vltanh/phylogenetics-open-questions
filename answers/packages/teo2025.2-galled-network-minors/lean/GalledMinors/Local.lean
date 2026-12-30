@@ -1,5 +1,8 @@
-import GalledMinors.Defs
+module
 
+public import GalledMinors.WitnessDefs
+
+@[expose] public section
 namespace GalledMinors
 
 open Vertex
@@ -29,7 +32,8 @@ theorem target_fibre (p : Incidence n) (h : Pair n) :
     target p = h ↔ p = leftPort h ∨ p = rightPort h := by
   rcases p with ⟨i, j, b⟩
   rcases h with ⟨k, l⟩
-  fin_cases b <;> simp [target, leftPort, rightPort, Prod.mk.injEq] <;> aesop
+  fin_cases b <;> simp [target, leftPort, rightPort, Prod.mk.injEq]
+  aesop
 
 @[simp] theorem arc_to_port (u : Vertex n) (p : Incidence n) :
     Arc u (.port p) ↔ u = .spine (serial n p) := by
@@ -72,7 +76,8 @@ theorem atMostOne_not_two {V : Type*} {R : V → V → Prop} {v : V}
 theorem not_hybrid_spine (k : Fin (slots n)) : ¬ Hybrid Arc (.spine k) := by
   apply atMostOne_not_two
   intro a b ha hb
-  cases a <;> cases b <;> simp_all [Arc, Fin.ext_iff] <;> omega
+  cases a <;> cases b <;> simp_all [Arc, Fin.ext_iff]
+  omega
 
 theorem not_hybrid_port (p : Incidence n) : ¬ Hybrid Arc (.port p) := by
   apply atMostOne_not_two
@@ -92,7 +97,8 @@ theorem not_hybrid_tip (p : Pair n) : ¬ Hybrid Arc (.tip p) := by
 theorem not_hybrid_tail : ¬ Hybrid (@Arc n) .tail := by
   apply atMostOne_not_two
   intro a b ha hb
-  cases a <;> cases b <;> simp_all [Arc, Fin.ext_iff] <;> omega
+  cases a <;> cases b <;> simp_all [Arc, Fin.ext_iff]
+  omega
 
 @[simp] theorem is_hybrid (h : Pair n) : Hybrid Arc (.hybrid h) := by
   refine ⟨.port (leftPort h), .port (rightPort h), ?_, ?_⟩
@@ -116,13 +122,15 @@ theorem one_parent_spine (k : Fin (slots n)) (hk : k.val ≠ 0) :
     One (fun a b => Arc b a) (.spine k) := by
   refine ⟨.spine ⟨k.val - 1, by omega⟩, ?_⟩
   intro w
-  cases w <;> simp [Arc, Fin.ext_iff] <;> omega
+  cases w <;> simp [Arc, Fin.ext_iff]
+  omega
 
 theorem one_parent_tail (hn : 0 < n) : One (fun a b => Arc b a) (.tail : Vertex n) := by
   have hp := slots_pos hn
   refine ⟨.spine ⟨slots n - 1, by omega⟩, ?_⟩
   intro w
-  cases w <;> simp [Arc, Fin.ext_iff] <;> omega
+  cases w <;> simp [Arc, Fin.ext_iff]
+  omega
 
 theorem port_two_children (p : Incidence n) : Two Arc (.port p) := by
   exact ⟨.bud p, .hybrid (target p), by simp, fun w => arc_from_port p w⟩

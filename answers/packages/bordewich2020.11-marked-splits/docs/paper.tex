@@ -1,94 +1,1026 @@
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm,hyperref}
-\newtheorem{theorem}{Theorem}\newtheorem{lemma}[theorem]{Lemma}
-\newtheorem{corollary}[theorem]{Corollary}
-\setlength{\emergencystretch}{1em}
+\usepackage{amsmath,amssymb,amsthm,xcolor,hyperref}
+\hypersetup{colorlinks=true,citecolor=teal,linkcolor=teal,urlcolor=teal}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\setlength{\emergencystretch}{1.5em}
 \newcommand{\F}{\mathcal F}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\inD}{d^-}
+\newcommand{\outD}{d^+}
+\newcommand{\plant}{\rho}
 \title{Marking invisible splits in four-tree hybridization}
-\author{Formal Phylogenetics research project}\date{}
-\begin{document}\maketitle
+\author{Formal Phylogenetics research project}
+\date{}
+\begin{document}
+\maketitle
+
 \begin{abstract}
-Four rooted binary trees may pass through a network branching vertex without any one tree using both child arcs. One extra taxon at such a split makes it visible to the tight-network reconstruction of van Iersel et al. We obtain a constructive search in $2^{O(k+s\log(k+2))}\operatorname{poly}(n)$ time, complete when a normalized optimal embedding of rank at most $k$ has at most $s$ invisible splits. If all four images visit every invisible split and their orders in the images have width at most $w$, the bound improves to $2^{O(k+s\log(w+1))}\operatorname{poly}(n)$. This gives single-exponential search for further four-tree classes. No bound proving a single-exponential algorithm on arbitrary four-tree instances is established.
+A branching vertex in a network can go undetected in all four input trees.
+One fresh label per such split exposes it without increasing the rank.
+An alternative construction matches two occurrences at the split and lets
+shared arcs determine further matches. It suffices to match the trees
+taking opposite outputs, even when some other trees skip the split.
+
+A rank calculation gives a second criterion. Leaving occurrences separate
+can cost rank only at a vertex with two incoming pairs of colours. One
+match anywhere along a connected region shared by either pair protects
+that vertex. With $b$ suitable matches the search takes
+$2^{O(k)} b!\,\poly(n)$ time. Bounded ancestry width of the selected
+occurrences replaces the factorial by a single-exponential factor.
+The unrestricted single-exponential question remains open.
 \end{abstract}
-\section{The question and the tight-network method}
-Item 9 in Dagstuhl report 19443, \S5.1 p.~150, asks for $c^k\operatorname{poly}(n)$ time to construct a network of reticulation number at most $k$ displaying four given binary trees \cite{dag}. All four trees have the same nonempty taxon set. Output is an ordinary rooted acyclic phylogenetic network, with no temporal or tree-child restriction. We may use binary networks; the rank of a connected witness is $|E|-|V|+1$. A tree image is a directed subdivision of the input, allowing a unary stem. Include a common planted root regarded as a distinguished extra endpoint for agreement forests. A network displays the inputs if it contains one image per tree, with distinct colours for the four images.
 
-Van Iersel, Kelk, Lekić, Whidden and Zeh \cite{ept} prove EPT for \emph{three} binary trees. Their Lemma~2 enumerates, in $C^k\operatorname{poly}(n)$ time, a family of acyclic agreement forests (AAFs) containing the deletion forest of a suitable optimal network, for any fixed number of colours. In that lemma a chain-normalized optimum has every maximal common chain surviving on one generator side or atomized across distinct sides. The family's construction includes the forest of every such normalized optimum: enumerate these chain choices, then all admissible cuts of one input. We use their algorithm to produce the family, and explicitly restrict our promises to compact witnesses whose forests occur in it. This avoids requiring that every optimal embedding has the same number of invisible splits after chain reduction.
+\section{The problem and the bounds}
 
-In the terminology of \cite{ept}, a tight network with embedded trees (TNET) is a coloured DAG whose edges are all used; roots have one outgoing arc, and every nonleaf nonroot vertex has two child arcs, used together by some colour. Incoming arcs may have different colours and a split may have multiple parents. The attachments of the deletion forest are recovered through genuine splits in the images. For four fixed colours, given a candidate deletion forest $F$, the tight search of \cite{ept}, Lemmas~4--6, still runs in $C^k\operatorname{poly}(n)$. In detail, the extended forest adds at most $k-1$ unanchored input nodes per colour by Lemma~4. At each of the resulting $O(k)$ roots, choose a partition of its incident colours among incoming arcs, and one witnessing split colour for the source of each arc (including the planted-root cases). The number of such choices depends only on four. The free-node and attachment-order checks in Lemmas~5--6 use a common branching colour at each split and reconstruct, or reject, the guessed description in polynomial time. The three-colour-specific step is instead their Lemma~3, which makes every split genuine. Their \S6 and Fig.~10 identify a possible four-colour routing obstruction; they do not prove that any input forces linearly many such vertices in every optimum.
+Item 9 of the Dagstuhl list \cite[\S5.1, p.~150]{dag} asks for a
+$c^k\poly(n)$ algorithm constructing a network of reticulation number at
+most $k$ that displays four rooted binary trees on the same $n$ labels.
+A negative answer on an instance must rule out every such network.
+An algorithm with this parameter dependence is called EPT.
+The setting allows reticulation stacks and places no time or tree-child
+condition on the network.
 
-For the general marker enumeration use the constructive quadratic kernel of van Iersel and Linz, Theorem~1 \cite{kernel}: after polynomial subtree and chain reductions, reject an overlarge instance or use $O(k^2)$ leaves, for $k\ge1$. The reduction lifts a witness of rank at most $k$ back to the original trees. With $k=0$ compare the trees directly. Below the normalized instance is the resulting kernel with the family of deletion forests from \cite{ept}. The promises and all hidden-split counts refer to this instance. An overlarge kernel is rejected only according to the kernel's yes-instance bound.
+The three-tree algorithm of van Iersel, Kelk, Lekić, Whidden and Zeh
+\cite{ept} identifies a network split by a tree that uses both outputs.
+Their Figure~10 exhibits the four-colour difficulty. Four trees can use
+a split to exchange partners without any of them branching there.
+The algorithms here use local edge labels and guesses of pairs of
+occurrences. One version identifies the whole network. A second version
+can return a different network by leaving some occurrences apart.
 
-\paragraph{Four-colour reconstruction with a specified forest.}
-For precision we give a bottom-up implementation of the tight-search step, using the information of Lemmas~4--6 in \cite{ept}. Contract each connected forest hull to an anchor in each input $T_i$, retaining the identities of its attachment points on the original hull. Write $K_i$ for the contracted tree. Every other internal vertex is binary, and there are $O(k)$ of them by the tree degree sum, since the at most $k+1$ anchors include all leaves and the plant. In a true signature (the tight network with these hulls contracted), an outside vertex has two outgoing arcs and has a representative colour that branches there. Choose one representative once per vertex. Its name is then the pair consisting of the colour and the corresponding binary vertex of $K_i$. Each anchor uses its common block name. Each colour on a signature arc traverses a definite edge of $K_i$, possibly passing through several signature vertices that are unary in that colour.
+For $w\ge 0$ put $W=\max(1,w)$. The principal bound is
+\[
+             2^{O(k)}\min\{b!,\,W^{2b}\}\,\poly(n).
+\]
+For the factorial term there is no width restriction. For the width term
+the selected matches in each pair of trees must have width at most $w$
+on both sides, with positions ordered by ancestry.
+The precise positive-instance conditions and the independent display
+checks are given in Sections~\ref{sec:search} and~\ref{sec:machine}.
+For the unrestricted method $b=k$ always suffices. EPT follows, for example,
+from $b=O(k/\log(k+2))$ or from bounded $w$ with $b\le k$.
+The condition concerns a witness, so failure with restricted parameters
+does not certify infeasibility on an arbitrary input.
 
-For each possible named vertex, guess the partition of its visiting colours among its incoming arcs. On each such arc guess one of its colours as representative at its source and a bit telling whether that source is an anchor. For an outside source both outgoing arcs use the same representative; this colour is present on both. For an anchor source any colour using that arc suffices. The plant anchor has no incoming arcs. Unused names can be skipped. Each guess has a constant number of possibilities per name, independent of the identities of the other vertices.
+\section{Trees, images and rank}
 
-Reconstruct from sinks upward. A pending incoming arc of an already assembled vertex carries for each of its colours the edge of $K_i$ currently traversed. In the representative colour the \emph{upper endpoint} of this edge names its source: it must be the specified kind of anchor or binary vertex. Thus the arc is delivered to a named vertex without guessing a pair of vertex indices. An outside source is ready on receipt of its two outgoing arcs, one on each outgoing port of its representative. In each colour on both, check that the two traversed edges are the two child edges of the same vertex of $K_i$; the incoming arc in that colour now traverses the edge above that vertex. In a colour on just one outgoing arc pass its traversed edge upward unchanged, since this outside source is unary in that colour. At an anchor the outgoing ports are known: for every colour and every child edge at that anchor in $K_i$, exactly one received arc must account for that port. An anchor becomes ready when all ports are accounted for; in particular every signature sink is a ready anchor initially. For a nonplant anchor the incoming edge in each colour is the edge entering the anchor in $K_i$. In either case partition the incoming colours using the local guess and emit the new pending arcs. Reject missing or repeated ports, inconsistent source types, cycles, or failed final display tests.
+Assume $n\ge2$. A singleton instance has the one-vertex solution.
+An ordinary binary network is a simple directed acyclic graph with
+one root of degree $(0,2)$, labelled sinks of degree $(1,0)$ and
+other vertices of degrees $(1,2)$ or $(2,1)$. The rank is
+$r=|E|+1-|V|$. It counts the reticulations. Binary witnesses suffice
+by \cite[Lemma~1]{kernel}. A tree is displayed when a subdivision occurs
+as a subgraph. Adjoin a new root $\plant$ with one outgoing arc and
+extend each image upwards to $\plant$. This extension meets the rest
+of that image only at its old root by acyclicity. It creates no new
+proper nonsingleton clade.
 
-For the guesses of a real signature, induction on the assembled portion sends every arc to its actual source, with its correct traversed edges. Both source arcs at an outside vertex name the same representative and can only be delivered when their child vertices have been processed. At an anchor every true outgoing arc covers a nonempty set of ports and each port is used exactly once, so readiness cannot occur prematurely. A reverse topological order witnesses progress to the plant. Once the signature is known, an arc out of an anchor specifies through each of its colours the attachment edge on the uncontracted hull. These edges must agree. A singleton plant attaches its sole outgoing arc directly at the plant; an ordinary singleton taxon is a sink. On each common hull edge combine the orders of its attachments required by the different colours; a topological sort exists exactly when those precedence constraints are acyclic. This is the expansion check of Lemma~6 of \cite{ept}. It preserves each colour image; disjoint-colour ties can be ordered arbitrarily. Check budget, DAG, tree degrees after expansion, and all four displayed trees. A genuine signature passes all checks. This implementation only uses a representative \emph{belonging to both outgoing colour sets} at an outside vertex. Tightness supplies it for any number of colours. There is no majority assumption. The three-colour pigeonhole argument in \cite{ept} is used when proving tightness of an \emph{unmarked} optimum, not in this conditional construction.
+Call the images colours $0,1,2,3$. A \emph{compact} witness is a
+planted simple DAG with a unique source, labelled tips as its only sinks
+and two outgoing arcs at every other nonroot vertex. Its four images
+are arborescences on their visited vertices from the plant to all tips.
+Every image arc is on a path to a tip and every graph arc belongs to an
+image. The set of colours using an arc $e$ is $C(e)$. Incoming sets at a
+vertex partition its visiting colours. A \emph{split} has two outgoing
+arcs. It is \emph{visible} when their colour sets intersect and
+\emph{invisible} otherwise. The witness is \emph{tight} if all splits are
+visible. This notion of invisibility concerns a split, independently of whether
+its deletion component contains a label.
+A \emph{loose} witness allows nonroot vertices of outdegree one as well.
 
-\section{Compact witnesses and their markers}
-A compact witness satisfies properties (i)--(vii) of a TNET and has a common planted root; we temporarily omit property (viii). At a split $v$ the outgoing arcs have nonempty colour sets. Call $v$ invisible if those sets are disjoint. Two notions must be distinguished: an input vertex outside the AAF hulls is still present in an input, whereas an invisible split here is a split in the network at which \emph{no input branches}. The home components of an ordinary binary network are obtained by removing all incoming reticulation arcs. The partition of the old taxa (with the planted endpoint) among the nonempty components is its deletion AAF.
+\paragraph{Expansion and restriction.}
+In a loose witness, replace each indegree-$d$ merge, $d\ge2$, by a
+chain of $d-1$ binary reticulations feeding the original vertex.
+Each image uses the path from its chosen input.
+Suppress vertices of degree $(1,1)$ and identify duplicate arcs,
+repeating until stable. Suppression preserves rank and identifying
+duplicates can only lower it. All original branchings in each image
+persist because two branches of an arborescence cannot reconverge.
+The unique child of the plant has indegree one by acyclicity. Removing
+the plant therefore gives an ordinary binary network. The rank does not
+increase. Conversely, to compact a displayed witness take the union of
+the planted images. Contract each nonroot unary vertex onto its only
+child, moving all incoming arcs to that child. A colour visiting the
+unary vertex uses its sole output. A colour reaching the child by
+another route avoids that vertex, so the image remains a tree.
+The contraction creates no cycle since every path out of the unary
+vertex starts with the contracted arc. Duplicate arcs may be identified.
+All these steps are polynomial.
 
-For clarity, normalized optimal binary networks yield the compact objects used here. Take four tree embeddings, extending their stems to the common planted root. Their union is connected and spans the labelled leaves. In a minimum-rank network this union uses every arc: any unused portion must lie on a directed path leaving and re-entering the union, because the network has a unique root and every vertex reaches a labelled leaf. Such an ear adds an undirected cycle independently of the cycles in the union, contradicting minimality. Equivalently any omitted arc with both ends already in the union is itself such an ear. Suppress nonroot vertices of outdegree one by contracting their outgoing edges and merging duplicates. A reticulation followed by a tree vertex becomes one split vertex, and adjacent reticulations combine their incoming choices. Its expansion into a binary network reverses the operation as regards labelled images and rank; an actual duplicate that lowered rank would again contradict optimality. Deleting all incoming arcs of combined reticulations leaves the same partition on labels: a reticulation with a reticulation as only child contributed an empty component, and merging a reticulation with its tree child preserves that child's component. The compact witness therefore has the original deletion forest. Conversely a compact witness expands to an ordinary binary network of the same rank as in \cite{ept}, \S4.
-
-\begin{lemma}\label{markers}
-A compact witness with $s$ invisible splits can be made tight without changing rank by adjoining $s$ fresh taxon labels and extending each of its four input images. After forgetting these labels its deletion forest restricts to the original deletion forest.
+\begin{lemma}\label{lem:trees}
+In any colour there are $n-1$ forks, meaning vertices using two outputs.
+Their descendant sets are distinct. The proper nonsingleton clades
+are a laminar family of size $n-2$, and these data determine the
+suppressed binary tree.
 \end{lemma}
 \begin{proof}
-For each invisible $v$, choose one of its two outgoing arcs $v\to z$, subdivide it by $u_v$, and attach a new pendant leaf $p_v$ at $u_v$. This adds two vertices and two net arcs and hence preserves rank. Take each original image and extend it to a spanning arborescence of the old DAG by keeping the specified parent of every image vertex and choosing any parent elsewhere. This is possible because the unique root reaches every vertex and the graph is acyclic. In the subdivided graph use the same incoming choice at every old vertex (with its chosen arc subdivided when necessary); $u_v$ and $p_v$ have fixed incoming arcs. Prune to the minimal subtree on the original and added taxa and the planted endpoint. It contains the original tree image after restricting back to the old labels.
-
-Some colour used the opposite child arc at $v$. Its extended image contains both that arc toward an old taxon and the arc $v\to u_v$ toward $p_v$, so $v$ is now a genuine split. Another colour used the chosen arc and therefore branches at $u_v$. Every formerly genuine split stays genuine. Every subdivided old arc is used by a former user, and every new pendant edge is used. This gives a TNET. For the deletion forest, subdividing an arc entering a multi-parent vertex preserves the component on either side of its cut, and subdividing an ordinary arc preserves its component. The new pendant leaves create no connection between old components.
+In the colour image subtract indegree from outdegree and sum.
+The plant contributes one, each fork one, and each tip minus one.
+Two vertices with a common descendant are comparable since the path
+from the plant is unique. A fork above another fork has a strictly larger
+descendant set because the other child reaches a tip by a disjoint path.
+Every nonsingleton descendant set is attained at a fork by following
+unary vertices. The first fork has the whole taxon set.
+Conversely add the singletons and the full set to a laminar family of
+$n-2$ proper nonsingleton subsets of the taxa. Direct the inclusion tree
+towards smaller sets. Every internal node has at least two children,
+and the count forces exactly two. Attach the plant.
 \end{proof}
 
-\begin{lemma}\label{bound}
-One may take $s\le 2k$ in a rank-$k$ normalized optimum.
+\begin{lemma}\label{lem:rank}
+The rank is the sum of $\inD(v)-1$ over nonroot vertices, so at most
+$r$ vertices have more than one parent. In a compact witness at most
+$r$ splits fail to be forks of any specified colour. In particular, at
+most $r$ splits are invisible and at most $r$ nonroot unary occurrences
+are needed per image.
 \end{lemma}
 \begin{proof}
-In the original binary witness cut the two incoming arcs of each reticulation, replacing each cut outgoing attachment by its own slot leaf. Each resulting component, after suppressing the unary stem, is binary on its true home labels and slots. If it has $a\ge1$ home labels and $d$ slots, exactly $a-1$ of its $a+d-1$ forks have a home label on both sides (suppress after restricting to the $a$ labels). They split in every colour. If it has no home labels it has at most $d-1$ forks altogether. Hence at most $d$ forks in the component can be invisible. Contraction of reticulation chains and of a reticulation onto its child only retains the fork of an original binary tree vertex, with the same outgoing image usage. Summing the slots counts $2k$. The plant contributes no fork.
+The first assertion follows by summing indegrees. Write $B$ for the
+number of splits. Then $|V|=1+B+n$ and $|E|=1+2B$, so $B=n-1+r$.
+The outdegree sum in an image gives $n-1$ forks. The remaining $r$
+splits are either skipped or used with one output in that colour.
+Equivalently, for any set $S$ of such splits and colour $i$, at each
+vertex $v$ one has
+\[
+ {\bf1}_{v\in S}+1+\outD_i(v)
+ \le \outD(v)+{\bf1}_{v=\plant}+\inD_i(v).
+\]
+Here an absent vertex has both colour degrees zero. Summing cancels the
+image degrees.
 \end{proof}
 
-For a forest block its hull in an input is the minimal connected subtree spanning that block, including the planted endpoint if present. A singleton has a one-vertex hull.
-\begin{lemma}\label{cuts}
-Given an original candidate deletion AAF $F$ on four trees and four augmented trees on the same $s$ additional markers, every possible augmented deletion forest restricting to $F$ occurs on a list of size $2^{O(k+s)}$ constructible in that time times a polynomial.
+\section{Deletion forests and marker labels}
+
+Cut all arcs entering vertices of indegree at least two. The
+\emph{deletion forest} $\F$ is the partition of the tips and the plant
+by the remaining weak components. Empty components contribute no block.
+A block's hull in an image or an input is the minimal undirected subtree
+spanning its labels. We keep the plant as an endpoint.
+
+\begin{lemma}\label{lem:hull}
+The deletion forest has at most $r+1$ blocks. Hulls for distinct blocks
+are disjoint in each input. The network paths of a block hull are
+identical in all four images. No invisible split lies on any such hull.
 \end{lemma}
 \begin{proof}
-Use one augmented input. The old $|F|\le k+1$ hulls remain pairwise vertex-disjoint: restricting the augmented tree to old labels recovers the original and attaching extra leaves only subdivides old edges. No cut inside an old hull is needed or allowed in a cut set realizing such an enlarged partition. Contract each old hull to one vertex. The resulting undirected tree has $|F|$ distinguished vertices and $s$ marker leaves. All remaining vertices have degree three, because the binary input is planted and any two neighbours identified by contraction of a connected hull would create a cycle. A degree sum gives $O(|F|+s)$ vertices and edges (a distinguished vertex need not be a leaf). Enumerate all subsets of the uncontracted edges, take the labelled component partition and discard candidates with too many blocks, wrong old restriction, or failure of the AAF checks on any input. A network's deletion AAF is obtained by at most $k$ cuts in each displayed tree, by \cite{ept}, Lemma~1. Thus its partition occurs.
+The remaining forest has indegree at most one. Each component has a top
+that is either the plant or a vertex whose incoming arcs were cut, giving
+the bound by Lemma~\ref{lem:rank}. Every remaining path from a top to a
+home label is forced, since every step backwards from that label has
+a unique parent until the top. The union of these paths within one
+component contains its hull. Distinct components are disjoint and
+suppressing unary vertices does not identify surviving vertices from
+distinct hulls. If a split is on a hull it uses an outgoing arc in
+every image. Some colour uses its other arc and therefore branches there.
+The plant and the tips cannot be splits.
 \end{proof}
 
-\begin{theorem}\label{basic}
-There is a sound constructive search in $2^{O(k+s\log(k+2))}\operatorname{poly}(n)$ time, complete if a positive normalized instance has a compact optimal embedding with deletion forest on the candidate list and at most $s$ invisible splits. In particular the promised decision problem is EPT for $s=O(k/\log(k+2))$. Taking $s=2k$ makes the search complete without a promise.
+\begin{lemma}\label{lem:cuts}
+Contract $d$ disjoint hulls spanning all labels of a planted binary
+tree to distinguished vertices. In the nontrivial resulting tree the
+edge count $e$ satisfies $e+3\le2d$. The family of subsets of those
+edges has size at most $2^{2d}$.
+\end{lemma}
+\begin{proof}
+Let $m$ denote the number of remaining vertices and $D$ the degree
+sum at the distinguished vertices. They have positive degree, while
+all remaining vertices have undirected degree three. Hence
+$e+1=d+m$, $2e=D+3m$ and $D\ge d$. Eliminate $m$ and take the power set.
+In the one-vertex case the power set consists of the empty cut.
+\end{proof}
+
+\begin{lemma}\label{lem:project}
+Fix a partition $\F$ on the old tips and plant, and a binary profile
+with $j$ extra tips. Every deletion forest of this profile restricting
+to $\F$ occurs in an explicit list of size at most
+$2^{2(|\F|+j)+1}$. For $|\F|\le k+1$ this is at most $2^{3(k+j+1)}$.
+\end{lemma}
+\begin{proof}
+Use one augmented image. Take the descendant sets of its vertices at
+nonplant component tops, ignoring the plant as a descendant. Two labels
+are in the same deletion block exactly when they are on the same side
+of every one of these sets.
+
+Indeed the top-to-label paths in Lemma~\ref{lem:hull} are forced.
+If another component top reaches one such label in the image, it must
+reach the top of that label's component, since the other top cannot be
+strictly inside a retained path. Thus it reaches the entire block.
+If labels in distinct components were never separated, each component
+top would reach the other. The plant reaches every label automatically,
+so the same argument applies when one top is the plant. Acyclicity rules
+out distinct mutually reachable tops.
+
+Keep one representative per old block, together with every new tip.
+Intersect the clades, singletons, empty set and whole tip set with
+this set $R$ of representatives. The resulting family is laminar
+and has size at most $2|R|+1$. To see the bound, deleting a point
+$x$ can identify $A$ with $A\cup\{x\}$ for at most one nonempty $A$.
+If it did so for distinct nonempty $A,B$, the sets containing $x$
+would be nested, say $A\subsetneq B$. Then $A\cup\{x\}$ and $B$
+intersect but are incomparable. The empty $A$ allows one further
+collision. Induct from the empty ground set.
+
+Enumerate every subfamily of these projections. Group labels by the
+membership vector of their representative, with each new tip representing
+itself. The subfamily induced by component tops recovers the desired
+partition, including any new tips that joined the plant block.
+Generation takes the list bound times a polynomial in the profile size.
+\end{proof}
+
+\begin{lemma}\label{lem:insertion}
+Replace an arc $p\to c$ by $p\to u\to c$ and attach a tip $z$ to $u$,
+where $u,z$ are fresh. This preserves rank and acyclicity.
+Subdividing the selected arc in an image preserves its paths.
+Adding $p\to u\to z$ makes $z$ reachable from any ancestor of $p$.
+A colour using $p\to c$ can branch at $u$, and a colour using the
+other output of $p$ can branch at $p$.
+\end{lemma}
+\begin{proof}
+The net change is two vertices and two arcs. Double any integral
+topological numbering $t$ of old vertices, set the new values to
+$2t(p)+1$ at $u$ and $2t(p)+2$ at $z$. Every arc increases in value.
+In an old path replace the selected step by the subdivided path.
+The new pendant path gives the reachability and branching assertions.
+\end{proof}
+
+\begin{lemma}\label{lem:extension}
+For a compact witness, the insertion at a split extends the images to a
+compact witness on one additional label. Restriction recovers each
+original clade family and deletion block. The visible splits of the
+original witness, the marked split and the subdivision vertex are visible.
+\end{lemma}
+\begin{proof}
+Extend an image to a spanning arborescence by retaining its parent choices
+and taking any incoming arc at every unvisited vertex. Backwards paths
+terminate at the unique source. Apply Lemma~\ref{lem:insertion} to the
+graph. Use $u\to c$ exactly when the chosen parent of $c$ was $p$ and
+include $p\to u\to z$ in every extension. This is again a spanning
+arborescence. Keep precisely the arcs leading to a labelled tip.
+
+The unique paths to old tips are the old image paths with the
+subdivision wherever needed. Thus old clades reappear on restriction.
+The only possible extra nonempty descendant set on old tips at a new
+vertex is the old set below $c$. Every original arc retains its users
+up to subdivision. Some colour uses the selected arc and some colour
+uses the opposite one, so all claimed splittings are witnessed.
+The only new indegrees are one at $u,z$. For the deletion forest,
+$p,u,z$ remain connected and $u\to c$ survives precisely when
+$p\to c$ did. Contracting $u,z$ back to $p$ on the retained edges
+projects connections to old connections and every old connection lifts.
+\end{proof}
+
+\begin{theorem}\label{thm:markers}
+A compact witness with $s$ invisible splits extends to a tight witness
+at the same rank with exactly $s$ new labels. Every larger number of
+new labels is possible as well. Restricting the profile and the deletion
+forest recovers the originals.
 \end{theorem}
 \begin{proof}
-Enumerate the original AAF list and use a trial count $j=0,\ldots,\min(s,2k)$. In each of the four kernel trees insert $j$ distinct new labels in fixed label order, each by subdividing any edge and adjoining the new label (including the planted stem). Restriction in reverse insertion order shows every augmentation on these labels occurs, including new subtrees consisting only of markers. There are at most $(O(k^2+j))^{4j}$ choices. For each augmented profile and original forest try all forests of Lemma~\ref{cuts} and carry out the fixed-four-colour tight search described above, imposing budget $k$. A returned network displays every old tree after forgetting the markers: remove marker leaves and dead ends, suppress unary vertices, and merge duplicate arcs; rank cannot increase. Lift through the kernel reductions and verify the four displayed images. Conversely Lemma~\ref{markers} supplies an examined successful case from the promised optimal embedding, and Lemma~\ref{bound} gives the last assertion. The number of original forests and all remaining costs fit the claimed time.
+As long as a split is invisible mark one of its outputs.
+Lemma~\ref{lem:extension} decreases the number still invisible by at
+least one and Lemma~\ref{lem:insertion} preserves rank.
+Each original split remains a split when another is marked. One may
+therefore mark all the original invisible splits in any order, even if
+a pending one becomes visible early. For extra labels any split may
+be marked because there is a fork by Lemma~\ref{lem:trees}.
+Restriction of descendant sets to nested tip sets
+composes, since a singleton, the full set or the empty set on the
+intermediate labels cannot become a proper nonsingleton clade on the
+smaller set. Intersecting deletion blocks with old labels and discarding
+empty intersections likewise composes.
 \end{proof}
 
-\section{Ordering marker attachments}
-Call an invisible split fully visited if every image traverses the vertex; it necessarily traverses just one child arc in that colour. In a fixed image its position is an interior point of an input edge. Subdivision points on a rooted tree are partially ordered by ancestry. Compare the $s$ invisible positions in each colour by this order; multiple points on one edge inherit their order in the embedded path. Let $w$ denote the maximum, over the four colours, of the maximum number of pairwise incomparable positions. Set $w=0$ for the empty set.
-\begin{lemma}\label{outside}
-If an image traverses an invisible split, its position is outside every old agreement-forest hull in that input. If all invisible splits are fully visited, the markers from Lemma~\ref{markers} attach as individual leaves on such old edges in all four augmented inputs and inherit the ancestry order of the corresponding positions.
+\section{Reducing to linearly many labels}\label{sec:chains}
+
+The quadratic kernel in \cite{kernel} and the agreement-forest search
+in \cite{ept} motivate the following reduction. It produces a family
+of annotated instances, with a lifting rule at selected tips.
+A common cherry can be replaced by one taxon. In the forward direction
+delete the other label and restrict all images, then suppress unary
+vertices. In the reverse direction replace the surviving label by the
+cherry. Thus the minimum rank is preserved. Iterate until no cherry is
+common to all colours. An instance reduced to one label is solved.
+
+The ordinary chain convention of \cite[\S2]{ept} allows the bottom two
+parents to coincide. Under that convention maximal common chains can
+overlap, a point that matters for the disjointness assertion in the
+proof of Lemma~2 there. For the rooted trees
+$((a,b),c)$ and $((a,c),b)$, both $(a,b)$
+and $(a,c)$ are maximal common chains in bottom-first order. The
+required upper order of $b,c$ differs between the trees. No common
+cherry is present. To obtain four distinct inputs, join each of
+these trees at a new root to either $((d,e),f)$ or $((d,f),e)$.
+The same overlap persists because the new root has no leaf child.
+This example concerns a step in the proof of Lemma~2, without
+contradicting its conclusion. The following argument uses disjoint
+paths and requires no enumeration of ordinary maximal chains.
+
+Write $p_i(x)$ for the parent of tip $x$ in tree $i$. Define
+$x\to y$ on taxa when $p_i(x)\to p_i(y)$ is an arc in \emph{every}
+input. Use the maximal directed paths, including isolated taxa, and
+call them strict chains in top-first order.
+
+\begin{lemma}\label{lem:chains}
+After common cherry reduction, strict chains partition the taxa.
+In each input all parents of taxa on nonsingleton strict chains
+are distinct, even across different chains.
 \end{lemma}
 \begin{proof}
-The path between two old home taxa in their forest hull is the same network path in all four images. Indeed below the root of their home component the tree paths to those taxa contain no incoming reticulation arc and are forced. This also holds for the root component with its plant. If an invisible split lay inside such a hull, an outgoing edge of the split on the path would carry all four colours. Some colour uses the other outgoing edge, contradicting invisibility. At a hull vertex branching in the input, the split would already be visible; a projected invisible is an interior point of an edge.
+Acyclicity follows from any one input. Two predecessors of $z$ have the
+same parent in every tree, by uniqueness of the parent of $p_i(z)$.
+Two successors of $x$ have the same parent in every tree, since the
+only child of $p_i(x)$ other than $x$ is unique. Both cases would yield
+a common cherry for distinct taxa.
 
-In a colour using the chosen marked arc at $v$, the new leaf attaches at $u_v$ on that image arc. In a colour using the opposite arc it attaches by the side path $v,u_v,p_v$ at $v$; the colour cannot use the old marked arc toward original taxa as well. When every invisible split is visited in this colour, inserting all markers does not produce a pendant subtree made only of several markers: the old image already contains the paths to each $v$, and the new side paths to leaves end at their individual markers without reaching any other old vertex. If a marked arc leaves $v$ toward another invisible vertex, the new attachment lies strictly between those two old vertices. The order in the augmented image thus agrees with the original order.
+Suppose two distinct taxa from nonsingleton paths form a cherry in a
+particular tree. Neither can have a successor. Their predecessors exist
+and the parents of those predecessors are both the parent of the cherry
+node. That vertex has only one child other than the cherry node, so the
+predecessors coincide. This contradicts uniqueness of the successor.
 \end{proof}
 
-\begin{theorem}\label{width}
-There is a sound search in $2^{O(k+s\log(w+1))}\operatorname{poly}(n)$ time that is complete if a normalized positive instance has a compact optimal embedding on the forest list with at most $s$ invisible splits, all fully visited, and position width at most $w$. In particular every fixed $w$ gives EPT, even when the allowed $s$ is $2k$.
+In an optimal binary network on the reduced taxa, a pendant tree with
+two or more taxa would contain a common cherry. Use the generator
+construction from \cite{kernel}. Retain a plant, delete the leaves and
+suppress vertices of degree $(1,1)$, allowing parallel generator edges.
+There is no tree vertex with two leaf children. A generator side is an
+edge, with its former pendant labels arranged along it, or a
+reticulation sink with its single pendant label.
+
+\begin{lemma}\label{lem:sides}
+For positive rank $r$ the generator has at most $5r-1$ sides.
+Suppose a set of taxa is assigned to sides, each side having at most
+one last taxon, and all its nonlast taxa in one group. There are at
+most $10r-2$ groups. Keeping at most one nonlast taxon per group and
+any subset of last taxa also leaves at most $10r-2$ taxa.
+\end{lemma}
+\begin{proof}
+Let $a$ count binary tree vertices other than the plant and let $b,c$
+count reticulations with one and zero outputs. With $r=b+c$ the number
+of generator edges is $a+2r=1+2a+b$. Adding $c$ gives at most $5r-1$.
+Last taxa inject into sides. Retained nonlast taxa inject into sides
+as well, since two on one side would belong to the same group.
+Choosing a single representative of every group gives the first count
+on groups.
+\end{proof}
+
+\paragraph{Which labels may be collapsed.}
+On each edge side order the labels from top to bottom. Every nonlast
+taxon has a parent that branches in every image. Indeed the pendant
+edge and the path to the next pendant edge are both forced, because
+their heads have indegree one. Two consecutive nonlast taxa therefore
+have adjacent distinct parents in each suppressed input. All nonlast
+taxa on the side belong to one strict chain. A vertex side has only
+a last taxon. Lemmas~\ref{lem:chains} and~\ref{lem:sides} apply with
+strict chains as groups.
+
+Reject if the number of chains exceeds $10k-2$ after the trivial cases.
+Guess a subset of nonsingleton chains to collapse. Restrict each tree
+to the top label of each chosen chain and all labels of the other chains.
+Mark the top labels as \emph{anchors}. The required witness at an anchor
+has a common parent $p$ of that tip in all four images, a direct arc
+from $p$ to the tip and a second child arc of $p$ used by every image.
+Try only instances with at most $10k-2$ retained taxa. There are at most
+$2^{10k}$ choices.
+
+For completeness, in a positive instance choose all nonsingleton
+chains containing a nonlast taxon of the optimal generator. In each
+chosen chain retain any one such nonlast taxon and rename it by the
+top label. There is at most one retained nonlast taxon per chain
+and the size bound follows. The input restrictions do not depend
+on which member was kept. To verify this simultaneously for the
+chosen chains, consider their parent paths in a single input.
+Each path is a sequence of forks with one pendant member at each
+fork and a nonempty continuation below the last fork. The paths are
+vertex-disjoint by Lemma~\ref{lem:chains}. They can be replaced, from
+the bottom upwards, by one fork with the retained pendant member and
+the same continuation. If a different chosen chain has a member
+below the last fork, that chain lies entirely below it. Otherwise
+its parent path would pass through the last fork or share that fork
+as a cherry parent. Thus every continuation retains a taxon.
+
+The physical parent of each retained nonlast taxon was a fork in all
+four images. The continuation argument ensures that it is still a fork
+in all four restricted images, with both outgoing arcs in use.
+Take the union and compact. Contracting an incoming unary vertex into
+a fork preserves both fork outputs. Contracting a unary child into
+its successor preserves the paths and their first common steps.
+Consequently the anchor condition holds and rank has not increased.
+
+Conversely an anchor lifts to its full chain by subdividing the
+continuation arc at its common parent and hanging the other members in
+order. This adds a tree path with pendant labels, changes no indegree
+excess and expands every image correctly. The parents of distinct
+anchors in a valid reduction are distinct, since they are surviving
+forks at disjoint paths. One can check distinctness explicitly.
+Lifts on consecutive arcs simply subdivide those arcs. Finally undo
+the common cherry contractions. This proves correctness independently
+of a choice of agreement forest.
+
+\section{Matching occurrences without paying extra rank}
+
+In a compact witness $H$, imagine seeing the four images with all unary
+vertices retained but with separate names for the occurrences in each
+colour. A trial reconstruction identifies certain occurrences.
+We first analyse identifications that agree with $H$.
+For each colour and physical vertex let $s_i(v)$ be its new name.
+Only visited pairs contribute to the graph. Require that a new name
+projects to one physical vertex via a function $\pi$ satisfying
+$\pi(s_i(v))=v$. Unused pairs can receive fresh names. The plant and each tip keep their
+common names. On a shared arc $u\to v$ require
+\[
+             s_i(u)=s_j(u)\quad\Longleftrightarrow\quad
+             s_i(v)=s_j(v).
+             \tag{1}
+\]
+This permits several copies of a physical vertex.
+Write $K$ for the union of all images with their new names,
+identifying equal ordered pairs of endpoints.
+
+A \emph{conflict} is a vertex with two incoming arcs each used by two
+colours. Its incoming pairs are disjoint, so they cover all four
+colours. A conflict is protected if the two occurrences of at least
+one incoming pair agree at the vertex. The set of unprotected
+conflicts is $U$.
+
+\begin{lemma}\label{lem:crossing}
+There are at most $r$ conflicts, and
+$\rank(K)\le r+|U|$. A positive local excess can occur only at an
+unprotected conflict with two copies and four distinct arriving arcs,
+one from each combination of original parent and new target copy.
+Protection propagates along any undirected path of arcs shared by a
+fixed pair.
+\end{lemma}
+\begin{proof}
+The conflict count follows from Lemma~\ref{lem:rank}. Fix a physical
+vertex $v$. Let $d$ be its indegree, $q$ its number of copies, and $m$
+the total incoming arcs over these copies in $K$. The local change in
+$|E|-|V|$ is $m+1-d-q$. There is at least one copy, and $m\le4$ since
+each colour contributes at most one arrival.
+An arrival is determined by its original parent and its new target.
+Indeed arrivals with the same two data use the same physical edge,
+so (1) identifies their sources. Thus $m\le dq$.
+When $d=0$ there is no excess. If $d=1$ or $q=1$, there is none either.
+For $d,q\ge2$ positivity forces $d=q=2$ and $m=4$. All combinations
+occur. Both original arcs must carry two colours, and no such pair
+agrees at its target. The excess is exactly one. Summing proves the
+bound. Iterating (1) proves the path assertion.
+\end{proof}
+
+\begin{theorem}\label{thm:split}
+The graph $K$ is a loose witness displaying the same four trees.
+If every conflict is protected, the rank is at most $r$.
 \end{theorem}
 \begin{proof}
-Fix a candidate forest and $j\le\min(s,2k)$. By contracting its hulls in a single planted original input as in Lemma~\ref{cuts}, there are only $O(k+1)$ edges outside the hulls. Keep their original identities and ancestor relations. Enumerate all multiplicities of $j$ positions on these edges. The number is a weak-composition count $\binom{O(k+1)+j}{j}=2^{O(k+1)}$. On each occupied edge create a chain of the indicated number of new pendant attachments, without yet naming their leaves. The resulting ancestry order on attachment points is completely determined. Discard it if its width exceeds $w$ (ordinary poset width is polynomial-time computable, or count the minimal positions in each subtree frontier of this rooted-tree order). Enumerate its linear extensions by repeatedly deleting a minimal point. At most $w$ choices occur at each deletion, so there are at most $\max(1,w)^j$ extensions. In one extension number the points $1,\ldots,j$ in deletion order and give their leaves these names.
-
-Make these four choices independently, one per input. Every valid marked profile from Lemma~\ref{outside} appears up to a common renaming: take a topological order of the invisible vertices in the network. Its restriction to the positions in every input is a linear extension, since directed ancestry in an image implies a directed path in the network. Thus using the same $j$ names across the four enumerations includes the intended matching. Try the augmented forests and tight searches as before. The four enumeration factors multiply, giving the exponent asserted. No test infers full visitation or width for an unknown network; they are the completeness hypotheses.
+A directed cycle would project to a directed closed walk in $H$.
+A parent or child of a copy maps injectively into the corresponding
+neighbour set in $H$ by (1). In particular the outdegree is at most two.
+Every copy lies on an image path from the plant to a tip. The plant
+has one child, and precisely the labelled tips are sinks.
+Within a colour the renaming is injective, so the image remains an
+arborescence and preserves every clade. A copy outside that image
+cannot supply an additional nonsingleton descendant set in that colour.
+Apply Lemma~\ref{lem:crossing} for the rank.
 \end{proof}
 
-The searches can present witnesses after independent display checks. On unpromised inputs an unsuccessful restricted search only excludes the specified kind of optimal embedding. One may always fall back to Theorem~\ref{basic} with $2k$ probes. A displayed four-colour split of the type in Fig.~10 of \cite{ept} is precisely an example where no existing tree branches at the vertex; the extra label turns a routing choice into a visible pendant attachment without paying an extra reticulation. The width argument controls the cost of matching those attachments. We do not know how to bound that cost for unboundedly many incomparable positions or for arbitrary missing colours in the exponent required by the Dagstuhl question.
+\subsection{Recovering the names from local data}
+
+The input to a decoder consists of the expanded images, local labels
+on their edges and a list of pairs of occurrences to identify.
+Each edge has a source port in $\{0,1\}$ and a target port in
+$\{0,1,2,3\}$. For \emph{accurate} data, at a common physical source
+equal source ports mean exactly equal outgoing edges. Likewise at a
+common target, equal target ports mean exactly equal incoming edges.
+Initial matches are accurate when they refer to the same physical
+vertex. Include all matches at the plant and the labelled tips.
+
+Form the least equivalence relation on occurrences containing these
+matches and closed under the following operations.
+\begin{itemize}
+\item At identified targets, equal target ports identify their sources.
+\item At identified sources, equal source ports identify their targets.
+\end{itemize}
+Compute this closure by merging classes until a pass makes no change.
+With a polynomial number of slots this takes polynomial time.
+
+\begin{lemma}\label{lem:closure}
+With accurate data, the closure relates only occurrences at the same
+physical vertex. Its classes satisfy (1) and may be used as the names
+$s_i(v)$.
+\end{lemma}
+\begin{proof}
+Induct on the derivation of an identification. The initial pairs are
+accurate and the equivalence rules preserve equality of physical vertices.
+Each port rule follows from accuracy at the endpoint already identified.
+For any shared edge the two rules yield both directions of (1).
+Use one name per class, retaining fixed labels. For example take the
+physical vertex and the least colour of that class, encoded as a fresh
+internal name. The projection to the physical vertex is well defined.
+In the decoder the classes themselves suffice, since the projection is
+only needed for the proof.
+\end{proof}
+
+\begin{theorem}\label{thm:ports}
+The quotient of accurate data is a loose witness of rank at most
+$r+|U|$. It has rank at most $r$ if, for each conflict, a pair on an
+incoming arc is identified somewhere in the shared component containing
+that arc.
+\end{theorem}
+\begin{proof}
+Use Lemma~\ref{lem:closure} to obtain the names and
+Theorem~\ref{thm:split} for the images. The condition identifies the
+pair at the conflict by (1), so Lemma~\ref{lem:crossing} gives both bounds.
+\end{proof}
+
+\begin{lemma}\label{lem:encode}
+Every compact witness admits accurate port labels with any prescribed
+set of true matches. There is a choice of at most $r$ matches beyond
+the fixed labels that protects every conflict.
+\end{lemma}
+\begin{proof}
+Each indegree is at most four by disjointness of the nonempty incoming
+colour sets. Number the incoming and outgoing arcs locally and use
+those numbers on every occurrence of each arc. Add the prescribed
+matches. For the final assertion choose one incoming pair at each
+conflict and identify its occurrences there.
+Lemma~\ref{lem:crossing} bounds the number of choices needed.
+\end{proof}
+
+\begin{theorem}\label{thm:guesses}
+For any subset $R$ of the conflict set $D$, there are accurate data with
+at most $|R|$ extra matches giving a display of rank at most
+$r+|D|-|R|$. In particular one can achieve rank at most $r$.
+\end{theorem}
+\begin{proof}
+Apply the construction of Lemma~\ref{lem:encode} to the conflicts
+of $R$. At most the others can be unprotected, so the assertion follows
+from Theorem~\ref{thm:ports}. Choose $R=D$ for the last conclusion.
+\end{proof}
+
+\paragraph{Sharing a match.}
+For a colour pair $i,j$ take weak components of the subgraph of common
+arcs. For a conflict $v$, consider the components containing its two
+incoming arcs, each in the subgraph of that arc's colour pair.
+A component meeting a fixed label is already aligned. Discard conflicts
+incident with such a component. For each remaining conflict draw an edge
+between the two components, retaining the colour pair in a component's
+identity. This graph is bipartite since exactly one endpoint uses
+colour zero. A vertex cover supplies a sufficient set of matches.
+For each chosen component use one incident conflict and match the
+corresponding pair at that vertex. The identification propagates to
+every incident conflict. A minimum cover can be found by bipartite
+matching for a known witness. In the search its size is a parameter of
+a successful guess, so the algorithm does not need the unknown graph.
+
+\paragraph{An example.}
+For $m\ge2$ let a split below the plant send the even colours to one
+child and the odd colours to the other. Each child feeds both of two
+binary trees on the same terminal vertices $x_0,\ldots,x_{m-1}$.
+The first tree carries colours $0,1$ and the second $2,3$. At each
+$x_j$ send the even pair to tip $y_j$ and the odd pair to $y_{j+1}$
+with indices modulo $m$. The tree roots, the $x_j$ and the tips
+contribute rank $2+2m$. At the $x_j$ the two incoming components are
+the same for every $j$, so one match suffices. The quotient obtained
+from the fixed labels alone has rank $3m$. Indeed the two tree roots
+and all their internal descendants above the $x_j$ split by colour,
+while each $x_j$ separates into its even and odd occurrences. Each tip
+then receives two arcs and each copy of $x_j$ receives two.
+This illustrates the cost of incomplete identification in a supplied
+witness. It gives no lower bound on the optimum of the profile.
+
+\subsection{Recovering all occurrences}
+
+\begin{lemma}\label{lem:visible}
+At each invisible split choose a colour on each of the two output arcs
+and match those occurrences at the split. These choices require at
+most one extra match per invisible split. With accurate ports,
+every occurrence of each physical vertex is then identified.
+\end{lemma}
+\begin{proof}
+The colours on opposite outputs are distinct by invisibility. Supply
+the matches by Lemma~\ref{lem:encode}. Proceed in reverse topological
+order. The tip occurrences are identified at the start. For each
+outgoing arc the occurrences at its head are already identified, so
+the target port identifies all its users at the tail. At a visible split
+the two groups have a common colour. At an invisible split the selected
+match joins them. These groups include every visitor to the split,
+even when some colours do not visit it at all. The plant occurrences
+are fixed.
+\end{proof}
+
+\begin{theorem}\label{thm:exact}
+If the closure contains an opposite-output match at every invisible
+split, the decoder recovers the compact witness up to renaming and
+preserves rank exactly. A tight witness needs only the fixed matches.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:visible} all occurrences at a vertex agree, while
+Lemma~\ref{lem:closure} keeps distinct vertices apart. Every graph
+vertex and edge occurs in a colour, so the quotient projects
+bijectively on both vertices and arcs. All conflicts are protected,
+in agreement with the display bound in Theorem~\ref{thm:ports}.
+When the condition is empty, the local encoding of
+Lemma~\ref{lem:encode} uses just the fixed matches.
+\end{proof}
+
+\section{Constructive search}\label{sec:search}
+
+Use the reduced instances of Section~\ref{sec:chains}.
+There are $O(k)$ edges in each reduced tree. Insert up to $k$ unary
+occurrences per tree along its edges. The number of choices of
+multiplicities with total at most $k$ on $e$ edges is
+$\binom{e+k}{k}\le2^{e+k}$. This includes every true image by
+Lemma~\ref{lem:rank}. Guess port labels on each expanded edge, again
+at a total cost $2^{O(k)}$. Use common matches at the plant and tips.
+The parent occurrences of each anchor may be tied as well. They need
+no extra guesses, because the anchor is a known label whose final
+incoming edge is common in a true witness.
+
+Use up to $b\le k$ additional matches. For each unordered colour pair
+$i,j$ guess equally sized subsets of its two lists of occurrences.
+Within a colour pair, true matches form a partial bijection because a
+colour visits a physical vertex at most once. Discard choices whose
+total size exceeds $b$. The subsets cost $2^{O(k)}$ guesses.
+It remains to pair the occurrences in the chosen subsets.
+
+\begin{lemma}\label{lem:orders}
+For two sets of $d$ occurrences the unrestricted matching family has
+size at most $d!$. When each selected set has ancestry width at most $w$,
+a family of size at most $W^{2d}$ contains every matching induced by a
+common network with those images. It can be enumerated in this time
+times a polynomial.
+\end{lemma}
+\begin{proof}
+Use all bijections for the first assertion. For the second, repeatedly
+select and delete a minimal remaining point of each ancestry order.
+Distinct minimal points are incomparable, so the frontier has size at
+most $w$ on every recursive call. A search of depth $d$ has at most
+$W^d$ leaves and at most $(d+1)W^d$ calls. One can stop any branch
+whose frontier exceeds $w$. Every order obtained by legal removals
+occurs, by induction on the remaining length. Enumerate the two lists
+of orders and pair by equal position. Restricting a common topological
+order of the network to the matched vertices gives the required orders
+in both images. Arbitrary relabellings of the occurrences transport
+these orders. Empty sets give the unique empty matching.
+\end{proof}
+
+For pair sizes $d_{ij}$, the product of the factorials is at most $b!$
+by the multinomial coefficient, while the product of the width bounds
+is at most $W^{2b}$. With a width promise choose the cheaper method separately
+for each colour pair. The product of these minima is bounded by
+both totals. Enumerate the resulting instructions, compute the closure
+and form the quotient. Check that the plant and tip identities, DAG,
+degrees, rank budget, anchor condition and all four displayed clade
+families hold. Reject any collapse of distinct slots of the same
+colour. Lift through the annotated chain and cherry reductions,
+expand to an ordinary binary network and check the original profiles
+and budget again. Every accepted output therefore certifies a positive
+answer regardless of the guesses.
+
+\paragraph{Completeness.}
+Consider a positive instance with a compact witness on one of the
+reduced instances that lifts through its anchors. It suffices that the
+witness has rank at most $k$ and admits either of the following choices
+of at most $b$ matches.
+\begin{itemize}
+\item Opposite-output matches at every invisible split, or matches
+whose closure supplies them.
+\item Matches whose closure protects every conflict. The bipartite
+cover construction suffices.
+\end{itemize}
+For the width version impose the hypothesis of Lemma~\ref{lem:orders}
+only on the actual selected pairs. The accurate port data and those
+matches occur in the enumeration. Theorems~\ref{thm:exact}
+and~\ref{thm:ports} ensure success. An anchor retains both outputs in
+the quotient since its tip is fixed, all target ports on the arc into
+that tip agree, and the second arc is common. Its parent therefore has
+a single copy, and the same holds for the head of its continuation.
+These are exactly the identifications needed to lift that chain.
+This proves the stated bound
+$2^{O(k)}\min\{b!,W^{2b}\}\poly(n)$ under the corresponding hypotheses.
+In particular, a witness with $s$ invisible splits needs at most $s$
+matches. Full visitation is unnecessary, and the width only concerns
+the selected occurrences. If all images visit all invisible vertices
+with width at most $w$, the condition holds for any opposite-output
+selection.
+
+Without any promise use $b=k$ and the unrestricted matching rule.
+By Theorem~\ref{thm:guesses} and the reduction this is complete in
+$2^{O(k)}k!\,\poly(n)$ time. If the objective is an upper bound,
+using only $b$ conflicts out of $d$ gives rank at most
+$r+\max(0,d-b)$ on an accurate branch, by the same theorem.
+An algorithm seeking such an upper bound must allow that output rank
+and verify it. In the decision algorithm the check remains rank
+at most $k$.
+
+\paragraph{A sufficient condition before reduction.}
+An ordinary optimum with at most $b$ binary reticulations at which the
+incoming arcs carry two colours each suffices for the factorial bound.
+Choose planted images. Their union cannot have lower rank than the
+optimum, since expansion would give a smaller witness. Restriction to
+the surviving labels in the cherry reduction preserves the optimal
+rank by its inverse. The particular chain restrictions constructed from
+an optimum preserve rank for the same reason, since the resulting
+anchors lift. Use the witness from each preceding restriction for the
+next step.
+
+For clarity, rank is the sum of local indegree excesses. Passing to a
+subgraph consisting of a union of rooted images never increases these
+excesses. A rank-preserving restriction cannot discard an incoming arc
+of a reticulation or a reticulation itself. In a contraction of a unary
+vertex into its child the two excesses add, unless parallel arcs merge,
+which would lower rank. A final indegree-two vertex thus comes from
+exactly one old indegree-two vertex and zero-excess vertices. Its
+incoming choices still pass through the old reticulation and each
+incoming colour set is a subset of the corresponding original set.
+For example, contraction of a unary vertex with one parent just
+shortens an entering path, and contraction of a merge with a child of
+indegree one carries its choices to that child. Combining two positive
+excesses cannot give indegree two. Binary expansion of a merge of higher
+indegree can be avoided between restrictions by using the original
+binary network and pruning and suppressing only vertices of degree
+$(1,1)$ until the last compaction. A conflict using all four colours
+therefore requires an original conflict. This implication concerns
+the count of such vertices, without asserting monotonicity of the
+shared-component cover or its width.
+
+\section{A prescribed deletion forest and bit complexity}\label{sec:machine}
+
+Consider a query consisting of a profile $P$, a proposed forest $\F$,
+and nonnegative integers $k,s,w$. The profile consists of $n\ge2$
+numbered taxa and four laminar rows as in Lemma~\ref{lem:trees}.
+Assume $n\le20(k+1)^2$ and $|\F|\le k+1$. A positive promise is a
+compact witness of rank at most $k$, with deletion forest $\F$ and at
+most $s$ invisible splits. No minimality is required. A stronger
+promise adds full visitation of those splits and width at most $w$
+in every colour. This section uses the prescribed forest directly,
+without transferring either promise through a reduction.
+Acceptances must always output a displaying binary network of rank at
+most $k$. A rejection must be impossible under the relevant promise.
+
+\subsection{Locating the unary occurrences}
+
+Check that the proposed partition covers the tips and plant, gives
+vertex-disjoint hulls in every tree and has matching restricted trees
+on its blocks. A failed check precludes the promise by
+Lemma~\ref{lem:hull}. Call the edges outside the hulls exterior.
+In each input their number is at most
+$e_0=\max(0,2|\F|-3)$ by Lemma~\ref{lem:cuts}.
+
+In a block's rooted hull give each edge the key consisting of the
+block and the subset of block tips below the edge. Edges of one key
+form a path. Consecutive edges of such a path meet at a vertex with
+one child in the hull and one exterior child. The same keys occur in
+all colours, since suppressing these vertices gives the common
+restriction. Mark a key active if its path has more than one edge in
+at least one input. The total number of active keys is at most $4e_0$,
+since each repetition charges an exterior edge in a tree witnessing
+that repetition. There are at most $5e_0$ edges with active keys in
+any input, counting one per active key and at most $e_0$ additional
+edges.
+
+Every true unary occurrence lies either on an exterior edge or on a
+path of active key. Indeed a unary occurrence interior to a hull
+edge has one common outgoing edge along the hull. It also has a second
+output in the compact witness. Some image takes that second output
+while still using the common one. It therefore sees an attachment
+at this position and repeats the key. This proves that it suffices
+to distribute at most $k$ unary occurrences over at most $6e_0$
+positions in each input. The one-block case has no such positions.
+
+On expansion, require equal lengths on paths of the same key and
+identify corresponding positions in their natural order.
+This is valid by the forced paths in Lemma~\ref{lem:hull}.
+No guessing is required for an internal hull edge's target port,
+since all colours use it. At sources with two hull children use the
+lexicographic order of their block subsets. At sources with one hull
+child give it the first port. Thus there are only $O(k+1)$ occurrences
+requiring any local guess, even when a hull contains many labelled tips.
+An invisible split is outside every hull in each visiting colour.
+Its occurrences are unary slots, so opposite-output matches can be
+chosen among $O(k+1)$ slots per colour.
+
+\subsection{The promised time bounds}
+
+Enumerate the expansions and instructions as in
+Section~\ref{sec:search}, with $b=\min(s,k)$. In the first promise use
+unrestricted bijections. In the second use the width rule of
+Lemma~\ref{lem:orders}. For an accurate branch, Lemma~\ref{lem:visible}
+and Theorem~\ref{thm:exact} recover the promised network up to
+renaming. Check the budget and binary expansion as before.
+Malformed guesses never justify acceptance on their own.
+If $B$ is the input bit length, the search takes respectively
+\[
+ \begin{split}
+     &2^{O(k+1)}b!\,(B+1)^{O(1)}
+          \ \le\ 2^{O(k+1+s\log_2(k+2))}(B+1)^{O(1)},\\
+     &2^{O(k+1)}W^{2b}\,(B+1)^{O(1)}
+          \ \le\ 2^{O(k+1+s\log_2(w+1))}(B+1)^{O(1)}.
+ \end{split}
+\]
+The powers for $w=0$ use $W=1$, and a true width-zero promise has
+no invisible positions. When $k=0$, compare the trees directly.
+
+There is a marker-based route as well. Insert $j\le b$ fresh labels
+successively by subdividing arbitrary edges in each planted input.
+Every augmentation is reached by this procedure in a fixed label
+order, by restricting away the labels in reverse order. Each trial
+has $O(n+j)$ positions per step and colour. Theorem~\ref{thm:markers}
+supplies a tight augmentation in a successful trial. Use
+Lemma~\ref{lem:project} for the augmented forest and discard forests
+with more than $k+1$ blocks. The tight search just proved needs no
+extra matches. Restrict the images to the original tips and compact
+their union before binary expansion. The rank cannot increase. Verify
+the original display. This route obeys the first bound since
+$n\le20(k+1)^2$. Direct pair matching gives the width bound
+without having to guess marker positions in every tree.
+
+\subsection{Binary strings and finite control}
+
+For $t>0$ put $\ell(t)=\lfloor\log_2 t\rfloor$. For each promise
+there exists a deterministic finite control with start state zero
+and an integer $c>0$ halting within
+\[
+          2^{c(E+1)} (B+1)^c
+\]
+transitions including the final halt. The exponent uses the
+corresponding row of the table.
+\begin{center}
+\begin{tabular}{lll}
+Statement & Promise & $E$ \\
+\hline
+\texttt{small\_split\_search} & positive & $k+s(\ell(k+2)+1)$ \\
+\texttt{bounded\_width\_search} & stronger & $k+s(\ell(w+1)+1)$
+\end{tabular}
+\end{center}
+On a valid query the halt bit is true under the corresponding promise.
+Whenever that bit is true the output encodes a feasible network.
+
+Encode a natural number with $h$ binary digits by $1^h0$ followed by
+the digits most significant first, with one digit for zero.
+A list starts with its encoded length, then its elements.
+A vertex is a tag bit and an encoded number, zero tag for a taxon and
+one tag for an internal vertex. Read $k,s,w$, the taxon list, the list
+of rows (each a list of taxon lists) and the forest (a list of vertex
+lists). Use the internal tag with value zero as the formal plant in
+the forest. The lists in a row and the blocks of the forest are
+canonicalized in the input by their encoded bit strings. Reading the
+delimited records and using them as sets does not require computing
+their sort keys. If the
+proposed forest fails the partition or hull tests the machine can
+halt with answer false.
+
+Use the enumeration above. Records store indices of occurrences,
+parents, adjacency lists, subsets and the current recursion stack.
+Generate weak compositions by choosing successive parts within the
+remaining sum, subsets by binary counters, and orders by depth-first
+extension among currently available choices. In each enumeration use
+a stack holding the next choice at each level, so none requires an
+array indexed by all possible solutions. Each record array on a
+branch and each stack has size polynomial in $B+k+1$. Labels can be
+copied verbatim or addressed by index. Reachability, partition
+refinement, port closure, clade comparison and graph expansion use
+polynomially many passes on those arrays. All arithmetic and comparisons
+on an individual branch have polynomial bit cost, including comparisons
+to $s,w$ given in binary. No loop over an untruncated $s$ or $w$ is
+needed. These operations can be performed by finite programs on a
+fixed number of work tapes using scans, marks, copying, binary
+addition, multiplication and comparison. The combinatorial bounds
+therefore apply to bit time up to polynomial factors in $B+k+1$.
+
+On acceptance use the original taxon numbers and number the internal
+vertices of the ordinary binary output consecutively from zero.
+Output the root, the vertex list and the arc list, each arc a pair
+of vertices in tail-first order. Sort vertices by $2x$ for taxon $x$
+and $2x+1$ for internal vertex $x$, and arcs by the natural pairing
+function on the two keys, namely $b^2+a$ for $a<b$ and $a^2+a+b$
+otherwise. This is the required \texttt{encodeNet} order and costs
+polynomial bit time. For each colour extend its output image to a
+switching by retaining the prescribed parent of every visited nonroot
+vertex and picking any parent elsewhere. Every path to a taxon is
+unchanged because its entire backwards trace was prescribed.
+The additional vertices cannot lead to any taxon in that switching.
+Thus the switching has exactly the checked clades, proving the
+required \texttt{feasibleWitness} assertion.
+
+For a direct simulation on a single two-way infinite tape, use
+synchronized tracks for the work tapes and one head flag per track.
+The track alphabet, flags and end delimiters have constant size.
+Encode each cell by a fixed-length binary block. Convert the initial
+input by scanning the raw bits and copying to the blank side in
+blocks, using repeated shifts if needed. Keep one blank separator
+between the raw word and the blocks. This costs a polynomial in $B+1$.
+A sweep collects the flagged symbols in the finite control.
+Further sweeps update those symbols and move the flags by one block,
+extending at the ends with blank-symbol blocks as required.
+A computation taking $T$ work-tape steps visits at most $O(T+B+1)$
+cells per track, so the simulation including conversion and output
+costs a polynomial in $T+B+1$. At the end write the unblocked
+output in a blank interval, leave a blank immediately after it,
+return the head to its first bit and halt with answer true.
+For a false answer the machine may halt on a blank.
+These operations use only symbols zero, one and blank, and moves
+left or right. Replace a stationary step by a move and a return with
+the intervening symbol unchanged. Number the finite set of control
+states from zero, starting with the initial state, and give unused
+entries a rejecting halt. The rule that output is read from the
+head up to the first blank gives exactly the word just constructed.
+Since $\log_2 t\le\ell(t)+1$ and polynomial factors in $k+1$ are
+$2^{O(k+1)}$, an integer $c$ absorbs this simulation and the halt in
+each displayed bound.
+
+\section{Implementation and proof scope}
+
+The reference search can defer the port choices. Whenever two
+occurrences are identified, decide whether they have the same
+parent and which of their child arcs agree. For two binary forks
+try both bijections. A unary arc may use either arc of a fork,
+and two unary arcs may be equal or different. Impose the resulting
+equalities and forbid each pair declared distinct. An accurate
+port assignment has a branch with precisely these answers.
+If the adjacent groups coincide on both sides the equalities
+are settled and remain so on that branch. Pairwise guesses need not
+encode a globally consistent numbering on other branches. Check the
+quotient as a graph and test its images in every case.
+
+Each comparison of a pair of slots is settled once and a class has
+at most four slots, one per colour. The total number of comparisons
+on a branch is bounded by the sum of $\binom{|C|}{2}$ over its final
+classes $C$. This gives $O(k+1)$ comparisons after the chain reduction.
+With a prescribed forest, align all hull paths at the start. A slot
+strictly within the hull with all incident edges in the hull has its
+neighbours fixed by this alignment. Only endpoints of expanded exterior
+edges and slots outside hulls can require a decision. There are
+$O(k+1)$ such slots. Thus deferring the choices preserves the
+single-exponential cost of local decisions.
+
+The implementation uses the following pruning rules.
+\begin{itemize}
+\item Reject cycles, incompatible identifications and classes
+containing distinct occurrences of one colour. A cycle projects to a
+closed walk even after more identifications. A nonroot class containing
+all colours with just one collective child cannot occur on an accurate
+branch, since every edge of the compact witness is used.
+\item For each class, inspect the classes of its parents.
+Those sharing a colour or forbidden to coincide must be different
+physical vertices. A clique of size $d$ under these incompatibilities
+forces at least $d-1$ indegree excess at that child. Sum these bounds
+only over child classes containing a fixed colour, since their physical
+vertices are distinct. A sum exceeding $k$ rules out the accurate branch.
+\item If an image has no nonroot unary occurrences in a compact witness,
+it takes every output at every vertex it visits. Starting at the plant,
+it therefore contains the entire graph and all trees must coincide.
+The number of distinct displayed trees is at most the product of the
+indegrees off the root, hence at most $2^k$.
+\end{itemize}
+A shortcut for trees agreeing after deletion of one tip subdivides
+each required attachment edge of the common backbone and attaches
+the tip to these positions. It returns only checked witnesses.
+
+For tests of the binary interface the program compares bit lists
+in the order given by their natural codes. Here the empty list has
+code zero and prepending bit $a$ to a tail of code $b$ gives one
+plus the pairing function above. Computing these integers literally
+could take exponential space. For $b\ge2$ the new value is
+$b^2+1+a$, increasing strictly with $b$, and then with $a$ at fixed
+$b$. A word other than the empty word or $0$ ends either in bit $1$ of
+code three or in a suffix $00,10$ of code two or four. The empty word and the word
+$0$ have codes zero and one. Each further prepended bit gives a
+code greater than four. Thus one can compare by the number of
+further bits, then the suffix code, then those bits in reverse order.
+Indeed the depth-zero codes are below all positive-depth codes and
+the increasing update preserves the separation between depths.
+The output test reconstructs switching clades from the network
+word alone.
+
+The Lean development proves the marker construction, forest list,
+rank and clade identities, the strict chain and generator counting
+lemmas, the port closure and reconstruction bounds, and the finite
+order enumeration results. The formal reconstruction uses copies
+indexed by the physical vertex and a class representative.
+The physical coordinate is a proof device. The algorithm uses
+equivalence classes on anonymized slots.
+The paper supplies the reduction and lifting arguments for ordinary
+networks, the bipartite cover algorithm, the end-to-end searches and
+the bit and machine bounds. The Python programs exercise the
+constructions and check the resulting ordinary binary displays.
+They do not constitute a machine-level Lean proof of either time bound.
+
 \begin{thebibliography}{9}
-\bibitem{dag} M. Bordewich et al., Algorithms and Complexity in Phylogenetics, Dagstuhl Reports 9(10), 134--154 (2020). \href{https://doi.org/10.4230/DagRep.9.10.134}{doi:10.4230/DagRep.9.10.134}.
-\bibitem{ept} L. van Iersel, S. Kelk, N. Lekić, C. Whidden and N. Zeh, Hybridization Number on Three Rooted Binary Trees is EPT, SIAM J. Discrete Math. 30, 1607--1631 (2016). \href{https://doi.org/10.1137/15M1036579}{doi:10.1137/15M1036579}; \href{https://arxiv.org/abs/1402.2136}{arXiv:1402.2136}.
-\bibitem{kernel} L. van Iersel and S. Linz, A quadratic kernel for computing the hybridization number of multiple trees, Inform. Process. Lett. 113, 318--323 (2013). \href{https://arxiv.org/abs/1203.4067}{arXiv:1203.4067}.
+\bibitem{dag} M. Bordewich et al., Algorithms and Complexity in Phylogenetics,
+Dagstuhl Reports 9(10), 134--151 (2020).
+\href{https://doi.org/10.4230/DagRep.9.10.134}{doi:10.4230/DagRep.9.10.134}.
+\bibitem{ept} L. van Iersel, S. Kelk, N. Lekić, C. Whidden and N. Zeh,
+Hybridization Number on Three Rooted Binary Trees is EPT,
+SIAM J. Discrete Math. 30, 1607--1631 (2016).
+\href{https://doi.org/10.1137/15M1036579}{doi:10.1137/15M1036579},
+\href{https://arxiv.org/abs/1402.2136}{arXiv:1402.2136}.
+\bibitem{kernel} L. van Iersel and S. Linz,
+A quadratic kernel for computing the hybridization number of multiple trees,
+Inform. Process. Lett. 113, 318--323 (2013).
+\href{https://arxiv.org/abs/1203.4067}{arXiv:1203.4067}.
 \end{thebibliography}
 \end{document}

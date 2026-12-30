@@ -1,0 +1,170 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[margin=1.05in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\MP}{\mathrm{MP}}
+\newcommand{\pr}{\mathbb{P}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\ind}{\mathbf 1}
+\title{Tie breaking changes the admissibility of maximum parsimony}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A fixed priority order makes maximum parsimony admissible against randomized competitors in the stationary symmetric Poisson model. For at least five taxa and four sites a different deterministic choice among minimizers is dominated by another deterministic choice. Every rule giving positive mass to every minimizer, including uniform tie breaking, is then inadmissible. An explicit competitor improves correctness strictly on an open dense set of branch vectors on each topology. For one site every parsimony rule is admissible. More generally, which decision probabilities are positive determines admissibility in any fixed finite experiment.
+\end{abstract}
+
+\section{Which method is under comparison?}
+Steel's problem SC3 \cite[pp.~5--6]{steel} compares the probability of returning the correct topology at each fully resolved tree with arbitrary positive finite branch lengths. A method must return one tree. Minimum score alone need not specify it. Theorems~\ref{priority} and~\ref{switch} give opposite answers even for deterministic methods on the same data space. Theorem~\ref{support} gives a decision procedure for a specified pattern of tie choices.
+
+Fix $n\ge3$ labelled leaves, alphabet size $r\ge2$ and sequence length $k\ge1$. Let $\mathcal T$ be the unrooted binary topologies and $x$ an ordered alignment. The sites are independent with the same parameter $(T,p)$. The root is uniform. Each edge has transition matrix
+\[
+ K_e(i,j)=p_e+\theta_e\ind_{\{i=j\}},\qquad
+ \theta_e=1-rp_e,\qquad 0<p_e<1/r .
+\]
+This is the symmetric Poisson process with $\theta_e=\exp(-c_r\lambda_e)$ for a rate constant $c_r>0$. It includes the binary symmetric and Jukes--Cantor models. Reversibility permits any root. Write $P_{T,p}(x)$ for the likelihood. A rule $D$ gives a distribution $D_x$ on $\mathcal T$ for each $x$. Its correctness is
+\[
+ R_D(T,p)=\sum_x P_{T,p}(x)D_x(T).
+\]
+The same formula applies to a signed table. A competitor dominates $D$ if its correctness is at least $R_D$ everywhere and strictly larger somewhere. A rule is admissible if no competitor dominates it. Competitors may randomize unless stated otherwise.
+
+For a column the parsimony score is the minimum number of changed edges over extensions to internal vertices. Let $s_T(x)$ sum these minima over sites. An MP rule assigns positive mass only to minimizers of $s_T(x)$ over $\mathcal T$.
+
+\begin{theorem}\label{support}
+A rule $D$ is inadmissible if and only if there exists a real table $Z$ such that
+\[
+ \sum_T Z_x(T)=0,\quad D_x(T)=0\ \Longrightarrow\ Z_x(T)\ge0,\qquad
+ R_Z(T,p)\ge0
+\]
+for all applicable indices and parameters, with $R_Z(T,p)>0$ somewhere. Inadmissibility persists on enlarging the support at each alignment.
+\end{theorem}
+\begin{proof}
+Subtract $D$ from a dominating rule. Conversely, take $D+\eta Z$ for sufficiently small $\eta>0$. Each negative entry of $Z$ occurs at a positive entry of $D$, and there are only finitely many of them. For example, take the minimum of one and the ratios $D_x(T)/(-2Z_x(T))$ at negative entries. The result is stochastic and gains $\eta R_Z$. Enlarging the support removes sign restrictions.
+\end{proof}
+This test requires only the zero pattern of $D$. Correctness is a polynomial in the edge probabilities and linear in the unknown entries of $Z$. For each topology, quantify the edge variables over the open box above. An existential quantifier over $Z$, the universal nonnegativity tests and a finite disjunction of existential strict tests form a sentence over the reals with rational coefficients. Effective quantifier elimination \cite[Section 2.1]{basu} decides it. This is a finite decision procedure even for supports arising from irrational probabilities. It makes no efficiency claim.
+
+\section{A prior for fixed priorities}
+\begin{theorem}\label{priority}
+Returning the first MP tree in any fixed total order is admissible. Every stochastic competitor that is weakly better everywhere coincides with this rule at every alignment.
+\end{theorem}
+\begin{proof}
+Give every edge the same off-diagonal probability $p$ with $rp<1/2$. Set $N=(2n-2)^2$, $a=(2^{-N}/r)^k$ and $b=(r^{2n-2}/r)^k$. Uniformly in the tree and data,
+\[
+ a p^{s_T(x)}\le P_{T,p}(x)\le b p^{s_T(x)}.
+\]
+A minimizing extension contributes a term with all stay probabilities at least $1/2$ and at most $N$ factors per site. Each extension contributes at most $p^{s_T(x)}/r^k$, and allowing every assignment at every vertex bounds their number.
+
+Represent earlier priorities by smaller natural ranks $j_T$. Choose $L>\max_T j_T$ and $0<q<1$ with $rq<1/2$ and $bq<a$. Take $p=q^L$ and prior weights proportional to $q^{j_T}$. The weighted likelihood, before normalization, lies between $a q^i$ and $b q^i$ for $i=L s_T(x)+j_T$. The least exponent is uniquely attained by the first minimizer. The inequality $bq<a$ separates this likelihood strictly from every competitor's. A different decision distribution at any alignment therefore loses integrated correctness. Pointwise weak improvement would imply the reverse inequality.
+\end{proof}
+
+The likelihood comparison uses one common parameter on all sites. Tuffley and Steel \cite{ts} relate MP to maximized likelihood under a model allowing site-specific parameters. Fischer and Thatte \cite[Proposition 3.4 and Theorem 3.5]{ft} study small-change bounds and orderings in that setting.
+
+\section{Single sites}
+\begin{theorem}\label{single}
+For $k=1$ every MP rule is admissible.
+\end{theorem}
+\begin{proof}
+Group columns by the partition $\pi$ of leaves into equal-state blocks. For fixed $T,p$, the probabilities within a group agree by alphabet symmetry. If $F$ is weakly better than $D$, write $z_\pi(T)$ for the sum of $F_x(T)-D_x(T)$ over that group. We prove $z_\pi(T)=0$ for every $T$ by induction on the number of blocks.
+
+If $D$ never uses $T$ on that group then $z_\pi(T)\ge0$. Otherwise $T$ minimizes parsimony for some column in it. With $m$ observed states the global minimum is $m-1$. Deleting changed edges leaves monochromatic components, so there must be at least $m$ components. Conversely one can group leaves of each state into a subtree and connect the groups by a binary tree, extending each state along the attachment to its group and filling the internal skeleton with one of the states. This attains $m-1$ changes, including the cases $m=1,2$ by using a constant tree or a single separating edge.
+
+Take a minimizing extension on $T$. Its monochromatic components correspond exactly to the blocks. Set $p_e=0$ inside them and $p_e=1/r$ on changed edges. At this boundary point each component draws an independent uniform state. Every column constant on each block has probability $r^{-m}$, and other columns have probability zero. Correctness is continuous, so weak improvement on the open box gives
+\[
+ 0\le r^{-m}\sum_{\sigma\ \mathrm{coarser\ than\ or\ equal\ to}\ \pi} z_\sigma(T).
+\]
+All strictly coarser terms vanish by induction. Thus $z_\pi(T)\ge0$ for every tree, and the sum over trees is zero by stochasticity. This proves the induction. Constancy of the likelihood within each group implies equal correctness at every parameter.
+\end{proof}
+
+\section{A signed test on ties}
+Suppose $n\ge5$ and $k\ge4$. Choose a recipient tree $A$. It has a cherry $H=(a,b)$ since otherwise the $n$ leaves would have distinct neighbors among $n-2$ internal vertices. The next vertex past the cherry parent has a nonpendant edge going away from the cherry, since otherwise the tree has only four leaves. At this edge the incident groups have skeleton $HC\mid DE$ with $C,D,E$ nonempty clades, possibly single leaves. Interchange $C,D$ to give a second tree $B$ with skeleton $HD\mid CE$.
+
+Use a binary subalphabet, denoted by signs $+1,-1$. A special site has opposite signs at $a,b$ and is constant on each of $C,D,E$. Denote its signs at $a,C,D,E$ by $h,c,d,e$. Write $hc,de,hd,ce$ for the corresponding products, taken to be zero outside special sites. Also put $J=hc\,\ind_{\{c=d=e\}}$ on special sites and zero elsewhere. An anchor has one prescribed sign on $a,b$ and the opposite sign on all remaining leaves. Write $I$ for its indicator. Use subscripts to designate sites and put
+\[
+ \begin{aligned}
+ W&=(hc)_1(de)_2+(de)_1(hc)_2-(hd)_1(ce)_2-(ce)_1(hd)_2,\\
+ Y&=W J_3\prod_{i=4}^k I_i .
+ \end{aligned}
+\]
+
+\begin{lemma}\label{ties}
+The statistic $Y$ takes values in $\{0,4,-4\}$. Wherever it is nonzero, both $A$ and $B$ minimize parsimony.
+\end{lemma}
+\begin{proof}
+For special sites the factorization
+\[
+ W=(h_1e_2-h_2e_1)(c_1d_2-d_1c_2)
+\]
+gives the value assertion. Suppose $Y\ne0$. A special site costs one change on either target when $c=d=e$, and two otherwise. The cherry requires one change, and a nonconstant outside triple requires another on an edge-disjoint subtree. For an extension, fill the outside skeleton with the majority sign and the cherry parent with that same sign. Homogeneous clades add no changes beyond those needed at their attachments.
+
+Consider any competitor restricted to $a,b$ and one fixed representative of each outside group. Restricting an assignment and suppressing degree-two vertices cannot increase its change count. A saving on a special site therefore requires a nonconstant triple and score one on the restriction. The minority leaf of the outside triple must form a cherry with the member of $H$ having its sign. Indeed these two leaves are the smaller class of a $2$ versus $3$ split.
+
+For $W\ne0$, exactly one site has $c=d$, and exactly one has $h=e$. If both outside triples are nonconstant, the site with $c=d$ has minority $E$ and the other site has minority $C$ or $D$. The first minority agrees with $a$ precisely when $h=e$. The other agrees with $a$ precisely when $h\ne e$. Thus the two required cherries would use the same member of $H$ with different partners. This is impossible. Site three has constant outside triple. Hence a competitor can save at most one change in total on the special sites.
+
+Any competitor making such a saving lacks the original cherry, since a full cherry survives the restriction. Each anchor then costs at least two changes instead of one. There is at least one anchor, which offsets the possible saving.
+\end{proof}
+
+\section{Sign of the expected transfer}
+\begin{lemma}\label{sign}
+On $A$ the mean of $Y$ is nonnegative and on $B$ it is nonpositive. On either tree the inequality is strict whenever the two pendant probabilities at $a,b$ differ.
+\end{lemma}
+\begin{proof}
+Root $A$ at the central endpoint adjacent to $H,C$ and call its state $S$. Write $S'$ for the state at the opposite endpoint. Put $\beta=2/r$, $t=\theta_{\rm central}$ and $\rho=t+(1-t)\beta$. Each endpoint is uniform. Given a binary state at one end, the other is binary with probability $\rho$. The conditional expectation of its sign, extended by zero outside the binary states, is $t$ times the first sign.
+
+For each of the four attached groups assign a signed output, its observed sign if it meets the special-site condition in that group, zero otherwise. Thus $H$ outputs the sign at $a$ exactly when $a,b$ show opposite binary signs. For a binary endpoint the probabilities of nonzero outputs are $H,C,D,E$ respectively, using the group letters also for these masses. For an endpoint outside the binary states write $H_0,C_0,D_0,E_0$. With $r=2$ these latter terms have coefficient zero and can take arbitrary positive values. Given a binary endpoint, expected outputs equal its sign times $u,v,w,z$ respectively. Given any other state the expectations vanish by symmetry.
+
+All masses are positive. For a homogeneous clade, the likelihood of a specified common state is strictly greater when the endpoint has that state than when it has a different state. At a pendant edge the difference is $\theta_e>0$. At a fork the two likelihoods multiply componentwise and the strict inequality persists. Passing through the stem multiplies their difference by its $\theta_e$. This proves $v,w,z>0$. At the cherry parent, subtracting the two opposite-sign probabilities for a fixed binary parent gives $p_b-p_a$. Passing through its stem gives
+\[
+ u=\theta_{\rm stem}(p_b-p_a).
+\]
+
+Put $L=\rho HC+(1-\rho)H_0C_0$ and $R=\rho DE+(1-\rho)D_0E_0$.
+Conditional independence at the central endpoints gives
+\[
+\begin{array}{ll}
+ \E[hc]=\beta uvR, & \E[de]=\beta wzL,\\
+ \E[hd]=\beta tuwCE, & \E[ce]=\beta tvzHD .
+\end{array}
+\]
+For instance $hc$ needs both other clades to be valid, yielding the factor $R$. In $hd$ the signs force both endpoints to be binary, leaving masses $C,E$ and the sign correlation $\beta t$. On special observations $4J=hc+hd+he+hcde$. The same conditioning gives
+\[
+ \E[J]=\beta u M,\qquad M=(vR+twCE+tzCD+\rho vwz)/4>0 .
+\]
+Consequently, with $\alpha=\pr(I=1)>0$, independence of sites gives
+\[
+\begin{aligned}
+ \E[Y]
+ &=2\alpha^{k-3}\E[J]\big(\E[hc]\E[de]-\E[hd]\E[ce]\big)\\
+ &=2\alpha^{k-3}\beta^3 u^2 vwz M\, (RL-t^2 HCDE).
+\end{aligned}
+\]
+The last factor is positive because $\rho>t$, $R\ge\rho DE$ and $L\ge\rho HC$. On $B$, interchanging the names $C,D$ negates $W$ and preserves $J$ and the anchor. The same calculation therefore gives the opposite sign there.
+\end{proof}
+
+\section{Opposite decisions in the same experiment}
+\begin{theorem}\label{switch}
+For $n\ge5$, $k\ge4$ and $r\ge2$ in the stated model, some deterministic MP rule is dominated by another deterministic MP rule. Every MP rule assigning positive probability to each minimizer is dominated by a rule with the same support and strict gain on an open dense set of branch vectors for each topology.
+\end{theorem}
+\begin{proof}
+Fix $A,B$ as above. Where $Y=4$, choose $B$ in the first deterministic rule and $A$ in the second. Where $Y=-4$, reverse those choices. Where $Y=0$, use the same fixed priority in both rules. Lemma~\ref{ties} makes both rules MP. Their difference in correctness is $\E[Y]/4$ on $A$, its negative evaluated on $B$, and zero elsewhere. Lemma~\ref{sign} gives dominance.
+
+For a rule with positive probability on every minimizer, form one signed table per recipient $A$ by adding $Y$ at $A$ and subtracting $Y$ at its partner $B$. Sum these tables over $A$. The sum has zero row totals and vanishes off the minimizers by Lemma~\ref{ties}. A sufficiently small positive multiple added to the rule preserves its support by the argument of Theorem~\ref{support}. Every summand has nonnegative expected gain on each tree. For each true tree the summand targeting it has positive gain off the equality of the selected pendant parameters. This complement is open dense, since one may perturb one of those parameters by an arbitrarily small amount inside the legal interval. Continuity gives openness of the whole strict-gain set.
+\end{proof}
+
+For uniform tie breaking the competitor can be averaged over permutations of sites, leaves and states. Relabelling preserves the baseline and permutes the model, so every summand is weakly better and the identity summand retains its strict gains. If a method is defined across experiment sizes, the competing rule can agree with it outside the sizes of Theorem~\ref{switch}. For smaller fixed experiments Theorem~\ref{support} still applies. The bound of four sites is sufficient, and the argument makes no assertion of optimality. Steel's question about maximum likelihood is separate.
+
+\section{Formal correspondence}
+The Lean model represents each unrooted binary topology once up to internal relabelling. It sums the uniform root factor times the edge probabilities over all histories that agree with each column. The support criterion and fixed-priority theorem are proved directly for this finite experiment. Algorithmic quantifier elimination is a cited result.
+
+For the single-site theorem Lean proves the induction given constant likelihood on classes and the triangular family of limiting laws. The partition and convex-extension argument supplies these facts. For the signed test Lean proves the conflict and compensation argument from the local restriction bounds, the product and square identities from the conditional moments, the density step from the pendant factor, and the stochastic and deterministic transfers. The existence of the cherry decomposition, the graph restriction bounds and the conditional moment derivation in Lemma~\ref{sign} are manuscript arguments. The independent rational checks in \texttt{checks/verify.py} enumerate small instances of these calculations.
+
+\begin{thebibliography}{9}
+\bibitem{steel} M. Steel, \emph{Phylogenetics: Challenges and Conjectures}, problem SC3, pp.~5--6. \href{https://www.math.canterbury.ac.nz/~m.steel/Non_UC/files/research/conjectures_updated.pdf}{Problem list}.
+\bibitem{basu} S. Basu, \emph{Algorithms in real algebraic geometry: A survey}, Section 2.1. \href{https://www.math.purdue.edu/~sbasu/raag_survey2011_final-sep4-2014.pdf}{Survey}.
+\bibitem{ts} C. Tuffley and M. Steel, Links between maximum likelihood and maximum parsimony under a simple model of site substitution. \emph{Bull. Math. Biol.} 59 (1997), 581--607. \href{https://pubmed.ncbi.nlm.nih.gov/9172826/}{Publication}.
+\bibitem{ft} M. Fischer and B. Thatte, Revisiting an equivalence between maximum parsimony and maximum likelihood methods in phylogenetics. \href{https://arxiv.org/abs/0808.3609}{arXiv:0808.3609}, Proposition 3.4 and Theorem 3.5.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,282 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amsthm,amssymb,booktabs,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{example}{Example}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Pp}{\mathbb{P}}
+\title{Species-tree prior sensitivity in joint gene-tree posteriors}
+\author{The-Anh Vu-Le\\\small Research directed by The-Anh Vu-Le with Codex assistance}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Changing the species-tree prior reweights the joint posterior of species and gene
+histories. For a finite menu of species histories we characterize exactly when this
+changes a joint gene-tree summary, give observable contrasts that reconstruct
+the posterior weights, and bound the transmission of prior changes in total
+variation. The reconstruction criterion allows different conditional laws at
+different loci. For a menu of size \(d\), \(d-1\) loci suffice under pairwise
+separation at all loci, and fewer do not suffice in general even for rooted
+triples under the multispecies coalescent. An exact two-locus example reverses
+the most probable species topology and changes the joint gene-topology posterior
+while preserving every single-locus gene-topology posterior.
+\end{abstract}
+
+\section{Question and setting}
+Liu and Pearl \cite[Discussion, pp.~512--513]{lp} ask how alternatives to
+the birth--death species-tree prior affect estimated species trees and the
+joint distribution of gene trees. Rannala and Yang \cite[pp.~831--833, Fig.~5
+and Table~1]{ry} changed the species-topology prior between a uniform distribution
+on ranked labeled histories and a uniform distribution on rooted topologies.
+They compared species clade recovery and the size of 99\% species-tree
+credible sets and found varying effects by tree shape and informativeness.
+These are comparisons of the species-tree marginal. Edwards, Liu and Pearl
+\cite[Methods and Figs.~1--2]{elp} compared independent and jointly constrained
+gene analyses. Those comparisons change the hierarchy across loci. We keep
+that hierarchy fixed and measure the effect of changing only the species prior.
+
+Let \(S\) be a species history, including any shared quantities necessary for
+conditional independence, with prior \(\pi\). Let \(G\) be the gene-history
+vector and \(y\) the fixed observed data. Fix the conditional kernel of
+\((G,y)\) given \(S\), including any conditional nuisance-parameter priors.
+Assume the evidence under each prior is finite and positive. All posterior
+probabilities below are at this fixed \(y\). In the finite-menu sections the
+candidate set \(\mathcal S\) is fixed with \(d\ge 2\) histories. For the
+conditionally independent case, each candidate has a product posterior for
+a vector \(X=(X_j)_{j=1}^L\) of finite gene-history summaries, with factors
+\(q_{sj}\) on \(\mathcal X_j\). This holds, for example, for independent loci
+with local likelihoods after conditioning on the species history and shared
+parameters. Mixing over those shared parameters within a candidate can
+break the product assumption. They must be held fixed or included in the menu.
+
+\section{Exact reweighting and a finite calculation}
+\begin{theorem}[Prior change]
+Let \(Q_0\) and \(Q_1\) be the joint posteriors of \((S,G)\) and
+\(\pi_1\ll\pi_0\) with density \(r=d\pi_1/d\pi_0\). Put
+\(c=\E_{Q_0}r(S)\). Then \(0<c<\infty\), the joint posterior density ratio
+is \(r(S)/c\), and for any gene-history summary \(X=h(G)\),
+\[
+\frac{dQ_1^X}{dQ_0^X}(x)=\frac{\E_{Q_0}[r(S)\mid X=x]}{c}.
+\]
+In particular, the summary law is unchanged exactly when the conditional
+expectation equals \(c\) almost surely, and
+\[
+\TV(Q_1^X,Q_0^X)
+=\frac12\E_{Q_0}\left|\E_{Q_0}[r(S)/c-1\mid X]\right|
+\le\TV(Q_1^S,Q_0^S).
+\]
+Equality holds exactly when for almost every \(x\) the conditional signed
+weight \(r(S)-c\) has constant weak sign given \(X=x\).
+\end{theorem}
+\begin{proof}
+Bayes' rule multiplies the unnormalized joint posterior by \(r(S)\), with
+normalizing ratio equal to \(c\), the ratio of the two evidences. Integration
+of this density against a test function of \(X\) gives the conditional
+expectation. The distance and inequality follow from the density formula
+and conditional Jensen's inequality. For a real integrable random variable,
+the gap between its conditional mean absolute value and the absolute value
+of its conditional mean is twice the smaller of the conditional means of its
+positive and negative parts. Its vanishing is precisely the stated sign
+condition.
+\end{proof}
+
+On a finite menu write \(Z_s\) for the likelihood of \(y\) at candidate
+\(s\), and let \(w_i(s)=\pi_i(s)Z_s/\sum_t\pi_i(t)Z_t\). Discard candidates
+with \(Z_s=0\). For any two priors on the menu with positive evidence the
+gene posterior is
+\[
+M_w(x)=\sum_s w(s)P_s(x),\qquad P_s(x)=\Pp[X=x\mid S=s,y].
+\]
+Thus the gene law stays fixed exactly when \(w_1-w_0\) is in the kernel of the
+matrix with columns \(P_s\). This also applies when the priors have
+different supports in the menu. If \(Z_s>0\) throughout the menu then
+\(\pi(s)\propto w(s)/Z_s\) realizes any desired posterior weights.
+In the product case \(P_s=\bigotimes_jq_{sj}\), a probability for a
+rectangular event \(\{X_j\in A_j\ \forall j\in J\}\) is
+\(\sum_s w(s)\prod_{j\in J}q_{sj}(A_j)\). For \(b=\max_j|\mathcal X_j|\)
+this takes \(O(d|J|b)\) arithmetic operations given the conditional tables.
+The same tables suffice for every change of species prior. A zero-evidence
+candidate has no posterior weight, and reweighting baseline posterior draws
+cannot create weight on a candidate absent from that baseline.
+
+\section{Reconstructing the change from the joint posterior}
+\begin{theorem}[Matching loci to rival candidates]
+\label{th:match}
+Fix \(s\). Suppose each rival \(t\ne s\) can be assigned a distinct locus
+\(j(t)\) at which \(q_{s,j(t)}\ne q_{t,j(t)}\). Put
+\(D_s=\prod_{t\ne s}\TV(q_{s,j(t)},q_{t,j(t)})>0\).
+There exists a contrast \(F_s\colon\prod_j\mathcal X_j\to[-1,1]\),
+involving only the assigned loci, such that \(\E_{M_w}F_s=w(s)D_s\)
+for every \(w\). In particular,
+\[
+ |w_1(s)-w_0(s)|\le
+ \frac{2\TV(M_{w_1},M_{w_0})}{D_s}.
+\]
+If the condition holds for every \(s\), the joint law identifies all weights.
+In particular \(L\ge d-1\) suffices when every locus distinguishes every
+pair of candidates.
+\end{theorem}
+\begin{proof}
+For each rival choose the set \(A_t\) on which \(q_{s,j(t)}(x)>q_{t,j(t)}(x)\).
+The centered indicator
+\(f_t=1_{A_t}-q_{t,j(t)}(A_t)\) has mean zero under that rival and mean
+\(\TV(q_{s,j(t)},q_{t,j(t)})\) under candidate \(s\).
+Set \(F_s(x)=\prod_{t\ne s}f_t(x_{j(t)})\). Distinct loci and conditional
+independence give the product of expectations. Every rival has a zero
+factor, and candidate \(s\) has mean \(D_s\). The total variation bound
+follows from \(|F_s|\le1\).
+\end{proof}
+A bipartite matching between rivals and loci tests the condition for each
+candidate even when some locus summaries fail to separate some pairs.
+For tabulated models with a positive likelihood \(\ell_j(x)\) that depends
+on the summary only, the map \(p\mapsto q\propto\ell_j p\) is injective,
+with inverse \(q\mapsto p\propto q/\ell_j\), so positivity preserves
+the distinctions between the pre-data conditional laws at that locus.
+Lemma~5.3 of Vandermeulen and Scott \cite{vs} establishes linear independence
+for repeated tensor powers of pairwise non-collinear vectors. Theorem
+\ref{th:match} gives explicit contrasts and a conditioning bound for fixed,
+known component laws that can vary by locus.
+
+\begin{theorem}[Sharp worst-case locus count]
+\label{th:sharp}
+For each \(d\ge2\) and \(0\le L<d-1\), there are \(d\) distinct dated
+species candidates with the same rooted triple topology and a common
+informative positive binary observation model at every locus such that
+every locus separates every pair and two strictly positive priors give
+different species weights but identical joint gene topology laws at \(L\)
+loci.
+\end{theorem}
+\begin{proof}
+Use one lineage per species and let \(a\) be the matching gene topology.
+At internal length \(t>0\) its probability is \(p=1-\tfrac23e^{-t}\)
+and each of the other two probabilities is \((1-p)/2\).
+Indeed, the two closest lineages coalesce in the internal branch with
+probability \(1-e^{-t}\). In the complement all three first pairs are
+equiprobable in the root population \cite{yz}.
+For observed binary outcome 1, use likelihood \(2/3\) if the gene topology
+is \(a\) and \(1/3\) otherwise. Then \(q(a)=2p/(1+p)\), which ranges
+over \((1/2,1)\), and both other probabilities equal \((1-q(a))/2\).
+Choose \(d\) equally spaced values of \(q(a)\) in this interval.
+Each joint outcome probability under a candidate is a polynomial in \(q(a)\)
+of degree at most \(L\). The signed vector with entries
+\((-1)^i\binom{d-1}{i}\) for \(0\le i<d\) kills every such polynomial
+by the \((d-1)\)st finite difference. It also sums to zero. Perturb uniform
+posterior weights by a sufficiently small nonzero multiple of this vector
+to get a second strictly positive weight vector. Both are realized by
+strictly positive priors via the inverse evidence weights. If \(L=0\),
+the separation requirement over loci is vacuous and the joint law has
+only the empty outcome.
+\end{proof}
+
+\begin{theorem}[Separation in total variation]
+\label{th:decoder}
+For product components put
+\[
+ B_{st,j}=\sum_{x\in\mathcal X_j}\sqrt{q_{sj}(x)q_{tj}(x)},\qquad
+ e=\max_s\sum_{t\ne s}\prod_j B_{st,j}.
+\]
+For any two weight vectors,
+\[
+0\le\TV(w_1,w_0)-\TV(M_{w_1},M_{w_0})
+\le 2e\,\TV(w_1,w_0).
+\]
+Thus, for example, if \(B_{st,j}\le\rho<1\) at each locus and for each
+distinct pair, the fractional loss is at most \(2(d-1)\rho^L\).
+\end{theorem}
+\begin{proof}
+Decode a joint outcome \(x\) to a maximum-likelihood candidate
+\(\widehat s(x)\in\arg\max_sP_s(x)\), using fixed tie-breaking.
+Under candidate \(s\), any decoding error requires \(P_t(x)\ge P_s(x)\)
+for a rival. On that set \(P_s(x)\le\sqrt{P_s(x)P_t(x)}\).
+A union bound and the product formula give error probability at most \(e\).
+The distance between the decoded law under \(s\) and point mass at \(s\)
+is its error probability. Hence if \(\Delta=w_1-w_0\) and \(D\) denotes
+the decoder acting linearly on signed measures, the triangle inequality
+gives \(\tfrac12\|\Delta-D(M_{w_1}-M_{w_0})\|_1\le
+e\sum_s|\Delta(s)|\).
+A stochastic map contracts total variation, both for the decoder and for
+\(w\mapsto M_w\), which proves the bounds. This is a comparison at each
+fixed set of data and laws. It is compatible with species posterior weights
+from both priors concentrating on the same history as more data arrive.
+\end{proof}
+
+\section{A two-locus prior perturbation that reverses the MAP species topology}
+\begin{example}
+Label the three rooted topologies \(a,b,c\). The first two candidate
+species trees in the table have topology \(a\) and different internal
+lengths, and the last two have topologies \(b,c\), respectively. Assign the
+internal lengths by the matching gene probability \(p_{\mathrm{match}}\).
+Use the same binary observation model as in Theorem~\ref{th:sharp}, rewarding
+gene topology \(a\) regardless of the species topology, and observe 1 at
+each of two independent loci.
+\[
+\begin{array}{ccccrr}
+\toprule
+\text{species topology}&p_{\mathrm{match}} & p(a) & q(a) &
+1000 w_0 & 1000 w_1\\
+\midrule
+a & 1/2 & 1/2 & 2/3 & 304 & 196\\
+a & 2/3 & 2/3 & 4/5 & 50 & 130\\
+b & 2/3 & 1/6 & 2/7 & 333 & 347\\
+c & 2/3 & 1/6 & 2/7 & 313 & 327\\
+\bottomrule
+\end{array}
+\]
+All lengths are positive. Strictly positive priors producing the tabulated
+posterior weights are \(\pi_i(s)\propto w_i(s) / [(1+p_s(a))/3]^2\).
+The MAP topology is \(a\) under the first prior and \(b\) under the second.
+The signed weight change is \(2(-54,40,7,7)/1000\). This sums to zero
+and annihilates the column of \(q(a)\) values. Since the first two candidates
+are symmetric between \(b,c\), and the last two swap \(b,c\) and have
+the same signed change, the marginal probabilities for \(b,c\) are
+unchanged as well. Yet
+\[
+\begin{aligned}
+ &\Pp_1(X_1=X_2=a\mid y)-\Pp_0(X_1=X_2=a\mid y)\\
+ &\qquad=\sum_s(w_1(s)-w_0(s))q_s(a)^2=\frac{24}{4375}.
+\end{aligned}
+\]
+The example changes the prior alone and the observation is a synthetic,
+noisy topology report. Agreement on any one-locus marginal need not
+survive across loci.
+\end{example}
+
+The finite-menu results determine sensitivity given the component laws
+and likelihoods. They do not measure the empirical accuracy of morphology-
+informed priors or compare continuous birth--death priors on any sequence
+data set. The first theorem applies to absolutely continuous changes
+of such priors when the conditional hierarchy is shared. In continuous
+models, estimation from posterior samples also depends on overlap and
+on the convergence of the baseline sampler.
+
+\section*{Attribution and formalization}
+Liang Liu and Dennis K. Pearl posed the source question. Bruce Rannala and
+Ziheng Yang carried out the cited species-prior comparison. Codex assisted
+with the literature audit, arguments, draft and checks under The-Anh Vu-Le's
+direction. The draft Lean project records the finite reweighting calculation,
+the contraction and sign criterion, the matching contrast and bound, the
+sharp locus count for finite trio tables, the decoder bound and the rational
+example. The measure-theoretic extension and conversion between trio
+probabilities and coalescent times are in the paper. Lean and Comparator
+compilation are deferred.
+
+\begin{thebibliography}{9}
+\bibitem{lp} L. Liu and D. K. Pearl. Species trees from gene trees:
+reconstructing Bayesian posterior distributions of a species phylogeny
+using estimated gene tree distributions. \emph{Systematic Biology}
+56:504--514, 2007. \href{https://doi.org/10.1080/10635150701429982}{DOI}.
+\bibitem{ry} B. Rannala and Z. Yang. Efficient Bayesian species tree inference
+under the multispecies coalescent. \emph{Systematic Biology} 66:823--842, 2017.
+\href{https://doi.org/10.1093/sysbio/syw119}{DOI}.
+\bibitem{elp} S. V. Edwards, L. Liu and D. K. Pearl. High-resolution species
+trees without concatenation. \emph{PNAS} 104:5936--5941, 2007.
+\href{https://doi.org/10.1073/pnas.0607004104}{DOI}.
+\bibitem{vs} R. A. Vandermeulen and C. D. Scott. An operator theoretic approach
+to nonparametric mixture models. \emph{Annals of Statistics} 47:2704--2733,
+2019. \href{https://doi.org/10.1214/18-AOS1762}{DOI}.
+\bibitem{yz} T. Zhu and Z. Yang. Complexity of the simplest species tree problem.
+\emph{Molecular Biology and Evolution} 38:3993--4009, 2021.
+\href{https://doi.org/10.1093/molbev/msab009}{DOI}.
+\end{thebibliography}
+\end{document}

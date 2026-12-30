@@ -1,139 +1,846 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
-version: "v0.4"
-
+version: v0.4
 project:
-  name: "Replicated-sample bounds for phylogenetic logDet triples"
-  description: >-
-    Actual finite probability laws for arbitrarily many sister replicates imply a
-    positive semidefinite Schur residual, a determinant inequality, and a normalized
-    logDet sister coordinate at most one half. The proof starts with nonnegative
-    normalized site weights and explicit pairwise moments. The original NMSC
-    application is discussed separately: its sampling-consistency bridge is not
-    mechanized, so this is partial progress on catalogue question allman2022.2.
-  authors: ["The-Anh Vu-Le"]
-  license: "Apache-2.0"
-  responsible_maintainers: ["The-Anh Vu-Le"]
-
+  name: Which logDet triples can a level-1 species network produce?
+  description: For the ultrametric level-1 coalescent model on a rooted triple, the normalized sister coordinate
+    of a 3₂-cycle ranges over (0, 1/2). The raw distances have a strict triangle bound on this cycle and on
+    a 4-cycle with both side taxa on the same arm. A 4-cycle with one side taxon on each arm satisfies a different
+    inequality in determinant ratios. The manuscript characterizes the raw and normalized regions and constructs
+    a reversible single-class model at every allowed point for each fixed alphabet size.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
 classification:
-  arxiv: ["q-bio.PE", "math.PR"]
-  msc2020: ["92D15", "60B20", "15A45"]
-
+  arxiv:
+  - q-bio.PE
+  - math.PR
+  msc2020:
+  - 92D15
+  - 60B20
+  - 15A45
 sources:
-  - title: "Replicated-sample bounds for phylogenetic logDet triples"
-    authors: ["The-Anh Vu-Le"]
-    type: original-proof
-    location: "https://github.com/vltanh/phylogenetics-open-questions/tree/research/network-estimation-round2-2026-11-29/allman2022.2-logdet-triangle-bound"
-    relationship: other
-    note: >-
-      The accompanying docs/paper.pdf. Every numbered statement is proved in Lean;
-      the clearly labeled NMSC application section is unmechanized mathematical
-      discussion rather than a formalized source-model corollary.
-  - title: "Identifiability of species network topologies from genomic sequences using the logDet distance"
-    authors: ["Elizabeth S. Allman", "Hector Baños", "John A. Rhodes"]
-    id: "doi:10.1007/s00285-022-01734-2"
-    type: article
-    location: "Journal of Mathematical Biology 84 (2022), 35"
-    relationship: background
-    note: >-
-      Proposition 4 gives the repeated distance; Proposition 9 attains normalized
-      sister coordinates in (0,1/2); Figure 13 leaves the extension beyond 1/2 open.
-      This source does not directly supply the finite-law replication hypothesis.
-    author_endorsement: not-contacted
-
+- title: Which logDet triples can a level-1 species network produce?
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.tex
+  relationship: other
+  note: Lean proves the first successful merger identities for a triangle, matrix exponential and site inequalities,
+    strict Schur bound, averaged order, rooted 4-cycle conditions, generator, exponential waiting-time transforms
+    and exact scalar witness equivalences for raw and normalized triples. A separate finite-law theorem gives
+    a weak bound from arbitrary sister replication.
+- title: Identifiability of species network topologies from genomic sequences using the logDet distance
+  authors:
+  - Elizabeth S. Allman
+  - Hector Baños
+  - John A. Rhodes
+  id: doi:10.1007/s00285-022-01734-2
+  type: article
+  location: Journal of Mathematical Biology 84 (2022), 35
+  relationship: background
+  note: The pair process and mixture are defined in Section 2. Proposition 4 gives the equality of the outgroup
+    distances. Section 7 asks about raw distances and Figure 13 about the normalized triangle boundary.
+  author_endorsement: not-contacted
 related_formalizations: []
-
 status:
-  scope: >-
-    All numbered results of the accompanying paper: exact finite second moment;
-    symmetry and block positive semidefiniteness; Schur residual; principal-minor
-    nonnegativity; determinant, logDet, and normalized-distance bounds; and the
-    compatibility obstruction. Hypotheses are finite site laws for every n,
-    not a formal definition of the structured network coalescent. NMSC leaf
-    replication, strict endpoint classification, and finite-sample calibration
-    are outside this formalization.
+  scope: Catalogue questions allman2022.1 and allman2022.2 concern population distances under the mixture
+    of coalescent mixtures in Allman, Baños and Rhodes (2022). The model uses binary ultrametric rooted level-1
+    networks, independent parent choices, positive tree lengths, nonnegative hybrid lengths and a common substitution
+    clock within each class.
   sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
-
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+  question_status: Claimed
+  result_status: Claimed
+  compiled: true
 automation:
   methods:
-    - method: agent
-      models: ["GPT-6 Astra Pro"]
-      framework: "OpenAI Codex"
-      tool_setup: >-
-        Parallel research session. This track screened older quartet-inference
-        questions, audited source and later literature, developed the finite-law
-        theorem, wrote the Lean proof and paper, and supplied independent exact
-        and numerical checks. The parent agent reviewed scope and paper alignment.
-      cost:
-        wall_time: "not tracked"
-        spend_usd: "not tracked"
-        hardware: "shared Linux executor and clean CI"
-      prompting_notes: >-
-        Select theoretical network-estimation questions, prioritize tractable
-        substantive results, provide matching Lean and paper, and prepare Palomar.
-  spend_usd: "not tracked"
-  notes: >-
-    No original-author endorsement or external human mathematical review is claimed.
-    The finite-law theorem is kernel checked. The NMSC bridge remains unmechanized
-    and the catalogue question is not claimed to be fully resolved.
-
+  - method: agent
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lean and Mathlib, declaration axiom audit, Comparator and independent tests.
+    prompting_notes: Check common-tail coupling, fixed alphabet size, strict endpoints, root placement, positive
+      generator parameters and raw versus normalized coordinates.
+  notes: Challenge imports shared definitions. Solution imports the proof library.
 fidelity:
-  divergences: >-
-    None for the numbered finite-law results: definitions and proofs match the
-    paper. Section 5 explicitly discusses a proposed NMSC model bridge outside
-    the formalization; it is not represented as a formalized theorem.
-
+  divergences: The formalization starts at the pair experiments, ordered matrices and explicit scalar witnesses.
+    The manuscript uses the source model to restrict a genealogy to a pair, interpret the topology and implement
+    the age and population choices on each network. Construction of a graph-valued coalescent, its sampling
+    consistency theorem, numerical examples and Python checks are outside the kernel proofs.
 review:
-  status: self-assessed
-  reviewers: ["none"]
-  notes: >-
-    Parent-agent review checked the source-model boundary and paper/main-proof
-    correspondence. Exact statement and definition-closure checks are included.
-    No external person has reviewed the mathematical argument.
-
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: An axiom audit covers the library and Solution. Independent tests check exact boundaries, site matrices
+    from reversible classes, constructed triples, mixture inequalities and replicated finite laws.
 alignment:
-  namespace: "LogDetBoundChallenge"
+  namespace: LogDetBoundChallenge
   statements:
-    - source: "Lemma 2.1"
-      lean: "LogDetBoundChallenge.score_second_moment"
-      module: "LogDetBound.Solution"
-      status: proved
-    - source: "Proposition 2.2, symmetry"
-      lean: "LogDetBoundChallenge.replicated_symmetric"
-      module: "LogDetBound.Solution"
-      status: proved
-    - source: "Proposition 2.2, block positivity"
-      lean: "LogDetBoundChallenge.replicated_block_posSemidef"
-      module: "LogDetBound.Solution"
-      status: proved
-    - source: "Corollary 2.3"
-      lean: "LogDetBoundChallenge.replicated_schur_posSemidef"
-      module: "LogDetBound.Solution"
-      status: proved
-    - source: "Proposition 4.1"
-      lean: "LogDetBoundChallenge.replicated_principal_minor_nonnegative"
-      module: "LogDetBound.Solution"
-      status: proved
-    - source: "Theorem 3.1"
-      lean: "LogDetBoundChallenge.replicated_determinant_bound"
-      module: "LogDetBound.Solution"
-      status: proved
-    - source: "Corollary 3.2, determinant positivity"
-      lean: "LogDetBoundChallenge.replicated_det_pos"
-      module: "LogDetBound.Solution"
-      status: proved
-    - source: "Corollary 3.2, distance bound"
-      lean: "LogDetBoundChallenge.replicated_logDet_bound"
-      module: "LogDetBound.Solution"
-      status: proved
-    - source: "Corollary 3.2, normalized bound"
-      lean: "LogDetBoundChallenge.normalized_sister_le_half"
-      module: "LogDetBound.Solution"
-      status: proved
-    - source: "Corollary 4.2"
-      lean: "LogDetBoundChallenge.beyond_half_not_replicable"
-      module: "LogDetBound.Solution"
-      status: proved
-
-acknowledgements: "Lean 4 and Mathlib."
+  - source: lem:exp
+    lean: LogDetBoundChallenge.exp_series
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:exp
+    lean: LogDetBoundChallenge.exp_null_vector
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:exp
+    lean: LogDetBoundChallenge.powers_nonneg
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:exp
+    lean: LogDetBoundChallenge.exp_entry_pos
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:exp
+    lean: LogDetBoundChallenge.exp_shift
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:clock
+    lean: LogDetBoundChallenge.positive_stationary
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:clock
+    lean: LogDetBoundChallenge.transition_positive
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:clock
+    lean: LogDetBoundChallenge.transition_zero
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:clock
+    lean: LogDetBoundChallenge.transition_kernel
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:clock
+    lean: LogDetBoundChallenge.transition_compose
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:clock
+    lean: LogDetBoundChallenge.transition_unit
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:site
+    lean: LogDetBoundChallenge.row_variance
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:site
+    lean: LogDetBoundChallenge.kernel_contraction
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:site
+    lean: LogDetBoundChallenge.diagonal_square
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:site
+    lean: LogDetBoundChallenge.pair_bilinear
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:site
+    lean: LogDetBoundChallenge.pair_square
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:site
+    lean: LogDetBoundChallenge.pair_monotone
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:site
+    lean: LogDetBoundChallenge.pair_marginal_bound
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:site
+    lean: LogDetBoundChallenge.pair_strict
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:site
+    lean: LogDetBoundChallenge.pair_symmetric
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:site
+    lean: LogDetBoundChallenge.pair_positive
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:site
+    lean: LogDetBoundChallenge.pair_row
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:site
+    lean: LogDetBoundChallenge.pair_separation
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:site
+    lean: LogDetBoundChallenge.pair_comparison
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:route
+    lean: LogDetBoundChallenge.selection_bound
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:route
+    lean: LogDetBoundChallenge.selection_positive
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:route
+    lean: LogDetBoundChallenge.selection_constant
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:route
+    lean: LogDetBoundChallenge.outgroup_time_pos
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:route
+    lean: LogDetBoundChallenge.sister_time_pos
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:route
+    lean: LogDetBoundChallenge.sister_expansion
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:route
+    lean: LogDetBoundChallenge.cross_expansion
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:route
+    lean: LogDetBoundChallenge.conditional_symmetry
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:route
+    lean: LogDetBoundChallenge.sister_entry_pos
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:route
+    lean: LogDetBoundChallenge.sister_ceiling
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:route
+    lean: LogDetBoundChallenge.cross_strict
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:route
+    lean: LogDetBoundChallenge.conditional_rows
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:route
+    lean: LogDetBoundChallenge.cross_entry_pos
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:floor
+    lean: LogDetBoundChallenge.sister_floor
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:floor
+    lean: LogDetBoundChallenge.cross_formula
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:floor
+    lean: LogDetBoundChallenge.quadratic_expand
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:floor
+    lean: LogDetBoundChallenge.conditional_floor
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:floor
+    lean: LogDetBoundChallenge.conditional_block_nonneg
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:floor
+    lean: LogDetBoundChallenge.conditional_block_strict
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:integrate
+    lean: LogDetBoundChallenge.symmetric_positive
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:integrate
+    lean: LogDetBoundChallenge.average_strict
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:integrate
+    lean: LogDetBoundChallenge.average_bilinear
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:integrate
+    lean: LogDetBoundChallenge.average_marginal
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:integrate
+    lean: LogDetBoundChallenge.positive_marginal
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:integrate
+    lean: LogDetBoundChallenge.average_block
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:integrate
+    lean: LogDetBoundChallenge.average_symmetry
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:integrate
+    lean: LogDetBoundChallenge.average_trace
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:integrate
+    lean: LogDetBoundChallenge.average_pair_positive
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:integrate
+    lean: LogDetBoundChallenge.average_pair_order
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:prob
+    lean: LogDetBoundChallenge.entry_integrable
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:prob
+    lean: LogDetBoundChallenge.site_integrable
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:prob
+    lean: LogDetBoundChallenge.network_rows
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:prob
+    lean: LogDetBoundChallenge.network_total
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:network
+    lean: LogDetBoundChallenge.network_ceiling
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:network
+    lean: LogDetBoundChallenge.network_cross_strict
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:network
+    lean: LogDetBoundChallenge.network_entry_pos
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:network
+    lean: LogDetBoundChallenge.network_block_nonneg
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:network
+    lean: LogDetBoundChallenge.network_block_strict
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:network
+    lean: LogDetBoundChallenge.network_positive
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:network
+    lean: LogDetBoundChallenge.network_separation
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:unit
+    lean: LogDetBoundChallenge.unit_rigidity
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:unit
+    lean: LogDetBoundChallenge.one_le_det_of_sub_one_posSemidef
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:schur
+    lean: LogDetBoundChallenge.schur_rigidity
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:schur
+    lean: LogDetBoundChallenge.block_schur
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:schur
+    lean: LogDetBoundChallenge.block_equality
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:schur
+    lean: LogDetBoundChallenge.strict_block_bound
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:schur
+    lean: LogDetBoundChallenge.strict_ceiling
+    module: LogDetBound.Solution
+    status: formalized
+  - source: thm:strict
+    lean: LogDetBoundChallenge.distance_interval
+    module: LogDetBound.Solution
+    status: formalized
+  - source: thm:strict
+    lean: LogDetBoundChallenge.normalize_interval
+    module: LogDetBound.Solution
+    status: formalized
+  - source: thm:strict
+    lean: LogDetBoundChallenge.network_determinants
+    module: LogDetBound.Solution
+    status: formalized
+  - source: thm:strict
+    lean: LogDetBoundChallenge.network_distances
+    module: LogDetBound.Solution
+    status: formalized
+  - source: thm:strict
+    lean: LogDetBoundChallenge.normalized_triangle_strict
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:merger
+    lean: LogDetBoundChallenge.attempt_range
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:merger
+    lean: LogDetBoundChallenge.attempt_min
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:merger
+    lean: LogDetBoundChallenge.path_draw
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:merger
+    lean: LogDetBoundChallenge.path_law
+    module: LogDetBound.Solution
+    status: formalized
+  - source: thm:triangle
+    lean: LogDetBoundChallenge.population_law
+    module: LogDetBound.Solution
+    status: formalized
+  - source: thm:triangle
+    lean: LogDetBoundChallenge.population_marginal
+    module: LogDetBound.Solution
+    status: formalized
+  - source: thm:triangle
+    lean: LogDetBoundChallenge.population_triangle
+    module: LogDetBound.Solution
+    status: formalized
+  - source: thm:triangle
+    lean: LogDetBoundChallenge.triangle_range
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:order
+    lean: LogDetBoundChallenge.factor_positive
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:order
+    lean: LogDetBoundChallenge.whiten
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:order
+    lean: LogDetBoundChallenge.determinant_order
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:order
+    lean: LogDetBoundChallenge.inverse_order
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:order
+    lean: LogDetBoundChallenge.shift_identity
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:order
+    lean: LogDetBoundChallenge.add_ratio
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:order
+    lean: LogDetBoundChallenge.determinant_blend
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:chord
+    lean: LogDetBoundChallenge.chord_product
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:chord
+    lean: LogDetBoundChallenge.eigen_shift
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:chord
+    lean: LogDetBoundChallenge.determinant_chord
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:blend
+    lean: LogDetBoundChallenge.rises_trans
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:blend
+    lean: LogDetBoundChallenge.rises_positive
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:blend
+    lean: LogDetBoundChallenge.rises_det
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:blend
+    lean: LogDetBoundChallenge.blend_rises
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:blend
+    lean: LogDetBoundChallenge.blend_between
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:blend
+    lean: LogDetBoundChallenge.ratio_interval
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:blend
+    lean: LogDetBoundChallenge.ratio_order
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:blend
+    lean: LogDetBoundChallenge.coordinate_ratio
+    module: LogDetBound.Solution
+    status: formalized
+  - source: thm:four
+    lean: LogDetBoundChallenge.tree_range
+    module: LogDetBound.Solution
+    status: formalized
+  - source: thm:four
+    lean: LogDetBoundChallenge.blend_chord
+    module: LogDetBound.Solution
+    status: formalized
+  - source: thm:four
+    lean: LogDetBoundChallenge.balanced_range
+    module: LogDetBound.Solution
+    status: formalized
+  - source: thm:four
+    lean: LogDetBoundChallenge.skew_product
+    module: LogDetBound.Solution
+    status: formalized
+  - source: thm:four
+    lean: LogDetBoundChallenge.skew_range
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:proj
+    lean: LogDetBoundChallenge.mean_norm
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:proj
+    lean: LogDetBoundChallenge.contrast_norm
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:proj
+    lean: LogDetBoundChallenge.contrast_zero
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:proj
+    lean: LogDetBoundChallenge.projector_rank
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:proj
+    lean: LogDetBoundChallenge.mean_projector
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:proj
+    lean: LogDetBoundChallenge.fast_projector
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:proj
+    lean: LogDetBoundChallenge.orthogonal_pair
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:proj
+    lean: LogDetBoundChallenge.kernel_det
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:proj
+    lean: LogDetBoundChallenge.kernel_sum
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:proj
+    lean: LogDetBoundChallenge.generator_action
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:proj
+    lean: LogDetBoundChallenge.generator_trace
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:proj
+    lean: LogDetBoundChallenge.generator_row
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:proj
+    lean: LogDetBoundChallenge.generator_symmetry
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:proj
+    lean: LogDetBoundChallenge.generator_positive
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:proj
+    lean: LogDetBoundChallenge.rate_witness
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:modes
+    lean: LogDetBoundChallenge.exp_eigenmatrix
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:modes
+    lean: LogDetBoundChallenge.exp_generator
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:modes
+    lean: LogDetBoundChallenge.pair_modes
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:modes
+    lean: LogDetBoundChallenge.ratio_modes
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:modes
+    lean: LogDetBoundChallenge.kernel_mean
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:modes
+    lean: LogDetBoundChallenge.decay_integrable
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:modes
+    lean: LogDetBoundChallenge.population_ratio
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:laplace
+    lean: LogDetBoundChallenge.mode_integral
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:laplace
+    lean: LogDetBoundChallenge.stretch_integral
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:age
+    lean: LogDetBoundChallenge.mode_inverse
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:age
+    lean: LogDetBoundChallenge.age_order
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:age
+    lean: LogDetBoundChallenge.age_positive
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:age
+    lean: LogDetBoundChallenge.mode_root
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:age
+    lean: LogDetBoundChallenge.age_average
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:age
+    lean: LogDetBoundChallenge.mode_bounds
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:age
+    lean: LogDetBoundChallenge.mode_order
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:age
+    lean: LogDetBoundChallenge.between_bounds
+    module: LogDetBound.Solution
+    status: formalized
+  - source: thm:linear
+    lean: LogDetBoundChallenge.tree_markers
+    module: LogDetBound.Solution
+    status: formalized
+  - source: thm:linear
+    lean: LogDetBoundChallenge.tree_witness
+    module: LogDetBound.Solution
+    status: formalized
+  - source: thm:linear
+    lean: LogDetBoundChallenge.skew_markers
+    module: LogDetBound.Solution
+    status: formalized
+  - source: thm:linear
+    lean: LogDetBoundChallenge.skew_witness
+    module: LogDetBound.Solution
+    status: formalized
+  - source: thm:linear
+    lean: LogDetBoundChallenge.tree_inside
+    module: LogDetBound.Solution
+    status: formalized
+  - source: thm:linear
+    lean: LogDetBoundChallenge.skew_inside
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:early
+    lean: LogDetBoundChallenge.stretch_bounds
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:early
+    lean: LogDetBoundChallenge.hybrid_bounds
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:early
+    lean: LogDetBoundChallenge.triangle_inside
+    module: LogDetBound.Solution
+    status: formalized
+  - source: thm:early
+    lean: LogDetBoundChallenge.stretch_limit
+    module: LogDetBound.Solution
+    status: formalized
+  - source: thm:early
+    lean: LogDetBoundChallenge.early_limit
+    module: LogDetBound.Solution
+    status: formalized
+  - source: thm:early
+    lean: LogDetBoundChallenge.early_rate
+    module: LogDetBound.Solution
+    status: formalized
+  - source: thm:early
+    lean: LogDetBoundChallenge.triangle_markers
+    module: LogDetBound.Solution
+    status: formalized
+  - source: thm:early
+    lean: LogDetBoundChallenge.triangle_witness
+    module: LogDetBound.Solution
+    status: formalized
+  - source: thm:balanced
+    lean: LogDetBoundChallenge.top_ratio
+    module: LogDetBound.Solution
+    status: formalized
+  - source: thm:balanced
+    lean: LogDetBoundChallenge.balanced_peak
+    module: LogDetBound.Solution
+    status: formalized
+  - source: thm:balanced
+    lean: LogDetBoundChallenge.top_continuous
+    module: LogDetBound.Solution
+    status: formalized
+  - source: thm:balanced
+    lean: LogDetBoundChallenge.balanced_continuous
+    module: LogDetBound.Solution
+    status: formalized
+  - source: thm:balanced
+    lean: LogDetBoundChallenge.balanced_parameters
+    module: LogDetBound.Solution
+    status: formalized
+  - source: thm:balanced
+    lean: LogDetBoundChallenge.balanced_arm
+    module: LogDetBound.Solution
+    status: formalized
+  - source: thm:balanced
+    lean: LogDetBoundChallenge.balanced_witness
+    module: LogDetBound.Solution
+    status: formalized
+  - source: thm:balanced
+    lean: LogDetBoundChallenge.product_chord
+    module: LogDetBound.Solution
+    status: formalized
+  - source: thm:balanced
+    lean: LogDetBoundChallenge.balanced_bracket
+    module: LogDetBound.Solution
+    status: formalized
+  - source: thm:balanced
+    lean: LogDetBoundChallenge.balanced_inside
+    module: LogDetBound.Solution
+    status: formalized
+  - source: thm:raw
+    lean: LogDetBoundChallenge.raw_ranges
+    module: LogDetBound.Solution
+    status: formalized
+  - source: thm:raw
+    lean: LogDetBoundChallenge.coordinate_order
+    module: LogDetBound.Solution
+    status: formalized
+  - source: thm:raw
+    lean: LogDetBoundChallenge.coordinate_equal
+    module: LogDetBound.Solution
+    status: formalized
+  - source: thm:raw
+    lean: LogDetBoundChallenge.coordinate_one
+    module: LogDetBound.Solution
+    status: formalized
+  - source: thm:raw
+    lean: LogDetBoundChallenge.coordinate_sum
+    module: LogDetBound.Solution
+    status: formalized
+  - source: thm:raw
+    lean: LogDetBoundChallenge.distances_iff
+    module: LogDetBound.Solution
+    status: formalized
+  - source: cor:simplex
+    lean: LogDetBoundChallenge.cone_scale
+    module: LogDetBound.Solution
+    status: formalized
+  - source: cor:simplex
+    lean: LogDetBoundChallenge.coordinate_half
+    module: LogDetBound.Solution
+    status: formalized
+  - source: cor:simplex
+    lean: LogDetBoundChallenge.normalized_iff
+    module: LogDetBound.Solution
+    status: formalized
+  - source: cor:simplex
+    lean: LogDetBoundChallenge.triangle_simplex
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:moment
+    lean: LogDetBoundChallenge.expect_nonneg
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:moment
+    lean: LogDetBoundChallenge.expect_sum
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:moment
+    lean: LogDetBoundChallenge.expect_square_sum
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:moment
+    lean: LogDetBoundChallenge.expect_square_add
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:moment
+    lean: LogDetBoundChallenge.sum_same_or_other
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:moment
+    lean: LogDetBoundChallenge.score_second_moment
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:moment
+    lean: LogDetBoundChallenge.nonneg_of_nat_quadratics
+    module: LogDetBound.Solution
+    status: formalized
+  - source: lem:moment
+    lean: LogDetBoundChallenge.replicated_block_nonnegative
+    module: LogDetBound.Solution
+    status: formalized
+  - source: thm:replication
+    lean: LogDetBoundChallenge.bilinear_single
+    module: LogDetBound.Solution
+    status: formalized
+  - source: thm:replication
+    lean: LogDetBoundChallenge.replicated_symmetric
+    module: LogDetBound.Solution
+    status: formalized
+  - source: thm:replication
+    lean: LogDetBoundChallenge.replicated_block_posSemidef
+    module: LogDetBound.Solution
+    status: formalized
+  - source: thm:replication
+    lean: LogDetBoundChallenge.replicated_schur_posSemidef
+    module: LogDetBound.Solution
+    status: formalized
+  - source: thm:replication
+    lean: LogDetBoundChallenge.replicated_principal_minor_nonnegative
+    module: LogDetBound.Solution
+    status: formalized
+  - source: thm:replication
+    lean: LogDetBoundChallenge.replicated_determinant_bound
+    module: LogDetBound.Solution
+    status: formalized
+  - source: thm:replication
+    lean: LogDetBoundChallenge.replicated_det_pos
+    module: LogDetBound.Solution
+    status: formalized
+  - source: thm:replication
+    lean: LogDetBoundChallenge.replicated_logDet_bound
+    module: LogDetBound.Solution
+    status: formalized
+  - source: thm:replication
+    lean: LogDetBoundChallenge.normalized_sister_le_half
+    module: LogDetBound.Solution
+    status: formalized
+  - source: thm:replication
+    lean: LogDetBoundChallenge.beyond_half_not_replicable
+    module: LogDetBound.Solution
+    status: formalized
+acknowledgements: Lean 4 and Mathlib.

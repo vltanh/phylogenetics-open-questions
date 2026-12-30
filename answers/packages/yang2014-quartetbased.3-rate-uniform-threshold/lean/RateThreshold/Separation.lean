@@ -1,4 +1,8 @@
-import RateThreshold.Model
+module
+
+public import RateThreshold.Model
+
+@[expose] public section
 
 set_option autoImplicit false
 

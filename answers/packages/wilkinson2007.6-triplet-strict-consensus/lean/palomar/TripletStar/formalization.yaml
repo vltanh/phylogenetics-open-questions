@@ -1,117 +1,1212 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
-version: "v0.4"
+version: v0.4
 project:
-  name: "Strict triplet-fit consensus can retain a triple contradicted by every input"
-  description: >-
-    Four distinct equal-weight binary rooted inputs on six taxa have a unique
-    triplet-fit optimal topology of score 40, while every different topology
-    has score at most 39. Each of four clusters is forced; their strict consensus
-    displays 02|1 although every input contradicts it. Every proper contraction
-    of the optimum scores at most 38. Input-profile replication and a bounded
-    nonnegative score-perturbation theorem extend the failure to arbitrarily
-    many inputs. All 18 Lean targets passed kernel verification.
-  authors: ["The-Anh Vu-Le"]
-  license: "Apache-2.0"
-  responsible_maintainers: ["The-Anh Vu-Le"]
+  name: How many votes force an unsupported rooted triple?
+  description: A strict triplet-fit consensus can display a resolution contradicted by every input. Three equally
+    weighted binary voters are necessary and sufficient. For three voters the sharp taxon count is six. The
+    weighted family has an exact score and stability threshold. Further profiles cover all input sizes at least
+    three.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+repository:
+  role: substantive-development
 classification:
-  arxiv: ["math.CO", "q-bio.PE"]
-  msc2020: ["05C05", "92D15"]
+  arxiv:
+  - math.CO
+  - q-bio.PE
+  msc2020:
+  - 05C05
+  - 92D15
 sources:
-  - title: "Strict triplet-fit consensus can retain a triple contradicted by every input"
-    authors: ["The-Anh Vu-Le"]
-    type: original-proof
-    location: "../../../docs/paper.tex"
-    relationship: independently-proves
-    note: "Accompanying research draft; binary-tree and explicit-contraction formal statements match its numbered results."
-  - title: "Properties of Supertree Methods in the Consensus Setting"
-    authors: ["Mark Wilkinson", "James A. Cotton", "François-Joseph Lapointe", "Davide Pisani"]
-    id: "doi:10.1080/10635150701245370"
-    type: article
-    location: "Systematic Biology 56 (2007), 330–337; Appendix p. 337"
-    relationship: background
-    note: "Poses the starred triplet-fit co-Pareto/sub-Pareto conjecture. The draft targets catalogue question wilkinson2007.6."
-    author_endorsement: not-contacted
-  - title: "On the Weighted Quartet Consensus Problem"
-    authors: ["Manuel Lafond", "Celine Scornavacca"]
-    id: "doi:10.4230/LIPIcs.CPM.2017.28"
-    type: article
-    location: "CPM 2017, Theorem 14 and Appendix B.2"
-    relationship: background
-    note: "Already settles the separate quartet unanimity and starred co-Pareto questions; the draft does not claim that result as new."
-    author_endorsement: not-contacted
-related_formalizations:
-  - name: "Triplet-fit consensus can contradict a unanimous rooted triple"
-    id: "https://github.com/vltanh/phylogenetics-open-questions/pull/19"
-    relationship: adapts
-    note: "Adapts the standard-library tree model and additive split-bound induction; new profile, forcing certificates, uniqueness and replication prove the starred result."
+- title: How many votes force an unsupported rooted triple?
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.tex
+  relationship: other
+  note: Sharp input and taxon thresholds for strict triplet-fit failure with three voters, weighted classification,
+    arbitrary input sizes and a separate four-voter example.
+- title: Properties of Supertree Methods in the Consensus Setting
+  authors:
+  - Mark Wilkinson
+  - James A. Cotton
+  - François-Joseph Lapointe
+  - Davide Pisani
+  id: doi:10.1080/10635150701245370
+  type: article
+  location: Systematic Biology 56 (2007), 330–337. Appendix p. 337.
+  relationship: background
+  note: Conjectures about co-Pareto and sub-Pareto properties for triplet fit and strict consensus of maximizing
+    trees.
+  author_endorsement: not-contacted
+- title: On the Weighted Quartet Consensus Problem
+  authors:
+  - Manuel Lafond
+  - Celine Scornavacca
+  id: doi:10.4230/LIPIcs.CPM.2017.28
+  type: article
+  location: CPM 2017, Theorem 14 and Appendix B.2
+  relationship: background
+  note: The quartet counterpart concerns unrooted trees.
+  author_endorsement: not-contacted
+- title: When triplet fit reverses a unanimous resolution
+  authors:
+  - The-Anh Vu-Le
+  type: manuscript
+  location: https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/wilkinson2007.3-triplet-pareto
+  relationship: background
+  note: Companion examples on five taxa with four voters and on seven taxa with a unanimous contrary resolution.
+related_formalizations: []
 status:
-  scope: >-
-    All numbered results: binary trees, arbitrary contractions of arbitrary
-    valid binary refinements, explicit witness contractions, replication and robustness.
-    The main tree datatype represents binary candidates with optional empty
-    or unary branches; uniqueness means equality of nontrivial cluster sets.
-    Strict consensus is defined as common optimizing clusters. Retained-cluster predicates represent multifurcating trees exactly in
-    the conventional contraction presentation; monotonicity, reduction to
-    the unique binary witness, and retention of every forced edge are formalized.
-    The contraction presentation is the scope of the nonbinary result.
+  scope: Negative answer to wilkinson2007.6. Binary rooted input trees on a common leaf set, one vote per tree
+    occurrence. The unique topology can contain an unsupported triple on six taxa for every profile size at
+    least three, allowing all contractions in optimization. For three voters, no such strict-consensus failure
+    is possible below six taxa. For a fixed three-tree family, the exact violation criterion, weighted optimum
+    and integer bonus threshold hold for arbitrary multiplicities. A separate four-tree example has maximum
+    40 and every proper contraction of its optimum scores at most 38.
   sorry_count: 0
   sorry_in_definitions: 0
-  axioms: ["propext", "Classical.choice", "Quot.sound"]
-  verification: "The pinned Lake build, elaborated axiom audit, and exact Python checks passed. Comparator accepted all 18 targets in the Lean and NanoDa kernels."
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+  axiom_audit_status: The project declaration audit accepts only the listed axioms. Lean, verified Con-Ron and
+    NanoDa accept the solution exports.
+  main_results:
+  - declaration: TripletStarChallenge.own_clade
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: &id001 []
+  - declaration: TripletStarChallenge.has_union
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.retained_implies_display
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.separates_nontrivial
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.retained_congr
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.event_unique
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.display_iff
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.binary_value
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.full_upper
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.cluster_value
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.binary_optimal
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.allStar_binary
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.supported_if_voter
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.clades_laminar
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.support_append
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.profileScore_append
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.value_append
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.value_copies
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.total_exact
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.gap_radius
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.pair_bound
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.pack_count
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.agreement_eq
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.cover_split
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.cover_read
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.covered
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.read_resolution
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.tail_bound
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.five_check
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.small_check
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.five_bound
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.small_profile
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.small_optimal_input
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.tied_example
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.panel_facts
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.center_full
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.center_value
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.input_values
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.copies_facts
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.best_voter
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.panel_splits
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.panel_budgets
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.panel_split_gap
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.block_facts
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.center_clades
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.center_losses
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.panel_bound
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.panel_value_bound
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.panel_near
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.panel_forced
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.panel_gap
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.coefficient_bound
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.other_bound
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.weighted_maximum
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.voter_optimal
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.center_optimal
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.weighted_unique
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.weighted_stability
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.weighted_star
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.weighted_binary_star
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.active_weights
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.all_failures
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.panel_example
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.triangle
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.balanced
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.panel_sizes
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.block_forces
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.append_forces
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.force_consequences
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.every_size
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.profile_facts
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.weights_correct
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.fitScore_eq_score
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.sum_raw
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.score_le_rawScore
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.fitScore_le_rawScore
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.inputs_valid
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.witness_valid
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.attainment
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.unsupported_triplet
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.witness_displays_unsupported
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.input_triple_counts
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.input_scores
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.retained_inputs_faithful
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.retained_profile_identity
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.exact_fit
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.split_certificate
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.avoiding_certificate
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.upper_full
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.avoiding_full
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.rawScore_le_upper
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.rawScore_le_avoiding
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.avoiding_score_le_39
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.maximum
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.forced_clades
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.common_optimal_clade
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.strict_failure
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.witness_clades
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.unique_topology
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.contractions
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.distinguishing_triples
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.witness_losses
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.retainedScore_le_base
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.retained_maximum
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.retainedScore_congr
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.retained_witness_score
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.retained_attainment
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.retained_forced
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.retained_failure
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.full_witness
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.repeatedProfile_succ
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.replication
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.repeated_max
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.repeated_forced_clade
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.repeated_failure
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.robustness
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.retained_replication
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.retained_repeated_max
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.retained_repeated_forced
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.retained_robustness
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.witness_gap
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.witness_stability
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  - declaration: TripletStarChallenge.witness_repeated
+    file: palomar/TripletStar/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TripletStar/comparator.json
+    literature_dependencies: *id001
+  question_status: Claimed
+  result_status: Claimed
+  compiled: true
 automation:
   methods:
-    - method: agent
-      models: ["GPT-6 Astra Pro"]
-      framework: "OpenAI Codex"
-      tool_setup: >-
-        Parallel research agent selected older species-tree questions, found
-        and discarded a quartet novelty claim after locating the 2017 theorem,
-        used exact small-tree enumeration and linear/integer optimization to
-        discover the four-input triplet witness, then wrote structural
-        certificates, Lean draft proofs, independent checks and the manuscript.
-        Parent independently enumerated multifurcating candidates and reviewed
-        scope. The final checker does not depend on an optimization solver.
-      cost:
-        wall_time: "not tracked"
-        spend_usd: "not tracked"
-        hardware: "shared execution workspace"
-      prompting_notes: "Find substantive species-tree results, match paper and Lean, and prepare a Palomar package without compiling Lean."
-  spend_usd: "not tracked"
-  notes: "Exact checks and source-level correspondence were reviewed by AI agents. The pinned Lake build and Comparator replay passed."
+  - method: agent
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lake dependencies, declaration audit, Comparator with Lean, NanoDa and verified Con-Ron,
+      proof dependency comparison and exact topology enumeration.
+    prompting_notes: Separate a violating optimum from a retained consensus cluster. Compare exact scores under
+      contractions and control input multiplicities.
+  notes: Challenge imports definition modules. Solution imports the proof library.
 fidelity:
-  divergences: >-
-    No intended difference between the numbered paper statements and their
-    Lean targets. The nonbinary extension is proved for arbitrary contraction presentations,
-    with actual retained-cluster triple scoring. The representation as
-    graph-based trees is standard background, not a separate Lean theorem. Computational novelty
-    search and discovery optimization are outside the formal proof.
+  divergences: The Lean tree model uses binary refinements with retained vertex clusters. The usual correspondence
+    with graphs and the relabelling of the small-profile obstruction are mathematical reductions in the paper.
+    Lean checks normalized outgroups for the lower bound and the outgroup-coordinate inequality for two voters.
+    The weighted statements use integer copy counts. The visual triangle follows by normalizing the proved inequalities.
 review:
-  status: self-assessed
-  reviewers: ["OpenAI Codex AI agents; no human reviewer"]
-  notes: >-
-    Manuscript statements, support data and certificates were checked against
-    the independent implementation. Source-level checks compare all eighteen
-    Challenge/Solution headers. Lean and NanoDa accepted the Comparator replay.
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: The proof map connects numbered statements and Lean dependencies. Independent checks enumerate rooted
+    trees by set partitions, compute vote overlaps and recompute the split and coverage tables.
 alignment:
-  namespace: "TripletStarChallenge"
-  verification_status: "kernel-checked"
+  namespace: TripletStarChallenge
   statements:
-    - {source: "Theorem 1(i), upper bound", lean: "TripletStarChallenge.maximum", module: "TripletStar.Solution", status: "kernel-checked"}
-    - {source: "Theorem 1(i), attainment", lean: "TripletStarChallenge.attainment", module: "TripletStar.Solution", status: "kernel-checked"}
-    - {source: "Theorem 1(ii), forced clusters", lean: "TripletStarChallenge.forced_clades", module: "TripletStar.Solution", status: "kernel-checked"}
-    - {source: "Theorem 1(ii), uniqueness", lean: "TripletStarChallenge.unique_topology", module: "TripletStar.Solution", status: "kernel-checked"}
-    - {source: "Theorem 1(iii), starred failure", lean: "TripletStarChallenge.strict_failure", module: "TripletStar.Solution", status: "kernel-checked"}
-    - {source: "Theorem 1(iv), contractions", lean: "TripletStarChallenge.contractions", module: "TripletStar.Solution", status: "kernel-checked"}
-    - {source: "Replication theorem, score identity", lean: "TripletStarChallenge.replication", module: "TripletStar.Solution", status: "kernel-checked"}
-    - {source: "Replication theorem, maximum", lean: "TripletStarChallenge.repeated_max", module: "TripletStar.Solution", status: "kernel-checked"}
-    - {source: "Replication theorem, strict failure", lean: "TripletStarChallenge.repeated_failure", module: "TripletStar.Solution", status: "kernel-checked"}
-    - {source: "Replication theorem, robustness", lean: "TripletStarChallenge.robustness", module: "TripletStar.Solution", status: "kernel-checked"}
-    - {source: "Contraction-presentation extension: retained_maximum", lean: "TripletStarChallenge.retained_maximum", module: "TripletStar.Solution", status: "kernel-checked"}
-    - {source: "Contraction-presentation extension: retained_attainment", lean: "TripletStarChallenge.retained_attainment", module: "TripletStar.Solution", status: "kernel-checked"}
-    - {source: "Contraction-presentation extension: retained_forced", lean: "TripletStarChallenge.retained_forced", module: "TripletStar.Solution", status: "kernel-checked"}
-    - {source: "Contraction-presentation extension: retained_failure", lean: "TripletStarChallenge.retained_failure", module: "TripletStar.Solution", status: "kernel-checked"}
-    - {source: "Contraction-presentation extension: retained_replication", lean: "TripletStarChallenge.retained_replication", module: "TripletStar.Solution", status: "kernel-checked"}
-    - {source: "Contraction-presentation extension: retained_repeated_max", lean: "TripletStarChallenge.retained_repeated_max", module: "TripletStar.Solution", status: "kernel-checked"}
-    - {source: "Contraction-presentation extension: retained_repeated_forced", lean: "TripletStarChallenge.retained_repeated_forced", module: "TripletStar.Solution", status: "kernel-checked"}
-    - {source: "Contraction-presentation extension: retained_robustness", lean: "TripletStarChallenge.retained_robustness", module: "TripletStar.Solution", status: "kernel-checked"}
-acknowledgements: "Lean, Mathlib, and the earlier repository triplet package. Discovery used SciPy/HiGHS; final checks use exact integer arithmetic."
+  - source: lem:display
+    lean: TripletStarChallenge.own_clade
+    module: TripletStar.Solution
+    status: formalized
+  - source: lem:display
+    lean: TripletStarChallenge.has_union
+    module: TripletStar.Solution
+    status: formalized
+  - source: lem:display
+    lean: TripletStarChallenge.retained_implies_display
+    module: TripletStar.Solution
+    status: formalized
+  - source: lem:display
+    lean: TripletStarChallenge.separates_nontrivial
+    module: TripletStar.Solution
+    status: formalized
+  - source: lem:display
+    lean: TripletStarChallenge.retained_congr
+    module: TripletStar.Solution
+    status: formalized
+  - source: lem:display
+    lean: TripletStarChallenge.event_unique
+    module: TripletStar.Solution
+    status: formalized
+  - source: lem:display
+    lean: TripletStarChallenge.display_iff
+    module: TripletStar.Solution
+    status: formalized
+  - source: lem:display
+    lean: TripletStarChallenge.binary_value
+    module: TripletStar.Solution
+    status: formalized
+  - source: lem:display
+    lean: TripletStarChallenge.full_upper
+    module: TripletStar.Solution
+    status: formalized
+  - source: lem:display
+    lean: TripletStarChallenge.cluster_value
+    module: TripletStar.Solution
+    status: formalized
+  - source: lem:display
+    lean: TripletStarChallenge.binary_optimal
+    module: TripletStar.Solution
+    status: formalized
+  - source: lem:display
+    lean: TripletStarChallenge.allStar_binary
+    module: TripletStar.Solution
+    status: formalized
+  - source: lem:display
+    lean: TripletStarChallenge.supported_if_voter
+    module: TripletStar.Solution
+    status: formalized
+  - source: lem:display
+    lean: TripletStarChallenge.clades_laminar
+    module: TripletStar.Solution
+    status: formalized
+  - source: lem:score
+    lean: TripletStarChallenge.support_append
+    module: TripletStar.Solution
+    status: formalized
+  - source: lem:score
+    lean: TripletStarChallenge.profileScore_append
+    module: TripletStar.Solution
+    status: formalized
+  - source: lem:score
+    lean: TripletStarChallenge.value_append
+    module: TripletStar.Solution
+    status: formalized
+  - source: lem:score
+    lean: TripletStarChallenge.value_copies
+    module: TripletStar.Solution
+    status: formalized
+  - source: lem:score
+    lean: TripletStarChallenge.total_exact
+    module: TripletStar.Solution
+    status: formalized
+  - source: lem:gap
+    lean: TripletStarChallenge.gap_radius
+    module: TripletStar.Solution
+    status: formalized
+  - source: thm:pair
+    lean: TripletStarChallenge.pair_bound
+    module: TripletStar.Solution
+    status: formalized
+  - source: lem:pack
+    lean: TripletStarChallenge.pack_count
+    module: TripletStar.Solution
+    status: formalized
+  - source: lem:pack
+    lean: TripletStarChallenge.agreement_eq
+    module: TripletStar.Solution
+    status: formalized
+  - source: lem:cover
+    lean: TripletStarChallenge.cover_split
+    module: TripletStar.Solution
+    status: formalized
+  - source: lem:cover
+    lean: TripletStarChallenge.cover_read
+    module: TripletStar.Solution
+    status: formalized
+  - source: lem:cover
+    lean: TripletStarChallenge.covered
+    module: TripletStar.Solution
+    status: formalized
+  - source: lem:cover
+    lean: TripletStarChallenge.read_resolution
+    module: TripletStar.Solution
+    status: formalized
+  - source: lem:tail
+    lean: TripletStarChallenge.tail_bound
+    module: TripletStar.Solution
+    status: formalized
+  - source: lem:tests
+    lean: TripletStarChallenge.five_check
+    module: TripletStar.Solution
+    status: formalized
+  - source: lem:tests
+    lean: TripletStarChallenge.small_check
+    module: TripletStar.Solution
+    status: formalized
+  - source: thm:small
+    lean: TripletStarChallenge.five_bound
+    module: TripletStar.Solution
+    status: formalized
+  - source: thm:small
+    lean: TripletStarChallenge.small_profile
+    module: TripletStar.Solution
+    status: formalized
+  - source: thm:small
+    lean: TripletStarChallenge.small_optimal_input
+    module: TripletStar.Solution
+    status: formalized
+  - source: prop:tie
+    lean: TripletStarChallenge.tied_example
+    module: TripletStar.Solution
+    status: formalized
+  - source: lem:inputs
+    lean: TripletStarChallenge.panel_facts
+    module: TripletStar.Solution
+    status: formalized
+  - source: lem:inputs
+    lean: TripletStarChallenge.center_full
+    module: TripletStar.Solution
+    status: formalized
+  - source: lem:inputs
+    lean: TripletStarChallenge.center_value
+    module: TripletStar.Solution
+    status: formalized
+  - source: lem:inputs
+    lean: TripletStarChallenge.input_values
+    module: TripletStar.Solution
+    status: formalized
+  - source: lem:inputs
+    lean: TripletStarChallenge.copies_facts
+    module: TripletStar.Solution
+    status: formalized
+  - source: lem:inputs
+    lean: TripletStarChallenge.best_voter
+    module: TripletStar.Solution
+    status: formalized
+  - source: lem:budget
+    lean: TripletStarChallenge.panel_splits
+    module: TripletStar.Solution
+    status: formalized
+  - source: lem:budget
+    lean: TripletStarChallenge.panel_budgets
+    module: TripletStar.Solution
+    status: formalized
+  - source: lem:budget
+    lean: TripletStarChallenge.panel_split_gap
+    module: TripletStar.Solution
+    status: formalized
+  - source: lem:budget
+    lean: TripletStarChallenge.block_facts
+    module: TripletStar.Solution
+    status: formalized
+  - source: lem:budget
+    lean: TripletStarChallenge.center_clades
+    module: TripletStar.Solution
+    status: formalized
+  - source: lem:budget
+    lean: TripletStarChallenge.center_losses
+    module: TripletStar.Solution
+    status: formalized
+  - source: thm:bound
+    lean: TripletStarChallenge.panel_bound
+    module: TripletStar.Solution
+    status: formalized
+  - source: thm:bound
+    lean: TripletStarChallenge.panel_value_bound
+    module: TripletStar.Solution
+    status: formalized
+  - source: thm:bound
+    lean: TripletStarChallenge.panel_near
+    module: TripletStar.Solution
+    status: formalized
+  - source: thm:bound
+    lean: TripletStarChallenge.panel_forced
+    module: TripletStar.Solution
+    status: formalized
+  - source: thm:bound
+    lean: TripletStarChallenge.panel_gap
+    module: TripletStar.Solution
+    status: formalized
+  - source: lem:dominance
+    lean: TripletStarChallenge.coefficient_bound
+    module: TripletStar.Solution
+    status: formalized
+  - source: lem:dominance
+    lean: TripletStarChallenge.other_bound
+    module: TripletStar.Solution
+    status: formalized
+  - source: thm:weighted
+    lean: TripletStarChallenge.weighted_maximum
+    module: TripletStar.Solution
+    status: formalized
+  - source: thm:weighted
+    lean: TripletStarChallenge.voter_optimal
+    module: TripletStar.Solution
+    status: formalized
+  - source: thm:weighted
+    lean: TripletStarChallenge.center_optimal
+    module: TripletStar.Solution
+    status: formalized
+  - source: thm:weighted
+    lean: TripletStarChallenge.weighted_unique
+    module: TripletStar.Solution
+    status: formalized
+  - source: thm:weighted
+    lean: TripletStarChallenge.weighted_stability
+    module: TripletStar.Solution
+    status: formalized
+  - source: thm:criterion
+    lean: TripletStarChallenge.weighted_star
+    module: TripletStar.Solution
+    status: formalized
+  - source: thm:criterion
+    lean: TripletStarChallenge.weighted_binary_star
+    module: TripletStar.Solution
+    status: formalized
+  - source: thm:criterion
+    lean: TripletStarChallenge.active_weights
+    module: TripletStar.Solution
+    status: formalized
+  - source: thm:criterion
+    lean: TripletStarChallenge.all_failures
+    module: TripletStar.Solution
+    status: formalized
+  - source: cor:panel
+    lean: TripletStarChallenge.panel_example
+    module: TripletStar.Solution
+    status: formalized
+  - source: thm:triangle
+    lean: TripletStarChallenge.triangle
+    module: TripletStar.Solution
+    status: formalized
+  - source: thm:triangle
+    lean: TripletStarChallenge.balanced
+    module: TripletStar.Solution
+    status: formalized
+  - source: thm:triangle
+    lean: TripletStarChallenge.panel_sizes
+    module: TripletStar.Solution
+    status: formalized
+  - source: thm:sizes
+    lean: TripletStarChallenge.block_forces
+    module: TripletStar.Solution
+    status: formalized
+  - source: thm:sizes
+    lean: TripletStarChallenge.append_forces
+    module: TripletStar.Solution
+    status: formalized
+  - source: thm:sizes
+    lean: TripletStarChallenge.force_consequences
+    module: TripletStar.Solution
+    status: formalized
+  - source: thm:sizes
+    lean: TripletStarChallenge.every_size
+    module: TripletStar.Solution
+    status: formalized
+  - source: lem:profile
+    lean: TripletStarChallenge.profile_facts
+    module: TripletStar.Solution
+    status: formalized
+  - source: lem:profile
+    lean: TripletStarChallenge.weights_correct
+    module: TripletStar.Solution
+    status: formalized
+  - source: lem:profile
+    lean: TripletStarChallenge.fitScore_eq_score
+    module: TripletStar.Solution
+    status: formalized
+  - source: lem:profile
+    lean: TripletStarChallenge.sum_raw
+    module: TripletStar.Solution
+    status: formalized
+  - source: lem:profile
+    lean: TripletStarChallenge.score_le_rawScore
+    module: TripletStar.Solution
+    status: formalized
+  - source: lem:profile
+    lean: TripletStarChallenge.fitScore_le_rawScore
+    module: TripletStar.Solution
+    status: formalized
+  - source: lem:profile
+    lean: TripletStarChallenge.inputs_valid
+    module: TripletStar.Solution
+    status: formalized
+  - source: lem:profile
+    lean: TripletStarChallenge.witness_valid
+    module: TripletStar.Solution
+    status: formalized
+  - source: lem:profile
+    lean: TripletStarChallenge.attainment
+    module: TripletStar.Solution
+    status: formalized
+  - source: lem:profile
+    lean: TripletStarChallenge.unsupported_triplet
+    module: TripletStar.Solution
+    status: formalized
+  - source: lem:profile
+    lean: TripletStarChallenge.witness_displays_unsupported
+    module: TripletStar.Solution
+    status: formalized
+  - source: lem:profile
+    lean: TripletStarChallenge.input_triple_counts
+    module: TripletStar.Solution
+    status: formalized
+  - source: lem:profile
+    lean: TripletStarChallenge.input_scores
+    module: TripletStar.Solution
+    status: formalized
+  - source: lem:profile
+    lean: TripletStarChallenge.retained_inputs_faithful
+    module: TripletStar.Solution
+    status: formalized
+  - source: lem:profile
+    lean: TripletStarChallenge.retained_profile_identity
+    module: TripletStar.Solution
+    status: formalized
+  - source: lem:profile
+    lean: TripletStarChallenge.exact_fit
+    module: TripletStar.Solution
+    status: formalized
+  - source: lem:certificate
+    lean: TripletStarChallenge.split_certificate
+    module: TripletStar.Solution
+    status: formalized
+  - source: lem:certificate
+    lean: TripletStarChallenge.avoiding_certificate
+    module: TripletStar.Solution
+    status: formalized
+  - source: lem:certificate
+    lean: TripletStarChallenge.upper_full
+    module: TripletStar.Solution
+    status: formalized
+  - source: lem:certificate
+    lean: TripletStarChallenge.avoiding_full
+    module: TripletStar.Solution
+    status: formalized
+  - source: lem:induction
+    lean: TripletStarChallenge.rawScore_le_upper
+    module: TripletStar.Solution
+    status: formalized
+  - source: lem:induction
+    lean: TripletStarChallenge.rawScore_le_avoiding
+    module: TripletStar.Solution
+    status: formalized
+  - source: lem:induction
+    lean: TripletStarChallenge.avoiding_score_le_39
+    module: TripletStar.Solution
+    status: formalized
+  - source: thm:binary
+    lean: TripletStarChallenge.maximum
+    module: TripletStar.Solution
+    status: formalized
+  - source: thm:binary
+    lean: TripletStarChallenge.forced_clades
+    module: TripletStar.Solution
+    status: formalized
+  - source: thm:binary
+    lean: TripletStarChallenge.common_optimal_clade
+    module: TripletStar.Solution
+    status: formalized
+  - source: thm:binary
+    lean: TripletStarChallenge.strict_failure
+    module: TripletStar.Solution
+    status: formalized
+  - source: thm:binary
+    lean: TripletStarChallenge.witness_clades
+    module: TripletStar.Solution
+    status: formalized
+  - source: thm:binary
+    lean: TripletStarChallenge.unique_topology
+    module: TripletStar.Solution
+    status: formalized
+  - source: lem:loss
+    lean: TripletStarChallenge.contractions
+    module: TripletStar.Solution
+    status: formalized
+  - source: lem:loss
+    lean: TripletStarChallenge.distinguishing_triples
+    module: TripletStar.Solution
+    status: formalized
+  - source: lem:loss
+    lean: TripletStarChallenge.witness_losses
+    module: TripletStar.Solution
+    status: formalized
+  - source: thm:retained
+    lean: TripletStarChallenge.retainedScore_le_base
+    module: TripletStar.Solution
+    status: formalized
+  - source: thm:retained
+    lean: TripletStarChallenge.retained_maximum
+    module: TripletStar.Solution
+    status: formalized
+  - source: thm:retained
+    lean: TripletStarChallenge.retainedScore_congr
+    module: TripletStar.Solution
+    status: formalized
+  - source: thm:retained
+    lean: TripletStarChallenge.retained_witness_score
+    module: TripletStar.Solution
+    status: formalized
+  - source: thm:retained
+    lean: TripletStarChallenge.retained_attainment
+    module: TripletStar.Solution
+    status: formalized
+  - source: thm:retained
+    lean: TripletStarChallenge.retained_forced
+    module: TripletStar.Solution
+    status: formalized
+  - source: thm:retained
+    lean: TripletStarChallenge.retained_failure
+    module: TripletStar.Solution
+    status: formalized
+  - source: thm:retained
+    lean: TripletStarChallenge.full_witness
+    module: TripletStar.Solution
+    status: formalized
+  - source: thm:repeat
+    lean: TripletStarChallenge.repeatedProfile_succ
+    module: TripletStar.Solution
+    status: formalized
+  - source: thm:repeat
+    lean: TripletStarChallenge.replication
+    module: TripletStar.Solution
+    status: formalized
+  - source: thm:repeat
+    lean: TripletStarChallenge.repeated_max
+    module: TripletStar.Solution
+    status: formalized
+  - source: thm:repeat
+    lean: TripletStarChallenge.repeated_forced_clade
+    module: TripletStar.Solution
+    status: formalized
+  - source: thm:repeat
+    lean: TripletStarChallenge.repeated_failure
+    module: TripletStar.Solution
+    status: formalized
+  - source: thm:repeat
+    lean: TripletStarChallenge.robustness
+    module: TripletStar.Solution
+    status: formalized
+  - source: thm:repeat
+    lean: TripletStarChallenge.retained_replication
+    module: TripletStar.Solution
+    status: formalized
+  - source: thm:repeat
+    lean: TripletStarChallenge.retained_repeated_max
+    module: TripletStar.Solution
+    status: formalized
+  - source: thm:repeat
+    lean: TripletStarChallenge.retained_repeated_forced
+    module: TripletStar.Solution
+    status: formalized
+  - source: thm:repeat
+    lean: TripletStarChallenge.retained_robustness
+    module: TripletStar.Solution
+    status: formalized
+  - source: thm:repeat
+    lean: TripletStarChallenge.witness_gap
+    module: TripletStar.Solution
+    status: formalized
+  - source: thm:repeat
+    lean: TripletStarChallenge.witness_stability
+    module: TripletStar.Solution
+    status: formalized
+  - source: thm:repeat
+    lean: TripletStarChallenge.witness_repeated
+    module: TripletStar.Solution
+    status: formalized
+  verification_status: Lean verified
+acknowledgements: Lean 4 and Mathlib.

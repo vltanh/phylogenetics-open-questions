@@ -1,0 +1,470 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\amp}{A}
+\title{Inferring species trees with deep coalescence, duplication and transfer}
+\author{The-Anh Vu-Le}
+\date{December 2026 \quad Draft for \texttt{maddison1997.2}}
+\begin{document}
+\maketitle
+\begin{abstract}
+An ancient duplication with differential retention, incomplete lineage
+sorting within each retained copy and successive terminal replacements
+can all affect a single gene family. An exact finite recursion integrates
+these histories when estimating a rooted species tree. For two panels
+whose known numbers of replacement opportunities differ by one, the
+population distributions identify the transfer probability and the tree.
+They identify the other event parameters on every binary tree with at
+least four species. The balanced quartet requires information beyond
+rooted triples. On three species distinct duplication and coalescence
+parameters give identical laws. A finite prior gives posterior event
+weights and an exponential bound on competition from a distinguishable
+hypothesis.
+\end{abstract}
+
+\section{The question and the scope of the model}
+In Maddison's comparison of species trees, the best topology depends
+on which process explains the discordant genes \cite[Table 1 and
+pp.~530--531]{mad}. A mixed fit must specify the possible histories
+and their relative weights. Chan, Ranwez and Scornavacca
+\cite[Theorem 5]{crs} optimize a mixed cost on an input dated tree
+with a designated set of branches admitting lineage sorting.
+SimPhy \cite{sim} simulates genealogies in locus trees. SpeciesRax
+\cite{rax} searches rooted species trees under duplication, transfer
+and loss.
+
+We give a likelihood and an identification result in a restricted
+model. The unknown species tree $T$ is rooted and binary on a fixed
+set of $n\ge3$ labelled extant species. Observations are independent
+families, each supplying an exact rooted binary gene tree on the
+same labels with one sampled copy per species. We allow ancient
+paralogy and transfers between sampled terminal lineages. The model
+omits gene tree error, unsampled donors, transfers on internal branches
+and recurrent duplication. These restrictions make it possible to
+derive a recovery formula and to locate a failure of identification.
+
+\section{A law on marked histories}
+Write $d\in[0,1]$ for the duplication probability, $q\in(0,1)$ for
+the probability that an isolated pair exits a finite species edge
+without coalescing and $h\in[0,1)$ for the replacement probability
+per opportunity. The parameters and $T$ are shared across families.
+A panel label $t$ gives the known number of terminal opportunities
+for each family in that panel. Such labels require external information.
+They cannot simply be read from the gene tree.
+
+\paragraph{Copies.}
+Draw $D$ with $\Prob(D=1)=d$. If $D=0$ every species samples the
+same locus. If $D=1$ a duplication predates the species tree and
+each species independently retains a fair choice of one paralog.
+Empty copy classes are allowed. Conditional on this partition generate
+independent within-copy genealogies, completing coalescence within
+each nonempty copy above the species root. Join their roots at the
+duplication when both copies are represented. This rule idealizes
+a long period separating the duplication from the radiation.
+
+\paragraph{Forests.}
+For a copy place a labelled leaf at each retaining tip and the empty
+forest elsewhere. Going up the tree, take the disjoint union of the
+forests exiting the children. On a nonroot edge with $k\ge2$ incoming
+lineages, put $p=\binom{k}{2}$. Stop or merge a specific unordered
+pair with respective probabilities
+\[
+ S_p=\frac q{q+p(1-q)},\qquad R_p=\frac{1-q}{q+p(1-q)}.
+\]
+A merger replaces the pair by a binary fork and repeats the rule.
+An equivalent race has unit merger rate per pair and independent
+exponential edge duration of rate $q/(1-q)$ in coalescent units.
+The duration is drawn per edge and per copy in each family. Its
+memorylessness gives the same race after a merger. This is a model
+of random coalescent opportunity, without inferring calendar lengths.
+When $k<2$ stop immediately. Charge $\max(k-1,0)$ at exit, using
+the exiting size $k$, and sum over finite edges and copies to obtain
+the excess mark $E$. Above the root, repeatedly select a uniform
+pair until a nonempty forest is a singleton.
+
+\paragraph{Terminal replacements.}
+After all species divergences, in chronological order at each
+opportunity either do nothing with probability $1-h$ or pick a
+uniform ordered pair of distinct extant species with probability
+$h$. In the current genealogy delete the recipient leaf, suppress
+the resulting unary vertex (including a unary root), then graft
+the recipient as sister to the surviving donor. This is replacement
+of the sampled lineage. Underlying lineages may have been replaced
+at earlier opportunities. Count every replacement in $H$, including
+silent changes. The marks $D,H,E$ describe the history, even when
+a later transfer erases evidence of an earlier event.
+
+\begin{proposition}[Local probabilities and composition]\label{prop:law}
+The race has nonnegative masses with $S_p+pR_p=1$. For $p\ge1$,
+$S_p+(p-1)R_p q=q$. A product of independent finite laws, passage
+through a stochastic kernel, deterministic projection and a convex
+mixture preserve normalization and nonnegativity.
+\end{proposition}
+\begin{proof}
+The common denominator is positive. Adding the numerators proves
+both identities. For a kernel $K$ and law $u$, sum
+$\sum_i u_i K_{ij}$ over $j$ first inside each row. Projection
+uses the indicator of the image of $i$. In a product the inner
+sum gives a factor one, and a convex mixture sums to the mixture
+of the totals. All terms are nonnegative.
+\end{proof}
+
+\paragraph{Exact recursion.}
+Store probability by unordered forest and accumulated exit charge.
+Convolve the child tables, then distribute each entry according to
+the race, merging equal states by addition. Each merger reduces
+the forest size. Recursion from the tips therefore terminates and
+gives the conditional law by disjoint alternatives. Average the
+duplicated case over the $2^n$ equiprobable assignments. Let
+$F_{T,q,D}(G,e)$ be the resulting conditional law before replacements
+and $K$ the uniform replacement kernel. Leaving $e$ unchanged, the
+joint mass for a parameter point $\theta=(T,d,q,h)$ is
+\[
+ f_{\theta,t}(G,D,m,e)=
+ \Prob_d(D)\binom{t}{m} h^m(1-h)^{t-m}
+ (F_{T,q,D}K^m)(G,e).
+\]
+Indeed all choices of $m$ active positions give the same transition
+law, since a skipped position is the identity. Summing over marks
+gives $p_{\theta,t}(G)$. Proposition~\ref{prop:law} justifies the
+normalizations. The law has full support. One can choose a single
+represented copy, have all finite edges stop at entry, take a
+prescribed sequence of root mergers and skip every opportunity.
+Each of these choices has positive probability for some allowed
+value of $D$ at the given $d$.
+
+\section{Reading rooted triples}
+Index coordinates by $i=ab\mid c$ for distinct labels, with $a,b$
+unordered. A tree displays $i$ when the common ancestor of $a,b$
+lies strictly below that of the triple. Write $T_i$ for its indicator.
+For the set of labels in $i$, let $m_i$ be the path length in edges
+from the common ancestor of its \emph{displayed} pair to that of
+the triple in $T$. This positive span is the same for all orientations
+of that set. Let $x_i$ be the gene display probability less $1/3$
+before transfers.
+
+For a single copy, the displayed pair, if still distinct, has probability $q$ to
+remain distinct while traversing one shared edge, whatever the
+other lineages. To see this, track the blocks carrying the two
+labels. A merger of those blocks succeeds immediately. Each of the
+other $p-1$ mergers leaves distinct tracked blocks in a smaller
+forest. Induction using $S_p+(p-1)R_p q=q$ gives the result,
+including the base $p=1$. Over the path the failure probability
+is $q^{m_i}$. Conditional on failure, the three tracked blocks
+meet in a common population. From then until a tracked pair merges,
+exchangeability gives each pair probability $1/3$ of being first,
+even in the presence of untracked lineages. Hence the single-copy
+probability is $C_i=T_i(1-q^{m_i})+q^{m_i}/3$.
+
+\begin{lemma}[Copy mixture]\label{lem:profile}
+With $A_m=(1-3d/4)(1-q^m)$ the centered mixture is
+\[
+ x_i=(1-d)C_i+d(C_i/4+1/4)-1/3
+   =A_{m_i}\begin{cases}
+   2/3 & T_i=1,\\
+   -1/3 & T_i=0.
+   \end{cases}
+\]
+The corresponding probabilities sum to one on each triple,
+and $x_i>0$ exactly for a displayed orientation.
+\end{lemma}
+\begin{proof}
+Conditional on duplication, the labels fall in one copy with
+probability $1/4$, and each designated pair lies together opposite
+the third with probability $1/4$. In the latter case completing
+the copy forces that pair. Substitution of $C_i$ gives the formula.
+The centered values sum to zero and $A_{m_i}>0$.
+\end{proof}
+
+\paragraph{The effect of an opportunity.}
+If the recipient falls outside the triple its restriction is unchanged.
+If both endpoints lie inside, the chosen pair is forced, with two
+orders per pair. If the recipient is inside and the donor outside,
+read the old triple with the donor substituted for the recipient in
+the same position. Indeed pruning removes the previous recipient and
+the new sister becomes a copy of the donor upon restriction. For each
+such substitution from coordinate $i$ to $j$ add $1/[n(n-1)]$
+to entry $M_{ij}$ of an initially zero matrix. Define
+\[
+ \beta=\frac{3(n-3)}{n(n-1)},\qquad a=1-\frac{3h}n,\qquad
+ B_h=aI+hM,\qquad \delta=a-h\beta.
+\]
+The row sums of $M$ are $\beta$ because any of the three positions
+can be replaced by any of the $n-3$ outside labels.
+
+\begin{lemma}[A pulse on centered coordinates]\label{lem:rates}
+For any nonnegative matrix with these row sums,
+$0\le\beta<3/n$, $\beta+3/n\le1$, and $\delta>0$. For a current
+centered vector $z$ the next display probability has the form
+\[
+ a(1/3+z_i)+h\sum_j M_{ij}(1/3+z_j)+\frac{2h}{n(n-1)}
+ =1/3+(B_hz)_i .
+\]
+\end{lemma}
+\begin{proof}
+The constant masses sum using $a+h\beta+6h/[n(n-1)]=1$.
+The strict bound follows from $n-3<n-1$. The other upper bound
+reduces to $(n-3)(n-4)\ge0$ for integers $n\ge3$.
+Thus $\delta\ge 1-h>0$.
+\end{proof}
+
+\begin{theorem}[Transfer calibration]\label{thm:pulse}
+On a finite nonempty coordinate set, $B_h^t$ is injective for
+every nonnegative integer $t$. Given
+$X=B_h^t x$ and $Y=B_h^{t+1}x$ with $x\ne0$, the pair $(h,x)$
+is determined. At any coordinate with maximum absolute $X_i$,
+\[
+ h=\frac{Y_i-X_i}{(MX)_i-3X_i/n}.
+\]
+\end{theorem}
+\begin{proof}
+For $z\ne0$ take $i$ attaining its maximum absolute coordinate.
+Then $|(Mz)_i|\le\beta |z_i|$ by nonnegativity and the row sum.
+By Lemma~\ref{lem:rates}, $a|z_i|>h|(Mz)_i|$, so the image
+is nonzero. Apply this to differences and iterate. Thus $X\ne0$.
+At a maximizing coordinate, $\beta<3/n$ makes the denominator
+nonzero. Expanding $Y=B_h X$ proves the stated value. With this
+$h$ fixed, injectivity recovers $x$.
+\end{proof}
+
+\begin{proposition}[Conditioning at a known rate]\label{prop:stability}
+For any $z,w$,
+$\|B_h^t z-B_h^t w\|_\infty\ge\delta^t\|z-w\|_\infty$.
+\end{proposition}
+\begin{proof}
+Apply the maximum-coordinate bound from Theorem~\ref{thm:pulse}
+to the difference and use the reverse triangle inequality. This
+gives a factor $a-h\beta$ at each step. It is positive by
+Lemma~\ref{lem:rates}, so induction gives the power bound.
+\end{proof}
+
+In particular with $h$ known, a panel error in maximum norm strictly
+below $\delta^t(1-3d/4)(1-q)/3$ preserves the signs after inversion.
+This follows by bounding the initial error by $\delta^{-t}$ times
+the panel error. It also indicates how unreliable inversion can be
+when $h$ is close to one.
+
+\begin{theorem}[Orientation and spans]\label{thm:identification}
+Positive spans and the panel pair at $t,t+1$ identify $h$ and
+all $T_i$. Two fits with the same spans, including both one and
+two, also have identical $q,d$.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:profile}, $x\ne0$. By Theorem~\ref{thm:pulse}
+both fits have the same $h$ and $x$. The signs give $T_i$, so
+division by the corresponding nonzero orientation factors gives
+the amplitudes. When the spans agree, $A_1$ and $A_2$ agree.
+As $A_2=(1+q)A_1$ and $A_1>0$, $q=A_2/A_1-1$ and
+$d=4(1-A_1/(1-q))/3$.
+\end{proof}
+
+The species topology follows from these orientations. The clade
+at the common ancestor of $a,b$ is precisely $\{a,b\}$ together
+with all other $c$ for which $ab\mid c$ is absent. Every internal
+clade arises from a pair in different children. Inclusion of clades
+and singletons therefore determines the tree and hence the spans.
+If a root-to-tip path has at least three edges, select internal
+vertices $u,v,w$ along it with $u$ the parent of $v$ and $v$
+the parent of $w$. Take leaves in opposite children of $w$ and
+a third leaf from the off-path child of $v$ or $u$. These give
+spans one and two. Trees of height at most two have at most four
+leaves. The remaining cases are a triple and a balanced quartet.
+
+\section{The short trees}
+For the balanced species quartet $((a,b),(c,d'))$ consider the
+crossed gene tree $((a,c),(b,d'))$. Without duplication both
+sister pairs must reach the root unresolved. Given this, the first
+merger is one of the two desired pairs with probability $2/6$,
+then the remaining pair merges with probability $1/3$. The
+crossed probability is $q^2/9$. With duplication, all species
+retain one common copy with probability $1/8$. The split into the
+desired pair classes has probability $1/8$ and forces the crossed
+tree. Other partitions cannot give that root split. Thus the
+pretransfer probability is
+\[
+ C(d,q)=(1-7d/8)q^2/9+d/8 .
+\]
+On four species an active replacement takes the restriction to
+the three nonrecipients, grafts a sister at the donor and forgets
+the deleted lineage. The probability $z_j$ of the crossed output
+conditional on an active replacement after $j$ opportunities
+therefore depends only on the triple laws at $j$. The recovered
+profile and $h$ give every such law by forward iteration.
+
+\begin{proposition}[Balanced quartet]\label{prop:quartet}
+Given $h<1$ and the sequence $z_j$, the recursion
+$P_{j+1}=(1-h)P_j+h z_j$ determines $P_0$ uniquely from $P_t$.
+At fixed $A_1$, the value $C(d,q)$ is strictly increasing in $d$
+over feasible pairs. Together $A_1,C(d,q)$ determine $d,q$.
+\end{proposition}
+\begin{proof}
+Cancel the common summand and then the positive coefficient
+at each step. For the second assertion, expand
+\[
+ 9C(d,q)=1+d/4-\bigl(A_1-d(1-q)/8\bigr)(1+q).
+\]
+Increasing $d$ at fixed positive $A_1$ strictly decreases $q$.
+Thus $d(1-q)$ increases while $1+q$ decreases. The factor in
+parentheses remains positive, as it equals $(1-7d/8)(1-q)$.
+The subtracted product decreases while the first term increases.
+Equal crossed probabilities force equal $d$, whence equal $q$.
+\end{proof}
+
+Take $P_t$ to be the observed population probability of the crossed
+tree. The preceding argument gives $P_0=C(d,q)$ and resolves the
+balanced case. Thus for all $n\ge4$ the full data laws in the
+consecutive panels identify the tree and all event parameters.
+
+\begin{proposition}[Limit of triple data]\label{prop:limit}
+When all spans equal one, equal $A_1$ gives equal triple profiles.
+In particular $(d,q)=(0,1/2)$ and $(1/2,1/5)$ yield identical
+triple laws at every exposure for fixed $T,h$. For $n=3$ the
+centered signal at exposure $t$ is $(1-h)^t x$.
+\end{proposition}
+\begin{proof}
+The displayed and alternative coordinates multiply $A_1$ by
+$2/3$ and $-1/3$ respectively. Both parameter pairs give $1/2$.
+Identical initial vectors remain identical under the same updates.
+For three species every nonnegative row with sum zero vanishes,
+so the updates multiply by $1-h$.
+\end{proof}
+
+With three species the rooted triple is the entire observation.
+No number of such exposure panels can distinguish the two
+parameter pairs in this example. The quartet calculation explains
+why that conclusion cannot be carried over to full trees in the
+balanced case.
+
+\section{Search, attribution and sampling error}
+Enumerate rooted binary topologies by splitting each nonsingleton
+leaf set into complementary nonempty subsets, placing the least
+label on the left. Each unordered split appears exactly once, and
+recursion gives every topology exactly once. Use a uniform prior
+on these topologies and independent supplied positive weights on a
+finite parameter grid. Normalize the weights and call the joint
+prior $w$. For observations $(G_i,t_i)$ the joint search scores are
+\[
+ w_\theta \prod_i p_{\theta,t_i}(G_i).
+\]
+The grid permits absent duplication or transfer as well as their
+joint presence. Rational inputs allow exact arithmetic. Enumeration
+already visits $(2n-3)!!$ topologies, since a new tip can be
+inserted on any edge or above the root. The method is intended
+for small samples of species.
+
+\begin{proposition}[Finite posterior]\label{prop:posterior}
+For any finite observation array $p_\theta(y)$ of laws and prior
+$w$, the evidence $Z(y)=\sum_\theta w_\theta p_\theta(y)$ is a
+law. At positive evidence the posterior
+$\pi_y(\theta)=w_\theta p_\theta(y)/Z(y)$ is a law with the same
+maximizers as the scores. The identity
+$\pi_y(\theta)Z(y)=w_\theta p_\theta(y)$ extends to zero evidence
+using zero entries there. For any finite vector $b$ the sum of
+$\prod_{i=1}^s b(y_i)$ over all strings is $(\sum_j b(j))^s$.
+In particular independent repetitions give a law.
+\end{proposition}
+\begin{proof}
+Use Proposition~\ref{prop:law} for the evidence. Divide the sum
+of the scores and each comparison by the same positive total.
+If the total is zero each nonnegative summand vanishes. For
+strings, expand the product of the identical finite sums by
+distributivity. When $b$ is a law all products are nonnegative
+and their sum is one.
+\end{proof}
+
+Normalize the joint search scores and sum over the parameters to
+rank species topologies. To assign a mark $L=L(D,H,E)$ to a family
+observed as $(G,t)$, compute
+\[
+ \sum_\theta \pi_y(\theta)
+ \frac{\sum_{D,m,e}L(D,m,e)f_{\theta,t}(G,D,m,e)}
+ {p_{\theta,t}(G)} .
+\]
+Indeed, given $\theta$, other families supply no further information
+about its history. The quotient is its conditional mean. This
+weights each scenario by the probability of the entire history
+leading to the observation. One can measure joint occurrence by
+choosing $L=\mathbf 1_{\{DHE>0\}}$. This counts a positive exit
+charge even when it leaves the topology unchanged.
+
+\begin{theorem}[Competition bound]\label{thm:risk}
+Let $a,b$ be the nonnegative square roots of two distinct finite
+probability vectors and $u>0,v\ge0$ the square roots of their
+prior masses. Under the first law on $s$ independent draws,
+the probability that the second score ties or beats the first is at most
+\[
+ \frac vu \rho^s,\qquad \rho=\sum_i a_i b_i<1.
+\]
+In particular this probability tends to zero.
+\end{theorem}
+\begin{proof}
+The sum of squared differences is positive, so $2\rho<2$.
+Write $A,B$ for the products of $a,b$ on a string. Where
+$uA\le vB$, its first-law mass satisfies $A^2\le(v/u)AB$.
+Sum the bound over all strings, including noncompetitors on the
+right. Proposition~\ref{prop:posterior} applied to the entrywise
+product gives $\rho^s$. The bound tends to zero by $0\le\rho<1$.
+\end{proof}
+
+For paired draws take one independent family at $t$ and one at
+$t+1$ per draw. Their joint law determines each marginal. For
+$n\ge4$ every distinct grid point including its topology thus has
+a different law. If the truth has positive prior mass on this finite
+grid, a union bound over competitors gives exponentially vanishing
+error for the joint maximum a posteriori estimate. This guarantee
+requires replicated observations from the design. Search and
+attribution can use any supplied exposures, including a common
+$t$ without a second panel. Identification with unknown exposure,
+continuous prior consistency and performance under misspecification
+are separate questions.
+
+\section{Example and verification}
+The synthetic example in \texttt{checks/example.json} has the
+following gene trees. Juxtaposition in parentheses denotes a fork.
+\begin{center}
+\begin{tabular}{cl}
+\toprule
+$t$ & Observations with repetitions\\
+\midrule
+1 & $(A(B(CD))), ((AB)(CD)), ((AB)(CD)), (D(C(AB))), (B(A(CD)))$\\
+2 & $((AB)(CD)), ((AB)(CD)), ((AC)(BD)), (B(A(CD))), (D(C(AB)))$\\
+  & $(D(A(BC))), (C(B(AD))), (A(C(BD))), (B(D(AC)))$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Give equal weight to $(d,q,h)$ in
+$\{(1/3,2/5,1/5),(0,2/5,1/5),(1/3,2/5,0),(2/3,1/5,1/3)\}$.
+The posterior of $((AB)(CD))$ is $0.970791$ to six decimal places.
+Its joint mode with $(1/3,2/5,1/5)$ has probability $0.343187$.
+For $((AC)(BD))$ in the second panel, the posterior probability
+of duplication is $0.564487$, mean replacements $0.597482$,
+mean excess $0.720004$ and joint occurrence probability $0.045655$.
+These quantities average over the full posterior, including the
+mass on other topologies. A high topology probability can coexist
+with substantial uncertainty about process weights.
+
+Lean proves the numbered finite-law, profile, matrix, scalar and
+sampling statements. The biological construction of each law,
+its projections to triples and to the crossed quartet, the clade
+reconstruction, the height argument and the finite union bound
+are paper arguments. The reference implementation uses rational
+tables. The tests independently project the full laws, recover the
+pulse by linear algebra, check the short-tree distinction and compare
+the posterior with direct products of marked histories.
+\begin{thebibliography}{9}
+\bibitem{mad} W. P. Maddison. Gene trees in species trees.
+\href{https://doi.org/10.1093/sysbio/46.3.523}{\nolinkurl{doi:10.1093/sysbio/46.3.523}}.
+\bibitem{crs} Y.-B. Chan, V. Ranwez, C. Scornavacca. Inferring incomplete lineage sorting, duplications, transfers and losses with reconciliations.
+\href{https://doi.org/10.1016/j.jtbi.2017.08.008}{\nolinkurl{doi:10.1016/j.jtbi.2017.08.008}}.
+\bibitem{sim} D. Mallo, L. de Oliveira Martins, D. Posada. SimPhy: Phylogenomic simulation of gene, locus, and species trees.
+\href{https://doi.org/10.1093/sysbio/syv082}{\nolinkurl{doi:10.1093/sysbio/syv082}}.
+\bibitem{rax} B. Morel et al. SpeciesRax: A tool for maximum likelihood species tree inference from gene family trees under duplication, transfer, and loss.
+\href{https://doi.org/10.1093/molbev/msab365}{\nolinkurl{doi:10.1093/molbev/msab365}}.
+\end{thebibliography}
+\end{document}

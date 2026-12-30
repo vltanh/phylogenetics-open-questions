@@ -1,55 +1,12 @@
-import SpectralRecovery.SequenceRecurrence
-import SpectralRecovery.Recovery
+module
 
-/-!
-# Finite determination of the actual edge-profile Laplace samples
+public import SpectralRecovery.SequenceRecurrence
+public import SpectralRecovery.Recovery
 
-Each finite edge contributes two endpoint terms with the same positive linear
-denominator; the root stem contributes one, with a zero second coefficient.
-Clearing one denominator per edge gives literal `ExpTerm` values. Their
-annihilators are derived in `SequenceRecurrence`, not assumed here.
-
-The elementary integral of an exponential on its lifetime interval identifies
-`edgeLaplaceIntegralFormula` with the Laplace transform of `profileDensity`.
-That continuous integral interface, and Hausdorff uniqueness after the final
-all-moments conclusion, are credited background in the manuscript.
--/
+@[expose] public section
 
 noncomputable section
 namespace SpectralRecovery.Sequence
-
-structure LaplacePiece where
-  rate : ℝ
-  leftCoeff : ℝ
-  leftNode : ℝ
-  rightCoeff : ℝ
-  rightNode : ℝ
-
-def LaplacePiece.sample (p : LaplacePiece) (k : ℕ) : ℝ :=
-  (p.leftCoeff * p.leftNode^k - p.rightCoeff * p.rightNode^k) /
-    ((k:ℝ) + p.rate)
-
-def sampleSum : List LaplacePiece → Sequence
-  | [] => 0
-  | p :: ps => fun k => p.sample k + sampleSum ps k
-
-def commonDenominator : List LaplacePiece → Sequence
-  | [] => fun _ => 1
-  | p :: ps => fun k => ((k:ℝ) + p.rate) * commonDenominator ps k
-
-def endpointFactors : List LaplacePiece → List (ℝ × ℝ)
-  | [] => []
-  | p :: ps => (p.rate,1) :: endpointFactors ps
-
-def prependFactor (r : ℝ) (t : ExpTerm) : ExpTerm :=
-  { t with factors := (r,1) :: t.factors }
-
-def clearedTerms : List LaplacePiece → List ExpTerm
-  | [] => []
-  | p :: ps =>
-      ⟨p.leftNode, p.leftCoeff, endpointFactors ps⟩ ::
-      ⟨p.rightNode, -p.rightCoeff, endpointFactors ps⟩ ::
-      (clearedTerms ps).map (prependFactor p.rate)
 
 theorem endpointFactors_length (ps : List LaplacePiece) :
     (endpointFactors ps).length = ps.length := by
@@ -91,7 +48,7 @@ theorem commonDenominator_positive (ps : List LaplacePiece)
       have hk : (0:ℝ) ≤ k := Nat.cast_nonneg k
       exact mul_pos (by linarith) hs
 
-/-- Denominator clearing is proved from the literal endpoint fractions. -/
+/-- `lem:clearing` Denominator clearing is proved from the literal endpoint fractions. -/
 theorem clearing_identity (ps : List LaplacePiece)
     (hpos : ∀ p ∈ ps, 0 < p.rate) (k : ℕ) :
     commonDenominator ps k * sampleSum ps k = termSum (clearedTerms ps) k := by
@@ -110,7 +67,7 @@ theorem clearing_identity (ps : List LaplacePiece)
       rw [← hs]
       simp only [commonDenominator, sampleSum, LaplacePiece.sample]
       field_simp [hden]
-      <;> ring
+      ring
 
 theorem clearedTerms_length (ps : List LaplacePiece) :
     (clearedTerms ps).length = 2 * ps.length := by
@@ -146,9 +103,6 @@ theorem finite_laplace_zero (B : ℕ) (ps : List LaplacePiece)
   rw [← clearing_identity ps hpos k] at hh
   exact (mul_eq_zero.mp hh).resolve_left
     (ne_of_gt (commonDenominator_positive ps hpos k))
-
-def negatePiece (p : LaplacePiece) : LaplacePiece :=
-  { p with leftCoeff := -p.leftCoeff, rightCoeff := -p.rightCoeff }
 
 theorem negatePiece_sample (p : LaplacePiece) (k : ℕ) :
     (negatePiece p).sample k = -p.sample k := by
@@ -188,25 +142,8 @@ theorem finite_laplace_determination (B : ℕ) (ps qs : List LaplacePiece)
   funext k
   have hk := congrFun hz k
   rw [sampleSum_append, sampleSum_negate] at hk
+  change _ = (0 : ℝ) at hk
   linarith
-
-def pieceFromEdge (ν : ℝ) (e : ExpEdge) : LaplacePiece where
-  rate := e.rate / ν
-  leftCoeff := (e.amplitude/ν) * Real.exp (-e.rate*e.birth)
-  leftNode := Real.exp (-ν*e.birth)
-  rightCoeff := match e.death with
-    | none => 0
-    | some d => (e.amplitude/ν) * Real.exp (-e.rate*d)
-  rightNode := match e.death with
-    | none => 1
-    | some d => Real.exp (-ν*d)
-
-def edgeLaplaceIntegralFormula (ν : ℝ) (e : ExpEdge) (k : ℕ) : ℝ :=
-  e.amplitude / (e.rate + ν*(k:ℝ)) *
-    (Real.exp (-(e.rate+ν*(k:ℝ))*e.birth) -
-      match e.death with
-      | none => 0
-      | some d => Real.exp (-(e.rate+ν*(k:ℝ))*d))
 
 theorem endpoint_exponential_identity (ν κ t : ℝ) (k : ℕ) :
     Real.exp (-(κ+ν*(k:ℝ))*t) =
@@ -214,8 +151,7 @@ theorem endpoint_exponential_identity (ν κ t : ℝ) (k : ℕ) :
   rw [show -(κ+ν*(k:ℝ))*t = -κ*t + (k:ℝ)*(-ν*t) by ring,
     Real.exp_add, Real.exp_natCast_mul]
 
-/-- The rational endpoint sample is exactly the integrated exponential-edge
-formula, including the infinite upper endpoint of the ancestral root stem. -/
+/-- `lem:integral` The rational endpoint sample is exactly the integrated exponential-edge formula, including the infinite upper endpoint of the ancestral root stem. -/
 theorem edge_sample_integral_formula (ν : ℝ) (e : ExpEdge)
     (hν : 0 < ν) (he : 0 < e.rate) (k : ℕ) :
     (pieceFromEdge ν e).sample k = edgeLaplaceIntegralFormula ν e k := by
@@ -225,32 +161,21 @@ theorem edge_sample_integral_formula (ν : ℝ) (e : ExpEdge)
   have hn : (k:ℝ) + e.rate/ν ≠ 0 := ne_of_gt (by positivity)
   cases hd : e.death <;>
     simp only [pieceFromEdge, LaplacePiece.sample, edgeLaplaceIntegralFormula,
-      hd, zero_mul, sub_zero, endpoint_exponential_identity]
-  all_goals field_simp [hν0,hr,hn] <;> ring
+      hd, Option.elim, zero_mul, sub_zero, endpoint_exponential_identity]
+  all_goals
+    field_simp [hν0,hr,hn]
+    ring
 
-def profileSamples (ν : ℝ) (es : List ExpEdge) : Sequence :=
-  sampleSum (es.map (pieceFromEdge ν))
-
-/-- Express an actual edge in mutation-time units U = νT. -/
-def rescaledEdge (ν : ℝ) (e : ExpEdge) : ExpEdge where
-  rate := e.rate / ν
-  birth := ν * e.birth
-  death := e.death.map (fun d => ν*d)
-  amplitude := e.amplitude / ν
-
-/-- A single unknown positive global mutation clock changes only the common
-time unit. Its normalized actual endpoint samples are unchanged. -/
+/-- `cor:clock` A single unknown positive global mutation clock changes only the common time unit. Its normalized actual endpoint samples are unchanged. -/
 theorem rescaled_edge_sample (ν : ℝ) (e : ExpEdge) (hν : 0 < ν) (k : ℕ) :
     (pieceFromEdge 1 (rescaledEdge ν e)).sample k =
       (pieceFromEdge ν e).sample k := by
   have hc (t : ℝ) : (e.rate/ν) * (ν*t) = e.rate*t := by
     field_simp [ne_of_gt hν]
-    <;> ring
   cases hd : e.death <;>
     simp [pieceFromEdge, rescaledEdge, LaplacePiece.sample, hd, neg_mul, hc]
 
-/-- The finite determination theorem applies to the actual edge records of
-the coalescent profile. Count includes every edge, including the root stem. -/
+/-- `lem:filter` The finite determination theorem applies to the actual edge records of the coalescent profile. Count includes every edge, including the root stem. -/
 theorem finite_profile_laplace_extension (B : ℕ) (ν : ℝ)
     (es fs : List ExpEdge) (hν : 0 < ν)
     (he : es.length ≤ B) (hf : fs.length ≤ B)

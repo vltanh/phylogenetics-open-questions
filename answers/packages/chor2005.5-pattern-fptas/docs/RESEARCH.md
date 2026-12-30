@@ -27,7 +27,7 @@ No exhaustive priority claim is made. In particular, the recent preprint needs f
 
 The final theorem covers every fixed symmetric alphabet and fixed pattern count, with unbounded supplied binary topology and succinct counts. The proof constructs the branch grid, proves matrix-entry domination, proves actual-message range bounds, establishes recursive retained-witness feasibility and approximation coverage, and transfers exact integer root minimization to a relative total-NLL guarantee. No approximation certificate is required as input.
 
-An exact rational reference implementation and independent literal ancestral-state enumeration test the recurrences. Source-level audits compare the generated Palomar statements and definitions. The paper makes the non-mechanized bit-accounting and compactness arguments explicit. Lean compilation was not requested and was not performed.
+Grid smoothing and geometric trimming preserve a componentwise lower bound. The winner minimizes an integer score. The mass lower bound converts additive loss to the relative bound at the stated precision. Compactness and bit complexity use manuscript arguments.
 
 ## Remaining open
 

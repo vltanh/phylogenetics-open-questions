@@ -85,7 +85,9 @@ theorem equal_of_product_and_sum {L R B : ℝ} (hL : 0 ≤ L) (hR : 0 ≤ R)
   have hsq : (L + R)^2 ≤ (2 * B)^2 :=
     (sq_le_sq₀ (add_nonneg hL hR) (by linarith)).2 hs
   have hd : (L - R)^2 ≤ 0 := by nlinarith
-  exact sub_eq_zero.mp (sq_nonpos_iff.mp hd)
+  have he : (L - R) * (L - R) = 0 := by
+    simpa [pow_two] using le_antisymm hd (sq_nonneg (L - R))
+  exact sub_eq_zero.mp (mul_self_eq_zero.mp he)
 
 /-- Theorem 3.1: exact reduction from balanced products, with a rational threshold
 whenever the input products have a rational square root. -/
@@ -160,5 +162,51 @@ theorem exists_best_corner (C : ℝ) (s : Finset ι) (a : ι → ℝ)
   dsimp at hm
   rw [hcorner, ← hTv] at hm
   exact le_trans hb hm
+
+/-- Every posterior between the attained minimum and maximum is feasible. -/
+theorem posterior_range (C : ℝ) (s : Finset ι) (a : ι → ℝ)
+    (hC : 0 < C) (ha : Ratios s a) :
+    ∃ b : ι → Bool, ∀ p : ℝ,
+      (∃ x : ι → ℝ, Cube s x ∧ support C s a x = p) ↔
+        C / (C + totalProduct s a + 1) ≤ p ∧ p ≤ support C s a (corner b) := by
+  obtain ⟨b, hb⟩ := exists_best_corner C s a hC ha
+  let path (t : ℝ) (i : ι) := t * corner b i
+  have hpath (t : ℝ) (ht : t ∈ Set.Icc 0 1) : Cube s (path t) := by
+    intro i _
+    cases h : b i <;> simp [path, corner, h, ht.1, ht.2]
+  have hstart : path 0 = fun _ => 0 := by
+    funext i
+    simp [path]
+  have hend : path 1 = corner b := by
+    funext i
+    simp [path]
+  have hleft : Continuous (fun t => leftProduct s a (path t)) := by
+    unfold leftProduct
+    apply continuous_finsetProd s
+    intro i _
+    simp only [factor, path]
+    fun_prop
+  have hright : Continuous (fun t => rightProduct s a (path t)) := by
+    unfold rightProduct
+    apply continuous_finsetProd s
+    intro i _
+    simp only [factor, path]
+    fun_prop
+  have hcontinuous : ContinuousOn (fun t => support C s a (path t)) (Set.Icc 0 1) := by
+    unfold support otherEvidence
+    exact continuousOn_const.div
+      (continuous_const.add (hleft.add hright)).continuousOn
+      (fun t ht => ne_of_gt (add_pos hC (evidence_pos s a (path t) ha (hpath t ht))))
+  refine ⟨b, fun p => ⟨?_, ?_⟩⟩
+  · rintro ⟨x, hx, rfl⟩
+    exact ⟨(sharp_lower_bound C s a x hC ha hx).1, hb x hx⟩
+  · intro hp
+    have hzero : support C s a (path 0) = C / (C + totalProduct s a + 1) := by
+      rw [hstart]
+      exact (sharp_lower_bound C s a (corner b) hC ha (cube_corner s b)).2
+    have hinter : p ∈ Set.Icc (support C s a (path 0)) (support C s a (path 1)) := by
+      simpa only [Set.mem_Icc, hzero, hend] using hp
+    obtain ⟨t, ht, heq⟩ := intermediate_value_Icc zero_le_one hcontinuous hinter
+    exact ⟨path t, hpath t ht, heq⟩
 
 end ScalarSupport

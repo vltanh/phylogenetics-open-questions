@@ -1,10 +1,13 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 Finite jump-chain and count experiments. No distribution table is assumed by
 the merger counter. A quartet is recorded at the first merger involving two
 of its four surviving lineages. Masks encode disjoint sets of original leaves.
 -/
+@[expose] public section
 namespace StarVariance
 
 abbrev Table := Fin 3 → Fin 3 → ℚ
@@ -136,7 +139,7 @@ def outlierJoint (m : ℕ) (j : Table) (rule : Counts → Bool) : ℚ :=
 def SymmetricRule (rule : Counts → Bool) : Prop :=
   ∀ (e : Equiv.Perm (Fin 3)) (a : Counts), rule (a ∘ e) = rule a
 
-/-- Pearson chi-squared tail at rational threshold t; on count total m>0 this
+/-- Pearson chi-squared tail at rational threshold t. On count total m>0 this
     is exactly (3/m)*sum(a_i^2)-m > t, with no numerical divisions. -/
 def pearsonRule (m : ℕ) (t : ℚ) (a : Counts) : Bool :=
   decide (3 * (∑ i, (a i : ℚ)^2) - (m : ℚ)^2 > (m : ℚ)*t)
@@ -158,5 +161,8 @@ def secondNumerator (N c2 c3 α p b2 b3 : ℚ) : ℚ :=
 
 def starVariance (n : ℕ) (α p b2 b3 : ℚ) : ℚ :=
   varianceNumerator (3*((n:ℚ)-4)*((n:ℚ)-5)) (4*((n:ℚ)-4)) p b2 b3 / (α*(1-α))
+
+/-- Expectation on an actual finite weighted sample space. -/
+def expect {Ω : Type*} [Fintype Ω] (w f : Ω → ℚ) : ℚ := ∑ ω, w ω * f ω
 
 end StarVariance

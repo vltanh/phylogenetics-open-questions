@@ -1,5 +1,9 @@
-import QuartetOracle.Bridge
-import QuartetOracle.Suppression
+module
+
+public import QuartetOracle.Bridge
+public import QuartetOracle.Suppression
+
+@[expose] public section
 
 namespace QuartetOracle
 
@@ -55,9 +59,9 @@ theorem cycle_four_port_bound (kernel : ℕ) (hker : kernel ≤ 4) : kernel ≤ 
   omega
 
 /-- The number of four-side assignments times a total order on four marks.
-This is an upper bound: noncanonical order entries can simply be left unused. -/
+The bound includes unused order entries. -/
 theorem signature_count (s : ℕ) :
     Fintype.card ((Fin 4 → Fin s) × Equiv.Perm (Fin 4)) = 24 * s ^ 4 := by
-  simp [Fintype.card_prod, Fintype.card_fun, Fintype.card_perm, Nat.factorial, Nat.mul_comm]
+  simp [Fintype.card_prod, Fintype.card_perm, Nat.factorial, Nat.mul_comm]
 
 end QuartetOracle

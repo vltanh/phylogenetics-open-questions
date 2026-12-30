@@ -1,11 +1,45 @@
-# A fixed-ladder barrier on the same-topology JC mixture
+# How hot must a replica be to cross a phylogenetic likelihood barrier?
 
-Štefankovič and Vigoda construct a five-taxon Jukes–Cantor mixture whose generating components have **one common topology**. For sufficiently small fixed positive parameter in their Fig. 6, two distinct candidate topologies each have optimized population log likelihood strictly above every NNI neighbor. They ask about Metropolis-coupled chains (MC³). The fixed-ladder barrier in catalogue PR 60 was instantiated on Mossel and Vigoda's *different-topology* mixture. Transferring their general escape inequality to the mixture in Fig. 6 needs the following likelihood argument. [Štefankovič and Vigoda, p. 119, Fig. 6](https://doi.org/10.1080/10635150701245388) · [PR 60, Theorems 2.4 and 3.3](../mossel2005.1-tempering-barriers/docs/paper.pdf)
+Fix sufficiently small $x>0$ in the common-topology Jukes–Cantor mixture of Figure 6. For some $g>0$ the worst-start cold topology mixing time is at least $e^{gbN}/(4kK)$ with exponentially high probability for $N$ sites, $k$ replicas, minimum inverse temperature $b$ and prior factor $K$. Each step permits one TBR or a permutation. Consider a uniform prior on the edge cube and topologies, independent branch redraws, local NNI proposals and direct hot swaps. With polynomially many replicas and inverse-polynomial attempt probabilities, polynomial mixing holds with high probability exactly when $bN=O(\log N)$ for deterministic ladders.
 
-Fix the source's positive parameter and its site distribution `p`. For each of the two peaks `A`, choose a positive-probability model-parameter patch where the population score exceeds the supremum on the NNI neighbors of `A` by a fixed `g>0`. To see this, choose an interior parameter point arbitrarily close in score to the supremum, using continuity on the positive-probability patterns and density of interior parameters, then a small compact neighborhood. Take a common positive gap for the two peaks. Assume a fixed topology/branch prior has positive mass on these patches, and each tempered prior used below has finite mass and positive patch mass. This includes likelihood-only tempering by a proper positive continuous prior.
+[Question](../../../questions/stefankovic2007-pitfalls.6.json) · [Manuscript](docs/paper.pdf) · [TeX](docs/paper.tex) · [Population gap](../stefankovic2007-pitfalls.5-jc-spr-tbr/docs/paper.pdf) · [Product escape bound](../mossel2005.1-tempering-barriers/docs/paper.pdf)
 
-There are finitely many five-taxon site patterns, all of positive probability in this construction. For any fixed small `η>0`, with probability `1−exp(−Ω(N))` all empirical frequencies on `N` independent sites lie between `(1−η)p_s` and `(1+η)p_s`. Every log pattern probability is nonpositive, so the empirical score per site is at most `(1−η)` times its population score, uniformly over the neighbor parameter space, even where some fitted probability vanishes. On the chosen compact patches the log probabilities are bounded and the empirical score tends uniformly to the population score on the same event. Taking `η` small enough leaves a fixed per-site gap, say `g/2`. Thus for inverse temperature `β`, the marginal mass ratio of all immediate NNI neighbors to peak `A` is bounded above by `K_β exp(−βNg/2)`, by integrating an upper bound over the neighbors and a lower bound over the good patch.
+The lower bound permits arbitrary within-replica parameter moves. The upper bound requires a specific random-scan kernel. Section 3 gives its proposals and Section 4 treats singular point starts. The convergence rate for the full MrBayes kernel remains open.
 
-Use a fixed finite ladder of positive inverse temperatures with cold chain at one, stationary product target, parameter updates and topology moves of at most one NNI per update of a single replica, interspersed with correctly accepted swaps. Pick the peak of cold stationary mass at most one half. Condition the initial stationary law on **all** replicas lying in this peak. Swaps preserve that event; a one-replica first exit must put one coordinate on an immediate NNI neighbor. Stationarity and division by the all-peak probability bound the chance of an exit in `t` steps by `t Σ_β K_β exp(−βNg/2)`, as in PR 60. The cold marginal stays at distance greater than one quarter from stationarity for exponentially many steps from some initialization, with exponentially high probability over the sites. This is a claimed **partial answer**: changing ladders approaching zero, rapidly mixing initializations, and other topology proposals used in practice are not classified. No assumption about the scores of non-neighbor topologies is required.
+## Checks
 
-OpenAI Codex compared the two original mixtures, supplied the source-specific probability gap and applied PR 60's escape theorem. No source-specific Lean or independent review is claimed. [Mossel and Vigoda, §3, p. 2233](https://doi.org/10.1214/105051600000000538) · [PR 60](https://github.com/vltanh/phylogenetics-open-questions/pull/60)
+Run `python3 -B check.py` for the topology obstruction, padded paths and exact detailed balance and refresh tests on a finite JC grid. The grid uses repeated observations and rational weights. The continuous-state argument is in the paper.
+
+Run `python3 -B ../stefankovic2007-pitfalls.5-jc-spr-tbr/checks/verify.py` from this package in a catalogue checkout to reconstruct the constrained coefficients used for the population gap.
+
+## Proof map
+
+Lean proves the cold bias from population patch inequalities, relative frequency control and invariant product trajectories. It checks the five-leaf obstruction, hot-path minorization from the selected proposal integrals, norm contraction under the projection and residual identities, and the warm submeasure estimate. The paper supplies the JC and kernel interpretations, concentration, operator hypotheses, proposal stream and asymptotics. The constrained population gap comes from a separate draft.
+
+From `lean/` run `lake build` and `lake env lean scripts/Audit.lean`. The audit covers the library and [Solution](lean/palomar/HotReplica/Solution.lean). The [Challenge](lean/palomar/HotReplica/Challenge.lean) imports definitions and uses statement placeholders for the independent comparison.
+
+| Declaration in `HotReplicaChallenge` | Manuscript or source |
+|---|---|
+| `fifteen_distinct_encodings` | Section 2, tree encoding and TBR obstruction |
+| `peak_cherries` | Section 2, tree encoding and TBR obstruction |
+| `peaks_not_adjacent` | Section 2, tree encoding and TBR obstruction |
+| `paths` | Section 3, padded NNI paths |
+| `temperature_resource_bound` | Section 2, necessary resources |
+| `band` | Section 2, relative empirical band and integrated masses |
+| `tolerance` | Section 2, relative empirical band and integrated masses |
+| `ratio` | Section 2, relative empirical band and integrated masses |
+| `barrier` | Section 2, Theorem 1 |
+| `acceptance` | Section 3, Lemma 2 |
+| `bridge` | Section 3, Lemma 2 |
+| `volume` | Section 3, Lemma 2 |
+| `normalizer` | Section 3, Lemma 2 |
+| `telescope` | Section 4, projection loss |
+| `contract` | Section 4, projection loss |
+| `discard` | Section 4, initial vectors and proposal slots |
+| `proposalBound` | Section 4, initial vectors and proposal slots |
+| `rate` | Section 4, exponential norm bound |
+| `bias` | Section 4, event discrepancy |
+| `shrink` | Section 3, affine transition factors |
+| `erasure` | Section 4, expected loss of old vectors |
+| `upper` | Section 4, Theorem 3 |
+| `refresh` | Section 3, integrated accepted paths |

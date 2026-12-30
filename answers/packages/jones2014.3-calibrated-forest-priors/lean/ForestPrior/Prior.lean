@@ -25,6 +25,8 @@ theorem bernoulli_positive {E : Type u} [Fintype E] (p : E → ℝ)
   · exact (hp e).1
   · exact sub_pos.mpr (hp e).2
 
+open Classical
+
 theorem bernoulli_normalized {E : Type u} [Fintype E] (p : E → ℝ) :
     ∑ a : E → Bool, bernoulli p a = 1 := by
   classical

@@ -1,8 +1,11 @@
-import LogDetBound.Moments
-import Mathlib.Analysis.Matrix.PosDef
-import Mathlib.Analysis.SpecialFunctions.Sqrt
-import Mathlib.Algebra.Order.Star.Real
+module
 
+public import LogDetBound.Moments
+public import Mathlib.Analysis.Matrix.PosDef
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import Mathlib.Algebra.Order.Star.Real
+
+@[expose] public section
 namespace LogDetBound
 
 open Matrix
@@ -58,12 +61,12 @@ theorem replicated_block_posSemidef {A B D : Mat ι} (h : Replicable A B D) :
       Matrix.conjTranspose_eq_transpose_of_trivial, Matrix.dotProduct_transpose_mulVec,
       two_mul, add_assoc, add_comm, add_left_comm] using hn
 
-/-- Stronger than the determinant bound: an observable matrix inequality. -/
+/-- An observable matrix inequality for replicated laws. -/
 theorem replicated_schur_posSemidef {A B : Mat ι} {p : ι → ℝ}
     (hp : ∀ i, 0 < p i) (h : Replicable A B (Matrix.diagonal p)) :
     (A - B * (Matrix.diagonal p)⁻¹ * Bᴴ).PosSemidef := by
   have hd : (Matrix.diagonal p).PosDef := Matrix.posDef_diagonal_iff.mpr hp
-  letI := hd.isUnit.invertible
+  let _ := hd.isUnit.invertible
   exact (Matrix.PosDef.fromBlocks₂₂ A B hd).mp (replicated_block_posSemidef h)
 
 /-- Every principal minor supplies an exact rational compatibility certificate. -/
@@ -75,9 +78,9 @@ theorem replicated_principal_minor_nonnegative {A B : Mat ι} {p : ι → ℝ}
   exact ((replicated_schur_posSemidef hp h).submatrix ((↑) : s → ι)).det_nonneg
 
 /-- Positive semidefinite domination of the identity implies determinant at
-least one. This is the only spectral argument used below. -/
-lemma one_le_det_of_sub_one_posSemidef {K : Mat ι} (h : (K - 1).PosSemidef) :
-    1 ≤ K.det := by
+least one. -/
+theorem unit_rigidity {K : Mat ι} (h : (K - 1).PosSemidef) :
+    1 ≤ K.det ∧ (K.det = 1 → K = 1) := by
   have hK : K.IsHermitian := by
     have hh := h.isHermitian.add (Matrix.isHermitian_one : (1 : Mat ι).IsHermitian)
     simpa only [sub_add_cancel] using hh
@@ -91,20 +94,41 @@ lemma one_le_det_of_sub_one_posSemidef {K : Mat ι} (h : (K - 1).PosSemidef) :
     rw [Matrix.sub_mulVec, Matrix.one_mulVec, dotProduct_sub,
       hK.mulVec_eigenvectorBasis, dotProduct_smul, hn] at hq
     simpa using hq
-  rw [hK.det_eq_prod_eigenvalues]
-  exact Finset.one_le_prod₀ fun i _ => he i
+  constructor
+  · rw [hK.det_eq_prod_eigenvalues]
+    exact Finset.one_le_prod₀ fun i _ => he i
+  intro hd
+  have heq (i : ι) : hK.eigenvalues i = 1 := by
+    by_contra hn
+    have hlt : (∏ _ : ι, (1 : ℝ)) < ∏ j, hK.eigenvalues j :=
+      Finset.prod_lt_prod₀ (fun _ _ => one_pos) (fun j _ => he j)
+        ⟨i, Finset.mem_univ i, lt_of_le_of_ne (he i) (Ne.symm hn)⟩
+    have hdet : K.det = ∏ j, hK.eigenvalues j := by simpa using hK.det_eq_prod_eigenvalues
+    rw [← hdet, hd, Finset.prod_const_one] at hlt
+    exact lt_irrefl _ hlt
+  have hv : (RCLike.ofReal ∘ hK.eigenvalues : ι → ℝ) = (fun _ => 1) := by
+    funext i
+    simp [heq]
+  have hh := hK.spectral_theorem
+  rw [hv, Matrix.diagonal_one, map_one] at hh
+  exact hh
+
+lemma one_le_det_of_sub_one_posSemidef {K : Mat ι} (h : (K - 1).PosSemidef) :
+    1 ≤ K.det := (unit_rigidity h).1
 
 /-- A full determinant inequality for arbitrary finite-state replicated laws.
 The cross-pattern matrix need not be symmetric. -/
-theorem replicated_determinant_bound {A B : Mat ι} {p : ι → ℝ}
+theorem schur_rigidity {A B : Mat ι} {p : ι → ℝ}
     (hp : ∀ i, 0 < p i) (hB : B.det ≠ 0)
-    (h : Replicable A B (Matrix.diagonal p)) :
-    B.det ^ 2 ≤ A.det * (Matrix.diagonal p).det := by
+    (hs : (A - B * (Matrix.diagonal p)⁻¹ * Bᴴ).PosSemidef) :
+    B.det ^ 2 ≤ A.det * (Matrix.diagonal p).det ∧
+      (B.det ^ 2 = A.det * (Matrix.diagonal p).det →
+        A = B * (Matrix.diagonal p)⁻¹ * Bᴴ) := by
   let D : Mat ι := Matrix.diagonal p
   let R : Mat ι := Matrix.diagonal (fun i => Real.sqrt (p i))
   let X : Mat ι := R * B⁻¹
   let K : Mat ι := X * A * Xᴴ
-  have hR : Rᴴ = R := by simp [R, Matrix.diagonal_conjTranspose]
+  have hR : Rᴴ = R := by simp [R]
   have hRR : R * R = D := by
     dsimp [R, D]
     rw [Matrix.diagonal_mul_diagonal]
@@ -137,7 +161,7 @@ theorem replicated_determinant_bound {A B : Mat ι} {p : ι → ℝ}
         simp only [Matrix.conjTranspose_mul, Matrix.mul_assoc]
       _ = 1 := by rw [hXB, hRDR]
   have hK : (K - 1).PosSemidef := by
-    have hs := (replicated_schur_posSemidef hp h).mul_mul_conjTranspose_same X
+    have hs := hs.mul_mul_conjTranspose_same X
     change (X * (A - B * D⁻¹ * Bᴴ) * Xᴴ).PosSemidef at hs
     simpa only [Matrix.mul_sub, Matrix.sub_mul, hcancel, K] using hs
   have hk := one_le_det_of_sub_one_posSemidef hK
@@ -156,13 +180,33 @@ theorem replicated_determinant_bound {A B : Mat ι} {p : ι → ℝ}
     calc
       _ = (X.det * B.det) ^ 2 := by ring
       _ = D.det := by rw [hdetXB, hdetR]
-  rw [hdetK] at hk
-  have hmul := mul_le_mul_of_nonneg_right hk (sq_nonneg B.det)
-  change B.det ^ 2 ≤ A.det * D.det
-  calc
-    B.det ^ 2 ≤ (X.det ^ 2 * A.det) * B.det ^ 2 := by simpa using hmul
-    _ = A.det * (X.det ^ 2 * B.det ^ 2) := by ring
-    _ = A.det * D.det := by rw [hsquare]
+  have he : K.det * B.det ^ 2 = A.det * D.det := by
+    rw [hdetK, ← hsquare]
+    ring
+  constructor
+  · rw [← he]
+    simpa using mul_le_mul_of_nonneg_right hk (sq_nonneg B.det)
+  intro h₀
+  have h1 : K.det = 1 := by
+    apply mul_right_cancel₀ (pow_ne_zero 2 hB)
+    rw [he, one_mul]
+    exact h₀.symm
+  have hdet : 0 < D.det := (Matrix.posDef_diagonal_iff.mpr hp).det_pos
+  have hu : IsUnit X := by
+    apply (Matrix.isUnit_iff_isUnit_det _).mpr
+    apply isUnit_iff_ne_zero.mpr
+    intro hz
+    rw [hz, zero_pow (by decide : 2 ≠ 0), zero_mul] at hsquare
+    exact hdet.ne hsquare
+  apply hu.mul_left_cancel
+  apply ((Matrix.isUnit_conjTranspose X).mpr hu).mul_right_cancel
+  exact ((unit_rigidity hK).2 h1).trans hcancel.symm
+
+theorem replicated_determinant_bound {A B : Mat ι} {p : ι → ℝ}
+    (hp : ∀ i, 0 < p i) (hB : B.det ≠ 0)
+    (h : Replicable A B (Matrix.diagonal p)) :
+    B.det ^ 2 ≤ A.det * (Matrix.diagonal p).det :=
+  (schur_rigidity hp hB (replicated_schur_posSemidef hp h)).1
 
 end
 end LogDetBound

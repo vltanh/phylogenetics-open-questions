@@ -1,4 +1,7 @@
-import BlobLikelihood.Defs
+module
+public import BlobLikelihood.Defs
+
+@[expose] public section
 
 namespace BlobLikelihood
 
@@ -26,16 +29,13 @@ theorem context_mono {α : Type*} [Fintype α] (c f g : α → ℝ)
     contextScore c f ≤ contextScore c g := by
   exact Finset.sum_le_sum (fun a _ => mul_le_mul_of_nonneg_left (hfg a) (hc a))
 
-/- BEGIN TARGET envelope_bound -/
 theorem envelope_bound {ι α : Type*} [Fintype ι] [Nonempty ι] [Fintype α]
     (c : α → ℝ) (g : ι → α → ℝ) (hc : ∀ a, 0 ≤ c a) :
     exactScore c g ≤ relaxedScore c g := by
   apply finiteMax_le
   intro i
-  exact context_mono c (g i) (envelope g) hc (fun a => le_finiteMax _ i)
-/- END TARGET -/
+  exact context_mono c (g i) (envelope g) hc (fun a => le_finiteMax (fun j => g j a) i)
 
-/- BEGIN TARGET envelope_exact_iff -/
 theorem envelope_exact_iff {ι α : Type*} [Fintype ι] [Nonempty ι] [Fintype α]
     (c : α → ℝ) (g : ι → α → ℝ) (hc : ∀ a, 0 ≤ c a) :
     exactScore c g = relaxedScore c g ↔
@@ -50,7 +50,7 @@ theorem envelope_exact_iff {ι α : Type*} [Fintype ι] [Nonempty ι] [Fintype �
     intro a ha
     have hnonneg : ∀ b, 0 ≤ c b * (envelope g b - g i b) := by
       intro b
-      exact mul_nonneg (hc b) (sub_nonneg.mpr (le_finiteMax _ i))
+      exact mul_nonneg (hc b) (sub_nonneg.mpr (le_finiteMax (fun j => g j b) i))
     have hzero : ∑ b, c b * (envelope g b - g i b) = 0 := by
       simp_rw [mul_sub]
       rw [Finset.sum_sub_distrib]
@@ -75,10 +75,8 @@ theorem envelope_exact_iff {ι α : Type*} [Fintype ι] [Nonempty ι] [Fintype �
         rw [hi a hpos]
     calc
       relaxedScore c g = contextScore c (g i) := hs
-      _ ≤ exactScore c g := le_finiteMax _ i
-/- END TARGET -/
+      _ ≤ exactScore c g := le_finiteMax (fun j => contextScore c (g j)) i
 
-/- BEGIN TARGET universal_collapse_iff -/
 theorem universal_collapse_iff {ι α : Type*} [Fintype ι] [Nonempty ι] [Fintype α]
     (g : ι → α → ℝ) :
     (∀ c : α → ℝ, (∀ a, 0 ≤ c a) → exactScore c g = relaxedScore c g) ↔
@@ -90,22 +88,17 @@ theorem universal_collapse_iff {ι α : Type*} [Fintype ι] [Nonempty ι] [Finty
     exact ⟨i, fun a => hi a (by norm_num)⟩
   · rintro ⟨i, hi⟩ c hc
     exact (envelope_exact_iff c g hc).mpr ⟨i, fun a _ => hi a⟩
-/- END TARGET -/
 
-/- BEGIN TARGET dominance_safe -/
 theorem dominance_safe {α : Type*} [Fintype α] (c f g : α → ℝ)
     (hc : ∀ a, 0 ≤ c a) (hfg : ∀ a, f a ≤ g a) :
     contextScore c f ≤ contextScore c g := by
   exact context_mono c f g hc hfg
-/- END TARGET -/
 
-/- BEGIN TARGET jc_gall_values -/
 theorem jc_gall_values :
     (∀ a : State, weightedGall false a = ![1225, 825, 375, 375] a / 79872) ∧
     (∀ a : State, weightedGall true a = ![1344, 784, 336, 336] a / 79872) := by
   constructor <;> intro a <;> fin_cases a <;>
     norm_num [weightedGall, inheritance, gall, K, identityChannel, Fin.sum_univ_succ]
-/- END TARGET -/
 
 theorem weightedGall_nonneg (s : Bool) (a : State) : 0 ≤ weightedGall s a := by
   cases s
@@ -126,7 +119,6 @@ theorem localUpper_values (a : State) :
   rw [localUpper, jc_gall_values.1 a, jc_gall_values.2 a]
   fin_cases a <;> norm_num
 
-/- BEGIN TARGET jc_gall_gap -/
 theorem jc_gall_gap :
     mean (weightedGall false) = 175 / 19968 ∧
     mean (weightedGall true) = 175 / 19968 ∧
@@ -134,7 +126,6 @@ theorem jc_gall_gap :
     mean localUpper = (417 / 400) * mean (weightedGall false) := by
   simp only [mean, jc_gall_values.1, jc_gall_values.2, localUpper_values]
   norm_num [Fin.sum_univ_succ]
-/- END TARGET -/
 
 theorem K_nonneg (a b : State) : 0 ≤ K a b := by
   unfold K
@@ -165,15 +156,12 @@ theorem stem_scale (c : ℝ) (f : Message) (a : State) :
   intro b _
   ring
 
-/- BEGIN TARGET mean_stem -/
 theorem mean_stem (f : Message) : mean (stem f) = mean f := by
   unfold mean stem
   simp only [Fin.sum_univ_succ]
   norm_num [K]
   ring
-/- END TARGET -/
 
-/- BEGIN TARGET jc_stem_factor -/
 theorem jc_stem_factor :
     1 < amplification ∧
     (∀ s : Bool, ∀ a : State,
@@ -187,16 +175,15 @@ theorem jc_stem_factor :
       norm_num [K, amplification, Fin.sum_univ_succ]
   · simp only [stem, jc_gall_values.2, localUpper_values]
     norm_num [K, amplification, Fin.sum_univ_succ]
-/- END TARGET -/
 
 theorem eval_nonneg (t : Scaffold) (s : Plan t) (a : State) : 0 ≤ eval t s a := by
-  induction t generalizing s a with
+  induction t generalizing a with
   | bud => exact stem_nonneg _ (weightedGall_nonneg s) a
   | fork l r hl hr =>
       exact stem_nonneg _ (fun b => mul_nonneg (hl s.1 b) (hr s.2 b)) a
 
 theorem eval_pos (t : Scaffold) (s : Plan t) (a : State) : 0 < eval t s a := by
-  induction t generalizing s a with
+  induction t generalizing a with
   | bud => exact stem_pos _ (weightedGall_pos s) a
   | fork l r hl hr =>
       exact stem_pos _ (fun b => mul_pos (hl s.1 b) (hr s.2 b)) a
@@ -216,7 +203,6 @@ theorem upper_nonneg (t : Scaffold) (a : State) : 0 ≤ upper t a := by
   | fork l r hl hr =>
       exact stem_nonneg _ (fun b => mul_nonneg (hl b) (hr b)) a
 
-/- BEGIN TARGET scaffold_amplification -/
 theorem scaffold_amplification (t : Scaffold) :
     (∀ s : Plan t, ∀ a : State,
       amplification ^ t.buds * eval t s a ≤ upper t a) ∧
@@ -225,7 +211,7 @@ theorem scaffold_amplification (t : Scaffold) :
   have hp : ∀ s : Plan t, ∀ a : State,
       amplification ^ t.buds * eval t s a ≤ upper t a := by
     induction t with
-    | bud => simpa [Scaffold.buds, eval, upper] using jc_stem_factor.2.1
+    | bud => simpa only [Scaffold.buds, pow_one, eval, upper, Plan] using jc_stem_factor.2.1
     | fork l r hl hr =>
         intro s a
         have hmul : ∀ b,
@@ -248,17 +234,13 @@ theorem scaffold_amplification (t : Scaffold) :
   unfold mean
   rw [← mul_div_assoc, Finset.mul_sum]
   exact div_le_div_of_nonneg_right (Finset.sum_le_sum (fun a _ => hp s a)) (by norm_num)
-/- END TARGET -/
 
-/- BEGIN TARGET scaffold_ratio -/
 theorem scaffold_ratio (t : Scaffold) :
     0 < best t ∧ amplification ^ t.buds ≤ mean (upper t) / best t := by
   have hb : 0 < best t := (mean_pos _ (eval_pos t (defaultPlan t))).trans_le
     (le_finiteMax (fun s : Plan t => mean (eval t s)) (defaultPlan t))
   exact ⟨hb, (le_div_iff₀ hb).mpr (scaffold_amplification t).2⟩
-/- END TARGET -/
 
-/- BEGIN TARGET arbitrary_size -/
 theorem arbitrary_size (n : ℕ) :
     (comb n).buds = n + 1 ∧
     amplification ^ (n + 1) * best (comb n) ≤ mean (upper (comb n)) := by
@@ -267,9 +249,7 @@ theorem arbitrary_size (n : ℕ) :
     | zero => rfl
     | succ n ih => simp [comb, Scaffold.buds, ih, Nat.add_comm, Nat.add_left_comm]
   exact ⟨h, by simpa only [h] using (scaffold_amplification (comb n)).2⟩
-/- END TARGET -/
 
-/- BEGIN TARGET frontier_exact -/
 theorem frontier_exact (t : Scaffold) (f : Message) :
     f ∈ frontier t ↔ ∃ s : Plan t, eval t s = f := by
   classical
@@ -297,12 +277,10 @@ theorem frontier_exact (t : Scaffold) (f : Message) :
         refine ⟨(eval l p, eval r q), ?_, ?_⟩
         · exact Finset.mem_product.mpr ⟨(hl _).mpr ⟨p, rfl⟩, (hr _).mpr ⟨q, rfl⟩⟩
         · exact hpq
-/- END TARGET -/
 
 theorem frontier_nonempty (t : Scaffold) : (frontier t).Nonempty := by
   exact ⟨eval t (defaultPlan t), (frontier_exact t _).mpr ⟨defaultPlan t, rfl⟩⟩
 
-/- BEGIN TARGET frontier_best -/
 theorem frontier_best (t : Scaffold) (h : (frontier t).Nonempty) :
     (frontier t).sup' h mean = best t := by
   classical
@@ -311,10 +289,9 @@ theorem frontier_best (t : Scaffold) (h : (frontier t).Nonempty) :
     intro f hf
     obtain ⟨s, hs⟩ := (frontier_exact t f).mp hf
     rw [← hs]
-    exact le_finiteMax _ s
+    exact le_finiteMax (fun u : Plan t => mean (eval t u)) s
   · apply finiteMax_le
     intro s
     exact Finset.le_sup' mean ((frontier_exact t _).mpr ⟨s, rfl⟩)
-/- END TARGET -/
 
 end BlobLikelihood

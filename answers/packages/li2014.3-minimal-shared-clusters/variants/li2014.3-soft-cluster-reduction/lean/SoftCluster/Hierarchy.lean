@@ -1,17 +1,20 @@
-import SoftCluster.Closure
+module
 
-/-! A literal bridge from compatibility with input node clusters to unions of sibling
-subtrees in the Hasse diagram. No assumed graph-to-cluster equivalence is used here. -/
+public import SoftCluster.Closure
+
+@[expose] public section
+
 noncomputable section
 namespace SoftCluster
 variable {α : Type*} [DecidableEq α] [Fintype α]
 
- theorem child_below {H : Finset (Finset α)} {P C : Finset α}
+omit [DecidableEq α] [Fintype α] in
+theorem child_below {H : Finset (Finset α)} {P C : Finset α}
     (h : Child H P C) : C ⊆ P :=
   (Finset.ssubset_iff_subset_ne.mp h.2.1).1
 
- theorem child_cover (H : Finset (Finset α)) (hH : FullHierarchy H)
-    {P : Finset α} (hP : P ∈ H) (hsize : 2 ≤ P.card) {a : α} (ha : a ∈ P) :
+theorem child_cover (H : Finset (Finset α)) (hH : FullHierarchy H)
+    {P : Finset α} (_hP : P ∈ H) (hsize : 2 ≤ P.card) {a : α} (ha : a ∈ P) :
     ∃ C, Child H P C ∧ a ∈ C := by
   classical
   let S := H.filter (fun C => a ∈ C ∧ C ⊂ P)
@@ -33,7 +36,8 @@ variable {α : Type*} [DecidableEq α] [Fintype α]
   have hle := hmax D hDS
   omega
 
- theorem sibling_union_stable (H : Finset (Finset α)) (hH : Hierarchy H)
+omit [Fintype α] in
+theorem sibling_union_stable (H : Finset (Finset α)) (hH : Hierarchy H)
     (A : Finset α) (hA : SiblingUnion H A) : Stable H A := by
   classical
   rcases hA with hA | ⟨P, hP, K, hK, rfl⟩
@@ -65,7 +69,7 @@ variable {α : Type*} [DecidableEq α] [Fintype α]
       · exact False.elim (Finset.disjoint_left.mp hsepCD haC haD)
     · exact Or.inr (Or.inr (hdisj.mono_left hAP))
 
- theorem stable_sibling_union (H : Finset (Finset α)) (hH : FullHierarchy H)
+theorem stable_sibling_union (H : Finset (Finset α)) (hH : FullHierarchy H)
     (A : Finset α) (hsize : 2 ≤ A.card) (hA : Stable H A) : SiblingUnion H A := by
   classical
   by_cases hmem : A ∈ H
@@ -95,8 +99,7 @@ variable {α : Type*} [DecidableEq α] [Fintype α]
       obtain ⟨C, hC, haC⟩ := Finset.mem_biUnion.mp ha
       exact (Finset.mem_filter.mp hC).2.2 haC
 
-/-- For every arbitrary finite hierarchy, compatibility is exactly the source's
-existing-node-or-sibling-union notion of a nontrivial soft cluster. -/
+/-- In a full hierarchy each nontrivial stable set is a node or a union of children. -/
 theorem soft_cluster_iff (H : Finset (Finset α)) (hH : FullHierarchy H)
     (A : Finset α) (hsize : 2 ≤ A.card) :
     Stable H A ↔ SiblingUnion H A := by

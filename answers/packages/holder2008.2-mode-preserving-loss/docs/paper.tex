@@ -1,0 +1,185 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{When a posterior tree mode minimizes loss in the presence of polytomies}
+\author{Formal Phylogenetics project}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Holder, Sukumaran and Lewis asked which losses guarantee that reporting a
+posterior mode minimizes expected tree loss. Gneiting's finite-category
+classification answers the case of identical truth and report spaces.
+We characterize every loss allowing extra reports, such as unresolved
+trees when the posterior is supported on binary trees. Each extra row
+satisfies one positive-part budget. For capped Robinson--Foulds loss
+on any $n\ge4$ taxa, the sharp universal raw cap for binary truths and
+arbitrary output is $3/2$. We also give exact worst-case regret at any
+specified mode margin.
+\end{abstract}
+
+\section{The universal quantifier}
+Holder, Sukumaran and Lewis \cite[pp.~815, 819--820, Eq.~(4)]{holder}
+sum a topology loss over a posterior on a fixed taxon set. They ask
+whether other dissimilarities can make a most probable tree a minimum
+posterior expected loss tree. The question concerns topologies. Branch
+lengths or constraints on the set of possible posterior laws would alter
+the problem. Their discussion also makes the scientific choice of a loss
+depend on the intended use of the reported phylogeny. We characterize the
+universal mode guarantee and give an explicit class of losses for reporting
+partially resolved estimates.
+
+Write $Y$ for a finite set of at least two truth topologies, each also
+available as a report. Let $A$ be a finite set of reports containing $Y$.
+Use $L(a,y)$ for the loss of reporting $a$ at truth $y$, with the report as the first argument. For any probability vector $p$ on
+$Y$, every $i$ with $p_i=\max p$ is required to minimize
+$\sum_y p_yL(a,y)$ over $a\in A$. Requiring the guarantee only for
+unique modes gives the same condition by continuity: mix a tied law
+with an arbitrarily small point mass at the desired mode.
+
+\section{A loss matrix criterion}
+\begin{theorem}\label{th:budget}
+Put $h_y=L(y,y)$. Every mode minimizes expected loss for every posterior
+if and only if there is $c\ge0$ such that
+\begin{align}
+L(i,y)&=h_y+c\,{\bf1}_{i\ne y} &&(i,y\in Y),\label{sq}\\
+\sum_{y\in Y}\big[c+h_y-L(a,y)\big]_+&\le c &&(a\in A\setminus Y).\label{extra}
+\end{align}
+When $c>0$, \eqref{extra} says that some randomization over the truthful
+reports has loss no larger than report $a$ in every state.
+\end{theorem}
+\begin{proof}
+Two modes tie in risk. For $i\ne j$, let
+$\delta_y=L(i,y)-L(j,y)$. Apply this tie to the uniform distribution on
+$\{i,j\}$ and then to each $\{i,j,k\}$ with $k$ different from both.
+It gives $\delta_i+\delta_j=0$ and $\delta_k=0$. Thus in any column
+all incorrect ordinary reports have the same loss, also trivially for
+two categories. Their excess over $h_y$ is independent of $y$ by the
+pair equation. Point masses give $c\ge0$. Conversely the ordinary risks
+are $p^\top h+c(1-p_i)$, so \eqref{sq} suffices for ordinary reports.
+This square-block result, up to column offsets and scaling, is the
+published finite-mode characterization of Lambert and Shoham
+\cite[Prop.~7.2]{lambert} in the payoff convention and of Gneiting
+\cite[pp.~204--206]{gneiting} in the loss convention. His normalized costs have
+zero diagonal and nonnegative off-diagonal entries with positive mean.
+Here the point-mass condition gives exactly the required nonnegativity,
+and $c=0$ covers an indifferent block.
+
+Put $z_y=c+h_y-L(a,y)$. Testing any uniform distribution on a nonempty
+$S\subseteq Y$ against $a$ gives $\sum_{y\in S}z_y\le c$,
+so summing only the positive entries gives \eqref{extra} (if there
+are none, use $c\ge0$). Conversely $p^\top z\le(\max p)\sum_y[z_y]_+
+\le c\max p$. This is the required risk comparison. For $c>0$, set
+$q_y\ge[z_y]_+/c$ and distribute the remaining mass arbitrarily.
+The randomized ordinary report $q$ has loss $h_y+c(1-q_y)\le L(a,y)$
+in every state. Conversely any such randomization supplies these bounds.
+\end{proof}
+
+One example lets an unresolved report $a$ designate a distribution
+$q_a$ on its binary refinements. Charge zero-one loss after drawing a
+refinement, giving $L(a,y)=1-q_a(y)$. Every mode is optimal. The report
+$a$ ties for best exactly when all refinements receiving positive mass
+are posterior modes, because its expected loss is $1-q_a^\top p$.
+A uniform refinement distribution yields graded credit for a correct
+but unresolved estimate. Whether this credit suits an application depends
+on the meaning assigned to the reported polytomies.
+
+\section{A sharp topology threshold}
+Huggins et al.\ \cite[p.~538]{huggins} propose capped RF loss, also
+studied algorithmically by the project \cite{capped}. Use raw
+$D(T,U)=|\Sigma(T)\triangle\Sigma(U)|$ on nontrivial splits of unrooted
+phylogenetic trees with the same $n\ge4$ distinctly labelled leaves and
+no degree-two vertices. Set $L(T,U)=\min(C,D(T,U))$, $C>0$.
+All caps below are halved when half RF distance is used.
+
+\begin{corollary}\label{cor:cut}
+If the true tree is binary, every mode is optimal among all reports for
+every posterior precisely when $C\le3/2$. If all topologies may be both
+truths and reports, the cutoff is $1$. With binary truths and binary-only
+reports it is $2$ for $n\ge5$, and every positive cap works for $n=4$.
+\end{corollary}
+\begin{proof}
+Distinct binary trees have raw distances at least two. At $C\le3/2$
+the ordinary block in \eqref{sq} therefore has $c=C$, $h=0$. A report
+$U$ missing at least two splits from the binary split \emph{count}
+satisfies $D(U,T)\ge2$ for all binary $T$. A report deficient by one split
+has a single degree-four vertex, since its total excess degree over three
+at internal vertices is one. There are precisely three binary refinements:
+resolve the four incident subtrees by the three pairings.
+These refinements have raw distance one. All other binary trees have
+distance at least three since a split of $U$ must be lost before
+completing it. Its budget is $3[C-1]_+\le C$. This proves sufficiency.
+For necessity use the uniform law on those three refinements. Each mode
+has risk $\tfrac23\min(C,2)$ while the unresolved report has
+risk $\min(C,1)$, strictly smaller when $C>3/2$.
+
+For the square all-topology problem there exist distinct reports at
+distance one (a binary tree and its one-edge contraction) and two at
+distance two (two refinements). Equation~\eqref{sq} then gives the
+cutoff. In the binary-only case all nonzero distances are at least two.
+On five taxa, trees with cherries $12,34$ versus $13,25$ have no common
+split and distance four. Together with a binary nearest-neighbor
+interchange at distance two this gives the cutoff. To lift the example
+to larger $n$, replace a common leaf label by the same labelled cherry
+in both trees. This adds one common split and preserves every old
+split difference. At four taxa the three binary trees are equidistant.
+\end{proof}
+
+\section{Worst regret at a stated mode margin}
+For $i\in Y$ and $0\le\gamma\le1$, allow posteriors with
+$p_i\ge p_j+\gamma$ for each $j\ne i$. For a competing report $a$, put
+$e_y=L(i,y)-L(a,y)$, and order the $|Y|-1$ entries other than $i$ as
+$e_{(1)}\ge\cdots\ge e_{(|Y|-1)}$.
+\begin{theorem}\label{th:regret}
+The largest excess risk of $i$ over $a$ on these posteriors equals
+\[
+\gamma e_i+(1-\gamma)
+\max_{0\le t<|Y|}\frac{e_i+\sum_{k=1}^{t}e_{(k)}}{t+1}.
+\]
+The worst regret of the modal report is the maximum over $a\in A$.
+A maximizer supplies an explicit posterior certificate.
+\end{theorem}
+\begin{proof}
+For $\gamma<1$, write $p=\gamma\delta_i+(1-\gamma)q$ where $q_i\ge q_j$
+for every $j$. This is equivalent to the margin inequalities and
+nonnegativity. For $\gamma=1$ only $\delta_i$ is admissible. At zero
+margin order $q$ decreasingly, putting $i$ first in a tie. It is the
+mixture of uniform distributions on its top $k$ entries, with weights
+$k(q_{(k)}-q_{(k+1)})$, using $q_{(|Y|+1)}=0$. These telescope to one
+and reconstruct each probability. All such prefix sets contain $i$.
+Conversely every uniform subset containing $i$ has $i$ as a mode. A
+linear function attains its maximum at such a uniform law. For fixed
+cardinality include the largest $e_y$ outside $i$. The optimizing
+posterior is the prescribed mixture with $\delta_i$.
+\end{proof}
+
+The budget test uses linear time per extra row once the explicit matrix
+is read. At fixed $i$, evaluating all margin regrets takes
+$O(|A|\,|Y|\log |Y|)$ arithmetic operations. Explicit tree spaces can
+themselves be large. The RF corollary avoids their enumeration.
+The Lean project proves sufficiency of the loss-matrix budget and its
+randomized-report interpretation. The manuscript gives the necessity
+argument, the Robinson--Foulds split-count proof, and the prefix-mixture
+proof of the extremal posterior formula.
+
+\begin{thebibliography}{9}
+\bibitem{holder} M.~T. Holder, J.~Sukumaran and P.~O. Lewis,
+A justification for reporting the majority-rule consensus tree in Bayesian
+phylogenetics, \emph{Syst. Biol.} 57 (2008), 814--821.
+\url{https://doi.org/10.1080/10635150802422308}
+\bibitem{lambert} N.~Lambert and Y.~Shoham, Eliciting truthful answers to multiple-choice questions, ACM EC (2009), Proposition 7.2.
+\url{https://ai.stanford.edu/~nlambert/papers/Lambert_Shoham_(EC_2009).pdf}
+\bibitem{gneiting} T.~Gneiting, When is the mode functional the Bayes
+classifier?, \emph{Stat} 6 (2017), 204--206.
+\url{https://doi.org/10.1002/sta4.148}
+\bibitem{huggins} P.~M. Huggins et al., Bayes estimators for phylogenetic
+reconstruction, \emph{Syst. Biol.} 60 (2011), 528--540.
+\url{https://doi.org/10.1093/sysbio/syr021}
+\bibitem{capped} Formal Phylogenetics project, The complexity of capped
+Robinson--Foulds consensus on independent splits, research draft.
+\url{https://github.com/vltanh/phylogenetics-open-questions/pull/687}
+\end{thebibliography}
+\end{document}

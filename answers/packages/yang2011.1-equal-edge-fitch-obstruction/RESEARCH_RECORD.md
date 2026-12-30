@@ -2,28 +2,19 @@
 
 ## Selection
 
-The initially assigned Zhang comb question was excluded immediately after finding
-existing PR #141. Existing Herbst/Steel and gascuel2010.1 work was also excluded.
-The all-alphabet equal-edge comparison of `yang2011.1` had no prior targeted
-package in the all-ref/all-state audit. The original publisher text was read
-before choosing the exact finite-height scope.
+PR #141 covers the Zhang comb question. The repository also contains work on Herbst, Steel and `gascuel2010.1`. The repository audit found no prior targeted package for the all-alphabet equal-edge comparison in `yang2011.1`.
 
 ## Productive route
 
-A cherry sends only a singleton or a two-element Fitch set. Its four root-orbit
-masses were computed exactly after the incoming edge. Combining two copies
-produced a cubic factor in the accuracy gap. A focused root/minimum calculation
-suggested the boundary 122/123; this numerical clue was replaced completely by
-rational positivity certificates for H_122 and an exact concavity argument.
+A cherry sends only a singleton or a two-element Fitch set. The incoming edge determines four root-orbit masses. Combining independent copies conditioned on the root gives a cubic factor in the accuracy gap. Rational positivity certificates for `H_122` and a concavity argument give the 122/123 boundary.
 The common rational witness `x=1/12` works for every alphabet >=123.
 
-To avoid treating a recurrence as an assumed model, the formal development was
-rebuilt from canonical equality patterns of all seven vertices. It computes
+The formal model uses the canonical equality patterns of all seven vertices. It computes
 actual Fitch sets, verifies both entire histogram tables, proves normalization,
 and then derives the comparison by algebra. A separately written labelled-child
 calculation confirms the same result.
 
-## Strengthenings retained
+## Finite-height results
 
 - Exact sign criterion for every alphabet and every physical edge probability.
 - Sharp alphabet threshold for this complete-tree height.
@@ -33,7 +24,7 @@ calculation confirms the same result.
 - A finite canonical-history certificate, including small alphabets for which
   some equality patterns have zero multiplicity.
 
-## Approaches not promoted to results
+## Open extension to greater heights
 
 A recurrence in the infinite-allele, no-collision limit suggests that for each
 fixed complete-tree height h>=2 the small-retention gap begins with
@@ -43,18 +34,6 @@ fixed complete-tree height h>=2 the small-retention gap begins with
 ```
 
 The formula was checked symbolically at heights two and three and has a plausible
-copy-forest explanation involving a retained terminal cherry. A uniform remainder
-bound, a complete all-height combinatorial proof, a finite-alphabet coupling
-bound, and matching Lean development were not completed. It is an exploratory
-continuation lead only: no arbitrary-height counterexample theorem is claimed
-in the paper or package. It would still not resolve an infinite-height limit at
-fixed alphabet and fixed parameter.
+copy-forest explanation involving a retained terminal cherry. An all-height combinatorial argument, uniform remainder estimate and finite-alphabet coupling bound remain open. Even a varying-parameter counterexample at each height would leave the fixed-alphabet and fixed-parameter limit unresolved.
 
-The subsequent exploratory pass considered the unambiguous-accuracy crossover,
-fixed-alphabet eventual dominance, and the large-alphabet threshold question.
-It found no credible short route to their full resolution. The weak limiting
-baseline inequality is already established by Herbst, Li and Steel (2019),
-Corollary 3. The infinite-alphabet-first recurrence has a different order of
-limits from the source question, and no interchange argument was established.
-See [the continuation audit](docs/continuation-audit.md) for precise citations
-and the stopping decision. These observations add no new theorem or Lean target.
+Herbst, Li and Steel (2019), Corollary 3, gives a limiting baseline inequality. The infinite-alphabet-first recurrence reverses the order of limits in the source question. The [continuation audit](docs/continuation-audit.md) describes why this leaves eventual dominance and the unambiguous-accuracy crossover open.

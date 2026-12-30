@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exact six-taxon MSC counterexample, with two independent enumerations.
+"""Compute the unrooted caterpillar law by independent history enumerations.
 
 No simulation or floating-point inequality is used for a certificate.
 Labels a,b,c,d,e,f have masks 1,2,4,8,16,32.
@@ -33,7 +33,7 @@ def joins(lines):
 
 
 def population(states, x):
-    """First algorithm: propagate forest distributions by number of events."""
+    """Propagate forest distributions by number of events."""
     output = Counter()
     for (lines, clades), start_weight in states.items():
         a = len(lines)
@@ -104,7 +104,7 @@ def topologies(leaves):
 
 
 def history_distribution(xs=SURVIVAL):
-    """Second algorithm: target-filtered history counting, then integrate."""
+    """Integrate the history counts for each target topology."""
     output = Counter()
     for target in topologies(FULL):
         @cache
@@ -167,7 +167,7 @@ def certificate(p):
     assert max(splits.values()) < Q(61, 100)
     assert min(splits[s] for s in GREEDY) > Q(1, 5)
     return {
-        'model': 'one-lineage-per-species Kingman MSC; unrooted unranked observations',
+        'model': 'Kingman MSC with a single lineage per species and unrooted unranked observations',
         'taxa': list('abcdef'),
         'species_tree': '(a,(b,(c,(d,(e,f)))))',
         'population_masks': [48, 56, 60, 62],
@@ -196,15 +196,14 @@ def main():
         path.write_text(json.dumps(c, indent=2) + '\n')
     else:
         assert json.loads(path.read_text()) == c
-    # Published five-taxon split result: add f above the five-taxon ingroup.
-    # Exact uniform-root limits: all-zero finite lengths reproduce the Kingman law.
+    # Zero finite lengths reproduce the Kingman law.
     star = distribution((Q(1),) * 4)
     assert sum(star.values()) == 1
     assert star == history_distribution((Q(1),) * 4)
-    print('PASS: two exact MSC algorithms agree on all 105 unrooted topologies.')
-    print('PASS: matching topology uniquely modal; minimum gap =', c['modal_gap'])
-    print('PASS: strict greedy order ef, ab, cd; all decision gaps > 1/250.')
-    print('PASS: zero-length limit and catalogue/table completeness.')
+    print('Exact MSC enumerations agree on the unrooted law.')
+    print('Matching topology is uniquely modal with minimum gap', c['modal_gap'])
+    print('Greedy order ef, ab, cd has gaps exceeding 1/250.')
+    print('Zero-length limit and table coverage passed.')
 
 
 if __name__ == '__main__':

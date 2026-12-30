@@ -1,8 +1,9 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: v0.4
 project:
   name: Fast split-toll moments and the two limits of stairs2
-  description: Fast coefficient algorithms and positive Gaussian fluctuations with explicit model-specific
-    means.
+  description: Exact finite moments for symmetric additive split tolls, triangular decomposition, stairs2 normalization,
+    finite variance bounds, separation at one half, and classification error under the moment limit hypotheses.
   authors:
   - The-Anh Vu-Le
   license: Apache-2.0
@@ -17,86 +18,110 @@ classification:
   - 05C05
 sources:
 - title: Fast split-toll moments and the two limits of stairs2
-  type: other
+  type: original-proof
   relationship: other
-  location: ../../../docs/paper.pdf
+  location: docs/paper.pdf
 - title: Tree Balance Indices, Chapter 23
   type: book
   relationship: background
   id: doi:10.1007/978-3-031-39800-1_23
 - title: Basis statistics for phylogenetic tree shape
-  type: article
+  type: preprint
   relationship: background
   id: arxiv:2610.40894
+  location: https://arxiv.org/abs/2610.40894
+  note: Unreviewed v1, October 29, 2026. Appendix A.29 and Table 2 give the stairs2 Yule mean. Theorem 5.11
+    supplies its finite Yule variance via the daughter-count covariance matrix. Their Theorem 5.11, Eqs. (5.22)–(5.25),
+    supplies the exact coordinate means and covariances. The finite variance is the full quadratic form of the
+    daughter-count covariance matrix. The off-diagonal summation bounds printed in Eq. (6.5) include diagonal
+    indices and omit some pairs. At n=4, for example, the (1,3) root-split indicator is Bernoulli(2/3), with
+    variance 2/9.
 - title: Limit laws for functions of fringe trees for binary search trees and random recursive trees
   type: article
   relationship: adapts
   id: doi:10.1214/EJP.v20-3627
-- title: Asymptotic normality of fringe subtrees and additive functionals in conditioned Galton-Watson
-    trees
+- title: Asymptotic normality of fringe subtrees and additive functionals in conditioned Galton-Watson trees
   type: article
   relationship: adapts
   id: arxiv:1312.1211
+- title: PhyloTempo
+  type: article
+  relationship: background
+  id: doi:10.4137/EBO.S9738
+  location: https://doi.org/10.4137/EBO.S9738
+  note: The staircase-shape measure under the second definition is the average daughter-size ratio.
+- title: Exact moments for symmetric split tolls
+  type: other
+  relationship: adapts
+  location: https://github.com/vltanh/phylogenetics-open-questions/pull/616
+  note: The ordered split law, clade sums and four-leaf bound are adapted from its Lean formalization.
 related_formalizations: []
 status:
-  scope: 9 uncompiled compared statements, with 9 explicit holes in implementation proofs.
-  sorry_count: 9
+  scope: Exact finite moments for symmetric additive split tolls, triangular decomposition, stairs2 normalization,
+    finite variance bounds, separation at one half, and classification error under the moment limit hypotheses.
+  sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
 automation:
   methods:
   - method: agent
-    models:
-    - GPT-6
     framework: OpenAI Codex
-    tool_setup: Original sources, mathematical derivation, exact arithmetic, TeX rendering, and static
-      source inspection.
-  notes: The maintainer requested this project. Contribution and review details appear in docs/CREDITS.md.
 fidelity:
-  divergences: Finite oriented histories represent both sampling laws. Coefficient tables, separable
-    split tolls, both Gaussian CDF limits and the decision rule are explicit. The arithmetic operation
-    count is supplied by the manuscript and the accompanying exact algorithm.
+  divergences: Lean verifies the ordered history models, formal power-series moment identities, and triangular
+    factorization. The manuscript proves the arithmetic complexity and the Gaussian and moment limits. The Lean
+    risk theorem uses the moment limits as hypotheses.
 review:
-  status: agent-reviewed
+  status: source reviewed and kernel verified
   reviewers:
-  - OpenAI Codex coordinating agent
-  notes: Source inspection, mathematical review and executable checks are recorded in docs/REPORT.md.
+  - OpenAI Codex
+  notes: Lean, NanoDa and verified Con-Ron accepted eleven scoped targets.
 alignment:
   namespace: StairsTwoChallenge
   statements:
-  - source: Theorem 1, first moment coefficient for every symmetric toll.
-    lean: StairsTwoChallenge.finiteFirst
+  - lean: StairsTwoChallenge.finiteFirst
+    source: Theorem 1, exact finite first moment by coefficient extraction
     module: StairsTwo.Solution
-    status: stated
-  - source: Theorem 1, second raw moment coefficient for every symmetric toll.
-    lean: StairsTwoChallenge.finiteSecond
+    status: proved
+  - lean: StairsTwoChallenge.finiteSecond
+    source: Theorem 1, exact finite second raw moment by coefficient extraction
     module: StairsTwo.Solution
-    status: stated
-  - source: Theorem 1, triangular product identity for separated tolls.
-    lean: StairsTwoChallenge.triangleIdentity
+    status: proved
+  - lean: StairsTwoChallenge.triangleIdentity
+    source: Theorem 1, ordered-range decomposition for a symmetric separable split toll
     module: StairsTwo.Solution
-    status: stated
-  - source: Theorem 1, exact normalized stairs2 moments including singleton convention.
-    lean: StairsTwoChallenge.stairsMoments
+    status: proved
+  - lean: StairsTwoChallenge.stairsMoments
+    source: Theorem 1, exact stairs2 means and variances including the singleton
     module: StairsTwo.Solution
-    status: stated
-  - source: Theorem 2, four-leaf variance lower bounds.
-    lean: StairsTwoChallenge.finiteLowerBound
+    status: proved
+  - lean: StairsTwoChallenge.finiteLowerBound
+    source: Theorem 2, finite positive variance bounds
     module: StairsTwo.Solution
-    status: stated
-  - source: Theorem 2, limiting means and their centering accuracy.
-    lean: StairsTwoChallenge.asymptoticMean
+    status: proved
+  - lean: StairsTwoChallenge.centerOrder
+    source: Theorem 2, limiting mean fractions on either side of one half
     module: StairsTwo.Solution
-    status: stated
-  - source: Theorem 2, positive limiting variances and Gaussian CDF statement.
-    lean: StairsTwoChallenge.gaussian
+    status: proved
+  - lean: StairsTwoChallenge.mean_scale
+    source: Theorem 1, exact first-moment normalization
     module: StairsTwo.Solution
-    status: stated
-  - source: Theorem 2, the limiting means straddle one half.
-    lean: StairsTwoChallenge.centerOrder
+    status: proved
+  - lean: StairsTwoChallenge.variance_scale
+    source: Theorem 1, exact variance normalization
     module: StairsTwo.Solution
-    status: stated
-  - source: Theorem 2, conditional classification risk bound.
-    lean: StairsTwoChallenge.risk
+    status: proved
+  - lean: StairsTwoChallenge.limitVarianceLower
+    source: Theorem 2, linear variance floor passes to the limit
     module: StairsTwo.Solution
-    status: stated
+    status: proved
+  - lean: StairsTwoChallenge.error_le_variance
+    source: Theorem 2, pointwise classification-error bound at a fixed gap from the mean
+    module: StairsTwo.Solution
+    status: proved
+  - lean: StairsTwoChallenge.risk_of_limits
+    source: Theorem 2, inverse-linear threshold risk from the two moment limits
+    module: StairsTwo.Solution
+    status: proved

@@ -1,33 +1,48 @@
-#!/usr/bin/env python3
-"""Exact certificate and binary-tree cross-check; Python standard library only."""
-from functools import lru_cache
-from itertools import combinations
-from pathlib import Path
+"""Exact split certificates and binary-tree cross-checks."""
+
 import json
+from functools import lru_cache
+from pathlib import Path
+
+import verify_nonbinary
+import verify_profiles
 
 ROOT = Path(__file__).resolve().parent
-DATA = json.loads((ROOT / 'certificate.json').read_text())
+DATA = json.loads((ROOT / "certificate.json").read_text())
+
 
 def freeze(t):
     return t if isinstance(t, int) else tuple(map(freeze, t))
 
+
 def leaves(t):
     return 1 << t if isinstance(t, int) else leaves(t[0]) | leaves(t[1])
 
+
 def clusters(t):
-    return {leaves(t)} if isinstance(t, int) else {leaves(t)} | clusters(t[0]) | clusters(t[1])
+    return (
+        {leaves(t)}
+        if isinstance(t, int)
+        else {leaves(t)} | clusters(t[0]) | clusters(t[1])
+    )
+
 
 def separates(A, q):
     a, b, c = q
     return bool(A >> a & 1 and A >> b & 1 and not (A >> c & 1))
 
+
 def displays(t, q):
     return any(separates(A, q) for A in clusters(t))
 
+
 def cross(A, B, q):
     a, b, c = q
-    return bool((A >> a & 1 and A >> b & 1 and B >> c & 1) or
-                (B >> a & 1 and B >> b & 1 and A >> c & 1))
+    return bool(
+        (A >> a & 1 and A >> b & 1 and B >> c & 1)
+        or (B >> a & 1 and B >> b & 1 and A >> c & 1)
+    )
+
 
 @lru_cache(None)
 def binary_trees(S):
@@ -43,27 +58,36 @@ def binary_trees(S):
         A = (A - 1) & S
     return tuple(result)
 
-P = tuple(map(freeze, DATA['inputs']))
-W = freeze(DATA['witness'])
-Q = [(a, b, c) for a in range(6) for b in range(a + 1, 6)
-     for c in range(6) if c not in (a, b)]
+
+P = tuple(map(freeze, DATA["inputs"]))
+W = freeze(DATA["witness"])
+Q = [
+    (a, b, c)
+    for a in range(6)
+    for b in range(a + 1, 6)
+    for c in range(6)
+    if c not in (a, b)
+]
 weights = [(q, sum(displays(t, q) for t in P)) for q in Q]
 weights = [(q, w) for q, w in weights if w]
-assert [[list(q), w] for q, w in weights] == DATA['weights']
+assert [[list(q), w] for q, w in weights] == DATA["weights"]
 assert len(set(P)) == 4
 assert all(leaves(t) == 63 for t in P + (W,))
 assert all(sum(displays(t, q) for q in Q) == 20 for t in P)
 assert all(not displays(t, (0, 2, 1)) for t in P)
 assert displays(W, (0, 2, 1))
 
+
 def score(t):
     return sum(w for q, w in weights if displays(t, q))
+
 
 def cross_score(A, B):
     return sum(w for q, w in weights if cross(A, B, q))
 
+
 pairs = 0
-U = DATA['bounds']
+U = DATA["bounds"]
 for A in range(64):
     for B in range(64):
         if A & B:
@@ -71,7 +95,7 @@ for A in range(64):
         pairs += 1
         assert U[A] + U[B] + cross_score(A, B) <= U[A | B]
 assert pairs == 729 and U[63] == 40
-for key, V in DATA['avoiding'].items():
+for key, V in DATA["avoiding"].items():
     F = int(key)
     for A in range(64):
         for B in range(64):
@@ -96,17 +120,27 @@ forced = [33, 49, 57, 61]
 contractions = []
 for mask in range(16):
     kept = [A for j, A in enumerate(forced) if mask >> j & 1]
-    contractions.append(sum(w for q, w in weights if any(separates(A, q) for A in kept)))
+    contractions.append(
+        sum(w for q, w in weights if any(separates(A, q) for A in kept))
+    )
 assert contractions[15] == 40
 assert max(contractions[:15]) == 38
+
+
 # Maximality of the witness hierarchy is independent of candidate enumeration.
 def laminar(A, B):
     return A & B in (0, A, B)
+
+
 trivial = {0, 1, 2, 4, 8, 16, 32, 63}
 for A in range(64):
     if A not in trivial and all(laminar(A, F) for F in forced):
         assert A in forced
 
-print('PASS: four distinct binary inputs; exact support table; 729 split inequalities;')
-print('      four avoiding-clade certificates; all 945 binary topologies; unique optimum 40;')
-print('      runner-up 39; four forced clades; 16 contractions (proper maximum 38).')
+assert contractions == [0, 8, 20, 22, 24, 28, 32, 34, 18, 24, 32, 34, 30, 34, 38, 40]
+print("PASS binary optima, split certificates and witness contractions")
+if __name__ == "__main__":
+    if not __debug__:
+        raise SystemExit("Use Python with assertions enabled.")
+    verify_nonbinary.main()
+    verify_profiles.main()

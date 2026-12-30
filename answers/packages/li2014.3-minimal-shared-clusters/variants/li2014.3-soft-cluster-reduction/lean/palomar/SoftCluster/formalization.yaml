@@ -1,15 +1,14 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: v0.4
 project:
   name: Minimum common soft clusters and longest reduction sequences
-  description: For arbitrary finite cluster families, pair-seed inflation computes the unique least compatible
-    superset. All inclusion-minimal nontrivial clusters are pair closures. A complete hierarchy exchange
-    proof and literal Option/subtype quotient transport prove that every completed sequence of minimal
-    contractions has globally maximum length. The exact sibling-union bridge applies these theorems to
-    any number of complete rooted multifurcating input trees on the same finite leaf set. The accompanying
-    Lean sources are reviewed drafts; compilation and kernel replay have not been run.
+  description: For complete rooted trees with soft multifurcations, live sink components of a fixed pair graph
+    recover every minimal common sibling union. Greedy contractions are longest. A legal run loses at least
+    one step for each nonminimal contraction. The paper gives an implementation quadratic in the label count
+    and linear in the number of trees.
   authors:
-  - OpenAI Codex agents (research draft for the Formal Phylogenetics project)
+  - The-Anh Vu-Le
+  responsible_maintainers:
+  - The-Anh Vu-Le
   license: Apache-2.0
 repository:
   role: substantive-development
@@ -17,316 +16,599 @@ classification:
   arxiv:
   - math.CO
   - q-bio.PE
+  - cs.DS
   msc2020:
   - 05C05
   - 05C85
   - 92D15
+  - 68V15
 sources:
 - title: Minimum common soft clusters and longest reduction sequences
   authors:
-  - OpenAI Codex agents (research draft for the Formal Phylogenetics project)
+  - The-Anh Vu-Le
   type: original-proof
-  location: docs/paper.tex, Theorems 1-9
-  relationship: formalizes
-  note: The manuscript and Lean source were developed together. Neutral draft authorship does not assign
-    a human author or claim human review. Every numbered mathematical claim is mapped below.
+  location: docs/paper.tex
+  relationship: other
+  note: The closure, exchange, contraction and live sink arguments.
 - title: Fixed-Parameter Algorithm for Hybridization Number of Two Multifurcating Trees
   authors:
   - Zhijiang Li
-  id: https://hdl.handle.net/10222/53976
-  type: thesis
-  location: August 2014; Section 7.1, printed pp.83-84; Chapter 8, p.96
+  type: published
+  location: https://hdl.handle.net/10222/53976
   relationship: background
-  author_endorsement: not-contacted
-  note: 'Catalogue li2014.3. Primary university PDF: https://dalspaceb.library.dal.ca/server/api/core/bitstreams/fe7f80da-348a-4971-8193-d08e4fba8475/content
-    . Indexed source passages and title page inspected on 2026-11-29; full PDF retrieval unavailable.
-    The modeled operation groups sibling subtrees sharing the same leaf set, then contracts their union.
-    Complete inputs have the same leaf set.'
+  note: The 2014 thesis defines cluster reduction in Section 7.1 and asks for the minimum cluster and longest
+    sequence in Chapter 8.
 - title: On Patchworks and Hierarchies
   authors:
   - Andreas Dress
   - Vincent Moulton
   - Mike Steel
   - Taoyang Wu
-  id: arxiv:1202.2460v1
-  type: article
-  location: 2012 preprint, especially Proposition 4.2 and Sections 2-3
+  type: published
+  location: https://arxiv.org/abs/1202.2460
   relationship: background
-  author_endorsement: not-contacted
-  note: Established adjoint/saturated-patchwork theory. Basic intersection and crossing-difference properties
-    are credited to this framework and proved directly here; no unproved literature theorem is an axiom
-    of the Lean development.
-- title: Computing Maximum Agreement Forests without Cluster Partitioning is Folly
-  authors:
-  - Zhijiang Li
-  - Norbert Zeh
-  id: doi:10.4230/LIPIcs.ESA.2017.56
-  type: article
-  location: ESA 2017, LIPIcs87, 56:1-56:14; Section3.4, p.56:8
-  relationship: background
-  author_endorsement: not-contacted
-  note: The source defines its cluster partition from common node clusters. This package additionally
-    allows clusters created by grouping sibling subtrees. The targeted source search is not a publication-priority
-    claim.
+  note: Proposition 4.2 gives the saturated patchwork property of the adjoint.
 related_formalizations: []
 status:
-  scope: All numbered mathematical claims in docs/paper.tex, for arbitrary finite taxon types and input
-    families. The exact source-facing bridges use full finite hierarchies, Hasse children, sibling unions,
-    and literal contraction. GreedyRun permits every inclusion-minimal choice and includes the final all-taxa
-    contraction. The implementation running-time discussion is independently reviewed and is not an extracted
-    Lean cost theorem. No claim about minimizing hybridization number, arbitrary network estimation or
-    partial-tree inputs is included.
+  scope: Resolution of li2014.3 for arbitrary degrees, including every minimum choice and a comparison with
+    arbitrary legal runs. The Lean results cover the hierarchy interpretation, quotient operation, pair implication
+    graph, stable partitions, monotone scores, sink selection and the loss bound.
   sorry_count: 0
   sorry_in_definitions: 0
-  axioms: &id001
+  axioms:
   - propext
   - Quot.sound
   - Classical.choice
+  axiom_audit_status: The project declaration audit accepts only the listed axioms. Lean, verified Con-Ron and
+    NanoDa accept the solution exports.
   main_results:
-  - declaration: SoftCluster.common_soft_cluster_iff
-    file: SoftCluster/Hierarchy.lean
+  - declaration: SoftClusterChallenge.soft_cluster_iff
+    file: palomar/SoftCluster/Solution.lean
     sorry_count: 0
-    axioms: *id001
     comparator_config: palomar/SoftCluster/comparator.json
-    literature_dependencies: []
-  - declaration: SoftCluster.closure_spec
-    file: SoftCluster/Closure.lean
+    literature_dependencies: &id001 []
+  - declaration: SoftClusterChallenge.common_soft_cluster_iff
+    file: palomar/SoftCluster/Solution.lean
     sorry_count: 0
-    axioms: *id001
     comparator_config: palomar/SoftCluster/comparator.json
-    literature_dependencies: []
-  - declaration: SoftCluster.minimal_candidates_exact
-    file: SoftCluster/Closure.lean
+    literature_dependencies: *id001
+  - declaration: SoftClusterChallenge.crossing_forces
+    file: palomar/SoftCluster/Solution.lean
     sorry_count: 0
-    axioms: *id001
     comparator_config: palomar/SoftCluster/comparator.json
-    literature_dependencies: []
-  - declaration: SoftCluster.minimum_candidates_exact
-    file: SoftCluster/Closure.lean
+    literature_dependencies: *id001
+  - declaration: SoftClusterChallenge.crossing_grows
+    file: palomar/SoftCluster/Solution.lean
     sorry_count: 0
-    axioms: *id001
     comparator_config: palomar/SoftCluster/comparator.json
-    literature_dependencies: []
-  - declaration: SoftCluster.minimal_exchange
-    file: SoftCluster/Exchange.lean
+    literature_dependencies: *id001
+  - declaration: SoftClusterChallenge.closureFuel_terminates
+    file: palomar/SoftCluster/Solution.lean
     sorry_count: 0
-    axioms: *id001
     comparator_config: palomar/SoftCluster/comparator.json
-    literature_dependencies: []
-  - declaration: SoftCluster.quotient_admissible
-    file: SoftCluster/Quotient.lean
+    literature_dependencies: *id001
+  - declaration: SoftClusterChallenge.closure_spec
+    file: palomar/SoftCluster/Solution.lean
     sorry_count: 0
-    axioms: *id001
     comparator_config: palomar/SoftCluster/comparator.json
-    literature_dependencies: []
-  - declaration: SoftCluster.lift_admissible
-    file: SoftCluster/Quotient.lean
+    literature_dependencies: *id001
+  - declaration: SoftClusterChallenge.terminal_run_unique
+    file: palomar/SoftCluster/Solution.lean
     sorry_count: 0
-    axioms: *id001
     comparator_config: palomar/SoftCluster/comparator.json
-    literature_dependencies: []
-  - declaration: SoftCluster.greedy_run_exists
-    file: SoftCluster/Greedy.lean
+    literature_dependencies: *id001
+  - declaration: SoftClusterChallenge.closure_monotone
+    file: palomar/SoftCluster/Solution.lean
     sorry_count: 0
-    axioms: *id001
     comparator_config: palomar/SoftCluster/comparator.json
-    literature_dependencies: []
-  - declaration: SoftCluster.greedy_run_optimal
-    file: SoftCluster/Greedy.lean
+    literature_dependencies: *id001
+  - declaration: SoftClusterChallenge.closure_idempotent
+    file: palomar/SoftCluster/Solution.lean
     sorry_count: 0
-    axioms: *id001
     comparator_config: palomar/SoftCluster/comparator.json
-    literature_dependencies: []
-  - declaration: SoftCluster.greedy_lengths_equal
-    file: SoftCluster/Greedy.lean
+    literature_dependencies: *id001
+  - declaration: SoftClusterChallenge.pair_candidate_spec
+    file: palomar/SoftCluster/Solution.lean
     sorry_count: 0
-    axioms: *id001
     comparator_config: palomar/SoftCluster/comparator.json
-    literature_dependencies: []
+    literature_dependencies: *id001
+  - declaration: SoftClusterChallenge.minimal_is_pair_closure
+    file: palomar/SoftCluster/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftCluster/comparator.json
+    literature_dependencies: *id001
+  - declaration: SoftClusterChallenge.minimal_candidates_exact
+    file: palomar/SoftCluster/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftCluster/comparator.json
+    literature_dependencies: *id001
+  - declaration: SoftClusterChallenge.minimum_candidates_exact
+    file: palomar/SoftCluster/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftCluster/comparator.json
+    literature_dependencies: *id001
+  - declaration: SoftClusterChallenge.stable_inter
+    file: palomar/SoftCluster/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftCluster/comparator.json
+    literature_dependencies: *id001
+  - declaration: SoftClusterChallenge.stable_sdiff_of_crossing
+    file: palomar/SoftCluster/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftCluster/comparator.json
+    literature_dependencies: *id001
+  - declaration: SoftClusterChallenge.minimal_large_is_strong
+    file: palomar/SoftCluster/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftCluster/comparator.json
+    literature_dependencies: *id001
+  - declaration: SoftClusterChallenge.pair_exchange
+    file: palomar/SoftCluster/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftCluster/comparator.json
+    literature_dependencies: *id001
+  - declaration: SoftClusterChallenge.minimal_exchange
+    file: palomar/SoftCluster/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftCluster/comparator.json
+    literature_dependencies: *id001
+  - declaration: SoftClusterChallenge.maximum_contains_minimal
+    file: palomar/SoftCluster/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftCluster/comparator.json
+    literature_dependencies: *id001
+  - declaration: SoftClusterChallenge.stable_quotient_iff
+    file: palomar/SoftCluster/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftCluster/comparator.json
+    literature_dependencies: *id001
+  - declaration: SoftClusterChallenge.contracted_input_hierarchy
+    file: palomar/SoftCluster/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftCluster/comparator.json
+    literature_dependencies: *id001
+  - declaration: SoftClusterChallenge.quotient_admissible
+    file: palomar/SoftCluster/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftCluster/comparator.json
+    literature_dependencies: *id001
+  - declaration: SoftClusterChallenge.lift_admissible
+    file: palomar/SoftCluster/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftCluster/comparator.json
+    literature_dependencies: *id001
+  - declaration: SoftClusterChallenge.quotient_card
+    file: palomar/SoftCluster/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftCluster/comparator.json
+    literature_dependencies: *id001
+  - declaration: SoftClusterChallenge.quotient_card_lt
+    file: palomar/SoftCluster/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftCluster/comparator.json
+    literature_dependencies: *id001
+  - declaration: SoftClusterChallenge.lift_project_eq
+    file: palomar/SoftCluster/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftCluster/comparator.json
+    literature_dependencies: *id001
+  - declaration: SoftClusterChallenge.greedy_run_exists
+    file: palomar/SoftCluster/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftCluster/comparator.json
+    literature_dependencies: *id001
+  - declaration: SoftClusterChallenge.greedy_run_optimal
+    file: palomar/SoftCluster/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftCluster/comparator.json
+    literature_dependencies: *id001
+  - declaration: SoftClusterChallenge.greedy_lengths_equal
+    file: palomar/SoftCluster/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftCluster/comparator.json
+    literature_dependencies: *id001
+  - declaration: SoftClusterChallenge.legal_zero
+    file: palomar/SoftCluster/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftCluster/comparator.json
+    literature_dependencies: *id001
+  - declaration: SoftClusterChallenge.lift_legal
+    file: palomar/SoftCluster/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftCluster/comparator.json
+    literature_dependencies: *id001
+  - declaration: SoftClusterChallenge.skipped_lift
+    file: palomar/SoftCluster/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftCluster/comparator.json
+    literature_dependencies: *id001
+  - declaration: SoftClusterChallenge.legal_run_hierarchy
+    file: palomar/SoftCluster/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftCluster/comparator.json
+    literature_dependencies: *id001
+  - declaration: SoftClusterChallenge.legal_run_deficit
+    file: palomar/SoftCluster/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftCluster/comparator.json
+    literature_dependencies: *id001
+  - declaration: SoftClusterChallenge.top_side_exists
+    file: palomar/SoftCluster/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftCluster/comparator.json
+    literature_dependencies: *id001
+  - declaration: SoftClusterChallenge.top_side_arc
+    file: palomar/SoftCluster/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftCluster/comparator.json
+    literature_dependencies: *id001
+  - declaration: SoftClusterChallenge.reach_iff
+    file: palomar/SoftCluster/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftCluster/comparator.json
+    literature_dependencies: *id001
+  - declaration: SoftClusterChallenge.reach_closure
+    file: palomar/SoftCluster/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftCluster/comparator.json
+    literature_dependencies: *id001
+  - declaration: SoftClusterChallenge.image_stable
+    file: palomar/SoftCluster/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftCluster/comparator.json
+    literature_dependencies: *id001
+  - declaration: SoftClusterChallenge.inverse_stable
+    file: palomar/SoftCluster/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftCluster/comparator.json
+    literature_dependencies: *id001
+  - declaration: SoftClusterChallenge.partition_step
+    file: palomar/SoftCluster/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftCluster/comparator.json
+    literature_dependencies: *id001
+  - declaration: SoftClusterChallenge.partition_id
+    file: palomar/SoftCluster/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftCluster/comparator.json
+    literature_dependencies: *id001
+  - declaration: SoftClusterChallenge.image_close
+    file: palomar/SoftCluster/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftCluster/comparator.json
+    literature_dependencies: *id001
+  - declaration: SoftClusterChallenge.reach_live
+    file: palomar/SoftCluster/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftCluster/comparator.json
+    literature_dependencies: *id001
+  - declaration: SoftClusterChallenge.live_size
+    file: palomar/SoftCluster/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftCluster/comparator.json
+    literature_dependencies: *id001
+  - declaration: SoftClusterChallenge.sink_minimal
+    file: palomar/SoftCluster/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftCluster/comparator.json
+    literature_dependencies: *id001
+  - declaration: SoftClusterChallenge.sink_inside
+    file: palomar/SoftCluster/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftCluster/comparator.json
+    literature_dependencies: *id001
+  - declaration: SoftClusterChallenge.sinks_exact
+    file: palomar/SoftCluster/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftCluster/comparator.json
+    literature_dependencies: *id001
+  - declaration: SoftClusterChallenge.sink_minimum
+    file: palomar/SoftCluster/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftCluster/comparator.json
+    literature_dependencies: *id001
+  - declaration: SoftClusterChallenge.sink_score
+    file: palomar/SoftCluster/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftCluster/comparator.json
+    literature_dependencies: *id001
+  - declaration: SoftClusterChallenge.sink_weight
+    file: palomar/SoftCluster/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftCluster/comparator.json
+    literature_dependencies: *id001
+  - declaration: SoftClusterChallenge.sink_endpoints
+    file: palomar/SoftCluster/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftCluster/comparator.json
+    literature_dependencies: *id001
+  - declaration: SoftClusterChallenge.minimal_size_preserved
+    file: palomar/SoftCluster/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftCluster/comparator.json
+    literature_dependencies: *id001
+  - declaration: SoftClusterChallenge.sink_persists
+    file: palomar/SoftCluster/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftCluster/comparator.json
+    literature_dependencies: *id001
+  - declaration: SoftClusterChallenge.sink_run_greedy
+    file: palomar/SoftCluster/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftCluster/comparator.json
+    literature_dependencies: *id001
+  - declaration: SoftClusterChallenge.greedy_run_sink
+    file: palomar/SoftCluster/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftCluster/comparator.json
+    literature_dependencies: *id001
+  - declaration: SoftClusterChallenge.sink_run_iff
+    file: palomar/SoftCluster/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftCluster/comparator.json
+    literature_dependencies: *id001
+  - declaration: SoftClusterChallenge.sink_optimal
+    file: palomar/SoftCluster/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SoftCluster/comparator.json
+    literature_dependencies: *id001
+  question_status: Claimed
+  result_status: Claimed
+  compiled: true
 automation:
   methods:
   - method: agent
-    models:
-    - GPT-6 Astra
-    framework: OpenAI Codex
-    tool_setup: Parallel mathematical research and source audit; separate core, exchange and quotient/greedy
-      source review; exact Python enumeration; static definition/header checks. No Lean compiler, Mathlib
-      build, Comparator or NanoDa execution.
-    cost:
-      wall_time: not tracked
-      spend_usd: not tracked
-      hardware: shared execution environment
-    prompting_notes: Continue theoretical network-estimation questions, strengthen in the source authors
-      intended direction, provide reviewed draft Lean without compilation, and prepare the reference Palomar
-      layout.
-  spend_usd: not tracked
-  notes: The paper, code and formalization were generated with AI assistance and reviewed by collaborating
-    agents. No human line-by-line review or external Palomar submission is claimed. Standard axioms listed
-    in status are intended dependencies, not the output of a kernel audit.
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lake dependencies, declaration audit, Comparator with Lean, NanoDa and verified Con-Ron,
+      proof dependency comparison and exact integer tests.
+    prompting_notes: Compare legal sequences with optimal hierarchies, verify the pair graph characterization
+      and check that the computed sibling groups realize the quotient step.
+  notes: Challenge imports definition modules. Solution imports the proof library.
 fidelity:
-  divergences: The original two-tree question is generalized to arbitrary finite input cluster families,
-    with an explicit proved bridge back to any number of complete rooted input trees on the same leaf
-    set. The all-taxa final contraction is included; omitting it subtracts one from nontrivial completed
-    lengths. Paper and Lean target statements agree. The Python algorithm is independent, not extracted;
-    its operation counts are not formal Lean runtime theorems. Lean compilation and kernel verification
-    remain pending.
+  divergences: Lean starts from the cover relation of finite hierarchies and uses ordered pairs. The manuscript
+    gives the auxiliary graph representation, component updates and amortized costs. The Python programs and
+    the application to a hybridization solver are outside the Lean proof.
 review:
-  status: agent-reviewed
+  status: AI reviewed and Lean verified
   reviewers:
-  - Core-development agent
-  - Independent parent research agent
-  - Independent exchange/quotient/greedy review agent
-  notes: Source/logical review found no remaining substantive hypothesis gap. Independent finite checks
-    and 29 exact header comparisons passed. All intended proof bodies are supplied, with no sorry or custom
-    axiom outside the intentional independent Challenge holes. This status does not assert Lean elaboration,
-    kernel acceptance, Comparator validation or NanoDa replay.
+  - Automated mathematical review
+  notes: Numbered statements and proof routes are checked against Lean. Exhaustive tests compare closure, live
+    components, unrestricted reduction branches, sibling witnesses, optimal hierarchy sizes and nonnegative
+    weights.
 alignment:
   namespace: SoftClusterChallenge
   statements:
-  - source: 'Theorem 1: exact sibling-union bridge'
+  - source: thm:bridge
     lean: SoftClusterChallenge.soft_cluster_iff
     module: SoftCluster.Solution
-    status: proof-written; compilation pending
-    note: Literal target header is identical in the library, Challenge and Solution; static check only.
-  - source: 'Theorem 1: exact sibling-union bridge'
+    status: formalized
+  - source: thm:bridge
     lean: SoftClusterChallenge.common_soft_cluster_iff
     module: SoftCluster.Solution
-    status: proof-written; compilation pending
-    note: Literal target header is identical in the library, Challenge and Solution; static check only.
-  - source: 'Lemma 2: forced absorption and strict growth'
+    status: formalized
+  - source: lem:force
     lean: SoftClusterChallenge.crossing_forces
     module: SoftCluster.Solution
-    status: proof-written; compilation pending
-    note: Literal target header is identical in the library, Challenge and Solution; static check only.
-  - source: 'Lemma 2: forced absorption and strict growth'
+    status: formalized
+  - source: lem:force
     lean: SoftClusterChallenge.crossing_grows
     module: SoftCluster.Solution
-    status: proof-written; compilation pending
-    note: Literal target header is identical in the library, Challenge and Solution; static check only.
-  - source: 'Theorem 3: least closure, termination and schedule independence'
+    status: formalized
+  - source: thm:closure
     lean: SoftClusterChallenge.closureFuel_terminates
     module: SoftCluster.Solution
-    status: proof-written; compilation pending
-    note: Literal target header is identical in the library, Challenge and Solution; static check only.
-  - source: 'Theorem 3: least closure, termination and schedule independence'
+    status: formalized
+  - source: thm:closure
     lean: SoftClusterChallenge.closure_spec
     module: SoftCluster.Solution
-    status: proof-written; compilation pending
-    note: Literal target header is identical in the library, Challenge and Solution; static check only.
-  - source: 'Theorem 3: least closure, termination and schedule independence'
+    status: formalized
+  - source: thm:closure
     lean: SoftClusterChallenge.terminal_run_unique
     module: SoftCluster.Solution
-    status: proof-written; compilation pending
-    note: Literal target header is identical in the library, Challenge and Solution; static check only.
-  - source: 'Theorem 3: least closure, termination and schedule independence'
+    status: formalized
+  - source: thm:closure
     lean: SoftClusterChallenge.closure_monotone
     module: SoftCluster.Solution
-    status: proof-written; compilation pending
-    note: Literal target header is identical in the library, Challenge and Solution; static check only.
-  - source: 'Theorem 3: least closure, termination and schedule independence'
+    status: formalized
+  - source: thm:closure
     lean: SoftClusterChallenge.closure_idempotent
     module: SoftCluster.Solution
-    status: proof-written; compilation pending
-    note: Literal target header is identical in the library, Challenge and Solution; static check only.
-  - source: 'Theorem 4: minimal-cluster characterization and global minimum'
+    status: formalized
+  - source: thm:pairs
     lean: SoftClusterChallenge.pair_candidate_spec
     module: SoftCluster.Solution
-    status: proof-written; compilation pending
-    note: Literal target header is identical in the library, Challenge and Solution; static check only.
-  - source: 'Theorem 4: minimal-cluster characterization and global minimum'
+    status: formalized
+  - source: thm:pairs
     lean: SoftClusterChallenge.minimal_is_pair_closure
     module: SoftCluster.Solution
-    status: proof-written; compilation pending
-    note: Literal target header is identical in the library, Challenge and Solution; static check only.
-  - source: 'Theorem 4: minimal-cluster characterization and global minimum'
+    status: formalized
+  - source: thm:pairs
     lean: SoftClusterChallenge.minimal_candidates_exact
     module: SoftCluster.Solution
-    status: proof-written; compilation pending
-    note: Literal target header is identical in the library, Challenge and Solution; static check only.
-  - source: 'Theorem 4: minimal-cluster characterization and global minimum'
+    status: formalized
+  - source: thm:pairs
     lean: SoftClusterChallenge.minimum_candidates_exact
     module: SoftCluster.Solution
-    status: proof-written; compilation pending
-    note: Literal target header is identical in the library, Challenge and Solution; static check only.
-  - source: 'Theorem 5: adjoint operations and strong minimal clusters'
+    status: formalized
+  - source: thm:strong
     lean: SoftClusterChallenge.stable_inter
     module: SoftCluster.Solution
-    status: proof-written; compilation pending
-    note: Literal target header is identical in the library, Challenge and Solution; static check only.
-  - source: 'Theorem 5: adjoint operations and strong minimal clusters'
+    status: formalized
+  - source: thm:strong
     lean: SoftClusterChallenge.stable_sdiff_of_crossing
     module: SoftCluster.Solution
-    status: proof-written; compilation pending
-    note: Literal target header is identical in the library, Challenge and Solution; static check only.
-  - source: 'Theorem 5: adjoint operations and strong minimal clusters'
+    status: formalized
+  - source: thm:strong
     lean: SoftClusterChallenge.minimal_large_is_strong
     module: SoftCluster.Solution
-    status: proof-written; compilation pending
-    note: Literal target header is identical in the library, Challenge and Solution; static check only.
-  - source: 'Theorem 6: pair exchange'
+    status: formalized
+  - source: thm:twins
     lean: SoftClusterChallenge.pair_exchange
     module: SoftCluster.Solution
-    status: proof-written; compilation pending
-    note: Literal target header is identical in the library, Challenge and Solution; static check only.
-  - source: 'Theorem 7: every minimal cluster can occur in a maximum hierarchy'
+    status: formalized
+  - source: thm:exchange
     lean: SoftClusterChallenge.minimal_exchange
     module: SoftCluster.Solution
-    status: proof-written; compilation pending
-    note: Literal target header is identical in the library, Challenge and Solution; static check only.
-  - source: 'Theorem 7: every minimal cluster can occur in a maximum hierarchy'
+    status: formalized
+  - source: thm:exchange
     lean: SoftClusterChallenge.maximum_contains_minimal
     module: SoftCluster.Solution
-    status: proof-written; compilation pending
-    note: Literal target header is identical in the library, Challenge and Solution; static check only.
-  - source: 'Theorem 8: literal quotient transport and exact cardinalities'
+    status: formalized
+  - source: thm:quotient
     lean: SoftClusterChallenge.stable_quotient_iff
     module: SoftCluster.Solution
-    status: proof-written; compilation pending
-    note: Literal target header is identical in the library, Challenge and Solution; static check only.
-  - source: 'Theorem 8: literal quotient transport and exact cardinalities'
+    status: formalized
+  - source: thm:quotient
     lean: SoftClusterChallenge.contracted_input_hierarchy
     module: SoftCluster.Solution
-    status: proof-written; compilation pending
-    note: Literal target header is identical in the library, Challenge and Solution; static check only.
-  - source: 'Theorem 8: literal quotient transport and exact cardinalities'
+    status: formalized
+  - source: thm:quotient
     lean: SoftClusterChallenge.quotient_admissible
     module: SoftCluster.Solution
-    status: proof-written; compilation pending
-    note: Literal target header is identical in the library, Challenge and Solution; static check only.
-  - source: 'Theorem 8: literal quotient transport and exact cardinalities'
+    status: formalized
+  - source: thm:quotient
     lean: SoftClusterChallenge.lift_admissible
     module: SoftCluster.Solution
-    status: proof-written; compilation pending
-    note: Literal target header is identical in the library, Challenge and Solution; static check only.
-  - source: 'Theorem 8: literal quotient transport and exact cardinalities'
+    status: formalized
+  - source: thm:quotient
     lean: SoftClusterChallenge.quotient_card
     module: SoftCluster.Solution
-    status: proof-written; compilation pending
-    note: Literal target header is identical in the library, Challenge and Solution; static check only.
-  - source: 'Theorem 8: literal quotient transport and exact cardinalities'
+    status: formalized
+  - source: thm:quotient
     lean: SoftClusterChallenge.quotient_card_lt
     module: SoftCluster.Solution
-    status: proof-written; compilation pending
-    note: Literal target header is identical in the library, Challenge and Solution; static check only.
-  - source: 'Theorem 8: literal quotient transport and exact cardinalities'
+    status: formalized
+  - source: thm:quotient
     lean: SoftClusterChallenge.lift_project_eq
     module: SoftCluster.Solution
-    status: proof-written; compilation pending
-    note: Literal target header is identical in the library, Challenge and Solution; static check only.
-  - source: 'Theorem 9: existence and global optimality for every greedy tie choice'
+    status: formalized
+  - source: thm:greedy
     lean: SoftClusterChallenge.greedy_run_exists
     module: SoftCluster.Solution
-    status: proof-written; compilation pending
-    note: Literal target header is identical in the library, Challenge and Solution; static check only.
-  - source: 'Theorem 9: existence and global optimality for every greedy tie choice'
+    status: formalized
+  - source: thm:greedy
     lean: SoftClusterChallenge.greedy_run_optimal
     module: SoftCluster.Solution
-    status: proof-written; compilation pending
-    note: Literal target header is identical in the library, Challenge and Solution; static check only.
-  - source: 'Theorem 9: existence and global optimality for every greedy tie choice'
+    status: formalized
+  - source: thm:greedy
     lean: SoftClusterChallenge.greedy_lengths_equal
     module: SoftCluster.Solution
-    status: proof-written; compilation pending
-    note: Literal target header is identical in the library, Challenge and Solution; static check only.
-acknowledgements: Lean4 and Mathlib; prior work by Li, Dress, Moulton, Steel, Wu and Zeh. Source authors
-  have not been contacted.
+    status: formalized
+  - source: thm:loss
+    lean: SoftClusterChallenge.legal_zero
+    module: SoftCluster.Solution
+    status: formalized
+  - source: thm:loss
+    lean: SoftClusterChallenge.lift_legal
+    module: SoftCluster.Solution
+    status: formalized
+  - source: thm:loss
+    lean: SoftClusterChallenge.skipped_lift
+    module: SoftCluster.Solution
+    status: formalized
+  - source: thm:loss
+    lean: SoftClusterChallenge.legal_run_hierarchy
+    module: SoftCluster.Solution
+    status: formalized
+  - source: thm:loss
+    lean: SoftClusterChallenge.legal_run_deficit
+    module: SoftCluster.Solution
+    status: formalized
+  - source: lem:top
+    lean: SoftClusterChallenge.top_side_exists
+    module: SoftCluster.Solution
+    status: formalized
+  - source: lem:top
+    lean: SoftClusterChallenge.top_side_arc
+    module: SoftCluster.Solution
+    status: formalized
+  - source: thm:reach
+    lean: SoftClusterChallenge.reach_iff
+    module: SoftCluster.Solution
+    status: formalized
+  - source: thm:reach
+    lean: SoftClusterChallenge.reach_closure
+    module: SoftCluster.Solution
+    status: formalized
+  - source: thm:projection
+    lean: SoftClusterChallenge.image_stable
+    module: SoftCluster.Solution
+    status: formalized
+  - source: thm:projection
+    lean: SoftClusterChallenge.inverse_stable
+    module: SoftCluster.Solution
+    status: formalized
+  - source: thm:projection
+    lean: SoftClusterChallenge.partition_step
+    module: SoftCluster.Solution
+    status: formalized
+  - source: thm:projection
+    lean: SoftClusterChallenge.partition_id
+    module: SoftCluster.Solution
+    status: formalized
+  - source: thm:projection
+    lean: SoftClusterChallenge.image_close
+    module: SoftCluster.Solution
+    status: formalized
+  - source: thm:sink
+    lean: SoftClusterChallenge.reach_live
+    module: SoftCluster.Solution
+    status: formalized
+  - source: thm:sink
+    lean: SoftClusterChallenge.live_size
+    module: SoftCluster.Solution
+    status: formalized
+  - source: thm:sink
+    lean: SoftClusterChallenge.sink_minimal
+    module: SoftCluster.Solution
+    status: formalized
+  - source: thm:sink
+    lean: SoftClusterChallenge.sink_inside
+    module: SoftCluster.Solution
+    status: formalized
+  - source: thm:sink
+    lean: SoftClusterChallenge.sinks_exact
+    module: SoftCluster.Solution
+    status: formalized
+  - source: thm:sink
+    lean: SoftClusterChallenge.sink_minimum
+    module: SoftCluster.Solution
+    status: formalized
+  - source: thm:sink
+    lean: SoftClusterChallenge.sink_score
+    module: SoftCluster.Solution
+    status: formalized
+  - source: thm:sink
+    lean: SoftClusterChallenge.sink_weight
+    module: SoftCluster.Solution
+    status: formalized
+  - source: thm:sink
+    lean: SoftClusterChallenge.sink_endpoints
+    module: SoftCluster.Solution
+    status: formalized
+  - source: lem:persist
+    lean: SoftClusterChallenge.minimal_size_preserved
+    module: SoftCluster.Solution
+    status: formalized
+  - source: lem:persist
+    lean: SoftClusterChallenge.sink_persists
+    module: SoftCluster.Solution
+    status: formalized
+  - source: thm:algorithm
+    lean: SoftClusterChallenge.sink_run_greedy
+    module: SoftCluster.Solution
+    status: formalized
+  - source: thm:algorithm
+    lean: SoftClusterChallenge.greedy_run_sink
+    module: SoftCluster.Solution
+    status: formalized
+  - source: thm:algorithm
+    lean: SoftClusterChallenge.sink_run_iff
+    module: SoftCluster.Solution
+    status: formalized
+  - source: thm:algorithm
+    lean: SoftClusterChallenge.sink_optimal
+    module: SoftCluster.Solution
+    status: formalized
+  verification_status: Lean verified
+acknowledgements: Lean 4 and Mathlib.

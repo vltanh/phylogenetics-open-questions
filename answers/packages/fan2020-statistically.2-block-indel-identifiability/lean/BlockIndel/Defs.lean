@@ -9,9 +9,10 @@ identifiability, analyticity, a moment inverse, or a derivative growth bound.
 -/
 
 -- BEGIN SHARED DEFINITIONS
+noncomputable section
+
 namespace BlockIndel
 
-noncomputable section
 
 open Set Filter
 open scoped Topology

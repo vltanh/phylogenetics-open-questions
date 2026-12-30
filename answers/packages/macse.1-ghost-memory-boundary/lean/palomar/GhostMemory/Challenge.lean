@@ -122,7 +122,7 @@ def canonicalMemory {n : ℕ} (w : Penalties n) (q : State n) : CanonicalStates 
 def crossPair (p q : ℕ) (x : Fin p × Fin q) : Pair (p + q) :=
   ⟨(⟨x.1.val, lt_of_lt_of_le x.1.isLt (Nat.le_add_right p q)⟩,
     ⟨p + x.2.val, Nat.add_lt_add_left x.2.isLt p⟩),
-    lt_of_lt_of_le x.1.isLt (Nat.le_add_right p x.2.val)⟩
+    show x.1.val < p + x.2.val from lt_of_lt_of_le x.1.isLt (Nat.le_add_right p x.2.val)⟩
 
 def crossPairs (p q : ℕ) : Finset (Pair (p + q)) :=
   Finset.univ.image (crossPair p q)
@@ -199,7 +199,7 @@ def bestMerge {n : ℕ} {α β : Type*} (w : Penalties n)
         (moveCharge w shape extra q (.both a b) +
         bestMerge w shape extra (step q (shape (.both a b))) as bs))
 termination_by as.length + bs.length
-decreasing_by all_goals simp_wf; omega
+decreasing_by all_goals (simp_wf <;> omega)
 
 def joinColumns {p q : ℕ} (a : Column p) (b : Column q) : Column (p + q) :=
   Fin.addCases a b
@@ -211,12 +211,21 @@ def profileShape {p q : ℕ} : Move (Column p) (Column q) → Column (p + q)
 
 /-- Correctness specialized to fixed, literal ghost-bearing profiles. -/
 
+theorem castAddPairOrder {p q : ℕ} (r : Pair p) :
+    Fin.castAdd q r.val.1 < Fin.castAdd q r.val.2 :=
+  r.property
+
+theorem natAddPairOrder {p q : ℕ} (r : Pair q) :
+    Fin.natAdd p r.val.1 < Fin.natAdd p r.val.2 :=
+  Nat.add_lt_add_left r.property p
+
+/-- Internal row pairs are not affected by profile-only padding columns. -/
+
 def leftPair (p q : ℕ) (r : Pair p) : Pair (p + q) :=
-  ⟨(Fin.castAdd q r.val.1, Fin.castAdd q r.val.2), r.property⟩
+  ⟨(Fin.castAdd q r.val.1, Fin.castAdd q r.val.2), castAddPairOrder r⟩
 
 def rightPair (p q : ℕ) (r : Pair q) : Pair (p + q) :=
-  ⟨(Fin.natAdd p r.val.1, Fin.natAdd p r.val.2),
-    Nat.add_lt_add_left r.property p⟩
+  ⟨(Fin.natAdd p r.val.1, Fin.natAdd p r.val.2), natAddPairOrder r⟩
 
 
 theorem private_event {n : ℕ} (p q : Pair n) (m : Mode) :

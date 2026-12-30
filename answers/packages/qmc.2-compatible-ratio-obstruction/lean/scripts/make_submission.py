@@ -23,16 +23,22 @@ TARGETS=[
  ('Arithmetic','ratios_approach','ε hε'),
  ('Main','forced_fraction','t a b ht ha hb'),
  ('Main','pell_instances','k'),
+ ('Main', 'decision_share', 'S V D h hD hS'),
+ ('Main', 'color_energy', 'r s t gu bu gv bv hs'),
+ ('Main', 'sibling_energy', 'a b z A B c'),
+ ('Main', 'variance_budget', 'd V e h hv'),
+ ('Main', 'sharp_certificate', 'r s a b gu bu gv bv t hs hp ha hb hu hv pu pv hcut'),
+ ('Main', 'third_limit', 'k hk'),
 ]
 headers=[]
 for mod,name,args in TARGETS:
  text=(ROOT/'RatioObstruction'/f'{mod}.lean').read_text()
  m=re.search(r'^theorem '+name+r'\b',text,re.M)
  assert m,name
- end=text.index(':=',m.end())
+ end=text.index(':= by',m.end())
  headers.append((name,text[m.start():end].strip(),args))
 dest=ROOT/'palomar'/'RatioObstruction'
-challenge='module\npublic import Mathlib\n\n/-! Partial result for qmc.2. Source-reviewed draft; no compilation or Comparator run.\nExact-ratio optimization is the explicit scope. The definitions below are copied\nverbatim from Defs.lean and import no project code. -/\n@[expose] public section\n\n-- BEGIN SHARED DEFINITIONS\n'+shared+'-- END SHARED DEFINITIONS\n\nnamespace RatioObstructionChallenge\nopen RatioObstruction\n\n'
+challenge='module\npublic import Mathlib\n\n/-! Partial result for qmc.2.\nExact-ratio optimization is the explicit scope. The definitions below are copied\nverbatim from Defs.lean and import no project code. -/\n@[expose] public section\n\n-- BEGIN SHARED DEFINITIONS\n'+shared+'-- END SHARED DEFINITIONS\n\nnamespace RatioObstructionChallenge\nopen RatioObstruction\n\n'
 solution='module\npublic import RatioObstruction.Main\n\n/-! Exact statement aliases. This module does not import the Challenge. -/\npublic section\nnamespace RatioObstructionChallenge\nopen RatioObstruction\n\n'
 for name,header,args in headers:
  challenge+=header+' := by\n  sorry\n\n'
@@ -48,4 +54,4 @@ config=dict(challenge_module='RatioObstruction.Challenge',solution_module='Ratio
 audit='module\npublic import RatioObstruction.Main\n\n'
 for _,name,_ in TARGETS:audit+='#print axioms RatioObstruction.'+name+'\n'
 (ROOT/'scripts'/'Audit.lean').write_text(audit)
-print(f'Prepared {len(TARGETS)} exactly matched theorem statements; no Lean invoked.')
+print(f'Prepared {len(TARGETS)} exactly matched theorem statements.')

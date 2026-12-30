@@ -5,6 +5,8 @@ import Mathlib
 -- BEGIN SHARED DEFINITIONS
 set_option autoImplicit false
 
+noncomputable section
+
 namespace RootOptimization
 
 /-- A literal rooted, ordered binary tree; score is insensitive to child order. -/
@@ -118,6 +120,11 @@ def sampleScore (xs : List (Fin 3)) (q : Fin 3) (r : Fin 5) : ℕ :=
 
 def SampleMaximizer (xs : List (Fin 3)) (q : Fin 3) (r : Fin 5) : Prop :=
   ∀ g s, sampleScore xs g s ≤ sampleScore xs q r
+instance (xs : List (Fin 3)) (q : Fin 3) (r : Fin 5) :
+    Decidable (SampleMaximizer xs q r) :=
+  inferInstanceAs (Decidable (∀ (g : Fin 3) (s : Fin 5),
+    sampleScore xs g s ≤ sampleScore xs q r))
+
 
 def count (xs : List (Fin 3)) (q : Fin 3) : ℕ :=
   (xs.filter (fun x => decide (x = q))).length
@@ -147,6 +154,8 @@ def fromEpochs (u v : ℝ) (g : Fin 3) : ℝ :=
 end RootOptimization
 
 set_option autoImplicit false
+
+noncomputable section
 
 namespace RootOptimization
 
@@ -418,6 +427,50 @@ theorem msc_success_tends_zero (z : ℝ) (hz : 0 < z) (hz1 : z ≤ 1) :
 /-- Corollary 5: every finite nonnegative branch-length pair has positive survival -/
 theorem finite_lengths_give_positive_survival (x y : ℝ) (hx : 0 ≤ x) (hy : 0 ≤ y) :
     0 < Real.exp (-(x + y)) ∧ Real.exp (-(x + y)) ≤ 1 := by
+  sorry
+
+/-- Section 4. Triplet separation at a median with nonempty sides -/
+theorem median_product_bound (a b c : ℕ) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) :
+    a + b + c - 2 ≤ a * b * c := by
+  sorry
+
+/-- Section 4. Radius of an optimal rooting profile around a selected gene root -/
+theorem anchor_radius {ι : Type} (loci : Finset ι) (hne : loci.Nonempty)
+    (cost : ι → ℕ) (dist : ι → ι → ℕ)
+    (htri : ∀ i ∈ loci, ∀ j ∈ loci, dist i j ≤ cost i + cost j) :
+    ∃ i ∈ loci, ∑ j ∈ loci, dist i j ≤ 2 * ∑ j ∈ loci, cost j := by
+  sorry
+
+/-- Section 4. Limit on deviations from nearest roots -/
+theorem deviation_budget {ι : Type} (jobs : Finset ι) (K sep : ℕ)
+    (near chosen : ι → ℕ)
+    (hmin : ∀ i ∈ jobs, near i ≤ chosen i)
+    (hsep : ∀ i ∈ jobs, sep ≤ near i + chosen i)
+    (hcost : ∑ i ∈ jobs, chosen i ≤ 2*K) :
+    jobs.card * sep ≤ 4*K := by
+  sorry
+
+/-- Section 4. Quadratic error from centered orthogonal draws -/
+theorem sample_energy {ι Ω : Type} (draws : Finset ι) (seeds : Finset Ω)
+    (x : ι → Ω → ℝ)
+    (horth : ∀ i ∈ draws, ∀ j ∈ draws, i ≠ j → ∑ w ∈ seeds, x i w * x j w = 0) :
+    ∑ w ∈ seeds, (∑ i ∈ draws, x i w)^2 =
+      ∑ i ∈ draws, ∑ w ∈ seeds, (x i w)^2 := by
+  sorry
+
+/-- Section 4. Regret of empirical optimization on a root cover -/
+theorem proxy_regret (δ opt proxy chosen estProxy estChosen : ℝ)
+    (hd : 0 < δ) (hcover : opt ≤ proxy + δ) (hpick : estProxy ≤ estChosen) :
+    2 * δ * (opt - chosen) ≤
+      4 * δ^2 + (estProxy - proxy)^2 + (estChosen - chosen)^2 := by
+  sorry
+
+/-- Section 4. Simultaneous approximation from a mean energy bound -/
+theorem common_sample {Ω : Type} (seeds : Finset Ω) (hne : seeds.Nonempty)
+    (loss energy : Ω → ℝ) (δ m : ℝ) (hd : 0 < δ)
+    (hreg : ∀ w ∈ seeds, 2 * δ * loss w ≤ 4 * m * δ^2 + 2 * energy w)
+    (hbudget : ∑ w ∈ seeds, energy w ≤ ∑ _w ∈ seeds, m * δ^2) :
+    ∃ w ∈ seeds, loss w ≤ 3 * m * δ := by
   sorry
 
 end RootOptimizationChallenge

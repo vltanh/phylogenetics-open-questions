@@ -37,7 +37,7 @@ theorem rival_count_checked_row13 : branchRivalCount branch13 = 0 := by decide +
 
 theorem rival_count_checked_row14 : branchRivalCount branch14 = 1 := by decide +kernel
 
-/-- Original finite count, assembled from exact bounded first-merger rows. -/
+/-- Count by the first merger. -/
 theorem rival_count_checked : rivalCount = 2 := by
   rw [rivalCount_branches]
   norm_num only [rival_count_checked_row0, rival_count_checked_row1, rival_count_checked_row2, rival_count_checked_row3, rival_count_checked_row4, rival_count_checked_row5, rival_count_checked_row6, rival_count_checked_row7, rival_count_checked_row8, rival_count_checked_row9, rival_count_checked_row10, rival_count_checked_row11, rival_count_checked_row12, rival_count_checked_row13, rival_count_checked_row14]

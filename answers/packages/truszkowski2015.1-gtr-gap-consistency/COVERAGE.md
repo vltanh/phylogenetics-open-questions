@@ -1,10 +1,6 @@
-# Paper–Lean correspondence
+# Manuscript and Lean correspondence
 
-**Source review only; no compilation, kernel audit, Comparator or NanoDa run.**
-
-Every numbered new finite algebraic/probabilistic statement in the paper has
-a corresponding Lean declaration. The infinite genealogy integration and
-classical tree-model background are explicitly outside the formal scope.
+Lean covers the finite categorical likelihood bound, the numerical probability limit, spectral uniqueness, quartet perturbation, contrast separation, the score comparison and the finite change of measure. The determinant argument, mask process and almost-sure results are manuscript proofs.
 
 | Paper | Lean statement(s) | Exact domain |
 |---|---|---|
@@ -21,12 +17,16 @@ classical tree-model background are explicitly outside the formal scope.
 | Lemma 6 | `spectral_exp_injective` | Two arbitrary orthogonal eigenbases; no simplicity assumption |
 | Theorem 7, scale | `normalized_spectral_scale_identifiable` | Equal spectral pair transforms, nonzero distance, weighted mean-rate normalization |
 | Theorem 7, observed composition | `joint_pair_identifiable` | Composition recovered from actual row marginals, then distance and generator |
+| Theorem 8, competing tree | `quartet_perturbation` | Positive lengths realizing the perturbed path sums |
+| Theorem 8, contrast | `quartet_contrast` | A discrepancy in an alternating sum forces a discrepancy in a coordinate |
+| Theorem 8, score | `separated_score` | A single category separation dominates global regret and optimization tolerance |
+| Theorem 8, tilted law | `tilted_event` | Weighted Cauchy–Schwarz for a finite event of tilted mass at least one half |
 
 ## Background boundaries
 
 1. **Indel process to conditional categorical experiment.** The manuscript
    explains why stationary independent ancestral/inserted letters and
-   substitution–indel independence give each category an iid stationary tree
+   independence of substitutions and indels give each category an iid stationary tree
    marginal. The formal project defines the finite conditional experiment
    by its exact raw-sample product marginals. It does not construct a
    continuous-time indel process. It does prove the subsequent raw samples →
@@ -37,21 +37,13 @@ classical tree-model background are explicitly outside the formal scope.
    identifiability or distance-recovery conclusion is assumed in Lean.
 3. **Pair distances to a graph tree.** Reduced positive-edge additive-tree
    uniqueness is cited classical background. The formal project recovers
-   pair distances and the common generator; it does not rebuild graph trees.
+   pair distances and the common generator. It does not rebuild graph trees.
 4. **Random genealogy integration.** The main formal probability theorem is
    finite and conditional. Integrating its bounded risk over countable or
    continuous genealogy histories is explained using standard probability,
    not encoded in the Lean source.
-5. **Convergence mode.** The formal limit is in probability through numerical
-   error probabilities. Almost-sure consistency under just diverging pair
-   coverage is not proved. There is no implicit assertion that convergence
-   in probability implies almost-sure convergence.
+5. **Convergence mode.** The numerical limit in Lean gives convergence in probability. The maximal inequality, log determinant formula, independent-block recurrence and deletion construction belong to the paper.
 
 ## Independent challenge definitions
 
-All statement definitions are in `Defs.lean`, except `l1` and `pushforward`
-in `Likelihood.lean` and `productWeight` in `Sampling.lean`. The independent
-challenge must copy these definitions verbatim and import only Mathlib.
-`Risk.lean` uses a local `Classical.propDecidable` instance to make the
-existential bad-event indicator available in its theorem statement; the
-challenge and solution must include the same local instance.
+The Challenge imports Mathlib. The Solution applies the library proofs to the same definitions. The synchronization script checks definitions and target headers against their sources.

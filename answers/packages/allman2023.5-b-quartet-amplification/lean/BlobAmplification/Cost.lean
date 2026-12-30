@@ -1,9 +1,14 @@
-import BlobAmplification.Sharp
+module
+
+public import BlobAmplification.Sharp
+
+@[expose] public section
 
 namespace BlobAmplification
 
 variable {α : Type*} [DecidableEq α]
 
+/-- `thm:solve` Total seed count bounds scalar scans on a family of processed quartets. -/
 theorem sparse_scan_bound (U : Finset α) (T : Table α)
     (seeds processed : Finset (Finset α))
     (hs : seeds ⊆ quartets U) (hp : processed ⊆ closure U T seeds) :

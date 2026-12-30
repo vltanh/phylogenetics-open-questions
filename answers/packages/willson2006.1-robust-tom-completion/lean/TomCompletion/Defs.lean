@@ -1,16 +1,16 @@
-import Mathlib.Basic.Real.Basic
-import Mathlib.Data.Fintype.Card
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Order.Cover
-import Mathlib.Order.WellFounded
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+module
 
-/-! The common, theorem-free mathematical model and data-only reconstruction rules.
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Order.Cover
+public import Mathlib.Order.WellFounded
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
 
-The order is ancestry; arcs are its cover relation. The root is bottom and MRCA
-is infimum. No pair-MRCA coverage or reconstruction conclusion is assumed.
--/
+@[expose] public section
+/-! Ancestry is the partial order on vertices. Arcs are covers, the root is
+bottom and the most recent common ancestor is the meet. -/
 
 noncomputable section
 namespace TomCompletion

@@ -1,6 +1,8 @@
 import UnconditionalPD.Defs
 
-/-! The generic subset splitting bijection is adapted, with namespace change,
+/-! The generic subset splitting bijection is adapted, with open scoped Classical
+
+namespace change,
 from PR #62, Rarefaction/Main.lean, ultimately PR #7. See UPSTREAM.md. -/
 namespace UnconditionalPD
 open Finset

@@ -139,7 +139,8 @@ theorem colored_factorization [Fintype I] (c : I → C) (σ : Equiv.Perm I)
   · simp only [swapProduct, List.map_cons, List.prod_cons] at hprod ⊢
     rw [hprod]
     dsimp [τ]
-    rw [← mul_assoc, Equiv.Perm.mul_def, Equiv.swap_swap, ← Equiv.Perm.one_def, one_mul]
+    ext i
+    simp only [Equiv.Perm.mul_apply, Equiv.swap_apply_self]
   · intro p hp
     rcases List.mem_cons.mp hp with h | h
     · subst p; exact ⟨hx.symm, hxy⟩

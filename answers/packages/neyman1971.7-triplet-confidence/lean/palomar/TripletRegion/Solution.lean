@@ -7,17 +7,17 @@ open TripletRegion MeasureTheory Set Filter
 open scoped BigOperators Topology Classical
 
 theorem match_cells (o i : Taxon) (u a b : ℝ) :
-    matches (probs o u a b) i=if i=o then pairMatch u b else pairMatch u a := by
+    «matches» (probs o u a b) i=if i=o then pairMatch u b else pairMatch u a := by
   exact TripletRegion.match_cells o i u a b
 
 theorem normalization (o : Taxon) (u a b : ℝ) : ∑ i,probs o u a b i=1 := by
   exact TripletRegion.normalization o u a b
 
-theorem recover_fidelity (u c : ℝ) (hu : u<1) (hc : 0≤c) :
+theorem recover_fidelity (u c : ℝ) (hu : u<1) (hc : 0 ≤ c) :
     Real.sqrt ((pairMatch u c-u)/(1-u))=c := by
   exact TripletRegion.recover_fidelity u c hu hc
 
-theorem response_actual (u a b : ℝ) (hu : u<1) (hb : 0≤b) :
+theorem response_actual (u a b : ℝ) (hu : u<1) (hb : 0 ≤ b) :
     response (pairMatch u b) (pairMatch u a) u=
       triple u (pairMatch u b) (pairMatch u a) b := by
   exact TripletRegion.response_actual u a b hu hb
@@ -30,7 +30,7 @@ theorem slope_endpoints (u b : ℝ) (hu : u<1) (hb : 0<b) :
     (H-A+(H-u)*dA=-(1-b)^2*((3-2*u)*b+2*u)/2) := by
   exact TripletRegion.slope_endpoints u b hu hb
 
-theorem response_decreases (H D : ℝ) (hD : 0<D) (hDH : D≤H) (hH : H<1) :
+theorem response_decreases (H D : ℝ) (hD : 0<D) (hDH : D ≤ H) (hH : H<1) :
     StrictAntiOn (response H D) (Icc 0 (min D (1/2:ℝ))) := by
   exact TripletRegion.response_decreases H D hD hDH hH
 
@@ -49,7 +49,7 @@ theorem infinite_limit (H D : ℝ) : response H D 0=D*Real.sqrt H := by
 theorem star_symmetry (o t : Taxon) (u a : ℝ) : probs o u a a=probs t u a a := by
   exact TripletRegion.star_symmetry o t u a
 
-theorem zero_time_law (o : Taxon) (u a : ℝ) : ∀ i, matches (probs o u a 1) i=
+theorem zero_time_law (o : Taxon) (u a : ℝ) : ∀ i, «matches» (probs o u a 1) i=
     (if i=o then 1 else pairMatch u a) ∧ probs o u a 1 4=pairMatch u a := by
   exact TripletRegion.zero_time_law o u a
 
@@ -57,11 +57,11 @@ theorem zero_rate_law (o : Taxon) (u : ℝ) : probs o u 1 1=![0,0,0,0,1] := by
   exact TripletRegion.zero_rate_law o u
 
 theorem coverage {N : ℕ} (p : Law) (hp : law p) (alpha : ℝ) (ha : 0<alpha ∧ alpha<1) :
-    (∑ z : Fin N → Cell, if bad z p alpha then ∏ i,p (z i) else 0)≤alpha := by
+    (∑ z : Fin N → Cell, if bad z p alpha then ∏ i,p (z i) else 0) ≤ alpha := by
   exact TripletRegion.coverage (N:=N) p hp alpha ha
 
 theorem parameter_coverage {N : ℕ} (x : Param) (hx : x.good) (alpha : ℝ) (ha : 0<alpha ∧ alpha<1) :
-    (∑ z : Fin N → Cell, if bad z x.p alpha then ∏ i,x.p (z i) else 0)≤alpha := by
+    (∑ z : Fin N → Cell, if bad z x.p alpha then ∏ i,x.p (z i) else 0) ≤ alpha := by
   exact TripletRegion.parameter_coverage (N:=N) x hx alpha ha
 
 theorem kl_contraction (n : Counts) (p : Law) (hp : law p) (alpha : ℝ)
@@ -82,11 +82,11 @@ theorem alphabet_projection (n : Counts) (alpha : ℚ) (ha : 0<alpha ∧ alpha<1
 
 theorem pooled_upper (n : Counts) (Npos : 0<∑ i,n i) (o : Taxon) (p : Law) (hp : law p)
     (symm : ∀ i j,i≠o → j≠o → p (oddCell i)=p (oddCell j)) :
-    likelihood n p≤likelihood n (pooled n o) := by
+    likelihood n p ≤ likelihood n (pooled n o) := by
   exact TripletRegion.pooled_upper n Npos o p hp symm
 
 theorem pooled_excludes (n : Counts) (o : Taxon) (alpha : ℝ) (p : Law)
-    (cap : likelihood n p≤likelihood n (pooled n o)) (exclude : ¬retain n alpha (pooled n o)) :
+    (cap : likelihood n p ≤ likelihood n (pooled n o)) (exclude : ¬retain n alpha (pooled n o)) :
     ¬retain n alpha p := by
   exact TripletRegion.pooled_excludes n o alpha p cap exclude
 
@@ -96,7 +96,7 @@ theorem conditional_split (p : Law) (hp : law p) (symm : p 2=p 3) (N m k : ℕ) 
   exact TripletRegion.conditional_split p hp symm N m k
 
 theorem exact_tail_level (m : ℕ) (alpha : ℝ) (ha : 0<alpha ∧ alpha<1) :
-    (∑ k∈Finset.range (m+1), if twoSided m k≤alpha then fairMass m k else 0)≤alpha := by
+    (∑ k∈Finset.range (m+1), if twoSided m k ≤ alpha then fairMass m k else 0) ≤ alpha := by
   exact TripletRegion.exact_tail_level m alpha ha
 
 theorem wrong_split_consistency (p : Law) (hp : law p) (gap : p 2≠p 3)

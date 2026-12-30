@@ -1,62 +1,479 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
-version: "v0.4"
+version: v0.4
 project:
-  name: "MDC anomalies invisible to nearest-neighbor interchanges"
-  description: >-
-    Exact five-taxon obstruction showing that a species tree may be a strict
-    local minimum under every rooted NNI while another topology has smaller
-    expected MDC cost. An explicit finite Kingman forest recursion generates
-    the distribution. The separate EXTENSIONS.md gives an arbitrary-size block extension;
-    that extension is a hand proof, not a claim of complete Lean formalization.
-  authors: ["The-Anh Vu-Le"]
-  license: "Apache-2.0"
-  responsible_maintainers: ["The-Anh Vu-Le"]
+  name: Anomaly zones for minimizing deep coalescences on rooted species trees
+  description: Pure-lineage counts and optimal rooted splits give exact tests for strict MDC anomalies,
+    optimal ties and unique recovery on every binary species tree. Polynomial comparisons constrain
+    changes along each branch. An explicit five-leaf zone exhibits strict local minima under all
+    nearest-neighbor interchanges that fail globally, with an extension to every larger size.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
 classification:
-  arxiv: ["q-bio.PE", "math.PR"]
-  msc2020: ["92D15", "60J28", "05C05"]
+  arxiv:
+  - q-bio.PE
+  - math.PR
+  msc2020:
+  - 92D15
+  - 60J28
+  - 05C05
 sources:
-  - title: "MDC anomalies can be invisible to every nearest-neighbor interchange"
-    authors: ["The-Anh Vu-Le"]
-    type: original-proof
-    location: "docs/paper.md"
-    relationship: other
-    note: "Accompanying research manuscript; exact formalization boundary in Section 5."
-  - title: "Consistency Properties of Species Tree Inference by Minimizing Deep Coalescences"
-    authors: ["Cuong V. Than", "Noah A. Rosenberg"]
-    id: "doi:10.1089/cmb.2010.0102"
-    type: article
-    location: "Journal of Computational Biology 18 (2011), 1-15"
-    relationship: background
-    author_endorsement: not-contacted
+- title: Anomaly zones for minimizing deep coalescences on rooted species trees
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.tex
+  relationship: other
+  note: Derives the population and split recursions, comparison geometry, balanced-clade zone and
+    persistence bounds.
+- title: Consistency Properties of Species Tree Inference by Minimizing Deep Coalescences
+  authors:
+  - Cuong V. Than
+  - Noah A. Rosenberg
+  id: doi:10.1089/cmb.2010.0102
+  type: article
+  location: Journal of Computational Biology 18 (2011), pp. 1–15
+  relationship: background
+  author_endorsement: not-contacted
+  note: Section 4 asks for the general properties of the MDC anomaly zones. Sections 2 and 3 give
+    the cost and sampling model and distinguish consistency from a tie.
+- title: Species Tree Inference by Minimizing Deep Coalescences
+  authors:
+  - Cuong Than
+  - Luay Nakhleh
+  id: doi:10.1371/journal.pcbi.1000501
+  type: article
+  location: PLoS Computational Biology 5 (2009), e1000501
+  relationship: background
+  note: Clade decomposition and split optimization for the MDC score.
+  author_endorsement: not-contacted
 related_formalizations: []
 status:
-  scope: >-
-    Proof draft, not compiled. Finite recurrence-model five-taxon obstruction,
-    exact rational margins, scalar mixture-margin and padding-budget lemmas.
-    Continuous-time model identification, symbolic polynomial identities,
-    and arbitrary-size tree substitution are proved only in the manuscript or extension note, as listed in the scope map.
-    The original catalogue question than2011.1 remains open.
+  scope: Claimed general characterization for rooted binary species trees with one sample per taxon
+    and positive finite internal branch lengths. A finite test and polynomial sign conditions apply
+    to every topology. The balanced four-leaf clade with an outgroup has an explicit reduced description.
   sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  question_status: Claimed
+  result_status: Claimed
+  compiled: true
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
 automation:
   methods:
-    - method: agent
-      models: ["GPT-6 Astra Pro"]
-      framework: "OpenAI Codex"
-      tool_setup: "Parallel research agent; exact rational Python calculations; no Lean compilation."
-      description: "Constructed the example, derived the extension, wrote proof drafts and checks."
-
-review:
-  status: agent-reviewed
-  reviewers: ["OpenAI research agent", "OpenAI independent source-review agent"]
-  notes: >-
-    Mathematical arguments, exact computational outputs, proof source, and statement
-    parity were reviewed by agents. No human peer review, Lean compilation, kernel
-    verification, axiom audit, Comparator run, or Palomar acceptance is claimed.
+  - method: agent
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lean and Mathlib, declaration axiom audit, Comparator and independent tests.
+    prompting_notes: Check the sampling, cost and tie conventions, derive the compressed histories
+      and exact split tests, and compare the geometry and block construction with complete enumerations.
+  notes: Challenge states the definitions directly. Solution imports the proof library.
 fidelity:
-  divergences: >-
-    The formal statements refer to the explicit finite/algebraic model described in
-    the manuscript. Continuous-time stochastic interpretation and any separately
-    identified graph/coupling extensions remain paper-level arguments. Complete
-    proof terms are provided for the stated formal scope, with uncompiled status.
+  divergences: Lean starts with the finite prescribed-pair transition formula. The manuscript derives
+    that formula from exponential holding times and interprets the finite block mixture by conditioning
+    on the intended coalescences. Arithmetic operation bounds and implementation details are given
+    on paper.
+review:
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: Comparator checks exported theorem statements with Lean, NanoDa and verified Con-Ron. Independent
+    exact calculations compare a full gene-tree distribution and LCA reconciliation with compressed
+    weights, split optima, the five-leaf sign certificate and a block expansion.
+alignment:
+  namespace: MDCAnomalyChallenge
+  statements:
+  - source: lem:compress
+    lean: MDCAnomalyChallenge.project_payoff
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: lem:compress
+    lean: MDCAnomalyChallenge.project_pair
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: lem:compress
+    lean: MDCAnomalyChallenge.project_paths
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: lem:compress
+    lean: MDCAnomalyChallenge.project_branch
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: lem:compress
+    lean: MDCAnomalyChallenge.project_walk
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: prop:weights
+    lean: MDCAnomalyChallenge.one_clade
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: prop:weights
+    lean: MDCAnomalyChallenge.walk_linear
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: prop:weights
+    lean: MDCAnomalyChallenge.singleton_cost
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: prop:weights
+    lean: MDCAnomalyChallenge.expected_score
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: lem:best
+    lean: MDCAnomalyChallenge.taxa_nonempty
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: lem:best
+    lean: MDCAnomalyChallenge.code_taxa
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: lem:best
+    lean: MDCAnomalyChallenge.cut_iff
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: lem:best
+    lean: MDCAnomalyChallenge.fork_sizes
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: lem:best
+    lean: MDCAnomalyChallenge.fork_cut
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: lem:best
+    lean: MDCAnomalyChallenge.best_lower
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: lem:best
+    lean: MDCAnomalyChallenge.best_attained
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: thm:test
+    lean: MDCAnomalyChallenge.tests_iff
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: thm:test
+    lean: MDCAnomalyChallenge.anomaly_test
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: thm:test
+    lean: MDCAnomalyChallenge.anomaly_iff
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: thm:test
+    lean: MDCAnomalyChallenge.optimum_at
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: lem:polynomial
+    lean: MDCAnomalyChallenge.mass_polynomial
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: lem:polynomial
+    lean: MDCAnomalyChallenge.walk_polynomial
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: lem:polynomial
+    lean: MDCAnomalyChallenge.expected_polynomial
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: lem:polynomial
+    lean: MDCAnomalyChallenge.contrast_polynomial
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: thm:cells
+    lean: MDCAnomalyChallenge.candidate_iff
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: thm:cells
+    lean: MDCAnomalyChallenge.sign_cells
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: lem:spectrum
+    lean: MDCAnomalyChallenge.leaf_count
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: lem:spectrum
+    lean: MDCAnomalyChallenge.variable_branch
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: lem:spectrum
+    lean: MDCAnomalyChallenge.single_edge
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: lem:spectrum
+    lean: MDCAnomalyChallenge.score_spectrum
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: thm:cuts
+    lean: MDCAnomalyChallenge.edge_crossings
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: thm:cuts
+    lean: MDCAnomalyChallenge.critical_values
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: thm:cuts
+    lean: MDCAnomalyChallenge.axis_cells
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: cor:cherry
+    lean: MDCAnomalyChallenge.cherry_interpolation
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: cor:cherry
+    lean: MDCAnomalyChallenge.cherry_interval
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: prop:gaps
+    lean: MDCAnomalyChallenge.five_gap_values
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: prop:gaps
+    lean: MDCAnomalyChallenge.nni_gaps
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: prop:gaps
+    lean: MDCAnomalyChallenge.five_local
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: lem:screen
+    lean: MDCAnomalyChallenge.five_alternatives
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: thm:five
+    lean: MDCAnomalyChallenge.five_optimum
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: thm:five
+    lean: MDCAnomalyChallenge.five_uniqueness
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: thm:five
+    lean: MDCAnomalyChallenge.five_minimum
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: thm:five
+    lean: MDCAnomalyChallenge.closest_ordered
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: thm:five
+    lean: MDCAnomalyChallenge.invisible_region
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: thm:stem
+    lean: MDCAnomalyChallenge.stem_thresholds
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: thm:stem
+    lean: MDCAnomalyChallenge.inward_cherries
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: prop:witness
+    lean: MDCAnomalyChallenge.sharp_slice
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: prop:witness
+    lean: MDCAnomalyChallenge.rational_nni_gaps
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: prop:witness
+    lean: MDCAnomalyChallenge.witness_scores
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: prop:witness
+    lean: MDCAnomalyChallenge.witness_nni_agreement
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: prop:witness
+    lean: MDCAnomalyChallenge.witness_normalized
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: prop:witness
+    lean: MDCAnomalyChallenge.witness_nonnegative
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: prop:witness
+    lean: MDCAnomalyChallenge.witness_support
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: prop:witness
+    lean: MDCAnomalyChallenge.reference_cost
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: prop:witness
+    lean: MDCAnomalyChallenge.rival_cost
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: prop:witness
+    lean: MDCAnomalyChallenge.strict_nni_local
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: prop:witness
+    lean: MDCAnomalyChallenge.quantitative_nni_margin
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: prop:witness
+    lean: MDCAnomalyChallenge.minimum_nni_margin_attained
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: prop:witness
+    lean: MDCAnomalyChallenge.nonlocal_improvement
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: prop:witness
+    lean: MDCAnomalyChallenge.five_taxon_trap
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: prop:witness
+    lean: MDCAnomalyChallenge.gamma_positive
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: prop:witness
+    lean: MDCAnomalyChallenge.gamma_below_local_margin
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: prop:witness
+    lean: MDCAnomalyChallenge.profile_witness
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: prop:witness
+    lean: MDCAnomalyChallenge.global_witness
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: lem:clades
+    lean: MDCAnomalyChallenge.mask_bit
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: lem:clades
+    lean: MDCAnomalyChallenge.fits
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: lem:clades
+    lean: MDCAnomalyChallenge.pieces_full
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: lem:clades
+    lean: MDCAnomalyChallenge.pieces_split
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: lem:clades
+    lean: MDCAnomalyChallenge.pieces_pos
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: lem:clades
+    lean: MDCAnomalyChallenge.pieces_disjoint
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: lem:clades
+    lean: MDCAnomalyChallenge.dc_fork
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: lem:clades
+    lean: MDCAnomalyChallenge.part_taxa
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: lem:clades
+    lean: MDCAnomalyChallenge.part_pieces
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: lem:clades
+    lean: MDCAnomalyChallenge.part_cost
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: lem:clades
+    lean: MDCAnomalyChallenge.crossing_cost
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: lem:substitute
+    lean: MDCAnomalyChallenge.substitution_membership
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: lem:substitute
+    lean: MDCAnomalyChallenge.substitution_valid
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: lem:substitute
+    lean: MDCAnomalyChallenge.substitution_subset
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: lem:substitute
+    lean: MDCAnomalyChallenge.block_occurs
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: lem:substitute
+    lean: MDCAnomalyChallenge.substitution_pieces
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: lem:substitute
+    lean: MDCAnomalyChallenge.substitution_cost
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: lem:substitute
+    lean: MDCAnomalyChallenge.expanded_taxa
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: lem:substitute
+    lean: MDCAnomalyChallenge.ideal_score
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: prop:move
+    lean: MDCAnomalyChallenge.rotation_crosses
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: prop:move
+    lean: MDCAnomalyChallenge.nni_crosses
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: prop:move
+    lean: MDCAnomalyChallenge.nni_leaves
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: prop:move
+    lean: MDCAnomalyChallenge.expanded_move
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: prop:move
+    lean: MDCAnomalyChallenge.ideal_margins
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: lem:bound
+    lean: MDCAnomalyChallenge.pieces_bound
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: lem:bound
+    lean: MDCAnomalyChallenge.cost_bound
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: lem:bound
+    lean: MDCAnomalyChallenge.bounded_residual
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: lem:mixture
+    lean: MDCAnomalyChallenge.mixture_margin
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: lem:mixture
+    lean: MDCAnomalyChallenge.padding_error_identity
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: lem:mixture
+    lean: MDCAnomalyChallenge.padding_error_budget
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: lem:mixture
+    lean: MDCAnomalyChallenge.survival_budget
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: thm:persistence
+    lean: MDCAnomalyChallenge.comb_block
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: thm:persistence
+    lean: MDCAnomalyChallenge.block_persistence
+    module: MDCAnomaly.Solution
+    status: kernel-verified
+  - source: thm:persistence
+    lean: MDCAnomalyChallenge.every_size
+    module: MDCAnomaly.Solution
+    status: kernel-verified

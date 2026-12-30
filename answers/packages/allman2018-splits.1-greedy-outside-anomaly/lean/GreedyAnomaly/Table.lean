@@ -1,9 +1,12 @@
-import GreedyAnomaly.Defs
+module
+
+public import GreedyAnomaly.Defs
+
+@[expose] public section
 
 namespace GreedyAnomaly
 
-/-- Explicit output, independently reproduced by two Python algorithms.
-The theorem computed_rows below ties it to the Lean enumeration. -/
+/-- Rational masses indexed by compatible triples in enumeration order. -/
 def certificateRows : Law := [
   (32904, (2217360672710225641 / 34332275390625000000)),
   (8388744, (260628425151631891 / 34332275390625000000)),

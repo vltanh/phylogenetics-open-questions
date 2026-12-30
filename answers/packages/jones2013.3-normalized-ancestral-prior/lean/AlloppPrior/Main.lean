@@ -1,1 +1,2 @@
-import AlloppPrior.Quotient
+module
+public import AlloppPrior.Quotient

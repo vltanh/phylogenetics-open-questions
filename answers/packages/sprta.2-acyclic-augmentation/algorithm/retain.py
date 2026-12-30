@@ -6,9 +6,8 @@ Input is a JSON object with a rooted-tree edge list `backbone` and a list
 subdivided into the backbone. Weights are nonnegative integers or rationals
 (use strings such as "3/7" for exact fractional input).
 
-This is a combinatorial optimization tool. Weights are supplied scores, not an
-assertion that SPRTA's separately conditional scores are joint probabilities.
-No third-party package is required.
+Weights have an additive utility interpretation. Separately conditional SPRTA
+scores do not specify a joint tree distribution.
 """
 
 from __future__ import annotations
@@ -68,7 +67,7 @@ def interaction_graph(backbone, proposals):
 
 
 def strongly_connected_components(adjacency):
-    """Iterative Kosaraju; component enumeration is deterministic."""
+    """Iterative Kosaraju with deterministic vertex order."""
     n = len(adjacency)
     reverse = [set() for _ in range(n)]
     for u, row in enumerate(adjacency):
@@ -86,8 +85,8 @@ def strongly_connected_components(adjacency):
             elif u not in visited:
                 visited.add(u)
                 stack.append((u, True))
-                stack.extend((v, False) for v in sorted(adjacency[u], reverse=True)
-                             if v not in visited)
+                stack.extend((v, False) for v in range(n - 1, -1, -1)
+                             if v in adjacency[u] and v not in visited)
     components, seen = [], set()
     for start in reversed(order):
         if start in seen:
@@ -97,8 +96,8 @@ def strongly_connected_components(adjacency):
         while stack:
             u = stack.pop()
             component.append(u)
-            for v in sorted(reverse[u], reverse=True):
-                if v not in seen:
+            for v in range(n - 1, -1, -1):
+                if v in reverse[u] and v not in seen:
                     seen.add(v)
                     stack.append(v)
         components.append(sorted(component))
@@ -106,7 +105,7 @@ def strongly_connected_components(adjacency):
 
 
 def is_acyclic(adjacency, selected=None):
-    """Independent Kahn check; also detects self-loops."""
+    """Kahn check including self-loops."""
     chosen = set(range(len(adjacency))) if selected is None else set(selected)
     indegree = {v: 0 for v in chosen}
     for u in chosen:
@@ -152,7 +151,7 @@ def solve_component(adjacency, component, weights):
 
 
 def maximum_retention(adjacency, weights):
-    weights = [Fraction(w) for w in weights]
+    weights = [Fraction(str(w)) for w in weights]
     if len(adjacency) != len(weights) or any(w < 0 for w in weights):
         raise ValueError("one nonnegative weight is required per proposal")
     selected, total = set(), Fraction(0)
@@ -169,6 +168,9 @@ def maximum_retention(adjacency, weights):
 
 def solve_document(document):
     proposals = document["proposals"]
+    ids = [p.get("id", i) for i, p in enumerate(proposals)]
+    if len(set(ids)) != len(ids):
+        raise ValueError("proposal identifiers must be unique")
     adjacency = interaction_graph(document["backbone"], proposals)
     selected, score, components = maximum_retention(
         adjacency, [p["weight"] for p in proposals])
@@ -179,7 +181,7 @@ def solve_document(document):
                       for i in range(len(proposals)) if i not in selected],
         "individually_invalid": [proposals[i].get("id", i)
                                  for i in range(len(proposals)) if i in adjacency[i]],
-        "interaction_arcs": [[u, v] for u, row in enumerate(adjacency) for v in sorted(row)],
+        "interaction_arcs": [[u, v] for u, row in enumerate(adjacency) for v in range(len(proposals)) if v in row],
         "component_sizes": [len(c) for c in components],
         "acyclic": is_acyclic(adjacency, selected),
     }
@@ -189,7 +191,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", type=Path)
     args = parser.parse_args()
-    print(json.dumps(solve_document(json.loads(args.input.read_text())), indent=2))
+    print(json.dumps(solve_document(json.loads(args.input.read_text(), parse_float=str)), indent=2))
 
 
 if __name__ == "__main__":

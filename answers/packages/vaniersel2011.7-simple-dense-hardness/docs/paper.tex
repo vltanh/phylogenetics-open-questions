@@ -1,0 +1,458 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amsthm,amssymb,hyperref,microtype}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\X}{\mathcal X}
+\newcommand{\R}{\mathcal R}
+\newcommand{\Ob}{\mathcal D}
+\newcommand{\ch}[1]{\binom{#1}{2}}
+\newcommand{\out}[2]{(#1,#2)}
+\title{Reconstructing hidden tree pairs and optimizing simple networks from triplets}
+\author{The-Anh Vu-Le}
+\date{Research draft}
+\begin{document}
+\maketitle
+\begin{abstract}
+Given the union of the rooted triplets of two unknown binary trees, we
+recover a pair and count all explanations in $O(n^4)$ time on $n$ taxa.
+If the trees share no proper nonsingleton clade, the unordered explanation
+is unique. The number $d$ of disputed triples is at least $\ch{n-1}$,
+and this bound is sharp. On this class an optimal simple network
+can be constructed in $O(2^{\sqrt{2d}}\,\mathrm{poly}(n))$ time.
+Conversely, a pair with hybridization number $h$ on $n$ taxa can be
+encoded by a single such table on $n+2$ taxa with optimum exactly
+$h+1$. We give the threshold reduction and distinguish the graph
+and counting arguments from their inputs about hybridization number.
+\end{abstract}
+
+\section{Dense positive data}
+Write $ij\mid k$ if a clade contains $i,j$ and excludes $k$.
+The outgroup $k$ and the unordered triple of distinct labels specify
+the request. A positive table on $\X$ requires all its requests, allowing
+additional displayed triplets. It is dense if each triple carries some
+request. Let $\R(A,B)$ be the union of the complete tables of rooted
+binary trees $A,B$ on the same labels. A cell is disputed if it has
+distinct requests. Write $\Ob$ for the set of disputed triples and
+$d=|\Ob|$. The pair is \emph{prime} if its shared clades are exactly
+the singletons and $\X$.
+
+Use rooted acyclic binary networks with distinct labelled leaves and
+no parallel arcs. For $n\ge3$ the root has outdegree two, leaves have
+indegree one, and the remaining vertices have (indegree, outdegree)
+$(1,2)$ or $(2,1)$. The latter are reticulations. A switching chooses
+one parent per reticulation. A request may use any switching and any
+vertex that reaches the indicated pair but misses the outgroup.
+To display a whole tree the same switching must realize all its clades.
+Trimming unlabelled dead ends and suppressing unary vertices gives the
+equivalent tree interpretation, since a binary hierarchy is maximal.
+Let $h(A,B)$ minimize the reticulation count for displaying both trees.
+
+A blob is a maximal biconnected vertex set of size at least three in the
+underlying undirected graph. A network is reduced if every blob has at
+least three outgoing arcs. It is simple if every bridge leads to a leaf.
+For a simple binary network on at least three leaves the level equals the
+total reticulation count. Indeed, distinct nontrivial blocks cannot share
+a vertex of degree at most three, each reticulation lies on a cycle, and
+a bridge connecting blocks would be nontrivial. These are the
+conventions of van Iersel and Kelk~\cite{simple}.
+
+\begin{lemma}\label{lem:clades}
+A nonempty subset $C$ is a shared clade precisely when every request
+on two members of $C$ and one outsider has its outgroup outside $C$.
+Such subsets are called SN-sets. For a prime pair all nonempty SN-sets
+are singletons or the full set.
+\end{lemma}
+\begin{proof}
+Two sets are compatible if they are nested or disjoint. If a clade $D$
+crosses $C$, choose $i\in C\cap D$, $j\in C\setminus D$ and $k\in D\setminus C$.
+Then $ik\mid j$ violates the condition. Conversely a violation gives
+exactly such a crossing with its witnessing clade. In a binary tree a
+nonempty subset compatible with every clade is a clade. Descend while
+one child contains the whole subset. If the subset meets both children
+it must contain both by compatibility. Apply this to both trees.
+\end{proof}
+
+\begin{theorem}\label{thm:simple}
+On at least three taxa, if a well-formed table has no proper
+nonsingleton SN-set, every reduced network fitting it is simple.
+In particular this holds for $\R(A,B)$ of any prime pair.
+\end{theorem}
+\begin{proof}
+Remove a bridge, leaving sides $P,Q$ with the root in $P$.
+Every vertex is reachable from the root in every switching, by induction
+in a topological order. Hence the bridge points into $Q$ and is present
+in every switching. A vertex reaching a leaf on both sides must be
+in $P$ and reach the bridge head. That head reaches every leaf in $Q$.
+The leaves of $Q$ therefore form an SN-set.
+
+Here are details ensuring that an internal bridge head yields a
+nontrivial set. Call a vertex set whole if it contains every biconnected
+set of size at least three that it meets. The sides are whole. Indeed
+a single edge cannot connect two parts of such a biconnected set,
+since deleting the endpoint on a side of size at least two would
+disconnect what remains. Write $\partial S$ for edges with just one
+endpoint in $S$.
+
+There is no whole leafless set $S$ containing a nonroot vertex with
+$|\partial S|\le2$. Otherwise minimize $|S|$. Any partition of $S$
+into nonempty parts $I,J$ has at least two edges between them.
+If there were at most one, each part would be whole, by the same
+endpoint argument, and
+\[
+ |\partial I|+|\partial J|=|\partial S|+2|E(I,J)|\le4.
+\]
+Each part has boundary at least three by minimality unless it consists
+of the root alone, which has boundary two. This contradicts the sum.
+Thus $S$ is connected and has at least three vertices by the degree
+condition and absence of parallel edges. If deleting one vertex
+disconnected it, two disjoint nonempty parts of the remainder would
+each need at least two edges to the deleted vertex, exceeding degree
+three. Hence $S$ is biconnected. Wholeness makes it a blob with at most
+two exits, contradicting reduction.
+
+If $P$ had no leaves it would be such a set. It cannot consist of
+the root alone since its boundary has size one. If $Q$ has an internal
+head but at most one leaf, remove that leaf if present. The remaining
+set is still whole since no leaf belongs to a nontrivial block.
+It contains the head and has boundary at most two, again impossible.
+This proves the general claim. Apply Lemma~\ref{lem:clades} for a prime pair.
+\end{proof}
+
+\section{A threshold reduction with exact cost}
+We use the following properties of the cost of a pair restricted to a
+nonempty leaf set. They specify the hypotheses \texttt{CostLaws} and
+\texttt{Optima} of the formal reduction.
+
+\paragraph{Restriction and grafting.}
+A singleton costs zero. Relabelling preserves cost. On a restriction
+the clades are the nonempty traces of the original clades, so these
+traces determine the restricted cost. Deleting leaves cannot increase
+the minimum, by restricting embeddings, removing dead ends and
+suppressing unary vertices. Adding a common outgroup preserves it,
+since we may place a root above the old network.
+For a shared clade, the costs of the pair inside the clade and the
+pair with the clade contracted to a leaf add to the original cost
+by Baroni, Semple and Steel~\cite[Thm.~1]{cluster}. Thus collapsing
+a common cherry costs nothing. Grafting a pair at a common label
+adds its cost when the label sets meet only in that label.
+
+\paragraph{Deleting and inserting a leaf.}
+Inserting a new leaf in two prescribed positions costs at most one
+reticulation~\cite[proof of Thm.~1, inequality (5)]{war}.
+Choose the corresponding edge in each embedding. An insertion at the
+root uses a stem. At coincident positions use a common fork.
+Otherwise subdivide the edges, making a new root for a stem insertion,
+and give a new reticulation these parents and the new leaf as child.
+Each switching can choose its prescribed attachment. Conversely, if a
+pair has no common cherry, delete a leaf below a reticulation in an
+optimal witness. Such a leaf exists since a last internal vertex in
+topological order either has two leaf children or is a reticulation
+with a leaf child. A network cherry would occur in both displayed
+trees. Deletion saves at least one reticulation, suppressing unary
+vertices and coalescing duplicate arcs as needed. In particular for
+a pair on at least two taxa one can always delete a common cherry
+member at zero cost or save at least one unit.
+
+\paragraph{Triplet and tree optima.}
+For a pair of binary trees, minimizing reticulations for their positive
+triplet union gives $h$ by van Iersel and Kelk~\cite[Lemma~3 and Thm.~1]{war}.
+The equality is between minima. An individual network fitting the union
+need not display both trees. The reduced convention gives the same
+minimum. In a binary network edges outside nontrivial blocks are bridges.
+There is only one entry to a nonroot block, because each incident bridge
+separates a side from the root side. Replace a block with one or two
+exits by a wire or a fork on those exits. In each switching, the surviving
+exit subtrees below that block have the same attachment after suppressing
+unary vertices. Trimming a root wire amounts to taking the next vertex
+as root. This preserves displayed trees and hence witnesses for each
+positive request separately. It cannot increase the number of reticulations.
+
+\begin{lemma}\label{lem:stack}
+For $n\ge2$ and $m\ge1$, a pair of cost $h$ on $n$ labels yields
+a pair $U,V$ of cost $mh$ with $m(n-1)+1$ labels and a designated label
+$z$ in every nonsingleton shared clade. All other labels may be chosen
+outside any prescribed finite set.
+\end{lemma}
+\begin{proof}
+Split at a proper nonsingleton shared clade until all factors are prime.
+Each split decreases the size in both subproblems and preserves the sum
+of size minus one. It preserves total cost by cluster additivity.
+A factor with two labels contributes zero cost and one unit of size
+minus one. Make $m$ copies of the factor list. In each factor choose
+any leaf, name it $z$, and otherwise use fresh names. Successively
+replace $z$ in each of the current trees by the corresponding tree of
+the next factor. At each step costs add and sizes add less one.
+
+For the marked property, any clade avoiding $z$ belongs either to
+the graft or to the upper tree, since an upper clade containing $z$
+expands to contain the graft. A shared clade avoiding $z$ cannot have
+different origins in the two trees since the two label sets outside
+$z$ are disjoint. Induction proves the assertion.
+\end{proof}
+
+\begin{lemma}\label{lem:out}
+Suppose the first tree has singleton outgroup $x$ and the second
+has singleton outgroup $y\ne x$. On the label set $S\cup\{x,y\}$
+with $S$ nonempty and avoiding $x,y$, the cost is at least the
+restricted cost on $S$ plus one.
+\end{lemma}
+\begin{proof}
+Induct on $|S|$. A common cherry avoids both outgroups since at
+least three labels remain. Its two members lie in $S$, where they
+still form a common cherry. Deleting one member costs nothing in
+either pair and we apply induction.
+
+Otherwise choose a deletion saving at least one unit. Deleting $x$
+or $y$ leaves a pair whose cost dominates the cost on $S$.
+Deleting $w\in S$ when $|S|=1$ saves the required unit since the
+singleton costs zero. When $|S|>1$, induction bounds the remaining
+cost below by $h(S\setminus\{w\})+1$, writing $h(K)$ for the
+restricted cost. This is at least $h(S)$ by the insertion bound.
+\end{proof}
+
+\begin{lemma}\label{lem:mark}
+Let $U,V$ have cost $q$ and let every nonsingleton shared clade
+contain $z$. Use fresh distinct labels $x,y$ and
+write $V^+$ for $V$ with the leaf $z$ replaced by the cherry $(x,z)$.
+Then $((x,U),V^+)$ is a prime pair of cost in $[q,q+1]$. The prime pair
+\[
+             A=(x,(y,U)),\qquad B=(y,V^+)
+\]
+has cost exactly $q+1$.
+\end{lemma}
+\begin{proof}
+A proper nonsingleton shared clade in the first construction cannot
+contain $x$ by the outgroup placement. In $V^+$ every nonsingleton
+clade avoiding $x$ avoids $z$ and is inherited from $V$. This conflicts
+with the marked property. Deletion and insertion give the bounds.
+Adding the common outgroup $y$ first preserves the marked property
+and cost. Apply the first construction to this pair. The lower bound
+in Lemma~\ref{lem:out} forces equality.
+\end{proof}
+
+\begin{theorem}\label{thm:reduce}
+Given a pair on $n\ge2$ taxa with cost $h$, for any $m\ge1$ there is
+a prime pair on $m(n-1)+3$ taxa whose minimum simple triplet cost is
+$mh+1$. Hence one table realizes all thresholds $k\mapsto mk+1$.
+On $m(n-1)+2$ taxa the construction gives the interval $[mh,mh+1]$.
+\end{theorem}
+\begin{proof}
+On any prime pair of size at least three the two-tree equality of
+minima and Theorem~\ref{thm:simple} give the claimed interpretation
+of the cost. Use Lemma~\ref{lem:stack} followed by the respective
+construction of Lemma~\ref{lem:mark}. In the exact construction
+$mh+1\le mk+1$ precisely when $h\le k$.
+\end{proof}
+
+\begin{corollary}\label{cor:threshold}
+The thresholds $k\mapsto k+1$ on $n+2$ labels and $k\mapsto 2k+1$
+on $2n$ labels both preserve feasibility, with the constructions
+independent of $k$.
+\end{corollary}
+\begin{proof}
+Take $m=1$ in the exact construction of Theorem~\ref{thm:reduce}.
+For the interval construction take $m=2$. If $2h\le r\le2h+1$, then
+$r\le 2k+1$ if and only if $h\le k$ by integrality.
+\end{proof}
+
+\paragraph{Complexity consequences.}
+All steps take polynomial time in $mn$. Each split can be found by
+listing clades, the size sum controls the number of factors, and the
+output table is cubic in the output leaf count. Thus variable-cap
+simple dense positive feasibility is NP-hard by a single many-one
+reduction from two-tree Hybridization Number
+\cite[Lemma~3.3(i) and Thms.~3.1 and 3.4]{BS}. It lies in NP even
+without the two-tree promise. One can cap the budget at $n-1$ by
+the universal simple witness in~\cite[Fig.~4 and Prop.~1]{IKM}.
+The degree equations give $2n+2r-1$ vertices at reticulation count
+$r$. The arcs and one switching per request are polynomial certificates.
+The optimization and APX-hardness on the prime family follow from
+the additive decomposition in~\cite[Thm.~3 and Cor.~4]{war} and the
+simplicity theorem. For a fixed level the simple enumeration algorithm
+of~\cite[Thm.~3]{simple} applies.
+
+\section{Recovering the trees with local constraints}
+\begin{lemma}\label{lem:local}
+On four labels the union of binary triplet profiles determines the
+unordered pair of profiles, allowing repetition.
+\end{lemma}
+\begin{proof}
+Label the leaves $0,1,2,3$. Encode a tree by a word whose entry $i$
+is the outgroup after deleting $i$. If the root has a singleton child
+$a$ and the next singleton is $b$, entry $a$ is $b$ and the others
+are $a$. Otherwise the word sends each leaf to its cherry partner.
+These cases are exhaustive. Encode entry $j$ at position $i$ by
+bit $4i+j$. Bitwise union on nondecreasing pairs of these masks
+is injective. Here is the finite check, with $W$ the resulting masks.
+\[
+ \left|\{p\lor q:p,q\in W,\ p\le q\}\right|
+ =120=\left|\{(p,q):p,q\in W,\ p\le q\}\right|.
+\]
+The equality is calculated by kernel reduction in \texttt{local\_unique}.
+Equivalently, enumerate the ordered choices of distinct $a,b$ and the
+pairings $(01)(23),(02)(13),(03)(12)$, insert each union in a table
+and check for duplicate keys.
+\end{proof}
+
+\paragraph{Local to global for a single table.}
+A singly resolved complete table is realized by a binary tree if every
+four-label restriction is. For at most three leaves the statement is
+immediate. For a pair $i,j$ let
+\[
+ M(i,j)=\{i,j\}\cup\{k\notin\{i,j\}:ij\mid k\text{ is absent}\}.
+\]
+Minimize its cardinality. If $k$ belongs to this set apart from $i,j$,
+suppose by symmetry that $ik\mid j$. For every $\ell$ outside $M(i,j)$
+the four-leaf tree has $ik\mid \ell$, since $ik\mid j$ places the
+common ancestor of $i,k$ below that of $i,j$ and $ij\mid\ell$ places
+the latter below the common ancestor with $\ell$. Thus $M(i,k)$ is a
+proper subset missing $j$, a contradiction. The minimizing pair is a
+cherry in the table. Delete $j$ and apply induction. Reinsert it beside
+$i$. For any two other labels the four-leaf restriction has this cherry,
+so replacing $i$ by $j$ in a triple preserves the resolution. This proves
+existence. All realizing trees must have the minimizing cherry by the
+clade criterion, which also proves uniqueness by induction.
+
+\paragraph{Recognition and multiplicity.}
+Reject any empty cell or any cell with all three resolutions. In each
+disputed cell order its calls, and use a bit to choose the first tree's
+call. The second tree takes the other. In an undisputed cell both trees
+take the same call. On each four-label subset look up the unordered pair
+of words. Reject a missing key. Otherwise the local pair fixes every
+relative bit in that subset, since swapping the words complements
+all its disputed bits simultaneously.
+
+Connect disputed triples sharing a pair of labels and impose the
+corresponding parity on each edge. A star of constraints suffices for
+each four-label subset. Graph traversal assigns a bit in each component
+and propagates the relative bits. Reject inconsistent cycles.
+Every remaining assignment restricts locally to the decoded pair, so
+both singly resolved tables satisfy the four-label criterion.
+Construct the trees using BUILD~\cite{build} and verify the union.
+Every explanation arises in this way. With $c>0$ components the number
+of unordered explanations is $2^{c-1}$, since exchanging the trees
+complements all bits. With $c=0$ it is one.
+
+This costs $O(n^4)$ time and space with indexed labels. Enumerating
+the quartet restrictions and traversing the constraints takes constant
+work per quartet apart from the traversal's linear vertex term.
+Each BUILD call on a subset takes at most cubic time and the successful
+calls form a binary recursion tree of linear size. For the complete
+profiles the graph joining ingroup pairs has the root children as its
+components, because a pair within one child has an outgroup in the
+other. The final set comparisons can use arrays indexed by triples.
+
+\section{The disputed triples of a prime pair}
+For a nonempty set $S$, call it closed if it is an intersection of
+members of the combined clade family. Equivalently, for each outsider
+some member contains $S$ and excludes that outsider. Intersecting
+with a clade preserves this property. Write $b(S)$ for the number
+of disputed triples with at least two labels in $S$.
+
+\begin{theorem}\label{thm:distance}
+For a prime pair, $b(S)\ge\ch{|S|}$ on every proper closed subset.
+For $n\ge3$ the total number $d$ of disputed triples satisfies
+$d\ge\ch{n-1}$.
+\end{theorem}
+\begin{proof}
+Proceed by induction on $|S|$. For $|S|\le1$ the bound is immediate.
+Otherwise $S$ is missing as a clade in some input tree. In that tree
+take the smallest clade containing $S$. Its children $D,E$ meet $S$ in
+nonempty sets $A,B$. They partition $S$, and some $z$ in the clade
+lies outside $S$, say in $D$. For each $x\in A,y\in B$ we have
+$xz\mid y$ by $D$ and $xy\mid z$ by closedness.
+These $|A||B|$ triples contribute to $b(S)$ but neither $b(A)$ nor
+$b(B)$. The latter counts are disjoint, so
+\[
+ b(S)\ge b(A)+b(B)+|A||B|\ge\ch{|S|}.
+\]
+
+To start at the root, the two root bipartitions differ since one part
+of any bipartition has size at least two. Choose a root child $U$ of
+the first tree meeting both root children of the second tree. Such a
+child exists since otherwise the first partition refines the second
+and they coincide. Intersecting $U$ with these children partitions it
+into $A,B$. Write $C$ for the other root child of the first tree.
+All three parts are proper closed sets. For $x\in A,y\in B,z\in C$
+the first tree has $xy\mid z$ and the second pairs $z$ with either
+$x$ or $y$. These triples and the three internal counts are disjoint.
+For sizes $a,b,c$ this gives
+\[
+ d\ \ge\ \ch a+\ch b+\ch c+abc
+    =\ch{n-1}+(a-1)(b-1)(c-1).
+\]
+\end{proof}
+
+\paragraph{Equality.}
+Take a caterpillar on $n-1$ labels. In one tree put $x$ above it as
+an outgroup and in the other attach $x$ beside a bottom cherry leaf.
+Every old nonsingleton clade of the caterpillar contains that leaf,
+so the trees are prime. Exactly the triples containing $x$ are disputed.
+
+\begin{theorem}\label{thm:connected}
+On a prime pair with $n\ge3$ any symmetric binary labelling of taxon
+pairs that is constant on each disputed triangle is constant everywhere
+off the diagonal. Consequently every assignment of bits to disputed
+triples that agrees on overlaps of two labels is constant.
+\end{theorem}
+\begin{proof}
+Use the root partition $A,B,C$ just described. All transversal triples
+are disputed. Varying one label at a time connects them by shared pairs,
+so all pairs across parts have a common value $v$.
+For a proper closed set $S$ suppose every pair from $S$ to its complement
+has value $v$. If $|S|\ge2$, split it inside the smallest containing
+clade of a tree missing $S$, obtaining $A',B'$ and the outsider $z$.
+The disputed triangles $xyz$ for $x\in A',y\in B'$ force every pair
+across that split to have value $v$, since $xz$ already has this value.
+The condition therefore applies to each child. Descend to singletons,
+starting with the root child $U$ and its complement. This proves the
+pair assertion. Transfer a triple bit to each of its pairs, assigning
+zero to pairs without a disputed triangle. Agreement on overlaps makes
+this unambiguous. The pair assertion proves constancy of the bits.
+\end{proof}
+
+\paragraph{Unique recovery and exact optimization.}
+The difference modulo two between any two valid orientations is constant
+on overlapping disputed triples by Lemma~\ref{lem:local}, hence globally
+constant by Theorem~\ref{thm:connected}. Thus a prime pair is uniquely
+determined up to exchange. Primeness is testable on the recovered trees
+or on the table by Lemma~\ref{lem:clades}.
+
+For the recovered pair memoize the restricted cost on subsets of the
+labels. Identical trees cost zero. Collapse a common cherry at no cost.
+Otherwise take one plus the minimum cost after deleting a leaf, using
+the deletion and insertion argument of Section~2. Keep the parent choices
+for each switching and reverse the minimizing deletions. A cherry expansion
+uses the common pendant edge. For a paid insertion, locate the sibling
+clade of the inserted leaf in each restricted embedding. Choose the edge
+entering that subtree or the stem if it is the whole tree.
+On subdividing an edge whose lower endpoint is a reticulation, a
+switching omitting that edge omits the new incoming edge to the same
+endpoint. This preserves its choice. The new reticulation takes the
+chosen attachment in each switching.
+
+Optimality precludes any nontrivial block with at most two exits, since
+replacing it would save a reticulation. The network fits the union and
+is simple by Theorem~\ref{thm:simple}. There are at most $2^n$ states and
+the work per state is polynomial. Theorem~\ref{thm:distance} gives
+$n\le(3+\sqrt{1+8d})/2\le 2+\sqrt{2d}$, proving the time bound in the
+abstract.
+
+\paragraph{Proof scope.}
+Lean treats the numbered results. The cost reductions take the explicit
+laws of Section~2 as hypotheses. The statements on graph simplicity,
+disputed triples and the finite local lookup are independent of those
+laws. The interpretation of the mask list, local to global construction,
+equality examples, complexity bounds and implementation are paper
+arguments with separate executable checks.
+\begin{thebibliography}{9}
+\bibitem{simple} L. van Iersel and S. Kelk. Constructing the simplest possible phylogenetic network from triplets. Algorithmica 60 (2011), 207--235. \href{https://doi.org/10.1007/s00453-009-9333-0}{Article}.
+\bibitem{war} L. van Iersel and S. Kelk. When two trees go to war. J. Theor. Biol. (2011). \href{https://doi.org/10.1016/j.jtbi.2010.10.032}{Article}. \href{https://ir.cwi.nl/pub/16975/16975B.pdf}{author manuscript}.
+\bibitem{cluster} M. Baroni, C. Semple and M. Steel. Hybrids in real time. Syst. Biol. 55 (2006), 46--56. \href{https://doi.org/10.1080/10635150500431197}{Article}.
+\bibitem{BS} M. Bordewich and C. Semple. Computing the minimum number of hybridization events for a consistent evolutionary history. Discrete Appl. Math. 155 (2007), 914--928. \href{https://doi.org/10.1016/j.dam.2006.08.008}{Article}.
+\bibitem{IKM} L. van Iersel, S. Kelk and M. Mnich. Uniqueness, intractability and exact algorithms. JBCB (2009). \href{https://doi.org/10.1142/S0219720009004308}{Article}.
+\bibitem{build} A. Aho, Y. Sagiv, T. Szymanski and J. Ullman. Inferring a tree from lowest common ancestors. SIAM J. Comput. (1981). \href{https://doi.org/10.1137/0210030}{Article}.
+\end{thebibliography}\end{document}

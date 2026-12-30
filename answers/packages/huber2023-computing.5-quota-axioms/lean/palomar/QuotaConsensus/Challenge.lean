@@ -1,134 +1,26 @@
 module
 
-public import Mathlib
+public import QuotaConsensus.Intersections
+public import QuotaConsensus.QuotaDefs
+public import QuotaConsensus.CostDefs
 
 @[expose] public section
 
-namespace QuotaConsensus
-
-abbrev SP (α : Type*) := Finset α × Finset α
-abbrev System (α : Type*) := Finset (SP α)
-
-def Valid {α : Type*} [DecidableEq α] (a : SP α) : Prop :=
-  a.1.Nonempty ∧ Disjoint a.1 a.2
-
-def Below {α : Type*} [DecidableEq α] (a b : SP α) : Prop :=
-  a ≠ b ∧ (a.1 ∪ a.2 ⊆ b.1 ∨ a.1 ∪ a.2 ⊆ b.2 ∨
-    (a.1 ⊂ b.1 ∧ a.2 = b.2 ∧ a.2 ≠ ∅))
-
-def ExactlyOne (a b c d : Prop) : Prop :=
-  (a ∧ ¬b ∧ ¬c ∧ ¬d) ∨ (b ∧ ¬a ∧ ¬c ∧ ¬d) ∨
-  (c ∧ ¬a ∧ ¬b ∧ ¬d) ∨ (d ∧ ¬a ∧ ¬b ∧ ¬c)
-
-def PairOK {α : Type*} [DecidableEq α] (a b : SP α) : Prop :=
-  ExactlyOne (Below a b) (Below b a)
-    (Disjoint (a.1 ∪ a.2) (b.1 ∪ b.2))
-    (Disjoint a.1 b.1 ∧ a.2 = b.2 ∧ a.2 ≠ ∅)
-
-def Forbidden {α : Type*} [DecidableEq α] (a b c : SP α) : Prop :=
-  a.2 = b.2 ∧ b.2 = c.2 ∧ a.2 ≠ ∅ ∧ Disjoint a.1 b.1 ∧
-    (a.1 ∪ b.1 ⊆ c.1 ∨ Disjoint (a.1 ∪ b.1) c.1)
-
-def stem {α : Type*} (a : SP α) : SP α := (a.2, ∅)
-
-structure Compatible {α : Type*} [Fintype α] [DecidableEq α]
-    (F : System α) : Prop where
-  valid : ∀ a ∈ F, Valid a
-  root : (Finset.univ, ∅) ∈ F
-  tips : ∀ x : α, ({x}, ∅) ∈ F
-  stems : ∀ a ∈ F, a.2 ≠ ∅ → stem a ∈ F
-  pairs : ∀ a ∈ F, ∀ b ∈ F, a ≠ b → PairOK a b
-  triples : ∀ a ∈ F, ∀ b ∈ F, ∀ c ∈ F, ¬Forbidden a b c
-
-def Weights {ι : Type*} [Fintype ι] (w : ι → ℚ) : Prop :=
-  (∀ i, 0 ≤ w i) ∧ ∑ i, w i = 1
-
-noncomputable def support {α ι : Type*} [DecidableEq α] [Fintype ι]
-    (P : ι → System α) (w : ι → ℚ) (a : SP α) : ℚ :=
-  ∑ i, if a ∈ P i then w i else 0
-
-def quota {α : Type*} [DecidableEq α] (p q : ℚ) (a : SP α) : ℚ :=
-  if a.2 = ∅ then p else q
-
-noncomputable def consensus {α ι : Type*} [Fintype α] [DecidableEq α]
-    [Fintype ι] (P : ι → System α) (w : ι → ℚ) (p q : ℚ) : System α :=
-  Finset.univ.filter (fun a => quota p q a < support P w a)
-
-def complete {α : Type*} [DecidableEq α] (F : System α) : System α :=
-  F ∪ (F.filter (fun a => a.2 ≠ ∅)).image stem
-
-def prune {α : Type*} [DecidableEq α] (F : System α) : System α :=
-  F.filter (fun a => a.2 = ∅ ∨ stem a ∈ F)
-
-def Universal (p q : ℚ) : Prop :=
-  ∀ (n m : ℕ) (P : Fin m → System (Fin n)) (w : Fin m → ℚ),
-    Weights w → (∀ i, Compatible (P i)) → Compatible (consensus P w p q)
-
-
-open Finset
-
-def base : System (Fin 4) :=
-  {(univ, ∅), ({0}, ∅), ({1}, ∅), ({2}, ∅), ({3}, ∅)}
-
-def ta : SP (Fin 4) := ({0, 1}, ∅)
-
-def tb : SP (Fin 4) := ({1, 2}, ∅)
-
-def ra : SP (Fin 4) := ({0}, {3})
-
-def rb : SP (Fin 4) := ({1}, {3})
-
-def rc : SP (Fin 4) := ({2}, {3})
-
-def dep : SP (Fin 4) := ({0}, {1, 2})
-
-def depOther : SP (Fin 4) := ({3}, {1, 2})
-
-def depCluster : SP (Fin 4) := ({0, 1, 2}, ∅)
-
-def treeA : System (Fin 4) := insert ta base
-
-def treeB : System (Fin 4) := insert tb base
-
-def omitA : System (Fin 4) := insert rb (insert rc base)
-
-def omitB : System (Fin 4) := insert ra (insert rc base)
-
-def omitC : System (Fin 4) := insert ra (insert rb base)
-
-def dependency : System (Fin 4) := insert dep (insert (stem dep) base)
-
-def dependencyCluster : System (Fin 4) := insert depCluster dependency
-
-def dependencyOther : System (Fin 4) := insert depOther dependency
-
-def distinctProfile (i : Fin 4) : System (Fin 4) :=
-  if i = 0 then dependency else if i = 1 then dependencyCluster
-  else if i = 2 then dependencyOther else base
-
-def quarters (_ : Fin 4) : ℚ := 1 / 4
-
-end QuotaConsensus
-
 namespace QuotaConsensusChallenge
-open QuotaConsensus
+open QuotaConsensus Finset
 
 theorem universal_iff {p q : ℚ} (hp0 : 0 ≤ p) (hq0 : 0 ≤ q)
     (hp1 : p < 1) (hq1 : q < 1) :
     Universal p q ↔ (1 / 2 ≤ p ∧ 2 / 3 ≤ q ∧ p ≤ q) := by
   sorry
 
-theorem consensus_compatible {α ι : Type*} [Fintype α] [DecidableEq α] [Fintype ι]
-    {P : ι → System α} {w : ι → ℚ}
-    (hw : Weights w) (hP : ∀ i, Compatible (P i))
+theorem consensus_compatible {α ι : Type*} [Fintype α] [DecidableEq α] [Fintype ι] {P : ι → System α} {w : ι → ℚ} (hw : Weights w) (hP : ∀ i, Compatible (P i))
     {p q : ℚ} (hp : (1 : ℚ) / 2 ≤ p) (hq : (2 : ℚ) / 3 ≤ q)
     (hpq : p ≤ q) (hp1 : p < 1) (hq1 : q < 1) :
     Compatible (consensus P w p q) := by
   sorry
 
-theorem canonical_repairs {α ι : Type*} [Fintype α] [DecidableEq α] [Fintype ι]
-    {P : ι → System α} {w : ι → ℚ}
-    (hw : Weights w) (hP : ∀ i, Compatible (P i))
+theorem canonical_repairs {α ι : Type*} [Fintype α] [DecidableEq α] [Fintype ι] {P : ι → System α} {w : ι → ℚ} (hw : Weights w) (hP : ∀ i, Compatible (P i))
     {p q : ℚ} (hp : (1 : ℚ) / 2 ≤ p) (hq : (2 : ℚ) / 3 ≤ q)
     (hp1 : p < 1) (hq1 : q < 1) :
     let F := consensus P w p q
@@ -149,6 +41,138 @@ theorem distinctProfile_injective : Function.Injective distinctProfile := by
   sorry
 
 theorem quarters_ok : Weights quarters := by
+  sorry
+
+theorem representation {α ι : Type*} [Fintype α] [DecidableEq α] [Fintype ι] (size : 3 ≤ Fintype.card α) (R : Rule α ι) :
+    Principles R ↔ ∃! W : Families ι, Admissible W ∧ Represents R W := by
+  sorry
+
+theorem sufficient {α ι : Type*} [Fintype α] [DecidableEq α] [Fintype ι] {W : Families ι} {R : Rule α ι} (rep : Represents R W) (hW : Admissible W) : Principles R := by
+  sorry
+
+theorem necessary {α ι : Type*} [Fintype α] [DecidableEq α] [Fintype ι] {W : Families ι} {R : Rule α ι} (size : 3 ≤ Fintype.card α) (h : Principles R) (rep : Represents R W) :
+    Admissible W := by
+  sorry
+
+theorem unique_family {α ι : Type*} [Fintype α] [DecidableEq α] [Fintype ι] {W : Families ι} {R : Rule α ι} (size : 3 ≤ Fintype.card α) {U : Families ι}
+    (rep : Represents R W) (other : Represents R U) : W = U := by
+  sorry
+
+theorem singleton_rule {α ι : Type*} [Fintype α] [DecidableEq α] (size : Fintype.card α = 1) (R : Rule α ι)
+    (safe : ∀ P, Ballots P → Compatible (R P)) [Nonempty ι] : Strict R := by
+  sorry
+
+theorem pair_representation {α ι : Type*} [Fintype α] [DecidableEq α] [Fintype ι] (size : Fintype.card α = 2) (R : Rule α ι) :
+    Principles R ↔ ∃! U : Finset ι → Prop, U univ ∧
+      (∀ A B, U A → U B → ∃ i, i ∈ A ∧ i ∈ B) ∧ Represents R (fun _ => U) := by
+  sorry
+
+theorem stable_extension {α ι : Type*} [Fintype α] [DecidableEq α] [Fintype ι] {β : Type*} [Fintype β] [DecidableEq β] (e : α ↪ β) (W : Families ι) (hw : Admissible W)
+    (P : Profile α ι) (hp : Ballots P) :
+    elect W (fun i => extendBallot e (P i)) = extendBallot e (elect W P) := by
+  sorry
+
+theorem anonymity_iff {α ι : Type*} [Fintype α] [DecidableEq α] [Fintype ι] {W : Families ι} {R : Rule α ι} (size : 3 ≤ Fintype.card α) (rep : Represents R W) :
+    Anonymous R ↔ SymmetricVotes W := by
+  sorry
+
+theorem responsiveness_iff {α ι : Type*} [Fintype α] [DecidableEq α] [Fintype ι] {W : Families ι} {R : Rule α ι} (size : 3 ≤ Fintype.card α) (rep : Represents R W) :
+    Responsive R ↔ Upward W := by
+  sorry
+
+theorem anonymous_bounds {ι : Type*} [Fintype ι] {W : Families ι} (sym : SymmetricVotes W) :
+    Admissible W ↔ W true univ ∧
+      (∀ A B, W true A → A ⊆ B → W false B) ∧
+      (∀ A, W false A → Fintype.card ι < 2 * A.card) ∧
+      (∀ A, W true A → 2 * Fintype.card ι < 3 * A.card) := by
+  sorry
+
+theorem threshold_characterization {α ι : Type*} [Fintype α] [DecidableEq α] [Fintype ι] (size : 3 ≤ Fintype.card α) (R : Rule α ι) :
+    Principles R ∧ Anonymous R ∧ Responsive R ↔
+      ∃ s t : ℕ, Feasible (Fintype.card ι) s t ∧ Represents R (thresholds ι s t) := by
+  sorry
+
+theorem majority_principles {α ι : Type*} [Fintype α] [DecidableEq α] [Fintype ι] [Nonempty ι] :
+    Principles (elect (majority ι) : Rule α ι) ∧ Anonymous (elect (majority ι) : Rule α ι) ∧
+      Responsive (elect (majority ι) : Rule α ι) := by
+  sorry
+
+theorem majority_consensus {α ι : Type*} [Fintype α] [DecidableEq α] [Fintype ι] [Nonempty ι] (P : Profile α ι) (hp : Ballots P) :
+    elect (majority ι) P =
+      consensus P (fun _ => 1 / (Fintype.card ι : ℚ)) (1 / 2) (2 / 3) := by
+  sorry
+
+theorem majority_greatest {α ι : Type*} [Fintype α] [DecidableEq α] [Fintype ι] {R : Rule α ι} (size : 3 ≤ Fintype.card α)
+    (h : Principles R) (anon : Anonymous R) (P : Profile α ι) (hp : Ballots P) :
+    R P ⊆ elect (majority ι) P := by
+  sorry
+
+theorem veto_characterization {α ι : Type*} [Fintype α] [DecidableEq α] [Fintype ι] (size : 3 ≤ Fintype.card α) (R : Rule α ι) :
+    Principles R ∧ Commuting R ↔
+      ∃ S T : Finset ι, S.Nonempty ∧ S ⊆ T ∧ Represents R (veto S T) := by
+  sorry
+
+theorem strict_characterization {α ι : Type*} [Fintype α] [DecidableEq α] [Fintype ι] [Nonempty ι] (size : 3 ≤ Fintype.card α) (R : Rule α ι) :
+    Principles R ∧ Anonymous R ∧ Commuting R ↔ Strict R := by
+  sorry
+
+theorem pooling_characterization {α ι : Type*} [Fintype α] [DecidableEq α] [Fintype ι] [DecidableEq ι] [Nonempty ι] (R : Rule α ι) :
+    Faithful R ∧ Pooling R ↔ Strict R := by
+  sorry
+
+theorem distinct_test {ι : Type*} [Fintype ι] [Nonempty ι] (W : Families ι) (full : ∀ b, W b univ)
+    (empty : ∀ b, ¬W b ∅) : DistinctTest W ↔ Admissible W := by
+  sorry
+
+theorem fixed_size {ι : Type*} [Fintype ι] {p q : ℝ} [Nonempty ι] (hp : 0 ≤ p) (hq : 0 ≤ q) (hp1 : p < 1) (hq1 : q < 1) :
+    DistinctTest (Unweighted p q ι) ↔
+      Feasible (Fintype.card ι) (⌊p * Fintype.card ι⌋₊ + 1)
+        (⌊q * Fintype.card ι⌋₊ + 1) := by
+  sorry
+
+theorem weighted_admissible {ι : Type*} [Fintype ι] {p q : ℝ} {w : ι → ℝ} (hw : Normalized w)
+    (hp : 1/2 ≤ p) (hq : 2/3 ≤ q) (hpq : p ≤ q) (hq1 : q < 1) :
+    Admissible (Weighted p q w) := by
+  sorry
+
+theorem exact_real_quotas {p q : ℝ} (hp : 0 ≤ p) (hq : 0 ≤ q) (hp1 : p < 1) (hq1 : q < 1) :
+    (RealUniversal p q ↔ DistinctUniversal p q) ∧
+    (DistinctUniversal p q ↔ 1/2 ≤ p ∧ 2/3 ≤ q ∧ p ≤ q) := by
+  sorry
+
+theorem repair_domain {α : Type*} [Fintype α] [DecidableEq α] (F : System α) :
+    (Compatible (complete F) ∧ Compatible (prune F)) ↔
+    (univ, ∅) ∈ F ∧ (∀ x : α, ({x}, ∅) ∈ F) ∧ ∃ G, Compatible G ∧ F ⊆ G := by
+  sorry
+
+theorem real_repairs {α ι : Type*} [Fintype α] [DecidableEq α] [Fintype ι] {p q : ℝ} (P : Profile α ι) (w : ι → ℝ) (hp : Ballots P)
+    (hw : Normalized w) (low : 1/2 ≤ p) (high : 2/3 ≤ q) (top : p < 1) :
+    let F := elect (Weighted p q w) P
+    Compatible (complete F) ∧ Compatible (prune F) ∧
+    (∀ G, Compatible G → F ⊆ G → complete F ⊆ G) ∧
+    (∀ G, Compatible G → G ⊆ F → G ⊆ prune F) := by
+  sorry
+
+theorem mixed_valid {α : Type*} [Fintype α] [DecidableEq α] {F : System α} {T : System α} (hc : Compatible (complete F)) (hp : Compatible (prune F))
+    (sub : T ⊆ missing F) : Compatible (mixed F T) := by
+  sorry
+
+theorem mixed_cost {α : Type*} [DecidableEq α] {F : System α} {T : System α} (sub : T ⊆ missing F) (add drop : SP α → ℝ) :
+    cost F (mixed F T) add drop =
+      ∑ d ∈ missing F, if d ∈ T then add d else dropCost F drop d := by
+  sorry
+
+theorem best_mixed {α : Type*} [Fintype α] [DecidableEq α] {F : System α} {add drop : SP α → ℝ} (hc : Compatible (complete F)) (hp : Compatible (prune F))
+    (ha : ∀ a, 0 ≤ add a) (hd : ∀ a, 0 ≤ drop a) :
+    Compatible (mixed F (choices F add drop)) ∧
+    cost F (mixed F (choices F add drop)) add drop = price F add drop ∧
+    ∀ G, Compatible G → price F add drop ≤ cost F G add drop := by
+  sorry
+
+theorem optimal_iff {α : Type*} [Fintype α] [DecidableEq α] {F : System α} {add drop : SP α → ℝ} (hc : Compatible (complete F)) (hp : Compatible (prune F))
+    (ha : ∀ a, 0 < add a) (hd : ∀ a, 0 < drop a) (G : System α) :
+    (Compatible G ∧ ∀ K, Compatible K → cost F G add drop ≤ cost F K add drop) ↔
+      ∃ T, cheapest F T add drop ∧ G = mixed F T := by
   sorry
 
 end QuotaConsensusChallenge

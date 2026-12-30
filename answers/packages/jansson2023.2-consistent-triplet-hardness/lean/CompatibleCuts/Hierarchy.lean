@@ -1,11 +1,15 @@
-import CompatibleCuts.Defs
+module
 
+public import CompatibleCuts.Defs
+
+@[expose] public section
 namespace CompatibleCuts
 
 open Finset
 
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
+omit [DecidableEq V] in
 @[simp] theorem mem_block {C : Type*} [DecidableEq C]
     (c : V → C) (i : C) (v : V) (b : Bool) :
     (v, b) ∈ block c i ↔ c v = i := by simp [block]
@@ -20,6 +24,7 @@ theorem block_large {C : Type*} [DecidableEq C] (c : V → C)
   have h := card_le_card hpair
   simpa using h
 
+omit [DecidableEq V] in
 theorem blocks_injective {C : Type*} [DecidableEq C] (c : V → C)
     (hc : Function.Surjective c) : Function.Injective (block c) := by
   intro i j hij
@@ -27,6 +32,7 @@ theorem blocks_injective {C : Type*} [DecidableEq C] (c : V → C)
   have hm : (v, false) ∈ block c j := hij ▸ (mem_block c i v false).2 hv
   exact hv.symm.trans ((mem_block c j v false).1 hm)
 
+omit [DecidableEq V] in
 theorem block_ne_root {C : Type*} [Fintype C] [DecidableEq C]
     (c : V → C) (hc : Function.Surjective c) (hC : 2 ≤ Fintype.card C) (i : C) :
     block c i ≠ (univ : Finset (Taxon V)) := by
@@ -102,7 +108,7 @@ theorem starTree_score {C : Type*} [Fintype C] [DecidableEq C]
   apply sum_congr rfl
   intro e _
   simp only [starTree_private_display, indicator]
-  by_cases h : c e.1 = c e.2 <;> simp [h, eq_comm, two_mul]
+  by_cases h : c e.1 = c e.2 <;> simp [h, eq_comm]
 
 theorem pair_minimum_exists (H : Hierarchy V) (hH : IsTree H) (v : V) :
     ∃ A ∈ H, (v, false) ∈ A ∧ (v, true) ∈ A ∧
@@ -121,14 +127,11 @@ theorem pair_minimum_exists (H : Hierarchy V) (hH : IsTree H) (v : V) :
     exact heq ▸ Subset.rfl
   · exact False.elim (disjoint_left.mp hdis ha hba)
 
-noncomputable def pairClade (H : Hierarchy V) (hH : IsTree H) (v : V) : Finset (Taxon V) :=
-  Classical.choose (pair_minimum_exists H hH v)
-
 theorem pairClade_spec (H : Hierarchy V) (hH : IsTree H) (v : V) :
     pairClade H hH v ∈ H ∧
     (v, false) ∈ pairClade H hH v ∧ (v, true) ∈ pairClade H hH v ∧
     ∀ B ∈ H, (v, false) ∈ B → (v, true) ∈ B → pairClade H hH v ⊆ B :=
-  Classical.choose_spec (pair_minimum_exists H hH v)
+  Classical.epsilon_spec (pair_minimum_exists H hH v)
 
 theorem displayed_pair_separates (H : Hierarchy V) (hH : IsTree H) {u v : V}
     (h : PrivateDisplay H u v) :

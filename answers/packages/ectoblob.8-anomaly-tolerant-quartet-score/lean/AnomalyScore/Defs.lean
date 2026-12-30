@@ -1,14 +1,9 @@
-import Mathlib
+module
 
-/-!
-# Objects in the anomaly-tolerant quartet-score statements
+public import Mathlib
 
-The block below is copied verbatim to the independent Palomar Challenge.  Trees
-are finite four-point metrics, with a strict four-point condition on distinct
-taxa.  No network coalescent process is defined in this formalization.
--/
+@[expose] public section
 
--- BEGIN SHARED DEFINITIONS
 namespace AnomalyScore
 
 open scoped BigOperators
@@ -21,8 +16,7 @@ def Distinct4 {X : Type*} (w x y z : X) : Prop :=
 def Resolved (s t u : ℝ) : Prop :=
   (s < t ∧ t = u) ∨ (t < s ∧ s = u) ∨ (u < s ∧ s = t)
 
-/-- A concrete, fully resolved finite tree-metric encoding.  The standard
-Buneman representation theorem is background, not an axiom of this type. -/
+/-- A finite four-point metric with a strict choice on distinct taxa. -/
 structure IsTreeMetric {X : Type*} (d : X → X → ℝ) : Prop where
   self : ∀ x, d x x = 0
   symm : ∀ x y, d x y = d y x
@@ -55,8 +49,7 @@ def graftDist {A B : Type*} (d : A ⊕ B → A ⊕ B → ℝ) (a : A) (b : B) :
   | .inr x, .inl y => d (.inl y) (.inr b) + 1 + d (.inl a) (.inr x)
 
 /-- The five disjoint classes of quartets with respect to a fixed bipartition.
-The `left`/`right` scores do not depend on the singleton across the split:
-this is the explicit singleton-replacement hypothesis of the main theorem.
+The `left`/`right` scores are invariant under singleton replacement across the split.
 Ordered embeddings are normalized by 24, 6, and 4 below. -/
 structure BridgeWeights (A B : Type*) where
   insideA : (Fin 4 ↪ A) → Resolution → ℝ
@@ -116,4 +109,3 @@ noncomputable def unbiasedCountScore (m k : ℝ) : ℝ :=
 def integerCountScore (m k : ℝ) : ℝ := 3 * k ^ 2 - (2 * m + 1) * k
 
 end AnomalyScore
--- END SHARED DEFINITIONS

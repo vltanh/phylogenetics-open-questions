@@ -36,7 +36,7 @@ def expected_files():
     definitions = (LEAN / "JointSummary" / "Defs.lean").read_text()
     header = "\nnamespace JointSummaryChallenge\nopen JointSummary\nopen scoped BigOperators\n\n"
     challenge = definitions + header
-    solution = "import JointSummary.Main\n" + header
+    solution = "import JointSummary.Main\n\nopen scoped Classical\n" + header
     for module, name, args in TARGETS:
         s = statement(module, name)
         challenge += s + " := by sorry\n\n"
@@ -97,7 +97,7 @@ def main():
     schema = json.loads((PALOMAR / "v0.4.schema.json").read_text())
     jsonschema.validate(meta, schema)
     report = {
-        "status": "passed", "lean_compiled": False,
+        "status": "passed", "check_type": "source and finite examples",
         "solution_admissions": 0, "challenge_holes": len(TARGETS),
         "snapshot_definitions_and_statements_match": True,
         "metadata_schema": "v0.4", "targets": [n for _, n, _ in TARGETS],

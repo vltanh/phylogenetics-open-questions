@@ -1,4 +1,9 @@
-import BlobAmplification.Closure
+module
+
+public import BlobAmplification.Closure
+public import BlobAmplification.LayerDefs
+
+@[expose] public section
 
 namespace BlobAmplification
 
@@ -26,17 +31,17 @@ theorem fanSeeds_card {U A : Finset α} (hAU : A ⊆ U) (hA : A.card = 3) :
   rw [fanSeeds, Finset.card_image_of_injOn hinj,
     Finset.card_sdiff_of_subset hAU, hA]
 
-/-- The first round: two fan seeds and the literal separated-pair witness
-activate all quartets of the corresponding five-set. -/
-theorem fan_two {U : Finset α} {T : Table α} {B : Finset (Finset α)}
+/-- `lem:fan` Two fan rows and a witness fill their five-set in one layer. -/
+theorem fan_two {U : Finset α} {T : Table α} {B D : Finset (Finset α)}
     {a b c : α} (hd : a ≠ b ∧ a ≠ c ∧ b ≠ c)
     (hAU : ({a, b, c} : Finset α) ⊆ U)
-    (hC : Closed U T B) (hseed : fanSeeds U {a, b, c} ⊆ B)
+    (hC : Produces U T B D)
     {x y : α} (hxU : x ∈ U) (hyU : y ∈ U)
     (hxA : x ∉ ({a, b, c} : Finset α))
     (hyA : y ∉ ({a, b, c} : Finset α)) (hxy : x ≠ y)
-    (hsep : ({x, y} : Finset α) ∉ T {a, c, x, y}) :
-    quartets (insert x (insert y {a, b, c})) ⊆ B := by
+    (hQx : insert x {a,b,c} ∈ B) (hQy : insert y {a,b,c} ∈ B)
+    (hsep : ({a, c, x, y} : Finset α) ∈ B ∨ ({x, y} : Finset α) ∉ T {a, c, x, y}) :
+    quartets (insert x (insert y {a, b, c})) ⊆ D := by
   let A : Finset α := {a, b, c}
   let S : Finset α := insert x (insert y A)
   have hA : A.card = 3 := Finset.card_triple_eq_three_iff.mpr hd
@@ -64,26 +69,26 @@ theorem fan_two {U : Finset α} {T : Table α} {B : Finset (Finset α)}
   intro q hq
   apply hC S hSU hS x (by simp [S]) y (by simp [S]) hxy
   · rw [hSx]
-    exact hseed (Finset.mem_image.mpr ⟨y, Finset.mem_sdiff.mpr ⟨hyU, hyA⟩, rfl⟩)
+    exact hQy
   · rw [hSy]
-    exact hseed (Finset.mem_image.mpr ⟨x, Finset.mem_sdiff.mpr ⟨hxU, hxA⟩, rfl⟩)
-  · refine ⟨b, by simp [S, A], hbx, hby, Or.inr ?_⟩
+    exact hQx
+  · refine ⟨b, by simp [S, A], hbx, hby, ?_⟩
     simpa [hSb] using hsep
   · exact hq
 
-/-- Complete combinatorial fan proof.  The cut-table assumption is instantiated
-below by the ordinary binary-caterpillar table; it is not an axiom. -/
-theorem fan_forces {U : Finset α} {T : Table α} {B : Finset (Finset α)}
+/-- `lem:fan` A quartet with k outside taxa occurs by layer k minus one. -/
+theorem fan_levels {U : Finset α} {T : Table α} {L : ℕ → Finset (Finset α)}
     {a b c : α} (hd : a ≠ b ∧ a ≠ c ∧ b ≠ c)
     (hAU : ({a, b, c} : Finset α) ⊆ U)
-    (hC : Closed U T B) (hseed : fanSeeds U {a, b, c} ⊆ B)
+    (hC : ∀ m, Produces U T (L m) (L (m+1))) (hseed : fanSeeds U {a, b, c} ⊆ L 0)
     (hsep : ∀ x ∈ U \ ({a, b, c} : Finset α),
       ∀ y ∈ U \ ({a, b, c} : Finset α), x ≠ y →
-        ({x, y} : Finset α) ∉ T {a, c, x, y}) : quartets U ⊆ B := by
+        ({a, c, x, y} : Finset α) ∈ L 0 ∨ ({x, y} : Finset α) ∉ T {a, c, x, y}) :
+    ∀ q ∈ quartets U, q ∈ L ((q \ ({a,b,c} : Finset α)).card - 1) := by
   let A : Finset α := {a, b, c}
   have hA : A.card = 3 := Finset.card_triple_eq_three_iff.mpr hd
   have aux : ∀ k : ℕ, ∀ q : Finset α, q ⊆ U → q.card = 4 →
-      (q \ A).card = k → q ∈ B := by
+      (q \ A).card = k → q ∈ L (k-1) := by
     intro k
     induction k using Nat.strong_induction_on with
     | ind k ih =>
@@ -110,7 +115,7 @@ theorem fan_forces {U : Finset α} {T : Table α} {B : Finset (Finset α)}
             simp [hzx]
         have heq : q = insert x A :=
           Finset.eq_of_subset_of_card_le hsub (by simp [hxA, hA, hq4])
-        rw [heq]
+        rw [heq,show k-1=0 by omega]
         exact hseed (Finset.mem_image.mpr
           ⟨x, Finset.mem_sdiff.mpr ⟨hqU hxq, hxA⟩, rfl⟩)
       by_cases hk2 : k = 2
@@ -130,7 +135,10 @@ theorem fan_forces {U : Finset α} {T : Table α} {B : Finset (Finset α)}
             rw [hRxy] at hzR
             simp only [Finset.mem_insert, Finset.mem_singleton] at hzR ⊢
             tauto
-        exact fan_two hd hAU hC hseed hxU hyU hxA hyA hxy
+        rw [hk2]
+        exact fan_two hd hAU (hC 0) hxU hyU hxA hyA hxy
+          (hseed (Finset.mem_image.mpr ⟨x, Finset.mem_sdiff.mpr ⟨hxU, hxA⟩, rfl⟩))
+          (hseed (Finset.mem_image.mpr ⟨y, Finset.mem_sdiff.mpr ⟨hyU, hyA⟩, rfl⟩))
           (hsep x (Finset.mem_sdiff.mpr ⟨hxU, hxA⟩)
             y (Finset.mem_sdiff.mpr ⟨hyU, hyA⟩) hxy)
           (Finset.mem_powersetCard.mpr ⟨hsub, hq4⟩)
@@ -146,7 +154,7 @@ theorem fan_forces {U : Finset α} {T : Table α} {B : Finset (Finset α)}
         let S : Finset α := insert w q
         have hSU : S ⊆ U := Finset.insert_subset (hAU hwA) hqU
         have hS : S.card = 5 := by simp [S, hwnq, hq4]
-        have hknown : ∀ t ∈ q \ A, S.erase t ∈ B := by
+        have hknown : ∀ t ∈ q \ A, S.erase t ∈ L (k-1-1) := by
           intro t ht
           have htq := (Finset.mem_sdiff.mp ht).1
           have htA := (Finset.mem_sdiff.mp ht).2
@@ -164,12 +172,23 @@ theorem fan_forces {U : Finset α} {T : Table α} {B : Finset (Finset α)}
         have hxS : x ∈ S := Finset.mem_insert_of_mem (Finset.mem_sdiff.mp hx).1
         have hyS : y ∈ S := Finset.mem_insert_of_mem (Finset.mem_sdiff.mp hy).1
         have hzS : z ∈ S := Finset.mem_insert_of_mem (Finset.mem_sdiff.mp hz).1
-        apply hC S hSU hS x hxS y hyS hxy (hknown x hx) (hknown y hy)
+        rw [show k-1=k-1-1+1 by omega]
+        apply hC (k-1-1) S hSU hS x hxS y hyS hxy (hknown x hx) (hknown y hy)
         · exact ⟨z, hzS, hxz.symm, hyz.symm, Or.inl (hknown z hz)⟩
         · exact Finset.mem_powersetCard.mpr ⟨Finset.subset_insert _ _, hq4⟩
   intro q hq
   obtain ⟨hqU, hq4⟩ := Finset.mem_powersetCard.mp hq
   exact aux (q \ A).card q hqU hq4 rfl
+
+/-- `lem:fan` A closed family containing a witnessed fan is complete. -/
+theorem fan_forces {U : Finset α} {T : Table α} {B : Finset (Finset α)}
+    {a b c : α} (hd : a ≠ b ∧ a ≠ c ∧ b ≠ c)
+    (hAU : ({a, b, c} : Finset α) ⊆ U)
+    (hC : Closed U T B) (hseed : fanSeeds U {a, b, c} ⊆ B)
+    (hsep : ∀ x ∈ U \ ({a, b, c} : Finset α),
+      ∀ y ∈ U \ ({a, b, c} : Finset α), x ≠ y →
+        ({a, c, x, y} : Finset α) ∈ B ∨ ({x, y} : Finset α) ∉ T {a, c, x, y}) : quartets U ⊆ B := by
+  exact fun q hq => fan_levels (L := fun _ => B) hd hAU (fun _ => hC) hseed hsep q hq
 
 theorem fan_saturates {U : Finset α} {T : Table α} {a b c : α}
     (hd : a ≠ b ∧ a ≠ c ∧ b ≠ c)
@@ -183,7 +202,7 @@ theorem fan_saturates {U : Finset α} {T : Table α} {a b c : α}
   · apply fan_forces hd hAU (closure_closed U T _)
     · exact seeds_subset_closure (fanSeeds_valid hAU
         (Finset.card_triple_eq_three_iff.mpr hd))
-    · exact hsep
+    · exact fun x hx y hy hxy => Or.inr (hsep x hx y hy hxy)
 
 /-- Two interior leaves cannot be a cherry in the quartet with the two endpoint
 leaves of the ordered caterpillar.  This is the concrete cut-rule witness. -/
@@ -216,12 +235,11 @@ theorem endpointAnchors_subset {n : ℕ} (hn : 4 ≤ n) :
   simp only [Finset.mem_range]
   rcases hx with rfl | rfl | rfl <;> omega
 
-theorem caterpillar_fan_full (n : ℕ) (hn : 4 ≤ n) :
-    closure (Finset.range n) orderedCherries
-      (fanSeeds (Finset.range n) (endpointAnchors n)) = quartets (Finset.range n) := by
-  apply fan_saturates
-    (show (0 : ℕ) ≠ 1 ∧ (0 : ℕ) ≠ n - 1 ∧ (1 : ℕ) ≠ n - 1 by omega)
-    (endpointAnchors_subset hn)
+/-- `thm:fan` The endpoint quartet separates the two nonanchors. -/
+theorem endpoint_separation (n : ℕ) (hn : 4 ≤ n) :
+    ∀ x ∈ Finset.range n \ ({0,1,n-1} : Finset ℕ),
+      ∀ y ∈ Finset.range n \ ({0,1,n-1} : Finset ℕ), x ≠ y →
+        ({x,y} : Finset ℕ) ∉ orderedCherries {0,n-1,x,y} := by
   intro x hx y hy _
   obtain ⟨hxU, hxA⟩ := Finset.mem_sdiff.mp hx
   obtain ⟨hyU, hyA⟩ := Finset.mem_sdiff.mp hy
@@ -233,12 +251,20 @@ theorem caterpillar_fan_full (n : ℕ) (hn : 4 ≤ n) :
   have hye : y ≠ n - 1 := by intro h; subst y; simp at hyA
   exact ordered_endpoints_separate (by omega) (by omega) (by omega) (by omega)
 
+/-- `thm:fan` The caterpillar fan forces complete collapse. -/
+theorem caterpillar_fan_full (n : ℕ) (hn : 4 ≤ n) :
+    closure (Finset.range n) orderedCherries
+      (fanSeeds (Finset.range n) (endpointAnchors n)) = quartets (Finset.range n) := by
+  apply fan_saturates
+    (show (0 : ℕ) ≠ 1 ∧ (0 : ℕ) ≠ n - 1 ∧ (1 : ℕ) ≠ n - 1 by omega)
+    (endpointAnchors_subset hn)
+  exact endpoint_separation n hn
+
 theorem caterpillar_fan_card (n : ℕ) (hn : 4 ≤ n) :
     (fanSeeds (Finset.range n) (endpointAnchors n)).card = n - 3 := by
   simpa using fanSeeds_card (endpointAnchors_subset hn) (endpointAnchors_card hn)
 
-/-- Exact seed threshold, attained on the otherwise correct quartet table of
-a binary tree.  For this truth model all initial B-seeds are false positives. -/
+/-- `thm:fan` Its seed count is minimal. -/
 theorem caterpillar_minimum (n : ℕ) (hn : 4 ≤ n) :
     IsLeast {s : ℕ | ∃ seeds : Finset (Finset ℕ),
       seeds ⊆ quartets (Finset.range n) ∧ seeds.card = s ∧
@@ -254,6 +280,7 @@ theorem caterpillar_minimum (n : ℕ) (hn : 4 ≤ n) :
       seeds (by simpa using hn) hvalid hfull
     simpa [hcard] using hb
 
+/-- `thm:fan` Every positive seed count attains the shifted bound on a caterpillar. -/
 theorem output_bound_attained (s : ℕ) (hs : 0 < s) :
     ∃ U : Finset ℕ, ∃ seeds : Finset (Finset ℕ),
       U.card = s + 3 ∧ seeds ⊆ quartets U ∧ seeds.card = s ∧
