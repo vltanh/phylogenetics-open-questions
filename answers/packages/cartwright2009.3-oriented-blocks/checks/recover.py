@@ -34,8 +34,7 @@ def recover(kernel):
         value = ratio(z)
         return z**m - value, z**m * (1 - value), mixed_coefficient(kernel, m, z)
 
-    # Nongeometric finite-support examples need only a few trials. Extend the
-    # exact rational grid until it finds two independent rows.
+    # Find independent rows on a finite rational grid.
     for denominator in range(3, 100):
         rows = [components(f(numerator, denominator)) for numerator in range(1, denominator)]
         for (a, b, u), (c, d, v) in combinations(rows, 2):

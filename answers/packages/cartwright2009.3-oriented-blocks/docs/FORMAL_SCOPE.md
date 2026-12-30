@@ -1,21 +1,26 @@
-# Draft Lean scope
+# Scope of the oriented block model
 
-The Lean structures retain separate insertion and deletion masses, branch
-survival and insertion probabilities, the common ancestral count
-prior with positive probability of at least one block, and explicit path summation over the observed word pair.
+The [proof map](FORMALIZATION.md) links the numbered statements to Lean.
 
-| Manuscript | Lean target |
-| --- | --- |
-| Proposition 1, stationary reversible obstruction | `pulley` |
-| Equations (1)–(3), generating function of observed lengths | `length_pgf` |
-| Theorem 2, cross-ratio cancellation | `cancel_insertion` |
-| Theorem 2, identification with unequal branches | `unequal_branch_identifiability` |
-| Proposition 3, identification with separated supports | `support_separated_identifiability` |
-| Corollary 4, clock fraction and rate ratio | `recover_fraction` |
-| Corollary 4, minimal-length letter mixture before division | `minimal_pair_mixture` |
-| Theorem 5, exact phased forward equations | `phased_forward` |
+The data are a distribution of pairs of finite words, including empty
+words. The count prior is common and known, with positive chance of a
+cycle. Block sizes have arbitrary positive integer laws. Branch
+probabilities lie strictly between zero and one. All stationary letter
+masses are positive. The full inverse requires dependence in the shared
+letter pair of the generating model. A competing model may have any
+valid emission table on the same alphabet.
 
-The spectrum argument for time calibration, equal-branch detection,
-branch-specific clock obstruction, runtime, event-count derivatives and
-estimation consistency remain in the manuscript. Each draft target has an
-explicit `sorry`. Lean elaboration and Comparator evaluation were deferred.
+The derivative restricts deletions to full ancestral blocks. No insertion
+or deletion spans multiple opportunities. Individual realized events
+can remain ambiguous. The inverse does not estimate an arbitrary count
+prior. Length-only identification uses unequal survival with varying
+deletion sizes, or a prescribed support separation.
+
+Positive common clocks determine the ancestral fraction. A calibrated
+statistic gives time and rates. The eigenmode identity is an explicit
+hypothesis and the equal-input construction provides a concrete example.
+The reversible obstruction treats countable state spaces. The event
+recurrence uses multiplicities, including silent deletions. Consistency
+assumes coordinatewise convergence to the true law on a compact
+identified family. The sampling strong law, resource estimates and
+Python examples lie outside the Lean statements.

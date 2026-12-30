@@ -1,35 +1,37 @@
 \documentclass[11pt]{article}
-\usepackage[margin=1in,bottom=0.85in]{geometry}
+\usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
 \newtheorem{theorem}{Theorem}
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\law}{\mathcal L}
+\newcommand{\K}{\mathcal K}
+\newcommand{\sm}{\mathcal S}
 \title{Identifying ancestral placement in an oriented block model for unaligned sequence pairs}
-\author{OpenAI Codex\thanks{Draft AI-assisted research for the Phylogenetic Open Questions catalogue.
-The question and SMUVE model are due to Reed A. Cartwright. Repository maintenance by
-The-Anh Vu-Le. Formal proof and compilation of the attached Lean draft are deferred.}}
+\author{The-Anh Vu-Le}
 \date{December 2026}
-
 \begin{document}
 \maketitle
-
 \begin{abstract}
-We give an oriented generalized pair hidden Markov model with separate insertion
-and deletion probabilities and length laws. A shared ancestral block size creates
-a dependence between the observed sequence lengths. A cross-ratio removes both
-private insertion processes and recovers both survival probabilities and the
-deletion law for unequal branches when the deletion law is outside a geometric
-family. The marginals then recover the insertion processes. The class includes
-zeta length laws without moment assumptions. Under a common deletion clock the
-survival parameters place the common ancestor, and the first-letter law at
-the shortest jointly retained block length calibrates time. For geometric ancestral
-block counts a phased forward algorithm computes the exact likelihood of unaligned
-pairs and expected directed event counts.
+An oriented derivative of SMUVE separates insertions from deletions
+and estimates where two unaligned sequences diverged. Suppose the
+ancestral block-count law is known. If a jointly inherited letter
+pair has any dependence, the full observation law identifies the
+stationary frequencies, shared letter table, survival and insertion
+probabilities, and arbitrary positive block-length laws. This includes
+equal branches, coincident length laws and deterministic block sizes.
+The inverse isolates private insertions by appending a suffix to a
+shortest shared block. A separate length-only inverse works on unequal
+branches whenever deletion lengths vary. Shared clocks give fractional
+placement, and a calibrated substitution channel fixes the time scale.
+A phased recursion sums over alignments and directed events. Finite
+minimum-distance fits are consistent on compact identified families.
 \end{abstract}
-
 \section{Question and earlier results}
-
 Cartwright~\cite[\S\S Materials and Methods, Limitations]{cartwright} uses
 a generalized pair hidden Markov model (SMUVE) that emits single homologous
 residue pairs and unilateral blocks with geometric or zeta lengths. Its two
@@ -38,7 +40,6 @@ gap could represent a deletion on the other branch or an insertion on the
 emitting branch. In Limitations (p.~479), Cartwright calls for a derivative
 with separate insertion and deletion processes that can place the common
 ancestor of two observed sequences.
-
 The stationary reversible TKF91 model~\cite[p.~118]{tkf} can assign different
 birth and death rates while leaving the position of the two-leaf ancestor
 unidentifiable. The Poisson indel process has the same root obstruction
@@ -49,271 +50,423 @@ and Methods]{loewenthal} use distinct rates and Zipf laws on a specified
 phylogeny with simulation-based inference. Xue et al.~\cite[Theorem
 1]{xue} identify scaled edge and mutation parameters for TKF91 from a
 fixed, unknown ancestral string, building on marginal and joint leaf
-laws. We use the distinct setting of random shared blocks and arbitrary
-positive length laws.
-
+laws. Here random shared blocks have arbitrary positive length laws.
 \begin{proposition}[Stationary reversible obstruction]\label{prop:pulley}
 Let $(T_t)$ be a Markov semigroup on the countable space of finite strings
 with a reversible probability law $\pi_*$. Conditional on an ancestor
 drawn from $\pi_*$, let the two leaves evolve independently for times
-$t_1,t_2$. Their joint law depends on the split only through $t_1+t_2$.
+$t_0,t_1$. Their joint law depends on the split only through $t_0+t_1$.
 \end{proposition}
 \begin{proof}
 The pair probability of $x,y$ is
-$\sum_a \pi_*(a)T_{t_1}(a,x)T_{t_2}(a,y)$. Detailed balance turns
-this into $\pi_*(x)\sum_a T_{t_1}(x,a)T_{t_2}(a,y)
-=\pi_*(x)T_{t_1+t_2}(x,y)$. Distinct birth and death parameters
-can occur in a model satisfying these hypotheses.
+$\sum_a \pi_*(a)T_{t_0}(a,x)T_{t_1}(a,y)$. Detailed balance turns
+this into $\pi_*(x)\sum_a T_{t_0}(x,a)T_{t_1}(a,y)
+=\pi_*(x)T_{t_0+t_1}(x,y)$.
 \end{proof}
-
 \section{Oriented sequence blocks}
-
-The ancestor has $N$ independent blocks, with a known count probability
-generating function (PGF) $G$ satisfying $\Pr(N\ge1)>0$. Block lengths are
-positive, with law $(d_k)$ and PGF $D(z)=\sum_{k\ge1}d_kz^k$. The ancestral
-letters are iid from a known positive probability vector $\pi$ on a finite
-alphabet. Each branch $i\in\{1,2\}$ independently retains the whole block
-with probability $p_i\in(0,1)$ or deletes it with probability $1-p_i$.
-After the block opportunity each branch independently emits a private
-insertion with probability $u_i\in(0,1)$ and length law with PGF $I(z)$.
-If the ancestor block was deleted on a branch, that branch still has its
-insertion opportunity. The same two length laws apply on both branches.
-All these choices are independent conditional on the shared ancestral
-letters and length. The inserted letters are iid from $\pi$. A retained
-letter evolves through the branch substitution kernel, with independent
-descendant states conditional on the ancestral letter and no interaction
-with other positions. We take the two branches to use a common semigroup
-$(P_t)$ stationary and reversible for $\pi$, and write its transition
-times as $t_1,t_2$. The block emissions are concatenated in ancestral order.
-
-This is a block-emitting pair model with separate event labels. The ancestral
-opportunities delimit possible deletions, which act only on
-ancestral blocks. The count prior models ancestral blocks and is distinct from
-SMUVE's observed alignment skeleton length nuisance parameter. The model
-allows arbitrary positive block laws, including Cartwright's zeta family.
-
-Writing $H(z,w)=\mathbb E[z^{|X|}w^{|Y|}]$ for the observed length PGF gives
-\begin{align}
- L(z,w)&=(1-p_1)(1-p_2)+p_1(1-p_2)D(z)+(1-p_1)p_2D(w)+p_1p_2D(zw),\\
- K(z,w)&=L(z,w)(1-u_1+u_1 I(z))(1-u_2+u_2 I(w)),\\
- H(z,w)&=G(K(z,w)).\label{eq:H}
-\end{align}
-Here $L$ averages the four survival patterns, $K$ includes the insertion
-opportunities and $G$ averages the number of independent blocks. None of
-these identities needs finite mean lengths. On $[0,1]$, $G$ is continuous
-and strictly increasing, so $K$ is identified by the observed law and known
-$G$. For a geometric count $\Pr(N=k)=(1-q)q^k$ with $0<q<1$ this inversion
-is $K=(1-(1-q)/H)/q$.
-
-\section{Identifiability from lengths}
-
-\begin{theorem}[Unequal branches]\label{thm:inverse}
-Suppose $p_1\ne p_2$ and put $m=\min\{k:d_k>0\}$. Suppose $D$ is outside
-the family $(1-\rho)z^m/(1-\rho z^m)$, $0\le\rho<1$.
-The full law of the two unaligned sequence lengths identifies both
-$p_1,p_2$, both $u_1,u_2$, and the two length distributions. In particular
-this holds for every zeta deletion length law. When $D$ is nondegenerate,
-the equality $p_1=p_2$ is also detectable from the law.
+Use branch indices $0,1$. The alphabet is finite, with unknown positive
+frequencies $\pi_x$. A jointly retained letter pair has law
+$J=(J_{xy})$, a nonnegative table with both margins $\pi$. Write
+$P(u)=\prod_{j=1}^{|u|}\pi_{u_j}$ and $S(u,v)=\prod_j J_{u_jv_j}$ for
+equal lengths in the latter expression. A unilateral emission uses $P$.
+Call $J$ informative if $J\ne\pi\pi^\top$.
+The number $N$ of ancestral blocks has a known mass $c_n$ and
+probability generating function (PGF) $G$, with $\Pr(N>0)>0$.
+Each cycle takes a fresh ancestral block of positive length with
+mass $d_k$ and PGF $D$. Independently each branch retains the whole
+block with probability $p_i$ or deletes it. Jointly retained positions
+emit independent pairs with law $J$. After each opportunity, even a
+deletion, branch $i$ independently inserts private letters with
+probability $u_i$, using positive length mass $a_k$ and PGF $I$.
+All probabilities $p_i,u_i$ are strictly between zero and one.
+The cycle choices are independent across cycles. In particular
+$d_k$ describes a block subject to deletion, and $a_k$ describes a
+new insertion. No event straddles a block boundary. The count prior
+refers to ancestral opportunities.
+Write $A$ for the ancestral emission kernel and $V_i$ for the private
+word law on branch $i$. With $\eps$ the empty word,
+\[
+ V_i(\eps)=1-u_i,\qquad V_i(x)=u_i a_{|x|}P(x)\quad (x\ne\eps).
+\]
+Let $V=V_0\otimes V_1$. Kernel convolution $f*g$ sums $f$ of a prefix
+pair times $g$ of the remaining pair over all cuts on each word.
+The cycle kernel is $\K=A*V$. With $E$ the unit mass on the empty pair,
+the observation law is $\law=\sum_{n\ge0}c_n\K^{*n}$ and $\K^{*0}=E$.
+Both empty and unilateral observations belong to this law.
+\begin{lemma}[Normalization and lengths]\label{lem:sum}
+The word-pair law has total mass one. Its length PGF is $H=G(K)$,
+where the single-cycle PGF $K$ satisfies
+\begin{align*}
+ L(z,w)&=(1-p_0)(1-p_1)+p_0(1-p_1)D(z)\\
+       &\quad +(1-p_0)p_1D(w)+p_0p_1D(zw),\\
+ U_i(z)&=1-u_i+u_iI(z),\qquad K(z,w)=L(z,w)U_0(z)U_1(w).
+\end{align*}
+At fixed count $n$ the length PGF is $K^n$.
+\end{lemma}
+\begin{proof}
+Summing $P$ and $S$ at each allowed length gives one by induction on
+length, since their letter laws have unit mass. Conditioning on the
+retention pattern gives $L$. A cut together with its output words
+corresponds bijectively to the two inputs of a concatenation.
+Length weights multiply and all terms are nonnegative, so regrouping
+the sums gives the product of PGFs. Induction on $n$, averaging over
+$c$, and evaluation at $(1,1)$ give the assertions. Concatenation of
+successive pieces likewise makes convolution associative.
+\end{proof}
+\begin{lemma}[Removing the count]\label{lem:kernel}
+Equal observed length PGFs with common $G$ imply equal $K$.
+\end{lemma}
+\begin{proof}
+On the unit square each factor gives a value in $[0,1]$.
+On this interval $G$ is strictly increasing because one positive
+power has positive mass and every term is nondecreasing.
+\end{proof}
+\section{Identification from words}
+\begin{lemma}[Deconvolution]\label{lem:deconvolution}
+Equality of the full observation laws implies equality of the
+cycle kernels.
+\end{lemma}
+\begin{proof}
+At a first discrepancy in increasing total word length, suppose
+$\K(p)<\K'(p)$. In a split of $p$, a component is either $p$
+itself or strictly shorter. Induction on $n$ gives
+$\K^{*n}(p)\le(\K')^{*n}(p)$, with equality on all shorter pairs.
+For $n>0$ the term using an empty prefix and final cycle $p$ gives
+strict inequality, since $\K(\eps,\eps)>0$. This includes
+$p=(\eps,\eps)$. By Lemma~\ref{lem:sum}, each convolution power
+has total mass one, so the comparison persists under summation
+against $c$, which charges a positive count. Interchange the models
+for the opposite inequality.
+\end{proof}
+Let $m=\min\{k:d_k>0\}$, $h=(1-p_0)(1-p_1)(1-u_0)(1-u_1)$,
+$g=p_0p_1 d_m(1-u_0)(1-u_1)$ and
+\[
+ s=g\sum_{n\ge0} c_{n+1}(n+1)h^n .
+\]
+Write $B$ for the mass of lengths $(m,m)$ and $T_{xy}$ for the
+mass of these lengths with first letters $(x,y)$.
+\begin{lemma}[Minimal pair]\label{lem:mixture}
+For $|u|=|v|=m$ one has
+$\law(u,v)=sS(u,v)+(B-s)P(u)P(v)$.
+Also $s>0$ and $T_{xy}=sJ_{xy}+(B-s)\pi_x\pi_y$.
+\end{lemma}
+\begin{proof}
+On the square of lengths at most $m$ a jointly retained block fills
+both words, with all other outputs empty. At count $n>0$ this
+contributes $n g h^{n-1} S(u,v)$. Every remaining history has only
+unilateral emissions, yielding a scalar depending on the lengths
+times $P(u)P(v)$. Equivalently, convolution of kernels with this
+decomposition combines shared coefficients $s_f,s_g$ as
+$f(\eps,\eps)s_g+s_fg(\eps,\eps)$. The shared series converges since
+$0<h<1$ and is positive by the count assumption. The full series
+converges by Lemma~\ref{lem:sum}. Sum over both words to identify
+the remaining scalar, then over the tails to obtain $T$.
+\end{proof}
+For words $u,v$ write
+\[
+ \Delta(u,v)=\K(xu,yv)\pi_{x'}-\K(x'u,yv)\pi_x,\qquad
+ C=J_{xy}\pi_{x'}-J_{x'y}\pi_x .
+\]
+The letters $x,x',y$ are held fixed within each comparison.
+\begin{lemma}[A shared prefix]\label{lem:slice}
+The cycle kernel determines $\pi$. If $d_k=0$ for $k<m$, $m>0$,
+$|u|=|v|=m-1$ and at least one of $r,t$ is empty, then
+\[
+ \Delta(ur,vt)=p_0p_1d_m C S(u,v) V_0(r)V_1(t).
+\]
+Informativeness is detectable from the cycle kernel.
+\end{lemma}
+\begin{proof}
+Unilateral words of length $j$ have mass $\K(w,\eps)=b_jP(w)$
+for a scalar $b_j$. For some positive $j$ it is positive, by retaining
+a supported ancestral block on branch zero only with no insertions.
+Vary the first letter with a fixed tail and normalize over that letter.
+This gives $\pi$.
+In any word pair, cycles without a joint ancestral emission contribute
+a scalar depending only on the lengths times the product of independent
+word weights. These terms cancel in $\Delta$. A shared emission must
+fill the shorter word of length $m$ and therefore has length $m$.
+The remaining letters are private, giving the displayed formula.
+If $J$ is informative some $C\ne0$, since summing $C$ over $x'$
+gives $J_{xy}-\pi_x\pi_y$. Take the actual minimum $m$ and a tail
+with $S(u,v)>0$, available by unit total mass. This yields a nonzero
+contrast, whereas independent shared letters give zero at every length.
+\end{proof}
+\begin{lemma}[Private emissions]\label{lem:private}
+For informative observations the cycle kernel determines both $u_i$
+and the insertion law, even with equal survival probabilities.
+\end{lemma}
+\begin{proof}
+Compare models with the same kernel and use the smaller minimum
+as $m$. Take the nonzero contrast from Lemma~\ref{lem:slice} in the
+model attaining it. The same identity applies to the other model
+because its masses below $m$ vanish. The contrast with both suffixes
+empty is nonzero in both models. Varying just $r$ gives a constant nonzero
+multiple of $V_0(r)$. Its sum over words equals
+the multiplying constant. Varying $t$ similarly gives $V_1$.
+The empty atoms give $u_i$. Divide positive-length word probabilities
+by $u_iP(w)$ to obtain $a_{|w|}$.
+\end{proof}
+\begin{theorem}[Full word inverse]\label{thm:full}
+In an informative model, the joint word law determines the survival and
+insertion probabilities, both block length laws, the letter frequencies
+and the shared letter table among all valid models with the same count
+law and alphabet.
 \end{theorem}
 \begin{proof}
-Use the observable cross-ratio
+Lemma~\ref{lem:deconvolution} gives the kernel.
+Lemmas~\ref{lem:slice} and~\ref{lem:private} identify the stationary
+frequencies and the private laws. By Lemmas~\ref{lem:sum}
+and~\ref{lem:kernel}, the length law gives both cycle marginals
 \[
- R(z,w)=\frac{K(z,w)K(0,0)}{K(z,0)K(0,w)}.
+ M_i(z)=(1-p_i+p_iD(z))U_i(z).
 \]
-The private insertion factors cancel. If $a=p_1/(1-p_1)$ and
-$b=p_2/(1-p_2)$, the resulting identity is
-\begin{equation}
- R(z,w)-1=\frac{ab(D(zw)-D(z)D(w))}{(1+aD(z))(1+bD(w))}.\label{eq:R}
-\end{equation}
-All denominators are positive on $[0,1]$. For any $0<z<1$, the smallest
-nonzero power of $w$ on the right is $m$. Indeed $D$ is nondegenerate,
-so $z^m-D(z)>0$. Its coefficient, and the corresponding coefficient
-with the arguments transposed, are
-\[
- U(z)=\frac{ab d_m(z^m-D(z))}{1+aD(z)},\qquad
- V(z)=\frac{ab d_m(z^m-D(z))}{1+bD(z)}.
-\]
-Thus their ratio equals $(1+bD(z))/(1+aD(z))$. It is identically one
-exactly when $a=b$. Otherwise, its limit as $z$ tends to one is
-$r=(1+b)/(1+a)\ne1$. In particular
-\[
- Z(z)=\frac{U(z)/V(z)-1}{r-1}=\frac{(1+a)D(z)}{1+aD(z)},\qquad
- D(z)=\frac{Z(z)}{1+a(1-Z(z))}.
-\]
-Substituting this expression into $U$ gives
-\[
- U(z)=h(A(z)+a B(z)),\qquad
- h=\frac{ab d_m}{1+a}>0,\quad
- A(z)=z^m-Z(z),\quad B(z)=z^m(1-Z(z)).
-\]
-The functions $A,B$ are linearly independent. Otherwise $B>0$ on $(0,1)$
-gives $A=kB$ for some real $k$, and hence
-$Z=(1-k)z^m/(1-kz^m)$ near zero. Inserting this into the inverse formula
-gives $D=(1-\rho)z^m/(1-\rho z^m)$ near zero, with
-$\rho=(k+a)/(1+a)$. The first two coefficients on multiples of $m$
-force $0\le\rho<1$, and the PGF coefficients then give the excluded
-distribution. Choose two evaluation points with a nonzero determinant
-of the columns $A,B$. Solving the linear system for $h,ha$ gives $a$.
-Then $b=r(1+a)-1$ and the inverse formula gives $D$. Zeta laws have full
-positive support and nonconstant ratios $d_{j+1}/d_j$, so the
-excluded family does not contain them.
-
-To finish, the marginal one-block PGF for branch $i$ is
-$K_i(z)=(1-p_i+p_i D(z))(1-u_i+u_i I(z))$. Evaluating at zero
-gives $u_i=1-K_i(0)/(1-p_i)$, and division gives $I$ on $(0,1)$.
-Identified PGFs determine their coefficients.
+At zero this gives $p_i$ since $U_i(0)>0$. Division recovers
+$D$ throughout $(0,1)$. A PGF determines its coefficients by
+subtracting successively lower powers, dividing by the next power,
+and letting $z$ decrease to zero. The remaining shifted series
+converges uniformly on $[0,1]$ by absolute summability. This
+identifies $m,g,h,s$, and Lemma~\ref{lem:mixture} yields $J$ by
+division by $s>0$.
 \end{proof}
-
-\begin{proposition}[A support-separated regime]\label{prop:separated}
-If a known $J\ge1$ bounds insertion lengths above and deletion lengths lie
-strictly above $J$, the length law identifies both probabilities and both
-length laws even when $p_1=p_2$.
+\section{Placement and time}
+\begin{proposition}[Clock information]\label{prop:clocks}
+Suppose $p_i=\exp(-\delta t_i)$ and $1-u_i=\exp(-\lambda t_i)$
+with strictly positive times and common rates. Then
+\[
+ \frac{t_0}{t_0+t_1}=\frac{\log p_0}{\log p_0+\log p_1},
+ \qquad \frac{\lambda}{\delta}=\frac{\log(1-u_i)}{\log p_i}.
+\]
+With branch-specific rates the same probabilities can arise at any
+positive times.
 \end{proposition}
 \begin{proof}
-For the branch marginal $K_i(z)$, summing coefficients of degree at most
-$J$ gives $1-p_i$. Those terms come exclusively from deletion and cover all
-possibilities for a subsequent insertion. Its constant coefficient then gives
-$u_i$, and its positive coefficients through $J$ give the insertion law by
-division by $(1-p_i)u_i$. Dividing the full marginal by its insertion
-factor recovers $1-p_i+p_iD(z)$.
+Take logarithms and cancel common factors. For arbitrary times
+$\tilde t_i>0$, the rates $-\log(p_i)/\tilde t_i$ and
+$-\log(1-u_i)/\tilde t_i$ are positive and reproduce the probabilities.
+When $J$ depends on times only through their sum, every split of that
+sum then yields the same word law.
 \end{proof}
-
-\begin{corollary}[Ancestral placement and time calibration]\label{cor:time}
-Use either identified regime, common deletion and insertion clocks
-$p_i=e^{-\delta t_i}$, $u_i=1-e^{-\lambda t_i}$ with $\delta,\lambda,t_i>0$,
-and a known nontrivial finite reversible substitution generator $Q$ with
-positive stationary probabilities. Lengths identify the fractional location
-$t_1/(t_1+t_2)$ and the ratio $\lambda/\delta$. The joint law of unaligned
-strings then identifies $t_1,t_2,\lambda,\delta$ in the substitution units
-of $Q$.
-\end{corollary}
-\begin{proof}
-The fractional location is $\log(p_1)/(\log(p_1)+\log(p_2))$, and
-$\lambda/\delta=\log(1-u_i)/\log(p_i)$. For calibration, condition on both
-leaf lengths being $m$. If any ancestral block survived on both branches,
-there can only be one such block, it has length $m$, and every other
-emission is empty. Otherwise the two first letters arise from distinct
-ancestral coordinates or independent inserted letters. Since all length
-choices are independent of residues, their joint law in that case is
-$\pi_x\pi_y$. Under a shared block their law is
-$\sum_a\pi_aP_{t_1}(a,x)P_{t_2}(a,y)=\pi_xP_{t_1+t_2}(x,y)$
-by reversibility and the semigroup property. Let
-$h_0=(1-p_1)(1-p_2)(1-u_1)(1-u_2)$ be the probability of an empty
-cycle, and let $g=p_1p_2 d_m(1-u_1)(1-u_2)$. The conditional mixture
-weight of the shared block is
+A calibration consists of a known statistic $F(\pi,J)$ vanishing at
+$J=\pi\pi^\top$ and satisfying $F(\pi,J)=e^{-\gamma T}$ for
+$T=t_0+t_1$ and known $\gamma>0$.
+For a reversible substitution channel the shared table can be taken
+as $J_{xy}=\pi_x P_T(x,y)$, as in Proposition~\ref{prop:pulley}.
+\begin{lemma}[Calibrations]\label{lem:calibrator}
+Let $v$ have mean zero and second moment one under $\pi$. If
+$\sum_y J_{xy}v_y=\pi_x e^{-\gamma T}v_x$, then $v^\top Jv$
+calibrates time. A concrete model on any alphabet with distinct
+$x,y$ uses $r=e^{-\gamma T}$ and
 \[
- \theta=\frac{g G'(h_0)}{\Pr(|X|=|Y|=m)}>0.
+ J_{ab}=(1-r)\pi_a\pi_b+r\pi_a\mathbf1_{a=b}.
 \]
-For a fixed count $N$, choose one of its $N$ positions for that block
-and require all others to be empty, giving the numerator after
-averaging. The observable first-letter table is
-$\theta\pi_xP_{t_1+t_2}(x,y)+(1-\theta)\pi_x\pi_y$. The known
-parameters give $\theta$, so this determines $P_{t_1+t_2}$.
-A nonzero eigenvalue $-\gamma<0$ of the known reversible generator
-is mapped to $e^{-\gamma(t_1+t_2)}$ on its eigenvector, identifying the
-sum time. The length-based fraction then splits that sum and the
-clock equations give both rates.
+It has valid emissions and calibration $1-J_{xy}/(\pi_x\pi_y)$.
+\end{lemma}
+\begin{proof}
+At independence the quadratic form is the square of the mean.
+Multiplication of the eigenmode equation by $v_x$ and summation give
+the required decay. The explicit table has nonnegative entries since
+$0<r<1$. Its row and column sums equal $\pi$, and substitution into
+the off-diagonal statistic gives $r$.
 \end{proof}
-
-A shared clock plays an essential role. If deletion and insertion rates
-can both vary freely between branches, choose any positive
-$\widetilde t_1,\widetilde t_2$ with $\widetilde t_1+\widetilde t_2=t_1+t_2$.
-The rates $-\log(p_i)/\widetilde t_i$ and
-$-\log(1-u_i)/\widetilde t_i$ preserve all four block probabilities.
-They also preserve the joint substitution emission because it depends
-on the sum time. Hence the entire observed string-pair law agrees
-for every such placement.
-
-\section{Sequence likelihood and event counts}
-
-For geometric ancestral count with continuation $q$, let $A_{ij}$ be
-the sum of weights of histories consuming prefixes of lengths $(i,j)$
-and ending at a cycle boundary, without the final stop factor. Let
-$B_{ij}$ be the sum after the ancestral-block survival stage and
-$C_{ij}$ the sum after the first insertion stage. The first stage
-takes the factor $q$, and its positive moves consume $(k,0),(0,k)$
-or $(k,k)$. A unilateral block contributes the product of stationary
-letter probabilities, whereas a shared block contributes the product
-of $\pi_xP_{t_1+t_2}(x,y)$ along its diagonal. Each insertion stage
-consumes a positive block in its branch with its insertion-length
-weight and the product stationary probability, or emits no letters.
-
-Define $B^+_{ij},C^+_{ij},E^+_{ij}$ as the corresponding positive-move
-sums into the cell from $A,B,C$ respectively, with the factor $q$
-included in $B^+$. The silent weights in the three stages are
-$b=q(1-p_1)(1-p_2)$, $c=1-u_1$, and $e=1-u_2$.
-
-\begin{theorem}[Phased exact likelihood]\label{thm:dp}
-For each cell, evaluate
-\begin{align*}
- A_{ij}&=\frac{\mathbf 1_{i=j=0}+e(c B^+_{ij}+C^+_{ij})+E^+_{ij}}
- {1-bce},\\
- B_{ij}&=b A_{ij}+B^+_{ij},\\
- C_{ij}&=c B_{ij}+C^+_{ij}.
-\end{align*}
-The full sequence likelihood for lengths $n_1,n_2$ is
-$(1-q)A_{n_1,n_2}$. In the arithmetic model assuming constant-time
-mass lookup this takes $O((n_1+1)(n_2+1)(1+n_1+n_2))$ time and
-$O((n_1+1)(n_2+1))$ storage.
+\begin{theorem}[Calibrated identification]\label{thm:calibration}
+With shared positive clocks and a common calibration, equal word
+laws imply identical block and emission parameters, times and rates.
 \end{theorem}
 \begin{proof}
-The transition into $A_{ij}$ either initializes the empty path, or
-completes the second insertion phase with weight $eC_{ij}+E^+_{ij}$.
-Substitute the equations for $C,B$ into this identity to sum all
-possible silent cycles. The geometric series converges since
-$bce=qh_0<1$. The positive moves always come from cells of strictly
-smaller total prefix length, so evaluating in increasing prefix
-order gives the asserted total. An independent stop is available
-at every complete cycle boundary. The stage sums require at most
-one scan in each of the two axes and the diagonal, with constant-time
-incremental updates of the residue products. This yields the bounds.
+The positive calibration value excludes independence. Apply
+Theorem~\ref{thm:full}. Exponential injectivity recovers total time.
+Proposition~\ref{prop:clocks} then splits the time, and the clock
+equations recover the rates.
 \end{proof}
-
-\begin{corollary}[Directed event counts]\label{cor:counts}
-For observed strings of positive model probability, their conditional
-mean numbers of insertions and deletions on each branch can be
-computed with the same asymptotic arithmetic time and space.
+\section{An inverse using lengths alone}
+This section allows independent letters. Put
+$a=p_0/(1-p_0)$ and $b=p_1/(1-p_1)$, using $a$ without a subscript
+for odds. For $z,w\in[0,1]$ write $X=D(z)$, $Y=D(w)$, $Z=D(zw)$.
+\begin{lemma}[Cancellation]\label{lem:cancel}
+The observable ratio satisfies
+\[
+ R(z,w)-1=\frac{K(z,w)K(0,0)}{K(z,0)K(0,w)}-1
+ =\frac{ab(Z-XY)}{(1+aX)(1+bY)}.
+\]
+\end{lemma}
+\begin{proof}
+The private factors cancel. Divide the ancestral factor by
+$(1-p_0)(1-p_1)$ to obtain $1+aX+bY+abZ$ and subtract
+$(1+aX)(1+bY)$ in the numerator. The boundary factors are
+positive because all event probabilities are interior.
+\end{proof}
+\begin{lemma}[Branch equality]\label{lem:ratio}
+If the deletion length has at least two support points, its length
+observations determine whether $p_0=p_1$.
+\end{lemma}
+\begin{proof}
+By Lemmas~\ref{lem:kernel} and~\ref{lem:cancel} competing models
+have the same ratio. Denote the alternate odds by $c,d$ and its
+deletion PGF by $D'$, with $X'=D'(z)$. For fixed $0<z<1$,
+$0<X<z^m$ and
+\[
+ \lim_{w\downarrow0} (Z-XY)/w^m=d_m(z^m-X)>0.
+\]
+Indeed, divide the two series by $w^m$ and use absolute summability.
+For small positive $w$, divide the ratio minus one by its transpose
+and let $w$ tend to zero. This gives
+\[
+ (1+bX)(1+cX')=(1+aX)(1+dX').
+\]
+Letting $z$ tend to one gives $(1+b)(1+c)=(1+a)(1+d)$,
+which implies $a=b$ exactly when $c=d$.
+\end{proof}
+\begin{lemma}[Rigidity]\label{lem:rigid}
+For variable deletion lengths let $s,\ell>0$ and
+$U(x)=s-(s-1)x$. Suppose on the open unit square
+\[
+ \ell(Z-XY)U(Z)=ZU(X)U(Y)-XYU(Z).
+\]
+Then $s=1$.
+\end{lemma}
+\begin{proof}
+Write $h=\ell-1$, $v=s-1$. Divide by $w^m$ and let $w$ decrease to
+zero. The limits $Y/w^m\to d_m$, $Z/w^m\to d_m z^m$ give
+$h(z^m-X)=vz^m(1-X)$. Suppose $v\ne0$. As $0<X<z^m<1$,
+both $h$ and $h-v$ are nonzero. Rewrite the relation as
+$(h-v+vX)z^m=hX$. Apply it to $z,w,zw$ and multiply out to obtain
+\[
+ (h-v+vX)(h-v+vY)Z=hXY(h-v+vZ).
+\]
+Cancel $h-v$ after expansion, giving
+$h(Z-XY)=vZ(1-X)(1-Y)$. Substitution in the original equation
+gives $\ell v Z(Z-XY)=0$. For small positive $w$, $Z>0$ and
+$(Z-XY)/w^m$ has positive limit $d_m(z^m-X)$, a contradiction.
+\end{proof}
+\begin{theorem}[Unequal branches]\label{thm:inverse}
+If $p_0\ne p_1$ and deletion lengths vary, the observed lengths
+determine both survival and insertion probabilities and both length
+laws among all valid models. This includes geometric and zeta laws.
+In particular the conclusion holds if both survivals differ across
+branches in each candidate and both deletion laws lie outside
+$(1-\rho)z^m/(1-\rho z^m)$ for $0\le\rho<1$ at their own minima.
+\end{theorem}
+\begin{proof}
+Use Lemmas~\ref{lem:kernel} and~\ref{lem:cancel}. As the leading
+coefficient of $Z-XY$ in $w$ is $d_m(z^m-X)>0$, comparing the ratios
+and their transposes near zero gives
+$(1+bX)(1+cX')=(1+aX)(1+dX')$. At $z=1$ continuity yields
+$s=(1+c)/(1+a)=(1+d)/(1+b)$. Substituting and cancelling
+$a-b$ gives $U(X)X'=X$, with $U(x)=s-(s-1)x$. In particular
+$U(X)(1+cX')=s(1+aX)$, and the complementary equality holds at
+$w$. Inserting these identities into the full ratio equality gives
+the relation in Lemma~\ref{lem:rigid} with $\ell=a b s^2/(cd)$.
+Thus $s=1$, so $a=c$, $b=d$ and $D=D'$. The marginal
+$M_i(0)=(1-p_i)(1-u_i)$ gives each $u_i$, and division of $M_i$
+gives $I$. PGF equality gives mass equality by successive leading
+coefficients. A point mass belongs to the displayed family with
+$\rho=0$, proving the stated special case.
+\end{proof}
+\begin{proposition}[Separated supports]\label{prop:separated}
+If both candidates have insertion lengths at most a known $j\ge1$
+and deletion lengths strictly greater than $j$, observed lengths
+identify the same parameters even for equal times or point masses.
+\end{proposition}
+\begin{proof}
+By Lemma~\ref{lem:kernel} the marginals $M_i$ agree. Through degree
+$j$ only $(1-p_i)U_i$ contributes. More explicitly, subtract terms
+below degree $k\le j$, divide by $z^k$ and send $z$ to zero.
+The omitted deletion term tends to zero since $D(z)\le z^{k+1}$.
+Thus the coefficients agree through $j$. Their sum is $1-p_i$,
+the constant gives $u_i$, and division yields every insertion mass.
+Cancel $U_i$ from the full marginal to recover $D$.
+\end{proof}
+\section{Likelihood and directed counts}
+For geometric counts $c_n=(1-q)q^n$ with $0<q<1$, define
+$A_q=\sum_n q^n\K^{*n}$. Let $F_0,F_1$ be insertion kernels on
+the respective axes, so $\K=A*F_0*F_1$. For a kernel $f$, let
+$f^+$ replace its empty-pair entry by zero.
+\begin{theorem}[Phased likelihood]\label{thm:dp}
+Given an input array $W$, a solution $X=W+qX*\K$ can be evaluated
+by the following phases. At each prefix pair set
+$B^+=qX*A^+$, $C^+=B*F_0^+$ and $D^+=C*F_1^+$ at that pair,
+and put $\beta=q(1-p_0)(1-p_1)$, $c=1-u_0$, $e=1-u_1$.
+Then
+\[
+ X=\frac{W+e(cB^++C^+)+D^+}{1-qh},
+ \qquad B=\beta X+B^+,\qquad C=cB+C^+.
+\]
+The phases are unique. For $W=E$ they give $X=A_q$ and
+$\law=(1-q)X$.
+\end{theorem}
+\begin{proof}
+Set $B=qX*A$, $C=B*F_0$ and use associativity to write
+$X=W+C*F_1$. Split each final factor into its silent and positive
+parts. Substitution gives the equations since $\beta ce=qh<1$.
+All positive moves start at strictly shorter total prefixes, so
+induction gives uniqueness. Each convolution power is bounded
+pointwise by one by Lemma~\ref{lem:sum}. Thus the geometric series
+converges, and exchanging finite sums with it verifies
+$A_q=E+qA_q*\K$. Multiplication by the stop probability gives the law.
+\end{proof}
+\begin{corollary}[Directed events]\label{cor:counts}
+Choose a deletion or insertion on one branch. Let $R$ be the
+single-cycle subkernel restricted to that event. Define $M_0=0$,
+\[
+ M_{n+1}=M_n*\K+\K^{*n}*R,\qquad Y=\sum_n q^n M_n .
+\]
+Then $Y$ is given by the phases with $W=qA_q*R$. The corresponding
+joint event total is $(1-q)Y$.
 \end{corollary}
 \begin{proof}
-Introduce four variables, one for each event type and branch, and
-multiply each transition weight by its event monomial. In the first
-stage mark each deleted branch, including both when the block is
-silent. In an insertion stage mark its positive emission. The marked
-recurrence sums the appropriate generating function over histories
-by the same algebra. Near variables all one the series converges,
-since the geometric block count and at most four events per block
-bound all absolute weights there. The partial derivative at one
-divided by the sequence likelihood gives the conditional mean.
-Propagating the four first derivatives and the value through each
-arithmetic operation uses constant extra work and space per scalar.
+A marked occurrence lies either in the preceding cycles or in the
+final cycle. A deletion restricts the appropriate ancestral output
+to be empty, including silent cycles. An insertion restricts its
+private stage to a positive output. Thus $0\le R\le\K$ and induction
+gives $0\le M_n\le n\K^{*n}$. By Lemma~\ref{lem:sum},
+$\sum n q^n$ dominates the series. Sum the recurrence to obtain
+$Y=qA_q*R+qY*\K$ and apply Theorem~\ref{thm:dp}.
 \end{proof}
-
-\paragraph{Estimation.}
-The recurrence evaluates the exact likelihood at candidate parameter
-values without a supplied alignment. For example, with independent
-replicated pairs under one parameter setting, take a compact
-identified parametric subset with continuous block-length masses.
-Enumerate all string pairs and minimize the discrepancy between
-model and empirical probabilities with weights $2^{-j}$ on the
-$j$th pair. For each fixed pair the recurrence gives a continuous
-probability. Coordinatewise almost-sure convergence of empirical
-frequencies and the summable weights give uniform convergence of
-the empirical discrepancy to its population counterpart. Compactness
-and the unique zero from identifiability give consistency for minimizers
-or vanishing-error minimizers. Truncating the pair enumeration has a
-uniform geometric error bound. This construction does not assume that
-an individual realized gap has a uniquely recoverable history.
-
-\paragraph{Scope.}
-The full pair distribution, including empty strings, and a known
-ancestral block-count prior enter the inverse. The nongeometric proof
-recovers both event laws on unequal branches, and the matched
-probabilities detect equal branches in the nondegenerate case.
-The additional support-separated regime covers equal branches with
-shorter insertions. Identifying both lengths with general overlapping
-equal-branch laws, learning the block-count prior, and allowing
-cross-block or overlapping deletions remain open here.
-
+For a positive-probability observation, dividing the joint total by
+its probability gives the conditional mean count. In an implementation
+each marked input is a convolution through the same stages with the
+chosen restriction. The ancestral stage scans the axes and diagonal,
+and each private stage scans one axis. Updating letter products
+incrementally gives $O((n_0+1)(n_1+1)(1+n_0+n_1))$ arithmetic
+operations and $O((n_0+1)(n_1+1))$ storage for lengths $n_0,n_1$,
+assuming constant-time mass lookup. These resource estimates concern
+the staged implementation.
+\section{Estimation from replicates}
+\begin{theorem}[Finite fits]\label{thm:estimation}
+Let a compact parameter space index informative models injectively
+through their block parameters and emission tables, with all scalar
+entries and individual mass coordinates continuous. Keep the count
+law fixed. Let $E_n$ be probability masses converging pointwise
+to the true word law $\law_\theta$. Use nonempty finite sets $S_n$
+eventually containing each word pair. Minimizers of
+\[
+ \max_{p\in S_n}|\law_t(p)-E_n(p)|
+\]
+exist and every sequence of minimizers converges to $\theta$.
+\end{theorem}
+\begin{proof}
+Each cycle coordinate is continuous by finite sums and products,
+as is each fixed convolution power. Lemma~\ref{lem:sum} bounds each
+count-weighted summand by $c_n$, yielding continuity of each
+likelihood coordinate. The finite maximum attains a minimum by
+compactness. The law map into the Hausdorff product space is a
+continuous injection by Theorem~\ref{thm:full}, hence an embedding.
+Pointwise convergence of the masses is uniform. Choose a finite
+set carrying true mass greater than $1-\epsilon$. Eventually the
+empirical mass there exceeds $1-\epsilon$ and all errors on that
+set are below $\epsilon$. Every individual mass outside it is
+below $\epsilon$ for both laws. Thus the optimum loss tends to zero.
+The triangle inequality gives coordinatewise convergence of the
+fitted laws since each pair is eventually tested. The embedding
+gives convergence of the parameters.
+\end{proof}
+For independent replicates, empirical frequencies satisfy the
+pointwise premise almost surely by the strong law and countability.
+The theorem concerns the deterministic implication from that premise.
+An individual gap can have several possible histories. The result
+estimates parameters of their distribution. It does not infer
+arbitrary block-count priors or allow overlapping deletions.
 \begin{thebibliography}{9}
 \bibitem{cartwright} R. A. Cartwright. Problems and solutions for estimating
 indel rates and length distributions. \emph{Molecular Biology and Evolution},

@@ -1,6 +1,23 @@
-import Mathlib
+module
 
--- BEGIN SHARED DEFINITIONS
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.Normed.Group.FunctionSeries
+public import Mathlib.Analysis.Normed.Group.Tannery
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.Topology.Algebra.InfiniteSum.Real
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.Fintype.List
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.FunProp
+
+set_option autoImplicit false
+
+@[expose] public section
+
 namespace OrientedBlocks
 
 open scoped BigOperators
@@ -161,4 +178,3 @@ def phased {σ : Type} (q : ℝ) (b : Parameters) (em : Emissions σ)
 
 end
 end OrientedBlocks
--- END SHARED DEFINITIONS

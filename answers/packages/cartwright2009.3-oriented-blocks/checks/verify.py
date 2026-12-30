@@ -95,9 +95,10 @@ def main():
         for z in (f(1, 7), f(1, 2), f(4, 5)):
             assert deletion(z) == sum(w * z**i for i, w in enumerate(model.deletion_mass, 1))
             assert insertion(z) == sum(w * z**i for i, w in enumerate(model.insertion_mass, 1))
-    print(f"Verified {len(examples) * len(strings)**2} likelihoods, {len(examples) * 49} marked recurrences, "
-          "two minimal-letter mixtures, and two rational inverse fixtures.")
+    print("PASS exact likelihoods, marked recurrences, minimal-letter mixtures and rational inverses")
 
 
 if __name__ == '__main__':
+    if not __debug__:
+        raise SystemExit('Run with assertions enabled')
     main()
