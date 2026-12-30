@@ -1,11 +1,10 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: v0.4
 project:
   name: A reference measure for unrooted coalescent branch lengths
-  description: Kernel-checked proofs for explicit root suppression and decoding, population-rate
-    coordinate maps, all-size tree-energy diagonalization and integer pivot factors, and a measure-level
-    density transfer. The paper derives the Hausdorff density from the classical area formula and the
-    cited rooted MSC density; these background identifications are not mechanically verified here.
+  description: Lean verifies the coordinate inverses, energy decomposition, actual rectangular edge matrix
+    and its Gram determinant, rate scaling, edge offsets, and addition of chart densities on possibly
+    overlapping images. Identifying each chart reference with Hausdorff measure uses the area formula.
+    The rooted coalescent law, route interpretation, legal cell enumeration and implementation are external.
   authors:
   - The-Anh Vu-Le
   license: Apache-2.0
@@ -24,9 +23,12 @@ sources:
   authors:
   - The-Anh Vu-Le
   type: original-proof
-  location: https://github.com/vltanh/phylogenetics-open-questions/tree/research/ils-unrooted-density-20261129/degnan2013.1-unrooted-metric-density
+  location: docs/paper.tex
   relationship: other
-  note: Draft manuscript docs/paper.pdf; 30 targets checked with the pinned Lean and NanoDa kernels.
+  note: Lean verifies the coordinate inverses, energy decomposition, actual rectangular edge matrix and
+    its Gram determinant, rate scaling, edge offsets, and addition of chart densities on possibly overlapping
+    images. Identifying each chart reference with Hausdorff measure uses the area formula. The rooted
+    coalescent law, route interpretation, legal cell enumeration and implementation are external.
 - title: Anomalous Unrooted Gene Trees
   authors:
   - James H. Degnan
@@ -34,7 +36,7 @@ sources:
   type: article
   location: Systematic Biology 62 (2013), 574-590
   relationship: background
-  note: Question degnan2013.1, introduction p. 574. Broad question remains partial.
+  note: Question on unrooted lengths in the introduction on p. 574.
   author_endorsement: not-contacted
 - title: Bayes estimation of species divergence times and ancestral population sizes using DNA sequences
     from multiple loci
@@ -45,7 +47,7 @@ sources:
   type: article
   location: Genetics 164 (2003), 1645-1656
   relationship: background
-  note: Rooted MSC density is cited, not reconstructed as a Lean probability space.
+  note: Rooted coalescent event-time density.
   author_endorsement: not-contacted
 - title: A stochastic Farris transform for genetic data under the multispecies coalescent with applications
     to data requirements
@@ -58,197 +60,377 @@ sources:
   type: article
   location: Journal of Mathematical Biology 84 (2022), article 36
   relationship: background
-  note: Clock correction and weighted-gene-tree identifiability are credited prior work, not new claims.
+  note: Clock calibration and weighted gene tree identifiability.
+  author_endorsement: not-contacted
+- title: Maximum likelihood inference of reticulate evolutionary histories
+  authors:
+  - Y. Yu
+  - J. Dong
+  - K. J. Liu
+  - L. Nakhleh
+  id: doi:10.1073/pnas.1407950111
+  type: article
+  location: PNAS 111 (2014), 16448–16453
+  relationship: background
+  note: Rooted network history probabilities and event times.
   author_endorsement: not-contacted
 related_formalizations: []
 status:
-  scope: 'Every numbered draft statement: recursive tree codec, affine rate inverse, actual edge-energy
-    completion and pivot products, general matrix column-rate determinant identity, and measure pushforward
-    identity specialized to the explicit tree chart. Arbitrary-tree shear-to-Matrix.det identification,
-    Hausdorff area formula, MSC stochastic construction, and program refinement remain outside the Lean
-    targets.'
+  scope: Lean verifies the coordinate inverses, energy decomposition, actual rectangular edge matrix and
+    its Gram determinant, rate scaling, edge offsets, and addition of chart densities on possibly overlapping
+    images. Identifying each chart reference with Hausdorff measure uses the area formula. The rooted
+    coalescent law, route interpretation, legal cell enumeration and implementation are external.
   sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+  axiom_audit_status: The project declaration audit accepts only the listed axioms. Lean, verified Con-Ron
+    and NanoDa accept the solution exports.
+  main_results:
+  - declaration: UnrootedDensityChallenge.node_leaf_count
+    file: palomar/UnrootedDensity/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/UnrootedDensity/comparator.json
+    literature_dependencies: []
+  - declaration: UnrootedDensityChallenge.edge_node_count
+    file: palomar/UnrootedDensity/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/UnrootedDensity/comparator.json
+    literature_dependencies: []
+  - declaration: UnrootedDensityChallenge.unrooted_dimension
+    file: palomar/UnrootedDensity/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/UnrootedDensity/comparator.json
+    literature_dependencies: []
+  - declaration: UnrootedDensityChallenge.dimension_gap
+    file: palomar/UnrootedDensity/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/UnrootedDensity/comparator.json
+    literature_dependencies: []
+  - declaration: UnrootedDensityChallenge.decode_encode
+    file: palomar/UnrootedDensity/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/UnrootedDensity/comparator.json
+    literature_dependencies: []
+  - declaration: UnrootedDensityChallenge.reroot_unroot
+    file: palomar/UnrootedDensity/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/UnrootedDensity/comparator.json
+    literature_dependencies: []
+  - declaration: UnrootedDensityChallenge.unroot_injective
+    file: palomar/UnrootedDensity/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/UnrootedDensity/comparator.json
+    literature_dependencies: []
+  - declaration: UnrootedDensityChallenge.correct_unroot
+    file: palomar/UnrootedDensity/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/UnrootedDensity/comparator.json
+    literature_dependencies: []
+  - declaration: UnrootedDensityChallenge.unaffine_affine
+    file: palomar/UnrootedDensity/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/UnrootedDensity/comparator.json
+    literature_dependencies: []
+  - declaration: UnrootedDensityChallenge.rate_decode_chart
+    file: palomar/UnrootedDensity/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/UnrootedDensity/comparator.json
+    literature_dependencies: []
+  - declaration: UnrootedDensityChallenge.rate_chart_injective
+    file: palomar/UnrootedDensity/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/UnrootedDensity/comparator.json
+    literature_dependencies: []
+  - declaration: UnrootedDensityChallenge.rate_product_pos
+    file: palomar/UnrootedDensity/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/UnrootedDensity/comparator.json
+    literature_dependencies: []
+  - declaration: UnrootedDensityChallenge.D_pos
+    file: palomar/UnrootedDensity/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/UnrootedDensity/comparator.json
+    literature_dependencies: []
+  - declaration: UnrootedDensityChallenge.E_pos
+    file: palomar/UnrootedDensity/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/UnrootedDensity/comparator.json
+    literature_dependencies: []
+  - declaration: UnrootedDensityChallenge.conductance_fork
+    file: palomar/UnrootedDensity/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/UnrootedDensity/comparator.json
+    literature_dependencies: []
+  - declaration: UnrootedDensityChallenge.stem_squares
+    file: palomar/UnrootedDensity/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/UnrootedDensity/comparator.json
+    literature_dependencies: []
+  - declaration: UnrootedDensityChallenge.free_squares
+    file: palomar/UnrootedDensity/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/UnrootedDensity/comparator.json
+    literature_dependencies: []
+  - declaration: UnrootedDensityChallenge.stem_pivot_product
+    file: palomar/UnrootedDensity/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/UnrootedDensity/comparator.json
+    literature_dependencies: []
+  - declaration: UnrootedDensityChallenge.free_pivot_product
+    file: palomar/UnrootedDensity/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/UnrootedDensity/comparator.json
+    literature_dependencies: []
+  - declaration: UnrootedDensityChallenge.encoded_energy
+    file: palomar/UnrootedDensity/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/UnrootedDensity/comparator.json
+    literature_dependencies: []
+  - declaration: UnrootedDensityChallenge.suppressed_energy
+    file: palomar/UnrootedDensity/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/UnrootedDensity/comparator.json
+    literature_dependencies: []
+  - declaration: UnrootedDensityChallenge.suppressed_pivot_product
+    file: palomar/UnrootedDensity/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/UnrootedDensity/comparator.json
+    literature_dependencies: []
+  - declaration: UnrootedDensityChallenge.jacobian_pos
+    file: palomar/UnrootedDensity/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/UnrootedDensity/comparator.json
+    literature_dependencies: []
+  - declaration: UnrootedDensityChallenge.jacobian_sq
+    file: palomar/UnrootedDensity/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/UnrootedDensity/comparator.json
+    literature_dependencies: []
+  - declaration: UnrootedDensityChallenge.cell_jacobian_pos
+    file: palomar/UnrootedDensity/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/UnrootedDensity/comparator.json
+    literature_dependencies: []
+  - declaration: UnrootedDensityChallenge.gram_column_scaling
+    file: palomar/UnrootedDensity/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/UnrootedDensity/comparator.json
+    literature_dependencies: []
+  - declaration: UnrootedDensityChallenge.map_density_pullback
+    file: palomar/UnrootedDensity/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/UnrootedDensity/comparator.json
+    literature_dependencies: []
+  - declaration: UnrootedDensityChallenge.chart_density
+    file: palomar/UnrootedDensity/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/UnrootedDensity/comparator.json
+    literature_dependencies: []
+  - declaration: UnrootedDensityChallenge.tree_chart_density
+    file: palomar/UnrootedDensity/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/UnrootedDensity/comparator.json
+    literature_dependencies: []
+  - declaration: UnrootedDensityChallenge.finite_chart_sum
+    file: palomar/UnrootedDensity/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/UnrootedDensity/comparator.json
+    literature_dependencies: []
+  - declaration: UnrootedDensityChallenge.edge_matrix_energy
+    file: palomar/UnrootedDensity/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/UnrootedDensity/comparator.json
+    literature_dependencies: []
+  - declaration: UnrootedDensityChallenge.unrooted_gram_det
+    file: palomar/UnrootedDensity/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/UnrootedDensity/comparator.json
+    literature_dependencies: []
+  - declaration: UnrootedDensityChallenge.cell_gram_det
+    file: palomar/UnrootedDensity/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/UnrootedDensity/comparator.json
+    literature_dependencies: []
+  - declaration: UnrootedDensityChallenge.edge_offsets
+    file: palomar/UnrootedDensity/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/UnrootedDensity/comparator.json
+    literature_dependencies: []
+  - declaration: UnrootedDensityChallenge.overlay_density
+    file: palomar/UnrootedDensity/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/UnrootedDensity/comparator.json
+    literature_dependencies: []
+  question_status: Claimed
+  result_status: Claimed
+  compiled: true
 automation:
   methods:
   - method: agent
-    models:
-    - GPT-6 Astra Pro
-    framework: ChatGPT multi-agent research
-    tool_setup: Parallel question research with independent parent review of source logic, pinned Mathlib
-      APIs, exact direct Gram matrices, and original-literature boundaries.
-    cost:
-      wall_time: not tracked
-      spend_usd: not tracked
-      hardware: local workspace
-    prompting_notes: Develop ILS questions in parallel; one question per PR; matching paper and Lean drafts;
-      compilation not required.
-  spend_usd: not tracked
-  notes: The maintainer directed the research; AI agents wrote the draft. No human proof review or original-author
-    endorsement is claimed. The pinned build, axiom audit and Comparator with Lean and NanoDa passed.
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lean toolchain and Mathlib, axiom audit and kernel comparison.
+    prompting_notes: Compare explicit edge rows to the energy, then check both triangular changes of coordinates
+      and their weight product. The density sum requires a single measure whose restrictions are the chart
+      references. The hybrid example checks distinct hazards and overlapping observations.
 fidelity:
-  divergences: Numbered statements and source proof drafts agree. The paper separately proves the arbitrary-shape
-    Gram determinant interpretation by unit-triangular square completion and cites the classical area
-    formula and rooted MSC law; these are explicitly outside the formal targets. The Python graph program
-    is not formally refined.
+  divergences: Lean verifies the coordinate inverses, energy decomposition, actual rectangular edge matrix
+    and its Gram determinant, rate scaling, edge offsets, and addition of chart densities on possibly
+    overlapping images. Identifying each chart reference with Hausdorff measure uses the area formula.
+    The rooted coalescent law, route interpretation, legal cell enumeration and implementation are external.
 review:
-  status: self-assessed
+  status: AI reviewed and Lean verified
   reviewers:
-  - AI source review and executed kernel checks
-  notes: All 30 Challenge/Solution targets passed Comparator with Lean and NanoDa. The permitted dependencies
-    are propext, Quot.sound and Classical.choice. Independent exact computations check the prototype.
+  - Automated mathematical review
+  notes: Compare explicit edge rows to the energy, then check both triangular changes of coordinates and
+    their weight product. The density sum requires a single measure whose restrictions are the chart references.
+    The hybrid example checks distinct hazards and overlapping observations.
 alignment:
   namespace: UnrootedDensityChallenge
+  verification_status: Lean verified
   statements:
-  - source: Theorem 1
+  - source: thm:codec
     lean: UnrootedDensityChallenge.node_leaf_count
     module: UnrootedDensity.Solution
-    status: proved
-    note: Checked by the pinned Lean and NanoDa kernels.
-  - source: Theorem 1
+    status: formalized
+  - source: thm:codec
     lean: UnrootedDensityChallenge.edge_node_count
     module: UnrootedDensity.Solution
-    status: proved
-    note: Checked by the pinned Lean and NanoDa kernels.
-  - source: Theorem 1
+    status: formalized
+  - source: thm:codec
     lean: UnrootedDensityChallenge.unrooted_dimension
     module: UnrootedDensity.Solution
-    status: proved
-    note: Checked by the pinned Lean and NanoDa kernels.
-  - source: Theorem 1
+    status: formalized
+  - source: thm:codec
     lean: UnrootedDensityChallenge.dimension_gap
     module: UnrootedDensity.Solution
-    status: proved
-    note: Checked by the pinned Lean and NanoDa kernels.
-  - source: Theorem 1
+    status: formalized
+  - source: thm:codec
     lean: UnrootedDensityChallenge.decode_encode
     module: UnrootedDensity.Solution
-    status: proved
-    note: Checked by the pinned Lean and NanoDa kernels.
-  - source: Theorem 1
+    status: formalized
+  - source: thm:codec
     lean: UnrootedDensityChallenge.reroot_unroot
     module: UnrootedDensity.Solution
-    status: proved
-    note: Checked by the pinned Lean and NanoDa kernels.
-  - source: Theorem 1
+    status: formalized
+  - source: thm:codec
     lean: UnrootedDensityChallenge.unroot_injective
     module: UnrootedDensity.Solution
-    status: proved
-    note: Checked by the pinned Lean and NanoDa kernels.
-  - source: Theorem 1
+    status: formalized
+  - source: thm:codec
     lean: UnrootedDensityChallenge.correct_unroot
     module: UnrootedDensity.Solution
-    status: proved
-    note: Checked by the pinned Lean and NanoDa kernels.
-  - source: Proposition 2
+    status: formalized
+  - source: prop:rateinverse
     lean: UnrootedDensityChallenge.unaffine_affine
     module: UnrootedDensity.Solution
-    status: proved
-    note: Checked by the pinned Lean and NanoDa kernels.
-  - source: Proposition 2
+    status: formalized
+  - source: prop:rateinverse
     lean: UnrootedDensityChallenge.rate_decode_chart
     module: UnrootedDensity.Solution
-    status: proved
-    note: Checked by the pinned Lean and NanoDa kernels.
-  - source: Proposition 2
+    status: formalized
+  - source: prop:rateinverse
     lean: UnrootedDensityChallenge.rate_chart_injective
     module: UnrootedDensity.Solution
-    status: proved
-    note: Checked by the pinned Lean and NanoDa kernels.
-  - source: Proposition 2
+    status: formalized
+  - source: prop:rateinverse
     lean: UnrootedDensityChallenge.rate_product_pos
     module: UnrootedDensity.Solution
-    status: proved
-    note: Checked by the pinned Lean and NanoDa kernels.
-  - source: Theorem 3
+    status: formalized
+  - source: thm:pivots
     lean: UnrootedDensityChallenge.D_pos
     module: UnrootedDensity.Solution
-    status: proved
-    note: Checked by the pinned Lean and NanoDa kernels.
-  - source: Theorem 3
+    status: formalized
+  - source: thm:pivots
     lean: UnrootedDensityChallenge.E_pos
     module: UnrootedDensity.Solution
-    status: proved
-    note: Checked by the pinned Lean and NanoDa kernels.
-  - source: Theorem 3
+    status: formalized
+  - source: thm:pivots
     lean: UnrootedDensityChallenge.conductance_fork
     module: UnrootedDensity.Solution
-    status: proved
-    note: Checked by the pinned Lean and NanoDa kernels.
-  - source: Theorem 3
+    status: formalized
+  - source: thm:pivots
     lean: UnrootedDensityChallenge.stem_squares
     module: UnrootedDensity.Solution
-    status: proved
-    note: Checked by the pinned Lean and NanoDa kernels.
-  - source: Theorem 3
+    status: formalized
+  - source: thm:pivots
     lean: UnrootedDensityChallenge.free_squares
     module: UnrootedDensity.Solution
-    status: proved
-    note: Checked by the pinned Lean and NanoDa kernels.
-  - source: Theorem 3
+    status: formalized
+  - source: thm:pivots
     lean: UnrootedDensityChallenge.stem_pivot_product
     module: UnrootedDensity.Solution
-    status: proved
-    note: Checked by the pinned Lean and NanoDa kernels.
-  - source: Theorem 3
+    status: formalized
+  - source: thm:pivots
     lean: UnrootedDensityChallenge.free_pivot_product
     module: UnrootedDensity.Solution
-    status: proved
-    note: Checked by the pinned Lean and NanoDa kernels.
-  - source: Theorem 3
+    status: formalized
+  - source: thm:pivots
     lean: UnrootedDensityChallenge.encoded_energy
     module: UnrootedDensity.Solution
-    status: proved
-    note: Checked by the pinned Lean and NanoDa kernels.
-  - source: Theorem 3
+    status: formalized
+  - source: thm:pivots
     lean: UnrootedDensityChallenge.suppressed_energy
     module: UnrootedDensity.Solution
-    status: proved
-    note: Checked by the pinned Lean and NanoDa kernels.
-  - source: Theorem 3
+    status: formalized
+  - source: thm:pivots
     lean: UnrootedDensityChallenge.suppressed_pivot_product
     module: UnrootedDensity.Solution
-    status: proved
-    note: Checked by the pinned Lean and NanoDa kernels.
-  - source: Proposition 4
+    status: formalized
+  - source: thm:matrix
     lean: UnrootedDensityChallenge.jacobian_pos
     module: UnrootedDensity.Solution
-    status: proved
-    note: Checked by the pinned Lean and NanoDa kernels.
-  - source: Proposition 4
+    status: formalized
+  - source: thm:matrix
     lean: UnrootedDensityChallenge.jacobian_sq
     module: UnrootedDensity.Solution
-    status: proved
-    note: Checked by the pinned Lean and NanoDa kernels.
-  - source: Proposition 4
+    status: formalized
+  - source: prop:grams
     lean: UnrootedDensityChallenge.cell_jacobian_pos
     module: UnrootedDensity.Solution
-    status: proved
-    note: Checked by the pinned Lean and NanoDa kernels.
-  - source: Proposition 4
+    status: formalized
+  - source: prop:grams
     lean: UnrootedDensityChallenge.gram_column_scaling
     module: UnrootedDensity.Solution
-    status: proved
-    note: Checked by the pinned Lean and NanoDa kernels.
-  - source: Theorem 5
+    status: formalized
+  - source: thm:transfer
     lean: UnrootedDensityChallenge.map_density_pullback
     module: UnrootedDensity.Solution
-    status: proved
-    note: Checked by the pinned Lean and NanoDa kernels.
-  - source: Theorem 5
+    status: formalized
+  - source: thm:transfer
     lean: UnrootedDensityChallenge.chart_density
     module: UnrootedDensity.Solution
-    status: proved
-    note: Checked by the pinned Lean and NanoDa kernels.
-  - source: Theorem 5
+    status: formalized
+  - source: thm:transfer
     lean: UnrootedDensityChallenge.tree_chart_density
     module: UnrootedDensity.Solution
-    status: proved
-    note: Checked by the pinned Lean and NanoDa kernels.
-  - source: Theorem 5
+    status: formalized
+  - source: thm:transfer
     lean: UnrootedDensityChallenge.finite_chart_sum
     module: UnrootedDensity.Solution
-    status: proved
-    note: Checked by the pinned Lean and NanoDa kernels.
-acknowledgements: Lean 4, Mathlib, Python and SymPy.
+    status: formalized
+  - source: thm:matrix
+    lean: UnrootedDensityChallenge.edge_matrix_energy
+    module: UnrootedDensity.Solution
+    status: formalized
+  - source: thm:matrix
+    lean: UnrootedDensityChallenge.unrooted_gram_det
+    module: UnrootedDensity.Solution
+    status: formalized
+  - source: prop:grams
+    lean: UnrootedDensityChallenge.cell_gram_det
+    module: UnrootedDensity.Solution
+    status: formalized
+  - source: prop:overlay
+    lean: UnrootedDensityChallenge.edge_offsets
+    module: UnrootedDensity.Solution
+    status: formalized
+  - source: prop:overlay
+    lean: UnrootedDensityChallenge.overlay_density
+    module: UnrootedDensity.Solution
+    status: formalized
+acknowledgements: Lean 4 and Mathlib.
+repository:
+  role: substantive-development

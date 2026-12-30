@@ -1,4 +1,8 @@
-import UnrootedDensity.Geometry
+module
+
+public import UnrootedDensity.Geometry
+
+@[expose] public section
 
 namespace UnrootedDensity
 noncomputable section
@@ -82,7 +86,7 @@ theorem map_density_pullback {X Y : Type*} [MeasurableSpace X] [MeasurableSpace 
   intro s hs
   rw [withDensity_apply _ hs, Measure.restrict_map hF hs,
     lintegral_map hg hF, Measure.map_apply hF hs,
-    withDensity_apply _ (hF hs)] <;> rfl
+    withDensity_apply _ (hF hs)]; rfl
 
 /-- Change of reference measure for an explicit injective chart. `J` is a
 positive finite volume factor. Choosing `μ` as event-time Lebesgue measure
@@ -111,7 +115,7 @@ theorem chart_density {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
 /-- The exact cell-wise density identity for the actual rate-scaled,
 root-suppressed tree map and its explicit inverse. The probability-space
 construction of the MSC and identification of this reference with Hausdorff
-measure are separately cited mathematical inputs, not concealed hypotheses. -/
+measure are external inputs. -/
 theorem tree_chart_density (L R : Shape) (a : LeafValues (.fork L R))
     (r c : Heights (.fork L R)) (hr : PositiveRates (.fork L R) r)
     (μ : Measure (Heights (.fork L R))) (f : Heights (.fork L R) → ℝ≥0∞)
@@ -134,8 +138,7 @@ theorem tree_chart_density (L R : Shape) (a : LeafValues (.fork L R))
     exact ENNReal.ofReal_ne_top
 
 /-- Addition over any finite cell family preserves the exact law identity.
-This statement deliberately sums measures; it never double-counts overlapping
-strata by casually summing densities relative to an unspecified measure. -/
+The images may overlap. -/
 theorem finite_chart_sum {I X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
     (s : Finset I) (μ : I → Measure X) (F : I → X → Y) (B : I → Y → X)
     (f J : I → X → ℝ≥0∞)

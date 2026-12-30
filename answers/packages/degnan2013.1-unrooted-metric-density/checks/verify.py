@@ -1,4 +1,4 @@
-"""Independent exact checks; these are evidence, not a Lean build."""
+"""Independent exact checks of tree coordinates and density factors."""
 from __future__ import annotations
 
 import json
