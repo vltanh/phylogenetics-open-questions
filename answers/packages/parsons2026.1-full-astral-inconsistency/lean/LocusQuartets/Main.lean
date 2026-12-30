@@ -1,6 +1,13 @@
 module
 
-public import LocusQuartets.Conjecture
+public import LocusQuartets.Recovery
+public import LocusQuartets.RootBirthSymmetry
+public import LocusQuartets.KingmanFair
+public import LocusQuartets.KingmanPhysical
+public import LocusQuartets.MenuProjection
+public import LocusQuartets.ProductProjection
+public import LocusQuartets.TailThinning
+public import LocusQuartets.TailWindow
 
 @[expose] public noncomputable section
 
