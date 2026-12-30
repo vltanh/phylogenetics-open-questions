@@ -1,4 +1,8 @@
-import RareRoute.Model
+module
+
+public import RareRoute.Model
+
+@[expose] public section
 
 namespace RareRoute
 open Finset

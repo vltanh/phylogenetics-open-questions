@@ -1,4 +1,8 @@
-import NetworkFit.Finite
+module
+
+public import NetworkFit.Finite
+
+@[expose] public section
 
 namespace NetworkFit
 
@@ -22,7 +26,7 @@ theorem iid_normalized {A : Type} [Fintype A] (p : A → ℝ)
     (hp : ∑ x, p x = 1) : ∀ n, ∑ x : Word A n, iid p n x = 1 := by
   intro n
   induction n with
-  | zero => simp [Word, iid]
+  | zero => change (∑ _x : Unit, (1 : ℝ)) = 1; rw [Fintype.sum_unique]
   | succ n ih =>
       change (∑ x : A × Word A n, p x.1 * iid p n x.2) = 1
       rw [Fintype.sum_prod_type]
@@ -38,7 +42,11 @@ theorem iid_projection {A B : Type} [Fintype A] [Fintype B] [DecidableEq B]
   classical
   intro n
   induction n with
-  | zero => intro y; cases y; simp [Word, mapWord, iid]
+  | zero =>
+      intro y
+      cases y
+      change (∑ x : Unit, if () = () then (1 : ℝ) else 0) = 1
+      rw [Fintype.sum_unique, ite_eq_left rfl]
   | succ n ih =>
       rintro ⟨y, ys⟩
       change (∑ x : A × Word A n,
@@ -71,7 +79,7 @@ theorem predictive_normalized (c : Counts) : ∑ j : Fin 3, predictive c j = 1 :
   simp [Fin.sum_univ_succ, predictive, countTotal]
   have hd : (a : ℝ) + b + c + 3 ≠ 0 := by positivity
   field_simp
-  <;> ring
+  ring
 
 theorem polya_positive (c : Counts) : ∀ n (x : Word (Fin 3) n), 0 < polya c n x := by
   intro n
@@ -82,7 +90,7 @@ theorem polya_positive (c : Counts) : ∀ n (x : Word (Fin 3) n), 0 < polya c n 
 theorem polya_normalized (c : Counts) : ∀ n, ∑ x : Word (Fin 3) n, polya c n x = 1 := by
   intro n
   induction n generalizing c with
-  | zero => simp [Word, polya]
+  | zero => change (∑ _x : Unit, (1 : ℝ)) = 1; rw [Fintype.sum_unique]
   | succ n ih =>
       change (∑ x : Fin 3 × Word (Fin 3) n,
         predictive c x.1 * polya (increment c x.1) n x.2) = 1
@@ -101,7 +109,7 @@ theorem dirichletMass_step (c : Counts) (j : Fin 3) :
     dirichletMass (increment c j) = dirichletMass c * predictive c j := by
   rcases c with ⟨a, b, c⟩
   fin_cases j <;> simp only [increment, dirichletMass, predictive, countTotal]
-  all_goals norm_num only
+  all_goals simp only [Fin.ext_iff, Fin.val_zero, Fin.val_one, show (1:ℕ) ≠ 0 by decide, show (2:ℕ) ≠ 0 by decide, show (2:ℕ) ≠ 1 by decide, ↓reduceIte]
   all_goals
     have h0 : ((a + b + c + 2).factorial : ℝ) ≠ 0 := by positivity
     have h1 : (a : ℝ) + b + c + 3 ≠ 0 := by positivity
@@ -109,17 +117,17 @@ theorem dirichletMass_step (c : Counts) (j : Fin 3) :
       Nat.factorial_succ, Nat.factorial_succ]
     push_cast
     field_simp
-    <;> ring
+    ring
   · rw [show a + (b + 1) + c + 2 = (a + b + c + 2) + 1 by omega,
       Nat.factorial_succ, Nat.factorial_succ]
     push_cast
     field_simp
-    <;> ring
+    ring
   · rw [show a + b + (c + 1) + 2 = (a + b + c + 2) + 1 by omega,
       Nat.factorial_succ, Nat.factorial_succ]
     push_cast
     field_simp
-    <;> ring
+    ring
 
 theorem polya_closed (c : Counts) : ∀ n (x : Word (Fin 3) n),
     polya c n x = dirichletMass (finalCounts c n x) / dirichletMass c := by
@@ -135,7 +143,6 @@ theorem polya_closed (c : Counts) : ∀ n (x : Word (Fin 3) n),
       have hd := (dirichletMass_positive c).ne'
       have hp := (predictive_positive c x.1).ne'
       field_simp [hd, hp]
-      <;> ring
 
 theorem universal_mass (n : ℕ) (x : Word (Fin 3) n) :
     polya (0,0,0) n x = dirichletMass (finalCounts (0,0,0) n x) := by

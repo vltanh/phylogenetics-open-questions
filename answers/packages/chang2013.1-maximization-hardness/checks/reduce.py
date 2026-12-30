@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Translate rooted-triplet consistency benchmarks to maximum Dup/RF.
+"""Translate rooted-triplet consistency benchmarks to maximum restricted scores.
 
-Usage: python3 checks/reduce.py input.json > output.json
-Input: {"threshold": 1, "triplets": [{"taxa": [0, 1, 2], "cherry": [0, 1]}]}
+Run python3 checks/reduce.py input.json > output.json
+Input format
+{"threshold": 1, "triplets": [{"taxa": [0, 1, 2], "cherry": [0, 1]}]}
 Threshold is optional. Repeated records remain repeated gene-tree observations.
-This is a reduction utility, not an optimization algorithm.
 """
 import argparse
 import json
@@ -21,7 +21,7 @@ def reduce(data):
         if len(triple) != 3 or len(set(triple)) != 3 or any(type(x) is not int or x < 0 for x in triple):
             raise ValueError('Every taxon triple must contain three distinct nonnegative integers.')
         pair = tuple(sorted(row['cherry']))
-        if len(pair) != 2 or pair not in tuple(combinations(triple, 2)):
+        if len(pair) != 2 or any(type(x) is not int for x in pair) or pair not in combinations(triple, 2):
             raise ValueError('The cherry must be a two-element subset of the triple.')
         all_taxa.update(triple)
         for alternative in combinations(triple, 2):
@@ -37,6 +37,9 @@ def reduce(data):
             raise ValueError('Threshold must be a nonnegative integer.')
         out['duplication_threshold'] = len(source) + k
         out['rf_threshold'] = 2 * (len(source) + k)
+        out['minus_thresholds'] = dict(D=len(source) + k, L=3*(len(source) + k),
+                                       DL=4*(len(source) + k), DC=9*len(source) + k,
+                                       RF=2*(len(source) + k))
     return out
 
 

@@ -1,0 +1,291 @@
+\documentclass[11pt]{article}
+\usepackage[margin=.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\title{CYK and Inside null laws for a local RNA stem profile}
+\author{Formal Phylogenetics research draft}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We study a normalized local RNA grammar with positively weighted, correlated, nested base pairs and uniform placement of profile fragments. At a center, the null pair scores are a random walk. The walks at any two distinct centers are independent, even when their nucleotide windows overlap. This yields a nonlattice CYK Gumbel limit with the conjectured rate, a critical-window correction, and a separate regime where CYK attains its endpoint with probability tending to one. For Inside we derive a bulk limit and an exact upper-tail rate at thresholds proportional to log target length. The Inside rate has a linear unit-slope range and a strictly convex range. These results give both validity and failure regimes for the score conjectures in a single genuinely paired profile family.
+\end{abstract}
+
+\section{Source and normalized score model}
+
+Eddy~\cite[Discussion, p.~11]{eddy} asks if the local Viterbi and Forward conjectures extend to the CYK and Inside scores of RNA profile stochastic context-free grammars (SCFGs). The conjectured Viterbi law is Gumbel and the conjectured Forward upper tail is exponential, both of slope \(\log 2\) in bits, or 1 in natural-log units. Earlier covariance models~\cite[pp.~2080--2082]{ed} model paired columns with joint emission probabilities. RSEARCH~\cite[Calculation of statistical significance]{rsearch} fits optimal-score Gumbels by simulation. Infernal 1.0~\cite[Sections 2--3]{infernal} uses covariance-model calibration and distinguishes maximized CYK from summed Inside likelihoods. Its guide~\cite[pp.~41--43]{guide} describes separate fitted tails for local and glocal modes and for CYK and Inside. Kolbe and Eddy~\cite[Sections 2.1--2.2]{kolbe} use a uniform endpoint prior and extend CYK to structurally truncated observations by marginalizing missing partners. These algorithms and fits provide related methods. We study the exact null score laws for a specified local grammar and length regime.
+
+Use the four-letter alphabet \(G=(\mathbb Z/2\mathbb Z)^2\) with uniform background \(R\). Write \(g\in G\) for a sum class and choose \(\pi_g>0\) with \(\sum_g\pi_g=1\). Let
+\[
+ Q(a,b)=\pi_{a+b}/4,\qquad y(g)=\log(4\pi_g).
+\]
+Each marginal of \(Q\) is uniform. The row \(Q\) is correlated whenever \(\pi\) is nonconstant. The synthetic example takes
+\(\pi=(1/4,1/2,1/6,1/12)\) in the class order \((00,01,10,11)\). Every pair has positive probability. The pair score is nonlattice since its support contains \(0,\log 2,\log(2/3)\); the ratio of the last two is irrational by prime factorization.
+
+The core is a stem of \(m\ge1\) nested paired nodes with a three-letter unpaired hairpin. One domain chooses a nonempty contiguous run of pair nodes uniformly from the \(m(m+1)/2\) possibilities, without changing their order. For each choice, the grammar enters a copy of that run and emits a pair at each retained node with the rule \(A_k\longrightarrow a A_{k+1} b\) of probability \(Q(a,b)\). The innermost node is followed by the neutral hairpin, whose three letters have law \(R^{\otimes3}\). Within a run, when choosing its copy one fixes the endpoint where the hairpin starts. These are actual nested joint emissions, and the nesting depth can grow without changing the pair row. This is a profile-local truncation scheme, with uniform start and end over pair-node runs. We use one domain and local target placement. The prefix and suffix each have independent geometric mass \((1-p_L)p_L^d\) at length \(d\ge0\), and emit iid \(R\) letters. The raw null has geometric parameter \(r_L\) for length and iid \(R\) letters. Set \(p_L=L/(L+2)\), \(r_L=L/(L+1)\), as in Eddy's unihit length model~\cite[Figure~1 and pp.~3--4]{eddy}. These prescriptions are normalized. We condition the alternative and null on observed target length \(L\ge5\), so a nonempty stem fits. Conditioning adds the same deterministic offset to both scores.
+
+Use 1-based target indices. For a hairpin center \(b\) and stem depth \(j\ge1\), define \((b,j)\) to be feasible if \(j+2\le b\le L-j-1\) and \(j\le m\). Let
+\[
+ S_{b,j}=\sum_{i=1}^j y(X_{b-1-i}+X_{b+1+i}),\quad d_j=2j+3,\quad
+ w_m=\frac{2}{m(m+1)},\quad \kappa_{m,j}=w_m(m-j+1).
+\]
+The sum of \(\kappa_{m,j}\) over \(1\le j\le m\) is 1. A feasible placement has \(m-j+1\) possible profile fragments, each giving one derivation for the specified word and placement. The raw odds of one such derivation are
+\(\gamma_L w_m p_L^{-d_j}e^{S_{b,j}}\), where
+\[
+ \gamma_L=\frac{(1-p_L)^2p_L^L}{(1-r_L)r_L^L}.
+\]
+Indeed the two flanks together have length \(L-d_j\), and each paired likelihood multiplies the odds by \(e^{y}\). It follows that the raw alternative-to-null length odds are \(\gamma_L H_L\), with the definitions
+\begin{align}
+ H_L&=\sum_{j=1}^m (L-2j-2)_+\kappa_{m,j}p_L^{-d_j},\qquad
+ B_L=\log(w_m/H_L), \label{eq:HL}\\
+ e^{F_L}&=\frac{\sum_{(b,j)\text{ feasible}}\kappa_{m,j}p_L^{-d_j}e^{S_{b,j}}}{H_L},
+ & V_L&=B_L+\max_{(b,j)\text{ feasible}}(S_{b,j}-d_j\log p_L).\label{eq:exact}
+\end{align}
+Here \(F_L\) is the conditional Inside score and \(V_L\) is the conditional CYK score, both in nats. Whenever \(m=O(\log L)\) we have \(H_L/L\to1\), \(\gamma_L H_L\to4/e\), and \(d_j|\log p_L|=o(1)\) uniformly in \(j\). This follows from the placement count, the sum of the \(\kappa_{m,j}\), and \(\sup_j d_j=O(\log L)\). All centered score limits below therefore have raw-score versions with the corresponding deterministic shift.
+
+\section{The null law of overlapping center scans}
+
+Under the null, letters are iid uniform on \(G\). For a center \(b\), every feasible pair has two distinct endpoints and no two pairs share an endpoint. Its score vector is therefore a random walk with iid increments distributed as \(Y=y(U)\) for uniform \(U\) on \(G\). Write \(S_j\) for this walk.
+
+\begin{lemma}[Independence of two center scans]\label{lem:forest}
+The full vectors of feasible pair classes at any two distinct centers are independent. More generally, the edge sums of iid uniform group labels on the vertices of a finite forest are jointly independent uniform group labels.
+\end{lemma}
+\begin{proof}
+Choose one root per tree component. Root labels and edge sums determine every vertex label by recursively subtracting the parent label from the edge sum. This is a bijection, so joint uniformity of the vertex labels gives joint uniformity of the edge sums.
+
+The edges for a single center are a matching, all with midpoint at that center. Two centers give different edges, and a cycle in their union would alternate between the two matchings. Along a cycle the composition of successive steps across edges is iteration of the composition of the two reflections of indices about the two centers. That composition translates every index by a fixed nonzero integer. It has no finite orbit on the line. Thus the union is a forest.
+\end{proof}
+
+The scan \(M_L=\max_{(b,j)\text{ feasible}} S_{b,j}\) satisfies \(V_L-B_L=M_L+o(1)\) when \(m=O(\log L)\). The center vectors are also independent of any collection whose centers are all at distance greater than \(2m+2\), since such scans use disjoint nucleotide sets. We use pairwise independence for overlapping pairs and this stronger independence for disjoint windows. Joint independence can fail when three windows overlap. For example, at depth cap \(m\ge3\) a target containing positions \(1,5,9\) has three edge sums at centers \(3,5,7\) whose sum in \(G\) is zero.
+
+\section{CYK central law and growth}
+
+\begin{theorem}[Finite CYK calibration]\label{thm:finite}
+Let \(2m+3\le L\), \(n=L-2m-2\), and
+\[
+ h(x)=\PP\!\left(\max_{1\le j\le m}(S_j-d_j\log p_L)>x\right).
+\]
+Under the null, for every \(x\in\R\),
+\[
+ \left|\PP(V_L-B_L\le x)-e^{-nh(x)}\right|
+ \le \min\{1,\ n(8m+9)h(x)^2+(2m+2)h(x)\}.
+\]
+One can compute \(h(x)\) using \(O(m^4)\) arithmetic operations and \(O(m^3)\) stored states. If the pair probabilities and \(e^x\) are rational, the computed probability is exact.
+\end{theorem}
+\begin{proof}
+Use the \(n\) full-depth centers. A center has at most \(4m+5\) neighbors including itself, given by distances at most \(2m+2\). The local dependence bound of Arratia, Goldstein and Gordon~\cite[Theorem 1]{agg} for the probability of no exceedance has terms at most \(n(4m+5)h(x)^2\) and \(n(4m+4)h(x)^2\), respectively. The second term uses independence of each pair of distinct centers. The outside-neighborhood term is zero because the nucleotide windows are disjoint. Each center of smaller maximum depth has exceedance probability at most \(h(x)\) by scan truncation, and there are at most \(2m+2\) such centers.
+
+To compute \(h(x)\), retain at depth \(j\) only count vectors \((c_g)_{g\in G}\) of pair classes along walks that have stayed at or below the score cutoff. Starting with the zero vector, increment each possible class in turn with probability \(1/4\). At the new vector, compare \(p_L^{-d_j}\prod_g(4\pi_g)^{c_g}\) with \(e^x\). Discard the exceeding transitions. The probability removed through depth \(m\) is \(h(x)\). There are \(\binom{j+3}{3}\) vectors at depth \(j\), each with four outgoing transitions. The products can be maintained by multiplying a parent's product by \(4\pi_g\), and all arrivals at a vector give the same product. Only two successive layers need storage. Rational inputs give exact comparisons and exact path counts.
+\end{proof}
+
+Assume \(\pi\) is nonconstant. The function \(\Lambda(t)=\log\E e^{tY}\) is strictly convex, with \(\Lambda(0)=\Lambda(1)=0\) and \(\Lambda'(0)<0\). The law \(\PP_*\) tilted by \(e^Y\) has mean
+\(\mu=\Lambda'(1)=\sum_g\pi_g\log(4\pi_g)>0\), the pair relative entropy, and variance \(\sigma^2=\Lambda''(1)>0\). Let \(y_+=\max_g y(g)\) and \(\pi_+=\PP(Y=y_+)\). Let \(\Phi\) denote the standard normal CDF.
+
+\begin{lemma}[Cutoff at the tilted hitting-time scale]\label{lem:tilt}
+Assume \(Y\) is nonlattice. Under the tilted law, let \(H\) be the first strict ascending ladder height above zero, and put
+\[
+ C_*=\frac{1-\E_*e^{-H}}{\E_*H}>0.
+\]
+Let \(u\to\infty\) and let \(k=k(u)\ge1\) be an integer. If
+\(\Phi((k-u/\mu)/(\sigma\mu^{-3/2}\sqrt u))\to v\in[0,1]\), then
+\[
+ e^u\PP\{\max_{1\le j\le k}S_j>u\}\longrightarrow C_*v .
+\]
+\end{lemma}
+\begin{proof}
+Let \(T_u\) be the first walk time strictly above \(u\), and \(O_u=S_{T_u}-u\). Under the tilted law the hitting time is finite almost surely, and \(0<O_u\le y_+\). A change of measure on the event \(T_u=n\), followed by summation, gives
+\(e^u\PP(T_u\le k)=\E_*[e^{-O_u}\mathbf 1_{T_u\le k}]\).
+
+Under the tilted law the ascending ladder heights above the previous record are iid copies of \(H\). They are positive and bounded by \(y_+\). If they were all multiples of some \(d>0\), every positive increment would be a multiple of \(d\) by the possible first step. Any strictly negative possible increment followed by a fixed positive one repeated until crossing zero would also be a multiple of \(d\), by subtracting the positive steps from the crossing height. This would contradict nonlattice increments. The renewal theorem~\cite[nonlattice positive steps]{blackwell} applied to
+\(x\mapsto e^x\E_*[e^{-H}\mathbf 1_{H>x}]\) on \(0\le x\le y_+\), which is directly Riemann integrable, gives
+\(\E_*e^{-O_u}\to C_*\). The integral of this function is \(1-\E_*e^{-H}\).
+
+We also have
+\((T_u-u/\mu)/(\sigma\mu^{-3/2}\sqrt u)\) converging in law to a standard normal. Indeed, under the tilted law,
+\(\max_{j\le n}S_j-S_n\) is tight. Reversing the iid increments gives it the same law as the maximum of the partial sums of the negative increments up to \(n\), which is bounded in distribution by their all-time supremum by the strong law. Apply the ordinary CLT to \(S_n\) at \(n=u/\mu+O(\sqrt u)\) and use \(\{T_u\le n\}=\{\max_{j\le n}S_j>u\}\).
+
+To combine these facts, take \(a_u\to\infty\) with \(a_u=o(\sqrt u)\) and \(a_u>y_+\), and stop first at level \(u-a_u\). The remaining gap is between \(a_u-y_+\) and \(a_u\). The future walk is independent of this history. Its residual hitting time is stochastically bounded by \(T_{a_u}\), hence \(o_{\PP_*}(\sqrt u)\) by the strong law. For a finite limit of the standardized cutoff, the hitting-time CLT shows that replacing \(\mathbf 1_{T_u\le k}\) by \(\mathbf 1_{T_{u-a_u}\le k}\) changes the expectation by \(o(1)\). The same holds if the cutoff tends to either infinity, by tightness at the standardized scale. Conditional on the first stop, the expected \(e^{-O_u}\) tends to \(C_*\) uniformly over all possible remaining gaps, since those gaps tend to infinity. The early indicator now gives \(v\) by the hitting-time CLT.
+\end{proof}
+
+\begin{theorem}[CYK limit and critical correction]\label{thm:cyk}
+Let \(m=m_L=O(\log L)\) and assume nonlattice \(Y\). If
+\[
+ \Phi\left(\frac{m_L-\log L/\mu}{\sigma\mu^{-3/2}\sqrt{\log L}}\right)\longrightarrow v,
+\]
+then for every \(z\in\R\),
+\[
+ \PP(V_L-B_L-\log L\le z)\longrightarrow
+       \exp[-C_*v e^{-z}].
+\]
+In particular the limit is Gumbel of slope 1 in nats if \(m_L/\log L\to c\) with \(c\mu>1\). At \(m_L=\log L/\mu+o(\sqrt{\log L})\) the limiting intensity is \(C_*/2\).
+\end{theorem}
+\begin{proof}
+For the \(L-O(m_L)\) centers admitting all \(m_L\) pairs, let \(A_b\) be the event that their scan exceeds \(u=\log L+z\). Lemma~\ref{lem:tilt} gives \(\PP(A_b)=p_L^*\) with \(Lp_L^*\to C_*v e^{-z}\). The probability of an exceedance among boundary centers is \(o(1)\). There are \(O(m_L)\) such centers, and at each the nonnegative martingale \(e^{S_j}\), with mean 1, gives an exceedance bound \(e^{-u}\) by stopping at the first exceedance or the end.
+
+For the count of interior exceedances apply Theorem 1 of Arratia, Goldstein and Gordon~\cite{agg} with neighborhoods given by distance at most \(2m_L+2\). Its two sums of products and joint probabilities are \(O(Lm_L(p_L^*)^2)=o(1)\) by Lemma~\ref{lem:forest}. The third dependence term is zero by independence from the collection outside the neighborhood. Thus the probability of no exceedance tends to \(\exp[-C_*v e^{-z}]\). Finally \(V_L-B_L\) differs from \(M_L\) by \(o(1)\) deterministically, which makes no difference at the continuity points of this limit.
+\end{proof}
+
+For the large-deviation scales, set \(I(x)=\sup_{t\in\R}\{tx-\Lambda(t)\}\) and, for \(0<x<cy_+\), define
+\[
+ J_c(x)=
+ \begin{cases}
+ x,&x\le c\mu,\\
+ c I(x/c),&x>c\mu .
+ \end{cases}
+\]
+This function is continuous and strictly increasing, and \(I(y_+)=-\log \pi_+\).
+\begin{lemma}[One center at log-length thresholds]\label{lem:rate}
+If \(m_L/\log L\to c\in(0,\infty)\), then for \(0<x<cy_+\),
+\[
+ \lim_{L\to\infty}\frac{-\log\PP(\max_{1\le j\le m_L} S_j\ge x\log L)}{\log L}
+      =J_c(x).
+\]
+\end{lemma}
+\begin{proof}
+For \(x\le c\mu\), use the exponential martingale bound for the upper probability. For the lower bound, take \(j_L=\min(m_L,\lfloor x\log L/\mu\rfloor)\), so \(j_L/\log L\to x/\mu\). Cram\'er's theorem for the terminal sum gives the rate \((x/\mu)I(\mu)=x\). The varying per-step threshold can be sandwiched between fixed thresholds approaching \(\mu\), using continuity of \(I\) there. For \(x>c\mu\), the tilting optimizer \(t\) at \(x/c\) is greater than 1, so \(\Lambda(t)>0\). Chernoff and a union over \(j\le m_L\) give the bound
+\(m_L\exp[-t x\log L+m_L\Lambda(t)]\). For the lower bound apply Cram\'er's theorem at \(j=m_L\), again using continuity at \(x/c<y_+\).
+\end{proof}
+
+\begin{theorem}[CYK logarithmic growth and saturation]\label{thm:growth}
+Suppose \(m_L/\log L\to c\in(0,\infty)\). Then
+\[
+ \frac{V_L-B_L}{\log L}\ \xrightarrow{\PP}
+ \beta(c)=\sup\{0<x<cy_+:J_c(x)<1\}.
+\]
+In particular \(\beta(c)=1\) for \(c\mu\ge1\). If \(c(-\log \pi_+)<1\), the score attains its deterministic largest value
+\(B_L+m_L y_+-d_{m_L}\log p_L\) with probability tending to 1.
+\end{theorem}
+\begin{proof}
+For any interior threshold with \(J_c(x)>1\), the union bound over centers and Lemma~\ref{lem:rate} show that the probability of exceeding \(x\log L\) tends to zero. When \(J_c(x)<1\), the mean count among full-depth centers tends to infinity. The count variance is at most its mean by pairwise independence, hence at least one center exceeds with probability tending to 1. The deterministic bound \(M_L\le m_Ly_+\) and strict monotonicity cover the endpoint cases. For saturation, instead count centers with every one of their \(m_L\) scores equal to \(y_+\). The mean tends to infinity if \(c(-\log\pi_+)<1\), and the same variance bound applies. The longest stem then gives the maximal score since \(y_+>0\) and its length factor grows with \(j\). A law concentrated with high probability at one deterministic value cannot converge under deterministic location and scale to a nondegenerate Gumbel.
+\end{proof}
+
+\section{Inside bulk and upper tails}
+
+\begin{theorem}[Inside bulk limit]\label{thm:bulk}
+Suppose \(m_L/\log L\to c\in(0,\infty)\). Let \(u_c=\min(1,1/(c\mu))\). Then
+\[
+ F_L\xrightarrow{\PP}\log(2u_c-u_c^2).
+\]
+\end{theorem}
+\begin{proof}
+At stem depth \(j\), write \(A_{L,j}\) for the average of \(e^{S_{b,j}}\) over its feasible centers. There are \(L(1+o(1))\) such centers uniformly in \(j\). By~\eqref{eq:exact}, \(e^{F_L}\) is a convex combination of these averages, with weights uniformly \((1+o(1))\kappa_{m_L,j}\).
+
+For fixed \(a<1/\mu\), choose \(\eta>0\) so \(a\mu<1-\eta\). For \(j\le a\log L\), truncate every summand at \(S_{b,j}\le(1-\eta)\log L\) by replacing it with zero above the cutoff. The means of the truncated summands tend to 1 uniformly. The lost first moment equals the tilted probability of being above the cutoff and is polynomially small uniformly in \(j\), by a Chernoff bound with a small positive tilt. Pairwise independence of centers gives variance \(O(L^{-\eta})\) for the truncated average, because the second moment of each truncated summand is at most \(L^{1-\eta}\) times its first moment. These variance and lost-mean bounds allow a union bound over \(O(\log L)\) depths. Hence \(A_{L,j}\to1\) in probability uniformly over this lower range.
+
+For fixed \(a>1/\mu\), take \(t<1\) sufficiently close to 1 so \(1-t+a\Lambda(t)<0\), with \(t>0\). Subadditivity of the power \(t\) gives
+\(\E A_{L,j}^{\,t}\le (L-2j-2)^{1-t}e^{j\Lambda(t)}\).
+This bound is polynomially small uniformly for \(j\ge a\log L\). Markov and the union bound give \(A_{L,j}\to0\) uniformly in probability over this upper range.
+
+Between these ranges, use \(\E A_{L,j}=1\) and Markov. A window of depth width \(o(\log L)\), or a fixed-width fraction taken arbitrarily small after the limit in \(L\), contributes arbitrarily small mass in probability. Indeed the deterministic weights \(\kappa_{m_L,j}\) are at most \(2/(m_L+1)\). Their cumulative sum up to a fraction \(v\) of the available depths tends to \(2v-v^2\). Approaching \(1/\mu\) from both sides gives the claimed positive likelihood-ratio limit and then the log limit.
+\end{proof}
+
+\begin{theorem}[Inside log-length upper-tail exponent]\label{thm:tail}
+Let \(m_L/\log L\to c\in(0,\infty)\). For each \(s>0\) with \(1+s<cy_+\),
+\[
+ \lim_{L\to\infty}\frac{-\log\PP(F_L\ge s\log L)}{\log L}=J_c(1+s)-1.
+\]
+The rate is \(s\) when \(1+s\le c\mu\). It is strictly convex in \(s\), with derivative greater than 1, on \(c\mu<1+s<cy_+\). For \(1+s>cy_+\), the upper-tail probability is smaller than every negative power of \(L\). If \(s>cy_+\), the event is eventually impossible.
+\end{theorem}
+\begin{proof}
+For \(1<x<cy_+\), the maximum over centers satisfies
+\[
+ \PP(M_L\ge x\log L)=L^{1-J_c(x)+o(1)}.
+\]
+Indeed \(J_c(x)\ge x>1\), the upper bound follows by a union over centers, and the first two Bonferroni terms over full-depth centers give the matching lower bound by pairwise independence. Since the coefficient of each feasible candidate in \(e^{F_L}\) is bounded below by \(\kappa_{m_L,m_L}/H_L=L^{-1+o(1)}\), an exceedance at \(x=1+s+\delta<cy_+\) implies \(F_L\ge s\log L\) for large \(L\).
+
+For the upper bound, write \(e^{F_L}=L^{-1}\sum_b Z_b\), where \(Z_b\) is the weighted sum of \(e^{S_{b,j}}\) over the feasible depths at center \(b\), with weights \(L\kappa_{m_L,j}p_L^{-d_j}/H_L\). These weights have total bounded by a constant \(K\), uniformly in \(b,L\). In particular \(\E Z_b\le K\) and \(Z_b\le K e^{\max_j S_{b,j}}\) at each feasible center. Choose \(0<\delta<s\) and truncate by replacing \(Z_b>U=L^{1+s-\delta}\) with zero. A truncated value differs from \(Z_b\) only if \(M_L>(1+s-\delta)\log L-\log K\).
+
+Color the centers by their residue modulo \(2m_L+3\). In any color the data windows are disjoint, so the truncated variables are jointly independent. Write \(r=2m_L+3\). If their total over all colors exceeds \(L^{1+s}\), some color sum exceeds \(L^{1+s}/r\). For any truncated variable \(Z'_b\), the chord bound for the exponential on \([0,1]\) gives
+\(\E e^{Z'_b/U}\le 1+(e-1)K/U\).
+Independence and exponential Markov show that each color's probability is at most
+\(\exp[-L^\delta/r+(e-1)K(L/r+1)/U]\),
+which is smaller than any negative power of \(L\), even after summing over all colors. The maximum tail just computed and continuity of \(J_c\) now give the upper probability at \(1+s-\delta\) on the logarithmic scale. Let \(\delta\downarrow0\) on both sides. Strict convexity of \(I\) on \((\mu,y_+)\) and \(I'(x/c)>1\) there give the nonlinear rate assertion.
+
+If \(1+s>cy_+\), choose \(\delta\in(0,s)\) so \(1+s-\delta>cy_+\). Then every center value is bounded by \(K e^{m_L y_+}<U\) for sufficiently large \(L\). The same independent-color bound applies without any discarded terms. Finally \(e^{F_L}\le e^{m_L y_+}\), because its terms are a convex combination of candidate likelihood ratios. This proves impossibility when \(s>cy_+\). The theorem leaves the equality boundary \(1+s=cy_+\) open.
+\end{proof}
+
+\section{Fixed profiles}
+
+\begin{theorem}[Fixed-stem laws]\label{thm:fixed}
+Fix \(m\ge1\) and a nonconstant positive pair row. Once \(2m+3\le L\), the probability that \(V_L-B_L\) falls below its exact endpoint \(m y_+-d_m\log p_L\) is bounded above by
+\((1-\pi_+^m)^{\lfloor L/(2m+3)\rfloor}\).
+Furthermore, \(\sqrt L\,F_L\) converges in distribution to a centered Gaussian of variance
+\[
+ \nu_m^2=
+  \sum_{i,j=1}^m\kappa_{m,i}\kappa_{m,j}
+      \left[(\E e^{2Y})^{\min(i,j)}-1\right]>0 .
+\]
+\end{theorem}
+\begin{proof}
+Divide the target into disjoint blocks of \(2m+3\) letters. Each block realizes \(m\) maximal pair classes at its center independently with probability \(\pi_+^m\). The stated endpoint follows and cannot be exceeded.
+
+For the Inside limit, put \(Z_b=\sum_{j=1}^m\kappa_{m,j}e^{S_{b,j}}\) for full-depth centers. Replacing the finite number of boundary centers by zero and the length factors by 1 incurs a deterministic \(O(1/L)\) error in \(e^{F_L}\), because \(m\) is fixed, the score increments are bounded and \(H_L=L+O(1)\). These interior \(Z_b\) have mean 1, are pairwise independent and are jointly independent across sets with windows disjoint. At one center, independent increments give \(\E e^{S_i+S_j}=(\E e^{2Y})^{\min(i,j)}\), hence the variance formula. Every \(\kappa_{m,j}>0\), and \(\E e^{2Y}>(\E e^Y)^2=1\), so this variance is positive.
+
+Use consecutive blocks of \(\lfloor L^{1/4}\rfloor\) full-depth centers, separated by gaps of \(2m+2\) omitted centers. The block sums are independent. The centered omitted terms contribute variance \(o(L)\) by pairwise independence. Each centered block sum is bounded by \(O(L^{1/4})\) and the full included variance is \(L\nu_m^2(1+o(1))\). The independent-array CLT gives the limit for \(\sqrt L(e^{F_L}-1)\). The log has the same first-order limit.
+\end{proof}
+
+\section{Consequences for the score conjectures}
+
+For \(c\mu>1\), Theorem~\ref{thm:cyk} gives a genuine CYK Gumbel limit in the source's units and Theorem~\ref{thm:tail} gives an Inside rate of 1 in nats throughout the interval \(0<s\le c\mu-1\) on the log-length scale. For any such \(c\), the interval \(c\mu<1+s<cy_+\) is nonempty. Its strictly convex exponent precludes a single exponential Inside rate across those thresholds, even with a length-dependent multiplicative prefactor. Indeed the prefactor cancels when taking ratios of tail probabilities at two levels. A CYK Gumbel also fails for \(c(-\log \pi_+)<1\) by endpoint saturation, a regime that includes nonlattice pair scores. The two results concern exact scores from the same normalized local grammar. The numerical E-values for database hits produced by Infernal include segmentation, filters and composition corrections. The present score laws concern whole-target likelihoods.
+
+The profile family retains homogeneous pair nodes and a neutral fixed-length hairpin. The independence argument uses the absence of cycles in two superimposed matchings under the specified pairing geometry. General topology, variable loops, insertions and deletions remain open. The pair row remains fixed as the stem depth grows.
+
+\paragraph{Credits.}
+Sean R. Eddy posed the score question and gave the normalized local length model. The-Anh Vu-Le directed the research.
+
+\begin{thebibliography}{9}
+\bibitem{eddy}
+S.~R. Eddy.
+A probabilistic model of local sequence alignment that simplifies statistical significance estimation.
+\emph{PLoS Computational Biology} 4(5):e1000069, 2008.
+\href{https://doi.org/10.1371/journal.pcbi.1000069}{doi:10.1371/journal.pcbi.1000069}.
+
+\bibitem{ed}
+S.~R. Eddy and R.~Durbin.
+RNA sequence analysis using covariance models.
+\emph{Nucleic Acids Research} 22(11):2079--2088, 1994.
+\href{https://doi.org/10.1093/nar/22.11.2079}{doi:10.1093/nar/22.11.2079}.
+
+\bibitem{rsearch}
+R.~J. Klein and S.~R. Eddy.
+RSEARCH: finding homologs of single structured RNA sequences.
+\emph{BMC Bioinformatics} 4:44, 2003.
+\href{https://doi.org/10.1186/1471-2105-4-44}{doi:10.1186/1471-2105-4-44}.
+
+\bibitem{infernal}
+E.~P. Nawrocki, D.~L. Kolbe and S.~R. Eddy.
+Infernal 1.0: inference of RNA alignments.
+\emph{Bioinformatics} 25(10):1335--1337, 2009.
+\href{https://doi.org/10.1093/bioinformatics/btp157}{doi:10.1093/bioinformatics/btp157}.
+
+\bibitem{guide}
+E.~P. Nawrocki, D.~L. Kolbe and S.~R. Eddy.
+\emph{Infernal User's Guide}, version 1.0.2, 2009.
+\href{https://bioweb.pasteur.fr/docs/modules/infernal/1.0.2/Userguide.pdf}{User's Guide}.
+
+\bibitem{kolbe}
+D.~L. Kolbe and S.~R. Eddy.
+Local RNA structure alignment with incomplete sequence.
+\emph{Bioinformatics} 25(10):1236--1243, 2009.
+\href{https://doi.org/10.1093/bioinformatics/btp154}{doi:10.1093/bioinformatics/btp154}.
+
+\bibitem{agg}
+R.~Arratia, L.~Goldstein and L.~Gordon.
+Two moments suffice for Poisson approximations: The Chen--Stein method.
+\emph{Annals of Probability} 17(1):9--25, 1989.
+\href{https://doi.org/10.1214/aop/1176991491}{doi:10.1214/aop/1176991491}.
+
+\bibitem{blackwell}
+D.~Blackwell.
+Extension of a renewal theorem.
+\emph{Pacific Journal of Mathematics} 3(2):315--320, 1953.
+\href{https://doi.org/10.2140/pjm.1953.3.315}{doi:10.2140/pjm.1953.3.315}.
+\end{thebibliography}
+
+\end{document}

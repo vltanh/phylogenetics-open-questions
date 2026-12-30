@@ -1,6 +1,10 @@
-import HeadComponents.Defs
-import HeadComponents.Coordinates
-import HeadComponents.LiteralDefs
+module
+
+public import HeadComponents.Defs
+public import HeadComponents.Coordinates
+public import HeadComponents.LiteralDefs
+
+@[expose] public section
 
 open HeadComponents
 
@@ -153,6 +157,34 @@ theorem split_exterior (x y : Port I) (hxp : x ≠ p) (hxv : x ≠ v) (hxh : x �
 
 theorem swap_exterior (x y : Port I) (hxp : x ≠ p) (hxv : x ≠ v) :
     swapAfter K x y ↔ swapBefore K x y := by
+  sorry
+
+end HeadComponentsChallenge.Literal.Port
+
+namespace HeadComponentsChallenge.Literal
+
+open HeadComponents.Literal HeadComponents.Literal.Port
+variable {V I : Type*}
+
+theorem precedence_iff (E : HeadComponents.Literal.Digraph V) (hr : Ranked E) (x y : V) :
+    (∃ r : V → ℕ, (∀ i j, E i j → r i < r j) ∧ r x < r y) ↔
+      ¬ Relation.ReflTransGen E y x := by
+  sorry
+
+end HeadComponentsChallenge.Literal
+
+namespace HeadComponentsChallenge.Literal.Port
+
+open HeadComponents.Literal HeadComponents.Literal.Port
+variable {V I : Type*}
+
+theorem swap_iff_no_path {A : Type*} [Fintype I] [DecidableEq I]
+    (G : Rooted (Port I) A) (hG : G.IsTierOne v)
+    (hinv : ∀ x, G.edge x v ↔ x = u ∨ x = p)
+    (houtv : ∀ y, G.edge v y ↔ y = h)
+    (houtp : ∀ y, G.edge p y ↔ y = v ∨ y = a) :
+    Rooted.HeadMove G (G.withEdges (swapAfter G.edge)) ↔
+      ¬ Relation.ReflTransGen G.edge a v := by
   sorry
 
 end HeadComponentsChallenge.Literal.Port

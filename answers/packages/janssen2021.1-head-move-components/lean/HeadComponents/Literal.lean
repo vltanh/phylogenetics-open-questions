@@ -1,4 +1,8 @@
-import HeadComponents.LiteralDefs
+module
+
+public import HeadComponents.LiteralDefs
+
+@[expose] public section
 
 namespace HeadComponents.Literal
 
@@ -98,8 +102,7 @@ theorem reuse_range [DecidableEq V] (v : V) (z : Option V) :
       have hx : x ≠ v := fun he => hz (congrArg some he)
       exact ⟨x, by simp [reuse, hx]⟩
 
-/-- This is an identity of actual edge relations, proved from the local degrees;
-    it is not a definition asserting that coordinates represent head moves. -/
+/-- Reusing the name of the suppressed head realizes the subdivision on the original vertex type. -/
 theorem literal_rewire_eq [DecidableEq V] (E : Digraph V) (u v p h a b : V)
     (huv : u ≠ v) (hpv : p ≠ v) (hhv : h ≠ v) (hav : a ≠ v) (hbv : b ≠ v)
     (hin : ∀ x, E x v ↔ x = u ∨ x = p)
@@ -110,17 +113,13 @@ theorem literal_rewire_eq [DecidableEq V] (E : Digraph V) (u v p h a b : V)
   apply propext
   by_cases hx : x = v <;> by_cases hy : y = v
   · subst x; subst y
-    simp [finished, suppress, subdivide, deleteArc, reuse, headRewire,
-      hin, hout, huv, hpv, hhv, hav, hbv, Ne.symm huv, Ne.symm hpv,
-      Ne.symm hhv, Ne.symm hav, Ne.symm hbv] <;> tauto
+    simp [finished, suppress, subdivide, deleteArc, reuse, headRewire, hout, Ne.symm hhv,
+      Ne.symm huv, Ne.symm hpv, Ne.symm hav, Ne.symm hbv]
   · subst x
-    simp [finished, suppress, subdivide, deleteArc, reuse, headRewire,
-      hy, hout, huv, hpv, hhv, hav, hbv, Ne.symm huv, Ne.symm hpv,
-      Ne.symm hhv, Ne.symm hav, Ne.symm hbv] <;> tauto
+    simp [finished, suppress, subdivide, deleteArc, reuse, headRewire, hy, hout, Ne.symm hpv]
   · subst y
-    simp [finished, suppress, subdivide, deleteArc, reuse, headRewire,
-      hx, hin, huv, hpv, hhv, hav, hbv, Ne.symm huv, Ne.symm hpv,
-      Ne.symm hhv, Ne.symm hav, Ne.symm hbv] <;> tauto
+    simp [finished, suppress, subdivide, deleteArc, reuse, headRewire, hx, hin, Ne.symm hhv, or_comm]
+    tauto
   · simp [finished, suppress, subdivide, deleteArc, reuse, headRewire, hx, hy]
 
 /-- Every edge whose source lies outside the edited source set is unchanged. -/
@@ -149,6 +148,33 @@ theorem ranked_no_cycle (E : Digraph V) (hr : Ranked E) (x : V) :
   intro hx
   exact (Nat.lt_irrefl (r x)) (path_lt hx)
 
+/-- A precedence constraint is feasible exactly when there is no reverse path. -/
+theorem precedence_iff (E : Digraph V) (hr : Ranked E) (x y : V) :
+    (∃ r : V → ℕ, (∀ i j, E i j → r i < r j) ∧ r x < r y) ↔
+      ¬ Relation.ReflTransGen E y x := by
+  classical
+  constructor
+  · rintro ⟨r, he, hxy⟩ h
+    have mono : ∀ z, Relation.ReflTransGen E y z → r y ≤ r z := by
+      intro z hz
+      induction hz with
+      | refl => exact le_rfl
+      | tail _ e ih => exact ih.trans (he _ _ e).le
+    exact hxy.not_ge (mono x h)
+  · intro h
+    obtain ⟨r, he⟩ := hr
+    let s := fun i => if Relation.ReflTransGen E y i then r i + r x + 1 else r i
+    refine ⟨s, ?_, ?_⟩
+    · intro i j hij
+      have lt := he i j hij
+      by_cases hi : Relation.ReflTransGen E y i
+      · simp only [s, ite_eq_left hi, ite_eq_left (hi.tail hij)]
+        omega
+      · simp only [s, ite_eq_right hi]
+        split <;> omega
+    · simp only [s, ite_eq_right h, ite_eq_left (Relation.ReflTransGen.refl : Relation.ReflTransGen E y y)]
+      omega
+
 namespace Rooted
 
 variable {A : Type*}
@@ -163,7 +189,7 @@ theorem root_reaches (G : Rooted V A) (v : V) (hG : G.IsTierOne v) (x : V) :
     intro y hy
     have hpos : 0 < inDegree G.edge y := by
       by_cases hyv : y = v
-      · simpa [hyv, hinV]
+      · simp [hyv, hinV]
       · rw [(hrest y hy hyv).1]
         decide
     have hcard : 0 < Nat.card {z // G.edge z y} := hpos
@@ -195,8 +221,7 @@ namespace Port
 
 variable (K : Digraph (Port I))
 
-/-- The split patch is extracted from four ordinary raw neighbor equations.
-    No hypothesis equates the graph with a coordinate realization. -/
+/-- The neighborhoods of the focus and the head determine the split patch. -/
 theorem split_extract (E : Digraph (Port I))
     (hinv : ∀ x, E x v ↔ x = u ∨ x = p)
     (houtv : ∀ y, E v y ↔ y = h)
@@ -208,7 +233,7 @@ theorem split_extract (E : Digraph (Port I))
   cases x <;> cases y <;>
     simp [splitBefore, splitContext, hinv, houtv, hinh, houth]
 
-/-- The swap patch is likewise extracted from the raw local neighborhoods. -/
+/-- The local neighborhoods determine the swap patch. -/
 theorem swap_extract (E : Digraph (Port I))
     (hinv : ∀ x, E x v ↔ x = u ∨ x = p)
     (houtv : ∀ y, E v y ↔ y = h)
@@ -295,8 +320,7 @@ theorem split_ranked [DecidableEq I] (hr : Ranked (splitBefore K)) :
   · simpa [s, Equiv.swap_apply_def] using lt_trans hvh hha
   · simpa [s, Equiv.swap_apply_def] using hhb
 
-/-- The swap is acyclic under the natural pendant-frontier ranking condition.
-    The condition is explicit; general DAG extraction is not silently assumed. -/
+/-- The swap preserves a ranking that puts the head before the pendant root. -/
 theorem swap_ranked (r : Port I → ℕ)
     (hr : ∀ x y, swapBefore K x y → r x < r y) (hva : r v < r a) :
     Ranked (swapAfter K) := by
@@ -419,6 +443,38 @@ theorem swap_from_neighborhood {A : Type*} [Fintype I] [DecidableEq I]
     (r : Port I → ℕ) (hr : ∀ x y, G.edge x y → r x < r y) (hva : r v < r a) :
     Rooted.HeadMove G (G.withEdges (swapAfter G.edge)) :=
   swap_headMove G.edge G (swap_extract G.edge hinv houtv houtp) hG r hr hva
+
+/-- Reachability from the pendant root decides the literal swap. -/
+theorem swap_iff_no_path {A : Type*} [Fintype I] [DecidableEq I]
+    (G : Rooted (Port I) A) (hG : G.IsTierOne v)
+    (hinv : ∀ x, G.edge x v ↔ x = u ∨ x = p)
+    (houtv : ∀ y, G.edge v y ↔ y = h)
+    (houtp : ∀ y, G.edge p y ↔ y = v ∨ y = a) :
+    Rooted.HeadMove G (G.withEdges (swapAfter G.edge)) ↔
+      ¬ Relation.ReflTransGen G.edge a v := by
+  constructor
+  · rintro ⟨_, _, _, _, _, _, _, _, _, hout, _⟩
+    obtain ⟨r, hr⟩ := hG.1
+    obtain ⟨s, hs⟩ : Ranked (swapAfter G.edge) := hout.1
+    have hpa := hr p a ((houtp a).2 (Or.inr rfl))
+    have hva := hs v a (by simp [swapAfter])
+    have path : ∀ y, Relation.ReflTransGen G.edge a y → r a ≤ r y ∧ s v < s y := by
+      intro y hy
+      induction hy with
+      | refl => exact ⟨le_rfl, hva⟩
+      | @tail x y _ e ih =>
+        have xp : x ≠ p := fun eq => hpa.not_ge (eq ▸ ih.1)
+        have xv : x ≠ v := fun eq => (Nat.lt_irrefl (s v)) (eq ▸ ih.2)
+        have move : swapAfter G.edge x y := by
+          by_cases yv : y = v
+          · subst y
+            exact Or.inr (Or.inl ⟨((hinv x).mp e).resolve_right xp, rfl⟩)
+          · exact Or.inl ⟨e, xp, xv, yv⟩
+        exact ⟨ih.1.trans (hr x y e).le, ih.2.trans (hs x y move)⟩
+    exact fun hv => (Nat.lt_irrefl (s v)) (path v hv).2
+  · intro no
+    obtain ⟨r, hr, hva⟩ := (precedence_iff G.edge hG.1 v a).mpr no
+    exact swap_from_neighborhood G hG hinv houtv houtp r hr hva
 
 end Port
 end HeadComponents.Literal

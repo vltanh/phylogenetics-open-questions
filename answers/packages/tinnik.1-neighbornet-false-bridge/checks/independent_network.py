@@ -1,8 +1,7 @@
-"""Independent root audit: four labelled lineages on literal directed edges.
+"""Compute the quartet laws on the directed edges by rational arithmetic.
 
-No import from the authoring agent's implementation. Exact Fraction arithmetic.
-At most two disjoint groups can coalesce on incomparable outgoing edges;
-when both do, their two pairs specify the same unrooted quartet split.
+On incomparable edges successful coalescences must involve disjoint pairs.
+Both pairs specify the same unrooted quartet split.
 """
 from collections import defaultdict
 from fractions import Fraction as Q
@@ -10,7 +9,7 @@ from itertools import combinations, product
 import json
 
 from pathlib import Path
-data=json.loads((Path(__file__).resolve().parent/'witness.json').read_text())
+data=json.loads((Path(__file__).resolve().parents[1]/'examples'/'witness.json').read_text())
 arcs=[tuple(e) for e in data['edges']]
 V=sorted({x for e in arcs for x in e})
 parents={v:sorted(p for p,c in arcs if c==v) for v in V}
@@ -106,7 +105,7 @@ for a,b in combinations(range(6),2):
     D[a][b]=D[b][a]=val
 assert D==data['D']
 
-# Graph cut edges and level; only an edge with at least two taxa on both sides
+# Graph cut edges. Only an edge with at least two taxa on both sides
 # contributes a nontrivial tree-of-blobs split.
 U={v:set() for v in V}
 for p,c in arcs:U[p].add(c);U[c].add(p)

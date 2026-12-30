@@ -1,6 +1,9 @@
-import CompatibleCuts.Hierarchy
-import CompatibleCuts.ColorRefinement
+module
 
+public import CompatibleCuts.Hierarchy
+public import CompatibleCuts.ColorRefinement
+
+@[expose] public section
 namespace CompatibleCuts
 
 open Finset
@@ -26,7 +29,7 @@ theorem twoTree_valid (c : V → Fin 2) (hc : Function.Surjective c) :
       · exact Or.inr (Or.inl (subset_univ _))
       · exact Or.inl (subset_univ _)
       · exact Or.inl Subset.rfl
-  · simp [twoTree, hne, Ne.symm hne]
+  · simp [twoTree, Ne.symm hne]
 
 theorem twoTree_private_display (c : V → Fin 2) (u v : V) :
     PrivateDisplay (twoTree c) u v ↔ c u = 0 ∧ c v ≠ 0 := by

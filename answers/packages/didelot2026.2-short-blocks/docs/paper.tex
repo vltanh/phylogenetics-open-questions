@@ -1,320 +1,901 @@
 \documentclass[11pt]{article}
-\usepackage{amsmath,amssymb,amsthm}
-\usepackage[margin=1in]{geometry}
+\usepackage[margin=.96in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype}
 \usepackage[hidelinks]{hyperref}
-\newtheorem{theorem}{Theorem}
-\newtheorem{lemma}{Lemma}
-\title{A stationary three-state extension with identifiable binary emission regimes}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\mix}{\mathcal M}
+\newcommand{\wt}{\widetilde}
+\setlength{\emergencystretch}{1.2em}
+\title{Separating import classes in a stationary branch model}
 \author{The-Anh Vu-Le}
-\date{December 2026 \\ Research draft}
+\date{}
 \begin{document}
 \maketitle
 \begin{abstract}
-Didelot, Falush and Wilson ask whether their two-state branch
-model can be extended to two different imported emission regimes.
-We split the second hidden state into two equal-exit states and
-keep exactly the original stationary hidden chain under lumping.
-For abstract stationary binary observations, a four-symbol
-probability matrix distinguishes a nonsingular three-state model
-with distinct emissions from every two-state model. Three
-symbols can fail even when the two extra regimes have ordered
-higher emission means. On the interior of the proposed model,
-five symbols give an explicit inverse using four lag covariances
-and a centered triple moment. This identifies emission regimes
-conditional on the model; biological group of origin is outside
-the observable state definition.
+Can two kinds of imported segment be distinguished on a single branch?
+Split the imported state of a binary hidden Markov model at entry and
+let both classes share the exit probability. This preserves the original
+law of import status and permits different divergence parameters.
+With interior transitions, distinct class means and a nonsingular
+transition matrix, four consecutive binary observations distinguish the
+model from every two-state model. Five determine all parameters, even if
+the centre mean equals a class mean. Four suffice at a known centre
+distinct from both classes. All these lengths are sharp, including for
+strictly ordered emissions. The results concern the distribution of a
+block. For the fraction of imports from within the population, calibrated
+class probabilities give an exact inverse or sharp bounds. With only
+their order specified, every fraction gives the same observable law for
+a suitable calibration.
 \end{abstract}
 
-\section{The fixed-branch model}
-Didelot, Falush and Wilson~\cite[eqs.~(1)--(6), pp.~4--6 and
-Discussion pp.~15--16]{source} model the sequence of observations along
-a branch conditional on fixed reconstructed endpoint rows by a
-stationary two-state HMM. Its states are unimported and imported.
-Write $a$ for the discrete transition probability into the second
-state and $b$ for the probability back. Their formulas,
-conditional on positive branch length $\ell$, use effective
-entry $a=1-\exp(-r\ell)$ and exit
-$b=1-\exp[-r\ell/\operatorname{expm1}(r\ell d)]$ for their
-positive rate ratio $r$ and mean length parameter $d$.
-The conditional probability of a mismatch $p(t)$ for a symmetric
-four-symbol rate model is
+\section{A split at entry}
+Didelot, Falush and Wilson~\cite[Discussion, p.~16]{source} propose
+separate imported states for lower and higher divergence $\nu$ to
+study imports from within and outside a population. Their question has
+a constructive answer for the effective branch likelihood. It also
+raises an identification problem. A class with low divergence can
+have more than one origin. The distinction between a hidden class and
+its origin leads to an explicit calibration problem in
+Section~\ref{sec:origin}.
+
+Consider a fixed branch with reconstructed sequences at its endpoints.
+Let $Y_t=1$ indicate a difference at site $t$. The branch model of
+ClonalFrameML~\cite{ml} and the calculation in
+ClonalFrame2~\cite{native} motivate a binary hidden Markov model.
+Conditional on the hidden path, observations are independent with
+$\Pr(Y_t=1\mid S_t=i)=p_i$. State $0$ is clonal. On entry into an
+imported segment choose class $1$ with probability $w$ and class $2$
+otherwise. Keep the chosen class until return to $0$. Write
 \[
- p(t)=\frac34(1-e^{-4t/3}).
+ P=\begin{pmatrix}
+ 1-a & aw & a(1-w)\\
+ b & 1-b & 0\\
+ b & 0 & 1-b
+ \end{pmatrix},\qquad
+ \pi=\frac{(b,aw,a(1-w))}{a+b},\qquad
+ P_2=\begin{pmatrix}1-a&a\\ b&1-b\end{pmatrix}.
 \]
-At a site with a fixed pair of observed endpoint symbols, the likelihood
-is the match likelihood or one third of the mismatch probability.
-Thus the probability assigned to an endpoint row pair is the
-binary match/mismatch-word likelihood times $3^{-M}$ for its number
-$M$ of mismatches. This known factor is common to the two- and
-three-state likelihoods for fixed rows.
+Call this chain the fork. Its centre is $0$ and its satellites are
+$1,2$. Interior means $0<a,b,w<1$. Write $\alpha=1-a-b$ and
+$\beta=1-b$. An active fork is interior with $p_1<p_2$. A separated
+fork is active with $\alpha\ne0$. Probabilistic statements use
+$p_i\in[0,1]$ and initial row $\pi$ unless otherwise specified.
 
-The extension below operates on this abstract binary HMM. It
-keeps the source's effective two-state persistence law; it gives
-two conditional emission regimes rather than assigning any
-observed segment to a population. Its state sequence labels carry
-no direct observation of an ancestral donor.
-
-\section{A nested three-state extension}
-Write $0$ for the first regime and $1,2$ for the two alternatives.
-Take $0<a,b,w<1$, and set
-\begin{equation}
- P=
- \begin{pmatrix}
- 1-a&aw&a(1-w)\\
- b&1-b&0\\
- b&0&1-b
- \end{pmatrix},
- \qquad
- \pi=\frac1{a+b}\bigl(b,aw,a(1-w)\bigr).
- \label{eq:star}
-\end{equation}
-State $s$ emits $Y_t\in\{0,1\}$ with mean $p_s$.
-When the second state is entered, the class is chosen once with
-probabilities $w,1-w$. It persists until return to state $0$.
-This is one model for the source's third-state proposal.
-Allowing different return probabilities or explicitly tracking
-overlapping classes would give other models.
-
-\begin{lemma}[Stationarity and exact reduction]\label{lem:collapse}
-The law $\pi$ is stationary and reversible for~\eqref{eq:star}.
-Lumping $\{1,2\}$ into one state gives the original transition
-matrix with probabilities $a,b$ for every initial state law.
-If $p_1=p_2$, the full binary observation law is exactly that of
-the corresponding two-state model with the lumped initial law.
-\end{lemma}
-\begin{proof}
-The two pairs of nonzero off-diagonal flows are balanced by
-the given $\pi$. In either satellite state, the next center
-probability is $b$ and the next satellite-set probability is $1-b$.
-The corresponding split from the center is $1-a,a$.
-Therefore each projected transition depends only on the lumped
-state. With equal satellite emissions, the conditional emission
-also depends only on the lumped state. Summing any hidden-path
-probability over the labels within this state leaves precisely
-the two-state word likelihood.
-\end{proof}
-
-The likelihood of any fixed word, now with diagonal emission matrices
-$D_y=\operatorname{diag}(p_s^y(1-p_s)^{1-y})$, is
-$\pi(D_{y_1}P)\cdots(D_{y_L}P)\mathbf 1$.
-The redundant last $P$ disappears since $P\mathbf 1=\mathbf 1$.
-Consequently the source's exact run grouping also applies.
-For a shared binary word, any finite study prior on specified
-parameters gives its marginal likelihood by a prior-weighted
-sum of these forward likelihoods. The two-state null inside this
-extension has an unidentifiable mixing weight when $p_1=p_2$.
-A comparison of that null to separated emissions therefore
-requires a specified parameter prior or other model-comparison
-criterion. The nesting alone does not determine a Bayes factor.
-This package does not fit or compare models of actual populations.
-
-\section{Four symbols distinguish the number of regimes}
-\begin{lemma}[Two-symbol conditional ranks]\label{lem:rank}
-Let $P$ be an invertible stochastic $3$ by $3$ matrix, and let
-$p$ consist of three distinct binary emission means. The three
-conditional distributions of $(Y_{t+1},Y_{t+2})$ given $S_t$
-are linearly independent. The conditional distributions of
-$(Y_t,Y_{t+1})$ given $S_t$ are also linearly independent.
-\end{lemma}
-\begin{proof}
-Each distribution on two bits is determined by its total mass,
-two means and one product moment. The rows of the second
-conditional block, in these coordinates, are those of
-$[\mathbf 1,p,Pp,p\odot Pp]$. Here $\odot$ denotes entrywise
-multiplication. If $\mathbf 1,p,Pp$ are independent then the row
-rank is three. Otherwise $Pp=c\mathbf 1+\gamma p$.
-The coefficient $\gamma$ is nonzero because $P$ is invertible,
-$P\mathbf 1=\mathbf 1$, and $p$ is nonconstant.
-The last column is now $cp+\gamma p^{\odot2}$, which cannot be
-in the span of $\mathbf 1,p$ since the entries of $p$ are three
-distinct numbers. Those three columns give a Vandermonde matrix.
-The first conditional block has the same coordinate matrix
-after left multiplication by $P$ and hence the same rank.
-\end{proof}
-
-\begin{theorem}[Four-symbol separation and three-symbol sharpness]\label{thm:order}
-Any stationary three-state binary HMM with positive stationary
-weights, nonsingular transition matrix and pairwise distinct
-emission means has a rank-three matrix
-\[
- H_{uv}=\Pr(Y_1Y_2=u,\ Y_3Y_4=v),\qquad u,v\in\{0,1\}^2.
-\]
-For any two-state HMM it has rank at most two. Three consecutive
-observations can agree between a model of form~\eqref{eq:star}
-satisfying these hypotheses and a two-state model. This failure
-also occurs with $p_0<p_1<p_2$.
+\begin{theorem}[Stationarity and lumping]\label{thm:stationary}
+The rows of $P$ sum to one and its determinant is $\alpha\beta$.
+In the interior, $P$ is stochastic and $\pi$ is a positive reversible
+stationary law. Lumping the satellites yields $P_2$ for any initial row.
 \end{theorem}
 \begin{proof}
-Condition on $S_2$ to factor $H=L^{\mathsf T}\operatorname{diag}(\pi)R$.
-Given $S_2$, past plus present is independent of the future.
-Here $L$ is the backward transition block including the present
-and $R$ consists of the two future observations. The reversed
-transition $\operatorname{diag}(\pi)^{-1}P^{\mathsf T}
-\operatorname{diag}(\pi)$ is invertible. Both conditional
-matrices have rank three by Lemma~\ref{lem:rank}, and multiplication
-by the positive diagonal matrix preserves it. For a two-state
-model the same factorization has only two latent columns and rows.
-
-For an explicit example choose $(a,b,w)=(1/8,3/8,1/2)$ and
-$(p_0,p_1,p_2)=(1/2,3/8,5/8)$. The centered emission means are
-$(0,-1/8,1/8)$, an eigenvector of $P$ with eigenvalue $5/8$
-and stationary mean square $1/256$. Compare the symmetric
-two-state chain with off-diagonal $3/16$ and emissions $7/16,9/16$.
-It has the same mean $1/2$, centered-emission second moment
-$1/256$ and eigenvalue $5/8$. Both are invariant under exchanging
-the emitted bits, so every centered odd moment of the observations
-vanishes. The laws of three observations agree because their
-subset moments consist of the shared mean, two lag covariances,
-and the centered triple moment. The four-symbol ranks differ.
-
-For ordered regimes, start at any $0<p_0<p_1=p_2<3/4$ with
-$a+b<1$. The collapsed two-state model has interior
-emissions and a nonzero positive second eigenvalue.
-For any stationary binary three-symbol law let its mean be
-$\bar p$, its first two covariances $C_1,C_2$, and its centered
-triple moment $M$. When $C_1,C_2$ are positive, the matching
-two-state model has candidate eigenvalue $\lambda=C_2/C_1$,
-centered emission variance $v=C_1^2/C_2$, and centered
-emission third moment $t=M/\lambda^2$.
-To verify this, condition on the middle state. The nonconstant
-centered emission vector of a stationary two-state chain is
-an eigenvector with eigenvalue $\lambda$, so its lag
-covariances are $v\lambda^k$ and its centered triple moment is
-$t\lambda^2$. Realize $v,t$ by the two roots of
-$z^2-(t/v)z-v=0$ with probabilities making their mean zero.
-These roots have product $-v$, and their expected third
-moment is $t$ by the same quadratic identity.
-Add $\bar p$ to the roots to recover the emissions and take
-transition matrix $\lambda I+(1-\lambda)\mathbf 1\pi$ for
-their probability row $\pi$. At the collapsed model this
-construction reproduces interior parameter values, so it stays
-valid under a sufficiently small distinct ordered perturbation
-of $p_1,p_2$. The perturbed three-state chain still has rank-three
-four-symbol law since $a+b\ne1$ and all emissions are now distinct.
+Each satellite places masses $b,1-b$ on the centre and the satellite
+set. The centre places masses $1-a,a$ on those sets. This proves the
+row and lumping assertions. The determinant expands to
+$(1-a)\beta^2-ab\beta$. The displayed entries have the required
+signs and $\pi$ sums to one. Across each edge the flows in both
+directions are $abw/(a+b)$ or $ab(1-w)/(a+b)$, proving detailed
+balance and hence stationarity.
 \end{proof}
 
-\section{A five-symbol inverse for the extension}
-Write $\pi_0=b/(a+b)$, $m=wp_1+(1-w)p_2$, and
-$\bar p=\pi_0 p_0+(1-\pi_0)m$.
-Set $\alpha=1-a-b$ and $\beta=1-b$.
-For $k\ge1$, let $C_k=\mathbb E[(Y_0-\bar p)(Y_k-\bar p)]$,
-and let $M=\mathbb E[(Y_0-\bar p)(Y_1-\bar p)(Y_2-\bar p)]$.
+For $y=0,1$, write $d_1(i)=p_i$, $d_0(i)=1-p_i$ and
+$D_y=\diag(d_y)$. With initial row $x$ the word weight is
+\[
+ L(x,P,p;y_1\cdots y_n)=x(D_{y_1}P)\cdots(D_{y_n}P)\one.
+\]
+The empty word has weight $x\one$. For stochastic rows the final
+transition leaves the weight unchanged. We retain it in algebraic
+comparisons with arbitrary matrices.
 
-\begin{theorem}[Moment identification]\label{thm:inverse}
-Assume $p_1<p_2$, $p_0\ne m$ and $a+b\ne1$.
-If $p_0$ is given, or if it is known whether $p_0<m$,
-then the five-symbol law identifies $a,b,w,p_0,p_1,p_2$
-in~\eqref{eq:star}. In particular, the result holds with
-ordered distinct means $p_0<p_1<p_2$ and unknown center mean.
+\begin{theorem}[Exact reduction]\label{thm:projection}
+For $p_1=p_2$, every word has the same weight under the fork and
+under $P_2$ with means $(p_0,p_1)$ and initial row $(x_0,x_1+x_2)$.
+In particular $\pi$ reduces to $(b,a)/(a+b)$.
 \end{theorem}
 \begin{proof}
-The centered hidden-state mean decomposes into two orthogonal
-vectors under the $\pi$ inner product. The vector $g$ has
-value $p_0-\bar p$ at $0$ and $m-\bar p$ at $1,2$.
-The vector $h$ is zero at $0$ and $p_j-m$ at $j=1,2$.
-Direct application of $P$ gives $Pg=\alpha g$ and $Ph=\beta h$.
-Write $V_A=\pi_0(1-\pi_0)(p_0-m)^2$ and
-$V_B=(1-\pi_0)w(1-w)(p_1-p_2)^2$ for their squared norms.
-Conditional independence of emissions at distinct times gives
-\[
- C_k=V_A\alpha^k+V_B\beta^k,\qquad
- C_1 C_3-C_2^2=V_A V_B\alpha\beta(\alpha-\beta)^2\ne0.
-\]
-The four covariances determine $s=\alpha+\beta$ and $t=\alpha\beta$
-through $C_3=sC_2-tC_1$, $C_4=sC_3-tC_2$.
-Since $\alpha<\beta$ and $\beta>0$, the roots are assigned
-uniquely, with $a=\beta-\alpha$ and $b=1-\beta$.
-The first two covariances determine $V_A,V_B$ since their
-coefficient matrix has determinant $\alpha\beta(\beta-\alpha)$.
-Consequently $\pi_0$ is known. If $p_0$ is supplied,
-the mixture mean $m$ follows from $\bar p$.
-Otherwise $|p_0-m|$ follows from $V_A$ and its sign is supplied,
-recovering both values. Let $v=V_B/(1-\pi_0)$ and $c=m-\bar p$.
-
-Reversibility gives the same conditional neighbor mean on
-each side of a middle hidden state. Conditional on that
-state the three emissions at the past, present and future
-sites are independent. For a satellite state put $d=p_j-m$.
-The conditional product of centered means is
-$(c+d)(\alpha c+\beta d)^2$. If $t_3$ denotes the within-satellite
-centered third moment, averaging this expression gives
-$\alpha^2c^3+(2\alpha\beta+\beta^2)cv+\beta^2t_3$.
-The first state contributes $\alpha^2(p_0-\bar p)^3$ times
-its stationary probability. Thus $M$ gives $t_3$.
-The satellite deviations are exactly the two roots of
-$z^2-(t_3/v)z-v=0$. This follows by the mean-zero identity,
-since the sum of the roots is $t_3/v$ and their product is $-v$.
-Ordering them gives $p_1,p_2$, and the mean-zero mixture
-equation gives $w$. All required moments use at most five symbols.
+Write $Gx=(x_0,x_1+x_2)$. Direct multiplication gives
+$G(xD_yP)=(Gx)\wt D_yP_2$, where $\wt D_y$ uses the two indicated
+means. Iterate this identity and sum the coordinates. Applying $G$ to
+$\pi$ gives the claimed row. The calculation holds algebraically for
+arbitrary weights and, in particular, for rational parameters.
 \end{proof}
 
-The nonzero covariance determinant is already a four-symbol
-separation criterion within this ordered model, since any stationary
-two-state model has a single nonconstant eigenmode.
-The rank argument covers distinct-emission cases where
-$p_0=m$ and this particular moment inverse does not apply.
-Under the source mapping, $p(t)$ is strictly increasing at finite
-nonnegative $t$, so separated means identify separated rate
-parameters within the assumed model. Neither a short-block probability
-law nor estimated emission means determine population of origin
-without an independent relation between that label and the emissions.
+\section{Source parameters and endpoint likelihoods}
+Take a branch of length $\ell>0$, a rate ratio $r>0$, a length
+parameter $d>0$, and class divergences $0\le\nu_1<\nu_2$. Use the
+positive-rate branch formulas of \cite{native},
+\[
+ z=r\ell,\qquad u=\frac{z}{\exp(zd)-1},\qquad
+ a=1-\exp(-z),\qquad b=1-\exp(-u).
+\]
+In the symmetric four-letter model put
+\[
+ p(t)=\tfrac34(1-e^{-4t/3}),\qquad
+ (p_0,p_1,p_2)=(p(\ell),p(\nu_1),p(\nu_2)).
+\]
+These are effective transition probabilities along a branch. Both
+import classes use the same $b$.
 
-\section{Prior results, verification and scope}
-Didelot and Wilson~\cite{ml} previously used the two-state observation
-model. The released ClonalFrame2 implementation~\cite{native} uses
-the same two-state branch calculation as the source. Allman,
-Matias and Rhodes~\cite[Theorem~6]{amr} give generic five-observation
-identifiability for three binary states. Alexandrovich, Holzmann and
-Leister~\cite[Theorem~1]{ahl} give nonparametric seven-observation
-identification under full-rank ergodic transitions and distinct
-emissions. Sch\"onhuth~\cite[\S7]{schoen} gives algebraic identification
-using finite binary-word matrices. The results here apply these
-ideas to the nested equal-exit model, give an explicit low-order
-moment inverse without a tensor decomposition, and distinguish
-short-block identification of order from assignment of source populations.
+\begin{lemma}[Emission scale]\label{lem:source}
+The function $p$ is strictly increasing, takes $[0,\infty)$ into
+$[0,3/4)$ and has inverse $\tau(p)=-\tfrac34\log(1-4p/3)$ there.
+With $0<w<1$ the resulting fork is active and $p_0>0$.
+\end{lemma}
+\begin{proof}
+The exponential is positive and strictly increasing. Substitution gives
+$\tau(p(t))=t$ and $p(\tau(p))=p$ in the stated range. Both $z$ and
+$u$ are positive, so $a$ and $b$ lie strictly between zero and one.
+\end{proof}
 
-The rational reference checks synthetic examples only. It compares
-285 likelihoods with enumeration of every hidden path,
-verifies 114 parameter recoveries (both known and recovered center),
-checks 58 four-symbol ranks, and verifies exact collapse on
-3,648 binary words. It also checks run grouping and the explicit
-three-symbol equality example. The-Anh Vu-Le directed the work.
-OpenAI Codex drafted the mathematical argument, code, checks and
-Lean statements. Didelot, Falush and Wilson posed the question.
+\begin{theorem}[Realization]\label{thm:realize}
+The source parametrization is a bijection onto active forks with
+$p_0>0$ and $0\le p_i<3/4$. Its inverse keeps $w$ and sets
+\[
+ \ell=\tau(p_0),\quad \nu_i=\tau(p_i),\quad
+ z=-\log(1-a),\quad u=-\log(1-b),\quad
+ r=z/\ell,\quad d=\log(1+z/u)/z .
+\]
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:source} recovers the times in the required order.
+The recovered $z,u,\ell$ are positive. The expressions give
+$r\ell=z$ and $\exp(zd)-1=z/u$, so the transition probabilities
+are recovered. In the other direction the same equalities recover
+$r$ and $d$ uniquely.
+\end{proof}
+
+At a specified pair of endpoint letters the probability of an
+individual difference is $p_i/3$. Write $E_0=D_0$, $E_1=D_1/3$.
+The code in \cite{native} propagates a row by $PE_y$ at each retained
+site and groups intervening matches. Denote the resulting weight
+before taking logs by $L_{\rm end}$.
+
+\begin{theorem}[Endpoint comparison]\label{thm:letter}
+For any row-stochastic transition matrix and stationary initial row,
+a run of $k$ matches followed by site $y$ uses
+$(PE_0)^kPE_y$. For a word with $M$ differences,
+\[
+ L_{\rm end}=3^{-M} L.
+\]
+With coincident class means the stationary endpoint weights of the
+fork and the two-state model coincide. For fixed endpoints the ratio
+of marginal likelihoods under finite priors on the fork and the
+two-state model is the same on either scale whenever its denominator
+is nonzero.
+\end{theorem}
+\begin{proof}
+Iterate the update. Removing the factors $1/3$ leaves $\pi(PD_{y_1})\cdots(PD_{y_n})\one$. Use
+$\pi P=\pi$ on the left and $P\one=\one$ on the right to obtain
+$L$. Apply Theorems~\ref{thm:stationary} and~\ref{thm:projection}
+for coincident means. For prior masses $c_i$ the endpoint sum is
+$3^{-M}\sum_i c_i L_i$. The factor is positive and common to both
+sums.
+\end{proof}
+
+The common factor depends on the endpoint rows. A sum over
+reconstructions must retain each term's factor. The specification of
+priors also matters, since the equal-mean submodel leaves $w$ free.
+The comparison concerns exact conditional likelihoods. It makes no
+choice of prior for a particular population.
+
+\section{What an import class says about origin}\label{sec:origin}
+An origin tag can be part of the hidden model without increasing the
+dimension of its observable likelihood. Let $q$ be the chance of a
+within-population origin at entry. Let $u$ and $v$ be the probabilities
+of the low class given a within-population and an outside origin,
+respectively. Throughout this section $q,u,v\in[0,1]$. Set
+\[
+ \mix(q,u,v)=qu+(1-q)v,\qquad
+ \lambda=(qu,q(1-u),(1-q)v,(1-q)(1-v)).
+\]
+The entries of $\lambda$ correspond in order to within-low,
+within-high, outside-low and outside-high. Each import keeps its
+tag and class until exit. Its emission depends only on the class.
+This stipulates precisely the information carried by the tag.
+
+\begin{theorem}[Reduction of the tagged model]\label{thm:tag}
+Replace the satellite part of the centre row by $a\lambda$.
+Each tagged state stays with probability $1-b$ and returns to the
+centre otherwise. For interior $a,b$, this is a stochastic chain
+with reversible stationary row $(b,a\lambda)/(a+b)$.
+Pooling matching classes across origins gives the fork with
+$w=\mix(q,u,v)$, with identical word weights at every length
+for every initial row pooled the same way.
+\end{theorem}
+\begin{proof}
+The entries of $\lambda$ are nonnegative and sum to one. The flow
+on edge $i$ in either direction is $ab\lambda_i/(a+b)$. For the
+linear map $x\mapsto(x_0,x_1+x_3,x_2+x_4)$, the emission update
+commutes with pooling since pooled states have the same emission.
+The transition update commutes because all tagged states have the
+same exit probability, and the pooled entry weights are
+$a\mix(q,u,v)$ and $a(1-\mix(q,u,v))$. Induction on word length
+and summation prove the assertion.
+\end{proof}
+
+\begin{theorem}[Calibration and sharp bounds]\label{thm:bounds}
+Suppose $w$ is identified. For known $u\ne v$ the fraction is
+$q=(w-v)/(u-v)$ whenever the calibration is compatible. With
+$u\in[l,U]$, $v\in[j,V]$ and $j\le V<l\le U$, its identified
+set is
+\[
+ [0,1]\cap \left[\frac{w-V}{U-V},\frac{w-j}{l-j}\right].
+\]
+Under the sole calibration constraint $0<v<u<1$, every $q\in[0,1]$
+is compatible with the entire word law of any interior fork.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:tag} reduces the problem to $w=\mix(q,u,v)$.
+Solving for $q$ gives the known-calibration formula. At fixed $q$,
+monotonicity gives the mixture interval
+$[\mix(q,l,j),\mix(q,U,V)]$. Moving both propensities the same
+fraction of the way from the lower to the upper endpoints attains
+each intermediate value. This argument applies even when the bands
+overlap. Under separation, solving the endpoint inequalities yields
+the displayed set. For arbitrary $q$, take $t=w(1-w)$ and
+\[
+ u=w+(1-q)t,\qquad v=w-qt .
+\]
+Then $v\ge w^2>0$, $u\le1-(1-w)^2<1$, $u-v=t>0$ and the mixture
+is $w$.
+\end{proof}
+
+\begin{theorem}[Evidence at a known entry]\label{thm:entry}
+Assume $0<q,w<1$, $v<u$ and $w=\mix(q,u,v)$. Let $L,H\ge0$
+be likelihoods of evidence conditional on the low and high classes,
+respectively, independent of the origin given the class. For
+$L+H>0$ the posterior probability of within-population origin
+\[
+ q_*=\frac{q[uL+(1-u)H]}{wL+(1-w)H}
+\]
+exceeds $q$ exactly when $L>H$.
+\end{theorem}
+\begin{proof}
+Summing the joint weights for the two within-population states
+gives the numerator, and summing over all states gives the positive
+denominator. Subtract $q$ and multiply by the denominator. The
+result is $q(1-q)(u-v)(L-H)$.
+\end{proof}
+
+The extreme calibration $u=1,v=0$ makes the low class exactly
+the within-population class by assumption. Independent information
+about lineages can motivate a different calibration. For example,
+fastGEAR~\cite{gear} uses information across lineages to investigate
+recombination. A single conditional branch likelihood supplies only
+the mixture under the model above.
+
+\section{Detecting the number of hidden states}
+Arrange the four-symbol law as a matrix $H$ with
+$H_{uv}=L(\pi,P,p;uv)$ for $u,v\in\{00,01,10,11\}$.
+We first allow general transition matrices. Let $R(P)$ be the
+conditional pair matrix with row $i$ giving the distribution of
+$(Y_t,Y_{t+1})$ given $S_t=i$. With $q=Pp$ the row is
+\[
+ ((1-p_i)(1-q_i), (1-p_i)q_i, p_i(1-q_i), p_iq_i).
+\]
+Write $R^*(P)$ for the matrix obtained by interchanging the
+middle columns.
+
+\begin{lemma}[Interpolation]\label{lem:interpolate}
+For three states suppose $p$ and $q$ are nonconstant and the
+pairs $(p_i,q_i)$ are distinct. Then the moment rows
+$(1,p_i,q_i,p_iq_i)$ are linearly independent. So are the
+rows of $R(P)$ and $R^*(P)$ if $P\one=\one$.
+For nonsingular $P$ with unit row sums and distinct $p_i$, all
+these conclusions hold, and the future pair matrix $P R(P)$
+has rank three as well.
+\end{lemma}
+\begin{proof}
+Fix $i$ and name the other indices $j,k$. One can order them
+so $p_i\ne p_j$ and $q_i\ne q_k$. Indeed, if one of the other
+indices matches $i$ in one coordinate, it differs in the other,
+and the remaining index must differ in the first coordinate.
+If there is no match either order works. The bilinear polynomial
+$(x-p_j)(y-q_k)$ vanishes on the other pairs and is nonzero at
+$i$. Evaluating a linear relation on its coefficients forces
+the coefficient of row $i$ to vanish. Summing appropriate
+probability columns gives the moment coordinates in either bit
+order. Finally, if $Pp$ is constant, $P\one=\one$ and
+invertibility imply $p$ is constant. Distinct $p_i$ ensure
+distinct pairs. Left multiplication by $P$ preserves rank
+and advances the conditional pair by one step.
+\end{proof}
+
+\begin{lemma}[A general rank bound]\label{lem:split}
+For any $n$ hidden states, $\rk H\le n$, even with arbitrary
+weights, transition entries and initial row.
+\end{lemma}
+\begin{proof}
+Let row $u$ of $F$ be the forward row after reading $u$, including
+the final transition. Let column $v=v_1v_2$ of $G$ be
+$D_{v_1}P D_{v_2}P\one$. Expansion gives $H=FG$, a product
+through an $n$-dimensional space.
+\end{proof}
+
+\begin{lemma}[Stationary factorization]\label{lem:factor}
+Assume $P\one=\one$, $\pi P=\pi$ and all $\pi_i\ne0$. Write
+$D=\diag(\pi)$ and $Q=D^{-1}P^{\mathsf T}D$. Then $Q$ has unit
+row sums, $\det Q=\det P$, and
+\[
+ H=R^*(Q)^{\mathsf T}D P R(P).
+\]
+\end{lemma}
+\begin{proof}
+Stationarity gives the row sums of $Q$. Taking determinants in
+$DQ=P^{\mathsf T}D$ gives the determinant identity. In
+Lemma~\ref{lem:split} the terminal factor becomes $G=R(P)$.
+In the first factor replace $\pi_iP_{ij}$ by $\pi_j Q_{ji}$.
+Summing over the first state gives the conditional pair in reversed
+time, with columns reordered to keep the chronological word. Thus
+$F=R^*(Q)^{\mathsf T}DP$.
+\end{proof}
+
+\begin{theorem}[Four symbols detect order]\label{thm:rank}
+Take a stationary three-state model with positive stationary
+weights, nonconstant $p$ and nonsingular transition matrix.
+Suppose the pairs $(p_i,(Pp)_i)$ distinguish all states and so
+do $(p_i,(Qp)_i)$. Then $\rk H=3$, in particular when all
+$p_i$ are distinct. Every two-state model has $\rk H\le2$.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:factor}, $Q$ is invertible, so both $Pp$ and
+$Qp$ are nonconstant. Lemma~\ref{lem:interpolate} gives full row
+rank for both pair matrices. Multiplication by $DP$ preserves
+the column rank of the transposed first matrix. A product of a
+matrix of full column rank and one of full row rank has rank
+equal to their common inner dimension. The two-state bound is
+Lemma~\ref{lem:split}.
+\end{proof}
+
+\begin{corollary}[Tied means at the centre]\label{cor:fork}
+Every separated fork has $\rk H=3$, even if $p_0=p_1$ or
+$p_0=p_2$.
+\end{corollary}
+\begin{proof}
+Theorem~\ref{thm:stationary} gives $Q=P$ and invertibility.
+For $p_0=p_1$, the difference $(Pp)_0-(Pp)_1$ is
+$a(1-w)(p_2-p_1)>0$. For $p_0=p_2$, the difference
+$(Pp)_0-(Pp)_2$ is $aw(p_1-p_2)<0$.
+Theorem~\ref{thm:rank} applies in either case and when the means
+are distinct.
+\end{proof}
+
+\section{Moments of observable blocks}
+For a list of probes $x=(x_1,\ldots,x_k)$, a blank at time $i$
+contributes $1$, and a number $t$ contributes $Y_i-t$.
+Let $O(x)$ be the expected product. The conditional forecast is a
+column $F_x$, with $F_\varnothing=\one$. If $x$ begins with a probe
+$s$ followed by $x'$, then
+\[
+ F_x(i)=f_s(i)(P F_{x'})_i,\qquad
+ f_s(i)=\begin{cases}1& s\text{ blank},\\ p_i-s& s\text{ numeric}.\end{cases}
+ \qquad O(x)=\pi F_x.
+\]
+All subsequent calculations use word probabilities or these
+finite sums.
+
+\begin{lemma}[Observable products]\label{lem:observe}
+A length-$n$ word law determines $O(x)$ for every $k\le n$.
+At any fixed $t$, the length-$n$ products using blanks and $t$
+determine that word law.
+\end{lemma}
+\begin{proof}
+Summing both alternatives for the last bit gives the shorter word
+weight since $(D_0+D_1)P\one=\one$. Repeat as needed.
+Expanding the first probe over the first bit and iterating gives
+$O(x)$ as a linear combination of word probabilities, with the
+corresponding products as coefficients. Conversely the indicators
+of one and zero are $(Y_i-t)+t$ and $(1-t)-(Y_i-t)$. Multiply
+these identities and expand.
+\end{proof}
+
+Use the following scalar parameters for the interior fork,
+\[
+\begin{aligned}
+ \rho&=\pi_0=b/(a+b), &\sigma&=1-\rho, &m&=wp_1+(1-w)p_2,\\
+ \mu&=\rho p_0+\sigma m, &D&=p_0-m, & c&=-\rho D=m-\mu,\\
+ v&=w(1-w)(p_1-p_2)^2, &A&=\rho\sigma D^2, & B&=\sigma v,\\
+ \phi&=(\sigma-\rho)D, &t&=p_1+p_2-2m, &\psi&=c+t .
+\end{aligned}
+\]
+Here $D$ denotes the centre contrast. Define
+$g=(\sigma,-\rho,-\rho)^{\mathsf T}$,
+$h=(0,p_1-m,p_2-m)^{\mathsf T}$ and
+$F(x,y,s)=x\one+yg+sh$. The centred hidden mean is
+$f=p-\mu\one=Dg+h$. Write products of columns pointwise.
+
+\begin{lemma}[Contrast coordinates]\label{lem:frame}
+In the interior,
+\[
+ \pi F(x,y,s)=x,\qquad PF(x,y,s)=F(x,\alpha y,\beta s),
+\]
+\[
+ f F(x,y,s)=F(\rho\sigma D y+B s,\,
+              D x+\phi y-vs,\, x-\rho y+\psi s).
+\]
+\end{lemma}
+\begin{proof}
+Direct substitution gives $\pi g=\pi h=0$, $Pg=\alpha g$ and
+$Ph=\beta h$. The coordinate products satisfy
+\[
+ g^2=\rho\sigma\one+(\sigma-\rho)g,\qquad
+ gh=-\rho h,\qquad h^2=v(\sigma\one-g)+t h.
+\]
+For the last identity the satellite deviations sum to $t$ and
+have product $-v$. Expanding $fF$ gives the formula.
+\end{proof}
+
+Put $X_i=Y_i-\mu$, $C_k=\E X_0 X_k$,
+$T_{kl}=\E X_0 X_k X_{k+l}$ for $k,l\ge1$, and
+$J=\E X_0 X_1 X_2 X_3$.
+
+\begin{theorem}[Moment formulas]\label{thm:covariance}
+The observation mean is $\mu$. The hidden quantity
+$\sum_i\pi_i f_i(P^kf)_i$ is $A\alpha^k+B\beta^k$ for $k\ge0$.
+At positive gaps the observable moments are
+\[
+\begin{aligned}
+ C_k &= A\alpha^k+B\beta^k,\\
+ T_{kl}&= A\phi\alpha^{k+l}
+       + Bc(\alpha^k\beta^l+\alpha^l\beta^k)+B\psi\beta^{k+l},\\
+ J&= C_1^2+\rho\sigma\alpha(\phi D\alpha-v\beta)^2
+            +B\beta(c\alpha+\psi\beta)^2 .
+\end{aligned}
+\]
+\end{theorem}
+\begin{proof}
+The mean follows by summing against $\pi$. Start the centred forecast
+with $f=F(0,D,1)$. By Lemma~\ref{lem:frame}, propagation through
+$l$ steps and multiplication by $f$ gives
+\[
+ F(A\alpha^l+B\beta^l,\ \phi D\alpha^l-v\beta^l,\
+       c\alpha^l+\psi\beta^l).
+\]
+The first coordinate is the hidden quantity, which equals the
+observed covariance for $l\ge1$ by the forecast recursion. Propagate
+through another $k$ steps, multiply by $f$ and read off the first
+coordinate to obtain $T_{kl}$. For $J$, repeat with all gaps one.
+The middle pair gives the displayed coordinates with $l=1$,
+whose squares have multipliers $1,\rho\sigma\alpha,B\beta$ after
+the remaining operations. The zero-lag hidden variance concerns
+the emission mean, while the observed variance is $\mu(1-\mu)$.
+\end{proof}
+
+\begin{lemma}[Sufficient short moments]\label{lem:stats}
+For interior forks the four-symbol law is equivalent to
+\[
+ \mu,\ C_1,\ C_2,\ C_3,\ T_{11},\ T_{12},\ J .
+\]
+The five-symbol law supplies these and $C_4,T_{22}$.
+\end{lemma}
+\begin{proof}
+Lemma~\ref{lem:observe} gives each moment from the indicated law.
+For the converse, discard leading blanks by stationarity
+(Theorem~\ref{thm:stationary}) and trailing blanks by the unit row
+sums. Lemma~\ref{lem:frame} gives the empty product one and single
+centred product zero. Every remaining subset appears in the list,
+since $T_{21}=T_{12}$ by Theorem~\ref{thm:covariance}.
+Use the indicator expansion in Lemma~\ref{lem:observe}.
+\end{proof}
+
+\section{The binary boundary and sharp order tests}
+For $U,V>0$ and $0<d<1$, consider the binary model with
+\[
+ \pi'=\frac{(V,U)}{U+V},\quad
+ P'=(1-d)I+d\one\pi',\quad p'=(\mu-U,\mu+V).
+\]
+Both off-diagonal entries are in $(0,1)$. Write
+$F'(x,s)=(x-Us,x+Vs)^{\mathsf T}$. Then
+\[
+ \pi' F'(x,s)=x,\quad P' F'(x,s)=F'(x,(1-d)s),\quad
+ (p'-\mu\one)F'(x,s)=F'(UVs,x+(V-U)s).
+\]
+
+\begin{theorem}[Exact binary boundary]\label{thm:order}
+For an interior real fork with $0\le p_i\le1$ and $p_1\le p_2$,
+a stationary binary hidden model with interior transitions and
+valid emissions has the same laws at all lengths if and only if
+$p_1=p_2$ or $\alpha=0$. In the active singular case take
+$d=b$ and the positive $U,V$ satisfying $UV=B$, $V-U=\psi$.
+The reduced means lie within the range of the fork means.
+\end{theorem}
+\begin{proof}
+A separated fork is excluded by Corollary~\ref{cor:fork} and
+Lemma~\ref{lem:split}. Equal means reduce by
+Theorem~\ref{thm:projection}. When $\alpha=0$, applying $P$
+discards the $g$ coordinate in Lemma~\ref{lem:frame}. Consequently
+the constant and $h$ coordinates evolve on every blank and centred
+probe exactly as the two coordinates of $F'$ above, since
+$1-d=\beta$. Starting with $(1,0)$ and taking the stationary
+expectation proves equality of all products. Apply
+Lemma~\ref{lem:observe}.
+
+For active forks $B>0$. Set
+$U=(\sqrt{\psi^2+4B}-\psi)/2$ and $V=U+\psi$. For
+$m'=(1-w)p_1+wp_2$, expansion gives
+\[
+ (\mu-U-x)(\mu+V-x)=
+ \rho(p_0-x)(m'-x)+\sigma(p_1-x)(p_2-x).
+\]
+The right side is nonnegative at both endpoints of any interval
+containing all $p_i$. Since $\mu$ lies in that interval and
+$U,V>0$, the two reduced means do too.
+\end{proof}
+
+\begin{corollary}[Loss of identification]\label{cor:alias}
+The following strictly ordered forks with $a=b=1/2$ agree on
+every word,
+\[
+ \begin{array}{c|ccc}
+ w&p_0&p_1&p_2\\\midrule
+ 2/5&1/8&5/16&5/8\\
+ 25/49&31/160&9/32&47/80
+ \end{array}.
+\]
+\end{corollary}
+\begin{proof}
+In Theorem~\ref{thm:order}, both give
+$\mu=5/16$, $U=1/16$ and $V=3/16$. The common binary model has
+off-diagonal entries $1/8,3/8$ and means $1/4,1/2$.
+\end{proof}
+
+\begin{theorem}[A binary match through three observations]\label{thm:mimic}
+Suppose an active real fork has $0<C_2<C_1$, as holds whenever
+$\alpha\ge0$. Its three-symbol law has a stationary binary hidden
+representation with interior transitions and means in the range
+of the fork means. Take
+\[
+ 1-d=\frac{C_2}{C_1},\qquad UV=\frac{C_1^2}{C_2},\qquad
+ V-U=\frac{T_{11}}{C_2}.
+\]
+\end{theorem}
+\begin{proof}
+For $0\le\alpha<\beta<1$, the covariance formula in
+Theorem~\ref{thm:covariance} gives the strict inequalities since
+$A\ge0$ and $B>0$. Under the stated inequalities the displayed
+system gives $0<d<1$ and positive roots $U,V$, obtained by the
+quadratic formula. The binary coordinates $F'$ give covariances
+$UV(1-d)^k$ and consecutive triple $UV(1-d)^2(V-U)$.
+These match the required values. Stationarity from
+Theorem~\ref{thm:stationary} and $\pi'P'=\pi'$ account for all
+shifts. Lemma~\ref{lem:observe} gives equality of the three-bit laws.
+
+It remains to check the range of the binary means. Let $G=Pf$,
+and take expectations over $i\sim\pi$. In the coordinates of
+Lemma~\ref{lem:frame} the inner product of $F(x,y,s)$ and
+$F(x',y',s')$ is $xx'+\rho\sigma yy'+Bss'$, by direct summation.
+Using $G=F(0,\alpha D,\beta)$ and the product formula gives
+\[
+ \E G=0,\qquad \E G^2=C_2,\qquad \E fG=C_1,\qquad
+ \E fG^2=T_{11}.
+\]
+For any scalar $x$, put $s=\mu-x$. Expanding the square yields
+\[
+ \E\big[(p_i-x)(sG_i-C_1)^2\big]
+ =s^2(sC_2+T_{11})-sC_1^2
+ =s C_2(\mu-U-x)(\mu+V-x).
+\]
+At the minimum and maximum of the means the left side is respectively
+nonnegative and nonpositive. The mean $\mu$ is strictly between
+those endpoints, so the product of the last two factors is
+nonnegative at both. This gives the asserted range.
+\end{proof}
+
+\begin{corollary}[Exact short agreements]\label{cor:sharpfour}
+Each row in the following table specifies a fork and a binary
+model with equal three-symbol laws. The binary columns give the
+off-diagonal entries and emission means.
+\[
+\begin{array}{cccc}
+ (a,b,w)&p&(a',b')&p'\\\midrule
+ (1/8,3/8,1/2)&(1/2,3/8,5/8)&(3/16,3/16)&(7/16,9/16)\\
+ (1/2,1/3,1/3)&(1/8,3/8,1/2)&(2/7,3/7)&(5/24,1/2)
+\end{array}
+\]
+\end{corollary}
+\begin{proof}
+For each of the eight words $xyz$, evaluate
+$\pi D_x P D_y P D_z\one$ with the indicated parameters and
+the corresponding binary expression. The common numerators
+in lexicographic order are
+\[
+ \begin{array}{c|rrrrrrrr}
+ \text{denominator}&000&001&010&011&100&101&110&111\\\midrule
+ 32768&4201&4071&4041&4071&4071&4041&4071&4201\\
+ 23040&7291&3341&3245&1675&3341&1579&1675&893
+ \end{array}
+\]
+by rational multiplication.
+\end{proof}
+
+Both forks are separated. Corollary~\ref{cor:fork} and
+Lemma~\ref{lem:split} distinguish them from the indicated binary
+models at length four. The second example has
+$0<p_0<p_1<p_2<3/4$.
+
+\section{Recovering all fork parameters}
+We first recover the parameters from the formulas for the moments.
+The sign of the centre contrast $D$ is part of the inverse.
+
+\begin{lemma}[Resolving the modes]\label{lem:modes}
+For separated forks the covariance determinant
+$\Delta=C_1 C_3-C_2^2$ vanishes exactly when $D=0$.
+If $D\ne0$, the values $C_1,\ldots,C_4,T_{11},T_{12},T_{22}$
+determine $\alpha,\beta,A,B,c$.
+\end{lemma}
+\begin{proof}
+Expansion gives
+\[
+ \Delta=AB\alpha\beta(\alpha-\beta)^2,\qquad
+ T_{22}-(\alpha+\beta)T_{12}+\alpha\beta T_{11}
+ =-B\alpha\beta(\alpha-\beta)^2 c .
+\]
+Here $B,\beta>0$, $\alpha\ne0$ and $\beta-\alpha=a>0$.
+Thus $\Delta=0$ exactly when $A=0$, equivalently $D=0$.
+For $\Delta\ne0$ solve
+\[
+ \begin{pmatrix} C_2&-C_1\\ C_3&-C_2\end{pmatrix}
+ \binom{\alpha+\beta}{\alpha\beta}
+ =\binom{C_3}{C_4}.
+\]
+The geometric sequences give the equations and $\Delta$ is
+the determinant. Assign the roots in increasing order. The
+first two covariances recover $A,B$ with determinant
+$\alpha\beta(\beta-\alpha)$. The second expansion then recovers
+the signed shift $c$.
+\end{proof}
+
+\begin{lemma}[A vanishing contrast]\label{lem:flat}
+Among active forks with $D=0$, the values $C_1,C_2,T_{11},J$
+determine $\alpha,\beta,B,c$, even if $\alpha=0$.
+\end{lemma}
+\begin{proof}
+Here $c=A=0$, so
+$\beta=C_2/C_1$, $B=C_1/\beta$ and
+$\psi=T_{11}/(B\beta^2)$. All denominators are positive.
+The fourth moment satisfies
+\[
+ X=\frac{J/\beta^2-B^2-B\beta\psi^2}{B^2}
+    =\frac{\alpha\rho}{\sigma}
+    =\frac{\alpha b}{\beta-\alpha}.
+\]
+Indeed the part left after subtraction is
+$\rho\sigma\alpha v^2$. Recover $b=1-\beta$ and
+$\alpha=\beta X/(X+b)$, with $X+b=b\beta/a>0$.
+\end{proof}
+
+\begin{lemma}[Recovering classes]\label{lem:inverse}
+For an active fork, $\alpha,\beta,B,c,\mu,T_{11}$
+determine all the parameters.
+\end{lemma}
+\begin{proof}
+Set $a=\beta-\alpha$, $b=1-\beta$, $\rho=b/(a+b)$.
+Then $m=\mu+c$, $D=-c/\rho$ and $p_0=m+D$.
+Compute $A,\phi$ from these quantities and put
+\[
+ v=B/\sigma,\qquad
+ \psi=\frac{T_{11}-A\phi\alpha^2-2Bc\alpha\beta}{B\beta^2}.
+\]
+The deviations $p_1-m,p_2-m$ sum to $\psi-c$ and have product
+$-v$. Take the ordered roots of $x^2-(\psi-c)x-v=0$, add $m$
+to each and recover $w=(p_2-m)/(p_2-p_1)$.
+\end{proof}
+
+\begin{theorem}[Unanchored inverse]\label{thm:five}
+The five-symbol law uniquely determines a separated real fork among
+all interior forks with $p_1\le p_2$. If its $D=0$, the four-symbol
+law suffices within the separated family.
+\end{theorem}
+\begin{proof}
+For the five-symbol assertion, marginalize to four symbols by the
+unit row sums in Theorem~\ref{thm:stationary}. The common block
+has rank three by Corollary~\ref{cor:fork}. A competing fork with
+equal class means or a singular transition would have a binary
+representation by Theorem~\ref{thm:order}, contradicting
+Lemma~\ref{lem:split}. Thus both forks are separated.
+Read the moments by Lemma~\ref{lem:stats}. Lemma~\ref{lem:modes}
+detects the zero-contrast case from four symbols. In that case
+Lemma~\ref{lem:flat} uses only the four-symbol moments. Otherwise
+Lemma~\ref{lem:modes} recovers both modes and the shift from
+five-symbol moments. Finish with Lemma~\ref{lem:inverse}.
+\end{proof}
+
+\begin{theorem}[Sharpness at strictly ordered means]\label{thm:sharp}
+Even for $0<p_0<p_1<p_2<3/4$ and $\alpha>0$, four symbols can
+give identical laws for distinct forks.
+\end{theorem}
+\begin{proof}
+Use these two rows, with $x=\sqrt{2464}$ and $y=\sqrt{1953}$,
+\[
+\begin{array}{cccl}
+ a&b&w&170\,p\\\midrule
+ 4/9&1/2&(x+13)/(2x)&(9,73-x,73+x)\\
+ 2/9&4/9&(y-3)/(2y)&(15,66-y,66+y).
+\end{array}
+\]
+The bounds $49<x<50$ and $44<y<45$ verify the strict
+inequalities. The ordered modes are $(1/18,1/2)$ and
+$(1/3,5/9)$. For satellite means $m+t_0\pm x_0$ and weight
+$(x_0+t_0)/(2x_0)$, the mean is $m$, variance $x_0^2-t_0^2$
+and deviation sum $2t_0$. Thus the two rows have
+$(170m,170^2v,170t)$ equal to $(60,2295,26)$ and
+$(69,1944,-6)$. Substitution yields the shared moments below.
+Each moment is multiplied by $170$ to the power of its degree.
+\[
+ \begin{array}{ccccccc}
+ \mu&C_1&C_2&C_3&T_{11}&T_{12}&J\\\midrule
+ 33&576&272&1216/9&15936&22816/3&773632
+ \end{array}
+\]
+Lemma~\ref{lem:stats} gives identical four-symbol laws.
+Theorem~\ref{thm:five} distinguishes them at length five. In
+particular the scaled $C_4$ values are $5468/81$ and $5648/81$.
+\end{proof}
+
+\section{What changes at a known branch length?}
+When the branch length is fixed, $p_0$ is known. The following
+identity uses the contrast $Z=p_0-\mu$ to avoid solving a
+recurrence for both eigenvalues.
+
+\begin{theorem}[Known centre]\label{thm:known}
+Let an active fork have $p_0\notin\{p_1,p_2\}$. Its four-symbol law
+determines all parameters among interior forks with that $p_0$
+and $p_1\le p_2$.
+This holds at singular transitions too. In particular, for
+\[
+ R=ZT_{11}-Z^2 C_2+C_1^2
+\]
+one has
+\[
+ R=-B\sigma\beta^2(p_0-p_1)(p_0-p_2),\qquad
+ R\beta=ZT_{12}-Z^2 C_3+C_1C_2 .
+\]
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:stats}, the left pivot $R$ and the right
+side of the second equality are observable. Substitute
+$Z=\sigma D$ into the moment expressions. In $R$, the terms
+in $\alpha^2$ and $\alpha\beta$ cancel, leaving
+$-B\sigma\beta^2(D^2-Dt-v)$, which factors as stated.
+In $ZT_{12}-Z^2 C_3+C_1C_2$ the same cancellation leaves
+$-B\sigma\beta^3(D^2-Dt-v)$. Hence $R\ne0$ and $\beta$ is
+determined. The same pivot precludes a candidate with $p_1=p_2$,
+which would have $B=0$. If $Z=0$, then $D=0$ in every candidate, so
+Lemma~\ref{lem:flat} applies. Otherwise
+\[
+ \beta C_1-C_2=\alpha(\beta-\alpha)A=\alpha b Z^2
+\]
+gives $\alpha$. Compute $D=Z/\sigma$, $c=-\rho D$,
+$B=(C_1-\alpha A)/\beta$, and finish in either case by
+Lemma~\ref{lem:inverse}.
+\end{proof}
+
+\begin{corollary}[Sharpness at a known centre]\label{cor:fixed}
+Three-symbol laws can agree at fixed $p_0$ even with fixed
+$a,p_2$, positive modes and $p_0<p_1<p_2$.
+\end{corollary}
+\begin{proof}
+Take $a=1/2$, $p_0=1/8$, $p_2=5/8$.
+Choose $(b,w,p_1)$ equal to $(2/5,1/2,3/8)$ or
+$(3/10,7/9,23/56)$. Multiplication of the forward factors gives,
+in lexicographic order in both cases, the probabilities
+\[
+ (2377,1103,1063,577,1103,537,577,343)/7680.
+ \qedhere
+\]
+\end{proof}
+
+\begin{corollary}[Source parameters]\label{cor:branch}
+In the positive-rate source family with ordered import times,
+the five-symbol law of a nonsingular model identifies
+$\ell,r,d,\nu_1,\nu_2,w$ even against singular competitors. With fixed $\ell$ distinct from both import times, four
+symbols identify the remaining parameters on the entire family.
+\end{corollary}
+\begin{proof}
+Lemma~\ref{lem:source} gives active forks and converts distinct
+times to distinct means. Apply Theorem~\ref{thm:five} or
+Theorem~\ref{thm:known}, respectively, followed by
+Theorem~\ref{thm:realize}.
+\end{proof}
+
+\begin{theorem}[Calibrated origin]\label{thm:calibrated}
+Fix $v<u$ as in Section~\ref{sec:origin}. Among tagged models
+whose pooled fork is separated, the five-symbol law identifies
+both the fork and the within-population fraction $q$. For the
+source parametrization, the same conclusion holds against any
+competing source when the true fork is nonsingular. At a fixed
+length $\ell$ distinct from the true import times, four symbols
+suffice even when the true transition is singular.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:tag} gives the pooled law.
+Use Theorem~\ref{thm:five} for the fork parameters or
+Corollary~\ref{cor:branch} for the source parameters, including
+$w$. Apply the known-calibration formula in
+Theorem~\ref{thm:bounds}.
+\end{proof}
+
+\section{Relation to existing results and scope}
+Allman, Matias and Rhodes~\cite[Theorem~6]{amr} give generic
+identifiability from five observations for a three-state binary
+hidden Markov model. Sch\"onhuth~\cite[Theorem~7.1]{schoen}
+gives a generic reconstruction algorithm using finite matrices of
+word probabilities. Alexandrovich, Holzmann and
+Leister~\cite[Theorem~1]{ahl} obtain identification up to
+permutation from seven observations for three states, assuming
+stationarity, an ergodic chain of full rank and distinct emission
+laws. Their setting allows general emission distributions.
+A generic conclusion on unrestricted transitions need not hold
+on a constrained family with structural zeros. The explicit
+inverse here applies throughout the separated fork family, allows
+ties with the centre and provides length bounds with matching
+examples.
+
+The effective model chooses one class at entry and gives both
+classes equal persistence. Unequal persistence, overlapping imports
+and varying calibration across sites require other assumptions.
+The block lengths concern exact population probabilities.
+Estimating a block law from one observed sequence has sampling
+error, and the inverses can be ill-conditioned near vanishing
+denominators. Empirical model comparison and external calibration
+for a particular population remain separate statistical tasks.
+
+The formal statements cover the probability identities, rank,
+existence of reductions, short-block inverses and calibration
+results. Real parameters are used for the source transformation
+and the existence statements involving square roots. The
+algebraic results also apply to rational inputs. The accompanying
+calculations compare exact synthetic word tables with enumeration,
+evaluate the sharpness examples and check the inverse by forward
+reconstruction. Interpreting a class propensity as a property of
+a population requires independent evidence.
 
 \begin{thebibliography}{9}
 \bibitem{source}
 X. Didelot, D. Falush and D. J. Wilson.
-\emph{Bayesian phylogenetic inference accounting for recombination in whole bacterial genomes}.
-bioRxiv, 2026.
+Bayesian phylogenetic inference accounting for recombination
+in whole bacterial genomes. \emph{bioRxiv}, 2026.
 \href{https://doi.org/10.64898/2026.11.04.764181}{doi:10.64898/2026.11.04.764181}.
 
 \bibitem{ml}
 X. Didelot and D. J. Wilson.
-ClonalFrameML: Efficient Inference of Recombination in Whole Bacterial Genomes.
-\emph{PLOS Computational Biology} 11(2), e1004041, 2015.
+ClonalFrameML: Efficient inference of recombination in whole
+bacterial genomes. \emph{PLOS Computational Biology} 11, e1004041, 2015.
 \href{https://doi.org/10.1371/journal.pcbi.1004041}{doi:10.1371/journal.pcbi.1004041}.
 
 \bibitem{native}
-ClonalFrame2, release source consulted at
-\href{https://github.com/xavierdidelot/ClonalFrame2/blob/5bfa6027291203369264b1a1cf726ca3580c554e/src/Tree.cpp#L168-L221}{revision \texttt{5bfa602}}.
+X. Didelot. ClonalFrame2, \texttt{Tree::likelihood\_anc\_rec}.
+\href{https://github.com/xavierdidelot/ClonalFrame2/blob/5bfa6027291203369264b1a1cf726ca3580c554e/src/Tree.cpp#L455-L524}{\texttt{src/Tree.cpp}, lines 455--524, revision \texttt{5bfa602}}.
+
+\bibitem{gear}
+R. Mostowy et al.
+Efficient inference of recent and ancestral recombination within
+bacterial populations. \emph{Molecular Biology and Evolution} 34,
+1167--1182, 2017.
+\href{https://doi.org/10.1093/molbev/msx066}{doi:10.1093/molbev/msx066}.
 
 \bibitem{amr}
 E. S. Allman, C. Matias and J. A. Rhodes.
-Identifiability of parameters in latent structure models with many observed variables.
-\emph{Annals of Statistics} 37(6A), 3099--3132, 2009.
+Identifiability of parameters in latent structure models with many
+observed variables. \emph{Annals of Statistics} 37, 3099--3132, 2009.
 \href{https://doi.org/10.1214/09-AOS689}{doi:10.1214/09-AOS689}.
-
-\bibitem{ahl}
-G. Alexandrovich, H. Holzmann and A. Leister.
-Nonparametric identification and maximum likelihood estimation for hidden Markov models.
-\emph{Biometrika} 103(2), 423--434, 2016.
-\href{https://doi.org/10.1093/biomet/asw001}{doi:10.1093/biomet/asw001}.
 
 \bibitem{schoen}
 A. Sch\"onhuth.
-Generic Identification of Binary-Valued Hidden Markov Processes.
-\emph{Journal of Algebraic Statistics} 5(1), 72--99, 2014.
-\href{https://arxiv.org/abs/1101.3712}{Preprint}.
+Generic identification of binary-valued hidden Markov processes.
+\emph{Journal of Algebraic Statistics} 5, 72--99, 2014.
+\href{https://arxiv.org/abs/1101.3712}{arXiv:1101.3712}.
+
+\bibitem{ahl}
+G. Alexandrovich, H. Holzmann and A. Leister.
+Nonparametric identification and maximum likelihood estimation for
+hidden Markov models. \emph{Biometrika} 103, 423--434, 2016.
+\href{https://doi.org/10.1093/biomet/asw001}{doi:10.1093/biomet/asw001}.
 \end{thebibliography}
 \end{document}

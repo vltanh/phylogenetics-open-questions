@@ -1,4 +1,8 @@
-import IndependentSwitching.Words
+module
+
+public import IndependentSwitching.Words
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators
@@ -9,6 +13,7 @@ namespace IndependentSwitching
 variable {S T A W : Type*} [Fintype S] [Fintype T]
   [DecidableEq S] [DecidableEq T]
 
+omit [Fintype S] [Fintype T] [DecidableEq S] [DecidableEq T] in
 /-- Equality of bilinear forms on generators extends to every finitely supported combination. -/
 theorem bilinear_combinations_eq
     (f : W → S → ℝ) (g : W → T → ℝ)
@@ -28,7 +33,7 @@ theorem bilinear_combinations_eq
   by_cases h : j = i
   · subst j
     simp
-  · simp [Pi.single_apply, h, Ne.symm h]
+  · simp [h]
 
 /-- Transferring a coordinate indicator through equal observable moments gives a nonzero
 simultaneous eigenvector in the other hidden-state space. -/
@@ -132,9 +137,7 @@ theorem frame_emissions_equiv
     exact (hφ i).symm.trans hi.symm
   exact ⟨Equiv.ofBijective φ ⟨hinj, hsurj⟩, hφ⟩
 
-/-- Full finite-word laws determine a finite symmetric HMM, up to a hidden-state
-permutation, whenever its transition is nonsingular and its emissions are distinct.
-Neither a common state count nor ergodicity is assumed. -/
+/-- `thm:hmm` Separation and nonsingularity imply hidden state identification. -/
 theorem hmm_identifiable [Fintype A] [Nonempty S] [Nonempty T]
     (M : Model S A) (N : Model T A)
     (hPM : Nonsingular M) (hPN : Nonsingular N)
@@ -199,6 +202,7 @@ theorem hmm_identifiable [Fintype A] [Nonempty S] [Nonempty T]
   rw [← hw] at hvalue
   exact mul_left_cancel₀ (ne_of_gt (uniformWeight_pos (S := S))) hvalue
 
+/-- `thm:hmm` The observed law determines the state count in this class. -/
 theorem state_count_identifiable [Fintype A] [Nonempty S] [Nonempty T]
     (M : Model S A) (N : Model T A)
     (hPM : Nonsingular M) (hPN : Nonsingular N)
@@ -207,8 +211,7 @@ theorem state_count_identifiable [Fintype A] [Nonempty S] [Nonempty T]
   obtain ⟨e, _, _⟩ := hmm_identifiable M N hPM hPN hEM hEN hLaw
   exact Fintype.card_congr e
 
-/-- Failure of state isomorphism is witnessed by an actual finite observed word.
-This does not assert a target-sized block bound against arbitrarily larger models. -/
+/-- `thm:hmm` A finite word separates nonisomorphic models in this class. -/
 theorem finite_word_witness [Fintype A] [Nonempty S] [Nonempty T]
     (M : Model S A) (N : Model T A)
     (hPM : Nonsingular M) (hPN : Nonsingular N)

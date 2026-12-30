@@ -11,14 +11,6 @@ namespace FilteredBinary.Single
 set_option maxRecDepth 4096
 set_option maxHeartbeats 1600000
 
-/-- The ten affine faces of the positive single-cherry chart. -/
-def affineFaces (R S T H D K z w : ℝ) : Fin 10 → ℝ :=
-  ![z-1, w-1, z-S, w-R+D, w-R-D,
-    R*z+S*w-R*S-T-K+S*D,
-    (T+H+K+S*D)*z-S*(T+K)-w+R-D,
-    (T+K-H)*w+(D*(R+D)-1)*z+S-(R+D)*(T+K),
-    (1-D)*w-R, (1+D)*w-R]
-
 /-- Exact affine inequalities for an already compatible chart. -/
 theorem chart_interior_iff_affine (R S T H D K z w : ℝ)
     (hz : 1 < z) (hw : 1 < w) (hrel : H=S*w-R*z)
@@ -99,9 +91,6 @@ theorem chart_interior_iff_affine (R S T H D K z w : ℝ)
       exact (mul_pos_iff_of_pos_right hC).1 hep
     exact ⟨hx0,hx1,hy0,hy1,hA,hB,hE,hC,hF,hclt,
       iu.2 (hall 6),iv.2 (hall 7),id.2 (hall 8),ie.2 (hall 9)⟩
-
-def affineFace (q : Coordinates) (z : ℝ) : Fin 10 → ℝ :=
-  affineFaces (r q) (s q) (t q) (h q) (delta q) (k q) z (fiberY q z)
 
 /-- On every singular fiber, positivity is exactly ten strict affine tests. -/
 theorem fiber_admissible_iff_affine (q : Coordinates) (hq : Admissible q)
@@ -205,7 +194,7 @@ theorem linear_pos_iff_bounds (m b z : ℝ) :
     · have ht := (div_lt_iff₀ hm).1 (hp hm)
       nlinarith
 
-/-- Exact strict lower/upper bounds; zero slopes impose only an intercept test. -/
+/-- Exact strict lower and upper bounds with a separate test for zero slopes. -/
 theorem fiber_domain_bounds (q : Coordinates) (hq : Admissible q)
     (hd : determinant q=0) (z : ℝ) :
     (Admissible (fiber q z) ∧ 1 < z ∧ 1 < fiberY q z) ↔
@@ -219,7 +208,7 @@ theorem fiber_domain_bounds (q : Coordinates) (hq : Admissible q)
   rw [affineFace_linear]
   exact linear_pos_iff_bounds _ _ _
 
-/-- The complete positive domain is closed under interpolation, not just locally connected. -/
+/-- The positive domain is closed under interpolation. -/
 theorem fiber_domain_interpolation (q : Coordinates) (hq : Admissible q)
     (hd : determinant q=0) (a b θ : ℝ)
     (ha : Admissible (fiber q a) ∧ 1 < a ∧ 1 < fiberY q a)

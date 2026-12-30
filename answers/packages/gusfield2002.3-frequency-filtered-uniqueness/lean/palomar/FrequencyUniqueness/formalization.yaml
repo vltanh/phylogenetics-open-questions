@@ -1,15 +1,16 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: v0.4
 project:
-  name: A site-count-independent uniqueness bound for frequency-filtered perfect-phylogeny haplotyping
+  name: When is perfect phylogeny haplotyping unique under the coalescent?
   authors:
   - The-Anh Vu-Le
   responsible_maintainers:
   - The-Anh Vu-Le
   license: Apache-2.0
-  description: Uniform finite-sample uniqueness bound for any compatible binary matrix with an allele-count
-    floor, via disjoint minimal state shores and exact random-matching counts. Includes an exponential
-    envelope and private-mutation ambiguity. Manually audited Lean draft; kernel and Comparator not run.
+  description: Failure of high-probability haplotype uniqueness in unfiltered Kingman samples above the proposed
+    m log m scale. Independent placement and conditioned Poisson mutations give distinct bounds. A fixed minor
+    allele frequency gives exponential convergence to uniqueness under uniform pairing.
+repository:
+  role: substantive-development
 classification:
   arxiv:
   - math.CO
@@ -20,32 +21,31 @@ classification:
   - 05A19
   - 92D15
 sources:
-- title: A site-count-independent uniqueness bound for frequency-filtered perfect-phylogeny haplotyping
+- title: When is perfect phylogeny haplotyping unique under the coalescent?
   authors:
   - The-Anh Vu-Le
   type: original-proof
-  location: docs/paper.tex, Lemma 1 through Proposition 7
-  relationship: formalizes
-  note: AI-assisted draft. The contribution is the minimal-shore finite-matching bound; established ingredients
-    and earlier empirical observations are credited.
+  location: docs/paper.tex
+  relationship: other
+  note: Private mutations, conditional sampling bounds, quadratic counterexamples and a frequency-filtered matching
+    bound.
 - title: 'Haplotyping as Perfect Phylogeny: Conceptual Framework and Efficient Solutions'
   authors:
   - Dan Gusfield
   type: article
   location: RECOMB 2002, 166–175, concluding uniqueness discussion
   relationship: background
-  note: Source of gusfield2002.3. The present result addresses frequency-filtered matrices and does not
-    settle every unfiltered coalescent interpretation.
+  note: The known-zero perfect phylogeny criterion is on p. 168 and the conjecture on p. 172.
   author_endorsement: not-contacted
 - title: Empirical Exploration of Perfect Phylogeny Haplotyping and Haplotypers
   authors:
   - Ren Hua Chung
   - Dan Gusfield
   type: article
-  location: 'COCOON 2003, LNCS 2697, 5–19; author PDF accessed 2026-11-29: §4 p.8 and §6.1 pp.9–10'
+  location: COCOON 2003, LNCS 2697, 5–19
   relationship: background
-  note: Uniform pairing and explicit 5% minimum-allele restriction. The manuscript version and section
-    locators are recorded in docs/source-audit.md.
+  note: Section 4 uses uniform pairing. Section 6.1 describes a frequency restriction and low uniqueness in
+    unfiltered samples.
   author_endorsement: not-contacted
 - title: 'Haplotyping as Perfect Phylogeny: A Direct Approach'
   authors:
@@ -56,18 +56,17 @@ sources:
   id: doi:10.1089/10665270360688048
   type: article
   location: Journal of Computational Biology 10 (2003), 323–340, Theorem 13
-  relationship: adapts
-  note: Classical both-homozygotes uniqueness criterion, explicitly credited and reproved in the actual
-    matrix model.
+  relationship: background
+  note: Theorem 13 gives the both-homozygotes criterion.
   author_endorsement: not-contacted
 - title: Fast Perfect Phylogeny Haplotype Inference
   authors:
   - Peter Damaschke
   id: doi:10.1007/978-3-540-45077-1_18
   type: article
-  location: FCT 2003, LNCS 2751, 183–194; primary institutional abstract
+  location: FCT 2003, LNCS 2751, 183–194
   relationship: background
-  note: Prior probabilistic haplotype reconstruction; no claim of first probabilistic PPH theory.
+  note: Probabilistic haplotype reconstruction under population assumptions.
   author_endorsement: not-contacted
 - title: Perfect Phylogeny and Haplotype Assignment
   authors:
@@ -77,8 +76,7 @@ sources:
   type: article
   location: RECOMB 2004, Appendix Theorem 5
   relationship: background
-  note: Prior reconstruction under complete-haplotype frequency and masking assumptions. Our finite conditional
-    theorem bounds allele shores instead.
+  note: Theorem 5 in the appendix treats complete haplotype frequencies and masking.
   author_endorsement: not-contacted
 - title: 'Computational Problems in Perfect Phylogeny Haplotyping: Xor-Genotypes and Tag SNPs'
   authors:
@@ -87,107 +85,586 @@ sources:
   - Ron Shamir
   - Itsik Pe'er
   type: article
-  location: CPM 2004, LNCS 3109, 14–31; Theorem 1 and §2.3
+  location: CPM 2004, LNCS 3109, 14–31
   relationship: background
-  note: Four-gamete characterization and empirical antecedent for site-count-independent sample requirements
-    in the related XOR model.
+  note: Theorem 1 gives the four-gamete criterion. Section 2.3 discusses XOR-genotype experiments.
   author_endorsement: not-contacted
+- title: ms, a program for generating samples under neutral models
+  authors:
+  - Richard R. Hudson
+  type: other
+  location: https://gtpb.github.io/PGDH19/assets/msdoc.pdf
+  relationship: background
+  note: Page 6 distinguishes fixed segregating sites and conditioning under a fixed mutation rate.
+- title: Lecture Notes on Computational and Mathematical Population Genetics
+  authors:
+  - Yun S. Song
+  type: other
+  location: https://people.eecs.berkeley.edu/~yss/Pub/CMPG_lecture_notes.pdf
+  relationship: background
+  note: The Kingman clock and merger conventions appear in Chapters 1 and 2.
 related_formalizations: []
 status:
-  scope: >-
-    Classical four-gamete matrices, minimal shores, actual genotype phasing, uniform
-    permutation probabilities, finite and exponential bounds, and private mutations.
-    The pinned Lean build and transitive axiom audit passed. Comparator accepted
-    all 12 targets using Lean and NanoDa. The standalone Challenge retains
-    intentional theorem placeholders.
+  scope: Negative answer to gusfield2002.3 in the unfiltered Kingman model. On n = m² with even m, fixed-site
+    uniqueness tends to zero and conditioned Poisson ambiguity has lower limit at least 1/36. The Lean results
+    use measurable rooted lengths with specified clock and pair laws or rooted matrix laws with projected merger
+    probabilities. Under a fixed allele floor uniform pairing gives exponential decay of ambiguity.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
   - propext
-  - Classical.choice
   - Quot.sound
+  - Classical.choice
+  axiom_audit_status: The project declaration audit accepts only the listed axioms. Lean, verified Con-Ron and
+    NanoDa accept the solution exports.
+  main_results:
+  - declaration: FrequencyUniquenessChallenge.minimal_cover
+    file: palomar/FrequencyUniqueness/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FrequencyUniqueness/comparator.json
+    literature_dependencies: &id001 []
+  - declaration: FrequencyUniquenessChallenge.disjoint_witnesses
+    file: palomar/FrequencyUniqueness/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FrequencyUniqueness/comparator.json
+    literature_dependencies: *id001
+  - declaration: FrequencyUniquenessChallenge.witness_budget
+    file: palomar/FrequencyUniqueness/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FrequencyUniqueness/comparator.json
+    literature_dependencies: *id001
+  - declaration: FrequencyUniquenessChallenge.homozygote_uniqueness
+    file: palomar/FrequencyUniqueness/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FrequencyUniqueness/comparator.json
+    literature_dependencies: *id001
+  - declaration: FrequencyUniquenessChallenge.witness_certificate
+    file: palomar/FrequencyUniqueness/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FrequencyUniqueness/comparator.json
+    literature_dependencies: *id001
+  - declaration: FrequencyUniquenessChallenge.fixed_shore_probability
+    file: palomar/FrequencyUniqueness/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FrequencyUniqueness/comparator.json
+    literature_dependencies: *id001
+  - declaration: FrequencyUniquenessChallenge.no_hit_probability_le
+    file: palomar/FrequencyUniqueness/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FrequencyUniqueness/comparator.json
+    literature_dependencies: *id001
+  - declaration: FrequencyUniquenessChallenge.fixed_shore_product
+    file: palomar/FrequencyUniqueness/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FrequencyUniqueness/comparator.json
+    literature_dependencies: *id001
+  - declaration: FrequencyUniquenessChallenge.fixed_shore_exponential
+    file: palomar/FrequencyUniqueness/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FrequencyUniqueness/comparator.json
+    literature_dependencies: *id001
+  - declaration: FrequencyUniquenessChallenge.data_dependent_bound
+    file: palomar/FrequencyUniqueness/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FrequencyUniqueness/comparator.json
+    literature_dependencies: *id001
+  - declaration: FrequencyUniquenessChallenge.uniform_frequency_bound
+    file: palomar/FrequencyUniqueness/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FrequencyUniqueness/comparator.json
+    literature_dependencies: *id001
+  - declaration: FrequencyUniquenessChallenge.rooted_implies_compatible
+    file: palomar/FrequencyUniqueness/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FrequencyUniqueness/comparator.json
+    literature_dependencies: *id001
+  - declaration: FrequencyUniquenessChallenge.unique_rooted
+    file: palomar/FrequencyUniqueness/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FrequencyUniqueness/comparator.json
+    literature_dependencies: *id001
+  - declaration: FrequencyUniquenessChallenge.rooted_failure_subset
+    file: palomar/FrequencyUniqueness/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FrequencyUniqueness/comparator.json
+    literature_dependencies: *id001
+  - declaration: FrequencyUniquenessChallenge.rooted_filtered
+    file: palomar/FrequencyUniqueness/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FrequencyUniqueness/comparator.json
+    literature_dependencies: *id001
+  - declaration: FrequencyUniquenessChallenge.exponential_frequency_bound
+    file: palomar/FrequencyUniqueness/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FrequencyUniqueness/comparator.json
+    literature_dependencies: *id001
+  - declaration: FrequencyUniquenessChallenge.balanced_rate
+    file: palomar/FrequencyUniqueness/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FrequencyUniqueness/comparator.json
+    literature_dependencies: *id001
+  - declaration: FrequencyUniquenessChallenge.balanced_limit
+    file: palomar/FrequencyUniqueness/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FrequencyUniqueness/comparator.json
+    literature_dependencies: *id001
+  - declaration: FrequencyUniquenessChallenge.relocate_compatible
+    file: palomar/FrequencyUniqueness/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FrequencyUniqueness/comparator.json
+    literature_dependencies: *id001
+  - declaration: FrequencyUniquenessChallenge.private_mutation_obstruction
+    file: palomar/FrequencyUniqueness/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FrequencyUniqueness/comparator.json
+    literature_dependencies: *id001
+  - declaration: FrequencyUniquenessChallenge.relocate_rooted
+    file: palomar/FrequencyUniqueness/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FrequencyUniqueness/comparator.json
+    literature_dependencies: *id001
+  - declaration: FrequencyUniquenessChallenge.private_separation
+    file: palomar/FrequencyUniqueness/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FrequencyUniqueness/comparator.json
+    literature_dependencies: *id001
+  - declaration: FrequencyUniquenessChallenge.clade_compatibility
+    file: palomar/FrequencyUniqueness/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FrequencyUniqueness/comparator.json
+    literature_dependencies: *id001
+  - declaration: FrequencyUniquenessChallenge.pendant_delay
+    file: palomar/FrequencyUniqueness/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FrequencyUniqueness/comparator.json
+    literature_dependencies: *id001
+  - declaration: FrequencyUniquenessChallenge.sum_weights
+    file: palomar/FrequencyUniqueness/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FrequencyUniqueness/comparator.json
+    literature_dependencies: *id001
+  - declaration: FrequencyUniquenessChallenge.miss_formula
+    file: palomar/FrequencyUniqueness/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FrequencyUniqueness/comparator.json
+    literature_dependencies: *id001
+  - declaration: FrequencyUniquenessChallenge.miss_nonneg
+    file: palomar/FrequencyUniqueness/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FrequencyUniqueness/comparator.json
+    literature_dependencies: *id001
+  - declaration: FrequencyUniquenessChallenge.miss_le_one
+    file: palomar/FrequencyUniqueness/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FrequencyUniqueness/comparator.json
+    literature_dependencies: *id001
+  - declaration: FrequencyUniquenessChallenge.miss_bound
+    file: palomar/FrequencyUniqueness/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FrequencyUniqueness/comparator.json
+    literature_dependencies: *id001
+  - declaration: FrequencyUniquenessChallenge.marked_mass
+    file: palomar/FrequencyUniqueness/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FrequencyUniqueness/comparator.json
+    literature_dependencies: *id001
+  - declaration: FrequencyUniquenessChallenge.success_range
+    file: palomar/FrequencyUniqueness/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FrequencyUniqueness/comparator.json
+    literature_dependencies: *id001
+  - declaration: FrequencyUniquenessChallenge.block_bound
+    file: palomar/FrequencyUniqueness/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FrequencyUniqueness/comparator.json
+    literature_dependencies: *id001
+  - declaration: FrequencyUniquenessChallenge.good_deficit
+    file: palomar/FrequencyUniqueness/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FrequencyUniqueness/comparator.json
+    literature_dependencies: *id001
+  - declaration: FrequencyUniquenessChallenge.tree_bound
+    file: palomar/FrequencyUniqueness/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FrequencyUniqueness/comparator.json
+    literature_dependencies: *id001
+  - declaration: FrequencyUniquenessChallenge.clock_marginals
+    file: palomar/FrequencyUniqueness/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FrequencyUniqueness/comparator.json
+    literature_dependencies: *id001
+  - declaration: FrequencyUniquenessChallenge.pair_short
+    file: palomar/FrequencyUniqueness/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FrequencyUniqueness/comparator.json
+    literature_dependencies: *id001
+  - declaration: FrequencyUniquenessChallenge.external_short
+    file: palomar/FrequencyUniqueness/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FrequencyUniqueness/comparator.json
+    literature_dependencies: *id001
+  - declaration: FrequencyUniquenessChallenge.mean_penalty
+    file: palomar/FrequencyUniqueness/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FrequencyUniqueness/comparator.json
+    literature_dependencies: *id001
+  - declaration: FrequencyUniquenessChallenge.kingman_bound
+    file: palomar/FrequencyUniqueness/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FrequencyUniqueness/comparator.json
+    literature_dependencies: *id001
+  - declaration: FrequencyUniquenessChallenge.kingman_sqrt
+    file: palomar/FrequencyUniqueness/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FrequencyUniqueness/comparator.json
+    literature_dependencies: *id001
+  - declaration: FrequencyUniquenessChallenge.subexponential_nonunique
+    file: palomar/FrequencyUniqueness/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FrequencyUniqueness/comparator.json
+    literature_dependencies: *id001
+  - declaration: FrequencyUniquenessChallenge.quadratic_scale
+    file: palomar/FrequencyUniqueness/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FrequencyUniqueness/comparator.json
+    literature_dependencies: *id001
+  - declaration: FrequencyUniquenessChallenge.quadratic_small
+    file: palomar/FrequencyUniqueness/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FrequencyUniqueness/comparator.json
+    literature_dependencies: *id001
+  - declaration: FrequencyUniquenessChallenge.quadratic_nonunique
+    file: palomar/FrequencyUniqueness/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FrequencyUniqueness/comparator.json
+    literature_dependencies: *id001
+  - declaration: FrequencyUniquenessChallenge.kingman_counterexample
+    file: palomar/FrequencyUniqueness/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FrequencyUniqueness/comparator.json
+    literature_dependencies: *id001
+  - declaration: FrequencyUniquenessChallenge.solo_eq
+    file: palomar/FrequencyUniqueness/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FrequencyUniqueness/comparator.json
+    literature_dependencies: *id001
+  - declaration: FrequencyUniquenessChallenge.apart_eq
+    file: palomar/FrequencyUniqueness/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FrequencyUniqueness/comparator.json
+    literature_dependencies: *id001
+  - declaration: FrequencyUniquenessChallenge.epoch_marginal
+    file: palomar/FrequencyUniqueness/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FrequencyUniqueness/comparator.json
+    literature_dependencies: *id001
+  - declaration: FrequencyUniquenessChallenge.epoch_bound
+    file: palomar/FrequencyUniqueness/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FrequencyUniqueness/comparator.json
+    literature_dependencies: *id001
+  - declaration: FrequencyUniquenessChallenge.mixture
+    file: palomar/FrequencyUniqueness/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FrequencyUniqueness/comparator.json
+    literature_dependencies: *id001
+  - declaration: FrequencyUniquenessChallenge.tilt
+    file: palomar/FrequencyUniqueness/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FrequencyUniqueness/comparator.json
+    literature_dependencies: *id001
+  - declaration: FrequencyUniquenessChallenge.likelihood_ratio
+    file: palomar/FrequencyUniqueness/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FrequencyUniqueness/comparator.json
+    literature_dependencies: *id001
+  - declaration: FrequencyUniquenessChallenge.partition_pos
+    file: palomar/FrequencyUniqueness/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FrequencyUniqueness/comparator.json
+    literature_dependencies: *id001
+  - declaration: FrequencyUniquenessChallenge.allocation_mean
+    file: palomar/FrequencyUniqueness/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FrequencyUniqueness/comparator.json
+    literature_dependencies: *id001
+  - declaration: FrequencyUniquenessChallenge.active_bound
+    file: palomar/FrequencyUniqueness/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FrequencyUniqueness/comparator.json
+    literature_dependencies: *id001
+  - declaration: FrequencyUniquenessChallenge.conditioned_bound
+    file: palomar/FrequencyUniqueness/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FrequencyUniqueness/comparator.json
+    literature_dependencies: *id001
+  - declaration: FrequencyUniquenessChallenge.conditioned_quadratic
+    file: palomar/FrequencyUniqueness/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FrequencyUniqueness/comparator.json
+    literature_dependencies: *id001
+  - declaration: FrequencyUniquenessChallenge.poisson_counterexample
+    file: palomar/FrequencyUniqueness/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/FrequencyUniqueness/comparator.json
+    literature_dependencies: *id001
+  question_status: Claimed
+  result_status: Claimed
+  compiled: true
 automation:
   methods:
   - method: agent
-    models:
-    - GPT-6 Astra Pro
-    framework: OpenAI Codex
-    tool_setup: Parallel problem selection. Compatibility agent developed this package; root and shape-diversity
-      agents independently reviewed its mathematical chain and Mathlib API uses. Primary-source inspection,
-      exact Python phasing/matching enumeration, static signature comparisons, and schema validation.
-      Lean not invoked.
-    cost:
-      wall_time: not tracked
-      spend_usd: not tracked
-      hardware: shared container
-    prompting_notes: Choose old reachable combinatorics questions, strengthen source-model results, and
-      provide a manuscript, uncompiled Lean proof draft, and Palomar package.
-  notes: No human review, external submission, kernel acceptance, or Comparator acceptance is claimed.
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lake dependencies, declaration audit, Comparator with Lean, NanoDa and verified Con-Ron,
+      proof dependency comparison and independent finite enumeration.
+    prompting_notes: Distinguish known ancestry, within-person phase swaps and site-count conditioning. Check
+      placement, private mutation, epoch and matching probabilities.
+  notes: Challenge imports definition modules. Solution imports the proof library.
 fidelity:
-  divergences: The theorem is a conditional result for frequency-filtered matrices, not a full resolution
-    of the unfiltered coalescent conjecture. Compatibility is the exact classical four-gamete predicate;
-    its established equivalence to a perfect phylogeny is cited rather than separately formalized. The
-    formal random experiment is a uniform permutation of labelled copies; it induces uniform pairing without
-    replacement. Phase uniqueness is per-individual unordered haplotype-pair uniqueness, not uniqueness
-    of latent tree refinements. The finite exponential inequality is formalized; the prose asymptotic
-    interpretation is not a separate formal limit theorem.
+  divergences: Lean takes the matrix criteria as definitions. The paper derives the clock inputs and projected
+    merger trace from the Kingman process and explains tree representation and exchangeability. Lean proves
+    the ensuing conditional laws, bounds and limits. The independent enumeration and numerical illustrations
+    are outside Lean.
 review:
-  status: agent-reviewed
+  status: AI reviewed and Lean verified
   reviewers:
-  - OpenAI Codex compatibility agent
-  - OpenAI Codex root agent
-  - OpenAI Codex shape-diversity agent
-  notes: "Pinned Lean build, axiom audit, and both Comparator kernels passed for all 12 targets."
+  - Automated mathematical review
+  notes: The numbered results and proof references correspond to Lean declarations. Independent checks enumerate
+    resolutions, uniform pairings, merger histories, mutation placements and conditional count allocations.
 alignment:
   namespace: FrequencyUniquenessChallenge
   statements:
-  - source: 'Lemma 1: every state shore contains a minimal one'
+  - source: lem:shores
     lean: FrequencyUniquenessChallenge.minimal_cover
     module: FrequencyUniqueness.Solution
-    status: Lean and NanoDa checked
-  - source: 'Lemma 1: distinct minimal shores are disjoint'
+    status: formalized
+  - source: lem:shores
     lean: FrequencyUniquenessChallenge.disjoint_witnesses
     module: FrequencyUniqueness.Solution
-    status: Lean and NanoDa checked
-  - source: 'Lemma 1: allele-frequency packing bound'
+    status: formalized
+  - source: lem:shores
     lean: FrequencyUniquenessChallenge.witness_budget
     module: FrequencyUniqueness.Solution
-    status: Lean and NanoDa checked
-  - source: 'Theorem 2: classical homozygote criterion, reproved'
+    status: formalized
+  - source: thm:homo
     lean: FrequencyUniquenessChallenge.homozygote_uniqueness
     module: FrequencyUniqueness.Solution
-    status: Lean and NanoDa checked
-  - source: 'Corollary 3: minimal-shore certificate'
+    status: formalized
+  - source: cor:certificate
     lean: FrequencyUniquenessChallenge.witness_certificate
     module: FrequencyUniqueness.Solution
-    status: Lean and NanoDa checked
-  - source: 'Lemma 4: exact no-internal-pair probability'
+    status: formalized
+  - source: lem:matching
     lean: FrequencyUniquenessChallenge.fixed_shore_probability
     module: FrequencyUniqueness.Solution
-    status: Lean and NanoDa checked
-  - source: 'Lemma 4: exact product formula'
+    status: formalized
+  - source: lem:matching
+    lean: FrequencyUniquenessChallenge.no_hit_probability_le
+    module: FrequencyUniqueness.Solution
+    status: formalized
+  - source: lem:matching
     lean: FrequencyUniquenessChallenge.fixed_shore_product
     module: FrequencyUniqueness.Solution
-    status: Lean and NanoDa checked
-  - source: 'Lemma 4: exponential envelope'
+    status: formalized
+  - source: lem:matching
     lean: FrequencyUniquenessChallenge.fixed_shore_exponential
     module: FrequencyUniqueness.Solution
-    status: Lean and NanoDa checked
-  - source: 'Theorem 5: data-dependent failure bound'
+    status: formalized
+  - source: thm:main
     lean: FrequencyUniquenessChallenge.data_dependent_bound
     module: FrequencyUniqueness.Solution
-    status: Lean and NanoDa checked
-  - source: 'Theorem 5: uniform frequency-filtered failure bound'
+    status: formalized
+  - source: thm:main
     lean: FrequencyUniquenessChallenge.uniform_frequency_bound
     module: FrequencyUniqueness.Solution
-    status: Lean and NanoDa checked
-  - source: 'Corollary 6: m-independent exponential failure bound'
+    status: formalized
+  - source: cor:root
+    lean: FrequencyUniquenessChallenge.rooted_implies_compatible
+    module: FrequencyUniqueness.Solution
+    status: formalized
+  - source: cor:root
+    lean: FrequencyUniquenessChallenge.unique_rooted
+    module: FrequencyUniqueness.Solution
+    status: formalized
+  - source: cor:root
+    lean: FrequencyUniquenessChallenge.rooted_failure_subset
+    module: FrequencyUniqueness.Solution
+    status: formalized
+  - source: cor:root
+    lean: FrequencyUniquenessChallenge.rooted_filtered
+    module: FrequencyUniqueness.Solution
+    status: formalized
+  - source: cor:exp
     lean: FrequencyUniquenessChallenge.exponential_frequency_bound
     module: FrequencyUniqueness.Solution
-    status: Lean and NanoDa checked
-  - source: 'Proposition 7: paired private mutations force ambiguity'
+    status: formalized
+  - source: cor:rate
+    lean: FrequencyUniquenessChallenge.balanced_rate
+    module: FrequencyUniqueness.Solution
+    status: formalized
+  - source: cor:rate
+    lean: FrequencyUniquenessChallenge.balanced_limit
+    module: FrequencyUniqueness.Solution
+    status: formalized
+  - source: prop:private
+    lean: FrequencyUniquenessChallenge.relocate_compatible
+    module: FrequencyUniqueness.Solution
+    status: formalized
+  - source: prop:private
     lean: FrequencyUniquenessChallenge.private_mutation_obstruction
     module: FrequencyUniqueness.Solution
-    status: Lean and NanoDa checked
-acknowledgements: Lean 4 and Mathlib. Classical perfect-phylogeny compatibility and uniqueness results,
-  and previous probabilistic/empirical work, are credited in the manuscript.
+    status: formalized
+  - source: prop:private
+    lean: FrequencyUniquenessChallenge.relocate_rooted
+    module: FrequencyUniqueness.Solution
+    status: formalized
+  - source: prop:private
+    lean: FrequencyUniquenessChallenge.private_separation
+    module: FrequencyUniqueness.Solution
+    status: formalized
+  - source: lem:clades
+    lean: FrequencyUniquenessChallenge.clade_compatibility
+    module: FrequencyUniqueness.Solution
+    status: formalized
+  - source: lem:clades
+    lean: FrequencyUniquenessChallenge.pendant_delay
+    module: FrequencyUniqueness.Solution
+    status: formalized
+  - source: lem:weights
+    lean: FrequencyUniquenessChallenge.sum_weights
+    module: FrequencyUniqueness.Solution
+    status: formalized
+  - source: lem:weights
+    lean: FrequencyUniquenessChallenge.miss_formula
+    module: FrequencyUniqueness.Solution
+    status: formalized
+  - source: lem:weights
+    lean: FrequencyUniquenessChallenge.miss_nonneg
+    module: FrequencyUniqueness.Solution
+    status: formalized
+  - source: lem:weights
+    lean: FrequencyUniquenessChallenge.miss_le_one
+    module: FrequencyUniqueness.Solution
+    status: formalized
+  - source: lem:weights
+    lean: FrequencyUniquenessChallenge.miss_bound
+    module: FrequencyUniqueness.Solution
+    status: formalized
+  - source: lem:blocks
+    lean: FrequencyUniquenessChallenge.marked_mass
+    module: FrequencyUniqueness.Solution
+    status: formalized
+  - source: lem:blocks
+    lean: FrequencyUniquenessChallenge.success_range
+    module: FrequencyUniqueness.Solution
+    status: formalized
+  - source: lem:blocks
+    lean: FrequencyUniquenessChallenge.block_bound
+    module: FrequencyUniqueness.Solution
+    status: formalized
+  - source: thm:tree
+    lean: FrequencyUniquenessChallenge.good_deficit
+    module: FrequencyUniqueness.Solution
+    status: formalized
+  - source: thm:tree
+    lean: FrequencyUniquenessChallenge.tree_bound
+    module: FrequencyUniqueness.Solution
+    status: formalized
+  - source: lem:clock
+    lean: FrequencyUniquenessChallenge.clock_marginals
+    module: FrequencyUniqueness.Solution
+    status: formalized
+  - source: lem:short
+    lean: FrequencyUniquenessChallenge.pair_short
+    module: FrequencyUniqueness.Solution
+    status: formalized
+  - source: lem:short
+    lean: FrequencyUniquenessChallenge.external_short
+    module: FrequencyUniqueness.Solution
+    status: formalized
+  - source: lem:short
+    lean: FrequencyUniquenessChallenge.mean_penalty
+    module: FrequencyUniqueness.Solution
+    status: formalized
+  - source: thm:fixed
+    lean: FrequencyUniquenessChallenge.kingman_bound
+    module: FrequencyUniqueness.Solution
+    status: formalized
+  - source: thm:fixed
+    lean: FrequencyUniquenessChallenge.kingman_sqrt
+    module: FrequencyUniqueness.Solution
+    status: formalized
+  - source: cor:scale
+    lean: FrequencyUniquenessChallenge.subexponential_nonunique
+    module: FrequencyUniqueness.Solution
+    status: formalized
+  - source: thm:counter
+    lean: FrequencyUniquenessChallenge.quadratic_scale
+    module: FrequencyUniqueness.Solution
+    status: formalized
+  - source: thm:counter
+    lean: FrequencyUniquenessChallenge.quadratic_small
+    module: FrequencyUniqueness.Solution
+    status: formalized
+  - source: thm:counter
+    lean: FrequencyUniquenessChallenge.quadratic_nonunique
+    module: FrequencyUniqueness.Solution
+    status: formalized
+  - source: thm:counter
+    lean: FrequencyUniquenessChallenge.kingman_counterexample
+    module: FrequencyUniqueness.Solution
+    status: formalized
+  - source: lem:epochs
+    lean: FrequencyUniquenessChallenge.solo_eq
+    module: FrequencyUniqueness.Solution
+    status: formalized
+  - source: lem:epochs
+    lean: FrequencyUniquenessChallenge.apart_eq
+    module: FrequencyUniqueness.Solution
+    status: formalized
+  - source: lem:epochs
+    lean: FrequencyUniquenessChallenge.epoch_marginal
+    module: FrequencyUniqueness.Solution
+    status: formalized
+  - source: prop:dual
+    lean: FrequencyUniquenessChallenge.epoch_bound
+    module: FrequencyUniqueness.Solution
+    status: formalized
+  - source: lem:mixture
+    lean: FrequencyUniquenessChallenge.mixture
+    module: FrequencyUniqueness.Solution
+    status: formalized
+  - source: lem:mixture
+    lean: FrequencyUniquenessChallenge.tilt
+    module: FrequencyUniqueness.Solution
+    status: formalized
+  - source: lem:mixture
+    lean: FrequencyUniquenessChallenge.likelihood_ratio
+    module: FrequencyUniqueness.Solution
+    status: formalized
+  - source: lem:mean
+    lean: FrequencyUniquenessChallenge.partition_pos
+    module: FrequencyUniqueness.Solution
+    status: formalized
+  - source: lem:mean
+    lean: FrequencyUniquenessChallenge.allocation_mean
+    module: FrequencyUniqueness.Solution
+    status: formalized
+  - source: lem:active
+    lean: FrequencyUniquenessChallenge.active_bound
+    module: FrequencyUniqueness.Solution
+    status: formalized
+  - source: thm:conditioned
+    lean: FrequencyUniquenessChallenge.conditioned_bound
+    module: FrequencyUniqueness.Solution
+    status: formalized
+  - source: cor:poisson
+    lean: FrequencyUniquenessChallenge.conditioned_quadratic
+    module: FrequencyUniqueness.Solution
+    status: formalized
+  - source: cor:poisson
+    lean: FrequencyUniquenessChallenge.poisson_counterexample
+    module: FrequencyUniqueness.Solution
+    status: formalized
+  verification_status: Lean verified
+acknowledgements: Lean 4 and Mathlib.

@@ -1,6 +1,9 @@
-import GeneratorGrowth.MatchingIso
-import GeneratorGrowth.Ports
+module
 
+public import GeneratorGrowth.MatchingIso
+public import GeneratorGrowth.Ports
+
+@[expose] public section
 noncomputable section
 
 namespace GeneratorGrowth
@@ -68,7 +71,7 @@ theorem matching_lower (q : ℕ) :
           Fintype.card_le_of_injective code hi
         _ = (variants π).card := Fintype.card_coe _
         _ ≤ 8 := variants_card π
-    · letI : IsEmpty {π // f π = c} := ⟨fun π => hc ⟨π.1, π.2⟩⟩
+    · let : IsEmpty {π // f π = c} := ⟨fun π => hc ⟨π.1, π.2⟩⟩
       simp
   simpa only [Fintype.card_perm, Fintype.card_fin, Nat.mul_comm] using
     card_le_mul_fibres f 8 (fun c => (le_of_eq (card_eq_of_fintypes _ _)).trans (hf c))

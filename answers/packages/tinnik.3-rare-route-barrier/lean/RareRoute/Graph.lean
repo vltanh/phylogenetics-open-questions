@@ -1,14 +1,16 @@
-import RareRoute.Model
+module
+
+public import RareRoute.Model
+
+@[expose] public section
 
 /-!
 # Literal single-blob ladder
 
 `k` counts the added ears.  The network has `r = k+1` hybrid vertices and
 `n = k+4` leaves.  The constructors `side i` and `z i` represent the paper's
-S_(i+1) and z_(i+1).  No connectivity or absence-of-bridges hypothesis is
-assumed.  The deleted-edge paths below are derived from the literal arcs.
-
-The graph and bridge certificates use the same literal arc type.
+S_(i+1) and z_(i+1).
+The deleted-edge paths follow the arcs.
 -/
 
 namespace RareRoute.Graph
@@ -106,7 +108,7 @@ theorem core_reachable (v : Vertex k) (hv : IsCore v) :
   | root i => exact root_reachable i
   | hybrid i => exact hybrid_reachable i
   | side i => exact .tail (root_reachable i.succ) (core_arc_forward (.side i))
-  | u => exact .single (core_arc_forward .ru)
+  | fork => exact .single (core_arc_forward .ru)
   | aNode => exact .tail (.single (core_arc_forward .ru)) (core_arc_forward .ua)
   | cNode => exact .single (core_arc_forward .rc)
   | a => exact False.elim hv
@@ -207,7 +209,7 @@ theorem reach_of_no_separating_colour {V : Type*} (R : V → V → Prop)
       simp [colour, hu, hv]
   have haa : Reach R a a := .refl a
   have contra := h colour mono
-  simpa [colour, haa, hab] using contra
+  simp [colour, haa, hab] at contra
 
 theorem core_arc_has_alternate_path (bad : CoreArc k) :
     Reach (DeletedCoreAdj bad) bad.src bad.dst := by
@@ -246,14 +248,14 @@ theorem all_vertices_reachable (v : Vertex k) :
   | root i => exact full_core_reachable _ trivial
   | hybrid i => exact full_core_reachable _ trivial
   | side i => exact full_core_reachable _ trivial
-  | u => exact full_core_reachable _ trivial
+  | fork => exact full_core_reachable _ trivial
   | aNode => exact full_core_reachable _ trivial
   | cNode => exact full_core_reachable _ trivial
   | a =>
     exact .tail (full_core_reachable .aNode trivial)
       ⟨.a, Or.inl ⟨rfl, rfl⟩⟩
   | b =>
-    exact .tail (full_core_reachable .u trivial)
+    exact .tail (full_core_reachable .fork trivial)
       ⟨.b, Or.inl ⟨rfl, rfl⟩⟩
   | c =>
     exact .tail (full_core_reachable .cNode trivial)
@@ -288,14 +290,14 @@ theorem cyclomatic_count :
   omega
 
 
- theorem core_arc_endpoints_injective :
+theorem core_arc_endpoints_injective :
     Function.Injective (fun e : CoreArc k => (e.src,e.dst)) := by
   intro e f h
   have hs := congrArg Prod.fst h
   have ht := congrArg Prod.snd h
   cases e <;> cases f <;> simp_all [CoreArc.src, CoreArc.dst]
 
- theorem arc_endpoints_injective :
+theorem arc_endpoints_injective :
     Function.Injective (fun e : Arc k => (e.src,e.dst)) := by
   intro e f h
   have hs := congrArg Prod.fst h
@@ -386,7 +388,7 @@ theorem cyclomatic_count :
     | z j =>
       simp_all [Arc.src, Arc.dst]
 
- theorem arcs_ne_opposite (e f : Arc k) :
+theorem arcs_ne_opposite (e f : Arc k) :
     ¬(e.src = f.dst ∧ e.dst = f.src) := by
   rintro ⟨hs, ht⟩
   have he := arc_rank_increases e
@@ -394,7 +396,7 @@ theorem cyclomatic_count :
   rw [hs, ht] at he
   omega
 
- theorem in_u : incoming (k:=k) .u = {.core .ru} := by
+theorem in_u : incoming (k:=k) .fork = {.core .ru} := by
   apply Finset.ext
   intro e
   rw [incoming, Finset.mem_filter]
@@ -403,7 +405,7 @@ theorem cyclomatic_count :
   | core e => cases e <;> simp [Arc.dst, CoreArc.dst]
   | _ => simp [Arc.dst]
 
- theorem in_aNode : incoming (k:=k) .aNode = {.core .ua} := by
+theorem in_aNode : incoming (k:=k) .aNode = {.core .ua} := by
   apply Finset.ext
   intro e
   rw [incoming, Finset.mem_filter]
@@ -412,7 +414,7 @@ theorem cyclomatic_count :
   | core e => cases e <;> simp [Arc.dst, CoreArc.dst]
   | _ => simp [Arc.dst]
 
- theorem in_cNode : incoming (k:=k) .cNode = {.core .rc} := by
+theorem in_cNode : incoming (k:=k) .cNode = {.core .rc} := by
   apply Finset.ext
   intro e
   rw [incoming, Finset.mem_filter]
@@ -421,7 +423,7 @@ theorem cyclomatic_count :
   | core e => cases e <;> simp [Arc.dst, CoreArc.dst]
   | _ => simp [Arc.dst]
 
- theorem in_a : incoming (k:=k) .a = {.a} := by
+theorem in_a : incoming (k:=k) .a = {.a} := by
   apply Finset.ext
   intro e
   rw [incoming, Finset.mem_filter]
@@ -430,7 +432,7 @@ theorem cyclomatic_count :
   | core e => cases e <;> simp [Arc.dst, CoreArc.dst]
   | _ => simp [Arc.dst]
 
- theorem in_b : incoming (k:=k) .b = {.b} := by
+theorem in_b : incoming (k:=k) .b = {.b} := by
   apply Finset.ext
   intro e
   rw [incoming, Finset.mem_filter]
@@ -439,7 +441,7 @@ theorem cyclomatic_count :
   | core e => cases e <;> simp [Arc.dst, CoreArc.dst]
   | _ => simp [Arc.dst]
 
- theorem in_c : incoming (k:=k) .c = {.c} := by
+theorem in_c : incoming (k:=k) .c = {.c} := by
   apply Finset.ext
   intro e
   rw [incoming, Finset.mem_filter]
@@ -448,7 +450,7 @@ theorem cyclomatic_count :
   | core e => cases e <;> simp [Arc.dst, CoreArc.dst]
   | _ => simp [Arc.dst]
 
- theorem in_x : incoming (k:=k) .x = {.x} := by
+theorem in_x : incoming (k:=k) .x = {.x} := by
   apply Finset.ext
   intro e
   rw [incoming, Finset.mem_filter]
@@ -457,7 +459,7 @@ theorem cyclomatic_count :
   | core e => cases e <;> simp [Arc.dst, CoreArc.dst]
   | _ => simp [Arc.dst]
 
- theorem in_z (i : Fin k) : incoming (k:=k) (.z i) = {.z i} := by
+theorem in_z (i : Fin k) : incoming (k:=k) (.z i) = {.z i} := by
   apply Finset.ext
   intro e
   rw [incoming, Finset.mem_filter]
@@ -466,7 +468,7 @@ theorem cyclomatic_count :
   | core e => cases e <;> simp [Arc.dst, CoreArc.dst]
   | _ => simp [Arc.dst]
 
- theorem in_side (i : Fin k) : incoming (k:=k) (.side i) = {.core (.side i)} := by
+theorem in_side (i : Fin k) : incoming (k:=k) (.side i) = {.core (.side i)} := by
   apply Finset.ext
   intro e
   rw [incoming, Finset.mem_filter]
@@ -475,7 +477,7 @@ theorem cyclomatic_count :
   | core e => cases e <;> simp [Arc.dst, CoreArc.dst]
   | _ => simp [Arc.dst]
 
- theorem in_hybrid_zero : incoming (k:=k) (.hybrid 0) = {.core .ah, .core .ch} := by
+theorem in_hybrid_zero : incoming (k:=k) (.hybrid 0) = {.core .ah, .core .ch} := by
   apply Finset.ext
   intro e
   rw [incoming, Finset.mem_filter]
@@ -484,7 +486,7 @@ theorem cyclomatic_count :
   | core e => cases e <;> simp [Arc.dst, CoreArc.dst]
   | _ => simp [Arc.dst]
 
- theorem in_hybrid_succ (i : Fin k) : incoming (k:=k) (.hybrid i.succ) = {.core (.down i), .core (.chain i)} := by
+theorem in_hybrid_succ (i : Fin k) : incoming (k:=k) (.hybrid i.succ) = {.core (.down i), .core (.chain i)} := by
   apply Finset.ext
   intro e
   rw [incoming, Finset.mem_filter]
@@ -493,7 +495,7 @@ theorem cyclomatic_count :
   | core e => cases e <;> simp [Arc.dst, CoreArc.dst, Ne.symm (Fin.succ_ne_zero i)]
   | _ => simp [Arc.dst]
 
- theorem in_root_castSucc (i : Fin k) : incoming (k:=k) (.root i.castSucc) = {.core (.up i)} := by
+theorem in_root_castSucc (i : Fin k) : incoming (k:=k) (.root i.castSucc) = {.core (.up i)} := by
   apply Finset.ext
   intro e
   rw [incoming, Finset.mem_filter]
@@ -502,7 +504,7 @@ theorem cyclomatic_count :
   | core e => cases e <;> simp [Arc.dst, CoreArc.dst]
   | _ => simp [Arc.dst]
 
- theorem in_root_last : incoming (k:=k) (.root (Fin.last k)) = ∅ := by
+theorem in_root_last : incoming (k:=k) (.root (Fin.last k)) = ∅ := by
   apply Finset.ext
   intro e
   rw [incoming, Finset.mem_filter]
@@ -511,7 +513,7 @@ theorem cyclomatic_count :
   | core e => cases e <;> simp [Arc.dst, CoreArc.dst]
   | _ => simp [Arc.dst]
 
- theorem out_u : outgoing (k:=k) .u = {.core .ua, .b} := by
+theorem out_u : outgoing (k:=k) .fork = {.core .ua, .b} := by
   apply Finset.ext
   intro e
   rw [outgoing, Finset.mem_filter]
@@ -520,7 +522,7 @@ theorem cyclomatic_count :
   | core e => cases e <;> simp [Arc.src, CoreArc.src]
   | _ => simp [Arc.src]
 
- theorem out_aNode : outgoing (k:=k) .aNode = {.core .ah, .a} := by
+theorem out_aNode : outgoing (k:=k) .aNode = {.core .ah, .a} := by
   apply Finset.ext
   intro e
   rw [outgoing, Finset.mem_filter]
@@ -529,7 +531,7 @@ theorem cyclomatic_count :
   | core e => cases e <;> simp [Arc.src, CoreArc.src]
   | _ => simp [Arc.src]
 
- theorem out_cNode : outgoing (k:=k) .cNode = {.core .ch, .c} := by
+theorem out_cNode : outgoing (k:=k) .cNode = {.core .ch, .c} := by
   apply Finset.ext
   intro e
   rw [outgoing, Finset.mem_filter]
@@ -538,7 +540,7 @@ theorem cyclomatic_count :
   | core e => cases e <;> simp [Arc.src, CoreArc.src]
   | _ => simp [Arc.src]
 
- theorem out_a : outgoing (k:=k) .a = ∅ := by
+theorem out_a : outgoing (k:=k) .a = ∅ := by
   apply Finset.ext
   intro e
   rw [outgoing, Finset.mem_filter]
@@ -547,7 +549,7 @@ theorem cyclomatic_count :
   | core e => cases e <;> simp [Arc.src, CoreArc.src]
   | _ => simp [Arc.src]
 
- theorem out_b : outgoing (k:=k) .b = ∅ := by
+theorem out_b : outgoing (k:=k) .b = ∅ := by
   apply Finset.ext
   intro e
   rw [outgoing, Finset.mem_filter]
@@ -556,7 +558,7 @@ theorem cyclomatic_count :
   | core e => cases e <;> simp [Arc.src, CoreArc.src]
   | _ => simp [Arc.src]
 
- theorem out_c : outgoing (k:=k) .c = ∅ := by
+theorem out_c : outgoing (k:=k) .c = ∅ := by
   apply Finset.ext
   intro e
   rw [outgoing, Finset.mem_filter]
@@ -565,7 +567,7 @@ theorem cyclomatic_count :
   | core e => cases e <;> simp [Arc.src, CoreArc.src]
   | _ => simp [Arc.src]
 
- theorem out_x : outgoing (k:=k) .x = ∅ := by
+theorem out_x : outgoing (k:=k) .x = ∅ := by
   apply Finset.ext
   intro e
   rw [outgoing, Finset.mem_filter]
@@ -574,7 +576,7 @@ theorem cyclomatic_count :
   | core e => cases e <;> simp [Arc.src, CoreArc.src]
   | _ => simp [Arc.src]
 
- theorem out_z (i : Fin k) : outgoing (k:=k) (.z i) = ∅ := by
+theorem out_z (i : Fin k) : outgoing (k:=k) (.z i) = ∅ := by
   apply Finset.ext
   intro e
   rw [outgoing, Finset.mem_filter]
@@ -583,7 +585,7 @@ theorem cyclomatic_count :
   | core e => cases e <;> simp [Arc.src, CoreArc.src]
   | _ => simp [Arc.src]
 
- theorem out_side (i : Fin k) : outgoing (k:=k) (.side i) = {.core (.down i), .z i} := by
+theorem out_side (i : Fin k) : outgoing (k:=k) (.side i) = {.core (.down i), .z i} := by
   apply Finset.ext
   intro e
   rw [outgoing, Finset.mem_filter]
@@ -592,7 +594,7 @@ theorem cyclomatic_count :
   | core e => cases e <;> simp [Arc.src, CoreArc.src]
   | _ => simp [Arc.src]
 
- theorem out_root_zero : outgoing (k:=k) (.root 0) = {.core .ru, .core .rc} := by
+theorem out_root_zero : outgoing (k:=k) (.root 0) = {.core .ru, .core .rc} := by
   apply Finset.ext
   intro e
   rw [outgoing, Finset.mem_filter]
@@ -601,7 +603,7 @@ theorem cyclomatic_count :
   | core e => cases e <;> simp [Arc.src, CoreArc.src]
   | _ => simp [Arc.src]
 
- theorem out_root_succ (i : Fin k) : outgoing (k:=k) (.root i.succ) = {.core (.up i), .core (.side i)} := by
+theorem out_root_succ (i : Fin k) : outgoing (k:=k) (.root i.succ) = {.core (.up i), .core (.side i)} := by
   apply Finset.ext
   intro e
   rw [outgoing, Finset.mem_filter]
@@ -610,7 +612,7 @@ theorem cyclomatic_count :
   | core e => cases e <;> simp [Arc.src, CoreArc.src, Ne.symm (Fin.succ_ne_zero i)]
   | _ => simp [Arc.src]
 
- theorem out_hybrid_castSucc (i : Fin k) : outgoing (k:=k) (.hybrid i.castSucc) = {.core (.chain i)} := by
+theorem out_hybrid_castSucc (i : Fin k) : outgoing (k:=k) (.hybrid i.castSucc) = {.core (.chain i)} := by
   apply Finset.ext
   intro e
   rw [outgoing, Finset.mem_filter]
@@ -619,7 +621,7 @@ theorem cyclomatic_count :
   | core e => cases e <;> simp [Arc.src, CoreArc.src]
   | _ => simp [Arc.src, Ne.symm (Fin.castSucc_ne_last i)]
 
- theorem out_hybrid_last : outgoing (k:=k) (.hybrid (Fin.last k)) = {.x} := by
+theorem out_hybrid_last : outgoing (k:=k) (.hybrid (Fin.last k)) = {.x} := by
   apply Finset.ext
   intro e
   rw [outgoing, Finset.mem_filter]
@@ -628,7 +630,7 @@ theorem cyclomatic_count :
   | core e => cases e <;> simp [Arc.src, CoreArc.src]
   | _ => simp [Arc.src]
 
- theorem sources_are_core (e : Arc k) : IsCore e.src := by
+theorem sources_are_core (e : Arc k) : IsCore e.src := by
   cases e with
   | core e => cases e <;> trivial
   | a => trivial
@@ -637,10 +639,10 @@ theorem cyclomatic_count :
   | x => trivial
   | z i => trivial
 
- theorem core_not_leaf (v : Vertex k) (h : IsCore v) : ¬IsLeaf v := by
+theorem core_not_leaf (v : Vertex k) (h : IsCore v) : ¬IsLeaf v := by
   cases v <;> simp_all [IsCore, IsLeaf]
 
- theorem pendant_target_is_leaf (e : Arc k) (he : IsPendant e) : IsLeaf e.dst := by
+theorem pendant_target_is_leaf (e : Arc k) (he : IsPendant e) : IsLeaf e.dst := by
   cases e with
   | core f => exact False.elim he
   | a => trivial
@@ -649,7 +651,7 @@ theorem cyclomatic_count :
   | x => trivial
   | z i => trivial
 
- theorem pendant_target_unique (e f : Arc k) (he : IsPendant e)
+theorem pendant_target_unique (e f : Arc k) (he : IsPendant e)
     (h : f.dst = e.dst) : f = e := by
   cases e with
   | core e => exact False.elim he
@@ -694,14 +696,14 @@ theorem cyclomatic_count :
     | x  => simp_all [Arc.dst]
     | z j => simp_all [Arc.dst]
 
- theorem reach_preserves_colour {V : Type*} {R : V → V → Prop}
+theorem reach_preserves_colour {V : Type*} {R : V → V → Prop}
     (colour : V → Bool) (hc : ∀ u v, R u v → colour u = colour v)
     {u v : V} (h : Reach R u v) : colour u = colour v := by
   induction h with
   | refl => rfl
   | tail _ e ih => exact ih.trans (hc _ _ e)
 
- theorem pendant_arc_is_bridge (e : Arc k) (he : IsPendant e) :
+theorem pendant_arc_is_bridge (e : Arc k) (he : IsPendant e) :
     ¬Reach (DeletedAdj e) e.src e.dst := by
   classical
   let colour : Vertex k → Bool := fun v => decide (v = e.dst)
@@ -720,15 +722,15 @@ theorem cyclomatic_count :
       simp [colour, hsrc f, hdst]
   intro path
   have impossible := reach_preserves_colour colour hmono path
-  simpa [colour, hsrc e] using impossible
+  simp [colour, hsrc e] at impossible
 
- theorem core_not_bridge_full (e : CoreArc k) :
+theorem core_not_bridge_full (e : CoreArc k) :
     Reach (DeletedAdj (.core e)) e.src e.dst := by
   apply Reach.lift (R:=DeletedCoreAdj e) _ (core_arc_has_alternate_path e)
   rintro u v ⟨f, hf, h⟩
   exact .single ⟨.core f, by simpa using hf, h⟩
 
- theorem bridge_iff_pendant (e : Arc k) :
+theorem bridge_iff_pendant (e : Arc k) :
     (¬Reach (DeletedAdj e) e.src e.dst) ↔ IsPendant e := by
   cases e with
   | core f =>
@@ -740,11 +742,11 @@ theorem cyclomatic_count :
   | x => exact ⟨fun _ => trivial, pendant_arc_is_bridge .x⟩
   | z i => exact ⟨fun _ => trivial, pendant_arc_is_bridge (.z i)⟩
 
- theorem leaf_count : Fintype.card (Leaf k) = k+4 := by
+theorem leaf_count : Fintype.card (Leaf k) = k+4 := by
   simp [Leaf, Fintype.card_sum]
   omega
 
- theorem leafVertex_injective : Function.Injective (leafVertex (k:=k)) := by
+theorem leafVertex_injective : Function.Injective (leafVertex (k:=k)) := by
   intro a b h
   rcases a with i | i <;> rcases b with j | j
   · fin_cases i <;> fin_cases j <;> simp_all [leafVertex]
@@ -752,7 +754,7 @@ theorem cyclomatic_count :
   · fin_cases j <;> simp_all [leafVertex]
   · simpa [leafVertex] using h
 
- theorem isLeaf_iff (v : Vertex k) :
+theorem isLeaf_iff (v : Vertex k) :
     IsLeaf v ↔ ∃ x : Leaf k, leafVertex x = v := by
   constructor
   · intro hv
@@ -770,49 +772,49 @@ theorem cyclomatic_count :
 
  /-- Literal incoming arc retained by the switch at hybrid i. True means
  continue down the ladder in backward ancestry, ultimately toward A. -/
- theorem selectedParentArc_target (bits : Fin (k+1) → Bool) (i : Fin (k+1)) :
+theorem selectedParentArc_target (bits : Fin (k+1) → Bool) (i : Fin (k+1)) :
     (selectedParentArc bits i).dst = .hybrid i := by
   refine Fin.cases ?_ ?_ i
   · cases hb : bits 0 <;> simp [selectedParentArc, hb, Arc.dst, CoreArc.dst]
   · intro j
     cases hb : bits j.succ <;> simp [selectedParentArc, hb, Arc.dst, CoreArc.dst]
 
- theorem selectedParentArc_zero (bits : Fin (k+1) → Bool) :
+theorem selectedParentArc_zero (bits : Fin (k+1) → Bool) :
     (selectedParentArc bits 0).src =
       if bits 0 then Vertex.aNode else Vertex.cNode := by
   cases hb : bits 0 <;> simp [selectedParentArc, hb, Arc.src, CoreArc.src]
 
- theorem selectedParentArc_succ (bits : Fin (k+1) → Bool) (i : Fin k) :
+theorem selectedParentArc_succ (bits : Fin (k+1) → Bool) (i : Fin k) :
     (selectedParentArc bits i.succ).src =
       if bits i.succ then Vertex.hybrid i.castSucc else Vertex.side i := by
   cases hb : bits i.succ <;> simp [selectedParentArc, hb, Arc.src, CoreArc.src]
 
  /-- Integer chronological ages realizing the same graph without simultaneous
  ancestor/descendant events. Population sizes may vary between edges. -/
- theorem arc_clock_decreases (e : Arc k) : clockAge e.dst < clockAge e.src := by
+theorem arc_clock_decreases (e : Arc k) : clockAge e.dst < clockAge e.src := by
   cases e with
   | core e =>
     cases e <;> simp [Arc.src, Arc.dst, CoreArc.src, CoreArc.dst, clockAge] <;> omega
   | a => simp [Arc.src, Arc.dst, clockAge]
   | b => simp [Arc.src, Arc.dst, clockAge]
   | c => simp [Arc.src, Arc.dst, clockAge]
-  | x => simp [Arc.src, Arc.dst, clockAge] <;> omega
+  | x => simp [Arc.src, Arc.dst, clockAge]
   | z i => simp [Arc.src, Arc.dst, clockAge]
 
- theorem root_clock_age : clockAge (Vertex.root (Fin.last k)) = 2*k+5 := by
-  simp [clockAge] <;> omega
+theorem root_clock_age : clockAge (Vertex.root (Fin.last k)) = 2*k+5 := by
+  simp [clockAge]; omega
 
- theorem all_clock_ages_bounded (v : Vertex k) : clockAge v ≤ 2*k+5 := by
+theorem all_clock_ages_bounded (v : Vertex k) : clockAge v ≤ 2*k+5 := by
   cases v <;> simp [clockAge] <;> omega
 
- theorem leaf_clock_age (v : Vertex k) (hv : IsLeaf v) : clockAge v = 0 := by
+theorem leaf_clock_age (v : Vertex k) (hv : IsLeaf v) : clockAge v = 0 := by
   cases v <;> simp_all [IsLeaf, clockAge]
 
  /-- Coalescent lengths are tau times these positive integer units. -/
- theorem arc_coalescentUnits_pos (e : Arc k) : 0 < e.coalescentUnits := by
+theorem arc_coalescentUnits_pos (e : Arc k) : 0 < e.coalescentUnits := by
   cases e <;> simp [Arc.coalescentUnits]
 
- theorem baseline_path_lengths_equal :
+theorem baseline_path_lengths_equal :
     (Arc.core (CoreArc.ua (k:=k))).coalescentUnits +
       (Arc.a (k:=k)).coalescentUnits = (Arc.b (k:=k)).coalescentUnits := by
   rfl

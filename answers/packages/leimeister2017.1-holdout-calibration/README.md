@@ -1,6 +1,10 @@
 # Two reserved positions for filtered spaced-word calibration
 
-**Status: Partial** for `leimeister2017.1`. This is a mathematically and source-reviewed research draft. **Lean compilation was not run**; no kernel verification, Comparator/NanoDa acceptance, or Palomar submission is claimed.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+
+Positive retained signal and unequal laws ensure a nonzero singleton anchor. Identical laws, one probe and selector leakage have explicit obstructions. The result addresses bias in a homogeneous model with known or recoverable product background. Overlapping matches in real data can violate the assumptions.
+
+**Status: Partial** for `leimeister2017.1`.
 
 The [paper](docs/paper.pdf) and [source](docs/paper.tex) give an exact population calibration for a modified FSWM procedure. Two positions are reserved from the entire selection mechanism. Conditional on a homogeneous latent class, their ordered letter pairs are independent. With known background law `Q`, the complete homologous pair law `P` and the retained homology fraction are identifiable whenever `P ≠ Q` and some homology survives selection.
 
@@ -18,7 +22,7 @@ P(E)=\frac{c_{EA}-q_A m_E}{m_A-q_A},\qquad
 The proofs derive these moments from a literal finite selection/product law. A singleton anchor is observable exactly where the homologous and background laws differ. Identical observed joint laws therefore imply identical `P` and selected fraction `λ`.
 
 | Result | Scope |
-| --- | --- |
+|---|---|
 | Selection factorization | Any randomized selector on a separate finite variable; literal iid word-product bridge included. |
 | Full-law recovery | Any finite alphabet, known `Q`, one homogeneous signal law, two reserved observations. |
 | Unknown compositions | Product background inferred from observed row/column margins when both latent classes share them. |
@@ -60,30 +64,21 @@ python3 checks/validate_metadata.py
 python3 checks/package_submission.py
 ```
 
-The included receipts record:
-
-- 87 literal finite short-word models and 1,008 recovered full-law cells.
-- 9,316 indexed-collector comparisons against independent all-pairs enumeration.
-- 47,250 exact perturbation cases and the singular/leakage boundaries.
-- An independent agent's 60 literal selected-law experiments and 4,770 recovered cell-anchor pairs.
-- Nine further unknown-composition word experiments, 2,304 recovered cells and 18,216 background-perturbation cases.
-- 47 synchronized Challenge/Solution targets, exact copied definitions, and no source admissions/custom axioms in the library or Solution.
-
-These finite checks support the proofs and implementation; they do not replace general reasoning or Lean kernel checking. The seven-page PDF was rendered and visually inspected. The [complete paper map](docs/PAPER_MAP.md) identifies every finite claim and the explicit formalization boundaries.
+The independent checks cover short-word laws, direct enumeration of matches and perturbations of the background. The [paper map](docs/PAPER_MAP.md) records the finite statements and model assumptions.
 
 ## Lean and Palomar package
 
 The layout follows `fischer2025-perfect.3-fixing-taxon-extremum`:
 
 | Path | Contents |
-| --- | --- |
+|---|---|
 | `docs/` | Self-contained paper/PDF, source audit and exact paper-to-Lean map. |
-| `lean/HoldoutCalibration/` | Canonical definitions and finite proof draft. |
+| `lean/HoldoutCalibration/` | Canonical definitions and finite proofs. |
 | `lean/palomar/HoldoutCalibration/` | Independent Challenge, Solution, comparator and v0.4 metadata. |
 | `checks/` | Actual sequence collector, estimator, exact independent checks and package scripts. |
 | `submission/` | Deterministic submission archive, manifest, checksum and instructions. |
 
-Lean and Mathlib are pinned to `v4.37.0-rc1`; the Mathlib commit is pinned in the manifest. Later mechanical verification is:
+Run the pinned build and audit from `lean/`.
 
 ```bash
 cd lean
@@ -93,7 +88,7 @@ lake env lean scripts/Audit.lean
 lake env lake comparator --config=palomar/HoldoutCalibration/comparator.json
 ```
 
-The prepared [submission archive](submission/submission.zip) is ready for submission review. Project path after extraction: `leimeister2017.1-holdout-calibration/lean`. Intentional holes occur only in the Challenge. Elaboration errors may remain because Lean was not compiled; actual axiom dependencies and comparator acceptance remain unmeasured.
+See the [local project paths](submission/README.md) and [archive](submission/submission.zip).
 
 ## Remaining question
 
@@ -101,4 +96,4 @@ The broader 2017 question remains open here: prove an efficient whole-genome sam
 
 ## Credits and license
 
-The-Anh Vu-Le directed the research. OpenAI ChatGPT agents developed the mathematics, Lean draft, prototype, manuscript and independent checks. No human line-by-line review or author endorsement is claimed. Apache-2.0; see [LICENSE](LICENSE).
+Apache-2.0; see [LICENSE](LICENSE).

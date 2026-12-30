@@ -1,5 +1,9 @@
 # Global symmetry diagnostics for general Markov trees
 
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+
+The positive fixture varies a rational parameter 0<t<1. The global identity score is proportional to t², while the coordinate trap remains strictly locally optimal. The test concerns existence in the fitted hidden-label orbit. A zero minimum does not identify reversible generating rate matrices or furnish a calibrated statistical test.
+
 **Status: Partial** for `jayaswal2005.4` (Jayaswal, Jermiin and Robinson, 2005).
 
 The statistical calibration question remains open. This package supplies an exact diagnostic on a fitted hidden-label orbit, a complete distinct-marginal feasibility criterion, and a positive four-state family showing that coordinate descent can have an arbitrarily bad strict local minimum even when the global optimum is positive.
@@ -30,8 +34,8 @@ Hidden-state nonidentifiability is **already established** by Chang (1996) and Z
 
 ## Files
 
-- [docs/paper.pdf](docs/paper.pdf), [docs/paper.tex](docs/paper.tex): five-page draft.
-- [lean/](lean/): pinned Lean/Mathlib project, canonical definitions, proof drafts, independent Challenge/Solution, Comparator and metadata.
+- [docs/paper.pdf](docs/paper.pdf), [docs/paper.tex](docs/paper.tex): manuscript.
+- [lean/](lean/): pinned Lean/Mathlib project, canonical definitions, proofs, independent Challenge/Solution, Comparator and metadata.
 - [src/global_symmetry.py](src/global_symmetry.py): exact rational solver.
 - [checks/](checks/): independent computations and the 576-row coefficient certificate.
 - [FORMALIZATION.md](FORMALIZATION.md): precise paper-to-Lean map and unformalized implementation boundary.
@@ -46,6 +50,4 @@ python checks/package.py --check
 
 ## Verification
 
-Exact checks cover all 576 permutation pairs, 575 global and 46 one-coordinate comparisons, 2,880 matrix-polynomial comparisons, 150 all-root brute-force instances (10,784 assignments), 1,106 directed candidate evaluations and all 256 full quartet leaf probabilities.
-
-**Lean is source-reviewed and uncompiled.** The draft has no source proof placeholders outside the independent Challenge. Elaboration, kernel checking, executable axiom inspection, Comparator/NanoDa, human review and external Palomar submission remain unrun. The supplied code is not a calibrated statistical significance test.
+The checks compare global and coordinate minima, directed messages and leaf pattern probabilities with independent exact computations. The optimizer does not supply a statistical significance test.

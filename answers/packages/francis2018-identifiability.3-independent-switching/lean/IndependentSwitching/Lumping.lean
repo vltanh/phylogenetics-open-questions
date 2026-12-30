@@ -1,4 +1,8 @@
-import IndependentSwitching.Kernel
+module
+
+public import IndependentSwitching.Kernel
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators
@@ -16,10 +20,11 @@ variable {S F A : Type*} [Fintype S] [Fintype F] [Fintype A]
 theorem uniformWeight_prod : uniformWeight (S × F) = uniformWeight S * uniformWeight F := by
   simp [uniformWeight, Fintype.card_prod, _root_.mul_inv_rev, mul_comm]
 
+omit [Fintype S] in
 @[simp] theorem averageFast_one [Nonempty F] :
     averageFast (1 : S × F → ℝ) = 1 := by
   funext s
-  simpa [averageFast] using uniformWeight_mul_card (S := F)
+  simp [averageFast]
 
 /-- A fresh uniform coordinate disappears from the transition after averaging. -/
 theorem transition_averageFast
@@ -50,8 +55,7 @@ theorem averageFast_wordVector [Nonempty F]
     simp_rw [transition_averageFast M N hP, ih]
     rw [← Finset.sum_mul, ← mul_assoc, ← hE]
 
-/-- Removing independently resampled coordinates and averaging their emission rows preserves
-all word probabilities, exactly and at every finite length. -/
+/-- `thm:lumping` Averaging over uniform fresh coordinates preserves every word probability. -/
 theorem fresh_coordinate_lumping [Nonempty F]
     (M : Model (S × F) A) (N : Model S A)
     (hP : ∀ s f t g, M.transition (s,f) (t,g) =
@@ -90,10 +94,10 @@ theorem freshKernel_probability [Nonempty S] (M : Model S A)
     wordProbability M w =
       (w.map fun a => uniformWeight S * ∑ i, M.emission i a).prod := by
   induction w with
-  | nil => simpa [wordProbability, wordVector] using uniformWeight_mul_card (S := S)
+  | nil => simp [wordProbability, wordVector]
   | cons a w ih => rw [freshKernel_cons M hP, ih]; rfl
 
-/-- The entire stochastic fibre of a binary, two-state half-switch model is a fixed-sum line. -/
+/-- `thm:binary` The sum of the emission probabilities determines the binary fair-switch law. -/
 theorem binary_fair_fibre (a b c d : ℝ)
     (ha : 0 ≤ a ∧ a ≤ 1) (hb : 0 ≤ b ∧ b ≤ 1)
     (hc : 0 ≤ c ∧ c ≤ 1) (hd : 0 ≤ d ∧ d ≤ 1) :
@@ -112,7 +116,7 @@ theorem binary_fair_fibre (a b c d : ℝ)
   · intro h
     have hw := h [true]
     rw [freshKernel_probability M hPM, freshKernel_probability N hPN] at hw
-    norm_num [M, N, binaryModel, binaryEmission, uniformWeight, Fintype.sum_bool] at hw
+    norm_num [M, N, binaryModel, binaryEmission, uniformWeight] at hw
     linarith
   · intro h w
     rw [freshKernel_probability M hPM, freshKernel_probability N hPN]
@@ -120,9 +124,9 @@ theorem binary_fair_fibre (a b c d : ℝ)
     apply List.map_congr_left
     intro y _
     cases y <;>
-      simp [M, N, binaryModel, binaryEmission, uniformWeight, Fintype.sum_bool] <;> linarith
+      simp [M, N, binaryModel, binaryEmission, uniformWeight] <;> linarith
 
-/-- Feasibility interval for every member of a fixed-sum stochastic fibre. -/
+/-- `thm:binary` The binary fibre at fixed sum is an explicit interval. -/
 theorem binary_fibre_interval (s a : ℝ) :
     (0 ≤ a ∧ a ≤ 1) ∧ (0 ≤ s-a ∧ s-a ≤ 1) ↔
       max 0 (s-1) ≤ a ∧ a ≤ min 1 s := by
@@ -130,10 +134,12 @@ theorem binary_fibre_interval (s a : ℝ) :
   constructor <;> rintro ⟨⟨h₁, h₂⟩, ⟨h₃, h₄⟩⟩ <;> constructor <;>
     constructor <;> linarith
 
+/-- `ex:binary` The binary example models have identical word laws. -/
 theorem fair_examples_same_word_law : SameWordLaw fairExample₁ fairExample₂ := by
   exact (binary_fair_fibre (1/4) (3/4) (1/3) (2/3)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num)).mpr (by norm_num)
 
+/-- `ex:binary` Each example has distinct emissions. -/
 theorem fair_examples_separated : Separated fairExample₁ ∧ Separated fairExample₂ := by
   constructor
   · intro i j h
@@ -145,6 +151,7 @@ theorem fair_examples_separated : Separated fairExample₁ ∧ Separated fairExa
     cases i <;> cases j <;> first | rfl |
       norm_num [fairExample₂, binaryModel, binaryEmission] at hh
 
+/-- `ex:binary` No state permutation matches the example emissions. -/
 theorem fair_examples_not_emission_isomorphic :
     ¬ ∃ e : Bool ≃ Bool, ∀ i a, fairExample₁.emission i a = fairExample₂.emission (e i) a := by
   rintro ⟨e, he⟩

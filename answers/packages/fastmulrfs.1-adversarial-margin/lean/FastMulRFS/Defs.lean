@@ -230,7 +230,7 @@ noncomputable def worldLaw (j : Fin 2) (m : ℕ) : FamilyLaw (Fin m → Fin 3) w
     rw [← Fintype.prod_sum]
     apply Finset.prod_eq_one
     intro i _
-    fin_cases j <;> simp [worldMass,Fin.sum_univ_succ] <;> ring
+    fin_cases j <;> simp [worldMass,Fin.sum_univ_succ]
 
 /-- An extended observed genealogy. Empty children record extinct lineages;
 unary vertices may remain because the set of nontrivial edge cuts ignores

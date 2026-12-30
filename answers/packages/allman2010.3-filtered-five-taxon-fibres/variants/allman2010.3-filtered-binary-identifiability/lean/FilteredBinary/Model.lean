@@ -19,13 +19,13 @@ set_option maxHeartbeats 1600000
 theorem mass_complement (e : Edges) (i j k l m : Bool) :
     mass e (!i) (!j) (!k) (!l) (!m) = mass e i j k l m := by
   cases i <;> cases j <;> cases k <;> cases l <;> cases m <;>
-    simp [mass, transition, Fintype.sum_bool] <;> ring
+    simp [mass, transition] <;> ring
 
 theorem pairMass_formula (e : Edges) (i : Fin 10) :
     pairMass e i = weight (coordinates e) i / 32 := by
   fin_cases i <;>
     simp [pairMass, weight, leftWeight, rightWeight, leftMiddleWeight,
-      rightMiddleWeight, crossWeight, coordinates, mass, transition, Fintype.sum_bool] <;> ring
+      rightMiddleWeight, crossWeight, coordinates, mass, transition] <;> ring
 
 theorem observation_formula (e : Edges) (i : Fin 10) :
     observation e i = coordinateObservation (coordinates e) i := by
@@ -102,15 +102,14 @@ theorem coordinates_realize (q : Coordinates) (hq : Admissible q) :
   · apply (sq_eq_sq₀ hnA (le_of_lt hA)).1
     rw [mul_pow, mul_pow, sx, su, sc]
     field_simp [ne_of_gt hx, ne_of_gt hy, ne_of_gt hA, ne_of_gt hB, ne_of_gt hC]
-    <;> ring
+
   · apply (sq_eq_sq₀ hnB (le_of_lt hB)).1
     rw [mul_pow, mul_pow, mul_pow, sx, su, sv, sy]
     field_simp [ne_of_gt hx, ne_of_gt hy, ne_of_gt hA, ne_of_gt hB, ne_of_gt hC]
-    <;> ring
+
   · apply (sq_eq_sq₀ hnC (le_of_lt hC)).1
     rw [mul_pow, mul_pow, sc, sv, sy]
     field_simp [ne_of_gt hx, ne_of_gt hy, ne_of_gt hA, ne_of_gt hB, ne_of_gt hC]
-    <;> ring
 
 theorem realize_coordinates (e : Edges) (he : ValidEdges e) :
     realize (coordinates e) = e := by
@@ -123,16 +122,16 @@ theorem realize_coordinates (e : Edges) (he : ValidEdges e) :
   ext
   · exact Real.sqrt_sq (le_of_lt ha)
   · have hr : (e.a*e.u*e.c)*(e.c*e.v*e.d)/(e.a*e.u*e.v*e.d) = e.c^2 := by
-      field_simp [haneq,huneq,hvneq,hdneq] <;> ring
+      field_simp [haneq,huneq,hvneq,hdneq]
     dsimp [realize,coordinates]
     rw [hr,Real.sqrt_sq (le_of_lt hc)]
   · exact Real.sqrt_sq (le_of_lt hd)
   · have hr : (e.a*e.u*e.c)*(e.a*e.u*e.v*e.d)/(e.a^2*(e.c*e.v*e.d)) = e.u^2 := by
-      field_simp [haneq,hcneq,hvneq,hdneq] <;> ring
+      field_simp [haneq,hcneq,hvneq,hdneq]
     dsimp [realize,coordinates]
     rw [hr,Real.sqrt_sq (le_of_lt hu)]
   · have hr : (e.a*e.u*e.v*e.d)*(e.c*e.v*e.d)/(e.d^2*(e.a*e.u*e.c)) = e.v^2 := by
-      field_simp [haneq,hcneq,huneq,hdneq] <;> ring
+      field_simp [haneq,hcneq,huneq,hdneq]
     dsimp [realize,coordinates]
     rw [hr,Real.sqrt_sq (le_of_lt hv)]
 

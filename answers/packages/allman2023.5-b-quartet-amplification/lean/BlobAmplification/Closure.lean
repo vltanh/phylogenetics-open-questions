@@ -1,4 +1,8 @@
-import BlobAmplification.Envelope
+module
+
+public import BlobAmplification.Envelope
+
+@[expose] public section
 
 namespace BlobAmplification
 
@@ -11,6 +15,7 @@ theorem mem_closure_iff {U : Finset α} {T : Table α}
   classical
   simp [closure]
 
+/-- `lem:least` Every closed extension contains the closure. -/
 theorem closure_least {U : Finset α} {T : Table α}
     {seeds B : Finset (Finset α)} (hseed : seeds ⊆ B) (hB : Closed U T B) :
     closure U T seeds ⊆ B := by
@@ -23,6 +28,7 @@ theorem seeds_subset_closure {U : Finset α} {T : Table α}
   intro q hq
   exact mem_closure_iff.mpr ⟨hseed hq, fun B hB _ => hB hq⟩
 
+/-- `lem:least` The universal closure satisfies every five-taxon rule. -/
 theorem closure_closed (U : Finset α) (T : Table α)
     (seeds : Finset (Finset α)) : Closed U T (closure U T seeds) := by
   intro S hSU hS a ha b hb hab hA hB hw q hq
@@ -44,6 +50,7 @@ theorem closure_mono {U : Finset α} {T : Table α}
   obtain ⟨hqU, hqC⟩ := mem_closure_iff.mp hq
   exact mem_closure_iff.mpr ⟨hqU, fun B hB hc => hqC B (h.trans hB) hc⟩
 
+/-- `lem:least` Closing a family twice gives the same family. -/
 theorem closure_idempotent {U : Finset α} {T : Table α}
     {seeds : Finset (Finset α)} (hs : seeds ⊆ quartets U) :
     closure U T (closure U T seeds) = closure U T seeds := by
@@ -51,8 +58,7 @@ theorem closure_idempotent {U : Finset α} {T : Table α}
   · exact closure_least (Finset.Subset.refl _) (closure_closed U T seeds)
   · exact closure_mono (seeds_subset_closure hs)
 
-/-- Any terminal envelope is closed under the actual rule, independently of
-all table entries.  Only the two B-premises are used in this domination proof. -/
+/-- `lem:shell` A rule cannot leave the union of terminal block quartets. -/
 theorem stable_shell_closed {F : Forest α} (hF : Stable F)
     (U : Finset α) (T : Table α) : Closed U T (shell F) := by
   intro S _ hS a ha b hb hab hA hB _ q hq
@@ -82,8 +88,7 @@ theorem stable_shell_closed {F : Forest α} (hF : Stable F)
   obtain ⟨hqS, hq4⟩ := Finset.mem_powersetCard.mp hq
   exact mem_shell_iff.mpr ⟨C, hC, hqS.trans hSC, hq4⟩
 
-/-- The main arbitrary-table output bound.  All initial B-quartets, whether
-correct or erroneous, count toward `seeds.card`. -/
+/-- `thm:bound` The total seed count bounds the least closure. -/
 theorem closure_card_bound (U : Finset α) (T : Table α)
     (seeds : Finset (Finset α)) (hs : seeds ⊆ quartets U) :
     (closure U T seeds).card ≤ (seeds.card + 3).choose 4 := by
@@ -104,6 +109,7 @@ theorem closure_card_bound (U : Finset α) (T : Table α)
   exact (Finset.card_le_card hcl).trans
     ((shell_card_bound G hG).trans (amplification_mono hm))
 
+/-- `thm:bound` All output quartets belong to the taxon universe. -/
 theorem closure_card_universe_bound (U : Finset α) (T : Table α)
     (seeds : Finset (Finset α)) :
     (closure U T seeds).card ≤ U.card.choose 4 := by
@@ -111,6 +117,7 @@ theorem closure_card_universe_bound (U : Finset α) (T : Table α)
     fun q hq => (mem_closure_iff.mp hq).1
   simpa [quartets] using Finset.card_le_card h
 
+/-- `thm:bound` Complete collapse needs at least n minus three total seeds. -/
 theorem complete_collapse_requires_seeds (U : Finset α) (T : Table α)
     (seeds : Finset (Finset α)) (hn : 4 ≤ U.card)
     (hs : seeds ⊆ quartets U) (hfull : closure U T seeds = quartets U) :
@@ -127,6 +134,7 @@ theorem complete_collapse_requires_seeds (U : Finset α) (T : Table α)
   rw [he] at hstrict
   omega
 
+/-- `thm:bound` Only taxa in initial B rows can occur. -/
 theorem support_locality (U : Finset α) (T : Table α)
     (seeds : Finset (Finset α)) (hs : seeds ⊆ quartets U) :
     closure U T seeds ⊆ quartets (activeTaxa seeds) := by
@@ -144,6 +152,7 @@ theorem support_locality (U : Finset α) (T : Table α)
   have hc := closure_least hseeds (stable_shell_closed hF U T)
   simpa [F, shell] using hc
 
+/-- `thm:bound` Each initial quartet contributes at most four taxa. -/
 theorem activeTaxa_card_bound (seeds : Finset (Finset α))
     (hs : ∀ q ∈ seeds, q.card = 4) : (activeTaxa seeds).card ≤ 4 * seeds.card := by
   calc

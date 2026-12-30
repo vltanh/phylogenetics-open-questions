@@ -1,4 +1,8 @@
-import RateThreshold.Separation
+module
+
+public import RateThreshold.Separation
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -16,7 +20,7 @@ theorem fidelity_lt_one {r t : ℝ} (hr : 0 < r) (ht : 0 < t) : fidelity r t < 1
 theorem fidelity_cube (r t : ℝ) : (Real.exp (-(r*t)/3))^3 = fidelity r t := by
   rw [← Real.exp_natCast_mul]
   congr 1
-  norm_num <;> ring
+  norm_num; ring
 
 theorem rate_sufficiency {t s : ℝ} (ht : 0 < t) (hs : t/3 ≤ s) :
     RateUniform t s (1/3) := by
@@ -83,8 +87,8 @@ theorem true_derivative (t s : ℝ) :
       (((hx.pow 4).mul hy).const_mul 4)).const_mul 3 |>.div_const 64
   convert h using 1
   · funext r
-    simp [trueWeight] <;> ring
-  · norm_num [fidelity] <;> ring
+    simp [trueWeight]; ring
+  · norm_num [fidelity]; ring
 
 theorem pendant_derivative (t s : ℝ) :
     HasDerivAt (fun r => pendantWeight (fidelity r t) (fidelity r s)) (3*t/4) 0 := by
@@ -94,8 +98,8 @@ theorem pendant_derivative (t s : ℝ) :
       (((hy.const_mul 4).add_const 1).mul (hx.pow 2) |>.add_const 3)).const_mul 3 |>.div_const 64
   convert h using 1
   · funext r
-    simp [pendantWeight] <;> ring
-  · norm_num [fidelity] <;> ring
+    simp [pendantWeight]; ring
+  · norm_num [fidelity]; ring
 
 theorem uniform_geometry_necessary {t s θ : ℝ} (ht : 0 < t) (hs : 0 < s)
     (h : RateUniform t s θ) : t/3 ≤ s := by
@@ -104,8 +108,8 @@ theorem uniform_geometry_necessary {t s θ : ℝ} (ht : 0 < t) (hs : 0 < s)
   let g : ℝ → ℝ := fun r => trueWeight (fidelity r t) (fidelity r s) -
     pendantWeight (fidelity r t) (fidelity r s)/3
   have hg : HasDerivAt g (3*s/4 - t/4) 0 := by
-    convert (true_derivative t s).sub ((pendant_derivative t s).div_const 3) using 1 <;>
-      simp [g] <;> ring
+    convert (true_derivative t s).sub ((pendant_derivative t s).div_const 3) using 1;
+      simp; ring
   have hg₀ : g 0 = 0 := by norm_num [g, fidelity, trueWeight, pendantWeight]
   have hlim := hg.tendsto_slope_zero_right
   have hnonneg : 0 ≤ 3*s/4-t/4 := by

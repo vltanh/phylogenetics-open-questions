@@ -4,8 +4,8 @@
 The coordinates (a,b,c,d,e,f) are three times (alpha,beta,eta,delta,
 epsilon,zeta) in Allman et al. (2024), Proposition 36(a).  This program
 implements the polynomial feasibility characterization in the accompanying
-Lean project.  It is a reference implementation; the Python root-isolation
-algorithm and SymPy are not part of the Lean proof.
+Lean project.  The Python root-isolation algorithm and SymPy are outside
+the kernel proof.
 
 Usage:
     python checks/recover.py --coordinates 0.2 0.4 0.5 0.4 0.2 0.1
@@ -46,7 +46,7 @@ def rational(value) -> sp.Rational:
 
 
 def observe(parameters: Sequence) -> tuple:
-    """The six source-paper polynomials; works with exact symbolic values."""
+    """Evaluate the source polynomials on exact symbolic values."""
     if len(parameters) != 7:
         raise ValueError("seven parameters required")
     g, x, l1, l2, l3, h1, h2 = map(sp.sympify, parameters)
@@ -146,7 +146,7 @@ class Fibre:
         return bool(self.pieces)
 
     def witness(self):
-        """Prefer a rational witness; isolated feasible points may be algebraic."""
+        """Prefer a rational witness when an open cell exists."""
         if not self.pieces:
             return None
         piece = next((p for p in self.pieces if not p.point), self.pieces[0])
@@ -184,8 +184,8 @@ def solve(coordinates: Sequence) -> Fibre:
     Isolate the union of roots of six polynomials and the two open interval
     endpoints. On every resulting open cell, all six signs are constant.
     A separate check at every root preserves the weak h1<=1 and h2<=1 bounds.
-    There are at most 18 distinct interior roots, 19 open cells, and 37 tests.
-    This is an algebraic count, not a bound on bit complexity.
+    The algebraic bounds of 18 distinct interior roots, 19 open cells and
+    37 tests allow arbitrary bit complexity.
     """
     if len(coordinates) != 6:
         raise ValueError("six scaled concordance-factor coordinates required")
@@ -244,8 +244,7 @@ def solve(coordinates: Sequence) -> Fibre:
 def orientation_fibres(coordinates: Sequence):
     """Test the three hybrid-cherry placements by cyclic taxon relabelling.
 
-    These are feasibility tests for this specified central-three-cycle model,
-    not an identifiability test against arbitrary network topologies.
+    Each test concerns a candidate central-three-cycle model.
     """
     a, b, c, d, e, f = coordinates
     return {"a": solve((a, b, c, d, e, f)),

@@ -25,7 +25,7 @@ def resolvedLaw (r : Quartet) (g : ℝ) : Frequencies :=
 def ProbabilityVector (p : Frequencies) : Prop :=
   (∀ i, 0 ≤ p i) ∧ (∑ i, p i) = 1
 
-/-- Closed coordinatewise error ball; no independence is implicit. -/
+/-- Closed coordinatewise error ball. -/
 def Close (h p : Frequencies) (ε : ℝ) : Prop := ∀ i, |h i - p i| ≤ ε
 
 /-- A coordinate is called only when its lower confidence endpoint exceeds one third. -/
@@ -61,6 +61,17 @@ def RobustAt (decide : Frequencies → Option Quartet) (p : Frequencies)
 def eventMass {Ω : Type*} [Fintype Ω] (weight : Ω → ℝ) (event : Ω → Prop) : ℝ := by
   classical
   exact ∑ ω, if event ω then weight ω else 0
+
+/-- Only a downward deviation matters for the major coordinate. -/
+def deviation (truth : Option Quartet) (i : Quartet) (h p : ℝ) : ℝ :=
+  if truth = some i then p - h else h - p
+
+def average {Ω : Type*} {m : ℕ} (X : Fin m → Ω → ℝ) (ω : Ω) : ℝ :=
+  (∑ j, X j ω) / m
+
+def expectedAverage {Ω : Type*} [MeasurableSpace Ω] (μ : MeasureTheory.Measure Ω)
+    {m : ℕ} (X : Fin m → Ω → ℝ) : ℝ :=
+  (∑ j, ∫ ω, X j ω ∂μ) / m
 
 end NonbinaryQDC
 end
@@ -182,6 +193,60 @@ theorem eventual_family_recovery {Q Output : Type*} [Fintype Q]
     ∃ N : ℕ, ∀ m, N ≤ m →
       callTable (ε m) (observed m) = truthTable truth ∧
       decode (callTable (ε m) (observed m)) = decode (truthTable truth) := by
+  sorry
+
+open MeasureTheory ProbabilityTheory
+
+theorem directional_calls {truth : Option Quartet} {h : Frequencies} {g ε : ℝ}
+    (hε : 0 ≤ ε) (hgap : ∀ r, truth = some r → 3 * ε < g)
+    (hd : ∀ i, deviation truth i (h i) (population truth g i) ≤ ε) :
+    calls h ε = truthCalls truth := by
+  sorry
+
+theorem one_sided_average {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
+    [IsProbabilityMeasure μ] {m : ℕ} (hm : 0 < m) (X : Fin m → Ω → ℝ)
+    (hmX : ∀ j, AEMeasurable (X j) μ) (hb : ∀ j, ∀ᵐ ω ∂μ, X j ω ∈ Set.Icc (0 : ℝ) 1)
+    (hi : iIndepFun X μ) (truth : Option Quartet) (i : Quartet)
+    {ε : ℝ} (hε : 0 ≤ ε) :
+    μ.real {ω | ε < deviation truth i (average X ω) (expectedAverage μ X)} ≤
+      Real.exp (-2 * m * ε ^ 2) := by
+  sorry
+
+theorem directional_sound {truth : Option Quartet} {h : Frequencies} {g ε : ℝ}
+    (hg : 0 ≤ g) (hd : ∀ i, deviation truth i (h i) (population truth g i) ≤ ε) :
+    calls h ε ⊆ truthCalls truth := by
+  sorry
+
+theorem simultaneous_sampling {Ω Q : Type*} [MeasurableSpace Ω] [Fintype Q]
+    (μ : Measure Ω) [IsProbabilityMeasure μ] (m : Q → ℕ) (hm : ∀ q, 0 < m q)
+    (X : ∀ q, Quartet → Fin (m q) → Ω → ℝ)
+    (hmX : ∀ q i j, AEMeasurable (X q i j) μ)
+    (hb : ∀ q i j, ∀ᵐ ω ∂μ, X q i j ω ∈ Set.Icc (0 : ℝ) 1)
+    (hi : ∀ q i, iIndepFun (X q i) μ)
+    (truth : Q → Option Quartet) (gap ε bias : Q → ℝ)
+    (hε : ∀ q, 0 ≤ ε q)
+    (hmean : ∀ q i, deviation (truth q) i (expectedAverage μ (X q i))
+      (population (truth q) (gap q) i) ≤ bias q) :
+    μ.real {ω | ∃ q i, ε q + bias q <
+        deviation (truth q) i (average (X q i) ω) (population (truth q) (gap q) i)} ≤
+      ∑ q, 3 * Real.exp (-2 * m q * ε q ^ 2) := by
+  sorry
+
+theorem sampling_bound {Ω Q Output : Type*} [MeasurableSpace Ω] [Fintype Q]
+    (μ : Measure Ω) [IsProbabilityMeasure μ] (m : Q → ℕ) (hm : ∀ q, 0 < m q)
+    (X : ∀ q, Quartet → Fin (m q) → Ω → ℝ)
+    (hmX : ∀ q i j, AEMeasurable (X q i j) μ)
+    (hb : ∀ q i j, ∀ᵐ ω ∂μ, X q i j ω ∈ Set.Icc (0 : ℝ) 1)
+    (hi : ∀ q i, iIndepFun (X q i) μ)
+    (truth : Q → Option Quartet) (gap ε bias : Q → ℝ)
+    (hε : ∀ q, 0 ≤ ε q) (hbias : ∀ q, 0 ≤ bias q)
+    (hmean : ∀ q i, deviation (truth q) i (expectedAverage μ (X q i))
+      (population (truth q) (gap q) i) ≤ bias q)
+    (hgap : ∀ q r, truth q = some r → 3 * (ε q + bias q) < gap q)
+    (decode : (Q → Finset Quartet) → Output) :
+    μ.real {ω | decode (callTable (fun q => ε q + bias q)
+      (fun q i => average (X q i) ω)) ≠ decode (truthTable truth)} ≤
+       ∑ q, 3 * Real.exp (-2 * m q * ε q ^ 2) := by
   sorry
 
 end NonbinaryQDCChallenge

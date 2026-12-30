@@ -12,7 +12,7 @@ open scoped ENNReal BigOperators
 variable {ι Ω : Type*} [Fintype ι] [DecidableEq ι]
 variable (E : ι → ι → Prop)
 
-theorem extend_compatible (hsymm : Symmetric E) (hirr : Irreflexive E)
+theorem extend_compatible (hsymm : ∀ ⦃x y⦄, E x y → E y x) (hirr : Irreflexive E)
     {S : Finset ι} (hS : Compatible E S) :
     ∃ T : Finset ι, S ⊆ T ∧ MaxCompatible E T := by
   classical
@@ -44,6 +44,7 @@ theorem extend_compatible (hsymm : Symmetric E) (hirr : Irreflexive E)
   rw [Finset.card_insert_of_notMem hv] at hcard
   omega
 
+omit [Fintype ι] in
 theorem rejection_subset_outside (Z : ι → Ω → ℝ) (t θ : ι → ℝ)
     {S : Finset ι} (hS : Compatible E S) (hzero : ∀ i ∉ S, θ i = 0) :
     rejection E Z t θ ⊆ outsideEvent Z t S := by
@@ -53,6 +54,7 @@ theorem rejection_subset_outside (Z : ι → Ω → ℝ) (t θ : ι → ℝ)
     exact ⟨j, hjs, by simpa [hzero j hjs] using hj⟩
   · exact ⟨i, his, by simpa [hzero i his] using hi⟩
 
+omit [Fintype ι] in
 theorem saturation_null {S : Finset ι} (hS : Compatible E S) (m : ℕ) :
     NullSignal E (saturation S m) := by
   refine ⟨?_, S, hS, ?_⟩
@@ -62,6 +64,7 @@ theorem saturation_null {S : Finset ι} (hS : Compatible E S) (m : ℕ) :
   · intro i hi
     simp [saturation, hi]
 
+omit [Fintype ι] in
 theorem saturation_monotone (Z : ι → Ω → ℝ) (t : ι → ℝ) (S : Finset ι) :
     Monotone (fun m : ℕ => rejection E Z t (saturation S m)) := by
   intro m n hmn ω hω
@@ -75,6 +78,7 @@ theorem saturation_monotone (Z : ι → Ω → ℝ) (t : ι → ℝ) (S : Finset
   exact ⟨i, j, hij, lt_of_lt_of_le hi (add_le_add_left (hpoint i) _),
     lt_of_lt_of_le hj (add_le_add_left (hpoint j) _)⟩
 
+omit [Fintype ι] in
 theorem saturation_union (Z : ι → Ω → ℝ) (t : ι → ℝ)
     {S : Finset ι} (hS : MaxCompatible E S) :
     (⋃ m : ℕ, rejection E Z t (saturation S m)) = outsideEvent Z t S := by
@@ -93,16 +97,16 @@ theorem saturation_union (Z : ι → Ω → ℝ) (t : ι → ℝ)
       linarith
     · simpa [saturation, hj] using hZj
 
-/-- Theorem 1(a): the least-favourable sequence has the asserted supremum, for arbitrary noise. Formal part of `thm:general`. -/
-theorem saturation_probability [MeasurableSpace Ω] (μ : Measure Ω)
+theorem saturation_probability {ι Ω : Type*} [Fintype ι] [DecidableEq ι] (E : ι → ι → Prop)
+    [MeasurableSpace Ω] (μ : Measure Ω)
     (Z : ι → Ω → ℝ) (t : ι → ℝ) {S : Finset ι} (hS : MaxCompatible E S) :
     (⨆ m : ℕ, μ (rejection E Z t (saturation S m))) = μ (outsideEvent Z t S) := by
   rw [← (saturation_monotone E Z t S).measure_iUnion, saturation_union E Z t hS]
 
-/-- Theorem 1(b): exact null envelope; no independence or Gaussian assumption is used. Formal part of `thm:general`. -/
-theorem exact_null_envelope [MeasurableSpace Ω] (μ : Measure Ω)
+theorem exact_null_envelope {ι Ω : Type*} [Fintype ι] [DecidableEq ι] (E : ι → ι → Prop)
+    [MeasurableSpace Ω] (μ : Measure Ω)
     (Z : ι → Ω → ℝ) (t : ι → ℝ)
-    (hsymm : Symmetric E) (hirr : Irreflexive E) :
+    (hsymm : ∀ ⦃x y⦄, E x y → E y x) (hirr : Irreflexive E) :
     (⨆ θ : {θ : ι → ℝ // NullSignal E θ}, μ (rejection E Z t θ.val)) =
       ⨆ S : {S : Finset ι // MaxCompatible E S}, μ (outsideEvent Z t S.val) := by
   apply le_antisymm
@@ -127,12 +131,12 @@ theorem exact_null_envelope [MeasurableSpace Ω] (μ : Measure Ω)
 theorem outside_complement (Z : ι → Ω → ℝ) (t : ι → ℝ) (S : Finset ι) :
     outsideEvent Z t S = (⋂ i ∈ (Finset.univ \ S), {ω | Z i ω ≤ t i})ᶜ := by
   ext ω
-  simp only [outsideEvent, Set.mem_setOf_eq, Set.mem_compl_iff, Set.mem_iInter,
+  simp only [outsideEvent, Set.mem_ofPred_eq, Set.mem_compl_iff, Set.mem_iInter,
     Finset.mem_sdiff, Finset.mem_univ, true_and, not_forall, not_le]
   tauto
 
-/-- Theorem 2(a): the outside probability factors under actual independence of the noise. Formal part of `thm:independent`. -/
-theorem independent_outside_probability [MeasurableSpace Ω] (μ : Measure Ω)
+theorem independent_outside_probability {ι Ω : Type*} [Fintype ι] [DecidableEq ι]
+    [MeasurableSpace Ω] (μ : Measure Ω)
     [IsProbabilityMeasure μ] (Z : ι → Ω → ℝ) (t : ι → ℝ) (S : Finset ι)
     (hZ : ∀ i, Measurable (Z i)) (hind : iIndepFun Z μ) :
     μ (outsideEvent Z t S) =
@@ -147,10 +151,10 @@ theorem independent_outside_probability [MeasurableSpace Ω] (μ : Measure Ω)
   intro i _
   exact ⟨Set.Iic (t i), measurableSet_Iic, rfl⟩
 
-/-- Theorem 2(b): the full heterogeneous independent-coordinate calibration. Formal part of `thm:independent`. -/
-theorem independent_null_envelope [MeasurableSpace Ω] (μ : Measure Ω)
+theorem independent_null_envelope {ι Ω : Type*} [Fintype ι] [DecidableEq ι] (E : ι → ι → Prop)
+    [MeasurableSpace Ω] (μ : Measure Ω)
     [IsProbabilityMeasure μ] (Z : ι → Ω → ℝ) (t : ι → ℝ)
-    (hsymm : Symmetric E) (hirr : Irreflexive E)
+    (hsymm : ∀ ⦃x y⦄, E x y → E y x) (hirr : Irreflexive E)
     (hZ : ∀ i, Measurable (Z i)) (hind : iIndepFun Z μ) :
     (⨆ θ : {θ : ι → ℝ // NullSignal E θ}, μ (rejection E Z t θ.val)) =
       ⨆ S : {S : Finset ι // MaxCompatible E S},
@@ -160,10 +164,10 @@ theorem independent_null_envelope [MeasurableSpace Ω] (μ : Measure Ω)
   funext S
   exact independent_outside_probability μ Z t S.val hZ hind
 
-/-- Corollary 3(a): for a common tail probability, the smallest maximal support is worst. Formal part of `cor:homogeneous`. -/
-theorem uniform_null_envelope_max [MeasurableSpace Ω] (μ : Measure Ω)
+theorem uniform_null_envelope_max {ι Ω : Type*} [Fintype ι] [DecidableEq ι] (E : ι → ι → Prop)
+    [MeasurableSpace Ω] (μ : Measure Ω)
     [IsProbabilityMeasure μ] (Z : ι → Ω → ℝ) (t : ι → ℝ)
-    (hsymm : Symmetric E) (hirr : Irreflexive E)
+    (hsymm : ∀ ⦃x y⦄, E x y → E y x) (hirr : Irreflexive E)
     (hZ : ∀ i, Measurable (Z i)) (hind : iIndepFun Z μ)
     (q : ℝ≥0∞) (k : ℕ) (hq : ∀ i, μ {ω | Z i ω ≤ t i} = q) (hqone : q ≤ 1)
     (hcard : ∀ S : {S : Finset ι // MaxCompatible E S}, (Finset.univ \ S.val).card ≤ k)
@@ -180,22 +184,22 @@ theorem uniform_null_envelope_max [MeasurableSpace Ω] (μ : Measure Ω)
     apply le_iSup_of_le S
     rw [hS]
 
-/-- Corollary 3(b): common tail probability and common maximal-support size. Formal part of `cor:homogeneous`. -/
-theorem uniform_null_envelope [MeasurableSpace Ω] (μ : Measure Ω)
+theorem uniform_null_envelope {ι Ω : Type*} [Fintype ι] [DecidableEq ι] (E : ι → ι → Prop)
+    [MeasurableSpace Ω] (μ : Measure Ω)
     [IsProbabilityMeasure μ] (Z : ι → Ω → ℝ) (t : ι → ℝ)
-    (hsymm : Symmetric E) (hirr : Irreflexive E)
+    (hsymm : ∀ ⦃x y⦄, E x y → E y x) (hirr : Irreflexive E)
     (hZ : ∀ i, Measurable (Z i)) (hind : iIndepFun Z μ)
     (q : ℝ≥0∞) (k : ℕ) (hq : ∀ i, μ {ω | Z i ω ≤ t i} = q)
     (hcard : ∀ S : {S : Finset ι // MaxCompatible E S}, (Finset.univ \ S.val).card = k) :
     (⨆ θ : {θ : ι → ℝ // NullSignal E θ}, μ (rejection E Z t θ.val)) = 1 - q ^ k := by
   classical
   obtain ⟨S, _, hS⟩ := extend_compatible E hsymm hirr (S := ∅) (by simp [Compatible])
-  letI : Nonempty {S : Finset ι // MaxCompatible E S} := ⟨⟨S, hS⟩⟩
+  let : Nonempty {S : Finset ι // MaxCompatible E S} := ⟨⟨S, hS⟩⟩
   rw [independent_null_envelope E μ Z t hsymm hirr hZ hind]
   simp only [hq, Finset.prod_const, hcard, iSup_const]
 
-/-- Proposition 4: a finite-amplitude incompatible pair gives a genuine power lower bound. Formal part of `prop:power`. -/
-theorem pair_power_lower_bound [MeasurableSpace Ω] (μ : Measure Ω)
+theorem pair_power_lower_bound {ι Ω : Type*} [Fintype ι] [DecidableEq ι] (E : ι → ι → Prop)
+    [MeasurableSpace Ω] (μ : Measure Ω)
     [IsProbabilityMeasure μ] (Z : ι → Ω → ℝ) (t θ : ι → ℝ)
     (hind : iIndepFun Z μ) (hirr : Irreflexive E) {i j : ι} (hij : E i j) :
     μ {ω | t i - θ i < Z i ω} * μ {ω | t j - θ j < Z j ω} ≤

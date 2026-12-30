@@ -51,6 +51,9 @@ def main():
     schema = json.loads((ROOT / "checks/formalization-v0.4.schema.json").read_text())
     jsonschema.validate(metadata, schema)
     config = json.loads((target / "comparator.json").read_text())
+    assert config["definition_names"] == []
+    fixed = [m.group(1) for m in sync.declarations(source) if not m.group().startswith("theorem ")]
+    assert fixed == [m.group(1) for m in sync.declarations(challenge) if not m.group().startswith("theorem ")]
     assert config["enable_nanoda"] is True
     assert config["permitted_axioms"] == ["propext", "Quot.sound", "Classical.choice"]
     assert metadata["status"]["sorry_count"] == 0
@@ -64,15 +67,12 @@ def main():
         "canonical_modules": len(sync.MODULES),
         "theorem_declarations": theorem_count,
         "comparator_targets": len(sync.TARGETS),
-        "compared_definitions": len(config["definition_names"]),
+        "compared_definitions": len(fixed),
         "intentional_challenge_placeholders": theorem_count,
         "implementation_placeholders": 0,
         "custom_axiom_declarations": 0,
         "metadata_schema": "v0.4",
-        "lean_compilation": "not run; compilation optional in the requested workflow",
-        "kernel_axiom_audit": "not run",
-        "comparator_nanoda": "configured, not run",
-        "external_submission": "not performed",
+        "verification_record": "README.md",
     }
     (ROOT / "checks/package-audit.json").write_text(json.dumps(report, indent=2) + "\n")
     files = sorted((p for p in ROOT.rglob("*") if included(p)), key=lambda p: str(p.relative_to(ROOT)))

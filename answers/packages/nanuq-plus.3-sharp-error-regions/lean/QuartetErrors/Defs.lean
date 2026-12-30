@@ -1,4 +1,8 @@
-import Mathlib
+module
+
+public import Mathlib
+
+@[expose] public section
 
 /-! Pure definitions shared by the paper, proof library, and Palomar statements. -/
 noncomputable section

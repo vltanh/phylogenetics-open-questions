@@ -1,9 +1,9 @@
-import StarVariance.Defs
+module
 
+public import StarVariance.Defs
+
+@[expose] public section
 namespace StarVariance
-
-/-- Expectation on an actual finite weighted sample space. -/
-def expect {Ω : Type*} [Fintype Ω] (w f : Ω → ℚ) : ℚ := ∑ ω, w ω * f ω
 
 theorem expect_sum {Ω I : Type*} [Fintype Ω] [Fintype I]
     (w : Ω → ℚ) (f : I → Ω → ℚ) :

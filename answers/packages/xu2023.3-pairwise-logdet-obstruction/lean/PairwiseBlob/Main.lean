@@ -6,11 +6,11 @@ public import PairwiseBlob.Algebra
 
 namespace PairwiseBlob
 
-/-- Theorem 6.1: the failure region is open in all nine reduced source parameters. -/
+/-- The failure region is open in all nine reduced source parameters. -/
 theorem collision_region_open : IsOpen collisionRegion := by
   have hv : IsOpen {θ : Parameters | admissible θ} := by
     unfold admissible
-    simp only [Set.setOf_forall,Set.setOf_and]
+    simp only [Set.ofPred_forall,Set.ofPred_and]
     apply isOpen_iInter_of_finite
     intro i
     exact (isOpen_lt continuous_const (continuous_apply i)).inter
@@ -30,14 +30,14 @@ theorem collision_region_open : IsOpen collisionRegion := by
       (by unfold fProd fB fC armB armC; fun_prop)
   exact hv.inter (hF.inter (ha.inter (hb.inter (hc.inter hd))))
 
-/-- Theorem 6.2: a strictly positive rational point lies in that open region. -/
+/-- A strictly positive rational point lies in that open region. -/
 theorem witness_in_region : witness ∈ collisionRegion := by
   constructor
   · intro i
     fin_cases i <;> norm_num [witness]
   · norm_num [witness,fProd,fB,fC,armB,armC]
 
-/-- Theorem 6.3: each point of the open region gives an interior four-cycle collision. -/
+/-- Each point of the open region gives an interior four-cycle collision. -/
 theorem open_region_collision (θ : Parameters) (hθ : θ ∈ collisionRegion) :
     ∃ q u : ℝ,
       0 < q ∧ q < 1 ∧ 0 < u ∧
@@ -86,7 +86,6 @@ theorem open_region_collision (θ : Parameters) (hθ : θ ∈ collisionRegion) :
     (θ 5) (θ 6) (θ 7) (θ 8) (ne_of_gt hq) (ne_of_gt hu) (by norm_num) hfg hs
   have hlast : θ 8/(q*(1/2)*u) = 2*θ 8/(q*u) := by
     field_simp [ne_of_gt hq,ne_of_gt hu]
-    <;> ring
   rw [hlast] at heq hgap
   have hpos : 0 < 2*(θ 5)*(θ 6)*(θ 7)*(θ 8)*(fProd θ-θ 0) := by
     have h5 := (hv 5).1
@@ -97,7 +96,7 @@ theorem open_region_collision (θ : Parameters) (hθ : θ ∈ collisionRegion) :
     positivity
   exact ⟨q,u,hq,hq1,hu,hp.1,hp.2.1,hp.2.2.1,hp.2.2.2,heq,hgap,hpos⟩
 
-/-- Theorem 6.4: the rational instance is equal pair by pair. -/
+/-- The rational instance is equal pair by pair. -/
 theorem exact_rational_collision :
     cycleKernel (1/7) (1/7) (1/2) (1/2) (1/2) (1/4) (1/4) (1/4) (1/4) =
       triangleKernel (1/196) (4/5) (4/5) (175/197) (1/2) (1/20) (1/2) (1/2) (5/56) ∧

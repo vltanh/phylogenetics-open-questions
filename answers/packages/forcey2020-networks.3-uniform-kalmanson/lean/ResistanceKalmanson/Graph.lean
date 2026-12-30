@@ -1,13 +1,18 @@
-import ResistanceKalmanson.Defs
+module
 
-/-! The graph bridge is proved here, not postulated: two disjoint walks extend
-to a connected bipartition, and connected bipartitions have spanning forests. -/
+public import ResistanceKalmanson.Defs
+
+@[expose] public section
+
+
+/-! A pair of disjoint paths extends to a spanning forest with two components. -/
 noncomputable section
 open Finset SimpleGraph
 namespace ResistanceKalmanson
 variable {V : Type*} [Fintype V] [DecidableEq V]
 attribute [local instance] Classical.propDecidable
 
+omit [Fintype V] [DecidableEq V] in
 lemma walk_exit {G : SimpleGraph V} {S : Set V} {x y : V}
     (p : G.Walk x y) (hx : x ∈ S) (hy : y ∉ S) :
     ∃ u ∈ S, ∃ v ∉ S, G.Adj u v := by
@@ -18,11 +23,13 @@ lemma walk_exit {G : SimpleGraph V} {S : Set V} {x y : V}
       · exact ih hv hy
       · exact ⟨u, hx, v, hv, huv⟩
 
+omit [Fintype V] [DecidableEq V] in
 lemma connected_insert {G : SimpleGraph V} {A : Set V} {u v : V}
     (hA : (G.induce A).Connected) (hu : u ∈ A) (huv : G.Adj u v) :
     (G.induce (insert v A)).Connected := by
   have hsingle : (G.induce ({v} : Set V)).Preconnected := .of_subsingleton
-  simpa [Set.union_singleton] using
+  rw [show insert v A = A ∪ {v} by ext x; simp]
+  exact
     (SimpleGraph.connected_induce_union hA.preconnected hsingle hu
       (by simp : v ∈ ({v} : Set V)) huv)
 
@@ -40,7 +47,7 @@ theorem extend_connected_pair {G : SimpleGraph V} (hG : G.Connected)
   have hn : candidates.Nonempty := by
     refine ⟨(A₀, B₀), ?_⟩
     simp only [candidates, Finset.mem_filter, Finset.mem_univ, true_and]
-    exact ⟨Subset.rfl, Subset.rfl, hdis₀, hA₀, hB₀⟩
+    exact ⟨fun _ h => h, fun _ h => h, hdis₀, hA₀, hB₀⟩
   obtain ⟨⟨A, B⟩, hab, hmax⟩ :=
     Finset.exists_max_image candidates (fun z => (z.1 ∪ z.2).ncard) hn
   have hp : P (A, B) := (Finset.mem_filter.mp hab).2
@@ -65,7 +72,8 @@ theorem extend_connected_pair {G : SimpleGraph V} (hG : G.Connected)
         · exact hvb hzb
         · exact Set.disjoint_left.mp hdis hz hzb)
     have hle := hmax (insert v A, B) hnew
-    have heq : insert v A ∪ B = insert v (A ∪ B) := by ext z; simp
+    change (insert v A ∪ B).ncard ≤ (A ∪ B).ncard at hle
+    have heq : insert v A ∪ B = insert v (A ∪ B) := by ext z; simp [or_assoc]
     rw [heq, Set.ncard_insert_of_notMem hv] at hle
     omega
   · have hnew : (A, insert v B) ∈ candidates := by
@@ -78,10 +86,12 @@ theorem extend_connected_pair {G : SimpleGraph V} (hG : G.Connected)
         · exact hva hza
         · exact Set.disjoint_left.mp hdis hza hz)
     have hle := hmax (A, insert v B) hnew
-    have heq : A ∪ insert v B = insert v (A ∪ B) := by ext z; simp; tauto
+    change (A ∪ insert v B).ncard ≤ (A ∪ B).ncard at hle
+    have heq : A ∪ insert v B = insert v (A ∪ B) := by ext z; simp
     rw [heq, Set.ncard_insert_of_notMem hv] at hle
     omega
 
+omit [Fintype V] [DecidableEq V] in
 lemma cut_reachable_color {G : SimpleGraph V} {s : V → Bool} {x y : V}
     (h : (cutGraph G s).Reachable x y) : s x = s y := by
   obtain ⟨p⟩ := h
@@ -89,6 +99,7 @@ lemma cut_reachable_color {G : SimpleGraph V} {s : V → Bool} {x y : V}
   | nil => rfl
   | cons h p ih => exact h.2.trans ih
 
+omit [Fintype V] [DecidableEq V] in
 /-- A connected spanning bipartition is exactly a two-color reachability map. -/
 lemma partition_connectedCut {G : SimpleGraph V} {A B : Set V}
     (hdis : Disjoint A B) (hA : (G.induce A).Connected)
@@ -96,18 +107,19 @@ lemma partition_connectedCut {G : SimpleGraph V} {A B : Set V}
     ConnectedCut G (fun x => decide (x ∈ B)) := by
   classical
   let s : V → Bool := fun x => decide (x ∈ B)
-  have hnot : ∀ {x}, x ∈ A → x ∉ B :=
-    fun _ hx => fun hy => Set.disjoint_left.mp hdis hx hy
+  have hnot : ∀ {x}, x ∈ A → x ∉ B := by
+    intro x hx hy
+    exact Set.disjoint_left.mp hdis hx hy
   have hmemb : ∀ x, x ∉ B → x ∈ A := by
     intro x h
     have hx : x ∈ A ∪ B := by rw [hcover]; trivial
     exact hx.resolve_right h
-  have fa : G.induce A →g cutGraph G s :=
+  let fa : G.induce A →g cutGraph G s :=
     { toFun := Subtype.val
       map_rel' := by
         intro x y hxy
         exact ⟨hxy, by simp [s, hnot x.property, hnot y.property]⟩ }
-  have fb : G.induce B →g cutGraph G s :=
+  let fb : G.induce B →g cutGraph G s :=
     { toFun := Subtype.val
       map_rel' := by
         intro x y hxy
@@ -188,7 +200,7 @@ lemma twoForest_color {F G : SimpleGraph V} (hF : F ∈ twoForests G) :
   classical
   have hc : Nat.card F.ConnectedComponent = 2 :=
     (Finset.mem_filter.mp hF).2.2.2
-  letI := Fintype.ofFinite F.ConnectedComponent
+  let := Fintype.ofFinite F.ConnectedComponent
   let e : F.ConnectedComponent ≃ Bool := Fintype.equivOfCardEq (by
     simpa [Nat.card_eq_fintype_card] using hc)
   refine ⟨fun x => e (F.connectedComponentMk x), fun x y => ?_⟩

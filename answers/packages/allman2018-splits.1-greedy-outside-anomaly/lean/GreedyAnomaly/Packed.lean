@@ -1,4 +1,8 @@
-import GreedyAnomaly.Table
+module
+
+public import GreedyAnomaly.Table
+
+@[expose] public section
 
 namespace GreedyAnomaly
 

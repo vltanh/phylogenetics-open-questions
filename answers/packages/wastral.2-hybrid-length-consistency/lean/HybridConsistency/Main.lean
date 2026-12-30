@@ -8,3 +8,4 @@ public import HybridConsistency.Global
 public import HybridConsistency.Density
 public import HybridConsistency.Weighting
 public import HybridConsistency.WeightRegion
+public import HybridConsistency.Fields

@@ -124,7 +124,6 @@ theorem affine_weighted_integral (μ : Measure ℝ) (w h : ℝ → ℝ)
     integral_const_mul, integral_const_mul]
   unfold weightedContrast
   field_simp [hZ]
-  <;> ring
 
 /-- The mean-contrast hypothesis is the explicit interface to the MSC density law. -/
 theorem monotone_length_preserves_support (μ : Measure ℝ) [IsProbabilityMeasure μ]

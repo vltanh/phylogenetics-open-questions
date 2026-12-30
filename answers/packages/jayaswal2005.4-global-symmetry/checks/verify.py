@@ -94,4 +94,4 @@ print(json.dumps({"finite_permutation_coefficients":576,"global_comparisons":575
     "one_coordinate_comparisons":46,"global_gap":global_margin,"coordinate_gap":local_margin,
     "matrix_polynomial_comparisons":matrix_cases,"all_root_bruteforce_instances":root_instances,
     "bruteforce_assignments":assignments,"directed_candidate_evaluations":table_evaluations,
-    "full_leaf_law_equalities":256,"lean_compiled":False},indent=2))
+    "full_leaf_law_equalities":256},indent=2))

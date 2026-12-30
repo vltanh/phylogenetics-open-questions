@@ -1,6 +1,9 @@
-import MedianBarrier.Alignment
-import MedianBarrier.Metric
+module
 
+public import MedianBarrier.Alignment
+public import MedianBarrier.Metric
+
+@[expose] public section
 namespace MedianBarrier
 
 open Finset
@@ -22,7 +25,7 @@ lemma subset_decoy_supported {n p : ℕ} (M : ℕ) (A : Finset (Fin n))
     subsetCost M A [.decoy S] = A.card * (M - 1) := by
   unfold subsetCost
   have hpoint (i : Fin n) (hi : i ∈ A) : wordDistance M [.decoy S] i = M - 1 := by
-    rw [word_singleton, distance_to_leaf_decoy, if_pos (hAS hi)]
+    rw [word_singleton, distance_to_leaf_decoy, ite_eq_left (hAS hi)]
   rw [sum_congr rfl hpoint]
   simp
 
@@ -41,7 +44,7 @@ lemma sum_zero_at {n : ℕ} (A : Finset (Fin n)) (j : Fin n) (c : ℕ) :
     _ = ∑ _i ∈ A.erase j, c := by
       apply sum_congr rfl
       intro i hi
-      exact if_neg (Ne.symm (mem_erase.mp hi).1)
+      exact ite_eq_right (Ne.symm (mem_erase.mp hi).1)
     _ = c * (A.erase j).card := by simp [Nat.mul_comm]
 
 lemma subset_leaf_cost {n p : ℕ} (M : ℕ) (A : Finset (Fin n)) (j : Fin n) :

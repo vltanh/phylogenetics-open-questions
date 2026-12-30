@@ -1,419 +1,789 @@
 \documentclass[11pt]{article}
-\usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm,booktabs,longtable,array}
-\usepackage[colorlinks=true,allcolors=blue]{hyperref}
-\usepackage{microtype}
-\newtheorem{theorem}{Theorem}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[left=.94in,right=.94in,top=.84in,bottom=.87in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,tikz,hyperref}
+\hypersetup{colorlinks=true,allcolors=blue!55!black}
+\setlength{\emergencystretch}{1.5em}
+\newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
-\newtheorem{corollary}[theorem]{Corollary}
-\newcommand{\N}{\mathbb N}
-\newcommand{\cl}{\mathcal H}
-\newcommand{\parts}{\mathcal P}
+\newcommand{\Hh}{\mathcal H}
+\newcommand{\Pp}{\mathcal P}
+\newcommand{\Aa}{\mathcal A}
+\newcommand{\Bb}{\mathcal B}
+\newcommand{\Rr}{\mathcal R}
+\newcommand{\sh}{\mathcal U}
+\newcommand{\pending}{\mathcal D}
 \newcommand{\join}[1]{\bigcup #1}
-\renewcommand{\labelitemi}{$\bullet$}
-\title{Minimum shared sibling unions and longest cluster sequences\newline
-of multifurcating trees}
+\newcommand{\maps}{\rightsquigarrow}
+\definecolor{navy}{RGB}{33,69,109}
+\definecolor{pine}{RGB}{0,115,99}
+\title{Minimum shared sibling unions and longest\\cluster sequences in linear time}
 \author{Research draft}
-\date{29 November 2026}
+\date{December 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-Li's 2014 thesis asks for efficient minimum shared sibling unions and longest
-sequences of minimal cluster reductions of two multifurcating trees. We give a
-polynomial solution for the stated soft-polytomy cluster model. At a fixed pair
-of parents, every shared sibling union is a union of safe components of a leaf
-overlap graph. Its inclusion-minimal nontrivial unions are precisely a component
-of size at least two or a pair of singleton components. This gives a minimum
-cardinality, or nonnegative integer weight, cluster in $O(n^3)$ arithmetic
-operations without a degree bound. We also prove that every complete sequence
-of inclusion-minimal reductions has the same length, and that no unrestricted
-legal reduction sequence is longer. Repeated minimum-cardinality search gives
-a longest sequence in $O(n^4)$ arithmetic operations. The proof uses literal
-tree-child unions, a proved quotient-hierarchy correspondence, and explicit
-length-preserving contraction diamonds. The accompanying Lean proof source is
-reviewed but uncompiled; it contains no admitted solution theorems or new axioms.
+For two rooted trees with soft polytomies, a cluster is the common
+descendant set of selected siblings in each tree. The minimum size
+can change after contractions. A single
+decomposition determines all the choices needed for a longest sequence.
+Every longest sequence makes the same merges of arity greater than two,
+and the remaining merges are free pairings within specified groups.
+This gives an exact length formula and a linear-time algorithm on indexed
+trees, including a minimum-size choice at each step. The same preprocessing
+supports an initial minimum with nonnegative weights. For $m$ trees on $n$
+leaves, the time and space bounds are $O(m^2 n)$.
 \end{abstract}
 
-\section{The source question and its precise model}
+\section{The question}
 
-Li defines a cluster of two multifurcating trees through two sets of siblings
-whose descendant-leaf unions agree, and requires at least two leaves in that
-union~\cite[Section~7.1, pp.~83--84]{li2014}. The trees have soft polytomies:
-selecting several children of a parent may introduce a new grouping. Such a
-grouping need not already be a hard clade in either tree. Section~7.1 proposes
-enumerating parent pairs and their child subsets, with a degree-dependent
-exponential bound, followed by a more limited heuristic. Chapter~8 asks for
-an efficient minimum shared sibling union and a longest sequence of minimal
-clusters~\cite[p.~96]{li2014}.
+Li \cite[pp.~83--85, 96]{li} asks for a smallest shared sibling union and
+a longest sequence of minimal cluster reductions. In the setting of the
+thesis, a polytomy may be resolved to group any selection of its children.
+Each tree has the same ordinary leaf labels $X$, with $n=|X|\ge1$.
+Suppress the labelled unary stem $\rho$ from \cite[p.~14]{li}.
+Its only nonempty selection gives the full set, already realized at the
+ordinary root for $n\ge2$. A legal cluster has at least two current leaves.
+Contracting it records the trees restricted to the cluster and replaces
+the selection by one common leaf in the residual trees. The final residual
+pair counts as a whole-set contraction if it has at least two leaves. If it is omitted, subtract one
+when $n\ge2$. A single leaf requires no step.
 
-We use rooted trees with the same finite nonempty leaf set $X$, no unary
-internal vertices, and arbitrary multifurcations. The thesis additionally has
-a stem root labelled $\rho$ with one child~\cite[p.~14]{li2014}; deleting that
-stem changes no nontrivial sibling union. The ordinary taxon set here excludes
-that root label. A tree is represented by its hierarchy of nonempty hard
-clades, including $X$ and all singletons. A child is a maximal proper hard
-subclade of its parent. Thus the formal model contains actual tree children,
-not an assumed cluster-feasibility oracle.
-
-A \emph{shared cluster} is a set $S\subseteq X$, $|S|\geq2$, that is a union
-of some children of a parent in each tree. We distinguish \emph{minimum}
-cardinality from \emph{inclusion-minimal}: the latter has no proper shared
-subcluster of at least two current leaves. A reduction extracts the two
-restricted trees on $S$ and replaces $S$ by one new leaf in the residual pair.
-We include the final residual pair as the last sequence term, equivalently
-allow the last contraction of all current leaves. Omitting that final term
-subtracts one from every nonempty complete sequence and preserves all
-optimality comparisons. A collapsed cluster always counts as one current
-leaf, regardless of its original size.
-
-The result concerns cluster preprocessing, not hybridization-number
-optimization or softwired network clusters. Li and Zeh's later presentation
-uses common hard clades~\cite[Sections~3 and~3.4]{liz2017}.
-The thesis title page dates it August 2014, although that article's bibliography
-lists 2015. The partition-join operation used below is elementary.
-
-\paragraph{Concurrent work.}
-During this draft's preparation, repository PR~51 independently developed
-pair-seed closure and a hierarchy-exchange proof of longest-sequence
-optimality~\cite{concurrent}. Its arbitrary-family method uses $O(mn^3)$
-operations for a minimum cluster and $O(mn^4)$ for a complete run, with $m$
-input hard clades: $O(n^4)$ and $O(n^5)$ for two trees. Our complementary
-two-tree component search gives $O(n^3)$ and $O(n^4)$, explicitly supports
-nonnegative weights, and supplies an independently derived contraction-diamond
-proof. The overlapping existence and longest-sequence conclusions are
-acknowledged concurrent work; no separate first-resolution claim is made.
-
-\section{Safe components solve the minimum search}
-
-Fix parents $u$ and $v$. Let $P(x)$ be the child of $u$ above leaf $x$, or
-$\bot$ if $x$ is outside $u$'s subtree; define $Q(x)$ analogously. Join two
-leaves when they have the same non-$\bot$ value under $P$ or under $Q$.
-For implementation, connect each child fiber by a star; there is no need to
-materialize its clique. Call a connected component \emph{safe} when all its
-leaves have non-$\bot$ values under both maps.
-
-\begin{theorem}[Complete local family]\label{thm:family}
-A set is a union of $u$'s child fibers and also of $v$'s child fibers if and
-only if it is a union of safe overlap components. Empty and singleton unions
-are included in this characterization.
-\end{theorem}
-\begin{proof}
-A shared union contains a leaf only if both maps are defined there. If it
-contains one leaf of a child fiber, it contains every leaf of that fiber, so
-it is closed under graph edges and hence entire connected components. Every
-component it contains is safe. Conversely, take any union of safe components.
-For either map, a fiber that meets the union is entirely in the same component
-as the meeting leaf, hence entirely in the union. No chosen leaf lies outside
-either parent's subtree. Selecting precisely these fibers in each tree gives
-the prescribed union.
-\end{proof}
-
-\begin{theorem}[All minimal local choices]\label{thm:candidates}
-The inclusion-minimal local shared unions with at least two leaves are exactly
-one safe component of size at least two, or two distinct safe singleton
-components. Every nontrivial local shared union contains one of these choices.
-For any weights $w:X\to\N$, a minimum-weight nontrivial local union is obtained
-by comparing all safe components of size at least two with the pair of
-cheapest safe singleton components, when two exist.
-\end{theorem}
-\begin{proof}
-By Theorem~\ref{thm:family}, every union consists of disjoint safe components.
-If it contains a component of size at least two, that component is a feasible
-subset. Otherwise its components are singletons and any two form a feasible
-subset. Conversely, a nonempty feasible subset of a component must be the
-whole component, and a two-element set has no smaller nontrivial subset.
-Nonnegative weights make passing to a subset non-increasing in cost. Among
-pairs of singleton components the two cheapest minimize the sum.
-\end{proof}
-
-\begin{corollary}[Global weighted search]\label{cor:search}
-Scan every parent pair and retain its cheapest candidate. The cheapest
-candidate over all pairs is a minimum-weight shared cluster. With unit
-weights it is a minimum-cardinality shared cluster. This takes $O(n^3)$
-arithmetic operations and $O(n^2)$ stored child-map entries, where $n=|X|$.
-\end{corollary}
-\begin{proof}
-Every global feasible set has some witnessing parent pair; at that pair it
-contains a candidate with no greater weight. Every candidate is itself a
-literal shared sibling union. These two implications give equality of the
-optimal values, and also equality of the feasibility decisions for every
-budget. A rooted tree with $n$ leaves and at least two children per internal
-vertex has at most $n-1$ internal vertices. For each parent pair the two fiber
-star systems together have fewer than $2n$ edges. Their connected components,
-safety flags, component weights, and two cheapest singleton components can
-be obtained in $O(n)$ operations. Scan the $O(n^2)$ parent pairs. Child maps
-can be precomputed in $O(n^2)$ space and time.
-\end{proof}
-
-The comparison is over \emph{local} inclusion-minimal candidates; a candidate
-from one parent pair need not be globally inclusion-minimal. Nevertheless
-every globally inclusion-minimal cluster is present in the candidate pool.
-Zero weights cause no problem for minimum cost, but an arbitrary optimum
-may contain a proper zero-cost feasible subset. This distinction matters
-when using a minimum solver as a sequence strategy.
-
-The component representation also lists every local inclusion-minimal choice
-in polynomial time and represents the full local family with at most $n$
-atoms. Enumerating subcollections gives polynomial delay per distinct local
-union, including output time. We make no duplicate-free global enumeration
-claim across different parent pairs. For $b$-bit weights, additions and
-comparisons involve $O(b+\log n)$ bits; the displayed search bound counts
-arithmetic operations rather than asserting unit cost for unbounded integers.
-
-\section{Compatibility and the actual residual trees}
-
-Two sets are \emph{compatible} when they are nested or disjoint. For a family
-$\cl$ of hard clades, write $F_{\cl}$ for the sets compatible with every member
-of $\cl$.
-
-\begin{lemma}[Literal tree bridge]\label{lem:soft}
-For $|S|\geq2$, $S$ is a sibling union in a rooted tree if and only if it is
-compatible with every hard clade of that tree. Hence the shared clusters of
-two trees are the nontrivial members of $F_{\cl}$, where $\cl$ is the union
-of their two hard-clade families.
-\end{lemma}
-\begin{proof}
-Let $S$ be a union of children of $u$. A hard clade above $u$ contains $S$;
-one disjoint from $u$ misses it. A hard clade properly below $u$ lies inside
-one child of $u$, which is either selected or unselected, so it is contained
-in $S$ or disjoint from $S$.
-Conversely, choose an inclusion-minimal hard clade $u$ containing $S$.
-Its children partition $u$. No child contains $S$, by minimality of $u$.
-Every child meeting $S$ is therefore contained in $S$, by compatibility.
-The children meeting $S$ have union exactly $S$.
-\end{proof}
-
-A current state is a partition $\parts$ of the original taxa into nonempty
-blocks, each in $F_{\cl}$. Blocks are the current leaf labels. A choice
-$A\subseteq\parts$ is legal when $|A|\geq2$ and $\join{A}\in F_{\cl}$.
-Its literal update is
+Li's exhaustive search considers pairs of child subsets at a cost of
+$O(n^3 4^d)$ for maximum degree $d$. The restricted search in Algorithm~3
+of \cite{li} allows a whole subtree on at least one side.
+The shared clade reduction in \cite[Section~3.4]{liz} concerns the
+binary setting. The distinction matters even on six leaves.
+Consider the rooted trees
 \[
- M(\parts,A)=(\parts\setminus A)\cup\{\join{A}\}.
+ ((a,b),(c,d),e,f), \qquad ((a,c),(b,d),e,f).
 \]
-The blocks remain disjoint and nonempty, still cover $X$, and remain in
-$F_{\cl}$. Also $|M(\parts,A)|=|\parts|-|A|+1<|\parts|$.
+The smallest choice $\{e,f\}$ groups siblings in both trees.
+Another minimal choice $\{a,b,c,d\}$ also needs grouping on both sides.
+It is cheapest if the first four leaves have weight zero and the others
+have positive weight. The longest sequence has length three.
 
-This original-taxon encoding must agree with the actual residual trees.
-For an original hard clade $C$, define its projection by
-\[
- \pi_{\parts}(C)=\{B\in\parts:B\subseteq C\}.
-\]
-The current tree's hierarchy consists of all nonempty projected original
-hard clades together with all singleton current labels. These are exactly
-the hard clades retained by collapsing the disjoint soft clusters: clades
-swallowed inside one collapsed block disappear, and any remaining hard clade
-is relabelled by the blocks below it. Repeated or singleton projections are
-identified, as in unary suppression.
-
-\begin{theorem}[Quotient correspondence]\label{thm:quotient}
-The projected hierarchy is a rooted phylogenetic tree on $\parts$. For any
-$A\subseteq\parts$ with $|A|\geq2$, $A$ is a shared sibling union of the two
-current trees if and only if $\join{A}\in F_{\cl}$. Thus legal partition
-contractions and literal shared-cluster reductions coincide at every state.
-\end{theorem}
-\begin{proof}
-Projection preserves nesting. Disjoint original clades have disjoint
-projections because a nonempty block cannot be contained in both. Adding
-singleton labels preserves the hierarchy; the projection of $X$ is all of
-$\parts$, so the root is present.
-
-Fix an original clade $C$. Either $C$ is contained in one current block, or
-$C=\join{\pi_{\parts}(C)}$. Indeed, each block meeting $C$ is compatible
-with $C$. Unless it contains $C$, it must be contained in $C$; the blocks
-cover $X$. In the first case, any union of current blocks either contains
-that block or is disjoint from it, so it automatically respects $C$. In the
-second case, compatibility of a current-label set with $\pi_{\parts}(C)$
-is equivalent to compatibility of its lifted union with $C$. The converse
-projection implication also follows directly from nesting or disjointness.
-Singleton current clades impose no extra condition. Apply
-Lemma~\ref{lem:soft} in each projected tree.
-\end{proof}
-
-\section{Every minimal strategy has maximum length}
-
-An inclusion-minimal legal choice $A$ contains no proper legal subchoice.
-The compatibility family $F_{\cl}$ is the adjoint cluster system. Its
-intersection and crossing-difference closure are established saturated-patchwork
-background~\cite[Proposition~4.2 and Lemma~4.3]{dmsw}; we reprove the needed
-facts in Lean. If $S,T\in F_{\cl}$ then
-$S\cap T\in F_{\cl}$. If $S\cap T\ne\varnothing$, their union is also in
-$F_{\cl}$. If $T\setminus S\ne\varnothing$, then $S\setminus T$ is in
-$F_{\cl}$. The latter two assertions follow by considering, for each hard
-clade $C$, whether it contains, is contained in, or misses each of $S,T$.
-For example, if $C\subseteq S$ and $T\subseteq C$, the condition
-$T\setminus S\ne\varnothing$ rules out that otherwise problematic case
-for the difference. Lifting unions of disjoint nonempty current blocks
-preserves intersection, difference, inclusion, and disjointness.
-
-\begin{lemma}[Concrete minimal-choice diamond]\label{lem:diamond}
-Let $A,B$ be distinct inclusion-minimal legal choices at $\parts$.
-If they are disjoint, each remains minimal after contracting the other and
-the two contractions commute. If they meet, both have exactly two current
-blocks, and after either contraction a minimal pair contraction reaches
-$M(\parts,A\cup B)$. Hence any two distinct minimal successor states have
-a common successor reached by one minimal step from each.
-\end{lemma}
-\begin{proof}
-Neither choice contains the other, by minimality. If they meet, the
-intersection and both differences lift to compatible sets by the closure
-facts. An intersection or difference of size at least two would be a proper
-legal subchoice. Thus all three nonempty pieces $A\cap B$, $A\setminus B$,
-and $B\setminus A$ have size one. Both choices are pairs. After contracting
-$A$, choose the pair
-$\{\join{A}\}\cup(B\setminus A)$; its union is
-$\join{A}\cup\join{B}$, which is compatible, and every two-block legal
-choice is minimal. The symmetric choice after $B$ gives the same state.
-When the choices are disjoint, any legal proper subchoice after one step
-would already have been a legal proper subchoice before it. Removing the
-two disjoint groups and inserting their two unions commutes literally.
-\end{proof}
-
-\begin{theorem}[Uniform minimal length]\label{thm:uniform}
-From every valid current partition, a complete inclusion-minimal reduction
-sequence exists, and all such sequences have the same length.
-\end{theorem}
-\begin{proof}
-Every step decreases the number of blocks. If at least two blocks remain,
-their full set is a legal choice, and a smallest legal subchoice is minimal.
-Thus termination is exactly the one-block state for nonempty $X$.
-Induct on the number of blocks. Compare the first steps of two complete
-minimal runs. If their successor states agree, use induction there. Otherwise
-Lemma~\ref{lem:diamond} gives a common state after one further step on each
-side. Extend that common state to any complete minimal run, whose existence
-follows from termination. The induction hypothesis at each first successor
-identifies the remaining length with one plus this common continuation's
-length. The two original lengths therefore agree.
-\end{proof}
-
-\begin{lemma}[Refining any legal step]\label{lem:refine}
-Every legal contraction from $\parts$ to $M(\parts,A)$ can be replaced by a
-positive-length sequence of minimal contractions ending at exactly the same
-partition.
-\end{lemma}
-\begin{proof}
-Induct on $|A|$. Choose an inclusion-minimal legal $B\subseteq A$.
-If $B=A$, use that one step. Otherwise contract $B$ first. The residual choice
-$A'=\{\join{B}\}\cup(A\setminus B)$ is legal, has at least two blocks,
-and has strictly fewer blocks than $A$. Its union is still $\join{A}$.
-Moreover,
-\[
- M(M(\parts,B),A')=M(\parts,A).
-\]
-Apply induction to this residual choice. No new endpoint or feasibility
-assumption is introduced.
-\end{proof}
-
-\begin{theorem}[Longest sequences and the algorithm]\label{thm:longest}
-Every complete inclusion-minimal reduction sequence is longest among all
-complete legal reduction sequences. In particular, repeated
-minimum-cardinality shared-cluster search produces a longest sequence in
-$O(n^4)$ arithmetic operations. Any choices among equal-cardinality optima
-are valid.
-\end{theorem}
-\begin{proof}
-Replace every step of an arbitrary complete legal run by the nonempty
-minimal refinement from Lemma~\ref{lem:refine}. The result has at least as
-many steps and the same terminal state. Its length equals the length of
-every complete minimal run by Theorem~\ref{thm:uniform}. A
-minimum-cardinality choice is inclusion-minimal: a proper feasible subset
-would have smaller cardinality. Theorem~\ref{thm:quotient} lets us use the
-literal-tree algorithm from Corollary~\ref{cor:search} at each current state.
-There are at most $n-1$ contractions, each on at most $n$ current leaves.
-\end{proof}
-
-\begin{corollary}[Weighted ties]\label{cor:ties}
-At any state, a minimum nonnegative-weight legal choice that has minimum
-cardinality among equal-weight optima is inclusion-minimal. Therefore any
-strategy making such choices also has maximum length.
-\end{corollary}
-\begin{proof}
-Any proper legal subset has no larger weight. Weight minimality forces
-equal weight, after which the cardinality tie rule excludes it. Apply
-Theorem~\ref{thm:longest}. This does not assert that arbitrary zero-weight
-ties are safe. The provided sequence command uses unit current-leaf weights.
-\end{proof}
-
-The closure, quotient-state, diamond, and longest-sequence arguments hold for
-\emph{any} finite hard-clade family $\cl$, not only the union of two tree
-hierarchies. They therefore establish the same minimal-strategy optimality
-for any number of input trees. The $O(n^3)$ search and $O(n^4)$ sequence
-bounds above are specifically for two trees; this observation does not
-assert those running times when the number of trees is part of the input.
-
-\section{Implementation, formal correspondence, and checks}
-
-\texttt{checks/solver.py} accepts two nested-list trees, returns a minimum
-cluster, both witnessing parent paths and child-index sets, and the safe
-components of the witnessing pair. Optional nonnegative integer weights
-select a minimum-cost cluster. The sequence mode performs actual recursive
-tree restriction and sibling-union contraction, returning the extracted
-tree pairs and a longest sequence. Current block labels retain their
-original taxa for readable certificates. No optional Python dependencies
-are needed. The operation counts above are the analysis of the stated
-finite graph algorithm; the Lean development proves its combinatorial
-correctness and optimality, not a machine cost semantics for Python.
-
-\begin{center}\small
-\begin{tabular}{p{0.40\linewidth}p{0.50\linewidth}}
-\toprule
-Paper statement & Lean source theorem(s) \\
-\midrule
-Theorem~\ref{thm:family} & \texttt{common\_iff\_component\_union} \\
-Theorem~\ref{thm:candidates} & \texttt{candidate\_iff\_inclusion\_minimal}, \texttt{local\_budget\_iff} \\
-Corollary~\ref{cor:search}, correctness & \texttt{global\_budget\_iff}, \texttt{minimum\_candidate\_iff}, \texttt{minimum\_shared\_exists} \\
-Lemma~\ref{lem:soft} & \texttt{shared\_iff\_soft} \\
-Theorem~\ref{thm:quotient} & \texttt{quotientTree}, \texttt{quotient\_soft\_iff}, \texttt{literal\_quotient\_shared\_iff} \\
-Lemma~\ref{lem:diamond} & \texttt{minimal\_overlap\_pairs}, \texttt{minimal\_step\_diamond} \\
-Theorem~\ref{thm:uniform} & \texttt{minimal\_run\_exists}, \texttt{minimal\_run\_length\_unique} \\
-Lemma~\ref{lem:refine} & \texttt{legal\_move\_refines} \\
-Theorem~\ref{thm:longest}, optimality & \texttt{minimal\_run\_is\_longest}, \texttt{minimum\_card\_run\_is\_longest}, \texttt{quotient\_minimum\_supplies\_move} \\
-Corollary~\ref{cor:ties} & \texttt{weighted\_cardinality\_tie\_is\_minimal} \\
-\bottomrule
-\end{tabular}
+\begin{center}
+\begin{tikzpicture}[x=.87cm,y=.64cm,
+ every node/.style={font=\small},edge/.style={draw=navy,thick},
+ free/.style={circle,draw=pine,fill=pine!9,inner sep=2pt},
+ forced/.style={rectangle,draw=navy,fill=navy!9,inner sep=3pt}]
+\node[free] (r) at (2.5,2.7) {free};
+\node[forced] (q) at (1,1.4) {forced};
+\draw[edge] (r) to (q);
+\foreach \i/\x in {0/a,1/b,2/c,3/d}{
+ \node (\x) at (\i-.5,0) {$\x$};
+ \draw[edge] (q) to (\x);}
+\foreach \i/\x in {4/e,5/f}{
+ \node (\x) at (\i,1.35) {$\x$};
+ \draw[edge] (r) to (\x);}
+\node[align=left,anchor=west] at (6,1.45)
+  {Pair $e$ with $f$.\\Merge $a,b,c,d$ together.\\Pair the resulting blocks.};
+\end{tikzpicture}
 \end{center}
 
-The independent Palomar challenge shares theorem-free definitions with the
-library and imports no proof module; its solution proves identical statements.
-Lean/Mathlib dependencies are pinned for replay. The library and solution have
-no \texttt{sorry}, \texttt{admit}, or custom axioms. Compilation, kernel
-checking, Comparator, and NanoDa have not been run. Source review does not
-mean machine verification; timing and bit-cost analysis remain paper-level.
+The diagram represents all choices, including schedules that begin with
+the forced merge. A free vertex allows arbitrary unions of its children.
+A forced vertex contributes only the whole union in addition to sets
+inside individual children. The decomposition describes the orthogonal
+of a set family in the language of partitive trees
+\cite[Section~2]{cmr}. The linear bound there uses expanded set incidences.
+A single tree can encode quadratically many incidences in a comb.
+Here the input consists of tree edges and leaf identifiers.
 
-Independent checks pass on 29,328 literal-tree pairs: all unordered pairs
-through five leaves and 1,000 seeded six-leaf pairs. They cover 640 common
-families, 3,895 quotient states, 4,588 minimal choices, and 2,047 diamonds,
-comparing against unrestricted optima. A separate checker exhausts 66,430
-partial-map pairs through five leaves and 199,290 weighted minima, including
-zeros; it also validates the executable solver and contractions on 2,362 tree
-pairs. These finite checks supplement the general proofs and do not replace
-Lean replay.
+A related treatment \cite{pair} uses closures of pairs and exchanges
+in hierarchies. The argument below uses a local search, a diamond property,
+and a directed graph on the original tree vertices. The question concerns
+the reductions themselves. Li's additivity lemma for hybridization number
+motivates the objective. The combinatorial proofs use only the cluster definition.
+
+\section{A direct search at fixed parents}
+
+A partial partition $P$ assigns a child index to a leaf or leaves it
+undefined. Write $P^{-1}(i)$ for a defined fiber. Given $P,Q$ on $X$,
+join leaves in the same defined fiber of either map. Call a connected
+component \emph{safe} if both maps are defined everywhere on it.
+
+\begin{lemma}[Common unions]\label{lem:atoms}
+The simultaneous unions of fibers are exactly the unions of safe
+components, including the empty union.
+\end{lemma}
+\begin{proof}
+Each selected leaf has both indices. Selecting it forces its full fibers,
+so membership propagates along paths. Paths of length zero cover isolated
+leaves, and reversing a path shows that any two components are equal or
+disjoint. Thus every occupied component is safe and wholly selected.
+Conversely, the union of any safe components has both indices on every
+leaf in the union and is closed under both fiber relations. In each map
+take precisely the indices attained on the union.
+\end{proof}
+
+\begin{lemma}[Local minima]\label{lem:candidates}
+The inclusion-minimal common unions of size at least two are the single
+safe components of size at least two and pairs of safe singleton components.
+A nonnegative integer weight budget is feasible exactly when one of these choices
+meets it. Only the two cheapest distinct safe singletons need be tested
+as a pair if they exist.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:atoms}, every nontrivial common union either contains a
+whole nonsingleton component or contains at least two singleton components.
+Each indicated choice works, and none has a proper nontrivial common
+subset. Nonnegative sums are monotone. For a competing pair containing
+the cheapest singleton, its other member costs at least the second
+minimum. If it misses the cheapest, both members cost at least the second
+minimum. Unit weights give cardinalities.
+\end{proof}
+
+Represent a rooted tree $T$ by its hierarchy $\Hh_T$ of nonempty
+descendant sets, including $X$ and every singleton. Two sets are
+\emph{compatible} if nested or disjoint. A hierarchy is pairwise compatible.
+The children of a parent $u$ are its maximal strict subclades. They are
+disjoint since intersecting children would be nested and hence equal.
+The map $P_u$ assigns the unique child containing the leaf when one exists.
+
+\begin{theorem}[Search over trees]\label{thm:tree}
+For two trees, take the union of the candidate families of
+Lemma~\ref{lem:candidates} over all parent pairs. Every candidate is
+a shared sibling union, and every nontrivial shared sibling union contains
+a candidate. A minimum-weight candidate is a global minimum whenever the
+problem is feasible. For a candidate the two optimality tests are equivalent.
+\end{theorem}
+\begin{proof}
+Each defined fiber of $P_u$ is the leaf set of the corresponding child,
+by uniqueness and the definition of the map. Choosing siblings and taking
+a union of fibers therefore give the same subsets in both directions.
+Apply Lemma~\ref{lem:candidates} at the witnessing parents. A feasible set
+supplies a candidate of no greater cost. Conversely, every candidate is
+feasible. Taking the minimum of the finite nonempty pool proves existence
+and both implications.
+\end{proof}
+
+Joining each fiber by a star takes linear time at a parent pair. A traversal
+tests safety, sums weights, and keeps the cheapest singleton pair.
+The trees have $O(n)$ vertices each, so this direct search uses $O(n^3)$
+operations. Repeating it after each step costs $O(n^4)$. The decomposition
+in Section~\ref{sec:fast} avoids this repetition.
+
+\section{Which sequences are longest?}
+
+Let $\Hh$ be a finite family of hard clades on $X$. A set is \emph{soft}
+if compatible with every member of $\Hh$. Two sets \emph{cross} if
+incompatible, so their intersection and both differences are nonempty.
+
+\begin{lemma}[Soft clusters]\label{lem:soft}
+A set of size at least two is a sibling union in $T$ exactly when it
+is soft for $\Hh_T$. Shared sibling unions use the union of the hierarchies.
+\end{lemma}
+\begin{proof}
+For $u$ nonsingleton, each proper subclade of $u$ is in a child by
+finite maximality. This includes every leaf of $u$.
+A union of children is compatible with every clade. Clades above $u$
+or disjoint from it are immediate, and each clade strictly below it is
+inside a selected or an unselected child by the disjointness argument of
+Theorem~\ref{thm:tree}. Conversely, take the smallest clade containing a
+soft set $S$ of size at least two. No child contains $S$, so each child
+meeting $S$ lies inside $S$. These children cover it. Testing the
+hierarchies separately proves the shared version.
+\end{proof}
+
+\begin{lemma}[Closure under crossing]\label{lem:closure}
+Soft sets $A,B$ have soft intersection, soft union when they meet, and
+soft difference $A\setminus B$ when $B\setminus A$ is nonempty.
+\end{lemma}
+\begin{proof}
+Fix a hard clade $C$. If either operand lies in $C$ or misses $C$,
+the intersection does likewise. Otherwise both contain $C$. For a union
+of meeting sets, if neither contains $C$, both lie inside $C$ or both
+miss it. For the difference the only case requiring attention is
+$C\subseteq A$. The hypothesis excludes $B\subseteq C$, so $B$ either
+contains or misses $C$. This proves the claims for every $C$.
+These are the compatibility closure rules of \cite{dress}.
+\end{proof}
+
+A state $\Pp$ is a partition into nonempty soft blocks. Write
+$u(\Aa)=\join{\Aa}$ for a subfamily of blocks. A move $\Aa\subseteq\Pp$
+is legal if $|\Aa|\ge2$ and $u(\Aa)$ is soft. Its successor is
+\[
+ M(\Pp,\Aa)=(\Pp\setminus\Aa)\cup\{u(\Aa)\}.
+\]
+A minimal move has no proper legal subchoice.
+
+\begin{lemma}[Partition calculus]\label{lem:partition}
+Block union preserves and reflects inclusion and disjointness, and
+commutes with unions, intersections and differences of block selections.
+A legal move preserves the state invariant and decreases the block count
+by $|\Aa|-1$. Every legal choice contains a minimal one. A legal pair
+is minimal.
+\end{lemma}
+\begin{proof}
+Each leaf belongs to exactly one block and every block has a leaf.
+Testing that leaf detects selection of the block. This proves the set
+identities, reflection and injectivity. The new union is nonempty, disjoint
+from the remaining blocks and soft. It cannot be any old block, since it
+contains at least two. This gives the count and preserves coverage.
+Take a smallest legal subchoice in the finite selection. If the original
+choice is a pair, the size constraint already excludes proper subchoices.
+\end{proof}
+
+\begin{lemma}[Local diamond]\label{lem:diamond}
+Distinct minimal choices meeting in a block are pairs with exactly one
+common block. Two minimal moves from a state either give the same successor
+or each successor admits a minimal move to a common state.
+\end{lemma}
+\begin{proof}
+No distinct minimal choices $\Aa,\Bb$ contain one another.
+If they meet, Lemma~\ref{lem:partition} transfers intersection and both
+differences to their leaf sets. By Lemma~\ref{lem:closure} all three
+are soft and each is a nonempty proper subchoice on its side. Minimality
+makes each a singleton. After $\Aa$, take the pair
+$\{u(\Aa)\}\cup(\Bb\setminus\Aa)$. Its union is soft by the meeting-union
+rule, so the pair is minimal. In either order the final state is
+$M(\Pp,\Aa\cup\Bb)$, by expanding the differences. Disjoint choices
+survive unchanged, since their subchoices still have the same unions.
+They commute because their unions are disjoint and neither is an old block.
+\end{proof}
+
+\begin{lemma}[Uniform termination]\label{lem:uniform}
+A relation $R$ that strictly decreases a natural-valued rank and satisfies
+the preceding one-step diamond has a terminal path from each state.
+All such paths from a given state have equal length. If each step of
+another relation $S$ refines to a positive $R$-path with identical endpoints,
+and $S$-terminal states are $R$-terminal, terminal $S$-paths are at most as long
+as terminal $R$-paths from the same state.
+\end{lemma}
+\begin{proof}
+Induct on rank. A terminal state gives the empty path. Otherwise take a
+step and use the smaller rank. For two nonempty paths, equal first
+successors reduce equality to induction. For distinct successors, continue
+from the common diamond state to a terminal state. Appending this same
+tail to the two one-step joins gives equal lengths, which by induction
+are the lengths of the two original tails. Finally, concatenation adds path
+lengths by induction on the first length. Concatenating the positive
+refinements gives a terminal $R$-path at least as long as the $S$-path.
+\end{proof}
+
+\begin{theorem}[Optimal contractions]\label{thm:optimum}
+The singleton partition is valid. Minimal moves terminate exactly at
+states of size at most one. Every completed minimal sequence has the
+maximum length among unrestricted legal sequences.
+\end{theorem}
+\begin{proof}
+Singletons are soft. At size at least two the whole partition is legal
+because $X$ is soft, so it contains a minimal choice by
+Lemma~\ref{lem:partition}. To refine a legal $\Aa$, take a minimal
+$\Bb\subseteq\Aa$. For equality one step suffices. Otherwise after
+contracting $\Bb$ the residual choice
+$\{u(\Bb)\}\cup(\Aa\setminus\Bb)$ is legal, has size
+$1+|\Aa|-|\Bb|$ between $2$ and $|\Aa|-1$, and merges to exactly
+$M(\Pp,\Aa)$ by the residual calculation of Lemma~\ref{lem:diamond}.
+Induct on choice size. The same diamond lemma supplies the one-step
+property, and the rank is the block count. Apply Lemma~\ref{lem:uniform}.
+\end{proof}
+
+\begin{lemma}[Literal quotient]\label{lem:quotient}
+For each input tree, project a hard clade $C$ to
+$\pi(C)=\{B\in\Pp:B\subseteq C\}$. Keep nonempty projections and
+adjoin the singleton blocks as leaves. These clades form a tree on
+$\Pp$. Shared sibling unions of size at least two in the quotient trees
+are exactly the legal choices.
+\end{lemma}
+\begin{proof}
+Projection respects nesting and disjointness because blocks are nonempty.
+The full projection is $\Pp$, and singleton clades are compatible with
+everything. At least one block exists for a tree input. This proves the
+hierarchy conditions and determines the quotient tree by its clades.
+A clade contained in a block is compatible with every block union.
+Otherwise each block it meets is contained in it by softness of blocks,
+so the clade is the union of its projection. Compatibility with this clade
+is equivalent to compatibility with its projection by
+Lemma~\ref{lem:partition}. In the contained case the projection is empty
+or a singleton, both harmless. Lifting therefore identifies softness
+precisely. Apply Lemma~\ref{lem:soft} to the quotient trees.
+\end{proof}
+
+This projection gives the usual contraction operation. Grouping siblings
+and replacing their union by a leaf discards clades inside that union and
+projects all other clades. Singleton leaves and duplicate projections
+account for the new label and suppression of unary vertices. Projecting
+a second time tests inclusion of all selected blocks and hence of their
+union, which proves the description for successive contractions.
+
+\begin{theorem}[Greedy choices]\label{thm:greedy}
+Minimum current cardinality always supplies a minimal move at nonterminal
+states. Repeating this rule gives a longest sequence. With nonnegative
+weights on current leaves, minimizing weight and then cardinality likewise
+supplies a minimal move.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:partition}, the whole choice is available when needed
+and the finite pool of legal choices then has a minimum. A proper legal
+subchoice would be strictly smaller. For weights its cost could only
+decrease by monotonicity as in Lemma~\ref{lem:candidates}. A weight
+minimum forces equality of costs, so the cardinality tie rule excludes it.
+The singleton case and termination follow from Theorem~\ref{thm:optimum}.
+The rank argument in Lemma~\ref{lem:uniform} supplies terminating
+minimum paths, and Theorem~\ref{thm:optimum} bounds every legal path
+ending at a terminal state. For actual trees the quotient of
+Lemma~\ref{lem:quotient} realizes these choices via Lemma~\ref{lem:soft}.
+Each choice of blocks has a selection of quotient leaves of the same size,
+and lifting that selection recovers exactly the blocks.
+\end{proof}
+
+\section{Forced merges and the exact length}
+
+On hard sets define an arc $C\to D$ when $D\subseteq C$ or $C,D$
+cross. Write $C\maps D$ for reflexive transitive reachability and set
+\[
+ U(C)=\bigcup_{C\maps D} D,\qquad
+ \sh=\{X\}\cup\{U(C):C\in\Hh\}.
+\]
+Call a soft set \emph{strong} if compatible with every soft set.
+
+\begin{lemma}[Strong supports]\label{lem:support}
+For $C\in\Hh$, the set $U(C)$ is the smallest soft superset of $C$.
+It is strong. Every unreachable hard $D$ contains $U(C)$ or misses it.
+The supports $\sh$ form a laminar family.
+\end{lemma}
+\begin{proof}
+For any soft superset of $C$, containment propagates along arcs.
+A crossing neighbor meets the superset and cannot contain it since
+then it would contain the preceding hard set. This uses compatibility
+in either order as in Lemma~\ref{lem:soft}. Reachable sets thus lie in
+every soft superset. For unreachable $D$, all reachable sets are compatible
+with $D$, and none contains it. If $C\subseteq D$, the same propagation
+inside $D$ applies. If $C$ misses $D$, induction along a path preserves
+disjointness. A first meeting set would lie inside $D$ and be disjoint
+from its predecessor, so could neither cross it nor be contained in it.
+This proves the assertion on unreachable sets and hence softness.
+
+Write $U=U(C)$ and let soft $S$ meet $U$ and extend outside it.
+If $S$ contains $C$, minimality gives $U\subseteq S$. If $S$ misses
+$C$, choose an outside leaf as in the difference argument of
+Lemma~\ref{lem:diamond}. By Lemma~\ref{lem:closure}, $U\setminus S$ is a
+soft superset of $C$, contradicting its minimality. The remaining case
+$S\subseteq C$ cannot extend outside $U$. Thus $U$ is strong.
+The full set is strong as well.
+\end{proof}
+
+For $U\in\sh$ define
+\[
+ K_U=\{C\in\Hh: U(C)=U,\ C\subsetneq U\}.
+\]
+Call $U$ branching if $K_U$ is nonempty.
+
+\begin{lemma}[Components of a support]\label{lem:band}
+A hard set $C$ is soft exactly when $U(C)=C$. The branching supports
+are the images of the other hard sets. For each such support $U$,
+$K_U$ is a single strongly connected component.
+\end{lemma}
+\begin{proof}
+The first assertion follows by Lemma~\ref{lem:support}. For $C\in K_U$
+every nonempty hard proper subset of $U$ is reachable from $C$ by the
+unreachable-set assertion. Members of $K_U$ are nonempty, since the
+empty set is soft. Every set reachable from $C$ is strictly inside $U$.
+Indeed an arc from a proper subset cannot reach the whole support by
+containment or by crossing. Mutual reachability implies equal supports
+by concatenation. This proves the description in both directions.
+\end{proof}
+
+Partition $U$ by the profiles $p_U(x)=\{C\in K_U:x\in C\}$.
+Write $\Rr_U$ for the family of nonempty classes, called regions.
+A nonempty nonbranching support has the sole region $U$.
+
+\begin{lemma}[Structure inside a support]\label{lem:regions}
+Every proper nonempty soft subset of $U$ lies in a single region.
+Each region is strong. A branching support has at least three regions.
+A subset of a region is soft if it contains every strictly smaller
+support inside $U$ that it meets.
+\end{lemma}
+\begin{proof}
+A proper soft subset cannot contain a member of $K_U$ by
+Lemma~\ref{lem:support}. Thus every such member contains the subset or
+misses it, giving a constant profile. For a region $Z$, take a hard
+$C$ meeting $Z$. Compatibility with $U$ first disposes of $U\subseteq C$.
+Otherwise $C\subsetneq U$ and $U(C)\subseteq U$. At equality $C$
+contains $Z$ by its profile. In the strict case $U(C)$ is soft and
+lies in $Z$ by the first assertion. These alternatives prove softness
+of $Z$, and also of every subset satisfying the stated condition.
+Strength follows since a soft set meeting $Z$ contains $U$ or is
+a proper subset of $U$ inside $Z$, using the compatibility rule of
+Lemma~\ref{lem:soft} and strength of $U$.
+
+For branching $U$, a member of $K_U$ is not soft, hence has a crossing
+hard neighbor. By Lemma~\ref{lem:band} that neighbor belongs to $K_U$.
+As in Lemma~\ref{lem:diamond}, select witnesses in the intersection and
+both differences. Their profiles differ on these two coordinates.
+\end{proof}
+
+A block $B$ is available at $U$ if $B\subsetneq U$ and no support
+strictly intervenes. A set is unresolved in $\Pp$ if no current block
+contains it.
+
+\begin{theorem}[All minimal moves]\label{thm:ready}
+A minimal move is exactly one of the following choices.
+\begin{enumerate}
+\item Two distinct current blocks available at the same $U$ and contained
+in the same region of $U$.
+\item The family $\Rr_U$ of a branching support $U$ when every region
+is a current block.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+The union $S$ of a legal choice $\Aa$ is unresolved by
+Lemma~\ref{lem:partition}. Any unresolved strong set $D\subseteq S$
+is the union of the blocks it contains. Indeed every block meeting $D$
+lies inside it by strength, and at least two are needed. If $\Aa$ is
+minimal this subchoice must be all of $\Aa$, so $D=S$. Consequently
+every strong $D$ strictly containing a chosen block must contain $S$.
+It is unresolved by disjointness of current blocks, and it is compatible
+with $S$.
+
+Take the smallest support $U$ containing $S$. Each chosen block is
+strictly inside $U$ and available there by the preceding observation
+and Lemma~\ref{lem:support}. If $S=U$ and $U$ branches, every chosen
+block lies in a region by Lemma~\ref{lem:regions}. A proper inclusion
+in that region is impossible by strength of the region and its strict
+inclusion in $U$. Thus all regions are selected. Conversely, such a choice
+is legal by Lemma~\ref{lem:band}, strength of $U$ and the region count.
+A proper legal subchoice would be a proper soft subset spanning several
+regions.
+
+Otherwise $S$ lies in one region. Any two chosen blocks form a legal
+pair. Indeed a smaller support meeting either block is contained in it
+by strength and availability. The last assertion of Lemma~\ref{lem:regions}
+gives softness. The same proof works for every pair in the first case,
+and legal pairs are minimal. Hence $\Aa$ itself is that pair.
+\end{proof}
+
+Let $\pending(\Pp)$ consist of the unresolved branching supports,
+and set $e(\Pp)=\sum_{U\in\pending(\Pp)}(|\Rr_U|-2)$.
+
+\begin{theorem}[Length and forced choices]\label{thm:arity}
+For $X\ne\varnothing$ the maximum remaining length is
+\[
+             |\Pp|-1-e(\Pp).
+\]
+A completed legal sequence attains this bound exactly when every move
+is minimal. For any function $f$ from block families to nonnegative
+integers vanishing on pairs, every such optimum obeys
+\[
+ \sum_{\Aa\text{ in the sequence}} f(\Aa)
+       = \sum_{U\in\pending(\Pp)} f(\Rr_U).
+\]
+Initially all branching supports contribute. Thus the full optimum is
+$n-1-\sum_{U\text{ branching}}(|\Rr_U|-2)$.
+\end{theorem}
+\begin{proof}
+For a minimal step with union $S$, the unresolved branching supports
+lost are precisely those contained in $S$. By the strong-set argument of
+Theorem~\ref{thm:ready}, such a support must equal $S$.
+Lemmas~\ref{lem:support} and~\ref{lem:band} ensure it is a strong
+support. The step then selects its regions. Otherwise the step is binary.
+Thus the pending sum drops by $f(\Aa)$ in either case.
+At termination the partition is $\{X\}$ by nonemptiness and coverage,
+so induction gives the formula for $f$. Taking the charge
+$\max\{0,|\Aa|-2\}$ and adding the block losses of
+Lemma~\ref{lem:partition} gives the length formula for minimal sequences.
+These exist and are optimal by Theorem~\ref{thm:optimum}.
+
+Any legal step has a positive minimal refinement to the same endpoint.
+Appending a terminal minimal continuation as in Lemma~\ref{lem:uniform}
+shows that the potential $|\Pp|-1-e(\Pp)$ drops by the refinement length.
+If that length equals one, the original step was minimal. Indeed the
+only new block of its successor determines the whole selection by
+injectivity of block union. Thus every nonminimal step makes the bound
+strict. Initially a branching support cannot be inside one singleton by
+Lemma~\ref{lem:regions}. The minimum-cardinality rule achieves the bound
+by Theorem~\ref{thm:greedy}.
+\end{proof}
+
+Taking $f$ to be the indicator of a specified family of at least three
+blocks shows that every nonbinary choice, including the exact leaf sets
+of its members, occurs once if forced and never otherwise.
+
+\section{Computing the decomposition from tree edges}\label{sec:fast}
+
+Let the input be $m\ge1$ rooted hierarchies on the same $X$,
+and $\Hh$ their union. For nonempty $C$, let $b_T(C)$ be the smallest
+clade of $T$ containing $C$. It exists by the root condition and is
+unique by laminarity of the clades containing a given leaf of $C$.
+
+Use each tree edge $C\to A$ directed from parent to child. In addition,
+for every ordered pair $T,V$ use the following arcs.
+\begin{enumerate}
+\item For each clade $D$ of $V$, add $b_T(D)\to D$.
+\item For each edge $C\to A$ of $T$, put $U=b_V(C)$. If $A$ lies
+inside a child $D$ of $U$ in $V$, add $C\to D$.
+\end{enumerate}
+The case $T=V$ adds only loops and tree edges.
+
+\begin{theorem}[Sparse reachability]\label{thm:compressed}
+This graph induces exactly $\maps$ on the hard sets.
+\end{theorem}
+\begin{proof}
+A tree edge or an arc of the first kind is a containment. For the
+second kind $D$ meets $C$ in at least $A$, and $C\subseteq D$ would
+contradict minimality of $U$. Thus $D$ is inside $C$ or crosses it.
+Every arc preserves reachability.
+
+For the converse, the tree edges descend to every subclade by the
+maximal-child argument of Lemma~\ref{lem:soft}. If $D\subseteq C$,
+descend from $C$ in $T$ to $b_T(D)$ and take the first kind of arc.
+Suppose $C$ crosses $D$ and let $x\in C\cap D$. Put $U=b_V(C)$.
+The clade $D$ meets $U$ and cannot contain $U$, so lies strictly
+inside it. Let $E$ be the child of $U$ containing $D$. It suffices to
+reach $E$.
+
+In general, from any clade $C$ with $b_V(C)=U$ meeting this child
+$E$ at $x$, choose its child $A$ in $T$ through $x$.
+Such a child exists since $C$ meets $E$ but cannot lie in it.
+If $A\subseteq E$, the second kind of arc reaches $E$. Otherwise
+$b_V(A)=U$, since any strict subclade of $U$ through $x$ lies in $E$.
+Descend to $A$ and repeat. Strict descent in size proves termination.
+Concatenating the resulting paths simulates every original path.
+\end{proof}
+
+\begin{theorem}[Parent from incoming arcs]\label{thm:parents}
+For hard sets in the input trees,
+\[
+         C\maps D \quad\Longleftrightarrow\quad
+         D=C\ \text{ or }\ D\subsetneq U(C).
+\]
+The ancestors of each strongly connected component form a chain.
+Number the components in reverse topological order, with sinks first.
+Choosing the external incoming arc with least source number gives
+the closest strict ancestor whenever one exists.
+\end{theorem}
+\begin{proof}
+All hard sets are nonempty.
+For a soft $C$ the claim on reachability follows by containment and
+Lemma~\ref{lem:support}. Otherwise it follows from Lemma~\ref{lem:band}
+and the strictness and reachability properties used there.
+Two ancestors of a common descendant have meeting supports, hence nested
+ones. If $U(E)\subseteq U(C)$, either $E\subsetneq U(C)$ and $C\maps E$,
+or $E=U(C)$ and $E\maps C$. This proves comparability.
+
+By Theorem~\ref{thm:compressed}, any strict ancestor can reach the
+target component by a sparse path. At the last entry from outside,
+the source is an incoming neighbor reached by the ancestor. If this
+source failed to reach the chosen one, comparability would put it
+strictly below the chosen one, giving a smaller number. Thus every
+strict ancestor reaches the chosen parent.
+\end{proof}
+
+\begin{lemma}[Recovering profiles]\label{lem:ports}
+For a branching support $U$, the members of $K_U$ cover $U$.
+In the input trees the children leaving $K_U$ cover $U$, and
+each such child has strictly smaller support. The profile of a leaf
+is determined by its nearest ancestor in $K_U$ in each tree, with an
+absence symbol if needed. Two leaves have equal profiles exactly when
+these ancestor lists coincide. In a current partition, if $U$ is unresolved
+and all strictly smaller supports inside it are resolved, each block
+meeting $U$ is available there and lies in one region.
+\end{lemma}
+\begin{proof}
+Every set reachable from $K_U$ lies in a member of $K_U$. Induct along
+a path. Containment steps preserve the assertion. Suppose $A\subseteq B$
+for $B\in K_U$ and $D$ crosses $A$. If $D$ escapes $B$, it crosses
+$B$, since it meets $B$ but cannot contain $A$. Then $D\in K_U$ by
+Lemma~\ref{lem:band}. The definition in Lemma~\ref{lem:support} gives
+the coverage assertion.
+
+For each leaf choose a smallest member of $K_U$ containing it.
+It is not a singleton, by singleton compatibility as in
+Lemma~\ref{lem:quotient}. It occurs in a tree by the input interpretation
+of Theorem~\ref{thm:compressed}. Follow the child through the leaf by
+Lemma~\ref{lem:soft}. The child is outside $K_U$ by size and its support
+is strictly smaller, since equality would put it back in $K_U$.
+The same strictness holds for every outgoing child.
+In each tree the containing members form a chain. Its least member,
+when present, determines all the others as ancestors in $K_U$.
+Equality of profiles therefore both implies and follows from equality
+of the lists.
+
+Finally, by Lemma~\ref{lem:partition} and strength, any current block
+meeting unresolved $U$ lies strictly inside it. It lies in one region
+by Lemma~\ref{lem:regions}. Any strictly intervening support would
+be contained in a current block, necessarily the same one since
+blocks are disjoint. This contradicts strict intervention.
+\end{proof}
+
+\subsection*{Constructing the tree of choices}
+
+Use tagged occurrences of clades as vertices. Equal sets in different
+trees have opposite containment arcs. Identifying or separating these
+copies therefore gives the same components and the same paths between
+components. Each component has one support. A component containing a
+soft clade $U$ consists exactly of its copies. Indeed any different member
+would be a strict subset of $U$ with the same support, from which $U$
+is unreachable by Theorem~\ref{thm:parents}. The other components are
+precisely the nonempty $K_U$.
+
+Strict support inclusion always gives a path from larger to smaller.
+When $U$ occurs both as a soft hard clade and as a branching support,
+the former component is immediately above $K_U$ with no other child,
+since every strict subclade is reached from $K_U$. Suppress this unary
+edge. The resulting tree is the inclusion tree of the distinct supports.
+It has root $X$ and all singleton leaves. Distinct children are disjoint
+and cover their parent, since each singleton has an ancestor chain.
+In particular each child is wholly contained in one region of its parent
+by Lemma~\ref{lem:regions}.
+
+For each parent component, choose a sample leaf below any vertex of
+each child component. Partition the children by the nearest-ancestor
+lists of Lemma~\ref{lem:ports} for the parent component. For a soft
+clade component every sample has the same list. A unary duplicate is
+therefore harmless even if suppression is delayed. For a branching
+component, the classes give exactly the regions, since the children
+cover $U$. Within each class make a free node on the member subtrees.
+Suppress a node with just one member. If there is more than one class,
+make a forced node on the class roots.
+
+The resulting tree represents all nonempty soft sets. Indeed, take
+the smallest support containing such a set $S$. If $S$ is a proper
+subset of that support, each child it meets must be contained in $S$
+by strength and minimality of the support. The selected children lie
+in one region. Conversely every such union is soft by
+Lemma~\ref{lem:regions}. A whole support is soft independently.
+The same reasoning explains the dynamics. Within a free node any
+two completed children or partial aggregates can merge. A forced node
+must wait for all its child regions and then merges them at once.
+For precision, the active aggregates in a free node consist of disjoint
+unions of completed direct children. Each is available at the original
+support containing the group. It can be paired with any other such
+aggregate. A block inside an unfinished support cannot be paired outside
+it, by the intervening-support condition of Theorem~\ref{thm:ready}.
+A complete region cannot participate in a pair across regions. Thus
+the tree gives exactly the minimal choices, inductively from the leaves.
+
+\subsection*{Implementation and cost}
+
+Use a word RAM with indexed nodes, leaves numbered in $[n]$, words
+large enough for array indices and constant-time word operations
+including the highest set bit. A lookup table up to the largest array
+length suffices for integer logarithms. Count additions and comparisons
+of weights separately. Each input tree has $O(n)$ vertices.
+The following construction takes $O(m^2 n)$ time and space.
+
+\paragraph{Ancestor queries.}
+For each ordered pair of trees compute $b_V(C)$ for all $C$ in $T$.
+In a bottom-up pass on $T$, keep the first and last leaves of $C$
+in the traversal order of $V$. Their lowest common ancestor is $b_V(C)$
+because each descendant set of $V$ forms an interval.
+Use the Euler walk depth minimum between the first occurrences of these
+leaves, with constant-time queries after linear preprocessing
+\cite{bfc}. Specifically, for walk length $N$ use blocks of length
+$b=\max(1,\lfloor(\log_2 N)/2\rfloor)$. Depth changes are $\pm1$,
+so a within-block table depends only on $b-1$ bits. The tables for
+all shapes cost $O(2^b b^2)=O(N)$. Pad a last short block in its shape
+code and query only its real positions. Block minima for intervals
+of lengths that are powers of two cost $O((N/b)\log N)=O(N)$ for
+$N\ge2$. Two overlapping intervals of the largest fitting size cover
+all complete intervening blocks, and the endpoints use local tables.
+
+For an edge $C\to A$, a requested child of $b_V(C)$ exists just when
+$b_V(A)\ne b_V(C)$. Queue the request at $b_V(A)$. During a traversal
+of $V$, read the path entry one level below $b_V(C)$ when visiting
+that vertex. All queries and arcs take $O(n)$ per ordered pair.
+
+\paragraph{Components and regions.}
+The graph has $O(mn)$ vertices and $O(m^2 n)$ arcs. Depth-first
+search in the graph and its reverse gives the components and their
+topological order in linear graph time. Scan the arcs to choose each
+parent by Theorem~\ref{thm:parents}. For each input tree keep the most
+recent ancestor of each component along the active path, restoring the
+previous entry when leaving a vertex. At each sample leaf read the entry
+for the requested parent component. Across all trees there are $O(m^2n)$
+such entries. Stable counting sorts on the local node indices and
+absence symbol, followed by the parent index, group the tuples.
+Each pass costs $O(mn)$, including the bucket array. A bottom-up visit
+then creates the free and forced nodes. The final decomposition has
+$O(n)$ edges because it has no unary vertices.
+
+\paragraph{Minimum and schedule.}
+Initially, for each free node with at least two leaf children take
+the cheapest two, and test each forced node all of whose children
+are leaves. Compare by weight and then by cardinality. This scans
+$O(n)$ children. By Theorems~\ref{thm:ready} and~\ref{thm:greedy}
+it finds the minimum when one exists. If $n=1$ there is none.
+For $B$-bit nonnegative integer weights the sums need at most
+$B+\lceil\log_2 n\rceil$ bits, giving $O(n(B+\log n))$ elementary
+bit operations for the weight arithmetic.
+
+To minimize current cardinality at every step, activate leaves one at
+a time. At a free node hold one completed child or aggregate.
+Merge any arrival with the waiting aggregate immediately, since a pair
+has the smallest possible arity. Pass the aggregate up once all children
+have arrived. At a forced node wait for the last arrival, then place
+the node in a bucket by arity. During initialization postpone every
+forced merge until all leaves have been activated.
+
+Scan buckets in increasing order. After a forced merge propagate its
+activation with all resulting free pairings. This single path can
+enable at most one further forced merge. If its arity is at most the
+current bucket index, perform it immediately, since every other ready
+forced node has at least that index. Otherwise queue it in its own
+bucket. The cursor never needs to retreat. The invariant is that
+every free node has at most one waiting aggregate between cascades,
+so no pair is missed. The closest unfinished node above any completed
+child receives its activation exactly once. Induction up the tree
+gives completion. Each input to a merge is consumed once, so the
+schedule takes $O(n)$ time and space. Theorem~\ref{thm:arity} gives
+its optimal length.
+
+For the two trees of Li's question this is linear time, matching
+the worst-case size of the requested sequence, which can have $n-1$
+steps on stars. The output uses references to initial leaves and earlier
+merges. A first minimum can be converted to its sibling sets by marking
+the chosen leaves and scanning the children of their lowest common
+ancestor in each tree. A schedule specifies the successive restrictions
+and contractions uniquely up to child order. Fully expanding all original
+leaf labels in the output can take quadratic space. The linear bound
+uses the compact references.
+
+\paragraph{Verification boundary.}
+The Lean development covers the finite statements above, including
+the literal quotient, path refinements, arity identity, sparse reachability,
+profile tests and component parent rule. The data structures, asymptotic
+bounds, scheduling implementation and its translation from the structural
+rules are mathematical and executable arguments outside the kernel.
+The Python implementation accepts string labels with dictionary lookup
+during indexing. Its traversal and decomposition use arrays on indexed
+vertices. An independent checker enumerates compatible subsets, compares
+the entire represented family, and tests the weighted minima and schedules
+against unrestricted contraction optima.
 
 \begin{thebibliography}{9}
-\bibitem{li2014}
-Zhijiang Li.
+
+\bibitem{li} Zhijiang Li.
 \emph{Fixed-Parameter Algorithm for Hybridization Number of Two
-Multifurcating Trees}.
-Master's thesis, Dalhousie University, August 2014.
-Sections~2.1 and~7.1, Chapter~8.
-\href{https://dalspaceb.library.dal.ca/server/api/core/bitstreams/fe7f80da-348a-4971-8193-d08e4fba8475/content}{Primary thesis PDF}.
+Multifurcating Trees}. Master's thesis, Dalhousie University, August 2014.
+\href{https://dalspaceb.library.dal.ca/server/api/core/bitstreams/fe7f80da-348a-4971-8193-d08e4fba8475/content}{Thesis}.
 
-\bibitem{liz2017}
-Zhijiang Li and Norbert Zeh.
+\bibitem{liz} Zhijiang Li and Norbert Zeh.
 Computing maximum agreement forests without cluster partitioning is folly.
-In \emph{ESA 2017}, LIPIcs 87, 56:1--56:14.
-\href{https://doi.org/10.4230/LIPIcs.ESA.2017.56}{doi:10.4230/LIPIcs.ESA.2017.56}.
+\emph{ESA 2017}, LIPIcs 87, article 56.
+\href{https://doi.org/10.4230/LIPIcs.ESA.2017.56}{DOI 10.4230/LIPIcs.ESA.2017.56}.
 
-\bibitem{concurrent}
-Formal Phylogenetics research draft.
-\emph{Minimum common soft clusters and longest reduction sequences}.
-Concurrent repository PR~51, 29 November 2026; reviewed at commit
-\texttt{6ccf1dfd2831}.
-\href{https://github.com/vltanh/phylogenetics-open-questions/pull/51}{Draft and source package}.
+\bibitem{pair} \emph{Minimum common soft clusters and longest reduction
+sequences}. Formal Phylogenetics research draft.
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/51}{Pair closure approach}.
 
-\bibitem{dmsw}
-Andreas Dress, Vincent Moulton, Mike Steel, and Taoyang Wu.
-\emph{On Patchworks and Hierarchies}.
-2012, Proposition~4.2 and Lemma~4.3, p.~5.
-\href{https://arxiv.org/abs/1202.2460}{arXiv:1202.2460}.
+\bibitem{dress} Andreas Dress, Vincent Moulton, Mike Steel and Taoyang Wu.
+On patchworks and hierarchies. Proposition~4.2 and Lemma~4.3,
+\href{https://arxiv.org/abs/1202.2460}{arXiv 1202.2460}.
+
+\bibitem{cmr} Pierre Charbit, Fabien de Montgolfier and Mathieu Raffinot.
+Linear time split decomposition revisited.
+\href{https://doi.org/10.1137/10080052X}{DOI 10.1137/10080052X}.
+See also \href{https://arxiv.org/abs/0902.1700}{arXiv 0902.1700},
+Theorems~1 and~2.
+
+\bibitem{bfc} Michael A. Bender and Mart\'in Farach-Colton.
+The LCA problem revisited. \emph{LATIN 2000}.
+\href{https://www3.cs.stonybrook.edu/~bender/newpub/BenderFa00-lca.pdf}{Author copy}.
+
 \end{thebibliography}
 \end{document}

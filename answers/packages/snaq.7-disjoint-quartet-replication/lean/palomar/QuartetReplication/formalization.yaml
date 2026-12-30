@@ -1,0 +1,340 @@
+version: v0.4
+project:
+  name: Comparing network pseudolikelihoods under quartet dependence
+  description: A predictive quartet pseudolikelihood test selects the least retained hybridization budget.
+    With fixed positive conditional concordance factors and arbitrary dependence within each locus, the risk
+    of ever exceeding a budget containing the truth is at most the test level. An explicit add-one penalty
+    controls exclusion of lower budgets. With positive weights the estimate converges almost surely to the
+    least budget whose marginal model contains the truth in its closure.
+  authors:
+  - The-Anh Vu-Le
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+classification:
+  arxiv:
+  - q-bio.PE
+  - math.ST
+  msc2020:
+  - 92D15
+  - 62E17
+sources:
+- title: Comparing network pseudolikelihoods under quartet dependence
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.tex
+  relationship: formalizes
+  note: Lean proves the finite weighted-score and stem bounds, conditional likelihood comparison, crossing
+    recursion, selection, multinomial regret bound and exclusion inequality. The paper gives the MSC interpretation,
+    limiting arguments, concentration estimate and continuous-class comparison.
+  author_endorsement: n/a
+- title: Inferring Phylogenetic Networks with Maximum Pseudolikelihood Under Incomplete Lineage Sorting
+  authors:
+  - Claudia Solís-Lemus
+  - Cécile Ané
+  id: doi:10.1371/journal.pgen.1005896
+  type: paper
+  location: Discussion, uncertainty in the number of hybridizations
+  relationship: background
+  note: Question and proposed independence conditions for SNaQ.
+  author_endorsement: not-contacted
+- title: Assessing the fit of the multi-species network coalescent to multi-locus data
+  authors:
+  - Ruoyi Cai
+  - Cécile Ané
+  id: doi:10.1093/bioinformatics/btaa863
+  type: paper
+  relationship: background
+  note: Correlation correction for network fit.
+  author_endorsement: not-contacted
+  location: https://doi.org/10.1093/bioinformatics/btaa863
+- title: Universal Inference with Composite Likelihoods
+  authors:
+  - Hien Duy Nguyen
+  type: paper
+  location: https://arxiv.org/abs/2009.00848
+  relationship: background
+  note: Sequential universal inference with weighted marginal likelihoods.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: Comparisons require a global class optimum or a certified upper bound for rejection. Local optimization
+    alone does not certify a hybridization count. Extra events giving the same quartet probabilities need
+    not be identifiable. Even for taxon-disjoint quartets, variance inflation on finite positive species trees
+    can approach the full replication factor.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+  question_status: Claimed
+  result_status: Claimed
+  compiled: true
+automation:
+  methods:
+  - method: agent
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lean and Mathlib, declaration axiom audit, Comparator and independent tests.
+    prompting_notes: Check the score normalization under arbitrary joint dependence, a time-uniform comparison,
+      the predictive product and the power criterion.
+  notes: Challenge imports shared definitions. Solution imports the proof library.
+fidelity:
+  divergences: Lean proves the finite weighted-score and stem bounds, conditional likelihood comparison, crossing
+    recursion, selection, multinomial regret bound and exclusion inequality. The paper gives the MSC interpretation,
+    limiting arguments, concentration estimate and continuous-class comparison.
+review:
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: The proof targets cover finite crossing masses with history-dependent joint distributions and the
+    multinomial penalty. Tests include finite coalescent probabilities, dependent histories and a quartet
+    separating a single hybridization from all trees.
+alignment:
+  namespace: QuartetReplicationChallenge
+  statements:
+  - source: thm:envelope
+    lean: QuartetReplicationChallenge.energy_nonneg
+    module: QuartetReplication.Solution
+    status: formalized
+  - source: thm:envelope
+    lean: QuartetReplicationChallenge.weighted_square_le
+    module: QuartetReplication.Solution
+    status: formalized
+  - source: thm:envelope
+    lean: QuartetReplicationChallenge.weighted_gap_identity
+    module: QuartetReplication.Solution
+    status: formalized
+  - source: thm:envelope
+    lean: QuartetReplicationChallenge.weighted_square_lt
+    module: QuartetReplication.Solution
+    status: formalized
+  - source: thm:envelope
+    lean: QuartetReplicationChallenge.weighted_energy_le
+    module: QuartetReplication.Solution
+    status: formalized
+  - source: thm:envelope
+    lean: QuartetReplicationChallenge.weighted_energy_lt
+    module: QuartetReplication.Solution
+    status: formalized
+  - source: thm:envelope
+    lean: QuartetReplicationChallenge.weighted_mean
+    module: QuartetReplication.Solution
+    status: formalized
+  - source: thm:mixture
+    lean: QuartetReplicationChallenge.mixture_energy
+    module: QuartetReplication.Solution
+    status: formalized
+  - source: thm:mixture
+    lean: QuartetReplicationChallenge.mixture_lower
+    module: QuartetReplication.Solution
+    status: formalized
+  - source: thm:mixture
+    lean: QuartetReplicationChallenge.uniform_near_maximum
+    module: QuartetReplication.Solution
+    status: formalized
+  - source: thm:mixture
+    lean: QuartetReplicationChallenge.equal_weight_ratio
+    module: QuartetReplication.Solution
+    status: formalized
+  - source: thm:mixture
+    lean: QuartetReplicationChallenge.inflation_bounds
+    module: QuartetReplication.Solution
+    status: formalized
+  - source: thm:mixture
+    lean: QuartetReplicationChallenge.mixture_mass_nonneg
+    module: QuartetReplication.Solution
+    status: formalized
+  - source: thm:mixture
+    lean: QuartetReplicationChallenge.mixture_mass_one
+    module: QuartetReplication.Solution
+    status: formalized
+  - source: thm:mixture
+    lean: QuartetReplicationChallenge.mixture_coordinate_energy
+    module: QuartetReplication.Solution
+    status: formalized
+  - source: thm:mixture
+    lean: QuartetReplicationChallenge.mixture_coordinate_mean
+    module: QuartetReplication.Solution
+    status: formalized
+  - source: thm:mixture
+    lean: QuartetReplicationChallenge.effective_replication_bound
+    module: QuartetReplication.Solution
+    status: formalized
+  - source: lem:mgf
+    lean: QuartetReplicationChallenge.kingmanMGF_closed
+    module: QuartetReplication.Solution
+    status: formalized
+  - source: lem:mgf
+    lean: QuartetReplicationChallenge.kingmanMGF_lt_three
+    module: QuartetReplication.Solution
+    status: formalized
+  - source: lem:mgf
+    lean: QuartetReplicationChallenge.kingmanMGF_nonneg
+    module: QuartetReplication.Solution
+    status: formalized
+  - source: lem:mgf
+    lean: QuartetReplicationChallenge.conditional_survival_bound
+    module: QuartetReplication.Solution
+    status: formalized
+  - source: lem:mgf
+    lean: QuartetReplicationChallenge.finite_stem_tail
+    module: QuartetReplication.Solution
+    status: formalized
+  - source: thm:stems
+    lean: QuartetReplicationChallenge.four_stems
+    module: QuartetReplication.Solution
+    status: formalized
+  - source: thm:stems
+    lean: QuartetReplicationChallenge.explicit_stem_length
+    module: QuartetReplication.Solution
+    status: formalized
+  - source: thm:stems
+    lean: QuartetReplicationChallenge.product_success_lower
+    module: QuartetReplication.Solution
+    status: formalized
+  - source: thm:stems
+    lean: QuartetReplicationChallenge.stemSuccess_bounds
+    module: QuartetReplication.Solution
+    status: formalized
+  - source: thm:stems
+    lean: QuartetReplicationChallenge.four_stem_weighted_bounds
+    module: QuartetReplication.Solution
+    status: formalized
+  - source: lem:taxa
+    lean: QuartetReplicationChallenge.quartet_card
+    module: QuartetReplication.Solution
+    status: formalized
+  - source: lem:taxa
+    lean: QuartetReplicationChallenge.quartet_disjoint
+    module: QuartetReplication.Solution
+    status: formalized
+  - source: lem:taxa
+    lean: QuartetReplicationChallenge.prune_graft
+    module: QuartetReplication.Solution
+    status: formalized
+  - source: prop:calibration
+    lean: QuartetReplicationChallenge.test_mixture_error
+    module: QuartetReplication.Solution
+    status: formalized
+  - source: prop:calibration
+    lean: QuartetReplicationChallenge.simultaneous_coupling
+    module: QuartetReplication.Solution
+    status: formalized
+  - source: prop:calibration
+    lean: QuartetReplicationChallenge.replicated_log_score
+    module: QuartetReplication.Solution
+    status: formalized
+  - source: prop:calibration
+    lean: QuartetReplicationChallenge.replicated_contrast
+    module: QuartetReplication.Solution
+    status: formalized
+  - source: lem:step
+    lean: QuartetReplicationChallenge.marginal_ratio
+    module: QuartetReplication.Solution
+    status: formalized
+  - source: lem:step
+    lean: QuartetReplicationChallenge.exponential_step
+    module: QuartetReplication.Solution
+    status: formalized
+  - source: lem:step
+    lean: QuartetReplicationChallenge.score_difference
+    module: QuartetReplication.Solution
+    status: formalized
+  - source: thm:stop
+    lean: QuartetReplicationChallenge.crossing_budget
+    module: QuartetReplication.Solution
+    status: formalized
+  - source: thm:stop
+    lean: QuartetReplicationChallenge.anytime_contrast
+    module: QuartetReplication.Solution
+    status: formalized
+  - source: thm:selector
+    lean: QuartetReplicationChallenge.selection_le
+    module: QuartetReplication.Solution
+    status: formalized
+  - source: thm:selector
+    lean: QuartetReplicationChallenge.selection_lower
+    module: QuartetReplication.Solution
+    status: formalized
+  - source: thm:selector
+    lean: QuartetReplicationChallenge.anytime_selection
+    module: QuartetReplication.Solution
+    status: formalized
+  - source: lem:distance
+    lean: QuartetReplicationChallenge.cell_distance
+    module: QuartetReplication.Solution
+    status: formalized
+  - source: lem:distance
+    lean: QuartetReplicationChallenge.report_distance
+    module: QuartetReplication.Solution
+    status: formalized
+  - source: lem:distance
+    lean: QuartetReplicationChallenge.empirical_gap
+    module: QuartetReplication.Solution
+    status: formalized
+  - source: lem:distance
+    lean: QuartetReplicationChallenge.fit_grouped
+    module: QuartetReplication.Solution
+    status: formalized
+  - source: lem:distance
+    lean: QuartetReplicationChallenge.fit_frequencies
+    module: QuartetReplication.Solution
+    status: formalized
+  - source: lem:distance
+    lean: QuartetReplicationChallenge.exclusion
+    module: QuartetReplication.Solution
+    status: formalized
+  - source: lem:distance
+    lean: QuartetReplicationChallenge.reject_ranks
+    module: QuartetReplication.Solution
+    status: formalized
+  - source: lem:regret
+    lean: QuartetReplicationChallenge.log_type_bound
+    module: QuartetReplication.Solution
+    status: formalized
+  - source: lem:regret
+    lean: QuartetReplicationChallenge.count_identity
+    module: QuartetReplication.Solution
+    status: formalized
+  - source: lem:regret
+    lean: QuartetReplicationChallenge.hits_sum
+    module: QuartetReplication.Solution
+    status: formalized
+  - source: lem:regret
+    lean: QuartetReplicationChallenge.addOne_distribution
+    module: QuartetReplication.Solution
+    status: formalized
+  - source: lem:regret
+    lean: QuartetReplicationChallenge.update_product
+    module: QuartetReplication.Solution
+    status: formalized
+  - source: lem:regret
+    lean: QuartetReplicationChallenge.row_factorial
+    module: QuartetReplication.Solution
+    status: formalized
+  - source: lem:regret
+    lean: QuartetReplicationChallenge.regret_cell
+    module: QuartetReplication.Solution
+    status: formalized
+  - source: lem:regret
+    lean: QuartetReplicationChallenge.prediction_grouped
+    module: QuartetReplication.Solution
+    status: formalized
+  - source: lem:regret
+    lean: QuartetReplicationChallenge.predictor_regret
+    module: QuartetReplication.Solution
+    status: formalized
+  - source: thm:rank
+    lean: QuartetReplicationChallenge.rank_control
+    module: QuartetReplication.Solution
+    status: formalized
+  - source: thm:rank
+    lean: QuartetReplicationChallenge.rank_power
+    module: QuartetReplication.Solution
+    status: formalized
+  unformalized: Lean proves the finite weighted-score and stem bounds, conditional likelihood comparison,
+    crossing recursion, selection, multinomial regret bound and exclusion inequality. The paper gives the
+    MSC interpretation, limiting arguments, concentration estimate and continuous-class comparison.
+acknowledgements: Lean 4 and Mathlib

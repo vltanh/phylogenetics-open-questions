@@ -47,7 +47,7 @@ def main():
         data = yaml.safe_load((PAL / 'formalization.yaml').read_text())
         jsonschema.validate(data, schema)
         print('Metadata validates against the bundled official v0.4 schema.')
-    print('Lean was not compiled. Comparator and transitive axiom audit were not executed.')
+    print('Run the Lean build, axiom audit and Comparator separately.')
 
 
 if __name__ == '__main__':

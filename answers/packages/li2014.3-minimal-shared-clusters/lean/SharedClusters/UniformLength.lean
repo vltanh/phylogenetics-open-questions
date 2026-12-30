@@ -1,11 +1,8 @@
-import SharedClusters.RunDefs
+module
 
-/-!
-A terminating one-step diamond has a unique terminal path length.
-This module is generic. The application must prove both the rank decrease
-and the diamond for the literal contraction relation.
--/
+public import SharedClusters.RunDefs
 
+@[expose] public section
 namespace SharedClusters.UniformLength
 
 variable {α : Type*}
@@ -91,9 +88,6 @@ theorem steps_trans (R : α → α → Prop) {a b c : α} {n m : ℕ}
     have hpath : Steps R a c (n + m + 1) := ⟨d, had, htail⟩
     simpa [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using hpath
 
-/-- If every coarse step has a nonempty refinement by diamond steps,
-every terminal coarse run is no longer than a terminal diamond run.
-The concrete application must supply this refinement, not merely posit it. -/
 theorem refined_run_bound (R S : α → α → Prop) (rank : α → ℕ)
     (decreases : ∀ {a b}, R a b → rank b < rank a)
     (diamond : StrongDiamond R)

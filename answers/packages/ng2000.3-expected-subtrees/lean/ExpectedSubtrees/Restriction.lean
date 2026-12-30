@@ -1,31 +1,12 @@
-import ExpectedSubtrees.Trees
+module
+
+public import ExpectedSubtrees.Trees
+
+@[expose] public section
 
 namespace ExpectedSubtrees.BTree
 
 variable {α : Type}
-
-/-- Joining pruned children suppresses a vertex with only one surviving child. -/
-def pruneJoin : Option (BTree α) → Option (BTree α) → Option (BTree α)
-  | none, r => r
-  | l, none => l
-  | some l, some r => some (.fork l r)
-
-/-- Literal leaf deletion followed by suppression of every unary vertex. -/
-def prune (keep : α → Bool) : BTree α → Option (BTree α)
-  | .leaf a => if keep a then some (.leaf a) else none
-  | .fork l r => pruneJoin (prune keep l) (prune keep r)
-
-def OptionMem (a : α) : Option (BTree α) → Prop
-  | none => False
-  | some t => t.Mem a
-
-def OptionClade (a b c : α) : Option (BTree α) → Prop
-  | none => False
-  | some t => t.Clade a b c
-
-def OptionTrip (a b c : α) : Option (BTree α) → Prop
-  | none => False
-  | some t => t.Trip a b c
 
 @[simp] theorem optionMem_join (l r : Option (BTree α)) (a : α) :
     OptionMem a (pruneJoin l r) ↔ OptionMem a l ∨ OptionMem a r := by
@@ -155,12 +136,6 @@ theorem displays_prune_iff (T U S : BTree α) (keep : α → Bool)
       have hc := hk c habc.2.2.2.2.2.1
       have h := (trip_prune T keep a b c ha hb hc).mpr (ht a b c habc)
       simpa [hp,OptionTrip] using h
-
-/-- Rooted-tree equality up to independent interchanges of the two children. -/
-inductive Same : BTree α → BTree α → Prop where
-  | leaf (a : α) : Same (.leaf a) (.leaf a)
-  | fork {l r l' r'} : Same l l' → Same r r' → Same (.fork l r) (.fork l' r')
-  | swap {l r l' r'} : Same l r' → Same r l' → Same (.fork l r) (.fork l' r')
 
 theorem Same.refl (T : BTree α) : Same T T := by
   induction T with
@@ -337,21 +312,11 @@ theorem same_of_display (T S : BTree α) (hu : T.Unique) (hs : S.Unique)
         · apply ir l hu.2.1 hs.1 (fun a => (hl a).symm)
           exact (displays_inside_right L R l hu hs.1 (fun a ha => (hl a).mp ha)).mp hd.1
 
-/-- Select exactly the labels occurring in the query tree. -/
-def keeps [DecidableEq α] : BTree α → α → Bool
-  | .leaf b, a => decide (a = b)
-  | .fork l r, a => keeps l a || keeps r a
-
 @[simp] theorem keeps_iff [DecidableEq α] (S : BTree α) (a : α) :
     keeps S a = true ↔ S.Mem a := by
   induction S with
   | leaf b => simp [keeps,Mem]
   | fork l r il ir => simp [keeps,Mem,il,ir]
-
-/-- Literal restriction: delete non-query leaves, suppress unary vertices, and
-compare the resulting rooted tree up to child swaps. -/
-def Restricts [DecidableEq α] (T S : BTree α) : Prop :=
-  ∃ U, prune (keeps S) T = some U ∧ Same U S
 
 /-- The event used by the reduction is exactly actual rooted-tree restriction. -/
 theorem displays_iff_restriction [DecidableEq α] (T S : BTree α)

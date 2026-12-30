@@ -1,6 +1,6 @@
 # Paper and Lean statement map
 
-All 54 statements occur with identical signatures and concrete definitions in the independent Challenge and Solution. The Solution contains source proof terms; no compilation or kernel verification has been run.
+The independent Challenge and Solution give the target signatures. The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 
 | Paper scope | Declaration in `BranchProfiles` and `BranchProfilesChallenge` |
 |---|---|

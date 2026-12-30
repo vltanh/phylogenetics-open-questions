@@ -1,144 +1,38 @@
 module
 
-public import Mathlib
+public import QuartetReplication.Calibration
+public import QuartetReplication.Regret
 
 @[expose] public section
-
-open scoped BigOperators
-open Finset
-
 namespace QuartetReplicationChallenge
+open QuartetReplication
+open Finset Real
+open scoped Classical
 
-noncomputable def energy {Ω : Type*} [Fintype Ω] (p x : Ω → ℝ) : ℝ :=
-  ∑ ω, p ω * (x ω) ^ 2
-
-noncomputable def mean {Ω : Type*} [Fintype Ω] (p x : Ω → ℝ) : ℝ :=
-  ∑ ω, p ω * x ω
-
-noncomputable def totalWeight {I : Type*} [Fintype I] (w : I → ℝ) : ℝ :=
-  ∑ i, w i
-
-noncomputable def weightSquares {I : Type*} [Fintype I] (w : I → ℝ) : ℝ :=
-  ∑ i, (w i) ^ 2
-
-noncomputable def weightedScore {I Ω : Type*} [Fintype I]
-    (w : I → ℝ) (x : I → Ω → ℝ) (ω : Ω) : ℝ := ∑ i, w i * x i ω
-
-noncomputable def mixtureMass {K Ω : Type*} (r : ℝ) (p : K → ℝ) (q : Ω → ℝ) :
-    Sum K Ω → ℝ
-  | .inl k => r * p k
-  | .inr ω => (1 - r) * q ω
-
-def mixtureScore {I K Ω : Type*} (f : K → ℝ) (x : I → Ω → ℝ) (i : I) :
-    Sum K Ω → ℝ
-  | .inl k => f k
-  | .inr ω => x i ω
-
-/-- The exponential moment contributed by holding times at 3,...,n+2 lineages. -/
-noncomputable def kingmanMGF : ℕ → ℝ
-  | 0 => 1
-  | n + 1 => kingmanMGF n *
-      (((n : ℝ) + 3) * ((n : ℝ) + 2) / (((n : ℝ) + 1) * ((n : ℝ) + 4)))
-
-noncomputable def stemSuccess (b : Fin 4 → ℝ) : ℝ := ∏ i, (1 - b i)
-
-def quartet (m : ℕ) (j : Fin m) : Finset (Fin 4 × Fin m) :=
-  Finset.univ ×ˢ {j}
-
-inductive BTree (α : Type*) where
-  | leaf : α → BTree α
-  | branch : BTree α → BTree α → BTree α
-deriving DecidableEq
-
-def BTree.map {α β : Type*} (f : α → β) : BTree α → BTree β
-  | .leaf a => .leaf (f a)
-  | .branch l r => .branch (l.map f) (r.map f)
-
-def BTree.graft {α β : Type*} (g : α → BTree β) : BTree α → BTree β
-  | .leaf a => g a
-  | .branch l r => .branch (l.graft g) (r.graft g)
-
-def joinTrees {α : Type*} : Option (BTree α) → Option (BTree α) → Option (BTree α)
-  | none, r => r
-  | l, none => l
-  | some l, some r => some (.branch l r)
-
-def BTree.prune {α : Type*} (keep : α → Bool) : BTree α → Option (BTree α)
-  | .leaf a => if keep a then some (.leaf a) else none
-  | .branch l r => joinTrees (l.prune keep) (r.prune keep)
-
-variable {I K Ω : Type*} [Fintype I] [Fintype K] [Fintype Ω]
+variable {I K Ω : Type*} [finiteI : Fintype I] [finiteK : Fintype K] [finiteΩ : Fintype Ω]
 
 theorem energy_nonneg (p x : Ω → ℝ) (hp : ∀ ω, 0 ≤ p ω) : 0 ≤ energy p x := by
-  exact sum_nonneg fun ω _ => mul_nonneg (hp ω) (sq_nonneg _)
+  exact QuartetReplication.energy_nonneg p x hp
 
 theorem weighted_square_le (w x : I → ℝ) (hw : ∀ i, 0 ≤ w i) :
     (∑ i, w i * x i) ^ 2 ≤ (∑ i, w i) * ∑ i, w i * (x i) ^ 2 := by
-  apply sum_sq_le_sum_mul_sum_of_sq_le_mul univ
-    (fun i _ => hw i) (fun i _ => mul_nonneg (hw i) (sq_nonneg _))
-  intro i _
-  apply le_of_eq
-  ring
+  exact QuartetReplication.weighted_square_le w x hw
 
 theorem weighted_gap_identity (w x : I → ℝ) :
     (∑ i, ∑ j, w i * w j * (x i - x j) ^ 2) =
       2 * ((∑ i, w i) * (∑ i, w i * (x i) ^ 2) - (∑ i, w i * x i) ^ 2) := by
-  calc
-    (∑ i, ∑ j, w i * w j * (x i - x j) ^ 2) =
-        ∑ i, ∑ j, ((w i * (x i) ^ 2) * w j +
-          w i * (w j * (x j) ^ 2) - 2 * ((w i * x i) * (w j * x j))) := by
-      apply sum_congr rfl
-      intro i _
-      apply sum_congr rfl
-      intro j _
-      ring
-    _ = (∑ i, w i * (x i) ^ 2) * (∑ j, w j) +
-        (∑ i, w i) * (∑ j, w j * (x j) ^ 2) -
-          2 * ((∑ i, w i * x i) * (∑ j, w j * x j)) := by
-      simp only [sum_sub_distrib, sum_add_distrib, ← mul_sum, ← sum_mul]
-    _ = _ := by ring
+  exact QuartetReplication.weighted_gap_identity w x
 
 theorem weighted_square_lt (w x : I → ℝ) (hw : ∀ i, 0 ≤ w i)
     (i j : I) (hi : 0 < w i) (hj : 0 < w j) (hne : x i ≠ x j) :
     (∑ k, w k * x k) ^ 2 < (∑ k, w k) * ∑ k, w k * (x k) ^ 2 := by
-  have hnn : ∀ a b, 0 ≤ w a * w b * (x a - x b) ^ 2 :=
-    fun a b => mul_nonneg (mul_nonneg (hw a) (hw b)) (sq_nonneg _)
-  have hij : 0 < w i * w j * (x i - x j) ^ 2 :=
-    mul_pos (mul_pos hi hj) (sq_pos_of_ne_zero (sub_ne_zero.mpr hne))
-  have hinner : w i * w j * (x i - x j) ^ 2 ≤ ∑ b, w i * w b * (x i - x b) ^ 2 :=
-    single_le_sum (fun b _ => hnn i b) (mem_univ j)
-  have houter : (∑ b, w i * w b * (x i - x b) ^ 2) ≤
-      ∑ a, ∑ b, w a * w b * (x a - x b) ^ 2 :=
-    single_le_sum (fun a _ => sum_nonneg fun b _ => hnn a b) (mem_univ i)
-  have hpos := lt_of_lt_of_le hij (hinner.trans houter)
-  rw [weighted_gap_identity] at hpos
-  linarith
+  exact QuartetReplication.weighted_square_lt w x hw i j hi hj hne
 
 theorem weighted_energy_le (p : Ω → ℝ) (w : I → ℝ) (x : I → Ω → ℝ) (v : ℝ)
     (hp : ∀ ω, 0 ≤ p ω) (hw : ∀ i, 0 ≤ w i)
     (hm : ∀ i, energy p (x i) = v) :
     energy p (weightedScore w x) ≤ (totalWeight w) ^ 2 * v := by
-  calc
-    energy p (weightedScore w x) ≤
-        ∑ ω, p ω * ((∑ i, w i) * ∑ i, w i * (x i ω) ^ 2) := by
-      apply sum_le_sum
-      intro ω _
-      exact mul_le_mul_of_nonneg_left (weighted_square_le w (fun i => x i ω) hw) (hp ω)
-    _ = (∑ i, w i) * ∑ i, w i * energy p (x i) := by
-      simp only [energy, mul_sum, sum_mul]
-      rw [sum_comm]
-      apply sum_congr rfl
-      intro i _
-      rw [sum_comm]
-      apply sum_congr rfl
-      intro j _
-      apply sum_congr rfl
-      intro ω _
-      ring
-
-    _ = (totalWeight w) ^ 2 * v := by
-      simp only [hm, totalWeight, ← sum_mul]
-      ring
+  exact QuartetReplication.weighted_energy_le p w x v hp hw hm
 
 theorem weighted_energy_lt (p : Ω → ℝ) (w : I → ℝ) (x : I → Ω → ℝ) (v : ℝ)
     (hp : ∀ ω, 0 ≤ p ω) (hw : ∀ i, 0 ≤ w i)
@@ -146,201 +40,107 @@ theorem weighted_energy_lt (p : Ω → ℝ) (w : I → ℝ) (x : I → Ω → �
     (hp₀ : 0 < p ω₀) (hi : 0 < w i) (hj : 0 < w j)
     (hne : x i ω₀ ≠ x j ω₀) :
     energy p (weightedScore w x) < (totalWeight w) ^ 2 * v := by
-  have hsum : energy p (weightedScore w x) <
-      ∑ ω, p ω * ((∑ k, w k) * ∑ k, w k * (x k ω) ^ 2) := by
-    apply sum_lt_sum
-    · intro ω _
-      exact mul_le_mul_of_nonneg_left
-        (weighted_square_le w (fun k => x k ω) hw) (hp ω)
-    · refine ⟨ω₀, mem_univ _, ?_⟩
-      exact mul_lt_mul_of_pos_left
-        (weighted_square_lt w (fun k => x k ω₀) hw i j hi hj hne) hp₀
-  have heq : (∑ ω, p ω * ((∑ k, w k) * ∑ k, w k * (x k ω) ^ 2)) =
-      (totalWeight w) ^ 2 * v := by
-    calc
-      _ = (∑ k, w k) * ∑ k, w k * energy p (x k) := by
-        simp only [energy, mul_sum, sum_mul]
-        rw [sum_comm]
-        apply sum_congr rfl
-        intro i _
-        rw [sum_comm]
-        apply sum_congr rfl
-        intro j _
-        apply sum_congr rfl
-        intro ω _
-        ring
-      _ = _ := by
-        simp only [hm, totalWeight, ← sum_mul]
-        ring
-  exact heq ▸ hsum
+  exact QuartetReplication.weighted_energy_lt p w x v hp hw hm ω₀ i j hp₀ hi hj hne
 
 theorem weighted_mean (p : Ω → ℝ) (w : I → ℝ) (x : I → Ω → ℝ)
     (hx : ∀ i, mean p (x i) = 0) : mean p (weightedScore w x) = 0 := by
-  simp only [mean, weightedScore, mul_sum]
-  rw [sum_comm]
-  calc
-    (∑ i, ∑ ω, p ω * (w i * x i ω)) = ∑ i, w i * mean p (x i) := by
-      apply sum_congr rfl
-      intro i _
-      simp only [mean, mul_sum]
-      apply sum_congr rfl
-      intro ω _
-      ring
-    _ = 0 := by simp [hx]
+  exact QuartetReplication.weighted_mean p w x hx
 
 theorem mixture_energy (r : ℝ) (p : K → ℝ) (q : Ω → ℝ) (w : I → ℝ)
     (f : K → ℝ) (x : I → Ω → ℝ) :
     energy (mixtureMass r p q) (weightedScore w (mixtureScore f x)) =
       r * (totalWeight w) ^ 2 * energy p f +
         (1 - r) * energy q (weightedScore w x) := by
-  simp only [energy, Fintype.sum_sum_type, mixtureMass, weightedScore, mixtureScore]
-  congr 1
-  · calc
-      (∑ k, r * p k * (∑ i, w i * f k) ^ 2) =
-          ∑ k, (r * (totalWeight w) ^ 2) * (p k * (f k) ^ 2) := by
-        apply sum_congr rfl
-        intro k _
-        rw [← sum_mul]
-        unfold totalWeight
-        ring
-      _ = _ := by rw [← mul_sum]
-  · rw [mul_sum]
-    apply sum_congr rfl
-    intro ω _
-    ring
+  exact QuartetReplication.mixture_energy r p q w f x
 
 theorem mixture_lower (r : ℝ) (p : K → ℝ) (q : Ω → ℝ) (w : I → ℝ)
     (f : K → ℝ) (x : I → Ω → ℝ) (hr : r ≤ 1) (hq : ∀ ω, 0 ≤ q ω) :
     r * (totalWeight w) ^ 2 * energy p f ≤
       energy (mixtureMass r p q) (weightedScore w (mixtureScore f x)) := by
-  rw [mixture_energy]
-  have h := mul_nonneg (sub_nonneg.mpr hr) (energy_nonneg q (weightedScore w x) hq)
-  linarith
+  exact QuartetReplication.mixture_lower r p q w f x hr hq
 
 theorem uniform_near_maximum (r ε : ℝ) (p : K → ℝ) (q : Ω → ℝ) (w : I → ℝ)
     (f : K → ℝ) (x : I → Ω → ℝ) (hr : r ≤ 1) (hε : 1 - ε ≤ r)
     (hp : ∀ k, 0 ≤ p k) (hq : ∀ ω, 0 ≤ q ω) :
     (1 - ε) * (totalWeight w) ^ 2 * energy p f ≤
       energy (mixtureMass r p q) (weightedScore w (mixtureScore f x)) := by
-  have hv := energy_nonneg p f hp
-  have h1 : (1 - ε) * (totalWeight w) ^ 2 * energy p f ≤
-      r * (totalWeight w) ^ 2 * energy p f := by
-    exact mul_le_mul_of_nonneg_right
-      (mul_le_mul_of_nonneg_right hε (sq_nonneg _)) hv
-  exact h1.trans (mixture_lower r p q w f x hr hq)
+  exact QuartetReplication.uniform_near_maximum r ε p q w f x hr hε hp hq
 
 theorem equal_weight_ratio (m : ℕ) (hm : 0 < m) :
     (totalWeight (fun _ : Fin m => (1 : ℝ))) ^ 2 /
       weightSquares (fun _ : Fin m => (1 : ℝ)) = m := by
-  have hm0 : (m : ℝ) ≠ 0 := by exact_mod_cast Nat.ne_of_gt hm
-  simp [totalWeight, weightSquares, pow_two, hm0]
+  exact QuartetReplication.equal_weight_ratio m hm
 
 theorem inflation_bounds (A W S v r : ℝ) (hv : 0 < v) (hS : 0 < S)
     (hl : r * W ^ 2 * v ≤ A) (hu : A ≤ W ^ 2 * v) :
     r * (W ^ 2 / S) ≤ A / (v * S) ∧ A / (v * S) ≤ W ^ 2 / S := by
-  have hv0 := ne_of_gt hv
-  have hS0 := ne_of_gt hS
-  constructor
-  · apply (le_div_iff₀ (mul_pos hv hS)).2
-    convert hl using 1 <;> field_simp <;> ring
-  · apply (div_le_iff₀ (mul_pos hv hS)).2
-    convert hu using 1 <;> field_simp <;> ring
+  exact QuartetReplication.inflation_bounds A W S v r hv hS hl hu
+
+omit finiteK finiteΩ in
+theorem mixture_mass_nonneg (r : ℝ) (p : K → ℝ) (q : Ω → ℝ)
+    (hr0 : 0 ≤ r) (hr1 : r ≤ 1) (hp : ∀ k, 0 ≤ p k) (hq : ∀ ω, 0 ≤ q ω) :
+    ∀ z, 0 ≤ mixtureMass r p q z := by
+  exact QuartetReplication.mixture_mass_nonneg r p q hr0 hr1 hp hq
+
+theorem mixture_mass_one (r : ℝ) (p : K → ℝ) (q : Ω → ℝ)
+    (hp : ∑ k, p k = 1) (hq : ∑ ω, q ω = 1) :
+    (∑ z, mixtureMass r p q z) = 1 := by
+  exact QuartetReplication.mixture_mass_one r p q hp hq
+
+omit finiteI in
+theorem mixture_coordinate_energy (r : ℝ) (p : K → ℝ) (q : Ω → ℝ)
+    (f : K → ℝ) (x : I → Ω → ℝ) (v : ℝ)
+    (hp : energy p f = v) (hx : ∀ i, energy q (x i) = v) (i : I) :
+    energy (mixtureMass r p q) (mixtureScore f x i) = v := by
+  exact QuartetReplication.mixture_coordinate_energy r p q f x v hp hx i
+
+omit finiteI in
+theorem mixture_coordinate_mean (r : ℝ) (p : K → ℝ) (q : Ω → ℝ)
+    (f : K → ℝ) (x : I → Ω → ℝ)
+    (hp : mean p f = 0) (hx : ∀ i, mean q (x i) = 0) (i : I) :
+    mean (mixtureMass r p q) (mixtureScore f x i) = 0 := by
+  exact QuartetReplication.mixture_coordinate_mean r p q f x hp hx i
+
+theorem effective_replication_bound (V W v r : ℝ) (hV : 0 < V)
+    (hr : 0 < r) (hbound : r * W ^ 2 * v ≤ V) :
+    W ^ 2 * v / V ≤ 1 / r := by
+  exact QuartetReplication.effective_replication_bound V W v r hV hr hbound
 
 theorem kingmanMGF_closed (n : ℕ) : kingmanMGF n = 3 * ((n : ℝ) + 1) / ((n : ℝ) + 3) := by
-  induction n with
-  | zero => norm_num [kingmanMGF]
-  | succ n ih =>
-    rw [kingmanMGF, ih]
-    push_cast
-    have h1 : (n : ℝ) + 1 ≠ 0 := by positivity
-    have h3 : (n : ℝ) + 3 ≠ 0 := by positivity
-    have h4 : (n : ℝ) + 4 ≠ 0 := by positivity
-    field_simp
-    ring
+  exact QuartetReplication.kingmanMGF_closed n
 
 theorem kingmanMGF_lt_three (n : ℕ) : kingmanMGF n < 3 := by
-  rw [kingmanMGF_closed]
-  apply (div_lt_iff₀ (by positivity : (0 : ℝ) < (n : ℝ) + 3)).2
-  linarith
+  exact QuartetReplication.kingmanMGF_lt_three n
 
 theorem kingmanMGF_nonneg (n : ℕ) : 0 ≤ kingmanMGF n := by
-  rw [kingmanMGF_closed]
-  positivity
-
-/-- The conditional survival probability after the final exponential waiting time. -/
+  exact QuartetReplication.kingmanMGF_nonneg n
 
 theorem conditional_survival_bound (s T : ℝ) :
     min 1 (Real.exp (s - T)) ≤ Real.exp (-T) * Real.exp s := by
-  calc
-    min 1 (Real.exp (s - T)) ≤ Real.exp (s - T) := min_le_right _ _
-    _ = Real.exp (-T) * Real.exp s := by rw [← Real.exp_add]; congr 1; ring
-
-/-- This arithmetic lemma applies after integrating the preceding conditional bound. -/
+  exact QuartetReplication.conditional_survival_bound s T
 
 theorem finite_stem_tail (n : ℕ) (T b : ℝ)
     (hb : b ≤ Real.exp (-T) * kingmanMGF n) : b ≤ 3 * Real.exp (-T) := by
-  have h := mul_le_mul_of_nonneg_left (le_of_lt (kingmanMGF_lt_three n))
-    (le_of_lt (Real.exp_pos (-T)))
-  nlinarith
+  exact QuartetReplication.finite_stem_tail n T b hb
 
 theorem four_stems (b : Fin 4 → ℝ) (T r : ℝ)
     (hb : ∀ i, b i ≤ 3 * Real.exp (-T)) (hr : 1 - ∑ i, b i ≤ r) :
     1 - 12 * Real.exp (-T) ≤ r := by
-  have hsum : (∑ i, b i) ≤ 12 * Real.exp (-T) := by
-    calc
-      (∑ i, b i) ≤ ∑ _ : Fin 4, 3 * Real.exp (-T) := sum_le_sum fun i _ => hb i
-      _ = _ := by simp; ring
-  linarith
+  exact QuartetReplication.four_stems b T r hb hr
 
 theorem explicit_stem_length (ε : ℝ) (hε : 0 < ε) :
     12 * Real.exp (-Real.log (12 / ε)) = ε := by
-  have hratio : (0 : ℝ) < 12 / ε := div_pos (by norm_num) hε
-  rw [Real.exp_neg, Real.exp_log hratio]
-  field_simp
-
-theorem quartet_card (m : ℕ) (j : Fin m) : (quartet m j).card = 4 := by
-  simp [quartet]
-
-theorem quartet_disjoint (m : ℕ) (j k : Fin m) (hjk : j ≠ k) :
-    Disjoint (quartet m j) (quartet m k) := by
-  apply Finset.disjoint_left.mpr
-  intro a ha hb
-  have haj : a.2 = j := by simpa [quartet] using ha
-  have hak : a.2 = k := by simpa [quartet] using hb
-  exact hjk (haj.symm.trans hak)
-
-theorem prune_graft {α β : Type*} (t : BTree α) (g : α → BTree β)
-    (keep : β → Bool) (select : α → β)
-    (hg : ∀ a, (g a).prune keep = some (.leaf (select a))) :
-    (t.graft g).prune keep = some (t.map select) := by
-  induction t with
-  | leaf a => exact hg a
-  | branch l r hl hr => simp [BTree.graft, BTree.prune, BTree.map, hl, hr, joinTrees]
+  exact QuartetReplication.explicit_stem_length ε hε
 
 theorem product_success_lower {J : Type*} (s : Finset J) (b : J → ℝ)
     (hb0 : ∀ j ∈ s, 0 ≤ b j) (hb1 : ∀ j ∈ s, b j ≤ 1) :
     1 - ∑ j ∈ s, b j ≤ ∏ j ∈ s, (1 - b j) := by
-  classical
-  revert hb0 hb1
-  induction s using Finset.induction_on with
-  | empty => intro _ _; simp
-  | @insert a s ha ih =>
-    intro hb0 hb1
-    have ha0 := hb0 a (mem_insert_self a s)
-    have ha1 := hb1 a (mem_insert_self a s)
-    have hs0 : ∀ j ∈ s, 0 ≤ b j := fun j hj => hb0 j (mem_insert_of_mem hj)
-    have hs1 : ∀ j ∈ s, b j ≤ 1 := fun j hj => hb1 j (mem_insert_of_mem hj)
-    have hsum : 0 ≤ ∑ j ∈ s, b j := sum_nonneg hs0
-    have hmul := mul_le_mul_of_nonneg_left (ih hs0 hs1) (sub_nonneg.mpr ha1)
-    rw [sum_insert ha, prod_insert ha]
-    nlinarith [mul_nonneg ha0 hsum]
+  exact QuartetReplication.product_success_lower s b hb0 hb1
 
 theorem stemSuccess_bounds (b : Fin 4 → ℝ) (hb0 : ∀ i, 0 ≤ b i)
     (hb1 : ∀ i, b i ≤ 1) :
     0 ≤ stemSuccess b ∧ stemSuccess b ≤ 1 ∧ 1 - ∑ i, b i ≤ stemSuccess b := by
-  refine ⟨prod_nonneg fun i _ => sub_nonneg.mpr (hb1 i), ?_, ?_⟩
-  · exact prod_le_one₀ (fun i _ => sub_nonneg.mpr (hb1 i)) (fun i _ => by linarith [hb0 i])
-  · exact product_success_lower univ b (fun i _ => hb0 i) (fun i _ => hb1 i)
+  exact QuartetReplication.stemSuccess_bounds b hb0 hb1
 
 theorem four_stem_weighted_bounds (b : Fin 4 → ℝ) (n : Fin 4 → ℕ) (T : ℝ)
     (p : K → ℝ) (q : Ω → ℝ) (w : I → ℝ) (f : K → ℝ) (x : I → Ω → ℝ)
@@ -352,91 +152,223 @@ theorem four_stem_weighted_bounds (b : Fin 4 → ℝ) (n : Fin 4 → ℕ) (T : �
         energy (mixtureMass (stemSuccess b) p q) (weightedScore w (mixtureScore f x)) ∧
       energy (mixtureMass (stemSuccess b) p q) (weightedScore w (mixtureScore f x)) ≤
         (totalWeight w) ^ 2 * energy p f := by
-  have hb := stemSuccess_bounds b hb0 hb1
-  have hclose := four_stems b T (stemSuccess b)
-    (fun i => finite_stem_tail (n i) T (b i) (hbt i)) hb.2.2
-  constructor
-  · exact uniform_near_maximum (stemSuccess b) (12 * Real.exp (-T)) p q w f x
-      hb.2.1 hclose hp hq
-  · have hmix : ∀ z, 0 ≤ mixtureMass (stemSuccess b) p q z := by
-      intro z
-      cases z with
-      | inl k => exact mul_nonneg hb.1 (hp k)
-      | inr ω => exact mul_nonneg (sub_nonneg.mpr hb.2.1) (hq ω)
-    apply weighted_energy_le _ w _ _ hmix hw
-    intro i
-    have heq : energy (mixtureMass (stemSuccess b) p q) (mixtureScore f x i) =
-        stemSuccess b * energy p f + (1 - stemSuccess b) * energy q (x i) := by
-      simp only [energy, Fintype.sum_sum_type, mixtureMass, mixtureScore, mul_assoc, ← mul_sum]
-    rw [heq, hm]
-    ring
+  exact QuartetReplication.four_stem_weighted_bounds b n T p q w f x hb0 hb1 hbt hp hq hw hm
 
-theorem mixture_mass_nonneg (r : ℝ) (p : K → ℝ) (q : Ω → ℝ)
-    (hr0 : 0 ≤ r) (hr1 : r ≤ 1) (hp : ∀ k, 0 ≤ p k) (hq : ∀ ω, 0 ≤ q ω) :
-    ∀ z, 0 ≤ mixtureMass r p q z := by
-  intro z
-  cases z with
-  | inl k => exact mul_nonneg hr0 (hp k)
-  | inr ω => exact mul_nonneg (sub_nonneg.mpr hr1) (hq ω)
+theorem quartet_card (m : ℕ) (j : Fin m) : (quartet m j).card = 4 := by
+  exact QuartetReplication.quartet_card m j
 
-theorem mixture_mass_one (r : ℝ) (p : K → ℝ) (q : Ω → ℝ)
-    (hp : ∑ k, p k = 1) (hq : ∑ ω, q ω = 1) :
-    (∑ z, mixtureMass r p q z) = 1 := by
-  simp only [Fintype.sum_sum_type, mixtureMass, ← mul_sum, hp, hq]
-  ring
+theorem quartet_disjoint (m : ℕ) (j k : Fin m) (hjk : j ≠ k) :
+    Disjoint (quartet m j) (quartet m k) := by
+  exact QuartetReplication.quartet_disjoint m j k hjk
 
-theorem mixture_coordinate_energy (r : ℝ) (p : K → ℝ) (q : Ω → ℝ)
-    (f : K → ℝ) (x : I → Ω → ℝ) (v : ℝ)
-    (hp : energy p f = v) (hx : ∀ i, energy q (x i) = v) (i : I) :
-    energy (mixtureMass r p q) (mixtureScore f x i) = v := by
-  have h : energy (mixtureMass r p q) (mixtureScore f x i) =
-      r * energy p f + (1 - r) * energy q (x i) := by
-    simp only [energy, Fintype.sum_sum_type, mixtureMass, mixtureScore, mul_assoc, ← mul_sum]
-  rw [h, hp, hx]
-  ring
+theorem prune_graft {α β : Type*} (t : BTree α) (g : α → BTree β)
+    (keep : β → Bool) (select : α → β)
+    (hg : ∀ a, (g a).prune keep = some (.leaf (select a))) :
+    (t.graft g).prune keep = some (t.map select) := by
+  exact QuartetReplication.prune_graft t g keep select hg
 
-theorem mixture_coordinate_mean (r : ℝ) (p : K → ℝ) (q : Ω → ℝ)
-    (f : K → ℝ) (x : I → Ω → ℝ)
-    (hp : mean p f = 0) (hx : ∀ i, mean q (x i) = 0) (i : I) :
-    mean (mixtureMass r p q) (mixtureScore f x i) = 0 := by
-  have h : mean (mixtureMass r p q) (mixtureScore f x i) =
-      r * mean p f + (1 - r) * mean q (x i) := by
-    simp only [mean, Fintype.sum_sum_type, mixtureMass, mixtureScore, mul_assoc, ← mul_sum]
-  rw [h, hp, hx]
-  ring
-
-theorem test_mixture_error (r a b : ℝ) (hr0 : 0 ≤ r) (hr1 : r ≤ 1)
+theorem test_mixture_error (r a b : ℝ) (_hr0 : 0 ≤ r) (hr1 : r ≤ 1)
     (ha0 : 0 ≤ a) (ha1 : a ≤ 1) (hb0 : 0 ≤ b) (hb1 : b ≤ 1) :
     |(r * a + (1 - r) * b) - a| ≤ 1 - r := by
-  have hnonneg : 0 ≤ 1 - r := sub_nonneg.mpr hr1
-  have hl := mul_le_mul_of_nonneg_left (show -1 ≤ b - a by linarith) hnonneg
-  have hu := mul_le_mul_of_nonneg_left (show b - a ≤ 1 by linarith) hnonneg
-  apply abs_le.mpr
-  constructor <;> nlinarith
+  exact QuartetReplication.test_mixture_error r a b _hr0 hr1 ha0 ha1 hb0 hb1
 
-theorem simultaneous_coupling (ε : ℝ) (hε0 : 0 ≤ ε) (hε1 : ε ≤ 1) (L : ℕ) :
+theorem simultaneous_coupling (ε : ℝ) (_hε0 : 0 ≤ ε) (hε1 : ε ≤ 1) (L : ℕ) :
     1 - (L : ℝ) * ε ≤ (1 - ε) ^ L := by
-  induction L with
-  | zero => simp
-  | succ L ih =>
-    have h := mul_le_mul_of_nonneg_right ih (sub_nonneg.mpr hε1)
-    have hcross : 0 ≤ (L : ℝ) * ε ^ 2 := mul_nonneg (Nat.cast_nonneg _) (sq_nonneg _)
-    rw [pow_succ]
-    push_cast
-    nlinarith
+  exact QuartetReplication.simultaneous_coupling ε _hε0 hε1 L
 
 theorem replicated_log_score (w : I → ℝ) (counts : K → ℝ) (logp : K → ℝ) :
     (∑ i, w i * ∑ k, counts k * logp k) =
       totalWeight w * ∑ k, counts k * logp k := by
-  exact (sum_mul ..).symm
+  exact QuartetReplication.replicated_log_score w counts logp
 
 theorem replicated_contrast (W l₀ l₁ : ℝ) :
-    2 * (W * l₁ - W * l₀) = W * (2 * (l₁ - l₀)) := by ring
+    2 * (W * l₁ - W * l₀) = W * (2 * (l₁ - l₀)) := by
+  exact QuartetReplication.replicated_contrast W l₀ l₁
 
-theorem effective_replication_bound (V W v r : ℝ) (hV : 0 < V)
-    (hr : 0 < r) (hbound : r * W ^ 2 * v ≤ V) :
-    W ^ 2 * v / V ≤ 1 / r := by
-  apply (div_le_div_iff₀ hV hr).2
-  nlinarith
+omit finiteI in
+theorem marginal_ratio (p : Ω → ℝ) (Y : I → Ω → K) (q r : I → K → ℝ)
+    (hr : ∀ i x, 0 < r i x) (hY : ∀ i x, reportMass p Y i x = r i x)
+    (hq : ∀ i, ∑ x, q i x = 1) (i : I) :
+    ∑ ω, p ω * (q i (Y i ω) / r i (Y i ω)) = 1 := by
+  exact QuartetReplication.marginal_ratio p Y q r hr hY hq i
+
+theorem exponential_step (p : Ω → ℝ) (Y : I → Ω → K) (w : I → ℝ) (q r : I → K → ℝ)
+    (hp : ∀ ω, 0 ≤ p ω) (hw : ∀ i, 0 ≤ w i) (hws : ∑ i, w i = 1)
+    (hr : ∀ i x, 0 < r i x) (hY : ∀ i x, reportMass p Y i x = r i x)
+    (hq0 : ∀ i x, 0 < q i x) (hq : ∀ i, ∑ x, q i x = 1) :
+    ∑ ω, p ω * exp (contrast w Y q r ω) ≤ 1 := by
+  exact QuartetReplication.exponential_step p Y w q r hp hw hws hr hY hq0 hq
+
+omit finiteK finiteΩ in
+theorem score_difference (w : I → ℝ) (Y : I → Ω → K)
+    (q : List Ω → I → K → ℝ) (r : I → K → ℝ)
+    (hq : ∀ h i x, 0 < q h i x) (hr : ∀ i x, 0 < r i x) (h : List Ω) :
+    logCapital w Y q r h = predictionScore w Y q h - fitScore w Y r h := by
+  exact QuartetReplication.score_difference w Y q r hq hr h
+
+omit finiteI finiteK in
+theorem crossing_budget (law : List Ω → Ω → ℝ) (flag : List Ω → Bool)
+    (v : List Ω → ℝ) (b : ℝ) (hp : ∀ h ω, 0 ≤ law h ω)
+    (hstep : ∀ h, ∑ ω, law h ω * exp (v (ω :: h)) ≤ exp (v h))
+    (hflag : ∀ h, flag h = true → b ≤ v h) (n : ℕ) (h : List Ω) :
+    crossingMass law flag n h * exp b ≤ exp (v h) := by
+  exact QuartetReplication.crossing_budget law flag v b hp hstep hflag n h
+
+theorem anytime_contrast (law : List Ω → Ω → ℝ) (w : I → ℝ) (Y : I → Ω → K)
+    (q : List Ω → I → K → ℝ) (r : I → K → ℝ) (b : ℝ) (flag : List Ω → Bool)
+    (hp : ∀ h ω, 0 ≤ law h ω) (hw : ∀ i, 0 ≤ w i) (hws : ∑ i, w i = 1)
+    (hr : ∀ i x, 0 < r i x) (hY : ∀ h i x, reportMass (law h) Y i x = r i x)
+    (hq0 : ∀ h i x, 0 < q h i x) (hq : ∀ h i, ∑ x, q h i x = 1)
+    (hf : ∀ h, flag h = true → b ≤ predictionScore w Y q h - fitScore w Y r h)
+    (n : ℕ) : crossingMass law flag n [] ≤ exp (-b) := by
+  exact QuartetReplication.anytime_contrast law w Y q r b flag hp hw hws hr hY hq0 hq hf n
+
+omit finiteI finiteK finiteΩ in
+theorem selection_le (cap d : ℕ) (accept : ℕ → Prop) (hd : d ≤ cap) (ha : accept d) :
+    selectRank cap accept ≤ d := by
+  exact QuartetReplication.selection_le cap d accept hd ha
+
+omit finiteI finiteK finiteΩ in
+theorem selection_lower (cap d : ℕ) (accept : ℕ → Prop) (hd : d ≤ cap)
+    (ha : ∀ j < d, ¬accept j) : d ≤ selectRank cap accept := by
+  exact QuartetReplication.selection_lower cap d accept hd ha
+
+theorem anytime_selection (law : List Ω → Ω → ℝ) (w : I → ℝ) (Y : I → Ω → K)
+    (q : List Ω → I → K → ℝ) (r : I → K → ℝ) (b : ℝ)
+    (family : ℕ → (I → K → ℝ) → Prop) (cap d n : ℕ) (hd : d ≤ cap)
+    (hmem : family d r)
+    (hp : ∀ h ω, 0 ≤ law h ω) (hw : ∀ i, 0 ≤ w i) (hws : ∑ i, w i = 1)
+    (hr : ∀ i x, 0 < r i x) (hY : ∀ h i x, reportMass (law h) Y i x = r i x)
+    (hq0 : ∀ h i x, 0 < q h i x) (hq : ∀ h i, ∑ x, q h i x = 1) :
+    crossingMass law (excessFlag family cap d w Y q b) n [] ≤ exp (-b) := by
+  exact QuartetReplication.anytime_selection law w Y q r b family cap d n hd hmem hp hw hws hr hY hq0 hq
+
+omit finiteI finiteK finiteΩ in
+theorem cell_distance (a r : ℝ) (ha : 0 ≤ a) (ha1 : a ≤ 1) (hr : 0 < r) (hr1 : r ≤ 1) :
+    (a-r)^2 / 4 ≤ a * log a - a * log r + (r-a) := by
+  exact QuartetReplication.cell_distance a r ha ha1 hr hr1
+
+omit finiteI finiteΩ in
+theorem report_distance (a r : K → ℝ) (ha : ∀ x, 0 ≤ a x) (has : ∑ x, a x = 1)
+    (hr : ∀ x, 0 < r x) (hrs : ∑ x, r x = 1) :
+    ∑ x, (a x - r x)^2 / 4 ≤ (∑ x, a x * log (a x)) - ∑ x, a x * log (r x) := by
+  exact QuartetReplication.report_distance a r ha has hr hrs
+
+omit finiteΩ in
+theorem empirical_gap (w : I → ℝ) (a r : I → K → ℝ) (hw : ∀ i, 0 ≤ w i)
+    (ha : ∀ i x, 0 ≤ a i x) (has : ∀ i, ∑ x, a i x = 1)
+    (hr : ∀ i x, 0 < r i x) (hrs : ∀ i, ∑ x, r i x = 1) :
+    ∑ i, w i * ∑ x, (a i x - r i x)^2 / 4 ≤
+      (∑ i, w i * ∑ x, a i x * log (a i x)) - ∑ i, w i * ∑ x, a i x * log (r i x) := by
+  exact QuartetReplication.empirical_gap w a r hw ha has hr hrs
+
+omit finiteΩ in
+theorem fit_grouped (w : I → ℝ) (Y : I → Ω → K) (r : I → K → ℝ) (h : List Ω) :
+    fitScore w Y r h = ∑ i, w i * ∑ x, tally Y i x h * log (r i x) := by
+  exact QuartetReplication.fit_grouped w Y r h
+
+omit finiteΩ in
+theorem fit_frequencies (w : I → ℝ) (Y : I → Ω → K) (a r : I → K → ℝ) (h : List Ω)
+    (he : ∀ i x, tally Y i x h = h.length * a i x) :
+    fitScore w Y r h = h.length * ∑ i, w i * ∑ x, a i x * log (r i x) := by
+  exact QuartetReplication.fit_frequencies w Y a r h he
+
+omit finiteΩ in
+theorem exclusion (w : I → ℝ) (Y : I → Ω → K) (a r : I → K → ℝ) (h : List Ω)
+    (q : List Ω → I → K → ℝ) (b penalty : ℝ)
+    (hw : ∀ i, 0 ≤ w i) (ha : ∀ i x, 0 ≤ a i x) (has : ∀ i, ∑ x, a i x = 1)
+    (hr : ∀ i x, 0 < r i x) (hrs : ∀ i, ∑ x, r i x = 1)
+    (he : ∀ i x, tally Y i x h = h.length * a i x)
+    (regret : fitScore w Y a h ≤ predictionScore w Y q h + penalty)
+    (gap : b + penalty ≤ h.length * ∑ i, w i * ∑ x, (a i x - r i x)^2 / 4) :
+    b ≤ predictionScore w Y q h - fitScore w Y r h := by
+  exact QuartetReplication.exclusion w Y a r h q b penalty hw ha has hr hrs he regret gap
+
+omit finiteΩ in
+theorem reject_ranks (w : I → ℝ) (Y : I → Ω → K) (a : I → K → ℝ) (h : List Ω)
+    (q : List Ω → I → K → ℝ) (b penalty : ℝ)
+    (family : ℕ → (I → K → ℝ) → Prop) (cap d : ℕ) (hd : d ≤ cap)
+    (hw : ∀ i, 0 ≤ w i) (ha : ∀ i x, 0 ≤ a i x) (has : ∀ i, ∑ x, a i x = 1)
+    (he : ∀ i x, tally Y i x h = h.length * a i x)
+    (regret : fitScore w Y a h ≤ predictionScore w Y q h + penalty)
+    (sep : ∀ j < d, ∀ r, family j r → (∀ i x, 0 < r i x) ∧ (∀ i, ∑ x, r i x = 1) ∧
+      b + penalty ≤ h.length * ∑ i, w i * ∑ x, (a i x - r i x)^2 / 4) :
+    d ≤ selectRank cap (accepted family w Y q b h) := by
+  exact QuartetReplication.reject_ranks w Y a h q b penalty family cap d hd hw ha has he regret sep
+
+omit finiteI finiteΩ in
+theorem log_type_bound (k : K → ℕ) (a : K → ℝ) (ha : ∀ x, 0 ≤ a x)
+    (hs : ∑ x, a x = 1) (support : ∀ x, a x = 0 → k x = 0) :
+    exp (∑ x, k x * log (a x)) * (↑(∑ x, k x).factorial : ℝ) ≤
+      ∏ x, (↑(k x).factorial : ℝ) := by
+  exact QuartetReplication.log_type_bound k a ha hs support
+
+omit finiteI finiteK finiteΩ in
+theorem count_identity (Y : I → Ω → K) (h : List Ω) (i : I) (x : K) :
+    tally Y i x h = hits Y i x h := by
+  exact QuartetReplication.count_identity Y h i x
+
+omit finiteI finiteΩ in
+theorem hits_sum (Y : I → Ω → K) (h : List Ω) (i : I) :
+    ∑ x, hits Y i x h = h.length := by
+  exact QuartetReplication.hits_sum Y h i
+
+omit finiteI finiteK finiteΩ in
+theorem addOne_distribution (Y : I → Ω → Fin 3) (h : List Ω) (i : I) :
+    (∀ x, 0 < addOne Y h i x) ∧ ∑ x, addOne Y h i x = 1 := by
+  exact QuartetReplication.addOne_distribution Y h i
+
+omit finiteI finiteΩ in
+theorem update_product (Y : I → Ω → K) (h : List Ω) (i : I) (ω : Ω) :
+    (∏ x, (hits Y i x (ω :: h)).factorial) =
+      (∏ x, (hits Y i x h).factorial) * (hits Y i (Y i ω) h + 1) := by
+  exact QuartetReplication.update_product Y h i ω
+
+omit finiteI finiteK finiteΩ in
+theorem row_factorial (Y : I → Ω → Fin 3) (h : List Ω) (i : I) :
+    exp (rowPrediction Y i h) * ((h.length + 2).factorial : ℝ) =
+      2 * ∏ x, ((hits Y i x h).factorial : ℝ) := by
+  exact QuartetReplication.row_factorial Y h i
+
+omit finiteI finiteK finiteΩ in
+theorem regret_cell (Y : I → Ω → Fin 3) (h : List Ω) (i : I)
+    (a : Fin 3 → ℝ) (ha : ∀ x, 0 ≤ a x) (has : ∑ x, a x = 1)
+    (he : ∀ x, tally Y i x h = h.length * a x) :
+    (∑ x, tally Y i x h * log (a x)) ≤ rowPrediction Y i h + regretBound h.length := by
+  exact QuartetReplication.regret_cell Y h i a ha has he
+
+omit finiteK finiteΩ in
+theorem prediction_grouped (w : I → ℝ) (Y : I → Ω → Fin 3) (h : List Ω) :
+    predictionScore w Y (addOne Y) h = ∑ i, w i * rowPrediction Y i h := by
+  exact QuartetReplication.prediction_grouped w Y h
+
+omit finiteK finiteΩ in
+theorem predictor_regret (w : I → ℝ) (Y : I → Ω → Fin 3)
+    (a : I → Fin 3 → ℝ) (h : List Ω)
+    (hw : ∀ i, 0 ≤ w i) (hws : ∑ i, w i = 1)
+    (ha : ∀ i x, 0 ≤ a i x) (has : ∀ i, ∑ x, a i x = 1)
+    (he : ∀ i x, tally Y i x h = h.length * a i x) :
+    fitScore w Y a h ≤ predictionScore w Y (addOne Y) h + regretBound h.length := by
+  exact QuartetReplication.predictor_regret w Y a h hw hws ha has he
+
+omit finiteK in
+theorem rank_control (law : List Ω → Ω → ℝ) (w : I → ℝ) (Y : I → Ω → Fin 3)
+    (r : I → Fin 3 → ℝ) (b : ℝ) (family : ℕ → (I → Fin 3 → ℝ) → Prop)
+    (cap d n : ℕ) (hd : d ≤ cap) (hmem : family d r)
+    (hp : ∀ h ω, 0 ≤ law h ω) (hw : ∀ i, 0 ≤ w i) (hws : ∑ i, w i = 1)
+    (hr : ∀ i x, 0 < r i x) (hY : ∀ h i x, reportMass (law h) Y i x = r i x) :
+    crossingMass law (excessFlag family cap d w Y (addOne Y) b) n [] ≤ exp (-b) := by
+  exact QuartetReplication.rank_control law w Y r b family cap d n hd hmem hp hw hws hr hY
+
+omit finiteK finiteΩ in
+theorem rank_power (w : I → ℝ) (Y : I → Ω → Fin 3) (a : I → Fin 3 → ℝ) (h : List Ω)
+    (b : ℝ) (family : ℕ → (I → Fin 3 → ℝ) → Prop) (cap d : ℕ) (hd : d ≤ cap)
+    (hw : ∀ i, 0 ≤ w i) (hws : ∑ i, w i = 1)
+    (ha : ∀ i x, 0 ≤ a i x) (has : ∀ i, ∑ x, a i x = 1)
+    (he : ∀ i x, tally Y i x h = h.length * a i x)
+    (sep : ∀ j < d, ∀ r, family j r → (∀ i x, 0 < r i x) ∧ (∀ i, ∑ x, r i x = 1) ∧
+      b + regretBound h.length ≤ h.length * ∑ i, w i * ∑ x, (a i x - r i x)^2 / 4) :
+    d ≤ selectRank cap (accepted family w Y (addOne Y) b h) := by
+  exact QuartetReplication.rank_power w Y a h b family cap d hd hw hws ha has he sep
 
 end QuartetReplicationChallenge

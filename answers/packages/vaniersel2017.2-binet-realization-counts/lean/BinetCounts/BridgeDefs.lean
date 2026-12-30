@@ -52,7 +52,7 @@ def BTree.slots : BTree α → List (List Bool)
   | .fork l r => [] :: (l.slots.map (false :: ·) ++ r.slots.map (true :: ·))
 
 /-- Graft a new leaf at an actual tree position, placing the old subtree on the left.
-An invalid address is ignored; all bridge theorems below require membership in `slots`. -/
+An invalid address is ignored. All bridge theorems below require membership in `slots`. -/
 def BTree.insertAt (x : α) : BTree α → List Bool → BTree α
   | t, [] => .fork t (.leaf x)
   | .leaf a, _ :: _ => .leaf a

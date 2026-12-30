@@ -1,6 +1,6 @@
 # Paper–Lean theorem map
 
-All names below are in namespace `Sunflower` in `lean/Sunflower/Main.lean`. The Palomar Solution repeats each target in namespace `SunflowerChallenge`. Definitions are shared verbatim with the independent Challenge. The proof status is **source-reviewed, uncompiled** throughout.
+The library uses `Sunflower` in `lean/Sunflower/Main.lean`. Challenge and Solution use `SunflowerChallenge`. The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 
 | Paper statement | Lean declarations | Exact interpretation and assumptions |
 | --- | --- | --- |

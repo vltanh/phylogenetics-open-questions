@@ -1,0 +1,650 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,needspace}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={An exact finite-count test for a quartet three-cycle},pdfauthor={The-Anh Vu-Le}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\prob}{\mathbb P}
+\newcommand{\cf}{\mathcal H}
+\newcommand{\dd}{\Delta_2}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\phat}{\widehat p}
+\newcommand{\bern}{\mathcal B}
+\newcommand{\pstar}{p^\star}
+\setlength{\emergencystretch}{1.3em}
+\title{An exact finite-count test for a quartet three-cycle}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For independent gene quartet counts, we test compatibility with a
+three-cycle having two sampled descendants of its hybrid. The null
+consists of truncated line segments that cross at the star tree.
+The exact likelihood-ratio tail is the maximum of a univariate
+Bernstein polynomial. We give a fast construction of its coefficients,
+rational bounds, a decision procedure that handles equality at an
+irrational maximizer, and a finite power guarantee. An optional
+screen for NANUQ reserves a four-cycle call for quartets that reject
+this null. Its false-call bound permits dependence between quartets and a
+specified budget of incorrectly resolved observations.
+A single quartet cannot generally establish a three-cycle, since
+the same distribution can come from another network.
+\end{abstract}
+
+\section{The statistical question}
+
+Allman, Ba\~nos and Rhodes \cite[p.~19]{nanuq} propose an additional
+test for $3_2$-cycles in NANUQ. These are three-cycles with two sampled
+leaves descended from the hybrid in the quartet network. In a
+non-tree-like region, interpreting every rejection of a quartet tree
+as support for a four-cycle can miss this possibility.
+
+Use the resolution order $12|34,13|24,14|23$, indexed by $0,1,2$.
+At fixed taxa, let $p\in\dd=\{p_i\geq0,\ \sum_i p_i=1\}$ be the
+probabilities of the resolutions. We assume the observed loci give
+independent, correctly resolved observations with this common law.
+Write $q_i(x)$ for the vector with entry $x$ at $i$ and $(1-x)/2$
+elsewhere. Our null is the closed set
+\[
+ \cf_a=\bigcup_i\{q_i(x):a\leq x\leq1\},\qquad a=1/6.
+\]
+We allow $0\leq a<1$ throughout the statistical construction.
+The tree null $T_3$ of Mitchell et al.~\cite{mitchell} has $a=1/3$.
+The equality lines of the cut test in NANUQ$^+$~\cite{plus} have $a=0$.
+Figure~\ref{fig:models} shows the difference. The star belongs to every branch when $a\leq1/3$. Maximizing the actual count
+probability over nuisance parameters follows the unconditional testing
+principle of Barnard~\cite{barnard}.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.83]
+\foreach \offset/\amount/\captiontext in {0/0/{Tree, $a=1/3$},5/0.5/{Three-cycle, $a=1/6$},10/1/{Cut, $a=0$}} {
+  \begin{scope}[shift={(\offset,0)}]
+    \draw[gray!65] (0,0) -- (4,0) -- (2,3.464) -- cycle;
+    \foreach \ang in {90,210,330} {
+      \draw[blue!65!black,line width=1.5pt] (2,1.1547) -- ++(\ang:2.3094);
+      \draw[red!75!black,line width=1.5pt] (2,1.1547) -- ++(\ang+180:{1.1547*\amount});
+    }
+    \fill (2,1.1547) circle (2pt);
+    \node at (2,-0.44) {\small \captiontext};
+  \end{scope}
+}
+\end{tikzpicture}
+\caption{The resolutions are the vertices. Blue segments give the tree
+null. Red segments extend past the star, drawn in black.}
+\label{fig:models}
+\end{figure}
+
+\needspace{6\baselineskip}
+\begin{proposition}[Attainable segment, after Ba\~nos]\label{prop:image}
+For the isolated $3_2$ quartet with independent inheritance, finite
+positive lengths and inheritance probability in $(0,1)$, the fixed
+distinguished resolution $i$ gives precisely $q_i(x)$ with $1/6<x<1$.
+In particular it attains the star on each branch.
+\end{proposition}
+\begin{proof}
+Let $u_j=e^{-t_{j+1}}$ for the lengths of Fig.~5(L)
+of \cite{nanuq}, indexing $j$ from zero. Using the factors on
+p.~7 of that paper gives
+\[
+ A=(1-\gamma)^2u_1+\gamma(1-\gamma)(3-u_2)+\gamma^2u_3,
+ \qquad x=1-\tfrac23 u_0 A.
+\]
+Each $u_j$ lies in $(0,1)$. Thus $0<A<1+\gamma(1-\gamma)\leq5/4$.
+Conversely take $d=x-1/6$, $\gamma=1/2$, $u_1=u_3=1-d$, $u_2=d$.
+Then $A=5/4-3d/4>3(1-x)/2>0$. Set $u_0=3(1-x)/(2A)$.
+All four $u_j$ give finite positive lengths. At $x=1/3$ this
+constructs the star.
+\end{proof}
+
+This computation specializes the attainable locus of Ba\~nos
+\cite[preprint, Prop.~5]{banos}. The endpoints are included for
+calibration by closure. For binary level-one quartet networks with
+other small cycles we use the containment in $\cf_{1/6}$ in
+\cite[Prop.~9(2)]{nanuq}. The probability bounds below apply whenever
+the count law has its parameter in the stated set.
+
+\section{Likelihoods on the count table}
+
+Let $n\geq1$ and use $0^0=1$. Write $G_n$ for the rows
+$y=(m,j,n-m-j)$ with $0\leq m\leq n$ and $0\leq j\leq n-m$.
+For a nonnegative vector $p$, write
+\[
+ L_p(y)=\prod_i p_i^{y_i},\qquad
+ C_y=\binom nm\binom{n-m}j,\qquad \mu_p(y)=C_yL_p(y).
+\]
+For a probability vector, $\mu_p$ is the count law since there are
+$C_y$ ordered samples with those counts.
+
+\needspace{6\baselineskip}
+\begin{lemma}[Table identities]\label{lem:grid}
+Every nonnegative count triple of total $n$ occurs once in $G_n$.
+Its empirical vector $\phat=y/n$ is in $\dd$ with $L_{\phat}(y)>0$.
+The table has $\binom{n+2}{2}$ rows and
+$\sum_{y\in G_n}\mu_p(y)=(\sum_i p_i)^n$.
+\end{lemma}
+\begin{proof}
+The first two counts determine the last by subtraction. Dividing by
+$n$ gives the simplex identity, and every positive exponent has
+positive empirical base. The row count is $\sum_{m=0}^n(n-m+1)$,
+which gives the binomial coefficient by Pascal's recurrence.
+Expand $(p_0+(p_1+p_2))^n$ and then $(p_1+p_2)^{n-m}$ by the
+binomial theorem.
+\end{proof}
+
+Write $M(y)=L_{\phat}(y)$, $z_i=\max(a,\phat_i)$ and
+$M_i(y)=L_{q_i(z_i)}(y)$. Use the scores
+\[
+ R_i(y)=M_i(y)/M(y),\qquad R(y)=\max_i R_i(y).
+\]
+
+\needspace{7\baselineskip}
+\begin{lemma}[Likelihood maximization]\label{lem:fit}
+$M$ is the saturated maximum even over nonnegative vectors of total
+at most one. On branch $i$ the likelihood is
+$x^{y_i}((1-x)/2)^{n-y_i}$, with maximum $M_i$.
+For each row and axis there is a nonnegative vector $r$ such that
+\[
+ \sum_j q_i(x)_j r_j\leq1\quad(a\leq x\leq1),
+ \qquad M_i(y)L_r(y)=M(y).
+\]
+Consequently $R$ is the likelihood ratio for $\cf_a$ and $0<R\leq1$.
+\end{lemma}
+\begin{proof}
+For a count $k>0$, the inequality $1+t\leq e^t$ applied at
+$t=np_j/k-1$ gives
+\[
+ p_j^k\leq(k/n)^k \exp(np_j-k).
+\]
+For $k=0$ use $1\leq e^{np_j}$. Multiply these inequalities and use
+$\sum_i y_i=n$ and Lemma~\ref{lem:grid}.
+
+For the branch formula collect the equal off-axis factors. Put
+$u=\phat_i$, $z=\max(a,u)$ and set $r_j=\phat_j/q_i(z)_j$, taking
+$0/0=0$ here. A positive count has positive fitted coordinate, so
+the product identity holds. The weighted sum is
+\[
+ x\frac{u}{z}+(1-x)\frac{1-u}{1-z}.
+\]
+When $z=u$, each quotient is one or zero. When $z=a>u$, the sum at
+$x=a$ is one and its slope is negative. Thus $q_i(x)r$ (coordinatewise
+product) has total at most one. Saturation bounds
+$L_{q_i(x)}(y)L_r(y)$ by $M(y)$. The identity makes $L_r(y)>0$,
+so $M_i$ is maximal. Taking the best branch gives the ratio claim.
+\end{proof}
+
+\section{Exact calibration and interval searches}
+
+Let $K_{n,m}(x)=\binom nm x^m(1-x)^{n-m}$ and
+$\bern_n(b,x)=\sum_m b_m K_{n,m}(x)$. A small ratio is evidence
+against the null. Include the observed score when counting its tail.
+
+\needspace{8\baselineskip}
+\begin{theorem}[Finite calibration and sharpness]\label{thm:test}
+For any threshold $s$ and axis $i$,
+\[
+ \prob_{q_i(x)}\{R(Y)\leq s\}=B_s(x)=\bern_n(b,x),\qquad
+ b_m=\sum_{\substack{0\leq j\leq n-m\\R(m,j,n-m-j)\leq s}}
+          K_{n-m,j}(1/2).
+\]
+The controls $b_m$ are in $[0,1]$. The p-value
+$\pstar(y)=\max_{a\leq x\leq1} B_{R(y)}(x)$ exists and lies in $[0,1]$.
+For $p\in\cf_a$, $\alpha\geq0$ and $U(y)\geq\pstar(y)$ on $G_n$,
+\[
+ \prob_p\{U(Y)\leq\alpha\}\leq\alpha.
+\]
+In particular this holds with $U=\pstar$. A level-$\alpha$ rule
+rejecting with certainty at all scores at most $R(y)$ must have
+$\pstar(y)\leq\alpha$, even if it randomizes elsewhere.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:grid} permits reindexing $G_n$ by any permutation of
+the counts. The coefficient $C_y=n!/\prod_j y_j!$ is unchanged.
+Permutation simply permutes branch scores, so it suffices to consider
+axis zero. The mass of $(m,j,n-m-j)$ factors as
+$K_{n,m}(x) K_{n-m,j}(1/2)$, including at endpoints. Summation gives
+the claim. Binomial weights are nonnegative and sum to one. Compactness
+and continuity give the maximum.
+
+On any finite sample space, a score $T$ gives the inclusive tail
+$F(t)=\prob\{T\leq t\}$. Suppose $U\geq F(T)$. If the rejection set
+$U\leq\alpha$ is nonempty, choose a point in it of greatest score
+$t_0$. Its whole rejection set has mass at most
+$F(t_0)\leq\alpha$. Apply this to $T=R$ under each fixed null.
+For sharpness take the null point maximizing $B_{R(y)}$. Any rule
+with the prescribed rejections has rejection probability at least
+$\pstar(y)$ there.
+\end{proof}
+
+\needspace{6\baselineskip}
+\begin{theorem}[Convex row profiles]\label{thm:fast}
+At fixed $m$ put $y(j)=(m,j,n-m-j)$. For each axis $i$ the function
+$F(j)=-\log R_i(y(j))$ has nondecreasing first differences.
+Consequently $\{j:R(y(j))>s\}$ is a union of at most three integer
+intervals for $s>0$.
+\end{theorem}
+\begin{proof}
+At an interior $j$, take the vector $r$ of Lemma~\ref{lem:fit} at
+$y(j)$. For any row $z$ in Lemma~\ref{lem:grid}, the same
+nonnegative tilt has $\sum_h q_i(x)_h r_h\leq1$ for every $x$ on
+the branch. In particular this holds at the fit for $z$. Hence
+$R_i(z)L_r(z)\leq1$, with equality at $y(j)$.
+The product of $L_r$ at adjacent rows $y(j-1)$ and $y(j+1)$ equals
+$L_r(y(j))^2$ by adding exponents. Multiplying the inequalities gives
+\[
+ R_i(y(j-1))R_i(y(j+1))\leq R_i(y(j))^2.
+\]
+Taking negative logarithms orders successive differences.
+Between two strict sublevel points there cannot be an intervening
+point at or above the threshold. Otherwise some step up to that
+point is positive, and all subsequent steps are at least that large.
+Use threshold $-\log s$ and take the union over axes.
+\end{proof}
+
+\paragraph{Implementation cost.}
+On each row of fixed $m$, a binary search for the first nonnegative
+difference locates a minimum, using the last index if all differences
+are negative. A search on each side finds the strict sublevel endpoints.
+These comparisons use cross multiplication of likelihood ratios,
+without logarithms. If $a$ has denominator $v$, multiplying likelihoods
+by $(2vn)^n$ gives integers. Cache $(2vk)^k$ and the scaled branch
+maximum for each $0\leq k\leq n$. The fair binomial prefix sums of
+$\binom dj$ over $0\leq j\leq d\leq n$ take $O(n^2)$ shared
+arithmetic operations. Merge the intervals for each $m$ and subtract
+their fair binomial mass from one. The per-quartet construction costs
+$O(n\log(n+1))$ comparisons and $O(n)$ prefix queries. These counts
+allow growing integers and exclude the subsequent maximization.
+
+\section{Rational bounds and exact decisions}
+
+For an interval $[\ell,r]\subseteq[a,1]$ define
+\[
+ c_k(b,\ell,r)=\sum_{u=0}^{n-k}\sum_{v=0}^k
+ b_{u+v}K_{n-k,u}(\ell)K_{k,v}(r),\quad 0\leq k\leq n.
+\]
+
+\needspace{8\baselineskip}
+\begin{theorem}[Restriction and width]\label{thm:bound}
+Writing $c$ for these controls, one has
+\[
+ \bern_n(c,t)=\bern_n(b,\ell+(r-\ell)t).
+\]
+The endpoint values are $c_0,c_n$. When $0\leq b_j\leq1$,
+\[
+ |c_{k+1}-c_k|\leq r-\ell,\qquad
+ c_k\leq\bern_n(b,\ell)+n(r-\ell).
+\]
+For the tail at the observed score, an upper bound for all controls
+on an interval cover of $[a,1]$ is an upper bound for $\pstar$.
+\end{theorem}
+\begin{proof}
+Let $(T_z b)_j=(1-z)b_j+zb_{j+1}$. Pascal's recurrence gives
+$\bern_{n+1}(b,x)=\bern_n(T_x b,x)$. Write $c_k^{(n)}$ to specify
+degree. The same recurrence, on the left or right binomial factor,
+gives for $0\leq k\leq n$
+\[
+ c_k^{(n+1)}(b)=c_k^{(n)}(T_\ell b),\qquad
+ c_{k+1}^{(n+1)}(b)=c_k^{(n)}(T_r b).
+\]
+These identities give the de Casteljau averages used for splitting
+an interval. Interpolating the identities with weights $1-t,t$
+yields the control of $T_{\ell+(r-\ell)t}b$ at degree $n$.
+Induction from degree zero proves the restriction formula.
+Evaluation at zero and one gives the endpoints.
+
+Subtract the two recurrences. The difference is a weighted average
+of $(r-\ell)(b_{j+1}-b_j)$, giving the adjacent bound. Summation from
+zero gives the width bound. On each interval the polynomial is a
+convex combination of its controls. Apply Theorem~\ref{thm:test} at a
+maximizer for the cover claim.
+\end{proof}
+
+Bisect an interval with greatest upper bound. Keep the largest endpoint
+value seen and discard intervals whose upper bounds are at most this
+value. The width estimate guarantees an arbitrarily small positive
+tolerance after finitely many steps, since only finitely many
+subintervals of the bisection tree are wide enough to exceed it.
+At a supplied budget the retained bracket is still valid.
+For a bracket $[L,U]$, reject at level $\alpha$ if $U\leq\alpha$
+and retain if $L>\alpha$. An inconclusive bracket can instead be
+settled by the following test.
+
+\needspace{6\baselineskip}
+\begin{theorem}[Sign certificates]\label{thm:decision}
+Let $B=B_{R(y)}$. A witness $x\in[a,1]$ with $B(x)>\alpha$ certifies
+retention. An identity
+\[
+ \alpha-B(x)=g(x)^2 H(x),\qquad H(x)=\bern_m(b,x),
+\]
+together with nonnegative restricted controls for $H$ on an interval
+cover of $[a,1]$, certifies rejection. If $H$ is strictly positive on
+$[a,1]$, all sufficiently short subintervals have nonnegative controls.
+\end{theorem}
+\begin{proof}
+The claims about decisions follow from Theorems~\ref{thm:test}
+and~\ref{thm:bound}. For the last assertion choose $K>\max_j|b_j|$.
+The controls $1/2-b_j/(2K)$ lie in $[0,1]$. The upper width bound
+for them gives the lower bound $H(\ell)-2Km(r-\ell)$ on every
+restricted control of $H$. The minimum of $H$ on the compact domain
+is positive, so lengths at most $\min H/(2K(m+1))$ suffice.
+\end{proof}
+
+\paragraph{Finding a certificate.}
+With rational inputs, compute $f=\alpha-B$ in the power basis.
+If it is zero, take $H=0$. Otherwise factor out a square to get
+$f=g^2H$ with $H$ square-free. This needs no algebraic root
+approximations. For the current polynomial $F$ let
+$D=\gcd(F,F')$, $A=F/D$, $J=\gcd(A,D)$, taking monic gcds.
+Record $J$ as a factor of $g$, $A/J$ as a factor of $H$ and continue
+with $D/J$. Stop when $D=1$, recording $F$ in $H$.
+Indeed a root of multiplicity $d$ occurs in $D$ with multiplicity
+$d-1$, once in $A$, and once in $J$ if $d\geq2$. Thus each step
+accounts for two copies of every repeated root and puts simple roots
+in $H$.
+
+Search the bisection tree breadth first. Accept intervals with
+nonnegative controls of $H$ and check endpoints of other intervals
+for $f<0$. If $f$ is negative anywhere it is negative on a relative
+open interval, which yields an endpoint witness. Otherwise $H$ is
+nonnegative by continuity since $f/g^2$ is nonnegative off the finite root set of $g$. It cannot vanish in the interior because it is square-free.
+For possible endpoint zeros, write
+$H=(x-a)^e(1-x)^d H_0$, $e,d\in\{0,1\}$, with $H_0>0$.
+Theorem~\ref{thm:decision} applies to $H_0$. The linear factors have
+nonnegative controls on every subinterval. Products preserve
+nonnegative controls since
+$K_{m,i}K_{n,j}=\binom mi\binom nj K_{m+n,i+j}/\binom{m+n}{i+j}$.
+This proves termination even at an exact tie. A checker verifies a strict
+witness or the polynomial identity, interval cover and control signs.
+
+\needspace{10\baselineskip}
+\section{Power at separated alternatives}
+
+\needspace{7\baselineskip}
+\begin{lemma}[Distance to the null]\label{lem:distance}
+For $p\in\dd$ put $d(p)=\inf_{q\in\cf_a}\|p-q\|_1$. For each
+permutation $i,j,k$ of the indices put $\delta_i=\max(0,a-p_i)$. Then
+\[
+ d(p)=\min_i\{\delta_i+\max(\delta_i,|p_j-p_k|)\}.
+\]
+A nearest point on branch $i$ uses $x=\max(a,p_i)$, and
+$d(q)\geq d(p)-\|p-q\|_1$ for any $q\in\dd$.
+\end{lemma}
+\begin{proof}
+The off-axis errors sum to $x-p_i$ and differ by $p_j-p_k$. For
+real $u,v$, $|u|+|v|=\max(|u+v|,|u-v|)$. Thus the branch loss
+equals $|p_i-x|+\max(|p_i-x|,|p_j-p_k|)$. It is minimized by
+clamping $p_i$. Take the least of the branch minima, and apply the
+triangle inequality to $p,q$ and a nearest point to $q$.
+\end{proof}
+
+\needspace{7\baselineskip}
+\begin{lemma}[Exponential estimates]\label{lem:decay}
+For $p\in\dd$, let $E_n(d)=\exp(-nd^2/2)$. If
+$\|\phat-p\|_1\geq d\geq0$, then $L_p(y)/M(y)\leq E_n(d)$.
+For $d>0$,
+\[
+ \prob_p\{\|Y/n-p\|_1\geq d\}\leq6 E_n(d).
+\]
+\end{lemma}
+\begin{proof}
+For $u\in[0,1]$ let $Z(t)=1-u+ue^t$. For $t\geq0$,
+$\log Z(t)\leq ut+t^2/8$. Indeed the derivative at zero is $u$
+and the second derivative is $w(1-w)\leq1/4$, $w=ue^t/Z(t)$.
+Thus $u+t/4-(\log Z)'(t)$ is nondecreasing from zero, and integrating
+the sign gives the claim.
+
+For any subset $S$ of the resolutions let $u=p(S)$ and set
+\[
+ \widetilde p_i=p_i\exp\{t\ind_{i\in S}-ut-t^2/8\}.
+\]
+The total is at most one. By Lemma~\ref{lem:grid} the empirical
+vector has total one, so choosing $S=\{i:\phat_i\geq p_i\}$ gives
+$2(\phat(S)-p(S))=\|\phat-p\|_1$. For $t=2d$ and this choice,
+\[
+ L_{\widetilde p}(y)=L_p(y)
+    \exp\{n(t(\phat(S)-u)-t^2/8)\}\geq L_p(y)e^{nd^2/2}.
+\]
+Lemma~\ref{lem:fit} bounds the left side by $M(y)$. For the probability
+bound with $d>0$, the witnessing subset is nonempty and proper.
+Sum $C_yL_p(y)$ over the event, bounding each row by
+$E_n(d)$ times the sum of $C_yL_{\widetilde p}(y)$ over the six possible
+subsets. For each fixed subset its total over all rows is at most one
+by the table identity.
+\end{proof}
+
+\needspace{7\baselineskip}
+\begin{theorem}[Finite power]\label{thm:power}
+Every count vector satisfies
+\[
+ \pstar(y)\leq\binom{n+2}{2} R(y)
+       \leq\binom{n+2}{2}E_n(d(\phat)).
+\]
+If $d=d(p)>0$ and $\binom{n+2}{2}e^{-nd^2/8}\leq\alpha$, then
+\[
+ \prob_p\{\pstar(Y)\leq\alpha\}\geq 1-6e^{-nd^2/8}.
+\]
+\end{theorem}
+\begin{proof}
+For any null $q$, $C_yM(y)\leq1$ since this is a single row
+probability at the empirical parameter in Lemma~\ref{lem:grid}.
+Thus $\mu_q(y)\leq L_q(y)/M(y)\leq R(y)$ by
+Lemma~\ref{lem:fit}. Sum over the inclusive tail and take the
+maximum in Theorem~\ref{thm:test}. There are at most
+$\binom{n+2}{2}$ rows. For the maximizing fit in the ratio, apply
+Lemma~\ref{lem:decay} with the distance in Lemma~\ref{lem:distance}.
+Except on an event of probability at most $6 E_n(d/2)$, the empirical
+vector is less than $d/2$ from $p$ and its distance from the null is
+at least $d/2$. The displayed condition then implies rejection.
+\end{proof}
+
+\section{What a single quartet can establish}
+
+\needspace{7\baselineskip}
+\begin{proposition}[Overlap and a dense competing model]\label{prop:dense}
+The open part $1/6<x<1/3$ of every three-cycle segment is attained by
+positive finite-length $4_1$ networks, and $1/3<x<1$ by positive
+finite-length trees. The union of positive $4_1$ images over circular
+orders is dense in $\dd$. For fixed $n$, even a randomized test with
+rejection probability bounded by $\alpha$ on this union has rejection
+probability at most $\alpha$ everywhere in $\dd$.
+\end{proposition}
+\begin{proof}
+By Proposition~\ref{prop:image} both open portions are attained.
+A tree gives $x=1-2u/3$ with $u=e^{-t}\in(0,1)$, realizing the
+upper portion. For a four-cycle, relabel coordinates in
+\cite[preprint, Example~4, Eq.~(8)]{banos} to write
+\[
+ p_2=((1-\gamma)u+\gamma v)/3,\quad
+ p_0-p_2=(1-\gamma)(1-u),\quad p_1-p_2=\gamma(1-v).
+\]
+Given $0<p_2<\min(p_0,p_1)$, set
+\[
+ \gamma=\tfrac12(1+p_1-p_0),\qquad
+ u=\frac{3p_2}{1+p_0-p_1},\qquad
+ v=\frac{3p_2}{1+p_1-p_0}.
+\]
+The denominators are respectively $2p_0+p_2$ and $2p_1+p_2$,
+both greater than $3p_2$. The parameters are in $(0,1)$, and
+substitution recovers $p$. In particular the lower portion has a
+unique minimum and is attained.
+
+At an arbitrary $p$ choose a minimizing coordinate $i$. For
+$0<t\leq1$ the vector $(1-t)p+tq_i(1/6)$ has positive coordinates
+and strict minimum at $i$. Permute that index to position $2$ and
+apply the inverse. Letting $t$ tend to zero proves density.
+A rule with rejection weights $w(y)$ has rejection probability
+$\sum_y w(y) C_y L_p(y)$, a continuous polynomial. Its bound persists
+in the limit.
+\end{proof}
+
+\section{An optional screen for NANUQ}
+
+In the binary level-one model, Proposition~9 of \cite{nanuq}
+places trees and quartets with a $3_2$-cycle in $\cf_{1/6}$. Hence
+rejection can give evidence for the remaining type $4_1$. Failure to
+reject cannot establish the presence of a $3_2$-cycle.
+
+\needspace{7\baselineskip}
+\begin{theorem}[Screening dependent quartets]\label{thm:family}
+Let $J$ index the true nulls in a prespecified finite family, with
+each null row $Y_j$ having the count law above at its own sample
+size $n_j$ and $p_j\in\cf_a$. Allow any finite joint law with these
+marginals. Suppose a four-cycle call at $j$ requires
+$\pstar(Y_j)\leq\alpha_j$ for fixed nonnegative levels.
+Then the probability of any such call among $J$ is at most
+$\sum_{j\in J}\alpha_j$, even if other conditions on a call use the
+whole data set.
+\end{theorem}
+\begin{proof}
+The indicator of a false call anywhere is bounded by the sum of
+the rejection indicators over $J$. Take expectations, using each
+marginal law and Theorem~\ref{thm:test}. No conditioning on a
+quartet being selected for a call is required.
+\end{proof}
+
+\paragraph{Procedure.}
+The supplied R function \texttt{NANUQ32} invokes
+\texttt{MSCquartets::NANUQ} \cite{software}. The ordinary algorithm's
+star and resolved-tree decisions stand. For each ordinary four-cycle
+candidate, keep the call only when the additional test rejects
+$\cf_{1/6}$. Otherwise flag the quartet as ambiguous and use the
+unresolved contribution in the distance computation. This is a
+choice of distance convention. It imposes no star or tree inference
+on an ambiguous row. The original p-value table and baseline distances
+are returned separately. The default level for each row is the
+specified family level divided by the size of the entire table.
+An individual-level option uses the specified level on each row.
+The bound controls false four-cycle calls. It gives no corresponding
+guarantee for circular order, the choice of root or a splits graph.
+
+\paragraph{Examples.}
+For $y=(10,9,1)$, $0.21971<\pstar(y)<0.21973$ with an interior
+maximizer. The tails at $1/6,1/3,1$ are about $0.12885,0.00975,0$.
+Checking only these points would reject incorrectly at level $0.2$.
+For $(40,40,0)$ the maximum is between $4.87\cdot10^{-7}$ and
+$4.89\cdot10^{-7}$. The cut null $a=0$ fits those same counts
+exactly and gives p-value one. In contrast, $(60,60,30)$ has
+empirical vector $q_2(1/5)$ on the anomalous arm, so $\pstar=1$.
+With tree and star levels $0.05,0.8$, respectively, the ordinary
+MSCquartets 3.3 workflow calls a four-cycle on both latter rows.
+The screen with family level $0.05$ in the supplied five-quartet
+example flags $(60,60,30)$ and keeps the call on $(40,40,0)$.
+
+\paragraph{Sampling assumptions.}
+For different sets of available loci the marginal assumption must
+hold at each analyzed size. If conditioning on missingness or
+resolution, it must hold under that conditioning. Fractional sharing
+of unresolved counts, within-row dependence from linkage and systematic
+gene-tree errors can invalidate that law for the observed counts.
+
+\section{Sensitivity to incorrect resolutions}
+
+A locus may contribute the wrong resolution to its quartet. If at
+most $r$ calls are wrong in an observed row $w$ of total $n$, the
+correct row lies in
+\[
+ \mathcal{U}_r(w)=\{y\in G_n:\ \max_i|y_i-w_i|\leq r\}.
+\]
+Indeed the fewest replacements between two triples of equal total is
+the sum of the positive coordinate changes, half their $\ell_1$
+distance. With three coordinates, one side of the balance has at most
+one nonzero entry, so this sum is the largest absolute change. Take
+$Z$ maximizing $R$ on $\mathcal{U}_r(w)$, and calibrate at $Z$.
+When $r=0$ this is the ordinary test.
+
+\needspace{7\baselineskip}
+\begin{theorem}[A substitution budget]\label{thm:robust}
+The row $Z$ maximizes $\pstar$ over the uncertainty set. For each
+choice of axis and its count, a most balanced feasible split of the
+other counts maximizes that branch ratio. Suppose the latent counts
+have the marginal laws of Theorem~\ref{thm:family}. If all true null
+rows respect their budgets except on an event of probability at most
+$\eta$, requiring $\pstar(Z_j)\leq\alpha_j$ at each called quartet
+bounds the probability of any false four-cycle call by
+$\eta+\sum_{j\in J}\alpha_j$.
+\end{theorem}
+\begin{proof}
+The inclusive tails of Theorem~\ref{thm:test} are nested in their
+threshold, and maximizing over a fixed domain preserves their order.
+Put the given axis first by permuting coordinates. With first count $m$
+the branch ratio at $j$ equals that at $n-m-j$ by symmetry. Any more
+balanced count lies between these two. The empirical and fitted
+likelihoods are positive by Lemmas~\ref{lem:grid} and~\ref{lem:fit}.
+If the balanced count had smaller ratio, use that positive ratio
+as threshold in Theorem~\ref{thm:fast}.
+The strict upper interval would include both endpoints and omit an
+intermediate count, a contradiction. This proves the maximizing rule.
+
+Outside the exceptional event, $\pstar(Y_j)\leq\pstar(Z_j)$ for the
+latent row $Y_j$. Restrict the call indicators to this good event,
+apply Theorem~\ref{thm:family} to the latent counts, and add the
+probability of the exceptional event. The error mechanism need not
+act independently across observations or quartets.
+\end{proof}
+
+For axis $i$ and remaining indices $j,k$, enumerate $m$ from
+$\max(0,w_i-r)$ to $\min(n,w_i+r)$. With $s=n-m$, intersect
+$[0,s]$, $[w_j-r,w_j+r]$ and $[s-w_k-r,s-w_k+r]$. Skip empty
+intersections and clamp $\lfloor s/2\rfloor$ to each remaining
+interval. Compare the resulting triples across the axes. Since $R$
+is the maximum of the branch ratios this takes $O(1+\min(r,n))$
+ratio comparisons before a single calibration.
+
+\needspace{7\baselineskip}
+\begin{theorem}[Power under perturbation]\label{thm:perturb}
+Let the latent row $Y$ have parameter $p$. Suppose $Z$ has total
+$n$ and $\|Z/n-Y/n\|_1\leq\varepsilon$ except with probability
+at most $\eta$. For $t>0$, $u\geq0$, if
+\[
+ t+u+\varepsilon\leq d(p),\qquad
+ \binom{n+2}{2}E_n(u)\leq\alpha ,
+\]
+then $\prob\{\pstar(Z)\leq\alpha\}\geq1-\eta-6E_n(t)$.
+\end{theorem}
+\begin{proof}
+Outside the exceptional event and the event
+$\|Y/n-p\|_1\geq t$, the empirical vector $Z/n$ belongs to the
+simplex by Lemma~\ref{lem:grid}. The triangle inequality and Lemma~\ref{lem:distance}
+give $d(Z/n)\geq u$. Theorem~\ref{thm:power} gives rejection.
+Bound the second event using Lemma~\ref{lem:decay} and sum the risks.
+\end{proof}
+
+Under the substitution budget, both $Y$ and $Z$ are within $2r/n$
+of $w/n$ in normalized $\ell_1$ distance on the good event, so one
+can use $\varepsilon=4r/n$. The power statement concerns the extra
+test alone. Making a four-cycle call requires the ordinary filters
+as well. The analyst supplies the budget and any probability bound
+for exceeding it.
+
+\small
+\begin{thebibliography}{9}
+\bibitem{nanuq} E.~S. Allman, H.~Ba\~nos and J.~A. Rhodes.
+NANUQ: a method for inferring species networks from gene trees under
+the coalescent model. \emph{Algorithms for Molecular Biology} 14, 24 (2019).
+\href{https://doi.org/10.1186/s13015-019-0159-2}{Article}.
+\bibitem{banos} H.~Ba\~nos. Identifying species network features from
+gene tree quartets under the coalescent model.
+\emph{Bulletin of Mathematical Biology} 81, 494--534 (2019).
+\href{https://doi.org/10.1007/s11538-018-0485-4}{Article}.
+\href{https://arxiv.org/abs/1711.10545v1}{Preprint}.
+\bibitem{mitchell} J.~D. Mitchell, E.~S. Allman and J.~A. Rhodes.
+Hypothesis testing near singularities and boundaries.
+\emph{Electronic Journal of Statistics} 13, 2150--2193 (2019).
+\href{https://doi.org/10.1214/19-EJS1576}{Article}.
+\bibitem{plus} E.~S. Allman, H.~Ba\~nos, J.~A. Rhodes and K.~Wicke.
+NANUQ$^+$: A divide-and-conquer approach to network estimation.
+\emph{Algorithms for Molecular Biology} 20, 14 (2025).
+\href{https://doi.org/10.1186/s13015-025-00274-w}{Article}.
+\bibitem{barnard} G.~A. Barnard. Significance tests for $2\times2$ tables.
+\emph{Biometrika} 34, 123--138 (1947).
+\href{https://doi.org/10.1093/biomet/34.1-2.123}{Article}.
+\bibitem{software} MSCquartets authors. \emph{MSCquartets: Analyzing
+Gene Tree Quartets under the Multi-Species Coalescent}, version 3.3.
+\href{https://cran.r-project.org/package=MSCquartets}{CRAN}.
+\end{thebibliography}
+\end{document}

@@ -2,7 +2,7 @@
 """Exact likelihood-ratio decision for the promised pair of ladder models.
 
 Input counts have order AB|CX, AX|BC, BX|AC. Only the latter two counts matter.
-This is a two-hypothesis demonstration, not a general network estimator.
+The decision concerns the promised pair of ladder models.
 """
 import argparse
 import json
@@ -16,4 +16,4 @@ _, ax, bx = args.counts
 p_left = 1 if ax > bx else 0 if bx > ax else 0.5
 print(json.dumps({"probability_choose_A":p_left,
                   "decision":"A" if p_left==1 else "B" if p_left==0 else "fair random tie",
-                  "scope":"known ladder pair; fixed quartet only"},indent=2))
+                  "scope":"fixed quartet on the known ladder pair"},indent=2))

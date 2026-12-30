@@ -20,7 +20,7 @@ namespace HaplotypeCuts
 open scoped BigOperators
 open Submodule
 
-variable {E V : Type*} [Fintype E] [Fintype V]
+variable {E V : Type*} [Fintype E]
 
 /-- Submodularity of an edge cut, written in the Boolean ring of vertex functions. -/
 theorem cutSize_submodular (a b : E → V) (f g : Cut V) :
@@ -38,12 +38,6 @@ theorem cutSize_submodular (a b : E → V) (f g : Cut V) :
       (if g (a e) ≠ g (b e) then 1 else 0)
   generalize f (a e) = x, f (b e) = y, g (a e) = z, g (b e) = w
   fin_cases x <;> fin_cases y <;> fin_cases z <;> fin_cases w <;> decide
-
-def smallCuts (a b : E → V) (ℓ : ℕ) : Set (Cut V) :=
-  {c | cutSize a b c ≤ ℓ}
-
-def smallCutSpan (a b : E → V) (ℓ : ℕ) : Submodule Bit (Cut V) :=
-  Submodule.span Bit (smallCuts a b ℓ)
 
 theorem one_mem_smallCutSpan (a b : E → V) (ℓ : ℕ) :
     (1 : Cut V) ∈ smallCutSpan a b ℓ := by
@@ -63,15 +57,16 @@ theorem small_product_mem (a b : E → V) (ℓ : ℕ) (f g : Cut V)
     Submodule.sub_mem _
       (Submodule.sub_mem _ (Submodule.subset_span hor) (Submodule.subset_span hf))
       (Submodule.subset_span hg)
-  convert hmem using 1 <;> ring
+  convert hmem using 1
+  ring
 
 theorem smallCutSpan_mul_mem (a b : E → V) (ℓ : ℕ) {f g : Cut V}
     (hf : f ∈ smallCutSpan a b ℓ) (hg : g ∈ smallCutSpan a b ℓ) :
     f * g ∈ smallCutSpan a b ℓ := by
   induction hf, hg using Submodule.span_induction₂ with
   | mem_mem u v hu hv => exact small_product_mem a b ℓ u v hu hv
-  | zero_left v hv => simpa using (smallCutSpan a b ℓ).zero_mem
-  | zero_right u hu => simpa using (smallCutSpan a b ℓ).zero_mem
+  | zero_left v hv => simp
+  | zero_right u hu => simp
   | add_left u v w hu hv hw huw hvw =>
       simpa [add_mul] using (smallCutSpan a b ℓ).add_mem huw hvw
   | add_right u v w hu hv hw huv huw =>
@@ -92,9 +87,8 @@ theorem smallCutSpan_prod_mem (a b : E → V) (ℓ : ℕ) {I : Type*}
       exact smallCutSpan_mul_mem a b ℓ (hf i (by simp))
         (ih fun j hj => hf j (by simp [hj]))
 
-/-- A separating family of low-capacity cuts generates every vertex function.
-The proof uses submodularity and finite Boolean algebra, without a cut-tree existence axiom. -/
-theorem smallCutSpan_eq_top (a b : E → V) (ℓ : ℕ)
+/-- `lem:basis` Small separating cuts span the vertex functions. -/
+theorem smallCutSpan_eq_top [Fintype V] (a b : E → V) (ℓ : ℕ)
     (hsep : ∀ u v : V, u ≠ v → ∃ c : Cut V,
       cutSize a b c ≤ ℓ ∧ c u ≠ c v) :
     smallCutSpan a b ℓ = ⊤ := by
@@ -137,13 +131,12 @@ theorem smallCutSpan_eq_top (a b : E → V) (ℓ : ℕ)
   intro f hf
   have heq : f = ∑ v : V, f v • Pi.single v (1 : Bit) := by
     ext u
-    simp [Pi.single_apply, eq_comm]
+    simp [Pi.single_apply]
   rw [heq]
   exact Submodule.sum_mem _ fun v _ => (smallCutSpan a b ℓ).smul_mem (f v) (hsingle v)
 
-/-- Every pairwise-separating low-capacity cut system admits a certificate with at most
-`|V|-1` cuts. This is the existence step needed for the unrestricted haplotyping bound. -/
-theorem cutCertificate_exists [Nonempty V] (a b : E → V) (ℓ : ℕ)
+/-- `lem:basis` Basis extraction leaves at most one fewer cut than vertices. -/
+theorem cutCertificate_exists [Fintype V] [Nonempty V] (a b : E → V) (ℓ : ℕ)
     (hsep : ∀ u v : V, u ≠ v → ∃ c : Cut V,
       cutSize a b c ≤ ℓ ∧ c u ≠ c v) :
     Nonempty (CutCertificate a b ℓ) := by

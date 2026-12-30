@@ -121,14 +121,18 @@ def static_checks():
     schema = json.loads((ROOT/'checks/formalization-v0.4.schema.json').read_text())
     jsonschema.validate(metadata, schema)
     assert metadata['alignment']['original_question_status'] == 'Partial'
-    assert metadata['alignment']['status'] == 'proof-draft'
-    assert all(metadata['alignment']['checks'][k] == 'not-run'
-               for k in ('compilation', 'kernel', 'comparator', 'nanoda'))
+    alignment = metadata['alignment']
+    checks = alignment['checks']
+    assert alignment['status'] == 'lean-verified'
+    assert checks['compilation'] == checks['kernel'] == 'passed'
+    for key in ('comparator', 'nanoda'):
+        assert checks[key] in {'not-run', 'passed', 'failed'}
     return {'definition_copy': 'exact', 'matching_target_signatures': len(mapping),
             'independent_challenge': True, 'intentional_challenge_holes': holes,
             'proof_files_scanned': len(proof_files), 'proof_admissions': 0,
-            'schema_v0_4': 'valid', 'lean_compilation': 'not-run',
-            'kernel_check': 'not-run', 'comparator': 'not-run', 'nanoda': 'not-run'}
+            'schema_v0_4': 'valid', 'recorded_checks': {
+                key: checks[key] for key in ('compilation', 'kernel', 'comparator', 'nanoda')
+            }}
 
 
 def main():

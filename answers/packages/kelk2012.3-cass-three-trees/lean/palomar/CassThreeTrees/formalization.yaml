@@ -1,0 +1,227 @@
+version: v0.4
+project:
+  name: A three-tree counterexample to level optimality of CASS
+  description: On eight taxa the softwired cluster union of three rooted binary trees has minimum
+    level three. CASS and its decomposed version first succeed at four. Skipping the first collapse
+    on a specific sequence recovers the published level-three graph.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - math.CO
+  - q-bio.PE
+  msc2020:
+  - 05C05
+  - 05C85
+  - 92D15
+sources:
+- title: A three-tree counterexample to level optimality of CASS
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.tex
+  relationship: other
+  note: Gives the input, exact optimum, search certificate, successful trace and omitted-collapse
+    construction.
+- title: On the Elusiveness of Clusters
+  authors:
+  - Steven Kelk
+  - Celine Scornavacca
+  - Leo van Iersel
+  id: doi:10.1109/TCBB.2011.128
+  type: article
+  location: IEEE/ACM Transactions on Computational Biology and Bioinformatics 9 (2012), pp. 517–534
+  relationship: background
+  note: Sections 7.2, 7.3 and 8 give the four-tree example, the original level-three network and
+    the question for exactly three binary trees.
+  author_endorsement: not-contacted
+- title: On the elusiveness of clusters
+  authors:
+  - Steven Kelk
+  - Celine Scornavacca
+  - Leo van Iersel
+  type: other
+  location: https://arxiv.org/abs/1103.1834
+  relationship: background
+  note: Sections 4.1 and 7.1 define ST-sets and the search. Appendix A.2 shows the pre-dummy tree
+    with an earlier collapsed cherry.
+  author_endorsement: not-contacted
+- title: 'Phylogenetic networks do not need to be complex: using fewer reticulations to represent
+    conflicting clusters'
+  authors:
+  - Leo van Iersel
+  - Steven Kelk
+  - Regula Rupp
+  - Daniel H. Huson
+  id: doi:10.1093/bioinformatics/btq202
+  type: article
+  location: Bioinformatics 26 (2010), pp. i124–i131
+  relationship: background
+  note: Sections 2 to 4 and Algorithm 1 give the objective, decomposition, proper ST-sets, dummy
+    rule and output condition.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: Claimed negative answer to kelk2012.3 under the softwired cluster objective and the published
+    CASS search conventions. Coverage permits a separate switching for each cluster.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  question_status: Claimed
+  result_status: Claimed
+  compiled: true
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+automation:
+  methods:
+  - method: agent
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lean and Mathlib, declaration axiom audit, Comparator and independent tests.
+    prompting_notes: Compare the source definitions and diagrams. Check the optimum for unrestricted
+      rooted networks, enumerate both ST-set conventions, replay labelled outputs and verify the
+      effect of omitting one collapse.
+  notes: Challenge states the definitions directly. Solution imports the proof library.
+fidelity:
+  divergences: Lean uses finite topologically numbered graphs for the optimum and diagrams with edge-indexed
+    switching rows for the CASS recursion. It proves the mask test equivalent to coverage in the
+    updated rows. The paper interprets row paths on the switched graph, transfers the graph model
+    by topological numbering and applies the published decomposition. The independent graph enumeration
+    and PhyloCass replay are executable checks.
+review:
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: The proof library passes the declaration audit. Comparator verifies the exported statements
+    with the Lean kernel, verified Con-Ron and NanoDa. Direct parent-choice enumeration checks the
+    enlarged negative search. Diagram and switching-table tests use the manuscript source.
+alignment:
+  namespace: CassThreeTrees
+  statements:
+  - source: prop:input
+    lean: CassThreeTrees.three_binary_inputs
+    module: CassThreeTrees.Solution
+    status: kernel-verified
+  - source: prop:input
+    lean: CassThreeTrees.proper_inputs
+    module: CassThreeTrees.Solution
+    status: kernel-verified
+  - source: prop:input
+    lean: CassThreeTrees.published_comparison
+    module: CassThreeTrees.Solution
+    status: kernel-verified
+  - source: prop:input
+    lean: CassThreeTrees.input_trees
+    module: CassThreeTrees.Solution
+    status: kernel-verified
+  - source: lem:connected
+    lean: CassThreeTrees.separating_input
+    module: CassThreeTrees.Solution
+    status: kernel-verified
+  - source: lem:connected
+    lean: CassThreeTrees.connected_input
+    module: CassThreeTrees.Solution
+    status: kernel-verified
+  - source: lem:connected
+    lean: CassThreeTrees.incompatibility_paths
+    module: CassThreeTrees.Solution
+    status: kernel-verified
+  - source: lem:connected
+    lean: CassThreeTrees.single_tangled_component
+    module: CassThreeTrees.Solution
+    status: kernel-verified
+  - source: lem:triple
+    lean: CassThreeTrees.leaf_deletion_triple
+    module: CassThreeTrees.Solution
+    status: kernel-verified
+  - source: lem:block
+    lean: CassThreeTrees.representing_block
+    module: CassThreeTrees.Solution
+    status: kernel-verified
+  - source: lem:excess
+    lean: CassThreeTrees.at_least_three
+    module: CassThreeTrees.Solution
+    status: kernel-verified
+  - source: thm:level
+    lean: CassThreeTrees.level_lower_bound
+    module: CassThreeTrees.Solution
+    status: kernel-verified
+  - source: thm:level
+    lean: CassThreeTrees.representing_level_three_witness
+    module: CassThreeTrees.Solution
+    status: kernel-verified
+  - source: thm:level
+    lean: CassThreeTrees.figure_certificate
+    module: CassThreeTrees.Solution
+    status: kernel-verified
+  - source: thm:level
+    lean: CassThreeTrees.optimal_level_is_three
+    module: CassThreeTrees.Solution
+    status: kernel-verified
+  - source: lem:shape
+    lean: CassThreeTrees.exact_hierarchies
+    module: CassThreeTrees.Solution
+    status: kernel-verified
+  - source: lem:row
+    lean: CassThreeTrees.row_consistency
+    module: CassThreeTrees.Solution
+    status: kernel-verified
+  - source: lem:row
+    lean: CassThreeTrees.pair_mask
+    module: CassThreeTrees.Solution
+    status: kernel-verified
+  - source: lem:row
+    lean: CassThreeTrees.allowed_rows
+    module: CassThreeTrees.Solution
+    status: kernel-verified
+  - source: lem:recursion
+    lean: CassThreeTrees.slots_of_raw
+    module: CassThreeTrees.Solution
+    status: kernel-verified
+  - source: lem:recursion
+    lean: CassThreeTrees.raw_iff_run
+    module: CassThreeTrees.Solution
+    status: kernel-verified
+  - source: lem:recursion
+    lean: CassThreeTrees.search_iff
+    module: CassThreeTrees.Solution
+    status: kernel-verified
+  - source: lem:negative
+    lean: CassThreeTrees.flexible_exhaustion
+    module: CassThreeTrees.Solution
+    status: kernel-verified
+  - source: lem:negative
+    lean: CassThreeTrees.cass_has_no_raw_candidate_through_three
+    module: CassThreeTrees.Solution
+    status: kernel-verified
+  - source: lem:trace
+    lean: CassThreeTrees.cass_can_return_level_four
+    module: CassThreeTrees.Solution
+    status: kernel-verified
+  - source: lem:trace
+    lean: CassThreeTrees.representing_level_four_witness
+    module: CassThreeTrees.Solution
+    status: kernel-verified
+  - source: lem:trace
+    lean: CassThreeTrees.output_certificate
+    module: CassThreeTrees.Solution
+    status: kernel-verified
+  - source: thm:gap
+    lean: CassThreeTrees.first_success_at_four
+    module: CassThreeTrees.Solution
+    status: kernel-verified
+  - source: thm:gap
+    lean: CassThreeTrees.minimum_budget
+    module: CassThreeTrees.Solution
+    status: kernel-verified
+  - source: prop:relax
+    lean: CassThreeTrees.one_skip
+    module: CassThreeTrees.Solution
+    status: kernel-verified
+  - source: thm:answer
+    lean: CassThreeTrees.three_tree_gap
+    module: CassThreeTrees.Solution
+    status: kernel-verified

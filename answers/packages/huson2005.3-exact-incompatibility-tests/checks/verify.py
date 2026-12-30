@@ -2,9 +2,10 @@
 """Independent exact tests. They supplement, and do not replace, the general proof."""
 from fractions import Fraction as F
 from functools import lru_cache
-from itertools import combinations
+from itertools import combinations, product, permutations
 from math import comb, prod
 import json
+from sequence import fasta, test, radius_ok, witness
 from pathlib import Path
 import random
 from calibrate import calibrate_circle, verify_certificate, diagonals, cross
@@ -31,10 +32,10 @@ def maximal_sets(vertices, edges):
 
 def graph_checks():
     structures = laws = 0
-    for m in range(1, 6):
+    for m in range(6):
         V = range(m)
         all_edges = tuple(combinations(V, 2))
-        # Every graph through four vertices; a deterministic sample at five vertices.
+        # Use a fixed subsample only at the largest graph size.
         masks = range(1 << len(all_edges)) if m <= 4 else range(0, 1 << len(all_edges), 13)
         for mask in masks:
             E = {e for k, e in enumerate(all_edges) if mask >> k & 1}
@@ -101,6 +102,13 @@ def circle_checks():
         q = {e: F(19, 20) for e in D}
         result = calibrate_circle(n, q)
         assert result["size"] == 1 - F(19, 20) ** ((n - 2) * (n - 3) // 2)
+        for e in D:
+            zero = q | {e: F(0)}
+            result = calibrate_circle(n, zero)
+            assert result["size"] == 1 and e not in result["support"]
+            assert verify_certificate(n, zero, result)
+        result["pivots"][0, n-1] = 0
+        assert not verify_certificate(n, zero if D else q, result)
     return structures, calibrations
 
 
@@ -115,13 +123,109 @@ def path_counterexample():
     assert correct == F(39, 400) > incorrect_maximum_size
 
 
+def binary_likelihood_checks():
+    def pmf(w):
+        return F(3 ** (4 - sum(w)), 256)
+
+    for t in (F(1, 4), F(1, 31), F(1, 100)):
+        for u in (F(0), t*t/2, t*t):
+            changed = {}
+            for a, b, c, d in product(range(2), repeat=4):
+                w = (a, b, c, d)
+                bd = pmf((a, 1-b, c, 1-d))
+                cd = pmf((a, b, 1-c, 1-d))
+                bc = pmf((a, 1-b, 1-c, d))
+                changed[w] = (1-2*t+u)*pmf(w) + (t-u)*(bd+cd) + u*bc
+                assert changed[w] >= pmf(w)/2
+            assert sum(changed.values()) == 1
+            for i, j in combinations(range(4), 2):
+                mean = sum((-1)**(w[i]+w[j])*p for w, p in changed.items())
+                assert mean == (1-4*(t-u) if i+j == 3 else 1-2*t)/4
+            chi = (104*t*t - 160*t*u + 96*u*u) / 9
+            assert sum(p*p/pmf(w) for w, p in changed.items()) == 1 + chi
+            assert sum(pmf(w)**2/p for w, p in changed.items()) <= 1 + 2*chi
+
+
+def split_checks():
+    # Index cuts by the side avoiding the last taxon. Ignore singleton sides.
+    taxa = range(5)
+    cuts = [s for s in subsets(taxa[:-1]) if 1 < len(s) < len(taxa)-1]
+    for family in subsets(cuts):
+        compatible = not any(a & b and a - b and b - a for a, b in combinations(family, 2))
+
+        def mean(i, j):
+            return F(2, 3)**sum((i in side) != (j in side) for side in family)
+
+        tied = weak = True
+        for quartet in combinations(taxa, 4):
+            a, b, c, d = quartet
+            parts = ((a, b, c, d), (a, c, b, d), (a, d, b, c))
+            weak &= not all(any((i in side) == (j in side) != (k in side) == (l in side)
+                                for side in family) for i, j, k, l in parts)
+            products = sorted(mean(i, j)*mean(k, l) for i, j, k, l in parts)
+            tied &= products[0] == products[1]
+        if weak:
+            assert compatible == tied
+
+
+def quartet_checks():
+    # Enumerate the Jukes-Cantor perturbations by addition modulo four.
+    def weight(x, q):
+        return (q if x == 0 else 0) + (1 - q)/4
+
+    means = {pair: F(0) for pair in combinations(range(4), 2)}
+    mass = 0
+    for inside in ((1, 3), (2, 3)):
+        for x in product(range(4), repeat=5):
+            p = weight(x[4], F(1, 25))/2 * prod(weight(i, F(19, 20)) for i in x[:4])
+            mass += p
+            state = [(x[i] + (x[4] if i in inside else 0)) % 4 for i in range(4)]
+            for i, j in means:
+                means[i, j] += p * (1 if state[i] == state[j] else F(-1, 3))
+    assert mass == 1
+    assert all(p == F(361 if i+j == 3 else 4693, 10000) for (i, j), p in means.items())
+    for order in permutations(range(4)):
+        assert witness(means, order, F(1, 5))
+        assert not witness(means, order, F(1083, 5000))
+    assert radius_ok(F(3, 20), 600, 32, F(1, 20))
+    assert radius_ok(F(3, 20), 600, 12, F(1, 50))
+    records = fasta(Path(__file__).with_name("mixture.fasta"))
+    result = test(records, width=F(1, 10))
+    assert result["witness"] == {"low_pairing": [["A", "D"], ["B", "C"]],
+                                 "upper": "793/40500", "lower_for_both_others": "27547/202500"}
+    assert test(records)["reject"]
+    assert not test({k: "G"*600 for k in records})["reject"]
+    binary = {k: row * 600 for k, row in zip("ABCD", ("00", "01", "10", "11"))}
+    # Each candidate comparison has a low product touching zero after clipping.
+    assert not test(binary, "01")["reject"]
+    positive = {k: row + "0"*1200 for k, row in binary.items()}
+    assert test(positive, "01")["reject"]
+    for bad in ({"A": "A"}, records | {"B": "A"}, records | {"B": "-"*600}):
+        try:
+            test(bad)
+        except ValueError:
+            continue
+        raise AssertionError("Invalid alignment accepted")
+    try:
+        test(records, width=F(1, 100))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("Uncertified width accepted")
+
+
 if __name__ == "__main__":
-    a, b = graph_checks()
-    c, d = circle_checks()
+    if not __debug__:
+        raise SystemExit("Use Python with assertions enabled.")
+    graph_checks()
+    circle_checks()
     path_counterexample()
-    report = {"structural_graph_checks": a, "exact_graph_laws": b,
-              "triangulations_checked": c, "heterogeneous_circle_calibrations": d,
-              "largest_circle_taxon_count": 9,
-              "kernel_evidence": "checks/build-repair-verification.json (separate executed audit)", "status": "all exact Python checks passed"}
-    print(json.dumps(report, indent=2))
-    (Path(__file__).parent / "verification.json").write_text(json.dumps(report, indent=2) + "\n")
+    binary_likelihood_checks()
+    split_checks()
+    quartet_checks()
+    data = json.loads(Path(__file__).with_name("example.json").read_text())
+    q = {tuple(map(int, k.split(","))): F(v) for k, v in data["cdf"].items()}
+    result = calibrate_circle(data["n"], q)
+    assert verify_certificate(data["n"], q, result)
+    assert result["size"] == F(79, 250) and result["outside_cdf"] == F(171, 250)
+    print("PASS graph envelopes, circle certificates, binary alternatives, DNA mixture and sequence tests")

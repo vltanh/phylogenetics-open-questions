@@ -16,44 +16,41 @@
 \newcommand{\FDP}{\operatorname{FDP}}
 \newcommand{\FDR}{\operatorname{FDR}}
 \newcommand{\lean}[1]{\nolinkurl{#1}}
-\title[Exact dependent-quartet evidence]{Exact sequential quartet tests under within-locus dependence}
+\title[Exact dependent-quartet evidence]{Simultaneous quartet tests under within-locus dependence}
 \author{The-Anh Vu-Le}
-\date{November 29, 2026. Research draft with Lean and NanoDa verification.}
+\date{}
 \subjclass[2020]{Primary 62G10; Secondary 62L10, 92D15}
 \keywords{quartet concordance factor, tree of blobs, e-value, multiple testing, optional stopping}
 \setlength{\emergencystretch}{1em}
 \begin{document}
 \begin{abstract}
-Quartets pruned from one gene tree have dependent topology counts. We give an exact
-procedure for rejecting the cut-quartet model, the union of the three equality axes
-in the concordance-factor simplex, without estimating that dependence or fitting
-a species network. Three elementary predictive betting processes accumulate
-pairwise evidence; their minimum handles the union null, including its singular
-star. The resulting evidence controls false discovery rate under the existing
-e-BH rule at any chosen common bounded stopping time, and a separate threshold
-rule controls the probability of ever creating a false non-cut seed through every
-finite horizon. Predictable sparse sampling of quartets is allowed. We prove the
-finite statements directly, provide a rational-arithmetic implementation, and
-identify a sharp one-locus obstruction: a factor valid for the complete cut null
-must be at most one on every outcome. This is a constructive partial answer to
-NANUQ's dependence question, using established betting and multiple-testing ideas;
-no claim of a new general e-BH principle or full network reconstruction theorem
-is made.
+A single gene tree supplies dependent observations on many quartets.
+We give simultaneous tests of the star and tree-like concordance
+factor models without estimating the dependence or fitting a network.
+One-sided comparison bets give a confidence set for the tree rays,
+a familywise error guarantee over repeated looks and a finite bound
+on the probability of missing a strict comparison. Separate two-sided
+bets against equality give a stopped e-value for the broader cut
+model, with false discovery rate control by e-BH. The statistics
+use only quartet counts. Sampling decisions may depend on all
+completed loci. We distinguish conditional nulls that support
+this adaptation from unconditional marginal equalities.
 \end{abstract}
 \maketitle
 
 \section{Question, scope, and prior work}
 
 Allman, Ba\~nos, and Rhodes ask how to compensate for dependence between quartet
-counts obtained from the same gene trees \cite[p.~18]{NANUQ}; this is catalogue
-question \texttt{nanuq.3}. Their unknown network also affects the dependence.
+counts obtained from the same gene trees \cite[p.~18]{NANUQ}.
+The unknown network also affects the dependence. We control the star
+and tree-like tests by simultaneous comparisons. For cut screening we
+give a separate procedure that can target false discovery rate.
 Cai and An\'e \cite{CA} subsequently developed goodness-of-fit tests for a
 \emph{candidate} network, using simulation to calibrate a statistic aggregating
-quartet outliers. Our target differs: individual cut-quartet nulls are tested
-without specifying a candidate network or its numerical parameters.
+quartet outliers. Here the hypotheses concern individual quartet frequencies.
 
 The underlying statistical tools are established. Likelihood-ratio betting,
-nonnegative martingales, and their maximal inequalities are classical; modern
+nonnegative martingales, and their maximal inequalities are classical. Modern
 accounts appear in \cite{SSVV}. Wang and Ramdas introduced e-BH and proved its
 false discovery rate guarantee under arbitrary dependence \cite{WR}.
 Wang, Dandapanthula and Ramdas establish stopped e-BH on a common global
@@ -73,7 +70,7 @@ Those hypotheses are not established here.
 \section{Finite histories and exact evidence}
 
 Fix a finite universe $\mathcal Q$ of $M>0$ quartet hypotheses. A locus takes
-values in a finite set $\Omega$; for accurately observed topological gene trees
+values in a finite set $\Omega$. For accurately observed topological gene trees
 on a fixed taxon set, one may take $\Omega$ to be the finite set of gene-tree
 topologies. Each quartet has a fixed map $L_q:\Omega\to\{0,1,2\}$. There is no
 independence assumption between $L_q(X_t)$ and $L_r(X_t)$ at the same locus.
@@ -127,15 +124,14 @@ skip schedule its actual capital is exactly
 \begin{proof}
 Expand the indicator difference and sum over the next-locus law. Nonnegativity
 follows from $1+b_{ij}\ge0$ and $1-b_{ij}\ge0$. The two predictive fractions
-follow by elementary division. Formula \eqref{eq:capital} is one at $(0,0)$;
-incrementing $a$ multiplies it by $2(a+1)/(a+b+2)$, and incrementing $b$ gives
+follow by elementary division. Formula \eqref{eq:capital} is one at $(0,0)$.
+Incrementing $a$ multiplies it by $2(a+1)/(a+b+2)$, and incrementing $b$ gives
 the other fraction. Other outcomes and skipped loci leave it unchanged.
 Induction on the selected history proves the identity.
 \end{proof}
 
 This formula is the uniform-beta likelihood ratio for the conditional binary
-subsequence; no beta integration or asymptotic approximation is needed to
-implement or prove it. Missing observations can be skipped when their inclusion
+subsequence. The implementation uses the exact recurrence. Missing observations can be skipped when their inclusion
 is decided from prior loci, or when a separate missingness model establishes the
 same conditional mass equality. Informative missingness is not covered automatically.
 
@@ -190,7 +186,7 @@ let
  k_* =\max\{k\in\{1,\ldots,M\}:E_{(k)}\ge M/(\alpha k)\},
 \]
 with $k_*=0$ if no such $k$ exists. Reject the first $k_*$ quartets. This is the
-existing e-BH rule \cite{WR}; fix $0<\alpha<1$ before examining the data.
+e-BH rule \cite{WR}. Fix $0<\alpha<1$ before examining the data.
 
 \begin{proposition}[Deterministic self-consistency]\label{prop:sc}
 For nonnegative numbers $e_q$, any set $R$ satisfying
@@ -199,8 +195,8 @@ $M\le\alpha|R|e_q$ for every $q\in R$ obeys
  \FDP(R)\le\frac{\alpha}{M}\sum_{q\in\mathcal H}e_q.
 \end{equation}
 In particular, the threshold set
-$R_k=\{q: M\le\alpha k e_q\}$ is self-consistent whenever $k\le|R_k|$;
-the e-BH output is self-consistent.
+$R_k=\{q: M\le\alpha k e_q\}$ is self-consistent whenever $k\le|R_k|$.
+The e-BH output is self-consistent.
 \end{proposition}
 \begin{proof}
 For $R\ne\varnothing$, each false rejection satisfies
@@ -221,7 +217,7 @@ The bound allows arbitrary dependence between quartet coordinates, predictable
 quartet sampling, and data-dependent stopping based on all completed loci.
 \end{theorem}
 \begin{proof}
-Apply \eqref{eq:fdp} at each stopped history. Positivity and linearity of the
+Apply Proposition~\ref{prop:sc} at each stopped history. Positivity and linearity of the
 finite stopped-expectation recursion give
 $\E\FDP\le(\alpha/M)\sum_{q\in\mathcal H}\E E_{q,\tau}$.
 Each expectation is at most one by Theorem~\ref{thm:evalue}. The last inequality
@@ -264,7 +260,8 @@ $\delta_q E_q\ge1$. Through every finite horizon,
 In particular $\delta_q=\delta/M$ gives familywise error at most $\delta$.
 \end{theorem}
 \begin{proof}
-For each true null choose a valid axis and let its capital be $W_q$. The
+For each true null choose the valid axis in Theorem~\ref{thm:evalue}.
+Its capital $W_q$ has nonnegative factors by Proposition~\ref{prop:factor}. The
 nonnegative aggregate $V(h)=\sum_{q\in\mathcal H}\delta_qW_q(h)$ has its
 one-step expectation equal to its current value. If any true null crosses its
 threshold, then $1\le\delta_qE_q\le\delta_qW_q\le V$. Apply
@@ -272,9 +269,131 @@ Lemma~\ref{lem:hit} with $c=1$. Initially $V=\sum_{q\in\mathcal H}\delta_q$.
 For one quartet the same proof gives the corresponding single-axis bound.
 \end{proof}
 
-This theorem controls false seeds, not missed non-cut quartets. Full statistical
-consistency of a tree-reconstruction pipeline also needs power, generic
-identifiability, and correctness of that pipeline. We do not claim it here.
+False-seed control concerns the tests entering a reconstruction. A
+reconstruction guarantee additionally needs power, identifiability and
+correctness of the downstream procedure.
+
+\section{Simultaneous star and tree tests}
+
+The first NANUQ null is the star, with equal probabilities. The second
+is the union of the closed tree rays. A vector $v$ belongs to the ray
+with major category $r$ when $v_r$ is maximal and the other coordinates
+are equal. For example $(1/2,1/2,0)$ is cut and outside every tree ray.
+Rejecting the cut model alone would miss this distinction.
+
+\subsection{From comparisons to confidence sets}
+Interpret $iRj$ as a claim that $v_i>v_j$. Retain the star if $R$ is empty.
+Keep ray $r$ if every reported comparison starts at $r$. Reject the
+tree-like model if no ray remains. This keeps all directions with
+insufficient evidence undecided.
+
+\begin{theorem}[Star and tree decisions]\label{thm:signs}
+If every reported comparison is true, every true star and tree ray is
+retained. If $R$ records precisely the strict comparisons, the retained
+models are precisely the true ones.
+\end{theorem}
+\begin{proof}
+A star permits no strict comparison. On ray $r$ both minor coordinates
+are equal and neither exceeds $v_r$, so every true comparison starts at
+$r$. Conversely, with all comparisons recorded, an empty relation forces
+equality. If all comparisons start at $r$, no coordinate exceeds $v_r$
+and neither remaining coordinate exceeds the other.
+\end{proof}
+
+\subsection{Paying for all directions at once}
+A test index $k$ specifies a quartet, an ordered pair of different
+categories $(i,j)$ and a betting strategy. Use \eqref{eq:factor} with a
+predictable stake $b_k(h)\in[0,1]$. Write $W_k$ for its capital. To
+report $iRj$, require a crossing $\delta_k W_k\ge1$ for some such index.
+Retain the report at later times. All budgets $\delta_k\ge0$ are fixed
+in advance.
+
+\begin{theorem}[Simultaneous directional control]\label{thm:directions}
+Let $J$ be any finite set of indices satisfying $p_{h,i}\le p_{h,j}$
+for their respective quartets and every history $h$. Each corresponding
+capital has conditional mean at most its current value. Through every
+finite horizon the probability that any of them crosses is at most
+$\sum_{k\in J}\delta_k$.
+\end{theorem}
+\begin{proof}
+By Proposition~\ref{prop:factor} the conditional mean multiplier is
+$1+b_k(h)(p_{h,i}-p_{h,j})\le1$. The aggregate
+$\sum_{k\in J}\delta_kW_k$ is nonnegative and satisfies the same
+one-step inequality. A crossing implies aggregate value at least one.
+Apply Lemma~\ref{lem:hit} to this aggregate.
+\end{proof}
+
+For fixed conditional quartet frequencies take $J$ to include all
+false directional claims. With probability at least $1-\eta$,
+where $\sum_k\delta_k\le\eta$, every report at every time is true.
+Thus the star and tree tests can run on the same data. One may inspect
+the tree decision only after rejecting the star. The guarantee is
+simultaneous over all quartets, even if the inspected set is chosen from
+the observations. It is an unconditional guarantee for running the
+procedure, not a conditional error guarantee given star rejection.
+The two tests share one budget. If the cut-seed procedure is included,
+add its familywise budget for a joint bound.
+
+\subsection{A quantitative power bound}
+\begin{theorem}[Power against a uniform directional gap]\label{thm:power}
+Take a constant stake $0<b\le 1/2$ at every locus and a budget $\delta>0$.
+If $p_{h,i}-p_{h,j}\ge3b$ at every history, then
+\[
+ \E W_n^{-1}\le(1-b^2)^n,\qquad
+ \Pp\{\delta W_n<1\}\le \delta^{-1}(1-b^2)^n .
+\]
+This also bounds the probability of missing the comparison through time $n$.
+\end{theorem}
+\begin{proof}
+For the signed indicator $d$ in \eqref{eq:factor}, the multiplier
+$F=1+bd$ is at least $1/2$. Since $|d|\le1$,
+\[
+ F^{-1}=1-bd+b^2d^2/F\le 1-bd+2b^2.
+\]
+By Proposition~\ref{prop:factor}, applied with stake $-b$, the right
+side has conditional mean at most $1-3b^2+2b^2=1-b^2$. Induction gives
+a bound of $(1-b^2)^n/W(h)$ after $n$ further steps from history $h$.
+At the empty history $W=1$. Finally
+$\ind\{\delta W_n<1\}\le \delta^{-1}W_n^{-1}$.
+\end{proof}
+
+\paragraph{Choice of scale.}
+For each quartet and ordered pair use $b_\ell=2^{-\ell}$ and
+$\delta_\ell=\eta b_\ell/(6M)$ for $\ell\ge1$. After $n$ observations
+of that quartet inspect $\ell\le1+\lfloor\log_2 n\rfloor$ for $n>0$.
+All accounts run from the start. An account first inspected later is
+evaluated from the counts $a,b'$ of its two labels as
+$(1+b_\ell)^a(1-b_\ell)^{b'}$. At a finite horizon only finitely many
+accounts can be inspected, with total budget at most $\eta$. The events
+of a false crossing through successive horizons increase, giving the
+same bound over unlimited monitoring by continuity of probability.
+
+For a fixed nonzero gap $\Delta$ take the first scale with
+$b_\ell\le\Delta/3$, so $b_\ell>\Delta/6$. Once this scale is inspected,
+the miss probability for a fully observed quartet is bounded by
+\[
+ \frac{36 M}{\eta\Delta}\exp(-n\Delta^2/36).
+\]
+Summing this bound over the strict comparisons bounds the probability
+of incomplete discovery. Together with the false-report budget it gives
+simultaneous recovery of the star and ray classifications. In particular,
+for fixed $M$ and fixed positive gaps, a separate run at sample size $n$
+with budget $\eta_n=1/(n+1)$ has classification error tending to zero.
+This last assertion concerns a sequence of fixed-budget runs. It does
+not change the budget during a run. For a fixed budget over time, a
+false report can persist. The power bound assumes the stated conditional
+gap at each step and does not count skipped loci.
+
+\paragraph{Exact examples.}
+With two identical quartet reports, each uniform and independent across
+loci, the probability of any false comparison through 50 loci at
+$\eta=1/20$ is about $0.00316634$. The calculation counts surviving paths
+by their three label totals and removes states as soon as a threshold is
+met. For a single quartet with probabilities $(7/8,1/8,0)$, stake $1/4$
+and budget $1/480$, the exact binomial miss probability at 120 loci
+is about $7.50\cdot10^{-10}$. The corresponding upper bound is
+$0.207872$ after rounding up. These examples illustrate the
+conservatism of the uniform guarantees.
 
 \section{Two exact limitations}
 
@@ -287,11 +406,9 @@ is equivalent to $g_i\le1$ for every $i$. Thus a nonnegative universally valid
 one-locus cut-null e-factor cannot increase wealth on any outcome.
 \end{proposition}
 \begin{proof}
-Each simplex vertex is a cut vector: its other two coordinates are equal to
-zero. Testing the condition on each vertex gives $g_i\le1$. Conversely a convex
+Each simplex vertex is a cut vector because its other coordinates are zero. Testing the condition on each vertex gives $g_i\le1$. Conversely a convex
 combination of numbers at most one is at most one. This proposition concerns the
-closed cut null explicitly used in the statement; its finite proof needs no
-interior-to-boundary argument.
+closed cut null, including its boundary.
 \end{proof}
 
 This explains why separate accumulation followed by a minimum is useful. It also
@@ -318,26 +435,21 @@ the filtration used above.
 
 The reference program \texttt{checks/evidence.py} processes complete loci and keeps
 three counts and three exact rational capitals per quartet. One observation updates
-two pair capitals; e-BH then sorts the evidence. A separate output records all
+two pair capitals. Then e-BH then sorts the evidence. A separate output records all
 familywise threshold crossings. Production log-space arithmetic requires a suitable
-numerical error policy. The example is a deterministic fixture, not a biological
-simulation or power benchmark.
+numerical error policy. The example uses deterministic counts.
 
 The independent checker enumerates predictable count paths, arbitrary joint
 whole-locus laws with dependent quartet coordinates and multiple stopping rules,
 and deterministic false-discovery inequalities. It additionally computes deep
 exact hitting probabilities by dynamic programming under perfect coordinate
-dependence; these examples have strictly positive false-rejection probabilities,
+dependence. These examples have strictly positive false-rejection probabilities,
 so the numerical checks are not confined to vacuous non-rejection cases.
 
-The Lean development uses real arithmetic and explicit finite histories. Every
-numbered result above has a verified proof in \texttt{QuartetEvidence/Main.lean}.
-Table~\ref{tab:alignment} gives the correspondence. In particular the mean
-capital law is derived from conditional category equality, not assumed as a
-surrogate for the scientific theorem. The formal statements permit a supplied
-finite quartet-label map; interpretation as gene-tree pruning is background,
-and no graph reconstruction, continuous-time coalescent, or gene-tree estimation
-model is asserted to be formalized.
+Lean uses real arithmetic, finite histories and supplied quartet label
+maps. Table~\ref{tab:alignment} locates the results. The application
+to gene-tree pruning and the biological interpretation of a rejected
+model require the assumptions of \cite{NANUQ,TINNIK}.
 
 \begin{table}[ht]
 \caption{Paper-to-Lean correspondence. Helper results are included in the source.}
@@ -359,14 +471,18 @@ Lemma~\ref{lem:hit} & \lean{hit_capital_bound} \\
 Theorem~\ref{thm:fwer} & \lean{cut_crossing_bound}, \lean{familywise_crossing_bound} \\
 Proposition~\ref{prop:one} & \lean{universal_one_locus_iff} \\
 Proposition~\ref{prop:bias} & \lean{current_locus_selection_bias} \\
+Theorem~\ref{thm:signs} & \lean{sign_coverage}, \lean{sign_exact} \\
+Theorem~\ref{thm:directions} & \lean{directed_step}, \lean{sign_family} \\
+Theorem~\ref{thm:power} & \lean{inverse_factor}, \lean{inverse_mean},
+\lean{inverse_decay}, \lean{directed_power} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-The pinned Lean build passed. The sandboxed Comparator accepted all 22
-targets with Lean and NanoDa, and the local audit checked the standard axiom
-dependencies of 151 declarations. The catalogue question remains \emph{partial}.
-The finite guarantees apply to cut-CF screening and false non-cut seeds.
+The directional rules are implemented in \texttt{checks/directions.py}.
+The finite inverse-moment estimate and the error bounds are Lean results.
+The unbounded-time passage, dyadic schedule, asymptotics, interpretation
+of tree models and numerical examples are manuscript arguments.
 
 \begin{thebibliography}{9}
 \bibitem{NANUQ}

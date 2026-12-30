@@ -83,7 +83,7 @@ theorem Iso.refl (t : Core) : Iso t t := by
   | mark x t ih => exact Iso.mark ih
   | fork t u iht ihu => exact Iso.fork iht ihu
 
-/-- Canonical cores are genuine representatives of unordered isomorphism classes. -/
+/-- `lem:canonical` Canonical isomorphic terms are equal. -/
 theorem canonical_iso_iff_eq {t u : Core} (ht : t.Canonical) (hu : u.Canonical) :
     Iso t u ↔ t = u := by
   constructor
@@ -123,7 +123,7 @@ theorem mem_universe_iff (L R : Finset ℕ) (n : ℕ) (t : Core) :
       simp [boundedCores, height, ih, Nat.succ_le_succ_iff, max_le_iff,
         Multiset.mem_add, or_imp, forall_and, and_assoc, and_left_comm, and_comm]
 
-/-- The independent search contains exactly the cores with the prescribed profile. -/
+/-- `lem:objects` The bounded object set has exactly the requested profile. -/
 theorem mem_objects_iff (U S D : Finset ℕ) (t : Core) :
     t ∈ objects U S D ↔ Matches U S D t := by
   simp only [objects, Finset.mem_filter]
@@ -136,7 +136,7 @@ theorem mem_objects_iff (U S D : Finset ℕ) (t : Core) :
       rw [h.1, h.2.1] at hs
       simp only [Multiset.card_add, Finset.card_val] at hs
       exact (height_le_size t).trans (by omega)
-    · simpa [h.1] using (fun x (hx : x ∈ U) => hx)
+    · simp [h.1]
     · simp only [h.2.1, Multiset.mem_add, Finset.mem_val, Finset.mem_union]
       intro x hx
       rcases hx with (hs | hd) | hd

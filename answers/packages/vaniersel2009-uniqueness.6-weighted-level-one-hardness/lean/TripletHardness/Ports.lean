@@ -1,4 +1,8 @@
-import TripletHardness.Defs
+module
+
+public import TripletHardness.Defs
+
+@[expose] public section
 
 namespace TripletHardness
 

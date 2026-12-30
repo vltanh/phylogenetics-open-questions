@@ -1,4 +1,8 @@
-import FastTree.Weights
+module
+
+public import FastTree.Weights
+
+@[expose] public section
 
 namespace FastTree
 
@@ -82,8 +86,8 @@ theorem good_booster (i : Fin n) (d : Fin (2*n)) :
 theorem input_compatible (n : ℕ) (x y z : Taxon n) (h : input n x y z) :
     Displays (goodTree n) x y z := by
   rcases x with _ | (i | d) <;> rcases y with _ | (j | e) <;>
-    rcases z with _ | (k | f) <;> simp only [input] at h
-  all_goals first | contradiction | skip
+    rcases z with _ | (k | f) <;> simp [input] at h
+
   · exact good_booster j f
   · obtain ⟨C, hC, ha, hi, hf⟩ := good_booster i f
     exact ⟨C, hC, hi, ha, hf⟩

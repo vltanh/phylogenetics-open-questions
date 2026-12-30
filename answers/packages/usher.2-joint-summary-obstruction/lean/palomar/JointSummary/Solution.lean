@@ -1,5 +1,7 @@
 import JointSummary.Main
 
+open scoped Classical
+
 namespace JointSummaryChallenge
 open JointSummary
 open scoped BigOperators

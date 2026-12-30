@@ -1,11 +1,15 @@
-import CompatibleCuts.Hierarchy
+module
 
+public import CompatibleCuts.Hierarchy
+
+@[expose] public section
 namespace CompatibleCuts
 
 open Finset
 
 variable {V : Type*} [Fintype V] [LinearOrder V]
 
+omit [Fintype V] in
 theorem input_halves_disjoint (E : Finset (V × V)) (hE : SimpleEdges E) :
     Disjoint E (E.image Prod.swap) := by
   apply disjoint_left.mpr
@@ -16,22 +20,26 @@ theorem input_halves_disjoint (E : Finset (V × V)) (hE : SimpleEdges E) :
   subst uv
   exact (lt_asymm hu hv)
 
+omit [Fintype V] [LinearOrder V] in
 private theorem swap_injective : Function.Injective (Prod.swap : V × V → V × V) := by
   intro a b h
   simpa using congrArg Prod.swap h
 
+omit [Fintype V] in
 theorem inputTriplets_card (E : Finset (V × V)) (hE : SimpleEdges E) :
     (inputTriplets E).card = 2 * E.card := by
   rw [inputTriplets, card_union_of_disjoint (input_halves_disjoint E hE),
     card_image_of_injective _ swap_injective]
   omega
 
+omit [Fintype V] in
 theorem sum_inputTriplets (E : Finset (V × V)) (hE : SimpleEdges E)
     (f : V × V → ℕ) :
     ∑ e ∈ inputTriplets E, f e = ∑ e ∈ E, (f e + f e.swap) := by
   rw [inputTriplets, sum_union (input_halves_disjoint E hE),
     sum_image (fun a _ b _ h => swap_injective h), sum_add_distrib]
 
+omit [Fintype V] in
 theorem inputScore_eq_score (H : Hierarchy V) (E : Finset (V × V))
     (hE : SimpleEdges E) : inputScore H E = score H E := by
   exact sum_inputTriplets E hE (fun e => indicator (PrivateDisplay H e.1 e.2))
@@ -52,6 +60,7 @@ theorem compatible_input (E : Finset (V × V)) (hE : SimpleEdges E)
   · obtain ⟨f, hf, rfl⟩ := mem_image.mp he
     exact Ne.symm (ne_of_lt (hE f hf))
 
+omit [Fintype V] in
 theorem occurrences_exact (E : Finset (V × V)) (hE : SimpleEdges E) (v : V) :
     occurrence E v false = 2 * degree E v ∧ occurrence E v true = degree E v := by
   classical
@@ -70,6 +79,7 @@ theorem occurrences_exact (E : Finset (V × V)) (hE : SimpleEdges E) (v : V) :
     by_cases h1 : v = e.1 <;> by_cases h2 : v = e.2 <;>
       simp_all [indicator]
 
+omit [Fintype V] in
 theorem bounded_occurrences (E : Finset (V × V)) (hE : SimpleEdges E)
     (hdeg : ∀ v, degree E v ≤ 3) (v : V) :
     occurrence E v false ≤ 6 ∧ occurrence E v true ≤ 3 := by

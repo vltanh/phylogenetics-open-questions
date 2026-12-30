@@ -1,0 +1,300 @@
+version: v0.4
+project:
+  name: Bounded-occurrence APX-completeness for maximum triplet consistency at every positive network
+    level
+  description: For every fixed k ≥ 1, MaxCL-k on distinct unweighted rooted triplets is APX-complete even
+    with O(k²) appearances of every taxon and a one-blob optimum. An arc of a degree-three source gives
+    Bₖ guards and one comparison. The optimum is Bₖ times the arc count plus the maximum number of forward
+    arcs. A reachability order recovers a solution with no greater additive loss, including when the comparisons
+    occur in nested blobs. At level one, a fixed improvement over 2375/2376 with at most 18 occurrences
+    per taxon would imply P = NP.
+  authors:
+  - Formal Phylogenetics research project
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+classification:
+  arxiv:
+  - math.CO
+  - cs.CC
+  - q-bio.PE
+  msc2020:
+  - 68Q17
+  - 92D15
+sources:
+- title: Bounded-occurrence APX-completeness for maximum triplet consistency at every positive network
+    level
+  authors:
+  - Formal Phylogenetics research project
+  type: original-proof
+  location: ../../../docs/paper.tex
+  relationship: formalizes
+  note: Lean verifies raw graph construction, restriction, saturation, order recovery, frequency bounds,
+    and the reductions from subcubic vertex cover and forward arcs. Network upper bounds and hardness
+    transfers take FrameRigidity k on precisely the pruned frame labels. The paper derives this hypothesis
+    from published uniqueness. The optional component argument takes a cut estimate. Rigidity, spectral
+    and complexity inputs, running time, APX membership and the complexity classification are outside
+    Lean.
+- title: 'Uniqueness, intractability and exact algorithms: reflections on level-k phylogenetic networks'
+  authors:
+  - Leo van Iersel
+  - Steven Kelk
+  - Matthias Mnich
+  type: article
+  id: doi:10.1142/S0219720009004308
+  location: Journal of Bioinformatics and Computational Biology 7 (2009), Theorem 1 and Section 7
+  relationship: background
+  note: Section 7 asks about APX-completeness at positive levels. Theorem 1 supplies positive-profile
+    uniqueness for k ≥ 2. The paragraph after it treats a four-leaf frame for k = 1. Theorem 3 concerns
+    NP-hardness on dense data.
+  author_endorsement: not-contacted
+- title: Some APX-completeness results for cubic graphs
+  authors:
+  - Paola Alimonti
+  - Viggo Kann
+  type: article
+  id: doi:10.1016/S0304-3975(98)00158-3
+  location: Theorem 3.1
+  relationship: background
+  note: APX-completeness of minimum vertex cover on subcubic graphs.
+  author_endorsement: not-contacted
+- title: The maximum acyclic subgraph problem and degree-3 graphs
+  authors:
+  - Alantha Newman
+  type: article
+  id: doi:10.1007/3-540-44666-4_18
+  location: Theorem 3
+  relationship: background
+  note: Degree-three approximation threshold for the source problem.
+  author_endorsement: not-contacted
+- title: Expander graphs and their applications
+  authors:
+  - Shlomo Hoory
+  - Nathan Linial
+  - Avi Wigderson
+  type: article
+  id: https://www.math.ias.edu/~avi/PUBLICATIONS/MYPAPERS/HLW06/hlw06.pdf
+  location: Construction 8.1 and Theorem 8.2
+  relationship: background
+  note: Spectral bound for the optional linked construction.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: Fixed positive levels, arbitrary distinct requests, and reduced rooted binary networks. The sparse
+    reduction permits pendant trees. Simple networks cannot attain the optimum when the best forward-arc
+    score exceeds k. The result does not require a dense profile.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+  question_status: Claimed
+  result_status: Claimed
+  compiled: true
+automation:
+  methods:
+  - method: agent
+    framework: Lean 4 and Python
+    tool_setup: Pinned Mathlib, declaration audit, proof dependency comparison and local Comparator replay.
+    prompting_notes: Validate frame restriction and order recovery for arbitrary level-k competitors and
+      align the graph reductions with the manuscript.
+  notes: Challenge imports shared definitions. Solution imports the proof library.
+fidelity:
+  divergences: Lean verifies raw graph construction, restriction, saturation, order recovery, frequency
+    bounds, and the reductions from subcubic vertex cover and forward arcs. Network upper bounds and hardness
+    transfers take FrameRigidity k on precisely the pruned frame labels. The paper derives this hypothesis
+    from published uniqueness. The optional component argument takes a cut estimate. Rigidity, spectral
+    and complexity inputs, running time, APX membership and the complexity classification are outside
+    Lean.
+review:
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: The local kernels check the stated transfers with explicit frame rigidity. Independent checks
+    cover positive marker displays, nested blobs, the shear multigraph and subcubic cover maps.
+alignment:
+  namespace: AllLevelsAPX
+  statements:
+  - source: lem:frame
+    lean: AllLevelsAPX.frame_marker_count
+    module: AllLevelsAPX.Main
+    status: formalized
+  - source: lem:frame
+    lean: AllLevelsAPXChallenge.frame_shape
+    module: AllLevelsAPX.Solution
+    status: formalized
+  - source: lem:frame
+    lean: AllLevelsAPXChallenge.pattern_active
+    module: AllLevelsAPX.Solution
+    status: formalized
+  - source: lem:labels
+    lean: AllLevelsAPX.private_label_injective
+    module: AllLevelsAPX.Main
+    status: formalized
+  - source: lem:labels
+    lean: AllLevelsAPX.public_private_disjoint
+    module: AllLevelsAPX.Main
+    status: formalized
+  - source: lem:labels
+    lean: AllLevelsAPXChallenge.direct_count
+    module: AllLevelsAPX.Solution
+    status: formalized
+  - source: lem:labels
+    lean: AllLevelsAPXChallenge.renumber_count
+    module: AllLevelsAPX.Solution
+    status: formalized
+  - source: lem:labels
+    lean: AllLevelsAPXChallenge.renumber_score
+    module: AllLevelsAPX.Solution
+    status: formalized
+  - source: lem:labels
+    lean: AllLevelsAPXChallenge.support_range
+    module: AllLevelsAPX.Solution
+    status: formalized
+  - source: lem:labels
+    lean: AllLevelsAPXChallenge.renamed_occurrence
+    module: AllLevelsAPX.Solution
+    status: formalized
+  - source: lem:layout
+    lean: AllLevelsAPXChallenge.expansion_exists
+    module: AllLevelsAPX.Solution
+    status: formalized
+  - source: lem:layout
+    lean: AllLevelsAPXChallenge.direct_model
+    module: AllLevelsAPX.Solution
+    status: formalized
+  - source: lem:trace
+    lean: AllLevelsAPXChallenge.prune
+    module: AllLevelsAPX.Solution
+    status: formalized
+  - source: lem:trace
+    lean: AllLevelsAPXChallenge.prune_frame
+    module: AllLevelsAPX.Solution
+    status: formalized
+  - source: lem:trace
+    lean: AllLevelsAPXChallenge.saturated_block
+    module: AllLevelsAPX.Solution
+    status: formalized
+  - source: lem:trace
+    lean: AllLevelsAPXChallenge.projection
+    module: AllLevelsAPX.Solution
+    status: formalized
+  - source: lem:trace
+    lean: AllLevelsAPXChallenge.lift_frame_of_rigidity
+    module: AllLevelsAPX.Solution
+    status: formalized
+  - source: lem:trace
+    lean: AllLevelsAPXChallenge.terminal_fork
+    module: AllLevelsAPX.Solution
+    status: formalized
+  - source: lem:direction
+    lean: AllLevelsAPXChallenge.comparison_order
+    module: AllLevelsAPX.Solution
+    status: formalized
+  - source: lem:direction
+    lean: AllLevelsAPXChallenge.order_injective
+    module: AllLevelsAPX.Solution
+    status: formalized
+  - source: lem:direction
+    lean: AllLevelsAPXChallenge.order_respects
+    module: AllLevelsAPX.Solution
+    status: formalized
+  - source: thm:direct
+    lean: AllLevelsAPXChallenge.recover_order
+    module: AllLevelsAPX.Solution
+    status: formalized
+  - source: thm:direct
+    lean: AllLevelsAPXChallenge.direct_bound
+    module: AllLevelsAPX.Solution
+    status: formalized
+  - source: thm:direct
+    lean: AllLevelsAPXChallenge.direct_scale
+    module: AllLevelsAPX.Solution
+    status: formalized
+  - source: cor:simple
+    lean: AllLevelsAPXChallenge.simple_ceiling
+    module: AllLevelsAPX.Solution
+    status: formalized
+  - source: cor:simple
+    lean: AllLevelsAPXChallenge.simple_suboptimal
+    module: AllLevelsAPX.Solution
+    status: formalized
+  - source: lem:frequency
+    lean: AllLevelsAPXChallenge.frequency_bound
+    module: AllLevelsAPX.Solution
+    status: formalized
+  - source: lem:frequency
+    lean: AllLevelsAPXChallenge.occurrence_order
+    module: AllLevelsAPX.Solution
+    status: formalized
+  - source: lem:frequency
+    lean: AllLevelsAPXChallenge.distinct_target
+    module: AllLevelsAPX.Solution
+    status: formalized
+  - source: lem:cover
+    lean: AllLevelsAPXChallenge.cover_instance
+    module: AllLevelsAPX.Solution
+    status: formalized
+  - source: thm:hardness
+    lean: AllLevelsAPXChallenge.cover_transfer
+    module: AllLevelsAPX.Solution
+    status: formalized
+  - source: cor:gap
+    lean: AllLevelsAPXChallenge.hardness_threshold
+    module: AllLevelsAPX.Solution
+    status: formalized
+  - source: cor:gap
+    lean: AllLevelsAPXChallenge.threshold_transfer
+    module: AllLevelsAPX.Solution
+    status: formalized
+  - source: lem:extra
+    lean: AllLevelsAPXChallenge.local_count
+    module: AllLevelsAPX.Solution
+    status: formalized
+  - source: lem:extra
+    lean: AllLevelsAPXChallenge.link_degree
+    module: AllLevelsAPX.Solution
+    status: formalized
+  - source: lem:extra
+    lean: AllLevelsAPXChallenge.links_bound
+    module: AllLevelsAPX.Solution
+    status: formalized
+  - source: lem:extra
+    lean: AllLevelsAPXChallenge.bounded_occurrence
+    module: AllLevelsAPX.Solution
+    status: formalized
+  - source: thm:anchored
+    lean: AllLevelsAPX.affine_optimum_given_transfers
+    module: AllLevelsAPX.Main
+    status: formalized
+  - source: thm:anchored
+    lean: AllLevelsAPXChallenge.canonical
+    module: AllLevelsAPX.Solution
+    status: formalized
+  - source: thm:anchored
+    lean: AllLevelsAPXChallenge.repair_of_rigidity
+    module: AllLevelsAPX.Solution
+    status: formalized
+  - source: thm:anchored
+    lean: AllLevelsAPXChallenge.affine_optimum_of_rigidity
+    module: AllLevelsAPX.Solution
+    status: formalized
+  - source: thm:anchored
+    lean: AllLevelsAPXChallenge.l_constants_of_rigidity
+    module: AllLevelsAPX.Solution
+    status: formalized
+  - source: lem:component
+    lean: AllLevelsAPX.expander_replication_bound
+    module: AllLevelsAPX.Main
+    status: formalized
+  - source: lem:component
+    lean: AllLevelsAPX.outer_charge
+    module: AllLevelsAPX.Main
+    status: formalized
+  - source: lem:component
+    lean: AllLevelsAPXChallenge.component_bound
+    module: AllLevelsAPX.Solution
+    status: formalized
+repository:
+  role: substantive-development

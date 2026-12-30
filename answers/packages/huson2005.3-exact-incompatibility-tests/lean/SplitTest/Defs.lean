@@ -4,12 +4,10 @@ public import Mathlib
 
 @[expose] public section
 
--- BEGIN SHARED DEFINITIONS
 namespace SplitTest
 
 open MeasureTheory
 
--- Compatibility spelling of the original irreflexivity proposition.
 abbrev Irreflexive {α : Sort*} (r : α → α → Prop) : Prop := ∀ a, ¬ r a a
 
 variable {ι Ω : Type*} [Fintype ι] [DecidableEq ι]
@@ -34,7 +32,7 @@ def rejection (E : ι → ι → Prop) (Z : ι → Ω → ℝ) (t θ : ι → �
 def outsideEvent (Z : ι → Ω → ℝ) (t : ι → ℝ) (S : Finset ι) : Set Ω :=
   {ω | ∃ i ∉ S, t i < Z i ω}
 
-/-- Increasing signal on a compatible support; `m` is a natural-number amplitude. -/
+/-- Increasing signal on a compatible support. The parameter `m` is a natural-number amplitude. -/
 def saturation (S : Finset ι) (m : ℕ) : ι → ℝ :=
   fun i => if i ∈ S then (m : ℝ) else 0
 
@@ -60,4 +58,3 @@ def BellmanAttains (q D : ℕ → ℕ → ℝ) : Prop :=
     D i j = q i j * (D i k * D k j)
 
 end SplitTest
--- END SHARED DEFINITIONS

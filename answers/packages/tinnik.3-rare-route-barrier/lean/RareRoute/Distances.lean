@@ -1,4 +1,8 @@
-import RareRoute.Contraction
+module
+
+public import RareRoute.Contraction
+
+@[expose] public section
 
 /-! Pair distances are computed from the actual weighted tree constructors.
 Each edge contributes its length exactly when its descendant leaf set separates
@@ -97,12 +101,12 @@ theorem low_source_preserves_fourSums (second : Bool) (k source : ℕ) (hs : sou
 theorem fourSums_rareA (k : ℕ) :
     fourSums (emittedRaw false k 0) = (k+10,k+8,k+10) := by
   rw [low_source_preserves_fourSums false k 0 (by omega)]
-  simp [fourSums, base, specialLabel, otherLabel, pairDistance, present, separates] <;> omega
+  simp [fourSums, base, specialLabel, otherLabel, pairDistance, present, separates]; omega
 
 theorem fourSums_rareB (k : ℕ) :
     fourSums (emittedRaw true k 0) = (k+10,k+10,k+8) := by
   rw [low_source_preserves_fourSums true k 0 (by omega)]
-  simp [fourSums, base, specialLabel, otherLabel, pairDistance, present, separates] <;> omega
+  simp [fourSums, base, specialLabel, otherLabel, pairDistance, present, separates]; omega
 
 theorem fourSums_C (second : Bool) (k : ℕ) :
     fourSums (emittedRaw second k 1) = (k+7,k+11,k+11) := by
@@ -125,12 +129,12 @@ theorem side_source_present_x (second : Bool) (metric source j : ℕ) (hs : 2 �
     have hz : 3 ≠ j+4 := by omega
     by_cases hsel : source = j+2
     · subst source
-      simp [grow, present, ih, hz]
+      simp [grow, present, ih]
     · by_cases hprev : source ≤ j+1
       · have hnew : source ≤ j+1+1 := by omega
-        simp [grow, hsel, present, ih, hz, hprev, hnew]
+        simp [grow, hsel, present, ih, hprev, hnew]
       · have hnew : ¬source ≤ j+1+1 := by omega
-        simp [grow, hsel, present, ih, hz, hprev, hnew]
+        simp [grow, hsel, present, ih, hprev, hnew]
 
 theorem side_base_distance_x (second : Bool) (metric source a : ℕ)
     (hs : 2 ≤ source) (ha : a<3) :
@@ -165,14 +169,14 @@ theorem side_distance_x (second : Bool) (metric source j a : ℕ)
     · subst source
       have hprev : ¬j+2 ≤ j+1 := by omega
       simp [grow, pairDistance, present, separates, hga, hgx, hd,
-        haz, hax, hxz, hprev] <;> omega
+        haz, hax, hprev]; omega
     · by_cases hprev : source ≤ j+1
       · have hnew : source ≤ j+1+1 := by omega
         simp [grow, hsel, pairDistance, present, separates, hga, hgx, hd,
-          haz, hax, hxz, hprev, hnew]
+          haz, hprev, hnew]
       · have hnew : ¬source ≤ j+1+1 := by omega
         simp [grow, hsel, pairDistance, present, separates, hga, hgx, hd,
-          haz, hax, hxz, hprev, hnew] <;> omega
+          haz, hprev, hnew]; omega
 
 theorem side_core_distances (second : Bool) (metric source : ℕ) (hs : 2 ≤ source) :
     (pairDistance 0 1 (emittedRaw second metric source),
@@ -204,12 +208,12 @@ theorem fourSums_side (second : Bool) (k source : ℕ)
   have hax := side_distance_x second k source k 0 hs le_rfl (by omega)
   have hbx := side_distance_x second k source k 1 hs le_rfl (by omega)
   have hcx := side_distance_x second k source k 2 hs le_rfl (by omega)
-  simp only [hupper, if_true, baseDepth, ↓reduceIte] at hax hbx hcx
+  simp only [hupper, baseDepth, ↓reduceIte] at hax hbx hcx
   change pairDistance 0 3 (emittedRaw second k source) = k+3+3 at hax
   change pairDistance 1 3 (emittedRaw second k source) = k+3+3 at hbx
   change pairDistance 2 3 (emittedRaw second k source) = k+2+3 at hcx
   rw [fourSums, hab, hac, hbc, hax, hbx, hcx]
-  congr 1 <;> omega
+  congr 1; omega
 
 /-- The four-point calculation, applied to the contraction of the literal
 selected graph. The two repeated larger sums exceed the smaller sum by twice
@@ -225,7 +229,7 @@ theorem fourSums_literal {k : ℕ} (second : Bool) (bits : Fin (k+1) → Bool) :
   by_cases h0 : Graph.prefixExit bits k le_rfl = 0
   · cases second <;> simp [h0, fourSums_rareA, fourSums_rareB]
   · by_cases h1 : Graph.prefixExit bits k le_rfl = 1
-    · simp [h0, h1, fourSums_C]
+    · simp [h1, fourSums_C]
     · have hbound := Graph.prefixExit_bound bits k le_rfl
       have hlow : 2 ≤ Graph.prefixExit bits k le_rfl := by omega
       simpa [h0, h1] using fourSums_side second k

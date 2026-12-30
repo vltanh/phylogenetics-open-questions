@@ -1,4 +1,8 @@
-import Mathlib
+module
+
+public import Mathlib
+
+@[expose] public section
 
 /-!
 Concrete finite addresses in a tree of galls. `none` is the cut branch below the
@@ -6,7 +10,7 @@ reticulation; `some (s,i)` is the ith cut branch on side s, ordered from the roo
 A node using only two side ports also encodes a binary tree node. Empty ports
 and unary nodes can be suppressed. This representation allows redundant codes;
 the upper bounds are proved for all codes, and the attaining codes have distinct
-leaf addresses. No assertion about a graph is hidden in a structure field.
+leaf addresses.
 -/
 -- BEGIN SHARED DEFINITIONS
 namespace TripletHardness
@@ -51,7 +55,7 @@ open Taxon
 def Scaffold {α : Type} (N : GallCode (Taxon α)) : Prop :=
   Displays N a b z ∧ Displays N a z c ∧ Displays N b z a ∧ Displays N c z b
 
-/-- Two triplets force a variable into the open a--b interval. -/
+/-- Two triplets force a variable into the open interval between a and b. -/
 def Good {α : Type} (N : GallCode (Taxon α)) (v : α) : Prop :=
   Displays N (var v) b a ∧ Displays N b z (var v)
 

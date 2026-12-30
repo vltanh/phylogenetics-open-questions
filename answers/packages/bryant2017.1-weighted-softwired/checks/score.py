@@ -1,10 +1,9 @@
-#!/usr/bin/env python3
 """Exact scorer for a supplied fixed-weight displayed-tree/switching table.
 
-Input JSON: {"states": 2, "sites": [[{"tree":"T1", "weight":"1/2",
+Input JSON takes the form {"states": 2, "sites": [[{"tree":"T1", "weight":"1/2",
 "parsimony":1}, ...], ...]}. Duplicate tree identifiers are aggregated before
 maximization and must have identical parsimony scores within a site.
-This program does not enumerate a network's displayed trees or estimate weights.
+The weights and parsimony scores are supplied with the table.
 """
 
 import argparse
@@ -15,7 +14,7 @@ from pathlib import Path
 
 def score_table(data):
     r = data["states"]
-    if isinstance(r, bool) or not isinstance(r, int) or r < 2:
+    if type(r) is not int or r < 2:
         raise ValueError("states must be an integer at least two")
     total = Fraction(1)
     sites = []
@@ -26,11 +25,11 @@ def score_table(data):
         for entry in site:
             t, p = entry["tree"], entry["parsimony"]
             if not isinstance(t, str):
-                raise ValueError("tree identifiers must be strings")
-            if isinstance(p, bool) or not isinstance(p, int) or p < 0:
+                raise TypeError("tree identifiers must be strings")
+            if type(p) is not int or p < 0:
                 raise ValueError("parsimony must be a nonnegative integer")
             raw_w = entry["weight"]
-            if isinstance(raw_w, float) or isinstance(raw_w, bool):
+            if type(raw_w) not in (str, int):
                 raise ValueError("weights must be exact integers or fraction/decimal strings")
             w = Fraction(raw_w)
             if w < 0:
@@ -44,12 +43,14 @@ def score_table(data):
         values = {t: w / (r ** (p + 1)) for t, (w, p) in trees.items() if w > 0}
         best = max(values.values())
         total *= best
-        sites.append({
-            "profile_likelihood": str(best),
-            "maximizers": sorted(t for t, value in values.items() if value == best),
-            "ordinary_soft_parsimony": min(p for _, p in trees.values()),
-            "aggregated_weights": {t: str(w) for t, (w, _) in sorted(trees.items())},
-        })
+        sites.append(
+            {
+                "profile_likelihood": str(best),
+                "maximizers": sorted(t for t, value in values.items() if value == best),
+                "ordinary_soft_parsimony": min(p for _, p in trees.values()),
+                "aggregated_weights": {t: str(w) for t, (w, _) in sorted(trees.items())},
+            }
+        )
     return {"profile_likelihood": str(total), "sites": sites}
 
 

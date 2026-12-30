@@ -1,0 +1,43 @@
+# Proof map
+
+[Manuscript](paper.pdf) · [TeX](paper.tex) · [Statement inventory](../lean/scripts/targets.json) · [Helper routes](../lean/scripts/routes.json) · [Verification](../VERIFICATION.md)
+
+[Main](../lean/LinkedPattern/Main.lean) states the results in `LinkedPattern`. [Challenge](../lean/palomar/LinkedPattern/Challenge.lean) imports the statements' definitions from [Defs](../lean/LinkedPattern/Defs.lean) and [Method](../lean/LinkedPattern/Method.lean). [Solution](../lean/palomar/LinkedPattern/Solution.lean) applies the proofs to the same types in `LinkedPatternChallenge`. The [original statement check](../lean/scripts/Check.lean) elaborates the supplied research signatures independently against those results.
+
+## Model
+
+A `Tree X` has tips and ordered binary joins. `tips` lists the tip labels. A `Network X` has an ordinary recombinant tree and a backbone on `X ⊕ Bool`. A Boolean tag designates a possible parent. `Network.admissible` requires distinct labels, both tags, a root off their path, distance at least four, at least three ordinary backbone labels, and exact coverage of the prescribed taxon set. The off-path root is essential. A root inserted between tag neighbors could artificially increase their distance from three to four.
+
+`display` replaces one tag by the recombinant, deletes its partner and suppresses empty children. `rootValue` and `edgeValue` minimize natural costs over states using `sInf`. `networkScore` adds rationally weighted parent changes to the sum of displayed costs in site order. `feasibleScores` enforces a parent per column. A one-element alphabet, duplicate rows, zero switch cost and empty alignments are included. Parent identities need not both occur in the history.
+
+## Correspondence
+
+| Manuscript label | Comparison targets and proof content |
+| --- | --- |
+| `lem:fitch` | `fitchEdge` identifies the optimum and incoming-state charge. [Fitch](../lean/LinkedPattern/Fitch.lean) proves nonempty masks, the join formula and rerooting by rotations. |
+| `lem:path` | `tagDistanceTest` compares the bounded summary with the true distance computed from the longest common prefix of the paths. [Tags](../lean/LinkedPattern/Tags.lean) proves the tag split cases and the lower bound on real tips at a legal off-path root. |
+| `lem:dummy` | `dummyReduction` and `completeTaggedSearch` compare the active tag with actual substitution and identify the score sets. [Display](../lean/LinkedPattern/Display.lean) interprets the empty subtree as the unrestricted mask of cost zero. |
+| `lem:seed` | `treeSeed` realizes any labelled binary tree by one constant parent. [Rooting](../lean/LinkedPattern/Rooting.lean) pulls a real tip to the root, arranges a nontrivial child and gives the legal tags explicitly. |
+| `lem:prim` | `greedyTree` proves existence of a Prim execution and a binary tree within its weight. [Greedy](../lean/LinkedPattern/Greedy.lean) proves the cut exchange against any connecting edge list. [Bound](../lean/LinkedPattern/Bound.lean) bounds the charge of adding each taxon as a cherry. |
+| `lem:tour` | [Order](../lean/LinkedPattern/Order.lean) proves `common_order` by orienting the two tags consecutively. `lap_tree` bounds the changes along this order on each display. `circ_delete` and `circ_le` in Greedy show that every broken tour spans the labels and sum the resulting inequalities. These helpers feed `tourLowerBound`. |
+| `thm:approx` | `tourLowerBound` proves the integer inequality against mutation costs alone. `approximation` gives an admissible network with constant history and a bound against every feasible rational score. `refinement` compares any feasible score within the Prim budget to an attained optimum. No division by the optimum occurs. |
+| `lem:bit` | `mismatchBit` computes the residual at any attachment by rerooting at its tag. `nestedProfiles` gives the unit gap and containment of minimizing masks on arbitrary partial backbone trees without duplicate tips. [Strips](../lean/LinkedPattern/Strips.lean) and [Optimum](../lean/LinkedPattern/Optimum.lean) use free tags as the common reference for these inequalities. |
+| `thm:scan` | `blockMinimum` proves the exact value of the min-plus fold on arbitrary ordered nonempty blocks, including the empty list of blocks. `acceleratedScore` supplies its specialization to a network after subtracting the common baseline. [Transfer](../lean/LinkedPattern/Transfer.lean) proves concatenation, entry and exit conditions, attainment and minimality. |
+| `lem:delete` | `deleteTaxa` constructs a new network and a single parent map valid for all columns. [Restrict](../lean/LinkedPattern/Restrict.lean) commutes restriction with display substitution and proves cost monotonicity. [Short](../lean/LinkedPattern/Short.lean) handles a missing true backbone and distances below four. `restrictParents` shows that the map can be the identity or the constant zero. |
+| `lem:rows` | `rowKernel` extends every score and equates the minima for any covering set with at least four taxa. `fourCopies` gives the per-class cap. [Clone](../lean/LinkedPattern/Clone.lean) preserves tag legality and costs on duplication. [Scores](../lean/LinkedPattern/Scores.lean) chooses the padded cover and proves attainment by clearing the rational denominator. |
+| `thm:reduced` | `reducedApproximation` transfers the spanning-tree certificate and every score within that budget from a covering subset to the full input. |
+| `lem:runs` | `patternCost` covers renaming by a permutation and uniform columns. `discardConstants` and `constantRunParents` preserve the minimum for zero pairs and positive-weight runs. [Runs](../lean/LinkedPattern/Runs.lean) constructs a cheaper subsequence and an exact expansion. |
+| `lem:splice` | `profileReplacement` handles a fixed outside charge. `spliceProfiles` proves monotonicity of a join, and `bestProfile` proves existence of recursively optimal representatives in [Table](../lean/LinkedPattern/Table.lean). |
+| `thm:exact` | `sharedSearch` proves that one finalist dominates any supplied network for every history. `exactKernelSearch` exhibits a cover of size the larger of four and the number of distinct rows and equates the full optimum with the selected minimum on that cover. [Optimum](../lean/LinkedPattern/Optimum.lean) derives the root conditions and pointwise cost comparison. |
+
+## Interpretation of the profile keys
+
+`Probe` assigns allowed tip sets at a site in each mode. `none` denotes the baseline probe. For the recombinant every mode assigns the observed state. For the backbone, `none` and `some false` both use tag zero. `some true` uses tag one. This differs from the fully free reference used only for `mismatchBit`. `Matches` expresses equality of site offsets by cross addition of natural numbers, so negative differences are preserved. `SameKey` includes the label permutation and tag summary. `Preferred` adds the comparison of total baseline charges.
+
+`Selected` describes minimum-cost selection at every internal node. It retains the mathematical class of all minimizers. A program can store a single witness because `Preferred.join` preserves the key and preference under any future join. `finalist` selects the recombinant and each child of the root independently. It leaves the final join exposed so the off-path test can be imposed. The two active masks in a backbone key and the Boolean charges of a scoring block serve different purposes.
+
+## Scope of verification
+
+The comparison covers the mathematical approximation bound, exact in-order scoring and the optimum of the declarative search. The passage from undirected pictures to a rooted tagged tree is the elementary subdivision argument in the manuscript. Its Lean counterpart starts with trees and proves the actual path and substitution tests. Canonical naming of observed states extends to permutations in the paper. Lean proves the invariance for supplied permutations. The program may use the observed alphabet at a site, since unobserved states can be mapped to an observed state without raising the cost.
+
+The signed-offset representation, conversion of bits to blocks, hash tables, pointer reconstruction, machine integers, operation counts and measured timings are implementation or analysis details outside the kernel proof. In particular `refinement` takes feasibility and the spanning-tree budget as hypotheses. The paper explains why keeping the old attachment in a cut search guarantees that budget, and the executable checks independently score the returned network. The comparisons do not establish reconstruction accuracy or total speed relative to the original pruned executable.

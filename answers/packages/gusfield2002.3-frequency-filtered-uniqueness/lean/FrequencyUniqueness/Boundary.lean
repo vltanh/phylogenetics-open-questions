@@ -1,4 +1,9 @@
-import FrequencyUniqueness.Envelope
+module
+
+public import FrequencyUniqueness.Envelope
+
+@[expose] public section
+noncomputable section
 
 namespace FrequencyUniqueness
 
@@ -56,8 +61,8 @@ theorem private_pair_ambiguous {n m : ℕ} (H : Matrix n m) (hH : Compatible H)
   have hd0 : H (i, false) d = false := by simpa using hchar (i, false)
   rcases hphase with hstraight | hreverse
   · have hh := congrFun hstraight.1 d
-    simpa [K, relocate, hd0] using hh
+    simp [K, relocate, hd0] at hh
   · have hh := congrFun hreverse.1 c
-    simpa [K, relocate, hcd, hc0, hc1] using hh
+    simp [K, relocate, hcd, hc0, hc1] at hh
 
 end FrequencyUniqueness

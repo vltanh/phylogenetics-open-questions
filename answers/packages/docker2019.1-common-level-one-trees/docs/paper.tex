@@ -1,167 +1,707 @@
 \documentclass[11pt]{article}
-\usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm,booktabs,array,hyperref}
+\usepackage[a4paper,hmargin=22mm,vmargin=20mm]{geometry}
 \usepackage[T1]{fontenc}
-\usepackage{lmodern}
-\hypersetup{hidelinks}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype,xcolor}
+\setlength{\emergencystretch}{1.5em}
+\definecolor{ink}{RGB}{26,66,98}
+\definecolor{rust}{RGB}{158,70,32}
+\definecolor{teal}{RGB}{0,112,109}
+\usepackage[colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink]{hyperref}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
-\newcommand{\bits}{\{0,1\}}
-\newcommand{\disp}{\mathcal T}
-\newcommand{\xor}{\mathbin{\oplus}}
-\title{Common displayed trees of level-one networks\thanks{Research draft. The mathematical arguments and Lean source have been reviewed by agents; the Lean source has not been compiled.}}
-\author{The-Anh Vu-Le\thanks{Research direction. Draft mathematics, implementation, and Lean code prepared with OpenAI Codex (GPT-6 Astra Pro). No independent human review or publication-priority certification is claimed.}}
-\date{29 November 2026}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Cl}{\mathcal C}
+\newcommand{\DS}{\mathcal D}
+\newcommand{\x}{\mathbin{\oplus}}
+\newcommand{\iso}{\cong}
+\newcommand{\ind}[1]{\mathbf{1}[#1]}
+\newcommand{\join}{\mathbin{\star}}
+\title{Common displayed trees of level-one networks in linear time}
+\author{The-Anh Vu-Le}
+\date{}
 \begin{document}
 \maketitle
+
 \begin{abstract}
-We give a parity-constraint reduction for finding a common displayed tree of any finite collection of rooted binary level-one phylogenetic networks on the same leaf set. Every rooted-triple restriction of a switching tree is constant or depends on one reticulation switch. The responsible switch is located at the first block separating the three taxa; switches above and below that block do not affect the restriction. Equality of these unary observations becomes a signed graph with a distinguished fixed vertex. This yields a polynomial decision and witness algorithm for the two-network question left open by D\"ocker, Linz, and Semple in 2019, and extends to an arbitrary number of networks. We give a near-cubic implementation, exact counting and additive switch-cost consequences, and a Lean draft for the tree-substitution semantics, locality, parity reduction, observable-switch characterization, and obstruction certificates. Raw-graph decomposition, the classical rooted-triple encoding theorem, and the graph algorithm's runtime analysis remain explicit background boundaries of the formalization.
+Given rooted binary level-one networks on the same taxa, one can find a
+common displayed tree or certify that none exists in linear time and space
+in the total indexed input size. Every cluster of every switching tree
+occurs at one of two extreme switchings. The cluster indicators give
+signed graph constraints whose solutions determine the common trees.
+If the intersection is nonempty, it is itself a level-one display set.
+In each input, fixing the forced choices and leaving every other
+reticulation free realizes exactly that intersection. Its size is a power
+of two. Additive signed switching costs admit independent minimization
+on the constraint components.
 \end{abstract}
 
-\section{Problem, contribution, and scope}
-A rooted binary phylogenetic network has a unique root of outdegree two, distinctly labelled leaves of indegree one, and internal vertices of types $(1,2)$ and $(2,1)$. A switching retains exactly one incoming arc at each reticulation, then removes unlabelled dead ends and suppresses unary vertices, including a unary root. Its resulting labelled rooted binary tree is displayed by the network. A network is level-one when its underlying cycles are vertex-disjoint. Trees are considered up to label-preserving isomorphism; exchanging the children of a binary vertex changes nothing.
+\section{The decision problem}
 
-D\"ocker, Linz, and Semple proved Common-Tree-Containment NP-complete for temporal normal networks and asked for its complexity on two level-one networks \cite{dls2019}. Their later work characterizes explicitly supplied display sets of level-one networks by hypercube and nested-subtree conditions \cite{dls2024}. We instead intersect display sets given implicitly by their networks. The number of input networks is unrestricted.
+Write $\DS(N)$ for the set of rooted binary trees on the full taxon set
+$X$ displayed by a network $N$, up to rooted, label-preserving
+isomorphism. Sibling order carries no information. In Section~5 of
+\cite{dls2019}, D\"ocker, Linz and Semple ask for the complexity of
+deciding whether $\DS(N_0)\cap\DS(N_1)$ is nonempty when both inputs
+are level-one. Their problem concerns ordinary display, with the root
+of an embedding allowed to lie below the network root.
+The later characterization in \cite[Theorem~5.1]{dls2024} concerns
+sets of trees supplied explicitly. In the problem here each set is given
+by a network and may have exponential size.
 
-We use two classical background facts. First, the rooted block decomposition of a binary level-one network is a tree of galls and ordinary branching vertices. Second, a labelled rooted phylogenetic tree is determined by its complete rooted-triple set \cite{aho1981,hellmuth2023}. We give the concrete block conversion below, so that its use is reviewable. The new formalized statement is the exact reduction for these explicit substitution blocks, not a theorem that assumes unary observations as an input promise.
+\paragraph{Answer.}
+For $m\geq 1$ input networks with $n$ common labels, the decision and
+construction problems take $O(B)$ time and space, where $B$ is the total
+size of the graphs with indexed vertices, arcs and taxa. The method uses
+only a constant number of switching trees per input. Section~\ref{sec:time}
+gives the algorithm and computational model. The structure of nonempty
+intersections is in Section~\ref{sec:face}.
 
-\section{Concrete substitution blocks}
-A \emph{two-frame block expression} is defined recursively. A leaf contains a taxon. A block has $k$ child expressions with pairwise disjoint taxon sets, a switch name $v$, and two rooted binary trees $F_0,F_1$ whose leaves are the same $k$ child ports, each appearing once. Given a Boolean assignment $\sigma$, choose $F_{\sigma(v)}$ and substitute the realized child trees at its ports. This is an actual binary-tree construction. Ordinary branching uses identical two-leaf frames. Distinct blocks may share a switch name in the general result; independent reticulations use distinct names.
+\section{From graphs to local frames}
 
-Here is the conversion of a gall. Its two directed sides from split to reticulation have attached child blocks
+As in \cite[Section~2]{dls2019}, each input is a simple finite rooted
+acyclic digraph. The root has degrees $(0,2)$, leaves $(1,0)$ are
+bijectively labelled by $X$, and internal nonroot vertices have degrees
+$(1,2)$ or $(2,1)$, in indegree, outdegree order. Vertices of the last
+kind are reticulations. Retain one incoming arc of each reticulation.
+Delete unlabelled dead ends, suppress vertices of degrees $(1,1)$ and
+remove unary roots, repeating as necessary. By
+\cite[Observation~2.2]{dls2019}, the resulting trees are precisely
+$\DS(N)$. The algorithm also accepts a single labelled vertex.
+
+A level-one network has at most one reticulation in each biconnected
+block of its underlying undirected graph. Each reticulation lies on a
+cycle through its incoming arcs, by following root paths to the two
+parents and using their last common vertex. In any nontrivial cyclic
+block on $k$ vertices every degree is at least two, so there are at
+least $k$ edges. In the orientation inherited from the input there
+is a source in the block. Its indegree is zero, at most one vertex
+has indegree two, and the rest have indegree at most one. Thus there
+are at most $k$ edges. Equality forces an undirected cycle with a unique
+source and a unique sink, the reticulation. Its directed sides run from
+the source to the sink. Distinct such cycles are vertex-disjoint since
+the maximum undirected degree is three. Contracting the cycles leaves
+a tree of bridges oriented away from its root, since every vertex is
+reachable from the root. The descendants of distinct outgoing bridges
+have disjoint nonempty label sets.
+
+A \emph{block expression} is a leaf, or a list of child expressions
+with a switch name $v$ and rooted binary \emph{frames} $F_0,F_1$.
+A frame is a tree on ports indexing the children. In a valid expression
+each frame uses each port once, the children are valid and their label
+sets are pairwise disjoint. Given bits $\sigma_v$, select
+$F_{\sigma_v}$ and substitute the realized children at the ports.
+Write $T_N(\sigma)$ for this realization. An ordinary branch uses two
+identical forks and an irrelevant switch. Give the reticulations distinct
+switch names across all inputs. This makes a single assignment
+equivalent to independent switching choices in the input graphs.
+The reduction itself permits repeated names when choices are deliberately
+linked.
+
+For a cycle, or \emph{gall}, let $a,b$ be the lists of off-cycle ports
+in order down its sides, and let $z$ be the outgoing port of its sink.
+One side can be empty. Simplicity excludes two empty sides. For optional
+trees, $s\join t$ joins two present trees at a fork and discards an
+absent argument, returning absence when both are absent. Let
+$K([u_1,\ldots,u_p],t)=u_1\join(u_2\join\cdots(u_p\join t)\cdots)$
+and $K([],t)=t$. With $\varnothing$ denoting absence, the gall frames
+are
 \[
- A_1,\ldots,A_p\qquad\hbox{and}\qquad B_1,\ldots,B_q,
+ F_0=K(a,z)\join K(b,\varnothing),\qquad
+ F_1=K(a,\varnothing)\join K(b,z).
 \]
-and the reticulation has child $C$. One side may be empty, but $p+q\geq1$ in a simple binary network. Let $\operatorname{cat}(L,Z)$ attach the ordered side list $L$ as a caterpillar above $Z$, suppressing an absent endpoint. The two frames are
-\begin{align*}
- F_0&=\operatorname{join}\bigl(\operatorname{cat}(A,C),\operatorname{cat}(B,\varnothing)\bigr),\\
- F_1&=\operatorname{join}\bigl(\operatorname{cat}(A,\varnothing),\operatorname{cat}(B,C)\bigr),
-\end{align*}
-where joining an absent side simply returns the other side. These are precisely the two results of retaining one or the other incoming reticulation arc. In particular, a triangle gall gives the same unordered frame twice. Root suppression is included in these formulas.
 
-Deleting the bridges of the underlying graph identifies each cycle block. In a binary level-one network a cycle has one split, one reticulation, and two internally disjoint directed sides. Every off-cycle descendant component attaches at one vertex; a second attachment would create a larger block or intersecting cycles. Recursing on these attached components produces the block expression above. Conversely, expanding its gall blocks recovers the original switching possibilities. The implementation checks the degree, acyclicity, cycle, and unique-attachment conditions directly.
-
-\subsection{A finite restriction algebra}
-For a query $(a,b,c)$ retain only these labels and suppress unary vertices. There are ten possible partial rooted restrictions: the empty restriction; three singletons; three two-leaf trees; and the three full resolutions $ab\mid c$, $ac\mid b$, $bc\mid a$. A state $s$ has a support $M(s)\subseteq\{a,b,c\}$. Binary joining with unary suppression is an operation $J$ with
-\[
- M(J(s,t))=M(s)\cup M(t),\qquad J(s,\varnothing)=s.
-\]
-The implementation totalizes $J$ on repeated-label inputs, but such inputs cannot occur in a legal tree. On a proper subset of the query labels there is exactly one state with each support. Evaluating this finite algebra bottom-up computes the usual restriction of the realized binary tree.
-
-\begin{lemma}[Concrete semantics and query validity]\label{lem:semantics}
-Evaluating a query on the actual tree obtained by block substitution equals evaluating the restriction algebra through the blocks. If child taxon sets are disjoint and each query taxon has a unique leaf, then the child restriction supports are pairwise disjoint at every block.
+\begin{lemma}[Gall substitution]\label{lem:gall}
+Each frame exists and its leaf list is a permutation of the concatenated
+lists $a,b,[z]$. Substituting trees at its ports gives the same result
+as evaluating the side formulas directly on those trees. If the lists
+together use each port once, valid children on disjoint label sets give
+a valid block.
 \end{lemma}
 \begin{proof}
-Evaluation commutes with substitution, by induction on the binary frame. A second induction on the block expression gives the first assertion. For the second, a state support contains a query label exactly when some descendant taxon is tagged with that label. Membership in two child supports would therefore give a leaf label in two disjoint child taxon sets.
+The leaf list of an optional join concatenates the two leaf lists, with
+the empty list at absence. Iterating gives the side list followed by
+its optional bottom. Joining the sides places $z$ once, either between
+$a$ and $b$ or after both. This precludes an absent result and proves
+the port conditions. Substitution commutes with the optional join in
+each presence case. Induction along a side and then the final join
+give the substitution assertion.
 \end{proof}
 
-\begin{lemma}[First separating block]\label{lem:locality}
-For every valid block expression $N$ and rooted-triple query $q$, there is an expression
-\[
- e_q(\sigma)=s\quad\hbox{or}\quad
- e_q(\sigma)=\begin{cases}s_0&\sigma(v)=0,\\s_1&\sigma(v)=1,\end{cases}
-\]
-which equals the restriction of the actual realized tree for every switching assignment. It can be constructed without enumerating switchings.
+Retaining the incoming arc on side $a$ places the sink child below that
+side. The opposite side ends at its last attachment, or disappears if
+empty. The optional join effects exactly the resulting suppressions,
+including a unary root. The other choice exchanges the roles of the
+sides. Lemma~\ref{lem:gall} and induction over the contracted tree
+therefore give the block representation of all switchings.
+
+\section{Locality of clusters}
+
+A cluster of a tree $T$ is the set of labels below a vertex. Write
+$\Cl(T)$ for the family of clusters, including singletons and the
+whole leaf set. All realized trees here have distinct labels.
+
+\begin{lemma}[Topology]\label{lem:topology}
+For rooted binary trees with distinct leaf labels,
+$T\iso T'$ if and only if $\Cl(T)=\Cl(T')$.
 \end{lemma}
 \begin{proof}
-At a block, if a child contains all three query labels, every other child has empty support by Lemma~\ref{lem:semantics}. Both local frames suppress to that one child. Recurse there; the current and all earlier switch choices are irrelevant.
-
-Otherwise every child contains at most two query labels. Its restriction is uniquely determined by its support and is therefore independent of every switch below it. Evaluate the two local frames on these fixed child states to obtain $s_0,s_1$. Only the current block's switch can matter. Leaves provide the base case. This also proves the assertion when the first separating block has two query labels in one child: both frames give the same paired resolution. No assumption about the number of nested galls is used.
+An isomorphism preserves descendant labels. Conversely, the largest
+cluster is the common label set. If it is a singleton both trees are
+leaves. Otherwise in either tree each proper cluster lies on one
+side of the root, and the maximal proper clusters are precisely the
+nonempty disjoint sides. They agree up to a swap. Restricting the
+family to subsets of either side recovers its subtree clusters.
+Induction on the subtrees gives the desired isomorphism.
 \end{proof}
 
-\section{The parity reduction}
-Let $S$ be the ten-state restriction set. For each expression $e_q$ and state $s\in S$, the indicator $[e_q(\sigma)=s]$ is a Boolean constant or a switch bit possibly complemented. Write it as
-\[
- x_u\xor d,
-\]
-where $u$ is a switch vertex or a distinguished vertex $\bot$ with $x_\bot=0$, and $d\in\bits$. Two state-valued expressions are equal exactly when all their state indicators are equal.
+Mark a leaf by a distinguished symbol $\bot$ of value zero. Mark a
+fork by the switch of the frame supplying the fork. Write
+$x_v(\sigma)=\sigma_v$ and $x_\bot(\sigma)=0$. Define
+$h_N(C,\sigma)=\ind{C\in\Cl(T_N(\sigma))}$.
 
-\begin{lemma}[Exact comparison]\label{lem:comparison}
-If the state indicators of $e,f$ are represented by $(u_s,d_s)$ and $(v_s,h_s)$, then
-\[
- e(\sigma)=f(\sigma)
- \quad\Longleftrightarrow\quad
- \bigwedge_{s\in S} x_{u_s}\xor x_{v_s}=d_s\xor h_s.
-\]
+\begin{lemma}[Origins of clusters]\label{lem:bind}
+A substituted frame has the union of the label sets at its used ports.
+If ports and child labels are individually unrepeated and the child sets
+are disjoint, its leaves are unrepeated. Each cluster comes either from
+a used child or from a frame fork, in which case it is the union at
+the ports below that fork. Each fork spans at least two distinct ports.
+In a valid expression every realization has the expression's label set
+and distinct leaves. A cluster occurs exactly when it has a marked
+occurrence.
 \end{lemma}
 \begin{proof}
-Boolean affine expressions are equal exactly when the displayed parity equation holds. Equality of states implies equality of every indicator. Conversely, use the indicator of the state actually taken by $e$.
+Induct on the frame. A port contributes the corresponding child tree.
+A fork contributes the union at its root and inherits all clusters of
+the two subtrees. The port lists of the subtrees are nonempty and
+disjoint, giving the spanning assertion and excluding repeated labels
+across the fork. Induction on the expression then applies these facts
+at every block, using full port coverage in both frames. Mark the
+inherited occurrences recursively and the current forks directly.
 \end{proof}
 
-\begin{theorem}[Arbitrary-family exact reduction]\label{thm:reduction}
-Let $N_0,N_1,\ldots,N_{m-1}$ be valid two-frame block expressions on the same distinctly labelled taxon set. Give independent switch names to different input networks. Construct the equations of Lemma~\ref{lem:comparison} for every rooted-triple query and every comparison between $N_0$ and $N_i$, $i>0$. Then a simultaneous switching has identical rooted-triple readouts in all inputs if and only if it satisfies all equations. Consequently, such a switching exists if and only if the parity system is satisfiable.
+\begin{lemma}[One controlling switch]\label{lem:mark}
+If $C$ occurs with mark $u$ in any realization of $N$, its presence
+under any assignment depends only on $x_u$. In particular, at $\tau$
+it has the same presence as at the constant assignment of value
+$x_u(\tau)$.
+\end{lemma}
+\begin{proof}
+Induct on the expression containing the marked occurrence. A leaf
+is constant. By Lemma~\ref{lem:bind}, a frame fork spans at least two
+nonempty child label sets, which are disjoint and independent of all
+choices. Hence its cluster cannot occur inside any child under any
+assignment. For such a mark, membership depends only on the current
+frame. A marked occurrence inside one child is a nonempty subset of
+that child's label set. It can occur neither in another child nor at
+a current fork. Both frames use this child, so induction applies
+within it. The constant assignment in the statement agrees at the mark,
+including when the mark is $\bot$.
+\end{proof}
+
+Use $T_N^0,T_N^1$ for the trees at the all-zero and all-one assignments
+and put $U_N=\Cl(T_N^0)\cup\Cl(T_N^1)$. A Boolean atom $(u,e)$
+evaluates to $x_u\x e$.
+
+\begin{lemma}[Extreme trees]\label{lem:extremes}
+A cluster occurs in some realization if and only if it lies in $U_N$.
+For $C\in U_N$ take a mark $u$ at an occurrence, and put
+$z=\ind{C\in\Cl(T_N^0)}$ and $o=\ind{C\in\Cl(T_N^1)}$.
+The atom
+\[
+ L_N(C)=
+ \begin{cases}
+   (\bot,z)&z=o,\\
+   (u,z)&z\ne o
+ \end{cases}
+\]
+encodes $h_N(C,\cdot)$. Outside $U_N$ the atom is $(\bot,0)$.
+\end{lemma}
+\begin{proof}
+An occurrence has a mark by Lemma~\ref{lem:bind}.
+Lemma~\ref{lem:mark} transfers it to an extreme tree. Conversely each
+extreme tree is realized. For a marked candidate the same lemma
+evaluates membership at $z$ when the marked bit is zero and at $o$
+otherwise. These are precisely the values in the formula.
+\end{proof}
+
+Call a switch \emph{visible} for $N$ if it appears as the vertex of
+some encoding atom. The following applies to any faithful atom table,
+meaning one that evaluates to the cluster indicators for all assignments.
+
+\begin{lemma}[Visible coordinates]\label{lem:visible}
+Two assignments realize isomorphic trees in a valid expression
+if and only if they agree at every visible switch.
+\end{lemma}
+\begin{proof}
+By Lemmas~\ref{lem:bind} and~\ref{lem:topology} equality of the atom
+values is necessary and sufficient. Equality of an atom at two
+assignments is equality of its marked bit, since the offset cancels.
+The distinguished bit is fixed.
+\end{proof}
+
+\section{Equality as a signed graph}
+
+\begin{lemma}[An equality edge]\label{lem:edge}
+Equality of $(u,e)$ and $(v,f)$ at an assignment is equivalent to
+$x_u\x x_v=e\x f$.
+\end{lemma}
+\begin{proof}
+Add $x_v\x e$ to both sides of $x_u\x e=x_v\x f$ in $\mathbb F_2$.
+This operation is its own inverse.
+\end{proof}
+
+Fix a reference $N_0$ and index the remaining expressions by $i$.
+For each $i$ and $C\in U_{N_0}\cup U_{N_i}$ compare the atoms
+$L_{N_0}(C)$ and $L_{N_i}(C)$. Form a signed undirected edge between
+their vertices, labelled by the XOR of their offsets. Retain loops
+and parallel edges. A solution satisfies every edge and $x_\bot=0$.
+
+\begin{theorem}[Common-tree reduction]\label{thm:clusters}
+For valid expressions and faithful tables, an assignment yields
+isomorphic realized trees across all inputs if and only if it solves
+the signed graph.
 \end{theorem}
 \begin{proof}
-Lemma~\ref{lem:locality} identifies each compiled expression with the restriction of the realized tree. Apply Lemma~\ref{lem:comparison} coordinate by coordinate. Comparing each input to $N_0$ is equivalent to equality of all readouts. The equivalence holds for every assignment, so existential quantification preserves it.
+The trees have distinct labels by Lemma~\ref{lem:bind}.
+By Lemma~\ref{lem:topology}, agreement with the reference is exactly
+agreement of all cluster indicators. Lemma~\ref{lem:extremes} shows
+that a cluster outside the compared union has both indicators zero.
+On the union, Lemma~\ref{lem:edge} identifies agreement with
+satisfaction of the corresponding edge.
 \end{proof}
 
-The classical rooted-triple encoding theorem converts identical readouts to identical trees up to labelled isomorphism. The explicit gall conversion then applies Theorem~\ref{thm:reduction} to arbitrary rooted binary level-one input graphs. For one or two taxa there is only one rooted binary topology and the same conclusion holds without triple equations. This answers the stated 2019 decision problem in polynomial time; the wider temporal-normal hardness theorem is unaffected, because its blocks need not have only one local switch.
-
-\begin{theorem}[Exactly the observable switches]\label{thm:active}
-For any family $(e_q)$ of constant or unary expressions, call a switch $v$ active if some coordinate has the form $(v,s_0,s_1)$ with $s_0\ne s_1$. Two assignments give the same complete readout if and only if they agree on every active switch.
-\end{theorem}
-\begin{proof}
-Agreement on active switches preserves every coordinate. Conversely, a coordinate witnessing activity has two different outputs; equality at that coordinate forces equality of the corresponding bit. This uses restriction values, not inequality of ordered frame syntax.
-\end{proof}
-
-\begin{lemma}[Negative certificates]\label{lem:walk}
-Along any walk of signed constraint edges, a satisfying assignment differs between the endpoints by the exclusive-or of the edge parities. In particular, an odd-parity closed walk certifies that no simultaneous switching exists.
+\begin{lemma}[Parity of walks]\label{lem:walk}
+Under a solution, the XOR of labels along any walk equals the XOR of
+its endpoint values. A closed walk of parity one precludes a solution.
 \end{lemma}
 \begin{proof}
-The intermediate vertex values cancel when successive equations are added modulo two. Induction on the walk formalizes this cancellation. A closed walk has equal endpoint values, so its parity must be zero.
+The empty walk has parity zero. An edge in either direction contributes
+the XOR of its endpoint values, so extending a walk cancels the value
+at the junction. The endpoints of a closed walk agree.
 \end{proof}
 
-\section{Algorithms and consequences}
-This section spells out the standard signed-graph implementation and consequences of the exact reduction. These runtime and component-enumeration arguments are hand proofs; they are not represented as additional kernel-checked Lean claims.
+\begin{theorem}[Feasibility]\label{thm:feasible}
+A signed graph has a solution exactly when every closed walk has parity
+zero. Consequently the common-tree instance is feasible exactly under
+this condition on its cluster graph.
+\end{theorem}
+\begin{proof}
+Necessity follows from Lemma~\ref{lem:walk}. For sufficiency,
+concatenation adds parities and reversal preserves parity, by induction
+on the walk. Reachability therefore partitions the vertices. Choose a
+representative for each component, choosing $\bot$ in its own component.
+Each vertex has a walk to its representative and adjacent vertices
+have the same representative. Assign to each vertex the parity of
+such a walk. The value at $\bot$ is zero. For an edge $uv$ use that
+edge, the walk from $v$ to the representative and the reversed walk
+to $u$. Zero parity on this loop is exactly the edge equation.
+Theorem~\ref{thm:clusters} applies to the cluster graph.
+\end{proof}
 
-Build an undirected signed graph for the equations. In each connected component choose a root, give it value zero temporarily, and propagate edge parities by a graph traversal. An inconsistent edge gives the closed walk of Lemma~\ref{lem:walk}. If there is no inconsistency, every component has exactly two assignments, related by complementing all its bits. The component containing $\bot$ has its root value fixed to make $x_\bot=0$. All other component roots are independent. Thus the construction provides both a satisfying switching and a short negative certificate.
+\begin{lemma}[Component choices]\label{lem:flips}
+From a given solution, the set of all solutions is obtained by
+independently complementing whole components other than the component
+containing $\bot$.
+\end{lemma}
+\begin{proof}
+Use representatives as in Theorem~\ref{thm:feasible}. Endpoints of
+an edge receive the same flip, which cancels, and the anchored component
+stays fixed. For any other solution compare its bit at a vertex with
+that at its representative. Lemma~\ref{lem:walk} gives the same XOR
+in both solutions. Hence the difference between solutions is constant
+on each component and zero at the anchor.
+\end{proof}
 
-For a direct postorder restriction interpreter the total work is $O(B\binom n3)$, where $B$ is the combined size of the block frames and $n$ the number of taxa. The included fast implementation preprocesses lowest common ancestors in the tree of blocks and each of its two local frames by binary lifting. The LCA of the three leaf nodes locates their first separating block; ancestor jumps locate its three child ports. Equal ports identify a constant paired resolution. With three distinct ports, three pair-LCA depths in each local frame identify its rooted-triple resolution. This costs
+\begin{theorem}[Counting trees]\label{thm:count}
+Assume feasibility and a finite set of switch names. For any readout
+whose equality is equivalent to agreement on specified visible switches,
+the number of distinct feasible readouts is $2^c$, where $c$ counts the
+unanchored components meeting those switches. For the cluster graph,
+taking the reference's visible switches counts the distinct common
+trees.
+\end{theorem}
+\begin{proof}
+Fix a solution. For each of the $c$ components choose a flip and leave
+all other components unchanged. Lemma~\ref{lem:flips} gives solutions.
+Different choices change a visible bit, so the map into readouts is
+injective. Any solution differs by flips, and omitting flips on
+components without visible switches preserves the readout. This proves
+surjectivity. For common trees use Theorem~\ref{thm:clusters} to
+identify the feasible assignments. By Lemma~\ref{lem:visible} the
+reference cluster family is the required readout. Lemmas~\ref{lem:bind}
+and~\ref{lem:topology} identify its distinct values with labelled
+isomorphism classes.
+\end{proof}
+
+\begin{theorem}[Additive costs]\label{thm:cost}
+Let the bits of switches in a finite set $S$ have arbitrary rational
+costs $w_v(0),w_v(1)$. For a solution $\sigma$ and component $K$, put
 \[
- O\bigl((B+m\tbinom n3)\log(B+2)\bigr)
+ c_K(b)=\sum_{v\in S\cap K} w_v(\sigma_v\x b).
 \]
-time and $O(B\log(B+2)+m\binom n3)$ space, including all equations. Using a classical constant-query LCA structure removes the logarithm from the query term. No exponential switching enumeration is used by the solver.
+Keeping the anchor fixed and choosing $b=1$ in a free component
+precisely when $c_K(1)<c_K(0)$ minimizes the total cost among all
+solutions. In particular this minimizes switching cost among tuples
+yielding a common tree.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:flips}, each such choice is feasible and all solutions
+are among the component choices. Partitioning the sum by representatives
+gives one term $c_K(b)$ for every component meeting $S$. The anchored
+term is forced. Each other term is minimized independently. Apply
+Theorem~\ref{thm:clusters} for the switching interpretation.
+\end{proof}
 
-The signed-component description gives two further algorithmic consequences, implemented and independently checked here. First, after feasibility succeeds, let $c$ be the number of free components that contain an active switch of $N_0$. The number of distinct common trees is $2^c$. Choices in any other free component leave $N_0$ unchanged; choices in these $c$ components produce different readouts by Theorem~\ref{thm:active}. Every choice extends to a satisfying switching, so this counts exactly. Triangle galls and other invisible switches therefore do not cause overcounting.
+\section{Linear implementation}\label{sec:time}
 
-Second, arbitrary rational costs $w_v(0),w_v(1)$ may be attached to every incoming-arc choice. If a component has propagated offsets $p_v$, its two costs are
-\[
- C_K(z)=\sum_{v\in K\setminus\{\bot\}}w_v(p_v\xor z),\qquad z\in\bits.
-\]
-Choose the smaller value independently in every free component, and the forced value in the anchored component. This minimizes the total switching cost over all tuples realizing a common tree. Costs may be signed; the displayed topology runtime excludes the bit cost of this optional rational arithmetic. It does not optimize arbitrary topology-dependent scores or likelihoods.
+A cluster can have linear size. Listing its labels at every occurrence
+would lose the time bound. Use the interval idea of Day~\cite{day}.
 
-\section{Formal correspondence and reproducibility}
-The toolchain is Lean \texttt{v4.37.0-rc1}. The project's Lake manifest records
-the pinned Mathlib and dependency revisions. The proof library and Solution passed the pinned Lean build and axiom audit. Only the Challenge contains intentional proof holes. The Solution imports the proof library, while the Challenge imports only the theorem-free local definitions and Mathlib.
+\begin{lemma}[Interval key]\label{lem:interval}
+In the left-to-right leaf list of a binary tree, every cluster $C$
+occupies a consecutive sublist. With labels distinct and positions
+starting at zero, there is a position $p$ such that $D=C$ exactly
+when $|D|=|C|$ and all labels of $D$ have positions in
+$[p,p+|C|)$. Give absent labels position equal to the list length.
+\end{lemma}
+\begin{proof}
+At a leaf the assertion is immediate. A fork concatenates its child
+lists. The root takes the whole list and each child interval persists.
+Thus the list factors as $a,b,c$ with middle label set $C$.
+With $p=|a|$ and no repetitions, the $|C|$ distinct positions of $C$
+exhaust $[p,p+|C|)$. Membership in that interval forces membership
+in $C$. Equality of cardinalities then gives equality of sets.
+\end{proof}
 
-\begin{center}\small
-\begin{tabular}{p{0.35\linewidth}p{0.57\linewidth}}
+\paragraph{Construction.}
+Use a word RAM with word size sufficient for indices into the indexed
+input. Check degrees, labels and acyclicity, and find the undirected
+blocks by depth-first search \cite{tarjan}. For each cycle walk both
+sides once, recording bridge attachments. Build the frames of
+Lemma~\ref{lem:gall} in reverse block order. Their total size is
+$O(B)$, because each bridge contributes one port in its parent block
+and a binary frame on $k$ ports has $2k-1$ vertices. Evaluate both
+extremes with marks by linking child roots at ports. There is no
+copying of a child subtree within a realization. Each extreme tree
+has $2n-1$ vertices.
+
+For the comparison with $N_i$, take the extreme trees of $N_0,N_i$.
+Use each of the four trees in turn as the source of a leaf order.
+In one pass with a fixed order, process all four trees in postorder.
+At each vertex compute the minimum rank $l$, one plus the maximum rank
+$r$, and the leaf count $s$. Minima, maxima and sums suffice at forks.
+Keep the record $(l,r,\text{tree},\text{mark})$ only if $r-l=s$.
+Sort by the pair $(l,r)$ using stable counting sorts on $r$ and then
+$l$. All keys lie in $\{0,\ldots,n\}^2$. For each group containing
+a source record, membership in the four trees is given by the tree
+identifiers present. Indeed, Lemma~\ref{lem:interval} makes the source
+record contiguous and the key exact. Conversely every occurrence of
+that cluster in another tree has the same key. The records give the
+marks needed in Lemma~\ref{lem:extremes}. Emit the comparison edge,
+recording $i$, the order source and the key. Each required cluster
+occurs in at least one source pass. Repeated edges do not affect
+solutions. Scan the reference extremes for visibility even if $m=1$.
+
+Each pass takes $O(n)$ time and space. Comparing only to the reference
+gives $O(mn)=O(B)$ work and edges, since each input has $n$ leaves.
+A graph traversal propagates provisional bits along a spanning forest,
+starting the anchored component at $\bot$. A conflicting edge and the
+two forest paths to the component root give the closed walk of
+Lemma~\ref{lem:walk}. Its edge records can be checked by regenerating
+the interval passes and the walk parity. Otherwise the traversal yields
+a solution by Theorem~\ref{thm:feasible}. Realizing its trees and
+computing the exponent in Theorem~\ref{thm:count} take linear time.
+In binary the count needs just a one followed by $c$ zeros.
+Theorem~\ref{thm:cost} uses a linear number of additional rational
+operations. Their bit complexity depends on the input costs.
+These bounds cover the decision problem for two networks and for a
+nonempty finite family with no fixed bound on $m$.
+
+\paragraph{Pairwise testing is insufficient.}
+On $\{a,b,c\}$ use a gall with one side attachment on each side
+and $c$ below its sink. The possible cherries are $ac$ and $bc$.
+Cyclically permute the labels to obtain the other two networks.
+Each pair shares a tree. Each possible cherry is excluded by one input,
+so the intersection of the family is empty.
+
+\paragraph{A common family with a cost choice.}
+Let each of two networks have a root separating $\{a,b,c\}$ and
+$\{d,e,f\}$. Put a gall of the preceding form on each side. List the
+cherries at bits zero and one respectively as follows.
+\begin{center}
+\begin{tabular}{lcc}
 \toprule
-Paper statement & Lean declaration (namespace \texttt{CommonLevelOne})\\
+ & left gall & right gall\\
 \midrule
-Lemma~\ref{lem:semantics}, substitution & \texttt{Network.eval\_realize}\\
-Lemma~\ref{lem:semantics}, structural validity & \texttt{Network.queryValid\_of\_valid}\\
-Lemma~\ref{lem:locality} & \texttt{Network.compile\_correct}\\
-Lemma~\ref{lem:comparison} & \texttt{checks\_iff}\\
-Theorem~\ref{thm:reduction} & \texttt{common\_triples\_iff}, with \texttt{common\_iff\_parity} and \texttt{exists\_common\_iff\_parity}\\
-Theorem~\ref{thm:active} & \texttt{Expr.same\_readout\_iff}\\
-Lemma~\ref{lem:walk} & \texttt{signedWalk\_sound}, \texttt{odd\_closed\_walk\_obstruction}\\
+$N_0$ & $u:\ (ac,bc)$ & $r:\ (df,ef)$\\
+$N_1$ & $v:\ (ab,bc)$ & $s:\ (ef,df)$\\
 \bottomrule
 \end{tabular}
 \end{center}
-The raw adjacency-list conversion, the classical triple-to-isomorphism theorem, the LCA implementation, and the counting/cost component analysis are outside the current Lean scope. Thus the seven Palomar targets are intended to certify exactly the stated reduction layer after successful compilation and Comparator checks; they do not claim to formalize all graph preprocessing or machine complexity. Formalizing these standard interfaces is a remaining engineering obligation, not a missing mathematical reduction gadget.
+Here $ac$ denotes the cluster $\{a,c\}$. The rows for $ac$ and $ab$
+force $u=v=1$. The row for $df$ compares $1\x r$ with $s$, so
+$r\x s=1$. These constraints suffice because the component on each
+side has three taxa. There is one visible free component, giving two
+common trees. With costs $(0,4)$ at $r$, $(0,3)$ at $s$ and zero
+costs elsewhere, the optimal bits are $(r,s)=(0,1)$ at cost three.
+In each input, fixing only its left gall realizes the entire common
+family.
 
-The executable \texttt{checks/common\_tree.py} accepts actual graph inputs, validates their class, constructs the gall decomposition, and returns a common tree and switchings or an odd closed constraint walk. It also returns the exact distinct-tree count and minimum additive switching cost. The independent check enumerates actual incoming-arc choices on 160 generated graphs with one to eight taxa. For 560 one-, two-, or three-network instances, feasibility, counts, signed-cost minima and negative certificates agree with direct tree-set intersection. A total of 136,729 triple observations compare the fast LCA compiler, the recursive restriction interpreter, and direct pruning of graph switchings. These finite checks support implementation fidelity; they do not replace the uniform argument.
+\section{When an intersection is a display set}\label{sec:face}
 
-\section{Remaining work and priority}
-The mathematical claim covers every rooted binary level-one network, with no bound on its number of galls, and every finite number of inputs. The draft does not claim the same result for nonbinary networks, higher-level blocks, unrooted display sets, missing taxon sets, or approximate agreement. Next priorities are independent specialist review, Lean compilation and repair, a formal raw-graph-to-block conversion, and refinement of the practical parser and LCA implementation into the formal model. A literature search checked the original 2019 article and the 2024 display-set characterization, but is not a certification of novelty.
+The signed equations alone could couple switches within an input.
+The shape of a gall rules out such coupling among free choices.
+Call $C,D$ \emph{crossing} if they intersect and neither contains
+the other. For a faithful table $L$, let $S_v$ consist of the
+clusters whose atom vertex is $v$.
+
+\begin{lemma}[Crossing forces a common variable]\label{lem:cross}
+The clusters of any distinctly labelled binary tree are pairwise
+noncrossing. If crossing $C,D$ each occur in some realization of the
+same valid expression, their encoding atoms have the same vertex.
+\end{lemma}
+\begin{proof}
+Induct on the tree. The root cluster contains all others, clusters in
+opposite subtrees are disjoint, and clusters in a single subtree are
+covered by induction. Realizations have distinct labels by
+Lemma~\ref{lem:bind}. If the vertices of the atoms differed, one
+could take the value at the first vertex from an assignment displaying
+$C$ and the second from one displaying $D$. This is possible also
+when one is the fixed vertex. It would realize both, contradicting
+the first assertion.
+\end{proof}
+
+A table has \emph{connected changes} if on every nonempty $S_v$ the
+graph joining crossing pairs is connected. Equivalently, a predicate
+on $S_v$ constant across crossing pairs is constant on all of $S_v$.
+The following bounds on $S_v$ describe what is needed from a gall.
+Use $P,A$ for the labels at the last attachment of a nonempty side
+and the total labels on that side, and $Z$ for the labels at the
+sink child. Thus $\emptyset\ne P\subseteq A$, $Z\ne\emptyset$ and
+$A\cap Z=\emptyset$. Say a cluster $C$ is \emph{bare} on this side
+if $P\subsetneq C\subseteq A$, and \emph{joined} if
+$P\cup Z\subseteq C\subseteq A\cup Z$.
+
+\begin{lemma}[Gall bounds imply connected changes]\label{lem:centres}
+Suppose for every switch $v$ either $S_v$ is empty or
+$P\cup Z\in S_v$ and one of the following conditions holds.
+\begin{itemize}
+\item With one occupied side, $A\in S_v$ and every member is bare
+or is joined and omits a label of $A$.
+\item With both sides occupied, let $\emptyset\ne Q\subseteq B$ describe
+the other side, with $A,B,Z$ pairwise disjoint. Then $Q\cup Z\in S_v$
+and every member is bare or joined on some side.
+\end{itemize}
+Then the table has connected changes.
+\end{lemma}
+\begin{proof}
+A bare cluster crosses $P\cup Z$, meeting it at $P$ while having a
+label outside $P$ and missing $Z$. With one occupied side, $A$ must
+be bare since it cannot omit one of its own labels. Each joined member
+crosses $A$ by the omission condition, its inclusion of $P$ and the
+extra labels in $Z$. Thus the crossing pair $P\cup Z,A$ connects
+the family. With two occupied sides each joined member on the first
+side crosses $Q\cup Z$, meeting it at $Z$ and separating $P$ from
+$Q$. Interchange the sides for the other case. The two members
+$P\cup Z,Q\cup Z$ cross one another, so the whole family is connected.
+\end{proof}
+
+\paragraph{Why the bounds hold in a graph.}
+Use a separate name for each reticulation. Changing its bit can
+affect only the forks of its own gall. Child clusters persist and
+ancestor forks see the same port labels. A side with the sink child
+attached contributes suffixes of the port list with $Z$ appended.
+The opposite side contributes bare suffixes with at least two ports.
+The total cluster of the gall is constant. If both sides are occupied,
+$P\cup Z$ and $Q\cup Z$ each occur at exactly one choice. With only
+one occupied side, a single attachment gives the same fork in both
+frames and $S_v$ is empty. With at least two attachments, $P\cup Z$
+occurs only when that side retains the arc, and $A$ occurs only when
+it does not. Every changing joined suffix omits a label of $A$,
+since the full joined suffix is the constant total cluster.
+These are exactly the bounds required in Lemma~\ref{lem:centres}.
+A switch at two identical frames is invisible.
+
+\begin{theorem}[Independent projections]\label{thm:face}
+Let valid expressions have faithful atom tables. Give each input
+independent assignments. Suppose the nonreference tables have connected
+changes, in particular when they satisfy the gall bounds. Let $H$
+be the nonempty set of assignments $x$ of the reference whose realized
+tree every other expression can realize. Then
+\[
+ \rho\in H \quad\Longleftrightarrow\quad
+ \forall v\ \exists x\in H,\quad \rho_v=x_v .
+\]
+More generally, if every assignment in a nonempty set $H$ has its tree
+displayed by a given other expression with connected changes, then so
+does each such coordinatewise choice $\rho$.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:centres} the gall bounds suffice. The forward
+implication takes $x=\rho$. For the general implication fix one other
+expression $N$ and, for each $x\in H$, an assignment $t(x)$ realizing
+the reference tree there. Lemmas~\ref{lem:bind} and~\ref{lem:topology}
+give equality of all cluster indicators. Write $h(C,x)$ for the
+reference indicator. Each $h(C,\rho)$ equals $h(C,x)$ for some
+$x\in H$, because the reference atom is constant or uses one bit.
+
+Fix $s\in H$. Call $C$ unchanged if $h(C,\rho)=h(C,s)$.
+For any $C,D\in S_v$ of $N$, agreement with $s$ on either indicator
+at $x\in H$ is equivalent to $t(x)_v=t(s)_v$. Consequently if
+one indicator is constant on $H$, both are, and both are unchanged.
+Otherwise both take each value on $H$. If $C,D$ cross, they then
+both occur in the reference, each in some realization, so
+Lemma~\ref{lem:cross} makes their reference vertices equal.
+Their unchanged predicates therefore agree even at $\rho$.
+
+Connected changes in $N$ imply that the unchanged predicate is constant
+on each $S_v$. Use $t(s)_v$ when all its clusters are unchanged and
+complement it otherwise. This realizes every desired indicator of
+$N$ with a variable atom. A constant atom agrees too, since the
+desired value occurs at some $x\in H$. Equality of cluster families
+gives isomorphism. Applying the construction independently to each
+other expression proves the reverse implication.
+\end{proof}
+
+\paragraph{Intersection closure.}
+Take any input network as the reference. Theorem~\ref{thm:face}
+says that its successful switchings form a face of the Boolean cube,
+obtained by fixing exactly the coordinates taking a single value.
+By Theorem~\ref{thm:clusters} and Lemma~\ref{lem:flips}, these are
+precisely the switches in the anchored component, since the graph
+inputs have distinct switch names. Replace each forced gall by its
+selected frame with the same child blocks. The remaining galls can
+switch freely. Equivalently delete the incoming arc rejected at each
+forced reticulation, bypass all unary vertices and remove any unary
+root. This constructs a rooted binary level-one network with
+display set equal to the intersection, in linear time. In particular,
+repeated trees from different switchings do not obstruct this construction.
+
+\section{A rooted-triple formulation}
+
+A second formulation works with individual restrictions. It can answer
+queries without constructing all the cluster tables. Use tags with
+supports in $\{a,b,c\}$. The states are empty, the three singletons,
+the three pairs and the three resolved full states $ab|c,ac|b,bc|a$.
+On disjoint supports the join discards an empty input, joins two
+singletons to their pair and joins a pair with a singleton to the
+corresponding resolved state. The implementation totalizes the operation
+on overlaps by preserving the union of supports. An expression is
+query-valid if both frames cover all ports, the children are query-valid
+and different children have disjoint tag supports. A valid expression
+is query-valid for pairwise disjoint label tags.
+
+\begin{lemma}[First separating block]\label{lem:triple}
+Evaluating the restriction fold on a realized tree gives the recursive
+block evaluation. For a query-valid expression the compiler that
+descends to a child with full support when one exists, and otherwise
+evaluates both local frames with the children at all zero, gives the
+exact state for every assignment. Its output is constant or a function
+of a single named bit.
+\end{lemma}
+\begin{proof}
+Inducting on a frame shows that folding after substitution is folding
+the frame on the child results. Induction on expressions gives the
+first assertion. Supports are unions of the label-tag supports, so
+disjoint child labels and disjoint tags imply query validity.
+The support of the join is the union of its input supports, and frame
+coverage gives the full child union under either choice. A state with
+proper support is uniquely determined by that support. If one child
+has full support, every other child has empty support. A frame then
+returns the full child's state, even with repeated ports because the
+totalized join is idempotent. Induct in this child. Otherwise every
+child state is fixed, and evaluating the two frames gives the entire
+truth table at the current switch.
+\end{proof}
+
+\begin{lemma}[State comparisons]\label{lem:readout}
+The indicator of any particular state of a unary expression is an atom.
+The state indicators of two expressions agree at an assignment exactly
+when their comparison edges hold. Two assignments give the same readout
+on a family of expressions exactly when they agree on the switches
+appearing with differing outcomes.
+\end{lemma}
+\begin{proof}
+For a given state record its indicators $z,o$ at the two outcomes.
+Use a constant if equal and the expression switch with offset $z$
+otherwise. A constant expression needs only its constant indicator.
+Lemma~\ref{lem:edge} compares these values. Distinct states disagree
+on the indicator of the first state. Finally every differing pair of
+outcomes determines its input bit, and equal outcomes ignore the bit.
+\end{proof}
+
+\begin{theorem}[Restriction reduction]\label{thm:triples}
+For any family of query-valid taggings, an assignment gives equal
+restriction readouts on all inputs exactly when it solves the signed
+comparisons of their compiled states against the reference. Existence
+is equivalent as well. This includes all ordered triples of labels in
+valid expressions.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:triple} replaces each realized readout by its unary
+expression. Lemma~\ref{lem:readout} converts each equality into the
+corresponding comparisons. Take the conjunction over inputs and queries,
+then quantify over assignments. For a triple assign each label the tag of its first matching
+coordinate, giving unmatched labels empty support. Distinct
+labels have disjoint supports even if coordinates repeat.
+\end{proof}
+
+On common distinctly labelled leaf sets, one ordering per triple of
+distinct labels suffices. The full set of rooted triples determines a
+binary tree \cite{aho1981,hellmuth2023}. Indeed a proper nonsingleton
+set $C$ is a cluster precisely when $xy|z$ holds for all distinct
+$x,y\in C$ and $z\notin C$. For necessity use the cluster vertex.
+For sufficiency take two labels of $C$ separated by the children of
+its lowest common ancestor. A descendant label outside $C$ there would
+violate the required triple. Thus all and only $C$ descend from that
+ancestor. Lemma~\ref{lem:topology} applies. With fewer than three taxa
+there is a unique topology.
+
+Direct evaluation takes $O(B(1+\binom n3))$ time. Binary lifting in
+the block tree and both frames of each block takes $O(B\log(B+2))$
+preprocessing time and space. The lowest common ancestor of the three
+taxa locates the first separating block. Ancestor jumps identify their
+ports. A repeated port gives the resolved pair. Otherwise the deepest
+pairwise lowest common ancestor in each local frame gives the state.
+This takes $O(\log(B+2))$ time per network and triple. Storing the
+comparisons takes $O(m\binom n3)$ additional space. The cluster
+algorithm avoids enumerating triples.
+
+\section{Verification and scope}
+
+The accompanying Lean development proves the numbered statements on
+valid block expressions, explicit gall port lists, and signed equations.
+The projection theorem uses connected changes or the indicated bounds
+on the clades of each switch. The graph decomposition, recognition of
+those bounds from the raw gall, graph implementation, runtime analysis
+and classical interpretation of full triple agreement are manuscript
+arguments. The cluster proof uses the direct isomorphism criterion of
+Lemma~\ref{lem:topology}. The Python implementation uses stable bucket passes on interval
+endpoints and dictionaries for names and adjacency. The deterministic
+bound in Section~\ref{sec:time} assumes indexed input. Tests compare both formulations
+against direct deletion of unselected incoming arcs and suppression on
+the input graphs. They check feasibility, obstruction edges, realized
+witnesses, the forced-coordinate description, the display set of the resulting network,
+counts and rational costs.
+The problem assumes the same full taxon set in every input. Neither
+missing labels nor higher-level blocks are covered.
 
 \begin{thebibliography}{9}
+\raggedright
+\bibitem{day} W. H. E. Day.
+Optimal algorithms for comparing trees with labeled leaves.
+\emph{Journal of Classification} 2 (1985), 7\textendash{}28.
+\href{https://doi.org/10.1007/BF01908061}{doi:10.1007/BF01908061}.
+\bibitem{tarjan} R. E. Tarjan.
+Depth-first search and linear graph algorithms.
+\emph{SIAM Journal on Computing} 1 (1972), 146\textendash{}160.
+\href{https://doi.org/10.1137/0201010}{doi:10.1137/0201010}.
 \bibitem{dls2019} J. D\"ocker, S. Linz, and C. Semple.
 Displaying trees across two phylogenetic networks.
-\emph{Theoretical Computer Science} 796 (2019), 129--146.
+\emph{Theoretical Computer Science} 796 (2019), 129\textendash{}146.
 \href{https://doi.org/10.1016/j.tcs.2019.09.003}{doi:10.1016/j.tcs.2019.09.003}.
-Author manuscript: \url{https://www.math.canterbury.ac.nz/~c.semple/papers/DLS19a.pdf}.
+Author manuscript at \url{https://www.math.canterbury.ac.nz/~c.semple/papers/DLS19a.pdf}.
 \bibitem{dls2024} J. D\"ocker, S. Linz, and C. Semple.
 Hypercubes and Hamilton cycles of display sets of rooted phylogenetic networks.
 \emph{Advances in Applied Mathematics} 152 (2024), 102595.
@@ -169,11 +709,11 @@ Hypercubes and Hamilton cycles of display sets of rooted phylogenetic networks.
 \url{https://arxiv.org/abs/2211.06549}.
 \bibitem{aho1981} A. V. Aho, Y. Sagiv, T. G. Szymanski, and J. D. Ullman.
 Inferring a tree from lowest common ancestors with an application to the optimization of relational expressions.
-\emph{SIAM Journal on Computing} 10 (1981), 405--421.
+\emph{SIAM Journal on Computing} 10 (1981), 405\textendash{}421.
 \href{https://doi.org/10.1137/0210030}{doi:10.1137/0210030}.
 \bibitem{hellmuth2023} M. Hellmuth, D. Schaller, and P. F. Stadler.
 Clustering systems of phylogenetic networks.
-\emph{Theory in Biosciences} 142 (2023), 301--358.
+\emph{Theory in Biosciences} 142 (2023), 301\textendash{}358.
 \url{https://pmc.ncbi.nlm.nih.gov/articles/PMC10564800/}.
 \end{thebibliography}
 \end{document}

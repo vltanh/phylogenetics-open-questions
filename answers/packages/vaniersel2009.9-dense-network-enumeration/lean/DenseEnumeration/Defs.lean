@@ -91,17 +91,16 @@ noncomputable def differences (P : Profile) (A : Taxa) : Finset Taxa := by
   classical
   exact ((sn P A ×ˢ sn P A).filter (fun uv => uv.2 ⊆ uv.1)).image (fun uv => uv.1 \ uv.2)
 
-noncomputable def homeChoices (P : Profile) : Nat → Taxa → Finset (List Taxa)
-  | 0, S => {[S]}
-  | r+1, S => by
-      classical
-      exact (sn P S).biUnion (fun B => (homeChoices P r (S \ B)).image (List.cons B))
+noncomputable def homeChoices (P : Profile) (r : Nat) : Taxa → Finset (List Taxa) := by
+  classical
+  exact Nat.rec (motive := fun _ => Taxa → Finset (List Taxa))
+    (fun S => {[S]})
+    (fun _ prior S => (sn P S).biUnion (fun B => (prior (S \ B)).image (List.cons B))) r
 
 def retics (N : Network) (B : Taxa) : Taxa :=
   B.filter (fun v => (parents N.arcs v).card = 2)
 
--- Retain routes through pendant subnetworks; only arrivals at top-blob
--- reticulations are cut when determining where an exit label lives.
+/-- A home retains pendant subnetworks and cuts arcs entering a reticulation of the root blob. -/
 noncomputable def home (N : Network) (X B : Taxa) (v : Nat) : Taxa := by
   classical
   exact X.filter (fun x => Relation.ReflTransGen
@@ -115,8 +114,7 @@ def reverseOrder (N : Network) (B : Taxa) (order : List Nat) : Prop :=
   order.Nodup ∧ order.toFinset = retics N B ∧
     ∀ u ∈ order, ∀ v ∈ order, u ≠ v → reachable N.arcs u v → order.idxOf v < order.idxOf u
 
--- A finite Boolean circuit decoding a rank into a labelled adjacency matrix.
--- The taxon x has vertex x. The next two groups of pins mark vertices and root.
+/-- The circuit uses the taxon labels as vertex indices. Pin blocks encode membership, the root and the adjacency matrix. -/
 inductive Gate where
   | input (i : Nat)
   | constant (b : Bool)

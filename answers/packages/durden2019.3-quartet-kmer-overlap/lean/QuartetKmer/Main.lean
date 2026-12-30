@@ -1,7 +1,10 @@
-import QuartetKmer.Derivatives
-import QuartetKmer.LocalOverlap
+module
 
-/-! Positive-interior two-mer nonidentifiability for different quartet splits. -/
+public import QuartetKmer.Derivatives
+public import QuartetKmer.LocalOverlap
+
+@[expose] public section
+
 noncomputable section
 namespace QuartetKmer
 
@@ -31,17 +34,14 @@ theorem chart12_continuousOn : ContinuousOn chart12 positiveDomain := by
     fun_prop (disch := assumption)
   exact hc.continuousWithinAt
 
-/-- An open set of source parameters, not only a boundary or exceptional
-subvariety, has positive-parameter competitors of the other topology. -/
+/-- An open set of source parameters admits positive competitors of the other topology. -/
 theorem two_mer_open_parameter_ambiguity :
     ∃ U : Set E, IsOpen U ∧ U.Nonempty ∧ U ⊆ positiveDomain ∧
       ∀ p ∈ U, ∃ q ∈ positiveDomain, chart14 q = chart12 p := by
   obtain ⟨W, hWo, hWn, hW⟩ := two_mer_open_overlap
   exact exists_open_source_ambiguity positiveDomain_open chart12_continuousOn hWo hWn hW
 
-/-- In particular, there are exact collisions away from zero-length or
-infinite-length branches. The theorem is existential and not based on a
-rounded numerical example. -/
+/-- Distinct topologies coincide with all branches positive and finite. -/
 theorem two_mer_positive_collision :
     ∃ p q : E, p ∈ positiveDomain ∧ q ∈ positiveDomain ∧
       chart12 p = chart14 q := by

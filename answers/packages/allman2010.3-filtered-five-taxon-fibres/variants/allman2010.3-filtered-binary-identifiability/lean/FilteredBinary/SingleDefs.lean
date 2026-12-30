@@ -15,7 +15,7 @@ def Identifiable (p : GenericEdges) : Prop :=
 
 namespace Single
 
-/-- Product coordinates on the left-equal stratum; one compatibility equation remains. -/
+/-- Product coordinates on the left-equal stratum with the compatibility constraint. -/
 @[ext] structure Coordinates where
   x : ℝ
   y : ℝ
@@ -98,5 +98,24 @@ def chart (R S T D K z w : ℝ) : Coordinates :=
 def fiber (q : Coordinates) (z : ℝ) : Coordinates :=
   chart (r q) (s q) (t q) (delta q) (k q) z (fiberY q z)
 
+/-- The ten affine faces of the positive single-cherry chart. -/
+def affineFaces (R S T H D K z w : ℝ) : Fin 10 → ℝ :=
+  ![z-1, w-1, z-S, w-R+D, w-R-D,
+    R*z+S*w-R*S-T-K+S*D,
+    (T+H+K+S*D)*z-S*(T+K)-w+R-D,
+    (T+K-H)*w+(D*(R+D)-1)*z+S-(R+D)*(T+K),
+    (1-D)*w-R, (1+D)*w-R]
+
+def affineFace (q : Coordinates) (z : ℝ) : Fin 10 → ℝ :=
+  affineFaces (r q) (s q) (t q) (h q) (delta q) (k q) z (fiberY q z)
+
 end Single
+
+/-- Exchange the two cherries, fixing the middle taxon. -/
+def cherryFlip (p : GenericEdges) : GenericEdges :=
+  ⟨p.d, p.e, p.c, p.a, p.b, p.v, p.u⟩
+
+/-- Action on minority pairs in the order 12,13,14,15,23,24,25,34,35,45. -/
+def pairFlip : Fin 10 → Fin 10 := ![9, 7, 2, 5, 8, 3, 6, 1, 4, 0]
+
 end FilteredBinary
