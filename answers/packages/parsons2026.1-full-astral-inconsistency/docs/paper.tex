@@ -1,310 +1,1155 @@
-\documentclass[11pt]{article}
-\usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm,booktabs}
-\usepackage[hidelinks]{hyperref}
-\newtheorem{theorem}{Theorem}
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb,booktabs}
+\usepackage[expansion=false]{microtype}
+\usepackage[letterpaper,textwidth=6.22in,textheight=8.8in,
+            headheight=14pt,headsep=18pt]{geometry}
+\usepackage[unicode,hidelinks,bookmarksnumbered=true,
+            bookmarksopen=true,bookmarksopenlevel=1]{hyperref}
+\setlength{\emergencystretch}{1.5em}
+\allowdisplaybreaks[1]
+\raggedbottom
+\setcounter{secnumdepth}{3}
+
+\newtheorem*{mainanswer}{Main theorem}
+\newtheorem{extension}{Theorem}
+\renewcommand{\theextension}{\Alph{extension}}
 \newtheorem{lemma}{Lemma}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
 \newcommand{\E}{\mathbb E}
 \newcommand{\Pp}{\mathbb P}
-\title{Inconsistency of the ASTRAL-Pro per-locus objective under DLCoal}
-\author{The-Anh Vu-Le}
-\date{4 December 2026}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\PL}{\mathrm{PL}}
+\newcommand{\EX}{\mathrm{SQ}}
+\newcommand{\Tr}{T_{\mathrm{true}}}
+\newcommand{\Gr}{T_{\mathrm{group}}}
+\newcommand{\Ot}{T_{\mathrm{other}}}
+\newcommand{\mrca}{\operatorname{MRCA}}
+\newcommand{\spl}[2]{#1\mid #2}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\gitpkg}[3]{\href{https://github.com/vltanh/phylogenetics-open-questions/tree/#1/answers/packages/#2}{#3}}
+
+\hypersetup{
+  pdftitle={Inconsistency of ASTRAL-Pro with correct rooting and tagging},
+  pdfauthor={Formal Phylogenetics},
+  pdfsubject={The consistency conjecture of Parsons, Liu, Dua, Markin and Molloy},
+  pdfkeywords={Species tree, ASTRAL-Pro, DLCoal, gene duplication, coalescent, quartet}
+}
+\title[Inconsistency of ASTRAL-Pro]{Inconsistency of ASTRAL-Pro\\with correct rooting and tagging}
+\author{Formal Phylogenetics}
+\subjclass[2020]{Primary 92D15. Secondary 60J80, 62F12, 05C05}
+\keywords{Species tree, ASTRAL-Pro, DLCoal, gene duplication, incomplete lineage sorting,
+quartet, statistical consistency}
+\date{}
+
 \begin{document}
+\begin{abstract}
+Parsons, Liu, Dua, Markin and Molloy conjectured that optimizing
+the ASTRAL-Pro quartet score recovers the unrooted species tree
+under gene duplication, loss and coalescence when gene trees have
+their true roots and correct duplication tags. We give a
+six-species counterexample with constant population size, for
+any fixed positive duplication and coalescence rates and any
+nonnegative loss rate. Almost surely the unique optimum is
+eventually a particular wrong tree. An unchosen sister species can
+disqualify a quartet by changing a tag. Exact counts of ancestral
+genealogies show that this effect favors grouping two pairs of
+sisters together. For trees of height $H$ tending to zero,
+internal branches of length at least $C H^2$ suffice for recovery
+at fixed rates and number of species. The quadratic order is sharp.
+In the counterexample, increasing the length of each root
+branch from zero to the length of a cherry stem produces a
+unique transition from failure to recovery. At the transition
+each leading tree wins with limiting probability one half.
+Counting every accepted copy choice separately gives a strictly
+higher threshold.
+\end{abstract}
 \maketitle
 
-\begin{abstract}
-The ASTRAL-Pro per-locus quartet objective can prefer a discordant
-species split under DLCoal, even with correct rooting and tags.
-At a shared ancestral locus with two lineages in each of two species
-and one in each of the other species, the exact anchor-LCA
-equivalence-class count favors pairing the double-lineage species.
-We realize the resulting bias in a resolved ultrametric model with
-positive duplication and loss rates and heterogeneous population
-widths. Two independent calculations of the quartet classes agree
-with the pinned ASTER Pro2 scoring routines on 10,998 ranked rooted
-histories.
-\end{abstract}
+\section{Introduction}\label{sec:intro}
 
-\section{Objective and theorem}
+\subsection{The question}
 
-Conjecture~1 of Parsons et al.\ \cite[pp.~9--10]{parsons}
-asks whether maximizing ASTRAL-Pro's ordinary objective over
-species trees is statistically consistent for the unrooted
-species topology under DLCoal, with true gene rooting and correct
-tags. Their Definition~1 tags an internal gene node as a
-duplication when a pair of copies across its child clades has a
-duplication MRCA in the true locus tree. Their model has one
-starting root locus, constant duplication and loss rates, and
-allows a branch-specific population width
-\cite[p.~5]{parsons,dlcoal}.
+A duplication can give a species more than one copy of a gene.
+For four species there can then be many ways to choose one copy
+per species, and the choices can give different unrooted trees.
+ASTRAL-Pro uses the root and duplication tags of the gene tree
+to decide which choices to count and which ones carry the same
+information. Suppose we could supply both the root and the tags
+without error. Would more and more independent gene families
+identify the species tree?
 
-Zhang et al.\ \cite[Defs.~2--6, p.~3301]{astral} count
-speciation quartets on four different species. These are the
-marked quartets for which the MRCA of each three marks is
-tagged as a speciation in the whole gene tree. The two
-anchor nodes are the degree-three nodes of the unrooted
-restriction, viewed in the full gene tree, and their joint LCA
-is the quartet's anchor LCA. The per-locus (PL) objective counts
-once for each pair of a four-species set and an anchor LCA
-supporting the candidate split, even if multiple marked copy
-choices give the same pair. We write $W_g(S)$ for this score
-on the sole four-species set and a candidate split $S$.
+Zhang, Scornavacca, Molloy and Mirarab~\cite[p.~3300]{Z}
+asked about consistency under DLCoal, the model of Rasmussen
+and Kellis~\cite{RK}. Parsons, Liu, Dua, Markin and
+Molloy~\cite[Conjecture~1]{P} singled out the problem with
+correct roots and tags and conjectured that the answer is yes.
+The target is the unrooted topology. The estimator maximizes the sum of the scores over
+all binary species trees. The conjecture assumes exact gene trees
+and the tags of~\cite[Definition~1]{P}. At a gene-tree fork,
+a \emph{single} pair of paralogs across the children suffices for
+a duplication tag. The pair can involve a species outside the
+quartet being scored.
 
-\begin{theorem}\label{thm:contra}
-For $0<\lambda\le10^{-7}$, set the common loss rate
-$\mu=\lambda^4$. Take the rooted species tree
-$((A,B),(C,D))$ with terminal lengths one and both internal
-lengths $\varepsilon=\lambda^3$. Terminal pair coalescence
-rates are one on $A$ and $C$ and two on $B$ and $D$.
-The two internal pair coalescence rates are one.
-Under DLCoal and the correct tags,
+\subsection{The answer}
+
+Consider four blocks of species
 \[
- \E[W_g(AC\mid BD)-W_g(AB\mid CD)]>\lambda^2/30000.
+ A=\{a,a'\},\qquad B=\{b\},\qquad C=\{c,c'\},\qquad D=\{d\}.
 \]
-Thus for each fixed parameter choice the probability that the
-true species tree is a maximizer of the PL objective tends
-to zero as the number of independent gene families grows.
-\end{theorem}
-
-These are positive branch lengths and positive evolutionary rates
-on a binary ultrametric species tree. Widths are expressed through
-pair coalescence rates in the same time unit. They can
-equivalently be expressed in generations by multiplying all
-lengths and effective population sizes by a common constant
-and dividing all rates by that constant. For rational $\lambda$
-the durations and population sizes can be integral after a
-large enough rescaling. The result concerns optimization with
-the stipulated root and tags, following the quantifier in
-Conjecture~1. Equal population widths and performance after
-heuristic gene rerooting are separate.
-
-\section{Exact effect of anchor-LCA agglomeration}
-
-On the histories used for the exact contribution below, all
-duplications are in terminal species branches. A gene node's
-duplication tag then says exactly that the species sets of its
-two child clades intersect. Each starting root lineage carries
-one such species label, even if it contains several already
-coalesced copies of that species. Below the species root a
-terminal-species gene subtree has no three-species MRCA.
-Consequently, on the root coalescent with terminal-only
-duplication and no above-terminal mergers below the root,
-a subtree of one species already merged below the root can be
-represented by one root label for purposes of PL scoring.
-Different copies within that subtree have identical
-qualifications, anchor LCAs, and topologies for this score.
-
-\begin{lemma}\label{lem:tally}
-Under unbounded Kingman coalescence from two lineages each
-of $A,B$ and one each of $C,D$, with the terminal-only tags,
-the PL class totals over all $2700$ ranked histories are
+Each two-species block forms a cherry. In the rooted species
+tree $((A,B),(C,D))$ let the two edges out of the root have
+length $s$. Give each block a branch of length $t$, then split
+the cherries and run all terminal lineages for a further $t^3$.
+Thus the pendant edges to $b$ and $d$ have length $t+t^3$.
+All tips have depth $H=s+t+t^3$. Write $\Tr,\Gr,\Ot$ for
+the unrooted trees keeping the cherries. Their respective
+splits on the blocks are
 \[
-\begin{array}{c|rrr}
- & AB\mid CD & AC\mid BD & AD\mid BC\\
-\hline
-\text{balanced} & 156 & 138 & 138\\
-\text{pectinate} & 296 & 282 & 282\\
-\hline
-\text{total} & 452 & 420 & 420 .
+ \spl{AB}{CD},\qquad \spl{AC}{BD},\qquad \spl{AD}{BC}.
+\]
+The middle tree puts the two cherries together
+on one side of its central edge (Figure~\ref{fig:tree}).
+
+\begin{mainanswer}
+Take a common pair coalescence rate $\kappa>0$, a duplication rate
+$\lambda>0$ and a loss rate $\mu\ge0$. For every sufficiently
+small fixed $t>0$ set $s=2t^3$. Under DLCoal with the true roots
+and correct tags, the unique maximizer of the expected ASTRAL-Pro
+per-locus score is $\Gr$. Almost surely, for all sufficiently
+large samples of independent families, $\Gr$ is the unique
+empirical maximizer. Both conclusions hold also if each accepted
+choice of copies is counted separately.
+\end{mainanswer}
+
+In particular the probability that $\Tr$ is even a maximizer
+tends to zero. This disproves Conjecture~1. The tree is binary
+and ultrametric, all branch lengths are positive and the population
+size can be the same on every edge. The small-time limit selects
+a fixed instance before the sample size tends to infinity.
+The result concerns exact score maximization. It makes no
+assumption about how software infers the root or restricts the
+search for a species tree.
+
+Even if durations must be whole generations, take $t=1/k$
+for a sufficiently large integer $k$ and multiply all durations
+by $k^3$. The root branches, cherry stems and cherry tips then
+last $2,k^2,1$ generations, respectively. Dividing all rates
+by $k^3$ leaves the distribution of the rooted, tagged gene
+tree unchanged. This amounts to multiplying the common
+effective population size by $k^3$ and rescaling the rates
+of duplication and loss.
+
+\begin{figure}[t]
+\centering
+\setlength{\unitlength}{1pt}
+\begin{picture}(410,130)
+\small
+\linethickness{.7pt}
+\put(6,37){\line(0,1){56}}
+\put(6,93){\line(1,0){44}}
+\put(6,37){\line(1,0){44}}
+\put(50,77){\line(0,1){32}}
+\put(50,21){\line(0,1){32}}
+\put(50,109){\line(1,0){97}}
+\put(50,77){\line(1,0){134}}
+\put(50,53){\line(1,0){97}}
+\put(50,21){\line(1,0){134}}
+\multiput(147,44)(0,56){2}{\line(0,1){18}}
+\multiput(147,44)(0,56){2}{\line(1,0){37}}
+\multiput(147,62)(0,56){2}{\line(1,0){37}}
+\put(189,118){\makebox(0,0)[l]{$a$}}
+\put(189,100){\makebox(0,0)[l]{$a'$}}
+\put(189,77){\makebox(0,0)[l]{$b$}}
+\put(189,62){\makebox(0,0)[l]{$c$}}
+\put(189,44){\makebox(0,0)[l]{$c'$}}
+\put(189,21){\makebox(0,0)[l]{$d$}}
+\put(6,65){\circle*{3.2}}
+\put(28,101){\makebox(0,0){$s$}}
+\put(28,45){\makebox(0,0){$s$}}
+\put(99,117){\makebox(0,0){$t$}}
+\put(99,61){\makebox(0,0){$t$}}
+\put(117,85){\makebox(0,0){$t+t^3$}}
+\put(117,29){\makebox(0,0){$t+t^3$}}
+\put(165,109){\makebox(0,0){$t^3$}}
+\put(165,53){\makebox(0,0){$t^3$}}
+\put(101,3){\makebox(0,0){Species tree}}
+\put(268,38){\line(0,1){54}}
+\multiput(238,38)(0,54){2}{\line(1,0){30}}
+\multiput(238,29)(0,54){2}{\line(0,1){18}}
+\multiput(226,29)(0,54){2}{\line(1,0){12}}
+\multiput(226,47)(0,54){2}{\line(1,0){12}}
+\put(221,101){\makebox(0,0)[r]{$a$}}
+\put(221,83){\makebox(0,0)[r]{$a'$}}
+\put(221,47){\makebox(0,0)[r]{$c$}}
+\put(221,29){\makebox(0,0)[r]{$c'$}}
+\put(268,65){\line(1,0){91}}
+\put(359,38){\line(0,1){54}}
+\multiput(359,38)(0,54){2}{\line(1,0){30}}
+\put(394,92){\makebox(0,0)[l]{$b$}}
+\put(394,38){\makebox(0,0)[l]{$d$}}
+\put(311,76){\makebox(0,0){$\spl{AC}{BD}$}}
+\put(311,3){\makebox(0,0){Selected tree $\Gr$}}
+\end{picture}
+\caption{The counterexample, with time intervals drawn out of
+scale. The two cherries survive in the selected tree. The
+central split changes.}\label{fig:tree}
+\end{figure}
+
+\subsection{When does recovery return?}
+
+Write $\PL$ for the per-locus rule of
+Zhang et al.~\cite{Z,ZC}. It counts an
+equivalence class of accepted copy choices once. Write $\EX$
+for the rule that counts each such choice. Parsons et al.\
+use the latter rule in their analysis after introducing both
+operations~\cite[p.~7, lines 151--157]{P}.
+The distinction affects where consistency starts.
+
+For the general statement let $H$ be the greatest root-to-tip
+duration. Suppress the root in the unrooted tree, adding the
+durations of its incident edges. Let $\ell$ be the least duration
+of an internal edge in this unrooted tree. Pair coalescence rates
+on the species branches may vary between $\kappa_-$ and
+$\kappa_+$, with $0<\kappa_-\le\kappa_+<\infty$.
+
+\begin{extension}[Quadratic recovery]\label{thm:global}
+Fix $n\ge4$, the rate bounds, and $\lambda,\mu\ge0$.
+There is a constant $C$ such that, for every rooted binary
+species tree on $n$ species with sufficiently small $H$ and
+$\ell\ge C H^2$, both rules recover the unrooted topology.
+Every true quartet strictly beats both alternatives in expectation.
+In particular the true topology is almost surely the unique
+maximizer for all sufficiently large samples.
+\end{extension}
+
+Here and throughout, assume strictly positive branch durations
+and correct rooting and tagging. Theorem~\ref{thm:global} is
+uniform over tree shapes. On the tree of Figure~\ref{fig:tree}
+one can locate the transition exactly in the sense of a single
+change of winner at each sufficiently small $t$. Define
+\[
+\begin{array}{c|cc}
+ r&\Delta_r&\beta_{3,r}\\ \hline
+ \PL&31/132300&1/5\\
+ \EX&1/1764&209/540
 \end{array}
+\qquad
+ U_r=\frac{\lambda^2\Delta_r}{2(\kappa+\lambda\beta_{3,r})}.
 \]
-The expected advantage of grouping the two double-lineage
-species against either other split is $8/675$.
+
+\begin{extension}[Exact transition]\label{thm:phase}
+Fix the rates of the main theorem. For every sufficiently
+small $t>0$ and each rule $r$ there is a unique $s_r(t)\in(0,t)$
+with the following properties on the interval $0<s\le t$.
+\begin{itemize}
+\item For $s<s_r(t)$ the unique population optimum is $\Gr$.
+For $s>s_r(t)$ it is $\Tr$. In both cases the same tree is
+almost surely the unique empirical optimum eventually.
+\item At $s=s_r(t)$ exactly $\Tr$ and $\Gr$ maximize the
+population score. Almost surely all empirical optimizers
+eventually lie in this pair. Each tree is uniquely optimal
+with limiting probability $1/2$.
+\end{itemize}
+The critical lengths satisfy
+\[
+ s_r(t)\sim U_r t^2,\qquad 0<s_{\PL}(t)<s_{\EX}(t).
+\]
+\end{extension}
+
+In particular a single choice $s=u t^2$ with
+$U_{\PL}<u<U_{\EX}$ yields consistency for $\PL$ and
+inconsistency for $\EX$. Taking $0<u<U_{\PL}$ gives failure
+for both, with $\ell=2s\sim2uH^2$. Hence no sufficient
+lower bound of order $o(H^2)$ works in general. The constants
+in Theorem~\ref{thm:global} need not be optimal. The equivalent
+$U_rt^2$ alone does not determine the winner at $s=U_rt^2$.
+
+\subsection{Prior work}
+
+Zhang et al.~\cite[Theorem~2]{Z} proved consistency with
+correct roots and tags for gene duplication and loss without
+incomplete lineage sorting. In the absence of duplication
+the usual multispecies coalescent gives a positive quartet
+margin. With both processes present, Markin and
+Eulenstein~\cite{ME} and Hill, Legried and Roch~\cite{HLR}
+established consistency results for quartet methods using
+unfiltered copies. Deleting choices according to tags changes
+the distribution of the votes that remain.
+
+Parsons et al.~\cite{P} identified the difficulty of comparing
+the probabilities of acceptance across genealogies. Public
+calculations by Vu-Le~\cite{V} give four-species counterexamples
+using different terminal population sizes, and compare
+agglomeration with exclusion at small duplication rates.
+Related work~\cite{V2} studies parsimony rooting and tagging,
+including a small-duplication consistency regime on fixed
+trees. We use the two-duplication count from~\cite{V} as the
+case with no unchosen sisters. Here all species can share one
+population size, and the rates stay fixed. The mixed difference
+created by unchosen sisters, the general quadratic condition
+and the finite-$t$ transition concern this distinct regime.
+
+\subsection{Proof strategy}
+
+On a quartet meeting all four blocks, a single duplication in
+one block leaves three exchangeable species. With duplications
+in two blocks the symmetry is lost. If a duplicated block is a
+cherry, the mother copy of its unchosen sister can veto an
+otherwise eligible vote. The effect of two such sisters exceeds
+the sum of their separate effects. The resulting quadratic
+advantage beats the signal on the short central branches.
+Quartets containing a complete cherry retain a stronger,
+linear signal (Section~\ref{sec:main}).
+
+For general trees a single duplication can affect several
+marks. A swap of mother copies in the ancestral genealogy and
+a separate argument inside the bounded daughter subtree show
+why a single duplication cannot produce a first-order adverse
+term (Section~\ref{sec:global}). To prove uniqueness of the
+transition, extend the central branches at the root. This
+coupling controls all secant slopes, including those over
+intervals much shorter than the critical length
+(Section~\ref{sec:phase}).
+
+\section{Proof of the main theorem}\label{sec:main}
+
+\subsection{Genealogies and votes}
+
+We use DLCoal as in~\cite[pp.~5--6]{P},
+\cite[p.~4683]{HLR} and~\cite[Methods]{RK}.
+One locus starts at the species root. Each locus splits at a
+speciation, duplicates at rate $\lambda$ and is lost at rate
+$\mu$. A duplication gives a mother and a daughter. After
+pruning losses, sample one gene copy at each surviving locus
+leaf. Backwards along each locus branch, each unordered pair
+of lineages merges at the pair rate of that branch.
+Above the root, mergers continue until one lineage remains.
+
+The daughter constraint is important. Cut the locus tree into
+the mother part and the parts below daughter edges, assigning
+each daughter edge to the part below it. Sample the genealogy
+in each daughter part conditional on completion by the top of
+its edge. A completed daughter enters its parent part as one
+lineage. The mother part uses the ordinary coalescent.
+Conditional on the locus tree this is the independent
+decomposition of~\cite[p.~763]{RK}. Equivalently the
+completion requirement on a daughter concerns its entire
+genealogy. Even a very short daughter edge can bring a whole
+clade into the parent as one lineage.
+
+Two leaves are \emph{paralogs} when their most recent common
+ancestor (MRCA) in the locus tree is a duplication. Tag a fork
+in the gene tree as a duplication if a paralog pair crosses it,
+and as a speciation otherwise. Fix a set $Q$ of four species,
+called the focal species. A \emph{choice} selects a mark, one
+gene copy, from each of them. It supplies a speciation quartet
+if every triple of marks has a speciation MRCA in the full
+gene tree. In the balanced restriction only the root of the
+restriction is tested. In the pectinate restriction the root
+and the ingroup triple MRCA are tested. The lower of the
+tested vertices, or the sole one in the balanced case, is the
+\emph{anchor LCA}. This is the common ancestor of the two
+branch points of the unrooted quartet.
+
+For an unrooted split $q$ on $Q$, let $W_r(q)$ be its weight
+in one family. Rule $\EX$ counts all its accepted choices.
+Rule $\PL$ counts distinct anchor LCAs among these choices.
+Classes are formed separately in each family and on each $Q$.
+These are the per-locus classes of~\cite[Definitions~2--6,
+Proposition~1]{Z}, with the corrected speciation
+condition~\cite{ZC}. A missing focal species gives weight
+zero. The score of a species tree $T$ in the family is
+\[
+ L_r(T)=\sum_{\abs Q=4}W_r(T|_Q),
+\]
+where restriction suppresses vertices of degree two. Empty
+families may be retained with zero scores. Conditioning on a
+nonempty family rescales all population margins by the same
+positive factor and preserves the conclusions, including
+the centered comparison at a tie.
+
+\subsection{Counting at a fork}
+
+At a speciation fork $v$, form the sets $L,R$ of focal
+species in its two child subtrees. Let $E$ contain the focal
+species in sibling subtrees along the path above $v$, taking
+a sibling only at a speciation ancestor. These sets are
+pairwise disjoint. Indeed two copies from one species are
+paralogs, and any two different cells are separated by a
+speciation. The same reasoning gives disjointness across
+the separate siblings forming $E$.
+
+For clarity we give the counting rule behind the calculation
+(cf.~\cite[Lemma~2]{Z}). A vote anchored at $v$ is possible
+precisely for
+\begin{equation}\label{eq:cells}
+ (\abs L,\abs R,\abs E)=(2,2,0),\ (2,1,1)
+ \quad\text{or}\quad(1,2,1).
+\end{equation}
+Indeed a balanced restriction needs two marks on either
+side. A pectinate restriction needs an ingroup triple split
+two to one and an exterior mark joining at a speciation.
+Disjointness forces the stated sizes. Conversely choosing
+one copy of each species in its cell passes all tests.
+The pair in a two-species cell determines the unrooted split.
+Count once at $v$ for $\PL$. For $\EX$ multiply the four
+multiplicities within their respective cells. A duplication
+fork gives no vote of its own. Its descendants can still
+supply votes.
+
+\subsection{The finite ancestral calculation}
+
+Take one focal species from each block, and call them
+$x,y,z,w$. Suppose the only locus events are duplications
+on the distinct long branches carrying $x$ and $y$, one on
+each branch. There are no ordinary mergers below the root.
+Each of the two mothers contributes one lineage for its
+marked species and, if the block is a cherry, one for the
+other species. The corresponding daughter carries the
+marked copy and any sister copy together. Write $i,j\in
+\{0,1\}$ for the indicators of the two cherries. At the root
+retain
+\[
+ M_x,D_x,M_y,D_y,z,w,
+ \qquad M_{x'}\ \text{if }i=1,\qquad M_{y'}\ \text{if }j=1.
+\]
+Here $M,D$ denote mother and daughter lineages. A fork is a
+duplication exactly when it separates $D_x$ from either of
+its mothers $M_x,M_{x'}$ within its descendants, or likewise
+for $y$. In particular $D_x$ and $M_{x'}$ can cause a
+duplication even if no selected pair across the fork consists
+of paralogs. There is no anchor inside a daughter carrying
+only one focal species.
+
+Here is a single veto in isolation. Duplicate the block of
+$x,x'$ and consider the ancestral genealogy
+\[
+ \bigl( \bigl( \bigl((D_x,y),(M_{x'},z)\bigr),w\bigr),M_x\bigr).
+\]
+Choose $x$ in the daughter, together with $y,z,w$.
+The MRCA of the first three marks separates $D_x$ from
+$M_{x'}$. Its duplication tag rejects the choice. If both
+copies of $x'$ were deleted before tagging, the retained
+mother $M_x$ would be above the tested vertices and the same
+choice would pass. This is why an unchosen species matters.
+
+For the common-daughter rows of the table, suppose the
+only locus event is a duplication and there are again no
+ordinary mergers below the root. This duplication
+precedes the split of the species $x,y$ and has
+$m=2$ or $3$ descendants in total, with exactly $x,y$ focal.
+Retain their common daughter, both marked mothers, $z,w$ and
+the remaining mother if $m=3$. The daughter conflicts with
+every mother in the duplicated clade. It carries two focal
+species and so still has no internal anchor.
+
+In both calculations other unmarked lineages are neutral.
+Deleting them leaves the genealogy of the retained lineages
+Kingman distributed~\cite{K}. To see this, keep track of
+lineages carrying retained descendants. Until the next
+merger between two of them, each such pair continues to
+merge at the same rate, irrespective of mergers with
+unmarked lineages. Forks suppressed by the deletion cannot
+be tested triple MRCAs, and the removed leaves participate
+in no paralog pair. This argument applies to the ordinary
+ancestral population. Pruning an arbitrary unmarked leaf
+before assigning tags need not preserve the votes.
+
+\begin{table}[t]
+\centering
+\caption{Exact totals over ranked ancestral histories. The
+columns headed $xy$ count $\spl{xy}{zw}$. Each column headed
+$xz$ gives the total for \emph{each} of the other two
+resolutions, by exchange of $z$ and $w$.}\label{tab:counts}
+\smallskip
+\begin{tabular}{lrrrrr}
+\toprule
+& &\multicolumn{2}{c}{Per locus}&\multicolumn{2}{c}{Exclusion alone}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Input & Histories & $xy$ & $xz$ & $xy$ & $xz$\\
+\midrule
+Distinct, $00$ & $2\,700$ & $452$ & $420$ & $944$ & $824$\\
+Distinct, $10$ or $01$ & $56\,700$ & $6\,866$ & $6\,195$ & $13\,222$ & $10\,774$\\
+Distinct, $11$ & $1\,587\,600$ & $145\,794$ & $126\,662$ & $262\,848$ & $195\,420$\\
+\midrule
+Common, $m=2$ & $180$ & $62$ & $8$ & $119$ & $8$\\
+Common, $m=3$ & $2\,700$ & $652$ & $112$ & $1\,157$ & $112$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Here are precise finite recursions for Table~\ref{tab:counts}.
+With $k$ entering lineages the number of possible merger
+sequences is
+\[
+ N_k=\prod_{j=2}^k\binom{j}{2}
+       =\frac{k!(k-1)!}{2^{k-1}},
+\]
+and every sequence has probability $1/N_k$. For a nonempty
+set $V$ of lineages let $\mathcal H(V)$ list rooted trees
+with multiplicities. For a singleton use its leaf with
+multiplicity one. For each unordered bipartition $I,J$ of
+$V$ into nonempty sets, take one element $(l,u)$ of
+$\mathcal H(I)$ and one $(r,v)$ of $\mathcal H(J)$ and list
+\begin{equation}\label{eq:graft}
+ \left((l,r),\ \binom{|V|-2}{|I|-1}uv\right).
+\end{equation}
+The binomial counts the possible interleavings before
+the last merger. This proves the recursion by induction.
+
+For each listed tree start at the root with empty exterior.
+At a fork with child sets $L,R$, apply~\eqref{eq:cells} if
+the fork is a speciation, and then descend into the two
+children with exteriors $E\cup R$ and $E\cup L$, carrying
+the copy multiplicities as well. At a duplication descend
+with $E$ unchanged on both sides. Multiply the resulting
+votes by the multiplicity in~\eqref{eq:graft} and sum.
+This gives the table. The integer recursion is evaluated
+in Lean~\cite{lean}. An independent enumeration of actual
+copy choices and triple ancestors gives the same counts.
+On the expanded gene trees with the specified roots and tags,
+both the tripartition and local support routines of
+ASTER~\cite{Z2,aster} give the per-locus counts when only
+the four focal species are colored.
+
+Let $g_{ij,r}$ be the first column of votes minus the second
+for rule $r$, divided by the history count in the corresponding
+distinct row. Define $\beta_{m,r}$ in the same way on the
+common rows. For example, $g_{00,\PL}=8/675$. The entries give
+\begin{equation}\label{eq:diff}
+ \begin{aligned}
+ \Delta_r&=g_{11,r}+g_{00,r}-2g_{10,r},\\
+ (\Delta_{\PL},\Delta_{\EX})&=(31/132300,1/1764),\\
+ (\beta_{2,\PL},\beta_{2,\EX})&=(3/10,37/60),\\
+ (\beta_{3,\PL},\beta_{3,\EX})&=(1/5,209/540).
+ \end{aligned}
+\end{equation}
+The decisive sign is $\Delta_r>0$. A positive $g_{00,r}$
+alone would give no preference here, since every pair
+of blocks has the same chance of being hit.
+
+\subsection{Counting rare histories without truncating the model}
+
+The number of copies in a family is unbounded. We give a
+common construction for the counterexample and the recovery
+bound. Put $R=n(\lambda+\mu)$ and suppose first that $R>0$.
+Run a clock forward through the tree from time zero to $H$.
+After $j$ proposals give it rate $(j+1)R$. Assign each live
+locus a slot among $n(j+1)$ slots. There is room since on any
+branch at most $j+1$ copies of a species can be present and
+distinct current species branches have disjoint descendant
+sets. At a proposal choose a slot uniformly. If active, duplicate
+it with probability $\lambda/(\lambda+\mu)$ and lose it
+otherwise. Inactive slots have no effect. Advance $j$ in
+either case. Split live loci at speciation times as usual.
+
+Each active locus has exactly the required birth and loss
+intensities, even after a rejection. For example the total
+hazard of an accepted event with $a$ active loci is
+$a(\lambda+\mu)$ throughout any interval on which the active
+set stays fixed. Multiplying the exponential holding densities
+and the last survival probability gives the joint density of
+$K=k$ proposals and their times $0<x_1<\dots<x_k<H$,
+\[
+ k!R^k\exp\left(-(k+1)RH+R\sum_{i=1}^k x_i\right).
+\]
+Integration over the ordered simplex gives
+\begin{equation}\label{eq:geom}
+ p_k(H)=\Pp(K=k)=e^{-RH}(1-e^{-RH})^k .
+\end{equation}
+The probabilities sum to one, which also rules out explosion.
+Conditional on $K=k$ the times are the order statistics of
+independent draws of density $R e^{Rx}/(e^{RH}-1)$.
+In particular the joint probability of $k$ proposals, all in
+a given interval $[x,x+d]\subseteq[0,H]$, is
+\begin{equation}\label{eq:window}
+ e^{-(k+1)RH}\big(e^{R(x+d)}-e^{Rx}\big)^k.
+\end{equation}
+
+On $K=k$ each weight, and the absolute difference of any
+two weights on a quartet, is at most $(k+1)^4$. This bounds
+both rules since classes are images of copy choices.
+Equation~\eqref{eq:geom} thus gives finite moments of every
+order. For $z=RH\le 1/32$ we will use
+\begin{equation}\label{eq:tail}
+ \sum_{k\ge3} p_k(H)(k+1)^4\le512z^3.
+\end{equation}
+Indeed $p_k(H)\le z^k$ and successive terms of
+$z^k(k+1)^4$ have ratio at most $16z$ for $z>0$.
+
+For $k\le2$, conditional on the locus tree, generate the
+ordinary coalescent below the species root by thinning a
+Poisson clock of rate $M=(3n)^2\kappa_+$. At any time there
+are at most $3n$ gene lineages, so each eligible pair can be
+chosen with probability equal to its rate divided by $M$,
+with the unused probability assigned to a null step. The
+clock is independent of the locus proposals. The same
+construction works for arbitrary $k$ using rate
+$M_k=((k+1)n)^2\kappa_+$. These clocks refer only to
+ordinary mergers. The bounded daughter subtrees complete
+even on the event of no clock points. Treating a required
+daughter merger as rare would change the leading term.
+
+\subsection{Transversals}
+
+Call $Q$ a \emph{transversal} if it meets every block.
+Use the same capital letters for the representatives on
+such a quartet. Fix a rule $r$ and write $W=W_r$. In this
+section $s=2t^3$ and $\kappa_-=\kappa_+=\kappa$.
+We claim that on every transversal
+\begin{equation}\label{eq:mainmargin}
+ \begin{aligned}
+ \E[W(\spl{AC}{BD})-W(\spl{AB}{CD})]
+      &=\lambda^2\Delta_r t^2+O(t^3),\\
+ \E[W(\spl{AC}{BD})-W(\spl{AD}{BC})]
+      &=\lambda^2\Delta_r t^2+O(t^3).
+ \end{aligned}
+\end{equation}
+All error constants may depend on the fixed rates.
+Call $[s,s+t]$ the middle interval. Outside it the total
+duration is $3t^3$. By~\eqref{eq:window} histories with
+one or two proposals and any proposal outside the middle
+have probability $O(t^3)$. Histories with more proposals
+contribute $O(t^3)$ by~\eqref{eq:tail}. Among those with
+at most two proposals, an ordinary clock point in the
+initial interval of length $s$ costs $O(t^3)$ as well.
+In each probability bound with $k\le2$, the copy bound
+turns the same estimate into a bound on the score contribution.
+
+Suppose the initial interval has no ordinary clock point.
+With no proposal, each block contributes one marked
+lineage at the root. An unmarked sister can have joined it.
+The marked restriction is uniform over splits.
+
+With one middle proposal, still exclude only initial clock
+points. A loss of a mark makes all votes zero.
+Otherwise at least three blocks each have one marked
+lineage, carrying no conflict with any other lineage.
+Permuting these three lineages in the ancestral Kingman
+genealogy preserves its law. It cycles the three quartet
+weights, so every contrast has mean zero. This remains true
+if the affected copies have coalesced below the root. Keep
+the whole subtree on their carrier when counting copy choices.
+Discarding all ordinary mergers on a one-proposal history
+would cost order $t^2$, which is too large here.
+
+On two middle proposals the probability of any ordinary
+clock point jointly with the proposals is $O(t^3)$. Suppose
+there is none. Unless births occur in distinct blocks,
+a mark is missing or the same permutation argument applies.
+In particular nested duplications in one block may put
+unequal numbers of copies on its different carriers. The
+permutation fixes all of them.
+
+For two specified distinct blocks the probability of births
+in them, in either order, conditional on the two middle
+proposals, is
+\[
+ 2\,\frac{\lambda}{R}\,\frac{\lambda}{2R}
+       =\left(\frac{\lambda}{R}\right)^2.
+\]
+The joint probability of exactly these births and no
+ordinary clock point is therefore
+$\lambda^2t^2+O(t^3)$ by~\eqref{eq:window}. The conditional
+contrasts are the distinct rows of Table~\ref{tab:counts}.
+Both $AC$ and $BD$ favor $\Gr$, with effects $g_{11,r}$
+and $g_{00,r}$. Both $AB$ and $CD$ favor $\Tr$, each with
+effect $g_{10,r}$. The other two pairs contribute zero to
+this comparison. Interchanging $B,D$ gives the other
+comparison. This proves~\eqref{eq:mainmargin}.
+
+\subsection{Quartets containing a cherry}
+
+If $Q$ contains $h\in\{1,2\}$ complete cherries, let $q$
+be its true split and $q'$ either alternative. Then
+\begin{equation}\label{eq:cherry}
+ \E[W(q)-W(q')]=h(\kappa+\lambda\beta_{2,r})t+O(t^2).
+\end{equation}
+With no proposals and no initial clock point, the probability
+that at least one of the $h$ pairs merges during the middle
+interval is $1-e^{-h\kappa t}$. Such a merger forces $q$.
+Otherwise the marks at the root are exchangeable after
+neutral lineages are omitted. The conditioning event has
+probability $1-O(t)$, giving the first term.
+
+With one middle proposal and no ordinary clock point anywhere
+below the root, a birth in any specified complete block
+has joint probability $\lambda t+O(t^2)$. The common daughter
+row for $m=2$ gives the second term. In every other case
+with these clock restrictions, a mark is missing or three
+ordinary marks can be permuted. In particular the sister
+of a lone marked species in a duplicated block stays with
+that block in this argument. An ordinary clock point jointly
+with one proposal costs $O(t^2)$, and two or more proposals
+contribute $O(t^2)$. This proves~\eqref{eq:cherry}.
+
+\subsection{From quartets to the optimum}
+
+On every quartet the split of $\Gr$ strictly beats both
+alternatives in expectation for all sufficiently small $t$.
+All these inequalities hold simultaneously since the set of
+quartets is finite. Distinct binary trees differ on a quartet.
+Indeed each edge split of one tree must be compatible with
+all those of the other if there is no quartet witness to an
+incompatibility. Maximality of the compatible split family
+then gives equality of the trees. Summing over quartets
+therefore makes $\Gr$ the unique population maximizer.
+
+The independent families have integrable score differences
+by~\eqref{eq:geom}. The strong law, simultaneously for the
+finite set of competitors, proves the almost sure assertion.
+The probability of a unique victory then tends to one by
+bounded convergence. This proves the main theorem.
+
+\section{Recovery on short trees}\label{sec:global}
+
+The estimate~\eqref{eq:tail} readily handles multiple
+duplications. A single proposal has probability of order
+$H$. Bounding its entire effect in absolute value would
+lose a power of $H$. The next lemma is the reason a quadratic
+condition suffices.
+
+\begin{lemma}[One duplication]\label{lem:one}
+Fix a quartet and a birth on a specified branch, with no
+other locus events. Suppose the ordinary coalescent below
+the species root makes no mergers, as realized by requiring
+no ordinary clock points. Leave the bounded daughter
+genealogy and the ancestral coalescent random. Under either
+rule, the expected weight of the true quartet is at least
+that of each alternative.
 \end{lemma}
+
 \begin{proof}
-Independently of times in the unbounded ancestral population,
-the next pair of extant lineages is uniform. There are
-$\binom62\binom52\binom42\binom32\binom22=2700$
-equiprobable merger histories. We evaluate each ranked history
-as follows.
+Let $S$ be the species descending from the birth. One
+mother lineage per species and the single completed daughter
+$D_*$ enter the root population. The only conflicts there
+are between $D_*$ and mothers of species in $S$. If at most
+one focal species belongs to $S$, permutation of three
+unaffected marks gives equality. Otherwise label the
+focal species so that $x,y\in S$ and the true quartet is
+$\spl{xy}{zw}$. This is possible since $S$ is a clade.
+For three affected species take the resolving pair in the
+restricted triple. Compare with $\spl{xz}{yw}$, interchanging
+names within pairs as needed.
 
-For each marked choice, assign the two-child intersection
-tags on the full tree and restrict to the marks. The balanced
-shape tests just its root tag and its anchor LCA is that root.
-For the pectinate shape, the quartet root and triple root must
-both have speciation tags. Its anchor LCA is the triple root:
-the two unrooted degree-three vertices of the restriction are
-the triple root and the inner cherry node. At each accepted
-anchor count the indicated split once. Summing unit counts
-over the possible next pairs in each forest of rooted
-subtrees and iterating until one tree remains gives the
-displayed totals.
+\smallskip
+\noindent\emph{Anchors in the root population.}
+A discordant vote anchored there can use only mothers.
+Indeed, if a selected copy comes from $D_*$, this lineage
+lies in one of the cells in~\eqref{eq:cells}. Every
+selected species in $S$ must then occur in the same cell.
+A mother of such a species in any other cell would be
+separated from $D_*$ by a tested fork. The cell has room
+for at most two species. They must be $x,y$ and give the
+true split.
 
-The second calculation uses Zhang et al.\ \cite[Lemma~2,
-p.~3302]{astral}. At a speciation vertex $w$ use the
-species sets $L,R$ of its children and the set $E$ of
-species represented outside $w$ at a leaf $z$ for which
-the MRCA of $w,z$ is a speciation. Compute the sets $L,R$
-bottom-up and update $E$ top-down by adjoining the sibling
-set at each speciation ancestor. Under the terminal-only
-tags the three sets $L,R,E$ are pairwise disjoint. Thus for
-the sole four-species set the balanced vote at $w$ uses
-two species in $L$ and two in $R$. A pectinate vote uses
-two species from one child, one from the other, and the fourth
-from $E$. The side with two species gives the split.
-These tests count precisely one class per qualifying anchor.
-The two bundled calculations agree per history, including the
-shape of each class. The expected contrast follows by dividing
-$452-420$ by $2700$.
+There is just one all-mother choice. On a genealogy where
+it gives $\spl{xz}{yw}$ and is accepted, the MRCA of the
+$x,y$ mothers is a tested speciation. They lie on opposite
+sides of the split, so this MRCA has at least three marks
+below it. It cannot contain $D_*$, since $D_*$ would conflict
+with the mother in the opposite child. The clade at this
+MRCA contains $x,y$ and at least one of $z,w$. Thus a
+clade excluding $D_*$ contains the $y,z$ mothers or the
+$x,w$ mothers.
+
+Whenever the first condition holds, interchange the $y,z$
+mothers. Otherwise, if the second holds, interchange the
+$x,w$ mothers. The chosen condition survives the swap, and
+in the second case the positions of $y,z$ do not move.
+This defines an involution on the union of the two events.
+It preserves the law of the ranked ancestral tree. It
+preserves every tag since the swapped mothers lie together
+in a clade excluding $D_*$, and each ancestor of that clade
+sees both in the same child. It also preserves acceptance
+of the all-mother choice and exchanges the two splits under
+comparison. Each ancestral history giving a discordant vote
+is therefore matched to one giving at least one true vote.
+This works even for $\PL$, since only one discordant choice
+was possible.
+
+\smallskip
+\noindent\emph{Anchors inside the daughter.}
+With two affected marks there is none. With three, an
+internal vote requires all three daughter copies. The
+outside mark is eligible precisely when it meets the
+daughter at a speciation. This test depends only on the
+ancestral tree. With four, all four copies must come
+from the daughter, since an outside mother joining three
+daughter copies would give a duplication at the upper
+test. Thus the remaining contribution is the contrast in
+a bounded triple or quartet, multiplied by a nonnegative
+eligibility indicator independent of that genealogy.
+
+Follow the coalescent in the daughter backwards. Before
+the first population containing at least three focal
+species, any merger between two marked lineages fixes the
+true split. A marked lineage may carry any number of
+unmarked attachments. If no such merger has occurred,
+at least three distinct marked lineages enter a common
+population together. Conditional on the history to that
+point, permuting those lineages preserves the law of the
+future, including the requirement that \emph{all} lineages
+coalesce by the deadline. It permutes the three possible
+resolutions transitively, even if a fourth marked lineage
+joins later. The conditional contrast on this event is
+therefore zero. The forced true resolution on its complement
+proves the required inequality. No sampling consistency
+under the daughter constraint is needed.
 \end{proof}
 
-With at most one species having multiple lineages at the
-root, the score has the split symmetry induced by permuting
-the three other, singleton-lineage, species. Their labels
-are interchangeable in the ancestral genealogy and the
-permutation acts transitively on the three splits. The same
-conclusion holds if some singleton lineages are represented
-by several descendants that already coalesced below the root,
-because their anchor classes are unaffected as described above.
+\subsection{Proof of Theorem~\ref{thm:global}}
 
-\section{Realization in the complete model}
+Write $R=n(\lambda+\mu)$, $M=(2n)^2\kappa_+$ and $z=RH$.
+Take $z\le1/32$ and $2\kappa_-H\le1$. On a specified
+quartet let $G$ denote the true weight minus that of an
+alternative. With no proposals, the expected contrast
+equals $1-e^{-L}$, where $L$ is the quartet's internal
+length in coalescent units. Indeed prior to the first
+population containing at least three focal species, the
+paths carrying pairs of marks give total pair exposure
+$L$. The ordinary coalescent restricts to the marks, so
+the probability of no marked merger over these paths is
+$e^{-L}$. As in Lemma~\ref{lem:one} the remaining contrast
+in that case is zero. This argument covers both balanced
+and pectinate restrictions.
 
-We restate the bounds on rare histories needed from the
-exclusion-only calculation \cite{raw}. They apply unchanged to
-the PL score: for any gene family, each candidate's number of
-classes and the absolute contrast are bounded by
-$C=\prod_i Z_i$, where $Z_i$ are its terminal copy counts.
-The two-event contribution must be recomputed for the PL
-objective.
-
-For the reference with no internal lengths and no losses,
-the terminal locus populations grow independently by pure
-birth for time one. Let $p_c$ be the probability a terminal
-of pair coalescence rate $c$ has exactly one duplication
-and its two copies are still distinct on entry to the root.
-A duplication at elapsed forward time $t$ has density
-$\lambda e^{-\lambda t}e^{-2\lambda(1-t)}$ with
-no other births. Its daughter edge has only one sampled
-lineage, so its bounded coalescence condition is automatic.
-After the backward passage through that duplication, there
-are two lineages in the mother population for time $t$.
-Hence
+The internal path contains at least one unrooted internal
+edge. Hence $L\ge x=\kappa_-\ell$, with $0<x\le1$ because
+$\ell\le2H$. Since $1-e^{-x}\ge x/(1+x)$ and $e^{-z}>1/2$,
 \[
- p_c=\lambda e^{-2\lambda}\int_0^1 e^{(\lambda-c)t}\,dt.
+ \E[G\one_{\{K=0\}}]\ge e^{-z}(1-e^{-x})>x/4.
 \]
-With at most two births, the only asymmetric case has one
-birth on each of two distinct terminals with both pairs
-still separate at the root. The double-lineage species
-are then the two species with births. The other two
-terminals have no births. The pairs $AC$ and $BD$ favor
-$AC\mid BD$, the pairs $AB$ and $CD$ favor $AB\mid CD$,
-and $AD$ and $BC$ give no contrast between these alternatives.
-By Lemma~\ref{lem:tally} the reference truncated contrast is
+For $R=0$ the argument ends here. For $K=1$ use the
+ordinary clock of rate $M$. On the event with no point
+the contribution is nonnegative by Lemma~\ref{lem:one}.
+A loss either erases a mark or leaves a symmetric ancestral
+calculation, and an inactive slot does the latter. The
+joint probability of one proposal and an ordinary clock
+point is at most $z M H$. The absolute contrast is then
+at most $16$. Consequently
+\begin{align}
+ \E G &> x/4-16z M H-81z^2-512z^3 \notag\\
+      &\ge x/4-(16RM+97R^2)H^2 .\label{eq:bound}
+\end{align}
+The last two error terms in the first line use $K=2$
+and~\eqref{eq:tail}. We can take
 \[
-  H=\frac{8}{675}e^{-2\lambda}(p_1-p_2)^2
-   > \frac{\lambda^2}{10800}.
- \tag{1}
+ C=\frac{4(16RM+97R^2)}{\kappa_-}.
 \]
-For the lower bound use
-$\int_0^1(e^{-t}-e^{-2t})\,dt=(1-e^{-1})^2/2>1/8$
-and $e^{-6\lambda}>1/2$.
+All expected comparisons are then strict. Summation and the
+strong law as in Section~\ref{sec:main} prove the theorem.
 
-For completeness, the remaining terms are controlled as
-follows.
-\begin{itemize}
-\item For at least three terminal births in the reference,
-write $q=1-e^{-\lambda}\le\lambda$. The weighted count bound
-is $e^{-4\lambda}\sum_{s\ge3}\binom{s+7}{7}q^s<121\lambda^3$,
-by the four geometric counts. The first summand's binomial
-coefficient is $120$ and the successive ratio is at most
-$11q/4$.
-\item The probability of no interior births in the resolved
-tree is $p_I=e^{-2\lambda\varepsilon}\ge1/2$. Conditional on
-this event, the terminal histories have the reference law.
-For at most two terminal births, there are at most six
-lineages and at most four quartet choices. The probability
-of a merger on the two interior edges is bounded by
-$15\varepsilon$, since the sum of their pair hazards is at
-most $15$. Couple root draws in the absence of those mergers.
-The conditional contrast then differs from the reference
-two-event contribution by at most $120\varepsilon$ for
-these histories. The at least three terminal birth remainder
-is still bounded by $121\lambda^3$.
-\item On interior-birth histories, set $x=\lambda\varepsilon$ and
-$u=e^{-x}$. The counts on the interior edges are independent
-geometric with success $u$. The two terminal means on either
-side are both $M e^\lambda$ given ancestral count $M$.
-This gives an absolute contribution bounded by
-$e^{4\lambda}[((2-u)/u^2)^2-u^2]\le22\lambda\varepsilon$,
-using $(2-u)/u^2\le1+4x$, $u^2\ge1-2x$, and
-$e^{4\lambda}\le2$.
-\item Couple positive losses by Poisson marking on the
-pure-birth locus branches and pruning lost subtrees.
-With no mark the two scores can be coupled exactly.
-Otherwise the difference is at most $2C$ for the
-pure-birth count. If $L=\sum_i Z_i$, total locus length is
-at most $(1+\varepsilon)L\le2L$. Thus the error is bounded
-by $4\mu\E L^5$. Each $Z_i$ marginally has geometric
-success $e^{-\lambda(1+\varepsilon)}$ and fifth moment at
-most two (successive summand ratio at most
-$32\lambda(1+\varepsilon)<1/2$).
-Then $\E L^5\le4^4\sum_i\E Z_i^5\le2048$, giving error
-at most $8192\mu$.
-\end{itemize}
-The conditional score lower bound
-$\lambda^2/10800-120\varepsilon-121\lambda^3$ is positive,
-permitting multiplication by the lower bound $1/2$ on $p_I$.
-After substituting $\varepsilon=\lambda^3$, $\mu=\lambda^4$,
-the full expected contrast divided by $\lambda^2$ is bounded
-below by
+\section{Locating the transition}\label{sec:phase}
+
+\subsection{The two comparisons}
+
+Return to the species tree in Figure~\ref{fig:tree},
+allowing $0\le s\le t$. We use $s=0$ only as a limiting
+experiment with the four blocks meeting simultaneously.
+Fix a rule and suppress $r$ from the notation. For one
+transversal write
 \[
- \frac1{21600}-\frac{241}{2}\lambda-(22+8192)\lambda^2
- >\frac1{30000}.
+ \begin{aligned}
+ F(t,s)&=\E[W(\spl{AB}{CD})-W(\spl{AC}{BD})],\\
+ J(t,s)&=\E[W(\spl{AB}{CD})-W(\spl{AD}{BC})].
+ \end{aligned}
 \]
-The strong law applies to the finite-mean score differences.
-This proves Theorem~\ref{thm:contra}. A family missing one of the
-four species gives zero contrast, so conditioning on the presence
-of all species preserves its sign.
+All transversals give the same comparisons by symmetry
+within the cherries. For each of the other quartets the
+resolving path has duration at least $t$. Since $H\le3t$
+for $t\le1$, the proof of~\eqref{eq:bound} with $x=\kappa t$
+gives strictly positive true margins there, uniformly over
+this range of $s$ for sufficiently small $t$.
 
-\section{Source-score checks}
+\begin{lemma}[Uniform increments]\label{lem:slope}
+For $V=F$ and $V=J$,
+\[
+ \lim_{t\downarrow0}
+ \ \sup_{0\le s<s+d\le t}
+ \left|\frac{V(t,s+d)-V(t,s)}{d}
+      -2(\kappa+\lambda\beta_3)\right|=0 .
+\]
+\end{lemma}
 
-The exact per-history equality was verified in 10,998 cases,
-covering four singleton species, one with two or three lineages,
-and each possible pairing of two double-lineage species.
-A test harness builds known-root known-tag inputs for the
-\texttt{Tripartition} and \texttt{Quadrupartition} classes of the
-pinned ASTER Pro2 source \cite{aster}. For each four-species
-candidate, it sums the two candidate tripartition weights and
-also reads the four-color support counts. Both agree with the
-definition-based class count for every case. The harness
-exercises the scoring classes directly with model-correct
-rooting and tagging.
+\begin{proof}
+Let $H=s+t+t^3$ and prepend an interval of duration $d$
+on each root branch. Thus the new height is $H+d$. Split
+the expectation by proposal count, with $V_k$ denoting
+the contribution including its probability. The no-proposal
+term is
+\[
+ V_0(t,s)=e^{-RH}(1-e^{-2\kappa s}).
+\]
+There are two resolving branches carrying a pair on a
+transversal. The derivative in $s$ of this expression tends
+uniformly to $2\kappa$.
 
-The earlier positive restricted-parameter results for ASTRAL-Pro
-\cite{partial} concern retained species-quartet signal when
-duplication is small relative to a fixed internal coalescent
-length. Here the interior lengths shrink as $\lambda^3$ across
-the parameter family, and each parameter choice is fixed before
-taking the number of independently sampled families to infinity.
+For $k\ge1$ the mass with $k$ proposals and none in the
+added interval is $e^{-Rd}p_k(H)$. On this event use the
+same locus history below the interval, including the
+same daughter genealogies. All their deadlines relative
+to the old tree are unchanged. The newly available
+ordinary mergers are dominated by a clock of rate $M_k$.
+When it has no points, use the same ancestral Kingman
+genealogy as well. This coupling bounds the change between
+this part of the new term and the entire old $k$th term,
+after division by $d$, by
+\begin{equation}\label{eq:carried}
+ (k+1)^4 (R+2M_k)p_k(H).
+\end{equation}
+Here the $R$ accounts for the factor $e^{-Rd}$, while
+the $2$ allows both signs on the exceptional event.
 
-\begin{thebibliography}{7}
-\bibitem{parsons}
-R. A. Parsons, Y. Liu, P. Dua, A. Markin and E. K. Molloy.
-On the correctness of gene tree tagging under a unified
-model of gene duplication, loss, and coalescence.
-bioRxiv, version 2 (12 April 2026).
-\href{https://doi.org/10.64898/2026.01.20.700722}{doi:10.64898/2026.01.20.700722}.
-\bibitem{astral}
-C. Zhang, C. Scornavacca, E. K. Molloy and S. Mirarab.
-ASTRAL-Pro: Quartet-Based Species-Tree Inference despite
-Paralogy. Molecular Biology and Evolution 37(11), 3292--3307 (2020).
-\href{https://doi.org/10.1093/molbev/msaa139}{doi:10.1093/molbev/msaa139}.
-\bibitem{dlcoal}
-M. D. Rasmussen and M. Kellis. Unified modeling of gene
-duplication, loss, and coalescence using a locus tree.
-Genome Research 22(4), 755--765 (2012).
-\href{https://doi.org/10.1101/gr.123901.111}{doi:10.1101/gr.123901.111}.
-\bibitem{raw}
-Formal Phylogenetics research draft. Inconsistency of exclusion-only
-quartet scoring under DLCoal.
-\href{https://github.com/vltanh/phylogenetics-open-questions/pull/1903}{Draft PR 1903} (2026).
+The mass with at least one new proposal and $k$ in total is
+\[
+ b_k=p_k(H+d)-e^{-Rd}p_k(H).
+\]
+By~\eqref{eq:geom}, factoring the difference of two $k$th
+powers gives
+\begin{equation}\label{eq:new}
+ 0\le b_k/d\le R k [R(H+d)]^{k-1}.
+\end{equation}
+In particular $b_1/d\to R$ uniformly, since
+$b_1=e^{-R(2H+d)}(1-e^{-Rd})$.
+
+Conditional on this sole proposal being new, first require
+no ordinary clock point below the new root, using the
+rate $(3n)^2\kappa$ as in Section~\ref{sec:main}. A birth on
+either side has probability $\lambda/R$ per side. On each
+side it affects two focal species and the unchosen sister
+in that block, giving exactly the common row $m=3$.
+A loss destroys the quartet and a miss gives zero mean.
+The conditional expected contrast is therefore
+$2(\lambda/R)\beta_3$ in the absence of a clock point.
+Allowing points changes this by $O(H+d)$ since the scores
+are bounded on $K=1$. The new-proposal part of the first
+secant thus tends to $2\lambda\beta_3$.
+
+Every term in~\eqref{eq:carried} tends uniformly to zero
+and so does $(k+1)^4 b_k/d$ for $k\ge2$. For $R(H+d)\le1/2$,
+both are bounded by a fixed polynomial in $k$ times $2^{-k}$.
+Summation proves the assertion. The coupling avoids any
+differentiation of conditional daughter distributions.
+\end{proof}
+
+\subsection{Crossing and ordering}
+
+Set $b=2(\kappa+\lambda\beta_3)>0$. For small $t$ all
+secant slopes of $F$ and $J$ on $[0,t]$ lie between $b/2$
+and $2b$. Both functions are continuous and strictly
+increasing. Exchanging $B$ and $D$ gives $J(t,0)=0$, so
+the other mixed arrangement loses to the true one at every
+positive $s$. By~\eqref{eq:mainmargin},
+\[
+ F(t,2t^3)=-\lambda^2\Delta t^2+O(t^3)<0 .
+\]
+The lower bound on slopes gives $F(t,t)>0$. There is
+a unique zero $s_r(t)$, and applying Lemma~\ref{lem:slope}
+between $2t^3$ and this zero yields
+\[
+ s_r(t)=2t^3+
+     \frac{\lambda^2\Delta_r t^2+O(t^3)}
+          {2(\kappa+\lambda\beta_{3,r})+o(1)}.
+\]
+Equation~\eqref{eq:diff} gives
+$\Delta_{\PL}<\Delta_{\EX}$ and
+$\Delta_{\PL}\beta_{3,\EX}<\Delta_{\EX}\beta_{3,\PL}$.
+Cross multiplication gives $U_{\PL}<U_{\EX}$ for every
+positive $\lambda,\kappa$, proving the strict ordering
+of the critical lengths for small $t$.
+
+\subsection{At and away from equality}
+
+Below the crossing, the grouped split beats the true
+split, which beats the other mixed split. Above it, the
+true split wins both comparisons. Along with the strict
+margins on quartets containing cherries, this proves the
+strict cases by the argument of Section~\ref{sec:main}.
+
+At equality, any tree losing a cherry loses a quartet
+containing that cherry. Indeed two species form a cherry
+precisely when every quartet containing them pairs them.
+Among trees retaining both cherries there are just the
+three arrangements of the blocks. The other mixed tree
+loses every transversal to either leader. Hence precisely
+$\Tr,\Gr$ tie, and all other trees eventually lose almost
+surely.
+
+In one family put $X=L_r(\Tr)-L_r(\Gr)$. Its mean is zero
+and its second moment is finite by~\eqref{eq:geom}.
+Its variance is positive. On the event $K=0$, of positive
+probability, each transversal has conditional mean contrast
+$1-e^{-2\kappa s}$. All other quartets cancel between the
+two trees, so
+\[
+ \E[X\mid K=0]=4(1-e^{-2\kappa s})>0.
+\]
+Thus $X$ cannot vanish almost surely. Here it matters that
+$K$ is the same proposal count on every quartet of the
+family. By the central limit theorem for the
+independent \emph{families}, the sum has each strict sign
+with limiting probability $1/2$. The probability of a sample
+tie tends to zero, since the limiting normal law has no
+atom at zero. This proves Theorem~\ref{thm:phase}.
+
+\section{Discussion}
+
+\subsection{The role of the tags}
+
+In the counterexample every quartet containing a complete
+cherry points in the correct direction. The error occurs
+on a quartet of representatives. Removing their unchosen
+sisters before tagging would remove the very conflicts
+that distinguish the rows of Table~\ref{tab:counts}.
+Thus even an analysis aimed at a single quartet may have
+to retain other species. Agglomeration helps in this
+example by lowering the critical length. It does not
+remove the bias.
+
+\subsection{Open questions}
+
+What is the smallest number of species allowing failure
+with a common population size and contemporaneous tips?
+The construction here uses six. In a four-species
+radiation with equal terminal durations the distinct rows
+all have type $00$ and the displayed mixed difference
+mechanism is absent. A general consistency proof in that
+case would have to address daughter constraints and
+coalescence within the terminal branches.
+
+A second question is whether the separating surface on
+larger trees can be computed from local information.
+Lemma~\ref{lem:one} eliminates an adverse one-birth term.
+A description of how two births interact across overlapping
+clades could give a criterion for recovery on a specified
+short tree. The critical length in Theorem~\ref{thm:phase}
+is defined by the exact expectation. A direct method for
+evaluating this expectation outside the short-tree regime
+would help determine whether further changes of winner
+are possible.
+
+\subsection{AI use}
+
+Generative AI was used extensively in the literature search,
+mathematical development, proof checking, writing, programming
+and Lean formalization. This includes the construction with
+a common population size and the recovery and transition
+arguments. No human verification of the arguments is claimed.
+
+\subsection{Lean formalization}
+
+The Lean~4 library \texttt{LocusQuartets}~\cite{lean} represents
+unrooted trees by maximal compatible families of splits. It
+counts copy choices and anchor classes on ranked genealogies
+and verifies Table~\ref{tab:counts} by integer recursion.
+It proves the leading limits in~\eqref{eq:mainmargin}
+and~\eqref{eq:cherry} (the remainder estimates are given
+in the text), the wrong population and sample optima, the
+single-birth sign, the bounded daughter comparison,
+the quadratic recovery bound and the crossing results.
+At the tie, positivity of the variance follows from the
+common no-proposal event. The probability limits use the
+central limit theorem for the sum over families.
+
+The statistical statements use laws of quartet score
+differences conditional on the proposal count. For the main
+and recovery theorems the library gives versions starting
+from tagged trees with specified laws on the events used
+in the proofs. Conditional reports on the remaining events
+come from the observations. For the transition the inputs
+include the law under extension of the root branches and
+symmetry at zero. Explicit joint examples show that
+the projected hypotheses can hold together. They need
+not arise from tagged genealogies. The identification of
+the required laws for DLCoal is justified in the paper. Lean does not construct the joint
+continuous-time process with arbitrarily nested duplications.
+The native ASTER check is external to Lean. A guide to the
+formal statements appears in \texttt{anc/CLAIM\_MAP.md}.
+
+\begin{thebibliography}{99}
+\raggedright
+
+\bibitem{V2}
+Formal Phylogenetics,
+\emph{Consistency regimes for ASTRAL-Pro under DLCoal} and
+\emph{When ASTRAL-DISCO and ASTRAL-Pro fail under duplication,
+loss and incomplete lineage sorting} (2026).
+\gitpkg{7c84ba560418e56112b74f25b3d663e80aed37a6}{astral-pro.6-small-duplication}{GitHub, \texttt{7c84ba560}},
+\gitpkg{30201efca8acb9d46d9ab19613e49cc0a5035dac}{disco.1-small-duplication}{\texttt{30201efca}}.
+
+\bibitem{HLR}
+M. Hill, B. Legried and S. Roch, \emph{Species tree estimation
+under joint modeling of coalescence and duplication: Sample
+complexity of quartet methods}, Ann. Appl. Probab.
+\textbf{32} (2022), 4681--4705. \doi{10.1214/22-AAP1799}.
+
+\bibitem{K}
+J. F. C. Kingman, \emph{The coalescent}, Stochastic Process.
+Appl. \textbf{13} (1982), 235--248.
+\doi{10.1016/0304-4149(82)90011-4}.
+
+\bibitem{ME}
+A. Markin and O. Eulenstein, \emph{Quartet-based inference is
+statistically consistent under the unified duplication-loss-coalescence
+model}, Bioinformatics \textbf{37} (2021), 4064--4074.
+\doi{10.1093/bioinformatics/btab414}.
+
+\bibitem{P}
+R. A. Parsons, Y. Liu, P. Dua, A. Markin and E. K. Molloy,
+\emph{On correctness of gene tree tagging under a unified model
+of gene duplication, loss, and coalescence}, bioRxiv,
+\href{https://www.biorxiv.org/content/10.64898/2026.01.20.700722v2}{version of April 12, 2026}.
+\doi{10.64898/2026.01.20.700722}.
+
+\bibitem{RK}
+M. D. Rasmussen and M. Kellis,
+\emph{Unified modeling of gene duplication, loss, and
+coalescence using a locus tree}, Genome Res. \textbf{22}
+(2012), 755--765. \doi{10.1101/gr.123901.111}.
+
+\bibitem{V}
+T.-A. Vu-Le, \emph{Inconsistency of the ASTRAL-Pro per-locus
+objective under DLCoal},
+\emph{Inconsistency of exclusion-only quartet scoring under
+DLCoal} and \emph{How quartet agglomeration shifts the
+consistency threshold under DLCoal} (2026).
+\gitpkg{41e8f66dc796b843fa19809e597c5b7e7bcee701}{parsons2026.1-full-astral-inconsistency}{GitHub, \texttt{41e8f66dc}},
+\gitpkg{8d129009a897f7f9452cb8444660d33aa10a55cf}{parsons2026.2-exclusion-inconsistency}{\texttt{8d129009a}},
+\gitpkg{328ef9ce6be75367b2108d6acb018e3adb460726}{parsons2026.4-agglomeration-threshold}{\texttt{328ef9ce6}}.
+
+\bibitem{lean}
+T.-A. Vu-Le, \emph{LocusQuartets}, Lean~4 formalization
+of the ASTRAL-Pro counterexample and recovery theorems
+(2026).
+\gitpkg{741a9b53b1839f71702767d493e43fda32078f06}{parsons2026.1-full-astral-inconsistency/lean}{GitHub, commit \texttt{741a9b53b}}.
+
+\bibitem{Z2}
+C. Zhang and S. Mirarab, \emph{ASTRAL-Pro 2: ultrafast
+species tree reconstruction from multi-copy gene family
+trees}, Bioinformatics \textbf{38} (2022), 4949--4950.
+\doi{10.1093/bioinformatics/btac620}.
+
+\bibitem{Z}
+C. Zhang, C. Scornavacca, E. K. Molloy and S. Mirarab,
+\emph{ASTRAL-Pro: Quartet-based species-tree inference despite
+paralogy}, Mol. Biol. Evol. \textbf{37} (2020), 3292--3307.
+\doi{10.1093/molbev/msaa139}.
+
+\bibitem{ZC}
+C. Zhang, C. Scornavacca, E. K. Molloy and S. Mirarab,
+\emph{Corrigendum to: ASTRAL-Pro: Quartet-based species-tree
+inference despite paralogy}, Mol. Biol. Evol. \textbf{38}
+(2021), 4655. \doi{10.1093/molbev/msab232}.
+
 \bibitem{aster}
-ASTER Pro2 source, \texttt{src/multitree.hpp} and
-\texttt{src/astral-pro.cpp}.
-\href{https://github.com/chaoszhang/ASTER/tree/6f987990e276c059598ee5ad037dda577bcef02c}{Pinned revision} (accessed 2026).
-\bibitem{partial}
-Formal Phylogenetics research draft. Restricted-parameter consistency
-of ASTRAL-Pro under DLCoal.
-\href{https://github.com/vltanh/phylogenetics-open-questions/pull/1195}{Draft PR 1195}.
+C. Zhang et al., \emph{ASTER}, scoring code
+\href{https://github.com/chaoszhang/ASTER/blob/6f987990e276c059598ee5ad037dda577bcef02c/src/multitree.hpp}{\texttt{src/multitree.hpp}}
+and tree initialization
+\href{https://github.com/chaoszhang/ASTER/blob/6f987990e276c059598ee5ad037dda577bcef02c/src/astral-pro.cpp}{\texttt{src/astral-pro.cpp}},
+GitHub, commit \texttt{6f987990e}.
+
 \end{thebibliography}
+
 \end{document}
