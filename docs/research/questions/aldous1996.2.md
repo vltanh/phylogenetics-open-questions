@@ -1,5 +1,17 @@
 # Group elimination for random cladograms
 
-Aldous conjectured that exchangeability and labelled-complement group elimination characterize the Yule, uniform and comb laws. The published results establish that the named models satisfy elimination and connect the bicomb class with the absence of a five-leaf restriction. [Aldous, §3](https://www.stat.berkeley.edu/~aldous/Papers/me69.pdf#page=8) · [Published results](../../../answers/packages/aldous1996.2-published-elimination-and-bicombs/README.md)
+[Conjecture 2 of Aldous](https://www.stat.berkeley.edu/~aldous/Papers/me69.pdf#page=9) asks whether the Yule, uniform and comb laws exhaust the exchangeable families satisfying group elimination. Fix a proper nonempty set of labels before drawing the tree. Given that this set is a clade, the tree on the remaining labels must have its usual distribution. The [published results](../../../answers/packages/aldous1996.2-published-elimination-and-bicombs/README.md) give the classical examples.
 
-The draft disproves the conjecture using a uniform order and one marker, and classifies exchangeable, sampling-consistent bicomb families satisfying pair elimination. The Lean scope includes the marked hierarchy restriction, clade placement counts, labelled witnesses and the restriction on possible coefficient degrees. A separate result characterizes the laws under Markov branching. [Draft](../../../answers/packages/aldous1996.2-two-comb-counterexample/README.md) · [Lean claim map](../../../answers/packages/aldous1996.2-two-comb-counterexample/CLAIM_MAP.md) · [Markov branching](../../../answers/packages/aldous1996.2-group-elimination/README.md)
+## A counterexample with full support
+
+Give a labelled tree on $n\ge2$ leaves with root child sizes $a,b$ probability $8ab/(2^n n!)$. Summing over possible grafts of the prescribed clade leaves the same weighting on the surviving tree. This law gives the particular balanced quartet $((1,2),(3,4))$ probability $1/12$. The comb, uniform and Yule laws give it $0$, $1/15$ and $1/9$, respectively. A uniform order with a marker gives another counterexample supported on bicombs.
+
+[Paper](../../../answers/packages/aldous1996.2-two-comb-counterexample/docs/paper.pdf) · [Source and checks](../../../answers/packages/aldous1996.2-two-comb-counterexample/README.md) · [Lean proofs on labelled trees](../../../answers/packages/aldous1996.2-two-comb-counterexample/CLAIM_MAP.md)
+
+## What pair deletion determines
+
+Assume exchangeability and sampling consistency. Under [Markov branching](../../../answers/packages/aldous1996.2-group-elimination/README.md), conditioning a prescribed pair to be a cherry preserves the remaining tree law at every size exactly for the classical models. If the children given their label sets are independent draws from a common sampling-consistent family, the possible laws are the classical models and the counterexamples above. In either setting, for $N\ge8$ the pair tests through $N$ determine the law through $N$ up to the choice of a listed family. The cutoff is sharp.
+
+In the unrestricted setting a full-support perturbation of the Yule law passes every pair test through eight leaves but fails a four-leaf deletion test at that size. Pair elimination at every size forces at least logarithmic growth of the mean cherry count outside the comb and marked-order families. It remains open whether pair elimination at every size implies group elimination and whether the known examples exhaust the solutions.
+
+[Splitting rule proofs](../../../answers/packages/aldous1996.2-group-elimination/CLAIM_MAP.md) · [Lean comparison](../../../answers/packages/aldous1996.2-two-comb-counterexample/lean/palomar/Bicomb/comparator.json)
