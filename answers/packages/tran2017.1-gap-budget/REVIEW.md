@@ -1,16 +1,15 @@
-# Review and verification receipt
+# Verification
 
-Status: **Partial, agent-reviewed source draft; uncompiled**.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
-1. The development agent read the primary Algorithms 9/10/13, proved the finite extremum and repair guarantees, and wrote the Lean proof terms and independent executable checks.
-2. A second research agent reviewed the quadratic maximum, quotient/carry arguments and width repair. It requested explicit divisor inference, named induction arguments and dependent-positivity induction; these were hardened.
-3. The coordinating agent visually checked the source pseudocode and independently reviewed the mathematics. It distinguished the two random-call interpretations and requested explicit multiplication-order and natural-subtraction rewrites; those were applied. It also requested the concrete closure under `widthBlend` in place of a generic assumed step invariant; the final `GeneratedWidth` theorem uses the actual replacement operation.
-4. The draft paper's numbered results are mapped to all 26 public targets. The library and independently replayed Solution contain no admissions or custom result axioms. Challenge holes are deliberate and excluded from the implementation admission count.
-5. The coordinating agent built the five-page PDF twice with pdfLaTeX, visually inspected all five final pages, and recorded zero final warnings, overfull boxes or underfull boxes. This is document QA, not Lean verification.
-6. `checks/verification.json` records exact independent finite checks. `lean/scripts/sync_submission.py --check` checks definition replay, signatures and forbidden declarations. `scripts/validate_package.py` checks v0.4 metadata and archive hashes. These checks do not elaborate Lean.
+## Scope
 
-**Not run:** Lean compiler/elaborator, kernel verification, `#print axioms`, Comparator, Nanoda, external Palomar submission. The exact ambient axiom set has not been measured; the config permits only the standard `propext`, `Quot.sound`, `Classical.choice`. No human line-by-line review or source-author endorsement is claimed.
+Lean models exact rational draws, whole-row interpolation, rendered words and the width closure. It enumerates each rectangular alignment with its width, proves the binomial counts and proves optimality of an archive covering the sweep. The fixed-width block result takes a score with all other rows fixed. Source interpretation, sparse implementation and iterator costs are paper arguments. The update bounds width and the block search can escape a frozen swarm. The global guarantee requires a complete sweep over the capped alignment space. Fast escape on unrestricted instances and the effect on biological accuracy remain open.
 
-A final independent third research-agent review checked the ceiling/grid attainment, natural subtraction conditions, exact quadratic maximum, independent-draw witness, prefix/carry recurrence, zero-slot preservation, rendered-word bridge and concrete GeneratedWidth induction. It reported no concrete mathematical or source-flow blocker; no compilation was performed.
+## Argument
 
-A full build remains the concrete next validation step for a later environment. The user expressly allowed no compilation. Source-review findings have been fixed but the uncompiled status remains visible in the paper, README, metadata and submission instructions.
+The partial merge adds a rounded increment to a prefix but leaves the suffix intact. The carried remainder telescopes across slots. Row enumeration partitions on the leading symbol or gap and a disjoint product combines rows. The archive comparison preserves the best score under arbitrary intervening valid updates. Binomial symmetry bounds each selected row by a power of the width plus one.
+
+## Checks
+
+The unmerged suffix survives, so the excess depends on the merged prefix total. Positivity and the common ceiling bound reduce maximization to a concave integer quadratic attained by a prefix of unit runs. Carrying the remainder gives the floor of every prefix quota. The restart enumerates residue placements, including slots absent from the initial swarm. Independent checks compare the enumeration with gap compositions and the archive score with the global maximum on small instances.

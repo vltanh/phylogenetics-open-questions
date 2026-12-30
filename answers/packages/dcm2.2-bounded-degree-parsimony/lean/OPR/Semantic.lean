@@ -1,37 +1,12 @@
-import OPR.Defs
+module
 
-/-! # Edge-change semantics of binary Fitch parsimony
+public import OPR.Defs
 
-An `Extension t` assigns a Boolean state to every internal vertex of the literal
-binary tree `t`, leaving each observed leaf state fixed. `Extension.cost` counts
-the edges whose endpoint states disagree. The main theorem proves that the
-score returned by `fitch` is exactly the least possible such count.
--/
+@[expose] public section
 
 namespace OPR
 
-/-- The unit cost of a change across one edge. -/
-def change (a b : Bool) : Nat := if a = b then 0 else 1
-
-/-- All ancestral-state assignments extending the observed leaf states. -/
-inductive Extension : BTree Bool → Type where
-  | leaf (b : Bool) : Extension (.leaf b)
-  | fork {l r : BTree Bool} (b : Bool) : Extension l → Extension r →
-      Extension (.fork l r)
-
-namespace Extension
-
-/-- The state of the root vertex (including the observed state of a leaf). -/
-def root : {t : BTree Bool} → Extension t → Bool
-  | _, .leaf b => b
-  | _, .fork b _ _ => b
-
-/-- The number of edges with distinct endpoint states. -/
-def cost : {t : BTree Bool} → Extension t → Nat
-  | _, .leaf _ => 0
-  | _, .fork b l r => cost l + change b (root l) + cost r + change b (root r)
-
-end Extension
+variable {α β : Type}
 
 private theorem combine_lower (a b : State) (parent root : Bool) :
     (combine a b).1 + miss (combine a b).2 parent ≤
@@ -44,8 +19,7 @@ private theorem combine_attains (a b : State) (parent : Bool) :
       (combine a b).1 + miss (combine a b).2 parent := by
   cases a <;> cases b <;> cases parent <;> decide
 
-/-- Including an edge from a prescribed parent gives the usual Fitch message
-as a lower bound for every full ancestral-state assignment. -/
+/-- `lem:fitch` A prescribed parent state gives a lower bound including the attachment edge. -/
 theorem fitch_attached_lower {t : BTree Bool} (e : Extension t) (parent : Bool) :
     (fitch t).1 + miss (fitch t).2 parent ≤
       e.cost + change parent e.root := by
@@ -61,7 +35,7 @@ theorem fitch_attached_lower {t : BTree Bool} (e : Extension t) (parent : Bool) 
         el.cost + change b el.root + er.cost + change b er.root + change parent b
       omega
 
-/-- Every Fitch message is achieved by a complete ancestral assignment. -/
+/-- `lem:fitch` The attachment bound is attained. -/
 theorem fitch_attached_attains (t : BTree Bool) (parent : Bool) :
     ∃ e : Extension t, e.cost + change parent e.root =
       (fitch t).1 + miss (fitch t).2 parent := by
@@ -97,8 +71,7 @@ theorem fitch_attains (t : BTree Bool) :
   have hl := fitch_lower e
   exact ⟨e, by omega⟩
 
-/-- Fitch's score is the minimum number of changed edges over every possible
-assignment of states to internal vertices. -/
+/-- `lem:fitch` Fitch computes the attained minimum on a rooted binary tree. -/
 theorem fitch_isLeast (t : BTree Bool) :
     (∃ e : Extension t, e.cost = (fitch t).1) ∧
       (∀ e : Extension t, (fitch t).1 ≤ e.cost) := by
@@ -120,8 +93,7 @@ theorem fitch_join_leaf (b : Bool) (t : BTree Bool) :
     (fitch (.fork (.leaf b) t)).1 = (fitch t).1 + miss (fitch t).2 b := by
   cases b <;> cases hs : (fitch t).2 <;> simp [fitch, combine, miss, hs]
 
-/-- Edge-change semantics after suppressing the degree-two root: the only
-added edge joins the distinguished observed leaf directly to `t.root`. -/
+/-- `lem:fitch` Suppression of the auxiliary root preserves the minimum. -/
 theorem unrooted_fitch_isLeast (b : Bool) (t : BTree Bool) :
     (∃ e : Extension t,
       e.cost + change b e.root = (fitch (.fork (.leaf b) t)).1) ∧

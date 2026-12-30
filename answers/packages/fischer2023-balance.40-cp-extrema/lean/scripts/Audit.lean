@@ -2,6 +2,10 @@ module
 
 public meta import Lean.Elab.Command
 import all CPExtrema.Defs
+import all CPExtrema.Orbit
+import all CPExtrema.Ranks
+import all CPExtrema.Floors
+import all CPExtrema.Residues
 import all CPExtrema.Main
 import all CPExtrema.Solution
 

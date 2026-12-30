@@ -1,60 +1,34 @@
-# Palomar submission package
+# Local verification and archive
 
-**Result status: Partial. Lean status: source-reviewed and uncompiled.**
+Use an immutable commit of `vltanh/phylogenetics-open-questions`. The project root is `answers/packages/bhatt2026.4-certified-line-search/lean`. The archive contains the package directory.
 
-Project directory: `bhatt2026.4-certified-line-search/lean`.
+| Setting | Value |
+|---|---|
+| Challenge | `TropicalLineSearch.Challenge` |
+| Solution | `TropicalLineSearch.Solution` |
+| Comparator configuration | `palomar/TropicalLineSearch/comparator.json` |
+| Metadata | `palomar/TropicalLineSearch/formalization.yaml` |
 
-The complete prepared bundle is `palomar-submission.zip`. Its external checksum is
-`palomar-submission.zip.sha256`; `FILES.sha256` records the constituent files. The bundle
-contains the paper, independently stated Challenge/Solution, pinned Lean/Mathlib project,
-Comparator configuration, formalization metadata v0.4, source audit, exact implementation,
-reference-question snapshot, and reproduction instructions. No submission has occurred.
+The library and Solution build with Lean and Mathlib pinned to `v4.37.0-rc1`. The axiom audit permits only `propext`, `Quot.sound` and `Classical.choice`. The Challenge imports Mathlib and contains the deliberate proof placeholders. The Solution imports the proof library independently.
 
-## Target and review scope
-
-There are 34 targets in `TropicalLineSearchChallenge`, listed in `checks/targets.json`.
-The independent Challenge imports only Mathlib. Its definitions are copied literally
-from `TropicalLineSearch/Defs.lean`. Solution imports the proof library and repeats the
-same definitions and statements, with proof terms applying the library theorems.
-
-The paper and metadata distinguish the formal scalar/coordinate/finite-cell proof from
-classical tree realization, sorting and operation counts, and Python implementation
-refinement. In particular, the exact candidate theorem proves the extremum conclusion
-instead of assuming candidate sufficiency or a positivity certificate as a hypothesis.
-
-The only intentional `sorry`s occur in Challenge. The reported absence of added axioms
-and proof holes in the proof library is a static source result; dependency auditing and
-kernel verification remain pending. Source review is not a substitute for compilation.
-
-## Commands for the next verification stage
-
-```sh
-cd lean
-lake exe cache get
-lake build
-lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/TropicalLineSearch/comparator.json
-```
-
-Lean and Mathlib are pinned at `v4.37.0-rc1`. Comparator is configured for `propext`,
-`Quot.sound`, and `Classical.choice`, with NanoDa enabled. The commands above have not
-been run. They are next-stage verification instructions, not a success log.
-
-From the package root, the executed source/implementation checks are:
+Start in the package directory.
 
 ```sh
 python3 checks/verify.py
 python3 checks/audit.py
-python3 checks/package.py --check
+cd lean
+lake exe cache get
+lake build
+lake env lean scripts/AuditAll.lean
+lake env lean scripts/Audit.lean
 ```
 
-To rebuild the paper with a working TeX installation:
+The first audit rejects unexpected dependencies throughout the library and Solution. The second lists the axioms of the registered implementation theorems.
+
+Comparator and NanoDa require separate execution with their sandbox prerequisites. From `lean/`, run the following command.
 
 ```sh
-cd docs
-pdflatex -interaction=nonstopmode -halt-on-error paper.tex
-pdflatex -interaction=nonstopmode -halt-on-error paper.tex
+lake env lake comparator --config=palomar/TropicalLineSearch/comparator.json
 ```
 
-Independent expert mathematical review, novelty review, and Lean/Comparator execution
-remain required before treating this draft as a formally verified research result.
+From the package directory, `python3 checks/package.py` creates `palomar-submission.zip` and its SHA-256 checksum. This is a local archive. The catalogue question remains partial.

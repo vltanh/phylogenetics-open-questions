@@ -1,6 +1,23 @@
-import Mathlib
+module
 
--- BEGIN SHARED DEFINITIONS
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.Normed.Group.FunctionSeries
+public import Mathlib.Analysis.Normed.Group.Tannery
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.Topology.Algebra.InfiniteSum.Real
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.Fintype.List
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.FunProp
+
+set_option autoImplicit false
+
+@[expose] public section
+
 namespace OrientedBlocks
 
 open scoped BigOperators
@@ -59,8 +76,8 @@ def crossRatio (b : Parameters) (z w : ℝ) : ℝ :=
 
 def odds (x : ℝ) : ℝ := x / (1 - x)
 
-def clocks (b : Parameters) (t : Fin 2 → ℝ) (δ λ : ℝ) : Prop :=
-  ∀ i, b.p i = Real.exp (-δ * t i) ∧ b.u i = 1 - Real.exp (-λ * t i)
+def clocks (b : Parameters) (t : Fin 2 → ℝ) (δ «λ» : ℝ) : Prop :=
+  ∀ i, b.p i = Real.exp (-δ * t i) ∧ b.u i = 1 - Real.exp (-«λ» * t i)
 
 def fraction (b : Parameters) : ℝ :=
   Real.log (b.p 0) / (Real.log (b.p 0) + Real.log (b.p 1))
@@ -161,4 +178,3 @@ def phased {σ : Type} (q : ℝ) (b : Parameters) (em : Emissions σ)
 
 end
 end OrientedBlocks
--- END SHARED DEFINITIONS

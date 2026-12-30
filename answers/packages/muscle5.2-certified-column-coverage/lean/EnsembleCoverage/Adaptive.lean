@@ -1,4 +1,9 @@
-import EnsembleCoverage.Validation
+module
+
+public import EnsembleCoverage.Validation
+
+
+@[expose] public section
 
 /-!
 # Adaptive frozen-set validation with a finite sampling tape
@@ -90,7 +95,9 @@ theorem tape_probability_eq_failureProbability
             DrawTape Seed policy.batchSize fuel (epoch + 1) =>
           if badAcceptanceEvent output ε policy (fuel + 1) epoch state tape
             then 1 else 0) = _
-      rw [uniformAverage_prod]
+      rw [uniformAverage_prod (fun (batch : Batch Seed (policy.batchSize epoch))
+          (rest : DrawTape Seed policy.batchSize fuel (epoch + 1)) =>
+        if badAcceptanceEvent output ε policy (fuel + 1) epoch state (batch, rest) then 1 else 0)]
       change uniformAverage (fun batch : Batch Seed (policy.batchSize epoch) =>
           uniformAverage (fun rest : DrawTape Seed policy.batchSize fuel (epoch + 1) =>
             if badAcceptanceEvent output ε policy (fuel + 1) epoch state (batch, rest)
@@ -150,9 +157,14 @@ theorem adaptive_failure_le_budget
               Passes output (policy.seen epoch state) batch ∧
                 Unsafe output (policy.seen epoch state) ε) + tail := by
           rw [uniformAverage_add, uniformAverage_const]
-          rfl
+          apply congrArg (· + tail)
+          unfold probability
+          apply congrArg uniformAverage
+          funext batch
+          by_cases h : Passes output (policy.seen epoch state) batch ∧
+              Unsafe output (policy.seen epoch state) ε <;> simp [h]
         _ ≤ budget epoch + tail := by
-          apply add_le_add_right
+          apply add_le_add_left
           exact (one_epoch_bad_bound output (policy.seen epoch state)
             ε hε (policy.batchSize epoch)).trans (hsize epoch)
         _ = remainingBudget budget (fuel + 1) epoch := rfl
@@ -222,8 +234,10 @@ theorem adaptive_certificate_random_initial
     (maxEpoch : ℕ) (initial : Initial → State) :
     probability (fun sample : Initial × DrawTape Seed policy.batchSize maxEpoch 0 =>
       badAcceptanceEvent output ε policy maxEpoch 0 (initial sample.1) sample.2) ≤ δ := by
-  unfold probability
-  rw [uniformAverage_prod]
+  simp only [probability]
+  rw [uniformAverage_prod (fun (x : Initial)
+      (tape : DrawTape Seed policy.batchSize maxEpoch 0) =>
+    if badAcceptanceEvent output ε policy maxEpoch 0 (initial x) tape then 1 else 0)]
   calc
     _ ≤ uniformAverage (fun _ : Initial => δ) := by
       apply uniformAverage_mono
@@ -250,7 +264,7 @@ theorem badUnionAcceptanceEvent_eq_merged [Fintype Stratum]
     (tape : DrawTape Seed policy.batchSize fuel epoch) :
     badUnionAcceptanceEvent output ε policy fuel epoch state tape =
       badAcceptanceEvent (mergedOutput output) ε policy fuel epoch state tape := by
-  induction fuel generalizing epoch state tape with
+  induction fuel generalizing epoch state with
   | zero => rfl
   | succ fuel ih =>
       simp only [badUnionAcceptanceEvent, badAcceptanceEvent,
@@ -289,8 +303,10 @@ theorem adaptive_union_certificate_random_initial [Fintype Stratum]
     (maxEpoch : ℕ) (initial : Initial → State) :
     probability (fun sample : Initial × DrawTape Seed policy.batchSize maxEpoch 0 =>
       badUnionAcceptanceEvent output ε policy maxEpoch 0 (initial sample.1) sample.2) ≤ δ := by
-  unfold probability
-  rw [uniformAverage_prod]
+  simp only [probability]
+  rw [uniformAverage_prod (fun (x : Initial)
+      (tape : DrawTape Seed policy.batchSize maxEpoch 0) =>
+    if badUnionAcceptanceEvent output ε policy maxEpoch 0 (initial x) tape then 1 else 0)]
   calc
     _ ≤ uniformAverage (fun _ : Initial => δ) := by
       apply uniformAverage_mono

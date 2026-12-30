@@ -1,1 +1,3 @@
-import StarGuide.Main
+module
+
+public import StarGuide.Approximation

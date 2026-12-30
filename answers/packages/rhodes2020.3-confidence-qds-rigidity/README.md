@@ -1,81 +1,25 @@
-# Confidence weights in quartet-distance inference
+# Confidence weighting for the quartet distance supertree
 
-**Question:** [`rhodes2020.3`](https://doi.org/10.1109/TCBB.2019.2917204), confidence weighting for Quartet Distance Supertree (QDS).
+[Manuscript](docs/paper.pdf) · [TeX](docs/paper.tex) · [Proof map](docs/FORMALIZATION.md) · [Verification](VERIFICATION.md)
 
-**Status:** partial research result. The pinned Lake build and elaborated axiom audit passed. Comparator accepted all 13 targets in both the Lean and NanoDa kernels.
+For [Rhodes's confidence-weighting question](https://doi.org/10.1109/TCBB.2019.2917204) (`rhodes2020.3`), score each candidate quartet by how well its possible extensions agree with nearby reports. Charge the given confidence for each mismatch. Feed the cheapest resolutions into the ordinary QDS formula and reconstruct from the distance matrix.
 
-## Results
+The method recovers the exact tree matrix for arbitrary positive confidences on correct, complete data. Missing reports can have weight zero. The paper gives an exact local error threshold for heterogeneous weights and a test for unique maximum weighted agreement. With unit weights, fewer than (n−3)/2 errors suffice. No method can guarantee recovery at the next integer budget. The method costs O(n⁵) arithmetic and comparison operations.
 
-The direct confidence-weighted QDS distance is
+Multiplying the QDS separation counts directly by confidence can force an incorrect neighbor-joining merge even on correct data. Universal additivity of that formula requires constant weights.
 
-`D_w(x,y) = 2 * sum(w_A over displayed quartets separating x,y) + 2n - 4`.
+## Example
 
-1. **Universal rigidity, for arbitrary n.** If this distance satisfies the necessary cherry four-point equalities on every binary caterpillar, all four-subset weights are equal. The weights may be arbitrary real numbers. Therefore nonuniform topology-independent confidence weights cannot preserve exact additivity on every input tree. Arbitrary additive pendant corrections cannot repair the defect.
-2. **A finite constructive witness.** For distinct `a,b,r,s,t`, compare the caterpillar orders `a,b,middle,t,r,s` and `a,b,middle,s,r,t`. The difference of their cherry defects is exactly `2(w_arst − w_brst)`. All four-subsets connect by at most four single-element replacements, so this fixed five-taxon proof pattern settles every n.
-3. **Actual NJ failure with all input quartets correct.** On the six-taxon caterpillar `0,1,2,3,4,5`, give quartet `1235` weight `t` and the other fourteen quartets weight one. NJ's minimizing pairs are exactly the correct cherries `01,45` for `0<t<7`, all four pairs `01,45,12,35` at `t=7`, and exclusively the incorrect pairs `12,35` for `t>7`. Every tie-breaking rule fails above seven.
-4. **Valid confidence range.** Divide all weights by `t>7`. Every weight lies in `(0,1]` and the same wrong first merge is forced. At `t=8`, the bad criteria are `−62`, while the true-cherry criteria are `−123/2`.
-
-The [paper source](docs/paper.tex) explains each result and its boundary. The [PDF](docs/paper.pdf) is the rendered draft.
-
-## Scope and prior work
-
-This addresses the direct weighted-count extension of QDS. It does not exclude calibrated error-model corrections, nonlinear estimators, topology-dependent weights, or different distance constructions. No general multispecies-coalescent inconsistency theorem is asserted.
-
-Rhodes's published metrization theorem supplies the converse for positive constant weights. That known theorem is credited and is not represented as a newly formalized result. Yourdkhani and Rhodes's [weighted metric-quartet method](https://doi.org/10.1007/s11538-020-00773-4) uses internal branch lengths induced by a common metric tree; those are a different object from arbitrary confidence multipliers.
-
-The formal representation is an actual binary caterpillar specified by an injective rank order. The two smallest of four ranks form one displayed pair. The Lean proof derives the local switch identity from this predicate; it does not assume the desired weight-equality conclusion or a black-box switch equation.
-
-## Paper-to-Lean correspondence
-
-| Paper | Declarations | Module |
-| --- | --- | --- |
-| Lemma 1: switch identity and witness | `local_defect_identity`, `local_witness` | `Gadget` |
-| Theorem 2: finite criterion and universal rigidity | `uniform_iff_switches`, `universal_rigidity`, `nonuniform_has_caterpillar_witness` | `Rigidity` |
-| Corollary 3: pendant corrections | `pendant_corrections_cancel` | `Rigidity` |
-| Table 1 and Theorem 4: exact NJ threshold | `nj_table`, `nj_minimum_below`, `nj_minimum_tie`, `nj_minimum_above`, `wrong_pairs_are_noncherries` | `NeighborJoining` |
-| Corollary 5: normalized confidence weights | `normalized_weights_valid`, `normalized_criterion_formula`, `normalized_wrong_first_merge` | `NeighborJoining` |
-
-The formal NJ theorem verifies the first-step minimizer set. The paper's final-topology conclusion uses the defining behavior of NJ: its first merged pair remains a cherry. Subsequent NJ iterations are not formalized. The published constant-weight converse and general graph/rank representation equivalence are mathematical context, not extra formal targets.
-
-## Independent checks
-
-Run from this directory:
+Run the [decoder](confidence_qds.py) with standard Python.
 
 ```sh
-python3 checks/verify.py
-python3 lean/scripts/check_sources.py
+python3 -B confidence_qds.py examples/conflict.json
 ```
 
-The exact Python checker uses graph-distance quartet extraction, independently of Lean's rank predicate. It checks all **123 binary trees on four through six taxa**, **160 signed-weight switches on five through twelve taxa**, the exact switch-matrix ranks **4 on five taxa and 14 on six**, and the entire symbolic 15-pair NJ table and normalized criteria. The root agent independently recomputed the six-taxon criterion table. These exact checks passed.
+In the [example](examples/conflict.json) the call ac|bd has confidence 1 and be|cd has confidence 3. The decoder returns ab|cd, with total loss 1 and alternative lower bound 3. Interchanging those confidences returns ac|bd.
 
-## Lean and Palomar
+Use a JSON object with a list of distinct string names in `taxa` and a list of `reports`. Each report has `pairs` containing two disjoint pairs of names and a nonnegative `confidence`, a number or a fraction string. Supply at most one report per four-set. Omissions have confidence zero. Exact rational arithmetic determines each score.
 
-Both Lean and Mathlib are pinned to `v4.37.0-rc1`. The independent Challenge imports only `ConfidenceQDS.Defs`; the Solution imports the proof library and restates all **13 target statements** exactly. Only the Challenge has intentional `sorry` placeholders.
+The output gives the QDS matrix, decoded quartets and unrooted neighbor-joining topology. Leaf IDs are zero-based positions in `taxa`. Higher IDs designate internal vertices. For each sorted quartet, labels 0, 1 and 2 pair its first leaf with its second, third and fourth leaf respectively. Scores use that order and ties select the smallest label.
 
-Run the Lean and Palomar checks from this directory.
-
-```sh
-cd lean
-lake exe cache get
-lake build
-lake env lean scripts/Audit.lean
-python3 scripts/check_sources.py
-lake env lake comparator --config=palomar/ConfidenceQDS/comparator.json
-```
-
-Submission project path: `rhodes2020.3-confidence-qds-rigidity/lean`. The package includes Challenge, Solution, comparator configuration, metadata, manifest, source checks, and the manuscript. Palomar submission is pending.
-
-## Remaining work
-
-The general confidence-weighting design question remains open. A constructive next target is a calibrated estimator under a concrete quartet-error law with an end-to-end recovery theorem. No ordinary bootstrap support value is assumed to supply that calibration.
-
-## Credits
-
-The-Anh Vu-Le directed the work. OpenAI Codex, using GPT-6 Astra Pro, developed the argument, Lean draft, independent checker, manuscript, and packaging; a separate agent checked the six-taxon arithmetic. Apache-2.0, following the repository license.
-
-## Submission bundle
-
-[submission.zip](submission.zip) contains the manuscript, Lean project, Palomar
-files, checks, and license. [SUBMISSION.md](SUBMISSION.md) gives the project
-path, entry points, and validation commands.
-[MANIFEST.json](MANIFEST.json) records the bundled source hashes.
+Check `displays_decoded` before interpreting `decoded_loss` as the returned tree's loss. The tree is a heuristic when the decoded table is incompatible. A true `unique_weighted_optimum_certified` proves that no other binary topology attains as much agreement. A false value leaves optimality undecided. See the [assumptions](docs/REPORT.md) and [exact checks](checks/VERIFICATION.md).

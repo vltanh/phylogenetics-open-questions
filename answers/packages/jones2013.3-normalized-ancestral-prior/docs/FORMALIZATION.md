@@ -1,0 +1,69 @@
+# Correspondence between the paper and Lean
+
+The [paper](paper.tex) and the [formalization manifest](../lean/palomar/AlloppPrior/formalization.yaml) identify results by theorem label. The [Challenge](../lean/palomar/AlloppPrior/Challenge.lean) imports definitions and the [Solution](../lean/palomar/AlloppPrior/Solution.lean) applies the declarations below. The [reference check](../checks/check_routes.py) uses the direct dependencies of these proofs.
+
+| Paper result | Proof source | Declaration |
+| --- | --- | --- |
+| `lem:finite` | [Basic](../lean/AlloppPrior/Basic.lean) | `potential_decreases` |
+| `lem:finite` | [Basic](../lean/AlloppPrior/Basic.lean) | `history_counts` |
+| `lem:finite` | [Basic](../lean/AlloppPrior/Basic.lean) | `history_dimension` |
+| `lem:finite` | [Histories](../lean/AlloppPrior/Histories.lean) | `histories_nodup` |
+| `lem:finite` | [Histories](../lean/AlloppPrior/Histories.lean) | `enumerated_valid` |
+| `lem:finite` | [Histories](../lean/AlloppPrior/Histories.lean) | `valid_enumerated` |
+| `lem:finite` | [HistoriesDP](../lean/AlloppPrior/HistoriesDP.lean) | `complete_counts` |
+| `lem:finite` | [HistoriesDP](../lean/AlloppPrior/HistoriesDP.lean) | `complete_dimension` |
+| `lem:finite` | [HistoriesDP](../lean/AlloppPrior/HistoriesDP.lean) | `enumerated_complete` |
+| `lem:finite` | [HistoriesDP](../lean/AlloppPrior/HistoriesDP.lean) | `complete_enumerated` |
+| `lem:finite` | [HistoriesDP](../lean/AlloppPrior/HistoriesDP.lean) | `complete_support` |
+| `lem:finite` | [HistoriesDP](../lean/AlloppPrior/HistoriesDP.lean) | `complete_exists` |
+| `lem:finite` | [HistoriesDP](../lean/AlloppPrior/HistoriesDP.lean) | `complete_count_exists` |
+| `lem:finite` | [HistoriesDP](../lean/AlloppPrior/HistoriesDP.lean) | `complete_count_iff` |
+| `thm:normal` | [Basic](../lean/AlloppPrior/Basic.lean) | `totalRate_pos` |
+| `thm:normal` | [Basic](../lean/AlloppPrior/Basic.lean) | `outgoing_mass` |
+| `thm:normal` | [Basic](../lean/AlloppPrior/Basic.lean) | `clock_normalized` |
+| `thm:normal` | [Basic](../lean/AlloppPrior/Basic.lean) | `event_density_integral` |
+| `thm:normal` | [Basic](../lean/AlloppPrior/Basic.lean) | `event_density_formula` |
+| `thm:normal` | [Basic](../lean/AlloppPrior/Basic.lean) | `path_density_positive` |
+| `thm:normal` | [Counts](../lean/AlloppPrior/Counts.lean) | `all_histories_pgf` |
+| `thm:normal` | [Counts](../lean/AlloppPrior/Counts.lean) | `history_normalized` |
+| `thm:normal` | [Histories](../lean/AlloppPrior/Histories.lean) | `history_sum_eq_stepPGF` |
+| `thm:normal` | [Histories](../lean/AlloppPrior/Histories.lean) | `history_clocks_positive` |
+| `thm:normal` | [Histories](../lean/AlloppPrior/Histories.lean) | `history_weight_positive` |
+| `thm:normal` | [Histories](../lean/AlloppPrior/Histories.lean) | `continuous_history_normalized` |
+| `thm:normal` | [Ages](../lean/AlloppPrior/Ages.lean) | `path_integral` |
+| `thm:normal` | [Ages](../lean/AlloppPrior/Ages.lean) | `prior_integral` |
+| `thm:count` | [Counts](../lean/AlloppPrior/Counts.lean) | `hybrid_pgf_product` |
+| `thm:count` | [Counts](../lean/AlloppPrior/Counts.lean) | `rising_pos` |
+| `thm:count` | [Counts](../lean/AlloppPrior/Counts.lean) | `countMass_stirling` |
+| `thm:count` | [Counts](../lean/AlloppPrior/Counts.lean) | `all_histories_count` |
+| `thm:count` | [Counts](../lean/AlloppPrior/Counts.lean) | `countMass_nonneg` |
+| `thm:count` | [Counts](../lean/AlloppPrior/Counts.lean) | `countMass_pos` |
+| `thm:count` | [Counts](../lean/AlloppPrior/Counts.lean) | `countMass_eq_zero_of_gt` |
+| `thm:count` | [Counts](../lean/AlloppPrior/Counts.lean) | `countMass_empty` |
+| `thm:count` | [Counts](../lean/AlloppPrior/Counts.lean) | `exact_hybrid_count` |
+| `thm:count` | [Histories](../lean/AlloppPrior/Histories.lean) | `history_sum_eq_stepMass` |
+| `thm:count` | [Histories](../lean/AlloppPrior/Histories.lean) | `continuous_count_mass` |
+| `thm:quotient` | [Quotient](../lean/AlloppPrior/Quotient.lean) | `orientPair_injective` |
+| `thm:quotient` | [Quotient](../lean/AlloppPrior/Quotient.lean) | `markingVector_injective` |
+| `thm:quotient` | [Quotient](../lean/AlloppPrior/Quotient.lean) | `markingVector_complete` |
+| `thm:quotient` | [Quotient](../lean/AlloppPrior/Quotient.lean) | `distinct_markings` |
+| `thm:quotient` | [Quotient](../lean/AlloppPrior/Quotient.lean) | `quotient_density` |
+| `thm:quotient` | [Quotient](../lean/AlloppPrior/Quotient.lean) | `orientPair_temporal` |
+| `thm:quotient` | [Quotient](../lean/AlloppPrior/Quotient.lean) | `orientPair_incidence` |
+| `thm:quotient` | [Quotient](../lean/AlloppPrior/Quotient.lean) | `fibre_mass_preserved` |
+| `thm:quotient` | [Prior](../lean/AlloppPrior/Prior.lean) | `marked_lift_split` |
+| `thm:reweight` | [Histories](../lean/AlloppPrior/Histories.lean) | `retarget_history_class` |
+| `thm:reweight` | [Quotient](../lean/AlloppPrior/Quotient.lean) | `retarget_fibre` |
+| `thm:reweight` | [Quotient](../lean/AlloppPrior/Quotient.lean) | `retarget_normalized` |
+| `thm:reweight` | [Quotient](../lean/AlloppPrior/Quotient.lean) | `retarget_conditionals` |
+| `thm:ages` | [Ages](../lean/AlloppPrior/Ages.lean) | `absolute_age_integral` |
+| `thm:ages` | [Ages](../lean/AlloppPrior/Ages.lean) | `age_normalized` |
+| `thm:ages` | [Prior](../lean/AlloppPrior/Prior.lean) | `age_prior_positive` |
+| `thm:ages` | [Prior](../lean/AlloppPrior/Prior.lean) | `count_score_ratio` |
+| `thm:dp` | [HistoriesDP](../lean/AlloppPrior/HistoriesDP.lean) | `ageDP_sum` |
+| `thm:dp` | [HistoriesDP](../lean/AlloppPrior/HistoriesDP.lean) | `ageDP_normalizer` |
+| `thm:dp` | [HistoriesDP](../lean/AlloppPrior/HistoriesDP.lean) | `age_positive` |
+| `thm:dp` | [Prior](../lean/AlloppPrior/Prior.lean) | `count_score_mass` |
+| `thm:dp` | [Prior](../lean/AlloppPrior/Prior.lean) | `normalized_network_prior` |
+
+Lean verifies legality and enumeration, the dimensions, support, direct iterated integrals, weighted recurrence, prior ratios, count laws, orientation fibres and recalibration. The chart bijection with graphs, the age-coordinate Jacobian and arithmetic costs are in the paper. The proofs concern the mathematical score on this chart. The BEAST sampler is outside the formalization.

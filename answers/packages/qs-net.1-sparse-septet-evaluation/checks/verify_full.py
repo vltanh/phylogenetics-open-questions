@@ -1,9 +1,7 @@
 #!/usr/bin/env python3
 """Targeted exact checks for the full-split certificate and reconstruction.
 
-The oracle evaluates the source's eight 4|4 differences directly; it does
-not call the reconstruction implementation's H, 4|4, or full-weight helpers.
-This is executable regression evidence, not a replacement for the theorem.
+The oracle evaluates the source's eight 4|4 differences directly.
 """
 from fractions import Fraction
 from itertools import combinations
@@ -106,7 +104,6 @@ def main():
     reports.append(check_fixture("zero_table", taxa, {}))
     result = {"status": "passed", "arithmetic": "exact rational", "fixtures": reports}
     text = json.dumps(result, indent=2) + "\n"
-    (ROOT / "checks" / "full_results.json").write_text(text)
     print(text, end="")
 
 

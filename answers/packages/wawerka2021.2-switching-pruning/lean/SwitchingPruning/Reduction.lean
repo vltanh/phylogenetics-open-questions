@@ -1,5 +1,8 @@
-import SwitchingPruning.Network
+module
 
+public import SwitchingPruning.Network
+
+@[expose] public section
 namespace SwitchingPruning
 
 open scoped BigOperators
@@ -22,7 +25,6 @@ theorem owner_incident (f : Fin m → Bool) (e : Fin m) :
     G.tail e = owner G f e ∨ G.head e = owner G f e := by
   cases h : f e <;> simp [owner, endpoint, h]
 
-/-- This statement is about actual directed paths in the constructed switching. -/
 theorem mark_reaches_leaf (f : Fin m → Bool) (v : Fin n) (e : Fin m) :
     Walk (SelectedArc G f) (.mark v) (.leaf e) ↔ owner G f e = v := by
   constructor
@@ -44,7 +46,7 @@ theorem mark_reaches_leaf (f : Fin m → Bool) (v : Fin n) (e : Fin m) :
     · subst j
       exact .cons (by simpa [portParent] using hport) hlast
     · have hb : SelectedArc G f (.branch v) (.retic e) := by
-        simpa only [portParent, if_neg hj0] using hport
+        simpa only [portParent, ite_eq_right hj0] using hport
       have hbranch : SelectedArc G f (.mark v) (.branch v) := by
         simp [SelectedArc, Arc]
       exact .cons hbranch (.cons hb hlast)
@@ -69,8 +71,6 @@ theorem survivors_cover (f : Fin m → Bool) : Cover G (survivors G f) := by
   rw [← survivors_eq_used] at hmem
   cases he : f e <;> simp_all [owner, endpoint]
 
-/-- A supplied cover may yield a smaller chosen endpoint set. No exact realization
-of every redundant cover is assumed or needed. -/
 theorem cover_lifts (C : Finset (Fin n)) (hC : Cover G C) :
     ∃ f : Fin m → Bool, survivors G f ⊆ C := by
   classical
@@ -80,7 +80,7 @@ theorem cover_lifts (C : Finset (Fin n)) (hC : Cover G C) :
   intro v hv
   obtain ⟨e, _, rfl⟩ := Finset.mem_image.mp hv
   by_cases ht : G.tail e ∈ C
-  · simpa [owner, endpoint, f, ht] using ht
+  · simp [owner, endpoint, f, ht]
   · have hh := (hC e).resolve_left ht
     simpa [owner, endpoint, f, ht] using hh
 
@@ -126,8 +126,6 @@ theorem prunes_marked_iff (f : Fin m → Bool) (I : Finset (Fin n)) :
     simpa only [prunedMarks, survivors, Finset.mem_sdiff, Finset.mem_univ,
       Finset.mem_filter, true_and] using hs
 
-/-- Complete characterization of sets that can be pruned jointly, quantifying
-over ALL network switchings rather than only a chosen parameterization. -/
 theorem marked_joint_pruning_iff (hn : 2 ≤ n) (I : Finset (Fin n)) :
     (∃ E : Node n m → Node n m → Prop,
       IsSwitching G hn E ∧ Prunes E (taxonLeaves n m) (markedSet I)) ↔ Independent G I := by
@@ -166,7 +164,6 @@ theorem weight_mono {n : ℕ} (w : Fin n → ℕ) {A B : Finset (Fin n)} (h : A 
 theorem weight_unit {n : ℕ} (C : Finset (Fin n)) : weight (fun _ => 1) C = C.card := by
   simp [weight]
 
-/-- Identity-budget reduction, valid for every nonnegative integer marker weight. -/
 theorem survival_budget_iff (w : Fin n → ℕ) (k : ℕ) :
     SurvivalFeasible G w k ↔ CoverFeasible G w k := by
   constructor
@@ -223,8 +220,6 @@ theorem maximum_pruning_eq_independent (w : Fin n → ℕ) (k : ℕ) :
     rintro q ⟨g, rfl⟩
     exact hmax ⟨_, pruned_independent G g, rfl⟩
 
-/-- No approximation loss in either direction; p/q may encode any nonnegative
-rational factor. This finite inequality does not assume an external optimum. -/
 theorem survival_ratio_transfer (w : Fin n → ℕ) (p q z : ℕ) :
     (∃ f : Fin m → Bool, q * weight w (survivors G f) ≤ p * z) ↔
       ∃ C : Finset (Fin n), Cover G C ∧ q * weight w C ≤ p * z := by

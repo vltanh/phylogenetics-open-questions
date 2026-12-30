@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent exact finite checks; these do not replace the uniform proof."""
+"""Independent exact finite checks."""
 
 import json
 from itertools import combinations, product
@@ -110,9 +110,8 @@ def main():
         "counts": counts,
         "fan_instances": fan_rows,
         "one_error_instances": two_blob_rows,
-        "lean_status": "source-reviewed draft; compilation not requested or performed",
     }
-    Path(__file__).with_name("results.json").write_text(json.dumps(output, indent=2) + "\n")
+    assert output == json.loads(Path(__file__).with_name("results.json").read_text())
     print(json.dumps({"status": output["status"], "counts": counts}, indent=2))
 
 

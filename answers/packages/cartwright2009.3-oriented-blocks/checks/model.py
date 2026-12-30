@@ -12,13 +12,13 @@ class Model:
     deletion_mass: tuple[Fraction, ...]
     insertion_mass: tuple[Fraction, ...]
     letter: dict[str, Fraction]
-    shared_letter: dict[str, Fraction]
+    shared_letter: dict[tuple[str, str], Fraction]
 
     def deletion_length(self, length):
-        return self.deletion_mass[length - 1] if length <= len(self.deletion_mass) else 0
+        return self.deletion_mass[length - 1] if 1 <= length <= len(self.deletion_mass) else 0
 
     def insertion_length(self, length):
-        return self.insertion_mass[length - 1] if length <= len(self.insertion_mass) else 0
+        return self.insertion_mass[length - 1] if 1 <= length <= len(self.insertion_mass) else 0
 
 
 def table(rows, columns):
@@ -38,6 +38,8 @@ def forward(first, second, model, marks=(1, 1, 1, 1)):
     b0 = q * (1 - p1) * (1 - p2) * delete_first * delete_second
     c0, d0 = 1 - u1, 1 - u2
     closure = 1 - b0 * c0 * d0
+    if closure <= 0:
+        raise ValueError('Silent geometric series diverges')
 
     for i, j in product(range(rows), range(columns)):
         b_positive = c_positive = d_positive = 0

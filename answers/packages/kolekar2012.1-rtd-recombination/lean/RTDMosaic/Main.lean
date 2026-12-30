@@ -1,7 +1,8 @@
-import RTDMosaic.Witness
+module
 
-set_option maxRecDepth 100000
-set_option maxHeartbeats 0
+public import RTDMosaic.Witness
+
+@[expose] public section
 
 namespace RTDMosaic
 
@@ -25,8 +26,7 @@ theorem greedy_skip (k ready p : ℕ) (ps : List ℕ) (hp : p < ready) :
     greedyFrom k ready (p :: ps) = greedyFrom k ready ps := by
   simp [greedyFrom, Nat.not_le.mpr hp]
 
-/-- Filtering occurrences before a suffix boundary is exactly a change of the
-    starting threshold, even when the new suffix uses a different greedy phase. -/
+/-- `lem:scan` A lower bound on occurrence positions can be imposed on the initial ready position. -/
 theorem greedy_filter_lower (k lower ready : ℕ) (ps : List ℕ) :
     greedyFrom k ready (ps.filter fun p => lower ≤ p) =
       greedyFrom k (max lower ready) ps := by
@@ -37,30 +37,32 @@ theorem greedy_filter_lower (k lower ready : ℕ) (ps : List ℕ) :
       · by_cases hr : ready ≤ p
         · have hm : max lower ready ≤ p := max_le hl hr
           have hn : max lower (p + k) = p + k := max_eq_right (by omega)
-          simp [List.filter_cons, hl, greedyFrom, hr, hm, ih, hn]
+          simp [hl, greedyFrom, hr, hm, ih, hn]
         · have hm : ¬max lower ready ≤ p := by omega
-          simp [List.filter_cons, hl, greedyFrom, hr, hm, ih]
+          simp [hl, greedyFrom, hr, hm, ih]
       · have hm : ¬max lower ready ≤ p := by omega
-        simp [List.filter_cons, hl, greedyFrom, hm, ih]
+        simp [hl, greedyFrom, hm, ih]
 
-/-- The suffix-DP recurrence uses the next greedily admissible occurrence,
-    rather than the next occurrence in the full-string greedy match list. -/
+/-- `lem:scan` The next admissible occurrence determines the return and remaining summary. -/
 theorem suffix_recurrence (k p q : ℕ) (ps tail : List ℕ)
     (hnext : greedyFrom k (p + k) ps = q :: tail) :
     suffixSummary k 0 (p :: ps) =
       addGap (q - (p + k)) (moments (returnGaps k (q :: tail))) := by
   simp [suffixSummary, greedyFrom, hnext, returnGaps, moments_cons]
 
+/-- `lem:scan` A final accepted occurrence contributes no return. -/
 theorem suffix_terminal (k p : ℕ) (ps : List ℕ)
     (hnext : greedyFrom k (p + k) ps = []) :
     suffixSummary k 0 (p :: ps) = ⟨0,0,0⟩ := by
   simp [suffixSummary, greedyFrom, hnext, returnGaps, moments]
 
+/-- `lem:scan` The suffix summary uses all starts at or after the boundary. -/
 theorem suffix_boundary_summary (k b : ℕ) (ps : List ℕ) :
     moments (returnGaps k (greedyFrom k 0 (ps.filter fun p => b ≤ p))) =
       suffixSummary k b ps := by
   simp [greedy_filter_lower, suffixSummary]
 
+/-- `cor:moments` The multiset determines the count and the first two power sums. -/
 theorem equal_histograms_equal_moments (s t w : DNA)
     (h : returnHistogram s w = returnHistogram t w) :
     moments (literalReturns s w) = moments (literalReturns t w) := by
@@ -69,14 +71,15 @@ theorem equal_histograms_equal_moments (s t w : DNA)
   simp only [moments, Prod.mk.injEq]
   exact ⟨hp.length_eq, hp.sum_eq, (hp.map fun x => x*x).sum_eq⟩
 
+/-- `lem:scan` An accepted prefix extension adds the last gap. -/
 theorem prefix_summary_extend (k p q : ℕ) (ps : List ℕ)
-    (hq : lastPos (p::ps)+k≤q) :
+    (hq : lastPos (p::ps)+k ≤ q) :
     moments (returnGaps k ((p::ps) ++ [q])) =
       addGap (q-(lastPos (p::ps)+k)) (moments (returnGaps k (p::ps))) := by
+  obtain ⟨gap,rfl⟩ := Nat.exists_eq_add_of_le hq
   rw [returnGaps_bridge]
-  simp [returnGaps, moments, addGap, List.sum_append, Nat.add_comm, Nat.add_left_comm]
+  simp [returnGaps, moments, addGap, List.sum_append, Nat.add_comm]
 
-/-- Every string is literal DNA; no run-formula premise occurs here. -/
 theorem witness_lengths :
     parentP.length = 67 ∧ parentQ.length = 67 ∧ mosaic.length = 67 := by
   decide
@@ -88,12 +91,9 @@ theorem witness_single_crossover :
 theorem witness_novel : mosaic ≠ parentP ∧ mosaic ≠ parentQ := by
   decide
 
-/-- 1,364 nonempty DNA words, lengths 1 through 5. The empty-word component
-    is defined as empty. The proof is a finite normalization of the literal
-    matching function, not a histogram equality installed as a definition. -/
 theorem witness_complete_profiles :
     observe 5 parentP = observe 5 mosaic ∧ observe 5 parentQ = observe 5 mosaic := by
-  decide
+  exact family_profiles 5
 
 theorem no_global_classifier (f : Observation 5 → Bool) :
     ¬(f (observe 5 parentP) = false ∧ f (observe 5 mosaic) = true) := by

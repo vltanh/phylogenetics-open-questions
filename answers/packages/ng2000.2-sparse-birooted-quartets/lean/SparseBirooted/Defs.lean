@@ -1,9 +1,13 @@
-import Lean.Elab.Tactic.Omega
-import Lean.Elab.Tactic.RCases
-import Init.Data.List.Lemmas
-import Init.Data.List.Count
-import Init.Data.List.Pairwise
-import Init.Data.List.Nat.Range
+module
+
+public import Lean.Elab.Tactic.Omega
+public import Lean.Elab.Tactic.RCases
+public import Init.Data.List.Lemmas
+public import Init.Data.List.Count
+public import Init.Data.List.Pairwise
+public import Init.Data.List.Nat.Range
+
+@[expose] public section
 
 namespace SparseBirooted
 
@@ -29,7 +33,7 @@ def Tree.map (f : α → β) : Tree α → Tree β
   | .fork l r => .fork (l.map f) (r.map f)
 
 /-- An edge-side cluster containing a,b and excluding c,d. Root clusters are
-included; the enclosing display predicate requires all four leaves. -/
+included. The enclosing display predicate requires all four leaves. -/
 def Tree.Clade (a b c d : α) : Tree α → Prop
   | .leaf v => a = v ∧ b = v ∧ c ≠ v ∧ d ≠ v
   | .fork l r =>

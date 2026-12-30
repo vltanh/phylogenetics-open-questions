@@ -1,9 +1,11 @@
 import MultistateParsimony.Small
 
 namespace MultistateParsimony
+
+universe u v w
 open Finset
 
-variable {α β : Type*} [Fintype α] [DecidableEq α]
+variable {α : Type u} {β : Type v} [Fintype α] [DecidableEq α]
   [Fintype β] [DecidableEq β]
 
 /-- Relabelling commutes with deletion of a named taxon. -/
@@ -28,7 +30,7 @@ theorem relabel_deck_member (e : α ≃ β) (S : SplitSystem α)
       simpa only [relabel_side_erase,Equiv.apply_symm_apply] using hBA
   · rintro ⟨B,hB,hBA⟩
     refine ⟨Equiv.finsetCongr e B,?_,?_⟩
-    · simpa only [Equiv.finsetCongr_apply,Finset.mem_map'] using hB
+    · exact Finset.mem_map.mpr ⟨B, hB, rfl⟩
     · rw [← relabel_side_erase,hBA]
 
 /-- The entire deletion deck is carried by the product of the taxon and

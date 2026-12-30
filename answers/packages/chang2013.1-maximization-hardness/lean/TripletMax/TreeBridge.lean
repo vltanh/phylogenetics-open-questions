@@ -1,8 +1,13 @@
-import TripletMax.Defs
+module
+
+public import TripletMax.Defs
+public import Mathlib.Tactic.SplitIfs
+
+@[expose] public section
 
 namespace TripletMax
 
-/-- An LCA of at least two different leaves cannot be one of those leaves. -/
+/-- `lem:addresses` A multi-label LCA is distinct from each included leaf. -/
 theorem lca_nontrivial_ne_leaf (t : Tree) (ht : WellFormed t)
     (A : Finset ℕ) (a b : ℕ) (ha : a ∈ A) (hb : b ∈ A)
     (hab : a ≠ b) (hA : A ⊆ leaves t) : lca t A ≠ lca t {a} := by
@@ -29,7 +34,7 @@ theorem lca_nontrivial_ne_leaf (t : Tree) (ht : WellFormed t)
           · have haR : a ∈ leaves r := haLR.resolve_left haL
             simp [lca, hAL, hAR, Finset.singleton_subset_iff, haL, haR]
 
-/-- Actual binary trees have exactly one rooted resolution on three distinct leaves. -/
+/-- `lem:addresses` Exactly one pair has an LCA below the triplet root. -/
 theorem lca_trichotomy (t : Tree) (ht : WellFormed t) (a b c : ℕ)
     (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
     (ha : a ∈ leaves t) (hb : b ∈ leaves t) (hc : c ∈ leaves t) :
@@ -98,7 +103,7 @@ theorem dup_eq_root (t : Tree) (q : Triple) (r : Resolution)
   cases r <;> simp [dup, cherry, cherryFirst, cherrySecond, outgroup,
     habA, habB, hacA, hacC, hbcB, hbcC, hrootA, hrootB, hrootC, eq_comm] <;> split_ifs <;> simp_all [eq_comm]
 
-/-- The reconciliation bridge is proved, not assumed as a mismatch-score axiom. -/
+/-- `lem:triplet` The LCA duplication score is the disagreement bit. -/
 theorem dup_eq_mismatch (t : Tree) (q : Triple) (r : Resolution)
     (ht : WellFormed t) (hq : q.labels ⊆ leaves t) :
     dup t q r = if r = induced t q then 0 else 1 := by
@@ -113,9 +118,11 @@ theorem dup_eq_mismatch (t : Tree) (q : Triple) (r : Resolution)
     rcases h with ⟨h₁, h₂, h₃⟩
     cases r <;> simp_all [cherry, induced, Triple.labels]
 
+/-- `lem:triplet` Rooted RF on named triplets. -/
 theorem tinyRF_eq (r s : Resolution) : tinyRF r s = if r = s then 0 else 2 := by
   cases r <;> cases s <;> decide
 
+/-- `lem:triplet` RF is twice the duplication score on a triplet. -/
 theorem rf_eq_twice_dup (t : Tree) (q : Triple) (r : Resolution)
     (ht : WellFormed t) (hq : q.labels ⊆ leaves t) :
     rf t q r = 2 * dup t q r := by

@@ -8,7 +8,7 @@ Finite checks corroborate the proofs; they do not establish arbitrary-size claim
 from collections import deque
 from functools import cache
 from itertools import combinations, product, permutations
-from pathlib import Path
+
 import json
 
 
@@ -194,11 +194,12 @@ def verify():
         rows.append({'taxa': n, 'networks': len(terms),
                      'triple_restrictions': restrictions,
                      'gadget_witnesses': witnesses if n in (4,5) else None})
-        print(rows[-1], flush=True)
-    return {'graph_semantics': rows, 'lean_compiled': False,
+
+    return {'graph_semantics': rows,
             'status': 'all graph-switching and address semantics checks passed'}
 
 
 if __name__ == '__main__':
     result = verify()
-    Path(__file__).with_name('dag_audit.json').write_text(json.dumps(result, indent=2)+'\n')
+
+    print(json.dumps(result, indent=2))

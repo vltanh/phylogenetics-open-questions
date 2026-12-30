@@ -1,52 +1,286 @@
 \documentclass[11pt]{article}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
-\usepackage[utf8]{inputenc}
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,booktabs,microtype,hyperref}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning,fit}
-\hypersetup{colorlinks=true,urlcolor=blue,citecolor=blue,linkcolor=blue}
-\newtheorem{theorem}{Theorem}
+\usetikzlibrary{arrows.meta}
+\hypersetup{colorlinks=true,allcolors=blue}
+\setlength{\emergencystretch}{1.5em}
+\newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
 \newcommand{\tw}{\operatorname{tw}}
 \newcommand{\U}{\operatorname{U}}
 \newcommand{\M}{\operatorname{M}}
-\title{Arbitrary clique minors in temporal tree-child galled networks}
-\author{The-Anh Vu-Le\\\small Draft prepared with OpenAI Codex}
-\date{29 November 2026}
+\title{Treewidth of galled phylogenetic networks before and after moralization}
+\author{The-Anh Vu-Le}
+\date{December 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-Teo, Bastide and An\'e ask how large the treewidth of a galled network can become after moralization, a question relevant to exact belief propagation for network models. We give, for every positive integer $n$, an explicit rooted binary, temporal, tree-child galled network whose underlying undirected graph already contains $K_n$ as a minor. The temporal assignment places all leaves at a common time. Every reticulation has a single leaf child; consequently, no reticulation is an ancestor of another. The same minor persists after moralization. Thus neither the galled restriction nor its combination with these additional restrictions supplies a constant treewidth bound. The new construction and its network and minor certificates are formalized in Lean 4. The usual implication from a clique minor to a treewidth lower bound is stated separately as standard graph theory, outside the formalization's scope.
+Moralization preserves treewidth on every galled phylogenetic network
+with two parents and one child at each reticulation. Even adding the
+parent edges at an arbitrary subset of reticulations preserves the
+width. A cut below each reticulation permits a local modification of
+any tree decomposition at the same width. The common width is
+unbounded among binary temporal tree-child galled networks with
+contemporaneous leaves and a leaf below each reticulation. An explicit
+family contains arbitrarily large clique minors. With unrestricted
+reticulation indegree the increase itself can be unbounded. For each
+$d\geq2$ a network with one reticulation of indegree $d$ has underlying
+treewidth two and moral treewidth $d$.
 \end{abstract}
 
-\section{The question and its relevance}
-The cost of likelihood evaluation is a central obstacle to inference on phylogenetic networks. Early likelihood formulations already identified the need for more efficient calculations \cite{jin}. Teo, Bastide and An\'e \cite{teo} reformulate many evolutionary models as graphical models and examine exact and approximate belief propagation. For finite-state models implemented with dense tables, the size of a clique in a junction tree controls an exponential part of the computation. Gaussian models have different algebraic costs, but cluster sizes still affect computation and storage.
+\section{Question and conventions}
 
-Their discussion of scalability asks about the treewidth of galled networks after moralization. The distinction between \emph{galled networks} and \emph{galled trees} matters here. In a galled network, the two incoming arcs of each reticulation lie on a cycle whose other edges are tree edges. These cycles may overlap. Galled trees impose the stronger separation condition associated with level~1; their bounded-width behavior does not settle the question for galled networks.
+Likelihood evaluation on a phylogenetic network can be computationally
+expensive \cite{jin}. In graphical models the width of the moral graph
+controls the largest cluster needed by a tree decomposition. For dense
+tables over finite states, storage can grow exponentially in the cluster
+size. Teo, Bastide and An\'e \cite[Section~5(b)(i)]{teo} ask about
+treewidth after moralization for galled networks, since their
+reticulation-ancestry criterion for a width lower bound cannot apply
+there.
 
-We settle the boundedness aspect of this question by a uniform construction. The witnesses satisfy several additional restrictions simultaneously: they are binary, temporal and tree-child, and all reticulations have leaf children. Their large minors are present before moralization. In particular, the absence of reticulation ladders or of reticulation ancestry does not control width.
+We distinguish the effect of moralization from the width of the
+network itself. Theorem~\ref{thm:equality} gives exact equality in
+the bicombining case. Theorem~\ref{thm:gap} shows that even strong
+additional restrictions allow arbitrarily large common widths.
+Coronado, Pons and Riera \cite[Proposition~7]{coronado} give arbitrary
+clique minors for tree-child networks. Their construction uses chains
+of reticulations. Here the reticulations form an antichain, and each
+has a leaf child. The question concerns galled networks \cite{huson},
+whose galls may overlap. Galled trees impose stronger separation.
+We impose no planarity restriction of the kind studied in \cite{liu}.
+Theorem~\ref{thm:fan} shows the role of the indegree bound.
 
-\paragraph{Prior work and what is new.}
-Huson and colleagues introduced galled networks as a broader reconstruction class than galled trees \cite{huson}. Coronado, Pons and Riera \cite[Proposition~7]{coronado} already proved that tree-child networks have arbitrarily large clique minors. Their construction places multiple reticulations in ancestor relationships within a single blob. Our result does not claim that tree-child unboundedness is new: it establishes unboundedness under the additional galled, temporal and leaf-child restrictions, with an independent explicit construction. Recent work on planar galled networks \cite{liu} studies a different structural restriction; planarity is not assumed here. The construction below was selected after checking the older, broader likelihood-efficiency prompts: those do not specify a single theorem whose completion could be certified by this result.
+All networks here are finite simple rooted directed acyclic graphs.
+The root has no parent and reaches every vertex. A hybrid or
+reticulation is a vertex with at least two parents. In a
+\emph{bicombining} network each hybrid has exactly two parents.
+For our equality theorem we require a single child at every hybrid
+but allow arbitrary tree outdegrees. A \emph{binary} phylogenetic
+network has a root of outdegree two and other vertices with
+indegree and outdegree $(1,0),(1,2)$ or $(2,1)$. Leaves can be
+labelled by themselves. An arc into a nonhybrid is a tree arc.
 
-\section{Definitions and the construction}
-A rooted binary phylogenetic network is a finite simple directed acyclic graph with a root of indegree~0 and outdegree~2, with every vertex reachable from the root, and with each other vertex having one of the degree pairs
+Write $\U(N)$ for the undirected graph obtained by forgetting
+directions. Its moral graph $\M(N)$ joins each pair of distinct
+parents of a common child. For a set of vertices $H$, write
+$\M_H(N)$ for the partial moral graph joining parents only at
+children in $H$. All underlying edges remain.
+
+A nontrivial blob is a nontrivial biconnected component. We use the
+common-cycle characterization of two distinct vertices in the same
+such blob. Equivalently they admit two undirected walks with disjoint
+edge sets whose vertex sets meet only at the ends. Erasing repetitions
+makes these walks internally vertex-disjoint paths, and their union is
+a simple cycle. The converse follows by taking the arcs of the cycle.
+Under the convention in \cite{teo}, a network is \emph{galled} when
+no hybrid is a proper descendant of another hybrid in the same blob.
+We also treat the tree-arc condition of \cite{huson} in which the
+parents of each hybrid are joined away from it by undirected tree
+arcs. Lemma~\ref{lem:cuts} connects these hypotheses.
+
+\section{Tree decompositions and clique minors}
+
+A tree decomposition is a finite nonempty tree of vertex sets called
+bags. Each vertex occurs in a bag, each edge has both ends in a common
+bag, and the bags containing each vertex form a connected subtree.
+Width at most $k$ means all bags have size at most $k+1$. Write
+$\tw(G)$ for the least such nonnegative $k$.
+
+We represent a bag tree by a single bag or by joining two disjoint
+bag trees at a designated bag in each. Every nonsingleton tree has
+such a representation by cutting one edge. A bag predicate
+\emph{runs} if its occurrences are connected or empty. Recursively,
+it must run on each side and hold at both designated bags whenever
+it occurs on both sides. Equal bags at different nodes pose no
+problem because the predicate is determined by bag contents.
+
+\begin{lemma}[Intersection in a bag tree]\label{lem:subtrees}
+The union of two running predicates with a common occurrence runs.
+A predicate runs if every pair of its occurrences is covered by a
+running subpredicate. Any family of running predicates with pairwise
+common occurrences, including equal indices, holds together at a bag.
+\end{lemma}
+\begin{proof}
+At a join, if two running predicates overlap and both occur on a
+given side, they overlap on that side. Indeed an overlap only on the
+other side would force both to hold at the designated bag on the given
+side. Induct on the tree. This observation proves the union statement
+inside each side, the case of a missing predicate being immediate.
+If the union occurs on both sides, either one predicate occurs on
+both sides or the two predicates would be disjoint. The required
+designated bags therefore belong to the union.
+
+For the subpredicate statement, restrict to either side and apply
+induction. If occurrences lie on opposite sides, their running
+subpredicate contains the two designated bags. For the final assertion,
+if every predicate occurs on the left, all pairs overlap there by the
+first observation. Otherwise one predicate occurs only on the right
+and forces all others to occur there. In either case induction
+supplies a common bag. A single bag starts all the inductions.
+\end{proof}
+
+\begin{theorem}[Clique-minor bound]\label{thm:minor}
+Let $B_1,\ldots,B_n$ be nonempty pairwise disjoint connected vertex
+sets in a graph $G$, with an edge between every pair of distinct
+sets. Then every tree decomposition of $G$ has a bag meeting all
+the $B_i$. In particular $\tw(G)\geq n-1$. Deleting edges cannot
+increase treewidth.
+\end{theorem}
+\begin{proof}
+For a path within $B_i$, take the union of the predicates of
+containing its successive vertices. Each consecutive pair overlaps
+by edge coverage, so this union runs by Lemma~\ref{lem:subtrees}.
+Any two bags meeting $B_i$ contain vertices joined by such a path.
+The subpredicate criterion shows that meeting $B_i$ runs.
+These predicates have pairwise common occurrences by vertex and
+edge coverage, hence a common bag. Its size is at least $n$ by
+disjointness. A single bag containing all vertices guarantees a finite
+minimum width. Every decomposition remains valid under edge deletion.
+\end{proof}
+
+\begin{lemma}[Restricting and joining bags]\label{lem:patch}
+Deleting a fixed set of vertices from every bag preserves the running
+condition. Replacing one vertex $r$ everywhere by $p$ preserves it if
+a bag contains both. Neither operation increases bag sizes. Two bag
+trees satisfying the running condition can be joined at designated
+bags if each designated bag contains every vertex shared between the
+trees.
+\end{lemma}
+\begin{proof}
+A pointwise bag replacement leaves the tree and its designated
+positions intact. The occurrence predicate of each retained vertex
+is unchanged under restriction. A deleted vertex occurs nowhere.
+The occurrences of $p$ after replacement are the union of the
+occurrences of $p$ and $r$, which runs by Lemma~\ref{lem:subtrees}.
+The size bounds follow from taking subsets and images. The join
+assertion is the recursive running condition.
+\end{proof}
+
+\begin{lemma}[Adding a parent edge]\label{lem:attach}
+Suppose $D$ contains $r$ but excludes $p,q$. In a graph $G$, both
+$pr$ and $qr$ are edges, and every edge crossing from $D$ to its
+complement has its ends in $\{p,q,r\}$. If $G$ admits a decomposition
+of width at most $k$ with $k\geq2$, so does $G+pq$.
+\end{lemma}
+\begin{proof}
+Take a decomposition of the given width and choose a bag $U$
+containing $q,r$. Form an outer copy by keeping the complement
+of $D$ together with $r$, then replacing $r$ by $p$. This is valid
+by Lemma~\ref{lem:patch}, since $p,r$ occur together. The image of
+$U$ contains both $p,q$. Attach a new bag $\{p,q,r\}$ to this image.
+The only shared vertices of the new bag and the outer copy are
+$p,q$. Take a second copy restricted to $D$ and join its image of
+$U$ to the new bag. The only shared vertex is $r$. The join
+criterion verifies the running condition at both joins, including
+the union of occurrences at the first join as in
+Lemma~\ref{lem:subtrees}. Vertices and edges within either side
+remain covered. The new bag covers all crossing edges and $pq$,
+and has size at most $k+1$.
+\end{proof}
+
+\section{Cuts at reticulations}
+
+Write $D_r$ for the descendants of $r$, including $r$ itself.
+The key condition is
+\begin{equation}\label{eq:closed}
+  x\to y,\quad y\ne r
+  \quad\Longrightarrow\quad
+  (x\in D_r\ \Longleftrightarrow\ y\in D_r)
+\end{equation}
+for each hybrid $r$. In particular a path entering $D_r$ must pass
+through $r$.
+
+\begin{lemma}[The descendant cut]\label{lem:cuts}
+In a bicombining network with one child per hybrid,
+\eqref{eq:closed} is equivalent to galledness in the blob sense.
+The tree-arc condition implies \eqref{eq:closed}. Under this condition
+each hybrid's outgoing arc is a bridge in the undirected graph.
+\end{lemma}
+\begin{proof}
+For an arc $x\to y$, membership of $x$ in $D_r$ implies membership
+of $y$. Suppose the reverse implication fails with $y\ne r$.
+A directed path from $r$ to $y$ supplies a parent $z\in D_r$ of
+$y$ distinct from $x$. Thus $y$ is hybrid. The path from $r$ to
+$y$ stays in $D_r$. A second walk goes backwards from $r$ through a
+parent of $r$ to the root, then from the root to $x$, then to $y$.
+Both root paths used here have all vertices outside $D_r$ except
+$r$ itself, by acyclicity and forward closure of descendants. Hence
+there are disjoint edges and no shared internal vertices between the
+two routes. This contradicts galledness in the blob sense.
+
+For the tree-arc version, the endpoints of every tree arc have the
+same membership in $D_r$. Otherwise its child would be hybrid by
+the preceding parent argument, or would equal $r$, which is itself
+hybrid. Consequently a walk of tree arcs cannot connect the parents
+$x,z$ with opposite memberships. This proves the implication.
+
+Conversely, assume \eqref{eq:closed} and let $c$ be the unique
+child of $r$. The only edge entering $D_r\setminus\{r\}$ from its
+complement is $rc$. Indeed a crossing arc into a proper descendant
+must start at $r$ by \eqref{eq:closed}, and an arc in the reverse
+direction would leave $D_r$ or create a directed cycle. Thus $rc$ is
+a bridge. Every walk from $r$ to a proper descendant must use it,
+precluding two edge-disjoint routes. This proves galledness.
+\end{proof}
+
+\begin{lemma}[The width floor]\label{lem:cycle}
+A bicombining network with a hybrid has underlying treewidth at least two.
+The same lower bound holds whenever two distinct parents of a
+vertex admit a connecting walk avoiding that vertex.
+\end{lemma}
+\begin{proof}
+Let $p,q$ be distinct parents of $r$. As in Lemma~\ref{lem:cuts},
+root paths to $p,q$ avoid $r$. Their concatenation, reversing the
+first, gives a walk from $p$ to $q$ avoiding $r$. Stop just before
+the first visit to $q$. The visited prefix is connected, contains
+$p$, avoids $r,q$, and touches $q$. Together with $\{q\}$ and
+$\{r\}$ it gives the three touching sets of Theorem~\ref{thm:minor}.
+Equivalently, the running predicate along that prefix and the
+occurrences of $q,r$ meet pairwise, so Lemma~\ref{lem:subtrees}
+gives a bag with at least three distinct vertices.
+\end{proof}
+
+\begin{theorem}[Width under partial and full moralization]\label{thm:equality}
+For a galled bicombining network $N$ with one child at each hybrid,
+under either galled hypothesis, and every set $H$,
 \[
-(1,0),\qquad (1,2),\qquad (2,1).
+  \tw(\U(N))=\tw(\M_H(N))=\tw(\M(N)).
 \]
-Vertices of the first kind are leaves; those of the last kind are reticulations. Leaves may be labelled bijectively by their own vertex set. A tree edge is an arc whose child is not a reticulation.
+More precisely, the same nonnegative width bounds are feasible for
+all these graphs.
+\end{theorem}
+\begin{proof}
+Deleting the extra edges preserves every width bound by
+Theorem~\ref{thm:minor}. For the other direction add the parent
+edges one child at a time. A nonhybrid contributes none. At a hybrid
+$r$ with parents $p,q$, the width bound is at least two by
+Lemma~\ref{lem:cycle}. Apply Lemma~\ref{lem:cuts} with $D=D_r$.
+The parents are outside $D$. All original crossing edges are incident
+to $r$ and one of its parents. A parent edge added at an earlier child
+$y\ne r$ has both ends on the same side as $y$ by \eqref{eq:closed}.
+If $pq$ already occurs there is nothing to add. Otherwise the crossing
+hypothesis of Lemma~\ref{lem:attach} holds and it supplies the next
+decomposition at the same bound. This gives the assertion by induction
+on $H$, including the set of all vertices.
+\end{proof}
 
-The network is \emph{tree-child} when each non-leaf has a child that is not a reticulation. It is \emph{temporal} when a time assignment strictly increases on tree edges and is constant on reticulation arcs. It is \emph{galled} when the two parents of each reticulation are joined, away from that reticulation, by a path of undirected tree edges. Adding the two incoming reticulation arcs produces the required cycle. Equivalently one can use a walk for this test, since repetitions can be removed.
+\section{Arbitrarily large common width}
 
-For a directed graph $N$, write $\U(N)$ for its undirected graph and $\M(N)$ for its moral graph: forget arc directions and join every pair of distinct parents with a common child. A $K_n$ minor certificate consists of $n$ nonempty, pairwise disjoint, connected vertex sets $B_i$ such that an edge joins $B_i$ and $B_j$ whenever $i\ne j$. This branch-set description is the definition used by the formalization.
+A network is \emph{tree-child} if every non-leaf has a nonhybrid child.
+A temporal assignment increases strictly along tree arcs and gives
+equal times to the endpoints of each hybrid arc. The family below has
+a temporal assignment in which all leaves have the same time.
 
-Fix $n\ge1$, set $m=2n^2$, and use indices $0\le i,j<n$ and $b\in\{0,1\}$. List the incidences $(i,j,b)$ in lexicographic order and put
-\[
-\sigma(i,j,b)=2ni+2j+b.
-\]
-There are backbone vertices $s_0,\ldots,s_{m-1}$; a port $p_{ij}^b$ and a pendant leaf $a_{ij}^b$ for each incidence; a reticulation $h_{ij}$ and a leaf $z_{ij}$ for each ordered pair; and a final leaf $z_*$. The arcs are
+Fix $n\geq1$, put $m=2n^2$, and index the incidences by $(i,j,b)$
+with $0\leq i,j<n$ and $b\in\{0,1\}$. The serial index
+$\sigma(i,j,b)=2ni+2j+b$ gives their lexicographic order. Define
+$N_n$ with backbone $s_0,\ldots,s_{m-1}$, ports $p_{ij}^b$, pendant
+leaves $a_{ij}^b$, hybrids $h_{ij}$ with leaf children $z_{ij}$,
+and a final leaf $z_*$. The root is $s_0$. The arcs are
 \begin{align*}
 &s_k\longrightarrow s_{k+1}\quad(0\le k<m-1),\qquad
 s_{m-1}\longrightarrow z_*,\\
@@ -56,7 +290,6 @@ p_{ij}^b\longrightarrow a_{ij}^b,\\
 p_{ji}^1\longrightarrow h_{ij},\qquad
 h_{ij}\longrightarrow z_{ij}.
 \end{align*}
-The root is $s_0$. Ordered pairs, including diagonal pairs, make the construction and its verification uniform; no optimality in the number of reticulations is claimed.
 
 \begin{figure}[t]
 \centering
@@ -79,86 +312,141 @@ The root is $s_0$. Ordered pairs, including diagonal pairs, make the constructio
 \caption{The gadget for an ordered pair $(i,j)$, illustrated when $i<j$. All other backbone ports are omitted. Each port has a pendant leaf, ensuring the tree-child property.}
 \end{figure}
 
-\section{The network and its minors}
-\begin{lemma}\label{lem:network}
-The graph $N_n$ just defined is a rooted binary phylogenetic network. It is tree-child, temporal and galled, the temporal assignment gives all leaves the same time, and every reticulation's only child is a leaf.
+\begin{lemma}[The binary witnesses]\label{lem:family}
+The network $N_n$ is binary and tree-child. It satisfies the tree-arc
+condition and admits a temporal assignment with contemporaneous leaves.
+Each hybrid has a leaf child and no hybrid is a proper ancestor of
+another. There are $8n^2+1$ vertices, $n^2$ hybrids and $3n^2+1$ leaves.
 \end{lemma}
 \begin{proof}
-Every backbone vertex has two children: its port and its backbone successor, or the final leaf at the end. Every port has a pendant leaf and one reticulation as children. The parents of $h_{ij}$ are the distinct ports $p_{ij}^0$ and $p_{ji}^1$; these remain distinct when $i=j$. All other non-root vertices have one parent.
+Each backbone vertex has one port and either a successor or the
+final leaf as children. Each port has a pendant leaf and exactly
+one hybrid child. The parents of $h_{ij}$ are distinct even when
+$i=j$, since their bits differ. Every nonroot vertex other than a
+hybrid has exactly one parent.
 
-A strictly increasing rank proves acyclicity: assign rank $k$ to $s_k$, rank $m$ to every port and to $z_*$, rank $m+1$ to every reticulation, and rank $m+2$ to all remaining leaves. Each arc strictly increases rank. The root reaches the whole backbone, every port, every reticulation and every leaf. The degree conditions follow from the displayed arc list.
-
-For the tree-child property, use the backbone successor (or $z_*$) at a backbone vertex, the pendant leaf at a port, and the unique leaf at a reticulation. For temporality, assign time $k$ to $s_k$, time $m$ to all ports and reticulations, and time $m+1$ to all leaves. These times increase on tree edges and agree across the two arcs into every reticulation.
-
-Finally, the backbone together with all the port edges is a tree made exclusively of tree edges. It joins the two parents of any reticulation without using that reticulation. Hence their two arcs complete a gall. The only child of $h_{ij}$ is $z_{ij}$, which is a leaf.
+Give $s_k$ rank $k$, the ports and $z_*$ rank $m$, the hybrids rank
+$m+1$ and the remaining leaves rank $m+2$. All arcs strictly
+increase rank. Every nonroot vertex has a parent, so induction on
+rank proves reachability. Each non-leaf has a nonhybrid child.
+Only a leaf is reachable below a hybrid. Set the time at $s_k$ to
+$k$, at every port and hybrid to $m$ and at every leaf to $m+1$.
+These times respect all arcs. The backbone and the arcs to the
+ports give a tree-arc path between each hybrid's parents. Finally
+the backbone, ports and their pendant leaves contribute $3m$
+vertices. The hybrids and their leaves contribute $2n^2$ and $z_*$
+contributes one. The leaves comprise the $m$ pendant leaves, the
+$n^2$ hybrid children and $z_*$.
 \end{proof}
 
-\begin{lemma}\label{lem:minor}
-The graph $\U(N_n)$ has a $K_n$ minor, as does $\M(N_n)$.
+\begin{lemma}[Complete-minor certificates]\label{lem:certificate}
+Both $\U(N_n)$ and $\M(N_n)$ have a $K_n$ minor.
 \end{lemma}
 \begin{proof}
-For $0\le i<n$, let
+Use the network of Lemma~\ref{lem:family} and the branch sets
 \[
  B_i=\{s_{2ni},\ldots,s_{2n(i+1)-1}\}
- \ \cup\ \{p_{ij}^b:0\le j<n,\ b\in\{0,1\}\}
- \ \cup\ \{h_{ij}:0\le j<n\}.
+ \cup\{p_{ij}^b:0\le j<n,\ b\in\{0,1\}\}
+ \cup\{h_{ij}:0\le j<n\}.
 \]
-These sets are nonempty and pairwise disjoint. The backbone part of each $B_i$ is a path; each of its ports is adjacent to that path; and $h_{ij}$ is joined to $p_{ij}^0$. Thus every $B_i$ is connected.
-For any $i\ne j$, the arc $p_{ji}^1\to h_{ij}$ supplies an undirected edge from $B_j$ to $B_i$. This is precisely a complete-minor certificate. Moralization retains all underlying edges, so the certificate remains valid in the moral graph.
+Each set is nonempty. The backbone intervals partition the backbone
+by the serial index and all other members have first index $i$,
+so the sets are disjoint. The backbone interval is connected and
+each listed port is adjacent to it. Each $h_{ij}$ is adjacent to
+$p_{ij}^0$. For $i\ne j$ the arc $p_{ji}^1\to h_{ij}$ gives a
+touch between $B_j$ and $B_i$. Moralization retains these edges.
 \end{proof}
 
-\begin{theorem}\label{thm:main}
-For every positive integer $n$ there exists a finite rooted binary phylogenetic network that is simultaneously tree-child, temporal and galled, admits a temporal assignment with all leaves at a common time, has only leaves as children of reticulations, and whose underlying and moral graphs both contain a $K_n$ minor.
+\begin{theorem}[Unbounded common width]\label{thm:gap}
+The binary networks above are galled in both senses and satisfy
+\[
+ \tw(\M(N_n))=\tw(\U(N_n))\geq n-1 .
+\]
+In particular, no constant bounds the moral treewidth even with
+all the restrictions of the binary witnesses.
 \end{theorem}
 \begin{proof}
-Take $N_n$ and apply Lemmas~\ref{lem:network} and~\ref{lem:minor}.
+Lemma~\ref{lem:family} supplies the simultaneous restrictions.
+Lemma~\ref{lem:cuts} gives the blob condition and
+Theorem~\ref{thm:equality} identifies the widths.
+Apply Theorem~\ref{thm:minor} to Lemma~\ref{lem:certificate}.
+Given a proposed bound $k$, take $n=k+2$.
 \end{proof}
 
-\begin{lemma}\label{lem:ancestry}
-No reticulation of $N_n$ is a strict ancestor of another reticulation.
+\section{Unrestricted reticulation indegree}
+
+For $d\geq2$ make a root $o$ with children $a_i$ for $1\leq i\leq d$.
+Each $a_i$ has a private leaf and an arc to a common hybrid $h$.
+The sole child of $h$ is another leaf. Write $F_d$ for this network.
+
+\begin{lemma}[The fan]\label{lem:fan}
+The fan is a rooted tree-child network with a single hybrid, of
+indegree $d$. It is galled and admits a temporal assignment with
+contemporaneous leaves.
 \end{lemma}
 \begin{proof}
-Any directed path leaving a reticulation takes its only outgoing arc to a leaf and cannot continue.
+Only the root has no parent and all vertices are reachable. Ranks
+$0,1,2,3$ at the root, arms, hybrid and leaves respectively prove
+acyclicity. The private leaf at each arm and the leaf at the hybrid
+provide the requisite children, and every child of the root is
+nonhybrid. The parents of $h$ are precisely the $d$ arms. No two
+hybrids can have an ancestor relationship. Times $0,1,1,2$ in the
+same order give the assignment.
 \end{proof}
 
-\paragraph{Standard treewidth consequence.}
-Treewidth is minor-monotone and $\tw(K_n)=n-1$; see the graph-theoretic preliminaries in \cite{coronado}. Consequently,
+\begin{lemma}[Decompositions of the fan]\label{lem:frame}
+The underlying graph has a decomposition of width at most two,
+and the moral graph has one of width at most $d$.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:fan}, deleting the leaves exposes the two stars
+on the common arm set $A=\{a_1,\ldots,a_d\}$. In the underlying
+graph start with $\{o,h\}$ and attach $\{o,h,a_i\}$ for each arm.
+In the moral graph join $A\cup\{o\}$ and $A\cup\{h\}$. This covers
+all parent edges. In either case attach every leaf with its parent
+in a bag of size two at any bag containing the parent. Each join
+satisfies the criterion of Lemma~\ref{lem:patch}. Indeed an
+occurrence on both sides belongs to both designated bags, as in
+Lemma~\ref{lem:subtrees}. The bag sizes give the claims.
+\end{proof}
+
+\begin{theorem}[Exact cost of high indegree in the fan]\label{thm:fan}
+For $d\geq2$,
 \[
-\tw(\M(N_n))\ \ge\ \tw(\U(N_n))\ \ge\ n-1.
+  \tw(\U(F_d))=2,\qquad \tw(\M(F_d))=d .
 \]
-Thus the network class in Theorem~\ref{thm:main} has unbounded treewidth before and after moralization. This is the boundedness answer to catalogue question \texttt{teo2025.2}. This last implication uses standard external graph theory; the Lean development proves the explicit network and minor certificates, and does not include a definition of tree decompositions or a reproof of minor-monotonicity.
+Thus the increase under moralization can be arbitrarily large on
+galled networks with unrestricted hybrid indegree.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:frame} gives the upper bounds. Any two arms from
+Lemma~\ref{lem:fan} are joined through $o$ away from $h$, so the
+cycle argument of Lemma~\ref{lem:cycle} gives the underlying lower
+bound. In the moral graph $A\cup\{h\}$ is a clique. Its vertex
+occurrences meet pairwise and hence together by
+Lemma~\ref{lem:subtrees}. Counting this bag as in
+Theorem~\ref{thm:minor} gives width at least $d$.
+\end{proof}
 
-\section{Implications and limits}
-The construction contains $n^2$ reticulations, $3n^2+1$ leaves and $8n^2+1$ vertices, directly from the vertex list. Thus the obstruction is an infinite family of polynomial-size witnesses, rather than a finite search example. Its purpose is clarity of the structural certificate, not minimal network size. In particular, the known lower bound on reticulation number for a $K_n$ minor \cite{coronado} does not establish optimality of these witnesses.
+\section{Interpretation and verification}
 
-For exact junction-tree methods, restrictions such as galledness, tree-childness and temporality therefore do not alone guarantee a universal constant bound on cluster size. Width must be controlled separately, or the calculation must exploit additional algebraic structure. This statement does not prove hardness for a particular evolutionary likelihood model; nor does it assert exponential complexity for Gaussian calculations, which can exploit matrix structure. It also does not exclude practical exact algorithms on many galled networks or provide a distributional claim about networks likely to be inferred from real data.
+For the bicombining class the width of the underlying graph already
+determines the optimum width after moralization. An input decomposition
+can be transformed by the attachment construction. The proof concerns
+width, with no bound asserted on the size of the resulting tree under
+repeated copying. The binary witnesses rule out a constant cluster-size
+guarantee from the listed network restrictions alone. Complexity of a
+particular evolutionary likelihood also depends on its factors and
+state spaces.
 
-\section{Formal verification and reproducibility}
-The accompanying Lean 4 project pins Lean and Mathlib to \texttt{v4.37.0-rc1}. All network conditions are proved from the explicit arc relation. In particular, membership in the relevant network class is not supplied as an assumption to the minor theorem. The branch-set formulation of a minor is standard and is stated directly in the independent challenge.
+The Lean statements use tree decompositions built by joins, the
+common-cycle criterion for blobs, and branch sets for graph minors.
+The definitions and proofs include the graph width bounds. The
+accompanying Python checks construct finite witnesses and independently
+compute small widths by minimizing elimination width with fill. These
+checks and the application to inference costs are outside the kernel.
 
-\begin{center}
-\begin{tabular}{@{}ll@{}}
-\toprule
-Paper result & Lean declarations \\
-\midrule
-Lemma~\ref{lem:network} & \texttt{binary\_network}, \texttt{tree\_child}, \texttt{temporal}, \\
- & \texttt{contemporaneous\_temporal}, \texttt{galled}, \\
- & \texttt{hybrid\_children\_are\_leaves} \\
-Lemma~\ref{lem:minor} & \texttt{underlyingCliqueMinor}, \texttt{moralCliqueMinor} \\
-Theorem~\ref{thm:main} & \texttt{arbitrary\_clique\_minors} \\
-Lemma~\ref{lem:ancestry} & \texttt{no\_hybrid\_ancestor} \\
-Size formulas in Section 4 & \texttt{vertex\_count}, \texttt{hybrid\_count}, \texttt{leaf\_count} \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-The definitions of binary networks, galledness, temporality, tree-childness, the explicit vertex and arc sets, and clique minors are copied verbatim into the Palomar Challenge. The Solution imports the proof library and restates the challenge claims. A script checks the definition copy; an axiom audit checks the final declarations. The separate Python program checks the same construction and certificates for $1\le n\le12$. Those computations supplement the unrestricted proof and do not substitute for it.
-
-\clearpage
-\paragraph{Provenance.}
-The author directed the research task. OpenAI Codex developed the construction, manuscript, Lean code and independent checks. This is an AI-assisted research draft, with no claimed endorsement by the authors of the cited papers. The standard treewidth consequences and the distinction from prior tree-child constructions have been recorded explicitly to make the scope reviewable.\par
-
-\begin{thebibliography}{9}
+\begin{thebibliography}{9}\raggedright
 \bibitem{jin}
 G. Jin, L. Nakhleh, S. Snir and T. Tuller.
 Maximum likelihood of phylogenetic networks.
@@ -179,7 +467,7 @@ B. Teo, P. Bastide and C. An\'e.
 Leveraging graphical model techniques to study evolution on phylogenetic networks.
 \emph{Philosophical Transactions of the Royal Society B} 380 (2025), 20230310.
 \href{https://doi.org/10.1098/rstb.2023.0310}{doi:10.1098/rstb.2023.0310}.
-Preprint: \href{https://arxiv.org/abs/2405.09327}{arXiv:2405.09327}.
+
 \bibitem{liu}
 H. Liu, T. Wu and G.-R. Yu.
 Characterisations of planar galled networks.

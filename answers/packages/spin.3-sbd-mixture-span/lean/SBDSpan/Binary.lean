@@ -5,7 +5,7 @@ open scoped BigOperators
 namespace SBDSpan
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
-def uniformBinary (_ : Bool) : ℝ := 1 / 2
+def uniformBinary (_ : Bool) : ℝ := 1 / ((2 : ℕ) : ℝ)
 
 def flipPattern (x : ι → Bool) : ι → Bool := fun i => !(x i)
 
@@ -88,11 +88,12 @@ theorem binary_odd_interaction_zero (p : Tensor ι Bool) (hp : FlipInvariant p)
           (fun x => p x * centeredMonomial uniformBinary
             (fun i a => (if x i = a then 1 else 0) - uniformBinary a) S y)).symm
       _ = _ := by
-        simp_rw [hp, binary_monomial_flip]
+        simp only [binary_monomial_flip]
         unfold centeredInteraction
         rw [Finset.mul_sum]
         apply Finset.sum_congr rfl
         intro x _
+        rw [hp x]
         ring
   rw [hS.neg_one_pow] at hsum
   change centeredInteraction uniformBinary p S y = 0

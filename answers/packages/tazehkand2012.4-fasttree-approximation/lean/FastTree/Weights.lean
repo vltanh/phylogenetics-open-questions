@@ -1,4 +1,8 @@
-import FastTree.Run
+module
+
+public import FastTree.Run
+
+@[expose] public section
 
 namespace FastTree
 
@@ -15,7 +19,7 @@ theorem sum_range_cut {A : Type*} [AddCommMonoid A] (f : ℕ → A)
       simp
   | succ m ih =>
       by_cases h : r ≤ m
-      · rw [sum_range_succ, if_neg (by omega), ih r h, add_zero]
+      · rw [sum_range_succ, ite_eq_right (by omega), ih r h, add_zero]
       · have he : r = m+1 := by omega
         subst r
         apply sum_congr rfl
@@ -40,11 +44,11 @@ theorem sum_gt_except {n : ℕ} (i j : Fin n) (hij : i < j) :
   have point (k : Fin n) :
       (if i < k ∧ j ≠ k then (1 : ℤ) else 0) =
         1 - (if k.val < i.val+1 then 1 else 0) - (if k = j then 1 else 0) := by
-    by_cases hik : i < k <;> by_cases hkj : k = j <;> simp_all <;> omega
+    by_cases hik : i < k <;> by_cases hkj : k = j <;> simp_all; omega
   simp_rw [point]
   rw [sum_sub_distrib, sum_sub_distrib,
     sum_initial_int n (i.val+1) (by omega)]
-  simp <;> ring
+  simp; ring
 
 theorem input_symm (n : ℕ) (x y z : Taxon n) : input n x y z ↔ input n y x z := by
   rcases x with _ | (i | d) <;> rcases y with _ | (j | e) <;>
@@ -111,7 +115,7 @@ theorem main_witness_weight {n : ℕ} (i : Fin n) (d : Fin (2*n)) :
     closeness (input n) (main i) (witness d) =
       -(if d.val < 2*n-i.val then (1 : ℤ) else 0) := by
   classical
-  simp [closeness, positive, main, witness, input, Fintype.sum_option, Fintype.sum_sum_type]
+  simp [closeness, positive, main, witness, input, Fintype.sum_option]
   by_cases hd : d.val < 2 * n - i.val <;> simp [hd]
 
 theorem anchor_witness_weight {n : ℕ} (d : Fin (2*n)) :
@@ -127,8 +131,7 @@ theorem anchor_witness_weight {n : ℕ} (d : Fin (2*n)) :
 theorem witnesses_weight {n : ℕ} (d e : Fin (2*n)) :
     closeness (input n) (witness d) (witness e) = 0 := by
   classical
-  simp [closeness, positive, witness, input, Fintype.sum_option,
-    Fintype.sum_sum_type]
+  simp [closeness, positive, witness, input]
 
 theorem anchor_weight_high {n : ℕ} (i : Fin n) :
     (n : ℤ) < closeness (input n) (anchor n) (main i) := by

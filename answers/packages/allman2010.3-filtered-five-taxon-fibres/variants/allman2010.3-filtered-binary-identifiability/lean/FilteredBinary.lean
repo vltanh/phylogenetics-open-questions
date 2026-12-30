@@ -1,3 +1,3 @@
 module
 
-public import FilteredBinary.Main
+public import FilteredBinary.Rooted

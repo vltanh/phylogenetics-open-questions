@@ -1,4 +1,8 @@
-import BlobAmplification.Closure
+module
+
+public import BlobAmplification.Closure
+
+@[expose] public section
 
 namespace BlobAmplification
 
@@ -9,6 +13,7 @@ theorem polytomySeeds_comm (L R : Finset α) :
   ext q
   simp [polytomySeeds, Finset.union_comm, or_comm]
 
+omit [DecidableEq α] in
 theorem disjoint_ne {L R : Finset α} (hd : Disjoint L R)
     {a b : α} (ha : a ∈ L) (hb : b ∈ R) : a ≠ b := by
   intro h
@@ -166,13 +171,17 @@ theorem one_false_seed_saturates {L R : Finset α} (T : Table α)
     intro x hx y hy hxy u hu v hv huv
     have hxyq := all_left_pairs hd hC hs ha hb hx hy hdR heR hab hxy hde hq
     have hswap : ({d, e, x, y} : Finset α) ∈ B := by
-      convert hxyq using 1 <;> ext z <;>
-        simp only [Finset.mem_insert, Finset.mem_singleton] <;> tauto
+      convert hxyq using 1
+      ext z
+      simp only [Finset.mem_insert, Finset.mem_singleton]
+      tauto
     have hCs : Closed (R ∪ L) T B := by simpa [Finset.union_comm] using hC
     have hss : polytomySeeds R L ⊆ B := by simpa only [polytomySeeds_comm R L] using hs
     have hout := all_left_pairs hd.symm hCs hss hdR heR hu hv hx hy hde huv hxy hswap
-    convert hout using 1 <;> ext z <;>
-      simp only [Finset.mem_insert, Finset.mem_singleton] <;> tauto
+    convert hout using 1
+    ext z
+    simp only [Finset.mem_insert, Finset.mem_singleton]
+    tauto
   apply Finset.Subset.antisymm
   · exact fun q hq => (mem_closure_iff.mp hq).1
   · intro q hq
@@ -226,7 +235,7 @@ theorem two_two_not_seed {L R : Finset α} (hd : Disjoint L R)
     aesop
   simp [polytomySeeds, hL, hR, hab, hde]
 
-/-- Complete statement: exactly one added seed is false, and closure saturates. -/
+/-- `thm:one` A single false two-plus-two quartet saturates the table. -/
 theorem one_false_seed_collapse {L R : Finset α} (T : Table α)
     (hd : Disjoint L R) {a b d e : α}
     (ha : a ∈ L) (hb : b ∈ L) (hdR : d ∈ R) (heR : e ∈ R)

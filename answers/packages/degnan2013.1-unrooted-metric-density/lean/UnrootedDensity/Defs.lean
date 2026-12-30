@@ -1,14 +1,14 @@
-import Mathlib
+module
+
+public import Mathlib
+
+@[expose] public section
 
 /-!
-Canonical definitions for the unrooted metric-density draft.
-There are no theorems, axioms, or proof placeholders in this module.
-
-`Shape` is a plane binary tree. Plane order is only an indexing convention:
-each leaf can subsequently be assigned its distinct sample label. `Heights`
-contains one real coordinate for each internal vertex; `Edges` contains every
-ordinary rooted edge, including pendant edges. `Unrooted L R` suppresses just
-the root of `fork L R`, replacing its two incident edges by their sum.
+A plane binary shape indexes the coordinates of a labelled tree.
+Heights assign a real value to each internal vertex. Edges include
+pendant edges. Suppressing the root replaces its incident edges by
+their sum.
 -/
 
 namespace UnrootedDensity
@@ -92,8 +92,7 @@ def correctUnrooted (L R : Shape) (a : LeafValues (.fork L R))
    correct L a.1 b.2.1, correct R a.2 b.2.2)
 
 /-- One positive mutation rate and one offset for each internal event,
-constant on a population/time cell. These are real affine coordinates,
-not extra assumptions asserting the desired density. -/
+constant on a population and time cell. -/
 def affine : (T : Shape) → Heights T → Heights T → Heights T → Heights T
   | .leaf, _, _, _ => ()
   | .fork L R, r, c, h =>
@@ -123,7 +122,7 @@ def rateDecode (L R : Shape) (a : LeafValues (.fork L R))
   unaffine (.fork L R) r c (reroot L R a b)
 
 /-- Natural-number determinant/cofactor messages. `D` is the free-subtree
-pivot product; `E` is the product after adjoining a parent stem. -/
+pivot product. `E` is the product after adjoining a parent stem. -/
 def DE : Shape → ℕ × ℕ
   | .leaf => (1, 1)
   | .fork L R =>
@@ -187,6 +186,70 @@ instance edgesMeasurable : (T : Shape) → MeasurableSpace (Edges T)
       letI := edgesMeasurable L
       letI := edgesMeasurable R
       exact inferInstanceAs (MeasurableSpace ((ℝ × Edges L) × (ℝ × Edges R)))
+
+open Matrix
+
+/-- Internal coordinates in preorder, starting with the top event. -/
+def Nodes : Shape → Type
+  | .leaf => Empty
+  | .fork L R => Unit ⊕ Nodes L ⊕ Nodes R
+
+instance nodesFintype : (T : Shape) → Fintype (Nodes T)
+  | .leaf => inferInstanceAs (Fintype Empty)
+  | .fork L R => by
+    letI := nodesFintype L
+    letI := nodesFintype R
+    exact inferInstanceAs (Fintype (Unit ⊕ Nodes L ⊕ Nodes R))
+
+instance nodesDecidableEq : (T : Shape) → DecidableEq (Nodes T)
+  | .leaf => inferInstanceAs (DecidableEq Empty)
+  | .fork L R => by
+    letI := nodesDecidableEq L
+    letI := nodesDecidableEq R
+    exact inferInstanceAs (DecidableEq (Unit ⊕ Nodes L ⊕ Nodes R))
+
+def coordinates : (T : Shape) → (Nodes T → ℝ) → Heights T
+  | .leaf, _ => ()
+  | .fork L R, x =>
+    (x (.inl ()), coordinates L (fun i => x (.inr (.inl i))),
+      coordinates R (fun i => x (.inr (.inr i))))
+
+variable {ι κ : Type} [Fintype ι] [Fintype κ]
+
+def block (p : ℝ) (w : ι → ℝ) (v : κ → ℝ) : Unit ⊕ ι ⊕ κ → ℝ :=
+  Sum.elim (fun _ => p) (Sum.elim w v)
+
+def headRow : (T : Shape) → Nodes T → ℝ
+  | .leaf => 0
+  | .fork _ _ => block 1 0 0
+
+/-- Rows of the rooted encoding, with the two child edges before descendants. -/
+def Branches : Shape → Type
+  | .leaf => Empty
+  | .fork L R => Bool ⊕ Branches L ⊕ Branches R
+
+instance branchesFintype : (T : Shape) → Fintype (Branches T)
+  | .leaf => inferInstanceAs (Fintype Empty)
+  | .fork L R => by
+    letI := branchesFintype L
+    letI := branchesFintype R
+    exact inferInstanceAs (Fintype (Bool ⊕ Branches L ⊕ Branches R))
+
+def edgeRows : (T : Shape) → Branches T → Nodes T → ℝ
+  | .leaf => fun i => nomatch (show Empty from i)
+  | .fork L R => Sum.elim
+      (fun b => if b then block 1 0 (-headRow R) else block 1 (-headRow L) 0)
+      (Sum.elim (fun i => block 0 (edgeRows L i) 0) (fun i => block 0 0 (edgeRows R i)))
+
+/-- The first row gives the sum of the two edges incident to the suppressed root. -/
+def edgeMatrix (L R : Shape) :
+    Matrix (Unit ⊕ Branches L ⊕ Branches R) (Nodes (.fork L R)) ℝ :=
+  of (Sum.elim (fun _ => block 2 (-headRow L) (-headRow R))
+    (Sum.elim (fun i => block 0 (edgeRows L i) 0) (fun i => block 0 0 (edgeRows R i))))
+
+def flatten : (T : Shape) → Heights T → Nodes T → ℝ
+  | .leaf, _ => 0
+  | .fork L R, h => block h.1 (flatten L h.2.1) (flatten R h.2.2)
 
 end
 end UnrootedDensity

@@ -1,0 +1,449 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=.90in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype,xcolor}
+\definecolor{forest}{HTML}{045858}
+\usepackage[colorlinks=true,allcolors=forest]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\sg}{\operatorname{sig}}
+\newcommand{\gr}{\operatorname{gr}}
+\newcommand{\pto}{\xrightarrow{\mathbb P}}
+\title{\color{forest}Consistent tree estimation from unaligned words\\by relative block correlations}
+\author{Formal Phylogenetics contributors}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A correlation of signed block counts estimates additive distance from
+unaligned sequences, even when mean lengths vary across branches. Relative
+endpoints at each leaf and a dyadic grid selected from the shortest observed
+word suffice. We prove consistency on every fixed binary tree in an
+order-preserving model of substitutions, insertions and deletions with
+finite second moments of offspring counts. The algorithm uses no ancestral
+length, rate grid, alignment or guide tree. We give a direct decoder by
+rooted triples and evaluate neighbor joining on simulated words. At 2,048
+taxa a run recovered 2,022 of the 2,045 internal splits. Substantially
+higher substitution and indel rates produced much lower recall in a
+separate test. The asymptotic result concerns topology as sequence length
+increases at fixed taxon count.
+\end{abstract}
+
+\section{Question and estimator}
+Warnow~\cite[Conclusions]{warnow} asks for statistically consistent methods
+that handle substitutions and indels and can run on hundreds to thousands
+of sequences. We consider inference of the unrooted topology. The model
+allows length change and substitutions on the same branches. It requires
+neither an alignment as input nor an estimate of the gap history as output.
+
+Daskalakis and Roch~\cite[Theorems 1--3]{dr} establish consistency and,
+under quantitative assumptions, polynomial guarantees for growing trees.
+Their comparison of observable blocks with blocks from common ancestors
+motivates the proof here. Ganesh and Zhang~\cite[Theorems 2.1 and 2.2]{gz}
+give polylogarithmic length bounds with restrictions on edge lengths,
+tree depth or balance, and indel rates. We use a single partition of the
+entire word at each leaf, normalize by measured energies, and analyze its
+random resolution without conditioning family independence on a length
+estimate. Our proof gives no sequence length bound uniform in the number
+of taxa. Large alignment runs using a fixed guide topology
+\cite{gupta} address a different inference task.
+
+Write $N_a$ for the length of the word of signs at leaf $a$, with
+$0$ encoded as $-1$ and $1$ as $+1$. Let $\ell=\min_a N_a$ and take
+\[
+ B=2^{\lfloor 49\lfloor\log_2\max(1,\ell)\rfloor/100\rfloor},
+ \qquad q_j(N,b)=\lfloor jN/b\rfloor .
+\]
+Let $X_{aj}$ be the sum of signs at zero-based positions in
+$[q_j(N_a,B),q_{j+1}(N_a,B))$ for $0\le j<B$.
+For $a\ne b$ with nonempty words compute
+\[
+ Q_{ab}=\frac{\langle X_a,X_b\rangle}{\|X_a\|\|X_b\|},
+ \qquad
+ \widehat D_{ab}=-\log\min\left(1,\max\left((N_aN_b)^{-1/2},Q_{ab}\right)\right).
+\]
+Use $Q_{ab}=0$ when a norm vanishes. Set the diagonal and distances involving
+an empty word to zero. Recover the tree by neighbor joining or by the
+triple comparisons in Theorem~\ref{thm:tree}. No model parameter enters
+this computation.
+
+\section{A joint word model}
+Fix a finite unrooted binary tree with labelled leaves, rooted for generation
+by subdividing an edge. Start with $k$ independent fair signs. For each
+directed edge $e$, replace each parent letter by a random finite string,
+concatenating in parent order. Draw the output layout independently for
+each letter and branch from an edge-specific law independent of letter
+states. The layout determines the output length $L_e$ and at most one
+homologous position. The homolog is present with probability $p_e>0$.
+When present it copies its parent with probability $(1+\theta_e)/2$ and
+flips otherwise. Other positions are fresh fair signs. All flips and fresh
+signs are mutually independent and independent of layouts and root states.
+Thus insertions can accompany a surviving or deleted homolog. Assume
+\[
+  m_e=\E L_e,\qquad \E L_e^2<\infty,\qquad 0<\theta_e\le 1,\qquad
+  (p_e\theta_e)^2<m_e.
+\]
+In particular $0<p_e\le m_e$ and $p_e\le 1$. The strict inequality excludes
+a zero-length edge. It permits unequal expected lengths and unbounded
+insertion counts.
+
+\paragraph{DNA specialization.}
+Use independent uniform bases at the root and at inserted positions.
+Conditional on survival, keep the base with probability $1-u_e$ and otherwise
+choose uniformly among its alternatives. Code purines as $+1$ and
+pyrimidines as $-1$. From any base, two of its three alternatives change
+the sign. Thus the induced binary channel has
+$\theta_e=1-4u_e/3$ when $0\le u_e<3/4$. The flip probability is constant
+conditional on the parent base, giving the stated sign process. More
+generally the calculation needs equiprobable input classes and a symmetric
+two-class transition independent of the particular base within its class.
+
+For a directed path $A$ define
+$\sg(A)=\prod_{e\in A}p_e\theta_e$ and
+$\gr(A)=\prod_{e\in A}m_e$. Empty products are one. Denote the sign sum
+of a word $s$ by $S(s)$.
+\begin{lemma}\label{lem:edge}
+Conditional on a starting word $s$, the expected descendant sign sum on
+$A$ is $\sg(A) S(s)$ and the expected length is $\gr(A)|s|$.
+\end{lemma}
+\begin{proof}
+A parent sign $x$ contributes mean
+$p_e((1+\theta_e)x/2-(1-\theta_e)x/2)=p_e\theta_e x$.
+Every inserted sign has zero mean even conditional on its layout.
+Expected lengths add across parent positions. Summing the contributions
+and iterating conditional expectation along the path gives both formulas.
+\end{proof}
+
+A family consists of all descendants of one root letter, including insertions
+within its descendant strings. For purposes of coupling the samples, use
+an infinite sequence of independent families and retain the first $k$.
+Write $M_a$ and $Z_a$ for the length and total sign of one family at a vertex
+$a$, and $\mu_a$ for the product of mean lengths from the root to $a$.
+\begin{lemma}\label{lem:path}
+The length has finite second moment and mean $\mu_a$. The family sum has
+mean zero, second moment $\mu_a$ and finite fourth moment. If the most
+recent common ancestor of leaves $a,b$ is $v$, with descending arms $A,H$,
+then
+\[
+ c_{ab}=\E[Z_aZ_b]=\mu_v\sg(A)\sg(H),\qquad
+ \frac{c_{ab}}{\sqrt{\mu_a\mu_b}}=e^{-D_{ab}},\qquad
+ D_{ab}=\sum_{e\in A\cup H}-\log\frac{p_e\theta_e}{\sqrt{m_e}} .
+\]
+Every edge contribution is positive.
+\end{lemma}
+\begin{proof}
+Given a parent count $s$, the child count has second moment
+$s\Var(L_e)+s^2m_e^2$. Iterate this identity and Lemma~\ref{lem:edge}.
+Conditional on all layouts, each position at a given vertex has a distinct
+source of randomness, either the root sign of its family or an inserted
+sign. A sign can transmit to at most one position along a directed path.
+Independent fair signs remain independent and fair after the flips.
+The conditional law of the sign stream at a leaf is therefore the same
+product law on every prefix-length history of positive probability.
+If necessary, extend a finite stream by independent fair signs. The
+extension does not enter an observed sum. For a fixed length $s$ their sum has second moment $s$ and fourth moment
+$s+6\binom{s}{2}=3s^2-2s$. This follows by expanding the powers and
+discarding terms with a position occurring an odd number of times.
+Conditioning on the word at $v$ makes the two descendant arms independent.
+Lemma~\ref{lem:edge} therefore gives the cross moment by averaging
+$\sg(A)\sg(H)S(s)^2$ over that word. Divide by the square root of the
+product of $\mu_v\gr(A)$ and $\mu_v\gr(H)$. The factors
+$p_e\theta_e/\sqrt{m_e}$ lie strictly between zero and one.
+Suppressing the generating root adds its two incident lengths. For the
+diagonal take $v=a=b$ and both arms empty.
+\end{proof}
+
+\section{Control of a random partition}
+At a leaf, let $P_i$ be the observed prefix length after $i$ families,
+$P_0=0$, so $P_k=N_a$. Put $R_k=k^{101/200}$ and use $\mu=\mu_a$ in
+single-leaf calculations.
+\begin{lemma}\label{lem:drift}
+For independent centered variables $V_i$ of variance at most $v$, their
+prefix sums $T_i=\sum_{j<i}V_j$ satisfy
+\[
+ \Prob\{\max_{0\le i\le k}|T_i|>t\}\le kv/t^2\quad(t>0).
+\]
+For independent centered length increments of bounded variance,
+$\max_{i\le k}|P_i-i\mu|\le R_k$ except with probability
+$O(k^{-1/100})$.
+\end{lemma}
+\begin{proof}
+Sum $2T_iV_i\ind_{\{\max_{j\le i}|T_j|\le t\}}+V_i^2$ for $i<k$.
+Before and through the first crossing this telescopes to the square of
+the stopped sum. All later terms are nonnegative. The cross terms have
+mean zero by independence of the next increment from the past. Taking
+expectations and bounding the crossing indicator gives the inequality.
+Take the centered length increments and $t=R_k$ for the second assertion.
+\end{proof}
+
+The independent families of Lemma~\ref{lem:path} give length increments
+with the required second moment.
+
+\begin{lemma}\label{lem:bins}
+If $\ell/k\pto m_0>0$, there is a fixed integer $d$ such that with
+probability tending to one, $B$ lies in
+\[
+ \mathcal B_k=\{2^{\lfloor49s/100\rfloor}:s\in\mathbb N,\
+                  |s-\lfloor\log_2 k\rfloor|\le d\}.
+\]
+The smallest candidate tends to infinity. The largest is at most
+$U_k=(2^d k)^{49/100}$ and both $R_k/k$ and $U_k(2R_k+\mu+1)/k$ tend to zero.
+A dyadic decrease in the grid can be implemented by merging adjacent bins.
+\end{lemma}
+\begin{proof}
+With high probability $\ell/k$ lies in $[m_0/2,2m_0]$. Choose $d$ so
+this interval lies inside $[2^{-d},2^d]$. The corresponding integer
+logarithms differ by at most $d$. The set has cardinality at most $2d+1$.
+Monotonicity gives the bounds and $49/100+101/200<1$ gives the limit.
+When the running minimum decreases, the ratio of the old bin count to
+the new one is a power of two. The identity $q_{2j}(N,2b)=q_j(N,b)$
+gives exact adjacent merging at each halving. For integer computation
+one can use $q_j(N,b)=j\lfloor N/b\rfloor+\lfloor j(N\bmod b)/b\rfloor$.
+\end{proof}
+
+\begin{lemma}\label{lem:endpoint}
+The shortest leaf length satisfies $\ell/k\pto\min_a\mu_a>0$.
+On the drift event from Lemma~\ref{lem:drift}, for every $b\ge1$ and
+$0\le j\le b$,
+\[
+ |q_j(P_k,b)-P_{q_j(k,b)}|\le D_k:=2R_k+\mu+1.
+\]
+\end{lemma}
+\begin{proof}
+At each leaf $|P_k/k-\mu|\le R_k/k$ on that event. This bound
+tends to zero by Lemma~\ref{lem:bins}. Take a finite union
+bound over leaves and use the same error bound for their minimum.
+For the endpoint estimate, replacing $q_j(P_k,b)$ by $jP_k/b$ costs
+at most one. Replacing $P_k$ by $k\mu$ then costs at most $R_k$ in
+the scaled value. Rounding $jk/b$ down costs at most $\mu$ after scaling
+by $\mu$. Apply Lemma~\ref{lem:drift} at that prefix to finish.
+\end{proof}
+
+For a deterministic $b$, write $I_j(b)=[q_j(k,b),q_{j+1}(k,b))$
+for a root bin. At a given leaf let $W_j(b)$ sum the signs from all
+families in $I_j(b)$. The corresponding measured bin sum $X_j(b)$
+uses the endpoints $q_j(P_k,b)$ and $q_{j+1}(P_k,b)$.
+
+\begin{lemma}\label{lem:ideal}
+Let $Z_i$ be independent centered family statistics with common second
+moment $v$ and fourth moments at most $F$. For
+$A_b=\sum_{j<b}(\sum_{i\in I_j(b)} Z_i)^2$, $k,b\ge1$ and $\eta>0$,
+\[
+ \Prob\{|A_b/k-v|\ge\eta\}\le
+ \frac{F+3v^2}{\eta^2}\left(\frac1b+\frac1k\right).
+\]
+Consequently $A_B/k\pto v$ for any random bin count that belongs
+with high probability to a deterministic candidate set of uniformly
+bounded cardinality whose smallest element diverges.
+\end{lemma}
+\begin{proof}
+A sum over $s$ positions has second moment $sv$ and fourth moment
+at most $sF+3s(s-1)v^2$ by expansion and independence.
+The bin sums are independent. Their squared sum has expectation $kv$
+and variance at most $(F+3v^2)\sum_j|I_j(b)|^2$. Each bin has size
+at most $k/b+1$, so Chebyshev's inequality gives the claim.
+Take a union bound
+over the deterministic candidate set and add the probability that the
+random choice falls outside it. Each bound tends uniformly to zero
+on this set of bounded size. This avoids assuming conditional independence
+after choosing the grid.
+\end{proof}
+
+\begin{lemma}\label{lem:signs}
+Suppose that, given the single-leaf prefix lengths, the signs are orthogonal
+with unit second moments. For fixed $b$, if $G_b(D)$ is the event that all endpoints at this leaf
+differ from their family endpoints by at most $D\ge0$, then for $t>0$,
+\[
+ \Prob\big\{G_b(D),\ \|X(b)-W(b)\|^2\ge t\big\}\le 2bD/t.
+\]
+\end{lemma}
+\begin{proof}
+Condition on the prefix lengths through family $k$. The two intervals for
+one bin have symmetric difference of size at most the sum of the endpoint
+displacements, hence at most $2D$ on $G_b(D)$. Their sum difference
+has coefficients $+1$ or $-1$ there and zero elsewhere. The conditional
+second moment is the size of that symmetric difference by orthogonality
+of the signs. Sum over bins, apply Markov's
+inequality, and average over the countable prefix histories. Only
+within-leaf orthogonality on each history is needed.
+\end{proof}
+
+\section{Consistency and recovery}
+\begin{theorem}\label{thm:convergence}
+For each pair of distinct leaves, as $k\to\infty$,
+\[
+ k^{-1}\|X_a\|^2\pto\mu_a,\qquad
+ k^{-1}\langle X_a,X_b\rangle\pto c_{ab},\qquad
+ \widehat D_{ab}\pto D_{ab}.
+\]
+\end{theorem}
+\begin{proof}
+The minimum-length limit in Lemma~\ref{lem:endpoint} gives the grid
+condition by Lemma~\ref{lem:bins}. Lemma~\ref{lem:path} gives conditional
+orthogonality at each leaf.
+Apply Lemma~\ref{lem:ideal} to the family statistics $Z_a,Z_b$ and
+$Z_a+Z_b$. The paired families are independent across root letters
+and the fourth moment of the sum is finite by Lemma~\ref{lem:path} and
+$(x+y)^4\le8(x^4+y^4)$. Polarization gives both asserted moment
+limits for $W(B)$.
+
+With probability tending to one, the grid lies in $\mathcal B_k$ and
+the prefix drift bound holds by Lemmas~\ref{lem:drift}, \ref{lem:bins}
+and~\ref{lem:endpoint}. On this intersection, a squared discrepancy
+above $\eta k$ requires an event from Lemma~\ref{lem:signs} for at least
+one deterministic candidate, with $D=D_k$. Its union bound is at most
+$(2d+1)2U_kD_k/(\eta k)$, which tends to zero. Thus
+$\|X_a-W_a(B)\|/\sqrt{k}\pto0$. By the triangle inequality the scaled
+norms have the same limit. Expand each measured dot product into the
+ideal product and terms containing at least one error. Cauchy--Schwarz
+bounds the scaled error terms by products of a vanishing scaled norm
+and a bounded-in-probability one. This gives the measured limits.
+
+Since both limiting energies are positive, $Q_{ab}\pto e^{-D_{ab}}$.
+The probability of an empty word tends to zero and the clipping floor
+tends to zero by Lemma~\ref{lem:endpoint}. The limiting correlation is
+positive and at most one, so continuity gives the distance limit.
+\end{proof}
+
+\begin{theorem}\label{thm:tree}
+On every fixed binary tree in the model, both the direct triple decoder
+and neighbor joining recover the unrooted topology with probability
+tending to one.
+\end{theorem}
+\begin{proof}
+Fix a reference leaf $o$. For distinct $x,y,z$ different from $o$, report
+$xy\mid z$ if
+\[
+ \widehat D_{xy}+\widehat D_{zo}<
+ \min(\widehat D_{xz}+\widehat D_{yo},\widehat D_{yz}+\widehat D_{xo}).
+\]
+Orient every edge side away from $o$. These sides are nested or disjoint.
+The tree displays $xy\mid z$ if some such side contains $x,y$ and excludes
+$z$. Binarity implies exactly one resolution of the triple.
+Write $r$ for the shortest length after suppressing the generating root.
+For a displayed triple, a witnessing edge contributes at least $2r$ to
+each alternative sum minus the displayed sum. No edge contributes a
+negative amount. Such an edge would display a conflicting split, contrary
+to nesting or disjointness. Thus errors strictly below $r/2$ throughout
+preserve the unique minimum. The limiting distances in Theorem~\ref{thm:convergence} are the sums
+over separating edges with positive lengths. For the common grid,
+Lemma~\ref{lem:endpoint} supplies the same positive limiting minimum
+length per family for all pairs. A finite union bound on the distance
+errors with threshold $r/2$ proves simultaneous recovery.
+
+The comparisons use only off-diagonal entries. The triples encode the tree. The descendants of the common ancestor
+nearest to $x,y$ in the tree rooted at the neighbor of $o$ consist of
+$x,y$ and all other nonreference leaves $z$ for which $xy\mid z$ is
+absent. Every nonsingleton cluster arises from leaves in its two child
+subtrees. Add the singleton clusters and join each proper cluster to its
+smallest strict superset, then attach $o$ at the root. If a finite sample
+does not encode a binary hierarchy, an arbitrary binary tree may be
+returned. For neighbor joining the same uniform error event suffices
+by Atteson's safety theorem~\cite{atteson}.
+\end{proof}
+
+\section{Computation and a scale test}
+For $n$ leaves and $N=\sum_a N_a$, forming bin sums and evaluating the
+pair distances takes $O(N+n+n^2 B)$ arithmetic operations. The streamed
+version in Lemma~\ref{lem:bins} processes one word at a time. For each
+word all future coarsenings together cost at most a geometric sum bounded
+by twice its initial bin count, at most $2\max(1,N_a)$. Neighbor joining
+using full row sums and pair scans costs $O(n^3)$. With bounded-size
+input labels and $B_0$ the bin count from the first leaf, the implementation
+uses $O(n^2+nB_0+\max_a N_a)$ working storage, including vector capacity
+retained through coarsening. These are real-arithmetic time bounds.
+The program uses floating point for distances and joining, and 64-bit
+signed counts for block sums.
+
+\paragraph{Protocol.}
+The simulator uses a complete balanced tree of height $\log_2 n$,
+independent fair root states, and shuffled tip names. Each letter is
+deleted with probability $d/65536$, produces its homolog followed by one
+fresh sign with probability $i/65536$, and produces just its homolog
+otherwise. A retained homolog flips independently with probability
+$f/65536$. Thus $p=1-d/65536$, $m=1+(i-d)/65536$ and
+$\theta=1-2f/65536$. The inference process receives only FASTA labels
+and words. It sorts labels before resolving ties and runs neighbor joining.
+The evaluator compares all nontrivial unrooted splits on the full label
+set against the generating tree with its root suppressed.
+
+\begin{table}[htbp]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{rrrlrrrr}
+\toprule
+$n$ & $k/1000$ & Seed & $(d,i,f)$ & $B$ & Clipped & Splits & Sec. \\
+\midrule
+1024 & 120 & 1009 & $(64,64,2048)$ & 128 & 23 & $899/1021$ & 0.96 \\
+1024 & 120 & 2411 & $(64,64,2048)$ & 128 & 1187 & $820/1021$ & 0.93 \\
+1024 & 120 & 9175 & $(64,64,2048)$ & 128 & 108 & $890/1021$ & 0.93 \\
+1024 & 1200 & 1009 & $(64,64,2048)$ & 512 & 0 & $1014/1021$ & 6.98 \\
+1024 & 1200 & 2411 & $(64,64,2048)$ & 512 & 0 & $1014/1021$ & 7.09 \\
+1024 & 1200 & 9175 & $(64,64,2048)$ & 512 & 0 & $1008/1021$ & 7.00 \\
+1024 & 1200 & 9175 & $(256,96,2048)$ & 512 & 0 & $1014/1021$ & 6.96 \\
+1024 & 1200 & 9175 & $(512,512,4096)$ & 512 & 29815 & $720/1021$ & 7.87 \\
+1024 & 4500 & 1009 & $(64,64,2048)$ & 1024 & 0 & $1020/1021$ & 25.17 \\
+1024 & 4500 & 2411 & $(64,64,2048)$ & 1024 & 0 & $1020/1021$ & 26.49 \\
+1024 & 4500 & 9175 & $(64,64,2048)$ & 1024 & 0 & $1021/1021$ & 25.38 \\
+2048 & 1200 & 9175 & $(64,64,2048)$ & 512 & 0 & $2022/2045$ & 17.76 \\
+\bottomrule
+\end{tabular}
+\caption{Simulated binary data. Clipped counts pairs whose cosine was
+outside the permitted interval. Splits gives the number recovered over the
+number in the true tree. The elapsed time covers generation, streaming and
+inference on an AMD Ryzen 9 9955HX3D with GCC 16.2 at optimization level
+\texttt{-O3}. Split evaluation is excluded.}
+\label{tab:scale}
+\end{table}
+
+\paragraph{Interpretation.}
+At $n=1024$ and the lowest rates, longer sequences gave higher split
+recall for each repeated seed, but even $4.5$ million ancestral letters
+did not guarantee exact recovery. At $k=1.2$ million, unequal expected
+lengths along successive generations were compatible with high recall
+in the deletion-biased run. Increasing both indel rates and flip
+probability produced frequent clipping and substantially lower recall.
+Table~\ref{tab:scale} establishes that the implementation runs at the
+requested scale on these synthetic inputs. It gives neither a bound
+for growing trees nor an accuracy guarantee for empirical DNA data.
+
+\enlargethispage{1.5\baselineskip}
+\paragraph{Proof boundary.}
+The Lean development starts from the probabilistic laws of family
+increments and sign totals. It includes the conditional sign moment
+calculation, path algebra, adaptive partition estimates and convergence in
+Theorem~\ref{thm:convergence}. In Theorem~\ref{thm:tree} it proves direct
+recovery of the rooted triple relation for resolved laminar edge sides.
+For neighbor joining the safety bound is a hypothesis. The generative
+construction of the family laws, the DNA specialization, translation of
+the triple relation to clusters, the external safety theorem, the code
+and the experiments are outside that formal verification.
+
+\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{0pt}
+\bibitem{warnow} T. Warnow.
+\href{https://pmc.ncbi.nlm.nih.gov/articles/PMC3299439/}{Standard maximum
+likelihood analyses of alignments with gaps can be statistically inconsistent}.
+\emph{PLoS Currents}, 2012.
+\bibitem{dr} C. Daskalakis and S. Roch.
+\href{https://doi.org/10.1214/12-AAP852}{Alignment-free phylogenetic
+reconstruction. Sample complexity via a branching process analysis}.
+\emph{Annals of Applied Probability}, 2013.
+\bibitem{gz} A. Ganesh and Q. Zhang.
+\href{https://doi.org/10.1145/3313276.3316345}{Optimal sequence length
+requirements for phylogenetic tree reconstruction with indels}.
+\emph{STOC}, 2019.
+\bibitem{gupta} M. Gupta, P. Zaharias and T. Warnow.
+\href{https://doi.org/10.1093/bioinformatics/btab555}{Accurate large-scale
+phylogeny-aware alignment using BAli-Phy}. \emph{Bioinformatics}, 2021.
+\bibitem{atteson} K. Atteson.
+\href{https://doi.org/10.1007/PL00008277}{The performance of
+neighbor-joining methods of phylogenetic reconstruction}.
+\emph{Algorithmica}, 1999.
+\end{thebibliography}
+\end{document}

@@ -1,18 +1,20 @@
-import Init.Data.List.FinRange
-import Init.Data.List.Sublist
-import Init.Data.List.Nat.Count
+module
+
+public import Mathlib.Data.Fintype.EquivFin
+
+@[expose] public section
 
 namespace FitchCompletion
 abbrev Digraph (V : Type) := V → V → Prop
 
 /-- Prefix-free leaf addresses encode the finite rooted trie. Marked nonempty
-prefixes label their entering edges 1; all other edges have label 0. -/
+prefixes label their entering edges 1. Other edges have label 0. -/
 structure MarkedTree (V : Type) where
   path : V → List Nat
   prefix_free : ∀ x y, path x <+: path y → x = y
   marks : List (List Nat)
 
-/-- A 1-edge below lca(x,y) on the y-side is a marked prefix of y, not of x. -/
+/-- A 1-edge below lca(x,y) on the y-side marks a prefix of y outside the path to x. -/
 def MarkedTree.arc {V : Type} (T : MarkedTree V) (x y : V) : Prop :=
   x ≠ y ∧ ∃ p ∈ T.marks, p <+: T.path y ∧ ¬ p <+: T.path x
 

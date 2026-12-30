@@ -1,31 +1,25 @@
 # Dominance and neutral drift of a quantitative character
 
-**Literature.** Felsenstein proposed extending the heritability correction for drift of quantitative characters to loci with several alleles and dominance. Tachida and Cockerham subsequently derived within- and among-population variance components for arbitrary allele counts and dominance. Their follow-up identifies the five relevant one-locus quantities. This package specializes that theory to neutral Wright–Fisher sampling and connects it directly to Felsenstein’s local Brownian argument. [Original question, p. 486](https://pmc.ncbi.nlm.nih.gov/articles/PMC1762641/) · [Tachida and Cockerham 1987](https://doi.org/10.1016/0040-5809(87)90057-8) · [Tachida and Cockerham 1989](https://doi.org/10.1093/genetics/121.4.839) · [Paper](docs/paper.pdf) · [LaTeX](docs/paper.tex)
+Felsenstein asks how the heritability correction for short branches extends to multiallelic loci with dominance. Tachida and Cockerham give the relevant variance components. For a finite allele set with arbitrary symmetric diploid genotype values, the [paper](docs/paper.pdf) derives exact mean and variance formulas from independent gamete sampling. The population trait is the Hardy–Weinberg mean at the sampled frequencies.
 
-For an arbitrary symmetric matrix of diploid genotype values, sample m gametes independently from a founding population. The next Hardy–Weinberg mean is a quadratic function of the empirical allele frequencies. Its exact variance equals twice the additive variance divided by m, plus three explicit finite-size terms involving dominance. With m equal to twice the effective diploid population size, this gives the heritability correction. The exact expected bias vanishes for every founding law precisely when each heterozygote value lies at the midpoint of its two homozygote values.
+For a sample of size $m=2N_e$, the mean increment is $D/m$ and the leading variance is $V_A/N_e$. The finite-size corrections involve the covariance of additive and homozygous dominance effects. The backward recurrence gives the expected tip mean after any fixed number of neutral generations. The mean increment vanishes at every frequency exactly when each genotype value is the midpoint of its homozygote values.
 
-The manuscript also bounds the differential bias of nearby founders, computes the expected mean after any number of neutral generations, and proves the Gaussian limit for independent one-generation branch increments when both founding laws approach the same limit. Long-time use of a constant Brownian rate requires additional assumptions on the stability of additive variance. Trait measurements on finite offspring samples have additional sampling noise.
+On independent one-generation branches with founder laws tending to $p$ and $q$, the difference of the increments scaled by $\sqrt m$ has Gaussian limit with variance $2(V_A(p)+V_A(q))$. This includes the point mass at zero. Changing additive variance can preclude a constant Brownian rate over long branches. Measurements on sampled offspring have additional sampling noise.
 
-## Lean and Palomar
+[Original question, p. 486](https://pmc.ncbi.nlm.nih.gov/articles/PMC1762641/) · [Tachida and Cockerham 1987](https://doi.org/10.1016/0040-5809(87)90057-8) · [Tachida and Cockerham 1989](https://doi.org/10.1093/genetics/121.4.839) · [LaTeX](docs/paper.tex) · [Contributions](docs/CREDITS.md)
 
-The package builds. Nine of ten Challenge targets pass Lean, con-ron and nanoda. The manuscript proves the characteristic-function convergence for the independent branch contrast. Its aligned Lean theorem, `gaussian_contrast`, contains the single implementation `sorry`. Full Comparator verification and registry submission remain pending that proof. The Challenge uses the usual placeholders for all ten target statements. [Definitions](lean/Drift/Defs.lean) · [Proofs](lean/Drift/Main.lean) · [Challenge](lean/palomar/Drift/Challenge.lean) · [Solution](lean/palomar/Drift/Solution.lean) · [Metadata](lean/palomar/Drift/formalization.yaml)
+## Verification
 
-| Manuscript | Compared Lean targets | Verification |
-| --- | --- | --- |
-| 1. Exact moments | `bias_component`, `sample_centered`, `exact_mean`, `exact_variance` | Three kernels |
-| 2. Heritability and differential bias | `heritability_limit`, `near_frequency` | Three kernels |
-| 3. Branch means and exact centering | `coalescence_step`, `finite_horizon`, `zero_drift_iff` | Three kernels |
-| 4. Independent short branches | `gaussian_contrast` | Lean statement elaborates, proof open |
+The [proof map](docs/FORMALIZATION.md) links the [moment calculations](lean/Drift/Main.lean) and the [projection error and characteristic functions](lean/Drift/Gaussian.lean) to the comparison targets. The manuscript uses the continuity theorem to interpret the characteristic functions as weak convergence. The [definitions](lean/Drift/Defs.lean) specify the ordered samples and the backward operator for ancestral pairs.
 
-From the package directory, run these checks. The audit allows the designated open result and its Solution alias, and checks every other declaration against the three standard logical axioms.
+Run these commands in the package directory with the pinned Lean toolchain, Mathlib, Comparator, NanoDa and verified Con-Ron available.
 
 ```sh
 python3 checks/verify.py
-cd lean
-lake build
-lake env lean scripts/Audit.lean
+(cd lean && lake build && lake env lean scripts/Audit.lean)
+python3 checks/comparator.py lean
+sha256sum -c MANIFEST.sha256
+sha256sum -c submission.sha256
 ```
 
-The Python check enumerates every count configuration for 30 combinations of population size, genotype matrix, and founding frequencies. It checks the one-generation mean and variance and iterates the full Wright–Fisher transition for two and three generations. Its cases include missing alleles, additive traits, one-allele populations and a population with zero additive variance and positive finite drift variance.
-
-The standalone source branch is `packages/felsenstein1973.2`. From its root, the project path is `lean`, with `palomar/Drift/comparator.json` and `palomar/Drift/formalization.yaml` relative to that project. [Contributions](docs/CREDITS.md)
+The rational check enumerates count configurations. It compares the mean, variance and squared projection error with their formulas and iterates the Wright–Fisher transition to test the ancestral recurrence. The cases include missing alleles, additive traits and a population with zero additive variance and positive finite drift variance.

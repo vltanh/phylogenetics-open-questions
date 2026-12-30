@@ -1,207 +1,206 @@
-import Mathlib
+module
 
-open scoped List
+public import AnchoredCycle.ForcedDefs
+public import AnchoredCycle.BarrierDefs
+public import AnchoredCycle.OptDefs
+public import AnchoredCycle.SwapDefs
 
-/-!
-Concrete rooted-cactus representation of binary undirected level-1 networks.
-A fresh anchor leaf is attached to the root port.  A cycle with k child ports
-has k+1 cycle vertices, including its root port.  Children are in cyclic order.
+set_option autoImplicit false
 
-These are source-reviewed draft proofs; Lean compilation was not performed.
--/
-
-namespace AnchoredCycle
-
-universe u
-variable {α : Type u}
-
-structure Triple (α : Type u) where
-  left : α
-  middle : α
-  right : α
-  deriving DecidableEq
-
-mutual
-  inductive Cactus (α : Type u) where
-    | leaf : α → Cactus α
-    | fork : Cactus α → Cactus α → Cactus α
-    | cycle : Grove α → Cactus α
-  inductive Grove (α : Type u) where
-    | nil : Grove α
-    | cons : Cactus α → Grove α → Grove α
-end
-
-mutual
-  def frontier : Cactus α → List α
-    | .leaf a => [a]
-    | .fork l r => frontier l ++ frontier r
-    | .cycle g => groveFrontier g
-  def groveFrontier : Grove α → List α
-    | .nil => []
-    | .cons n g => frontier n ++ groveFrontier g
-end
-
-def groveLength : Grove α → ℕ
-  | .nil => 0
-  | .cons _ g => groveLength g + 1
-
-mutual
-  inductive WellFormed : Cactus α → Prop where
-    | leaf (a : α) : WellFormed (.leaf a)
-    | fork {l r} : WellFormed l → WellFormed r → WellFormed (.fork l r)
-    | cycle {g} : GroveWellFormed g → 2 ≤ groveLength g → WellFormed (.cycle g)
-  inductive GroveWellFormed : Grove α → Prop where
-    | nil : GroveWellFormed .nil
-    | cons {n g} : WellFormed n → GroveWellFormed g → GroveWellFormed (.cons n g)
-end
-
-inductive Occurs (n : Cactus α) : Grove α → Prop where
-  | head {g} : Occurs n (.cons n g)
-  | tail {m g} : Occurs n g → Occurs n (.cons m g)
-
-/-- Choose at most one taxon from each child port, in the order of the ports. -/
-inductive PortPick : Grove α → List α → Prop where
-  | nil {g} : PortPick g []
-  | skip {n g s} : PortPick g s → PortPick (.cons n g) s
-  | take {n g s a} : a ∈ frontier n → PortPick g s → PortPick (.cons n g) (a :: s)
-
-/-- Literal rooted-cactus restriction to a pure four-cycle with the anchor.
-A branching fork cannot create such a cycle. A cycle can either disappear
-when all three taxa lie below one port, or survive with three distinct ports. -/
-inductive Displays : Cactus α → Triple α → Prop where
-  | forkLeft {l r t} : Displays l t → Displays (.fork l r) t
-  | forkRight {l r t} : Displays r t → Displays (.fork l r) t
-  | cycleInside {g n t} : Occurs n g → Displays n t → Displays (.cycle g) t
-  | cycleForward {g t} : PortPick g [t.left, t.middle, t.right] → Displays (.cycle g) t
-  | cycleReverse {g t} : PortPick g [t.right, t.middle, t.left] → Displays (.cycle g) t
-
-def Between (l : List α) (t : Triple α) : Prop :=
-  [t.left, t.middle, t.right] <+ l ∨ [t.right, t.middle, t.left] <+ l
-
-instance [DecidableEq α] (l : List α) (t : Triple α) : Decidable (Between l t) :=
-  inferInstanceAs (Decidable
-    ([t.left, t.middle, t.right] <+ l ∨ [t.right, t.middle, t.left] <+ l))
-
-def leafGrove : List α → Grove α
-  | [] => .nil
-  | a :: l => .cons (.leaf a) (leafGrove l)
-
-def singleCycle (l : List α) : Cactus α := .cycle (leafGrove l)
-
-def On [DecidableEq α] (U : Finset α) (n : Cactus α) : Prop :=
-  WellFormed n ∧ (frontier n).Nodup ∧ (frontier n).toFinset = U
-
-noncomputable def networkScore (F : Finset (Triple α)) (w : Triple α → ℚ)
-    (n : Cactus α) : ℚ := by
-  classical
-  exact F.sum (fun t => if Displays n t then w t else 0)
-
-noncomputable def orderScore (F : Finset (Triple α)) (w : Triple α → ℚ)
-    (l : List α) : ℚ := by
-  classical
-  exact F.sum (fun t => if Between l t then w t else 0)
-
-/-- Four-cycle data use the leaf labels at the four ports as vertices.
-The pair set is invariant under rotation and reversal. -/
-structure CycleQ (α : Type u) where
-  support : Finset α
-  pairs : Finset (Finset α)
-  deriving DecidableEq
-
-def cycleQ [DecidableEq α] (a b c d : α) : CycleQ α :=
-  ⟨{a,b,c,d}, {{a,b},{b,c},{c,d},{d,a}}⟩
-
-/-- The exact cyclic inference rule CL3 in Huber--Moulton--Semple--Wu (2018).
-CL1 and CL2 require a non-cycle qnet premise and cannot start on cycle-only data. -/
-def CL3Closed [DecidableEq α] (F : Finset (CycleQ α)) : Prop :=
-  ∀ a b c d e : α, [a,b,c,d,e].Nodup →
-    cycleQ a b c d ∈ F → cycleQ e a c d ∈ F → cycleQ a b d e ∈ F
-
-inductive Qnet (α : Type u) where
-  | cyclic : CycleQ α → Qnet α
-  | cut : Finset (Finset α × Bool) → Qnet α
-  deriving DecidableEq
-
-/-- The two Boolean flags record the presence of the two possible triangles
-on a qnet with a nontrivial cut edge; the unordered pair of sides handles flips. -/
-def cutQ [DecidableEq α] (a b c d : α) (s t : Bool) : Qnet α :=
-  .cut {({a,b},s), ({c,d},t)}
-
-def liftCycles [DecidableEq α] (F : Finset (CycleQ α)) : Finset (Qnet α) :=
-  F.image Qnet.cyclic
-
-/-- All three literal HMSW inference rules, including all flag choices in CL1
-and all three circular orders in CL2. -/
-def QnetClosed [DecidableEq α] (F : Finset (Qnet α)) : Prop :=
-  (∀ a b c d e : α, [a,b,c,d,e].Nodup → ∀ s t u : Bool,
-    cutQ a b c d s t ∈ F → cutQ b c d e t u ∈ F → cutQ a b c e s t ∈ F) ∧
-  (∀ a b c d e : α, [a,b,c,d,e].Nodup → ∀ s : Bool,
-    cutQ a b c d true s ∈ F →
-    (Qnet.cyclic (cycleQ a c e b) ∈ F ∨ Qnet.cyclic (cycleQ a c b e) ∈ F ∨
-      Qnet.cyclic (cycleQ a e c b) ∈ F) → cutQ a e c d true s ∈ F) ∧
-  (∀ a b c d e : α, [a,b,c,d,e].Nodup →
-    Qnet.cyclic (cycleQ a b c d) ∈ F → Qnet.cyclic (cycleQ e a c d) ∈ F →
-      Qnet.cyclic (cycleQ a b d e) ∈ F)
-
-def SparseSupport [DecidableEq α] (F : Finset (CycleQ α)) : Prop :=
-  ∀ q ∈ F, ∀ r ∈ F, q ≠ r → (q.support ∩ r.support).card ≤ 2
-
-def fanoTriple (i : Fin 7) : Triple (Fin 7) :=
-  ⟨⟨(i.val + 1) % 7, Nat.mod_lt _ (by decide)⟩, i,
-    ⟨(i.val + 3) % 7, Nat.mod_lt _ (by decide)⟩⟩
-
-def fanoLabels : List (Fin 7) := [0,1,2,3,4,5,6]
-
-def fanoInput (i : Fin 7) : CycleQ (Fin 8) :=
-  cycleQ 7 ⟨(i.val + 1) % 7, by omega⟩ ⟨i.val, by omega⟩
-    ⟨(i.val + 3) % 7, by omega⟩
-
-def fanoSystem : Finset (CycleQ (Fin 8)) := Finset.univ.image fanoInput
-
-def fanoWeight : Triple (Fin 7) → ℚ := fun _ => 1
-
-def fanoConstraints : Finset (Triple (Fin 7)) := Finset.univ.image fanoTriple
-
-def fanoWitness : List (Fin 7) := [0,4,1,3,2,5,6]
-
-end AnchoredCycle
+@[expose] public section
+noncomputable section
 
 namespace AnchoredCycleChallenge
-open AnchoredCycle
-variable {α : Type*}
+open AnchoredCycle AnchoredCycle.Sparse AnchoredCycle.Search AnchoredCycle.Opt AnchoredCycle.Window
+open Finset
+open scoped Classical
 
-theorem displayed_implies_between {n : Cactus α} {t : Triple α}
+theorem legal_iff_windows {α : Type*} [DecidableEq α] {F : Finset (Qnet α)} {U : Finset α}
+    (hF : ∀ q ∈ F, support q ∈ U.powersetCard 4) :
+    Legal F ↔ ∀ Y ⊆ U, Y.card ≤ 5 → Legal (restrictTo Y F) := by
+  sorry
+
+theorem deck_length {α : Type*} [LinearOrder α] {p : Finset α}
+    (hp : p.card = 4) : (options p).length = 15 := by
+  sorry
+
+theorem option_support {α : Type*} [LinearOrder α] {p : Finset α}
+    {q : Qnet α} (hq : q ∈ options p) : support q = p := by
+  sorry
+
+theorem choice_iff {α : Type*} [LinearOrder α] {U : Finset α} {F : Finset (Qnet α)} {x : Finset α → Qnet α}
+    (hF : Valid U F) :
+    (∀ p ∈ U.powersetCard 4, x p ∈ Choice F p) ↔
+    (∀ p ∈ U.powersetCard 4, x p ∈ options p) ∧ F ⊆ rows U x := by
+  sorry
+
+theorem rows_restrict {α : Type*} [LinearOrder α] {U Y : Finset α} {x : Finset α → Qnet α}
+    (h : ∀ p ∈ U.powersetCard 4, x p ∈ options p) (hy : Y ⊆ U) :
+    restrictTo Y (rows U x) = rows Y x := by
+  sorry
+
+theorem chooseAny_spec {β γ : Type*} [DecidableEq β]
+    (D : β → List γ) {s : List β} (h : s.Nodup) (x : β → γ)
+    (k : (β → γ) → Bool) :
+    chooseAny D s x k = true ↔
+    ∃ y, (∀ p ∈ s, y p ∈ D p) ∧ (∀ p ∉ s, y p = x p) ∧ k y = true := by
+  sorry
+
+theorem solve_spec {ι β γ : Type*} [DecidableEq β] {s : ι → List β} {test : ι → (β → γ) → Bool}
+    (ht : Local s test) (D : β → List γ) (t : Plan ι)
+    (F : Finset β) (x : β → γ) :
+    Search.solve s test D t F x = true ↔
+    ∃ y, Allowed (slots s t) D F x y ∧ Meets test t y := by
+  sorry
+
+theorem cache_key {ι β γ : Type*} [DecidableEq β] {s : ι → List β} {test : ι → (β → γ) → Bool}
+    (ht : Local s test) (D : β → List γ) (t : Plan ι)
+    (F : Finset β) (x y : β → γ)
+    (he : ∀ p ∈ slots s t, p ∈ F → x p = y p) :
+    Search.solve s test D t F x = Search.solve s test D t F y := by
+  sorry
+
+theorem covers_slots {α : Type*} [LinearOrder α] {U : Finset α} {t : Search.Plan (Finset α)}
+    (ht : Covers U t) (p : Finset α) :
+    p ∈ Search.slots panels t ↔ p ∈ U.powersetCard 4 := by
+  sorry
+
+theorem test_local {α : Type*} [LinearOrder α] [Fintype α]
+    : Search.Local (panels (α := α)) test := by
+  sorry
+
+theorem legal_meets {α : Type*} [LinearOrder α] [Fintype α] {U : Finset α} {t : Search.Plan (Finset α)} {x : Finset α → Qnet α}
+    (ht : Covers U t) (h : ∀ p ∈ U.powersetCard 4, x p ∈ options p) :
+    Legal (rows U x) ↔ Search.Meets test t x := by
+  sorry
+
+theorem run_spec {α : Type*} [LinearOrder α] [Fintype α] {U : Finset α} {F : Finset (Qnet α)} {t : Search.Plan (Finset α)}
+    (hF : Valid U F) (ht : Covers U t) :
+    run t F = true ↔ Possible U F := by
+  sorry
+
+theorem mandatory_spec {α : Type*} [LinearOrder α] [Fintype α] {U : Finset α} {F : Finset (Qnet α)} {t : Search.Plan (Finset α)}
+    (hF : Valid U F) (ht : Covers U t) (q : Qnet α) :
+    mandatory t F q = true ↔ Forced U F q := by
+  sorry
+
+theorem mem_closure {α : Type*} [LinearOrder α] {U : Finset α} {F : Finset (Qnet α)} {q : Qnet α}
+    (h : Possible U F) : q ∈ closure U F ↔ Forced U F q := by
+  sorry
+
+theorem closure_contains {α : Type*} [LinearOrder α] {U : Finset α} {F : Finset (Qnet α)}
+    (h : Possible U F) : F ⊆ closure U F := by
+  sorry
+
+theorem closure_mono {α : Type*} [LinearOrder α] {U : Finset α} {F : Finset (Qnet α)} {G : Finset (Qnet α)}
+    (h : F ⊆ G) : closure U F ⊆ closure U G := by
+  sorry
+
+theorem closure_models {α : Type*} [LinearOrder α] {U : Finset α} {F : Finset (Qnet α)} {x : Finset α → Qnet α}
+    (h : Possible U F) :
+    Extends U (closure U F) x ↔ Extends U F x := by
+  sorry
+
+theorem closure_idempotent {α : Type*} [LinearOrder α] {U : Finset α} {F : Finset (Qnet α)}
+    (h : Possible U F) :
+    closure U (closure U F) = closure U F := by
+  sorry
+
+theorem infer_none {α : Type*} [LinearOrder α] [Fintype α] {U : Finset α} {F : Finset (Qnet α)} {t : Search.Plan (Finset α)}
+    (hF : Valid U F) (ht : Covers U t) :
+    inferAll U t F = none ↔ ¬ Possible U F := by
+  sorry
+
+theorem infer_some {α : Type*} [LinearOrder α] [Fintype α] {U : Finset α} {F : Finset (Qnet α)} {t : Search.Plan (Finset α)}
+    (hF : Valid U F) (ht : Covers U t) (h : Possible U F) :
+    inferAll U t F = some (closure U F) := by
+  sorry
+
+theorem displayed_implies_between {α : Type*}
+    {n : Cactus α} {t : Triple α}
     (h : Displays n t) : Between (frontier n) t := by
   sorry
 
-theorem singleCycle_displays_iff (l : List α) (t : Triple α) :
+theorem singleCycle_displays_iff {α : Type*}
+    (l : List α) (t : Triple α) :
     Displays (singleCycle l) t ↔ Between l t := by
   sorry
 
-theorem single_cycle_normal_form [DecidableEq α] {U : Finset α}
+theorem single_cycle_normal_form {α : Type*}
+    [DecidableEq α] {U : Finset α}
     (n : Cactus α) (hn : On U n) (hsize : 3 ≤ U.card) :
     On U (singleCycle (frontier n)) ∧
     ∀ t : Triple α, Displays n t → Displays (singleCycle (frontier n)) t := by
   sorry
 
-theorem compatibility_iff_betweenness [DecidableEq α]
+theorem compatibility_iff_betweenness {α : Type*}
+    [DecidableEq α]
     (U : Finset α) (F : Finset (Triple α)) (hsize : 3 ≤ U.card) :
     (∃ n : Cactus α, On U n ∧ ∀ t ∈ F, Displays n t) ↔
     (∃ l : List α, l.Nodup ∧ l.toFinset = U ∧ ∀ t ∈ F, Between l t) := by
   sorry
 
-theorem weighted_threshold_equivalence [DecidableEq α]
+theorem networkScore_le_frontier {α : Type*}
+    (F : Finset (Triple α)) (w : Triple α → ℚ)
+    (hw : ∀ t ∈ F, 0 ≤ w t) (n : Cactus α) :
+    networkScore F w n ≤ orderScore F w (frontier n) := by
+  sorry
+
+theorem singleCycle_score {α : Type*}
+    (F : Finset (Triple α)) (w : Triple α → ℚ) (l : List α) :
+    networkScore F w (singleCycle l) = orderScore F w l := by
+  sorry
+
+theorem weighted_threshold_equivalence {α : Type*}
+    [DecidableEq α]
     (U : Finset α) (F : Finset (Triple α)) (w : Triple α → ℚ)
     (hw : ∀ t ∈ F, 0 ≤ w t) (hsize : 3 ≤ U.card) (v : ℚ) :
     (∃ n : Cactus α, On U n ∧ v ≤ networkScore F w n) ↔
     (∃ l : List α, l.Nodup ∧ l.toFinset = U ∧ v ≤ orderScore F w l) := by
   sorry
 
-theorem sparse_support_closed [DecidableEq α] {F : Finset (CycleQ α)}
+theorem credit_append {α : Type*}
+    [DecidableEq α] {F : Finset (Triple α)} (hF : Proper F)
+    (w : Triple α → ℚ) {l : List α} {v : α} (hv : v ∉ l) :
+    credit F w (l ++ [v]) = credit F w l + gain F w l.toFinset v := by
+  sorry
+
+theorem credit_full {α : Type*}
+    {F : Finset (Triple α)} (w : Triple α → ℚ) {l : List α}
+    (h : ∀ t ∈ F, t.left ∈ l ∧ t.right ∈ l) :
+    credit F w l = orderScore F w l := by
+  sorry
+
+theorem solve_optimal {α : Type*} [DecidableEq α] {F : Finset (Triple α)} {U : Finset α}
+    (hF : Proper F) (w : Triple α → ℚ)
+    (order : List α) (m : ℕ) (hU : U.card = m) (hl : ∀ v ∈ U, v ∈ order) :
+    Optimal F w U (Opt.solve F w order m U) := by
+  sorry
+
+theorem network_optimum {α : Type*} [DecidableEq α] {F : Finset (Triple α)} {U : Finset α}
+    (hF : Proper F) (w : Triple α → ℚ)
+    (hw : ∀ t ∈ F, 0 ≤ w t) (order : List α) (hU : 3 ≤ U.card)
+    (hl : ∀ v ∈ U, v ∈ order) (ht : ∀ t ∈ F, t.left ∈ U ∧ t.right ∈ U) :
+    let p := Opt.solve F w order U.card U
+    On U (singleCycle p.1) ∧ networkScore F w (singleCycle p.1) = p.2 ∧
+    ∀ n, On U n → networkScore F w n ≤ p.2 := by
+  sorry
+
+theorem decision {α : Type*} [DecidableEq α] {F : Finset (Triple α)} {U : Finset α}
+    (hF : Proper F) (w : Triple α → ℚ)
+    (hw : ∀ t ∈ F, 0 < w t) (order : List α) (hU : 3 ≤ U.card)
+    (hl : ∀ v ∈ U, v ∈ order) (ht : ∀ t ∈ F, t.left ∈ U ∧ t.right ∈ U) :
+    (Opt.solve F w order U.card U).2 = ∑ t ∈ F, w t ↔
+      ∃ n, On U n ∧ ∀ t ∈ F, Displays n t := by
+  sorry
+
+theorem sparse_support_closed {α : Type*}
+    [DecidableEq α] {F : Finset (CycleQ α)}
     (hs : SparseSupport F) : CL3Closed F := by
   sorry
 
-theorem lift_closed_iff [DecidableEq α] (F : Finset (CycleQ α)) :
+theorem lift_closed_iff {α : Type*}
+    [DecidableEq α] (F : Finset (CycleQ α)) :
     QnetClosed (liftCycles F) ↔ CL3Closed F := by
   sorry
 
@@ -219,6 +218,11 @@ theorem fano_size : fanoSystem.card = 7 := by
 theorem fano_all_rules_closed : QnetClosed (liftCycles fanoSystem) := by
   sorry
 
+theorem head_not_between {α : Type*}
+    {h a c : α} {l : List α} (hn : (h :: l).Nodup) :
+    ¬ Between (h :: l) ⟨a,h,c⟩ := by
+  sorry
+
 theorem fano_no_network (n : Cactus (Fin 7)) (hn : On Finset.univ n) :
     ¬ ∀ i : Fin 7, Displays n (fanoTriple i) := by
   sorry
@@ -231,6 +235,86 @@ theorem fano_exact_maximum :
 theorem fano_network_exact_maximum :
     IsGreatest {s : ℚ | ∃ n : Cactus (Fin 7), On Finset.univ n ∧
       networkScore fanoConstraints fanoWeight n = s} 5 := by
+  sorry
+
+theorem numbered_safe (d : ℕ) :
+    ∃ n : ℕ, 0 < n ∧ ∃ s : Color → Fin n → Fin n, Safe d s := by
+  sorry
+
+theorem escape_exists {α : Type*} [DecidableEq α] {d : ℕ} {s : Color → α → α} {F : Finset α}
+    (hs : Safe (2 * d) s) (hn : F.Nonempty) (hc : F.card ≤ d) :
+    ∃ a ∈ F, Escape s F a := by
+  sorry
+
+theorem private_lower {α : Type*} [DecidableEq α] {d : ℕ} {s : Color → α → α} {F : Finset α}
+    (hs : Safe (2 * d) s) (hn : F.Nonempty) (hc : F.card ≤ d) :
+    F.card + 2 ≤ (privateTaxa s F).card := by
+  sorry
+
+theorem hit_once {α : Type*} [DecidableEq α] {d : ℕ} {s : Color → α → α}
+    (hs : Safe (2 * d) s) (hd : 2 ≤ d) {a b : α} (hne : a ≠ b) :
+    ((block s a) ∩ (block s b)).card ≤ 1 := by
+  sorry
+
+theorem order_of_fit {α : Type*}
+    [Fintype α] {f : α → ℚ} {s : Color → α → α} {F : Finset α}
+    (hi : Function.Injective f) (h : Fits s F f) :
+    ∃ l, Reads s F l ∧ ∀ a b c, Between l ⟨a,b,c⟩ ↔ middle (f a) (f b) (f c) := by
+  sorry
+
+theorem repair {α : Type*} [Fintype α] [DecidableEq α] {d : ℕ} {s : Color → α → α} {F : Finset α} {f : α → ℚ}
+    (hs : Safe (2*d) s) (hc : F.card ≤ d) {a x : α}
+    (ha : a ∈ F) (hx : x ∈ block s a) (hp : x ∉ taxa s (F.erase a))
+    (hf : Function.Injective f) (h : Fits s (F.erase a) f) :
+    ∃ g : α → ℚ, Function.Injective g ∧ Fits s F g ∧ ∀ y, y ≠ x → g y = f y := by
+  sorry
+
+theorem protect {α : Type*} [Fintype α] [DecidableEq α] {d : ℕ} {s : Color → α → α} {F : Finset α}
+    (hs : Safe (2*d) s) (hc : F.card ≤ d) (Q : Finset α)
+    (P : (α → ℚ) → Prop) (stable : ∀ f g, P f → (∀ x ∈ Q, g x = f x) → P g)
+    (small : ∀ S ⊆ F, privateTaxa s S ⊆ Q →
+      ∃ f : α → ℚ, Function.Injective f ∧ Fits s S f ∧ P f) :
+    ∃ f : α → ℚ, Function.Injective f ∧ Fits s F f ∧ P f := by
+  sorry
+
+theorem local_fit {α : Type*} [Fintype α] [DecidableEq α] {d : ℕ} {s : Color → α → α} {F : Finset α}
+    (hs : Safe (2*d) s) (hc : F.card ≤ d) :
+    ∃ f : α → ℚ, Function.Injective f ∧ Fits s F f := by
+  sorry
+
+theorem anchored_consequence {α : Type*} [Fintype α] [DecidableEq α] {d : ℕ} {s : Color → α → α} {F : Finset α} {a b c : α}
+    (hs : Safe (2*d) s) (hc : F.card ≤ d)
+    (h : ∀ l, Reads s F l → Between l ⟨a,b,c⟩) : Stated s F a b c := by
+  sorry
+
+theorem breaks_ordered : breaks ordered := by
+  sorry
+
+theorem breaks_swapped (a b : Bool) : breaks (swapped a b) := by
+  sorry
+
+theorem avoid_pair {α : Type*} [Fintype α] [DecidableEq α] {s : Color → α → α} {k : ℕ} {a b c d g h : α}
+    (hs : Safe (2*k) s) (hk : 2 ≤ k) (hn : [a,b,c,d].Nodup)
+    (hne : g ≠ h) (he : privateTaxa s {g,h} = {a,b,c,d}) :
+    ∃ f : α → ℚ, Function.Injective f ∧ Fits s {g,h} f ∧ ¬ alternate (f a) (f b) (f c) (f d) := by
+  sorry
+
+theorem unanchored_counterexample {α : Type*} [Fintype α] [DecidableEq α] {s : Color → α → α} {F : Finset α} {k : ℕ} {a b c d : α}
+    (hs : Safe (2*k) s) (hc : F.card ≤ k) (hn : [a,b,c,d].Nodup) :
+    ∃ l, Reads s F l ∧ ¬ Chord l a b c d := by
+  sorry
+
+theorem impossible {α : Type*} [DecidableEq α] {d : ℕ} {s : Color → α → α} [Fintype α] [Nonempty α]
+    (hs : Safe (2*d) s) (n : Cactus α) (hn : On Finset.univ n) :
+    ¬ ∀ i, Displays n (T s i) := by
+  sorry
+
+theorem bounded_premises {α : Type*} [DecidableEq α] {d : ℕ} {s : Color → α → α} [Fintype α] [Nonempty α]
+    (hs : Safe (2*d) s) (hd : 2 ≤ d) : Barrier d s := by
+  sorry
+
+theorem no_bounded_rules (d : ℕ) (hd : 3 ≤ d) :
+    ∃ n : ℕ, d < n ∧ ∃ s : Color → Fin n → Fin n, Barrier d s := by
   sorry
 
 end AnchoredCycleChallenge

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Exact RTD sufficient statistics and a boundary-correct breakpoint scan.
 
-The matching convention is that of Kolekar's public implementation: greedy,
-non-overlapping literal matches; the return is the number of intervening letters.
-No evolutionary model or statistical significance is asserted.
+Kolekar's convention selects greedy, non-overlapping literal matches.
+The return is the number of intervening letters.
+A breakpoint score measures discrepancy between the fragments.
 """
 from __future__ import annotations
 
@@ -55,7 +55,9 @@ def profile(sequence: str, k: int) -> dict[str, tuple[int, ...]]:
     if k < 1:
         raise ValueError("k must be positive")
     words = {sequence[i:i+k] for i in range(len(sequence)-k+1)}
-    return {word: tuple(sorted(raw_returns(sequence, word))) for word in words}
+    # Missing words and single matches both represent the empty multiset.
+    return {word: tuple(sorted(gaps)) for word in words
+            if (gaps := raw_returns(sequence, word))}
 
 
 def long_run_sequence(separator: int, runs: list[int]) -> str:
@@ -63,10 +65,10 @@ def long_run_sequence(separator: int, runs: list[int]) -> str:
 
 
 def run_formula(separator: int, runs: list[int], word: str) -> Counter[int]:
-    """Closed formula from Proposition 2.2; not used by the breakpoint algorithm."""
+    """Closed return multiset formula for a train of long runs."""
     k, r = len(word), len(runs)
-    if not k or not runs or min([separator] + runs) < k:
-        raise ValueError("formula requires nonempty runs of length at least k")
+    if not k or min([separator] + runs) < k:
+        raise ValueError("require 1 <= k <= each run length including the separator")
     if set(word) == {"A"}:
         return Counter({0: sum(a // k - 1 for a in runs)}) + Counter(
             separator + a % k for a in runs[:-1])
@@ -90,8 +92,8 @@ def _word_occurrences(sequence: str, k: int) -> dict[str, list[int]]:
 def _suffix_table(positions: list[int], k: int) -> list[Moments]:
     """H_i is the greedy return summary starting at occurrence i.
 
-    The next index is found by two pointers, then the recurrence is evaluated
-    backwards. This is what handles a suffix's changing greedy phase.
+    Two pointers find successors. A backward recurrence gives the summary
+    for each possible restart.
     """
     n, next_index = len(positions), []
     j = 0
@@ -114,7 +116,7 @@ def _component(left: Moments, right: Moments, metric: str):
     if metric == "mean-variance":
         return (ml - mr) ** 2 + (vl - vr) ** 2
     if metric == "mean-sd":
-        # Squared published mean/SD Euclidean distance; floating arithmetic.
+        # Squared mean/SD Euclidean distance in floating arithmetic.
         return float((ml - mr) ** 2) + (sqrt(float(vl)) - sqrt(float(vr))) ** 2
     raise ValueError(metric)
 
@@ -125,7 +127,7 @@ def scan(sequence: str, k: int, metric: str = "mean-variance", snapshots=False):
     At most two word components change per step. Returns exact rational scores
     for mean-variance or floating scores for the original mean-SD statistic.
     Complexity is O(n) arithmetic operations and O(n) stored words/positions for
-    fixed k; slicing word labels costs O(k) in this portable implementation.
+    fixed k. Slicing word labels costs O(k).
     Optional snapshots deliberately cost O(n*d), for validation only.
     """
     if k < 1:
@@ -148,13 +150,13 @@ def scan(sequence: str, k: int, metric: str = "mean-variance", snapshots=False):
         if b == len(sequence):
             break
         changed = set()
-        # Shift suffix start b -> b+1: remove exactly the occurrence at b.
+        # The suffix loses the occurrence at b.
         if b + k <= len(sequence):
             word = sequence[b:b+k]
             right_index[word] += 1
             right[word] = tables[word][right_index[word]]
             changed.add(word)
-        # Shift prefix end b -> b+1: a match at b+1-k has just become complete.
+        # The prefix gains a candidate match at b+1-k.
         p = b + 1 - k
         if p >= 0:
             word = sequence[p:p+k]
@@ -201,7 +203,7 @@ def main():
     for r in rows:
         r["score"] = str(r["score"]) if isinstance(r["score"], Fraction) else r["score"]
     result.update(length=len(sequence), k=args.k, metric=args.metric,
-                  interpretation="Exploratory discrepancy, not a recombination probability or p-value",
+                  interpretation="Exploratory discrepancy between fragments",
                   ranked_breakpoints=rows)
     print(json.dumps(result, indent=2))
 

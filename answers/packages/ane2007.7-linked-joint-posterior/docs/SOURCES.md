@@ -1,0 +1,15 @@
+# Source and scope
+
+[Ané, Larget, Baum, Smith and Rokas (2007)](https://doi.org/10.1093/molbev/msl170) use a gene-to-tree map to assign labelled genes to topologies. The [discussion on page 423](https://pages.stat.wisc.edu/~larget/Papers/Ane-etal-MBE-2007.pdf#page=12) proposes simultaneous estimation of this map and a divergent population tree using coalescent theory. The closing paragraph includes more realistic genetic linkage among the desired extensions.
+
+The result is a strategy for that joint estimation problem. A single finite coalescent process with recombination supplies the map prior conditional on a ranked population tree. A likelihood for the observed sites and any particular map follows from a character transform. Normalizing over species histories and maps yields joint estimates, unrooted assignments and posterior gene fractions. The age prior can be continuous. The state space makes large-scale computation a separate problem.
+
+## Related calculations
+
+* [Slatkin and Pollack (2006)](https://doi.org/10.1534/genetics.105.049593) compute the relation between the topology at a pair of linked loci and a supplied three-species tree.
+* [Lohse, Harrison and Barton (2011)](https://doi.org/10.1534/genetics.111.129569) use ancestral material and branch-length transforms. Their discussion of population splitting gives an exponential-age interpretation of transforming divergence time. The recombination section describes coupled recursions for linked loci. The calculation here uses topology marks, finite-site parity losses and explicit posterior normalization across species topologies.
+* [BEST](https://doi.org/10.1093/bioinformatics/btn484) and [*BEAST](https://doi.org/10.1093/molbev/msp274) infer gene and species trees jointly. Equation (1) on page 572 of the latter paper uses free interlocus recombination. The likelihood here can include zero or finite recombination rates between loci.
+* [Hobolth et al. (2007)](https://doi.org/10.1371/journal.pgen.0030007) use a coalescent hidden Markov model for a specified primate history. [TRAILS](https://doi.org/10.1371/journal.pgen.1010836) decodes linked rooted local genealogies and time bins on a specified trio and outgroup. [VICAR](https://doi.org/10.1101/gr.273631.120) fits demographic parameters conditional on a species topology.
+* [McKenzie and Eaton (2026)](https://doi.org/10.1093/sysbio/syaf059) use waiting distances in a known ancestral recombination graph to fit demographic parameters. Their discussion distinguishes that observation model from inference of the graph under an unknown species history. [Rivas-González, Mirarab and Braun (2026)](https://doi.org/10.1016/j.tig.2026.05.003) survey phylogenomic methods that account for genomic position.
+
+The method treats recombination between known loci, one sample per species, and no migration. It does not locate internal breakpoints or guarantee practical genome-wide inference. It makes no priority claim for the underlying ancestral-material recursions or exponential weighting.

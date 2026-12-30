@@ -1,17 +1,26 @@
-# Palomar review package
+# Reproduce the checks
 
-Result status: **Partial** for the original question; claimed complete-profile kernel theorem. Formal source status: **source-reviewed and uncompiled**.
+Use the [pinned Lean toolchain](lean/lean-toolchain) and the Mathlib commit
+in [lake-manifest.json](lean/lake-manifest.json). Comparator must be on
+the executable search path. Run from the package root.
 
-- Lean project: `lean/`.
-- Challenge: `lean/palomar/MdcKernel/Challenge.lean`.
-- Solution: `lean/palomar/MdcKernel/Solution.lean`.
-- Comparator: `lean/palomar/MdcKernel/comparator.json`.
-- Metadata: `lean/palomar/MdcKernel/formalization.yaml`.
-- Paper: `docs/paper.pdf`, with TeX source.
-- Exact paper/source scope: `docs/COVERAGE.md`.
+```sh
+python3 -B lean/scripts/sync_palomar.py --check
+(cd lean && lake build && lake env lean scripts/Audit.lean)
+python3 -B checks/comparator.py
+python3 -B checks/verify.py
+```
 
-The source archive contains the complete standalone project and manuscript, pinned dependencies, literal checker, provenance and license. It is prepared for submission validation and human review. Nothing has been submitted to Palomar.
+The [contract](lean/palomar/MdcKernel/Challenge.lean) lists the proof
+obligations. The [solution](lean/palomar/MdcKernel/Solution.lean)
+contains the proofs. The [comparator](lean/palomar/MdcKernel/comparator.json)
+requires the Lean kernel, NanoDa and verified Con-Ron. The axiom check
+permits propositional extensionality, classical choice and quotient soundness.
 
-A recipient wishing to perform machine validation should first install the pinned Lean toolchain, fetch the exact manifest dependencies, run `lake build`, inspect the source and compiled axiom inventory, and then run the supplied strict Comparator/NanoDa configuration. None of those Lean validation steps has been executed for this draft. Do not change permitted axioms or weaken definition comparisons to obtain acceptance.
+To produce the archive and compare its content to the source, run
 
-The only allowed background axioms in the intended run are `propext`, `Classical.choice`, and `Quot.sound`. Challenge holes are intentional specification obligations; they are absent from the implementation and Solution. The published Pareto theorem and consensus graph/assembly background are mathematical interpretation boundaries, not hidden assumed declarations.
+```sh
+python3 -B checks/package_submission.py
+python3 -B checks/package_submission.py --check
+sha256sum -c submission.zip.sha256
+```

@@ -1,19 +1,13 @@
 module
 
 public import FilteredBinary.GenericSymmetry
+public import FilteredBinary.SingleDefs
 
 @[expose] public section
 
 namespace FilteredBinary
 
 noncomputable section
-
-/-- Exchange the two cherries, fixing the middle taxon. -/
-def cherryFlip (p : GenericEdges) : GenericEdges :=
-  ⟨p.d, p.e, p.c, p.a, p.b, p.v, p.u⟩
-
-/-- Action on minority pairs in the order 12,13,14,15,23,24,25,34,35,45. -/
-def pairFlip : Fin 10 → Fin 10 := ![9, 7, 2, 5, 8, 3, 6, 1, 4, 0]
 
 @[simp] theorem cherryFlip_involutive (p : GenericEdges) :
     cherryFlip (cherryFlip p) = p := by

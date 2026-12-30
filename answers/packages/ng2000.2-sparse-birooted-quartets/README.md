@@ -1,73 +1,35 @@
-# A rare reference taxon does not make quartet compatibility tractable
+# Reference frequencies in bi-rooted quartet consistency
 
-**Question:** [`ng2000.2`](https://github.com/vltanh/phylogenetics-open-questions/blob/f1b72f26a0a0763302ac7caf90e0f060fc6fd719/questions.tsv), posed by Ng, Steel, and Wormald (2000), Section 2, p. 229.
+[Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Sources](docs/SOURCE_AUDIT.md) · [Formalization](docs/FORMALIZATION.md) · [Local checks](SUBMISSION.md)
 
-**Status: partial answer.** For every fixed integer `d ≥ 1`, bi-rooted quartet compatibility remains NP-complete under the promise `occurrences(y)^d ≤ number_of_taxa`. Thus a bound `occurrences(y) ≤ n^ε`, for any fixed `ε > 0`, does not give a polynomial algorithm unless P = NP. This is an elementary padding consequence of their published NP-completeness theorem, not a new foundational hardness reduction. The precise threshold between logarithmic and polynomial-root bounds remains unresolved here.
+**Claimed** for [ng2000.2](../../../questions/ng2000.2.json). If every listed label occurs, both references cannot have sublinear frequency on an unbounded family. Requiring only one rare reference permits NP-completeness. If unused taxa count toward the bound, even simultaneous rarity permits NP-completeness.
 
-[Draft paper](docs/paper.pdf) · [LaTeX source](docs/paper.tex) · [Original paper](https://doi.org/10.1016/S0166-218X(99)00160-2)
+## Frequency bounds
 
-## Result
+Each quartet contains at least one of the reference labels `x,y`. Write `R` for the larger frequency, `r` for the smaller and `n` for the number of labels. In the active convention every listed label occurs. Then `6R ≥ n−2`. Every such input with `6R ≤ n` is consistent, and inconsistent inputs exist at `6R = n+1` for unbounded sizes.
 
-Choose an ordinary taxon `a` distinct from references `x,y`. Add `p` fresh pairs `b_i,c_i` and the quartets `xa | b_i c_i`. The construction:
+| Parameter | Polynomial time | NP-complete restriction |
+|---|---|---|
+| Active slack `Δ = 6R+2−n` | `Δ = O(log n)` | `Δ^d ≤ n` |
+| Active rare frequency | `r = O(log n)` | `r^d ≤ n` |
+| Ambient larger frequency | `R = O(log n)` | `R^d ≤ n` |
 
-- preserves compatibility in both directions;
-- adds exactly `2p` taxa and `p` quartet records;
-- preserves the number of occurrences of `y` exactly;
-- preserves valid quartets, distinct records, and the property that each quartet contains exactly one reference;
-- keeps every taxon active when the input was active;
-- joins every fresh ordinary taxon to `a` in the ordinary-label incidence graph, preserving connectedness when it was present.
+The exponent `d ≥ 1` is any fixed integer. Hardness holds with exactly one reference per record. In the rare-reference row it holds even when every ordinary pair co-occurs and every ordinary frequency is at least `n²/16`. Under ETH a polynomial algorithm is impossible in each row for an upper bound `f(n) = ω(log n)` computable in time polynomial in `n`. This conditional statement concerns bounds that grow uniformly faster than the logarithm.
 
-Take `p = occurrences(y)^d`. The output has `n + 2r^d` taxa and `m + r^d` records, with `r = occurrences(y) ≤ m`, so its size is polynomial for every fixed `d`. Every output satisfies `r^d ≤ n + 2r^d`.
+## Solver
 
-The same 2000 paper already gives a `5^k poly(n+m)` algorithm when at most `k` quartets omit a common reference. In a bi-rooted instance, `k ≤ occurrences(y)`, so logarithmically many occurrences are tractable. This package does not claim that algorithm as new or settle all low-frequency restrictions.
-
-## What Lean verifies
-
-The witness is an actual inductive binary tree with unique leaves. A quartet is displayed by a separating edge-side clade. Fresh-leaf deletion suppresses unary vertices; its membership, clade, and uniqueness properties are proved by structural induction. The compatibility equivalence is proved for arbitrary witnesses, not assumed as an interface hypothesis.
-
-| Paper | Main Lean declarations |
-|---|---|
-| Restriction lemma | `mem_erase`, `clade_erase`, `unique_erase`, `displays_erase` |
-| Exact reduction | `padding_iff` |
-| Sizes and occurrences | `padTaxa_length`, `padInput_length`, `rare_occurrences`, `common_occurrences` |
-| Validity, distinctness, activity | `all_valid`, `nodup_padTaxa`, `nodup_padInput`, `active_padding`, `preserves_exactly_one_root` |
-| Incidence preservation | `fresh_adjacent`, `old_adjacency`, `connected_padding` |
-| Every fixed exponent | `polynomial_padding`, `polynomial_size` |
-
-All new numbered mathematical results in the paper match these Lean statements. The paper's NP-completeness consequence invokes the published source theorem and standard polynomial-time/certificate arguments. Complexity classes, Cook–Levin, and the original Betweenness reduction are not formalized here.
-
-## Reproduce
-
-Lean is pinned to `v4.37.0-rc1`; no Mathlib or other external Lean dependency is required.
+The [solver](checks/solve.py) takes a JSON label count `n` and a list `quartets`. Labels run from zero to `n−1`, references are 0 and 1, and `[a,b,c,d]` denotes `ab|cd`. The default requires every label to occur. Pass `--ambient` for unused labels. The program rejects repeated resolutions up to pair symmetry.
 
 ```sh
-cd lean
-lake build
-lake env lean scripts/Audit.lean
-python3 scripts/sync_challenge_defs.py --check
-lake env lake comparator --config=palomar/SparseBirooted/comparator.json
-cd ..
-python3 checks/verify.py
-cd docs
-latexmk -pdf paper.tex
+python3 -B checks/solve.py checks/example.json
+python3 -B checks/solve.py checks/example.json --expand balanced --steps 10
+python3 -B checks/solve.py checks/example.json --expand dense --steps 2
 ```
 
-`Audit.lean` traverses every declaration of the proof library and Solution, rejecting dependencies on anything beyond Lean's standard axioms. The independent Challenge copies the definitions and has intentional theorem holes; the Solution and proof library contain no holes. The comparator is configured to validate the Challenge/Solution theorem match with the Lean kernel and NanoDa. In this workspace, its sandboxed run from a clean project copy was blocked during challenge-build initialization by `bwrap: loopback: Failed to create NETLINK_ROUTE socket: Operation not permitted`. No comparison or external-kernel success is claimed. Normal Lake compilation, the audit of all 294 library/Solution declarations, copied-definition checking, and the independent graph checks passed. The comparator must be rerun on a host supporting the required network namespace before reporting Palomar validation.
+The [example](checks/example.json) has a displaying tree. Its reduced labels are 0 through 4. The output lists the root and child pairs, with internal node `n+i` having the children at index `i`. Expansions return the full quartet list. The `balanced` construction preserves slack, `dense` preserves the frequency of 1, `anchor` links fresh pairs to a fixed ordinary label, and `ambient` adds unused labels.
 
-The Python check separately enumerates ordinary adjacency-list trees and uses vertex-disjoint paths to test quartet display. It compares every attainable old-quartet truth profile before and after padding, which covers every possible source quartet subset on the tested taxa. It checks `(n,p) = (4,0), (4,1), (4,2), (5,1)`, including all 10,395 eight-leaf trees.
+With `k` retained labels, the table uses `2^k` entries and considers at most `3^k` candidate splits. Dense expansion can make the table large. Balanced expansion adds private labels outside the table.
 
-## Layout
+## Proof boundary
 
-- `lean/SparseBirooted/`: definitions and proofs.
-- `lean/palomar/SparseBirooted/`: independent Challenge, Solution, comparator configuration, and `formalization.yaml`.
-- `lean/scripts/`: definition synchronization and axiom audit.
-- `docs/`: draft paper and source.
-- `checks/verify.py`: independent graph/path verification.
-
-For Palomar, use `ng2000.2-sparse-birooted-quartets/lean` as the project path. No submission has been made.
-
-## Credits and limitations
-
-The-Anh Vu-Le directed the work. OpenAI ChatGPT developed the padding formalization and wrote the code, checks, and manuscript. Publication priority and independent human review are pending. The result is a verified partial answer to the source question; it does not warrant marking every low-frequency variant solved.
-
-Apache-2.0, under the repository [license](../../../LICENSE).
+Lean verifies the tree operations, incidence identity, equivalent reduction, exact decision procedures, table bounds, obstruction family, expansion formulas and linear encoding of clauses into Betweenness. The [source audit](docs/SOURCE_AUDIT.md) identifies the published results behind the complexity deductions. The unrooted interpretation, programming costs, NP-completeness and ETH deductions are in the paper. The [tests](checks/verify.py) compare executable Lean results with independent tree and constraint checks.

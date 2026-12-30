@@ -1,145 +1,413 @@
-version: "v0.4"
-
+version: v0.4
 project:
-  name: "The one-third binet guarantee remains sharp on dense thin inputs"
-  description: >-
-    Dense thin ternary binet inputs whose best compatible subcollection has
-    asymptotic fraction one third. An actual prefix code covers binary triangle
-    expressions; an exact finite exponential count gives certificates, and an
-    analytic argument proves the sharp upper obstruction for all sufficiently
-    large sizes. Complete source-audited Lean proof drafts, uncompiled.
-  authors: ["The-Anh Vu-Le"]
-  license: "Apache-2.0"
-  responsible_maintainers: ["The-Anh Vu-Le"]
-
+  name: Sharp guarantees and approximation algorithms for maximum binet compatibility
+  description: For complete thin inputs on n taxa the smallest optimum fraction is one third plus a surplus of order
+    one over the square root of n. A deterministic ordering gives ratio (8 sqrt(n) + 1)/(24 sqrt(n) + 1) on arbitrary
+    sets. An affine sample yields an efficient polynomial-time approximation scheme at fixed positive density. A
+    finite reduction converts an ordered ternary tree payoff gap into a gap for unweighted thin inputs.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
 classification:
-  arxiv: ["math.CO", "q-bio.PE", "cs.DM"]
-  msc2020: ["05C90", "05D40", "92D15"]
-
+  arxiv:
+  - math.CO
+  - q-bio.PE
+  - cs.DM
+  msc2020:
+  - 05C90
+  - 05D40
+  - 92D15
 sources:
-  - title: "The one-third binet guarantee remains sharp on dense thin inputs"
-    authors: ["The-Anh Vu-Le"]
-    type: original-proof
-    location: "docs/paper.pdf"
-    relationship: other
-    note: "Accompanying research draft; source review only, without compilation or independent human review."
-  - title: "Binets: Fundamental Building Blocks for Phylogenetic Networks"
-    authors: ["Leo van Iersel", "Vincent Moulton", "Eveline de Swart", "Taoyang Wu"]
-    id: "doi:10.1007/s11538-017-0275-4"
-    type: article
-    location: "Bulletin of Mathematical Biology 79, 1135-1154 (2017)"
-    relationship: background
-    note: "Catalogue question vaniersel2017.4. Theorem 3 and Lemma 4 supply the published graph-to-triangle-expression bridge; Theorem 7 supplies the lower guarantee."
-    author_endorsement: not-contacted
-
+- title: Sharp guarantees and approximation algorithms for maximum binet compatibility
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.tex
+  relationship: formalizes
+  note: Split plans, finite and asymptotic bounds, sparse and dense approximation, and the finite gap reduction.
+- title: 'Binets: Fundamental Building Blocks for Phylogenetic Networks'
+  authors:
+  - Leo van Iersel
+  - Vincent Moulton
+  - Eveline de Swart
+  - Taoyang Wu
+  id: doi:10.1007/s11538-017-0275-4
+  type: article
+  location: Bulletin of Mathematical Biology 79, 1135-1154 (2017)
+  relationship: background
+  note: Catalogue question vaniersel2017.4 in Section 8. Theorems 2 and 3 and Lemma 4 give the network representation.
+    Theorem 7 gives the baseline.
+  author_endorsement: not-contacted
+- title: Triplet Reconstruction and all other Phylogenetic CSPs are Approximation Resistant
+  authors:
+  - Vaggos Chatziafratis
+  - Konstantin Makarychev
+  type: preprint
+  id: arXiv:2212.12765v2
+  location: Definition 4.2, Lemma 5.1, Section 9.2
+  relationship: background
+  author_endorsement: not-contacted
+  note: External mixing estimate and the conditional hardness starting point on ordered ternary trees.
 related_formalizations: []
-
 status:
-  scope: >-
-    Twelve target statements cover the explicit prefix cover, exact exponential
-    moment, finite bad-word bound and obstruction, expression-class binet
-    obstruction, positive logarithmic margin, negligible explicit code entropy,
-    logarithm-to-power certificate, and asymptotic one-third obstruction. The
-    ordered-pair cardinality and eventual certificate are proved helpers.
-    Source proofs have not been compiled, kernel checked, or compared by Palomar.
-    Published graph reduction and the matching lower guarantee are cited background.
+  question_status: Claimed
+  result_status: Claimed
+  scope: Lean verifies the finite prefix certificate, the asymptotic obstruction, explicit upper and lower bounds
+    of reciprocal square root order, the conditional-expectation ordering guarantee, the affine search and its dense
+    relative bound. The unweighted gap theorem takes a mixing probe and converts payoff hypotheses into score bounds.
+    The Unique Games consequence uses external results.
   sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
-
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
 automation:
   methods:
-    - method: agent
-      models: ["GPT-6 Astra Pro"]
-      framework: "OpenAI Codex"
-      tool_setup: "Parallel research agents, cross-agent source audit, primary-source literature review, exact finite and integer checks, uncompiled Lean draft."
-      cost:
-        wall_time: "not tracked"
-        spend_usd: "not tracked"
-        hardware: "local workspace"
-      prompting_notes: "Research untouched combinatorial species-network problems; strengthen the result in the original direction; align manuscript and Lean source; prepare a Palomar package without requiring compilation."
-  spend_usd: "not tracked"
-  notes: "No external submission, kernel acceptance, or independent human review is claimed."
-
-fidelity:
-  divergences: >-
-    The new finite and asymptotic proofs use explicit word and expression
-    definitions shared with the paper. The formal candidate class permits
-    repeated leaf labels and is larger than the phylogenetic class. The
-    manuscript transfers its obstruction to arbitrary-level binary networks
-    using the original authors' published Theorem 3 and Lemma 4; this DAG
-    bridge is background, not a newly formalized theorem. The matching lower
-    guarantee is likewise cited background. The random-input probability bound
-    is obtained from the formal bad-word count by division by 3^N. Runtime
-    claims and independent check scripts are not extracted from Lean.
-
+  - method: agent
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lake dependencies, project-wide axiom collection, independent module exports, Comparator
+      with Lean, NanoDa and verified Con-Ron, and exact arithmetic tests.
+    prompting_notes: Separate the input guarantee from the optimum ratio. Check complete thin inputs, opposite requests,
+      rank ties, repeated samples, ordered cousin tests and the conversion from weighted constraints to thin unweighted
+      requests.
+  notes: Challenge imports definitions. Solution imports the proof library.
 review:
-  status: self-assessed
-  reviewers: ["OpenAI Codex research agent", "OpenAI Codex parent source reviewer"]
-  notes: "Source-level mathematical and Mathlib-signature review plus independent exact checks. Lean compilation, kernel verification, and Palomar Comparator were not run."
-
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: The theorem map and numbered proof dependencies match the manuscript. The library and Solution use standard
+    axioms. Independent checks include small exhaustive instances, integer certificates, grid predictions, affine
+    scores and the ternary reduction.
+fidelity:
+  divergences: The manuscript interprets request scores via the published binary network characterization. Lean
+    starts with expression and split-plan predictions. It uses finite tables and probability weights and proves
+    the finite gap implications. The graph characterization, runtime, the cited mixing and Unique Games hardness
+    theorems, and the executable checks are outside the kernel.
 alignment:
-  namespace: "ThinBinetsChallenge"
+  namespace: ThinBinetsChallenge
+  verification_status: Lean verified
   statements:
-    - source: "Theorem 2, equation (2)"
-      lean: "ThinBinetsChallenge.moment_identity"
-      module: "ThinBinets.Solution"
-      status: proved
-      note: "Complete source proof, uncompiled."
-    - source: "Theorem 2, equation (3); Theorem 3, equation (6)"
-      lean: "ThinBinetsChallenge.bad_count_bound"
-      module: "ThinBinets.Solution"
-      status: proved
-      note: "Exact finite bad-word count; the probability bound is its uniform-measure normalization."
-    - source: "Theorem 2, equation (4)"
-      lean: "ThinBinetsChallenge.finite_obstruction"
-      module: "ThinBinets.Solution"
-      status: proved
-      note: "Complete source proof, uncompiled."
-    - source: "Lemma 1, stack decoder identity"
-      lean: "ThinBinetsChallenge.read_encode"
-      module: "ThinBinets.Solution"
-      status: proved
-      note: "Decodes actual expressions with arbitrary suffixes; uncompiled."
-    - source: "Lemma 1, code length"
-      lean: "ThinBinetsChallenge.encode_length"
-      module: "ThinBinets.Solution"
-      status: proved
-      note: "Complete source proof, uncompiled."
-    - source: "Lemma 1, constructive profile cover"
-      lean: "ThinBinetsChallenge.expression_is_encoded"
-      module: "ThinBinets.Solution"
-      status: proved
-      note: "Proves coverage by the actual prefix code, without assuming a small cover."
-    - source: "Lemma 1, equation (1)"
-      lean: "ThinBinetsChallenge.code_card"
-      module: "ThinBinets.Solution"
-      status: proved
-      note: "Complete source proof, uncompiled."
-    - source: "Theorem 3, equation (5), expression-class form"
-      lean: "ThinBinetsChallenge.binet_obstruction"
-      module: "ThinBinets.Solution"
-      status: proved
-      note: "The graph transfer is cited published background."
-    - source: "Lemma 4, positive moment margin"
-      lean: "ThinBinetsChallenge.momentGap_pos"
-      module: "ThinBinets.Solution"
-      status: proved
-      note: "Derives positivity from standard real-logarithm inequalities."
-    - source: "Lemma 4, equation (7)"
-      lean: "ThinBinetsChallenge.prefix_entropy_eventually_lt"
-      module: "ThinBinets.Solution"
-      status: proved
-      note: "Proves the explicit entropy comparison from the logarithmic limit."
-    - source: "Theorem 5, exponentiation of the strict logarithmic certificate"
-      lean: "ThinBinetsChallenge.power_certificate_of_entropy"
-      module: "ThinBinets.Solution"
-      status: proved
-      note: "The numerical entropy premise is discharged by Lemma 4 in the final theorem."
-    - source: "Theorem 5, equation (8), expression-class form"
-      lean: "ThinBinetsChallenge.asymptotic_third_obstruction"
-      module: "ThinBinets.Solution"
-      status: proved
-      note: "Full eventual upper obstruction for every positive epsilon; no entropy hypothesis."
-
-acknowledgements: "Lean 4 and Mathlib; van Iersel, Moulton, de Swart, and Wu for the graph reductions and original question."
+  - source: lem:pull
+    lean:
+    - plan_pull
+  - source: lem:forward
+    lean:
+    - expr_plan
+  - source: lem:realize
+    lean:
+    - plan_expr
+  - source: lem:twin
+    lean:
+    - orders
+  - source: lem:ties
+    lean:
+    - one_collision
+  - source: lem:mass
+    lean:
+    - total_collision
+  - source: thm:grid
+    lean:
+    - grid_approx
+  - source: thm:moment
+    lean:
+    - moment_identity
+  - source: lem:bad
+    lean:
+    - bad_count_bound
+  - source: thm:finite
+    lean:
+    - finite_obstruction
+  - source: lem:read
+    lean:
+    - read_encode
+  - source: lem:length
+    lean:
+    - encode_length
+  - source: lem:cover
+    lean:
+    - expression_is_encoded
+  - source: lem:codes
+    lean:
+    - code_card
+  - source: thm:binet
+    lean:
+    - binet_obstruction
+  - source: lem:margin
+    lean:
+    - momentGap_pos
+  - source: lem:entropy
+    lean:
+    - prefix_entropy_eventually_lt
+  - source: lem:pairs
+    lean:
+    - pair_card_cast
+  - source: lem:power
+    lean:
+    - power_certificate_of_entropy
+  - source: lem:eventual
+    lean:
+    - binet_certificate_eventually
+  - source: thm:sharp
+    lean:
+    - asymptotic_third_obstruction
+  - source: lem:signs
+    lean:
+    - sign_moments
+  - source: lem:l1
+    lean:
+    - absolute_signs
+  - source: lem:cut
+    lean:
+    - large_cut
+  - source: lem:expose
+    lean:
+    - expose_bits
+  - source: lem:sweep
+    lean:
+    - sweep_gain
+  - source: thm:ordered
+    lean:
+    - order_gain
+  - source: lem:linear
+    lean:
+    - realize_order
+  - source: lem:upper
+    lean:
+    - upper_opt
+  - source: thm:sparse
+    lean:
+    - sparse_ratio
+  - source: thm:input
+    lean:
+    - input_bound
+  - source: thm:lower
+    lean:
+    - word_lower
+  - source: lem:jump
+    lean:
+    - jump_moment
+  - source: lem:select
+    lean:
+    - selected_jump
+  - source: lem:adjacent
+    lean:
+    - adjacent
+  - source: lem:increment
+    lean:
+    - mean_increment
+  - source: thm:rate
+    lean:
+    - third_rate
+  - source: thm:window
+    lean:
+    - finite_window
+  - source: lem:orth
+    lean:
+    - orthogonal
+  - source: lem:variance
+    lean:
+    - variance_bound
+  - source: lem:mae
+    lean:
+    - absolute_bound
+  - source: lem:sample
+    lean:
+    - joint_sample
+  - source: lem:greedy
+    lean:
+    - greedy_exists
+  - source: lem:telescoping
+    lean:
+    - telescope
+  - source: thm:menu
+    lean:
+    - template_bound
+  - source: thm:dense
+    lean:
+    - dense_bound
+  - source: lem:trials
+    lean:
+    - trial_count
+  - source: thm:search
+    lean:
+    - search_exists
+  - source: thm:relative
+    lean:
+    - dense_ratio
+  - source: lem:cousins
+    lean:
+    - cousin_test
+  - source: lem:complete
+    lean:
+    - completeness
+  - source: lem:iid
+    lean:
+    - iid_third
+  - source: lem:local
+    lean:
+    - probe_bound
+  - source: thm:sound
+    lean:
+    - soundness
+  - source: lem:randompair
+    lean:
+    - random_pair
+  - source: thm:envelope
+    lean:
+    - random_order
+  - source: lem:compile
+    lean:
+    - compile_tests
+  - source: lem:palette
+    lean:
+    - palette
+  - source: lem:thin
+    lean:
+    - sparse_blow
+  - source: lem:rectangle
+    lean:
+    - rectangle
+  - source: thm:distort
+    lean:
+    - distortion
+  - source: lem:up
+    lean:
+    - lift_plan
+  - source: lem:down
+    lean:
+    - project_plan
+  - source: thm:gap
+    lean:
+    - thin_gap
+theorems:
+- id: plan_pull
+  lean: ThinBinetsChallenge.plan_pull
+- id: expr_plan
+  lean: ThinBinetsChallenge.expr_plan
+- id: plan_expr
+  lean: ThinBinetsChallenge.plan_expr
+- id: orders
+  lean: ThinBinetsChallenge.orders
+- id: one_collision
+  lean: ThinBinetsChallenge.one_collision
+- id: total_collision
+  lean: ThinBinetsChallenge.total_collision
+- id: grid_approx
+  lean: ThinBinetsChallenge.grid_approx
+- id: moment_identity
+  lean: ThinBinetsChallenge.moment_identity
+- id: bad_count_bound
+  lean: ThinBinetsChallenge.bad_count_bound
+- id: finite_obstruction
+  lean: ThinBinetsChallenge.finite_obstruction
+- id: read_encode
+  lean: ThinBinetsChallenge.read_encode
+- id: encode_length
+  lean: ThinBinetsChallenge.encode_length
+- id: expression_is_encoded
+  lean: ThinBinetsChallenge.expression_is_encoded
+- id: code_card
+  lean: ThinBinetsChallenge.code_card
+- id: binet_obstruction
+  lean: ThinBinetsChallenge.binet_obstruction
+- id: momentGap_pos
+  lean: ThinBinetsChallenge.momentGap_pos
+- id: prefix_entropy_eventually_lt
+  lean: ThinBinetsChallenge.prefix_entropy_eventually_lt
+- id: pair_card_cast
+  lean: ThinBinetsChallenge.pair_card_cast
+- id: power_certificate_of_entropy
+  lean: ThinBinetsChallenge.power_certificate_of_entropy
+- id: binet_certificate_eventually
+  lean: ThinBinetsChallenge.binet_certificate_eventually
+- id: asymptotic_third_obstruction
+  lean: ThinBinetsChallenge.asymptotic_third_obstruction
+- id: sign_moments
+  lean: ThinBinetsChallenge.sign_moments
+- id: absolute_signs
+  lean: ThinBinetsChallenge.absolute_signs
+- id: large_cut
+  lean: ThinBinetsChallenge.large_cut
+- id: expose_bits
+  lean: ThinBinetsChallenge.expose_bits
+- id: sweep_gain
+  lean: ThinBinetsChallenge.sweep_gain
+- id: order_gain
+  lean: ThinBinetsChallenge.order_gain
+- id: realize_order
+  lean: ThinBinetsChallenge.realize_order
+- id: upper_opt
+  lean: ThinBinetsChallenge.upper_opt
+- id: sparse_ratio
+  lean: ThinBinetsChallenge.sparse_ratio
+- id: input_bound
+  lean: ThinBinetsChallenge.input_bound
+- id: word_lower
+  lean: ThinBinetsChallenge.word_lower
+- id: jump_moment
+  lean: ThinBinetsChallenge.jump_moment
+- id: selected_jump
+  lean: ThinBinetsChallenge.selected_jump
+- id: adjacent
+  lean: ThinBinetsChallenge.adjacent
+- id: mean_increment
+  lean: ThinBinetsChallenge.mean_increment
+- id: third_rate
+  lean: ThinBinetsChallenge.third_rate
+- id: finite_window
+  lean: ThinBinetsChallenge.finite_window
+- id: orthogonal
+  lean: ThinBinetsChallenge.orthogonal
+- id: variance_bound
+  lean: ThinBinetsChallenge.variance_bound
+- id: absolute_bound
+  lean: ThinBinetsChallenge.absolute_bound
+- id: joint_sample
+  lean: ThinBinetsChallenge.joint_sample
+- id: greedy_exists
+  lean: ThinBinetsChallenge.greedy_exists
+- id: telescope
+  lean: ThinBinetsChallenge.telescope
+- id: template_bound
+  lean: ThinBinetsChallenge.template_bound
+- id: dense_bound
+  lean: ThinBinetsChallenge.dense_bound
+- id: trial_count
+  lean: ThinBinetsChallenge.trial_count
+- id: search_exists
+  lean: ThinBinetsChallenge.search_exists
+- id: dense_ratio
+  lean: ThinBinetsChallenge.dense_ratio
+- id: cousin_test
+  lean: ThinBinetsChallenge.cousin_test
+- id: completeness
+  lean: ThinBinetsChallenge.completeness
+- id: iid_third
+  lean: ThinBinetsChallenge.iid_third
+- id: probe_bound
+  lean: ThinBinetsChallenge.probe_bound
+- id: soundness
+  lean: ThinBinetsChallenge.soundness
+- id: random_pair
+  lean: ThinBinetsChallenge.random_pair
+- id: random_order
+  lean: ThinBinetsChallenge.random_order
+- id: compile_tests
+  lean: ThinBinetsChallenge.compile_tests
+- id: palette
+  lean: ThinBinetsChallenge.palette
+- id: sparse_blow
+  lean: ThinBinetsChallenge.sparse_blow
+- id: rectangle
+  lean: ThinBinetsChallenge.rectangle
+- id: distortion
+  lean: ThinBinetsChallenge.distortion
+- id: lift_plan
+  lean: ThinBinetsChallenge.lift_plan
+- id: project_plan
+  lean: ThinBinetsChallenge.project_plan
+- id: thin_gap
+  lean: ThinBinetsChallenge.thin_gap

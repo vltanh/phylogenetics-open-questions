@@ -1,0 +1,221 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{Approximation bounds for the indel-parsimony linear relaxation}
+\author{Formal Phylogenetics research draft}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give a deterministic $2H_D$ approximation from the Boolean-clause
+linear relaxation of fixed-tree unit-cost indel parsimony, where $D$ is
+the number of gaps in columns with a present leaf. The bound extends
+to symmetric affine costs with factor $(2+\sqrt L)H_D$, where $L$ is
+the alignment width. Arbitrary nonnegative edge-specific asymmetric
+affine costs admit an $L$ bound. A three-leaf example shows a strict
+integrality gap. We distinguish the Boolean-clause interpretation from
+the inconsistent displayed inequalities in the published Table~1.
+\end{abstract}
+
+\section{Model and source comparison}
+
+Chindelevitch, Li, Blais and Blanchette ask in Section~10 whether
+their fractional $0$--$1$ program gives guaranteed approximation
+bounds~\cite{chind}. We use Sections~3 and~6. The input is a rooted
+tree, an alignment of bits at its leaves and two all-ones sentinels at
+positions $0$ and $L+1$. A 1 indicates presence. All vertices on paths
+between present leaves at column $i$ are forced to 1. Write $F_i$ for
+that subtree, including the single present leaf if there is exactly
+one. We return an extension whose 1's form a connected set whenever
+nonempty, which in particular obeys the forced-ones condition.
+
+On an edge $e=(u,v)$, an anchor is a column with endpoint pair 11.
+Between consecutive anchors, each direction $d\in\{01,10\}$ costs
+$a_e^d$ for each mismatch of that direction, plus $b_e^d$ once if the
+direction occurs at least once. All coefficients are nonnegative.
+The alignment's cost is the sum over edges. Unit cost has $a_e^d=0$,
+$b_e^d=1$. The objective display on p.~730 uses the length coefficient on the type indicator and the opening coefficient on the start indicator, consistent with Section~3. The prose directly below that display exchanges the two coefficients.
+
+The variables are vertex bits $X$, edge-type indicators
+$U^{01},U^{10},U^{11}$, indicators $V^d$ that remember which directions
+have occurred since the last anchor, and their start indicators $W^d$.
+All range over $[0,1]$ in the relaxation. Leaf bits and forced ones
+are fixed, with $V_0^d=0$. The $U$ inequalities are the three
+standard inequalities for a conjunction. The Boolean clauses at left
+in Table~1 give the following real inequalities for $i\ge 1$:
+\begin{align*}
+ V_i^d &\ge U_i^d,& V_i^d &\ge V_{i-1}^d-U_i^{11},&
+ V_i^d &\le U_i^d+V_{i-1}^d,&V_i^d&\le U_i^d+1-U_i^{11},\\
+ W_i^d &\le V_i^d,& W_i^d &\le 1-V_{i-1}^d,&
+ W_i^d&\ge V_i^d-V_{i-1}^d .
+\end{align*}
+The objective $Z$ is $\sum_{e,d,i}(a_e^d U_i^d+b_e^d W_i^d)$ over
+real columns. Every binary extension encodes with exactly its original
+cost.
+
+\paragraph{Literal table.}
+The final journal version (p.~730) and the author-posted revision dated 1 December 2005 print
+$V_i^d\le U_i^d+U_i^{11}$ and the two $W$ bounds
+$W_i^d\le V_{i-1}^d$, $W_i^d\le 1-V_i^d$ in the right-hand column of Table~1. Those disagree with the
+Boolean rules at left. With $V_0^d=0$, the printed bound
+$W_i^d\le V_{i-1}^d$ and the unchanged lower bound imply
+$V_i^d=0$ by induction. Then $U_i^{01}=U_i^{10}=0$, forcing
+$X_u[i]=X_v[i]$ on every edge. Any heterogeneous leaf column makes
+the literal constraints infeasible even over the reals. The Boolean clauses, Section~3 objective and sentinels specify the relaxation used for the bounds.
+
+\section{Rounding the relaxation}
+
+\begin{lemma}[Anchor intervals]\label{lem:charge}
+An edge is forced to be 11 where its endpoints belong to $F_i$,
+and at both sentinels. Let $I$ denote the intervening real columns
+between two consecutive such forced anchors. Every feasible
+fractional assignment and $i\in I$ satisfy
+\[
+ |X_u[i]-X_v[i]|\le U_i^{01}+U_i^{10}
+ \le \sum_{j\in I}(W_j^{01}+W_j^{10}).
+\]
+\end{lemma}
+\begin{proof}
+The $U$ lower bounds give the first inequality. At a forced
+anchor $U^{11}=1$ and both $U^d$ vanish, so both $V^d$ reset
+to 0. After the anchor, telescope the inequalities
+$V_i^d\le V_{i-1}^d+W_i^d$ and use $U_i^d\le V_i^d$.
+\end{proof}
+
+\begin{theorem}[General asymmetric costs]\label{thm:threshold}
+For $L\ge1$, a feasible fractional solution of value $Z$ gives
+a polynomial-time reconstruction of cost at most $LZ$ for arbitrary
+nonnegative edge-specific asymmetric affine costs.
+\end{theorem}
+\begin{proof}
+Choose a common threshold uniformly in $(0,1]$ and label vertices
+1 when their $X$ values reach the threshold. At each column remove
+any component of 1's with no present leaf. This creates no new
+mismatches, preserves forced ones and leaves just the component
+containing $F_i$ if there is a present leaf.
+
+Paying $a_e^d+b_e^d$ separately for each mismatch upper-bounds the
+cost, since a mismatch can open at most one event. Its expectation
+is at most $\sum_{e,d,i}(a_e^d+b_e^d)U_i^d$ by the threshold
+probabilities and the type lower bounds. Using $V_0^d=0$ and
+$U_i^d\le V_i^d\le\sum_{j=1}^i W_j^d$, this is at most $LZ$.
+Compare reconstructions for the distinct positive fractional
+values of $X$ as thresholds, including 1. Between them the labels
+are constant, so one reaches the expectation bound.
+\end{proof}
+
+\begin{theorem}[Cover rounding]\label{thm:cover}
+Let $D$ count pairs $(i,z)$ of a column with at least one present
+leaf and a gap leaf $z$. For edge-dependent symmetric opening-only
+costs there is a deterministic $2H_D$ reconstruction relative to
+the fractional value. For edge-dependent symmetric affine costs
+there is a deterministic $(2+\sqrt L)H_D$ reconstruction, where
+$H_D=\sum_{j=1}^D 1/j$. If $D=0$, an extension has zero cost.
+\end{theorem}
+\begin{proof}
+In every demand column $i$, choose a present leaf $s_i$.
+A demand $(i,z)$ is met by removing an edge on the path from
+$s_i$ to $z$ at column $i$. Only nonanchor edges may be removed.
+Removing enough edges for all demands and assigning 1 to the
+component of $s_i$ realizes all observed bits and includes $F_i$.
+Columns with no present leaves are set to 0.
+
+For a nonempty anchor-free interval $I$ of $e$, offer one of the
+following two kinds of cover sets:
+\begin{enumerate}
+\item A single set purchases $e$ at all columns of $I$, at
+price $b_e^{01}+b_e^{10}+|I|\max_d a_e^d$.
+Its fractional weight is $\sum_{i\in I,d}W_i^d$.
+\item A set for each $i\in I$ purchases $e$ just at $i$, at
+price $\max_d(a_e^d+b_e^d)$. Its fractional weight is
+$U_i^{01}+U_i^{10}$.
+\end{enumerate}
+A purchase covers the demands whose paths contain it at an
+applicable column. Telescoping vertex differences along the path
+from $s_i$ to $z$ shows that the sum of absolute differences is
+at least 1. Forced-anchor edges have zero difference.
+Lemma~\ref{lem:charge} shows that the proposed weights give
+a fractional cover whichever type is chosen in each interval.
+
+In the reconstruction, unpurchased positions have equal edge
+endpoints. A purchased whole interval has no internal anchor,
+since deleting the edge puts its two endpoints in separate
+components and only one component is labelled present. It pays
+at most one opening per direction and at most $|I|$ mismatched
+columns. Singleton purchases can each pay for one opening and
+one mismatched column. The total price upper-bounds actual cost.
+
+For opening-only symmetric costs take every interval as a single
+set. Its price $2b_e$ times its fractional weight sums to $2Z$.
+For symmetric affine costs write the coefficients as $a_e,b_e$.
+In $I$, use one set if $a_e\sqrt{|I|}\le b_e$. Its price is at
+most $(2+\sqrt{|I|})b_e$. Otherwise use singleton sets, whose
+prices are at most $(1+\sqrt{|I|})a_e$. These values charge
+disjoint intervals of the LP objective, giving total fractional
+cover cost at most $(2+\sqrt L)Z$.
+
+Run weighted greedy set cover~\cite{chvatal}, selecting the set
+with least price per newly covered demand. If $j$ demands
+remain, sum their fractional constraints. Some candidate has
+price per newly covered demand at most the total fractional
+cost divided by $j$. Charge its price equally to its newly
+covered demands and sum the harmonic bound. Candidate sets
+and total path incidences are polynomial in explicit input size.
+\end{proof}
+
+\section{A strict gap}\label{sec:gap}
+Take a three-leaf star with real columns $001,010,100,011$ in
+that order and unit costs. Its fourth root bit is forced to 1
+and the first three are free. The integral costs for the first three root bits in lexicographic order are $4,5,4,5,4,5,4,5$. Thus the minimum is 4. For a fractional
+point use root $1/2,1/2,1/2,1$. In the first three columns use
+$U^{11}=U^{01}=A^v[i]/2$ and $U^{10}=(1-A^v[i])/2$ on leaf
+edge $(u,v)$. Each $V^d$ is 0 until the first positive $U^d$
+and $1/2$ thereafter. Both first starts cost $1/2$ on each edge.
+At the fourth column the first leaf edge has deletion
+$U^{10}=V^{10}=1$ with start $1/2$, and keeps $V^{01}=1/2$.
+The other two leaf edges reset both directions. At the final
+sentinel all directions reset. Set each $W^d$ to the positive
+part of the change in $V^d$. This satisfies the clause inequalities and has cost $7/2$.
+
+For the reverse inequality, write $p,q,r$ for the first three fractional root values.
+Telescoping the opening inequalities bounds the total insertion openings below by
+$(1-r)+(1-q)+(1-p)$, using the sole present leaf in the third, second and first columns respectively.
+Deletion openings on the second and third leaf edges are at least $\max(p,r)$ and $\max(q,r)$.
+On the first edge they are at least $1$ since its fourth column has root 1 and leaf 0.
+They are also at least $\max(p,q)+r$: the first two columns charge $\max(p,q)$,
+and the third column has $U^{11}=r$, $U^{10}=0$, so $V^{10}\le 1-r$ there.
+Reaching $V^{10}=1$ in the fourth column charges at least $r$ more.
+
+The sum of these lower bounds is at least $7/2$.
+If $r\le 1/2$, use the bound $1$ on the first edge and
+$\max(p,r)+\max(q,r)\ge p+q$.
+If either $p$ or $q$ is at least $1/2$, use the bound $\max(p,q)+r$ instead.
+In the remaining case $r>1/2$ and both maxima equal $r$, giving
+$4+r-p-q>7/2$.
+The fractional optimum is therefore exactly $7/2$, for an integrality gap of $8/7$ on this instance.
+With repetitions separated by all-one columns, both optima add across copies because every such column
+is a forced anchor and has zero objective cost. The additive gap grows by $1/2$ per copy.
+
+\paragraph{Scope.}
+The bounds certify reconstruction from the intended fractional relaxation. Section~7 of \cite{chind}
+gives an optimality certificate when a feasible rounded reconstruction attains the fractional lower bound.
+Moutet, Rivals and Pardi give a separate exact algorithm for unit-cost deletion-only parsimony \cite{moutet}.
+The worst possible ratio for the relaxation and the performance of the Section~7 fixing heuristic remain open.
+
+\begin{thebibliography}{9}
+\bibitem{chind} L. Chindelevitch, Z. Li, E. Blais and M. Blanchette,
+On the inference of parsimonious indel evolutionary scenarios,
+\emph{J. Bioinform. Comput. Biol.} 4(3), 721--744, 2006.
+\href{https://doi.org/10.1142/S0219720006002168}{DOI}.
+\bibitem{chvatal} V. Chv\'atal, A greedy heuristic for the
+set-covering problem, \emph{Math. Oper. Res.} 4(3), 233--235, 1979.
+\href{https://doi.org/10.1287/moor.4.3.233}{DOI}.
+\bibitem{moutet} J. Moutet, E. Rivals and F. Pardi,
+Algorithms to reconstruct past indels: The deletion-only parsimony problem,
+\emph{PLoS Comput. Biol.} 21(7), e1012585, 2025.
+\href{https://doi.org/10.1371/journal.pcbi.1012585}{DOI}.
+\end{thebibliography}
+\end{document}

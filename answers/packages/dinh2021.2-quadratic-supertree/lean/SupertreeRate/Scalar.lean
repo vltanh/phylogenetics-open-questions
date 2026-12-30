@@ -39,7 +39,7 @@ theorem hell_kernel_separated (z delta : ℝ) (hdelta : 0 ≤ delta) (hdelta1 : 
     have htarget : 1 ≤ (1 - delta / 4) * (1 + delta / 2) := by
       nlinarith [mul_nonneg hdelta (sub_nonneg.mpr hdelta1)]
     have hdiff : delta / 4 ≤ 1 - Real.exp (z / 2) := by
-      have hh := (mul_le_mul_right (show 0 < 1 + delta / 2 by positivity)).mp
+      have hh := (mul_le_mul_iff_left₀ (show 0 < 1 + delta / 2 by positivity)).mp
         (hprod.trans htarget)
       linarith
     have hs := (sq_le_sq₀ (show 0 ≤ delta / 4 by positivity)

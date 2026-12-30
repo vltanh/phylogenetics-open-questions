@@ -1,30 +1,26 @@
-# Submission handoff
+# Local verification
 
-Result status: **Partial**. This is a prepared package for validation and
-submission review; it has not been sent to Palomar.
-
-- Repository: `https://github.com/vltanh/phylogenetics-open-questions`
-- Project path: `allman2011-clades.5-sparse-hybrid/lean`
-- Comparator path relative to project: `palomar/SparseClades/comparator.json`
-- Metadata path relative to project: `palomar/SparseClades/formalization.yaml`
-- Targets: 33
-- Toolchain: pinned Lean/Mathlib `v4.37.0-rc1`, with copied exact dependency pins.
-
-The Challenge and Solution each import only Mathlib. The Challenge contains
-literal standalone definitions and 33 intentional theorem placeholders. The
-Solution replays the complete proof bodies of all four canonical modules
-against its own identical definitions, with only imports and namespace changed.
-It contains no admissions or references to the original project namespace.
-
-To replay the executed formal checks:
+Use the [pinned Lean toolchain](lean/lean-toolchain), [Lake dependencies](lean/lake-manifest.json) and Python 3.11 or later with [the schema dependencies](checks/requirements.txt). Run from the package directory.
 
 ```sh
-cd lean
-lake build
-lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/SparseClades/comparator.json
+(cd lean && lake build)
+python3 -B checks/comparator.py
+python3 -B checks/check_package.py
+python3 -B checks/check_routes.py
+python3 -B checks/verify.py
+python3 -B checks/infer.py checks/example.json --tolerance 1/100
 ```
 
-The pinned build, target audits, NanoDa, Lean and whole-library audit have passed. The enforcing audit checks 208 declarations. The original definitions, Challenge and all 33 target signatures are preserved; see docs/VERIFICATION.md for proof and interface repairs. The package includes source audits,
-exact checks and manuscript sources; the handoff archive is reproducible.
-No accepted submission or human author endorsement is implied.
+The [Challenge](lean/palomar/SparseClades/Challenge.lean) imports shared definitions and contains statement placeholders. The [Solution](lean/palomar/SparseClades/Solution.lean) invokes the library proofs. The [driver](checks/comparator.py) runs the [audit](lean/scripts/Audit.lean) and compares fresh exports in Lean, verified Con-Ron and NanoDa using the [target configuration](lean/palomar/SparseClades/comparator.json). The permitted axioms are `propext`, `Quot.sound` and `Classical.choice`. The route check reads `lean/.lake/route_deps.tsv` from the audit. Package checks validate the [metadata](lean/palomar/SparseClades/formalization.yaml), exported statements and [proof map](docs/theorem-map.tsv).
+
+The [tests](checks/verify.py) compare literal subset sums, sparse decisions, STAR distances from gene vertex depths, strict separation at greedy ties, branch bounds, exact gene-tree distributions, finite-sample moments and embedded quartet probabilities. Run with assertions enabled. Typeset a separate copy using `tectonic docs/paper.tex`.
+
+The catalogue copy includes the [source archive](palomar-source.zip). Verify the outer checksums and archive contents there.
+
+```sh
+sha256sum -c MANIFEST.sha256
+sha256sum -c palomar-source.zip.sha256
+python3 -B checks/build_archive.py --check
+```
+
+For a clean replay unpack the archive under `allman2011-clades.5-sparse-hybrid` and run the local commands there. The archive omits generated Lake files, the outer manifest and its own checksum.

@@ -120,7 +120,7 @@ theorem central_split_upper (m : ℕ) (hm : 2 ≤ m) :
     unfold cladeFloor
     push_cast
     field_simp [hmne,hCne]
-    <;> ring
+    ring
   have hdiff : 2*m-m=m := by omega
   have hsub : 0 ≤ 2/((((2*m:ℕ):ℝ)-1)*((2*m).choose m:ℝ)) := by
     have hmR' : (2:ℝ) ≤ m := by exact_mod_cast hm
@@ -220,7 +220,7 @@ theorem split_window_scalar {m a b C D : ℝ}
   have hsum : 4/(m*D)+64/(9*m*D) ≤ 16/(m*C) := by
     have heq : 4/(m*D)+64/(9*m*D) = 100/(9*m*D) := by
       field_simp
-      <;> ring
+      ring
     rw [heq]
     apply (div_le_div_iff₀ (by positivity) (by positivity)).mpr
     have hscaled := mul_le_mul_of_nonneg_left hD (show 0 ≤ 144*m by positivity)
@@ -259,6 +259,7 @@ theorem star_split_window (m s : ℕ) (hm : 4096 ≤ m) (hsmall : 16*s*s ≤ m) 
     have hmR' : (4096:ℝ) ≤ m := by exact_mod_cast hm
     have hden : 0 < (2:ℝ)*m-1 := by linarith
     positivity
-  convert le_trans (sub_le_self _ hc0) hscalar using 1 <;> ring
+  convert le_trans (sub_le_self _ hc0) hscalar using 1
+  ring
 
 end BipartitionCover

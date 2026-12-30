@@ -1,4 +1,8 @@
-import ExpectedSubtrees.Promises
+module
+
+public import ExpectedSubtrees.Promises
+
+@[expose] public section
 
 namespace ExpectedSubtrees
 

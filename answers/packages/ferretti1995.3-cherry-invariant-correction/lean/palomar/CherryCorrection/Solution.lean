@@ -1,10 +1,38 @@
 import CherryCorrection.Main
 
-/-! Solutions checked against the independent Challenge targets. -/
+/-! Solution proofs for the registered statements. -/
 
 namespace CherryCorrectionChallenge
 
 open CherryCorrection
+
+section RelationsField
+variable {K : Type*} [Field K]
+
+theorem global_coordinates (c : K) (hc : c ≠ 0) (u : Fin 16 → K) :
+    cherryCoordinates c (fromCherryCoordinates c u) = u := by
+  exact CherryCorrection.global_coordinates (c := c) (hc := hc) (u := u)
+
+theorem global_spectrum (c : K) (hc : c ≠ 0) (F : Spectrum K) :
+    fromCherryCoordinates c (cherryCoordinates c F) = F := by
+  exact CherryCorrection.global_spectrum (c := c) (hc := hc) (F := F)
+
+theorem global_quadratics (c : K) (F : Spectrum K) (u : Fin 16 → K)
+    (hu : u = cherryCoordinates c F) :
+    sourceQuadratics c F = ![u 0*u 7-u 1*u 4, u 0*u 8-u 1*u 5,
+      u 2*u 9-u 3*u 6, u 2*u 10-u 3*(u 6-u 4+u 5)] := by
+  exact CherryCorrection.global_quadratics (c := c) (F := F) (u := u) (hu := hu)
+
+theorem source_pivot_nonzero (c : K) :
+    qPolynomial c 0 ≠ 0 := by
+  exact CherryCorrection.source_pivot_nonzero (c := c)
+
+theorem rational_relation_iff (Q₁ Q₂ Q₃ Q₄ a b d e : K) (h : Q₁ ≠ 0) :
+    a*Q₁ + b*Q₂ + d*Q₃ + e*Q₄ = 0 ↔
+    a = -(b*(Q₂/Q₁) + d*(Q₃/Q₁) + e*(Q₄/Q₁)) := by
+  exact CherryCorrection.rational_relation_iff (Q₁ := Q₁) (Q₂ := Q₂) (Q₃ := Q₃) (Q₄ := Q₄) (a := a) (b := b) (d := d) (e := e) (h := h)
+
+end RelationsField
 
 section AlgebraRing
 variable {K : Type*} [CommRing K]

@@ -14,15 +14,44 @@ from __future__ import annotations
 import argparse
 import json
 import math
+from functools import lru_cache
 from fractions import Fraction
 from itertools import combinations
 
 
-def confidence_radius(observations: int, quartet_count: int, delta: float) -> float:
-    """Simultaneous radius for all three coordinates of every quartet."""
-    if observations <= 0 or quartet_count <= 0 or not 0 < delta < 1:
+def _log_upper(x):
+    """Rational upper bound for log(x) on [1, 2] by the atanh series."""
+    z = (x - 1) / (x + 1)
+    power = z
+    total = Fraction(0)
+    for j in range(24):
+        total += power / (2 * j + 1)
+        power *= z*z
+    return 2 * (total + power / (49 * (1 - z*z)))
+
+
+@lru_cache(maxsize=512)
+def confidence_radius(observations: int, quartet_count: int, delta) -> Fraction:
+    """Round the directional Hoeffding radius upward using integer arithmetic."""
+    if (type(observations) is not int or type(quartet_count) is not int
+            or observations <= 0 or quartet_count <= 0 or not 0 < delta < 1):
         raise ValueError("positive counts and 0 < delta < 1 are required")
-    return math.sqrt(math.log(6 * quartet_count / delta) / (2 * observations))
+    x = 3 * quartet_count / Fraction(delta)
+    k = x.numerator.bit_length() - x.denominator.bit_length()
+    if x < 1 << k:
+        k -= 1
+    log_bound = k * _log_upper(Fraction(2)) + _log_upper(x / (1 << k))
+    squared = log_bound / (2 * observations)
+    unit = 1 << (64 + observations.bit_length())
+    scaled = squared * unit**2
+    return Fraction(1 + math.isqrt((scaled.numerator - 1) // scaled.denominator), unit)
+
+
+def _taxon_order(taxa):
+    ordered = tuple(sorted(taxa))
+    if len(ordered) < 4 or len(set(ordered)) != len(ordered):
+        raise ValueError("at least four distinct taxon labels are required")
+    return ordered
 
 
 def call_set(frequencies, radius):
@@ -43,14 +72,12 @@ def quartet_matchings(quartet):
 
 
 def distance_from_calls(taxa, calls):
-    """Rhodes' distance: stars separate all six pairs, with weight ONE.
+    """In the Rhodes distance, stars separate all six pairs, with unit weight.
 
     ``calls`` must have exactly one entry for every sorted four-taxon set.
     An entry is an empty set (star) or a singleton resolution in {0,1,2}.
     """
-    taxa = tuple(sorted(taxa))
-    if len(taxa) < 4:
-        raise ValueError("at least four taxa are required")
+    taxa = _taxon_order(taxa)
     quartets = tuple(combinations(taxa, 4))
     if set(calls) != set(quartets):
         raise ValueError("one call per four-taxon set is required")
@@ -88,9 +115,8 @@ def tree_distance(tree, start, end):
 def additive_tree(distance):
     """Exact additive phylogeny, allowing vertices of arbitrary degree.
 
-    Fractions are used throughout. Nonadditive inputs raise ValueError;
-    unlike binary NJ on tied inputs, a true star remains a star. A final
-    distance check is part of the algorithm, not a statistical guarantee.
+    Fraction arithmetic preserves genuine polytomies. The final check
+    rejects a matrix that disagrees with the reconstructed distances.
     """
     taxa = tuple(sorted(distance))
     if len(taxa) < 2 or any(set(distance[x]) != set(taxa) for x in taxa):
@@ -162,13 +188,14 @@ def additive_tree(distance):
 
 
 def tree_splits(tree, taxa):
-    """Nontrivial splits; the side containing the smallest taxon is omitted."""
+    """List each internal split by its side away from the smallest taxon."""
     taxa = frozenset(taxa)
     anchor = min(taxa)
     result = set()
+    visited = set()
     for u in tree:
         for v in tree[u]:
-            if u >= v:
+            if v in visited:
                 continue
             side = set()
             stack = [(u, v)]
@@ -181,30 +208,38 @@ def tree_splits(tree, taxa):
                 side = set(taxa) - side
             if 2 <= len(side) <= len(taxa) - 2:
                 result.add(tuple(sorted(side)))
+        visited.add(u)
     return tuple(sorted(result))
 
 
-def infer_from_counts(taxa, counts, delta=0.05):
+def infer_from_counts(taxa, counts, delta=Fraction(1, 20), *, bias=None):
     """Infer a nonbinary tree from quartet-count triples, or report conflict.
 
-    The error probability delta controls all local calls simultaneously.
+    Supply a nonnegative bias bound per quartet when the mean coordinate
+    frequencies can differ from their MSC values. The probability budget
+    delta controls false resolutions for the whole table.
     Exact global recovery additionally needs every positive quartet gap to
     exceed three times its radius. A returned tree alone does not certify
     that this unknown separation condition holds.
     """
-    taxa = tuple(sorted(taxa))
+    taxa = _taxon_order(taxa)
     required = tuple(combinations(taxa, 4))
     if set(counts) != set(required):
         raise ValueError("provide count triples for every four-taxon set")
+    if bias is not None and set(bias) != set(required):
+        raise ValueError("provide a bias bound for each quartet")
     calls = {}
     radii = {}
     for q, values in counts.items():
-        if len(values) != 3 or any(not isinstance(x, int) or x < 0 for x in values):
+        if len(values) != 3 or any(type(x) is not int or x < 0 for x in values):
             raise ValueError("each quartet needs three nonnegative integer counts")
         total = sum(values)
         if total == 0:
             raise ValueError("an unsampled quartet cannot be called a biological star")
-        radii[q] = confidence_radius(total, len(required), delta)
+        bound = Fraction(0) if bias is None else Fraction(bias[q])
+        if not 0 <= bound <= 1:
+            raise ValueError("a bias bound must lie in [0, 1]")
+        radii[q] = confidence_radius(total, len(required), delta) + bound
         calls[q] = call_set([Fraction(v, total) for v in values], radii[q])
     d = distance_from_calls(taxa, calls)
     tree = additive_tree(d)
@@ -213,8 +248,7 @@ def infer_from_counts(taxa, counts, delta=0.05):
 
 
 def demo():
-    # A genuine five-taxon star. Equal counts remain unresolved; no binary
-    # resolution is inserted merely to satisfy a tree-builder's output type.
+    # Equal counts give a star.
     taxa = range(5)
     counts = {q: (2000, 2000, 2000) for q in combinations(taxa, 4)}
     result = infer_from_counts(taxa, counts)

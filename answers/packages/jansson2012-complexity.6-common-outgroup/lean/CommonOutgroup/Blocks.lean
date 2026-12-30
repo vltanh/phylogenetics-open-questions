@@ -1,5 +1,8 @@
-import CommonOutgroup.LowerBound
+module
 
+public import CommonOutgroup.LowerBound
+
+@[expose] public section
 namespace CommonOutgroup
 
 open Finset
@@ -171,7 +174,7 @@ theorem separated_oriented_score :
   unfold orientedScore
   rw [h]
   simp only [Fintype.card_prod, Fintype.card_bool, distinctPairs_card,
-    Fintype.card_fin, Fintype.card_option, Nat.card_eq_fintype_card]
+    Fintype.card_fin, Fintype.card_option]
 
 theorem separated_score : score (separated s) = denseTotal s := by
   rw [score, separated_oriented_score]

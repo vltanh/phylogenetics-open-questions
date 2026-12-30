@@ -1,6 +1,6 @@
-# Finite-sequence error transfer for branch-collapsed quartet inference
+# Finite-sequence transfer after gene-tree collapse
 
-**Question:** `springer2020.1`. **Status: Partial.** This is a quantitative follow-up to the true-genealogy result in `docs/paper.pdf`, not a solution of the fixed-sequence bootstrap/aLRT question. The inequalities below are elementary, exact and model-independent; they are not asserted to be new probability theory. They isolate the missing statistical premise without substituting a fixed-length consistency claim.
+Under the multispecies coalescent, thresholding true full gene-tree edges at any fixed finite length preserves the strict correct-quartet advantage. With Jukes–Cantor sites and the four-point estimator, an explicit sufficient fixed sequence length ensures consistency of exact maximum-quartet inference after collapse by nonparametric bootstrap support at any fixed cutoff below one. The result permits population-specific rates shared by lineages and full-tree anomaly zones.
 
 ## 1. A sharp coupling-to-gap theorem
 
@@ -10,7 +10,7 @@ Fix a binary species tree on `n >= 4` taxa and a fixed edge-length threshold `ta
 Delta_Q = min_{j=1,2} [P(Z_Q=0) - P(Z_Q=j)] > 0.
 ```
 
-The claimed full-genealogy theorem in this PR establishes the strict positivity of these margins under its own assumptions, at paper level; its arbitrary-n MSC probability coupling is not fully formalized in Lean.
+The full-genealogy theorem establishes the strict positivity of these margins under its own assumptions, at paper level; its arbitrary-n MSC probability coupling is not fully formalized in Lean.
 
 Let `Zhat_Q` be the outcome obtained by estimating a gene tree and applying the *same full-tree threshold*. Suppose the two observations can be constructed on one probability space with
 
@@ -83,11 +83,11 @@ This bound can be sharpened to the edges on `Q`'s internal path, but the full-tr
 
 **Important:** without a distributional bound for `E_top`, `E_len` and the mass near the threshold, the right side may be too large. An estimator that is only *pointwise consistent as sequence length grows* supplies no fixed-500- or fixed-1000-site guarantee. Similarly, bootstrap/aLRT values are not generally calibrated edge-length estimators; the threshold decisions need their own coupling analysis. A positive gap can also be arbitrarily small for species branches approaching zero, so no uniform locus-count guarantee follows without separation assumptions.
 
-## 4. What would close the source question
+## 4. Bootstrap support
 
-To establish fixed-sequence support-threshold consistency under a concrete substitution model, it remains to prove a uniform (or suitably integrated) bound `epsilon_Q < Delta_Q/2` for the actual estimator and support procedure, or prove direct observed-quartet dominance without a coupling. Models such as HKY85, T92, T93, GTR, GTR+Gamma with finite sequence lengths require model-specific analysis; no such bound is asserted here.
+The bootstrap theorem in [the paper](paper.pdf) compares the estimated tree after collapse to the uncollapsed oracle. It controls all splits simultaneously through the fraction of failed full-tree fits. The height bound controls saturation, and the coalescence-spacing bound controls the risk of a short internal edge. The empirical and resampled match fractions then control quartet decoding.
 
-The deterministic transfer and Hoeffding calculation can be formalized separately, but **neither this note nor its checker is included among the existing 61 synchronized Lean targets**. This boundary avoids claiming that the full statistical statement has a verified Lean draft. The existing Palomar package remains prepared, not submitted.
+Lean covers finite carrier invariance, quartet integrals, path identities, strict finite scores, coupling loss for signed margins, the failed-replicate bound and four-point stability. The general process coupling, concentration and consistency assertions use manuscript arguments. The bootstrap result is for conditional iid sites and exact quartet optimization with the specified distance estimator. It does not establish the same guarantee for arbitrary sequence lengths, aLRT support or heuristic searches.
 
 ## 5. Independent finite arithmetic check
 

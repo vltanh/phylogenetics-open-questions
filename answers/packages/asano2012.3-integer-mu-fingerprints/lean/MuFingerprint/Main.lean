@@ -12,7 +12,7 @@ open scoped BigOperators
 
 variable {α : Type*} [DecidableEq α] [Fintype α]
 
-/-- Theorem 5.1(a): actual scalar graph DP equals the vector-hash specification. -/
+/-- Actual scalar graph DP equals the vector-hash specification. -/
 theorem computedSketches_eq {n Q t : ℕ} (N : Network α n)
     (W : Fin t → Sample α Q) :
     computedSketches N W = (vectors N).map (fun v => fingerprint v W) := by
@@ -26,12 +26,13 @@ theorem computedDistance_eq {m n Q t : ℕ} (N : Network α m) (N' : Network α 
     (W : Fin t → Sample α Q) : computedDistance N N' W = estimatedDistance N N' W := by
   simp only [computedDistance, estimatedDistance, computedSketches_eq]
 
-/-- Theorem 5.1(b): no choice of integer weights overestimates the distance. -/
+/-- No choice of integer weights overestimates the distance. -/
 theorem computed_le_true {m n Q t : ℕ} (N : Network α m) (N' : Network α n)
     (W : Fin t → Sample α Q) : computedDistance N N' W ≤ muDistance N N' := by
   rw [computedDistance_eq]
   exact estimate_le_true N N' W
 
+omit [Fintype α] in
 theorem exists_joint_index {m n : ℕ} (N : Network α m) (N' : Network α n)
     {v : Vector α} (hv : v ∈ vectors N ∨ v ∈ vectors N') :
     ∃ i : Fin (m + n), jointFamily N N' i = v := by
@@ -41,7 +42,7 @@ theorem exists_joint_index {m n : ℕ} (N : Network α m) (N' : Network α n)
   · rcases Multiset.mem_map.mp hv with ⟨i, _, hi⟩
     exact ⟨Fin.natAdd m i, by simpa [jointFamily] using hi⟩
 
-/-- Theorem 5.1(c): collision-free graph samples give the exact distance. -/
+/-- Collision-free graph samples give the exact distance. -/
 theorem exact_of_not_bad {m n Q t : ℕ} (N : Network α m) (N' : Network α n)
     (W : Fin t → Sample α Q) (hW : W ∉ badSamples Q t (jointFamily N N')) :
     computedDistance N N' W = muDistance N N' := by
@@ -61,7 +62,7 @@ theorem failure_subset_bad {m n : ℕ} (N : Network α m) (N' : Network α n)
   rw [computedDistance_eq] at h
   exact (Finset.mem_filter.mp hW).2 h
 
-/-- Theorem 5.1(d): exact finite counting statement behind the error probability. -/
+/-- Exact finite counting statement behind the error probability. -/
 theorem network_failure_count {m n : ℕ} (N : Network α m) (N' : Network α n)
     (Q t : ℕ) :
     (failureSamples N N' Q t).card * Q ^ t ≤
@@ -69,7 +70,7 @@ theorem network_failure_count {m n : ℕ} (N : Network α m) (N' : Network α n)
   exact (Nat.mul_le_mul_right _ (Finset.card_le_card (failure_subset_bad N N' Q t))).trans
     (bad_sample_count Q t (jointFamily N N'))
 
-/-- Theorem 5.1(d), read as a probability under independent uniform weights.
+/-- Read as a probability under independent uniform weights.
 The denominator is the complete finite space of all t independent samples. -/
 theorem network_failure_probability {m n : ℕ} (N : Network α m) (N' : Network α n)
     (Q t : ℕ) (hQ : 0 < Q) :
@@ -81,7 +82,7 @@ theorem network_failure_probability {m n : ℕ} (N : Network α m) (N' : Network
   apply (div_le_div_iff₀ htotal hpower).mpr
   exact_mod_cast network_failure_count N N' Q t
 
-/-- Theorem 5.1(e): additional coordinates monotonically improve the answer. -/
+/-- Additional coordinates monotonically improve the answer. -/
 theorem computed_refines {m n Q s t : ℕ} (N : Network α m) (N' : Network α n)
     (W : Fin t → Sample α Q) (ρ : Fin s → Fin t) :
     computedDistance N N' (fun j => W (ρ j)) ≤ computedDistance N N' W := by

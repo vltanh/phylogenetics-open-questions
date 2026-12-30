@@ -1,4 +1,10 @@
-import StarMoments.Walsh
+module
+
+public import StarMoments.Walsh
+
+@[expose] public section
+
+noncomputable section
 
 namespace StarMoments
 
@@ -85,7 +91,7 @@ lemma star_moment_sum {n : ℕ} {q : Finset (Fin n) → ℝ}
       intro S hS
       rw [← Finset.mul_sum, endpoint_sum S r heven]
 
-/-- The full endpoint model really projects to the polygon proved above. -/
+/-- The projection of each endpoint profile lies in the polygon. -/
 theorem full_star_projection {n : ℕ} {q : Finset (Fin n) → ℝ} (h : InStar n q) :
     InProjection n
       (2 * ∑ A ∈ (Finset.univ : Finset (Fin n)).powersetCard 2, q A)
@@ -188,8 +194,7 @@ lemma endpoint_mixture_sum {n r : ℕ} (S : Fin r → Finset (Fin n))
   intro i hi
   rw [← Finset.mul_sum, endpoint_sum (S i) j hj]
 
-/-- The converse cardinality bridge: every projected finite mixture is realized
-by an actual endpoint-star profile on the original n-taxon set. -/
+/-- Initial segments realize arbitrary mixtures of cardinalities. -/
 theorem projection_realizable {n : ℕ} {X Y : ℝ} (h : InProjection n X Y) :
     ∃ q : Finset (Fin n) → ℝ, InStar n q ∧
       X = 2 * ∑ A ∈ (Finset.univ : Finset (Fin n)).powersetCard 2, q A ∧
@@ -217,7 +222,7 @@ theorem projection_realizable {n : ℕ} {X Y : ℝ} (h : InProjection n X Y) :
     rw [hS i, four_choose]
     ring
 
-/-- The halfspace theorem stated directly for the projection of the full model. -/
+/-- `thm:polygon` The polygon is the full pair and fourth projection. -/
 theorem full_projection_iff_halfspaces {n : ℕ} (hn : 4 ≤ n) (X Y : ℝ) :
     (∃ q : Finset (Fin n) → ℝ, InStar n q ∧
       X = 2 * ∑ A ∈ (Finset.univ : Finset (Fin n)).powersetCard 2, q A ∧
@@ -231,7 +236,7 @@ theorem full_projection_iff_halfspaces {n : ℕ} (hn : 4 ≤ n) (X Y : ℝ) :
   · intro h
     exact projection_realizable ((projection_iff_halfspaces hn X Y).2 h)
 
-/-- Every active-triple mixture is an actual full star mixture, not just a projected point. -/
+/-- `thm:flat` Uniform triples attain each flat profile in range. -/
 theorem flat_star_of_threshold {n : ℕ} (hn : 3 ≤ n) (x : ℝ)
     (hx : 0 ≤ x) (hbound : pairCount n * x ≤ 6) : InStar n (flatProfile x) := by
   classical
@@ -248,7 +253,7 @@ theorem flat_star_of_threshold {n : ℕ} (hn : 3 ≤ n) (x : ℝ)
     dsimp [alpha, pairCount]
     have hn0 : (n : ℝ) ≠ 0 := by linarith
     have hn1 : (n : ℝ) - 1 ≠ 0 := by linarith
-    field_simp [hn0, hn1, hn2] <;> ring
+    field_simp [hn0, hn1, hn2]
   refine ⟨1 - alpha, F, fun _ => alpha / (n.choose 3 : ℝ), sub_nonneg.mpr ha1,
     (fun S hS => div_nonneg ha0 hc.le), ?_, ?_⟩
   · simp [F, Finset.card_powersetCard]
@@ -267,8 +272,8 @@ theorem flat_star_of_threshold {n : ℕ} (hn : 3 ≤ n) (x : ℝ)
             Finset.card_filter_powersetCard_subset A Finset.univ 3
               (Finset.subset_univ A) (by omega)]
           simp [h2, Nat.cast_sub (by omega : 2 ≤ n)]
-        simp only [flatProfile, if_neg hA, if_pos h2, mul_zero, zero_add,
-          endpointProfile, if_pos he]
+        simp only [flatProfile, ite_eq_right hA, ite_eq_left h2, mul_zero, zero_add,
+          endpointProfile, ite_eq_left he]
         calc
           x = (alpha / (n.choose 3 : ℝ)) * ((F.filter (A ⊆ ·)).card : ℝ) := by
             rw [hcount]
@@ -279,7 +284,7 @@ theorem flat_star_of_threshold {n : ℕ} (hn : 3 ≤ n) (x : ℝ)
       · have hz (S : Finset (Fin n)) (hS : S ∈ F) : endpointProfile S A = 0 := by
           by_cases he : Even A.card
           · have hcard : 4 ≤ A.card := by
-              have ha : 0 < A.card := Finset.card_pos.mpr (Finset.nonempty_iff_ne_empty.mpr hA)
+              have ha : 0 < A.card := Finset.card_pos.mpr (Finset.ne_empty_iff_nonempty.mp hA)
               rcases he with ⟨t, ht⟩
               omega
             have hs : S.card = 3 := (Finset.mem_powersetCard.mp hS).2
@@ -289,10 +294,11 @@ theorem flat_star_of_threshold {n : ℕ} (hn : 3 ≤ n) (x : ℝ)
               omega
             simp [endpointProfile, he, hnsub]
           · simp [endpointProfile, he]
-        simp only [flatProfile, if_neg hA, if_neg h2, mul_zero, zero_add]
+        simp only [flatProfile, ite_eq_right hA, ite_eq_right h2, mul_zero, zero_add]
         symm
         exact Finset.sum_eq_zero (fun S hS => by rw [hz S hS, mul_zero])
 
+/-- `thm:flat` The flat threshold gives full membership. -/
 theorem full_flat_iff {n : ℕ} (hn : 4 ≤ n) (x : ℝ) :
     InStar n (flatProfile x) ↔ 0 ≤ x ∧ pairCount n * x ≤ 6 := by
   constructor
@@ -322,7 +328,7 @@ theorem hidden_full_marginal {n k : ℕ} (hn : 6 ≤ n) (hk : 3 ≤ k) (hkn : k 
   apply (div_le_iff₀ (hidden_denominator_pos hn)).2
   nlinarith
 
-/-- The full actual probability law fails star membership. -/
+/-- The full law fails star membership. -/
 theorem hidden_full_not_star {n : ℕ} (hn : 6 ≤ n) :
     ¬ InStar n (fourier (degreeTwoDensity n (hiddenParameter n))) := by
   have hfour : fourier (degreeTwoDensity n (hiddenParameter n)) =
@@ -341,17 +347,15 @@ lemma flat_small {k : ℕ} (hk : k ≤ 2) (x : ℝ) (hx : 0 ≤ x) (hx1 : x ≤ 
     have hcard : A.card ≤ 2 := le_trans (Finset.card_le_univ A) (by simpa using hk)
     by_cases hA : A = ∅
     · simp [hA, flatProfile, endpointProfile]
-    · have hpos : 0 < A.card := Finset.card_pos.mpr (Finset.nonempty_iff_ne_empty.mpr hA)
+    · have hpos : 0 < A.card := Finset.card_pos.mpr (Finset.ne_empty_iff_nonempty.mp hA)
       by_cases h2 : A.card = 2
-      · have he : Even A.card := by rw [h2]; decide
-        simp [flatProfile, endpointProfile, hA, h2, he]
+      · simp [flatProfile, endpointProfile, hA, h2]
       · have he : ¬ Even A.card := by
           rintro ⟨t, ht⟩
           omega
         simp [flatProfile, endpointProfile, hA, h2, he]
 
-/-- A positive normalized law, every proper actual marginal in the full star
-polytope, but the full law outside it. This is not merely a moment-projection claim. -/
+/-- `thm:hidden` The large-star obstruction passes every proper marginal. -/
 theorem every_proper_marginal_obstruction {n : ℕ} (hn : 6 ≤ n) :
     (∀ z : Fin n → Bool, 0 < degreeTwoDensity n (hiddenParameter n) z) ∧
     (∑ z : Fin n → Bool, degreeTwoDensity n (hiddenParameter n) z) = 1 ∧
@@ -376,10 +380,12 @@ theorem every_proper_marginal_obstruction {n : ℕ} (hn : 6 ≤ n) :
     have hnR : (6 : ℝ) ≤ n := by exact_mod_cast hn
     nlinarith [sq_nonneg ((n : ℝ) - 6)]
 
+/-- `prop:five` Each quartet restriction is a star mixture. -/
 theorem quintet_four_marginal_star : InStar 4 (flatProfile (2 / 5 : ℝ)) := by
   apply flat_star_of_threshold (by omega) _ (by norm_num)
   norm_num [pairCount]
 
+/-- `prop:five` The full quintet profile fails the star test. -/
 theorem quintet_full_not_star : ¬ InStar 5 (flatProfile (2 / 5 : ℝ)) := by
   rw [full_flat_iff (by omega)]
   norm_num [pairCount]

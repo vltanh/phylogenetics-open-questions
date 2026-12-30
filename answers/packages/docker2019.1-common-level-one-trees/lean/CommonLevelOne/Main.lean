@@ -1,4 +1,8 @@
-import CommonLevelOne.Defs
+module
+
+public import CommonLevelOne.Defs
+
+@[expose] public section
 
 namespace CommonLevelOne
 
@@ -76,7 +80,7 @@ theorem eval_single [DecidableEq α] (tag : α → RState) (t : Tree α) (i : α
       by_cases h : j = i
       · subst j
         simp [eval, leaves]
-      · simp [eval, leaves, h, Ne.symm h, empty j h]
+      · simp [eval, leaves, Ne.symm h, empty j h]
   | fork l r il ir =>
       by_cases hl : i ∈ l.leaves <;> by_cases hr : i ∈ r.leaves <;>
         simp [eval, leaves, il, ir, hl, hr]
@@ -87,8 +91,7 @@ namespace Network
 
 variable {α V : Type}
 
-/-- The restriction interpreter is the ordinary fold of the actual displayed
-binary tree, not an independent or assumed observation oracle. -/
+/-- Evaluate a restriction by folding the realized tree. -/
 theorem eval_realize (N : Network α V) (tag : α → RState) (σ : V → Bool) :
     Tree.eval tag (N.realize σ) = N.eval tag σ := by
   induction N with
@@ -99,7 +102,7 @@ theorem eval_realize (N : Network α V) (tag : α → RState) (σ : V → Bool) 
         (if σ v then f1.eval (fun i => (child i).eval tag σ)
           else f0.eval (fun i => (child i).eval tag σ))
       rw [Tree.eval_bind, funext ih]
-      cases h : σ v <;> simp [h]
+      cases σ v <;> simp
 
 theorem mem_support [DecidableEq α] (N : Network α V) (tag : α → RState)
     (x : Fin 3) : x ∈ N.support tag ↔ ∃ a ∈ N.labels, x ∈ RState.mask (tag a) := by
@@ -152,12 +155,12 @@ theorem mask_eval (N : Network α V) (tag : α → RState) (σ : V → Bool)
         (if σ v then f1.eval (fun i => (child i).eval tag σ)
           else f0.eval (fun i => (child i).eval tag σ)) =
         Finset.univ.biUnion (fun i => (child i).support tag)
-      cases hv : σ v <;>
-        simp only [hv, Bool.false_eq_true, ite_false, ite_true,
+      cases σ v <;>
+        simp only [Bool.false_eq_true, ite_false, ite_true,
           Tree.mask_eval, Tree.support_complete _ _ h0, Tree.support_complete _ _ h1,
           hstates]
 
-/-- First-separating-block theorem: every three-taxon restriction is constant
+/-- Every three-taxon restriction is constant
 or depends on the switch of a single block, including arbitrarily nested blocks. -/
 theorem compile_correct (N : Network α V) (tag : α → RState) (σ : V → Bool)
     (valid : N.QueryValid tag) : (N.compile tag).eval σ = N.eval tag σ := by
@@ -179,14 +182,14 @@ theorem compile_correct (N : Network α V) (tag : α → RState) (σ : V → Boo
           apply (RState.mask_empty_iff _).mp
           rw [mask_eval _ _ _ (hc j), hj]
         have e0 : f0.eval (fun j => (child j).eval tag σ) = (child i).eval tag σ := by
-          rw [Tree.eval_single _ _ i others, if_pos (h0 i)]
+          rw [Tree.eval_single _ _ i others, ite_eq_left (h0 i)]
         have e1 : f1.eval (fun j => (child j).eval tag σ) = (child i).eval tag σ := by
-          rw [Tree.eval_single _ _ i others, if_pos (h1 i)]
+          rw [Tree.eval_single _ _ i others, ite_eq_left (h1 i)]
         change (if h : ∃ j, (child j).support tag = Finset.univ then
             (child (Classical.choose h)).compile tag else
             Expr.switch v (f0.eval (fun j => (child j).eval tag (fun _ => false)))
               (f1.eval (fun j => (child j).eval tag (fun _ => false)))).eval σ = _
-        rw [dif_pos full]
+        rw [dite_eq_left full]
         change ((child i).compile tag).eval σ = _
         rw [ih i (hc i)]
         change (child i).eval tag σ =
@@ -207,7 +210,7 @@ theorem compile_correct (N : Network α V) (tag : α → RState) (σ : V → Boo
             (child (Classical.choose h)).compile tag else
             Expr.switch v (f0.eval (fun j => (child j).eval tag (fun _ => false)))
               (f1.eval (fun j => (child j).eval tag (fun _ => false)))).eval σ = _
-        rw [dif_neg full]
+        rw [dite_eq_right full]
         change (if σ v then f1.eval (fun j => (child j).eval tag (fun _ => false))
             else f0.eval (fun j => (child j).eval tag (fun _ => false))) =
           if σ v then f1.eval (fun j => (child j).eval tag σ)
@@ -275,8 +278,7 @@ theorem checks_iff (e f : Expr V) (σ : V → Bool) :
   · intro h s
     rw [h]
 
-/-- Exact reduction for any number of networks and query coordinates. All
-new combinatorial work is in `compile_correct`; no unary dependency is assumed. -/
+/-- Signed constraints characterize equality of all tagged restriction coordinates. -/
 theorem common_iff_parity (N₀ : Network α V) (N : I → Network α V)
     (tags : Q → α → RState) (σ : V → Bool)
     (valid₀ : ∀ q, N₀.QueryValid (tags q))
@@ -294,7 +296,7 @@ theorem common_iff_parity (N₀ : Network α V) (N : I → Network α V)
       Network.compile_correct _ _ _ (valid i q)] at hh
     simpa only [Network.eval_realize] using hh
 
-/-- Feasibility itself, rather than only a verifier implication. -/
+/-- Feasible assignments for equal readouts and the parity system coincide. -/
 theorem exists_common_iff_parity (N₀ : Network α V) (N : I → Network α V)
     (tags : Q → α → RState)
     (valid₀ : ∀ q, N₀.QueryValid (tags q))

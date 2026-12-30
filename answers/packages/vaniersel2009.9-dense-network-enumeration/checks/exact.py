@@ -26,7 +26,7 @@ def ancestors_out(edges,root,leafs):
     return out
 
 
-def rank_two_three():
+def rank_two_three(by_cost=False):
     """Enumerate topological orders and degree-constrained arcs, never generators."""
     result = Counter()
     for rank in (0,1,2):
@@ -84,7 +84,7 @@ def rank_two_three():
                         cap[a] += 1
                         edges.pop()
         step()
-        result.update(unique.values())
+        result.update((rank,mask) if by_cost else mask for mask in unique.values())
     return result
 
 

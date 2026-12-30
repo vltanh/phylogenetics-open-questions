@@ -231,7 +231,7 @@ def main():
               "deletion_obstruction": obstruction_checks(), "large_input": large_input_check(),
               "ordinary_exponential_prior": exponential_prior_check(),
               "continuous_sampler_smoke": demo(steps=300),
-              "verification_boundary": "Exact Python checks and source review; Lean not compiled"}
+              "verification_boundary": "Exact Python checks and source review"}
     print(json.dumps(result, indent=2))
 
 

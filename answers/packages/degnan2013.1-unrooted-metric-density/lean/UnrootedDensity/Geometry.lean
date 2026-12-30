@@ -1,4 +1,8 @@
-import UnrootedDensity.Defs
+module
+
+public import UnrootedDensity.Defs
+
+@[expose] public section
 
 /-! Geometry of the root-suppression chart and its normalization. -/
 namespace UnrootedDensity
@@ -35,7 +39,7 @@ theorem decode_encode (T : Shape) (a : LeafValues T) (h : Heights T) :
   | fork L R hL hR =>
       rcases a with ⟨aL, aR⟩
       rcases h with ⟨x, hL', hR'⟩
-      simp [encode, decode, hL, hR] <;> rfl
+      simp [encode, decode, hL, hR]; rfl
 
 theorem reroot_unroot (L R : Shape) (a : LeafValues (.fork L R))
     (h : Heights (.fork L R)) : reroot L R a (unroot L R a h) = h := by
@@ -91,7 +95,7 @@ theorem unaffine_affine (T : Shape) (r c h : Heights T) (hr : PositiveRates T r)
       rcases hr with ⟨hr0, hrL, hrR⟩
       simp only [affine, unaffine, hL rL cL xL hrL, hR rR cR xR hrR]
       congr 1
-      field_simp [ne_of_gt hr0] <;> ring
+      field_simp [ne_of_gt hr0]; ring
 
 theorem rate_decode_chart (L R : Shape) (a : LeafValues (.fork L R))
     (r c h : Heights (.fork L R)) (hr : PositiveRates (.fork L R) r) :
@@ -152,7 +156,7 @@ theorem conductance_fork (L R : Shape) :
     (((D L : ℝ) / E L + (D R : ℝ) / E R) *
       ((D L : ℝ) * E R + (E L : ℝ) * D R + (E L : ℝ) * E R))
   field_simp [hL, hR]
-  <;> ring
+  ring
 
 theorem stem_squares (T : Shape) (s : ℝ) (h : Heights T) :
     stemEnergy T s h = conductance T * s ^ 2 + stemResidual T s h := by
@@ -168,7 +172,7 @@ theorem stem_squares (T : Shape) (s : ℝ) (h : Heights T) :
       have hp : 1 + conductance L + conductance R ≠ 0 :=
         ne_of_gt (by linarith [conductance_pos L, conductance_pos R])
       field_simp [hp]
-      <;> ring
+      ring
 
 theorem free_squares (L R : Shape) (h : Heights (.fork L R)) :
     freeEnergy (.fork L R) h =
@@ -189,7 +193,7 @@ theorem stem_pivot_product (T : Shape) : stemPivotProduct T = (E T : ℝ) := by
         ((D L * E R + E L * D R + E L * E R : ℕ) : ℝ)
       push_cast
       field_simp [eL, eR]
-      <;> ring
+      ring
 
 theorem free_pivot_product (T : Shape) : freePivotProduct T = (D T : ℝ) := by
   cases T with
@@ -203,7 +207,7 @@ theorem free_pivot_product (T : Shape) : freePivotProduct T = (D T : ℝ) := by
         ((D L * E R + E L * D R : ℕ) : ℝ)
       push_cast
       field_simp [eL, eR]
-      <;> ring
+
 
 theorem encoded_energy (T : Shape) (h : Heights T) :
     squaredEdges T (encode T (zeroLeaves T) h) = freeEnergy T h := by

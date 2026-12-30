@@ -161,7 +161,7 @@ theorem forced_pair_iff {X e : Finset α} (w : Finset α → ℚ)
       matchingNumber ((pairs X).erase e) w < matchingNumber (pairs X) w := by
   constructor
   · intro hforced
-    have hle := number_mono w (Finset.erase_subset (pairs X) e)
+    have hle := number_mono w (Finset.erase_subset e (pairs X))
     by_contra hnlt
     have heq : matchingNumber ((pairs X).erase e) w = matchingNumber (pairs X) w := by
       linarith

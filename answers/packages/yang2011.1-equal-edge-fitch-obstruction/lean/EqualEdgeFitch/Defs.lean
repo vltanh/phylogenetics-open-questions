@@ -1,11 +1,14 @@
 import Mathlib
 
+noncomputable section
+
 /-! Exact finite canonical histories of the equal-edge four-leaf complete tree.
 The vertex order is root 0, internal vertices 1,2, leaves 3,4,5,6.
 No limiting stochastic model or assumed accuracy recurrence is used. -/
 set_option autoImplicit false
-set_option maxRecDepth 100000
-set_option maxHeartbeats 0
+set_option maxRecDepth 3200
+set_option maxHeartbeats 1800000
+set_option Elab.async false
 
 namespace EqualEdgeFitch
 
@@ -18,7 +21,7 @@ def patterns : ℕ → List (List ℕ)
   | n + 1 => (patterns n).flatMap fun w =>
       (List.range (maxLabel w + 2)).map fun a => w ++ [a]
 
-def histories : Finset (List ℕ) := (patterns 6).toFinset
+@[irreducible] def histories : Finset (List ℕ) := (patterns 6).toFinset
 
 def edges : List (ℕ × ℕ) := [(0,1), (0,2), (1,3), (1,4), (2,5), (2,6)]
 

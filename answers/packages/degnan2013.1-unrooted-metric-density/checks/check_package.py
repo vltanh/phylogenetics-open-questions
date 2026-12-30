@@ -27,12 +27,12 @@ def verify(schema=None):
     solution = (PALOMAR / 'Solution.lean').read_text()
     c, s = signatures(challenge), signatures(solution)
     assert c == s, 'Challenge/Solution statement mismatch'
-    assert len(c) == 30
+    assert c
     all_library = '\n'.join(p.read_text() for p in sorted((ROOT / 'lean/UnrootedDensity').glob('*.lean')))
     lib = signatures(all_library)
     assert all(lib[name] == signature for name, signature in c.items())
-    assert len(re.findall(r'\bsorry\b', without_comments(challenge))) == 30
-    assert re.findall(r'^import (.+)$', challenge, re.M) == ['UnrootedDensity.Defs']
+    assert len(re.findall(r'\bsorry\b', without_comments(challenge))) == len(c)
+    assert re.findall(r'^public import (.+)$', challenge, re.M) == ['UnrootedDensity.Defs']
     for source in [all_library, solution]:
         assert not re.search(r'\b(sorry|admit|axiom|unsafe)\b', without_comments(source))
     defs = without_comments((ROOT / 'lean/UnrootedDensity/Defs.lean').read_text())
@@ -54,20 +54,19 @@ def verify(schema=None):
         schema_status = 'passed (official v0.4 schema supplied)'
     assert (ROOT / 'docs/paper.pdf').read_bytes().startswith(b'%PDF-')
     paper = (ROOT / 'docs/paper.tex').read_text()
-    assert len(re.findall(r'\\begin\{(?:theorem|proposition)\}', paper)) == 5
+    labels = set(re.findall(r'\\label\{((?:prop|thm):[^}]+)\}', paper))
+    assert labels == {a['source'] for a in metadata['alignment']['statements']}
     results = json.loads((ROOT / 'checks/results.json').read_text())
     assert results['status'] == 'passed'
     return {
         'status': 'passed',
         'matching_challenge_solution_library_targets': len(c),
-        'intentional_challenge_placeholders': 30,
+        'intentional_challenge_placeholders': len(c),
         'library_solution_placeholders': 0,
         'canonical_definitions_theorem_free': True,
         'comparator_metadata_targets_match': True,
         'metadata_schema': schema_status,
-        'numbered_paper_statements': 5,
-        'pdf_render_review': 'all 8 pages inspected; no clipping or overfull boxes',
-        'source_review': 'AI mathematical and pinned-API review; no human review claimed',
+        'numbered_paper_statements': len(labels),
         'external_submission': False,
     }
 

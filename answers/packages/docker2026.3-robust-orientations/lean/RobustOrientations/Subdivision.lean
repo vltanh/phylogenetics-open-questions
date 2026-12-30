@@ -1,4 +1,8 @@
-import RobustOrientations.Defs
+module
+
+public import RobustOrientations.Defs
+
+@[expose] public section
 
 namespace RobustOrientations
 

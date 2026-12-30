@@ -1,216 +1,54 @@
-import Mathlib
+module
 
-/-!
-Canonical definitions, including the literal finite directed multigraph model.
-Multiplicity is at most two, as forced by the source degree conditions.
-The root is not fixed to a vertex label. Isomorphisms forget all port orders.
--/
+public import GeneratorGrowth.Defs
+public import GeneratorGrowth.BridgeDefs
 
-noncomputable section
-
-namespace GeneratorGrowth
-attribute [local instance] Classical.propDecidable
-open Finset
-
-abbrev Raw (V : Type*) := V → V → Fin 3
-
-section GraphDefinitions
-variable {V W : Type*} [Fintype V] [Fintype W] [DecidableEq V] [DecidableEq W]
-
-def indegree (G : Raw V) (v : V) : ℕ := ∑ u, (G u v).val
-def outdegree (G : Raw V) (v : V) : ℕ := ∑ w, (G v w).val
-def arcs (G : Raw V) : ℕ := ∑ v, outdegree G v
-def Edge (G : Raw V) (u v : V) : Prop := 0 < (G u v).val
-
-inductive Walk {A : Type*} (R : A → A → Prop) : A → A → Prop
-  | refl (v : A) : Walk R v v
-  | append {u v w : A} : Walk R u v → R v w → Walk R u w
-
-def AwayEdge (G : Raw V) (c u v : V) : Prop :=
-  u ≠ c ∧ v ≠ c ∧ (Edge G u v ∨ Edge G v u)
-
-def Biconnected (G : Raw V) : Prop :=
-  ∀ c u v, u ≠ c → v ≠ c → Walk (AwayEdge G c) u v
-
-/-- A finite DAG is represented by an actual strict topological ranking. -/
-def Ranked (G : Raw V) : Prop :=
-  ∃ rank : V → ℕ, ∀ u v, Edge G u v → rank u < rank v
-
-def RootPattern (G : Raw V) (r : V) : Prop :=
-  indegree G r = 0 ∧ outdegree G r = 2 ∧
-    ∀ v, v ≠ r →
-      (indegree G v = 1 ∧ outdegree G v = 2) ∨
-      (indegree G v = 2 ∧ outdegree G v ≤ 1) ∨
-      (indegree G v = 1 ∧ outdegree G v = 0)
-
-def SourceGood (k : ℕ) (G : Raw V) : Prop :=
-  (∃ r, RootPattern G r) ∧ Ranked G ∧ Biconnected G ∧
-    (univ.filter (fun v => indegree G v = 2)).card = k
-
-def GraphIso (G : Raw V) (H : Raw W) : Prop :=
-  ∃ e : V ≃ W, ∀ u v, G u v = H (e u) (e v)
-
-def rawSetoid (k : ℕ) : Setoid {G : Raw V // SourceGood k G} where
-  r G H := GraphIso G.1 H.1
-  iseqv := {
-    refl := fun G => ⟨Equiv.refl _, fun _ _ => rfl⟩
-    symm := by
-      rintro G H ⟨e, h⟩
-      exact ⟨e.symm, fun u v => by simpa using (h (e.symm u) (e.symm v)).symm⟩
-    trans := by
-      rintro G H K ⟨e, he⟩ ⟨f, hf⟩
-      exact ⟨e.trans f, fun u v => (he u v).trans (hf (e u) (e v))⟩ }
-
-abbrev SourceClass (V : Type*) [Fintype V] [DecidableEq V] (k : ℕ) :=
-  Quotient (rawSetoid (V := V) k)
-
-noncomputable def g (k : ℕ) : ℕ :=
-  by
-    classical
-    exact ∑ n ∈ range (3 * k), Fintype.card (SourceClass (Fin n) k)
-
-def relabelRaw (e : V ≃ W) (G : Raw V) : Raw W :=
-  fun u v => G (e.symm u) (e.symm v)
-
-end GraphDefinitions
-
-inductive Kind where
-  | root | split | sink | through
-  deriving DecidableEq, Fintype
-
-def Kind.input : Kind → ℕ
-  | .root => 0
-  | .split => 1
-  | .sink | .through => 2
-
-def Kind.output : Kind → ℕ
-  | .root | .split => 2
-  | .sink => 0
-  | .through => 1
-
-def Kind.retic : Kind → ℕ
-  | .sink | .through => 1
-  | _ => 0
-
-abbrev OutPort {V : Type*} (t : V → Kind) := (v : V) × Fin (t v).output
-abbrev InPort {V : Type*} (t : V → Kind) := (v : V) × Fin (t v).input
-abbrev OrderedRaw (V : Type*) := V → Fin 2 → Option V
-
-section OrderedDefinitions
-variable {V W : Type*} [Fintype V] [Fintype W] [DecidableEq V] [DecidableEq W]
-
-def forget (O : OrderedRaw V) : Raw V := fun u v =>
-  ⟨(univ.filter (fun j : Fin 2 => O u j = some v)).card, by
-    have h := card_filter_le (s := (univ : Finset (Fin 2)))
-      (p := fun j => O u j = some v)
-    simp only [card_univ, Fintype.card_fin] at h
-    omega⟩
-
-def Typed (t : V → Kind) (O : OrderedRaw V) : Prop :=
-  (∀ v, indegree (forget O) v = (t v).input) ∧
-  (∀ v j, O v j ≠ none ↔ j.val < (t v).output)
-
-abbrev Ordered (V : Type*) [Fintype V] [DecidableEq V] (k : ℕ) :=
-  {P : (V → Kind) × OrderedRaw V // Typed P.1 P.2 ∧ SourceGood k (forget P.2)}
-
-def OrderedIso (P : (V → Kind) × OrderedRaw V)
-    (Q : (W → Kind) × OrderedRaw W) : Prop :=
-  ∃ e : V ≃ W,
-    (∀ v, P.1 v = Q.1 (e v)) ∧
-    (∀ v j, (P.2 v j).map e = Q.2 (e v) j)
-
-def orderedSetoid (k : ℕ) : Setoid (Ordered V k) where
-  r P Q := OrderedIso P.1 Q.1
-  iseqv := {
-    refl := by
-      intro P
-      refine ⟨Equiv.refl _, fun _ => rfl, ?_⟩
-      intro v j
-      simp
-    symm := by
-      rintro P Q ⟨e, ht, ho⟩
-      refine ⟨e.symm, fun v => by simpa using (ht (e.symm v)).symm, ?_⟩
-      intro v j
-      have h := congrArg (Option.map e.symm) (ho (e.symm v) j)
-      simpa [Option.map_map, Function.comp_def] using h.symm
-    trans := by
-      rintro P Q R ⟨e, he, hoe⟩ ⟨f, hf, hof⟩
-      refine ⟨e.trans f, fun v => (he v).trans (hf (e v)), ?_⟩
-      intro v j
-      have h := congrArg (Option.map f) (hoe v j)
-      simpa [Option.map_map, Function.comp_def] using h.trans (hof (e v) j) }
-
-abbrev OrderedClass (V : Type*) [Fintype V] [DecidableEq V] (k : ℕ) :=
-  Quotient (orderedSetoid (V := V) k)
-
-def relabelOrderedRaw (e : V ≃ W) (P : (V → Kind) × OrderedRaw V) :
-    (W → Kind) × OrderedRaw W :=
-  (fun v => P.1 (e.symm v), fun v j => (P.2 (e.symm v) j).map e)
-
-def Assignments {A B : Type*} [Fintype A] [Fintype B]
-    (capacity : B → ℕ) :=
-  {f : A → B // ∀ b, Fintype.card {a // f a = b} = capacity b}
-
-noncomputable instance assignmentsFintype {A B : Type*} [Fintype A] [Fintype B]
-    (capacity : B → ℕ) : Fintype (Assignments (A := A) capacity) := by
-  unfold Assignments
-  exact Fintype.ofFinite _
-
-end OrderedDefinitions
-
-section CaterpillarDefinitions
-
-/-- The parameter q gives k=q+2 reticulations and q+1 vertices on each stem. -/
-inductive Node (q : ℕ) where
-  | root : Node q
-  | stem : Bool → Fin (q + 1) → Node q
-  | sink : Fin (q + 2) → Node q
-  deriving DecidableEq, Fintype
-
-def attach {q : ℕ} (i : Fin (q + 2)) : Fin (q + 1) :=
-  ⟨min i.val q, by omega⟩
-
-def MatchEdge {q : ℕ} (π : Equiv.Perm (Fin (q + 2))) : Node q → Node q → Prop
-  | .root, .stem _ j => j.val = 0
-  | .stem a i, .stem b j => a = b ∧ j.val = i.val + 1
-  | .stem false i, .sink j => i = attach j
-  | .stem true i, .sink j => i = attach (π j)
-  | _, _ => False
-
-noncomputable def matching {q : ℕ} (π : Equiv.Perm (Fin (q + 2))) : Raw (Node q) := by
-  classical
-  exact fun u v => if MatchEdge π u v then 1 else 0
-
-def endpointFlip (q : ℕ) (b : Bool) : Equiv.Perm (Fin (q + 2)) :=
-  if b then Equiv.swap ⟨q, by omega⟩ ⟨q + 1, by omega⟩ else Equiv.refl _
-
-def variants {q : ℕ} (π : Equiv.Perm (Fin (q + 2))) :
-    Finset (Equiv.Perm (Fin (q + 2))) :=
-  univ.image (fun choice : Bool × Bool × Bool =>
-    (endpointFlip q choice.2.2).trans
-      ((if choice.1 then π.symm else π).trans (endpointFlip q choice.2.1)))
-
-end CaterpillarDefinitions
-end GeneratorGrowth
-
--- BEGIN CHALLENGE TARGETS
+@[expose] public section
 
 namespace GeneratorGrowthChallenge
-open GeneratorGrowth Finset
+open GeneratorGrowth Finset Filter Topology
+open Real (log)
 attribute [local instance] Classical.propDecidable
-variable {V : Type*} [Fintype V] [DecidableEq V]
 
-theorem source_dimensions {k : ℕ} {G : Raw V} (h : SourceGood k G) :
+theorem root_reaches {V : Type*} [Fintype V] [DecidableEq V] {G : Raw V} {r : V}
+    (hr : RootPattern G r) (hdag : Ranked G) (v : V) : Walk (Edge G) r v := by
+  sorry
+
+theorem no_ordinary_leaf {V : Type*} [Fintype V] [DecidableEq V] {k : ℕ} {G : Raw V} (h : SourceGood k G)
+    (v : V) : ¬(indegree G v = 1 ∧ outdegree G v = 0) := by
+  sorry
+
+theorem source_dimensions {V : Type*} [Fintype V] [DecidableEq V] {k : ℕ} {G : Raw V}
+    (h : SourceGood k G) :
     arcs G + 1 = Fintype.card V + k ∧ Fintype.card V < 3 * k := by
   sorry
 
-theorem source_ordering {k : ℕ} {G : Raw V} (hG : SourceGood k G) :
+theorem source_class_card_congr {V W : Type*} [Fintype V] [Fintype W]
+    [DecidableEq V] [DecidableEq W] (e : V ≃ W) (k : ℕ) :
+    Fintype.card (SourceClass V k) = Fintype.card (SourceClass W k) := by
+  sorry
+
+theorem source_ordering {V : Type*} [Fintype V] [DecidableEq V] {k : ℕ} {G : Raw V}
+    (hG : SourceGood k G) :
     ∃ P : Ordered V k, forget P.1.2 = G := by
   sorry
 
-theorem ordered_rigidity {k : ℕ} {P : Ordered V k} (e : Equiv.Perm V)
+theorem ordered_rigidity {V : Type*} [Fintype V] [DecidableEq V] {k : ℕ} {P : Ordered V k}
+    (e : Equiv.Perm V)
     (ho : ∀ v j, (P.1.2 v j).map e = P.1.2 (e v) j) : e = Equiv.refl V := by
   sorry
+
+theorem ordered_labelling_bound {V : Type*} [Fintype V] [DecidableEq V] (k : ℕ) :
+    Fintype.card (OrderedClass V k) * (Fintype.card V).factorial ≤
+      Fintype.card (Ordered V k) := by
+  sorry
+
+theorem source_class_le_ordered {V : Type*} [Fintype V] [DecidableEq V] (k : ℕ) :
+    Fintype.card (SourceClass V k) ≤ Fintype.card (OrderedClass V k) := by
+  sorry
+
+section
+variable {Vertex : Type*}
 
 theorem assignment_realization {A B : Type*} [Fintype A] [Fintype B]
     (capacity : B → ℕ) (f : A → B)
@@ -218,17 +56,80 @@ theorem assignment_realization {A B : Type*} [Fintype A] [Fintype B]
     ∃ E : A ≃ ((b : B) × Fin (capacity b)), ∀ a, (E a).1 = f a := by
   sorry
 
+end
+
+section
+variable {Vertex : Type*}
+
 theorem assignment_count {A B : Type*} [Fintype A] [Fintype B]
     (capacity : B → ℕ) :
     Fintype.card (Assignments (A := A) capacity) ≤ (Fintype.card A).factorial := by
   sorry
 
-theorem source_count_by_vertices (k : ℕ) :
+end
+
+section
+variable {Vertex : Type*}
+
+theorem weighted_assignments {A B : Type*} [Fintype A] [Fintype B] (capacity : B → ℕ) :
+    Fintype.card (Assignments (A := A) capacity) * (∏ b, (capacity b).factorial) ≤
+      (Fintype.card A).factorial := by
+  sorry
+
+end
+
+theorem ordered_count {V : Type*} [Fintype V] [DecidableEq V] (k : ℕ) :
+    Fintype.card (Ordered V k) ≤
+      4 ^ Fintype.card V * (Fintype.card V + k - 1).factorial := by
+  sorry
+
+theorem source_count_by_vertices {V : Type*} [Fintype V] [DecidableEq V] (k : ℕ) :
     Fintype.card (SourceClass V k) * (Fintype.card V).factorial ≤
       4 ^ Fintype.card V * (Fintype.card V + k - 1).factorial := by
   sorry
 
+theorem sink_count {V : Type*} [Fintype V] [DecidableEq V] (k : ℕ) :
+    Fintype.card (Ordered V k) * 2^k ≤
+      Fintype.card V * (Fintype.card V).choose k *
+        k.choose (Fintype.card V+1-2*k) * (Fintype.card V+k-1).factorial := by
+  sorry
+
+theorem typed_count {V : Type*} [Fintype V] [DecidableEq V] (k : ℕ) :
+    Fintype.card (Ordered V k) ≤
+      Fintype.card V * (Fintype.card V).choose k * (Fintype.card V+k-1).factorial := by
+  sorry
+
+theorem port_bound {V : Type*} [Fintype V] [DecidableEq V] (k : ℕ) :
+    Fintype.card (SourceClass V k) * (Fintype.card V).factorial ≤
+      Fintype.card V * (Fintype.card V).choose k * (Fintype.card V+k-1).factorial := by
+  sorry
+
 theorem generator_upper (k : ℕ) (hk : 1 ≤ k) : g k ≤ (256 * k) ^ k := by
+  sorry
+
+theorem sink_upper (k : ℕ) (hk : 1 ≤ k) :
+    g k * k.factorial * 2^k ≤
+      (∑ s ∈ range (k+1), (3*k-1+s).choose (2*k) * k.choose s) * (2*k).factorial := by
+  sorry
+
+theorem sink_power (k : ℕ) (hk : 1 ≤ k) :
+    2 * (g k * k.factorial) ≤ 12^k * (2*k).factorial := by
+  sorry
+
+theorem generator_ceiling (k : ℕ) (hk : 1 ≤ k) : 2 * g k ≤ (24*k)^k := by
+  sorry
+
+theorem factorial_envelope (k : ℕ) (hk : 1 ≤ k) : 2 * g k ≤ 48^k * k.factorial := by
+  sorry
+
+theorem binomial_upper (k : ℕ) (hk : 1 ≤ k) :
+    g k * k.factorial ≤ (4*k).choose (2*k+1) * (2*k).factorial := by
+  sorry
+
+theorem sharp_upper (k : ℕ) (hk : 1 ≤ k) : g k ≤ (32*k)^k := by
+  sorry
+
+theorem node_card (q : ℕ) : Fintype.card (Node q) = 3 * q + 5 := by
   sorry
 
 theorem matching_source_good {q : ℕ} (π : Equiv.Perm (Fin (q + 2))) :
@@ -242,11 +143,118 @@ theorem matching_iso_variants {q : ℕ} (π σ : Equiv.Perm (Fin (q + 2)))
 theorem variants_card {q : ℕ} (π : Equiv.Perm (Fin (q + 2))) : (variants π).card ≤ 8 := by
   sorry
 
+theorem matching_lower (q : ℕ) :
+    (q + 2).factorial ≤ 8 * Fintype.card (SourceClass (Node q) (q + 2)) := by
+  sorry
+
 theorem generator_lower (k : ℕ) (hk : 2 ≤ k) : k.factorial ≤ 8 * g k := by
   sorry
 
 theorem generator_sandwich (k : ℕ) (hk : 2 ≤ k) :
     k.factorial ≤ 8 * g k ∧ g k ≤ (256 * k) ^ k := by
+  sorry
+
+theorem log_bounds (k : ℕ) (hk : 2 ≤ k) :
+    (k : ℝ)*log k - k + log k / 2 + log (2 * Real.pi) / 2 - log 8 ≤ log (g k) ∧
+    log (g k) ≤ (k : ℝ)*log k + k * log 24 := by
+  sorry
+
+theorem log_error :
+    Asymptotics.IsBigO atTop (fun k : ℕ => log (g k) - (k : ℝ) * log k)
+      (fun k : ℕ => (k : ℝ)) := by
+  sorry
+
+theorem log_growth :
+    Tendsto (fun k : ℕ => log (g k) / ((k : ℝ) * log k)) atTop (𝓝 1) := by
+  sorry
+
+theorem excludes_branch {V : Type*} [Fintype V] [DecidableEq V] {G : Raw V} {r : V} (hr : RootPattern G r)
+    (ha : Ranked G) (hb : Biconnected G)
+    (S : Finset V) : ¬Branch G S := by
+  sorry
+
+theorem branch_of_cut {V : Type*} [Fintype V] [DecidableEq V] {G : Raw V} {r : V} (hr : RootPattern G r)
+    (ha : Ranked G) (hb : ¬Biconnected G) :
+    ∃ S, Branch G S := by
+  sorry
+
+theorem no_terminal_iff {V : Type*} [Fintype V] [DecidableEq V] {G : Raw V} {r : V} (hr : RootPattern G r)
+    (ha : Ranked G) :
+    (¬ ∃ S, Terminal G S) ↔ Biconnected G := by
+  sorry
+
+theorem terminal_disjoint {V : Type*} [Fintype V] [DecidableEq V] {G : Raw V} {r : V} {S T : Finset V}
+    (hr : RootPattern G r) (ha : Ranked G)
+    (h : Terminal G S) (k : Terminal G T) (ne : S ≠ T) : Disjoint S T := by
+  sorry
+
+theorem terminal_map {V : Type*} {G : Raw V} {S : Finset V} {p : Equiv.Perm V} (hp : Preserves G p)
+    (h : Terminal G S) :
+    Terminal G (S.map p.toEmbedding) := by
+  sorry
+
+theorem inside_in {V : Type*} [Fintype V] {G : Raw V} {x y : V} {S : Finset V} (h : Pendant G S x y)
+    (v : S) (ne : v.1 ≠ y) :
+    indegree (inside G S) v = indegree G v.1 := by
+  sorry
+
+theorem inside_out {V : Type*} [Fintype V] {G : Raw V} {x y : V} {S : Finset V} (h : Pendant G S x y)
+    (v : S) :
+    outdegree (inside G S) v = outdegree G v.1 := by
+  sorry
+
+theorem inside_root {V : Type*} [Fintype V] [DecidableEq V] {G : Raw V} {r x y : V} {S : Finset V}
+    (hr : RootPattern G r) (ha : Ranked G)
+    (hleaf : ∀ v, ¬(indegree G v = 1 ∧ outdegree G v = 0))
+    (h : Pendant G S x y) :
+    indegree G y = 1 ∧ RootPattern (inside G S) ⟨y,h.2.1⟩ := by
+  sorry
+
+theorem terminal_inside {V : Type*} [Fintype V] [DecidableEq V] {G : Raw V} {r x y : V} {S : Finset V}
+    (hr : RootPattern G r) (ha : Ranked G)
+    (hleaf : ∀ v, ¬(indegree G v = 1 ∧ outdegree G v = 0))
+    (h : Pendant G S x y) :
+    Terminal G S ↔ Biconnected (inside G S) := by
+  sorry
+
+theorem terminal_generator {V : Type*} [Fintype V] [DecidableEq V] {G : Raw V} {S : Finset V} {k : ℕ}
+    (hc : Candidate k G) (ht : Terminal G S) :
+    ∃ j, 0 < j ∧ SourceGood j (inside G S) := by
+  sorry
+
+theorem marking_weight {V : Type*} [Fintype V] [DecidableEq V] {G : Raw V} {r : V} (hr : RootPattern G r)
+    (ha : Ranked G) (p : Equiv.Perm V) :
+    markWeight G p = if Biconnected G then 1 else 0 := by
+  sorry
+
+theorem burnside {V : Type*} [Fintype V] [DecidableEq V] (k : ℕ) :
+    (∑ G : {G : Raw V // SourceGood k G}, Fintype.card {p // Preserves G.1 p}) =
+      Fintype.card (SourceClass V k) * (Fintype.card V).factorial := by
+  sorry
+
+theorem signed_count {V : Type*} [Fintype V] [DecidableEq V] (k : ℕ) :
+    signedCount V k =
+      (Fintype.card (SourceClass V k) : ℤ) * (Fintype.card V).factorial := by
+  sorry
+
+theorem generator_signed (k : ℕ) :
+    (g k : ℚ) = ∑ n ∈ range (3*k), (signedCount (Fin n) k : ℚ) / n.factorial := by
+  sorry
+
+theorem extension_count {I : Type*} [Fintype I] [DecidableEq I] {W : I → Type*}
+    [∀ i, Fintype (W i)] [∀ i, DecidableEq (W i)] (G : ∀ i, Raw (W i)) (p : Equiv.Perm I) :
+    Fintype.card (∀ i, {e : W i ≃ W (p i) // ∀ u v, G i u v = G (p i) (e u) (e v)}) =
+      if ∀ i, GraphIso (G i) (G (p i)) then ∏ i, Fintype.card {q // Preserves (G i) q}
+      else 0 := by
+  sorry
+
+theorem binary_cycles {V : Type*} [Fintype V] [DecidableEq V] {G : Raw V} {r : V}
+    (hr : RootPattern G r) (ha : Ranked G) {p : Equiv.Perm V} (hp : Preserves G p)
+    (v : V) : ∃ j : ℕ, Function.minimalPeriod p v = 2^j := by
+  sorry
+
+theorem batch_weight {A : Type*} (S : Finset A) (h : S.Nonempty) :
+    (∑ B ∈ S.powerset with B.Nonempty, -((-1 : ℤ)^B.card)) = 1 := by
   sorry
 
 end GeneratorGrowthChallenge

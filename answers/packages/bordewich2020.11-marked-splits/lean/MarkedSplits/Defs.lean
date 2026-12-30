@@ -1,6 +1,12 @@
 module
-public import Mathlib
-public noncomputable section
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Data.Finset.Powerset
+public import Mathlib.Data.Finset.Prod
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Logic.Relation
+public import Mathlib.Tactic.Push
+
+@[expose] public noncomputable section
 
 namespace MarkedSplits
 
@@ -120,78 +126,42 @@ def onHull (G : Graph) (A : Finset Arc) (C : Finset V) (v : V) : Prop :=
   ∃ a ∈ C, labelVertex G a = v ∨ ∃ b ∈ C,
     ¬ undirected (A.filter (fun e => e.1 ≠ v ∧ e.2 ≠ v)) (labelVertex G a) (labelVertex G b)
 
-structure Query where
-  P : Profile
-  F : Forest
-  k : ℕ
-  s : ℕ
-  w : ℕ
+/-- The selected arc is subdivided once and a new pendant taxon is attached. -/
+def insertMarker (G : Graph) (p c u z : V) : Graph :=
+  ⟨insert u (insert z G.vertices),
+    insert (p,u) (insert (u,c) (insert (u,z) (G.arcs.erase (p,c)))), G.root⟩
 
-def promise (q : Query) (full : Bool) : Prop := ∃ H,
-  compact q.P H ∧ rank H.G ≤ q.k ∧ deletionForest H q.P.taxa = q.F ∧
-    (hidden H).card ≤ q.s ∧ (full = true → fullyVisited H ∧ WidthLE H q.w)
+/-- Subdivide a selected arc in a colour image. A colour that does not use the
+old arc retains all its arcs. -/
+def splitArc (A : Finset Arc) (p c u : V) : Finset Arc :=
+  if (p,c) ∈ A then insert (p,u) (insert (u,c) (A.erase (p,c))) else A
 
-/-- Binary, length-delimited, independent of numeric label magnitude. -/
-def encNat (n : ℕ) : List Bool :=
-  let ds := Nat.toDigits 2 n
-  List.replicate ds.length true ++ [false] ++ ds.map (· == '1')
-def encV : V → List Bool
-  | .inl n => false :: encNat n
-  | .inr n => true :: encNat n
-def encList {α : Type} (f : α → List Bool) (xs : List α) : List Bool :=
-  encNat xs.length ++ xs.flatMap f
-def vKey : V → ℕ
-  | .inl x => 2*x
-  | .inr x => 2*x+1
-def vList (U : Finset V) : List V := U.toList.mergeSort (fun v w => decide (vKey v ≤ vKey w))
-def aList (A : Finset Arc) : List Arc := A.toList.mergeSort fun u v =>
-  decide (Nat.pair (vKey u.1) (vKey u.2) ≤ Nat.pair (vKey v.1) (vKey v.2))
+def extendImage (A : Finset Arc) (p c u z : V) : Finset Arc :=
+  insert (p,u) (insert (u,z) (splitArc A p c u))
 
-def encNums (xs : Finset ℕ) : List Bool := encList encNat (xs.toList.mergeSort (· ≤ ·))
-def orderBits (xs : List (List Bool)) := xs.mergeSort fun a b =>
-  decide (Encodable.encode a ≤ Encodable.encode b)
+/-- Predecessors are queried by their strict order in the remaining points. -/
+def frontier (predecessor : V → V → Bool) (points : Finset V) : Finset V :=
+  points.filter (fun v => ∀ u ∈ points, predecessor u v = false)
 
-def encode (q : Query) : List Bool :=
-  encNat q.k ++ encNat q.s ++ encNat q.w ++ encNums q.P.taxa ++
-  encList id (List.ofFn fun i => encList id (orderBits ((q.P.rows i).toList.map encNums))) ++
-  encList id (orderBits (q.F.toList.map fun c => encList encV (vList c)))
+def extensions (predecessor : V → V → Bool) (w : ℕ) :
+    ℕ → Finset V → Finset (List V)
+  | 0, pts => if pts = ∅ then {[]} else ∅
+  | fuel+1, pts =>
+    if pts = ∅ then {[]}
+    else
+      let ready := frontier predecessor pts
+      if ready.card ≤ w then
+        ready.biUnion fun v =>
+          (extensions predecessor w fuel (pts.erase v)).image (List.cons v)
+      else ∅
 
-inductive Action where
-  | halt (answer : Bool)
-  | step (next : ℕ) (symbol : Option Bool) (right : Bool)
-structure Machine where
-  states : ℕ
-  run : ℕ → Option Bool → Action
-
-def FiniteControl (M : Machine) : Prop :=
-  0 < M.states ∧ ∀ q < M.states, ∀ s q' b d, M.run q s = .step q' b d → q' < M.states
-
-def readOutput : List (Option Bool) → List Bool
-  | [] => []
-  | none :: _ => []
-  | some b :: rest => b :: readOutput rest
-
-def simulate (M : Machine) : ℕ → ℕ → List (Option Bool) → Option Bool → List (Option Bool) → Option (Bool × List Bool)
-  | 0, _, _, _, _ => none
-  | fuel+1, q, L, x, R =>
-    match M.run q x with
-    | .halt ans => some (ans,readOutput (x::R))
-    | .step q' b true => simulate M fuel q' (b::L) (R.head?.join) (R.drop 1)
-    | .step q' b false => simulate M fuel q' (L.drop 1) (L.head?.join) (b::R)
-
-def encodeNet (N : Graph) : List Bool :=
-  encV N.root ++ encList encV (vList N.vertices) ++ encList (fun e => encV e.1 ++ encV e.2) (aList N.arcs)
-
-
-/-- A rejecting answer is conclusive only when the appropriate promise holds on positive instances.
-The caller iterates over the deletion-forest candidates on a reduced input. -/
-def BoundedSearch (full : Bool) (exponent : Query → ℕ) : Prop :=
-  ∃ (M : Machine) (c : ℕ), FiniteControl M ∧ ∀ q, good q.P →
-    q.P.taxa.card ≤ 20*(q.k+1)^2 → q.F.card ≤ q.k+1 →
-    let bits := (encode q).map some
-    let time := 2^(c * (exponent q + 1)) * (bits.length+1)^c
-    ∃ ans out, simulate M time 0 [] bits.head?.join (bits.drop 1) = some (ans,out) ∧
-      (ans = true → ∃ N, feasibleWitness N q.P q.k ∧ out = encodeNet N) ∧
-      (promise q full → ans = true)
+/-- A complete order that chooses an available point at every step appears
+in the finite family whenever the successive frontiers meet the width bound. -/
+inductive AvailableOrder (predecessor : V → V → Bool) (w : ℕ) : Finset V → List V → Prop where
+  | empty : AvailableOrder predecessor w ∅ []
+  | next {pts : Finset V} {v : V} {tail : List V} :
+      v ∈ frontier predecessor pts → (frontier predecessor pts).card ≤ w →
+      AvailableOrder predecessor w (pts.erase v) tail →
+      AvailableOrder predecessor w pts (v :: tail)
 
 end MarkedSplits

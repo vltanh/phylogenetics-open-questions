@@ -1,38 +1,30 @@
-# Verification record
+# Verification
 
-Date: November 29, 2026.
+AI review checked source-coordinate cuts through insertions, independent endpoint choices, attainment, domination and the universal sharp example. Lean verified the library and Solution with only standard axioms.
 
-## Mathematical and source review
+The interval theorem applies to the source-subinterval closure of alignments through a supplied anchor family. The frontier engine, suffix index, Python refinement and tree accuracy lie outside the Lean proof.
 
-The developing agent, parent agent and an independent agent reviewed the literal edit model, transcript restrictions, attained extension maxima, two-sided budget decomposition, source-interval envelope, endpoint sweep and universal sharp example. The independent review specifically checked insertions at source cut positions, free target lengths, and the lower bound against arbitrary feasible interval families. No mathematical defect was found in that review.
+The library and Solution build with Lean and Mathlib pinned to `v4.37.0-rc1`. The axiom audit permits only `propext`, `Quot.sound` and `Classical.choice`. The Challenge imports Mathlib and contains the deliberate proof placeholders. The Solution imports the proof library independently.
 
-All five numbered manuscript results map to 20 registered Lean targets. The synchronization script copies the actual definitions and theorem headers, and checks the independent Challenge and Solution against those copies. The Challenge imports only Mathlib and has 20 deliberate proof placeholders. The library and Solution have no proof admissions or new axioms. Source inspection is not elaboration or kernel verification.
+Start in the package directory.
 
-The official v0.4 metadata schema validates. The final five-page PDF compiled without overfull boxes or unresolved references; all pages were rendered and visually inspected. The CLI was exercised on a pair containing an insertion.
+```sh
+python3 checks/verify.py
+python3 lean/scripts/sync_challenge.py --check
+cd lean
+lake exe cache get
+lake build
+lake env lean scripts/AuditAll.lean
+lake env lean scripts/Audit.lean
+```
 
-## Executable evidence
+The first audit rejects unexpected dependencies throughout the library and Solution. The second lists the axioms of the registered implementation theorems.
 
-`python3 checks/verify.py` compares the implementation against independent Wagner–Fischer edit-distance matrices and naive exact-match searches. The recorded successful run covers:
+Comparator and NanoDa require separate execution with their sandbox prerequisites. From `lean/`, run the following command.
 
-| Check | Count |
-|---|---:|
-| Pairs of binary strings of lengths 0 through 4 | 961 |
-| Reachable diagonal-frontier states | 14,384 |
-| Legal exact anchors, including empty anchors | 22,815 |
-| Anchor/budget profile comparisons, budgets 0 through 3 | 91,260 |
-| Individual source-profile entries | 317,080 |
-| Default-heuristic profile comparisons | 3,844 |
-| Tight families, budgets 0 through 12 | 13 |
-| Longer asymmetric/empty-boundary cases | 5 |
+```sh
+lake env lake comparator --config=palomar/IndelACS/comparator.json
+```
 
-The verifier also checks same-anchor mismatch dominance, the unrestricted edit optimum as an upper bound, exact equality at budget zero and the necessity of every interval in the tight construction. The frontier comparison covers every reachable diagonal, not only the final maximum.
 
-`checks/benchmark_results.json` records six deterministic synthetic-indel cases with source lengths 256, 1,024 and 4,096 and budgets 2 and 5, using identical anchors for edit and mismatch extensions. The random seed is `20261130 + source_length`. The date-like seed is an arbitrary reproducibility constant. Reported times are one local run, not universal performance guarantees; longer edit scores are not evidence of improved tree accuracy.
-
-## Formal scope
-
-The theorem concerns the source-subinterval closure of a specified finite family of exact anchors. Subinterval restriction can discard the original anchor, and target substrings may be empty. The semantic extension reaches are finite maxima over literal edit witnesses; their attainment and domination properties are proved in the library.
-
-The suffix-array construction, classical furthest-reaching recurrence and Python refinement are outside Lean scope. `frontier_state_count` proves the sum of possible diagonal-state counts, not the recurrence's correctness. The complexity discussion uses those classical algorithmic ingredients as credited background. No numbered paper theorem assumes an extension optimality oracle or a correct interval cover.
-
-Lean compilation, kernel axiom auditing, Comparator and NanoDa were not run. Their exact commands are supplied in the README. Elaboration or tactic issues may remain. No human peer review, Palomar submission, acceptance or exhaustive novelty certification is claimed.
+The verifier in `checks/verify.py` uses exhaustive Wagner–Fischer matrices for binary strings of lengths zero through four, budgets zero through three and every legal anchor, including empty anchors. It checks individual diagonal states and complete source profiles. The benchmark uses identical anchors for edit and mismatch extensions. Its reported timings describe one local run. Higher edit scores alone establish no gain in tree accuracy.

@@ -1,13 +1,20 @@
-import Mathlib
+module
 
-/-!
-Canonical, theorem-free definitions. A rooted phylogenetic tree is represented by
-its internal descendant clusters. Singletons (the leaves) are implicit. Laminarity,
-the full root cluster, and cardinality at least two are precisely the usual finite
-hierarchy representation; in particular, unary internal vertices are excluded.
--/
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Data.Fintype.Prod
+public import Mathlib.Data.Fintype.Powerset
+public import Mathlib.Data.Fintype.EquivFin
+public import Mathlib.Data.Fintype.Option
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Data.Finset.Powerset
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Order.Lattice.Nat
 
-namespace CompatibleCuts
+@[expose] public section
+
+namespace CompatibleCutsChallenge
 
 open Finset
 
@@ -84,5 +91,19 @@ def TreeThreshold (E : Finset (V × V)) (q b : ℕ) : Prop :=
 
 def CutThreshold (E : Finset (V × V)) (k b : ℕ) : Prop :=
   ∃ c : V → Fin k, b ≤ cutScore E c
+
+end CompatibleCutsChallenge
+
+namespace CompatibleCuts
+export CompatibleCutsChallenge (Taxon Hierarchy IsTree Displays PrivateDisplay indicator SimpleEdges inputTriplets degree occurrence
+  inputScore score cutScore block starTree twoTree RefinesColoring
+  cutOpt treeOpt TreeThreshold CutThreshold)
+
+open Finset
+
+noncomputable def pairClade {V : Type*} [Fintype V] (H : Hierarchy V) (_ : IsTree H)
+    (v : V) : Finset (Taxon V) :=
+  Classical.epsilon fun A => A ∈ H ∧ (v,false) ∈ A ∧ (v,true) ∈ A ∧
+    ∀ B ∈ H, (v,false) ∈ B → (v,true) ∈ B → A ⊆ B
 
 end CompatibleCuts
