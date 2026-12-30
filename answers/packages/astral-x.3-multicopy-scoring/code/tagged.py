@@ -1,63 +1,74 @@
 """Compile fixed, rooted duplication/speciation tags into sparse color events."""
 
+import re
 from itertools import permutations
 from math import comb
-import re
-
 
 COLORS = tuple(permutations(range(3)))
 ZERO = (0, 0, 0)
 
 
-def parse(text, mapping=None, tagged=True):
-    """Read binary Newick with optional lengths and D tags on duplications."""
-    mapping = mapping or {}
-    tokens = re.findall(r"[^(),:;\s]+|[(),:;]", text)
-    cursor = 0
-    children, labels, tags = [], [], []
+def plain_name(name):
+    if not isinstance(name, str) or not re.fullmatch(r"""[^\s(),:;'"[\]]+""", name):
+        raise ValueError("Expected a plain unquoted label")
+    return name
 
-    def visit():
+
+def parse(text, mapping=None, tagged=True):
+    """Read rooted binary Newick into preorder arrays without a recursion limit."""
+    mapping = {} if mapping is None else mapping
+    tokens = re.findall(r"[^(),:;\s]+|[(),:;]", text)
+    children, labels, tags, stack = [], [], [], []
+    cursor = 0
+
+    def peek():
+        return tokens[cursor] if cursor < len(tokens) else None
+
+    def advance():
         nonlocal cursor
-        u = len(children)
+        if cursor >= len(tokens):
+            raise ValueError("Incomplete Newick tree")
+        token = tokens[cursor]
+        cursor += 1
+        return token
+
+    def length():
+        if peek() == ":":
+            advance()
+            if not re.fullmatch(r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?", advance()):
+                raise ValueError("Invalid branch length")
+
+    while True:
+        node = len(children)
         children.append(())
         labels.append(None)
         tags.append(None)
-        if tokens[cursor] == "(":
-            cursor += 1
-            left = visit()
-            if tokens[cursor] != ",":
-                raise ValueError("expected a binary Newick tree")
-            cursor += 1
-            right = visit()
-            if tokens[cursor] != ")":
-                raise ValueError("expected a binary Newick tree")
-            cursor += 1
-            children[u] = (left, right)
-            tag = "S"
-            if cursor < len(tokens) and tokens[cursor] not in "),:;":
-                tag = tokens[cursor]
-                cursor += 1
-            if tagged and tag not in ("D", "S"):
-                raise ValueError("internal tags must be D, S, or absent for speciation")
-            tags[u] = tag
-        else:
-            label = tokens[cursor]
-            if label in "(),:;" or "'" in label or '"' in label:
-                raise ValueError("expected a plain unquoted leaf label")
-            labels[u] = mapping.get(label, label)
-            cursor += 1
-        if cursor < len(tokens) and tokens[cursor] == ":":
-            cursor += 2
-            if cursor > len(tokens) or tokens[cursor - 1] in "(),:;":
-                raise ValueError("missing branch length")
-        return u
+        token = advance()
+        if token == "(":
+            stack.append(node)
+            continue
+        labels[node] = plain_name(mapping.get(plain_name(token), token))
+        length()
+        while stack:
+            parent = stack[-1]
+            children[parent] += (node,)
+            if len(children[parent]) == 1:
+                if advance() != ",":
+                    raise ValueError("Expected a binary Newick tree")
+                break
+            if advance() != ")":
+                raise ValueError("Expected a binary Newick tree")
+            node = stack.pop()
+            tag = "S" if peek() in (None, ")", ",", ":", ";") else advance()
+            if tagged and tag not in ("S", "D"):
+                raise ValueError("Internal tags must be D, S, or absent for speciation")
+            tags[node] = tag
+            length()
+        if not stack:
+            break
 
-    try:
-        visit()
-    except IndexError as error:
-        raise ValueError("incomplete Newick tree") from error
     if tokens[cursor:] not in ([], [";"]):
-        raise ValueError("unexpected trailing Newick tokens")
+        raise ValueError("Unexpected trailing Newick tokens")
     return children, labels, tags
 
 
@@ -113,17 +124,22 @@ def plus(a, b):
 
 
 class PackedGene:
-    def __init__(self, children, labels, tags):
+    def __init__(self, children, labels, tags, infer_tags=False):
         self.children = children
         self.labels = labels
-        self.tags = tags
+        self.tags = list(tags)
         self.corrections = lca_corrections(children, labels)
         self.species = frozenset(label for label in labels if label is not None)
         sizes = self.inside(dict.fromkeys(self.species, 0))
         for node, kids in enumerate(children):
-            if kids and tags[node] == "S":
+            if kids:
                 left, right = kids
-                if sizes[node][0] != sizes[left][0] + sizes[right][0]:
+                overlap = sizes[node][0] != sizes[left][0] + sizes[right][0]
+                if infer_tags:
+                    self.tags[node] = "D" if overlap else "S"
+                elif self.tags[node] not in ("D", "S"):
+                    raise ValueError("Missing speciation or duplication tag")
+                elif overlap and self.tags[node] == "S":
                     raise ValueError("a speciation tag separates overlapping species sets")
 
     def inside(self, colors):
@@ -156,14 +172,17 @@ class PackedGene:
                 outside[left] = outside[right] = outside[u]
 
     def weight(self, colors):
-        return sum(local_weight(left, right, exterior)
-                   for _, left, right, exterior in self.intersections(colors))
+        return sum(
+            local_weight(left, right, exterior)
+            for _, left, right, exterior in self.intersections(colors)
+        )
 
 
 def local_weight(left, right, outside):
     """ASTRAL-Pro unweighted species-equivalence classes anchored once."""
-    balanced = sum(comb(left[i], 2) * right[j] * right[k]
-                   for i, j, k in COLORS if j < k)
-    unbalanced = sum((comb(left[i], 2) * right[j] + comb(right[i], 2) * left[j])
-                     * outside[k] for i, j, k in COLORS)
+    balanced = sum(comb(left[i], 2) * right[j] * right[k] for i, j, k in COLORS if j < k)
+    unbalanced = sum(
+        (comb(left[i], 2) * right[j] + comb(right[i], 2) * left[j]) * outside[k]
+        for i, j, k in COLORS
+    )
     return balanced + unbalanced

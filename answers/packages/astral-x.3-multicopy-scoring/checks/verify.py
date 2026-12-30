@@ -1,14 +1,14 @@
 """Independent set, leaf-quartet and exact constrained optimization checks."""
 
+import argparse
+import json
+import sys
 from collections import Counter
 from functools import cache
 from itertools import combinations, product
-import argparse
-import json
 from pathlib import Path
 from random import Random
 from subprocess import run
-import sys
 from tempfile import TemporaryDirectory
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "code"))
@@ -17,7 +17,7 @@ from tagged import PackedGene, parse
 
 
 def index(raw):
-    kids, labels, _ = raw
+    kids, _, _ = raw
     parent = {child: u for u, pair in enumerate(kids) for child in pair}
     ancestors = {}
     for u in range(len(kids)):
@@ -35,15 +35,17 @@ def topology(quartet, paths, labels):
         return len(paths[u]) + len(paths[v]) - 2 * len(paths[lca((u, v), paths)])
 
     a, *others = quartet
-    partitions = [(distance(a, b) + distance(c, d), ((labels[a], labels[b]), (labels[c], labels[d])))
-                  for i, b in enumerate(others)
-                  for c, d in [(others[(i + 1) % 3], others[(i + 2) % 3])]]
+    partitions = [
+        (distance(a, b) + distance(c, d), ((labels[a], labels[b]), (labels[c], labels[d])))
+        for i, b in enumerate(others)
+        for c, d in [(others[(i + 1) % 3], others[(i + 2) % 3])]
+    ]
     _, paired = min(partitions)
     return frozenset(frozenset(pair) for pair in paired)
 
 
 def classes(raw):
-    kids, labels, tags = raw
+    _, labels, tags = raw
     leaf_ids = [i for i, label in enumerate(labels) if label is not None]
     parent, ancestors = index(raw)
     answer = {}
@@ -54,8 +56,12 @@ def classes(raw):
         if any(tags[lca(triple, ancestors)] == "D" for triple in combinations(quartet, 3)):
             continue
         overall = lca(quartet, ancestors)
-        used_edges = {(parent[u], u) for leaf in quartet for u in ancestors[leaf]
-                      if len(ancestors[u]) > len(ancestors[overall])}
+        used_edges = {
+            (parent[u], u)
+            for leaf in quartet
+            for u in ancestors[leaf]
+            if len(ancestors[u]) > len(ancestors[overall])
+        }
         degree = Counter(v for edge in used_edges for v in edge)
         anchors = tuple(v for v, d in degree.items() if d == 3)
         assert len(anchors) == 2
@@ -71,8 +77,11 @@ def brute_score(species_raw, gene_classes):
     _, labels, _ = species_raw
     _, ancestors = index(species_raw)
     ids = {label: i for i, label in enumerate(labels) if label is not None}
-    return sum(topology(tuple(ids[label] for label in sorted(species)), ancestors, labels) == shape
-               for dictionary in gene_classes for (species, _), shape in dictionary.items())
+    return sum(
+        topology(tuple(ids[label] for label in sorted(species)), ancestors, labels) == shape
+        for dictionary in gene_classes
+        for (species, _), shape in dictionary.items()
+    )
 
 
 @cache
@@ -80,11 +89,14 @@ def resolutions(taxa):
     if len(taxa) == 1:
         return taxa
     anchor, *rest = taxa
-    return tuple(f"({left},{right})"
-                 for k in range(len(rest))
-                 for tail in combinations(rest, k)
-                 for left, right in product(resolutions((anchor, *tail)),
-                                            resolutions(tuple(x for x in rest if x not in tail))))
+    return tuple(
+        f"({left},{right})"
+        for k in range(len(rest))
+        for tail in combinations(rest, k)
+        for left, right in product(
+            resolutions((anchor, *tail)), resolutions(tuple(x for x in rest if x not in tail))
+        )
+    )
 
 
 def sets(raw):
@@ -118,11 +130,19 @@ def check_intersections(raw, gene, colors, tally):
     _, ancestors = index(raw)
     for node, left, right, exterior in gene.intersections(colors):
         a, b = children[node]
-        reachable = {label for leaf, label in enumerate(labels) if label is not None and
-                     node not in ancestors[leaf] and tags[lca((node, leaf), ancestors)] == "S"}
-        for set_of_names, counter in zip((inside[a], inside[b], reachable), (left, right, exterior)):
-            assert counter == tuple(sum(colors[label] == i for label in set_of_names)
-                                    for i in range(3))
+        reachable = {
+            label
+            for leaf, label in enumerate(labels)
+            if label is not None
+            and node not in ancestors[leaf]
+            and tags[lca((node, leaf), ancestors)] == "S"
+        }
+        for set_of_names, counter in zip(
+            (inside[a], inside[b], reachable), (left, right, exterior)
+        ):
+            assert counter == tuple(
+                sum(colors[label] == i for label in set_of_names) for i in range(3)
+            )
             tally["intersection_rows"] += 1
 
 
@@ -151,7 +171,7 @@ def run_exact():
     for _ in range(240):
         packed, ground = [], []
         for family_id in range(3):
-            # The first family contains all species; the other loci can lack some of them.
+            # Keep the taxon universe fixed while allowing missing taxa.
             leaves = list(taxa) if family_id == 0 else rng.sample(taxa, rng.randrange(3, 6))
             leaves.extend(rng.choices(leaves, k=rng.randrange(0, 6)))
             rng.shuffle(leaves)
@@ -180,8 +200,11 @@ def run_exact():
     raw_families = [parse(family) for family in subset]
     known = list(map(classes, raw_families))
     score, tree = optimize([PackedGene(*family) for family in raw_families], [], True)
-    assert score == sum(len(ground) for ground in known) == brute_score(
-        parse(tree, tagged=False), known)
+    assert (
+        score
+        == sum(len(ground) for ground in known)
+        == brute_score(parse(tree, tagged=False), known)
+    )
     results["complete_seed_cases"] += 1
     try:
         PackedGene(*parse("((A,A),B);"))
@@ -192,26 +215,41 @@ def run_exact():
     return results
 
 
-def check_native(binary, scratch):
+def check_native(binary, scratch, classpath=None):
     with TemporaryDirectory(dir=scratch, prefix="aster-tagged.") as temp:
         folder = Path(temp)
-        source, mapping, exported = (folder / n for n in ("genes.nwk", "labels.tsv", "tagged.nwk"))
+        source, mapping, exported = (
+            folder / n for n in ("genes.nwk", "labels.tsv", "tagged.nwk")
+        )
         source.write_text("((((a1,a2),b),(c,d)),((a3,c2),(b2,d2)));\n((a1,b),(c,d));\n")
         mapping.write_text("a1\tA\na2\tA\na3\tA\nb\tB\nb2\tB\nc\tC\nc2\tC\nd\tD\nd2\tD\n")
-        run([str(binary), "-i", str(source), "-a", str(mapping), "-o", str(exported), "-T"],
-            check=True, capture_output=True)
+        run(
+            [str(binary), "-i", str(source), "-a", str(mapping), "-o", str(exported), "-T"],
+            check=True,
+            capture_output=True,
+        )
         lookup = dict(row.split("\t") for row in mapping.read_text().splitlines())
         raw = [parse(row, lookup) for row in exported.read_text().splitlines() if row.strip()]
         packed = [PackedGene(*parsed) for parsed in raw]
         gene_classes = list(map(classes, raw))
-        expected = {compiled_score(parse(species, tagged=False), packed)
-                    for species in ("((A,B),(C,D));", "((A,C),(B,D));", "((A,D),(B,C));")}
+        expected = {
+            compiled_score(parse(species, tagged=False), packed)
+            for species in ("((A,B),(C,D));", "((A,C),(B,D));", "((A,D),(B,C));")
+        }
         score, tree = optimize(packed, [q for k in (2, 3) for q in combinations("ABCD", k)])
         assert score == max(expected) == brute_score(parse(tree, tagged=False), gene_classes)
+        if classpath:
+            from guides import solve_local, solve_native
+
+            value, native = solve_native(packed, classpath, scratch)
+            assert value == solve_local(packed)[0]
+            assert value == brute_score(parse(native, tagged=False), gene_classes)
         return len(packed)
 
 
 if __name__ == "__main__":
+    if not __debug__:
+        raise SystemExit("Run with assertions enabled")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--native-aster", type=Path)
     parser.add_argument("--scratch", type=Path)
@@ -220,5 +258,7 @@ if __name__ == "__main__":
         parser.error("--native-aster needs an existing --scratch directory")
     result = run_exact()
     if args.native_aster:
-        result["native_tagged_families"] = check_native(args.native_aster.resolve(), args.scratch)
+        result["native_tagged_families"] = check_native(
+            args.native_aster.resolve(), args.scratch
+        )
     print(json.dumps(result, sort_keys=True, indent=2))
