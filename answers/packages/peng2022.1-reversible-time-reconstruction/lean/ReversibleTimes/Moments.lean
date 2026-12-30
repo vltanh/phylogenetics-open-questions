@@ -1,4 +1,8 @@
-import ReversibleTimes.Model
+module
+
+public import ReversibleTimes.Model
+
+@[expose] public section
 
 noncomputable section
 open Set MeasureTheory
@@ -7,10 +11,12 @@ namespace ReversibleTimes
 
 variable {κ : Type*} [Fintype κ] [DecidableEq κ]
 
+omit [DecidableEq κ] in
 theorem mean_add (π f g : κ → ℝ) :
     mean π (fun i => f i + g i) = mean π f + mean π g := by
   simp [mean, mul_add, Finset.sum_add_distrib]
 
+omit [DecidableEq κ] in
 theorem mean_const_mul (π f : κ → ℝ) (a : ℝ) :
     mean π (fun i => a * f i) = a * mean π f := by
   unfold mean
@@ -185,17 +191,18 @@ theorem indicator_mean (π : κ → ℝ) (hπ : ∑ i, π i = 1) (i : κ) :
   unfold mean indicatorContrast
   simp_rw [mul_sub, Finset.sum_sub_distrib]
   simp only [mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ,
-    if_true, ← Finset.sum_mul, hπ, one_mul, sub_self]
+    ite_true, ← Finset.sum_mul, hπ, one_mul, sub_self]
 
 theorem indicator_second (π : κ → ℝ) (hπ : ∑ i, π i = 1) (i : κ) :
     mean π (fun j => (indicatorContrast π i j)^2) = π i * (1 - π i) := by
   have he : ∀ j, π j * (indicatorContrast π i j)^2 =
       (if j = i then π j * (1 - 2 * π i) else 0) + π j * (π i)^2 := by
     intro j
-    by_cases hj : j = i <;> simp [indicatorContrast, hj] <;> ring
+    by_cases hj : j = i <;> simp [indicatorContrast, hj]
+    ring
   unfold mean
   simp_rw [he, Finset.sum_add_distrib]
-  simp only [Finset.sum_ite_eq', Finset.mem_univ, if_true, ← Finset.sum_mul, hπ, one_mul]
+  simp only [Finset.sum_ite_eq', Finset.mem_univ, ite_true, ← Finset.sum_mul, hπ, one_mul]
   ring
 
 theorem indicator_third (π : κ → ℝ) (hπ : ∑ i, π i = 1) (i : κ) :
@@ -207,7 +214,7 @@ theorem indicator_third (π : κ → ℝ) (hπ : ∑ i, π i = 1) (i : κ) :
     by_cases hj : j = i <;> simp [indicatorContrast, hj] <;> ring
   unfold mean
   simp_rw [he, Finset.sum_sub_distrib]
-  simp only [Finset.sum_ite_eq', Finset.mem_univ, if_true, ← Finset.sum_mul, hπ, one_mul]
+  simp only [Finset.sum_ite_eq', Finset.mem_univ, ite_true, ← Finset.sum_mul, hπ, one_mul]
   ring
 
 /-- At least three positive-frequency states guarantee a nonzero third contrast. -/
@@ -218,7 +225,7 @@ theorem exists_third_contrast (π : κ → ℝ) (hπ : ∑ i, π i = 1)
       0 < mean π (fun j => (indicatorContrast π i j)^3) := by
   have hex : ∃ i, π i < 1 / 2 := by
     by_contra hn
-    push_neg at hn
+    push Not at hn
     have hs : (Fintype.card κ : ℝ) * (1 / 2) ≤ ∑ i, π i := by
       simpa using Finset.sum_le_sum (s := Finset.univ) (fun i hi => hn i)
     have hc : (3 : ℝ) ≤ Fintype.card κ := by exact_mod_cast hcard

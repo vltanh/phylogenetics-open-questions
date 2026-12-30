@@ -1,4 +1,8 @@
-import ReversibleTimes.Modes
+module
+
+public import ReversibleTimes.Modes
+
+@[expose] public section
 
 noncomputable section
 open Set
@@ -51,6 +55,7 @@ theorem log_pair_difference (S : Matrix κ κ ℝ) (hS : S.IsHermitian)
       ring
     _ = _ := cfc_const_mul_id _ S hS
 
+omit [DecidableEq κ] in
 theorem weighted_rate_smul (π : κ → ℝ) (S : Matrix κ κ ℝ) (c : ℝ) :
     weightedRate π (c • S) = c * weightedRate π S := by
   unfold weightedRate

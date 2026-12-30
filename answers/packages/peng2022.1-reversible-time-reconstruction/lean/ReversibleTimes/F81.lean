@@ -1,4 +1,8 @@
-import ReversibleTimes.Moments
+module
+
+public import ReversibleTimes.Moments
+
+@[expose] public section
 
 noncomputable section
 open Set MeasureTheory
@@ -172,10 +176,10 @@ theorem one_rate_generator (π : κ → ℝ) (hπ : ∀ i, 0 < π i)
   have hi := (Real.sqrt_pos.2 (hπ i)).ne'
   by_cases hij : i = j
   · subst j
-    simp only [if_true]
+    simp only [ite_true]
     rw [← pow_two, Real.sq_sqrt (hπ i).le]
     field_simp [hi]
-  · simp only [hij, if_false, sub_zero]
+  · simp only [hij, ite_false, sub_zero]
     calc
       _ = decay * (Real.sqrt (π j))^2 := by field_simp [hi]
       _ = _ := by rw [Real.sq_sqrt (hπ j).le]
@@ -184,7 +188,7 @@ theorem normalized_f81_rate (π : κ → ℝ) (hπ : ∑ i, π i = 1) (decay : �
     weightedRate π (fun i j => decay * (π j - if i = j then 1 else 0)) =
       decay * (1 - ∑ i, (π i)^2) := by
   unfold weightedRate
-  simp only [if_true]
+  simp only [ite_true]
   have he : ∀ i, π i * (decay * (π i - 1)) = decay * (π i)^2 - decay * π i := by
     intro i
     ring

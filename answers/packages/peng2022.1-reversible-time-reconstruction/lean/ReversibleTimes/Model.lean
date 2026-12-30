@@ -1,4 +1,8 @@
-import ReversibleTimes.Matrices
+module
+
+public import ReversibleTimes.Matrices
+
+@[expose] public section
 
 noncomputable section
 open Set MeasureTheory
@@ -7,6 +11,7 @@ namespace ReversibleTimes
 
 variable {κ : Type*} [Fintype κ] [DecidableEq κ]
 
+omit [DecidableEq κ] in
 /-- Detailed balance and the ordinary Markov semigroup reduce two-tip pruning. -/
 theorem gene_pair_semigroup (π : κ → ℝ) (K : ℝ → Matrix κ κ ℝ)
     (hrev : ∀ u i j, π i * K u i j = π j * K u j i)
@@ -20,6 +25,7 @@ theorem gene_pair_semigroup (π : κ → ℝ) (K : ℝ → Matrix κ κ ℝ)
   simp_rw [he]
   rw [← Finset.mul_sum, hsemi, show t + t = 2 * t by ring]
 
+omit [DecidableEq κ] in
 theorem gene_pair_marginal (π : κ → ℝ) (K : Matrix κ κ ℝ)
     (hrow : ∀ i, ∑ j, K i j = 1)
     (hstat : ∀ j, ∑ i, π i * K i j = π j) (i : κ) :
@@ -29,17 +35,20 @@ theorem gene_pair_marginal (π : κ → ℝ) (K : Matrix κ κ ℝ)
   simp_rw [← Finset.mul_sum, hrow, mul_one]
   exact hstat i
 
+omit [Fintype κ] [DecidableEq κ] in
 theorem symmetrize_inverse (π : κ → ℝ) (hπ : ∀ i, 0 < π i)
     (Q : Matrix κ κ ℝ) : unsymmetrize π (symmetrize π Q) = Q := by
   ext i j
   dsimp [unsymmetrize, symmetrize]
-  field_simp [(Real.sqrt_pos.2 (hπ i)).ne', (Real.sqrt_pos.2 (hπ j)).ne'] <;> ring
+  field_simp [(Real.sqrt_pos.2 (hπ i)).ne', (Real.sqrt_pos.2 (hπ j)).ne']
 
+omit [Fintype κ] [DecidableEq κ] in
 theorem symmetrize_diagonal (π : κ → ℝ) (hπ : ∀ i, 0 < π i)
     (Q : Matrix κ κ ℝ) (i : κ) : symmetrize π Q i i = Q i i := by
   dsimp [symmetrize]
   field_simp [(Real.sqrt_pos.2 (hπ i)).ne']
 
+omit [DecidableEq κ] in
 theorem normalized_rate_preserved (π : κ → ℝ) (hπ : ∀ i, 0 < π i)
     (Q : Matrix κ κ ℝ) : weightedRate π (symmetrize π Q) = weightedRate π Q := by
   unfold weightedRate
@@ -176,6 +185,7 @@ theorem observed_pair_exact (π : κ → ℝ) (hπ : ∀ i, 0 < π i)
     integrated_pair_exact S hθ hs]
   field_simp [hi, hj]
 
+omit [DecidableEq κ] in
 /-- The one-tip frequencies are the marginals of the observed pair distribution.
 Integrability is obtained, for reversible finite-state kernels, by the preceding finite spectral
 sum and `pair_density_integrable`; the statement also applies to any integrable stationary kernel. -/

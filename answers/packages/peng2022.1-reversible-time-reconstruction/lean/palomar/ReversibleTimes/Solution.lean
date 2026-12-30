@@ -1,4 +1,8 @@
-import Mathlib
+module
+
+public import Mathlib
+
+@[expose] public section
 
 noncomputable section
 open Set MeasureTheory
@@ -388,6 +392,7 @@ theorem log_pair_difference (S : Matrix κ κ ℝ) (hS : S.IsHermitian)
       ring
     _ = _ := cfc_const_mul_id _ S hS
 
+omit [DecidableEq κ] in
 theorem weighted_rate_smul (π : κ → ℝ) (S : Matrix κ κ ℝ) (c : ℝ) :
     weightedRate π (c • S) = c * weightedRate π S := by
   unfold weightedRate
@@ -491,6 +496,7 @@ theorem unknown_parameters_identified (π : κ → ℝ) (S R : Matrix κ κ ℝ)
   obtain ⟨_, hsw⟩ := known_generator_parameters_identified S hS ha hab haS hbS hθ hη h₂
   exact ⟨rfl, hθη, htv, hsw⟩
 
+omit [DecidableEq κ] in
 /-- Detailed balance and the ordinary Markov semigroup reduce two-tip pruning. -/
 theorem gene_pair_semigroup (π : κ → ℝ) (K : ℝ → Matrix κ κ ℝ)
     (hrev : ∀ u i j, π i * K u i j = π j * K u j i)
@@ -504,6 +510,7 @@ theorem gene_pair_semigroup (π : κ → ℝ) (K : ℝ → Matrix κ κ ℝ)
   simp_rw [he]
   rw [← Finset.mul_sum, hsemi, show t + t = 2 * t by ring]
 
+omit [DecidableEq κ] in
 theorem gene_pair_marginal (π : κ → ℝ) (K : Matrix κ κ ℝ)
     (hrow : ∀ i, ∑ j, K i j = 1)
     (hstat : ∀ j, ∑ i, π i * K i j = π j) (i : κ) :
@@ -513,17 +520,20 @@ theorem gene_pair_marginal (π : κ → ℝ) (K : Matrix κ κ ℝ)
   simp_rw [← Finset.mul_sum, hrow, mul_one]
   exact hstat i
 
+omit [Fintype κ] [DecidableEq κ] in
 theorem symmetrize_inverse (π : κ → ℝ) (hπ : ∀ i, 0 < π i)
     (Q : Matrix κ κ ℝ) : unsymmetrize π (symmetrize π Q) = Q := by
   ext i j
   dsimp [unsymmetrize, symmetrize]
-  field_simp [(Real.sqrt_pos.2 (hπ i)).ne', (Real.sqrt_pos.2 (hπ j)).ne'] <;> ring
+  field_simp [(Real.sqrt_pos.2 (hπ i)).ne', (Real.sqrt_pos.2 (hπ j)).ne']
 
+omit [Fintype κ] [DecidableEq κ] in
 theorem symmetrize_diagonal (π : κ → ℝ) (hπ : ∀ i, 0 < π i)
     (Q : Matrix κ κ ℝ) (i : κ) : symmetrize π Q i i = Q i i := by
   dsimp [symmetrize]
   field_simp [(Real.sqrt_pos.2 (hπ i)).ne']
 
+omit [DecidableEq κ] in
 theorem normalized_rate_preserved (π : κ → ℝ) (hπ : ∀ i, 0 < π i)
     (Q : Matrix κ κ ℝ) : weightedRate π (symmetrize π Q) = weightedRate π Q := by
   unfold weightedRate
@@ -660,6 +670,7 @@ theorem observed_pair_exact (π : κ → ℝ) (hπ : ∀ i, 0 < π i)
     integrated_pair_exact S hθ hs]
   field_simp [hi, hj]
 
+omit [DecidableEq κ] in
 /-- The one-tip frequencies are the marginals of the observed pair distribution.
 Integrability is obtained, for reversible finite-state kernels, by the preceding finite spectral
 sum and `pair_density_integrable`; the statement also applies to any integrable stationary kernel. -/
@@ -705,10 +716,12 @@ theorem reversible_pair_marginal (π : κ → ℝ)
   rw [he]
   exact (integrated_matrix_entry_integrable S hS hθ hs t i j).const_mul _
 
+omit [DecidableEq κ] in
 theorem mean_add (π f g : κ → ℝ) :
     mean π (fun i => f i + g i) = mean π f + mean π g := by
   simp [mean, mul_add, Finset.sum_add_distrib]
 
+omit [DecidableEq κ] in
 theorem mean_const_mul (π f : κ → ℝ) (a : ℝ) :
     mean π (fun i => a * f i) = a * mean π f := by
   unfold mean
@@ -883,17 +896,18 @@ theorem indicator_mean (π : κ → ℝ) (hπ : ∑ i, π i = 1) (i : κ) :
   unfold mean indicatorContrast
   simp_rw [mul_sub, Finset.sum_sub_distrib]
   simp only [mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ,
-    if_true, ← Finset.sum_mul, hπ, one_mul, sub_self]
+    ite_true, ← Finset.sum_mul, hπ, one_mul, sub_self]
 
 theorem indicator_second (π : κ → ℝ) (hπ : ∑ i, π i = 1) (i : κ) :
     mean π (fun j => (indicatorContrast π i j)^2) = π i * (1 - π i) := by
   have he : ∀ j, π j * (indicatorContrast π i j)^2 =
       (if j = i then π j * (1 - 2 * π i) else 0) + π j * (π i)^2 := by
     intro j
-    by_cases hj : j = i <;> simp [indicatorContrast, hj] <;> ring
+    by_cases hj : j = i <;> simp [indicatorContrast, hj]
+    ring
   unfold mean
   simp_rw [he, Finset.sum_add_distrib]
-  simp only [Finset.sum_ite_eq', Finset.mem_univ, if_true, ← Finset.sum_mul, hπ, one_mul]
+  simp only [Finset.sum_ite_eq', Finset.mem_univ, ite_true, ← Finset.sum_mul, hπ, one_mul]
   ring
 
 theorem indicator_third (π : κ → ℝ) (hπ : ∑ i, π i = 1) (i : κ) :
@@ -905,7 +919,7 @@ theorem indicator_third (π : κ → ℝ) (hπ : ∑ i, π i = 1) (i : κ) :
     by_cases hj : j = i <;> simp [indicatorContrast, hj] <;> ring
   unfold mean
   simp_rw [he, Finset.sum_sub_distrib]
-  simp only [Finset.sum_ite_eq', Finset.mem_univ, if_true, ← Finset.sum_mul, hπ, one_mul]
+  simp only [Finset.sum_ite_eq', Finset.mem_univ, ite_true, ← Finset.sum_mul, hπ, one_mul]
   ring
 
 /-- At least three positive-frequency states guarantee a nonzero third contrast. -/
@@ -916,7 +930,7 @@ theorem exists_third_contrast (π : κ → ℝ) (hπ : ∑ i, π i = 1)
       0 < mean π (fun j => (indicatorContrast π i j)^3) := by
   have hex : ∃ i, π i < 1 / 2 := by
     by_contra hn
-    push_neg at hn
+    push Not at hn
     have hs : (Fintype.card κ : ℝ) * (1 / 2) ≤ ∑ i, π i := by
       simpa using Finset.sum_le_sum (s := Finset.univ) (fun i hi => hn i)
     have hc : (3 : ℝ) ≤ Fintype.card κ := by exact_mod_cast hcard
@@ -1104,10 +1118,10 @@ theorem one_rate_generator (π : κ → ℝ) (hπ : ∀ i, 0 < π i)
   have hi := (Real.sqrt_pos.2 (hπ i)).ne'
   by_cases hij : i = j
   · subst j
-    simp only [if_true]
+    simp only [ite_true]
     rw [← pow_two, Real.sq_sqrt (hπ i).le]
     field_simp [hi]
-  · simp only [hij, if_false, sub_zero]
+  · simp only [hij, ite_false, sub_zero]
     calc
       _ = decay * (Real.sqrt (π j))^2 := by field_simp [hi]
       _ = _ := by rw [Real.sq_sqrt (hπ j).le]
@@ -1116,7 +1130,7 @@ theorem normalized_f81_rate (π : κ → ℝ) (hπ : ∑ i, π i = 1) (decay : �
     weightedRate π (fun i j => decay * (π j - if i = j then 1 else 0)) =
       decay * (1 - ∑ i, (π i)^2) := by
   unfold weightedRate
-  simp only [if_true]
+  simp only [ite_true]
   have he : ∀ i, π i * (decay * (π i - 1)) = decay * (π i)^2 - decay * π i := by
     intro i
     ring
@@ -1129,5 +1143,76 @@ theorem f81_rate_from_normalization (π : κ → ℝ) (hπ : ∑ i, π i = 1) (d
   rw [normalized_f81_rate π hπ] at hn
   have hd : 1 - ∑ i, (π i)^2 ≠ 0 := by intro hz; rw [hz, mul_zero] at hn; norm_num at hn
   exact (eq_div_iff hd).2 hn
+
+/-- Probability that at least two of three lineages survive a branch. -/
+def threeSurvival (c s : ℝ) : ℝ :=
+  Real.exp (-(3 * c) * s) +
+    ∫ x : ℝ in 0..s, 3 * c * Real.exp (-(3 * c) * x) * Real.exp (-c * (s - x))
+
+/-- Unfinished ingroup at the outgroup split, with internal durations b and s. -/
+def unfinished (c b s : ℝ) : ℝ :=
+  (1 - Real.exp (-c * b)) * Real.exp (-c * s) +
+  Real.exp (-c * b) * threeSurvival c s
+
+theorem three_survival_exact {c : ℝ} (hc : 0 < c) (s : ℝ) :
+    threeSurvival c s = (3 * Real.exp (-c * s) - Real.exp (-c * s) ^ 3) / 2 := by
+  have h : (fun x : ℝ => 3 * c * Real.exp (-(3 * c) * x) * Real.exp (-c * (s - x))) =
+      fun x => 3 * c * Real.exp (-c * s) * Real.exp (-(2 * c) * x) := by
+    funext x
+    rw [mul_assoc, mul_assoc (3 * c) (Real.exp (-c * s)), ← Real.exp_add, ← Real.exp_add]
+    congr 2
+    ring
+  have he (n : ℕ) : Real.exp (-(n * c) * s) = Real.exp (-c * s) ^ n := by
+    rw [← Real.exp_natCast_mul]
+    congr 1
+    ring
+  have h₂ := he 2
+  have h₃ := he 3
+  norm_num only [Nat.cast_ofNat] at h₂ h₃
+  unfold threeSurvival
+  rw [h, intervalIntegral.integral_const_mul, exponential_finite (show 0 < 2 * c by positivity),
+    h₂, h₃]
+  field_simp
+  ring
+
+theorem unfinished_exact {c : ℝ} (hc : 0 < c) (b s : ℝ) :
+    unfinished c b s = Real.exp (-c * s) +
+      Real.exp (-c * b) * Real.exp (-c * s) * (1 - Real.exp (-c * s) ^ 2) / 2 := by
+  rw [unfinished, three_survival_exact hc]
+  ring
+
+theorem unfinished_bounds {c b s : ℝ} (hc : 0 < c) (hb : 0 ≤ b) (hs : 0 < s) :
+    0 < Real.exp (-c * s) ∧ Real.exp (-c * s) ≤ unfinished c b s ∧
+    unfinished c b s ≤ 3 * Real.exp (-c * s) / 2 ∧ unfinished c b s < 1 := by
+  have hu := Real.exp_pos (-c * s)
+  have hv : Real.exp (-c * s) < 1 := Real.exp_lt_one_iff.mpr (by nlinarith)
+  have hz : Real.exp (-c * b) ≤ 1 := Real.exp_le_one_iff.mpr (by nlinarith)
+  rw [unfinished_exact hc]
+  set u := Real.exp (-c * s)
+  set z := Real.exp (-c * b)
+  have h : 0 ≤ 1 - u ^ 2 := by nlinarith
+  have m : z * u * (1 - u ^ 2) ≤ u * (1 - u ^ 2) :=
+    mul_le_mul_of_nonneg_right (mul_le_of_le_one_left hu.le hz) h
+  refine ⟨hu, le_add_of_nonneg_right (by positivity), ?_, ?_⟩
+  · nlinarith [show 0 ≤ u ^ 3 by positivity]
+  · nlinarith [show 0 < (1 - u) ^ 2 * (2 + u) by
+      have : 0 < 1 - u := by linarith
+      positivity]
+
+theorem unfinished_error {δ r r' : ℝ} (hδ : 0 ≤ δ) (p : ℝ)
+    (hr : r ∈ Icc (0 : ℝ) 1) (hr' : r' ∈ Icc (0 : ℝ) 1) :
+    |(1 - δ) * p + δ * r - ((1 - δ) * p + δ * r')| ≤ δ := by
+  rw [show (1 - δ) * p + δ * r - ((1 - δ) * p + δ * r') = δ * (r - r') by ring,
+    abs_mul, abs_of_nonneg hδ]
+  exact mul_le_of_le_one_right hδ (abs_le.mpr ⟨by linarith [hr.1, hr'.2],
+    by linarith [hr.2, hr'.1]⟩)
+
+theorem separated_after_truncation {x y x' y' δ ε : ℝ} (hx : |x - x'| ≤ δ)
+    (hy : |y - y'| ≤ ε) (hgap : δ + ε < |x - y|) : x' ≠ y' := by
+  intro h
+  subst y'
+  have := abs_sub_le x x' y
+  rw [abs_sub_comm x' y] at this
+  linarith
 
 end ReversibleTimesChallenge

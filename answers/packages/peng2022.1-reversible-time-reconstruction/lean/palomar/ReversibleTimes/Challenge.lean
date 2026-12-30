@@ -1,4 +1,8 @@
-import Mathlib
+module
+
+public import Mathlib
+
+@[expose] public section
 
 noncomputable section
 open Set MeasureTheory
@@ -244,6 +248,7 @@ theorem log_pair_difference (S : Matrix κ κ ℝ) (hS : S.IsHermitian)
       (2 * (s - t)) • S := by
   sorry
 
+omit [DecidableEq κ] in
 theorem weighted_rate_smul (π : κ → ℝ) (S : Matrix κ κ ℝ) (c : ℝ) :
     weightedRate π (c • S) = c * weightedRate π S := by
   sorry
@@ -301,26 +306,31 @@ theorem unknown_parameters_identified (π : κ → ℝ) (S R : Matrix κ κ ℝ)
     S = R ∧ θ = η ∧ t = v ∧ s = w := by
   sorry
 
+omit [DecidableEq κ] in
 theorem gene_pair_semigroup (π : κ → ℝ) (K : ℝ → Matrix κ κ ℝ)
     (hrev : ∀ u i j, π i * K u i j = π j * K u j i)
     (hsemi : ∀ u v i j, ∑ r, K u i r * K v r j = K (u + v) i j)
     (t : ℝ) (i j : κ) : genePair π (K t) i j = π i * K (2 * t) i j := by
   sorry
 
+omit [DecidableEq κ] in
 theorem gene_pair_marginal (π : κ → ℝ) (K : Matrix κ κ ℝ)
     (hrow : ∀ i, ∑ j, K i j = 1)
     (hstat : ∀ j, ∑ i, π i * K i j = π j) (i : κ) :
     ∑ j, genePair π K i j = π i := by
   sorry
 
+omit [Fintype κ] [DecidableEq κ] in
 theorem symmetrize_inverse (π : κ → ℝ) (hπ : ∀ i, 0 < π i)
     (Q : Matrix κ κ ℝ) : unsymmetrize π (symmetrize π Q) = Q := by
   sorry
 
+omit [Fintype κ] [DecidableEq κ] in
 theorem symmetrize_diagonal (π : κ → ℝ) (hπ : ∀ i, 0 < π i)
     (Q : Matrix κ κ ℝ) (i : κ) : symmetrize π Q i i = Q i i := by
   sorry
 
+omit [DecidableEq κ] in
 theorem normalized_rate_preserved (π : κ → ℝ) (hπ : ∀ i, 0 < π i)
     (Q : Matrix κ κ ℝ) : weightedRate π (symmetrize π Q) = weightedRate π Q := by
   sorry
@@ -379,6 +389,7 @@ theorem observed_pair_exact (π : κ → ℝ) (hπ : ∀ i, 0 < π i)
     whiten π (observedPair π K θ t) = pairOperator S θ t := by
   sorry
 
+omit [DecidableEq κ] in
 theorem observed_pair_marginal (π : κ → ℝ) (K : ℝ → Matrix κ κ ℝ)
     (hrow : ∀ u i, ∑ j, K u i j = 1)
     (hstat : ∀ u j, ∑ i, π i * K u i j = π j)
@@ -402,10 +413,12 @@ theorem reversible_pair_marginal (π : κ → ℝ)
     ∑ j, observedPair π K θ t i j = π i := by
   sorry
 
+omit [DecidableEq κ] in
 theorem mean_add (π f g : κ → ℝ) :
     mean π (fun i => f i + g i) = mean π f + mean π g := by
   sorry
 
+omit [DecidableEq κ] in
 theorem mean_const_mul (π f : κ → ℝ) (a : ℝ) :
     mean π (fun i => a * f i) = a * mean π f := by
   sorry
@@ -558,6 +571,39 @@ theorem normalized_f81_rate (π : κ → ℝ) (hπ : ∑ i, π i = 1) (decay : �
 theorem f81_rate_from_normalization (π : κ → ℝ) (hπ : ∑ i, π i = 1) (decay : ℝ)
     (hn : weightedRate π (fun i j => decay * (π j - if i = j then 1 else 0)) = 1) :
     decay = 1 / (1 - ∑ i, (π i)^2) := by
+  sorry
+
+/-- Probability that at least two of three lineages survive a branch. -/
+def threeSurvival (c s : ℝ) : ℝ :=
+  Real.exp (-(3 * c) * s) +
+    ∫ x : ℝ in 0..s, 3 * c * Real.exp (-(3 * c) * x) * Real.exp (-c * (s - x))
+
+/-- Unfinished ingroup at the outgroup split, with internal durations b and s. -/
+def unfinished (c b s : ℝ) : ℝ :=
+  (1 - Real.exp (-c * b)) * Real.exp (-c * s) +
+  Real.exp (-c * b) * threeSurvival c s
+
+theorem three_survival_exact {c : ℝ} (hc : 0 < c) (s : ℝ) :
+    threeSurvival c s = (3 * Real.exp (-c * s) - Real.exp (-c * s) ^ 3) / 2 := by
+  sorry
+
+theorem unfinished_exact {c : ℝ} (hc : 0 < c) (b s : ℝ) :
+    unfinished c b s = Real.exp (-c * s) +
+      Real.exp (-c * b) * Real.exp (-c * s) * (1 - Real.exp (-c * s) ^ 2) / 2 := by
+  sorry
+
+theorem unfinished_bounds {c b s : ℝ} (hc : 0 < c) (hb : 0 ≤ b) (hs : 0 < s) :
+    0 < Real.exp (-c * s) ∧ Real.exp (-c * s) ≤ unfinished c b s ∧
+    unfinished c b s ≤ 3 * Real.exp (-c * s) / 2 ∧ unfinished c b s < 1 := by
+  sorry
+
+theorem unfinished_error {δ r r' : ℝ} (hδ : 0 ≤ δ) (p : ℝ)
+    (hr : r ∈ Icc (0 : ℝ) 1) (hr' : r' ∈ Icc (0 : ℝ) 1) :
+    |(1 - δ) * p + δ * r - ((1 - δ) * p + δ * r')| ≤ δ := by
+  sorry
+
+theorem separated_after_truncation {x y x' y' δ ε : ℝ} (hx : |x - x'| ≤ δ)
+    (hy : |y - y'| ≤ ε) (hgap : δ + ε < |x - y|) : x' ≠ y' := by
   sorry
 
 end ReversibleTimesChallenge

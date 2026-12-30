@@ -1,4 +1,8 @@
-import ReversibleTimes.Defs
+module
+
+public import ReversibleTimes.Defs
+
+@[expose] public section
 
 noncomputable section
 open Set MeasureTheory

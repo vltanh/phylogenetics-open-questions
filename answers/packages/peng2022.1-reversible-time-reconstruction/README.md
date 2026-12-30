@@ -18,11 +18,19 @@ probabilities and checks the reconstructed moments and pair marginals
 within numerical tolerance. Install its NumPy and SciPy dependencies
 with `python -m pip install -r algorithm/requirements.txt`.
 
-Run `lake build` in `lean/`. The 73 [verified targets](lean/palomar/ReversibleTimes/comparator.json)
+Run `lake build` in `lean/`. The [verified targets](lean/palomar/ReversibleTimes/comparator.json)
 cover literal pair and triple integrations, the matrix-log inverse,
 the two-rate inverse, the F81 classification and the third-contrast
-inverse. The paper explains the standard sampling-consistency and
-ultrametric reconstruction steps.
+inverse. A finite outgroup delay leaves a positive chance of an
+unfinished ingroup. The bound in the [proof map](docs/FORMALIZATION.md)
+controls the resulting error in single-site probabilities. The paper
+uses sampling consistency and ultrametric reconstruction to apply
+the inverses to the clock quartet.
+
+Run `python -B checks/verify.py` from the package directory for numerical
+quadrature and literal pruning tests. After the Lake build, run
+`python -B checks/comparator.py` for the transitive axiom check and
+kernel comparison.
 
 The [standalone archive](submission.zip) contains the manuscript,
 reference implementation, and Lean package. Verify it with

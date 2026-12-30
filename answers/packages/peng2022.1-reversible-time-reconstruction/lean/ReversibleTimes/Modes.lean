@@ -1,4 +1,8 @@
-import ReversibleTimes.Histories
+module
+
+public import ReversibleTimes.Histories
+
+@[expose] public section
 
 noncomputable section
 open Set
