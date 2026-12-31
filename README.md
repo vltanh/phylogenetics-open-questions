@@ -1,6 +1,6 @@
 # Counterexamples to Aldous's group-elimination conjecture
 
-[Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Proof guide](CLAIM_MAP.md) · [Credits](docs/CREDITS.md)
+[Hexagon preprint](https://hexagonmath.org/abs/2612.12089v2) · [Preprint source and Lean proofs](https://hexagonmath.org/src/2612.12089v2) · [Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Proof guide](CLAIM_MAP.md) · [Credits](docs/CREDITS.md)
 
 In [Conjecture 2](https://www.stat.berkeley.edu/~aldous/Papers/me69.pdf#page=9), David Aldous asked whether exchangeability and group elimination single out the Yule, uniform and comb models. The group is fixed before the tree is sampled. Conditioning on that group being a clade must preserve the entire labelled tree law on the complement.
 
