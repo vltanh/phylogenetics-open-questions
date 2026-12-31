@@ -1,6 +1,6 @@
 # Inconsistency of ASTRAL-Pro with correct rooting and tagging
 
-[Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Proof guide](CLAIM_MAP.md) · [Sources and priority](SOURCE_AUDIT.md) · [Credits](docs/CREDITS.md)
+[Hexagon preprint](https://hexagonmath.org/abs/2612.12525v2) · [Preprint source and Lean proofs](https://hexagonmath.org/src/2612.12525v2) · [Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Proof guide](CLAIM_MAP.md) · [Sources and priority](SOURCE_AUDIT.md) · [Credits](docs/CREDITS.md)
 
 [Conjecture 1 of Parsons, Liu, Dua, Markin and Molloy](https://www.biorxiv.org/content/10.64898/2026.01.20.700722v2) concerns exact maximization of the ASTRAL-Pro objective under DLCoal. The conjecture fails even with a common population size, contemporaneous tips and the true roots and tags. The result applies to the per-locus score of [Zhang et al.](https://doi.org/10.1093/molbev/msaa139) and to counting every accepted copy choice separately. The behavior of a search or rooting heuristic is a separate question.
 
