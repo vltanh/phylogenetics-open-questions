@@ -1,6 +1,6 @@
 # Pair elimination for Markov branching cladograms
 
-[Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Proof guide](CLAIM_MAP.md) · [Credits](docs/CREDITS.md)
+[Hexagon preprint](https://hexagonmath.org/abs/2612.12089v2) · [Preprint source and Lean proofs](https://hexagonmath.org/src/2612.12089v2) · [Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Proof guide](CLAIM_MAP.md) · [Credits](docs/CREDITS.md)
 
 For an exchangeable, sampling-consistent Markov branching family, conditioning a specified pair to be a cherry preserves the survivor law at every size exactly for the comb, uniform and Yule families. For every $N\ge 8$, the tests through $N$ force agreement through $N$ with a member of this list. A strictly positive splitting rule passes every group test through seven leaves but disagrees with the list on four leaves and fails a pair test at eight.
 
