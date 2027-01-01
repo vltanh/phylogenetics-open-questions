@@ -1,0 +1,957 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb}
+\usepackage[expansion=false]{microtype}
+\usepackage[letterpaper,textwidth=6.22in,textheight=8.8in,
+            headheight=14pt,headsep=18pt]{geometry}
+\usepackage[unicode,hidelinks,bookmarksnumbered=true,
+            bookmarksopen=true,bookmarksopenlevel=1]{hyperref}
+\setlength{\emergencystretch}{1.5em}
+\allowdisplaybreaks[1]
+\raggedbottom
+\setcounter{secnumdepth}{3}
+
+\newtheorem*{mainanswer}{Main theorem}
+\newtheorem{extension}{Theorem}
+\renewcommand{\theextension}{\Alph{extension}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\hypersetup{
+  pdftitle={Approximating phylogenetic likelihood by Steiner trees},
+  pdfauthor={Formal Phylogenetics},
+  pdfsubject={Approximation of marginal log likelihood over phylogenetic trees},
+  pdfkeywords={phylogenetics, maximum likelihood, Steiner tree, approximation algorithms}
+}
+\title[Phylogenetic likelihood and Steiner trees]{Approximating phylogenetic
+likelihood by Steiner trees}
+\author{Formal Phylogenetics}
+\subjclass[2020]{Primary 68W25. Secondary 92D15, 05C05, 62F10}
+\keywords{Phylogenetic tree, marginal likelihood, Steiner tree, approximation algorithm}
+\date{}
+
+\begin{document}
+\begin{abstract}
+Chor and Tuller asked whether one can approximate the minimum negative
+log likelihood of a phylogenetic tree within a constant factor. For
+binary characters with one flip probability per edge shared across sites,
+Foroughmand-Araabi and Goliaei obtained a factor of
+$2\log 4+\varepsilon$. We give a deterministic polynomial-time
+$(\log 4+\varepsilon)$-approximation for each fixed $\varepsilon>0$.
+More generally, a deterministic $\beta$-approximation for undirected
+Steiner tree gives a $(\beta+\varepsilon)$-approximation here.
+
+The difficulty is that the likelihood sums over unknown ancestral
+states. We distribute the resulting loss among edges so that every
+subtree can pay for its own observations. A graph algorithm can then
+use any part of a fitted tree.
+
+We extend the reduction to symmetric models of arbitrary alphabet
+size and to doubly stochastic transitions on a fixed alphabet. In the
+symmetric model, a spanning tree fitted from pairs alone has sharp
+factor $2(1-1/m)$ for the loss with the uniform root term removed,
+where $m$ is the number of taxa.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+\subsection{The question}
+In a sequence alignment we observe a row for each taxon. To score an
+evolutionary tree we sum over all possible sequences at its internal
+vertices. If we knew those sequences, the log loss would be a sum of
+separate edge costs. Summing over the sequences couples the edges.
+Can we still find a tree whose loss is within a constant factor of the minimum?
+
+Chor and Tuller asked this question in 2006
+\cite[\S6, p.~743]{ct}. Their model has two states. A fair root
+bit evolves down the tree by independent flips, with a probability
+$p_e\in[0,1/2]$ on edge $e$. Sites are independent and share the
+same edge probabilities. We fit both the topology and the probabilities
+to a fully observed alignment.
+
+Write $m\ge2$ for the number of taxa, $k\ge1$ for the number of
+sites and $P_T(x)$ for the probability of a column $x$ under a tree
+$T$ with its edge parameters. We minimize the modified loss
+\begin{equation}\label{eq:loss}
+ C_T=-\sum_{j=1}^k\log\bigl(2P_T(x^j)\bigr).
+\end{equation}
+Each summand is nonnegative because an observed leaf is uniform.
+A zero probability gives infinite loss. Our logarithms are natural.
+Chor and Tuller drop the factor $2^{-k}$ after their equation~(1)
+\cite[p.~728]{ct}, though it appears in their next display.
+Roch \cite[\S2, (1)]{roch} uses the normalization in~\eqref{eq:loss}.
+We give guarantees for this loss and for ordinary negative log
+likelihood, which adds $k\log 2$.
+
+\subsection{The answer}
+Foroughmand-Araabi and Goliaei \cite[Corollary~10]{fg} answered the
+existence question affirmatively. They approximate a best assignment
+of ancestral sequences and incur a factor of two in passing to
+marginal likelihood. We show how to dispense with this factor.
+
+In the graph Steiner tree problem one connects specified vertices
+called terminals by a tree of minimum edge cost. Other vertices may
+be used. We can transfer an approximation algorithm for this problem
+directly to~\eqref{eq:loss}.
+
+\begin{mainanswer}\label{thm:main}
+Suppose that undirected Steiner tree with positive rational edge costs
+admits a deterministic polynomial-time $\beta$-approximation.
+For every fixed $\varepsilon>0$, a deterministic polynomial-time
+algorithm returns a binary phylogeny and rational edge probabilities
+with
+\[
+ C_{\rm out}\le(\beta+\varepsilon)\min_T C_T.
+\]
+The same guarantee holds for ordinary negative log likelihood.
+In particular one may attain $\log 4+\varepsilon$.
+\end{mainanswer}
+
+The last assertion uses Byrka, Grandoni, Rothvo\ss\ and
+Sanit\`a \cite[Theorem~3]{bgrs} with part of the error allowance.
+It gives a constant for the joint optimization of topology and edge
+probabilities on general inputs. Equal columns may be supplied once
+with their multiplicities in binary. The guarantee is on the log loss.
+
+\subsection{Extensions}
+Does the transfer require binary characters? In the symmetric model
+on $r\ge2$ states, an edge changes state with probability
+$p_e\in[0,u]$, where $u=1-1/r$, and each different destination has
+probability $p_e/(r-1)$. The root is uniform. We replace $2$ by $r$
+in~\eqref{eq:loss} and restore $k\log r$ for ordinary loss.
+
+\begin{extension}[Alphabet size]\label{ext:symmetric}
+The main theorem holds for the symmetric model even with $r$ given
+in binary as part of the input.
+\end{extension}
+
+The states need not all have the same probability of change.
+A transition matrix with nonnegative entries and row and column
+sums one preserves the uniform distribution. Different edges can use
+different such matrices, with no common eigenvectors required beyond
+the constant direction.
+
+\begin{extension}[Doubly stochastic transitions]\label{ext:balanced}
+For each fixed $r$, the main theorem holds with an arbitrary doubly
+stochastic matrix on each oriented edge and a uniform root. The
+output matrices have rational entries.
+\end{extension}
+
+The reduction enumerates trees on small subsets. Its dependence on
+accuracy makes it expensive. What if we use only pairs? In the
+symmetric model compute a minimum spanning tree on the observed rows,
+with edge costs given by fitting the two rows alone. Make each
+branching taxon a leaf by attaching a copy on an identity edge, and
+resolve higher degrees with identity edges.
+
+\begin{extension}[Fitted spanning tree]\label{ext:mst}
+In the symmetric model this algorithm guarantees
+\[
+ C_{\rm out}\le 2(1-1/m)\min_T C_T.
+\]
+The factor is the supremum for this algorithm on positive modified
+optima at each fixed $m,r$. For ordinary loss the same upper bound
+holds, and the worst ratio tends to two as $m$ grows with $r$ fixed.
+\end{extension}
+
+\subsection{Prior work}
+Chor and Tuller \cite[\S3.3 and \S5]{ct05} gave a sparse-data
+guarantee conditional on optimal branch fitting and asked about
+general inputs. Their later paper \cite{ct} proved hardness of
+topology search. Roch \cite[Theorem~1]{roch} ruled out an approximation
+scheme for the modified loss unless $\mathrm P=\mathrm{NP}$.
+Approximating the edge fit on a prescribed tree is a separate problem,
+addressed for binary data by Foroughmand-Araabi and Goliaei
+\cite[Theorem~1]{fg}.
+
+Elias and Tuller \cite[\S4.2, Lemma~4.4 and Corollary~4.5]{et}
+used a spanning tree and a circular leaf tour for the ancestral
+criterion, which selects one best assignment of internal states.
+Foroughmand-Araabi and Goliaei \cite[Appendix~B and \S C.2]{fg}
+gave the fitted spanning-tree construction with factor four for
+marginal loss. Their stronger $2\log 4+\varepsilon$ guarantee
+\cite[\S C.3]{fg} forms a graph by joining small trees at observed
+taxa. We use that graph construction with prices computed from
+marginal losses.
+
+A stronger graph estimate immediately sharpens our guarantee.
+For example, Li, Zeng, Zhang and Zhang \cite[Theorem~1.1]{li}
+report a graph factor of $1.288$ in a recent preprint. Using their
+result in the main theorem gives $1.288+\varepsilon$ for phylogenies.
+
+\subsection{Proof strategy}
+A graph algorithm can use just part of a small tree. Consider a star
+on $A,B,C$ with hidden center $v$. The graph can connect $A$ to $B$
+through $v$ but reach $C$ by a separate edge from $B$.
+\begin{center}
+\setlength{\unitlength}{1pt}
+\begin{picture}(304,65)
+\put(12,12){\line(1,0){96}}
+\put(60,12){\line(0,1){40}}
+\put(60,12){\circle*{3.5}}
+\put(12,12){\circle{4}}\put(108,12){\circle{4}}\put(60,52){\circle{4}}
+\put(12,3){\makebox(0,0){$A$}}\put(108,3){\makebox(0,0){$B$}}
+\put(60,61){\makebox(0,0){$C$}}\put(60,3){\makebox(0,0){$v$}}
+\put(152,28){\makebox(0,0){$\longrightarrow$}}
+\put(196,12){\line(1,0){96}}
+\put(244,52){\line(6,-5){48}}
+\multiput(244,13)(0,5){8}{\line(0,1){2}}
+\put(244,12){\circle*{3.5}}
+\put(196,12){\circle{4}}\put(292,12){\circle{4}}\put(244,52){\circle{4}}
+\put(196,3){\makebox(0,0){$A$}}\put(292,3){\makebox(0,0){$B$}}
+\put(244,61){\makebox(0,0){$C$}}\put(244,3){\makebox(0,0){$v$}}
+\end{picture}
+\end{center}
+The graph omits the dotted arm. The price of the other arms must
+cover the marginal loss on $A,B$ alone. The same prices must work
+for every pair while adding up to the loss of the full star.
+
+We distribute the loss of any fitted tree among its edges so that the
+total is exact and every subtree pays for its own observations.
+The charge on an edge measures how much observing the data changes
+the conditional law of its lower endpoint. The same distribution
+of costs works twice. It lets us cut a comparator into small trees
+at low total cost and turn a solution of the graph problem back into
+a phylogeny. For pairs it lets us bound an entire leaf tour by twice
+the marginal loss.
+
+\section{Proof of the main theorem}
+
+\subsection{The loss on a restriction}
+We first prove the inequality that lets the graph algorithm use parts
+of trees. It needs only uniform marginals. We therefore work throughout
+this step with doubly stochastic matrices on $r$ states. Moving the root
+across an edge transposes that edge's matrix, since the joint probability
+of the endpoint states $a,b$ is $K(a,b)/r$. Matrix multiplication
+suppresses a vertex of degree two. In the symmetric model, writing
+$U$ for the uniform matrix, the allowed matrices are
+\[
+ K=\theta I+(1-\theta)U,\qquad \theta=1-p/u\in[0,1].
+\]
+Products multiply the $\theta$'s. Thus all our models permit both
+operations and contain the identity.
+
+We work with unrooted trees whose leaves are the distinct taxon
+labels. A binary tree has internal degree three. A single edge
+represents two taxa. Higher degrees can be resolved with identity
+edges. For a nonempty set $S$ of labels write $T[S]$ for its minimal
+subtree, including all edges before any suppression. Write
+\[
+ C_T(S)=-\sum_{j=1}^k\log\bigl(rP_T(X_S=x^j_S)\bigr)
+\]
+for the modified loss with only $S$ observed. Summing out unobserved
+branches gives this very loss on $T[S]$. In particular a singleton
+costs zero. We use $C_T$ when all labels are retained.
+
+\begin{lemma}[Allocation]\label{lem:allocation}
+For each fitted tree $T$ of finite loss there exist charges $w_e\ge0$
+such that
+\begin{equation}\label{eq:allocation}
+ \sum_{e\in T}w_e=C_T,\qquad
+ C_T(S)\le\sum_{e\in T[S]}w_e
+ \quad\text{for every nonempty }S.
+\end{equation}
+\end{lemma}
+
+We use conditional relative entropy, as in the posterior calculation
+of Foroughmand-Araabi and Goliaei \cite[Lemma~3]{fg}. We will need a
+bound for each possible restriction with the same charges. Here is
+the elementary log inequality used at a single edge.
+
+\begin{lemma}[Conditional log loss]\label{lem:mixture}
+Let $p$ be a probability vector and let $f\ge0$ have $F=\sum_b p_b f_b>0$.
+Put $q_b=p_bf_b/F$ and $c=-\log F+\sum_b q_b\log f_b$, omitting zero-weight
+terms. Then $c\ge0$. For any $g\ge0$ positive wherever $f$ is positive,
+\[
+ -\log\sum_b p_b g_b\le c+\sum_b q_b(-\log g_b),
+\]
+with equality for $g=f$.
+\end{lemma}
+\begin{proof}
+Write $G=\sum_b p_b g_b$, which is positive. On the support of $q$,
+apply $\log z\le z-1$ to $z=g_bF/(f_bG)$ and average. The weighted sum
+of these ratios is at most one since it is a partial sum of
+$p_b g_b/G$. Rearrangement gives the claim. Taking $g=1$ gives
+$c\ge0$, and the definition gives equality for $g=f$.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:allocation}]
+It suffices to treat one column. Root the tree at an observed leaf.
+A subtree with root $v$ sends a message $f(a)$, the probability of all
+observations below $v$ given state $a$ there. Include a constraint
+at $v$ if it is observed. Write $f_S$ for the message when only
+observations in $S$ are kept. A subtree with no retained observation
+sends the constant message one.
+
+Fix $a$ with $f(a)>0$. We construct charges of total $-\log f(a)$
+inside this subtree. They will satisfy two inequalities for every
+nonempty set $S$ of its observations.
+\begin{enumerate}
+\item The paths from $v$ to $S$ pay at least $-\log f_S(a)$.
+\item The minimal span of $S$ pays at least $-\log\sum_b f_S(b)$.
+\end{enumerate}
+The second inequality omits the common path above the span. This
+distinction is important when only one branch contains retained labels.
+
+For an observation at a single vertex both costs are zero. Joining
+branches at $v$ multiplies their messages at each state. Add their
+charges. This proves the first inequality. If both sides of a join
+contain observations in $S$, the paths in the first inequality
+form the span, and $\sum_b f_S(b)\ge f_S(a)$. If just one side
+contains them, its second inequality suffices since the other
+message is one.
+
+It remains to put an edge above a subtree. At state $a$ of the new
+root let $p_b=K(a,b)$ and use the child message $f$ in
+Lemma~\ref{lem:mixture}. Average the child allocations at $b$ with
+weights $q_b$ and charge the edge $c$. This is the relative entropy of
+$q$ with respect to $p$. The equality in that lemma gives the total.
+Apply its inequality to $g=f_S$ to prove the bound on root paths.
+The minimal span stays inside the child. Column sums one give
+\[
+ \sum_a\sum_b K(a,b)f_S(b)=\sum_b f_S(b),
+\]
+so averaging the child bounds suffices for the span as well.
+
+At the root observation only its prescribed state has positive
+message. Its conditional probability is therefore the modified
+probability $rP_T(x)$. The second inequality and addition over sites
+give~\eqref{eq:allocation}. With pattern counts one multiplies each
+column's charges by its multiplicity.
+\end{proof}
+
+\subsection{A connected cover by small trees}
+The point of~\eqref{eq:allocation} is that we can apply a theorem
+about ordinary weighted trees to a marginal likelihood. We give the
+power-of-two case of the restricted Steiner bound. Traub and
+Zenklusen \cite[Theorem~7.1]{tz} credit Du, Zhang and Feng \cite{dzf}
+for the upper bound. Borchers and Du \cite{bd} determined the sharp
+ratios. See also \cite[Theorem~1]{bgrs}.
+
+\begin{lemma}[Restricted cover]\label{lem:cover}
+Give a binary tree on $m$ labels nonnegative edge weights of total
+$W$. For $h\ge1$ an integer there is a family of at most $m-1$ blocks
+of labels, each of size between $2$ and $q=2^h$, such that the blocks
+cover all labels and are connected through shared labels. The sum of
+the weights of their spans, with repetitions, is at most $(1+1/h)W$.
+\end{lemma}
+\begin{proof}
+Root at an observed leaf of depth zero. Choose a uniform residue
+modulo $h$ and cut at all internal vertices at that depth residue.
+At a cut the upper piece ends and one lower piece starts, with both
+downward edges. The pieces partition the edges. Independently choose
+one child by a fair coin at each internal vertex. Following the
+chosen children from $v$ selects a descendant leaf $t(v)$.
+
+Extend a piece at each lower cut $v$ by the path down to $t(v)$.
+Take as its block these representatives and its original leaves.
+At each cut $v$ the lower piece also includes $t(v)$, by consistency
+of the choices. Thus the blocks are connected. Each piece below a cut
+has between $2$ and $2^h$ lower ends, with distinct representatives.
+The top piece includes the root and between $1$ and $2^{h-1}$ lower
+ends, since the root has one child. There are at most $m-2$ cuts.
+
+An edge is counted once before extension. An ancestor $j$ steps above
+its lower endpoint can add a copy only by being a cut and choosing
+the indicated $j$ child edges. This has probability $2^{-j}/h$ for
+each eligible ancestor. The expected extra load is at most
+$\sum_{j\ge1}2^{-j}/h=1/h$. The span of a block lies in its extended
+piece. Taking expectations gives the required choice.
+\end{proof}
+
+\subsection{A finite list of fitted components}
+We describe the algorithm with a rational $0<\xi\le1$ satisfying
+$5\beta\xi\le\varepsilon$. Choose $h\ge1/\xi$ and put
+$q=2^h$, $D=2q-3$. All are constants for fixed accuracy and graph
+approximation factor. A component is a binary phylogeny on a block of
+between $2$ and $q$ labels. It has at most $D$ edges. For every such
+block we enumerate its topologies and a finite list of rational fits.
+We require that for every real fit of finite loss $C$ the list contain
+a fit of loss at most
+\begin{equation}\label{eq:local}
+ (1+\xi)C+\xi/(4m).
+\end{equation}
+
+A grid of spacing proportional to $1/k$ would be too large for
+binary pattern counts. We first control rounding relative to the
+distance of a transition entry from either endpoint of $[0,1]$.
+
+\begin{lemma}[Loss on an entry grid]\label{lem:matrix}
+Take a component with $d$ edges and finite loss, and let
+$0\le\eta\le1$ with $4d\eta\le1$. Suppose that for every original
+transition entry $a$ the new entry is at least some $b\in[0,a]$
+satisfying
+\[
+ a-b\le(\eta/2)\min(b,1-b).
+\]
+Then the new component has modified loss at most $(1+8d\eta)$
+times the original loss.
+\end{lemma}
+\begin{proof}
+As $1-b\le2(1-a)$ and $b\le a$, one has
+$a-b\le\eta\min(a,1-a)\le 2\eta a(1-a)$.
+In one column, index compatible assignments by $u$ and let $a_{ue}$ be
+the original entry on edge $e$. Write $M_u=\prod_e a_{ue}$ and
+$\phi=\sum_u M_u>0$. Deleting an edge gives two components, each with
+an observed leaf. Hence
+$\sum_u\prod_{i\ne e}a_{ui}\le1$, the product of their modified
+probabilities. As $a(2-a)\le1$,
+$\sum_u M_u(1-a_{ue})\le1-\phi$. It is also at most $\phi$.
+
+For fixed $u$ set $z_e=2\eta(1-a_{ue})\in[0,1]$. The new entries
+$a'_{ue}$ satisfy
+\[
+ \prod_e a'_{ue}\ge M_u\prod_e(1-z_e)
+ \ge M_u\left(1-\sum_e z_e\right).
+\]
+Summing over $u$ shows that the new modified probability is at least
+$\phi-2d\eta\min(\phi,1-\phi)=\phi(1-t)$, where $0\le t\le1/2$.
+For $\phi\le1/2$ use $1\le2(1-\phi)$, and otherwise use $1/\phi\le2$.
+Both cases give $t\le4d\eta(1-\phi)$. Thus the loss increase is at most
+$2t\le8d\eta(-\log\phi)$ by $-\log(1-t)\le2t$ and $\log\phi\le\phi-1$.
+Sum over columns.
+\end{proof}
+
+\begin{lemma}[Fitting a component]\label{lem:fit}
+Suppose a component has $d\le D$ edges, $k$ columns and finite loss $C$.
+Use smoothing $\delta$ with $0<\delta\le1/2$ and rounding $\eta>0$ with
+$16\delta kD\le\xi/m$ and $16\eta D\le\xi$, where $0<\xi\le1$.
+Smoothing every matrix towards the uniform matrix and applying
+the entry grid of Lemma~\ref{lem:matrix} gives finite loss at most
+$(1+\xi)C+\xi/(4m)$.
+\end{lemma}
+\begin{proof}
+Each compatible assignment retains at least $(1-\delta)^d$ times
+its probability. The smoothed column loss is at most the original
+loss plus $2d\delta$, using $-\log(1-\delta)\le2\delta$.
+Apply Lemma~\ref{lem:matrix} after smoothing. Summing over the
+columns gives $(1+8d\eta)(C+2dk\delta)$, at most
+$(1+\xi/2)(C+\xi/(8m))$. Nonnegativity of $C$ gives the bound.
+\end{proof}
+
+Use $\eta=\xi/(16D)$ and $\delta=\xi/(16kmD)$.
+Smoothing means replacing $K$ by $(1-\delta)K+\delta U$.
+On a rational interval $[l,v]\subset(0,1)$ form a mesh starting at
+$l$ by the rule
+\begin{equation}\label{eq:grid}
+ t\longmapsto\min\{v,t+(\eta/2)\min(t,1-t)\}.
+\end{equation}
+Round down to the largest grid point at most the entry. This satisfies
+the gap in Lemma~\ref{lem:matrix}. The number of points is
+$O(1+\eta^{-1}(\log(1/l)+\log(1/(1-v))))$.
+Indeed $t$ first grows geometrically, then $1-t$ decreases
+geometrically, until the final cap. Each step is affine with fixed
+rational coefficients on its half of the interval. The bit lengths
+grow at most linearly in the number of steps, apart from the bit
+lengths of the endpoints.
+
+In the binary model a smoothed diagonal entry lies in
+$[1/2,1-\delta/2]$. Enumerate this grid independently on each
+component edge, taking the other entry to be its complement.
+Rounding the diagonal down only increases the other entry. Thus
+Lemma~\ref{lem:fit} proves~\eqref{eq:local}. Every listed matrix has
+strictly positive entries.
+
+\subsection{From components to a graph}
+We need prices on individual edges because the graph algorithm is free
+to use just a connected portion of a component.
+
+\begin{lemma}[Pricing the edges]\label{lem:prices}
+Let $U$ be a fitted component with $d$ edges and finite loss. Let $\delta>0$
+and let $b_A$ be upper estimates for the losses $C_U(A)$ with error at most
+$\delta$, for all sets $A$ of at least two of its labels. The program
+\[
+ \min\sum_e y_e,\qquad
+ y_e\ge\delta,\qquad
+ \sum_{e\in U[A]}y_e\ge b_A
+\]
+has optimum at most $C_U+d\delta$.
+\end{lemma}
+\begin{proof}
+Add $\delta$ to each charge in Lemma~\ref{lem:allocation}. Each constrained
+span has at least one edge, so the resulting vector satisfies all constraints.
+\end{proof}
+
+For each listed component apply Lemma~\ref{lem:prices} with lower
+bound $\rho=\xi/(2mD)$. Use rational estimates with error at most
+$\rho$ and solve the program over the rationals. Make a copy of the
+component with these edge prices. Identify all copies of a taxon,
+keeping the other vertices private to their respective copies. The
+taxa are the terminals of the resulting graph. If edges are parallel,
+keep a cheapest copy and its identity. This preserves connectivity
+and can only decrease the price of a proposed connection. Prices are
+strictly positive and every pair of terminals has a connection.
+
+Take any comparator $T$ of finite loss. For each block $S$, suppress
+degree-two vertices in $T[S]$ to get a component of loss $C_T(S)$.
+By~\eqref{eq:local} and Lemma~\ref{lem:prices} some listed copy connects
+$S$ for at most $(1+\xi)C_T(S)+\xi/m$.
+
+\begin{lemma}[Cost in the graph]\label{lem:graph}
+Suppose that for every block $S$ of size between $2$ and $q$ the graph
+connects its terminals at cost at most $(1+\xi) C_T(S)+\xi/m$.
+Then any $\beta$-approximate Steiner tree costs at most
+$\beta((1+\xi)^2 C_T+\xi)$ provided $1/h\le\xi$ and $q=2^h$.
+\end{lemma}
+\begin{proof}
+Apply the weighted cover of Lemma~\ref{lem:cover} to the charges in
+Lemma~\ref{lem:allocation}. For each block take a connecting edge set at
+the stated cost. Their union connects all terminals, since any cut
+separating terminals separates a pair in some block. Nonnegative prices
+make its cost at most the sum over the blocks, even if some edges occur
+more than once. The sum of $C_T(S)$ over the cover is at most
+$(1+\xi)C_T$ by the two lemmas. There are at most $m$ blocks. The
+approximation guarantee gives the bound.
+\end{proof}
+
+\subsection{From a graph tree to a phylogeny}
+Run the graph algorithm. Repeatedly remove nonterminal leaves.
+This preserves terminal connectivity and never increases cost.
+
+\begin{lemma}[Decoding]\label{lem:decode}
+The pruned tree gives a phylogeny of modified loss at most its price.
+\end{lemma}
+\begin{proof}
+In the graph tree, take the maximal connected parts belonging to a single
+component. Their edge sets partition the selected edges. Every part has
+only terminals as leaves, by privacy of the internal vertices and pruning.
+Thus its edges form exactly the span of its terminal set $A$ within that
+component, even when the graph tree uses several parts of the component.
+Its modified loss is $C_U(A)$ and is covered by the prices of those
+edges by the constraints in Lemma~\ref{lem:prices}. The parts meet only in prescribed states, so the sum over hidden
+states factors. For each column the modified probability is the product
+of the modified probabilities of the parts. Taking negative logarithms
+and interchanging the sums gives the asserted inequality.
+\end{proof}
+
+For clarity, orient the graph tree away from a terminal. Within each
+part transpose any reversed matrices. A part has its own hidden
+vertices and the product of its transition entries has no root factor.
+Thus even a terminal shared by many parts contributes no extra
+normalization. To obtain the required binary tree, suppress hidden
+vertices of degree two. Where a taxon is a branching vertex, give it a
+pendant copy by an identity edge and move the label to the copy.
+Resolve higher degrees by identity edges. In the sum over states,
+each such edge forces equality at its endpoints. These operations
+preserve the loss.
+
+\subsection{Accuracy and bit complexity}
+If all columns are constant, identity edges give zero modified loss.
+Otherwise one column contains a specified disagreement. The pair
+probability with the root factor removed is at most $1/2$, since
+multiplication preserves the binary family. Consequently $C_T\ge
+\log 2>1/2$ for every comparator. The following implication isolates
+what the construction needs from the model.
+
+\begin{proposition}[Transfer]\label{prop:transfer}
+Suppose the component lists satisfy~\eqref{eq:local}, the allocation
+and decoding lemmas apply, and $C_T\ge1/2$. Then the constructed
+output satisfies $C_{\rm out}\le(\beta+\varepsilon)C_T$.
+\end{proposition}
+\begin{proof}
+Apply Lemmas~\ref{lem:graph} and~\ref{lem:decode} to obtain
+\[
+ C_{\rm out}\le\beta\bigl((1+\xi)^2C_T+\xi\bigr)
+ \le\beta(1+5\xi)C_T\le(\beta+\varepsilon)C_T.
+\]
+Here $\xi^2\le\xi$ and $\xi\le2\xi C_T$.
+\end{proof}
+
+\begin{proof}[Proof of the main theorem]
+Apply Proposition~\ref{prop:transfer} to every comparator in the
+positive case. A minimum exists by compactness and continuity of the
+likelihood on each of finitely many binary topologies. Restoring the
+root loss preserves every factor at least one.
+
+There are $O(m^q)$ blocks. For each block the number of topologies
+is bounded in terms of $q$, and the grid size is polynomial in the
+input length. Only a bounded number of parameters are chosen per
+component. For each of its restrictions and each supplied pattern
+compute the modified probability by summing over the internal states.
+On a bounded component and fixed alphabet this is rational arithmetic
+of polynomial bit length.
+
+To get the required upper estimates, approximate each negative log
+from above with error at most $\rho/k$, then sum with multiplicities.
+For a positive rational argument, shift by a power of two to $z\in[1,2]$.
+In the series
+\[
+ \log z=2\sum_{j\ge0}\frac{1}{2j+1}
+ \left(\frac{z-1}{z+1}\right)^{2j+1}
+\]
+successive terms decrease by a factor of at least nine when $z>1$.
+The same formula bounds $\log 2$. Allow for its integer multiplier
+when bounding the total tail. The exponent of the shift is bounded
+by the bit length of the rational. Rational partial sums with geometric
+tail bounds therefore give enclosing intervals of the required width
+in polynomial time.
+
+The price program has constant dimension and a bounded number of
+constraints. It has a minimizing vertex since it is feasible with
+positive lower bounds on every variable and bounded cost sublevel
+sets. Enumerating vertices yields rational prices of polynomial
+bit length. The graph algorithm thus receives a polynomial-size
+instance. Products of rational transition matrices on paths also
+have polynomial bit length, as one can use the product of the edge
+denominators. This proves the running-time and output claims.
+\end{proof}
+
+\section{When the alphabet is part of the input}
+
+\begin{proof}[Proof of Theorem~\ref{ext:symmetric}]
+The issue is how to evaluate a small tree when even one row of its
+transition matrix might be too large to write down. A transition
+matrix in this model is specified by its common diagonal entry. The smoothed diagonal lies
+in $[1/r,1-\delta u]$. Use~\eqref{eq:grid} on this interval. Rounding
+down increases every off-diagonal entry. Lemma~\ref{lem:fit} applies,
+and the grid size is polynomial in $\log r$ and the input length.
+Path products use the single coefficient $\theta$. A specified
+disagreement has modified probability at most $u/(r-1)=1/r$, so
+the same zero test and lower bound apply.
+
+For a column on a component let $s\le q$ be the number of states it
+uses. Keep these states individually and group all remaining states
+into a single class if that class is nonempty. Conditional likelihoods
+of a subtree agree for every possible starting state in that class,
+by symmetry. From a named state the transition probability into the
+class is $(r-s)p/(r-1)$. From the class the probability to each named
+state is $p/(r-1)$ and that to the class is $1-sp/(r-1)$. Propagate
+the messages on these classes, multiplying the class term by $r-s$
+when summing over the root states. This computes each probability with
+a bounded number of rational operations. The remaining steps of
+Section~2, including Proposition~\ref{prop:transfer}, apply.
+\end{proof}
+
+\section{Doubly stochastic evolution}
+
+Here the alphabet size is fixed. The construction in Section~2 uses
+transposition and multiplication, which preserve double stochasticity.
+We must build the finite lists without losing these constraints. We
+must also recognize zero loss, since a deterministic permutation can
+give a change with certainty.
+
+\begin{lemma}[Completing a grid matrix]\label{lem:fill}
+A nonnegative matrix $L$ with row and column sums at most one is
+dominated entrywise by a doubly stochastic matrix on the same states.
+\end{lemma}
+\begin{proof}
+Let $a_i,b_j$ be the row and column deficits, respectively.
+Their totals are equal to a common $s$. If $s=0$, all deficits vanish.
+Otherwise add $a_i b_j/s$ to entry $ij$. The sums increase by the
+required amounts.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{ext:balanced}]
+Use the same smoothing, so every entry lies between $\delta/r$ and
+$1-\delta/r$. Enumerate arrays of points of~\eqref{eq:grid} on this
+interval, discarding those whose row or column sums exceed one.
+Complete each remaining array by Lemma~\ref{lem:fill}. The entrywise
+floors of any smoothed matrix occur on this list before completion.
+Completion only increases entries, so Lemma~\ref{lem:fit} gives the
+required accuracy. The number of entries per matrix is fixed.
+Prices and the graph tree can be computed as before.
+
+For each pair of rows consider the relation between their states
+across the observed columns. If every such relation is a partial
+bijection, use a star with the first row at its center. On each
+edge extend the corresponding partial bijection to a permutation.
+The first row is attached by an identity edge. The modified probability
+of every column is one.
+
+Otherwise some pair, in one of the two orientations, contains the
+same initial state followed by two different states in two columns.
+The corresponding entries of its path matrix sum to at most one.
+Their product is at most $1/4$. The modified probabilities of the
+full columns are bounded above by these entries, so $C_T\ge\log 4$.
+This proves the converse to the zero test and supplies the gap for
+Proposition~\ref{prop:transfer}.
+\end{proof}
+
+\section{What the fitted spanning tree guarantees}
+
+\subsection{Computing the tree from Hamming distances}
+For two taxa at Hamming distance $d$ the pair loss depends only on
+$d$, the alphabet size and the alignment length. For a change probability $p$ write
+\[
+ L_d(p)=-(k-d)\log(1-p)-d\log(p/(r-1)),
+\]
+where a zero count contributes zero. We first verify the formula
+for a pair inside an arbitrary fitted tree.
+
+\begin{lemma}[Pair marginals]\label{lem:paths}
+In the symmetric model the marginal channel for an ordered pair of
+taxa is symmetric, with a common change probability $p\in[0,u]$ over
+all sites. Its modified loss is $L_d(p)$.
+\end{lemma}
+\begin{proof}
+Write $U$ for the uniform matrix. The kernels
+$\theta I+(1-\theta)U$, $0\le\theta\le1$, are doubly stochastic.
+Multiplication multiplies $\theta$ since $U^2=U$.
+Erase the other observations. An empty branch has message one, while
+a branch carrying just one observation has the path kernel evaluated
+at its observed endpoint, by induction from the identity. At the fork
+where the pair separates, the sum of the product of these messages is
+the entry of their composed path kernel, by symmetry. Higher edges
+leave the sum unchanged by column stochasticity. This argument includes
+the case where an observation sits at the fork. For a repeated taxon
+the entry is one, as given by the empty path. With $\theta$ the product
+on the path take $p=u(1-\theta)$. Every pair observation has positive
+mass when the full column does, as in Lemma~\ref{lem:allocation}.
+A disagreement therefore implies $p>0$.
+Summing the negative logs gives the claim.
+\end{proof}
+\begin{lemma}[Fitting a pair]\label{lem:pair}
+For $d$ disagreements in $k$ sites, $p_d=\min(d/k,u)$ minimizes
+$L_d$ on $[0,u]$.
+The order of $W_d=L_d(p_d)$, including ties, is the order of
+$\min(rd,(r-1)k)$.
+\end{lemma}
+\begin{proof}
+If $d=0$ the minimum is zero at zero. For $d>0$ the loss at zero is
+infinite. Put $a=p_d>0$. The tangent inequality for the logarithm gives
+\[
+ L_d(p)-L_d(a)\ \ge\
+ (p-a)\left(\frac{k-d}{1-a}-\frac d a\right)
+ =\frac{(p-a)(ka-d)}{a(1-a)}.
+\]
+The last expression is zero if $a=d/k$, and otherwise both numerator
+factors are nonpositive. The inequality is strict for $p\ne a$ because
+$d>0$. For $d<l$, evaluate both losses at $p_l$. Their difference
+$L_l(p_l)-L_d(p_l)$ is $(l-d)\log((r-1)(1-p_l)/p_l)$, nonnegative
+and strictly positive if $p_l<u$. When $p_l=u$ and $p_d<u$, uniqueness
+for $d$ gives strictness as well. Once both fits are clipped the weights
+are $k\log r$. These alternatives give the stated order.
+\end{proof}
+
+Use the integer keys of Lemma~\ref{lem:pair} in a minimum spanning
+tree algorithm. The cut rule uses only the order, so the result is
+minimum for $W_d$. Fit $p_d$ on each selected edge. With $n$ supplied
+patterns the Hamming counts require $O(m^2 n)$ integer operations,
+and dense Prim takes $O(m^2)$ key comparisons. There is no logarithm
+to evaluate. Each key has $O(\log(rk+1))$ bits.
+
+\subsection{Comparison with a marginal optimum}
+The classical leaf-tour argument uses a weighted tree. Here we can
+supply its weights by Lemma~\ref{lem:allocation}. The relevant property
+of the tour is part of Semple and Steel's characterization
+\cite[Theorem~3.2]{ss}.
+
+\begin{lemma}[Circular order]\label{lem:tour}
+There is a cyclic enumeration of the taxa in which the consecutive
+paths use each edge at most twice.
+\end{lemma}
+\begin{proof}
+Read the leaves from left to right, starting at the root observation.
+For each edge its child subtree forms a contiguous block, by recursive
+concatenation of the leaf lists. A path between two leaves uses that
+edge only if exactly one of them belongs to this block. In cyclic order
+the only possible crossings are just before the block and at its last
+leaf. They are distinct positions even when the tree has two leaves.
+\end{proof}
+
+\begin{lemma}[Opening the tour]\label{lem:delete}
+Deleting any one occurrence from the cyclic list of consecutive pairs
+leaves a connected graph.
+\end{lemma}
+\begin{proof}
+A cut missed by the remaining pairs has constant indicator along
+each of them. A cyclic shift preserves the sum of the indicators,
+so the values agree also across the deleted pair. The indicator is
+therefore constant around the cycle.
+\end{proof}
+
+\begin{proof}[Proof of the bound in Theorem~\ref{ext:mst}]
+Take the cyclic order of Lemma~\ref{lem:tour} on any comparator $T$
+of finite loss. Let $S_j$ be the pair starting at position $j$ and
+$d_j$ its distance in the data. Lemmas~\ref{lem:paths}, \ref{lem:pair}
+and~\ref{lem:allocation} give
+\begin{equation}\label{eq:tourcost}
+ \sum_{j=1}^m W_{d_j}\le\sum_{j=1}^m C_T(S_j)
+ \le\sum_{j=1}^m\sum_{e\in T[S_j]} w_e\le2C_T,
+\end{equation}
+where $w_e$ on the right are the comparator charges. Deleting a
+heaviest pair saves at least the average weight. By
+Lemma~\ref{lem:delete} the minimum spanning tree costs at most the
+remaining sum, hence at most $2(1-1/m)C_T$.
+
+In the binary realization each internal vertex has its state fixed by
+an observed row and the identity edges. Thus for each column the sum
+over assignments gives the product of the fitted pair entries. The
+entries are positive on observed columns. Summing their negative logs
+over sites gives exactly the fitted weights. Adding the common root
+cost preserves the factor.
+\end{proof}
+
+\subsection{Sharpness}
+Tuffley and Steel \cite[\S6.4]{ts} studied the effect of adding constant
+sites on the relation between parsimony and likelihood. For the next
+comparison it suffices to keep one summand of a star likelihood.
+
+\begin{proof}[Proof of sharpness in Theorem~\ref{ext:mst}]
+Take $k\ge\max(m,4)$. Include a column for each taxon that has state
+one there and zero elsewhere. Fill the remaining columns with zeros.
+Each pair disagrees twice, so the algorithm pays $(m-1)W_2$. In the
+star with all pendant probabilities $1/k$, keep the term with center
+state zero at each column. Its contribution to the modified likelihood over all columns is
+\[
+ (1-1/k)^{m(k-1)}[k(r-1)]^{-m}.
+\]
+The star costs at most $mW_1$, also after binary resolution or
+suppression of the center for $m=2$.
+
+For fixed $a=1,2$ the cost is
+\[
+ W_a=(k-a)(-\log(1-a/k))+a\log k+a\log(r-1)-a\log a.
+\]
+The first term is between zero and $a$, by $\log z\le z-1$
+applied to $1/(1-a/k)$. Thus $W_a/\log k\to a$ and
+\begin{equation}\label{eq:limit}
+ \lim_{k\to\infty}\frac{(m-1)W_2}{mW_1}=2(1-1/m).
+\end{equation}
+This lower bound on the limiting ratio matches the upper bound.
+For ordinary loss take $m=k\to\infty$. The added $k\log r$ is
+negligible compared with $k\log k$, giving the limit two.
+\end{proof}
+
+\section{Discussion}
+
+\subsection{Mathematical implications and limitations}
+The sum over ancestral states can reduce the loss relative to a best
+assignment. The edge charges retain that reduction, even if the graph
+algorithm uses only part of a fitted tree. The singleton example shows
+why using only observed rows as vertices eventually costs a factor
+of two. The graph reduction can instead select hidden vertices whose
+states are summed out.
+
+Uniform marginals enter when we remove the common path above a set of
+observations. With nonuniform marginals the transpose need not give
+the reverse transition, and the unweighted sum in the allocation
+proof need not be preserved. Theorems~\ref{ext:symmetric}
+and~\ref{ext:balanced} also use closure under composing edges.
+An arbitrary doubly stochastic matrix need not come from a
+continuous-time substitution process. A molecular clock would
+add constraints between edges that the component fits ignore.
+
+\subsection{Open questions and promising directions}
+Can one attain a factor $2-c$ for some fixed $c>0$ independent of
+$m$, with running time comparable to the spanning-tree algorithm?
+A natural test is to fit triples. Each triple allows a hidden branching
+point, and there are only $\binom m3$ choices of its leaves.
+One would need a fast way to fit each triple and to choose among
+overlapping triples while controlling the total loss.
+
+Can the allocation be extended to a specified nonuniform stationary
+distribution? A possible starting point is to charge a subtree
+for the distribution of the state at its highest vertex as well
+as for its edges. The extra terms must be controlled whenever two
+components meet at the same observed taxon.
+
+\subsection{AI usage}
+The-Anh Vu-Le directed the research. AI tools developed the proofs,
+wrote the article and software, and formalized the mathematical
+arguments. Separate AI reviews examined prior work, the proofs,
+the formal statements and the exposition. No human verification of
+the mathematics is claimed.
+
+\subsection{Lean formalization}
+The Lean library \cite{lean} defines likelihoods by recursive
+conditional probabilities. It proves the allocation for doubly
+stochastic trees, including pattern multiplicities. It proves the
+rounding bounds for finite sums over compatible assignments given
+the probability and edge-deletion bounds, matrix completion, and
+feasibility of the price inequalities. It proves the graph comparison
+and transfer given the restricted cover, the local connection bound,
+the gap, the graph approximation guarantee and the partition and
+factorization of the decoded tree.
+
+For Theorem~\ref{ext:mst} Lean constructs the tour, derives the pair
+law, verifies clipping and the key order, and proves the approximation
+given a minimum connected edge set and a tree realizing its fitted
+product. It verifies the limit in~\eqref{eq:limit}. The graph
+constructions, geometric cover argument, zero tests, rational algorithms
+and complexity analysis are on paper, as are the realization by identity
+edges, the singleton construction and the growing-size sharpness argument.
+
+\begin{thebibliography}{99}
+
+\bibitem{bd}
+A.~Borchers and D.-Z.~Du, \emph{The $k$-Steiner ratio in graphs},
+SIAM J. Comput. \textbf{26} (1997), 857--869.
+\doi{10.1137/S0097539795281086}.
+
+\bibitem{bgrs}
+J.~Byrka, F.~Grandoni, T.~Rothvo\ss\ and L.~Sanit\`a,
+\emph{Steiner tree approximation via iterative randomized rounding},
+J. ACM \textbf{60} (2013), no.~1, Art.~6.
+\doi{10.1145/2432622.2432628}.
+
+\bibitem{ct05}
+B.~Chor and T.~Tuller,
+\emph{Maximum likelihood of evolutionary trees: hardness and approximation},
+Bioinformatics \textbf{21} (2005), suppl.~1, i97--i106.
+\doi{10.1093/bioinformatics/bti1027}.
+
+\bibitem{ct}
+B.~Chor and T.~Tuller, \emph{Finding a maximum likelihood tree is hard},
+J. ACM \textbf{53} (2006), 722--744.
+\doi{10.1145/1183907.1183909}.
+
+\bibitem{dzf}
+D.-Z.~Du, Y.~Zhang and Q.~Feng,
+\emph{On better heuristic for Euclidean Steiner minimum trees},
+Proc. 32nd Annual Symposium on Foundations of Computer Science,
+IEEE Computer Society, 1991, 431--439. \doi{10.1109/SFCS.1991.185402}.
+
+\bibitem{et}
+I.~Elias and T.~Tuller,
+\emph{Reconstruction of ancestral genomic sequences using likelihood},
+J. Comput. Biol. \textbf{14} (2007), 216--237.
+\doi{10.1089/cmb.2006.0101}.
+
+\bibitem{lean}
+Formal Phylogenetics, \emph{Approximating phylogenetic likelihood by
+Steiner trees}, Lean formalization, 2027.
+\href{https://github.com/vltanh/phylogenetics-open-questions/tree/744598a16d9ae868793609d0a57f99d6f3c65e93/answers/packages/chor2006.1-marginal-likelihood-mst/lean}{GitHub, commit \texttt{744598a16d}}.
+
+\bibitem{fg}
+M.-H.~Foroughmand-Araabi and S.~Goliaei, \emph{Small maximum likelihood
+on fixed Cavender--Farris--Neyman trees: an approximation scheme and
+limits to fully polynomial approximation}, preprint, 2026.
+\arxiv{2611.15784v1}.
+
+\bibitem{li}
+A.~Li, J.~Zeng, I.~Zhang and S.~Zhang,
+\emph{An improved Steiner tree approximation algorithm},
+preprint, 2026. \arxiv{2612.27841v1}.
+
+\bibitem{roch}
+S.~Roch, \emph{A short proof that phylogenetic tree reconstruction by
+maximum likelihood is hard}, IEEE/ACM Trans. Comput. Biol. Bioinform.
+\textbf{3} (2006), 92--94. \doi{10.1109/TCBB.2006.4}.
+
+\bibitem{ss}
+C.~Semple and M.~Steel, \emph{Cyclic permutations and evolutionary trees},
+Adv. Appl. Math. \textbf{32} (2004), 669--680.
+\doi{10.1016/S0196-8858(03)00098-8}.
+
+\bibitem{tz}
+V.~Traub and R.~Zenklusen, \emph{Better-than-2 approximations for
+weighted tree augmentation and applications to Steiner tree},
+J. ACM \textbf{72} (2025), no.~2, Art.~16. \doi{10.1145/3722101}.
+
+\bibitem{ts}
+C.~Tuffley and M.~Steel, \emph{Links between maximum likelihood and maximum
+parsimony under a simple model of site substitution},
+Bull. Math. Biol. \textbf{59} (1997), 581--607.
+\doi{10.1007/BF02459467}.
+
+\end{thebibliography}
+\end{document}
