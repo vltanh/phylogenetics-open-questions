@@ -100,6 +100,10 @@ public import EditRadius.Backward
 public import EditRadius.Piece
 public import EditRadius.Single
 public import EditRadius.Logging
+public import EditRadius.Stitch
+public import EditRadius.Assemble
+public import EditRadius.FullSplit
+public import EditRadius.Away
 
 @[expose] public noncomputable section
 
