@@ -10,6 +10,7 @@ namespace HammingPartitions
 
 variable {m n k r : ℕ}
 
+/-- Probability of an ambiguous fibre. Paper `prop:experiment`. -/
 theorem hamming_decoder_probability (p : Alignment n k r → ℝ) (hp : law p)
     (order : Fin m → Fin n) (γ : ℝ) (hγ : 0 < γ) (h1 : γ ≤ 1)
     (hs : spread p order γ) (hk : 1 ≤ k) (hr : 2 ≤ r) :
@@ -24,6 +25,7 @@ theorem hamming_decoder_probability (p : Alignment n k r → ℝ) (hp : law p)
     · exact le_rfl
     · exact hp.1 x
 
+/-- Comparison of the experiments under conditional spread. Paper `prop:experiment`. -/
 theorem hamming_experiment (n k r : ℕ) (hk : 1 ≤ k) (hr : 2 ≤ r) :
     ∃ K : Counts n → Alignment n k r → ℝ, kernel K ∧
       ∀ p : Alignment n k r → ℝ, law p → orbitInvariant p →

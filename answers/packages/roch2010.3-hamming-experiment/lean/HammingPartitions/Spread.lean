@@ -49,6 +49,7 @@ private lemma varying_pair (v : Coefficient k r) (s t : Fin k) (hst : s ≠ t)
   · exact sub_ne_zero.mp ((h₁ c).symm ▸ sub_ne_zero.mpr hab)
   · exact sub_ne_zero.mp (h₂.symm ▸ sub_ne_zero.mpr hcd)
 
+/-- An offending completion on at most two sites. Paper `lem:local`. -/
 theorem local_obstruction (v : Coefficient k r) (hk : 1 ≤ k)
     (hv : ¬ ∀ w, bit (ev v w)) :
     ∃ s t : Fin k, ∀ w : Word k r, ∃ w', outside s t w' = outside s t w ∧ ¬ bit (ev v w') := by
@@ -84,6 +85,7 @@ lemma spread_mass_total {Ω W : Type} [Fintype Ω] [Fintype W] (p : Ω → ℝ)
   refine Finset.sum_congr rfl fun x _ => ?_
   by_cases hx : C x <;> simp [hx]
 
+/-- Survival of a fixed additive function. Paper `lem:local`. -/
 theorem test_bound (p : Alignment n k r → ℝ) (hp : law p)
     (order : Fin m → Fin n) (γ : ℝ) (hs : spread p order γ)
     (i : Fin m) (z : Alignment m k r) (v : Coefficient k r) (hk : 1 ≤ k)

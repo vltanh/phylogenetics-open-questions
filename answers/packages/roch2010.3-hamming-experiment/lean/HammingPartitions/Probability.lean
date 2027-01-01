@@ -201,6 +201,7 @@ private lemma survival_bound (p : Alignment n k r → ℝ) (hp : law p)
     rw [pow_succ]
     exact le_of_eq (by ring)
 
+/-- Dimension induction for a finite sample of words. Paper `lem:dimension`. -/
 theorem randomized_span_rigidity (p : Alignment n k r → ℝ) (hp : law p)
     (order : Fin m → Fin n) (γ : ℝ) (hγ : 0 < γ) (h1 : γ ≤ 1)
     (hs : spread p order γ) (hk : 1 ≤ k) :

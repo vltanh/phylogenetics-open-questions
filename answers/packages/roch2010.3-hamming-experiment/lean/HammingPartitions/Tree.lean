@@ -10,6 +10,7 @@ namespace HammingPartitions
 
 variable {m n e k r : ℕ}
 
+/-- Finite experiment bound for ordered paths. Paper `main`. -/
 theorem tree_experiment (n k r : ℕ) (hk : 1 ≤ k) (hr : 2 ≤ r) :
     ∃ K : Counts n → Alignment n k r → ℝ, kernel K ∧
     ∀ (e : ℕ) (path : Paths n e) (u : Fin e → ℝ), (∀ a, u a ∈ Set.Icc (0 : ℝ) 1) →

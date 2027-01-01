@@ -164,7 +164,7 @@ private lemma fresh_origin {path : Paths n e} {order : Fin m → Fin n}
     intro j hj he
     exact hdis j hj a (List.mem_of_find?_eq_some ha) (List.mem_of_find?_eq_some (he.trans hi))
 
-/-- A fresh path segment supplies a uniform lower bound for each conditional letter mass. -/
+/-- A fresh path segment supplies a uniform lower bound for each conditional letter mass. Paper `lem:tree`. -/
 theorem symmetric_tree (path : Paths n e) (u : Fin e → ℝ)
     (hu : ∀ a, u a ∈ Set.Icc (0 : ℝ) 1) (hr : 2 ≤ r)
     (order : Fin m → Fin n) (τ : ℝ) (hf : freshPaths path u order τ) :

@@ -43,7 +43,7 @@ private theorem orbit_counts {x y : Alignment n k r}
       Equiv.apply_symm_apply] using ht
 
 /-- On an identified fibre the count likelihood differs from the alignment likelihood
-by the size of the orbit, independently of the model parameter. -/
+by the size of the orbit, independently of the model parameter. Paper `lem:simulate`. -/
 theorem orbit_likelihood (p : Alignment n k r → ℝ) (hp : orbitInvariant p)
     (x : Alignment n k r) (hx : identified x) :
     mass p (fun y => hamming x = hamming y) =
@@ -111,7 +111,7 @@ private theorem loss_range {Ω : Type} [Fintype Ω] {q loss : Ω → ℝ} (hq : 
     _ = 1 := hq.2
 
 /-- Sampling the orbit of any chosen preimage gives a single simulation kernel
-for all invariant laws. Its risk error is at most the mass of ambiguous fibres. -/
+for all invariant laws. Its risk error is at most the mass of ambiguous fibres. Paper `lem:simulate`. -/
 theorem hamming_risk_transfer (n k r : ℕ) (hr : 2 ≤ r) :
     ∃ K : Counts n → Alignment n k r → ℝ, kernel K ∧
       ∀ p : Alignment n k r → ℝ, law p → orbitInvariant p →

@@ -80,6 +80,7 @@ private lemma iid_spread (q : Column n r → ℝ) (hq : law q)
     · simpa [d, D, B, H, hu] using hf i (fun j => z j u) (w u)
     · simp [d, D, B, hu]
 
+/-- From independent sites to conditional spread. Paper `lem:tree`. -/
 theorem iid_experiment (q : Column n r → ℝ) (hq : law q) (hs : symmetric q)
     (k : ℕ) (order : Fin m → Fin n) (δ : ℝ) (hδ : 0 < δ) (h1 : δ ≤ 1)
     (hf : freshLaw q order δ) :

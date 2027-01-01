@@ -55,6 +55,7 @@ private theorem mask_one (u : Fin e → ℝ) (a : Fin e) (f : Mask e → ℝ)
     ite_eq_left hc, zero_add, hf _ _ heq, ← add_mul, ← mul_assoc,
     ← mask_pair u a _ _ hb hc heq]
 
+/-- Independent marks and functions of the complementary edges. Paper `lem:tree`. -/
 theorem mask_independence (u : Fin e → ℝ) (hu : ∀ a, u a ∈ Set.Icc (0 : ℝ) 1) :
     law (maskMass u) ∧
     ∀ (S : Finset (Fin e)) (f : Mask e → ℝ),

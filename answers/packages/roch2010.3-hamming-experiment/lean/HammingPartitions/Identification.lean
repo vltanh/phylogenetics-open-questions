@@ -297,7 +297,7 @@ private lemma isometry_orbit {x y : Alignment n k r} {F : Word k r → Word k r}
   exact (congrFun (hF i) t).symm.trans (repr t (x i))
 
 /-- On a good sample, equal Hamming counts determine the alignment up to
-site order and independent letter permutations. -/
+site order and independent letter permutations. Paper `lem:orbit`. -/
 theorem hamming_identifies_partitions (x : Alignment n k r)
     (hk : 1 ≤ k) (hr : 2 ≤ r) (hx : good x) : identified x := by
   intro y h
