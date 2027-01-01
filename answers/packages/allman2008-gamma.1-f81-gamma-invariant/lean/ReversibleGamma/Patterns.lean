@@ -138,7 +138,15 @@ theorem siteLaw_injective {S : Type*} [DecidableEq S] [Fintype S] (colors : Fin 
   subst ρ
   have hw : exactWeights (moments r g s) = exactWeights (moments k h t) := by
     refine tricolor_mixture colors π hp _ _ ?_ eq
-    sorry
+    obtain ⟨u,us,ut⟩ : ∃ u : Split, s ≠ u ∧ t ≠ u :=
+      (by decide : ∀ i j : Split, ∃ v : Split, i ≠ v ∧ j ≠ v) s t
+    have absent (v : Split) (hv : v ≠ u) (x : Geometry) (p : Rates) :
+        exactWeights (moments p x v) (displayedPart u) = 0 := by
+      have diff : ∀ m : Part → ℝ, exactWeights m (displayedPart u) = m (displayedPart u) - m 14 :=
+        by intro m; cases u <;> rfl
+      rw [diff]
+      simp only [moments, span_other x hv, span_all, sub_self]
+    exact ⟨u, (absent _ us _ _).trans (absent _ ut _ _).symm⟩
   have hm := congrArg cumulative hw
   simp only [cumulative_exact] at hm
   exact ⟨rfl, from_moments r k g h s t hs ht hm⟩
