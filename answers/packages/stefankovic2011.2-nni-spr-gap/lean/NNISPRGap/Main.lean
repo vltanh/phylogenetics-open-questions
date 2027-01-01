@@ -10,3 +10,4 @@ public import NNISPRGap.Chernoff
 public import NNISPRGap.Parameters
 public import NNISPRGap.Stable
 public import NNISPRGap.Scored
+public import NNISPRGap.Regraft

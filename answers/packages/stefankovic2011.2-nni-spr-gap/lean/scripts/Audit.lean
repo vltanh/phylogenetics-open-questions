@@ -6,6 +6,7 @@ import all NNISPRGap.BasicEstimates
 import all NNISPRGap.Bath
 import all NNISPRGap.Boxes
 import all NNISPRGap.Chernoff
+import all NNISPRGap.Convolution
 import all NNISPRGap.Core
 import all NNISPRGap.Drift
 import all NNISPRGap.Factors
@@ -16,7 +17,9 @@ import all NNISPRGap.Model
 import all NNISPRGap.Parameters
 import all NNISPRGap.Product
 import all NNISPRGap.Profile
+import all NNISPRGap.Prune
 import all NNISPRGap.Rare
+import all NNISPRGap.Regraft
 import all NNISPRGap.Resample
 import all NNISPRGap.Sampling
 import all NNISPRGap.Scale
@@ -26,8 +29,10 @@ import all NNISPRGap.Small
 import all NNISPRGap.Solution
 import all NNISPRGap.Stable
 import all NNISPRGap.Support
+import all NNISPRGap.Suppress
 import all NNISPRGap.Trap
 import all NNISPRGap.Volume
+import all NNISPRGap.Zero
 
 /-! Inspect every local declaration, including auxiliary and private declarations. -/
 
@@ -83,3 +88,6 @@ end Audit
 #print axioms NNISPRGapChallenge.constant_site
 #print axioms NNISPRGapChallenge.retained_site
 #print axioms NNISPRGapChallenge.universal_site
+#print axioms NNISPRGapChallenge.sum_increments
+#print axioms NNISPRGapChallenge.collapse_site
+#print axioms NNISPRGapChallenge.projection_site

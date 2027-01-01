@@ -180,4 +180,20 @@ theorem universal_site {E X : Type} [Fintype E] {n : ℕ} (q : Scale n)
     Real.exp (-3*(n:ℝ)*q.L) ≤ site f a x := by
   exact @NNISPRGap.universal_site E X _ n q f hf x a ha hl hu
 
+theorem sum_increments (p r : ℝ) (h : Letter → ℝ) :
+    (∑ u, change p u * ∑ v, change r v * h (u + v)) = ∑ t, change (merged p r) t * h t := by
+  exact @NNISPRGap.sum_increments p r h
+
+theorem collapse_site {E X : Type} [Fintype E] {a : E → ℝ} (ha : legal a)
+    {B : Finset E} {i j : E} (hi : i ∉ B) (hj : j ∈ B) (g : Report E X) (x : X) :
+    site (fun z => g (zeroOn B (joinAt i j z))) a x =
+      site (g ∘ zeroOn B) (suppress i j a) x := by
+  exact @NNISPRGap.collapse_site E X _ a ha B i j hi hj g x
+
+theorem projection_site {E X : Type} [Fintype E] {n : ℕ} (q : Scale n)
+    (hm : Fintype.card E ≤ 2*n) {f g : Report E X} {x : X} {a b : E → ℝ}
+    (ha : legal a) (hb : legal b) (hB : total b ≤ q.H) (h : projection f g q.s a b x) :
+    Real.exp (-1/(n:ℝ)) * site f a x ≤ site g b x := by
+  exact @NNISPRGap.projection_site E X _ n q hm f g x a b ha hb hB h
+
 end NNISPRGapChallenge

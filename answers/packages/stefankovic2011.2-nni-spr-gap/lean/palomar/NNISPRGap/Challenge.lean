@@ -214,6 +214,31 @@ def cutRealization {E X : Type} [Fintype E] (f g : Report E X)
 
 end NNISPRGap
 
+namespace NNISPRGap
+
+open MeasureTheory
+
+open scoped Classical
+
+def merged (p r : ℝ) : ℝ := p+r-4*p*r/3
+
+def zeroOn {E : Type} (B : Finset E) (z : E → Letter) : E → Letter :=
+  fun i => if i ∈ B then 0 else z i
+
+def joinAt {E : Type} (i j : E) (z : E → Letter) : E → Letter :=
+  Function.update z i (z i + z j)
+
+def suppress {E : Type} (i j : E) (a : E → ℝ) : E → ℝ :=
+  Function.update a i (merged (a i) (a j))
+
+def projection {E X : Type} (f g : Report E X) (s : ℝ) (a b : E → ℝ) (x : X) : Prop :=
+  ∃ (B : Finset E) (i j : E), i ∉ B ∧ j ∈ B ∧
+    (∀ z, f z = x → g (zeroOn B (joinAt i j z)) = x) ∧
+    ∀ e ∉ B, b e = suppress i j a e ∨ b e = max (suppress i j a e) s
+
+
+end NNISPRGap
+
 open NNISPRGap
 
 namespace NNISPRGapChallenge
@@ -388,6 +413,22 @@ theorem universal_site {E X : Type} [Fintype E] {n : ℕ} (q : Scale n)
     {f : Report E X} (hf : reachable n f) (x : X) {a : E → ℝ} (ha : legal a)
     (hl : ∀ e, q.δ ≤ a e) (hu : total a ≤ q.H) :
     Real.exp (-3*(n:ℝ)*q.L) ≤ site f a x := by
+  sorry
+
+theorem sum_increments (p r : ℝ) (h : Letter → ℝ) :
+    (∑ u, change p u * ∑ v, change r v * h (u + v)) = ∑ t, change (merged p r) t * h t := by
+  sorry
+
+theorem collapse_site {E X : Type} [Fintype E] {a : E → ℝ} (ha : legal a)
+    {B : Finset E} {i j : E} (hi : i ∉ B) (hj : j ∈ B) (g : Report E X) (x : X) :
+    site (fun z => g (zeroOn B (joinAt i j z))) a x =
+      site (g ∘ zeroOn B) (suppress i j a) x := by
+  sorry
+
+theorem projection_site {E X : Type} [Fintype E] {n : ℕ} (q : Scale n)
+    (hm : Fintype.card E ≤ 2*n) {f g : Report E X} {x : X} {a b : E → ℝ}
+    (ha : legal a) (hb : legal b) (hB : total b ≤ q.H) (h : projection f g q.s a b x) :
+    Real.exp (-1/(n:ℝ)) * site f a x ≤ site g b x := by
   sorry
 
 end NNISPRGapChallenge
