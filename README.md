@@ -1,6 +1,6 @@
 # Four taxa identify the GTR model with gamma rates and invariant sites
 
-[Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Source audit](SOURCE_AUDIT.md) · [Proof guide](CLAIM_MAP.md) · [Formal audit](docs/REPORT.md) · [Credits](docs/CREDITS.md)
+[Hexagon preprint](https://hexagonmath.org/abs/2701.00464v1) · [Preprint source and Lean proofs](https://hexagonmath.org/src/2701.00464v1) · [Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Source audit](SOURCE_AUDIT.md) · [Proof guide](CLAIM_MAP.md) · [Formal audit](docs/REPORT.md) · [Credits](docs/CREDITS.md)
 
 A full quartet identifies the unrooted tree, branch lengths, stationary composition, normalized reversible generator, continuous gamma shape and invariant fraction. The result holds for every alphabet with at least three states. It allows repeated eigenvalues, stars and zero pendants when distances between distinct leaves are positive. The two site classes share a composition. In the equal-input subfamily the invariant class may have a different composition.
 
