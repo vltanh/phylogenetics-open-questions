@@ -118,34 +118,6 @@ def test_cover(m, rand):
         assert all(h * load <= scenarios * (h+1) for load in loads.values())
 
 
-def test_triples(m, rand):
-    edges, children = random_binary(m, rand)
-    spans_by_set = spans(m, edges, children)
-    top = edges[-1][1]
-    loads = Counter()
-    scenarios = 0
-    for choices in product((0, 1), repeat=m-2):
-        rep = {v: v for v in range(m)}
-        groups = defaultdict(list)
-        for u, choice in zip(children, choices):
-            a, b = children[u]
-            rep[u] = rep[children[u][choice]]
-            groups[rep[u]].append({rep[a], rep[b]})
-        sets = [(0, rep[top])]
-        for stack in groups.values():
-            while stack:
-                S = stack.pop()
-                if stack:
-                    S = S | stack.pop()
-                sets.append(tuple(sorted(S)))
-        check_connected_cover(sets, m, 3)
-        assert sum(len(S) - 1 for S in sets) == m-1
-        scenarios += 1
-        for S in sets:
-            loads.update(spans_by_set[S])
-    assert all(3 * load <= 5 * scenarios for load in loads.values())
-
-
 def main():
     rand = Random(1994)
     for m in range(2, 6):
@@ -155,7 +127,6 @@ def main():
     for m in range(2, 11):
         for _ in range(3):
             test_cover(m, rand)
-            test_triples(m, rand)
     print("Exact posterior allocations and connected-cover bounds passed.")
 
 

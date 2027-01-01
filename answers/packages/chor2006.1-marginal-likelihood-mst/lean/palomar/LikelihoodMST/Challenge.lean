@@ -214,7 +214,7 @@ theorem marginal_transfer {I E A J G V B F : Type} [Fintype I] [Fintype E] [Fint
     (P : B → J → ℝ) (hpos : ∀ b j, 0 < P b j)
     (hpaid : ∀ b, (∑ j, -Real.log (P b j)) ≤ ∑ g ∈ part b, price g)
     (t' : Tree I F) (K' : F → A → A → ℝ)
-    (hobs : observations t' = (Finset.univ : Finset I).val) (hbal : Balanced K')
+    (_hobs : observations t' = (Finset.univ : Finset I).val) (_hbal : Balanced K')
     (hdecode : ∀ j, mass K' (X j) Finset.univ t' = ∏ b, P b j)
     (root : ℝ) (hroot : 0 ≤ root) :
     Links endpts label out Finset.univ ∧
@@ -262,7 +262,7 @@ theorem spanning_bound {I E F A J : Type} [Fintype I] [Fintype E] [Fintype A] [F
     (K : E → A → A → ℝ) (hK : Balanced K) (X : J → I → A) (i : I) (u : Tree I E)
     (h : ∀ j, 0 < mass K (X j) Finset.univ (.join (.here i) u))
     (m r k : ℕ) (hm : 2 ≤ m) (hr : 2 ≤ r) (hk : 0 < k)
-    (hrA : r = Fintype.card A) (hkJ : k = Fintype.card J)
+    (_hrA : r = Fintype.card A) (hkJ : k = Fintype.card J)
     (order : Fin m ≃ I)
     (hload : ∀ e : E, (Finset.univ.filter fun z =>
       e ∈ spanEdges {(around order z).1, (around order z).2} (.join (.here i) u)).card ≤ 2)
@@ -273,7 +273,7 @@ theorem spanning_bound {I E F A J : Type} [Fintype I] [Fintype E] [Fintype A] [F
     (hmin : ∀ H : Finset (I × I), Links id id H (Finset.univ : Finset I) →
         (∑ g ∈ D, W g) ≤ ∑ g ∈ H, W g)
     (t' : Tree I F) (K' : F → A → A → ℝ)
-    (hobs : observations t' = (Finset.univ : Finset I).val) (hbal : Balanced K')
+    (_hobs : observations t' = (Finset.univ : Finset I).val) (_hbal : Balanced K')
     (hlift : ∀ j, mass K' (X j) Finset.univ t' = ∏ g ∈ D, fittedEntry r k X g j)
     (root : ℝ) (hroot : 0 ≤ root) :
     Links id id D (Finset.univ : Finset I) ∧

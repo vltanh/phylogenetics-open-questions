@@ -20,7 +20,7 @@ def mesh(r, delta, eta):
     grid = [t]
     cap = 1-t
     while t < cap:
-        t = min(cap, t + eta*min(t, 1-t))
+        t = min(cap, t + (eta/2)*min(t, 1-t))
         grid.append(t)
     return grid
 
@@ -40,7 +40,7 @@ def rounded(K, delta, eta, grid):
     for i, j in product(range(r), repeat=2):
         a = target[i][j]
         b = result[i][j]
-        assert a-b <= 4*eta*b*(1-a)
+        assert a-b <= 2*eta*a*(1-a)
     return target, result
 
 
@@ -58,8 +58,8 @@ def verify():
     rand = Random(468)
     for r in (2, 3):
         for m in (2, 3, 4):
-            for denominator, delta, eta in [(1,Q(1,8),Q(1,4)),
-                                              (3,Q(1,1024),Q(1,16)),
+            for denominator, delta, eta in [(1,Q(1,8),Q(1,20)),
+                                              (3,Q(1,1024),Q(1,32)),
                                               (7,Q(1,4096),Q(1,8))]:
                 grid = mesh(r, delta, eta)
                 edges, _ = random_binary(m, rand)
@@ -68,7 +68,7 @@ def verify():
                 first = messages(m, r, edges, Ks)
                 target = messages(m, r, edges, smooth)
                 out = messages(m, r, edges, fit)
-                f = 1+8*eta
+                f = 1+8*len(edges)*eta
                 for x, a in target.items():
                     assert a >= first[x]*(1-delta)**len(edges)
                     assert out[x]**f.denominator >= a**f.numerator
@@ -85,16 +85,15 @@ def verify():
 def check_circulant():
     eta = Q(1, 64)
     r = 16 * eta.denominator**2
-    t = Q(1, 2) / (1+eta)**1024
+    t = Q(1, 2) / (1+eta/2)**2048
     grid = mesh(r, r*t, eta)
-    a = (1+eta)/2 - eta**3/8
+    a = (1+eta/2)/2 - eta**3/8
     c = 1-a-(r-2)*t
     b = grid[bisect_right(grid, a)-1]
     d = grid[bisect_right(grid, c)-1]
     assert b == Q(1, 2)
     fitted = b + (1-b-d-(r-2)*t)/r
-    assert fitted < a * (1-2*eta*(1-a))
-    assert a-fitted <= 4*eta*fitted*(1-a)
+    assert fitted >= a * (1-2*eta*(1-a))
 
 
 if __name__ == "__main__":

@@ -27,13 +27,38 @@ theorem marginal_transfer {I E A J G V B F : Type} [Fintype I] [Fintype E] [Fint
     (P : B → J → ℝ) (hpos : ∀ b j, 0 < P b j)
     (hpaid : ∀ b, (∑ j, -Real.log (P b j)) ≤ ∑ g ∈ part b, price g)
     (t' : Tree I F) (K' : F → A → A → ℝ)
-    (hobs : observations t' = (Finset.univ : Finset I).val) (hbal : Balanced K')
+    (_hobs : observations t' = (Finset.univ : Finset I).val) (_hbal : Balanced K')
     (hdecode : ∀ j, mass K' (X j) Finset.univ t' = ∏ b, P b j)
     (root : ℝ) (hroot : 0 ≤ root) :
     Links endpts label out Finset.univ ∧
     (∀ j, 0 < mass K' (X j) Finset.univ t') ∧
     loss K' X Finset.univ t' + root ≤
       (β + ε) * (loss K X Finset.univ (.join (.here i) u) + root) := by
-  sorry
+  let t := Tree.join (.here i) u
+  let L := loss K X Finset.univ t
+  obtain ⟨w, hw⟩ := allocate K hK X i u h
+  have bound := graph_transfer t (fun s => loss K X s t) w hw q ξ β hξ
+    (by linarith) hres endpts label price hprice hblocks out hgraph
+  have costs := decode_parts price out part split hd P hpos hpaid
+  have fitCost : loss K' X Finset.univ t' ≤ ∑ g ∈ out, price g := by
+    simpa only [loss, hdecode] using costs
+  refine ⟨hlinks, fun j => ?_, ?_⟩
+  · rw [hdecode]
+    exact Finset.prod_pos fun b _ => hpos b j
+  change 1/2 ≤ L at hgap
+  have hL : 0 ≤ L := by linarith
+  have small : (1 + ξ)^2 * L + ξ ≤ (1 + 5 * ξ) * L := by
+    have t1 := mul_nonneg (mul_nonneg hξ (sub_nonneg.mpr hx)) hL
+    have t2 := mul_nonneg hξ (sub_nonneg.mpr hgap)
+    nlinarith only [t1, t2]
+  have hscale : β * (1 + 5 * ξ) ≤ β + ε := by linarith only [he]
+  have hrootScale : 1 ≤ β + ε := by nlinarith
+  have total : loss K' X Finset.univ t' ≤ (β + ε) * L :=
+    calc
+      _ ≤ β * ((1 + ξ)^2 * L + ξ) := fitCost.trans bound
+      _ ≤ β * ((1 + 5 * ξ) * L) := mul_le_mul_of_nonneg_left small (by linarith)
+      _ ≤ (β + ε) * L := by rw [← mul_assoc]; exact mul_le_mul_of_nonneg_right hscale hL
+  rw [mul_add]
+  exact add_le_add total (le_mul_of_one_le_left hroot hrootScale)
 
 end LikelihoodMST
