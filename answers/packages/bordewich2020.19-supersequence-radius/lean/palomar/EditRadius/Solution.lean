@@ -69,6 +69,10 @@ public import EditRadius.Colors
 public import EditRadius.Motion
 public import EditRadius.Framing
 public import EditRadius.Shift
+public import EditRadius.Stages
+public import EditRadius.MovingStage
+public import EditRadius.Order
+public import EditRadius.Rolling
 
 @[expose] public noncomputable section
 
