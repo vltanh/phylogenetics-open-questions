@@ -17,10 +17,27 @@ theorem transfer_distance {W : Word} {A : Finset ℕ} {r : ℕ} {s t z : List Ev
       traceKeys (partitionGrid W r) 0 t)
     (d : lev (write 0 W s) (write 0 W z) ≤ r) :
     lev (write 0 W t) (write 0 W z) ≤ lev (write 0 W s) (write 0 W z) := by
-  sorry
+  obtain ⟨v, rfl, rfl, ok⟩ := pair_up hs ht size hp hk
+  simp only [List.length_map] at size opt
+  obtain ⟨w, sub, fix, saving⟩ := reduce_segments ok hs hz sz opt size d
+  have short := sub.length_le
+  have source := legal_sublist (sub.map Prod.fst) hs
+  have target := legal_sublist (sub.map Prod.snd) ht
+  have close := Nat.le_of_add_le_add_right ((Nat.add_le_add_left short _).trans saving)
+  have cost := fixed_segments_cost (coupled_sub ok sub) fix source target hz sz
+    (short.trans size) (close.trans d)
+  have restore := sub_cost (sub.map Prod.snd) ht
+  simp only [List.length_map] at restore
+  apply (lev_triangle _ (write 0 W (rights w)) _).trans
+  rw [lev_symm _ (write 0 W (rights w))]
+  simp only [lefts, rights] at cost saving ⊢
+  omega
 
 theorem anchor_transfers (W : Word) (A : Finset ℕ) (r : ℕ) (X : Word) :
     transfers (partitionGrid W r) r W A X := by
-  sorry
+  intro s t z hs opt size ht hz sz hp hk b hb path
+  obtain ⟨legalZ, rfl, _⟩ := hz
+  have d := (lev_iff ..).mpr path
+  exact (lev_iff ..).mp ((transfer_distance hs ht legalZ sz opt size hp hk (d.trans hb)).trans d)
 
 end EditRadius
