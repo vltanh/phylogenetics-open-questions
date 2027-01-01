@@ -5,6 +5,7 @@ import all CriticalCensus.Boundary
 import all CriticalCensus.Centering
 import all CriticalCensus.Coercive
 import all CriticalCensus.Composition
+import all CriticalCensus.Crossing
 import all CriticalCensus.Decay
 import all CriticalCensus.Defs
 import all CriticalCensus.Density
@@ -22,7 +23,9 @@ import all CriticalCensus.Modulus
 import all CriticalCensus.Moments
 import all CriticalCensus.Noise
 import all CriticalCensus.Normal
+import all CriticalCensus.PairLaw
 import all CriticalCensus.Profile
+import all CriticalCensus.Projection
 import all CriticalCensus.Reach
 import all CriticalCensus.Replacement
 import all CriticalCensus.Rotation
@@ -36,6 +39,7 @@ import all CriticalCensus.Spectrum
 import all CriticalCensus.Squares
 import all CriticalCensus.Stride
 import all CriticalCensus.Survival
+import all CriticalCensus.Tilt
 import all CriticalCensus.Transfer
 import all CriticalCensus.Transient
 import all CriticalCensus.Translate
