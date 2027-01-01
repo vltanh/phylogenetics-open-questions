@@ -3,6 +3,7 @@ module
 public meta import Lean.Elab.Command
 import all CriticalCensus.Boundary
 import all CriticalCensus.Centering
+import all CriticalCensus.Coercive
 import all CriticalCensus.Decay
 import all CriticalCensus.Defs
 import all CriticalCensus.Duality
@@ -12,15 +13,18 @@ import all CriticalCensus.Forest
 import all CriticalCensus.Main
 import all CriticalCensus.Mixing
 import all CriticalCensus.Moments
+import all CriticalCensus.Noise
 import all CriticalCensus.Normal
 import all CriticalCensus.Profile
 import all CriticalCensus.Replacement
 import all CriticalCensus.Rotation
 import all CriticalCensus.Sharp
 import all CriticalCensus.Solution
+import all CriticalCensus.Spectrum
 import all CriticalCensus.Stride
 import all CriticalCensus.Survival
 import all CriticalCensus.Transfer
+import all CriticalCensus.Visibility
 
 /-! Inspect every local declaration, including auxiliary and private declarations. -/
 

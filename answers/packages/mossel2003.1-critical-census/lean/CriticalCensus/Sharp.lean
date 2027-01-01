@@ -67,14 +67,17 @@ private theorem covariance_symm {d : ℕ} (M : Channel (d+1)) (π : Vec (d+1)) :
 theorem critical_distance {d b H : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
     {θ C : ℝ} {decode : ℕ → Vec d → Counts (d+1)}
     (hd : 0 < d) (hb : 2 ≤ b) (hH : 0 < H) (hM : Stochastic M)
-    (hs : spectralBound (dual b M)) (ho : observed (dual b M) (innovation M π) H)
+    (hbound : Below b M) (hpow : ∀ i j, 0 < (M ^ H) i j)
     (ht : 0 < θ) (ht' : θ < 1) (hc : 1 ≤ C)
     (hD : Decodes b H M π decode) (hL : BlockEstimate b H M π θ C decode)
-    (hp : Primitive M) (hπ : Stationary M π) (hG : GaussianRules (dual b M) (innovation M π) H C)
+    (hπ : Stationary M π) (hG : GaussianRules (dual b M) (innovation M π) H C)
     (hR : RoundedProfile b H (dual b M) (innovation M π) π C decode)
-    (he : Critical (dual b M)) :
+    (hcrit : AtBoundary b M) :
     ∃ (i j : Fin (d+1)) (c : ℝ), 0 < c ∧ ∃ N : ℕ, ∀ n ≥ N,
       c / Real.sqrt ((n:ℝ)+1) ≤ distance b M n i j := by
+  have hp : Primitive M := ⟨H, hH, hpow⟩
+  have he := (reduced_spectrum hb hM hp hπ).2 hcrit
+  have ho := visible hd hb hM hπ hpow
   let B := dual b M
   let W := innovation M π
   obtain ⟨a,u,v,c, hci, hmode⟩ := critical_mode B W he
@@ -83,7 +86,7 @@ theorem critical_distance {d b H : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
   let L := min (Real.sqrt (c / (1+w))) 1
   have hl : 0 < L := by unfold L; positivity
   obtain ⟨g, hg, hgauss⟩ := normal_lower
-  obtain ⟨D,hD',hprofile⟩ := census_profile hd hb hH hM hs ho ht ht' hc hD hL hp hπ hG hR
+  obtain ⟨D,hD',hprofile⟩ := census_profile hd hb hH hM hbound hpow ht ht' hc hD hL hπ hG hR
   obtain ⟨N, hN⟩ := signal_large (mul_pos hg hl) hD'
   refine ⟨a.castSucc, Fin.last d, g*L/2, by positivity, max N H, ?_⟩
   intro n hn

@@ -1,7 +1,8 @@
 module
 
 public import CriticalCensus.Centering
-public import CriticalCensus.Energy
+public import CriticalCensus.Visibility
+public import CriticalCensus.Spectrum
 
 @[expose] public noncomputable section
 
@@ -75,13 +76,16 @@ private theorem forest_error {q b : ℕ} {M : Channel q}
 theorem census_gaussian {d b H : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
     {θ C : ℝ} {decode : ℕ → Vec d → Counts (d+1)}
     (hd : 0 < d) (hb : 2 ≤ b) (hH : 0 < H) (hM : Stochastic M)
-    (hs : spectralBound (dual b M)) (ho : observed (dual b M) (innovation M π) H)
+    (hbound : Below b M) (hpow : ∀ i j, 0 < (M ^ H) i j)
     (ht : 0 < θ) (ht' : θ < 1) (hc : 1 ≤ C)
     (hD : Decodes b H M π decode) (hL : BlockEstimate b H M π θ C decode)
-    (hp : Primitive M) (hπ : Stationary M π) (hG : GaussianRules (dual b M) (innovation M π) H C) :
+    (hπ : Stationary M π) (hG : GaussianRules (dual b M) (innovation M π) H C) :
     ∃ D : ℝ, 0 < D ∧ ∀ n ≥ H, ∀ i f, box f →
       |law b M n i f - transition (dual b M) (innovation M π) n (f ∘ decode n)
         (centered b π 0 [i])| ≤ D / ((n:ℝ)+1) := by
+  have hp : Primitive M := ⟨H, hH, hpow⟩
+  have hs := (reduced_spectrum hb hM hp hπ).1 hbound
+  have ho := visible hd hb hM hπ hpow
   obtain ⟨K, hk, hK⟩ := control_energy hd _ _ hH hs ho
   let B := dual b M
   let W := innovation M π

@@ -161,4 +161,13 @@ def moment {q : ℕ} (b : ℕ) (M : Channel q) (a : Fin q) (z : ℝ)
 def Critical {d : ℕ} (B : Channel d) : Prop :=
   ∃ z ∈ spectrum ℂ (B.map Complex.ofReal), ‖z‖ = 1
 
+def Below {q : ℕ} (b : ℕ) (M : Channel q) : Prop :=
+  ∀ z ∈ spectrum ℂ (M.map Complex.ofReal), z ≠ 1 → b * ‖z‖ ^ 2 ≤ 1
+
+def AtBoundary {q : ℕ} (b : ℕ) (M : Channel q) : Prop :=
+  ∃ z ∈ spectrum ℂ (M.map Complex.ofReal), z ≠ 1 ∧ b * ‖z‖ ^ 2 = 1
+
+def lifted {d : ℕ} (v : Vec d) : Vec (d+1) :=
+  Fin.lastCases 0 v
+
 end CriticalCensus
