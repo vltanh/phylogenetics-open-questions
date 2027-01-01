@@ -14,7 +14,7 @@ private theorem continuous_form {d : ℕ} (V : Channel d) : Continuous (form V) 
 private theorem continuous_bell {d : ℕ} (V : Channel d) : Continuous (bell V) :=
   ((continuous_form V⁻¹).neg.div_const 2).rexp
 
-private theorem form_coercive {d : ℕ} {V : Channel d} (hd : 0 < d) (hV : V.PosDef) :
+theorem form_coercive {d : ℕ} {V : Channel d} (hd : 0 < d) (hV : V.PosDef) :
     ∃ c : ℝ, 0 < c ∧ ∀ v, c * ‖v‖^2 ≤ form V v := by
   have : Nonempty (Fin d) := ⟨⟨0, hd⟩⟩
   obtain ⟨u, hu, hmin⟩ := (isCompact_sphere (0 : Vec d) 1).exists_isMinOn
