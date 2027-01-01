@@ -80,6 +80,10 @@ public import EditRadius.Minimum
 public import EditRadius.EligibleCount
 public import EditRadius.Far
 public import EditRadius.Eligible
+public import EditRadius.Lists
+public import EditRadius.Space
+public import EditRadius.Starts
+public import EditRadius.Placement
 
 @[expose] public noncomputable section
 
@@ -414,5 +418,21 @@ theorem median_segments {I : Type} [Fintype I] [Nonempty I] {W X : Word} {T : I 
     (hz : ∀ i, optimumScript W (T i) A (z i)) (sz : ∀ i, (z i).length ≤ 2*r) :
     ∀ e ∈ s, seg W r e.pos ∈ eligibleSegments W r z := by
   exact @EditRadius.median_segments I _ _ W X T A r s z opt dist hs size hz sz
+
+theorem template_bound (W : Word) (r : ℕ) (K A : Finset ℕ) (hk : K.card ≤ segmentBound r) :
+    (listsOf (slotsOf W r K A) r).card ≤ templateBound r A.card := by
+  exact @EditRadius.template_bound W r K A hk
+
+theorem hits_count (r : ℕ) (z : List Event) (hz : z.length ≤ r) :
+    (hitsAt r z).card ≤ hitBound r := by
+  exact @EditRadius.hits_count r z hz
+
+theorem greedy_sound {W : Word} {r i : ℕ} {J : Finset Start} {ss : List Slot} {xs : List ℕ}
+    (h : greedy W r J i ss = some xs) : placed W r J i ss xs := by
+  exact @EditRadius.greedy_sound W r i J ss xs h
+
+theorem greedy_complete {W : Word} {r i : ℕ} {J : Finset Start} {ss : List Slot} {xs : List ℕ}
+    (h : placed W r J i ss xs) : ∃ ys, greedy W r J i ss = some ys := by
+  exact @EditRadius.greedy_complete W r i J ss xs h
 
 end EditRadiusChallenge

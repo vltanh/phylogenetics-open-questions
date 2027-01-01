@@ -43,6 +43,7 @@ import all EditRadius.Grant
 import all EditRadius.Independent
 import all EditRadius.Layer
 import all EditRadius.Length
+import all EditRadius.Lists
 import all EditRadius.Main
 import all EditRadius.Matching
 import all EditRadius.MedianSearch
@@ -59,6 +60,7 @@ import all EditRadius.OutsideCuts
 import all EditRadius.Paint
 import all EditRadius.PeriodSpan
 import all EditRadius.Pinning
+import all EditRadius.Placement
 import all EditRadius.Powers
 import all EditRadius.PrivateBlock
 import all EditRadius.Quiet
@@ -80,8 +82,10 @@ import all EditRadius.Simple
 import all EditRadius.Sizes
 import all EditRadius.Slices
 import all EditRadius.Solution
+import all EditRadius.Space
 import all EditRadius.Span
 import all EditRadius.Stages
+import all EditRadius.Starts
 import all EditRadius.Strings
 import all EditRadius.Subscript
 import all EditRadius.Ties
@@ -172,3 +176,7 @@ end Audit
 #print axioms EditRadiusChallenge.minimum_exists
 #print axioms EditRadiusChallenge.eligible_count
 #print axioms EditRadiusChallenge.median_segments
+#print axioms EditRadiusChallenge.template_bound
+#print axioms EditRadiusChallenge.hits_count
+#print axioms EditRadiusChallenge.greedy_sound
+#print axioms EditRadiusChallenge.greedy_complete

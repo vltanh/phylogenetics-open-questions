@@ -419,4 +419,79 @@ def eligibleSegments {I : Type} [Fintype I] (W : Word) (r : ℕ) (z : I → List
 
 def segmentBound (r : ℕ) := 2*(r*(2*segmentReach r+1))
 
+/-! ### Ordered replacements of anchor intervals -/
+
+def listsOf {α : Type} [DecidableEq α] (alphabet : Finset α) : ℕ → Finset (List α)
+  | 0 => {[]}
+  | d+1 => insert [] ((alphabet ×ˢ listsOf alphabet d).image fun (a,x) => a :: x)
+
+def slotLimit (r : ℕ) := 6*H r*r+4*H r+2*D r+r
+def endMargin (r : ℕ) := 3*H r+6*H r*r
+def exponentLimit (r : ℕ) := slotLimit r + r
+
+structure Slot where
+  mobile : Bool
+  address : ℕ
+  width : ℕ
+  value : Word
+deriving DecidableEq, Inhabited
+
+def labels (W : Word) (r : ℕ) (K : Finset ℕ) :=
+  K.biUnion fun k => insert (true,k) (((around (edge W r k) (endMargin r)) ∪
+    (around (edge W r (k+1)) (endMargin r))).image fun i => (false,i))
+
+def slotsOf (W : Word) (r : ℕ) (K A : Finset ℕ) :=
+  (labels W r K ×ˢ (range (slotLimit r+1) ×ˢ listsOf A (slotLimit r))).image
+    fun x => Slot.mk x.1.1 x.1.2 x.2.1 x.2.2
+
+def templateBound (r a : ℕ) :=
+  (segmentBound r*(2*(2*endMargin r+1)+1)*((slotLimit r+1)*(a+1)^slotLimit r)+1)^r
+
+abbrev Start := ℕ × ℕ
+
+def startKeys : List ℕ → Finset Start
+  | [] => ∅
+  | x::xs => insert (xs.length,x) (startKeys xs)
+
+def hitsAt (r : ℕ) (s : List Event) :=
+  range r ×ˢ (s.toFinset.biUnion fun e => around e.pos (slotLimit r+D r))
+
+def hitBound (r : ℕ) := r*(r*(2*(slotLimit r+D r)+1))
+
+def sl (W : Word) (i j : ℕ) : Word := (W.take j).drop i
+
+def canStart (W : Word) (r : ℕ) (s : Slot) (x : ℕ) :=
+  x+s.width ≤ W.length ∧
+    if s.mobile then
+      let a := edge W r s.address
+      let b := edge W r (s.address+1)
+      let p := cycleLen W r s.address
+      p ∈ shortPeriods W r a b ∧ a+p ≤ b ∧ a ≤ x ∧ x+s.width ≤ b ∧
+        (x-a)%p = 0 ∧ (x+s.width-a)%p = 0
+    else x = s.address
+
+def allowedStart (W : Word) (r : ℕ) (J : Finset Start) (i k : ℕ) (s : Slot) (x : ℕ) :=
+  i ≤ x ∧ canStart W r s x ∧ ∀ y, (k,y) ∈ J → x = y
+
+def placed (W : Word) (r : ℕ) (J : Finset Start) :
+    ℕ → List Slot → List ℕ → Prop
+  | i, [], [] => i ≤ W.length
+  | i, s::ss, x::xs => allowedStart W r J i ss.length s x ∧
+      placed W r J (x+s.width) ss xs
+  | _, _, _ => False
+
+open scoped Classical in
+def greedy (W : Word) (r : ℕ) (J : Finset Start) : ℕ → List Slot → Option (List ℕ)
+  | i, [] => if i ≤ W.length then some [] else none
+  | i, s::ss =>
+    if (∃ x, allowedStart W r J i ss.length s x) then
+      let x := sInf {x | allowedStart W r J i ss.length s x}
+      (greedy W r J (x+s.width) ss).map (x :: ·)
+    else none
+
+def inst (W : Word) : ℕ → List Slot → List ℕ → Word
+  | i, [], _ => W.drop i
+  | i, s::ss, x::xs => sl W i x ++ s.value ++ inst W (x+s.width) ss xs
+  | _, _, _ => []
+
 end EditRadius

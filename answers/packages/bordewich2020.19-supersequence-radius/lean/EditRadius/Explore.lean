@@ -31,7 +31,7 @@ theorem reach {κ : Type} [DecidableEq κ] (moves : Finset κ → Finset κ)
       exact ⟨L, mem_insert.mpr (.inr (mem_biUnion.mpr ⟨a, move, hL⟩)), good⟩
   exact search d ∅ (empty_subset _) (by simpa using bound)
 
-private theorem branch_bound (B d : ℕ) : B*(B+1)^d + 1 ≤ (B+1)^(d+1) := by
+theorem branch_bound (B d : ℕ) : B*(B+1)^d + 1 ≤ (B+1)^(d+1) := by
   rw [pow_succ', add_mul, one_mul]
   exact Nat.add_le_add_left (Nat.one_le_pow _ _ (Nat.succ_pos _)) _
 

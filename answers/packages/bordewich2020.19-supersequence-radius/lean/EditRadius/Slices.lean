@@ -8,8 +8,6 @@ namespace EditRadius
 
 open Finset
 
-def sl (W : Word) (i j : ℕ) : Word := (W.take j).drop i
-
 theorem sl_length {W : Word} {i j : ℕ} (hj : j ≤ W.length) :
     (sl W i j).length = j-i := by
   rw [sl, List.length_drop, List.length_take_of_le hj]
