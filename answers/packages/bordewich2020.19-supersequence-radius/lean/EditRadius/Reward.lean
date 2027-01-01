@@ -1,7 +1,7 @@
 module
-public import InsertionRadius.Metric
+public import EditRadius.Metric
 @[expose] public noncomputable section
-namespace InsertionRadius
+namespace EditRadius
 open Finset
 
 variable {m : ℕ} {V : Finset ℕ} {E : Finset Link} {f : ℕ → ℕ} {e : Link}
@@ -129,4 +129,4 @@ theorem exact_price (h : ∀ e ∈ E, pairOK m V e) (hf : assignment m V f) (b n
   · exact edge_gain f (h e he)
   exact blank_gain _ _ _
 
-end InsertionRadius
+end EditRadius

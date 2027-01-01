@@ -1,7 +1,7 @@
 module
-public import InsertionRadius.Clique
+public import EditRadius.Clique
 @[expose] public noncomputable section
-namespace InsertionRadius
+namespace EditRadius
 open Finset
 
 theorem private_symbol (r : Row) (m : ℕ) (h : 3 ≤ m) :
@@ -35,4 +35,4 @@ theorem exact_radius (k : ℕ) (V : Finset ℕ) (G : Edges) (hv : V.Nonempty)
   refine ⟨a,?_,e.trans (blank_gain _ _ _)⟩
   simp [a,instanceRows,corpus,padding]
 
-end InsertionRadius
+end EditRadius

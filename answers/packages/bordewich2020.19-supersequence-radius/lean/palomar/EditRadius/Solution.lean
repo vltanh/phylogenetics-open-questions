@@ -1,0 +1,101 @@
+module
+
+public import EditRadius.Cuts
+public import EditRadius.Strings
+public import EditRadius.Distance
+public import EditRadius.Matching
+public import EditRadius.Discard
+public import EditRadius.Densities
+
+@[expose] public noncomputable section
+
+open EditRadius
+
+namespace EditRadiusChallenge
+
+open Finset
+
+theorem free_window (M : Finset ℕ) (w n : ℕ) (pos : 0 < w) (h : M.card < n) :
+    ∃ j < n, ∀ b ∈ M, b < j*w ∨ (j+1)*w ≤ b := by
+  exact @EditRadius.free_window M w n pos h
+
+theorem zero_displacement (f : ℕ → ℕ) (a b l D : ℕ) (lo : a ≤ b+D) (hi : b ≤ a+D)
+    (aper : ∀ p, 0 < p → p ≤ D → ¬windowPeriod f a l p)
+    (matchRun : ∀ i < l, f (a+i) = f (b+i)) : a = b := by
+  exact @EditRadius.zero_displacement f a b l D lo hi aper matchRun
+
+theorem period_cut (f : ℕ → ℕ) (a b p : ℕ) (cyc : primitivePeriod f p)
+    (matchRun : ∀ i < 2*p, f (a+i) = f (b+i)) :
+    ∃ j < p, (a+j)%p = 0 ∧ (b+j)%p = 0 := by
+  exact @EditRadius.period_cut f a b p cyc matchRun
+
+theorem slide_cost {n a : ℕ} {u s t x : Word} (h : Slides u a a n s t x) : Path n t x := by
+  exact @EditRadius.slide_cost n a u s t x h
+
+theorem transport_cost {n : ℕ} {s t x : Word} (h : transport n s t x) : Path n t x := by
+  exact @EditRadius.transport_cost n s t x h
+
+theorem median_reduction (k : ℕ) (V : Finset ℕ) (G : Edges) (hv : V.Nonempty) :
+    picked k V G ↔ ∃ l x, choiceBudget k V G l x := by
+  exact @EditRadius.median_reduction k V G hv
+
+theorem median_radius (k : ℕ) (V : Finset ℕ) (G : Edges) (hv : V.Nonempty)
+    (l : ℕ) (x : Text)
+    (opt : ∀ j y, priced l (k+1) x (instanceRows k V G) ≤ priced j (k+1) y (instanceRows k V G)) :
+    l = k+1 ∧ ∀ r ∈ instanceRows k V G, edit l (k+1) x (rowText r) ≤ k+1 := by
+  exact @EditRadius.median_radius k V G hv l x opt
+
+theorem distinct_rows (m : ℕ) (h : 3 ≤ m) (r s : Row)
+    (same : ∀ i < m, rowText r i = rowText s i) : r = s := by
+  exact @EditRadius.distinct_rows m h r s same
+
+theorem exact_radius (k : ℕ) (V : Finset ℕ) (G : Edges) (hv : V.Nonempty)
+    (l : ℕ) (x : Text)
+    (opt : ∀ j y, priced l (k+1) x (instanceRows k V G) ≤ priced j (k+1) y (instanceRows k V G)) :
+    ∃ r ∈ instanceRows k V G, edit l (k+1) x (rowText r) = k+1 := by
+  exact @EditRadius.exact_radius k V G hv l x opt
+
+theorem lev_iff (s t : Word) (n : ℕ) : lev s t ≤ n ↔ Path n s t := by
+  exact @EditRadius.lev_iff s t n
+
+theorem length_tight (s t : Word) :
+    s.length + lev s t = t.length ↔ s.Sublist t := by
+  exact @EditRadius.length_tight s t
+
+theorem matching_distance (code : Letter → ℕ) (inj : Function.Injective code)
+    (l m : ℕ) (x y : Text) :
+    edit l m x y = lev (spell code l x) (spell code m y) := by
+  exact @EditRadius.matching_distance code inj l m x y
+
+theorem choice_count (k : ℕ) (V : Finset ℕ) (G : Edges) (f : ℕ → ℕ)
+    (hf : assignment (k+1) V f) :
+    ballCount (k+1) (k+1) (choiceText f) (instanceRows k V G) =
+      (k+1)*multiplicity (k+1) (edgeList k V G) + earned (edgeList k V G) f := by
+  exact @EditRadius.choice_count k V G f hf
+
+theorem discard_reduction (k : ℕ) (V : Finset ℕ) (G : Edges) (hk : 2 ≤ k)
+    (hv : V.Nonempty) :
+    picked k V G ↔ ∃ l x, enoughRows k V G ≤ ballCount l (k+1) x (instanceRows k V G) := by
+  exact @EditRadius.discard_reduction k V G hk hv
+
+theorem diameter_bound {I : Type} [Fintype I] [Nonempty I] (T : I → Word) (d : ℕ)
+    (diam : ∀ i j, lev (T i) (T j) ≤ d) (x : Word)
+    (opt : ∀ y, ∑ i, lev x (T i) ≤ ∑ i, lev y (T i)) :
+    ∀ i, lev x (T i) ≤ 2*d := by
+  exact @EditRadius.diameter_bound I _ _ T d diam x opt
+
+theorem group_support {I : Type} [Fintype I] (T : I → Word) (x y : Word)
+    (opt : ∀ z, ∑ i, lev x (T i) ≤ ∑ i, lev z (T i))
+    (A : Finset I) (g : ℕ) (pos : 0 < g) (cost : lev x y ≤ g)
+    (far : ∀ i ∉ A, lev y (T i) + g ≤ lev x (T i)) :
+    Fintype.card I ≤ 2*A.card := by
+  exact @EditRadius.group_support I _ T x y opt A g pos cost far
+
+theorem heavy_bound {I K : Type} [Fintype I] [DecidableEq K] (S : Finset I)
+    (hn : S.Nonempty) (near : I → Finset K) (N : ℕ)
+    (freq : ∀ i ∈ S, (near i).card ≤ N) (b : ℕ) (A : Finset K)
+    (heavy : ∀ a ∈ A, S.card ≤ b * (S.filter fun i => a ∈ near i).card) :
+    A.card ≤ b*N := by
+  exact @EditRadius.heavy_bound I K _ _ S hn near N freq b A heavy
+
+end EditRadiusChallenge

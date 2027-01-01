@@ -1,7 +1,7 @@
 module
-public import InsertionRadius.Align
+public import EditRadius.Align
 @[expose] public noncomputable section
-namespace InsertionRadius
+namespace EditRadius
 open Finset
 
 variable {n k m a b : ℕ} {u s t x y : Word}
@@ -26,7 +26,7 @@ theorem through_powers (h : Slides u a b n s t x) :
     rw [copies_append,show a+p+(d+q)=a+d+(p+q) by omega] at right
     exact ⟨p+q,i+i',j+j',by omega,left,right⟩
 
-theorem slide_cost (h : Slides u a a n s t x) : Path n t x := by
+theorem slide_cost {n a : ℕ} {u s t x : Word} (h : Slides u a a n s t x) : Path n t x := by
   obtain ⟨_,_,_,rfl,l,r⟩ := through_powers h
   exact chainPath l r
 
@@ -40,23 +40,9 @@ theorem Spans.reserve (h : Spans k n s t x) : ∃ j, k+j ≤ n ∧ Path j t x :=
     obtain ⟨j,_,h⟩ := b
     exact ⟨i+j,by omega,g.append h⟩
 
-theorem transport_cost (h : transport n s t x) : Path n t x := by
+theorem transport_cost {n : ℕ} {s t x : Word} (h : transport n s t x) : Path n t x := by
   obtain ⟨k,m,y,le,g,f⟩ := h
   obtain ⟨j,l,r⟩ := f.reserve
   exact (chainPath g r).more (l.trans le)
 
-theorem center_sample {β δ : Type} [DecidableEq β] [DecidableEq δ]
-    (F : Finset Word) (w : Word) (hw : w ∈ F) (r : ℕ) (profile : Word → δ)
-    (K : Word → Finset β) (q : Word → Finset β) (b d : ℕ)
-    (bk : ∀ t ∈ F, (K t).card ≤ b) (dq : ∀ x, (q x).card ≤ d)
-    (cuts : ∀ x, Path r w x → ∀ s ∈ F, ∀ t ∈ F, profile s = profile t →
-      K s ∩ q x ⊆ K t → Path r s x → transport r s t x) :
-    ∃ S ⊆ F, S.card ≤ (F.image profile).card * treeBound b d + 1 ∧ sufficient F S (Path r) := by
-  obtain ⟨S,sub,h,test⟩ := representative F profile K q (fun a z => Path r w z → Path r a z)
-    b d bk dq (fun z a ha t ht eq key ok p => transport_cost (cuts z p a ha t ht eq key (ok p)))
-  refine ⟨insert w S,insert_subset hw sub,(card_insert_le ..).trans (by omega),fun z => ⟨?_,?_⟩⟩
-  · intro all t ht
-    exact (test z).mp (fun a ha _ => all a (mem_insert_of_mem ha)) t ht (all _ (mem_insert_self ..))
-  exact fun h t ht => h t (insert_subset hw sub ht)
-
-end InsertionRadius
+end EditRadius

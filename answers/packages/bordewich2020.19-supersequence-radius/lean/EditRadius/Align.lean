@@ -1,7 +1,7 @@
 module
-public import InsertionRadius.Sample
+public import EditRadius.Model
 @[expose] public noncomputable section
-namespace InsertionRadius
+namespace EditRadius
 
 variable {n k m : ℕ} {s t x y : Word}
 
@@ -56,4 +56,4 @@ theorem Replay.cost (h : Replay n s t x) : Path n t x := by
   | add c _ ih => exact ih.add c
   | pair p q _ ih => exact ih.pair (p.imp_left q)
 
-end InsertionRadius
+end EditRadius

@@ -1,7 +1,7 @@
 module
-public import InsertionRadius.Slide
+public import EditRadius.Slide
 @[expose] public noncomputable section
-namespace InsertionRadius
+namespace EditRadius
 open Finset
 
 theorem free_window (M : Finset ℕ) (w n : ℕ) (pos : 0 < w) (h : M.card < n) :
@@ -52,4 +52,4 @@ theorem period_cut (f : ℕ → ℕ) (a b p : ℕ) (cyc : primitivePeriod f p)
   rw [←add_assoc,←add_assoc,rot (a+j),rot (b+j),eq,zero_add] at z
   exact bad z
 
-end InsertionRadius
+end EditRadius

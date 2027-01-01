@@ -1,44 +1,62 @@
 module
+
 public meta import Lean.Elab.Command
-import all InsertionRadius.Align
-import all InsertionRadius.Cert
-import all InsertionRadius.Clique
-import all InsertionRadius.Cuts
-import all InsertionRadius.Defs
-import all InsertionRadius.Grant
-import all InsertionRadius.Metric
-import all InsertionRadius.Results
-import all InsertionRadius.Reward
-import all InsertionRadius.Sample
-import all InsertionRadius.Scan
-import all InsertionRadius.Search
-import all InsertionRadius.Slide
-import all InsertionRadius.Strings
-import all InsertionRadius.Sync
-import all InsertionRadius.Solution
+import all EditRadius.Align
+import all EditRadius.Clique
+import all EditRadius.Cuts
+import all EditRadius.Densities
+import all EditRadius.Discard
+import all EditRadius.Distance
+import all EditRadius.Grant
+import all EditRadius.Matching
+import all EditRadius.Metric
+import all EditRadius.Model
+import all EditRadius.Reward
+import all EditRadius.Slide
+import all EditRadius.Solution
+import all EditRadius.Strings
+
+/-! Inspect every local declaration, including auxiliary and private declarations. -/
 
 open Lean Elab Command
 
-elab "#verify_pr" : command => do
-  let env ← getEnv
-  let included : List Name := [`InsertionRadius.Align, `InsertionRadius.Cert, `InsertionRadius.Clique, `InsertionRadius.Cuts, `InsertionRadius.Defs, `InsertionRadius.Grant, `InsertionRadius.Metric, `InsertionRadius.Results, `InsertionRadius.Reward, `InsertionRadius.Sample, `InsertionRadius.Scan, `InsertionRadius.Search, `InsertionRadius.Slide, `InsertionRadius.Strings, `InsertionRadius.Sync, `InsertionRadius.Solution]
-  let required : List Name := [`InsertionRadiusChallenge.candidate_count, `InsertionRadiusChallenge.candidate_insertion, `InsertionRadiusChallenge.preserve_witness, `InsertionRadiusChallenge.decision, `InsertionRadiusChallenge.returned_witness, `InsertionRadiusChallenge.node_bound, `InsertionRadiusChallenge.small_obstruction, `InsertionRadiusChallenge.empty_feasible, `InsertionRadiusChallenge.representative, `InsertionRadiusChallenge.free_window, `InsertionRadiusChallenge.zero_displacement, `InsertionRadiusChallenge.period_cut, `InsertionRadiusChallenge.slide_cost, `InsertionRadiusChallenge.transport_cost, `InsertionRadiusChallenge.center_sample, `InsertionRadiusChallenge.sync_spec, `InsertionRadiusChallenge.center_decision, `InsertionRadiusChallenge.choice_price, `InsertionRadiusChallenge.force_code, `InsertionRadiusChallenge.median_reduction, `InsertionRadiusChallenge.median_radius, `InsertionRadiusChallenge.distinct_rows, `InsertionRadiusChallenge.exact_radius]
-  let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
-  let mut checked : NameSet := {}
-  for name in required do
-    unless env.contains name do
-      throwError "Solution declaration missing"
-  for m in env.header.moduleNames, d in env.header.moduleData do
-    if included.contains m then
-      for c in d.constNames do
-        unless checked.contains c do
-          checked := checked.insert c
-          let used ← liftCoreM <| collectAxioms c
-          unless used.all allowed.contains do
-            throwError m!"{c} uses nonstandard axioms {used}"
-  for name in required do
-    unless checked.contains name do
-      throwError "Solution declaration bypassed the library axiom check"
-  logInfo m!"Checked {checked.size} declarations including {required.length} Solution targets"
+namespace Audit
 
-#verify_pr
+meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
+
+meta def isLibraryModule (m : Name) : Bool :=
+  (`EditRadius).isPrefixOf m
+
+elab "#audit" : command => do
+  let env ← getEnv
+  let mut bad : Array Name := #[]
+  for m in env.header.moduleNames, d in env.header.moduleData do
+    if isLibraryModule m then
+      for c in d.constNames do
+        let axs ← liftCoreM <| collectAxioms c
+        if axs.any (!standardAxioms.contains ·) then bad := bad.push c
+  unless bad.isEmpty do
+    throwError m!"nonstandard axioms used by {bad}"
+  logInfo "Library and solution use only the standard axioms."
+
+end Audit
+
+#audit
+
+#print axioms EditRadiusChallenge.free_window
+#print axioms EditRadiusChallenge.zero_displacement
+#print axioms EditRadiusChallenge.period_cut
+#print axioms EditRadiusChallenge.slide_cost
+#print axioms EditRadiusChallenge.transport_cost
+#print axioms EditRadiusChallenge.median_reduction
+#print axioms EditRadiusChallenge.median_radius
+#print axioms EditRadiusChallenge.distinct_rows
+#print axioms EditRadiusChallenge.exact_radius
+#print axioms EditRadiusChallenge.lev_iff
+#print axioms EditRadiusChallenge.length_tight
+#print axioms EditRadiusChallenge.matching_distance
+#print axioms EditRadiusChallenge.choice_count
+#print axioms EditRadiusChallenge.discard_reduction
+#print axioms EditRadiusChallenge.diameter_bound
+#print axioms EditRadiusChallenge.group_support
+#print axioms EditRadiusChallenge.heavy_bound

@@ -1,7 +1,7 @@
 module
-public import InsertionRadius.Grant
+public import EditRadius.Grant
 @[expose] public noncomputable section
-namespace InsertionRadius
+namespace EditRadius
 open Finset
 
 variable {k l m : ℕ} {V : Finset ℕ} {G : Edges} {f : ℕ → ℕ} {x z : Text}
@@ -100,4 +100,4 @@ theorem median_radius (k : ℕ) (V : Finset ℕ) (G : Edges) (hv : V.Nonempty)
   subst l
   exact ⟨rfl,fun _ _ => diagonal _ _ _⟩
 
-end InsertionRadius
+end EditRadius

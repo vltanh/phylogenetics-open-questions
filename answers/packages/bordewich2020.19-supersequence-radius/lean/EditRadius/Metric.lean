@@ -1,7 +1,7 @@
 module
-public import InsertionRadius.Defs
+public import EditRadius.Model
 @[expose] public noncomputable section
-namespace InsertionRadius
+namespace EditRadius
 open Finset
 
 variable {l m : ℕ} {a : Pairs} {x y : Text} {p : ℕ × ℕ}
@@ -121,4 +121,4 @@ theorem hit {i : ℕ} (hi : i < m) (eq : x i = y i) : edit m m x y + 1 ≤ m := 
   have := along_card 0 m
   omega
 
-end InsertionRadius
+end EditRadius

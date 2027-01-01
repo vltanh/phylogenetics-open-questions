@@ -1,76 +1,15 @@
 module
+
 public import Mathlib
+
 @[expose] public noncomputable section
 
-namespace InsertionRadius
+namespace EditRadius
 
 /-- Input symbols may be indexed by natural numbers. -/
 abbrev Word := List Nat
-abbrev Family := List Word
 
-def covers (f : Family) (w : Word) : Prop := ∀ t ∈ f, t.Sublist w
-def feasible (f : Family) (cap : Nat) : Prop := ∃ x, x.length ≤ cap ∧ covers f x
-
-def anchor (f : Family) : Word :=
-  f.foldl (fun a t => if a.length < t.length then t else a) []
-
-def shortestLength (f : Family) : Nat :=
-  f.foldl (fun acc t => min acc t.length) (anchor f).length
-
-/-- The reversed prefix represents the positions already consumed in the anchor.
-The budget counts further W-only letters affordable after this emission. -/
-def scan (budget : Nat) («prefix» : Word) (w t : Word) : List Word :=
-  match w, t with
-  | _, [] => []
-  | [], b :: _ => [«prefix».reverse ++ [b]]
-  | a :: as, b :: bs =>
-    if a = b then scan budget (a :: «prefix») as bs
-    else
-      let here := «prefix».reverse ++ b :: a :: as
-      match budget with
-      | 0 => [here]
-      | s+1 => here :: scan s (a :: «prefix») as (b :: bs)
-termination_by w.length
-
-def candidates (cap : Nat) (w t : Word) := scan (cap - t.length) [] w t
-
-def missing (f : Family) (w : Word) : Option Word :=
-  f.find? (fun t => decide (¬ t.Sublist w))
-
-def visit (f : Family) (cap : Nat) : Nat → Word → Option Word
-  | 0, w => if (missing f w).isNone then some w else none
-  | j+1, w =>
-    match missing f w with
-    | none => some w
-    | some t => (candidates cap w t).findSome? (visit f cap j)
-
-def solve (f : Family) (cap : Nat) : Option Word :=
-  let w := anchor f
-  if cap < w.length then none else visit f cap (cap - w.length) w
-
-/-- Number of nodes in the tree when all siblings are examined, including the root. -/
-def nodes (f : Family) (cap : Nat) : Nat → Word → Nat
-  | 0, _ => 1
-  | j+1, w =>
-    match missing f w with
-    | none => 1
-    | some t => 1 + ((candidates cap w t).map (nodes f cap j)).sum
-
-def treeBound (arity depth : Nat) : Nat :=
-  ((List.range (depth + 1)).map fun j => arity ^ j).sum
-
-end InsertionRadius
-
-namespace InsertionRadius
 open Finset
-
-variable {α β γ : Type} [DecidableEq α] [DecidableEq β]
-
-def represents (K : α → Finset β) (d : ℕ) (F S : Finset α) :=
-  ∀ t ∈ F, ∀ q : Finset β, q.card ≤ d → ∃ a ∈ S, K a ∩ q ⊆ K t
-
-def sufficient (F S : Finset α) (accept : α → γ → Prop) :=
-  ∀ x, (∀ a ∈ S, accept a x) ↔ ∀ a ∈ F, accept a x
 
 /-- An alignment of cost at most the first argument. -/
 inductive Path : ℕ → Word → Word → Prop
@@ -116,18 +55,6 @@ def windowPeriod (f : ℕ → ℕ) (a l p : ℕ) :=
 
 def primitivePeriod (f : ℕ → ℕ) (p : ℕ) :=
   0 < p ∧ (∀ i, f i = f (i%p)) ∧ ∀ d, 0 < d → d < p → ∃ i < p, f i ≠ f (d+i)
-
-/-- Consume a prefix of deletions followed by the first column emitting c. -/
-inductive Emit (c : ℕ) : Word → Word → ℕ → Prop
-  | gap (w : Word) : Emit c w w 1
-  | head {a i} (w : Word) : (a = c ∨ 1 ≤ i) → Emit c (a::w) w i
-  | skip {v w k} (a : ℕ) : Emit c v w k → Emit c (a::v) w (k+1)
-
-/-- Bounded search from residual words and available budgets. -/
-def sync {q : ℕ} (A : Finset ℕ) (v : Fin q → Word) (b : Fin q → ℕ) : ℕ → Prop
-  | 0 => ∀ i, (v i).length ≤ b i
-  | h+1 => (∀ i, (v i).length ≤ b i) ∨ ∃ c ∈ A, ∃ (u : Fin q → Word) (k : Fin q → ℕ),
-      (∀ i, Emit c (v i) (u i) (k i) ∧ k i ≤ b i) ∧ sync A u (fun i => b i - k i) h
 
 abbrev Label := ℕ × ℕ
 abbrev Link := Label × Label
@@ -200,4 +127,108 @@ def choiceBudget (k : ℕ) (V : Finset ℕ) (G : Edges) (l : ℕ) (x : Text) :=
   priced l (k+1) x (instanceRows k V G) +
     ((k+1)*multiplicity (k+1) (edgeList k V G) + (pairsOf k).card) ≤ (instanceRows k V G).card*(k+1)
 
-end InsertionRadius
+/-! ### Levenshtein distance and counting exceptions -/
+
+def lev (s t : Word) := sInf {n | Path n s t}
+
+def spell (code : Letter → ℕ) (l : ℕ) (x : Text) : Word :=
+  (List.range l).map fun i => code (x i)
+
+def ballCount (l m : ℕ) (x : Text) (S : Finset Row) :=
+  (S.filter fun t => edit l m x (rowText t) < m).card
+
+def enoughRows (k : ℕ) (V : Finset ℕ) (G : Edges) :=
+  (k+1)*multiplicity (k+1) (edgeList k V G) + (pairsOf k).card
+
+end EditRadius
+
+open EditRadius
+
+namespace EditRadiusChallenge
+
+open Finset
+
+theorem free_window (M : Finset ℕ) (w n : ℕ) (pos : 0 < w) (h : M.card < n) :
+    ∃ j < n, ∀ b ∈ M, b < j*w ∨ (j+1)*w ≤ b := by
+  sorry
+
+theorem zero_displacement (f : ℕ → ℕ) (a b l D : ℕ) (lo : a ≤ b+D) (hi : b ≤ a+D)
+    (aper : ∀ p, 0 < p → p ≤ D → ¬windowPeriod f a l p)
+    (matchRun : ∀ i < l, f (a+i) = f (b+i)) : a = b := by
+  sorry
+
+theorem period_cut (f : ℕ → ℕ) (a b p : ℕ) (cyc : primitivePeriod f p)
+    (matchRun : ∀ i < 2*p, f (a+i) = f (b+i)) :
+    ∃ j < p, (a+j)%p = 0 ∧ (b+j)%p = 0 := by
+  sorry
+
+theorem slide_cost {n a : ℕ} {u s t x : Word} (h : Slides u a a n s t x) : Path n t x := by
+  sorry
+
+theorem transport_cost {n : ℕ} {s t x : Word} (h : transport n s t x) : Path n t x := by
+  sorry
+
+theorem median_reduction (k : ℕ) (V : Finset ℕ) (G : Edges) (hv : V.Nonempty) :
+    picked k V G ↔ ∃ l x, choiceBudget k V G l x := by
+  sorry
+
+theorem median_radius (k : ℕ) (V : Finset ℕ) (G : Edges) (hv : V.Nonempty)
+    (l : ℕ) (x : Text)
+    (opt : ∀ j y, priced l (k+1) x (instanceRows k V G) ≤ priced j (k+1) y (instanceRows k V G)) :
+    l = k+1 ∧ ∀ r ∈ instanceRows k V G, edit l (k+1) x (rowText r) ≤ k+1 := by
+  sorry
+
+theorem distinct_rows (m : ℕ) (h : 3 ≤ m) (r s : Row)
+    (same : ∀ i < m, rowText r i = rowText s i) : r = s := by
+  sorry
+
+theorem exact_radius (k : ℕ) (V : Finset ℕ) (G : Edges) (hv : V.Nonempty)
+    (l : ℕ) (x : Text)
+    (opt : ∀ j y, priced l (k+1) x (instanceRows k V G) ≤ priced j (k+1) y (instanceRows k V G)) :
+    ∃ r ∈ instanceRows k V G, edit l (k+1) x (rowText r) = k+1 := by
+  sorry
+
+theorem lev_iff (s t : Word) (n : ℕ) : lev s t ≤ n ↔ Path n s t := by
+  sorry
+
+theorem length_tight (s t : Word) :
+    s.length + lev s t = t.length ↔ s.Sublist t := by
+  sorry
+
+theorem matching_distance (code : Letter → ℕ) (inj : Function.Injective code)
+    (l m : ℕ) (x y : Text) :
+    edit l m x y = lev (spell code l x) (spell code m y) := by
+  sorry
+
+theorem choice_count (k : ℕ) (V : Finset ℕ) (G : Edges) (f : ℕ → ℕ)
+    (hf : assignment (k+1) V f) :
+    ballCount (k+1) (k+1) (choiceText f) (instanceRows k V G) =
+      (k+1)*multiplicity (k+1) (edgeList k V G) + earned (edgeList k V G) f := by
+  sorry
+
+theorem discard_reduction (k : ℕ) (V : Finset ℕ) (G : Edges) (hk : 2 ≤ k)
+    (hv : V.Nonempty) :
+    picked k V G ↔ ∃ l x, enoughRows k V G ≤ ballCount l (k+1) x (instanceRows k V G) := by
+  sorry
+
+theorem diameter_bound {I : Type} [Fintype I] [Nonempty I] (T : I → Word) (d : ℕ)
+    (diam : ∀ i j, lev (T i) (T j) ≤ d) (x : Word)
+    (opt : ∀ y, ∑ i, lev x (T i) ≤ ∑ i, lev y (T i)) :
+    ∀ i, lev x (T i) ≤ 2*d := by
+  sorry
+
+theorem group_support {I : Type} [Fintype I] (T : I → Word) (x y : Word)
+    (opt : ∀ z, ∑ i, lev x (T i) ≤ ∑ i, lev z (T i))
+    (A : Finset I) (g : ℕ) (pos : 0 < g) (cost : lev x y ≤ g)
+    (far : ∀ i ∉ A, lev y (T i) + g ≤ lev x (T i)) :
+    Fintype.card I ≤ 2*A.card := by
+  sorry
+
+theorem heavy_bound {I K : Type} [Fintype I] [DecidableEq K] (S : Finset I)
+    (hn : S.Nonempty) (near : I → Finset K) (N : ℕ)
+    (freq : ∀ i ∈ S, (near i).card ≤ N) (b : ℕ) (A : Finset K)
+    (heavy : ∀ a ∈ A, S.card ≤ b * (S.filter fun i => a ∈ near i).card) :
+    A.card ≤ b*N := by
+  sorry
+
+end EditRadiusChallenge

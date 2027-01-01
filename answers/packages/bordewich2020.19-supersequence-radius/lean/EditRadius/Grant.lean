@@ -1,7 +1,7 @@
 module
-public import InsertionRadius.Reward
+public import EditRadius.Reward
 @[expose] public noncomputable section
-namespace InsertionRadius
+namespace EditRadius
 open Finset
 
 variable {l m : ℕ} {V : Finset ℕ} {E : Finset Link} {x : Text} {b n : ℕ}
@@ -171,4 +171,4 @@ theorem normalize {l m : ℕ} {b n : ℕ}
   · simp only [f,dite_eq_left hi]; exact (each i hi).choose_spec.1
   simp only [choiceText,f,dite_eq_left hi]; exact (each i hi).choose_spec.2
 
-end InsertionRadius
+end EditRadius
