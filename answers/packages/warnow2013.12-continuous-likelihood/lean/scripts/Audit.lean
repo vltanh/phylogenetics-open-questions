@@ -11,6 +11,7 @@ import all ContinuousLikelihood.Inequalities
 import all ContinuousLikelihood.Likelihood
 import all ContinuousLikelihood.Main
 import all ContinuousLikelihood.Model
+import all ContinuousLikelihood.Polynomial
 import all ContinuousLikelihood.Quartet
 import all ContinuousLikelihood.Ratio
 import all ContinuousLikelihood.Recovery
@@ -46,8 +47,6 @@ end Audit
 #audit
 
 #print axioms ContinuousLikelihoodChallenge.rounded_row_dominates
-#print axioms ContinuousLikelihoodChallenge.likelihood_factors_dominate
-#print axioms ContinuousLikelihoodChallenge.affinity_deficit
 #print axioms ContinuousLikelihoodChallenge.affinity_upper_bound
 #print axioms ContinuousLikelihoodChallenge.probability_determinant_lipschitz
 #print axioms ContinuousLikelihoodChallenge.continuous_likelihood_supremum_union_bound
@@ -61,7 +60,6 @@ end Audit
 #print axioms ContinuousLikelihoodChallenge.upper_tail
 #print axioms ContinuousLikelihoodChallenge.continuous_recovery
 #print axioms ContinuousLikelihoodChallenge.reliable_consensus
-#print axioms ContinuousLikelihoodChallenge.residual_mass
-#print axioms ContinuousLikelihoodChallenge.residual_ratio
-#print axioms ContinuousLikelihoodChallenge.transfer_event
 #print axioms ContinuousLikelihoodChallenge.local_alternative
+#print axioms ContinuousLikelihoodChallenge.polynomial_budget
+#print axioms ContinuousLikelihoodChallenge.polynomial_consensus

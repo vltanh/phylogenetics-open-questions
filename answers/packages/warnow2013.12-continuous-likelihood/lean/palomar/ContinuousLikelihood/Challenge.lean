@@ -132,17 +132,6 @@ def failure (L : ι → Set (Law Ω)) (T : ι → Sides n) (t₀ : ι) (R : Side
 
 end ContinuousLikelihood
 
-namespace ContinuousLikelihood
-
-def tally {Ω : Type} [DecidableEq Ω] {k : ℕ} (x : Fin k → Ω) (y : Ω) : ℝ :=
-  ∑ i, if x i = y then (1 : ℝ) else 0
-
-def residual {Ω : Type} [Fintype Ω] [DecidableEq Ω] {k : ℕ}
-    (q : Law Ω) (x : Fin k → Ω) : ℝ :=
-  ∑ y, (tally x y - k * q y) ^ 2 / q y
-
-end ContinuousLikelihood
-
 open ContinuousLikelihood
 
 namespace ContinuousLikelihoodChallenge
@@ -151,17 +140,6 @@ theorem rounded_row_dominates (r m : ℕ) (hm : 0 < m) (p : Law (Fin r))
     (hp : ProbabilityLaw p) :
     ProbabilityLaw (roundRow m p) ∧
       ∀ i, p i ≤ (1 + (r : ℝ) / m) * roundRow m p i := by
-  sorry
-
-theorem likelihood_factors_dominate {H : Type*} [Fintype H] {k : ℕ}
-    (f g : H → Fin k → ℝ) (c : ℝ) (positive : ∀ h i, 0 ≤ f h i)
-    (dom : ∀ h i, f h i ≤ c * g h i) :
-    (∑ h, ∏ i, f h i) ≤ c ^ k * ∑ h, ∏ i, g h i := by
-  sorry
-
-theorem affinity_deficit {Ω : Type*} [Fintype Ω] (p q : Law Ω)
-    (hp : ProbabilityLaw p) (hq : ProbabilityLaw q) :
-    affinity p q ≤ 1 + (-tv p q ^ 2 / 2) := by
   sorry
 
 theorem affinity_upper_bound {Ω : Type*} [Fintype Ω] (p q : Law Ω)
@@ -262,25 +240,6 @@ theorem reliable_consensus {ι : Type} [Fintype ι] {n j r k : ℕ}
         (Real.exp (-(k : ℝ) * gap s u ^ 2 / 4) + Real.exp (k * scale j r m - W)) := by
   sorry
 
-theorem residual_mass {Ω : Type} [Fintype Ω] [DecidableEq Ω] {k : ℕ} (q : Law Ω)
-    (hq : ProbabilityLaw q) (hpos : ∀ y, 0 < q y) (hk : 0 < k) :
-    1 / 2 ≤ independentMass (k := k) q
-      {x | residual q x ≤ 2 * k * (Fintype.card Ω : ℝ)} := by
-  sorry
-
-theorem residual_ratio {Ω : Type} [Fintype Ω] [DecidableEq Ω] {k : ℕ} (q z : Law Ω)
-    (hq : ProbabilityLaw q) (hz : ProbabilityLaw z) (hpos : ∀ y, 0 < q y)
-    (hk : 0 < k) (x : Fin k → Ω) :
-    likelihood z x ≤ Real.exp (2 * residual q x / k - k * tv q z ^ 2 / 2) * likelihood q x := by
-  sorry
-
-theorem transfer_event {Ω : Type} [Fintype Ω] {k : ℕ} (p q : Law Ω)
-    (hp : ∀ y, 0 < p y) (C : ℝ) (hk : 0 < k)
-    (hchi : ∑ y, q y ^ 2 / p y ≤ 1 + C / k)
-    (E : Set (Fin k → Ω)) (he : 1 / 2 ≤ independentMass q E) :
-    Real.exp (-C) / 4 ≤ independentMass p E := by
-  sorry
-
 theorem local_alternative {Ω : Type} [Fintype Ω] [DecidableEq Ω] {k : ℕ}
     (p q : Law Ω) (M : Set (Law Ω)) (C W : ℝ) (hk : 0 < k)
     (hp : ∀ y, 0 < p y) (hq : ProbabilityLaw q) (hpos : ∀ y, 0 < q y)
@@ -289,6 +248,32 @@ theorem local_alternative {Ω : Type} [Fintype Ω] [DecidableEq Ω] {k : ℕ}
       8 * (Fintype.card Ω : ℝ) + 2 * W + 2 ≤ k * tv q z ^ 2) :
     Real.exp (-C) / 4 ≤ independentMass (k := k) p
       {x | Real.exp W * score M x < likelihood q x} := by
+  sorry
+
+theorem polynomial_budget (a j r k : ℕ) (δ U : ℝ) (ha : 0 < a) (hk : 0 < k)
+    (h1 : 1 ≤ U) (haU : Real.log a ≤ U) (hd : (j : ℝ) * r ≤ U)
+    (hδ : 1 ≤ U * δ ^ 2) (hkU : (32 * U ^ 2) ^ 2 ≤ k) :
+    let N := (budget a j r k : ℝ)
+    let W := (j : ℝ) * r + Real.log (k * N)
+    W / k + scale j r k ≤ δ ^ 2 / 2 ∧
+      N * (Real.exp (-(k : ℝ) * δ ^ 2 / 4) + Real.exp (k * scale j r k - W)) ≤ 2 / k := by
+  sorry
+
+theorem polynomial_consensus {ι : Type} [Fintype ι] {n j r k : ℕ}
+    (p : Law (Pattern n r)) (d : ι → Draws j r → Pattern n r)
+    (T : ι → Sides n) (L : ι → Set (Law (Pattern n r))) (t₀ : ι)
+    (R : Sides n) (s u U : ℝ)
+    (hp : ProbabilityLaw p) (hs : 0 < s) (hu : 0 ≤ u) (hu1 : u < 1)
+    (hR : ∀ A ∈ R, internal A ∧ shortPairs p s u A)
+    (hT : ∀ t, compatible (T t))
+    (hQ : ∀ t v, stochastic v → quartetLaw (T t) (output (d t) v))
+    (hfit : ∀ t, ∀ q ∈ L t, ∃ v, stochastic v ∧ q = output (d t) v)
+    (htrue : p ∈ L t₀) (hk : 0 < k)
+    (h1 : 1 ≤ U) (haU : Real.log (Fintype.card ι) ≤ U) (hd : (j : ℝ) * r ≤ U)
+    (hδ : 1 ≤ U * gap s u ^ 2) (hkU : (32 * U ^ 2) ^ 2 ≤ k) :
+    let N := (budget (Fintype.card ι) j r k : ℝ)
+    let W := (j : ℝ) * r + Real.log (k * N)
+    independentMass p (failure L T t₀ R W k) ≤ 2 / k := by
   sorry
 
 end ContinuousLikelihoodChallenge
