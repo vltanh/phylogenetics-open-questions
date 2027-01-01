@@ -214,7 +214,7 @@ def querySize (r : ℕ) := 2*r*r*(4*G r + 8*H r + 3)
 
 def radix (r : ℕ) := 6*H r + 4*G r + 2*D r + 3
 
-def cap (r n : ℕ) := (⟨min n (radix r - 1),by unfold radix; omega⟩ : Fin (radix r))
+def cap (r n : ℕ) := (⟨min n (radix r - 1),Nat.lt_succ_of_le (min_le_right ..)⟩ : Fin (radix r))
 
 def nearLetter (r : ℕ) (W : Word) (a : Event) :=
   ((List.range (2*D r+1)).find? fun t =>
