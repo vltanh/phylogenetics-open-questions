@@ -4,6 +4,7 @@ public meta import Lean.Elab.Command
 import all NNISPRGap.Average
 import all NNISPRGap.Bath
 import all NNISPRGap.Boxes
+import all NNISPRGap.Chernoff
 import all NNISPRGap.Core
 import all NNISPRGap.Drift
 import all NNISPRGap.Factors
@@ -15,10 +16,13 @@ import all NNISPRGap.Product
 import all NNISPRGap.Profile
 import all NNISPRGap.Rare
 import all NNISPRGap.Resample
+import all NNISPRGap.Sampling
 import all NNISPRGap.Site
 import all NNISPRGap.Small
 import all NNISPRGap.Solution
+import all NNISPRGap.Support
 import all NNISPRGap.Trap
+import all NNISPRGap.Volume
 
 /-! Inspect every local declaration, including auxiliary and private declarations. -/
 
@@ -65,3 +69,7 @@ end Audit
 #print axioms NNISPRGapChallenge.reconstruction
 #print axioms NNISPRGapChallenge.one_change
 #print axioms NNISPRGapChallenge.no_change
+#print axioms NNISPRGapChallenge.uniform_probability
+#print axioms NNISPRGapChallenge.uniform_integral
+#print axioms NNISPRGapChallenge.interior_boxes
+#print axioms NNISPRGapChallenge.chernoff

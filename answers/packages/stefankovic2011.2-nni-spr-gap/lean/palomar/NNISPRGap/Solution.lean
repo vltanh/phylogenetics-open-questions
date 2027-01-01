@@ -124,4 +124,25 @@ theorem no_change {E X : Type} [Fintype E] {a : E → ℝ} (ha : legal a)
     1 - total a ≤ site f a (f 0) ∧ site f a (f 0) ≤ 1 - total a + 2 * total a ^ 2 := by
   exact @NNISPRGap.no_change E X _ a ha f h
 
+theorem uniform_probability {E : Type} [Fintype E] :
+    IsProbabilityMeasure (uniformJC E) ∧ ∀ᵐ a ∂(uniformJC E), legal a := by
+  exact @NNISPRGap.uniform_probability E _
+
+theorem uniform_integral {E X : Type} [Fintype E] [Fintype X] {N : ℕ}
+    (f : Report E X) (d : Fin N → X) {r : ℝ} (hr : r ∈ Set.Icc (0:ℝ) 1) :
+    (1-r)^Fintype.card E * r^(Fintype.card E * N) * peak f d ≤
+    integrated f d (uniformJC E) ∧ integrated f d (uniformJC E) ≤ peak f d := by
+  exact @NNISPRGap.uniform_integral E X _ _ N f d r hr
+
+theorem interior_boxes {E : Type} [Fintype E] {μ : Measure (E → ℝ)} [IsFiniteMeasure μ]
+    (h : fullSupport μ) {r : ℝ} (hr : r ∈ Set.Ico (0:ℝ) 1) :
+    ∃ v : ℝ, 0 < v ∧ ∀ a, legal a → v ≤ μ.real (box a r) := by
+  exact @NNISPRGap.interior_boxes E _ μ _ h r hr
+
+theorem chernoff {X : Type} [Fintype X] {p : Distribution X} (hp : pmf p) (N : ℕ)
+    (A : X → Prop) {t : ℝ} (ht : |t| ≤ 1) (b : ℝ) :
+    chance (iid p N) (fun d => (N:ℝ)*b ≤ t*tally A d) ≤
+      Real.exp ((N:ℝ)*(chance p A * (t+t^2)-b)) := by
+  exact @NNISPRGap.chernoff X _ p hp N A t ht b
+
 end NNISPRGapChallenge

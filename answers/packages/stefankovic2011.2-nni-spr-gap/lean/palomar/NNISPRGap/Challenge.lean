@@ -142,6 +142,31 @@ def integrated {E X : Type} [Fintype E] {N : ℕ} (f : Report E X) (d : Fin N �
 
 end NNISPRGap
 
+namespace NNISPRGap
+
+open MeasureTheory
+
+open scoped Classical
+
+def uniformJC (E : Type) [Fintype E] : Measure (E → ℝ) :=
+  (volume {a : E → ℝ | legal a})⁻¹ • (volume.restrict {a : E → ℝ | legal a})
+
+def fullSupport {E : Type} (μ : Measure (E → ℝ)) : Prop :=
+  ∀ l u : E → ℝ, (∀ e, 0 < l e ∧ l e < u e ∧ u e < 3/4) →
+    0 < μ.real (Set.Icc l u)
+
+def chance {X : Type} [Fintype X] (p : Distribution X) (A : X → Prop) : ℝ :=
+  ∑ x, if A x then p x else 0
+
+def iid {X : Type} (p : Distribution X) (N : ℕ) : Distribution (Fin N → X) :=
+  fun d => ∏ j, p (d j)
+
+def tally {X : Type} {N : ℕ} (A : X → Prop) (d : Fin N → X) : ℝ :=
+  ∑ j, if A (d j) then (1 : ℝ) else 0
+
+
+end NNISPRGap
+
 open NNISPRGap
 
 namespace NNISPRGapChallenge
@@ -260,6 +285,27 @@ theorem one_change {E X : Type} [Fintype E] {a : E → ℝ} (ha : legal a)
 theorem no_change {E X : Type} [Fintype E] {a : E → ℝ} (ha : legal a)
     {f : Report E X} (h : ∀ y, f y = f 0 → (flips y).card < 2 → y = 0) :
     1 - total a ≤ site f a (f 0) ∧ site f a (f 0) ≤ 1 - total a + 2 * total a ^ 2 := by
+  sorry
+
+theorem uniform_probability {E : Type} [Fintype E] :
+    IsProbabilityMeasure (uniformJC E) ∧ ∀ᵐ a ∂(uniformJC E), legal a := by
+  sorry
+
+theorem uniform_integral {E X : Type} [Fintype E] [Fintype X] {N : ℕ}
+    (f : Report E X) (d : Fin N → X) {r : ℝ} (hr : r ∈ Set.Icc (0:ℝ) 1) :
+    (1-r)^Fintype.card E * r^(Fintype.card E * N) * peak f d ≤
+    integrated f d (uniformJC E) ∧ integrated f d (uniformJC E) ≤ peak f d := by
+  sorry
+
+theorem interior_boxes {E : Type} [Fintype E] {μ : Measure (E → ℝ)} [IsFiniteMeasure μ]
+    (h : fullSupport μ) {r : ℝ} (hr : r ∈ Set.Ico (0:ℝ) 1) :
+    ∃ v : ℝ, 0 < v ∧ ∀ a, legal a → v ≤ μ.real (box a r) := by
+  sorry
+
+theorem chernoff {X : Type} [Fintype X] {p : Distribution X} (hp : pmf p) (N : ℕ)
+    (A : X → Prop) {t : ℝ} (ht : |t| ≤ 1) (b : ℝ) :
+    chance (iid p N) (fun d => (N:ℝ)*b ≤ t*tally A d) ≤
+      Real.exp ((N:ℝ)*(chance p A * (t+t^2)-b)) := by
   sorry
 
 end NNISPRGapChallenge
