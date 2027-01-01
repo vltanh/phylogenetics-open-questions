@@ -88,6 +88,10 @@ public import EditRadius.Occurrence
 public import EditRadius.Atoms
 public import EditRadius.Explicit
 public import EditRadius.Margins
+public import EditRadius.Tiling
+public import EditRadius.Mobile
+public import EditRadius.Interior
+public import EditRadius.Cover
 
 @[expose] public noncomputable section
 
